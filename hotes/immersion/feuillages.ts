@@ -16,13 +16,22 @@ import { tirage } from './jardin';
 /** Le côté (m) d'un rameau, à la racine du rayon (m) du modèle, combien de fois les rameaux couvrent sa surface, la part de ce
  *  côté dont ils s'en écartent, et celle dont ses masses se retirent sous eux. */
 export const RAMEAUX = { coteM: 0.36, couvert: 3.4, saillie: 0.6, retrait: 0.4 };
+/** Les feuillages, au nom de la matière servie qui les porte : la part du côté d'un rameau que tient l'un des leurs, ses brins, la largeur
+ *  et la longueur de l'un d'eux, et la part de l'olive dans sa couleur. */
+export const ESSENCES = {
+  feuillage: { cote: 1, brins: 62, large: 0.75, long: 1, olive: 0.6 },
+  aiguilles: { cote: 0.5, brins: 190, large: 0.16, long: 1.25, olive: 0.1 },
+};
+export type Essence = keyof typeof ESSENCES;
+/** Le feuillage de la matière servie `nom`, ou rien. */
+export const essenceDe = (nom: string): Essence | undefined => (nom in ESSENCES ? nom as Essence : undefined);
 /** L'éclat des masses pleines sous leurs rameaux. */
 export const OMBRE_DES_MASSES = 0.22;
 
-/** Les rameaux de `geometrie`, d'un côté `grossis` fois plus grand. */
-export function rameauxDe(geometrie: BufferGeometry, grossis = 1): BufferGeometry {
+/** Les rameaux d'`essence` sur `geometrie`, d'un côté `grossis` fois plus grand. */
+export function rameauxDe(geometrie: BufferGeometry, essence: Essence, grossis = 1): BufferGeometry {
   const source = geometrie.index ? geometrie.toNonIndexed() : geometrie, p = source.getAttribute('position'), rand = tirage(4335);
-  const cote = coteDUnRameau(source) * grossis, { center } = source.boundingSphere!;
+  const cote = coteDUnRameau(source, essence) * grossis, { center } = source.boundingSphere!;
   const positions: number[] = [], normales: number[] = [], images: number[] = [];
   const [a, b, c, u, v, n, m, face, droite, haut] = Array.from({ length: 10 }, () => new Vector3());
   let du = 0;
@@ -56,14 +65,14 @@ export function rameauxDe(geometrie: BufferGeometry, grossis = 1): BufferGeometr
   return rameaux;
 }
 
-/** Le côté (m) d'un rameau de `geometrie`. */
-function coteDUnRameau(geometrie: BufferGeometry): number {
+/** Le côté (m) d'un rameau d'`essence` sur `geometrie`. */
+function coteDUnRameau(geometrie: BufferGeometry, essence: Essence): number {
   if (!geometrie.boundingSphere) geometrie.computeBoundingSphere();
-  return RAMEAUX.coteM * Math.sqrt(geometrie.boundingSphere!.radius);
+  return ESSENCES[essence].cote * RAMEAUX.coteM * Math.sqrt(geometrie.boundingSphere!.radius);
 }
 
 /** Les masses pleines de `geometrie`, retirées sous leurs rameaux. */
-export function massesSousLesRameaux(geometrie: BufferGeometry): BufferGeometry {
+export function massesSousLesRameaux(geometrie: BufferGeometry, essence: Essence): BufferGeometry {
   const plans = geometrie.clone(), p = geometrie.getAttribute('position'), index = geometrie.index;
   const cle = (i: number) => [p.getX(i), p.getY(i), p.getZ(i)].map((v) => Math.round(v * 1e3)).join(), normales = new Map<string, Vector3>();
   const [a, b, c] = Array.from({ length: 3 }, () => new Vector3());
@@ -73,7 +82,7 @@ export function massesSousLesRameaux(geometrie: BufferGeometry): BufferGeometry 
     const n = b.fromBufferAttribute(p, s).sub(a).cross(c.fromBufferAttribute(p, t).sub(a)).clone();
     for (const k of [r, s, t]) { const du = cle(k), somme = normales.get(du); if (somme) somme.add(n); else normales.set(du, n.clone()); }
   }
-  const retrait = coteDUnRameau(geometrie) * RAMEAUX.retrait, retirees = new Float32Array(3 * p.count);
+  const retrait = coteDUnRameau(geometrie, essence) * RAMEAUX.retrait, retirees = new Float32Array(3 * p.count);
   for (let i = 0; i < p.count; i++) {
     a.fromBufferAttribute(p, i);
     const n = normales.get(cle(i));
@@ -84,8 +93,9 @@ export function massesSousLesRameaux(geometrie: BufferGeometry): BufferGeometry 
   return plans;
 }
 
-/** Quatre rameaux sur un canevas, gris clair, que la couleur du feuillage teinte. */
-function planche(): CanvasTexture {
+/** Quatre rameaux d'`essence` sur un canevas, gris clair, que la couleur du feuillage teinte. */
+function planche(essence: Essence): CanvasTexture {
+  const { brins, large, long } = ESSENCES[essence];
   const toile = document.createElement('canvas');
   toile.width = toile.height = 512;
   const c = toile.getContext('2d')!, rand = tirage(151);
@@ -94,15 +104,15 @@ function planche(): CanvasTexture {
     c.translate(x, y);
     c.rotate(cap);
     c.beginPath();
-    c.moveTo(-r * 0.8, 0);
-    c.quadraticCurveTo(-0.2 * r, 0.75 * r, 1.1 * r, 0);
-    c.quadraticCurveTo(-0.2 * r, -0.75 * r, -r * 0.8, 0);
+    c.moveTo(-r * 0.8 * long, 0);
+    c.quadraticCurveTo(-0.2 * r, large * r, 1.1 * r * long, 0);
+    c.quadraticCurveTo(-0.2 * r, -large * r, -r * 0.8 * long, 0);
     c.fillStyle = `hsl(${52 + rand() * 26} ${18 + rand() * 20}% ${clarte}%)`;
     c.fill();
     c.restore();
   };
-  for (const [cx, cy] of [[128, 128], [384, 128], [128, 384], [384, 384]]) for (let i = 0; i < 62; i++) {
-    const cap = rand() * 2 * Math.PI, d = 100 * Math.sqrt(rand()), fond = i / 62;
+  for (const [cx, cy] of [[128, 128], [384, 128], [128, 384], [384, 384]]) for (let i = 0; i < brins; i++) {
+    const cap = rand() * 2 * Math.PI, d = 100 * Math.sqrt(rand()), fond = i / brins;
     feuille(cx + d * Math.cos(cap), cy + d * Math.sin(cap), 15 + 10 * rand(), cap + (rand() - 0.5) * 1.8, 34 + 46 * fond + 14 * rand());
   }
   const map = new CanvasTexture(toile);
@@ -111,10 +121,11 @@ function planche(): CanvasTexture {
   return map;
 }
 
-let partagee: CanvasTexture | undefined;
+const planches = new Map<Essence, CanvasTexture>();
+const plancheDe = (essence: Essence) => planches.get(essence) ?? planches.set(essence, planche(essence)).get(essence)!;
 
-/** L'olive que tient tout feuillage, et sa part ; l'éclat d'un rameau sur la couleur moyenne de ses masses. */
-const OLIVE = new Color('#6d7a3c'), PART_D_OLIVE = 0.18, ECLAT = 1.75;
+/** L'olive que tient tout feuillage ; l'éclat d'un rameau sur la couleur moyenne de ses masses. */
+const OLIVE = new Color('#5f6a36'), ECLAT = 1.35;
 
 /** La couleur moyenne d'une matière servie : sa teinte, sur son image. */
 function couleurMoyenne({ color, map }: MeshStandardMaterial): Color {
@@ -137,9 +148,9 @@ export const VENT = `
  }
 `;
 
-/** La matière des rameaux d'un feuillage aux masses de matière `masses`, agités par le vent d'`atmosphere`. */
-export function matiereDesRameaux(masses: MeshStandardMaterial, atmosphere: Atmosphere): MeshLambertMaterial {
-  const m = new MeshLambertMaterial({ name: 'rameaux', map: partagee ??= planche(), color: couleurMoyenne(masses).multiplyScalar(ECLAT).lerp(OLIVE, PART_D_OLIVE), side: DoubleSide, alphaTest: 0.42 });
+/** La matière des rameaux d'`essence` aux masses de matière `masses`, agités par le vent d'`atmosphere`. */
+export function matiereDesRameaux(masses: MeshStandardMaterial, essence: Essence, atmosphere: Atmosphere): MeshLambertMaterial {
+  const m = new MeshLambertMaterial({ name: 'rameaux', map: plancheDe(essence), color: couleurMoyenne(masses).multiplyScalar(ECLAT).lerp(OLIVE, ESSENCES[essence].olive), side: DoubleSide, alphaTest: 0.42 });
   m.customProgramCacheKey = () => 'rameaux';
   m.onBeforeCompile = (s) => {
     s.uniforms.clock = atmosphere.clock;

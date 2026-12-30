@@ -22,6 +22,7 @@ import {
   DEVANT_UNE_VOLEE_M,
   entrePoints,
   HAUTEUR_DE_TETE_M,
+  PART_D_UN_RECOIN,
   planDuBatiment,
   type PlanDuBatiment,
   type Point,
@@ -61,6 +62,8 @@ const JOUR_M = 0.03;
 const MAILLE_M = 0.3;
 /** La hauteur (m) sous une volée à partir de laquelle une porte s'ouvre et se passe. */
 const PASSAGE_SOUS_LIMON_M = 2.3;
+/** Le jeu (m) d'un corps au sortir d'un palier. */
+const JEU_D_UN_PALIER_M = 0.05;
 /** Les volées éprouvées sur un même niveau avant d'y renoncer. */
 const ESSAIS = 18;
 /** Les échelles comparées pour desservir des tourelles. */
@@ -335,9 +338,9 @@ function desservirEntre(maison: MaisonADesservir, ouverts: readonly Plein[]): { 
   }
 
   let meilleure: Volee[] = [], essais = 0, servies = -1;
-  const lire = (passages: Volee[]) => {
+  const lire = (passages: Volee[], rayonM?: number) => {
     const plan = planDuBatiment({ ...base, passages: [...base.passages ?? [], ...passages] }, maison.corps, maison.portes, balcons);
-    return { plan, espace: espaceLibre([plan], { ouverte: () => true, obstacles: ouverts, comble: (c) => c.emprise === id ? comble : undefined }) };
+    return { plan, espace: espaceLibre([plan], { ouverte: () => true, obstacles: ouverts, comble: (c) => c.emprise === id ? comble : undefined, rayonM }) };
   };
   /** D'où l'on part sur le niveau des `k` premières volées : l'arrivée de la dernière, ou les portes. */
   const departsApres = (passages: readonly Volee[]) => passages.length ? [boutsDuTrajet(enPlan(passages[passages.length - 1])).tete] : seuils.map((s) => s.b);
@@ -353,8 +356,21 @@ function desservirEntre(maison: MaisonADesservir, ouverts: readonly Plein[]): { 
     const precedentes = passages.slice(0, -1), { pied } = boutsDuTrajet(enPlan(passages[precedentes.length]));
     return rejoint(espace, departsApres(precedentes), pied, corps[precedentes.length].sol) ? plan : 'isolee';
   }
-  /** Les échelles d'où l'on gagne le plus de tourelles d'abord, parmi les meilleures. */
-  function versLesTourelles(i: number, candidates: readonly Candidate[], tremies: readonly Point[][], { attendues, servies: compter }: NonNullable<MaisonADesservir['tourelles']>): Candidate[] {
+  /** De l'arrivée de la dernière volée, et de ce qui mène à son pied, gagne-t-on plus qu'un recoin du plancher ? */
+  function auLarge(passages: Volee[]): boolean {
+    const { espace } = lire(passages, RAYON_DE_L_OEIL_M + JEU_D_UN_PALIER_M), i = passages.length;
+    return [{ c: corps[i], departs: departsApres(passages) }, { c: corps[i - 1], departs: departsApres(passages.slice(0, -1)) }].every(({ c, departs }) => {
+      const xs = c.contour.map((p) => p.x), ys = c.contour.map((p) => p.y);
+      let places = 0;
+      for (let x = Math.min(...xs); x < Math.max(...xs); x += MAILLE_M) for (let y = Math.min(...ys); y < Math.max(...ys); y += MAILLE_M) if (dansUn({ x, y }, [c.contour]) && aPlat(espace, { x, y }, { x, y }, c.sol)) places++;
+      return departs.every((de) => {
+        let n = 0;
+        return !!parcourir(espace, de, c.sol, de, (p) => ++n >= PART_D_UN_RECOIN * places ? p : undefined).chemin;
+      });
+    });
+  }
+  /** Combien de tourelles se gagnent de chaque échelle, parmi les meilleures, celles qui en servent le plus d'abord. */
+  function versLesTourelles(i: number, candidates: readonly Candidate[], tremies: readonly Point[][], { attendues, servies: compter }: NonNullable<MaisonADesservir['tourelles']>): ReadonlyMap<Candidate, number> {
     const rangs = new Map<Candidate, number>();
     let pleines = 0;
     for (const c of candidates) {
@@ -364,7 +380,7 @@ function desservirEntre(maison: MaisonADesservir, ouverts: readonly Plein[]): { 
       rangs.set(c, n);
       if (n === attendues) pleines++;
     }
-    return [...rangs.keys()].sort((p, q) => rangs.get(q)! - rangs.get(p)!);
+    return new Map([...rangs].sort(([, p], [, q]) => q - p));
   }
   function monter(passages: Volee[], plan?: PlanDuBatiment): boolean {
     const i = passages.length, tremies = plan ? plan.volees.filter((v) => v.haut === corps[i].sol).flatMap((v) => tremiesDe(v, v.haut)) : [];
@@ -380,8 +396,11 @@ function desservirEntre(maison: MaisonADesservir, ouverts: readonly Plein[]): { 
     let atteints: Point[] | undefined;
     for (const candidates of candidatesDe(i, precedente)) {
       let restants = ESSAIS;
+      const etroites: { suite: Volee[]; suivant: PlanDuBatiment }[] = [];
       candidates.sort((p, q) => q.note - p.note);
-      for (const c of tourelles && i === corps.length - 2 ? versLesTourelles(i, candidates, tremies, tourelles) : candidates) {
+      const gagnees = tourelles && i === corps.length - 2 ? versLesTourelles(i, candidates, tremies, tourelles) : undefined;
+      for (const c of gagnees?.keys() ?? candidates) {
+        if (gagnees && gagnees.get(c)! <= servies) break;
         if (!tient(i, c, tremies)) continue;
         const { pied } = boutsDuTrajet(c.trajet);
         if (atteints && !atteints.some((p) => distance(p, pied) < 2 * MAILLE_M)) continue;
@@ -391,10 +410,12 @@ function desservirEntre(maison: MaisonADesservir, ouverts: readonly Plein[]): { 
         if (suivant === 'isolee') {
           const { espace } = lire(passages);
           atteints ??= departsApres(passages).flatMap((p) => parcourir(espace, p, corps[i].sol, p, () => undefined).points);
-        } else if (suivant && monter(suite, suivant)) return true;
+        } else if (suivant && !auLarge(suite)) etroites.push({ suite, suivant });
+        else if (suivant && monter(suite, suivant)) return true;
         // Une tourelle que nulle échelle ne sert ne fait pas reprendre les étages du dessous.
         if (servies >= 0 && i < corps.length - 2) return true;
       }
+      for (const { suite, suivant } of etroites) if (monter(suite, suivant) || (servies >= 0 && i < corps.length - 2)) return true;
     }
     return false;
   }

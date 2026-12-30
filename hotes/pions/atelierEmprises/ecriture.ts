@@ -7,7 +7,7 @@ import { gesteDuTrace } from '../formulaireDuTrace';
 import { ouvertApres } from './formulaire';
 import { ouvrirLeCatalogue } from '../catalogueDuTrace';
 import type { Etat, Outil, Point } from './contrat';
-import { avecBatiments, batimentsDe, emprisesDe, estVide, redistribuer } from './ville';
+import { AUCUN_SECTEUR, avecBatiments, batimentsDe, emprisesDe, estVide, idDeDecorLibre, redistribuer } from './ville';
 import { distance } from './geometrie';
 import { basculer, lister } from './menu';
 import { verifierEncadrements } from './facades';
@@ -178,6 +178,24 @@ export function desencombrer(atelier: Atelier) {
   const compte = (liste: readonly Emprise[]) => liste.reduce((n, e) => n + (e.ajouts?.length ?? 0), 0), retires = compte(anciennes) - compte(emprises);
   if (retires) appliquer(atelier, emprises);
   message(atelier, retires ? `${retires} ajouts logés chez un voisin retirés.` : 'Aucun ajout n’est logé chez un voisin.');
+}
+/** Habille les maisons ordinaires du secteur ouvert : le métier que dit leur nom, son enseigne, une lanterne et des objets devant la porte. */
+export function habillerLeSecteur(atelier: Atelier) {
+  const { etat, repere, options: { trace, catalogue } } = atelier, secteur = etat.secteurs.find((s) => s.id === etat.secteurOuvert);
+  if (!secteur) throw new Error(AUCUN_SECTEUR);
+  const autres = etat.secteurs.filter((s) => s !== secteur), pris = new Set<string>();
+  const suite = trace.habillerLesMaisons(secteur, { emprises: autres.flatMap((s) => s.emprises), decors: autres.flatMap((s) => s.decors) },
+    new Set(batimentsDe(etat).flatMap((b) => b.emprises)), repere, catalogue, (maison, prop) => {
+      const id = idDeDecorLibre(etat, maison, prop, pris);
+      pris.add(id);
+      return id;
+    });
+  const maisons = suite.emprises.filter((e, i) => e !== secteur.emprises[i]);
+  if (maisons.length) {
+    valider(atelier, maisons);
+    poser(atelier, { ...etat, secteurs: etat.secteurs.map((s) => (s === secteur ? suite : s)) });
+  }
+  message(atelier, maisons.length ? `Maisons habillées dans « ${secteur.id} » : ${maisons.length}, objets devant leurs portes : ${pris.size}.` : `Aucune maison de « ${secteur.id} » n’attend d’habillage.`);
 }
 /** Passe l'emprise choisie, et le bâtiment qu'elle fait seule, à la fin du secteur ouvert. */
 export function versLeSecteurOuvert(atelier: Atelier) {

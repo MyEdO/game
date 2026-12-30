@@ -53,12 +53,12 @@ export function toucheLeBati(contour: readonly Point[], r2: number, depart: Poin
   const { x0, y0, x1, y1 } = boiteDe(contour, Math.sqrt(r2)), vers = arrivee ?? depart;
   if (Math.max(depart.x, vers.x) < x0 || Math.min(depart.x, vers.x) > x1 || Math.max(depart.y, vers.y) < y0 || Math.min(depart.y, vers.y) > y1) return false;
   if (dansLeContour(depart, contour)) return true;
-  return contour.some((a, i) => {
-    const b = contour[(i + 1) % contour.length];
-    return carreDeLaDistanceAuSegment(depart, a, b) < r2 || (arrivee !== undefined && (
-      seCoupent(depart, arrivee, a, b) || carreDeLaDistanceAuSegment(arrivee, a, b) < r2 || carreDeLaDistanceAuSegment(a, depart, arrivee) < r2
-    ));
-  });
+  for (let i = 0, j = contour.length - 1; i < contour.length; j = i++) {
+    const a = contour[j], b = contour[i];
+    if (carreDeLaDistanceAuSegment(depart, a, b) < r2) return true;
+    if (arrivee && (carreDeLaDistanceAuSegment(arrivee, a, b) < r2 || carreDeLaDistanceAuSegment(a, depart, arrivee) < r2 || seCoupent(depart, arrivee, a, b))) return true;
+  }
+  return false;
 }
 
 /** Ce qu'un corps s'approche du limon d'une vis (m) en deçà de son rayon. */

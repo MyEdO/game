@@ -5,9 +5,9 @@ import { atelierDeBati } from '../bati/atelier';
 import { battantsOuverts } from '../bati/charniere';
 import { appareillerLaCave, revetirLaCave } from './appareilDeCave';
 import { arretsDeLAscenseur } from './ascenseur';
-import { portesDuDedans } from './batir';
-import { espaceLibre } from './espaceLibre';
-import { type CorpsDuNiveau, HAUTEUR_DE_TETE_M, planDuBatiment, tronconsDeVolee, type PlanDuBatiment } from './plan';
+import { batirLeDedans, portesDuDedans } from './batir';
+import { espaceLibre, pleinDe } from './espaceLibre';
+import { type CorpsDuNiveau, HAUTEUR_DE_TETE_M, passagesDuPlan, planDuBatiment, tronconsDeVolee, type PlanDuBatiment } from './plan';
 import { atteindre, signalementsDuBatiment } from './verifications';
 import { profilDeLaVoute } from './voute';
 import { accesAuxVolees, desservir } from './volees';
@@ -58,6 +58,18 @@ describe('planDuBatiment', () => {
     const voisines = [niveau(0), niveau(0, 'annexe', rectangle(10, 0, 16, 8))];
     const plan = batir({ id: 'essai', emprises: ['maison', 'annexe'], passages: [{ type: 'baie', id: 'percee', niveau: 0, x: 10, z: 4, largeurM: 1, hauteurM: 2 }] }, voisines, []);
     expect(plan.planchers.map((c) => c.parois.flatMap((p) => p.baies).map((o) => o.passage))).toEqual([['essai|percee'], ['essai|percee']]);
+  });
+
+  it('ouvre les deux façades de deux emprises que joint une limite en arcade ou ouverte', () => {
+    const voisines = [niveau(0), niveau(0, 'annexe', rectangle(10, 0, 16, 8))];
+    const percees = (limite: Partial<NonNullable<Batiment['limites']>[number]> & { forme: 'arcade' | 'ouverte' }) => batir({
+      id: 'essai', emprises: ['maison', 'annexe'],
+      pieces: [{ id: 'halle', label: 'Halle', niveau: 0, contour: releve(0, 0, 10, 8) }, { id: 'cuves', label: 'Cuves', niveau: 0, contour: releve(10, 0, 16, 8) }],
+      limites: [{ entre: ['halle', 'cuves'], ...limite } as NonNullable<Batiment['limites']>[number]],
+    }, voisines, []).planchers.map((c) => (['facade', 'cloison'] as const).map((nature) => c.parois.filter((p) => p.nature === nature).flatMap((p) => p.baies).map((o) => [o.passage, o.fin - o.debut > 1.5])));
+    const deux = [['travee-0', true], ['travee-1', true]];
+    expect(percees({ forme: 'arcade', traveeM: 3, matiere: 'pierreNaine', epaisseurM: 0.4 }), 'son mur habille les deux façades').toEqual([[deux, deux], [deux, []]]);
+    expect(percees({ forme: 'ouverte' })).toEqual([[[['travee-0', true]], []], [[['travee-0', true]], []]]);
   });
 
   it('ouvre le plancher là où la tête du passant le toucherait, et le borde sauf devant l’arrivée', () => {
@@ -144,6 +156,20 @@ describe('planDuBatiment', () => {
     expect(signalementsDuBatiment(souterraine(), plan).filter((s) => s.includes('tunnel') || s.includes('reserve'))).toEqual([]);
   });
 
+  it('creuse une fosse à ciel ouvert, gardée au ras de la rue sauf où sa volée y monte', () => {
+    const plan = batir(avec({ caveM: 2.6, pieces: [...MAISON.pieces!, { id: 'cale', label: 'Cale sèche', niveau: -1, contour: releve(12, 1, 24, 6), dehors: true }],
+      passages: [...MAISON.passages!, { type: 'volee', id: 'rampe', niveau: -1, trajet: [{ x: 17, z: 3 }, { x: 12, z: 3 }], largeurM: 1.2 }] }));
+    const cale = plan.planchers.find((c) => c.pieces[0]?.id === 'cale')!, gardes = cale.parois.filter((p) => p.nature === 'gardeCorps');
+    expect([cale.sol, cale.aCiel, gardes.length, new Set(gardes.map((p) => p.bas))]).toEqual([-2.6, true, 4, new Set([0])]);
+    expect(plan.volees.find((v) => v.passage === 'essai|rampe')!.haut).toBe(0);
+    const { aller } = espaceLibre([plan], { ouverte: () => true, dehors: (p) => (p.x > 12 && p.x < 24 && p.y > 1 && p.y < 6 ? null : 0) });
+    expect(aller({ x: 11, y: 3 }, { x: 22, y: 3 }, 0), 'par la volée').toBeCloseTo(-2.6);
+    expect(aller({ x: 20, y: 0 }, { x: 20, y: 3 }, 0), 'par-dessus le bord').toBeNull();
+    expect(atteindre(plan).pieces.has('cale'), 'de la rue').toBe(true);
+    const points = (() => { const a = atelierDeBati(); batirLeDedans(a, plan, 'maison'); return a.pieces.flatMap((p) => p.faces).flatMap((f) => f.pts); })();
+    expect(points.filter(([x, y, z]) => x > 13 && x < 23 && z > 4.2 && z < 5.5 && y > -2.3), 'rien ne la couvre').toEqual([]);
+  });
+
   it('dresse des moellons au pied d’une voûte, percés aux portes, et des arcs dans les seuls couloirs', () => {
     const dresser = (largeur: number) => {
       const plan = batir(souterraine({ pieces: [...souterraine().pieces!.slice(0, -1), { id: 'tunnel', label: 'Souterrain', niveau: -1, contour: releve(6, 2, 20, 2 + largeur), voute: true }] }));
@@ -172,6 +198,32 @@ describe('planDuBatiment', () => {
     expect(points.length).toBeGreaterThan(0);
     expect(Math.max(...points.map(([, y]) => y))).toBeLessThan(-0.14);
     expect(poses(parois.map((p) => ({ ...p, matiere: 'mortar' as const })))).toEqual([]);
+  });
+
+  it('bande un arc sur la baie sans vantail d’un mur de pierre, et sur elle seule', () => {
+    const [baie] = MAISON.passages!, sousLeLinteau = (matiere: NonNullable<Batiment['cloison']>['matiere'], battant?: 'ferme') => {
+      const a = atelierDeBati(), { battant: _, ...libre } = baie as Extract<typeof baie, { type: 'baie' }>;
+      batirLeDedans(a, batir(avec({ cloison: { matiere, epaisseurM: 0.3 }, passages: [{ ...libre, z: 4, largeurM: 2, hauteurM: 2.6, ...(battant && { battant }) }] })), 'maison');
+      return a.pieces.flatMap((p) => p.faces.filter((f) => f.mat === 'ashlar')).flatMap((f) => f.pts).filter(([, y, z]) => Math.abs(z - 4) < 0.9 && y > 0.3 && y < 2.55);
+    };
+    const arc = sousLeLinteau('pierreNaine');
+    expect(arc.length).toBeGreaterThan(0);
+    expect(Math.min(...arc.map(([, y]) => y))).toBeGreaterThan(HAUTEUR_DE_TETE_M);
+    expect(Math.min(...arc.map(([, , z]) => Math.abs(z - 4))), 'la clé est au linteau').toBeGreaterThan(0.2);
+    expect([sousLeLinteau('pierreNaine', 'ferme'), sousLeLinteau('mortar')]).toEqual([[], []]);
+  });
+
+  it('ouvre deux pièces l’une sur l’autre par une arcade sur ses piliers, qu’un corps traverse sans passage nommé', () => {
+    const plan = (traveeM: number) => batir(avec({ passages: [], limites: [{ forme: 'arcade', entre: ['boutique', 'salle'], traveeM, matiere: 'pierreNaine', epaisseurM: 0.4 }] }));
+    const [mur] = au(plan(2), 0).parois.filter((p) => p.nature === 'cloison'), l = Math.hypot(mur.b.x - mur.a.x, mur.b.y - mur.a.y);
+    expect(mur.baies.length).toBeGreaterThan(1);
+    mur.baies.forEach((o, i) => expect(o.debut - (mur.baies[i - 1]?.fin ?? 0), 'un pilier').toBeCloseTo(0.4));
+    expect(l - mur.baies[mur.baies.length - 1].fin).toBeCloseTo(0.4);
+    expect(passagesDuPlan(plan(2), 0.3).filter((p) => p.baie?.paroi === 'cloison')).toEqual([]);
+    expect(pleinDe(mur, 0, () => false)).toHaveLength(mur.baies.length + 1);
+    const a = atelierDeBati();
+    batirLeDedans(a, plan(2), 'maison');
+    expect(a.pieces.flatMap((p) => p.faces.filter((f) => f.mat === 'ashlar')).length).toBeGreaterThan(0);
   });
 
   it('fait atteindre par sa cave une maison sans porte de rue, si un passage en sort', () => {
@@ -269,8 +321,8 @@ describe('signalementsDuBatiment', () => {
   it('dit la porte qu’un meuble gêne, même si la pièce s’atteint d’ailleurs, et se tait quand il s’écarte', () => {
     const b = avec({ locaux: undefined, pieces: MAISON.pieces!.map(({ local: _, ...p }) => p) });
     const plan = batir(b, undefined, [RUE, { id: 'porte-du-logis', x: 7.5, z: 8, largeur: 1, hauteur: 2.1 }]);
-    const armoire = (x: number) => [{ bas: 0, haut: 2, contour: rectangle(x, 5, x + 0.6, 7.8) }];
-    expect(signalementsDuBatiment(b, plan, armoire(4.2))).toEqual(['Un meuble, une porte ouverte, un conduit ou une maison voisine gêne le passage « essai|arriere-boutique ».']);
+    const armoire = (x: number) => [{ bas: 0, haut: 2, contour: rectangle(x, 5, x + 0.6, 7.8), nom: 'Armoire' }];
+    expect(signalementsDuBatiment(b, plan, armoire(4.2))).toEqual(['Le passage « essai|arriere-boutique » est gêné, côté « Boutique », par : Armoire.']);
     expect(signalementsDuBatiment(b, plan, armoire(0.3))).toEqual([]);
   });
 
@@ -300,6 +352,16 @@ describe('signalementsDuBatiment', () => {
     ] });
     expect(dits(b(0.4))[0]).toBe('On ne quitte pas la dernière marche de l’escalier « essai|escalier » : un mur la serre.');
     expect(dits(b(1.5)).filter((d) => d.includes('marche'))).toEqual([]);
+  });
+
+  it('porte la volée de pierre d’un massif plein jusqu’à son pied, qu’un corps contourne, et voûte celles d’une cage', () => {
+    const volee = (niveau: number) => ({ type: 'volee' as const, id: `escalier-${niveau}`, niveau, trajet: [{ x: 9.2, z: 6 }, { x: 9.2, z: 1.5 }], largeurM: 0.9, pierre: true as const });
+    const plan = batir(avec({ locaux: undefined, pieces: MAISON.pieces!.map(({ local: _, ...p }) => p), passages: [MAISON.passages![0], volee(0), volee(1)] }), [niveau(0), niveau(1), niveau(2)]);
+    expect(plan.volees.map((v) => v.troncons.map((t) => t.massif))).toEqual([[undefined], [undefined]]);
+    const seule = (pierre?: true) => batir(avec({ locaux: undefined, pieces: MAISON.pieces!.map(({ local: _, ...p }) => p), passages: [MAISON.passages![0], { ...volee(0), pierre }] }));
+    expect(seule(true).volees[0].troncons.map((t) => t.massif)).toEqual([0]);
+    const sousLaTete = (p: PlanDuBatiment) => espaceLibre([p], { ouverte: () => true }).sol({ x: 9.2, y: 1.8 }, 0);
+    expect([sousLaTete(seule()), sousLaTete(seule(true))]).toEqual([0, null]);
   });
 
   it('dit la porte devant laquelle une échelle est posée, et se tait quand l’échelle s’écarte', () => {

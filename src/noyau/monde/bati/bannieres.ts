@@ -101,18 +101,18 @@ export function poserBanniere(atelier: AtelierDeBati, b: Banniere) {
     };
     const zero = () => 0, orle = () => eh;
     if (m < eu || m > 100 - eu) {
-      bande('flat', or, zero, bas);
+      bande('linge', or, zero, bas);
       continue;
     }
-    bande('flat', or, zero, orle);
-    bande('flat', couleur(m > 50 && b.parti || b.couleur), orle, fond);
+    bande('linge', or, zero, orle);
+    bande('linge', couleur(m > 50 && b.parti || b.couleur), orle, fond);
     const section = ombres.map((o) => sectionDeLOmbre(o, m)).find((s) => s !== null);
     if (section) {
       const [o1, o2] = section;
-      bande('flat', or, fond, o1);
-      bande('flat', ombre, o1, o2);
-      bande('flat', or, o2, bas);
-    } else bande('flat', or, fond, bas);
+      bande('linge', or, fond, o1);
+      bande('linge', ombre, o1, o2);
+      bande('linge', or, o2, bas);
+    } else bande('linge', or, fond, bas);
     if (m > debut && m < fin) {
       bande(`embleme:${b.embleme.id}`, 0xffffff, () => haut, (u) => Math.min(v1, fond(u)), .012,
         (u, v) => [sens > 0 ? (u - u0) / (u1 - u0) : (u1 - u) / (u1 - u0), 1 - (v - v0) / (v1 - v0)]);

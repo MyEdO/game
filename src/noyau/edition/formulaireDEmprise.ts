@@ -5,6 +5,7 @@
  * (`champsDesValeursDeMaison`), ses fenêtres tracées seules et le sens où elle penche ; d'une clôture, sa hauteur et ses teintes.
  */
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { auMillieme } from '../../lib/auMillieme';
 import {
   ajoutDEmpriseSchema,
   champsDesValeursDeCloture,
@@ -48,12 +49,12 @@ function formeDe(e: Emprise): FormeDuFormulaire {
   return { noeud: empriseSchema, champs, retraits: [] };
 }
 
-/** Le pas des places essayées le long d'un mur (m). */
-const PAS_DE_POSE_M = 0.25;
+/** Le pas des places essayées le long d'un mur (m), et les parts de sa taille qu'un habillage y prend tour à tour. */
+const PAS_DE_POSE_M = 0.25, TAILLES_ESSAYEES = [1, 0.6, 0.35];
 
 /** L'ajout neuf `a` posé comme l'emprise `e` pose ses ajouts (`empriseSchema`), sur une scène de `metresPerTile` mètres par
  *  case : une maison marchande, au repère de son premier côté qui n'est pas aveugle ; un habillage, à la place libre la
- *  plus proche du milieu d'un côté, une cabane au premier étage ; des parties du chantier, d'un côté qui n'en porte pas, réduites aux absentes. */
+ *  plus proche du milieu d'un côté, sous le haut du mur, réduit si aucun ne le tient entier, une cabane au premier étage ; des parties du chantier, d'un côté qui n'en porte pas, réduites aux absentes. */
 function poseeSur(e: Emprise, a: Ajout, metresPerTile: number): Ajout {
   const bati = e.batisseur;
   if (bati?.type !== 'maisonMarchande') return a;
@@ -64,11 +65,13 @@ function poseeSur(e: Emprise, a: Ajout, metresPerTile: number): Ajout {
     return { ...a, cote, parties: a.parties.filter((partie) => !chantiers.some((x) => x.parties.includes(partie))) };
   }
   if (!estHabillageDeMur(a)) return { ...a, cote: cotes[0] };
-  const poses = (e.ajouts ?? []).filter(estHabillageDeMur), { demi } = encombrementDHabillage(a, bati);
-  for (const cote of cotes) {
+  const poses = (e.ajouts ?? []).filter(estHabillageDeMur);
+  for (const part of 'w' in a && 'h' in a ? TAILLES_ESSAYEES : [1]) for (const cote of cotes) {
+    const taille = part < 1 && 'w' in a && 'h' in a ? { ...a, w: auMillieme(a.w * part), h: auMillieme(a.h * part) } : a, { demi, bas, haut } = encombrementDHabillage(taille, bati);
+    const descente = Math.min(Math.max(0, haut - bati.h), Math.max(0, bas));
     const p = e.contour[cote], q = e.contour[(cote + 1) % e.contour.length], bout = Math.hypot(q.x - p.x, q.y - p.y) * metresPerTile / 2 - demi;
     for (let k = 0; k * PAS_DE_POSE_M <= Math.max(0, bout); k++) for (const x of k ? [k * PAS_DE_POSE_M, -k * PAS_DE_POSE_M] : [0]) {
-      const posee = { ...a, cote, x, ...(a.type === 'cabane' && { y: bati.story }) };
+      const posee = { ...taille, cote, x, ...('y' in a && { y: a.type === 'cabane' ? bati.story : auMillieme(a.y - descente) }) };
       if (!poses.some((b) => seRecouvrent(posee, b, bati))) return posee;
     }
   }

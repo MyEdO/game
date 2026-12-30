@@ -7,6 +7,7 @@ import { patine, type AtelierDeBati, type PointDeBati, type UvDeBati } from './a
 import { poseDesPlaies } from './delabrement';
 import { LINGES, poseDesLoques } from './loques';
 import type { MaisonMarchande } from './comble';
+import { graverUneNervure } from './pierreNaine';
 
 const PLANCHE = 0x8a7357, { floor, hypot, max, min, round } = Math;
 /** Un trou pour tant de m² de plancher. */
@@ -71,25 +72,36 @@ const bande = (tour: number[][], rang: 0 | 1, bas: number, haut: number) => {
 };
 /** La part de sa teinte que garde une lame, dessus puis dessous, et une solive. */
 const TEINTES = { dessus: [0.3, 0.5], dessous: [0.16, 0.34], solive: [0.2, 0.2] };
-/** Une solive de `p` à `q`, à la cote `axe` au fil de sa longueur, dans le `mur` et hors des `cages` (repère courant). */
-function poserUneSolive(atelier: AtelierDeBati, mur: readonly Point[], cages: readonly (readonly Point[])[], p: Point, q: Point, axe: (t: number) => number, large: number, teinte: number, mat: string) {
+/** Une solive de `p` à `q`, à la cote `axe` au fil de sa longueur, dans le `mur` et hors des `cages` (repère courant) ; rend les parts de sa longueur qu'elle garde. */
+function poserUneSolive(atelier: AtelierDeBati, mur: readonly Point[], cages: readonly (readonly Point[])[], p: Point, q: Point, axe: (t: number) => number, large: number, teinte: number, mat: string, haut = SOLIVE_M.haut) {
   let bouts = cordesDuContour(mur, p, q).map(([t0, t1]) => [t0, t1]);
   for (const cage of cages) for (const [c0, c1] of cordesDuContour(cage, p, q)) bouts = bouts.flatMap(([t0, t1]) => [[t0, min(t1, c0)], [max(t0, c1), t1]]).filter(([t0, t1]) => t1 - t0 > 0.01);
   const au = (t: number): PointDeBati => [p.x + t * (q.x - p.x), axe(t), p.y + t * (q.y - p.y)];
-  for (const [t0, t1] of bouts) atelier.rod(au(t0), au(t1), SOLIVE_M.haut, large, teinte, mat);
+  for (const [t0, t1] of bouts) atelier.rod(au(t0), au(t1), haut, large, teinte, mat);
+  return bouts;
 }
 
-/** Les solives d'une maison saine, en travers du plus long côté du plancher `contour`, sous sa face basse de cote `y`, hors de ses `tremies`. */
-export function soliver(atelier: AtelierDeBati, contour: readonly Point[], y: number, tremies: readonly (readonly Point[])[]) {
+/** Ce qui porte un plafond sain : des solives de chêne, ou les nervures des dalles d'une maison naine. */
+const PORTEURS = {
+  chene: { entre: ENTRE_SOLIVES_SAINES_M, haut: SOLIVE_M.haut, large: SOLIVE_M.large, teinte: CHENE_DE_SOLIVE, mat: 'oak' },
+  pierreNaine: { entre: 2.3, haut: 0.26, large: 0.42, teinte: 0x565b61, mat: 'pierreNaine' },
+} as const;
+/** Les solives d'une maison saine, ou ses nervures de pierre, en travers du plus long côté du plancher `contour`, sous sa face basse de cote `y`, hors de ses `tremies`. */
+export function soliver(atelier: AtelierDeBati, contour: readonly Point[], y: number, tremies: readonly (readonly Point[])[], porteur: keyof typeof PORTEURS = 'chene') {
+  const { entre, haut, large, teinte, mat } = PORTEURS[porteur];
   const cotes = contour.map((a, i) => { const b = contour[(i + 1) % contour.length]; return { a, x: b.x - a.x, y: b.y - a.y, l: hypot(b.x - a.x, b.y - a.y) }; });
   const { a, x, y: z, l } = cotes.reduce((m, c) => (c.l > m.l ? c : m)), [ux, uy] = [x / l, z / l];
   const enPoints = (c: readonly Point[]) => c.map((p) => ({ x: (p.x - a.x) * ux + (p.y - a.y) * uy, y: (p.y - a.y) * ux - (p.x - a.x) * uy }));
   const mur = enPoints(contour), cages = tremies.map(enPoints), [us, vs] = [mur.map((p) => p.x), mur.map((p) => p.y)], [u0, u1, v0, v1] = [min(...us), max(...us), min(...vs), max(...vs)];
-  const n = max(1, round((u1 - u0) / ENTRE_SOLIVES_SAINES_M));
-  atelier.base(a.x, a.y, Math.atan2(uy, ux));
+  const n = max(1, round((u1 - u0) / entre));
+  const sens = Math.atan2(uy, ux), axe = y - haut * 0.4;
   for (let i = 0; i < n; i++) {
     const u = u0 + ((i + 0.5) * (u1 - u0)) / n;
-    poserUneSolive(atelier, mur, cages, { x: u, y: v0 }, { x: u, y: v1 }, () => y - SOLIVE_M.haut * 0.4, SOLIVE_M.large, CHENE_DE_SOLIVE, 'oak');
+    atelier.base(a.x, a.y, sens);
+    const bouts = poserUneSolive(atelier, mur, cages, { x: u, y: v0 }, { x: u, y: v1 }, () => axe, large, teinte, mat, haut);
+    if (mat !== 'pierreNaine') continue;
+    atelier.base(a.x + u * ux, a.y + u * uy, sens + Math.PI / 2);
+    for (const [t0, t1] of bouts) graverUneNervure(atelier, [v0 + t0 * (v1 - v0), v0 + t1 * (v1 - v0)], axe, large, teinte);
   }
 }
 

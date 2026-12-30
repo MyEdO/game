@@ -16,11 +16,14 @@
 //                                                      s'y règlent, et non à sa naissance ;
 //   - cle                                            l'emprise `cle` supprimée (une cour découpée dans l'îlot) ;
 //   = cle chemin=valeur …                              les valeurs de l'emprise `cle`, réglées au formulaire ; un choix
-//                                                      s'écrit par sa valeur au schéma (`false`, `clay`) ;
+//                                                      s'écrit par sa valeur au schéma (`false`, `clay`), une valeur
+//                                                      refusée se rejoue après les autres ;
 //   desencombrer                                       les ajouts logés chez un voisin, retirés de toute la ville ;
+//   habiller <secteur> …                               les maisons ordinaires de chaque secteur, habillées selon leur métier ;
 //   * …                                                le dedans et la façade d'une maison présente, en mètres du
 //                                                      relevé : `scripts/recette/pilote-atelier-dedans.mjs`.
-// Points en pixels de la vue, suffixés `s` (Maj), `l` (Alt, référence), `a`, `r`, `p` ; marqueurs `b` (fermer), `o`
+// Points en pixels de la vue, ou en mètres du relevé sous le suffixe `m`, suffixés `s` (Maj), `l` (Alt, référence), `a`,
+// `r`, `p` ; marqueurs `b` (fermer), `o`
 // (effacer la référence), `q` (rectangle orienté). Toit : `p a b` (pignon), `c a b` (croupes), `t sommet` (pans
 // autour d'un sommet), `libres` (sans toit posé par le lot), ou `- [h] [pierre] [bois]` pour une clôture. Tour :
 // `p|c fût flèche x,y x,y`.
@@ -32,7 +35,8 @@
 //
 // Usage : node scripts/recette/pilote-atelier-des-villes.mjs --ville=<id> --depot=<racine> [--remplacer]
 //           [--continuer] [--mode=plan|grille|murs|examen] [--sortie=<dossier>] [--navigateur=<exécutable>] <lot.txt>
-// `--continuer` saute un geste du dedans que l'Atelier refuse, écrit les autres, et sort en erreur avec la liste des refus.
+// `--continuer` saute un geste du dedans que l'Atelier refuse, écrit les autres, et sort en erreur avec la liste des refus ;
+// une page en panne arrête le lot.
 // `--navigateur` trace dans un Chromium de la machine, où le lanceur épinglé n'est pas installé ; ses captures ne s'opposent
 // à aucun étalon.
 import { spawn } from 'node:child_process';
@@ -56,7 +60,7 @@ function points(texte) {
   if (!texte.trim()) return [];
   return texte.trim().split(/ +/).map((x) => {
     if (['b', 'o', 'q'].includes(x)) return [0, 0, x];
-    const lu = x.match(/^(\d+(?:\.\d+)?),(\d+(?:\.\d+)?)([rlasp]*)$/);
+    const lu = x.match(/^(\d+(?:\.\d+)?),(\d+(?:\.\d+)?)([rlaspm]*)$/);
     if (!lu) throw new RefusDuLot(`point illisible : ${x}`);
     return [Number(lu[1]), Number(lu[2]), lu[3]];
   });
@@ -95,6 +99,7 @@ function lireLeLot(texte) {
       return { sorte: 'tirer', cle, de: /^#\d+$/.test(de) ? Number(de.slice(1)) : points(de)[0], references, vers };
     }
     if (l === 'desencombrer') return { sorte: 'desencombrer' };
+    if (l.startsWith('habiller ')) return { sorte: 'habillerLesSecteurs', secteurs: l.split(/ +/).slice(1) };
     if (/^- \S+$/.test(l)) return { sorte: 'supprimer', cle: l.slice(2) };
     if (l.startsWith('^')) {
       const [tete, nom = '', tour = ''] = l.slice(1).split('/').map((t) => t.trim()), [cle, ...toit] = tete.split(/ +/);
@@ -148,7 +153,7 @@ async function lireLaVille(origine, id) {
 }
 
 /** Les touches tenues pendant un clic de suffixe `m`. */
-const touches = (m) => [...(m ?? '')].map((v) => ({ s: 'Shift', l: 'Alt' })[v] ?? v);
+const touches = (m) => [...(m ?? '')].filter((v) => v !== 'm').map((v) => ({ s: 'Shift', l: 'Alt' })[v] ?? v);
 
 /** Les gestes de la page `p` : points, outils, refus, champs du formulaire. */
 function gestesDeLaPage(p, zone) {
@@ -160,13 +165,20 @@ function gestesDeLaPage(p, zone) {
     await refus(quoi);
     if (await p.locator('.ae-plan').getAttribute('data-mode') !== 'choisir') throw new Error(`${quoi} : geste inachevé · ${await texteDeLaBarre()}`);
   }
+  /** Le pixel de la zone où tombe le point `[x, y, m]` d'une trace. */
+  async function pixel([x, y, m]) {
+    if (!m?.includes('m')) return [x, y];
+    const [gauche, haut, largeur] = (await p.locator('.ae-sol').getAttribute('viewBox')).split(' ').map(Number), k = zone.width / largeur;
+    return [((x - zone.repere.x) / zone.repere.m - gauche) * k, ((y - zone.repere.z) / zone.repere.m - haut) * k];
+  }
   async function point([x, y, m]) {
     if (m === 'b') return p.keyboard.press('b');
     if (m === 'o') return p.locator('[data-oublier]').click({ timeout: 2000 });
     if (m === 'q') return;
     const keys = touches(m);
     for (const k of keys) await p.keyboard.down(k);
-    await p.mouse.click(zone.x + x, zone.y + y);
+    const [a, b] = await pixel([x, y, m]);
+    await p.mouse.click(zone.x + a, zone.y + b);
     for (const k of keys) await p.keyboard.up(k);
   }
   const outil = (o) => p.locator(`[data-outil="${o}"]`).click({ timeout: 3000 });
@@ -187,7 +199,7 @@ function gestesDeLaPage(p, zone) {
     }
     await refus(`${quoi} ${chemin}=${valeur}`);
   }
-  return { point, outil, refus, finDuGeste, regler };
+  return { point, pixel, outil, refus, finDuGeste, regler };
 }
 
 /** Trace l'emprise `t` du lot dans la page `p` sous son id, puis l'habille. */
@@ -248,7 +260,7 @@ async function couvrir(p, zone, id, { forme, faite }) {
       await p.locator('[name=ae-hauteur][value="0"]').check();
       for (const j of [i, (i + 1) % sommets.length]) await point([...sommets[j], 'a']);
       await p.locator('[name=ae-hauteur][value="1"]').check();
-      await point([...sommet.slice(0, 2), 'a']);
+      await point([sommet[0], sommet[1], sommet[2].includes('m') ? 'am' : 'a']);
       await p.keyboard.press('Enter');
     }
     await p.locator('[data-valider]').click({ timeout: 3000 });
@@ -274,7 +286,13 @@ async function habiller(p, zone, t) {
     await finDuGeste(t.id);
   }
   if (t.nom) await regler(t.id, 'label', t.nom);
-  for (const [chemin, valeur] of t.valeurs) await regler(t.id, chemin, valeur);
+  let restantes = t.valeurs;
+  while (restantes.length) {
+    const refusees = [], motifs = [];
+    for (const [chemin, valeur] of restantes) await regler(t.id, chemin, valeur).catch((e) => { refusees.push([chemin, valeur]); motifs.push(e); });
+    if (refusees.length === restantes.length) throw motifs[0];
+    restantes = refusees;
+  }
 }
 
 /** Les sommets de l'emprise choisie dans la page `p`, en pixels de la zone `zone`. */
@@ -287,17 +305,17 @@ async function sommetsChoisis(p, zone) {
 /** Tire, dans la page `p`, un sommet de l'emprise d'id `id`, pris au point ou au rang `de`, jusqu'au point `vers`, guidé
  *  par les références `references`. */
 async function tirer(p, zone, id, { de: depart, references, vers }) {
-  const { point, finDuGeste } = gestesDeLaPage(p, zone);
+  const { point, pixel, finDuGeste } = gestesDeLaPage(p, zone);
   await choisir(p, id);
   for (const r of references) await point(r);
-  const de = typeof depart === 'number' ? (await sommetsChoisis(p, zone))[depart] : depart;
+  const de = typeof depart === 'number' ? (await sommetsChoisis(p, zone))[depart] : await pixel(depart), au = await pixel(vers);
   if (!de) throw new RefusDuLot(`${id} : aucun sommet de rang ${depart}`);
   const vue = await p.locator('.ae-sol').getAttribute('viewBox');
   const keys = touches(vers[2]);
   await p.mouse.move(zone.x + de[0], zone.y + de[1]);
   await p.mouse.down();
   for (const k of keys) await p.keyboard.down(k);
-  await p.mouse.move(zone.x + vers[0], zone.y + vers[1], { steps: 5 });
+  await p.mouse.move(zone.x + au[0], zone.y + au[1], { steps: 5 });
   await p.mouse.up();
   for (const k of keys) await p.keyboard.up(k);
   if (await p.locator('.ae-sol').getAttribute('viewBox') !== vue) throw new Error(`${id} : aucun sommet de l'emprise sous ${de.join(',')}`);
@@ -375,7 +393,8 @@ async function principal() {
     navigateur = o.navigateur ? await chromium.launch({ headless: true, executablePath: o.navigateur }) : await lancerLeNavigateurEpingle({ headless: true });
     const p = await navigateur.newPage({ viewport: { width: 1540, height: lot.cadrage.hauteur } });
     p.setDefaultTimeout(ATTENTE_D_UN_GESTE_MS);
-    p.on('pageerror', (e) => console.log(e.message.slice(0, 600)));
+    let panne;
+    p.on('pageerror', (e) => { panne ??= e.message.slice(0, 600); console.log(panne); });
     p.on('dialog', (d) => d.accept());
     let cadre = false;
     await p.route(`${origine}/**/atelier.json`, async (r) => {
@@ -387,7 +406,7 @@ async function principal() {
     await p.waitForSelector('body[data-pret="oui"], .erreur-de-planche', { state: 'attached', timeout: 60000 });
     if (await p.locator('.erreur-de-planche').count()) throw new Error(await p.locator('.erreur-de-planche').innerText());
     if (!cadre) throw new RefusDuLot(`la ville ${o.ville} n'a pas de relevé (releve/atelier.json) : le cadrage du titre ne s'y pose pas`);
-    const zone = await p.locator('.ae-sol').boundingBox();
+    const zone = { ...await p.locator('.ae-sol').boundingBox(), repere };
     for (const t of presents) {
       await supprimer(p, t.id);
       console.log(`retiré : ${ou(t)}`);
@@ -398,14 +417,21 @@ async function principal() {
     const idDe = new Map(lot.traces.map((t) => [t.cle, t.id]));
     const dedans = dedansDeLaPage(p, repere, gestesDeLaPage(p, zone), o.sortie && resolve(o.sortie));
     const refuses = [];
+    let manque = false;
     for (const g of lot.gestes) {
       if (g.sorte === 'dedans') {
+        // Ce qui devait agir sur un meuble resté introuvable n'agit sur rien.
+        if (manque && ['retirer', 'remplacer'].includes(g.geste)) { refuses.push(`« ${g.ligne} » : rien n'est pris`); continue; }
         try {
           await dedans.jouer(g);
+          manque = false;
           console.log(g.ligne);
         } catch (e) {
           if (!o.continuer) throw e;
+          if (panne) throw new Error(`la page est en panne, le lot s'arrête à « ${g.ligne} » : ${panne}`);
+          manque = g.geste === 'prendre';
           refuses.push(e.message.replace(/\nCall log:[\s\S]*/, ''));
+          console.log(`refusé : ${g.ligne} : ${refuses.at(-1).split('\n')[0]}`);
           await p.keyboard.press('Escape');
         }
         continue;
@@ -413,6 +439,20 @@ async function principal() {
       if (g.sorte === 'desencombrer') {
         await p.locator('[data-desencombrer]').click({ timeout: 120_000 });
         console.log(await p.locator('footer [role=status]').innerText());
+        continue;
+      }
+      if (g.sorte === 'habillerLesSecteurs') {
+        const ouvrir = async (secteur) => {
+          await p.locator('[data-secteur-ouvert]').fill(secteur);
+          await p.locator('[data-secteur-ouvert]').dispatchEvent('change');
+        };
+        for (const secteur of g.secteurs) {
+          await ouvrir(secteur);
+          await p.locator('[data-habiller]').click({ timeout: 120_000 });
+          await gestesDeLaPage(p, zone).refus(`habiller ${secteur}`);
+          console.log(await p.locator('footer [role=status]').innerText());
+        }
+        await ouvrir(lot.secteur);
         continue;
       }
       const id = idDe.get(g.cle) ?? g.cle;

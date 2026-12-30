@@ -1,13 +1,15 @@
 /** Les niveaux et les balcons que les emprises donnent au plan d'un bâtiment, et les plans de toutes les maisons où l'on monte. MyEdO/game#7260 */
 import {
   corpsDEchauguette,
+  corpsDeLOriel,
+  baieDeLOriel,
   escalierDePasserelle,
   estUneGueriteDeMur,
   MUR_DE_CABANE_M,
   niveauDeLaCabane,
   niveauDeLaGuerite,
   PORTE_D_ECHAUGUETTE,
-  PORTE_DE_PASSERELLE,
+  porteDePasserelle,
   porteDeCabane,
 } from '../../../data/schemas/grammaire/encombrementDesAjouts';
 import type { Batiment } from '../../../data/schemas/grammaire/batiment';
@@ -55,14 +57,21 @@ type Ajout = NonNullable<Emprise['ajouts']>[number];
 /** Ce que le tablier d'une passerelle entre dans le mur d'en face (m), et l'écart de son bout à ce mur où elle le joint. */
 const AU_SEUIL_D_EN_FACE_M = 0.25, VERS_LE_MUR_D_EN_FACE_M = 0.8;
 /** La saillie d'un ajout où l'on sort : son étage, sa porte et son sol, en mètres le long du mur puis devant lui. */
-function saillieDe(ajout: Ajout, { story }: MaisonMarchande, sens: number): { niveau: number; largeurM: number; hauteurM: number; sureleveM?: number; sol: [t: number, d: number][] } | undefined {
+interface Saillie { niveau: number; largeurM: number; hauteurM: number; sureleveM?: number; sol: (readonly [t: number, d: number])[] }
+/** Les saillies d'un ajout, une par étage où il s'ouvre. */
+function sailliesDe(ajout: Ajout, maison: MaisonMarchande, sens: number): Saillie[] {
+  if (ajout.type === 'oriel') { const { plan, etages } = corpsDeLOriel(ajout, maison); return etages.map(({ niveau }) => ({ niveau, ...baieDeLOriel(ajout), sol: [...plan] })); }
+  const saillie = saillieDe(ajout, maison, sens);
+  return saillie ? [saillie] : [];
+}
+function saillieDe(ajout: Ajout, { story }: MaisonMarchande, sens: number): Saillie | undefined {
   if (ajout.type === 'boite' && ajout.acces) {
     const demi = ajout.w / 2, d = ajout.z * sens + ajout.d / 2;
     return { ...ajout.acces, sol: [[-demi, 0], [demi, 0], [demi, d], [-demi, d]] };
   }
   if (ajout.type === 'passerelle') {
     const demi = ajout.largeurM / 2, fin = ajout.portee + (ajout.palier ? 0 : AU_SEUIL_D_EN_FACE_M);
-    return { niveau: ajout.niveau, ...PORTE_DE_PASSERELLE, ...(ajout.sureleveM && { sureleveM: ajout.sureleveM }), sol: [[-demi, 0], [demi, 0], [demi, fin], [-demi, fin]] };
+    return { niveau: ajout.niveau, ...porteDePasserelle(ajout), ...(ajout.sureleveM && { sureleveM: ajout.sureleveM }), sol: [[-demi, 0], [demi, 0], [demi, fin], [-demi, fin]] };
   }
   if (ajout.type === 'cabane') {
     const demi = ajout.w / 2 - MUR_DE_CABANE_M, d = ajout.d - MUR_DE_CABANE_M;
@@ -79,16 +88,18 @@ interface BalconDeLaMaison extends BalconDuCorps { bout?: Point; volee?: Extract
 /** Les balcons, les échauguettes, les tourelles, les cabanes et les passerelles de `e` où l'on sort, leur dalle au pied de la baie. */
 function balconsDe(e: Emprise, maison: MaisonMarchande, reference: Emprise3): BalconDeLaMaison[] {
   return (e.ajouts ?? []).flatMap((ajout, rang): BalconDeLaMaison[] => {
-    const saillie = saillieDe(ajout, maison, reference.sens);
-    if (!saillie || !('cote' in ajout) || ajout.cote === undefined) return [];
-    const { sol, ...acces } = saillie, p = planAuNiveau(reference, acces.niveau);
-    const [x, y] = p.anneau[ajout.cote], [u, v] = p.anneau[(ajout.cote + 1) % p.anneau.length], [nx, , ny] = normaleDehors(p, ajout.cote);
-    const longueur = Math.hypot(u - x, v - y), axe = longueur / 2 - ajout.x;
-    const point = (t: number, d = 0) => ({ x: x + (axe + t) * (u - x) / longueur + d * nx, y: y + (axe + t) * (v - y) / longueur + d * ny });
-    const balcon = { id: `${e.id}|balcon-${rang}`, emprise: e.id, ...acces, baie: point(0), contour: sol.map(([t, d]) => point(t, d)) };
-    if (ajout.type !== 'passerelle') return [balcon];
-    const escalier = escalierDePasserelle(ajout, acces.niveau * maison.story + (acces.sureleveM ?? 0)), marche = (q: { x: number; z: number }) => { const { x: u, y: w } = point(ajout.x - q.x, q.z); return { x: u, z: w }; };
-    return [{ ...balcon, bois: true, ...(!ajout.palier && { bout: point(0, ajout.portee) }), ...(escalier && { volee: { type: 'volee', id: `passerelle-${e.id}-${rang}`, niveau: 0, largeurM: escalier.largeurM, trajet: [marche(escalier.pied), marche(escalier.tete)] } }) }];
+    if (!('cote' in ajout) || ajout.cote === undefined) return [];
+    const { cote } = ajout;
+    return sailliesDe(ajout, maison, reference.sens).flatMap(({ sol, ...acces }): BalconDeLaMaison[] => {
+      const p = planAuNiveau(reference, acces.niveau);
+      const [x, y] = p.anneau[cote], [u, v] = p.anneau[(cote + 1) % p.anneau.length], [nx, , ny] = normaleDehors(p, cote);
+      const longueur = Math.hypot(u - x, v - y), axe = longueur / 2 - ajout.x;
+      const point = (t: number, d = 0) => ({ x: x + (axe + t) * (u - x) / longueur + d * nx, y: y + (axe + t) * (v - y) / longueur + d * ny });
+      const balcon = { id: `${e.id}|balcon-${rang}${ajout.type === 'oriel' ? `-${acces.niveau}` : ''}`, emprise: e.id, ...acces, baie: point(0), contour: sol.map(([t, d]) => point(t, d)) };
+      if (ajout.type !== 'passerelle') return [balcon];
+      const escalier = escalierDePasserelle(ajout, acces.niveau * maison.story + (acces.sureleveM ?? 0)), marche = (q: { x: number; z: number }) => { const { x: u, y: w } = point(ajout.x - q.x, q.z); return { x: u, z: w }; };
+      return [{ ...balcon, bois: true, ...(!ajout.palier && { bout: point(0, ajout.portee) }), ...(escalier && { volee: { type: 'volee', id: `passerelle-${e.id}-${rang}`, niveau: 0, largeurM: escalier.largeurM, trajet: [marche(escalier.pied), marche(escalier.tete)] } }) }];
+    });
   });
 }
 
@@ -167,7 +178,7 @@ export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], {
   const batiments: Batiment[] = [], plans: PlanDuBatiment[] = [], tourelles: EscalierDeTour[] = [], sansAcces: { emprise: string; niveaux: number[] }[] = [];
   for (const e of scene.emprises ?? []) {
     const plan = plansDuBati.get(e.id), maison = plan && !estTourAVis(e, enceinte) && maisonDe(e, scene, plan);
-    if (maison && (maison.corps.length > 1 || dites.has(e.id))) maisons.set(e.id, maison);
+    if (maison && maison.corps.length) maisons.set(e.id, maison);
   }
   if ([...maisons.values()].some((m) => m.balcons.some((p) => p.bout))) {
     const altitudes = new Map(altitudeDeLaScene(scene, portes)?.maisons.map((m) => [m.id, m.altitude]));
@@ -199,7 +210,8 @@ export function dedansDesMaisons(scene: Scene, portes: readonly PorteDuBati[], {
       else if (gondOppose) gondOppose.gondADroite = true;
       if (manque.length) sansAcces.push({ emprise: e.id, niveaux: manque });
     }
-    if (!complet.passages?.length && !complet.pieces?.length) continue;
+    // D'une maison d'un seul niveau, il suffit d'une porte.
+    if (!complet.passages?.length && !complet.pieces?.length && (corps.length > 1 || !seuils.length)) continue;
     const plan = planDuBatiment(complet, corps, seuils, balcons);
     if (complet.pieces?.length) pendreLesPortesDuRez(plan, seuils.filter((p) => b.emprises.includes(p.emprise)));
     for (const { emprise } of siennes) ouvrirLesTourelles(plan, emprise, scene);

@@ -74,8 +74,9 @@ export function passageDuConduit(plan: Emprise3, dedans: DedansDeMaison, vitres:
     if (niveaux) for (const { bas, haut, mur } of niveaux) {
       for (const c of conduits) {
         if (c.bas >= haut || c.haut <= bas) continue;
-        if (!dansLeContour(c.contour[0], mur)
-          || mur.some((a, i) => ecart2(c.contour, a, mur[(i + 1) % mur.length]) < RETOUR_DE_POSE_M ** 2)) return false;
+        if (!dansLeContour(c.contour[0], mur)) return false;
+        const rond = rondDe(c.contour);
+        if (mur.some((a, i) => aMoinsDe(rond, a, mur[(i + 1) % mur.length], RETOUR_DE_POSE_M))) return false;
       }
     }
     return !vitres.some((v) => conduits.some((c) => boucheLaVitre(v, c))) && dedansDegage(dedans, conduits);

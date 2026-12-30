@@ -3,12 +3,12 @@
  * plein cintre, et ce qu'un modèle (`MODELES_DE_FENETRE`, `data/schemas/grammaire/bati.ts`) bâtit autour. MyEdO/game#7652
  */
 import type { ModeleDeFenetre, ModeleDeVitrail, VoletsDeFenetre } from '../../../data/schemas/grammaire/bati';
-import { LUEUR, patine, type AtelierDeBati, type PointDeBati } from './atelier';
+import { patine, type AtelierDeBati, type PointDeBati } from './atelier';
 import { estVeillee, etatDeFenetre, poseDesRuines, voletEnRuine, type Delabrement } from './fenetresEnRuine';
 import { poseDesBardeaux, poseDesChandelles } from './garnitures';
 import { menuiserieDeVantail } from './modelesDePorte';
 
-const BOIS = 0x875b3e, SOMBRE = 0x523726, PALE = 0xc6ac88, BLONDE = 0xe8dcc0, OR = 0xc28b46, ARDOISE = 0x4c6a68;
+const BOIS = 0x875b3e, SOMBRE = 0x523726, PALE = 0xc6ac88, BLONDE = 0xe8dcc0, ARDOISE = 0x4c6a68, CLOU = 0x6e5a45;
 const COTES = [-1, 1];
 const { PI, sin, cos, sqrt } = Math;
 
@@ -130,7 +130,7 @@ export function poseDesFenetres(atelier: AtelierDeBati, delabrementDe: (emprise:
     const ruine = ruineDe(x, y, seed);
     const veillee = estVeillee(ruine?.etat, seed);
     if (veillee) veiller(x, bas, z);
-    vitreCintree(x, bas, z + 0.053, rayon, h, couleurDeVitre(seed), paint, veillee ? LUEUR : 'lattice');
+    vitreCintree(x, bas, z + 0.053, rayon, h, couleurDeVitre(seed), paint, 'lattice');
     if (ruine) ruiner(ruine.etat, ruine.graine, x, milieu, z, w, jambage);
     for (const s of COTES) {
       box(x + s * (rayon + 0.045), milieu, z + 0.142, 0.112, jambage + 0.119, 0.169, 'ash', paint);
@@ -149,7 +149,7 @@ export function poseDesFenetres(atelier: AtelierDeBati, delabrementDe: (emprise:
     if (veillee) veiller(x - t + step * (sienne + 0.5), y - l, z);
     for (let i = 0; i < n; i++) {
       const u = x - t + step * (i + 0.5);
-      panel(veillee && Math.abs(i - sienne) < 2 ? LUEUR : 'lattice', couleurDeVitre(seed), u, y - l, z + 0.118, step, h, 1, 1, i - sienne);
+      panel('lattice', couleurDeVitre(seed), u, y - l, z + 0.118, step, h, 1, 1, i - sienne);
       if (i) box(u - step * 0.5, y, z + 0.167, 0.078, h + 0.08, 0.111, 'ash', BOIS);
     }
     for (const s of COTES) {
@@ -217,7 +217,7 @@ export function poseDesFenetres(atelier: AtelierDeBati, delabrementDe: (emprise:
       for (const v of [-l + 0.148, l - 0.148]) {
         rod(point(0, v, 0.035), point(breadth, v, 0.035), 0.092, 0.047, SOMBRE);
         rod(point(-0.071, v, 0.067), point(breadth * 0.76, v, 0.067), 0.041, 0.039, 0x645346, 'iron');
-        for (const t of [0.09, 0.41]) if (t < breadth) box(...point(t, v, 0.092), 0.028, 0.028, 0.022, 'iron', OR);
+        for (const t of [0.09, 0.41]) if (t < breadth) box(...point(t, v, 0.092), 0.028, 0.028, 0.022, 'iron', CLOU);
       }
       rod(point(0.049, -l + 0.18, 0.018), point(breadth - 0.045, l - 0.18, 0.018), 0.077, 0.041, paint);
     }

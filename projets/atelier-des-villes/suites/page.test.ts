@@ -120,6 +120,25 @@ describe('page de l’Atelier des villes', () => {
     expect(ecriture.geste.mock.calls[2][0]).toMatchObject(geste === 'supprimer' ? [] : [{ id: 'voisin', emprises: [{ id: 'a' }], decors: [] }]);
   });
 
+  it('« Habiller les maisons du secteur ouvert » donne à chacune son métier, une fois, et s’annule d’un geste', async () => {
+    const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    const ville = documentDeVille([{ ...maison('a', [4, 4, 12, 10]), label: 'Forgeron Holz' }]);
+    const ecriture = { ouvrir() {}, geste: vi.fn(), envoyer() {}, suivre() {} };
+    await pageDAtelierDeVille({ trace, formulaire, ville: 'bourg', selection: 'a', depot: async () => ({ ville, ecriture }) });
+    const cible = $<HTMLInputElement>('[data-secteur-ouvert]'), bouton = $<HTMLButtonElement>('[data-habiller]');
+    cible.value = ville.secteurs[0].id;
+    cible.dispatchEvent(new Event('change'));
+    bouton.click();
+    expect($('footer [role=status]').textContent).toContain('Maisons habillées dans « ' + ville.secteurs[0].id + ' » : 1');
+    expect(ecriture.geste.mock.calls[0][0]).toMatchObject([{ emprises: [{ id: 'a', batisseur: { metier: 'forgeron' } }] }]);
+    bouton.click();
+    expect(ecriture.geste).toHaveBeenCalledOnce();
+    $('[data-annuler]').click();
+    expect(ecriture.geste.mock.lastCall![0]).toMatchObject([{ emprises: [{ id: 'a', label: 'Forgeron Holz' }], decors: [] }]);
+    expect(ecriture.geste.mock.lastCall![0][0].emprises[0].batisseur).not.toHaveProperty('metier');
+  });
+
   it('un problème signalé emporte la ville telle qu’elle est tracée, que l’Atelier rouvre à l’identique', async () => {
     const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
     vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });

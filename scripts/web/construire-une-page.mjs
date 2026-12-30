@@ -220,7 +220,7 @@ export async function deposerLesRessourcesDImmersion(sortie, villes = [], planLo
   const vues = join(KIT, '../pions/immersion/vues');
   cpSync(vues, join(sortie, 'vues'), { recursive: true, filter: (source) => source === vues || source.endsWith('.json') });
   deposerLesVillesDImmersion(sortie, villes);
-  const vehicules = new Set();
+  const vehicules = new Set(JSON.parse(readFileSync(join(KIT, '../../src/data/props.json'), 'utf8')).flatMap((p) => p.vehicule?.id ?? []));
   for (const { source, base } of villes) {
     if (!source) continue;
     const destination = join(sortie, base);

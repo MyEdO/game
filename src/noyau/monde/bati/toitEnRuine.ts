@@ -71,7 +71,7 @@ export function soucheEcroulee(atelier: AtelierDeBati, { x, z, w, d, bas, haut }
         face(mat, patine(c, 0.8), [dedans[0], dehors[0], dehors[3], dedans[3]], EP / 1.65, H / 1.65);
       }
     }
-    face('flat', 0x060504, [[x - w / 2 + EP, bas, z + d / 2 - EP], [x + w / 2 - EP, bas, z + d / 2 - EP], [x + w / 2 - EP, bas, z - d / 2 + EP], [x - w / 2 + EP, bas, z - d / 2 + EP]]);
+    face('stone', 0x060504, [[x - w / 2 + EP, bas, z + d / 2 - EP], [x + w / 2 - EP, bas, z + d / 2 - EP], [x + w / 2 - EP, bas, z - d / 2 + EP], [x - w / 2 + EP, bas, z - d / 2 + EP]]);
     for (const [[a, b], [A, B]] of cotes) face(mat, MORTIER, [[x + a, bas, z + b], [x + A, bas, z + B], [x + A * (1 - 2 * EP / w), bas, z + B * (1 - 2 * EP / d)], [x + a * (1 - 2 * EP / w), bas, z + b * (1 - 2 * EP / d)]], 0.4, 0.1);
   });
   // Un cercle de fer retient ce qui penche, et une planche étaie l'angle.

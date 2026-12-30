@@ -159,17 +159,17 @@ const PEINTURE = `
  float axe=petrie*(1.-smoothstep(.3,.85,length(versLaRue)+.35*(menu-.5)))*smoothstep(.55,.95,mur+.6*(moyen-.5))*(1.-smoothstep(3.,4.4,mur))*smoothstep(.3,.52,grain(lieu*.55+11.)*.7+menu*.3);
  float flanc=(mur+.5*(moyen-.5)+.22*(menu-.5))*11.4,creuse=petrie*smoothstep(.3,.6,grain(lieu*.31+23.))*smoothstep(.5,.9,mur);
  float sillon=creuse*smoothstep(.35,.95,-cos(flanc));
- couleurDuSol=mix(couleurDuSol,mix(vec3(.052,.034,.019),vec3(.118,.08,.047),menu*.6+fin*.4)*(.6+.75*moyen),petrie*.9);
- couleurDuSol*=(1.-.55*axe)*(1.-.5*sillon);
- pente+=petrie*(2.1*pas+1.3*motte*presDeLOeil)+.9*creuse*sin(flanc)*dehors;
+ couleurDuSol=mix(couleurDuSol,mix(vec3(.052,.034,.019),vec3(.118,.08,.047),menu*.35+fin*.65)*(.75+.45*moyen),petrie*.9);
+ couleurDuSol*=(1.-.55*axe)*(1.-.22*sillon);
+ pente+=petrie*(.28*pas+.6*motte*presDeLOeil)+.3*creuse*sin(flanc)*dehors;
  /* Les galets et les cailloux, un par maille. */
- float rivage=nappeDuSol*(1.-smoothstep(${RIVE_M.toFixed(2)}-.1,${RIVE_M.toFixed(2)}+.5,versLeBord)),cailloute=max(max(cheminDuSol*(1.-enherbe)*.34,max(terreDuSol*.22*smoothstep(.35,.6,large),boueDuSol*.12)),rivage*.8);
+ float rivage=nappeDuSol*(1.-smoothstep(${RIVE_M.toFixed(2)}-.1,${RIVE_M.toFixed(2)}+.5,versLeBord)),cailloute=max(max(cheminDuSol*(1.-enherbe)*.34,max(terreDuSol*.22*smoothstep(.35,.6,large),boueDuSol*.04)),rivage*.8);
  vec2 roule=vec2(0.);
  if(cailloute>.01&&finesse<.05) for(int i=0;i<2;i++) {
    vec2 maille=lieu/(i==0?.13:.071)+float(i)*vec2(.37,.71),carre=floor(maille),au=fract(maille)-.5-.3*(vec2(rand2(carre),rand2(carre+3.))-.5);
-   float sort=rand2(carre+11.),gros=.16+.2*sort,d=length(au*vec2(1.,.8+.6*rand2(carre+5.)))/gros,la=step(rand2(carre+17.),cailloute)*(1.-smoothstep(.85,1.05+finesse*6.,d))*(1.-smoothstep(.02,.05,finesse));
-   couleurDuSol=mix(couleurDuSol,mix(vec3(.2,.185,.155),vec3(.12,.1,.08),fract(sort*9.))*(.7+.5*fin)*(1.-.35*d*d),la);
-   roule+=la*au/gros*.8;
+   float sort=rand2(carre+11.),gros=.16+.2*sort,d=length(au*vec2(1.,.8+.6*rand2(carre+5.)))/gros*(.72+.6*grain(au*7.+carre*3.7)),la=step(rand2(carre+17.),cailloute)*(1.-smoothstep(.85,1.05+finesse*6.,d))*(1.-smoothstep(.02,.05,finesse));
+   couleurDuSol=mix(couleurDuSol,mix(vec3(.15,.128,.095),vec3(.09,.072,.052),fract(sort*9.))*(.6+.7*fin)*(1.-.35*d*d),la*.85);
+   roule+=la*au/gros*.42;
  }
  pente+=roule;
  /* La crotte des rues : elle réchauffe la pierre, elle noircit la boue qu'on piétine. */
@@ -256,7 +256,7 @@ export function matiereDuSol(champ: ChampDuSol, terrains: readonly TerrainPeint[
     s.vertexShader = 'uniform vec3 origine;\n' + SOMMETS + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n site=(modelMatrix*vec4(transformed,1.)).xyz+origine;');
     s.fragmentShader = 'uniform float wet,clock,rain;\n' + CHAMP + ABRIS + FORME_DE_LA_RUE + FRAGMENTS(terrains.length) + s.fragmentShader
       .replace('#include <map_fragment>', PEINTURE)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.95,.62,moite),.09,eau);')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.95,.62,moite),mix(.09,.24,petrie),eau);')
       .replace('#include <normal_fragment_maps>', `
        vec3 debout=inverseTransformDirection(normal,viewMatrix);
        vec3 bosse=normalize(bosseDuSol);
@@ -264,10 +264,10 @@ export function matiereDuSol(champ: ChampDuSol, terrains: readonly TerrainPeint[
        debout=normalize(mix(debout,vec3(0.,1.,0.),eau*.92)+vec3(rides.x,0.,rides.y));
        normal=normalize((viewMatrix*vec4(debout,0.)).xyz);`)
       // L'herbe et la terre sèche ne renvoient presque rien du ciel, une eau vaseuse la moitié.
-      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.indirectSpecular*=mix(.12,1.,max(durDuSol,max(eau,moite))*(1.-.55*nappeDuSol)*(1.-.85*petrie));')
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.indirectSpecular*=mix(.12,1.,max(durDuSol,max(eau,moite))*(1.-.55*max(nappeDuSol,eau))*(1.-.85*petrie));\n reflectedLight.directSpecular*=1.-.8*petrie;')
       .replace('#include <opaque_fragment>', `
        float rasance=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
-       outgoingLight+=mix(vec3(.23,.315,.38),vec3(.17,.155,.13),petrie)*eau*mix(.10+.76*rasance,.05+.55*rasance,nappeDuSol)*(.14+min(1.,dot(reflectedLight.indirectDiffuse,vec3(3.))));
+       outgoingLight+=mix(vec3(.23,.315,.38),vec3(.17,.155,.13),petrie)*eau*mix(.04+.6*rasance,.05+.55*rasance,nappeDuSol)*(.14+min(1.,dot(reflectedLight.indirectDiffuse,vec3(3.))));
        #include <opaque_fragment>`);
   };
   return m;

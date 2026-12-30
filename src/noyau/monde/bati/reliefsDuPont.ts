@@ -15,11 +15,11 @@ const OMBRE = 0x202226, JOINT = 0x11151a, ARDOISE = 0x596068, GRANIT = 0x838991,
 /** Le ciseau posé au nu `x` de la face `cote`, à l'abscisse `s` et la hauteur `y`, à l'échelle `k`. */
 function ciseau({ face, box }: Tailleur, cote: number, s: number, y: number, x: number, k = 1) {
   const pt = ([u, v, p]: PointDeBati): PointDeBati => [cote * (x + k * p), y + k * v, s - cote * k * u];
-  const dalle = (points: readonly PointDeBati[], c: number, m = 'flat') =>
+  const dalle = (points: readonly PointDeBati[], c: number, m = 'stone') =>
     face(m, c, points.map(pt), 1, 1, points.map(([u, v, p]) => [(u + p * 0.67) / 4.3, (v + p * 0.43) / 4.3]));
   const bloc = (u: number, v: number, p: number, w: number, h: number, d: number, c: number, m = 'stone') => box(...pt([u, v, p]), k * d, k * h, k * w, m, c, 4.2);
   /** Le listel de `contour`, taillé du fond `p` au nu `q`, sous un biseau `b`. */
-  function relief(contour: readonly Coin[], p: number, q: number, b: number, c: number, flanc = ARDOISE, clair = POLI, m = 'flat') {
+  function relief(contour: readonly Coin[], p: number, q: number, b: number, c: number, flanc = ARDOISE, clair = POLI, m = 'stone') {
     const n = contour.length, centre = contour.reduce(([X, Y], [u, v]) => [X + u / n, Y + v / n] as const, [0, 0] as Coin);
     const bord = (i: number, d: number, t = 0): PointDeBati => [contour[i][0] + (centre[0] - contour[i][0]) * t, contour[i][1] + (centre[1] - contour[i][1]) * t, d];
     for (let i = 0; i < n; i++) {
@@ -29,10 +29,10 @@ function ciseau({ face, box }: Tailleur, cote: number, s: number, y: number, x: 
       dalle([[centre[0], centre[1], q], D, E], c, m);
     }
   }
-  function ruban(a: Coin, b: Coin, w: number, p: number, q: number, c: number, flanc = OMBRE, haut = POLI) {
+  function ruban(a: Coin, b: Coin, w: number, p: number, q: number, c: number, flanc = OMBRE, haut = POLI, m = 'stone') {
     const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy);
     const bord = ([u, v]: Coin, f: number): Coin => [u - (dy * f * w) / (2 * l), v + (dx * f * w) / (2 * l)];
-    relief([bord(a, -1), bord(b, -1), bord(b, 1), bord(a, 1)], p, q, 0.107, c, flanc, haut);
+    relief([bord(a, -1), bord(b, -1), bord(b, 1), bord(a, 1)], p, q, 0.107, c, flanc, haut, m);
   }
   return { dalle, bloc, relief, ruban };
 }
@@ -49,7 +49,7 @@ const CASQUE = [
 export function clef(t: Tailleur, cote: number, s: number, hauteur: number) {
   const { bloc, dalle, relief, ruban } = ciseau(t, cote, s, hauteur - 5.9, 8.2, 1.25);
   bloc(0, 2.52, -0.092, 3.52, 4.08, 0.835, 0x44484a);
-  bloc(0, 2.48, 0.343, 3.084, 4.027, 0.158, JOINT, 'flat');
+  bloc(0, 2.48, 0.343, 3.084, 4.027, 0.158, JOINT);
   const lames = 14;
   for (let i = 0; i < lames; i++) {
     const v = 0.542 + (3.99 * i) / lames, V = v + 3.99 / lames, l = 0.5 - 0.5 * cos(PI * Math.min(1, (i / lames) * 1.21));
@@ -59,13 +59,13 @@ export function clef(t: Tailleur, cote: number, s: number, hauteur: number) {
   dalle([[-1.74, 0, 1.022], [1.74, 0, 1.022], [1.74, 0.44, 1.06], [-1.74, 0.44, 1.06]], ARDOISE, 'stone');
   dalle([[-1.74, 0, 1.022], [-1.74, 0.36, -0.81], [1.74, 0.36, -0.81], [1.74, 0, 1.022]], OMBRE, 'stone');
   bloc(0, 0.429, 0.2, 3.58, 0.116, 1.86, GRANIT);
-  bloc(0, 0.5, 0.533, 3.44, 0.053, 1.122, POLI, 'flat');
+  bloc(0, 0.5, 0.533, 3.44, 0.053, 1.122, POLI);
   for (const f of DEUX) {
     dalle([[f * 1.74, 0, 1.022], [f * 1.74, 0.44, 1.06], [f * 1.74, 0.44, -0.81], [f * 1.74, 0.36, -0.81]], ARDOISE, 'stone');
     bloc(f * 1.565, 2.51, 0.313, 0.37, 4.034, 1.119, 0x5b6369);
     bloc(f * 1.556, 2.51, 0.883, 0.261, 4.03, 0.095, 0xb6c1cb, 'lime');
-    bloc(f * 1.401, 2.51, 0.808, 0.052, 4.012, 0.202, OMBRE, 'flat');
-    bloc(f * 1.69, 2.51, 0.926, 0.044, 4.01, 0.058, GRANIT, 'flat');
+    bloc(f * 1.401, 2.51, 0.808, 0.052, 4.012, 0.202, OMBRE);
+    bloc(f * 1.69, 2.51, 0.926, 0.044, 4.01, 0.058, GRANIT);
   }
   bloc(0, 4.529, 0.219, 3.627, 0.144, 1.478, ARDOISE);
   const pan = (w: number, bas: number, haut: number, r: number): Coin[] => [[-w, bas], [w, bas], [w, haut - r], [w - r, haut], [-w + r, haut], [-w, haut - r]];
@@ -79,11 +79,11 @@ export function clef(t: Tailleur, cote: number, s: number, hauteur: number) {
     ruban([f * 0.536, 0.769], [f * 0.535, 2.211], 0.062, 1.248, 1.296, GRANIT);
   }
   relief([[-0.103, 0.732], [0.103, 0.732], [0.103, 2.457], [-0.103, 2.457]], 1.18, 1.366, 0.155, GRANIT, 0x3e474b, POLI);
-  bloc(0, 0.706, 1.24, 1.275, 0.057, 0.168, GRANIT, 'flat');
+  bloc(0, 0.706, 1.24, 1.275, 0.057, 0.168, GRANIT);
   const COTES = 12, coin = ([v, w, d]: number[], i: number): PointDeBati => [w * sin(PI * (i / COTES - 0.5)), v, 0.745 + d * cos(PI * (i / COTES - 0.5))];
   for (let j = 1; j < CASQUE.length; j++) for (let i = 0; i < COTES; i++) {
     const a = CASQUE[j - 1], b = CASQUE[j];
-    dalle([coin(a, i), coin(a, i + 1), coin(b, i + 1), coin(b, i)], b[3], j >= 10 ? 'lime' : j === 7 ? 'iron' : 'flat');
+    dalle([coin(a, i), coin(a, i + 1), coin(b, i + 1), coin(b, i)], b[3], j >= 10 ? 'lime' : j === 7 ? 'iron' : 'stone');
   }
   for (const f of DEUX) {
     const facette = (points: readonly PointDeBati[], c: number) => dalle(points.map(([u, v, d]) => [f * u, v, d]), c);
@@ -104,7 +104,7 @@ export function pileCentrale(t: Tailleur, cote: number, s: number, hauteur: numb
     const b = 2.49 - 0.506 * i, a = 4.66 - 0.595 * i, p = 0.044 * i;
     const aile: Coin[] = [[0.52, b + 0.376], [a, b + 0.376], [a - 0.484, b - 0.05], [2.47 - i * 0.19, b - 0.05], [1.236, b - 1.42]];
     relief(aile.map(([u, v]) => [f * u, v]), 0.57, 0.82 + p, 0.052, 0xdf9a44, 0x674225, OR, 'iron');
-    ruban([f * (2.409 - i * 0.19), b - 0.032], [f * (a - 0.496), b - 0.032], 0.073, 0.865 + p, 0.951 + p, OR);
+    ruban([f * (2.409 - i * 0.19), b - 0.032], [f * (a - 0.496), b - 0.032], 0.073, 0.865 + p, 0.951 + p, OR, OMBRE, POLI, 'iron');
     ruban([f * (2.47 - i * 0.19), b - 0.058], [f * 1.248, b - 1.41], 0.095, 0.864 + p, 0.95 + p, 0x78471f);
   }
   relief([[-2.196, -1.98], [2.196, -1.98], [2.315, -0.872], [0.674, 2.954], [-0.674, 2.954], [-2.315, -0.872]], 0.632, 1.068, 0.064, 0x596257, 0x303935, GRANIT, 'stone');
@@ -121,19 +121,19 @@ export function entrelacs(t: Tailleur, cote: number, s: number, y: number, h: nu
   const { bloc, ruban, relief } = ciseau(t, cote, s, y, x);
   const n = Math.max(2, Math.round(h / (w * 0.85))), pas = (h - 0.16) / n, p = 0.365, b = w * 0.285, g = w * 0.144;
   bloc(0, h / 2, 0.006, w + 0.228, h + 0.193, 0.604, 0x59635f);
-  bloc(0, h / 2, 0.317, w, h, 0.088, 0x302d22, 'flat');
+  bloc(0, h / 2, 0.317, w, h, 0.088, 0x302d22);
   for (const f of DEUX) {
-    bloc(f * w * 0.467, h / 2, p + 0.05, 0.104, h, 0.136, 0x95764a, 'flat');
-    bloc(f * w * 0.517, h / 2, p + 0.024, 0.06, h + 0.07, 0.152, GRANIT, 'flat');
+    bloc(f * w * 0.467, h / 2, p + 0.05, 0.104, h, 0.136, 0x95764a, 'iron');
+    bloc(f * w * 0.517, h / 2, p + 0.024, 0.06, h + 0.07, 0.152, GRANIT);
   }
   for (const j of [0, h]) bloc(0, j, p + 0.024, w + 0.116, 0.114, 0.141, BRONZE, 'iron');
   for (let i = 0; i < n; i++) for (const f of DEUX) {
     const a = 0.08 + pas * i, de: Coin = [b * f, a], vers: Coin = [-b * f, a + pas], dessus = (i % 2 === 0) === (f === 1), u = dessus ? 0.621 : 0.484;
     ruban(de, vers, g * 1.14, p, u, 0x49351e, OMBRE, 0x977446);
-    ruban(de, vers, g, p + 0.047, u + 0.039, dessus ? 0xd4a15b : 0xab763d, 0x73502d, OR);
+    ruban(de, vers, g, p + 0.047, u + 0.039, dessus ? 0xd4a15b : 0xab763d, 0x73502d, OR, 'iron');
     if (i + 1 < n) relief([[f * b, a + pas - g * 0.79], [f * (b + g * 0.74), a + pas], [f * b, a + pas + g * 0.79], [f * (b - g * 0.59), a + pas]], p, 0.601, 0.121, BRONZE, 0x584025, OR);
   }
-  for (const v of [0.08, h - 0.08]) ruban([-b, v], [b, v], g * 0.75, p, 0.604, BRONZE);
+  for (const v of [0.08, h - 0.08]) ruban([-b, v], [b, v], g * 0.75, p, 0.604, BRONZE, OMBRE, POLI, 'iron');
 }
 
 /** Le pilastre d'une pile de rive, haut de `h` : une tête de nain sur son fût. */
@@ -141,16 +141,16 @@ export function pilastre(t: Tailleur, cote: number, s: number, h: number) {
   const { bloc, relief, ruban, dalle } = ciseau(t, cote, s, 0, 7.95);
   const a = h - 0.133, b = a - 1.228, y = Math.max(0.82, b - 3.15);
   bloc(0, (a + 0.267) / 2, 0.077, 1.455, a - 0.267, 0.58, 0x535c55);
-  bloc(0, (a + y) / 2, 0.383, 1.345, a - y, 0.088, 0x2d3334, 'flat');
+  bloc(0, (a + y) / 2, 0.383, 1.345, a - y, 0.088, 0x2d3334);
   bloc(0, a - 0.681, 0.444, 1.221, 1.355, 0.067, 0x946735, 'iron');
   relief([[-0.574, y], [0.574, y], [0.574, b - 0.247], [0.381, b], [-0.381, b], [-0.574, b - 0.247]], 0.424, 0.709, 0.096, 0x737b77, 0x3f4541, GRANIT, 'stone');
   relief([[-0.361, y + 0.146], [0.361, y + 0.146], [0.361, b - 0.579], [0, b - 0.239], [-0.361, b - 0.579]], 0.715, 0.744, 0.087, OMBRE, 0x282e2c, GRANIT);
   for (const f of DEUX) {
-    bloc(f * 0.173, (b + y - 0.481) / 2, 0.78, 0.255, b - y - 0.848, 0.105, 0x636b69, 'flat');
+    bloc(f * 0.173, (b + y - 0.481) / 2, 0.78, 0.255, b - y - 0.848, 0.105, 0x636b69);
     ruban([f * 0.369, b - 0.56], [0, b - 0.212], 0.07, 0.728, 0.839, GRANIT);
     ruban([f * 0.589, y + 0.021], [f * 1.05, y - 0.499], 0.288, 0.356, 0.689, GRANIT, ARDOISE, POLI);
   }
-  for (const j of [0.127, y - 0.037, b - 1.019]) bloc(0, j, 0.427, 1.45, 0.138, 0.808, GRANIT, 'stone');
+  for (const j of [0.127, y - 0.037, b - 1.019]) bloc(0, j, 0.427, 1.45, 0.138, 0.808, GRANIT);
   const rangs = [[-0.016, 0.341, 0.249], [0.266, 0.545, 0.499], [0.577, 0.574, 0.553], [0.717, 0.573, 0.573], [0.936, 0.497, 0.496], [1.106, 0.342, 0.342], [1.2, 0.063, 0.071]];
   const coin = ([v, w, d]: number[], i: number): PointDeBati => [w * sin((i * PI) / 10), b + v, 0.488 + d * cos((i * PI) / 10)];
   for (let j = 1; j < rangs.length; j++) for (let i = -5; i < 5; i++) {

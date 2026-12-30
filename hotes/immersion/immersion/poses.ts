@@ -11,6 +11,7 @@ import {
   cleDInstance,
   type currentSeason,
   dansLeContour,
+  entreeDe,
 } from '../../../src/noyau/index';
 import { boiteDe } from '../../../src/geometry/indexDeBoites';
 import type { Servis, SurfaceDeKit, Ville } from './contrat';
@@ -19,10 +20,14 @@ import { poseDUneCoque, posesDesVehicules } from '../vehicules';
 import { imagesDuKit, matiereDuKit, salir, texturesServies } from '../matieres';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { noeudsCachesSelon, paletteSelon } from '../../../src/lib/variantesDeModele';
+import { geometrieAuFil } from '../filDuDecor';
 import { noeudDeLaPiece, poseDeLaPiece, uvDeLaPiece } from '../aretes';
 import { estTournant } from '../rouages';
-import { eclairerLaMatiere } from '../flammes';
-import { type Abri, ENERGIE_EN_THREE } from '../lumiere';
+import { VAPEUR, eclairerLaMatiere } from '../flammes';
+import { ENERGIE_EN_THREE } from '../atmosphere';
+import type { Abri } from '../lumiere';
+import type { Atmosphere } from '../atmosphere';
+import { dessinsDuDecor } from '../dessinsDuDecor';
 
 /** La coque d'un véhicule seule, son origine à l'origine. */
 export async function coqueSeule(definition: string, cat: JeuDuNoyau['catalogue'], servis: Servis) {
@@ -66,12 +71,16 @@ export function pauvreteDe(emprises: NonNullable<NonNullable<Jeu['scene']>['empr
 /** Ce que la crasse et la fumée laissent de la couleur d'un décor vieilli. */
 const VIEILLI = new Color(0.46, 0.42, 0.38);
 
-/** Un décor rigide garde le repère du GLB. Son origine est l'ancre de sa recette au pied du décor. */
-export async function decorsPoses(posesDuMonde: readonly PoseDeDecor[], saison: ReturnType<typeof currentSeason>, mpc: number, servis: Servis, abriDe: (p: Pt, hM: number) => Abri, sources: readonly SourceDeLumiere[], pauvre: (p: Pt) => boolean) {
+/** Un décor rigide garde le repère du GLB. Son origine est l'ancre de sa recette au pied du décor. Un véhicule remisé (`PropData.vehicule`) prend le modèle de sa coque, sa quille ou ses roues au pied du décor. */
+export async function decorsPoses(posesDuMonde: readonly PoseDeDecor[], cat: JeuDuNoyau['catalogue'], saison: ReturnType<typeof currentSeason>, mpc: number, servis: Servis, abriDe: (p: Pt, hM: number) => Abri, sources: readonly SourceDeLumiere[], pauvre: (p: Pt) => boolean) {
   const couleurs = new Map(sources.map((s) => [s.cle, s.couleur]));
+  const modeleDe = (prop: string) => {
+    const vehicule = entreeDe('props', prop, cat)?.vehicule;
+    return vehicule ? servis.vehicules.get(vehicule.id) : servis.decors.get(prop);
+  };
   const parProp = new Map<string, Map<string, Pick<GroupeDePoses, 'couleurDuFeu' | 'abrite' | 'vieilli' | 'poses'>>>();
   for (const { prop, ancre, piedM, cap, biaisDeg, echelle = 1, luminaire, entId } of posesDuMonde) {
-    if (!servis.decors.has(prop)) continue;
+    if (!modeleDe(prop)) continue;
     const etats = parProp.get(prop) ?? parProp.set(prop, new Map()).get(prop)!;
     const couleurDuFeu = luminaire && entId !== undefined ? couleurs.get(`posee/${entId}`) : undefined;
     const etat = { couleurDuFeu, abrite: abriDe(ancre, piedM) !== 'ciel', vieilli: pauvre(ancre) }, cle = JSON.stringify(etat);
@@ -81,12 +90,14 @@ export async function decorsPoses(posesDuMonde: readonly PoseDeDecor[], saison: 
   const chargeur = new GLTFLoader();
   const decors: GroupeDePoses[] = [], decorsServis = new Set<string>();
   await Promise.all([...parProp].map(async ([prop, etats]) => {
-    const manifeste = servis.decors.get(prop)!;
+    const manifeste = modeleDe(prop)!;
     const { modele, surfaces } = manifeste;
     const caches = noeudsCachesSelon([manifeste], [saison]);
     const palette = paletteSelon(manifeste, saison);
     try {
       const { scene } = await chargeur.loadAsync(manifeste.fichier);
+      const piedM = servis.decors.has(prop) ? 0 : new Box3().setFromObject(scene).min.y;
+      for (const { poses } of piedM ? etats.values() : []) for (const pose of poses) pose.multiply(new Matrix4().makeTranslation(0, -piedM, 0));
       for (const etat of etats.values()) decors.push({ racine: scene, surfaces, noeud: modele, palette, caches, ...etat });
       decorsServis.add(prop);
     } catch (erreur) {
@@ -160,10 +171,25 @@ export async function instancier(monde: Group, groupes: GroupeDePoses[], fichier
   return { refletantes, instances };
 }
 
+/** Les maillages du décor `prop` abrité, vieillis ou non, et leurs dessins, à poser ailleurs un par un. */
+export async function maillagesDuDecor(prop: string, vieilli: boolean, cat: JeuDuNoyau['catalogue'], saison: ReturnType<typeof currentSeason>, servis: Servis, lire: ReturnType<typeof texturesServies>, atmosphere: Atmosphere) {
+  const { decors } = await decorsPoses([{ cle: prop, prop, ancre: { x: 0, y: 0 }, case: { x: 0, y: 0, z: 0 }, piedM: 0, cap: 'N' }], cat, saison, 1, servis, () => 'toit', [], () => vieilli);
+  const { instances } = await instancier(new Group(), decors.map((d) => ({ ...d, poses: [new Matrix4()] })), servis.fichiers, lire);
+  return Promise.all(instances.map(async ({ maillage }) => {
+    const place = new Matrix4();
+    maillage.getMatrixAt(0, place);
+    maillage.castShadow = maillage.receiveShadow = true;
+    maillage.removeFromParent();
+    return { place, dessins: await dessinsDuDecor(maillage, atmosphere, true) };
+  }));
+}
+
 /** La rugosité sous laquelle une matière est un miroir. */
 const MIROIR = 0.3;
+/** Les matières d'un liquide à ciel ouvert, au rang des vitres dans un modèle, sombres jusqu'au fond. */
+const LIQUIDES: ReadonlySet<string | undefined> = new Set(['prop--eau-dormante', 'prop--biere']);
 
-/** Les matières du manifeste, recolorées par arête ou par saison. Les décors gardent leurs UV ou reçoivent un motif métrique. */
+/** Les matières du manifeste, recolorées par arête ou par saison. Les décors gardent leurs UV ou reçoivent leur motif au fil de leurs pièces (`geometrieAuFil`). */
 async function peindre({ racine, surfaces, arete, palette, caches, couleurDuFeu, abrite, vieilli }: GroupeDePoses, fichiers: ReadonlySet<string>, lire: ReturnType<typeof texturesServies>) {
   const piece = racine.clone();
   const garde = arete?.garde;
@@ -184,25 +210,28 @@ async function peindre({ racine, surfaces, arete, palette, caches, couleurDuFeu,
   for (const m of retires) m.removeFromParent();
   const refletantes: MeshStandardMaterial[] = [];
   await Promise.all(maillages.map(async (m) => {
-    if (arete || !m.geometry.hasAttribute('uv')) {
+    if (arete) {
       m.geometry = m.geometry.clone();
-      m.geometry.setAttribute('uv', uvDeLaPiece(m.geometry, arete?.echelle ?? m.getWorldScale(new Vector3())));
-    }
+      m.geometry.setAttribute('uv', uvDeLaPiece(m.geometry, arete.echelle));
+    } else if (!m.geometry.hasAttribute('uv')) m.geometry = geometrieAuFil(m.geometry);
     // Le glTF ne porte que des matières PBR, que `GLTFLoader` lit en `MeshStandardMaterial`.
     const bases = (Array.isArray(m.material) ? m.material : [m.material]) as MeshStandardMaterial[];
     const peintes = bases.map(async (base) => {
       const surface = parNom.get(base.name);
-      const couleur = surface && palette[surface.palette];
+      const liquide = LIQUIDES.has(surface?.matiere), couleur = surface && !liquide ? palette[surface.palette] : undefined;
       const peinte = surface ? await matiereDuKit(base, couleur, imagesDuKit(surface.matiere, couleur !== undefined, fichiers), lire) : base.clone();
-      if (surface?.palette === 'vitre' || surface?.palette === 'metal') refletantes.push(peinte);
-      else if (abrite && peinte.roughness < MIROIR) {
-        peinte.envMapIntensity = 0.1;
+      if ((surface?.palette === 'vitre' && !liquide) || surface?.palette === 'metal') refletantes.push(peinte);
+      else if (peinte.roughness < MIROIR) {
+        peinte.envMapIntensity = abrite ? 0.03 : 0.3;
+        // Sous un toit, la lumière des murs blanchirait un liquide lisse.
+        if (abrite && liquide) peinte.roughness = 0.5;
         refletantes.push(peinte);
       }
       if (vieilli && !emissifs.has(m)) {
         peinte.color.multiply(VIEILLI);
         salir(peinte);
       }
+      if (base.name === VAPEUR) peinte.visible = false;
       if (emissifs.has(m)) eclairerLaMatiere(peinte, couleurDuFeu, ENERGIE_EN_THREE);
       return peinte;
     });

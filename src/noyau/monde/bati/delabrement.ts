@@ -184,7 +184,7 @@ export function poseDesPlaies(atelier: AtelierDeBati) {
     for (let i = 0; i < n; i++) {
       const [[u, v], [U, V]] = [axe[i], axe[i + 1]], [d, D] = [demi(i), demi(i + 1)];
       face(PLAIE, CREUX, [[u - d, v], [U - D, V], [U + D, V], [u + d, v]].map(([a, b]): PointDeBati => [x + a, y + b, z + 0.01]));
-      face('flat', CREUX, [[u - 0.06, v], [U - 0.06, V], [U + 0.06, V], [u + 0.06, v]].map(([a, b]): PointDeBati => [x + a, y + b, z - 0.075]));
+      face('worn', CREUX, [[u - 0.06, v], [U - 0.06, V], [U + 0.06, V], [u + 0.06, v]].map(([a, b]): PointDeBati => [x + a, y + b, z - 0.075]));
     }
   }
   return { clayonnage, briques, planches, brecheDEnduit, brecheDePlanches, rapiecer, clouer, fissure };

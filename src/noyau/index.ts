@@ -708,8 +708,13 @@ export {
   retirerLeMeuble,
   surelevationMaximale,
 } from './edition/meublesDuTrace';
-export { meublerLesNiveauxVides, TRAINS_DE_VIE } from './edition/mobilierDuTrace';
+export { meublerLesNiveauxVides } from './edition/mobilierDuTrace';
+export { TRAINS_DE_VIE } from './monde/batiment/trainsDeVie';
+export { mobilierDOffice } from './monde/batiment/mobilierDOffice';
+export type { MaisonDOffice, MeubleDOffice } from './monde/batiment/mobilierDOffice';
+export { habillerLesMaisons } from './edition/habillageDesMaisons';
 export { cloisonnerLesNiveaux } from './edition/piecesDuTrace';
+export { rangerLesMeubles } from './edition/rangementDuTrace';
 export { vignetteDuTrace } from './edition/vignetteDuTrace';
 export {
   atelierIdentifiable,

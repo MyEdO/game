@@ -14,6 +14,7 @@ import {
   deposerLeBati,
   empreinteDuBati,
   lireLeReleve,
+  mobilierDOffice,
   morceauxDuBati,
   oeilsSousPlafond,
   posesDesDecors,
@@ -33,6 +34,7 @@ import type { Abri } from '../lumiere';
 import type { EauDuReleve } from '../eau';
 import { reliefDuSol } from '../relief';
 import { ouvrirLeSol } from '../monde';
+import { convexesDe, estUneFosse } from '../../../src/noyau/monde/batiment/plan';
 
 /** Le fichier `adresse` du relevé, s'il est servi. */
 async function lireAuReleve<T>(adresse: string, signal?: AbortSignal): Promise<T | undefined> {
@@ -47,7 +49,7 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
   const scene3d = etat.scene!;
   const cat = etat.catalogue;
   const sceneDuVolume = sceneSansLeBati(scene3d);
-  const mpc = sceneMetresPerTile(scene3d);
+  const mpc = sceneMetresPerTile(scene3d), saison = currentSeason(etat.gameTime, cat);
   const plateau = { oeilM: EYE_H, oeilsSousPlafond: oeilsSousPlafond(sceneDuVolume, cat) };
   const chargeur = new TextureLoader();
   const lire = texturesServies(chargeur, servis.textures);
@@ -66,7 +68,7 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
     return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
   });
   const { enScene, enReleve } = reperesDuReleve(scene3d);
-  const caves = (scene3d.batiments ?? []).flatMap((b) => (b.pieces ?? []).filter((p) => p.niveau < 0).map((p) => p.contour.map(({ x, z }) => enScene({ x, y: z }))));
+  const caves = (scene3d.batiments ?? []).flatMap((b) => (b.pieces ?? []).filter((p) => p.niveau < 0 && !p.dehors).map((p) => p.contour.map(({ x, z }) => enScene({ x, y: z }))));
   /** Le point `p` de la scène, en cases, est-il dans une maison ? */
   const sousUnToit = (p: Pt) => cadres.some((c, i) => p.x >= c.x0 && p.x <= c.x1 && p.y >= c.y0 && p.y <= c.y1 && dansLeContour(p, rez[i]));
   /** Ce qui couvre le point `p` de la scène, en cases, à `hM` mètres de la rue : la terre d'une cave, qui court aussi hors des maisons, ou un toit. */
@@ -86,8 +88,8 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
   const [{ batiment, dessins }, aretes, { decors, decorsServis }, eauDuReleve, flotte, panorama] = await Promise.all([
     lireLeBati(),
     aretesPosees(aretesDeLaScene(sceneDuVolume, cat), mpc, servis),
-    decorsPoses(posesDesDecors(sceneDuVolume, cat, scene3d.emprises), currentSeason(etat.gameTime, cat), mpc, servis, abriDe, sourcesPosees, pauvreteDe(scene3d.emprises ?? [], mpc)),
-    releve && !reglages.apercu ? lireAuReleve<EauDuReleve>(`${releve}/eau.json`, ville?.signal) : undefined,
+    decorsPoses(posesDesDecors(sceneDuVolume, cat, scene3d.emprises), cat, saison, mpc, servis, abriDe, sourcesPosees, pauvreteDe(scene3d.emprises ?? [], mpc)),
+    releve ? lireAuReleve<EauDuReleve>(`${releve}/eau.json`, ville?.signal) : undefined,
     ville && !reglages.apercu ? chargerLaFlotte(ville, cat, servis) : undefined,
     reglages.controle ? undefined : chargeur.loadAsync(`${servis.textures}/sky.png`),
   ]);
@@ -110,11 +112,11 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
     return relief ? relief.epouser(perce) : perce;
   };
   const surLesCaves = plans.filter((p) => p.planchers.some((c) => c.niveau < 0)).flatMap((p) => p.planchers.filter((c) => c.niveau === 0)
-    .flatMap((c) => c.trous.map((trou) => trou.map(({ x, y }) => ({ x: x - origine.x, y: y - origine.z })))));
-  const { lots, cheminees, feux, escaliers, conduits } = batiment;
+    .flatMap((c) => c.trous).concat(p.planchers.filter(estUneFosse).flatMap((c) => convexesDe(c.contour)))).map((trou) => trou.map(({ x, y }) => ({ x: x - origine.x, y: y - origine.z })));
+  const { lots, cheminees, feux, escaliers, conduits } = batiment, maisonsDOffice = mobilierDOffice(scene3d, batiment, cat);
   return {
     lieu: {
-      scene3d, cat, sceneDuVolume, mpc, plateau, lire, releve, morceaux, sousUnToit, abriDe, encaissement, milieu, matieres, matiere, sourcesPosees, dessins, portes, escaliers, conduits, plans,
+      scene3d, cat, saison, sceneDuVolume, mpc, plateau, lire, releve, morceaux, sousUnToit, abriDe, encaissement, milieu, matieres, matiere, sourcesPosees, dessins, portes, escaliers, conduits, plans, maisonsDOffice,
       flotte, panorama, altitude, eau, origine, altitudeA, poserLeSol, enScene, enReleve,
     },
     apports: { lots, cheminees, feux, aretes, decors, decorsServis },

@@ -1,13 +1,14 @@
 /** Ce qui cloche dans un bâtiment dont le plan se tient (`plan.ts`) : pièces qu'on n'atteint pas, passages gênés, logements traversés, sol sans pièce. MyEdO/game#7260 */
-import { aireCommune, aireOrientee, dansLeContour, resteSansConvexes } from '../../../geometry/contour';
+import { aireCommune, aireOrientee, carreDeLaDistanceAuSegment, dansLeContour, resteSansConvexes } from '../../../geometry/contour';
 import { boiteDe, indexDeBoites } from '../../../geometry/indexDeBoites';
 import type { Batiment } from '../../../data/schemas/grammaire/batiment';
 import { t } from '../../../i18n';
 import { espaceLibre, type MilieuDesBatiments } from './espaceLibre';
+import { ENJAMBEE_M, EYE_H, RAYON_DE_L_OEIL_M } from '../relief';
 import { emprisesDuBati } from '../bati/angles';
 import type { PorteDuBati } from '../bati/portesDuBati';
 import type { Emprise, Scene } from '../scene';
-import { convexesDe, DEVANT_UNE_VOLEE_M, passagesDuPlan, type PlanDuBatiment, type Point } from './plan';
+import { convexesDe, DEVANT_UNE_VOLEE_M, estUneFosse, PART_D_UN_RECOIN, passagesDuPlan, type PlanDuBatiment, type Point } from './plan';
 
 /** Le pas (m) des nœuds d'un parcours. */
 const MAILLE_M = 0.25;
@@ -23,14 +24,13 @@ const PAS_DE_PLACE_M = 0.1;
 const ABORD_ETROIT_M = 2;
 /** Jusqu'où (m, puis en pas fins) un nœud serré se joint tout droit. */
 const PORTEE_DROITE_M = 1.5, RANGS_DROITS = Math.round(PORTEE_DROITE_M / PAS_DE_PLACE_M);
-/** La part de la place libre d'une pièce sous laquelle un passage n'ouvre qu'un recoin. */
-const PART_D_UN_RECOIN = 0.5;
 /** Au-delà (m²), le sol d'un niveau décrit que nulle pièce ne couvre se signale. */
 const SOL_SANS_PIECE_M2 = 1;
 /** L'aire (m²) que deux maisons du tracé peuvent avoir en commun : un mur mitoyen relevé deux fois. */
 const MITOYENNETE_M2 = 2;
 
-type Pleins = MilieuDesBatiments['obstacles'];
+/** Les pleins qu'un corps contourne ; `nom`, celui que dit un signalement. */
+type Pleins = readonly (NonNullable<MilieuDesBatiments['obstacles']>[number] & { nom?: string })[] | undefined;
 
 /** Les passages du plan ; au bout d'une volée que serre un mur ou un plein, le nœud se tient au plus près où un corps tient. */
 function passagesReculables(plan: PlanDuBatiment, libre: ReturnType<typeof espaceLibre>) {
@@ -69,12 +69,15 @@ function parcoursDe(plan: PlanDuBatiment, pleins?: Pleins) {
   const points = plan.planchers.flatMap((c) => c.contour).concat(plan.volees.flatMap((v) => v.troncons.flatMap((t) => t.contour)));
   const xs = points.map((p) => p.x), ys = points.map((p) => p.y), x0 = Math.min(...xs) - 1.5, x1 = Math.max(...xs) + 1.5, y0 = Math.min(...ys) - 1.5, y1 = Math.max(...ys) + 1.5;
   const pres = ({ x, y }: Point) => x > x0 && x < x1 && y > y0 && y < y1;
-  const libre = sansRetenter(espaceLibre([plan], { ouverte: () => true, obstacles: pleins?.filter((o) => o.contour.some(pres)), dehors: (p, y) => (Math.abs(y) < 1 && pres(p) ? 0 : null) }));
+  const fosses = plan.planchers.filter(estUneFosse), surUneFosse = (p: Point) => fosses.some((c) => dansLeContour(p, c.contour));
+  const libre = sansRetenter(espaceLibre([plan], { ouverte: () => true, obstacles: pleins?.filter((o) => o.contour.some(pres)), dehors: (p, y) => (Math.abs(y) < 1 && pres(p) && !surUneFosse(p) ? 0 : null) }));
   const { passages: reculables, etroits } = passagesReculables(plan, libre);
   /** `pieds` : la cote où un corps se tient à chaque nœud, une marche peut-être au-dessus de son plancher ; `null` s'il n'y tient pas. */
   const passages = reculables.map((p) => ({ ...p, pieds: p.chaine.map((q, n) => libre.aller(q, q, p.cotes[n])) }));
   const parLaRue = passages.flatMap(({ baie, chaine }) => baie?.paroi === 'facade' && baie.niveau === 0 ? chaine.filter((p) => !libre.pieceA(p, 0)).map((p) => ({ p, y: 0 })) : [])
-    .concat(plan.ascenseurs.map(({ seuil, dehors, haut }) => ({ p: { x: seuil.x - RECUL_M * dehors.x, y: seuil.y - RECUL_M * dehors.y }, y: haut })));
+    .concat(plan.ascenseurs.map(({ seuil, dehors, haut }) => ({ p: { x: seuil.x - RECUL_M * dehors.x, y: seuil.y - RECUL_M * dehors.y }, y: haut })))
+    // Une fosse a sa volée pour porte.
+    .concat(passages.slice(0, plan.volees.length).flatMap(({ chaine, cotes }) => cotes[cotes.length - 1] === 0 && surUneFosse(chaine[0]) ? [{ p: chaine[chaine.length - 1], y: 0 }] : []));
   const parLaCave = () => passages.flatMap(({ baie, chaine, cotes }) => {
     const dedans = baie && baie.niveau < 0 ? chaine.filter((p) => libre.pieceA(p, cotes[0])) : [];
     return dedans.length === 1 ? [{ p: dedans[0], y: cotes[0] }] : [];
@@ -82,7 +85,7 @@ function parcoursDe(plan: PlanDuBatiment, pleins?: Pleins) {
   return { libre, passages, etroits, departs: parLaRue.length ? parLaRue : parLaCave() };
 }
 
-/** Les pièces atteintes, et les nœuds foulés de chaque passage, depuis les portes de façade du rez et les ascenseurs,
+/** Les pièces atteintes, et les nœuds foulés de chaque passage, depuis les portes de façade du rez, les ascenseurs et les volées des fosses,
  *  ou, sans eux, les baies de cave qui sortent du bâtiment, tous battants ouverts,
  *  entre les `pleins`, sans poser le pied dans une pièce `interdite` ; le parcours s'arrête aux pièces `cherchees` atteintes,
  *  ou, sans elles, à toute pièce et tout passage. */
@@ -157,7 +160,7 @@ function fouler({ libre, passages, etroits: serres, departs }: ReturnType<typeof
     file.push(...file.filter(({ p, maille }) => !maille && neufs.some((q) => Math.hypot(p.x - q.x, p.y - q.y) < Math.max(PORTEE_DROITE_M, ABORD_ETROIT_M))));
     suivre();
   };
-  const foulees = () => ({ pieces, passages: passages.map(({ id, chaine, cotes, pieds }) => ({ id, foules: chaine.map((p, i) => clesDe(p, pieds[i] ?? cotes[i]).some((c) => vus.has(c))) })) });
+  const foulees = () => ({ pieces, passages: passages.map(({ id, chaine, cotes, pieds }) => ({ id, chaine, cotes, foules: chaine.map((p, i) => clesDe(p, pieds[i] ?? cotes[i]).some((c) => vus.has(c))) })) });
   return { foulees, serrer };
 }
 
@@ -227,7 +230,7 @@ function meneAuPalier(plan: PlanDuBatiment, volee: PlanDuBatiment['volees'][numb
 /** Les maisons de `scene` hors du bâtiment `b`, pleines jusqu'à leur corniche, sauf celles où mène une porte mitoyenne de `portes`. */
 export function maisonsVoisines(scene: Pick<Scene, 'emprises' | 'metresPerTile' | 'origineDuReleve'>, b: Pick<Batiment, 'emprises'>, portes: readonly PorteDuBati[]): NonNullable<Pleins> {
   const siennes = new Set(b.emprises), ouvertes = new Set(portes.flatMap(({ emprise, voisine }) => !voisine ? [] : siennes.has(emprise) ? [voisine.emprise] : siennes.has(voisine.emprise) ? [emprise] : []));
-  return [...emprisesDuBati(scene).values()].filter((e) => !siennes.has(e.id) && !ouvertes.has(e.id)).map(({ anneau, h }) => ({ bas: 0, haut: h, contour: anneau.map(([x, y]) => ({ x, y })) }));
+  return [...emprisesDuBati(scene).values()].filter((e) => !siennes.has(e.id) && !ouvertes.has(e.id)).map(({ anneau, h, ...e }) => ({ bas: 0, haut: h, contour: anneau.map(([x, y]) => ({ x, y })), nom: t('bati.signalement.la-maison', { maison: e.id }) }));
 }
 
 /** Les paires de maisons de `emprises` tracées à la même place, l'une au moins de `parmi`. */
@@ -245,6 +248,13 @@ export function maisonsConfondues(emprises: readonly Emprise[], metresPerTile: n
   });
 }
 
+/** Les `pleins` qui touchent un corps debout en `p`, à la cote `y`. */
+const pleinsAutourDe = (pleins: Pleins, p: Point, y: number) => (pleins ?? []).filter(({ bas, haut, contour }) => bas < y + EYE_H && haut > y + ENJAMBEE_M
+  && (dansLeContour(p, contour) || contour.some((a, i) => carreDeLaDistanceAuSegment(p, a, contour[(i + 1) % contour.length]) < RAYON_DE_L_OEIL_M ** 2)));
+/** La pièce dont le sol, à la cote `y` à une marche près, porte `p`. */
+const pieceDe = (plan: PlanDuBatiment, p: Point, y: number) =>
+  plan.planchers.filter((c) => Math.abs(c.sol - y) < ENJAMBEE_M).flatMap((c) => c.pieces).find((c) => dansLeContour(p, c.contour))?.id;
+
 /** Les signalements d'un bâtiment, en français, prêts pour l'Atelier ; sans pièce, son dedans n'est pas décrit. */
 export function signalementsDuBatiment(b: Batiment, plan: PlanDuBatiment, pleins?: Pleins): string[] {
   const pieces = b.pieces ?? [], dits: string[] = [];
@@ -258,7 +268,13 @@ export function signalementsDuBatiment(b: Batiment, plan: PlanDuBatiment, pleins
   passages.forEach(({ id, foules }, i) => {
     if (i < plan.volees.length && !foules.slice(1, -1).some(Boolean)) dits.push(t('bati.signalement.escalier-bouche', { passage: id }));
     else if (i < plan.volees.length && !foules[foules.length - 1] && !meneAuPalier(plan, plan.volees[i])) dits.push(t('bati.signalement.arrivee-bouchee', { passage: id }));
-    else if (foules.some((foule, n) => foule && !degages[i].foules[n])) dits.push(t('bati.signalement.passage-encombre', { passage: id }));
+    else {
+      const n = foules.findIndex((foule, k) => foule && !degages[i].foules[k]);
+      if (n < 0) return;
+      const { chaine, cotes } = degages[i], piece = pieceDe(plan, chaine[n], cotes[n]), cote = piece ? nom(piece) : t('bati.signalement.la-rue');
+      const noms = [...new Set(pleinsAutourDe(pleins, chaine[n], cotes[n]).map((o) => o.nom ?? t('bati.signalement.un-plein')))].join(', ');
+      dits.push(noms ? t('bati.signalement.passage-encombre', { passage: id, cote, noms }) : t('bati.signalement.passage-coupe', { passage: id, cote }));
+    }
   });
   for (const barree of baiesBarrees(plan)) dits.push(t('bati.signalement.volee-devant-porte', barree));
   if (pleins) for (const { piece, passage } of recoins(plan, pleins)) dits.push(t('bati.signalement.recoin', { passage, ...lieu(piece) }));

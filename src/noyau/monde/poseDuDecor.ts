@@ -17,6 +17,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { calageDuDecalage, dessusSous, empreinteDuProp, encombrementDuProp, estAccroche, offsetAncre, type Calage } from '../../data/schemas/props.types';
 import { ancreDuDecor } from './footprint';
+import { PLANCHER_M } from './batiment/plan';
 import { contourAuNiveau } from './volume/partsDesCases';
 import { heightAt, type Scene, type SceneDuVolume, type SceneEntity } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
@@ -95,15 +96,33 @@ function relevementSous(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue):
   return relevees.find((p) => dansLeContour(ici, p.contour.map(({ x, z: y }) => ({ x, y }))))?.releveM ?? 0;
 }
 
+/** Le dessous (m) du plafond au-dessus de l'ancre de `ent` : celui de son étage, ou d'un étage plus haut à travers les vides des
+ *  planchers ; `undefined` hors d'une maison, et au comble. */
+function plafondSur(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue): number | undefined {
+  const z = ent.z ?? 0, mpt = sceneMetresPerTile(scene), ancre = ancreDuDecor(ent, mpt, cat), ici = reperesDuReleve(scene).enReleve(ancre);
+  const auContour = (contour: readonly { x: number; z: number }[]) => dansLeContour(ici, contour.map(({ x, z: y }) => ({ x, y })));
+  let dessus = z + 1;
+  while (scene.batiments?.some((b) => b.pieces?.some((p) => p.niveau === dessus && p.vides?.some(auContour)))) dessus++;
+  if (!dessus) return solDEtage(scene, ent, cat) === undefined ? undefined : -PLANCHER_M;
+  for (const emprise of scene.emprises ?? []) {
+    const { batisseur } = emprise;
+    if (batisseur?.type !== 'maisonMarchande' || z >= batisseur.floors || !dansLeContour(ancre, contourAuNiveau(emprise, dessus - 1, mpt))) continue;
+    return (dessus >= batisseur.floors ? batisseur.h : dessus * batisseur.story) - PLANCHER_M;
+  }
+  return undefined;
+}
+
 /** Le sol (m) sous un décor : celui de l'étage de maison où il est posé (`solDEtage`), sinon celui de sa case, ou de la rue
  *  sur une scène sans cases. */
 export const solDuDecor = (scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): number =>
   (solDEtage(scene, ent, cat) ?? (scene.deplacement === 'libre' ? 0 : heightAt(scene, ent.pos.x, ent.pos.y, ent.z ?? 0))) + relevementSous(scene, ent, cat);
 
-/** Le pied du décor au-dessus de son appui ou du sol, surélévation comprise. */
+/** Le pied du décor au-dessus de son appui ou du sol, surélévation comprise ; celui qui pend tient au plafond de sa pièce. */
 export function piedDuDecor(scene: SceneDuVolume, ent: SceneEntity, cat: Catalogue = catalogueDuProcessus()): number {
   const support = ent.sur && !fauteDAppui(scene, ent, cat) ? entite(scene, ent.sur) : undefined;
   const hausse = ent.sureleveM ?? 0;
+  const prop = entreeDe('props', ent.decor?.id, cat), plafond = prop?.pend && plafondSur(scene, ent, cat);
+  if (typeof plafond === 'number') return plafond - encombrementDuProp(prop!).haut * (ent.echelle ?? 1);
   if (!support) return solDuDecor(scene, ent, cat) + hausse;
   const mpt = sceneMetresPerTile(scene);
   return piedDuDecor(scene, support, cat) + dessusA(support, ancreDuDecor(ent, mpt, cat), mpt, cat)! + hausse;

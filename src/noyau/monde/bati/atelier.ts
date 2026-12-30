@@ -4,18 +4,18 @@
  * son emprise, son côté et son rôle ; `flush` (`city.js`, `flush` et `masonry`) range les faces des pièces en lots par
  * tranche de 56 m et par matière, normales de `normals` (`maconnerie.js`).
  */
-import type { ModeleDePortail } from '../../../data/schemas/grammaire/bati';
+import type { ModeleDePortail, Parement } from '../../../data/schemas/grammaire/bati';
 import type { Verrou } from '../scene';
 import { trianglesDuPolygone, type Vec3 } from '../volume/worldTris';
 
-/** Le verre au plomb gras derrière lequel une chandelle brûle, la flamme au milieu de sa première largeur d'UV. */
-export const LUEUR = 'lueur';
 /** Les matières des vitres : le verre au plomb d'une croisée, éteinte ou éclairée, et le verre peint d'un vitrail. */
-export const estUneVitre = (mat: string | undefined) => mat === 'lattice' || mat === LUEUR || mat === 'vitrail';
+export const estUneVitre = (mat: string | undefined) => mat === 'lattice' || mat === 'vitrail';
 /** La matière d'une meurtrière, que `ouvrirLeBati` perce en l'évasant vers le tireur : elle ne se dessine jamais. */
 export const FENTE = 'fente';
 /** La matière du jour d'un trou, que `ouvrirLeBati` perce de part en part. */
 export const PERCEE = 'percee';
+/** La matière du jour d'une galerie, percé de part en part derrière son garde-corps : elle ne se dessine jamais. */
+export const JOUR_DE_GALERIE = 'galerie';
 /** La matière d'un trou dans une vitre, que `ouvrirLeBati` découpe : elle ne se dessine jamais. */
 export const BRIS = 'bris';
 /** La matière d'une plaie, un contour convexe que `ouvrirLeBati` creuse dans la peau du mur sans toucher à son dedans : elle ne se dessine jamais. */
@@ -91,7 +91,7 @@ export interface AtelierDeBati {
   horsDuMur(poser: () => void): void;
   base(x: number, z: number, a?: number): void;
   pt(x: number, y: number, z: number): PointDeBati;
-  marquerSeuil(x: number, z: number, largeur: number, hauteur: number, debut?: number, profil?: { naissance: number; verrous?: readonly Verrou[] } | { maconnerie: true } | { deuxVantaux: true; teinte: number; modele?: ModeleDePortail; ouverteAuDepart?: true }): void;
+  marquerSeuil(x: number, z: number, largeur: number, hauteur: number, debut?: number, profil?: { naissance: number; verrous?: readonly Verrou[]; ouverteAuDepart?: true } | { maconnerie: true } | { deuxVantaux: true; teinte: number; modele?: ModeleDePortail; ouverteAuDepart?: true }): void;
   face(mat: string, c: number, points: readonly PointDeBati[], u?: number, v?: number, s?: number, t?: number, uv?: readonly UvDeBati[] | null, modeUv?: 'exacts'): void;
   box(x: number, y: number, z: number, w: number, h: number, d: number, m?: string, c?: number, scale?: number): void;
   cyl(x: number, y: number, z: number, r: number, h: number, m: string, c: number, top?: number, n?: number): void;
@@ -120,11 +120,15 @@ export function retoucherLesSurfaces(a: AtelierDeBati, retoucher: (mat: string |
   };
 }
 
-const PIERRES_A_LISSER = new Set(['stone', 'brick', 'fieldstone', 'ashlar']);
+const MACONNERIES = new Set(['stone', 'brick', 'fieldstone', 'ashlar', 'pierreNaine']);
+/** Si `mat` est une maçonnerie. */
+export const enPierre = (mat?: string) => mat !== undefined && MACONNERIES.has(mat);
+/** La matière d'une maçonnerie à chaque parement. */
+const MATIERES_PAREES: Record<Parement, string> = { lisse: 'platre', dalles: 'pierreNaine' };
 /** La matière `mat` au parement `parement`. */
-export const matiereParee = (mat: string, parement: 'lisse' | undefined) => (parement && PIERRES_A_LISSER.has(mat) ? 'platre' : mat);
+export const matiereParee = (mat: string, parement: Parement | undefined) => (parement && enPierre(mat) ? MATIERES_PAREES[parement] : mat);
 /** L'atelier d'une maçonnerie au parement `parement`. */
-export const parer = (a: AtelierDeBati, parement: 'lisse' | undefined) =>
+export const parer = (a: AtelierDeBati, parement: Parement | undefined) =>
   parement ? retoucherLesSurfaces(a, (mat, c) => [mat && matiereParee(mat, parement), c]) : a;
 
 // three r180, `SRGBToLinear`, `LinearToSRGB` et `Color.getHex` (three.core.min.js)
@@ -140,6 +144,11 @@ export function patine(c: number, k: number) {
 
 type Teinte = Pick<FaceDeBati, 'hex' | 'lin'>;
 const teintes = new Map<number, Teinte>();
+/** La teinte `lin` filtrée, canal par canal, par les `parts`. */
+export const teinteFiltree = (lin: Teinte['lin'], parts: Teinte['lin']): Teinte => {
+  const filtree = lin.map((v, i) => v * parts[i]) as Teinte['lin'];
+  return { hex: octet(filtree[0]) * 65536 + octet(filtree[1]) * 256 + octet(filtree[2]), lin: filtree };
+};
 /** Les canaux linéaires de `c` et leur retour en `hex` : une ville reprend quelques centaines de couleurs. */
 export function teinteDe(c: number): Teinte {
   let teinte = teintes.get(c);
@@ -200,7 +209,7 @@ export function atelierDeBati(): AtelierDeBati {
     (ouverte ?? ouvrir('face')).faces.push(f);
   }
 
-  function box(x: number, y: number, z: number, w: number, h: number, d: number, m = 'flat', c = 0xffffff, scale = 3) {
+  function box(x: number, y: number, z: number, w: number, h: number, d: number, m: string, c = 0xffffff, scale = 3) {
     const a = x - w / 2, b = x + w / 2, l = z - d / 2, r = z + d / 2, k = y - h / 2, j = y + h / 2;
     primitive('box', () => {
       face(m, c, [[a, k, r], [b, k, r], [b, j, r], [a, j, r]], w / scale, h / scale);

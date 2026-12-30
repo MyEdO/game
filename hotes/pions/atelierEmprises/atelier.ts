@@ -23,6 +23,7 @@ import type { Batiment, Emprise, SegmentTrace } from '../documentEmprises';
 import { estDInterieur, type monterLInterieur } from '../atelierInterieur';
 import { emprisesDe } from './ville';
 import { contourDuNiveau } from '../../../src/geometry/contour';
+import { auMillieme } from '../../../src/lib/auMillieme';
 
 /** Ce que la page montre et saisit. */
 function piecesDeLaPage(cadre: HTMLElement) {
@@ -52,17 +53,20 @@ function piecesDeLaPage(cadre: HTMLElement) {
   const secteurOuvert = entree('secteur-ouvert'), idNeuf = entree('id-neuf');
   const barre = chercher('footer'), texteDeLEcriture = chercher('[data-texte-ecriture]');
   const altitude = entree('altitude'), niveauDeTerrasse = entree('niveau-de-terrasse'), marches = entree('marches'), usure = entree('usure'), terrain = chercher<HTMLSelectElement>('[data-terrain]');
+  const largeurDuPonton = entree('largeur-du-ponton'), hauteurDuPonton = entree('hauteur-du-ponton'), abriDuPonton = entree('abri-du-ponton');
+  const estacadeDuPonton = chercher<HTMLSelectElement>('[data-estacade-du-ponton]'), marchesDuPonton = chercher<HTMLSelectElement>('[data-marches-du-ponton]');
   return {
     cadre, chercher, bouton, entree, plan, svg, calques, dessin, statut, choix, modele, panneauAcces, conteneurDuFormulaire, valeursDuFormulaire,
     listeDesAjouts, ajoutDuFormulaire, oppose, grilleCour, hauteurCour, teinteCour, pavesRue, pavesCour, niveau, facade, voletsNeufs, vitrailNeuf,
     modelePorte, modelePortail, typeEnseigne, montageEnseigne, enseignes, imageEnseigne, miniature, etatEnseigne, tours, panneauTour, panneauVis,
     choixDeLEscalier, coiffe, figureDuSommet, heritageCoiffe, teinteCoiffe, secteurOuvert, idNeuf, barre, texteDeLEcriture,
     altitude, niveauDeTerrasse, marches, usure, terrain,
+    largeurDuPonton, hauteurDuPonton, abriDuPonton, estacadeDuPonton, marchesDuPonton,
   };
 }
 type Pieces = ReturnType<typeof piecesDeLaPage>;
-/** Les volets des quatre genres du terrain. */
-function voletsDuTerrain({ chercher, altitude, niveauDeTerrasse, marches, usure, terrain }: Pieces, terrains: OptionsAtelier['catalogue']['terrains.json']): Volets {
+/** Les volets de ce qui se trace du terrain. */
+function voletsDuTerrain({ chercher, altitude, niveauDeTerrasse, marches, usure, terrain, largeurDuPonton, hauteurDuPonton, abriDuPonton, estacadeDuPonton, marchesDuPonton }: Pieces, terrains: OptionsAtelier['catalogue']['terrains.json']): Volets {
   /** Le volet d'un genre que son altitude règle. */
   const enAltitude = (liste: string, neuf: string, nom: string, champ: HTMLInputElement): Volet<TraceDe<'courbe' | 'terrasse'>> => ({
     liste: chercher<HTMLSelectElement>(liste), neuf, nom, libelle: (c) => `${c.altitudeM.toLocaleString('fr-FR')} m`,
@@ -79,6 +83,13 @@ function voletsDuTerrain({ chercher, altitude, niveauDeTerrasse, marches, usure,
       liste: chercher<HTMLSelectElement>('[data-sols]'), neuf: 'Sol neuf', nom: 'le sol', libelle: (s) => terrains.find((t) => t.id === s.terrain.id)?.label ?? s.terrain.id,
       lire: () => usure.reportValidity() ? { terrain: { id: terrain.value as TraceDe<'sol'>['terrain']['id'] }, usure: usure.valueAsNumber / 100 } : undefined,
       montrer: (s) => { terrain.value = s.terrain.id; usure.valueAsNumber = Math.round(100 * s.usure); },
+    },
+    ponton: {
+      liste: chercher<HTMLSelectElement>('[data-pontons]'), neuf: 'Ponton neuf', nom: 'le ponton', libelle: (p) => (p.pont ? 'Pont' : p.estacade ? 'Estacade' : 'Ponton'),
+      lire: () => [largeurDuPonton, hauteurDuPonton, abriDuPonton].every((c) => c.reportValidity())
+        ? { largeurM: largeurDuPonton.valueAsNumber, hauteurM: hauteurDuPonton.valueAsNumber || undefined, abriM: abriDuPonton.valueAsNumber || undefined,
+          estacade: (estacadeDuPonton.value || undefined) as TraceDe<'ponton'>['estacade'], marches: (marchesDuPonton.value || undefined) as TraceDe<'ponton'>['marches'] } : undefined,
+      montrer: (p) => { largeurDuPonton.valueAsNumber = p.largeurM; hauteurDuPonton.valueAsNumber = p.hauteurM ?? 0; abriDuPonton.valueAsNumber = p.abriM ?? 0; estacadeDuPonton.value = p.estacade ?? ''; marchesDuPonton.value = p.marches ?? ''; },
     },
   };
 }
@@ -117,9 +128,17 @@ export function atelierOuvert(cadre: HTMLElement, options: OptionsAtelier) {
 export type Atelier = ReturnType<typeof atelierOuvert> & { interieur: ReturnType<typeof monterLInterieur> };
 
 export const coiffeChoisie = (atelier: Atelier) => atelier.coiffe.value as Coiffe;
+/** Les points d'un tracé du terrain, en cases : son contour, ou l'axe d'un ponton. */
+function pointsDuTrace({ repere: { origineDuReleve: o, metresPerTile: m } }: Atelier, trace: TraceDe<GenreDeTerrain>): readonly Point[] {
+  return 'passerelle' in trace ? trace.passerelle.map(({ x, z }) => ({ x: (x - o.x) / m, y: (z - o.z) / m })) : trace.contour;
+}
+/** Ce qu'écrivent les points `points` au tracé de `genre` : l'inverse de `pointsDuTrace`. */
+export function formeDuTrace({ repere: { origineDuReleve: o, metresPerTile: m } }: Atelier, genre: GenreDeTerrain, points: readonly Point[]) {
+  return genre === 'ponton' ? { passerelle: points.map(({ x, y }) => ({ x: auMillieme(o.x + m * x), z: auMillieme(o.z + m * y) })) } : { contour: points.map(xy) };
+}
 export const tracesDe = <G extends GenreDeTerrain>(atelier: Atelier, e: Etat, genre: G) => {
   const volet: Volet<TraceDe<G>> = atelier.volets[genre];
-  return e.secteurs.flatMap((s) => (s[LISTES_DU_TERRAIN[genre]] ?? []) as TraceDe<G>[]).map((trace) => ({ trace, libelle: volet.libelle(trace), montrer: () => volet.montrer(trace) }));
+  return e.secteurs.flatMap((s) => (s[LISTES_DU_TERRAIN[genre]] ?? []) as TraceDe<G>[]).map((trace) => ({ trace, points: pointsDuTrace(atelier, trace), libelle: volet.libelle(trace), montrer: () => volet.montrer(trace) }));
 };
 export const traceChoisi = (atelier: Atelier, genre: GenreDeTerrain) => tracesDe(atelier, atelier.etat, genre).find(({ trace }) => trace.id === atelier.volets[genre].liste.value);
 export const selection = (atelier: Atelier) => emprisesDe(atelier.etat).find((e) => e.id === atelier.etat.selection);

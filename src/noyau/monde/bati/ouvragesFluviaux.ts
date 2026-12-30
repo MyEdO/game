@@ -4,6 +4,7 @@ import type { Scene } from '../scene';
 import { emprisesDuBati, EPS, type Emprise3 } from './angles';
 import { poserArchesFluviales } from './archesFluviales';
 import type { AtelierDeBati, PointDeBati } from './atelier';
+import { poserEstacade, solsDeLEstacade } from './estacade';
 import { toursDeRive } from './enceinte';
 import { batirLePont } from './pontNain';
 import type { PlanDeRonde } from './ronde';
@@ -14,7 +15,7 @@ type Ponton = NonNullable<MaisonMarchande['ponton']>;
 type Coupe = [Point, Point];
 /** Le contour d'un ouvrage praticable et la hauteur de son sol au-dessus de la rue ; sur une rampe, il va de `hauteur` en `de` à
  *  la sienne en `a`. */
-type SolFluvial = { contour: Point[]; hauteur: number; rampe?: { de: Point; a: Point; hauteur: number } };
+export type SolFluvial = { contour: Point[]; hauteur: number; rampe?: { de: Point; a: Point; hauteur: number } };
 
 const bois = [0x926340, 0x805233, 0x9b6b46, 0x865939, 0x95623c];
 const distance = (p: Point, q: Point) => Math.hypot(q.x - p.x, q.y - p.y);
@@ -258,9 +259,17 @@ export function poserOuvragesFluviaux(atelier: AtelierDeBati, scene: Scene, rond
       for (const p of pont.pleins) pleins.push({ ...p, emprise: ponton.id });
       continue;
     }
+    if (ponton.estacade) continue;
     atelier.rattacher(ponton.id, null, 'masse');
     sols.push(platelage(atelier, ponton, ponton.hauteurM ?? 0));
     if (ponton.abriM) abri(atelier, ponton, ponton.abriM, ponton.hauteurM ?? 0);
+  }
+  const estacades = (scene.pontons ?? []).filter((p) => p.estacade).map((ponton) => ({ ponton, siens: solsDeLEstacade(ponton) }));
+  const ailleurs = [...sols];
+  for (const { siens } of estacades) sols.push(...siens);
+  for (const { ponton } of estacades) {
+    atelier.rattacher(ponton.id, null, 'masse');
+    poserEstacade(atelier, ponton, [...ailleurs, ...estacades.filter((e) => e.ponton !== ponton).flatMap((e) => e.siens)]);
   }
   for (const quai of scene.quais ?? []) sols.push({ contour: quaiDePierre(atelier, quai), hauteur: 0 });
   if (scene.fleuve) rivesMaconnees(atelier, scene.fleuve);

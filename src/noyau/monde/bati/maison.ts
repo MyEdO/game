@@ -91,15 +91,16 @@ function ossatureApparente({ box, rod }: AtelierDeBati, { floors, story, style }
 
 /** warehouses.js — au repère du bord, depuis son premier sommet. */
 export function panDeBois(atelier: AtelierDeBati, maison: MaisonMarchande, longueur: number, dedans: boolean, ajouts: Emprise['ajouts'] = [], tranche?: Pick<NiveauDeFacade, 'bas' | 'haut' | 'mur'>, baies: readonly BaieDeTaudis[] = []) {
-  const { soubassementM } = maison, { ossatureBois, enduit } = tranche?.mur ?? maison;
+  const { soubassementM, appareil } = maison, { ossatureBois, enduit } = tranche?.mur ?? maison;
   const bas = tranche?.bas ?? 0, h = tranche?.haut ?? maison.h;
   if (!ossatureBois) return;
   const { panel, box } = atelier;
   // Dans un taudis, l'enduit et ses manques descendent jusqu'au plancher.
   const nu = dedans && !!maison.delabrement;
   const socle = nu ? bas : Math.max(bas, Math.min(h, soubassementM ?? 0.57)), pied = nu ? bas : Math.max(bas, soubassementM ?? 0);
-  if (socle > bas) panel(soubassementM === undefined ? 'brick' : 'fieldstone', couleur(maison.pierre), longueur / 2, bas, 0, longueur, socle - bas, longueur / 2, (socle - bas) / 2);
+  if (socle > bas) panel(soubassementM === undefined ? 'brick' : appareil ?? 'fieldstone', couleur(maison.pierre), longueur / 2, bas, 0, longueur, socle - bas, longueur / 2, (socle - bas) / 2);
   if (socle > bas && soubassementM !== undefined && maison.delabrement && !dedans) piedEnRuine(atelier, longueur, bas, socle, couleur(maison.pierre), maison.delabrement);
+  if (appareil && !dedans && pied > bas && pied < h) box(longueur / 2, pied - 0.13, 0.03, longueur + 0.1, 0.2, 0.2, 'ashlar', patine(couleur(maison.pierre), 1.06));
   if (pied >= h) return;
   if (socle < h) panel(ossatureBois === 'mortar' ? 'torchis' : ossatureBois, couleur(enduit), longueur / 2, socle, 0, longueur, h - socle, longueur / 2.48, (h - socle) / 2.48);
   if (maison.motifDOssature && !dedans) {
@@ -416,7 +417,7 @@ export function merchantHouse(emprise: Emprise, scene: Pick<Scene, 'metresPerTil
         const { p: [cu, cv], y: yc } = profil[j];
         if (!boutsDeFaitage.some((f) => Math.hypot(f[0] - cu, f[2] - cv) < 1e-6)) continue;
         const H = yc - h;
-        if (!maison.ossatureBois && !military && !planches) box(cu, h + H * 0.49, cv, 0.134, H, 0.145, 'oak', 0x805638);
+        if (!maison.ossatureBois && !military && !dwarf && !planches) box(cu, h + H * 0.49, cv, 0.134, H, 0.145, 'oak', 0x805638);
         if (!fenetresGenerees) continue;
         const baie = baieDePignon(profil, j, h);
         if (!baie) continue;

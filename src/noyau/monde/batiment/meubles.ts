@@ -58,8 +58,10 @@ export function signalementsDesMeubles(scene: Scene, cat: Catalogue, { portes, c
     const { x0, y0, x1, y1 } = boiteDe(m.contour);
     return index({ x: x0, y: y0 }, { x: x1, y: y1 }, (o) => touche(o, m));
   }).map((m) => m.decor))];
-  const genants = touches(obstaclesDesDecors(scene, cat, EYE_H), indexDeBoites([...conduits, ...debattements(portes)].map((o) => [boiteDe(o.contour), o] as const), 1), seTouchent);
-  const ecrans = ecransDesDecors(scene, cat), foyers = decorsDuBati(scene, cat).foyers;
+  const ecrans = ecransDesDecors(scene, cat), foyers = decorsDuBati(scene, cat).foyers, enBoites = (pleins: readonly Plein[]) => indexDeBoites(pleins.map((o) => [boiteDe(o.contour), o] as const), 1);
+  const vantaux = debattements(portes);
+  // Un décor accroché ne barre pas le pas, mais il ne pend pas pour autant dans une porte.
+  const genants = [...new Set([...touches(obstaclesDesDecors(scene, cat, EYE_H), enBoites([...conduits, ...vantaux]), seTouchent), ...touches(ecrans, enBoites(vantaux), seTouchent)])];
   const bouchent = touches(ecrans, indexDeBoites([...vitres.values()].flat().map((v) => [boiteDe([v.a, v.b], DEVANT_M), v] as const), 1), boucheLaVitre);
   const planchers = plans.flatMap((p) => p.planchers);
   const percent = [...new Set(ecrans.filter(({ decor, bas, haut, contour }) => {

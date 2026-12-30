@@ -176,19 +176,22 @@ export function dansLeContour(p: Sommet, sommets: readonly Sommet[]): boolean {
  *  proche de `p` est `a + t (b − a)` (0, donc `a`, si le segment est nul). PUR. */
 export function abscisseSurLeSegment(p: Sommet, a: Sommet, b: Sommet): number {
   const dx = b.x - a.x, dy = b.y - a.y;
-  return Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+  const t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1);
+  return t < 0 ? 0 : t > 1 ? 1 : t;
 }
 
 /** Le carré de la distance du point `p` au segment fermé [`a`, `b`] (au point `a` si le segment est nul). PUR. */
 export function carreDeLaDistanceAuSegment(p: Sommet, a: Sommet, b: Sommet): number {
-  const dx = b.x - a.x, dy = b.y - a.y;
-  const t = abscisseSurLeSegment(p, a, b);
-  return (p.x - a.x - t * dx) ** 2 + (p.y - a.y - t * dy) ** 2;
+  const { x: ax, y: ay } = a, px = p.x - ax, py = p.y - ay, dx = b.x - ax, dy = b.y - ay;
+  const l = (px * dx + py * dy) / (dx * dx + dy * dy || 1), t = l < 0 ? 0 : l > 1 ? 1 : l, ex = px - t * dx, ey = py - t * dy;
+  return ex * ex + ey * ey;
 }
 
 /** Les segments fermés [`a`, `b`] et [`c`, `d`] ont-ils un point commun, contact et recouvrement compris. PUR. */
 export function seCoupent(a: Sommet, b: Sommet, c: Sommet, d: Sommet): boolean {
-  const [s1, s2, s3, s4] = [sens(a, b, c), sens(a, b, d), sens(c, d, a), sens(c, d, b)];
+  const s1 = sens(a, b, c), s2 = sens(a, b, d);
+  if (s1 * s2 > 0) return false;
+  const s3 = sens(c, d, a), s4 = sens(c, d, b);
   if (s1 * s2 < 0 && s3 * s4 < 0) return true;
   return (s1 === 0 && surLeSegment(a, b, c)) || (s2 === 0 && surLeSegment(a, b, d))
     || (s3 === 0 && surLeSegment(c, d, a)) || (s4 === 0 && surLeSegment(c, d, b));

@@ -7,6 +7,9 @@
 import { Matrix4, type DataTexture, type DepthTexture, Vector3, Vector4 } from 'three';
 import type { FxDuLieu } from '../../src/noyau/index';
 
+/** Le facteur qui porte une énergie du noyau à une intensité three. */
+export const ENERGIE_EN_THREE = Math.PI;
+
 export interface InstantDuCiel {
   minute: number;
   fx: FxDuLieu;
@@ -60,10 +63,10 @@ export const FORME_DE_LA_RUE = `
    return cadreDuChamp.z > 0. ? texture2D(champDuSol, (p - cadreDuChamp.xy) / cadreDuChamp.z).rg : vec2(9., 0.);
  }
  float flaque(vec2 p) {
-   float relief = grain(p * .63) * .54 + grain(p * 2.7) * .30 + grain(p * 14.) * .16;
+   float relief = grain(p * .63) * .62 + grain(p * 2.7) * .30 + grain(p * 14.) * .08;
    float auCaniveau = (murEtUsure(p).x - .84) / .22;
    relief += .12 * exp(-auCaniveau * auCaniveau);
-   return smoothstep(.1, .3, wet) * smoothstep(.69 - .169 * wet, .82 - .16 * wet, relief);
+   return smoothstep(.1, .3, wet) * smoothstep(.66 - .16 * wet, .86 - .16 * wet, relief);
  }
 `;
 

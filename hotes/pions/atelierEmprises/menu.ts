@@ -63,13 +63,14 @@ export function menu(atelier: Atelier) {
   atelier.chercher('[data-editer-tour]').hidden = Number(atelier.tours.value) < 0 || !!atelier.points.length;
   atelier.bouton('annuler').disabled = !atelier.avant.length && !atelier.points.length && !atelier.pans.length;
   atelier.bouton('retablir').disabled = !atelier.reprises.length && (!atelier.apres.length || !!atelier.points.length || !!atelier.pans.length);
-  const tenu = estDuTerrain(atelier.mode) ? traceChoisi(atelier, atelier.mode)?.trace : atelier.mode === 'choisir' ? e : undefined;
-  atelier.bouton('sommet').disabled = !tenu || atelier.rang < 0 || tenu.contour.length < 4;
+  const tenu = estDuTerrain(atelier.mode) ? traceChoisi(atelier, atelier.mode)?.points : atelier.mode === 'choisir' ? e?.contour : undefined;
+  atelier.bouton('sommet').disabled = !tenu || atelier.rang < 0 || tenu.length <= pointsAuMoins(atelier);
   for (const genre of GENRES) atelier.bouton('regler-' + genre).disabled = atelier.bouton('retirer-' + genre).disabled = !traceChoisi(atelier, genre) || !!atelier.points.length;
   atelier.bouton('supprimer').disabled = !e || atelier.mode !== 'choisir';
   atelier.bouton('vers-secteur').disabled = !e || atelier.mode !== 'choisir' || !!atelier.prise || !atelier.etat.secteurOuvert
     || !!atelier.etat.secteurs.find((secteur) => secteur.id === atelier.etat.secteurOuvert)?.emprises.includes(e);
   atelier.bouton('desencombrer').disabled = atelier.mode !== 'choisir' || !!atelier.prise;
+  atelier.bouton('habiller').disabled = atelier.mode !== 'choisir' || !!atelier.prise || !atelier.etat.secteurOuvert;
   atelier.bouton('centrer').disabled = !e;
   atelier.bouton('valider').disabled = atelier.mode !== 'pans' || !!atelier.points.length || !atelier.pans.length;
   atelier.bouton('valider').textContent = atelier.pans.length ? `Valider le toit (${atelier.pans.length} pan${atelier.pans.length > 1 ? 's' : ''})` : 'Valider le toit';

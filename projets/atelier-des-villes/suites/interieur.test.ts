@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 /** Le volet « Intérieur » de l'Atelier des villes (#7260) : pièces, porte et escalier d'une maison sans bâtiment, tracés
  *  aux coordonnées du plan, écrits au relevé, et ce que le plan en dit. */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { monterLInterieur, VOLET_DE_L_INTERIEUR } from '../../../hotes/pions/atelierInterieur';
+import { idDeDecorLibre } from '../../../hotes/pions/atelierEmprises/ville';
 import type { Batiment, Decor, Emprise } from '../../../hotes/pions/documentEmprises';
 import { dessinsDeLaPage } from '../../../hotes/pions/page';
 import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
@@ -32,18 +33,19 @@ function monte(bati = maison, poses: readonly Decor[] = [], tenter = (action: ()
       if (refus) throw new Error(refus);
       batiments = [...batiments.filter((x) => x !== b), ...(suite ? [suite] : [])];
     },
-    secteur: () => ({ emprises: [bati, ...voisines], decors }), ecrireLesDecors: (_b, suite) => { decors = suite; interieur.montrer(bati, false); }, estUnDecor: (id) => decors.some((d) => d.id === id),
+    secteur: () => ({ emprises: [bati, ...voisines], decors }), ecrireLesDecors: (_b, suite) => { decors = suite; interieur.montrer(bati, false); }, idDeDecorLibre: (maison, prop, pris) => idDeDecorLibre({ secteurs: [{ id: 'essai', emprises: [], decors: [...decors] }] }, maison, prop, pris),
     rafraichir: () => interieur.montrer(bati, false), tenter,
   });
   cadre.querySelector<HTMLDetailsElement>('[data-interieur]')!.open = true;
   interieur.montrer(bati, false);
   const textes = (selecteur: string) => [...cadre.querySelectorAll(selecteur)].map((li) => li.textContent);
-  return { cadre, interieur, batiments: () => batiments, decors: () => decors, revoir: () => interieur.montrer(bati, false), habiller: (ajouts: Emprise['ajouts']) => { bati = { ...bati, ajouts }; interieur.montrer(bati, false); }, signalements: () => textes('[data-signalements] li'), dedans: () => textes('[data-dedans] li') };
+  return { cadre, interieur, batiments: () => batiments, decors: () => decors, revoir: () => interieur.montrer(bati, false), habiller: (ajouts: Emprise['ajouts']) => { bati = { ...bati, ajouts }; interieur.montrer(bati, false); }, signalements: () => { vi.runAllTimers(); return textes('[data-signalements] li'); }, dedans: () => textes('[data-dedans] li') };
 }
 
 describe('volet « Intérieur » de l’Atelier des villes', () => {
   let m: ReturnType<typeof monte>;
-  beforeEach(() => { m = monte(); });
+  beforeEach(() => { vi.useFakeTimers(); m = monte(); });
+  afterEach(() => { vi.useRealTimers(); });
   /** La porte de la rue donne dans la pièce de gauche. */
   const deuxPieces = () => {
     m.interieur.terminer('piece', [angles[0], { x: 2.5, y: 0 }, { x: 2.5, y: 3 }, angles[3]]);
@@ -180,11 +182,11 @@ describe('volet « Intérieur » de l’Atelier des villes', () => {
     expect(m.batiments()[0].passages).toMatchObject([{ battant: 'ferme', derobee: { id: cave.id } }]);
   });
 
-  it('ouvre le mur entre deux pièces, en fait un garde-corps, puis le rebâtit', () => {
+  it('ouvre le mur entre deux pièces, en fait un garde-corps, une arcade, puis le rebâtit', () => {
     m.interieur.terminer('piece', [{ x: 0, y: 0 }, { x: 2, y: 0 }, { x: 2, y: 3 }, { x: 0, y: 3 }]);
     m.interieur.terminer('piece', [{ x: 2, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 3 }, { x: 2, y: 3 }]);
-    const formes = [1, 2, 3].map(() => { m.interieur.cliquer('mur', { x: 2.05, y: 1.5 }); return m.batiments()[0].limites; });
-    expect(formes).toEqual([[{ forme: 'ouverte', entre: ['piece-1', 'piece-2'] }], [{ forme: 'gardeCorps', entre: ['piece-1', 'piece-2'] }], undefined]);
+    const formes = [1, 2, 3, 4].map(() => { m.interieur.cliquer('mur', { x: 2.05, y: 1.5 }); return m.batiments()[0].limites; });
+    expect(formes).toEqual([[{ forme: 'ouverte', entre: ['piece-1', 'piece-2'] }], [{ forme: 'gardeCorps', entre: ['piece-1', 'piece-2'] }], [{ forme: 'arcade', entre: ['piece-1', 'piece-2'], traveeM: 3, matiere: 'stone', epaisseurM: 0.4 }], undefined]);
     expect(() => m.interieur.cliquer('mur', { x: 1, y: 1.5 })).toThrow('Cliquez plus près du bord');
   });
 
@@ -284,6 +286,20 @@ describe('volet « Intérieur » de l’Atelier des villes', () => {
     expect(erreurs).toEqual(['Chaque niveau de cette maison a déjà ses meubles, ou n’a pas la place d’en recevoir.']);
   });
 
+  it('range à la place libre la plus proche le meuble qui barre la porte, et laisse les autres où ils sont', () => {
+    const devantLaPorte = { x: 104, z: 205.2, lacet: 0, niveau: 0 }, auMur = { x: 101, z: 204, lacet: 0, niveau: 0 }, erreurs: string[] = [];
+    m = monte(maison, trace.poserLeMeuble(trace.poserLeMeuble([], 'coffre', 'coffre', devantLaPorte, repere, catalogue), 'tabouret', 'tabouret-a-trois-pieds', auMur, repere, catalogue),
+      (action) => { try { action(); } catch (e) { erreurs.push((e as Error).message); } });
+    const dits = () => trace.interieurDuTrace([maison], { id: 'maison', emprises: ['maison'] }, { emprises: [maison], decors: m.decors() }, repere, catalogue).signalements;
+    const ranger = () => m.cadre.querySelector<HTMLButtonElement>('[data-ranger]')!.click();
+    expect(dits()).toContainEqual(expect.stringContaining('gêne une porte'));
+    ranger();
+    expect(dits()).toEqual([]);
+    expect(trace.poseDuMeuble(m.decors().find((d) => d.id === 'tabouret')!, repere, catalogue)).toMatchObject(auMur);
+    ranger();
+    expect(erreurs).toEqual(['Aucun meuble de cette maison n’a de meilleure place.']);
+  });
+
   it.each(Object.keys(trace.TRAINS_DE_VIE))('cloisonne au train de vie « %s » les niveaux d’une pièce, toutes atteintes, une fois', (train) => {
     const erreurs: string[] = [];
     m = monte(maison, [], (action) => { try { action(); } catch (e) { erreurs.push((e as Error).message); } });
@@ -379,6 +395,8 @@ describe('volet « Intérieur » de l’Atelier des villes', () => {
     const loin: Decor = { id: 'tonneau-au-loin', kind: 'prop', pos: { x: -9, y: 1 }, decor: { id: 'tonneau' } };
     expect(monte(maison, [loin], undefined, [voisine]).dedans()).toContain('Tonneau · rue');
     expect(monte(voisine, [loin], undefined, [maison]).dedans()).not.toContain('Tonneau · rue');
+    const enclos = { id: 'enclos', label: 'Un enclos', style: { id: 'maison' }, contour: angles.map(({ x, y }) => ({ x: x - 9, y })), batisseur: { type: 'cloture', nature: 'mur', h: 1.2 } } as Emprise;
+    expect(monte(maison, [loin], undefined, [enclos]).dedans()).toContain('Tonneau · rue');
   });
 
   it('un ajout dont le mur touche la maison d’à côté se signale, sauf au-dessus de son toit', () => {
@@ -391,7 +409,6 @@ describe('volet « Intérieur » de l’Atelier des villes', () => {
   });
 
   it('une lanterne déplacée ne fait relire la maison qu’au repos, une porte tout de suite', () => {
-    vi.useFakeTimers();
     const lire = vi.spyOn(trace, 'interieurDuTrace');
     try {
       const lanterne = { type: 'lanterne', cote: 2, x: 2, y: 2.4, z: 0.1 } as const, [porte] = maison.ajouts!;
@@ -406,8 +423,14 @@ describe('volet « Intérieur » de l’Atelier des villes', () => {
       expect(lire).toHaveBeenCalledTimes(2);
     } finally {
       lire.mockRestore();
-      vi.useRealTimers();
     }
+  });
+
+  it('ses signalements se cherchent au repos, et le disent en attendant', () => {
+    const vus = () => m.cadre.querySelector('[data-signalements]')!.getAttribute('aria-busy');
+    expect(vus()).toBe('true');
+    vi.runAllTimers();
+    expect(vus()).toBe('false');
   });
 
   it('une applique clouée laisse le dedans tel quel, un trou dans le mur le change', () => {

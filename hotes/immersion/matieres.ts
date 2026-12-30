@@ -7,19 +7,20 @@ import {
   Color,
   DoubleSide,
   type Material,
-  MeshBasicMaterial,
   MeshLambertMaterial,
   MeshStandardMaterial,
   RepeatWrapping,
+  ShaderChunk,
   SRGBColorSpace,
   type Texture,
   type TextureLoader,
   Vector2,
   Vector3,
 } from 'three';
-import { dessinDeLEmbleme, MOTIF_DE_LOQUE_M, type Catalogue, type EmblemeResolu } from '../../src/noyau/index';
-import { ABRIS, SOL_LEVE, type Atmosphere } from './atmosphere';
+import { dessinDeLEmbleme, MOTIF_DE_LOQUE_M, sourceDuBati, type Catalogue, type EmblemeResolu } from '../../src/noyau/index';
+import { ABRIS, ENERGIE_EN_THREE, SOL_LEVE, type Atmosphere } from './atmosphere';
 import { lierre } from './jardin';
+import { enVerre, suivreLaNuit } from './verreDeLanterne';
 
 /** Un motif de texture tous les `METRES_PAR_MOTIF` mètres. */
 export const METRES_PAR_MOTIF = 2;
@@ -123,12 +124,15 @@ type MilieuDuPrototype = {
 
 /** Ce que `patina` ajoute à une matière : le bois (son grain délavé), la pierre, l'enduit ou la toile. */
 type Patine = 'bois' | 'pierre' | 'enduit' | 'toile';
-/** Les matières texturées de `patina` (`optics.js`) : leur relief en bosse, leur patine, et la surface du volume dont elles prennent les images, à défaut de celles du prototype. */
-const PATINES: Readonly<Record<string, { profondeur: number; patine: Patine; images?: string; fond?: number; filDebout?: true }>> = {
-  stone: { profondeur: 0.19, patine: 'pierre' }, brick: { profondeur: 0.16, patine: 'pierre' }, roof: { profondeur: 0.18, patine: 'pierre' },
+/** Les matières texturées de `patina` (`optics.js`) : leur relief en bosse, leur patine, et la surface du volume dont elles prennent les images, à défaut de celles du prototype ;
+ *  `grain`, la surface dont le grain se pose sur chaque bloc de leur appareil ; `repete`, combien de fois l'image tient dans l'étendue de son motif. */
+const PATINES: Readonly<Record<string, { profondeur: number; patine: Patine; images?: string; fond?: number; filDebout?: true; mouillee?: true; grain?: string; repete?: number }>> = {
+  stone: { profondeur: 0.75, patine: 'pierre', images: 'appareil--moellons', fond: 0xceb799 }, brick: { profondeur: 0.16, patine: 'pierre' }, roof: { profondeur: 0.18, patine: 'pierre' },
   lime: { profondeur: 0.08, patine: 'pierre' }, fieldstone: { profondeur: 1.04, patine: 'pierre' }, clay: { profondeur: 0.88, patine: 'pierre' }, mortar: { profondeur: 0.9, patine: 'pierre' },
   moellon: { profondeur: 0.6, patine: 'pierre', images: 'prop--pierre-atre' },
+  pierreNaine: { profondeur: 0.8, patine: 'pierre', images: 'structure--mur-de-forteresse-naine', grain: 'prop--gres-blond', repete: 2.2 },
   ashlar: { profondeur: 0.4, patine: 'pierre', images: 'structure--mur-de-chateau' },
+  dalle: { profondeur: 0.7, patine: 'pierre', images: 'structure--mur-de-chateau' }, dalleMouillee: { profondeur: 0.38, patine: 'pierre', images: 'structure--mur-de-forteresse-naine', grain: 'prop--pierre-atre', mouillee: true },
   platre: { profondeur: 0.12, patine: 'pierre', images: 'prop--albatre' }, torchis: { profondeur: 0.8, patine: 'enduit', images: 'prop--terre-battue', fond: 0xe8d3b6 }, planche: { profondeur: 0.6, patine: 'bois', images: 'terrain--plancher' },
   oak: { profondeur: 0.09, patine: 'bois', filDebout: true }, door: { profondeur: 0.11, patine: 'bois', filDebout: true }, ash: { profondeur: 0.84, patine: 'bois', filDebout: true }, worn: { profondeur: 0.8, patine: 'bois' },
   linge: { profondeur: 0.3, patine: 'toile', images: 'prop--toile-ecrue' },
@@ -157,18 +161,18 @@ async function matiereDuPrototype(nom: string, lire: ReturnType<typeof texturesS
   }
   if (nom.startsWith('enseigne-peinte:')) return enseignePeinte(nom.slice('enseigne-peinte:'.length));
   switch (nom) {
-    case 'flat':
-      return new MeshLambertMaterial({ name: nom, side: DoubleSide, vertexColors: true });
-    case 'glow':
-      return new MeshBasicMaterial({ name: nom, vertexColors: true, side: DoubleSide });
+    case 'verreDeLanterne': {
+      const verre = new MeshStandardMaterial({ name: nom });
+      enVerre(verre, new Color(sourceDuBati({ ton: 'lanterne', foyer: [0, 0, 0] }, 1).couleur), ENERGIE_EN_THREE);
+      suivreLaNuit(verre, milieu.atmosphere, false);
+      return verre;
+    }
     case 'iron':
       return Object.assign(fer(), { name: nom });
     case 'ivy':
       return Object.assign(lierre(), { name: nom });
     case 'lattice':
       return lattice();
-    case 'lueur':
-      return lattice(true);
     case 'filet':
       return filetDEau(milieu.atmosphere);
     case 'vitrail':
@@ -176,11 +180,12 @@ async function matiereDuPrototype(nom: string, lire: ReturnType<typeof texturesS
   }
   const texturee = PATINES[nom];
   if (!texturee) return null;
-  const { profondeur, patine, images, fond = 0xffffff, filDebout = false } = texturee;
+  const { profondeur, patine, images, fond = 0xffffff, filDebout = false, mouillee = false, grain, repete = 1 } = texturee;
   const [albedo, normale, arm] = images ? [`${images}.neutre.jpg`, `${images}.normale.jpg`] : [`${nom}.webp`, `${nom}N.webp`, `${nom}A.webp`];
-  const [map, relief, surface] = await Promise.all([carte(albedo, true), normale ? carte(normale, false) : null, arm ? carte(arm, false) : null]);
+  const redire = (t: Texture) => { const d = t.clone(); d.repeat.setScalar(repete); return d; };
+  const [map, relief, surface, teinteDuGrain, reliefDuGrain] = await Promise.all([carte(albedo, true).then(redire), normale ? carte(normale, false).then(redire) : null, arm ? carte(arm, false) : null, grain ? carte(`${grain}.neutre.jpg`, true) : null, grain ? carte(`${grain}.normale.jpg`, false) : null]);
   const m = new MeshStandardMaterial({ name: nom, color: fond, map, bumpMap: relief ? null : map, normalMap: relief, normalScale: new Vector2().setScalar(images ? profondeur : 0.97), bumpScale: profondeur, roughness: 0.82, vertexColors: true, side: DoubleSide });
-  patina(m, patine, { surface, filDebout }, milieu.atmosphere, origine);
+  patina(m, patine, { surface, filDebout, mouillee, grain: teinteDuGrain && reliefDuGrain && { teinte: teinteDuGrain, relief: reliefDuGrain, maille: 2.3 / repete } }, milieu.atmosphere, origine);
   return m;
 }
 
@@ -349,13 +354,14 @@ export function salir(m: MeshStandardMaterial): void {
 
 /** `patina` du prototype (`optics.js`) posée sur la matière `m`, selon sa `patine` : vieillissement, suie et humidité au repère du
  *  relevé (la position monde plus `origine`), relief de la carte `surface` (`<id>A`), lueur des fenêtres peintes de
- *  la façade. */
-function patina(m: MeshStandardMaterial, patine: Patine, { surface: arm, filDebout }: { surface: Texture | null; filDebout: boolean }, atmosphere: Atmosphere, origine: Vector3): void {
-  m.customProgramCacheKey = () => `patina:${patine}:${filDebout}`;
+ *  la façade, flaques d'un sol `mouillee`, `grain` posé sur l'appareil. */
+function patina(m: MeshStandardMaterial, patine: Patine, { surface: arm, filDebout, mouillee, grain }: { surface: Texture | null; filDebout: boolean; mouillee: boolean; grain: { teinte: Texture; relief: Texture; maille: number } | null }, atmosphere: Atmosphere, origine: Vector3): void {
+  m.customProgramCacheKey = () => `patina:${patine}:${filDebout}:${arm !== null}:${mouillee}:${grain?.maille}`;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, atmosphere);
     s.uniforms.origine = { value: origine };
     if (arm) s.uniforms.surface = { value: arm };
+    if (grain) Object.assign(s.uniforms, { teinteDuGrain: { value: grain.teinte }, reliefDuGrain: { value: grain.relief } });
 
     s.vertexShader =
       'uniform vec3 origine;varying vec3 site;varying vec3 wallAxis;attribute vec3 usure;varying vec3 vUsure;\n' +
@@ -370,7 +376,7 @@ function patina(m: MeshStandardMaterial, patine: Patine, { surface: arm, filDebo
        site=(modelMatrix*place).xyz+origine;wallAxis=normalize(vec3(normal.z,.00001,-normal.x));`,
       );
     s.fragmentShader =
-      (arm ? 'uniform sampler2D surface;\n' : '') +
+      (arm ? 'uniform sampler2D surface;\n' : '') + (grain ? 'uniform sampler2D teinteDuGrain,reliefDuGrain;\n' : '') +
       'uniform vec3 origine;\n' + ABRIS + SOL_LEVE +
       'uniform float night,wet,clock,rain;varying vec3 site;varying vec3 wallAxis;varying vec3 vUsure;\n' +
       CHAMP +
@@ -415,6 +421,24 @@ function patina(m: MeshStandardMaterial, patine: Patine, { surface: arm, filDebo
        #endif`,
     );
     s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${patine === 'bois' ? 'normal=normalize(mix(normal,nonPerturbedNormal,.8*vUsure.z));' : ''}${RELIEF_DE_CREUSE}`);
+    if (mouillee)
+      s.fragmentShader = s.fragmentShader
+        .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+       float flaque=smoothstep(.38,.92,grain(soil*.55)*.78+grain(soil*1.9)*.22);
+       diffuseColor.rgb*=1.-.24*flaque;roughnessFactor=mix(.74,.36,flaque);`)
+        .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.indirectSpecular*=.2;')
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal=normalize(mix(normal,nonPerturbedNormal,.75*flaque));');
+    if (grain)
+      s.fragmentShader = s.fragmentShader
+        .replace('#include <map_fragment>', `#include <map_fragment>
+       vec3 motifDuGrain=texture2D(teinteDuGrain,vMapUv*${grain.maille.toFixed(3)}).rgb;
+       float valeurDuGrain=dot(motifDuGrain,vec3(.333))/max(.05,dot(textureLod(teinteDuGrain,vec2(.5),9.).rgb,vec3(.333)));
+       diffuseColor.rgb*=clamp(pow(valeurDuGrain,2.2),.42,1.6);
+       float rangDuBloc=floor((1.-fract(vMapUv.y))*4.),decalageDuRang=rangDuBloc==1.?.165:rangDuBloc==2.?.334:0.;
+       vec2 blocDuMur=vec2(floor((vMapUv.x-decalageDuRang)*2.),floor(vMapUv.y)*4.-rangDuBloc);
+       float tonDuBloc=fract(sin(dot(blocDuMur,vec2(127.1,311.7)))*43758.5453),chaleurDuBloc=fract(tonDuBloc*37.7);
+       diffuseColor.rgb*=(.74+.44*tonDuBloc)*mix(vec3(.93,.98,1.06),vec3(1.1,1.,.88),chaleurDuBloc);`)
+        .replace('#include <normal_fragment_maps>', ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', `mapN.xy=(mapN.xy+1.5*(texture2D(reliefDuGrain,vMapUv*${grain.maille.toFixed(3)}).xy*2.-1.))*normalScale;`));
     if (arm) {
       s.fragmentShader = s.fragmentShader
         .replace(
@@ -512,10 +536,10 @@ function filetDEau(atmosphere: Atmosphere): MeshStandardMaterial {
   return eau;
 }
 
-/** Verre au plomb des croisées ; `eclaire`, gras, il diffuse la chandelle qui brûle derrière lui. Les losanges sont tracés dans les UV de la vitre. */
-function lattice(eclaire = false): MeshStandardMaterial {
+/** Verre au plomb des croisées. Les losanges sont tracés dans les UV de la vitre. */
+function lattice(): MeshStandardMaterial {
   const verre = new MeshStandardMaterial({
-    name: eclaire ? 'lueur' : 'lattice', roughness: 0.235, metalness: 0.08, side: DoubleSide, transparent: true, depthWrite: false,
+    name: 'lattice', roughness: 0.235, metalness: 0.08, side: DoubleSide, transparent: true, depthWrite: false,
   });
   verre.forceSinglePass = true;
   verre.customProgramCacheKey = () => verre.name;
@@ -531,13 +555,12 @@ function lattice(eclaire = false): MeshStandardMaterial {
       float aa=max(.008,.5*fwidth(rim));
       float lead=smoothstep(.467-aa,.467+aa,rim)*(1.-smoothstep(.15,.55,length(fwidth(diag))));
       float fresnel=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),3.);
-      diffuseColor.rgb=mix(${eclaire ? 'vec3(.23,.13,.05)' : 'vec3(.21,.30,.32)'}*(.76+.33*cell),vec3(.029,.025,.02),lead);
-      diffuseColor.a=mix(${eclaire ? '.34+.12*cell+.2*fresnel' : '.13+.055*cell+.34*fresnel'},.94,lead);`,
+      diffuseColor.rgb=mix(vec3(.21,.30,.32)*(.76+.33*cell),vec3(.029,.025,.02),lead);
+      diffuseColor.a=mix(.13+.055*cell+.34*fresnel,.94,lead);`,
     ).replace(
       '#include <roughnessmap_fragment>',
       '#include <roughnessmap_fragment>\n roughnessFactor+=.39*lead+.09*cell;',
     );
-    if (eclaire) s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vec3(.5,.17,.028)*(.12+1.05*cell*cell)*(.1+1.5*exp(-3.*dot(vitre-vec2(.5,.16),vitre-vec2(.5,.16))))*(1.-lead);');
   };
   return verre;
 }

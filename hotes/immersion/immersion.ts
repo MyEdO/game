@@ -13,7 +13,7 @@ import { monterLeMonde } from './immersion/monde';
 import { Vector2, WebGLRenderer } from 'three';
 import { type Immersion, instantDuCiel } from './immersion/vivante';
 import { ajuster, demonter, dessiner, image, montrerLesProches, reglerLImage } from './immersion/image';
-import { accorderLesPortes, ouvrirLesQuartiers, poserLesBattants } from './immersion/quartiers';
+import { accorderLesPortes, meublerLesMaisons, ouvrirLesQuartiers, poserLesBattants } from './immersion/quartiers';
 import { suivreLesNavettes } from './passeurs';
 import { auSol, libreDansLaRue } from './immersion/marche';
 import { adressesDevantLesSeuils } from './adresses';
@@ -55,6 +55,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: Jeu & Pick<Jeu
     racine.append(toile, im.indications);
     if (dessins) await ouvrirLesQuartiers(im, dessins, avancer);
     else await im.battants?.monter(portes, monde.monde);
+    if (lieu.maisonsDOffice.length) meublerLesMaisons(im, servis);
     reglerLImage(im);
     im.navettes = suivreLesNavettes(racine, camera, [...monde.barques?.navettes ?? [], ...monde.ascenseurs.navettes], ({ x, y, z }) => auSol(im, x / im.mpc, z / im.mpc, 0, y) ?? y + im.plateau.oeilM, im.plateau.oeilM);
     await respirer();

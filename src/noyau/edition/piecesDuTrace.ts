@@ -2,6 +2,7 @@
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Batiment } from '../../data/schemas/grammaire/batiment';
 import { aireCommune, aireOrientee, carreDeLaDistanceAuSegment, carreDeLEcart, cordesDuContour, coupeSelonLEcart, dansLeContour } from '../../geometry/contour';
+import { auMillieme } from '../../lib/auMillieme';
 import { hash32, seedStream } from '../../lib/hash';
 import type { RepereTrace } from '../monde/bati/tracerEmprise';
 import {
@@ -16,9 +17,11 @@ import {
   type Point,
 } from '../monde/batiment/plan';
 import { CONTREMARCHE_M, ENJAMBEE_M } from '../monde/relief';
+import { reperesDuReleve } from '../monde/reperesDuReleve';
 import type { Emprise } from '../monde/scene';
+import { contourAuNiveau } from '../monde/volume/partsDesCases';
 import { interieurDuTrace, type InterieurDuTrace, type SecteurDuTrace } from './interieurDuTrace';
-import type { TrainDeVieId } from './mobilierDuTrace';
+import type { TrainDeVieId } from '../monde/batiment/trainsDeVie';
 
 type Piece = NonNullable<Batiment['pieces']>[number];
 type Passage = NonNullable<Batiment['passages']>[number];
@@ -27,6 +30,7 @@ type Limite = NonNullable<Batiment['limites']>[number];
 /** Ce qu'un train de vie fait d'un niveau : l'aire (m²) où tend une pièce, la part des pièces au plancher relevé, celle des cloisons de planches et celle des baies sans porte. */
 const DECOUPES: Record<TrainDeVieId, { aire: number; relevees: number; planches: number; sansPorte: number }> = {
   misere: { aire: 9, relevees: 0.75, planches: 0.45, sansPorte: 0.3 }, modeste: { aire: 15, relevees: 0.15, planches: 0.25, sansPorte: 0.15 }, aise: { aire: 24, relevees: 0, planches: 0, sansPorte: 0.05 },
+  nain: { aire: 18, relevees: 0, planches: 0, sansPorte: 0.3 }, atelierNain: { aire: 34, relevees: 0, planches: 0, sansPorte: 0.3 },
 };
 /** Les écarts (m) d'un plancher à celui de son étage, et ce qui reste au moins entre deux planchers. */
 const ECARTS_M = [-1.1, -0.9, -0.7, -0.5, -0.35, -0.2, 0.15, 0.3, 0.45, 0.6, 0.8, 1], ENTRE_PLANCHERS_M = HAUTEUR_DE_TETE_M + PLANCHER_M + 0.02;
@@ -39,7 +43,6 @@ const PORTE = { largeurM: 0.85, hauteurM: 1.95 }, PLANCHES_M = 0.07, GIRON_M = 0
 const SEUIL_M = ENJAMBEE_M - 0.03;
 const COUPES_ESSAYEES = 24, DECOUPES_ESSAYEES = 10;
 
-const auMillieme = (v: number) => Math.round(v * 1000) / 1000;
 const auReleve = (contour: readonly Point[]) => contour.map(({ x, y }) => ({ x: auMillieme(x), z: auMillieme(y) }));
 const aire = (contour: readonly Point[]) => Math.abs(aireOrientee(contour));
 const entre = (a: Point, b: Point, t: number): Point => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
@@ -65,10 +68,16 @@ function couper(contour: readonly Point[], p: Point, v: Point) {
 export function cloisonnerLesNiveaux(
   emprises: readonly Emprise[], b: Batiment, secteur: SecteurDuTrace, rep: RepereTrace, cat: Catalogue, train: TrainDeVieId,
 ): Batiment | undefined {
-  const siennes = emprises.filter((e) => b.emprises.includes(e.id)), avant = interieurDuTrace(emprises, b, secteur, rep, cat);
+  const siennes = emprises.filter((e) => b.emprises.includes(e.id)), lu = interieurDuTrace(emprises, b, secteur, rep, cat);
+  /** La pièce unique d'une maison d'un seul niveau que rien ne décrit encore. */
+  const salles = new Map<string, Piece>(lu.plan || lu.refus ? [] : siennes.map((e, i) => {
+    const contour = contourAuNiveau(e, 0, rep.metresPerTile).map(reperesDuReleve(rep).enReleve);
+    return [`salle-${i}`, { id: `salle-${i}`, label: 'Salle', niveau: 0, contour: auReleve(contour) }];
+  }));
+  const avant = salles.size ? interieurDuTrace(emprises, { ...b, pieces: [...salles.values()] }, secteur, rep, cat) : lu;
   if (!avant.plan || !avant.batiment) throw new Error(avant.refus ?? 'Cette maison n’a pas de dedans à cloisonner.');
   const { plan } = avant, dites = new Set(plan.volees.filter((v) => v.bois).map((v) => v.passage));
-  const vides = plan.planchers.filter((c) => c.emprise && !c.comble && !c.aCiel && !c.pieces.length);
+  const vides = plan.planchers.filter((c) => c.emprise && !c.comble && !c.aCiel && c.pieces.every((p) => salles.has(p.id)));
   if (!vides.length) return;
   const connus = new Set(avant.signalements), sansGene = (suite: Batiment) => siennes.length === emprises.length || interieurDuTrace(emprises, suite, secteur, rep, cat).signalements.every((s) => connus.has(s)), seule = cloisonner();
   // Les maisons voisines, longues à relever, ne comptent qu'une fois la maison découpée, puis à chaque niveau si l'une gêne.

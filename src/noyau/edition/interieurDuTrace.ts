@@ -29,6 +29,8 @@ import { maisonsVoisines, signalementsDuBatiment } from '../monde/batiment/verif
 
 /** Jusqu'où (m) une emprise voisine compte : ses murs bouchent portes et fenêtres. */
 const VOISINAGE_M = 4;
+/** Jusqu'où (m) un meuble de la rue se hausse, sur l'estacade ou la terrasse qui le porte. */
+const HAUSSE_DE_LA_RUE_M = 6;
 
 export interface InterieurDuTrace {
   /** Absent d'une maison d'un seul niveau que rien ne décrit, ou refusée. */
@@ -37,7 +39,8 @@ export interface InterieurDuTrace {
   batiment?: Batiment;
   /** Ce qui empêche de bâtir le plan, dont la première faute du bâtiment à son schéma. */
   refus?: string;
-  signalements: string[];
+  /** Lus à la première demande : le parcours de tout le bâtiment les établit. */
+  readonly signalements: string[];
   /** Les conduits de cheminée qui la traversent et ses vitres, en mètres du relevé. */
   conduits?: BatiDUnMorceau['conduits'];
   vitres?: Vitre[];
@@ -58,7 +61,7 @@ function ajoutsChezLeVoisin(e: Emprise, voisines: readonly Emprise[], rep: Reper
 }
 
 /** Les ajouts pendus ou cloués à une façade, qui ne changent ni les portes, ni les fenêtres, ni les murs d'une maison. */
-const PENDUS: ReadonlySet<NonNullable<Emprise['ajouts']>[number]['type']> = new Set(['mascaron', 'etai', 'traverse', 'lanterne', 'enseignePeinte', 'enseigneSuspendue', 'banniereMurale', 'applique', 'abri', 'cabane', 'echafaudage']);
+const PENDUS: ReadonlySet<NonNullable<Emprise['ajouts']>[number]['type']> = new Set(['mascaron', 'etai', 'traverse', 'lanterne', 'enseignePeinte', 'enseigneSuspendue', 'banniereMurale', 'applique', 'abri', 'portique', 'cabane', 'echafaudage']);
 /** Les appliques qui percent le mur ou une vitre. */
 const PERCANTES: ReadonlySet<ModeleDApplique> = new Set(['trou', 'vitreBrisee']);
 /** Vrai si `apres` ne diffère d'`avant` que par ses ajouts pendus : son dedans reste celui d'`avant`, à ses signalements près. */
@@ -92,7 +95,7 @@ export function interieurDuTrace(emprises: readonly Emprise[], b: Batiment, { em
   const luiRevient = (d: DecorPose, p: DecorPose['pos']) => {
     if (d.z) return false;
     const sien = Math.min(...siennes.map((e) => auCarre(p, e)));
-    return fratrie.every((e) => b.emprises.includes(e.id) || auCarre(p, e) >= sien);
+    return fratrie.every((e) => e.batisseur?.type === 'cloture' || b.emprises.includes(e.id) || auCarre(p, e) >= sien);
   };
   const chezLesAutres = voisines.filter((e) => e.batisseur && !b.emprises.includes(e.id)).map((e) => contourAuNiveau(e, 0, rep.metresPerTile));
   const poses = decors.flatMap((d) => {
@@ -114,7 +117,7 @@ export function interieurDuTrace(emprises: readonly Emprise[], b: Batiment, { em
       const niveau = d.z ?? 0, contours = [...siennes.map((e) => contourAuNiveau(e, niveau, rep.metresPerTile)), ...(niveau < 0 ? caves : [])];
       const enFacade = enRue !== undefined, dehors = !enFacade && !contours.some((c) => dansLeContour(ancre, c));
       if (dehors && (niveau || chezLesAutres.some((c) => dansLeContour(ancre, c)))) return [];
-      return [{ id: d.id, nom: nom(d), niveau, contour: contourDuMeuble(d, rep, cat), signale: fautes.some((f) => f.decor === d.id), enFacade, dehors, surelevationMaxM: enRue ?? surelevationAuMur(d, planchers, rep, cat) }];
+      return [{ id: d.id, nom: nom(d), niveau, contour: contourDuMeuble(d, rep, cat), signale: fautes.some((f) => f.decor === d.id), enFacade, dehors, surelevationMaxM: enRue ?? (dehors ? HAUSSE_DE_LA_RUE_M : surelevationAuMur(d, planchers, rep, cat)) }];
     });
     const isoles = sansAcces.filter((s) => b.emprises.includes(s.emprise)).flatMap((s) => {
       const { batisseur } = siennes.find((e) => e.id === s.emprise)!;
@@ -122,7 +125,14 @@ export function interieurDuTrace(emprises: readonly Emprise[], b: Batiment, { em
     });
     const dits = [...siennes.flatMap((e) => ajoutsChezLeVoisin(e, voisines, rep, cat)), ...isoles, ...fautes.map(({ dit }) => dit)];
     if (!batiment) return { signalements: dits, meubles };
-    return { plan: batiment.plan, batiment, meubles, conduits, vitres: siennes.flatMap((e) => vitres.get(e.id) ?? []), signalements: [...dits, ...signalementsDuBatiment(batiment, batiment.plan, [...battantsOuverts(portes), ...conduits, ...obstacles, ...maisonsVoisines(scene, b, portes)])] };
+    let signalements: string[] | undefined;
+    return {
+      plan: batiment.plan, batiment, meubles, conduits, vitres: siennes.flatMap((e) => vitres.get(e.id) ?? []),
+      get signalements() { return signalements ??= [...dits, ...signalementsDuBatiment(batiment, batiment.plan, [
+        ...battantsOuverts(portes).map((o) => ({ ...o, nom: t('bati.signalement.la-porte') })), ...conduits.map((o) => ({ ...o, nom: t('bati.signalement.le-conduit') })),
+        ...obstacles.map((o) => ({ ...o, nom: `${nom(decors.find((d) => d.id === o.decor))} (${o.decor})` })), ...maisonsVoisines(scene, b, portes),
+      ])]; },
+    };
   } catch (e) {
     if (e instanceof PlanRefuse) return { refus: e.message, signalements: [], meubles: [] };
     throw e;

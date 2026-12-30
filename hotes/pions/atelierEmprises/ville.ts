@@ -50,6 +50,14 @@ export function redistribuer(etat: Etat, emprises: Emprise[], sansLEmprise: Oper
   return secteurs;
 }
 
+/** L'id libre dans `etat` d'un décor du type `prop` dans la maison `maison`, hors de ceux déjà `pris`. */
+export function idDeDecorLibre(etat: Etat, maison: string, prop: string, pris: ReadonlySet<string> = new Set()): string {
+  const racine = `${maison}-${prop}`, libre = (id: string) => !pris.has(id) && !etat.secteurs.some((s) => s.decors.some((d) => d.id === id));
+  let n = 1;
+  while (!libre(`${racine}-${n}`)) n++;
+  return `${racine}-${n}`;
+}
+
 export const AUCUN_SECTEUR = 'Choisissez le secteur ouvert, où naît le tracé.';
 export const pilierDe = (e?: Emprise) => e?.batisseur?.type === 'cloture' && e.batisseur.nature === 'pilierDeCloture' ? e.batisseur : undefined;
 export function peutRelier(de: Emprise, vers: Emprise) {
