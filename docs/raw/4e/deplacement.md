@@ -4286,10 +4286,6 @@ Mécanique et état du code, règle par règle : [`submersible.md`](submersible.
 
 (SYL 11 l.35-44)
 
-Le livre laisse au MJ ce que valent les rangées sans chiffre ni Test (SYL 09 l.67, l.72-74, l.76, l.141-142 ; SYL 10 l.31-33,
-l.35, l.37-40 ; SYL 11 l.35, l.38, l.40, l.43-44) **[au MJ]**. Arbitrage : la suite de chaque rangée, valeur `maison` des tables
-de rencontres de Sylvanie de `src/data/tables.json`.
-
 #### Bateaux et auberges › Bateaux de Sylvanie
 
 | Bateau | Prix | Équip. | Voile | Rames | Man. | Long. | End. | Bless. | Porte |
@@ -4319,6 +4315,10 @@ de rencontres de Sylvanie de `src/data/tables.json`.
 (SYL 09 l.37-47)
 
 ### Preuves
+
+Le livre laisse au MJ ce que valent les rangées sans chiffre ni Test (SYL 09 l.67, l.72-74, l.76, l.141-142 ; SYL 10 l.31-33,
+l.35, l.37-40 ; SYL 11 l.35, l.38, l.40, l.43-44) **[au MJ]**. Arbitrage : la suite de chaque rangée, valeur `maison` des tables
+de rencontres de Sylvanie de `src/data/tables.json`.
 
 | Item | Cost | Enc | Availability | SYL 09 l.35 |
 |---|---|---|---|---|
