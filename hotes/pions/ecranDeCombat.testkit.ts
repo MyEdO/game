@@ -75,7 +75,7 @@ export function prochainClic(racine: HTMLElement, m: Memoire): Element | null {
   if (m.cle !== cle) Object.assign(m, { cle, etape: 0, vers: null, essais: 0 });
   if (cible && m.essais < 4) return (m.essais++, m.compte.cible++, cible);
   if (!fin) return null;
-  const attaque = jouables(main, '#gestes [data-id="attaque"]')[0];
+  const attaque = jouables(main, ':is(#gestes, .gs-attaque) [data-id="attaque"]')[0];
   for (;;) {
     switch (m.etape++) {
       case 0: case 3:
@@ -122,7 +122,7 @@ export const mainPosee = (racine: HTMLElement) => !!racine.querySelector('.main'
 
 /** Ce que montre le pas posé : son round, son actif, son journal et la case de chaque pion. */
 const signature = (racine: HTMLElement) => [
-  racine.querySelector('#round')?.textContent, racine.querySelector('.pion.actif')?.getAttribute('data-id'), racine.querySelectorAll('.chrome-du-combat #journal p').length,
+  racine.querySelector('#round')?.textContent, racine.querySelector('.pion.actif')?.getAttribute('data-id'), racine.querySelectorAll('.chrome-du-combat [data-piece="journal"] p').length,
   ...[...racine.querySelectorAll<HTMLElement>('.pion')].map((p) => `${p.dataset.id}@${p.style.left},${p.style.top}`),
 ].join('|');
 

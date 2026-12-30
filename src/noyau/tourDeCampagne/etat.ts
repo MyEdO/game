@@ -106,7 +106,7 @@ export interface BandeDeDeserteurs { faction: Id<'faction'>; profil: IdDeProfil;
  *  `rendLaMain` : le tour s'arrête où le groupe arrive, avant sa fin, et lui rend la main (`TourDeCampagne.mainRendue`). MyEdO/game#7827.
  *  `croisement` : à la clôture, les bandes hostiles d'un même lieu choisissent de se battre ou non, celles de l'IA au tempérament du
  *  caractère de leur chef (`noyau/croisement.ts`) ; absent, elles se battent. `vue` : `voisins`, une bande ne voit des autres que
- *  celles de son lieu et des lieux qu'une route y joint (`noyau/vueDesBandes.ts`) ; absent, toutes. `eclaireurs`, sous `vue` : une bande envoie un membre par tour à un lieu qu'elle ne voit pas (`noyau/eclaireurs.ts`) ; absent, aucune.
+ *  celles de son lieu et des lieux qu'une route y joint, `sur-place`, celles de son lieu seul, les bandes de l'IA les voyant toutes (`noyau/vueDesBandes.ts`) ; absent, toutes. `eclaireurs`, sous `vue` : une bande envoie un membre par tour à un lieu qu'elle ne voit pas (`lieuxAEclairer`, `noyau/eclaireurs.ts`) ; absent, aucune.
  *  `pistage`, sous `vue` : une bande en suit une autre par son ordre (`noyau/pistage.ts`) ; absent, aucune. `lieutenants` : le chef d'une bande nomme des lieutenants (`noyau/lieutenants.ts`) ; absent, aucun.
  *  `repit` : pendant les `tours` premiers tours, nulle bande de l'IA ne va où un joueur se tient ou règne, ni ne l'attaque (`enRepit`) ; absent, aucun. MyEdO/game#5215.
  *  `planDOffice` : à la clôture de la semaine, les membres réglés ainsi dépensent leurs PX selon leur plan (`noyau/progressionDOffice.ts`) ; absent, nul ne le fait.
@@ -134,7 +134,7 @@ export interface ReglageDuTour {
   trajets?: 'locaux';
   rendLaMain?: true;
   croisement?: TemperamentsAuCroisement;
-  vue?: 'voisins';
+  vue?: 'voisins' | 'sur-place';
   eclaireurs?: true;
   pistage?: true;
   lieutenants?: ReglageDesLieutenants;

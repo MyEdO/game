@@ -21,8 +21,10 @@ type Rang = MarcheurEnScene['rang'];
 
 /** Ce qu'un joueur presse : son nom, sa touche, les attributs qui le désignent et ceux qui le jouent ; `fermee` : la raison qui le ferme. */
 export interface GesteDeScene { nom: string; touche?: string; designe?: string; attrs: string; fermee?: string | null }
-/** Un geste à sa touche. */
-export type OutilDeScene = GesteDeScene & { touche: string };
+/** Un geste à sa touche ; `icone` : celle qui le montre dans une barre. */
+export type OutilDeScene = GesteDeScene & { touche: string; icone?: string };
+/** Des gestes rangés sous un seul bouton d'une barre, par rubriques, ce que `tete` en dit (HTML) au-dessus. */
+export interface GroupeDeScene { nom: string; icone: string; tete?: string; rubriques: readonly { titre?: string; gestes: readonly OutilDeScene[] }[] }
 /** Le geste du bouton `b` de l'hôte. */
 export const gesteDuBoutonDeScene = (b: Bouton): GesteDeScene => ({ nom: b.libelle, designe: designe('bouton', b.id), attrs: `${joue(b.jeu)}${apercuDe(b.apercu)}`, fermee: b.refus });
 
@@ -67,6 +69,18 @@ export function ligneDeScene({ tete = '', nom, precision, dit, marques, tenue, a
   return attrs === undefined ? `<div class="${classe}"${g.designe ? ` ${g.designe}` : ''}${apercu}${survol}>${dedans}</div>`
     : `<button type="button" class="${classe}"${tenue === undefined ? '' : ` aria-pressed="${tenue}"`} ${presser({ ...g, attrs })}${survol}>${dedans}</button>`;
 }
+
+const visageDuGeste = (icone: string | undefined, nom: string, d: DessinsDeLHote): string => `${icone ? picto(d.icone(icone), 24) : ''}<span>${esc(nom)}</span>`;
+const gesteDeBarre = ({ icone, ...g }: OutilDeScene, d: DessinsDeLHote): string =>
+  `<button type="button" class="gs-icone" ${presser(g)}${bulle(g.fermee ?? (g.touche ? `${g.nom} (${g.touche})` : null))}>${visageDuGeste(icone, g.nom, d)}</button>`;
+const groupeDeBarre = ({ nom, icone, tete = '', rubriques }: GroupeDeScene, d: DessinsDeLHote): string =>
+  `<details class="gs-tiroir" name="gs-barre"><summary class="gs-icone">${visageDuGeste(icone, nom, d)}</summary>${panneauDeScene({
+    titre: nom, corps: tete + rubriques.map(({ titre, gestes }) => `${titre ? `<h3>${esc(titre)}</h3>` : ''}${gestes.map((g) => ligneDeScene(g)).join('')}`).join(''),
+  }, d)}</details>`;
+
+/** La barre des gestes : chacun à son icône et son nom, sa bulle dit sa touche ou la raison qui le ferme ; un groupe s'ouvre au-dessus d'elle, un seul à la fois. */
+export const barreDeScene = (gestes: readonly (OutilDeScene | GroupeDeScene)[], d: DessinsDeLHote): string =>
+  (gestes.length ? `<nav class="gs-barre">${gestes.map((g) => ('rubriques' in g ? groupeDeBarre(g, d) : gesteDeBarre(g, d))).join('')}</nav>` : '');
 
 /** Une famille de lignes, repliée sous son nom et le nombre de celles qui s'offrent ; une seule s'ouvre parmi celles du même `groupe`. */
 export const familleDeScene = ({ groupe, nom, combien, precision, lignes, ouverte }: { groupe: string; nom: string; combien: number; precision: string | null; lignes: string; ouverte: boolean }): string =>

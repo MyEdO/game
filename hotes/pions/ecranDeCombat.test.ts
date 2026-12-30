@@ -402,7 +402,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     ouvrirLaFile();
     expect(issue.pas.length).toBeGreaterThan(2);
     const poses = new MutationObserver(() => {});
-    poses.observe(ecran.querySelector('.chrome-du-combat > .scene-fixe')!, { childList: true });
+    poses.observe(ecran.querySelector('.chrome-du-combat')!, { childList: true });
     expect(passer(ecran), '« Passer » au chrome').toBe(true);
     expect(poses.takeRecords().filter((m) => m.addedNodes.length)).toHaveLength(1);
     poses.disconnect();

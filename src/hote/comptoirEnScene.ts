@@ -139,8 +139,7 @@ const partiesDe = ({ locs = [] }: Objet): string => listeEt((['tete', 'corps', '
 /** Les Dégâts de `it` ; aucun pour ce qui n'en fait pas. */
 const degatsDe = (it: Objet): string | null => (it.damage && !('aucun' in it.damage) ? damageString(it.damage).replace(/^\+(?=BF)/, '') : null);
 /** Les Dégâts de `it` dits en toutes lettres : ce que la Force y met, puis ce que l'arme ajoute. */
-const degatsEnMots = (it: Objet): string | null => (it.damage && 'plusBF' in it.damage && it.damage.plusBF
-  ? t('ecran.comptoir.degatsDeForce', { plat: it.damage.flat ? ` ${avecSigne(it.damage.flat)}` : '' }) : degatsDe(it));
+const degatsEnMots = (it: Objet): string => (it.damage && 'plusBF' in it.damage && it.damage.plusBF ? t('ecran.comptoir.degatsDeForce', { plat: it.damage.flat ? ` ${avecSigne(it.damage.flat)}` : '' }) : degatsDe(it)!);
 const auLivre = (collection: 'qualities' | 'spells', id: string, nom: string, cat: Catalogue): QualiteAuComptoir => ({ nom, apercu: apercuDuRenvoyable(renvoyable(collection, id, nom, cat), cat) });
 const qualitesDe = (it: Objet, cat: Catalogue): QualiteAuComptoir[] => qualitesSues(it).map((q) => auLivre('qualities', q.id, refLabelSousCatalogue('qualities', q, undefined, cat), cat));
 
@@ -161,7 +160,7 @@ function enDetail({ objet: it, sorte, groupe }: ObjetAuComptoir, cat: Catalogue)
   return [
     ...(effets ? [{ icone: 'interface/etoile', nom: t(isWearable(it, cat) ? 'ecran.comptoir.effetPorte' : 'ecran.comptoir.effetPossede'), valeur: effets }] : []),
     ...(sorte === 'armure' ? [...(groupe ? [{ nom: groupe.nom }] : []), { nom: t('ecran.bande.armure'), valeur: t('ecran.comptoir.protege', { pa: it.pa ?? 0, ou: partiesDe(it) }) }] : []),
-    ...(degatsDe(it) && sorte !== 'bouclier' ? [{ nom: t('ecran.comptoir.nomDesDegats'), valeur: degatsEnMots(it)! }] : []),
+    ...(degatsDe(it) && sorte !== 'bouclier' ? [{ nom: t('ecran.comptoir.nomDesDegats'), valeur: degatsEnMots(it) }] : []),
     ...(typeof it.range === 'number' ? [{ nom: portee, valeur: rangeSpecLabel(it.range)! }] : it.range ? [{ nom: portee, valeur: t('ecran.comptoir.porteeDuBras', { n: it.range.bf }) }] : it.reach ? [{ nom: t('ecran.comptoir.allonge'), valeur: it.reach.toLowerCase() }] : []),
     ...(it.hands === 2 ? [{ nom: enTete(t('ecran.comptoir.deuxMains')) }] : []),
     encombrementDe(it),

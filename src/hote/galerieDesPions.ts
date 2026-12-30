@@ -5,8 +5,9 @@
  * que l'hôte projette (`apparenceDuCombattant`). Montée par `hotes/pions/galerie.ts`, et avec chaque décor du catalogue
  * sur sa case par la planche avant/après (`hotes/pions/avantApres.ts`, #6428).
  */
-import { arena, catalogueDu, ficheDEntite, niveauxProlonges, premierNiveau, sourceDeLaGraine, type Catalogue, type SceneEntity } from '../noyau';
+import { arena, catalogueDu, ficheDEntite, sourceDeLaGraine, type Catalogue, type SceneEntity } from '../noyau';
 import { collectionDuCatalogue, entreeDe, libelleDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { enCarriere } from './figurants';
 import { apparenceDuCombattant, terrainDeLaScene, type TerrainEnVue } from './projection';
 
 /** Un pion de la galerie : l'id de ce qu'il montre, son libellé et son apparence ; `null` : une espèce sans créature. */
@@ -65,8 +66,7 @@ function races(cat: Catalogue): SectionDeLaGalerie {
 /** Même modèle de carrière pour la galerie et les figurants anonymes des décors : son premier Niveau, après chaque carrière
  *  qu'elle prolonge (`niveauxProlonges`). */
 export function pionDeCarriere(id: string, cat: Catalogue = catalogueDu({})) {
-  const carrieres = { ...Object.fromEntries(niveauxProlonges({}, id, cat).map((l) => [l.carriere.id, l.niveau])), [id]: premierNiveau(id, cat)?.niveau ?? 1 };
-  return pion(id, libelleDe('careers', id, cat), { creature: { id: 'humain' }, carrieres }, cat);
+  return pion(id, libelleDe('careers', id, cat), enCarriere(id, cat), cat);
 }
 
 /** Chaque carrière, à son premier Niveau, sur la créature `humain`, groupée par classe. */

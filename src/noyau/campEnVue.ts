@@ -20,7 +20,7 @@ import { conditionCtxDe } from './bourseFlow';
 import { accueille, campDe, enTreve, estPerdu, lieuxAPortee, lieuxTenus } from './camps';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { meilleurEclaireur } from './eclaireurs';
-import type { Jeu } from './etat';
+import type { Compagnie, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { logisDuCamp } from './lieuFlow';
 import { recruteAuService } from './metiers';
@@ -29,7 +29,7 @@ import { sceneDuRegistre } from './monde/registreDesScenes';
 import { perilDeLaFouille, type PerilDeLaFouille } from './sites';
 import { gesteDeTenir, gestesDuCamp, type GesteDuCamp } from './tourDeCampagne/gestes';
 import { refusDEnvoyerUnEclaireur, refusDePasserChezSoi } from './tourDeCampagne/cloture';
-import { lieuxHorsDeVue } from './vueDesBandes';
+import { lieuxAEclairer } from './vueDesBandes';
 import { otherEnd, placeServices, routesConnues, type MapPlace } from './worldMap';
 
 /** Une chose que rapporte un lieu à qui le tient : de l'argent, en sous ; `n` unités d'un objet ; l'un des objets d'une table ; une Exposition à la
@@ -49,9 +49,11 @@ export interface OuvertureDuLieu { id: string; nom: string; icone?: string; vend
  *  des lanceurs de la bande y devient majeure. EDOC 098 l.46 ; CRB 070 l.127-129 */
 export interface MagieDuQuartier { aides: { vents: readonly string[]; dr: number }[]; rateGrave: boolean }
 
-/** Un lieu vu du camp ; `sien` : le groupe le tient, et y passe par `passer` ; `treve` : un camp où nul ne se bat (`enTreve`) ; `ferme` : ce camp n'accueille pas la bande (`accueille`), qui n'y va pas ; `perdu` : c'était son repaire (`estPerdu`) ; `peril` : ce que sa fouille cache de corrompu (`perilDeLaFouille`) ;
- *  `eclairer` : y envoyer `heros`, ses chances sur cent d'y bien voir, `null` à un lieu en vue ; `eclaireur` : celui qui y est déjà parti. */
-export interface LieuVuDuCamp { id: IdDeLieu; aPortee: boolean; sien: boolean; treve: boolean; ferme: boolean; perdu: boolean; apports: ApportDuLieu[]; peril: PerilDeLaFouille | null; magie: MagieDuQuartier; ouvertures: OuvertureDuLieu[]; mene: IdDeLieu[]; gestes: GesteDuCamp[]; passer: GesteFermable | null; eclairer: (GesteFermable & { heros: string; chances: number }) | null; eclaireur: string | null }
+/** Ce qu'un lieu dit des éclaireurs du groupe ; `eclairer` : y envoyer `heros`, ses chances sur cent d'y bien voir, `null` à un lieu où nul ne s'envoie ; `eclaireur` : celui qui y est déjà parti. */
+export interface EclaireurAuLieu { eclairer: (GesteFermable & { heros: string; chances: number }) | null; eclaireur: string | null }
+
+/** Un lieu vu du camp ; `sien` : le groupe le tient, et y passe par `passer` ; `treve` : un camp où nul ne se bat (`enTreve`) ; `ferme` : ce camp n'accueille pas la bande (`accueille`), qui n'y va pas ; `perdu` : c'était son repaire (`estPerdu`) ; `peril` : ce que sa fouille cache de corrompu (`perilDeLaFouille`). */
+export interface LieuVuDuCamp extends EclaireurAuLieu { id: IdDeLieu; aPortee: boolean; sien: boolean; treve: boolean; ferme: boolean; perdu: boolean; apports: ApportDuLieu[]; peril: PerilDeLaFouille | null; magie: MagieDuQuartier; ouvertures: OuvertureDuLieu[]; mene: IdDeLieu[]; gestes: GesteDuCamp[]; passer: GesteFermable | null }
 
 /** La carte vue du camp `camp` ; `logis` : le nom de son logis (`logisDuCamp`), `null` : le lieu même ; `revenir` : le geste qui y ramène le groupe passé chez lui, `null` à son camp ; `rester` : l'ordre d'y passer le tour. */
 export interface CampEnVue { camp: IdDeLieu; logis: string | null; revenir: GesteFermable | null; rester: GesteFermable; lieux: LieuVuDuCamp[] }
@@ -93,6 +95,12 @@ function ouverturesDuLieu(lieu: MapPlace, ctx: ConditionCtx, cat: Catalogue): Ou
   }));
 }
 
+/** Les établissements que le lieu `lieu` ouvre au groupe. PUR. */
+export function ouverturesAuGroupe(s: Jeu & CatalogueDeLaPartie, lieu: string): OuvertureDuLieu[] {
+  const place = s.worldMap!.places.find((p) => p.id === lieu);
+  return place ? ouverturesDuLieu(place, conditionCtxDe(s, s.compagnieDuGroupe), catalogueDu(s)) : [];
+}
+
 /** La magie du lieu `lieu`, pour la bande `membres`. */
 function magieDuQuartier({ scene: { id } }: MapPlace, membres: readonly Combatant[], cat: Catalogue): MagieDuQuartier {
   const scene = sceneDuRegistre(id);
@@ -100,6 +108,20 @@ function magieDuQuartier({ scene: { id } }: MapPlace, membres: readonly Combatan
   return {
     aides: aidesDuLieu(scene?.magie ?? {}, cat),
     rateGrave: lance && !!scene && politiqueDIncantation('influenceCorruptrice', cat).tableRelevee === true && expositionDesDecors(scene, null, cat) !== null,
+  };
+}
+
+/** Les éclaireurs de la compagnie `c`, à chaque lieu ; aucun sans `ReglageDuTour.eclaireurs`. PUR. */
+export function eclaireursEnVue(s: Jeu & CatalogueDeLaPartie, c: Compagnie): (lieu: string) => EclaireurAuLieu {
+  if (!s.reglageDuTour?.eclaireurs) return () => ({ eclairer: null, eclaireur: null });
+  const aEclairer = lieuxAEclairer(s, c), eclaireur = meilleurEclaireur(s, c);
+  const parti = c.eclaireur && effectifDeLaCompagnie(s, c.id).find((h) => h.id === c.eclaireur!.membre), enVoyage = parti ? nomDe(parti) : null;
+  return (lieu) => {
+    const cache = aEclairer.find((l) => l === lieu);
+    return {
+      eclairer: cache && eclaireur && c.eclaireur?.lieu !== cache ? { geste: { verbe: 'envoyerUnEclaireur', args: [c.id, cache] }, refus: refusDEnvoyerUnEclaireur(s, c.id, cache), heros: eclaireur.heros, chances: eclaireur.chances } : null,
+      eclaireur: c.eclaireur?.lieu === lieu ? enVoyage : null,
+    };
   };
 }
 
@@ -113,8 +135,7 @@ export function campEnVue(s: Jeu & CatalogueDeLaPartie): CampEnVue | null {
   const portee = new Set(lieuxAPortee(s, c, ctx).map((p) => p.id)), siens = new Set(lieuxTenus(s, c).map((p) => p.id));
   const gestes = gestesDuCamp(s, c.id), membres = effectifDeLaCompagnie(s, c.id);
   const passer = (lieu: IdDeLieu): GesteFermable => ({ geste: { verbe: 'passerChezSoi', args: [c.id, lieu] }, refus: refusDePasserChezSoi(s, c.id, lieu) });
-  const horsDeVue = new Set(s.reglageDuTour?.eclaireurs ? lieuxHorsDeVue(s, c) : []), eclaireur = meilleurEclaireur(s, c);
-  const parti = c.eclaireur && membres.find((h) => h.id === c.eclaireur!.membre), enVoyage = parti ? nomDe(parti) : null;
+  const eclaireurAu = eclaireursEnVue(s, c);
   return {
     camp, logis: logisDuCamp(s, c)?.label ?? null, revenir: c.position?.lieu === camp ? null : passer(camp), rester: gesteDeTenir(s, c.id),
     lieux: carte.places.filter((p) => p.id !== camp).map((p) => {
@@ -125,8 +146,7 @@ export function campEnVue(s: Jeu & CatalogueDeLaPartie): CampEnVue | null {
         id: p.id, aPortee: portee.has(p.id) && !ferme, sien: siens.has(p.id), treve, ferme, perdu: estPerdu(s, c, p), apports: apportsDuLieu(p, sien, cat, c.faction), peril: perilDeLaFouille(s, p, c.id), magie: magieDuQuartier(p, membres, cat), ouvertures: ouverturesDuLieu(p, sien, cat),
         mene: [...new Set(routesConnues(carte, p.id, ctx).map((r) => otherEnd(r, p.id)))].filter((l) => l !== camp),
         gestes: gestes.filter((g) => g.lieu === p.id), passer: siens.has(p.id) ? passer(p.id) : null,
-        eclairer: horsDeVue.has(p.id) && eclaireur && c.eclaireur?.lieu !== p.id ? { geste: { verbe: 'envoyerUnEclaireur', args: [c.id, p.id] }, refus: refusDEnvoyerUnEclaireur(s, c.id, p.id), heros: eclaireur.heros, chances: eclaireur.chances } : null,
-        eclaireur: c.eclaireur?.lieu === p.id ? enVoyage : null,
+        ...eclaireurAu(p.id),
       };
     }),
   };

@@ -26,7 +26,7 @@ import { chefDeBande } from './lieutenants';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { direLeSort, leCaptif } from './prisonniers';
 import { deSansFenetre, tirerLeCombineEnSecret, type TestSecret } from './testSansFenetre';
-import { avecLeRapport, bandesRappeleesA, bandesTrouveesA, lieuxHorsDeVue } from './vueDesBandes';
+import { avecLeRapport, bandesRappeleesA, bandesTrouveesA, lieuxAEclairer, lieuxHorsDeVue } from './vueDesBandes';
 import { designeLeLieu } from './worldMap';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
@@ -57,7 +57,8 @@ export function refusDEclairer(s: EnJeu, id: IdDeCompagnie, lieu: IdDeLieu): Rai
   const compagnie = dataLabel(c.label);
   if (c.eclaireur) return { motif: 'eclaireurEnRoute', compagnie };
   if (!meilleurEclaireur(s, c)) return { motif: 'eclaireurSeul', compagnie };
-  return lieuxHorsDeVue(s, c).includes(lieu) ? null : { motif: 'lieuEnVue', lieu: dataLabel(designeLeLieu(s.worldMap, lieu).nom) };
+  if (lieuxAEclairer(s, c).includes(lieu)) return null;
+  return lieuxHorsDeVue(s, c).includes(lieu) ? { motif: 'ordreNonOffert' } : { motif: 'lieuEnVue', lieu: dataLabel(designeLeLieu(s.worldMap, lieu).nom) };
 }
 
 /** Le meilleur éclaireur de la compagnie `id` part au lieu `lieu`, qu'aucun refus ne ferme (`refusDEclairer`). */

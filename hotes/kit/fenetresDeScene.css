@@ -43,6 +43,8 @@
   [data-theme-du-kit] .en-scene .ruban { border-radius: 0; }
   [data-theme-du-kit] .en-scene .cadre > .ruban { left: 0; right: auto; top: 5px; transform: none; padding: 14px 24px 0; background: none; box-shadow: none; font: 500 28px/32px "Grenze Gotisch", serif !important; letter-spacing: normal; color: var(--encre-vive); text-shadow: none; }
   [data-theme-du-kit] .en-scene .cadre:has(> .ruban):not(#rail, #jet, #maison, #dortoir) > .fond { padding-top: 56px; }
+  /* une colonne à places fixes n'a pas la hauteur d'un titre peint au-dessus de sa tête : le sien est une rubrique */
+  [data-theme-du-kit] .en-scene .cadre:has(> .fond > .colonne-de-panneau > .place) > .ruban { top: 0; padding: 8px 24px 0; font: 700 var(--gs-rubrique, 13px)/16px var(--police-unie) !important; color: var(--accent-ecrit); }
   [data-theme-du-kit] .en-scene :is(#maison, #dortoir, #partie) > .ruban { display: none; }
   [data-theme-du-kit] .en-scene #jet > .ruban { top: -50px; padding: 0; font-size: 36px !important; line-height: 42px !important; text-shadow: 0 1px 10px rgba(var(--gs-contour), .8); }
   [data-theme-du-kit] .en-scene #jet [data-place$="-phrase"] > .glose { font-size: 15px; line-height: 20px; }
@@ -90,17 +92,12 @@
     [data-theme-du-kit] .en-scene .ecran-de-la-carte .hud::before { content: ""; position: fixed; left: -90px; top: -90px; width: 620px; height: 300px; background: radial-gradient(closest-side, rgba(var(--gs-fond), .902), rgba(var(--gs-fond), .6275) 55%, transparent); pointer-events: none; }
   }
   [data-theme-du-kit] .en-scene :is(.mini-carte, .socle-compagnie:has(> .fond > .vide)) { display: none; }
-  [data-theme-du-kit] .en-scene .legende-de-la-carte { margin: 0; font: 400 16px/20px var(--police-unie); color: var(--gs-os); text-shadow: 0 0 6px rgb(var(--gs-contour)), 0 0 3px rgb(var(--gs-contour)); }
   @media (min-width: 900px) {
     [data-theme-du-kit] .en-scene .ecran-de-la-carte:has(.socle-compagnie > .fond > .vide) :is(.appel-de-la-carte, .ronds-du-zoom, .vues-de-la-carte) { top: auto !important; bottom: 24px; }
     [data-theme-du-kit] .en-scene .ecran-de-la-carte:has(.socle-compagnie > .fond > .vide) :is(.ronds-du-zoom, .vues-de-la-carte) { left: 24px !important; }
     [data-theme-du-kit] .en-scene .ecran-de-la-carte:has(.socle-compagnie > .fond > .vide) .vues-de-la-carte { bottom: 140px; }
-    [data-theme-du-kit] .en-scene .legende-de-la-carte { position: absolute; left: 92px; bottom: 28px; max-width: 340px; }
   }
   @media (max-width: 899px) {
-    [data-theme-du-kit] .en-scene .legende-de-la-carte { grid-area: socle; max-width: 340px; font-size: 14px; line-height: 17px; }
-    [data-theme-du-kit] .en-scene .ecran-de-la-carte .scene-fixe:has(.legende-de-la-carte) { grid-template-rows: minmax(76px, auto) minmax(0, 1fr) 52px auto; }
-    @media (min-width: 560px) { [data-theme-du-kit] .en-scene .ecran-de-la-carte .scene-fixe:has(.legende-de-la-carte) { grid-template-rows: 68px minmax(0, 1fr) auto; } }
     [data-theme-du-kit] .en-scene .cadre.de-titre .n { font-size: 30px !important; line-height: 34px !important; white-space: normal; }
     [data-theme-du-kit] .en-scene .ecran-de-la-carte .hud::before { content: ""; position: absolute; inset: 0 0 auto; height: 170px; background: linear-gradient(rgba(var(--gs-fond), .94) 40%, transparent); pointer-events: none; }
     [data-theme-du-kit] .en-scene #affaire .entree > .tete { margin-bottom: 14px; }

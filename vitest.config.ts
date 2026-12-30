@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
@@ -10,6 +11,8 @@ import { argumentsDeGenerationCode, verdictDeGenerationCode } from './scripts/ga
 import {
   DELAI_DE_TEST_MS,
   TAS_WORKER_MO,
+  environnementDe,
+  grouperParEnvironnement,
   lourdsDAbord,
   JEUNE_ESPACE_MO,
 } from './scripts/test/partition.mjs';
@@ -21,10 +24,12 @@ process.env[ARMEMENT_DU_SOURCE] = '1';
 
 const racine = fileURLToPath(new URL('.', import.meta.url));
 
-/** L'ordre de Vitest, la tête de la suite d'abord (`lourdsDAbord`). */
+/** L'ordre de Vitest, la tête de la suite d'abord (`lourdsDAbord`), un environnement après l'autre : un worker ne sert que le sien
+ *  (`grouperParEnvironnement`). */
 class LourdsDAbord extends BaseSequencer {
   override async sort(fichiers: TestSpecification[]): Promise<TestSpecification[]> {
-    return lourdsDAbord(await super.sort(fichiers), ({ moduleId }) => relative(racine, moduleId).split(sep).join('/'));
+    const lourds = lourdsDAbord(await super.sort(fichiers), ({ moduleId }) => relative(racine, moduleId).split(sep).join('/'));
+    return grouperParEnvironnement(lourds, ({ moduleId }) => environnementDe(readFileSync(moduleId, 'utf8')));
   }
 }
 

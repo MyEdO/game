@@ -79,7 +79,7 @@ const navigateur = await lancerSousLesPolices()
  *  vue, deux textes l'un sur l'autre. */
 const debordements = (page) => page.evaluate(() => {
   const fixe = document.querySelector('.scene-fixe.entiere')
-  const scene = fixe ?? [...document.querySelectorAll('.gs-ecran')].findLast((e) => e.getClientRects().length)
+  const scene = fixe ?? [...document.querySelectorAll('.gs-ecran, .gs-cite')].findLast((e) => e.getClientRects().length)
   if (!scene) return ['aucun écran entier']
   const k = fixe ? scene.getBoundingClientRect().width / 1280 : 1, jeu = 1.5
   const maux = []
@@ -95,8 +95,7 @@ const debordements = (page) => page.evaluate(() => {
     const marche = document.createTreeWalker(cadre, NodeFilter.SHOW_TEXT)
     for (let n = marche.nextNode(); n; n = marche.nextNode()) {
       const e = n.parentElement
-      if (!n.data.trim() || e.closest('svg, .hors-vue')) continue
-      if ([...function* () { for (let p = e; p !== scene; p = p.parentElement) yield p }()].some((p) => getComputedStyle(p).opacity === '0')) continue
+      if (!n.data.trim() || e.closest('svg, .hors-vue') || !e.checkVisibility({ opacityProperty: true })) continue
       const etendue = document.createRange()
       etendue.selectNodeContents(n)
       if (!etendue.getClientRects().length) continue
@@ -283,7 +282,7 @@ async function campagne(page, clic) {
 
 /** Ce qui se couvre au pied de la scène de `page`, un portrait, un geste, une sortie, ou sort de la fenêtre. */
 const chevauchements = (page) => page.evaluate(() => {
-  const boites = ['.gs-membre', '.gs-lieu h1', '.gs-lieu p', '.gs-lieu .gs-outil', '.gs-sortie'].flatMap((sel) => [...document.querySelectorAll(`.grande-scene:not([hidden]) ${sel}`)])
+  const boites = ['.gs-membre', '.gs-lieu h1', '.gs-lieu p', '.gs-lieu .gs-icone', '.gs-sortie'].flatMap((sel) => [...document.querySelectorAll(`.grande-scene:not([hidden]) ${sel}`)])
     .map((e) => ({ dit: e.textContent.trim(), r: e.getBoundingClientRect() }))
   const mord = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
   return boites.flatMap((a, i) => [
