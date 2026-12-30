@@ -3,7 +3,10 @@
 // TOUTES les pages manuscrites de l'Atlas plus l'assembleur des fiches. Lancé par `npm run test:raw`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { pagesDeLAtlas, readText } from './_lib.mjs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { CLASSES_DE_PAGE, pagesDeLAtlas, readText } from './_lib.mjs'
 import { parseFiche, referenceImplementation } from './build-implemente.mjs'
 import { scanForbiddenCounts, CLASSES, RAW_DIR, cheminsBalayes, ASSEMBLEUR_PATH, SOURCES_VF_WRITER_PATH } from './check-atlas-counts.mjs'
 
@@ -76,12 +79,15 @@ test('scanForbiddenCounts : un prompt qui vise une FOURCHETTE de topics n\'est p
   assert.deepEqual(scanForbiddenCounts('Vise 8 a 18 topics. Renvoie { topics }.\n'), [])
 })
 
-test('acceptation DÉCLARÉE : les pages MANUSCRITES seules — rapports générés, catalogues et épreuves DATÉES hors périmètre', () => {
+test('acceptation DÉCLARÉE : les pages MANUSCRITES seules — rapports générés, catalogues et épreuves DATÉES hors périmètre', (t) => {
   assert.deepEqual([...CLASSES].sort(), ['auteur', 'fiche'])
-  const hors = pagesDeLAtlas(RAW_DIR, { classes: ['catalogue', 'generee', 'epreuve'] })
-  assert.ok(hors.length, 'l’Atlas réel porte bien des pages hors périmètre — sinon le contrat est vert à vide')
-  const balayes = cheminsBalayes()
-  for (const p of hors) assert.ok(!balayes.includes(p.chemin), `${p.relatif} ne doit pas être balayée`)
+  const atlas = mkdtempSync(join(tmpdir(), 'atlas-'))
+  t.after(() => rmSync(atlas, { recursive: true }))
+  mkdirSync(join(atlas, '4e'))
+  const manuscrites = ['00-index.md', '4e/combat.md'], hors = ['coverage.md', '4e/catalogue-sorts.md', '4e/epreuve-2026.md']
+  for (const page of [...manuscrites, ...hors]) writeFileSync(join(atlas, page), '')
+  assert.equal(pagesDeLAtlas(atlas, { classes: CLASSES_DE_PAGE }).length, manuscrites.length + hors.length)
+  assert.deepEqual(cheminsBalayes(atlas).filter((chemin) => chemin.startsWith(atlas)).sort(), manuscrites.map((page) => join(atlas, page)).sort())
 })
 
 test('`cheminsBalayes` couvre TOUTE page manuscrite de l’Atlas et les ÉCRIVAINS de prose d’Atlas', () => {
