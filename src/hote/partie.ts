@@ -68,8 +68,16 @@ export interface JeuOuvert<out L extends Livre = LivreVide> {
   readonly profilsDeCompagnie: ProfilsDeCompagnie<L>;
   readonly reglageDuTour: ReglageDuTour | null;
   readonly composition: CompositionDeclaree & { readonly livre?: L };
+  /** Ses niveaux de difficulté : ce que chacun déclare à la place du jeu (`auNiveau`). MyEdO/game#5215 */
+  readonly niveaux?: Readonly<Record<string, Partial<Pick<JeuOuvert<L>, 'richesseDeDepartDeCompagnie' | 'profilsDeCompagnie' | 'reglageDuTour'>>>>;
   /** Les campagnes qu'il livre, absentes d'un jeu sans campagne. */
   readonly campagnes?: readonly BuiltinCampaign[];
+}
+
+/** Le jeu `jeu` tel que son niveau `niveau` le déclare, qui n'en a plus d'autre ; un niveau qu'il ne déclare pas, ou `null` : le jeu
+ *  même. PUR. MyEdO/game#5215 */
+export function auNiveau({ niveaux, ...jeu }: JeuOuvert<Livre>, niveau: string | null | undefined): JeuOuvert<Livre> {
+  return { ...jeu, ...(niveau ? niveaux?.[niveau] : undefined) };
 }
 
 /** Les trois catégories d'erreur d'un geste (plan v3 de #2898, « L'issue d'un geste »). */
@@ -95,6 +103,8 @@ export interface EntreesDeLEntete {
   desFixes: boolean;
   /** Le cœur de règles sous lequel la partie s'ouvre (`compositionDeLaPartie`) ; absent : celui du jeu. #6167 */
   coeur?: CompositionDeclaree['coeur'];
+  /** Le niveau de difficulté d'une partie neuve (`JeuOuvert.niveaux`) ; absent : le jeu tel quel. MyEdO/game#5215 */
+  niveau?: string;
 }
 
 /** Les entrées d'une partie neuve, ou l'erreur de validation qui les refuse ; cadence et dés fixés sont jugés par la
@@ -195,14 +205,14 @@ export interface PartieOuverte extends PartieAuGroupe {
  *  des entrées, sous leur cœur de règles, les modifications et le livre de la composition du jeu (`compositionDeLaPartie`). Le héros est persisté par le service `persisterLeHeros` de l'hôte (`EntreesDeLaPartie`), ses jetons
  *  numérotés à partir de `premierJeton`. */
 export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0, etat?: Partial<EtatDeJeu>, humaines?: readonly string[]): PartieAuGroupe {
-  return ouvrirSousLeCatalogue(entrees, jeu, composerLeJeu(compositionDeLaPartie(jeu, entrees)), persisterLeHeros, premierJeton, etat, humaines);
+  return ouvrirSousLeCatalogue(entrees, auNiveau(jeu, entrees.niveau), composerLeJeu(compositionDeLaPartie(jeu, entrees)), persisterLeHeros, premierJeton, etat, humaines);
 }
 
 /** Ouvre ce qu'ouvre `ouvrirAuGroupe`, sous le catalogue `catalogue` déjà composé. */
 function ouvrirSousLeCatalogue(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>, catalogue: Catalogue, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton: number, etat?: Partial<EtatDeJeu>, humaines?: readonly string[]): PartieAuGroupe {
   const { tailleDuGroupe, formatDuContenu, successionDuPatron, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour } = jeu;
   valider(Number.isInteger(tailleDuGroupe) && tailleDuGroupe >= 1, `taille du groupe non entière ou nulle : ${tailleDuGroupe}`);
-  const initial = { ...etatInitialDuJeu(etat?.gameTime ?? campaignStart(catalogue)), suiteDesBrouillons: { graine: entrees.graine, rang: 0 } };
+  const initial = { ...etatInitialDuJeu(etat?.gameTime ?? campaignStart(catalogue)), suiteDesBrouillons: { graine: entrees.graine, rang: 0 }, niveau: entrees.niveau ?? null };
   const tourDeCampagne = etat?.tourDeCampagne ?? (reglageDuTour ? premierTour(initial.gameTime, entrees.graine) : null);
   const partie = retenir(creerPartie({
     ...initial, ...etat, tailleDuGroupe, formatDuContenu, successionDuPatron, offreLesPretires, richesseDeDepartDeCompagnie, profilsDeCompagnie, reglageDuTour, tourDeCampagne,
@@ -236,18 +246,19 @@ function ouvrirSousLeCatalogue(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>,
   return { partie, jetons: tenueDesJetons(partie, premierJeton) };
 }
 
-/** Rouvre sur ce que le jeu `jeu` déclare (`ouvrirAuGroupe`) la partie de la sauvegarde `save` (`chargerLaSave`), sur
+/** Rouvre sur ce que le jeu `declare` déclare au niveau de la partie (`auNiveau`, `ouvrirAuGroupe`) la partie de la sauvegarde `save` (`chargerLaSave`), sur
  *  ses règles maison et son cœur de règles, ses dés repris à la graine que la save a gardée (`graine`). La composition de
  *  la partie sous les règles et le cœur de la save (`compositionDeLaPartie`), composée une fois, est le catalogue du chargement et de la partie (MyEdO/game#5081) ; une compagnie sauvegardée y perd le
  *  pilotage d'un profil que le jeu ne déclare pas (`sansPilotageInconnu`). `retraits` : ce que cette version du jeu ne
  *  connaît plus et que le chargement a retiré, ces profils compris. MyEdO/game#5214 */
 export function rouvrirLaSauvegarde(
   save: SaveGame,
-  jeu: JeuOuvert<Livre>,
+  declare: JeuOuvert<Livre>,
   persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'],
   premierJeton = 0,
   pilotage?: Pick<EntreesDeLEntete, 'cadence' | 'desFixes'>,
 ): PartieAuGroupe & Pick<ReturnType<typeof chargerLaSave>, 'retraits'> {
+  const jeu = auNiveau(declare, save.data.niveau);
   const reglesRetenues = elaguerLePersiste({ regles: save.rules }).regles;
   const catalogue = composerLeJeu(compositionDeLaPartie(jeu, { regles: reglesRetenues, coeur: save.coeur }));
   const { etat, regles, graine, retraits } = chargerLaSave(save, catalogue);

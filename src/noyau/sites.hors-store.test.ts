@@ -53,6 +53,18 @@ describe('entrer au site (Lustria 84 l.9-11)', () => {
     expect(donnees(b)).toEqual([`rangeesDeSite:${RANGEES.vivante}`]);
   });
 
+  it('par le dé du site : chaque membre debout l’ajoute de son `decalageDeSite`, un mort n’y ajoute rien (Salzenmund 65 l.44)', () => {
+    const tiree = (dead: boolean) => {
+      const b = banc();
+      const decale = { label: 'Flair', bonus: 0, duration: { scale: 'permanent' as const }, passive: [{ op: 'decalageDeSite' as const, mod: 15 }] };
+      b.setState((s) => ({ party: s.party.map((h, i) => ({ ...h, activeEffects: [decale], ...(i && dead ? { dead } : {}) })) }));
+      b.actions.entrerAuSite(undefined, undefined, undefined, TABLE_DES_RUINES);
+      draineCascade(b.getState, 5, poseSurDeNonTombe(60));
+      return b.getState().site?.rangee;
+    };
+    expect([tiree(false), tiree(true)]).toEqual([RANGEES.vivante, expect.not.stringMatching(RANGEES.vivante)]);
+  });
+
   it.each<[[string?, number?, boolean?, string?], RaisonDuRefus]>([
     [['inconnue'], { motif: 'rangeeInconnue', id: 'inconnue' }],
     [[undefined, -5, false, TABLE_DES_RUINES], { motif: 'modificateurDuSite' }],

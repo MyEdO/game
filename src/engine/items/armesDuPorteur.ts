@@ -39,7 +39,7 @@ import { finDEffet, removeActiveEffects } from '../conditions';
 import { entreeDeFait } from '../faits';
 import type { Applique, OpAppliquee } from '../faits';
 import { campOf } from '../relations';
-import { carriereSansProtection } from '../advancement';
+import { voieSansProtection } from '../advancement';
 import type { InventaireDAuteur } from '../../data/schemas/defs-scenes/scene';
 import type { ContexteDeNaissanceDObjet } from './naissance';
 import { trappingDuCoeurDuCatalogue, deciderALaNaissance, trappingDuCatalogue } from './naissance';
@@ -256,9 +256,9 @@ export function objetDeSlot(c: Combatant, uid: string | undefined = undefined, c
   return uid == null ? undefined : (c.items ?? []).find((i) => i.uid === uid && peutEtreTenu(i, cat) && !protectionInterdite(c, i, cat));
 }
 
-/** La Carrière qui interdit à `c` de porter ou de tenir `it`, armure ou bouclier (`carriereSansProtection`). DPG 20 l.231-237 */
-export const protectionInterdite = (c: Combatant, it: ItemInstance, cat: Catalogue): string | undefined =>
-  (estUneArmureDuPorteur(it) || isShieldItem(it) ? carriereSansProtection(c, cat) : undefined);
+/** Ce qui interdit à `c` de porter ou de tenir `it`, armure ou bouclier (`voieSansProtection`). DPG 20 l.231-237 */
+export const protectionInterdite = (c: Combatant, it: ItemInstance, cat: Catalogue): ReturnType<typeof voieSansProtection> =>
+  (estUneArmureDuPorteur(it) || isShieldItem(it) ? voieSansProtection(c, cat) : undefined);
 
 /** Les armes RANGÉES de `c` : les objets de ses sets (`objetDeSlot`) qu'il ne tient pas (`isWeaponActive`). Un objet
  *  porté au fourreau n'est pas manié : aucun veto de maniement. */

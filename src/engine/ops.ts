@@ -33,7 +33,7 @@ export const OPS_DU_NOYAU = [
 export const OPS_SEULEMENT_LUES = [
   'weaponRollMod', 'weaponDamageMod', 'armourPierce', 'critOnRoll', 'multiplieLesBlessures', 'confereDesQualites', 'parerLesTirs', 'marcheSousEtat',
   'esquiveInterdite', 'jetDeTraitDivise', 'issueDeSeance', 'traitSuspendu', 'statutAuxTests', 'difficulteEnversLesFideles', 'statutDouble',
-  'disponibilite', 'decalageDeMeteo', 'determinationAuTestEtendu', 'desertionALaRelache', 'refusDeServir', 'fuiteDeCargaison', 'plafondDeVol',
+  'disponibilite', 'decalageDeMeteo', 'decalageDeSite', 'determinationAuTestEtendu', 'desertionALaRelache', 'refusDeServir', 'fuiteDeCargaison', 'plafondDeVol',
   'assistance', 'ralentitLAssaut', 'invisibleJusquAuTir', 'demasquerLeFaux', 'serrureDuGraveur', 'chatieLesProfanateurs', 'echecDuSortHostile', 'briseALaPlaceDeLArmure',
   'initiativeContre', 'tailleEnForceOpposee', 'sentinelle', 'sonEtouffe', 'plafondDActivites', 'remiseEnPx', 'attackKeyword', 'subsisterAvecPeu',
   'nourriParLeFourrage', 'nourrirLesSiens', 'castingNumberMod', 'multiplieLesSorts', 'imparfaiteMineureIgnoree', 'dissipeParForceMentale',

@@ -43,8 +43,9 @@ export interface RecrueDeFiche<out L extends Livre = LivreVide> {
   fiche: Omit<FicheDeCreature, 'ref'> & { ref: IdDuJeu<'creature', L> };
 }
 
-/** Une recrue visée : de la création (`RecrueDeCarriere`) ou de la donnée (`RecrueDeFiche`). MyEdO/game#5958 */
-export type RecrueDuProfil<L extends Livre = LivreVide> = RecrueDeCarriere<L> | RecrueDeFiche<L>;
+/** Une recrue visée : de la création (`RecrueDeCarriere`) ou de la donnée (`RecrueDeFiche`). `chef` : elle mène la bande,
+ *  offerte à qui en fonde une (`chefsPrets`), jamais en renfort (`recruesDeRenfort`). MyEdO/game#5958 ; MyEdO/game#5215 */
+export type RecrueDuProfil<L extends Livre = LivreVide> = (RecrueDeCarriere<L> | RecrueDeFiche<L>) & { chef?: true };
 
 /** Un poste de la route qu'une compagnie pourvoit avant de marcher : son Activité, et la valeur au-dessous de laquelle nul
  *  ne le tient à son gré (`valeur`, absente : quiconque peut le tenter). MyEdO/game#5602 */

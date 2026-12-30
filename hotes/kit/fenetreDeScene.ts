@@ -122,7 +122,7 @@ export function fenetreDeScene({ zones: z, rencontre, gravure = rencontre && RUE
   const duSeulDe = auGeste(LANCER_LE_JET), lue = auGeste(VALIDER_LE_JET);
   const nue = passe || duSeulDe || !enBandeau && corps.every((e) => e.id === 'annonce') && !!premier && !questions.length && !reste.length && !demande && !autres.length;
   return `<div class="gs-devant gs-chrome gs-fenetre${lance ? ' au-jet' : ''}${nue ? ' nue' : lue ? ' lue' : ''}${gravure ? ' a-gravure' : ''}${rencontre ? ' affiche' : ''}${enBandeau ? ' gs-moment' : ''}">${gravure ? gravureDeScene(gravure, d) : ''}${rencontre ? enFace(rencontre, d) : ''}${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}${panneauDeScene({
-    titre: rencontre?.reponse ?? (question ? jete?.libelle ?? MOTS.decision : intitule), sousTitre: rencontre?.lieu, pied,
+    titre: rencontre?.reponse ?? (question ? jete?.libelle ?? MOTS.decision : intitule), dit: titres.map((l) => l.detail ?? '').join(' ').trim(), sousTitre: rencontre?.lieu, pied,
     corps: (bande.length ? bandeAuJet(z, bande, d) : placee ? jetDeScene(z, [demande, situe.includes(intitule) ? '' : situe].filter(Boolean).join(' · '), d) : '') + dits.filter((x) => x && (question || x !== intitule)).map((x) => `<p>${esc(x)}</p>`).join('') + (reste.length ? `<div class="gs-pieces">${dessinerLesElements(reste, d)}</div>` : ''),
   }, d)}</div>`;
 }

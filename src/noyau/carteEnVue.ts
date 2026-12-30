@@ -61,7 +61,7 @@ import { couperLaTrace } from '../lib/couperLaTrace';
 import { garanti } from '../lib/garanti';
 import { factionsPresentes, tenantDe } from '../engine/factions';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { careerLabelFor, metierDe } from '../data/schemas/catalogue/libelles';
+import { metierDe, nomDuMetier } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { compagnieParId, effectifDeLaCompagnie, estDetention, videeParLaMort } from './compagnies';
 import { rangsDeLaBande, type RangDuMembre } from './lieutenants';
@@ -236,7 +236,7 @@ export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, { auPlan
     const vu = regard?.(c);
     if (vu && !vu.vue) {
       const lieu = vu.souvenir && auPlan(vu.souvenir.lieu);
-      return lieu ? [{ id: c.id, nom: c.label, faction, membres: [], effectif: vu.souvenir!.effectif, ...(vu.souvenir!.composition && { composition: vu.souvenir!.composition.map((id) => entreeDe('creatures', id, cat)?.label ?? careerLabelFor({ career: id }, cat)) }), ou: { lieu }, vueLe: vu.souvenir!.minute, ...piste(c) }] : [];
+      return lieu ? [{ id: c.id, nom: c.label, faction, membres: [], effectif: vu.souvenir!.effectif, ...(vu.souvenir!.composition && { composition: vu.souvenir!.composition.map((id) => nomDuMetier(id, cat)) }), ou: { lieu }, vueLe: vu.souvenir!.minute, ...piste(c) }] : [];
     }
     if (c.cachee || (c.id === s.compagnieDuGroupe ? !s.party.length : videeParLaMort(s, c.id))) return [];
     const montree = !voilee || montreSesMembres(s, voilee, c);

@@ -7,6 +7,7 @@ import { chebyshev } from '../../../src/engine/grid';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { paquetDuJeu } from '../../../src/noyau';
 import { franchissementsDeLaScene } from '../../../src/noyau/aretes';
+import { sansSesTenanciers } from '../../../src/noyau/bandeDeRencontre';
 import { reachableCells } from '../../../src/noyau/mapQC';
 import { sceneEnJeu } from '../../../src/noyau/lisiere';
 import { formationDeCombat, inRect } from '../../../src/noyau/monde/combatGeometry';
@@ -167,6 +168,27 @@ describe('les camps où la bande marche (MyEdO/game#7875)', () => {
   });
 });
 
+describe('qui la bande rencontre au quartier (MyEdO/game#5215)', () => {
+  const OUVERTS = worldMap!.places.filter((p) => p.site && p.services?.length);
+  /** Les établissements que tient quelqu'un dans la scène `s`. */
+  const tenus = (s: Scene) => gens(s).flatMap((e) => (e.etablissement ? [e.etablissement.id] : []));
+
+  it.each(OUVERTS.map((p) => [p.id, p] as const))('« %s » : chaque service est tenu par quelqu’un de nommé, que la bande joint à pied, qui la salue et à qui elle répond', (_id, lieu) => {
+    const quartier = sceneDe(lieu.scene.id);
+    const presents = new Set([quartier, ...lieu.services!.flatMap((s) => (s.scene ? [sceneDe(s.scene.id)] : []))].flatMap(tenus));
+    // Un hospice n'a que sa porte dans la rue : c'est le soigneur de sa scène qui parle.
+    const soignes = new Set(lieu.services!.filter((s) => s.kind.id === 'hospice' && gens(sceneDe(s.scene!.id)).some((e) => e.label)).map((s) => s.id));
+    expect(lieu.services!.filter((s) => !presents.has(s.id) && !soignes.has(s.id)).map((s) => s.id), 'services que nul ne tient').toEqual([]);
+    expect(lieu.services!.filter((s) => !soignes.has(s.id) && !(s.hostLine && s.offres?.length && s.offres.every((o) => o.label))).map((s) => s.id), 'sans un mot pour la bande').toEqual([]);
+    expect(gens(quartier).filter((e) => !e.label).map((e) => e.id), 'sans nom').toEqual([]);
+    expect(horsDAtteinte(quartier), 'hors d’atteinte').toEqual([]);
+  });
+
+  it('nul n’y reste quand la bande s’y bat', () => {
+    expect(OUVERTS.flatMap((p) => gens(sansSesTenanciers(sceneDe(p.scene.id))).filter((e) => e.etablissement).map((e) => e.id))).toEqual([]);
+  });
+});
+
 describe('le camp de chaque faction dans son quartier (MyEdO/game#7875)', () => {
   const DEPARTS = worldMap!.places.filter((p) => p.site).flatMap((p) => (p.compagnies ?? []).filter((c) => IDS_DES_BANDES.some((id) => id === c.faction?.id)).map((c) => [c.faction!.id, p] as const));
 
@@ -185,8 +207,7 @@ describe('le camp de chaque faction dans son quartier (MyEdO/game#7875)', () => 
     expect(gens(camp).filter((e) => !e.label || !isWalkable(camp, e.pos!.x, e.pos!.y)).map((e) => e.id), 'sans nom, ou sur une case fermée').toEqual([]);
 
     const tenus = new Set(gens(camp).flatMap((e) => (e.etablissement ? [e.etablissement.id] : [])));
-    expect(lieu.services!.filter((s) => !tenus.has(s.id) && (s.id === porte.id || !s.scene)).map((s) => s.id), 'services que nul ne tient').toEqual([]);
-    expect(lieu.services!.filter((s) => tenus.has(s.id)).map((s) => s.kind.id)).toEqual(expect.arrayContaining(['forgeron', 'fournitures-d-expedition']));
+    expect(lieu.services!.filter((s) => tenus.has(s.id)).map((s) => s.id), 'sa forge et ses provisions').toEqual(expect.arrayContaining(['forge', 'provisions']));
     expect(lieu.services!.filter((s) => tenus.has(s.id) && !(s.hostLine && s.offres?.length)).map((s) => s.id), 'sans un mot pour la bande').toEqual([]);
     expect(camp.dialogues.filter((d) => JSON.stringify(d).includes('"medicalAid"')).map((d) => gens(camp).some((e) => e.dialogueId?.id === d.id)), 'qui panse').toEqual([true]);
 

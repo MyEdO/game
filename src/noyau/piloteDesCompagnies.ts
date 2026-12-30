@@ -24,7 +24,7 @@ import { hashSeed } from '../engine/dice';
 import { francTireur } from '../engine/gages';
 import { idDuGenre } from '../engine/fabriqueDId';
 import { GENRE_DU_HEROS } from '../lib/idDeHerosDuRoster';
-import { carriereDeLaRecrue, effectifComplet, leveUneRecrue, recruesManquantes, vivantsDe } from './besoinsDeCompagnie';
+import { carriereDeLaRecrue, effectifComplet, leveUneRecrue, recruesDeRenfort, recruesManquantes, vivantsDe } from './besoinsDeCompagnie';
 import {
   avecLaCompagnie, changerLaCompagnie,
   compagnieParId,
@@ -56,7 +56,7 @@ import { refusDeLaPrise } from '../engine/careerSlots';
 import { planDe } from './monde/planDuNiveau';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { logerLaCompagnieASonLieu } from './lieuDeLaReserve';
-import { creerLaCompagnie, optionsDuMembre, refusComposition, type OptionsDeRecrutement } from './partyFlow';
+import { creerLaCompagnie, laisserPartirLeHeros, optionsDuMembre, refusComposition, type OptionsDeRecrutement } from './partyFlow';
 import { hommesAMobiliser, mobiliser, mobiliserLaTroupe } from './garde';
 
 /** Un tour de compagnie se joue-t-il sur `s` : hors combat, étal fermé, aucune fenêtre qui tienne la main. */
@@ -173,7 +173,7 @@ export function engagerLEffectifDeDepart(get: Get, set: Set, compagnie: IdDeComp
 }
 
 /** Les recrues du profil `p` offertes au groupe de `s` : celles que n'apparie aucun de ses vivants à gages
- *  (`recruesManquantes`), son chef hors du compte, que sa faction engage (`refusDeLaRecrue`) et qui ne sont pas un personnage
+ *  (`recruesDeRenfort`), son chef hors du compte, que sa faction engage (`refusDeLaRecrue`) et qui ne sont pas un personnage
  *  nommé déjà placé, vivant ou mort (`nommesPlaces`), ou tenu ailleurs (`Jeu.personnagesTenus`) ; ou le refus : elle n'en engage aucune, ou les a
  *  toutes. MyEdO/game#5215 */
 function recruesPourLeGroupe(s: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe' | 'detenus' | 'personnagesTenus'> & Partial<CatalogueDeLaPartie>, p: ProfilDeCompagnie<Livre>): { offertes: RecrueDuProfil<Livre>[] } | { refus: RaisonDuRefus } {
@@ -182,7 +182,7 @@ function recruesPourLeGroupe(s: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuG
   if (!p.recrues.some(admise)) return { refus: { motif: 'recruesNonAdmises' } };
   const pris = new Set<string>([...nommesPlaces(herosPlaces(s), cat), ...s.personnagesTenus]);
   const prise = (r: RecrueDuProfil<Livre>) => 'fiche' in r && pris.has(r.fiche.ref);
-  const offertes = recruesManquantes(p, vivantsDe(s, s.compagnieDuGroupe).filter((h) => h.gages), cat).filter((r) => admise(r) && !prise(r));
+  const offertes = recruesDeRenfort(s, s.compagnieDuGroupe, p, vivantsDe(s, s.compagnieDuGroupe).filter((h) => h.gages), cat).filter((r) => admise(r) && !prise(r));
   return offertes.length ? { offertes } : { refus: { motif: 'recruesDejaEngagees' } };
 }
 
@@ -221,15 +221,31 @@ export function offrirDesRecrues(get: Get, set: Set, profil: IdDeProfil, label: 
   engagerLEffectifDeDepart(get, set, id, get().profilsDeCompagnie[profil], offre.offertes);
 }
 
+/** Un homme prêté au groupe avant sa campagne : la recrue de son profil, et l'engagement qui l'a levé, `null` s'il est mort. MyEdO/game#5215 */
+export interface HommePrete { recrue: RecrueDuProfil<Livre>; engagement: HerosEngage | null }
+
+/** Parmi les candidats présentés au groupe à son lieu (`offrirDesRecrues`), rend à chacun des `pretes` la place de la recrue de son profil : le
+ *  vivant s'y présente à la place de l'inconnu, sans prime à payer (`OptionsDeRecrutement.aServi`), le mort n'y laisse personne ; rien sans candidats. MyEdO/game#5215 */
+export function rappelerLesPretes(get: Get, set: Set, pretes: readonly HommePrete[]): void {
+  const lieu = positionDuGroupe(get())?.lieu;
+  const candidats = get().compagnies.find((c) => c.candidats && lieu !== undefined && c.position?.lieu === lieu);
+  if (!candidats) return;
+  for (const { recrue, engagement } of pretes) {
+    const inconnu = vivantsDe(get(), candidats.id).find((h) => !h.gages && !recruesManquantes({ recrues: [recrue] }, [h], get().catalogue).length);
+    if (inconnu) laisserPartirLeHeros(get, set, inconnu.id);
+    if (engagement) jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => actions.recruterLeHeros(engagement, candidats.id, { aServi: true }));
+  }
+}
+
 /** Engage un renfort à la compagnie `compagnie` sous le profil `p`, à son tour daté `tour`, si elle en lève un
- *  (`leveUneRecrue`) : sous l'effectif de `p`, francs-tireurs non comptés, la première recrue manquante (`recruesManquantes`)
+ *  (`leveUneRecrue`) : sous l'effectif de `p`, francs-tireurs non comptés, la première recrue manquante (`recruesDeRenfort`)
  *  hors les francs-tireurs, à l'effectif le premier franc-tireur manquant, que le recrutement admet (`engagerLaRecrue`, sous
  *  le marqueur du tour) ; faux : personne ne s'engage. */
 function engagerUnRenfort(lire: Get, jouer: JouerPourLIA, compagnie: IdDeCompagnie, p: ProfilDeCompagnie<Livre>, tour: number): boolean {
   if (!leveUneRecrue(lire(), compagnie)) return false;
   const vivants = vivantsDe(lire(), compagnie), cat = lire().catalogue;
   const complet = effectifComplet(p, vivants, cat);
-  return recruesManquantes(p, vivants, cat).some((r) => estFrancTireur(r, cat) === complet && engagerLaRecrue(lire, jouer, compagnie, p, r, graineDuTirage(), `${tour}`));
+  return recruesDeRenfort(lire(), compagnie, p, vivants, cat).some((r) => estFrancTireur(r, cat) === complet && engagerLaRecrue(lire, jouer, compagnie, p, r, graineDuTirage(), `${tour}`));
 }
 
 /** La récompense `recompense` de la compagnie `compagnie` (l'op `px` de son terme de barème), un fait du monde joué sur

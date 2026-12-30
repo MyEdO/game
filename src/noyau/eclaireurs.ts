@@ -5,6 +5,7 @@
  */
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { idDuMetier } from '../data/schemas/catalogue/libelles';
 import type { ButDeCampagne, FaitDuTour, RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { testDeRegle } from '../engine/reglesChiffrees';
@@ -65,12 +66,12 @@ export function partirEnEclaireur(get: Get, set: SetFn, id: IdDeCompagnie, lieu:
   set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, (c) => ({ ...c, eclaireur: { membre: membre.id, lieu } })) }));
 }
 
-/** Ce qu'un éclaireur reconnaît de chacun des `membres` : sa Carrière, sinon sa Créature. PUR. */
-const sortesDe = (membres: readonly Combatant[]): string[] => membres.flatMap((h) => h.career ?? h.creatureId ?? []);
+/** Ce qu'un éclaireur reconnaît de chacun des `membres` : son métier (`idDuMetier`). PUR. */
+const sortesDe = (membres: readonly Combatant[], cat: Catalogue): string[] => membres.flatMap((h) => idDuMetier(h, cat) ?? []);
 
 /** Ce que rapporte vraiment un éclaireur de la compagnie `x`. */
 const vraiRapport = (s: EnJeu, x: Compagnie, lieu: IdDeLieu): BandeVue =>
-  ({ lieu, minute: s.gameTime, effectif: hommesDebout(s, x.id), composition: sortesDe(membresDebout(s, x.id)) });
+  ({ lieu, minute: s.gameTime, effectif: hommesDebout(s, x.id), composition: sortesDe(membresDebout(s, x.id), catalogueDu(s)) });
 
 /** Ce qu'un éclaireur trompé rapporte de la compagnie `x`, crue de `vrai` hommes : un effectif faussé au dé, de moitié moins à moitié
  *  plus, jamais le vrai, et ses membres à la mesure. Valeur maison. */
@@ -80,7 +81,7 @@ function fauxRapport(s: EnJeu, x: Compagnie, lieu: IdDeLieu, vrai: number): Band
   const arrondi = Math.round((vrai * (10 + ecart)) / 10);
   const faux = Math.max(1, arrondi !== vrai ? arrondi : vrai + Math.sign(ecart));
   const effectif = faux === vrai ? vrai + 1 : faux;
-  const vraies = sortesDe(membresDebout(s, x.id));
+  const vraies = sortesDe(membresDebout(s, x.id), catalogueDu(s));
   const n = vraies.length ? Math.max(1, Math.round((vraies.length * effectif) / Math.max(1, hommesDebout(s, x.id)))) : 0;
   return { lieu, minute: s.gameTime, effectif, composition: Array.from({ length: n }, (_, i) => vraies[i % vraies.length]) };
 }
