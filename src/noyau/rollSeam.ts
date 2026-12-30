@@ -113,7 +113,7 @@ import { tirageVisible } from './netOwnership';
 import { porteurParId } from './monde/combatants';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { cadenceAuto, cadenceAutoCombat } from '../engine/cadence';
-import { resoluSousOrdres } from './voyageCadence';
+import { resoluSousOrdres, traverseeCommandee } from './voyageCadence';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -2164,7 +2164,7 @@ export function incantationStep(spec: IncantationSpec): BuiltCascadeStep {
  * INTERROMPUE (combat ouvert en vol, choix sans défaut, groupe anéanti — contrat de
  * `runCascadeImmediate`) : un préfixe n'est pas une séquence résolue.
  *
- * L'entretien (`purpose: 'upkeep'`) d'un jeu qui le joue d'office (`ReglageDuTour.entretienDOffice`) se résout sur place, quel que
+ * L'entretien (`purpose: 'upkeep'`) d'un jeu qui le joue d'office (`ReglageDuTour.entretienDOffice`) ou d'une traversée sous ordres (`traverseeCommandee`) se résout sur place, quel que
  * soit le siège qui tient ses porteurs ; seul un choix sans défaut y rend la main. Un dé qui n'est à aucun personnage n'ouvre pas de fenêtre (`deDuMondeDOffice`). MyEdO/game#7875
  *
  * Une borne de fin de Tour, de Round ou de combat exige un slot pour son dénouement. Seule une séquence
@@ -2192,7 +2192,7 @@ export function openSequence(get: Get, set: Set, opts: {
   const { borne, ...sequence } = opts;
   const steps = [...sequence.steps];
   if (!steps.length) return undefined;
-  const dOffice = sequence.purpose === 'upkeep' && !!get().reglageDuTour?.entretienDOffice;
+  const dOffice = sequence.purpose === 'upkeep' && (!!get().reglageDuTour?.entretienDOffice || traverseeCommandee(get()));
   if (borne === undefined && (dOffice || surfaceDesEtapes(get, steps) === 'I')) {
     return runCascadeImmediate(get, set, steps, { title: sequence.title, purpose: sequence.purpose, arret: dOffice ? 'horsOrdres' : 'tenues' });
   }

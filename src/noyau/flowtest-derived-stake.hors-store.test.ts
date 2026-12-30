@@ -40,7 +40,6 @@ import { noeudsDeTest, KIND_PAR_FICHIER } from './noeudsDeTest.testkit';
 import { findTrappingById, resolveStake, findById, combatStakeRef, flowStakeRef, regles, type StakeRef, TAVERN_GAMES } from '../data';
 import {
   ACTIVITIES,
-  profilsDeVoyage,
   rangeesNommees,
   findEffectTableById,
   spells,
@@ -60,6 +59,7 @@ import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { documentsDeCritiques } from '../data/schemas/catalogue/shipCriticals';
 import { resolveCritique } from '../engine/critical';
 import { miscastRowSource } from '../engine/miscast';
+import { epreuveDesOccupants } from './combat/critiqueDeStructure';
 import { coupALaMontee, coupDeRangee, lireCritiqueDeNavire } from '../engine/shipCritical';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -94,6 +94,11 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // — le foyer est la RANGÉE (`greement-fluvial`, `canon-detache`), qui vit dans la catégorie Codex des
   // rangées de coque, jamais le document-table.
   'critiques-de-coque.json': () => enjeuxDesCoupsAEquipage(),
+  // Coup aux occupants d'une Structure frappée : le foyer est la RANGÉE du Critique de Structure.
+  'structure-criticals.json': () => catalogueNaval['structure-criticals.json'].entries.flatMap(({ id, victimes }) => (victimes ?? []).flatMap((v) => {
+    const epreuve = epreuveDesOccupants(v, id, catalogueNaval);
+    return epreuve ? [{ entryId: id, stake: epreuve.test.stake }] : [];
+  })),
   // `consequence` d'une rangée tirée de `tables.json` (événement d'intermède) : même raison — le foyer est la RANGÉE à
   // `id`, que son producteur nomme (`consequenceDeLaRangee`, la suite que `jouerLaRangee` passe à `runFlow`). Celui qu'arme
   // la rangée d'une table tirée par un Sort s'enjeue au Sort, source de l'effet armé (PDTC 27 l.171). Le coup aux gens d'un véhicule
@@ -108,12 +113,6 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
     ...spells.flatMap((sort) => tablesTireesPar(sort.effects).flatMap((id) => findEffectTableById(id)?.entries ?? []).flatMap((r) => testsDesOps((r.ops ?? []) as GameOp[]))
       .map((n) => ({ entryId: sort.id, stake: withDerivedStake(n.test, { kind: 'sort', id: sort.id }).stake }))),
   ],
-  // `orientation` et `arrivee` d'un profil de voyage (EDOC 08 l.27 ; EDOC 09 l.23) : même raison — le foyer est le PROFIL, que l'enjeu authoré nomme ;
-  // `etapeOrientation` (`travelPostes.ts`) le passe tel quel à `runFlow`.
-  'profils-de-voyage.json': () => profilsDeVoyage.flatMap((p) => [p.orientation, p.arrivee].flatMap(noeudsTestDe).map((n) => ({ entryId: p.id, stake: n.test.stake }))),
-  // `epreuve` et `consequence` d'un temps d'Étape (EDOC 08 l.86 ; LSS 35 l.65 ; Lustria 83 l.56) : le foyer est le TEMPS, que
-  // l'enjeu authoré nomme ; `etapeEpreuve` et `etapeSuiteDuTemps` (`travelPostes.ts`) les passent tels quels à `runFlow`.
-  'weather.json': () => catalogueNaval['weather.json'].conditions.flatMap((c) => [c.epreuve, c.consequence].flatMap((f) => noeudsTestDe(f)).map((n) => ({ entryId: c.id, stake: n.test.stake }))),
   // `flow` d'une entrée d'offre d'Activité (#5477), à l'ancre et à chaque variante : le producteur `flowDeLActivite` enjeue chacun de ses Tests à
   // l'Activité, dont la fiche est le foyer, sauf foyer qu'elle nomme (`rule`, la table de l'Augure) ; `pratiquer` le
   // passe tel quel à `conclureLaPrise`.
@@ -297,30 +296,33 @@ describe('#1262 V2 L6d — TOUT `FlowTest` de la donnée dit ce qui se joue', ()
 
   it('chaque famille porteuse de `FlowTest` a sa NATURE de source déclarée (ou son producteur)', () => {
     const orphelines = [...new Set(noeuds.map((n) => n.fichier))]
-      .filter((f) => !KIND_PAR_FICHIER[f] && !ENJEU_AU_PRODUCTEUR[f]);
+      .filter((f) => !KIND_PAR_FICHIER[f] && !ENJEU_AU_PRODUCTEUR[f] && noeuds.some((n) => n.fichier === f && !n.ft.stake));
     expect(orphelines, 'famille de données porteuse d’un jet sans nature de source : son enjeu ne pourrait pas se dériver').toEqual([]);
   });
 
   /** MÊME contrat positif que la dérivation, sur les familles dont le producteur pose l'enjeu : chaque
    *  nœud dit ce qui se joue, et le renvoi Codex descend à LA RANGÉE qui exige le jet (jamais au
    *  document-table, jamais au foyer générique du `kind`). Mesuré sur la production, pas sur une liste. */
-  it('enjeu POSÉ PAR LE PRODUCTEUR : chaque nœud renvoie à la fiche de SA rangée', () => {
+  it('enjeu POSÉ PAR LE PRODUCTEUR ou par l’auteur : chaque nœud renvoie à la fiche de SA rangée', () => {
     const muets: string[] = [];
     let mesures = 0;
-    for (const [fichier, produire] of Object.entries(ENJEU_AU_PRODUCTEUR)) {
-      const poses = produire();
+    const poses = Object.entries(ENJEU_AU_PRODUCTEUR).flatMap(([fichier, produire]) => {
+      const enjeux = produire();
       const attendus = noeuds.filter((n) => n.fichier === fichier).length;
-      expect(poses.length, `${fichier} : ${poses.length} enjeu(x) pour ${attendus} nœud(s) — la sonde a glissé`).toBe(attendus);
-      for (const { entryId, stake } of poses) {
-        mesures++;
-        if (!stake) { muets.push(`${fichier}:${entryId} — nœud sans enjeu`); continue; }
-        const resolu = resolveStake(stake);
-        if (!resolu.rule) muets.push(`${fichier}:${entryId} — aucun renvoi Codex`);
-        // Le renvoi doit descendre à la RANGÉE : un `entryId` que le pool de sa catégorie ne connaît
-        // pas replie sur le foyer du `kind` (`blessures-critiques`) — c'est ce repli que cette
-        // comparaison attrape, sans jamais avoir à lister les catégories ici.
-        else if (resolu.rule.id !== entryId) muets.push(`${fichier}:${entryId} — renvoi hors de sa propre rangée (${resolu.rule.category}:${resolu.rule.id})`);
-      }
+      expect(enjeux.length, `${fichier} : ${enjeux.length} enjeu(x) pour ${attendus} nœud(s) — la sonde a glissé`).toBe(attendus);
+      return enjeux.map((e) => ({ fichier, ...e }));
+    });
+    // Un enjeu authoré, hors nature et hors producteur, passe tel quel à la porte du Test : son foyer est la rangée qui le porte.
+    const authores = noeuds.filter((n) => !KIND_PAR_FICHIER[n.fichier] && !ENJEU_AU_PRODUCTEUR[n.fichier]).map((n) => ({ fichier: n.fichier, entryId: n.rangeeId, stake: n.ft.stake }));
+    for (const { fichier, entryId, stake } of [...poses, ...authores]) {
+      mesures++;
+      if (!stake) { muets.push(`${fichier}:${entryId} — nœud sans enjeu`); continue; }
+      const resolu = resolveStake(stake);
+      if (!resolu.rule) muets.push(`${fichier}:${entryId} — aucun renvoi Codex`);
+      // Le renvoi doit descendre à la RANGÉE : un `entryId` que le pool de sa catégorie ne connaît
+      // pas replie sur le foyer du `kind` (`blessures-critiques`) — c'est ce repli que cette
+      // comparaison attrape, sans jamais avoir à lister les catégories ici.
+      else if (resolu.rule.id !== entryId) muets.push(`${fichier}:${entryId} — renvoi hors de sa propre rangée (${resolu.rule.category}:${resolu.rule.id})`);
     }
     expect(mesures, 'la sonde du producteur n’a rien mesuré').toBeGreaterThanOrEqual(70);
     expect(muets, ['Jet de donnée MUET — chaque nœud posé par son producteur dit ce qui se joue :', ...muets].join('\n')).toEqual([]);

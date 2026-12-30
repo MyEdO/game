@@ -92,3 +92,18 @@ describe('les tirages du jour', () => {
     expect(tablesTirees(poser(route(), 'pied', true))).toEqual([]);
   });
 });
+
+describe('la table que nomme la route (MapRoute.rencontres ; MSRC 10 l.5)', () => {
+  const nommee = { rencontres: { id: idDeFixtureSousCatalogue('table', PARTOUT, 'tiree', VIDE) } };
+  it.each([
+    ['celle du profil', route({ ...nommee, voie: { id: 'fluvial' } }), false],
+    ['le dé de l’Étape', route(nommee), true],
+  ])('tient lieu de %s, au dé du jour', (_quoi, r, cadence) => {
+    const [de, ...reste] = rencontresDuJour(get, poser(r, 'pied', cadence), 'jour');
+    expect(reste).toEqual([]);
+    expect(de.meta?.tablesDuJour).toEqual([PARTOUT]);
+  });
+  it('dé éteint, rien ne se tire', () => {
+    expect(tablesTirees(poser(route({ ...nommee, perilDie: 0 })))).toEqual([]);
+  });
+});

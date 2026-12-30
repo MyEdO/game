@@ -672,6 +672,7 @@ const SECTIONS_DU_STATBLOC = {
   mutations: 'ecran.statbloc.mutations',
   competences: 'ecran.statbloc.competences',
   talents: 'ecran.statbloc.talents',
+  desc: 'ecran.statbloc.description',
   enfants: 'ecran.statbloc.enfants',
   caractere: 'ecran.statbloc.caractere',
   sorts: 'ecran.statbloc.sorts',
@@ -808,6 +809,7 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
     ],
     parcours: elementsDuParcours(etat, f, achats, cat),
     enfants: (f.enfants ?? []).map((e) => ligne(`enfant/${e.concuLe}/${e.avec.id}`, t(e.sexe ? `ecran.enfant.${e.sexe}` : 'ecran.enfant.terme', { avec: e.avec.nom, date: formatImperial(e.neLe ?? e.terme, cat) }))),
+    desc: f.desc === null ? [] : [ligne('desc', f.desc)],
     caractere: [
       ...(f.caractere?.rangees ?? []).map(({ id, etape, avec, rangee }) =>
         ouvrir(terme(puce(`caractere/${id}`, etape, rangee.libelle, avec), rangee, cat), () => voletDuTerme(`caractere/${id}`, rangee, ICONE_DE_REGLE, cat))),
@@ -1473,7 +1475,6 @@ export function zonesDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, ouverte
   const { ouvrir, volets } = ouverture(ouverte);
   const niveau = achats && ouverte.objet?.startsWith(NIVEAU) ? voletDuNiveau(etat, achats, ouverte.objet, cat) : undefined;
   if (niveau) volets.set(niveau.id, () => niveau);
-  const porteur = teteDeLaFiche(etat, f, achats, ouvrir);
   const profil = profilOuvrable(f, achats, cat, ouvrir);
   const sections = sectionsDeLaFiche(etat, f, ouverte, achats, ouvrir);
   const garni = herosQuiSeGarnit(etat, f.id);
@@ -1484,7 +1485,7 @@ export function zonesDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, ouverte
     possessions: pageDesPossessions(etat, f, sections.possessions.filter((e): e is Bouton => e.type === 'bouton' && e.id.startsWith('possession/')), ouverte, ouvrir),
   };
   return {
-    'fiche.porteur': [porteur],
+    'fiche.porteur': [teteDeLaFiche(etat, f, achats, ouvrir)],
     'fiche.gestes': [boutonDeFiche('fermer', t('ecran.fiche.fermer'), null, false)],
     'fiche.profil': profil,
     'fiche.sections': (Object.keys(SECTIONS_DU_STATBLOC) as (keyof typeof SECTIONS_DU_STATBLOC)[]).flatMap((k): Entite[] =>

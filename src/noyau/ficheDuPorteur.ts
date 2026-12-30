@@ -23,6 +23,7 @@ import { mentionsParNature, qualitesImprimees } from '../data/schemas/catalogue/
 import { etatDeLaJauge, jaugesTenues, palierDeLaJauge, passifsDuPalier } from '../engine/jauges';
 import { predictionDuTalent, talentDeDestinee } from '../engine/acquisitionTalents';
 import { catalogueDu } from '../engine/catalogueDu';
+import { sortsConnus } from '../engine/sortsDuPnj';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { porteurParId, possessionEnJeu } from './monde/combatants';
 import { shipOfCrew } from './monde/shipPostes';
@@ -92,6 +93,7 @@ import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import { isHeld, isWeaponActive, objetSourceDeLArme } from '../engine/weaponLoad';
 import { attackTestOf } from '../engine/combat';
 import { profilDArme, type ProfilDArme } from '../engine/weaponStats';
+import { profilDuPorteur } from '../engine/statblock';
 import { qualitesDeLArmeEtDeSonObjet, raisonDuSommeil, resolveQualities, uneMagieDort } from '../engine/qualities/dispatch';
 import { refKey } from '../engine/careerSlots';
 import { traitLisible } from '../engine/traits/dispatch';
@@ -266,6 +268,8 @@ export interface FicheDuPorteur {
   /** La source du profil dont le porteur est l'instance (`sourceRefLabel`), renvoyée à son livre, `null` sans profil
    *  sourcé (un héros, un statbloc d'auteur). */
   source: Renvoyable | null;
+  /** Ce que le livre dit du profil dont il est l'instance (`profilDuPorteur`), en Markdown ; `null` sans texte. #2206 */
+  desc: string | null;
   /** La créature du bestiaire que désigne le porteur (`porteurDeFiche.ref`), `null` sans elle (un héros, un preset,
    *  un statbloc d'auteur). */
   profil: Renvoyable | null;
@@ -278,9 +282,15 @@ function sourceDuProfil(c: Combatant, cat: Catalogue): SourceRef | undefined {
   return p?.ref === undefined ? undefined : entreeDe('creatures', p.ref, cat)?.source;
 }
 
-/** Les sorts connus de `c`, sous les Domaines où il les retient (`sortDesigne`), qui sont des prières (`priere`) ou n'en sont pas (`isPrayerFamily`). */
-const sortsConnus = (c: Combatant, priere: boolean, cat: Catalogue): EntreeDeLaFiche[] =>
-  (c.spells ?? []).flatMap((id) => {
+/** Ce que dit de son espèce ou de lui le profil dont `c` est l'instance (`FicheDuPorteur.desc`). */
+function descriptionDuProfil(c: Combatant, cat: Catalogue): string | null {
+  const profil = profilDuPorteur(c.porteurDeFiche, cat);
+  return (profil && 'desc' in profil && profil.desc) || null;
+}
+
+/** Les Sorts que `c` connaît (`sortsConnus`), sous les Domaines où il les retient (`sortDesigne`), qui sont des prières (`priere`) ou n'en sont pas (`isPrayerFamily`). */
+const entreesDeSorts = (c: Combatant, priere: boolean, cat: Catalogue): EntreeDeLaFiche[] =>
+  sortsConnus(c, cat).flatMap((id) => {
     const sp = entreeDe('spells', id, cat);
     return sp && isPrayerFamily(sp.famille) === priere
       ? sortDesigne(c, id, cat).map((ref) => ({ libelle: refLabel('spells', ref, undefined, cat), renvoi: cibleDuCodex('spells', id, undefined, bibliothequeDe(cat), cat), desc: sp.desc ?? null })) : [];
@@ -585,12 +595,13 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
       ...instance('talents', tt.talentId, libelleDeTalent({ id: tt.talentId, spec: tt.spec ?? predictionDuTalent(c, tt.talentId, cat) }, nom, cat), cat),
       id: tt.talentId, ...(tt.spec === undefined ? {} : { spec: tt.spec }), fois: tt.times, desc: entreeDe('talents', tt.talentId, cat)?.desc ?? null,
     })),
-    sorts: sortsConnus(c, false, cat),
-    prieres: sortsConnus(c, true, cat),
+    sorts: entreesDeSorts(c, false, cat),
+    prieres: entreesDeSorts(c, true, cat),
     foi: foiDe(c, now, cat),
     possessions,
     mentions: mentionsParNature(c.mentions ?? []).map(({ nature, titre, mentions }) => ({ nature, titre, mentions: mentions.map((m) => ({ libelle: m.label, nombre: m.nombre })) })),
     source: source ? instance('books', source.book, sourceRefLabel(source, cat), cat) : null,
+    desc: descriptionDuProfil(c, cat),
     profil: creature ? renvoyable('creatures', creature.id, creature.label, cat) : null,
   };
 }

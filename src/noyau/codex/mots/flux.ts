@@ -180,7 +180,7 @@ export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalo
       // lecture déclarée : la fiche Codex dit la Condition d'accès authorée
       const { when: gate } = f.test;
       const sujet = `${deElide(who)}${precisionsDuJet(f.test, etats, cat)}${gate ? t('codex.flow.jetGate', { cond: humanizeCondition(gate, etats, false, cat) }) : ''}`;
-      return t(f.test.opposed ? 'codex.flow.jetOppose' : f.test.interlocuteur ? 'codex.flow.jetDeLInterlocuteur' : f.test.chacun ? `codex.flow.jetChacun.${f.test.chacun}` as const : 'codex.flow.jet', { sujet, ok: humanizeFlow(f.reussite, etats, cat) || t('codex.flow.rien'), ko: humanizeFlow(f.echec, etats, cat) || t('codex.flow.rien') });
+      return t(f.test.chacun ? `codex.flow.jetChacun.${f.test.chacun}` as const : f.test.opposed ? 'codex.flow.jetOppose' : f.test.interlocuteur ? 'codex.flow.jetDeLInterlocuteur' : 'codex.flow.jet', { oppose: f.test.opposed ? t('codex.flow.jetChacun.oppose') : '', sujet, ok: humanizeFlow(f.reussite, etats, cat) || t('codex.flow.rien'), ko: humanizeFlow(f.echec, etats, cat) || t('codex.flow.rien') });
     }
     case 'choix': {
       return t(f.par ? 'codex.flow.choixDeLaCible' : 'codex.flow.choix', { chacun: f.chacunParmi ? t('codex.flow.choix.chacun', { groupes: groupesLabel(f.chacunParmi, cat) }) : '', invite: f.invite, options: optionsDites(f.options).map((o) => {

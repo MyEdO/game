@@ -162,7 +162,7 @@ import { SCHEMA_DEFS } from './schemas/_registry.generated';
 import { RACINES_VIVANTES } from './_racines-vivantes.generated';
 import { CLES_DE_DATASET, DATASET_DE_LA_CATEGORIE, type CleDeDataset } from './schemas/_cles-de-dataset.generated';
 import type { CollectionDuDataset } from './schemas/_catalogue.generated';
-import { bumperDataset, versionDuDataset } from './versionDataset';
+import { bumperDataset, marquerLeSeed, versionDuDataset } from './versionDataset';
 import { datasetDe, type EntreeVivante } from './schemas/datasets';
 import type * as traumasDef from './schemas/defs/combat/traumas';
 import { critiqueEntries } from './criticals';
@@ -640,4 +640,5 @@ export function resetData(): void {
     setObjectDataset(k, structuredClone(objets[k]) as never);
     versionAuSeed.set(k, versionDuDataset(k));
   }
+  marquerLeSeed();
 }

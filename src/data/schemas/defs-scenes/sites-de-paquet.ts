@@ -8,7 +8,7 @@
  *    déclencheurs, actions d'entité, choix de dialogue, `onVictory`, évènements de Round) et l'arbre entier par `walkFlow` —
  *    `condition` des `si`, `when` et `difficultyBy[].when` des `test`, feuilles `effet`, leur `when`, les `when` des
  *    cadres de leur `intrigue`, et les Flows qu'elles PORTENT (`carriedFlows`) ; `crossTest` des zones d'effet ;
- *  - carte du monde : `when` des lieux, de leurs établissements, des offres de ceux-ci et des routes, Flow des offres
+ *  - carte du monde : `when` des lieux, de leurs établissements, des offres de ceux-ci, des routes et de leurs péripéties, Flow des offres
  *    et de ce que rapporte un lieu, Effects des péripéties de route ;
  *  - narratif : `when` de chaque fin de campagne, `quand` des étapes d'Ambition.
  * Chaque site rend son CHEMIN complet (renommage, fautes), son LIEU lisible (messages de garde) et son
@@ -166,9 +166,10 @@ export function sitesDeLaCarte(worldMap: unknown, chemin: Chemin = []): SitesDuP
     const id = idDe(objet(r));
     const ou = { lieu: `carte › route ${id}`, porteur: { liste: 'routes', id } };
     pousseCondition(out, objet(r).when, [...chemin, 'routes', i, 'when'], ou);
-    liste(objet(r).perils).forEach((p, j) =>
-      liste(objet(p).effects).forEach((e, k) => sitesDEffet(e, [...chemin, 'routes', i, 'perils', j, 'effects', k], ou, out)),
-    );
+    liste(objet(r).perils).forEach((p, j) => {
+      pousseCondition(out, objet(p).when, [...chemin, 'routes', i, 'perils', j, 'when'], ou);
+      liste(objet(p).effects).forEach((e, k) => sitesDEffet(e, [...chemin, 'routes', i, 'perils', j, 'effects', k], ou, out));
+    });
   });
   return out;
 }

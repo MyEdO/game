@@ -25,6 +25,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { ActiveEffect, Combatant, CoverClass, DeckCoverClass, ModLine, NavalTraitRef, VehicleData } from './types';
 import { traitsPrives } from './critiquesAuRegistre';
+import { valeurSansActeur } from './formule';
 import { effetsAgissants, passifsRecus } from './suspension';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur } from './cover';
 
@@ -167,7 +168,7 @@ export const sauvegardesDeCoque = (hull: Combatant, coup: CoupASauver, cat: Cata
  *  mitigé par les dégâts navals. PUR. */
 export function hullArmourBonus(traits: NavalTraitRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return navalPassiveOps(traits, cat).reduce(
-    (n, op) => (op.op === 'ap' && (op.localisation === 'corps' || op.localisation == null) && typeof op.amount === 'number' ? n + op.amount : n),
+    (n, op) => (op.op === 'ap' && (op.localisation === 'corps' || op.localisation == null) ? n + valeurSansActeur(op.amount, cat) : n),
     0,
   );
 }
@@ -194,16 +195,16 @@ export function navalMoveMult(traits: PorteurNaval, cat: Catalogue = catalogueDu
  *  `skill` (une op `crewTestType`-only, #221, n'a pas de `skill` → exclue naturellement). PUR. */
 export function navalSkillTestDR(traits: PorteurNaval, skillId: string, cat: Catalogue = catalogueDuProcessus()): number {
   return navalPassiveOps(traits, cat).reduce(
-    (n, op) => (op.op === 'skillDRBonus' && op.skill?.id === skillId && typeof op.bonus === 'number' ? n + op.bonus : n),
+    (n, op) => (op.op === 'skillDRBonus' && op.skill?.id === skillId ? n + valeurSansActeur(op.bonus, cat) : n),
     0,
   );
 }
 
 /** Bonus de DR (négatif = malus) des passifs `ops` d'un navire à un TYPE de Test d'équipage `testTypeId`
  *  (`crew-test-types.json`, #221) : l'op `skillDRBonus` à `crewTestType`, ce type ou `tous`. PUR. */
-export function drDuTypeDeTest(ops: readonly OpPassive[], testTypeId: string): number {
+export function drDuTypeDeTest(ops: readonly OpPassive[], testTypeId: string, cat: Catalogue = catalogueDuProcessus()): number {
   return ops.reduce(
-    (n, op) => (op.op === 'skillDRBonus' && 'crewTestType' in op && op.crewTestType && (op.crewTestType === 'tous' || op.crewTestType.id === testTypeId) && typeof op.bonus === 'number' ? n + op.bonus : n),
+    (n, op) => (op.op === 'skillDRBonus' && 'crewTestType' in op && op.crewTestType && (op.crewTestType === 'tous' || op.crewTestType.id === testTypeId) ? n + valeurSansActeur(op.bonus, cat) : n),
     0,
   );
 }
@@ -211,7 +212,7 @@ export function drDuTypeDeTest(ops: readonly OpPassive[], testTypeId: string): n
 /** Le même bonus (`drDuTypeDeTest`) des Traits et Améliorations d'une coque, agnostique de la compétence : une Poursuite se
  *  court à la Voile OU aux avirons. PUR. */
 export function navalTestTypeDR(traits: PorteurNaval, testTypeId: string, cat: Catalogue = catalogueDuProcessus()): number {
-  return drDuTypeDeTest(navalPassiveOps(traits, cat), testTypeId);
+  return drDuTypeDeTest(navalPassiveOps(traits, cat), testTypeId, cat);
 }
 
 /** Bonus de collision du **Bélier** (MDG 12 l.223 ; valeurs en donnée) : `ic` ajouté à l'Indice de Collision
@@ -252,10 +253,11 @@ export function navalDeckCover(traits: NavalTraitRef[] | undefined, cat: Catalog
 }
 
 /** Couvert de qui se tient sur le pont de la coque `hull` : le plus protecteur entre celui du poste qu'il sert (gun-port
- *  authoré, `poste`), celui des Améliorations de la coque (`navalDeckCover`) et la Pénalité de Couvert propre à son
- *  type (`hull.couvertPenalty`). AA 10 l.23 ; AA 10 l.37-39 ; MDG 12 l.366 ; MSRC 12 l.85 ; MSRC 12 l.111. PUR. */
-export function couvertDuPoste(hull: Combatant, poste: { cover?: DeckCoverClass } = {}, cat: Catalogue = catalogueDuProcessus()): CoverClass {
+ *  authoré, `poste`), celui des Améliorations de la coque (`navalDeckCover`), un Sabord (`ouvreLeMot`) ne couvrant que qui se tient `auSabord`, et la Pénalité de Couvert propre à son
+ *  type (`hull.couvertPenalty`). AA 10 l.23 ; AA 10 l.37-39 ; MDG 12 l.364 ; MSRC 12 l.85 ; MSRC 12 l.111. PUR. */
+export function couvertDuPoste(hull: Combatant, poste: { cover?: DeckCoverClass } = {}, cat: Catalogue = catalogueDuProcessus(), auSabord = true): CoverClass {
   const coque = entreeDe('vehicles', hull.creatureId, cat)?.hull?.couvertPenalty;
-  const sources: CoverClass[] = [poste.cover ?? 'none', navalDeckCover(hullNavalTraits(hull, cat), cat), coque ? couvertDepuisDifficulte(coque) : 'none'];
+  const traits = hullNavalTraits(hull, cat).filter(({ id }) => auSabord || !entreeDe('navalTraits', id, cat)?.ouvreLeMot);
+  const sources: CoverClass[] = [poste.cover ?? 'none', navalDeckCover(traits, cat), coque ? couvertDepuisDifficulte(coque) : 'none'];
   return sources.reduce(couvertLePlusProtecteur);
 }

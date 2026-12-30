@@ -172,7 +172,8 @@ import {
   opDeLaFrappe,
 } from './deplacement';
 import { ouvrirLaDispersion, menerLeCouple } from './crochets';
-import { crediterLAuteur, auteurEnVictime, eprouverLeLien, exploser, finirLesCritiques, collapseStructure } from './critique';
+import { crediterLAuteur, auteurEnVictime, eprouverLeLien, exploser, finirLesCritiques } from './critique';
+import { collapseStructure } from './critiqueDeStructure';
 import { activeCombatant } from './arme';
 import { markActed, scellerLeDeplacement } from './tourPilote';
 import { retarderLaMort, effacerLesTelegraphes, accorderLOrdreDesAppareils } from './tour';

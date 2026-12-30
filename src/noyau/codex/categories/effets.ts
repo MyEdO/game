@@ -19,6 +19,7 @@ import {
   sectionDesReparations,
   sections,
   sectionsDuCoup,
+  sectionsDuCoupA,
   traitItem,
   valeurDeCharge,
   valeurFR,
@@ -78,6 +79,7 @@ import type { ZodRecord } from 'zod';
 import { file as fichierTablesDeCoque } from '../../../data/schemas/defs/mer/tables-de-coque';
 import { rigSchema } from '../../../data/schemas/defs/voyage/vehicles';
 import { file as fichierActions } from '../../../data/schemas/defs/combat/actions';
+import { placeSurLaStructureSchema } from '../../../data/schemas/grammaire/coupAuxOccupants';
 import * as critiquesDeStructure from '../../../data/schemas/defs/combat/structure-criticals';
 import { deDeTirageDe } from '../../../data/schemas/rangees';
 import { file as fichierIncidentsDeSalve } from '../../../data/schemas/defs/combat/artillery-misfire';
@@ -673,7 +675,14 @@ export const CATEGORIES_EFFETS = {
           c.blessures != null ? fact(tr('codex.fiche.blessures'), c.blessures) : null,
           c.trivial ? fact(tr('codex.fiche.type'), tr('codex.fiche.trivialeT')) : null,
           c.destroyed ? fact(tr('codex.fiche.effondrement'), tr('codex.fiche.oui')) : null,
+          c.couvertPerdu ? fact(tr('codex.fiche.couvertPerdu'), valeurFR(critiquesDeStructure.file, 'couvertPerdu', c.couvertPerdu)) : null,
+          c.limiteReduite ? fact(tr('codex.fiche.limiteReduite'), tr('codex.fiche.limiteReduite.moitie')) : null,
         ),
+        sections: () => sections(...(c.victimes ?? []).flatMap((v) => sectionsDuCoupA(
+          tr('codex.fiche.coupAuxOccupants'),
+          `${v.places.map((p) => libelleDeValeur(placeSurLaStructureSchema, p)).join(' · ')}${v.auHasard ? ` (${tr('codex.fiche.unSeulAuHasard')})` : ''}`,
+          v, cat,
+        ))),
       }));
     },
   },

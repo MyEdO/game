@@ -211,11 +211,7 @@ const DISPATCH = new Set<string>([
   // Redoutable (ZI) : Avantage min = Indice au début du tour — effet `onTurnStart` en donnée (op
   // topUpAdvantage, indice baké via withArg, gardé Empêtré/Surpris). Dispatché comme tout `effects`.
   'redoutable',
-  // Incantateur hasardeux (VDM 15 folio 214) : `effects` onRoundStart → op `rollTable` sur la table
-  // référencée `vdm-incantateur-hasardeux-domaine` (tables.json). Dispatché comme tout `effects`. Le
-  // gate RAW « lorsqu'il est attaqué » n'a pas de Trigger (aucun `onAttacked`) : la cadence retenue est
-  // « une fois par Round », l'autre moitié de la phrase reste en desc. Aucun op ne LANCE un sort du
-  // Domaine tiré → les rangées de la table sont narratives.
+  // Incantateur hasardeux : VDM 15 l.191-192
   'incantateur-hasardeux',
   // Mauvais œil (VDM 15 folio 217) : `passive` = `grantTalent` (Seconde vue) + `skillDRBonus` ×5
   // (Pistage/Orientation/Perception +2 DR, Langue (Magick)/Focalisation +1 DR). Dispatché (passive en

@@ -56,7 +56,7 @@ import type {
 } from './cloture';
 import type { ColonnesDeMutation, PendingMutationStep, PendingMiscastStep, PendingBladeTrap, PendingDeuxJets } from './incident';
 import type { CorruptionDue, CoupALocaliser, CritiqueSansTouche, IllusionDeCritique, RevealEntry, PendingDeviation, PendingCritSeverity } from './critique';
-import type { BordeeAJouer, CritiqueDeStructureDu, TirAuHasardDu, TirsDeBordee } from './coup';
+import type { BordeeAJouer, CritiqueDeStructureDu, DebrisDus, TirAuHasardDu, TirsDeBordee } from './coup';
 import type { EtapeDeVortex, PendingAmorti, QueueDuCoup, RenvoiDuCoup, PendingWardSave, PendingAbsorption, PendingCasseDArme } from './suiteDuCoup';
 import type { SoinDeclare, SoinJoue } from './soin';
 import type { DefenseDue } from './defense';
@@ -104,6 +104,7 @@ export interface CascadeStepMeta {
     | { compagnie: IdDeCompagnie; proie: IdDeCompagnie }
     | CritiqueSansTouche
     | CritiqueDeStructureDu
+    | DebrisDus
     | CoutChiffre
     | readonly DeclarationDeContreSort[]
     | DeDeNaissance
@@ -177,6 +178,7 @@ export interface CascadeStepMeta {
     | import('./test').TestDeScene
     | import('./testEtendu').TestEtendu
     | import('./testEtendu').PorteAEnfoncer
+    | import('./testEtendu').TestDeChacun
     | import('../effets/testDuFlux').TestSocialEnAttente
     | TirAuHasardDu
     | BordeeAJouer
@@ -244,6 +246,8 @@ export interface CascadeStepMeta {
   ambitionIds?: string[];
   /** LDB 14 l.142-151 ; CRB 021 l.195 */
   dispersion?: DispersionDifferee;
+  /** L'uid de l'arme dont le dé jette les tirs du chargeur. LRCC 21 l.288 */
+  armeDuChargeur?: string;
   /** VDM 02 l.78-97 */
   vortex?: EtapeDeVortex;
   /** La zone du tourbillon où est le navire `hullId`. MDG 13 l.512-535 */
@@ -268,6 +272,8 @@ export interface CascadeStepMeta {
   tirDeBatterie?: BordeeAJouer;
   /** Le Critique que l'étape tire sur la Structure. AA 10 l.112-127 */
   critiqueDeStructure?: CritiqueDeStructureDu;
+  /** Le coup de la rangée `rangee` que l'étape `debrisDeStructure` inflige à l'un des `candidats`. AA 10 l.120 */
+  debris?: DebrisDus;
   /** Le tir dont le dé `victimeDuTir` désigne la victime. LDB 14 l.106, l.116 ; CRB 036 l.203 */
   tirAuHasard?: TirAuHasardDu;
   /** La Charge que l'étape fait attendre : renverser ou écarter, la réponse d'une créature, la cible au bout. AA 09 l.86-90 */
@@ -398,6 +404,8 @@ export interface CascadeStepMeta {
   testDeScene?: import('./test').TestDeScene;
   /** Le Test étendu dont l'étape `testEtendu` joue un Round (`testsDeScene.ts`). LDB 12 l.170-185 */
   testEtendu?: import('./testEtendu').TestEtendu;
+  /** Le Test étendu de chacun dont l'issue `testDeChacun` joue la suite. LRC 093 l.61 */
+  testDeChacun?: import('./testEtendu').TestDeChacun;
   /** La porte dont l'étape `enfoncerLaPorte` joue un Round. EDO 11 l.89-95 */
   porte?: import('./testEtendu').PorteAEnfoncer;
   /** Ce que porte le Test d'une Activité (`openCatalogActivity`). LDB 23 l.5 */

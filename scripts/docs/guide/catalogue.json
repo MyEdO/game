@@ -24,7 +24,7 @@
       "Gardes, soldats et chasseurs": {"groupes": ["Hommes du Guet (Villes)", "Gardes (Villages)", "Patrouilleurs Ruraux", "Embarcation de Patrouilleurs Fluviaux", "Répurgateurs", "Soldats & Mercenaires"], "fiches": ["chevalier", "chevalier-commandeur", "soldat", "sergent", "soldat-de-l-avant-garde", "soldat-ostlander-imperial", "humain-guet", "mercenaire-experimente", "chasseur-de-primes-dslf", "garde-noir-de-morr", "fausse-garde-d-honneur"]},
       "Voleurs et hors-la-loi": {"groupes": ["Jeune Délinquant", "Racoleur", "Protagoniste", "Voyou", "Charlatan", "Faussaire", "Voleur", "Pilleur de Tombes", "Brigands & Hors-la-Loi", "Contrebandiers & Trafiquants", "Naufrageurs & Pirates Fluviaux", "Pègre, guet et chasseurs de primes", "Créanciers", "Naufrageurs, contrebandiers et pirates"], "fiches": ["humain-malfrat", "halfling-voleur", "altdorfer-meurtrier", "brute", "agent-du-spionwerber", "membre-des-neuf-yeux"]},
       "Religieux et sorciers": {"groupes": ["Religieuse de Shallya", "Moine de Sigmar", "Moine d’Ulric", "Religieuse de Verena", "Prêtre-Voleur de Ranald", "Sorcière", "Druide de la Foi Antique", "Religieuse Novice de Rhya", "Prêtresse de Rhya", "Moine Novice de Taal", "Prêtre-Rôdeur de Taal"], "fiches": ["fanatique-religieux", "enfant-d-ulric", "enfant-d-ulric-humain"]},
-      "Personnages nommés": {"groupes": ["Bestiaire de Middenheim", "Lord Adalbert Knopp-Inzel", "Personnalités de Lustrie"], "fiches": ["bella-la-noire", "pol-dankels", "eusapia-balacanon", "jaego-roth", "long-drong-silver", "wulfrik", "olg-blodsalt", "august-sternwachter", "pere-pedragar", "brunner", "albrecht-le-poisson", "gunna-von-sperren"]}
+      "Personnages nommés": {"groupes": ["Bestiaire de Middenheim", "Lord Adalbert Knopp-Inzel", "Personnalités de Lustrie", "Riverains"], "fiches": ["bella-la-noire", "pol-dankels", "eusapia-balacanon", "jaego-roth", "long-drong-silver", "wulfrik", "olg-blodsalt", "august-sternwachter", "pere-pedragar", "brunner", "albrecht-le-poisson", "gunna-von-sperren"]}
     }
   },
   {
@@ -33,6 +33,7 @@
     "nom": "Gabarit",
     "familles": {
       "Pour toute créature": {"groupes": ["Warhammer Fantasy Roleplay 5th Edition", "Deft Steps, Light Fingers"], "fiches": []},
+      "Hommes-rats": {"groupes": ["Le Rat Cornu"], "fiches": []},
       "Peaux-vertes, ogres et trolls": {"groupes": ["Tribes and Tribulations"], "fiches": []},
       "Morts-vivants": {"groupes": ["The Night Parade"], "fiches": []},
       "Guerriers et sorciers du Chaos": {"groupes": ["The Warband of Bayl of Many Eyes"], "fiches": []},

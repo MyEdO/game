@@ -1,6 +1,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect, vi } from 'vitest';
 import { rotateDir8 } from '../geometry/dir8';
+import { actionGate } from './actionRegistry';
 import { inFireArc, targetArc } from './monde/fireArc';
 import { directionDesCorps } from './monde/footprint';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -268,12 +269,20 @@ describe('Test de Manœuvre du barreur seul (MDG 13 l.115-119)', () => {
   });
 
   it('barre sans jet sur un esquif (Man +1) : la Progression au DR de l’échec sans jet, sans Man (MDG 12 l.52 ; MDG 13 l.68-75, l.119)', () => {
-    const esquif = { ...ship(), creatureId: 'esquif', crewIds: [] };
+    const esquif = { ...ship(), creatureId: 'esquif' };
     const { baseM, manoeuvre } = shipManeuverParams(esquif, 'maritime', banc.getState().catalogue);
     expect(manoeuvre).toBeGreaterThan(0);
     expect(maneuverSansJet(esquif, 'maritime', banc.getState().catalogue)).toMatchObject({ success: false, dr: ECHEC_SANS_JET.sl, movement: baseM });
-    manoeuvrer(esquif, [], 7);
+    manoeuvrer(esquif, [{ ...helmsman(), skills: [] }], 7);
     expect(coque().pos).toEqual({ x: 5, y: 5 - baseM });
+  });
+
+  it('sans personne à bord en état de tenir la barre, la coque ne manœuvre pas (MDG 13 l.119)', () => {
+    const mort = { ...helmsman(), dead: true };
+    for (const [navire, equipage] of [[{ ...ship(), crewIds: [] }, []], [ship(), [mort]]] as [Combatant, Combatant[]][]) {
+      expect(manoeuvrer(navire, equipage, 7)).toEqual([]);
+      expect([coque().pos, banc.getState().facing.ship]).toEqual([{ x: 5, y: 5 }, 'N']);
+    }
   });
 });
 
@@ -484,6 +493,17 @@ describe('flux manoeuvreDuNavire (store) — bouton HUD → modale → confirm (
     banc.setState({ battle: { combatants: [helm()], order: ['helm'], turn: 0, acted: false, log: [] } as never, party: [], facing: {}, scene: null as never });
     banc.getState().manoeuvrerLeNavire('helm');
     expect(manoeuvreEnCours(banc.getState())).toBeUndefined();
+  });
+
+  it('au tour de la coque : manœuvre, bordée et chant ne s’offrent que si quelqu’un la sert (MDG 13 l.119 ; MDG 14 l.128)', () => {
+    const offertes = (equipage: Combatant[]) => {
+      banc.setState({ battle: { combatants: [ship(), ...equipage], order: ['ship'], turn: 0, acted: false, log: [] } as never, party: [], facing: { ship: 'N' }, scene: null as never });
+      const { battle, catalogue, gameTime } = banc.getState();
+      const gate = (id: string) => actionGate(id, { active: battle!.combatants[0], battle: battle!, scene: null, netMode: 'solo', gameTime, catalogue, state: banc.getState() });
+      return ['manoeuvre-du-navire', 'bordee', 'chanson-de-marin'].map((id) => { const g = gate(id); return g.ok || (g.reason as { motif?: string }).motif; });
+    };
+    expect(offertes([])).toEqual(['notAtHelm', 'notAVessel', 'notAVessel']);
+    expect(offertes([helm()])).toEqual([true, 'noLoadedPostes', 'noShantySinger']);
   });
 
   it('Action déjà dépensée → manoeuvrerLeNavire n’ouvre rien', () => {

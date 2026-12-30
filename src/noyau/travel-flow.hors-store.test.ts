@@ -2723,6 +2723,26 @@ describe('Rencontre du jour : la table de l’édition, au lieu de la route, jou
     expect(tirees()).toEqual(['rangee-de-renvoi', 'rangee-des-compagnons']);
   });
 
+  it.each([[15, ['rangee-de-renvoi', 'rangee-des-compagnons']], [16, ['rangee-de-renvoi']]])('un tirage à 15 % de chance a lieu au d100 %i : %j (LRC 093 l.55)', (d100, attendues) => {
+    setup(map({ km: 12, perilDie: 3 }), [voyageur()]);
+    banc.recomposer(avecLesTablesDuJour(get().catalogue, [
+      { id: 'peripeties', rangee: { ...rangee('rangee-de-renvoi'), ops: [{ op: 'tirageCommun', chance: 15, table: { id: 'compagnons-de-route' } }] } },
+      { id: 'compagnons-de-route', rangee: rangee('rangee-des-compagnons') },
+    ], '4e'));
+    get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
+    draineEtJoueLeTest((etape) => (etape.de ? d100 : pose(etape)));
+    expect(tirees()).toEqual(attendues);
+  });
+
+  it('le trajet prend quatre heures de retard, sans jour entier (MSRC 06 l.124)', () => {
+    const arrivee = (ops: RangeeDEtape['ops']) => {
+      partir([voyageur()], { ...rangee('rangee-des-peripeties'), ops });
+      draineEtJoueLeTest(pose);
+      return get().gameTime;
+    };
+    expect(arrivee([{ op: 'jourDeRetard', heures: 4 }]) - arrivee([])).toBe(4 * 60);
+  });
+
   it('la conséquence de la rangée se joue une fois pour le groupe : un seul Test pour deux héros', () => {
     partir([voyageur(), voyageur({ id: 'h2', label: 'Gunda' })], rangee('rangee-testee', PERCEPTION));
     const { etapes, test } = draineEtJoueLeTest(pose, 1);

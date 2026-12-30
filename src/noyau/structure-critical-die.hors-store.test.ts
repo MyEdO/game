@@ -4,7 +4,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { battleRng } from './battleRng';
-import { ouvrirLeCritiqueDeStructure } from './combat/critique';
+import { ouvrirLeCritiqueDeStructure } from './combat/critiqueDeStructure';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { findTableEntry } from '../engine/tables';
 import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structureCriticals';

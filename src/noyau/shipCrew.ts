@@ -105,7 +105,7 @@ import { drDuTypeDeTest, hullNavalTraits, navalPassiveOps, navalTestTypeDR, ship
 import { catalogueDu } from '../engine/catalogueDu';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { applyRecoveryDay } from '../engine/rest';
-import { finDEffet, removeActiveEffects, isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
+import { isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
 import { t } from '../i18n';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CorpsDesChoix } from './choixDesFenetres';
@@ -360,7 +360,7 @@ export function shipMoraleScore(get: Get, ship: Combatant): number {
 export function drPlatsDEquipage(get: Get, ship: Combatant, testTypeId: string): number {
   const { vessel, catalogue } = get();
   const jauges = vessel && estLeNavireDeCampagne(ship, vessel) ? passifsDesJauges('navire', vessel.jauges, catalogue) : [];
-  return shipSaboteurDR(ship) + navalTestTypeDR(ship, testTypeId, catalogue) + drDuTypeDeTest(jauges, testTypeId);
+  return shipSaboteurDR(ship) + navalTestTypeDR(ship, testTypeId, catalogue) + drDuTypeDeTest(jauges, testTypeId, catalogue);
 }
 
 /** Les hommes en nombre de la compagnie du groupe (`Compagnie.effectif`), qui embarquent avec lui. MyEdO/game#7672 */
@@ -641,23 +641,6 @@ export function applyShantyToCrew(get: Get, ship: Combatant, singer: Combatant, 
   }
   singer.singingShanty = { shantyId };
   return lines;
-}
-
-/** FIN DE CHANT (MDG 09 l.38 : « Si le Personnage subit des Dégâts ou rate un Test opposé, sa Chanson de
- *  marin prend fin ») : retire l'effet de la chanson de TOUS les combattants (retrait par IDENTITÉ
- *  d'`effectId` = `shantyId` stable, ≠ libellé FR ; même chemin que l'expiration — `removeActiveEffects`).
- *  Rend, par porteur, la fin de chaque effet de chant puis ses États portés. */
-export function endShanty(get: Get, singer: Combatant): EntreeDuJournal[] {
-  const song = singer.singingShanty;
-  if (!song) return [];
-  delete singer.singingShanty;
-  const sortie: EntreeDuJournal[] = [];
-  for (const c of get().battle?.combatants ?? get().party) {
-    const local: Applique = [];
-    const echus = removeActiveEffects(c, (e) => e.effectId === song.shantyId, local, get().catalogue);
-    sortie.push(...echus.map((e) => finDEffet(c, e)), ...local);
-  }
-  return sortie;
 }
 
 /**
