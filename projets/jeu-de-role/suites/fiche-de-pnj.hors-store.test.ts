@@ -28,7 +28,7 @@ function devant(sceneId: string, id: string, ent: object = {}) {
   return banc.getState();
 }
 const description = (etat: ReturnType<typeof devant>, id: string): string | undefined => {
-  const section = zonesDeLaFiche(etat, { porteur: id })['fiche.sections'].find((e) => e.id === 'section/description');
+  const section = zonesDeLaFiche(etat, { porteur: id })['fiche.sections'].find((e) => e.id === 'section/desc');
   return section && section.elements.map((e) => (e.type === 'ligne' ? e.texte : '')).join('');
 };
 

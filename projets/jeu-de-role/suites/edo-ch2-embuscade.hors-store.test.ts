@@ -81,7 +81,7 @@ function vaincreLesMutants(): void {
   repondre('attaquer');
   abattre(...MUTANTS);
 }
-/** Du virage à la fouille du corps de Kastor, Hultz épargné. */
+/** Du virage au corps de Kastor fouillé ; Hultz vit. */
 function jusquAKastor(defigurer = false): void {
   arriver();
   vaincreRolf();

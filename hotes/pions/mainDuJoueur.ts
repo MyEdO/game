@@ -45,6 +45,20 @@ export const idDuRang = (el: HTMLElement): string => el.dataset.id!.slice('ordre
 export type PageDeLaFiche = Pick<VueDeLaFiche, 'onglet' | 'deroule'>;
 export const FICHE_NEUVE: PageDeLaFiche = { onglet: 'progression', deroule: '' };
 
+/** La page `page` de la fiche ouverte après un clic sur `cible` : un onglet, ou un geste à choix ; `null` hors de là. */
+export function pageAuClic(cible: Element, page: PageDeLaFiche): PageDeLaFiche | null {
+  const onglet = cible.closest<HTMLElement>('[data-onglet-de-fiche]')?.dataset.ongletDeFiche;
+  if (onglet) return { onglet: onglet as PageDeLaFiche['onglet'], deroule: '' };
+  const deroule = cible.closest<HTMLElement>('.gs-fiche [data-a="presse"]')?.dataset.id;
+  return deroule ? { ...page, deroule: page.deroule === deroule ? '' : deroule } : null;
+}
+
+/** Le combattant dont un clic droit sur `cible` ouvre la fiche : celui du rang, ou du pion. */
+export function porteurDuClicDroit(cible: Element): string | undefined {
+  const rang = cible.closest<HTMLElement>(RANGS_A_JOUER);
+  return rang ? idDuRang(rang) : cible.closest<HTMLElement>('.pion')?.dataset.id;
+}
+
 /** Pose sur le plateau `plateau`, dans le `chrome` et dans la zone `main` de l'écran de combat la main du joueur sur la rencontre ouverte de `o`, sous le panneau `panneau` :
  *  chaque case atteignable (`jouable`) et chaque combattant désigné portant son jeu (`data-jeu`), la case ce qu'il en coûte d'y aller, les cibles marquées (`ciblable`),
  *  au plateau comme à leur rang de l'ordre du tour, qui en scène ouvre sinon la fiche du combattant (#2206), montrée à sa `page` ; un héros qui n'est pas une cible laisse armée l'action qui en vise d'autres ;

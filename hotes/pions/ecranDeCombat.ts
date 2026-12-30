@@ -23,7 +23,6 @@ import { jouerLeJeu, resultatParReprise, type CoupJoue, type PartieDeLHote } fro
 import { temoinDeLaRencontre, type RencontreClose } from '../../src/hote/rencontre';
 import type { Stockage } from '../../src/lib/stockage';
 import { brancherLesElements, dessinerLesElements, joue, type DessinsDeLHote } from '../kit/elements';
-import type { OngletDeFiche } from '../kit/ficheDeScene';
 import { ajusterLaScene, place, type Rect } from '../kit/ecran';
 import { monterLeGabarit } from '../kit/gabarits';
 import { teteDeScene, tourDeScene } from '../kit/combatDeScene';
@@ -32,7 +31,7 @@ import { defilerAuPied } from '../kit/listes';
 import { poserLesInsecables } from '../kit/survols';
 import { combatAutomatique } from './cadence';
 import { tenirLeCombat } from './combatALEcran';
-import { FICHE_NEUVE, idDuRang, montrerLaZone, type PageDeLaFiche, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
+import { FICHE_NEUVE, idDuRang, montrerLaZone, pageAuClic, type PageDeLaFiche, porteurDuClicDroit, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
 import { offrirLesPortes, porterLesOffresDuChamp } from './offresDuChamp';
 import { auDoigt, encore, montrerLaCase } from './toucherDesCases';
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
@@ -673,8 +672,7 @@ function brancherLesClics(ecran: HTMLElement, vie: AbortSignal) {
   ecran.addEventListener('contextmenu', (ev) => {
     if (enCours?.scene !== ecran || enCours.pause !== null) return;
     const rapide = (ev.target as Element).closest<HTMLElement>('.main [data-menu]')?.dataset.menu;
-    const rang = (ev.target as Element).closest<HTMLElement>(RANGS_A_JOUER), v = enCours.vivant;
-    const porteur = rang ? idDuRang(rang) : (ev.target as Element).closest<HTMLElement>('.pion')?.dataset.id;
+    const porteur = porteurDuClicDroit(ev.target as Element), v = enCours.vivant;
     if (rapide) garnir(rapide);
     else if (porteur && v && !v.enTrain && enScene()) jouerDansLaPartie(() => jouerLeJeu(v.partie, { fiche: { porteur } }, v.panneau, v.releve.relever));
     else return;
@@ -1736,11 +1734,9 @@ function cliquer(ev: MouseEvent) {
     menerLaVue();
     amenerEnVue([piedDe(sien)], !enOrdre.dataset.jeu);
   }
-  const onglet = cible.closest<HTMLElement>('[data-onglet-de-fiche]')?.dataset.ongletDeFiche;
-  const deroule = cible.closest<HTMLElement>('.gs-fiche [data-a="presse"]')?.dataset.id;
-  if (onglet || deroule) {
-    const v = r.vivant!;
-    v.page = onglet ? { onglet: onglet as OngletDeFiche, deroule: '' } : { ...v.page, deroule: v.page.deroule === deroule ? '' : deroule! };
+  const page = r.vivant && pageAuClic(cible, r.vivant.page);
+  if (page) {
+    r.vivant!.page = page;
     return rattraper();
   }
   const pris = cible.closest<HTMLElement>('.pion.a-placer')?.dataset.id;
