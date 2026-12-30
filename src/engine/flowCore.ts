@@ -360,7 +360,7 @@ export interface MagieEnLecture {
   arg?: string;
   /** Le porteur est hors de tout intérieur. */
   pleinAir: boolean;
-  /** L'objet est identifié et son porteur peut parler. */
+  /** Le groupe connaît le mot de l'objet et son porteur peut parler. */
   motPrononce: boolean;
   /** Les jours pleins de respect des exigences du dieu `dieu`. */
   joursDeRespect: (dieu: string) => number;
@@ -1567,7 +1567,7 @@ const idDe = (v: Record<string, unknown>): string => (typeof v.id === 'string' ?
 
 /**
  * Les RACINES de Flow authoré d'une scène, dans l'ordre du document : déclencheurs, actions d'entité
- * (`usable.actions`), choix de dialogue, `onVictory` de rencontre. Une racine absente n'est pas rendue.
+ * (`usable.actions`), choix de dialogue, `onVictory` et évènements de Round (`auRound`) de rencontre. Une racine absente n'est pas rendue.
  * Tolère un document brut (avant `normalizeScene`, collections optionnelles) ; la FORME de chaque
  * `flow` rendu n'est pas vérifiée. Les Flows PORTÉS par une feuille sont ceux de `carriedFlows`. PURE.
  */
@@ -1590,7 +1590,10 @@ export function racinesDeFlow(scene: unknown): RacineDeFlow[] {
       ),
     ),
   );
-  listeDe(sc.encounters).forEach((e, i) => pousse(objetDe(e).onVictory, ['encounters', i, 'onVictory'], 'encounter', idDe(objetDe(e))));
+  listeDe(sc.encounters).forEach((e, i) => {
+    pousse(objetDe(e).onVictory, ['encounters', i, 'onVictory'], 'encounter', idDe(objetDe(e)));
+    listeDe(objetDe(e).auRound).forEach((x, j) => pousse(objetDe(x).flow, ['encounters', i, 'auRound', j, 'flow'], 'encounter', idDe(objetDe(e))));
+  });
   return out;
 }
 /** La branche `flow` d'un Test que les héros `participants` ont jeté, chaque feuille `on:'participants'` cuite en une

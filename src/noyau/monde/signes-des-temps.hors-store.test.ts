@@ -107,7 +107,7 @@ describe.each(['4e', '5e'] as const)('Les signes des temps, %s', (coeur) => {
       const { battle, scene } = banc.getState();
       banc.setState({ scene: { ...scene!, metresPerTile: 1 }, battle: { ...battle!, combatants: [musicien, ...autres], log: [] }, pendingCascade: null, suspendedCascades: [], pendingLogQueue: [] });
       banc.getState().ensemencerLeTirage(2);
-      fireRoundStartTriggers(banc.getState, banc.setState, () => {});
+      fireRoundStartTriggers(banc.getState, banc.setState, () => {}, 1);
       for (let n = 0; n < 20 && banc.getState().pendingCascade?.participants.length; n++) avanceEtapeCascade(banc.getState, () => de);
       return banc.getState().battle!.combatants.map((c) => [c.id, stacks(c, 'assourdi', cat)]);
     };

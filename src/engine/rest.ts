@@ -16,7 +16,7 @@
  * restent dans ce module (pur) car il réconcilie les États DÉRIVÉS des passifs de maladie (`syncDerivedConditions`), ce qui
  * importe `conditions` — interdit dans `disease.ts` (cycle d'import via characteristics).
  */
-import { CATEGORY_BY_SOURCE_KIND, Combatant, UpkeepDeferTest, type Difficulty } from './types';
+import { effectRef, Combatant, UpkeepDeferTest, type Difficulty } from './types';
 import type { IssueDeTest } from './issueDeTest';
 import { effectiveChar, bonus } from './characteristics';
 import { type TestDesigne } from './skills';
@@ -63,7 +63,7 @@ import { applyHealWounds, cappedHealAmount, guerisonReservee, soinBloqueAZero } 
 import { guerisonEnPlus } from './combatFeatures/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { refLabel } from '../data/schemas/catalogue/libelles';
+import { libelleDeLaCible, refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { nomDe } from './nom';
@@ -126,7 +126,7 @@ export function vivreLesMaladiesDeLaFiche(
     const noeud = garanti(entreeDe('symptoms', fin.symptome, cat)?.aLaFin, fin.symptome, 'Test à la fin du symptôme');
     defer({
       kind: 'maladie-fin-de-symptome',
-      label: t('step.sujetPrecision', { sujet: refLabel('symptoms', { id: fin.symptome }, undefined, cat), precision: refLabel(CATEGORY_BY_SOURCE_KIND[fin.source.kind], { id: fin.source.id }, undefined, cat) }),
+      label: t('step.sujetPrecision', { sujet: refLabel('symptoms', { id: fin.symptome }, undefined, cat), precision: libelleDeLaCible(effectRef({ source: fin.source })!, cat) }),
       test: idsDuNoeud(noeud, cat),
       difficulty: noeud.test.difficulty,
       meta: { source: fin.source, symptom: fin.symptome },

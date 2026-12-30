@@ -1,8 +1,9 @@
-import { CATEGORY_BY_SOURCE_KIND, type EffectSource } from '../../../engine/types';
+import type { CibleEnVue } from '../../../engine/ruleRefs';
+import { effectRef, type EffectSource } from '../../../engine/types';
 import type { IdsParEspace } from '../_ids.generated';
 import type { Catalogue } from './catalogue';
 import { enjeuParle, texteDeLEnjeu, type StakeDataset, type StakeKey } from './enjeux';
-import { entreeDuCodex } from './libelles';
+import { cibleEnVue, entreeDuCodex, libelleDeLaCible } from './libelles';
 
 /** Coordonnée de l'enjeu et valeurs calculées par l'étape. */
 export interface CatalogStake {
@@ -35,17 +36,21 @@ export function combatStakeRef(
   return stakeRef('combat', id, opts, cat);
 }
 
+/** L'enjeu d'agir malgré un effet de source `source`, dont la fiche dit la règle. LDB 71 l.35 */
+export function enjeuDAgirMalgre(source: EffectSource | undefined, cat: Catalogue): CatalogStake {
+  const fiche = cibleEnVue(effectRef({ source }));
+  return combatStakeRef('agir-malgre-effet', fiche && { entryId: fiche.id, entryCategory: fiche.category }, cat);
+}
+
 /** Un Enjeu dérivé garde l'identité de l'entité qui exige le Test. */
 export interface DerivedStake {
   from: EffectSource;
 }
 
-/** Le libellé et la catégorie Codex du porteur d'un Enjeu, sous le catalogue de la partie. */
-export function porteurDEnjeu(from: EffectSource, cat: Catalogue): { category: string; label: string } | undefined {
-  const category = CATEGORY_BY_SOURCE_KIND[from.kind];
-  if (!category) return undefined;
-  const entree = entreeDuCodex(category, from.id, cat);
-  return entree && { category, label: entree.label };
+/** Le nom et la fiche que montre le porteur d'un Enjeu, sous le catalogue de la partie ; `undefined` sans fiche. */
+export function porteurDEnjeu(from: EffectSource, cat: Catalogue): { fiche: CibleEnVue; label: string } | undefined {
+  const cible = effectRef({ source: from });
+  return cible && entreeDuCodex(cible.category, cible.id, cat) && { fiche: cibleEnVue(cible), label: libelleDeLaCible(cible, cat) };
 }
 
 /** Un enjeu dérivé parle quand son porteur existe dans le catalogue qui juge le jet. */
@@ -56,5 +61,5 @@ export function enjeuParleSousCatalogue(stake: Parameters<typeof enjeuParle>[0] 
 /** L'Enjeu dérivé de l'entité `from`, que porte une fiche sous `cat`. */
 export function derivedStake(from: EffectSource, cat: Catalogue): DerivedStake {
   if (!porteurDEnjeu(from, cat)) throw new Error(`derivedStake('${from.kind}/${from.id}') : aucune fiche — une surface qui LANCE dit ce qu'elle met en jeu`);
-  return { from: { kind: from.kind, id: from.id } };
+  return { from: { kind: from.kind, id: from.id, ...(from.tue ? { tue: true } : {}) } };
 }

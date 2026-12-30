@@ -42,7 +42,9 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { synchroniserLesEtatsNavals } from '../../engine/shipCritical';
 import { tenirLesBetesDuNavire } from '../navireOps';
 import { brulerHorsDuRound, eteindreLeFeu, fixerLUsureDuMateriel } from '../incendieDeCoque';
-import { faireEntrerLesRenforts, resolveShipUnits } from '../shipCrew';
+import { monterLesVagues, resolveShipUnits } from '../shipCrew';
+import { faireEntrerLaReserve, SANS_RENFORT, type RenfortsEntres } from '../entreeDesHeros';
+import { accueillirLesRenforts } from './entreeEnLice';
 import { beginShipwreck } from '../shipwreck';
 import { isInanimate } from '../../engine/structures';
 import {
@@ -118,7 +120,7 @@ import { moveEnv } from '../monde/combatGeometry';
 import { garderLesFichesDesPnj, removeEntities } from '../combatPlacement';
 import { releaseSeat, releaseUnavailableSeats } from '../monde/seating';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { applyEffects, echoirLesReconstitutions } from '../effets/effets';
+import { applyEffects, EFFECT_HANDLERS, echoirLesReconstitutions } from '../effets/effets';
 import { gearFromEffects, butinDesVaincus, vaincusADepouiller, verserLesBourses, avantLesPertes, pertesDuCombat } from '../effets/butin';
 import { drainPendingLog } from '../effets/journal';
 import { cloturer, comptePorteursDeSuite } from '../effets/suites';
@@ -996,9 +998,14 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   if (accorderLOrdreDesAppareils(get, set)) balaye = true;
   // Les renforts, puis les navires comme UNITÉS (MDG 13-14) : une coque COULÉE emporte son équipage par-dessus bord, une coque sans équipage en
   // état est PRISE et sort du combat. La réserve d'abordage d'une coque monte AVANT qu'elle soit déclarée prise. MDG 15 l.141, l.147
-  const balayerLesNavires = (b: BattleState): EntreeDuJournal[] =>
-    [...(scene ? faireEntrerLesRenforts(get, b, scene) : []), ...resolveShipUnits(b.combatants, get().catalogue)];
-  verser(balayerLesNavires(battle));
+  const balayerLesNavires = (b: BattleState): RenfortsEntres => {
+    const vagues = scene ? monterLesVagues(get(), b, scene) : SANS_RENFORT;
+    const reserve = b.round >= (b.scenario?.reserve?.auRound ?? Infinity) ? faireEntrerLaReserve(get, b) : SANS_RENFORT;
+    const journal = [...vagues.journal, ...reserve.journal, ...resolveShipUnits(b.combatants, get().catalogue)];
+    return { entrants: [...vagues.entrants, ...reserve.entrants], journal };
+  };
+  const renforts = balayerLesNavires(battle);
+  verser(renforts.journal);
   // Reddition à seuil de dommage (#215) : une cible sous le seuil de son objectif `woundsThreshold` sort du combat.
   verser(resolveSurrenderThreshold(battle, battle.victoryCondition, get().catalogue));
   // Les lignes de grappin rompues, et l'échappée. MSRC 14 l.161
@@ -1008,14 +1015,16 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
     set({ battle: { ...battle } });
     bus.emit(EVT.SCENE_DIRTY);
   }
+  accueillirLesRenforts(get, set, renforts.entrants);
   // La déroute des bandes, sur les pertes de toute voie, AVANT le calcul de victoire. MSRC 14 l.163-165 ; AU1 10 l.387
-  const enFuite = peserLesBandes(get, set, battle);
+  const enFuite = peserLesBandes(get, set, get().battle!);
   if (enFuite.length) {
     const b = get().battle!;
     // MDG 13 l.419 ; MDG 15 l.141, l.147 ; MSRC 14 l.163-165
     const navires = balayerLesNavires(b);
-    journaliser(get, set, [], 'information', { extra: [...evLines(enFuite, 'fuite'), ...evLines(navires, 'detail')] });
+    journaliser(get, set, [], 'information', { extra: [...evLines(enFuite, 'fuite'), ...evLines([...navires.journal], 'detail')] });
     bus.emit(EVT.SCENE_DIRTY);
+    accueillirLesRenforts(get, set, navires.entrants);
   }
   acheverLesEffetsSansEtat(get, set);
   // #5347 : chaque mise hors de combat de la résolution, ses balayages compris, AVANT le calcul de victoire.
@@ -1140,12 +1149,11 @@ export function finishVictory(get: Get, set: SetFn): void {
   // #9 : on sépare les effets onVictory. Récompenses/flags/journal s'appliquent MAINTENANT (pour peupler
   // l'écran) ; ceux qui CHANGENT le contexte (téléport/dialogue/combat) sont DIFFÉRÉS à la sortie de la
   // victoire — sinon le téléport masque l'écran de victoire (cas de l'arène).
-  const CONTEXT = new Set(['transition', 'transitionBack', 'startDialogue', 'startCombat']);
   // onVictory est un Flow (UN format avec triggers/dialogues) — on l'APLATIT ici (les `si` résolus contre
-  // l'état courant) pour garder la partition CONTEXT/immédiat + la mesure de récompense sur la séquence plate.
+  // l'état courant) pour garder la partition différé/immédiat + la mesure de récompense sur la séquence plate.
   const all = battle.onVictory ? flattenFlow(battle.onVictory, condCtx(get)) : [];
   // Une série d'attaques subies s'ouvre hors bataille (`rencontreEngagee`) : sa feuille part avec la sortie. #5663
-  const differe = (e: Effect): boolean => CONTEXT.has(e.type) || (e.type === 'ops' && e.ops.some(estOpDAttaquesSubies));
+  const differe = (e: Effect): boolean => !!EFFECT_HANDLERS[e.type].horsDuCombat || e.type === 'startCombat' || (e.type === 'ops' && e.ops.some(estOpDAttaquesSubies));
   const deferred = all.filter(differe);
   // L'ÉQUIPEMENT (giveTrapping sans heroId) devient du butin ATTRIBUABLE sur l'écran (qualités
   // conservées) — même brique que la fenêtre de loot (gearFromEffects). Un giveTrapping ciblé (heroId

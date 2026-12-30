@@ -9,6 +9,7 @@
 import type { RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
+import { coursDuProchain } from './coursDesBiens';
 import { AVAILABILITIES, type Combatant } from '../engine/types';
 import type { Money } from '../engine/money';
 import { isShieldTrapping } from '../engine/items/arme';
@@ -22,7 +23,6 @@ import {
   betesDuRayon,
   ficheDeLArticle,
   contexteDAchat,
-  coursDuProchain,
   devisDeVente,
   devisDuPanier,
   dressagesReconnus,

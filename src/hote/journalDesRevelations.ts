@@ -7,6 +7,7 @@ import {
   formatImperial,
   jourImperial,
   libelleDeTalent,
+  libelleDeLaCible,
   refLabel,
   toDate,
   type FaitRevele,
@@ -34,7 +35,7 @@ function texteDeLIntention(nom: string, i: IntentionRevelee): string {
 
 /** La cause d'une mort. */
 export function texteDeLaCause({ genre, auteur, source }: NonNullable<MortRevelee['cause']>): string {
-  const nom = source && refLabel(source.category, { id: source.id });
+  const nom = source && libelleDeLaCible(source);
   if (genre === 'coup' && auteur) return t('instructionDestinee.coupAuteur', { auteur });
   if (genre === 'maladie') return t('instructionDestinee.maladie', { nom: nom ?? '' });
   return genre === 'effet' && nom ? t('instructionDestinee.effetSource', { nom }) : t(`instructionDestinee.${genre}`);
@@ -42,7 +43,7 @@ export function texteDeLaCause({ genre, auteur, source }: NonNullable<MortRevele
 
 /** Ce qui se dit d'une mort : l'espèce du mort, la cause et la date. ADE II 02 l.826 ; VDM 09 l.464 */
 const texteDeLaMort = ({ espece, cause, a }: MortRevelee): string => [
-  espece && refLabel(espece.category, { id: espece.id }), cause && t('journal.revelation.mort.cause', { cause: texteDeLaCause(cause) }), a !== undefined && t('journal.revelation.mort.date', { date: jourImperial(toDate(a)) }),
+  espece && libelleDeLaCible(espece), cause && t('journal.revelation.mort.cause', { cause: texteDeLaCause(cause) }), a !== undefined && t('journal.revelation.mort.date', { date: jourImperial(toDate(a)) }),
 ].filter(Boolean).join(', ') || t('journal.revelation.mort.muette');
 
 /** Les noms des entrées `ids` de la catégorie `category`. */

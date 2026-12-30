@@ -134,7 +134,7 @@ import {
 import { rabaisserLaFaveur } from './favorFlow';
 import { refDeLieuDe, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { refLabel } from '../data/schemas/catalogue/libelles';
+import { libelleDeLaCible, refLabel } from '../data/schemas/catalogue/libelles';
 import { avancerLaPiste } from './chasse';
 import { jouerLaRangee } from './rangeesDeTable';
 import { amenager } from './amenagements';
@@ -382,7 +382,7 @@ const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
       const heroId = voyageurVise(ctx, o);
       const bete = garanti(beteEnFuite(get(), heroId), o.op, 'bête en fuite');
       const { cause } = garanti(trajetDuPorteur(get(), heroId)?.montureEnFuite, o.op, 'bête en fuite');
-      const applique = detruireLaPossession(get, set, bete.uid, { libelle: refLabel(cause.category, { id: cause.id }, undefined, catalogueDu(get())) });
+      const applique = detruireLaPossession(get, set, bete.uid, { libelle: libelleDeLaCible(cause, catalogueDu(get())) });
       ecrireLaBeteEnFuite(get, set, heroId, undefined);
       return applique;
     },

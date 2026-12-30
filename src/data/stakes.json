@@ -3090,7 +3090,7 @@
     "type": "stakes",
     "label": "Évaluation",
     "cascade": "flux",
-    "template": "Réussi : la valeur de l’objet est estimée à ±10 % et ses qualités cachées sont révélées.",
+    "template": "Réussi : la valeur de l’objet est estimée à ±10 % et ses qualités de fabrication sont révélées.",
     "form": "descripteur",
     "rule": {
       "id": "evaluation",

@@ -167,6 +167,8 @@ export interface EncounterSpec {
   members?: EncounterMember[];
   surprise?: 'groupe' | 'ennemis';
   onVictory?: FlowDeScene;
+  /** Cf. `EncounterDef.auRound`. */
+  auRound?: EncounterDef['auRound'];
   /** Rencontre invisible en exploration jusqu'au combat (embuscade visuelle) — pose `combat.hiddenUntilCombat`
    *  sur les entités enrôlées via `enemies`. Défaut false (visibles, RAW). */
   hidden?: boolean;

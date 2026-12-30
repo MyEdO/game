@@ -56,6 +56,9 @@ export interface EffectHandler<T extends Effect = Effect> {
   refusDOuverture(e: T, s: Jeu & Partial<CatalogueDeLaPartie>, porteurId?: string): RaisonDuRefus | null;
   /** Refusé, il refuse le Flow entier dont il est une étape (`refusDOuvrirLeFlow`) : ce que le Flow raconte tient à lui. */
   tientLeFlow?: true;
+  /** Il ne se joue pas pendant un combat : la victoire le garde pour sa sortie (`finishVictory`), et `validateScene` le refuse à
+   *  un Flow que le combat joue. MyEdO/game#5211 */
+  horsDuCombat?: true;
   /** Le dialogue de la scène que cet effet OUVRE — `validateScene` avertit d'un dialogue qu'aucun
    *  ouvreur ne cite. Absent = l'effet n'en ouvre aucun. */
   ouvreDialogue?(e: T): string;

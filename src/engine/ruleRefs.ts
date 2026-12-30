@@ -17,7 +17,15 @@ import type { RenvoiCodex, RenvoiCodexSansEspace } from '../data/schemas/grammai
 export interface CodexTarget {
   category: string;
   id: string;
+  /** Le groupe ignore que c'est elle qui joue : l'affichage la tait (`cibleEnVue`, `libelleDeLaCible`). ADE II 04 l.41-52 */
+  tue?: true;
 }
+
+/** La cible que montre l'affichage (`cibleEnVue`), dont rien n'est tu : une `CodexTarget` n'en est pas une. */
+export type CibleEnVue = Omit<CodexTarget, 'tue'> & { tue?: never };
+
+/** La source ou la cible `ref`, que l'affichage tait quand `tu`. */
+export const tuSi = <R extends object>(tu: boolean, ref: R): R & { tue?: true } => (tu ? { ...ref, tue: true } : ref);
 
 /**
  * Provenance STRUCTURÉE d'un modificateur : QUI l'octroie, en identité stable.
@@ -107,6 +115,7 @@ export type RuleId =
   | 'navigation-chavirage'
   | 'apprentissage-particulier'
   | 'plan-de-l-invention'
+  | 'propriete-inconnue'
   /** Modificateurs d'exposition aux maladies transmises par l'eau (`MSRC 16`). */
   | 'exposition-hydrique'
   /** Précipitations de la Mer des Griffes, qui modulent les Tests en mer (`MDG 13`). */
@@ -280,7 +289,7 @@ export type TestDe<R extends RegleATest> = (typeof TESTS_DE_REGLE)[R][number];
  *  consomment (`RULE_REF.charger`), l'affichage la résout en chip cliquable — jamais un
  *  `{category, id}` recopié au site de push. Chaque renvoi est typé par l'espace de sa catégorie
  *  (`RenvoiCodex`) : un id hors catalogue ne compile pas. */
-export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CodexTarget> = gelerLaConstante({
+export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CibleEnVue> = gelerLaConstante({
   'combat-deux-armes': { category: 'regles', id: 'combat-deux-armes' },
   charger: { category: 'regles', id: 'charger' },
   'sombre-pacte': { category: 'regles', id: 'sombre-pacte' },
@@ -301,6 +310,7 @@ export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CodexTarget> = gel
   'navigation-chavirage': { category: 'regles', id: 'navigation-chavirage' },
   'apprentissage-particulier': { category: 'activities', id: 'learn' },
   'plan-de-l-invention': { category: 'activities', id: 'invention-5e' },
+  'propriete-inconnue': { category: 'activities', id: 'identify' },
   'exposition-hydrique': { category: 'regles', id: 'exposition-hydrique' },
   'meteo-maritime': { category: 'seaWeather', id: 'seaWeather' },
   'navigation-maritime': { category: 'seaNavigation', id: 'seaNavigation' },
