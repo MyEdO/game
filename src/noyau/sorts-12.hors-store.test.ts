@@ -246,7 +246,7 @@ describe('Lumière, Mort et Ombres', () => {
   it.each([true, false])('Destrier d’ombre, en combat %s : ses Traits lui viennent dès sa venue', (enCombat) => {
     const b = ouvrir('5e', enCombat ? [mage(), loin()] : [mage()], enCombat);
     lancer(b, 'destrier-d-ombre');
-    const corps = enCombat ? invoque(b, 'cheval') : b.getState().fichesDesPnj.find(({ fiche }) => fiche.creatureId === 'cheval')?.fiche;
+    const corps = enCombat ? invoque(b, 'cheval') : [...b.getState().pnjsHeberges, ...b.getState().fichesDesPnj].find(({ fiche }) => fiche.creatureId === 'cheval')?.fiche;
     expect(JSON.stringify(corps?.activeEffects ?? [])).toContain('"id":"ethere"');
   });
   it('Miasme mystifiant se dissipe sans sonner', () => {
