@@ -17,7 +17,7 @@ describe('provenance des documents de données', () => {
 
       'arcane-phenomena', 'crew-test-types', 'disponibilite', 'land-cargo',
       'mass-battle', 'naval-progression', 'river-perils', 'sea-cargo', 'sea-events',
-      'sea-navigation', 'sea-perils', 'sea-weather', 'ship-construction', 'weather',
+      'sea-navigation', 'sea-perils', 'ship-construction', 'weather',
     ]);
     expect(Object.keys(SANS_LIVRE_DEFINITIF).sort()).toEqual([
       'actions', 'ambiance', 'apparences', 'books', 'buildings', 'calendarPhases',

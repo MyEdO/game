@@ -368,7 +368,7 @@ function etapesDuVent(get: Get): BuiltCascadeStep[] {
   const { windTickThreshold, windTicksPerDay } = navigationFluviale(catalogue);
   const steps: BuiltCascadeStep[] = [];
   if (travelPlan?.river?.windForce === undefined) {
-    for (const [id, label] of [[FORCE_DU_VENT, t('step.seaWeather.vent')], [DIRECTION_DU_VENT, t('step.windDirection')]] as const) {
+    for (const [id, label] of [[FORCE_DU_VENT, t('step.ciel.vent')], [DIRECTION_DU_VENT, t('step.windDirection')]] as const) {
       pousseSi(steps, tableStep({ id, kind: id, worldOwner: true, icon: 'nautique/vent', label, table: { tableId: id }, stake: stakeRef('voyage', VENT_DU_FLEUVE, undefined, catalogue) }));
     }
   } else steps.push(etapeDuVentVariable(windTickThreshold, windTicksPerDay));
@@ -384,7 +384,7 @@ const tablesDuVent = memoParIdentite((cat: Catalogue) => {
     label, die, rows: entries.map(({ id, min, max }) => ({ id, min, max })), lines: (de) => [dataLabel(findTableEntry(entries, de).label)],
   });
   return new Map([
-    [FORCE_DU_VENT, table(t('step.seaWeather.vent'), deDeLaTableTiree(windForces), windForces.entries)],
+    [FORCE_DU_VENT, table(t('step.ciel.vent'), deDeLaTableTiree(windForces), windForces.entries)],
     [DIRECTION_DU_VENT, table(t('step.windDirection'), deDeLaTableTiree(windDirections), windDirections.entries)],
   ]);
 });

@@ -26,7 +26,7 @@ import { refusPersonneNePeutTenter } from '../engine/skills';
 import { entreeDeRefus } from '../engine/journal';
 import { humanizeRefus } from './codex/refus';
 import { progressionMovement } from '../engine/shipNavigation';
-import { windEffect } from '../engine/seaWeather';
+import { windEffect } from '../engine/navigationAuVent';
 import type { TravelPlan } from './travelFlow';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, NavalTraitRef, ShipPoste } from '../engine/types';

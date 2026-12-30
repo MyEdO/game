@@ -23,7 +23,7 @@ import { prochaineAubeDuCamp } from './entretien/journee';
 import { runDailyUpkeep } from './upkeep';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { isWeatherWarded } from '../engine/exposure';
-import { temperatureDef, weatherCondition } from '../engine/travelStages';
+import { degreDuCiel, temperatureDuCiel } from '../engine/ciel';
 import { DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import { meteoDuLieu } from './meteoDuLieu';
 import { tenirLExpositionDesEtapes } from './voyageursDuTrajet';
@@ -276,9 +276,8 @@ type EcheanceDExposition = Extract<Cloture, { verbe: 'poursuivreLAttente' }>['ec
 function pasDeLAttente(get: Get, minutes: number): { duree: number; echeance?: EcheanceDExposition } {
   const s = get();
   if (s.travelPlan) return { duree: minutes };
-  const { temps } = meteoDuLieu(s);
-  const id = temps && weatherCondition(temps, s.catalogue).temperature?.id;
-  const def = id && temperatureDef(id, s.catalogue);
+  const id = temperatureDuCiel(meteoDuLieu(s), s.catalogue);
+  const def = id && degreDuCiel('temperature', id, s.catalogue);
   // CRB 038 l.13+31. Même à l'abri, laisser la validation de la Faim ou de la Soif
   // exposer une plaie pour le jour suivant avant d'en préparer la clôture.
   const borne = momentDeLaRecuperation(s.catalogue) === 'finDuJour'

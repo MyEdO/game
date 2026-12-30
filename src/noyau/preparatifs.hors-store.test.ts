@@ -7,7 +7,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { CARTE_DE_FIXTURE, LIVRE_DE_LA_CARTE, ORIENTATION_A_LA_CARTE, saisonsDuCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
+import { CARTE_DE_FIXTURE, LIVRE_DE_LA_CARTE, ORIENTATION_A_LA_CARTE, meteoAuCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import { catalogueSousLesTempsDeTest } from './meteoDuLieu.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { LIVRE_D_EXPOSITION } from '../engine/expositionDeTest.testkit';
@@ -52,7 +52,7 @@ beforeEach(() => {
     } as never],
     'regles.json': [...(livre['regles.json'] ?? []).filter((r) => r.id !== 'exposition'), ...LIVRE_D_EXPOSITION['regles.json'].map(({ variants: [{ rangees }], ...r }) => ({ ...r, rangees }))],
     'profils-de-voyage.json': [...livre['profils-de-voyage.json']!, LIVRE_DE_LA_CARTE.profil],
-    'weather.json': { ...meteo, saisons: saisonsDuCalendrierDeFixture([{ min: 1, max: null, weather: { id: 'neige' } }]) },
+    'weather.json': meteoAuCalendrierDeFixture(meteo, [{ min: 1, max: null, temps: { id: 'neige' } }]),
   }, { regles: regles ?? {} });
   (banc.setState as (patch: object) => void)({ catalogue });
   banc.setState({ party: [heros('a'), heros('b')], worldMap: carte(), gameTime: 0 });

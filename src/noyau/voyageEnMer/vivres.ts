@@ -4,7 +4,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel as refLabelDuCatalogue } from '../../data/schemas/catalogue/libelles';
 import { dayIndex } from '../../engine/clock';
-import { windForces } from '../../engine/seaWeather';
+import { windForces } from '../../engine/navigationAuVent';
 import { groupsFor } from '../../engine/groups';
 import { diseaseDefs, maladieDeclaree, difficulteDeContraction } from '../../engine/disease';
 import { expositionDue } from '../../engine/expositionDeMaladie';

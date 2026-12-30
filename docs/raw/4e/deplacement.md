@@ -1156,7 +1156,7 @@ résultat au-delà de 100 donne la météo la plus rude de la saison.
 | **Blizzard** | Visibilité ≈ 0 ; max marche ; armes à distance inutiles ; Test **Résistance Intermédiaire (+0)** ou *Exténué*. |
 
 > **§ Écarts / état de câblage (#341).** Les effets ci-dessus vivent en DONNÉE (`weather.json`
-> `conditions`, mêmes formes que `sea-weather.json`). **Câblé :** modificateur météo des Activités
+> `conditions`, lus par `src/engine/ciel.ts`, comme ceux des axes de la mer). **Câblé :** modificateur météo des Activités
 > (`ActivityDef.weatherMod`, plus d'`id` en dur) ; « conditions du jour » en COMBAT ouvert pendant une
 > journée de voyage — le tir encaisse la pénalité de temps (Pluie −10 / Pluie diluvienne −20), la poudre
 > exposée meurt, le Blizzard rend le tir impossible, et le Corps à corps (Test de CC) encaisse le −10
@@ -1533,8 +1533,8 @@ saison), [Voyage à pied](#voyage-à-pied) (durée en jours), [`catalogue-divers
 | `src/engine/mountTravel.ts` | Montures en voyage (EDOC 4, règle optionnelle `voyage-allures`) : profils/allures en donnée (`src/data/montures.json`), vitesse M × 1,5/2,5/3 km/h (l.140), endurance des allures 12 h / BE / ½ BE (l.142-144), heures de sur-endurance comptées sur le jour (`heuresDeSurEndurance`, l.146) et séquelles des Incidents de monte, qui s'ajoutent (`lignesDesSequelles`, `lameLedCapKmh`, `sequellesPrisesAForcer`, et `interditsDesSequelles` de `src/engine/travelTables.ts`, l.157-174). Bêtes de trait : profil de route (`profilDeRoute`), charge portée et tirée (`attelageCharge`), Mouvement et vitesse de l'attelage (`mouvementDeLAttelage`, `vitesseDeLAttelage`). |
 | `src/noyau/attelage.ts` | L'attelage d'un véhicule possédé ou d'un passage payé : bêtes attelées (`betesAttelees`), charge (`chargerLAttelage`), traction (`tractionDe`), refus de rouler (`refusDeRouler`), véhicule qui prend une route (`vehiculeSurLaRoute`), attelage du trajet en cours (`attelageDuTrajet`). |
 | `src/noyau/journeeEnSelle.ts` | La journée des bêtes en selle ou à l'attelage possédé au-delà de l'endurance, en étapes (`rythmeEnSelle*`) : par heure de trop, un État Exténué de la bête et son Test de Résistance (l.146) ; échec → second Exténué et tirage des Incidents de monte (l.148-174), Test de Chevaucher du cavalier ou chute, hors d'un attelage ; plus d'États Exténué que le BE → effondrement et dernier Test sans modificateur (l.146). Le prix de la bête forcée ou chargée malgré ses séquelles (`payerLePrixDuJour`) et l'Étape qu'elle ajoute au trajet (`etapeDesBetesMenees`, l.159). |
-| `src/engine/travelStages.ts` | Système par Étapes EDOC : `stageCount` (base de la route `MapRoute.etapes`, sinon règle maison `voyage-etapes-km-par-etape` bornée à 4 ; bonus de la règle `voyage-etapes-supplementaires`, au nombre de `voyage-etapes-supplementaires-nombre` ; puis les modificateurs du profil de voyage de la route, `profilDeVoyageDeLaRoute`), météo (`weatherRanges`), `forageYield`, saisons (calendrier impérial). EFFETS météo en DONNÉE (`weather.json` `conditions` ; l'équipement qui protège d'une température, EDOC 08 l.90, sur `weather.json › temperatures[].equipement`, lu par la fabrique du Test d'Exposition `exposureWaveBand` sur la route d'Étape) : `WeatherCondition`, `weatherAttackLine`, `weatherRangedUseless`, `weatherPowderUseless`, `weatherMovementWalkOnly`, l'épreuve de traversée (`WeatherCondition.epreuve`, un Flow que joue l'étape `etapeEpreuve`), `weatherVisibiliteM`, `weatherLightningNervous`. Le modificateur météo par Activité est désormais DONNÉE (`ActivityDef.weatherMod`). |
-| `src/engine/weatherTestMod.ts` | Canal unique des Tests physiques sous la météo (`weatherTestMods`, EDOC 8 l.82) ; le calcul brut y est privé (#2724). |
+| `src/engine/travelStages.ts` | Système par Étapes EDOC : `stageCount` (base de la route `MapRoute.etapes`, sinon règle maison `voyage-etapes-km-par-etape` bornée à 4 ; bonus de la règle `voyage-etapes-supplementaires`, au nombre de `voyage-etapes-supplementaires-nombre` ; puis les modificateurs du profil de voyage de la route, `profilDeVoyageDeLaRoute`), table de météo du trajet (`saisonDuProfil`), `forageYield`, saisons (calendrier impérial). EFFETS météo en DONNÉE (`weather.json` `conditions` ; l'équipement qui protège d'une température, EDOC 08 l.90, sur `weather.json › temperatures[].equipement`, lu par la fabrique du Test d'Exposition `exposureWaveBand` sur la route d'Étape) : `weatherRangedUseless`, `weatherPowderUseless`, `weatherMovementWalkOnly`, l'épreuve de traversée (`conditions[].epreuve`, un Flow que joue l'étape `etapeEpreuve`), `weatherVisibiliteM`, `weatherLightningNervous`. Le modificateur météo par Activité est désormais DONNÉE (`ActivityDef.weatherMod`). |
+| `src/engine/ciel.ts` | Le ciel, un seul lecteur pour la terre et la mer (#6655) : tirage des tables, axe par axe (`rangeesDuCiel`, `degreTire`, EDOC 8 l.52-59 ; MDG 13 l.164-182), lignes « Météo : … » des Tests (`lignesDuCiel`, EDOC 8 l.82 ; MDG 13 l.185-200) et des attaques (`ligneDAttaqueDuCiel`), visibilité (`lignesDeVisibilite`, MDG 13 l.226-242), sévérité d'Exposition (`severiteDExposition`). |
 | `src/engine/provisions.ts` | Faim (LDB 18 l.337-343) : consommation/jour, Test Résistance, malus, Brouet. |
 | `src/engine/encumbrance.ts` | `effectiveMovement(c)` (M après pénalités Enc), `encumbrancePenalties()` (tiers + travelFatigue). |
 | `src/noyau/travelFlow.ts` | Verdict unique d'un trajet du groupe ou d'une compagnie du tour (`refusDuTrajet`) et son devis (`devisDeTrajet`) : passage payé par passager, à sa part du passage contre travail (`partsDuPassage`, LDB 51 l.172, règle `passage-contre-travail`). Voyage jour par jour, `TravelPlan` + reprise, `TravelRecap`, cascade influençable de marche forcée, sous-système Étapes optionnel (`etapesDuJour` : chaque Étape s'ouvre et se clôt sur sa part du trajet) ; attelage forcé au pas de course (étapes `rythmeForceATerre*` : Test de Conduite d'attelage par km, Test de Résistance de chaque bête de `attelageDuTrajet`, Échec Stupéfiant → tirage des Problèmes de véhicule, `vehicleOps` et `victimes`, jouées par `src/noyau/problemeDeVehicule.ts`). |
@@ -1966,24 +1966,22 @@ Lancer 1d10 pour chaque aspect (Précipitations, Température, Visibilité, Vent
 
 **Quand il change.** À l'aube, à midi, au crépuscule et à minuit, lance 1d10. Sur 1, il monte ou baisse d'un cran, une chance sur deux. (MDG 13 l.271)
 
-| À la voile | Vent arrière | Vent de côté | Vent de face |
+| Force du vent | Vent arrière | Vent latéral | Vent de face |
 |---|---|---|---|
-| Calme plat | Encalminé | Encalminé | Encalminé |
-| Légère brise | – | – | −10 % |
-| Brise fraîche | +10 % | virer de bord : +10 % | −25 % |
-| Modéré | +25 % | virer de bord : +25 % | −50 % |
-| Violent | +25 % | affaler les voiles | affaler les voiles |
-| Tempête | affaler les voiles | affaler les voiles | affaler les voiles |
+| Calme plat | = | = | = |
+| Légère brise | = | = | = |
+| Brise fraîche | = | = | = |
+| Vent modéré | = | = | = |
+| Vent violent | = | = | = |
+| Violente tempête | = | = | = |
 
-(MDG 13 l.277-285)
-
-**Sans voile.** Rien jusqu'à la brise fraîche. Vent modéré : −10 % de face. Vent violent : +10 % vent arrière, −5 % de côté, −25 % de face. (MDG 13 l.273, MDG 13 l.281-284)
+(MDG 13 l.273, MDG 13 l.277-285)
 
 **Ces pourcentages** changent le Mouvement ou la distance, avant tout autre modificateur. (MDG 13 l.273)
 
 - **Encalminé** : la voile ne sert plus. Le courant emporte le navire, le plus souvent à 1 de Mouvement. Une barque peut le remorquer, à 1 de Mouvement et −4 DR en Manœuvre. (MDG 13 l.297, MDG 13 l.299)
-- **Virer de bord** : Test de Navigation (+0). Raté : pas de bonus. (MDG 13 l.303)
-- **Affaler les voiles** : Test de Navigation (+0). Raté : une Blessure Critique au gréement. Ensuite, jette l'ancre, ou le vent pousse le navire au quart de sa vitesse. (MDG 13 l.291, MDG 13 l.293)
+- **Virement de bord** : Test de Navigation (+0). Raté : pas de bonus. (MDG 13 l.303)
+- **Voiles à affaler** : Test de Navigation (+0). Raté : une Blessure Critique au gréement. Ensuite, jette l'ancre, ou le vent pousse le navire au quart de sa vitesse. (MDG 13 l.291, MDG 13 l.293)
 
 ### Preuves
 
