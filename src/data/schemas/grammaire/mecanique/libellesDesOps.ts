@@ -194,6 +194,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   mandat: 'Rechercher contre une prime',
   pister: 'Avancer la piste d’un recherché caché',
   alliePerdu: 'Allié disparu',
+  rumeur: 'Rumeur entendue',
   leverDesCompagnies: 'Lever des compagnies d’une faction',
   rangeeDeTable: 'Rangée d’une table lue par une valeur',
   payerEnObjets: 'Payer en objets (groupe)',

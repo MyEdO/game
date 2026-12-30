@@ -151,7 +151,7 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
       }),
       travelPlan: {
         routeId: route.id, fromPlaceId: lieuDeTest(route.a.id), toPlaceId: lieuDeTest(route.b.id), mode: 'pied',
-        hoursPerDay: 1, km: route.km, kmDone: 6, interrupted: false,
+        hoursPerDay: 1, km: route.km, kmDone: 6, diseasesAtStart: [], interrupted: false,
       },
       modificateursDuMarcheDIntermede: [RECOLTE_AU_REIKLAND],
     } });

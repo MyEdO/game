@@ -40,6 +40,7 @@ import {
   estOpDeLAlliePerdu,
   estOpDeLevee,
   estOpDeRangeeDeTable,
+  estOpDeRumeur,
   type NomDOpDuTrajet,
   type OpDeLEntreprise,
   type OpDesLieux,
@@ -156,7 +157,8 @@ import {
   ouvrirLePassage,
   perdreUnAllie,
 } from './partyFlow';
-import { leveeAuPlafond, membreParId, referentAuGroupe } from './compagnies';
+import { compagnieDeLaPlace, compagnieParId, leveeAuPlafond, membreParId, placeDuHeros, referentAuGroupe } from './compagnies';
+import { entendreUneRumeur } from './rumeursFlow';
 import { jouerLeDeplacement, refusDuDeplacement } from './lieuFlow';
 import { t } from '../i18n';
 import { gaterLesVivres, ouvrirLActiviteSupplementaire, ouvrirLeTestDExposition } from './travelPostes';
@@ -498,9 +500,17 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   if (estOpDeRenseignement(o)) return ctx.heros().flatMap((id) => renseignerSurLaCible(get(), o, id));
   if (estOpDeLExpert(o)) return ctx.heros().flatMap((id) => lignesOuDe(get, set, o, { ...ctx, heros: () => [id] }, connaitreUnExpert(get, set, o, id, ctx)));
   if (estOpDesAmbitions(o)) return jouerLOpDesAmbitions(get, set, o, ctx.heros());
+  if (estOpDeRumeur(o)) {
+    return ctx.heros().flatMap((id) => {
+      const auteur = garanti(membreParId(get(), id), id, 'héros visé');
+      const porteur = compagnieDeLaPlace(get(), garanti(placeDuHeros(get(), id), id, 'place du héros visé'));
+      return entendreUneRumeur(get, set, { auteur, porteur }, compagnieParId(get(), porteur)?.position?.lieu);
+    });
+  }
   if (estOpDeRangeeDeTable(o)) {
-    const rangee = findTableEntry(findEffectTableById(o.table.id, catalogueDu(get())).entries, o.value);
-    return jouerLaRangee(get, set, rangee, ctx.heros().flatMap((id) => membreParId(get(), id) ?? []), 'chaqueHeros');
+    const table = findEffectTableById(o.table.id, catalogueDu(get()));
+    const heros = ctx.heros().flatMap((id) => membreParId(get(), id) ?? []);
+    return jouerLaRangee(get, set, findTableEntry(table.entries, o.value), heros, table.nature === 'rencontre' && heros.length ? { referent: heros[0].id } : 'chaqueHeros');
   }
   if (!estOpDeLaBourseDuGroupe(o)) return [];
   const montant = Math.round(resolveFormula(o.montant.brass, ref));

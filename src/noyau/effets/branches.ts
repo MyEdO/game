@@ -246,7 +246,7 @@ export function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, {
   const pont = activeSeaPrecipitation(get);
   const s = get();
   const whenHolds = conditionsTenues(s);
-  const voies = voiesDuTestDeFlux(node.test, cc.monde?.trajet?.savoirs ?? []);
+  const voies = voiesDuTestDeFlux(node.test, cc.monde?.savoirs() ?? []);
   const parle = entiteInterlocutrice(s);
   const enFace = parle && ficheDuPnjDeScene(s, parle.id, accueilDuGroupe(s));
   const porteurs = groupe.filter((h) => !parmi || parmi.includes(h.id)).flatMap((actor) => {

@@ -10444,7 +10444,118 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Des voyageurs aimables vous rejoignent. Que faites-vous d’eux ?",
+          "options": [
+            {
+              "id": "profiter",
+              "label": "Profiter d’eux",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "escamotage"
+                  },
+                  "difficulty": "intermediaire",
+                  "ou": [
+                    {
+                      "skill": {
+                        "id": "charme"
+                      }
+                    }
+                  ],
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-bonne-compagnie",
+                      "entryId": "bonne-compagnie",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": 60
+                        }
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "effetsDeclenches",
+                        "effet": "medisances",
+                        "sansEcheance": true,
+                        "effects": [
+                          {
+                            "trigger": "onFinDuVoyage",
+                            "on": "soi",
+                            "flow": {
+                              "kind": "sequence",
+                              "etapes": [
+                                {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "leverLEffetDurable",
+                                        "effet": "medisances"
+                                      },
+                                      {
+                                        "op": "testMod",
+                                        "amount": -10,
+                                        "characteristic": "sociabilite",
+                                        "effet": "medisances",
+                                        "durationDays": 3
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "bavarder",
+              "label": "Faire route ensemble",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rumeur"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "maison": "EDOC 08 l.192 ne dit ni ce que rapporte la compagnie, ni ce que valent les voyageurs grugés : une rumeur, ou 5 pistoles au Test d’Escamotage ou de Charme Intermédiaire (+0), dont l’échec fait médire du groupe à l’arrivée (-10 aux Tests de Sociabilité, trois jours). Valeurs maison révisables."
       },
       {
         "min": 26,
@@ -10465,7 +10576,20 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rumeur"
+              }
+            ]
+          }
+        },
+        "maison": "EDOC 08 l.193 : la découverte est l’une des rumeurs qui courent. Valeur maison révisable."
       },
       {
         "min": 46,
@@ -10486,7 +10610,103 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une auberge relais confortable borde la route. Y passer la nuit, pour 10 pistoles ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "price": {
+                "montant": {
+                  "brass": 120
+                },
+                "payeur": "groupe"
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "nourrir"
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "extenue"
+                      },
+                      "all": true
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "assourdi"
+                      },
+                      "all": true
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "aveugle"
+                      },
+                      "all": true
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "empoisonne"
+                      },
+                      "all": true
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "hemorragique"
+                      },
+                      "all": true
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "sonne"
+                      },
+                      "all": true
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "brise"
+                      },
+                      "all": true
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "a-terre"
+                      },
+                      "all": true
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "empetre"
+                      },
+                      "all": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "EDOC 08 l.194 : « quelques pièces » valent 10 pistoles pour tous, le prix d’une chambre privée (LDB 66 l.13). Valeur maison révisable."
       },
       {
         "min": 61,
@@ -10540,7 +10760,53 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "effetsDeclenches",
+                "effet": "recommandation",
+                "sansEcheance": true,
+                "effects": [
+                  {
+                    "trigger": "onFinDuVoyage",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "sequence",
+                      "etapes": [
+                        {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "effet": "recommandation"
+                              },
+                              {
+                                "op": "testMod",
+                                "amount": 10,
+                                "characteristic": "sociabilite",
+                                "effet": "recommandation",
+                                "durationDays": 3
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "maison": "EDOC 08 l.196 : la bonne opinion vaut +10 aux Tests de Sociabilité du héros qu’on recommande, trois jours dès l’arrivée. Valeur maison révisable."
       },
       {
         "min": 91,
@@ -10561,7 +10827,20 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "etapes",
+                "n": -1
+              }
+            ]
+          }
+        }
       },
       {
         "min": 96,
@@ -10639,7 +10918,64 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Quelque chose cloche par ici. S’arrêter pour en avoir le cœur net ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "perception"
+                  },
+                  "difficulty": "intermediaire",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-environnement-suspect",
+                      "entryId": "environnement-suspect",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "rumeur"
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "embuscadeDeRoute",
+                        "surpris": true
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "EDOC 08 l.207 laisse au meneur ce qui cloche : qui s’arrête l’apprend, une rumeur, au Test de Perception Intermédiaire (+0) ; l’échec le livre à qui se cachait là. Valeurs maison révisables."
       },
       {
         "min": 11,
@@ -10660,7 +10996,77 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une bataille récente, et des corps que nul n’a dépouillés. Les piller ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "money",
+                          "montant": {
+                            "brass": 240
+                          },
+                          "groupe": true
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "perception"
+                      },
+                      "difficulty": "intermediaire",
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-champ-de-bataille",
+                          "entryId": "champ-de-bataille",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "embuscadeDeRoute",
+                            "surpris": false
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "EDOC 08 l.208 ne chiffre ni le butin ni le retour des coupables : 1 couronne, et un Test de Perception Intermédiaire (+0) pour les voir revenir à temps. Valeurs maison révisables."
       },
       {
         "min": 21,
@@ -10681,7 +11087,87 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une procession d’affligés se traîne sur la route. Leur porter secours ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "exposeDisease",
+                          "disease": {
+                            "id": "courante-galopante"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "effetsDeclenches",
+                          "effet": "recommandation",
+                          "sansEcheance": true,
+                          "effects": [
+                            {
+                              "trigger": "onFinDuVoyage",
+                              "on": "soi",
+                              "flow": {
+                                "kind": "sequence",
+                                "etapes": [
+                                  {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "effet": "recommandation"
+                                        },
+                                        {
+                                          "op": "testMod",
+                                          "amount": 10,
+                                          "characteristic": "sociabilite",
+                                          "effet": "recommandation",
+                                          "durationDays": 3
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "EDOC 08 l.209 : des pestiférés se cachent parmi eux, porteurs de la Courante galopante ; le secours se saura à l’arrivée (+10 aux Tests de Sociabilité, trois jours). Valeurs maison révisables."
       },
       {
         "min": 31,
@@ -10702,7 +11188,92 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une vieille connaissance vous entraîne dans une combine, soi-disant lucrative. En être ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "marchandage"
+                  },
+                  "difficulty": "intermediaire",
+                  "ou": [
+                    {
+                      "skill": {
+                        "id": "evaluation"
+                      }
+                    }
+                  ],
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-un-rival",
+                      "entryId": "un-rival",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": 60
+                        }
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": -60
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "testMod",
+                      "amount": -10,
+                      "characteristic": "sociabilite",
+                      "effet": "mauvaise-humeur",
+                      "durationDays": 1
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "maison": "EDOC 08 l.210 : la combine rapporte ou coûte 5 pistoles, au Test de Marchandage ou d’Évaluation Intermédiaire (+0) ; qui la refuse garde l’importun sur les talons, de mauvaise humeur un jour (-10 aux Tests de Sociabilité). Valeurs maison révisables."
       },
       {
         "min": 41,
@@ -10723,7 +11294,74 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un feu sans gardien, un sanglier qui rôtit. Faire le détour ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "perception"
+                  },
+                  "difficulty": "intermediaire",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-tentations",
+                      "entryId": "tentations",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "nourrir"
+                      },
+                      {
+                        "op": "removeCondition",
+                        "id": {
+                          "id": "extenue"
+                        },
+                        "value": 1
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "extenue"
+                        },
+                        "value": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "EDOC 08 l.211 laisse au meneur les plaisirs et les dangers du détour : un repas et un répit pour qui voit venir le danger, sinon une fuite et un État Exténué. Valeurs maison révisables."
       },
       {
         "min": 51,
@@ -10744,7 +11382,53 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "effetsDeclenches",
+                "effet": "medisances",
+                "sansEcheance": true,
+                "effects": [
+                  {
+                    "trigger": "onFinDuVoyage",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "sequence",
+                      "etapes": [
+                        {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "leverLEffetDurable",
+                                "effet": "medisances"
+                              },
+                              {
+                                "op": "testMod",
+                                "amount": -10,
+                                "characteristic": "sociabilite",
+                                "effet": "medisances",
+                                "durationDays": 3
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "maison": "EDOC 08 l.212 : les rumeurs du voyageur valent au groupe -10 aux Tests de Sociabilité, trois jours dès l’arrivée. Valeur maison révisable."
       },
       {
         "min": 66,
@@ -10765,7 +11449,205 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "status",
+            "atLeast": {
+              "tier": "or",
+              "standing": 1
+            }
+          },
+          "alors": {
+            "kind": "choix",
+            "invite": "Un péage barre la route : 1 couronne pour le groupe. Payer ?",
+            "options": [
+              {
+                "id": "payer",
+                "label": "Payer",
+                "price": {
+                  "montant": {
+                    "brass": 240
+                  },
+                  "payeur": "groupe"
+                }
+              },
+              {
+                "id": "echapper",
+                "label": "Passer sans être vus",
+                "flow": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "discretion",
+                      "spec": "rurale"
+                    },
+                    "difficulty": "intermediaire",
+                    "chacun": "tous",
+                    "stake": {
+                      "key": {
+                        "dataset": "voyage",
+                        "kind": "etape-rencontre-route-a-peage",
+                        "entryId": "route-a-peage",
+                        "entryCategory": "effectTableRows"
+                      }
+                    }
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "money",
+                          "montant": {
+                            "brass": -480
+                          },
+                          "groupe": true
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "sinon": {
+            "kind": "si",
+            "condition": {
+              "kind": "status",
+              "atLeast": {
+                "tier": "argent",
+                "standing": 1
+              }
+            },
+            "alors": {
+              "kind": "choix",
+              "invite": "Un péage barre la route : 5 pistoles pour le groupe. Payer ?",
+              "options": [
+                {
+                  "id": "payer",
+                  "label": "Payer",
+                  "price": {
+                    "montant": {
+                      "brass": 60
+                    },
+                    "payeur": "groupe"
+                  }
+                },
+                {
+                  "id": "echapper",
+                  "label": "Passer sans être vus",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "discretion",
+                        "spec": "rurale"
+                      },
+                      "difficulty": "intermediaire",
+                      "chacun": "tous",
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-route-a-peage",
+                          "entryId": "route-a-peage",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "money",
+                            "montant": {
+                              "brass": -120
+                            },
+                            "groupe": true
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "sinon": {
+              "kind": "choix",
+              "invite": "Un péage barre la route : 1 pistole pour le groupe. Payer ?",
+              "options": [
+                {
+                  "id": "payer",
+                  "label": "Payer",
+                  "price": {
+                    "montant": {
+                      "brass": 12
+                    },
+                    "payeur": "groupe"
+                  }
+                },
+                {
+                  "id": "echapper",
+                  "label": "Passer sans être vus",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "discretion",
+                        "spec": "rurale"
+                      },
+                      "difficulty": "intermediaire",
+                      "chacun": "tous",
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-route-a-peage",
+                          "entryId": "route-a-peage",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "money",
+                            "montant": {
+                              "brass": -24
+                            },
+                            "groupe": true
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "maison": "EDOC 08 l.213 : des frais exorbitants selon le Statut social, 1 couronne, 5 pistoles ou 1 pistole au plus haut Échelon du groupe, en plus des postes de péage de la route (EDOC 10 l.32) ; passer sans payer demande à tous un Test de Discrétion (Rurale) Intermédiaire (+0), et qui se fait prendre en doit le double. Valeurs maison révisables."
       },
       {
         "min": 76,
@@ -10786,7 +11668,53 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Quelque chose, ici, ne devrait pas y être. S’en approcher ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "corruptionExposure",
+                          "niveau": "mineure",
+                          "nature": "spirituelle"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "rumeur"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "EDOC 08 l.214 : qui s’en approche subit une Influence corruptrice Mineure et rapporte l’une des rumeurs qui en courent. Valeur maison révisable."
       },
       {
         "min": 81,
@@ -10807,7 +11735,42 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "theologie"
+            },
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-providence",
+                "entryId": "providence",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rumeur"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "EDOC 08 l.215 ne chiffre pas la Difficulté du Test de Savoir (Théologie) : Intermédiaire (+0) ; ce que le présage apprend est l’une des rumeurs qui courent. Valeurs maison révisables."
       },
       {
         "min": 91,
@@ -10828,7 +11791,144 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Des voyageurs en détresse demandent votre aide jusqu’à destination. Les escorter ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "survie-en-exterieur"
+                      },
+                      "difficulty": "accessible",
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-ami-dans-le-besoin",
+                          "entryId": "ami-dans-le-besoin",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "extenue"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "effetsDeclenches",
+                          "effet": "gratitude-promise",
+                          "sansEcheance": true,
+                          "effects": [
+                            {
+                              "trigger": "onFinDuVoyage",
+                              "on": "soi",
+                              "flow": {
+                                "kind": "sequence",
+                                "etapes": [
+                                  {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "effet": "gratitude-promise"
+                                        },
+                                        {
+                                          "op": "money",
+                                          "montant": {
+                                            "brass": 60
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "op": "effetsDeclenches",
+                          "effet": "recommandation",
+                          "sansEcheance": true,
+                          "effects": [
+                            {
+                              "trigger": "onFinDuVoyage",
+                              "on": "soi",
+                              "flow": {
+                                "kind": "sequence",
+                                "etapes": [
+                                  {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "leverLEffetDurable",
+                                          "effet": "recommandation"
+                                        },
+                                        {
+                                          "op": "testMod",
+                                          "amount": 10,
+                                          "characteristic": "sociabilite",
+                                          "effet": "recommandation",
+                                          "durationDays": 3
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "EDOC 08 l.216 : l’escorte coûte un Test de Survie en extérieur Accessible (+20), dont l’échec exténue tout le groupe ; la gratitude vaut dans les deux cas, à l’arrivée, 5 pistoles et +10 aux Tests de Sociabilité, trois jours. Valeurs maison révisables."
       }
     ]
   },
@@ -10932,7 +12032,337 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-voleurs",
+                "entryId": "voleurs",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "si",
+            "condition": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "status",
+                  "atLeast": {
+                    "tier": "or",
+                    "standing": 1
+                  }
+                },
+                {
+                  "kind": "money",
+                  "atLeast": {
+                    "brass": 240
+                  }
+                }
+              ]
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "money",
+                    "montant": {
+                      "brass": -240
+                    }
+                  },
+                  {
+                    "op": "effetsDeclenches",
+                    "effet": "vole-sur-la-route",
+                    "sansEcheance": true,
+                    "effects": [
+                      {
+                        "trigger": "onFinDuVoyage",
+                        "on": "soi",
+                        "flow": {
+                          "kind": "sequence",
+                          "etapes": [
+                            {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "leverLEffetDurable",
+                                    "effet": "vole-sur-la-route"
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "kind": "test",
+                              "test": {
+                                "skill": {
+                                  "id": "athletisme"
+                                },
+                                "difficulty": "intermediaire",
+                                "stake": {
+                                  "key": {
+                                    "dataset": "voyage",
+                                    "kind": "etape-rencontre-voleurs-arrivee",
+                                    "entryId": "voleurs",
+                                    "entryCategory": "effectTableRows"
+                                  }
+                                }
+                              },
+                              "reussite": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "money",
+                                      "montant": {
+                                        "brass": 240
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              "echec": {
+                                "kind": "sequence",
+                                "etapes": []
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "all",
+                "of": [
+                  {
+                    "kind": "any",
+                    "of": [
+                      {
+                        "kind": "status",
+                        "atLeast": {
+                          "tier": "or",
+                          "standing": 1
+                        }
+                      },
+                      {
+                        "kind": "status",
+                        "atLeast": {
+                          "tier": "argent",
+                          "standing": 1
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "money",
+                    "atLeast": {
+                      "brass": 60
+                    }
+                  }
+                ]
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "money",
+                      "montant": {
+                        "brass": -60
+                      }
+                    },
+                    {
+                      "op": "effetsDeclenches",
+                      "effet": "vole-sur-la-route",
+                      "sansEcheance": true,
+                      "effects": [
+                        {
+                          "trigger": "onFinDuVoyage",
+                          "on": "soi",
+                          "flow": {
+                            "kind": "sequence",
+                            "etapes": [
+                              {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "leverLEffetDurable",
+                                      "effet": "vole-sur-la-route"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "kind": "test",
+                                "test": {
+                                  "skill": {
+                                    "id": "athletisme"
+                                  },
+                                  "difficulty": "intermediaire",
+                                  "stake": {
+                                    "key": {
+                                      "dataset": "voyage",
+                                      "kind": "etape-rencontre-voleurs-arrivee",
+                                      "entryId": "voleurs",
+                                      "entryCategory": "effectTableRows"
+                                    }
+                                  }
+                                },
+                                "reussite": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "money",
+                                        "montant": {
+                                          "brass": 60
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "echec": {
+                                  "kind": "sequence",
+                                  "etapes": []
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "sinon": {
+                "kind": "si",
+                "condition": {
+                  "kind": "money",
+                  "atLeast": {
+                    "brass": 12
+                  }
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": -12
+                        }
+                      },
+                      {
+                        "op": "effetsDeclenches",
+                        "effet": "vole-sur-la-route",
+                        "sansEcheance": true,
+                        "effects": [
+                          {
+                            "trigger": "onFinDuVoyage",
+                            "on": "soi",
+                            "flow": {
+                              "kind": "sequence",
+                              "etapes": [
+                                {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "leverLEffetDurable",
+                                        "effet": "vole-sur-la-route"
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "kind": "test",
+                                  "test": {
+                                    "skill": {
+                                      "id": "athletisme"
+                                    },
+                                    "difficulty": "intermediaire",
+                                    "stake": {
+                                      "key": {
+                                        "dataset": "voyage",
+                                        "kind": "etape-rencontre-voleurs-arrivee",
+                                        "entryId": "voleurs",
+                                        "entryCategory": "effectTableRows"
+                                      }
+                                    }
+                                  },
+                                  "reussite": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "money",
+                                          "montant": {
+                                            "brass": 12
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "echec": {
+                                    "kind": "sequence",
+                                    "etapes": []
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              }
+            }
+          }
+        },
+        "maison": "EDOC 08 l.226 ne nomme pas les biens dérobés : des pièces, 1 couronne, 5 pistoles ou 1 pistole selon l’Échelon et la bourse, à qui rate son Test de Perception Intermédiaire (+0). À l’arrivée, un Test d’Athlétisme Intermédiaire (+0) rattrape le dernier voleur, qui les a encore. Valeurs maison révisables."
       },
       {
         "min": 21,
@@ -11040,7 +12470,87 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "activiteDEtape",
+            "activite": {
+              "id": "approvisionnement"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "exposeDisease",
+                  "disease": {
+                    "id": "courante-galopante"
+                  }
+                },
+                {
+                  "op": "corruptionExposure",
+                  "niveau": "mineure",
+                  "nature": "physique"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "choix",
+            "invite": "L’eau, le gibier et l’air d’ici sont souillés. Presser le pas sans rien y prendre ?",
+            "options": [
+              {
+                "id": "oui",
+                "label": "Presser le pas",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "extenue"
+                        },
+                        "value": 1
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "non",
+                "label": "Garder l’allure",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "exposeDisease",
+                        "disease": {
+                          "id": "courante-galopante"
+                        }
+                      },
+                      {
+                        "op": "corruptionExposure",
+                        "niveau": "mineure",
+                        "nature": "physique"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "maison": "EDOC 08 l.228 ne nomme ni la maladie ni la Corruption : la Courante galopante, qui tient aussi lieu de poison, et une Influence corruptrice Mineure. Ce qu’un voyageur récolte se partage : tout le groupe y est exposé. Qui n’y a rien pris peut presser le pas, un État Exténué chacun. Valeurs maison révisables."
       },
       {
         "min": 41,
@@ -11061,7 +12571,58 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "survie-en-exterieur"
+            },
+            "difficulty": "intermediaire",
+            "chacun": "pourSoi",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-nature-hostile",
+                "entryId": "nature-hostile",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "ignoreTB": true,
+                  "ignoreAP": true,
+                  "min": 1
+                },
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "extenue"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        },
+        "maison": "EDOC 08 l.229 laisse au meneur le danger naturel : bête, foudre ou insectes, 1d10 Blessures et un État Exténué à qui rate son Test de Survie en extérieur Intermédiaire (+0). Valeurs maison révisables."
       },
       {
         "min": 51,
@@ -11084,18 +12645,70 @@
         },
         "ops": [],
         "consequence": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "groupe",
-            "ops": [
-              {
-                "op": "meteoDuProchainJet",
-                "mod": 40
-              }
-            ]
+          "kind": "si",
+          "condition": {
+            "kind": "derniereEtape"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "effetsDeclenches",
+                  "effet": "mauvaise-humeur",
+                  "sansEcheance": true,
+                  "effects": [
+                    {
+                      "trigger": "onFinDuVoyage",
+                      "on": "soi",
+                      "flow": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "leverLEffetDurable",
+                                  "effet": "mauvaise-humeur"
+                                },
+                                {
+                                  "op": "testMod",
+                                  "amount": -10,
+                                  "characteristic": "sociabilite",
+                                  "effet": "mauvaise-humeur",
+                                  "durationDays": 1
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "meteoDuProchainJet",
+                  "mod": 40
+                }
+              ]
+            }
           }
-        }
+        },
+        "maison": "EDOC 08 l.230 : la mauvaise humeur de la destination vaut -10 aux Tests de Sociabilité, un jour dès l’arrivée. Valeur maison révisable."
       },
       {
         "min": 71,
@@ -11116,7 +12729,75 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "survie-en-exterieur"
+            },
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-equipement-endommage",
+                "entryId": "equipement-endommage",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "si",
+                "condition": {
+                  "kind": "hasItem",
+                  "objet": {
+                    "id": "tente"
+                  }
+                },
+                "alors": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "payerEnObjets",
+                        "objet": {
+                          "id": "tente"
+                        },
+                        "count": 1
+                      }
+                    ]
+                  }
+                },
+                "sinon": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "testDExposition"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "maison": "EDOC 08 l.231 ne dit ni quelle pièce lâche ni comment la réparer : une tente, si le groupe en a une, à sauver d’un Test de Survie en extérieur Intermédiaire (+0) ; sinon elle est perdue, et chacun brave les éléments. Valeurs maison révisables."
       },
       {
         "min": 81,
@@ -11324,7 +13005,20 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rumeur"
+              }
+            ]
+          }
+        },
+        "maison": "LDB 51 l.214 : la découverte est l’une des rumeurs qui courent. Valeur maison révisable."
       },
       {
         "min": 4,
@@ -11406,7 +13100,75 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un ennemi est sur vos traces. Le semer, au prix d’un jour de route ?",
+          "options": [
+            {
+              "id": "semer",
+              "label": "Le semer",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "jourDeRetard"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "affronter",
+              "label": "L’attendre et parlementer",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "charme"
+                  },
+                  "difficulty": "intermediaire",
+                  "ou": [
+                    {
+                      "skill": {
+                        "id": "intimidation"
+                      }
+                    }
+                  ],
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-poursuivis",
+                      "entryId": "poursuivis",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "embuscadeDeRoute",
+                        "surpris": false
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "maison": "LDB 51 l.216 : semer l’ennemi coûte un jour ; en venir à bout par les mots demande un Test de Charme ou d’Intimidation Intermédiaire (+0), sinon il attaque. Valeurs maison révisables."
       },
       {
         "min": 6,
@@ -11427,7 +13189,24 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rangeeDeTable",
+                "table": {
+                  "id": "rencontres-dangereuses"
+                },
+                "value": 11
+              }
+            ]
+          }
+        },
+        "maison": "LDB 51 l.217 : le vol se joue comme celui du voyage par Étapes (EDOC 08 l.226)."
       },
       {
         "min": 7,
@@ -11448,7 +13227,24 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rangeeDeTable",
+                "table": {
+                  "id": "rencontres-fortuites"
+                },
+                "value": 31
+              }
+            ]
+          }
+        },
+        "maison": "LDB 51 l.218 : le rival se joue comme celui du voyage par Étapes (EDOC 08 l.210)."
       },
       {
         "min": 8,
@@ -11469,7 +13265,78 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un inconnu serviable vous propose un raccourci. Le suivre ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "intuition"
+                  },
+                  "difficulty": "intermediaire",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-mauvaise-influence-ldb",
+                      "entryId": "mauvaise-influence-ldb",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "corruptionExposure",
+                            "niveau": "mineure",
+                            "nature": "spirituelle"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "extenue"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "LDB 51 l.219 laisse au meneur ces intentions sinistres : un Test d’Intuition Intermédiaire (+0) les perce, sinon une Influence corruptrice Mineure à qui l’a suivi, et une fuite qui exténue le groupe. Valeurs maison révisables."
       },
       {
         "min": 9,
@@ -11490,7 +13357,24 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rangeeDeTable",
+                "table": {
+                  "id": "rencontres-dangereuses"
+                },
+                "value": 41
+              }
+            ]
+          }
+        },
+        "maison": "LDB 51 l.220 : le danger naturel se joue comme celui du voyage par Étapes (EDOC 08 l.229)."
       },
       {
         "min": 10,
@@ -11623,7 +13507,67 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Un péage barre la route : 1 pistole pour le groupe. Payer ?",
+          "options": [
+            {
+              "id": "payer",
+              "label": "Payer",
+              "price": {
+                "montant": {
+                  "brass": 12
+                },
+                "payeur": "groupe"
+              }
+            },
+            {
+              "id": "echapper",
+              "label": "Passer sans être vus",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "discretion",
+                    "spec": "rurale"
+                  },
+                  "difficulty": "intermediaire",
+                  "chacun": "tous",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-barriere-de-peage",
+                      "entryId": "barriere-de-peage",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": -24
+                        },
+                        "groupe": true
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "maison": "CRB 076 l.163 ne chiffre pas ce péage de campagne : 1 pistole pour le groupe ; passer sans payer demande à tous un Test de Discrétion (Rurale) Intermédiaire (+0), et qui se fait prendre en doit le double. Valeurs maison révisables."
       },
       {
         "min": 3,
@@ -11714,7 +13658,47 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Une auberge délabrée fume au bord de la route, odeurs de cuisine et de bière. S’y arrêter, pour 4 pistoles ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "price": {
+                "montant": {
+                  "brass": 48
+                },
+                "payeur": "groupe"
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "nourrir"
+                    },
+                    {
+                      "op": "removeCondition",
+                      "id": {
+                        "id": "extenue"
+                      },
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "CRB 076 l.167 ne dit ni le prix ni ce que vaut la halte : 4 pistoles pour le groupe, le prix de quatre repas d’auberge (LDB 66 l.16), un repas et un État Exténué de moins pour chacun. Valeurs maison révisables."
       },
       {
         "min": 7,
@@ -12098,7 +14082,41 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "ragot"
+            },
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-voyageurs-gens-du-vieux-monde",
+                "entryId": "voyageurs-gens-du-vieux-monde",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rumeur"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "CRB 076 l.204 : les faire parler demande un Test de Ragot Intermédiaire (+0). Valeur maison révisable."
       },
       {
         "min": 2,
@@ -12120,7 +14138,41 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "ragot"
+            },
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-voyageurs-marchands",
+                "entryId": "voyageurs-marchands",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rumeur"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "CRB 076 l.205 : les faire parler demande un Test de Ragot Intermédiaire (+0). Valeur maison révisable."
       },
       {
         "min": 3,
@@ -12186,7 +14238,40 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Des saltimbanques offrent de jouer pour quelques pièces. Les payer 1 pistole ?",
+          "options": [
+            {
+              "id": "oui",
+              "label": "Oui",
+              "price": {
+                "montant": {
+                  "brass": 12
+                },
+                "payeur": "groupe"
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rumeur"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "non",
+              "label": "Non"
+            }
+          ]
+        },
+        "maison": "CRB 076 l.208 : le spectacle coûte 1 pistole, et les ragots viennent avec. Valeur maison révisable."
       },
       {
         "min": 6,
@@ -12208,7 +14293,34 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "status",
+            "atLeast": {
+              "tier": "or",
+              "standing": 1
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rumeur"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "CRB 076 l.209 : un voyageur d’Échelon Or est du rang voulu pour qu’on lui parle, une rumeur. Valeur maison révisable."
       },
       {
         "min": 7,
@@ -12230,7 +14342,48 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "race",
+            "id": "halfling"
+          },
+          "alors": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "nourrir"
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "rumeur"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "sinon": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "CRB 076 l.210 : le partage nourrit tout le groupe d’un Halfling, et leurs histoires sont une rumeur. Valeurs maison révisables."
       },
       {
         "min": 8,
@@ -12252,7 +14405,56 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "race",
+                "id": "nain"
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "any",
+                  "of": [
+                    {
+                      "kind": "race",
+                      "id": "haut-elfe"
+                    },
+                    {
+                      "kind": "race",
+                      "id": "elfe-sylvain"
+                    },
+                    {
+                      "kind": "race",
+                      "id": "elfe-noir"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rumeur"
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "CRB 076 l.211 : la conversation des Nains vaut une rumeur. Valeur maison révisable."
       },
       {
         "min": 9,
@@ -50791,7 +52993,41 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "ragot"
+            },
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-sylvanie-negociants",
+                "entryId": "sylvanie-negociants",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rumeur"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "SYL 09 l.68 : les faire parler demande un Test de Ragot Intermédiaire (+0). Valeur maison révisable."
       },
       {
         "min": 3,
@@ -50812,7 +53048,20 @@
             }
           ]
         },
-        "ops": []
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "rumeur"
+              }
+            ]
+          }
+        },
+        "maison": "SYL 09 l.69 : les nouvelles de la route sont l’une des rumeurs qui courent. Valeur maison révisable."
       },
       {
         "min": 4,

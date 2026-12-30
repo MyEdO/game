@@ -59,6 +59,7 @@ import { profilNavalDe } from '../engine/coque';
 import { applyEffects } from './effets/effets';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { lotDeCargaison } from './carriers';
+import { poserLArrivee, reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { RULE_REF } from '../engine/ruleRefs';
 import { lignesDe } from '../engine/modLine.testkit';
@@ -1672,6 +1673,23 @@ describe('#1111 — le libellé de l’étape de Navigation est celui de `compos
   });
 });
 
+describe('l’accostage joue la fin de voyage commune (MyEdO/game#4155)', () => {
+  it.each([true, false])('par Étapes (%s), la maladie prise sur le fleuve se déclare, et la Phase d’arrivée se joue ; EDOC 09 l.21, l.23', (etapes) => {
+    launch(false, 20);
+    reglerLaPartie('voyage-etapes', etapes);
+    poserLArrivee({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'assourdi' }, value: 1 }] } });
+    seedBattleRng(1);
+    get().partirEnVoyage('r-reik', 'barge-fluviale', { cadence: 'jourParJour' });
+    const [malade] = get().party;
+    set({ party: get().party.map((h) => (h.id === malade.id ? { ...h, diseases: [contractDisease('verole-urticante', { incubation: enJours(300), duration: enJours(5) })!] } : h)) });
+    for (let jour = 0; jour < 8 && (get().travelPlan || get().pendingCascade); jour++) {
+      draineEtapes(get, 400);
+      if (get().pendingRest) get().fenetreValider('repos');
+    }
+    expect(positionDuGroupe(get())?.lieu, 'la descente a accosté').toBe('B');
+    expect([get().party.find((h) => h.id === malade.id)!.diseases![0].phase, get().party.filter((h) => hasCondition(h, 'assourdi')).length]).toEqual(etapes ? ['active', 1] : ['incubation', 0]);
+  });
+});
 describe('chronique fluviale (#4574) : chaque jour clos pousse son `TravelRecapDay`, fait des étapes closes du jour', () => {
   /** Les lignes d'une cascade close, rangée par rangée (`stepRecapLines`, sans phase hors catalogue). */
   const lignesDeLEtape = (st: CascadeStep): RecapLine[] => (st.participants ? st.participants.flatMap((p) => p.outcome ?? []) : (st.outcome ?? []));

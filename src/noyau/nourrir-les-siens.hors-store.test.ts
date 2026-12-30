@@ -82,7 +82,7 @@ const CARTE = carteEcrite({
     route('chenal', 'ponton', 'jetee', 'lisiere', { voie: { id: 'maritime' }, modes: ['mer'] }),
     route('sentier', 'camp', 'etang', 'sylve'), route('gue', 'camp', 'etang', 'pres'), route('faubourg', 'camp', 'etang', 'lisiere')],
 });
-const TRAJET = { fromPlaceId: lieuDeTest('camp'), toPlaceId: lieuDeTest('etang'), mode: 'pied', hoursPerDay: 6, km: 200, kmDone: 10, interrupted: false } as const;
+const TRAJET = { fromPlaceId: lieuDeTest('camp'), toPlaceId: lieuDeTest('etang'), mode: 'pied', hoursPerDay: 6, km: 200, kmDone: 10, diseasesAtStart: [], interrupted: false } as const;
 
 interface Voyageur { id: string; talent?: string; niveau?: number; outil?: string; rations?: number; initiative?: number; batelier?: true }
 function voyageur({ id, talent: talentId, niveau = 1, outil, rations = 0, initiative = 30, batelier }: Voyageur, coeur: Coeur): Combatant {

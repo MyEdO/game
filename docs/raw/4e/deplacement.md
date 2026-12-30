@@ -963,6 +963,9 @@ symbole à 8 pointes du Chaos). Certains MJ préfèrent 1 événement par voyage
 | 9 | **Même la nature vous déteste !** : danger naturel (animaux, orages, maladies, insectes). |
 | 10 | **Attaqués !** : attaque pendant le voyage. Test **Perception Accessible (+20)** raté → embuscade. |
 
+Le livre laisse au MJ ce que valent les rangées 3 et 5 à 9 (LDB 51 l.214, l.216-220) **[au MJ]**. Arbitrage : la suite
+de chaque rangée, valeur `maison` de `src/data/tables.json › peripeties` ; la rangée 2 (LDB 51 l.213) reste une ambiance.
+
 **Implémente :** [État calculé](../implemente.generated.md#4edeplacementperipeties-ldb)
 
 ---
@@ -1233,6 +1236,9 @@ l.205-216, l.223-233) ; EDOC 09 l.3-5 (usage facultatif, nombre par Étape).
 | 81–90 | **Conditions répugnantes !** | EDOC 08 l.232 | Tous les Personnages exposés à la Vérole du Tanneur (contraction : LDB 20 l.107-112). |
 | 91–00 | **Monture en fuite** | EDOC 08 l.233 | Une monture s'enfuit ; chaque Personnage qui le souhaite part la récupérer, prend un État *Exténué* et fait un Test d'Exposition s'il cherche de nuit, sous la pluie, la neige ou le blizzard. Jouée : une bête en selle d'un héros vivant tirée au dé du monde (op du trajet `montureEnFuite`) ; chaque volontaire prend un Exténué et fait le Test d'Exposition (`testDExposition`, Difficulté sans tente, EDOC 08 l.90 ; aucun sous une Météo clémente ni après un Plein air réussi, l.141) et retrouve la bête (`montureRetrouvee`) ; sans volontaire, elle est perdue (`monturePerdue`) ; sans monture, la rangée est sans effet. |
 
+Ce que le livre laisse au MJ dans ces trois tables **[au MJ]** a son arbitrage : la suite de chaque rangée, valeur `maison`
+de `src/data/tables.json › rencontres-positives`, `rencontres-fortuites` et `rencontres-dangereuses`.
+
 **Implémente :** [État calculé](../implemente.generated.md#4edeplacementrencontres-d-etape)
 
 ### Phase d'arrivée
@@ -1243,7 +1249,8 @@ l.205-216, l.223-233) ; EDOC 09 l.3-5 (usage facultatif, nombre par Étape).
   Étape (EDOC 08 l.9, l.19).
 - **Exténué à l'arrivée :** un Personnage arrivé avec un État *Exténué* doit « se rendre présentable » ou
   subir une pénalité aux Tests de Sociabilité selon son Échelon : Or −20, Argent −10, Bronze aucune
-  (EDOC 09 l.19). Le texte ne dit ni comment se rendre présentable, ni combien de temps dure la pénalité.
+  (EDOC 09 l.19). Le texte ne dit ni comment se rendre présentable, ni combien de temps dure la pénalité
+  **[au MJ]**. Arbitrage : règle optionnelle `voyage-etapes` (valeur `maison`).
 - **Maladies en incubation :** toute maladie contractée sur la route avec une période d'Incubation se
   déclare pendant la Phase d'arrivée (EDOC 09 l.21) ; le Rhume commun de l'option « Attraper Froid » y
   renvoie (EDOC 08 l.92).
@@ -1251,6 +1258,7 @@ l.205-216, l.223-233) ; EDOC 09 l.3-5 (usage facultatif, nombre par Étape).
   pour les trouver est identifié ; sinon, demander autour de soi, sans Test ni effet chiffré (EDOC 09 l.23).
 - **Rumeurs :** Test de **Ragot Intermédiaire (+0)** réussi → le Personnage en apprend plus sur les bruits
   qui courent ; le contenu (rumeurs de L'Ennemi dans l'Ombre p.15 et p.57) est renvoyé au MJ (EDOC 09 l.23).
+  Arbitrage de ce que valent ces deux Tests : `src/data/profils-de-voyage.json`, champ `arrivee` (valeur `maison`).
 - **Au MJ :** description de l'arrivée, rumeurs qui précèdent le groupe, opinions des habitants,
   retournements ou accueil à la destination (EDOC 09 l.13-17, l.25-29) — conseil de narration, aucun effet
   chiffré. La phrase de l.13 s'arrête sans point dans le Source.

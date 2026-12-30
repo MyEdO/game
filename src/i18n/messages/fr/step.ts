@@ -211,6 +211,7 @@ export const step = {
   'step.rencontreDeLEtape': 'Rencontre de l’Étape',
   'step.rencontreRetenue': 'Rencontre retenue',
   'step.rencontreAuChoix': 'Table de la rencontre',
+  'step.phaseDArrivee': 'À l’arrivée',
   'step.stageOrientation': 'Orientation avant le départ',
   'step.stageWeather': 'Météo de l’Étape',
   'step.localisation': 'Localisation',
