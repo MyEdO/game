@@ -135,6 +135,7 @@ import { effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
 import { tenuParUnHumain } from './sieges';
 import {
   ecrireLEtatDEtape,
+  enPleineNature,
   joursANourrir,
   marcheursDe,
   metaDesVoyageurs,
@@ -143,17 +144,16 @@ import {
   trajetDEtape,
   voyageursDuMeta,
   type TrajetDEtape,
+  profilDuTrajet,
 } from './voyageursDuTrajet';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { IntegriteDuLieu } from '../data/schemas/grammaire/integrite';
 import { nomDe } from '../engine/nom';
 import {
-  enPleineNature,
   etapeResumee,
   ouSeTient,
   profilDeVoyageDeLaRoute,
-  profilDuTrajet,
   routeSansEtape,
   type OuSurLaCarte,
   routeEnMer,

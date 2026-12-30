@@ -14,14 +14,15 @@ import { aCourtDeVivres, etapesAssurees } from '../engine/provisions';
 import { abriterDeLExposition, fixerLEcheanceDExposition } from '../engine/exposure';
 import { temperatureDef, weatherCondition, weatherRef, type Weather } from '../engine/travelStages';
 import type { Combatant, ContexteDeTest, ReverseQuery } from '../engine/types';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { garanti } from '../lib/garanti';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { compagnieDeLaPlace, effectifDesVoyageurs, placeDuHeros, type VoyageursDuTrajet } from './compagnies';
 import { testConcerneLaCible } from './cibleDesignee';
 import { cleDeMaladieDeVoyage } from './expositionAMaladie';
 import { dureeEnEtapes, ouEnChemin, terrainDuSite } from './milieuxDeLaCarte';
-import { etapeResumee, profilDeVoyageDeLaRoute, profilDeVoyageIci, profilDuTrajet, type MapRoute } from './worldMap';
+import { etapeResumee, profilDeVoyageDeLaRoute, profilDeVoyageIci, type MapRoute, type WorldMap } from './worldMap';
 import { betesHorsRencontre } from './monde/combatants';
 import type { EtatDeJeu, Jeu, EtatObserve } from './etat';
 import type { IdDeCompagnie } from './designations';
@@ -56,6 +57,27 @@ export function trajetDEtape(s: Pick<EtatObserve, 'travelPlan' | 'tourDeCampagne
 export function voyageursDuHeros(s: Pick<EtatObserve, 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tourDeCampagne'>, heroId: string): VoyageursDuTrajet {
   const place = s.tourDeCampagne ? placeDuHeros(s, heroId) : undefined;
   return place ? { compagnie: compagnieDeLaPlace(s, place) } : 'groupe';
+}
+
+/** Ce que le profil de voyage de la route `route` joue hors des routes (`enPleineNature`), prise à travers champs ou non
+ *  (`contourne`), sous la règle optionnelle `voyage-en-pleine-nature` ; `undefined` sur une route tracée. PUR. DSLF 108 l.10 */
+export function enPleineNature(carte: WorldMap | null | undefined, route: string, contourne: boolean | undefined, cat: Catalogue): EntreeDuDataset<'profilsDeVoyage'>['enPleineNature'] {
+  if (!regle('voyage-en-pleine-nature', cat) || !(contourne || carte?.routes.find((r) => r.id === route)?.horsPiste)) return undefined;
+  return profilDeVoyageDeLaRoute(carte, route, cat).enPleineNature;
+}
+
+/** Le profil de voyage `profil` hors des routes : ses Activités (`enPleineNature`), sans le Test au départ, ni la rencontre de
+ *  l'Étape, que remplace le dé du jour (`deEnPleineNature`). DSLF 113 l.5 */
+const profilHorsDesRoutes = memoParIdentite((profil: EntreeDuDataset<'profilsDeVoyage'>): EntreeDuDataset<'profilsDeVoyage'> => {
+  const activites = profil.enPleineNature?.activites;
+  return { ...profil, orientation: undefined, cadence: undefined, tablesDEtape: undefined, ...(activites ? { activites: activites.route } : {}) };
+});
+
+/** Le profil de voyage d'un trajet sur la route `route`, prise à travers champs ou non (`contourne`) : celui de la route, ou ce
+ *  qu'il joue hors des routes (`enPleineNature`, `profilHorsDesRoutes`). PUR. DSLF 108 l.5 ; DSLF 118 l.23 */
+export function profilDuTrajet(carte: WorldMap | null | undefined, route: string, contourne: boolean | undefined, cat: Catalogue): EntreeDuDataset<'profilsDeVoyage'> {
+  const profil = profilDeVoyageDeLaRoute(carte, route, cat);
+  return enPleineNature(carte, route, contourne, cat) ? profilHorsDesRoutes(profil) : profil;
 }
 
 /** Les compagnons de route du héros `heroId`, lui compris (`voyageursDuHeros`) ; aucun à qui n'en est pas. */

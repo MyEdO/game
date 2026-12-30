@@ -81,7 +81,7 @@ const doc = document(
     /** Les tables que tire chaque jour, au lieu du dé de péril du modèle : la première dont le lieu est celui du jour.
      *  SYL 09 l.51-55, l.130 ; SYL 10 l.25 ; SYL 11 l.29 */
     tablesDuJour: z.array(tableDuJourSchema).min(1).optional(),
-    /** Le voyage hors des routes, sous la règle optionnelle `voyage-en-pleine-nature` (`profilDuTrajet`, `src/noyau/worldMap.ts`).
+    /** Le voyage hors des routes, sous la règle optionnelle `voyage-en-pleine-nature` (`profilDuTrajet`, `src/noyau/voyageursDuTrajet.ts`).
      *  DSLF 108 ; DSLF 113 ; DSLF 118 */
     enPleineNature: enPleineNatureSchema.optional(),
     /** Le Groupe de ceux qui attaquent un groupe en route (`dangersDeLaRoute`). LDB 51 l.221 ; EDOC 08 l.227 ;

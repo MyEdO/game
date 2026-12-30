@@ -77,9 +77,7 @@ import {
   type MapRoute,
   type WorldMap,
   decalageMeteoDeLaRoute,
-  enPleineNature,
   profilDeVoyageDeLaRoute,
-  profilDuTrajet,
   saisonDeLaRoute,
   designeLeLieu,
   nomDuLieu,
@@ -176,6 +174,7 @@ import {
   dureeDuPlan,
   dureParSesEtapes,
   ecrireLEtatDEtape,
+  enPleineNature,
   etapeSuivanteAtteinte,
   etatInitialDEtape,
   finDEtapeAtteinte,
@@ -183,6 +182,7 @@ import {
   maladiesAuDepart,
   marcheursDe,
   metaDesVoyageurs,
+  profilDuTrajet,
   seuilDEtape,
   trajetDEtape,
   voyageursDuMeta,
@@ -332,7 +332,7 @@ export interface TravelPlan {
   etapesDeMarche?: number;
   /** Combien d'Étapes du trajet sont ouvertes (`etapesDuJour`). EDOC 08 l.9 */
   etapesOuvertes?: number;
-  /** Un événement du terrain est dû aux voyageurs, posé par l'op `evenementDu` (`noyau/opsDuMonde.ts`), tiré et effacé à l'ouverture
+  /** Un événement du terrain est dû aux voyageurs, posé par l'op `evenementDu` (`noyau/opsDuTrajet.ts`), tiré et effacé à l'ouverture
    *  de l'Étape suivante. DSLF 118 l.48-49 */
   evenementDu?: true;
   /** Les vivres des voyageurs ont gâté (`gaterLesVivres`) : leur Faim se teste à la fin de chaque Étape. Lustria 83 l.119 */
@@ -343,7 +343,7 @@ export interface TravelPlan {
   extendedProgress?: Record<string, number>;
   /** Le plus bas DR des Étapes réussies de chaque Activité à une réussite par Étape, par id. DSLF 118 l.57 */
   moindreDR?: Record<string, number>;
-  /** Le modificateur du PROCHAIN jet de Météo d'Étape, posé par l'op du groupe `meteoDuProchainJet` (`noyau/opsDuMonde.ts`),
+  /** Le modificateur du PROCHAIN jet de Météo d'Étape, posé par l'op du groupe `meteoDuProchainJet` (`noyau/opsDuTrajet.ts`),
    *  versé au `mod` de l'étape `etape-meteo` de la prochaine Étape ouverte (`etapesDuJour`) et effacé par son applier : servi
    *  une fois, perdu avec le trajet. EDOC 08 l.230 */
   prochaineMeteo?: { mod: number };
@@ -351,7 +351,7 @@ export interface TravelPlan {
   meteosPrevues?: Record<string, { tableId: string; mod?: number; clamp?: 'plage'; roll: number }>;
   /** La bête en selle qui s'est enfuie (`Possession.uid`) et ce qui l'a fait fuir (`cause`), posées par l'op du groupe
    *  `montureEnFuite` et effacées quand elle est retrouvée (`montureRetrouvee`) ou perdue (`monturePerdue`,
-   *  `noyau/opsDuMonde.ts`). EDOC 08 l.233 ; Lustria 83 l.56 */
+   *  `noyau/opsDuTrajet.ts`). EDOC 08 l.233 ; Lustria 83 l.56 */
   montureEnFuite?: { possessionUid: string; cause: CodexTarget };
   /** Les bêtes d'un passage payé, au transporteur (`naitreLAttelageLoue`) ; celles d'un véhicule possédé vivent au registre
    *  (`betesAttelees`). Lues par `attelageDuTrajet`. EDOC 07 l.229-243 ; #6875 */
