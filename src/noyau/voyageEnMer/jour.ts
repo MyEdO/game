@@ -24,6 +24,7 @@ import { reparationTemporaireDuNavire } from './reparationTemporaire';
 import { buildOverspeedSteps, buildFoulingStep } from './allure';
 import { distanceDeReperageDeLEmbuscade, signalDuPortDArrivee, METRES_PAR_MILLE_MARIN, etapeDeLaZoneDeMer, etapesDOrientation } from './orientation';
 import type { CrewStepOpts } from './equipage';
+import { embuscadeDuLarge } from './abordage';
 import type { SeaVoyageState } from './etat';
 
 /** Le navire est dans la zone de mer de son trajet, ou y entre aujourd'hui. SWC 02 l.49 */
@@ -84,10 +85,11 @@ export function buildPostProgressionSteps(get: Get): BuiltCascadeStep[] {
   pousseSi(out, reparationTemporaireDuNavire(get, get().travelPlan?.vehicle, `jour-${sea.daysAtSea}`));
   // #212. Embuscade AUTHORÉE à ancrage déterministe : franchissement de l'ancrage ce jour → Test de
   // Perception PUIS abordage (applier `equipage-embuscade`, table `appliers`).
-  if (route?.ambush?.scene.id && route.ambush.encounter && !sea.ambushFired) {
-    const anchor = Math.max(0, Math.min(1, route.ambush.at ?? 0.5)) * plan.km;
+  const ambush = embuscadeDuLarge(sea, route);
+  if (ambush) {
+    const anchor = Math.max(0, Math.min(1, ambush.at ?? 0.5)) * plan.km;
     if (plan.kmDone + millesDuJour(plan) >= anchor) {
-      const distanceVueM = distanceDeReperageDeLEmbuscade(get, route.ambush);
+      const distanceVueM = distanceDeReperageDeLEmbuscade(get, ambush);
       const opts: CrewStepOpts = distanceVueM === undefined ? {} : { sense: 'vue', distanceVueM };
       out.push(etapeDEquipageOuDuMonde(get, 'perception', 'equipage-embuscade', opts));
     }

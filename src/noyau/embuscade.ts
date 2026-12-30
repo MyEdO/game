@@ -156,7 +156,7 @@ function bordsDeLaPoursuite(s: Jeu & CatalogueDeLaPartie, e: Embuscade): { bande
 }
 
 /** Le Test de Navigation d'un bord, étape `rang` de la manche `acte`, à la Compétence de sa propulsion ; les passifs du navire de la bande, à quai
- *  jusque-là, y pèsent comme ceux de la proie sur son voyage (`passifsDuVoyage`). Nul ne sait le mener : la même étape sans jet. MDG 13 l.375 ; MDG 14 l.55 */
+ *  jusque-là, y pèsent comme ceux de la proie sur son voyage (`passifsDuVoyage`). Nul ne sait le mener : la même étape, qui le dit, sans jet. MDG 13 l.375 ; MDG 14 l.55 */
 function etapeDeNavigation(s: Jeu & CatalogueDeLaPartie, acte: ActeDEmbuscade, rang: 0 | 1, { qui, navire, propulsion }: BordDeLaPoursuite): BuiltCascadeStep {
   const cat = catalogueDu(s);
   const passifs = qui === acte.bande ? passifsDuBateau(navire, cat).flatMap(({ op, label = nomDe(coqueDuBateau(navire, cat)), src }) => (op.op === 'testMod' && typeof op.amount === 'number' ? [{ label, famille: 'circonstance' as const, ref: cibleEnVue(src), de: op.unite === 'dr', valeur: op.amount }] : [])) : [];
@@ -167,7 +167,7 @@ function etapeDeNavigation(s: Jeu & CatalogueDeLaPartie, acte: ActeDEmbuscade, r
       surLeDR: () => passifs.filter(({ de }) => de).map(({ label, famille, ref, valeur }) => ({ label, famille, ref, dr: valeur })),
       surLaCible: passifs.filter(({ de }) => !de).map(({ label, famille, ref, valeur }) => ({ label, famille, ref, value: valeur })),
     },
-  }, cat) : undefined) ?? displayStep({ ...nommee, worldOwner: true });
+  }, cat) : undefined) ?? displayStep({ ...nommee, worldOwner: true, label: t('sv.sansPilote', { compagnie: nommee.label }) });
 }
 
 /** La manche `manche` de la poursuite, ouverte à la Distance `distance` : un Test par bord, la bande d'abord. MDG 13 l.375 */
@@ -265,8 +265,8 @@ const PRISE = { entite: { kind: 'regle' as const, id: 'detroussement' } };
 /** Les ballots à livrer (`ballotsDe`) de la compagnie `proie`, morts compris, passent à `meneur`. MyEdO/game#7625 */
 function prendreLesBallots(get: Get, set: SetFn, meneur: Combatant, proie: IdDeCompagnie): void {
   const s = get();
-  const livraisons = livraisonsDe(s, proie);
-  const { patch, faits } = patchDuTransfert(s, effectifDeLaCompagnie(s, proie).flatMap((h) => ballotsDe(h, livraisons).map((i) => ({ de: h.id, lot: lotDeLObjet(h.items ?? [], i.uid), vers: meneur.id }))), catalogueDu(s), PRISE);
+  const ballots = ballotsDe(effectifDeLaCompagnie(s, proie), livraisonsDe(s, proie));
+  const { patch, faits } = patchDuTransfert(s, ballots.map(({ de, objet }) => ({ de: de.id, lot: lotDeLObjet(de.items ?? [], objet.uid), vers: meneur.id })), catalogueDu(s), PRISE);
   set(patch);
   s.ecrireAuJournal(faits);
 }
@@ -292,8 +292,8 @@ function allegerLaCale(get: Get, set: SetFn, e: Embuscade): void {
 }
 
 /** La bande `bande`, victorieuse, prend la cargaison de la compagnie `proie`, morts compris : ses ballots à livrer
- *  (`prendreLesBallots`), ce qui porte ses lots, chargé, et le navire de son trajet, qui s'amarre au lieu de la bande, passent à son premier membre
- *  debout. Valeur maison. MyEdO/game#7625 ; MyEdO/game#8024 */
+ *  (`prendreLesBallots`), ce qui porte ses lots avec elle, chargé, et le navire de son trajet, qui s'amarre au lieu de la bande, passent à son premier membre
+ *  debout ; ce qu'elle a laissé ailleurs lui reste. Valeur maison. MyEdO/game#7625 ; MyEdO/game#8024 */
 export function prendreLaCargaison(get: Get, set: SetFn, bande: IdDeCompagnie, proie: IdDeCompagnie): void {
   const [meneur] = membresDebout(get(), bande);
   if (!meneur) return;
@@ -302,7 +302,7 @@ export function prendreLaCargaison(get: Get, set: SetFn, bande: IdDeCompagnie, p
   const victimes = effectifDeLaCompagnie(s, proie);
   const navire = s.tourDeCampagne?.trajets[proie]?.bateau;
   const lieu = compagnieParId(s, bande)?.position?.lieu;
-  const prises = s.possessions.filter((p) => (p.cargo?.length || p.uid === navire) && victimes.some((h) => h.id === p.ownerId));
+  const prises = s.possessions.filter((p) => (p.uid === navire || (p.cargo?.length && p.location.kind !== 'au-lieu')) && victimes.some((h) => h.id === p.ownerId));
   set((etat: Jeu) => ({ possessions: etat.possessions.map((p) => (prises.some((c) => c.uid === p.uid) ? { ...p, ownerId: meneur.id } : p)) }));
   if (navire !== undefined && lieu !== undefined) amarrerLeBateau(set, navire, { kind: 'au-lieu', ref: { lieu } });
   s.ecrireAuJournal(prises.filter((p) => p.cargo?.length).flatMap((p) => faitsDeCargaison(vueDeLaCompagnie(get(), bande), p.uid, p.cargo!.map(({ cargoId, enc }) => ({ cargoId, enc })), cargoTotalEnc(p.cargo!), PRISE)));

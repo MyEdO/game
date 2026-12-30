@@ -140,6 +140,20 @@ describe('l’oubli d’une compagnie de l’IA qui ne tient plus rien (MyEdO/ga
     }
   }, 120_000);
 
+  it('un équipage qui n’a plus le navire de son profil est oublié à la clôture du tour ; qui l’a encore, non (MyEdO/game#8024)', () => {
+    const jeuDesEquipages = { ...jeuDeLOubli(99), profilsDeCompagnie: { equipage: { ...SEDENTAIRES, vehicules: ['cogue'] } } } as JeuOuvert;
+    const o = lancer(carte(), jeuDesEquipages, {});
+    const [naufrages, marins] = [['Naufragés', 'n1'], ['Marins', 'm1']].map(([label, membre]) => poserSous(o, label, [membre], LANDE, null, 'equipage'));
+    const cogue = { uid: 'cogue-des-marins', nature: 'navire', vehicleId: 'cogue', ownerId: 'm1', location: { kind: 'au-lieu', ref: { lieu: LANDE } }, items: [], jauges: {} };
+    const r = rouverteChangee(o, (data) => ({ ...data, possessions: [...(data.possessions ?? []), cogue] as never }), jeuDesEquipages);
+    try {
+      resoudreLeTour(r);
+      expect([compagnie(r, naufrages), compagnie(r, marins)?.id, oublis(r)]).toEqual([undefined, marins, [expect.objectContaining({ compagnie: expect.objectContaining({ nom: 'Naufragés' }) })]]);
+    } finally {
+      r.partie.fermer();
+    }
+  });
+
   it('elle n’est pas oubliée tant qu’elle tient : une place de sa faction, un poste, un objectif qu’elle porte, un objectif qu’elle pose, puis, son contrat soldé, un héros détaché qu’elle emploie', () => {
     const o = lancerLOubli(carte(), 2, [AMBITION]);
     const ids = {

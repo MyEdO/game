@@ -17,7 +17,9 @@ import { possessionCapacity, possessionLabel, possessionLoadEnc, type Possession
 import { effectiveSize, sizeShipboardEnc } from '../engine/size';
 import type { BateauDesVoyageurs } from '../engine/travelStages';
 import { vehicleCombatant } from '../engine/vehicle';
-import { propulsionAvarieeDuNavire, type PropulsionEnVigueur } from '../engine/shipCritical';
+import { maxBy } from '../engine/pick';
+import { propulsionsDuNavire } from '../engine/shipBuild';
+import { avarieDeLaPropulsion, mApresAvarie, propulsionAvarieeDuNavire, type PropulsionEnVigueur } from '../engine/shipCritical';
 import { peutTenter } from '../engine/skills';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -99,14 +101,19 @@ export const bateauDeLaRoute = (s: EtatDuBateau, id: IdDeCompagnie, route: MapRo
 /** Une propulsion du bateau, `menee` quand il avance par elle à la main de sa compagnie. */
 export type PropulsionTenue = PropulsionEnVigueur & { menee: boolean };
 
-/** La propulsion du bateau `p` de la compagnie `id` sur la route `route` : la première qui le meut encore, que ses bras servent et que l'un
- *  d'eux sait mener (`menee`) ; à défaut la première qui le meut. PUR. MDG 13 l.17-24 ; MDG 12 l.21 ; LDB 09 l.30 */
+/** La propulsion du bateau `p` de la compagnie `id` sur la route `route` : parmi celles qui le meuvent encore, que ses bras servent et que l'un
+ *  d'eux sait mener (`menee`), la plus rapide, avaries comptées (`mApresAvarie`) ; à défaut la première qui le meut. PUR. MDG 13 l.17-24 ; MDG 12 l.21 ; LDB 09 l.30 */
 export function propulsionTenue(s: EtatDuQuai, id: IdDeCompagnie, p: BateauPossede, route: MapRoute): PropulsionTenue | null {
   const cat = catalogueDu(s);
   const bras = gensABord(s, id).filter((h) => !isOutOfAction(h, cat));
   const tenue = ({ crew, competence }: Pick<PropulsionEnVigueur, 'crew' | 'competence'>) => crew <= bras.length && bras.some((h) => peutTenter(h, { skill: competence }, cat));
-  const propulsion = propulsionAvarieeDuNavire(p.vehicleId, p.upgrades, route.voie?.id, coqueDuBateau(p, cat), undefined, cat, (x) => !tenue(x));
-  return propulsion && { ...propulsion, menee: !propulsion.avarie.bloque && tenue(propulsion) };
+  const coque = coqueDuBateau(p, cat);
+  const menees = propulsionsDuNavire(p.vehicleId, p.upgrades, route.voie?.id, cat).map((x) => ({ ...x, avarie: avarieDeLaPropulsion(x.propulsion, coque, cat) }))
+    .filter((x) => !x.avarie.bloque && tenue(x));
+  const menee = maxBy(menees, ({ m, avarie }) => mApresAvarie(m, avarie))?.item;
+  if (menee) return { ...menee, menee: true };
+  const propulsion = propulsionAvarieeDuNavire(p.vehicleId, p.upgrades, route.voie?.id, coque, undefined, cat);
+  return propulsion && { ...propulsion, menee: false };
 }
 
 /** Le bateau d'où la compagnie `id` guette d'ici la route `route` : le premier de ceux qui peuvent la prendre (`bateauxDeLaRoute`), qui part

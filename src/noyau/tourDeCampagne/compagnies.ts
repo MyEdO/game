@@ -11,6 +11,7 @@ import { dureeEnJours, MINUTES_PER_DAY } from '../../engine/clock';
 import { nomDe } from '../../engine/nom';
 import {
   avecLaCompagnie,
+  compagnieDeLaPossession,
   compagnieParId,
   compagniesQuiTiennent,
   detachesDeLaCompagnie,
@@ -31,6 +32,7 @@ import { equipeDeTrop, rentrerAuRepaire } from '../equipes';
 import { mandatsOuverts } from '../mandats';
 import { dire } from '../../i18n';
 import { cleDuNoeud } from '../../data/schemas/grammaire/lieu';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { nombreDHommes } from '../../engine/effectifs';
 import { rejoindreSonLieu, rentrerAuLieu } from '../garde';
@@ -77,13 +79,21 @@ export function daterLesCompagniesLibres(get: Get, set: Set): void {
   }) }));
 }
 
-/** La compagnie pilotée `c` de `s` est-elle oubliée : hors expédition (`Compagnie.pilotage.expedition`) et d'une compagnie franche, libre
- *  (`libreDepuis`) depuis au moins le délai d'oubli du réglage (`ReglageDuTour.oubli`). PUR. MyEdO/game#7022 */
+/** La compagnie pilotée `c` de `s`, à un lieu, que son profil arme d'un navire (`ProfilDeCompagnie.vehicules`), n'en a-t-elle plus aucun ? PUR. MyEdO/game#8024 */
+function sansSonNavire(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie): boolean {
+  const vehicules = c.position && c.pilotage && s.profilsDeCompagnie[c.pilotage.profil]?.vehicules;
+  return !!vehicules?.some((v) => entreeDe('vehicles', v, catalogueDu(s))?.ship)
+    && !s.possessions.some((p) => p.nature === 'navire' && !p.destroyed && compagnieDeLaPossession(s, p) === c.id);
+}
+
+/** La compagnie pilotée `c` de `s` est-elle oubliée : un équipage qui a perdu son navire (`sansSonNavire`), ses hommes repartis chacun de son côté ; ou, hors expédition
+ *  (`Compagnie.pilotage.expedition`) et d'une compagnie franche, libre
+ *  (`libreDepuis`) depuis au moins le délai d'oubli du réglage (`ReglageDuTour.oubli`). PUR. MyEdO/game#7022 ; valeur maison MyEdO/game#8024 */
 function oubliee(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie): boolean {
   const oubli = s.reglageDuTour!.oubli;
   const depuis = c.pilotage?.libreDepuis;
-  return oubli !== undefined && depuis !== undefined && !c.franche && !c.pilotage!.expedition
-    && s.gameTime - depuis >= dureeEnJours(oubli, catalogueDu(s)) * MINUTES_PER_DAY;
+  return sansSonNavire(s, c) || (oubli !== undefined && depuis !== undefined && !c.franche && !c.pilotage!.expedition
+    && s.gameTime - depuis >= dureeEnJours(oubli, catalogueDu(s)) * MINUTES_PER_DAY);
 }
 
 /** La compagnie `c` de `s`, levée pour un grief (`Compagnie.pilotage.grief`), est-elle rentrée : son grief sans motif

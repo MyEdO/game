@@ -21,7 +21,18 @@ import { totalDesBourses } from './bourseFlow';
 import { jouerPourLIA } from './cascade';
 import { landBulkCarriers, vueDuMarche } from './carriers';
 import { avecLaPosition, effectifDeLaCompagnie, porteurDeLaCompagnie } from './compagnies';
-import { besoinsDeLaCargaison, besoinsDuConvoi, cargaisonDe, donsDeLaCargaison, livraisonDe, lotsDe, placeDansLesSacs } from './convoi';
+import { possessionCapacity } from '../engine/possession';
+import {
+  ballotsDe,
+  besoinsDeLaCargaison,
+  besoinsDuConvoi,
+  cargaisonDe,
+  donsDeLaCargaison,
+  livraisonDe,
+  livraisonsDe,
+  lotsDe,
+  placeDansLesSacs,
+} from './convoi';
 import { engage } from './creation/engagement.testkit';
 import type { IdDeCompagnie } from './designations';
 import { prendreLaCargaison } from './embuscade';
@@ -123,6 +134,11 @@ describe('la cargaison d’une compagnie', () => {
     expect(cargaisonDe(g(), id, true)!.excedent, 'sans navire').toBe(excedent);
     banc.setState({ possessions: [{ uid: 'nef', ownerId: 'm1', nature: 'navire', vehicleId: 'cogue', jauges: {}, location: { kind: 'au-lieu', ref: { lieu: HALLE } }, items: [] }] });
     expect([cargaisonDe(g(), id)!.excedent, cargaisonDe(g(), id, true)!.excedent]).toEqual([excedent, 0]);
+    const presquePleine = (uid: string) => ({ uid, ownerId: 'm1', nature: 'navire', vehicleId: 'cogue', jauges: {}, location: { kind: 'au-lieu', ref: { lieu: HALLE } }, items: [], cargo: [{ uid: `lot-${uid}`, cargoId: 'metal', enc: contenance - 1, basePriceGold: 0.8 }] });
+    const contenance = garanti(possessionCapacity({ ...garanti(g().possessions[0], 'nef', 'navire') }, g().catalogue), 'nef', 'contenance');
+    banc.setState({ possessions: ['nef', 'jumelle'].map(presquePleine) as never });
+    expect(cargaisonDe(g(), id, true)!.excedent, 'elle ne part que sur l’une des deux').toBe(excedent - 1);
+    banc.setState({ possessions: [{ ...presquePleine('nef'), cargo: [] }] as never });
     expect([false, true].map((aFlot) => dEscorte(aFlot).qui.length)).toEqual([0, membres(id).length]);
   });
 
@@ -145,6 +161,17 @@ describe('la cargaison d’une compagnie', () => {
     expect(cargaisonDe(g(), compagnieDuGroupe)).toMatchObject({ enc: 2, vers: [FLORISSANT] });
     banc.setState((s) => ecrireActeur(s, 'a1', (h) => ({ ...h, items: h.items?.map((i) => (i.trappingId === BALLOT ? { ...i, inside: 'sac' } : i)) })));
     expect(cargaisonDe(g(), compagnieDuGroupe), 'rangée dans un sac, elle pèse autant').toMatchObject({ enc: 2 });
+  });
+
+  it('la livraison ne compte que ce qu’elle demande, l’objet qu’on porte équipé en dernier', () => {
+    const id = ouvrir();
+    livrer(id);
+    charger('m1', { ...ballots(1)[0], uid: 'en-main', equipped: true });
+    charger('m2', ...ballots(20));
+    const portes = () => ballotsDe(membres(id), livraisonsDe(g(), id)).map(({ objet }) => objet.uid);
+    expect(portes()).toEqual(ballots(20).map(({ uid }) => uid));
+    banc.setState((s) => ecrireActeur(s, 'm2', (h) => ({ ...h, items: h.items?.filter((i) => i.uid !== 'b0') })));
+    expect(portes()).toContain('en-main');
   });
 
   it('les ballots d’un membre trop chargé passent à qui garde de la place', () => {

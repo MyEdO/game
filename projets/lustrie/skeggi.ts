@@ -56,8 +56,8 @@ type Recrue = Profils[string]['recrues'][number];
 const recrues = (n: number, carriere: Extract<Recrue, { carriere: unknown }>['carriere'], or = 0): Recrue[] =>
   Array.from({ length: n }, () => ({ carriere, budget: { px: 0, argent: { gold: or, silver: 0, brass: 0 } } }));
 
-/** `n` marins de drakkar (`PLAN_DU_MARIN`), 50 PX chacun, de quoi savoir la voile. Valeur d'adaptation MyEdO/game#8024 */
-const marins = (n: number): Recrue[] => Array.from({ length: n }, () => ({ carriere: 'marin', plan: 'marin-de-drakkar', budget: { px: 50, argent: { gold: 0, silver: 0, brass: 0 } } }));
+/** `n` marins de drakkar (`PLAN_DU_MARIN`), 50 PX chacun, de quoi savoir la voile, et `or` couronnes d'or (absent : aucune). Valeur d'adaptation MyEdO/game#8024 */
+const marins = (n: number, or = 0): Recrue[] => Array.from({ length: n }, () => ({ carriere: 'marin', plan: 'marin-de-drakkar', budget: { px: 50, argent: { gold: or, silver: 0, brass: 0 } } }));
 
 /** `n` recrues de la créature `ref` du bestiaire. */
 const creatures = (n: number, ref: Extract<Recrue, { fiche: unknown }>['fiche']['ref']): Recrue[] =>
@@ -101,11 +101,11 @@ const PROFILS_DES_ELFES_NOIRS: Profils = {
   'corsaires-de-karond-kar': profil({ explorer: 1, chasser: 0.6, detrousser: 0.4, defendre: 0.2 }, [...creatures(6, 'elfe-noir'), ...creatures(1, 'elfe-noir-de-haute-naissance'), ...recrues(1, 'medecin', 2)], undefined, [], { portee: 40, jours: 32, rapportMin: 1 }),
 };
 
-/** Les équipages de la côte, chacun à bord de son knarr (Lustria 86 l.52, l.72) : trois marins de Skeggi, qui servent et portent les commandes des ports du
- *  sud ; quatre pirates de Port Reaver (Lustria 23 l.7), qui guettent la route de la mer et gardent leur port, un des leurs remplacé toutes les quatre
+/** Les équipages de la côte, chacun à bord de son knarr (Lustria 86 l.52, l.72) : trois marins de Skeggi, chacun de quoi avancer la caution d'une commande, qui servent et portent
+ *  celles des ports du sud ; quatre pirates de Port Reaver (Lustria 23 l.7), qui guettent la route de la mer et gardent leur port, un des leurs remplacé toutes les quatre
  *  semaines. Valeur d'adaptation MyEdO/game#8024 */
 const PROFILS_DES_EQUIPAGES: Profils = {
-  'marins-marchands': { ...profil({ servir: 1, defendre: 0.2 }, marins(3), undefined, [], { portee: 340 }), vehicules: ['knarr'] },
+  'marins-marchands': { ...profil({ servir: 1, defendre: 0.2 }, marins(3, 8), undefined, [], { portee: 340 }), vehicules: ['knarr'] },
   'equipage-de-pirates': { ...profil({ detrousser: 1, defendre: 0.3 }, marins(4), undefined, [], { portee: 340, jours: 32 }), vehicules: ['knarr'] },
 };
 

@@ -22,11 +22,13 @@ import { valeurDeLObjet } from '../engine/items/inventaire';
 import { poserLesDes } from '../engine/desDesTests.testkit';
 import { navigationMaritime } from '../engine/seaNavigation';
 import { skillCharacteristicById } from '../engine/character';
+import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
 import { catalogueDu } from '../engine/catalogueDu';
 import { avanceEtapeCascade, draineCascade, jeteursAuChoix, retenirLesParticipants } from './cascade.testkit';
 import { compagnieParId, placeDuHeros } from './compagnies';
+import { propulsionTenue } from './bateauDuVoyage';
 import { poursuiteEnVue } from './embuscade';
 import { heros } from './herosDeRencontre.testkit';
 import { lancementDuProjet } from './lancementDeScenario';
@@ -64,20 +66,22 @@ const jeuDesBandes = (reglage: Partial<ReglageDuTour> = {}): JeuOuvert => {
   return { ...j, profilsDeCompagnie: { ...j.profilsDeCompagnie, detrousseurs: DETROUSSEURS } } as never;
 };
 
-const [NEF, NEF_A_VOILE] = ['nef-des-embuscades', 'nef-a-voile-des-embuscades'];
+const [NEF, NEF_A_VOILE, NEF_VIVE] = ['nef-des-embuscades', 'nef-a-voile-des-embuscades', 'nef-vive-des-embuscades'];
 /** Un navire de mer à la voile, un homme à la manœuvre, vingt d'encombrement en cale. */
 const A_VOILE = {
   id: NEF_A_VOILE, type: 'vehicles', label: NEF_A_VOILE, source: { book: 'mer-des-griffes', page: 1 }, enc: 1, voies: [{ voie: { id: 'maritime' } }], travel: { movement: 4, classes: [{ id: 'a-bord', label: 'À bord', brassPerKm: 2 }] }, hull: { char: { endurance: 30, B: 40 }, bodyShape: 'vehicule' },
   manoeuvre: 0, ship: { crew: 1, longueurM: 12, capacity: 20, traits: [] },
   propulsions: [{ propulsion: { id: 'voile' }, m: 4, crew: 1, spec: 'drakkar' }],
 };
+/** Le même, plus vif aux avirons, que six rameurs servent. */
+const A_RAMES_VIVES = { ...A_VOILE, id: NEF_VIVE, label: NEF_VIVE, propulsions: [...A_VOILE.propulsions, { propulsion: { id: 'avirons' }, m: 6, crew: 2 }] };
 /** Le même, qui va aussi aux avirons, aussi vite. */
 const A_VOILE_ET_RAMES = { ...A_VOILE, id: NEF, label: NEF, propulsions: [...A_VOILE.propulsions, { propulsion: { id: 'avirons' }, m: 4, crew: 1 }] };
 
 let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
 beforeAll(() => {
   bibliotheque = bibliothequeDeLHote();
-  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': LIVRE_DES_FACTIONS['factions.json'], 'mass-battle.json': BATAILLE_DE_FIXTURE, 'vehicles.json': [...BIBLIOTHEQUE['vehicles.json'] as unknown[], A_VOILE, A_VOILE_ET_RAMES] } as never);
+  remplacerLaBibliotheque({ ...BIBLIOTHEQUE, 'factions.json': LIVRE_DES_FACTIONS['factions.json'], 'mass-battle.json': BATAILLE_DE_FIXTURE, 'vehicles.json': [...BIBLIOTHEQUE['vehicles.json'] as unknown[], A_VOILE, A_VOILE_ET_RAMES, A_RAMES_VIVES] } as never);
 });
 afterAll(() => remplacerLaBibliotheque(bibliotheque));
 
@@ -402,6 +406,51 @@ describe('en mer (MDG 13 l.354-402 ; MyEdO/game#8024)', () => {
     });
   });
 
+  it('la fenêtre dit que nul à bord ne sait mener le navire', () => {
+    sur(enMer([{ ...BANDE, ...SIEGE }, PROIE], [CHASSEUR, navire('marchand', 'p1', Y, [], NEF_A_VOILE)], undefined, JOUEES, 'manuel'), (b) => {
+      resoudre(b, { [b.ids[0]]: guet, [b.ids[1]]: { ...surMer, mode: NEF_A_VOILE } as OrdreDeCampagne }, { ...NON_REPEREE, voile: 40 });
+      for (let i = 0; i < 8 && !poursuiteEnVue(b.r.partie.etat()); i++) avanceEtapeCascade(b.r.partie.etat);
+      expect(b.r.partie.etat().pendingCascade!.participants.map((x) => x.label)).toContain(t('sv.sansPilote', { compagnie: 'p1' }));
+    });
+  });
+
+  it('mène le navire à sa propulsion la plus vive que ses bras servent et que l’un d’eux sait mener (MDG 13 l.17-24)', () => {
+    const menee = (membres: string[], changer: Record<string, (h: Combatant) => Combatant>) => {
+      let rendu: unknown;
+      sur(enMer([{ ...BANDE, membres }], [navire('chasseur', 'b1', X, [], NEF_VIVE)], changer), (b) => {
+        const s = b.r.partie.etat();
+        const p = propulsionTenue(s, b.ids[0], bord(b, 'chasseur') as never, garanti(s.worldMap!.routes.find((r) => r.id === XY), XY, 'route'));
+        rendu = [p?.propulsion.id, p?.menee];
+      });
+      return rendu;
+    };
+    expect([menee(['b1', 'b2'], { b1: VOILIER, b2: RAMEUR }), menee(['b1'], { b1: VOILIER }), menee(['b1'], { b1: RAMEUR })])
+      .toEqual([['avirons', true], ['voile', true], ['voile', false]]);
+  });
+
+  it('la course reprend d’une sauvegarde prise à chacune de ses étapes, et finit de même', () => {
+    const issue = (sauver: boolean) => {
+      let rendu: unknown;
+      sur(enMer([BANDE, { ...PROIE, ...SIEGE }], [CHASSEUR, MARCHAND], { b1: VOILIER, p1: (h) => RAMEUR(avecLaBourse(100)(h)) }, JOUEES, 'manuel'), (b) => {
+        const des = { ...NON_REPEREE, voile: 45, ramer: 45, intimidation: 1, calme: 99 };
+        resoudre(b, { [b.ids[0]]: guet, [b.ids[1]]: surMer }, des);
+        const ecarts: (number | undefined)[] = [];
+        for (let i = 0; i < 40 && b.r.partie.etat().pendingCascade; i++) {
+          const { voile, ramer } = ecarts.filter((x) => x !== undefined).length > 2 ? { voile: 1, ramer: 99 } : des;
+          ecarts.push(poursuiteEnVue(b.r.partie.etat())?.distance);
+          if (sauver) b.r = rouverteChangee(b.r, (data) => data, JOUEES);
+          poserLesDes({ ...des, voile, ramer });
+          avanceEtapeCascade(b.r.partie.etat, undefined, () => 'ceder');
+        }
+        rendu = [ecarts, embuscades(b).map((f) => f[2]), sous(b, 'b1'), cale(b, 'chasseur'), cale(b, 'marchand')];
+      });
+      return rendu;
+    };
+    const suivie = issue(false);
+    expect(suivie).toEqual([expect.arrayContaining([10]), ['detroussement'], 100, [7, 8, 5], [5]]);
+    expect(issue(true)).toEqual(suivie);
+  });
+
   it('ne s’en prend pas au passager d’un navire de ligne', () => {
     sur(enMer([BANDE, PROIE], [CHASSEUR], { b1: VOILIER, p1: avecLaBourse(100_000) }), (b) => {
       jouerLeTour(b, { [b.ids[0]]: guet, [b.ids[1]]: versX(NEF) }, NON_REPEREE);
@@ -412,12 +461,13 @@ describe('en mer (MDG 13 l.354-402 ; MyEdO/game#8024)', () => {
   it('battue, la proie perd son navire, qui s’amarre au port de la bande, et fait demi-tour une seule fois ; tenue par un siège, elle le garde', () => {
     const battue = (proie: Troupe) => {
       let rendu: unknown;
-      sur(enMer([BANDE, proie], [CHASSEUR, MARCHAND]), (b) => {
+      sur(enMer([BANDE, proie], [CHASSEUR, MARCHAND, navire('entrepot', 'p1', Z, [[5, 1]])]), (b) => {
         course(b, { ...NON_REPEREE, voile: 1, ramer: 99, intimidation: 99, calme: 1 });
         const [rencontre] = b.r.partie.etat().tourDeCampagne!.rencontres;
         expect(rencontre).toMatchObject({ route: XY });
         const auPremierCamp = 'camps' in rencontre && rencontre.camps[0][0] === b.ids[0];
         expect(avecSesReprises(b.r, b.r.partie.rendreLaRencontre(rapport(b, auPremierCamp ? 'victoire' : 'defaite'))).issue).toBe('appliquee');
+        expect(bord(b, 'entrepot'), 'son navire chargé d’un autre port lui reste').toMatchObject({ ownerId: 'p1', location: { ref: { lieu: Z } } });
         const { ownerId, location } = bord(b, 'marchand');
         rendu = [ownerId, location, b.r.partie.etat().tourDeCampagne!.trajets[b.ids[1]]?.vers];
       });

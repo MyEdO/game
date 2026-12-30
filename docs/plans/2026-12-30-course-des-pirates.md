@@ -85,3 +85,18 @@ Tirage de 20 000 courses de deux knarrs aux mêmes nombres, la Manœuvre des deu
 ## Mesure du lot B
 
 Cinq parties de Skeggi de quarante tours (graines 1 à 5), l'IA seule. Un équipage de marins au plafond : dix embuscades en mer, trois évitées, quatre détroussements, trois abordages ; dépouillé de sa bourse, l'équipage n'avance plus la caution des lances et la mer se vide. Le plafond passe à deux équipages : dix-sept embuscades, cinq évitées, six détroussements, six abordages, au moins une course menée à son terme dans chaque partie.
+
+Après la relecture du code (point N3), mêmes graines et mêmes tours : trente-neuf embuscades, seize évitées, douze détroussements, onze abordages. Trois parties en gardent jusqu'à leur fin (dernière au tour 40, 33 et 35). Les graines 3 et 4 n'en ont plus après les tours 7 et 23 : leurs marins ont navire et bourse, mais attendent à la Playa un contrat de mer qu'ils ne prennent pas ; cela relève des contrats de l'IA (#8005), pas de la course.
+
+## Réponses à la relecture du code
+
+| Point | Réponse |
+|---|---|
+| B1, une rencontre à adversaire en mer, hors du tour, ouvrait un plateau vide | `embuscadeDuLarge` (`voyageEnMer/abordage.ts`), que lisent le jour de mer, la traversée rapide et l'abordage d'auteur : elle n'en est pas une |
+| B2, un navire chargé à quai ailleurs passait au vainqueur | `prendreLaCargaison` laisse ce que la compagnie a laissé `au-lieu` |
+| N1, la première propulsion tenue, non la plus vive | `propulsionTenue` prend celle au plus grand Mouvement, avaries comptées |
+| N2, tests promis | la course reprise d'une sauvegarde à chaque étape (`embuscade.hors-store.test.ts`), le joueur qui dépouille les marins et vend leurs lances à Port Reaver (`suites/pirates.test.ts`) |
+| N3, la mer se vide | un équipage qui a perdu le navire de son profil est oublié à la clôture du tour, et sa levée le remplace ; chaque marin marchand part avec 8 CO, de quoi avancer une caution de plus |
+| N4, deux cales comptées pour un départ | `placeEnCale` prend la plus grande |
+| N5, la lance du porteur comptée au ballot | `ballotsDe` s'arrête au nombre demandé, l'objet équipé en dernier |
+| N6, le bord sans marin muet | l'étape le dit (`sv.sansPilote`) |

@@ -41,9 +41,18 @@ export function livraisonDe(quand: ConditionCondCtx | undefined): Livraison | un
 export const livraisonsDe = (s: Jeu, id: IdDeCompagnie): Livraison[] =>
   objectifsEnCours(s, porteurDeLaCompagnie(s, id)).flatMap(({ objectif }) => livraisonDe(objectif.when) ?? []);
 
-/** Les objets de `h` que demandent les `livraisons`. */
-export const ballotsDe = (h: Combatant, livraisons: readonly Livraison[]): ItemInstance[] =>
-  (h.items ?? []).filter((i) => livraisons.some(({ objet }) => i.trappingId === objet));
+/** Un ballot à livrer, et qui le porte. */
+export interface Ballot { de: Combatant; objet: ItemInstance }
+
+/** Les ballots des `livraisons` que portent les `membres` : de chaque objet, le nombre demandé, ceux que nul ne porte équipés d'abord. PUR. */
+export function ballotsDe(membres: readonly Combatant[], livraisons: readonly Livraison[]): Ballot[] {
+  return [...new Set(livraisons.map(({ objet }) => objet))].flatMap((id) => {
+    const demandes = livraisons.reduce((n, { objet, nombre }) => (objet === id ? n + nombre : n), 0);
+    const portes = membres.flatMap((de) => (de.items ?? []).filter((i) => i.trappingId === id).map((objet): Ballot => ({ de, objet })))
+      .sort((a, b) => Number(!!a.objet.equipped) - Number(!!b.objet.equipped));
+    return portes.filter((_, rang) => portes.slice(0, rang).reduce((n, { objet }) => n + (objet.qty ?? 1), 0) < demandes);
+  });
+}
 
 /** Les lots de vrac que la compagnie `id` transporte : par terre (`landBulkCarriers`), et `aFlot`, en cale (`bulkCarriers`).
  *  PUR. MSRC 13 l.143 */
@@ -71,13 +80,14 @@ function equipageManquant(s: Jeu, id: IdDeCompagnie, cat: Catalogue): number {
   return vessel?.cargo?.length ? Math.max(0, effectifNominal(vessel, cat) - nombreDInscrits(vessel)) : 0;
 }
 
-/** La place libre des cales que la compagnie `id` a à quai (`bateauxAQuai`). PUR. MDG 12 l.21-37 */
+/** La place libre de la cale où la compagnie `id` charge ses ballots, la plus grande de celles qu'elle a à quai (`bateauxAQuai`) : elle ne part que sur un
+ *  navire. PUR. MDG 12 l.21-37 */
 const placeEnCale = (s: Jeu, id: IdDeCompagnie, cat: Catalogue): number =>
-  bateauxAQuai(s, id).reduce((n, p) => n + Math.max(0, carrierFreeEnc(porteurAQuai(vueDeLaCompagnie(s, id), p, cat))), 0);
+  Math.max(0, ...bateauxAQuai(s, id).map((p) => carrierFreeEnc(porteurAQuai(vueDeLaCompagnie(s, id), p, cat))));
 
 /** La cargaison d'une compagnie, ses ballots à livrer et ses lots de vrac : son Encombrement, dans un sac ou non, sa valeur en sous de cuivre,
  *  les lieux qui attendent ses ballots, ce que ceux-ci et ses véhicules à porteurs font dépasser de la place de tous les
- *  sacs ensemble, et à flot de ses cales (`excedent`), les bras qui manquent à ces véhicules (`porteurs`), ceux que ses lots chargent et qu'un
+ *  sacs ensemble, et à flot de sa cale (`excedent`), les bras qui manquent à ces véhicules (`porteurs`), ceux que ses lots chargent et qu'un
  *  attelage tire, et l'équipage que demande sa cale. */
 export interface Cargaison { enc: number; valeur: number; vers: IdDeLieu[]; excedent: number; porteurs: number; vehicules: number; equipage: number }
 
@@ -87,7 +97,7 @@ export function cargaisonDe(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompa
   const livraisons = livraisonsDe(s, id);
   const cat = catalogueDu(s);
   const membres = membresDebout(s, id);
-  const ballots = membres.flatMap((h) => ballotsDe(h, livraisons));
+  const ballots = ballotsDe(membres, livraisons).map(({ objet }) => objet);
   const lots = lotsDe(s, id, cat, aFlot);
   if (!ballots.length && !lots.length) return null;
   const { atteles, porteurs, charge } = vehiculesCharges(s, id, cat);
@@ -142,6 +152,7 @@ export function placeDansLesSacs(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDe
 /** Les dons qui répartissent la cargaison de la compagnie `id` : les ballots des membres trop chargés à qui a de la place
  *  (`donsDesTropCharges`). PUR. LDB 61 l.5 */
 export function donsDeLaCargaison(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie): DonDeSac[] {
-  const livraisons = livraisonsDe(s, id);
-  return donsDesTropCharges(membresDebout(s, id), catalogueDu(s), (h) => ballotsDe(h, livraisons));
+  const membres = membresDebout(s, id);
+  const ballots = ballotsDe(membres, livraisonsDe(s, id));
+  return donsDesTropCharges(membres, catalogueDu(s), (h) => ballots.flatMap(({ de, objet }) => (de.id === h.id ? [objet] : [])));
 }

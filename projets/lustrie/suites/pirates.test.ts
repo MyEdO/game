@@ -1,13 +1,17 @@
 /** La course sur la mer de Skeggi (MyEdO/game#8024) : un équipage marchand porte les lances à Port Reaver sur son knarr, un équipage de
  *  pirates y guette la route. Lustria 23 l.7-9 ; Lustria 86 l.52, l.58 */
 import { expect, it } from 'vitest';
+import type { Possession } from '../../../src/engine/possession';
 import { hasSkillAdvance } from '../../../src/engine/skills';
+import type { Combatant } from '../../../src/engine/types';
+import { garanti } from '../../../src/lib/garanti';
+import { idDeLieuSchema, marchandEnVue, toBrass } from '../../../src/noyau';
 import { effectifDeLaCompagnie } from '../../../src/noyau/compagnies';
 import { conditionCtxDe } from '../../../src/noyau/bourseFlow';
 import { visiblePlaces } from '../../../src/noyau/worldMap';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
 import { partie } from '../skeggi';
-import { deLaFaction, leGroupeALaTour, sauver, type Ouverte } from './skeggi.testkit';
+import { avecLaCompagnieSauvee, deLaFaction, leGroupeALaTour, rechargerAvec, sauver, type Ouverte } from './skeggi.testkit';
 
 const MARINS = 'marins-de-skeggi', PIRATES = 'pirates-de-port-reaver', KNARR = 'knarr', LANCE = 'lance';
 const jouerUnTour = (x: Ouverte): void => drainerCeQuiArrete(x, () => partie.jouerLeTour(x));
@@ -43,6 +47,40 @@ it('les marins prennent les lances d’Aldegonde, les livrent à Port Reaver par
     const s = x.partie.etat();
     expect(visiblePlaces(s.worldMap!, conditionCtxDe(s)).map((p) => p.id)).not.toContain('port-reaver');
     expect(s.journal.filter((e) => !e.ailleurs && JSON.stringify(e).includes(deLaFaction(sauver(x).data, PIRATES).id)), 'le journal du groupe ignore les pirates').toEqual([]);
+  } finally {
+    x.partie.fermer();
+  }
+}, 180_000);
+
+it('le joueur guette de Port Reaver sur son knarr, dépouille les marins et vend leurs lances', () => {
+  const x = rechargerAvec(leGroupeALaTour(3), (data) => {
+    const d = avecLaCompagnieSauvee(data, data.compagnieDuGroupe!, (c) => ({ ...c, position: { lieu: idDeLieuSchema.parse('port-reaver') } }));
+    const pirate = (h: Combatant): Combatant => ({ ...h, characteristics: { ...h.characteristics, force: 95, agilite: 95 }, skills: [...h.skills.filter((k) => k.id !== 'intimidation'),
+      { id: 'voile', spec: 'drakkar', characteristic: 'agilite', advances: 5 }, { id: 'intimidation', characteristic: 'force', advances: 5 }] });
+    const knarr = { uid: 'mon-knarr', nature: 'navire', vehicleId: KNARR, ownerId: d.party[0].id, location: { kind: 'au-lieu', ref: { lieu: idDeLieuSchema.parse('port-reaver') } }, items: [], jauges: {} } as Possession;
+    return { ...d, flags: { ...d.flags, ports_du_sud_connus: true }, party: d.party.map(pirate), possessions: [...(d.possessions ?? []), knarr] };
+  });
+  try {
+    const s = x.partie.etat;
+    const groupe = s().compagnieDuGroupe;
+    const lances = () => s().party.flatMap((h) => h.items ?? []).filter((i) => i.trappingId === LANCE).reduce((n, i) => n + (i.qty ?? 1), 0);
+    const detroussees = () => s().faitsDuTour.filter(({ fait }) => fait.genre === 'embuscade' && fait.bande.id === groupe && fait.issue === 'detroussement');
+    x.partie.envoyer({ type: 'ouvrirLeLieu', args: [] });
+    for (let i = 0; i < 6 && !detroussees().length; i++) {
+      x.partie.envoyer({ type: 'ordonner', args: [groupe, { verbe: 'embusquer', route: 'mer-playa-port-reaver' }] } as never);
+      jouerUnTour(x);
+    }
+    const prises = lances();
+    expect([detroussees().length, prises >= 10]).toEqual([1, true]);
+
+    x.partie.envoyer({ type: 'prendreLOffre', args: ['mules-de-port-reaver', 'entrer'] } as never);
+    const vente = () => garanti(marchandEnVue(s(), s().catalogue), 'mules-de-port-reaver', 'étal').vente;
+    const jouer = ({ verbe, args }: { verbe: string; args: readonly unknown[] }) => x.partie.envoyer({ type: verbe, args: [...args] } as never);
+    for (const { basculer } of vente().heros.flatMap((h) => h.possessions).filter((p) => p.objet === LANCE && !p.refus)) jouer(basculer);
+    const { vendre, total } = vente();
+    expect([vendre.refus, toBrass(total) > 0]).toEqual([null, true]);
+    jouer(vendre.geste);
+    expect(lances()).toBeLessThan(prises);
   } finally {
     x.partie.fermer();
   }
