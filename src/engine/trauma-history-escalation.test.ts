@@ -95,7 +95,7 @@ describe('occurrence d’une rangée de Critique', () => {
       const cas = essais.map(({ catalogue, porteur }) => {
         const critique = resolveCritique('ldb', porteur, 'tete', { forcedRoll: lancerDuTableau('ldb', 'tete', deFixe(4), catalogue) }, catalogue);
         applyOps(porteur, critique.ops, { catalogue, auteurId: null, idNeuf: idsDeTest });
-        const faits = faitsDe(poserLesSequelles(porteur, critique.traumas));
+        const faits = faitsDe(poserLesSequelles(porteur, critique.traumas, catalogue));
         return { rangee: critique.critique.rangee.id, pb: porteur.wounds.current,
           sequelles: porteur.traumas?.map((t) => t.traumaId), faits };
       });

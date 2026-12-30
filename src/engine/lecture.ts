@@ -31,8 +31,9 @@ type Position = NonNullable<Combatant['pos']>;
 
 /** L'objet (`uid`) dont un porteur lance le Sort : la spécialisation de Langue de ses mots de commande et la Difficulté de
  *  leur Test (parchemin), ou `sansTest` (anneau de sort), avec l'Incantation Imparfaite que coûte chaque usage ; ou l'objet posé à la
- *  case `pos` où il frappe une rune, d'un Test de `skill`. ADE II 21 l.418, l.463 ; SHP 06 l.23 ; DPG 34 l.441-443 */
-export type LectureDeSort = { uid: string; langue: string; difficulty: Difficulty } | { uid: string; sansTest: true; imparfaite?: 'mineure' } | { uid: string; skill: { id: string }; difficulty: Difficulty; pos: Position };
+ *  case `pos` où il frappe une rune, d'un Test de `skill` ; ou, sans objet, ce que lui coûte celui qu'un effet lui ouvre sans Test
+ *  (`sortSansTest`). ADE II 21 l.418, l.463 ; SHP 06 l.23 ; DPG 34 l.441-443 ; EDOC 084 l.36 */
+export type LectureDeSort = { uid?: undefined; sansTest: true; imparfaite: 'mineure'; fortune: number } | { uid: string; langue: string; difficulty: Difficulty } | { uid: string; sansTest: true; imparfaite?: 'mineure' } | { uid: string; skill: { id: string }; difficulty: Difficulty; pos: Position };
 
 /** Le Sort que la fiche `t` porte elle-même, `undefined` sans lui. ADE II 21 l.465 */
 export const sortDeLaFiche = (t: Pick<TrappingData, 'lecture'> | undefined): string | undefined =>

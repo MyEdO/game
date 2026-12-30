@@ -16,7 +16,6 @@ import type {
   RoofDefaults,
   Scene,
   SceneEntity,
-  SceneStationAnchor,
   WallSecret,
   WallSeg,
 } from '../monde/scene';
@@ -106,8 +105,7 @@ export type Ouvrage = (typeof OUVRAGES)[number];
  *  (lieux offerts, sa qualité (`QUALITES_DE_REPOS`), un couchage de son auberge ajouté ou retiré (`couchagesDeLaScene`,
  *  `couchagesChanges`, refusée sans auberge ou sans objet), ses couchages déclarés retirés, ceux du catalogue revenant
  *  (`couchages: null`, sans objet sans couchages déclarés)), ses drapeaux de départ (`null` retire le drapeau) ; une piste de sa musique
- *  (`setSceneMusic` : `id` absent, la piste du contexte ; `null`, le silence) ; ses ancres de bataille, une ajoutée vers la Scène de
- *  Round `ajouter`, celle de rang `rang` patchée, ou celle de rang `retirer` retirée ; sa zone jouable retirée (`null` : toute
+ *  (`setSceneMusic` : `id` absent, la piste du contexte ; `null`, le silence) ; sa zone jouable retirée (`null` : toute
  *  la carte se joue, `setZoneJouable`). */
 export interface PatchDeScene {
   scalaires?: { [K in keyof ScalairesDeScene]?: ScalairesDeScene[K] | null };
@@ -119,7 +117,7 @@ export interface PatchDeScene {
   repos?: { lieux?: PatchDeZone['lieux']; qualite?: QualiteDeRepos; couchage?: ChangementDeCouchage; couchages?: null };
   drapeaux?: Record<string, boolean | null>;
   musique?: { piste: keyof NonNullable<Scene['music']>; id?: string | null };
-  stations?: { ajouter: string } | { rang: number; sceneId?: string; pos?: SceneStationAnchor['pos'] } | { retirer: number };
+
   zoneJouable?: null;
   /** La lisière semée hors de la zone jouable (`setLisiere`), `null` : aucune. MyEdO/game#6459 */
   lisiere?: Id<'lisiere'> | null;
@@ -147,7 +145,7 @@ export function avertissementsDeLaSession(s: SessionDEdition): Warning[] {
 export const porteurDeLAvertissement = (s: SessionDEdition, w: Warning) => porteurDeLaPortee(w.scope, w.refId, projetEdite(s), idDeLaSceneEditee(s));
 
 /** L'avertissement `w` de la session `s` désigne-t-il un fautif que l'éditeur sélectionne : un défaut de plan, un ouvrage
- *  d'architecture, un point d'entrée ou une ancre de bataille (`Warning.fautif`), ou un porteur de formulaire de son
+ *  d'architecture, un point d'entrée (`Warning.fautif`), ou un porteur de formulaire de son
  *  projet (`porteurDeLAvertissement`) ? Les autres se corrigent ailleurs. */
 export const versLaFautive = (s: SessionDEdition, w: Warning): boolean =>
   !!w.plan || !!w.fautif || !!architectureSelectionForWarning(w) || porteurDeLAvertissement(s, w) !== undefined;

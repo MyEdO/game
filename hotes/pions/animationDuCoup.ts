@@ -9,7 +9,7 @@ import { esc, ruban } from '../kit/kit';
 import { calqueDEffets, densiteDeLEcran, mouvementReduit, PROJECTILES, secouer, TRAINEES, vignetteDuGeste, VISUELS, type CalqueDEffets } from '../kit/effets';
 import { type Dessin, type Point } from '../kit/encre';
 import { PIED_DU_PION, placeDuPion, type SolDuCombat } from './plateau';
-import { ECHELLE_DES_FIGURINES } from './batiDuPlateau';
+import { ECHELLE_DES_FIGURINES } from './piecesDuPlateau';
 import {
   type Effet,
   type DuCoup,
@@ -101,7 +101,7 @@ export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine 
     poserAuPlan(plateau, el);
     const echelle = c.vue ? ECHELLE_DES_FIGURINES : place.echelle;
     el.style.setProperty('--s', String(echelle));
-    if (dessine && !pas.terrain.parLeMonde.includes(c.id)) poserCeQuiCache(calque, plateau, el, c, echelle, cleDuPlateau(conteneur));
+    if (dessine && !pas.terrain.parLeMonde.includes(c.id)) poserCeQuiCache(calque, plateau, el, c, echelle, cleDuPlateau(conteneur), c.id === pas.actif);
     const tenue = pions.find((l) => l.id === c.lanceur);
     const mains = tenue && placeDuPion(plateau, tenue.pos![0], tenue.pos![1], tenue.empreinte, tenue.pos![2], tenue.rayonM, tenue.avance);
     el.querySelector(':scope > svg.corde')?.remove();

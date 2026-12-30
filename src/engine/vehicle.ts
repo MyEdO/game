@@ -3,7 +3,8 @@
  * attelage. Tables de la coque : `./shipCritical`.
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import type { PieceMontee } from '../data/schemas/grammaire/deplacement';
 import {
   type AuthoredShipPoste,
@@ -43,6 +44,10 @@ export function vehicleCombatant(
   }, cat);
   return voie ? { ...coque, voie } : coque;
 }
+
+/** L'Endurance et les Blessures de l'engin de siège `engin`, posé au sol : celles de sa `carcasse`. AA 76 l.22-25 ; #1595 */
+export const profilDeLaPiece = (engin: EntreeDuDataset<'siegeEngines'>, cat: Catalogue): { endurance: number; B: number } =>
+  garanti(entreeDe('vehicles', engin.carcasse.id, cat)?.hull, engin.carcasse.id, 'coque de la carcasse').char;
 
 /** L'artillerie de conception du véhicule `v`, une entrée par pièce. HEPG 11 l.52-76 ; TOS 23 l.9-17 ; DPG 29 l.40, l.52-56 */
 export const postesDeSerie = (v: Pick<VehicleData, 'postes'>): PieceMontee[] | undefined =>

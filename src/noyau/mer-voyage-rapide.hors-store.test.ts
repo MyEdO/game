@@ -197,11 +197,11 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 78 l.21-37, C
     expect(get().vessel!.waterLitres).toBe(1000 - 18 * 3 * 7);
   });
 
-  it('#245 — une cogue sans inscrit abreuve ses seuls héros, pas sa Caractéristique Équipage (MDG 54 l.21 ; MDG 77 l.5)', () => {
+  it('#245 — une cogue sans inscrit abreuve ses seuls héros, pas sa Caractéristique Équipage, et ne vogue que de jour (MDG 54 l.21 ; MDG 77 l.5 ; MDG 78 l.75)', () => {
     set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, crew: [] } }); // 3 héros, 0 inscrit
     get().partirEnVoyage('r1', 'mer', { fast: true });
     driveFast();
-    expect(get().vessel!.waterLitres).toBe(1000 - 3 * 3 * 7);
+    expect(get().vessel!.waterLitres).toBe(1000 - 3 * 3 * 13);
   });
 
   const FRAIS = 'nourriture-courses-journee', PRESERVEE = 'ration-nourriture-preservee', BISCUITS = 'ration-biscuits-de-mer';
@@ -326,7 +326,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 78 l.21-37, C
 
   it('scorbut : une traversée de 40 jours aux biscuits teste chaque porteur au 30e jour, une fois, avant l’accostage (MDG 75 l.29 ; MDG 78 l.25 ; #4454)', () => {
     const debut = get().gameTime;
-    const milles = 40 * millesDeCroisiere(mDeCroisiere({ vehicleId: get().vessel!.vehicleId }), get().catalogue);
+    const milles = 40 * millesDeCroisiere(mDeCroisiere({ vehicleId: get().vessel!.vehicleId }), true, get().catalogue);
     set({ worldMap: { ...carteDeMer, routes: [{ ...carteDeMer.routes[0], km: milles }] }, vessel: { ...get().vessel!, ...benign, provisions: cale({ [BISCUITS]: (15 + get().party.length) * 40 }) } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
     expect(get().travelPlan!.sea!.fast!.days).toBe(40);
@@ -346,7 +346,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 78 l.21-37, C
 
   it('scorbut : des comptes décalés font arrêter la traversée au multiple de 30 de chaque porteur, jusqu’au jour de l’accostage (MDG 75 l.29 ; #4454)', () => {
     const debut = get().gameTime;
-    const milles = 65 * millesDeCroisiere(mDeCroisiere({ vehicleId: get().vessel!.vehicleId }), get().catalogue);
+    const milles = 65 * millesDeCroisiere(mDeCroisiere({ vehicleId: get().vessel!.vehicleId }), true, get().catalogue);
     const [premier, ...autres] = get().party;
     set({
       party: [{ ...premier, regimeDeBord: { joursSansVivreFrais: 25, joursDeSoupe: 0 } }, ...autres],
@@ -372,7 +372,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 78 l.21-37, C
 
   it('scorbut : sans cale suivie, les héros mangent leurs biscuits portés et la traversée s’arrête à leur 30e jour (MDG 75 l.29 ; #4454 ; #4453)', () => {
     const debut = get().gameTime;
-    const milles = 40 * millesDeCroisiere(mDeCroisiere({ vehicleId: get().vessel!.vehicleId }), get().catalogue);
+    const milles = 40 * millesDeCroisiere(mDeCroisiere({ vehicleId: get().vessel!.vehicleId }), true, get().catalogue);
     const biscuits = () => Array.from({ length: 40 }, () => itemFromTrappingById(BISCUITS, idsDeTest)!);
     set({ party: get().party.map((h) => ({ ...h, items: biscuits() })), worldMap: { ...carteDeMer, routes: [{ ...carteDeMer.routes[0], km: milles }] }, vessel: { ...get().vessel!, ...benign } });
     get().partirEnVoyage('r1', 'mer', { fast: true });

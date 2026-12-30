@@ -33,6 +33,7 @@ import { nomDe } from '../engine/nom';
 import { reparationsDeLaCoque } from '../engine/shipBuild';
 import {
   apresLaReparation, critiquesEnVigueur, defaireLeRafistolage, entreeDuCritiqueDeNavire, estRafistole, rafistoler, reparationDuCritique, seRepareAuCombat, type EssaiDeReparation,
+  heuresDeReparation,
 } from '../engine/critiquesAuRegistre';
 import { competencesDuRole } from '../engine/crewMorale';
 import { dayIndex } from '../engine/clock';
@@ -145,9 +146,6 @@ function auteurDeLaReparation(s: EtatAReparer, coque: Combatant, cle: string): A
   if (deMembre.length < essais.length || estUnGrandNavire(coque, cat)) return shipboardSouls(s).total ? { equipage: true } : { motif: 'entretienSansEquipage' };
   return garanti(refusDuReparateur(s.party, deMembre[0], cat), cle, 'refus du réparateur');
 }
-
-/** Les heures que demande la réparation du Critique `cle` : le chiffre de sa rangée. MDG 70 l.41 */
-const heuresDeReparation = (cle: string, cat: Catalogue): number => garanti(entreeDuCritiqueDeNavire(cle, cat).entree.min, cle, 'heures de la réparation');
 
 type OffreDeReparation = Exclude<GesteDeReparation, GesteDAvarie> & { test?: TestDeReparation; heures?: number; refus?: RaisonDuRefus; restants?: number; valeur?: number; prix?: Money };
 /** Une avarie à réparer, son Test, sa pièce de rechange, et qui le tente : ces `membres` du groupe, ou l'artisan, à son prix. */

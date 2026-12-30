@@ -247,9 +247,7 @@ export interface ZonesDeLEditeur {
    * `scene/repos/couchage/ajouter/<couchage>` par couchage qu'elle ne vend pas (`boutonsDesCouchages`), et, dès qu'elle déclare ses
    * couchages, auberge ou non, `scene/repos/couchages/retirer`, qui les retire, ceux du catalogue revenant,
    * ses drapeaux de départ, chacun pressé s'il est vrai, que sa pression bascule, puis en liste, à
-   * retirer, et le formulaire qui en ajoute un, vrai, puis ses ancres de bataille : de chacune sa Scène de Round en
-   * liste (`ciblesDAncreDeBataille`), sa case, la poser à la case pointée, refusé sans case pointée, la retirer, puis
-   * en liste chaque Scène de Round à ancrer.
+   * retirer, et le formulaire qui en ajoute un, vrai.
    *
    * Chaque bouton joue `{ geste: 'scene', patch }` (`PatchDeScene`), `patch` portant `scalaires` (`desc`, `ambiance`,
    * `meteo`, `couvre`, `groups`, `metresPerTile`, `deplacement`, `ambientLight`, `environment`, `null` retirant le champ),

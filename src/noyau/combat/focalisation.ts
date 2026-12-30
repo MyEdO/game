@@ -1,4 +1,5 @@
 import type { Get, Set as SetFn } from '../flowTypes';
+import { voileDuLieu } from '../meteoDuLieu';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/modeDeCombat';
 import { enJet, toucheNonIgnoree } from '../../engine/toucheResolue';
@@ -76,7 +77,7 @@ export function encaisserLAire(get: Get, set: SetFn, passe: LaissezPasser, attac
   const jet = attaque && enJet(weapon, cat) ? { test: hydrateTR(attaque, cat), compares: new Set([target.id, ...(devieDe ? [devieDe.cibleId] : [])]) } : undefined; // EW 19 l.66
   if (!jet && !(res.hit && res.damage != null)) return [];
   return resolveWeaponArea(get, set, {
-    passe, attacker, primaryTarget: target, weapon, damage: res.damage ?? 0, ...(jet ? { attaque: jet } : {}), jet: jetPourToucherDe(res), location: res.location ?? 'corps', ...(res.emplacement ? { emplacement: res.emplacement.id } : {}), distanceTiles: distanceDeCombat(scene, attacker, target, cat), issue: issuesDuCoup(attacker, target, weapon, res, cat).attaquant,
+    passe, attacker, primaryTarget: target, weapon, damage: res.damage ?? 0, ...(jet ? { attaque: jet } : {}), jet: jetPourToucherDe(res), location: res.location ?? 'corps', ...(res.emplacement ? { emplacement: res.emplacement.id } : {}), distanceTiles: distanceDeCombat(scene, attacker, target, cat, voileDuLieu(get(), attacker)), issue: issuesDuCoup(attacker, target, weapon, res, cat).attaquant,
     ...(ciblesPayees !== undefined ? { ciblesPayees } : {}), ...(firedAmmo ? { munition: firedAmmo } : {}),
   }, battleAreaTargets(get)).lines;
 }

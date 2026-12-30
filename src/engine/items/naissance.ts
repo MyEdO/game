@@ -1,3 +1,4 @@
+import { conditionGating } from '../porteeDUnTest';
 import type { Combatant, ItemInstance, Weapon } from '../types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDuCoeurDe, entreeDe } from '../../data/schemas/catalogue/catalogue';
@@ -27,11 +28,11 @@ export function objetDeLaTenue(c: Combatant, w: Weapon, resolveTrapping: Trappin
   return objetSourceDeLArme(c, w) ?? ficheDObjetPorte(w, resolveTrapping);
 }
 
-/** L'arme tenue `w` est-elle fixée à la main de `c`, qui ne peut en être désarmé (`disarmImmune`). ADE II 12 l.93 ;
- *  CRB 021 l.195 */
-export function fixeeALaMain(c: Combatant, w: Weapon, resolveTrapping: TrappingResolver): boolean {
+/** L'arme tenue `w` est-elle fixée à la main de `c`, qui ne peut en être désarmé : par l'objet (`disarmImmune`), ou par le porteur
+ *  (`gating.desarmement`). ADE II 12 l.93 ; CRB 021 l.195 ; EDOC 084 l.20 */
+export function fixeeALaMain(c: Combatant, w: Weapon, resolveTrapping: TrappingResolver, cat: Catalogue): boolean {
   const objet = objetDeLaTenue(c, w, resolveTrapping);
-  return !!objet && itemCapability(objet, 'disarmImmune');
+  return (!!objet && itemCapability(objet, 'disarmImmune')) || conditionGating(c, cat).indesarmable;
 }
 
 /** Contexte explicite de la naissance d’un objet (#2948) : l'espèce, la classe et la Taille du destinataire, le Domaine de

@@ -12,6 +12,7 @@ import {
   structureIsDown,
   PREFIXE_STRUCTURE_ABATTUE,
   signatureDesFlags,
+  solPraticable,
   type CellSide,
   type Scene,
   type SceneDuVolume,
@@ -569,7 +570,7 @@ const memesFaces = (a: readonly FaceDuMorceau[], b: readonly FaceDuMorceau[]): b
  *  d'où le suivant se reprend, calculé depuis `precedent` : `null`, ou un état d'un autre cadre (`memeCadre`),
  *  refait tout, comme un changement de catalogue. Sinon, seul ce que la différence touche se refait. Le sol de chaque case de chaque couche
  *  (`floorFaces`), à refaire selon `solARefaire` ; la mer de la flottaison de chaque navire (`terrainDeLaMer`, à la hauteur 0,
- *  à la place du sol de la scène hors de ses ponts) ; les crêtes des façades couronnées (`cretesDesFacades`) et la
+ *  à la place du sol de la scène hors de ses ponts, sauf où l'on marche, `solPraticable`) ; les crêtes des façades couronnées (`cretesDesFacades`) et la
  *  masse de chaque côté d'emprise (`facesDeMasse`), reprises à contenu égal ; chaque décor posé (`posesDuVolume`) hors de ceux qu'une nappe porte
  *  (`PoseDeDecor.nappe`, `toitsDuMonde`), à son ancre, à son cap et sur son pied, repris à pose égale. Le rang
  *  coplanaire se calcule sur toutes les faces ; chaque face va au morceau de sa case sur la carte
@@ -597,7 +598,11 @@ export function volumeDepuis(
     const ancien = avant?.decors.get(p.pose.cle);
     return ancien && memeCase(ancien.cell, p.cell) && memePose(ancien.pose, p.pose) ? ancien : decorPose(p, mpt, cat);
   });
-  const mer = new Map([...provenance.flottaison.keys()].map((cle): [string, readonly Face[]] => {
+  const enMer = [...provenance.flottaison].filter(([cle]) => {
+    const [x, y, z] = cle.split(',').map(Number);
+    return provenance.cases.has(cle) || !solPraticable(scene, x, y, z, undefined, cat);
+  });
+  const mer = new Map(enMer.map(([cle]): [string, readonly Face[]] => {
     const [x, y] = cle.split(',').map(Number);
     return [cle, avant?.mer.get(cle) ?? facesDuDessus({ x, y, h: 0, quarts: [], pente: false, marches: false, divisions: 1 }, terrainDeLaMer(cat))];
   }));
@@ -622,10 +627,10 @@ export function volumeDepuis(
     sols.get(z)!.forEach((faces, i) => {
       const cell = { x: i % w, y: Math.floor(i / w), z };
       const cle = spaceCellKey(cell.x, cell.y, z);
-      if (!faces || (!provenance.cases.has(cle) && provenance.flottaison.has(cle))) return;
+      if (!faces || (!provenance.cases.has(cle) && mer.has(cle))) return;
       for (const face of faces) placees.push({ face, cell, ...duNavire(cell), genre: 'sol' });
     });
-  for (const [cle, navire] of provenance.flottaison) {
+  for (const [cle, navire] of enMer) {
     const [x, y, z] = cle.split(',').map(Number);
     for (const face of mer.get(cle)!) placees.push({ face, cell: { x, y, z }, flottaison: navire, genre: 'pose' });
   }

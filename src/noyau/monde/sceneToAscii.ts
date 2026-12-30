@@ -15,7 +15,7 @@
  * `triggers`, `dialogues`, `encounters`, `architecture`, `stations`, `restZones`, zones d'effet
  * MÉCANIQUES (pièges/auras — seules les zones DESCRIPTIVES le sont), `heroStart`, `entryPoints`,
  * et les clés d'arête de `CLES_HORS_ASCII` (`climb`, `closed`,
- * `secret`, `shuttered`, `crossable`, `allege`, `suspendu`). Réimporter ce texte SANS reporter le reste du `MapSpec` source ÉCRASERAIT
+ * `secret`, `verrous`, `shuttered`, `crossable`, `allege`, `suspendu`, `blessuresPerdues`). Réimporter ce texte SANS reporter le reste du `MapSpec` source ÉCRASERAIT
  * ce contenu — d'où l'avertissement explicite en tête de `text` et l'exigence de ne coller QUE les
  * grilles/legend/wallLegend/zoneLegend/relief dans le fichier `*.ascii.ts` + `*.ts` d'origine.
  */
@@ -91,16 +91,18 @@ const SEP_CLE = '\u001f';
 const wallCatKey = (door: boolean, window: boolean, overlay: WallOverlay) =>
   [door ? 1 : 0, window ? 1 : 0, ...WALL_OVERLAY_KEYS.map((k) => overlay[k] ?? '')].join(SEP_CLE);
 /** Clés d'un `WallSeg` que le format walled ne REPRÉSENTE pas → libellé de l'avertissement d'export.
- *  N+1 clé = UNE ligne ici (patron `WALL_OVERLAY_KEYS`, `noyau/monde/habillageDesMurs.ts`). */
+ *  Toute clé de `WallSeg` est portée par le plan ou listée ici. */
 const CLES_HORS_ASCII = {
   climb: 'arête(s) escaladable(s)',
   closed: 'porte(s) FERMÉE(S) par défaut',
   secret: 'porte(s) secrète(s)',
+  verrous: 'verrou(s) de porte',
   shuttered: 'croisée(s) aux volets clos',
   crossable: 'croisée(s) franchissable(s)',
   allege: 'hauteur(s) d’allège de croisée',
   suspendu: 'hauteur(s) de suspension de croisée',
-} as const satisfies Partial<Record<keyof WallSeg, string>>;
+  blessuresPerdues: 'Blessures perdues d’une Structure',
+} as const satisfies Record<Exclude<keyof WallSeg, 'x' | 'y' | 'side' | 'z' | 'door' | 'window' | keyof WallOverlay>, string>;
 type CleHorsAscii = keyof typeof CLES_HORS_ASCII;
 const CLES_HORS_ASCII_LISTE = Object.keys(CLES_HORS_ASCII) as CleHorsAscii[];
 

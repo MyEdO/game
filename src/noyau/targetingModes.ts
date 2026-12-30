@@ -45,7 +45,7 @@ import { decorsEnCaseEtage } from './monde/decorIndex';
 import { casesDeLArete } from './monde/scene';
 import { decorVise, fermetureDe } from './monde/decorVise';
 import { capEnCombat } from './planDeNavire';
-import { bordQuiSepare, serveTargetPoste, isPosteManned, vehiculeDeBord } from './monde/shipPostes';
+import { bordQuiSepare, isPosteManned, vehiculeDeBord } from './monde/shipPostes';
 import { executerPoussee } from './pousseeDeCombat';
 import { testDeLAuteur } from '../engine/marcheDuFlux';
 import { tempsSuspendu } from '../engine/suspension';
@@ -98,7 +98,15 @@ import type { IdDIntention } from './designations';
 import { nomDe } from '../engine/nom';
 import type { AttaqueDue } from './pendings/attaque';
 import { etapeDIncantationCourante, incantationEnCours } from './etapeDIncantation';
-import { apercuDuGeste, batteryAffordance, castAffordance, gesteAuTestDArme, type HoverTargeting, type RefusDAttaque } from './apercusDuCiblage';
+import {
+  apercuDuGeste,
+  batteryAffordance,
+  castAffordance,
+  gesteAuTestDArme,
+  pieceQueLeClicSert,
+  type HoverTargeting,
+  type RefusDAttaque,
+} from './apercusDuCiblage';
 
 /** Aperçu d'un mode à ciblage TUILE (#198) — au survol souris/curseur clavier d'une case VALIDE
  *  (`tileValidAt` déjà vrai). `target` ancre le réticule (case d'arrivée / centre de zone) ; `path`
@@ -251,14 +259,10 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   const s = get();
   const battle = s.battle!;
   const cat = catalogueDu(s);
-  // Pièce de siège SERVABLE (poste, MDG 57 / AA 79 l.7) : un poste-porteur qu'on peut REJOINDRE (chef si non
-  // servi, renfort sinon) → réticule « Servir » ; le clic rejoint l'équipe (jamais une attaque futile sur l'engin
-  // inerte). Prioritaire. SOURCE `serveTargetPoste` (= hotbar/IA). Le tooltip d'ÉQUIPE (IsoStage) montre le détail.
-  if (target.postes?.length) {
-    const p = serveTargetPoste(get().scene, active, target, battle.combatants, get().catalogue);
-    if (!p) return { kind: 'none' };
-    const join = isPosteManned(p, battle.combatants);
-    return { kind: 'ok', line: 'solid', title: t(join ? 'consigne.titre.renfort' : 'consigne.titre.servir', { piece: dataLabel(p.item.label) }), skill: t(join ? 'consigne.poste.renfort' : 'consigne.poste.chef'), base: 0, mod: 0, dmg: null };
+  const piece = pieceQueLeClicSert(get, active, target);
+  if (piece) {
+    const join = isPosteManned(piece, battle.combatants);
+    return { kind: 'ok', line: 'solid', title: t(join ? 'consigne.titre.renfort' : 'consigne.titre.servir', { piece: dataLabel(piece.item.label) }), skill: t(join ? 'consigne.poste.renfort' : 'consigne.poste.chef'), base: 0, mod: 0, dmg: null };
   }
   const option = selectedAttackOption(s.scene, active, battle, cat);
   if (!option) return { kind: 'none' }; // mode non-attaque (cast/heal/…) ou aucune attaque abordable
@@ -363,7 +367,7 @@ function cleaveAffordance(get: Get, _active: Combatant, target: Combatant): Hove
   const atk = inBattleId(battle, pc.attackerId);
   if (!atk || !ciblesDuBalayage(s).some((c) => c.id === target.id)) return { kind: 'none' };
   const cat = s.catalogue;
-  const weapon = firedWeapon(objetDuNarratif(s.campaignNarratif, cat), s.scene, atk, target, undefined, battle.combatants, undefined, undefined, cat); // MÊME résolution que la chaîne (resolveAttack, aucun weaponUid)
+  const weapon = firedWeapon(objetDuNarratif(s.campaignNarratif, cat), s.scene, atk, target, undefined, battle.combatants, undefined, undefined, cat, false, voileDuLieu(s, atk)); // MÊME résolution que la chaîne (resolveAttack, aucun weaponUid)
   // L'enchaînement est une VRAIE frappe : son réticule porte la valeur et la Difficulté du jet qu'il
   // ouvrira, comme le ciblage ordinaire (`attackAffordance`) — un interlude n'est pas un ciblage aveugle.
   const p = previewAttack(get, atk, target);
@@ -420,12 +424,8 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   if (!battle) return;
   const target = inBattleId(battle, id);
   if (!target) return;
-  // Pièce de siège : un clic REJOINT l'équipe (chef/renfort) au lieu d'attaquer l'engin inerte — MÊME chemin que le
-  // bouton hotbar (`servirLePoste`) et l'IA (`serveAtPoste`). `serveTargetPoste` = source unique de la cible.
-  if (target.postes?.length) {
-    const p = serveTargetPoste(get().scene, active, target, battle.combatants, get().catalogue);
-    if (p) { get().servirLePoste(p.item.uid); return; }
-  }
+  const piece = pieceQueLeClicSert(get, active, target);
+  if (piece) { get().servirLePoste(piece.item.uid); return; }
   // ATTAQUE unifiée : l'`AttackOption` armée (`selectedAttack`, défaut 'arme' ; les modes
   // maneuver/tentacle mappent sur leur option).
   const option = selectedAttackOption(scene, active, battle, cat);

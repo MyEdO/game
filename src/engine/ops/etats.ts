@@ -174,13 +174,6 @@ export const OPS_DES_ETATS = {
     ];
     appliquer(o);
   },
-  forbidFlee: (o, { target, ctx, appliquer }) => {
-    const duration = durationFromCtx(ctx);
-    if (duration.scale === 'rounds' && duration.left <= 0) return;
-    target.activeEffects ??= [];
-    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration, fleeForbidden: true });
-    appliquer(o, duration);
-  },
   ignoreStatePenalties: (o, { target, ctx, appliquer }) => {
     const duree = durationFromCtx(ctx);
     target.activeEffects = target.activeEffects ?? [];

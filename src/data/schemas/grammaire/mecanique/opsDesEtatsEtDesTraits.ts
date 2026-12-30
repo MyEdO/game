@@ -7,7 +7,6 @@ import {
   contexteDeTestSchema,
   lesionEnConvalescenceSchema,
   enumNomme,
-  genreDExpositionSchema,
   gatingDeStatutSchema,
   conduiteDuCombattantSchema,
   prudenceDuConduitSchema,
@@ -112,18 +111,12 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
   aideMedicale: nommerChamps(z.strictObject({ op: z.literal('aideMedicale') }), { op: { label: "opération"  } }),
   /** LDB 18 l.340 ; TAV 16 l.89 */
   nourrir: nommerChamps(z.strictObject({ op: z.literal('nourrir'), enCas: z.literal(true).optional() }), { op: { label: "opération"  }, enCas: { label: "en-cas" } }),
-  /** `retire` : le dernier échec posé se retranche. LDB 18 l.328, l.332 ; SWC 06 l.109 ; TOS 21 l.7 */
-  echecDExposition: nommerChamps(z.strictObject({ op: z.literal('echecDExposition'), volet: genreDExpositionSchema, remove: z.literal(true).optional() }), { op: { label: "opération"  }, volet: { label: "volet" }, remove: { label: "retranché", hint: "Le dernier Test d’Exposition raté ne compte plus" } }),
+
   /** LDB 85 l.325, l.447 */
   damageWornGear: nommerChamps(z.strictObject({ op: z.literal('damageWornGear') }), { op: { label: "opération"  } }),
   /** `ceRound` : ce Round seul, l'actif perdant ce qui lui reste de son tour ; absent, le prochain tour. EERC 022 l.59 */
   loseTurn: nommerChamps(z.strictObject({ op: z.literal('loseTurn'), what: loseTurnWhatSchema.optional(), cause: loseTurnCauseSchema.optional(), ceRound: z.literal(true).optional(), count: z.number().int().positive().optional() }), { op: { label: "opération"  }, what: { label: "objet"  }, cause: { label: "cause"  }, ceRound: { label: "ce Round seulement" }, count: { label: "tours", hint: "S’ajoutent à ceux que le porteur perd déjà ; vide : son prochain tour" } }),
-  noBreath: nommerChamps(z.strictObject({ op: z.literal('noBreath') }), { op: { label: "opération"  } }),
-  noHunger: nommerChamps(z.strictObject({ op: z.literal('noHunger') }), { op: { label: "opération"  } }),
-  /** LDB 10 l.137 */
-  subsisterAvecPeu: nommerChamps(z.strictObject({ op: z.literal('subsisterAvecPeu') }), { op: { label: "opération"  } }),
-  /** CRB 021 l.618-620 */
-  nourriParLeFourrage: nommerChamps(z.strictObject({ op: z.literal('nourriParLeFourrage') }), { op: { label: "opération"  } }),
+
   /** Passif d'une aura : l'émetteur soutient qui la reçoit sur chacun de ces Tests (`assiste`, `engine/skills.ts`) ; une
    *  Compétence sans Spécialisation vaut pour toutes (`refCouvre`) ; `bonus` : son Soutien, au lieu de celui de tout aidant
    *  (`assistBonus`). ADE3 71 l.11 ; VDM 83 l.134 */
@@ -413,12 +406,7 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
     de: { label: 'Trait psychologique', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } },
     vers: { label: 'devient', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } },
   }),
-  /** `gainMultiplie` — passif : chaque gain de l'État `etat` en pose `facteur` fois les pions (`pionsDuGain`), ou, sous `soin`, chaque
-   *  regain de Blessures en rend `facteur` fois autant (`applyHealWounds`). RM 48 l.380 ; VDM 11 l.27 */
-  gainMultiplie: nommerChamps(z.strictObject({ op: z.literal('gainMultiplie'), etat: ref('etat').optional(), soin: z.literal(true).optional(), facteur: z.number().int().min(2) })
-    .refine((o) => (o.etat === undefined) !== (o.soin === undefined), { path: ['etat'], message: 'gainMultiplie : un État ou le soin, l’un des deux.' }), {
-    op: { label: 'opération' }, soin: { label: 'Blessures regagnées' }, etat: { label: 'État gagné', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, facteur: { label: 'gain multiplié par' },
-  }),
+
   /** `jaugeSurete` — passif : le maximum de la plage sûre de `jauge` varie de `amount`, chaque pion compté d'un État `perStack` (`sureteDe`). EW 17 l.28 */
   jaugeSurete: nommerChamps(z.strictObject({ op: z.literal('jaugeSurete'), jauge: ref('jauge', undefined, 'vehicule'), amount: z.number().int() }), {
     op: { label: 'opération' }, jauge: { label: 'jauge' }, amount: { label: 'variation du maximum sûr' },
@@ -550,8 +538,9 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
    *  à ses Tests de lancement quand il le connaît hors de cet effet (`castPenaltyMod`), prié sous la divinité `dieu`
    *  (`diviniteDeLaPriere`) ; sans `spell`, la Bénédiction de l'établissement dont le séjour ou l'avantage le pose et sa divinité
    *  (`jouerLesSejours`, `avantagesDe`), ou son Miracle sous `duMiracle`, ou, `auChoix`, un Sort de n'importe quel Domaine. `canal` : un Vent de plus par lequel il le focalise, à son choix (`canauxOuverts`).
-   *  Lustria 86 l.82 ; ADE3 13 l.25-27 ; #6733 ; EDOC 104 l.25 */
-  sortOuvert: nommerChamps(z.strictObject({ op: z.literal('sortOuvert'), spell: ref('spell').optional(), mod: z.number().int().optional(), dieu: ref('god').optional(), duMiracle: z.literal(true).optional(), auChoix: z.literal(true).optional(), canal: ref('domain').optional(), ...champsDuModExecute }).refine((o) => [o.duMiracle, o.spell, o.auChoix].filter((v) => v !== undefined).length <= 1, { path: ['duMiracle'], message: 'sortOuvert : le Miracle de l’établissement, `spell`, ou le choix du porteur, un seul des trois.' }), { op: { label: "opération" }, duMiracle: { label: 'le Miracle de l’établissement' }, auChoix: { label: 'au choix du porteur', hint: 'Un Sort de n’importe quel Domaine' }, spell: { label: "sort" }, mod: { label: "modificateur s’il est connu" }, dieu: { label: "divinité" }, canal: { label: "Vent admis", hint: "Le porteur peut aussi focaliser ce sort par la Focalisation de ce Vent" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+   *  `sansTest` : qui ne le connaît pas autrement le lance sans Test, contre `fortune` Points de Chance et l'Incantation Imparfaite `imparfaite` (`sortSansTest`).
+   *  Lustria 86 l.82 ; ADE3 13 l.25-27 ; #6733 ; EDOC 104 l.25 ; EDOC 084 l.36 */
+  sortOuvert: nommerChamps(z.strictObject({ op: z.literal('sortOuvert'), spell: ref('spell').optional(), mod: z.number().int().optional(), dieu: ref('god').optional(), duMiracle: z.literal(true).optional(), auChoix: z.literal(true).optional(), canal: ref('domain').optional(), sansTest: nommerChamps(z.strictObject({ fortune: z.number().int().positive(), imparfaite: z.literal('mineure') }), { fortune: { label: 'Points de Chance dépensés' }, imparfaite: { label: 'Incantation Imparfaite subie' } }).optional(), ...champsDuModExecute }).refine((o) => [o.duMiracle, o.spell, o.auChoix].filter((v) => v !== undefined).length <= 1, { path: ['duMiracle'], message: 'sortOuvert : le Miracle de l’établissement, `spell`, ou le choix du porteur, un seul des trois.' }).refine((o) => !o.sansTest || !!o.spell, { path: ['sansTest'], message: 'sortOuvert : le lancement sans Test nomme son `spell`.' }), { op: { label: "opération" }, sansTest: { label: 'sans Test', hint: 'Au lieu du Test, une dépense de Chance et une Incantation Imparfaite' }, duMiracle: { label: 'le Miracle de l’établissement' }, auChoix: { label: 'au choix du porteur', hint: 'Un Sort de n’importe quel Domaine' }, spell: { label: "sort" }, mod: { label: "modificateur s’il est connu" }, dieu: { label: "divinité" }, canal: { label: "Vent admis", hint: "Le porteur peut aussi focaliser ce sort par la Focalisation de ce Vent" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** Le point de Détermination dépensé à retirer l'État `etat` en retire tous les pions (`retireEtatParDetermination`).
    *  Lustria 86 l.90 */
   retraitParDetermination: nommerChamps(z.strictObject({ op: z.literal('retraitParDetermination'), etat: ref('etat'), ...champsDuModExecute }), { op: { label: "opération" }, etat: { label: "État" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),

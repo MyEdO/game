@@ -56,7 +56,7 @@ export function infligerLeTrauma(get: Get, set: SetFn, cible: Combatant, { traum
   let faits: Applique = [];
   set((s: Jeu) => ecrireActeur(s, cible.id, (h) => {
     const blesse = { ...h, criticalWounds: (h.criticalWounds ?? 0) + 1 };
-    faits = poserLesSequelles(blesse, [structuredClone(sequelle)]);
+    faits = poserLesSequelles(blesse, [structuredClone(sequelle)], cat);
     return blesse;
   }));
   return faits;

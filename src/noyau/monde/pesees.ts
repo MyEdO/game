@@ -1,4 +1,5 @@
 /** Ce que l’automate mesure sans juger : mitigation, issues, durées. */
+import { isEngin } from '../../engine/structures';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -67,12 +68,13 @@ export const FRIENDLY_FIRE_AVERSION = 2;
 export const poidsDuMal = (auteur: Combatant, c: Combatant): number => (effectivelyHostile(auteur, c) ? 1 : -FRIENDLY_FIRE_AVERSION);
 
 /**
- * Une cible est NEUTRALISÉE quand elle ne peut plus nuire : hors de combat, ou sous un État qui ne lui laisse que la fuite
- * (`isActionLocked`). À terre ou à 0 Blessure, elle se bat encore. LDB 16 l.35, l.52, l.113 ; LDB 18 l.15 ; CRB 038 l.9 ;
+ * Une cible est NEUTRALISÉE quand elle ne peut plus nuire : hors de combat, sous un État qui ne lui laisse que la fuite
+ * (`isActionLocked`), ou pièce d'artillerie, que ses servants seuls rendent dangereuse.
+ * À terre ou à 0 Blessure, elle se bat encore. LDB 16 l.35, l.52, l.113 ; LDB 18 l.15 ; CRB 038 l.9 ;
  * CRB 042 l.67, l.109, l.131
  */
 export function isNeutralized(h: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return isOutOfAction(h, cat) || isActionLocked(h, cat);
+  return isOutOfAction(h, cat) || isActionLocked(h, cat) || isEngin(h);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────

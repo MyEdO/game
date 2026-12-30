@@ -218,7 +218,7 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
 /** CONTEXTE de Test que vise une source d'inversion (LDB 12 l.42) : `psych` ADE II 34 l.11, LDB 21 l.9 ;
  *  `perilDesEaux` LDB 10 l.962 ; `bandages` LDB 10 l.895 ; `course`, `saut` CRB 021 l.612 ; `premierJourEnMer`,
  *  `tempeteEnMer` CRB 021 l.562 ; `dechiffrage`, `detailsPrecis` LDB 67 l.7, CRB 091 l.21 ; `equipage` MDG 39 l.54 ; `apaiserLEquipage`, `endormissement` MDG 41 l.89-101 ;
- *  `incantation` LDB 46 l.22-24, HEPG 16 l.42 ; amateurs ACE 93 l.60-62 ;
+ *  `incantation` LDB 46 l.22-24, HEPG 16 l.42 ; `incantationBlessante`, `blesser` LDB 19 l.163 ; amateurs ACE 93 l.60-62 ;
  *  `dissipation` ADE II 21 l.477 ; `poison` ADE II 21 l.481 ; `toxineAmbiante` DPG 34 l.307 ; `toxineSoporifique` EDO 81 l.38 ; `contraction` ADE II 21 l.492 ; `document` ADE II 21 l.496 ;
  *  `contact` LDB 10 l.737, CRB 021 l.250 ; `etat` DPG 19 l.103 ; `froid`, `chaleur` (`ExposureKind`) SWC 06 l.81, l.107, RM 48 l.121 ; `intrigue` HEPG 52 l.11-13 ;
  *  `conduite` SWC 05 l.33-45 ; `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460 ; `influence` VDM 27 l.175 ;
@@ -228,7 +228,7 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `briserUnObjet` LDB 10 l.388 ; `faim` LDB 10 l.135 ; `soif`, `marcheForcee` LDB 10 l.925-927 ; `poursuite`, `fuite` LDB 15 l.86-106 ; `sorcier` LDB 10 l.917 ;
  *  `artefactMagique` LDB 10 l.332 ; `frappeReactive` LDB 10 l.498 ; `assommer` DPG 21 l.51-55 ; `jeuDeCartes` NADJ 61 l.3-9, l.135. */
 export type ContexteDeTest = 'psych' | 'tenirSaPlace' | 'etatBrise' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer'
-  | 'dechiffrage' | 'detailsPrecis' | 'objetsEloignes' | 'lieuxMagiques' | 'equipage' | 'apaiserLEquipage' | 'endormissement' | 'incantation' | 'dissipation' | 'poison' | 'toxineAmbiante' | 'toxineSoporifique' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'chaleur' | 'intrigue' | 'conduite' | 'oppose' | 'mendicite'
+  | 'dechiffrage' | 'detailsPrecis' | 'objetsEloignes' | 'lieuxMagiques' | 'equipage' | 'apaiserLEquipage' | 'endormissement' | 'incantation' | 'incantationBlessante' | 'blesser' | 'dissipation' | 'poison' | 'toxineAmbiante' | 'toxineSoporifique' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'chaleur' | 'intrigue' | 'conduite' | 'oppose' | 'mendicite'
   | 'jeuDEsprit' | 'influence' | 'localiser' | 'empetre' | 'frenesie' | 'secondeVue' | 'oppositionDeMelee' | 'desDeuxArmes' | 'tourbillonADeuxArmes' | 'pisteDeBlesse' | 'veracite'
   | 'reparation' | 'rencontreDExpedition' | 'mensonge' | 'foule' | 'potDeVin' | 'pointeDeVitesse' | 'coutDeRelance' | 'briserUnObjet' | 'faim' | 'soif' | 'marcheForcee' | 'poursuite' | 'fuite' | 'sorcier' | 'artefactMagique' | 'frappeReactive' | 'assommer' | 'jeuDeCartes' | Amateur;
 

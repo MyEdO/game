@@ -33,7 +33,7 @@ export function voyageursEnScene(etat: Etat, z: Zones, lieu: string, garde: (id:
     const id = heros(e), h = garanti(garde(id) ?? combattantDeLEcran(etat, id), id, 'personnage qui prend la route');
     const elements: Element[] = [
       ligne('metier', metierDe(h, cat) ?? ''), ...(h.species ? [ligne('espece', individuDeLEspece(h.species, cat))] : []),
-      portraitDe(id), ...ficheEnBref(garanti(ficheDuCombattant(h, () => undefined, cat), id, 'fiche du personnage'), cat),
+      portraitDe(id), ...ficheEnBref(ficheDuCombattant(h, () => undefined, cat), cat),
     ];
     return { h, elements };
   };

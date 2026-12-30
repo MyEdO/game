@@ -1,4 +1,5 @@
 import { echelleDesDeplacementsSubis } from '../../engine/trauma';
+import { voileDuLieu } from '../meteoDuLieu';
 import { traitsPortes } from '../../engine/talentsPossedes';
 import { nomDe } from '../../engine/nom';
 import { maxBy } from '../../engine/pick';
@@ -150,7 +151,7 @@ function corpsAPortee(get: Get, frappeur: Combatant, f: FileDeFrappes['frappes']
   if (!battle || !op) return [];
   return corps.flatMap((c) => {
     const arme = armeDeLaFrappeAccordee(get, frappeur, c, op);
-    if (arme?.type !== 'melee' || distanceDeLAttaque({ scene, battle }, frappeur, c, arme, cat) > reachTiles(arme, sceneMetresPerTile(scene))) return [];
+    if (arme?.type !== 'melee' || distanceDeLAttaque(get(), frappeur, c, arme, cat) > reachTiles(arme, sceneMetresPerTile(scene))) return [];
     const attendu = expectedDamage(frappeur, c, arme, { kind: 'melee' }, cat);
     return [{ c, attendu: Number.isFinite(attendu) ? attendu : 0 }];
   }).sort((x, y) => y.attendu - x.attendu).map(({ c }) => c);
@@ -252,7 +253,7 @@ export function fuiteDeLaMontureNonDressee(get: Get, set: SetFn, monture: Combat
   if (!battle || !monture.riderId || isOutOfAction(monture, cat) || !regleActive('monture-non-dressee-fuit', cat) || !montureNonDressee(monture, cat)) return;
   const ctx = { active: monture, battle, scene };
   const foe = adversaireDeReference(ctx, cat);
-  if (foe && peutFuir(ctx)) fuirDevant(get, set, monture, foe);
+  if (foe && peutFuir(ctx, get().catalogue)) fuirDevant(get, set, monture, foe);
 }
 
 /** Le cavalier piloté `actor` fait attaquer sa monture sans y mettre son Action, au geste du joueur. Rend vrai si une fenêtre tient la
@@ -311,7 +312,7 @@ export function armeDeLaFrappeAccordee(get: Get, actor: Combatant, target: Comba
       : op.enCharge ? pickAttackWeaponList(scene, battle?.combatants, actor, target, uid) : null;
   const sousSonContexte = choisie && { ...choisie, ...(op.enCharge ? { enCharge: true as const } : {}) };
   const arme = sousSonContexte ? effectiveWeapon(sousSonContexte, weaponContextOf(actor, sousSonContexte, target, undefined, cat), cat)
-    : firedWeapon(resolveTrapping, scene, actor, target, uid, battle?.combatants, undefined, undefined, cat);
+    : firedWeapon(resolveTrapping, scene, actor, target, uid, battle?.combatants, undefined, undefined, cat, false, voileDuLieu(get(), actor));
   const servie = armeSousLaConsequence(arme, supplementDeLaFrappe(op, actor, cat));
   return { ...servie, horsDeLAction: 'attaqueSupplementaire', ...(op.nue ? { resolveChar: servie.resolveChar ?? combatCharKey(servie.type === 'melee' ? 'melee' : 'distance') } : {}) };
 }

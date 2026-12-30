@@ -6,6 +6,7 @@
  * AGENTIVITÉ (`brouillon.ts`) : un tirage n'est qu'un geste tant que le joueur ne l'a pas fait ; son résultat ne se dit
  * qu'après.
  */
+import { dotationEnVue } from '../ficheDuPorteur';
 import type { JetDeSource } from '../rollSeam';
 import { apercuDuHeros, choixDesYeux, refusDuSousEcran, stepIds, validateStep, type SkillsSub, type StepId, sexesAdmis } from './choixDuBrouillon';
 import {
@@ -41,6 +42,7 @@ import {
   gainDEspece,
   prisesDuBrouillon,
   type CreatorDraft,
+  dotationsDuBrouillon,
 } from './tiragesDuBrouillon';
 import { procedureDe, type CharMode, type Gain } from './procedure';
 import { advancementLabel, qualityRefLabel, refLabel, specLabel, trappingRefLabel } from '../../data/schemas/catalogue/libelles';
@@ -63,7 +65,6 @@ import { effectiveChar } from '../../engine/characteristics';
 import { blessuresDeTaille, tailleCourante, type BlessuresDUneTaille } from '../../engine/size';
 import { basesDesReserves } from '../../engine/talentEffects';
 import { enPieces, gainDeStatut, type Money, type Status } from '../../engine/money';
-import { gabaritDObjet } from '../../engine/items/gabarit';
 import { modeleDe } from '../../engine/modeleDeProgression';
 import { hashSeed, type DiceSpec } from '../../engine/dice';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
@@ -80,13 +81,14 @@ import {
   type ChoixDeDotation,
   type EmplacementDeDotation,
   type PorteurDArme,
+  resolveTrappingChoices,
 } from '../../engine/trappingChoices';
 import { deFamille, type AdresseDeCreation } from '../../engine/adresseDeCreation';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import { cleDeLaListe } from '../../engine/sortsDuPnj';
 import { isPrayerFamily } from '../../engine/combatFeatures/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { ficheDuCombattant, iconeDeLObjet, renvoyable, type PossessionDeLaFiche } from '../ficheDuPorteur';
+import { ficheDuCombattant, renvoyable } from '../ficheDuPorteur';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { sexeSchema } from '../../data/schemas/grammaire/valeurs/apparence';
 import { t } from '../../i18n';
@@ -125,6 +127,7 @@ import {
   type TalentEnVue,
   valeur,
   varianteChoisie,
+  type ObjetDuBagage,
 } from './pagesDeLaCreation';
 
 /** Le geste des remplisseurs (`defauts.ts`), qu'aucune rubrique n'offre : la spécialisation du Talent `cible`, que personne
@@ -298,9 +301,13 @@ function rubriqueDeDotation(e: EmplacementDeDotation, choisis: ChoixDeDotation, 
   }
 }
 
-/** Le bagage du héros que crée le brouillon `d` : les possessions de sa fiche (`apercuDuHeros`, `ficheDuCombattant`). */
-const bagageDuBrouillon = (d: CreatorDraft, cat: Catalogue): PossessionDeLaFiche[] =>
-  ficheDuCombattant(apercuDuHeros(d, cat), () => undefined, cat)?.possessions ?? [];
+/** Le bagage du héros que crée le brouillon `d` : les objets de sa fiche (`apercuDuHeros`, `ficheDuCombattant`), puis les
+ *  possessions que ses dotations tranchées lui donnent hors du sac (`possessionGrantsFromRefs`, à son entrée en scène). */
+const bagageDuBrouillon = (d: CreatorDraft, cat: Catalogue): ObjetDuBagage[] => [
+  ...ficheDuCombattant(apercuDuHeros(d, cat), () => undefined, cat).possessions,
+  ...resolveTrappingChoices(dotationsDuBrouillon(d, cat), d.trappingChoices ?? {}, cat)
+    .flatMap(({ adresse, ref }) => ('type' in ref ? [{ uid: adresse, nombre: 1, ...dotationEnVue(ref, cat) }] : [])),
+];
 
 /** Le geste qui tire les dés `jets` du plan de carrière de l'engagement, aux flux du porteur `porteur` (`jetsDuPlan`), qu'aucune
  *  rubrique n'offre. #7589 */
@@ -320,10 +327,7 @@ function pageDesPossessions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation
   const parSource = dotationsParSource(d, cat);
   const dotations = parSource.flatMap(({ source, refs }) => {
     const nom = nomDeLaSource(d, source, cat);
-    return refs.length && nom ? [{ source: nom, objets: refs.map((r) => ({
-      ...renvoyable('trappings', 'id' in r ? r.id : undefined, trappingRefLabel(r, cat), cat),
-      icone: iconeDeLObjet(('id' in r && gabaritDObjet(r.id, undefined, undefined, cat)) || {}, cat),
-    })) }] : [];
+    return refs.length && nom ? [{ source: nom, objets: refs.map((r) => dotationEnVue(r, cat)) }] : [];
   });
   return [
     ...(ilManqueUnDe(d, undefined, cat) ? [gesteDe('bourse', tirerLaBourse())] : bourse ? [jet('bourse', { tirage: 'bourse', montant: bourse.montant, faces: bourse.faces, de, statut, fixe: enPieces(unite, procedureDe(d).richesse[statut.tier]) })] : []),

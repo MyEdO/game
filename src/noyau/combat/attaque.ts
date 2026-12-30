@@ -32,22 +32,19 @@ import { checkPartyWiped } from '../partyWipe';
 import { garanti } from '../../lib/garanti';
 import { isWeaponActive } from '../../engine/weaponLoad';
 import { auService } from '../../engine/items/postes';
-import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { crochetDuSol } from '../objetsAuSol';
 import { isOutOfAction } from '../../engine/poseDesEtats';
 import { peutPrendrePourCible } from '../../engine/conditions';
 import { sortieDeRencontre } from '../../engine/persistence';
-import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { regle } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
-import type { Scene } from '../monde/scene';
 import { echelleDe } from '../../geometry/grid';
 import { placerLeCouple } from '../monde/spawn';
 import { posteDeLaBataille } from '../monde/shipPostes';
 import { mountOf } from '../mount';
-import { voileDuLieu } from '../meteoDuLieu';
+import { voileDuLieu, type EtatDeLaMeteo } from '../meteoDuLieu';
 import type { Pt } from '../monde/path';
 import { displaceSmaller, ancreSurLaCaseLiberee } from '../combatPlacement';
 import { combatAdvanceBlocked } from '../combatGate';
@@ -113,7 +110,7 @@ function pointerLArme(get: Get, set: SetFn, tireur: Combatant, coup: Extract<Cou
   const { battle, campaignNarratif, scene, catalogue: cat } = get();
   const cible = battle && inBattleId(battle, coup.pa.targetId);
   if (!battle || !cible) return false;
-  const arme = attackWeaponOf(objetDuNarratif(campaignNarratif, cat), scene, battle, tireur, cible, coup.pa, cat);
+  const arme = attackWeaponOf(objetDuNarratif(campaignNarratif, cat), scene, battle, tireur, cible, coup.pa, cat, voileDuLieu(get(), tireur));
   const test = qualiteACapacite(arme, 'pointage', cat)?.qualite.caps?.pointage;
   const uid = arme.uid;
   if (!test || !uid) return false;
@@ -217,7 +214,7 @@ export interface CoupAPorter {
 
 /** L'arme d'un coup instantané de `attaquant` sur `cible`, hors bataille comprise. */
 export const armeDuCoupInstantane = (get: Get, attaquant: Combatant, cible: Combatant): Weapon =>
-  firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, attaquant, cible, undefined, get().battle?.combatants, undefined, undefined, get().catalogue);
+  firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, attaquant, cible, undefined, get().battle?.combatants, undefined, undefined, get().catalogue, false, voileDuLieu(get(), attaquant));
 
 /** La cible de la série d'attaques subies : un héros du groupe, ou le membre de l'équipage tiré à son `poste`. */
 export type CibleDeLaSerie = { heros: Combatant } | { poste: PosteDuBord };
@@ -307,12 +304,13 @@ export function depenserLeTirDeBordee(get: Get, set: SetFn, passe: LaissezPasser
 // ---------------------------------------------------------------------------
 
 /** Cibles de balayage à portée de l'arme qui jouera le maillon. LDB 14 l.9 ; LDB 62 l.161-162 */
-export function cleaveTargets(resolveTrapping: TrappingResolver, scene: Scene | null, battle: BattleState, attacker: Combatant, hitIds: string[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
-  const echelle = echelleDe(scene);
+export function cleaveTargets(s: EtatDeLaMeteo & Pick<Jeu, 'campaignNarratif'> & { battle: BattleState }, attacker: Combatant, hitIds: string[], cat: Catalogue = catalogueDu(s)): Combatant[] {
+  const { scene, battle } = s;
+  const echelle = echelleDe(scene), resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
   return battle.combatants.filter((c) => {
     if (!peutPrendrePourCible(attacker, c, cat) || hitIds.includes(c.id) || detourneDe(attacker, c, battle.combatants, cat)) return false;
     const weapon = firedWeapon(resolveTrapping, scene, attacker, c, undefined, battle.combatants, undefined, undefined, cat);
-    return weapon.type === 'melee' && distanceDeLAttaque({ scene, battle }, attacker, c, weapon, cat) <= reachTiles(weapon, echelle);
+    return weapon.type === 'melee' && distanceDeLAttaque(s, attacker, c, weapon, cat) <= reachTiles(weapon, echelle);
   });
 }
 
@@ -322,7 +320,7 @@ export function ciblesDuBalayage(s: JeuAvecCatalogue): Combatant[] {
   const pc = s.pendingCleave;
   const attaquant = pc && s.battle ? inBattleId(s.battle, pc.attackerId) : undefined;
   if (!pc || !s.battle || !attaquant || pc.count >= bonus(effectiveChar(attaquant, 'capacite-de-combat', catalogueDu(s)))) return [];
-  return cleaveTargets(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, s.battle, attaquant, pc.hitIds, catalogueDu(s));
+  return cleaveTargets({ ...s, battle: s.battle }, attaquant, pc.hitIds);
 }
 
 /** Recalage du balayage, y compris le corps qui porte le cavalier, d'où son empreinte tient (`ancreSurLaCaseLiberee`).
@@ -371,7 +369,7 @@ export function maybeHeroCleave(get: Get, set: SetFn, attacker: Combatant, targe
   if (enAction && isOutOfAction(target, get().catalogue) && target.pos) placerSurLaCaseLiberee(get, set, attacker, target.pos);
   const battle = get().battle!;
   const bcc = bonus(effectiveChar(attacker, 'capacite-de-combat', get().catalogue));
-  const remaining = cleaveTargets(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, hitIds, get().catalogue);
+  const remaining = cleaveTargets({ ...get(), battle }, attacker, hitIds);
   // Frappe Mortelle : la poursuite EXIGE d'avoir tué la cible enchaînée (LDB 14 l.9) ; la Taille enchaîne sur une touche.
   const fmStop = wasChain && !(fm ? isOutOfAction(target, get().catalogue) : res.hit);
   if (enAction && !battle.over && count < bcc && remaining.length && !fmStop) {

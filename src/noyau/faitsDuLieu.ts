@@ -18,7 +18,7 @@ import type { Combatant } from '../engine/types';
 import { echelleDe } from '../geometry/grid';
 import { feuxAuContact } from './feuDuDecor';
 import { conditionCtxDe, type EtatDesConditions } from './bourseFlow';
-import { compagnieDeLaPlace, placeDuHeros, porteurDuFlow } from './compagnies';
+import { aupresDe, compagnieDeLaPlace, placeDuHeros, porteurDuFlow } from './compagnies';
 import type { EtatDeJeu, EtatObserve } from './etat';
 import {
   magieDuLieu,
@@ -110,6 +110,11 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         return s.scene && pos ? terrainSousLeCorps(s.scene, pos, catalogueDu(s)) : undefined;
       },
       get pleinAir() { return circonstancesDuGroupe(get()).pleinAir; },
+      get seul() {
+        const s = get(), cat = catalogueDu(s);
+        const autres = s.battle ? s.battle.combatants.filter((a) => campOf(a) === campOf(c) && !isOutOfAction(a, cat)) : aupresDe(s, c.id).filter((h) => !h.dead);
+        return !autres.some((a) => a.id !== c.id);
+      },
       get calculDHumeur() { return get().vessel?.humeurACalculer === true; },
       get milieux() {
         const s = get();
@@ -145,7 +150,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
         const s = get();
         return Math.min(...adversaires(s, c).map((e) => distanceEntre(echelleDe(s.scene), c.pos!, e.pos!)));
       },
-      regarde: ({ vers, feuMaxM = Infinity, auContact, who: qui }) => {
+      regarde: ({ vers, feuMaxM = Infinity, auContact, who: qui, decors }) => {
         const s = get();
         if (qui) return !!visee?.lanceur && adversaires(s, visee.lanceur).some((f) => lieu.duCorps(f, visee).regarde({ vers, feuMaxM }));
         const cat = catalogueDu(s);
@@ -155,6 +160,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
           const lanceur = visee?.lanceur, ou = lanceur && caseDuCorps(s, lanceur);
           return !!lanceur && !!ou && distanceDeContact(scene, { ...lanceur, pos: ou }, { ...c, pos: de }, cat) <= porteeDuContact(lanceur, {}, echelleDe(scene));
         }
+        if (decors) return scene.entities.some((e) => e.kind === 'prop' && !!e.decor && decors.some((id) => id === e.decor!.id) && casesDuDecor(scene, e, cat).some((p) => (p.z ?? 0) === (de.z ?? 0) && distanceEntre(echelleDe(scene), de, p) <= 1));
         if (auContact) return feuxAuContact(scene, de, cat).length > 0;
         const { clear } = makeLosMemo(scene, voileDuLieu(s, c), cat);
         const cap = capEnCombat(s, c.id);

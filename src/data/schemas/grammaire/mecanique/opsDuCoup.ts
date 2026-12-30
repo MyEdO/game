@@ -7,7 +7,6 @@ import {
   effetDurableSchema,
   contexteDeTestSchema,
   enumNomme,
-  genreDExpositionSchema,
   genreDArmeSchema,
   porteeDAssautSchema,
   graviteDeFractureSchema,
@@ -102,8 +101,7 @@ export const OPS_DU_COUP = {
   /** La première des `familles` que la coque porte, tirée parmi ses postes. MDG 70 l.111 */
   removeShipPoste: nommerChamps(z.strictObject({ op: z.literal('removeShipPoste'), familles: famillesDEnginSchema }), { op: { label: "opération" }, familles: FAMILLES_DENGIN }),
   suppressPsych: nommerChamps(z.strictObject({ op: z.literal('suppressPsych') }), { op: { label: "opération" } }),
-  /** DPG 34 l.201 */
-  weatherWard: nommerChamps(z.strictObject({ op: z.literal('weatherWard'), volet: genreDExpositionSchema.optional() }), { op: { label: "opération" }, volet: { label: 'exposition', hint: 'Absente : au froid comme à la chaleur' } }),
+
   /** Le cavalier visé quitte sa selle, à la case libre la plus proche (`dismount`). VDM 69 l.25 */
   desarconner: nommerChamps(z.strictObject({ op: z.literal('desarconner') }), { op: { label: "opération" } }),
   /** Ni le Surnombre ni l'attaque de flanc ou de dos ne modifient les attaques que reçoit le porteur. DPG 26 l.34 */
@@ -123,10 +121,7 @@ export const OPS_DU_COUP = {
   soulever: nommerChamps(z.strictObject({ op: z.literal('soulever'), metres: z.number().positive(), max: z.number().positive().optional(), tantQueEtat: ref('etat').optional(), attireA: z.number().positive().optional() }), { op: { label: "opération" }, metres: { label: "mètres" }, max: { label: "hauteur maximale (m)" }, tantQueEtat: { label: "tant qu’elle a l’État" }, attireA: { label: "tenue au-dessus du lanceur (m)", hint: "Au début du Round suivant ; elle se déplace avec lui" } }),
   /** CRB 036 l.183 ; CRB 074 l.83 ; EDOC 104 l.183 */
   sansDefense: nommerChamps(z.strictObject({ op: z.literal('sansDefense') }), { op: { label: "opération" } }),
-  /** Les États que le porteur ne reçoit pas (`immuniseALEtat`). EERC 008 l.41 ; ZI 47 l.137, l.247 ; AA 40 l.57 */
-  conditionWard: nommerChamps(z.strictObject({ op: z.literal('conditionWard'), etats: refs('etat', { min: 1 }) }), { op: { label: "opération" }, etats: { label: "États refusés", texte: { regime: "technique" } } }),
-  /** Les Localisations que le porteur n'a pas : le coup d'arme qui y tombe rate (`localisationsAbsentes`). EERC 030 l.39 ; EDOC 084 l.51 */
-  localisationAbsente: nommerChamps(z.strictObject({ op: z.literal('localisationAbsente'), localisations: listeSansCle(z.array(hitLocationSchema).min(1)) }), { op: { label: "opération" }, localisations: { label: "Localisations absentes" } }),
+
 
   attackKeyword: nommerChamps(z.strictObject({
     op: z.literal('attackKeyword'),
@@ -453,11 +448,13 @@ export const OPS_DU_COUP = {
   /** Lu par `yeuxDe` et, pour la zone du Sort, par `zonesVues` (`noyau/visionState.ts`). VDM 69 l.285-295 ; LDB 42 l.148-155, l.215-226 ; HEPG 45 l.149-155 */
   regardDepuis: nommerChamps(z.strictObject({
     op: z.literal('regardDepuis'),
-    corps: enumNomme({ lanceur: 'le lanceur', invocation: 'ce que le sort a invoqué', cibles: 'ceux que le sort atteint', zone: 'la zone du sort' }),
+    corps: enumNomme({ lanceur: 'le lanceur', invocation: 'ce que le sort a invoqué', cibles: 'ceux que le sort atteint', zone: 'la zone du sort', alentour: 'ce qui l’entoure' }),
+    metres: z.number().positive().optional(),
     exclusif: z.literal(true).optional(),
     viser: z.literal(true).optional(),
     durationRounds: formulaSchema.optional(),
-  }).refine((o) => !o.viser || o.corps === 'zone', { path: ['viser'], message: '« viser » ouvre aux Sorts la zone du sort : écrire « corps: zone ».' }), { op: { label: "opération" }, corps: { label: "par les yeux de" }, exclusif: { label: "et plus par les siens" }, viser: { label: 'ses Sorts y visent', hint: 'Sans Ligne de Vue, dans la zone du sort' }, durationRounds: META_D_ECHEANCE.durationRounds }),
+  }).refine((o) => !o.viser || o.corps === 'zone', { path: ['viser'], message: '« viser » ouvre aux Sorts la zone du sort : écrire « corps: zone ».' })
+    .refine((o) => (o.metres !== undefined) === (o.corps === 'alentour'), { path: ['metres'], message: '« metres » est la distance du regard porté alentour.' }), { op: { label: "opération" }, corps: { label: "par les yeux de" }, exclusif: { label: "et plus par les siens" }, metres: { label: 'à cette distance (m)' }, viser: { label: 'ses Sorts y visent', hint: 'Sans Ligne de Vue, dans la zone du sort' }, durationRounds: META_D_ECHEANCE.durationRounds }),
   /** Lu par `tempsSuspendu` (`engine/suspension.ts`). LDB 42 l.94 ; ADE3 47 l.57 */
   tempsSuspendu: nommerChamps(z.strictObject({ op: z.literal('tempsSuspendu') }), { op: { label: "opération" } }),
   /** VDM 51 l.21-34 */

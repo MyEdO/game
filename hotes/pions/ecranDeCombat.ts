@@ -16,6 +16,7 @@
  * quand le joueur quitte le combat (`SourceVivante.quitter`). Le projet lui donne ses mots, le
  * stockage de ses préférences et sa fin. Aucune règle n'y entre.
  */
+import { combatOuvert } from './combatALEcran';
 import { offreDePasser, recitDeLIssue, releveDuCombat, type Pas } from '../../src/hote/combat';
 import { bouton, choix, type Appel, type Choix, type Entite } from '../../src/hote/elements';
 import { jouerLAppel } from '../../src/hote/geste';
@@ -185,7 +186,7 @@ function brancherLesClics(ecran: HTMLElement, vie: AbortSignal) {
     else return;
     ev.preventDefault();
   });
-  addEventListener('keydown', (ev) => { if (enCours?.scene === ecran) auClavier(ev); }, { signal: vie });
+  addEventListener('keydown', (ev) => { if (enCours?.scene === ecran && combatOuvert()) auClavier(ev); }, { signal: vie });
   brancherLesElements(ecran, (jeu) => {
     if (enCours?.scene !== ecran) return;
     if ('reglages' in jeu) return tenirLaPause(jeu.reglages ? { rangs: [0] } : null);

@@ -112,7 +112,7 @@ function choixDeLaVoie(get: Get, mover: Combatant, foe: Combatant, voie: VoieDuD
   const { scene, catalogue: cat } = get();
   const ctx = { active: mover, battle: garanti(get().battle, mover.id, 'combat du Désengagement'), scene };
   const ferme = refusDEsquiveDeDesengagement(ctx, cat);
-  const sansFuite = refusDeFuir(ctx);
+  const sansFuite = refusDeFuir(ctx, cat);
   const sansEsquive = ferme ?? (esquiveInterdite(mover) ? { motif: 'esquiveInterdite' as const } : null);
   return garanti(choiceStep({
     id: idDansLaSequence(get, 'desengagement', 'combat'), kind: 'desengagement', icon: ICONE, label: t('step.seDesengager'), actorId: mover.id,

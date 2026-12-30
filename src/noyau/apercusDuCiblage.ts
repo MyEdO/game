@@ -1,4 +1,5 @@
 /** Ce que le survol d’un ciblage montre : les pièces qui voient, le geste armé et son couvert. */
+import { voileDuLieu } from './meteoDuLieu';
 import type { PlayerText } from '../i18n/playerText';
 import { poserLElan } from '../engine/elan';
 import type { Get } from './flowTypes';
@@ -116,7 +117,7 @@ export function batteryBlock(get: Get, ship: Combatant, target: Combatant, side:
   if (eaux.length === quiTirent.length) return { reason: 'los', refus: { motif: eaux[0]! } };
   const voient = piecesQuiVoient(get, ship, side, target);
   const crew = (s.battle?.combatants ?? []).filter((c) => ship.crewIds?.includes(c.id));
-  const distance = distanceDeCombat(s.scene, ship, target, cat);
+  const distance = distanceDeCombat(s.scene, ship, target, cat, voileDuLieu(s, ship));
   const metres = sceneMetresPerTile(s.scene);
   const aPortee = (voient.length ? voient : quiTirent).flatMap((poste) => {
     const portee = porteeDeLaPiece(ship, poste, crew, { merScale: isMerScene(s.scene) }, cat);
@@ -206,9 +207,13 @@ export function castAffordance(get: Get, active: Combatant, target: Combatant): 
  * Empoignade — tous des Tests dont la Difficulté ne se compose pas depuis une arme.
  */
 export function gesteAuTestDArme(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, active: Combatant, target: Combatant, option: AttackOption): boolean {
-  const battle = get().battle;
-  if (target.postes?.length && battle && serveTargetPoste(get().scene, active, target, battle.combatants, get().catalogue)) return false;
-  return option.targeting === 'melee';
+  return option.targeting === 'melee' && !pieceQueLeClicSert(get, active, target);
+}
+
+/** La pièce de `target` que le clic d'`active` rejoint (`serveTargetPoste`) ; aucune sous une attaque qu'il a armée, qui la vise. AA 79 l.7 */
+export function pieceQueLeClicSert(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, active: Combatant, target: Combatant): ShipPoste | undefined {
+  const { battle, scene, catalogue } = get();
+  return battle && battle.selectedAttack === undefined ? serveTargetPoste(scene, active, target, battle.combatants, catalogue) : undefined;
 }
 
 /**

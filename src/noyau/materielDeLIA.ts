@@ -1,11 +1,12 @@
 /** Les gestes de l’automate sur son matériel, sa monture et ses sorts tenus. */
+import { voileDuLieu } from './meteoDuLieu';
+import { localisationTouchee } from '../engine/localisationDuCoup';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ActionId } from '../data';
 import { surFichesFigees } from '../engine/fichesFigees';
 import { spellOps, type Flow } from '../engine/flowCore';
 import { forceDuPorteur } from '../engine/characteristics';
 import { coupSansJet } from '../engine/toucheResolue';
-import { hitLocation } from '../engine/combat';
 import { isActionLocked } from '../engine/conditions';
 import { retirerLEtat, retirerLesPions } from '../engine/poseDesEtats';
 import { stacks } from '../engine/pionsDEtat';
@@ -160,7 +161,7 @@ function coupsALaTete(x: Plateau, foe: Combatant, c: Combatant): number {
   if (!arme) return 0;
   const touche = Math.round(100 * hitProbability(foe, c, arme, { kind: 'melee' }, x.cat));
   const degats = effectiveWeaponDamage(arme, forceDuPorteur(foe, x.cat), x.cat);
-  return Array.from({ length: touche }, (_, i) => i + 1).filter((de) => hitLocation(reverseRoll(de), x.cat) === 'tete')
+  return Array.from({ length: touche }, (_, i) => i + 1).filter((de) => localisationTouchee(reverseRoll(de), c, x.cat) === 'tete')
     .reduce((n, de) => n + coupSansJet(arme, foe, c, 'tete', degats, { roll: de, critical: false }, x.cat).blessures, 0) / 100;
 }
 
@@ -184,14 +185,14 @@ export function approvisionner(x: Plateau, { args: { weaponUid, ammoUid } }: Off
   if (!arme || !foe || chambrePleine(moi, arme)) return [];
   const servi = moi.mannedPoste?.item.uid === weaponUid;
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
-  const ctx = contexteDesCoups(x.get);
+  const ctx = contexteDesCoups(x.get), voile = voileDuLieu(s, moi);
   const tir = (choisir: boolean): number => {
     const tireur = structuredClone(moi);
     const arc = garanti(tireur.weapons.find((w) => w.uid === weaponUid), ammoUid ?? '', 'arme à approvisionner');
     const poste = servi ? tireur.mannedPoste : undefined;
     if (choisir) choisirLaMunition(resolveTrapping, tireur, arc, ammoUid, poste, cat);
     loadWeapon(resolveTrapping, tireur, arc, poste, cat);
-    return Math.max(0, degatsDeLaFrappe(ctx, tireur, foe, firedWeapon(resolveTrapping, s.scene, tireur, foe, arc.uid, combattants, undefined, undefined, cat), { dist: distanceDeCombat(s.scene, moi, foe, cat) }, cat));
+    return Math.max(0, degatsDeLaFrappe(ctx, tireur, foe, firedWeapon(resolveTrapping, s.scene, tireur, foe, arc.uid, combattants, undefined, undefined, cat, false, voile), { dist: distanceDeCombat(s.scene, moi, foe, cat, voile) }, cat));
   };
   return [{ valeur: HORIZON_DE_BENEFICE * (tir(true) - tir(false)) }];
 }

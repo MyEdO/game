@@ -209,7 +209,7 @@ describe('Modèle de mort (LDB 18-Traumatisme)', () => {
   });
 });
 
-describe("OBJET INERTE (affût d'artillerie) — immune à la cascade de Blessures (0 PB permanent)", () => {
+describe("OBJET INERTE (affût d'artillerie) — ni À Terre ni Inconscient à 0 PB", () => {
   const engin = (over: Partial<Combatant> = {}): Combatant =>
     mk(blessuresSurLeProfil({ inert: true, bodyShape: 'engin', wounds: blessuresDeBase(0),
       characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 }, ...over }) as unknown as Partial<Combatant>);
@@ -229,8 +229,9 @@ describe("OBJET INERTE (affût d'artillerie) — immune à la cascade de Blessur
     expect(hasCondition(e, 'a-terre')).toBe(false);
     expect(hasCondition(e, 'inconscient')).toBe(false);
   });
-  it('inert : hors de combat SEULEMENT si détruit/éjecté, jamais par 0 PB', () => {
-    expect(isOutOfAction(engin())).toBe(false);
+  it('hors de combat à 0 PB, détruit ou éjecté', () => {
+    expect(isOutOfAction(engin({ wounds: blessuresDeBase(35) }))).toBe(false);
+    expect(isOutOfAction(engin())).toBe(true);
     expect(isOutOfAction(engin({ dead: true }))).toBe(true);
     expect(isOutOfAction(engin({ outOfRencontre: true }))).toBe(true);
   });

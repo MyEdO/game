@@ -89,11 +89,11 @@ const CAT = catalogueDeTest({
   }],
   'siege-engines.json': [
     {
-      id: BALISTE, type: 'siege-engines', label: 'Baliste du banc', categorie: 'distance', subType: { id: 'armes-de-siege' },
+      id: BALISTE, type: 'siege-engines', carcasse: { id: 'charrette' }, label: 'Baliste du banc', categorie: 'distance', subType: { id: 'armes-de-siege' },
       siegeFootprint: 2, qualities: [], availability: 'rare', price: { gold: 3, silver: 0, brass: 0 }, source: personnage.source,
     },
     {
-      id: MORTIER, type: 'siege-engines', label: 'Mortier du banc', categorie: 'distance', subType: { id: 'armes-de-siege' },
+      id: MORTIER, type: 'siege-engines', carcasse: { id: 'charrette' }, label: 'Mortier du banc', categorie: 'distance', subType: { id: 'armes-de-siege' },
       siegeFootprint: 1, indirect: true, qualities: [], availability: 'limitee', price: { gold: 2, silver: 0, brass: 0 }, source: personnage.source,
     },
   ],

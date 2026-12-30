@@ -132,7 +132,7 @@ export const OPS_DE_L_ESPRIT = {
       return;
     } else if (ctx.onCorruption) {
       ctx.onCorruption(target, amount, {
-        ...(o.align ? { align: o.align } : {}), ...(o.natureDeLaMutation ? { natureDeLaMutation: o.natureDeLaMutation } : {}), ...(source?.lancer ? { source } : {}),
+        ...(o.align ? { align: o.align } : {}), ...(o.natureDeLaMutation ? { natureDeLaMutation: o.natureDeLaMutation } : {}), ...(source?.lancer ? { source } : {}), ...(ctx.auteurId && ctx.auteurId !== target.id ? { auteurId: ctx.auteurId } : {}),
       }, sortie);
     } else if (recoitLaCorruption(target, cat)) {
       // Sans contexte store (moteur pur, tests unitaires) : simple incrément — align ignoré.
@@ -234,16 +234,17 @@ export const OPS_DE_L_ESPRIT = {
   },
   rollMutation: (o, { target, ctx, cat, sortie, dureeDuFait, lecteurDe }, rang) => {
     // EDOC 103 l.15 ; durée du ctx par défaut : l'ActiveEffect porteur la détache à l'expiration ;
-    // permanente (`duration:'permanent'` ou ctx sans durée) : aucun porteur.
-    const dur = o.duration === 'permanent' ? { scale: 'permanent' as const } : durationFromCtx(ctx);
+    // permanente (`duration:'permanent'` ou ctx sans durée) : aucun porteur, hors `tantQuePsych`, que la rencontre n'outrepasse pas.
+    const borne = o.tantQuePsych && { tantQuePsych: o.tantQuePsych.id, finDeRencontre: true as const };
+    const dur = o.duration === 'permanent' || borne ? { scale: 'permanent' as const } : durationFromCtx(ctx);
     const lire = (champ: string): number => lecteurDe(rang, desDeclaresDe(o, target, ctx))(champ);
     const table = garanti(tableDeMutationTiree(target, o.table?.id, lire, cat), o.op, 'table de la mutation');
     const tiree = garanti(tirerLaMutation(table, lire, cat), table, 'mutation tirée');
     const m = attacherLaMutation(target, { ...tiree, ...(o.horsCompte && { horsCompte: o.horsCompte }) }, ciblesTombees(tablesDeCiblesDe(tiree), lire, cat), sortie, cat,
       dur.scale === 'permanent' ? undefined : dureeDuFait(dur).duree);
-    if (dur.scale !== 'permanent') {
+    if (borne || dur.scale !== 'permanent') {
       target.activeEffects = target.activeEffects ?? [];
-      target.activeEffects.push({ label: nomDeSource(ctx, 'mutation'), bonus: 0, duration: dur, grantedMutation: m });
+      target.activeEffects.push({ label: nomDeSource(ctx, 'mutation'), bonus: 0, duration: dur, grantedMutation: m, ...borne });
     }
   },
   partagerLesTraitsPsy: (o, { target, ctx, cat, ref, source, appliquer }) => {

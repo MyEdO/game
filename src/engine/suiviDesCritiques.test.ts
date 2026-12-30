@@ -84,7 +84,7 @@ describe('Guérison par occurrence de Blessure critique', () => {
       { label: 'Perte', location: 'jambeG' },
       { label: 'Fracture', location: 'jambeG', traumaId: 'fracture', kind: 'fracture', recoveryDays: 2, fractureSet: true },
       { label: 'Muscle', location: 'jambeG', traumaId: 'muscle', kind: 'dechirure', recoveryDays: 1 },
-    ], critiqueId);
+    ], cat, critiqueId);
     poserLEtat(c, 'cumulable', 1, cat, { pose: { critiqueId } });
     cloreLeCritique(c, critiqueId, cat);
     removeSurgicalTrauma(c, c.traumas![0].uid, cat);
@@ -101,7 +101,7 @@ describe('Guérison par occurrence de Blessure critique', () => {
   it('transmet la blessure au malus temporaire après la réduction', () => {
     const c = blesse();
     const id = ouvrirLeCritique(c, 'rang', jeu);
-    poserLesSequelles(c, [{ label: 'Bras', location: 'brasG', drCible: 2, recoveryPenalty: [{ op: 'testMod', amount: -10 }] }], id);
+    poserLesSequelles(c, [{ label: 'Bras', location: 'brasG', drCible: 2, recoveryPenalty: [{ op: 'testMod', amount: -10 }] }], cat, id);
     cloreLeCritique(c, id, cat);
     const { critiqueId, penalty } = recoverDisabledLimb(c, c.traumas![0].uid);
     applyOps(c, penalty, { ...ctx, critiqueId, defaultDurationRounds: 2 });
@@ -117,7 +117,7 @@ describe('Guérison par occurrence de Blessure critique', () => {
       const id = ouvrirLeCritique(c, 'rang', jeu);
       poserLesSequelles(c, [{
         label: 'Promesse', location: 'tete', onHealGrant: { scar: 'cicatrice-temoin', whenClear: ['cumulable'] },
-      }], id);
+      }], cat, id);
       poserLEtat(c, 'cumulable', 1, cat, { pose: { critiqueId: id } });
       cloreLeCritique(c, id, cat);
     }

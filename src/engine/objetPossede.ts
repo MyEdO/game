@@ -148,6 +148,9 @@ export interface Weapon extends ProprietesIntrinsequesDArme, Omit<WeaponLoadStat
   /** Sévérité que ses altérations ajoutent aux Blessures critiques qu'elle inflige (`WeaponEnchant.severiteDesCritiques`,
    *  lue par `severiteDesCritiquesDe`). HEPG 30 l.45 */
   severiteDesCritiques?: number;
+  /** Rangs d'Allonge que ses altérations lui donnent au bénéfice du porteur, et la primauté à Allonge égale (`armePlusLongue`). EDOC 084 l.34, l.56 */
+  allongeEnPlus?: number;
+  allongeAEgalite?: true;
   /** La frappe portée avec cette arme compte comme en Charge, elle seule (`grantFreeAttack.enCharge`). SWC 05 */
   enCharge?: true;
   /** Passifs d'ARME conférés par une ALTÉRATION (op `augmentWeapon.passive`, repliés par `applyEnchants`) —
@@ -269,6 +272,9 @@ export interface WeaponEnchant {
   damageBonus?: number;
   /** Ce que le jet du Tableau des Critiques ajoute aux Blessures critiques de l'arme, déjà résolu. HEPG 30 l.45 */
   severiteDesCritiques?: number;
+  /** Rangs d'Allonge en plus au bénéfice du porteur, et la primauté à Allonge égale. EDOC 084 l.34, l.56 */
+  allongeEnPlus?: number;
+  allongeAEgalite?: true;
   /** Ignorance de PA conférée (Épée de justice → 'all') — descripteur général ArmourBypass. */
   bypass?: ArmourBypass;
   /** Effets DÉCLENCHÉS « à la touche » — forme `TriggeredEffect` (Marteau ardent → En flammes/À Terre). */

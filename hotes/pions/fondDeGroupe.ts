@@ -4,7 +4,7 @@ import type { TerrainEnVue } from '../../src/hote/formesDeLaProjection';
 import { figurine, hauteurDeLaFigurine } from './figures';
 import { esc } from '../kit/kit';
 import { dessinerLePlateau, placeDuPion } from './plateau';
-import { ECHELLE_DES_FIGURINES } from './batiDuPlateau';
+import { ECHELLE_DES_FIGURINES } from './piecesDuPlateau';
 
 interface MembreDuFond {
   x: number;

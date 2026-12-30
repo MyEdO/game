@@ -26,7 +26,7 @@ export function possessionsDuPersonnage(ent: SceneEntity): PossessionDuPersonnag
   const c = ficheEditee(ent, NARRATIF, catalogue());
   if (!c) return [];
   const toutes = new Map<string, PossessionDuPersonnage>();
-  for (const p of ficheDuCombattant(c, () => undefined, catalogue())!.possessions) {
+  for (const p of ficheDuCombattant(c, () => undefined, catalogue()).possessions) {
     if (p.argent) continue;
     const id = p.renvoi?.categorie === 'trappings' ? p.renvoi.id : undefined;
     const cle = id ? `id:${id}` : `texte:${p.libelle}`;

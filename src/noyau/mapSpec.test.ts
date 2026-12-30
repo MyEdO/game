@@ -885,7 +885,7 @@ describe('buildScene juge les arêtes sous le catalogue passé (#5070)', () => {
   const STRUCTURE = 'structure-du-livre-de-test';
   /** La structure que seule la suite déclare. */
   const structure: NonNullable<LivreDeTest['structures.json']>[number] = {
-    id: STRUCTURE, type: 'structures', label: STRUCTURE, kind: 'porte', char: { BE: 2, B: 8 }, traits: [], size: 'grande', source: { book: 'LDB', page: 1 },
+    id: STRUCTURE, type: 'structures', label: STRUCTURE, kind: 'porte', char: { BE: 2, B: 8 }, traits: [], metier: { id: 'metier', spec: 'charpentier' }, size: 'grande', source: { book: 'LDB', page: 1 },
   };
   const spec: MapSpec = { id: 'arete', label: 'Arête', size: [3, 3], walls: [{ x: 1, y: 1, side: 'E', door: true, structure: STRUCTURE }] };
 

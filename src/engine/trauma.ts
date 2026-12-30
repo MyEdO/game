@@ -122,10 +122,12 @@ export const entreeDeGuerison = (c: Combatant, t: Trauma): EntreeDuJournal =>
 export const entreeDeConvalescence = (c: Combatant, t: Trauma, convalescence: EtapeDeConvalescence): EntreeDuJournal =>
   entreeDeFait(c, { ...surLaLocalisation(c, t.location ?? 'corps'), fiches: nomDeLaPortee(t), valeur: 0, convalescence });
 
-/** Pose `neuves`, à une même Localisation, sur `c` (`avecSequelles`) et rend le fait de la pose : les séquelles qui portent
+/** Pose `recues`, à une même Localisation, sur `c` (`avecSequelles`), sauf celles qu'il ne garde jamais (op `sequelleRefusee`), et rend le fait de la pose : les séquelles qui portent
  *  leur fiche (`traumaId`), dans leur ordre ; rien si aucune n'en porte. Une marque sans fiche et une amputation en attente
  *  (`pendingAmputation`) n'en portent pas. */
-export function poserLesSequelles(c: Combatant, neuves: readonly SequelleNeuve[], critiqueId?: string): Applique {
+export function poserLesSequelles(c: Combatant, recues: readonly SequelleNeuve[], cat: Catalogue, critiqueId?: string): Applique {
+  const refusees = new Set<string>(opsDuPorteur(c, 'sequelleRefusee', cat).flatMap((o) => o.traumas));
+  const neuves = recues.filter((t) => !t.traumaId || !refusees.has(t.traumaId));
   if (!neuves.length) return [];
   // CRB 038 l.76+188+202+252. Les lésions à traiter, le Test différé et la promesse de cicatrice
   // suivent la blessure. La perte définitive du membre ne retient pas la guérison.
@@ -142,7 +144,7 @@ export function poserLesSequelles(c: Combatant, neuves: readonly SequelleNeuve[]
  *  soin, convalescence ni perte définitive, et partent avec lui (`leverLesSequellesPassageres`). Une séquelle
  *  sans décompte déjà passagère à la même Localisation se partage ; portée pour de bon, elle n'est pas doublée.
  *  RM 48 l.403-405 ; VDM 57 l.177 ; LDB 18 l.261 */
-export function poserDesSequellesPassageres(c: Combatant, neuves: readonly SequelleNeuve[], duree: Duration, label: string, source: EffectSource | undefined): Applique {
+export function poserDesSequellesPassageres(c: Combatant, neuves: readonly SequelleNeuve[], duree: Duration, label: string, source: EffectSource | undefined, cat: Catalogue): Applique {
   const portee = (n: SequelleNeuve) => (n.traumaId && n.count === undefined ? c.traumas?.find((t) => t.traumaId === n.traumaId && t.location === n.location) : undefined);
   const partagees = neuves.flatMap((n) => { const t = portee(n); return t?.passagere ? [t.uid] : []; });
   const passageres = neuves.filter((n) => !portee(n)).flatMap((t): SequelleNeuve[] => (t.ops?.length || t.kind || t.atteinte ? [{
@@ -154,7 +156,7 @@ export function poserDesSequellesPassageres(c: Combatant, neuves: readonly Seque
   }] : []));
   if (!passageres.length && !partagees.length) return [];
   const avant = new Set((c.traumas ?? []).map((t) => t.uid));
-  const lignes = poserLesSequelles(c, passageres);
+  const lignes = poserLesSequelles(c, passageres, cat);
   const uids = [...partagees, ...garanti(c.traumas, c.id, 'séquelles posées').filter((t) => !avant.has(t.uid)).map((t) => t.uid)];
   c.activeEffects = [...(c.activeEffects ?? []), { label, bonus: 0, duration: duree, sequelles: uids, ...(source ? { source } : {}) }];
   return lignes;
@@ -764,7 +766,7 @@ function pmods<K extends OpPassive['op']>(c: Combatant, op: K, additive: boolean
  *  1 sans elle. LDB 46 l.122 ; LDB 18 l.218, l.283 ; Lustria 53 l.116 */
 export function echelleDeMouvement(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { reduit: number; augmente: number } {
   const fractions = pmods(c, 'moveScale', undefined, cat).filter((o) => !o.subi).map((o) => o.num / o.den);
-  return { reduit: Math.min(1, ...fractions), augmente: Math.max(1, ...fractions) };
+  return { reduit: Math.min(1, ...fractions), augmente: pmods(c, 'moveMod', undefined, cat).some((o) => o.sansHausse) ? 1 : Math.max(1, ...fractions) };
 }
 
 /** La fraction de tout déplacement qu'un autre impose à `c` que lui laissent ses `moveScale` `subi`, 1 sans eux. VDM 51 l.294 ; VDM 69 l.208 */
@@ -777,9 +779,15 @@ export function sommeAttrMods(mods: readonly PassiveMod[], attr: Extract<OpPassi
   return mods.reduce((s, m) => s + (m.op.op === 'attrMod' && m.op.attr === attr ? valeurSansTirage(m.op.mod, ref, cat) : 0), 0);
 }
 
+/** Le passif de `mods` qui tient à 0 la Caractéristique `key` (op `caracteristiqueNulle`), `undefined` sans lui. EDOC 084 l.20 */
+export const caracteristiqueTenueANul = (mods: readonly PassiveMod[], key: CharKey): PassiveMod | undefined =>
+  mods.find(({ op }) => op.op === 'caracteristiqueNulle' && op.characteristic === key);
+
 /** Les `charMod` ADDITIFS (mutation/qualité, kind `intrinseque`) pour la Caractéristique `key`, chacun nommé par
- *  son émetteur (`passivePartLine`). MyEdO/game#5815 */
+ *  son émetteur (`passivePartLine`), ou ce qui la tient à 0 (`caracteristiqueTenueANul`). MyEdO/game#5815 */
 export function passiveCharLines(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof passivePartLine>[] {
+  const nul = caracteristiqueTenueANul(passiveMods(c, cat), key);
+  if (nul) return [passivePartLine(nul, -c.characteristics[key], cat)];
   return charModsAdditifs(passiveMods(c, cat), key).map((m) => passivePartLine(m, (m.op as Extract<OpPassive, { op: 'charMod' }>).mod, cat));
 }
 
@@ -791,19 +799,21 @@ function charModsAdditifs(mods: readonly PassiveMod[], key: CharKey): PassiveMod
 /** Σ des `charMod` ADDITIFS (`passiveCharLines`) — sommés dans la BASE par `effectiveChar` (un corps transformé n'est
  *  pas un bonus magique : hors pool des Sorts). */
 export function passiveCharSum(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): number {
-  return sommeCharModsAdditifs(passiveMods(c, cat), key);
+  return sommeCharModsAdditifs(c, passiveMods(c, cat), key);
 }
 
-/** `passiveCharSum` repliée sur la liste `mods` déjà collectée pour le porteur (`passiveMods`). */
-export function sommeCharModsAdditifs(mods: readonly PassiveMod[], key: CharKey): number {
+/** `passiveCharSum` repliée sur la liste `mods` déjà collectée pour le porteur `c` (`passiveMods`). */
+export function sommeCharModsAdditifs(c: Pick<Combatant, 'characteristics'>, mods: readonly PassiveMod[], key: CharKey): number {
+  if (caracteristiqueTenueANul(mods, key)) return -c.characteristics[key];
   return charModsAdditifs(mods, key).reduce((s, m) => s + (m.op as Extract<OpPassive, { op: 'charMod' }>).mod, 0);
 }
 
 /** Σ de TOUS les `moveMod` (modif ADDITIVE de Mouvement — mutation `intrinseque` + sort `magique`), additifs
- *  par nature quel que soit le kind, ceux à `plancher` comptés après les autres et bornés par lui. Lu par
- *  `effectiveMovement` (sommé avant tout demi-Mouvement). DPG 21 l.109 */
+ *  par nature quel que soit le kind, ceux à `plancher` comptés après les autres et bornés par lui, et les
+ *  hausses perdues sous `sansHausse`. Lu par `effectiveMovement` (sommé avant tout demi-Mouvement). DPG 21 l.109 ; EDOC 084 l.52 */
 export function passiveMoveMod(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  const mods = pmods(c, 'moveMod', undefined, cat);
+  const tous = pmods(c, 'moveMod', undefined, cat);
+  const mods = tous.some((o) => o.sansHausse) ? tous.filter((o) => o.mod <= 0) : tous;
   const libres = mods.reduce((s, o) => (o.plancher === undefined ? s + o.mod : s), 0);
   return mods.reduce((s, o) => (o.plancher === undefined ? s : s + malusAuPlancher(o.mod, o.plancher, c.movement + s)), libres);
 }

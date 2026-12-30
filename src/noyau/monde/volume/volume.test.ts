@@ -1,3 +1,4 @@
+import { isWalkable } from '../scene';
 import { HORS_PROJET } from '../idsDEntites';
 import { describe, it, expect } from 'vitest';
 import {
@@ -535,6 +536,19 @@ describe('volumeDuMonde, les faces hors de la carte (#3948)', () => {
       expect(Number.isInteger(parCase), 'autant de triangles de mer par case').toBe(true);
       expect(mer.filter((t) => t.couleur.join(',') !== teinteAuSommet(t.matiere, { x: t.xs[0], y: t.ys[0], z: t.zs[0] })), `x=${x}, chaque sommet de mer à sa teinte`).toEqual([]);
     }
+  });
+
+  it('une case où l’on marche dans la flottaison d’une coque garde son sol, sans mer (#5856)', () => {
+    const quai: Scene = { ...bassin(), layers: bassin().layers.map((l) => ({ ...l, tiles: l.tiles.map(() => 'planches') })) };
+    const s = poserLesNavires(poserUnNavire(quai, HORS_PROJET, 'barge-fluviale', { x: 10, y: 2 }, 0, 'O', CAT)!.scene, CAT);
+    const { cases, flottaison } = provenanceDesNavires(s, CAT);
+    const marchables = [...flottaison.keys()].filter((k) => !cases.has(k) && (([x, y, z]) => isWalkable(s, x, y, z, undefined, CAT))(k.split(',').map(Number)));
+    expect(marchables.length).toBeGreaterThan(0);
+    const mer = new Set(trianglesDuVolume(volumeDuMonde(s, undefined, CAT)).filter((t) => t.surface.flottaison).map((t) => t.case.join(',')));
+    const sol = new Set(trianglesDuVolume(volumeDuMonde(s, undefined, CAT)).filter((t) => !t.surface.flottaison).map((t) => t.case.join(',')));
+    expect(marchables.filter((k) => mer.has(k)), 'aucune mer sur une planche où l’on marche').toEqual([]);
+    expect(marchables.filter((k) => !sol.has(k)), 'chaque planche dessinée').toEqual([]);
+    expect(mer.size).toBeGreaterThan(0);
   });
 
   it('la mer d’un navire au-dessus de la couche active est retirée, bloc plein dessous ou non', () => {

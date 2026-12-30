@@ -436,6 +436,16 @@ describe('buildFloors — TOIT d’un bloc plein (chemin de ronde sur le mur), v
     expect(montantsDeLaCouche(s, 1, CAT).size).toBeGreaterThan(0);
   });
 
+  it('un mur debout porte l’angle d’un plancher haut, un mur abattu le laisse à un montant', () => {
+    const s = emptyScene('scene-test', 3, 3, CAT);
+    s.layers.push({ z: 1, tiles: s.layers[0].tiles.map((_, i) => (i === 4 ? 'plancher' : 'vide')), height: s.layers[0].tiles.map((_, i) => (i === 4 ? 4 : 0)) });
+    const nus = montantsDeLaCouche(s, 1, CAT).size, murs: NonNullable<Scene['walls']> = [{ x: 1, y: 1, side: 'N' }, { x: 1, y: 1, side: 'E' }, { x: 1, y: 2, side: 'N' }, { x: 0, y: 1, side: 'E' }].map((m) => ({ ...m, structure: 'mur-en-pierre' }) as NonNullable<Scene['walls']>[number]);
+    const murs1 = { ...s, walls: murs };
+    expect(nus).toBeGreaterThan(0);
+    expect(montantsDeLaCouche(murs1, 1, CAT).size).toBeLessThan(nus);
+    expect(montantsDeLaCouche({ ...murs1, flags: Object.fromEntries(murs.map((m) => [`__struct_down_${m.x}_${m.y}_${m.side}_0`, true])) }, 1, CAT).size).toBe(nus);
+  });
+
   it('ne fait pas voûte la case hors des parties de l’étage, ni celle qu’une partie d’un étage inférieur du corps porte', () => {
     const s = fileEntreDeuxBlocs(6, 'pierre', { voute: (x) => x !== 2, dessous: (x) => x === 4 });
     expect([2, 3, 4, 5].map((x) => capsSolid(s, x, 1, 1, CAT))).toEqual([false, true, false, true]);

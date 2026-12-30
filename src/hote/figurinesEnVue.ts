@@ -1,4 +1,5 @@
 /** Les figurines et les formes bâties de la scène. */
+import { batisDeLaScene } from './batisEnVue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { heroDuPretire } from '../data/pregens';
@@ -10,6 +11,7 @@ import { banniereDuCombattant, campDuPersonnage, campEnVue } from './campDuComba
 import { versionDeLaBibliotheque } from '../data/versionDataset';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import {
+  sceneDuVolume,
   activeCombatant,
   actorIn,
   critiquesEnVigueur,
@@ -379,7 +381,8 @@ function formesBaties(scene: Scene, cat: Catalogue) {
     const volume = facesDuDecor(pose.prop, { ancre: pose.ancre, facing: pose.cap, biaisDeg: pose.biaisDeg, echelle: pose.echelle, baseHeightM: pose.piedM }, metresParCase, cat);
     return volume ? [[idDeLaPose(pose), volume.map((f) => faceEnVue(f, cat))] as const] : [];
   }));
-  const toits = buildRoofs(scene, undefined, cat).map((r) => ({
+  const batis = batisDeLaScene(scene);
+  const toits = buildRoofs(sceneDuVolume(scene), undefined, cat).map((r) => ({
     cle: r.key, corps: r.bodyId, z: r.cell.z, egoutM: r.eaveHeightM, couche: scene.layers.findIndex((l) => l.z === r.cell.z), cases: r.cells, faces: r.faces.map((f) => faceEnVue(f, cat)), tuile: roofMaterial(r.material, cat).motif ?? null,
   }));
   const dessins = new Map(poses.flatMap((pose) => {
@@ -414,7 +417,7 @@ function formesBaties(scene: Scene, cat: Catalogue) {
   const piedDesCases = new Map(coques.flatMap(({ cases, piedM }) => (piedM === null ? [] : cases.map((c) => [cleDeLaCase(c.x, c.y, c.z ?? 0), piedM] as const))));
   const pieds = new Map(poses.map((pose) => [idDeLaPose(pose), pose.piedM] as const));
   const duMonde = poses.flatMap((pose): EntiteProjetee[] => (pose.entId === undefined ? [{ id: pose.cle, genre: 'prop', nom: null, pos: [pose.case.x, pose.case.y, pose.case.z ?? 0] }] : []));
-  return { couches, appareils, cretes, montants, faces, dessins, vifs, pieds, duMonde, toits, aretes: toutesLesAretesDeLaScene(scene, cat), dessinsDArete: dessinsDesAretes(scene, cat), lueurs, horsCarte, motifs, coques, piedDesCases, hauteursParCouche: hauteursDesCouches(couches), parLeMonde, provenance };
+  return { couches, appareils, cretes, montants, faces, dessins, vifs, pieds, duMonde, toits, batis, aretes: toutesLesAretesDeLaScene(scene, cat), dessinsDArete: dessinsDesAretes(scene, cat), lueurs, horsCarte, motifs, coques, piedDesCases, hauteursParCouche: hauteursDesCouches(couches), parLeMonde, provenance };
 }
 
 /** Les formes retenues par scène, rebâties sous un autre catalogue ou une autre bibliothèque. */

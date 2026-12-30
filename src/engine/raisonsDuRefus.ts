@@ -1,4 +1,5 @@
 /** Ce qui ferme un jet, ce qui en refuse un, et un Test étendu mené. */
+import type { HitLocation } from './localisations';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
 import type { FauteDeDonnee } from './fauteDeDonnee';
 import type { FaitDeDureeDeMaladie } from './faits';
@@ -338,6 +339,7 @@ export type RaisonDuRefus =
       | 'sansJeteur' | 'sansParticipant' | 'sansPartenaire' | 'ligneDeVueMasquee' }
   | { motif: 'attaqueInterdite'; qui: NomDeDonnee; portee: PorteeDAssaut; source: NomDeDonnee }
   | { motif: 'determinationInterdite' | 'actionInterdite' | 'mouvementImpose' | 'elanIntransmissible' | 'armureInterdite'; qui: NomDeDonnee; source: NomDeDonnee }
+  | { motif: 'armureInterditeLa'; qui: NomDeDonnee; lieux: HitLocation[]; source: NomDeDonnee }
   | { motif: 'attaqueImposee'; qui: NomDeDonnee; cible: NomDeDonnee; source: NomDeDonnee }
   | { motif: 'equipeTropReduite' | 'armeQuiEntrave' | 'armeHorsDeSaTaille' | 'sansSpecialisationDeTir'
       | 'engageSansPistolet' | 'armeARecharger'; qui: NomDeDonnee; arme: NomDeDonnee }

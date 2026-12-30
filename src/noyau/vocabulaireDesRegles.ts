@@ -163,7 +163,7 @@ export { ZONES_D_ARMURE } from '../engine/classementDeTrait';
 export { armourCastDRPenalty, priestCult, ventDuDomaine } from '../engine/canauxDeMagie';
 export { leDieuReprouveLePort } from '../engine/magic';
 export { dureJusquALaMort, formatDiseaseTime, sansEcheance } from '../engine/disease';
-export { corruptionThreshold } from '../engine/corruption';
+export { avecSesLocalisations, corruptionThreshold } from '../engine/corruption';
 export { HEAL_SKILL, actesDeSoin, libelleDeLActe, retraitParSoins, type HealMode } from '../engine/healing';
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';
 export type { Prix, PrixSansTirage, SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';

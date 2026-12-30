@@ -7,6 +7,7 @@
  * catalogue par `t()`, comme ceux de `jetsEnVue`.
  */
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
+import { voileDuLieu } from './meteoDuLieu';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -279,7 +280,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const get = () => s;
   const cat = catalogueDu(s);
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
-  const arme = attackWeaponOf(resolveTrapping, s.scene, battle, attaquant, cible, pa, cat);
+  const arme = attackWeaponOf(resolveTrapping, s.scene, battle, attaquant, cible, pa, cat, voileDuLieu(s, attaquant));
   const armeTenue = !pa.freeManeuverId;
   const intitule = armeTenue ? t('jet.attaque') : arme.label;
   const res = pa.result;

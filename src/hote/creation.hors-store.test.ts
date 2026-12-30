@@ -227,7 +227,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     ]);
     const objets = (p: Puce) => p.page!.elements.map((e) => [e.id, (e as Puce).libelle, (e as Puce).valeur, (e as Puce & { page: Entite }).page.nom]);
     expect(objets(dotations[0])).toEqual(classe.trappings.map((r, k) => [`objet/${k}`, trappingRefLabel(r), null, trappingRefLabel(r)]));
-    const { possessions } = ficheDuCombattant(apercuDuHeros(d), () => undefined)!;
+    const { possessions } = ficheDuCombattant(apercuDuHeros(d), () => undefined);
     const bagage = de<Puce>(d, 'trappings', 'bagage');
     expect([bagage.libelle, bagage.page!.nom]).toEqual(['Le bagage', 'Le bagage']);
     expect(possessions.some((p) => p.nombre > 1), 'un objet en nombre en est').toBe(true);

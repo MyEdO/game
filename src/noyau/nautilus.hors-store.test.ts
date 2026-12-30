@@ -17,6 +17,7 @@ import { projeter } from '../hote/projection';
 import { garanti } from '../lib/garanti';
 import { scenario as groupeAuNautilus } from '../scenes/test-scenarios/nautilus';
 import { scenario as nautilusEnnemi } from '../scenes/test-scenarios/nautilus-ennemi';
+import { actionGate } from './actionRegistry';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineEtapes, type PoseDe } from './cascade.testkit';
@@ -112,6 +113,15 @@ describe('la bordée du Nautilus sous l’eau (DPG 30 l.107, l.149-157)', () => 
     lu('cogue').pos = { x: 11, y: 8 };
     const plan = attackPlan(get, lu(servant), lu('cogue'), { weaponUid: lu(servant).mannedPoste!.item.uid });
     expect(plan.kind === 'bloque' ? plan.reason : undefined).toEqual(refus);
+  });
+
+  it('l’Action du bord dépensée à la manœuvre, la bordée part encore (MDG 72 l.32, MDG 73 l.73)', () => {
+    ouvrir();
+    banc.setState({ battle: { ...get().battle!, acted: true } });
+    const { battle, scene, gameTime } = get();
+    expect(actionGate('bordee', { active: lu('nautilus'), battle: battle!, scene, gameTime, state: get() }).ok).toBe(true);
+    get().ouvrirLaBordee('nautilus', 'cogue');
+    expect([get().refus, get().pendingCascade !== null]).toEqual([null, true]);
   });
 
   it.each([

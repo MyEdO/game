@@ -9,6 +9,7 @@
  * place et renvoie le journal. Le référent des formules « (X) » est le PORTEUR (`caster` = la créature
  * qui frappe) — donc « Force de la source » = sa Force.
  */
+import { caracteristiqueDuTest } from '../engine/porteeDUnTest';
 import { voileDuLieu } from './meteoDuLieu';
 import { campOf, effectivelyHostile, estPersonnageJoueur } from '../engine/relations';
 import { groupesPercus } from '../engine/groups';
@@ -672,7 +673,9 @@ export interface TriggerCtx {
    *  (la cascade n'est pas ouverte au moment où le hook `end-of-round` diffuse) — elle est COLLECTÉE par
    *  `collectHeroRoundEndUpkeep`, qui porte le prédicat MIROIR. Ce que personne ne tient (IA, cadence
    *  auto) reste résolu inline. */
-  deferInteractiveTest?: boolean; }
+  deferInteractiveTest?: boolean;
+  /** Un sous-Test se résout sur place, sans router ; un dé s'ouvre à la porte quand même (`exercerSurLaCible`). */
+  enLigne?: boolean; }
 
 /** Les faits à plat de l'arme qui touche ou attaque, pour le contexte d'`onHitTaken` et d'`onAttacked` du visé et d'`onCrit` de
  *  l'auteur. LRCC 23 l.245 ; LDB 48 l.134 ; LDB 62 l.28 ; CRB 086 l.232-234 */
@@ -780,6 +783,7 @@ export function ciblesDeLEffet(
   if (eff.etat && eff.etat !== ctx.conditionName) return aucune;
   if (eff.psychType && eff.psychType !== ctx.etatPsychologique) return aucune;
   if (eff.skills && !eff.skills.some((s) => s.id === ctx.test?.teste.skill?.id)) return aucune;
+  if (eff.characteristic && (!ctx.test || caracteristiqueDuTest(ctx.test.teste, catalogueDu(get())) !== eff.characteristic)) return aucune;
   // Filtre par TYPE d'attaque : un effet `attackType` ne réagit qu'à ce type.
   if (eff.attackType && eff.attackType !== ctx.attackType) return aucune;
   if (eff.domains && (!ctx.sortLance || (eff.source?.kind === 'sort' && eff.source.id === ctx.sortLance.id) || !eff.domains.some((id) => id === ctx.sortLance!.domain?.id))) return aucune;

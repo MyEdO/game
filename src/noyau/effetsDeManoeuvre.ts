@@ -61,7 +61,7 @@ import type { IconIdGenerated as IconId } from '../data/schemas/icones.generated
 import { sizeGap } from '../engine/size';
 import { typesDesFlux } from '../engine/typesDeDegats';
 import type { SourceDeDegats } from '../engine/mitigation';
-import { hitLocationByShape } from '../engine/localisationDuCoup';
+import { localisationTouchee } from '../engine/localisationDuCoup';
 import { effetsAgissants, suspendSource, suspensionDe } from '../engine/suspension';
 import { prendreToutLeMouvement } from './mount';
 import { auContact } from './monde/footprint';
@@ -185,7 +185,7 @@ export function acheverLaManoeuvre(
   if (sort) {
     const { id, roll, marge, drDIncantation, ...duLancer } = sort;
     lines.push(...riderDesAttributs(get, set, attacker, garanti(entreeDe('spells', id, cat), id, 'Sort de la manœuvre'), tgt, {
-      issue: issueDeMarge(marge), woundsDealt: Math.max(0, wl), drDIncantation, location: hitLocationByShape(reverseRoll(roll), tgt.bodyShape, cat), sort: () => ({ ...duLancer, sourceSpellId: id }),
+      issue: issueDeMarge(marge), woundsDealt: Math.max(0, wl), drDIncantation, location: localisationTouchee(reverseRoll(roll), tgt, cat), sort: () => ({ ...duLancer, sourceSpellId: id }),
     }));
   }
   lines.push(...tablesPosees().apresToucheDeManoeuvre(get, set, attacker, def, tgt, avant.empetre) ?? []);

@@ -1,3 +1,4 @@
+import type { BattleState } from '../etatDeBataille';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { ouvrirLeCombat, heroDuDuel } from '../combatDeTest.testkit';
@@ -5,14 +6,16 @@ import { testScenarios } from '../../scenes/test-scenarios';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { poserLesNavires, provenanceDesNavires } from '../planDeNavire';
-import { distanceDeCombat, cibleDegagee, losClear, makeLosMemo, pointVise } from '../monde/lineOfSight';
+import { buildOpaque, distanceDeCombat, cibleDegagee, losClear, makeLosMemo, pointVise } from '../monde/lineOfSight';
 import { coteDeLEmpreinte, footprintChebyshev, footprintN, footprintTiles } from '../monde/footprint';
 import { verticalTiles } from '../monde/relief';
 import { placeCombatant } from '../monde/spawn';
-import { heightAt, isWalkable, plancherPresent, type Scene } from '../monde/scene';
+import { heightAt, isWalkable, plancherPresent, tileAt, type Scene } from '../monde/scene';
+import { regardSurLaGrille } from '../monde/opacite';
+import { terrainDeCoque } from '../monde/terrain';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { advanceTurn } from '../combat/passageDuTour';
-import { attackEnv } from '../combat/environnement';
+import { attackEnv, distanceDeLAttaque } from '../combat/environnement';
 import { buildAiInput } from '../combat/vueIA';
 import { chooseEnemyAction } from '../monde/ai';
 import type { Combatant, Weapon } from '../../engine/types';
@@ -185,6 +188,40 @@ describe('#4106 — la coque se vise au pont le plus haut de son empreinte', () 
     for (const c of dehors(raw, scene)) {
       expect(pointVise(scene, c, humain, voit)).toEqual({ ...humain.pos, size: 'moyenne' });
       expect(cibleDegagee(scene, c, humain, voit)).toBe(losClear(scene, c, humain.pos!));
+    }
+  });
+
+  it('la distance de tir se mesure à la case visée sous la fumée du combat (#5870)', () => {
+    const { raw, scene, coque } = navire('a-bord-de-la-caraque', 'caraque');
+    const mpt = sceneMetresPerTile(scene);
+    const nette = makeLosMemo(scene).clear;
+    const temoins = dehors(raw, scene).map((c) => {
+      const tireur = combattantDeTest({ id: 'tireur' });
+      placeCombatant(tireur, scene, c);
+      const visee = pointVise(scene, c, coque, nette);
+      const tiles = [{ x: visee.x, y: visee.y, z: c.z }];
+      const battle = { combatants: [tireur, coque], zones: [{ id: 'fumee', kind: 'fumee', label: 'Fumée', tiles, blocksLoS: true, rounds: 9 }] } as unknown as BattleState;
+      const enfumee = pointVise(scene, c, coque, makeLosMemo(scene, { fumee: tiles }).clear);
+      const mesure = (h: number) => Math.max(footprintChebyshev(tireur.pos!, 1, coque.pos!, footprintN(coque)), verticalTiles(tireur.pos!.h ?? 0, h, mpt));
+      return { distance: distanceDeLAttaque({ ...g(), scene, battle }, tireur, coque, ARC(), g().catalogue), attendue: mesure(enfumee.h ?? 0), nette: mesure(visee.h ?? 0) };
+    });
+    expect(temoins.map((m) => m.distance)).toEqual(temoins.map((m) => m.attendue));
+    expect(temoins.some((m) => m.attendue !== m.nette), 'une case d’où la fumée change la distance').toBe(true);
+  });
+
+  it.each(['a-bord-de-la-caraque', 'a-bord-de-la-barge', 'embuscade-fluviale'])('%s : la coque arrête un regard qui passe sous son premier pont, pas celui qui passe au-dessus (#5854)', (scenario) => {
+    const cat = g().catalogue;
+    const scene = poserLesNavires(construire(scenario).scene, cat);
+    const occ = buildOpaque(scene, cat);
+    const coque = terrainDeCoque(cat);
+    const colonnes = Array.from({ length: occ.w * occ.h }, (_, i) => ({ x: i % occ.w, y: Math.floor(i / occ.w) })).filter((c) => tileAt(scene, c.x, c.y, 0, cat) === coque);
+    expect(colonnes.length).toBeGreaterThan(0);
+    for (const c of colonnes) {
+      const pont = Math.min(...scene.layers.filter(({ z }) => plancherPresent(scene, c.x, c.y, z, cat) && tileAt(scene, c.x, c.y, z, cat) !== coque).map(({ z }) => heightAt(scene, c.x, c.y, z)));
+      const de = { x: c.x - 1, y: c.y }, vers = { x: c.x + 1, y: c.y };
+      const nu = { ...occ, walls: new Set<string>(), aretes: new Map(), sols: occ.sols.map((h, i) => (i === c.y * occ.w + c.x ? h : -Infinity)) };
+      const passe = (h: number) => !regardSurLaGrille(scene, cat, nu, de, vers, h, [h], true).arrete;
+      expect([passe(pont - 0.1), passe(pont + 0.1)], `colonne ${c.x},${c.y}, pont à ${pont} m`).toEqual([false, true]);
     }
   });
 });

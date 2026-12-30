@@ -562,6 +562,9 @@ export interface FaitDeMutation extends FaitSurUneCible {
   genre: 'mutation';
   /** Id de la mutation (`mutations.json`). */
   id: string;
+  /** Les Localisations qu'elle a tirées (`localisationsDeLaMutation`). LDB 19 l.124, l.131 */
+  lieux?: HitLocation[];
+  forme?: BodyShape;
   valeur: 1;
   /** Durée d'une mutation temporaire (op `rollMutation` à durée). */
   duree?: DureeDuFait;

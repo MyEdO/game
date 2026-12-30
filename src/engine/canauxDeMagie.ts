@@ -1,6 +1,7 @@
 /** Les sorts et leurs canaux : genre, pénalités, focalisation. */
+import { sortInfligeDesDegats } from './testDeMagie';
 import { groupesDe, groupMatch, GROUPE_DES_MUTANTS } from './groups';
-import { type JetDeTest } from './tests';
+import { type JetDeTest, contexteTenu } from './tests';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { traitCapability } from './traits/dispatch';
 import { itemCapability } from './capabilities';
@@ -142,14 +143,14 @@ export const duChaos = (spell: Pick<SpellLike, 'famille'>, cat: Catalogue): Pick
   (estMagieDuChaos(spell, undefined, cat) ? { chaosMagic: true } : {});
 
 /** Le Test de lancement de `spell` par `caster` : ce qu'il teste et, pour un Sort, son contexte et son Domaine
- *  (`domaineDuLancement`), hors Prière et rune. SOURCE UNIQUE du jet, de ses relectures, de son estimation et de sa fenêtre. LDB 46 l.22-24 ;
- *  LDB 40 l.13 ; HEPG 16 l.42 */
+ *  (`domaineDuLancement`), hors Prière et rune, qui n'en portent que s'ils blessent. SOURCE UNIQUE du jet, de ses relectures, de son estimation et de sa
+ *  fenêtre. LDB 46 l.22-24 ; LDB 40 l.13 ; HEPG 16 l.42 ; LDB 19 l.163 */
 export function testDuLancement(caster: Combatant, spell: SpellLike, cat: Catalogue): Pick<JetDeTest, 'contexte' | 'domaine' | 'chaosMagic'> & { teste: { skill: CastInfo['skill']; characteristic: CharKey }; composeSonDR: true } {
   const info = castInfo(spell);
   const teste = { skill: info.skill, characteristic: castingCharKey(caster, info, cat) };
-  if (castInfoIsPrayer(spell) || estUneRune(spell)) return { teste, composeSonDR: true };
+  if (castInfoIsPrayer(spell) || estUneRune(spell)) return { teste, composeSonDR: true, ...(sortInfligeDesDegats(spell) ? { contexte: 'blesser' } : {}) };
   const domaine = domaineDuLancement(caster, spell, cat);
-  return { teste, contexte: 'incantation', composeSonDR: true, ...(domaine ? { domaine } : {}), ...duChaos(spell, cat) };
+  return { teste, contexte: sortInfligeDesDegats(spell) ? 'incantationBlessante' : 'incantation', composeSonDR: true, ...(domaine ? { domaine } : {}), ...duChaos(spell, cat) };
 }
 
 /** Le Test de lancement `test` de `c` tel que le lisent les effets et les passifs qui le bornent. LDB 46 l.122 ; HEPG 16 l.42 */
@@ -266,7 +267,7 @@ export function doublesImparfaits(c: Combatant, cat: Catalogue = catalogueDuProc
  *  résistance ? HEPG 42 l.123-125 */
 export function rateSurDouble(c: Combatant, jet: Pick<JetDeTest, 'contexte' | 'domaine' | 'enDefense' | 'menace'>, cat: Catalogue = catalogueDuProcessus()): boolean {
   const sorte = jet.contexte === 'dissipation' ? 'dissipation'
-    : jet.contexte === 'incantation' || jet.domaine !== undefined || jet.enDefense || jet.menace ? undefined : 'horsMagie';
+    : contexteTenu('incantation', jet, cat) || jet.domaine !== undefined || jet.enDefense || jet.menace ? undefined : 'horsMagie';
   return allCastPenalties(c, cat).some((p) => p.doublesRates !== undefined && p.doublesRates === sorte);
 }
 

@@ -3,6 +3,7 @@
  * pièce du bord qui porte. MDG 72 l.34, MDG 73 l.73
  */
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { voileDuLieu } from '../meteoDuLieu';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { portDe, type FaitAccompli, type LaissezPasser } from '../../engine/actesReconnus';
@@ -49,7 +50,7 @@ function circonstancesDeLaBordee(get: Get, ship: Combatant, target: Combatant): 
   const { scene, battle, catalogue } = get();
   const chef = battle && chefDeBatterie(get, ship, battle);
   const enVol = (ship.altitude ?? 0) > 0 ? ligneDeRegle('tir-en-vol', 'tir-en-vol', undefined, catalogue) : null;
-  return [...modificateursDeVisibiliteDuTir(get, chef ?? ship, distanceDeCombat(scene, ship, target, catalogue) * sceneMetresPerTile(scene)), ...(enVol ? [ligneAuDR(enVol)] : [])];
+  return [...modificateursDeVisibiliteDuTir(get, chef ?? ship, distanceDeCombat(scene, ship, target, catalogue, voileDuLieu(get(), ship)) * sceneMetresPerTile(scene)), ...(enVol ? [ligneAuDR(enVol)] : [])];
 }
 
 /** Le membre du groupe qui tient le rôle essentiel de la batterie de `ship` et la dirige. MDG 72 l.5, l.34 */

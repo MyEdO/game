@@ -1,5 +1,6 @@
 import { maxBy } from '../../engine/pick';
 import type { BattleState } from '../etatDeBataille';
+import { voileDuLieu } from '../meteoDuLieu';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { actionGate } from '../actionRegistry';
 import type { Combatant, Weapon, ShipPoste } from '../../engine/types';
@@ -87,7 +88,7 @@ function partDeLaBordee(get: Get, ship: Combatant, cible: Combatant): number {
   if ('refus' in bord) return 0;
   const equipage = occupantsExposes(battle.combatants.filter((c) => ship.crewIds?.includes(c.id)), cat);
   const ctx = { combattants: battle.combatants, scene, resolveTrapping: objetDuNarratif(campaignNarratif, cat) };
-  const dist = distanceDeCombat(scene, ship, cible, cat);
+  const dist = distanceDeCombat(scene, ship, cible, cat, voileDuLieu(get(), ship));
   const blessures = bord.postes.reduce((somme, poste) => {
     const tireur = equipage.find((c) => poste.crewIds?.includes(c.id)) ?? equipage[0], piece = mannedPosteWeapon(ship, poste, cat);
     return somme + (tireur && piece ? degatsDeLaFrappe(ctx, tireur, cible, piece, { dist }) : 0);
@@ -244,7 +245,7 @@ function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combat
   const mpt = sceneMetresPerTile(scene);
   const heading = capEnCombat(get(), ship.id) ?? 'N';
   const vers = directionDesCorps(scene, corpsDe(ship)!, corpsDe(target)!, get().catalogue);
-  const distMetres = distanceDeCombat(scene, ship, target, cat) * mpt;
+  const distMetres = distanceDeCombat(scene, ship, target, cat, voileDuLieu(get(), ship)) * mpt;
   entonnerLaChanson(get, set, ship);
   if (combatAdvanceBlocked(get())) return 'fenetre';
   // Chaque chef de pièce sans tour propre recharge la sienne ; une fenêtre ouverte reprend le tour à sa clôture. MDG 72 l.32

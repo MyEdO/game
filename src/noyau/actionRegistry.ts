@@ -14,6 +14,8 @@
  * candidats (`Offre.gate`), plus
  * jamais par des closures anonymes publiées positionnellement.
  */
+import { sortsAussiSansTest } from '../engine/sortsDuPnj';
+import { SANS_TEST } from '../engine/sortsDuPnj';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Combatant } from '../engine/types';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
@@ -172,7 +174,7 @@ const manoeuvresSurSoiJouables = (ctx: ActionSelectorCtx, activation: ManeuverDe
 interface GesteAuChoix { offert: GesteOffertPorte; cible: Combatant | undefined }
 /** Les gestes offerts à l'actif pour la part du tour `cout` (l'Action sans elle), chacun sur chacune de ses cibles. */
 const gestesOffertsAuCout = (ctx: ActionSelectorCtx, cout: GesteOffertPorte['effet']['gesteOffert']['cout']): GesteAuChoix[] =>
-  gestesAuGreDe(ctx.battle.combatants, ctx.active, catalogueDuSelecteur(ctx)).filter((g) => g.effet.gesteOffert.cout === cout)
+  gestesAuGreDe(ctx, ctx.active, catalogueDuSelecteur(ctx)).filter((g) => g.effet.gesteOffert.cout === cout)
     .flatMap((offert) => ciblesDuGesteOffert(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, offert, catalogueDuSelecteur(ctx), ctx.gameTime).map((cible) => ({ offert, cible })));
 
 /** Les SÉLECTEURS de candidats, par id (`candidates` de `actions.json`) — enveloppes nommées des
@@ -234,6 +236,8 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
       return !!spell && sIncanteEnActionGratuite(ctx.active, spell, cat);
     });
   },
+  /** Les Sorts que l'actif connaît et peut aussi lancer sans Test (`sortsAussiSansTest`). EDOC 084 l.36 */
+  'sorts-sans-test': (ctx) => sortsAussiSansTest(ctx.active, catalogueDuSelecteur(ctx)).map((id) => ({ id, label: nomDuSort(ctx.active, id, catalogueDuSelecteur(ctx)) })),
   parchemins: (ctx) => parcheminsSus(ctx.active, objetDuNarratif(ctx.state?.campaignNarratif, catalogueDuSelecteur(ctx))),
   /** Les runes que l'actif frappe sur les objets posés à portée de main (`runesAPortee`). DPG 34 l.441-443 */
   'runes-a-frapper': (ctx) => (ctx.state ? runesAPortee({ ...ctx.state, catalogue: catalogueDuSelecteur(ctx) }, ctx.active) : []),
@@ -382,6 +386,8 @@ export const ACTION_PORTEURS: Partial<Record<SelecteurDAction, PorteurDeclare>> 
    *  l'alvéole du sort, et lui que le geste secondaire de Focalisation paramètre. */
   'sorts-du-heros': porteurDeSort,
   'sorts-en-action-gratuite': porteurDeSort,
+  /** Un Sort que le porteur lance sans Test (`incanterLeSort`). EDOC 084 l.36 */
+  'sorts-sans-test': declarerPorteur(['spellId', 'itemUid'], (c) => { const { id, label } = c as { id: string; label: string }; return { porteurId: id, args: { spellId: id, itemUid: SANS_TEST }, label }; }),
   /** Un parchemin du porteur et le Sort qu'il porte (`incanterLeSort`). ADE II 21 l.418 */
   parchemins: declarerPorteur(['spellId', 'itemUid'], (c, cat) => {
     const { item, sort } = c as ParcheminPorte;

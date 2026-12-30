@@ -217,13 +217,13 @@ export function payerLaRelance(get: Get, set: SetFn, id: string, e: ActiveEffect
   journaliser(get, set, drainPendingLog(get, set).map((x) => x.entree), 'etat', { actorId: id });
 }
 
-/** Achève chaque effet dont le porteur a perdu l'État qui le tenait (`ActiveEffect.tantQueEtat`), et joue sa fin
- *  (`jouerLesFinsDEffet`). L'invité n'a pas l'autorité du jeu. VDM 27 l.65 */
+/** Achève chaque effet dont le porteur a perdu l'État ou l'état psychologique qui le tenait (`ActiveEffect.tantQueEtat`, `tantQuePsych`),
+ *  et joue sa fin (`jouerLesFinsDEffet`). L'invité n'a pas l'autorité du jeu. VDM 27 l.65 ; EDOC 084 l.84 */
 export function acheverLesEffetsSansEtat(get: Get, set: SetFn): void {
   if (get().net.mode === 'invite') return;
   for (const c of acteursEnJeu(get())) {
     const entrees: Applique = [];
-    const echus = removeActiveEffects(c, (e) => e.tantQueEtat !== undefined && !stacks(c, e.tantQueEtat), entrees, get().catalogue);
+    const echus = removeActiveEffects(c, (e) => (e.tantQueEtat !== undefined && !stacks(c, e.tantQueEtat)) || (e.tantQuePsych !== undefined && !c.psychState?.some((p) => p.type === e.tantQuePsych)), entrees, get().catalogue);
     if (!echus.length) continue;
     journaliser(get, set, [...entrees, ...jouerLesFinsDEffet(get, set, c, echus)], 'sort', { actorId: c.id });
     set(touchActors(get()));

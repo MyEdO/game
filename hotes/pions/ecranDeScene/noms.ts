@@ -4,7 +4,7 @@ import type { plateauEnVue } from '../../../src/hote/figurinesEnVue';
 import { garanti } from '../../../src/lib/garanti';
 import type { VueDeLaGrandeScene } from '../../kit/grandeScene';
 import { hauteurDeLaFigurine } from '../figures';
-import { ECHELLE_DES_FIGURINES } from '../batiDuPlateau';
+import { ECHELLE_DES_FIGURINES } from '../piecesDuPlateau';
 import { placeDuPion, type SolDuCombat } from '../plateau';
 import { recadrer } from './cadrage';
 import { boite, type Etiquette, type Porteur, type SceneMontee, type Seuil } from './scene';

@@ -4,7 +4,7 @@ import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, structureDeTest, terrainDeTest } f
 
 export const source = { book: 'livre-de-base', page: 1 };
 const canonDeTest = {
-  id: 'canon-petit', type: 'siege-engines', label: 'Canon du plan de test',
+  id: 'canon-petit', type: 'siege-engines', carcasse: { id: 'charrette' }, label: 'Canon du plan de test',
   categorie: 'distance', subType: { id: 'armes-de-siege' }, siegeFootprint: 2,
   availability: 'limitee', qualities: [], price: { gold: 0, silver: 0, brass: 0 }, source,
 } satisfies NonNullable<LivreDeTest['siege-engines.json']>[number];

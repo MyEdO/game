@@ -100,7 +100,7 @@ export type EnemyAction =
   | { kind: 'eteindreLaCoque' } // le feu de la coque qui le porte (EER 014 l.79, l.105)
   | { kind: 'depenseDeRessource'; resource: 'determination'; via: 'retirerEtat'; id: string } // dépense PROACTIVE de Détermination pour retirer un État verrouillant (Brisé) et se ressaisir (LDB 17 l.57-61)
   | { kind: 'empoignade'; targetId: string; resolution: 'briser' | 'test' } // Empoigné à son tour (LDB 14 l.159) : son Action EST le Test opposé de Force, OU « Briser » (Avantage supérieur) pour regagner sa liberté d'action puis re-décider
-  | { kind: 'servirLePoste'; hullId: string; posteUid: string } // « Servir cette pièce » (MDG 54-58) : devenir chef d'un poste de siège NON servi adjacent (l'arme de siège est octroyée) — Action gratuite, LDB 13 l.106
+  | { kind: 'servirLePoste'; posteUid: string } // « Servir cette pièce » (MDG 54-58) : devenir chef d'un poste de siège NON servi adjacent (l'arme de siège est octroyée) — Action gratuite, LDB 13 l.106
   | { kind: 'manoeuvreSurSoi'; maneuverId: string } // capacité SUR SOI (`ciblage: 'soi'`), jouée par le verbe `manoeuvrerSurSoi`
   | { kind: 'gesteOffert'; gesteId: string; cibleId?: string } // geste qu'un effet lui offre, joué par le verbe `jouerLeGesteOffert`
   | { kind: 'defensive' } // l'Action « Sur la défensive » (`prendreLaDefensive`), au contact d'une cible interdite. LDB 13 l.118
@@ -199,10 +199,9 @@ export interface EnemyTurnInput {
   squad?: Combatant[];
   /** Les combattants de la bataille, y compris ceux hors de la perception de l'IA. LDB 14 l.108 */
   combatants?: readonly Combatant[];
-  /** Postes de siège à portée de SERVICE (emplacement/coque adjacent) dont l'équipe est incomplète, surfacés par l'appelant
-   *  impur (`servablePostes`, qui a la liste COMPLÈTE des combattants). Donnent un candidat `manPoste`
-   *  KIND-AGNOSTIQUE. ABSENT/vide (toute fixture sans emplacement) → aucun candidat (parité golden). */
-  servablePostes?: { hullId: string; posteUid: string }[];
+  /** Les pièces (par `uid`) que l'acteur peut servir et dont l'équipe est incomplète, posées par l'appelant, qui a tous
+   *  les combattants (`servablePostes`) : une candidate `servirLePoste` chacune. */
+  servablePostes?: readonly string[];
   /** Les manœuvres sur soi que la barre du joueur OFFRE ouvertes au porteur (`offresDeLActif`), par id, posées par
    *  l'appelant : seules celles-là sont candidates. */
   manoeuvresSurSoiOffertes: readonly string[];

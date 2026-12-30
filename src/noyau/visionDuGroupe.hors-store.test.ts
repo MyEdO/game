@@ -148,6 +148,14 @@ describe('connaissanceDuGroupe, visionDuMonde — vue, explorée, inconnue', () 
     expect([connue(cle(VUE_LIBRE)), connue(cle(DEHORS)), connue(cle(LOIN)), connue(cle(NON_VUE))]).toEqual(['visible', 'explored', 'unknown', 'unknown']);
     expect(connue(cle({ x: -1, y: 0, z: 0 })), 'hors grille : rien n’est connu').toBe('unknown');
   });
+
+  it('un champ où deux bandes s’affrontent est connu d’avance : toute case de sa grille au moins explorée (#5217)', () => {
+    const scene = etat().scene!;
+    banc.setState({ scene: { ...scene, encounters: [{ id: 'affrontement', members: [], adversaire: { id: 'adverse' } }] } });
+    const connue = connaissanceDuGroupe(etat());
+    expect([connue(cle(VUE_LIBRE)), connue(cle(LOIN)), connue(cle(NON_VUE))]).toEqual(['visible', 'explored', 'explored']);
+    expect(connue(cle({ x: -1, y: 0, z: 0 })), 'hors grille : rien n’est connu').toBe('unknown');
+  });
 });
 
 describe('combattantEnVue — le couple monté, la structure de siège', () => {

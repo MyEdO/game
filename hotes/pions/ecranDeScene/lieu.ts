@@ -6,7 +6,7 @@ import { monterLeGabarit } from '../../kit/gabarits';
 import type { VueDeLaGrandeScene } from '../../kit/grandeScene';
 import { poserLePas } from '../animationDuCoup';
 import { hauteurDeLaFigurine } from '../figures';
-import { ECHELLE_DES_FIGURINES } from '../batiDuPlateau';
+import { ECHELLE_DES_FIGURINES } from '../piecesDuPlateau';
 import { placeDuPion, type SolDuCombat } from '../plateau';
 import { recadrer } from './cadrage';
 import { marcher, type Marcheur } from './marche';

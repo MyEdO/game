@@ -200,7 +200,7 @@ export function collapseStructure(get: Get, set: SetFn, target: Combatant): void
     const c = inBattleId(get().battle, id);
     return c ? [{ c, metres: enVol ? 0 : metres }] : [];
   });
-  const rangee = collectionDuCatalogue('structureCriticals', cat).find((r) => r.destroyed);
+  const rangee = collectionDuCatalogue('structureCriticals', cat).find((r) => r.blessures === 'detruite');
   if (rangee && atteints.length) journaliser(get, set, jouerLesCoups(get, set, target, rangee, { dessus: atteints }, null), 'degats', { extra: drainPendingLog(get, set) });
   clearEngagementOf(get().battle?.combatants ?? [], target.id); // l'attaquant n'est plus Engagé avec la brèche
   bus.emit(EVT.SCENE_DIRTY);

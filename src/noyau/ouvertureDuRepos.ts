@@ -2,7 +2,7 @@
 import { sceneLieu } from './lieuDuRepos';
 import type { Combatant } from '../engine/types';
 import { estJete, reverseRoll } from '../engine/tests';
-import { hitLocationByShape } from '../engine/localisationDuCoup';
+import { localisationTouchee } from '../engine/localisationDuCoup';
 import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { reposSansReserve } from './clockHooks';
 import { porteurParId } from './monde/combatants';
@@ -743,7 +743,7 @@ export const TABLES = {
       const jet = garanti(estJete(row.result) ? row.result : undefined, row.id, 'jet de fin du symptôme');
       if (jet.success) return {};
       const issue = issueDeTest(jet, { requis: 0 }, catalogue);
-      const lieu = hitLocationByShape(reverseRoll(jet.roll), hero.bodyShape, catalogue);
+      const lieu = localisationTouchee(reverseRoll(jet.roll), hero, catalogue);
       const source = garanti(row.meta?.source, symptome, 'origine de la fin du symptôme');
       const echec = flattenFlow(noeud.echec, { ...condCtx(get), location: lieu, issue }, catalogue).flatMap((e) => (e.type === 'ops' ? e.ops : []));
       const ops = source.kind === 'maladie' ? dansLaMaladie(echec, source.id) : echec;

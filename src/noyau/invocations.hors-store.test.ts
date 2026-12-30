@@ -55,7 +55,6 @@ import { applySummon, purgeExpiredSummons, type SummonOpts } from './summonFlow'
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { poserLInventaire } from '../engine/items/pose';
@@ -486,7 +485,7 @@ describe('les capacités de la créature (VDM 57 l.197)', () => {
     const heros = lu('lanceur'), cible = lu('cible');
     cible.pos = { x: 2, y: 1 };
     const viseParLIA = () => adversairesDe({ enemy: heros, heroes: [cible], catalogue: CAT }).length;
-    const balaye = () => cleaveTargets(objetDuNarratif(g().campaignNarratif, CAT), g().scene, g().battle!, heros, [], CAT).length;
+    const balaye = () => cleaveTargets({ ...g(), battle: g().battle! }, heros, []).length;
     const offensif = { ...SORT_DE_ZONE, target: { kind: 'count', n: 1 }, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3 }] } } } as never as SpellData;
     const clic = () => combatantClickActs(g, cible);
     const vu = () => [viseParLIA(), balaye(), castTargetBlock(g, heros, offensif, cible)?.reason, clic()];

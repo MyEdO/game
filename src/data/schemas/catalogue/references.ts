@@ -9,6 +9,7 @@ import { CATEGORIE_CODEX_DU_FICHIER, ESPACES_DU_FICHIER } from '../_cles-de-data
 import { idsDeLEspace, lectureDeLEspace, renvoiDeLEspace, type AccesAuxDocuments, type LectureDEspace } from '../grammaire/collection-cle';
 import { lireCleDEspace, vocabulaireDuFichier } from '../grammaire/cle-d-espace';
 import { lectureDuVocabulaire } from '../grammaire/vocabulaires';
+import type { BrancheDeDotation } from './objets';
 import { espaceDe, type RefTypee } from '../grammaire/ref';
 import { sousLeCatalogue, type LectureDIds } from '../grammaire/lectures-d-ids';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
@@ -64,6 +65,11 @@ export function cibleCodex(r: RefTypee): { category: string; id: string } {
   if (category === undefined) throw new Error(`cibleCodex : « ${espace} » (type « ${r.type} ») ne déclare pas une catégorie Codex unique — la fiche de « ${r.id} » ne s'ouvre nulle part.`);
   return { category, id: r.id };
 }
+
+/** La fiche Codex que désigne une dotation : celle de sa possession typée, sinon de son objet ; `undefined` pour une
+ *  somme, une mention, un texte ou un emplacement. */
+export const cibleDeLaDotation = (ref: BrancheDeDotation): { category: string; id: string } | undefined =>
+  ('type' in ref ? cibleCodex(ref) : 'id' in ref ? { category: 'trappings', id: ref.id } : undefined);
 
 /** Index inverse de `grantsManeuvers` et de la `manoeuvre` d'une pièce, mémoïsé par catalogue. */
 const porteurParManoeuvreOctroyee = memoParIdentite((cat: Catalogue) => new Map<string, PorteurDeManoeuvre>(

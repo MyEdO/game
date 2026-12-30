@@ -62,7 +62,7 @@ describe('les renommages de scène, d’entrée et de dialogue du projet (#3483)
   const val: Scene = {
     ...emptyScene('val', 4, 4),
     entryPoints: { quai: { x: 1, y: 1 } },
-    stations: [{ sceneId: 'charge', pos: { x: 2, y: 2 } }],
+
     dialogues: [dialogue('accueil')],
     triggers: [{ id: 'passage', rect: { x: 1, y: 2, w: 1, h: 1 }, flow: flowFromEffects([
       transition('charge'), transition('val'), { type: 'startDialogue', dialogue: { id: 'accueil' } },
@@ -103,7 +103,7 @@ describe('les renommages de scène, d’entrée et de dialogue du projet (#3483)
     expect(voisine.triggers[0].flow).toEqual(flowFromEffects([
       transition(cible, entree), transition('val'), { type: 'startDialogue', dialogue: { id: 'accueil' } },
     ]));
-    expect(voisine.stations).toEqual(val.stations);
+
     const [lieu, autreLieu] = worldMap!.places;
     expect(lieu).toMatchObject({ scene: { id: cible }, entry: entree });
     expect(autreLieu).toMatchObject({ scene: { id: 'val' }, entry: 'quai', poi: [{ sceneId: { id: cible } }] });

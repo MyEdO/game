@@ -13,7 +13,7 @@ import {
 import { type CombattantProjete, type VueDuVehicule } from '../../src/hote/formesDeLaProjection';
 import type { CampEnVue } from '../../src/hote/campDuCombattant';
 import { armePeinte } from './objetsPeints';
-import { cadreDuDessin } from './batiDuPlateau';
+import { cadreDuDessin } from './piecesDuPlateau';
 import { SLOTS, type Slot } from '../../src/lib/palette';
 import { BUILD_NEUTRE } from '../../src/lib/corpulence';
 import { hash32 } from '../../src/lib/hash';

@@ -147,7 +147,7 @@ export const visible = (ia: Arsenal, h: Combatant): boolean => cibleDegagee(ia.s
 export const fpDist = (ia: Arsenal, h: Combatant) => distanceDe(ia, ia.pos, h);
 /** La distance de combat (`distanceDeCombat`) de l'acteur posé en `place` au corps qui porte `h`. LDB 15 l.12 */
 export const distanceDe = (ia: Arsenal, place: Pt, h: Combatant): number =>
-  distanceDeCombat(ia.scene, place === ia.pos ? ia.corps : { ...ia.corps, pos: positionPosee(ia.scene, place, ia.cat, ia.corps.altitude) }, corpsVise(ia, h), ia.cat);
+  distanceDeCombat(ia.scene, place === ia.pos ? ia.corps : { ...ia.corps, pos: positionPosee(ia.scene, place, ia.cat, ia.corps.altitude) }, corpsVise(ia, h), ia.cat, ia.voile);
 // La portée du sort, à la distance que mesure le lancer (`castTargetBlock`). LDB 47 ; LDB 85 l.437
 export const aPorteeDuSort = (ia: Arsenal, sp: CastableSpell, h: Combatant): boolean =>
   sp.range == null || (sp.data.range?.kind === 'touch' ? distanceDeContact : distanceDeCombat)(ia.scene, ia.enemy, h, ia.cat) <= sp.range;

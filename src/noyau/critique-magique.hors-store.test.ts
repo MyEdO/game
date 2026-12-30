@@ -95,7 +95,7 @@ describe.each(COUPS)('%s', (_nom, ctx, deLAttaquant, touche) => {
 describe('les réouvertures de plaies suivent le coup', () => {
   it.each([['epee-de-peste', 2], ['dague', 0]] as const)('au coup (%s) : %i pions (`preEncaisser`)', (id, pions) => {
     const { banc, cible, attaquant, cat } = duel(CREE);
-    poserLesSequelles(cible, [plaie(undefined)]);
+    poserLesSequelles(cible, [plaie(undefined)], cat);
     const res: AttackResult = {
       hit: true, attackerRoll: 21, netSL: 1, location: 'corps', damage: 8, woundsLost: 3,
       critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
@@ -106,7 +106,7 @@ describe('les réouvertures de plaies suivent le coup', () => {
 
   it('au Projectile magique : 2 pions', () => {
     const { banc, cible, attaquant, cat } = duel(CREE);
-    poserLesSequelles(cible, [plaie(undefined)]);
+    poserLesSequelles(cible, [plaie(undefined)], cat);
     const carreau = entreeDe('spells', 'carreau', cat)!;
     const incantation: CastResult = { cast: true, roll: 56, target: 90, sl: drFixe(4), isCritical: false, isFumble: false };
     applyCast(banc.getState, banc.setState, PASSE, attaquant, [cible], carreau, evaluateMissile(attaquant, cible, carreau, incantation), true);
@@ -117,7 +117,7 @@ describe('les réouvertures de plaies suivent le coup', () => {
   it.each([['epee-de-peste', 2], ['dague', 0]] as const)('à la Blessure critique, son Test et sa reprise sauvés (%s) : %i pions (CRB 038 l.72)', (id, pions) => {
     const { banc, cible, cat } = duel(CREE, [], catalogueDuJeu5e());
     const get = banc.getState;
-    poserLesSequelles(cible, [plaie('blessures')]);
+    poserLesSequelles(cible, [plaie('blessures')], cat);
     const crit = critiqueAuDe(cible, 'corps', 50, get().catalogue);
     crit.ops = [{ op: 'wounds', amount: 1 }];
     crit.traumas = [];

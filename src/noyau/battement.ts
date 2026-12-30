@@ -144,7 +144,7 @@ export function distraireFoes(scene: Scene | null, mover: Combatant, battle: Bat
  *  gate `adversaire-a-desarmer`, candidats de `tenterDeDesarmer`, IA. LDB 10 l.304 ; CRB 021 l.195 ; CRB 115 l.204-215. Pur. */
 export function adversairesADesarmer(c: Combatant, combatants: readonly Combatant[], resolveTrapping: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
   const armeAPerdre = armeLeModeDeTouche(c, 'desarmement', cat)
-    ? (f: Combatant) => armeDeLaParadeOuDeLaMain(f, undefined, resolveTrapping)
+    ? (f: Combatant) => armeDeLaParadeOuDeLaMain(f, undefined, resolveTrapping, cat)
     : (f: Combatant) => armeADesarmer(f, resolveTrapping, cat);
   return engagesDe(c, combatants, cat).filter((f) =>
     campOf(f) !== campOf(c) && sizeGap(f.size, c.size, cat) <= 0 && !!armeAPerdre(f));

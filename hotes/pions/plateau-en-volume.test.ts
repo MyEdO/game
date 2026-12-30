@@ -18,7 +18,7 @@ import { type FaceEnVue, type TerrainEnVue } from '../../src/hote/formesDeLaProj
 import { buildPropVolumes } from '../../src/noyau/monde/volume/propVolumes';
 import { dessusDe, displayHeightAt, emptyScene, facesDuDecor, facesDuDessus, posesDesDecors, type Scene } from '../../src/noyau';
 import { partieDuScenario } from './partie.testkit';
-import { dessinerLePlateau } from './plateau';
+import { dessinerLePlateau, levee as hauteurDeLaCase } from './plateau';
 import { terrainDeTest } from './plateau.testkit';
 
 /** Une caisse d'un mètre de côté, posée au sol, au centre de la case (0, 0). */
@@ -69,6 +69,15 @@ describe('le plateau des pions en volume (MyEdO/game#6082)', () => {
     expect(vues.filter((f) => f.dataset.ton !== 'dessus').every((f) => f.getAttribute('fill') !== '#806040')).toBe(true);
     expect(racine.querySelectorAll('.decor[data-cle="sans-volume"] path').length).toBeGreaterThan(0);
   });
+
+  it('un décor dessiné ne porte son ombre que si son volume touche le sol', () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-90 -200 180 220"><path d="M0,0L0,-80"/></svg>';
+    const poseA = (hM: number) => faces.map((f) => ({ ...f, sommets: f.sommets.map(([x, y, h]) => [x, y, h + hM] as [number, number, number]) }));
+    const decor = (id: string, x: number, hM: number) => ({ id, genre: 'prop', pos: [x, 0, 0], piedM: 0, faces: poseA(hM), dessin: { svg, ancre: [x, 0], miroir: false } }) as unknown as TerrainEnVue['decors'][number];
+    const el = document.createElement('div');
+    el.innerHTML = dessinerLePlateau({ ...TERRAIN, decors: [decor('pose', 0, 0), decor('en-haut', 1, 2)] }).svg;
+    expect(['pose', 'en-haut'].map((id) => el.querySelectorAll(`.decor[data-cle="${id}"] ellipse`).length)).toEqual([1, 0]);
+  });
 });
 
 describe('un décor dessiné sur une case haute (MyEdO/game#7460)', () => {
@@ -79,14 +88,14 @@ describe('un décor dessiné sur une case haute (MyEdO/game#7460)', () => {
     cases: Array.from({ length: 4 }, () => ({ terrain: 'sol', teintes: ['#808080', '#606060'] as [string, string], bati: false, hauteurM: 2, vue: 2 as const })),
     decors: [[0, 'petit'], [0.5, 'grand']].map(([a, id]) => ({ id, genre: 'prop', pos: [0, 0, 0], faces, piedM: 2, dessin: { svg, miroir: false, ancre: [a, a] } }) as unknown as TerrainEnVue['decors'][number]),
   });
-  const vue = document.createElement('div');
-  vue.innerHTML = dessinerLePlateau(haut).svg;
+  const vue = document.createElement('div'), plan = dessinerLePlateau(haut);
+  vue.innerHTML = plan.svg;
   const decor = (id: string) => vue.querySelector(`.decor[data-cle="${id}"]`)!;
 
   it('se lève à la hauteur de sa case, qu’il ait un volume ou non', () => {
-    const leve = vue.querySelector('.case[data-cle="0,0"]')!.closest('.levee')!.getAttribute('transform');
-    expect(decor('petit').getAttribute('transform')).toBe(leve);
-    expect(decor('grand').getAttribute('transform')).toBe(leve);
+    const monte = (id: string) => -Number(/translate\(0,(-[\d.]+)\)/.exec(decor(id).getAttribute('transform')!)![1]);
+    expect(monte('petit')).toBeCloseTo(hauteurDeLaCase(plan, 0, 0, 0));
+    expect(monte('grand')).toBe(monte('petit'));
   });
 
   it('à plusieurs cases, se dessine par-dessus toutes celles qu’il occupe', () => {
@@ -172,11 +181,11 @@ describe('le relief en pente sur le plateau (MyEdO/game#6531)', () => {
 });
 
 describe('les flancs au même nu (MyEdO/game#6531)', () => {
-  /** Deux blocs de 2 m l'un devant l'autre, sur une colonne. */
+  /** Deux blocs de 2 m l'un devant l'autre, sur une colonne, parmi des sols bas. */
   const racine = document.createElement('div');
   racine.innerHTML = dessinerLePlateau(terrainDeTest({
-    w: 1, h: 2, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 1, h: 2 }, aretes: [], motifs: {}, lueurs: [], decors: [], horsCarte: { sol: null, fonduCases: 6, penombre: '#0f1013' },
-    cases: [0, 1].map(() => ({ terrain: 'sol', teintes: ['#808080', '#606060'] as [string, string], bati: false, hauteurM: 2, vue: 2 as const })),
+    w: 2, h: 2, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 2, h: 2 }, aretes: [], motifs: {}, lueurs: [], decors: [], horsCarte: { sol: null, fonduCases: 6, penombre: '#0f1013' },
+    cases: [2, 0, 2, 0].map((hauteurM) => ({ terrain: 'sol', teintes: ['#808080', '#606060'] as [string, string], bati: false, hauteurM, vue: 2 as const })),
   })).svg;
   /** Les sous-tracés du cerne du bloc `cle`. */
   const traits = (cle: string) => racine.querySelector(`.bloc[data-cle="${cle}"] .cerne`)!.getAttribute('d')!.split('M').filter(Boolean);
@@ -184,5 +193,15 @@ describe('les flancs au même nu (MyEdO/game#6531)', () => {
   it('cerne chaque bloc de sa tête et de son pied ; l’angle du coin sud seulement où le voisin du sud ne le continue pas', () => {
     expect(traits('0,0'), 'tête et pied, sans angle : le bloc du sud le continue').toHaveLength(2);
     expect(traits('0,1'), 'tête, angle et pied').toHaveLength(3);
+  });
+
+  it('arrête à la terrasse les flancs d’une pente qui s’y raccorde', () => {
+    const bord = (hM: number): [number, number][] => [[0, hM], [1, hM]], monte: [number, number][] = [[0, 3], [1, 2]];
+    const case2 = { terrain: 'sol', teintes: ['#808080', '#606060'] as [string, string], bati: false, hauteurM: 2, vue: 2 as const };
+    const pente = { faces: [], marches: false, bords: { N: monte, E: bord(2), S: [...monte].reverse().map(([t, hM]): [number, number] => [1 - t, hM]), O: bord(3) } };
+    const el = document.createElement('div');
+    el.innerHTML = dessinerLePlateau(terrainDeTest({ w: 3, h: 3, metresParCase: 2, palier: 1, zoneJouable: { x: 0, y: 0, w: 3, h: 3 }, aretes: [], motifs: {}, lueurs: [], decors: [], horsCarte: { sol: null, fonduCases: 6, penombre: '#0f1013' }, cases: Array.from({ length: 9 }, (_, i) => (i === 4 ? { ...case2, pente } : case2)) })).svg;
+    const ys = [...el.querySelector('.bloc[data-cle="1,1"] clipPath path')!.getAttribute('d')!.split('M')[1].matchAll(/,(-?[\d.]+)/g)].map(([, y]) => Number(y));
+    expect(ys[0], 'son bord est, au nu de la terrasse, ne montre aucun flanc').toBeCloseTo(ys[ys.length - 1], 3);
   });
 });

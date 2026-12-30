@@ -381,8 +381,8 @@ export const TABLES = {
       if (!step.de?.result) return;
       const horsQuai = refusDeGesteAQuai(get());
       if (horsQuai) return { applique: [entreeDeRefus(horsQuai)] };
-      const { applique, payee } = conclureLaReparationAuPort(get, set);
-      if (payee) get().avancerLeTemps(step.de.result.total * 60);
+      const { applique, payee, minutes } = conclureLaReparationAuPort(get, set);
+      if (payee) get().avancerLeTemps(step.de.result.total * 60 + minutes);
       return { applique };
     },
     /** Réparation par le groupe au chantier, navire à quai (`refusDeGesteAQuai`) : l'issue du Test ouvre ses dés, celui des

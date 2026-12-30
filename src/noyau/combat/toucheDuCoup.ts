@@ -1,6 +1,7 @@
 /** Ce qu'un coup porté fait à sa cible : Blessures, effets et suites de la défense. */
 
 import type { Get, Set as SetFn } from '../flowTypes';
+import { voileDuLieu } from '../meteoDuLieu';
 import type { Combatant, Weapon } from '../../engine/types';
 import { type AttackResult, attackTestOf } from '../../engine/modeDeCombat';
 import { coupAApplique, coupApplique, coupSansDefense, degatsAuDR, rateSurLocalisationAbsente } from '../../engine/toucheResolue';
@@ -460,7 +461,7 @@ export function pilonner(get: Get, set: SetFn, passe: LaissezPasser, attacker: C
   const touche = res.hit && res.damage != null;
   const souffle: SouffleAuPoint = {
     passe, attaquantId: attacker.id, arme: structuredClone(weapon), degats: res.damage ?? degatsAuDR(attacker, weapon, res.attackerRoll, 0, cat), // #2097
-    jet: jetPourToucherDe(res), issue: issuesDuCoup(attacker, repere, weapon, res, cat).attaquant, lieu: res.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, repere, cat), ...(touche ? { margin: res.netSL } : {}),
+    jet: jetPourToucherDe(res), issue: issuesDuCoup(attacker, repere, weapon, res, cat).attaquant, lieu: res.location ?? 'corps', distanceTiles: distanceDeCombat(get().scene, attacker, repere, cat, voileDuLieu(get(), attacker)), ...(touche ? { margin: res.netSL } : {}),
   };
   const incident = incidentDuCoup(get(), attacker, repere, weapon, res);
   if (touche) lignes.push(...exploser(get, set, attacker, souffle, centre));

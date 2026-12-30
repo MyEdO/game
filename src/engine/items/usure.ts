@@ -3,7 +3,7 @@ import { blessuresReconciliees, poserLesBlessures } from '../characteristics';
 import { damageWeapon, isImprovised } from '../weaponDamage';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { armureOtee } from '../suspension';
-import { attachMutation, mutationArmourBonus, nonDeviatableMutationAP, userLePADeMutation } from '../corruption';
+import { attachMutation, localisationsDeLaMutation, mutationArmourBonus, nonDeviatableMutationAP, userLePADeMutation } from '../corruption';
 import type { Mutation } from '../corruption';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
@@ -71,7 +71,8 @@ export function attacherLaMutation(
 ): Mutation {
   return rapprocherDesMutations(c, () => {
     const inst = attachMutation(c, m, cibles, cat);
-    a?.push(entreeDeFait(c, { genre: 'mutation', cible: c.id, camp: campOf(c), id: inst.id, valeur: 1, ...(duree ? { duree } : {}) }));
+    const lieux = localisationsDeLaMutation(inst);
+    a?.push(entreeDeFait(c, { genre: 'mutation', cible: c.id, camp: campOf(c), id: inst.id, ...(lieux ? { lieux, ...(c.bodyShape ? { forme: c.bodyShape } : {}) } : {}), valeur: 1, ...(duree ? { duree } : {}) }));
     return inst;
   }, a, cat);
 }

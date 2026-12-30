@@ -1,5 +1,6 @@
 /** Les fenêtres du combat : leurs choix, leurs réglages, leurs sorties, leurs validations et leurs clôtures. */
 import type { Get, Set } from '../flowTypes';
+import { voileDuLieu } from '../meteoDuLieu';
 import type { Combatant } from '../../engine/types';
 import { actorIn, apresLeReport, inBattleId, porteurParId } from '../monde/combatants';
 import { testerLAnimosite } from '../cibleAcquise';
@@ -269,7 +270,7 @@ function reglagesDeLAttaque(get: Get, set: Set) {
       const attaquant = inBattleId(battle, pa.attackerId);
       const cible = inBattleId(battle, pa.targetId);
       if (!battle || pa.weapon || !attaquant || !cible) return;
-      const arme = attackWeaponOf(objetDuNarratif(campaignNarratif, cat), scene, battle, attaquant, cible, pa, cat);
+      const arme = attackWeaponOf(objetDuNarratif(campaignNarratif, cat), scene, battle, attaquant, cible, pa, cat, voileDuLieu(get(), attaquant));
       if (!arme.uid || !atoutsAChoisir(attaquant, arme, cat).some((q) => q.id === id)) return;
       reglerLAttaque(get, set, { atoutChoisi: { weaponUid: arme.uid, id } });
     },
@@ -307,7 +308,7 @@ function reglagesDeLAttaque(get: Get, set: Set) {
       const cible = inBattleId(battle, pa.targetId);
       const attaquant = inBattleId(battle, pa.attackerId);
       if (!battle || !cible || !attaquant) return;
-      const arme = attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, battle, attaquant, cible, pa, cat);
+      const arme = attackWeaponOf(objetDuNarratif(s.campaignNarratif, cat), s.scene, battle, attaquant, cible, pa, cat, voileDuLieu(get(), attaquant));
       const localisee = localiserLeCritique(s, pa, attaquant, cible, arme, loc);
       if (localisee) reglerLAttaque(get, set, localisee);
     },

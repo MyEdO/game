@@ -1,4 +1,5 @@
 /** La bataille gagnée ou quittée : vaincus, butin et report. */
+import { usurerLesStructures } from '../monde/scene';
 import { EFFET_BETE_EN_FUITE } from '../../engine/effetsActifs';
 import { nomDe } from '../../engine/nom';
 import { nomDejaVu, porteurEnVue } from '../visionDuGroupe';
@@ -180,6 +181,10 @@ export function finalizeBattle(get: Get, set: SetFn): void {
     estNavire(c, cat) ? c.dead === true || ETATS_HORS_DE_COMBAT.vehicule.some((id) => hasCondition(c, id, cat)) : (isOutOfAction(c, cat) && !vaincuEnVie(c)) || !!enFuite(c) || emmenees.includes(c.id) || (!!c.summon && !survitALaRencontre(c));
   const fallen = battle.combatants.filter((c) => entIds.has(c.id) && (vehiculesPossedes.includes(c.id) || quitteLaScene(c))).map((c) => c.id);
   if (fallen.length) removeEntities(get, set, fallen);
+  const { scene: apres } = get();
+  if (!apres) return;
+  const usee = usurerLesStructures(apres, battle.combatants.flatMap(({ structureEdge: arete, wounds }) => (arete ? [{ arete, perdues: wounds.max - wounds.current }] : [])));
+  if (usee !== apres) set({ scene: usee });
 }
 
 /** Les adversaires du groupe au combat de `s`, comptés par nom : le dernier que le groupe leur a vu (`nomDejaVu`),

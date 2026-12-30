@@ -608,7 +608,7 @@ describe('gesteDuRepos et gesteDeLaisserPasserLeTemps — la nuit et le jour qui
     };
     banc.setState({ party });
     banc.getState().chargerLeProjet({ scenes: [place, { ...hospice, entities: [...hospice.entities, soeur(true)] }], entryId: entree, worldMap: carte, projet: null });
-    if (mode === 'mer') banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), waterLitres: 1000 } });
+    if (mode === 'mer') banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), waterLitres: 1000, crew: [{ role: 'mousse', count: 15 }] } });
     const duree = () => banc.getState().party.find((h) => h.id === 'malade')!.diseases![0].minutesLeft;
     const unJour = () => { banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY); draineCascade(banc.getState); };
     return { banc, duree, unJour };

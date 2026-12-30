@@ -1,3 +1,4 @@
+import { voileDuLieu } from '../meteoDuLieu';
 import { critiqueDUneTete } from '../../engine/tetesMultiples';
 import { nomDe } from '../../engine/nom';
 import type { CritiqueSuspendu, BattleState } from '../etatDeBataille';
@@ -368,10 +369,10 @@ export function faitsPrevusDuCritique(s: Jeu & Partial<CatalogueDeLaPartie>, dev
   const ctx = { now: s.gameTime, catalogue: cat, ...nature };
   const localisation: FaitApplique = { genre: 'localisation', cible: cible.id, camp: campOf(cible), valeur: lieu };
   for (const crit of avant) {
-    poserLesSequelles(cible, sequellesDuCoup(crit.traumas, nature, cat));
+    poserLesSequelles(cible, sequellesDuCoup(crit.traumas, nature, cat), cat);
     if (faitsSansDe(cible, crit, jeu, ctx, rechuteDuCritique(plaies, crit)).borne) return [localisation];
   }
-  const sequelles = faitsDe(poserLesSequelles(cible, sequellesDuCoup(dev.crit.traumas, nature, cat)));
+  const sequelles = faitsDe(poserLesSequelles(cible, sequellesDuCoup(dev.crit.traumas, nature, cat), cat));
   return dev.crit.critique.mortelle ? [localisation, ...sequelles] : [localisation, ...sequelles, ...faitsSansDe(cible, dev.crit, jeu, ctx, rechuteDuCritique(plaies, dev.crit)).faits];
 }
 
@@ -478,7 +479,7 @@ export function applyCriticalToTarget(
   const nature = natureDuCoup(get(), ctx, target);
   const occurrence = critiqueId ?? `${crit.critique.rangee.id}#${target.critEntriesSuffered.length - 1}`;
   const duCritique = estDeFeu(nature.typesDesDegats ?? [], cat) ? {} : { regenerable: occurrence };
-  const sequelles = poserLesSequelles(target, sequellesDuCoup(crit.traumas, nature, cat, occurrence), critiqueId);
+  const sequelles = poserLesSequelles(target, sequellesDuCoup(crit.traumas, nature, cat, occurrence), cat, critiqueId);
   // `now` : horloge de jeu — sans elle, un effet d'HORLOGE (durée en jours, #153) calculerait son
   // échéance depuis 0 → expirerait immédiatement au tick suivant (`purgeClockEffects` compare à `get().gameTime`
   // réel). `location` : main affectée par l'op `disarm` (#153, convention DROITIER `brasD`→main/`brasG`→off).
@@ -800,7 +801,7 @@ export function atteintsDuCoup(get: Get<JeuAvecCatalogue>, attaquant: Combatant,
   if (!battle || arme.type !== 'distance') return [cible];
   const munition = loadedAmmo(objetDuNarratif(s.campaignNarratif, cat), attaquant, arme, cat);
   const aire = (primaire: Combatant | undefined): Combatant[] => victimesDeLAire(get, {
-    attacker: attaquant, primaryTarget: primaire, weapon: arme, distanceTiles: distanceDeCombat(s.scene, attaquant, primaire ?? cible, cat), center,
+    attacker: attaquant, primaryTarget: primaire, weapon: arme, distanceTiles: distanceDeCombat(s.scene, attaquant, primaire ?? cible, cat, voileDuLieu(s, attaquant)), center,
     ...(primaire === cible && emplacement ? { emplacement: emplacement.id } : {}), ...(munition ? { munition } : {}),
   }, battleAreaTargets(get));
   const directs = dansLeTas ? [cible, ...crowdEligible(s.scene, battle, attaquant, cible, cat)] : [cible];
@@ -819,7 +820,7 @@ export function atteintsDeLAttaque(get: Get, pa: AttaqueDue): Combatant[] {
   const attaquant = inBattleId(battle, pa.attackerId);
   const cible = inBattleId(battle, pa.targetId);
   if (!battle || !attaquant || !cible) return [];
-  const atteints = atteintsDuCoup(get, attaquant, cible, attackWeaponOf(objetDuNarratif(campaignNarratif, cat), scene, battle, attaquant, cible, pa, cat), pa);
+  const atteints = atteintsDuCoup(get, attaquant, cible, attackWeaponOf(objetDuNarratif(campaignNarratif, cat), scene, battle, attaquant, cible, pa, cat, voileDuLieu(get(), attaquant)), pa);
   return pa.tourbillon ? [...atteints, ...autresDuTourbillon(battle, attaquant, cible, cat)] : atteints;
 }
 

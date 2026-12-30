@@ -8,7 +8,7 @@ import { ventDuDomaine } from '../../engine/canauxDeMagie';
 import { uniteDElan } from '../../engine/elan';
 import { argentEnMots, libelleDuStatut } from '../../engine/money';
 import { libelleDePsy } from '../../engine/psych/ciblage';
-import { CHAR_LABELS } from '../../engine/types';
+import { CHAR_LABELS, locationLabel } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -115,6 +115,7 @@ function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
 function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1] {
   switch (r.motif) {
     case 'nonTentable': return { ...(r.qui !== null && { qui: r.qui }), quoi: quoiRefuse(r.quoi, cat), ...(r.source && { source: r.source }) };
+    case 'armureInterditeLa': return { qui: r.qui, lieux: r.lieux.map((l) => locationLabel(l)).join(', '), source: r.source };
     case 'attaqueInterdite': return { qui: r.qui, portee: libelleDeValeur(porteeDAssautSchema, r.portee), source: r.source };
     case 'reparationNonTentable': return { reparation: t(CLE_DE_LA_REPARATION[r.reparation]) };
     case 'pose': return { navire: r.navire };

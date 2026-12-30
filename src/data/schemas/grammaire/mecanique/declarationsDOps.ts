@@ -1,3 +1,4 @@
+import { DECLARATIONS_DU_CORPS } from './declarationsDuCorps';
 import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 import { nommerChamps, nommerNoeud, variante } from '../meta';
 import { z } from 'zod';
@@ -60,6 +61,7 @@ import { OPS_DES_ETATS_ET_DES_TRAITS } from './opsDesEtatsEtDesTraits';
  * porteur lisent ses régimes (`mecaniqueDe`).
  */
 export const DECLARATIONS_D_OPS = {
+  ...DECLARATIONS_DU_CORPS,
   ...OPS_DU_COUP,
   ...OPS_DU_CORPS_ET_DES_BIENS,
   ...OPS_DU_VOYAGE_ET_DES_AFFAIRES,
@@ -159,7 +161,9 @@ export const DECLARATIONS_D_OPS = {
   prayerForAction: nommerChamps(z.strictObject({ op: z.literal('prayerForAction'), durationRounds: formulaSchema }), { op: { label: "opération" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   /** Passif : la Fuite du porteur ne donne ni Avantage ni attaque gratuite à ses adversaires (`fuirDevant`). AA 40 l.45 */
   fuiteSansRiposte: nommerChamps(z.strictObject({ op: z.literal('fuiteSansRiposte') }), { op: { label: "opération" } }),
-  forbidFlee: nommerChamps(z.strictObject({ op: z.literal('forbidFlee') }), { op: { label: "opération" } }),
+  /** `forbidFlee` — passif : le porteur ne fuit ni ne quitte le combat (`refusDeFuirSousEffet`) ; `volontaire`, de lui-même seul, la fuite
+   *  qu'un État lui impose restant ouverte. VDM 57 l.117 ; EDOC 084 l.171 */
+  forbidFlee: nommerChamps(z.strictObject({ op: z.literal('forbidFlee'), volontaire: z.literal(true).optional() }), { op: { label: "opération" }, volontaire: { label: "fuite volontaire seule", hint: "Coché : la fuite qu’un État impose reste ouverte" } }),
   /** CRB 070 l.448 ; CRB 115 l.46 */
   frappeEnDernier: nommerChamps(z.strictObject({ op: z.literal('frappeEnDernier'), tantQue: ref('etat'), drAdverse: z.number().int() }), { op: { label: "opération" }, tantQue: { label: "tant que porte", hint: "L’État dont le retrait lève l’effet" }, drAdverse: { label: "DR des défenseurs", hint: "Ce que gagne l’adversaire qui se défend contre les attaques de la cible" } }),
   /** Sans `sens`, une inversion offerte au joueur (LDB 23 l.207/216) ; avec `sens`, une source d'Avantage ou de

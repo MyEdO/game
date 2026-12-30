@@ -13,7 +13,7 @@ import { zoomDuChamp } from '../kit/gestes';
 import { mouvementReduit, type CalqueDEffets } from '../kit/effets';
 import { type Point } from '../kit/encre';
 import { ouvertureDuPlateau, PLUS_PRES, TETE, type SolDuCombat } from './plateau';
-import { ECHELLE_DES_FIGURINES } from './batiDuPlateau';
+import { ECHELLE_DES_FIGURINES } from './piecesDuPlateau';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { vitesseDuCombat } from '../../src/hote/preferences';
 import { type OptionsTenues } from './pause';

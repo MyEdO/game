@@ -51,7 +51,7 @@ import { bypassedAP } from './armourBypass';
 import { itemLabel } from './items/don';
 import { sertAuPorteur } from './items/port';
 import { passifsDeLaFiche } from './qualities/dispatch';
-import { hitLocationByShape } from './localisationDuCoup';
+import { localisationTouchee } from './localisationDuCoup';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, HitLocation, Difficulty, sommeDesModificateursDR, type LigneDeDR, type LigneDeSource, estLigneDeDR } from './types';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -786,7 +786,7 @@ export function evaluateMissile(
   }
   // Localisation : le jet d'Incantation inversé (LDB 46), SAUF Coup Critique → 1d100 frais (`locOverride`,
   // LDB 18 l.53) ; les Dégâts ci-dessous sont alors RÉ-ÉVALUÉS à cette loc (PA + mods de Domaine, l.55).
-  const loc = spell.localisation ?? locOverride ?? hitLocationByShape(reverseRoll(cr.roll), target.bodyShape, cat);
+  const loc = spell.localisation ?? locOverride ?? localisationTouchee(reverseRoll(cr.roll), target, cat);
   const spellDmg = missileDamage(spell, caster, cat, target);
   // Attribut de Domaine (LDB 48 — L14) : Métal ignore les PA métalliques ET les ajoute en Dégâts ;
   // Cieux ignore les PA métalliques ; Ombres ignore tous les PA non magiques.

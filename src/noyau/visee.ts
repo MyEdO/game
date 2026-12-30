@@ -23,6 +23,10 @@ import { inBattleId } from './monde/combatants';
 import { distanceDeCombat, type VoileDeVue } from './monde/lineOfSight';
 import { sourcesEnVue } from './monde/porteurs';
 import { decorVise } from './monde/decorVise';
+import { auContact } from './monde/footprint';
+import type { Pt } from './monde/path';
+import { structuresDressees } from './monde/structuresDeLaScene';
+import { gesteDeReparation } from '../engine/reparationDesStructures';
 import type { Scene } from './monde/scene';
 
 /** Ce que fait un combattant qui vise : une Action, un Mouvement de son tour, que l'annulation défait, ou tout autre geste
@@ -71,11 +75,17 @@ function porteeDuGeste(flow: Flow, porteur: Combatant, contact: number, cat: Cat
   return portee;
 }
 
-/** Les gestes que `c` joue à son gré : ceux que lui offrent ses effets, et ceux que les effets de la coque qui le porte, parmi
- *  `combattants`, offrent à l'équipage. MSRC 10 l.113 ; MDG 11 l.31 */
-export function gestesAuGreDe(combattants: readonly Combatant[], c: Combatant, cat: Catalogue): GesteOffertPorte[] {
-  const coque = shipOfCrew(combattants, c.id);
-  return [...gestesDesEffets(c, cat), ...(coque ? gestesDesEffets(coque, cat).map((g) => ({ ...g, coque })) : [])];
+/** Les gestes que `c` joue à son gré : ceux que lui offrent ses effets, ceux que les effets de la coque qui le porte offrent à l'équipage, et
+ *  la réparation de chaque Structure à son contact (`gesteDeReparation`), au combat comme hors combat. MSRC 10 l.113 ; MDG 11 l.31 ; AA 77 l.38-41 */
+export function gestesAuGreDe({ battle, scene, partyPos }: { battle: BattleState | null; scene: Scene | null; partyPos?: Pt | null }, c: Combatant, cat: Catalogue): GesteOffertPorte[] {
+  const coque = battle && shipOfCrew(battle.combatants, c.id);
+  const pos = battle ? c.pos : partyPos ?? undefined;
+  const structures = !pos || !scene ? [] : battle ? battle.combatants : structuresDressees(scene, cat);
+  return [
+    ...gestesDesEffets(c, cat),
+    ...(coque ? gestesDesEffets(coque, cat).map((g) => ({ ...g, coque })) : []),
+    ...structures.filter((s) => s.structureEdge && (s.structureEdge.z ?? 0) === (pos?.z ?? 0) && auContact(scene, { ...c, pos }, s, cat)).flatMap((s) => gesteDeReparation(s, c, !!battle, cat)),
+  ];
 }
 
 /** Le corps est-il à portée du geste `offert` de `porteur` (`porteeDuGeste`) ? DSLF 018 l.23 */

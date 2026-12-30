@@ -22,7 +22,7 @@ import { deDeTirageDe } from '../data/schemas/rangees';
 import { deDivise, findTableEntry } from './tables';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
-import { type TableDeCibles, tablesDeCiblesSchema } from '../data/schemas/grammaire/valeurs/enums';
+import { type TableDAttache, tablesDAttacheSchema } from '../data/schemas/grammaire/valeurs/enums';
 import { cibleTiree, deDeCible } from '../data/schemas/catalogue/obsessions';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { itemFromGive } from './items/don';
@@ -338,15 +338,15 @@ const demandeDuTirage = (o: OpDeTirage, mod: number, decision: RangeeDeTirage | 
   : { spec: deDuTirage(o, cat), ...habillageDuTirage(o, mod, cat) });
 
 /** Le dé `champ` d'un tirage sur la table de Cibles `table`. */
-const deDeLaCible = <C extends string>(champ: C, table: TableDeCibles, cat: Catalogue): DeDeclare<C> =>
-  ({ champ, spec: deDeCible(table, cat), libelle: dataLabel(libelleDeValeur(tablesDeCiblesSchema, table)) });
+const deDeLaCible = <C extends string>(champ: C, table: TableDAttache, cat: Catalogue): DeDeclare<C> =>
+  ({ champ, spec: deDeCible(table, cat), libelle: dataLabel(libelleDeValeur(tablesDAttacheSchema, table)) });
 
 /** Les dés des Cibles que tire l'op `o`, une par table de `tablesDuTirage`. EDOC 084 l.166, l.183 ; ADE II 21 l.118-133 */
-const desDesCibles = (tables: readonly TableDeCibles[], cat: Catalogue): DeDeclare<`cible${number}`>[] =>
+const desDesCibles = (tables: readonly TableDAttache[], cat: Catalogue): DeDeclare<`cible${number}`>[] =>
   tables.map((table, i) => deDeLaCible(`cible${i}`, table, cat));
 
 /** Les Cibles tombées des tables `tables`, `lire` rendant la face de chacune (`desDesCibles`). */
-export const ciblesTombees = (tables: readonly TableDeCibles[], lire: (champ: `cible${number}`) => number, cat: Catalogue): string[] =>
+export const ciblesTombees = (tables: readonly TableDAttache[], lire: (champ: `cible${number}`) => number, cat: Catalogue): string[] =>
   tables.map((table, i) => cibleTiree(table, lire(`cible${i}`), cat));
 
 /** Ce que les ops `ops` donnent et posent aux `objets` en jeu, aux dés tombés de `ctx`, objet à objet : mute `objets`.

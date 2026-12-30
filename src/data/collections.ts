@@ -391,12 +391,10 @@ export const SYMPTOM_SEVERITIES = ['moderee', 'grave'] as const;
 export type MutationData = EntreeDe<typeof mutationsDef>;
 export const mutations = datasetDe<typeof mutationsDef>(mutationsJson);
 export const mutationTables = datasetDe<typeof tablesDeCorruption>(mutationTablesJson);
-const mutationParId = indexParId('mutations', mutations);
+
 /** Résout une Mutation (entité) par son `id` STABLE — lookup DONNÉE sans cycle (le résolveur de tirage
  *  `mutationById` de `data/mutations` importe le moteur → réservé au runtime de corruption). */
-export function findMutationById(id: string | null | undefined): MutationData | undefined {
-  return mutationParId(id);
-}
+export const findMutationById = (id: string): MutationData | undefined => entreeDe('mutations', id, catalogueDuProcessus());
 /** AA 78 l.41-59 ; ADE II 29 l.126-138. */
 export const siegeEngines = () => catalogueDesEngins;
 

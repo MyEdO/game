@@ -32,14 +32,12 @@ import {
   renameScene,
   renommeSceneDuProjet,
   refusDIdDeRacine,
-  addStation,
-  removeStation,
 } from '../sceneEdit/racine';
 import { setSceneRest, setSceneScalaires, avecLAdresseRescellee, avecLElementMonte, setSceneMusic } from '../sceneEdit/porteurs';
 import { addProjectScene, deleteProjectScene, duplicateProjectScene, type ProjectScenes } from '../sceneEdit/projet';
 import { addMember, patchMember, removeMember } from '../sceneEdit/rencontres';
 import { editEntity, assoirALaPlace, propRefPatch } from '../sceneEdit/entites';
-import { deleteSel, patchStation } from '../sceneEdit/selection';
+import { deleteSel } from '../sceneEdit/selection';
 import { dupliquerLEntite, poserUneTroupe, pasteEntity } from '../sceneEdit/copies';
 import { coucheEcrite, sansVide, patchZone, renameEffectZone } from '../sceneEdit/zonesDEffet';
 import { editEntry, renommeEntreeDuProjet } from '../sceneEdit/entrees';
@@ -141,7 +139,7 @@ import { cibleDuTirage, sessionApresTirage } from './tirages';
 
 /** La session `s` amenée au fautif de l'avertissement `w` de sa scène `scene`, à sa couche : un défaut de plan, suivi,
  *  à l'outil de sélection, sa zone d'effet sélectionnée s'il en vise une ; un point d'entrée sélectionné, à sa couche ;
- *  une ancre de bataille, sans sélection : l'inspecteur de la scène, qui la pose ; un ouvrage d'architecture sélectionné à
+ *  un ouvrage d'architecture sélectionné à
  *  l'outil d'architecture ; un porteur de formulaire (`porteurDeLAvertissement`), son document ouvert, sélectionné à
  *  l'outil de sélection (`selDuPorteur`), à sa couche s'il est posé sur le plan de la scène (`selPos`, `selZ`). */
 function versLAvertissement(s: SessionDEdition, scene: Scene, w: Warning): SessionDEdition {
@@ -154,7 +152,7 @@ function versLAvertissement(s: SessionDEdition, scene: Scene, w: Warning): Sessi
     return vers(at.z, zone ? { type: 'effectZone', id: zone.id } : null, { mode: 'selection' }, planDefectKey(w.plan));
   }
   if (w.fautif) {
-    if ('station' in w.fautif) return { ...vers(0, null, { mode: 'selection' }), document: 'scene' };
+
     const sel: Sel = { type: 'entry', id: w.fautif.entree };
     return { ...vers(selZ(scene, sel), sel, { mode: 'selection' }), document: 'scene' };
   }
@@ -253,17 +251,11 @@ function scenePatchee(scene: Scene, patch: PatchDeScene, cat: Catalogue): Scene 
   }
   for (const [cle, valeur] of Object.entries(patch.drapeaux ?? {})) sc = valeur === null ? removeSceneFlag(sc, cle) : setSceneFlags(sc, { [cle]: valeur });
   if (patch.musique) sc = setSceneMusic(sc, patch.musique.piste, patch.musique.id);
-  if (patch.stations) sc = stationsPatchees(sc, patch.stations);
+
   if (patch.zoneJouable === null) sc = setZoneJouable(sc, null);
   if (patch.lisiere !== undefined) sc = setLisiere(sc, patch.lisiere);
   return sc;
-}
 
-/** La scène `scene` où `p` s'écrit sur ses ancres de bataille (`PatchDeScene.stations`). */
-function stationsPatchees(scene: Scene, p: NonNullable<PatchDeScene['stations']>): Scene {
-  if ('ajouter' in p) return addStation(scene, p.ajouter);
-  if ('retirer' in p) return removeStation(scene, p.retirer);
-  return patchStation(scene, p.rang, { ...(p.sceneId === undefined ? {} : { sceneId: p.sceneId }), ...(p.pos ? { pos: p.pos } : {}) });
 }
 
 /** Les ids d'entité des autres scènes du projet, la vue sur laquelle on marche (ses navires posés, sans le semis de sa

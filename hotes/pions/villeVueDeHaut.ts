@@ -5,7 +5,7 @@ import type { TerrainEnVue } from '../../src/hote/formesDeLaProjection';
 import type { ImmersionMontee } from '../immersion/immersion';
 import type { Boite } from '../kit/effets';
 import { poserLeDessin } from '../kit/pose';
-import { ECHELLE_DES_FIGURINES } from './batiDuPlateau';
+import { ECHELLE_DES_FIGURINES } from './piecesDuPlateau';
 import { PIXELS_D_UN_METRE, RAYON_DU_SOCLE, VOILE_DE_L_EXPLORE, type PlaceEnVue, type SolDuCombat, type SolSansCase } from './plateau';
 
 /** Ce que la fenêtre de la ville déborde les pions qu'elle vient de cadrer, et l'écart au bord qu'elle leur garde ensuite. */
@@ -69,7 +69,7 @@ export function villeVueDeHaut(terrain: TerrainEnVue): SolDuCombat {
       dessin.querySelector('#sol-eclaire > path')!.setAttribute('d', lumieres);
       const ombre = dessin.querySelector('.voile')!;
       ombre.setAttribute('fill', sol.terrain.horsCarte.penombre);
-      ombre.setAttribute('fill-opacity', String(1 - VOILE_DE_L_EXPLORE));
+      ombre.setAttribute('fill-opacity', (1 - VOILE_DE_L_EXPLORE).toFixed(2));
       ombre.removeAttribute('visibility');
       voile = { sol: vu, z };
     },

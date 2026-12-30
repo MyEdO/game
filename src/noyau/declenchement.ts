@@ -199,7 +199,7 @@ export function applyTriggeredEffects(
         else runCombatFlow({ get, set: ctx.set, target: t, caster: actor, label, opsCtx: flowCtx, freeAttack }, flowOffert(eff));
         continue;
       }
-      lines.push(...exercerSurLaCible(get, ctx.set, t, jeteur ?? ctx.lanceur ?? actor, ciblage.eff, { ...contexte(), ...(jeteur ? { caster: jeteur, auteurId: jeteur.id } : {}) }, ctx.deferInteractiveTest));
+      lines.push(...exercerSurLaCible(get, ctx.set, t, jeteur ?? ctx.lanceur ?? actor, ciblage.eff, { ...contexte(), ...(jeteur ? { caster: jeteur, auteurId: jeteur.id } : {}) }, ctx.deferInteractiveTest, ctx.enLigne));
     }
   }
   return lines;
@@ -207,7 +207,7 @@ export function applyTriggeredEffects(
 
 /** Joue `eff` de `actor` sur sa cible `t`, dans le contexte `flowCtx` ; une cible tirée au hasard est d'abord nommée. */
 export function exercerSurLaCible(
-  get: Get, set: SetFn | undefined, t: Combatant, actor: Combatant, eff: TriggeredEffect, flowCtx: OpsCtx, deferInteractiveTest?: boolean,
+  get: Get, set: SetFn | undefined, t: Combatant, actor: Combatant, eff: TriggeredEffect, flowCtx: OpsCtx, deferInteractiveTest?: boolean, enLigne?: boolean,
 ): EntreeDuJournal[] {
   const designee = typeof eff.on === 'object' && 'near' in eff.on && eff.on.auHasard
     ? [ligneDeDesignation(actor, { id: t.id, label: nomDe(t) }, flowCtx)] : [];
@@ -226,7 +226,7 @@ export function exercerSurLaCible(
     if (deferInteractiveTest) return eff.optional || surfaceDuJet(get, t.id) ? designee : [...designee, ...resoudreSansRouteur(t, actor, eff.flow, flowCtx, get, set)];
     // Le gain et l'entretien des États confient leur suite à la cascade pendant le Test.
     // Les effets opt-in passent par le même Flow de choix.
-    if (set) {
+    if (set && !enLigne) {
       routeTriggeredTest(get, set, t, actor, flowOffert(eff), flowCtx, eff.trigger === 'onGainCondition' || eff.trigger === 'onEtatPsychologique' || eff.trigger === 'onRoundEnd' || eff.trigger === 'onHorloge', estOffert(eff) ? eff.acte : undefined);
       return designee;
     }
@@ -320,16 +320,17 @@ export function jouerLIssueDuTest(
   if (!effectSourcesOf(a, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat).some((s) => s.effects.some((e) => e.trigger === trigger))) return [...chant, ...colere];
   issueEnCours = true;
   try {
-    const ctx = { issue: opts.issue, test: opts.jet, set: opts.enLigne ? undefined : opts.set };
+    const ctx = { issue: opts.issue, test: opts.jet, set: opts.set, enLigne: opts.enLigne };
     return [...chant, ...colere, ...(opts.issue.reussi ? fireTriggers(get, a, 'onOwnTestPassed', ctx) : fireTriggers(get, a, 'onOwnTestFailed', ctx))];
   } finally {
     issueEnCours = false;
   }
 }
 
-/** ÉMETTEUR UNIQUE du gain de Corruption de `c`, en combat comme hors combat (`gainCorruption`). HEPG 16 l.23 */
-export const jouerLeGainDeCorruption = (get: Get, set: SetFn, c: Combatant): EntreeDuJournal[] =>
-  entreesDe(get, set, () => fireTriggers(get, c, 'onGainDeCorruption', { set }));
+/** ÉMETTEUR UNIQUE du gain de Corruption de `c`, en combat comme hors combat (`gainCorruption`), et de celui que l'`auteur` lui a provoqué.
+ *  HEPG 16 l.23 ; EDOC 084 l.167 */
+export const jouerLeGainDeCorruption = (get: Get, set: SetFn, c: Combatant, auteur?: Combatant): EntreeDuJournal[] =>
+  entreesDe(get, set, () => [...fireTriggers(get, c, 'onGainDeCorruption', { set }), ...(auteur ? fireTriggers(get, auteur, 'onCorruptionProvoquee', { set }) : [])]);
 
 /** ÉMETTEUR UNIQUE d'`onDepouille` : `pilleur` vient de prendre sur le `corps` d'un mort, au nom du lanceur du Sort qui le garde.
  *  VDM 57 l.179 */

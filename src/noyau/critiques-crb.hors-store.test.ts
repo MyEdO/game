@@ -193,7 +193,7 @@ const plaie = (location: SequelleNeuve['location'], bleedOnReinjury = 1, reouver
 it('prévision et résolution rouvrent seulement les plaies antérieures du lieu blessé, avant tout nouveau coup', () => {
   const { banc, cible, cat } = duel();
   const get = banc.getState;
-  poserLesSequelles(cible, [plaie('corps'), plaie('corps', 2), plaie('corps', 2, 'degats'), plaie('brasG')]);
+  poserLesSequelles(cible, [plaie('corps'), plaie('corps', 2), plaie('corps', 2, 'degats'), plaie('brasG')], cat);
   const crit = critiqueAuDe(cible, 'corps', 50, get().catalogue);
   crit.traumas = [plaie('corps')];
   const prevus = faitsPrevusDuCritique(get(), {
@@ -212,7 +212,7 @@ it('prévision et résolution rouvrent seulement les plaies antérieures du lieu
 
 it.each(['corps', 'jambeG'] as const)('le dépassement au corps puis le double à %s ne rouvrent chaque plaie qu’une fois, même à zéro PB', (lieu) => {
   const { banc, cat, cible, attaquant } = duel();
-  poserLesSequelles(cible, [plaie('corps'), plaie('corps', 2, 'degats'), plaie('jambeG'), plaie('jambeD')]);
+  poserLesSequelles(cible, [plaie('corps'), plaie('corps', 2, 'degats'), plaie('jambeG'), plaie('jambeD')], cat);
   const res: AttackResult = {
     hit: true, attackerRoll: 44, netSL: 1, location: 'corps', critLocation: lieu, damage: 8, woundsLost: 5,
     critical: true, advantageTo: 'attaquant', defenderDefeated: true, issue: TOUCHE_DE_TEST,
@@ -236,7 +236,7 @@ it.each(['corps', 'jambeG'] as const)('le dépassement au corps puis le double �
 it('le Test d’une Blessure précède la réouverture et transporte le nombre de pions à la reprise', () => {
   const { banc, cible, cat } = duel();
   const get = banc.getState;
-  poserLesSequelles(cible, [plaie('corps')]);
+  poserLesSequelles(cible, [plaie('corps')], cat);
   const crit = critiqueAuDe(cible, 'corps', 50, get().catalogue);
   crit.testFlow = {
     kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'intermediaire', stake: { authored: 'Résister.' } },

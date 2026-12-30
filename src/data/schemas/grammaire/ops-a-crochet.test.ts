@@ -327,14 +327,14 @@ describe('#5676 #5699 #7587 — l’op à dé d’un effet déclenché, zone com
     expect(fautes(effets, declenche([op], trigger))).toEqual([]);
   });
 
-  it('l’échéance d’horloge attend son dé : la chute y est admise, la zone y manque de crochet', () => {
-    expect(fautes(effets, declenche([OPS_A_DE.chute], 'onHorloge'))).toEqual([]);
-    expect(fautes(effets, declenche([OPS_A_DE.zone], 'onHorloge'))).toEqual([
-      '0.trigger op à crochet au déclencheur « onHorloge » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.',
+  it.each(['onHorloge', 'onOwnTestFailed'])('%s attend son dé : la chute y est admise, la zone y manque de crochet', (trigger) => {
+    expect(fautes(effets, declenche([OPS_A_DE.chute], trigger))).toEqual([]);
+    expect(fautes(effets, declenche([OPS_A_DE.zone], trigger))).toEqual([
+      `0.trigger op à crochet au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.`,
     ]);
   });
 
-  it.each(cas(['onWake', 'onOwnTestFailed']))('%s à %s : refusée à son déclencheur', (_nom, trigger, op) => {
+  it.each(cas(['onWake', 'onAgression']))('%s à %s : refusée à son déclencheur', (_nom, trigger, op) => {
     expect(fautes(effets, declenche([op], trigger))).toEqual([
       `0.trigger op à dé au déclencheur « ${trigger} » : ce déclencheur se joue sans ouvrir de dé à la porte.`,
     ]);

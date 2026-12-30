@@ -550,7 +550,7 @@ const viser: ValeurDuGeste = (x) => {
   const arme = moi.weapons.find((w) => w.type === 'distance' && munitionQuiManque(resolveTrapping, moi, w, cat) === undefined);
   if (!arme || !s.scene) return [];
   const ctx = contexteDesCoups(x.get);
-  const frappe = (c: Combatant, tireur: Combatant): number => Math.max(0, degatsDeLaFrappe(ctx, tireur, c, arme, { dist: distanceDeCombat(s.scene, tireur, c, cat) }, cat));
+  const frappe = (c: Combatant, tireur: Combatant): number => Math.max(0, degatsDeLaFrappe(ctx, tireur, c, arme, { dist: distanceDeCombat(s.scene, tireur, c, cat, voileDuLieu(s, tireur)) }, cat));
   const retenues = ciblesDeLaVisee(battle, s.scene, voileDuLieu(s, moi), moi, cat);
   return (retenues ?? adversairesDe(input).slice(0, 1)).map((c) => ({
     cible: c, ...(retenues ? { choix: c.id } : {}), valeur: frappe(c, { ...moi, aiming: retenues ? { cible: c.id } : true }) - frappe(c, moi),
@@ -566,7 +566,7 @@ const plusGrand = (x: Plateau, c: Combatant): boolean => sizeGap(c.size, x.moi.s
  *  LDB 62 l.270-272 */
 const EFFET_DU_MODE: Record<ModeDeTouche, (x: Plateau, cible: Combatant) => number> = {
   desarmement: (x, c) => {
-    const arme = armeLeModeDeTouche(x.moi, 'desarmement', x.cat) && !plusGrand(x, c) ? armeDeLaParadeOuDeLaMain(c, undefined, objetDuNarratif(x.s.campaignNarratif, x.cat)) : undefined;
+    const arme = armeLeModeDeTouche(x.moi, 'desarmement', x.cat) && !plusGrand(x, c) ? armeDeLaParadeOuDeLaMain(c, undefined, objetDuNarratif(x.s.campaignNarratif, x.cat), x.cat) : undefined;
     return arme ? -gainDuClone(x, c, HORIZON_DE_BENEFICE, sansLArme(arme.uid)) : 0;
   },
   // Chacun des siens au contact en profite, lui au prochain Tour. CRB 021 l.63
@@ -608,7 +608,7 @@ const prendreLaPosture: ValeurDuGeste = (x, { def: { stance } }) => {
   const tir = (opts?: { dansLeTas?: boolean; tirImmobile?: boolean }): number => {
     const crowd = opts?.dansLeTas ? crowdEligible(x.s.scene, x.battle, x.moi, cible, x.cat) : [];
     const exposes = crowd.filter((c) => c.id !== x.moi.id && !effectivelyHostile(x.moi, c)).length / Math.max(1, crowd.length);
-    return degatsDeLaFrappe(contexteDesCoups(x.get, opts), x.moi, cible, arme, { dist: distanceDeCombat(x.s.scene, x.moi, cible, x.cat) }, x.cat) * (1 - exposes * (1 + FRIENDLY_FIRE_AVERSION));
+    return degatsDeLaFrappe(contexteDesCoups(x.get, opts), x.moi, cible, arme, { dist: distanceDeCombat(x.s.scene, x.moi, cible, x.cat, voileDuLieu(x.s, x.moi)) }, x.cat) * (1 - exposes * (1 + FRIENDLY_FIRE_AVERSION));
   };
   return [{ cible, valeur: tir({ [stance]: true }) - tir() }];
 };
@@ -664,6 +664,7 @@ export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
   'sortie-du-combat': LECTURE,
   incantation: LECTURE,
   'incantation-gratuite': { decision: 'incantationLibreVoulue' },
+  'sort-sans-test': LECTURE,
   'lecture-de-parchemin': LECTURE,
   'frappe-de-rune': LECTURE,
   focalisation: LECTURE,

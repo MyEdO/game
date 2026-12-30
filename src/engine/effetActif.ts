@@ -348,6 +348,8 @@ export interface ActiveEffect {
   /** L'effet s'achève quand son porteur n'a plus cet État : à sa sortie, ou par `acheverLesEffetsSansEtat` s'il a une fin à jouer
    *  (`flowAtExpiry`). VDM 27 l.65 ; CRB 070 l.448 */
   tantQueEtat?: Id<'etat'>;
+  /** L'effet s'achève quand cet état psychologique n'emporte plus son porteur (`acheverLesEffetsSansEtat`). EDOC 084 l.84 */
+  tantQuePsych?: Id<'psychology'>;
   /** Arme INVOQUÉE temporaire (op `grantWeapon` — Arme aethyrique, Faux de Shyish, Épée ardente) :
    *  l'objet `conjured` est posé dans un SET d'armes DÉDIÉ (réutilise le système de loadouts) rendu
    *  actif. À l'expiration, `dropExpiredGrantedWeapons` retire l'objet ET le set, et réactive le set
@@ -437,8 +439,9 @@ export interface ActiveEffect {
   /** Sort (id) que le porteur lance sans le Talent de sa famille (op `sortOuvert`), lu par `sortsDisponibles` et
    *  `prayerTalentMissing` ; `mod` à ses Tests de lancement s'il le connaît hors de cet effet (`castPenaltyMod`) ; `dieu`,
    *  la divinité sous laquelle il le prie (`diviniteDeLaPriere`) ; `canal`, un Vent de plus pour le focaliser
-   *  (`canauxOuverts`). Lustria 86 l.82 ; #6733 ; EDOC 104 l.25 */
-  sortOuvert?: { spell: string; mod?: number; dieu?: string; canal?: string };
+   *  (`canauxOuverts`) ; `sansTest`, ce que son lancement coûte au lieu d'un Test (`sortSansTest`). Lustria 86 l.82 ; #6733 ; EDOC 104 l.25 ;
+   *  EDOC 084 l.36 */
+  sortOuvert?: { spell: string; mod?: number; dieu?: string; canal?: string; sansTest?: { fortune: number; imparfaite: 'mineure' } };
   /** Sort (id) que le porteur a perdu jusqu'au terme (op `oublierLeSort` à durée), lu par `sortsConnus`, `sortsDisponibles` et
    *  la lecture au grimoire. EDOC 104 l.116 */
   sortOublie?: string;
@@ -539,7 +542,7 @@ export interface ActiveEffect {
   testModMenace?: import('./menace').MenaceId;
   /** RESTREINT un `testModContexte:'incantation'` aux lancements dans l'un de ces Domaines (op `testMod.domains`). HEPG 16 l.42 */
   testModDomains?: readonly string[];
-  /** EXCLUT de `testModDR` les Tests de ce contexte (op `testMod.saufContexte`). HEPG 16 l.42 */
+  /** EXCLUT de `testMod`/`testModDR` les Tests de ce contexte (op `testMod.saufContexte`). HEPG 16 l.42 */
   testModSaufContexte?: ContexteDeTest;
   /** Le `testMod` ne joue que contre un Sort qui vise le porteur (`drContreLeSortQuiVise`). VDM 33 l.39 */
   testModSiVise?: true;
@@ -577,8 +580,7 @@ export interface ActiveEffect {
   /** Le porteur doit effectuer des Tests de Prière pour son Action (op `prayerForAction`, lu par
    *  `prayerForActionBy`). LDB 40 l.71 */
   prayerForAction?: true;
-  /** VDM 57 l.117 */
-  fleeForbidden?: true;
+
   /** Divinité (id de `gods.json`) dont les Bénédictions et Miracles échouent sur le porteur (op `deityBan`,
    *  lu par `prayerBannedOn`). LDB 40 l.64 */
   deityBan?: string;

@@ -154,11 +154,11 @@ describe.each([
     for (const X of [T, P]) {
       X.engagedWith = [ennemi.id];
       ennemi.engagedWith = [...(ennemi.engagedWith ?? []), X.id];
-      expect(peutFuir({ active: X, battle, scene: null })).toBe(false);
+      expect(peutFuir({ active: X, battle, scene: null }, catalogueDuProcessus())).toBe(false);
       expect(refusDEsquiveDeDesengagement({ active: X, battle, scene: null }, catalogueDuProcessus())).toBeNull();
       poserLEtat(X, COND.brise, 1, catalogueDuProcessus());
       expect(refusDuBinome(null, battle, X)).toBeNull();
-      expect(peutFuir({ active: X, battle, scene: null })).toBe(true);
+      expect(peutFuir({ active: X, battle, scene: null }, catalogueDuProcessus())).toBe(true);
     }
   });
 

@@ -219,7 +219,7 @@ export function ouvrirLesCritiques(get: Get, set: Set, f: FileDeCritiques): Appl
   const parDefaut = table?.parDefaut && critiquesDeLaTable(table.id, table.parDefaut.id, cat);
   const critiques = table && (critiquesDeLaTable(table.id, tete.id, cat)
     ?? (parDefaut?.document.entries.some((r) => r.siVise?.some((v) => v.localisation.id === tete.id)) ? parDefaut : undefined));
-  if (!table || !critiques) return sansTable();
+  if (!table || !critiques) return parDefautAilleurs ? ailleurs(parDefautAilleurs) : sansTable();
   if (critiques.tirage && f.de === undefined && !tete.rangee) {
     const { document } = critiques;
     pousser(get, set, f, (commun, index) => tableStep({

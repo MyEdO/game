@@ -4,10 +4,10 @@
  * `Money`, contenant et localisation par id, Compétence par id et Spécialisation, possessions comptées ensemble
  * seulement quand leurs instances sont égales.
  */
+import { isEngin } from '../engine/structures';
 import { describe, it, expect } from 'vitest';
 import { enTeteDuPorteur, ficheDuCombattant, ficheDuPorteur } from './index';
 import { isVehicle } from '../engine/coque';
-import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { itemLabel } from '../engine/items/don';
 import { applyOps } from '../engine/ops';
@@ -52,9 +52,9 @@ describe('l’en-tête de la fiche est celui de la fiche (#3975)', () => {
     expect(lus.some((l) => l.fiche !== null), `${scenario} : aucun porteur à fiche`).toBe(true);
   });
 
-  it('une coque a sa fiche : ses Blessures, son Endurance seule, ses pièces comptées', () => {
-    const coques = auLancement('duel-naval', (etat) => (etat.battle?.combatants ?? []).filter((c) => isVehicle(c)).map((c) => ({ c, f: ficheDuPorteur(etat, c.id) })));
-    expect(coques.length, 'duel-naval : aucune coque en bataille').toBeGreaterThan(0);
+  it.each([['une coque', 'duel-naval', isVehicle], ['une pièce posée au sol', 'breche-au-canon', isEngin]] as const)('%s a sa fiche : ses Blessures, son Endurance seule, ses pièces comptées', (_, scenario, estElle) => {
+    const coques = auLancement(scenario, (etat) => (etat.battle?.combatants ?? []).filter((c) => estElle(c)).map((c) => ({ c, f: ficheDuPorteur(etat, c.id) })));
+    expect(coques.length, `${scenario} : aucune en bataille`).toBeGreaterThan(0);
     for (const { c, f } of coques) {
       expect(f?.blessures).toEqual([c.wounds.current, c.wounds.max]);
       expect(f?.caracteristiques.map((x) => [x.cle, x.valeur])).toEqual([['endurance', c.characteristics.endurance]]);
@@ -62,10 +62,7 @@ describe('l’en-tête de la fiche est celui de la fiche (#3975)', () => {
     }
   });
 
-  it('un engin de siège n’a ni fiche ni en-tête', () => {
-    const engin = { ...combattantDeTest({ id: 'affut' }), bodyShape: 'engin' as const };
-    expect(ficheDuCombattant(engin, () => undefined, cat)).toBeNull();
-  });
+
 });
 
 describe('la fiche en données (#4574)', () => {
@@ -88,7 +85,7 @@ describe('la fiche en données (#4574)', () => {
       const nonIdentifiee = { ...objet('dague'), identified: false as const };
       const sansCatalogue = { ...objet('dague'), trappingId: undefined };
       poserLInventaire(h, [bourse, s1, s2, rangee, a, nonIdentifiee, sansCatalogue, c]);
-      const f = ficheDuCombattant(h, () => undefined, etat.catalogue)!;
+      const f = ficheDuCombattant(h, () => undefined, etat.catalogue);
       expect(f.bourse, 'la bourse en Money').toEqual({ gold: 1, silver: 2, brass: 3 });
       const par = new Map(f.possessions.map((p) => [p.uid, p]));
       expect(par.get(bourse.uid)?.argent, 'l’argent d’une possession en Money').toEqual({ gold: 1, silver: 2, brass: 3 });
@@ -104,7 +101,7 @@ describe('la fiche en données (#4574)', () => {
 
   it('une Compétence par son id et sa Spécialisation : deux Langue se distinguent', () => {
     auLancement('dome', (etat) => {
-      const f = ficheDuCombattant(etat.party[0], () => undefined, etat.catalogue)!;
+      const f = ficheDuCombattant(etat.party[0], () => undefined, etat.catalogue);
       const langues = f.competences.filter((c) => c.id === 'langue').map((c) => [c.id, c.spec, c.libelle]);
       expect(langues, 'Langue (Magick) et Langue (Bretonnien)').toEqual(expect.arrayContaining([['langue', 'magick', 'Langue (Magick)'], ['langue', 'bretonnien', 'Langue (Bretonnien)']]));
     });
@@ -119,7 +116,7 @@ describe('la fiche en données (#4574)', () => {
       h.activeLoadoutId = undefined;
       recomputeLoadout(h, etat.catalogue);
       expect(h.weapons.map((w) => w.uid), 'l’arc n’est pas tenu').not.toContain(arc.uid);
-      const f = ficheDuCombattant(h, () => undefined, etat.catalogue)!;
+      const f = ficheDuCombattant(h, () => undefined, etat.catalogue);
       expect(f.armes.map((a) => a.libelle), 'l’arme tenue, puis l’arc rangé').toEqual([melee, arc].map((x) => itemLabel(x, etat.catalogue)));
     });
   });
@@ -145,7 +142,7 @@ describe('la fiche en données (#4574)', () => {
       h.loadouts = [{ id: 'l1', main: tenue.uid }, { id: 'l2', main: rangee.uid }];
       h.activeLoadoutId = 'l1';
       recomputeLoadout(h, fixe);
-      const f = ficheDuCombattant(h, () => undefined, fixe)!;
+      const f = ficheDuCombattant(h, () => undefined, fixe);
       const par = new Map(f.possessions.map((p) => [p.uid, p]));
       expect([tenue, rangee, besace, lie, aLier, vrac].map((x) => par.get(x.uid)?.etat)).toEqual([
         { sorte: 'enMain' }, { sorte: 'autrePanoplie' }, { sorte: 'portee' }, { sorte: 'composant', lie: 'Mur de feu' }, { sorte: 'composant', lie: null }, null,

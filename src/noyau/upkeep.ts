@@ -113,7 +113,7 @@ const passerLAube = (ent: Entretien, d: number): void => {
     dormirLaBete(ent, heros, d);
   }
   ent.set({ possessions: possessionsDesBetesTouchees(ent.get()) });
-  ent.lines.push(...fireWakeTriggers(ent.get, ent.set, dormeurs));
+  ent.lines.push(...fireWakeTriggers(ent.get, ent.set, dormeurs, aube));
   camper(ent, d, aube);
 };
 /** Les Tests du camp de chaque compagnie au monde ; le groupe à l'intérieur d'un établissement (`aLInterieur`) ne campe pas. LDB 09 l.552 ; Lustria 83 l.17 ; plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.17 */
@@ -234,6 +234,8 @@ export function runDailyUpkeep(get: Get, set: Set, opts: OptionsDeLEntretien): L
   debiterLesCarnets(ent);
   if (entretienDu) suitesDeLEntretien(ent, gardees, reposDesGardes);
   ecrireLesLignes(get, lines);
+  // Ce qu'une aube déjà passée a posé peut être échu à l'heure courante.
+  lines.push(...purgeClockEffects(get, set));
   if (entretienDu) for (const id of ent.compagniesAuMonde) eprouverLaRegion(get, set, id);
   if (lines.length) bus.emit(EVT.SCENE_DIRTY);
   // les dissipations du jour font partie du bilan affiché ; MyEdO/game#5585

@@ -47,7 +47,7 @@ export function solderLesCritiques(c: Combatant, cat: Catalogue): Applique {
       const { scar } = marque.onHealGrant;
       c.traumas = c.traumas?.filter((t) => t !== marque);
       if (!c.traumas?.some((t) => t.traumaId === scar)) {
-        cicatrices.push(...poserLesSequelles(c, [traumaById(scar, marque.location, cat, true)]));
+        cicatrices.push(...poserLesSequelles(c, [traumaById(scar, marque.location, cat, true)], cat));
       }
     }
     decompterUnCritiqueGueri(c);

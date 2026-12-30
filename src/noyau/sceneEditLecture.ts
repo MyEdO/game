@@ -79,7 +79,7 @@ import { apparencesChoisissablesDObjet, objetsAApparenceChoisie } from '../data/
 import { armesDEntite } from './equipementDessine';
 import { CAP_IDENTITE_PROP, capDecorAdmis } from '../data/schemas/props.types';
 import { DIR8_ORDER, estCardinal, type Dir8 } from '../geometry/dir8';
-import { decorsEnCaseEtage, entitesEnCaseEtage } from './monde/decorIndex';
+import { entitesEnCaseEtage } from './monde/decorIndex';
 import { actionNeuve } from './monde/usable';
 import { nextEntityId } from '../lib/entityId';
 import { type SourceDeLEdition } from './edition/adresseDeProse';
@@ -237,7 +237,7 @@ export function dansLaCarte(scene: Scene, p: Pt): boolean {
  *  lui-même, pas le meuble sous ses pieds. */
 export function entityAt(scene: Scene, p: Pt, z = 0, point: Pt = p, cat: Catalogue = catalogueDuProcessus()): SceneEntity | undefined {
   const mpt = sceneMetresPerTile(scene);
-  const candidates = [...new Set([...entitesEnCaseEtage(scene, p.x, p.y, z, cat), ...decorsEnCaseEtage(scene, p.x, p.y, z, cat)])];
+  const candidates = [...entitesEnCaseEtage(scene, p.x, p.y, z, cat)];
   const ecart = (e: SceneEntity) => {
     const a = e.kind === 'prop' ? ancreDuDecor(e, mpt, cat) : e.pos;
     return Math.hypot(a.x - point.x, a.y - point.y);

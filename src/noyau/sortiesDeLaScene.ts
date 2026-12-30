@@ -109,7 +109,7 @@ export function entreeDansLaScene(s: EtatDesSorties, scene: Scene): Pt | undefin
   const quitte = interieurDe(ici, s.scene?.id);
   const porte = quitte && porteDe(scene, quitte.id);
   const depart = startOf(scene);
-  if (porte) return (depart && adjacentWalkable(scene, { ...porte.pos, z: porte.z }, depart, catalogueDu(s))) ?? undefined;
+  if (porte) return (depart && adjacentWalkable(scene, porte, depart, catalogueDu(s))) ?? undefined;
   const depuis = lieuDeLaScene(s.worldMap, s.scene?.id);
   return depuis && sortiesDuLieuDansSaScene(s, ici, scene).find((x) => x.lieu === depuis.id)?.entree;
 }

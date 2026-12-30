@@ -6,6 +6,8 @@
  * règle ne se calcule ici : un champ est un lecteur du noyau, ou un champ de l'état lu tel quel (provenance :
  * `scripts/docs/build-hote-texte.mjs`). Chaque champ est une donnée, que chaque hôte met en forme à sa façon.
  */
+import { aretesConnues } from './aretesConnues';
+import { batisConnus } from './batisEnVue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { depuisBase64 } from '../lib/base64';
 import { dansLeContour } from '../geometry/contour';
@@ -160,7 +162,7 @@ function solDeLaScene(etat: EtatPourLaProjection, scene: Scene, cat: Catalogue):
 function terrainLibre(etat: EtatPourLaProjection, scene: Scene, cat: Catalogue): TerrainEnVue {
   const terrain = terrainLibreRetenu(scene.emprises ?? scene.layers, [scene.batiments, scene.quais, scene.pontons, scene.fleuve, scene.layers, cat, ...scene.entities.filter((e) => e.kind === 'prop')], () => ({
     w: 0, h: 0, metresParCase: sceneMetresPerTile(scene), cases: [], appareils: {}, cretes: [], montants: [], hauteursParCouche: {}, coques: [], parLeMonde: [],
-    aretes: [], motifs: {}, decors: [], buts: [], toits: [], palier: ambientScalar(scene, etat.gameTime, etat.lightLevel, cat), lueurs: [],
+    aretes: [], motifs: {}, decors: [], buts: [], toits: [], batis: [], palier: ambientScalar(scene, etat.gameTime, etat.lightLevel, cat), lueurs: [],
     horsCarte: horsCarteEnVue(null, cat), zoneJouable: { x: 0, y: 0, w: 0, h: 0 }, libre: { ...etat, catalogue: cat },
   }));
   const { cle, sol } = solDeLaScene(etat, scene, cat);
@@ -252,7 +254,7 @@ export function terrainDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProce
  *  catalogue `cat`. */
 function terrainConnu(scene: Scene, retire: Uint8Array, leves: ReadonlySet<string>, vue: Uint8Array, connus: readonly EntiteProjetee[], palier: number, buts: TerrainEnVue['buts'], cat: Catalogue): TerrainEnVue {
   const { w, h } = scene.dimensions;
-  const { couches, appareils, cretes: couronnes, montants: dresses, faces, dessins, vifs, pieds, duMonde, toits: nappes, aretes: toutes, dessinsDArete, lueurs, horsCarte, motifs, coques: dessinees, piedDesCases, hauteursParCouche, parLeMonde, provenance } = formesDeLaScene(scene, cat);
+  const { couches, appareils, cretes: couronnes, montants: dresses, faces, dessins, vifs, pieds, duMonde, toits: nappes, batis: maisons, aretes: toutes, dessinsDArete, lueurs, horsCarte, motifs, coques: dessinees, piedDesCases, hauteursParCouche, parLeMonde, provenance } = formesDeLaScene(scene, cat);
   const duNavire = (navire: string | undefined) => (navire ? { navire } : {});
   const metresParCase = sceneMetresPerTile(scene);
   const caseSous = (x: number, y: number, plafond: number): CaseEnVue | null => {
@@ -280,29 +282,24 @@ function terrainConnu(scene: Scene, retire: Uint8Array, leves: ReadonlySet<strin
     sousUnToit.set(`${c.x},${c.y}`, { z: Math.max(z, avant?.z ?? -Infinity), egoutM: Math.max(egoutM, avant?.egoutM ?? -Infinity) });
   }
   const montree = (x: number, y: number, z: number) => cases[y * w + x]?.z === z;
-  const couverte = ({ x, y, z }: Required<Pt>) => (cases[y * w + x]?.z ?? -Infinity) > z || (sousUnToit.get(`${x},${y}`)?.z ?? -Infinity) >= z;
-  const sousLePlancher = ({ x, y, z }: Required<Pt>, pied: number) => { const c = cases[y * w + x]; return c && c.z > z && c.piedM > pied ? c.piedM - pied : Infinity; };
-  const solMontre = ({ x, y }: Pt, hM: number) => {
+  const surplombee = ({ x, y, z }: Required<Pt>) => (cases[y * w + x]?.z ?? -Infinity) > z;
+  const coiffee = ({ x, y, z }: Required<Pt>) => (sousUnToit.get(`${x},${y}`)?.z ?? -Infinity) >= z;
+  const couverte = (p: Required<Pt>) => surplombee(p) || coiffee(p);
+  /** Une case montrée en (x, y), à découvert ou sous un plancher, est-elle `voulue` ? */
+  const entrevue = ({ x, y }: Pt, voulue: (c: CaseEnVue) => boolean) => {
     let c = cases[y * w + x];
-    while (c && c.hauteurM !== hM) c = c.sous;
-    return c !== null;
+    while (c && !voulue(c)) c = c.sous;
+    return !!c;
   };
-  const aretes = toutes
-    .filter((a) => a.cases.some((c) => (cases[c.y * w + c.x]?.z ?? -Infinity) >= c.z) && (!a.escaladee || a.cases.some((c) => solMontre(c, a.pied))))
-    .map(({ cle, cases: bords, milieu, sens, pied, piece, famille, palette, hauteurM, escaladee }) => ({
-      cle, cases: bords, milieu, sens, pied, piece, famille, palette, ...(escaladee ? { escaladee } : {}), dessin: dessinsDArete.get(cle) ?? null,
-      etages: escaladee ? Math.max(1, Math.round(hauteurM / metresParCase)) : piece !== 'breche' && bords.some(couverte)
-        ? Math.max(1, Math.round(Math.min(Math.max(hauteurM, ...bords.map((c) => (sousUnToit.get(`${c.x},${c.y}`)?.egoutM ?? -Infinity) - pied)), ...bords.map((c) => sousLePlancher(c, pied))) / metresParCase))
-        : 1,
-      ...duNavire(provenance.aretes.get(cle)),
-    }));
-  const decors = [...connus, ...duMonde].filter((e) => montree(...e.pos) && !couverte({ x: e.pos[0], y: e.pos[1], z: e.pos[2] })).map((e) => ({ ...e, faces: faces.get(e.id) ?? null, dessin: dessins.get(e.id) ?? null, piedM: pieds.get(e.id) ?? 0, ...(vifs.has(e.id) ? { vif: true as const } : {}), ...duNavire(provenance.entites.get(e.id)) }));
+  const aretes = aretesConnues(toutes, { cases, w, metresParCase, dessins: dessinsDArete, navires: provenance.aretes, sousUnToit, couverte, entrevue, plancher: (c) => plancherPresent(scene, c.x, c.y, c.z, cat) });
+  const decors = [...connus, ...duMonde].map((e) => ({ e, p: { x: e.pos[0], y: e.pos[1], z: e.pos[2] } })).filter(({ p }) => entrevue(p, (c) => c.z === p.z) && !coiffee(p)).map(({ e, p }) => ({ ...e, ...(surplombee(p) ? { surplombe: true as const } : {}), faces: faces.get(e.id) ?? null, dessin: dessins.get(e.id) ?? null, piedM: pieds.get(e.id) ?? 0, ...(vifs.has(e.id) ? { vif: true as const } : {}), ...duNavire(provenance.entites.get(e.id)) }));
   const allumees = lueurs.filter((l) => montree(Math.round(l.x), Math.round(l.y), l.z)).map(({ x, y, rayonCases, couleur }) => ({ x, y, rayonCases, couleur }));
   const coques = dessinees.filter((c) => c.cases.some((p) => montree(p.x, p.y, p.z ?? 0))).map(({ id, centre, hM, fond, dessin }) => ({ id, centre, hM, fond, dessin }));
   const cretes = couronnes.filter((c) => montree(...c.case));
   const montants = dresses.filter((m) => montree(...m.case));
+  const batis = batisConnus(maisons, w, cases);
   return {
-    w, h, metresParCase, cases, appareils, cretes, montants, hauteursParCouche, coques, parLeMonde, aretes, motifs, decors, lueurs: allumees, horsCarte, zoneJouable: rectJouable(scene), palier,
+    w, h, metresParCase, cases, appareils, cretes, montants, batis, hauteursParCouche, coques, parLeMonde, aretes, motifs, decors, lueurs: allumees, horsCarte, zoneJouable: rectJouable(scene), palier,
     buts: buts.map((b) => ({ ...b, cases: b.cases.filter(([x, y, z]) => montree(x, y, z) || (cases[y * w + x] === null && !b.cases.some((c) => c[0] === x && c[1] === y && c[2] < z))) })),
     toits: toits.map(({ cle, couche, cases: [pied], faces: pans, tuile }) => ({ cle, faces: pans, tuile, vue: vue[((n + couche) * h + pied.y) * w + pied.x] === 255 ? 2 as const : 1 as const })),
   };

@@ -311,7 +311,10 @@ describe('ce qui se dresse hors de la zone jouable (#6518)', () => {
       cases: Array.from({ length: 6 }, (_, x) => ({ terrain: 'sol', teintes: ['#a7a39d', '#7c7872'] as [string, string], bati: true, hauteurM: x === 1 || x === 4 ? 4 : 0, vue: 2 as const })),
       cretes: [1, 4].map((x) => ({ case: [x, 0, 0] as [number, number, number], cote: 'S' as const, appareil: null, faces: [{ sommets: [[x - 0.5, 0.5, 5], [x + 0.5, 0.5, 5], [x + 0.5, 0.5, 4], [x - 0.5, 0.5, 4]] as [number, number, number][], couleur: '#777777', mur: null, piece: 'parapet' as const }] })),
     })).svg;
-    const dresses = (x: number) => [`.bloc[data-cle="${cleDeLaCase(x, 0, 0)}"]`, `.crete[data-cle="${cleDeLaCase(x, 0, 0)}"]`].map((q) => el.querySelector(q)!).concat(el.querySelector(`.hors-zone[data-cle="${cleDeLaCase(x, 0, 0)}"], .case[data-cle="${cleDeLaCase(x, 0, 0)}"]`)!.closest('.levee')!);
+    const dresses = (x: number) => [`.bloc[data-cle="${cleDeLaCase(x, 0, 0)}"]`, `.crete[data-cle="${cleDeLaCase(x, 0, 0)}"]`].map((q) => el.querySelector(q)!);
+    const dessus = (x: number) => el.querySelector(`.hors-zone[data-cle="${cleDeLaCase(x, 0, 0)}"], .case[data-cle="${cleDeLaCase(x, 0, 0)}"]`)!.closest('.levee')!;
+    expect(dessus(1).querySelector('.fondu')).toBeNull();
+    expect(el.querySelector(`${dessus(4).querySelector('.fondu')!.getAttribute('fill')!.slice(4, -1)} stop`)!.getAttribute('stop-color')).toBe('#0a0b0c');
     for (const e of dresses(1)) expect([e.hasAttribute('filter'), e.hasAttribute('opacity')]).toEqual([false, false]);
     for (const e of dresses(4)) {
       expect(e.hasAttribute('opacity'), 'opaque').toBe(false);

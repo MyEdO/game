@@ -126,7 +126,7 @@ import { parLibelle } from '../../lib/ordre.mjs';
 import { deFamille, type AdresseDeCreation } from '../../engine/adresseDeCreation';
 import type { RefASpecialisation, RefDesignee } from '../../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { renvoyable, type PossessionDeLaFiche, type Renvoyable } from '../ficheDuPorteur';
+import { renvoyable, type PossessionDeLaFiche, type Renvoyable, renvoyableDeLaDotation } from '../ficheDuPorteur';
 import { type CibleDuCompendium } from '../codex/registry';
 import { type Sexe } from '../../data/schemas/grammaire/valeurs/apparence';
 import { t } from '../../i18n';
@@ -342,11 +342,14 @@ type DonneeDeValeur =
   | { genre: 'langue'; id: string; spec?: string; nom: PlayerText; points: number }
   | { genre: 'nom'; nom: string }
   | { genre: 'dotations'; source: PlayerText; objets: (Renvoyable & Pick<PossessionDeLaFiche, 'icone'>)[] }
-  | { genre: 'bagage'; objets: PossessionDeLaFiche[] }
+  | { genre: 'bagage'; objets: ObjetDuBagage[] }
   | { genre: 'age'; ans: number; jet: JetDuPhysique | null }
   | { genre: 'taille'; cm: number; jet: JetDuPhysique | null }
   | { genre: 'yeux'; couleurs: CouleurEnVue[]; jet: JetDuPhysique | null }
   | { genre: 'cheveux'; couleur: CouleurEnVue | null; jet: JetDuPhysique | null };
+
+/** Un objet ou une possession du bagage : son nom et son renvoi, son icône, son nombre. */
+export type ObjetDuBagage = Renvoyable & Pick<PossessionDeLaFiche, 'uid' | 'icone' | 'nombre'>;
 
 /** L'espèce choisie en vue : le nombre de ses Compétences de race, son Mouvement, son Destin, sa Résilience et ses
  *  Points supplémentaires, la variation de chaque Caractéristique qu'elle a (`variationDEspece`), ses Talents de race.
@@ -507,7 +510,7 @@ function carriereEnVue(d: CreatorDraft, cat: Catalogue): CarriereEnVue {
     classe: classeDeLaCarriere(d, cat),
     niveau: nomDuNiveau(d, cat),
     statut: draftStatus(d, 1, cat),
-    dotations: (niveau?.trappings ?? []).map((r) => renvoyable('trappings', 'id' in r ? r.id : undefined, trappingRefLabel(r, cat), cat)),
+    dotations: (niveau?.trappings ?? []).map((r) => renvoyableDeLaDotation(r, cat)),
     augmentations: careerCharKeys(d, cat),
     competences: (niveau?.skills ?? []).map((a) => avancementRenvoyable('skills', a, cat)),
     talents: (niveau?.talents ?? []).map((a) => avancementRenvoyable('talents', a, cat)),

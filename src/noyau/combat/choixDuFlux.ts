@@ -5,7 +5,6 @@ import { nomDe } from '../../engine/nom';
 import { extendedTestStep } from '../../engine/paliersDeTest';
 import { refusDeDetermination } from '../../engine/porteeDUnTest';
 import { determinationDe, valeurDeLaReserve, varierCeQueDitLaDonnee } from '../../engine/talentEffects';
-import { chanceInterdite } from '../../engine/skills';
 import { type OpsCtx } from '../../engine/ops/contexte';
 import type { Formula, FormuleAuDR } from '../../engine/ops/formules';
 import { entreeDeFait, nomDeSource, sourceDuLot } from '../../engine/faits';
@@ -41,7 +40,7 @@ import { faitsDuLieu } from '../faitsDuLieu';
 import { actorIn, acteursEnJeu } from '../monde/combatants';
 import { type Personne } from '../personneChoisie';
 import { campSpend, direAuJournal, spendableAdvantage } from './advantagePool';
-import { chanceDisponible } from '../reserveCommune';
+import { refusDeLaChance } from '../reserveCommune';
 import { adversairesADesigner } from '../monde/combatGeometry';
 import { voileDuLieu } from '../meteoDuLieu';
 import { parValeurAttendue } from '../monde/aiSpellValue';
@@ -131,15 +130,11 @@ export function roundOppose(cumuls: CumulsOpposes, drCible: number, o: ReturnTyp
   return { cumuls: suite, ...(attaquant.done || defenseur.done ? { clos: { gagne: defenseur.done, net: suite.defenseur - suite.attaquant } } : {}) };
 }
 
-/** Pourquoi `decideur` ne peut pas payer `cout`, celui d'un nœud `choix` : la Chance qu'un effet lui ferme
- *  (`chanceInterdite`) ou qui lui manque, sa Détermination (`refusDeDetermination`), son Destin, l'Avantage dépensable de son camp (`spendableAdvantage`, `AA 84 l.29`) sous le
+/** Pourquoi `decideur` ne peut pas payer `cout`, celui d'un nœud `choix` : sa Chance (`refusDeLaChance`), sa Détermination (`refusDeDetermination`), son Destin, l'Avantage dépensable de son camp (`spendableAdvantage`, `AA 84 l.29`) sous le
  *  prix ; `null` payable, ou sans coût. LDB 14 l.217 ; LDB 17 ; EDOC 104 l.39 */
 export function refusDuCout(get: Get, decideur: Combatant, cout: CoutChiffre | undefined): RaisonDuRefus | null {
   if (!cout) return null;
-  if (cout.en === 'fortune') {
-    if (chanceInterdite(decideur, undefined, get().catalogue)) return { motif: 'jetFerme', fermeture: 'chanceInterdite' };
-    return chanceDisponible(decideur, acteursEnJeu(get())) < cout.points ? { motif: 'jetFerme', fermeture: 'sansChance' } : null;
-  }
+  if (cout.en === 'fortune') return refusDeLaChance(get(), decideur, cout.points, get().catalogue);
   if (cout.en === 'fate') {
     const stock = valeurDeLaReserve(decideur, 'fate');
     return stock < cout.points ? { motif: 'reserveInsuffisante', qui: nomDe(decideur), reserve: 'fate', n: cout.points, stock } : null;

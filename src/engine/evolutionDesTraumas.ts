@@ -258,7 +258,7 @@ export function applyFractureEnd(
 ): Applique {
   if (success) return [];
   const t = fractureSequela(severity, location as HitLocation, c.bodyShape, cat, crb);
-  const log = poserLesSequelles(c, [t]);
+  const log = poserLesSequelles(c, [t], cat);
   if (t.crb && (t.location === 'corps' || LEG.includes(t.location))) perdreLaBase(c, 'agilite', severity === 'majeur' ? 20 : 10, log, cat);
   return log;
 }
@@ -559,7 +559,7 @@ export function tickTraumaEscalation(c: Combatant, cat: Catalogue = catalogueDuP
     if (t.perRound?.aPartirDuRoundSuivant) { delete t.perRound.aPartirDuRoundSuivant; continue; }
     const fiche = traumaFicheById(t.perRound!.versTraumaId, cat);
     const ajout = setTraumaCount(traumaById(fiche.id, t.location, cat, t.critiqueId ? true : undefined), fiche, t.perRound!.unites ?? 1);
-    log.push(...poserLesSequelles(c, [{ ...ajout, ...(t.regenerable ? { regenerable: t.regenerable } : {}) }]));
+    log.push(...poserLesSequelles(c, [{ ...ajout, ...(t.regenerable ? { regenerable: t.regenerable } : {}) }], cat));
   }
   const cons = consolidateAmputations(c, cat);
   // Seuil d'escalade de la séquelle FRANCHI (« Si vous perdez tous vos doigts, vous perdez votre main ») :
@@ -681,7 +681,7 @@ export function settleHealedCriticals(c: Combatant, cat: Catalogue = catalogueDu
     const g = t.onHealGrant!;
     if (g.whenClear.some((name) => (c.conditions ?? []).some((x) => x.id === name))) continue; // LDB 18 l.302 : un État associé encore porté ⇒ Blessure critique non guérie
     decompterUnCritiqueGueri(c); // la Blessure critique est guérie (l.302)
-    log.push(...poserLesSequelles(c, [traumaById(g.scar, t.location, cat)]));
+    log.push(...poserLesSequelles(c, [traumaById(g.scar, t.location, cat)], cat));
     c.traumas = c.traumas?.filter((x) => x !== t);
   }
   return log;

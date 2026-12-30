@@ -3,7 +3,7 @@ import { HAUTEUR_D_ARETE, TH, TW } from '../../src/geometry/iso';
 import { hash32 } from '../../src/lib/hash';
 import { type AppareilEnVue, type FaceEnVue, type TerrainEnVue } from '../../src/hote/formesDeLaProjection';
 import { hasard, melange } from '../kit/peinture';
-import { contourDuPan, OMBRE_DU_FLANC, pan, pt, TONS, TRAIT, type Ton } from './pansDresses';
+import { contourDuPan, definition, OMBRE_DU_FLANC, pan, pt, TONS, TRAIT, type Ton } from './pansDresses';
 
 /** L'échelle d'une figurine (dessinée pour une case de 92 px de large) sur la case isométrique. */
 export const ECHELLE_DES_FIGURINES = TW / 92;
@@ -19,14 +19,6 @@ export const variables = (palette: Record<string, string>) => {
   const v = Object.entries(palette).map(([k, c]) => `--${k}:${c}`).join(';');
   return v && ` style="${v}"`;
 };
-
-/** Une définition `<balise>` du plateau, de contenu `contenu` (ses attributs, puis « > » et son corps) : son id et son
- *  élément. L'id se tire de tout ce contenu, puisque deux plateaux d'une même page (le fond d'un lieu sous l'écran de
- *  combat) partagent l'espace des ids : deux définitions de même id y sont identiques. */
-export function definition(genre: string, balise: string, contenu: string): [id: string, element: string] {
-  const id = `plateau-${genre}-${hash32(genre, contenu).toString(36)}`;
-  return [id, `<${balise} id="${id}"${contenu}</${balise}>`];
-}
 
 /** Les dessins qu'un plateau renvoie (`renvoiAuDessin`), par leur `svg` : la définition de chacun (`definition`). */
 export type Dessins = Map<string, [id: string, element: string]>;

@@ -106,8 +106,10 @@ const blessuresDe = (entrees: readonly EntreeDuJournal[], id: string): number[] 
   entrees.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'blessures' && e.fait.cible === id ? [e.fait.valeur] : []));
 
 /** Les Blessures que la rangée `id` de la table des Critiques de Structure retire. */
-const blessuresDeLaRangee = (id: string): number =>
-  tableDesCritiquesDeStructure(banc.getState().catalogue).find((r) => r.id === id)?.blessures ?? 0;
+const blessuresDeLaRangee = (id: string): number => {
+  const blessures = tableDesCritiquesDeStructure(banc.getState().catalogue).find((r) => r.id === id)?.blessures;
+  return typeof blessures === 'number' ? blessures : 0;
+};
 
 /** Étapes de Critique de Structure empilées dans la cascade courante. */
 const etapesDeCritique = (): number =>
@@ -495,15 +497,15 @@ describe('Structures de siège — le Critique dit les Blessures APPLIQUÉES, ra
   function critiqueDuneRangee(restantes: number, auMoins: number) {
     const { S, H } = start('porte');
     poserLesBlessures(S!, { ...S!.wounds, current: restantes });
-    const rangee = tableDesCritiquesDeStructure(banc.getState().catalogue).find((r) => (r.blessures ?? 0) >= auMoins)!;
-    return { S: S!, rangee, ...subirLeCritiqueDeStructure(banc, S!, rangee.min, { auteurId: H.id }) };
+    const rangee = tableDesCritiquesDeStructure(banc.getState().catalogue).find((r) => typeof r.blessures === 'number' && r.blessures >= auMoins)!;
+    return { S: S!, rangee, blessures: Number(rangee.blessures), ...subirLeCritiqueDeStructure(banc, S!, rangee.min, { auteurId: H.id }) };
   }
 
   it('à 5 Blessures, le fait vaut les Blessures de la rangée', () => {
-    const { S, entrees, rangee } = critiqueDuneRangee(5, 1);
-    expect(rangee.blessures, 'prémisse : la Structure a de quoi les perdre').toBeLessThanOrEqual(5);
-    expect(blessuresDe(entrees, S.id)).toEqual([-rangee.blessures!]);
-    expect(S.wounds.current).toBe(5 - rangee.blessures!);
+    const { S, entrees, blessures } = critiqueDuneRangee(5, 1);
+    expect(blessures, 'prémisse : la Structure a de quoi les perdre').toBeLessThanOrEqual(5);
+    expect(blessuresDe(entrees, S.id)).toEqual([-blessures]);
+    expect(S.wounds.current).toBe(5 - blessures);
   });
 
   it('à 1 Blessure, une rangée qui en retire davantage n’en dit qu’une', () => {

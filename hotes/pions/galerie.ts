@@ -10,7 +10,7 @@ import { cadre, esc, poserLesTextures } from '../kit/kit';
 import { champ } from '../kit/saisies';
 import { glose, rubrique, titre } from '../kit/textes';
 import { buste, DEGRADES_DES_FIGURINES, empriseDeLaFigurine, figurine } from './figures';
-import { ECHELLE_DES_FIGURINES } from './batiDuPlateau';
+import { ECHELLE_DES_FIGURINES } from './piecesDuPlateau';
 
 /** Les échelles d'une figurine dans la galerie : sa taille sur le plateau, et le triple. */
 const ECHELLES = [ECHELLE_DES_FIGURINES, 3 * ECHELLE_DES_FIGURINES];
