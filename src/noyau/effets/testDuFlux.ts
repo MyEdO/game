@@ -21,8 +21,7 @@ import type { Verdict } from '../../engine/tests';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
 import { sourceCombattant, sourceInterlocuteur } from '../../engine/psychology';
-import { activeSeaPrecipitation } from '../voyageEnMer/journal';
-import { tempsSubiPar } from '../meteoDuLieu';
+import { cielSubiPar } from '../meteoDuLieu';
 import { ouSeTient } from '../worldMap';
 import { betesDeChasse } from '../recolte';
 import { activityById, chasseAvecDesBetes } from '../../engine/activities';
@@ -143,7 +142,7 @@ export function preparerLeTestDeScene(
     difficulty: (acteur) => decisionDe(acteur).difficulty,
     sources: (acteur: Combatant) => [...duRegard(acteur).filter((l) => 'sens' in l), ...sociauxPsy(acteur).sources, ...duStatut(acteur).sources],
     surLeDR: (acteur: Combatant) => [...duRegard(acteur).filter(estLigneDeDR), ...sociauxPsy(acteur).modsDR, ...duStatut(acteur).modsDR, ...lignesDuJeteur(spec, acteur, ccDuTesteur(cc, acteur, cat), cat, s.battle).surLeDR, ...humeur, ...lignesDuTestALObjet(outilDe(acteur), () => groupesDesPresents(s, acteur), cat)], // ADE II 21 l.168
-    sense: spec.sense, modificateurs: spec.modificateurs, contexte: spec.contexte, menace: spec.menace, vsGroups: spec.vsGroups, ...(pnj ? { vsCulte: culteDe(pnj, cat) } : {}), vsStatus: spec.vsStatus, etat: spec.etat, autrePartie: spec.autrePartie, adversaire, monde: cc.monde, pont: activeSeaPrecipitation(() => s), temps: (acteur: Combatant) => tempsSubiPar(s, acteur.id), // MDG 63 l.26 ; EDOC 052 l.35
+    sense: spec.sense, modificateurs: spec.modificateurs, contexte: spec.contexte, menace: spec.menace, vsGroups: spec.vsGroups, ...(pnj ? { vsCulte: culteDe(pnj, cat) } : {}), vsStatus: spec.vsStatus, etat: spec.etat, autrePartie: spec.autrePartie, adversaire, monde: cc.monde, ciel: (acteur: Combatant) => cielSubiPar(s, acteur.id), // MDG 63 l.26 ; EDOC 052 l.35
     whenHolds: conditionsTenues(s),
   }, cat);
   if (!jeu) return undefined;

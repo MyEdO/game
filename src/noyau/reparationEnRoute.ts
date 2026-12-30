@@ -6,6 +6,7 @@
  * étendu quand le temps presse (`etapeDeLOuvrage`). Chaque dé est à la porte. EER 014 l.115 ; DPG 28 l.25 ; MDG 70 l.41 ;
  * EDOC 044 l.72-105, EDOC 047 l.42-46 ; EW 17 l.24-36 ; EW 19 l.135-139 ; #7421 #7491
  */
+import { cielSubiPar } from './meteoDuLieu';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { coeurDeLaPartie, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -62,7 +63,7 @@ import { type BandeAnnulable, buildBand } from './bandes';
 import { choiceStep, idDansLaSequence, monoStep, openSequence, sourceDeLaGraine } from './rollSeam';
 import { dieStep } from './etapesSansTest';
 import { groupeDUnSeul, participantsDuJet, testeurPrevu } from './jetDeGroupe';
-import { activeSeaPrecipitation, noteSeaLine } from './voyageEnMer/journal';
+import { noteSeaLine } from './voyageEnMer/journal';
 import { fixerLesCritiquesDeLaCoque } from './voyageEnMer/coque';
 import { perdreLeTempsDuTrajet } from './voyageEnMer/jour';
 import { poursuivreApresLaReparation } from './voyageEnMer/journee';
@@ -526,7 +527,7 @@ export function secoursDuRound(get: Get, coque: Combatant, exclus: readonly stri
   let { tache } = coque;
   for (const { id, rounds } of aCombattre) {
     const etape = etapeDeRecuperation(get, coque, id, { id: idDansLaSequence(get, `secours-${id}`, 'upkeep'), kind: 'liberation', label: t('fenetre.recuperation'), icon: 'voyage/reparer', meta }, {
-      equipage: { membres: libres, pont: activeSeaPrecipitation(get), collectif: collectifDuBord(s, coque) },
+      equipage: { membres: libres, ciel: (h) => cielSubiPar(get(), h.id), collectif: collectifDuBord(s, coque) },
     });
     if (!etape) continue;
     const faits = (tache?.etat === id ? tache.rounds : 0) + 1;

@@ -1,8 +1,8 @@
+import { cielSubiPar } from '../meteoDuLieu';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { offresDeLActif } from '../actionRegistry';
 import type { Combatant, ConditionInstance } from '../../engine/types';
 import { t as tr } from '../../i18n';
-import { activeSeaPrecipitation } from '../voyageEnMer/journal';
 import { mDeCroisiere } from '../voyageEnMer/croisiere';
 import { perdreLeTempsDuTrajet } from '../voyageEnMer/jour';
 import { maneuverEffects } from '../triggeredEffects';
@@ -90,7 +90,7 @@ export function mancheDeLEquipage(get: Get, set: SetFn, coque: Combatant, meta: 
   if (comptePorteursDeSuite(get()) > avant) return { insert: [reprise] };
   const { catalogue, party, gameTime, travelPlan } = get();
   if (isOutOfAction(coque, catalogue)) return { stopSequence: true };
-  const equipage = { membres: equipageApte(party), pont: activeSeaPrecipitation(get) };
+  const equipage = { membres: equipageApte(party), ciel: (h: Combatant) => cielSubiPar(get(), h.id) };
   // LDB 12 l.174
   const epuises = (travelPlan?.arretDuJour?.essais ?? 0) >= regle('voyage-tests-contre-un-etat-par-jour', catalogue);
   const etapeDUnTest = (id: string) => etapeDeRecuperation(get, coque, id, {

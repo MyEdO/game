@@ -5,6 +5,7 @@
  * le jour sur la rivière (`riverVoyageFlow.ts`). La rangée se joue par `jouerLaRangee`, sa conséquence portée par le
  * référent des voyageurs pour eux tous. EDOC 054 l.3-54 ; LDB 51 l.208-221 ; CRB 076 l.183 ; Lustria 83 l.108, l.131
  */
+import { degreDuCiel } from '../engine/ciel';
 import type { CodexTarget } from '../engine/ruleRefs';
 import type { CategorieDeRencontre } from '../engine/travelEncounter';
 import { compteursDeRencontreRemis } from '../engine/persistence';
@@ -12,7 +13,7 @@ import { entreeDeDonnee, entreeDeRefus, type RecapTone } from '../engine/journal
 import { deDeLaTableTiree, facesDuDe, type DeDeTable } from '../engine/tables';
 import { MODELES_DE_PROGRESSION, lieuDeLaRoute, modeleDe, type ModeleDeProgression } from '../engine/modeleDeProgression';
 import { TRAVEL_DEFAULTS } from '../engine/travel';
-import { weatherCondition, type ProfilDeVoyage } from '../engine/travelStages';
+import { type ProfilDeVoyage } from '../engine/travelStages';
 import type { Applique } from '../engine/faits';
 import { collectionDuCatalogue, entreeDe, regle, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -353,7 +354,7 @@ export const TABLES = {
       const avant = tireesDuMeta(step.meta);
       const tirees: Tirees = { rangees: [...avant.rangees, tiree.id], jets: [...avant.jets, { naturel: tiree.roll, effectif: tiree.die }] };
       const temps = trajetDEtape(get(), voyageurs)?.stage?.weather;
-      const aTirer = temps === undefined ? 1 : weatherCondition(temps, get().catalogue).rencontresTirees ?? 1;
+      const aTirer = temps === undefined ? 1 : degreDuCiel('temps', temps, get().catalogue).rencontresTirees ?? 1;
       const id = String(step.meta?.tirageDeRencontre);
       if (tirees.jets.length < aTirer) {
         const suite = tirageDeLaTable(table, voyageurs, id, step.meta?.deInverse === true, tirees);

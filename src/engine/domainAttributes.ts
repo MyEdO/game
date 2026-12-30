@@ -1,4 +1,5 @@
 /** LDB 48 l.9, l.106, l.201, l.300, l.397, l.499, l.586, l.686 */
+import type { Id } from '../data/schemas/grammaire/ref';
 import type {
   Combatant,
   EffectSource,
@@ -11,7 +12,6 @@ import { bypassedAP } from './armourBypass';
 import { canauxDuDomaine } from './items/gabarit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import { arcaneDomainOf } from './combatFeatures/dispatch';
 import type { EnvironnementDeScene } from '../data/schemas/grammaire/valeurs/enums';
 import { t } from '../i18n';
@@ -102,7 +102,7 @@ export function flowDuDomaine(spell: SpellDomainRef, cat: Catalogue = catalogueD
 // Focalisation et d'Incantation en mer. ») — 4 Domaines portent un `seaModifier` (`DomainData`).
 // PARAMÈTRE en données ; `atSea` = contexte navigation fourni par l'appelant (état, hors du moteur pur).
 /** Les vents que nomme la Magie des mers. MDG 11 l.13 */
-const VENT = { tempete: 'violente-tempete', calme: 'calme-plat' } as const satisfies Record<string, IdsParEspace['sea-weather.json#vents']>;
+const VENT = { tempete: 'violente-tempete', calme: 'calme-plat' } as const satisfies Record<string, Id<'forceDeVent'>>;
 
 /** Feu (Aqshy, MDG 11 l.11) : « Les Tests de Focalisation pour ce Domaine subissent -1 DR. »
  *  Omission ASSUMÉE (#337) : l'exception « +1 DR si le sort cible un vaisseau EN FLAMMES » (même

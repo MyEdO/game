@@ -1,9 +1,10 @@
+import type { Id } from '../data/schemas/grammaire/ref';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
 import type { MeteoImposeeDuNavire } from '../engine/seaVoyage';
-import type { SeaWeather } from '../engine/seaWeather';
+import type { CielDeMer } from '../engine/ciel';
 import { currentSeason, type Season } from '../engine/travelStages';
 import { garanti } from '../lib/garanti';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -65,7 +66,7 @@ function enMer(faces: number[], { saison, carte, imposees }: { saison?: Season; 
 }
 
 /** Le lendemain d'un jour de mer au vent `veille`. */
-function lendemain(veille: string, faces: number[], imposees?: MeteoImposeeDuNavire[]) {
+function lendemain(veille: Id<'forceDeVent'>, faces: number[], imposees?: MeteoImposeeDuNavire[]) {
   enMer([1, 1, 1, 3, 1]);
   const { travelPlan } = get();
   set({ pendingCascade: null, vessel: { ...get().vessel!, daysToEvent: 5, meteosImposees: imposees }, travelPlan: { ...travelPlan!, sea: { ...travelPlan!.sea!, meteoDue: true, weather: { ...travelPlan!.sea!.weather!, vent: veille } } } });
@@ -73,11 +74,11 @@ function lendemain(veille: string, faces: number[], imposees?: MeteoImposeeDuNav
   return { des, vent: get().travelPlan!.sea!.weather!.vent };
 }
 
-const METEO = ['mer-meteo-precipitations', 'mer-meteo-temperature', 'mer-meteo-visibilite', 'mer-meteo-vent', 'mer-vent-direction'];
-const temps = (precipitations: string, temperature: SeaWeather['temperature'], visibilite: string, vent: string): SeaWeather => ({ precipitations, temperature, visibilite, vent });
+const METEO = ['ciel-precipitations-mer-des-griffes', 'ciel-temperature-mer-des-griffes', 'ciel-visibilite-mer-des-griffes', 'ciel-vent-mer-des-griffes', 'mer-vent-direction'];
+const temps = (precipitations: CielDeMer['precipitations'], temperature: CielDeMer['temperature'], visibilite: CielDeMer['visibilite'], vent: CielDeMer['vent']): CielDeMer => ({ precipitations, temperature, visibilite, vent });
 
 describe('la météo du jour en mer se tire à l’aube, un dé par aspect (MDG 63 l.5-23, l.89-96)', () => {
-  it.each<[Season, number[], SeaWeather, string]>([
+  it.each<[Season, number[], CielDeMer, string]>([
     ['ete', [1, 1, 1, 1, 3], temps('aucune', 'caniculaire', 'degage', 'calme-plat'), 'ouest'],
     ['ete', [5, 9, 10, 2, 7], temps('aucune', 'froide', 'puree-de-pois', 'legere-brise'), 'nord'],
     ['automne', [7, 7, 7, 7, 8], temps('legeres', 'froide', 'brouillard', 'violente-tempete'), 'sud'],
@@ -117,7 +118,7 @@ describe('la météo du jour en mer se tire à l’aube, un dé par aspect (MDG 
 });
 
 describe('la force du vent se met à jour quatre fois par jour (MDG 63 l.108)', () => {
-  it.each<[string, string, number[], [string, number][], string]>([
+  it.each<[string, Id<'forceDeVent'>, number[], [string, number][], string]>([
     ['aucun 1', 'vent-modere', [5, 7, 2, 10], [['vent-variable', 0]], 'vent-modere'],
     ['deux 1, deux fois plus fort', 'brise-fraiche', [1, 6, 1, 9, 3, 5], [['vent-variable', 2], ['vent-variable-direction', 2]], 'vent-violent'],
     ['un 1, plus léger', 'brise-fraiche', [4, 1, 4, 4, 6], [['vent-variable', 1], ['vent-variable-direction', 0]], 'legere-brise'],

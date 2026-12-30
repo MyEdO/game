@@ -1,4 +1,5 @@
 import { garanti } from '../../lib/garanti';
+import { cielSubiPar } from '../meteoDuLieu';
 import type { IconId } from '../../data/schemas/icons';
 import { rangeesDEquipage } from '../bandeDEquipage';
 import { voieEnVigueur } from '../../engine/coque';
@@ -9,7 +10,7 @@ import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel as refLabelDuCatalogue } from '../../data/schemas/catalogue/libelles';
 import type { StakeRef, VoyageStakeId } from '../../data';
 import type { PairedSense } from '../../engine/ops/contexte';
-import { visibilityTestDRMods } from '../../engine/seaWeather';
+import { lignesDeVisibilite } from '../../engine/ciel';
 import { vapeursPercees } from '../../engine/perception';
 import { drDuCritiqueAuTestDEquipage, lignesDeLaBarre, navigationSousSesEtats } from '../../engine/shipCritical';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
@@ -22,7 +23,6 @@ import type { BuiltCascadeStep } from '../stepBrand';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { equipageApte } from '../monde/combatants';
 import type { GenreDEtape } from '../tablesPosees';
-import { activeSeaPrecipitation } from './journal';
 import { careneDuNavire, drDeLaCarene } from './coque';
 import { drDuDetroit } from './detroit';
 
@@ -47,11 +47,10 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
   const navigation = navigationDuNavire(get, ship);
   const testType = garanti(entreeDe('crewTestTypes', testTypeId, catalogue), testTypeId, 'type de Test d’équipage');
   const difficulty = opts.difficulty ?? DIFFICULTE_PAR_DEFAUT; // MDG 72 l.9
-  const pont = activeSeaPrecipitation(get); // MDG 63 l.26
   // MDG 62 l.5-9 ; MDG 70 l.100
   const barre = testType.steering ? shipManeuverParams({ ...ship, carene: careneDuNavire(vessel, gameTime, catalogue) }, voieEnVigueur(ship, plan, catalogue), catalogue) : undefined;
   const { rows, meta } = rangeesDEquipage(get, ship, {
-    type: testTypeId, titulaires, aBord: party, sense: opts.sense, difficulte: () => difficulty, pont: () => pont, avaries: { ...ship, conditions: [] },
+    type: testTypeId, titulaires, aBord: party, sense: opts.sense, difficulte: () => difficulty, ciel: (h) => cielSubiPar(get(), h.id), avaries: { ...ship, conditions: [] },
     // « Bouteur »/« Gréement de course » : MSRC 39 l.65/135 ; Test de Navigation = Compétence de propulsion, MDG 60 l.7-9, MDG 62 l.9.
     surLaBarre: testType.steering ? lignesDeLaBarre(ship, catalogue) : [],
     drEnPlus: barre ? barre.manoeuvre + barre.extraDR : drDuCritiqueAuTestDEquipage(ship, testTypeId, catalogue),
@@ -59,7 +58,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
   const modsDR = [
     ...(opts.surLeDR ?? []),
     ...(rows.some((p) => p.teste?.skill?.id === navigation.id) ? [...navigationSousSesEtats(ship, navigation, catalogue), ...drDuDetroit(get), ...(barre ? [] : drDeLaCarene(get))] : []),
-    ...(opts.distanceVueM === undefined || titulaires.every((a) => vapeursPercees(a.crew, catalogue)) ? [] : visibilityTestDRMods(plan.sea?.weather?.visibilite, opts.distanceVueM, catalogue)),
+    ...(opts.distanceVueM === undefined || titulaires.every((a) => vapeursPercees(a.crew, catalogue)) ? [] : lignesDeVisibilite(plan.sea?.weather?.visibilite, opts.distanceVueM, catalogue)),
   ];
   // La POSSESSION de la bande est posée par le socle (`bandStep`) : N contributeurs ⇒ `groupOwner`, un
   // seul ⇒ son porteur. Déclarée nulle part ici — c'est ce qui laissait la fenêtre à l'hôte seul (#1268).

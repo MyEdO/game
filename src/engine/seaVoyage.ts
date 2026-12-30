@@ -25,7 +25,7 @@ import { deDeLaTableTiree, findTableEntryIndex, tableOuverte, type DeDeTable } f
 import { DE_DIX, type DiceSpec, type LancerUnDe } from './dice';
 import { etatDeLaJauge, jaugeDuCatalogue, scoreLu, type JaugesPortees } from './jauges';
 import type { Difficulty } from './types';
-import type { MeteoImposee } from '../data/schemas/grammaire/valeurs/meteo';
+import type { CielEcrit } from '../data/schemas/grammaire/valeurs/meteo';
 import type { AggravationMeteo } from './ops/contexte';
 import type { Season } from './travelStages';
 import type { SignalDuPort } from '../data/schemas/defs/mer/naval-ports';
@@ -46,7 +46,7 @@ export const VOIE_MARITIME: Voie = 'mer';
 export interface ModificateurDuNavire { label: string; m?: number; manDR?: number; evite?: string[]; intact?: true; jusqua: 'carenage' | 'evenementDeBord' | number }
 /** Météo imposée au navire par l'op `meteoImposee`, jusqu'à son échéance d'horloge (minute `gameTime`).
  *  MDG 79 l.73, l.76, l.78, l.86, l.90, l.167, l.175 */
-export interface MeteoImposeeDuNavire { label: string; jusqua: number; meteo?: MeteoImposee; ventInverse?: true; aggravation?: AggravationMeteo }
+export interface MeteoImposeeDuNavire { label: string; jusqua: number; meteo?: CielEcrit; ventInverse?: true; aggravation?: AggravationMeteo }
 
 /** Les modificateurs encore actifs à la minute `now`. PUR. */
 export const modificateursActifs = (mods: readonly ModificateurDuNavire[] | undefined, now: number): ModificateurDuNavire[] =>

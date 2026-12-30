@@ -481,11 +481,13 @@ jobs:
         continue-on-error: true
         with:
           fetch-depth: 0
+          filter: blob:none
       - if: ${{ steps.depot.outcome != 'success' }}
         uses: actions/checkout@v7
         timeout-minutes: 5
         with:
           fetch-depth: 0
+          filter: blob:none
       - id: prologue
         uses: ./.github/actions/prologue
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' test ') && !cancelled() && steps.prologue.outcome == 'success' }}

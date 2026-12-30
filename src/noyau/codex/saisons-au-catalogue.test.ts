@@ -25,11 +25,11 @@ const catalogueSaisonnier = (noms: Record<keyof typeof NOMS_DE_TEST, string>) =>
       debut: { mois: 1, jour: 1 },
       provenanceDuDebut: { maison: 'fixture de test' },
       die: { n: 1, sides: 100 },
-      entries: [{ min: 1, max: null, weather: { id: 'sec' as const } }],
+      entries: [{ min: 1, max: null, temps: { id: 'sec' as const } }],
     })),
     physicalTestChars: [],
     conditions: [{ id: 'sec', label: 'Météo sec de test', icon: 'meteo/beau' }],
-    temperatures: [],
+    temperatures: [], precipitations: [], visibilites: [], vents: [],
   },
 });
 

@@ -153,7 +153,7 @@ scenes.push(scene({
   id: 'barge-du-sel-embuscade',
   label: 'Voile noire à mi-route — une cogue pirate attaque',
   desc: "Une cogue pirate coupe la route de la Louve grise en pleine mer.",
-  visibilite: { id: 'brouillard' },
+  meteo: { visibilite: { id: 'brouillard' } },
   base: 'eau',
   legend: { '=': 'planches' },
   // COUCHE MER (10 m/case, MDG 65 l.11 : 1 point de Distance = 10 m → 1 case). Duel de coques NAVIRE-UNITÉ, témoin

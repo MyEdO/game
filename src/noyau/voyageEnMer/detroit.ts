@@ -1,7 +1,7 @@
 import type { TravelPlan } from '../travelFlow';
 import { RULE_REF } from '../../engine/ruleRefs';
-import { directionOpposee, windAspect, affalerDe } from '../../engine/seaWeather';
-import type { WindAspect } from '../../engine/seaWeather';
+import { directionOpposee, windAspect, sectionDuVent } from '../../engine/navigationAuVent';
+import type { WindAspect } from '../../engine/navigationAuVent';
 import { seaMilesPerDay } from '../../engine/seaNavigation';
 import { findStrait } from '../../engine/seaPerils';
 import type { StraitDef } from '../../engine/seaPerils';
@@ -62,7 +62,7 @@ export function poserLaDeriveSousLeVent(get: Get, set: Set): void {
     return;
   }
   const mNormal = mDeCroisiere({ vehicleId: hull.creatureId, upgrades: hull.upgrades }, plan.vehicle!.voie, get().catalogue);
-  const drift = Math.round(seaMilesPerDay(mNormal, true, 0, get().catalogue) * (affalerDe(get().catalogue).driftPctOfSpeed / 100));
+  const drift = Math.round(seaMilesPerDay(mNormal, true, 0, get().catalogue) * (sectionDuVent(get().catalogue).affaler.driftPctOfSpeed / 100));
   const sens = DRIFT_ALONG_ROUTE[windAspect(sea.heading, meteoDuJour(sea).windFrom)];
   const credited = Math.max(-plan.kmDone, sens * drift);
   patchSea(get, set, { milesToday: credited, causeDuJour: { cause: 'affale', derive: drift, vent: sens } });

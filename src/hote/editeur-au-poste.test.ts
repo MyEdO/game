@@ -961,8 +961,9 @@ describe('l’éditeur de carte au poste, la scène', () => {
     expect(texte(tourne, 'scene/nord')).toBe('Nord : 15° dans le sens horaire');
     expect(boutonDe(presser(boutonDe(tourne, 'scene/nord/defaut')), 'scene/nord/defaut').presse).toBe(true);
 
-    const meteo = valeursDeLInspecteur(tourne, 'scene/meteo').find((b) => !b.presse && b.id !== 'scene/meteo/aucune')!;
-    expect(boutonDe(presser(meteo), meteo.id).presse).toBe(true);
+    const degre = (e: Edition, axe: string) => valeursDeLInspecteur(e, `scene/meteo/${axe}`).find((b) => !b.presse)!;
+    const temps = degre(tourne, 'temps'), sousLeTemps = presser(temps), vent = degre(sousLeTemps, 'vent'), sousLeVent = presser(vent);
+    expect([temps, vent].map(({ id }) => boutonDe(sousLeVent, id).presse), 'chaque axe du ciel se pose sans défaire l’autre').toEqual([true, true]);
     const falaise = valeursDeLInspecteur(tourne, 'scene/relief/cliff').find((b) => !b.presse)!;
     expect(boutonDe(presser(falaise), falaise.id).presse).toBe(true);
     const pente = presser(boutonDe(tourne, 'scene/toiture/pente/plus'));
@@ -2505,7 +2506,7 @@ describe('l’éditeur de carte au poste, le narratif (#3606 M6)', () => {
     const pnj = presser(boutonDe(presser(boutonDe(ouverte, 'document/narratif')), 'logique/presetsPnj/pnj-metier'));
     const CHOIX = 'valeur/profil/skills/0/choix';
     const variantes = (inspecte(pnj, `${CHOIX}/forme`) as Choix).valeurs;
-    expect(variantes.map((b) => [b.libelle, b.presse])).toEqual([['spécialisation au choix', true], ['spécialisation parmi', false], ['toutes les spécialisations', false]]);
+    expect(variantes.map((b) => [b.libelle, b.presse])).toEqual([['spécialisation au choix', true], ['spécialisation parmi', false], ['spécialisation d’un groupe', false], ['toutes les spécialisations', false]]);
     const parmi = presser(variantes[1]);
     const ajoutee = presser(boutonDe(parmi, `${CHOIX}/ajouter`));
     const ecrite = editer({ type: 'valeur', args: [{ sorte: 'presetsPnj', id: 'pnj-metier' }, ['profil', 'skills', 0, 'choix', 0], 'forgeron'] });

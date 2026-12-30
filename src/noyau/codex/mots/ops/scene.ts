@@ -21,7 +21,7 @@ import { deplacementDuVortex } from '../../../../data/schemas/catalogue/effectTa
 import { formatDice } from '../../../../engine/dice';
 import { formatSpellDuration } from '../../../../engine/spellRangeFormat';
 import { findWhirlpool } from '../../../../engine/seaPerils';
-import { axesImposes, seaWeatherLabel } from '../../../../engine/seaWeather';
+import { cielPose, libelleDuCiel } from '../../../../engine/ciel';
 import { axeDuCielSchema } from '../../../../data/schemas/grammaire/valeurs/meteo';
 import { exposureLevelSchema } from '../../../../data/schemas/grammaire/valeurs/enums';
 
@@ -175,8 +175,7 @@ export const MOTS_DE_LA_SCENE = {
   remonterEnSurface: () => t('codex.op.remonterEnSurface'),
   meteoImposee: (o, cat) => t(o.jours !== undefined ? 'codex.op.meteoImposee' : o.heures === undefined ? 'codex.op.meteoImposee.ciel.minutes' : 'codex.op.meteoImposee.ciel', {
     meteo: [
-      ...(o.temps ? [refLabel('weatherConditions', o.temps, undefined, cat)] : []),
-      ...(o.meteo ? [seaWeatherLabel(axesImposes(o.meteo), cat)] : []),
+      ...(o.meteo ? [libelleDuCiel(cielPose(o.meteo), cat)] : []),
       ...(o.auChoix ? [t('codex.op.meteoImposee.auChoix', { axes: o.auChoix.map((axe) => libelleDeValeur(axeDuCielSchema, axe)).join(', ') })] : []),
       ...(o.ventInverse ? [t('codex.op.meteoImposee.ventInverse')] : []),
     ].join(', '),

@@ -120,7 +120,10 @@ export const COUCHES = Object.freeze({
     survit: true,
     outillage: { 'src/data/schemas/source/corpusForge.testkit.ts': ['scripts/source/prose-source-plugin.mjs'] },
   },
-  hote: { ...DROITS_D_HOTE, importe: [...DROITS_D_HOTE.importe, 'data', 'schemas'] },
+  hote: {
+    ...DROITS_D_HOTE, importe: [...DROITS_D_HOTE.importe, 'data', 'schemas'],
+    outillage: { 'src/hote/partageSurDisque.testkit.ts': ['scripts/test/partage.mjs'] },
+  },
   texte: { dossier: 'hotes/texte', ...DROITS_DES_HOTES },
   immersion: {
     dossier: 'hotes/immersion', importe: ['noyau', 'kit', ...FEUILLES],

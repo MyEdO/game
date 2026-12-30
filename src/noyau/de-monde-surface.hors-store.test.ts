@@ -1,3 +1,5 @@
+import { axesTires, degreTire } from '../engine/ciel';
+import { tableDeLAxe } from './tirageDuCiel';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { surfaceDeLEtape, surfaceDesEtapes, surfaceOf } from './surfaceDesJets';
@@ -12,7 +14,6 @@ import { fixtureText } from '../i18n/fixtureText';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene } from './monde/scene';
 import type { CascadeStep } from './pendings/cascade';
-import { weatherFromRoll } from '../engine/travelStages';
 import { campDuJet, entreeDeNarration, type EntreeDuJournal } from '../engine/journal';
 import { buildAuthorPerilSteps } from './authorPerils';
 import type { MapRoute } from './worldMap';
@@ -514,50 +515,45 @@ describe('#1426 Q2 — le pourcentage d’auteur se lit « dé ≤ nombre visé 
  * événement (EDOC 054 l.51), que la dernière rangée, ouverte en haut, reçoit au-delà de 100.
  */
 describe('#1426 — la POSE fonctionne sur les tables de monde migrées', () => {
-  it('Météo : chaque saison couvre son d100 d’un seul tenant, sa dernière rangée ouverte en haut (EDOC 052 l.7-14, EDOC 054 l.51)', () => {
-    for (const saison of get().catalogue['weather.json'].saisons) {
-      const def = tableStepDef(`stage-weather-${saison.id}`)!;
-      expect(def, `table de saison « ${saison.id} » enregistrée`).toBeTruthy();
-      expect(def.rows[0].min).toBe(1);
-      expect(def.rows[def.rows.length - 1].max, `saison ${saison.id} : la dernière rangée lit au-delà de 100`).toBe(Number.POSITIVE_INFINITY);
-      for (let i = 1; i < def.rows.length; i++) expect(def.rows[i].min).toBe(def.rows[i - 1].max + 1);
+  const tablesDuCiel = () => get().catalogue['weather.json'].saisons.flatMap(({ id, decalages }) => axesTires(id, get().catalogue).map((axe) => {
+    const tableId = tableDeLAxe(axe, id), def = tableStepDef(tableId)!;
+    expect(def, `table du ciel « ${tableId} » enregistrée`).toBeTruthy();
+    return { tableId, def, faces: def.die.sides, mods: decalages ? Object.values(decalages.saison) : [0], degre: (total: number) => degreTire(total, id, axe, get().catalogue) };
+  }));
+
+  it('Météo : chaque table du ciel couvre son dé d’un seul tenant, sa dernière rangée ouverte en haut (EDOC 052 l.7-14 ; EDOC 054 l.51 ; MDG 63 l.11)', () => {
+    for (const { tableId, def } of tablesDuCiel()) {
+      expect(def.rows[0].min, tableId).toBe(1);
+      expect(def.rows[def.rows.length - 1].max, `${tableId} : la dernière rangée lit au-delà de la dernière face`).toBe(Number.POSITIVE_INFINITY);
+      for (let i = 1; i < def.rows.length; i++) expect(def.rows[i].min, tableId).toBe(def.rows[i - 1].max + 1);
     }
   });
 
-  it('Météo à +40 (EDOC 054 l.51) : chaque naturel lit une rangée, un total au-delà de 100 la dernière de la saison', () => {
-    for (const saison of get().catalogue['weather.json'].saisons) {
-      const tableId = `stage-weather-${saison.id}`;
-      const { rows } = tableStepDef(tableId)!;
+  it('Météo à +40 (EDOC 054 l.51) : chaque naturel lit une rangée, un total au-delà du dé la dernière de sa table', () => {
+    for (const { tableId, def: { rows }, faces, degre } of tablesDuCiel()) {
       const derniere = rows[rows.length - 1];
-      for (let face = 1; face <= 100; face++) {
+      for (let face = 1; face <= faces; face++) {
         const r = rollTableStep({ tableId, mod: 40, forcedRoll: face }, deFixe(face));
-        expect(r.id, `saison ${saison.id}, naturel ${face}`).toBe(face + 40 > 100 ? derniere.id : weatherFromRoll(face + 40, saison.id, get().catalogue));
+        expect(r.id, `${tableId}, naturel ${face}`).toBe(face + 40 > faces ? derniere.id : degre(face + 40));
       }
     }
   });
 
-  it('Météo : CHAQUE ligne de CHAQUE saison est atteignable à la pose (aucun mod saisonnier)', () => {
+  it('Météo : CHAQUE ligne de CHAQUE table du ciel est atteignable à la pose, au décalage d’une saison pour qui en porte (MDG 63 l.5-7)', () => {
     const inatteignables: string[] = [];
-    for (const saison of get().catalogue['weather.json'].saisons) {
-      const tableId = `stage-weather-${saison.id}`;
-      const def = tableStepDef(tableId)!;
+    for (const { tableId, def, mods, degre } of tablesDuCiel()) {
       for (const row of def.rows) {
-        const nat = naturalRollForTableRow({ tableId }, row);
-        if (nat == null) inatteignables.push(`${tableId}/${row.id}`);
-        else expect(weatherFromRoll(nat, saison.id, get().catalogue)).toBe(row.id); // le naturel proposé DONNE bien cette ligne
+        const poses = mods.map((mod) => ({ mod, nat: naturalRollForTableRow({ tableId, mod }, row) })).filter(({ nat }) => nat !== null);
+        if (!poses.length) inatteignables.push(`${tableId}/${row.id}`);
+        for (const { mod, nat } of poses) expect(degre(nat! + mod)).toBe(row.id); // le naturel proposé DONNE bien cette ligne
       }
     }
     expect(inatteignables, 'une ligne qu’aucun dé ne peut viser rend la pose menteuse').toEqual([]);
   });
 
   it('Météo : le dé POSÉ décide de la météo — la table et le résolveur d’origine s’accordent', () => {
-    for (const saison of get().catalogue['weather.json'].saisons) {
-      const tableId = `stage-weather-${saison.id}`;
-      for (const face of [1, 25, 50, 75, 100]) {
-        const r = rollTableStep({ tableId, forcedRoll: face }, deFixe(face));
-        expect(r.id).toBe(weatherFromRoll(face, saison.id, get().catalogue));
-      }
-    }
+    for (const { tableId, faces, degre } of tablesDuCiel())
+      for (let face = 1; face <= faces; face++) expect(rollTableStep({ tableId, forcedRoll: face }, deFixe(face)).id).toBe(degre(face));
   });
 
   it('Événement de bord : l’Humeur de Manann DÉPLACE la fenêtre atteignable de la table (MDG 79 l.7)', () => {

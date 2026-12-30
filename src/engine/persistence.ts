@@ -163,8 +163,7 @@ export const REPORT_DE_COMBATTANT = {
   influencesDeRencontre: rencontre(REGLE, {}), // LDB 09 l.108, l.219
   defensiveStance: rencontre(TOUR), dualStrikeDefensePenalty: rencontre(TOUR), bouclierAFrappe: rencontre(TOUR), aiming: rencontre(TOUR), pointage: rencontre(TOUR),
   tache: rencontre(REGLE), // MDG 70 l.25
-  envWeather: rencontre(REGLE), // EDOC 052 l.35
-  envPrecipitation: rencontre(REGLE), // MDG 63 l.26
+  ciel: rencontre(REGLE), // EDOC 052 l.35 ; MDG 63 l.26
   bloc: rencontre(RELATION), // MyEdO/game#5275
   engagedWith: rencontre(RELATION, []), engagesDuRoundPasse: rencontre(RELATION), meleeThisRound: rencontre(RELATION, []), attackedThisRound: rencontre(RELATION),
   contactWith: rencontre(RELATION), grapplingWith: rencontre(RELATION), prisesParMembre: rencontre(RELATION),

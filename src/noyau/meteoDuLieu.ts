@@ -1,10 +1,11 @@
 /**
- * LA MÉTÉO DU LIEU (#5493) : le temps qu'il fait là où se tient le groupe et sa visibilité, que lisent le combat,
- * l'Exposition, le repos et le rendu. Chaque axe se replie seul, après celui qu'un Sort impose (`meteosDuCiel`) : le temps est celui du jour de voyage terrestre actif, ou
- * de l'Étape de la compagnie du groupe au tour de campagne, sinon celui de la scène ; la visibilité celle du facteur
- * environnemental d'une bataille de masse, sinon du jour de mer actif, sinon de la scène. Un intérieur n'en a
- * aucun. #2533 c.6071899887 ; EDOC 052 l.35 ; ADE II 29 l.208
+ * LA MÉTÉO DU LIEU (#5493, #6655) : le ciel où se tient le groupe, que lisent le combat, l'Exposition, le repos et le rendu.
+ * Chaque axe se replie seul, après celui qu'un Sort impose (`meteosDuCiel`) : la visibilité du facteur environnemental d'une
+ * bataille de masse, puis le jour de voyage terrestre actif, ou l'Étape de la compagnie du groupe au tour de campagne, puis la
+ * scène ; en mer, la scène que la traversée a ouverte, puis le jour de mer. Un intérieur n'en a aucun. #2533 c.6071899887 ;
+ * EDOC 052 l.35 ; MDG 63 l.3-87 ; ADE II 29 l.208
  */
+import { cielPose, cielPoseEnMer, degresDeLAxe, tempeteDuCiel, type Ciel, type CielDeMer } from '../engine/ciel';
 import type { BattleState, Jeu, EtatObserve } from './etat';
 import type { TravelRecapDay } from './travelFlow';
 import { tempsPenalise, weatherVisibiliteM, type Weather } from '../engine/travelStages';
@@ -15,7 +16,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { VoileDeVue } from './monde/lineOfSight';
 import type { CirconstancesDeLaMagie } from '../engine/magieDesObjets';
-import { axesImposes, meteoDeMer, windForces, type SeaWeather } from '../engine/seaWeather';
+import { windForces } from '../engine/navigationAuVent';
 import { meteosActives, type MeteoImposeeDuNavire } from '../engine/seaVoyage';
 import { resoudreLeChoixDOp, type ChoixDOp } from '../engine/opAChoix';
 import type { OpsCtx } from '../engine/ops/contexte';
@@ -40,26 +41,23 @@ import { aleaQuiPese } from './aleaDeBataille';
 import { compagnieDeLaPlace, placeDuPorteur, type EtatDesPlaces } from './compagnies';
 import { voyageursDuHeros } from './voyageursDuTrajet';
 
-/** Le temps (`weather.json › conditions`), celui dont le groupe subit les pénalités aux Tests (`subi` : le même, à son
- *  créneau, `tempsPenalise`, sinon à toute heure de l'Étape, et sans son abri, `abriTrouve`), et la visibilité
- *  (`sea-weather.json › visibilites`) du lieu, chacun absent quand rien ne le pose. Lustria 83 l.48, l.72 */
-export interface MeteoDuLieu {
-  temps?: Weather;
-  subi?: Weather;
-  visibilite?: string;
+/** Le ciel du lieu, chaque axe absent quand rien ne le pose, et `subi`, ce que le groupe en subit aux Tests et aux attaques : son
+ *  temps, à son créneau (`tempsPenalise`), sinon à toute heure de l'Étape, et sans son abri (`abriTrouve`) ; sans temps, ses
+ *  précipitations ; le vent. EDOC 052 l.35 ; MDG 63 l.26 ; Lustria 83 l.48, l.72 */
+export interface MeteoDuLieu extends Ciel {
+  subi?: Ciel;
   /** La portée (m) où ce temps borne la vue (`weatherVisibiliteM`), à son créneau ou à toute heure de l'Étape, abri compris.
    *  EDOC 052 l.31, l.35 ; Lustria 83 l.48, l.52, l.56 */
   visibiliteM?: number;
 }
 
-/** Une météo imposée au ciel de la compagnie `compagnie` (`EtatDeJeu.meteosDuCiel`) : `temps`, celui qu'il fait à terre ; `avant`, la météo du jour de mer
+/** Une météo imposée au ciel de la compagnie `compagnie` (`EtatDeJeu.meteosDuCiel`) : `avant`, la météo du jour de mer
  *  qu'elle recouvre. TOS 28 l.164 */
 export interface MeteoDuCiel extends Pick<MeteoImposeeDuNavire, 'label' | 'jusqua' | 'meteo'> {
   compagnie: IdDeCompagnie;
   /** Un Sort qui se dissipe la tient (`SpellData.indissipable`). HEPG 46 l.111, l.121 */
   magique?: true;
-  temps?: Weather;
-  avant?: SeaWeather;
+  avant?: CielDeMer;
 }
 
 /** Le jour de voyage EN COURS de `plan` (`plan.recap`, interruption comprise : l'embuscade se joue sous sa météo), ou
@@ -82,36 +80,49 @@ const cielDe = ({ meteosDuCiel, gameTime }: Pick<Jeu, 'gameTime'> & Partial<Pick
 export type EtatDeLaMeteo = Pick<Jeu, 'scene' | 'travelPlan' | 'gameTime'> & Partial<Pick<EtatObserve, 'tourDeCampagne' | 'compagnieDuGroupe' | 'meteosDuCiel' | 'massBattle'>> & Partial<CatalogueDeLaPartie>;
 
 /** La météo du lieu où se tient la compagnie `compagnie`, celle du groupe par défaut, repliée axe par axe ; vide en
- *  intérieur. Une autre compagnie n'a que son ciel et le temps de son Étape au tour de campagne. MyEdO/game#7127 ; TOS 28 l.164 */
+ *  intérieur. Une autre compagnie n'a que son ciel et le temps de son Étape au tour de campagne. Un jour de mer dit ses quatre
+ *  axes, jamais un temps de terre ; un temps dit déjà ce qui en tombe. MyEdO/game#7127 ; TOS 28 l.164 ; MDG 63 l.5 */
 export function meteoDuLieu(etat: EtatDeLaMeteo, compagnie: IdDeCompagnie | undefined = etat.compagnieDuGroupe): MeteoDuLieu {
   const { scene, travelPlan }: Partial<Pick<Jeu, 'scene' | 'travelPlan'>> = compagnie === etat.compagnieDuGroupe ? etat : {};
-  if (scene && isIndoor(scene)) return {};
+  const { sea } = travelPlan ?? {};
+  const surLeau = !!sea && !travelPlan?.interrupted;
+  if (scene && !surLeau && isIndoor(scene)) return {};
   const etape = travelPlan?.stage ?? (compagnie === undefined ? undefined : etat.tourDeCampagne?.trajets[compagnie]?.stage);
   const enRoute = travelPlan ? activeDayWeather({ travelPlan }) : etape?.weather;
-  const duCiel = cielDe(etat, compagnie);
-  const impose = duCiel.filter((m) => m.temps).pop()?.temps;
-  const temps = impose ?? enRoute ?? scene?.weather?.id;
+  const imposes = cielDe(etat, compagnie).flatMap((m) => m.meteo ?? []);
+  const impose: Ciel = Object.assign({}, ...imposes.map(sea ? cielPoseEnMer : cielPose));
+  const deLAlea = compagnie === etat.compagnieDuGroupe ? aleaQuiPese(etat)?.rangee.visibilite : undefined;
+  const ciel: Ciel = {
+    ...sea?.weather, ...(scene?.meteo && !surLeau && cielPose(scene.meteo)), ...(enRoute && { temps: enRoute }), ...(deLAlea && { visibilite: deLAlea.id }), ...impose,
+  };
+  if (ciel.temps) delete ciel.precipitations;
+  const { temps, precipitations, vent } = ciel;
   const cat = catalogueDu(etat);
-  const aLEtape = impose !== undefined || enRoute === undefined ? undefined : etape;
+  const aLEtape = impose.temps !== undefined || enRoute === undefined ? undefined : etape;
   const tient = temps !== undefined && (aLEtape !== undefined || tempsPenalise(temps, etat.gameTime, cat));
   const penalise = tient && (!aLEtape || !!aLEtape.close || !abriTrouve(aLEtape.results));
   const visibiliteM = tient ? weatherVisibiliteM(temps, cat) : undefined;
-  const deLAlea = compagnie === etat.compagnieDuGroupe ? aleaQuiPese(etat)?.rangee.visibilite : undefined;
-  const visibilite = duCiel.filter((m) => m.meteo?.visibilite).pop()?.meteo?.visibilite?.id ?? deLAlea?.id ?? travelPlan?.sea?.weather?.visibilite ?? scene?.visibilite?.id;
-  return { ...(temps && { temps }), ...(temps && penalise && { subi: temps }), ...(visibilite && { visibilite }), ...(visibiliteM !== undefined && { visibiliteM }) };
+  const subi: Ciel = { ...(penalise && { temps }), ...(precipitations && { precipitations }), ...(vent && { vent }) };
+  return { ...ciel, ...(Object.keys(subi).length > 0 && { subi }), ...(visibiliteM !== undefined && { visibiliteM }) };
 }
 
-/** Le temps que subit le porteur `id`, héros ou bête (`placeDuPorteur`), là où se tient sa compagnie (`compagnieDeLaPlace`,
- *  `meteoDuLieu`), celui du groupe pour qui n'a pas de place ; aucun dans une geôle. EDOC 052 l.35 ; Lustria 83 l.56 */
-export function tempsSubiPar(etat: EtatDeLaMeteo & EtatDesPlaces & Pick<Jeu, 'compagnieDuGroupe' | 'possessions'>, id: string): Weather | undefined {
+/** Le ciel que subit le porteur `id`, héros ou bête (`placeDuPorteur`), là où se tient sa compagnie (`compagnieDeLaPlace`,
+ *  `meteoDuLieu`), celui du groupe pour qui n'a pas de place ; aucun dans une geôle. EDOC 052 l.35 ; MDG 63 l.26 ; Lustria 83 l.56 */
+export function cielSubiPar(etat: EtatDeLaMeteo & EtatDesPlaces & Pick<Jeu, 'compagnieDuGroupe' | 'possessions'>, id: string): Ciel | undefined {
   const place = placeDuPorteur(etat, id);
   if (place?.ou === 'geole' || place?.ou === 'horsDuMonde') return undefined;
   return meteoDuLieu(etat, place && compagnieDeLaPlace(etat, place)).subi;
 }
 
+/** Les échelles qu'une zone décale, un cran de plus vers la fin. MDG 63 l.67-87 */
+const ECHELLES: { [A in 'visibilite' | 'vent']: (cat: Catalogue) => Ciel[A][] } = {
+  visibilite: (cat) => degresDeLAxe('visibilite', cat).map((v) => v.id).reverse(),
+  vent: windForces,
+};
+
 /** Le degré `id` de `axe` tel qu'il est où se tient `c` : décalé du plus fort des crans des zones du combat qui l'ont à leur portée
  *  (`BattleZone.cielAlentour`), sans sortir de l'échelle. MDG 63 l.67-87 ; HEPG 46 l.135 */
-export function cielAlentour<T extends string | undefined>(etat: Partial<Pick<Jeu, 'battle' | 'scene'>> & Partial<CatalogueDeLaPartie>, c: Combatant, axe: 'visibilite' | 'vent', id: T): T | string {
+export function cielAlentour<A extends 'visibilite' | 'vent'>(etat: Partial<Pick<Jeu, 'battle' | 'scene'>> & Partial<CatalogueDeLaPartie>, c: Combatant, axe: A, id: Ciel[A]): Ciel[A] {
   const { battle, scene = null } = etat;
   const corps = corpsDe(c);
   if (id === undefined || !corps) return id;
@@ -123,8 +134,8 @@ export function cielAlentour<T extends string | undefined>(etat: Partial<Pick<Je
   });
   if (!crans.length) return id;
   const plusFort = crans.reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a));
-  const echelle = axe === 'vent' ? windForces(cat) : meteoDeMer(cat).visibilites.map((v) => v.id).reverse();
-  return echelle[Math.min(echelle.length - 1, Math.max(0, echelle.indexOf(id) + plusFort))];
+  const echelle = ECHELLES[axe](cat);
+  return echelle[Math.min(echelle.length - 1, Math.max(0, echelle.findIndex((degre) => degre === id) + plusFort))];
 }
 
 /** Le voile de la vue de `regard` au lieu : ce que lui bloquent les zones en jeu (`zonesEnJeu`), hors les vapeurs qu'il perce (de
@@ -148,15 +159,10 @@ export const meteosDuJourDeMer = (s: Pick<Jeu, 'vessel' | 'meteosDuCiel' | 'comp
 const AXES_EN_MER: readonly AxeDuCiel[] = ['precipitations', 'temperature', 'visibilite', 'vent'];
 const AXES_A_TERRE: readonly AxeDuCiel[] = ['temps', 'visibilite'];
 
-/** Les valeurs offertes pour `axe` : à terre, les temps que tirent les saisons. EDOC 052 l.7-14 ; MDG 63 l.28-136 */
+/** Les valeurs offertes pour `axe` : des temps, ceux que tirent les saisons datées. EDOC 052 l.7-14 ; MDG 63 l.28-136 */
 function valeursDeLAxe(axe: AxeDuCiel, cat: Catalogue): ChoixDOp[] {
-  const mer = meteoDeMer(cat);
-  const fiches: readonly { id: string; label: string }[] = axe === 'precipitations' ? mer.precipitations
-    : axe === 'visibilite' ? mer.visibilites
-      : axe === 'vent' ? mer.vents
-        : axe === 'temperature' ? cat['weather.json'].temperatures
-          : [...new Set(collectionDuCatalogue('weather', cat).flatMap((s) => (s.debut ? s.entries.map((e) => e.weather.id) : [])))].flatMap((id) => entreeDe('weatherConditions', id, cat) ?? []);
-  return fiches.map((f) => ({ key: f.id, label: dataLabel(f.label) }));
+  const tires = axe === 'temps' && new Set(collectionDuCatalogue('weather', cat).flatMap((s) => (s.debut ? s.entries.map((e) => e.temps?.id) : [])));
+  return degresDeLAxe(axe, cat).filter((d) => !tires || tires.has(d.id as Weather)).map((d) => ({ key: d.id, label: dataLabel(d.label) }));
 }
 
 /** Branche la météo du ciel (`OpsCtx.onMeteo`) : chaque axe au choix du lieu se demande à l'auteur, le premier de ses valeurs valant pour
@@ -178,33 +184,33 @@ export function crochetDuCiel(get: Get, set: Set): Required<Pick<OpsCtx, 'onMete
     const { weather } = sea ?? {};
     set({
       meteosDuCiel: [...meteosActives(meteosDuCiel, gameTime), {
-        compagnie, label: nomDeSource(ctx), jusqua: gameTime + minutes, ...(ctx.source?.kind === 'sort' && !entreeDe('spells', ctx.source.id, cat)?.indissipable ? { magique: true as const } : {}), ...(o.temps ? { temps: o.temps.id } : {}), ...(o.meteo ? { meteo: o.meteo } : {}),
+        compagnie, label: nomDeSource(ctx), jusqua: gameTime + minutes, ...(ctx.source?.kind === 'sort' && !entreeDe('spells', ctx.source.id, cat)?.indissipable ? { magique: true as const } : {}), ...(o.meteo ? { meteo: o.meteo } : {}),
         ...(weather && !cielDe(get(), compagnie).some((m) => m.avant) ? { avant: weather } : {}),
       }],
-      ...(travelPlan && sea && weather && o.meteo ? { travelPlan: { ...travelPlan, sea: { ...sea, weather: { ...weather, ...axesImposes(o.meteo) } } } } : {}),
+      ...(travelPlan && sea && weather && o.meteo ? { travelPlan: { ...travelPlan, sea: { ...sea, weather: { ...weather, ...cielPoseEnMer(o.meteo) } } } } : {}),
     });
     return true;
   };
   return { onMeteo };
 }
 
-/** Ce que dit le lieu du groupe à la minute `a` : le temps à terre, le vent en mer, la force du vent qu'on lui connaît (-1, aucune), et la météo du ciel qui les impose. */
-function cielA(s: EtatDeLaMeteo, a: number): { ciel: { temps?: string; vent?: string }; force: number; impose?: MeteoDuCiel } {
-  const duCiel = cielDe({ ...s, gameTime: a }, s.compagnieDuGroupe), sea = s.travelPlan?.sea;
-  const impose = duCiel.filter((m) => (sea ? m.meteo?.vent : m.temps)).pop();
+/** Ce que dit le lieu du groupe à la minute `a`, sous la météo du ciel qui vaut encore : son temps et son vent, la force de ce vent
+ *  (-1, aucune), et la météo du ciel qui les impose. */
+function cielA(s: EtatDeLaMeteo, a: number): { ciel: Pick<Ciel, 'temps' | 'vent'>; force: number; impose?: MeteoDuCiel } {
+  const duCiel = cielDe({ ...s, gameTime: a }, s.compagnieDuGroupe), { travelPlan } = s, sea = travelPlan?.sea;
   const naturel = duCiel.length || !s.meteosDuCiel?.some((m) => m.avant) ? sea?.weather : s.meteosDuCiel.find((m) => m.avant)?.avant;
-  const vent = impose?.meteo?.vent?.id ?? naturel?.vent;
-  return { ciel: sea ? { vent } : { temps: meteoDuLieu({ ...s, gameTime: a }).temps }, force: windForces(catalogueDu(s)).indexOf(vent ?? ''), impose };
+  const { temps, vent } = meteoDuLieu({ ...s, gameTime: a, travelPlan: travelPlan && sea ? { ...travelPlan, sea: { ...sea, weather: naturel } } : travelPlan });
+  const impose = duCiel.filter((m) => (sea ? m.meteo?.vent : m.meteo?.temps ?? m.meteo?.vent)).pop();
+  return { ciel: { ...(temps && { temps }), ...(vent && { vent }) }, force: windForces(catalogueDu(s)).findIndex((f) => f === vent), impose };
 }
 
 /** La tempête qu'il fait où se tient le groupe et celles qui la suivent sous le même Sort, `undefined` : aucune. HEPG 46 l.111 */
 export function tempeteDuLieu(s: EtatDeLaMeteo): Omit<Extract<FaitRevele, { quoi: 'tempete' }>, 'quoi'> | undefined {
   const cat = catalogueDu(s), { ciel, force, impose } = cielA(s, s.gameTime);
-  const forte = ({ temps, vent }: typeof ciel): boolean => !!entreeDe('weatherConditions', temps, cat)?.tempete || !!meteoDeMer(cat).vents.find((v) => v.id === vent)?.tempete;
-  if (!forte(ciel)) return undefined;
+  if (!tempeteDuCiel(ciel, cat)) return undefined;
   if (!impose) return { ...ciel, jusquA: (dayIndex(s.gameTime) + 1) * MINUTES_PER_DAY };
   const suite = cielA(s, impose.jusqua);
-  const evolution = !forte(suite.ciel) || suite.force < force ? 'faiblit' as const : suite.force > force ? 'forcit' as const : undefined;
+  const evolution = !tempeteDuCiel(suite.ciel, cat) || suite.force < force ? 'faiblit' as const : suite.force > force ? 'forcit' as const : undefined;
   return { ...ciel, jusquA: impose.jusqua, ...(evolution ? { evolution } : {}), ...(impose.magique ? { magique: true as const } : {}) };
 }
 
@@ -226,6 +232,6 @@ export function rendreLeCiel(get: Get, set: Set): void {
   set({
     meteosDuCiel: restent.map((m) => (m === duGroupe[0] && avant ? { ...m, avant } : m)),
     ...(avant && travelPlan && sea?.weather
-      ? { travelPlan: { ...travelPlan, sea: { ...sea, weather: duGroupe.reduce((w, m) => ({ ...w, ...(m.meteo ? axesImposes(m.meteo) : {}) }), avant) } } } : {}),
+      ? { travelPlan: { ...travelPlan, sea: { ...sea, weather: duGroupe.reduce((w, m) => ({ ...w, ...(m.meteo ? cielPoseEnMer(m.meteo) : {}) }), avant) } } } : {}),
   });
 }

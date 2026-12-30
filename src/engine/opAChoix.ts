@@ -91,7 +91,7 @@ export function resoudreLeChoixDOp(o: OpAChoix, cle: string, cat: Catalogue = ca
   if (o.op === 'push') return cle === SUR_PLACE ? { ...o, metres: 0, direction: undefined } : { ...o, direction: cle as Dir8 };
   if (o.op === 'meteoImposee') {
     const [axe, ...auChoix] = o.auChoix;
-    return { ...o, ...(axe === 'temps' ? { temps: { id: cle as Id<'weatherCondition'> } } : { meteo: { ...o.meteo, [axe]: { id: cle } } }), auChoix: auChoix.length ? auChoix : undefined };
+    return { ...o, meteo: { ...o.meteo, [axe]: { id: cle } }, auChoix: auChoix.length ? auChoix : undefined };
   }
   if (o.op === 'grantPsychTrait') return octroiTranche(o, cle, cat);
   if (o.op === 'aura') return { ...o, passive: o.passive.map((p) => (p.op === 'grantPsychTrait' && p.auChoix ? octroiTranche(p, cle, cat) as typeof p : p)) };

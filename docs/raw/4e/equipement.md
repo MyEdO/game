@@ -1960,14 +1960,14 @@ Les **Traits** sont intégrés à la construction initiale et, contrairement aux
 
 #### Améliorer › Le vent avec un clinfoc
 
-| À la voile | Vent arrière | Vent de côté | Vent de face |
-|---|---|---|---|
-| Calme plat | Encalminé | Encalminé | Encalminé |
-| Légère brise | +10 % | – | −10 % |
-| Brise fraîche | +25 % | virer de bord : +25 % | −25 % |
-| Modéré | +25 % | virer de bord : +25 % | −50 % |
-| Violent | +50 % | affaler les voiles | affaler les voiles |
-| Tempête | affaler les voiles | affaler les voiles | affaler les voiles |
+| Force du vent | Effet du vent avec un clinfoc |
+|---|---|
+| Calme plat | = |
+| Légère brise | = |
+| Brise fraîche | = |
+| Vent modéré | = |
+| Vent violent | = |
+| Violente tempête | = |
 
 (MDG 56 l.63-71)
 

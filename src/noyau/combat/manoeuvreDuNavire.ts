@@ -64,7 +64,7 @@ function etapeDuBateau(get: Get, ship: Combatant, actif: Combatant): BuiltCascad
   const { combatants, crewActed } = garanti(battle, ship.id, 'combat de la manœuvre');
   const titulaires = titulairesDuTestDEquipage(get, ship, combatants, 'manoeuvre');
   const { rows, meta } = rangeesDEquipage(get, ship, {
-    type: 'manoeuvre', titulaires, aBord: combatants, avaries: ship, pont: (marin) => marin.envPrecipitation,
+    type: 'manoeuvre', titulaires, aBord: combatants, avaries: ship, ciel: (marin) => marin.ciel,
     difficulte: (marin) => difficulteDuRole(!!crewActed?.[ship.id]?.includes(marin.id)), surLaBarre: lignesDeLaBarre(ship, catalogue),
   });
   return buildBand(get, {

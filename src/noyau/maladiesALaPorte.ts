@@ -3,6 +3,7 @@
  * (`engine/disease.TempsDu`), l'épreuve que certaines maladies tirent avant leur Test, et le d100 d'un vivre qui lasse.
  * LDB 20 l.10-14, l.194 ; EDOC 052 l.45 ; Lustria 79 l.111-126 ; SYL 16 l.72 ; #6539
  */
+import type { Ciel } from '../engine/ciel';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -28,8 +29,7 @@ import { hebergerLePnjGarde } from './combatPlacement';
 import { touchActors } from './combatOrParty';
 import { ligneDeContraction } from './contraction';
 import { etapeDuDestin, payerLeDestin } from './integrite';
-import { tempsSubiPar } from './meteoDuLieu';
-import type { Weather } from '../engine/travelStages';
+import { cielSubiPar } from './meteoDuLieu';
 import { incubationPendantLeVoyage } from './expositionAMaladie';
 import type { Get, Set } from './flowTypes';
 import { nightBands } from './nightBands';
@@ -175,16 +175,16 @@ export const bandeDeContraction = (
   stake: combatStakeRef('combat-fin-maladie', { entryId: disease }, cat),
 });
 
-/** Le porteur `h` d'une rangée de Contraction de `disease`, à son `sujet`, transmise par `transmetteur`, sous le temps `temps`
- *  qu'il subit. */
-export const porteurDeContraction = (h: Combatant, disease: string, temps: Weather | undefined, sujet: SujetContextualise, cat: Catalogue, transmetteur?: TransmetteurDeMaladie): BandPorteur =>
-  ({ actor: h, ligne: ligneDeContraction(h, disease, temps, cat, sujet, transmetteur), menace: 'maladie' });
+/** Le porteur `h` d'une rangée de Contraction de `disease`, à son `sujet`, transmise par `transmetteur`, sous le `ciel` qu'il
+ *  subit. */
+export const porteurDeContraction = (h: Combatant, disease: string, ciel: Ciel | undefined, sujet: SujetContextualise, cat: Catalogue, transmetteur?: TransmetteurDeMaladie): BandPorteur =>
+  ({ actor: h, ligne: ligneDeContraction(h, disease, ciel, cat, sujet, transmetteur), menace: 'maladie' });
 
 /** Le Test de Contraction qu'impose l'épreuve de `step`, tombée à `total`. Lustria 79 l.111-126 */
 function contractionTiree(get: Get, set: Set, step: CascadeStep, maladieId: string, total: number, hero: Combatant | undefined): BuiltCascadeStep | undefined {
   const { catalogue: cat } = get();
   const { sujet, difficulty } = epreuveAuDe(maladieId, total, cat);
-  const porteur = step.worldOwner ? equipageCollectif(get, set)?.contraction(maladieId, sujet) : hero && porteurDeContraction(hero, maladieId, tempsSubiPar(get(), hero.id), sujet, cat);
+  const porteur = step.worldOwner ? equipageCollectif(get, set)?.contraction(maladieId, sujet) : hero && porteurDeContraction(hero, maladieId, cielSubiPar(get(), hero.id), sujet, cat);
   return porteur && buildBand(get, bandeDeContraction(
     `contraction-${step.id}`, step.worldOwner ? 'maladieDeLEquipage' : 'maladieDeFinDeCombat', garanti(step.label, step.id, 'libellé de l’épreuve'),
     { disease: maladieId, difficulty: easeDifficulty(difficulty, Number(step.meta?.crans ?? 0)), entry: 'contagion', instant: !!step.meta?.instant }, [porteur], cat,

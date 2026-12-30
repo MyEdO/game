@@ -119,8 +119,6 @@ export type RuleId =
   | 'propriete-inconnue'
   /** Modificateurs d'exposition aux maladies transmises par l'eau (`MSRC 53-56`). */
   | 'exposition-hydrique'
-  /** Précipitations de la Mer des Griffes, qui modulent les Tests en mer (`MDG 63`). */
-  | 'meteo-maritime'
   | 'navigation-maritime'
   | 'echouer-en-mer'
   | 'salissures-navire'
@@ -318,7 +316,6 @@ export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CibleEnVue> = gele
   'plan-de-l-invention': { category: 'activities', id: 'invention-5e' },
   'propriete-inconnue': { category: 'activities', id: 'identify' },
   'exposition-hydrique': { category: 'regles', id: 'exposition-hydrique' },
-  'meteo-maritime': { category: 'seaWeather', id: 'sea-weather' },
   'navigation-maritime': { category: 'seaNavigation', id: 'sea-navigation' },
   'echouer-en-mer': { category: 'seaPerils', id: 'sea-perils' },
   'salissures-navire': { category: 'regles', id: 'salissures-navire' },

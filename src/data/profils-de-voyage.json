@@ -179,7 +179,8 @@
       "printemps",
       "ete",
       "automne",
-      "hiver"
+      "hiver",
+      "mer-des-griffes"
     ],
     "decalageDeLatitude": true,
     "tablesDEtape": [

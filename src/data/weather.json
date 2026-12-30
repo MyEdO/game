@@ -26,35 +26,35 @@
         {
           "min": 1,
           "max": 10,
-          "weather": {
+          "temps": {
             "id": "sec"
           }
         },
         {
           "min": 11,
           "max": 30,
-          "weather": {
+          "temps": {
             "id": "beau"
           }
         },
         {
           "min": 31,
           "max": 90,
-          "weather": {
+          "temps": {
             "id": "pluie"
           }
         },
         {
           "min": 91,
           "max": 95,
-          "weather": {
+          "temps": {
             "id": "pluie-diluvienne"
           }
         },
         {
           "min": 96,
           "max": null,
-          "weather": {
+          "temps": {
             "id": "neige"
           }
         }
@@ -87,28 +87,28 @@
         {
           "min": 1,
           "max": 40,
-          "weather": {
+          "temps": {
             "id": "sec"
           }
         },
         {
           "min": 41,
           "max": 70,
-          "weather": {
+          "temps": {
             "id": "beau"
           }
         },
         {
           "min": 71,
           "max": 95,
-          "weather": {
+          "temps": {
             "id": "pluie"
           }
         },
         {
           "min": 96,
           "max": null,
-          "weather": {
+          "temps": {
             "id": "pluie-diluvienne"
           }
         }
@@ -141,35 +141,35 @@
         {
           "min": 1,
           "max": 30,
-          "weather": {
+          "temps": {
             "id": "sec"
           }
         },
         {
           "min": 31,
           "max": 60,
-          "weather": {
+          "temps": {
             "id": "beau"
           }
         },
         {
           "min": 61,
           "max": 90,
-          "weather": {
+          "temps": {
             "id": "pluie"
           }
         },
         {
           "min": 91,
           "max": 98,
-          "weather": {
+          "temps": {
             "id": "pluie-diluvienne"
           }
         },
         {
           "min": 99,
           "max": null,
-          "weather": {
+          "temps": {
             "id": "neige"
           }
         }
@@ -203,35 +203,35 @@
         {
           "min": 1,
           "max": 10,
-          "weather": {
+          "temps": {
             "id": "beau"
           }
         },
         {
           "min": 11,
           "max": 60,
-          "weather": {
+          "temps": {
             "id": "pluie"
           }
         },
         {
           "min": 61,
           "max": 65,
-          "weather": {
+          "temps": {
             "id": "pluie-diluvienne"
           }
         },
         {
           "min": 66,
           "max": 90,
-          "weather": {
+          "temps": {
             "id": "neige"
           }
         },
         {
           "min": 91,
           "max": null,
-          "weather": {
+          "temps": {
             "id": "blizzard"
           }
         }
@@ -264,42 +264,42 @@
         {
           "min": 1,
           "max": 4,
-          "weather": {
+          "temps": {
             "id": "moiteur-etouffante"
           }
         },
         {
           "min": 5,
           "max": 6,
-          "weather": {
+          "temps": {
             "id": "temps-clement"
           }
         },
         {
           "min": 7,
           "max": 7,
-          "weather": {
+          "temps": {
             "id": "vapeurs-persistantes"
           }
         },
         {
           "min": 8,
           "max": 8,
-          "weather": {
+          "temps": {
             "id": "averses"
           }
         },
         {
           "min": 9,
           "max": 9,
-          "weather": {
+          "temps": {
             "id": "pluie-torrentielle"
           }
         },
         {
           "min": 10,
           "max": null,
-          "weather": {
+          "temps": {
             "id": "tempete-tropicale"
           }
         }
@@ -332,42 +332,42 @@
         {
           "min": 1,
           "max": 1,
-          "weather": {
+          "temps": {
             "id": "moiteur-etouffante"
           }
         },
         {
           "min": 2,
           "max": 2,
-          "weather": {
+          "temps": {
             "id": "temps-clement"
           }
         },
         {
           "min": 3,
           "max": 4,
-          "weather": {
+          "temps": {
             "id": "vapeurs-persistantes"
           }
         },
         {
           "min": 5,
           "max": 6,
-          "weather": {
+          "temps": {
             "id": "averses"
           }
         },
         {
           "min": 7,
           "max": 8,
-          "weather": {
+          "temps": {
             "id": "pluie-torrentielle"
           }
         },
         {
           "min": 9,
           "max": null,
-          "weather": {
+          "temps": {
             "id": "tempete-tropicale"
           }
         }
@@ -392,35 +392,35 @@
         {
           "min": 1,
           "max": 2,
-          "weather": {
+          "temps": {
             "id": "tunnel-patrouille"
           }
         },
         {
           "min": 3,
           "max": 4,
-          "weather": {
+          "temps": {
             "id": "tunnel-entretenu"
           }
         },
         {
           "min": 5,
           "max": 6,
-          "weather": {
+          "temps": {
             "id": "tunnel-deserte"
           }
         },
         {
           "min": 7,
           "max": 8,
-          "weather": {
+          "temps": {
             "id": "tunnel-delabre"
           }
         },
         {
           "min": 9,
           "max": null,
-          "weather": {
+          "temps": {
             "id": "tunnel-occupe"
           }
         }
@@ -445,35 +445,35 @@
         {
           "min": 1,
           "max": 1,
-          "weather": {
+          "temps": {
             "id": "tunnel-patrouille"
           }
         },
         {
           "min": 2,
           "max": 3,
-          "weather": {
+          "temps": {
             "id": "tunnel-entretenu"
           }
         },
         {
           "min": 4,
           "max": 5,
-          "weather": {
+          "temps": {
             "id": "tunnel-deserte"
           }
         },
         {
           "min": 6,
           "max": 7,
-          "weather": {
+          "temps": {
             "id": "tunnel-delabre"
           }
         },
         {
           "min": 8,
           "max": null,
-          "weather": {
+          "temps": {
             "id": "tunnel-occupe"
           }
         }
@@ -495,28 +495,28 @@
         {
           "min": 1,
           "max": 1,
-          "weather": {
+          "temps": {
             "id": "tunnel-entretenu"
           }
         },
         {
           "min": 2,
           "max": 4,
-          "weather": {
+          "temps": {
             "id": "tunnel-deserte"
           }
         },
         {
           "min": 5,
           "max": 7,
-          "weather": {
+          "temps": {
             "id": "tunnel-delabre"
           }
         },
         {
           "min": 8,
           "max": null,
-          "weather": {
+          "temps": {
             "id": "tunnel-occupe"
           }
         }
@@ -525,6 +525,196 @@
         "book": "lords-of-stone-and-steel",
         "page": 53,
         "note": "LSS 35 l.17-23"
+      }
+    },
+    {
+      "id": "mer-des-griffes",
+      "label": "Mer des Griffes",
+      "lieu": {
+        "id": "mer"
+      },
+      "die": {
+        "n": 1,
+        "sides": 10
+      },
+      "decalages": {
+        "saison": {
+          "printemps": 2,
+          "ete": 0,
+          "automne": 2,
+          "hiver": 4
+        },
+        "merChaude": {
+          "temperature": -2,
+          "visibilite": -2
+        }
+      },
+      "entries": [
+        {
+          "min": 1,
+          "max": 1,
+          "precipitations": {
+            "id": "aucune"
+          },
+          "temperature": {
+            "id": "caniculaire"
+          },
+          "visibilite": {
+            "id": "degage"
+          },
+          "vent": {
+            "id": "calme-plat"
+          }
+        },
+        {
+          "min": 2,
+          "max": 2,
+          "precipitations": {
+            "id": "aucune"
+          },
+          "temperature": {
+            "id": "chaude"
+          },
+          "visibilite": {
+            "id": "degage"
+          },
+          "vent": {
+            "id": "legere-brise"
+          }
+        },
+        {
+          "min": 3,
+          "max": 4,
+          "precipitations": {
+            "id": "aucune"
+          },
+          "temperature": {
+            "id": "mediane"
+          },
+          "visibilite": {
+            "id": "degage"
+          },
+          "vent": {
+            "id": "brise-fraiche"
+          }
+        },
+        {
+          "min": 5,
+          "max": 6,
+          "precipitations": {
+            "id": "aucune"
+          },
+          "temperature": {
+            "id": "mediane"
+          },
+          "visibilite": {
+            "id": "brume"
+          },
+          "vent": {
+            "id": "vent-modere"
+          }
+        },
+        {
+          "min": 7,
+          "max": 8,
+          "precipitations": {
+            "id": "legeres"
+          },
+          "temperature": {
+            "id": "mediane"
+          },
+          "visibilite": {
+            "id": "brume"
+          },
+          "vent": {
+            "id": "vent-violent"
+          }
+        },
+        {
+          "min": 9,
+          "max": 9,
+          "precipitations": {
+            "id": "legeres"
+          },
+          "temperature": {
+            "id": "froide"
+          },
+          "visibilite": {
+            "id": "brouillard"
+          },
+          "vent": {
+            "id": "violente-tempete"
+          }
+        },
+        {
+          "min": 10,
+          "max": 10,
+          "precipitations": {
+            "id": "abondantes"
+          },
+          "temperature": {
+            "id": "froide"
+          },
+          "visibilite": {
+            "id": "puree-de-pois"
+          },
+          "vent": {
+            "id": "vent-modere"
+          }
+        },
+        {
+          "min": 11,
+          "max": 12,
+          "precipitations": {
+            "id": "tres-abondantes"
+          },
+          "temperature": {
+            "id": "froide"
+          },
+          "visibilite": {
+            "id": "brume"
+          },
+          "vent": {
+            "id": "brise-fraiche"
+          }
+        },
+        {
+          "min": 13,
+          "max": 13,
+          "precipitations": {
+            "id": "abondantes"
+          },
+          "temperature": {
+            "id": "glaciale"
+          },
+          "visibilite": {
+            "id": "brume"
+          },
+          "vent": {
+            "id": "legere-brise"
+          }
+        },
+        {
+          "min": 14,
+          "max": null,
+          "precipitations": {
+            "id": "aucune"
+          },
+          "temperature": {
+            "id": "glaciale"
+          },
+          "visibilite": {
+            "id": "degage"
+          },
+          "vent": {
+            "id": "calme-plat"
+          }
+        }
+      ],
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 106,
+        "note": "MDG 63 l.5-23"
       }
     }
   ],
@@ -593,7 +783,12 @@
       "id": "pluie-diluvienne",
       "label": "Pluie diluvienne",
       "visibiliteM": 5,
-      "physicalTestMod": -10,
+      "mods": [
+        {
+          "physiques": true,
+          "mod": -10
+        }
+      ],
       "powderUseless": true,
       "lightningNervous": true,
       "attaque": {
@@ -900,7 +1095,12 @@
         ]
       },
       "visibiliteM": 5,
-      "physicalTestMod": -10,
+      "mods": [
+        {
+          "physiques": true,
+          "mod": -10
+        }
+      ],
       "powderUseless": true,
       "lightningNervous": true,
       "attaque": {
@@ -1025,7 +1225,12 @@
         ]
       },
       "visibiliteM": 5,
-      "physicalTestMod": -10,
+      "mods": [
+        {
+          "physiques": true,
+          "mod": -10
+        }
+      ],
       "powderUseless": true,
       "lightningNervous": true,
       "attaque": {
@@ -1686,6 +1891,392 @@
         "page": 202,
         "note": "Lustria 83 l.40"
       }
+    }
+  ],
+  "precipitations": [
+    {
+      "id": "aucune",
+      "label": "Aucune",
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 106,
+        "note": "MDG 63 l.28-41, « Navigation maritime » — EFFETS DES PRÉCIPITATIONS"
+      }
+    },
+    {
+      "id": "legeres",
+      "label": "Légères",
+      "mods": [
+        {
+          "skills": [
+            {
+              "id": "athletisme"
+            },
+            {
+              "id": "escalade"
+            },
+            {
+              "id": "projectiles",
+              "spec": "poudre-noire"
+            }
+          ],
+          "mod": -10
+        }
+      ],
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 106,
+        "note": "MDG 63 l.28-41, « Navigation maritime » — EFFETS DES PRÉCIPITATIONS"
+      }
+    },
+    {
+      "id": "abondantes",
+      "label": "Abondantes",
+      "mods": [
+        {
+          "skills": [
+            {
+              "id": "athletisme"
+            },
+            {
+              "id": "escalade"
+            },
+            {
+              "id": "projectiles",
+              "spec": "poudre-noire"
+            }
+          ],
+          "mod": -20
+        },
+        {
+          "skills": [
+            {
+              "id": "commandement"
+            },
+            {
+              "id": "orientation"
+            },
+            {
+              "id": "perception"
+            },
+            {
+              "id": "ramer"
+            },
+            {
+              "id": "voile"
+            }
+          ],
+          "mod": -10
+        }
+      ],
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 106,
+        "note": "MDG 63 l.28-41, « Navigation maritime » — EFFETS DES PRÉCIPITATIONS"
+      }
+    },
+    {
+      "id": "tres-abondantes",
+      "label": "Très abondantes",
+      "mods": [
+        {
+          "skills": [
+            {
+              "id": "athletisme"
+            },
+            {
+              "id": "escalade"
+            },
+            {
+              "id": "projectiles",
+              "spec": "poudre-noire"
+            }
+          ],
+          "mod": -30
+        },
+        {
+          "skills": [
+            {
+              "id": "commandement"
+            },
+            {
+              "id": "orientation"
+            },
+            {
+              "id": "perception"
+            },
+            {
+              "id": "ramer"
+            },
+            {
+              "id": "voile"
+            }
+          ],
+          "mod": -20
+        },
+        {
+          "mod": -10
+        }
+      ],
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 106,
+        "note": "MDG 63 l.28-41, « Navigation maritime » — EFFETS DES PRÉCIPITATIONS"
+      }
+    }
+  ],
+  "visibilites": [
+    {
+      "id": "degage",
+      "label": "Dégagé",
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 106,
+        "note": "MDG 63 l.67-83, « Navigation maritime » — Visibilité"
+      }
+    },
+    {
+      "id": "brume",
+      "label": "Brume",
+      "drPenalty": -1,
+      "beyondM": 20,
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 106,
+        "note": "MDG 63 l.67-83, « Navigation maritime » — Visibilité"
+      }
+    },
+    {
+      "id": "brouillard",
+      "label": "Brouillard",
+      "drPenalty": -2,
+      "beyondM": 10,
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 106,
+        "note": "MDG 63 l.67-83, « Navigation maritime » — Visibilité"
+      }
+    },
+    {
+      "id": "puree-de-pois",
+      "label": "Purée de pois",
+      "drPenalty": -3,
+      "beyondM": 5,
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 106,
+        "note": "MDG 63 l.67-83, « Navigation maritime » — Visibilité"
+      }
+    }
+  ],
+  "vents": [
+    {
+      "id": "calme-plat",
+      "label": "Calme plat",
+      "effet": {
+        "arriere": {
+          "encalmine": true
+        },
+        "lateral": {
+          "encalmine": true
+        },
+        "face": {
+          "encalmine": true
+        }
+      },
+      "effetClinfoc": {
+        "arriere": {
+          "encalmine": true
+        },
+        "lateral": {
+          "encalmine": true
+        },
+        "face": {
+          "encalmine": true
+        }
+      },
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 107,
+        "note": "MDG 63 l.85-87, « Navigation maritime » — Vents, EFFET DU VENT (l.112-122) ; MDG 56 l.61-69, « Navires et construction navale » — EFFET DU VENT (CLINFOC)"
+      }
+    },
+    {
+      "id": "legere-brise",
+      "label": "Légère brise",
+      "effet": {
+        "arriere": {
+          "pctSail": 0,
+          "pctOther": 0
+        },
+        "lateral": {
+          "pctSail": 0,
+          "pctOther": 0
+        },
+        "face": {
+          "pctSail": -10,
+          "pctOther": 0
+        }
+      },
+      "effetClinfoc": {
+        "arriere": {
+          "pctSail": 10
+        },
+        "lateral": {
+          "pctSail": 0
+        },
+        "face": {
+          "pctSail": -10
+        }
+      },
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 107,
+        "note": "MDG 63 l.85-87, « Navigation maritime » — Vents, EFFET DU VENT (l.112-122) ; MDG 56 l.61-69, « Navires et construction navale » — EFFET DU VENT (CLINFOC)"
+      }
+    },
+    {
+      "id": "brise-fraiche",
+      "label": "Brise fraîche",
+      "effet": {
+        "arriere": {
+          "pctSail": 10,
+          "pctOther": 0
+        },
+        "lateral": {
+          "virement": true,
+          "pctSail": 10,
+          "pctOther": 0
+        },
+        "face": {
+          "pctSail": -25,
+          "pctOther": 0
+        }
+      },
+      "effetClinfoc": {
+        "arriere": {
+          "pctSail": 25
+        },
+        "lateral": {
+          "virement": true,
+          "pctSail": 25
+        },
+        "face": {
+          "pctSail": -25
+        }
+      },
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 107,
+        "note": "MDG 63 l.85-87, « Navigation maritime » — Vents, EFFET DU VENT (l.112-122) ; MDG 56 l.61-69, « Navires et construction navale » — EFFET DU VENT (CLINFOC)"
+      }
+    },
+    {
+      "id": "vent-modere",
+      "label": "Vent modéré",
+      "effet": {
+        "arriere": {
+          "pctSail": 25,
+          "pctOther": 0
+        },
+        "lateral": {
+          "virement": true,
+          "pctSail": 25,
+          "pctOther": 0
+        },
+        "face": {
+          "pctSail": -50,
+          "pctOther": -10
+        }
+      },
+      "effetClinfoc": {
+        "arriere": {
+          "pctSail": 25
+        },
+        "lateral": {
+          "virement": true,
+          "pctSail": 25
+        },
+        "face": {
+          "pctSail": -50
+        }
+      },
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 107,
+        "note": "MDG 63 l.85-87, « Navigation maritime » — Vents, EFFET DU VENT (l.112-122) ; MDG 56 l.61-69, « Navires et construction navale » — EFFET DU VENT (CLINFOC)"
+      },
+      "tempete": true
+    },
+    {
+      "id": "vent-violent",
+      "label": "Vent violent",
+      "effet": {
+        "arriere": {
+          "pctSail": 25,
+          "pctOther": 10
+        },
+        "lateral": {
+          "affaler": true,
+          "pctOther": -5
+        },
+        "face": {
+          "affaler": true,
+          "pctOther": -25
+        }
+      },
+      "effetClinfoc": {
+        "arriere": {
+          "pctSail": 50
+        },
+        "lateral": {
+          "affaler": true
+        },
+        "face": {
+          "affaler": true
+        }
+      },
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 107,
+        "note": "MDG 63 l.85-87, « Navigation maritime » — Vents, EFFET DU VENT (l.112-122) ; MDG 56 l.61-69, « Navires et construction navale » — EFFET DU VENT (CLINFOC)"
+      },
+      "tempete": true
+    },
+    {
+      "id": "violente-tempete",
+      "label": "Violente tempête",
+      "effet": {
+        "arriere": {
+          "affaler": true
+        },
+        "lateral": {
+          "affaler": true
+        },
+        "face": {
+          "affaler": true
+        }
+      },
+      "effetClinfoc": {
+        "arriere": {
+          "affaler": true
+        },
+        "lateral": {
+          "affaler": true
+        },
+        "face": {
+          "affaler": true
+        }
+      },
+      "attaque": {
+        "id": "climat-extreme"
+      },
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 107,
+        "note": "MDG 63 l.85-87, « Navigation maritime » — Vents, EFFET DU VENT (l.112-122) ; MDG 56 l.61-69, « Navires et construction navale » — EFFET DU VENT (CLINFOC)"
+      },
+      "tempete": true
     }
   ]
 }

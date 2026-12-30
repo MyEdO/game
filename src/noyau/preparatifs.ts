@@ -4,6 +4,7 @@
  * réservées à qui tient un objet. Une route, un temps, une Activité ou un objet neuf y entre par sa donnée.
  * LDB 18 l.324-336 ; EDOC 050 l.9, EDOC 052 l.9-43, EDOC 053 l.5, l.37 ; CRB 100 l.46 ; Lustria 83 l.17
  */
+import { degreDuCiel } from '../engine/ciel';
 import { activitesDeVoyage, refusCandidatActivite } from '../engine/activities';
 import { itemCapability, type CapaciteDObjet } from '../engine/capabilities';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -13,14 +14,15 @@ import { BANDAGES } from '../engine/healing';
 import { plaiesOuvertesActives } from '../engine/plaiesOuvertes';
 import { manquesDeVivres, rationsPour } from '../engine/provisions';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
-import { temperatureDef, weatherCondition, type ProfilDeVoyage, type SaisonDeMeteo } from '../engine/travelStages';
+import { type ProfilDeVoyage, type SaisonDeMeteo } from '../engine/travelStages';
 import type { Combatant, Difficulty } from '../engine/types';
 import { collectionDuCatalogue, ouvertParSaRegle, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
 import { joursANourrir, marcheursDe } from './voyageursDuTrajet';
 import type { VoyageursDuTrajet } from './compagnies';
-import { lignee, profilDeVoyageDeLaRoute, regionDe, routeSansEtape, saisonDeLaRoute, type MapRoute } from './worldMap';
+import { lignee, profilDeVoyageDeLaRoute, regionDe, routeSansEtape, type MapRoute } from './worldMap';
+import { saisonDeLaRoute } from './meteoDeLaRoute';
 
 /** Un tronçon du trajet : sa route, les jours qu'elle prend et ses Étapes. */
 export interface Troncon { route: MapRoute; jours: number; etapes?: number }
@@ -118,9 +120,10 @@ function pansements(voyageurs: readonly Combatant[], jours: number, cat: Catalog
  *  compte (`equipement`), et sous `nuits`, des nuits en route, l'abri du camp et le couchage d'une température froide.
  *  EDOC 052 l.9-43 ; LDB 09 l.552 ; CRB 100 l.46 */
 function contreLeTemps(voyageurs: readonly Combatant[], saisons: readonly SaisonDeMeteo[], nuits: boolean, cat: Catalogue): Preparatif[] {
-  const temperatures = saisons.flatMap(({ entries }) => entries).flatMap(({ weather }) => {
-    const { temperature } = weatherCondition(weather.id, cat);
-    const def = temperature && temperatureDef(temperature.id, cat);
+  const temperatures = saisons.flatMap(({ entries }) => entries).flatMap(({ temps }) => {
+    if (!temps) return [];
+    const { temperature } = degreDuCiel('temps', temps.id, cat);
+    const def = temperature && degreDuCiel('temperature', temperature.id, cat);
     return def && ouvertParSaRegle(def, cat) ? [def] : [];
   });
   const capacites = [...new Set(temperatures.flatMap((d) => d.equipement?.capabilities ?? []))];

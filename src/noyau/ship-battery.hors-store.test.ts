@@ -1,3 +1,4 @@
+import type { Id } from '../data/schemas/grammaire/ref';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { nomDe } from '../engine/nom';
@@ -163,7 +164,7 @@ const sailor = (id: string): Combatant =>
 const crewedHull = (crewIds: string[]): Combatant => ({ ...enemyHull(), crewIds } as Combatant);
 
 describe('Visibilité maritime de la bordée jouée (MDG 63 l.74-83 ; MDG 73 l.73)', () => {
-  const jouer = (distance: number, visibilite: string, mode: 'joueur' | 'ia') => {
+  const jouer = (distance: number, visibilite: Id<'visibilite'>, mode: 'joueur' | 'ia') => {
     banc.abandonner();
     seedBattleRng(7);
     const cible = enemyHull({ x: 5 + distance, y: 5 });

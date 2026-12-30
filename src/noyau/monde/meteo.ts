@@ -1,7 +1,7 @@
 /**
  * LA MÉTÉO À L'ÉCRAN (#3625) : la porte unique de ce que la météo du lieu montre (`fxDuLieu`) et ce que chaque regard
  * en montre (`meteoDuRegard`), que tout hôte du noyau pose tel quel. Densité, chute, vent, taille, teinte, plafond et
- * nappes viennent de la donnée (`ambiance.json › iso.weather` par temps, `iso.visibilite` par palier de visibilité) ;
+ * nappes viennent de la donnée (`ambiance.json › iso.weather` par temps, `iso.precipitations` par degré de précipitations, `iso.visibilite` par palier de visibilité) ;
  * aucun temps ni palier n'est nommé ici. Repère des builders :
  * X = est, Y = haut, Z = sud, en mètres, la case centrée sur l'entier.
  */
@@ -23,7 +23,7 @@ type WeatherPrecipDef = NonNullable<WeatherFxDef['precip']>;
 /** Plafond du nombre de particules d'une scène : au-delà de quelques milliers, la pluie est déjà un rideau plein. */
 export const MAX_PRECIP = 4000;
 
-/** Ce que la météo du lieu montre : le rendu de son temps et celui de sa visibilité, chacun `null` sans entrée au
+/** Ce que la météo du lieu montre : le rendu de son temps, sinon de ses précipitations, et celui de sa visibilité, chacun `null` sans entrée au
  *  catalogue. */
 export interface FxDuLieu {
   temps: WeatherFxDef | null;
@@ -34,9 +34,10 @@ export interface FxDuLieu {
  *  intérieur). */
 export function fxDuLieu(meteo: MeteoDuLieu, cat: Catalogue = catalogueDuProcessus()): FxDuLieu {
   const parTemps: Partial<Record<string, WeatherFxDef>> | undefined = cat['ambiance.json']?.iso.weather;
+  const parPrecipitations: Partial<Record<string, WeatherFxDef>> | undefined = cat['ambiance.json']?.iso.precipitations;
   const parVisibilite: Partial<Record<string, VisibiliteFxDef>> | undefined = cat['ambiance.json']?.iso.visibilite;
   return {
-    temps: (meteo.temps && parTemps?.[meteo.temps]) || null,
+    temps: (meteo.temps ? parTemps?.[meteo.temps] : meteo.precipitations && parPrecipitations?.[meteo.precipitations]) || null,
     visibilite: (meteo.visibilite && parVisibilite?.[meteo.visibilite]) || null,
   };
 }

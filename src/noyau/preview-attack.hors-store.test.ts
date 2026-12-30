@@ -1,3 +1,4 @@
+import type { Id } from '../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
@@ -592,7 +593,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
     banc.setState({
       // Blizzard : le temps du lieu pose sa règle d'attaque (LDB 14 l.76) dans l'`env` — c'est
       // EXACTEMENT ce que la re-dérivation ne reçoit plus. Sans elle, la fixture ne discrimine rien.
-      mode: 'battle', scene: { ...scene(), weather: { id: 'blizzard' } }, party: [a], gameTime: 12 * 60,
+      mode: 'battle', scene: { ...scene(), meteo: { temps: { id: 'blizzard' } } }, party: [a], gameTime: 12 * 60,
       battle: { combatants: [a, b], order: [a.id, b.id], baseOrder: [a.id, b.id], turn: 0, round: 1, movementUsed: 0, acted: false, log: [], over: null, action: null, selectedSpellId: null, reachable: new Map() },
       net: { mode: 'local', mySeat: 0, gmSeat: 0, ownership: {} },
     } as never);
@@ -839,7 +840,7 @@ describe('ATTAQUE NATURELLE : le gel du jet ne la transforme pas en arme tenue (
 
 describe('Visibilité maritime du tir joué (MDG 63 l.74-83)', () => {
   const arc = { label: 'Arc', type: 'distance', subType: 'arc', damage: { plusBF: false, flat: 6 }, range: 20, qualities: [], uid: 'arc-mer' } as const;
-  const plan = (visibilite: string) => ({ sea: { weather: { precipitations: 'aucune', visibilite } } }) as TravelPlan;
+  const plan = (visibilite: Id<'visibilite'>) => ({ sea: { weather: { precipitations: 'aucune', visibilite } } }) as TravelPlan;
   const ouvrir = (distance: number, travelPlan: TravelPlan | null, geste: 'tir' | 'melee' | 'pilonnage' = 'tir', metresParCase = 1) => {
     banc.abandonner();
     const a = combatant({

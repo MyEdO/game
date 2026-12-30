@@ -3,6 +3,7 @@
  * décomposée en base NUE et composantes NOMMÉES, la cible écrêtée — avec ses types et ses aides. Module FEUILLE : il ne
  * lit que le moteur, sans aucun flux ; `rollSeam` (les étapes et les cascades) et les flux le composent.
  */
+import { type Ciel, lignesDuCiel } from '../engine/ciel';
 import {
   DIFFICULTY_NAMES,
   modificateurDeDifficulte,
@@ -18,9 +19,6 @@ import type { PairedSense } from '../engine/ops/contexte';
 import type { ModLine } from '../engine/combat';
 import { combatBaseValue, combatValueModParts, conditionModLines, combatCharKey, combineMods, composeDifficulty } from '../engine/combat';
 import { volatileCharLines } from '../engine/characteristics';
-import { precipitationTestMods } from '../engine/seaWeather';
-import { weatherTestMods } from '../engine/weatherTestMod';
-import type { Weather } from '../engine/travelStages';
 import {
   effectiveSkillCharKey,
   rawCombatTestBase,
@@ -124,13 +122,9 @@ interface RollLineBase {
   /** Les Conditions des lignes « Tests » de Talent, jugées sur la partie (`conditionsTenues`) : celui qui monte la ligne
    *  et tient l'état la passe, sans quoi une source à Condition ne se voit qu'au dé. CRB 021 l.340 */
   whenHolds?: JugeDesConditions;
-  /** Le Test est celui d'un Personnage SUR LE PONT d'un navire, sous ces Précipitations (MDG 63 l.26) :
-   *  le monteur en tire la ligne « Météo : … », keyée par la Compétence du Test (`test.skill`/`test.spec`),
-   *  SEUL lecteur des Précipitations hors du moteur de combat. Absent ou `undefined` : rien sur le pont. */
-  pont?: string;
-  /** Le temps que subit le lieu du Test (`meteoDuLieu`) : le monteur en tire la ligne « Météo : … » d'un Test physique
-   *  (`weatherTestMods`). EDOC 052 l.35 ; Lustria 83 l.56 */
-  temps?: Weather;
+  /** Le ciel que subit le testeur (`cielSubiPar`) : le monteur en tire les lignes « Météo : … » (`lignesDuCiel`). EDOC 052 l.35 ;
+   *  MDG 63 l.26 ; Lustria 83 l.56 */
+  ciel?: Ciel;
   /** LIGNE NON TENTABLE (`peutTenter` faux, LDB 09 l.30 ; #2588 Q1) : le refus NOMMÉ du porteur. Le
    *  monteur (`rollStep`) rend alors la ligne RÉSOLUE — `ECHEC_SANS_JET`, aucun dé — avec ce refus. */
   refus?: RefusNonTentable;
@@ -347,12 +341,10 @@ export function rollLine(declaree: RollLineSpec, cat: Catalogue = catalogueDuPro
       + `(${t.skill?.id ?? t.characteristic ?? spec.combat?.kind ?? '?'} ${spec.actor ? `de « ${spec.actor.label} »` : 'sans acteur'}) + ses composantes + ${fusedSum} déclaré(s) `
       + '— une poche est mal remplie (modificateur non fondu, ou fondu ET redéclaré). La base affichée serait FAUSSE.');
   }
-  // Canal COMBAT : la valeur dérive du moteur, qui lit déjà `Combatant.envPrecipitation` (`engine/combat.ts`).
-  if (spec.combat && spec.temps) throw new Error('rollLine : `temps` sur un canal de combat — le moteur de combat lit `Combatant.envWeather`, la ligne serait comptée deux fois.');
-  if (spec.combat && spec.pont) throw new Error('rollLine : `pont` sur un canal de combat — le moteur de combat lit `Combatant.envPrecipitation`, la ligne serait comptée deux fois.');
+  if (spec.combat && spec.ciel) throw new Error('rollLine : `ciel` sur un canal de combat — le moteur de combat lit `Combatant.ciel`, la ligne serait comptée deux fois.');
   const duTesteur = spec.actor && lignesDuTesteur(spec.actor, t, spec.difficulty, cat);
-  const circonstances = [...(spec.surLaCible ?? []), ...precipitationTestMods(spec.pont, t.skill, cat),
-    ...weatherTestMods(spec.temps, spec.actor && (t.skill || t.characteristic) ? effectiveSkillCharKey(spec.actor, t, undefined, cat) : null, cat),
+  const circonstances = [...(spec.surLaCible ?? []),
+    ...lignesDuCiel(spec.ciel, { ck: spec.actor && (t.skill || t.characteristic) ? effectiveSkillCharKey(spec.actor, t, undefined, cat) : null, skill: t.skill }, cat),
     ...(duTesteur?.mods ?? [])];
   const ameliorations = imposee ? [...split.mods, ...dansLaValeur, ...circonstances].reduce((s, m) => s + Math.max(0, m.value), 0) : 0;
   const surLaCible: ModLine[] = imposee && ameliorations ? [...circonstances, { label: tr('ligne.sansAmelioration', { source: imposee.source.label }), value: -ameliorations, famille: 'jet', ref: imposee.source.ref }] : circonstances;

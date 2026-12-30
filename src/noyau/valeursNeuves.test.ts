@@ -109,17 +109,9 @@ const CAT = catalogueDeTest({
   'sea-navigation.json': {
     ...NAVIGATION, longsVoyages: { ...NAVIGATION.longsVoyages, vivresDeCale: [{ id: VIVRE }] },
   },
-  'sea-weather.json': {
-    id: 'meteo-de-l-atelier', type: 'sea-weather', label: 'Météo de l’atelier', source,
-    table: { die: DE, entries: [] },
-    seasonMod: { saisons: { printemps: 0, ete: 0, automne: 0, hiver: 0 }, source },
-    warmSeaMod: 0, precipitations: [], visibilites: [],
+  'weather.json': {
+    id: 'meteo-de-l-atelier', type: 'weather', label: 'Météo de l’atelier', saisons: [], physicalTestChars: [], conditions: [], temperatures: [], precipitations: [], visibilites: [],
     vents: [{ id: 'calme-plat', label: 'Calme du banc', effet: EFFET_DU_VENT, effetClinfoc: EFFET_DU_VENT, source }],
-    windTickThreshold: 1, windTicksPerDay: 1,
-    roseDesVents: { die: DE, entries: [{ min: 1, max: 1, direction: 'dominant', source }] },
-    effetDuVentGreementDelta: { arriere: 0, lateral: 0, face: 0 },
-    affaler: { difficulty: 'intermediaire', failCritLocation: { id: 'coque' }, driftPctOfSpeed: 0 },
-    encalmine: { currentM: 0, towEmbarcation: { id: 'embarcation-de-bord' }, towPropulsion: { id: 'avirons' }, towM: 0, towManDR: 0 },
   },
   'sea-perils.json': {
     id: 'perils-de-l-atelier', type: 'sea-perils', label: 'Périls de l’atelier',

@@ -272,7 +272,7 @@ describe('validateScene — une écriture rend les avertissements d’une valida
     ['retirer l’entité', (s) => deleteSel(s, { type: 'entity', id: 'pnj-sonde' }, CAT)],
     ['renommer la scène', (s) => setSceneLabel(s, `${s.label} (retouchée)`)],
     ['décrire', (s) => setSceneScalaires(s, { desc: 'Une description retouchée.' })],
-    ['changer la météo', (s) => setSceneScalaires(s, { weather: { id: 'pluie' }, visibilite: { id: 'brouillard' } })],
+    ['changer la météo', (s) => setSceneScalaires(s, { meteo: { temps: { id: 'pluie' }, visibilite: { id: 'brouillard' } } })],
     ['poser un drapeau', (s) => setSceneFlags(s, { sonde: true })],
   ];
 

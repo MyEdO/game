@@ -5,6 +5,7 @@
  * journée déjà close en route (`TravelPlan.log`), le plan de la carte vu du départ, mis en page sur les deux bouts du trajet (`planDepuis`), et la cadence
  * qu'il joue (`traverseeCommandee`), avec le geste de chaque cadence là où elle a un effet (`cadenceAUnEffet`). Lecteur PUR, lu par la projection des hôtes (`hote/projection.ts`).
  */
+import { degreDuCiel } from '../engine/ciel';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -17,7 +18,7 @@ import { cadreDe, placeById, profilDeVoyageDeLaRoute, routeEnMer } from './world
 import { ECRAN_DE_LA_CARTE_DU_VOYAGE, planDepuis, type PlanMisEnPage } from './carteEnVue';
 import { activeDayWeather } from './meteoDuLieu';
 import { distanceDeRoute, type Distance } from '../engine/travel';
-import { weatherCondition, type Weather } from '../engine/travelStages';
+import { type Weather } from '../engine/travelStages';
 import type { DeDeTable } from '../engine/tables';
 import type { CodexTarget } from '../engine/ruleRefs';
 import { SEA_BOARD_EVENT_TABLE } from './voyageEnMer/tirages';
@@ -57,7 +58,7 @@ export interface JourneeEnVue {
 export function journeeEnVue(d: TravelRecapDay, cat: Catalogue): JourneeEnVue {
   return {
     depuis: d.kmFrom, jusqua: d.kmTo, heures: d.hours,
-    meteo: d.weather ? { id: d.weather.id, nom: weatherCondition(d.weather.id).label } : null,
+    meteo: d.weather ? { id: d.weather.id, nom: degreDuCiel('temps', d.weather.id).label } : null,
     lignes: d.lines, evenements: (d.events ?? []).map((e) => evenementEnVue(e, cat)), entrees: d.entries ?? [],
     mer: d.sea ?? null,
     fleuve: d.river ?? null,
@@ -87,7 +88,7 @@ export function voyageEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, cat = catalog
   const lieu = (id: IdDeLieu) => garanti(placeById(map, id), id, 'lieu du trajet');
   const meteo = activeDayWeather(s);
   const voie = plan.vehicle?.voie ?? premiereVoie(plan.mode, cat) ?? voieSansVehicule(cat)?.id;
-  const temps = meteo && weatherCondition(meteo, cat);
+  const temps = meteo && degreDuCiel('temps', meteo, cat);
   const route = garanti(map.routes.find((r) => r.id === plan.routeId), plan.routeId, 'route du trajet');
   return {
     de: lieu(plan.fromPlaceId).label, vers: lieu(plan.toPlaceId).label,

@@ -21,16 +21,15 @@
  *    le cliquet 3 qui ferme ce trou, pas le type ;
  *  - les résolveurs de donnée encore `string` : `conditionLabel`,
  *    `SPEC_SOURCES[].label` (`data/index.ts`) ;
- *  - la météo du lieu (`meteoDuLieu`, #5493) n'a AUCUNE carte : le libellé d'un temps vit dans
- *    `weather.json` seul, servi par l'unique porte `engine/travelStages.ts::weatherCondition` (#1580),
- *    celui d'une visibilité dans `sea-weather.json`, servi par `engine/seaWeather.ts::visibilityDef`.
+ *  - la météo du lieu (`meteoDuLieu`, #5493) n'a AUCUNE carte : le libellé d'un degré vit dans
+ *    `weather.json` seul, servi par l'unique porte `engine/ciel.ts::degreDuCiel` (#1580, #6655).
  */
 import { describe, it, expect } from 'vitest';
 import { join, relative } from 'node:path';
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 
 /** Un HARNAIS de test — le seul lieu où `fixtureText` est licite (cliquets T4/T5, en bas de fichier). */
-export const estHarnais = (f: string): boolean => /\.test(-d)?\.tsx?$/.test(f);
+export const estHarnais = (f: string): boolean => /\.(?:test(?:-d)?|testkit)\.tsx?$/.test(f);
 
 /** Le chemin de module du minteur de fixture, EXTENSION COMPRISE : `moduleResolution: 'bundler'` accepte
  *  `'./fixtureText'` comme `'./fixtureText.js'` (et `.ts`/`.mjs`/`.cjs`/`.jsx`/`.tsx`) — exiger la quote

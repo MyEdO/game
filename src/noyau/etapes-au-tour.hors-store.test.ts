@@ -11,6 +11,7 @@
  * saison, sous « Attraper froid » ; la table d'Étape du mal, dont la rangée unique tire une fois sur la table des maux,
  * qui donne la maladie de fixture à chaque porteur ; le tour d'une demi-heure, que la marche d'une heure traverse.
  */
+import type { SaisonDeMeteo } from '../engine/travelStages';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import type { Combatant } from '../engine/types';
 import type { Possession } from '../engine/possession';
@@ -101,8 +102,8 @@ poserLeBancDeLExpedition({
   ],
   'maladies.json': [{ id: MALADIE, type: 'maladies', label: 'Maladie d’Étape', source, contractDifficulty: 'intermediaire', incubation: JOURS, duration: JOURS, symptoms: [] }],
 }, { changer: (documents) => {
-  const meteo = documents['weather.json'] as { saisons: readonly object[]; conditions: readonly { id: string }[] };
-  return { ...documents, 'weather.json': { ...meteo, conditions: meteo.conditions.map((c) => (c.id === 'pluie' ? { ...c, consequence: EFFROI } : c)), saisons: meteo.saisons.map((saison) => ({ ...saison, froide: true, entries: [{ min: 1, max: null, weather: { id: 'pluie' } }] })) } };
+  const meteo = documents['weather.json'] as { saisons: readonly SaisonDeMeteo[]; conditions: readonly { id: string }[] };
+  return { ...documents, 'weather.json': { ...meteo, conditions: meteo.conditions.map((c) => (c.id === 'pluie' ? { ...c, consequence: EFFROI } : c)), saisons: meteo.saisons.map((saison) => (saison.entries[0].temps ? { ...saison, froide: true, entries: [{ min: 1, max: null, temps: { id: 'pluie' } }] } : saison)) } };
 } });
 
 /** Le catalogue de la partie `o`. */

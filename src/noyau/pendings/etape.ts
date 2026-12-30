@@ -1,4 +1,5 @@
 import type { CodexTarget } from '../../engine/ruleRefs';
+import type { Ciel } from '../../engine/ciel';
 import type { AttaqueDue } from './attaque';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { IdDeCompagnie, IdDeVoie } from '../designations';
@@ -95,6 +96,7 @@ export interface CascadeStepMeta {
     | import('../recolte').Chasse
     | ChuteVolontaire
     | CibleARenommer
+    | Ciel
     | CiblesAcquises
     | import('../../engine/types').TransmetteurDeMaladie | import('../verdictsDInterlude/confirmation').CibleDeDressage
     | Cloture[]
@@ -222,6 +224,8 @@ export interface CascadeStepMeta {
   saison?: SaisonDeMeteo['id'];
   /** Le temps de l'Étape dont l'étape joue l'épreuve (`etapeEpreuve`). EDOC 052 l.39 */
   temps?: Weather;
+  /** Le ciel que subissent les testeurs d'une bande d'Exposition en vagues (`nextExposureWave`). MDG 63 l.26 */
+  ciel?: Ciel;
   /** Le facteur environnemental de la bataille que joue l'étape. ADE II 29 l.206-207 */
   alea?: string;
   /** La température (`weather.json › temperatures[]`) qui impose le Test d'Exposition de l'étape, dont un échec joue la

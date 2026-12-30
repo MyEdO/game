@@ -9,7 +9,7 @@ import type { IssueDeTest } from '../engine/issueDeTest';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { applyExposureFailure, exposureFailureRank, type ExposureKind } from '../engine/exposure';
 import { deDExposition } from '../engine/passifsDePrivation';
-import { temperatureDef } from '../engine/travelStages';
+import { degreDuCiel } from '../engine/ciel';
 import { ouvertParSaRegle } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { journaliser } from './combatLog';
@@ -55,7 +55,7 @@ function jouerLEchec(
   const { catalogue, gameTime } = get();
   const { onPerteHorsCoup, martyrDe } = crochetsDeBlessure(get, set);
   const applique = applyExposureFailure(hero, exposureFailureRank(hero, kind), jet, kind, gameTime, catalogue, onPerteHorsCoup, minutesDejaEcoulees, martyrDe(hero)).log;
-  const def = temperature === undefined ? undefined : temperatureDef(temperature, catalogue);
+  const def = temperature === undefined ? undefined : degreDuCiel('temperature', temperature, catalogue);
   if (!def?.consequence || !ouvertParSaRegle(def, catalogue)) return { applique };
   journaliser(get, set, applique, 'information', { actorId: hero.id });
   jouerFlowEntier(runFlow(get, set, def.consequence, dataLabel(def.label), { heroId: hero.id }, issue));

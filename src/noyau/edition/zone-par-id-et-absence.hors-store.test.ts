@@ -18,12 +18,12 @@ const zone = (id: string, x: number) => ({ id, label: id, area: { kind: 'rect' a
 
 describe('écriture d’éditeur — une seule règle d’absence', () => {
   it('vider un champ le retire, le remplir l’écrit, un champ non visé reste', () => {
-    const s = ouverteSur({ ...emptyScene('absence', 4, 4), desc: 'Une cave', weather: { id: 'pluie' } });
+    const s = ouverteSur({ ...emptyScene('absence', 4, 4), desc: 'Une cave', meteo: { temps: { id: 'pluie' } } });
     const videe = sceneEditee(editer(s, { geste: 'scene', patch: { scalaires: { desc: null } } }));
     expect(Object.keys(videe), 'le champ vidé reste au document').not.toContain('desc');
-    expect(videe.weather).toEqual({ id: 'pluie' });
+    expect(videe.meteo).toEqual({ temps: { id: 'pluie' } });
     const remplie = sceneEditee(editer(s, { geste: 'scene', patch: { scalaires: { desc: 'Un grenier' } } }));
-    expect([remplie.desc, remplie.weather]).toEqual(['Un grenier', { id: 'pluie' }]);
+    expect([remplie.desc, remplie.meteo]).toEqual(['Un grenier', { temps: { id: 'pluie' } }]);
   });
 });
 

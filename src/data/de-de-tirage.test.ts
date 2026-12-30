@@ -2,6 +2,7 @@
  * Le DÉ DE TIRAGE d'un document-table (`options.deDeTirage`, `grammaire/document.ts`) : il vit dans le
  * document, et le lecteur le tire de là (`deDeTirageDe`, `src/data/schemas/rangees.ts`). #1667
  */
+import { deDuCiel } from '../engine/ciel';
 import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -12,7 +13,7 @@ import { META_CHARGE, tableTiree } from './schemas/grammaire/document';
 import { deDeTirageDe } from './schemas/rangees';
 import type { DiceSpec } from '../engine/dice';
 import { estObjet } from '../lib/objet.mjs';
-import { weatherDie, type Season } from '../engine/travelStages';
+import { type Season } from '../engine/travelStages';
 import { massBattleHazardsDie, starSubDie, weather } from './index';
 import type * as obsessions from './schemas/defs/personnages/obsessions';
 import type * as miscast from './schemas/defs/magie/miscast';
@@ -170,8 +171,8 @@ const TABLES_NICHEES_LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
   'sea-events.json › fastVoyage': { die: { n: 1, sides: 10 }, ref: 'MDG 78 l.32' },
   'sea-events.json › portEvents': { die: { n: 2, sides: 10 }, ref: 'MDG 79 l.162' },
   'sea-navigation.json › orientation.changementDeCap': { die: { n: 1, sides: 10 }, ref: 'MDG 64 l.22' },
-  'sea-weather.json › roseDesVents': { die: { n: 1, sides: 10 }, ref: 'MDG 63 l.91' },
-  'sea-weather.json › table': { die: { n: 1, sides: 10 }, ref: 'MDG 63 l.11' },
+  'sea-navigation.json › vent.roseDesVents': { die: { n: 1, sides: 10 }, ref: 'MDG 63 l.91' },
+  'weather.json › saisons.mer-des-griffes': { die: { n: 1, sides: 10 }, ref: 'MDG 63 l.11' },
   'water-exposure.json › diseases': { die: { n: 1, sides: 100 }, ref: 'MSRC 54 l.45' },
   'weather.json › saisons.printemps': { die: { n: 1, sides: 100 }, ref: 'EDOC 052 l.7-14' },
   'weather.json › saisons.ete': { die: { n: 1, sides: 100 }, ref: 'EDOC 052 l.7-14' },
@@ -218,7 +219,7 @@ describe('dé de tirage — en donnée, lu par le lecteur (#1667)', () => {
   it('chaque saison de `weather.json` porte le dé imprimé par le livre, lu par le moteur', () => {
     for (const s of weather) {
       const livre = TABLES_NICHEES_LIVRE[`weather.json › saisons.${s.id}`];
-      expect(weatherDie(s.id as Season), `${s.id} (${livre.ref})`).toEqual(livre.die);
+      expect(deDuCiel(s.id as Season), `${s.id} (${livre.ref})`).toEqual(livre.die);
     }
   });
 

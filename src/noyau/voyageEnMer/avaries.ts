@@ -1,3 +1,4 @@
+import { cielSubiPar } from '../meteoDuLieu';
 import { chargeDuNavireDeCampagne } from '../carriers';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -12,7 +13,6 @@ import { composeRollLabel } from '../libellesDeJet';
 import { monoStep } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { t } from '../../i18n';
-import { activeSeaPrecipitation } from './journal';
 
 /** Pénalité du Test de Force de dégagement d'un ÉCHOUAGE (MDG 67 l.9), dérivée au jet de
  *  `strandingPenalty` : Encombrement du navire + de sa cargaison. */
@@ -32,7 +32,7 @@ export function etapeDeDegagement(get: Get): BuiltCascadeStep | undefined {
     id: 'mer-degagement', kind: 'mer-degagement', icon: 'voyage/reparer',
     label: composeRollLabel(undefined, t('sv.degagement'), test, get().catalogue),
     difficulty: 'intermediaire',
-    groupe: { membres: get().party }, test, ligne: { surLaCible: seaStrandingPenalty(get), pont: activeSeaPrecipitation(get) },
+    groupe: { membres: get().party }, test, ligne: { surLaCible: seaStrandingPenalty(get), ciel: (h) => cielSubiPar(get(), h.id) },
     stake: stakeRef('voyage', 'mer-degagement', undefined, get().catalogue),
   }, get().catalogue);
 }

@@ -6,6 +6,7 @@
  *
  * Aucune scène n'est codée « en dur » : la campagne est de la donnée.
  */
+import type { CielEcrit } from '../../data/schemas/grammaire/valeurs/meteo';
 import type { AuthoredShipPoste, NavalTraitRef } from '../../engine/types';
 import type { IntegriteDuLieu } from '../../data/schemas/grammaire/integrite';
 import type { RoleAmbiant, EnvironnementDeScene } from '../../data/schemas/grammaire/valeurs/enums';
@@ -365,10 +366,8 @@ export interface Scene {
   /** Ses milieux, à la place de ceux de son lieu sur la carte (`milieuxDuPorteur`). CRB 115 l.292 */
   milieux?: Id<'milieu'>[];
   provenanceDesMilieux?: z.infer<typeof provenanceDeValeurSchema>;
-  /** Le temps qu'il y fait (EDOC 052 l.7-14), absent = non spécifié ; lu par `meteoDuLieu`. */
-  weather?: { id: Id<'weatherCondition'> };
-  /** Sa visibilité (MDG 63 l.67-83), absente = non spécifiée ; lue par `meteoDuLieu`. */
-  visibilite?: { id: string };
+  /** Son ciel, les seuls axes qu'elle dit ; lu par `meteoDuLieu`. EDOC 052 l.7-14 ; MDG 63 l.3-11 */
+  meteo?: CielEcrit;
   /** Son Intégrité (LSS 38 l.80-94), absente = rien n'y tombe ; lue par `lieuFragile`. */
   integrite?: IntegriteDuLieu;
   /** Son état magique (VDM 84 l.7-11, VDM 85 l.3-14 ; EER 084 l.7), absent = aucun ; lu par `magieDuLieu`. */

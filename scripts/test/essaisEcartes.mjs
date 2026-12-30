@@ -53,6 +53,10 @@ export const TEMOINS = Object.freeze([
   'projets/ubersreik/suites/recette.test.ts',
 ])
 
+/** Le relevé qui range les essais en parties : le remettre à jour n'en change aucun. */
+const DUREES = 'scripts/test/durees-de-la-suite.json'
+const estOutillage = (fichier) => TOOLCHAIN.includes(fichier) || (fichier.startsWith('scripts/test/') && fichier !== DUREES)
+
 /** Les sujets de l'essai `chemin`, `null` quand il se joue à tout push. */
 const sujetsDe = (chemin) => {
   if (SUJETS[chemin]) return SUJETS[chemin]
@@ -62,13 +66,13 @@ const sujetsDe = (chemin) => {
 
 /**
  * Les essais longs (`tete`) que le diff `fichiers` écarte de la suite, triés ; aucun quand le diff est vide, inconnu, ou
- * touche l'outillage des essais. PURE.
+ * touche l'outillage des essais (`estOutillage`). PURE.
  * @param {readonly string[]} fichiers chemins relatifs POSIX
  * @param {Readonly<Record<string, number>>} [tete]
  * @returns {string[]}
  */
 export function essaisEcartes(fichiers, tete = TETE_DE_LA_SUITE) {
-  if (!fichiers.length || fichiers.some((f) => TOOLCHAIN.includes(f) || f.startsWith('scripts/test/'))) return []
+  if (!fichiers.length || fichiers.some(estOutillage)) return []
   return Object.keys(tete).filter((t) => {
     const sujets = sujetsDe(t)
     return sujets !== null && !fichiers.some((f) => sujets.some((s) => f.startsWith(s)))

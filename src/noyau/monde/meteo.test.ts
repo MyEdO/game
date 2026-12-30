@@ -45,6 +45,12 @@ describe('porte de la météo : le registre décide', () => {
     expect(fxDuLieu({ temps: 'pluie', visibilite: 'brouillard' }, CAT)).toEqual({ temps: ambiance.iso.weather.pluie, visibilite: ambiance.iso.visibilite.brouillard });
   });
 
+  it('sans temps, les précipitations du lieu rendent la leur ; un temps les couvre (#6383)', () => {
+    expect(fxDuLieu({ precipitations: 'legeres' }, CAT).temps).toEqual(ambiance.iso.precipitations.legeres);
+    expect(fxDuLieu({ temps: 'neige', precipitations: 'legeres' }, CAT).temps).toEqual(ambiance.iso.weather.neige);
+    expect(fxDuLieu({ precipitations: 'aucune' }, CAT).temps).toBeNull();
+  });
+
   it('un temps ou une visibilité sans entrée au registre ne montre rien', () => {
     expect(fxDuLieu({ temps: 'sec', visibilite: 'degage' }, CAT)).toEqual({ temps: null, visibilite: null });
     expect(fxDuLieu({}, CAT)).toEqual({ temps: null, visibilite: null });

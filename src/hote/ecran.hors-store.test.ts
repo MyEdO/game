@@ -1,3 +1,5 @@
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { type CielDeMer, cielPose } from '../engine/ciel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { auStatut } from '../engine/auStatut.testkit';
 import { describe, it, expect, vi } from 'vitest';
@@ -688,9 +690,9 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
 
   it('le jour de mer donne le cap, la cause de sa Progression, la panne, la variation de coque, le moral et l’eau même épuisée', () => {
     const cat = ouvrirLeBanc().getState().catalogue;
-    const meteo = cat['sea-weather.json']!.table.entries[0];
+    const mer = cielPose(garanti(collectionDuCatalogue('weather', cat).find((s) => s.lieu?.id === 'mer'), 'mer', 'table de météo').entries[0]);
     const sea = {
-      meteo: { precipitations: meteo.precipitations.id, visibilite: meteo.visibilite.id, vent: meteo.vent.id, temperature: meteo.temperature.id },
+      meteo: mer as CielDeMer,
       windFrom: 'ouest' as const, heading: 'est' as const, hullDelta: -3, morale: 52, humeur: 4, waterLitres: 0, daysLeft: 2,
       progression: { cause: 'affale' as const, derive: 7, vent: -1 as const }, panne: { minutes: 40, perdus: 3 },
     };
@@ -759,7 +761,7 @@ describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
     if (o.hemorragique) poserLEtat(anna, 'hemorragique', 1, catalogueDuProcessus(), { auteur: null });
     if (o.tente) setRule('exposition-tente-annule', true);
     try {
-      const banc = ouvrirLeBanc({ graine: 7, etat: { party: [anna], ...(o.weather ? { scene: { ...emptyScene('s', 4, 4), weather: { id: o.weather } } } : {}) } as Partial<Jeu> });
+      const banc = ouvrirLeBanc({ graine: 7, etat: { party: [anna], ...(o.weather ? { scene: { ...emptyScene('s', 4, 4), meteo: { temps: { id: o.weather } } } } : {}) } as Partial<Jeu> });
       banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Le relais') }, places: o.places ?? { camp: true }, ...(o.jours ? { jours: o.jours } : {}), ...(o.quality ? { quality: o.quality } : {}) });
       if (o.rien) banc.actions.fenetreChoisir('repos', 'pitance', 'rien', anna.id);
       const etat = banc.getState();

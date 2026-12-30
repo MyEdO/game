@@ -1,5 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
-/** EDOC 048-054 */
+/** EDOC 052 l.5-45 ; MDG 63 l.3-140 */
 import { z } from 'zod';
 import { document, tableTiree } from '../../grammaire/document';
 import { charKeySchema } from '../../grammaire/valeurs/profil';
@@ -7,19 +7,28 @@ import { idDeCoucheSchema } from '../../grammaire/valeurs/motifs';
 import { idDIconeSchema } from '../../grammaire/valeurs/enums';
 import { jourDuCalendrierSchema, plageOuverteSchema } from '../../grammaire/valeurs/plages';
 import { maisonSchema, sourceRefSchema } from '../../grammaire/valeurs/source';
-import { saisonSchema } from '../../grammaire/valeurs/meteo';
+import { axeDuCielSchema, cielEcritSchema, META_DU_CIEL, saisonSchema, type AxeDuCiel } from '../../grammaire/valeurs/meteo';
 import { integriteDuLieuSchema } from '../../grammaire/integrite';
 import { modDeContractionSchema } from '../../grammaire/maladie';
 import { temperatureSchema } from '../../grammaire/temperature';
 import { ecartsDeCouvertureDeclaree } from '../../grammaire/couverture-table';
 import { formatDice, type DiceSpec } from '../../../../engine/dice';
 import { listeCle } from '../../grammaire/collection-cle';
-import { ref, refs } from '../../grammaire/ref';
+import { idPropre, ref, refs } from '../../grammaire/ref';
 import { creneauHoraireSchema } from '../../grammaire/mecanique/conditions';
 import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/opsRecursives';
 import { REGIMES_DE_SCENE } from '../../grammaire/mecanique/regimes';
 import { provenanceDeValeurSchema } from '../../grammaire/route';
 import { estRegleAUneRangee } from '../../../../engine/ruleRefs';
+import {
+  decalagesSchema,
+  forceDeVentSchema,
+  META_DE_LA_TEMPETE,
+  META_DES_MODS,
+  modsDuDegre,
+  precipitationSchema,
+  visibiliteSchema,
+} from '../../grammaire/degresDuCiel';
 import { META_PROSE, proseAdressable, type ContexteProse } from '../../grammaire/prose';
 
 export const file = 'weather.json';
@@ -27,6 +36,10 @@ export const famille = 'config';
 
 /** La prose d'un temps est adressée à son passage du livre. */
 const PROSE: ContexteProse = { type: 'weather', exigeProse: false, porteurs: ['descRef'] };
+
+/** Les axes que tire une table dont la première rangée est `premiere`, un dé chacun : le temps d'une Étape, ou les quatre d'un
+ *  jour de mer. EDOC 052 l.7-14 ; MDG 63 l.5 */
+const axesDeLaTable = (premiere: Partial<Record<AxeDuCiel, unknown>>): AxeDuCiel[] => axeDuCielSchema.options.filter((axe) => (axe === 'temps') === !!premiere.temps);
 
 const doc = document(
   'weather',
@@ -36,8 +49,8 @@ const doc = document(
     tableTiree(
       nommerChamps(z.strictObject({
         ...plageOuverteSchema.shape,
-        weather: ref('weatherCondition'),
-      }), { ...metaDesChamps(plageOuverteSchema, { exigees: true }), weather: { label: 'Météo' } }),
+        ...cielEcritSchema.shape,
+      }), { ...metaDesChamps(plageOuverteSchema, { exigees: true }), ...META_DU_CIEL }),
       {
         champs: {
           id: z.string(),
@@ -45,10 +58,13 @@ const doc = document(
           /** Le jour où la saison s'ouvre (`periodeALaDate`). EDO 84 l.57-203 */
           debut: jourDuCalendrierSchema.optional(),
           provenanceDuDebut: provenanceDeValeurSchema.optional(),
-          /** Le lieu où l'Étape tire sa météo à cette table (`saisonDuProfil`). LSS 35 l.9-13 */
+          /** Le lieu où le trajet tire sa météo à cette table (`saisonDeLaRoute`). LSS 35 l.9-13 ; MDG 63 l.5 */
           lieu: ref('milieu').optional(),
           /** EDOC 052 l.45 */
           froide: z.literal(true).optional(),
+          /** Ce qui décale ses dés, au lieu de la latitude de la région : la saison du calendrier, puis, axe par axe, une mer
+           *  plus chaude. MDG 63 l.5-7 */
+          decalages: decalagesSchema.optional(),
           source: sourceRefSchema.optional(),
         },
         meta: {
@@ -56,8 +72,9 @@ const doc = document(
           label: { label: 'Libellé' },
           debut: { label: 'Début' },
           provenanceDuDebut: { label: 'Provenance du début' },
-          lieu: { label: 'Lieu', hint: 'Le milieu que porte la région de la route pour que l’Étape tire sa météo à cette table ; absent, la table vaut partout ailleurs' },
+          lieu: { label: 'Lieu', hint: 'Le milieu que porte la région de la route, ou la voie qu’elle suit, pour que le trajet y tire sa météo ; absent, la table vaut partout ailleurs' },
           froide: { label: 'Saison froide' },
+          decalages: { label: 'Décalages', hint: 'Ce qui décale ses dés ; absents, la latitude de la région' },
           source: { label: 'Source' },
         },
       },
@@ -69,7 +86,7 @@ const doc = document(
   physicalTestChars: z.array(charKeySchema),
   conditions: listeCle(
     nommerChamps(proseAdressable(z.strictObject({
-      id: z.string(),
+      id: idPropre('weatherCondition'),
       /** Le NOM de la météo à l'écran, et le seul (`weatherCondition(w).label`). `.min(1)` STRUCTUREL,
        *  patron de l'enveloppe (`grammaire/document.ts`) : tant que le nom venait du catalogue i18n, le
        *  non-vide était acquis par construction — la donnée reprend la garantie avec la charge. */
@@ -85,8 +102,7 @@ const doc = document(
       rangedUseless: z.boolean().optional(),
       /** Poudre à canon exposée inutilisable (pluie diluvienne). */
       powderUseless: z.boolean().optional(),
-      /** Pénalité à tous les Tests PHYSIQUES (caracs de `physicalTestChars`). */
-      physicalTestMod: z.number().optional(),
+      mods: modsDuDegre.optional(),
       /** Mouvement plafonné à la marche (neige/blizzard). */
       movementWalkOnly: z.boolean().optional(),
       /** Animaux au Trait Nerveux effrayables par les éclairs (pluie diluvienne). */
@@ -130,10 +146,10 @@ const doc = document(
       visibiliteM: { label: 'Visibilité (m)' },
       rangedUseless: { label: 'Tir inutilisable' },
       powderUseless: { label: 'Poudre inutilisable' },
-      physicalTestMod: { label: 'Modificateur des Tests physiques' },
+      mods: META_DES_MODS,
       movementWalkOnly: { label: 'Marche uniquement' },
       lightningNervous: { label: 'Nervosité face à la foudre' },
-      tempete: { label: 'Tempête', hint: 'Le Sort qui révèle les tempêtes la nomme' },
+      tempete: META_DE_LA_TEMPETE,
       temperature: { label: 'Température' },
       attaque: { label: 'Règle d’attaque' },
       creneau: { label: 'Créneau des pénalités', hint: 'Les heures où ce temps pénalise les Tests et les attaques, hors d’une Étape ; absent, tout le jour' },
@@ -151,6 +167,24 @@ const doc = document(
     'id',
     { espace: {} },
   ),
+  /** MDG 63 l.24-41 */
+  precipitations: listeCle(
+    precipitationSchema,
+    'id',
+    { espace: {} },
+  ),
+  /** De la plus claire à la plus bouchée (`cielAlentour`). MDG 63 l.67-83 */
+  visibilites: listeCle(
+    visibiliteSchema,
+    'id',
+    { espace: {} },
+  ),
+  /** De la plus faible à la plus forte. MDG 63 l.85-122 ; MDG 56 l.53-71 */
+  vents: listeCle(
+    forceDeVentSchema,
+    'id',
+    { espace: {} },
+  ),
   /** MDG 63 l.43-65 ; EDOC 052 l.43 ; LDB 18 l.326 */
   temperatures: listeCle(
     temperatureSchema,
@@ -159,38 +193,43 @@ const doc = document(
   ),
   },
   {
-    saisons: { label: 'Tirage saisonnier', hint: 'Table de tirage de la météo, par saison' },
+    saisons: { label: 'Tables de météo', hint: 'Ce que tire une Étape à sa saison ou en son lieu, et un jour de mer, un dé par axe' },
     physicalTestChars: {
       label: 'Caractéristiques physiques',
       hint: 'Liste MAISON des Caractéristiques réputées « physiques » (non définie par la source)',
     },
     conditions: { label: 'Conditions météo', hint: 'Effets par météo : visibilité, pénalités, température, épreuve de traversée' },
+    precipitations: { label: 'Précipitations', hint: 'Les degrés de précipitations et ce qu’ils ajoutent aux Tests sur un pont' },
+    visibilites: { label: 'Visibilités', hint: 'Les degrés de visibilité, leur pénalité et la portée où elle commence' },
+    vents: { label: 'Forces de vent', hint: 'Du calme plat à la violente tempête, et leur effet sur un navire par vent relatif' },
     temperatures: { label: 'Températures', hint: 'Catalogue des températures, terre et mer, et de leur exigence de Test d’Exposition' },
   },
   {
-    edit: { niche: { categories: { weather: 'saisons', weatherConditions: 'conditions', weatherTemperatures: 'temperatures' } } },
+    edit: { niche: { categories: { weather: 'saisons', weatherConditions: 'conditions', weatherTemperatures: 'temperatures', precipitations: 'precipitations', visibilites: 'visibilites', vents: 'vents' } } },
   },
   {
     // COUVERTURE du dé de chaque saison, sa borne haute DÉCLARÉE ouverte (`ecartsDeCouvertureDeclaree`) : les bornes
     //    étant éditables au Codex, le schéma vérifie qu'à chaque jet correspond une seule météo, la dernière
     //    au-delà de la dernière face. EDOC 054 l.51 ; LDB 40 l.86 ; MDG 79 l.95
     // SAISONS : chacune de `saisonSchema` a son entrée, que le calendrier date (`currentSeason`) ; une autre n'est datée que si elle suit l'année.
-    // RÈGLE D'ATTAQUE : une règle chiffrée à une seule rangée, la ligne que `weatherAttackLine` (engine) émet.
+    // AXES : chaque rangée porte ceux de sa table (`axesDeLaTable`), et eux seuls ; sans `temps`, la table a un lieu.
+    // RÈGLE D'ATTAQUE : une règle chiffrée à une seule rangée, la ligne que `ligneDAttaqueDuCiel` (engine) émet.
     // Refus NOMINATIF dans chaque cas, aux deux portes (CI `schema-contract`, `validerMutation` du Compendium).
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        for (const [i, c] of ((v as { conditions?: { id: string; attaque?: { id: string } }[] }).conditions ?? []).entries()) {
+        const { conditions = [], vents = [] } = v as Partial<Record<'conditions' | 'vents', { id: string; attaque?: { id: string } }[]>>;
+        for (const [volet, i, c] of [...conditions.map((c, i) => ['conditions', i, c] as const), ...vents.map((c, i) => ['vents', i, c] as const)]) {
           const regle = c.attaque?.id;
           if (regle !== undefined && !estRegleAUneRangee(regle)) {
             ctx.addIssue({
               code: 'custom',
-              path: ['conditions', i, 'attaque'],
+              path: [volet, i, 'attaque'],
               message: `weather.json › « ${c.id} » : la règle d'attaque « ${regle} » doit être une règle chiffrée à une seule rangée (RANGEES_DE_REGLE).`,
             });
           }
         }
 
-        const saisons = (v as { saisons: { id: string; debut?: unknown; provenanceDuDebut?: unknown; die: DiceSpec; entries: { min: number | null; max: number | null; weather: { id: string } }[] }[] }).saisons;
+        const saisons = (v as { saisons: { id: string; debut?: unknown; provenanceDuDebut?: unknown; lieu?: unknown; die: DiceSpec; entries: ({ min: number | null; max: number | null } & Partial<Record<AxeDuCiel, unknown>>)[] }[] }).saisons;
         for (const id of saisonSchema.options) {
           if (!saisons.some((s) => s.id === id && s.debut)) {
             ctx.addIssue({
@@ -208,7 +247,24 @@ const doc = document(
               message: `weather.json › saison « ${s.id} » : un début et sa provenance vont ensemble.`,
             });
           }
-          const ecarts = ecartsDeCouvertureDeclaree(s, 'ouverte', (r) => `« ${r.weather.id} » (${r.min}-${r.max})`);
+          const axes = axesDeLaTable(s.entries[0] ?? {});
+          if (!axes.includes('temps') && !s.lieu) {
+            ctx.addIssue({
+              code: 'custom',
+              path: ['saisons', i, 'lieu'],
+              message: `weather.json › table « ${s.id} » : une table qui tire ${axes.join(', ')} nomme son lieu.`,
+            });
+          }
+          for (const [j, r] of s.entries.entries()) {
+            if (axeDuCielSchema.options.some((axe) => axes.includes(axe) !== (r[axe] !== undefined))) {
+              ctx.addIssue({
+                code: 'custom',
+                path: ['saisons', i, 'entries', j],
+                message: `weather.json › table « ${s.id} » : la rangée ${r.min}-${r.max} porte exactement ${axes.join(', ')}.`,
+              });
+            }
+          }
+          const ecarts = ecartsDeCouvertureDeclaree(s, 'ouverte', (r) => `${r.min}-${r.max}`);
           if (ecarts.length) {
             ctx.addIssue({
               code: 'custom',

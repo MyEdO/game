@@ -1,4 +1,6 @@
 /** L'orientation en mer : cartes marines, Planque, phare et clocher du port d'arrivée. MDG 64 l.3-47 */
+import { garanti } from '../lib/garanti';
+import { refDuDegre } from '../engine/ciel';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
@@ -32,7 +34,6 @@ import { entreeDeDonnee } from '../engine/journal';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { GenreDeCascade } from './tablesPosees';
 import { desEnSuite } from '../engine/dice.testkit';
-import { RULE_REF } from '../engine/ruleRefs';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { planEnMer } from './aubeDeVoyage.testkit';
@@ -269,7 +270,7 @@ describe('Signal du port d’arrivée — phare (MDG 64 l.33) et clocher (MDG 64
     expect(phareDegage.mods).toEqual([]);
     expect(phareMasque.rangs).toEqual(phareDegage.rangs);
     expect(phareMasque.result.sl).toBe(phareDegage.result.sl + value);
-    expect(phareMasque.mods).toEqual([{ label, dr: value, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]);
+    expect(phareMasque.mods).toEqual([{ label, dr: value, famille: 'circonstance', ref: refDuDegre('visibilite', visibilite) }]);
     expect(clocherDegage.mods).toEqual([]);
     expect(clocherMasque).toEqual(clocherDegage);
   });
@@ -309,7 +310,7 @@ describe('Signal du port d’arrivée — phare (MDG 64 l.33) et clocher (MDG 64
     expect(degage.mods).toEqual([]);
     expect(masque.cibles).toEqual(degage.cibles);
     expect(masque.dr).toBe(degage.dr + value);
-    expect(masque.mods).toEqual([{ label, dr: value, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]);
+    expect(masque.mods).toEqual([{ label, dr: value, famille: 'circonstance', ref: refDuDegre('visibilite', visibilite) }]);
   });
 
   it('l’Orientation perd le malus du brouillard quand la Vigie et le Navigateur le percent tous deux (DPG 34 l.183)', () => {
@@ -373,25 +374,26 @@ describe('Signal du port d’arrivée — phare (MDG 64 l.33) et clocher (MDG 64
     freshLighthouseState(1000);
     banc.recomposer(catalogueDuBanc({ 'mer-voguer-de-nuit': false }));
     const origine = get().catalogue;
-    const meteo = origine['sea-weather.json'];
+    const meteo = garanti(origine['weather.json'], 'weather.json', 'document');
+    const navigation = garanti(origine['sea-navigation.json'], 'sea-navigation.json', 'document');
     const source = { book: 'livre-vent-de-test', page: 1 };
     const catalogueDuVent = (a: boolean) => catalogueDeTest({
       ...livreDe(origine),
       'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Vent de test', abbr: 'TEST', langue: 'VF', folder: null }],
-      'sea-weather.json': {
-        ...meteo, source,
+      'weather.json': {
+        ...meteo,
         vents: meteo.vents.map((vent) => vent.id === 'legere-brise'
           ? { ...vent, source, effet: { ...vent.effet, arriere: { ...vent.effet.arriere, pctSail: a ? 0 : 40 } } }
           : vent),
-        affaler: { difficulty: a ? 'intermediaire' : 'difficile', driftPctOfSpeed: a ? 25 : 50, failCritLocation: { id: 'greement' } },
       },
+      'sea-navigation.json': { ...navigation, vent: { ...navigation.vent, affaler: { difficulty: a ? 'intermediaire' : 'difficile', driftPctOfSpeed: a ? 25 : 50, failCritLocation: { id: 'greement' } } } },
     });
     const catA = catalogueDuVent(true);
     const catB = catalogueDuVent(false);
-    const meteoB = catB['sea-weather.json'];
+    const navigationB = garanti(catB['sea-navigation.json'], 'sea-navigation.json', 'document');
     const catBEchec = catalogueDeTest({
       ...livreDe(catB),
-      'sea-weather.json': { ...meteoB, affaler: { ...meteoB.affaler, driftPctOfSpeed: 25, failCritLocation: { id: 'coque' } } },
+      'sea-navigation.json': { ...navigationB, vent: { ...navigationB.vent, affaler: { ...navigationB.vent.affaler, driftPctOfSpeed: 25, failCritLocation: { id: 'coque' } } } },
     });
     const equipage = structuredClone(get().party);
     const navire = structuredClone(get().vessel!);
@@ -402,7 +404,7 @@ describe('Signal du port d’arrivée — phare (MDG 64 l.33) et clocher (MDG 64
       const getDuVoyage = () => ({ ...get(), catalogue: cat });
       expect(get().catalogue).toBe(origine);
       const plan = planEnMer(getDuVoyage, 'r1', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], { cadence: 'jourParJour' })!;
-      const sea = { ...plan.sea!, windFrom: 'ouest' as const, weather: { ...plan.sea!.weather, vent: 'legere-brise', precipitations: 'aucune' } };
+      const sea = { ...plan.sea!, windFrom: 'ouest' as const, weather: { ...plan.sea!.weather!, vent: 'legere-brise' as const, precipitations: 'aucune' as const } };
       set({ travelPlan: { ...plan, sea } });
       const contexte = { steps: [], index: 0 };
       applierDe('equipage-progression')!(getDuVoyage, set, {

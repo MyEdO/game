@@ -21,7 +21,7 @@ export const etapeDuVentVariable = (seuil: number, tirages: number): BuiltCascad
 }), VENT_VARIABLE, 'mises à jour de la force du vent');
 
 /** La force de l'échelle `forces` au terme des mises à jour jouées dans `steps`, partie de `veille`. */
-export function forceDuJour(forces: readonly string[], veille: string, steps: readonly CascadeStep[]): string {
+export function forceDuJour<F extends string>(forces: readonly F[], veille: F, steps: readonly CascadeStep[]): F {
   const total = garanti(steps.find((s) => s.kind === VENT_VARIABLE)?.de?.result, VENT_VARIABLE, 'mises à jour jouées').total;
   const forcit = steps.find((s) => s.kind === SENS_DU_VENT)?.de?.result?.rangs ?? [];
   return basculesDeForce(forces, veille, Array.from({ length: total }, (_, rang) => forcit.includes(rang)));

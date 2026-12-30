@@ -50,7 +50,7 @@ function galeries(l: Ligne): Cas[] {
   return [
     ...['tunnels-ungdrin-ankor', 'tunnels-frontiere-naine', 'terriers-redoutes'].map((saison, colonne) => ({
       cas: saison,
-      lu: weather.find((s) => s.id === saison)?.entries.map((e) => [e.weather.id, e.min, e.max ?? 10]),
+      lu: weather.find((s) => s.id === saison)?.entries.map((e) => [e.temps?.id, e.min, e.max ?? 10]),
       imprime: Object.entries(ETATS).flatMap(([nom, id]) => {
         const cellule = new RegExp(`${nom} (\\S+) (\\S+) (\\S+)`).exec(table)?.[colonne + 1] ?? '';
         return /\d/.test(cellule) ? [[id, ...bornes(cellule)]] : [];

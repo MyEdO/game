@@ -29,6 +29,7 @@
  * l'effectif minimal → Manque de bras (MDG 72 l.50). En combat, l'équipage est réel
  * (`battle.combatants`) et le Manque de bras s'applique aussi (`shipCrew.ts`).
  */
+import { cielSubiPar, meteoDuLieu } from '../meteoDuLieu';
 import { pasDeLaReserve, reserveEpuisee } from '../clockHooks';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import { calculerLePasDExposition, groupeAuMemeLieu } from '../expositionAMaladie';
@@ -36,6 +37,7 @@ import { etapesDeContagion } from '../contagion';
 import { avecLaRouteFinie } from '../compagnies';
 import { arriverAuLieu, quitterLeLieu } from '../lieuFlow';
 import { designeLeLieu, placeById, portDuLieu } from '../worldMap';
+import { saisonDeLaRoute } from '../meteoDeLaRoute';
 import type { WorldMap, MapPlace, MapRoute } from '../worldMap';
 import type { TravelPlan, TravelRecapDay } from '../travelFlow';
 import { finishRecap, segmentDuVoyage } from '../travelFlow';
@@ -59,9 +61,9 @@ import { refLabel as refLabelDuCatalogue } from '../../data/schemas/catalogue/li
 import { peutTenter } from '../../engine/skills';
 import { etapeDeReparationDuJour, refusDesReparations } from '../reparationEnRoute';
 import { MINUTES_PER_DAY, minutesUntilNext, duskMinute, dayIndex, semainesCompletes, termineUneSemaine } from '../../engine/clock';
-import { temperatureDef } from '../../engine/travelStages';
+import { degreDuCiel } from '../../engine/ciel';
 import { distanceDeRoute } from '../../engine/travel';
-import { dailyWaterLitres, seaExposureTestsPerDay, affalerDe } from '../../engine/seaWeather';
+import { dailyWaterLitres, seaExposureTestsPerDay, sectionDuVent } from '../../engine/navigationAuVent';
 import { seaMilesPerDay, exhaustionDifficulty } from '../../engine/seaNavigation';
 import { exposureFirstFailChars } from '../../engine/exposure';
 import { JOURS_ENTRE_EVENEMENTS_DE_BORD, scoreDHumeur } from '../../engine/seaVoyage';
@@ -107,7 +109,7 @@ import { recapDe } from '../recapLine';
 import { SEA_PERIL_INTERRUPT, estUneJourneeDeMer } from './etat';
 import { phaseDeProgressionDuJour, buildPostProgressionSteps, millesDuJour } from './jour';
 import { perilDeLEtat, ECHOUE, effectiveSeaM } from './perils';
-import { patchSea, noteSeaLine, log, meteoDuJour, tell, activeSeaPrecipitation } from './journal';
+import { patchSea, noteSeaLine, log, meteoDuJour, tell } from './journal';
 import { etapeDeDegagement } from './avaries';
 import { entrainerDansLeDetroit, poserLaDeriveSousLeVent, millesDuCourant } from './detroit';
 import { buildVoyageCrewStep } from './equipage';
@@ -203,7 +205,7 @@ export function construireLaProgressionDuJour(get: Get, set: Set, proposerLeTrav
   }
   if (eff.affaler) {
     patchSea(get, set, { sailsDown: true });
-    const st = buildVoyageCrewStep(get, 'affaler', 'equipage-affaler', { difficulty: affalerDe(get().catalogue).difficulty }); // MDG 63 l.128
+    const st = buildVoyageCrewStep(get, 'affaler', 'equipage-affaler', { difficulty: sectionDuVent(get().catalogue).affaler.difficulty }); // MDG 63 l.128
     pousseSi(steps, st);
   }
   // 3. Progression du jour : MDG 73 l.7-11 ; MDG 78 l.77. Encalminé : MDG 63 l.132-134. Voiles
@@ -214,11 +216,11 @@ export function construireLaProgressionDuJour(get: Get, set: Set, proposerLeTrav
   if (sea.sailsDown || effAfterAffaler.m === null) {
     const anchored = shipHasNavalTrait(hullNavalTraits(plan.vehicle!, get().catalogue), 'ancre');
     if (!sea.sailsDown) {
-      // MDG 63 l.134 ; sea-weather.json `encalmine.maison`
+      // MDG 63 l.134 ; sea-navigation.json `vent.encalmine.maison`
       const cat = get().catalogue;
       patchSea(get, set, {
         milesToday: 0,
-        causeDuJour: anchored ? { cause: 'encalmine', ancre: true } : { cause: 'encalmine', derive: Math.round(seaMilesPerDay(cat['sea-weather.json'].encalmine.currentM, true, 0, cat)) },
+        causeDuJour: anchored ? { cause: 'encalmine', ancre: true } : { cause: 'encalmine', derive: Math.round(seaMilesPerDay(sectionDuVent(cat).encalmine.currentM, true, 0, cat)) },
       });
     } else {
       poserLaDeriveSousLeVent(get, set);
@@ -460,9 +462,10 @@ export function runSeaDay(get: Get, set: Set): void {
 
 /** La journée s'ouvre sous sa météo : rend les étapes de son bord. MDG 63 l.5 */
 export function ouvrirLaJournee(get: Get, set: Set): BuiltCascadeStep[] {
-  const sea = garanti(get().travelPlan?.sea, METEO_EN_MER, 'traversée en cours');
+  const plan = garanti(get().travelPlan, METEO_EN_MER, 'traversée en cours');
+  const sea = garanti(plan.sea, METEO_EN_MER, 'traversée en cours');
   const { weather, windFrom } = meteoDuJour(sea);
-  log(get, set, [entreeDeDonnee({ category: 'seaWeather', id: 'sea-weather' }, { nature: 'meteoEnMer', meteo: weather, ventDe: windFrom, cap: sea.heading })]);
+  log(get, set, [entreeDeDonnee({ category: 'weather', id: saisonDeLaRoute(get(), plan.routeId, get().catalogue).id }, { nature: 'meteoEnMer', meteo: weather, ventDe: windFrom, cap: sea.heading })]);
   patchSea(get, set, { debutDuJour: get().gameTime });
   decompterLEvenementDeBord(get, set);
   return etapesDuBord(get, set);
@@ -620,13 +623,13 @@ function jouerLaTemperatureDuJour(get: Get, set: Set): void {
   const sea = travelPlan?.sea;
   if (!sea) return;
   const { temperature } = meteoDuJour(sea).weather;
-  const tdef = temperatureDef(temperature, catalogue);
+  const tdef = degreDuCiel('temperature', temperature, catalogue);
   const expCount = seaExposureTestsPerDay(temperature, catalogue);
   if (tdef.exposure && expCount > 0) {
     const { bande, applique } = exposureWaveBand(get().party.filter((h) => !h.dead), {
       route: 'merExposition', volet: tdef.exposure, difficulte: tdef.difficulty ?? DIFFICULTE_PAR_DEFAUT, vagues: expCount,
       stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: exposureFirstFailChars(tdef.exposure) } }, catalogue),
-      pont: activeSeaPrecipitation(get), // MDG 63 l.26
+      ciel: meteoDuLieu(get()).subi, // MDG 63 l.26
       temperature, etape: null,
     }, catalogue);
     if (applique.length) tell(get, set, applique);
@@ -660,7 +663,7 @@ export function continueSeaDayAfterExposure(get: Get, set: Set, doneSteps?: Casc
     id: 'mer-epuisement', kind: 'mer-epuisement', label: t('sv.exhaustion'),
     stake: stakeRef('voyage', 'mer-epuisement', { values: { condition: refLabelDuCatalogue('etats', { id: 'extenue' }, undefined, catalogue) } }, catalogue),
     difficulty: exhaustionDifficulty(sea.paceToday != null, catalogue),
-    porteurs: patients.map((h) => ({ actor: h, ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance', contexte: 'etat' }, pont: activeSeaPrecipitation(get) } })), // MDG 61 l.72, MDG 63 l.26, l.41
+    porteurs: patients.map((h) => ({ actor: h, ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance', contexte: 'etat' }, ciel: cielSubiPar(get(), h.id) } })), // MDG 61 l.72, MDG 63 l.26, l.41
   });
   if (bande) {
     const resolues = jouerLesBandesDeSanteEnMer(get, set, [bande], 'seaExhaustion', t('sv.exhaustionTitle'));

@@ -11,7 +11,8 @@ import { campaignStart } from '../engine/clock';
 import { allumerLesEtapes } from './reglesDeLaPartie.testkit';
 import { runSeaDay } from './voyageEnMer/journee';
 import type { CascadeStep } from './pendings/cascade';
-import { weatherRef, type Weather } from '../engine/travelStages';
+import { type Weather } from '../engine/travelStages';
+import { refDuDegre } from '../engine/ciel';
 import { entreeDeDonnee } from '../engine/journal';
 import { canFixDie } from './netOwnership';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
@@ -297,7 +298,7 @@ describe('#1426 LOT 1 — table sous le curseur : la fenêtre la joue quand un s
     expect(canFixDie(get(), undefined), 'option OFF : le siège qui possède le monde n’a rien à poser').toBe(false);
     expect(meteo.table!.result, 'le socle l’a tirée sans arrêt').toBeTruthy();
     expect(etapeCourante()!.kind, 'la journée s’arrête au premier vrai choix, après elle').not.toBe('etape-meteo');
-    expect(get().journal, 'la Météo d’Étape est au journal').toContainEqual(entreeDeDonnee(weatherRef(meteo.table!.result!.id as Weather)));
+    expect(get().journal, 'la Météo d’Étape est au journal').toContainEqual(entreeDeDonnee(refDuDegre('temps', meteo.table!.result!.id as Weather)));
     expect(draineJour(false), 'aucune autre table ne retient la journée').toBeUndefined();
     expect(get().pendingRest, 'la journée va jusqu’à la halte de nuit').toBeTruthy();
   });

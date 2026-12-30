@@ -94,7 +94,7 @@ const issue = (tient: boolean | number): number => (typeof tient === 'number' ? 
  *  d'Exposition `n` tient si `vague(n)`. Rend les bandes d'Exposition traversées. */
 function nuit(temps: string, vague: (n: number) => boolean | number, camp = true): CascadeStep[] {
   const sc = emptyScene('scene-test', 10, 10);
-  sc.weather = { id: temps as never };
+  sc.meteo = { temps: { id: temps as never } };
   banc.setState({ scene: sc, pendingCascade: null });
   get().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: camp ? { camp: true } : { maison: true } });
   for (const h of get().party) get().fenetreChoisir('repos', 'pitance', 'rien', h.id);

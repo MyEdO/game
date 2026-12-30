@@ -149,7 +149,7 @@ export function makeMarais() {
     id: 'arene-exp-marais',
     label: 'La Tourbière Noire',
     desc: 'Une tourbière d’eau noire au sud de la Futaie — les pontons sont le seul chemin sûr. Enfin, « sûr »…',
-    visibilite: { id: 'brouillard' },
+    meteo: { visibilite: { id: 'brouillard' } },
     startMessage: {
       texte: 'LA TOURBIÈRE NOIRE. Les pontons de planches serpentent sur l’eau morte. Ce qui traîne les voyageurs sous la surface a été FABRIQUÉ — et il régénère. Apportez du feu.',
     },

@@ -108,7 +108,8 @@
       "src/engine/seaVoyage.ts",
       "src/engine/jauges.ts",
       "src/engine/seaNavigation.ts",
-      "src/engine/seaWeather.ts",
+      "src/engine/ciel.ts",
+      "src/engine/navigationAuVent.ts",
       "src/engine/seaPerils.ts"
     ],
     "etat": "partiel",

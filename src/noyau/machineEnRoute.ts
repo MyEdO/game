@@ -18,7 +18,7 @@ import { ouvrirLesCritiques } from './critiqueDeNavire';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { tempsSubiPar } from './meteoDuLieu';
+import { cielSubiPar } from './meteoDuLieu';
 import type { CascadeStep } from './pendings/cascade';
 import type { Cloture } from './pendings/cloture';
 import { vehiculeHorsDUsage } from './problemeDeVehicule';
@@ -56,13 +56,13 @@ export function marcherALaMachine(get: Get, set: Set, marche: MarcheALaMachine):
   const resteDuJour = plan ? travelDayBudget(plan.hoursPerDay, hoursTravelledToday(s)) - hours : 0;
   if (!plan?.vehicle || !possede || !machine || resteDuJour < 1e-9 || kmLeft - km < 1e-9 || vehiculeHorsDUsage(plan.vehicle, cat)) return { marche };
   const { machinistes, conducteurs } = equipeDeLaMachine(s, machine, cat);
-  const temps = (h: Combatant) => tempsSubiPar(get(), h.id);
+  const ciel = (h: Combatant) => cielSubiPar(get(), h.id);
   const emporte = etatAReprendre(plan.vehicle, cat);
   if (emporte) {
     return { marche, etape: monoStep({
       id: `machine-reprise-${Math.round(hours * 60)}`, kind: 'rythmeForceATerreRattrapage', icon: 'voyage/charrette', label: t('step.reprendreControle'),
       difficulty: emporte.recover.difficulty ?? DIFFICULTE_PAR_DEFAUT, stake: stakeRef('voyage', 'route-machine-reprise', undefined, cat),
-      groupe: { membres: conducteurs }, test: { skill: emporte.recover.skill }, ligne: { temps }, meta: { ...marche },
+      groupe: { membres: conducteurs }, test: { skill: emporte.recover.skill }, ligne: { ciel }, meta: { ...marche },
     }, cat) };
   }
   const kmh = vitesseDuTrajet(s);
@@ -77,7 +77,7 @@ export function marcherALaMachine(get: Get, set: Set, marche: MarcheALaMachine):
   return { marche: suivante, ...(eprouvee ? { etape: monoStep({
     id: `machine-${Math.round(suivante.hours * 60)}`, kind: 'rythmeForceATerreMachine', icon: 'feu/flamme', label: t('step.machineEnRoute'),
     difficulty: pousse?.difficulty ?? machine.machiniste.difficulty, stake: stakeRef('voyage', 'route-machine', undefined, cat),
-    groupe: { membres: machinistes }, test: { skill: machine.machiniste.skill }, ligne: { temps }, meta: { ...suivante },
+    groupe: { membres: machinistes }, test: { skill: machine.machiniste.skill }, ligne: { ciel }, meta: { ...suivante },
   }, cat) } : {}) };
 }
 
