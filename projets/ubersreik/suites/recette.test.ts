@@ -125,13 +125,18 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     const j = recharger(save);
     try {
       const sejours = new Map(pris.map(({ heros }) => [heros.id, new Set<string>()]));
+      // La place de chacun au jour de sa sortie, à la fin sinon : un rendu vit ensuite sa vie, et peut y mourir.
+      const aLaSortie = new Map<string, NonNullable<ReturnType<typeof placeDuHeros>>>();
       for (let jour = 1; jour <= 9; jour++) {
         jouerLeTour(j);
         for (const d of j.partie.etat().detenus.filter(estDetention)) sejours.get(d.heros.id)?.add(d.lieu.etablissement!);
+        for (const { heros } of pris) {
+          const place = placeDuHeros(j.partie.etat(), heros.id);
+          if (place && (aLaSortie.get(heros.id)?.ou ?? 'geole') === 'geole') aLaSortie.set(heros.id, place);
+        }
       }
-      const s = j.partie.etat();
       expect([...sejours.values()].map((e) => [...e]), 'le poste, puis les cellules').toEqual(pris.map(() => ['caserne-du-guet', 'cellules-du-guet']));
-      const places = pris.map(({ heros }) => placeDuHeros(s, heros.id)!);
+      const places = pris.map(({ heros }) => aLaSortie.get(heros.id)!);
       expect(places.map((p) => p.heros.casier?.condamnations ?? 0).reduce((a, b) => a + b), 'des condamnés').toBeGreaterThan(0);
       const rendus = places.flatMap((p, i) => (p.ou === 'reserve' ? [[p.compagnie, pris[i].compagnie]] : []));
       expect(rendus.length, 'des rendus à leur bande').toBeGreaterThan(0);

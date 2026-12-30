@@ -396,6 +396,17 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     poursuivants: ref('creature', { count: nommerNoeud(z.number().int().min(1), { nom: 'effectif' }) }),
     rattrape: liens.flowJoueEnScene(),
   }), { op: { label: "opération" }, distance: { label: "Distance de départ" }, parDR: { label: "Distance par DR" }, skill: { label: "Compétence de la course" }, poursuivants: { label: "poursuivants" }, rattrape: { label: "à chaque rattrapé, sans embuscade sur la route" } }), 'declarationsDOpsRecursives', 'poursuiteDeRoute'),
+  /** Chacun des héros visés en chemin jette son Test étendu, sans aide ni renoncement ; sur une Maladresse il subit `maladresse` et recommence
+   *  de zéro. DSLF 113 l.54 */
+  testEtenduDeChacun: marquerProduit(nommerChamps(z.strictObject({
+    op: z.literal('testEtenduDeChacun'),
+    ...jetSchema.shape,
+    difficulty: difficultySchema,
+    label: z.string(),
+    ...cibleEtendueSchema.shape,
+    stake: stakeRefSchema,
+    maladresse: executeesDe(liens.opDesHerosVises()),
+  }).superRefine(nommerCeQueTesteLeJet), { op: { label: "opération" }, ...metaDesChamps(jetSchema, { exigees: true }), difficulty: { label: "Difficulté" }, label: { label: "libellé", texte: { regime: "designation" } }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), stake: { label: "enjeu" }, maladresse: { label: "à la Maladresse" } }), 'declarationsDOpsRecursives', 'testEtenduDeChacun'),
   /** `navireHostile` — MDG 15 l.141, l.147 ; `tributLivre` : MDG 14 l.170 */
   navireHostile: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('navireHostile'),
@@ -406,7 +417,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     exigence: z.literal('fouille').optional(),
     tributLivre: liens.flowJoueEnScene().optional(),
   }), { op: { label: "opération"  }, navire: { label: "navire" , texte: { regime: "technique"} }, crew: { label: "équipage" }, chef: { label: "chef" , texte: { regime: "technique"} }, grandsCanons: { label: "grands canons" }, exigence: { label: "exigence" }, tributLivre: { label: "sur le tribut livré" } }), 'declarationsDOpsRecursives', 'navireHostile'),
-  /** LDB 09 l.475 ; CRB 028 l.212 ; `ivre` : CRB 031 l.89, l.98 ; `reussi` : CRB 028 l.212-214 ; `boissons` : LSS 42 l.52-73 ; `table`, tirée à la place du
+  /** LDB 09 l.475 ; CRB 028 l.212 ; une durée propre, sans gueule de bois : DSLF 113 l.55 ; `ivre` : CRB 031 l.89, l.98 ; `reussi` : CRB 028 l.212-214 ; `boissons` : LSS 42 l.52-73 ; `table`, tirée à la place du
    *  Tableau d'Ivresse : HEPG 09 l.139 */
   intoxicate: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('intoxicate'),
@@ -418,7 +429,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     durationMinutes: formulaSchema.optional(),
     durationHours: formulaSchema.optional(),
     ...champDuDebutDAventure,
-  }).refine((o) => o.ivre || (o.durationMinutes === undefined && o.durationHours === undefined), { message: 'une durée d’`intoxicate` borne son Ivre d’emblée (`ivre`)' })
+  }).refine((o) => !o.reussi || (o.durationMinutes === undefined && o.durationHours === undefined), { message: 'un verre réussi n’a pas de durée propre' })
     .refine((o) => !(o.ivre && o.reussi), { message: 'un Ivre d’emblée (`ivre`) ne suit aucun Test d’alcool (`reussi`)', path: ['reussi'] }), { op: { label: "opération"  }, tantQuIvre: { label: "tant qu’ivre" }, table: { label: "tableau tiré", hint: "Absent : le Tableau d’Ivresse", texte: { regime: "technique" } }, ivre: { label: "Ivre d’emblée, sans Test d’alcool" }, ...metaDuDebutDAventure, reussi: { label: "verre bu au Test d’alcool réussi" }, boissons: { label: "particularités de la boisson", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, durationMinutes: { label: "durée en minutes", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, durationHours: { label: "durée en heures", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'declarationsDOpsRecursives', 'intoxicate'),
   transform: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('transform'),

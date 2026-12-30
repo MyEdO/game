@@ -82,6 +82,9 @@ export function partie(scenario: string, ...gestes: GesteDeLAgent[]) {
 /** Un verbe du noyau, ses arguments. */
 export const verbe = (nom: string, ...args: unknown[]): GesteDeLAgent => ({ verbe: nom, args });
 
+/** Ferme la carte d'entrée de la première scène, qui tient la main à l'ouverture d'un scénario d'exploration. #4123 */
+export const ENTRER = verbe('jetValider', 'cascade');
+
 /** Joue sur `r` le geste attendu de chaque fenêtre, ou son choix sans joueur, ou son premier geste ouvert, jusqu'au repos ;
  *  un Point de Destin s'y dépense pour survivre, ou pour éviter le coup d'avant les Dégâts. LDB 17 l.29-32 */
 export function fermerLesFenetres(r: PartieRejouee): void {

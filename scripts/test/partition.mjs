@@ -148,7 +148,7 @@ export const TAS_WORKER_MO = 3072
  *  processeur au défaut de V8, 612 s à 64 Mo, 610 s à 128 Mo. */
 export const JEUNE_ESPACE_MO = 64
 
-/** Délai d'un test Vitest, en ms (`testTimeout` de `vitest.config.ts`) : paramètre de
+/** Délai d'un test Vitest et de ses préparations, en ms (`testTimeout` et `hookTimeout` de `vitest.config.ts`) : paramètre de
  *  BANC, le test au délai commun le plus lourd (21,7 s le 2026-12-27) sur la machine la plus lente admise
  *  (`LENTEUR_MAX`), et la moitié de marge (#5041 ; #1619) ; le contrat des tests ne change pas. */
 export const DELAI_DE_TEST_MS = 60_000
@@ -485,7 +485,7 @@ const parUniteDeCode = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
 const empreinteDe = (chemins) => createHash('sha1').update(chemins.join('\n')).digest('hex').slice(0, 12)
 
 /** Tête de la suite : chemin → durée en ms des fichiers mesurés à 3 s ou plus, lignes de module du reporter Vitest des
- *  jobs `suite` de la PR #7950, chacune divisée par la lenteur de sa machine (`jugerLeTravail`).
+ *  jobs `suite` de la PR #8016, chacune divisée par la lenteur de sa machine (`jugerLeTravail`).
  *  Paramètre de BANC (#5037).
  *  Committée, jamais rapatriée au moment de trancher : les K jobs tranchent la même partition.
  *  Une durée périmée ne coûte que de l'équilibre ; elle se relève au mémo `durees-ci.json` (`rapatrierDureesCi`). */

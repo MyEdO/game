@@ -131,7 +131,7 @@ import { lacherPrise } from './paroi';
 import { avantLeCoupEnSuspens, destinEnAttente, ouvrirLaFenetreDuDestin } from './hitModifiers';
 import { testDeCombatBrut, resolveManeuver } from '../combatManeuvers';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
-import { runCascadeImmediate, bornerLaSequenceOuverte, libererLesPnjsHeberges } from '../cascade';
+import { runCascadeImmediate, bornerLaSequenceOuverte, dropBattleSequences, libererLesPnjsHeberges } from '../cascade';
 import { nightBands, splitBandRows } from '../nightBands';
 import { combatEndBands } from '../combatEndBands';
 import { surfaceOf, monoStep, pousseSi, openSequence, openBand, pushMono, stepPrecision } from '../rollSeam';
@@ -1028,10 +1028,8 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   // #5347 : chaque mise hors de combat de la résolution, ses balayages compris, AVANT le calcul de victoire.
   constaterLesMisesHorsDeCombat(get, set);
   if (get().pendingFateSave) return true;
-  // NAUFRAGE du NAVIRE DE CAMPAGNE (MDG 13 l.672) : détecté AVANT le calcul victoire/défaite — si la coque
-  // du groupe a coulé sous ses héros (équipage passé par-dessus bord vivant, `resolveShipUnits`), l'issue
-  // n'est ni victoire ni défaite mais une SÉQUENCE de survie (Natation → échouage, `beginShipwreck`),
-  // quelle que soit la situation côté ennemis (on peut couler ET avoir coulé l'adversaire).
+  // Le navire de campagne coule sous le groupe, passé par-dessus bord (`resolveShipUnits`) : AVANT le calcul de victoire, le combat se clôt
+  // sans issue (`cloreLeCombatQuitte`), ses séquences avec lui, et le naufrage s'ouvre (`beginShipwreck`). MDG 13 l.672 ; #4119
   const vessel = get().vessel;
   const campaignHull = battle.combatants.find((c) => estLeNavireDeCampagne(c, vessel));
   if (campaignHull && isOutOfAction(campaignHull, get().catalogue)) {
@@ -1041,9 +1039,9 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
       .map((c) => c.id);
     const anyOverboardAlive = aboardIds.some((id) => inBattleId(battle, id)?.exitReason === 'naufrage');
     if (aboardIds.length && anyOverboardAlive) {
-      openCombatEndCascade(get, set, 'defaite'); // maladie/Corruption de fin de combat inline (aucun héros interactif)
-      finalizeBattle(get, set);       // writeback party (Blessures/États/morts) AVANT la nage
-      set({ battle: null });
+      dropBattleSequences(get, set);
+      cloreLeCombatQuitte(get, set);
+      set({ battle: null, ...SANS_DEBUT_DE_ROUND });
       beginShipwreck(get, set, { aboardIds });
       return true;
     }
@@ -1111,12 +1109,15 @@ function deciderLIssue(get: Get, set: SetFn, { issue, raison }: FinDeLObjectif):
   openCombatEndCascade(get, set, issue);
 }
 
+/** La pause de début de Round d'un combat fini : un Tir rapide y abat le dernier adversaire. LDB 11 l.97-103 */
+const SANS_DEBUT_DE_ROUND = { pendingRoundStart: null, preemptAiming: null } as const;
+
 /** Pose l'issue `issue` du combat, son jalon au journal du combat (`journaliser`), son bilan (adversaires, `pertes`) à
  *  celui de la partie, sauf d'une rencontre de compagnies, dont le tour écrit l'issue (`suivreLIssue`), et l'annonce au
  *  bus. MyEdO/game#7558 */
 function poserLIssueDuCombat(get: Get, set: SetFn, issue: IssueDuGroupe, bilan: Pick<BattleState, 'pertesAdverses'> & { pertes: PertesDuMembre[] }): void {
   const { pertes } = bilan;
-  set({ battle: { ...get().battle!, over: issue, ...bilan } });
+  set({ battle: { ...get().battle!, over: issue, ...bilan }, ...SANS_DEBUT_DE_ROUND });
   journaliser(get, set, [entreeDeJalon({ flux: 'combat', moment: 'cloture', issue })], 'information');
   const touches = (genre: Perte['genre']): Designe[] => pertes.filter((p) => p.pertes.some((x) => x.genre === genre))
     .map((p) => garanti(herosPlaces(get()).find((h) => h.id === p.heroId), p.heroId, 'héros touché')).map((h) => ({ id: h.id, nom: nomDe(h) }));

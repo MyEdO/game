@@ -32,7 +32,7 @@
     "de": ["creatureTemplates"],
     "nom": "Gabarit",
     "familles": {
-      "Pour toute créature": {"groupes": ["Warhammer Fantasy Roleplay 5th Edition"], "fiches": []},
+      "Pour toute créature": {"groupes": ["Warhammer Fantasy Roleplay 5th Edition", "Deft Steps, Light Fingers"], "fiches": []},
       "Peaux-vertes, ogres et trolls": {"groupes": ["Tribes and Tribulations"], "fiches": []},
       "Morts-vivants": {"groupes": ["The Night Parade"], "fiches": []},
       "Guerriers et sorciers du Chaos": {"groupes": ["The Warband of Bayl of Many Eyes"], "fiches": []},

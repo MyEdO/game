@@ -105,7 +105,7 @@ import {
   vehicleCombatant, DIFFICULTE_DE_L_ALLURE_FORCEE, DIFFICULTE_DE_LA_BETE, epreuveDeLaBete, blessuresDeLaBete, ligneAllureForcee, RESISTANCE_DE_LA_BETE,
 } from '../engine/vehicle';
 import { entamerLesVivresAssures, joursALaTable } from '../engine/provisions';
-import { milieuxAuSite, nourrisAuSite } from './milieuxDeLaCarte';
+import { milieuxAuSite, nourrisAuSite, vitesseDuTerrain } from './milieuxDeLaCarte';
 import { sequellesDeLaBete } from '../engine/travelTables';
 import { jouerFlowEntier, MAIN_RENDUE } from './effets/marche';
 import { applyEffectsLoot } from './effets/effets';
@@ -122,6 +122,8 @@ import type { Applique } from '../engine/faits';
 import { fromBrass, toBrass, type Money } from '../engine/money';
 import { condCtx, faitsDuMouvement, payFromGroup, refusDuMontant, bourseDeLaCotisation } from './bourseFlow';
 import { refuseSi } from './verrousDeFiche';
+import { surfaceTientLaMain } from './modalArbiter';
+import { refuserGeste } from './refusVisible';
 import { tableOuverte, type BandeOuverte } from '../engine/tables';
 import { cloreLEtapeDeRepos } from '../engine/rest';
 import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
@@ -170,23 +172,24 @@ import {
 import {
   dureParSesEtapes,
   ecrireLEtatDEtape,
+  etapeSuivanteAtteinte,
   etatInitialDEtape,
+  finDEtapeAtteinte,
   joursANourrir,
   maladiesAuDepart,
   marcheursDe,
   metaDesVoyageurs,
+  seuilDEtape,
   trajetDEtape,
   voyageursDuMeta,
-  type TrajetDEtape,
 } from './voyageursDuTrajet';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
 import { type Cloture, type Suite } from './pendings/cloture';
 import { type RecapLine, recapDe } from './recapLine';
 import { phaseOfKind } from './recapLine';
-import { buildSeaPlan } from './voyageEnMer/traversee';
+import { buildSeaPlan, millesDeCroisiere } from './voyageEnMer/traversee';
 import { refusDuDepartEnMer } from './voyageEnMer/croisiere';
 import { runSeaDay, startFastVoyage } from './voyageEnMer/journee';
-import { millesDeCroisiere } from './voyageEnMer/traversee';
 import { cloturer } from './effets/suites';
 import { zoneDuTrajet } from './voyageEnMer/meteo';
 import { syncHullWoundsFromVessel, synchroniserAvariesDuNavire, coqueDuNavireDeCampagne } from './voyageEnMer/coque';
@@ -427,8 +430,8 @@ function solDeLaRoute(map: WorldMap | null, route: MapRoute, contourne: boolean 
   return milieux.length && milieux.every((m) => libres?.some((l) => l === m)) ? { ...route, horsPiste: false } : route;
 }
 
-/** Vitesse terrestre (km/h) du groupe sur `route`, et de ce qui l'y tire (`traction`) : `travelSpeed` (LDB 51 l.193), multipliée hors-piste par le facteur de la
- *  carte (`offRoadSpeedFactor`, défaut maison `TRAVEL_DEFAULTS`). Un trajet dont l'Étape a une durée (`joursParEtapeDe`) va
+/** Vitesse terrestre (km/h) du groupe sur `route`, et de ce qui l'y tire (`traction`) : `travelSpeed` (LDB 51 l.193), multipliée hors-piste par celle de son
+ *  terrain (`vitesseDuTerrain`), sinon par le facteur de la carte (`offRoadSpeedFactor`, défaut maison `TRAVEL_DEFAULTS`). Un trajet dont l'Étape a une durée (`joursParEtapeDe`) va
  *  à la vitesse qui couvre ses km dans la durée de ses Étapes `etapes` à `heures` de marche par jour ; une marche
  *  impossible le reste. EDOC 08 l.9 */
 function vitesseSurLaRoute(
@@ -438,7 +441,7 @@ function vitesseSurLaRoute(
   const kmh = travelSpeed(party, possessions, mode, marche ?? route.speed?.[mode] ?? (mode === 'pied' ? aPied : undefined), allure, cat, attelage);
   const jours = joursParEtapeDe(map, route, cat);
   if (kmh > 0 && etapes && etapes.nombre > 0 && jours !== undefined) return route.km / (etapes.nombre * jours * etapes.heures);
-  return route.horsPiste ? kmh * (map?.params?.offRoadSpeedFactor ?? TRAVEL_DEFAULTS.offRoadSpeedFactor) : kmh;
+  return route.horsPiste ? kmh * vitesseDuTerrain(map, route.id, map?.params?.offRoadSpeedFactor ?? TRAVEL_DEFAULTS.offRoadSpeedFactor, cat) : kmh;
 }
 
 /** Plafond de marche forcée (heures/jour) — LDB 51 l.195 : silence, valeur maison (défaut 10),
@@ -888,10 +891,12 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
   runTravelDays(get, set);
 }
 
-/** Reprend un voyage interrompu (après une embuscade, par exemple). */
+/** Reprend un voyage interrompu (après une embuscade, par exemple). Une fenêtre autre que la carte et le récit qui tient la
+ *  main (`surfaceTientLaMain`) le refuse. #4123 */
 export function reprendreLeVoyage(get: Get, set: Set): void {
   const plan = get().travelPlan;
   if (!plan || get().battle) return;
+  if (surfaceTientLaMain(get(), 'carteDuMonde', 'recitDeVoyage')) return void refuserGeste(get, set, { motif: 'mainTenue' });
   if (get().travelRecap?.then) return; // une embuscade ATTEND son acquittement — pas d'esquive
   // #296 — RECHARGE la coque de trajet depuis `vessel.wounds` (SOURCE UNIQUE) avant de reprendre : un
   // combat naval interrompant le voyage écrit sa fin sur `vessel` (`finalizeBattle`), jamais sur cette
@@ -1179,23 +1184,6 @@ const tablesDeMeteo = memoParIdentite((cat: Catalogue) => new Map<string, TableS
   }]),
 ));
 
-/** La part du trajet `plan` après laquelle s'ouvre l'Étape de rang `index` : l'Étape k couvre les km de k·km/N à
- *  (k+1)·km/N. EDOC 08 l.9 */
-export const seuilDEtape = (plan: TrajetDEtape, index: number): number => (index * plan.km) / garanti(plan.etapes, plan.routeId, 'Étapes du trajet');
-
-/** La distance `faite` passe-t-elle `seuil`, à l'arrondi du calcul près ? La seule comparaison d'un seuil de route : ce qui
- *  ouvre un pas et ce qui le joue la lisent toutes deux. */
-export const seuilPasse = (seuil: number, faite: number): boolean => faite - seuil > 1e-9;
-
-/** L'Étape de rang `index + 1` du trajet `plan` s'ouvre-t-elle avant `kmFin` km parcourus ? EDOC 08 l.9 */
-const etapeSuivanteAtteinte = (plan: TrajetDEtape, index: number, kmFin: number): boolean =>
-  index + 1 < garanti(plan.etapes, plan.routeId, 'Étapes du trajet') && seuilPasse(seuilDEtape(plan, index + 1), kmFin);
-
-/** L'Étape de rang `index` du trajet `plan` finit-elle avant `kmFin` km parcourus : la suivante s'ouvre, ou l'arrivée clôt
- *  la dernière ? EDOC 08 l.9, l.90 */
-const finDEtapeAtteinte = (plan: TrajetDEtape, index: number, kmFin: number): boolean =>
-  etapeSuivanteAtteinte(plan, index, kmFin) || (index + 1 === plan.etapes && plan.km - kmFin < 1e-9);
-
 /** Le `meta` d'une étape de l'Étape de rang `etape` du trajet des `voyageurs`, un jour qui finit à `kmFin` km, au nombre
  *  d'Étapes de sa pose (`kmAuSoir`). */
 const metaDeLEtape = (get: Get, voyageurs: VoyageursDuTrajet, etape: number, kmFin: number) =>
@@ -1434,22 +1422,21 @@ function markLandInterrupt(get: Get, set: Set, then: TravelThen): EntreeDuJourna
 }
 
 /** Le groupe tombe dans l'embuscade de la route `route`, `surpris` ou non : l'interruption du jour (`markLandInterrupt`),
- *  dont la garde du groupe relève la surprise. Une rencontre à adversaire oppose la bande de la `poursuite` qui y mène,
- *  sinon une bande que tirent les dangers de la route (`ouvrirLesNaissancesPuis`) ; une route sans embuscade, ou sans danger, le dit.
- *  LDB 51 l.221 ; EDOC 08 l.227 ; LSS 35 l.77 ; MyEdO/game#7502 */
-export function tomberDansLEmbuscade(get: Get, set: Set, route: MapRoute, surpris: boolean, poursuite?: { verdict: VerdictDePoursuite; bande: Bande }): EntreeDuJournal[] {
+ *  dont la garde du groupe relève la surprise. Une rencontre à adversaire oppose la bande de la `rencontre`, celle d'une
+ *  poursuite avec son `verdict`, sinon une bande que tirent les dangers de la route (`ouvrirLesNaissancesPuis`) ; une route sans embuscade, ou sans danger, le dit.
+ *  LDB 51 l.221 ; EDOC 08 l.227 ; LSS 35 l.77 ; DSLF 113 l.27 ; MyEdO/game#7502 */
+export function tomberDansLEmbuscade(get: Get, set: Set, route: MapRoute, surpris: boolean, rencontre?: { bande: Bande; verdict?: VerdictDePoursuite }): EntreeDuJournal[] {
   const { worldMap, catalogue } = get();
   const ambush = route.ambush;
   const plateau = ambush && sceneAuteurDuRegistre(ambush.scene.id);
   const attendUnAdversaire = !!plateau?.encounters.some((e) => e.id === ambush!.encounter && placeDeLAdversaire(plateau, e));
-  const bande = attendUnAdversaire && poursuite?.bande.length ? poursuite.bande : undefined;
-  const enDanger = attendUnAdversaire && !poursuite && !!worldMap && !!dangersDeLaRoute(worldMap, route, catalogue)?.candidats.length;
+  const bande = attendUnAdversaire && rencontre?.bande.length ? rencontre.bande : undefined;
+  const enDanger = attendUnAdversaire && !rencontre && !!worldMap && !!dangersDeLaRoute(worldMap, route, catalogue)?.candidats.length;
   if (!ambush || (attendUnAdversaire && !bande && !enDanger)) {
     return [entreeDeSansObjet(nomDuLieu(get().worldMap, garanti(get().travelPlan, route.id, 'trajet de l’embuscade').toPlaceId), { op: 'embuscadeDeRoute' })];
   }
-  return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: !surpris, ...(enDanger && { route: route.id }), ...(bande && { bande }), ...(poursuite && { poursuite: poursuite.verdict }) });
+  return markLandInterrupt(get, set, { kind: 'ambush', scene: ambush.scene.id, entry: ambush.entry, encounter: ambush.encounter, noSurprise: !surpris, ...(enDanger && { route: route.id }), ...(bande && { bande }), ...(rencontre?.verdict && { poursuite: rencontre.verdict }) });
 }
-
 
 /** Le groupe entre dans une copie neuve de la scène de l'embuscade `then`, sans ses déclencheurs ni ses dialogues, où la
  *  `bande` tient la place de l'adversaire (`sceneAuxAdversaires`), et le
@@ -1458,7 +1445,7 @@ function entrerDansLEmbuscade(get: Get, then: EmbuscadeDeRoute, bande: Bande): v
   const plateau = garanti(sceneAuteurDuRegistre(then.scene), then.scene, 'scène de l’embuscade');
   const place = garanti(placeDeLAdversaire(plateau, garanti(plateau.encounters.find((e) => e.id === then.encounter), then.encounter, 'rencontre de l’embuscade')), then.encounter, 'place de l’adversaire');
   const scene = sceneAuxAdversaires({ ...plateau, id: get().forgerUnId('scene'), triggers: [], dialogues: [] }, place,
-    [{ id: then.encounter, surprise: 'groupe', adversaires: bande.map((b) => ({ id: b.profil, count: b.effectif })) }], get().catalogue);
+    [{ id: then.encounter, surprise: 'groupe', adversaires: bande.map((b) => ({ id: b.profil, count: b.effectif, gabarits: b.gabarits })) }], get().catalogue);
   get().entrerDansLaScene(scene, [then.encounter, undefined, { noSurprise: then.noSurprise, convoi: true, ...(then.poursuite && { poursuite: then.poursuite }) }], then.entry);
 }
 

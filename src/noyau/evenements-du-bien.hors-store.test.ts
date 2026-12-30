@@ -282,7 +282,7 @@ describe('ses renvois', () => {
   });
 
   /** Les dés du monde tombés en cours d'interlude, sans la rangée du bien. */
-  const des = (m: Monte) => [...new Set(monter(m).etapes)].flatMap((e) => (e.de && !e.table ? [e.de.spec] : []));
+  const des = (m: Monte) => [...new Set(monter(m).etapes)].flatMap((e) => (e.kind !== 'operationsDuMondeDe' ? [] : e.table ? (e.table.result ? [] : [effectTableDie(e.table.tableId, CATALOGUE)]) : [e.de!.spec]));
   it('joué pour un autre héros, un dé le désigne quand ils sont plusieurs ; seul, rien', () => {
     const { banc } = monter({ rangee: 'autrui', puis: de('activiteEnMoins') });
     expect([reste(banc), reste(banc, AUTRE)]).toEqual([3, 2]);

@@ -3548,6 +3548,21 @@
     "hint": "En voyage, le nombre de Tests que l’équipage tente chaque jour contre les États qui ralentissent son navire sans s’aggraver."
   },
   {
+    "id": "voyage-en-pleine-nature",
+    "type": "reglesOptionnelles",
+    "label": "Voyage en pleine nature",
+    "ref": "DSLF 108 l.10",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 113,
+      "note": "DSLF 108 l.5-34 ; DSLF 113 l.5 ; DSLF 117 l.20-30"
+    },
+    "group": "Voyage",
+    "kind": "flag",
+    "default": false,
+    "hint": "Hors des routes, le terrain dessiné sur la carte compte : la forêt, les marais et les montagnes ralentissent la marche, chaque terrain a ses événements, et il aide ou gêne l’orientation, le camp, la garde, la chasse et la cueillette. Si elle est désactivée, le hors-piste va partout au même pas."
+  },
+  {
     "id": "choix-du-creancier",
     "type": "reglesOptionnelles",
     "label": "Entreprises : sanction du créancier",

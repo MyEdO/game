@@ -8,6 +8,7 @@ import { mandatsOuverts } from '../../../src/noyau/mandats';
 import { garanti } from '../../../src/lib/garanti';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
 import { poserLesDes } from '../../../src/engine/desDesTests.testkit';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { partie } from '../skeggi';
 import { avecLaCompagnieSauvee, deLaFaction, rechargerAvec, type Ouverte } from './skeggi.testkit';
 
@@ -22,7 +23,7 @@ const jouerUnTour = (x: Ouverte): void => drainerCeQuiArrete(x, () => partie.jou
 
 describe('la prime du déserteur, au tableau de la tour d’Eriksson (MyEdO/game#7467)', () => {
   it('levé au Naufragé, affiché à la tour ; pris par le joueur, il est remis à la Bande, qui paie cinq couronnes', () => {
-    let x = partie.ouvrir(1);
+    let x = ouvrirAuDepartRetenu(partie)(1);
     try {
       jouerUnTour(x);
       const [mandat] = mandatsOuverts(x.partie.etat());

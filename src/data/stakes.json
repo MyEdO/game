@@ -6369,5 +6369,226 @@
       "id": "activites-de-voyage",
       "type": "regle"
     }
+  },
+  {
+    "id": "pleine-nature-peripetie",
+    "type": "stakes",
+    "label": "Rencontre en pleine nature — le dé",
+    "cascade": "voyage",
+    "template": "Sur un résultat de {seuil} ou plus, une rencontre survient et se tire sur la table du terrain ; sinon, rien ce jour-là.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.5"
+    }
+  },
+  {
+    "id": "etape-rencontre-nature-voie-barree",
+    "type": "stakes",
+    "label": "Voie barrée — bâtir un passage",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe franchit l’obstacle. Échec : il fait un détour de deux jours.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.18"
+    }
+  },
+  {
+    "id": "etape-rencontre-nature-animal-souffrant",
+    "type": "stakes",
+    "label": "Animal souffrant — le soigner",
+    "cascade": "voyage",
+    "template": "Réussi : l’animal se remet. Échec : il contracte une Blessure Purulente, et meurt s’il l’a déjà.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.22"
+    }
+  },
+  {
+    "id": "etape-rencontre-nature-objet-use",
+    "type": "stakes",
+    "label": "Objet usé — le réparer",
+    "cascade": "voyage",
+    "template": "Réussi : l’objet tient bon. Échec : en métal, il devient Bâclé ; sinon, il tombe en morceaux.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.23"
+    }
+  },
+  {
+    "id": "etape-rencontre-nature-betes-en-chasse",
+    "type": "stakes",
+    "label": "Bêtes en chasse — les semer",
+    "cascade": "voyage",
+    "template": "Réussi : les bêtes perdent la piste du groupe. Échec : elles attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.26"
+    }
+  },
+  {
+    "id": "etape-rencontre-ennemis-en-pleine-nature",
+    "type": "stakes",
+    "label": "Ennemis en vue — se cacher",
+    "cascade": "voyage",
+    "template": "Réussi : la bande passe sans rien voir. Échec : elle surprend le groupe.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.27"
+    }
+  },
+  {
+    "id": "etape-rencontre-montagne-eboulis",
+    "type": "stakes",
+    "label": "Pente d’éboulis — la traverser",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage passe. Échec : il fait une chute de 1d10 mètres.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.34"
+    }
+  },
+  {
+    "id": "etape-rencontre-foret-carex-sanglants",
+    "type": "stakes",
+    "label": "Carex sanglants — les reconnaître",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe évite les plantes. Échec : il les traverse.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.43"
+    }
+  },
+  {
+    "id": "etape-rencontre-foret-carex-sanglants-esquive",
+    "type": "stakes",
+    "label": "Carex sanglants — leur échapper",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage évite les branches. Échec : il subit un coup de 5 Dégâts à un endroit tiré au hasard.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.43"
+    }
+  },
+  {
+    "id": "etape-rencontre-foret-herbes",
+    "type": "stakes",
+    "label": "Clairière aux herbes — les reconnaître",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage cueille une herbe rare. Échec : il ne la remarque pas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.44"
+    }
+  },
+  {
+    "id": "etape-rencontre-marais-vase-mouvante",
+    "type": "stakes",
+    "label": "Vase mouvante — la traverser",
+    "cascade": "voyage",
+    "template": "15 DR cumulés : le Personnage passe. Maladresse : il suffoque, perd 1 Blessure et recommence.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 118,
+      "note": "DSLF 113 l.54"
+    }
+  },
+  {
+    "id": "etape-rencontre-marais-air-vicie",
+    "type": "stakes",
+    "label": "Air vicié — y résister",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage garde ses esprits. Échec : il est comme ivre.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 118,
+      "note": "DSLF 113 l.55"
+    }
+  },
+  {
+    "id": "butin-d-un-tombeau",
+    "type": "stakes",
+    "label": "Butin d’un tombeau antique",
+    "cascade": "voyage",
+    "template": "Le butin du tombeau : l’entrée tirée revient à qui le fouille.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.63-76"
+    }
   }
 ]

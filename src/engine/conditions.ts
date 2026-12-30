@@ -51,6 +51,7 @@ import {
   reecrireLesOps,
   walkFlow,
   flowPorteUneOp,
+  type ActiviteDuTest,
   type ConditionCtx,
 } from './flowCore';
 import type { Status } from './money';
@@ -1603,6 +1604,8 @@ export interface EtatTestCtx { skill?: RefDesignee; sense?: PairedSense; disease
   monde?: ConditionCtx['monde'];
   /** La menace à laquelle le Test résiste (`FlowTest.menace`). LDB 10 l.1016-1020 */
   menace?: MenaceId;
+  /** L'Activité dont il est le Test (`CadreDuTest.activite`). DSLF 117 l.20 */
+  activite?: ActiviteDuTest;
   /** L'État que la réussite du Test retire (`avecLeContexteDEtat`). LDB 48 l.353 */
   etat?: string;
   /** Le `testMod` d'usage `auChoix` que le porteur joue à ce Test ; tout autre s'y tait. PDTC 27 l.363 */
@@ -1644,9 +1647,9 @@ function porteeAtteinte(c: Combatant, op: PorteeDUnPassif, ctx: EtatTestCtx, cat
 
 /** Ce que la portée d'un `testMod` de `c` lit de son jet `jet` ; `null` : un jet qui n'est pas un Test. */
 export function contexteDuJetDe(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Catalogue, monde?: () => ConditionCtx['monde']): EtatTestCtx | null {
-  const { teste, contexte, psych, domaine, menace, attaque, autrePartie } = jet;
+  const { teste, contexte, psych, domaine, menace, attaque, autrePartie, cadre } = jet;
   return 'puissance' in teste ? null : {
-    skill: teste.skill, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, psych, domaine, menace, autrePartie,
+    skill: teste.skill, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, psych, domaine, menace, autrePartie, activite: cadre?.activite,
     ...(attaque ? { attaque: attaque.mode, autrePartie: attaque.contre } : {}),
     get monde() { return monde?.(); },
   };
