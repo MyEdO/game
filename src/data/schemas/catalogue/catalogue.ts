@@ -81,7 +81,8 @@ export function entreeDeLaCollection<E extends { readonly id: string }>(
 /** L'entrée `id` du dataset `cle` de `cat`, `undefined` si aucune. */
 export function entreeDe<K extends CleDeListe>(cle: K, id: string | null | undefined, cat: Catalogue): EntreeDuDataset<K> | undefined {
   if (id == null) return undefined;
-  const index = indexDuCatalogue(cat);
+  if (dernierLu?.cat !== cat) dernierLu = { cat, index: indexDuCatalogue(cat) };
+  const { index } = dernierLu;
   let entrees = index.get(cle);
   if (!entrees) index.set(cle, entrees = new Map((collectionDuCatalogue(cle, cat) as readonly EntreeDuDataset<K>[]).map((e) => [e.id, e])));
   return entrees.get(id) as EntreeDuDataset<K> | undefined;
@@ -89,6 +90,9 @@ export function entreeDe<K extends CleDeListe>(cle: K, id: string | null | undef
 
 /** L'index par `id` de chaque dataset-liste lu dans un catalogue. */
 const indexDuCatalogue = memoParIdentite((_cat: Catalogue) => new Map<CleDeListe, ReadonlyMap<string, unknown>>());
+
+/** L'index du dernier catalogue lu par `entreeDe`, la lecture la plus fréquente du jeu. MyEdO/game#5041 */
+let dernierLu: { readonly cat: Catalogue; readonly index: ReturnType<typeof indexDuCatalogue> } | undefined;
 
 const bibliotheques = new WeakMap<Catalogue, Readonly<Record<string, unknown>>>();
 

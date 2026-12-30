@@ -1,5 +1,5 @@
 /** Les compositions qu'un autre processus a jugées sans refus sur la bibliothèque commitée (`composerLeJeu`) : les workers
- *  d'un lancement de la suite s'y partagent leurs jugements (`src/jugementsSurDisque.testkit.ts`) ; hors d'elle, aucun
+ *  d'un lancement de la suite s'y partagent leurs jugements (`src/hote/partageSurDisque.testkit.ts`) ; hors d'elle, aucun
  *  partage. MyEdO/game#5041 */
 export interface JugementsPartages {
   /** La composition `cle` a-t-elle été jugée sans refus ? */
