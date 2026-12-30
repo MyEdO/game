@@ -293,6 +293,7 @@ function approche(banc: Banc, depart: { x: number; y: number }): void {
   h.psychState = [{ type: 'peur', sourceId: 'e', indice: 2, calmeDR: 0 }];
   const e = mk('e', 'ennemi', depart);
   e.movement = 2;
+  e.traits = [{ id: 'bestial' }]; // sans langage, il ne dicte rien à qui le craint. LDB 85 l.57
   poser(banc, 4, [e, h]);
 }
 const bandeOuverte = () => !!g().pendingCascade?.participants.some((s) => s.kind === 'testDeclencheEnBande');

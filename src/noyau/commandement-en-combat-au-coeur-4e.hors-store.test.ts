@@ -432,18 +432,16 @@ describe('Commandement et Intimidation en combat au cœur 4e', () => {
       expect(peurs(E1)).toEqual([[H.id, 1]]);
     });
 
-    it('4e : à l’animal que son Dressage effraie : gagné, il fuit ; raté, il garde sa peur', () => {
-      for (const [dres, attendu] of [[[96, 1], 1], [[1, 96], 0]] as const) {
-        const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
-        vif(H).skills = [...vif(H).skills, { id: 'dressage', spec: 'chien', characteristic: 'intelligence', advances: 20 }];
-        vif(E).porteurDeFiche = { statblock: { ...vif(E).porteurDeFiche!.statblock!, specialisationDeDressage: 'chien' } };
-        expect(ouverte(H, 'ordre-a-l-animal', E), 'sans peur').toBe(false);
-        effrayerPar(E, H, 'dresser');
-        expect(ouverte(H, 'ordre-a-l-animal', E)).toBe(true);
-        imposerLesD100(...dres);
-        intimider(E.id, 'ordre-a-l-animal');
-        expect([brise(E), causes(E)]).toEqual([attendu, [[H.id, 'dresser', undefined]]]);
-      }
+    it.each([['gagné, il fuit', [96, 1], 1], ['raté, il garde sa peur', [1, 96], 0]] as const)('4e : à l’animal que son Dressage effraie : %s', (_issue, des, attendu) => {
+      const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
+      vif(H).skills = [...vif(H).skills, { id: 'dressage', spec: 'chien', characteristic: 'intelligence', advances: 20 }];
+      vif(E).porteurDeFiche = { statblock: { ...vif(E).porteurDeFiche!.statblock!, specialisationDeDressage: 'chien' } };
+      expect(ouverte(H, 'ordre-a-l-animal', E), 'sans peur').toBe(false);
+      effrayerPar(E, H, 'dresser');
+      expect(ouverte(H, 'ordre-a-l-animal', E)).toBe(true);
+      imposerLesD100(...des);
+      intimider(E.id, 'ordre-a-l-animal');
+      expect([brise(E), causes(E)]).toEqual([attendu, [[H.id, 'dresser', undefined]]]);
     });
   });
 

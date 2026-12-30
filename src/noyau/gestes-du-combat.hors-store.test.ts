@@ -130,7 +130,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     poser(banc, [foe, src], 'e');
     runEnemyAI(g, banc.setState, 'e');
     banc.abandonner();
-    expect(gestes(), 'le jet et la libération').toEqual([['e', action(LIBERATION)], ['e', action(LIBERATION)]]);
+    expect(gestes(), 'le jet, l’élan du Test opposé et la libération').toEqual([['e', action(LIBERATION)], ['e', action(LIBERATION)], ['e', action(LIBERATION)]]);
   });
 
   it('au tour de l’IA, la mise en selle nomme son action', () => {

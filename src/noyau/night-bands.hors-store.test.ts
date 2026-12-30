@@ -328,7 +328,7 @@ describe('le Test d’Exposition sort d’une seule fabrique, toutes routes', ()
     const genres = EXPOSURE_BAND_KINDS.join('|');
     const corpus = readCorpus(['src']);
     expect(corpus.filter((f) => new RegExp(`route: '(?:${genres})'`).test(f.text)).map((f) => f.rel))
-      .toEqual(['src/noyau/effets/effets.ts', 'src/noyau/restFlow.ts', 'src/noyau/travelPostes.ts', 'src/noyau/voyageEnMer/journee.ts']);
+      .toEqual(['src/noyau/effets/effets.ts', 'src/noyau/nuitAuCamp.ts', 'src/noyau/travelPostes.ts', 'src/noyau/voyageEnMer/journee.ts']);
     expect(corpus.filter((f) => new RegExp(`kind: '(?:${genres})'`).test(f.text)).map((f) => f.rel), 'étape d’Exposition montée hors de la fabrique')
       .toEqual([]);
   });

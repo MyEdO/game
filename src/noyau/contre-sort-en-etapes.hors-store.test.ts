@@ -118,7 +118,8 @@ function declarer(choix: string): void {
   g().jetValider('cascade');
 }
 
-const derniereEntree = () => { const log = g().battle!.log; return log[log.length - 1]; };
+/** La dernière ligne du journal, hors l'élan que gagne ou perd un camp du Test opposé. */
+const derniereEntree = () => [...g().battle!.log].reverse().find(({ entree }) => !(entree.sorte === 'fait' && entree.fait.genre === 'avantage'));
 const bandeDuContreSort = (): CascadeStep => g().pendingCascade!.participants.find((st) => st.kind === 'contre-sort')!;
 
 describe('#6586 — Contre-sort en étapes : le cas canonique', () => {

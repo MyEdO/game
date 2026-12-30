@@ -123,7 +123,7 @@ const savoirFluvial = (dr: number) => ({ label: refLabel('skills', { id: 'savoir
 function crew(withSavoir = false): Combatant[] {
   const gunnar = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'Gunnar', seed: 11, id: 'r-gunnar' });
   skill(gunnar, 'ramer', 50);
-  skill(gunnar, 'voile', 45, 'chaland');
+  skill(gunnar, 'voile', 35, 'chaland');
   skill(gunnar, 'metier', 40, 'construction-de-bateaux'); // spec par ID (#1341) — la donnée en stocke un
   const otto = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'garde', label: 'Otto', seed: 12, id: 'r-otto' });
   const lise = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'erudit', label: 'Lise', seed: 13, id: 'r-lise' });

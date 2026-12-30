@@ -2842,6 +2842,7 @@
       "plus": 5
     },
     "trajet": true,
+    "sansElan": true,
     "source": {
       "book": "emperors-wrath",
       "page": 25,

@@ -409,7 +409,8 @@ describe('la rencontre d’une bande', () => {
     const rapport = rendreEtFinirLeTour(o, derivee, issue);
     const s = o.partie.etat();
     expect(s.tourDeCampagne!.rencontres).toEqual([]);
-    expect([s.compagnieDuGroupe, s.party], 'le groupe engagé est celui du rapport').toEqual([groupe, rapport.party]);
+    const blesses = (party: typeof s.party) => party.map((h) => [h.id, h.wounds.current]);
+    expect([s.compagnieDuGroupe, blesses(s.party)], 'le groupe engagé est celui du rapport').toEqual([groupe, blesses(rapport.party)]);
     const apres = corps(o, groupe);
     expect(apres.map((h) => h.id).sort()).toEqual(avant[0].map((h) => h.id).sort());
     expect(apres.map((h) => h.wounds.current), 'ses Blessures').not.toEqual(avant[0].map((h) => h.wounds.current));

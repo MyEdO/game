@@ -301,7 +301,7 @@ describe('le Désengagement dit sa voie (C8, C8b ; LDB 15 l.43-49 ; LDB 85 l.373
     const { m, f, tranche } = esquive('gagne');
     expect(tranche).toEqual([
       { kind: 'fuite', entree: { sorte: 'geste', acteur: A(m), geste: { verbe: 'seDesengager', voie: 'esquive', cible: A(f), reussi: true } }, actorId: 'm', targetId: 'f', entite: act('desengagement') },
-      { kind: 'detail', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'm', camp: 'groupe', valeur: 1, total: 1, unite: 'avantage' }, nom: 'Max' }, actorId: 'm' },
+      { kind: 'information', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'm', camp: 'groupe', valeur: 1, total: 1, unite: 'avantage' }, nom: 'Max' }, actorId: 'm' },
     ]);
   });
 
@@ -309,7 +309,7 @@ describe('le Désengagement dit sa voie (C8, C8b ; LDB 15 l.43-49 ; LDB 85 l.373
     const { m, f, tranche } = esquive('perdu');
     expect(tranche).toEqual([
       { kind: 'fuite', entree: { sorte: 'geste', acteur: A(m), geste: { verbe: 'seDesengager', voie: 'esquive', cible: A(f), reussi: false } }, actorId: 'm', targetId: 'f', entite: act('desengagement') },
-      { kind: 'detail', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'f', camp: 'hostile', valeur: 1, total: 1, unite: 'avantage' }, nom: 'Fritz' }, actorId: 'f' },
+      { kind: 'information', entree: { sorte: 'fait', fait: { genre: 'avantage', cible: 'f', camp: 'hostile', valeur: 1, total: 1, unite: 'avantage' }, nom: 'Fritz' }, actorId: 'm' },
     ]);
   });
 });

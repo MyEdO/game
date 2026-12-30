@@ -217,6 +217,7 @@ function tuerDOffice(get: Get, set: SetFn, attacker: Combatant, target: Combatan
   engagerParLeCoup(attacker, target, weapon, suite);
   const surpris = retirerLEtat(target, COND.surpris, 1, get().catalogue); // LDB 16 l.139 ; LDB 85 l.43
   const avantLeCoup = instantaneAvantLeCoup(target);
+  const coup = coupSansDefense(attacker, target); // nommé tant que la victime voit qui la frappe
   const mort: Applique = [];
   marquerLeCoup(target, attacker, weapon);
   viderLesBlessures(target, attacker.id, mort, get().catalogue);
@@ -228,7 +229,7 @@ function tuerDOffice(get: Get, set: SetFn, attacker: Combatant, target: Combatan
   bus.emit(EVT.ANIM_ATTACK, { from: attacker.id, to: target.id, result: res, kind: 'melee', defense: 'aucune', weapon, parryWeapon: res.parryWeapon, creatureAttack: creatureAttackKind(weapon), coup: coupApplique(res) });
   const b = get().battle ? markActed(get, set) : null; // scellé AVANT la copie du journal (le déclencheur y pousse ses lignes)
   const log = [
-    ev('attaque', coupSansDefense(attacker, target), attacker.id, target.id),
+    ev('attaque', coup, attacker.id, target.id),
     ...evLines(surpris, 'information', target.id), ...evLines(mort, 'mort', target.id),
     ...evLines(encaisserLAire(get, set, suite.passe, attacker, target, weapon, { ...res, damage: degatsDuTir }, suite.depense), 'tir', attacker.id, target.id),
     ...evLines(jouerLAgression(get, set, suite.passe, attacker, target), 'etat', attacker.id),

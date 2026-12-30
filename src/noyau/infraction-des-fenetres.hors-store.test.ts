@@ -1499,7 +1499,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
         avanceEtapeCascade(g, undefined, () => 'persister');
         banc.avancer(1);
         expect(etatDuGeste()).toEqual(['incantation', true, 0, 2]);
-        expect([lancer(), ...etatDuGeste(), vif('nain').conditions.length]).toEqual([0, null, false, 2, 0, 1]);
+        expect([lancer(), ...etatDuGeste(), vif('nain').conditions.length], 'l’élan du Test opposé remporté').toEqual([0, null, false, 2, 1, 1]);
       });
 
       it.each([[5, true], [95, false]])('sous la garde, la Conscience au dé %i décide du lancement', (de, part) => {
@@ -1508,7 +1508,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
         avanceEtapeCascade(g, () => de);
         banc.avancer(1);
         expect(etatDuGeste()).toEqual([part ? 'incantation' : null, part, 0, 2]);
-        if (part) expect([lancer(), ...etatDuGeste(), vif('nain').conditions.length]).toEqual([0, null, false, 0, 0, 1]);
+        if (part) expect([lancer(), ...etatDuGeste(), vif('nain').conditions.length]).toEqual([0, null, false, 0, 1, 1]);
       });
     });
 

@@ -24,7 +24,7 @@ export interface CampDOppose { c: Combatant | undefined; teste: CeQueTeste | und
 const teste = ({ teste: t }: CampDOppose, kind: 'melee' | 'distance'): boolean => t?.skill?.id === weaponSkillId(kind);
 
 /** Ce que l'opposition dit de son élan : qui la déclenche (`OpposedFreeze.defenderMustWin` : le jeteur, sinon l'adversaire)
- *  et si l'adversaire, qui frappe sans élan (`FreeAttackFreeze.sansElan`), n'y joue pas le sien. */
+ *  et si l'adversaire, qui frappe (`FreeAttackFreeze.sansElan`) ou manœuvre (`ManeuverDef.sansElan`) sans élan, n'y joue pas le sien. */
 interface Opposition extends Pick<OpposedFreeze, 'defenderMustWin'> { sansElan?: boolean; source?: SourceDuFait }
 
 /** La frappe gratuite que le Test décide se joue-t-elle sans élan pour qui la porte ? EW 18 l.37 */
@@ -57,11 +57,11 @@ const OPPOSES_PAR_LE_JETEUR: ReadonlySet<string> = new Set([CONTRE_SORT_KIND]);
 /** L'élan de l'opposition que porte l'étape jetée `step`, rangée par rangée quand chacune a son issue. */
 export function elanDeLEtape(get: Get, step: CascadeStep): EntreeDuJournal[] {
   const { battle } = get();
-  const { opposed, source, freeAttack } = step.meta ?? {};
+  const { opposed, source, freeAttack, defenseDeManoeuvre } = step.meta ?? {};
   if (!battle || !opposed || REGLES_PAR_LEUR_GENRE.has(step.kind)) return [];
   const adversaire: CampDOppose = { c: opposed.attackerId === undefined ? undefined : inBattleId(battle, opposed.attackerId), teste: opposed.test };
   const opposition: Opposition = {
-    defenderMustWin: opposed.defenderMustWin || OPPOSES_PAR_LE_JETEUR.has(step.kind), sansElan: frappeSansElan(freeAttack), ...(source ? { source: { entite: source } } : {}),
+    defenderMustWin: opposed.defenderMustWin || OPPOSES_PAR_LE_JETEUR.has(step.kind), sansElan: !!defenseDeManoeuvre?.def.sansElan || frappeSansElan(freeAttack), ...(source ? { source: { entite: source } } : {}),
   };
   const jets = step.participants && step.aggregate === 'none' ? step.participants : [{ id: step.actorId, result: step.result, teste: step.teste }];
   return jets.flatMap(({ id, result, teste: jetee }) => {

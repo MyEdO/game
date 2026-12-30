@@ -192,6 +192,7 @@ describe('#4090 — embuscade-fluviale : le Surnombre ne compte que des Personna
     if (D) poser(D, { x: 5, y: 1, z: 0 });
     E.aiControlled = true;
     H.psychState = [{ type: 'peur', sourceId: E.id }];
+    H.characteristics = { ...H.characteristics, 'force-mentale': 95 }; // nul ordre ne vaut la frappe. LDB 09 l.287
     banc.setState({ battle: { ...banc.getState().battle!, order: [H.id, E.id], turn: 0, deroute: undefined } });
     return { H, E, B, D };
   }

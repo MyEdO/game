@@ -26,7 +26,7 @@ const feuilleDeZone = { kind: 'effet', effet: { type: 'ops', ops: [ZONE] } } as 
 const zonesEn = (zones: readonly { duration: Duration; tiles: readonly { x: number; y: number }[] }[] | undefined, x: number, y: number) =>
   (zones ?? []).map((z) => ({ duration: z.duration, couvre: z.tiles.some((t) => t.x === x && t.y === y) }));
 
-const bataille = (combatants: Combatant[]) => ({ party: combatants, battle: { combatants, zones: [], round: 1 } as never });
+const bataille = (combatants: Combatant[]) => ({ party: combatants, battle: { combatants, order: combatants.map((c) => c.id), turn: 0, zones: [], round: 1 } as never });
 
 describe('zone de la branche d’un Test déclenché résolu inline (#5676)', () => {
   it('fin de Round, porteur que personne ne tient : la zone se pose au porteur, pour sa durée', () => {

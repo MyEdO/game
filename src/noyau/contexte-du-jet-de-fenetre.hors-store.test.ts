@@ -42,12 +42,10 @@ function jouer(coeur: Coeur, porte: 'talent' | 'inversion', contexte: ContexteDe
 }
 
 describe.each<Coeur>(['4e', '5e'])('le contexte d’un jet de fenêtre, cœur %s', (coeur) => {
-  it('un passif borné au contexte social pèse sur le jet social, lancé ou posé, pas sur un autre', () => {
-    for (const impose of [undefined, true] as const) {
-      const [social, course] = [jouer(coeur, 'talent', SOCIAL, 25, impose), jouer(coeur, 'talent', 'course', 25, impose)];
-      expect([social.roll, course.roll]).toEqual([25, 25]);
-      expect(social.sl - course.sl, impose ? 'dé posé' : 'dé lancé').toBe(2);
-    }
+  it.each([['lancé', undefined], ['posé', true]] as const)('un passif borné au contexte social pèse sur le jet social %s, pas sur un autre', (_de, impose) => {
+    const [social, course] = [jouer(coeur, 'talent', SOCIAL, 25, impose), jouer(coeur, 'talent', 'course', 25, impose)];
+    expect([social.roll, course.roll]).toEqual([25, 25]);
+    expect(social.sl - course.sl).toBe(2);
   });
 
   it('l’inversion bornée au contexte social renverse le jet social, pas un autre', () => {

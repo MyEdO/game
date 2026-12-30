@@ -68,7 +68,7 @@ import {
 } from '../../engine/skills';
 import { estOpDuMonde } from '../../engine/famillesDOps';
 import type { EnvironnementDeScene } from '../../data/schemas/grammaire/valeurs/enums';
-import { auteurDeLEffet, auteurDuFlow, type ContexteDOps, type OpsCtx, sourceDuCtx } from '../../engine/ops/contexte';
+import { auteurDeLEffet, auteurDuFlow, type ContexteDOps, gelerOpsCtx, type OpsCtx, sourceDuCtx } from '../../engine/ops/contexte';
 import type { Formula, FormuleAuDR } from '../../engine/ops/formules';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { incomingTestLines, requiredTerrains } from '../../engine/ops/passifs';
@@ -1773,19 +1773,9 @@ export function routeTriggeredTest(
     // L'étape porte le VOCABULAIRE de la branche (`target`/`caster`) : c'est lui qui, à la reprise,
     // envoie branche et continuation au marcheur d'ACTEUR (`reprendreTestSubi`) plutôt qu'à celui de
     // scène. Ids seuls, même prédicat que l'`extraMeta` de l'étape de cascade (`resolveFlowTest`,
-    // `extraMeta`) : le lanceur n'entre que lorsqu'il DIFFÈRE du sujet. Le libellé de la source voyage
-    // avec : la reprise la nomme comme la porte en combat (`nomDeSource`, ci-dessous).
-    const subi = {
-      ...(actor.id !== target.id ? { casterId: actor.id } : {}),
-      ...(opsCtx?.label ? { label: opsCtx.label } : {}),
-      ...(opsCtx?.source ? { source: opsCtx.source } : {}),
-      ...(opsCtx?.auteurId !== undefined ? { auteurId: opsCtx.auteurId } : {}),
-      ...(opsCtx?.drDIncantation !== undefined ? { drDIncantation: opsCtx.drDIncantation } : {}),
-      ...(opsCtx?.drDOption !== undefined ? { drDOption: opsCtx.drDOption } : {}),
-      ...(opsCtx?.franchissement ? { franchissement: opsCtx.franchissement } : {}),
-      ...(opsCtx?.critiqueId ? { critiqueId: opsCtx.critiqueId, origineDuCoup: opsCtx.origineDuCoup, location: opsCtx.location } : {}),
-      ...(opsCtx?.regenerable ? { regenerable: opsCtx.regenerable } : {}),
-    };
+    // `extraMeta`) : le lanceur n'entre que lorsqu'il DIFFÈRE du sujet. Le contexte gelé de
+    // l'effet voyage avec : la reprise joue la branche comme la porte en combat.
+    const subi = { ...(opsCtx ? gelerOpsCtx(opsCtx) : {}), ...(actor.id !== target.id ? { casterId: actor.id } : {}) };
     openSkillTest(get, set, ft, cc, flow.reussite, flow.echec, { actorId: target.id, issueTue: opsCtx?.issueTue, subi });
     return;
   }
