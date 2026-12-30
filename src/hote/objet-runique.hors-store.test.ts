@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
+import { objetInconnu } from '../engine/items/objetInconnu.testkit';
 import type { ItemInstance } from '../engine/types';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { jourImperial, toDate } from '../noyau/index';
@@ -21,7 +22,7 @@ function lignesDeRune(items: ItemInstance[]) {
 it('une ligne par rune, datée ou ancienne ; rien d’un objet non identifié', () => {
   const runes = [{ id: 'rune-de-decoupe', rune: { le: 5000, defaut: 'latent' as const } }, { id: 'rune-de-decoupe' }];
   const objet = (champs: Partial<ItemInstance>): ItemInstance => ({ ...itemFromTrappingById('epee', idsDeTest)!, qualities: runes, ...champs });
-  const items = [objet({}), objet({ identified: false })];
+  const items = [objet({}), objetInconnu(objet({}))];
   const lignes = lignesDeRune(items);
   expect(lignes.map((l) => l.map((e) => (e.type === 'puce' ? [e.libelle, e.valeur] : e.type)))).toEqual([[['Rune de découpe', jourImperial(toDate(5000))], ['Rune de découpe', 'gravée jadis']], []]);
   expect(JSON.stringify(lignes)).not.toMatch(/latent|défaut/);

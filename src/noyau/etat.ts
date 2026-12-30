@@ -1515,6 +1515,9 @@ export interface EtatDeJeu {
 /** L'état et les actions du jeu (#2817 D5) : ce que reçoivent les flux du noyau. */
 export type Jeu = EtatDeJeu & ActionsDuNoyau;
 
+/** L'état tel que le lisent la vision du groupe et les passifs projetés : du tour de campagne, ses seuls trajets. */
+export type EtatObserve = Omit<EtatDeJeu, 'tourDeCampagne'> & { tourDeCampagne: Pick<TourDeCampagne, 'trajets'> | null };
+
 /** Valeurs initiales des champs de jeu (#2817 D5) : un objet neuf à chaque appel. */
 export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
   const jour = dayIndex(debut);

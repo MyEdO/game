@@ -178,7 +178,7 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
       [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'intacte' }, 'Cobaye : Épée ne subit aucun dommage.'],
       [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'sauvee' }, null],
       [{ genre: 'objet', ...sur, objet: epee, valeur: 0, issue: 'imperdable' }, 'Cobaye : Épée résiste, sa Sauvegarde ne peut pas échouer.'],
-      [{ genre: 'objet', ...sur, objet: epee, valeur: 1, issue: 'identifiee' }, 'Cobaye identifie Épée.'],
+      [{ genre: 'objet', ...sur, objet: epee, valeur: 1, issue: 'identifiee' }, 'Cobaye identifie Épée. Des Particularités ont pu lui échapper.'],
       [{ genre: 'objet', ...sur, objet: epee, valeur: 1, issue: 'identifiee', magie: true }, 'Cobaye identifie Épée et en connaît la magie.'],
       [{ genre: 'objet', ...sur, objet: epee, valeur: 1, issue: 'evaluee', estimation: { min: 216, max: 264 } }, 'Cobaye évalue et identifie Épée : valeur estimée 18/– – 1 CO 2/–.'],
       [{ genre: 'objet', ...sur, objet: epee, valeur: 1, issue: 'evaluee', estimation: { min: 240, max: 240 } }, 'Cobaye évalue et identifie Épée : valeur estimée 1 CO.'],

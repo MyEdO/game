@@ -8,14 +8,13 @@ import { fixtureText } from '../i18n/fixtureText';
 
 const cible = { id: 'h', camp: 'groupe' } as const;
 
-/** La forme du fait : l'objet tenu admet toute issue, la pièce d'armure ni le lâcher ni une issue sans changement. */
+/** La forme du fait : l'objet tenu admet toute issue, la pièce d'armure ne se lâche pas. */
 const temoinsDuFaitDObjet: FaitDObjet[] = [
   faitDObjet(cible, { id: 'epee', nom: fixtureText('Épée') }, 'lachee'),
   faitDObjet(cible, { armure: 'corps' }, 'brisee'),
   // @ts-expect-error — une pièce d'armure lâchée
   faitDObjet(cible, { armure: 'corps' }, 'lachee'),
-  // @ts-expect-error — une pièce d'armure sans changement
-  { genre: 'objet', cible: 'h', camp: 'groupe', objet: { armure: 'corps' }, valeur: 0, issue: 'intacte' },
+  faitDObjet(cible, { armure: 'corps' }, 'intacte'),
 ];
 void temoinsDuFaitDObjet;
 

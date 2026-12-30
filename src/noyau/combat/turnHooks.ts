@@ -23,7 +23,6 @@ import {
   sourceDeLEtat,
 } from '../../engine/conditions';
 import type { TestDesigne } from '../../engine/skills';
-import { CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { combatGeomOf, crochetDuTourPerdu, mouvementDonne } from '../mount';
 import {
   corpsDe,
@@ -58,7 +57,7 @@ import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { pireExposition } from '../../engine/corruption';
 import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
-import { combatStakeRef as enjeuDeCombatSousCatalogue } from '../../data/schemas/catalogue/enjeuDeCascade';
+import { combatStakeRef as enjeuDeCombatSousCatalogue, enjeuDAgirMalgre } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { touchActors } from '../combatOrParty';
 import { drainPendingLog } from '../effets/journal';
 import { fireTriggers } from '../triggeredEffects';
@@ -252,7 +251,7 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): void {
       groupe: groupeDUnSeul(c), test: tests.map(({ difficulty, ...test }) => ({ test, difficulty })),
       difficulty: tests[0].difficulty, ligne: { combat: { kind: 'test' } },
       // #1117
-      stake: enjeuDeCombatSousCatalogue('agir-malgre-effet', src ? { entryId: src.id, entryCategory: CATEGORY_BY_SOURCE_KIND[src.kind] } : undefined, cat),
+      stake: enjeuDAgirMalgre(src, cat),
       ...(echec ? { meta: { echec: { ops: echec, ...(src ? { source: src } : {}) } } } : {}),
     }, cat)),
   ].flatMap((etape) => etape ?? []);

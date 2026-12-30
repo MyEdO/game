@@ -184,7 +184,7 @@ import { isOffHandEligible } from './items/maniement';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { appliquerProfilDuTrait } from './items/profilEffectif';
 import { qualityInstance } from '../data/schemas/catalogue/objets';
-import { assautFausse, incomingAttackLines } from './ops/passifs';
+import { assautFausse, incomingAttackLines, type PassiveMod } from './ops/passifs';
 import { blessuresApresAbsorption, incomingDamageNullified } from './mitigation';
 import { sourceDuCoup } from './typesDeDegats';
 import { afflictionsDe, isPsychImmune, PSY, psychImmuneToFrom, sourceCombattant, sousPeur, traitsToujoursEnvers, vise } from './psychology';
@@ -428,9 +428,9 @@ export function combatValueModParts(c: Combatant, kind: 'melee' | 'distance', we
   if (weapon?.resolveChar) return []; // carac BRUTE (ADE II 8 l.233) : aucun mod de Test char-qualifié
   const charKey = kind === 'melee' ? 'capacite-de-combat' : 'capacite-de-tir';
   // Le bonus d'une arme ne vaut qu'aux coups portés avec elle. VDM 12 l.827
-  const autreArme = (l: ModLine) => l.ref?.category === 'trappings' && l.ref.id !== weapon?.trappingId && c.weapons.some((w) => w.trappingId === l.ref!.id);
+  const autreArme = ({ src }: PassiveMod) => src?.category === 'trappings' && src.id !== weapon?.trappingId && c.weapons.some((w) => w.trappingId === src.id);
   return [
-    ...skillModParts(c, { id: weaponSkillId(kind), ...(weapon?.subType ? { spec: weapon.subType } : {}) }, undefined, cat).filter((l) => !autreArme(l)),
+    ...skillModParts(c, { id: weaponSkillId(kind), ...(weapon?.subType ? { spec: weapon.subType } : {}) }, undefined, cat, (m) => !autreArme(m)),
     ...passiveTestModParts(c, charKey, {}, cat).map((m) => passivePartLine(m, montantDuTestMod(m), cat)),
     ...activeCharTestModParts(c, charKey, { weaponHand: weapon?.hand }, cat),
   ];
@@ -1144,11 +1144,11 @@ export function attackModifiers(
     }
     if (viseLaCible(attacker, target)) verser(out, ligneDeRegle('viser', 'viser', undefined, cat));
     const pointage = attacker.pointage?.arme === weapon.uid ? qualiteACapacite(weapon, 'pointage', cat) : undefined;
-    if (pointage && attacker.pointage) out.mods.push({ label: pointage.qualite.def.key, value: attacker.pointage.mod, famille: 'jet', ref: { category: 'qualities', id: pointage.qualite.id } });
+    if (pointage && attacker.pointage) out.mods.push({ label: pointage.qualite.def.key, value: attacker.pointage.mod, famille: 'jet', ref: pointage.qualite.ref });
     // Salve (Aux Armes p.126) : la pénalité par tir SUPPLÉMENTAIRE du Round est celle de la qualité.
     const salve = qualiteACapacite(weapon, 'salvo', cat)?.qualite;
     const suivants = (salve?.caps?.salvo?.parTirSuivant ?? 0) * (attacker.shotsThisTurn ?? 0);
-    if (salve && suivants) out.mods.push({ label: `${salve.def.key} (tir suivant)`, value: suivants, famille: 'jet', ref: { category: 'qualities', id: salve.id } });
+    if (salve && suivants) out.mods.push({ label: `${salve.def.key} (tir suivant)`, value: suivants, famille: 'jet', ref: salve.ref });
     // Une Nuée ignore la Taille (LDB 85 l.253) ; son bonus au tir est une op de son trait.
     const ignorees = reglesIgnorees(attacker, weapon, cat);
     if (target) verser(out, ...incomingAttackLines(target, 'distance', { attaquant: attacker, deja: opts.env, sansCouvert: ignorees.has('cible-sous-couverture') }, cat));

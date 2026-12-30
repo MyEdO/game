@@ -129,6 +129,17 @@ describe('Achat un par un (mutation du héros, PX déduits)', () => {
     expect(r7.cost).toBe(30);
     expect(h.xp).toBe(850 - 30);
   });
+  it.each([
+    ['Caractéristique', (h: Combatant) => buyCharAdvance(h, 'force')],
+    ['Compétence', (h: Combatant) => buySkillAdvance(h, { id: 'discretion' })],
+  ])('%s : l’achat sur une copie de surface laisse l’original entier, cases comprises', (_quoi, acheter) => {
+    const original = { ...hero(1000), progression: '5e', career: 'soldat', careerLevel: 1, casesDeCarriere: { soldat: { 1: { achats: 1, dotations: [] } } } } as Combatant;
+    const temoin = structuredClone(original);
+    const copie = { ...original };
+    expect(acheter(copie).ok).toBe(true);
+    expect(copie).not.toEqual(temoin);
+    expect(original).toEqual(temoin);
+  });
   it('buyCharAdvance : PX insuffisants → refus, rien n’est appliqué', () => {
     const h = hero(10);
     const r = buyCharAdvance(h, 'force');

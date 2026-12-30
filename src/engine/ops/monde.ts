@@ -28,6 +28,7 @@ import { nomDe } from '../nom';
 import { type Duration, jusquALaFinDuTourDe } from '../duration';
 import { altitudeDe } from '../trauma';
 import { garanti } from '../../lib/garanti';
+import { renvoiDeLObjet } from '../items/connaissance';
 
 const confierALOccupant = (o: OpDeLOccupant, { target, ctx, sortie }: ApplicationDOps) => {
   if (ctx.onOccupant) sortie.push(...ctx.onOccupant(o, target, ctx));
@@ -110,7 +111,7 @@ export const OPS_DE_LA_SCENE = {
     const { quoi } = o;
     if (quoi === 'maladies' || quoi === 'objetsMagiques') {
       const portes = quoi === 'maladies' ? (target.diseases ?? []).map(({ id }) => ({ category: 'maladies', id }))
-        : objetsMagiques(target, cat).flatMap(({ trappingId }) => (trappingId === undefined ? [] : [{ category: 'trappings', id: trappingId }]));
+        : objetsMagiques(target, cat).flatMap((it) => renvoiDeLObjet(it) ?? []);
       for (const cible of portes) sortie.push(entreeDeDonnee(cible, { nature: 'revele', nom: nomDe(target) }));
       return;
     }

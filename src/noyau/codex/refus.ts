@@ -12,7 +12,7 @@ import { CHAR_LABELS } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { careerLabelFor, groupesLabel, ouListe, refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
+import { careerLabelFor, groupesLabel, libelleDeLaCible, ouListe, refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { libelleEffet } from '../../data/schemas/defs-scenes/effets';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { reserveVarieeSchema } from '../../data/schemas/grammaire/mecanique/valeursDOp';
@@ -216,7 +216,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'corpsConsacre': case 'sortDejaActif': case 'sortDejaConnu': case 'rituelSansBete': case 'rituelSansFamilier': case 'rituelDUnFamilier': case 'sortInapprenable': case 'sortInconnuDuMaitre': case 'sortOublie': case 'grimoireRefuse': case 'grimoireMainsPrises': case 'supportSansCeSort': case 'spellUnknown':
       return { qui: r.qui, sort: refLabel('spells', r.sort, undefined, cat) };
     case 'sortHorsDePortee': case 'zoneHorsDePortee': return { sort: refLabel('spells', r.sort, undefined, cat), portee: distanceEnMots(r.portee, r.echelle) };
-    case 'magieEndormie': return { objet: r.objet, ...(r.raison !== null && { raison: refLabel(r.raison.category, r.raison, undefined, cat) }) };
+    case 'magieEndormie': return { objet: r.objet, ...(r.raison !== null && { raison: libelleDeLaCible(r.raison, cat) }) };
     case 'enCombat': case 'horsCombat': return { effet: libelleEffet(r.effet) };
     case 'regleEteinte': return { regle: refLabel('reglesOptionnelles', r.regle, undefined, cat) };
     case 'leveeAuPlafond':
@@ -243,9 +243,9 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
       const raison = entreeDe('etats', r.etat.id, cat)?.lockedReason;
       return { raison: raison != null ? dataLabel(raison) : humanizeRefus({ motif: 'etatVerrouille' }, cat) };
     }
-    case 'verrouDUnPassif': return { par: refLabel(r.par.category, { id: r.par.id }, undefined, cat), etat: refLabel('etats', r.etat, undefined, cat) };
+    case 'verrouDUnPassif': return { par: libelleDeLaCible(r.par, cat), etat: refLabel('etats', r.etat, undefined, cat) };
     case 'determinationSansFenetre':
-      return { etat: refLabel('etats', r.etat, undefined, cat), source: refLabel(r.source.category, { id: r.source.id }, undefined, cat) };
+      return { etat: refLabel('etats', r.etat, undefined, cat), source: libelleDeLaCible(r.source, cat) };
     case 'intrigueTropTot': return { date: formatImperial(r.a, cat) };
     case 'bourseSousPlancher': return { plancher: argentEnMots(r.plancher) };
     case 'venteAuLieuDAchat': case 'venteSansAcheteur':

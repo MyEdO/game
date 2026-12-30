@@ -68,7 +68,7 @@ export function ecrireLaMaladresse(get: Get, set: SetFn, porteur: Combatant, arm
   return applyOups(get, set, porteur, arme, maladresse, new Map(), suivant) === MAIN_RENDUE;
 }
 
-/** La Qualité chargée de `objet` qui annule une Maladresse ou un raté. DPG 34 l.383 */
+/** La Qualité connue et chargée de `objet` qui annule une Maladresse ou un raté. DPG 34 l.383 */
 export const annulationDeMaladresse = (s: Jeu & CatalogueDeLaPartie, objet: ItemInstance): OpChargee<'maladresseEvitable'> | undefined =>
   opChargeeDesQualites(objet, resolveQualities(objet, s.catalogue), 'maladresseEvitable', s.gameTime);
 

@@ -7,6 +7,7 @@ import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { hydratePoste } from '../engine/items/postes';
 import { itemFromTrappingById } from '../engine/items/gabarit';
+import { objetInconnu } from '../engine/items/objetInconnu.testkit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import type { Combatant, ItemInstance, QualityInstance } from '../engine/types';
@@ -169,7 +170,7 @@ describe('les gestes et les porteurs jugés', () => {
     expect(phrases(banc)).toHaveLength(3);
   });
   it('un objet non identifié dort sans que le journal ni la fiche en disent la cause', () => {
-    const banc = auCombat([corps('a', 0, [objet('a', runes(FRAPPE))]), corps('b', 9, [objet('b', runes(FRAPPE), 'epee', { identified: false })])]);
+    const banc = auCombat([corps('a', 0, [objet('a', runes(FRAPPE))]), corps('b', 9, [objetInconnu(objet('b', runes(FRAPPE)))])]);
     expect([dorment(banc, 'b')[0].length, phrases(banc)]).toEqual([1, []]);
     expect(ficheDuPorteur(banc.getState(), 'b')!.possessions[0].dort?.cause ?? null).toBeNull();
   });

@@ -49,7 +49,16 @@ import {
   vueDeLaScene,
   libelleDuStatut,
 } from '../../noyau/index';
-import type { CampDeLaRencontre, SeatOccupant, GesteDEdition, PatchDEntite, Scene, SessionDEdition, EmplacementDeDotation, ParcoursDeCarriere } from '../../noyau/index';
+import type {
+  CampDeLaRencontre,
+  SeatOccupant,
+  GesteDEdition,
+  PatchDEntite,
+  Scene,
+  SessionDEdition,
+  EmplacementDeDotation,
+  ParcoursDeCarriere,
+} from '../../noyau/index';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { choix, ligne } from '../elements';

@@ -388,15 +388,27 @@ export interface ObjetTenu {
   nom: PlayerText;
 }
 
+/** Les Qualités (`qualities.json`) qu'un héros découvre d'un objet. */
+export type QualitesApprises = readonly [QualiteApprise, ...QualiteApprise[]];
+type QualiteApprise = { id: string; arg?: string };
+
+/** Les Qualités `apprises` d'un fait de connaissance, absentes sans aucune. */
+export const quiSApprennent = (apprises: readonly QualiteApprise[]): { apprises?: QualitesApprises } => {
+  const [premiere, ...autres] = apprises.map(({ id, arg }): QualiteApprise => (arg === undefined ? { id } : { id, arg }));
+  return premiere ? { apprises: [premiere, ...autres] } : {};
+};
+
 /** Ce qu'un héros apprend d'un objet. ADE II 04 l.43-52 ; ACE 12 l.29-42 ; LDB 10 l.336 ; LDB 59 l.41 ;
  *  ADE3 22 l.13-33 ; AA 09 l.67 */
 export type ConnaissanceDObjet =
-  /** Objet révélé ; `magie` : `magicKnown` posé avec lui. */
-  | { issue: 'identifiee'; valeur: 1; magie?: true }
-  /** Objet révélé par l'Évaluation ; `estimation` en sous de cuivre, absente pour un objet sans prix de catalogue. */
-  | { issue: 'evaluee'; valeur: 1; estimation?: { min: number; max: number } }
-  /** `magicKnown` posé, l'objet reste non identifié. */
-  | { issue: 'magique'; valeur: 1 }
+  /** Objet identifié ; `magie` : `magicKnown` posé avec lui ; `apprises` : ses Particularités découvertes, quand d'autres ont pu échapper. */
+  | { issue: 'identifiee'; valeur: 1; magie?: true; apprises?: QualitesApprises }
+  /** L'objet reste non identifié, ses Particularités évidentes se reconnaissent. ADE II 04 l.49-52 */
+  | { issue: 'reconnues'; valeur: 1; apprises: QualitesApprises }
+  /** Fabrication de l'objet reconnue par l'Évaluation, `inconnu` quand il reste non identifié ; `estimation` en sous de cuivre, absente pour un objet sans prix de catalogue. */
+  | { issue: 'evaluee'; valeur: 1; inconnu?: true; estimation?: { min: number; max: number } }
+  /** `magicKnown` posé, l'objet reste non identifié ; `apprises` : ses règles spéciales découvertes. */
+  | { issue: 'magique'; valeur: 1; apprises?: QualitesApprises }
   | { issue: 'sansAura'; valeur: 0 }
   /** Les Traits Dressé (`traits.json`) d'une bête. AA 09 l.67 */
   | { issue: 'dressageJuge'; valeur: 1; dressages: readonly { id: string }[] }
@@ -411,7 +423,7 @@ export type ConnaissanceDObjet =
 export type FaitDObjet = FaitSurUneCible & { genre: 'objet' } & (
   /** `forme` : la silhouette du porteur, qui nomme sa Localisation. `valeur` −1 : un point d'arme ou de PA perdu, ou
    *  l'objet brisé ou perdu ; 0 sinon. */
-  | { objet: { armure: HitLocation }; forme?: BodyShape; issue: 'usee' | 'brisee' | 'epargnee'; valeur: -1 | 0 }
+  | { objet: { armure: HitLocation }; forme?: BodyShape; issue: 'usee' | 'brisee' | 'epargnee' | 'intacte'; valeur: -1 | 0 }
   | { objet: ObjetTenu; issue: IssueDObjet; valeur: -1 | 0 }
   /** La pièce d'uid `objet.uid` qu'un dé menace d'un PA perdu à `lieu`. ADE3 27 l.21 */
   | { objet: ObjetTenu & { uid: string }; lieu: HitLocation; issue: 'menacee'; valeur: 0 }
@@ -656,7 +668,7 @@ export function gainsSommes(faits: readonly FaitApplique[]): (FaitDePossession |
 
 /** Le fait d'objet `issue` sur la pièce d'armure à la Localisation `objet.armure` de `cible`, ou sur son objet tenu
  *  `objet`, à qui elle a rendu `pa` points ; une pièce d'armure ne se lâche pas. */
-export function faitDObjet(cible: Pick<Combatant, 'id' | 'camp' | 'bodyShape'>, objet: { armure: HitLocation }, issue: 'usee' | 'brisee' | 'epargnee'): FaitDObjet;
+export function faitDObjet(cible: Pick<Combatant, 'id' | 'camp' | 'bodyShape'>, objet: { armure: HitLocation }, issue: 'usee' | 'brisee' | 'epargnee' | 'intacte'): FaitDObjet;
 export function faitDObjet(cible: Pick<Combatant, 'id' | 'camp' | 'bodyShape'>, objet: ObjetTenu, issue: IssueDObjet): FaitDObjet;
 export function faitDObjet(cible: Pick<Combatant, 'id' | 'camp' | 'bodyShape'>, objet: ObjetTenu, issue: 'reparee', pa?: number): FaitDObjet;
 export function faitDObjet(cible: Pick<Combatant, 'id' | 'camp' | 'bodyShape'>, objet: ObjetTenu, issue: 'ajustee', pa?: number, suite?: { reste?: number; pour?: PlayerText }): FaitDObjet;
@@ -686,8 +698,8 @@ export const faitDePossession = (cible: Pick<Combatant, 'id' | 'camp'>, objet: O
 
 /** Le bien qu'est l'instance `it` : son trapping, sa spécialisation dite, ou son profil personnalisé, par son libellé à la
  *  naissance du fait. */
-export const objetPossede = (it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec'>, cat: Catalogue = catalogueDuProcessus()): ObjetPossede =>
-  (it.trappingId
+export const objetPossede = (it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec' | 'nomTu'>, cat: Catalogue = catalogueDuProcessus()): ObjetPossede =>
+  (it.trappingId && it.nomTu === undefined
     ? { trapping: it.trappingId, nom: it.spec ? refLabel('trappings', { id: it.trappingId, spec: it.spec }, it.label, cat) : dataLabel(it.label) }
     : { custom: dataLabel(it.label) });
 

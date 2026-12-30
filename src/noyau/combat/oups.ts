@@ -16,7 +16,7 @@ import { coupSansJet, attackTestOf, armeALaBandeDuTir, rangeBandId } from '../..
 import { isEngaged, reachTiles } from '../../engine/engagement';
 import { spendableAdvantage } from './advantagePool';
 import { distanceDeContact } from '../monde/footprint';
-import { isUnbreakable, dangerousNine, qualiteACapacite } from '../../engine/qualities/dispatch';
+import { isUnbreakable, dangerousNine, qualiteACapacite, sourceDeLaQualite } from '../../engine/qualities/dispatch';
 import { shieldReactionCost, contreSurDefenseGagnee, tirRapideDe, reglesIgnorees, defautsIgnoresDe } from '../../engine/combatFeatures/dispatch';
 import { D10_AU_MOINS, seuilAtteint } from '../../engine/traits/dispatch';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
@@ -477,7 +477,7 @@ function ouvrirLIncidentEvitable(get: Get, set: SetFn, c: Combatant, des: Readon
   const step = monoStep({
     id: idDansLaSequence(get, INCIDENT_EVITE_KIND), kind: INCIDENT_EVITE_KIND, label: tr('fenetre.incidentEvite', { weapon: weapon.label }), actor: c,
     ligne: { test: attackTestOf(c, weapon, 'distance', { cat }) }, difficulty,
-    stake: derivedStake({ kind: 'qualite', id: evitable.qualite.id }, cat),
+    stake: derivedStake(sourceDeLaQualite(evitable.qualite), cat),
   }, cat);
   if (!step) return false;
   pushStep(set, { ...step, casse: { des: [...des], reprise } }, revealPurpose('sequence', false));

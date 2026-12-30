@@ -286,10 +286,12 @@ export {
   findSpellById,
   lightLevels,
   lightTones,
+  libelleDeLaCible,
   refLabel,
 } from '../data';
 export { ammoFamily, chargeLArme } from '../engine/items/munitions';
 export { contexteDeNaissanceDObjet } from '../engine/items/naissance';
+export { qualitesSues } from '../engine/items/connaissance';
 export { COUCHES_D_ARMURE, isWearable, seMetEnUsage } from '../engine/items/port';
 export { damageString, isShieldTrapping, reachRankOf } from '../engine/items/arme';
 export { emplacementDArmure, emplacementDeCape, wornArmourPoints } from '../engine/items/armure';
@@ -854,6 +856,7 @@ export {
   mauxDe,
   porteurDeLaFiche,
   renvoyable,
+  renvoyableDeLObjet,
   type EntreeDeLaFiche,
   type FicheDuPorteur,
   type PossessionDeLaFiche,

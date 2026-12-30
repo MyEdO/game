@@ -4,7 +4,6 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { CascadeStep } from '../pendings/cascade';
 import type { CascadeStepMeta } from '../pendings/etape';
 import type { Combatant, Difficulty, TestDAgir, TestIds } from '../../engine/types';
-import { CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { entiteDAction, journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
 import type { Applique } from '../../engine/faits';
@@ -25,7 +24,7 @@ import { decelableEnEmbuscade } from '../../engine/perception';
 import { bandeDe, type CampDeLaRencontre } from '../../engine/relations';
 import { isOutOfAction, COND } from '../../engine/conditions';
 import { idsDuNoeud } from '../../engine/disease';
-import { combatStakeRef, stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
+import { combatStakeRef, enjeuDAgirMalgre, stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { pushCombatStep, drainPendingLog, enfilerAuJournal } from '../effets/journal';
 import { runCombatFlow, rollFrozenOpposedAttacker, sujetDeLOpposition, frozenOpposedBatchStep, type TestAEnjeu } from './triggeredTest';
 import { gardesQuiVoient, sentinelleQuiAlerte } from './sentinelle';
@@ -48,7 +47,7 @@ export function etapeDeProtection(get: Get, attaquant: Combatant, cible: Combata
   const source = parFM ? undefined : entre!.effet.source;
   return etapeDeGarde(get, attaquant, {
     label: tr('fenetre.protection'), tests: parFM ? testDeLaGarde(fm) : entre!.tests,
-    stake: source ? combatStakeRef('agir-malgre-effet', { entryId: source.id, entryCategory: CATEGORY_BY_SOURCE_KIND[source.kind] }, cat) : stakeRef('flux', 'protection-test', undefined, cat),
+    stake: source ? enjeuDAgirMalgre(source, cat) : stakeRef('flux', 'protection-test', undefined, cat),
   }, { source: meta.sortRetenu ? { kind: 'sort', id: meta.sortRetenu.spellId } : entiteDAction('attaque'), adversaire: cible.id, ...(parFM || !entre!.echec ? {} : { echec: { ops: entre!.echec, ...(source ? { source } : {}) } }), ...meta });
 }
 

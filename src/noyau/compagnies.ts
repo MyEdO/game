@@ -6,7 +6,7 @@
 import type { Combatant } from '../engine/types';
 import type { Designe, RaisonDuRefus } from '../engine/journal';
 import type { Possession } from '../engine/possession';
-import type { Compagnie, Detenu, Jeu, MembreDeLaReserve, Objective, PorteurDObjectif } from './etat';
+import type { Compagnie, Detenu, Jeu, MembreDeLaReserve, Objective, PorteurDObjectif, EtatObserve } from './etat';
 import type { Set } from './flowTypes';
 import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
 import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsDeCampagne';
@@ -316,7 +316,7 @@ export function reserveDuHeros(s: Pick<Jeu, 'compagnies'>, id: string): { compag
 /** La compagnie `c` se tient-elle au monde : posée (`position`), en route sur un trajet du tour (`TourDeCampagne.trajets`), ou,
  *  celle du groupe, sur le sien hors tour (`travelPlan`) ? Plan `docs/plans/2026-12-03-tour-de-campagne.md` § 3.15, § 3.17 ;
  *  MyEdO/game#5585, MyEdO/game#5859 */
-export const compagnieAuMonde = (s: Pick<Jeu, 'tourDeCampagne' | 'travelPlan' | 'compagnieDuGroupe'>, c: Compagnie): boolean =>
+export const compagnieAuMonde = (s: Pick<EtatObserve, 'tourDeCampagne' | 'travelPlan' | 'compagnieDuGroupe'>, c: Compagnie): boolean =>
   c.position !== null || !!s.tourDeCampagne?.trajets[c.id] || (c.id === s.compagnieDuGroupe && s.travelPlan !== null);
 
 /** La bande de la compagnie `c` est-elle chez son joueur (`Compagnie.sortie`) ? PUR. MyEdO/game#5325 */
@@ -343,7 +343,7 @@ export const refusDuLieuOccupe = (s: Pick<Jeu, 'compagnies'>, compagnie: IdDeCom
   (lieuJoueAilleurs(s, compagnieParId(s, compagnie)?.position?.lieu, participantDeLaCompagnie(s, compagnie)) ? { motif: 'lieuOccupe' } : null);
 
 /** LDB 18 l.296 ; LDB 18 l.338-342 ; LDB 66 l.12-16 ; MyEdO/game#5585 */
-export function reserveSoumiseALEntretien(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne' | 'travelPlan'>): MembreDeLaReserve[] {
+export function reserveSoumiseALEntretien(s: Pick<EtatObserve, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne' | 'travelPlan'>): MembreDeLaReserve[] {
   return [
     ...reserveDuGroupe(s),
     ...s.compagnies.flatMap((c) => (c.id === s.compagnieDuGroupe ? []
@@ -356,8 +356,8 @@ export function reserveSoumiseALEntretien(s: Pick<Jeu, 'compagnies' | 'compagnie
 const indexDeLaReserveSoumise = memoParIdentiteEtDeps<readonly Compagnie[], ReadonlyMap<string, MembreDeLaReserve>>();
 
 /** Le membre de la réserve soumise à l'entretien dont le héros a l'id `id`, `undefined` si aucun. MyEdO/game#5982 */
-export function membreSoumisALEntretien(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne' | 'travelPlan'>, id: string): MembreDeLaReserve | undefined {
-  return indexDeLaReserveSoumise(s.compagnies, [s.compagnieDuGroupe, s.tourDeCampagne, s.travelPlan !== null], () =>
+export function membreSoumisALEntretien(s: Pick<EtatObserve, 'compagnies' | 'compagnieDuGroupe' | 'tourDeCampagne' | 'travelPlan'>, id: string): MembreDeLaReserve | undefined {
+  return indexDeLaReserveSoumise(s.compagnies, [s.compagnieDuGroupe, s.tourDeCampagne?.trajets, s.travelPlan !== null], () =>
     new Map([...reserveSoumiseALEntretien(s)].reverse().map((m) => [m.heros.id, m]))).get(id);
 }
 
