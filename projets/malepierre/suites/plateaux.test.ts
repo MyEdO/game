@@ -88,7 +88,7 @@ describe.each(PLATEAUX)('le plateau « %s »', (id) => {
     const toutes = cases.flat().map(cle);
     expect(new Set(toutes).size).toBe(toutes.length);
     const enJeu = sceneEnJeu(scene, CATALOGUE);
-    const bords = bordsDuDeploiement(scene, scene.encounters[0]!);
+    const bords = bordsDuDeploiement(scene, scene.encounters[0]!).slice(0, 2);
     const [parLOuest, parLEst] = [ouest, est].map((bande) => reachableCells(scene, bande[0]!));
     for (const [i, zone] of cases.entries()) {
       const nom = lieux[i]!.label;

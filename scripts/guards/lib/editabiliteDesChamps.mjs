@@ -43,7 +43,7 @@ import { ElementFlags, SymbolFlags, TypeFlags } from 'typescript/sync';
 //     (b) les structures que le geste pose, chacune comparée sur le même porteur. Monter, insérer ou retirer peut
 //         écrire la collection, sans écrire ce que portaient déjà les éléments déplacés ;
 //     (c) les scalaires incidents présents avant et après sous un porteur apparié dans la même variante.
-//     Le banc conserve le rang du geste et lit les clés du schéma. Le choix d'une VARIANTE crédite son discriminant
+//     Le banc conserve le rang du geste et lit les clés du schéma. Le choix d’une VARIANTE, ou de la clé d’un élément ajouté, crédite son discriminant
 //     et les structures qu'il pose. Le chemin correspondant dans chaque document est joint au type de sa racine
 //     (idsDuChemin) ; deux déclarations qui ne coïncident pas avant et après ne prouvent pas une écriture incidente.
 //     Les champs calculés restent dans la mesure (#4289) : l'empreinte de fragment reçoit son crédit du rescellement,

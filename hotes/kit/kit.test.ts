@@ -244,7 +244,7 @@ describe('les primitives du kit', () => {
 
   it('le portrait d’une place libre est de fer, vide ; choisi, il porte son halo', () => {
     expect(poser(portrait('<svg></svg>', 'libre', { taille: 'grand' })).querySelector('.portrait.fer.vide')).not.toBeNull();
-    expect(poser(portrait('<svg></svg>', 'groupe', { taille: 'grand', choisi: true })).querySelector('.portrait.laiton.heros.choisi')).not.toBeNull();
+    expect(poser(portrait('<svg></svg>', 'groupe', { taille: 'grand', choisi: true })).querySelector('.portrait.laiton.groupe.choisi')).not.toBeNull();
   });
 
   it('la bourse commune pose la part de chacun et le total', () => {

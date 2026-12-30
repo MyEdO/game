@@ -27,7 +27,7 @@ export const TRAIT_DU_PICTO = 1.6;
 export const picto = (dessin: DessinDIcone, taille = 22, couleur = '', trait = TRAIT_DU_PICTO): string =>
   `<svg width="${taille}" height="${taille}" viewBox="0 0 24 24" aria-hidden="true"${couleur ? ` style="color:${couleur}"` : ''}${dessin.trace === undefined ? '' : ` ${PEINTURE_DU_PICTO} stroke-width="${trait}"`} data-primitive="picto">${dessin.trace ?? dessin.svg}</svg>`;
 
-/** Ce que montre un portrait : un `heros` ou une `esquisse` en laiton, un `ennemi` ou un `pnj` en fer, une place `libre`. */
+/** Ce que montre un portrait : le `groupe` ou une `esquisse` en laiton, les `ennemis` ou un `neutre` en fer, une place `libre`. */
 export type Camp = 'groupe' | 'ennemis' | 'neutre' | 'esquisse' | 'libre';
 
 /** Le cadre de portrait du kit autour d'un buste (un `<svg>` complet ; d'une place libre, son pictogramme), à sa `taille` ;
