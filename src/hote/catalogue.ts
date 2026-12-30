@@ -17,6 +17,7 @@ import {
 } from '../data/schemas/catalogue/composition';
 import { direLaVO } from '../noyau/index';
 import { memoByDeps, memoParIdentite } from '../lib/memoParIdentite';
+import { jugementsPartages } from './jugementsPartages';
 
 /** La bibliothèque de l'hôte du processus : `BIBLIOTHEQUE` au départ. */
 let bibliotheque: Readonly<Record<string, unknown>> = BIBLIOTHEQUE;
@@ -43,7 +44,8 @@ const AUCUN_LIVRE: Livre = Object.freeze({});
 const aJuger = (): boolean => import.meta.env?.DEV !== false || bibliotheque !== BIBLIOTHEQUE || versionDeLaBibliotheque() > 0;
 
 /** Les compositions jugées sans refus sur la bibliothèque courante à sa version : par leurs modifications, puis leur livre,
- *  l'empreinte de leurs règles et leur cœur. Une composition reprise après une autre se rebâtit sans se rejuger. */
+ *  l'empreinte de leurs règles et leur cœur. Une composition reprise après une autre se rebâtit sans se rejuger. Sur la
+ *  bibliothèque commitée, celle qu'un autre processus a jugée ne se rejuge pas non plus (`jugementsPartages`). */
 const jugeesSurLaBibliotheque = memoByDeps<(m: Modifications) => (l: Livre) => Set<string>>();
 
 /** Le catalogue de la bibliothèque de l'hôte (`bibliothequeDeLHote`) sous `composition` (`composerLaComposition`), mémoïsé
@@ -60,10 +62,13 @@ export function composerLeJeu(composition: CompositionAJuger): Catalogue {
   return retenu([...base, modifications, livre, regles], () => {
     const jugees = jugeesSurLaBibliotheque(base, () => memoParIdentite(() => memoParIdentite(() => new Set<string>())))(modifications)(livre);
     const cle = `${coeur}${regles}`;
-    if (!aJuger() || jugees.has(cle)) return composerSansJuger(bibliotheque, composition, direLaVO);
+    const partages = bibliotheque === BIBLIOTHEQUE && versionDeLaBibliotheque() === 0 ? jugementsPartages() : null;
+    const clePartagee = (): string => JSON.stringify([cle, modifications, livre]);
+    if (!aJuger() || jugees.has(cle) || partages?.deja(clePartagee())) return composerSansJuger(bibliotheque, composition, direLaVO);
     const composee = composerLaComposition(bibliotheque, composition, direLaVO);
     if (!composee.ok) throw new Error(`Composition refusée :\n${composee.refus.map(texteDuRefus).join('\n')}`);
     jugees.add(cle);
+    partages?.retenir(clePartagee());
     return composee.catalogue;
   });
 }

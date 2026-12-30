@@ -9,15 +9,21 @@
  * (`src/noyau/banc.testkit.ts`) est encore branché ici. Après chaque FICHIER, le propriétaire qu'il a laissé ouvert se
  * suspend (`suspendreLeJeuBranche`) : sa plateforme retirée, ses écoutes coupées, son jeu débranché. Le graphe est
  * partagé par worker (`isolate: false`, `vitest.config.ts`), et un fichier dont les tests jouent une même partie
- * la tient jusqu'à son dernier test.
+ * la tient jusqu'à son dernier test. Sous le lanceur, les workers se partagent les compositions de jeu déjà jugées
+ * (`jugementsSurDisque`, #5041).
  */
 import { afterAll, afterEach, beforeEach } from 'vitest';
 import './data/overrides';
 import { jeuBranche, suspendreLeJeuBranche } from './noyau/branchement';
 import { resetSceneRegistry, scenesDuRegistre } from './noyau/monde/registreDesScenes';
+import { partagerLesJugements } from './hote/jugementsPartages';
+import { jugementsSurDisque } from './jugementsSurDisque.testkit';
 import { remettreLesSingletons } from './singletons.testkit';
 import { resetIssueDuTest } from './noyau/triggeredEffects';
 import { messagePartage, partagesDeLEtat } from './scenes/partage.testkit';
+
+const dossierDesJugements = process.env.WFRP_TESTS_JUGEMENTS;
+if (dossierDesJugements) partagerLesJugements(jugementsSurDisque(dossierDesJugements));
 
 beforeEach(() => {
   resetIssueDuTest();
