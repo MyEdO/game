@@ -28,7 +28,7 @@ import { faitsDe, type FaitApplique } from '../engine/faits';
 import { texteRedige } from '../hote/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { carteDeMer } from './carteDeMer.testkit';
-import { planEnMer } from './aubeDeVoyage.testkit';
+import { planEnMer, tenirLeConseil } from './aubeDeVoyage.testkit';
 import { moralDe, moralDeTest } from '../engine/moralDeTest.testkit';
 import {
   freshState,
@@ -116,7 +116,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     return { mods: step.meta?.aggregateDRMods ?? [], dr: joue!.result!.sl, rangs: joue!.participants!.map((part) => part.result) };
   }
 
-  // MDG 13 l.234-243 ; MDG 14 l.80-85
+  // MDG 13 l.233-242 ; MDG 14 l.80-85
   it.each([
     ['brume', 20, 'Brume', -1],
     ['brouillard', 10, 'Brouillard', -2],
@@ -387,7 +387,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     }
     function gagner() {
       const b = get().battle!;
-      set({ battle: { ...b, combatants: b.combatants.map((c) => (c.kind === 'ennemi' ? { ...c, dead: true } : c)) } } as never);
+      set({ pendingRoundStart: null, battle: { ...b, combatants: b.combatants.map((c) => (c.kind === 'ennemi' ? { ...c, dead: true } : c)) } } as never);
       checkBattleOver(get, set);
       get().fenetreFermer('victoire');
       banc.reprendreTout();
@@ -406,7 +406,8 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
           vues = ecrites.length;
           soirs.push({ jour: p.sea!.daysAtSea, log: p.log?.length ?? 0, meteo, cpt: get().vessel!.daysToEvent });
           if (soirs.length < n) get().fenetreValider('repos');
-        } else if (get().travelPlan!.interrupted) get().reprendreLeVoyage();
+        } else if (get().pendingCouncil) tenirLeConseil(get);
+        else if (get().travelPlan!.interrupted) get().reprendreLeVoyage();
         else break;
         banc.reprendreTout();
       }
@@ -495,7 +496,8 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
       const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), abordageMap.routes[0], { cadence: 'jourParJour' })!;
       set({ vessel: { ...get().vessel!, daysToEvent: 3 }, travelPlan: { ...plan, kmDone: 275 } });
       runSeaDay(get, set);
-      for (let pas = 0; pas < 20 && get().pendingCascade; pas++) {
+      for (let pas = 0; pas < 20 && (get().pendingCascade || get().pendingFateSave); pas++) {
+        if (get().pendingFateSave) { get().fenetreChoisir('destin', 'issue', 'survivre'); continue; }
         const p = get().pendingCascade!;
         if (p.participants[p.cursor]?.kind === 'equipage-progression') break;
         stepCascade();
@@ -552,7 +554,7 @@ describe('Cogue pirate (#327 A5.3) — l’op `navireHostile` PRÉSENTE les 3 ch
     runSeaDay(get, set);
   }
 
-  it('Langskip skaeling : aucune extorsion (MDG 15 l.142) — fuir ou combattre, jamais se soumettre', () => {
+  it('Langskip skaeling : aucune extorsion (MDG 15 l.141) — fuir ou combattre, jamais se soumettre', () => {
     forceHail('langskip-skaeling');
     const cur = get().pendingCascade!.participants[get().pendingCascade!.cursor];
     expect(cur.kind).toBe('merPiratesSommation');
@@ -610,7 +612,7 @@ describe('Cogue pirate (#327 A5.3) — l’op `navireHostile` PRÉSENTE les 3 ch
     expect(get().travelPlan!.sea!.crisis?.kind).toBe('poursuite');
   });
 
-  // MDG 13 l.354 ; MDG 14 l.55 ; #383 ; #4148
+  // MDG 13 l.353 ; MDG 14 l.55 ; #383 ; #4148
   it.each([
     { equipage: 'compétent', sansCompetence: false },
     { equipage: 'SANS compétence navale (étape du monde, plancher de Manque de bras)', sansCompetence: true },

@@ -21,7 +21,7 @@
  *     d'EXTERMINATION DES NUISIBLES (modale, #65 — 1d10 h par Test, MDG 14 l.98-104) + son Flow de nuit ;
  *  8. ÉVÉNEMENT DE BORD tous les 1d10 jours (ch.15 l.89, d100 + Humeur de Manann) ;
  *  9. nuit : coque endommagée → Test d'équipage d'ENTRETIEN (modale, #65 — remplace le Test de
- *     Métier à −2 DR, MDG 14 l.116-124, réparation TEMPORAIRE ch.13 l.647) ; Salissures
+ *     Métier à −2 DR, MDG 14 l.116-124, réparation TEMPORAIRE ch.13 l.645) ; Salissures
  *     hebdomadaires (l.148) ; eau/scorbut (ch.14 l.224-242) ; halte de repos (machinerie existante).
  *  À l'accostage : ÉVÉNEMENT DE PORT (2d10 ± Humeur, ch.15 l.127).
  *
@@ -96,7 +96,7 @@ import { entreeDeDonnee, entreeDeGeste, entreeDeJalon, entreeDeRefus } from '../
 import type { EntreeDuJournal } from '../../engine/journal';
 import { entreeDeFait, faitDeChargement } from '../../engine/faits';
 import { recapDe } from '../recapLine';
-import { SEA_PERIL_INTERRUPT } from './etat';
+import { SEA_PERIL_INTERRUPT, estUneJourneeDeMer } from './etat';
 import { phaseDeProgressionDuJour, buildPostProgressionSteps, millesDuJour } from './jour';
 import { perilDeLEtat, ECHOUE, effectiveSeaM } from './perils';
 import { patchSea, noteSeaLine, log, meteoDuJour, tell, activeSeaPrecipitation } from './journal';
@@ -115,7 +115,8 @@ import {
   joursDeMer,
 } from './traversee';
 import { mDeCroisiere } from './croisiere';
-import { navireDeLaCoque, consumeCrewProvisions, aCoule, cloreLeNaufrage } from './coque';
+import { beginShipwreck } from '../shipwreck';
+import { navireDeLaCoque, consumeCrewProvisions, aCoule } from './coque';
 import { reglerLesFacteursDuBord, etapesDeLaMeteo, seaDayAllRoutine } from './meteo';
 import {
   PALIER_RAPIDE,
@@ -142,7 +143,7 @@ import { buildBarrelSteps, buildSeasicknessSteps, buildScurvySteps } from './viv
 import type { SeaRecapChrome } from './etat';
 
 /** En présence d'incidents, ou d'un État que l'équipage combat d'abord, la Progression est construite sur la coque qu'ils
- *  laissent. MDG 13 l.588 ; MDG 15 l.89, l.143 */
+ *  laissent. MDG 13 l.586 ; MDG 15 l.89, l.142 */
 function buildSeaDayCascade(get: Get, set: Set): BuiltCascadeStep[] {
   const steps: BuiltCascadeStep[] = [];
   const { vehicle } = get().travelPlan!;
@@ -161,12 +162,12 @@ function buildSeaDayCascade(get: Get, set: Set): BuiltCascadeStep[] {
   return steps;
 }
 
-/** La Progression du jour, l'ouvrage proposé fait ou, à `sansOuvrage`, refusé. MDG 13 l.692 */
+/** La Progression du jour, l'ouvrage proposé fait ou, à `sansOuvrage`, refusé. MDG 13 l.690 */
 export const poursuivreApresLaReparation = (get: Get, set: Set, sansOuvrage = false): BuiltCascadeStep[] => construireLaProgressionDuJour(get, set, !sansOuvrage);
 
 export function construireLaProgressionDuJour(get: Get, set: Set, proposerLeTravail = true): BuiltCascadeStep[] {
   const steps: BuiltCascadeStep[] = [];
-  // MDG 13 l.471-473 ; #444
+  // MDG 13 l.469-471 ; #444
   const echouage = perilDeLEtat(get().travelPlan!.vehicle!, ECHOUE, get().catalogue);
   if (echouage) {
     patchSea(get, set, { milesToday: 0, causeDuJour: { cause: 'echoue' } });
@@ -190,18 +191,18 @@ export function construireLaProgressionDuJour(get: Get, set: Set, proposerLeTrav
   }
   if (eff.affaler) {
     patchSea(get, set, { sailsDown: true });
-    const st = buildVoyageCrewStep(get, 'affaler', 'equipage-affaler', { difficulty: affalerDe(get().catalogue).difficulty }); // MDG 13 l.292
+    const st = buildVoyageCrewStep(get, 'affaler', 'equipage-affaler', { difficulty: affalerDe(get().catalogue).difficulty }); // MDG 13 l.291
     pousseSi(steps, st);
   }
-  // 3. Progression du jour : MDG 14 l.61-65 ; MDG 15 l.78. Encalminé : MDG 13 l.296-298. Voiles
-  // affalées : MDG 13 l.294.
+  // 3. Progression du jour : MDG 14 l.61-65 ; MDG 15 l.78. Encalminé : MDG 13 l.295-297. Voiles
+  // affalées : MDG 13 l.293.
   const plan = get().travelPlan!;
   const sea = plan.sea!;
   const effAfterAffaler = effectiveSeaM(get);
   if (sea.sailsDown || effAfterAffaler.m === null) {
     const anchored = shipHasNavalTrait(hullNavalTraits(plan.vehicle!, get().catalogue), 'ancre');
     if (!sea.sailsDown) {
-      // MDG 13 l.298 ; sea-weather.json `encalmine.maison`
+      // MDG 13 l.297 ; sea-weather.json `encalmine.maison`
       const cat = get().catalogue;
       patchSea(get, set, {
         milesToday: 0,
@@ -410,7 +411,7 @@ export function calculDeLHumeur(get: Get, tirage: keyof typeof TIRAGES_SOUS_HUME
   return TIRAGES_SOUS_HUMEUR[tirage](get, meta);
 }
 
-/** Les tirages que décale l'Humeur de Manann, lue à leur ouverture. MDG 15 l.28, l.89, l.129 */
+/** Les tirages que décale l'Humeur de Manann, lue à leur ouverture. MDG 15 l.28, l.89, l.128 */
 export const TIRAGES_SOUS_HUMEUR = {
   [SEA_BOARD_EVENT_KIND]: tirageDeLEvenementDeBord,
   [PALIER_RAPIDE]: (get, meta) => etapeDuPalierRapide(get, Number(meta.crewDR ?? 0)),
@@ -418,8 +419,7 @@ export const TIRAGES_SOUS_HUMEUR = {
 } satisfies Record<string, (get: Get, meta: CascadeStepMeta) => BuiltCascadeStep>;
 
 /** Séquence maritime parquée derrière une interruption, reprise par la pile des cascades. */
-const sequenceDeMerParquee = (s: Jeu): boolean => s.suspendedCascades
-  .some(({ purpose }) => purpose === 'travelDay' || purpose === 'seaHealth');
+const sequenceDeMerParquee = (s: Jeu): boolean => s.suspendedCascades.some(estUneJourneeDeMer);
 
 /**
  * Boucle maritime — appelée par `runTravelDays`/`reprendreLeVoyage` (plan `sea`) et la reprise de nuit.
@@ -434,7 +434,7 @@ export function runSeaDay(get: Get, set: Set): void {
   // séquence qu'un de ses appliers a ouverte) : l'arbitre la montre, sa clôture la reprend, rien à faire —
   // `reprendreLeVoyage` (couture d'événement) ne ré-entre dans AUCUNE FSM (#275 Ronde 2 cran 3, Décision c ; #4006).
   if (!plan?.sea || plan.interrupted || get().pendingCascade || sequenceDeMerParquee(get())) return;
-  if (aCoule(get())) return cloreLeNaufrage(get, set);
+  if (aCoule(get())) return beginShipwreck(get, set);
   const sea = plan.sea;
   if (sea.tempsEnMer) { continuerLeTempsEnMer(get, set); return; }
   // VOYAGE RAPIDE (MDG 15 l.21-37) : ce plan ne déroule JAMAIS la journée par étape — le palier
@@ -495,7 +495,7 @@ export function applySeaProgress(get: Get, set: Set, progressionDR: number, caus
   const miles = Math.round(seaMilesPerDay(eff.m, regle('mer-voguer-de-nuit', cat), progressionDR, cat));
   // `effMToday` PERSISTE le M effectif qui a servi à CETTE Progression, pour que le Test de survitesse (#443)
   // le lise sans le recalculer après coup.
-  patchSea(get, set, { milesToday: miles, effMToday: eff.m, modeToday: eff.propulsion.propulsion.id, causeDuJour: { cause } });
+  patchSea(get, set, { milesToday: miles, effMToday: eff.m, modeToday: eff.propulsion.propulsion.id, causeDuJour: { cause: cause === 'test' && eff.propulsion.remorque ? 'remorque' : cause } });
 }
 
 /** Lignes de conclusion d'une séquence RÉSOLUE D'OFFICE (aucune fenêtre ne les a montrées) : celles des
@@ -520,9 +520,9 @@ function lignesResolues(steps: readonly CascadeStep[]): EntreeDuJournal[] {
  */
 export function continueSeaDayAfterCascade(get: Get, set: Set): void {
   if (!get().travelPlan?.sea) return;
-  if (aCoule(get())) return cloreLeNaufrage(get, set);
+  if (aCoule(get())) return beginShipwreck(get, set);
 
-  // MDG 15 l.145, l.149
+  // MDG 15 l.144, l.148
   const avant = comptePorteursDeSuite(get());
   const vesselDuSoir = get().vessel;
   const infestation = vesselDuSoir?.infestation;
@@ -540,7 +540,7 @@ export function passerLaNuitEnMer(get: Get, set: Set): void {
   const sea = get().travelPlan?.sea;
   if (!sea) return;
 
-  // MDG 13 l.209-213 ; MDG 14 l.238, l.242 ; LDB 18 l.340
+  // MDG 13 l.208-212 ; MDG 14 l.238, l.242 ; LDB 18 l.340
   const vessel0 = get().vessel;
   if (vessel0?.waterLitres != null) {
     const souls = shipboardSouls(get()).total;
@@ -587,7 +587,7 @@ export function continueSeaDayAfterScorbut(get: Get, set: Set, doneSteps?: Casca
   continuerLeTempsEnMer(get, set);
 }
 
-/** MDG 13 l.107/203-225 */
+/** MDG 13 l.107/202-224 */
 function jouerLaTemperatureDuJour(get: Get, set: Set): void {
   const { travelPlan, catalogue } = get();
   const sea = travelPlan?.sea;
@@ -657,7 +657,7 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
   const plan = get().travelPlan;
   if (!plan?.sea) return;
   if (doneSteps) noteSeaLine(get, set, lignesResolues(doneSteps));
-  if (aCoule(get())) return cloreLeNaufrage(get, set);
+  if (aCoule(get())) return beginShipwreck(get, set);
   // RELU APRÈS la reprise ci-dessus : `plan` a été capturé AVANT, et son `sea.lines` n'aurait pas
   // porté les conclusions de la fenêtre qui vient de se clore — le recap du jour les perdait.
   const sea = get().travelPlan!.sea!;
@@ -684,7 +684,7 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
   patchSea(get, set, {
     daysAtSea, lines: [],
     meteoDue: true,
-    milesToday: 0, effMToday: undefined, modeToday: undefined, sailsDown: false, lighthouseDR: 0, paceToday: undefined, manieursToday: undefined, detroitDuJour: undefined,
+    milesToday: 0, effMToday: undefined, modeToday: undefined, sailsDown: false, signalPercu: undefined, paceToday: undefined, manieursToday: undefined, detroitDuJour: undefined,
     causeDuJour: undefined,
     ...(sea.zone ? { zone: { ...sea.zone, jour: undefined } } : {}),
     hullAtDayStart: hull.wounds.current,
@@ -698,13 +698,13 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
 
   if (plan.km - kmDone < 1e-9 && to) {
     // ARRIVÉE : la distance de la traversée est NOTÉE sur le navire (vente à un port producteur :
-    // « plus de 100 milles », l.366). Le CHOIX « relâche à terre » (MDG 15 l.245) se tranche AVANT
+    // « plus de 100 milles », l.366). Le CHOIX « relâche à terre » (MDG 15 l.244) se tranche AVANT
     // le tirage de l'événement de port (`trancherLaRelache` enchaîne `resolvePortArrival`).
     if (get().vessel) set({ vessel: { ...get().vessel!, lastVoyageMilles: plan.km } });
     accosterAuPort(get, set, plan, to, [recapDay], entreeDeJalon({ flux: 'voyage', moment: 'arrivee', lieu: designeLeLieu(worldMap, to.id), eaux: 'mer' }));
     return;
   }
-  // MDG 15 l.266-272
+  // MDG 15 l.265-271
   if (termineUneSemaine(daysAtSea, get().catalogue)) {
     poserLesActivitesDuNavire(set, { picks: {}, day: recapDay });
     return;
@@ -713,7 +713,7 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
 }
 
 /** Ouvre le PORT d'un lieu (arrivée en mer OU Effet scripté `openPort`) — SOURCE UNIQUE : avec un Port en fonction
- *  (`portDuLieu`) → relâche à terre en attente de décision (`pendingShoreLeave`, MDG 15 l.245) ; sans lui → résout
+ *  (`portDuLieu`) → relâche à terre en attente de décision (`pendingShoreLeave`, MDG 15 l.244) ; sans lui → résout
  *  directement (rien à jouer) et le groupe arrive au lieu (`arriverAuLieu`). Lustria 86 l.30
  *  Appelée par `continueSeaDayAfterCascade` (accostage) et le handler `openPort` (noyau/effets/) —
  *  jamais un doublon de cette décision. */
@@ -725,7 +725,7 @@ export function openPortAt(get: Get, set: Set, to: MapPlace): void {
   finalizePortArrivalTo(get, set, to, true);
 }
 
-/** Résout le choix « Relâche à terre » (MDG 15 l.245) posé à l'accostage, AVANT le tirage de
+/** Résout le choix « Relâche à terre » (MDG 15 l.244) posé à l'accostage, AVANT le tirage de
  *  l'événement de port : `allow` accordé → Embrigadement/Fête de Manann peuvent se produire
  *  normalement ; refusé → l'Embrigadement « n'a pas lieu » et la Fête de Manann perd son bonus
  *  d'Humeur (gate porté par `jouerLEvenementDePort`). Enchaîne le tirage puis la transition de scène. */
@@ -753,7 +753,7 @@ export function trancherLaRelache(get: Get, set: Set, allow: boolean): void {
 
 /** Finalise un ACCOSTAGE : l'événement de port se tire (`EVENEMENT_DE_PORT`), puis le groupe arrive au lieu
  *  (`arriverAuLieu`). SOURCE UNIQUE des deux gestes enchaînés, partagée par `trancherLaRelache` (inline) et la clôture
- *  de cascade surfacée (`dispatchCascadeDone`). MDG 15 l.129, l.245 */
+ *  de cascade surfacée (`dispatchCascadeDone`). MDG 15 l.128, l.244 */
 export function finalizePortArrivalTo(get: Get, set: Set, to: MapPlace, allow: boolean): void {
   const accostage = accosterLeNavire(get, set, to.id);
   if (accostage.length) log(get, set, accostage);

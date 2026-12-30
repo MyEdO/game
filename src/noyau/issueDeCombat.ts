@@ -4,15 +4,17 @@ import { applyEffects, harvestVictoryCreature } from './effets/effets';
 import { cloturer } from './effets/suites';
 import { attribuerLaLigne, destinerLaLigne, livrerLeButin } from './effets/butin';
 import * as massBattleFlow from './massBattleFlow';
-import { resumeSuspendedCascade } from './cascade';
+import { reprendreLaPile, resumeSuspendedCascade } from './cascade';
 import { applyLandCargoRaid, faitsDeCargaison } from './carriers';
 import { t } from '../i18n';
 import { avecLaPosition } from './compagnies';
+import { semerAuCombat } from './sites';
 import { lieuDuGroupe, placeById } from './worldMap';
 import type { Get, Set } from './flowTypes';
 import { releverDesMorts } from '../engine/fortune';
 import type { Applique } from '../engine/faits';
 import { quitterLaPartie } from './bandesDeJoueurs';
+import { checkPartyWiped } from './partyWipe';
 import { termeDUneBande } from './chapitreRecap';
 import type { IssueDuGroupe } from '../engine/combat';
 import { garanti } from '../lib/garanti';
@@ -52,6 +54,7 @@ export function choixDuButin(get: Get, set: Set) {
  *  hors de celle du combat (MyEdO/game#7442), ou le repli de l'auteur du site, quitté sans poursuivant (MyEdO/game#6505). */
 function quitterLeTerrain(get: Get, set: Set, issue: Exclude<IssueDuGroupe, 'victoire'>): void {
   get().denouerLeVol(issue); // le convoi est pillé (vol-terrestre-defaite-pct, vol-terrestre-fuite-pct)
+  if (issue === 'fuite') semerAuCombat(get, set);
   if (get().scene) set({ mode: 'exploration', battle: null });
   const { site, worldMap } = get();
   const lieu = lieuDuGroupe(get());
@@ -63,6 +66,7 @@ function quitterLeTerrain(get: Get, set: Set, issue: Exclude<IssueDuGroupe, 'vic
     if (get().scene?.id !== refuge.scene.id) get().quitterLaScene(refuge.scene.id, refuge.entry);
   }
   resumeSuspendedCascade(get, set); // teardown de combat (couture universelle), comme la victoire
+  if (get().tourDeCampagne && get().party.every((h) => h.dead)) checkPartyWiped(get, set);
 }
 
 /** Les sorties des fenêtres de fin de combat : la victoire, la défaite, la fuite, le butin. */
@@ -146,8 +150,9 @@ export const TABLES = {
     teardownDeVictoire: (get, set, c) => {
       if (c.batailleDeMasse) massBattleFlow.massBattleResumeCombat(get, set, c.kills);
       // Teardown de combat (couture UNIVERSELLE, noyau/cascade.ts) : résume la cascade SUSPENDUE (ex. le
-      // reste d'une journée de voyage interrompue par un abordage) — APRÈS l'écran de victoire, jamais devant.
-      resumeSuspendedCascade(get, set);
+      // reste d'une journée de voyage interrompue par un abordage) — APRÈS l'écran de victoire, jamais devant ; un combat
+      // que la victoire ouvre la garde jusqu'à sa propre sortie (`reprendreLaPile`). #4123
+      reprendreLaPile(get, set);
     },
   },
 } satisfies FragmentDeTables;

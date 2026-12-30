@@ -9,11 +9,12 @@ import { eclairerLesPassages } from './revelation';
 import { checkTriggers } from './effets/declencheurs';
 import { jouerFlowEntier } from './effets/marche';
 import { runFlow } from './effets/effets';
-import { groupePosable, mouvementDuGroupe, optionsDeCheminDuGroupe, povStepDest } from './monde/exploreNav';
-import { atterrissagesDeSaut, dUnPas, pasAutour, type Pt } from './monde/path';
+import { groupePosable, mouvementDuGroupe, optionsDeCheminDuGroupe, povStepDest, solsDuGroupe } from './monde/exploreNav';
+import { atterrissagesDeSaut, dUnPas, pasAutour, type MoveEnv, type Pt } from './monde/path';
 import { planJump } from './monde/jumpMove';
 import { chebyshev } from '../engine/grid';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
+import { surfaceTientLaMain, type ArbiterState } from './modalArbiter';
 import { nomDe } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -29,6 +30,7 @@ import { rayonDeLEntite, rayonDuCorps } from './monde/footprint';
 import { applyZoneCrossings, emettreLeDeplacement } from './combatPlacement';
 import { barrierePassee, zonesEnJeu } from './monde/zones';
 import { activeCombatant } from './combat/arme';
+import { aUneActionADonner } from './combat/etapes';
 import { actifDuTour, refusDuTour } from './combat/deplacement';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { IdDePorte } from './designations';
@@ -38,8 +40,8 @@ import type { Combatant } from '../engine/types';
 
 /** Le pas du groupe vers `pt` est-il une MARCHE : un seul pas depuis sa place (`dUnPas`, la connectivité du
  *  pathfinder) ? La garde du verbe `deplacerLeGroupe`, que l'écran lit avant d'animer un pas. */
-export const pasDuGroupe = (s: Pick<Jeu, 'scene' | 'partyPos'> & Partial<CatalogueDeLaPartie>, pt: Pt): boolean =>
-  !!s.scene && dUnPas(s.scene, s.partyPos, pt, catalogueDu(s));
+export const pasDuGroupe = (s: Pick<Jeu, 'scene' | 'partyPos' | 'party'> & Partial<CatalogueDeLaPartie>, pt: Pt): boolean =>
+  !!s.scene && dUnPas(s.scene, s.partyPos, pt, catalogueDu(s), solsDuGroupe(s.scene, s.party, catalogueDu(s)));
 
 /** Une barrière sans Test arrête-t-elle l'un du groupe entre sa place et `pt` (`barrierePassee`) ? */
 export const barreAuGroupe = (s: Jeu & CatalogueDeLaPartie, pt: Pt): boolean =>
@@ -48,8 +50,8 @@ export const barreAuGroupe = (s: Jeu & CatalogueDeLaPartie, pt: Pt): boolean =>
 /** POSE le groupe sur `pt`, sans garde de contiguïté : le pas validé (`deplacerLeGroupe`), le saut, l'escalade, la chute et
  *  les téléports d'outil ; il traverse les zones de son trajet (`applyZoneCrossings`). `marche` : il y va droit depuis sa place. `false` : la case ne reçoit pas le groupe (`groupePosable`), ou une barrière l'en sépare (`barreAuGroupe`). */
 export function poserLeGroupe(get: Get, set: Set, pt: Pt, marche = false): boolean {
-  const { scene, mode, partyPos, catalogue } = get();
-  if (!scene || mode !== 'exploration' || !groupePosable(scene, pt, catalogue)) return false;
+  const { scene, mode, partyPos, party, catalogue } = get();
+  if (!scene || mode !== 'exploration' || !groupePosable(scene, pt, catalogue, solsDuGroupe(scene, party, catalogue))) return false;
   if (barreAuGroupe(get(), pt)) { refuserGeste(get, set, { motif: 'horsDePas' }); return false; }
   const from = partyPos; // case quittée → oriente le meneur le long du pas
   // MARCHER, C'EST SE LEVER : le meneur assis qui fait un pas quitte sa place. Libéré AVANT
@@ -92,13 +94,14 @@ export const gesteDuPas = (scene: Scene, chemin: readonly Pt[], i: number): { ve
   scene.deplacement !== 'libre' && chebyshev(chemin[i], chemin[i - 1]) > 1 ? { verbe: 'sauter', args: [chemin, i] } : { verbe: 'deplacerLeGroupe', args: [chemin[i]] };
 
 /** Le chemin se marche-t-il de bout en bout : chaque pas un saut (`gesteDuPas`), ou un pas de marche
- *  (`dUnPas`) ? Un chemin du pathfinder peut emprunter ce que la marche ne joue pas (nage, escalade). */
-export const cheminMarchable = (scene: Scene, chemin: readonly Pt[], cat: Catalogue = catalogueDuProcessus()): boolean =>
-  chemin.every((p, i) => i === 0 || gesteDuPas(scene, chemin, i).verbe === 'sauter' || dUnPas(scene, chemin[i - 1], p, cat));
+ *  (`dUnPas`) sur un sol nu ou l'un des `sols` du groupe ? Un chemin du pathfinder peut emprunter ce que la marche ne joue pas (nage, escalade). */
+export const cheminMarchable = (scene: Scene, chemin: readonly Pt[], cat: Catalogue = catalogueDuProcessus(), sols?: MoveEnv['swim']): boolean =>
+  chemin.every((p, i) => i === 0 || gesteDuPas(scene, chemin, i).verbe === 'sauter' || dUnPas(scene, chemin[i - 1], p, cat, sols));
 
-/** La marche du groupe est-elle ouverte : en exploration, hors dialogue. La garde de tout pas du groupe (`pasDeLaMarche`,
- *  `avancerDUnPas`), de la marche tenue de l'écran et de son aperçu au survol. */
-export const marcheOuverte = (s: Pick<Jeu, 'mode' | 'dialogue'>): boolean => s.mode === 'exploration' && !s.dialogue;
+/** La marche du groupe est-elle ouverte : en exploration, hors dialogue, aucune fenêtre ne tenant la main
+ *  (`surfaceTientLaMain`, #4123). La garde de tout pas du groupe (`pasDeLaMarche`, `avancerDUnPas`), de la marche tenue de
+ *  l'écran et de son aperçu au survol. */
+export const marcheOuverte = (s: Pick<Jeu, 'mode' | 'dialogue'> & ArbiterState): boolean => s.mode === 'exploration' && !s.dialogue && !surfaceTientLaMain(s);
 
 /** Le pas d'une case du groupe vers `dest` : refusé (`MOVE_BLOCKED`) sans case, sinon le meneur glisse d'une case par
  *  l'anim de marche (`ANIM_MOVE`) et le groupe s'y pose (`deplacerLeGroupe`). Rend `false` au refus. */
@@ -113,7 +116,7 @@ function faireLePas(s: JeuDuNoyau, dest: Pt | null): boolean {
 /** Le pas `i` d'une marche du groupe sur `chemin`, dans la scène `sceneId`, s'il se joue encore (`gesteDuPas`) : le
  *  groupe explore cette scène, hors dialogue (`marcheOuverte`), depuis la case d'avant, et le pas passe sa garde (`pasDuGroupe`) ; un saut
  *  se garde lui-même. `null` : la marche s'arrête. La garde de `marcherLeChemin`. */
-export function pasDeLaMarche(s: Pick<Jeu, 'mode' | 'dialogue' | 'scene' | 'partyPos'> & Partial<CatalogueDeLaPartie>, sceneId: string, chemin: readonly Pt[], i: number): ReturnType<typeof gesteDuPas> | null {
+export function pasDeLaMarche(s: Pick<Jeu, 'mode' | 'dialogue' | 'scene' | 'partyPos' | 'party'> & Partial<CatalogueDeLaPartie>, sceneId: string, chemin: readonly Pt[], i: number): ReturnType<typeof gesteDuPas> | null {
   if (!marcheOuverte(s) || !s.scene || s.scene.id !== sceneId || i >= chemin.length || !memeCase(s.partyPos, chemin[i - 1])) return null;
   const pas = gesteDuPas(s.scene, chemin, i);
   return pas.verbe === 'sauter' || pasDuGroupe(s, chemin[i]) ? pas : null;
@@ -152,11 +155,13 @@ export function portesDuMobile(s: Pick<Jeu, 'scene' | 'mode' | 'partyPos' | 'bat
   return s.scene && depuis ? [...portalsForParty(s.scene, depuis, catalogueDu(s)), ...portesBatiesAuContact(s.scene, depuis, catalogueDu(s), Math.max(0, ...mains.map((c) => allongeDeLaPrise(c, 0, catalogueDu(s)))))] : [];
 }
 
-/** Ce qui défend au siège d'actionner une porte : en combat, l'actif qu'il ne mène pas (`actifDuTour`) ; `null` sinon.
+/** Ce qui défend au siège d'actionner une porte : en combat, l'actif qu'il ne mène pas (`actifDuTour`) ; hors combat, une
+ *  fenêtre qui tient la main (`surfaceTientLaMain`, #4123) ; `null` sinon.
  *  Sans coût : LDB 13 l.106 ; CRB 034 l.39. */
 export function refusDeLaPorte(s: Jeu): RaisonDuRefus | null {
-  const tour = s.mode === 'battle' && s.battle ? actifDuTour(s, s.battle) : null;
-  return tour && 'refus' in tour ? refusDuTour(tour) : null;
+  if (s.mode !== 'battle' || !s.battle) return surfaceTientLaMain(s) ? { motif: 'mainTenue' } : null;
+  const tour = actifDuTour(s, s.battle);
+  return 'refus' in tour ? refusDuTour(tour) : null;
 }
 
 /** Les corps que porte une scène au déplacement libre : les combattants, hors combat le meneur, et les personnages que
@@ -183,9 +188,14 @@ const ouvreursDuGroupe = (s: Jeu): readonly Combatant[] => {
   return actif?.kind === 'heros' ? [actif] : [];
 };
 
-/** Les moyens offerts sur la porte tenue fermée `portail` (`moyensDOuverture`), vides sans verrou mis. */
-export const moyensDeLaPorte = (s: Jeu & Partial<CatalogueDeLaPartie>, portail: RoomPortal | PorteBatie): MoyenDOuverture[] =>
-  s.scene && portail.verrous ? moyensDOuverture(s.scene, portail.verrous, ouvreursDuGroupe(s), !!s.battle, catalogueDu(s)) : [];
+/** Les moyens offerts sur la porte tenue fermée `portail` (`moyensDOuverture`), vides sans verrou mis : en combat, l'Action de l'actif
+ *  prise ne laisse que la clé et la rune de son graveur. LDB 09 l.168 ; LDB 13 l.106 ; DPG 34 l.301 */
+export function moyensDeLaPorte(s: Jeu & Partial<CatalogueDeLaPartie>, portail: RoomPortal | PorteBatie): MoyenDOuverture[] {
+  if (!s.scene || !portail.verrous) return [];
+  const { battle } = s, ouvreurs = ouvreursDuGroupe(s);
+  const moyens = moyensDOuverture(s.scene, portail.verrous, ouvreurs, !!battle, catalogueDu(s));
+  return battle && (battle.acted || !ouvreurs.every((c) => aUneActionADonner(battle, c))) ? moyens.filter((m) => m === 'cle' || m === 'graveur') : moyens;
+}
 
 /** Le geste qu'ouvre l'activation d'un accès : l'actionner s'il s'actionne (`porteActionnable`), sinon, la marche
  *  ouverte (`marcheOuverte`), marcher jusqu'à sa case d'en face ; `null` en dialogue ou sans scène. */
@@ -209,7 +219,7 @@ export function creerActionsDeMarche(get: Get, set: Set) {
       const etat = get();
       if (!etat.scene || etat.mode !== 'exploration') return;
       if (!pasDuGroupe(etat, pt)) {
-        const etage = pasAutour(etat.scene, etat.partyPos, etat.catalogue).find((n) => n.x === pt.x && n.y === pt.y);
+        const etage = pasAutour(etat.scene, etat.partyPos, etat.catalogue, solsDuGroupe(etat.scene, etat.party, etat.catalogue)).find((n) => n.x === pt.x && n.y === pt.y);
         return void refuserGeste(get, set, etage ? { motif: 'autreEtage', etage: etage.z ?? 0 } : { motif: 'horsDePas' });
       }
       poserLeGroupe(get, set, pt, true);
@@ -238,15 +248,15 @@ export function creerActionsDeMarche(get: Get, set: Set) {
       const cur = capDuGroupe(s) ?? 'S';
       // Cap MONDE du pas = regard tourné de 0/2/4/6 crans (2 crans = 90° par cadran relatif).
       const worldDir = rotateDir8(cur, { avant: 0, droite: 2, arriere: 4, gauche: 6 }[rel]);
-      if (!faireLePas(s, povStepDest(scene, s.partyPos, worldDir, s.catalogue))) return;
+      if (!faireLePas(s, povStepDest(scene, s.partyPos, worldDir, s.catalogue, solsDuGroupe(scene, s.party, s.catalogue)))) return;
       // Un pas ≠ avant ne doit pas tourner le regard : `deplacerLeGroupe` a posé le cap du groupe le long du
       // pas → on restaure le cap d'origine (l'avance, elle, aligne naturellement regard et déplacement).
       if (rel !== 'avant') set((st) => ({ facing: poserCapDuGroupe(st.facing, cur) }));
     },
     sauter: (chemin, indice) => {
-      const { scene, mode, partyPos, party, catalogue } = get();
+      const { scene, partyPos, party, catalogue } = get();
       const cur = chemin[indice];
-      if (!scene || mode !== 'exploration' || !cur) return false;
+      if (!scene || !marcheOuverte(get()) || !cur) return false;
       // Le saut part de la case du groupe, vers un atterrissage que le pathfinder offrirait. LDB 15 l.76 ; CRB 032 l.39
       if (indice < 1 || !memeCase(chemin[indice - 1], partyPos)) {
         refuserGeste(get, set, { motif: 'sautHorsDeLaCaseDuGroupe' });

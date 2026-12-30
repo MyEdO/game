@@ -66,7 +66,7 @@ import { objetTenu } from '../../engine/items/gabarit';
 import { retirerLesUnites } from '../../engine/items/inventaire';
 import { crochetDuSol } from '../objetsAuSol';
 import { isOutOfAction } from '../../engine/conditions';
-import { discTiles, entreeDeZone, inMapBounds, clampZoneTiles, casesDeLaZdE, casesCouvrent, zoneCovers, zonesEnJeu } from '../monde/zones';
+import { discTiles, entreeDeZone, inMapBounds, clampZoneTiles, casesDeLaZdE, casesCouvrent, solPose, zoneCovers, zonesEnJeu } from '../monde/zones';
 import type { BattleZone, PoseCouverte, PoseDeZone } from '../monde/zones';
 import { decorDeLaScene, plusGrandeDimensionM } from '../monde/decorVise';
 import { relanceLaLocalisation } from '../../engine/critical';
@@ -82,7 +82,7 @@ import { distanceDeCombat } from '../monde/lineOfSight';
 import { provenanceDuCoup } from '../planDeNavire';
 import { magieDuLieu } from '../magieDuLieu';
 import type { Pt } from '../monde/path';
-import { porteeEnCases } from '../../engine/grid';
+import { distanceEntre, porteeEnCases } from '../../engine/grid';
 import { DE_CENT } from '../../engine/dice';
 import type { DiceSpec } from '../../engine/dice';
 import { ancreDeLaZdE, toucheApresSaPose, vortexDuSort } from '../../engine/spellRange';
@@ -97,13 +97,13 @@ import { pushMono, pushDie } from '../rollSeam';
 import { entreeDEtapeDuSort, entreeDeGeste, entreeDeSansObjet } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { JeuAvecCatalogue, SpellData } from './arme';
-import { SANS_DECISION } from './coup';
+import { accorderLesSols, SANS_DECISION } from './coup';
 import { sourceDuLancer, collapseStructure } from './critique';
 import { refusDuDetourne } from './arme';
 import { zoneDuLancer, zoneDeLOp } from './zoneDuSort';
 
 /** La touche du coup `coup`, au même jet, calculée contre `cible` : le marin d'un Critique de coque à l'Équipage, le corps où un
- *  coup est renvoyé. MDG 13 l.584 ; VDM 11 l.288 ; LDB 85 l.360-361 ; LDB 14 l.183 ; #1595 c.6228605059 (b). */
+ *  coup est renvoyé. MDG 13 l.582 ; VDM 11 l.288 ; LDB 85 l.360-361 ; LDB 14 l.183 ; #1595 c.6228605059 (b). */
 export function toucheDuMemeJet(s: JeuAvecCatalogue, coup: CoupDeTouche, attaquant: Combatant, cible: Combatant): ToucheSansJet {
   const cat = catalogueDu(s);
   const qui = { attackerId: attaquant.id, targetId: cible.id };
@@ -141,7 +141,7 @@ export function dureeDuLancer(get: Get, caster: Combatant, spell: SortJoue, sl: 
 }
 
 /** Ce que dure une zone posée par le Sort `spell` lancé pour `duree` : autant que lui, le Round d'un Sort instantané, ou sans échéance
- *  pour une durée spéciale. LDB 47 l.15 ; VDM 10 l.520 ; LDB 48 l.252 */
+ *  pour une durée spéciale. LDB 47 l.15 ; VDM 10 l.519 ; LDB 48 l.252 */
 export const dureeDeLaZone = (spell: SortJoue, duree: ReturnType<typeof dureeDuLancer>): Duration =>
   Object.keys(duree).length || spell.duration?.kind === 'special' ? durationFromCtx(duree) : { scale: 'rounds', left: 1 };
 
@@ -154,7 +154,7 @@ export function pousserLEpreuve(set: SetFn, caster: Combatant, option: OptionDuL
   const { sujet: test, difficulty } = decisionDuLanceur(caster, garanti(option.epreuve, option.cle, 'Test de l’option').test, cat);
   pushMono(set, {
     id: `epreuveDOption-${caster.id}`, kind: 'epreuveDOption', label: dataLabel(option.label), groupe: { membres: [caster] },
-    test: [{ test, difficulty: () => difficulty }], difficulty, stake: stakeRef('flux', 'epreuve-d-option-test', undefined, cat),
+    test: [{ test, difficulty }], difficulty, stake: stakeRef('flux', 'epreuve-d-option-test', undefined, cat),
     meta: { source: { kind: 'sort', id: sort.id }, optionDuSort: option.cle },
   }, cat);
 }
@@ -253,7 +253,7 @@ export function ctxDuLancer(get: Get, set: SetFn, caster: Combatant, spell: Sort
     ...(p.jet === undefined ? {} : { jet: { roll: p.jet.roll, critical: false }, jetDeLAuteur: { ...p.jet, teste: { skill: castInfo(spell).skill } } }),
     ...p.duree,
     ...(p.sourceSpell ? { sourceSpell: p.sourceSpell } : {}), sourceSpellId: spell.id, ...(spell.lancement ? { lancement: spell.lancement } : {}),
-    source: sourceDuLancer(caster.id, spell, p.sl),
+    source: sourceDuLancer(caster.id, spell, p.sl, p.drDOption),
     ...(p.formeChoisie ? { formeChoisie: p.formeChoisie } : {}), ...(p.aire ? { aire: p.aire } : {}),
     ...(spell.cibleObjet ? { objet: p.objetVise ?? [] } : {}),
     ...(p.location ? { location: p.location, origineDuCoup: 'attaque' } : {}),
@@ -382,7 +382,7 @@ export function nouvelleLocalisationDuProjectile(touche: ToucheDeProjectile, cib
 }
 
 /** Ce qui retient le Sort `spell` de `caster` d'atteindre `cible`, FILTRE UNIQUE par cible de tout lancement, Projectile
- *  ou non : la portée que seule une option non prise atteignait (`horsDePortee`, CRB 072 l.150), le contact manqué (`contactManque`, LDB 46 l.105), l'opposition remportée (`resiste`), la Prière interdite (LDB 40 l.64), l'immunité au Sort (VDM 13 l.24,
+ *  ou non : la portée que seule une option non prise atteignait (`horsDePortee`, CRB 072 l.148), le contact manqué (`contactManque`, LDB 46 l.105), l'opposition remportée (`resiste`), la Prière interdite (LDB 40 l.64), l'immunité au Sort (VDM 13 l.24,
  *  l.61 ; ZI 08 l.28 ; RM 06 l.119-121), le NI sous la Résistance à la Magie (LDB 85 l.302 ; LDB 10 l.1026 ; LDB 46 l.24). Rend ses lignes
  *  et le modificateur de DR de la Résistance ; une cible qu'il n'atteint pas n'a ni effet ni fenêtre de Destin. #6166 */
 export function atteinteDuSort(
@@ -405,7 +405,7 @@ export function atteinteDuSort(
 }
 
 /** L'attribut de Domaine du Sort `s`, qui a coûté `blessures` à sa cible, puis le cœur du vortex qui le porte ; le Projectile
- *  qu'émet le Sort porte déjà l'attribut de sa touche. VDM 10 l.554 */
+ *  qu'émet le Sort porte déjà l'attribut de sa touche. VDM 10 l.553 */
 export function effetsDuDomaineEtDuCoeur(get: Get, set: SetFn, s: SortSurLaCible, blessures: number): EntreeDuJournal[] {
   const caster = actorIn(get(), s.casterId);
   const cible = actorIn(get(), s.targetId);
@@ -493,6 +493,43 @@ export function toucherLesStructures(get: Get, set: SetFn, caster: Combatant, { 
   });
 }
 
+/** Joue les effets que le Sort `lancer` réserve à ceux qui se tiennent entre le lanceur et sa Zone d'Effet (`SpellTarget.enChemin`), sur la
+ *  largeur de celle-ci, ses `cibles` exclues. HCVM p.503 */
+export function toucherEnChemin(get: Get, set: SetFn, caster: Combatant, lancer: LancerDuSort, { centre, cases }: PoseCouverte, cibles: readonly Combatant[]): EntreeDuJournal[] {
+  const { battle, scene, catalogue: cat } = get(), { spell } = lancer;
+  const flow = spell.target?.kind === 'area' ? spell.target.enChemin : undefined;
+  if (!flow || !battle || !scene || !caster.pos) return [];
+  const echelle = echelleDe(scene);
+  const forme = formeDeLaZdE(spell, caster, { zone: 0, range: 0 }, echelle, cat);
+  if (forme?.kind !== 'disque') return [];
+  const chemin = casesDeLaZdE({ ...formeDeLigne(1, 0, echelle), largeur: 2 * forme.rayon, longueur: Math.ceil(distanceEntre(echelle, caster.pos, centre)) }, caster.pos, centre, centre.z, scene);
+  return jouerSurLesCases(get, set, caster, lancer, flow, chemin, (c) => c.id !== caster.id && !cibles.some((x) => x.id === c.id) && !casesCouvrent(cases, c, scene, cat));
+}
+
+/** Joue `flow`, un effet du lancer `lancer`, sur chacun encore au combat que `cases` couvrent et que `retenu` admet. */
+function jouerSurLesCases(get: Get, set: SetFn, caster: Combatant, { spell, res, drDOption, duree, sourceSpell }: LancerDuSort, flow: Flow, cases: PoseCouverte['cases'], retenu: (c: Combatant) => boolean): EntreeDuJournal[] {
+  const { battle, scene, catalogue: cat } = get();
+  return (battle?.combatants ?? []).filter((c) => !isStructure(c) && !isOutOfAction(c, cat) && casesCouvrent(cases, c, scene, cat) && retenu(c))
+    .flatMap((c) => runCastFlow(get, set, c, caster, flow, ctxDuLancer(get, set, caster, spell, { sl: res.sl, drDOption, duree, ...(sourceSpell ? { sourceSpell } : {}) })));
+}
+
+/** Ouvre le sol entre la première des `cibles` du Sort `lancer` et chacune des autres (`SpellTarget.entreLesCibles`), et joue ses effets
+ *  sur ceux qui s'y tiennent. Lustria 53 l.162 */
+export function ouvrirEntreLesCibles(get: Get, set: SetFn, caster: Combatant, lancer: LancerDuSort, [premiere, ...autres]: readonly Combatant[]): EntreeDuJournal[] {
+  const { target } = lancer.spell, crevasse = target?.kind === 'decor' ? target.entreLesCibles : undefined;
+  if (!crevasse || !get().battle || !premiere?.pos) return [];
+  const depart = premiere.pos;
+  return autres.flatMap(({ pos }) => {
+    const { scene } = get(), echelle = echelleDe(scene);
+    const longueur = pos ? Math.ceil(distanceEntre(echelle, depart, pos)) - 1 : 0;
+    if (!pos || longueur <= 0) return [];
+    const cases = casesDeLaZdE({ ...formeDeLigne(1, 0, echelle), largeur: porteeEnCases(crevasse.largeurM, echelle), longueur }, depart, pos, depart.z, scene);
+    const lignes = jouerSurLesCases(get, set, caster, lancer, crevasse.flow, cases, () => true);
+    accorderLesSols(get, set, undefined, [solPose({ hauteurM: -crevasse.profondeurM }, cases)]);
+    return lignes;
+  });
+}
+
 /** L'écrit à achever `uid` porte le Sort lancé sans Incantation Imparfaite, ou il est détruit ; sans effet sur un écrit que
  *  la première des deux Imparfaites d'un même lancer a déjà détruit. VDM 12 l.79 */
 export function conclureLInscription(caster: Combatant, { uid, sort }: NonNullable<PendingMiscastStep['inscription']>, reussie: boolean, a: EntreeDuJournal[], cat: Catalogue): void {
@@ -542,7 +579,7 @@ export const decorTropGrand = ({ scene, objetsAuSol, catalogue: cat }: Jeu & Cat
 
 /** Le reste du bâtiment que tient la structure `visee` d'un Sort qui vise un bâtiment : les murs et portes du corps d'architecture
  *  (`bodyFootCellsByZ`) dont elle est, bâtis ou nus, et ceux qui s'y trouvent. Lustria 53 l.151 */
-export function resteDuBatiment({ battle, scene, catalogue: cat }: Jeu & CatalogueDeLaPartie, spell: SortJoue, visee: Combatant | undefined): Combatant[] {
+export function resteDuBatiment({ battle, scene, catalogue: cat }: Pick<Jeu, 'scene'> & { battle: { combatants: readonly Combatant[] } | null } & CatalogueDeLaPartie, spell: SortJoue, visee: Combatant | undefined): Combatant[] {
   if (spell.target?.kind !== 'decor' || !spell.target.quoi.includes('batiment') || !battle || !scene || !visee) return [];
   const borde = (s: Combatant, cases: ReadonlySet<string> | undefined): boolean => !!cases && structureFaceCells(s).some((f) => cases.has(`${f.x},${f.y}`));
   const corps = (scene.architecture ?? []).map(bodyFootCellsByZ).filter((parZ) => borde(visee, parZ.get(visee.structureEdge?.z ?? 0)));

@@ -1,7 +1,7 @@
 /** La carte du monde : les scènes que visent ses lieux, ses routes et ses points d'intérêt, et ce qu'elles en attendent. */
 import { coeurDeLaPartie, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { worldMapSchema } from '../../data/schemas/defs-scenes/worldmap';
-import { estVoieTerrestre, procedureDeLaVoie } from '../../engine/coque';
+import { estVoieTerrestre } from '../../engine/coque';
 import { tailleEcrite } from '../../engine/croissances';
 import { flowPorteUneOp } from '../../engine/flowCore';
 import { libelleDEchelon } from '../../engine/money';
@@ -11,9 +11,10 @@ import { estDesGensDuLieu } from '../monde/accueil';
 import { resolvePresetCreature } from '../monde/resolveursDuNarratif';
 import { startOf, type Scene } from '../monde/scene';
 import { refusDuFigurant } from '../monde/spawn';
-import { perilDuJour, tableDuJourDuProfil } from '../rencontresDeVoyage';
+import { perilDuJour, rencontresEnPleineNature, tableDuJourDuProfil } from '../rencontresDeVoyage';
 import {
   colonneDeDisponibiliteDuMarchand, estUnHebergement, nomDuPoi, placeServices, profilDeVoyageDeLaRoute, sceneAubergeOffer, type MapPlace, type WorldMap,
+  routeEnMer,
 } from '../worldMap';
 import type { ProjetValide } from './avis';
 import { signalerLeSchema } from './schema';
@@ -25,12 +26,14 @@ type Signaler = (refId: string, message: string) => void;
 const sceneDe = (p: ProjetValide, id: string | undefined): Scene | undefined => p.scenes.find((s) => s.id === id);
 
 /** Un tirage de la route `route` de la carte `carte` peut-il tendre une embuscade : une rangée de ses tables d'Étape, ou de
- *  celles de son jour, de son profil (`tableDuJourDuProfil`) ou du modèle (`perilDuJour`). MyEdO/game#7502 */
+ *  celles de son jour, de son profil (`tableDuJourDuProfil`), de la pleine nature (`rencontresEnPleineNature`) ou du modèle
+ *  (`perilDuJour`). MyEdO/game#7502 */
 function peutTomberDansUneEmbuscade(carte: WorldMap, route: Route, cat: Catalogue): boolean {
   const { tablesDEtape = [], tablesDuJour } = profilDeVoyageDeLaRoute(carte, route.id, cat);
   const dEtape = tablesDEtape.flatMap((id) => entreeDe('effectTables', id, cat) ?? []);
   const duJour = tablesDuJour ? [tableDuJourDuProfil(carte, route, cat)?.table].filter((table) => table !== undefined) : perilDuJour(MODELES_DE_PROGRESSION[coeurDeLaPartie(cat)].voyage, carte, route, cat)?.tables ?? [];
-  return [...dEtape, ...duJour].some((table) => table.entries.some((e) => e.consequence && flowPorteUneOp(e.consequence, (o) => o.op === 'embuscadeDeRoute')));
+  const enPleineNature = (rencontresEnPleineNature(carte, route, true, cat)?.tables ?? []).flatMap((id) => entreeDe('effectTables', id, cat) ?? []);
+  return [...dEtape, ...duJour, ...enPleineNature].some((table) => table.entries.some((e) => e.consequence && flowPorteUneOp(e.consequence, (o) => o.op === 'embuscadeDeRoute')));
 }
 
 /** Le service `svc` du lieu `lieu` : sa scène, et qui y accueille à son Échelon. GMB 33 l.23 */
@@ -83,6 +86,11 @@ function validerLesServices(p: ProjetValide, lieu: MapPlace, signaler: Signaler)
   }
 }
 
+/** Le plateau des enceintes bâties de la carte existe. */
+function validerLEnceinteBatie(p: ProjetValide, carte: WorldMap, signaler: Signaler): void {
+  if (carte.enceinteBatie && !p.sceneIds.has(carte.enceinteBatie.id)) signaler('carte', `Carte → scène des enceintes bâties inexistante « ${carte.enceinteBatie.id} »`);
+}
+
 function validerLeLieu(p: ProjetValide, carte: WorldMap, lieu: MapPlace, signaler: Signaler): void {
   if (!p.sceneIds.has(lieu.scene.id)) signaler(lieu.id, `Lieu « ${lieu.label} » → scène inexistante « ${lieu.scene.id} »`);
   if (lieu.assaut && !p.sceneIds.has(lieu.assaut.id)) signaler(lieu.id, `Lieu « ${lieu.label} » → scène d’assaut inexistante « ${lieu.assaut.id} »`);
@@ -105,7 +113,7 @@ function validerLEmbuscade(p: ProjetValide, carte: WorldMap, r: Route, signaler:
   const rencontre = scene.encounters.find((e) => e.id === ambush.encounter);
   if (!rencontre) return dire(`rencontre d'embuscade inexistante « ${ambush.encounter} » dans « ${ambush.scene.id} »`);
   if (!placeDeLAdversaire(scene, rencontre)) return;
-  if (procedureDeLaVoie(r.voie?.id, p.cat) === 'mer') dire(`la rencontre d'embuscade « ${ambush.encounter} » attend un adversaire, que la mer ne tire pas : nomme ses participants`);
+  if (routeEnMer(r, p.cat)) dire(`la rencontre d'embuscade « ${ambush.encounter} » attend un adversaire, que la mer ne tire pas : nomme ses participants`);
   else if (dangers && !dangers.candidats.length)
     dire(`aucun agresseur de ses milieux ne tient sous la valeur des rencontres de sa région (${dangers.valeur}) : l'embuscade « ${ambush.encounter} » serait vide`);
 }
@@ -142,6 +150,7 @@ function validerLesArrivees(p: ProjetValide, carte: WorldMap): void {
 export function validerLaCarte(p: ProjetValide, carte: WorldMap): void {
   const signaler: Signaler = (refId, message) => p.avis.push({ level: 'error', sceneId: carte.id, scope: 'worldMap', refId, message });
   signalerLeSchema(p, worldMapSchema, carte, carte.id, 'worldMap');
+  validerLEnceinteBatie(p, carte, signaler);
   for (const lieu of carte.places) validerLeLieu(p, carte, lieu, signaler);
   for (const r of carte.routes) validerLaRoute(p, carte, r, signaler);
   validerLesArrivees(p, carte);

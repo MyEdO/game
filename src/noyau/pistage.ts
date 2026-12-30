@@ -1,7 +1,7 @@
 /**
  * PISTER UNE BANDE AU TOUR DE CAMPAGNE (`ReglageDuTour.pistage`, MyEdO/game#7875) : l'ordre qui suit une proie là où son propre ordre la
  * mène. Qui se suit, le meilleur pisteur, et son Test, à l'écran de son joueur ou à l'insu de tous pour l'IA, opposé à la Discrétion
- * d'une proie avertie. La marche est au tour (`noyau/tourDeCampagne/`). DSLF 118 l.66
+ * d'une proie avertie. La marche est au tour (`noyau/tourDeCampagne/`). DSLF 118 l.65
  */
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -67,7 +67,7 @@ function jeter(s: EnJeu, h: Combatant, cle: TestDe<typeof REGLE>): TestResult {
 }
 
 /** Le jet `jet` de pistage de la compagnie `id` la mène-t-il derrière la proie `proie` : réussi, ou, d'une proie avertie, l'emportant sur la
- *  Discrétion de son membre le moins discret (`opposerEnSecret`). Fait `piste` au journal. DSLF 118 l.66 */
+ *  Discrétion de son membre le moins discret (`opposerEnSecret`). Fait `piste` au journal. DSLF 118 l.65 */
 export function jugerLaPiste(get: Get, id: IdDeCompagnie, proie: IdDeCompagnie, jet: TestResult | undefined): boolean {
   const s: EnJeu = get();
   const guetteur = avertie(s, id, proie) ? jeteur(s, proie, 'se-cacher', 'plusFaible') : undefined;
@@ -83,16 +83,13 @@ const dire = (get: Get, id: IdDeCompagnie, proie: IdDeCompagnie, issue: Extract<
 export function ouvrirLaPiste(get: Get, set: SetFn, id: IdDeCompagnie, proie: IdDeCompagnie): boolean {
   const s: EnJeu = get();
   const cat = catalogueDu(s);
-  const pisteur = jeteur(s, id, 'pister', 'meilleur');
-  if (!pisteur) return false;
   const { skill, difficulty } = testDeRegle(REGLE, 'pister', cat);
-  openSequence(get, set, {
-    title: garanti(entreeDe('regles', REGLE, cat), REGLE, 'règle du pistage').label, purpose: 'test',
-    steps: [garanti(monoStep({
-      id: `pistage-${id}-${proie}`, kind: 'pistage', label: dataLabel(designeLaCompagnie(s, proie).nom), difficulty, stake: derivedStake({ kind: 'regle', id: REGLE }, cat),
-      test: { skill }, groupe: { membres: [pisteur], sansSoutien: true }, meta: { pistage: { compagnie: id, proie }, differeLaSuite: true },
-    }, cat), id, 'Test de pistage')],
-  });
+  const etape = monoStep({
+    id: `pistage-${id}-${proie}`, kind: 'pistage', label: dataLabel(designeLaCompagnie(s, proie).nom), difficulty, stake: derivedStake({ kind: 'regle', id: REGLE }, cat),
+    test: { skill }, groupe: { membres: membresDebout(s, id) }, meta: { pistage: { compagnie: id, proie }, differeLaSuite: true },
+  }, cat);
+  if (!etape) return false;
+  openSequence(get, set, { title: garanti(entreeDe('regles', REGLE, cat), REGLE, 'règle du pistage').label, purpose: 'test', steps: [etape] });
   return true;
 }
 

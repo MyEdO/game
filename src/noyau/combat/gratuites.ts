@@ -1,3 +1,4 @@
+import { echelleDesDeplacementsSubis } from '../../engine/trauma';
 import { traitsPortes } from '../../engine/talentsPossedes';
 import { nomDe } from '../../engine/nom';
 import { maxBy } from '../../engine/pick';
@@ -18,6 +19,7 @@ import type { AttackResult } from '../../engine/combat';
 import { reachTiles, setEngaged } from '../../engine/engagement';
 import { empoigner } from '../../engine/grapple';
 import { regleDElanJoue } from '../../engine/elan';
+import { groupAdvantage } from '../../engine/advantagePool';
 import { campGain, attaquePayable } from './advantagePool';
 import { sizeGap } from '../../engine/size';
 import { refusDAttaquer } from '../refusDuTour';
@@ -31,7 +33,7 @@ import { agressionDe, enfreint, refuseParSonDieu } from '../infraction';
 import { fuitSansBrise, secondeArmeSansMomentum } from '../../engine/combatFeatures/dispatch';
 import { composantLie } from '../../engine/magic';
 import { flowHasFreeAttack, flowPorteUneOp } from '../../engine/flowCore';
-import type { DeclencheurDAttaqueGratuite } from '../../engine/flowCore';
+import type { DeclencheurDAttaqueGratuite, TriggeredEffect } from '../../engine/flowCore';
 import { ouiOuNon } from '../noeudDeChoix';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { domaineDuLancement } from '../../engine/grimoire';
@@ -41,7 +43,7 @@ import { inBattleId } from '../monde/combatants';
 import type { Possession } from '../../engine/possession';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
-import { campOf, tireSesMunitions } from '../../engine/relations';
+import { campOf } from '../../engine/relations';
 import { loadedAmmo, spendChamberedRound } from '../../engine/items/munitions';
 import { consumeAmmo, retirerLesUnites } from '../../engine/items/inventaire';
 import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
@@ -67,7 +69,6 @@ import { tirerALaVapeur } from '../airVoyageFlow';
 import { armeDeChoc } from '../conduiteDeCoque';
 import { regimeDeLImparfaite } from '../../engine/contrecoup';
 import type { ContrecoupEnJeu } from '../../engine/contrecoup';
-import { seLargue } from '../../engine/weaponGroup';
 import { moveReachFor, pullToward } from '../monde/path';
 import { distanceEntre } from '../../engine/grid';
 import { expectedDamage } from '../monde/aiSpellValue';
@@ -113,7 +114,7 @@ import {
 import { distanceDeLAttaque } from './environnement';
 import { activeCombatant, refusDuDetourne, weaponContextOf, firedWeapon } from './arme';
 import { aUneActionADonner } from './etapes';
-import { jouerSousLePiloteIA, frappePiloteeEnAttente } from './tourPilote';
+import { jouerSousLePiloteIA, frappePiloteeEnAttente, scellerLeDeplacement } from './tourPilote';
 import type { ManeuverDef, SpellData } from './arme';
 import { poserLeRecul, ouvrirLaRecuperationDeMunition } from './coup';
 import { battleAreaTargets } from './critique';
@@ -190,6 +191,20 @@ export function poursuivreLesFrappes(get: Get, set: SetFn, file: FileDeFrappes):
     if (coupEnCours(get()) || comptePorteursDeSuite(get()) > avant) { confier(file.frappes.slice(i + 1)); return; }
   }
   jouerLesClotures(get, set, file.fin);
+}
+
+/** Joue l'attaque gratuite du début du Round (`onRoundStart`) de chaque combattant debout qu'un effet en dote, hors de l'ordre du
+ *  Tour : ses cibles sont les adversaires que son arme atteint. AA 06 l.525 */
+export function jouerLesAttaquesDuDebutDeRound(get: Get, set: SetFn): void {
+  const { battle, campaignNarratif, catalogue: cat } = get();
+  const debout = (battle?.combatants ?? []).filter((c) => !isOutOfAction(c, cat));
+  const frappes = debout.flatMap((c) => freeAttackSourcesOf(c, objetDuNarratif(campaignNarratif, cat), undefined, cat).flatMap((src) => src.effects.flatMap((eff): FileDeFrappes['frappes'] => {
+    if (eff.trigger !== 'onRoundStart' || !flowHasFreeAttack(eff.flow)) return [];
+    const frappe = { frappeurId: c.id, cle: src.key, label: src.label, flow: eff.flow, ...(eff.source ? { source: eff.source } : {}) };
+    const cibles = corpsAPortee(get, c, { ...frappe, cibles: [] }, debout.filter((x) => campOf(x) !== campOf(c) && !isInanimate(x)));
+    return cibles.length ? [{ ...frappe, cibles: cibles.map((x) => x.id) }] : [];
+  })));
+  if (frappes.length) poursuivreLesFrappes(get, set, { frappes, fin: [] });
 }
 
 /**
@@ -314,19 +329,14 @@ export function direLeGeste(get: Get, set: SetFn, acteur: Combatant, entite: Eff
   journaliser(get, set, [], 'information', { extra: [...enFile, evDuGeste('information', { id: acteur.id, nom: nomDe(acteur) }, { verbe: 'joue', entite })] });
 }
 
-/** SEUL émetteur des Flows qui accordent une attaque gratuite (`flowHasFreeAttack`) de `actor` pour
- *  `trigger` (contre `victim`, le tiers threadé dans `ctx.freeAttack`) : le bus les saute
- *  (`applyTriggeredEffects`). Chaque Flow est JOUÉ ENTIER par `runCombatFlow` (nœud `choix`/`test`
- *  cadence-aware, `effet`/`grantFreeAttack` qui ouvre la frappe), aux cibles de la MÊME enveloppe que le bus
- *  (`ciblesDeLEffet`). `ctx` = le contexte de l'événement (arme de la touche, type d'attaque). Vaut héros
- *  ET IA, qui n'en joue aucun contre qui le dieu d'`actor` protège (`enfreint`). Rend le nombre de Flows joués ; la file
- *  s'arrête à la première défense ouverte. LDB 10 l.500 ; LDB 40 l.25-31. */
-export function resolveFreeAttacks(
-  get: Get, set: SetFn, actor: Combatant, trigger: DeclencheurDAttaqueGratuite, victim: Combatant | undefined,
+/** Les attaques gratuites que `trigger` offre à `actor` contre `victim`, une à une : chacune se lit sur l'état que la précédente a
+ *  laissé, et la file s'arrête au premier coup ouvert (#1858). L'IA n'en a aucune contre qui le dieu d'`actor` protège (`enfreint`).
+ *  LDB 10 l.500 ; LDB 40 l.25-31 */
+function* attaquesGratuitesOffertes(
+  get: Get, actor: Combatant, trigger: DeclencheurDAttaqueGratuite, victim: Combatant | undefined,
   ctx: Pick<TriggerCtx, 'weapon' | 'attackType' | 'conditionName' | 'origine'> = {},
-): number {
-  if (!victim || (aiDriven(get(), actor) && enfreint(actor, [agressionDe(victim)], get().gameTime, get().catalogue))) return 0;
-  let joues = 0;
+): Generator<{ src: ReturnType<typeof freeAttackSourcesOf>[number]; eff: TriggeredEffect; fa: FreeAttackFreeze; cible: Combatant }, void> {
+  if (!victim || (aiDriven(get(), actor) && enfreint(actor, [agressionDe(victim)], get().gameTime, get().catalogue))) return;
   for (const src of freeAttackSourcesOf(actor, objetDuNarratif(get().campaignNarratif, get().catalogue), ctx.weapon, get().catalogue)) {
     for (const declare of src.effects) {
       if (declare.trigger !== trigger || !flowHasFreeAttack(declare.flow)) continue;
@@ -338,19 +348,33 @@ export function resolveFreeAttacks(
       };
       const ciblage = ciblesDeLEffet(get, actor, eff, trigger, { ...ctx, victim });
       if ('demande' in ciblage) throw new Error(`Attaque gratuite de ${actor.id} : un ciblage à dé, que la grammaire lui refuse (\`triggeredEffectSchema\`).`);
-      for (const t of ciblage.cibles) {
-        if (coupEnCours(get())) return joues; // #1858
-        if (!flowOffreUneAttaqueGratuite(get, actor, eff.flow, fa)) continue;
-        // L'ENTITÉ PORTEUSE de la réaction (Talent/Trait/Atout, taguée par `withSource`) voyage dans
-        // l'`opsCtx` : un Test enfoui dans son Flow en DÉRIVE son enjeu (#1262 V2 L6d).
-        runCombatFlow(
-          { get, set, target: t, caster: actor, label: src.label, freeAttack: fa, ...(eff.source ? { opsCtx: { source: eff.source } } : {}) },
-          flowOffert(eff),
-        );
-        joues++;
-        if (coupEnCours(get())) return joues; // #1858
+      for (const cible of ciblage.cibles) {
+        if (coupEnCours(get())) return;
+        if (flowOffreUneAttaqueGratuite(get, actor, eff.flow, fa)) yield { src, eff, fa, cible };
       }
     }
+  }
+}
+
+/** SEUL émetteur des Flows qui accordent une attaque gratuite (`flowHasFreeAttack`) de `actor` pour
+ *  `trigger` (contre `victim`, le tiers threadé dans `ctx.freeAttack`) : le bus les saute
+ *  (`applyTriggeredEffects`). Chaque Flow est JOUÉ ENTIER par `runCombatFlow` (nœud `choix`/`test`
+ *  cadence-aware, `effet`/`grantFreeAttack` qui ouvre la frappe), aux cibles de la MÊME enveloppe que le bus
+ *  (`ciblesDeLEffet`). `ctx` = le contexte de l'événement (arme de la touche, type d'attaque). Vaut héros
+ *  ET IA. Rend le nombre de Flows joués. LDB 10 l.500 */
+export function resolveFreeAttacks(
+  get: Get, set: SetFn, actor: Combatant, trigger: DeclencheurDAttaqueGratuite, victim: Combatant | undefined,
+  ctx: Pick<TriggerCtx, 'weapon' | 'attackType' | 'conditionName' | 'origine'> = {},
+): number {
+  let joues = 0;
+  for (const { src, eff, fa, cible } of attaquesGratuitesOffertes(get, actor, trigger, victim, ctx)) {
+    // L'ENTITÉ PORTEUSE de la réaction (Talent/Trait/Atout, taguée par `withSource`) voyage dans
+    // l'`opsCtx` : un Test enfoui dans son Flow en DÉRIVE son enjeu (#1262 V2 L6d).
+    runCombatFlow(
+      { get, set, target: cible, caster: actor, label: src.label, freeAttack: fa, ...(eff.source ? { opsCtx: { source: eff.source } } : {}) },
+      flowOffert(eff),
+    );
+    joues++;
   }
   return joues;
 }
@@ -449,8 +473,9 @@ function entrainerLaProie(get: Get, set: SetFn, attacker: Combatant, tgt: Combat
   const b = get().battle!;
   const cat = get().catalogue;
   const proie = corpsQuiRecule(b.combatants, tgt);
-  if (!proie?.pos || !attacker.pos || sizeGap(attacker.size, tgt.size, cat) <= 0) return { lignes: [], attend: false };
-  const r = pullToward(get().scene!, attacker.pos, proie.pos, distanceEntre(echelleDe(get().scene), attacker.pos, proie.pos), moveEnv(get().scene, b, proie, cat), cat);
+  const subi = proie ? echelleDesDeplacementsSubis(proie, cat) : 0;
+  if (!subi || !proie?.pos || !attacker.pos || sizeGap(attacker.size, tgt.size, cat) <= 0) return { lignes: [], attend: false };
+  const r = pullToward(get().scene!, attacker.pos, proie.pos, Math.floor(distanceEntre(echelleDe(get().scene), attacker.pos, proie.pos) * subi), moveEnv(get().scene, b, proie, cat), cat);
   if (r.pulled <= 0) return { lignes: [], attend: false };
   const { bouge, attend } = poserLeRecul(get, set, tgt, r);
   if (!bouge) return { lignes: [], attend };
@@ -510,7 +535,7 @@ export function lacherLaCible(get: Get, set: SetFn, porteur: Combatant, cible: C
 }
 
 /** Le tir de `weapon` parti des mains de `tireur`, touché ou non, ses entrées à `log` : la pièce servie comptée pour ce Round
- *  (`unParRound`) et son prix pris à la réserve de son porteur, l'arme déchargée, la munition de qui tire les siennes dépensée et
+ *  (`unParRound`) et son prix pris à la réserve de son porteur, l'arme déchargée, la munition dépensée et
  *  notée sur le jet `coup.res` ; magique et manquant `coup.cible`, elle s'offre à la récupération. Écriture unique du coup, de la
  *  bordée, du pilonnage et de la manœuvre d'une pièce. EW 16 l.29 ; EW 19 l.5-7 ; LDB 62 l.229, l.231, l.335 ; CRB 086 l.264-266, l.294-296 ; ADE I 08 l.80 */
 export function servirLeTir(get: Get, set: SetFn, tireur: Combatant, weapon: Weapon, log: EntreeDuJournal[], coup?: { cible: Combatant; res: Pick<AttackResult, 'hit' | 'munition'> }): DepenseDuTir {
@@ -523,8 +548,7 @@ export function servirLeTir(get: Get, set: SetFn, tireur: Combatant, weapon: Wea
     if (poste.cout) log.push(...payerDeLaReserve(get, set, tireur, porteur, poste.cout));
   }
   // Munition du coup : CELLE QUI ÉTAIT DANS L'ARME (`loadedAmmo`), lue AVANT que le tir ne décharge.
-  const compteSesCoups = tireSesMunitions(tireur) || seLargue(weapon, cat);
-  const firedAmmo = compteSesCoups ? loadedAmmo(resoudre, tireur, weapon, cat) : undefined;
+  const firedAmmo = loadedAmmo(resoudre, tireur, weapon, cat);
   // ADE I 08 l.80
   const atoutPaye = coup && firedAmmo && battle && resolveQualities(weapon, cat).find((r) => r.id === atoutPayeDuCoup(weapon));
   const ciblesPayees = atoutPaye ? Math.min((firedAmmo.qty ?? 1) - 1, battleAreaTargets(get)(atoutPaye)({ primaryTarget: coup.cible }, cat).length) : undefined;
@@ -534,7 +558,6 @@ export function servirLeTir(get: Get, set: SetFn, tireur: Combatant, weapon: Wea
   }
   if (poste && battle) revelerLaPiece(poste.item.uid, battle.combatants);
   log.push(...tirerALaVapeur(get, set, weapon)); // DPG 29 l.52
-  if (!compteSesCoups) return {};
   tireur.shotsThisTurn = (tireur.shotsThisTurn ?? 0) + 1; // Salve : compteur de tirs du tour (−10 cumulatif)
   if (!firedAmmo) return {};
   if (coup && !coup.res.hit && coup.cible.pos && estUnObjetMagique(firedAmmo, cat)) {
@@ -545,7 +568,7 @@ export function servirLeTir(get: Get, set: SetFn, tireur: Combatant, weapon: Wea
   return { firedAmmo, ...(ciblesPayees !== undefined ? { ciblesPayees } : {}) };
 }
 
-/** Achève l'`offre` de manœuvre que `attaquant` vient de jouer, et joue sur lui le Flow qui la suit. ZI 13 l.621 */
+/** Achève l'`offre` de manœuvre que `attaquant` vient de jouer, et joue sur lui le Flow qui la suit. ZI 13 l.619 */
 export function suivreLaManoeuvreOfferte(get: Get, set: SetFn, attaquant: Combatant, offre: ActiveEffect): void {
   const lignes: Applique = [];
   removeActiveEffects(attaquant, (e) => e === offre, lignes, get().catalogue);
@@ -601,26 +624,37 @@ export function useSpellComponent(caster: Combatant, spellId: string, lines: Ent
 export const regimeDuSort = (caster: Combatant, contrecoups: readonly ContrecoupEnJeu[], spell: SpellData, composant: boolean, cat: Catalogue) =>
   ({ ...regimeDeLImparfaite(caster, contrecoups, composant, entreeDe('domains', domaineDuLancement(caster, spell, cat), cat)?.composant?.jetMax), sort: spell.id });
 
-/** `chargeur` Charge `cible`, `adv` = l'Avantage de sa course (`chargeAdvantage`) : SOURCE UNIQUE de la déclaration
+/** `chargeur` Charge `cible`, `adv` = l'Avantage de sa course (`chargeAdvantage`), que l'Avantage de groupe change en bonus de son
+ *  premier Test de Corps à corps (`elanDeCharge`, AA 11 l.92) : SOURCE UNIQUE de la déclaration
  *  d'une Charge, de l'IA comme du joueur, après le placement et avant la frappe. Rend `true` si la cible a répondu
  *  (`subirLaCharge`) ou si le chargeur, sans voir où il court, a dû faire son Test (`courirDansLeNoir`). LDB 15 l.35-37 ; LDB 85 l.83 ; LDB 62 l.319 */
 export function declarerLaCharge(get: Get, set: SetFn, chargeur: Combatant, cible: Combatant, adv: number): boolean {
-  const gain = adv ? campGain(get, chargeur, adv, 'charge') : null;
+  const enGroupe = groupAdvantage(get().catalogue);
+  const gain = adv && !enGroupe ? campGain(get, chargeur, adv, 'charge') : null;
   if (adv) {
+    if (enGroupe) chargeur.elanDeCharge = true;
     chargeur.gainedAdvThisRound = true;
     chargeur.chargeAvecAvantage = true;
   }
   chargeur.chargedThisTurn = true;
-  const geste = evDuGeste('charge', { id: chargeur.id, nom: nomDe(chargeur) }, { verbe: 'joue', entite: { kind: 'action', id: 'charge' }, cible: { id: cible.id, nom: nomDe(cible) } });
+  const geste = evDuGeste('charge', { id: chargeur.id, nom: nomDe(chargeur) }, { verbe: 'charger', cible: { id: cible.id, nom: nomDe(cible) } }, { kind: 'action', id: 'charge' });
   journaliser(get, set, [], 'information', { extra: [geste, ...(gain ? [ev('detail', entreeDeFait(chargeur, gain), chargeur.id)] : [])] });
   const trebuche = courirDansLeNoir(get, set, chargeur);
   return subirLaCharge(get, set, cible, chargeur) || trebuche;
 }
 
 /** `charge` est Chargé par `chargeur` (LDB 15 l.35) : l'événement `onCharged` part UNE fois — le bus
- *  pour ses effets, `resolveFreeAttacks` pour ses attaques gratuites, AVANT l'attaque du chargeur (LDB 10 l.500).
+ *  pour ses effets, `resolveFreeAttacks` pour ses attaques gratuites, AVANT l'attaque du chargeur (LDB 10 l.500), et après
+ *  les Tests de ceux qu'il approche (LDB 21 l.27).
  *  Rend `true` si au moins un effet ou une attaque gratuite a été exercé. */
 export function subirLaCharge(get: Get, set: SetFn, charge: Combatant, chargeur: Combatant): boolean {
+  const { campaignNarratif, catalogue: cat } = get();
+  const parLeBus = freeAttackSourcesOf(charge, objetDuNarratif(campaignNarratif, cat), undefined, cat)
+    .some((src) => src.effects.some((e) => {
+      const ciblage = flowHasFreeAttack(e.flow) ? { cibles: [] } : ciblesDeLEffet(get, charge, e, 'onCharged', { victim: chargeur });
+      return 'demande' in ciblage || ciblage.cibles.length > 0;
+    }));
+  if (parLeBus || !attaquesGratuitesOffertes(get, charge, 'onCharged', chargeur).next().done) set({ battle: scellerLeDeplacement(get, set) });
   const lignes: EntreeDuJournal[] = [];
   const effets = emitCombatEvent('onCharged', { get, set, battle: get().battle!, self: charge, sink: (entree) => lignes.push(entree), triggerCtx: { victim: chargeur } });
   journaliser(get, set, lignes, 'etat', { actorId: charge.id });

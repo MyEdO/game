@@ -46,7 +46,8 @@ import { refusComposition, refusDeLancer, refusDeMettreEnReserve } from './party
 import { refusDuBudget } from './creation/engagement';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { nomDuSiege, refusDAttribuerLeHeros, refusDuSiegeMJ } from './sieges';
-import { ACTION_GATES, actionGate, etatDeLaBarre, refusDeFocalisation, refusDuGeste } from './actionRegistry';
+import { ACTION_GATES, actionGate, etatDeLaBarre, refusDuGeste } from './actionRegistry';
+import { refusDeFocalisation } from './refusDeFocalisation';
 import { nomEnVue } from './visionDuGroupe';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { isArcaneSpell, ventDuDomaine } from '../engine/magic';
@@ -230,6 +231,8 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   upgradeIsTrait: [{ amelioration: { id: 'ancre' } }],
   upgradeNoPrice: [{ amelioration: { id: 'ancre' } }],
   upgradeEmbedded: [{ amelioration: { id: 'ancre' } }],
+  upgradeRequires: [{ amelioration: { id: 'mortier-de-tank' }, autre: { id: 'toit-ouvert' } }],
+  upgradeSupports: [{ amelioration: { id: 'plate-forme-de-tank' }, autre: { id: 'mortier-de-tank' } }],
   upgradeNeedsShipyard: [{ amelioration: { id: 'ancre' } }],
   challengerAbsent: [{ jeu: { id: 'dominos' } }],
   adversaireAbsent: [{ jeu: { id: 'dominos' } }],

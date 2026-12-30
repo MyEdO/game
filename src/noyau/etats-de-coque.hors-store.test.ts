@@ -1,6 +1,6 @@
 /**
  * Les États d'une coque pèsent sur son Mouvement, durent et passent d'un cadre à l'autre : catalogue de fixture, gestes du
- * noyau. MDG 13 l.651, l.670-676, l.700-756 ; MSRC 07 l.38, l.72-105
+ * noyau. MDG 13 l.649, l.668-674, l.698-754 ; MSRC 07 l.38, l.72-105
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -125,7 +125,7 @@ const mouvements = (...etats: string[]): number[] => {
   return [mDeCroisiere(get().vessel!, 'maritime', CAT), vitesseDeDescente(FLEUVE, 'barge-fluviale', auFleuve, CAT), shipManeuverParams(enCombat, 'maritime', CAT).baseM];
 };
 
-describe('un État de coque pèse sur le Mouvement par la lecture des Critiques (MDG 13 l.672, l.700-756)', () => {
+describe('un État de coque pèse sur le Mouvement par la lecture des Critiques (MDG 13 l.670, l.698-754)', () => {
   it('sans localisation il ralentit le navire, en mer, au fleuve et en combat', () => {
     expect(mouvements()).toEqual([8, 8, 8]);
     expect(mouvements(LOURD)).toEqual([7, 7, 7]);
@@ -143,7 +143,7 @@ describe('un État de coque pèse sur le Mouvement par la lecture des Critiques 
     expect(refusDAppareiller(get().vessel!, 0, 'maritime', CAT)).toEqual({ motif: 'immobile' });
   });
 
-  it('son DR de Compétence frappe les Tests de cette seule Compétence (MDG 13 l.672)', () => {
+  it('son DR de Compétence frappe les Tests de cette seule Compétence (MDG 13 l.670)', () => {
     const navire = { conditions: [pion(LOURD)] };
     expect([drDuCritiqueDeNavire(navire, { id: 'voile' }, CAT), drDuCritiqueDeNavire(navire, { id: 'ramer' }, CAT)]).toEqual([-1, 0]);
     const machine = { conditions: [pion(GRIPPE)] };
@@ -151,7 +151,7 @@ describe('un État de coque pèse sur le Mouvement par la lecture des Critiques 
   });
 });
 
-it('le barreur du fleuve en subit le DR ; sans État, sa barre est inchangée (MSRC 07 l.13 ; MDG 13 l.672)', () => {
+it('le barreur du fleuve en subit le DR ; sans État, sa barre est inchangée (MSRC 07 l.13 ; MDG 13 l.670)', () => {
   const navigation = (conditions?: CampaignVessel['conditions']) => {
     const [barreur, ...autres] = get().party;
     set({
@@ -242,7 +242,7 @@ describe('un État borné expire à son heure (LDB 72 l.18)', () => {
     expect(get().vessel!.conditions).toBeUndefined();
   });
 
-  it('sa fin de Round joue une fois par Round, et la coque à 0 Blessure n’entre pas en agonie (MDG 13 l.656)', () => {
+  it('sa fin de Round joue une fois par Round, et la coque à 0 Blessure n’entre pas en agonie (MDG 13 l.654)', () => {
     appareiller();
     poser(BRASIER);
     get().avancerLeTemps(3 * TIME_COST.combatRound);
@@ -251,7 +251,7 @@ describe('un État borné expire à son heure (LDB 72 l.18)', () => {
     expect(coque()).toMatchObject({ wounds: { current: 0 }, conditions: [expect.objectContaining({ id: BRASIER })] });
   });
 
-  it('un État qui en pose un autre avance à chaque Round, en route aussi (MDG 13 l.672-674)', () => {
+  it('un État qui en pose un autre avance à chaque Round, en route aussi (MDG 13 l.670-672)', () => {
     appareiller();
     poser(INFILTRE);
     get().avancerLeTemps(2 * TIME_COST.combatRound);

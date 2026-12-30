@@ -92,6 +92,7 @@ import {
   domainesEnAttente,
 } from './reglagesDIncantation';
 import { availableAttacks } from './combatManeuvers';
+import { postesAArmer } from './echangeDePiece';
 import { idsDuCoupleMonte } from './targetingModes';
 import { reponsesDuNoeud } from './dialogue';
 import { plaiesDeLOperation } from './acteDeSoin';
@@ -101,7 +102,7 @@ import { objetsPrevus } from './objetPrevu';
 import { affichesLues } from './compagnieRejointe';
 import { candidatsDuDepart, idsAAcheter, preparatifsAAcheter } from './preparerLeDepart';
 import { libelleDeLaRepartition, lignesDAchat } from './merchantFlow';
-import { bulkCarriers } from './carriers';
+import { bulkCarriers, nomDuNavire } from './carriers';
 import { offresDeCargaison } from './cargaison';
 import { libelleDuDepot, presentationDuDepot } from './interludeEnVue';
 import { nomEnVue } from './visionDuGroupe';
@@ -162,6 +163,8 @@ export type IdDeCibleDeSort = string;
 export type IdDePorteur = string;
 /** Une possession du groupe, par son `uid`. */
 export type IdDePossession = string;
+/** Le navire de campagne (`vessel`), par son `uid`. */
+export type IdDuNavire = string;
 /** Un objet porté (`ItemInstance.uid`) par un héros, un combattant (les munitions de ses pièces, `ShipPoste.ammo`,
  *  comprises) ou une possession. */
 export type IdDObjet = string;
@@ -183,7 +186,7 @@ export type IdDeChanson = string;
 export type IdDeFormeConjuree = string;
 /** Un choix de cibles déclaré par le sort en attente. */
 export type IdDeChoixDeCibles = string;
-/** Une option de l'effet racine `choix` du sort en attente (`optionsDuSortEnAttente`). VDM 09 l.311 */
+/** Une option de l'effet racine `choix` du sort en attente (`optionsDuSortEnAttente`). VDM 09 l.310 */
 export type IdDOptionDuSort = string;
 /** Un Domaine offert au sort en attente (`domainesEnAttente`). HEPG 35 l.29 */
 export type IdDeDomaineDuLancement = string;
@@ -197,7 +200,7 @@ export type IdDeChoixDePaie = string;
 export type IdDeCreatureADepecer = string;
 /** Le cavalier ou la monture que le choix `cibleDeMonture.cible` accepte (`idsDuCoupleMonte`, `targetingModes.ts`). */
 export type IdDuCoupleMonte = string;
-/** Une Activité en mer du catalogue (`seaActivitiesCatalog`, MDG 15 l.268). */
+/** Une Activité en mer du catalogue (`seaActivitiesCatalog`, MDG 15 l.267). */
 export type IdDActiviteEnMer = string;
 /** Une réponse VISIBLE du nœud de dialogue courant, par son `id` (`reponsesDuNoeud`, `dialogue.ts`). */
 export type IdDeReponseDeDialogue = string;
@@ -224,6 +227,8 @@ export type IdDIntention = string;
 /** Une offre du registre des actions qui intimide (`run: tenterDIntimider`, `actions.json`), par son `id`. LDB 09 l.204,
  *  l.273 */
 export type IdDIntimidation = ActionId;
+/** Une offre du registre des actions payée à la réserve d'Avantage (`run: tenterUnCoup`, `actions.json`), par son `id`. AA 11 l.34-35 */
+export type IdDuCoupDAvantage = ActionId;
 /** Un article du stock du marchand ouvert, ou que l'interlude permet de commander (`articlesACommander`), par sa clé : l'id de son entrée de catalogue (`catalogEntryOf`, `articles.ts`)
  *  et sa spécialisation, `refKey` (`engine/careerSlots.ts`). CRB 097 l.15-17 */
 export type IdDArticle = string;
@@ -259,7 +264,7 @@ export type IdDeGesteOffert = string;
 /** Une rune capricieuse qui dort sur ce que porte ou sert un combattant (`runesDormantesDe`), par sa Qualité. DPG 33 l.60 */
 export type IdDeRuneDormante = string;
 /** Ce dont un combattant se remet (`seRemettre`) : un État du catalogue, ou un Critique de
- *  son véhicule, par sa clé (`Combatant.critEntriesSuffered`). MDG 13 l.692 */
+ *  son véhicule, par sa clé (`Combatant.critEntriesSuffered`). MDG 13 l.690 */
 export type IdDAffliction = string;
 /** Un acte de soin de l'infirmerie : un acte du corps, ou l'État que l'acte retire (`actesDeSoin`). */
 export type IdDActeDeSoin = HealMode;
@@ -384,6 +389,8 @@ export type IdDeRoleABord = string;
 export type IdDeStation = string;
 /** Une pièce d'artillerie montée d'un combattant (`ShipPoste.item.uid`). */
 export type IdDePoste = string;
+/** Un poste de série d'un navire que le groupe a sous la main (`postesAArmer`). */
+export type IdDePosteAArmer = string;
 /** Un trait naval du catalogue (`naval-traits.json`) : Amélioration ou trait de navire. */
 export type IdDeTraitNaval = string;
 /** Le modèle d'une Embarcation de bord. MDG 12 l.264-274 */
@@ -558,7 +565,7 @@ const lesVilles = (s: JeuDesDesignations) => (s.worldMap?.places ?? []).flatMap(
   const g = gouvernementEnPlace(s, place);
   return g ? [{ lieu: place.id, g }] : [];
 });
-const lesDeliberations = (s: JeuDesDesignations) => lesVilles(s).flatMap(({ lieu, g }) => deliberationsOuvertes(villeDe(s, lieu, g)).map((id) => ({ ...garanti(deliberationDe(s, lieu, g, id), id, 'délibération ouverte'), id })));
+const lesDeliberations = (s: JeuDesDesignations) => lesVilles(s).flatMap(({ lieu, g }) => deliberationsOuvertes(villeDe(s, lieu)).map((id) => ({ ...garanti(deliberationDe(s, lieu, g, id), id, 'délibération ouverte'), id })));
 const lesIssues = (s: JeuDesDesignations) => [...collectionDuCatalogue('affairesDeVille', catalogueDu(s)), ...lesDeliberations(s)].flatMap((d): readonly { id: string; label: string }[] => d.issues);
 const lesCaptifs = (s: JeuDesDesignations) => [...s.detenus.map((d) => d.heros), ...captifsEnJeu(s).flatMap((c) => (c.lot ? [{ id: c.id, label: c.nom ?? t('tour.journal.prisonniers.hommes', { n: c.nombre }) }] : []))];
 const lesChefsEnJeu = (s: JeuDesDesignations) => lesChefs(s).map((ref) => ({ id: 'poste' in ref ? ref.poste : ref.compagnie, label: leChef(s, ref)!.nom }));
@@ -602,6 +609,7 @@ export const DESIGNATIONS = {
     },
   },
   IdDePossession: { mot: 'id de possession', lire: (s) => s.possessions.map((p) => p.uid), nom: nomDePossession },
+  IdDuNavire: { mot: 'id du navire du groupe', lire: (s) => (s.vessel ? [s.vessel.uid] : []), nom: (s) => indexe(s.vessel ? [s.vessel] : [], (p) => p.uid, (v) => nomDuNavire(v, catalogueDu(s))) },
   IdDUsage: {
     mot: 'id d’usage',
     lire: (s) => { const objetDe = objetDuNarratif(s.campaignNarratif, catalogueDu(s)); return sansDoublon(lesObjets(s).flatMap((i) => usagesAuChoix(i, objetDe, catalogueDu(s)))); },
@@ -670,6 +678,11 @@ export const DESIGNATIONS = {
   IdDIntimidation: {
     mot: 'id d’intimidation',
     lire: (s) => ids((catalogueDu(s)[fichierActions] ?? []).filter((a) => a.run === 'tenterDIntimider')),
+    nom: (s) => parLabel(catalogueDu(s)[fichierActions] ?? []),
+  },
+  IdDuCoupDAvantage: {
+    mot: 'id de coup payé en Avantage',
+    lire: (s) => ids((catalogueDu(s)[fichierActions] ?? []).filter((a) => a.run === 'tenterUnCoup')),
     nom: (s) => parLabel(catalogueDu(s)[fichierActions] ?? []),
   },
   IdDArticle: { mot: 'id d’article', lire: (s) => [...ids(s.merchant?.stock ?? []), ...(s.interlude ? herosDeLInterlude(s).flatMap((h) => ids(articlesACommander(h, catalogueDu(s)))) : []), ...s.party.flatMap((h) => ids(objetsPrevus(h, catalogueDu(s))))], nom: (_s) => nomDArticle },
@@ -885,7 +898,10 @@ export const DESIGNATIONS = {
   },
   IdDeVoie: {
     mot: 'id de voie de Test',
-    lire: (s) => Object.keys(s.pendingCascade?.participants[s.pendingCascade.cursor]?.voies ?? {}),
+    lire: (s) => {
+      const etape = s.pendingCascade?.participants[s.pendingCascade.cursor];
+      return sansDoublon([etape, ...(etape?.participants ?? [])].flatMap((porteur) => Object.keys(porteur?.voies ?? {})));
+    },
     nom: (s) => {
       const cat = catalogueDu(s);
       return (cle) => libelleDuTeste(testeDeLaCle(cle), cat);
@@ -938,6 +954,7 @@ export const DESIGNATIONS = {
   },
   IdDeStation: { mot: 'id de station', ...designationDeCollection('stations') },
   IdDePoste: { mot: 'id de poste', lire: (s) => lesPostes(s).map((p) => p.item.uid), nom: (s) => indexe(lesPostes(s), (p) => p.item.uid, (p) => itemLabel(p.item)) },
+  IdDePosteAArmer: { mot: 'id de poste à armer', lire: (s) => postesAArmer(s, catalogueDu(s)).map((p) => p.piece.item.uid), nom: (s) => indexe(postesAArmer(s, catalogueDu(s)), (p) => p.piece.item.uid, (p) => itemLabel(p.piece.item)) },
   IdDeTraitNaval: { mot: 'id de trait naval', ...designationDeCollection('navalTraits') },
   IdDeVehicule: { mot: 'id de véhicule', ...designationDeCollection('vehicles') },
   IdDeRangee: { mot: 'id de rangée', lire: (s) => sansDoublon([...FLUX_A_RANGEES.flatMap((flux) => FLOWS[flux].rangees(() => s)), ...ids(herosDeLInterlude(s))]), nom: (s) => parLabel([...lesCombattants(s), ...herosDeLInterlude(s)]) },

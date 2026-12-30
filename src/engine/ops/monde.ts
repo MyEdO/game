@@ -13,6 +13,7 @@ import {
   poserUnPorteur,
   sansDuree,
   traceDuLancement,
+  rayonDeGarde,
 } from './contexte';
 import type { ApplicationDOps, JoueursDOps, OpDe } from './application';
 import { nomDeSource } from '../faits';
@@ -27,6 +28,7 @@ import { nomDe } from '../nom';
 import { type Duration, jusquALaFinDuTourDe } from '../duration';
 import { altitudeDe } from '../trauma';
 import { garanti } from '../../lib/garanti';
+import { renvoiDeLObjet } from '../items/connaissance';
 
 const confierALOccupant = (o: OpDeLOccupant, { target, ctx, sortie }: ApplicationDOps) => {
   if (ctx.onOccupant) sortie.push(...ctx.onOccupant(o, target, ctx));
@@ -109,12 +111,13 @@ export const OPS_DE_LA_SCENE = {
     const { quoi } = o;
     if (quoi === 'maladies' || quoi === 'objetsMagiques') {
       const portes = quoi === 'maladies' ? (target.diseases ?? []).map(({ id }) => ({ category: 'maladies', id }))
-        : objetsMagiques(target, cat).flatMap(({ trappingId }) => (trappingId === undefined ? [] : [{ category: 'trappings', id: trappingId }]));
+        : objetsMagiques(target, cat).flatMap((it) => renvoiDeLObjet(it) ?? []);
       for (const cible of portes) sortie.push(entreeDeDonnee(cible, { nature: 'revele', nom: nomDe(target) }));
       return;
     }
     const lu = (n: NonNullable<typeof o.count>, parDR?: typeof o.parDR) => Math.max(0, nombreParDR({ count: n, parDR }, sujets, ctx));
-    const quantite = lu(o.radiusM ?? o.count ?? 1, quoi === 'mort' ? undefined : o.parDR), nombre = o.count === undefined ? undefined : quoi === 'mort' ? lu(o.count, o.parDR) : o.radiusM === undefined ? quantite : lu(o.count);
+    const deLaZone = (quoi === 'presences' || quoi === 'objets') && o.radiusM === undefined;
+    const quantite = deLaZone ? rayonDeGarde(ctx, 'reveler') : lu(o.radiusM ?? o.count ?? 1, quoi === 'mort' ? undefined : o.parDR), nombre = o.count === undefined ? undefined : quoi === 'mort' ? lu(o.count, o.parDR) : o.radiusM === undefined ? quantite : lu(o.count);
     const duree = dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx)), { parDR: _parDR, ...permanente } = sansDuree(o);
     if ((quoi === 'presences' || quoi === 'objets' || quoi === 'passages') && duree.scale !== 'permanent') {
       target.activeEffects = [...(target.activeEffects ?? []), { label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [{ ...structuredClone(permanente), radiusM: quantite }], ...(source ? { source } : {}) }];
@@ -142,13 +145,13 @@ export const OPS_DE_LA_SCENE = {
     }, ctx, duree);
     sortie.push(...(ctx.onRetraitDuJeu?.(target, ctx) ?? []));
   },
-  deplacerLaZone: (_o, { target, ctx, sortie }) => {
-    sortie.push(...(ctx.onZoneDeplacee?.(target, ctx) ?? []));
+  deplacerLaZone: (o, { target, ctx, sortie }) => {
+    sortie.push(...(ctx.onZoneDeplacee?.(target, ctx, o.entendueAM) ?? []));
   },
   meteoImposee: (o, { target, ctx, sujets, appliquer }) => {
-    const minutes = minutesDHorloge({ durationHours: o.heures, durationDays: o.jours }, sujets, ctx) ?? 0;
-    const { heures: _heures, jours: _jours, ...posee } = o;
-    if (ctx.onMeteo?.(target, o, minutes, ctx)) appliquer({ ...posee, heures: minutes / 60 }, { scale: 'clock', until: (ctx.now ?? 0) + minutes });
+    const minutes = minutesDHorloge({ durationMinutes: o.minutes, durationHours: o.heures, durationDays: o.jours }, sujets, ctx) ?? 0;
+    const { minutes: _minutes, heures: _heures, jours: _jours, ...posee } = o;
+    if (ctx.onMeteo?.(target, o, minutes, ctx)) appliquer({ ...posee, ...(minutes % 60 ? { minutes } : { heures: minutes / 60 }) }, { scale: 'clock', until: (ctx.now ?? 0) + minutes });
   },
   aLAutreEnSelle: (o, { target, ctx, sortie }) => {
     sortie.push(...(ctx.onCavalier?.(o, target, ctx) ?? []));

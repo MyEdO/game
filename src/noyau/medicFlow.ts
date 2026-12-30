@@ -71,14 +71,13 @@ import { finishPlayerAction, openContractionCascade } from './combat/finDeCombat
 import { instantaneAvantLeCoup } from './combat/critique';
 import { perdreDesBlessures } from './combat/critiquesDuCoup';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
-import { destinEnAttente } from './combat/hitModifiers';
 import {
   idDansLaSequence,
   openChoice,
   pushDie,
   surfaceDuChoix,
 } from './rollSeam';
-import { cloturer, comptePorteursDeSuite } from './effets/suites';
+import { cloturer, comptePorteursDeSuite, confierAuGeste, gesteOuvert } from './effets/suites';
 import { drainPendingLog } from './effets/journal';
 import { lierLaSuite } from './effets/ops';
 import { MAIN_RENDUE } from './effets/marche';
@@ -118,7 +117,7 @@ import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machine
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
-import type { ChoixDesFenetres, CorpsDesChoix } from './choixDesFenetres';
+import type { CorpsDesChoix } from './choixDesFenetres';
 import { nomDe } from '../engine/nom';
 
 /** Refus d'ouvrir l'infirmerie, tenue par le PNJ `npc` s'il y en a un : la raison affichée, ou `null`. En combat, les
@@ -206,7 +205,7 @@ export function plaiesNommees(s: Jeu): { uid: IdDePlaieDeLOperation; libelle: st
  *  - `reeducation` (LDB 18 l.120/179), ou une extraction (`extractionDe`, RM 31 l.33) : la seule suite d'un échec
  *    (`resolveSoinDEtat`, LDB 09 l.263).
  *  Une Blessure critique létale ouvre le Destin du patient (`finalizeHeroDeath`) : la passe s'arrête là, et sa suite se
- *  joue à sa résolution (`reprendreLOperationApresLeDestin`).
+ *  joue à sa résolution (`suivreLaPasse`, `fermerLOperationDuMourant`).
  *  `de` : le d10 tombé, de la Maladresse ou des Blessures de la passe (`ouvrirLeDeDuSoin`). */
 function appliquerLaPasse(get: Get, set: Set, ps: SoinJoue, de?: number): void {
   const m = garanti(get().medic, ps.targetId, 'infirmerie de la passe');
@@ -237,7 +236,7 @@ function appliquerLaPasse(get: Get, set: Set, ps: SoinJoue, de?: number): void {
     perdreDesBlessures(get, set, patient, { blessures: garanti(de, patient.id, 'dé de Blessures de la passe'), lieu: plaie?.location ?? 'corps', auteur: null, mitigation: 'sans' }, log, avantLaPasse); // #5173 c.7261759180 Q2
   }
   finishPlayerAction(get, set, { auteur: sg.healerId }, log, 'soin');
-  cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'suivreLaPasse', heroId: patient.id, minutes: extraction?.minutes ?? TIME_COST.combatRound }]);
+  cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'suivreLaPasse', minutes: extraction?.minutes ?? TIME_COST.combatRound }]);
 }
 
 /** L'opération que juge son seul Test, sans cumul : le verdict suffit, y compris à 0 DR. CRB 038 l.19+27+80-84+88 */
@@ -261,10 +260,11 @@ function opererEnUnTest(get: Get, set: Set, ps: SoinJoue, de?: number): void {
 const passeQuiBlesse = (patient: Combatant, sg: NonNullable<MedicState['surgery']>, cat: Catalogue): boolean =>
   sg.kind !== 'reeducation' && !extractionDe(patient, sg.traumaUid, cat);
 
-/** Le Round de la passe écoulé (LDB 12 l.172), ou ses `minutes` (RM 31 l.33), puis l'opération poursuivie (`poursuivreLOperation`) ; rien tant
- *  que le Destin du patient `heroId` attend (`reprendreLOperationApresLeDestin`). */
-function suivreLaPasse(get: Get, set: Set, { heroId, minutes }: Pick<Extract<Cloture, { verbe: 'suivreLaPasse' }>, 'heroId' | 'minutes'>): void {
-  if (destinEnAttente(get(), heroId)) return;
+/** Le Round de la passe écoulé (LDB 12 l.172), ou ses `minutes` (RM 31 l.33), puis l'opération poursuivie (`poursuivreLOperation`) ; rien quand
+ *  le Destin du patient l'a fermée (`fermerLOperationDuMourant`), et après lui tant qu'il attend. */
+function suivreLaPasse(get: Get, set: Set, { minutes }: Pick<Extract<Cloture, { verbe: 'suivreLaPasse' }>, 'minutes'>): void {
+  if (!get().medic?.surgery) return;
+  if (gesteOuvert(get())) return confierAuGeste(set, [{ verbe: 'suivreLaPasse', minutes }]);
   cloturer(get, set, undefined, [{ verbe: 'avancerHorloge', minutes }, { verbe: 'poursuivreLOperation' }]);
 }
 
@@ -340,13 +340,10 @@ function reparerLaPlaie(get: Get, patient: Combatant, traumaUid: string | undefi
   log.push(...releaseConditionLocks(patient, 'surgery', get().catalogue, critiqueId)); // LDB 18
 }
 
-/** Le Destin du patient `heroId` qu'une passe a ouvert (LDB 17 l.29-32) : « Comment ça a pu rater ? » rejoue la suite
- *  de la passe ; « Meurs un autre jour » et la mort ferment l'opération. Sans opération sur ce patient, rien. */
-export function reprendreLOperationApresLeDestin(get: Get, set: Set, heroId: string, issue: ChoixDesFenetres['destin']['issue']): void {
+/** « Meurs un autre jour » et la mort du patient `heroId` ferment l'opération dont une passe a ouvert son Destin. LDB 17 l.29-32 */
+export function fermerLOperationDuMourant(get: Get, set: Set, heroId: string): void {
   const m = get().medic;
-  if (!m?.surgery || m.patientId !== heroId) return;
-  if (issue === 'eviter') suivreLaPasse(get, set, { heroId, minutes: TIME_COST.combatRound });
-  else fermerLOperation(get, set);
+  if (m?.surgery && m.patientId === heroId) fermerLOperation(get, set);
 }
 
 /** L'opération étendue que la passe jetée `p` commence, son cumul à zéro. LDB 10 l.184 */
@@ -452,7 +449,7 @@ function appliquerLeSoin(get: Get, set: Set, ph: SoinJoue, deMaladresse?: number
     case 'blessures': {
       const enPlus = ph.healerId === ph.targetId ? guerisonEnPlus(target, st.catalogue) : 0;
       const r = avecLesDus(get, set, (ouvrir) => resolveWoundsHeal(target, ph.intBonus, dr, ph.success, ouvrir, dayIndex(st.gameTime), { ...params, enPlus }, st.catalogue, deMaladresse, perdre));
-      log.push(...r.log);
+      log.push(...(r.log.length ? r.log : [{ sorte: 'plaie' as const, issue: 'nonSoignee' as const, nom: nomDe(target) }]));
       if (r.healed > 0) bus.emit(EVT.ANIM_FLOAT, { to: target.id, text: t('fx.soin', { n: r.healed }), kind: 'soin' });
       break;
     }

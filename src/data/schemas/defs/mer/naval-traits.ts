@@ -3,10 +3,19 @@ import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { passifsDe } from '../../grammaire/mecanique/opsRecursives';
-import { chocAmelioreSchema, propulsionApporteeSchema } from '../../grammaire/deplacement';
+import {
+  bordDuVehiculeSchema,
+  chocAmelioreSchema,
+  frappeDuBordSchema,
+  pieceMonteeSchema,
+  propulsionApporteeSchema,
+  servantsDAmeliorationSchema,
+} from '../../grammaire/deplacement';
+import { listeCle } from '../../grammaire/collection-cle';
 import { ref, refs } from '../../grammaire/ref';
 import { dureeEnJoursSchema } from '../../grammaire/valeurs/durees';
 import { maisonSchema } from '../../grammaire/valeurs/source';
+import { poseParLeGroupeSchema } from '../../grammaire/reparation';
 import { sauvegardeSchema } from '../../grammaire/objetMagique';
 import { MOTS_DES_PONTS } from '../../grammaire/carte-ascii';
 
@@ -14,15 +23,16 @@ export const file = 'naval-traits.json';
 export const famille = 'entite';
 
 const installBandSchema = nommerChamps(z.strictObject({
-  maxLengthM: z.number().nullable(),
+  /** Absente : la bande ne vaut que pour ses `vehicules`. SWC 05 l.81-83 ; EW 20 */
+  maxLengthM: z.number().nullable().optional(),
   value: dureeEnJoursSchema,
   /** MSRC 12 l.54-135. */
   vehicules: refs('vehicle').optional(),
   maison: maisonSchema.optional(),
 }), {
-  maxLengthM: { label: 'Longueur maximale (m)' },
+  maxLengthM: { label: 'Longueur maximale (m)', hint: 'Vide : la bande ne vaut que pour les véhicules qu’elle nomme' },
   value: { label: 'Valeur' },
-  vehicules: { label: 'Types de bateau' },
+  vehicules: { label: 'Types de véhicule' },
   maison: { label: 'Arbitrage maison' },
 });
 
@@ -31,9 +41,10 @@ const installBaremeSchema = z.union([
     bands: z.array(installBandSchema).superRefine((bandes, ctx) => {
       const types = new Set<string>();
       bandes.forEach((bande, i) => {
+        if (bande.maxLengthM === undefined && !bande.vehicules) ctx.addIssue({ code: 'custom', path: [i, 'vehicules'], message: 'Une bande sans longueur nomme ses véhicules' });
         bande.vehicules?.forEach((id, j) => {
           if (types.has(id)) {
-            ctx.addIssue({ code: 'custom', path: [i, 'vehicules', j], message: `Type de bateau « ${id} » répété dans ce barème` });
+            ctx.addIssue({ code: 'custom', path: [i, 'vehicules', j], message: `Type de véhicule « ${id} » répété dans ce barème` });
           }
           types.add(id);
         });
@@ -52,10 +63,11 @@ const navalInstallSchema = nommerChamps(z.strictObject({
   voie: ref('voieDeDeplacement').optional(),
   installation: installBaremeSchema,
   weightEnc: installBaremeSchema.optional(),
-  /** MDG 12 l.232 ; MDG 12 l.295 */
+  /** MDG 12 l.232 ; MDG 12 l.293 */
   jours: installBaremeSchema.optional(),
   /** MDG 12 l.232 */
   chantierSpecialise: z.boolean().optional(),
+  parLeGroupe: poseParLeGroupeSchema.optional(),
 }).superRefine((pose, ctx) => {
   for (const champ of ['installation', 'weightEnc'] as const) {
     const bareme = pose[champ];
@@ -66,7 +78,7 @@ const navalInstallSchema = nommerChamps(z.strictObject({
       });
     });
   }
-}), { voie: { label: 'Gabarit de référence' }, installation: { label: 'Installation' }, weightEnc: { label: 'Poids (Enc)' }, jours: { label: 'Durée de pose' }, chantierSpecialise: { label: 'Exige un chantier naval spécialisé' } });
+}), { voie: { label: 'Gabarit de référence' }, installation: { label: 'Installation' }, weightEnc: { label: 'Poids (Enc)' }, jours: { label: 'Durée de pose' }, chantierSpecialise: { label: 'Exige un chantier naval spécialisé' }, parLeGroupe: { label: 'Pose par le groupe' } });
 
 const doc = document(
   'naval-traits',
@@ -76,7 +88,7 @@ const doc = document(
     install: navalInstallSchema.optional(),
     ranked: z.boolean().optional(),
     passive: passifsDe().optional(),
-    /** MDG 12 l.313 ; MSRC 12 l.255 */
+    /** MDG 12 l.311 ; MSRC 12 l.255 */
     apporte: propulsionApporteeSchema.optional(),
     /** MDG 12 l.223 */
     ram: nommerChamps(z.strictObject({ ic: z.number(), ap: z.number() }), { ic: { label: 'Indice de Critique' }, ap: { label: 'Points d’Armure' } }).optional(),
@@ -94,6 +106,24 @@ const doc = document(
     ouvreLeMot: motOuvrableSchema.optional(),
     /** SKC 23 l.33 */
     sauvegarde: sauvegardeSchema.optional(),
+    /** EW 20 l.23-38 */
+    exige: refs('navalTrait', { min: 1 }).optional(),
+    /** EW 20 l.23-38 */
+    remplace: refs('navalTrait', { min: 1 }).optional(),
+    /** EW 20 l.13-15, l.23-44 */
+    armement: z.array(pieceMonteeSchema).min(1).optional(),
+    /** EW 20 l.23-38 */
+    remplaceLArmement: refs('station', { min: 1 }).optional(),
+    /** EW 16 l.13-15 ; EW 20 l.48-58 */
+    bords: listeCle(bordDuVehiculeSchema, 'id', { min: { taille: 1, message: 'au moins un bord' } }).optional(),
+    /** EW 20 l.54, l.58 */
+    bordCouvert: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).optional(),
+    /** EW 20 l.54 */
+    frappeDuBord: frappeDuBordSchema.optional(),
+    /** EW 20 l.72 */
+    viseeLevee: ref('localisationDeCoque').optional(),
+    /** EW 20 l.76 */
+    servants: servantsDAmeliorationSchema.optional(),
   },
   {
     kind: { label: 'Nature', hint: 'Trait naval ou Amélioration installable' },
@@ -126,6 +156,15 @@ const doc = document(
       label: 'Arêtes ouvertes à bord',
       hint: 'Le mot des cartes des ponts dont l’Amélioration installée ouvre chaque arête en fenêtre aux volets clos',
     },
+    exige: { label: 'Exige', hint: 'Les Améliorations que le véhicule porte déjà' },
+    remplace: { label: 'Remplace', hint: 'Les Améliorations que sa pose ôte' },
+    armement: { label: 'Armement', hint: 'Les pièces qu’elle monte, chacune à sa station' },
+    remplaceLArmement: { label: 'Remplace l’armement', hint: 'Les stations dont elle ôte les pièces de conception' },
+    bords: { label: 'Places à bord', hint: 'Les bords qu’elle change ; les autres restent ceux du véhicule' },
+    bordCouvert: { label: 'Bord couvert', hint: 'Le bord du véhicule que sa Structure abrite, des tirs comme des coups venus du dehors ; vide : tout le pont, des tirs seuls', texte: { regime: 'technique' } },
+    frappeDuBord: { label: 'Frapper du bord couvert', hint: 'L’Allonge qu’il faut pour frapper un adversaire à pied, et la règle de cette attaque' },
+    viseeLevee: { label: 'Emplacement à découvert', hint: 'L’emplacement de la coque qui se vise sans pénalité' },
+    servants: { label: 'Servants', hint: 'Ce qu’elle donne à qui tient la station' },
     sauvegarde: { label: 'Coup ignoré au dé', hint: 'Le dé qui fait passer une attaque à travers la coque sans l’abîmer' },
   },
   {
@@ -136,9 +175,12 @@ const doc = document(
     exiges: ['desc'],
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const e = v as { id: string; allegeDuPourtour?: number; structure?: unknown };
+        const e = v as { id: string; allegeDuPourtour?: number; structure?: unknown; bordCouvert?: string; frappeDuBord?: unknown; armement?: { station?: unknown }[] };
         if (e.allegeDuPourtour !== undefined && !e.structure)
           ctx.addIssue({ code: 'custom', path: ['allegeDuPourtour'], message: `${e.id} : allège du pourtour sans \`structure\` — le pourtour pose la Structure de l’Amélioration` });
+        if (e.bordCouvert !== undefined && !e.structure) ctx.addIssue({ code: 'custom', path: ['bordCouvert'], message: `${e.id} : un bord couvert sans \`structure\` qui l’abrite` });
+        if (e.frappeDuBord && e.bordCouvert === undefined) ctx.addIssue({ code: 'custom', path: ['frappeDuBord'], message: `${e.id} : une frappe du bord sans \`bordCouvert\`` });
+        e.armement?.forEach(({ station }, i) => { if (!station) ctx.addIssue({ code: 'custom', path: ['armement', i, 'station'], message: `${e.id} : une pièce montée dit la station où elle se sert` }); });
       }),
   },
 );

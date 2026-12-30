@@ -48,8 +48,8 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // l'actif (repli universel). L'armement d'une intention (`armerLIntention`) reste à l'émetteur, plus bas.
   armerLeMode: 'invité', armerLAttaque: 'invité', lancerLAttaqueDeZone: 'invité', prendreLaVisee: 'invité',
   rechargerLArme: 'invité', mettreFinALEntrave: 'invité', approvisionnerLArme: 'invité', basculerLeModeDeTouche: 'invité', basculerLaPosture: 'invité',
-  aspergerDEau: 'invité', prendreLaDefensive: 'invité', prendreLActionDePlus: 'invité', rompreLEngagement: 'invité', quitterLeCombat: 'invité', gagnerLAvantage: 'invité',
-  seRelever: 'invité', seMettreATerre: 'invité', faireUnBattement: 'invité', tenterDeDistraire: 'invité', tenterDeDesarmer: 'invité',
+  aspergerDEau: 'invité', prendreLaDefensive: 'invité', prendreLActionDePlus: 'invité', acheterUneAction: 'invité', rompreLEngagement: 'invité', quitterLeCombat: 'invité', gagnerLAvantage: 'invité',
+  seRelever: 'invité', seMettreATerre: 'invité', faireUnBattement: 'invité', tenterDeDistraire: 'invité', tenterDeDesarmer: 'invité', tenterUnCoup: 'invité',
   entrerEnFrenesie: 'invité', manoeuvrerSurSoi: 'invité', monterEnSelle: 'invité', mettrePiedATerre: 'invité', calmerLaMonture: 'invité', dirigerLaMonture: 'invité', prendreLaStation: 'invité',
   servirLePoste: 'invité', quitterLePoste: 'invité', pousserLEngin: 'invité', aiderLEquipe: 'invité', transmettreLeMomentum: 'invité', encourager: 'invité', tenterDIntimider: 'invité', transmettreLeMomentumAuRang: 'invité', transmettreLaProtection: 'invité',
   ramasserLObjet: 'invité', manoeuvrerLeNavire: 'invité', decoller: 'invité', sePoser: 'invité', plonger: 'invité', remonter: 'invité', prendreDeLAltitude: 'invité', perdreDeLAltitude: 'invité', eteindreLaCoque: 'invité', desarmerLaPiece: 'invité', chanterLaChanson: 'invité',
@@ -116,12 +116,12 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // universel).
   approvisionnerLaPiece: 'invité',
   // L'ordre d'une compagnie au tour de campagne, ses hommes, leur solde, l'indemnité des habitants, ses captifs, les chefs et les factions à qui elle a affaire et le poste d'un de ses héros : le siège qui la tient (`siegeDeLaCompagnie`, MyEdO/game#5221).
-  ordonner: 'invité', passerChezSoi: 'invité', envoyerUnEclaireur: 'invité', affecterDesHommes: 'invité', fixerLaSolde: 'invité', indemniserLesHabitants: 'invité', prendreLePoste: 'invité', peserSurUneVoix: 'invité', parlerAuConseil: 'invité', voterAuConseil: 'invité', briguerUnSiege: 'invité', proposerUneAffaire: 'invité', quitterLeCommandement: 'invité',
+  ordonner: 'invité', passerChezSoi: 'invité', envoyerUnEclaireur: 'invité', affecterDesHommes: 'invité', faireBatir: 'invité', fixerLaSolde: 'invité', indemniserLesHabitants: 'invité', prendreLePoste: 'invité', peserSurUneVoix: 'invité', parlerAuConseil: 'invité', voterAuConseil: 'invité', briguerUnSiege: 'invité', proposerUneAffaire: 'invité', quitterLeCommandement: 'invité',
   deciderDuCaptif: 'invité', echangerDesCaptifs: 'invité', racheterLeSien: 'invité', tenterLEvasion: 'invité', traiterAvecLeChef: 'invité', traiterAvecUneFranche: 'invité', proposerUnAccord: 'invité', traiterAvecUneFaction: 'invité', sommerLaPlace: 'invité', rendreLaPlace: 'invité',
   // ═══ monde : la décision de GROUPE hors de tout combattant, au siège du monde (`worldSeat`, #4530, #4813) ═══
   // Exploration : la carte, le lieu, le voyage, la fouille, l'offre d'une entité (pastille), le Test que le monde fixe
   // (LDB 12 l.137), le pas, le pivot du regard et le meneur commun.
-  ouvrirLaCarte: 'monde', ouvrirLesPreparatifs: 'monde', changerDeCadre: 'monde', ouvrirLeLieu: 'monde', prendreLOffre: 'monde', partirEnVoyage: 'monde', marchanderLeBillet: 'monde',
+  ouvrirLaCarte: 'monde', ouvrirLesPreparatifs: 'monde', releverLeGroupe: 'monde', changerDeCadre: 'monde', ouvrirLeLieu: 'monde', prendreLOffre: 'monde', partirEnVoyage: 'monde', marchanderLeBillet: 'monde',
   reprendreLeVoyage: 'monde', fixerLaCadence: 'monde', fouillerLaPiece: 'monde', jouerAction: 'monde',
   tenterLeTest: 'monde', avancerDUnPas: 'monde', pivoterLeGroupe: 'monde',
   designerLeMeneur: 'monde', fixerLaDestinee: 'monde', repartirLaCharge: 'monde',
@@ -132,7 +132,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   creerLaCompagnie: 'monde', changerDeCompagnie: 'monde', installerLeMembre: 'monde',
   // Lieu et bourse du groupe : médecin, échoppe, marché terrestre, cale, port, navire.
   ouvrirLaBoutique: 'monde', ouvrirLeMarche: 'monde', chercherLaContrebande: 'monde', evaluerLeVin: 'monde',
-  deplacerLaCargaison: 'monde', ouvrirLePort: 'monde', ouvrirEntretienDuNavire: 'monde', plongerEnMer: 'monde', reparerLeNavire: 'monde',
+  deplacerLaCargaison: 'monde', ouvrirLePort: 'monde', ouvrirEntretienDuNavire: 'monde', plongerEnMer: 'monde', reparerLeNavire: 'monde', armerLeNavire: 'monde', desarmerLeNavire: 'monde', monterLaPiece: 'monde',
   reparerParLeGroupe: 'monde', reparerEnRoute: 'monde', carenerLeNavire: 'monde', installerLAmelioration: 'monde', recruterLEquipage: 'monde',
   renvoyerLEquipage: 'monde', avitaillerLeNavire: 'monde',
   // Les rôles du groupe à bord et aux stations.

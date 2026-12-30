@@ -1,7 +1,7 @@
 /** Le Test que porte un slot : son dé, son jet, son verdict, et ce que son porteur y a pris. */
 import { type ForcedPick, type JeuLu, type LigneRangee, type PendingBase, type RollFlowSpec, type RollParticipant, deDuJet } from './contrat';
 import type { Jeu } from '../etat';
-import type { Get } from '../flowTypes';
+import type { Get, Set } from '../flowTypes';
 import { surfaceOf } from '../rollSeam';
 import type { Combatant } from '../../engine/types';
 import {
@@ -24,6 +24,7 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import { leveeDuJet } from '../usagesDeSeanceDuJet';
 import { sourceDeLAvantageAchete } from './depenses';
 import { porteurParId } from '../monde/combatants';
+import { payerLEffort, sourceDeLEffort } from '../combat/effort';
 import { relanceTenueDe } from '../../engine/relanceTenue';
 import { type JetLuParLaRelance, competenceDuTest, voyageDuJet } from './fermetures';
 import { apportsDuPorteur, lireLePorteur } from '../soldeDuJet';
@@ -54,18 +55,25 @@ const malusDuSlot = <P extends PendingBase, Slot extends PendingBase>(spec: Roll
   return malusDeLaLigne({ mods, modsDR, difficultyParts, difficultyCombined, difficulty: difficulty ?? range.difficulty ?? (p as P & LigneRangee).difficulty }, catalogueDu(s));
 };
 /** Joue `fn`, un jet du slot, sous ce que son porteur a pris avant le jet, posé sur ses seuls jets : l'Avantage acheté
- *  (`avantageAchete`), la levée des malus (`sansMalus`), le bonus joué (`modificateurJoue`), le dé imposé (`deImpose`).
- *  CRB 025 l.9-10 ; CRB 024 l.52-54 ; CRB 021 l.652 ; PDTC 27 l.363 ; DPG 34 l.219, l.437 */
+ *  (`avantageAchete`), la levée des malus (`sansMalus`), le bonus joué (`modificateurJoue`), l'Effort supplémentaire (`effort`), le dé imposé (`deImpose`).
+ *  CRB 025 l.9-10 ; CRB 024 l.52-54 ; CRB 021 l.652 ; PDTC 27 l.363 ; AA 11 l.36 ; DPG 34 l.219, l.437 */
 export const sousLesPrises = <P extends PendingBase, Slot extends PendingBase, T>(spec: RollFlowSpec<P, Slot>, s: JeuLu, slot: Slot, p: P, get: Get, fn: () => T): T => {
   const { deImpose } = slot;
-  const porteur = slot.avantageAchete || slot.sansMalus || slot.modificateurJoue || deImpose !== undefined ? spec.actor(s, slot, p) : undefined;
+  const porteur = slot.avantageAchete || slot.sansMalus || slot.modificateurJoue || slot.effort || deImpose !== undefined ? spec.actor(s, slot, p) : undefined;
   if (!porteur) return fn();
   const cat = catalogueDu(s);
   const auDe = (): T => (deImpose === undefined ? fn() : avecLeDeImpose(porteur.id, deImpose, fn));
   const sansMalus = (): T => (slot.sansMalus
     ? avecLaSourceDuPorteur(porteur.id, (jet, cible) => leveeDuJet(porteur, { ...jet, malus: jet.malus ?? malusDuSlot(spec, s, slot, porteur, p, get) }, cible, cat), auDe) : auDe());
   const modificateur = (): T => (slot.modificateurJoue ? avecLaSourceDuPorteur(porteur.id, slot.modificateurJoue, sansMalus) : sansMalus());
-  return slot.avantageAchete ? avecLaSourceDuPorteur(porteur.id, sourceDeLAvantageAchete(cat), modificateur) : modificateur();
+  const effort = (): T => (slot.effort ? avecLaSourceDuPorteur(porteur.id, sourceDeLEffort(slot.effort, cat), modificateur) : modificateur());
+  return slot.avantageAchete ? avecLaSourceDuPorteur(porteur.id, sourceDeLAvantageAchete(cat), effort) : effort();
+};
+/** Paie l'Effort supplémentaire du slot au premier jet de son porteur (`payerLEffort`). AA 11 l.36 */
+export const payerLEffortDuSlot = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, s: JeuLu, slot: Slot, p: P, get: Get, set: Set): void => {
+  const porteur = slot.effort && !spec.rolled(slot, s) ? spec.actor(s, slot, p) : undefined;
+  const payeur = porteur && porteurParId(s, porteur.id);
+  if (payeur) payerLEffort(get, set, payeur, slot.effort!);
 };
 /** Joue `fn`, un jet du slot de `actor`, et rend son patch : le jet qu'il remplace rend le DR du Chef de guerre en vue qu'il
  *  avait pris, le neuf le prend à son tour s'il réussit (`chefDeGuerrePris`). LDB 10 l.1085 */
@@ -115,15 +123,15 @@ export const jetDuSlot = <P extends PendingBase, Slot extends PendingBase>(spec:
   const { cadreDuTest: cadre } = slot as Slot & Pick<RollParticipant, 'cadreDuTest'>;
   const contexte = contexteDuSlot(spec, s2, a, slot, p2);
   const genre = contexte.enDefense ? 'defense' : spec.die?.jetRelance;
-  const tenue = a && genre && relanceTenueDe(a, genre, competenceDuTest(teste), catalogueDu(s2));
+  const tenue = a && genre && relanceTenueDe(a, genre, competenceDuTest(teste)?.id, catalogueDu(s2));
   return {
     porteur: a?.id ?? null, teste, ...(cadre ? { cadre } : {}), ...(spec.die?.composeSonDR ? { composeSonDR: true as const } : {}),
     ...contexte, ...(tenue ? { relanceOfferte: tenue.offerte } : {}),
   };
 };
 export const contexteDuSlot = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, s2: Jeu, a: Combatant | undefined, slot: Slot, p2: P): ReturnType<typeof contexteDuJet> => {
-  const { contexte, psych, domaine, menace, vsStatus, competenceAdverse, autrePartie, enDefense } = slot as Slot & Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'vsStatus' | 'competenceAdverse' | 'autrePartie' | 'enDefense'>;
-  return contexteDuJet({ contexte, psych, domaine, menace: menace ?? p2.menace, vsStatus, competenceAdverse, autrePartie, enDefense, ...spec.die?.contexte?.(s2, slot, a, p2) });
+  const { contexte, psych, domaine, chaosMagic, menace, vsStatus, competenceAdverse, autrePartie, enDefense } = slot as Slot & Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'chaosMagic' | 'vsStatus' | 'competenceAdverse' | 'autrePartie' | 'enDefense'>;
+  return contexteDuJet({ contexte, psych, domaine, chaosMagic, menace: menace ?? p2.menace, vsStatus, competenceAdverse, autrePartie, enDefense, ...spec.die?.contexte?.(s2, slot, a, p2) });
 };
 /** Le jet du dé choisi ou fixé : ce qu'il teste vient de la source de l'écrivain (`die.teste`, sinon `lens.teste`).
  *  `null` : le dé n'est pas un Test. */
@@ -171,7 +179,7 @@ export const jetAVenir = <P extends PendingBase, Slot extends PendingBase>(spec:
 export const jetARelancer = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, s: JeuLu, slot: Slot, actor: Combatant | undefined, p: P): JetLuParLaRelance =>
 {
   const jet = jetDuDe(spec, s, slot, actor, p);
-  return { teste: jet?.teste, psych: jet?.psych, domaine: jet?.domaine, relanceOfferte: jet?.relanceOfferte, ...voyageDuJet(s, actor?.id, jet), ...(spec.attaque ? { attaque: { manquee: !!spec.perdu?.(slot, s) } } : {}), relance: slot.rerolled };
+  return { teste: jet?.teste, psych: jet?.psych, domaine: jet?.domaine, contexte: jet?.contexte, relanceOfferte: jet?.relanceOfferte, ...voyageDuJet(s, actor?.id, jet), ...(spec.attaque ? { attaque: { manquee: !!spec.perdu?.(slot, s) } } : {}), relance: slot.rerolled };
 };
 /** Le flux offre « +1 DR » sur ce slot (lentille, ou `bonus` sans garde ou dont la garde l'admet). */
 export const bonusOffert = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, slot: Slot): boolean => !!spec.lens || (!!spec.bonus && (!spec.bonus.guard || spec.bonus.guard(slot)));

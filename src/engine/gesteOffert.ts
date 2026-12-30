@@ -1,6 +1,6 @@
 /**
  * GESTE qu'un effet offre à son porteur tant qu'il dure : un Flow joué à son gré pour une Action, un Mouvement ou un geste
- * gratuit (`ActiveEffect.gesteOffert`, op `gesteOffert`), offert par source. MSRC 04 l.211 ; LDB 47 l.192 ; LDB 48 l.100 ; VDM 10 l.398 ; RM 48 l.83
+ * gratuit (`ActiveEffect.gesteOffert`, op `gesteOffert`), offert par source. MSRC 04 l.211 ; LDB 47 l.192 ; LDB 48 l.100 ; VDM 10 l.397 ; RM 48 l.83
  */
 import { EMPTY_FLOW, walkFlow, type Flow } from './flowCore';
 import type { RaisonDuRefus } from './journal';
@@ -16,14 +16,14 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { PassiveMod } from './ops/passifs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { passifsSubis, passiveMods } from './trauma';
-import { refLabel } from '../data/schemas/catalogue/libelles';
+import { passifsAvecLesTraits, passiveMods } from './trauma';
+import { libelleDeLaCible } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { effectRef, sourceDuCodex, type ActiveEffect, type Combatant } from './types';
 
 /** Un geste porté : sa source (`ref`), l'id qui la désigne (`<catégorie>/<id>`), l'effet qui le porte et la minute de jeu où un
  *  geste résolu le laisse rejouer (`rouvre`) ; `de` : l'id de qui le lui offre par une zone ou une aura ;
- *  `coque` : la coque dont l'effet l'offre à son équipage. VDM 06 l.391 ; MDG 02 l.205 */
+ *  `coque` : la coque dont l'effet l'offre à son équipage. VDM 06 l.391 ; MDG 02 l.204 */
 export interface GesteOffertPorte { id: string; ref: CodexTarget; de?: string; effet: ActiveEffect & Required<Pick<ActiveEffect, 'gesteOffert'>>; rouvre?: number; coque?: Combatant }
 
 /** Le Flow `flow` d'un geste agit-il sur les cibles du Sort qui l'offre (`on: 'ciblesDuSort'`) ? LDB 49 l.43 */
@@ -38,9 +38,13 @@ const dureAutant = (a: ActiveEffect, b: ActiveEffect): boolean => {
   return ea === eb ? ra >= rb : ea > eb;
 };
 
+/** Les passifs de `c` d'où lui vient un geste : ceux de tous ses Traits compris (`passifsAvecLesTraits`), et ceux qu'une aura ou une zone lui projettent. */
+const passifsDesGestes = (c: Combatant, cat: Catalogue): PassiveMod[] => [...passifsAvecLesTraits(c, cat), ...(c.passifsProjetes ?? [])];
+
 /** Le geste du passif `m`, d'un objet porté, d'une zone ou d'une aura, porté comme par un effet de sa source, au nom de qui la tient. VDM 06 l.391 ; ADE I 04 l.125 */
-function gesteRecu({ op, src, de, label = '', duration = { scale: 'permanent' } }: PassiveMod): GesteOffertPorte[] {
+function gesteRecu({ op, src, de, label: ecrit, duration = { scale: 'permanent' } }: PassiveMod, cat: Catalogue): GesteOffertPorte[] {
   if (op.op !== 'gesteOffert' || !src) return [];
+  const label = ecrit ?? libelleDeLaCible(src, cat);
   const { op: _op, cumul: _cumul, sansEcheance: _sansEcheance, ...geste } = op, source = sourceDuCodex(src);
   return [{ id: `${src.category}/${src.id}`, ref: src, ...(de === undefined ? {} : { de }), effet: {
     label, bonus: 0, duration, gesteOffert: geste, ...(source ? { source } : {}),
@@ -63,14 +67,14 @@ const gestesDuSensDeLaMagie = (c: Combatant, cat: Catalogue): GesteOffertPorte[]
   const { champs: [premier, ...suite], ventsDeMagie: vents, test: { contre: _contre, talent: _talent, ...test }, seuil = 0, cout } = op, source = sourceDuCodex(src);
   const dire = (champs: typeof op.champs): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'reveler', quoi: 'personne', champs, sensMagique: true, ...(vents ? { ventsDeMagie: vents } : {}) } satisfies GameOp] } });
   return [{ id: `${src.category}/${src.id}`, ref: src, effet: {
-    label: refLabel(src.category, src, undefined, cat), bonus: 0, duration: { scale: 'permanent' }, ...(source ? { source } : {}),
+    label: libelleDeLaCible(src, cat), bonus: 0, duration: { scale: 'permanent' }, ...(source ? { source } : {}),
     gesteOffert: { viseUnEtre: true, ...(cout ? { cout } : {}), flow: { kind: 'test', test, echec: EMPTY_FLOW, reussite: suite.length
       ? { kind: 'sequence', etapes: [dire([premier]), { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: seuil }, alors: dire(suite) }] } : dire([premier]) } },
   } }];
 });
 
 /** Les gestes qu'offrent à `c` ses effets, un par source, celui de l'effet qui dure le plus longtemps, aucun d'une séquelle qu'il n'a plus
- *  (`gesteOffert.sequelle`), puis ceux de ses passifs et de ceux qu'on lui projette (`passifsSubis`), et ceux de ses sens magiques (`gestesDuSensDeLaMagie`). */
+ *  (`gesteOffert.sequelle`), puis ceux de ses passifs, de ses Traits et de ceux qu'on lui projette (`passifsDesGestes`), et ceux de ses sens magiques (`gestesDuSensDeLaMagie`). */
 export function gestesDesEffets(c: Combatant, cat: Catalogue = catalogueDuProcessus()): GesteOffertPorte[] {
   const parSource = new Map<string, GesteOffertPorte>();
   for (const e of c.activeEffects ?? []) {
@@ -84,12 +88,15 @@ export function gestesDesEffets(c: Combatant, cat: Catalogue = catalogueDuProces
     const retenu = deja && dureAutant(deja.effet, e) ? deja : { id, ref, effet: { ...e, gesteOffert: e.gesteOffert } };
     parSource.set(id, { ...retenu, ...(rouvre > -Infinity ? { rouvre } : {}) });
   }
-  for (const geste of [...passifsSubis(c, cat).flatMap(gesteRecu), ...gestesDuSensDeLaMagie(c, cat)]) if (!parSource.has(geste.id)) parSource.set(geste.id, geste);
+  for (const geste of [...passifsDesGestes(c, cat).flatMap((m) => gesteRecu(m, cat)), ...gestesDuSensDeLaMagie(c, cat)]) if (!parSource.has(geste.id)) parSource.set(geste.id, geste);
   return [...parSource.values()];
 }
 
-/** Consigne sur `c` que le geste de `ref` est résolu : aucun autre avant la minute `rouvre`. MSRC 04 l.211 */
-export function fermerLeGesteOffert(c: Pick<Combatant, 'activeEffects'>, ref: CodexTarget, rouvre: number): void {
+/** Consigne sur `c` que le geste de `ref` est résolu : aucun autre avant la minute `rouvre` ; celui d'un passif, qu'aucun effet ne porte,
+ *  en reçoit un qui le tient fermé jusque-là. MSRC 04 l.211 ; ADE3 71 l.83 */
+export function fermerLeGesteOffert(c: Combatant, ref: CodexTarget, rouvre: number, cat: Catalogue): void {
+  const id = `${ref.category}/${ref.id}`, porte = passifsDesGestes(c, cat).flatMap((m) => gesteRecu(m, cat)).find((g) => g.id === id);
+  if (porte && !c.activeEffects?.some((e) => e.gesteOffert && memeSource(effectRef(e), ref))) (c.activeEffects ??= []).push({ ...structuredClone(porte.effet), duration: { scale: 'clock', until: rouvre } });
   for (const e of c.activeEffects ?? []) if (e.gesteOffert?.minutes !== undefined && memeSource(effectRef(e), ref)) e.gesteOffert = { ...e.gesteOffert, rouvre };
 }
 

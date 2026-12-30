@@ -13,7 +13,7 @@ type Charge<C extends CleDeCharge> = NonNullable<CascadeStepMeta[C]>;
 
 /** Ce qu'une influence range sur l'étape, table TOTALE sur `PendingBase`. */
 const INFLUENCES: Record<keyof PendingBase, true> = {
-  rerolled: true, relanceImposee: true, relanceTenue: true, avantageAchete: true, sansMalus: true, modificateurJoue: true, deImpose: true,
+  rerolled: true, relanceImposee: true, relanceTenue: true, avantageAchete: true, sansMalus: true, modificateurJoue: true, effort: true, deImpose: true,
   chefDeGuerrePris: true, forcee: true, decidee: true, menace: true, sansDe: true, fixed: true,
 };
 const estUneInfluence = (cle: string): boolean => Object.prototype.hasOwnProperty.call(INFLUENCES, cle);

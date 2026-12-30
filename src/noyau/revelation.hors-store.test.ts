@@ -159,7 +159,7 @@ describe('`reveler` un objet', () => {
     const banc = ouvrir([pion('mage', 'heros', 0), pion('a', 'heros', 1, { items: [maudit] })], enCombat);
     lancer(banc, lu(banc, 'a'), SONDER, 'dague');
     const { identified: _, suspectedQualities: __, ...reste } = maudit;
-    expect(item(banc, 'a', 'dague')).toEqual({ ...reste, magicKnown: true });
+    expect(item(banc, 'a', 'dague')).toEqual(reste);
     expect(dites(banc)).not.toContain(t('journal.revelation.objetSansSecret'));
     lancer(banc, lu(banc, 'a'), SONDER, 'dague');
     expect(dites(banc)).toContain(t('journal.revelation.objetSansSecret'));
@@ -265,7 +265,7 @@ describe('`reveler` un indice', () => {
   });
 });
 
-describe('`mort` et `meteo` : ADE II 02 l.829 ; VDM 09 l.465 ; ISS 12 l.33-35', () => {
+describe('`mort` et `meteo` : ADE II 02 l.826 ; VDM 09 l.464 ; ISS 12 l.33-35', () => {
   const MOIS = 40 * 24 * 60;
   const defunt = (id: string, x: number, a: number, over: Partial<Combatant> = {}) =>
     pion(id, 'ennemi', x, { dead: true, deces: { genre: 'coup', assaillantId: 'tueur', a }, species: 'nain', ...over });

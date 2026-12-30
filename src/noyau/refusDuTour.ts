@@ -114,11 +114,19 @@ export function refusDuMouvementImpose(battle: Pick<BattleState, 'combatants'>, 
   return impose ? { motif: 'mouvementImpose', qui: nomDe(c), source: impose.source } : null;
 }
 
+/** `c` ne peut donner son élan à un allié : rien à donner, ou un effet le lui interdit. LDB 09 l.128 ; CRB 037 l.29 ; CRB 074 l.91 */
+export function refusDeTransmettreLElan(battle: Parameters<typeof spendableAdvantage>[0], c: Combatant, cat: Catalogue): RaisonDuRefus | null {
+  const source = conditionGating(c, cat).elanIntransmissible;
+  if (source) return { motif: 'elanIntransmissible', qui: nomDe(c), source };
+  return spendableAdvantage(battle, c) > 0 ? null : { motif: 'elanInsuffisant', qui: nomDe(c), cout: 1, avantage: 0 };
+}
+
 /** Les sources DONNÉE d'une attaque d'Arme gratuite « DISPONIBLE » (`grantFreeAttack when:'available'`) sur SON tour,
  *  plafonnées à 1 /Round chacune : les États PSY, seuls passifs que la grammaire ouvre à l'attaque gratuite
  *  (`defs/sante/psychology.ts`). L'état Frénésie porte LUI-MÊME son `grantFreeAttack` (LDB 21 l.33) → HÉROS comme ENNEMI, MÊME
  *  donnée ; le frappeur la joue par l'offre `arme`. */
 export function sourcesDesGratuitesDArme(c: Combatant, cat: Catalogue): EffectSource[] {
+  if (conditionGating(c, cat).gratuitesPerdues) return []; // CRB 067 l.436
   const out: EffectSource[] = [];
   for (const p of c.psychState ?? [])
     for (const op of entreeDe('psychologies', p.type, cat)?.passive ?? [])
@@ -144,7 +152,7 @@ export function refusActionIndisponible(battle: Pick<BattleState, 'acted'>, c: C
 }
 
 /** Le porteur doit effectuer des Tests de Prière pour son Action (`prayerForActionBy`) : un geste qui
- *  coûte l'Action sans être une Prière est refusé. LDB 40 l.74 */
+ *  coûte l'Action sans être une Prière est refusé. LDB 40 l.71 */
 export function refusPriereImposee(c: Combatant): RaisonDuRefus | null {
   const source = prayerForActionBy(c);
   return source ? { motif: 'priereImposee', qui: nomDe(c), source: dataLabel(source) } : null;
@@ -212,7 +220,7 @@ export function refusDeMarcher(scene: Scene | null, battle: BattleState, c: Comb
     ?? (mouvement && mouvement !== 'piedATerreRequis' ? { motif: mouvement, qui: nomDe(c) } : null);
 }
 
-/** Un effet actif retient le porteur au combat (`fleeForbidden`). VDM 09 l.354 */
+/** Un effet actif retient le porteur au combat (`fleeForbidden`). VDM 09 l.353 */
 export function refusDeFuirSousEffet(c: Combatant): RaisonDuRefus | null {
   return effetsAgissants(c).some((effect) => effect.fleeForbidden) ? { motif: 'retenuAuCombat' } : null;
 }

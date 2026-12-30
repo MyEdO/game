@@ -88,6 +88,7 @@ export const poserLeHud = (s: CarteOuverte) => {
       + cadreA(PLACES_SUR_LA_SURFACE.miniCarte, miniCarte(s.m, s.vue, t), { fond: 'bois', classe: 'mini-carte' })
       + zoom(s)
       + vues(s)
+      + (s.m.legende ? `<p class="legende-de-la-carte">${esc(s.m.legende)}</p>` : '')
       + (s.m.appel ? `<div class="appel-de-la-carte" ${place(PLACES_SUR_LA_SURFACE.appel)}>${plaque(esc(s.m.appel.libelle), s.m.appel.attrs, { icone: s.m.appel.icone, armee: !s.m.appel.fermee, fermee: s.m.appel.fermee, taille: 'appel' })}</div>` : ''),
     socle: { cartes, vide: 'Aucune compagnie sur la carte.' },
   });

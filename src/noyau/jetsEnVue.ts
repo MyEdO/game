@@ -62,7 +62,6 @@ import {
   auDRRequis,
   type OrigineDuJet,
   palierDuJet,
-  probabiliteDeReussite,
   seuilDeReussite,
   seuilModule,
   type TestResult,
@@ -108,7 +107,7 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { SupportDetail } from '../engine/skills';
 import { FLOWS } from './rollFlowSpecs';
 import { defenseDeLEtape, parryWeaponOf } from './combat/oppositionDuCoup';
-import { JET_FIGE, jetFigeRevele } from './netOwnership';
+import { JET_FIGE, jetFigeRevele, ownsLocal } from './netOwnership';
 import { estLeMJ } from './sieges';
 import { tonDuFait } from './recapLine';
 import type { Designe, RecapTone, SourceDuFait } from '../engine/journal';
@@ -124,6 +123,7 @@ import {
   type FaitDeNiveauDeCarriere,
   type IssueDeMaladie,
   type IssueDObjet,
+  type QualitesApprises,
   type MitigationDesBlessures,
   type ObjetTenu,
   type OpAppliquee,
@@ -297,6 +297,10 @@ export interface DetailDObjet {
   estimation?: { min: number; max: number };
   /** `meprise` : les Particularités soupçonnées à tort. ADE II 04 l.51-52 */
   soupcons?: readonly { id: string }[];
+  /** `identifiee`, `reconnues`, `magique` : les Qualités découvertes. ADE II 04 l.47-52 ; LDB 10 l.336 */
+  apprises?: QualitesApprises;
+  /** `evaluee` : l'objet reste non identifié. LDB 59 l.41 */
+  inconnu?: true;
 }
 
 /**
@@ -313,7 +317,7 @@ export type DetailDEffet =
     arme?: ObjetTenu;
     /** Le lieu que l'op vise : son id et son nom à la naissance du fait (le port d'une commission). */
     lieu?: Designe;
-    /** L'individu envers qui le Trait psychologique accordé est tenu. ADE II 09 l.9, l.15 ; VDM 10 l.327 */
+    /** L'individu envers qui le Trait psychologique accordé est tenu. ADE II 09 l.9, l.15 ; VDM 10 l.326 */
     envers?: Designe;
   }
   /** Un effet actif qui prend fin (valeur −1) ou est prolongé (valeur 0, `duree`). LDB 47 l.311 */
@@ -469,7 +473,7 @@ export interface DetailDePresence {
 }
 
 /**
- * Le détail d'une conséquence de genre `jauge`. MDG 14 l.141-143 ; MDG 15 l.83-125 ; MDG 13 l.148
+ * Le détail d'une conséquence de genre `jauge`. MDG 14 l.141-143 ; MDG 15 l.83-124 ; MDG 13 l.148
  */
 export interface DetailDeJauge {
   /** Le score du navire : une jauge du catalogue, id et libellé, ou `salissures`, `sabotage`. */
@@ -483,7 +487,7 @@ export interface DetailDeJauge {
 }
 
 /**
- * Le détail d'une conséquence de genre `chargement`. MDG 14 l.242 ; MDG 15 l.33-36, l.250 ; #327
+ * Le détail d'une conséquence de genre `chargement`. MDG 14 l.242 ; MDG 15 l.33-36, l.249 ; #327
  */
 export interface DetailDeChargement {
   /** Le contenu qui varie : `eauDouce` (litres) ou `cargaison` (Enc). */
@@ -505,7 +509,7 @@ export interface DetailDAmelioration {
 }
 
 /**
- * Le détail d'une conséquence de genre `designation`. LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.327
+ * Le détail d'une conséquence de genre `designation`. LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.326
  */
 export interface DetailDeDesignation {
   /** Ce que la cible désigne : l'option d'un emplacement de carrière (`creneau`, sa Compétence ou son Talent), le Sort
@@ -542,7 +546,7 @@ export interface DetailDEquipage {
 }
 
 /**
- * Le détail d'une conséquence de genre `chute`. LDB 15 l.80 ; MDG 13 l.684
+ * Le détail d'une conséquence de genre `chute`. LDB 15 l.80 ; MDG 13 l.682
  */
 export interface DetailDeChute {
   /** La table de hauteur de chute d'où vient la hauteur (`tables-de-coque.json › tablesDeChute`), absente pour une hauteur
@@ -865,7 +869,7 @@ function ligne(qui: string | null | undefined, test: string, r: JetLu, annonce: 
   };
 }
 
-type TestEnVue = { teste?: CeQueTeste; contexte?: ContexteDeTest; psych?: string; domaine?: string; menace?: MenaceId; combat?: true; cadreDuTest?: CadreDuTest; composeSonDR?: true };
+type TestEnVue = { teste?: CeQueTeste; contexte?: ContexteDeTest; psych?: string; domaine?: string; chaosMagic?: true; menace?: MenaceId; combat?: true; cadreDuTest?: CadreDuTest; composeSonDR?: true };
 
 /** Les DR que la fiche de `qui` ajoute à son Test `x` (`drDuPorteur`). */
 function partsDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, qui: string | null | undefined, x: TestEnVue, cat: Catalogue): ReturnType<typeof drDuPorteur> {
@@ -1149,7 +1153,7 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
   }
   if (step.refus != null) return [];
   if (step.target != null) {
-    const r = jete(step.result);
+    const r = step.meta?.opposed?.auMJ && !estLeMJ(s) && !ownsLocal(s, garanti(step.actorId, step.id, 'jeteur du Test opposé')) ? null : jete(step.result);
     const reussi = r && { ...r, success: auDRRequis(r, step.requireSL ?? 0) };
     const annoncee = etapeAnnoncee(s, step, cat);
     const poste = step.actorId && porteurEnVue(s, step.actorId) ? posteDeLEtape(step.stake, cat) : undefined;
@@ -1229,14 +1233,6 @@ export function jetsEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): JetEnVue[] {
       };
     }),
   }));
-}
-
-/** Les chances, en pour cent, du Test en attente de la ligne `l`, ses sources d'Avantage et de Désavantage comptées ;
- *  `null` sans cible, ou le dé tombé. CRB 024 l.50-54 */
-export function chancesDeLaLigne(l: Pick<Extract<LigneDeJet, { genre: 'test' }>, 'cible' | 'jet' | 'sources'>, cat: Catalogue): number | null {
-  if (l.cible === null || l.jet) return null;
-  const policy = getTestPolicy(cat);
-  return Math.round(100 * probabiliteDeReussite((l.sources ?? []).reduce(avecSource, cibleDuTest(l.cible, 'intermediaire', 0, policy)), policy, cat));
 }
 
 /** Les lignes du jet `j`, celle où son porteur a pris une source avant le dé montrée telle que ce dé la comptera

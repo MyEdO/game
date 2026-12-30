@@ -1,4 +1,5 @@
 import type { ObjetOuvre, QualityInstance } from '../../../engine/types';
+import { garanti } from '../../../lib/garanti';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
 import { parLibelle } from '../../../lib/ordre.mjs';
 import { idDe, type Id } from '../grammaire/ref';
@@ -26,10 +27,10 @@ export function qualityInstance(q: QualiteDObjetRef): QualityInstance {
   };
 }
 
-/** Qualité d'OBJET magique : `capabilities.objetMagique`. ADE II 04 l.214 ; VDM 12 l.788 */
+/** Qualité d'OBJET magique : `capabilities.objetMagique`. ADE II 04 l.214 ; VDM 12 l.786 */
 const estQualiteMagique = (q: QualityData | undefined): boolean => q?.capabilities?.objetMagique === true;
 
-/** LDB 60 l.9-32 ; VDM 12 l.786-788 */
+/** LDB 60 l.9-32 ; VDM 12 l.784-786 */
 export const fabricationAtouts = memoParIdentite((cat: Catalogue): QualityData['id'][] =>
   collectionDuCatalogue('qualities', cat)
     .filter((q) => q.polarite === 'atout' && q.subType === 'objet' && !estQualiteMagique(q))
@@ -50,11 +51,11 @@ export const capacitesMagiques = (cat: Catalogue, genre?: Id<'artefact'>): Quali
     .filter((q) => estQualiteMagique(q) && !q.rune && q.artefacts && (genre === undefined || q.artefacts.some((a) => a === genre)))
     .map((q) => q.id);
 
-/** Les matières d'ouvrage du catalogue. ZI 13 l.764-774, l.809-819 */
+/** Les matières d'ouvrage du catalogue. ZI 13 l.762-772, l.807-817 */
 export const matieresDOuvrage = memoParIdentite((cat: Catalogue): QualityData['id'][] =>
   collectionDuCatalogue('qualities', cat).filter((q) => q.matiere).map((q) => q.id));
 
-/** L'objet `t` est-il d'un des Groupes et de la matière que nomme `filtre` ? ZI 13 l.764-774 ; DPG 33 l.31, 34 l.7 */
+/** L'objet `t` est-il d'un des Groupes et de la matière que nomme `filtre` ? ZI 13 l.762-772 ; DPG 33 l.31, 34 l.7 */
 const repondAuFiltreDObjet = (
   t: Pick<TrappingData, 'subType' | 'weaponGroup' | 'matiere'>,
   filtre: { readonly groupes?: readonly string[]; readonly matiere?: string }, cat: Catalogue,
@@ -76,7 +77,7 @@ export function supportRunique(genre: Id<'artefact'>, objet: ObjetOuvre, cat: Ca
   return admet(runique?.supports) ? 'support' : admet(runique?.voisins) ? 'voisin' : undefined;
 }
 
-/** Les matières que peut recevoir l'objet `t`. ZI 13 l.764-774, l.809-819 */
+/** Les matières que peut recevoir l'objet `t`. ZI 13 l.762-772, l.807-817 */
 export const matieresDeLObjet = (t: Pick<TrappingData, 'categorie' | 'subType' | 'weaponGroup' | 'matiere'> | undefined, cat: Catalogue): QualityData['id'][] =>
   (t ? matieresDOuvrage(cat).filter((id) => {
     const m = entreeDe('qualities', id, cat)?.matiere;
@@ -102,7 +103,7 @@ export const qualitesALaNaissance = (ids: readonly string[], cat: Catalogue): Qu
  *  argument, ni l'une ni l'autre à échéance ou majorée ; toute autre s'ajoute. LDB 60 l.30-32 */
 export function avecLaQualite(base: readonly QualityInstance[], q: QualityInstance, cat: Catalogue): QualityInstance[] {
   const fiche = entreeDe('qualities', q.id, cat);
-  const monte = (x: QualityInstance): x is Extract<QualityInstance, { majoration?: never }> => x.id === q.id && x.arg === q.arg && x.jusquA === undefined && x.majoration === undefined;
+  const monte = (x: QualityInstance): x is Extract<QualityInstance, { majoration?: never }> => x.id === q.id && x.arg === q.arg && x.jusquA === undefined && x.majoration === undefined && x.tue === q.tue;
   if (!fiche?.indice || !fiche.capabilities?.repetable || q.jusquA !== undefined || q.majoration !== undefined || !base.some(monte)) return [...base, q];
   const rang = base.findIndex(monte);
   return base.map((x, i) => (i === rang && monte(x) ? { ...x, value: (x.value ?? 1) + (q.value ?? 1) } : x));
@@ -227,20 +228,84 @@ export function trappingDesObjetsPuisDuCatalogue(
   return objets.get(id) ?? entreeDe('trappings', id, typeof cat === 'function' ? cat() : cat);
 }
 
-/** ZI 13 l.863 ; VDM 12 l.3 ; ADE II 04 l.490 */
+/** ZI 13 l.861 ; VDM 12 l.3 ; ADE II 04 l.490 */
 export const armesChoisissables = memoParIdentite((cat: Catalogue) => trappingsEnVente(cat)
   .filter((t) => (t.categorie === 'melee' || t.categorie === 'distance') && t.damage != null && !t.unarmed)
-  .filter((t) => !t.artefact && !t.qualities.some((r) => estQualiteMagique(entreeDe('qualities', r.id, cat))))
+  .filter((t) => !estMagiqueDeNaissance(t, cat))
   .map((t: TrappingData) => ({ id: t.id, label: t.label, groupe: groupeDeLArme(t, cat), sizeFor: t.sizeFor, reserveeA: t.reserveeA?.id }))
   .sort((a, b) => parLibelle(a.label, b.label)));
 
+/** L'objet `t` est-il magique de naissance : un artefact, ou porteur d'une Qualité magique ? ADE II 04 l.25-36 */
+const estMagiqueDeNaissance = (t: TrappingData, cat: Catalogue): boolean =>
+  !!t.artefact || t.qualities.some((r) => estQualiteMagique(entreeDe('qualities', r.id, cat)));
+
+/** Le genre d'artefact de l'objet `t` : le sien, sinon celui qui le couvre quand on l'enchante (`artefacts.json`, `categories`,
+ *  `shield`) ; `undefined` : aucun. ADE II 04 l.25-36 */
+export const genreDArtefactDe = (t: Pick<TrappingData, 'categorie' | 'shield' | 'artefact'>, cat: Catalogue): EntreeDuDataset<'artefacts'> | undefined =>
+  collectionDuCatalogue('artefacts', cat).find(({ id, categories, shield }) =>
+    (t.artefact ? id === t.artefact.id : t.shield ? shield : categories?.includes(t.categorie)));
+
+type DotationDObjet = Extract<TrappingRef, { id: string; type?: never }>;
+/** Un objet ordinaire dont une capacité magique est au choix. ADE II 04 l.25-36 */
+export type ObjetAEnchanter = Pick<DotationDObjet, 'id' | 'count'> & { qualityChoice: 'magique'; spec?: never; value?: never; appearance?: never };
+/** Un objet qu'un joker magique offre : un artefact du livre, sa spécialisation au choix quand la rangée la tire, ou un objet
+ *  à enchanter. */
+export type ObjetMagiqueOffert = DotationDObjet | ObjetAEnchanter;
+
+/** Les objets que donnent les Tableaux des artefacts magiques, sans leur tirage de Particularité, réservé à la génération
+ *  aléatoire. ADE II 04 l.21-36, l.154, l.434-505 */
+const objetsMagiquesOfferts = memoParIdentite((cat: Catalogue): ObjetMagiqueOffert[] => {
+  const enVente = new Map(trappingsEnVente(cat).map((t) => [t.id, t]));
+  const vues = new Set<string>();
+  const offerts = new Map<string, ObjetMagiqueOffert>();
+  const lire = (table: string): void => {
+    if (vues.has(table)) return;
+    vues.add(table);
+    for (const o of (entreeDe('effectTables', table, cat)?.entries ?? []).flatMap(({ ops = [] }) => ops)) {
+      if (o.op === 'rollTable' && 'table' in o && o.table) lire(o.table.id);
+      const id = o.op === 'giveTrapping' ? idDObjet(o.objet?.id, cat) : undefined;
+      const t = id && enVente.get(id);
+      if (!id || !t || o.op !== 'giveTrapping') continue;
+      const spec = o.objet?.spec;
+      const genre = genreDArtefactDe(t, cat);
+      const count = typeof o.count === 'number' ? { count: { fixed: o.count } } : {};
+      if (t.artefact) offerts.set(`${id}:${spec ?? ''}`, { id, ...count, ...(spec ? { spec } : t.specsSource ? { choix: true } : {}) });
+      else if (genre && capacitesMagiques(cat, genre.id).length) offerts.set(id, { id, ...count, qualityChoice: 'magique' });
+    }
+  };
+  lire('artefacts-magiques');
+  return [...offerts.values()];
+});
+
+/** L'objet `t` est-il une arme que son genre d'artefact couvre ? ADE II 04 l.27 */
+const estArmeDArtefact = (t: TrappingData, cat: Catalogue): boolean =>
+  (t.categorie === 'melee' || t.categorie === 'distance') && !!genreDArtefactDe(t, cat)?.categories?.includes(t.categorie);
+
+/** Les objets que le joker magique `ref` offre : tous, ou les seules armes. LDB 08 l.2470 ; HEPG 26 l.17 */
+export const objetsMagiquesChoisissables = (ref: JokerMagique, cat: Catalogue): ObjetMagiqueOffert[] =>
+  objetsMagiquesOfferts(cat).filter((o) => ref.wildcard === 'objetMagique' || estArmeDArtefact(garanti(entreeDe('trappings', o.id, cat), o.id, 'objet magique offert'), cat));
+
+/** Un objet possédé, lu à son id de catalogue et à ses qualités du moment. */
+export type ObjetPossede = { readonly id: string; readonly qualities?: readonly { readonly id: string }[] | undefined };
+
 export type BrancheDeDotation = Extract<TrappingRef, { pick: 1 }>['of'][number];
-export type JokerDArme = Extract<TrappingRef, { wildcard: 'arme' }>;
+export type JokerDeDotation = Extract<TrappingRef, { wildcard: string }>;
+export type JokerDArme = Extract<JokerDeDotation, { wildcard: 'arme' }>;
+export type JokerMagique = Exclude<JokerDeDotation, JokerDArme>;
+
+/** L'objet possédé `objet` répond-il au joker `ref` : une arme choisissable, du Groupe qu'il nomme, ou un objet, une arme, magique de
+ *  naissance ou par ses qualités ? LDB 08 l.2470 ; HEPG 26 l.17 */
+export function repondAuJoker(ref: JokerDeDotation, objet: ObjetPossede, cat: Catalogue): boolean {
+  if (ref.wildcard === 'arme') return armesChoisissables(cat).some((a) => a.id === objet.id && (ref.groupe === undefined || a.groupe === ref.groupe.id));
+  const t = entreeDe('trappings', objet.id, cat);
+  return !!t && (!!t.artefact || [...t.qualities, ...objet.qualities ?? []].some((q) => estQualiteMagique(entreeDe('qualities', q.id, cat))))
+    && (ref.wildcard === 'objetMagique' || estArmeDArtefact(t, cat));
+}
 
 export const estDotationDObjet = (ref: TrappingRef): ref is Extract<TrappingRef, { id: string; type?: never }> =>
   'id' in ref && !('type' in ref);
-export const estDotationDArgent = (ref: TrappingRef): ref is Somme => 'monnaie' in ref;
-export const estMention = (ref: TrappingRef): ref is DotationDeMention => 'nature' in ref;
+export const estDotationDArgent = (ref: TrappingRef | ObjetMagiqueOffert): ref is Somme => 'monnaie' in ref;
+export const estMention = (ref: TrappingRef | ObjetMagiqueOffert): ref is DotationDeMention => 'nature' in ref;
 
 /** Les mentions `xs` groupées par nature, dans l'ordre de `natureDeMentionSchema`, chaque groupe sous son libellé
  *  (« Personnes ») ; une nature sans mention n'a pas de groupe. */

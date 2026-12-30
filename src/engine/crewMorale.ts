@@ -5,6 +5,7 @@
  * Le Test d'équipage additionne les DR de jets distincts, le rôle essentiel doublé, là où le Test Soutenu ajoute à un seul
  * jet (LDB 12) : il a donc son propre additionneur, un `rollTest` par contributeur. MDG 14 l.7-19
  */
+import { cibleEnVue } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
@@ -155,7 +156,7 @@ export interface CrewHire {
   blessures?: number[];
 }
 
-/** Une ligne de roster (`CrewHire`), sous le terme `jusqua` (minute de `gameTime`) d'un service sans solde. MDG 15 l.161 */
+/** Une ligne de roster (`CrewHire`), sous le terme `jusqua` (minute de `gameTime`) d'un service sans solde. MDG 15 l.160 */
 export type CrewHireATerme = CrewHire & { jusqua?: number };
 
 /** `n` de plus au rôle `roleId` d'un roster, sous le terme `jusqua` (minute de `gameTime`) d'un roster sans solde : une
@@ -211,7 +212,7 @@ export interface CrewAssignment {
 export function crewTestModParts(c: Combatant): ModLine[] {
   return effetsAgissants(c)
     .filter((e) => !!e.crewTestMod)
-    .map((e) => ({ label: e.label, value: e.crewTestMod!, famille: 'jet' as const, ref: effectRef(e) }));
+    .map((e) => ({ label: e.label, value: e.crewTestMod!, famille: 'jet' as const, ref: cibleEnVue(effectRef(e)) }));
 }
 
 /** Σ de `crewTestModParts` — SOURCE UNIQUE du montant (le jet et l'affichage lisent les MÊMES parts). */
@@ -220,7 +221,7 @@ export function crewTestModOf(c: Combatant): number {
 }
 
 /** `ref` est-elle la Compétence d'une propulsion à équipage du catalogue, Spécialisation comprise quand la propulsion la fixe ?
- *  MDG 13 l.17-19 ; MDG 12 l.313. PUR. */
+ *  MDG 13 l.17-19 ; MDG 12 l.311. PUR. */
 export const estCompetenceDePropulsion = (ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean =>
   collectionDuCatalogue('propulsions', cat).some((p) => !p.station && refCouvre(p.skill, ref));
 
@@ -237,7 +238,7 @@ export function competencesDuRole(role: CrewRoleData, navigation: RefDesignee, c
  *  PLUS le modificateur « Test d'équipage » de ses effets actifs (`crewTestModOf` — chansons de marin).
  *  SEUL point de valeur des Tests d'équipage (manœuvre, bordée, générique, fiche du navire). `sense`
  *  (optionnel) : sens NARRATIVEMENT sollicité par CE Test précis (ex. Vigie qui « voit la lumière d'un
- *  phare », MDG 13 l.337 — visuel, transmis par l'appelant) ; restreint les `skillMod` sense-scopés
+ *  phare », MDG 13 l.336 — visuel, transmis par l'appelant) ; restreint les `skillMod` sense-scopés
  *  (Surdité, LDB 18) via `testValue`. Absent = comportement historique. PUR. */
 export function crewRoleValue(
   crew: Combatant, role: CrewRoleData, navigation: RefDesignee,

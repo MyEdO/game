@@ -87,7 +87,7 @@ const catMeteo = catalogueDeTest({
     ] },
     effetDuVentGreementDelta: { arriere: 10, lateral: 10, face: 5 },
     affaler: { difficulty: 'intermediaire', failCritLocation: { id: 'coque' }, driftPctOfSpeed: 0 },
-    encalmine: { currentM: 0, towM: 0, towManDR: 0 },
+    encalmine: { currentM: 0, towEmbarcation: { id: 'embarcation-de-bord' }, towPropulsion: { id: 'avirons' }, towM: 0, towManDR: 0 },
   },
 });
 
@@ -101,7 +101,7 @@ it('nomme le document de météo manquant (MDG 13 l.164)', () => {
   expect(() => windForces(vide)).toThrow('document sea-weather.json');
 });
 
-describe('vents — rose, aspect, mise à jour (MDG 13 l.250-272)', () => {
+describe('vents — rose, aspect, mise à jour (MDG 13 l.249-271)', () => {
   it('aspect : cap nord + vent du nord = de face ; + vent du sud = arrière ; + vent d’est/ouest = latéral (l.262-270)', () => {
     expect(windAspect('nord', 'nord')).toBe('face');
     expect(windAspect('nord', 'sud')).toBe('arriere');
@@ -121,7 +121,7 @@ describe('vents — rose, aspect, mise à jour (MDG 13 l.250-272)', () => {
   });
 });
 
-describe('windEffect / windAdjustedM — EFFET DU VENT (MDG 13 l.276-286 ; Clinfoc ch.12 l.256-264)', () => {
+describe('windEffect / windAdjustedM — EFFET DU VENT (MDG 13 l.275-285 ; Clinfoc ch.12 l.256-264)', () => {
   it('vent modéré arrière : +25 % voiles / +0 % autres ; de face : −50 % / −10 %', () => {
     expect(windEffect('vent-modere', 'arriere', 'none', catMeteo)).toMatchObject({ pctSail: 25, pctOther: 0 });
     expect(windEffect('vent-modere', 'face', 'none', catMeteo)).toMatchObject({ pctSail: -50, pctOther: -10 });
@@ -169,7 +169,7 @@ describe('windEffect / windAdjustedM — EFFET DU VENT (MDG 13 l.276-286 ; Clinf
   });
 });
 
-describe('effets d’ambiance — Précipitations / Température / Visibilité (MDG 13 l.187-243)', () => {
+describe('effets d’ambiance — Précipitations / Température / Visibilité (MDG 13 l.187-242)', () => {
   it('Visibilité : Brume −1 DR au-delà de 20 m ; Purée de pois −3 DR au-delà de 5 m ; rien en deçà', () => {
     expect(visibilityDRPenalty('brume', 25, catMeteo)).toBe(-1);
     expect(visibilityDRPenalty('brume', 15, catMeteo)).toBe(0);
@@ -238,7 +238,7 @@ describe('effets d’ambiance — Précipitations / Température / Visibilité (
     }
   });
 
-  it('seaExposureTestsPerDay : Tests d’Exposition d’une journée en mer par bande de Température (MDG 13 l.107, l.185, l.203-225 ; décision A1 #1595)', () => {
+  it('seaExposureTestsPerDay : Tests d’Exposition d’une journée en mer par bande de Température (MDG 13 l.107, l.185, l.202-224 ; décision A1 #1595)', () => {
     expect(seaExposureTestsPerDay('caniculaire', catMeteo)).toBe(4); // 8 ÷ 2
     expect(seaExposureTestsPerDay('glaciale', catMeteo)).toBe(4); // 8 ÷ 2
     expect(seaExposureTestsPerDay('chaude', catMeteo)).toBe(2); // 8 ÷ 4
@@ -258,7 +258,7 @@ describe('`baseTestModLines` — les Précipitations lisent la Compétence que l
   const meteo = (lines: ReturnType<typeof baseTestModLines>) => lignesDe(lines, RULE_REF['meteo-maritime']).map((l) => l.value);
 
   it('un Test d’Athlétisme porte le −30 de sa Compétence, pas le −10 du Test de Caractéristique', () => {
-    expect(meteo(baseTestModLines(surLePont(), 'agilite', { skill: 'athletisme' }, catMeteo))).toEqual([-30]);
+    expect(meteo(baseTestModLines(surLePont(), 'agilite', { skill: { id: 'athletisme' } }, catMeteo))).toEqual([-30]);
   });
 
   it('sans Compétence déclarée (Empoignade, Test de Force) : le −10 de « tous les autres Tests »', () => {

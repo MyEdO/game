@@ -31,6 +31,7 @@ import { choixDInterlude, validationsDInterlude } from './interlude/choix';
 import { choixDeLaBataille, creerActionsDeBatailleDeMasse, sortiesDeBatailleDeMasse, validationsDeBatailleDeMasse } from './massBattleFlow';
 import { choixDesMarches } from './cargaison';
 import { choixDuLieu, creerActionsDuLieu, sortiesDuLieu } from './lieuFlow';
+import { creerActionsDesSecours } from './secours';
 import { choixDesPreparatifs, creerActionsDesPreparatifs, sortiesDesPreparatifs, validationsDesPreparatifs } from './preparerLeDepart';
 import { type SortiesDeFenetre, creerSortieDeFenetre } from './sortieDeFenetre';
 import { sortiesDuChapitre, validationsDuChapitre } from './chapitreRecap';
@@ -49,6 +50,8 @@ import { creerActionsDEntreeEnScene } from './entreeEnScene';
 import { creerActionsDInterlude } from './interlude/cloture';
 import { creerActionsDesFaveurs } from './favorFlow';
 import { creerActionsDuGroupe } from './partyFlow';
+import { creerActionsDeLEchangeDePiece } from './echangeDePiece';
+import { creerActionsDuNavireDeCampagne } from './navireDeCampagne';
 import { creerActionsDesPossessions } from './possessionsFlow';
 import { creerActionsDeMarche } from './marcheDuGroupe';
 import { creerActionsDeFranchissement } from './gesteDArete';
@@ -70,6 +73,7 @@ import { creerActionsDuContenuDuProjet } from './contenuDuProjet';
 import { creerActionsDAvanceeDHorloge, creerActionsDHorloge } from './horloge';
 import { creerFabriqueDIds } from './idsDuMonde';
 import { creerActionsDuTourDeCampagne } from './tourDeCampagne/actions';
+import { creerActionsDuChantier } from './chantierDuLieu';
 import { creerActionsDeLaGarde } from './garde';
 import { creerActionsDesChefsDePoste } from './chefsDePoste';
 import { creerActionsDuConseil } from './siegerEnVille';
@@ -193,6 +197,8 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDeLaCreation(get, set),
     ...creerSuiteDesBrouillons(get, set),
     ...creerLaLevee(get, set),
+    ...creerActionsDuNavireDeCampagne(get, set),
+    ...creerActionsDeLEchangeDePiece(get, set),
     ...creerActionsDesPossessions(get, set),
     ...creerActionsDeMarche(get, set),
     ...creerActionsDeFranchissement(get, set),
@@ -223,6 +229,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDHorloge(get, set),
     ...creerActionsDuTourDeCampagne(get, set),
     ...creerActionsDeLaGarde(get, set),
+    ...creerActionsDuChantier(get, set),
     ...creerActionsDesChefsDePoste(get, set),
     ...creerActionsDuConseil(get, set),
     ...creerActionsDuSiege(get, set),
@@ -234,6 +241,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDesSites(get, set),
     ...creerActionsDuVoyage(get, set),
     ...creerActionsDesPreparatifs(get, set),
+    ...creerActionsDesSecours(get, set),
     ...creerActionsDuLieu(get, set),
     ...creerActionsDesPostesDeVoyage(get, set),
     ...creerActionsDuBillet(get, set),

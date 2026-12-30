@@ -1,6 +1,6 @@
 /**
  * L'issue qu'un passif donne à un Test sans toucher à son dé (`issueDuTest`), et la Difficulté que des crans ne passent pas
- * (`testMod.jusqua`), aux deux cœurs. LDB 43 l.162 ; VDM 09 l.362 ; DSLF 019 l.53 ; ISS 15 l.19
+ * (`testMod.jusqua`), aux deux cœurs. LDB 43 l.162 ; VDM 09 l.361 ; VDM 04 l.319-327 ; DSLF 019 l.53 ; ISS 15 l.19
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -8,11 +8,12 @@ import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives'
 import { apportsDeLaFiche, modulationDeLaFiche } from './apportsDeLaFiche';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { cransPassifs } from './conditions';
+import { spellOps } from './flowCore';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { cibleDuTest, evaluateTest, probabiliteDeReussite, type JetDeTest } from './tests';
-import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { getTestPolicy } from './testPolicy';
 import type { Combatant, Difficulty } from './types';
 
@@ -42,6 +43,12 @@ describe.each([['4e', ldb], ['5e', crb]] as const)('`issueDuTest` au cœur %s', 
     expect([issue(cat, c, 72, { ...SAUT, contexte: 'course' }), issue(cat, c, 72, { ...SAUT, teste: { skill: { id: 'escalade' } } })].map(([ok]) => ok)).toEqual([false, false]);
   });
 
+  it('« Compréhension parfaite » : toute langue se comprend, un Test de Langue raté réussit à 0 DR, l’incantation non (VDM 04 l.327)', () => {
+    const c = porte(cat, ...spellOps(entreeDe('spells', 'comprehension-parfaite', cat)!.effects, 'caster'));
+    const langue = (contexte?: 'incantation') => issue(cat, c, 72, { teste: { skill: { id: 'langue' } }, ...(contexte ? { contexte } : {}) } as never).slice(0, 2);
+    expect([c.activeEffects?.some((e) => e.effectId === 'toutes-les-langues'), langue(), langue('incantation')]).toEqual([true, [true, 0], [false, -3]]);
+  });
+
   it('une réussite et un échec prennent le palier dit, un DR plus fort reste (DSLF 019 l.53)', () => {
     const c = porte(cat, { op: 'issueDuTest', reussite: 'stupefiant', echec: 'impressionnant' });
     const { stupefiant, impressionnant } = getTestPolicy(cat).paliers;
@@ -59,7 +66,7 @@ describe.each([['4e', ldb], ['5e', crb]] as const)('`issueDuTest` au cœur %s', 
   });
 });
 
-it('l’Empoignade se tait à toute autre attaque (VDM 09 l.362)', () => {
+it('l’Empoignade se tait à toute autre attaque (VDM 09 l.361)', () => {
   const c = porte(ldb, { op: 'issueDuTest', attaque: 'empoignade', plancher: 0 });
   expect(issue(ldb, c, 72, { teste: { skill: { id: 'corps-a-corps' } }, attaque: { mode: 'melee', contre: 'x' } } as never)[0]).toBe(false);
 });
@@ -70,7 +77,7 @@ it('une issue vide, ou un échec sous un plancher, se refuse', () => {
 });
 
 describe('`testMod.jusqua` : la Difficulté que des crans ne passent pas (ISS 15 l.19)', () => {
-  const montant = (difficulte: Difficulty, amount: number) => cransPassifs(porte(ldb, { op: 'testMod', unite: 'cran', amount, jusqua: 'accessible' }), { skill: 'survie-en-exterieur' }, difficulte, ldb)
+  const montant = (difficulte: Difficulty, amount: number) => cransPassifs(porte(ldb, { op: 'testMod', unite: 'cran', amount, jusqua: 'accessible' }), { skill: { id: 'survie-en-exterieur' } }, difficulte, ldb)
     .reduce((n, l) => n + ('value' in l ? l.value : 0), 0);
   it.each([
     ['tresDifficile', 2, 20], ['intermediaire', 2, 20], ['accessible', 2, 0], ['facile', 1, 0], ['tresFacile', -5, -40],

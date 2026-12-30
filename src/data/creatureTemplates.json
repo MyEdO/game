@@ -3200,7 +3200,7 @@
     "source": {
       "book": "tribes-and-tribulations",
       "page": 17,
-      "note": "TT 03 l.453-465, Shaman ; Shamans and Armour (TT 03 l.485-487) ; TT 09 l.48-50, Ogres and Templates : Butcher : bonus d’Intelligence et d’Endurance échangés, Domaine de la Gueule (ADE II 2 l.776)"
+      "note": "TT 03 l.453-465, Shaman ; Shamans and Armour (TT 03 l.485-487) ; TT 09 l.48-50, Ogres and Templates : Butcher : bonus d’Intelligence et d’Endurance échangés, Domaine de la Gueule (ADE II 2 l.773)"
     },
     "characteristics": {
       "endurance": 15,
@@ -3307,7 +3307,7 @@
     "source": {
       "book": "tribes-and-tribulations",
       "page": 17,
-      "note": "TT 03 l.471-483, Shaman Lord ; Shamans and Armour (TT 03 l.485-487) ; TT 09 l.48-50, Ogres and Templates : Slaughtermaster : bonus d’Intelligence et d’Endurance échangés, Domaine de la Gueule (ADE II 2 l.776)"
+      "note": "TT 03 l.471-483, Shaman Lord ; Shamans and Armour (TT 03 l.485-487) ; TT 09 l.48-50, Ogres and Templates : Slaughtermaster : bonus d’Intelligence et d’Endurance échangés, Domaine de la Gueule (ADE II 2 l.773)"
     },
     "characteristics": {
       "capacite-de-combat": 10,
@@ -3788,7 +3788,7 @@
     "source": {
       "book": "night-parade",
       "page": 8,
-      "note": "TNP 07 l.7-21, Liche Corpsemaster ; TNP 12 l.5, Ride (Corpse Cart) ; Focalisation au Dhar de la Magie noire (LDB 45 l.109)"
+      "note": "TNP 07 l.7-21, Liche Corpsemaster ; « Arcane Magic, Dark Magic (Necromancy) » : un seul Domaine, la Nécromancie ; TNP 12 l.5, Ride (Corpse Cart) ; Focalisation au Dhar de la Magie noire (LDB 45 l.109)"
     },
     "characteristics": {
       "capacite-de-combat": 10,
@@ -3842,9 +3842,6 @@
       }
     ],
     "talents": [
-      {
-        "id": "magie-des-arcanes"
-      },
       {
         "id": "magie-des-arcanes",
         "spec": "necromancie"
@@ -9602,5 +9599,44 @@
       "oint-druchii"
     ],
     "maison": "Armure légère, moyenne ou lourde : cuir, cuir et mailles, cuir, mailles et plates, sur toutes les Localisations (CRB 087 l.89-95)."
+  },
+  {
+    "id": "bete-territoriale",
+    "type": "creatureTemplates",
+    "label": "Bête qui défend son antre",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.36, l.46"
+    },
+    "characteristics": {},
+    "ajouteTraits": [
+      {
+        "id": "territorial"
+      }
+    ]
+  },
+  {
+    "id": "bete-affamee",
+    "type": "creatureTemplates",
+    "label": "Bête affamée",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.36"
+    },
+    "characteristics": {
+      "capacite-de-combat": -10,
+      "capacite-de-tir": -10,
+      "force": -20,
+      "endurance": -20,
+      "initiative": -10,
+      "agilite": -10,
+      "dexterite": -10,
+      "intelligence": -10,
+      "force-mentale": -10,
+      "sociabilite": -10
+    },
+    "maison": "Les Blessures suivent les Caractéristiques baissées, au lieu de perdre 3d10"
   }
 ]

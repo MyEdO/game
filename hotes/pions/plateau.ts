@@ -26,7 +26,7 @@ import {
   type TerrainEnVue,
   type ViseeDuSol,
 } from '../../src/hote/projection';
-import type { Boite } from '../kit/effets';
+import type { Boite, Point } from '../kit/effets';
 import { esc } from '../kit/kit';
 import { hasard, melange } from '../kit/peinture';
 import type { ImmersionMontee } from '../immersion/immersion';
@@ -92,6 +92,20 @@ export const ECHELLE_DES_FIGURINES = TW / 92;
 const MARGE = 3;
 /** La place au-dessus de la carte que le cadrage garde pour les figurines. */
 export const TETE = 150 * ECHELLE_DES_FIGURINES;
+/** L'échelle la plus proche du plateau : 1,8 fois la taille dessinée des figurines. */
+export const PLUS_PRES = 1.8 / ECHELLE_DES_FIGURINES;
+/** Les bornes du zoom d'un plateau de recul `recul`. */
+export const bornesDuZoom = (recul: SolDuCombat['recul']) => ({ loin: recul.auPlusLoin / ECHELLE_DES_FIGURINES, pres: PLUS_PRES });
+/** L'ouverture du plateau dans un champ de `champ` pixels : l'emprise des pions aux pieds `pieds` (`placeDuPion`), d'une
+ *  case de marge et de la tête d'une figurine (`TETE`) au-dessus, et l'échelle `k` qui la fait tenir dans le champ, entre
+ *  les `bornes`, sans elles entre la taille dessinée des figurines et `PLUS_PRES`. */
+export function ouvertureDuPlateau(pieds: readonly Point[], champ: Pick<Boite, 'largeur' | 'hauteur'>, { loin, pres } = { loin: 1 / ECHELLE_DES_FIGURINES, pres: PLUS_PRES }): { emprise: Boite; k: number } {
+  const [xs, ys] = [pieds.map((p) => p[0]), pieds.map((p) => p[1])];
+  const x = Math.min(...xs) - TW;
+  const y = Math.min(...ys) - TH - TETE;
+  const emprise = { x, y, largeur: Math.max(...xs) + TW - x, hauteur: Math.max(...ys) + TH - y };
+  return { emprise, k: Math.min(pres, Math.max(loin, Math.min(champ.largeur / emprise.largeur, champ.hauteur / emprise.hauteur))) };
+}
 /** Le trait qui cerne chaque face du plateau et de ses décors. */
 export const TRAIT = 'stroke="#15131a" stroke-width=".9" stroke-linejoin="round"';
 /** Le flou des ombres portées (`ombrePortee`), défini dans le `<svg>` du plateau. */
@@ -105,10 +119,12 @@ export const PIED_DU_PION = [50, 130] as const;
 
 /** La position d'un pion de `n` cases de côté posé en (x, y) à la couche `z` sur `plateau` : son centre au sol de sa
  *  case, le coin de sa boîte, son rang de profondeur (celui de sa case au plan du sol, `SolDuCombat.pied`) et son échelle, celle
- *  où son socle a le rayon `rayonM` de son corps sur un plan sans cases. */
-export function placeDuPion(plateau: SolDuCombat, x: number, y: number, n: number, z: number, rayonM?: number): { px: number; py: number; gauche: number; haut: number; rang: number; echelle: number } {
-  const [px, py] = plateau.centre(x, y, n, z);
-  return { px, py, gauche: px - PIED_DU_PION[0], haut: py - PIED_DU_PION[1], rang: Math.round(plateau.pied(x, y, n)[1]), echelle: rayonM === undefined ? ECHELLE_DES_FIGURINES * (n > 1 ? 1.5 : 1) : (rayonM * PIXELS_D_UN_METRE) / RAYON_DU_SOCLE };
+ *  où son socle a le rayon `rayonM` de son corps sur un plan sans cases ; `avance` l'écarte d'autant de cases, à la hauteur de la sienne. */
+export function placeDuPion(plateau: SolDuCombat, x: number, y: number, n: number, z: number, rayonM?: number, avance?: readonly [number, number] | null): { px: number; py: number; gauche: number; haut: number; rang: number; echelle: number } {
+  const [cx, cy] = plateau.centre(x, y, n, z);
+  const [ici, la] = [plateau.pied(x, y, n), plateau.pied(x + (avance?.[0] ?? 0), y + (avance?.[1] ?? 0), n)];
+  const [px, py] = [cx + la[0] - ici[0], cy + la[1] - ici[1]];
+  return { px, py, gauche: px - PIED_DU_PION[0], haut: py - PIED_DU_PION[1], rang: Math.round(la[1]), echelle: rayonM === undefined ? ECHELLE_DES_FIGURINES * (n > 1 ? 1.5 : 1) : (rayonM * PIXELS_D_UN_METRE) / RAYON_DU_SOCLE };
 }
 
 /** La levée en pixels de la case (x, y) à la couche `z` du plateau `p` : sa hauteur à l'écran (`Plateau.centre`

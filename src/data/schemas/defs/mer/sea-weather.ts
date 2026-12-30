@@ -1,5 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
-/** MDG 13 l.162-306 */
+/** MDG 13 l.162-305 */
 import { z } from 'zod';
 import { document, tableTiree } from '../../grammaire/document';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
@@ -13,7 +13,7 @@ import { listeCle } from '../../grammaire/collection-cle';
 export const file = 'sea-weather.json';
 export const famille = 'config';
 
-/** MDG 13 l.267-270 */
+/** MDG 13 l.266-269 */
 export const windAspectSchema = enumNomme({ arriere: 'vent arrière', lateral: 'vent latéral', face: 'vent de face' });
 const windEffectCell = nommerChamps(z.strictObject({
   pctSail: z.number().optional(),
@@ -29,7 +29,7 @@ const windEffectCell = nommerChamps(z.strictObject({
   virement: { label: 'Virement' },
 });
 const windEffectRow = z.record(windAspectSchema, windEffectCell);
-/** MDG 13 l.252-253 */
+/** MDG 13 l.251-252 */
 export const directionDeLaRoseSchema = z.enum(['dominant', 'nord', 'sud', 'ouest', 'est']);
 
 const champs = {
@@ -61,7 +61,7 @@ const champs = {
       skillMods: z
         .array(
           nommerChamps(z.strictObject({
-            /** MDG 13 l.187-201 */
+            /** MDG 13 l.187-200 */
             skills: z.array(refOuSpec('skill')),
             mod: z.number(),
           }), { skills: { label: 'Compétences' }, mod: { label: 'Modificateur' } }),
@@ -97,11 +97,13 @@ const champs = {
     'id',
     { espace: {} },
   ),
-  /** MDG 13 l.276-286 ; MDG 12 l.258-266 */
+  /** MDG 13 l.275-285 ; MDG 12 l.258-266 */
   vents: listeCle(
     nommerChamps(z.strictObject({
       id: z.string(),
       label: z.string(),
+      /** HEPG 46 l.121 */
+      tempete: z.literal(true).optional(),
       effet: windEffectRow,
       effetClinfoc: windEffectRow,
       source: sourceRefSchema,
@@ -110,6 +112,7 @@ const champs = {
       label: { label: 'Libellé' },
       effet: { label: 'Effet du vent' },
       effetClinfoc: { label: 'Effet du vent (clinfoc)' },
+      tempete: { label: 'Tempête', hint: 'Le Sort qui révèle les tempêtes la nomme' },
       source: { label: 'Source' },
     }),
     'id',
@@ -117,7 +120,7 @@ const champs = {
   ),
   windTickThreshold: z.number(),
   windTicksPerDay: z.number(),
-  /** MDG 13 l.252 */
+  /** MDG 13 l.251 */
   roseDesVents: tableTiree(
     nommerChamps(z.strictObject({
       ...plageSchema.shape,
@@ -136,8 +139,17 @@ const champs = {
     failCritLocation: { label: 'Localisation du critique à l’échec' },
     driftPctOfSpeed: { label: 'Dérive (% de vitesse)' },
   }),
-  encalmine: nommerChamps(z.strictObject({ currentM: z.number(), towM: z.number(), towManDR: z.number(), maison: maisonSchema.optional() }), {
+  encalmine: nommerChamps(z.strictObject({
+    currentM: z.number(),
+    towEmbarcation: ref('navalTrait'),
+    towPropulsion: ref('propulsion'),
+    towM: z.number(),
+    towManDR: z.number(),
+    maison: maisonSchema.optional(),
+  }), {
     currentM: { label: 'Mouvement du courant' },
+    towEmbarcation: { label: 'Embarcation qui remorque' },
+    towPropulsion: { label: 'Propulsion du remorqueur' },
     towM: { label: 'Mouvement de remorquage' },
     towManDR: { label: 'DR de manœuvre en remorquage' },
     maison: { label: 'Arbitrage maison' },
@@ -169,7 +181,7 @@ const doc = document(
     roseDesVents: { label: 'Rose des vents', hint: 'Tirage de la direction du vent (« dominant » = vents dominants du plan d’eau)' },
     effetDuVentGreementDelta: { label: 'Delta gréement de course', hint: 'Delta de % voiles ajouté au tableau standard, par vent relatif' },
     affaler: { label: 'Affaler les voiles', hint: 'Difficulté, localisation d’échec critique et dérive induite' },
-    encalmine: { label: 'Encalminé', hint: 'Distances et DR de remorquage en absence de vent' },
+    encalmine: { label: 'Encalminé', hint: 'Le courant et le remorquage en absence de vent' },
   },
   { codex: { keys: ['seaWeather'] }, edit: { object: 'unique' } },
 );

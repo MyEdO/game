@@ -460,10 +460,10 @@ Les élémentaires mineurs existent sur le plan matériel pendant peu de temps. 
 S'il reste en vie, l'élémentaire mineur peut être lié à une pierre de pouvoir à l'aide du Rituel *Lier un esprit à une pierre de pouvoir* (page 33). Tant qu'il l'habite, il peut rester sur le monde matériel à condition que la pierre ne soit pas brisée. S'il en est relâché, l'élémentaire mineur recommence à vieillir.
 
 
-| FABRIQUÉ |    |    |    |    |    |    |     |     |    |     |    |  |  |
-|----------|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|
-| M        | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |
-| 4        | 25 | –  | 45 | 45 | 10 | 20 | 10  | –   | –  | –   | 32 |  |  |
+| FABRIQUÉ |    |    |    |    |    |    |     |     |    |     |    |
+|----------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| M        | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4        | 25 | –  | 45 | 45 | 10 | 20 | 10  | –   | –  | –   | 32 |
 
 <span id="page-32-0" data-folio="29"></span>**Traits :** Arme +8, Fabriqué, Insensible à la douleur, Instable, Taille (Grande)
 
@@ -471,26 +471,26 @@ Les sorciers peuvent donner à leurs Fabriqué des Traits de créature suppléme
 
 # TRAITS DE FABRIQUÉ
 
-| Trait                | NI   |  |  |  |  |  |  |
-|----------------------|------|--|--|--|--|--|--|
-| Brutal               | +5   |  |  |  |  |  |  |
-| Champion             | +10  |  |  |  |  |  |  |
-| Coriace              | +10  |  |  |  |  |  |  |
-| Cornes (BF +3)       | +5   |  |  |  |  |  |  |
-| Endurant             | +5   |  |  |  |  |  |  |
-| Foulée               | +20  |  |  |  |  |  |  |
-| Grand                | +10  |  |  |  |  |  |  |
-| Grimpant             | +20  |  |  |  |  |  |  |
-| Increvable           | +10  |  |  |  |  |  |  |
-| Rapide               | +20  |  |  |  |  |  |  |
-| Se cabrer            | +5   |  |  |  |  |  |  |
-| Taille (Minuscule)   | −20  |  |  |  |  |  |  |
-| Taille (Très petite) | −15  |  |  |  |  |  |  |
-| Taille (Petite)      | −10  |  |  |  |  |  |  |
-| Taille (Moyenne)     | −5   |  |  |  |  |  |  |
-| Taille (Énorme)      | +60  |  |  |  |  |  |  |
-| Taille (Monstrueuse) | +120 |  |  |  |  |  |  |
-| Vol (20)             | +30  |  |  |  |  |  |  |
+| Trait                | NI   |
+|----------------------|------|
+| Brutal               | +5   |
+| Champion             | +10  |
+| Coriace              | +10  |
+| Cornes (BF +3)       | +5   |
+| Endurant             | +5   |
+| Foulée               | +20  |
+| Grand                | +10  |
+| Grimpant             | +20  |
+| Increvable           | +10  |
+| Rapide               | +20  |
+| Se cabrer            | +5   |
+| Taille (Minuscule)   | −20  |
+| Taille (Très petite) | −15  |
+| Taille (Petite)      | −10  |
+| Taille (Moyenne)     | −5   |
+| Taille (Énorme)      | +60  |
+| Taille (Monstrueuse) | +120 |
+| Vol (20)             | +30  |
 
 # **Créer un familier**
 
@@ -519,18 +519,18 @@ Un sorcier peut créer un serviteur plus utile en changeant sa forme, mais ceci 
 
 # TRAITS DE FAMILIER
 
-| Trait                | NI  |  |  |  |
-|----------------------|-----|--|--|--|
-<span id="page-33-0" data-folio="30"></span>| Amphibie             | +20 |  |  |  |
-| Foulée               | +10 |  |  |  |
-| Infravision          | +5  |  |  |  |
-| Protection (10+)     | +30 |  |  |  |
-| Sans bras            | −10 |  |  |  |
-| Sans odorat          | −5  |  |  |  |
-| Sans parole          | −10 |  |  |  |
-| Taille (Minuscule)   | −10 |  |  |  |
-| Taille (Très petite) | −5  |  |  |  |
-| Vol (20)             | +20 |  |  |  |
+| Trait                | NI  |
+|----------------------|-----|
+<span id="page-33-0" data-folio="30"></span>| Amphibie             | +20 |
+| Foulée               | +10 |
+| Infravision          | +5  |
+| Protection (10+)     | +30 |
+| Sans bras            | −10 |
+| Sans odorat          | −5  |
+| Sans parole          | −10 |
+| Taille (Minuscule)   | −10 |
+| Taille (Très petite) | −5  |
+| Vol (20)             | +20 |
 
 # **Créer une pierre de pouvoir**
 

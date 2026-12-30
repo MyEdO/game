@@ -10,19 +10,19 @@ import type { IdParticipantDeCampagne } from '../participantsDeCampagne';
 import type { LootGear } from './butin';
 
 /** Reconstitution DIFFÉRÉE programmée à la mort (Gardien éternel, Renaissance du phénix) : à l'échéance d'un `ScheduledEffect`,
- *  ré-invoque la fiche `summon.porteur` (celle du défunt pour `ref:'self'`, #1882) près de `caster.pos` dans la scène
- *  `sceneId`, dans le camp de `caster.kind` (cf. `summonFlow.applySummon`), ou au retour du groupe dans cette scène
+ *  ré-invoque la fiche `summon.porteur` (celle du défunt pour `ref:'self'`, #1882) près de `caster.pos`, ou du groupe sans elle, dans la scène
+ *  `sceneId`, ou la première où il se tient sans elle, dans le camp de `caster.kind` (cf. `summonFlow.applySummon`), ou au retour du groupe dans cette scène
  *  (`summonFlow.jouerLesRetours`). `caster` est un INSTANTANÉ minimal du
  *  défunt — les seuls champs lus par `applySummon` (id/name/kind/pos). */
 export interface ScheduledRespawn {
-  caster: { id: string; label: string; kind: Combatant['kind']; pos: Pt };
-  sceneId: string;
+  caster: { id: string; label: string; kind: Combatant['kind']; pos?: Pt };
+  sceneId?: string;
   summon: { porteur: PorteurDeFiche; count: number; camp?: Extract<GameOp, { op: 'summon' }>['camp']; blessures?: number };
   /** L'effet qui la programme, dont le foyer s'éteint à l'échéance. SWC 06 l.89 */
   source?: EffectSource;
 }
 /** L'événement de port `id` de l'escale à `placeId`, sous la permission `relache` de faire relâche à terre.
- *  MDG 15 l.129, l.245 */
+ *  MDG 15 l.128, l.244 */
 export interface EvenementDePort { id: string; placeId: IdDeLieu; relache: boolean }
 /** Une naissance à venir : la mère et le père, leur id et leur nom au jour de la conception. LDB 43 l.50 */
 export interface NaissanceAVenir { mere: Enfant['avec']; pere: Enfant['avec'] }
@@ -37,9 +37,10 @@ export interface ScheduledEffect {
   flow?: Flow;
   cancelFlag?: string;
   respawn?: ScheduledRespawn;
-  /** Ceux qu'il tient au repos jusqu'à l'échéance (`Combatant.soinJusqua`) ; un combat le perd. LDB 43 l.20 */
-  interruptible?: { entre: string[] };
-  /** L'événement de port tiré à l'accostage, qui survient à son heure. MDG 15 l.129 */
+  /** Son lanceur et sa cible, dont le départ le perd, comme un combat ; tenus au repos jusqu'à l'échéance
+   *  (`Combatant.soinJusqua`), ou le seul lanceur `de` d'une prière, `engagee` dès que finit le tour où il l'a commencée. LDB 43 l.20, l.97 */
+  interruptible?: { entre: string[]; priere?: { de: string; engagee: boolean } };
+  /** L'événement de port tiré à l'accostage, qui survient à son heure. MDG 15 l.128 */
   evenementDePort?: EvenementDePort;
   /** La naissance à son terme, éteinte si la mère n'y vit plus (`noyau/enfants.ts`). LDB 43 l.50 */
   naissance?: NaissanceAVenir;

@@ -214,9 +214,9 @@ Cependant, bien que le magister soit disposé à embaucher les Personnages, il a
 
 #### RAPHAEL JULEVNO GRAND ASTROMANCIEN (OR 1)
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|
-| 4 | 38 | 29 | 31 | 34 | 50 | 41 | 34  | 65  | 67 | 33  | 15 |  |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 38 | 29 | 31 | 34 | 50 | 41 | 34  | 65  | 67 | 33  | 15 |
 
 **Compétences :** Athlétisme 46, Augure 80, Calme 77, Commandement 48, Corps à corps (Arme d'hast 51, Base 41), Discrétion (Urbaine) 51, Divertissement (Voyance) 38, Esquive 56, Focalisation (Azyr) 82, Intimidation 41, Intuition 70, Langue (Bataille 75, Classique 75, Magick 80, Tiléen 70), Marchandage 43, Orientation 65, Perception 65, Recherche 75, Résistance 44, Résistance à l'alcool 44, Savoir (Astronomie 80, Magie 80, Prophétie 75), Soin aux animaux 68
 

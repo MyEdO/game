@@ -1,3 +1,4 @@
+import { resteAApprendre, telQueSu } from '../../engine/items/connaissance';
 import { objetsAuMonde } from '../../engine/capabilities';
 import { placeDuHeros, herosPlaces } from '../compagnies';
 import { findTrappingEnVente } from '../../data/schemas/catalogue/objets';
@@ -39,6 +40,7 @@ import {
   refusDuGroupeAViser,
   argumentsDeLaRune,
   refusDeCibleDuResolveur,
+  valeurDeLaVoie,
 } from './ouvrages';
 import { refusDuMetier, metierDeLOuvrage, materiauxOfferts } from './metier';
 import { savoirDeLaMagie } from './specialisations';
@@ -61,7 +63,7 @@ export function rolesDeLArtefact(s: EtatDInterlude, h: Combatant, associe: Comba
   const refusDe = ({ savant, artisan }: RolesDArtefact) => refusDuSavoir(savant, cat) ?? refusDuMetier(s, artisan, def, ouvrage);
   const valeurDuMetier = (artisan: Combatant) => {
     const lu = metierDeLOuvrage(s, artisan, def, ouvrage);
-    return 'refus' in lu ? 0 : lu.mods.reduce((n, m) => n + m.value, testValue(artisan, { skill: lu.metier }, undefined, cat));
+    return 'refus' in lu ? 0 : Math.max(...lu.voies.map((v) => valeurDeLaVoie(artisan, v, cat)));
   };
   const tenus = maxBy(partages.filter((p) => refusDe(p) === null), ({ savant, artisan }) =>
     Math.min(testValue(savant, { skill: garanti(savoirDeLaMagie(savant, cat), savant.id, 'Savoir du créateur') }, undefined, cat), valeurDuMetier(artisan)))?.item;
@@ -82,7 +84,7 @@ export function refusDesRoles(s: EtatDInterlude, h: Combatant, def: DefDeLOuvrag
 /** Refus d'engager un Artisanat : tirage, Talent choisi (`parTalent`) déjà pris cette séance ou d'un artefact, Métier, outils ou atelier absents (`refusDuMetier`), que nul Talent encore à choisir ne lève (composition non conclue), ou, d'un artefact (`creeUnArtefact`), ses rôles
  *  (`refusDesRoles`), puis l'ouvrage composé (inconnu, hors commerce, Sort qu'il porte, composant absent de son sac, matériaux hors de la bourse). Sans ouvrage choisi,
  *  seul le héros est jugé ; brouillon en cours, qui tient le Savoir (Magie) d'un artefact compose sans Métier.
- *  Verdict UNIQUE de l'ouvrage composé (`refusDeLaComposition`) et du volet. LDB 23 l.74-78 ; ADE II 04 l.92-98 ; ZI 13 l.762 ;
+ *  Verdict UNIQUE de l'ouvrage composé (`refusDeLaComposition`) et du volet. LDB 23 l.74-78 ; ADE II 04 l.92-98 ; ZI 13 l.760 ;
  *  CRB 021 l.149 */
 export function refusDArtisanat(
   s: EtatDInterlude & EtatDuMarche, heroId: string, def: DefDeLOuvrage, c: Pick<CompositionDActivite, 'ouvrage' | 'cibles' | 'atouts' | 'defauts' | 'associe'>, conclue = true,
@@ -116,12 +118,16 @@ export function refusDArtisanat(
   return refusDeBourse(h, fromBrass(coutDesMateriaux(s, spec.materialsBrass)), (qui, cout) => ({ motif: 'craftMaterialsKo', qui, cout }));
 }
 
+/** Ce qui empêche `objet` de recevoir la rune `rune` (`qualiteSuperflue`), sans rien dire de ce que le groupe en ignore. */
+const refusDeRecevoir = (objet: ItemInstance, rune: string, cat: Catalogue): RaisonDuRefus | null =>
+  qualiteSuperflue(telQueSu(objet), { id: rune }, cat) ?? (qualiteSuperflue(objet, { id: rune }, cat) && { motif: 'proprieteInconnue' });
+
 /** Ce qui empêche `graveur` de graver la rune `rune` sur l'objet possédé `objet`, ou `null` : l'objet, avec ce que tout héros
- *  y grave déjà (`qualiteSuperflue`), ou une rune dont aucun argument ne s'offre au graveur (`argumentsDeLaRune`).
+ *  y grave déjà (`refusDeRecevoir`), ou une rune dont aucun argument ne s'offre au graveur (`argumentsDeLaRune`).
  *  DPG 33 l.17, l.29-33, l.43 ; DPG 34 l.53 */
 export function refusDeLaRuneAGraver(s: EtatDInterlude, graveur: Combatant, objet: ItemInstance, rune: string): RaisonDuRefus | null {
   const enCours = herosPlaces(s).flatMap((h) => h.ouvrages ?? []).flatMap((o) => (o.rune?.objet.uid === objet.uid ? [{ id: o.rune.id }] : []));
-  return qualiteSuperflue({ ...objet, qualities: [...objet.qualities, ...enCours] }, { id: rune }, catalogueDu(s))
+  return refusDeRecevoir({ ...objet, qualities: [...objet.qualities, ...enCours] }, rune, catalogueDu(s))
     ?? (argumentsDeLaRune(graveur, rune, catalogueDu(s))?.length === 0 ? { motif: 'sansRancuneDeSang', qui: nomDe(graveur), qualite: { id: rune } } : null);
 }
 
@@ -156,15 +162,15 @@ export function refusDeGraver(s: EtatDInterlude, h: Combatant, def: ActivityDef,
 }
 
 /** Refus de la séance qui grave une rune sur un objet que nul héros n'a plus (`exemplairesDuHeros`), brisé, ou qui ne la reçoit
- *  plus (`qualiteSuperflue`) ; `null` d'un autre ouvrage. LDB 23 l.102 ; DPG 33 l.7, l.17 */
+ *  plus (`refusDeRecevoir`) ; `null` d'un autre ouvrage. LDB 23 l.102 ; DPG 33 l.7, l.17 */
 export function refusDeLObjetGrave(s: EtatDInterlude, { rune }: OuvrageEnCours): RaisonDuRefus | null {
   if (!rune) return null;
   const objet = herosPlaces(s).flatMap((x) => exemplairesDuHeros(s, x)).find((i) => i.uid === rune.objet.uid);
   if (!objet) return refusDuHerosPorteur(s, rune.objet.uid) ?? { motif: 'objetSansPorteur' };
-  return objet.destroyed ? { motif: 'objetBrise' } : qualiteSuperflue(objet, { id: rune.id }, catalogueDu(s));
+  return objet.destroyed ? { motif: 'objetBrise' } : refusDeRecevoir(objet, rune.id, catalogueDu(s));
 }
 
-/** Refus des `composants` de l'ouvrage `ouvrage` que `h` ne porte pas (`prisesDesComposants`). ZI 13 l.762 */
+/** Refus des `composants` de l'ouvrage `ouvrage` que `h` ne porte pas (`prisesDesComposants`). ZI 13 l.760 */
 export const refusDesComposants = (h: Combatant, ouvrage: string, composants: readonly ComposantEssentiel[], cat: Catalogue): RaisonDuRefus | null => {
   const lu = prisesDesComposants(h, composants, cat);
   if (!('manque' in lu)) return null;
@@ -181,7 +187,7 @@ export function ciblesDActivite(s: EtatDInterlude, h: Combatant, def: ActivityDe
     armes: def.armeAuChoix ? armes : def.resolver === 'masterWeapon'
       ? armes.filter((i) => i.requiresMastery && i.trappingId && !(h.masteredWeapons ?? []).includes(i.trappingId))
       : [],
-    artefacts: def.resolver === 'identify' || def.resolver === 'identifyByResearch' ? objetsAuMonde(placeDuHeros(s, possessionEnJeu(s, h.id)?.ownerId ?? h.id)?.heros).filter((i) => i.identified === false) : [],
+    artefacts: def.resolver === 'identify' || def.resolver === 'identifyByResearch' ? objetsAuMonde(placeDuHeros(s, possessionEnJeu(s, h.id)?.ownerId ?? h.id)?.heros).filter(resteAApprendre) : [],
     armures: def.resolver === 'reparationDArmure'
       ? items.filter((i) => i.kind === 'armor').flatMap((item) => [{ cle: cleDuTravail(item.uid, false), item }, { cle: cleDuTravail(item.uid, true), item, pour: h }].filter((x) => reparationParUnHeros(item, cat, x.pour) !== undefined))
       : [],

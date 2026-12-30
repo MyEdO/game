@@ -10,6 +10,8 @@ import { bonusDe } from './characteristics';
 import { seDeplace } from './coque';
 import { influenceOuverte, sensibleAuCharme } from './influence';
 import { possesses } from './skills';
+import { elanDe } from './elan';
+import { groupAdvantage } from './advantagePool';
 import { sousPeur } from './psychology';
 
 // ── A) Cumuler l'Avantage ────────────────────────────────────────────────────
@@ -21,6 +23,12 @@ export function skillAdvantageCap(c: Combatant, skillId: string, cat: Catalogue 
   if (!sd?.combatAdvantage || !possesses(c, { id: skillId }, cat)) return 0;
   return Math.max(0, bonusDe(c, sd.combatAdvantage.cap, undefined, cat));
 }
+
+/** L'élan de `c` est-il au plafond `cap` de sa Compétence ; la réserve d'un camp n'en a pas. LDB 09 l.308 ; AA 11 l.11 */
+export const elanAuPlafond = (c: Combatant, cap: number, cat: Catalogue): boolean => !groupAdvantage(cat) && elanDe(c) >= cap;
+
+/** L'Avantage d'une Compétence réussie de `dr` DR pour se placer mieux que l'adversaire. LDB 14 l.206 ; AA 11 l.22 */
+export const gainDeLaCompetence = (dr: number, cat: Catalogue): number => (groupAdvantage(cat) ? (dr >= 6 ? 3 : 2) : 1);
 
 /** Compétences dont `c` peut se servir en combat pour cumuler l'Avantage, avec leur plafond : toute Compétence du
  *  catalogue qui en déclare l'application et qu'il possède (`possesses`, Compétence de base comprise). */

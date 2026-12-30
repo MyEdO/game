@@ -143,7 +143,7 @@ export interface WeaponSpec extends ProprietesIntrinsequesDArme {
   attackKind?: string;
   /** id de trapping source d'une arme built-in (Mains nues) — porté sur `Weapon.builtinId`. */
   builtinId?: string;
-  /** Taille PRÉVUE pour l'arme (ADE II 2 l.749-753) — propagée vers `Weapon.sizeFor`. */
+  /** Taille PRÉVUE pour l'arme (ADE II 2 l.746-750) — propagée vers `Weapon.sizeFor`. */
   sizeFor?: import('../size').SizeCategory;
   /** Propagé vers `Weapon.sizeless` (exemption du mismatch de Taille, ≠ `natural`/rendu). */
   sizeless?: boolean;
@@ -191,7 +191,7 @@ export function construireLeProfilDArme(spec: Omit<WeaponSpec, 'uid'> & { uid?: 
 }
 
 /** L'entrée de catalogue `id` est-elle DÉCLARÉE « Bouclier » (`TrappingData.shield`) ? LDB 62 l.33-35 ;
- *  AA 08 l.156 ; ZI 13 l.912. ≠ l'Atout Protectrice (AA 08 l.290 ; ADE II 02 l.660). */
+ *  AA 08 l.156 ; ZI 13 l.910. ≠ l'Atout Protectrice (AA 08 l.290 ; ADE II 02 l.660). */
 export const isShieldTrapping = (id: string | undefined, resolveTrapping: TrappingResolver | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): boolean =>
   !!(id && (resolveTrapping ?? trappingDuCatalogue(cat))(id)?.shield);
 

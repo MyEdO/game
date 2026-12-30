@@ -1,5 +1,5 @@
 /**
- * Exposition. LDB 18 l.326-334 ; LDB 65 l.44 ; MDG 14 l.277-279 ; MDG 13 l.203-225
+ * Exposition. LDB 18 l.326-334 ; LDB 65 l.44 ; MDG 14 l.277-279 ; MDG 13 l.202-224
  */
 import type { EntreeDuJournal, SourceDuFait } from './journal';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
@@ -41,6 +41,7 @@ import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { ModLine } from './combat';
 import { effetsAgissants, leverLaSuspension, suspendSource } from './suspension';
 import { passiveMods } from './trauma';
+import { renvoiDeLObjet } from './items/connaissance';
 
 export type ExposureSeverity = 'clement' | 'difficile' | 'extreme';
 
@@ -66,7 +67,7 @@ export function exposureShelterFromTent(party: Combatant[], cat: Catalogue = cat
 /** Le DR des vêtements portés contre le froid. MDG 14 l.279 */
 function drDesVetements(c: Combatant, cat: Catalogue): LigneDeDR[] {
   return (c.items ?? []).flatMap((i) => (i.equipped && i.capabilities?.drContreLeFroid
-    ? [{ label: itemLabel(i, cat), famille: 'jet' as const, dr: i.capabilities.drContreLeFroid, ref: i.trappingId ? { category: 'trappings', id: i.trappingId } : refDeRegle('exposition') }] : []));
+    ? [{ label: itemLabel(i, cat), famille: 'jet' as const, dr: i.capabilities.drContreLeFroid, ref: renvoiDeLObjet(i) ?? refDeRegle('exposition') }] : []));
 }
 
 /** Volet d'Exposition. LDB 18 l.330, l.334 */

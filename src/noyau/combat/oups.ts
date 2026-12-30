@@ -16,7 +16,11 @@ import { coupSansJet, attackTestOf, armeALaBandeDuTir, rangeBandId } from '../..
 import { isEngaged, reachTiles } from '../../engine/engagement';
 import { spendableAdvantage } from './advantagePool';
 import { distanceDeContact } from '../monde/footprint';
-import { isUnbreakable, dangerousNine, qualiteACapacite } from '../../engine/qualities/dispatch';
+import {
+  isUnbreakable,
+  qualiteACapacite,
+  sourceDeLaQualite,
+} from '../../engine/qualities/dispatch';
 import { shieldReactionCost, contreSurDefenseGagnee, tirRapideDe, reglesIgnorees, defautsIgnoresDe } from '../../engine/combatFeatures/dispatch';
 import { D10_AU_MOINS, seuilAtteint } from '../../engine/traits/dispatch';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
@@ -32,7 +36,7 @@ import { isInanimate } from '../../engine/structures';
 import { inBattleId, porteurParId, corpsDuCouple } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
-import { campOf, tireSesMunitions } from '../../engine/relations';
+import { campOf } from '../../engine/relations';
 import { loadRegister, objetSourceDeLArme } from '../../engine/weaponLoad';
 import { loadedAmmo, porteeDeTir, garderLeCoup, unloadWeapon } from '../../engine/items/munitions';
 import { consumeAmmo } from '../../engine/items/inventaire';
@@ -47,7 +51,7 @@ import { isOutOfAction, COND, sansReactionAuxEtats, poserLEtat, perteSansCritiqu
 import { zoneCovers } from '../monde/zones';
 import { immuniseAuxCritiques } from '../../engine/immunites';
 import {
-  isFumble,
+  testMaladroit,
   estATirer,
   oupsTire,
   jetDuTest,
@@ -63,7 +67,12 @@ import {
 } from '../../engine/oups';
 import type { Maladresse, OupsResolved, DemandeDeCasse } from '../../engine/oups';
 import { lireSalveMisfire } from '../../engine/artilleryMisfire';
-import { traumaAvecConvalescence, dechirureFractureFicheId, poserLesSequelles, maxFingersLostForWeapon } from '../../engine/trauma';
+import {
+  traumaAvecConvalescence,
+  dechirureFractureFicheId,
+  poserLesSequelles,
+  echelleDesDeplacementsSubis,
+} from '../../engine/trauma';
 import { effectiveWeaponDamage, solideSaveThreshold, sauvegardeImperdable, armeSousLaConsequence } from '../../engine/weaponDamage';
 import { scatter } from '../../engine/scatter';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -110,12 +119,6 @@ export function frappePassiveChoisie(get: Get, attacker: Combatant, target: Comb
   if (riposteDeclaree(get, attacker, target, q)) return !!contreSurDefenseGagnee(target, q.res.parryWeapon, cat)?.choisie;
   const r = reactionDeBouclierDeclaree(get, attacker, target, q);
   return r?.reaction === 'degats' && coutDeLaReactionDue(get, target, r.reaction, r.bouclier, r.gagnee) > 0;
-}
-
-/** Le jet naturel `jet` d'un Test de Corps à corps fait `arme` en main est-il une Maladresse de `porteur` ? LDB 14 l.19 ;
- *  LDB 62 l.315 ; LDB 18 l.251 */
-export function testMaladroit({ roll, success }: { roll: number; success: boolean }, arme: Weapon | undefined, porteur: Combatant | undefined, cat: Catalogue): boolean {
-  return isFumble(roll, success, porteur && arme ? maxFingersLostForWeapon(porteur, arme, cat) : 0) || dangerousNine(arme, roll, success, cat);
 }
 
 /** L'arme `parryWeapon` dont `defender` pare, sans les Défauts qu'il en ignore. CRB 021 l.302 */
@@ -175,7 +178,7 @@ export function publierLaTransition(set: SetFn, suite:
  * passé de l'actif expirent (Sur la défensive, LDB 13 l.110 ; Maniement de deux armes, LDB 10 l.767-773), ses effets de
  * début de tour (`fireTurnStartTriggers`) se jouent, puis tout ce que `loseTurn` lui doit, d'avant ou d'eux (`prendreLesPertes`), se
  * replie dans le budget du tour posé ; son gate d'action (`resolveActGates`, LDB 71 l.35) et ses Tests de repérage
- * (`ouvrirLesReperages`, VDM 12 l.556) se jouent dans ce tour. Rend `false` quand le combat s'achève à l'ouverture.
+ * (`ouvrirLesReperages`, VDM 12 l.554) se jouent dans ce tour. Rend `false` quand le combat s'achève à l'ouverture.
  */
 export function ouvrirLeTour(get: Get, set: SetFn, turn: number): boolean {
   const ouvert = get().battle;
@@ -374,7 +377,7 @@ function perdreLesTirs(get: Get, set: SetFn, c: Combatant, weapon: Weapon, { ent
   const enjeu = combatStakeRef('artillerie-salve-incident', { entryId: entry.id, entryCategory: 'artilleryMisfire' }, cat);
   const esquive = testFlow<EffectOp>({ skill: { id: 'esquive' }, difficulty: entry.strayFire.esquive, label: tr('valeur.esquive'), stake: enjeu }, EMPTY_FLOW,
     { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: degats, localisationAuHasard: true, ignoreTB: false, ignoreAP: false }] } });
-  const munition = tireSesMunitions(c) ? loadedAmmo(objetDuNarratif(get().campaignNarratif, cat), c, weapon, cat) : undefined;
+  const munition = loadedAmmo(objetDuNarratif(get().campaignNarratif, cat), c, weapon, cat);
   const ctx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: c.id, catalogue: cat, label: weapon.label };
   return Array.from({ length: perdus }, (_, i) => i + 1).flatMap((coup) => {
     const [direction, distance] = clesDuTirPerdu(coup).map((cle) => garanti(des.get(cle), cle, 'dé du tir perdu'));
@@ -461,7 +464,7 @@ export const CLE_INCIDENT_EVITE = 'incident-evite';
 export const INCIDENT_EVITE_KIND = 'incidentEvite';
 
 /** Ouvre le Test de Projectiles par lequel `c` ignore l'Incident de tir `reprise.maladresse`, quand son arme le permet
- *  (`incidentDeTirEvitable`). RENVOIE s'il se joue. VDM 03 l.719 */
+ *  (`incidentDeTirEvitable`). RENVOIE s'il se joue. VDM 03 l.717 */
 function ouvrirLIncidentEvitable(get: Get, set: SetFn, c: Combatant, des: ReadonlyMap<string, number>, reprise: Extract<PendingCasseDArme['reprise'], { mode: 'oups' }>): boolean {
   const { weapon, maladresse } = reprise;
   const cat = get().catalogue;
@@ -471,7 +474,7 @@ function ouvrirLIncidentEvitable(get: Get, set: SetFn, c: Combatant, des: Readon
   const step = monoStep({
     id: idDansLaSequence(get, INCIDENT_EVITE_KIND), kind: INCIDENT_EVITE_KIND, label: tr('fenetre.incidentEvite', { weapon: weapon.label }), actor: c,
     ligne: { test: attackTestOf(c, weapon, 'distance', { cat }) }, difficulty,
-    stake: derivedStake({ kind: 'qualite', id: evitable.qualite.id }, cat),
+    stake: derivedStake(sourceDeLaQualite(evitable.qualite), cat),
   }, cat);
   if (!step) return false;
   pushStep(set, { ...step, casse: { des: [...des], reprise } }, revealPurpose('sequence', false));
@@ -622,9 +625,10 @@ export function applyShieldReaction(get: Get, set: SetFn, defender: Combatant, a
   for (const d of corpsDuCouple(battle, defender)) desengagerLeCouple(battle, attacker, d); // CRB 021 l.592
   const repousse = corpsQuiRecule(battle.combatants, attacker);
   let attend = false;
-  if (defender.pos && repousse?.pos && !isOutOfAction(attacker, cat)) {
+  const subi = repousse ? echelleDesDeplacementsSubis(repousse, cat) : 0;
+  if (subi && defender.pos && repousse?.pos && !isOutOfAction(attacker, cat)) {
     const { scene } = get();
-    const r = pushAway(scene!, sensDepuis(defender.pos, repousse.pos, echelleDe(scene)), repousse.pos, casesDeLaPoussee(scene), moveEnv(scene, battle, repousse, cat), cat);
+    const r = pushAway(scene!, sensDepuis(defender.pos, repousse.pos, echelleDe(scene)), repousse.pos, Math.floor(casesDeLaPoussee(scene) * subi), moveEnv(scene, battle, repousse, cat), cat);
     attend = r.pushed > 0 && poserLeRecul(get, set, attacker, r).attend;
   }
   journaliser(get, set, [], 'information', { extra: [evDuGeste('detail', { id: defender.id, nom: nomDe(defender) }, { verbe: 'repousserAuBouclier', cible: { id: attacker.id, nom: nomDe(attacker) } })] });

@@ -1,5 +1,5 @@
 /** L'engin possédé et les pièces du navire de campagne : un exemplaire que le combat prend et rend, joué par les gestes du
- *  noyau. DPG 34 l.383, l.431, l.437 ; MDG 13 l.765 ; LDB 62 l.135 ; MyEdO/game#7464 */
+ *  noyau. DPG 34 l.383, l.431, l.437 ; MDG 13 l.763 ; LDB 62 l.135 ; MyEdO/game#7464 */
 import { describe, expect, it } from 'vitest';
 import { resolveRanged } from '../engine/combat';
 import { deDeLaPartie, deFixe, desEnSuite, desDe } from '../engine/dice.testkit';
@@ -22,7 +22,8 @@ import { applyAttackResult } from './combat/toucheDuCoup';
 import { finalizeBattle } from './combat/finDeCombat';
 import { DESIGNATIONS } from './designations';
 import { buildScene } from './mapSpec';
-import { livrerLUnite, objetsAReparer } from './merchantFlow';
+import { livrerLUnite } from './commerceDesUnites';
+import { objetsAReparer } from './merchantFlow';
 import { ecrireLExemplaire, exemplairesDuHeros, resolveCarrier } from './monde/carrier';
 import { inBattleId } from './monde/combatants';
 import type { Scene } from './monde/scene';

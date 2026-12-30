@@ -53,6 +53,8 @@ import {
   cibleDuTest,
   cibleMesuree,
   DIFFICULTY_LADDER,
+  probabiliteDeReussite,
+  seuilDeReussite,
   type CibleMesuree,
   type MalusDuJet,
 } from '../engine/tests';
@@ -233,7 +235,7 @@ export interface RollLineParts extends Omit<CibleMesuree, 'forcee' | 'drDAvantag
  *  `testStatePenaltyParts`, `engine/skills.ts`) — un Test de COMBAT leur substitue `conditionModLines`.
  *  Le découpage positionnel est VÉRIFIÉ par l'oracle du canal (`rawCombatTestBase`), jamais supposé. */
 function partsHorsEtats(actor: Combatant, t: NonNullable<RollLineBase['test']>, cat: Catalogue): ModLine[] {
-  const etats = testStatePenaltyParts(actor, t.skill?.id, contexteDesEtats(actor, t, t.sense, cat), cat).filter((p) => p.value !== 0).length;
+  const etats = testStatePenaltyParts(actor, t.skill, contexteDesEtats(actor, t, t.sense, cat), cat).filter((p) => p.value !== 0).length;
   return testValueParts(actor, t, t.sense, cat).slice(etats);
 }
 
@@ -256,7 +258,7 @@ function combatValueSplit(
     ? skillBaseValue(actor, t, cat)
     : combatBaseValue(actor, canal.kind, canal.weapon, { cat }) - charLines.reduce((s, l) => s + l.value, 0);
   const parts = canal.kind === 'test'
-    ? [...partsHorsEtats(actor, t, cat), ...conditionModLines(actor, { ...contexteDesEtats(actor, t, t.sense, cat), skill: t.skill?.id }, cat)]
+    ? [...partsHorsEtats(actor, t, cat), ...conditionModLines(actor, contexteDesEtats(actor, t, t.sense, cat), cat)]
     : [...charLines, ...combatValueModParts(actor, canal.kind, canal.weapon, cat)];
   const sum = parts.reduce((s, p) => s + p.value, 0);
   if (nue + sum + fused !== sup.base) return { ...sup, exact: false };
@@ -268,7 +270,7 @@ function combatChannelValue(actor: Combatant | undefined, canal: RollLineCombat,
   if (!actor) return 0;
   return canal.kind === 'test'
     ? rawCombatTestBase(actor, t, t.sense, cat)
-      + conditionModLines(actor, { ...contexteDesEtats(actor, t, t.sense, cat), skill: t.skill?.id }, cat).reduce((s, m) => s + m.value, 0)
+      + conditionModLines(actor, contexteDesEtats(actor, t, t.sense, cat), cat).reduce((s, m) => s + m.value, 0)
     : combatBaseValue(actor, canal.kind, canal.weapon, { cat }) + combatValueModParts(actor, canal.kind, canal.weapon, cat).reduce((s, m) => s + m.value, 0);
 }
 
@@ -327,7 +329,7 @@ export function assertSeparabilite(surLaCible: ModLine[], combine: number, circC
  */
 export function rollLine(declaree: RollLineSpec, cat: Catalogue = catalogueDuProcessus()): RollLineParts {
   const t = declaree.test ?? {};
-  // LDB 40 l.86, l.88
+  // LDB 40 l.83, l.85
   const imposee = declaree.actor && difficulteEnversLesFideles(declaree.actor, t, cat);
   const spec = imposee ? { ...declaree, difficulty: imposee.difficulty } : declaree;
   const dansLaValeur = spec.dansLaValeur ?? [];
@@ -386,4 +388,22 @@ export function rollLine(declaree: RollLineSpec, cat: Catalogue = catalogueDuPro
     ...(compo?.difficultyCombined != null ? { difficultyCombined: compo.difficultyCombined } : {}),
     ...(compo?.difficultyParts ? { difficultyParts: compo.difficultyParts } : {}),
   };
+}
+
+/** Les chances, en pour cent, du Test en attente de la ligne `l`, ses sources d'Avantage et de Désavantage comptées ;
+ *  `null` sans cible, ou le dé tombé. CRB 024 l.50-54 */
+export function chancesDeLaLigne(l: { cible: number | null; jet?: unknown; sources?: readonly LigneDeSource[] }, cat: Catalogue): number | null {
+  if (l.cible === null || l.jet) return null;
+  const policy = getTestPolicy(cat);
+  return Math.round(100 * probabiliteDeReussite((l.sources ?? []).reduce(avecSource, cibleDuTest(l.cible, 'intermediaire', 0, policy)), policy, cat));
+}
+
+/** Ce que lit `chancesDeLaLigne` de l'attaque d'avance `p` : son seuil, ses modificateurs de DR comptés, et ses sources. MyEdO/game#7976 */
+export const ligneDeLApercu = ({ target, modsDR = [], sources }: { target: number; modsDR?: readonly LigneDeDR[]; sources?: readonly LigneDeSource[] }, cat: Catalogue): { cible: number; sources?: readonly LigneDeSource[] } =>
+  ({ cible: seuilDeReussite({ target, drComptes: sommeDesModificateursDR(modsDR) }, undefined, cat), sources });
+
+/** Les chances du Test `l` au détail de la valeur qui le choisit ; rien sans cible. */
+export function detailDesChances(l: Parameters<typeof chancesDeLaLigne>[0], cat: Catalogue): { detail?: string } {
+  const chances = chancesDeLaLigne(l, cat);
+  return chances === null ? {} : { detail: tr('ecran.enScene.chances', { chances }) };
 }

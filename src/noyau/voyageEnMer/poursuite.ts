@@ -21,7 +21,7 @@ import { UNDERCREW_DR, capToSuccesMinime } from '../../engine/crewMorale';
 import type { Combatant } from '../../engine/types';
 import type { CascadeStep } from '../pendings/cascade';
 import type { Get, Set } from '../flowTypes';
-import { composeRollLabel, monoStep, choiceStep, openChoice, testeurDOffice, idDansLaSequence } from '../rollSeam';
+import { composeRollLabel, monoStep, choiceStep, openChoice, testeurPrevu, idDansLaSequence } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { ouvrirLesCritiques, rompreAuTestManque } from '../critiqueDeNavire';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -37,6 +37,7 @@ import { effectiveSeaM } from './perils';
 import { startChaseBoarding } from './abordage';
 import { damageVesselHull } from './coque';
 import type { SeaBoarding } from './etat';
+import { navireIntact } from '../../engine/seaVoyage';
 
 /** La Progression du jour laisse au joueur le choix ouvert par MDG 14 l.63 (« vous POUVEZ effectuer un
  *  Test d'équipage AU LIEU d'un Test de Navigation ») : aucune des deux voies ne se prend en silence.
@@ -71,16 +72,16 @@ export function openSeaHalt(get: Get, set: Set, travelDay: TravelRecapDay): void
 // ── Appliers des Tests d'équipage de VOYAGE (#275 Ronde 2 cran 3 — PILOTE RÉEL,
 //    câblé par `buildSeaDayCascade`/`buildPostProgressionSteps`/`runSeaDay`) ────────────────────
 
-/** MDG 13 l.288-294 ; MDG 14 l.13/92-96 */
+/** MDG 13 l.287-293 ; MDG 14 l.13/92-96 */
 export function affalerConsequence(get: Get, set: Set, step: CascadeStep): { applique: Applique } | undefined {
-  if (!step.result || step.result.success) return;
+  if (!step.result || step.result.success || navireIntact(get().vessel?.modificateurs, get().gameTime)) return;
   return { applique: ouvrirLesCritiques(get, set, { file: [affalerDe(get().catalogue).failCritLocation] }) };
 }
 
-/** Ce que le Test d'équipage de l'étape `step`, manqué, brise à bord (`rompreAuTestManque`). MDG 13 l.727 */
+/** Ce que le Test d'équipage de l'étape `step`, manqué, brise à bord (`rompreAuTestManque`). MDG 13 l.725 */
 export function rompreEnMer(get: Get, set: Set, step: CascadeStep): Applique {
   const coque = get().travelPlan?.vehicle;
-  const applique = coque && step.result && typeof step.meta?.crewTestType === 'string' ? rompreAuTestManque(get, set, coque, step.meta.crewTestType, step.result) : [];
+  const applique = coque && step.result && !navireIntact(get().vessel?.modificateurs, get().gameTime) && typeof step.meta?.crewTestType === 'string' ? rompreAuTestManque(get, set, coque, step.meta.crewTestType, step.result) : [];
   noteSeaLine(get, set, applique);
   return applique;
 }
@@ -91,11 +92,11 @@ export function issueDeCrise(step: CascadeStep): { success: boolean; sl: number;
   return { success: step.result?.success ?? false, sl: step.result?.sl ?? capToSuccesMinime(UNDERCREW_DR), isDouble: estJete(step.result) && isDoubleRoll(step.result.roll) };
 }
 
-/** L'étape du Test de Navigation du navire hostile d'une course-poursuite. MDG 13 l.376 */
+/** L'étape du Test de Navigation du navire hostile d'une course-poursuite. MDG 13 l.375 */
 export const VOILE_ADVERSE = 'mer-voile-du-poursuivant';
 
 /** Le Test de Navigation du navire hostile d'une manche de Poursuite, après celui de l'équipage au DR `drDeLEquipage`.
- *  MDG 13 l.376 */
+ *  MDG 13 l.375 */
 export function voileDuPoursuivantDeLaManche(get: Get, drDeLEquipage: number): BuiltCascadeStep | undefined {
   const crise = get().travelPlan?.sea?.crisis;
   if (crise?.kind !== 'poursuite') return undefined;
@@ -110,7 +111,7 @@ export function voileDuPoursuivantDeLaManche(get: Get, drDeLEquipage: number): B
   }, cat);
 }
 
-/** Une manche de POURSUITE (MDG 13 l.354-370) : le DR net de l'équipage et celui du navire hostile actualisent la
+/** Une manche de POURSUITE (MDG 13 l.353-369) : le DR net de l'équipage et celui du navire hostile actualisent la
  *  Distance. Peut ouvrir l'abordage (« caught », `startChaseBoarding` → `interrupted`), sous le pilote du jour. */
 export function jouerLaMancheDePoursuite(get: Get, set: Set, dr: { equipage: number; poursuivant: number }): EntreeDuJournal[] {
   const c = get().travelPlan?.sea?.crisis;
@@ -127,11 +128,11 @@ export function jouerLaMancheDePoursuite(get: Get, set: Set, dr: { equipage: num
   const outcome = pursuitOutcome(distance, c.escapeAt);
   if (outcome === 'escaped') {
     patchSea(get, set, { crisis: undefined, boarding: undefined });
-    // MDG 13 l.362
+    // MDG 13 l.361
     j.push(entreeDeJalon({ flux: 'poursuite', moment: 'cloture', enMer: true, issue: 'escaped' }));
   } else if (outcome === 'caught') {
     patchSea(get, set, { crisis: undefined });
-    // MDG 13 l.420
+    // MDG 13 l.419
     j.push(entreeDeJalon({ flux: 'poursuite', moment: 'cloture', enMer: true, issue: 'caught' }));
     startChaseBoarding(get, set);
   } else {
@@ -141,14 +142,14 @@ export function jouerLaMancheDePoursuite(get: Get, set: Set, dr: { equipage: num
   return j;
 }
 
-/** Une manche de TOURBILLON (MDG 13 l.514-528) à l'issue `issue` (`issueDeCrise`) : la coque encaisse, l'évasion
+/** Une manche de TOURBILLON (MDG 13 l.512-526) à l'issue `issue` (`issueDeCrise`) : la coque encaisse, l'évasion
  *  progresse. */
 export function jouerLaMancheDeTourbillon(get: Get, set: Set, issue: { success: boolean; sl: number; isDouble: boolean }): EntreeDuJournal[] {
   const plan = get().travelPlan;
   const c = plan?.sea?.crisis;
   if (c?.kind !== 'tourbillon') return [];
   const w = findWhirlpool(c.whirlpoolId, get().catalogue)!;
-  // LDB 12 l.174 ; MDG 13 l.528, l.533-537 ; CRB 076 l.113 ; #6162 (maison)
+  // LDB 12 l.174 ; MDG 13 l.526, l.531-535 ; CRB 076 l.113 ; #6162 (maison)
   const { total, done, echoue } = extendedTestStep(c.progress, { success: issue.success, sl: issue.sl + w.manDR, isDouble: issue.isDouble }, c.need, getTestPolicy(get().catalogue));
   const progress = echoue ? 0 : total;
   const faits = damageVesselHull(get, set, plan!.vehicle!, w.ic, { label: w.label });
@@ -161,7 +162,7 @@ export function jouerLaMancheDeTourbillon(get: Get, set: Set, issue: { success: 
 }
 
 /** Valeur du Test de Navigation du navire hostile `b` à la `competence` de sa propulsion : la meilleure de son chef et de
- *  son équipage, à défaut la donnée `voileSansProfil`. MDG 13 l.17-19, l.376 */
+ *  son équipage, à défaut la donnée `voileSansProfil`. MDG 13 l.17-19, l.375 */
 function navigationDuPoursuivant(b: SeaBoarding, competence: RefDesignee, cat: Catalogue): number {
   const scores = [b.chefRef, b.crewRef].flatMap((id) => (entreeDe('creatures', id, cat)?.skills ?? []).filter((s) => s.id === competence.id).map((s) => s.value));
   return scores.length ? Math.max(...scores) : voileSansProfil(cat);
@@ -177,22 +178,22 @@ export function startSeaPursuit(get: Get, set: Set, b: SeaBoarding): void {
   patchSea(get, set, {
     crisis: { kind: 'poursuite', label: b.label, distance: Math.floor(escapeAt / 2), escapeAt, foeM, foeTest: competence, foeSkill: navigationDuPoursuivant(b, competence, get().catalogue) },
   });
-  // MDG 13 l.362-370
+  // MDG 13 l.361-369
   tell(get, set, [entreeDeJalon({ flux: 'poursuite', moment: 'ouverture', enMer: true, distance: Math.floor(escapeAt / 2), evasion: escapeAt })]);
 }
 
 /** PORTEUR d'une décision de BORD (interpellation pirate, tribut) : celui qui mènerait la manœuvre —
- *  le testeur d'office de la barre (`helmSkill`), à défaut le premier vivant. La porte de choix exige un
+ *  celui que l'équipage propose à la barre (`helmSkill`), à défaut le premier vivant. La porte de choix exige un
  *  porteur : sans lui, aucun siège ne la tient et elle se résout sur place à son `defaultChoice` (`openChoice`). */
 export function seaDecider(get: Get): string {
   const party = get().party;
   const helm = helmSkill(get);
-  return testeurDOffice({ membres: party, sansSoutien: true }, { skill: helm }, 'decideur', get().catalogue)?.actor.id ?? party.find((h) => !h.dead)?.id ?? '';
+  return testeurPrevu({ membres: party, sansSoutien: true }, { skill: helm }, get().catalogue)?.id ?? party.find((h) => !h.dead)?.id ?? '';
 }
 
 /** NAVIRE HOSTILE en vue (op `navireHostile`) : il n'approche que s'il juge le navire de campagne vulnérable —
  *  son effectif atteint `cible-vulnerable-pct` % des âmes à bord, ou il aligne plus de grands canons (valeur
- *  maison) ; sinon il passe son chemin. Rend les lignes. MDG 15 l.142, l.148 */
+ *  maison) ; sinon il passe son chemin. Rend les lignes. MDG 15 l.141, l.147 */
 export function navireHostileEnVue(get: Get, set: Set, coque: Combatant, o: Extract<GameOp, { op: 'navireHostile' }>, label: string): EntreeDuJournal[] {
   const ames = shipboardSouls(get()).total;
   const vulnerable = o.crew.count * 100 >= ames * regle('cible-vulnerable-pct', get().catalogue) || (o.grandsCanons ?? 0) > (coque.postes?.length ?? 0);
@@ -203,7 +204,7 @@ export function navireHostileEnVue(get: Get, set: Set, coque: Combatant, o: Extr
 
 /** Interpellation du navire hostile (A5.3 #327) : séquence d'une SEULE étape de CHOIX — fuir / combattre, et se
  *  soumettre quand il exige de fouiller la cale (`fouille`) ; sa fermeture rend la main à la pile (`reprendreLaPile`). Le pillage
- *  (`pirate-pillage-pct`) et le tribut à Stromfels sont RAW-mués (MDG 15 l.148 décrit l'extorsion sans la
+ *  (`pirate-pillage-pct`) et le tribut à Stromfels sont RAW-mués (MDG 15 l.147 décrit l'extorsion sans la
  *  chiffrer) → paramètre maison + choix joueur. */
 function openPirateHail(get: Get, set: Set, b: SeaBoarding, fouille: boolean): void {
   patchSea(get, set, { boarding: b });
@@ -212,7 +213,7 @@ function openPirateHail(get: Get, set: Set, b: SeaBoarding, fouille: boolean): v
     id: 'merPiratesSommation', kind: 'merPiratesSommation', actorId: seaDecider(get), label: dataLabel(b.label),
     defaultChoice: 'fuir',
     options: [
-      // MDG 13 l.362-370
+      // MDG 13 l.361-369
       { key: 'fuir', label: t('opt.fuir'), detail: t('sv.detailFuir') },
       { key: 'combattre', label: t('opt.combattre'), detail: t('sv.detailCombattre') },
       ...(fouille ? [{ key: 'soumettre', label: t('opt.soumettre'), detail: t('sv.detailSoumettre', { pct: regle('pirate-pillage-pct', get().catalogue) }) }] : []),

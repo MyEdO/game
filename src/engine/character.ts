@@ -25,7 +25,8 @@ import { garanti } from '../lib/garanti';
 import { ecrireLesGrimoires } from './grimoire';
 import { domainesRetenus, retenirLeSort } from './grimoire';
 import { armuresSousLesRegles, recomputeLoadout, ensureDefaultLoadout } from './items/armesDuPorteur';
-import { contexteDeNaissanceDObjet } from './items/naissance';
+import { choisirApparenceDObjet } from './items/apparence';
+import { contexteDeNaissanceDObjet, trappingDuCoeurDuCatalogue } from './items/naissance';
 import { emptyArmour } from './items/charge';
 import { rapprocherDesMutations } from './items/usure';
 import { resoudreLesDotations } from './items/dotations';
@@ -438,7 +439,7 @@ export interface CreateHeroOptions extends ChoixDeCreation {
    *  se pose au héros assemblé (`appliquerLesOptions`). */
   options?: readonly PriseDOption[];
   /** Les points donnés à une Compétence désignée : ceux des Carrières vécues avant celle du héros, ceux d'un Talent tiré abandonné.
-   *  HEPG 20 l.9 ; VDM 03 l.600 */
+   *  HEPG 20 l.9 ; VDM 03 l.598 */
   augmentationsDonnees?: readonly { ref: RefDesignee; n: number }[];
   /** Dotations du Niveau suivant acquises à la création, par rang dans la liste du Niveau, chacune cochée. CRB 013 l.11-15 */
   dotationsDuNiveauSuivant?: readonly number[];
@@ -762,9 +763,13 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
   const horsListes = sortsChoisis.filter((id) => !ouverts.includes(id));
   if (horsListes.length) throw new Error(`Sorts choisis « ${horsListes.join(', ')} » : hors des listes que les Talents du héros ouvrent (LDB 10 l.715 ; LRCC 23 l.37).`);
 
-  // 5) Possessions de Classe et de carrière (LDB 05 l.552, l.572), nées à la Taille du héros (ADE II 02 l.751 ; #4091).
+  // 5) Possessions de Classe et de carrière (LDB 05 l.552, l.572), nées à la Taille du héros (ADE II 02 l.748 ; #4091).
   const porteur = { species: sp.id, career: opts.careerId, size: tailleDuHeros(heroSoFar.talents ?? [], opts.variante, cat), talents: heroSoFar.talents };
   const { items, mentions } = doterLePorteur(opts.dotations, opts.idNeuf, contexteDeNaissanceDObjet(porteur, cat), undefined, cat);
+  for (const item of items) {
+    const forme = opts.apparence?.apparencesObjets?.[item.trappingId ?? ''];
+    if (forme) choisirApparenceDObjet(item, forme.id, trappingDuCoeurDuCatalogue(cat), cat);
+  }
 
   const hero = assemblerLeHeros({
     espece: sp,
@@ -844,7 +849,7 @@ export function tailleDuHeros(talents: readonly { talentId: string }[], variante
  *  de mutation à tirer est refusée. #6127 */
 export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const sp = r.espece;
-  // Trait RACIAL de l'espèce (#572) — Ogre `{id:'ogre'}` (encombrance/consommation ×2, ADE II 02 l.751) : résolu et posé sur `Combatant.traits` (MÊME résolution
+  // Trait RACIAL de l'espèce (#572) — Ogre `{id:'ogre'}` (encombrance/consommation ×2, ADE II 02 l.748) : résolu et posé sur `Combatant.traits` (MÊME résolution
   // que le spawn de créature bestiaire, #513).
   const porteurDeTraits = { id: r.id, indice: indiceSurLeProfil((k) => caracDeProfil({ characteristics: r.characteristics, talents: r.talents }, k, cat), cat) };
   const refusDuDe = (): never => { throw new Error(`Héros « ${r.id} » : une fourchette ou une Cible de mutation resterait à tirer.`); };
@@ -899,7 +904,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
     ...(r.apparence ? { appearance: { ...r.apparence, species: especeDApparence(sp.id) } } : {}),
   };
 
-  // Blessures du profil (LDB 05 l.1001), effets d'acquisition des Talents (`appliquerAcquisitions`), puis
+  // Blessures du profil (LDB 05 l.1000), effets d'acquisition des Talents (`appliquerAcquisitions`), puis
   // Chance et Détermination.
   const hero: Combatant = { ...sansBlessures, wounds: blessuresPosees(sansBlessures, undefined, undefined, cat) };
   appliquerAcquisitions(hero, cat);

@@ -44,6 +44,7 @@ import { porteurParId } from './monde/combatants';
 import { paresseux } from '../lib/paresseux';
 import { garanti } from '../lib/garanti';
 import { fluxDAttaque } from './combat/jetDAttaque';
+import { eprouverAvantLeDe, mobileDuDe } from './combat/tourPilote';
 import { fluxDIncantation } from './combat/jetDIncantation';
 import { attaqueDeLEtape, etapeDAttaqueCourante } from './etapeDAttaque';
 import { etapeDIncantationCourante, incantationDeLEtape } from './etapeDIncantation';
@@ -118,7 +119,7 @@ function rejeterLeJetFige(s: Partial<CatalogueDeLaPartie>, st: Pick<CascadeStep,
   const cat = catalogueDu(s);
   const aT = rejeter({ porteur, teste }, opp.aT, cat);
   const selonLeJeteur = opp.selonLeJeteur && Object.fromEntries(Object.entries(opp.selonLeJeteur).map(([jeteur, t]) =>
-    [jeteur, relireContre({ ...t, roll: aT.roll, deNaturel: aT.deNaturel }, cibleDe({ ...t, drDAvantage: undefined }), t.base ?? t.target, cat)]));
+    [jeteur, relireContre({ ...t, roll: aT.roll, deNaturel: aT.deNaturel }, cibleDe(t), t.base ?? t.target, cat)]));
   const meta = { ...st.meta, opposed: { ...opp, aT, ...(selonLeJeteur ? { selonLeJeteur } : {}) } };
   const face = stepOpposedFreeze({ meta })!;
   return { meta, relire: (r, target, base) => opposedCascadeRoll(hydrateTR({ ...r, base }), face, target, base) };
@@ -220,13 +221,16 @@ function refusDuGesteDeJet(verbe: RollVerb, flux: unknown, pid: unknown): Raison
 }
 
 /** Joue `corps`, qui clôt la fenêtre de `h`, puis l'issue des Tests qu'elle portait (`issuesDesTests`) ; une fenêtre
- *  qui porte encore ses jets les garde pour sa prochaine clôture. MSRC 16 l.152 ; LDB 17 l.81 */
+ *  qui porte encore ses jets les garde pour sa prochaine clôture. MSRC 16 l.146 ; LDB 17 l.81 */
 export function cloreLesJets(h: RollFlowHandlers, get: Get, set: Set, corps: () => void): void {
   const issues = h.issuesDesTests(get);
   const avant = comptePorteursDeSuite(get());
   corps();
   if (issues.length && !h.issuesDesTests(get).length) cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, issues);
 }
+
+/** Les verbes qui font tomber le premier dé d'une étape, ou en tiennent lieu. LDB 17 l.68 */
+const VERBES_QUI_JETTENT: ReadonlySet<RollVerb> = new Set<RollVerb>(['lancer', 'forcerLaReussite', 'imposerLeResultat']);
 
 /** Les verbes de jet du noyau sur `get`/`set` : chacun refuse, et le dit, le geste que son flux n'accepte pas
  *  (`refusDuGesteDeJet`), sinon joue le handler de son flux (`FLOWS`) ; la clôture joue le corps de son flux
@@ -235,7 +239,10 @@ export function creerVerbesDeJet(get: Get, set: Set, clotures: CloturesDuJet): V
   const jouer = (verbe: RollVerb, flux: unknown, pid: unknown, geste: (h: RollFlowHandlers, f: FlowKey, rangee: string | undefined) => void): void => {
     const refus = refusDuGesteDeJet(verbe, flux, pid);
     if (refus) { refuserGeste(get, set, refus); return; }
-    geste(FLOWS[flux as FlowKey], flux as FlowKey, pid as string | undefined);
+    const h = FLOWS[flux as FlowKey], rangee = pid as string | undefined;
+    const mobile = flux === 'cascade' && VERBES_QUI_JETTENT.has(verbe) ? mobileDuDe(get, rangee) : undefined;
+    if (mobile && !h.fermetures(get, rangee)[verbe] && eprouverAvantLeDe(get, set, mobile)) return; // LDB 21 l.27
+    geste(h, flux as FlowKey, rangee);
   };
   const simple = (verbe: Exclude<RollVerb, 'lancer' | 'imposerLeResultat' | 'deciderLIssue' | 'forcerLaReussite' | 'annuler' | 'valider'>) =>
     (flux: FlowKey, pid?: string) => jouer(verbe, flux, pid, (h, _f, rangee) => h[verbe](get, set, rangee));
@@ -627,7 +634,7 @@ function refusDuReglage(s: Jeu, flux: unknown, reglage: unknown, pid: unknown): 
 export function fermetureDuReglage(get: Get<Jeu>, flux: FluxRegle, reglage: ReglageDuJet, pid?: string): FermetureDuJet | null {
   const declaration = garanti(declarationDuReglageNomme(flux, reglage), `${flux}.${reglage}`, 'réglage déclaré');
   const jugee = declaration.phase === 'horsDuJet' ? undefined : pid;
-  return fermetureDeLaPhase(declaration.phase, FLOWS[flux].fermetures(get, jugee).lancer) ?? declaration.offre?.(get()) ?? null;
+  return fermetureDeLaPhase(declaration.phase, FLOWS[flux].fermetures(get, jugee).lancer) ?? declaration.offre?.(get(), pid) ?? null;
 }
 
 /** Le verbe qui règle un jet sur `get`/`set` : il refuse, et le dit, le réglage que son flux ne déclare pas

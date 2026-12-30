@@ -6,8 +6,8 @@ import type { CargoLot } from '../../engine/cargo';
 import { piecesDeLaReparation, blessuresPayeesParLesPieces } from '../../engine/shipBuild';
 import type { Tirage } from '../../engine/dice';
 import { RULE_REF } from '../../engine/ruleRefs';
-import { peutTenter } from '../../engine/skills';
-import type { VoieDuTest } from '../../engine/skills';
+import { peutTenter, refusPersonneNePeutTenter } from '../../engine/skills';
+import type { TestDesigne, VoieDuTest } from '../../engine/skills';
 import { consommerLaCapacite, encDeLaCapacite } from '../../engine/items/usure';
 import { reparationMaritime } from '../../engine/seaNavigation';
 import { shipHasNavalTrait, vesselNavalTraits } from '../../engine/navalTraits';
@@ -26,17 +26,22 @@ import { garanti } from '../../lib/garanti';
 import { appliquerAuNavire } from '../navireOps';
 import type { PlayerText } from '../../i18n/playerText';
 import type { GenreDEtape } from '../tablesPosees';
-import type { SourceDuFait } from '../../engine/journal';
+import type { RaisonDuRefus, SourceDuFait } from '../../engine/journal';
+import { nomDe } from '../../engine/nom';
+import { sertLeMetier } from '../../engine/items/gabarit';
+import { refCouvre, type RefDesignee } from '../../data/schemas/grammaire/ref';
+import { designeGaranti } from '../ligneDeJet';
+import { equipageApte } from '../monde/combatants';
 import type { Applique } from '../../engine/faits';
 import { blessuresDeCoqueARestaurer } from './croisiere';
 import { leverLaReparationTemporaire } from './reparationTemporaire';
 
 /** Le lot de cale `l` est-il des pièces détachées de navire : sa marchandise déclare `shipParts`.
- *  MDG 15 l.418, l.434 ; MDG 14 l.283 */
+ *  MDG 15 l.417, l.433 ; MDG 14 l.283 */
 const lotDePieces = (lot: CargoLot, cat: Catalogue): boolean => findCargoById(lot.cargoId, cat)?.shipParts === true;
 
 /** Enc de pièces détachées de navire du groupe : en cale (`CargoLot.enc`) et sur les héros (`shipParts`).
- *  MDG 14 l.283 ; MDG 15 l.418, l.434 */
+ *  MDG 14 l.283 ; MDG 15 l.417, l.433 */
 export function encDePiecesDetachees(
   vessel: Pick<CampaignVessel, 'cargo'>, party: readonly Combatant[], cat: Catalogue = catalogueDuProcessus(),
 ): number {
@@ -44,7 +49,7 @@ export function encDePiecesDetachees(
 }
 
 /** Débite `enc` Enc de pièces détachées, la cale d'abord, puis les héros (`consommerLaCapacite`) ; rend le navire, le groupe
- *  et le fait de ce que chaque héros perd, sous `source`, ou `null` si le groupe ne les a pas. MDG 15 l.306 */
+ *  et le fait de ce que chaque héros perd, sous `source`, ou `null` si le groupe ne les a pas. MDG 15 l.305 */
 export function debiterPiecesDetachees(
   vessel: CampaignVessel, party: readonly Combatant[], enc: number, source: SourceDuFait, cat: Catalogue = catalogueDuProcessus(),
 ): { vessel: CampaignVessel; party: Combatant[]; faits: Applique } | null {
@@ -64,7 +69,7 @@ export function debiterPiecesDetachees(
 }
 
 /** Blessures que la réparation par le groupe peut restaurer à `vessel` : au plus les manquantes et ce que paient les
- *  pièces détachées du groupe (`encDePiecesDetachees`). MDG 15 l.306 ; MDG 12 l.297 */
+ *  pièces détachées du groupe (`encDePiecesDetachees`). MDG 15 l.305 ; MDG 12 l.295 */
 export function plafondDeLaReparationDuGroupe(vessel: CampaignVessel, party: readonly Combatant[], cat: Catalogue): number {
   const lissage = shipHasNavalTrait(vesselNavalTraits(vessel, cat), 'lissage');
   return Math.min(blessuresDeCoqueARestaurer(vessel, cat).missing, blessuresPayeesParLesPieces(encDePiecesDetachees(vessel, party, cat), lissage, cat));
@@ -72,7 +77,7 @@ export function plafondDeLaReparationDuGroupe(vessel: CampaignVessel, party: rea
 
 export const CONSTRUCTION_DE_BATEAUX = 'construction-de-bateaux';
 
-/** Les Tests de Métier au choix de qui répare un bateau, de fleuve ou de mer. LDB 12 l.187-200 ; MDG 13 l.641 ; MSRC 7 l.109 */
+/** Les Tests de Métier au choix de qui répare un bateau, de fleuve ou de mer. LDB 12 l.187-200 ; MDG 13 l.639 ; MSRC 7 l.109 */
 export function voiesDuConstructeur(fluvial: boolean, cat: Catalogue): VoieDuTest[] {
   const malus = fluvial ? navigationFluviale(cat).permanentRepairCarpenterPenalty : reparationMaritime(cat).charpentierMalus;
   return [
@@ -84,11 +89,31 @@ export function voiesDuConstructeur(fluvial: boolean, cat: Catalogue): VoieDuTes
   ];
 }
 
+/** Le Métier : le seul Test de réparation qui veut des outils, et que l'équipage remplace à perte. MDG 13 l.690 ; MDG 14 l.120 */
+export const METIER: RefDesignee = { id: 'metier' };
+
+/** `c` sait-il le Test `test`, avec ses outils quand c'est un Métier ? MDG 13 l.690 */
+export const repare = (c: Combatant, test: Pick<TestDesigne, 'skill' | 'characteristic'>, cat: Catalogue): boolean => {
+  const { skill } = test;
+  return peutTenter(c, test, cat) && (!skill || !refCouvre(METIER, skill) || (c.items ?? []).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'outils', skill, cat)));
+};
+
+/** Les membres du groupe `party` qui portent les outils du Métier de `test` et peuvent le tenter. EER 014 l.115 ; DPG 28 l.25 ; EW 19 l.135 */
+export const reparateurs = (party: readonly Combatant[], test: Pick<TestDesigne, 'skill' | 'characteristic'>, cat: Catalogue): Combatant[] =>
+  equipageApte(party).filter((h) => repare(h, test, cat));
+
+/** Pourquoi nul du groupe `party` ne répare par `test` : ses outils manquent, ou nul ne le sait. EER 014 l.115 */
+export function refusDuReparateur(party: readonly Combatant[], test: Pick<TestDesigne, 'skill' | 'characteristic'>, cat: Catalogue): RaisonDuRefus | undefined {
+  if (reparateurs(party, test, cat).length) return undefined;
+  const savant = equipageApte(party).find((h) => peutTenter(h, test, cat));
+  return savant && test.skill ? { motif: 'sansOutils', qui: nomDe(savant), metier: { ...test.skill } } : refusPersonneNePeutTenter(designeGaranti(test, 'refusDuReparateur'));
+}
+
 /** Le groupe qui répare par l'un des Tests `voies` ; `null` : personne ne peut le tenter. */
 export const reparateurParmi = (party: readonly Combatant[], voies: VoieDuTest[], cat: Catalogue): ReparationDuGroupe | null =>
   (party.some((h) => voies.some((v) => peutTenter(h, { ...v.test, contexte: 'reparation' }, cat))) ? { groupe: { membres: party }, test: voies } : null);
 
-/** Le groupe qui répare un navire de mer. MDG 13 l.641 */
+/** Le groupe qui répare un navire de mer. MDG 13 l.639 */
 export const reparateurDuGroupe = (party: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): ReparationDuGroupe | null =>
   reparateurParmi(party, voiesDuConstructeur(false, cat), cat);
 
@@ -112,7 +137,7 @@ export function etapeDeReparation(
 
 type DeDeReparation = { kind: GenreDEtape; tirage: Tirage; mod?: number };
 
-/** MDG 13 l.643 ; MSRC 7 l.111 ; EDOC 07 l.353 */
+/** MDG 13 l.641 ; MSRC 7 l.111 ; EDOC 07 l.353 */
 export function desDeReparation(
   step: CascadeStep, duree?: DeDeReparation, degats?: DeDeReparation & { label: PlayerText },
 ): BuiltCascadeStep[] {
@@ -129,7 +154,7 @@ export function desDeReparation(
  *  groupe (`encDePiecesDetachees`), qu'elle consomme, la cale d'abord, puis les héros dans l'ordre du groupe ; la
  *  réparation temporaire est levée, les Critiques restent. Rend les faits des pièces prises aux héros, des Blessures
  *  restaurées et de la levée.
- *  MDG 13 l.641-643 ; MDG 15 l.306, l.418 ; MDG 12 l.297 */
+ *  MDG 13 l.639-641 ; MDG 15 l.305, l.417 ; MDG 12 l.295 */
 export function reparerLaCoqueParLeGroupe(get: Get, set: Set, tirees: number): Applique {
   const vessel = garanti(get().vessel, 'navire', 'navire réparé au chantier');
   const cat = get().catalogue;

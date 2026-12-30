@@ -63,6 +63,8 @@ import {
   relierDAvantLeCoup,
   severiteDuCritique,
   suspendreLeCritique,
+  coupDeLAmorti,
+  avecLaTouche,
 } from './critique';
 import { type FenetreDuCoup, confierAuCoup, coupRetenu, livrerLesEffets, remplacerLaFenetre, retenirLesEffets, sousLeCoup } from './effetsDuCoup';
 import { MAIN_RENDUE, type SignalDeSuite, jouerFlowEntier } from '../effets/marche';
@@ -202,7 +204,7 @@ export function infligerLeCritiqueSansTouche(
   const compte = compteDuCritiqueSansTouche(victim, cause, cat);
   const [entree] = compte.critiques;
   if (!entree) return;
-  // CRB 070 l.15 ; MDG 13 l.571 ; AA 10 l.105
+  // CRB 070 l.15 ; MDG 13 l.569 ; AA 10 l.105
   if (compte.relance && !tiree) {
     suspendreLeCritique(set, pousserLaNouvelleLocalisation(get, set, victim, 'localisationDuCritiqueSansTouche', { critiqueSansTouche: sec }), victim.id, avantLeCoup);
     return MAIN_RENDUE;
@@ -340,11 +342,14 @@ export function jouerLesEffetsEnAttente(get: Get, set: SetFn, p: FenetreDuCoup, 
 }
 
 /** Le coup de `suite`, réduit à 0 Dégât en `amorti`, RÉ-ENTRE sans prise à son site d'origine, puis touche `cible` au même jet, par la
- *  touche sans jet propre, qu'aucun modificateur ne renvoie ; sans `cible`, il se perd. VDM 11 l.288 */
+ *  touche sans jet propre, qu'aucun Test n'amortit plus (`amortiParTest`) ; sans `cible`, il se perd. VDM 11 l.288 */
 export function renvoyerLeCoup(get: Get, set: SetFn, { suite, amorti }: Pick<RenvoiDuCoup, 'suite' | 'amorti'>, assaillant: Combatant, cible: Combatant | undefined): EntreeDuJournal[] {
-  const touche = cible && toucheDuMemeJet(get(), { mode: 'melee', weapon: suite.weapon, res: suite.res }, assaillant, cible);
+  const touche = cible && toucheDuMemeJet(get(), { mode: 'melee', ...coupDeLAmorti(suite) }, assaillant, cible);
   const res: AttackResult = { ...amorti, sansPrise: 'renvoi', advantageTo: null, incidents: [...(amorti.incidents ?? []), { genre: 'renvoi', ...(cible ? { sur: nomDe(cible) } : {}) }] };
-  return [...reprendreApresSauvegarde(get, set, { ...suite, res }, {}), ...(cible && touche ? encaisserLaToucheSansJet(get, set, touche, [], cible) ?? [] : [])];
+  return [
+    ...reprendreApresSauvegarde(get, set, avecLaTouche(suite, res), {}),
+    ...(cible && touche?.mode === 'melee' ? encaisserLaToucheSansJet(get, set, { ...touche, res: { ...touche.res, amortiParTest: true as const } }, undefined, cible) ?? [] : []),
+  ];
 }
 
 /** RÉ-ENTRE dans le site qu'une fenêtre de la cible (sauvegarde, Destin avant les Dégâts, absorption) avait suspendu, avec sa

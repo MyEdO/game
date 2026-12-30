@@ -6,7 +6,9 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { COND, hasCondition } from '../engine/conditions';
 import type { AttackResult } from '../engine/combat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { revelerLObjet } from '../engine/items/connaissance';
 import { itemFromTrappingById } from '../engine/items/gabarit';
+import { objetInconnu } from '../engine/items/objetInconnu.testkit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
@@ -85,8 +87,8 @@ const jouerA = (de: number) => {
 };
 
 const A_PEINE = 'magie-a-peine-liee';
-/** Un objet au mot de commande que personne n'a identifié. ADE II 04 l.161 */
-const ENDORMIE: Partial<ItemInstance> = { identified: false, qualities: [{ id: A_PEINE }, { id: 'mot-de-commande' }] };
+/** L'objet `id`, au mot de commande, que personne n'a identifié. ADE II 04 l.161 */
+const endormi = (id: string): ItemInstance => objetInconnu(porte(id, 'o', A_PEINE, { qualities: [{ id: A_PEINE }, { id: 'mot-de-commande' }] }), banc.getState().catalogue);
 
 describe('un objet dont on dépense l’usage', () => {
   it.each(['vents-etroitement-lies', 'magie-faiblement-liee', A_PEINE])('« %s » sans la Compétence : une Imparfaite Mineure à chaque usage payé, sans Test', (id) => {
@@ -126,7 +128,7 @@ describe('un objet dont on dépense l’usage', () => {
     }
   });
   it('rien quand la magie de l’objet dort', () => {
-    enScene(heros([porte(OUTIL, 'o', A_PEINE, ENDORMIE)]));
+    enScene(heros([endormi(OUTIL)]));
     user();
     expect([acteur('h').wounds.current, tables()], 'l’usage se paie et rien d’autre').toEqual([31, []]);
   });
@@ -168,7 +170,7 @@ describe('une arme et une protection, une fois par combat', () => {
   /** Le geste `geste` joué deux fois : les tables que chacun ouvre. */
   const deuxFois = (geste: () => void) => [1, 2].map(() => { geste(); return fermerEtLire(); });
   const fermerEtLire = () => { const t = tables(); fermer(); return t; };
-  const arme = (champs?: Partial<ItemInstance>) => porte('epee', 'o', A_PEINE, champs);
+  const arme = () => porte('epee', 'o', A_PEINE);
 
   it('l’arme : à sa première attaque, touchée ou non, et de nouveau au combat suivant', () => {
     enCombat(heros([arme()]));
@@ -205,10 +207,10 @@ describe('une arme et une protection, une fois par combat', () => {
     expect(deuxFois(encaisser)).toEqual([[coeur === '4e' ? 'miscast-mineure' : 'miscast-mineure-crb'], []]);
   });
   it('rien tant que la magie dort, et son éveil lui laisse son usage du combat', () => {
-    enCombat(heros([arme(ENDORMIE)]));
+    enCombat(heros([endormi('epee')]));
     expect(deuxFois(attaquer)).toEqual([[], []]);
     const c = acteur('h');
-    banc.setState({ battle: { ...banc.getState().battle!, combatants: [{ ...c, items: c.items!.map(({ identified: _, ...it }) => it) }, acteur('e')] } });
+    banc.setState({ battle: { ...banc.getState().battle!, combatants: [{ ...c, items: c.items!.map((it) => { const su = structuredClone(it); revelerLObjet(su); return su; }) }, acteur('e')] } });
     expect(deuxFois(attaquer)).toEqual([['miscast-mineure'], []]);
   });
 });

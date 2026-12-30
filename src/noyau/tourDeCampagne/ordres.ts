@@ -5,8 +5,19 @@ import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { RaisonDuRefus } from '../../engine/journal';
 import type { WorldMap, MapRoute } from '../worldMap';
 import { noeudDe } from '../../engine/factions';
-import { compagnieParId } from '../compagnies';
-import { arcsDesRoutes, distancesDepuis, enVille, lieuDuGroupe, otherEnd, placeById, routesCliquables, routesConnues, estHabite } from '../worldMap';
+import { compagnieParId, effectifDeLaCompagnie } from '../compagnies';
+import {
+  arcsDesRoutes,
+  distancesDepuis,
+  enVille,
+  lieuDuGroupe,
+  otherEnd,
+  placeById,
+  routeEnMer,
+  routesCliquables,
+  routesConnues,
+  estHabite,
+} from '../worldMap';
 import { retenueAuTravail, travailOffert } from '../travailDesCompagnies';
 import { conditionCtxDe } from '../bourseFlow';
 import { maxHoursPerDay } from '../travelFlow';
@@ -16,6 +27,7 @@ import { refusDAcces } from '../../engine/flowCore';
 import { garanti } from '../../lib/garanti';
 import { surfaceTientLaMain } from '../modalArbiter';
 import { catalogueDu } from '../../engine/catalogueDu';
+import { surFichesFigees } from '../../engine/fichesFigees';
 import { peutRejoindreSonLieu } from '../garde';
 import { APPROCHES, refusDApprocher, seApproche } from '../approches';
 import type { Approche } from '../approches';
@@ -23,7 +35,6 @@ import { accueille, campDe, lieuxAPortee, seParcourt } from '../camps';
 import { peutAssaillir } from '../placeAssiegee';
 import { refusSansPisteur, seSuit } from '../pistage';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { procedureDeLaVoie } from '../../engine/coque';
 import type { OrdreDeCampagne, TrajetDuTour } from './etat';
 import type { OrdreDuCamp } from './marche';
 import { cheminVers } from './conduite';
@@ -69,10 +80,10 @@ export type MarcheDuTour = Omit<TrajetDuTour, keyof EtatDEtape | 'faitDuDepart'>
 
 /** Le trajet qu'ouvre la marche ordonnée `marche` de la compagnie `id` (`marcheOrdonnee`) : au début du tour, à
  *  l'heure qu'il est pour le groupe, qui a pu vivre une part du tour où il se tenait. PUR. MyEdO/game#7827 */
-export function marcheDuTour(s: Jeu, id: IdDeCompagnie, { route, depuis, vers, mode, piste, devis: { plan, hours: H } }: MarcheOrdonnee): MarcheDuTour {
+export function marcheDuTour(s: Jeu, id: IdDeCompagnie, { route, depuis, vers, mode, piste, devis: { plan, hours: H, contourne } }: MarcheOrdonnee): MarcheDuTour {
   const depart = id === s.compagnieDuGroupe ? s.gameTime : s.tourDeCampagne!.debut;
   const heures = garanti(plan, route.id, 'plan du trajet ordonné').travelMinutes / 60;
-  return { route: route.id, mode, depuis, vers, depart, heures, H, arrivee: depart + minuteDeMarche(heures, H), aConfronterDepuis: depart, tranchesJugees: 0, ...(piste ? { piste } : {}) };
+  return { route: route.id, mode, depuis, vers, depart, heures, H, arrivee: depart + minuteDeMarche(heures, H), aConfronterDepuis: depart, tranchesJugees: 0, ...(contourne ? { contourne } : {}), ...(piste ? { piste } : {}) };
 }
 
 /** Les marches du tour de `s` : chaque trajet en cours, et, le tour non révélé, celle de chaque ordre donné (`marcheDuTour`). PUR. */
@@ -89,7 +100,7 @@ export function marchesAnnoncees(s: Jeu): Record<IdDeCompagnie, MarcheDuTour | u
 /** La route `route` se guette-t-elle : une route de terre, hors d'une ville (`enVille`). Valeur maison du tour. PUR.
  *  DSLF 099 l.7 */
 export const seGuette = (s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute): boolean =>
-  procedureDeLaVoie(route.voie?.id, catalogueDu(s)) !== 'mer' && !!route.modes?.some((m) => m === 'pied') && !enVille(s.worldMap, { route: route.id }, catalogueDu(s));
+  !routeEnMer(route, catalogueDu(s)) && !!route.modes?.some((m) => m === 'pied') && !enVille(s.worldMap, { route: route.id }, catalogueDu(s));
 
 type OrdreDApproche = Extract<OrdreDeCampagne, { verbe: Approche }>;
 export const estUneApproche = (ordre: OrdreDeCampagne): ordre is OrdreDApproche => (APPROCHES as readonly string[]).includes(ordre.verbe);
@@ -148,7 +159,10 @@ export const allureRefusee = (heures: number, carte: WorldMap | null): boolean =
  *  qu'elle est retenue au travail (`retenueAuTravail`), guet d'une vaincue (`Compagnie.vaincue`), approche déjà
  *  tentée ou sans éclaireur (`refusDApprocher`), piste sans pisteur (`refusSansPisteur`), allure refusée (`allureRefusee`), marche refusée par une route connue de son lieu (`routesCliquables`, son accès réservé d'abord, puis
  *  `refusDeLaMarche`, passage compris), sortie refusée par le premier pas vers son lieu (`refusDeSortir`), ou ordre hors de l'offre (`ordresPossibles`) ; `null` : l'ordre est donné. PUR. MyEdO/game#7147 */
-export function refusDOrdonner(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne): RaisonDuRefus | null {
+export const refusDOrdonner = (s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne): RaisonDuRefus | null =>
+  surFichesFigees(effectifDeLaCompagnie(s, compagnie), () => jugerLOrdre(s, compagnie, ordre));
+
+function jugerLOrdre(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne): RaisonDuRefus | null {
   const sansTour = refusSansTour(s);
   if (sansTour) return sansTour;
   if (s.battle) return { motif: 'tourApresLeCombat' };

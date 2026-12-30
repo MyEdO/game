@@ -12,13 +12,13 @@ import { distancesDeMarcheVers, manhattan, Pt, tileKey, tileFromKey, type Distan
 import { distanceEntre } from '../../../engine/grid';
 import { corpsDe, distanceAuSol, distanceDeContact } from '../footprint';
 import { occupants } from '../combatGeometry';
-import { sourcesDeMonture } from '../../mount';
+import { mountedAttackMods, sourcesDeMonture } from '../../mount';
 import { surnombreDeLAttaque } from '../../combat/surnombre';
 import { foyersDeLaCoque, gestesDExtinction, intensiteDuFoyer } from '../../../engine/feuDeCoque';
 import { shipOfCrew } from '../shipPostes';
 import type { TrappingResolver } from '../../../data/schemas/trappings.types';
 import { expectedDamage } from '../aiSpellValue';
-import { finite, type OptionsDeLaFrappe } from '../chanceDeToucher';
+import { blessuresDeLIncident, finite, type OptionsDeLaFrappe } from '../chanceDeToucher';
 import { findTrappingById } from '../../../data';
 import { inattaquable } from '../../../engine/conditions';
 import { detourneDe, reachTiles } from '../../../engine/engagement';
@@ -62,12 +62,14 @@ export const couvertureDeLaZdE = (scene: Scene, forme: FormeDeZdE, origine: Pt, 
 };
 /** La clé de case du point `p`. */
 export const cleCase = (p: Pt): string => tileKey(p.x, p.y, p.z ?? 0);
-/** La marche `env` qui contourne `portes` : qui en traverse une n'est plus là où il allait. TOS 28 l.31 */
-export const autourDesPortes = (scene: Scene, env: MoveEnv, portes: readonly PorteMagique[]): MoveEnv => (!portes.length ? env : {
+/** La marche `env` qui contourne `zones`. */
+export const autourDesZones = (scene: Scene, env: MoveEnv, zones: readonly BattleZone[]): MoveEnv => (!zones.length ? env : {
   ...env,
-  blocked: new Set([...env.blocked, ...portes.flatMap(({ entree }) => entree.tiles.map(cleCase))]),
-  corps: [...env.corps ?? [], ...portes.flatMap(({ entree }) => entree.tiles.flatMap((p) => (p.forme?.kind === 'disque' ? [{ p, rayonM: p.forme.rayon * sceneMetresPerTile(scene) }] : [])))],
+  blocked: new Set([...env.blocked, ...zones.flatMap(({ tiles }) => tiles.map(cleCase))]),
+  corps: [...env.corps ?? [], ...zones.flatMap(({ tiles }) => tiles.flatMap((p) => (p.forme?.kind === 'disque' ? [{ p, rayonM: p.forme.rayon * sceneMetresPerTile(scene) }] : [])))],
 });
+/** Celle qui contourne `portes` : qui en traverse une n'est plus là où il allait. TOS 28 l.31 */
+export const autourDesPortes = (scene: Scene, env: MoveEnv, portes: readonly PorteMagique[]): MoveEnv => autourDesZones(scene, env, portes.map(({ entree }) => entree));
 /** Distances de marche aux `buts` (`distancesDeMarcheVers`) d'un combattant qui franchit aussi une arête par son geste
  *  (`franchissementsDeLaScene`) ou un gouffre d'un saut (`sauts`), au plus un, compté du Mouvement qu'il coûte, et autant de
  *  `portes` magiques que sa route en demande ; `auSortir` : ce qui lui reste, une porte traversée. */
@@ -99,7 +101,7 @@ export function routeAvecFranchissements(scene: Scene, buts: readonly Pt[], env:
 }
 /** Le vivier de cibles de l'ennemi, sans ceux qu'aucune attaque ne peut viser (`inattaquable`) ni ceux qu'il n'aperçoit pas (`apercoit`) : les héros, puis les combattants que vise sa pulsion (`ciblesDePulsion`), sans
  *  doublon ni combattant dont il est détourné (`detourneDe`). SEULE lecture du vivier : tout choix ou jugement
- *  d'une cible de l'IA part de là. #3045 ; LDB 09 l.219 ; RM 48 l.257-259 ; VDM 09 l.434 */
+ *  d'une cible de l'IA part de là. #3045 ; LDB 09 l.219 ; RM 48 l.257-259 ; VDM 09 l.433 */
 export function adversairesDe(input: Pick<EnemyTurnInput, 'enemy' | 'heroes' | 'ciblesDePulsion' | 'combatants' | 'catalogue'>): Combatant[] {
   return [...input.heroes, ...(input.ciblesDePulsion ?? []).filter((c) => c.pos && !input.heroes.some((h) => h.id === c.id))]
     .filter((c) => !detourneDe(input.enemy, c, input.combatants ?? input.heroes, input.catalogue) && !inattaquable(c, input.catalogue) && apercoit(input.enemy, c, input.catalogue, 'adversaire'));
@@ -111,7 +113,7 @@ export function combattantsDeLaDecision(input: EnemyTurnInput): readonly Combata
 }
 /** Les Rounds de feu dont la pilote laisse la marge à sa coque avant de lâcher les armes. */
 const ROUNDS_DE_FEU_TENUS = 3;
-/** La coque qui porte `c` brûle-t-elle plus vite qu'elle ne le supporte, `c` ayant de quoi l'éteindre ? MDG 13 l.588 ;
+/** La coque qui porte `c` brûle-t-elle plus vite qu'elle ne le supporte, `c` ayant de quoi l'éteindre ? MDG 13 l.586 ;
  *  EER 014 l.68, l.79 */
 export function coqueQuiSePerd(combattants: Combatant[], c: Combatant, cat: Catalogue): boolean {
   const coque = shipOfCrew(combattants, c.id);
@@ -126,18 +128,22 @@ interface ContexteDeLaFrappe {
   resolveTrapping: TrappingResolver;
 }
 /** Les modificateurs que lit l'estimation de la frappe de `attaquant` sur `cible` : au tir à `tir.dist` cases, sinon
- *  en mêlée, Surnombre compris (LDB 14 l.110) ; ce que sa monture donne à l'attaquant (CRB 032 l.55). */
-export function optionsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, tir?: { dist: number }, cat: Catalogue = catalogueDuProcessus()): OptionsDeLaFrappe {
+ *  en mêlée, Surnombre compris (LDB 14 l.110) ; ce que sa monture donne à l'attaquant (CRB 032 l.55), et d'attaquer porté ou
+ *  de viser qui l'est (`mountedAttackMods`). */
+export function optionsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, arme: Weapon, tir?: { dist: number }, cat: Catalogue = catalogueDuProcessus()): OptionsDeLaFrappe {
   const monture = sourcesDeMonture(ctx.combattants, attaquant);
-  if (tir) return { kind: 'distance', monture, distanceTiles: tir.dist, metresPerTile: sceneMetresPerTile(ctx.scene), resolveTrapping: ctx.resolveTrapping };
+  const porte = mountedAttackMods({ combatants: [...ctx.combattants] }, attaquant, cible, arme, cat);
+  if (tir) return { kind: 'distance', monture, env: porte, distanceTiles: tir.dist, metresPerTile: sceneMetresPerTile(ctx.scene), resolveTrapping: ctx.resolveTrapping };
   const mod = surnombreDeLAttaque(ctx.scene, ctx.combattants, attaquant, cible, cat);
-  return { kind: 'melee', monture, env: mod ? [mod] : undefined };
+  return { kind: 'melee', monture, env: mod ? [mod, ...porte] : porte };
 }
 /** Les Blessures espérées de la frappe d'`arme` de `attaquant` sur `cible` (`expectedDamage`, `optionsDeLaFrappe`).
  *  L'estimation de la frappe que porte l'IA, à sa décision, à sa Frénésie et à la 2ᵉ frappe que joue la machine ;
- *  `gratuite` : celle d'une attaque gratuite ou supplémentaire ; `nue` : sans ses effets à la touche. */
+ *  `gratuite` : celle d'une attaque gratuite ou supplémentaire ; `nue` : sans ses effets à la touche. Un tir en retranche ce
+ *  que ses Incidents coûtent au tireur (`blessuresDeLIncident`). LDB 14 l.34 */
 export function degatsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, arme: Weapon, tir?: { dist: number }, cat: Catalogue = catalogueDuProcessus(), gratuite?: true, nue?: true): number {
-  return finite(expectedDamage(attaquant, cible, arme, { ...optionsDeLaFrappe(ctx, attaquant, cible, tir, cat), gratuite, nue }, cat), 0);
+  const options = { ...optionsDeLaFrappe(ctx, attaquant, cible, arme, tir, cat), gratuite, nue };
+  return finite(expectedDamage(attaquant, cible, arme, options, cat), 0) - blessuresDeLIncident(attaquant, cible, arme, options, cat);
 }
 /** Les Blessures espérées de la frappe que porte `action` (mêlée, tir), l'attaquant posé en `depuis` (sa case à
  *  défaut), à l'arme de la décision (`weaponUid`, sinon la première de mêlée ou de tir) ; 0 pour une action sans
@@ -159,7 +165,7 @@ export const sortDeLAction = (spells: readonly CastableSpell[], a: { spell: stri
   spells.find((s) => s.id === a.spell && s.supportUid === a.supportUid);
 /** Le candidat reste-t-il permis quand l'Action est due à une Prière (`prayerForActionBy`) ? L'incantation
  *  d'une Prière (`castInfoIsPrayer`), le Mouvement (l'attaque d'après est gardée à l'exécution), dont le
- *  franchissement sans Test, et la Détermination, qui ne sont pas l'Action. LDB 40 l.74 */
+ *  franchissement sans Test, et la Détermination, qui ne sont pas l'Action. LDB 40 l.71 */
 export function permisSousPriereImposee(a: EnemyAction, spells: readonly CastableSpell[], sansTestDeGrimpe: boolean): boolean {
   if (a.kind === 'deplacement' || a.kind === 'saut' || a.kind === 'poussee' || a.kind === 'depenseDeRessource') return true;
   if (a.kind === 'franchir') return a.geste === 'enjamber' || sansTestDeGrimpe;

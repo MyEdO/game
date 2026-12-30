@@ -72,6 +72,8 @@ import { objetLePlusPrecieux, objetsADelester, objetsAPerdre, objetsMagiques, va
 import { DIR8_ORDER } from '../../geometry/dir8';
 import { objetsAuMonde } from '../capabilities';
 import { garanti } from '../../lib/garanti';
+import { isObjet } from '../structures';
+import { attendUnArgument } from '../flowCore';
 
 /** Rang dans `c.psychTraits` du Trait que retire `o` : l'instance visée (type et Cible), sinon le premier Trait
  *  du type nommé, sinon le premier porté ; −1 si aucun. */
@@ -160,7 +162,7 @@ export type RaisonSansObjet =
   | { op: 'freeReroll' }
   /** Aucune maladie active à raccourcir, `ciblee` par l'op, ou toutes `benie`s déjà. */
   | { op: 'reduceDiseaseDays'; ciblee?: true; benie?: true }
-  /** Le porteur n'a ni l'effet durable `effet`, ni rien que l'op puisse lever de l'objet `origine`. CRB 047 l.89 ; ZI 13 l.520 */
+  /** Le porteur n'a ni l'effet durable `effet`, ni rien que l'op puisse lever de l'objet `origine`. CRB 047 l.89 ; ZI 13 l.518 */
   | { op: 'leverLEffetDurable'; effet: Extract<GameOp, { op: 'leverLEffetDurable'; effet: unknown }>['effet'] }
   | { op: 'leverLEffetDurable'; origine: string }
   | { op: 'leverLEffetDurable'; sort: string }
@@ -180,7 +182,7 @@ export type RaisonSansObjet =
   | { op: 'entrerEnCarriere' }
   /** Le porteur suit déjà la Carrière, n'a plus de Niveau à y prendre, ou tient déjà ce passage. MyEdO/game#7827 */
   | { op: 'ouvrirLePassage' }
-  /** `fixee` : l'arme fixée à la main tirée, que rien ne désarme (ADE II 02 l.738) ; absente, la main était vide. */
+  /** `fixee` : l'arme fixée à la main tirée, que rien ne désarme (ADE II 02 l.735) ; absente, la main était vide. */
   | { op: 'disarm'; fixee?: ObjetTenu }
   /** Aucune armure portée où ajouter des PA (`surLArmure`). */
   | { op: 'ap' }
@@ -203,11 +205,11 @@ export type RaisonSansObjet =
   | { op: 'jauge'; jauge: string; cause: 'nonTenue' }
   /** La route n'a aucune rencontre d'embuscade. */
   | { op: 'embuscadeDeRoute' }
-  /** Le navire n'est à quai dans aucun port, ou la carte n'en montre aucun autre. MDG 15 l.252-262 */
+  /** Le navire n'est à quai dans aucun port, ou la carte n'en montre aucun autre. MDG 15 l.251-261 */
   | { op: 'marcheDuPort'; cause: 'horsPort' | 'sansAutrePort' }
-  /** Le péril `peril` évité par le modificateur du navire `evitePar` (sans id, `engine/seaVoyage.ts`). MDG 15 l.172 */
+  /** Le péril `peril` évité par le modificateur du navire `evitePar` (sans id, `engine/seaVoyage.ts`). MDG 15 l.171 */
   | { op: 'perilDeMer'; peril: string; evitePar: PlayerText }
-  /** Le navire hostile ne juge pas le navire de campagne vulnérable, et passe son chemin. MDG 15 l.142, l.148 */
+  /** Le navire hostile ne juge pas le navire de campagne vulnérable, et passe son chemin. MDG 15 l.141, l.147 */
   | { op: 'navireHostile' }
   /** Le Talent `talent` dispense du Test. CRB 021 l.530, l.562 */
   | { motif: 'dispenseDuTest'; talent: string }
@@ -217,14 +219,14 @@ export type RaisonSansObjet =
    *  (EERC 030 l.17), l'armure de la `localisation` l'ignore (LDB 60 l.50 ; ADE II 04 l.343), ou son porteur n'a pas cette
    *  `localisation` (CRB 038 l.51-53) ; `forme` absente : humanoïde. `premiereDuJour` : `eviterLePremier`. ADE II 04 l.503 */
   | { motif: 'critiqueEcartee'; cause: 'sansTable' | 'immunite' | 'premiereDuJour' }
-  /** Le Critique d'Équipage que son déclencheur n'inflige pas à l'équipage. MDG 13 l.568-584 */
+  /** Le Critique d'Équipage que son déclencheur n'inflige pas à l'équipage. MDG 13 l.566-582 */
   | { motif: 'critiqueEcartee'; cause: 'equipageEpargne' }
   /** La rangée `rangee` d'une coque qui la relance (`relanceSi`). EW 17 l.32, l.36 */
   | { motif: 'critiqueEcartee'; cause: 'relance'; rangee: string }
   /** La rangée `rangee` qu'une visée remplace (`siVise`). EW 19 l.128-129 */
   | { motif: 'critiqueEcartee'; cause: 'visee'; rangee: string }
   /** La rangée `rangee`, ou la localisation `localisation`, sans objet sur cette coque : la rangée `par` ou la localisation
-   *  `vers` joue à sa place. MDG 13 l.763-766 */
+   *  `vers` joue à sa place. MDG 13 l.761-764 */
   | { motif: 'critiqueEcartee'; cause: 'inapplicable'; rangee: string; par: string }
   | { motif: 'critiqueEcartee'; cause: 'inapplicable'; localisation: string; vers: string }
   | { motif: 'critiqueEcartee'; cause: 'armure' | 'localisationAbsente'; localisation: HitLocation; forme?: BodyShape }
@@ -255,7 +257,7 @@ export type RaisonSansObjet =
   | { motif: 'souffleSansType' }
   /** Le lanceur renonce à diriger son Sort jeté. LDB 47 l.28 */
   | { motif: 'sortRenonce' }
-  /** La part qu'il lance attend celle d'un autre lanceur au même Round. VDM 15 l.407 */
+  /** La part qu'il lance attend celle d'un autre lanceur au même Round. VDM 15 l.406 */
   | { motif: 'partDeSortSeule' }
   /** La Zone d'Effet du Sort ne touche personne. LDB 47 l.28 */
   | { motif: 'zoneSansCible' }
@@ -327,7 +329,7 @@ export const entreeSansObjet = (c: Combatant, raison: RaisonSansObjet | FaitDeDu
 export const estUnDegat = (o: Extract<GameOp, { op: 'wounds' }>): boolean => o.ignoreTB === false || !!o.enDegats;
 
 /** Ce que l'objet `id` a produit : tout ce qui vient de lui, ou, s'il a plusieurs préparations, de celles qui sont un
- *  poison. ZI 13 l.549 ; MSRC 04 l.77-93 */
+ *  poison. ZI 13 l.547 ; MSRC 04 l.77-93 */
 export function vientDeLObjet(id: string, cat: Catalogue): (e: Parameters<typeof effectRef>[0]) => boolean {
   const origine = effectRef({ source: { kind: 'objet', id } });
   const fiche = entreeDe('trappings', id, cat);
@@ -347,7 +349,7 @@ export const lanceurLeve = (id: string, { sourceSpell, caster, weapon }: Pick<Op
     : weapon?.uid ? caster?.activeEffects?.find((e) => e.spell?.spellId === id && (e.enchantRef ?? e.conjuredSet)?.itemUid === weapon.uid)?.spell : undefined)?.casterId;
 
 /** Les effets actifs que lève l'op `o` : l'effet durable qu'elle nomme, ou tout effet que son objet d'origine
- *  (`vientDeLObjet`) ou son Sort a posé sur le porteur ; l'enduit d'une arme (`enchantRef`) vise qui elle touche et reste. CRB 047 l.89 ; ZI 13 l.520 */
+ *  (`vientDeLObjet`) ou son Sort a posé sur le porteur ; l'enduit d'une arme (`enchantRef`) vise qui elle touche et reste. CRB 047 l.89 ; ZI 13 l.518 */
 export function effetVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, ctx: Parameters<typeof lanceurLeve>[1], cat: Catalogue): (e: ActiveEffect) => boolean {
   if (o.effet) return (e) => estLEffet(e, o.effet, o.target) && (!o.surLeSort || e.surLeSort === o.surLeSort.id);
   if (o.spell) return (e) => isFromSpell(e, o.spell.id, lanceurLeve(o.spell.id, ctx));
@@ -359,6 +361,9 @@ export function effetVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, ctx:
 export function contrecoupVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, cat: Catalogue): (p: CastPenalty) => boolean {
   return o.effet || o.spell ? () => false : vientDeLObjet(o.origine.id, cat);
 }
+
+/** Un de ces `symptomes` a-t-il posé le pion `p` ? AU2 24 l.90 */
+export const estDesSymptomes = (p: { source?: EffectSource }, symptomes: readonly string[]): boolean => p.source?.kind === 'symptome' && symptomes.some((id) => id === p.source?.id);
 
 /** Les pions d'État que lève l'op `o` sur `c` : ceux que son objet d'origine ou son Sort a posés, hors les États `sauf` et l'État qu'un
  *  verrou tient. CRB 040 l.5-7 ; CRB 042 l.95 */
@@ -395,13 +400,14 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'condition': return !o.perRound && (immuniseALEtat(c, o.id.id, cat) || (!!ctx.location && etatEcarteParLArmure(c, o.id.id, ctx.location, cat))) ? { op: 'condition', etat: o.id.id } : null;
     case 'removeCondition': {
       if (o.grapple) return c.grapplingWith?.length ? null : { op: 'removeCondition' };
+      if (o.desSymptomes) return c.conditions.some((x) => x.pionsLies?.some((p) => estDesSymptomes(p, o.desSymptomes!))) ? null : { op: 'removeCondition' };
       const id = etatARetirer(c, o);
       if (!id) return { op: 'removeCondition' };
       const verrouille = o.verrouCompris === true;
       const retirable = c.conditions.some((x) => (x.id === id || entreeDe('etats', x.id, cat)?.retireAvec?.some((e) => e === id)) && (verrouille || pionsRetirables(c, x.id, false, cat) > 0));
       return retirable ? null : { op: 'removeCondition', etat: id };
     }
-    case 'rollMutation': return o.table || c.species !== undefined ? null : { op: 'rollMutation' };
+    case 'rollMutation': return isObjet(c) ? { op: 'rollMutation' } : null;
     case 'removeTrait':
       return traitsAccordesPar(c, o.trait.id, ctx.source).length ? null : { op: 'removeTrait', trait: o.trait };
     case 'indiceMod':
@@ -423,12 +429,12 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'penitenceAchevee': return effetsAPenitence(c).length ? null : { op: 'penitenceAchevee' };
     case 'sinMod': return o.amount === 0 || (o.amount < 0 && !(c.sinPoints ?? 0)) ? { op: 'sinMod' } : null;
     case 'retirerLIvresse': return porteurDIvresse(c) ? null : { op: 'retirerLIvresse' };
-    case 'consacrerLeCorps': return (o.domain ? c.corpsConsacre?.includes(o.domain.id) : c.corpsPerdu) ? { op: 'consacrerLeCorps' } : null;
+    case 'consacrerLeCorps': return (o.ame ? c.ameBannie : o.domain ? c.corpsConsacre?.includes(o.domain.id) : c.corpsPerdu) ? { op: 'consacrerLeCorps' } : null;
     case 'ranimer': return peutEtreRanime(c, o.depuis.minutes, ctx.now) ? null : { op: 'ranimer' };
     case 'cureDisease':
-      return maladiesAGuerir(c, o.disease?.id, o.saufMagiques).length && comptePositif(o.count ?? 1, o.countParDR, ctx) ? null : { op: 'cureDisease' };
+      return maladiesAGuerir(c, o.disease?.id, o.saufMagiques, cat).length && comptePositif(o.count ?? 1, o.countParDR, ctx) ? null : { op: 'cureDisease' };
     case 'remedeDeMaladie': return maladieSansRemede(c, o.disease.id, o.evite) ? null : { op: 'cureDisease' };
-    case 'muerLaMaladie': return maladiesAGuerir(c, o.disease.id).length ? null : { op: 'cureDisease' };
+    case 'muerLaMaladie': return maladiesAGuerir(c, o.disease.id, undefined, cat).length ? null : { op: 'cureDisease' };
     case 'cureCriticalWound':
       if (o.sequelle) return (c.traumas ?? []).some((tr) => tr.traumaId === o.sequelle!.id) ? null : { op: 'cureCriticalWound' };
       return (o.regeneration ? occurrenceARegenerer(c) !== undefined : (c.caracteristiquesPerdues ?? []).some((p) => p.regain.soinDeCritique) || (c.traumas ?? []).some((tr) => guerieParUnSoinDeCritique(tr, cat))) && comptePositif(o.count ?? 1, o.countParDR, ctx) ? null : { op: 'cureCriticalWound' };
@@ -439,7 +445,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'abregerLaFracture': return fractureAAbreger(c, cat) ? null : { op: 'abregerLaFracture' };
     case 'reduceDiseaseDays': {
       const opts = { disease: o.disease?.id, once: o.oncePerDisease };
-      const dz = maladieABenir(c, opts);
+      const dz = maladieABenir(c, opts, cat);
       if (!dz) return { op: 'reduceDiseaseDays', ...(opts.disease ? { ciblee: true } : {}), ...(opts.once ? { benie: true } : {}) };
       const raccourcit = dz.minutesLeft > MINUTES_PER_DAY && (!!o.dice || comptePositif(o.jours ?? 1, o.joursParDR, ctx));
       return o.oncePerDisease || raccourcit ? null : { genre: 'dureeDeMaladie', cible: c.id, camp: campOf(c), id: dz.id, valeur: 0 };
@@ -533,15 +539,16 @@ export function talentDuContrecoup(c: Combatant, ctx: Pick<OpsCtx, 'sortDuContre
 }
 
 /** La raison pour laquelle les ops de RÉUSSITE `ops` d'un geste délibéré (Activité, consommable) n'auraient
- *  rien à changer à `c` : chacune est `opSansObjet`, et la première dit pourquoi ; `null` sinon. */
+ *  rien à changer à `c` : chacune est `opSansObjet`, et la première dit pourquoi ; `null` sinon, ou quand l'une attend encore son argument
+ *  (`attendUnArgument`). */
 export function reussiteSansObjet(c: Combatant, ops: readonly GameOp[], ctx: ContexteDeRetrait): RaisonSansObjet | FaitDeDureeDeMaladie | null {
   if (!ops.length) return null;
-  const raisons = ops.map((o) => opSansObjet(c, o, ctx));
+  const raisons = ops.map((o) => (attendUnArgument(o) ? null : opSansObjet(c, o, ctx)));
   return raisons.every((r) => r != null) ? raisons[0] : null;
 }
 
 /** Ce que disent les ops `ops` d'une rangée TIRÉE (Colère des dieux, Incantation Imparfaite) qui n'ont rien à changer à
- *  `c` : une entrée par op sans objet (`opSansObjet`), jugée avant l'application qui la tait. LDB 40 l.56-89 ;
+ *  `c` : une entrée par op sans objet (`opSansObjet`), jugée avant l'application qui la tait. LDB 40 l.56-86 ;
  *  LDB 46 l.55-75 */
 export const sansObjetDeLaRangee = (c: Combatant, ops: readonly GameOp[], ctx: ContexteDeRetrait): EntreeDuJournal[] =>
   ops.flatMap((o) => { const raison = opSansObjet(c, o, ctx); return raison ? [entreeSansObjet(c, raison)] : []; });

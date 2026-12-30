@@ -28,6 +28,7 @@ import type { SkillRef, TalentRef } from '../data/schemas/catalogue/refFormatLiv
 import type { ChoixDeGabarit, GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
 import type { InventaireDAuteur, ObjetsLibres } from '../data/schemas/defs-scenes/scene';
 import { SIZE_ORDER } from './size';
+import { nomDuCorps } from './nom';
 import { traitLisible } from './traits/dispatch';
 import { domaineOuvertAuxGroupes, groupsFor } from './groups';
 import { tailleDuProfil } from '../data/schemas/catalogue/porteurs';
@@ -93,7 +94,8 @@ const traitsPosesPar = (gabarit: Gabarit, g: GabaritApplique): TraitPose[] => [.
 /** Le nom de l'option `o` d'un gabarit : sa monture, ses objets, ses Traits, ses Compétences à leur bonus, puis ses Talents. TT 03 l.425, l.443, l.537-565 ;
  *  MyEdO/game#6016 */
 export function libelleDeLOption(o: NonNullable<Gabarit['options']>[number], cat: Catalogue): string {
-  const monture = o.monture === undefined ? [] : [entreeDe('creatures', o.monture.id, cat)?.label ?? o.monture.id];
+  const bete = entreeDe('creatures', o.monture?.id, cat);
+  const monture = o.monture === undefined ? [] : [bete ? nomDuCorps(bete) : o.monture.id];
   const objets = (o.dotations ?? []).flatMap((d) => ('id' in d && typeof d.id === 'string' ? [entreeDe('trappings', d.id, cat)?.label ?? d.id] : []));
   const traits = (o.ajouteTraits ?? []).map((x) => `${traitLisible(x, undefined, cat)}${x.matiere ? ` (${libelleDeValeur(matiereDArmureSchema, x.matiere)})` : ''}`);
   const competences = (o.skills ?? []).flatMap(({ plus, emplacements }) => emplacements.flatMap((e) =>
@@ -149,13 +151,13 @@ export function choixParDefautDuGabarit(id: string, porteur: PorteurDArme, cat: 
   const competences = premieres('skills');
   const talents = premieres('talents');
   const dotations: ChoixDeDotation = {};
-  const emplacements = emplacementsDeDotation(gabaritDe(id, cat).dotations ?? []);
+  const emplacements = emplacementsDeDotation(gabaritDe(id, cat).dotations ?? [], cat);
   for (const e of emplacements) {
     const v = valeursDeLEmplacement(e, porteur, cat)[0];
     if (v !== undefined) dotations[e.adresse] = v;
   }
-  for (const e of emplacements.filter((x) => x.chemin.length === 1 && !emplacementTranche(x, dotations))) {
-    const v = valeursDeLEmplacement(e, porteur, cat).find((x) => emplacementTranche(e, { ...dotations, [e.adresse]: x }));
+  for (const e of emplacements.filter((x) => x.chemin.length === 1 && !emplacementTranche(x, dotations, cat))) {
+    const v = valeursDeLEmplacement(e, porteur, cat).find((x) => emplacementTranche(e, { ...dotations, [e.adresse]: x }, cat));
     if (v !== undefined) dotations[e.adresse] = v;
   }
   return { ...(competences.length ? { skills: competences } : {}), ...(talents.length ? { talents } : {}), ...(Object.keys(dotations).length ? { dotations } : {}) };
@@ -212,8 +214,8 @@ export function refusDesGabarits(gabarits: readonly GabaritApplique[], creature:
       }
     }
     const choix = (g.choix?.dotations ?? {}) as ChoixDeDotation;
-    for (const e of emplacementsDeDotation(gabarit.dotations ?? [])) {
-      if (e.chemin.length === 1 && !emplacementTranche(e, choix)) fautes.push(t('gabarits.refus.dotation', { gabarit: g.id, adresse: e.adresse }));
+    for (const e of emplacementsDeDotation(gabarit.dotations ?? [], cat)) {
+      if (e.chemin.length === 1 && !emplacementTranche(e, choix, cat)) fautes.push(t('gabarits.refus.dotation', { gabarit: g.id, adresse: e.adresse }));
     }
     return fautes;
   });

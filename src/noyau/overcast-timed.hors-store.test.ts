@@ -9,7 +9,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyCast } from './combat/resolutionDuSort';
-import { overcastTargetCandidates } from './combat/incantation';
+import { overcastTargetCandidates } from './combat/ciblesDeSurincantation';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { findSpellById, type SpellData } from '../data';
 import { applyOps } from '../engine/ops';

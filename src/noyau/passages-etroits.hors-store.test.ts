@@ -175,7 +175,7 @@ describe('se battre dans un passage (LSS 38 l.17, l.23, l.27)', () => {
 
   it('la Moyenne courbée prend −10 aux Tests de mouvement, le Groupe exempté rien', () => {
     const { de } = ouvrir('.gg.', mk('a', 1), mk('f', 2, { groups: ['fouisseurs-du-banc'] as never }));
-    const bouge = (id: string) => testStatePenalty(de(id), 'athletisme', undefined, CAT);
+    const bouge = (id: string) => testStatePenalty(de(id), { id: 'athletisme' }, undefined, CAT);
     expect(bouge('f') - bouge('a')).toBe(10);
   });
 

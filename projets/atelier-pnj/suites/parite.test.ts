@@ -124,7 +124,7 @@ describe('Identité', () => {
     const r = rencontreComposee('Duel', [[garde.entite, 'allie'], [{ ...garde.entite, id: `${garde.entite.id}-adverse` }, 'ennemi']]);
     const { partie } = ouvrirLaRencontre(r.scene, r.combat!, 1, { allie: true, ennemi: false });
     try {
-      expect(partie.partie.etat().battle!.combatants.map((c) => c.label)).toEqual([nom, nom]);
+      expect(partie.partie.etat().battle!.combatants.map((c) => c.label)).toEqual([`${nom} 1`, `${nom} 2`]);
     } finally {
       partie.partie.fermer();
     }
@@ -244,6 +244,19 @@ describe('Traits, Talents et Augm. de Caractéristique d’un profil du bestiair
     const max = entreeDe('talents', id, catalogue())!.max as number;
     const ent = auRangDuTalent(personnageDuProfil(profilDEspece), { id }, max + 2);
     expect(ent.combat?.talents).toEqual([max > 1 ? { id, times: max } : { id }]);
+  });
+
+  it('la mort que prédit un Talent de Destinée se saisit à son nom et s’imprime avec lui (LDB 10 l.315 ; MyEdO/game#1621)', () => {
+    const racine = page();
+    choisir(racine, 'profil', profilDEspece);
+    presser(racine, 'onglet', 'talents');
+    const id = cles(racine, 'ajouterTalent').find((k) => entreeDe('talents', k, catalogue())?.destinee)!;
+    choisir(racine, 'ajouterTalent', id);
+    choisir(racine, 'specialisation', 'Un pont brisé', { sorte: 'talents' });
+    expect(ecrite(racine).combat?.talents).toEqual([{ id, prediction: 'Un pont brisé' }]);
+    expect(ficheDuNoyau(ecrite(racine)).talents.map((t) => t.libelle)).toContain('Destinée (Un pont brisé)');
+    choisir(racine, 'specialisation', '', { sorte: 'talents' });
+    expect(ecrite(racine).combat?.talents).toEqual([{ id }]);
   });
 
   it('une puce Facultatif pose le Trait en option (`combat.optionals`), son Indice saisi, retirable', () => {

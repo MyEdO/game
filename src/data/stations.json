@@ -6,7 +6,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 119,
-      "note": "MDG 13 l.730"
+      "note": "MDG 13 l.728"
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -30,7 +30,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 118,
-      "note": "MDG 13 l.714"
+      "note": "MDG 13 l.712"
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -57,7 +57,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "MDG 12 l.305"
+      "note": "MDG 12 l.303"
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -81,7 +81,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 120,
-      "note": "MDG 13 l.751"
+      "note": "MDG 13 l.749"
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -255,7 +255,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 99,
-      "note": "MDG 12 l.313"
+      "note": "MDG 12 l.311"
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -340,6 +340,30 @@
     "id": "tir",
     "type": "stations",
     "label": "Poste de tir",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 24,
+      "note": "EW 19 l.5-9"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "using-steam-tank-weapons",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "8ac994cb27852abc"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tourelle",
+    "type": "stations",
+    "label": "Tourelle",
     "source": {
       "book": "emperors-wrath",
       "page": 24,

@@ -20,7 +20,7 @@ import { t } from '../i18n';
  *  absent = Sort sans Domaine (Magie Mineure, Prière…). `ventsDeMagie` : les Vents d'un Sort qui en réunit plusieurs. */
 type SpellDomainRef = { domain?: { id: string }; ventsDeMagie?: readonly string[] };
 
-/** Les modificateurs en mer de chacun des Vents de `spell`, ou de son Domaine. HEPG 37 l.7 ; MDG 02 l.178-186 */
+/** Les modificateurs en mer de chacun des Vents de `spell`, ou de son Domaine. HEPG 37 l.7 ; MDG 02 l.177-185 */
 const enMerDesVents = (spell: SpellDomainRef, cat: Catalogue) =>
   (spell.ventsDeMagie ?? [spell.domain?.id]).map((d) => entreeDe('domains', d, cat)?.seaModifier);
 
@@ -79,7 +79,7 @@ export function domainEnvironmentBonus(spell: SpellDomainRef, env: Environnement
 
 /** L'Avantage qu'une Focalisation du Vent `vent` tire du lieu où ce Vent se rassemble : un environnement que nomme son
  *  Domaine, ou un Vent prépondérant de la Scène (`Scene.magie`), le sien ou celui qui le focalise. `recu` : le Vent dont un prisme lui
- *  donne les environnements (`sousLePrisme`). CRB 070 l.71, l.95-109 ; VDM 03 l.777-789 */
+ *  donne les environnements (`sousLePrisme`). CRB 070 l.71, l.95-109 ; VDM 03 l.775-787 */
 export function avantageDuLieu(vent: string | undefined, lieu: { environment?: EnvironnementDeScene; dominantWinds?: readonly string[] }, cat: Catalogue, recu: string | undefined = vent): LigneDeSource[] {
   const domaine = entreeDe('domains', vent, cat);
   const eb = domaine?.environmentBonus;
@@ -98,10 +98,10 @@ export function flowDuDomaine(spell: SpellDomainRef, cat: Catalogue = catalogueD
   return { flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: domaine.casterOps } }, label: domaine.label, source: { kind: 'domaine', id: domaine.id } };
 }
 
-// Magie des mers (MDG 02 l.178-186 : « Les modificateurs suivants s'appliquent aux tentatives de
+// Magie des mers (MDG 02 l.177-185 : « Les modificateurs suivants s'appliquent aux tentatives de
 // Focalisation et d'Incantation en mer. ») — 4 Domaines portent un `seaModifier` (`DomainData`).
 // PARAMÈTRE en données ; `atSea` = contexte navigation fourni par l'appelant (état, hors du moteur pur).
-/** Les vents que nomme la Magie des mers. MDG 02 l.184 */
+/** Les vents que nomme la Magie des mers. MDG 02 l.183 */
 const VENT = { tempete: 'violente-tempete', calme: 'calme-plat' } as const satisfies Record<string, IdsParEspace['sea-weather.json#vents']>;
 
 /** Feu (Aqshy, l.182) : « Les Tests de Focalisation pour ce Domaine subissent -1 DR. »
@@ -163,7 +163,7 @@ export interface WindContext {
 /** Delta de DR du Vent pour `test`, somme des modificateurs dont la circonstance tient et dont
  *  l'annulation ne tient pas. Un Domaine qui réunit des Vents (`plafondDeFocalisation`) lit à sa Focalisation combien
  *  sont en malus et combien en bonus (`ventsAffaiblis`). `recu` : le Sort au Domaine dont un prisme lui donne les circonstances
- *  (`sousLePrisme`), ce que son Vent porte en tout lieu lui restant. 0 si le Domaine n'a pas de rubrique de Vent. HEPG 38 l.7 ; VDM 03 l.777-789 */
+ *  (`sousLePrisme`), ce que son Vent porte en tout lieu lui restant. 0 si le Domaine n'a pas de rubrique de Vent. HEPG 38 l.7 ; VDM 03 l.775-787 */
 export function domainWindDR(spell: SpellDomainRef, test: WindTest, ctx: WindContext = {}, cat: Catalogue = catalogueDuProcessus(), recu: SpellDomainRef = spell): number {
   const domaine = entreeDe('domains', spell.domain?.id, cat);
   if (test === 'focalisation' && domaine?.ventsAffaiblis) {

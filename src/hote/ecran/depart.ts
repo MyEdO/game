@@ -8,7 +8,7 @@ import type { Element, Entite } from '../elements';
 import { recrutement } from './taverne';
 
 /** Le nom du préparatif `p` : celui de ses vivres, sinon ses trois premiers objets, l'un ou l'autre. */
-function nomDuPreparatif({ sorte, objets }: PreparatifEnVue): string {
+export function nomDuPreparatif({ sorte, objets }: Pick<PreparatifEnVue, 'sorte' | 'objets'>): string {
   if (sorte === 'vivres') return t('ecran.preparatifs.vivres');
   const noms = objets.slice(0, OBJETS_NOMMES).map((o, i) => (i ? o.charAt(0).toLowerCase() + o.slice(1) : o));
   const dernier = noms.pop() ?? '';

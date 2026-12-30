@@ -91,7 +91,7 @@ const evenementsMaritimes = catalogueNaval['sea-events.json'];
  */
 const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeRef | undefined }[]> = {
   'criticals.json': enjeuxDesRangeesDeCritique,
-  // Coup à l'ÉQUIPAGE d'un Critique de coque (MSRC 07 l.78/l.94, MDG 13 l.763) : même raison exactement
+  // Coup à l'ÉQUIPAGE d'un Critique de coque (MSRC 07 l.78/l.94, MDG 13 l.761) : même raison exactement
   // — le foyer est la RANGÉE (`greement-fluvial`, `canon-detache`), qui vit dans la catégorie Codex des
   // rangées de coque, jamais le document-table.
   'critiques-de-coque.json': () => enjeuxDesCoupsAEquipage(),
@@ -153,7 +153,7 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
     ...(h.occupants ?? []).flatMap((o) => (o.passive ?? []).flatMap((op) => (op.op === 'effetsDeclenches' ? op.effects.flatMap((e) => noeudsTestDe(e.flow as Flow)) : []))),
     ...noeudsTestDe(h.finDeRound),
   ].map((n) => ({ entryId: h.id, stake: withDerivedStake(n.test, { kind: 'aleaDeBataille', id: h.id }).stake }))),
-  // `repas` d'un état d'objet (RM 48 l.179 ; VDM 10 l.465) : `flowDUsage` le compose à l'usage du vivre qui porte l'état, source de ses effets.
+  // `repas` d'un état d'objet (RM 48 l.179 ; VDM 10 l.464) : `flowDUsage` le compose à l'usage du vivre qui porte l'état, source de ses effets.
   'etats-d-objet.json': () => {
     const cat = catalogueDuBanc(), vivre = trappings.find((x) => x.capabilities?.isRations && x.consumable)!;
     return etatsDObjet.filter((e) => e.repas).flatMap((e) => noeudsTestDe(flowDUsage({ ...itemFromTrappingById(vivre.id, idsDeTest)!, etat: { id: e.id } }, trappingDuCatalogue(cat), cat) as Flow)
@@ -274,7 +274,7 @@ function enjeuxDesRangeesDeCritique(): { entryId: string; stake: StakeRef | unde
 }
 
 /** Un lieu nu : aucun fait n'y tient. */
-const LIEU_NU = { monde: undefined, voyage: { travelPlan: null, vessel: null, battle: null, scene: null, catalogue: catalogueNaval }, entreesDuMonde: () => () => [], duCorps: (): FaitsDuLieu => ({ eclairage: undefined, terrain: undefined, pleinAir: false, calculDHumeur: false, milieux: [], enEspaceClos: false, foeInLoS: false, hiddenFromFoes: false, engaged: false, nearestFoeDist: Infinity, regarde: () => false, jaugesDuBord: {} }) };
+const LIEU_NU = { monde: undefined, voyage: { travelPlan: null, vessel: null, battle: null, scene: null, catalogue: catalogueNaval }, entreesDuMonde: () => () => [], duCorps: (): FaitsDuLieu => ({ eclairage: undefined, eclairagesDuDecor: () => [], terrain: undefined, pleinAir: false, calculDHumeur: false, milieux: [], phenomenes: () => [], enEspaceClos: false, foeInLoS: false, hiddenFromFoes: false, engaged: false, nearestFoeDist: Infinity, regarde: () => false, jaugesDuBord: {} }) };
 
 const hero = (): Combatant => (blessuresSurLeProfil({
   id: 'H1', label: 'Sonde', kind: 'heros',

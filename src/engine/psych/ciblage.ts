@@ -1,5 +1,5 @@
 /**
- * La Cible d'un Trait psychologique (LDB 21 l.17-19, l.75 ; EDOC 11 l.648) : SEUL module qui la fabrique,
+ * La Cible d'un Trait psychologique (LDB 21 l.17-19, l.75 ; EDOC 11 l.646) : SEUL module qui la fabrique,
  * la lit, la compare et l'affiche dans le moteur. Deux variantes : un Groupe de `groups.json` (id nu), ou un
  * individu, un combattant par son `Combatant.id` (`@id`). Le préfixe ne se lit qu'ici. #1463 #3045
  */
@@ -147,7 +147,7 @@ export function libelleDeCible(
 }
 
 /** L'individu envers qui un Trait est tenu, nommé (`FaitDEffet.envers`) : rien pour un Groupe, que les données nomment, ni
- *  sans Cible ou sans nom connu. Seul lieu qui décide d'un `envers`. ADE II 09 l.9, l.15 ; VDM 10 l.327 */
+ *  sans Cible ou sans nom connu. Seul lieu qui décide d'un `envers`. ADE II 09 l.9, l.15 ; VDM 10 l.326 */
 export function enversDeLaCible(cible: CiblePsy | undefined, nomDIndividu: NomDIndividu | undefined): { envers?: Designe } {
   if (cible === undefined) return {};
   return selonCible<{ envers?: Designe }>(cible, {
@@ -168,6 +168,13 @@ export function libelleDePsy(
 ): PlayerText {
   const psy = refLabel('psychologies', { id: type }, undefined, cat);
   return cible === undefined ? psy : t('step.sujetPrecision', { sujet: psy, precision: libelleDeCible(cible, nomDIndividu, cat) });
+}
+
+/** Le libellé joueur d'un Talent et de sa spécialisation, « Sans peur (Bêtes) », l'individu nommé par `nomDIndividu`. AA 06 l.495 */
+export function libelleDeTalent(ref: { id: string; spec?: string }, nomDIndividu: NomDIndividu | undefined, cat: Catalogue): PlayerText {
+  const cible = ref.spec === undefined ? undefined : ciblePsyLue(ref.spec, cat);
+  if (cible === undefined || varianteDe(cible) === 'groupe') return refLabel('talents', ref, undefined, cat);
+  return t('step.sujetPrecision', { sujet: refLabel('talents', { id: ref.id }, undefined, cat), precision: libelleDeCible(cible, nomDIndividu, cat) });
 }
 
 /** Le type de psychologie `type` de `cat` vise-t-il une Cible (`psychology.json`, `targets`) ? */

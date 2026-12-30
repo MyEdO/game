@@ -34,6 +34,7 @@ import { mettreAPart, objetsDuPorteur, lotDeLObjet, patchDuTransfert, porteurDeL
 import { possessionLabel } from '../engine/possession';
 import { aPorteeDe } from './monde/exploreNav';
 import { acteursEnJeu, meneurDuMonde } from './monde/combatants';
+import { decorInapercu } from './visionDuGroupe';
 import { removeEntity } from './combatPlacement';
 import { etatDeLaBarre } from './actionRegistry';
 import { entiteDAction, ev, evLines, journaliser, prolonger } from './combatLog';
@@ -136,7 +137,7 @@ export function lacherAuSol(get: Get, set: Set, objet: ItemInstance, pos: Pt): v
 /** Le crochet d'`applyOps` qui dépose au sol, à la case du combattant, l'objet qu'il lâche (`OpsCtx.onLacher`, op
  *  `disarm`) : l'objet a déjà quitté le combattant que l'op mute en place, la copie de combat qui fait foi. Un
  *  assaillant sans case (`serieSubie`, `spawnEnemy`) n'a pas de sol où le déposer. Il porte le résolveur des objets du
- *  narratif (`objetDuNarratif`), qui dit l'arme fixée à la main, comme `armeADesarmer`. ADE II 02 l.738 */
+ *  narratif (`objetDuNarratif`), qui dit l'arme fixée à la main, comme `armeADesarmer`. ADE II 02 l.735 */
 export function crochetDuSol(get: Get, set: Set): Required<Pick<OpsCtx, 'onLacher' | 'resolveTrapping'>> {
   return {
     onLacher: (porteur: Combatant, objet: ItemInstance) => { if (porteur.pos) lacherAuSol(get, set, objet, porteur.pos); },
@@ -198,9 +199,9 @@ export function appliquerJusquAuSol(get: Get, set: Set, c: Combatant, ops: GameO
 }
 
 /** Le groupe atteint-il l'entité `ent` : à sa portée (`aPorteeDe`), ou à celle de la plus longue main des siens (`allongeDeLaPrise`), pour ce
- *  que pèse l'objet qu'elle garde au sol. DSLF 018 l.23 */
+ *  que pèse l'objet qu'elle garde au sol ; jamais un décor inaperçu (`decorInapercu`). DSLF 018 l.23 */
 export const aPorteeDuGroupe = (s: Pick<Jeu, 'scene' | 'objetsAuSol' | 'partyPos' | 'party'> & Partial<CatalogueDeLaPartie>, ent: SceneEntity): boolean =>
-  aPorteeDe(s.scene, s.partyPos, ent, catalogueDu(s), Math.max(0, ...s.party.map((h) => allongeDeLaPrise(h, s.objetsAuSol[ent.id]?.[0].enc ?? 0, catalogueDu(s)))));
+  !decorInapercu(s, ent) && aPorteeDe(s.scene, s.partyPos, ent, catalogueDu(s), Math.max(0, ...s.party.map((h) => allongeDeLaPrise(h, s.objetsAuSol[ent.id]?.[0].enc ?? 0, catalogueDu(s)))));
 
 /** Pourquoi `receveurId` (le meneur sans lui) ne ramasse pas hors combat l'objet `key` du décor `entityId`, `null` s'il le
  *  ramasse : le décor ne montre pas cet objet posé au sol (un décor authoré se fouille, `jouerAction`) ; le groupe n'est
@@ -208,7 +209,7 @@ export const aPorteeDuGroupe = (s: Pick<Jeu, 'scene' | 'objetsAuSol' | 'partyPos
  *  un homme de main s'équipe seul (`refusDEquiperLHomme`). */
 export function refusDeRamasserHorsCombat(s: Pick<Jeu, 'scene' | 'objetsAuSol' | 'partyPos'> & EtatDesRangs & CatalogueDeLaPartie, entityId: string, key: string, receveurId: string | undefined): RaisonDuRefus | null {
   const ent = s.scene?.entities.find((e) => e.id === entityId);
-  if (!ent || s.objetsAuSol[entityId]?.[0]?.uid !== key) return { motif: 'ramasserInconnu' };
+  if (!ent || decorInapercu(s, ent) || s.objetsAuSol[entityId]?.[0]?.uid !== key) return { motif: 'ramasserInconnu' };
   if (!aPorteeDuGroupe(s, ent)) return { motif: 'ramasserHorsDePortee', objet: dataLabel(itemLabel(s.objetsAuSol[entityId][0], s.catalogue)) };
   const receveur = s.party.find((h) => h.id === receveurId);
   return receveur ? refusDEquiperLHomme(s, receveur, s.objetsAuSol[entityId]) : { motif: 'ramasserSansHeros' };

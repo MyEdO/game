@@ -31,8 +31,8 @@ describe('une distance de règle en mots', () => {
   });
 
   it('la Course au journal', () => {
-    expect(redigerLEntree(course(9.3, VILLE))).toBe('Odo prend sa Course : 18,6 m.');
-    expect(redigerLEntree(course(9, GRILLE))).toBe('Odo prend sa Course : 9 cases.');
+    expect(redigerLEntree(course(9.3, VILLE))).toBe('Odo court : 18,6 m.');
+    expect(redigerLEntree(course(9, GRILLE))).toBe('Odo court : 9 cases.');
   });
 
   it('aucun refus de lieu ne nomme de case, ni l’invocation sans place en ville', () => {

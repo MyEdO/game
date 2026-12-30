@@ -319,6 +319,56 @@
           "sum": "7889cab21f00eeef"
         }
       ]
+    },
+    "install": {
+      "installation": {
+        "bands": [
+          {
+            "value": 5,
+            "vehicules": [
+              "char-leger",
+              "char-fend-ciel",
+              "char-fend-maree",
+              "char-moyen",
+              "char-de-tiranoc",
+              "char-des-lions-blancs",
+              "char-lourd",
+              "char-scourgerunner",
+              "char-de-sang-froid"
+            ],
+            "maison": "Le livre ne donne aucun prix."
+          }
+        ]
+      },
+      "jours": {
+        "bands": [
+          {
+            "value": 1,
+            "vehicules": [
+              "char-leger",
+              "char-fend-ciel",
+              "char-fend-maree",
+              "char-moyen",
+              "char-de-tiranoc",
+              "char-des-lions-blancs",
+              "char-lourd",
+              "char-scourgerunner",
+              "char-de-sang-froid"
+            ],
+            "maison": "Le livre ne donne aucune durée."
+          }
+        ]
+      },
+      "parLeGroupe": {
+        "metier": {
+          "id": "metier",
+          "spec": "forgeron"
+        },
+        "difficulty": "intermediaire",
+        "dr": 2,
+        "price": 3,
+        "maison": "Le livre ne donne ni Test, ni DR, ni coût : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux."
+      }
     }
   },
   {
@@ -368,7 +418,7 @@
           {
             "maxLengthM": null,
             "value": 32,
-            "maison": "« un mois » (MDG 12 l.232) : les mois impériaux durent 32 ou 33 jours (EDO 12 l.64-88) ; 32 = 4 semaines de 8 jours (MDG 15 l.268)."
+            "maison": "« un mois » (MDG 12 l.232) : les mois impériaux durent 32 ou 33 jours (EDO 12 l.64-88) ; 32 = 4 semaines de 8 jours (MDG 15 l.267)."
           }
         ]
       },
@@ -440,7 +490,7 @@
           {
             "maxLengthM": null,
             "value": 32,
-            "maison": "« un mois » (MDG 12 l.232) : les mois impériaux durent 32 ou 33 jours (EDO 12 l.64-88) ; 32 = 4 semaines de 8 jours (MDG 15 l.268)."
+            "maison": "« un mois » (MDG 12 l.232) : les mois impériaux durent 32 ou 33 jours (EDO 12 l.64-88) ; 32 = 4 semaines de 8 jours (MDG 15 l.267)."
           }
         ]
       },
@@ -501,7 +551,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 97
+      "page": 98
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -592,7 +642,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 97
+      "page": 98
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -621,7 +671,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 97
+      "page": 98
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -664,7 +714,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 97
+      "page": 98
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -726,7 +776,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 97
+      "page": 99
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -838,7 +888,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 97
+      "page": 99
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -922,14 +972,14 @@
           },
           {
             "maxLengthM": null,
-            "value": 500
+            "value": 550
           }
         ]
       }
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 97
+      "page": 99
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -937,10 +987,10 @@
       "parts": [
         {
           "kind": "blocs",
-          "sec": "figure-de-proue",
+          "sec": "ralentisseurs-lateraux",
           "secOcc": 1,
-          "b0": 4,
-          "b1": 4,
+          "b0": 2,
+          "b1": 2,
           "sum": "320a9968569351d3"
         }
       ]
@@ -980,7 +1030,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 97
+      "page": 99
     },
     "descRef": {
       "book": "mer-des-griffes",
@@ -1114,8 +1164,26 @@
         "bonus": 1
       }
     ],
-    "maison": "Amélioration hors RAW (#221) : une idole du Dieu Requin sculptée à l'avant de la coque, dans l'esprit du culte de Stromfels (dieu des prédateurs et de la chasse en mer, MDG 11). Tant que la proue reste intacte, elle porte chance à l'équipage pour rattraper ou fuir une proie : +1 DR aux Tests d'équipage de Poursuite (à la Voile comme aux avirons). Sa destruction se modélise par le RETRAIT de ce Trait (la Proue-idole EST le trait).",
-    "desc": "Une idole du Dieu Requin, taillée dans le bois et peinte de rouge sombre, fixée à la proue du navire — symbole de chasse et de prédation en mer plutôt que de bonne fortune bénie par Manann. Tant qu'elle reste intacte à son poste, elle galvanise l'équipage lorsqu'il faut rattraper ou distancer une autre embarcation."
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-culte-de-stromfels-l-adoration-proscrite-et-sanglante-du-dieu-des-predateurs",
+          "secOcc": 1,
+          "b0": 6,
+          "b1": 6,
+          "sum": "917876eed2540d17"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 88,
+      "note": "MDG 11 l.17"
+    },
+    "maison": "Amélioration hors RAW (#221) : une idole du Dieu Requin sculptée à l'avant de la coque, dans l'esprit du culte de Stromfels (dieu des prédateurs et de la chasse en mer, MDG 11). Tant que la proue reste intacte, elle porte chance à l'équipage pour rattraper ou fuir une proie : +1 DR aux Tests d'équipage de Poursuite (à la Voile comme aux avirons). Sa destruction se modélise par le RETRAIT de ce Trait (la Proue-idole EST le trait)."
   },
   {
     "id": "murs-blindes",
@@ -1260,7 +1328,8 @@
     },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 65
+      "page": 64,
+      "note": "MSRC 12 l.21"
     },
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
@@ -1960,6 +2029,1057 @@
           "b0": 1,
           "b1": 1,
           "sum": "1e1efb7a06f06e93"
+        }
+      ]
+    }
+  },
+  {
+    "id": "canon-a-vapeur-de-tank",
+    "type": "naval-traits",
+    "label": "Canon à vapeur",
+    "icon": "objet/canon",
+    "kind": "amelioration",
+    "armement": [
+      {
+        "engin": {
+          "id": "canon-a-vapeur"
+        },
+        "station": {
+          "id": "tir"
+        },
+        "unParRound": true,
+        "cout": {
+          "en": {
+            "id": "points-de-vapeur"
+          },
+          "points": 4
+        },
+        "side": "proue",
+        "munitions": {
+          "boulet-de-tank-et-poudre": 8,
+          "mitraille-et-poudre": 4
+        }
+      }
+    ],
+    "remplaceLArmement": [
+      "tir"
+    ],
+    "install": {
+      "installation": {
+        "bands": [
+          {
+            "value": 100,
+            "vehicules": [
+              "tank-a-vapeur-au-triple-canon",
+              "tank-implacable",
+              "tank-von-zeppel",
+              "tank-miragliano"
+            ],
+            "maison": "Le prix de la pièce (EW 19 l.26-32) ; le livre ne donne pas celui de la pose, et l’accord de l’École d’Altdorf (EW 19 l.143) s’y compte."
+          }
+        ]
+      },
+      "jours": {
+        "bands": [
+          {
+            "value": 8,
+            "vehicules": [
+              "tank-a-vapeur-au-triple-canon",
+              "tank-implacable",
+              "tank-von-zeppel",
+              "tank-miragliano"
+            ],
+            "maison": "Le livre ne donne aucune durée."
+          }
+        ]
+      },
+      "parLeGroupe": {
+        "metier": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "difficulty": "intermediaire",
+        "dr": 8,
+        "price": 100,
+        "partout": true,
+        "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la pièce à son prix, où que l’on soit."
+      }
+    },
+    "remplace": [
+      "mortier-de-tank",
+      "proue-renforcee"
+    ],
+    "source": {
+      "book": "emperors-wrath",
+      "page": 25,
+      "note": "EW 19 l.56-58, l.7-9, l.28 ; EW 20 l.7, l.27"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "steam-powered-cannons",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6d20f47901da2f88"
+        }
+      ]
+    }
+  },
+  {
+    "id": "mortier-de-tank",
+    "type": "naval-traits",
+    "label": "Mortier à vapeur",
+    "icon": "objet/canon",
+    "kind": "amelioration",
+    "exige": [
+      "toit-ouvert"
+    ],
+    "armement": [
+      {
+        "engin": {
+          "id": "mortier-a-vapeur"
+        },
+        "side": "proue",
+        "munitions": {
+          "bombe-de-mortier": 8,
+          "bombe-incendiaire-mortier": 4
+        },
+        "cout": {
+          "en": {
+            "id": "points-de-vapeur"
+          },
+          "points": 4
+        },
+        "unParRound": true,
+        "station": {
+          "id": "tir"
+        }
+      }
+    ],
+    "remplaceLArmement": [
+      "tir"
+    ],
+    "install": {
+      "installation": {
+        "bands": [
+          {
+            "value": 50,
+            "vehicules": [
+              "tank-a-vapeur-au-triple-canon",
+              "tank-a-vapeur-au-canon-a-vapeur",
+              "tank-deliverance",
+              "tank-implacable",
+              "tank-von-zeppel",
+              "tank-miragliano"
+            ],
+            "maison": "Le prix de la pièce (EW 19 l.26-32) ; le livre ne donne pas celui de la pose, et l’accord de l’École d’Altdorf (EW 19 l.143) s’y compte."
+          }
+        ]
+      },
+      "jours": {
+        "bands": [
+          {
+            "value": 8,
+            "vehicules": [
+              "tank-a-vapeur-au-triple-canon",
+              "tank-a-vapeur-au-canon-a-vapeur",
+              "tank-deliverance",
+              "tank-implacable",
+              "tank-von-zeppel",
+              "tank-miragliano"
+            ],
+            "maison": "Le livre ne donne aucune durée."
+          }
+        ]
+      },
+      "parLeGroupe": {
+        "metier": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "difficulty": "intermediaire",
+        "dr": 8,
+        "price": 50,
+        "partout": true,
+        "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la pièce à son prix, où que l’on soit."
+      }
+    },
+    "remplace": [
+      "canon-a-vapeur-de-tank",
+      "proue-renforcee"
+    ],
+    "source": {
+      "book": "emperors-wrath",
+      "page": 25,
+      "note": "EW 19 l.60-62, l.7-9, l.29 ; EW 20 l.7, l.28"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mortars",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "50245937b6c415f2"
+        }
+      ]
+    },
+    "maison": "Munitions à bord : valeurs du jeu, comme celles des autres pièces du tank."
+  },
+  {
+    "id": "proue-renforcee",
+    "type": "naval-traits",
+    "label": "Proue renforcée",
+    "icon": "action/enfoncer",
+    "kind": "amelioration",
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "endurance",
+        "mod": 10
+      }
+    ],
+    "choc": {
+      "damageBonus": 2
+    },
+    "remplaceLArmement": [
+      "tir"
+    ],
+    "install": {
+      "installation": {
+        "bands": [
+          {
+            "value": 80,
+            "vehicules": [
+              "tank-a-vapeur-au-triple-canon",
+              "tank-a-vapeur-au-canon-a-vapeur",
+              "tank-deliverance",
+              "tank-implacable",
+              "tank-von-zeppel",
+              "tank-miragliano"
+            ],
+            "maison": "Le livre ne donne aucun prix ; celui-ci achète aussi l’accord de l’École d’Altdorf (EW 19 l.143)."
+          }
+        ]
+      },
+      "jours": {
+        "bands": [
+          {
+            "value": 8,
+            "vehicules": [
+              "tank-a-vapeur-au-triple-canon",
+              "tank-a-vapeur-au-canon-a-vapeur",
+              "tank-deliverance",
+              "tank-implacable",
+              "tank-von-zeppel",
+              "tank-miragliano"
+            ],
+            "maison": "Le livre ne donne aucune durée."
+          }
+        ]
+      },
+      "parLeGroupe": {
+        "metier": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "difficulty": "intermediaire",
+        "dr": 8,
+        "price": 40,
+        "partout": true,
+        "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux, où que l’on soit."
+      }
+    },
+    "remplace": [
+      "canon-a-vapeur-de-tank",
+      "mortier-de-tank"
+    ],
+    "source": {
+      "book": "emperors-wrath",
+      "page": 28,
+      "note": "EW 20 l.9-11, l.29"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "reinforced-prow",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "49f161a1578b9d5e"
+        }
+      ]
+    }
+  },
+  {
+    "id": "pierriers-de-tank",
+    "type": "naval-traits",
+    "label": "Pierriers",
+    "icon": "objet/canon",
+    "kind": "amelioration",
+    "exige": [
+      "toit-ouvert"
+    ],
+    "armement": [
+      {
+        "engin": {
+          "id": "pierrier-de-tank"
+        },
+        "munitions": {
+          "balles-et-poudre-pierrier": 12
+        },
+        "unParRound": true,
+        "station": {
+          "id": "tir"
+        }
+      },
+      {
+        "engin": {
+          "id": "pierrier-de-tank"
+        },
+        "munitions": {
+          "balles-et-poudre-pierrier": 12
+        },
+        "unParRound": true,
+        "station": {
+          "id": "tir"
+        }
+      }
+    ],
+    "install": {
+      "installation": {
+        "bands": [
+          {
+            "value": 40,
+            "vehicules": [
+              "tank-a-vapeur-au-triple-canon",
+              "tank-a-vapeur-au-canon-a-vapeur",
+              "tank-deliverance",
+              "tank-implacable",
+              "tank-von-zeppel",
+              "tank-miragliano"
+            ],
+            "maison": "Le prix de la pièce (EW 19 l.26-32) ; le livre ne donne pas celui de la pose, et l’accord de l’École d’Altdorf (EW 19 l.143) s’y compte."
+          }
+        ]
+      },
+      "jours": {
+        "bands": [
+          {
+            "value": 2,
+            "vehicules": [
+              "tank-a-vapeur-au-triple-canon",
+              "tank-a-vapeur-au-canon-a-vapeur",
+              "tank-deliverance",
+              "tank-implacable",
+              "tank-von-zeppel",
+              "tank-miragliano"
+            ],
+            "maison": "Le livre ne donne aucune durée."
+          }
+        ]
+      },
+      "parLeGroupe": {
+        "metier": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "difficulty": "intermediaire",
+        "dr": 2,
+        "price": 40,
+        "partout": true,
+        "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la pièce à son prix, où que l’on soit."
+      }
+    },
+    "source": {
+      "book": "emperors-wrath",
+      "page": 28,
+      "note": "EW 20 l.13-15, l.30"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "swivel-guns",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ed98605334d63760"
+        }
+      ]
+    },
+    "maison": "Munitions à bord : valeurs du jeu, comme celles des autres pièces du tank."
+  },
+  {
+    "id": "bague-bazalgette",
+    "type": "naval-traits",
+    "label": "Bague Bazalgette",
+    "icon": "objet/canon",
+    "kind": "amelioration",
+    "armement": [
+      {
+        "engin": {
+          "id": "fusillade-de-bazalgette"
+        },
+        "cout": {
+          "en": {
+            "id": "points-de-vapeur"
+          },
+          "points": 2
+        },
+        "unParRound": true,
+        "station": {
+          "id": "tourelle"
+        }
+      }
+    ],
+    "remplaceLArmement": [
+      "tourelle"
+    ],
+    "install": {
+      "installation": {
+        "bands": [
+          {
+            "value": 100,
+            "vehicules": [
+              "tank-a-vapeur-au-triple-canon",
+              "tank-a-vapeur-au-canon-a-vapeur",
+              "tank-deliverance",
+              "tank-implacable",
+              "tank-von-zeppel",
+              "tank-miragliano"
+            ],
+            "maison": "Le prix de la pièce (EW 19 l.26-32) ; le livre ne donne pas celui de la pose, et l’accord de l’École d’Altdorf (EW 19 l.143) s’y compte."
+          }
+        ]
+      },
+      "jours": {
+        "bands": [
+          {
+            "value": 8,
+            "vehicules": [
+              "tank-a-vapeur-au-triple-canon",
+              "tank-a-vapeur-au-canon-a-vapeur",
+              "tank-deliverance",
+              "tank-implacable",
+              "tank-von-zeppel",
+              "tank-miragliano"
+            ],
+            "maison": "Le livre ne donne aucune durée."
+          }
+        ]
+      },
+      "parLeGroupe": {
+        "metier": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "difficulty": "intermediaire",
+        "dr": 8,
+        "price": 100,
+        "partout": true,
+        "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la pièce à son prix, où que l’on soit."
+      }
+    },
+    "remplace": [
+      "tourelle-otee",
+      "plate-forme-de-tank",
+      "toit-ouvert"
+    ],
+    "source": {
+      "book": "emperors-wrath",
+      "page": 29,
+      "note": "EW 20 l.40-44, l.32 ; EW 19 l.7-9"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bazalgette-gun-ring",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "5c662194dc9b2ee9"
+        }
+      ]
+    },
+    "maison": "Ses 24 arquebuses tirent sans compter leurs munitions : le livre n’en dit rien."
+  },
+  {
+    "id": "tourelle-otee",
+    "type": "naval-traits",
+    "label": "Tourelle ôtée",
+    "icon": "interface/retirer",
+    "kind": "amelioration",
+    "remplaceLArmement": [
+      "tourelle"
+    ],
+    "bords": [
+      {
+        "id": "dedans",
+        "places": 4,
+        "closed": true,
+        "trappe": {
+          "id": "trappe"
+        },
+        "ouvertPar": {
+          "id": "acces-detruit"
+        },
+        "chargement": 2
+      },
+      {
+        "id": "dessus",
+        "places": 6,
+        "chargement": 50
+      }
+    ],
+    "install": {
+      "installation": {
+        "bands": [
+          {
+            "value": 20,
+            "vehicules": [
+              "tank-a-vapeur-au-triple-canon",
+              "tank-a-vapeur-au-canon-a-vapeur",
+              "tank-deliverance",
+              "tank-implacable",
+              "tank-von-zeppel",
+              "tank-miragliano"
+            ],
+            "maison": "Le livre ne donne aucun prix ; celui-ci achète aussi l’accord de l’École d’Altdorf (EW 19 l.143)."
+          }
+        ]
+      },
+      "jours": {
+        "bands": [
+          {
+            "value": 2,
+            "vehicules": [
+              "tank-a-vapeur-au-triple-canon",
+              "tank-a-vapeur-au-canon-a-vapeur",
+              "tank-deliverance",
+              "tank-implacable",
+              "tank-von-zeppel",
+              "tank-miragliano"
+            ],
+            "maison": "Le livre ne donne aucune durée."
+          }
+        ]
+      },
+      "parLeGroupe": {
+        "metier": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "difficulty": "intermediaire",
+        "dr": 2,
+        "price": 10,
+        "partout": true,
+        "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux, où que l’on soit."
+      }
+    },
+    "remplace": [
+      "bague-bazalgette",
+      "plate-forme-de-tank",
+      "toit-ouvert"
+    ],
+    "source": {
+      "book": "emperors-wrath",
+      "page": 29,
+      "note": "EW 20 l.46-48, l.33 ; EW 16 l.15"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "remove-turret",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9f7517a87f2b5b45"
+        }
+      ]
+    },
+    "maison": "La trappe reste dans le toit : le livre ne dit pas par où l’on entre alors."
+  },
+  {
+    "id": "plate-forme-de-tank",
+    "type": "naval-traits",
+    "label": "Plate-forme de combat",
+    "icon": "outil-de-carte/crenelage",
+    "kind": "amelioration",
+    "structure": {
+      "id": "murs-blindes"
+    },
+    "remplaceLArmement": [
+      "tourelle"
+    ],
+    "bords": [
+      {
+        "id": "dedans",
+        "places": 4,
+        "closed": true,
+        "trappe": {
+          "id": "trappe"
+        },
+        "ouvertPar": {
+          "id": "acces-detruit"
+        },
+        "chargement": 2
+      },
+      {
+        "id": "dessus",
+        "places": 6,
+        "chargement": 50
+      }
+    ],
+    "bordCouvert": "dessus",
+    "frappeDuBord": {
+      "reach": "Longue",
+      "rule": {
+        "id": "plate-forme-d-un-tank"
+      }
+    },
+    "install": {
+      "installation": {
+        "bands": [
+          {
+            "value": 50,
+            "vehicules": [
+              "tank-a-vapeur-au-triple-canon",
+              "tank-a-vapeur-au-canon-a-vapeur",
+              "tank-deliverance",
+              "tank-implacable",
+              "tank-von-zeppel",
+              "tank-miragliano"
+            ],
+            "maison": "Le livre ne donne aucun prix ; celui-ci achète aussi l’accord de l’École d’Altdorf (EW 19 l.143)."
+          }
+        ]
+      },
+      "jours": {
+        "bands": [
+          {
+            "value": 8,
+            "vehicules": [
+              "tank-a-vapeur-au-triple-canon",
+              "tank-a-vapeur-au-canon-a-vapeur",
+              "tank-deliverance",
+              "tank-implacable",
+              "tank-von-zeppel",
+              "tank-miragliano"
+            ],
+            "maison": "Le livre ne donne aucune durée."
+          }
+        ]
+      },
+      "parLeGroupe": {
+        "metier": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "difficulty": "intermediaire",
+        "dr": 8,
+        "price": 25,
+        "partout": true,
+        "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux, où que l’on soit."
+      }
+    },
+    "remplace": [
+      "bague-bazalgette",
+      "tourelle-otee",
+      "toit-ouvert"
+    ],
+    "source": {
+      "book": "emperors-wrath",
+      "page": 29,
+      "note": "EW 20 l.50-54, l.34 ; EW 16 l.15"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fighting-platform",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "52b7eaadd644a34a"
+        }
+      ]
+    },
+    "maison": "Le rempart est fait de Murs blindés, dont le couvert vaut celui du livre (–30)."
+  },
+  {
+    "id": "toit-ouvert",
+    "type": "naval-traits",
+    "label": "Toit ouvert",
+    "icon": "meteo/beau",
+    "kind": "amelioration",
+    "passive": [
+      {
+        "op": "charMod",
+        "characteristic": "endurance",
+        "mod": -20
+      },
+      {
+        "op": "attrMod",
+        "attr": "wounds",
+        "mod": -20
+      }
+    ],
+    "structure": {
+      "id": "murs-blindes"
+    },
+    "remplaceLArmement": [
+      "tourelle"
+    ],
+    "bords": [
+      {
+        "id": "dedans",
+        "places": 4,
+        "chargement": 2
+      },
+      {
+        "id": "dessus",
+        "places": 6,
+        "chargement": 50
+      }
+    ],
+    "bordCouvert": "dedans",
+    "install": {
+      "installation": {
+        "bands": [
+          {
+            "value": 30,
+            "vehicules": [
+              "tank-a-vapeur-au-triple-canon",
+              "tank-a-vapeur-au-canon-a-vapeur",
+              "tank-deliverance",
+              "tank-implacable",
+              "tank-von-zeppel",
+              "tank-miragliano"
+            ],
+            "maison": "Le livre ne donne aucun prix ; celui-ci achète aussi l’accord de l’École d’Altdorf (EW 19 l.143)."
+          }
+        ]
+      },
+      "jours": {
+        "bands": [
+          {
+            "value": 8,
+            "vehicules": [
+              "tank-a-vapeur-au-triple-canon",
+              "tank-a-vapeur-au-canon-a-vapeur",
+              "tank-deliverance",
+              "tank-implacable",
+              "tank-von-zeppel",
+              "tank-miragliano"
+            ],
+            "maison": "Le livre ne donne aucune durée."
+          }
+        ]
+      },
+      "parLeGroupe": {
+        "metier": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "difficulty": "intermediaire",
+        "dr": 8,
+        "price": 15,
+        "partout": true,
+        "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux, où que l’on soit."
+      }
+    },
+    "remplace": [
+      "bague-bazalgette",
+      "tourelle-otee",
+      "plate-forme-de-tank"
+    ],
+    "source": {
+      "book": "emperors-wrath",
+      "page": 29,
+      "note": "EW 20 l.56-58, l.35 ; EW 16 l.15"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "open-top",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "dd8325394006e662"
+        }
+      ]
+    },
+    "maison": "Les flancs sont des Murs blindés, dont le couvert vaut celui du livre (–30)."
+  },
+  {
+    "id": "event-d-urgence",
+    "type": "naval-traits",
+    "label": "Évent d’urgence",
+    "icon": "feu/flamme",
+    "kind": "amelioration",
+    "passive": [
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "event-d-urgence"
+        }
+      }
+    ],
+    "install": {
+      "installation": {
+        "bands": [
+          {
+            "value": 30,
+            "vehicules": [
+              "tank-a-vapeur-au-triple-canon",
+              "tank-a-vapeur-au-canon-a-vapeur",
+              "tank-deliverance",
+              "tank-implacable",
+              "tank-von-zeppel",
+              "tank-miragliano"
+            ],
+            "maison": "Le livre ne donne aucun prix ; celui-ci achète aussi l’accord de l’École d’Altdorf (EW 19 l.143)."
+          }
+        ]
+      },
+      "jours": {
+        "bands": [
+          {
+            "value": 4,
+            "vehicules": [
+              "tank-a-vapeur-au-triple-canon",
+              "tank-a-vapeur-au-canon-a-vapeur",
+              "tank-deliverance",
+              "tank-implacable",
+              "tank-von-zeppel",
+              "tank-miragliano"
+            ],
+            "maison": "Le livre ne donne aucune durée."
+          }
+        ]
+      },
+      "parLeGroupe": {
+        "metier": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "difficulty": "intermediaire",
+        "dr": 4,
+        "price": 15,
+        "partout": true,
+        "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux, où que l’on soit."
+      }
+    },
+    "source": {
+      "book": "emperors-wrath",
+      "page": 29,
+      "note": "EW 20 l.36, l.64-66"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "emergency-vent",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "1edba5a9f191b6a6"
+        }
+      ]
+    }
+  },
+  {
+    "id": "chaudiere-d-appoint",
+    "type": "naval-traits",
+    "label": "Chaudière d’appoint",
+    "icon": "voyage/charrette",
+    "kind": "amelioration",
+    "passive": [
+      {
+        "op": "jaugeSurete",
+        "jauge": {
+          "id": "points-de-vapeur"
+        },
+        "amount": 5
+      },
+      {
+        "op": "moveScale",
+        "num": 1,
+        "den": 2
+      }
+    ],
+    "viseeLevee": {
+      "id": "chaudiere"
+    },
+    "install": {
+      "installation": {
+        "bands": [
+          {
+            "value": 150,
+            "vehicules": [
+              "tank-a-vapeur-au-triple-canon",
+              "tank-a-vapeur-au-canon-a-vapeur",
+              "tank-implacable",
+              "tank-von-zeppel",
+              "tank-miragliano"
+            ],
+            "maison": "Le livre ne donne aucun prix ; celui-ci achète aussi l’accord de l’École d’Altdorf (EW 19 l.143)."
+          }
+        ]
+      },
+      "jours": {
+        "bands": [
+          {
+            "value": 16,
+            "vehicules": [
+              "tank-a-vapeur-au-triple-canon",
+              "tank-a-vapeur-au-canon-a-vapeur",
+              "tank-implacable",
+              "tank-von-zeppel",
+              "tank-miragliano"
+            ],
+            "maison": "Le livre ne donne aucune durée."
+          }
+        ]
+      },
+      "parLeGroupe": {
+        "metier": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "difficulty": "intermediaire",
+        "dr": 16,
+        "price": 75,
+        "partout": true,
+        "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux, où que l’on soit."
+      }
+    },
+    "source": {
+      "book": "emperors-wrath",
+      "page": 29,
+      "note": "EW 20 l.37, l.68-72"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "additional-boiler-carriage",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "748fdf81df1b0c44"
+        }
+      ]
+    }
+  },
+  {
+    "id": "autodestruction",
+    "type": "naval-traits",
+    "label": "Autodestruction",
+    "icon": "feu/explosif",
+    "kind": "amelioration",
+    "servants": {
+      "station": {
+        "id": "chaudiere"
+      },
+      "passive": [
+        {
+          "op": "grantTrait",
+          "trait": {
+            "id": "autodestruction"
+          }
+        }
+      ]
+    },
+    "install": {
+      "installation": {
+        "bands": [
+          {
+            "value": 60,
+            "vehicules": [
+              "tank-a-vapeur-au-triple-canon",
+              "tank-a-vapeur-au-canon-a-vapeur",
+              "tank-deliverance",
+              "tank-implacable",
+              "tank-von-zeppel",
+              "tank-miragliano"
+            ],
+            "maison": "Le livre ne donne aucun prix ; celui-ci achète aussi l’accord de l’École d’Altdorf (EW 19 l.143)."
+          }
+        ]
+      },
+      "jours": {
+        "bands": [
+          {
+            "value": 4,
+            "vehicules": [
+              "tank-a-vapeur-au-triple-canon",
+              "tank-a-vapeur-au-canon-a-vapeur",
+              "tank-deliverance",
+              "tank-implacable",
+              "tank-von-zeppel",
+              "tank-miragliano"
+            ],
+            "maison": "Le livre ne donne aucune durée."
+          }
+        ]
+      },
+      "parLeGroupe": {
+        "metier": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "difficulty": "intermediaire",
+        "dr": 4,
+        "price": 30,
+        "partout": true,
+        "maison": "Le livre demande un Test étendu de Métier (Ingénieur), sans Difficulté, ni DR, ni coût (EW 19 l.143) : un DR par jour d’artisan, un jour par Test, la moitié du prix de l’artisan pour les matériaux, où que l’on soit."
+      }
+    },
+    "source": {
+      "book": "emperors-wrath",
+      "page": 29,
+      "note": "EW 20 l.38, l.74-76"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "self-destruct-system",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9192c327474017a6"
         }
       ]
     }

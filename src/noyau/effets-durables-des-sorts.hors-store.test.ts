@@ -1,7 +1,7 @@
 /**
  * Ce qu'un Sort laisse derrière lui : ses effets de déplacement, sa durée au calendrier, sa cadence sur qui n'est pas du
  * groupe, les malus restreints et durables qu'il pose, et qui peut le relancer ou le lever. LDB 46 l.119, l.160 ;
- * LDB 48 l.647 ; LDB 43 l.70 ; LDB 47 l.311 ; EDO 12 l.60-203 ; CRB 065 l.17 ; VDM 02 l.391
+ * LDB 48 l.647 ; LDB 43 l.70 ; LDB 47 l.311 ; EDO 12 l.60-202 ; CRB 065 l.17 ; VDM 02 l.391
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { findSpellById, type SpellData } from '../data';
@@ -126,7 +126,7 @@ describe('`onDeplacement` : le porteur vient de se déplacer de lui-même (LDB 4
   });
 });
 
-describe('la durée d’un Sort au calendrier (EDO 12 l.60-203)', () => {
+describe('la durée d’un Sort au calendrier (EDO 12 l.60-202)', () => {
   const minutes = (duration: object, now: number) => durationClockMinutes(duration as never, H, now, 0, CAT)!;
   const mois = () => collectionDuCatalogue('calendarMonths', CAT);
 
@@ -200,10 +200,10 @@ describe('le malus posé par un Sort (#6368)', () => {
 describe('le `testMod` restreint posé par une op ne touche que ses Tests (LDB 16 l.29)', () => {
   const malus = (contexte: Parameters<typeof combatTestPenalty>[1]) => combatTestPenalty(E, contexte, CAT);
   it.each([
-    ['d’un sens', { sense: 'vue' }, { skill: 'perception', sense: 'vue' }, { skill: 'perception', sense: 'ouie' }],
-    ['d’une Compétence', { skills: [{ id: 'charme' }] }, { skill: 'charme' }, { skill: 'perception' }],
-    ['hors d’une Compétence', { exceptSkills: [{ id: 'charme' }] }, { skill: 'perception' }, { skill: 'charme' }],
-    ['d’une maladie', { diseases: ['variole-du-boucher'] }, { skill: 'resistance', disease: 'variole-du-boucher' }, { skill: 'resistance' }],
+    ['d’un sens', { sense: 'vue' }, { skill: { id: 'perception' }, sense: 'vue' }, { skill: { id: 'perception' }, sense: 'ouie' }],
+    ['d’une Compétence', { skills: [{ id: 'charme' }] }, { skill: { id: 'charme' } }, { skill: { id: 'perception' } }],
+    ['hors d’une Compétence', { exceptSkills: [{ id: 'charme' }] }, { skill: { id: 'perception' } }, { skill: { id: 'charme' } }],
+    ['d’une maladie', { diseases: ['variole-du-boucher'] }, { skill: { id: 'resistance' }, disease: 'variole-du-boucher' }, { skill: { id: 'resistance' } }],
   ] as const)('%s', (_cas, borne, vise, autre) => {
     poser(E, { op: 'testMod', amount: -20, ...borne } as unknown as GameOp);
     expect([malus(vise), malus(autre)]).toEqual([-20, 0]);
@@ -212,7 +212,7 @@ describe('le `testMod` restreint posé par une op ne touche que ses Tests (LDB 1
   it('deux Sorts ne se cumulent pas, un Sort restreint et un global compris (LDB 46 l.119)', () => {
     poser(E, { op: 'testMod', amount: -20, skills: [{ id: 'charme' }] } as unknown as GameOp);
     applyOps(E, [{ op: 'testMod', amount: -10 } as GameOp], ctx({ sourceSpellId: 'autre-sort', sourceSpell: { spellId: 'autre-sort', ni: 1, casterId: H.id, label: 'A' }, source: { kind: 'sort', id: 'autre-sort' } }));
-    expect([malus({ skill: 'charme' }), malus({ skill: 'perception' })]).toEqual([-20, -10]);
+    expect([malus({ skill: { id: 'charme' } }), malus({ skill: { id: 'perception' } })]).toEqual([-20, -10]);
   });
 });
 

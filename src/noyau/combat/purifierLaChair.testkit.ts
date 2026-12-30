@@ -1,5 +1,5 @@
 /**
- * Pilote du chemin RÉEL de la rangée 81-87 de la Colère des dieux (« Purifier la chair », `LDB 40 l.75`) :
+ * Pilote du chemin RÉEL de la rangée 81-87 de la Colère des dieux (« Purifier la chair », `LDB 40 l.72`) :
  * `applyMiscast` → `finishMiscast` → `runCombatFlow`, palier `onFailHard` atteint par un Test de Résistance raté sur 99.
  */
 import type { Banc } from '../banc.testkit';

@@ -17,13 +17,15 @@ import { griefsDuMonde } from '../griefs';
 import { lotDeLObjet, patchDuTransfert, resolveCarrier } from '../monde/carrier';
 import { dureeEnJours } from '../../engine/clock';
 import { participantDeLaCompagnie, compagnieParId, effectifDeLaCompagnie, membresDebout } from '../compagnies';
+import { enceinteDuLieu } from '../constructionsDuLieu';
 import type { EtatDesCompagnies } from '../compagnies';
 import { estTenueParUnSiege, joueursDeLaRencontre, nomDuSiege, siegesDeLaRencontre, tenuParUnHumain } from '../sieges';
-import { placeById } from '../worldMap';
+import { placeById, routeEnMer } from '../worldMap';
 import { bandeRendue } from '../partDesCles';
 import type { BandeRendue } from '../partDesCles';
 import type { MarquePosee } from '../../engine/croissances';
-import { heuresMarchees, minuteDeMarche } from '../voyageursDuTrajet';
+import { minuteDeMarche } from '../voyageursDuTrajet';
+import { heuresMarchees } from '../../engine/travel';
 import { garanti } from '../../lib/garanti';
 import { detrousser, prendreLaCargaison } from '../embuscade';
 import { biensTenus } from '../developpement';
@@ -55,7 +57,7 @@ import { refusSansTour } from './ordres';
 
 /** Ce qui refuse le réglage `r` sur la carte, les profils de compagnie et le catalogue de `s` et les scènes de la partie
  *  (`sceneDe`) : une durée non entière ou nulle, la scène d'un lieu qui manque aux scènes de la partie ou ne porte pas la
- *  rencontre du réglage à ancre `adversaire`, une route sans combat (`MapRoute.ambush`) ou dont la scène manque ou ne
+ *  rencontre du réglage à ancre `adversaire`, une route hors mer (`routeEnMer`) sans combat (`MapRoute.ambush`) ou dont la scène manque ou ne
  *  porte pas la rencontre de son combat à ancre `adversaire` (MyEdO/game#6082) ou qui porte un billet d'auteur à
  *  `suite` non vide, qu'une compagnie, partie route par route, ne tient pas (MyEdO/game#5894), une levée d'une
  *  faction absente du catalogue, d'un profil que le jeu ne déclare pas ou dont elle n'engage pas une recrue
@@ -107,7 +109,7 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
     if (!Object.keys(s.profilsDeCompagnie).includes(profil)) return { motif: 'leveeProfilInconnu', faction, profil };
   }
   const porte = (doc: Scene, rencontre: string) => doc.encounters?.some((e) => e.id === rencontre && e.adversaire !== undefined);
-  for (const route of s.worldMap?.routes ?? []) {
+  for (const route of (s.worldMap?.routes ?? []).filter((x) => !routeEnMer(x, catalogueDu(s)))) {
     if (!route.ambush) return { motif: 'routeSansPlateau', route: route.id };
     const { scene: { id: scene }, encounter: rencontre } = route.ambush;
     const doc = sceneDe(scene);
@@ -115,18 +117,21 @@ export function refusDuReglageDuTour(r: ReglageDuTour, s: Pick<Jeu, 'worldMap' |
     if (!porte(doc, rencontre)) return { motif: 'routeSansRencontre', route: route.id, scene, rencontre };
     if (Object.values(route.billets ?? {}).some((b) => b?.suite?.length)) return { motif: 'billetASuite', route: route.id };
   }
+  const refusDeLEnceinte = (label: string, scene: string): RaisonDuRefus | null => {
+    const enceinte = sceneDe(scene);
+    if (!enceinte) return { motif: 'sceneDeLieuAbsente', lieu: dataLabel(label), scene };
+    return rencontreDAssaut(enceinte, 'groupe') && rencontreDAssaut(enceinte, 'ennemis') ? null : { motif: 'enceinteSansAssaut', lieu: dataLabel(label), scene };
+  };
   for (const lieu of s.worldMap?.places ?? []) {
     const doc = sceneDe(lieu.scene.id);
     if (!doc) return { motif: 'sceneDeLieuAbsente', lieu: dataLabel(lieu.label), scene: lieu.scene.id };
     if (!porte(doc, r.rencontre)) {
       return { motif: 'sceneSansRencontre', lieu: dataLabel(lieu.label), scene: lieu.scene.id, rencontre: r.rencontre };
     }
-    if (!lieu.assaut) continue;
-    const enceinte = sceneDe(lieu.assaut.id);
-    if (!enceinte) return { motif: 'sceneDeLieuAbsente', lieu: dataLabel(lieu.label), scene: lieu.assaut.id };
-    if (!rencontreDAssaut(enceinte, 'groupe') || !rencontreDAssaut(enceinte, 'ennemis')) return { motif: 'enceinteSansAssaut', lieu: dataLabel(lieu.label), scene: lieu.assaut.id };
+    const refus = lieu.assaut && refusDeLEnceinte(lieu.label, lieu.assaut.id);
+    if (refus) return refus;
   }
-  return null;
+  return s.worldMap?.enceinteBatie ? refusDeLEnceinte(s.worldMap.label, s.worldMap.enceinteBatie.id) : null;
 }
 
 /** Ce qu'une affaire jouée dans sa partie dérivée rend au monde (`rendreLaRencontre`) : où elle se tient et son tour, les
@@ -179,14 +184,16 @@ export function campAssaillant(s: Jeu, { camps }: Extract<RencontreDuTour, { cam
   return groupe === ennemis ? undefined : ennemis ? 'groupe' : 'ennemis';
 }
 
-/** Le plateau de l'affaire `r` du monde `s` : au lieu, la scène de son enceinte (`MapPlace.assaut`) et la rencontre où
+/** Le plateau de l'affaire `r` du monde `s` : au lieu, la scène de son enceinte (`enceinteDuLieu`) et la rencontre où
  *  l'assaillant (`campAssaillant`) la force (`rencontreDAssaut`) ; sinon sa scène (`MapPlace.scene`), avec la rencontre du réglage
  *  (`ReglageDuTour.rencontre`) pour une rencontre, seule pour une visite (MyEdO/game#7015) ; ou le combat de sa route
  *  (`MapRoute.ambush`), sa scène et sa rencontre. PUR. MyEdO/game#6082 ; MyEdO/game#7566 */
 export function plateauDeLaRencontre(s: Jeu, r: RencontreDuTour): { scene: string; rencontre?: string } {
   const carte = garanti(s.worldMap, 'worldMap', 'carte de la rencontre');
   if ('lieu' in r) {
-    const { scene: { id: scene }, assaut } = garanti(placeById(carte, r.lieu.lieu), r.lieu.lieu, 'lieu de la rencontre');
+    const place = garanti(placeById(carte, r.lieu.lieu), r.lieu.lieu, 'lieu de la rencontre');
+    const { scene: { id: scene } } = place;
+    const assaut = enceinteDuLieu(s, place);
     const assaillant = assaut && 'camps' in r ? campAssaillant(s, r, r.lieu.lieu) : undefined;
     if (assaut && assaillant) {
       const doc = garanti(sceneAuteurDuRegistre(assaut.id), assaut.id, 'scène de l’assaut');
@@ -462,14 +469,17 @@ export function apresLaRencontreEnChemin(get: Get, set: Set, r: Extract<Rencontr
   avecLeTour(set, (tour) => ({ ...tour, trajets: { ...tour.trajets, ...Object.fromEntries(apres) } }));
 }
 
+/** La compagnie `c` est-elle celle d'assaillants d'une route (`poserLesAssaillants`) : sur pied sans tenir de lieu ? PUR. DSLF 113 */
+export const estAssaillante = (c: Pick<Compagnie, 'garde' | 'position'> | undefined): boolean => !!c?.garde && !c.position;
+
 /** L'après d'une embuscade où la rencontre en chemin `r`, à l'issue `issue`, a fini : la bande y est la compagnie sans
- *  trajet. Vaincue, elle l'est à son lieu (`vaincreAuLieu`) ; victorieuse, elle prend la bourse de chaque compagnie vaincue
+ *  trajet, hors des assaillants d'une route (`estAssaillante`). Vaincue, elle l'est à son lieu (`vaincreAuLieu`) ; victorieuse, elle prend la bourse de chaque compagnie vaincue
  *  (`detrousser`), et sa cargaison (`prendreLaCargaison`), sauf d'une compagnie tenue par un siège (`estTenueParUnSiege`). Valeur maison du tour. DSLF 099 l.13-21 ; MyEdO/game#7467 */
 export function apresLEmbuscade(get: Get, set: Set, r: Extract<RencontreDuTour, { camps: unknown }> & { route: IdDeRoute }, issue: Extract<RapportDeRencontre, { issue: unknown }>['issue']): void {
   const camps = vainqueurEtVaincu(r, issue);
   if (!camps) return;
   const { trajets } = get().tourDeCampagne!;
-  const [vainqueurs, vaincus] = camps.map((camp) => camp.filter((id) => !trajets[id]));
+  const [vainqueurs, vaincus] = camps.map((camp) => camp.filter((id) => !trajets[id] && !estAssaillante(compagnieParId(get(), id))));
   if (vaincus.length) vaincreAuLieu(get, set, [], vaincus);
   const detroussees = camps[1].filter((id) => !estTenueParUnSiege(get(), id));
   for (const bande of vainqueurs) for (const proie of detroussees) {

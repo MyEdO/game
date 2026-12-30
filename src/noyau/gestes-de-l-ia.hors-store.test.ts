@@ -18,6 +18,7 @@ import { donnerUnTourNeuf, ouvrirLeCombat } from './combatDeTest.testkit';
 import { draineCascade } from './cascade.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { applyShipPostes, rechargeDuTour } from './monde/shipPostes';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Combatant, Weapon } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { COND, poserLEtat, retirerLEtat, stacks } from '../engine/conditions';
@@ -41,6 +42,8 @@ import { opValue } from './monde/aiSpellValue';
 import { spellOps } from '../engine/flowCore';
 import { poserLElan } from '../engine/elan';
 import { spendResolveForPsychImmunity } from '../engine/psychology';
+import { vehicleCombatant } from '../engine/vehicle';
+import { garanti } from '../lib/garanti';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import { campGain } from './combat/advantagePool';
@@ -367,7 +370,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(vif('blesse').wounds.current).toBe(3);
   });
 
-  it('sous une Prière due, seul ce que la barre ouvre (LDB 40 l.74)', () => {
+  it('sous une Prière due, seul ce que la barre ouvre (LDB 40 l.71)', () => {
     bataille(soigneur({ activeEffects: [{ label: 'Prière due', bonus: 0, duration: { scale: 'rounds', left: 2 }, prayerForAction: true }] as never }),
       fiche('blesse', 'ennemi', ICI.x - 1, {}, 3), fiche('heros', 'heros', ICI.x + 8));
     deDeCombat(5);
@@ -481,7 +484,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     unloadWeapon(vif('cogue-gun'), vif('cogue-gun').weapons.find((w) => w.uid === piece.item.uid), piece);
     const { order } = banc.getState().battle!;
     banc.setState((s) => ({ battle: { ...s.battle!, turn: order.indexOf('cogue-duel') }, facing: { ...s.facing, 'cogue-duel': 'E' } })); // la cible à la poupe : aucun bord ne porte
-    expect(rechargeDuTour(vif('cogue-duel'), banc.getState().battle!, undefined, cat), 'prémisse : une pièce est vide').toBeDefined();
+    expect(rechargeDuTour(objetDuNarratif(null, cat), vif('cogue-duel'), banc.getState().battle!, banc.getState().scene, undefined, cat), 'prémisse : une pièce est vide').toBeDefined();
     const depuis = { ...vif('cogue-duel').pos! };
     deDeCombat(5);
     jouer('cogue-duel');
@@ -545,6 +548,23 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(contre(60)).toBeLessThan(contre(0));
   });
 
+  /** Le héros aux rênes d'une charrette à l'allure `allure`, bon cocher et piètre bretteur, au contact du soigneur `moi` ; ce que l'IA note de `action`. */
+  function contreLeCocher(allure: number, action: string, moi: Partial<Combatant>): number | undefined {
+    const { characteristics } = fiche('modele', 'heros', ICI.x);
+    const char = garanti(vehicleCombatant(entreeDe('vehicles', 'charrette', cat)!, 'char', undefined, cat), 'char', 'coque');
+    bataille(soigneur(moi), fiche('heros', 'heros', ICI.x + 1, { station: 'conduite', weapons: [EPEE], skills: [{ id: 'conduite-d-attelage', characteristic: 'agilite', advances: 60 }], characteristics: { ...characteristics, 'capacite-de-combat': 20, agilite: 20 } }));
+    banc.getState().battle!.combatants.push(Object.assign(char, { kind: 'heros', pos: { ...vif('heros').pos! }, crewIds: ['heros'], conduite: { allure } }));
+    setEngaged(vif('soigneur'), vif('heros'));
+    return notes('soigneur').find(({ offre: o }) => o.actionId === action)?.gain;
+  }
+
+  it('viser le Désarmement vaut moins contre un cocher aux rênes, qui oppose sa Conduite (CRB 021 l.195 ; EDOC 07 l.314)', () => {
+    banc.recomposer(composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' }));
+    const [lance, arret] = [4, 0].map((allure) => contreLeCocher(allure, 'desarmement', { skills: [], talents: [{ talentId: 'desarmer', times: 1 }] })!);
+    expect(arret).toBeGreaterThan(0);
+    expect(lance).toBeLessThan(arret);
+  });
+
   it('à valeur égale, le Rayon va à celui qu’il met à terre', () => {
     bataille(fiche('basilic', 'ennemi', ICI.x, { traits: [{ id: RAYON }] as never, weapons: [] }), fiche('intact', 'heros', ICI.x + 3, IMPASSIBLE, 40), fiche('presque-tombe', 'heros', ICI.x - 3, { ...IMPASSIBLE, weapons: [BATON] }, 10));
     const [intact, presque] = notes('basilic').filter(({ offre: o }) => o.args.attackId === RAYON);
@@ -602,7 +622,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(gestesNotes('soigneur').includes('repousse')).toBe(repousse);
   });
 
-  it('guider ses épées vaut le Tour qu’elles perdraient (VDM 10 l.400)', () => {
+  it('guider ses épées vaut le Tour qu’elles perdraient (VDM 10 l.399)', () => {
     bataille(soigneur(), fiche('heros', 'heros', ICI.x + 5));
     applyCast(banc.getState, banc.setState, PASSE, vif('soigneur'), [vif('soigneur')], entreeDe('spells', 'epees-sanguines', cat)!, { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: false, isFumble: false }, false, undefined, {});
     draineCascade(banc.getState);
@@ -774,12 +794,12 @@ describe('Les gestes de l’IA (#5042)', () => {
     });
   });
 
-  it('l’Avantage du camp se compte : au bâton elle souffle, à l’arme lourde elle garde la réserve commune (AA 11 l.11, l.30)', () => {
+  it('l’Avantage du camp se compte : au bâton elle souffle, à l’arme lourde elle garde la réserve de l’Action supplémentaire (AA 11 l.11, l.30, l.38)', () => {
     const souffle = (arme: Weapon): boolean => {
       banc.recomposer(composer(BIBLIOTHEQUE, { regles: { 'combat-aa-avantage-groupe': true }, coeur: '4e' }));
       bataille(fiche('bete', 'ennemi', ICI.x, { weapons: [arme], traits: [{ id: 'souffle', value: 9 }] as never }), fiche('a', 'heros', ICI.x + 1, IMPASSIBLE, 60), fiche('meute', 'ennemi', ICI.x - 8));
       setEngaged(vif('bete'), vif('a'));
-      campGain(banc.getState, vif('meute'), 2, 'contenu');
+      campGain(banc.getState, vif('meute'), 4, 'contenu');
       return notes('bete').some(({ offre: o }) => o.args.attackId === 'souffle');
     };
     expect(souffle(BATON)).toBe(true);

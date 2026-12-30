@@ -22,7 +22,7 @@ import { bonus, effectiveArmourAt, effectiveChar } from '../characteristics';
 import { LOCALISATIONS_DE_COUP, membreDeLAttaque } from '../localisations';
 import { bypassedAP } from '../armourBypass';
 import { degatsAttenues, estDeFeu, paContreLesTypes, typesDuSort } from '../typesDeDegats';
-import { blessuresApresAbsorption, blessuresInfligeesPar, degatsReduits } from '../mitigation';
+import { blessuresApresAbsorption, blessuresInfligeesPar, bonusDeMiracle, degatsReduits, estUnMiracle } from '../mitigation';
 import { isStructure } from '../structures';
 import { consommerLAmorti } from './passifs';
 import { blessuresDExposition, releverBlessuresDExposition } from '../passifsDePrivation';
@@ -110,11 +110,15 @@ export const OPS_DE_BLESSURES = {
     const restants = o.ignoreAP === false ? Math.max(0, totalAP - bypass) : 0;
     const types = [...(o.typeDeDegats ? [o.typeDeDegats.id] : []), ...typesDuSort(ctx.sourceSpellId, undefined, cat)];
     const ap = Math.max(0, paContreLesTypes(touche, locDesPA, { bruts: totalAP, restants }, types, cat) + (o.extraAP ?? 0)); // HEPG 09 l.82-85
-    const { degats, sansBlessure } = degatsReduits(touche, degatsAttenues(touche, locDesPA, types, raw, cat), infligeur, cat, true);
+    // LDB 10 l.554 ; LDB 43 l.121 ; CRB 021 l.316
+    const miracle = !ctx.miracleCompte && estUnMiracle(ctx.sourceSpellId, cat) ? ctx.sourceSpellId : undefined;
+    const infliges = raw > 0 && miracle && ctx.caster && ctx.caster.id !== touche.id ? raw + bonusDeMiracle(ctx.caster, 'degatsDeMiracle', cat) : raw;
+    const { degats, sansBlessure } = degatsReduits(touche, degatsAttenues(touche, locDesPA, types, infliges, cat), infligeur, cat, true);
     // LDB 13 l.159 ; EDO 11 l.95
     const plancher = ctx.attackKind != null && isStructure(touche) ? 0 : o.min ?? 0;
     // CRB 042 l.53
-    const brut = Math.min(o.jusquAZero ? touche.wounds.current : Infinity, sansBlessure ? 0 : blessuresInfligeesPar(ctx.caster, touche, Math.max(plancher, degats - tb - ap), cat, ctx.sourceSpellId));
+    const brut = Math.min(o.jusquAZero ? touche.wounds.current : Infinity, sansBlessure ? 0 : blessuresInfligeesPar(ctx.caster, touche, Math.max(plancher, degats - tb - ap), cat, miracle));
+    if (miracle && brut > 0) ctx.miracleCompte = true;
     const subie = ctx.pertesDeFinDeRound ? target.perteDeFinDeRound ?? 0 : 0;
     const nues = Math.max(0, brut - subie);
     const n = blessuresApresAbsorption(nues, { absorption: defenses?.absorption, amorti: o.ignoreTB === false ? defenses?.amorti : 0 });
@@ -161,7 +165,7 @@ export const OPS_DE_BLESSURES = {
     absorber(releaseConditionLocks(target, 'medicalAid', cat)); // LDB 18 l.308-311
   },
   kill: (o, { target, ctx, cat, auteur, sortie }) => {
-    if (isStructure(target)) { target.effondree = true; return; } // AA 10 l.127 ; VDM 09 l.301
+    if (isStructure(target)) { target.effondree = true; return; } // AA 10 l.127 ; VDM 09 l.300
     fateSaveOrDie(target, causeDuDecesDe(ctx.source), auteur, ctx.round != null, sortie, cat, o.survie);
     if (ctx.round != null && target.mortEnSuspens) return 'finDuLot';
   },
@@ -223,10 +227,11 @@ export const OPS_DE_BLESSURES = {
     sortie.push(...poserLesSequelles(target, poses, ctx.critiqueId), ...consolidateAmputations(target, cat));
     for (const membre of o.deuxJambes ? LEG : [loc]) leverLesPertesLocalisees(target, membre, cat); // LDB 20 l.176
   },
-  reduceToZero: (_o, { target, ctx, cat, auteur, sortie }) => {
-    // LDB 40 l.79, l.84 ; LDB 18 l.15 ; AA 10 l.127
+  reduceToZero: (o, { target, ctx, cat, auteur, sortie }) => {
+    // LDB 40 l.76, l.81 ; LDB 18 l.15 ; AA 10 l.127
     if (isStructure(target)) target.effondree = true;
     loseWounds(target, target.wounds.current, auteur, sortie, null, cat, undefined, sourceDuLot(ctx));
+    if (o.sol && ctx.onZone) sortie.push(...ctx.onZone({ op: 'zone', shape: 'disc', radiusM: 1, sol: { terrain: o.sol, permanent: true } }, 1, target, ctx)); // Lustria 53 l.157
   },
   banish: (o, { target, ctx, cat, auteur, sortie }) => {
     if (!viseLeGroupe(o, target, cat)) return;
@@ -287,7 +292,7 @@ export const OPS_DE_BLESSURES = {
   },
   fall: (o, { target, ctx, cat, sujets, perdre, emettre, absorber, imbrique, lecteurDe, applyOps }, rang) => {
     const { hauteur, table } = hauteurDeChute(o, target, ctx);
-    // Les dés de la chute (hauteur MDG 13 l.684, Dégâts `degatsDeChute`) passent par la porte quand
+    // Les dés de la chute (hauteur MDG 13 l.682, Dégâts `degatsDeChute`) passent par la porte quand
     // un applier les y a ouverts (`demandesDeDes` → étape à dé nu → `ctx.des`) : le dé POSÉ remplace
     // le tirage, sans consommer de rng. Sans canal (pilote headless), l'op tire aux mêmes points.
     const declares = desDeclaresDe(o, target, ctx);

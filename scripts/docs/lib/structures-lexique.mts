@@ -46,8 +46,7 @@ export const DATASETS_DES_PROJETS: readonly string[] = SCHEMA_DEFS_SCENES.map((d
  * TROIS strates du lexique : la strate `Instance` du design v2 (SkillInstance, ItemInstance, snapshot de
  * sauvegarde) est HORS PÉRIMÈTRE PAR CONSTRUCTION — les deux racines mesurées ne portent que des
  * documents AUTHORÉS ; son dénominateur se mesurera sur le runtime et un snapshot de test
- * (#1463, commentaire « Arbitrages de design L0 (2026-08-23, orchestrateur — suite à la contre-passe
- * du commit 3a6017ebb) », point 1).
+ * (#1463, commentaire du 2026-08-23, point 1).
  */
 export type Strate = 'Référence' | 'Valeur' | 'Document';
 
@@ -56,8 +55,7 @@ export const CIBLE_COMPETENCE = 'skills.json';
 
 /**
  * LOT d'extinction d'une forme : il se DÉDUIT du CONCEPT, il ne s'assigne pas à la main.
- * Un concept vit dans UN SEUL lot sur TOUS ses porteurs (#1463, commentaire « Arbitrages de design L0
- * (2026-08-23, orchestrateur — suite à la contre-passe du commit 3a6017ebb) », point 2) : `source` → L1d ; une référence → L2 quand sa cible est la Compétence,
+ * Un concept vit dans UN SEUL lot sur TOUS ses porteurs (#1463, commentaire du 2026-08-23, point 2) : `source` → L1d ; une référence → L2 quand sa cible est la Compétence,
  * L3 sinon ; toute autre valeur du lexique → L4 ; une structure hors lexique → L1a.
  */
 export const lotDeForme = (concept: string, signature: string, cibles: readonly string[] = []): string =>
@@ -278,8 +276,7 @@ export const ciblesDesPoses = (concept: string, poses: ReadonlySet<IdConceptPose
  * Graphies ENVELOPPANTES : une clé de graphie sous laquelle pend un OBJET (ou un tableau d'objets)
  * plutôt qu'un id nu. L'intérieur porte le CHEMIN de graphie dans sa signature (`ref>id`,
  * `wildcard>id`) et HÉRITE du statut de l'enveloppe : `{ref:{id}}` se lit
- * `ref>id / historique`, jamais `id / cible` (#1463, commentaire « Arbitrages de design L0
- * (2026-08-23, orchestrateur — suite à la contre-passe du commit 3a6017ebb) », point 4).
+ * `ref>id / historique`, jamais `id / cible` (#1463, commentaire du 2026-08-23, point 4).
  */
 export const GRAPHIES_ENVELOPPANTES = ['ref', 'wildcard', 'random'] as const;
 
@@ -421,6 +418,7 @@ export const CONCEPTS: readonly Concept[] = [
       { sig: 'n,sides', statut: 'cible' },
       { sig: 'n,plus,sides', statut: 'cible' },
       { sig: 'fois,n,plus,sides', statut: 'cible' },
+      { sig: 'n,relanceAuMax,sides', statut: 'cible', note: 'le dé qui en appelle un autre à son maximum, CRB 067 l.436' },
     ],
     noyau: ['n', 'sides'],
   },
@@ -466,7 +464,7 @@ export const CONCEPTS: readonly Concept[] = [
     strate: 'Valeur',
     signatures: [
       { sig: 'sum', statut: 'cible' },
-      { sig: 'sinPoints', statut: 'cible', note: 'terme « (Points de Péché) » — LDB 40 l.58/62/63/65/68/71/72/73/75/77' },
+      { sig: 'sinPoints', statut: 'cible', note: 'terme « (Points de Péché) » — LDB 40 l.58/62/63/65/66/68/69/70/72/74' },
       { sig: 'minimum,of', statut: 'cible', note: 'borne basse d’un terme — « (minimum de 1) », AA 07 l.113 / LDB 18 l.110' },
       { sig: 'of,parTranche', statut: 'cible', note: 'tranches entières d’un terme — « pour chaque tranche de 5 Blessures subies », LDB 85 l.324' },
     ],
@@ -607,7 +605,7 @@ export const CONCEPTS: readonly Concept[] = [
     noyau: ['repere', 'value'],
   },
   // Porte : `couchageDAubergeSchema` (`src/data/schemas/grammaire/hebergement.ts`), reconnue à sa POSE : `price` est la
-  // clé de tout service payant (MyEdO/game#5468). LDB 66 l.12-16 ; LDB 66 l.28 ; ACE 04 l.247. #4277.
+  // clé de tout service payant (MyEdO/game#5468). LDB 66 l.12-16 ; LDB 66 l.28 ; ACE 04 l.246. #4277.
   {
     id: 'offre-d-auberge',
     label: 'couchage d’auberge d’un établissement (`CouchageDAuberge`)',

@@ -205,6 +205,9 @@ function sousLeFlowDe(n: Noeud, op: GameOp['op']): boolean {
   return false;
 }
 
+/** Le nœud vit-il dans un geste offert qui vise un être ? */
+const viseUnEtre = (n: Noeud): boolean => [...descenteVers(n)].some(({ o }) => (o as { viseUnEtre?: true }).viseUnEtre);
+
 /** Les étages traversés en descendant le `chemin` du nœud dans son entrée : chaque objet, et la clé prise pour en sortir. */
 function* descenteVers(n: Noeud): Generator<{ o: unknown; cle: string }> {
   let o: unknown = n.entree;
@@ -215,7 +218,7 @@ function* descenteVers(n: Noeud): Generator<{ o: unknown; cle: string }> {
   }
 }
 
-/** L'entité porteuse du nœud ; celle d'un geste offert de table est la rangée qui porte l'op. LDB 40 l.52-90 */
+/** L'entité porteuse du nœud ; celle d'un geste offert de table est la rangée qui porte l'op. LDB 40 l.52-87 */
 function sourceDuNoeud(n: Noeud): Noeud['source'] {
   if (n.source || porteDe(n) !== 'gesteOffert') return n.source;
   return miscastRowSource(([...descenteVers(n)].find(({ cle }) => cle === 'ops')!.o as { id: string }).id);
@@ -284,7 +287,7 @@ function dureeDuSort(n: Noeud): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultU
 function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
   // Le relevé d'arène du Round que le dispatcher pose (`releveDeRound`), ici hors combat ; le nœud d'un sort reçoit son lanceur, le DR
   // du Test d'Incantation et la Durée que son producteur pose (`ctxDuLancer`, #5363).
-  const opsCtx: OpsCtx = { idNeuf: idsDeTest, auteurId: null, label: n.entryId, issue: issueDeMarge(drFixe(-10)), alliesAuContact: releveDeRound(get, get().party[2]), ...(sourceDuNoeud(n) ? { source: sourceDuNoeud(n) } : {}), ...(n.source?.kind === 'sort' ? { source: { ...n.source, lancer: { parId: 'h1', dr: 2 } }, auteurId: 'h1', drDIncantation: 2, drDOption: 2, ...dureeDuSort(n) } : {}) };
+  const opsCtx: OpsCtx = { idNeuf: idsDeTest, auteurId: null, label: n.entryId, issue: issueDeMarge(drFixe(-10)), alliesAuContact: releveDeRound(get, get().party[2]), ...(sourceDuNoeud(n) ? { source: sourceDuNoeud(n) } : {}), ...(n.source?.kind === 'sort' ? { source: { ...n.source, lancer: { parId: 'h1', dr: 2 } }, auteurId: 'h1', drDIncantation: 2, drDOption: 2, ...dureeDuSort(n) } : {}), ...(viseUnEtre(n) ? { victime: get().party[2] } : {}) };
   const ops = [...opsDesBranches(n.node.reussite), ...opsDesBranches(n.node.echec)];
   const groupes = [...(n.node.test.onlyGroups ?? []), ...ops.flatMap((o) => (o as { onlyGroups?: string[] }).onlyGroups ?? [])];
   if (!opsRetenues(ops, (o) => estOpDIntermede(o as unknown as GameOp)).next().done) set({ interlude: { semaines: 1, phase: 'activities', perHero: {} } });
@@ -369,23 +372,24 @@ function jouerParSaPorte(n: Noeud, issue: boolean, branchesVides: boolean): Joue
     }
     case 'lancer': {
       const node = branchesVides ? { ...n.node, reussite: EMPTY_FLOW, echec: EMPTY_FLOW } : n.node;
-      if (!resoudreFlowTest(node.test, { cc: combatConditionCtx(sujet, opsCtx), sujet }).joue) return { jouee: false, poses };
+      if (!resoudreFlowTest(node.test, { cc: combatConditionCtx(sujet, opsCtx, faitsDuLieu(get)), sujet }).joue) return { jouee: false, poses };
       runCombatFlow({ get, set, target: sujet, caster: sujet, label: n.entryId, opsCtx }, node);
       imposerLIssue(issue);
       return { jouee: true, poses };
     }
     case 'gesteOffert': {
       // L'effet porteur du nœud, posé sur le sujet comme l'op `gesteOffert` le pose, puis joué ; celui d'une zone ou d'une aura, au nom
-      // de qui la tient, à la porte du lancer.
+      // de qui la tient, à la porte du lancer ; celui qui vise un être, sur le sujet lui-même.
       const tenu = [...descenteVers(n)].some(({ o }) => ['zone', 'aura'].includes((o as { op?: string }).op ?? ''));
-      const node = tenu && branchesVides ? { ...n.node, reussite: EMPTY_FLOW, echec: EMPTY_FLOW } : n.node;
+      const vise = viseUnEtre(n);
+      const node = (tenu || vise) && branchesVides ? { ...n.node, reussite: EMPTY_FLOW, echec: EMPTY_FLOW } : n.node;
       const effet: ActiveEffect = { label: n.entryId, bonus: 0, duration: { scale: 'clock', until: get().gameTime + 60 }, gesteOffert: { flow: node as NonNullable<ActiveEffect['gesteOffert']>['flow'], minutes: 10 }, source: opsCtx.source! };
       set({ party: get().party.map((c) => (c.id === 'h3' ? { ...c, activeEffects: [...(c.activeEffects ?? []), effet] } : c)) as never });
       const porteur = get().party[2];
       const [porte] = gestesDesEffets(porteur);
       if (!porte) throw new Error('porte `gesteOffert` sans geste porté : l’entité porteuse manque au nœud');
-      lancerLeGesteOffert(get, set, porteur, tenu ? { ...porte, de: porteur.id } : porte, undefined);
-      if (tenu) imposerLIssue(issue);
+      lancerLeGesteOffert(get, set, porteur, tenu ? { ...porte, de: porteur.id } : porte, vise ? porteur : undefined);
+      if (tenu || vise) imposerLIssue(issue);
       return { jouee: true, poses };
     }
     case 'scene': {

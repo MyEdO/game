@@ -2,7 +2,7 @@
  * Le Marchandage d'une cargaison, au port et à la halle : l'opposition du marchand figée à l'ouverture de l'achat ou
  * de la vente, l'étape de Marchandage, l'issue de l'étape jetée, le prix qu'elle fait, et les étapes de choix qui
  * marchandent, achètent, concluent ou refusent la vente, ou proposent la moitié du lot. MSRC 13 l.127, l.146, l.158 ;
- * MDG 15 l.335, l.362, l.385 ; LDB 59 l.43.
+ * MDG 15 l.334, l.361, l.384 ; LDB 59 l.43.
  */
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { MARCHANDAGE, variationDuNegoce, type SensDuPrix, type TermesDuNegoce } from '../engine/bargain';
@@ -30,7 +30,7 @@ import type { OpposantDeMarchandage } from './pendings/test';
 import type { OpposedFreeze } from './pendings/gels';
 import { recapDe } from './recapLine';
 import type { GenreDEtape } from './tablesPosees';
-import { choiceStep, composeRollLabel, monoStep, openSequence, testeurDOffice } from './rollSeam';
+import { choiceStep, composeRollLabel, monoStep, openSequence, testeurPrevu } from './rollSeam';
 import { tenuParUnHumain } from './sieges';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { Get, Set } from './flowTypes';
@@ -41,11 +41,16 @@ import { rollMerchantSkill } from '../engine/seaVoyage';
 import { facteurDuPrixDesAliments, motifDuRefusDuPrixDesAliments } from './opsDIntermede';
 import { regionDe } from './worldMap';
 
-/** Le marchandeur proposé pour les achats et ventes, sans lancer l'opposition du marchand. */
-export const marchandeurDuGroupe = (membres: readonly Combatant[], cat: Catalogue) =>
-  testeurDOffice({ membres, sansSoutien: true }, MARCHANDAGE, 'decideur', cat);
+/** Qui marchanderait le mieux parmi `membres`, et sa valeur. */
+export const marchandeurPrevu = (membres: readonly Combatant[], cat: Catalogue) => testeurPrevu({ membres, sansSoutien: true }, MARCHANDAGE, cat);
 
-/** LDB 22 l.64 ; CRB 046 l.89 ; MSRC 13 l.127, l.148-160 ; MDG 15 l.335, l.383-399 */
+/** Celui des `membres` qui porte le choix de marchander ou non ; `undefined` : personne ne le peut. */
+export const marchandeurDuGroupe = (membres: readonly Combatant[], cat: Catalogue): Combatant | undefined => {
+  const prevu = marchandeurPrevu(membres, cat);
+  return membres.find((h) => h.id === prevu?.id);
+};
+
+/** LDB 22 l.64 ; CRB 046 l.89 ; MSRC 13 l.127, l.148-160 ; MDG 15 l.334, l.382-398 */
 export function prixDeCargaisonLocale(s: Jeu, placeId: IdDeLieu | undefined, cargoId: string, cat: Catalogue = catalogueDuProcessus()) {
   if (!findCargoById(cargoId, cat)?.aliment) return { facteur: 1, refus: null };
   const position = { region: regionDe(s.worldMap, placeId === undefined ? undefined : { lieu: placeId }), lieu: placeId };
@@ -53,13 +58,13 @@ export function prixDeCargaisonLocale(s: Jeu, placeId: IdDeLieu | undefined, car
 }
 
 /** Les termes du bradage d'un lot : son pourcentage du prix de base (`null` : le lieu n'en brade pas), le facteur du prix
- *  local, et son refus. MSRC 13 l.160 ; MDG 15 l.399 */
+ *  local, et son refus. MSRC 13 l.160 ; MDG 15 l.398 */
 export interface TermesDeBradage { pct: number | null; facteur: number; refus: RaisonDuRefus | null }
 
 /** L'étape de Marchandage du genre `kind` : le marchandeur que les `marchandeurs` désignent, soutenu par les
  *  `soutiens`, le groupe par défaut, contre l'opposition figée de `meta.opposed` ; `actionLabel` nomme l'achat ou la vente. Ses issues après le dé :
  *  « Conclure », son défaut, ou « Refuser le marché » (`step.chosen`) ; avant le dé, elle s'annule (`annulable`).
- *  MSRC 13 l.127, l.158 ; MDG 15 l.335, l.385 ; LDB 12 l.187-200 ; CRB 028 l.182 */
+ *  MSRC 13 l.127, l.158 ; MDG 15 l.334, l.384 ; LDB 12 l.187-200 ; CRB 028 l.182 */
 export function etapeDeMarchandage(
   s: Jeu, marchandeurs: readonly Combatant[], kind: GenreDEtape, actionLabel: string, stake: StakeRef, meta: CascadeStepMeta,
   annulable: NonNullable<CascadeStep['annulable']>, cat: Catalogue = catalogueDuProcessus(), soutiens: readonly Combatant[] = s.party,
@@ -96,7 +101,7 @@ export const oppositionEnvers = (aT: TestResult, valeur: number, envers: Modific
   relireContre(aT, cibleDeLOpposant(valeur, envers, cat), valeur, cat);
 
 /** Le marchand d'un port ou d'un lieu, nommé `label` : ses dés de Marchandage au lot, son jet, et s'il est Négociateur.
- *  MDG 15 l.335, l.337 */
+ *  MDG 15 l.334, l.336 */
 export function opposantMaritime(cosmopolite: boolean, label: PlayerText, tirer: TirerAuLot, cat: Catalogue): { label: PlayerText; jet: TestResult; negociateur: boolean } {
   const { value, negotiator } = rollMerchantSkill(cosmopolite, (spec, n) => tirer({ id: `competence-${n}`, label: t('cargo.de.competenceAuRang', { n }), spec, auMJ: true }), cat);
   return { label, jet: jetDeLOpposant({ label, valeur: value }, tirer, cat), negociateur: negotiator };
@@ -104,7 +109,7 @@ export function opposantMaritime(cosmopolite: boolean, label: PlayerText, tirer:
 
 /** L'opposition de l'opposant `nom` d'un Marchandage (le marchand, l'acheteur, le vendeur d'un billet), figée à
  *  l'ouverture de l'étape : son jet `aT`, et `drDuGroupe` ajouté au DR du groupe. MSRC 13 l.127, l.158 ;
- *  MDG 15 l.385-397 ; LDB 59 l.43 */
+ *  MDG 15 l.384-396 ; LDB 59 l.43 */
 export function oppositionDuMarchand(aT: TestResult, nom: PlayerText, drDuGroupe = 0): OpposedFreeze {
   return {
     aT,
@@ -187,7 +192,7 @@ const optionMarchander = () => ({ key: 'marchander', label: t('cargo.marchander'
 /** L'étape de conclusion d'une vente de cargaison, du genre `kind` : « Conclure » au prix de `decision`, lot présent,
  *  ou « Refuser le marché » ; avec l'`opposition` figée du Marchandage pas encore joué, « Marchander » aussi, son
  *  défaut, et, `charme`, « Charmer, puis marchander » (Salzenmund 71 l.59). Son `meta` porte la `transaction`, l'issue figée (`issueFigee`), que la conclusion rejoue sans rouvrir
- *  l'opposition, et l'`opposition`. Son porteur : le marchandeur, à défaut le meneur. MSRC 13 l.158 ; MDG 15 l.385 */
+ *  l'opposition, et l'`opposition`. Son porteur : le marchandeur, à défaut le meneur. MSRC 13 l.158 ; MDG 15 l.384 */
 export function etapeDeConclusion(
   s: Jeu, kind: GenreDEtape, transaction: CascadeStepMeta, issue: IssueDuNegoce, decision: DecisionDuNegoce<{ prix: Money }>,
   opposition?: CascadeStepMeta, charme = false,
@@ -215,7 +220,7 @@ export function etapeDeConclusion(
 
 /** L'étape de choix d'un ACHAT de cargaison, du genre `kind`, au marchandeur `porteur` : « Marchander », son défaut, ou
  *  « Acheter » au `prix` plein de la `decision`, qu'elle montre. Son `meta` porte la `transaction` et l'opposition figée
- *  du Marchandage. MSRC 13 l.127 ; MDG 15 l.335 */
+ *  du Marchandage. MSRC 13 l.127 ; MDG 15 l.334 */
 export function etapeDAchat(kind: GenreDEtape, porteur: Combatant, transaction: CascadeStepMeta, decision: { prix: Money; applique: Applique }): BuiltCascadeStep {
   return garanti(choiceStep({
     id: kind,
@@ -230,7 +235,7 @@ export function etapeDAchat(kind: GenreDEtape, porteur: Combatant, transaction: 
 }
 
 /** L'étape de choix du genre `kind` qui suit un acheteur introuvable pour le lot `lotId` : « Proposer la moitié »,
- *  `enc` Enc, son défaut, ou « Renoncer ». Son porteur : le meneur. MSRC 13 l.146 ; MDG 15 l.362 */
+ *  `enc` Enc, son défaut, ou « Renoncer ». Son porteur : le meneur. MSRC 13 l.146 ; MDG 15 l.361 */
 export function etapeDeLaMoitie(s: Jeu, kind: GenreDEtape, lotId: string, enc: number): BuiltCascadeStep {
   const meneur = garanti(meneurDuMonde(s), kind, 'meneur qui propose la moitié du lot');
   return garanti(choiceStep({
@@ -259,7 +264,7 @@ export const issueFigee = (step: CascadeStep): IssueConclue => ({ pct: Number(st
 
 /** L'application de l'étape de choix de négoce validée `step` : « Marchander » insère l'étape de `marchandage` sur son
  *  `meta`, « Charmer » celle du Test de Charme qui le précède ; l'option `cle` (« Conclure », « Acheter ») applique `appliquer` ; toute autre
- *  option, rien. MSRC 13 l.127, l.158 ; MDG 15 l.335, l.385 */
+ *  option, rien. MSRC 13 l.127, l.158 ; MDG 15 l.334, l.384 */
 export function appliqueDuChoixDeNegoce(
   step: CascadeStep, cle: 'conclure' | 'acheter', appliquer: () => Applique, marchandage: (meta: CascadeStepMeta) => BuiltCascadeStep,
   charme?: (meta: CascadeStepMeta) => BuiltCascadeStep,

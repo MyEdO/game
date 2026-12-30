@@ -49,7 +49,7 @@ function heros(id: string, p: Partial<Combatant> = {}): Combatant {
 
 const DETECTEUR = { talents: [{ talentId: 'detection-d-artefact', times: 1 }] } as Partial<Combatant>;
 /** Une ligne de butin non identifiée, et ce que ses tentatives ont déjà posé. */
-const ligne = (uid: string, effet: Record<string, unknown> = {}) => ({ uid, label: 'Épée', magic: true, effect: { type: 'giveTrapping', objet: { id: 'epee' }, identified: false, ...effet } });
+const ligne = (uid: string, effet: Record<string, unknown> = {}) => ({ uid, label: 'Épée', effect: { type: 'giveTrapping', objet: { id: 'epee' }, identified: false, ...effet } });
 const victoire = (over: Record<string, unknown> = {}) => ({ xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, gear: [], defeated: [], harvested: [], ...over });
 
 describe('evaluerLObjet : un verbe pour l’objet porté et la ligne de butin en fenêtre', () => {
@@ -119,7 +119,7 @@ describe.each(['inventaire', 'butin', 'victoire'] as const)('relance d’une Év
 
   function manquer(graine: number, roll: number, dr: number, delai?: number) {
     const objet: ItemInstance = { uid, label, kind: 'misc', qualities: [], enc: 0, equipped: false, identified: false };
-    const butin: LootGear = { uid, label, magic: false, effect: { type: 'giveTrapping', custom: label, identified: false } };
+    const butin: LootGear = { uid, label, effect: { type: 'giveTrapping', custom: label, identified: false } };
     banc.setState({
       gameTime: 3 * MINUTES_PER_DAY - 1,
       party: [heros('a', { items: porteur === 'inventaire' ? [objet] : [] })],
@@ -197,7 +197,7 @@ describe('victory.depecer : le dépeçage est un choix de la victoire, au siège
   });
 });
 
-describe('victory.depecer : la récolte suit le DR du jet, et chaque candidat jette sa meilleure Compétence admise (ZI 13 l.316)', () => {
+describe('victory.depecer : la récolte suit le DR du jet, et chaque candidat jette sa meilleure Compétence admise (ZI 13 l.314)', () => {
   /** Dépèce `creatureId`, puis valide le jet ouvert à `roll` contre `target` : les pièces que reçoit la fenêtre du butin. */
   function recolter(creatureId: string, roll: number, target: number, h: Combatant = heros('a', { skills: [{ id: 'savoir', spec: 'betes-sauvages', characteristic: 'intelligence', advances: 10 }] as never })) {
     banc.setState({ party: [h], pendingVictory: victoire({ defeated: [{ nom: fixtureText('X'), count: 1, creatureId, enVue: true }] }) } as never);

@@ -87,7 +87,7 @@ function caracDuTest(c: Combatant, q: ReverseQuery, cat: Catalogue): CharKey | u
 
 /** Un jeton d'inversion couvre-t-il le Test `q` de `c` ? Aucun hors d'une aventure (LDB 23 l.209/218 :
  *  « pendant votre prochaine aventure »). Activité, puis sort (Lustria 88 l.27), puis contexte (un jeton à contexte ne vaut que dans ce
- *  contexte, ADE II 09 l.33), puis Compétence : `skill` absent sur le jeton = tout Test (l.218) ; sinon
+ *  contexte, ADE II 09 l.33), puis Compétence : `skill` absent sur le jeton = tout Test (l.215) ; sinon
  *  match STRUCTURÉ par id (comme `talentReverseFailed`). */
 function tokenMatches(c: Combatant, tok: JetonDInversion, q: ReverseQuery, cat: Catalogue): boolean {
   if (tok.entreDeuxAventures ? !q.horsAventure : q.horsAventure) return false;
@@ -120,7 +120,7 @@ export function inversionsPassives(c: Combatant, q: ReverseQuery, cat: Catalogue
 /** La source d'Avantage ou de Désavantage que fait le passif `m`, au nom de ce qui l'octroie. */
 export function sourceDuPassif(m: PassiveMod, sens: SensDuJeton, cat: Catalogue): LigneDeSource {
   const { label, ref } = passivePartLine(m, 0, cat);
-  return { label, famille: 'jet', ref, sens, cause: ref ? `${ref.category}/${ref.id}` : label };
+  return { label, famille: 'jet', ref, sens, cause: m.src ? `${m.src.category}/${m.src.id}` : label };
 }
 
 /** Rang d'un jeton : le payant en dernier, l'illimité d'abord (rien ne se brûle), puis contexte ou cible, Compétence, Spécialisation. */
@@ -134,7 +134,7 @@ export interface JetonPorte { porteur: Combatant; effet: ActiveEffect }
 /** Le jeton qui couvre le Test `q` de `c`, porté par lui ou cessible par l'un de ses alliés (`ReverseQuery.allies`), les
  *  siens d'abord — le PLUS SPÉCIFIQUE : un jeton générique (« tout Test ») ne se brûle pas là où un jeton
  *  taillé pour ce Test s'applique ; `unique` : à usage unique seulement ; `rate` : le Test est raté, ce qu'exige un jeton payant
- *  (`coutEnChance`), que son porteur peut payer. Lustria 88 l.60 ; ZI 13 l.656 */
+ *  (`coutEnChance`), que son porteur peut payer. Lustria 88 l.60 ; ZI 13 l.654 */
 function jetonApplicable(c: Combatant, q: ReverseQuery, cat: Catalogue, { unique = false, rate = false }: { unique?: boolean; rate?: boolean } = {}): JetonPorte | undefined {
   let best: JetonPorte | undefined;
   for (const porteur of [c, ...(q.allies?.() ?? []).filter((a) => a.id !== c.id && !a.dead)]) {
@@ -161,7 +161,7 @@ function depenserLeJeton({ porteur, effet }: JetonPorte, recueil: Applique, cat:
 }
 
 /** Un effet de `c` change-t-il le dé au choix de son joueur là même où inverser est l'Avantage du jet : une inversion payée de
- *  Chance (`coutEnChance`) ou un dé compté (`comptePour`) ? ZI 13 l.656 ; DPG 34 l.447 */
+ *  Chance (`coutEnChance`) ou un dé compté (`comptePour`) ? ZI 13 l.654 ; DPG 34 l.447 */
 export const inverseSansAvantage = (c: Combatant): boolean =>
   effetsAgissants(c).some(({ reverseToken: j }) => j?.coutEnChance !== undefined || j?.comptePour !== undefined);
 
@@ -262,7 +262,7 @@ export function soldeDuTest(c: Combatant | null, q: ReverseQuery, cible: Cible, 
   const deLaCible = (sens: SensDuJeton) => cible.sources.filter((s) => s.sens === sens).length;
   // CRB 037 l.57-67
   const privations = c ? desavantagesDePrivation(c, q.characteristic ?? caracDuTest(c, q, cat), cat) : 0;
-  const ctx = c && !cible.combat ? { skill: q.skill?.id, characteristic: caracDuTest(c, q, cat) } : undefined;
+  const ctx = c && !cible.combat ? { skill: q.skill, characteristic: caracDuTest(c, q, cat) } : undefined;
   const etats = c && ctx ? desavantageDesEtats(c, ctx, cat).length : 0;
   const net = (distrait ? 0 : pour.length + momentum + deLaCible('avantage')) - contre.length - deLaCible('desavantage') - privations - etats;
   return { net, pour, contre };

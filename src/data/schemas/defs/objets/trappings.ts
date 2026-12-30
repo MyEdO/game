@@ -17,7 +17,7 @@ import { ammoRangeModSchema, itemCapabilitiesSchema, reachSchema, weaponDamageSp
 import { availabilitySchema, rechargeSchema, preparationSchema, type PreparationId } from '../../grammaire/valeurs/enums';
 import { consumableDurationSchema, periodeDeDoseSchema } from '../../grammaire/valeurs/durees';
 import { contenantSchema, entrainementDeProtheseSchema, OBJETS_DU_PROJET } from '../../grammaire/valeurs/objets';
-import { issueDUsureSchema, matiereDObjetSchema } from '../../grammaire/valeurs/armure';
+import { issueDUsureSchema, matiereDObjetSchema, metalOuGemmeSchema } from '../../grammaire/valeurs/armure';
 import { moneySchema } from '../../grammaire/valeurs/monnaie';
 import { saisonSchema } from '../../grammaire/valeurs/meteo';
 import { sizeCategorySchema } from '../../grammaire/valeurs/profil';
@@ -69,6 +69,7 @@ import {
 } from '../../grammaire/fabrication';
 import { incidentDeMunitionSchema } from '../../grammaire/incidentDeTir';
 import { extinctionSchema } from '../../grammaire/localisation';
+import { acheteursPreferesSchema } from '../../grammaire/offreDuMarchand';
 import { outillageSchema } from '../../grammaire/outillage';
 import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } from '../../grammaire/sousListes';
 
@@ -151,7 +152,7 @@ export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   minRangeBand: z.enum(RANGEES_DE_REGLE['portee-d-une-arme']).optional(),
   perteSansEquipe: consequenceDeManiementSchema.optional(),
   onHitEffects: z.array(triggeredEffectSchema).optional(),
-  /** AA 08 l.482, l.517 ; AA 10 l.150, l.198-221 ; MDG 12 l.412-426 ; ADE II 02 l.712 */
+  /** AA 08 l.482, l.517 ; AA 10 l.150, l.198-221 ; MDG 12 l.412-426 ; ADE II 02 l.709 */
   munitions: refs('trapping', { sousListe: 'ammunition' }).optional(),
   reach: reachSchema.nullable().optional(),
   range: weaponRangeSpecSchema.nullable().optional(),
@@ -282,7 +283,7 @@ const doc = document(
     unarmed: z.literal(true).optional(),
     /** LDB 62 l.31 ; LDB 62 l.135 */
     improvised: z.literal(true).optional(),
-    /** LDB 62 l.33-35 ; AA 08 l.156 ; ZI 13 l.912 ; AA 08 l.290 ; ADE II 02 l.660 */
+    /** LDB 62 l.33-35 ; AA 08 l.156 ; ZI 13 l.910 ; AA 08 l.290 ; ADE II 02 l.660 */
     shield: z.literal(true).optional(),
     /** LDB 62 l.278 */
     bladed: z.boolean().optional(),
@@ -294,6 +295,10 @@ const doc = document(
     organicProjectile: z.boolean().optional(),
     /** LDB 48 l.134 ; LRCC 23 l.245 ; AA 08 l.120, l.128, l.153, l.228, l.234, l.268, l.351 */
     matiere: matiereDObjetSchema.optional(),
+    /** DPG 34 l.289 */
+    metauxEtGemmes: listeSansCle(z.array(metalOuGemmeSchema).min(1)).optional(),
+    /** ISS 10 l.33 */
+    enMetal: ref('trapping').optional(),
     /** LRCC 21 l.51 ; LRCC 21 l.97-105 ; #4202 */
     effects: effetsDObjetPorte.optional(),
     /** ZI 13 l.199 */
@@ -313,7 +318,7 @@ const doc = document(
     prosthesisTraining: z.array(entrainementDeProtheseSchema).optional(),
     /** LDB 61 l.5 */
     enc: z.union([z.number(), z.literal('ND'), z.literal('Variable')]).nullable().optional(),
-    /** ADE II 2 l.749-753 */
+    /** ADE II 2 l.746-750 */
     sizeFor: sizeCategorySchema.optional(),
     /** Arbitrage #4110 (2026-11-16) */
     reserveeA: ref('groupe', undefined, DECLARABLE_PAR_UN_PORTEUR).optional(),
@@ -339,7 +344,7 @@ const doc = document(
     reutilisable: z.literal(true).optional(),
     /** HEPG 09 l.152 */
     doses: z.number().int().min(2).optional(),
-    /** ZI 13 l.588 */
+    /** ZI 13 l.586 */
     dosesParUsage: z.number().int().min(2).optional(),
     /** TOS 21 l.23 */
     permanentAuNiemeUsage: z.number().int().min(1).optional(),
@@ -356,7 +361,7 @@ const doc = document(
     niPerGram: z.number().optional(),
     /** VDM 02 l.163-165 */
     niConsumedPerDR: z.number().optional(),
-    /** LDB 62 l.28 ; LDB 68 l.11 ; LDB 45 l.113-119 ; MDG 10 l.112 ; MDG 15 l.290 */
+    /** LDB 62 l.28 ; LDB 68 l.11 ; LDB 45 l.113-119 ; MDG 10 l.112 ; MDG 15 l.289 */
     price: z.union([moneySchema, nommerNoeud(z.literal('ND'), { label: 'non disponible' })]).nullable(),
     derivedWeapon: weaponSchema.optional(),
     capabilities: itemCapabilitiesSchema.optional(),
@@ -387,7 +392,8 @@ const doc = document(
     horsCommerce: z.literal(true).optional(),
     /** Lustria 85 l.7, l.15-21 */
     valeurDeRevente: valeurDeReventeSchema.optional(),
-    /** VDM 03 l.683-707 */
+    acheteursPreferes: acheteursPreferesSchema.optional(),
+    /** VDM 03 l.681-705 */
     clientele: clienteleSchema.optional(),
     /** Lustria 85 l.23-51 */
     consequences: refs('regle', { min: 1 }).optional(),
@@ -398,12 +404,12 @@ const doc = document(
     saisons: z.array(saisonSchema).min(1).optional(),
     /** VDM 12 l.149 */
     difficulteDesIngredients: z.int().multipleOf(10).optional(),
-    /** VDM 12 l.364 ; LDB 69 l.5-30 */
+    /** VDM 12 l.362 ; LDB 69 l.5-30 */
     specsSource: specsSourceDObjetSchema.optional(),
     /** ADE II 04 l.420-422 ; VDM 12 l.63-67 */
     lecture: lectureDeSortSchema.optional(),
     ecriture: ecritureDeSortSchema.optional(),
-    /** VDM 03 l.777-789 */
+    /** VDM 03 l.775-787 */
     refraction: z.array(refractionDObjetSchema).min(1, 'un prisme a au moins un usage').optional(),
     /** LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 093 l.5-34 */
     outillage: outillageSchema.optional(),
@@ -453,6 +459,8 @@ const doc = document(
       label: 'Matière (maison)',
       hint: 'Approximation maison, sauf là où la description de l’objet la donne : ce dont il est fait — vide : non métallique',
     },
+    metauxEtGemmes: { label: 'Métaux et gemmes', hint: 'Ceux qu’il contient, que cherche une rune naine ; vide : l’objet de métal est d’acier' },
+    enMetal: { label: 'Version métallique', hint: 'L’objet de métal dont il a la forme, et dont il prend le profil quand un sort le change en métal' },
     effects: { label: 'Effets déclenchés', hint: 'Effets déclenchés tant que l’objet est porté ou tenu' },
     passifDArme: { label: 'Effets passifs de l’arme', hint: 'Effets continus de l’arme elle-même lors de ses attaques, distincts de ceux du porteur' },
     ...metaDesChamps(apparenceDObjetSchema, { exigees: true }),
@@ -538,6 +546,7 @@ const doc = document(
     horsCommerce: { label: 'Jamais en vente', hint: 'Ni en stock, ni sur commande : seul le stock garanti d’un marchand le tient. Son artisanat suit sa Disponibilité' },
     clientele: { label: 'Clientèle', hint: 'À qui l’artisan le vend à son prix, une fois l’acheteur trouvé' },
     valeurDeRevente: { label: 'Valeur de revente', hint: 'Le prix est le montant que paie le premier acheteur avant Marchandage' },
+    acheteursPreferes: { label: 'Acheteurs préférés', hint: 'Ceux qui le paient plusieurs fois sa valeur' },
     consequences: { label: 'Conséquences du pillage', hint: 'Les règles que déclenche la prise de l’objet sur un site fouillé' },
     milieux: { label: 'Emplacement', inverseCodex: true, hint: 'Les milieux où pousse l’herbe, où se récoltent les ingrédients de la potion, ou où vit le gibier' },
     gibier: { label: 'Gibier', hint: 'L’animal qu’un chasseur peut viser et dépecer' },

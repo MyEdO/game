@@ -1,6 +1,6 @@
 /**
  * VISER L'EMPLACEMENT D'UNE COQUE par la surface du noyau (`./index`) : la fenêtre d'attaque l'offre, le jet en porte le
- * malus, le Critique s'ouvre là. EDOC 07 l.314, l.332-347 ; MDG 13 l.571-584 ; LDB 14 l.73 ; #7491
+ * malus, le Critique s'ouvre là. EDOC 07 l.314, l.332-347 ; MDG 13 l.569-582 ; LDB 14 l.73 ; #7491
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { creerPartie, etatInitialDuJeu, fenetreDAttaque, type EntreesDeLaPartie, type Partie } from './index';
@@ -12,8 +12,7 @@ import { documentDeCritiques } from '../engine/shipCritical.testkit';
 import { hasCondition } from '../engine/conditions';
 import { vehicleCombatant } from '../engine/vehicle';
 import { faitsDe } from '../engine/faits';
-import { ligneDeRegle } from '../engine/reglesChiffrees';
-import { montantAffiche, type Combatant } from '../engine/types';
+import type { Combatant } from '../engine/types';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -129,8 +128,10 @@ describe('la coque offre ses emplacements à la visée', () => {
     face('carriole', role);
     declarer();
     expect(offres()).toEqual([null, 'essieu', 'plateau']);
-    const malus = montantAffiche(ligneDeRegle('viser-une-localisation', 'localisation', undefined, CAT)!);
-    expect(fenetreDAttaque(etat())!.localisation!.options.slice(1).map((o) => o.libelle)).toEqual([`Fixture essieu (${malus})`, `Fixture plateau (${malus})`]);
+    const [auHasard, ...lieux] = fenetreDAttaque(etat())!.localisation!.options;
+    expect(lieux.map((o) => o.libelle)).toEqual(['Fixture essieu', 'Fixture plateau']);
+    const chances = (o: typeof auHasard) => Number(/\d+/.exec(garanti(o.detail, String(o.valeur), 'chances'))?.[0]);
+    expect(lieux.map((o) => chances(auHasard) - chances(o))).toEqual([20, 20]);
     const cible = () => { const j = fenetreDAttaque(etat())!.jet; return j && 'pending' in j ? j.pending.target! : NaN; };
     const libre = cible();
     viser('essieu');
@@ -296,7 +297,7 @@ describe('où porte chaque coup sur un aéronef : le dé d’attaque inversé, a
     expect(critiquesDits().map((c) => c.localisation)).toEqual(['ballon']);
   });
 
-  it('une épave de bateau tire encore son d100 (MDG 13 l.571)', () => {
+  it('une épave de bateau tire encore son d100 (MDG 13 l.569)', () => {
     face('barque-fluviale', SOLDAT, CAT, { aZero: true });
     declarer();
     expect(frapper(50, 12)[0]).toBe('localisationDeNavire');
@@ -312,7 +313,7 @@ describe('les véhicules du livre (EDOC 07 l.190-249, l.332-347)', () => {
     expect(lieux('chaise'), 'EDOC 07 l.332 : ni roues ni harnachement').toEqual(['chargement']);
     expect(lieux('cogue')).not.toContain('equipage');
     expect(lieux('cogue')).toContain('greement');
-    expect(lieux('cogue'), 'MDG 13 l.571 : une cogue n’a pas d’avirons').not.toContain('avirons');
+    expect(lieux('cogue'), 'MDG 13 l.569 : une cogue n’a pas d’avirons').not.toContain('avirons');
   });
 
   it('un aéronef offre l’union des trois côtés, sans doublon, dans l’ordre de sa table ; sans enveloppe, aucun ballon (EER 014 l.53-58)', () => {

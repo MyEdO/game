@@ -265,7 +265,7 @@ export function controlerLeTestVise({ skill, characteristic, menace, sauf }: Tes
 /** La décision authorée du Test de flux et du Test étendu, lue par `resoudreFlowTest`. */
 export const decisionDuTestSchema = nommerChamps(z.strictObject({
   easierIf: facilitationSchema.optional(),
-  /** MDG 15 l.157, l.173 */
+  /** MDG 15 l.156, l.172 */
   when: conditionSchema.optional(),
   /** La première ligne dont la Condition est vraie fixe la Difficulté (`difficulty`), ou la décale de `crans` depuis la
    *  déclarée, au signe d'`easeDifficulty` (négatif : plus dure). LDB 16 l.54 ; LDB 23 l.197 */
@@ -313,15 +313,16 @@ const metaDeLOpposition: MetaDesChamps<typeof champsDeLOpposition> = { attacker:
 const opposeSchema = nommerChamps(z.strictObject(champsDeLOpposition), metaDeLOpposition);
 
 /** Test OPPOSÉ d'un Sort : `drDeLAttaquant`, les DR que l'attaquant ajoute au sien ; `drCible`, le total de DR nets qu'un camp
- *  doit atteindre, l'opposition rejouée Round après Round. LDB 49 l.72 ; LDB 12 l.160-174 ; PDTC 27 l.303 */
+ *  doit atteindre, l'opposition rejouée Round après Round ; `auMJ` : seul le siège MJ en lit les dés et les DR. LDB 49 l.72 ; LDB 12 l.160-174 ; PDTC 27 l.303 ; LDB 43 l.299 */
 const opposeDeSortSchema = nommerChamps(z.strictObject({
   ...champsDeLOpposition,
   drDeLAttaquant: formuleAuDRSchema.optional(),
   drBonusDeLAttaquant: enumNomme({ choc: 'ceux du choc des Améliorations de son véhicule' }).optional(),
+  auMJ: z.literal(true).optional(),
   ...cibleEtendueSchema.partial().shape,
 }).superRefine(({ drCible }, ctx) => {
   if (drCible !== undefined && (!Number.isInteger(drCible) || drCible < 1)) ctx.addIssue({ code: 'custom', path: ['drCible'], message: 'le DR à atteindre d’un Test opposé étendu est un entier d’au moins 1.' });
-}), { ...metaDeLOpposition, drDeLAttaquant: { label: "DR ajoutés à l’attaquant", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, drBonusDeLAttaquant: { label: "DR ajoutés au jet gardé de l’auteur" }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }) });
+}), { ...metaDeLOpposition, drDeLAttaquant: { label: "DR ajoutés à l’attaquant", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, drBonusDeLAttaquant: { label: "DR ajoutés au jet gardé de l’auteur" }, auMJ: { label: 'lu du seul MJ', hint: 'Les joueurs n’apprennent que l’issue' }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }) });
 
 /** Test OPPOSÉ hors combat : `adversaire`, la créature dont la fiche jette pour l'autre camp, sous ses `modificateurs`.
  *  DSLF 060 */
@@ -338,7 +339,7 @@ const champsDuTestAvantLaDecision = {
   ...jetSchema.shape,
   /** LDB 18 */
   sense: senseSchema.optional(),
-  /** MDG 15 l.139 */
+  /** MDG 15 l.138 */
   crewTestType: idDe('crewTestType').optional(),
   drRequis: z.number().optional(),
   label: z.string().optional(),
@@ -439,7 +440,7 @@ export const voieDuTestSchema = nommerChamps(z.strictObject({
 
 /** Les voies au choix des Tests de flux du monde et de scène, du Test d'un consommable et du Test de scène : le Test se jette sur l'une, que les joueurs
  *  retiennent (réglage `voie`), la plus sûre présélectionnée (`candidatsDuTest`). EDOC 08 l.27 ;
- *  ZI 13 l.316 ; LDB 12 l.195 */
+ *  ZI 13 l.314 ; LDB 12 l.195 */
 const champsDesVoies = { ou: z.array(voieDuTestSchema).min(1).optional() };
 const metaDesVoies: MetaDesChamps<typeof champsDesVoies> = { ou: { label: 'ou un Test de' } };
 
@@ -532,19 +533,20 @@ export const flowTestAVoiesSchema = testDeDonnee(
   stakeRefSchema, { ...ajoutDuTestDeFlux, ...champsDesVoies }, { ...metaDeLAjoutDuTestDeFlux, ...metaDesVoies }, opposeSchema,
 );
 
-/** Le Test de flux que son auteur, ou la monture de la cible, peut jeter pour elle (régime `jeteurDuTest`) ; `deImpose` : le dé
+/** Le Test de flux que son auteur, la monture de la cible ou les gens à son bord peuvent jeter pour elle (régime `jeteurDuTest`) ; `deImpose` : le dé
  *  qu'il n'a pas à jeter sous sa Condition ; `parPion` : il se refait pour chacun des pions de cet État que la cible porte.
- *  CRB 071 l.408 ; VDM 06 l.403 ; SWC 05 l.125 ; TOS 28 l.107 ; #7491 */
+ *  CRB 071 l.408 ; VDM 06 l.403 ; SWC 05 l.125 ; TOS 28 l.107 ; MDG 04 l.150 ; #7491 */
 export const flowTestAJeteurSchema = testDeDonnee(
   stakeRefSchema,
   {
-    ...ajoutDuTestDeSort, jeteur: enumNomme({ auteur: 'l’auteur du sort ou de la manœuvre' }).optional(), parLaMonture: z.literal(true).optional(),
+    ...ajoutDuTestDeSort, jeteur: enumNomme({ auteur: 'l’auteur du sort ou de la manœuvre' }).optional(), parLaMonture: z.literal(true).optional(), parLeBord: z.literal(true).optional(),
     value: z.number().int().positive().optional(), parPion: ref('etat').optional(),
     deImpose: nommerChamps(z.strictObject({ when: conditionSchema, de: z.literal(100) }), { when: { label: 'condition' }, de: { label: 'dé' } }).optional(),
   },
   {
     ...metaDeLAjoutDuTestDeSort, value: { label: 'valeur du jeteur', hint: 'Celle qu’il compte au moins ; absente : la sienne' },
     parPion: { label: 'refait pour chaque pion de l’État' }, parLaMonture: { label: 'ou par la monture', hint: 'La cible montée peut faire jeter sa monture à sa place ; ses branches jouent sur la cible' },
+    parLeBord: { label: 'jeté par quelqu’un à bord', hint: 'Le véhicule visé fait jeter l’un de ceux qui sont à son bord ; ses branches jouent sur lui' },
     jeteur: { label: 'jeté par', hint: 'Vide : la cible jette le Test ; ses branches jouent toujours sur la cible' },
     deImpose: { label: 'dé imposé', hint: 'Sous la condition, le Test vaut ce dé, sans jet ni relance' },
   }, opposeDeSortSchema,

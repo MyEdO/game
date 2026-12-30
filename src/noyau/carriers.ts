@@ -14,7 +14,8 @@ import { membreParId, navireAmarreAilleurs, positionDuGroupe, vueDeLaCompagnie }
 import { porteurLocalise } from './monde/carrier';
 import { ficheDuVivant } from './monde/spawn';
 import type { Combatant } from '../engine/types';
-import type { Possession } from '../engine/possession';
+import type { NavirePossede, Possession } from '../engine/possession';
+import { surpoidsDesPieces } from '../engine/piecesDuBord';
 import { estVivante, ownEnc, possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc } from '../engine/possession';
 import { effectiveSize, sizeShipboardEnc } from '../engine/size';
 import { maxEncumbrance, totalEncumbrance } from '../engine/items/charge';
@@ -133,10 +134,10 @@ export function espacesDEquipageOccupes(s: Pick<CarrierStateSlice, 'party' | 'po
 }
 
 /** L'Enc hors cale du navire de campagne `vessel` : le surnombre de ses occupants (`aBordDuNavire`) au-delà de sa
- *  Caractéristique Équipage, plus ce qu'ils portent. MDG 12 l.21-37, l.79 */
+ *  Caractéristique Équipage, plus ce qu'ils portent, et le surpoids de ses pièces échangées (`surpoidsDesPieces`). MDG 12 l.21-37, l.79 */
 function chargeHorsCale(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>, vessel: NonNullable<CarrierStateSlice['vessel']>, cat: Catalogue): number {
   const { occupants, portee } = aBordDuNavire(s, vessel, cat);
-  return Math.max(0, occupants - effectifNominal(vessel, cat) * sizeShipboardEnc(cat).moyenne) + portee;
+  return Math.max(0, occupants - effectifNominal(vessel, cat) * sizeShipboardEnc(cat).moyenne) + portee + surpoidsDesPieces(vessel, cat);
 }
 
 /** Porteur « navire de campagne » : la cale (`vessel.cargo`) EST la source unique (verrou 1) ; hors cale, ce qui embarque
@@ -148,7 +149,7 @@ function vesselCarrier(s: CarrierStateSlice, cat: Catalogue): CargoCarrier | und
 }
 
 /** La charge du navire de campagne (`carrierUsedEnc` de son porteur), sa cale seule quand le groupe n'est pas avec lui ;
- *  0 sans navire. MDG 12 l.21-37, l.70-79 ; MDG 13 l.473 */
+ *  0 sans navire. MDG 12 l.21-37, l.70-79 ; MDG 13 l.471 */
 export function chargeDuNavireDeCampagne(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): number {
   const porteur = vesselCarrier(s, cat);
   return porteur ? carrierUsedEnc(porteur) : cargoTotalEnc(s.vessel?.cargo ?? []);
@@ -199,13 +200,13 @@ export function recruesSansSurcharge(s: CarrierStateSlice, cat: Catalogue): numb
 }
 
 /** Une coque à flot au lieu : le navire de campagne à quai, ou un navire possédé laissé au lieu. */
-export type CoqueAQuai = { vessel: NonNullable<CarrierStateSlice['vessel']> } | { possession: Extract<Possession, { nature: 'navire' }> };
+export type CoqueAQuai = { vessel: NonNullable<CarrierStateSlice['vessel']> } | { possession: NavirePossede };
 
 /** Les coques à flot au lieu `lieu` : le navire de campagne à quai (`escale`) et les navires possédés intacts laissés au
  *  lieu (`au-lieu`). Lustria 86 l.40 ; Lustria 87 l.35 */
 export const coquesAQuai = (s: Pick<CarrierStateSlice, 'vessel' | 'possessions'>, lieu: IdDeLieu): CoqueAQuai[] => [
   ...(s.vessel?.escale === lieu ? [{ vessel: s.vessel }] : []),
-  ...s.possessions.filter((p): p is Extract<Possession, { nature: 'navire' }> => p.nature === 'navire' && !p.destroyed
+  ...s.possessions.filter((p): p is NavirePossede => p.nature === 'navire' && !p.destroyed
     && p.location.kind === 'au-lieu' && p.location.ref.lieu === lieu).map((possession) => ({ possession })),
 ];
 

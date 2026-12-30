@@ -124,7 +124,7 @@ describe('fenetreChoisir', () => {
     expect(banc.getState().pendingDesignationHeros, 'la désignation reste ouverte').not.toBeNull();
   });
 
-  describe('la semaine en mer (MDG 15 l.268) : un choix par héros, à son siège', () => {
+  describe('la semaine en mer (MDG 15 l.267) : un choix par héros, à son siège', () => {
     /** La semaine ouverte, sur un navire à la cale libre ; `a` sait cartographier, chacun a `bourse` CO. */
     function semaine(banc: Banc, bourse = 5): { a: string; b: string } {
       const { a, b } = hoteEtUnInvite(banc);
@@ -150,7 +150,7 @@ describe('fenetreChoisir', () => {
       expect(banc.getState().pendingSeaActivities?.picks[a]).toEqual({ activityId: 'cartographie' });
     });
 
-    it('la mise et la planque ne s’ouvrent qu’à leur Activité, bornées par la bourse (MDG 15 l.276, l.292)', () => {
+    it('la mise et la planque ne s’ouvrent qu’à leur Activité, bornées par la bourse (MDG 15 l.275, l.291)', () => {
       const banc = ouvrirLeBanc();
       const { a } = semaine(banc);
       banc.getState().fenetreChoisir('activitesEnMer', 'cacher', 1, a);
@@ -168,7 +168,7 @@ describe('fenetreChoisir', () => {
       expect(banc.getState().pendingSeaActivities?.picks[a]).toEqual({ activityId: 'commerce-opportunite', investGold: 10 });
     });
 
-    it('la mise et la planque se partagent les bourses du groupe : ce qu’un choix engage ne s’engage plus pour un autre (MDG 15 l.276, l.292)', () => {
+    it('la mise et la planque se partagent les bourses du groupe : ce qu’un choix engage ne s’engage plus pour un autre (MDG 15 l.275, l.291)', () => {
       const banc = ouvrirLeBanc();
       const { a, b } = semaine(banc);
       banc.setState({ net: { ...banc.getState().net, ownership: { [a]: 0, [b]: 0 } } });
@@ -223,7 +223,7 @@ describe('fenetreChoisir', () => {
     /** Le butin de victoire et hors combat, l'échoppe et la nuit ouverts ensemble, une ligne de chaque. */
     function tout(banc: Banc): { a: string; b: string } {
       const { a, b } = hoteEtUnInvite(banc);
-      const gear = [{ uid: 'L0', label: 'Épée', magic: false, effect: { type: 'giveTrapping', objet: { id: 'epee' } } }];
+      const gear = [{ uid: 'L0', label: 'Épée', effect: { type: 'giveTrapping', objet: { id: 'epee' } } }];
       banc.setState({
         pendingVictory: { xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, gear, defeated: [], harvested: [], destinataires: {} },
         pendingLoot: { title: 'Coffre', gear },
@@ -281,7 +281,7 @@ describe('fenetreChoisir', () => {
     it('l’évaluation en cours suit sa ligne quand une autre ligne part avant elle', () => {
       const banc = ouvrirLeBanc();
       const { a } = tout(banc);
-      const ligne = (uid: string, trappingId: string) => ({ uid, label: trappingId, magic: true, effect: { type: 'giveTrapping', objet: { id: trappingId }, identified: false } });
+      const ligne = (uid: string, trappingId: string) => ({ uid, label: trappingId, effect: { type: 'giveTrapping', objet: { id: trappingId }, identified: false } });
       banc.setState({ pendingVictory: null, merchant: null, pendingRest: null, pendingLoot: { title: 'Coffre', gear: [ligne('L0', 'epee'), ligne('L1', 'dague')] } } as never);
       banc.getState().evaluerLObjet('L1');
       const etape = etapeCourante(banc.getState);

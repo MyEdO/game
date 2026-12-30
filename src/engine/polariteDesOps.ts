@@ -76,7 +76,7 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   suppressPsych: 'benefique', weatherWard: 'benefique', assiseFerme: 'benefique', deathWard: 'benefique', disponibiliteAuTroc: 'benefique', reportDesBlessures: 'benefique',
   conditionWard: 'benefique', ignoreStatePenalties: 'benefique', cureCriticalWound: 'benefique', abregerLaFracture: 'benefique', cureDisease: 'benefique', grantFreeAttack: 'benefique',
   echecDuSortHostile: 'benefique', briseALaPlaceDeLArmure: 'benefique', sentinelle: 'benefique', immunitePsy: 'benefique', peurInspiree: 'benefique', premierEvite: 'benefique', inapercu: 'benefique',
-  percer: 'benefique', regardDepuis: 'benefique', parerLesTirs: 'benefique', multiplieLesBlessures: 'benefique', heal: 'benefique', retirerLIvresse: 'benefique', grantNaturalWeapon: 'benefique',
+  percer: 'benefique', porteeDeVoix: 'benefique', porteeDuLien: 'benefique', regardDepuis: 'benefique', parerLesTirs: 'benefique', multiplieLesBlessures: 'benefique', heal: 'benefique', retirerLIvresse: 'benefique', grantNaturalWeapon: 'benefique',
   lifeSteal: 'benefique', removeCondition: 'benefique', healCaster: 'benefique', gainAdvantage: 'benefique', gainFocus: 'benefique', topUpAdvantage: 'benefique', consacrerLeCorps: 'benefique',
   ranimer: 'benefique', preventInfection: 'benefique', convalescenceAbregee: 'benefique', guerisonDuJour: 'benefique', aideMedicale: 'benefique', nourrir: 'benefique', noBreath: 'benefique',
   noHunger: 'benefique', subsisterAvecPeu: 'benefique', nourriParLeFourrage: 'benefique', competenceALaPlace: 'benefique', nourrirLesSiens: 'benefique',
@@ -93,13 +93,13 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   empriseDeLOccupant: 'hostile', sortDeLOccupant: 'hostile', revele: 'hostile', fall: 'hostile', push: 'hostile', armourPierce: 'hostile', condition: 'hostile', objetPerdu: 'hostile',
   kill: 'hostile', damageWornGear: 'hostile', loseTurn: 'hostile', suffocate: 'hostile', deuxJets: 'hostile', psychDevient: 'hostile', reserveFermee: 'hostile', relanceImposee: 'hostile',
   restriction: 'hostile', allegeance: 'hostile', tourImpose: 'hostile', detourneDeLAuteur: 'hostile', regainDeFortune: 'hostile', fortuneCorruptrice: 'hostile', oublierLeSort: 'hostile',
-  suppressTalents: 'hostile', deityBan: 'hostile', prayerForAction: 'hostile', frappeEnDernier: 'hostile', exposeDisease: 'hostile', contractDisease: 'hostile', retirerDuJeu: 'hostile',
+  suppressTalents: 'hostile', deityBan: 'hostile', prayerForAction: 'hostile', frappeEnDernier: 'hostile', exposeDisease: 'hostile', contractDisease: 'hostile', grantSymptom: 'hostile', retirerDuJeu: 'hostile',
   aLAutreEnSelle: 'hostile', augmentationsPerdues: 'hostile', difficulteEnversLesFideles: 'hostile', perdreUnAcquis: 'hostile', retraitDiffere: 'hostile',
   plafondDActivites: 'neutre', disarm: 'neutre', handGate: 'neutre', ignoreAnimosity: 'neutre', tenirEnSelle: 'neutre', ralentirLaCharge: 'neutre', removeShipPoste: 'neutre', attackKeyword: 'neutre',
   crewTestMod: 'neutre', endTransform: 'neutre', statusMod: 'neutre', attrMod: 'neutre', critOnRoll: 'neutre', tempsSuspendu: 'neutre', teamCommander: 'neutre', weaponDamageMod: 'neutre',
-  weaponRollMod: 'neutre', narrative: 'neutre', corruptionExposure: 'neutre', grantSymptom: 'neutre', poserLaSequelle: 'neutre', amputer: 'neutre', guerisonComplete: 'neutre', sinMod: 'neutre',
+  weaponRollMod: 'neutre', narrative: 'neutre', corruptionExposure: 'neutre', poserLaSequelle: 'neutre', amputer: 'neutre', guerisonComplete: 'neutre', sinMod: 'neutre',
   sbBonus: 'neutre', moveScale: 'neutre', maxWeaponHands: 'neutre', moveMod: 'neutre', light: 'neutre', altitude: 'neutre', visionNocturne: 'neutre', visionLointaine: 'neutre',
-  traverserLesObstacles: 'neutre', ralentitLAssaut: 'neutre', invisibleJusquAuTir: 'neutre', testInterdit: 'neutre', demasquerLeFaux: 'neutre', chatieLesProfanateurs: 'neutre', chain: 'neutre',
+  traverserLesObstacles: 'neutre', ralentitLAssaut: 'neutre', invisibleJusquAuTir: 'neutre', testInterdit: 'neutre', demasquerLeFaux: 'neutre', serrureDuGraveur: 'neutre', chatieLesProfanateurs: 'neutre', chain: 'neutre',
   teleport: 'neutre', rollMutation: 'neutre', money: 'neutre', rabaisDIntermede: 'neutre', revelerLeDefaut: 'neutre', taillerLObjet: 'neutre', confisquer: 'neutre', ecouler: 'neutre',
   dette: 'neutre', identiteDEmprunt: 'neutre', prixFeint: 'neutre', horsDuMonde: 'neutre', feuDuDecor: 'neutre', reveler: 'neutre', concevoir: 'neutre', jauge: 'neutre', avancerLaCoque: 'neutre', conduire: 'neutre', prendreLaSelle: 'neutre', remonterEnSurface: 'neutre', subirUnProbleme: 'hostile',
   attaquesSubies: 'neutre', spendAdvantage: 'neutre', assistance: 'neutre', grantPsychTrait: 'neutre', removeTrait: 'neutre', lierLaBete: 'neutre', naitreLeFamilier: 'neutre',
@@ -150,7 +150,7 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
 };
 
 /** Le Trait `id` ne vaut-il à son porteur que du mal : parmi ce que ses passifs et ses effets déclenchés lui font, rien n'est un
- *  bienfait et quelque chose est hostile ? VDM 09 l.280 */
+ *  bienfait et quelque chose est hostile ? VDM 09 l.279 */
 function traitNuisible(id: string, cat: Catalogue): boolean {
   const trait = entreeDe('traits', id, cat);
   const siennes = [...trait?.passive ?? [], ...(trait?.effects ?? []).flatMap((e) => (e.on === 'soi' ? spellEffectOps(e.flow) : []))];
@@ -241,7 +241,7 @@ function vecuDansLaZone(o: Extract<GameOp, { op: 'zone' }>): Flow[] {
   // Au lanceur, la clarté compte dans l'abri de sa zone (`abriDeLaZone`).
   const clarte: Flow[] = typeof o.lumiere === 'object' ? [{ kind: 'si', condition: { kind: 'not', of: { kind: 'relation', who: 'target', is: 'soi' } }, alors: surLui([{ op: 'light', radiusM: o.lumiere.radiusM }])[0] }] : [];
   const etapes: Flow[] = [
-    ...clarte, ...surLui([...(o.passive ?? []), ...(o.passiveDesPris ?? [])]), ...(o.onCross ? [o.onCross] : []), ...(o.perRound ? [o.perRound] : []), ...(o.quiLaVoit ? [o.quiLaVoit] : []),
+    ...clarte, ...surLui([...(o.passive ?? []), ...(o.passiveDesPris ?? [])]), ...(o.onCross ? [o.onCross] : []), ...(o.perRound ? [o.perRound] : []), ...(o.quiLaVoit ? [o.quiLaVoit] : []), ...(o.quiLEntend ? [o.quiLEntend] : []), ...(o.vortex?.dirige?.effects ? [o.vortex.dirige.effects] : []),
     ...(o.tourbillon ? surLui([{ op: 'perilDeMer', tourbillon: o.tourbillon }]) : []),
     ...(arret ? [si ? { kind: 'si' as const, condition: si, alors: arret } : arret] : []),
   ];

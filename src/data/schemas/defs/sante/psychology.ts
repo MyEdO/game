@@ -32,6 +32,8 @@ const doc = document(
     saufAllies: z.literal(true).optional(),
     /** CRB 041 l.23, l.43 */
     testUniqueAuPlusHaut: z.literal(true).optional(),
+    /** LDB 21 l.27 */
+    calmeDApproche: z.literal(true).optional(),
     targets: z.array(varianteDeCibleSchema).min(1).optional(),
     endedByOtherPsych: z.boolean().optional(),
     immuneToFromTarget: refs('psychology').optional(),
@@ -80,6 +82,7 @@ const doc = document(
     psychImmune: { label: 'Immunise à toute Psychologie' },
     pasDeGainDElan: { label: 'Aucun gain de Momentum', hint: 'Son porteur ne gagne pas de Momentum tant qu’elle est active' },
     saufAllies: { label: 'Sauf alliés connus', hint: 'Une source du camp du porteur ne la lui cause pas' },
+    calmeDApproche: { label: 'Calme d’approche', hint: 'S’approcher de sa source, ou la voir s’approcher, demande un Test de Calme' },
     testUniqueAuPlusHaut: {
       label: 'Un seul Test au plus haut Indice',
       hint: 'Plusieurs sources se testent en un seul Test contre l’Indice le plus haut, dont l’issue vaut pour toute source d’Indice égal ou inférieur',

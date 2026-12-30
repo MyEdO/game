@@ -728,7 +728,7 @@ const HORS_DU_FORMULAIRE_DU_HEROS: CheminsOfferts = HORS_DE_LA_FICHE_DE_HEROS.ma
  *  statbloc lit (`HORS_DU_FORMULAIRE_DU_HEROS`), ses emplacements rapides et son embuscade ; son profil personnalisé, sa fiche de héros ; ses mutations choisies ; ses objets hors catalogue ; sa contrepartie d'amateur
  *  des arts, son marchand, son jeu de taverne, sa veille des malades, sa faction, son importance, son apparence, son animation, l'identité
  *  de ses tirages. */
-const CHAMPS_DU_PERSONNAGE: CheminsOfferts = [...HORS_DU_FORMULAIRE_DU_HEROS, ['combat', 'barre'], ['combat', 'hiddenUntilCombat'], ['statblock'], ['heros'], ['mutations'], ['objetsLibres'], ['amateur'], ['merchant'], ['tavernGame'], ['veilleLesMalades'], ['faction'], ['important'], ['appearance'], ['anim'], ['individu']];
+const CHAMPS_DU_PERSONNAGE: CheminsOfferts = [...HORS_DU_FORMULAIRE_DU_HEROS, ['combat', 'barre'], ['combat', 'hiddenUntilCombat'], ['statblock'], ['heros'], ['mutations'], ['objetsLibres'], ['amateur'], ['merchant'], ['tavernGame'], ['veilleLesMalades'], ['faction'], ['important'], ['nemesis'], ['appearance'], ['anim'], ['individu']];
 
 /** Ce qu'exclut la fiche de héros écrite d'un personnage : ses corps (`CLES_DU_CORPS`), ses autres profils d'auteur
  *  (`PROFILS_D_AUTEUR`) et ce que son formulaire n'offre plus (`HORS_DU_FORMULAIRE_DU_HEROS`), refusés à côté d'elle
@@ -894,10 +894,10 @@ function choixDesGabarits(ent: SceneEntity, chemin: readonly Segment[], cat: Cat
   if (sorte !== 'dotations' || sous !== undefined) return undefined;
   const dotations = entreeDe('creatureTemplates', actuel.id, cat)?.dotations ?? [];
   if (cle === undefined) {
-    const ouverts = emplacementsOuverts(dotations, actuel.choix?.dotations ?? {});
+    const ouverts = emplacementsOuverts(dotations, actuel.choix?.dotations ?? {}, cat);
     return ouverts.length ? ouverts.map((e) => ({ valeur: e.adresse, libelle: libelleDeLEmplacement(e, cat), refus: null })) : undefined;
   }
-  const e = typeof cle === 'string' ? emplacementsDeDotation(dotations).find((x) => x.adresse === cle) : undefined;
+  const e = typeof cle === 'string' ? emplacementsDeDotation(dotations, cat).find((x) => x.adresse === cle) : undefined;
   return e && valeursDeLEmplacement(e, porteur, cat).map((v) => ({
     valeur: v, libelle: libelleDeLaValeur(e, v, cat), refus: refus({ ...actuel, choix: { ...actuel.choix, dotations: { ...actuel.choix?.dotations, [cle]: v } } }),
   }));
@@ -1586,7 +1586,7 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
     retraits: (region) => CHAMPS_POSES_DE_LA_REGION.filter((champ) => region[champ]).map((champ) => [champ]),
     exclus: exclusDeLaRegion,
   },
-  carte: { acces: { document: 'carte' }, schema: worldMapSchema, portee: 'worldMap', champs: (carte) => [['label'], ['params'], ['depart'], ...(carte.decor ? champsDuTerrainNu('decor') : [])] },
+  carte: { acces: { document: 'carte' }, schema: worldMapSchema, portee: 'worldMap', champs: (carte) => [['label'], ['params'], ['depart'], ['enceinteBatie'], ...(carte.decor ? champsDuTerrainNu('decor') : [])] },
   projet: { acces: { document: 'projet' }, schema: projetSchema, champs: () => [['activeAxes']] },
   ...formulairesDesRegistres as { readonly [R in RegistreCreable]: FormulaireDuPorteur<DonneeDuPorteur[R]> },
   ecart: { acces: { document: 'narratif', collection: 'ecartes' }, sel: 'ecart', schema: ecartSchema, portee: 'narratif', logique: true, champs: () => [['motif']] },

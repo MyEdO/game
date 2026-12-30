@@ -1,6 +1,6 @@
 import { objetsAuMonde } from '../../engine/capabilities';
+import { atelierDansLaVille } from '../ateliersDeLaVille';
 import { lieuDuHeros, atteintLaColonne, villeDuLieu } from '../worldMap';
-import { enFonction, etablissementsBatis } from '../../engine/croissances';
 import { poolDeSpecs } from '../../data/schemas/catalogue/ids';
 import { settlementSchema } from '../../data/schemas/grammaire/valeurs/enums';
 import { cleDeProgression } from '../../engine/modeleDeProgression';
@@ -16,7 +16,6 @@ import type { EtatDeLAtelier } from '../entreprises';
 import { memeVille } from '../../engine/factions';
 import { testValue } from '../../engine/skills';
 import type { TestDesigne } from '../../engine/skills';
-import { maxBy } from '../../engine/pick';
 import { sertLeMetier } from '../../engine/items/gabarit';
 import { easeDifficulty } from '../../engine/tests';
 import { testDeRegle } from '../../engine/reglesChiffrees';
@@ -110,7 +109,7 @@ export function sansLOption(c: CompositionDActivite, cle: string): CompositionDA
 export interface OptionOfferte { cle: string; groupe: GroupeDOptions; valeur: ValeurDOption; refus: RaisonDuRefus | null }
 
 /** Les options que `h` peut encore prendre (`aPrendre`) et quitter (`aQuitter`) en commençant l'ouvrage `o` que compose `c`, et les
- *  DR à réunir sous celles qu'il a prises, `null` d'un ouvrage qu'un seul Test achève. LSS 42 l.17-41, l.50-73 ; VDM 03 l.665-681 */
+ *  DR à réunir sous celles qu'il a prises, `null` d'un ouvrage qu'un seul Test achève. LSS 42 l.17-41, l.50-73 ; VDM 03 l.663-679 */
 export function optionsOffertes(s: EtatDInterlude, h: Combatant, o: OuvrageFixe, c: Pick<CompositionDActivite, 'options'>): { aPrendre: OptionOfferte[]; aQuitter: OptionOfferte[]; dr: number | null } {
   const prises = optionsDuChantier(s, h, o, c);
   const offertes = (o.options ?? []).flatMap((groupe) => {
@@ -179,19 +178,21 @@ export function refusDuSortALier(s: EtatDInterlude, h: Combatant, spellId: IdDeS
   return sortsALier(h, associe, catalogueDu(s)).some((x) => x.id === spellId) ? null : { motif: 'spellUnknown', qui: nomDe(h), sort: { id: spellId } };
 }
 
-/** Refus de tenir le Savoir (Magie) d'un artefact : la Compétence, puis le Talent de la fiche. ADE II 04 l.92, l.98 ; ZI 13 l.879 */
+/** Refus de tenir le Savoir (Magie) d'un artefact : la Compétence, puis le Talent de la fiche. ADE II 04 l.92, l.98 ; ZI 13 l.877 */
 export function refusDuSavoir(h: Combatant, cat: Catalogue): RaisonDuRefus | null {
   if (!savoirDeLaMagie(h, cat)) return { motif: 'noSavoirMagie', qui: nomDe(h) };
   const { talent } = creationDArtefact(cat);
   return h.talents.some((x) => x.talentId === talent.id) ? null : { motif: 'talentManquant', qui: nomDe(h), talent };
 }
 
-/** Des voies de Test `voies`, la première au plus haut `testValue` de `h`, ses modificateurs et celui de l'atelier de son
- *  Entreprise comptés (`modDeLAtelier`), et ces modificateurs ; `undefined` sans voie. ADE3 11 l.19 ; ZI 13 l.448, l.458 */
-export function meilleureVoie<V extends TestDesigne & { mods?: readonly ModLine[] }>(s: EtatDeLAtelier, h: Combatant, voies: readonly V[]): { test: V; mods: ModLine[] } | undefined {
-  const lues = voies.map((test) => { const mod = modDeLAtelier(s, h.id, test); return { test, mods: [...(test.mods ?? []), ...(mod ? [mod] : [])] }; });
-  return maxBy(lues, ({ test, mods }) => mods.reduce((n, m) => n + m.value, testValue(h, test, undefined, catalogueDu(s))))?.item;
-}
+/** La voie d'un Test `test` de `h`, sous les modificateurs `mods` et celui de l'atelier de son Entreprise (`modDeLAtelier`).
+ *  ADE3 11 l.19 */
+export const voieALAtelier = <T extends TestDesigne>(s: EtatDeLAtelier, h: Combatant, test: T, mods: readonly ModLine[] = []): { test: T; surLaCible: ModLine[] } =>
+  ({ test, surLaCible: [...mods, modDeLAtelier(s, h.id, test) ?? []].flat() });
+
+/** La valeur de `h` sur la voie `voie`, ses modificateurs comptés. ZI 13 l.446, l.456 */
+export const valeurDeLaVoie = (h: Combatant, { test, surLaCible }: { test: TestDesigne; surLaCible: readonly ModLine[] }, cat: Catalogue): number =>
+  surLaCible.reduce((n, m) => n + m.value, testValue(h, test, undefined, cat));
 
 /** L'atelier du Métier `metier` où le héros `h` fait l'Activité `activiteId` : `libre`, le sien, où qu'il soit, ou celui du maître
  *  qui l'accueille (`atelierOffert`) ; `dAutrui`, dans la ville où il se tient, celui d'un établissement bâti en fonction (`ateliers` de sa sorte), ou d'un lieu de la Taille que fixe la règle
@@ -205,9 +206,8 @@ export function atelierAccessible(s: EtatDInterlude, h: Combatant, activiteId: s
   if (!ici || !monde || objetsAuMonde(h).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'atelier', metier, cat))) return 'libre';
   if (modificateursDeLActivite(s, h.id, activiteId).some((m) => m.atelierOffert)) return 'libre';
   const seuil = settlementSchema.parse(regle('atelier-a-la-taille', cat));
-  const sortes = collectionDuCatalogue('lieuxServices', cat).filter((x) => x.ateliers?.some((id) => sertLeMetier({ id }, 'atelier', metier, cat))).map((x) => x.id);
-  return (s.worldMap?.places ?? []).filter((p) => memeVille(monde, p.id, ici.id)).some((p) =>
-    atteintLaColonne(p, ctx, seuil, cat) || etablissementsBatis(p, sortes, cat).some((x) => enFonction(p, x, monde))) ? 'dAutrui' : null;
+  const places = s.worldMap?.places ?? [];
+  return places.some((p) => memeVille(monde, p.id, ici.id) && atteintLaColonne(p, ctx, seuil, cat)) || atelierDansLaVille(places, ici.id, monde, metier, cat) ? 'dAutrui' : null;
 }
 
 /** Les ingrédients exotiques que `h` peut verser à une séance de son artefact (`cransDeLIngredient`). ADE II 04 l.98 ; HEPG 45 l.169 */

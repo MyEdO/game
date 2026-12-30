@@ -91,14 +91,14 @@ const sortDeZone = (id: string, duration: object, op: object) => sortDeTest(id, 
 const SILENCE = sortDeZone('silence-de-fixture', { kind: 'rounds', value: 5 }, { passive: [MALUS] });
 const HEURE = sortDeZone('heure-de-fixture', { kind: 'clock', value: 90, unite: 'minutes' }, { passive: [MALUS] });
 poserLesSorts(SILENCE, HEURE);
-const lancer = (banc: Banc, sort: { id: string }): void => {
+const lancer = (banc: Banc, sort: { id: string }, sur = 'mage'): void => {
   const spell = banc.getState().catalogue['spells.json']!.find((x) => x.id === sort.id) as SpellData;
-  applyCast(banc.getState, banc.setState, PASSE, qui(banc, 'mage'), [qui(banc, 'mage')], spell, REUSSI, false, undefined, {});
+  applyCast(banc.getState, banc.setState, PASSE, qui(banc, 'mage'), [qui(banc, sur)], spell, REUSSI, false, undefined, {});
   draineCascade(banc.getState, 20);
 };
 
 const VENT = { op: 'feuDuDecor', geste: 'eteindre', portes: true } as const satisfies GameOp;
-const SOUFFLE = sortDeTest('souffle-de-fixture', { range: { kind: 'self' }, target: { kind: 'self' }, duration: { kind: 'instant' }, effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [VENT] } } } as unknown as Partial<SpellData>);
+const SOUFFLE = sortDeTest('souffle-de-fixture', { range: { kind: 'self' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [VENT] } } } as unknown as Partial<SpellData>);
 poserLesSorts(SOUFFLE);
 
 describe('ceux qu’une zone a pris', () => {
@@ -348,7 +348,7 @@ describe('les flammes que l’on porte', () => {
   it('une flamme nue s’éteint, une lumière sans flamme reste', () => {
     const effet = (feu?: true) => ({ label: 'lueur', bonus: 0, duration: { scale: 'permanent' }, light: { radiusM: 5, ...(feu ? { feu } : {}) } });
     const banc = combat([], pion('h', 'heros', 1, { activeEffects: [effet(true), effet()] } as unknown as Partial<Combatant>));
-    lancer(banc, SOUFFLE);
+    lancer(banc, SOUFFLE, 'h');
     expect(qui(banc, 'h').activeEffects!.map((e) => !!e.light)).toEqual([false, true]);
   });
   it('la torche tenue s’éteint et se range, la lanterne reste en main (ISS 12 l.19 ; LDB 74 l.56)', () => {
@@ -357,7 +357,7 @@ describe('les flammes que l’on porte', () => {
       h.items = [objet];
       recomputeLoadout(h, banc.getState().catalogue);
       banc.setState((s) => ({ party: s.party.map((x) => (x.id === 'h' ? h : x)) }));
-      lancer(banc, SOUFFLE);
+      lancer(banc, SOUFFLE, 'h');
       return !!qui(banc, 'h').items!.find((i) => i.uid === id)!.equipped;
     };
     expect([tenir('torche'), tenir('chandelle-de-veille'), tenir('lanterne')]).toEqual([false, false, true]);
@@ -425,7 +425,7 @@ describe('le groupe qui saute ou se téléporte', () => {
   });
 });
 
-describe('une flamme que rien n’éteint (ISS 15 l.55 ; VDM 10 l.431)', () => {
+describe('une flamme que rien n’éteint (ISS 15 l.55 ; VDM 10 l.430)', () => {
   it('la lumière d’un Sort sans flamme nue survit au souffle, au sol comme au poing', () => {
     const banc = promenade(6, { scene: { zonesPosees: [zone({ lumiere: { centre: { x: 6, y: 5 }, radiusM: 5 } })] } });
     const h = structuredClone(qui(banc, 'h'));

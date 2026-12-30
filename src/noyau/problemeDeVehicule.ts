@@ -9,7 +9,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { etatAZeroTenu } from '../engine/shipBuild';
 import { hasCondition, isOutOfAction, retirerLEtat } from '../engine/conditions';
-import { isVehicle, seDeplace } from '../engine/coque';
+import { estVoieTerrestre, isVehicle, seDeplace } from '../engine/coque';
 import type { FlowTestNode } from '../engine/flowCore';
 import { entreeDeConsequencePerdue, entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
@@ -48,9 +48,14 @@ const VEHICULE_HORS_D_USAGE = 'vehicule-hors-d-usage';
 export const vehiculeAuPas = (plan: TravelPlan, cat: Catalogue): boolean =>
   !!plan.vehicle && hasCondition(plan.vehicle, VEHICULE_ENDOMMAGE, cat);
 
-/** `vehicule` ne se conduit plus : hors d'usage, ou une épave. EDOC 07 l.268, l.274 ; SWC 05 l.95 ; EW 19 l.122 */
+/** `vehicule` est hors d'usage, ou une épave. EDOC 07 l.268, l.274 ; SWC 05 l.95 ; EW 19 l.122 */
+const vehiculeCasse = (vehicule: Combatant, cat: Catalogue): boolean =>
+  hasCondition(vehicule, VEHICULE_HORS_D_USAGE, cat) || !!etatAZeroTenu(vehicule, cat);
+
+/** `vehicule` ne se conduit plus : cassé, ou, sur terre, à 0 Blessure. EDOC 07 l.268, l.274, l.334 ; SWC 05 l.53, l.95 ; EW 19 l.122 */
 export const vehiculeHorsDUsage = (vehicule: Combatant | undefined, cat: Catalogue): boolean =>
-  !!vehicule && (hasCondition(vehicule, VEHICULE_HORS_D_USAGE, cat) || !!etatAZeroTenu(vehicule, cat));
+  !!vehicule && (vehiculeCasse(vehicule, cat)
+    || (vehicule.wounds.current <= 0 && !!entreeDe('vehicles', vehicule.creatureId, cat)?.voies.some(({ voie }) => estVoieTerrestre(voie.id, cat))));
 
 /** L'id de la table des Problèmes de véhicule. EDOC 07 l.259-264 */
 export const PROBLEMES_DE_VEHICULE = 'problemes-vehicule';
@@ -99,7 +104,7 @@ interface CoupAuxVictimes {
 }
 
 /** Joue le coup, ses dés et son épreuve à la porte, l'épreuve derrière les dés ; rend les entrées de ses `ops`, celles de
- *  l'épreuve jouée d'office en file (`pendingLogQueue`). MDG 13 l.763 ; MSRC 07 l.78-94 ; SWC 05 l.95, l.171-174 */
+ *  l'épreuve jouée d'office en file (`pendingLogQueue`). MDG 13 l.761 ; MSRC 07 l.78-94 ; SWC 05 l.95, l.171-174 */
 export function jouerLesVictimes(get: Get, set: Set, { id, victimes, ops, ctx, testFlow, ctxDeLEpreuve, horsOrdres }: CoupAuxVictimes): EntreeDuJournal[] {
   const avant = comptePorteursDeSuite(get());
   const lignes = victimes.flatMap((v) => jouerDesOps(get, set, v, ops, ctx));
@@ -169,7 +174,7 @@ function subirLaRangee(get: Get, set: Set, coque: Combatant, combatants: readonl
 export function subirUnProbleme(get: Get, set: Set, unit: Combatant, op: Extract<GameOp, { op: 'subirUnProbleme' }>): boolean {
   const { battle, catalogue: cat } = get();
   const coque = battle && (isVehicle(unit) ? unit : vehiculeDeBord(battle.combatants, unit, cat));
-  if (!coque || vehiculeHorsDUsage(coque, cat) || (op.nonMaitrise && !seDeplace(coque))) return false;
+  if (!coque || vehiculeCasse(coque, cat) || (op.nonMaitrise && !seDeplace(coque))) return false;
   const avant = comptePorteursDeSuite(get());
   if (op.id) enfilerAuJournal(get, set, subirLaRangee(get, set, coque, battle.combatants, op.id.id, op.nonMaitrise), coque.id);
   else pushStep(set, (index) => tableStep({
@@ -202,7 +207,7 @@ export function finirAPied(get: Get, set: Set): void {
   const { vehicle } = plan;
   set({
     possessions: possessions.map((p) => (p.uid !== vehicle.id || p.nature !== 'vehicule' ? p : garderLaCoque(p, vehicle, catalogue))),
-    ...(vehiculeHorsDUsage(plan.vehicle, catalogue) && { travelPlan: { ...plan, mode: 'pied', allure: undefined } }),
+    ...(vehiculeHorsDUsage(plan.vehicle, catalogue) && { travelPlan: { ...plan, mode: 'pied', allure: undefined, allureQuittee: plan.allure ?? plan.allureQuittee } }),
   });
 }
 

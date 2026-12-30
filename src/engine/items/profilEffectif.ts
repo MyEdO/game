@@ -63,11 +63,11 @@ function degatsDuProfil({ damage, ajustements }: ProfilDArmePorte, arme: Weapon,
   const imprimees = ajustements?.qualities ?? [];
   const portee = deLaFiche({ ...arme, qualities: [...arme.qualities.filter((q) => !imprimees.some((i) => i.id === q.id)), ...imprimees.map((q) => qualityInstance(q))] });
   const aPlat = qualitesDeLArmeEtDeSonObjet(portee, objet && deLaFiche(objet), cat)
-    .reduce((n, r) => r.passive.reduce((m, op) => m + (op.op === 'weaponDamageMod' && !op.envers ? op.flat ?? 0 : 0), n), 0);
+    .reduce((n, r) => r.passive.reduce((m, op) => m + (op.op === 'weaponDamageMod' && !op.envers && !op.enversTraits ? op.flat ?? 0 : 0), n), 0);
   return aPlat ? { ...damage, flat: damage.flat - aPlat } : damage;
 }
 
-/** LDB 85 l.9, l.31 ; ADE II 02 l.753 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
+/** LDB 85 l.9, l.31 ; ADE II 02 l.750 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
 export function appliquerProfilDuTrait(arme: Weapon, profil: ProfilDArmePorte | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), objet: QualityCarrier | undefined = undefined): Weapon {
   if (!profil) return arme;
   const damage = degatsDuProfil(profil, arme, objet, cat);

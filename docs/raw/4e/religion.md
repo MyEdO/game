@@ -153,7 +153,7 @@ Les Bénédictions restent généralement discrètes : seuls ceux qui possèdent
 
 > « Pour proférer une Bénédiction ou un Miracle, effectuez un Test de **Prière Intermédiaire (+0)**. Sur un succès, votre Bénédiction, ou votre Miracle, se manifeste selon les règles, et un DR élevé vous donnera des effets bonus. Sur un échec, les mots sont prononcés, mais votre dieu, pour quelque raison que ce soit, refuse de les entendre. Si vous faites une Maladresse au Test de Prière, vous avez offensé votre dieu et vous devez effectuer un lancer sur le tableau de la Colère des dieux. »
 
-**Compétence** : Prière → valeur = Sociabilité (ou bonus de Sociabilité selon la formule de compétence). `LDB 12 l.X` (Compétences avancées) + règle de défaut `LDB 40 l.101-101`.
+**Compétence** : Prière → valeur = Sociabilité (ou bonus de Sociabilité selon la formule de compétence). `LDB 12 l.X` (Compétences avancées) + règle de défaut `LDB 40 l.98-98`.
 
 **Parler est obligatoire** : la Prière doit être entonnée (parlée ou chantée) avec conviction. Un MJ peut imposer une Difficulté plus élevée si la Prière est murmurée ou sans conviction. `LDB 40 l.39-42` (Règle optionnelle « Prêchez, ma sœur ! »).
 
@@ -368,7 +368,7 @@ Le MJ peut aussi utiliser la table ou y piocher des résultats chaque fois qu'un
 
 ## Table d100 — Colère des dieux (verbatim)
 
-**Sources RAW** : `LDB 40 l.52-101`
+**Sources RAW** : `LDB 40 l.52-98`
 
 ### Règle
 
@@ -410,7 +410,7 @@ Le MJ peut aussi utiliser la table ou y piocher des résultats chaque fois qu'un
 | 146–150 | **Je te rejette.** Tu perds pour toujours *Béni*, *Invocation* et toutes tes Augmentations de Prière. Les fidèles de ton dieu le savent : tes Tests avec eux sont Très Difficiles (-30), sans bonus possible. |
 | 151+ | **Appelé à rendre des comptes.** Ton dieu te juge et tu ne reviens pas. Un Point de Destin te ramène, au moment choisi par le MJ, et tu subis « Je te rejette ». |
 
-(LDB 40 l.54-89)
+(LDB 40 l.54-86)
 
 ### Preuves
 
@@ -451,25 +451,25 @@ Le MJ peut aussi utiliser la table ou y piocher des résultats chaque fois qu'un
 | 146–150 | **Je te chasse** : votre dieu vous abandonne. Vous perdez les Talents *Béni* et *Invocation* de façon permanente, et toutes les Améliorations de Prière. De plus, tous les fidèles de votre dieu sont automatiquement informés de votre situation : tous les Tests pour interagir avec eux sont automatiquement *Très difficile (−30)*, et ne peuvent être modifiés positivement. |
 | 151+ | **Appelé à rendre des comptes** : vous êtes convoqué devant votre dieu pour affronter le jugement dernier. À moins que vous n'ayez des Points de Destin, vous ne reviendrez jamais. Si vous dépensez un Point de Destin, vous êtes renvoyé à un moment choisi par le MJ, et vous subissez également les effets de *Je te chasse* (ci-dessus). |
 
-**Note d'implémentation** : l'entrée 81–87 possède un palier d'échec aggravé (−4 DR ou moins → État *Inconscient*), porté par le palier `test.onFailHard` de la rangée `colere-purifier-la-chair` (`src/data/miscast.json`). `LDB 40 l.93-95`.
+**Note d'implémentation** : l'entrée 81–87 possède un palier d'échec aggravé (−4 DR ou moins → État *Inconscient*), porté par le palier `test.onFailHard` de la rangée `colere-purifier-la-chair` (`src/data/miscast.json`). `LDB 40 l.90-92`.
 
 ---
 
 ## Pénitence
 
-**Sources RAW** : `LDB 40 l.98-100`
+**Sources RAW** : `LDB 40 l.95-97`
 
 ### Règle
 
 #### Péché et Colère des dieux › Pénitence
 
-**Le MJ choisit une Pénitence à la mesure de la faute**, ou te laisse la choisir. Si tu n'es pas assez repentant, d'autres châtiments suivent. Chaque dieu a les siennes. (LDB 40 l.100)
+**Le MJ choisit une Pénitence à la mesure de la faute**, ou te laisse la choisir. Si tu n'es pas assez repentant, d'autres châtiments suivent. Chaque dieu a les siennes. (LDB 40 l.97)
 
-**Tu l'apprends** par une vision, une inspiration ou, très rarement, ton dieu lui-même. Sinon, par un membre de ton culte ou par un Serviteur divin. (LDB 40 l.100)
+**Tu l'apprends** par une vision, une inspiration ou, très rarement, ton dieu lui-même. Sinon, par un membre de ton culte ou par un Serviteur divin. (LDB 40 l.97)
 
 #### Péché et Colère des dieux › Serviteurs divins
 
-**Un Serviteur divin** sert un dieu comme un démon sert le Chaos. Il ressemble à un animal, loup blanc pour Ulric ou aigle doré pour Myrmidia, ou à un fidèle mort, comme un prêtre légendaire. Pour son profil, le MJ modifie un animal, un humain ou un démon. (LDB 40 l.96)
+**Un Serviteur divin** sert un dieu comme un démon sert le Chaos. Il ressemble à un animal, loup blanc pour Ulric ou aigle doré pour Myrmidia, ou à un fidèle mort, comme un prêtre légendaire. Pour son profil, le MJ modifie un animal, un humain ou un démon. (LDB 40 l.93)
 
 ### Preuves
 
@@ -495,19 +495,19 @@ Certaines entrées de la Colère des dieux exigent une Pénitence. Le MJ déterm
 | Tout dieu qui a des Bénis | l'Activité *Don à son culte* (règle `actes-de-foi`) | `LDB 40 l.50` |
 
 - **Une fois par semaine** pour le culte entier, tous actes confondus (maison).
-- **Pénitence due** : l'acte l'achève d'office, sans Test (`LDB 40 l.100`). Il avance d'un cran toutes les rangées de Colère qui en attendent.
+- **Pénitence due** : l'acte l'achève d'office, sans Test (`LDB 40 l.97`). Il avance d'un cran toutes les rangées de Colère qui en attendent.
 - **Aucune Pénitence due, mais un Péché** : l'acte offre le Test d'absolution de l'Activité Pénitence (`ACE 12 l.15`), 1 Point de Péché, 2 dès +4 DR. Accepter prend la semaine, réussi ou non ; refuser ne coûte rien. `LDB 40 l.50`
 - L'Activité Pénitence réussie achève aussi une Pénitence due. `ACE 12 l.15`
-- Cadences, en donnée (règle `actes-de-foi`, maison) : un commandement enfreint pèse une fois par jour, les pénitences d'un culte valent une fois par semaine. `LDB 40 l.29`, `LDB 40 l.100`
-- Rangées levées par des Pénitences : 96–100 (un Point de Péché de plus par semaine due, maison), 111–115, 131–135, 136–140. `LDB 40 l.78-86`
-- Chaque châtiment dû coexiste avec les autres, la même rangée deux fois comprise. `LDB 40 l.78-86`
-- Rangées levées par un Test de Prière : 16–20 (Accessible), 66–70 (Intermédiaire). Le Test se rejoue à la fin de chaque Round, en combat et hors combat, sans coûter d'Action. `LDB 40 l.59`, `LDB 40 l.71`
-- Rangée 88 : la sorte des démons inférieurs se tire au dé (table `demons-inferieurs`, maison). `LDB 40 l.76`
-- Rangée 121–125 : le joueur choisit son Trait Psychologique parmi six (maison) ; l'IA le tire. `LDB 40 l.83`
-- Rangée 151+ : les effets de 146–150, puis la mort, que seul un Point de Destin évite. `LDB 40 l.89`
-- Les fidèles du dieu, pour les −30 de 136–140 et de 146–150 : les Groupes que ce dieu est seul à accorder, et l'interlocuteur qui sert ce dieu ou l'un de ses aspects. `LDB 40 l.86`, `LDB 40 l.88`
+- Cadences, en donnée (règle `actes-de-foi`, maison) : un commandement enfreint pèse une fois par jour, les pénitences d'un culte valent une fois par semaine. `LDB 40 l.29`, `LDB 40 l.97`
+- Rangées levées par des Pénitences : 96–100 (un Point de Péché de plus par semaine due, maison), 111–115, 131–135, 136–140. `LDB 40 l.75-83`
+- Chaque châtiment dû coexiste avec les autres, la même rangée deux fois comprise. `LDB 40 l.75-83`
+- Rangées levées par un Test de Prière : 16–20 (Accessible), 66–70 (Intermédiaire). Le Test se rejoue à la fin de chaque Round, en combat et hors combat, sans coûter d'Action. `LDB 40 l.59`, `LDB 40 l.68`
+- Rangée 88 : la sorte des démons inférieurs se tire au dé (table `demons-inferieurs`, maison). `LDB 40 l.73`
+- Rangée 121–125 : le joueur choisit son Trait Psychologique parmi six (maison) ; l'IA le tire. `LDB 40 l.80`
+- Rangée 151+ : les effets de 146–150, puis la mort, que seul un Point de Destin évite. `LDB 40 l.86`
+- Les fidèles du dieu, pour les −30 de 136–140 et de 146–150 : les Groupes que ce dieu est seul à accorder, et l'interlocuteur qui sert ce dieu ou l'un de ses aspects. `LDB 40 l.83`, `LDB 40 l.85`
 
-**Serviteurs divins** : séides surnaturels du dieu dans le royaume matériel, prenant l'apparence d'un animal préféré ou d'un dévot défunt. Construits avec les règles du bestiaire (ch. 12). `LDB 40 l.94-96` Chaque dieu a le sien au `serviteur` de `gods.json` (maison), Magique ; à la rangée 141–145 il attaque le prêtre. `LDB 40 l.87`
+**Serviteurs divins** : séides surnaturels du dieu dans le royaume matériel, prenant l'apparence d'un animal préféré ou d'un dévot défunt. Construits avec les règles du bestiaire (ch. 12). `LDB 40 l.91-93` Chaque dieu a le sien au `serviteur` de `gods.json` (maison), Magique ; à la rangée 141–145 il attaque le prêtre. `LDB 40 l.84`
 
 ---
 
@@ -1006,7 +1006,7 @@ Les commandements sont les préceptes spécifiques à chaque culte dont la viola
 | Offre d'absolution, Pénitence achevée par l'acte | `src/noyau/triggeredEffects.ts` | `sourceDesPenitences()`, `prendreLActe()` |
 | Ce que lève une Pénitence | `src/engine/conditions.ts` | `effetsAPenitence()`, `acheverUnePenitence()`, op `penitenceAchevee` |
 | Tests envers les fidèles (136–140, 146–150) | `src/engine/magic.ts` | `groupesDesFideles()`, `difficulteEnversLesFideles()` |
-| Petits soucis (Péché d'une Prière répétée sur la même cible) | `src/engine/magic.ts`, `src/noyau/combat/resolutionDuSort.ts` | `ciblesDejaPriees()`, `consignerLaPriere()`, `applyCast()`, règle `priere-repetee-peche` |
+| Petits soucis (Péché d'une Prière répétée sur la même cible) | `src/engine/magic.ts`, `src/noyau/combat/resolutionDuSort.ts` | `pechesDeLaPriereRepetee()`, `consignerLaPriere()`, `applyCast()`, règle `priere-repetee-peche` |
 | sinPoints persisté | `src/data/types` → `Combatant.sinPoints` | — |
 | Dissipation (Miracles NON dissipables) | `src/engine/magic.ts` | `isDispellableSpell()` : `castInfoIsPrayer` → `false` |
 

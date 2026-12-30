@@ -45,7 +45,7 @@ import type { OpposedFreeze } from './pendings/gels';
 import type { CandidatDuTest, JetDuGroupe, LigneDuCran } from './pendings/test';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
-import { designeDuSujet, rollLine, type RollLineCombat, type RollLineDecl, type RollLineParts, type RollLineSpec } from './ligneDeJet';
+import { designeDuSujet, designeGaranti, rollLine, type RollLineCombat, type RollLineDecl, type RollLineParts, type RollLineSpec } from './ligneDeJet';
 import type { RecapLine } from './recapLine';
 import type { FaitApplique } from '../engine/faits';
 import type { IssueDuGroupe, ModLine } from '../engine/combat';
@@ -89,6 +89,7 @@ import {
   cleDuTeste,
   cranDuSoutien,
   peutTenter,
+  refusNePeutTenter,
   employesQuiAssistent,
   soutienDe,
   soutienDuMeneurEtendu,
@@ -216,14 +217,14 @@ type EntreeDOpposition = Extract<EntreeDuJournal, { sorte: 'opposition' }>;
 /** L'entrée d'un Test OPPOSÉ à jet FIGÉ, que l'hôte rédige : l'attaquant figé, nommé comme la fenêtre le nomme
  *  (`opposedAttackerLabel`), contre le jet du `defenseur`, son DR accordé compris (`bonusSL`). LDB 12 l.160 ; LDB 62 l.280 */
 export function entreeDOppositionFigee(
-  opp: Pick<OpposedFreeze, 'aT' | 'attackerName' | 'test' | 'attackerLabel' | 'bonusSL'>,
+  opp: Pick<OpposedFreeze, 'aT' | 'attackerName' | 'test' | 'attackerLabel' | 'bonusSL' | 'auMJ'>,
   defenseur: Omit<EntreeDOpposition['defenseur'], 'drAccorde'>, vainqueur: VainqueurOppose, cat: Catalogue = catalogueDuProcessus(),
 ): EntreeDuJournal {
   return {
     sorte: 'opposition',
     attaquant: campDuJet(opp.attackerName, { libelle: garanti(opposedAttackerLabel(opp, cat), opp.attackerName, 'libellé du jet figé') }, opp.aT),
     defenseur: { ...defenseur, ...(opp.bonusSL ? { drAccorde: opp.bonusSL } : {}) },
-    vainqueur,
+    vainqueur, ...(opp.auMJ ? { auMJ: opp.auMJ } : {}),
   };
 }
 
@@ -594,7 +595,7 @@ export function bandCommonMeta(metas: readonly (CascadeStepMeta | undefined)[]):
  *  fraîchement construite, peuplés sur une étape venue d'une sauvegarde. */
 const ROW_DEPUIS_ETAPE = [
   'base', 'target', 'mods', 'modsDR', 'clamped', 'difficulty', 'menace', 'teste',
-  'contexte', 'psych', 'domaine', 'cadreDuTest', 'extendedDrTarget', 'rerolled', 'relanceTenue', 'forcee', 'fixed', 'outcome',
+  'contexte', 'psych', 'domaine', 'chaosMagic', 'cadreDuTest', 'extendedDrTarget', 'rerolled', 'relanceTenue', 'forcee', 'fixed', 'outcome',
 ] as const;
 
 /** RANGÉE dérivée d'une étape MONO — le jet descend, la situation reste à la bande. Le `meta` ENTIER
@@ -712,6 +713,9 @@ export interface GroupeDuTest extends Omit<OptionsDuGroupe, 'extraMod' | 'sense'
   sansAidantPropose?: true;
 }
 
+/** Le « groupe » du Test que l'acteur `actor` jette seul, sans Soutien, sur la voie que son joueur retient. LDB 12 l.195 */
+export const groupeDUnSeul = (actor: Combatant): GroupeDuTest & { sansSoutien: true } => ({ membres: [actor], impose: actor, sansSoutien: true });
+
 /** Ce que la ligne de chaque candidat déclare : sa Difficulté, la même pour tous ou la sienne, le sens sollicité, les
  *  modificateurs du Test et le monde où ils se jugent, son contexte, sa menace, ceux posés sur la cible, ses sources d'Avantage et de Désavantage, le pont et le temps (`RollLineSpec`). */
 export interface LigneDuGroupe {
@@ -783,7 +787,7 @@ export function candidatsDuTest(
   if (!resultat) return null;
   const monter = ({ actor, voie, valeur, chance, eligibles, support }: (typeof resultat.candidats)[number]): CandidatDuTest => {
     const declaree = voie.difficulty ?? ligne.difficulty;
-    // LDB 40 l.86, l.88
+    // LDB 40 l.83, l.85
     const difficulty = difficulteEnversLesFideles(actor, ligne, cat)?.difficulty ?? (typeof declaree === 'function' ? declaree(actor) : declaree);
     const sources = [...(ligne.sources?.(actor) ?? []), ...(voie.sources ?? [])];
     const surLeDRDe = (c: Combatant) => [...(ligne.surLeDR?.(c) ?? []), ...(voie.surLeDR?.(c) ?? [])];
@@ -802,7 +806,7 @@ export function candidatsDuTest(
         difficulty,
         ...(ligne.combat ? { combat: ligne.combat } : {
           valeur: value,
-          ...(options.valeurEtrangere !== undefined ? { valeurEtrangere: true } : {}),
+          ...(voie.valeur !== undefined ? { valeurEtrangere: true } : {}),
           ...(soutien ? { soutien } : {}),
           ...(fondues.length ? { dansLaValeur: fondues } : {}),
         }),
@@ -896,6 +900,11 @@ export const plusieursParticipants = (candidats: readonly CandidatDuTest[]): boo
 export const candidatsDeLEtape = (etape: Pick<CascadeStep, 'candidats' | 'voie' | 'voies'> | undefined): CandidatDuTest[] | undefined =>
   (etape?.voies && etape.voie !== undefined ? etape.voies[etape.voie].candidats : etape?.candidats);
 
+/** Les rangées de l'étape courante que leur porteur peut encore mettre sur une autre voie : plusieurs voies, dé non tombé.
+ *  LDB 12 l.195 */
+export const rangeesAVoies = ({ pendingCascade: pc }: Pick<Jeu, 'pendingCascade'>): (BatchParticipant & Required<Pick<BatchParticipant, 'voie' | 'voies'>>)[] =>
+  (pc?.participants[pc.cursor]?.participants ?? []).filter((r): r is ReturnType<typeof rangeesAVoies>[number] => !!r.interactive && !r.result && !!r.voies && r.voie !== undefined);
+
 /** Ce que l'étape d'un Test de groupe porte de son jeu (`candidatsDuTest`) : sa voie retenue et les candidats de chaque
  *  voie, sinon ses candidats là où plus d'un membre peut y participer (`plusieursParticipants`). LDB 12 l.195 ; #6561 */
 const champsDuJeuDeGroupe = (jeu: Pick<CascadeStep, 'candidats' | 'voie' | 'voies'>): Pick<CascadeStep, 'candidats' | 'voie' | 'voies'> => {
@@ -903,23 +912,35 @@ const champsDuJeuDeGroupe = (jeu: Pick<CascadeStep, 'candidats' | 'voie' | 'voie
   return jeu.candidats && plusieursParticipants(jeu.candidats) ? { candidats: jeu.candidats } : {};
 };
 
-/** Pourquoi le jeteur d'un Test du groupe ne se désigne pas, liste fermée que la revue voit croître : aucun siège ne
- *  tient la fenêtre (`sansSiege`), il porte la décision qui ouvre le Test (`decideur`), tient un rôle (`role`), mène la
- *  bande (`chef`) ou jette le sien à son rang, du plus fort au moins fort (`ordre`). #6561 */
-export type RaisonDOffice = 'sansSiege' | 'decideur' | 'role' | 'chef' | 'ordre';
+declare const SANS_SIEGE: unique symbol;
+/** Des membres qu'aucun humain ne tient, tels que `campSansSiege` les trie. #6651 */
+export type CampSansSiege = readonly Combatant[] & { readonly [SANS_SIEGE]: true };
+
+/** Ceux des `membres` qu'aucun humain ne tient (`tenuParUnHumain`). #6651 */
+export const campSansSiege = (s: Parameters<typeof tenuParUnHumain>[0], membres: readonly Combatant[]): CampSansSiege =>
+  // eslint-disable-next-line murs/marques -- #6651 : l'unique cast de ce module pour `CampSansSiege` — trier les membres sans siège EST le corps de métier de `campSansSiege`.
+  membres.filter((c) => !tenuParUnHumain(s, c.id)) as readonly Combatant[] as CampSansSiege;
 
 /** Le Soutien de qui n'en reçoit aucun. */
 const SANS_SOUTIEN: SupportDetail = { count: 0, bonus: 0, ids: [] };
 
-/** Le testeur d'office d'un Test du groupe, là où aucune étape ne le fait désigner (`_raison`) : le proposé de la porte,
- *  sa voie, sa valeur soutenue et son Soutien ; `null` si personne ne peut tenter. LDB 12 l.189 */
-export function testeurDOffice<V extends VoieDuTest = VoieDuTest>(
-  groupe: { membres: readonly Combatant[] } & OptionsDuGroupe, voies: SujetDuJet | readonly V[] | ((actor: Combatant) => SujetDuJet | readonly V[]), _raison: RaisonDOffice,
+/** Le proposé du Test de groupe que jetterait l'un des `membres` : son id, sa voie, sa valeur soutenue et son Soutien,
+ *  pour qui affiche, estime ou porte la décision d'ouvrir le Test ; `null` si personne ne peut tenter. Le jeteur se
+ *  désigne sur l'étape (`GroupeDuTest`). LDB 12 l.189 ; #6651 */
+export function testeurPrevu<V extends VoieDuTest = VoieDuTest>(
+  groupe: { membres: readonly Combatant[] } & OptionsDuGroupe, voies: SujetDuJet | readonly V[] | ((actor: Combatant) => SujetDuJet | readonly V[]),
   cat: Catalogue = catalogueDuProcessus(),
-): { actor: Combatant; voie: V; value: number; support: SupportDetail } | null {
+): { id: string; voie: V; value: number; support: SupportDetail } | null {
   const { membres, ...options } = groupe;
   const c = candidatsDuGroupe(membres, voies, options, cat)?.propose;
-  return c ? { actor: c.actor, voie: c.voie, value: c.soutenue, support: c.support ?? SANS_SOUTIEN } : null;
+  return c ? { id: c.actor.id, voie: c.voie, value: c.soutenue, support: c.support ?? SANS_SOUTIEN } : null;
+}
+
+/** Celui d'un camp qu'aucun humain ne tient qui jette le Test du groupe ; `undefined` si personne ne peut tenter.
+ *  LDB 12 l.189 ; #6651 */
+export function testeurDOffice(groupe: { membres: CampSansSiege } & OptionsDuGroupe, voies: Parameters<typeof testeurPrevu>[1], cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
+  const prevu = testeurPrevu(groupe, voies, cat);
+  return groupe.membres.find((c) => c.id === prevu?.id);
 }
 
 /** Les champs de la ligne d'un Test que la désignation remplace (`ligneReportee`, sa Difficulté, son Soutien, son outil) : chaque
@@ -1168,9 +1189,21 @@ export type LigneNommee = BandLigne & { test: SujetDuJet };
 export type BandPorteur = BandPorteurBase & (
   /** Ligne du jet — le porteur NOMME ce qu'il teste (`test`) ou pose sa valeur (`valeur`). Omise sur
    *  une rangée à jet, la porte REFUSE : elle jouerait sur une valeur de 0 (#1657 B3-3). */
-  | { actor: Combatant; monde?: never; ligne?: BandLigne }
-  | { monde: PorteurDuMonde; actor?: never; ligne: LigneMonde }
+  | { actor: Combatant; monde?: never; voies?: never; ligne?: BandLigne }
+  | { monde: PorteurDuMonde; actor?: never; voies?: never; ligne: LigneMonde }
+  | PorteurAVoies
 );
+
+/** Le porteur d'une rangée qui jette sur la voie de son Test que son joueur retient (réglage `voie` de `cascadeEnBande`), la
+ *  plus sûre présélectionnée ; `groupe` : qui l'aide, personne par défaut. LDB 12 l.195 ; EDOC 08 l.27 */
+export interface PorteurAVoies {
+  actor: Combatant;
+  monde?: never;
+  voies: readonly VoieDuTest[];
+  ligne?: Omit<LigneDuGroupe, 'difficulty'>;
+  groupe?: Omit<GroupeDuTest, 'membres' | 'impose'>;
+}
+
 interface BandPorteurBase {
   /** Difficulté de CETTE rangée, quand elle diverge de celle de la bande (allègement porté par un
    *  Talent du seul porteur). Absente : celle de la bande. */
@@ -1189,10 +1222,51 @@ interface BandPorteurBase {
   meta?: CascadeStepMeta;
 }
 
+/** La ligne d'une rangée à voies : le jet que la porte compose sur la voie proposée, et les voies que son porteur peut
+ *  retenir ; celui qui n'en peut tenter aucune naît refusé. LDB 09 l.30 ; LDB 12 l.195 */
+function ligneAVoies({ actor, voies, ligne = {}, groupe = { sansSoutien: true } }: PorteurAVoies, difficulty: Difficulty, cat: Catalogue) {
+  const [premiere] = voies;
+  if (!voies.some(({ test }) => peutTenter(actor, { ...test, contexte: ligne.contexte }, cat))) {
+    const propre = typeof premiere.difficulty === 'function' ? premiere.difficulty(actor) : premiere.difficulty ?? difficulty;
+    const teste = designeGaranti(premiere.test, actor.id);
+    return {
+      teste, difficulty: propre, ...contexteDuJet(ligne),
+      ...rollStep({ actor, test: { ...premiere.test, contexte: ligne.contexte }, difficulty: propre, refus: refusNePeutTenter(actor, teste) }, cat),
+    };
+  }
+  const jeu = garanti(candidatsDuTest({ ...groupe, membres: [actor], impose: actor }, voies, { ...ligne, difficulty }, cat), actor.id, 'jet de la rangée');
+  const { propose } = jeu;
+  return {
+    teste: garanti(propose.teste, actor.id, 'sujet de la rangée'), difficulty: propose.difficulty, ...contexteDuJet(ligne),
+    ...ligneReportee(propose), ...(propose.support ? { support: propose.support } : {}), ...(jeu.voies ? { voie: jeu.voie, voies: jeu.voies } : {}),
+  };
+}
+
+/** La rangée `rangee` sur la voie `voie` de son Test : le jet que la porte y compose remplace sa ligne, ce que son porteur a
+ *  pris avant son dé lui reste ; `null` : elle n'offre pas cette voie. LDB 12 l.195 */
+export function rangeeSurLaVoie(rangee: BatchParticipant, voie: IdDeVoie, porteur: (id: string) => Combatant | undefined): BatchParticipant | null {
+  const lue = rangee.voies?.[voie];
+  const jet = lue && composerLeJet(lue.candidats, lue.equipe, porteur);
+  if (!jet || 'refus' in jet) return null;
+  return avecLaLigneDe({ ...rangee, voie, teste: garanti(jet.teste, rangee.id, 'sujet de la voie') }, jet);
+}
+
 /** Monte la rangée d'un porteur — ligne par le monteur canonique (`rollStep`), Compétence dérivée du
  *  catalogue. `interactive` est posé par `surfaceRow`, jamais ici. */
-function bandRow(p: BandPorteur, difficulty: Difficulty, cat: Catalogue): BatchParticipant | undefined {
+export function rangeeDuPorteur(p: BandPorteur, difficulty: Difficulty, cat: Catalogue): BatchParticipant | undefined {
   const diff = p.difficulty ?? difficulty;
+  const propre = {
+    ...(p.essential ? { essential: true } : {}),
+    ...(p.cadreDuTest ? { cadreDuTest: p.cadreDuTest } : {}),
+    ...(p.enDefense ? { enDefense: p.enDefense } : {}),
+    ...(p.meta ? { meta: p.meta } : {}),
+  };
+  if (p.voies) {
+    return {
+      id: p.actor.id, result: null, interactive: true, ...ligneAVoies(p, diff, cat),
+      ...(p.label ? { label: p.label } : {}), ...(p.menace ? { menace: p.menace } : {}), ...propre,
+    };
+  }
   const test = p.ligne?.test;
   const teste = designeDuSujet(test);
   const id = p.monde === undefined ? p.actor.id : WORLD_STEP_OWNER;
@@ -1209,10 +1283,7 @@ function bandRow(p: BandPorteur, difficulty: Difficulty, cat: Catalogue): BatchP
     ...(label ? { label } : {}),
     ...(menace ? { menace } : {}),
     teste,
-    ...(p.essential ? { essential: true } : {}),
-    ...(p.cadreDuTest ? { cadreDuTest: p.cadreDuTest } : {}),
-    ...(p.enDefense ? { enDefense: p.enDefense } : {}),
-    ...(p.meta ? { meta: p.meta } : {}),
+    ...propre,
   };
 }
 
@@ -1262,7 +1333,7 @@ function rowSurfacee(get: Get, r: Omit<BatchParticipant, 'interactive'>, cle: st
 export function buildBand(get: Get, spec: BandRowsSpec): BuiltCascadeStep | undefined {
   const { catalogue: cat } = get();
   const rows = spec.porteurs
-    ? spec.porteurs.flatMap((p) => { const row = bandRow(p, spec.difficulty, cat); return row ? [surfaceRow(get, row.id, row, spec)] : []; })
+    ? spec.porteurs.flatMap((p) => { const row = rangeeDuPorteur(p, spec.difficulty, cat); return row ? [surfaceRow(get, row.id, row, spec)] : []; })
     : (spec.rows ?? []).flatMap((r) => rowSurfacee(get, r, spec.id, spec) ?? []);
   return bandStep(spec, rows);
 }
@@ -1477,6 +1548,8 @@ interface MonoBase extends Pick<CascadeStep, 'annulable' | 'decideur' | 'aLaMain
   contexte?: ContexteDeTest;
   /** Le Domaine du Sort lancé ou focalisé (`CascadeStepCore.domaine`). */
   domaine?: string;
+  /** Ce Sort est d'un Domaine du Chaos (`CascadeStepCore.chaosMagic`). */
+  chaosMagic?: true;
   /** Le DR exigé du Test (`CascadeStepCore.requireSL`). */
   requireSL?: number;
   /** Le cadre du Test (`RollParticipant.cadreDuTest`). */
@@ -2273,4 +2346,4 @@ export const jeterAuDe = (cat: Catalogue): Jeteur => (jet, cible) => jeterLeD100
 
 /** Le jet posé `t` rejeté pour `jet`, sur la même cible. LDB 12 l.40 */
 export const rejeter = (jet: JetDeTest, t: JetPose & Pick<TestResult, 'base'>, cat: Catalogue): TestResult =>
-  relancer(() => jeterLeTest(jet, cibleDe({ ...t, drDAvantage: undefined }), battleRng(), t.base, undefined, cat));
+  relancer(() => jeterLeTest(jet, cibleDe(t), battleRng(), t.base, undefined, cat));

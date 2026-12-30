@@ -42,6 +42,7 @@ import {
   cadre,
   esc,
   jauge,
+  apercuDe,
   moinsPlus,
   onglets as ongletsDuKit,
   outil,
@@ -76,6 +77,7 @@ const MOTS = {
   enjeu: 'Ce que le Test décide',
   cible: 'Cible',
   attaque: 'Attaque',
+  cases: (reste: number, sur: number) => `${reste} / ${sur} cases`,
   aLancer: 'à lancer',
   aVenir: 'à venir',
   garnir: 'Choisir ce que porte cette case',
@@ -258,11 +260,11 @@ function valeursDeLActif(actif: Entite, rapides: boolean, adverse: boolean, d: D
   const rang = jetons.length ? rangDePas({ pleins, total: jetons.length }) : '';
   const charge = actif.charge;
   const mouvement = (dessous: boolean) => (charge ? mesure(charge.libelle, charge.courant, charge.max, 'or')
-    : regle({ libelle: esc(pas?.nom ?? ''), valeur: jetons.length ? `${pleins} / ${jetons.length}` : esc(reste ? `${reste.texte}` : ''), variante: 'mesure', format: 'nombre', ...(dessous ? { dessous: rang } : {}) }));
+    : regle({ libelle: esc(pas?.nom ?? ''), valeur: jetons.length ? MOTS.cases(pleins, jetons.length) : esc(reste ? `${reste.texte}` : ''), variante: 'mesure', format: 'nombre', ...(dessous ? { dessous: rang } : {}) }));
   const puce = (id: string) => actif.elements.find((e): e is Puce => e.type === 'puce' && e.id === id);
   const action = puce('action'), avantage = puce('avantage');
   const jetonDeLAction = action ? `<div class="jeton"${action.ton === 'reussite' ? '' : ' data-jouee'}>${sceau(d.icone(DESSINS_DU_CHROME.action))}<div class="v"><span class="rubrique">${esc(action.libelle)}</span> <em>${esc(action.valeur ?? '')}</em></div></div>` : '';
-  const jetonDeLAvantage = avantage ? `<div class="jeton avantage"${avantage.valeur === '0' ? ' data-vide' : ''}><div class="chiffre">${esc(avantage.valeur ?? '')}</div><div class="v"><span class="rubrique">${esc(avantage.libelle)}</span></div></div>` : '';
+  const jetonDeLAvantage = avantage ? `<div class="jeton avantage"${apercuDe(avantage.apercu)}${avantage.valeur === '0' ? ' data-vide' : ''}><div class="chiffre">${esc(avantage.valeur ?? '')}</div><div class="v"><span class="rubrique">${esc(avantage.libelle)}</span></div></div>` : '';
   const resolve = actif.reserves?.filter((p) => p.id === 'reserve/resolve') ?? [];
   const determination = resolve.length ? reserves(jetonsDesReserves(resolve, d)) : '';
   const puces = actif.elements.filter((e): e is Puce => e.type === 'puce' && e.id.startsWith('etat/'));
@@ -401,7 +403,7 @@ export function tourDeCombat(z: Partial<ZonesDeLEcran & ZonesDeLaSuite>, d: Dess
 }
 
 /** Un réglage d'un jet du flux `flux`, par l'id de son geste (`jetRegler@<flux>#<réglage>`). */
-const REGLAGE = (flux: 'attaque' | 'cascade' | 'defense' | 'incantation') => (reglage: string) => `jetRegler@${flux}#${reglage}`;
+const REGLAGE = (flux: 'attaque' | 'cascade' | 'cascadeEnBande' | 'defense' | 'incantation') => (reglage: string) => `jetRegler@${flux}#${reglage}`;
 /** Les ids des réglages `reglages` d'une attaque ou d'une incantation, qu'une maquette (`flux`) ou la partie (`cascade`) les pose. */
 const reglagesDuJet = (flux: 'attaque' | 'incantation') => (...reglages: string[]) => reglages.flatMap((r) => [REGLAGE(flux)(r), REGLAGE('cascade')(r)]);
 const reglagesDAttaque = reglagesDuJet('attaque');
@@ -449,7 +451,7 @@ export const FENETRE_DE_COMBAT = {
         cartes: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('reaction'), REGLAGE('cascade')('reaction')] },
         cartesAuSurvol: { zone: 'fenetre.reglages', ids: [REGLAGE('cascade')('chanson')] },
         equipage: { zone: 'fenetre.reglages', ids: [REGLAGE('cascade')('virage'), REGLAGE('cascade')('distance'), REGLAGE('cascade')('munition')] },
-        reglages: { zone: 'fenetre.reglages', ids: [...reglagesDAttaque('arme', 'atoutOptionnel'), REGLAGE('cascade')('voie')] },
+        reglages: { zone: 'fenetre.reglages', ids: [...reglagesDAttaque('arme', 'atoutOptionnel'), REGLAGE('cascade')('voie'), `${REGLAGE('cascadeEnBande')('voie')}/`, REGLAGE('cascade')('effort')] },
         testeurs: { zone: 'fenetre.reglages', ids: [REGLAGE('cascade')('participants')] },
         parade: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('armeDeParade'), REGLAGE('cascade')('armeDeParade')] },
         reponse: { zone: 'fenetre.reglages', ids: [REGLAGE_DE_DEFENSE('porteBouclier'), REGLAGE('cascade')('porteBouclier'), REGLAGE_DE_DEFENSE('riposte'), REGLAGE('cascade')('riposte')] },
@@ -661,7 +663,7 @@ const nomEtSuite = (dit: string): string => dit.replace(/ : .*/, (suite) => `<sp
 
 /** Une bande de Tests au large : son nom et ce qui la joue (`sous`), une case par lanceur (une entité : son jet, sa fiche au
  *  clic), celui qui joue (`alerte`) en lumière : son portrait ou, sans visage, son nom, son seuil, ses DR ou ce qu'il attend, ce que joue son Test (`objet`, sinon son poste et lui) quand la bande en mêle plusieurs ; qui, son poste, son
- *  Test et son dé au survol. Sous elles, ce que ses lignes disent et ce que décide chaque issue (`enjeu/<k>`). */
+ *  Test et son dé au survol. Sous elles, les choix qui s'y font, ce que ses lignes disent et ce que décide chaque issue (`enjeu/<k>`). */
 const bande = (e: Entite, d: DessinsDeLHote): string => {
   const sous = e.elements.find((x) => x.type === 'ligne' && x.id === 'sous');
   const jetDe = (l: Element) => (l.type === 'entite' ? l.elements.find((x) => x.type === 'jet') : undefined);
@@ -680,7 +682,7 @@ const bande = (e: Entite, d: DessinsDeLHote): string => {
   });
   const lignes = e.elements.map((x) => (x.type === 'ligne' && x !== sous ? regle({ libelle: esc(x.texte), valeur: '', variante: 'tabulaire' })
     : x.type === 'puce' ? regle({ libelle: esc(x.libelle), valeur: esc(x.valeur ?? ''), variante: 'tabulaire' }) : ''));
-  return `<div id="verdict" class="tests"><div class="tete">${titreDuPanneau({ texte: esc(e.nom) })}${sous?.type === 'ligne' ? sousTitre({ texte: esc(sous.texte) }) : ''}</div>${defile(`<div class="lanceurs${divers ? ' divers' : ''}">${cases.join('')}</div><table>${lignes.join('')}</table>`)}</div>`;
+  return `<div id="verdict" class="tests"><div class="tete">${titreDuPanneau({ texte: esc(e.nom) })}${sous?.type === 'ligne' ? sousTitre({ texte: esc(sous.texte) }) : ''}</div>${defile(`<div class="lanceurs${divers ? ' divers' : ''}">${cases.join('')}</div>${e.elements.map((x) => (x.type === 'choix' ? optionsDuChoix()(x) : '')).join('')}<table>${lignes.join('')}</table>`)}</div>`;
 };
 
 /** Les autres rôles d'un Test d'équipage, chacun lancé à son tour : la règle qui les additionne en rubrique, puis

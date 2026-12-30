@@ -1,7 +1,7 @@
 /**
  * L'achat chez le marchand à la Taille de qui le reçoit : le devis chiffre la version du premier destinataire, la
  * répartition règle l'écart de prix quand la version change avec le destinataire, et l'objet naît à la Taille de qui le
- * reçoit. ADE II 02 l.751 ; CRB 087 l.56 ; arbitrage #4091 (2026-12-20)
+ * reçoit. ADE II 02 l.748 ; CRB 087 l.56 ; arbitrage #4091 (2026-12-20)
  */
 import { describe, expect, it } from 'vitest';
 import { bibliothequeDe, composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -55,7 +55,7 @@ function payer(party: ReturnType<typeof heros>[]): { banc: Banc; uid: string } {
   return { banc, uid: banc.getState().merchant!.pendingDistribution![0].uid };
 }
 
-describe('achat à la Taille de qui le reçoit (ADE II 02 l.751)', () => {
+describe('achat à la Taille de qui le reçoit (ADE II 02 l.748)', () => {
   it('le devis chiffre la version du premier destinataire : l’ogre paie le double, et l’objet naît à sa Taille', () => {
     const { banc } = payer([heros('ogre', 'grande', 1000), heros('humain', 'moyenne', 1000)]);
     expect(2000 - bourse(banc, 'ogre') - bourse(banc, 'humain')).toBe(2 * PRIX);

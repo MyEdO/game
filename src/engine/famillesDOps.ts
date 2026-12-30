@@ -1,6 +1,7 @@
 /** Les familles d'ops, par ce qui les joue : le navire, le monde, l'intermède, le combat. */
 
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+import { ARG_TEMPLATE } from './indiceDeLInstance';
 
 
 /** Les ops de NAVIRE : résolues sur la seule cible `navire` d'une feuille de scène (`noyau/navireOps.ts`), inertes
@@ -11,7 +12,7 @@ export type NomDOpDuNavire = (typeof OPS_DU_NAVIRE)[number];
 export type OpDuNavire = Extract<GameOp, { op: NomDOpDuNavire }>;
 export const estNomDOpDuNavire = (op: string): boolean => (OPS_DU_NAVIRE as readonly string[]).includes(op);
 /** L'op de MÉTÉO : sur la cible `navire` d'une feuille de scène, le temps qu'il fait au navire (`noyau/navireOps.ts`) ; ailleurs,
- *  le ciel du lieu (`OpsCtx.onMeteo`). MDG 15 l.153 ; TOS 28 l.164 */
+ *  le ciel du lieu (`OpsCtx.onMeteo`). MDG 15 l.152 ; TOS 28 l.164 */
 export const estNomDeMeteo = (op: string): op is 'meteoImposee' => op === 'meteoImposee';
 /** Les ops qu'`appliquerAuNavire` (`noyau/navireOps.ts`) résout sur le navire : celles de NAVIRE, la météo, et l'op `jauge` d'une
  *  jauge que tient un navire, celle d'un personnage étant jouée par `applyOps`. */
@@ -38,7 +39,7 @@ export function opsJoueesEnPlace(ops: readonly OpParcourue[], chemin: readonly (
 
 /** Une table à rangées en ligne qui joue en place une op résolue À BORD (`estNomDOpABord`, `opsJoueesEnPlace`) : `appliquerAuNavire`
  *  (`noyau/navireOps.ts`) la tire à la portée du navire, où ses ops se résolvent et où le `delayed` de ses rangées se
- *  programme ; `applyOps` laisserait les unes et l'autre inertes. MDG 15 l.165, l.257 ; #5663 #5676 */
+ *  programme ; `applyOps` laisserait les unes et l'autre inertes. MDG 15 l.164, l.256 ; #5663 #5676 */
 export const estTableDuNavire = <O extends OpParcourue>(o: O): o is O & { op: 'rollTable' } =>
   o.op === 'rollTable' && o.entries !== undefined && opsJoueesEnPlace([o]).some(({ o: jouee }) => estNomDOpABord(jouee.op));
 
@@ -127,8 +128,8 @@ export type OpDeLaTenue = Extract<GameOp, { op: (typeof OPS_DE_LA_TENUE)[number]
 export const estOpDeLaTenue = (o: GameOp): o is OpDeLaTenue => (OPS_DE_LA_TENUE as readonly string[]).includes(o.op);
 /** L'op du DÉPLACEMENT : jouée sur la position de la compagnie du groupe (`noyau/lieuFlow.ts`), inerte dans `applyOps`.
  *  #5474 */
-export type OpDeDeplacement = Extract<GameOp, { op: 'deplacerCompagnie' }>;
-export const estOpDeDeplacement = (o: GameOp): o is OpDeDeplacement => o.op === 'deplacerCompagnie';
+export type OpDeDeplacement = Extract<GameOp, { op: 'deplacerCompagnie' }> & { vers: object | null };
+export const estOpDeDeplacement = (o: GameOp): o is OpDeDeplacement => o.op === 'deplacerCompagnie' && o.vers !== ARG_TEMPLATE;
 /** Les ops de l'ENTREPRISE : jouées sur l'Entreprise de chaque héros visé (`entrepriseDuHeros`, `noyau/opsDuMonde.ts`),
  *  inertes dans `applyOps`. ADE3 07 l.27-29 ; ADE3 09 */
 const OPS_DE_L_ENTREPRISE = [
@@ -179,9 +180,9 @@ export type NomDOpDesHerosVises = (typeof OPS_DES_HEROS_VISES)[number];
 export const estNomDOpDesHerosVises = (op: string): boolean => (OPS_DES_HEROS_VISES as readonly string[]).includes(op);
 export const seJoueSurLesHerosVises = (o: GameOp): boolean => estNomDOpDesHerosVises(o.op);
 /** Les ops du TRAJET en cours jouées une fois pour le groupe : la Météo du prochain jet, le nombre d'Étapes, les vivres gâtés,
- *  l'Activité de voyage supplémentaire, l'embuscade de la route, la poursuite, l'Intégrité du lieu, le péril du bateau, le jour de retard et la monture en fuite, retrouvée ou
+ *  l'Activité de voyage supplémentaire, l'embuscade de la route, la poursuite, l'Intégrité du lieu, le péril du bateau, le jour de retard, la bête malade, le Test étendu de chacun et la monture en fuite, retrouvée ou
  *  perdue. EDOC 08 l.27, l.195, l.227, l.230, l.233 ; LDB 51 l.215 ; Lustria 83 l.119 ; LSS 35 l.65, l.77 ; SYL 09 l.137-139 */
-const OPS_DU_TRAJET_DU_GROUPE = ['meteoDuProchainJet', 'etapes', 'vivresGates', 'activiteDeVoyageSupplementaire', 'embuscadeDeRoute', 'poursuiteDeRoute', 'perilDuLieu', 'perilDuBateau', 'jourDeRetard', 'montureEnFuite', 'montureRetrouvee', 'monturePerdue'] as const satisfies readonly GameOp['op'][];
+const OPS_DU_TRAJET_DU_GROUPE = ['meteoDuProchainJet', 'etapes', 'vivresGates', 'activiteDeVoyageSupplementaire', 'embuscadeDeRoute', 'poursuiteDeRoute', 'perilDuLieu', 'perilDuBateau', 'jourDeRetard', 'montureEnFuite', 'maladieDeBete', 'testEtenduDeChacun', 'montureRetrouvee', 'monturePerdue'] as const satisfies readonly GameOp['op'][];
 /** Les ops du TRAJET en cours, jouées sans référent par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`), qui
  *  déclare le refus et le geste de chacune. */
 const OPS_DU_TRAJET = [...OPS_DU_TRAJET_DU_GROUPE, ...OPS_DU_TRAJET_DES_HEROS] as const satisfies readonly GameOp['op'][];
@@ -252,7 +253,7 @@ export type NomDOpDuWalkerDeCombat = (typeof OPS_DU_WALKER_DE_COMBAT)[number];
 export const estNomDOpDuWalkerDeCombat = (op: string): boolean => (OPS_DU_WALKER_DE_COMBAT as readonly string[]).includes(op);
 /** `oups` : tirée par `onOups` (`crochetDeLOups`), sur le jet manqué de l'auteur. HEPG 30 l.17 */
 export const estNomDOups = (op: string): boolean => op === 'oups';
-/** `push` : jouée par `onPoussee` (`crochetDePoussee`) sur la grille du combat, sans effet hors d'elle. #5698 */
+/** `push` : jouée par `onPoussee` (`crochetDePoussee`) sur la grille du combat ou de la scène. #5698 */
 export const estNomDePoussee = (op: string): boolean => op === 'push';
 /** `teleport` : mise en file par `onTeleportation` (`crochetDeTeleportation`), sa case d'arrivée choisie au mode
  *  `teleportation` du tour en cours, que le début d'un tour referme (`etatDeTourNeuf`). #5698 */

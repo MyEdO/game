@@ -22,6 +22,7 @@ import { encombrementPorte, totalEncumbrance } from './charge';
 import { recomputeLoadout } from './armesDuPorteur';
 import { armuresSansLeurDoublure } from './port';
 import { recevoirLObjet } from './reception';
+import { matiereDuGroupe } from '../../data/schemas/catalogue/objets';
 
 /** La part qui reste au lot `i`, son unité entamée comptée à ses doses restantes (`TrappingData.doses`). HEPG 09 l.152 */
 export function partRestante(i: Pick<ItemInstance, 'trappingId' | 'dosesPrises' | 'qty'>, cat: Catalogue): number {
@@ -31,7 +32,7 @@ export function partRestante(i: Pick<ItemInstance, 'trappingId' | 'dosesPrises' 
 
 /** Le prix listé de l'objet `i` en sous de cuivre, pour son lot : son prix d'instance (`valeurDInstance`), sinon le prix de
  *  sa fiche `t` sous sa Fabrication et à sa Taille (`prixDeLaFiche`, `facteurDePrixDeLObjet`) et celui de ses matières ; 0 sans prix. LDB 60 l.11,
- *  l.42 ; ADE II 02 l.751 ; CRB 087 l.56 */
+ *  l.42 ; ADE II 02 l.748 ; CRB 087 l.56 */
 export function prixListeDeLObjet(i: Pick<ItemInstance, 'valeurDeMarche' | 'recolte' | 'qualities' | 'trappingId' | 'sizeFor' | 'spec' | 'dosesPrises' | 'qty'> & { enc?: number }, t: Pick<TrappingData, 'price' | 'specsSource'> | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   const propre = valeurDInstance(i, cat);
   if (propre) return toBrass(propre);
@@ -75,8 +76,8 @@ export const valeurDeLObjet = (i: ItemInstance, cat: Catalogue): number => {
   return (prixListeDeLObjet(i, fiche, cat) / unitesDuLot(fiche)) * unitesDeLObjet(i);
 };
 
-/** Les uids des objets de `c` que nul ne perçoit : ceux des ops `inapercu` d'un effet qu'il porte, ou d'un `tantQue` tenu. LDB 42 l.203 ; VDM 08 l.534 */
-const objetsInapercus = (c: Combatant): Set<string> => new Set(passifsPosesSur(c).flatMap((o) => (o.op === 'inapercu' && o.objet !== undefined ? [o.objet] : [])));
+/** Les uids des objets de `c`, et les ids des décors, que nul ne perçoit : ceux des ops `inapercu` d'un effet qu'il porte, ou d'un `tantQue` tenu. LDB 42 l.203 ; VDM 08 l.534 */
+export const objetsInapercus = (c: Combatant): Set<string> => new Set(passifsPosesSur(c).flatMap((o) => (o.op === 'inapercu' && o.objet !== undefined ? [o.objet] : [])));
 
 /** L'objet `i` a-t-il un prix ? Faux pour celui qui porte la monnaie de son porteur (`money`). CRB 047 l.69 */
 const aUnPrix = (i: ItemInstance, cat: Catalogue): boolean => !i.destroyed && i.money === undefined && !refusDOter(i, cat) && valeurDeLObjet(i, cat) > 0;
@@ -112,13 +113,18 @@ export const objetsAPerdre = (c: Combatant, o: { magiques?: true; gardes?: true;
   return valeurMin === undefined ? aPrix : aPrix.filter((i) => !i.equipped && valeurDeLObjet(i, cat) >= valeurMin);
 };
 
-/** L'objet le plus précieux de `c` parmi `parmi`, ceux qui ont un prix par défaut (le premier à valeur égale), ou `undefined`. LDB 22 l.107 */
+/** L'objet est-il en métal : sa fiche, sinon la matière de son Groupe d'armure ? */
+export const enMetal = (i: ItemInstance, cat: Catalogue): boolean => (entreeDe('trappings', i.trappingId, cat)?.matiere ?? matiereDuGroupe(i.subType, cat)) === 'metal';
+
+/** L'objet le plus précieux de `c` parmi `parmi`, ceux qui ont un prix par défaut (le premier à valeur égale), ou `undefined` : une pile compte pour
+ *  un seul de ses achats, dix jours de vivres pour un jour. LDB 22 l.107 ; Lustria 83 l.116 ; MyEdO/game#7967 */
 export function objetLePlusPrecieux(c: Combatant, cat: Catalogue = catalogueDuProcessus(), parmi: readonly ItemInstance[] = objetsAPrix(c, cat)): ItemInstance | undefined {
-  return parmi.reduce<ItemInstance | undefined>((m, i) => (!m || valeurDeLObjet(i, cat) > valeurDeLObjet(m, cat) ? i : m), undefined);
+  const valeur = (i: ItemInstance) => Math.min(valeurDeLObjet(i, cat), prixListeDeLObjet(i, entreeDe('trappings', i.trappingId, cat), cat));
+  return parmi.reduce<ItemInstance | undefined>((m, i) => (!m || valeur(i) > valeur(m) ? i : m), undefined);
 }
 
 /** L'objet est-il une ration de voyage : capacité `isRations` de l'objet, non gatée sur le port, lue par id au catalogue, que rien n'a
- *  gâtée ni épicée ; altérée, elle ne se mange que d'elle-même (`usageDeLObjet`). LDB 66 l.20 ; RM 48 l.179 ; VDM 10 l.465 */
+ *  gâtée ni épicée ; altérée, elle ne se mange que d'elle-même (`usageDeLObjet`). LDB 66 l.20 ; RM 48 l.179 ; VDM 10 l.464 */
 export const isRation = (it: Pick<ItemInstance, 'capabilities' | 'horsDuMonde' | 'etat'>, cat: Catalogue = catalogueDuProcessus()): boolean =>
   itemCapability(it, 'isRations') && !(it.etat && entreeDe('etatsDObjet', it.etat.id, cat)?.repas);
 
@@ -152,7 +158,7 @@ export const partagerLeLot = (items: readonly ItemInstance[], uid: string, n: nu
 
 /** Maintient à jamais des pièces récoltées de `c` encore intactes (`estIntacte`), les plus précieuses d'abord, jusqu'à ce
  *  qu'il en garde `enc` unités ainsi ; un lot qui les dépasse se partage. Rend les unités nouvellement maintenues ; leur état suit
- *  (`synchroniserLesPiecesRecoltees`). ZI 13 l.408 */
+ *  (`synchroniserLesPiecesRecoltees`). ZI 13 l.406 */
 export function maintenirLesPieces(c: Combatant, enc: number, idNeuf: FabriqueDId, cat: Catalogue): number {
   const parUnite = (i: ItemInstance): number => (i.valeurDeMarche ? toBrass(i.valeurDeMarche) / unitesDeLObjet(i) : 0);
   const libre = enc - (c.items ?? []).filter((i) => i.recolte?.maintenue).reduce((n, i) => n + unitesDeLObjet(i), 0);

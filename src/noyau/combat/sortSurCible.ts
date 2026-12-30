@@ -101,7 +101,7 @@ import { emitCombatEvent } from '../combatEvents';
 
 
 /** Le crochet d'une op `wounds` à `projectile` : le Sort qui joue l'op touche `cible` d'un Projectile magique, de son lanceur et au DR
- *  du lancer, par la même touche qu'au lancer (`appliquerToucheDeProjectile`). LDB 46 l.101 ; VDM 10 l.518 */
+ *  du lancer, par la même touche qu'au lancer (`appliquerToucheDeProjectile`). LDB 46 l.101 ; VDM 10 l.517 */
 export const crochetDuProjectile = (get: Get, set: SetFn): Required<Pick<OpsCtx, 'onProjectile'>> => ({
   onProjectile: (cible, op, { degats, lieu }, ctx, sortie) => {
     const cat = get().catalogue;
@@ -191,7 +191,7 @@ export function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDePr
       ouvrirSauvegarde: (seuils) => { pousserSauvegarde(set, cible.id, seuils, { mode: 'projectile', touche: ch }); },
       ouvrirAbsorption: (absorption) => { pousserAbsorption(set, cible.id, absorption, { mode: 'projectile', touche: ch }); },
       ouvrirLeDestin: () => {
-        ouvrirLaFenetreDuDestin(get, set, { heroId: cible.id, source: 'avantLesDegats', suite: { mode: 'projectile', touche: ch }, cause: { genre: 'coup', assaillantId: caster.id, source: sourceDuLancer(caster.id, spell, mres.sl) } });
+        ouvrirLaFenetreDuDestin(get, set, { heroId: cible.id, source: 'avantLesDegats', touche: { mode: 'projectile', touche: ch }, cause: { genre: 'coup', assaillantId: caster.id, source: sourceDuLancer(caster.id, spell, mres.sl) } });
       },
     });
     if (apresModifiers.suspendu) return { issue: 'suspendue-sauvegarde', lignes, blessures: 0 }; // suspendu AVANT toute mutation : cette cible reprendra par l'applier
@@ -290,7 +290,7 @@ export function appliquerLeSortSurCible(get: Get, set: SetFn, caster: Combatant,
   if (!cible.dead && sortAttaqueSaCible(spell, get().catalogue)) {
     const destin = destinAvantLesDegats(cible, s.destin, get().catalogue);
     if (destin === 'offert') {
-      ouvrirLaFenetreDuDestin(get, set, { heroId: cible.id, source: 'avantLesDegats', suite: { mode: 'sort', sort: s }, cause: { genre: 'coup', assaillantId: caster.id, source: sourceDuLancer(caster.id, spell, s.sl) } });
+      ouvrirLaFenetreDuDestin(get, set, { heroId: cible.id, source: 'avantLesDegats', touche: { mode: 'sort', sort: s }, cause: { genre: 'coup', assaillantId: caster.id, source: sourceDuLancer(caster.id, spell, s.sl) } });
       return [];
     }
     if (destin === 'nie') return [{ sorte: 'coup', issue: issueNiee(caster, cible, { id: spell.id }) }];
@@ -385,7 +385,7 @@ export function appliquerLeLancerSurCible(
 
 /** Ce que le lancer `lancer` fait à ceux de `couverts` qu'il vise (`viseParLeSort`), qu'un vortex balaie en un déplacement ou qu'un groupe désigné couvre : les Dégâts et
  *  les effets du Sort, et avec eux ceux du cœur du vortex à celles de `coeur` ; ce que touche le seul cœur n’en subit que les
- *  effets. LDB 47 l.28 ; VDM 02 l.79 ; VDM 07 l.465 ; VDM 09 l.301-303 */
+ *  effets. LDB 47 l.28 ; VDM 02 l.79 ; VDM 07 l.465 ; VDM 09 l.300-302 */
 export function toucherLesCouverts(get: Get, set: SetFn, caster: Combatant, lancer: LancerDuSort, couverts: readonly Combatant[], coeur?: { effets: Flow; cibles: readonly Combatant[] }): EntreeDuJournal[] {
   const { spell } = lancer;
   const cat = get().catalogue;

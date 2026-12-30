@@ -153,6 +153,11 @@ const VERROU_SUJET_SPEC = [
   `:matches(TSTypeLiteral, TSInterfaceBody):has(> ${CHAMP_SKILL}):has(> ${CHAMP_SPEC})`,
 ].map((selector) => ({ selector, message: MSG_SUJET_SPEC }));
 
+const VERROU_CIBLE_TUE = [{
+  selector: 'CallExpression[callee.name=/^refLabel/][arguments.0.type="MemberExpression"][arguments.0.property.name="category"]',
+  message: 'Cible du Codex nommée brute (#7305) : une `CodexTarget` peut être tue au groupe ; son nom se lit par `libelleDeLaCible`, sa fiche par `cibleEnVue`.',
+}];
+
 const PROPRIETAIRE_DATALIST = 'src/ui/compendium/refField/**';
 const MSG_DATALIST = 'Datalist (#286, #2724) : le motif `<input list>`/`<datalist>` appartient à `RefField` (`src/ui/compendium/refField/`) — composer `RefField` (modes `freeText`, `vocab`) ou sa saisie libre à suggestions `SaisieSuggeree`.';
 const VERROU_DATALIST = [
@@ -281,7 +286,7 @@ const VERROU_RESOLVEUR_PAR_LIBELLE = [
   ...cles('key', NOMS_RESOLVEURS_PAR_LIBELLE).map((c) => `ObjectPattern > Property${c}`),
 ].map((selector) => ({ selector, message: MSG_RESOLVEUR_PAR_LIBELLE }));
 const MSG_ECHAP_IMPORT = 'Échap (#1476, #2724) : `CODE_ECHAP` ne s’importe que sous `src/state/clavier` et `src/ui/clavier` — une surface qui se ferme à Échap s’empile (`useDismissLayer`/`useModalA11y`) et la porte de la pile la congédie ; le remap d’un raccourci passe par `useRemapDeTouche`.';
-const MSG_PORTE_DU_GROUPE = 'Porte du Test de groupe (#6561) : `candidatsDuGroupe` ne s’importe que dans `src/noyau/rollSeam.ts` — qui jette un Test du groupe se désigne par `candidatsDuTest` (le régime de groupe de `monoStep`), ou se prend par `testeurDOffice` et sa raison.';
+const MSG_PORTE_DU_GROUPE = 'Porte du Test de groupe (#6561) : `candidatsDuGroupe` ne s’importe que dans `src/noyau/rollSeam.ts` — qui jette un Test du groupe se désigne par `candidatsDuTest` (le régime de groupe de `monoStep`), ou, pour un camp sans siège (`campSansSiege`), se prend par `testeurDOffice` ; une prévision passe par `testeurPrevu`.';
 // #1474
 const MSG_PORTE_DU_JET = 'Porte des dés (#1474) : un dé se tire, et une cible se compose, dans les seuls fichiers de `PORTE_DU_JET`. Un flux DÉCLARE son jet (`openRoll`, `monoStep`, `bandStep`, `tableStep`, `dieStep`) ou le confie à `src/noyau/testSansFenetre.ts`.';
 const PORTE_DU_JET = ['rollSeam', 'testSansFenetre', 'cascade', 'fluxDeJet/depenses', 'etalLotFlow', 'combat/triggeredTest', 'generateur', 'battleRng', 'proprietaireDuJeu', 'ligneDeJet', 'index'].map((nom) => `src/noyau/${nom}.ts`);
@@ -626,6 +631,12 @@ const BLOCS_LINT = [
     // #3012
     files: ['src/**'],
     rules: { 'murs/sujet-char': ['error', ...VERROU_SUJET_CHAR], 'murs/sujet-spec': ['error', ...VERROU_SUJET_SPEC] },
+  },
+  {
+    // #7305
+    files: ['src/**', 'projets/**', 'hotes/**'],
+    excludeFiles: ['src/data/schemas/catalogue/libelles.ts', '**/*.test.*'],
+    rules: { 'murs/cible-tue': ['error', ...VERROU_CIBLE_TUE] },
   },
   {
     // #286, #2724

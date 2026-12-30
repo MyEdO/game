@@ -71,7 +71,7 @@ export interface HungerState {
   coveredDay?: true | { repas: RepasDuJour };
   /** Journées de suite couvertes par des en-cas. TAV 16 l.89 */
   enCas?: number;
-  /** Les portions mangées du jour (`mangerUnePortion`). ADE II 02 l.751 */
+  /** Les portions mangées du jour (`mangerUnePortion`). ADE II 02 l.748 */
   portions?: ('repas' | 'enCas')[];
 }
 
@@ -87,7 +87,7 @@ export interface ThirstState {
   joursAvantMort?: number;
 }
 
-/** Les facteurs de consommation des Traits de `c` se multiplient. ADE II 02 l.751 */
+/** Les facteurs de consommation des Traits de `c` se multiplient. ADE II 02 l.748 */
 export function traitConsumptionFactor(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return [...new Set((c.traits ?? []).map((t) => t.id))].reduce((f, id) => f * (entreeDe('traits', id, cat)?.capabilities?.consumptionFactor ?? 1), 1);
 }
@@ -98,7 +98,7 @@ const facteursDesQualites = (c: Combatant, cat: Catalogue): Map<string, number> 
   new Map((c.items ?? []).flatMap((it) => qualitesQuiServent(c, it, cat).flatMap(({ id, caps }) => (caps?.consumptionFactor ? [[id, caps.consumptionFactor] as const] : []))));
 
 /** Les parts d'un jour de `c`, en rations : `due`, tous les facteurs de consommation multipliés ; `normale`, ceux de ses
- *  Traits seuls, qui le nourrit. ADE II 04 l.164 ; ADE II 02 l.751 */
+ *  Traits seuls, qui le nourrit. ADE II 04 l.164 ; ADE II 02 l.748 */
 function partsDuJour(c: Combatant, facteurs: ReadonlyMap<string, number>, cat: Catalogue): { due: number; normale: number } {
   const normale = traitConsumptionFactor(c, cat);
   return { due: [...facteurs.values()].reduce((n, f) => n * f, normale), normale };
@@ -123,7 +123,7 @@ export function rationCount(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   return (c.items ?? []).filter((i) => isRation(i, cat)).reduce((n, i) => n + unitesDeLObjet(i), 0);
 }
 
-/** Donne `n` rations, une par une, au membre de `membres` qui en porte le moins (le premier à égalité), sans plafond
+/** Donne `n` rations glanées (`ItemInstance.sauvage`), une par une, au membre de `membres` qui en porte le moins (le premier à égalité), sans plafond
  *  par membre ; rend le fait de possession de chaque receveur, avec ses unités de rations, dans l'ordre du premier don,
  *  sous `source`, ce qui les donne. Mute les sacs. LDB 09 l.554, l.558-560 */
 export function donnerLesRations(membres: readonly Combatant[], n: number, idNeuf: FabriqueDId, cat: Catalogue, source: SourceDuFait): Applique {
@@ -131,6 +131,7 @@ export function donnerLesRations(membres: readonly Combatant[], n: number, idNeu
   for (let i = 0; i < n && membres.length; i++) {
     const h = membres.reduce((moins, m) => (rationCount(m, cat) < rationCount(moins, cat) ? m : moins));
     const ration = itemFromGive({ trappingId: 'ration' }, idNeuf, undefined, undefined, contexteDeNaissanceDObjet(h, cat), cat);
+    ration.sauvage = true;
     recevoirLObjet(h, ration, cat);
     recues.set(h, [...(recues.get(h) ?? []), ration]);
   }
@@ -165,7 +166,7 @@ function rassasier(c: Combatant, couverte: Pick<HungerState, 'coveredDay' | 'por
 
 /** `c` mange une portion, repas ou en-cas (`enCas`), jugée non sans objet (`opSansObjet`). La journée se couvre à la
  *  dernière des portions normales (`partsDuJour`) : par un repas si toutes en sont, sinon par des en-cas. Au repas, il
- *  mange encore jusqu'à la part due (`feedFromMeal`). Mute `c`. TAV 16 l.89 ; ADE II 02 l.751 ; ADE II 04 l.164 */
+ *  mange encore jusqu'à la part due (`feedFromMeal`). Mute `c`. TAV 16 l.89 ; ADE II 02 l.748 ; ADE II 04 l.164 */
 export function mangerUnePortion(c: Combatant, enCas: boolean, cat: Catalogue): Applique {
   if (c.dead) return [];
   const h: HungerState = c.hunger ?? { days: 0, tests: 0, failures: 0 };
@@ -371,7 +372,7 @@ export function entamerLesVivresAssures(membres: readonly Combatant[], recueil: 
 export const eauAssureeParmi = (membres: readonly Combatant[]): boolean => membres.some((h) => !h.dead && hasActiveFlag(h, 'eauAssuree'));
 
 /** Les jours que le sac de `c` nourrit (`dailyFoodUpkeep`), sa journée déjà couverte comprise ; `Infinity` : il ne connaît
- *  pas la faim. LDB 10 l.139 ; LDB 48 l.762 ; ADE II 02 l.751 */
+ *  pas la faim. LDB 10 l.139 ; LDB 48 l.762 ; ADE II 02 l.748 */
 export function joursDeVivres(c: Combatant, cat: Catalogue): number {
   if (porteLOp(c, 'noHunger', cat)) return Infinity;
   const { due, normale } = partsDuJour(c, facteursDesQualites(c, cat), cat);
@@ -380,7 +381,7 @@ export function joursDeVivres(c: Combatant, cat: Catalogue): number {
 }
 
 /** Les rations dont le sac de `c` nourrit `jours` jours, l'inverse de `joursDeVivres` ; 0 : il ne connaît pas la faim.
- *  LDB 10 l.139 ; LDB 48 l.762 ; ADE II 02 l.751 */
+ *  LDB 10 l.139 ; LDB 48 l.762 ; ADE II 02 l.748 */
 export function rationsPour(c: Combatant, jours: number, cat: Catalogue): number {
   if (hasActiveFlag(c, 'noHunger')) return 0;
   const repas = Math.ceil(Math.max(0, jours - (c.hunger?.coveredDay ? 1 : 0)) / (subsisteAvecPeu(c, cat) ? 2 : 1));
@@ -419,7 +420,7 @@ export const aCourtDeVivres = (membres: readonly Combatant[], jours: number, cat
 const subsisteAvecPeu = (c: Combatant, cat: Catalogue): boolean => passiveMods(c, cat).some((m) => m.op.op === 'subsisterAvecPeu');
 
 /** `joursEntreLesTests` : les jours sans manger entre deux Tests de Faim ; `jour` : celui du repas. La part due qui manque
- *  retombe à la part normale. LDB 10 l.139 ; LDB 18 l.338, l.342 ; LDB 48 l.762 ; ADE II 02 l.751 ; ADE II 04 l.164 ;
+ *  retombe à la part normale. LDB 10 l.139 ; LDB 18 l.338, l.342 ; LDB 48 l.762 ; ADE II 02 l.748 ; ADE II 04 l.164 ;
  *  Lustria 83 l.119 */
 export function dailyFoodUpkeep(
   c: Combatant,
@@ -444,7 +445,7 @@ export function dailyFoodUpkeep(
   const avecPeu = subsisteAvecPeu(c, cat);
   const h: HungerState = c.hunger ?? { days: 0, tests: 0, failures: 0 };
 
-  // LDB 10 l.139 ; ADE II 02 l.751
+  // LDB 10 l.139 ; ADE II 02 l.748
   let repas: RepasDuJour;
   let entiere: boolean;
   if (h.coveredDay) {
@@ -520,7 +521,7 @@ export function dailyWaterUpkeep(
 /** Contenance d'un tonneau d'eau douce, en litres. MDG 14 l.242 */
 export const LITRES_PAR_TONNEAU = 145;
 
-/** Les tonneaux d'eau du bord, pleins et vides. MDG 14 l.242 ; MDG 02 l.213 */
+/** Les tonneaux d'eau du bord, pleins et vides. MDG 14 l.242 ; MDG 02 l.212 */
 export const tonneauxDuBord = ({ waterLitres = 0, tonneauxDEau = 0 }: { waterLitres?: number; tonneauxDEau?: number }): number =>
   Math.max(tonneauxDEau, Math.ceil(waterLitres / LITRES_PAR_TONNEAU));
 

@@ -8,7 +8,7 @@ import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { ActeReconnu } from '../../engine/flowCore';
 import type { SaisonDeMeteo, Weather } from '../../engine/travelStages';
 import type { RefusNonTentable, RaisonDuRefus } from '../../engine/journal';
-import type { RollBreakdown } from '../../engine/combat';
+import type { AttackComposition, RollBreakdown } from '../../engine/combat';
 import type { Scene } from '../monde/scene';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -68,7 +68,7 @@ import type { CandidatDuTest } from './test';
 /** Le jet `detail` que `qui` a déjà fait. */
 export interface JetSubi { qui: string; detail: RollBreakdown }
 
-/** La Compétence enseignée à l'équipage, et les DR du Commandement une fois tombés. MDG 15 l.296 */
+/** La Compétence enseignée à l'équipage, et les DR du Commandement une fois tombés. MDG 15 l.295 */
 export interface FormationDEquipage { competence: { id: string; spec?: string }; dr?: number }
 
 /** Paramètres SÉRIALISABLES de la conséquence d'une étape (jamais de closure — coop : le pending est
@@ -146,6 +146,7 @@ export interface CascadeStepMeta {
     | NaissanceEnCours
     | number
     | OpposedFreeze
+    | AttackComposition
     | PendingAmorti
     | OpsCtxPorte
     | LancerRetenu
@@ -204,7 +205,7 @@ export interface CascadeStepMeta {
   sansFracture?: true;
   /** La Blessure critique n'est qu'une illusion. RM 48 l.403-405 */
   illusion?: IllusionDeCritique;
-  /** La mise de chaque payeur du Commerce d'opportunité, sous de cuivre. MDG 15 l.276 */
+  /** La mise de chaque payeur du Commerce d'opportunité, sous de cuivre. MDG 15 l.275 */
   mises?: Readonly<Record<string, number>>;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
@@ -244,7 +245,7 @@ export interface CascadeStepMeta {
   dispersion?: DispersionDifferee;
   /** VDM 02 l.78-97 */
   vortex?: EtapeDeVortex;
-  /** La zone du tourbillon où est le navire `hullId`. MDG 13 l.514-537 */
+  /** La zone du tourbillon où est le navire `hullId`. MDG 13 l.512-535 */
   zoneId?: string;
   /** CRB 021 l.195 */
   desarmement?: DesarmementEnSuspens;
@@ -256,7 +257,7 @@ export interface CascadeStepMeta {
   zoneDImpact?: string;
   /** La queue du coup dont l'étape tire le nombre de projectiles de la volée, ou choisit la cible du suivant. ADE II 04 l.287 */
   volee?: QueueDuCoup;
-  /** Ce qu'enseigne l'étape à l'équipage. MDG 15 l.296 */
+  /** Ce qu'enseigne l'étape à l'équipage. MDG 15 l.295 */
   formation?: FormationDEquipage;
   /** La queue du coup dont l'étape tire le jet de la 2ᵉ frappe. LDB 10 l.773 */
   secondeFrappe?: QueueDuCoup;
@@ -276,25 +277,25 @@ export interface CascadeStepMeta {
   coupALocaliser?: CoupALocaliser;
   /** LDB 14 l.3 ; LDB 46 l.30 */
   critiqueSansTouche?: CritiqueSansTouche;
-  /** La file dont l'étape tire un dé. MDG 13 l.664 */
+  /** La file dont l'étape tire un dé. MDG 13 l.662 */
   critiquesDeNavire?: import('../critiqueDeNavire').FileDeCritiques;
-  /** Le Critique, par sa clé, dont l'étape tire le risque de la montée. MDG 13 l.709 */
+  /** Le Critique, par sa clé, dont l'étape tire le risque de la montée. MDG 13 l.707 */
   critiqueDeLaMontee?: string;
-  /** Le feu dont l'étape tire un dé. MDG 13 l.590-601 */
+  /** Le feu dont l'étape tire un dé. MDG 13 l.588-599 */
   incendie?: import('../incendieDeCoque').Incendie;
   /** Ce que répare le Test de l'étape. EER 014 l.115 ; DPG 28 l.25 */
   reparation?: import('../reparationEnRoute').GesteDeReparation;
-  /** Le choix de réparer se tient avant la Progression du jour en mer, qui le suit. MDG 13 l.692 */
+  /** Le choix de réparer se tient avant la Progression du jour en mer, qui le suit. MDG 13 l.690 */
   duJour?: true;
-  /** Le jet d'un Round écoulé hors bataille : le Round suivant suit de lui-même (`secourirAuRound`). MDG 13 l.670-692 */
+  /** Le jet d'un Round écoulé hors bataille : le Round suivant suit de lui-même (`secourirAuRound`). MDG 13 l.668-690 */
   auRound?: true;
   /** Combien de membres du bord la rangée du monde représente : ce que leur Test ôte se compte pour chacun. MDG 14 l.39 */
   hommes?: number;
-  /** Le repérage réussi répare à l'heure, sans Test étendu. MDG 13 l.692, l.709 */
+  /** Le repérage réussi répare à l'heure, sans Test étendu. MDG 13 l.690, l.707 */
   aLHeure?: true;
   /** L'Explosion que les Tests de l'étape évitent. EER 014 l.85 */
   souffleDeCoque?: import('../combatArea').SouffleDeCoque;
-  /** L'exposition que le d100 de l'étape décide. LDB 66 l.5 ; ACE 04 l.247 */
+  /** L'exposition que le d100 de l'étape décide. LDB 66 l.5 ; ACE 04 l.246 */
   expositionDue?: import('../contagion').ContagionSpec;
   /** LDB 47 l.509 ; LDB 51 l.17 */
   souffleDeSort?: SouffleDeSort;
@@ -373,7 +374,7 @@ export interface CascadeStepMeta {
   consentements?: string[];
   /** Ce que le Test raté de la garde ferme à son auteur, par clé (`cleDuConsentement`). LDB 41 l.76 */
   gestesFermes?: string[];
-  /** Le lieu de la carte que vise l'étape : le rivage d'un naufrage (MDG 13 l.674), le Lieu d'une rumeur commerciale
+  /** Le lieu de la carte que vise l'étape : le rivage d'un naufrage (MDG 13 l.672), le Lieu d'une rumeur commerciale
    *  (MSRC 13 l.180). */
   lieu?: IdDeLieu;
   /** Le héros dont l'étape avance ou achève l'artefact, et l'uid de cet ouvrage (`Combatant.ouvrages`). ADE II 04 l.94-104 */
@@ -463,7 +464,7 @@ export interface CascadeStepMeta {
    *  ADE II 04 l.51-52 */
   etude?: SoupconDObjet & { parmi: string[] };
   /** La suite dont l'étape `valeurLieeDe` tire un dé de valeur liée (`effets/ops.lierLaSuite`), NON liée, jouée liée
-   *  à la chute du dernier dé de sa grappe par `jouerLesClotures`. MDG 15 l.245 */
+   *  à la chute du dernier dé de sa grappe par `jouerLesClotures`. MDG 15 l.244 */
   valeursALier?: [ClotureALier];
   /** L'effet déclenché dont l'étape `ciblesDeLEffet` tire un dé de ciblage (`triggeredEffects.ouvrirLeDeDuCiblage`), et les
    *  ids que départage celui de sa cible au hasard. */
@@ -478,7 +479,7 @@ export interface CascadeStepMeta {
   /** La compagnie qui cotise pour l'op du monde dont l'étape `operationsDuMondeDe` tire le dé (`ContexteDuMonde.cotisation`).
    *  MyEdO/game#5251 */
   mondeCompagnie?: IdDeCompagnie;
-  /** L'effet de scène que l'étape `effetDe` rejoue, son dé tombé (`effets/feuille.ouvrirLeDeDeLEffet`). MDG 15 l.145, l.164 ; LDB 25 l.24 */
+  /** L'effet de scène que l'étape `effetDe` rejoue, son dé tombé (`effets/feuille.ouvrirLeDeDeLEffet`). MDG 15 l.144, l.163 ; LDB 25 l.24 */
   effetATirer?: [import('../effets/equipage').EffetATirer];
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combat/attaque.ouvrirLeNombreDAttaquesSubies`),
    *  relue par son applier pour ouvrir la série. */
@@ -552,13 +553,13 @@ export interface CascadeStepMeta {
   /** Semaine du train de vie (`SemaineJugee.semaine`) qu'une étape `reglementDuTrainDeVie` offre de régler
    *  (`noyau/trainDeVie.ts`). LDB 08 l.97-99 */
   semaineARegler?: number;
-  /** Feuille d'ops SUSPENDUE d'une étape `personneChoisie` (VDM 10 l.327) : jouée, Traits psy `envers` la
+  /** Feuille d'ops SUSPENDUE d'une étape `personneChoisie` (VDM 10 l.326) : jouée, Traits psy `envers` la
    *  personne désignée (`noyau/personneChoisie.fluxDEnvers`), quand le décideur a choisi. */
   feuilleEnvers?: Flow;
   /** La répartition que désigne l'étape `cibleRepartie` : son nœud, la désignation en cours et ce qui reste désignable
    *  (`combat/triggeredTest.jouerLaRepartition`). VDM 06 l.427 */
   repartition?: RepartitionEnCours;
-  /** Ids des personnes indexés par rang d'option et scène d'origine du choix (VDM 10 l.327, #4017). */
+  /** Ids des personnes indexés par rang d'option et scène d'origine du choix (VDM 10 l.326, #4017). */
   personnesEnOption?: IdentitesDuChoix;
   /** Le nœud dont une étape `quantiteDeclenchee` pose le nombre. #7491 */
   quantite?: Extract<Flow, { kind: 'quantite' }>;
@@ -588,6 +589,8 @@ export interface CascadeStepMeta {
   jetSubi?: JetSubi;
   /** Le jet de l'étape est celui d'un coup, que l'entrée de ce coup dit au journal : l'étape ne le trace pas. #1291 */
   jetAuCoup?: true;
+  /** Ce qui a fait la cible du coup `coupDansLeDos`, tel que son jet l'a compté. LDB 15 l.63 ; LDB 12 l.40 */
+  compoDuCoup?: AttackComposition;
   /** Contexte d'attaque gratuite (Frappe réactive : la branche success porte `grantFreeAttack`) — la frappe
    *  vise le tiers `targetId` ; sans lui, elle entre en file à sa seule clé (`FileDeFrappes`). Reconstruit l'`exec` impur
    *  de l'applier. Absent ⇒ branche purement data. */
@@ -596,7 +599,7 @@ export interface CascadeStepMeta {
   designation?: DesignationEnCours;
   /** La frappe dont l'étape `corpsAFrapper` choisit le corps. #7491 */
   frappe?: FileDeFrappes['frappes'][number];
-  /** L'acte reconnu que paie le OUI d'un `choixDeclenche` (`prendreLActe`). LDB 40 l.100 */
+  /** L'acte reconnu que paie le OUI d'un `choixDeclenche` (`prendreLActe`). LDB 40 l.97 */
   acteOffert?: ActeReconnu;
   /** Contexte de Piège-lame GAGNÉ (la branche success porte `breakBlade`) — désarme/brise la lame de
    *  l'attaquant ciblé. Reconstruit l'`exec` impur de l'applier. Absent ⇒ branche purement data. */
@@ -623,7 +626,7 @@ export interface CascadeStepMeta {
    *  la Frénésie : effet auto-porté). */
   casterId?: string;
   /** COQUE dont le Critique a ouvert cette bande (coup à l'ÉQUIPAGE, `MDG 13`) : les ops de la branche
-   *  la lisent (`OpsCtx.hull` — la Taille du bateau donne la hauteur de chute, `MDG 13 l.684`). Id
+   *  la lisent (`OpsCtx.hull` — la Taille du bateau donne la hauteur de chute, `MDG 13 l.682`). Id
    *  sérialisable, jumeau de `casterId`, résolu par l'applier (`coqueParId` : file de combat OU véhicule
    *  du trajet). Absent ⇒ la bande n'est pas née d'une coque, et une op qui l'exige le NOMME. */
   hullId?: string;
@@ -644,7 +647,7 @@ export interface CascadeStepMeta {
 /**
  * COMMENT le dé d'une étape se LIT (#1426). Absente = `'test'` : la lecture WFRP complète (LDB 12 l.28).
  *
- * `'seuil'` = POURCENTAGE PUR (`dé ≤ nombre visé`, MSRC 13 l.146, MDG 15 l.362) : aucune bande, aucun
+ * `'seuil'` = POURCENTAGE PUR (`dé ≤ nombre visé`, MSRC 13 l.146, MDG 15 l.361) : aucune bande, aucun
  * DR, aucun écrêtage, aucune Difficulté — et un VERDICT exigé ici (#2389), que la rangée rend tel quel.
  */
 export type LectureDuDe =

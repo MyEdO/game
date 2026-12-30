@@ -33,8 +33,9 @@ import { cibleDegagee, losClear, pointDeVueDe, type VoileDeVue } from './lineOfS
 import { sizeGap } from '../../engine/size';
 import type { FormeDeZdE } from '../../engine/magic';
 import { requiredTerrains } from '../../engine/ops/passifs';
-import { opsDuPorteur, passiveMods } from '../../engine/trauma';
+import { echelleDesDeplacementsSubis, opsDuPorteur, passiveMods } from '../../engine/trauma';
 import { isOutOfAction } from '../../engine/conditions';
+import { maxBy } from '../../engine/pick';
 import type { Designe } from '../../engine/journal';
 import {
   auDepartDeLaLigne,
@@ -102,6 +103,15 @@ const largeursDesEtendues = memoByRef((scene: Scene): ReadonlyMap<string, number
 export const largeurDeLEtendue = (scene: Scene, { x, y, z = 0 }: { x: number; y: number; z?: number }): number =>
   scene.deplacement === 'libre' ? Infinity : largeursDesEtendues(scene).get(tileKey(x, y, z)) ?? 0;
 
+/** La case libre du terrain `terrain` la plus proche de `cases` au-delà de son bord le plus proche de `depuis` ; aucune sans ce terrain, ni au
+ *  déplacement libre. HCVM p.503 */
+export function caseDansLeTerrain(scene: Scene, terrain: string, depuis: Pt, cases: number, prises: ReadonlySet<string>): Pt | undefined {
+  const { w } = scene.dimensions, z = depuis.z ?? 0, echelle = echelleDe(scene);
+  const sols = (scene.deplacement === 'libre' ? [] : scene.layers.find((l) => l.z === z)?.tiles ?? []).flatMap((t, i) => (t === terrain ? [{ x: i % w, y: Math.floor(i / w), z }] : []));
+  const bord = maxBy(sols, (p) => -distanceEntre(echelle, depuis, p))?.item;
+  return bord && maxBy(sols.filter((p) => !prises.has(tileKey(p.x, p.y, p.z))), (p) => -Math.abs(distanceEntre(echelle, bord, p) - cases))?.item;
+}
+
 /** Les cases que rien n'ouvre à tous et que `c` foule : celles d'une étendue assez large du terrain qu'une op `offTerrainMod` lui ouvre, et
  *  celles d'un sol de zone que ceux qu'elle concerne sont seuls à fouler. LDB 42 l.33 ; VDM 08 l.392 */
 export function casesOuvertesA(c: Combatant, scene: Scene, zones: readonly BattleZone[], combatants: readonly Combatant[], cat: Catalogue): string[] {
@@ -113,10 +123,15 @@ export function casesOuvertesA(c: Combatant, scene: Scene, zones: readonly Battl
   return [...eaux, ...zones.filter((z) => z.sol && z.qui && zoneTargets(z, c, poseurDeLaZone(z, combatants), cat)).flatMap((z) => z.tiles.map((t) => tileKey(t.x, t.y, t.z ?? 0)))];
 }
 
+/** Les terrains et les cases (`tileKey`) que `c` foule là où nul autre ne tient : ses terrains d'élection (`requiredTerrains`) et
+ *  `casesOuvertesA`. */
+export const solsOuvertsA = (c: Combatant, scene: Scene | null, zones: readonly BattleZone[], combatants: readonly Combatant[], cat: Catalogue): string[] =>
+  [...requiredTerrains(c, cat, () => 0), ...(scene ? casesOuvertesA(c, scene, zones, combatants, cat) : [])];
+
 type ZonesPosees = Pick<BattleState, 'zones'> & FilePosee;
 
 /** Les zones de `battle` dont le bord peut arrêter `mover`, et celle que lui fait sa laisse (`Combatant.summon`), autour de son ancre du
- *  moment et à chaque étage : ce qu'il l'a déjà passée l'élargit, il ne s'en éloigne pas davantage. VDM 09 l.434 ; VDM 10 l.314, l.400 */
+ *  moment et à chaque étage : ce qu'il l'a déjà passée l'élargit, il ne s'en éloigne pas davantage. VDM 09 l.433 ; VDM 10 l.313, l.399 */
 function zonesQuiBornent(scene: Scene | null, battle: ZonesPosees, mover: Combatant | undefined): BattleZone[] {
   const zones = zonesEnJeu({ battle }), { laisse, byId = '' } = mover?.summon ?? {};
   const centre = laisse && laisse.sursis === undefined ? laisse.centre ?? inBattleId(battle, byId)?.pos : undefined;
@@ -173,13 +188,13 @@ export function cannotStopOn(scene: Scene | null, battle: FilePosee, mover: Comb
   return scene?.deplacement === 'libre' ? new Set() : casesTenues(battle.combatants, mover.altitude, traverseSansArret(mover, cat));
 }
 
-/** Les combattants qui barrent le passage de `mover` : tout autre, sauf plus petit que lui (LDB 85 l.373-374). */
+/** Les combattants qui barrent le passage de `mover` : tout autre, sauf plus petit que lui et qui se laisse déplacer. LDB 85 l.373-374 ; VDM 11 l.446 */
 const barreA = (mover: Combatant | string, cat: Catalogue) => (c: Combatant): boolean =>
-  typeof mover === 'string' ? c.id !== mover : c.id !== mover.id && !(mover.size !== undefined && sizeGap(c.size, mover.size, cat) < 0);
+  typeof mover === 'string' ? c.id !== mover : c.id !== mover.id && !(mover.size !== undefined && sizeGap(c.size, mover.size, cat) < 0 && echelleDesDeplacementsSubis(c, cat) > 0);
 
 /** Ceux que `mover` traverse sans pouvoir s'y arrêter (`cannotStopOn`). */
 const traverseSansArret = (mover: Combatant, cat: Catalogue) => (c: Combatant): boolean =>
-  footprintN(mover) <= 1 && c.id !== mover.id && c.id !== mover.riderId && sizeGap(c.size, mover.size, cat) < 0;
+  footprintN(mover) <= 1 && c.id !== mover.id && c.id !== mover.riderId && !barreA(mover, cat)(c);
 
 /** Le combattant a-t-il à `altitude` (absente ou 0 : au sol) un corps posé et debout, que ni la scène (`porteParLaScene`) ni un autre
  *  (`estSuspendu`) ne porte ? LDB 85 l.437 */
@@ -256,7 +271,7 @@ export function campAuContact(scene: Scene | null, battle: BattleState, active: 
 export function moveEnv(scene: Scene | null, battle: ZonesPosees, mover: Combatant, cat: Catalogue): MoveEnv {
   // `swim` : terrains d'élection du mover (op `offTerrainMod` — `eau` pour Aquatique/Amphibie/Créature
   // marine) qu'il traverse bien que `walkable:false`. Omis si aucun (le sol byte-identique à l'ancien env).
-  const swim = [...requiredTerrains(mover, cat, () => 0), ...(scene ? casesOuvertesA(mover, scene, zonesEnJeu({ battle }), battle.combatants, cat) : [])];
+  const swim = solsOuvertsA(mover, scene, zonesEnJeu({ battle }), battle.combatants, cat);
   const terrainsFermes = terrainsFermesA(mover, cat);
   // `traverse` : Grimpant (LDB 85 l.160-162), obstacles solides à la Marche (DPG 34 l.255, `enCourant`) — omis si aucune capacité.
   const solides = footprintN(mover) === 1 && passiveMods(mover, cat).some(({ op }) => op.op === 'traverserLesObstacles');

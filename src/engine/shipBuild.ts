@@ -60,7 +60,7 @@ export interface PropulsionDuNavire {
   carburant?: Extract<NonNullable<VehicleData['propulsions']>[number], { carburant?: unknown }>['carburant'];
 }
 
-/** Gréement des propulsions de CONCEPTION d'un véhicule, deux colonnes ensemble = `mixte` (MDG 13 l.568-582) ; `null` =
+/** Gréement des propulsions de CONCEPTION d'un véhicule, deux colonnes ensemble = `mixte` (MDG 13 l.566-580) ; `null` =
  *  aucune propulsion à colonne. PUR. */
 export function rigDuNavire(vehicule: Pick<VehicleData, 'propulsions'>, cat: Catalogue = catalogueDuProcessus()): ShipRig | null {
   const colonnes = new Set((vehicule.propulsions ?? []).flatMap((p) => entreeDe('propulsions', p.propulsion.id, cat)?.colonne ?? []));
@@ -75,7 +75,7 @@ export function estAVoiles(c: Pick<Combatant, 'creatureId'>, cat: Catalogue): bo
 }
 
 /** La table de coque d'un véhicule : la sienne, sinon celle de la voie qu'il fait quand il sait la lire, sinon celle de sa
- *  première voie. Une table sans colonne de gréement ne se lit qu'à une voie du véhicule. MSRC 07 l.48-94 ; MDG 13 l.568-582, l.656-756 ;
+ *  première voie. Une table sans colonne de gréement ne se lit qu'à une voie du véhicule. MSRC 07 l.48-94 ; MDG 13 l.566-580, l.654-754 ;
  *  EDOC 07 l.334 ; EER 014 l.49-58. PUR. */
 export function tableDeLaCoque(coque: CoqueEnVoie, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'tablesDeCoque'> | undefined {
   const vehicule = entreeDe('vehicles', coque.creatureId, cat);
@@ -87,6 +87,10 @@ export function tableDeLaCoque(coque: CoqueEnVoie, cat: Catalogue = catalogueDuP
     : !!vehicule?.voies.some((v) => v.voie.id === coque.voie);
   return (lisible ? enVoie : undefined) ?? deLaVoie(premiereVoie(coque.creatureId, cat));
 }
+
+/** Ce que la coque `coque` laisse réparer en route et au chantier : ce que dit sa fiche, sinon sa table. EER 014 l.115 ; EDOC 07 l.351-355 ; #7491. PUR. */
+export const reparationsDeLaCoque = (coque: CoqueEnVoie, cat: Catalogue) =>
+  entreeDe('vehicles', coque.creatureId, cat)?.reparations ?? tableDeLaCoque(coque, cat)?.reparations;
 
 /** Le DR que compte sans jeter un véhicule attaqué au corps à corps, et sa table (`tables-de-coque.json › drDuDefenseurImmobile`). DPG 28 l.23 ; EW 19 l.116. PUR. */
 export function defenseurImmobile(defender: Pick<Combatant, 'bodyShape'> & CoqueEnVoie, cat: Catalogue): { dr: number; table: string } | undefined {
@@ -108,7 +112,7 @@ export function localisationDeLaCoque(coque: Pick<Combatant, 'bodyShape'> & Coqu
 }
 
 /** Les propulsions d'un navire, désigné par son couple (id de véhicule, améliorations) comme `navalTraitsDe`, sur la voie
- *  `voie` : celles que ses Traits apportent, puis celles de sa conception, dans leur ordre. MDG 12 l.133-135, l.313 ;
+ *  `voie` : celles que ses Traits apportent, puis celles de sa conception, dans leur ordre. MDG 12 l.133-135, l.311 ;
  *  MSRC 12 l.255 ; MDG 13 l.17-24 ; MSRC 07 l.172-178. PUR. */
 export function propulsionsDuNavire(
   vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(),
@@ -209,20 +213,22 @@ export function buildShip(spec: ShipBuildSpec, cat: Catalogue = catalogueDuProce
 
 // ── Installation d'Améliorations (MDG 12 l.197-366, `NavalInstall`) ───────────────────────────
 
-type CoqueAEquiper = { id: string; voies: VehicleData['voies']; ship: Pick<NonNullable<VehicleData['ship']>, 'longueurM'> };
+type CoqueAEquiper = { id: string; voies: VehicleData['voies']; ship?: Pick<NonNullable<VehicleData['ship']>, 'longueurM'> };
 
-/** MDG 12 l.197-366 ; MSRC 12 l.54-135 */
-function bandValue(bands: InstallBand[], longueurM: number, vehicleId: string | undefined, cat: Catalogue): number {
+/** La valeur de la bande qui nomme le véhicule `vehicleId`, sinon de celle de sa longueur ; `null` d'un véhicule sans longueur, ou d'un barème qui n'en dit aucune.
+ *  MDG 12 l.197-366 ; MSRC 12 l.54-135 ; EW 20 */
+function bandValue(bands: InstallBand[], longueurM: number | undefined, vehicleId: string | undefined, cat: Catalogue): number | null {
+  const parLongueur = longueurM === undefined ? [] : bands.filter((b) => b.maxLengthM !== undefined);
   const bande = bands.find((b) => b.vehicules?.some((id) => id === vehicleId))
-    ?? bands.find((b) => b.maxLengthM != null && longueurM <= b.maxLengthM)
-    ?? bands[bands.length - 1];
-  return dureeEnJours(bande?.value ?? 0, cat);
+    ?? parLongueur.find((b) => b.maxLengthM != null && longueurM! <= b.maxLengthM)
+    ?? parLongueur[parLongueur.length - 1];
+  return bande ? dureeEnJours(bande.value, cat) : null;
 }
 
 /** Coût (CO), poids (Enc) ou durée de pose (jours) : bande du type ou de la longueur, × multiplicateur
  *  `per:'5m'` (« par tranche de 5 mètres de Taille », l.225/289 — tranches ENTAMÉES comptées) ou
  *  `per:'unite'` (× `units`). `'modele'` (Embarcation de bord) → `null` : le prix est celui du modèle
- *  embarqué, résolu par l'appelant ; sur la durée, l'appelant lit `joursDePose` sous son catalogue. PUR. */
+ *  embarqué, résolu par l'appelant ; `null` aussi d'un barème muet sur cette coque ; sur la durée, l'appelant lit `joursDePose` sous son catalogue. PUR. */
 export function installAmount(
   part: InstallBareme,
   coque: CoqueAEquiper | number,
@@ -232,10 +238,11 @@ export function installAmount(
   if (part === 'modele') return null;
   const { id, longueurM } = typeof coque === 'number'
     ? { id: undefined, longueurM: coque }
-    : { id: coque.id, longueurM: coque.voies.find((v) => v.voie.id === voie)?.longueurM ?? coque.ship.longueurM };
+    : { id: coque.id, longueurM: coque.voies.find((v) => v.voie.id === voie)?.longueurM ?? coque.ship?.longueurM };
   const base = bandValue(part.bands, longueurM, id, cat);
-  if (part.per === '5m') return base * Math.max(1, Math.ceil(longueurM / 5));
-  if (part.per === '10m') return base * Math.max(1, Math.ceil(longueurM / 10)); // MSRC 12 « pour 10 mètres » (Coque de course l.23)
+  if (base === null) return null;
+  if (part.per === '5m') return base * Math.max(1, Math.ceil((longueurM ?? 0) / 5));
+  if (part.per === '10m') return base * Math.max(1, Math.ceil((longueurM ?? 0) / 10)); // MSRC 12 « pour 10 mètres » (Coque de course l.23)
   if (part.per === 'unite') return base * Math.max(1, units);
   return base;
 }
@@ -248,25 +255,25 @@ export function installCost(install: NavalInstall, coque: CoqueAEquiper | number
   };
 }
 
-// ── Réparations (MDG 13 l.639-651) ────────────────────────────────────────────────────────────
+// ── Réparations (MDG 13 l.637-649) ────────────────────────────────────────────────────────────
 
-/** Facteur du coût de réparation d'une coque lissée ou non. MDG 12 l.297 */
+/** Facteur du coût de réparation d'une coque lissée ou non. MDG 12 l.295 */
 const facteurDeLissage = (lissage: boolean, cat: Catalogue): number =>
   lissage ? 1 + reparationMaritime(cat).lissageRepairSurcoutPct / 100 : 1;
 
-/** Prix au port de `wounds` Blessures restaurées, coque lissée ou non. MDG 13 l.643 ; MDG 12 l.297 */
+/** Prix au port de `wounds` Blessures restaurées, coque lissée ou non. MDG 13 l.641 ; MDG 12 l.295 */
 export const prixDeLaReparation = (wounds: number, lissage: boolean, cat: Catalogue = catalogueDuProcessus()): number =>
   wounds * reparationMaritime(cat).portCostGoldPerWound * facteurDeLissage(lissage, cat);
 
 /** Enc de pièces détachées de navire que coûtent `wounds` Blessures restaurées, tranche entamée comptée, arrondi
- *  au-dessus, coque lissée ou non. MDG 15 l.306 ; MDG 12 l.297 */
+ *  au-dessus, coque lissée ou non. MDG 15 l.305 ; MDG 12 l.295 */
 export function piecesDeLaReparation(wounds: number, lissage: boolean, cat: Catalogue = catalogueDuProcessus()): number {
   const { piecesEncParTranche: encParTranche, piecesBlessuresParTranche: blessuresParTranche } = reparationMaritime(cat);
   return Math.ceil(Math.ceil(wounds / blessuresParTranche) * encParTranche * facteurDeLissage(lissage, cat));
 }
 
 /** Blessures que `enc` Enc de pièces détachées de navire paient au plus, en tranches entières (réciproque de
- *  `piecesDeLaReparation`). MDG 15 l.306 ; MDG 12 l.297 */
+ *  `piecesDeLaReparation`). MDG 15 l.305 ; MDG 12 l.295 */
 export function blessuresPayeesParLesPieces(enc: number, lissage: boolean, cat: Catalogue = catalogueDuProcessus()): number {
   const { piecesEncParTranche: encParTranche, piecesBlessuresParTranche: blessuresParTranche } = reparationMaritime(cat);
   return blessuresParTranche * Math.floor(enc / (encParTranche * facteurDeLissage(lissage, cat)));

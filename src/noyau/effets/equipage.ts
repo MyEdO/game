@@ -13,7 +13,8 @@ import { noterLaBlessure, perdreUnMembreDuBord, porteursABord, blessureDuMembre,
 import type { PorteurABord } from '../shipCrew';
 import { suffocationTick } from '../../engine/suffocation';
 import { avecLesDus, bandeDeContraction, ouvrirLesEpreuves } from '../maladiesALaPorte';
-import { contractDiseaseOnce, exposerALaMaladie } from '../../engine/disease';
+import { contractDiseaseOnce } from '../../engine/disease';
+import { exposerALaMaladie } from '../../engine/expositionDeMaladie';
 import { contagionsDues } from '../combat/finDeCombat';
 import { dayIndex } from '../../engine/clock';
 import type { EffectOp, CibleDeRole } from '../../engine/flowCore';
@@ -31,7 +32,7 @@ export const equipageABord = (get: Get, set: SetFn): PorteurABord =>
   garanti(porteursABord(get, set).find((p) => p.id === WORLD_STEP_OWNER), WORLD_STEP_OWNER, 'équipage collectif à bord');
 
 /** La feuille `e` tirée sur l'équipage collectif `equipage` : les maladies de ses ops `ops`, tables dépliées
- *  (`tablesDepliees`) ; toute autre op est écartée et dite. Hors combat seulement. MDG 15 l.145, l.149 ; LDB 20 l.25/51 */
+ *  (`tablesDepliees`) ; toute autre op est écartée et dite. Hors combat seulement. MDG 15 l.144, l.148 ; LDB 20 l.25/51 */
 export function appliquerALEquipage(env: EffectEnv, equipage: PorteurABord, e: EffectOp, ops: readonly GameOp[]): void {
   let expositions: DiseaseExposure[] = [];
   let ecartees = 0;
@@ -69,7 +70,7 @@ export function cibleJouable(e: EffectOp): 'groupe' | 'porteurs' | 'heros' | 'na
 /** Un effet de scène qui attend un dé du monde (`CascadeStepMeta.effetATirer`). */
 export type EffetATirer = EffectOp | Extract<Effect, { type: 'petitePriere' }>;
 
-/** Les `expositions` de l'équipage collectif `equipage` ouvrent chacune sa bande de Contraction. LDB 20 l.25/51 ; MDG 15 l.145 */
+/** Les `expositions` de l'équipage collectif `equipage` ouvrent chacune sa bande de Contraction. LDB 20 l.25/51 ; MDG 15 l.144 */
 function exposerLEquipage(get: Get, set: SetFn, equipage: PorteurABord, expositions: readonly DiseaseExposure[]): void {
   const cat = get().catalogue;
   const { tests, aTirer } = contagionsDues(equipage.porteur, expositions, dayIndex(get().gameTime), cat);
@@ -83,7 +84,7 @@ function exposerLEquipage(get: Get, set: SetFn, equipage: PorteurABord, expositi
 /** Le `membre` de l'équipage à son `poste` sort de la série d'attaques subies : mort, ou en condition de mort
  *  (`inDeathCondition`) et sa mort alors constatée, il quitte l'effectif et son registre (`perdreUnMembreDuBord`) ; sinon
  *  il revient à l'équipage, qui reçoit ses expositions, et son registre note ce qu'il lui reste de Blessures (`noterLaBlessure`) ; ses
- *  Critiques et ses États ne persistent pas. Rend ses entrées. LDB 18 l.34, l.294 ; LDB 20 l.25/51 ; MDG 15 l.145 */
+ *  Critiques et ses États ne persistent pas. Rend ses entrées. LDB 18 l.34, l.294 ; LDB 20 l.25/51 ; MDG 15 l.144 */
 export function rendreALEquipage(get: Get, set: SetFn, membre: Combatant, poste: PosteDuBord): Applique {
   const cat = get().catalogue;
   if (membre.dead || inDeathCondition(membre, cat)) {

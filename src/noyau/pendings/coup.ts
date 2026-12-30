@@ -78,7 +78,7 @@ export interface ToucheDeProjectile {
    *  jumeaux d'`AttackResult.amorti` et d'`AttackResult.report`. LSS 42 l.65 ; DSLF 024 l.11 */
   amorti?: AttackResult['amorti'];
   report?: AttackResult['report'];
-  /** Les effets du cœur du vortex qui touche la cible, joués après ceux du Sort, une fois la touche non ignorée. VDM 09 l.303 ;
+  /** Les effets du cœur du vortex qui touche la cible, joués après ceux du Sort, une fois la touche non ignorée. VDM 09 l.302 ;
    *  CRB 025 l.25 */
   coeur?: Flow;
   /** IDENTITÉ du Sort source pour la dissipation (LDB 46 l.158-160), composée à l'ouverture du
@@ -98,9 +98,6 @@ export interface ToucheDeProjectile {
  *  - `chaine` : maillon de balayage encore à jouer (`ChaineDeBalayage`), posé par `runCleaveChain` — y
  *    compris quand une fenêtre de défense s'interpose, qui le porte dans SA suite ;
  *  - `auto` : le défaut d'un coup qui ne déclare rien, balayage de la seule MACHINE (`autoCleave`, LDB 85 l.362) ;
- *  - `tirRapide` : la BOUCLE des Tirs rapides de l'IA (LDB 11 l.97-103), posée par `runPreemptShots` —
- *    les tireurs suivants passent après ce tir, fenêtre de défense comprise (#997). `faits` = les
- *    tireurs déjà passés ce Round ;
  *  - `aucun` : le site d'origine a tranché qu'AUCUN balayage ne suit ce coup — Maladresse de
  *    l'attaquant, frappe du Maniement de deux armes ;
  *  - `bordee` : les coups RESTANTS d'une bordée (MDG 14 l.128), posés par `jouerLesTirsDeBordee` ;
@@ -109,7 +106,7 @@ export interface ToucheDeProjectile {
  *  - `defenseVisee` : la défense de la cible visée d'un tir porté sur un autre, `queue` son échange et l'enchaînement
  *    déclaré, posé par la seule `suiteSurLaVictime`. LDB 14 l.116 ;
  *  - `subie` : les attaques RESTANTES de la série d'attaques subies hors bataille (`EtatDeJeu.serieSubie`),
- *    posé sur chacun de ses coups par `ouvrirLaSerieSubie` puis `poursuivreLaSerie`. MDG 15 l.145, l.149.
+ *    posé sur chacun de ses coups par `ouvrirLaSerieSubie` puis `poursuivreLaSerie`. MDG 15 l.144, l.148.
  */
 export type EnchainementDuCoup =
   | { mode: 'balayage'; wasChain: boolean }
@@ -117,7 +114,6 @@ export type EnchainementDuCoup =
   | ({ mode: 'bordee' } & TirsDeBordee)
   | ({ mode: 'tourbillon' } & ToucheDeTourbillon)
   | { mode: 'auto' }
-  | { mode: 'tirRapide'; faits: string[] }
   | { mode: 'aucun' }
   | { mode: 'apresCoup'; queue: QueueDuCoup }
   | { mode: 'defenseVisee'; queue: QueueDuCoup }
@@ -287,7 +283,7 @@ export interface SortSurLaCible {
   sauvegarde?: AttackResult['sauvegarde'];
   /** Le Destin de la cible déjà décidé à sa fenêtre, jumeau d'`AttackResult.destin`. CRB 025 l.25 */
   destin?: AttackResult['destin'];
-  /** Les effets du cœur du vortex qui touche la cible, jumeaux de `ToucheDeProjectile.coeur`. VDM 09 l.303 ; CRB 025 l.25 */
+  /** Les effets du cœur du vortex qui touche la cible, jumeaux de `ToucheDeProjectile.coeur`. VDM 09 l.302 ; CRB 025 l.25 */
   coeur?: Flow;
 }
 

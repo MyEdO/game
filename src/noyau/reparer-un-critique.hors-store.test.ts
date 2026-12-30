@@ -1,6 +1,6 @@
 /**
  * Un Critique de navire se répare par la ligne de sa rangée, en route, à la halte et en bataille, et joue ce qu'il décrit : la barre
- * se brise, le mât cède, l'ancre se prend, la cargaison part. MDG 13 l.652-766 ; MDG 14 l.110-122 ; MSRC 07 l.70-117
+ * se brise, le mât cède, l'ancre se prend, la cargaison part. MDG 13 l.650-764 ; MDG 14 l.110-122 ; MSRC 07 l.70-117
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -115,7 +115,7 @@ const refus = (entrees: readonly EntreeDuJournal[]) => entrees.flatMap((e) => (e
 const jouer = (poser?: PoseDe, choisir?: ChoisitCle) => { const e = get().pendingCascade?.participants[get().pendingCascade!.cursor]; avanceEtapeCascade(get, poser, choisir); return e?.kind; };
 const relire = (catalogue: Catalogue = CAT) => { const save = sauverLeBanc(banc); banc.setState({ vessel: null, travelPlan: null, pendingCascade: null }); chargerSurLeBanc(banc, save); banc.recomposer(catalogue); };
 
-describe('chaque rangée de navire répare ce que le livre écrit (MDG 13 l.692-766)', () => {
+describe('chaque rangée de navire répare ce que le livre écrit (MDG 13 l.690-764)', () => {
   const DIFFICULTES: Record<string, string> = { '+40': 'facile', '+20': 'accessible', '+0': 'intermediaire', '–10': 'complexe', '–20': 'difficile', '–30': 'tresDifficile' };
   const RANGEES = rangeesDeCritiqueDeCoque(CAT).filter(({ rangee: { note } }) => /Réparation : /.test(note ?? ''));
   const nom = (test: { skill?: { id: string; spec?: string }; characteristic?: string; crewTestType?: { id: string } }) => {
@@ -145,7 +145,7 @@ describe('chaque rangée de navire répare ce que le livre écrit (MDG 13 l.692-
   });
 });
 
-describe('réparer à l’heure (MDG 13 l.692 ; MDG 14 l.116)', () => {
+describe('réparer à l’heure (MDG 13 l.690 ; MDG 14 l.116)', () => {
   const heures = (rangee: string) => rangeesDeCritiqueDeCoque(CAT).find((r) => r.rangee.id === rangee)!.rangee.min!;
   /** Répare à la halte le Critique `cle` ; rend les minutes passées. */
   const reparer = (cle: string) => {
@@ -218,7 +218,7 @@ describe('réparer à l’heure (MDG 13 l.692 ; MDG 14 l.116)', () => {
   });
 });
 
-describe('réparer quand le temps presse (MDG 13 l.670-692 ; MDG 14 l.116-120)', () => {
+describe('réparer quand le temps presse (MDG 13 l.668-690 ; MDG 14 l.116-120)', () => {
   /** Un jet de l'ouvrage `cle`, par `heros`, au d100 `de`. */
   const travailler = (cle: string, heros: string, de: number) => {
     const marin = garanti(get().battle!.combatants.find((c) => c.id === heros), heros, 'marin');
@@ -292,7 +292,7 @@ describe('réparer quand le temps presse (MDG 13 l.670-692 ; MDG 14 l.116-120)',
   });
 });
 
-describe('un navire percé en mer (MDG 13 l.670-676)', () => {
+describe('un navire percé en mer (MDG 13 l.668-674)', () => {
   /** Le navire percé vit `rounds` Rounds ; rend son Inondation, et s'il flotte. */
   const vivre = (rounds: number, party: Combatant[], navire: Navire = {}) => {
     ouvrir('route', navire, party);
@@ -314,7 +314,7 @@ describe('un navire percé en mer (MDG 13 l.670-676)', () => {
     expect(bord === undefined || stacks(bord, 'naufrage', CAT) > 0).toBe(true);
   });
 
-  it('le jour en mer s’arrête à la coque qui sombre malgré l’équipage', () => {
+  it('le jour en mer s’arrête à la coque qui sombre malgré l’équipage, et le bord nage', () => {
     ouvrir('route', { crew: [{ role: 'mousse', count: 12 }] }, CHARPENTIERS);
     frapper('coque', 8);
     runSeaDay(get, banc.setState);
@@ -323,7 +323,8 @@ describe('un navire percé en mer (MDG 13 l.670-676)', () => {
       const perdu = !get().travelPlan?.vehicle || stacks(coque(), 'naufrage', CAT) > 0;
       joues.push([jouer((e) => (e.target === undefined ? undefined : 100)), perdu]);
     }
-    expect([get().travelPlan, joues.length > 0, joues.filter(([, perdu]) => perdu)]).toEqual([null, true, []]);
+    expect([get().travelPlan, joues.some(([, perdu]) => !perdu), joues.filter(([, perdu]) => perdu).map(([genre]) => genre)])
+      .toEqual([null, true, get().party.map(() => 'naufrageNatation')]);
   });
 
   it('les jets de la manche se résument au journal', () => {
@@ -332,7 +333,7 @@ describe('un navire percé en mer (MDG 13 l.670-676)', () => {
   });
 });
 
-describe('ce que la rangée dit et joue (MDG 13 l.698-766)', () => {
+describe('ce que la rangée dit et joue (MDG 13 l.696-764)', () => {
   it('la barre abîmée se brise au Test de Manœuvre manqué de trois DR, pas de deux, et ne se brise qu’une fois', () => {
     ouvrir('route');
     frapper('coque', 2);
@@ -400,7 +401,7 @@ describe('ce que la rangée dit et joue (MDG 13 l.698-766)', () => {
     expect([get().vessel!.conditions ?? [], mDeCroisiere(get().vessel!, 'maritime', CAT) > 0]).toEqual([[], true]);
   });
 
-  it('le ballot passé par-dessus bord quitte la cale, au dé (MDG 13 l.698)', () => {
+  it('le ballot passé par-dessus bord quitte la cale, au dé (MDG 13 l.696)', () => {
     const cargo = [{ uid: 'lot', cargoId: collectionDuCatalogue('cargoes', CAT)[0].id, enc: 80, basePriceGold: 1 }];
     ouvrir('route', { cargo });
     frapper('cargaison', 1, 30);
@@ -417,7 +418,7 @@ describe('ce que la rangée dit et joue (MDG 13 l.698-766)', () => {
   });
 });
 
-describe('le mât fissuré en bataille, le canon perdu en route (MDG 13 l.716, l.765)', () => {
+describe('le mât fissuré en bataille, le canon perdu en route (MDG 13 l.714, l.763)', () => {
   it.each<[string, number, string[]]>([['tient', 1, ['mat-fissure']], ['cède', 100, ['mat-brise']]])('à la fin du Round, le mât fissuré %s', (_cas, de, attendus) => {
     ouvrir('bataille');
     frapper('greement', 8);

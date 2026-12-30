@@ -10,7 +10,7 @@ This doesn't mean that games of **WFRP** should be exercises in unrelenting mise
 
 It is also worth remembering that your players' Characters are unusual by definition. They are the protagonists of the story and could be true heroes who put their lives on the line to defeat evils common folk could never stand against. Or, they might be just as corrupt and self-serving as the majority of people in the Old World. In **WFRP**, the choice is theirs.
 
-# <span id="page-262-0" data-folio="263"></span>**Magic and Witch Hunters**
+## <span id="page-262-0" data-folio="263"></span>**Magic and Witch Hunters**
 
 Magic in the Old World is deeply distrusted by the vast majority of people. Even licensed Wizards should be wary of using their powers in public, lest they cause a panic among the uneducated masses. Unlicensed magic users, such as Hedge Witches and Mystics, must be even more careful, as their very existence could be viewed as a crime punishable by burning at the stake.
 
@@ -18,7 +18,7 @@ That's not to say that your players who choose to play a magic-using Career shou
 
 Your magical Characters should feel special, privy to knowledge and power that most are afraid of, rather than constantly in fear of using their abilities. With a bit of care and guile, they should be able to make use of their Spells to do things mundane folk could never dream of.
 
-# **Gods and Religion**
+## **Gods and Religion**
 
 Religion is everywhere in the Empire and the NPCs your Characters will encounter should reference the gods often. Most people pray before a journey, leave offerings at shrines, invoke a deity when frightened, and know the festivals and holy days of their cult. Let this appear naturally in your descriptions: a hunter muttering a prayer to Taal before entering the forest, a farmer praising Rhya for a good harvest, or a soldier touching a hammer pendant before battle.
 
@@ -26,7 +26,7 @@ The gods themselves should remain distant. Priests, temples, miracles, and omens
 
 Different cults should also have different attitudes, rituals, and priorities. Sigmarites may preach duty and vigilance, Ulricans honour strength and courage, Shallyans offer mercy and healing, and Verenans seek justice and knowledge. Let these beliefs shape the NPCs your Characters meet and the places they visit. The gods are not interchangeable sources of Miracles, and it follows that priests should not exist simply to hand out divine magic. They should have convictions, obligations, rivalries, and opinions about how their god's teachings apply to the world around them. Opinions that may occasionally create difficult situations, both for them and the Characters.
 
-# **Chaos and Corruption**
+## **Chaos and Corruption**
 
 The Chaos Gods are real, but very few people in the Empire actually know this. Priests warn against corruption of the mind and body caused by excessive wantonness, bloodlust, curiosity, and despair, but the names Slaanesh, Khorne, Tzeentch, and Nurgle are utterly unknown to the general populace. Witch hunters burn mutants and witches to combat sinister dark forces that seek to tear the Empire down, but even they may not know the exact nature of that which they oppose — Sigmar is against it, and that's enough for them.
 
@@ -34,7 +34,7 @@ When NPCs discuss the existence of cults within civilisation or fell altars tend
 
 Player Characters will most likely start out knowing nothing of Chaos and, depending on the course of their adventures, slowly uncover the terrifying truth of its existence. This in turn will expose them to Corruption (page 187), because even knowing about Chaos can be enough to start a Character on the path to ruination.
 
-# <span id="page-263-0" data-folio="264"></span>**NPCs with Character**
+## <span id="page-263-0" data-folio="264"></span>**NPCs with Character**
 
 More than almost any other factor, memorable NPCs will help you bring the Old World to life. WFRP has a long, rich tradition of introducing unforgettable NPCs, be they sinister villains, voluble farmers, or amusing pigeon tenders. Not every NPC has to be impossible to forget, but having a few stand out sharply will help to characterise the Old World.
 
@@ -46,7 +46,7 @@ Finally, round them out with one or two striking traits or personality quirks �
 
 With some practice, you may well find whole adventures will bloom from Character interactions with NPCs they like, or sometimes loathe. Both work, as long as they are motivated!
 
-# **How Do You Folks Know Each Other?**
+## **How Do You Folks Know Each Other?**
 
 **Warhammer Fantasy Roleplay**'s celebrated style of random Character generation can lead to parties with particularly unusual compositions, especially if your players all let the dice fall where they may. You may well end up with a group possessing all sorts of uncommon skills, but are hard pressed to tackle much more than a goblin. Or perhaps they excel at fighting, but have all the collective charm of a peckish griffon. You can help set your game going in the correct direction by assisting your players in directing their choices during Character Creation.
 
@@ -60,11 +60,11 @@ Dwarfs are relatively common in the Empire, but tend to be insular within their 
 
 Knowing, vaguely, what sorts of adventures you intend to run will help your players make useful choices — so it is a good idea to let them in on a few details in advance, such as if their Characters will be wandering about or staying in one general area of the Old World for a time
 
-# **Using the Rules**
+## **Using the Rules**
 
 Most of what you need to know about the rules can be found in **Chapter 5**, but there are a few that the GM needs to understand in a slightly more in-depth way than players.
 
-#### **Fate and Fortune**
+### **Fate and Fortune**
 
 Fortune can turn a disastrous situation in your Characters' favour, so make spending it feel like a meaningful choice. When a Character considers spending Fortune, ask whether they are really sure they want to use it now, or whether they might need it more later. Conversely, if they have Fortune left unused, you can ask whether they want to spend it, implying that the situation may be more dangerous than it first appears. These moments should add drama to the decision without misleading the players, making the choice to spend Fortune feel like a moment of consequence rather than simply another resource.
 
@@ -72,17 +72,17 @@ Fate is another matter entirely. Spending Fate is a Big Deal: it is powerful eno
 
 Regaining Fate should be rare enough to feel momentous, perhaps marking the culmination of a long campaign or the achievement of an objective at considerable personal cost. Fortune, by contrast, is replenished at the start of every session. This assumes a session of around four hours. For longer sessions, replenish Fortune at narratively appropriate moments, roughly every four hours. For shorter sessions, replenish it every other session to maintain a similar level of challenge.
 
-#### <span id="page-265-0" data-folio="266"></span>**Opposed Tests**
+### <span id="page-265-0" data-folio="266"></span>**Opposed Tests**
 
 Something should always happen as a result of an Opposed Test. Even when both Characters achieve the same SL and the Test ends in a stalemate, use the result to point towards a way forward. Perhaps neither side gains the upper hand, but one notices a weakness, discovers a clue, or realises what must be done to break the deadlock. Avoid situations where nothing happens, as a stalemate that simply stops the game is rarely interesting.
 
-# **Momentum**
+### **Momentum**
 
 Remember that Characters can take Momentum from enemies in ways other than winning Opposed Melee Tests. Ranged attacks that inflict a Wound, for example, or anything that inflicts a Condition can also remove Momentum.
 
 The GM needs to keep track of which NPCs and enemies have Momentum. You could mark an 'm' beside their Wounds, or place a counter next to their model to show when they have Momentum available.
 
-# **THE GM'S TEST TOOLKIT**
+### **THE GM'S TEST TOOLKIT**
 
 There are several components of a Test, all of which are tools for the GM to use in fine-tuning the challenge presented to the Players.
 
@@ -114,13 +114,13 @@ You succeed when your total reaches the required SL. You fail if your total ever
 
 Characters can often work together on an Extended Test. Each makes a Test and adds their SL to the shared total.
 
-# **EXTEND CAUTION**
+### **EXTEND CAUTION**
 
 Why are Extended Tests explained here rather than in the Rules chapter? Because they are a tool for the GM to use in particular circumstances. Overused, they can bog down the game and feel anticlimactic. When a significant task needs to feel exciting, a series of repeated dice rolls without tension may fail to deliver.
 
 Extended Tests work best for short, tense situations: you have three Turns to pick this complicated lock before the guard arrives — go! They can also show how much of a larger task the Characters can complete before time runs out, such as repairing a fortress before the orc horde arrives. Avoid using them for adventure climaxes, or when a single Test can resolve the situation just as well.
 
-# <span id="page-266-0" data-folio="267"></span>**Awarding XP**
+## <span id="page-266-0" data-folio="267"></span>**Awarding XP**
 
 The secret to awarding XP is to give enough for Characters to feel they are improving without making advancement seem too easy or too fast. Aim for a noticeable bump while leaving plenty of things for players to save towards.
 
@@ -139,7 +139,7 @@ You can also award bonuses for significant milestones.
 
 Finally, consider individual bonuses for players who played their Character in keeping with their Character concept (sometimes to their detriment!), who achieved something spectacular (intentionally or not!), or who made everyone else around the table laugh uncontrollably. Try to spread this one around and avoid simply giving it to a player who dominated the session — remember the quiet players who are playing their Character well.
 
-# **The Dangerous Business of Getting from Here to There**
+## **The Dangerous Business of Getting from Here to There**
 
 Travelling in the Old World is generally considered to be fraught with peril, especially off the busiest roads favoured by merchants and pilgrims. Even in areas of the Empire that are considered to be somewhat domesticated, there are outlaws and highwaymen to consider, to say nothing of beasts and the occasional monster. Throw in particularly inclement weather, and a road largely considered safe suddenly becomes a daunting prospect.
 
@@ -170,13 +170,13 @@ River travel can be easy to secure, but dedicated passenger barges generally onl
 | 9   | Corpse: A body lies face down in the middle of the road, broken arrow shafts protruding from its back. It has been there for some time and tracks on either side show that travellers have passed it by, paying no heed.                               |
 | 0   | Pyre: A smouldering pyre stands by the side of the road, a burned body lashed to a stake at its centre. A hammer or twin-tailed comet has been roughly carved into the figure's forehead, the clean lines showing it happened after the burning.    |
 
-#### <span id="page-268-0" data-folio="269"></span>**Travel Times**
+### <span id="page-268-0" data-folio="269"></span>**Travel Times**
 
 As a rule of thumb, a traveller on foot or in a horse-drawn wagon can cover around 15 miles in a day, while a traveller mounted on a horse can manage around 30. Express coaches, which change horses along the route, can cover twice that distance, reaching around 60 miles in a day. A river barge travelling downstream can cover roughly 40 miles; while travelling upstream this distance is reduced to a maximum of 15 miles.
 
 These figures assume good roads and reasonable conditions; poorly maintained roads, bad weather, difficult terrain, or other delays can easily reduce the distance covered. When in doubt, use the quality of the road and the circumstances of the journey to adjust these figures rather than worrying about precise calculations.
 
-#### **Sights and Sounds of the Empire**
+### **Sights and Sounds of the Empire**
 
 One never knows just what the open road has to offer. Some of the things travellers encounter are benign, some wonderous, and some are very, very dangerous. The shrewd traveller faces everything with good cheer and a reasonable amount of wary caution.
 

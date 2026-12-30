@@ -42,10 +42,10 @@ export function effacerLesTelegraphes(get: Get, set: SetFn, auteurId: string): v
  *  tirs d'interruption (`ouvrirLeRound`) et le `turn` de recette (`devtools.ts`). Le site y ajoute ce qui
  *  lui est propre (index du Tour, Mouvement/Action déjà perdus, état de Round). Une valeur neuve par appel (`reachable`). */
 export function etatDeTourNeuf(): Pick<BattleState, 'action' | 'teleportes' | 'selectedAttack' | 'selectedSpellId' | 'selectedSupportUid' | 'sortLibre' | 'magieDuTour' | 'movementUsed' | 'movedPreAction' | 'trajetDuTour' | 'acted' | 'balayagesDuTour'
-  | 'reserveTenue' | 'actionPerdue' | 'engageAuDebutDuTour' | 'actionsDePlus' | 'loadoutSwapped' | 'stances' | 'reachable' | 'preview' | 'runBudget' | 'reserveDeMouvement' | 'moveDeFuite' | 'quittes' | 'fearGate' | 'moveSnapshot' | 'rupture'> {
+  | 'reserveTenue' | 'actionPerdue' | 'engageAuDebutDuTour' | 'actionsDePlus' | 'actionAchetee' | 'loadoutSwapped' | 'stances' | 'reachable' | 'preview' | 'runBudget' | 'reserveDeMouvement' | 'moveDeFuite' | 'quittes' | 'fearGate' | 'moveSnapshot' | 'rupture'> {
   return {
     action: null, teleportes: undefined, selectedAttack: undefined, selectedSpellId: null, selectedSupportUid: undefined, sortLibre: undefined, magieDuTour: undefined, movementUsed: 0, movedPreAction: false, trajetDuTour: undefined, acted: false, balayagesDuTour: undefined,
-    reserveTenue: undefined, actionPerdue: undefined, engageAuDebutDuTour: undefined, actionsDePlus: undefined,
+    reserveTenue: undefined, actionPerdue: undefined, engageAuDebutDuTour: undefined, actionsDePlus: undefined, actionAchetee: undefined,
     loadoutSwapped: false, stances: {}, reachable: new Map(), preview: null, runBudget: null, reserveDeMouvement: null, moveDeFuite: null, quittes: undefined, fearGate: null, moveSnapshot: null, rupture: undefined,
   };
 }
@@ -107,12 +107,12 @@ export function rentrerDansLOrdre(battle: BattleState, id: string): void {
   if (actif !== undefined) Object.assign(battle, pointeurDeplace(battle, actif, battle.order.indexOf(actif)));
 }
 
-/** L'effet `e` donne-t-il une Action jouée hors du tour, celle d'un mourant si `avantDeMourir` ? VDM 04 l.349 ; VDM 09 l.501 */
+/** L'effet `e` donne-t-il une Action jouée hors du tour, celle d'un mourant si `avantDeMourir` ? VDM 04 l.349 ; VDM 09 l.500 */
 export const donneUneActionImmediate = (avantDeMourir: boolean) => (e: ActiveEffect): boolean =>
   !!e.passive?.some((o) => o.op === 'actionSupplementaire' && !!o.immediate && !!o.avantDeMourir === avantDeMourir);
 
 /** La mort de `c` attend-elle l'Action qu'un effet lui offre avant elle : il entre dans la file (`BattleState.actionsImmediates`)
- *  avec la cause et l'auteur de cette mort, et l'Inconscient ne l'en prive pas. Hors combat, il meurt. VDM 09 l.501 */
+ *  avec la cause et l'auteur de cette mort, et l'Inconscient ne l'en prive pas. Hors combat, il meurt. VDM 09 l.500 */
 export function retarderLaMort(battle: BattleState | null, c: Combatant, cat: Catalogue): boolean {
   if (!battle || battle.over || !inBattleId(battle, c.id)) return false;
   const attente = battle.actionsImmediates?.file ?? [];

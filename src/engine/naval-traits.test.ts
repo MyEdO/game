@@ -73,7 +73,7 @@ describe('navalPassiveOps — effets en GameOp (langue unique), répétés ×Ind
   });
 });
 
-describe('navalMoveMod — Lissage → M, op moveMod (MDG 12 l.295)', () => {
+describe('navalMoveMod — Lissage → M, op moveMod (MDG 12 l.293)', () => {
   it('Lissage → +1 ; sans Lissage → 0', () => {
     expect(navalMoveMod([{ id: 'lissage' }])).toBe(1);
     expect(navalMoveMod([{ id: 'belier' }, { id: 'sabord' }])).toBe(0);
@@ -243,7 +243,7 @@ describe('Améliorations MSRC 12 (Personnalisation) — MÊME canal que MDG, ent
       success: false,
       error: { issues: [{
         path: [0, 'install', 'installation', 'bands', 1, 'vehicules', 0],
-        message: 'Type de bateau « barque-fluviale » répété dans ce barème',
+        message: 'Type de véhicule « barque-fluviale » répété dans ce barème',
       }] },
     });
   });

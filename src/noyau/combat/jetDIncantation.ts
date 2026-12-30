@@ -12,6 +12,7 @@ import {
   castTestTarget,
   castingCharKey,
   castingNumberOf,
+  cibleDuLancement,
   estUneRune,
   incantationCritique,
   malepierreDR,
@@ -31,7 +32,7 @@ import type { RollFlowHandlers } from '../fluxDeJet/contrat';
 import { makeRollFlow } from '../rollFlowFactory';
 import { TestOutcome } from '../../engine/testOutcome';
 import type { TestResult } from '../../engine/tests';
-import { bestForcedRoll, bumpSL, cibleMesuree, clampTarget, evaluateTest, forcedTR, verdictNaturel } from '../../engine/tests';
+import { bestForcedRoll, bumpSL, cibleDe, cibleMesuree, clampTarget, evaluateTest, forcedTR, verdictNaturel } from '../../engine/tests';
 import { actorIn, porteurParId } from '../monde/combatants';
 import { aiDriven } from '../netOwnership';
 import { avecLIncantation, incantationDeLEtape, incantationEnCours, reglerLIncantation } from '../etapeDIncantation';
@@ -74,9 +75,9 @@ function castRelance(s: Jeu & Partial<CatalogueDeLaPartie>, p: IncantationEnCour
 }
 
 /** Le jet `jet` posé à la place de celui de l'incantation, à re-dériver (`rederiveCastSL`) : sa cible mesurée et son DR,
- *  aucun de ceux du jet qu'il remplace. CRB 024 l.58-63 */
-const lancerRepose = (jet: TestResult, base: number | undefined, malepierreConsumed: number | undefined): CastResult =>
-  ({ cast: false, isCritical: false, isFumble: false, roll: jet.roll, ...cibleMesuree(jet), sl: jet.sl, base, malepierreConsumed });
+ *  aucun de ceux du jet qu'il remplace, dont il reprend `repris`. CRB 024 l.58-63 */
+const lancerRepose = (jet: TestResult, repris: Pick<CastResult, 'base' | 'malepierreConsumed' | 'drDeLaCible'>): CastResult =>
+  ({ cast: false, isCritical: false, isFumble: false, roll: jet.roll, ...cibleMesuree(jet), sl: jet.sl, ...repris });
 
 /** Le jet d'incantation `p` de `actor` avec `n` DR de plus ; `null` sans cible, sort ou jet, ou quand un refus d'incanter n'a
  *  pas de Test auquel ajouter le DR. LDB 17 l.24, l.26 ; ADE II 04 l.452 */
@@ -127,7 +128,7 @@ export function jetDIncantationReecrit(s: Jeu & Partial<CatalogueDeLaPartie>, p:
   const malepierreConsumed = adj.success && !estUneRune(spell) ? malepierreDR(Math.max(0, adj.sl), malepierreReserveOf(actor, cat)) : 0;
   const jet = malepierreConsumed ? bumpSL(adj, malepierreConsumed, getTestPolicy(cat)) : adj;
   const plancher = resilience && castInfo(spell).requireNI ? Math.max(0, garanti(castingNumberOf(spell, env, p.rituel?.niMods, actor, cat), spell.id, 'NI du Sort incanté') - reserveAuDr(actor, spell, cat) - jet.sl) : 0;
-  return castRelance(s, p, rederiveCastSL(actor, t, spell, lancerRepose(jet, p.result.base, malepierreConsumed), missile, plancher, sea, env, cat, p.rituel?.niMods));
+  return castRelance(s, p, rederiveCastSL(actor, t, spell, lancerRepose(jet, { base: p.result.base, malepierreConsumed, drDeLaCible: p.result.drDeLaCible }), missile, plancher, sea, env, cat, p.rituel?.niMods));
 }
 
 const FLUX = paresseux({
@@ -174,13 +175,10 @@ const FLUX = paresseux({
     },
     // ACCESSEUR DE DÉ : le d100 d'incantation ; `critable` faux pour une Prière (aucun Critique).
     die: {
-      read: (p, actor, _parent, s) => {
-        if (!s || !actor || !p.result || p.result.target <= 0) return null;
-        const target = actorIn(s, p.targetId); const spell = sortDuJet(s, p);
-        if (!target || !spell) return null;
-        const { difficulty, extraMod, sources } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
-        const cible = castTestTarget(actor, spell, difficulty, extraMod, catalogueDu(s), sources);
-        return cible && { roll: p.result.roll, cible, critable: !castInfoIsPrayer(spell) };
+      read: (p, _actor, _parent, s) => {
+        const spell = s && sortDuJet(s, p);
+        if (!spell || !p.result || p.result.target <= 0) return null;
+        return { roll: p.result.roll, cible: cibleDe(cibleDuLancement(p.result)), critable: !castInfoIsPrayer(spell) };
       },
       write: (s, p, actor, _g, tr) => (actor ? jetDIncantationReecrit(s, p, actor, tr) : null),
       // Voie RÉSILIENCE : le point acheté fait PARTIR le sort (DR ≥ NI, LDB 17 l.75).
@@ -204,7 +202,7 @@ const FLUX = paresseux({
         const { difficulty, extraMod, sources, sea, env, missile } = jetNaturelDIncantation(s, p, actor, target, spell, catalogueDu(s));
         // — Résilience « Je ne faillirai pas ! » (LDB 17 l.68) —
         const ni = castInfo(spell).requireNI ? garanti(castingNumberOf(spell, env, p.rituel?.niMods, actor, catalogueDu(s)), spell.id, 'NI du Sort incanté') - reserveAuDr(actor, spell, catalogueDu(s)) : 0;
-        const cible = p.result && p.result.target <= 0 ? null : castTestTarget(actor, spell, difficulty, extraMod, catalogueDu(s), sources);
+        const cible = p.result ? (p.result.target > 0 ? cibleDe(cibleDuLancement(p.result)) : null) : castTestTarget(actor, spell, difficulty, extraMod, catalogueDu(s), sources);
         if (!cible) return null; // Compétence d'incantation non maîtrisée : rien à forcer
         const tgt = clampTarget(cible).target;
         // Dé PAR DÉFAUT = LE MEILLEUR (LDB 17 l.68 « vous choisissez le résultat »), jamais le dé raté
@@ -218,7 +216,7 @@ const FLUX = paresseux({
         const force = malepierreConsumed ? bumpSL(choisi, malepierreConsumed) : choisi;
         // `Math.max(0, …)` : le DR du MEILLEUR dé suffit — un +1 fantôme au-dessus du maximum
         // nourrirait la Surincantation (LDB 47) sans rien dans la source pour le justifier.
-        return castRelance(s, p, rederiveCastSL(actor, target, spell, lancerRepose(force, p.result?.base, p.result ? p.result.malepierreConsumed : malepierreConsumed), missile, Math.max(0, ni - force.sl), sea, env, catalogueDu(s), p.rituel?.niMods));
+        return castRelance(s, p, rederiveCastSL(actor, target, spell, lancerRepose(force, p.result ? { base: p.result.base, malepierreConsumed: p.result.malepierreConsumed, drDeLaCible: p.result.drDeLaCible } : { malepierreConsumed, drDeLaCible: cible.dr }), missile, Math.max(0, ni - force.sl), sea, env, catalogueDu(s), p.rituel?.niMods));
       }
       // — Jet NORMAL (relance Chance/Pacte) : re-jet complet. LDB 17 l.23 —
       return castRelance(s, p, jeterLIncantation(s, p, actor, target, spell, jeterAuDe(catalogueDu(s)), catalogueDu(s)));
@@ -233,9 +231,8 @@ const FLUX = paresseux({
         const spell = sortDuJet(s, p);
         return spell ? { skill: castInfo(spell).skill, sort: spell.id } : null;
       },
-      // Des DR que le jet compte, sa cible inversée ne garde que ceux des effets du porteur : `jetDIncantationReecrit` y
-      // remet les modificateurs propres au Test.
-      current: ({ result }) => (result && result.target > 0 ? { roll: result.roll, ...cibleMesuree({ ...result, drComptes: result.drDeSequelle }) } : null),
+      // `jetDIncantationReecrit` y remet les modificateurs propres au Test.
+      current: ({ result }) => (result && result.target > 0 ? { roll: result.roll, ...cibleDuLancement(result) } : null),
       evaluate: (s, p, actor, _g, tr) => {
         const patch = jetDIncantationReecrit(s, p, actor, tr);
         return patch?.result ? { patch: () => patch, issue: { roll: patch.result.roll, sl: patch.result.sl, success: tr.success } } : null;
@@ -256,7 +253,7 @@ const FLUX = paresseux({
 export const fluxDIncantation = (): RollFlowHandlers => FLUX.incantation;
 
 /** L'étape d'incantation courante est jouée : `suite` d'abord, puis l'issue de son Test (`issuesDesTests`), confiée à ce qui attend
- *  encore. MSRC 16 l.152 ; LDB 17 l.81 */
+ *  encore. MSRC 16 l.146 ; LDB 17 l.81 */
 export function finirLIncantation(get: Get, set: Set, suite?: Parameters<typeof passerLEtapeCourante>[2]): void {
   const issues = FLUX.incantation.issuesDesTests(get).filter((c) => c.verbe === 'issueDuTest');
   set((s) => {

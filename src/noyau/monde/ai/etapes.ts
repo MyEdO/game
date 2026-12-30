@@ -11,6 +11,8 @@ import { ciblesAPulsion } from '../../../engine/psychology';
 import type { EnemyTurnInput, CastableSpell, MemoDeLaDecision, EnemyAction } from './contrat';
 import type { Candidate } from './candidats';
 import type { evaluationDe } from './lecture';
+import type { Mal } from './perils';
+import type { BattleZone } from '../zones';
 
 // === ÉTAPES DE LA DÉCISION : chacune ajoute à la précédente ce qu'elle en a lu.
 
@@ -56,7 +58,7 @@ export interface Situation extends Tour {
 }
 /** La situation, et ce que l'acteur a en main là où il est. */
 export interface Arsenal extends Situation {
-  /** Action due à une Prière (LDB 40 l.74) : seules les Prières restent candidates (filtre de l'argmax). */
+  /** Action due à une Prière (LDB 40 l.71) : seules les Prières restent candidates (filtre de l'argmax). */
   priereImposee: boolean;
   /** L'attaque imposée, par la Frénésie ou par un effet, ferme ce que la barre du joueur ferme (`action-libre-hors-frenesie`). */
   frenzied: boolean;
@@ -112,9 +114,13 @@ export interface Marche extends Viviers {
   portes: NonNullable<EnemyTurnInput['portes']>;
   /** Les portes magiques qu'il traverserait : celles où il n'est pas déjà. */
   portesOuvertes: NonNullable<EnemyTurnInput['portes']>;
+  /** Les zones en vue qui le blesseraient au passage. */
+  perils: readonly BattleZone[];
+  /** Ce que lui coûtent les zones en vue d'aller à la case `k`, ou d'y rester (`malDuTrajet`). */
+  malVers: (k: string) => Mal;
   /** Tout ce que son Mouvement couvre, un effet le retînt-il ou une porte l'emportât-elle. */
   portee: ReadonlyMap<string, number>;
-  /** Cases atteignables ce tour (inclut la case de départ à distance 0). Vol (LDB 85 l.433) :
+  /** Cases atteignables ce tour sans y laisser la vie (`mortelPour`), celle de départ à distance 0 comprise. Vol (LDB 85 l.433) :
    *  ligne directe, seules les cases d'atterrissage doivent être praticables et libres. */
   reach: ReadonlyMap<string, number>;
   /** Un combattant qui PORTE une arme à distance (ou un sort offensif) se positionne en TIREUR : il vise sa
@@ -146,7 +152,7 @@ export interface Choix extends Moyens {
    *  Contact). Null si aucun héros visible → bénéfice marginal contre un mannequin neutre (aiSpellValue). */
   refEnemy: Combatant | null;
   evaluationDuGeste: ReturnType<typeof evaluationDe>;
-  /** Ce que ses effets font à ses invocations, elles comptées des siens. VDM 10 l.400 */
+  /** Ce que ses effets font à ses invocations, elles comptées des siens. VDM 10 l.399 */
   invocations: Combatant[];
   /** Pas menacé au contact avec un repli (LDB 46 l.144), et sans réserve aboutie : elle se lance ou attend, aucune autre
    *  Focalisation ne la remplace (LDB 46 l.130). */

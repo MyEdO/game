@@ -1,13 +1,13 @@
 import { libelleOuAbsence, rangeesNommees } from '../data';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { destineeDe, talentDeDestinee } from '../engine/acquisitionTalents';
+import { talentDeDestinee } from '../engine/acquisitionTalents';
 import { catalogueDu } from '../engine/catalogueDu';
 import { entiteDeLaCause } from '../engine/fortune';
 import { entreeDeDonnee } from '../engine/journal';
 import { campOf, estPersonnageJoueur } from '../engine/relations';
 import { fortuneMax, reserveEstFermee } from '../engine/talentEffects';
 import {
-  CATEGORY_BY_SOURCE_KIND,
+  effectRef,
   type CauseDuDeces,
   type Combatant,
   type Destinee,
@@ -84,7 +84,7 @@ export function nouveauxDossiersDeDestinee(s: Jeu & Partial<CatalogueDeLaPartie>
   for (const defunt of defuntsDesJoueurs(s)) {
     if (!defunt.deces || Object.prototype.hasOwnProperty.call(s.dossiersDeDestinee, defunt.id)) continue;
     const talent = talentDeDestinee(defunt, cat);
-    const prophetie = talent && prophetieEnVigueur(destineeDe(defunt, cat));
+    const prophetie = talent && prophetieEnVigueur(defunt.destinee);
     const place = prophetie && placeDuHeros(s, defunt.id);
     if (!place || !estTenueParUnSiege(s, compagnieDeLaPlace(s, place))) continue;
     const participantId = joueurDe(s.succession, defunt.id);
@@ -110,7 +110,7 @@ function entreeDeLaCause(s: Jeu, d: DossierDeDestinee) {
   const genre = cause.genre;
   const auteur = genre === 'coup' && cause.assaillantId && nomEnVue(s, cause.assaillantId);
   const entite = entiteDeLaCause(cause);
-  const source = entite && { category: CATEGORY_BY_SOURCE_KIND[entite.kind], id: entite.id };
+  const source = effectRef({ source: entite });
   return entreeDeDonnee(talentDuDossier(d), { nature: 'causeDeDestinee', genre, ...(auteur ? { auteur } : {}), ...(source ? { source } : {}) });
 }
 

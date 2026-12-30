@@ -51,6 +51,8 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['conduite-d-engin', 'manœuvre du conducteur d’un engin à réserve (grantsManeuvers, `conduiteDeCoque.ts`) ; EW 18 l.31-41'],
   ['bete-d-attelage', 'Test de Conduite d’attelage à la mort d’une bête, le véhicule lancé : `effects` AUTHORÉ (onSlain, ciblage `{ station }`, op `subirUnProbleme`) ; SWC 05 l.161-174'],
   ['chaudiere', 'manœuvres de qui sert la chaudière d’un véhicule (grantsManeuvers) et réserve choisie au début du combat (`effects`) ; EW 18 l.9, l.17-27'],
+  ['autodestruction', 'manœuvre de qui sert la chaudière d’un véhicule équipé (grantsManeuvers) ; EW 20 l.74-76'],
+  ['event-d-urgence', 'Trait que la coque reçoit de son Amélioration, lu par la condition `has` de la manœuvre `purger` (`maneuvers.json`) ; EW 20 l.64-66'],
   ['declencheur-de-frenesie', 'attaque-Action de mêlée sans Dégâts, Test de Force Mentale de la cible → Frénésie (creatureAttacks.ts) ; restent en desc la première cible choisie et la fin à 1 Blessure (EERC 024 l.21)'],
   ['venin', 'Empoisonné sur PB infligés — `effects` AUTHORÉ du trait (Test de Résistance paramétré par l’arg, fireTriggers onHit)'],
   ['morsure-du-crane-pourpre', 'Calme ou 1 point de Corruption, Focalisation et Langue (Magick) accrues au chaman — `effects` AUTHORÉ du trait (fireTriggers onHit)'],
@@ -61,10 +63,10 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['attaquant-immobile', 'confère Immunité Psychologique (`confereTrait`, `idsDesTraitsGagnes`) ; immobilité, allonge et embuscade restent en desc (Lustria 166)'],
   ['etreinte-etouffante', '`capabilities.issuesDEmpoignade` lu par la prise tenue (VDM 04 l.483)'],
   ['etreinte-gluante', '`capabilities.issuesDEmpoignade` lu par la prise tenue (VDM 11 l.504-512)'],
-  ['indestructible', '`mitigateIncoming` sans exception lu par `incomingDamageNullified` (VDM 10 l.400)'],
-  ['ombre-insaisissable', '`capabilities.inattaquable` et passif `inapercu` lus par le ciblage et `apercoit` (VDM 09 l.434)'],
-  ['flammes-vives', 'En flammes sur PB infligés — `effects` AUTHORÉ du trait (fireTriggers onHit, VDM 10 l.314)'],
-  ['guide-son-invocation', 'marqueur du lanceur lu par la Condition `has` des Épées sanguines et de l’Ombre errante (VDM 08 l.447 ; VDM 10 l.400)'],
+  ['indestructible', '`mitigateIncoming` sans exception lu par `incomingDamageNullified` (VDM 10 l.399)'],
+  ['ombre-insaisissable', '`capabilities.inattaquable` et passif `inapercu` lus par le ciblage et `apercoit` (VDM 09 l.433)'],
+  ['flammes-vives', 'En flammes sur PB infligés — `effects` AUTHORÉ du trait (fireTriggers onHit, VDM 10 l.313)'],
+  ['guide-son-invocation', 'marqueur du lanceur lu par la Condition `has` des Épées sanguines et de l’Ombre errante (VDM 08 l.447 ; VDM 10 l.399)'],
   ['prive-d-avantage', '`capabilities.pasDeGainDElan` lu par `peutGagnerLElan` (LDB 48 l.530)'],
   ['se-cabrer','Piétinement payé par l’Action de Mouvement — `capabilities.freeTrample` lu par `freeAttackCost` (LDB 85 l.314)'],
   // Bestiaire fluvial (MSRC 15) — mécanique AUTHORÉE en `effects` (fireTriggers), comme Constricteur/Venin.
@@ -105,7 +107,7 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['vigueur-mortuaire', 'aura : Instable suspendu chez les morts-vivants à portée (op `traitSuspendu`, `noyau/monde/auras.ts`)'],
   ['glas-des-morts', 'aura : +20 aux incantations de Nécromancie à portée (op `testMod`, `castingValue`)'],
   ['brasero-de-malefeu', 'aura : −20 au Savoir (Magie) à portée (op `skillMod`, `skillModParts`)'],
-  // Désespoir (VDM 09 l.280) : mécanique AUTHORÉE en `effects`, comme Venin/Constricteur — le
+  // Désespoir (VDM 09 l.279) : mécanique AUTHORÉE en `effects`, comme Venin/Constricteur — le
   // déclencheur d'HORLOGE `onWake` est dispatché par `fireWakeTriggers` (noyau/clockHooks, bus-owned),
   // cadencé par `runDailyUpkeep` le jour d'une nuit JOUÉE.
   ['desespoir', 'État Exténué au réveil pendant une semaine — `effects` AUTHORÉ (onWake → op condition extenue, fireWakeTriggers/clockHooks) ; la borne d’une semaine est la durée d’horloge du Trait accordé (`grantTrait.durationHours` du sort Aperçu de la mort, purgée par purgeClockEffects), cf. `noyau/clock-triggers.hors-store.test.ts`'],
@@ -136,6 +138,8 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['compagnon-perception', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `niveauxAuDR`'],
   ['compagnon-resilience', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `niveauxAuDR`'],
   ['compagnon-discretion', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `niveauxAuDR`'],
+  ['fouissement', 'ZI 134 — `capabilities.franchitLesMurs`, lue par `passeLesMurs` : l’enceinte n’arrête pas qui passe dessous'],
+  ['tunnelier', 'BNO 38 — `capabilities.franchitLesMurs`, lue par `passeLesMurs` : l’enceinte n’arrête pas qui passe dessous'],
   ['compagnon-transformation', 'ADE3 71 l.15 — `aura` au maître lié à 4 mètres (deux `grantTalent`), projetée par `aurasDuCombat`, lue par `effectiveTalents` et `niveauxAuDR`'],
 ]);
 
@@ -151,7 +155,6 @@ const JOURNAL_MJ = new Map<string, string>([
   ['decerebre', 'sans I/Int/FM/Soc, joue toujours en dernier — pas de système « sans Initiative » (MJ)'],
   ['voleur-de-chair', 'revêt la peau d’un humain tué (trait de Gideon) — pas de système de déguisement (MJ)'],
   // Traits ZI sans système support (desc verbatim, MJ).
-  ['fouissement', 'déplacement par creusement de tunnel — pas de système de fouissement (positionnement MJ)'],
   ['destabilisant', 'aura ZI : une créature Instable à proximité compte ses Avantages −2 en fin de Round — pas de système d’aura inter-créatures modélisé (MJ ; cf. Feu de Tzeentch)'],
   // Trait VDM sans SEAM de déclenchement — dette OUVERTE #862 (le dispatcher doit observer le TIERS) ;
   // la desc verbatim est affichée, rien n'est inventé. `raw.manifest.json` ne peut pas porter cette
@@ -164,8 +167,7 @@ const JOURNAL_MJ = new Map<string, string>([
   ['telepathie-animale', 'ADE3 82 — le joueur mène lui-même le familier : aucune consigne à transmettre'],
   ['messager-ade3', 'ADE3 82 — le familier suit le groupe sur la carte : aucun message à porter'],
   ['sans-odorat', 'VDM 02 l.529 — aucun Test du jeu ne demande l’odorat'],
-  ['partage-sensoriel', 'ADE3 82 — le familier suit le groupe sur la carte : aucun lieu à percevoir de loin'],
-  ['invisibilite', 'ADE3 82 — aucun op ne vise le Test de Perception d’un observateur, ni d’activation une fois par jour (#5966)'],
+  ['partage-sensoriel', 'ADE3 82 — le familier suit le groupe, qui voit déjà par ses yeux en combat ; aucun Sort ne part de son corps'],
   ['horreur-metamorphe', 'PDTC 85 — `polymorph` et `transform` nomment une créature fixe : aucune op ne prend une forme choisie en jeu, ni celle d’un individu étudié'],
   ['main-massue', 'EERC 62 — aucun op ne modifie le jet de sévérité d’une Blessure critique infligée'],
   ['impregne-de-mort', 'EERC 64 — aucun op ne porte +DR ou un malus à l’incantation d’un Domaine nommé dans un rayon en mètres : `aura` porte au Bonus d’une Caractéristique, `castWard` vise tout Sort'],
@@ -190,6 +192,8 @@ const DISPATCH = new Set<string>([
   'corruption-mentale', 'demoniaque', 'elite', 'endurant', 'ethere', 'fabrique', 'foulee', 'furtif',
   // Bestiaire non officiel, forme d'`ethere` : fiche `user-arbitrage-contenu-fan-sans-code-neuf`.
   'immunite-attaques-ordinaires',
+  // ADE3 71 l.83 : `passive` = `gesteOffert`.
+  'invisibilite',
   'grand', 'immunite', 'infravision', 'insensible-a-la-douleur', 'instable', 'intelligent', 'magique',
   'meneur', 'mutation', 'nerveux', 'nuee', 'parasite', 'perturbant', 'protection', 'rage', 'rapide',
   // Rampant (MSRC 15) : capability `noRun` (donnée) → `runMultiplier`=0 (budget de Course nul), la Marche
@@ -259,7 +263,7 @@ const DISPATCH = new Set<string>([
   // (parsePsychTraits, `groupesDe`) + `passive` (`charMod`, `grantTalent`, `grantCareerTalent`), même canal que
   // les Marques de Khorne et de Tzeentch.
   'marque-de-nurgle', 'marque-de-slaanesh',
-  // Ogre (ADE II 2 l.751, folio 31) : `capabilities.encumbranceFactor`/`consumptionFactor` (donnée)
+  // Ogre (ADE II 2 l.748, folio 31) : `capabilities.encumbranceFactor`/`consumptionFactor` (donnée)
   // — lus par `combatFeatures/dispatch.traitEncumbranceFactor` (composé max talent/trait dans `items.maxEncumbrance`)
   // et `provisions.traitConsumptionFactor` (composé dans `dailyFoodUpkeep`). Canal
   // dispatch (capability lue par id, MÊME lecture ciblée `c.traits` que Marque de Khorne).

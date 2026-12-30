@@ -54,15 +54,17 @@ import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 export function touchActors(state: Jeu, qui?: readonly string[]): PatchDeFlux {
   const possessions = possessionsDesBetesTouchees(state);
   const betes = possessions !== state.possessions ? { possessions } : {};
-  if (state.battle && !apresLeReport(state)) return { battle: { ...state.battle, combatants: [...state.battle.combatants] }, ...betes };
+  const file = state.battle ? { battle: { ...state.battle, combatants: [...state.battle.combatants] } } : {};
+  if (state.battle && !apresLeReport(state)) return { ...file, ...betes };
   const reserves = qui ? state.compagnies.filter((c) => c.reserve.some((m) => qui.includes(m.heros.id))) : state.compagnies;
   const horsDuGroupe = [...reserves.flatMap((c) => c.reserve.map((m) => m.heros.id)), ...state.detenus.flatMap((d) => (!qui || qui.includes(d.heros.id) ? [d.heros.id] : []))];
-  if (state.battle) return { ...ecrireActeur(state, horsDuGroupe, (h) => h), ...betes };
-  return { ...ecrireActeur(state, horsDuGroupe, (h) => h), ...(state.serieSubie ? { serieSubie: { ...state.serieSubie } } : {}), ...(state.sequence && fichesDeLaCourse(state).length ? { sequence: { ...state.sequence } } : {}), ...(state.travelPlan?.vehicle ? { travelPlan: { ...state.travelPlan } } : {}), ...(state.pnjsHeberges.length ? { pnjsHeberges: state.pnjsHeberges.map((h) => ({ ...h })) } : {}), ...betes };
+  const places = { ...ecrireActeur(state, horsDuGroupe, (h) => h), party: [...state.party], ...file };
+  if (state.battle) return { ...places, ...betes };
+  return { ...places, ...(state.serieSubie ? { serieSubie: { ...state.serieSubie } } : {}), ...(state.sequence && fichesDeLaCourse(state).length ? { sequence: { ...state.sequence } } : {}), ...(state.travelPlan?.vehicle ? { travelPlan: { ...state.travelPlan } } : {}), ...(state.pnjsHeberges.length ? { pnjsHeberges: state.pnjsHeberges.map((h) => ({ ...h })) } : {}), ...betes };
 }
 
 /**
- * Contexte « Magie des mers » (MDG 02 l.178-186, `DomainData.seaModifier`) pour l’étape de
+ * Contexte « Magie des mers » (MDG 02 l.177-185, `DomainData.seaModifier`) pour l’étape de
  * Focalisation et `resolveCasting` : en mer = en VOYAGE maritime (`travelPlan.mode === 'mer'`) OU en COMBAT
  * d'abordage sur le NAVIRE DE CAMPAGNE (sa coque est un combattant du combat, hors d'un vol,
  * en cours — même détection que la persistance de coque en fin de combat, `combat/`
@@ -82,7 +84,7 @@ export function seaMagicContext(state: Jeu, lanceur?: Combatant): { atSea: boole
 type Vents = BattleState['windsOfMagic'];
 
 /** Les Vents où `pc` se lance : ceux du combat, sinon ceux que ce lancement a tirés, lus de tous.
- *  LDB 46 l.179-190 ; ADE II 04 l.181 */
+ *  LDB 46 l.179-189 ; ADE II 04 l.181 */
 export function ventsDuLancement(s: Pick<Jeu, 'battle'>, pc: Pick<IncantationEnCours, 'vents'> | null): Vents {
   return s.battle?.windsOfMagic ?? (pc?.vents && { ...pc.vents, connusDe: ['groupe', 'neutre', 'hostile'] });
 }
@@ -96,7 +98,7 @@ export function exposeAuxVents(s: Jeu, lanceur: Combatant, cat: Catalogue): bool
 }
 
 /** Modificateur de `vents` au Test de `lanceur`, lu par le jet naturel d'Incantation (`jetNaturelDIncantation`) et l'étape
- *  de Focalisation (`etapeDeFocalisation`) ; 0 sans Vents. LDB 46 l.179-190 */
+ *  de Focalisation (`etapeDeFocalisation`) ; 0 sans Vents. LDB 46 l.179-189 */
 export function windsMagicModOf(vents: Vents, lanceur: Combatant, sort: SpellLike): number {
   return ventsSubis(vents, lanceur, sort)?.mod ?? 0;
 }
@@ -108,7 +110,7 @@ function ventsSubis(vents: Vents, lanceur: Combatant, sort: SpellLike) {
 }
 
 /** La ligne de `vents` qu'annonce un jet d'Incantation ou de Focalisation : avant le dé, seulement connus de son camp
- *  (Seconde vue) ; une fois le dé tombé, toujours. `null` sans Vents actifs. LDB 46 l.179-190 */
+ *  (Seconde vue) ; une fois le dé tombé, toujours. `null` sans Vents actifs. LDB 46 l.179-189 */
 export function ventsAnnonces(vents: Vents, lanceur: Combatant, sort: SpellLike, jete: boolean): ModLine | null {
   const subis = ventsSubis(vents, lanceur, sort);
   return subis && (jete || subis.connusDe.includes(campOf(lanceur))) ? windsModLine(subis) : null;

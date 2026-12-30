@@ -2,7 +2,7 @@
 
 # <span id="page-364-0" data-folio="365"></span>**APPENDIX III**
 
-# **Critical wounds**
+## **Critical wounds**
 
 **ARM CRITICAL WOUNDS**
 

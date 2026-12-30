@@ -662,7 +662,7 @@
     "form": "descripteur",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 29,
+      "page": 28,
       "note": "MSRC 7 l.38"
     },
     "rule": {
@@ -679,7 +679,7 @@
     "form": "descripteur",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 29,
+      "page": 28,
       "note": "MSRC 7 l.39"
     },
     "rule": {
@@ -696,7 +696,7 @@
     "form": "descripteur",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 29,
+      "page": 28,
       "note": "MSRC 7 l.40"
     },
     "rule": {
@@ -713,7 +713,7 @@
     "form": "descripteur",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 29,
+      "page": 28,
       "note": "MSRC 7 l.41"
     },
     "rule": {
@@ -730,7 +730,7 @@
     "form": "descripteur",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 29,
+      "page": 28,
       "note": "MSRC 7 l.40"
     },
     "rule": {
@@ -888,7 +888,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 13 l.641-643"
+      "note": "MDG 13 l.639-641"
     }
   },
   {
@@ -905,7 +905,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 13 l.641-643"
+      "note": "MDG 13 l.639-641"
     }
   },
   {
@@ -973,7 +973,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 13 l.651"
+      "note": "MDG 13 l.649"
     }
   },
   {
@@ -1130,7 +1130,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 112,
-      "note": "MDG 13 l.471-499"
+      "note": "MDG 13 l.469-497"
     },
     "rule": {
       "id": "degager-un-navire",
@@ -1150,7 +1150,7 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 123,
+      "page": 122,
       "note": "MDG 14 l.63"
     }
   },
@@ -1304,7 +1304,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 131,
-      "note": "MDG 15 l.139"
+      "note": "MDG 15 l.138"
     }
   },
   {
@@ -1338,7 +1338,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 109,
-      "note": "MDG 13 l.354-370"
+      "note": "MDG 13 l.353-369"
     }
   },
   {
@@ -1355,7 +1355,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 109,
-      "note": "MDG 13 l.376"
+      "note": "MDG 13 l.375"
     }
   },
   {
@@ -1371,8 +1371,8 @@
     },
     "source": {
       "book": "mer-des-griffes",
-      "page": 110,
-      "note": "MDG 13 l.514-528"
+      "page": 113,
+      "note": "MDG 13 l.512-526"
     }
   },
   {
@@ -1699,6 +1699,91 @@
     }
   },
   {
+    "id": "etape-rencontre-greement-arrache",
+    "type": "stakes",
+    "label": "Gréement arraché — éviter les cordages",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage se baisse à temps. Échec : une corde le frappe, à un endroit tiré au hasard.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 206,
+      "note": "Lustria 83 l.139"
+    }
+  },
+  {
+    "id": "etape-rencontre-hauts-fonds-traitres",
+    "type": "stakes",
+    "label": "Hauts-fonds traîtres — garder la barque à flot",
+    "cascade": "voyage",
+    "template": "Réussi : la barque passe. Échec : elle s’échoue, et chacun doit descendre la pousser.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 206,
+      "note": "Lustria 83 l.142"
+    }
+  },
+  {
+    "id": "etape-rencontre-barque-echouee",
+    "type": "stakes",
+    "label": "Barque échouée — la remettre à l’eau",
+    "cascade": "voyage",
+    "template": "Réussi : la barque repart. Échec : le Personnage reçoit un État Exténué.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 206,
+      "note": "Lustria 83 l.142"
+    }
+  },
+  {
+    "id": "etape-rencontre-bome-folle",
+    "type": "stakes",
+    "label": "Bôme folle — se baisser à temps",
+    "cascade": "voyage",
+    "template": "Réussi : la bôme passe au-dessus du Personnage. Échec : elle le frappe, à un endroit tiré au hasard.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 206,
+      "note": "Lustria 83 l.144"
+    }
+  },
+  {
+    "id": "etape-rencontre-vent-contraire",
+    "type": "stakes",
+    "label": "Vent contraire — ramer plus longtemps",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage tient le rythme. Échec : il reçoit un État Exténué.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 206,
+      "note": "Lustria 83 l.146"
+    }
+  },
+  {
     "id": "route-peripetie-survie",
     "type": "stakes",
     "label": "Voyage éreintant — itinéraire de substitution",
@@ -1934,7 +2019,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 181,
-      "note": "LDB 18 l.344 (Noyade et Suffocation) ; naufrage MDG 13 l.674. Difficulté MAISON éditable (`mer-naufrage-natation`, #244) — la Source ne la chiffre pas."
+      "note": "LDB 18 l.344 (Noyade et Suffocation) ; naufrage MDG 13 l.672. Difficulté MAISON éditable (`mer-naufrage-natation`, #244) — la Source ne la chiffre pas."
     }
   },
   {
@@ -1951,7 +2036,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 133,
-      "note": "MDG 15 l.245 (événement d'escale 1, Embrigadement)"
+      "note": "MDG 15 l.244 (événement d'escale 1, Embrigadement)"
     }
   },
   {
@@ -1968,7 +2053,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 133,
-      "note": "MDG 15 l.245 (événement d'escale 1, Embrigadement)"
+      "note": "MDG 15 l.244 (événement d'escale 1, Embrigadement)"
     }
   },
   {
@@ -1985,7 +2070,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 132,
-      "note": "MDG 15 l.157 (albatros, −2d10/−1d10) et l.173 (feu bleu, +2d10/+1d10)"
+      "note": "MDG 15 l.156 (albatros, −2d10/−1d10) et l.172 (feu bleu, +2d10/+1d10)"
     }
   },
   {
@@ -2002,7 +2087,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 133,
-      "note": "MDG 15 l.257"
+      "note": "MDG 15 l.256"
     }
   },
   {
@@ -2019,7 +2104,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 133,
-      "note": "MDG 15 l.258"
+      "note": "MDG 15 l.257"
     }
   },
   {
@@ -2036,7 +2121,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 133,
-      "note": "MDG 15 l.247"
+      "note": "MDG 15 l.246"
     }
   },
   {
@@ -2104,7 +2189,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 106,
-      "note": "MDG 13 l.164-182 (tableau), l.246-272 (vents)"
+      "note": "MDG 13 l.164-182 (tableau), l.245-271 (vents)"
     }
   },
   {
@@ -2138,7 +2223,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 130,
-      "note": "MDG 15 l.89 (règle) ; tableau l.132-154"
+      "note": "MDG 15 l.89 (règle) ; tableau l.131-153"
     }
   },
   {
@@ -2155,7 +2240,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 130,
-      "note": "MDG 15 l.129 (règle) ; tableau l.239-262"
+      "note": "MDG 15 l.128 (règle) ; tableau l.238-261"
     }
   },
   {
@@ -2542,7 +2627,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 13 l.641-643"
+      "note": "MDG 13 l.639-641"
     }
   },
   {
@@ -2559,7 +2644,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 116,
-      "note": "MDG 13 l.641-643 ; MDG 15 l.254"
+      "note": "MDG 13 l.639-641 ; MDG 15 l.253"
     }
   },
   {
@@ -2916,6 +3001,40 @@
     }
   },
   {
+    "id": "battre-test",
+    "type": "stakes",
+    "label": "Battre",
+    "cascade": "flux",
+    "template": "Test opposé de Force — gagné : l’adversaire est À Terre et son camp perd 1 Avantage ; perdu : son camp en gagne 1.",
+    "form": "descripteur",
+    "rule": {
+      "id": "depenses-d-avantage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 134,
+      "note": "AA 11 l.34"
+    }
+  },
+  {
+    "id": "coup-tordu-test",
+    "type": "stakes",
+    "label": "Coup tordu",
+    "cascade": "flux",
+    "template": "Test opposé d’Agilité — gagné : ton camp gagne 1 Avantage et l’adversaire peut subir un État ; perdu : son camp en gagne 1.",
+    "form": "descripteur",
+    "rule": {
+      "id": "depenses-d-avantage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 134,
+      "note": "AA 11 l.35"
+    }
+  },
+  {
     "id": "chirurgie-simple",
     "type": "stakes",
     "label": "Chirurgie",
@@ -2971,7 +3090,7 @@
     "type": "stakes",
     "label": "Évaluation",
     "cascade": "flux",
-    "template": "Réussi : la valeur de l’objet est estimée à ±10 % et ses qualités cachées sont révélées.",
+    "template": "Réussi : la valeur de l’objet est estimée à ±10 % et ses qualités de fabrication sont révélées.",
     "form": "descripteur",
     "rule": {
       "id": "evaluation",
@@ -2979,7 +3098,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 289,
+      "page": 291,
       "note": "LDB 59 l.41"
     }
   },
@@ -2996,7 +3115,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 128,
+      "page": 136,
       "note": "LDB 10 l.336"
     }
   },
@@ -3086,6 +3205,20 @@
     }
   },
   {
+    "id": "pose-d-une-amelioration",
+    "type": "stakes",
+    "label": "Pose d’une Amélioration",
+    "cascade": "flux",
+    "template": "Chaque Test prend un jour et son DR s’ajoute au total ; un total passé sous 0 repart de zéro. À la cible, les pièces se paient et l’Amélioration est posée. Un arrêt ne pose rien et ne coûte que les jours passés.",
+    "form": "descripteur",
+    "entryCategory": "navalTraits",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 28,
+      "note": "EW 19 l.143 ; EW 20 l.23-38"
+    }
+  },
+  {
     "id": "reparation-d-armure",
     "type": "stakes",
     "label": "Réparation ou ajustement d’une armure",
@@ -3148,7 +3281,7 @@
     "entryCategory": "seaShanties",
     "source": {
       "book": "mer-des-griffes",
-      "page": 71,
+      "page": 63,
       "note": "MDG 09 l.32-40"
     }
   },
@@ -3213,7 +3346,7 @@
     "entryCategory": "crewTestTypes",
     "source": {
       "book": "mer-des-griffes",
-      "page": 108,
+      "page": 121,
       "note": "MDG 14 l.13-19"
     }
   },
@@ -3363,7 +3496,7 @@
     "entryCategory": "maladies",
     "source": {
       "book": "livre-de-base",
-      "page": 187,
+      "page": 186,
       "note": "LDB 20 l.25 — « Contraction : sur un échec d’un Test de Résistance … après un combat »"
     }
   },
@@ -3595,7 +3728,7 @@
     "entryCategory": "spells",
     "source": {
       "book": "livre-de-base",
-      "page": 236,
+      "page": 242,
       "note": "LDB 47 l.311"
     }
   },
@@ -3609,8 +3742,8 @@
     "entryCategory": "maneuvers",
     "source": {
       "book": "livre-de-base",
-      "page": 85,
-      "note": "LDB 85"
+      "page": 341,
+      "note": "LDB 85 l.320"
     }
   },
   {
@@ -3712,7 +3845,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 113,
-      "note": "MDG 13 l.522-526"
+      "note": "MDG 13 l.520-524"
     }
   },
   {
@@ -3729,7 +3862,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 113,
-      "note": "MDG 13 l.528-537"
+      "note": "MDG 13 l.526-535"
     }
   },
   {
@@ -3742,7 +3875,7 @@
     "entryCategory": "psychologies",
     "source": {
       "book": "livre-de-base",
-      "page": 192,
+      "page": 190,
       "note": "LDB 21 l.9 (début de Round) et l.27 (Test étendu de Peur)"
     }
   },
@@ -3756,7 +3889,7 @@
     "entryCategory": "psychologies",
     "source": {
       "book": "livre-de-base",
-      "page": 192,
+      "page": 190,
       "note": "LDB 21 l.9 (début de Round) et l.27 (Test étendu de Peur)"
     }
   },
@@ -3773,7 +3906,7 @@
     },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 92,
+      "page": 91,
       "note": "MSRC 16 l.13 et l.49"
     }
   },
@@ -3867,7 +4000,7 @@
     "type": "stakes",
     "label": "Franchir son Obstacle",
     "cascade": "combat",
-    "template": "Franchis : {franchis}. À franchir pour l’emporter : {requis} sur {coureurs}.",
+    "template": "Franchis : {franchis}. Il en faut {requis} sur {coureurs}. {sinon}",
     "form": "descripteur",
     "rule": {
       "id": "poursuite",
@@ -4001,7 +4134,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 115,
-      "note": "MDG 13 l.573-582"
+      "note": "MDG 13 l.571-580"
     }
   },
   {
@@ -4018,7 +4151,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 117,
-      "note": "MDG 13 l.664"
+      "note": "MDG 13 l.662"
     }
   },
   {
@@ -4035,7 +4168,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 115,
-      "note": "MDG 13 l.590-601 ; EER 014 l.68-77"
+      "note": "MDG 13 l.588-599 ; EER 014 l.68-77"
     }
   },
   {
@@ -4107,6 +4240,40 @@
     }
   },
   {
+    "id": "critique-rafistole-par-l-artisan",
+    "type": "stakes",
+    "label": "Critique rafistolé par un artisan",
+    "cascade": "voyage",
+    "template": "Réussite : le Critique est sans effet jusqu’à la fin de l’aventure, pour {prix}. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.355"
+    }
+  },
+  {
+    "id": "reparation-de-fortune-par-l-artisan",
+    "type": "stakes",
+    "label": "Réparation de fortune par un artisan",
+    "cascade": "voyage",
+    "template": "Réussite : la coque regagne {degats} Blessures plus les DR, jusqu’à la fin de l’aventure, pour {prix}. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.355"
+    }
+  },
+  {
     "id": "reperage-de-critique",
     "type": "stakes",
     "label": "Repérer les dégâts",
@@ -4120,7 +4287,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 117,
-      "note": "MDG 13 l.692"
+      "note": "MDG 13 l.690"
     }
   },
   {
@@ -4137,7 +4304,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 117,
-      "note": "MDG 13 l.692"
+      "note": "MDG 13 l.690"
     }
   },
   {
@@ -4154,7 +4321,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 117,
-      "note": "MDG 13 l.692"
+      "note": "MDG 13 l.690"
     }
   },
   {
@@ -4197,6 +4364,74 @@
     "label": "Réparation des Critiques d’un appareil",
     "cascade": "voyage",
     "template": "Réussite : les Critiques sont réparés pour de bon. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.351-355"
+    }
+  },
+  {
+    "id": "vehicule-reparation-par-l-artisan",
+    "type": "stakes",
+    "label": "Réparation d’un véhicule par un artisan",
+    "cascade": "voyage",
+    "template": "Réussite : {degats} Blessures plus les DR rendues pour de bon, au plus {plafond}, pour {tarif} CO chacune. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.351-355"
+    }
+  },
+  {
+    "id": "vehicule-reparation-par-le-groupe",
+    "type": "stakes",
+    "label": "Réparation d’un véhicule par le groupe",
+    "cascade": "voyage",
+    "template": "Réussite : {degats} Blessures plus les DR rendues pour de bon, au plus {plafond}. Réussite ou échec : {minutes} minutes de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.351-355"
+    }
+  },
+  {
+    "id": "vehicule-avarie",
+    "type": "stakes",
+    "label": "Réparer une avarie de véhicule",
+    "cascade": "voyage",
+    "template": "Réussite : {avarie}, réparé pour de bon. Réussite ou échec : {heures} h de travail.",
+    "form": "descripteur",
+    "rule": {
+      "id": "metier",
+      "type": "skill"
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.351-355"
+    }
+  },
+  {
+    "id": "vehicule-avarie-par-l-artisan",
+    "type": "stakes",
+    "label": "Avarie de véhicule confiée à un artisan",
+    "cascade": "voyage",
+    "template": "Réussite : {avarie}, réparé pour de bon, pour {prix}. Réussite ou échec : {heures} h de travail.",
     "form": "descripteur",
     "rule": {
       "id": "metier",
@@ -4264,7 +4499,7 @@
     "entryCategory": "structureCriticals",
     "source": {
       "book": "aux-armes",
-      "page": 120,
+      "page": 121,
       "note": "AA 10 l.114"
     }
   },
@@ -4299,7 +4534,41 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 57,
-      "note": "ADE II 04 l.181 ; LDB 46 l.183-190"
+      "note": "ADE II 04 l.181 ; LDB 46 l.183-189"
+    }
+  },
+  {
+    "id": "flux-magique",
+    "type": "stakes",
+    "label": "Flux magique",
+    "cascade": "combat",
+    "template": "Un d10 : jusqu’au prochain Round, tout Sort du Domaine tiré dont le Test réussit est une Incantation Critique.",
+    "form": "descripteur",
+    "rule": {
+      "id": "incantation",
+      "type": "regle"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 192,
+      "note": "VDM 14 l.94"
+    }
+  },
+  {
+    "id": "flux-controle",
+    "type": "stakes",
+    "label": "Choix du Flux magique",
+    "cascade": "combat",
+    "template": "Réussite : vous choisissez le Domaine que favorise le Flux magique ce Round. Échec : le Flux tiré demeure.",
+    "form": "descripteur",
+    "rule": {
+      "id": "incantation",
+      "type": "regle"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 192,
+      "note": "VDM 14 l.94"
     }
   },
   {
@@ -4429,7 +4698,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 124,
-      "note": "VDM 09 l.383"
+      "note": "VDM 09 l.382"
     }
   },
   {
@@ -4833,7 +5102,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 99,
-      "note": "ZI 13 l.306-310, l.316"
+      "note": "ZI 13 l.304-308, l.314"
     }
   },
   {
@@ -4930,7 +5199,21 @@
       "book": "livre-de-base",
       "page": 124,
       "note": "LDB 09 l.308 — le moteur octroie +1 par Test réussi et plafonne au Bonus de Caractéristique ; il ne modélise PAS la condition d'interruption (« à condition que vous soyez capable d'observer vos cibles et que vous ne soyez pas interrompu ») : écart ouvert en #1141"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "combat-aa-avantage-groupe"
+        },
+        "template": "Réussite : +2 Avantages à la réserve de votre camp, +3 avec 6 DR ou plus. Échec : aucun. L’Action est dépensée dans les deux cas.",
+        "form": "descripteur",
+        "source": {
+          "book": "aux-armes",
+          "page": 133,
+          "note": "AA 11 l.22, l.94"
+        }
+      }
+    ]
   },
   {
     "id": "marche-rumeur",
@@ -5166,7 +5449,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 135,
-      "note": "MDG 15 l.335-341 — le moteur porte le +1 DR de Surplus au VENDEUR ; le RAW l'accorde aux « Tests de Marchandage entrepris pour acheter des marchandises dans la colonne Surplus » (« car les vendeurs locaux peuvent toujours se permettre d'offrir de bons prix sur ce type de cargaison ») : écart ouvert en #3002"
+      "note": "MDG 15 l.334-340 — le moteur porte le +1 DR de Surplus au VENDEUR ; le RAW l'accorde aux « Tests de Marchandage entrepris pour acheter des marchandises dans la colonne Surplus » (« car les vendeurs locaux peuvent toujours se permettre d'offrir de bons prix sur ce type de cargaison ») : écart ouvert en #3002"
     }
   },
   {
@@ -5183,7 +5466,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 136,
-      "note": "MDG 15 l.385-397"
+      "note": "MDG 15 l.384-396"
     }
   },
   {
@@ -5200,7 +5483,7 @@
     "source": {
       "book": "lustria",
       "page": 211,
-      "note": "Lustria 86 l.40 ; LDB 59 l.43 ; MDG 15 l.337"
+      "note": "Lustria 86 l.40 ; LDB 59 l.43 ; MDG 15 l.336"
     }
   },
   {
@@ -5217,7 +5500,7 @@
     "source": {
       "book": "lustria",
       "page": 211,
-      "note": "Lustria 86 l.40 ; LDB 59 l.43 ; MDG 15 l.337"
+      "note": "Lustria 86 l.40 ; LDB 59 l.43 ; MDG 15 l.336"
     }
   },
   {
@@ -5353,7 +5636,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 136,
-      "note": "MDG 15 l.366-372"
+      "note": "MDG 15 l.365-371"
     }
   },
   {
@@ -5597,7 +5880,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 161,
-      "note": "VDM 12 l.389, l.423"
+      "note": "VDM 12 l.387, l.421"
     }
   },
   {
@@ -6085,6 +6368,227 @@
     "rule": {
       "id": "activites-de-voyage",
       "type": "regle"
+    }
+  },
+  {
+    "id": "pleine-nature-peripetie",
+    "type": "stakes",
+    "label": "Rencontre en pleine nature — le dé",
+    "cascade": "voyage",
+    "template": "Sur un résultat de {seuil} ou plus, une rencontre survient et se tire sur la table du terrain ; sinon, rien ce jour-là.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.5"
+    }
+  },
+  {
+    "id": "etape-rencontre-nature-voie-barree",
+    "type": "stakes",
+    "label": "Voie barrée — bâtir un passage",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe franchit l’obstacle. Échec : il fait un détour de deux jours.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.18"
+    }
+  },
+  {
+    "id": "etape-rencontre-nature-animal-souffrant",
+    "type": "stakes",
+    "label": "Animal souffrant — le soigner",
+    "cascade": "voyage",
+    "template": "Réussi : l’animal se remet. Échec : il contracte une Blessure Purulente, et meurt s’il l’a déjà.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.22"
+    }
+  },
+  {
+    "id": "etape-rencontre-nature-objet-use",
+    "type": "stakes",
+    "label": "Objet usé — le réparer",
+    "cascade": "voyage",
+    "template": "Réussi : l’objet tient bon. Échec : en métal, il devient Bâclé ; sinon, il tombe en morceaux.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.23"
+    }
+  },
+  {
+    "id": "etape-rencontre-nature-betes-en-chasse",
+    "type": "stakes",
+    "label": "Bêtes en chasse — les semer",
+    "cascade": "voyage",
+    "template": "Réussi : les bêtes perdent la piste du groupe. Échec : elles attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.26"
+    }
+  },
+  {
+    "id": "etape-rencontre-ennemis-en-pleine-nature",
+    "type": "stakes",
+    "label": "Ennemis en vue — se cacher",
+    "cascade": "voyage",
+    "template": "Réussi : la bande passe sans rien voir. Échec : elle surprend le groupe.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 116,
+      "note": "DSLF 113 l.27"
+    }
+  },
+  {
+    "id": "etape-rencontre-montagne-eboulis",
+    "type": "stakes",
+    "label": "Pente d’éboulis — la traverser",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage passe. Échec : il fait une chute de 1d10 mètres.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.34"
+    }
+  },
+  {
+    "id": "etape-rencontre-foret-carex-sanglants",
+    "type": "stakes",
+    "label": "Carex sanglants — les reconnaître",
+    "cascade": "voyage",
+    "template": "Réussi : le groupe évite les plantes. Échec : il les traverse.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.43"
+    }
+  },
+  {
+    "id": "etape-rencontre-foret-carex-sanglants-esquive",
+    "type": "stakes",
+    "label": "Carex sanglants — leur échapper",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage évite les branches. Échec : il subit un coup de 5 Dégâts à un endroit tiré au hasard.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.43"
+    }
+  },
+  {
+    "id": "etape-rencontre-foret-herbes",
+    "type": "stakes",
+    "label": "Clairière aux herbes — les reconnaître",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage cueille une herbe rare. Échec : il ne la remarque pas.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.44"
+    }
+  },
+  {
+    "id": "etape-rencontre-marais-vase-mouvante",
+    "type": "stakes",
+    "label": "Vase mouvante — la traverser",
+    "cascade": "voyage",
+    "template": "15 DR cumulés : le Personnage passe. Maladresse : il suffoque, perd 1 Blessure et recommence.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 118,
+      "note": "DSLF 113 l.54"
+    }
+  },
+  {
+    "id": "etape-rencontre-marais-air-vicie",
+    "type": "stakes",
+    "label": "Air vicié — y résister",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage garde ses esprits. Échec : il est comme ivre.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 118,
+      "note": "DSLF 113 l.55"
+    }
+  },
+  {
+    "id": "butin-d-un-tombeau",
+    "type": "stakes",
+    "label": "Butin d’un tombeau antique",
+    "cascade": "voyage",
+    "template": "Le butin du tombeau : l’entrée tirée revient à qui le fouille.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 121,
+      "note": "DSLF 114 l.63-76"
     }
   }
 ]

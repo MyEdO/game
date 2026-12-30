@@ -183,7 +183,7 @@ export function leverParLaTrahison(get: Get, set: SetFn, auteur: Combatant, cibl
   if (leves.length) enfilerAuJournal(get, set, [...leves.map((e) => finDEffet(auteur, e)), ...sortie], auteur.id);
 }
 
-/** L'issue du Test de défense de `target`, que ses effets lisent. MSRC 16 l.152 ; LDB 17 l.81 */
+/** L'issue du Test de défense de `target`, que ses effets lisent. MSRC 16 l.146 ; LDB 17 l.81 */
 export function issueDeLaDefense(get: Get, set: SetFn, target: Combatant, res: AttackResult): EntreeDuJournal[] {
   const { defenderDetail: parade } = res;
   const cat = get().catalogue;
@@ -241,7 +241,7 @@ export function ouvrirLaRecuperationDeMunition(get: Get, set: SetFn, tireur: Com
  *  Structures avec (`structuresDesZones`). VDM 04 l.329 ; VDM 08 l.392 */
 export function accorderLesSols(get: Get, set: SetFn, finies?: readonly BattleZone[], neuves: readonly SolPose[] = []): void {
   const { scene, battle, catalogue: cat } = get();
-  if (battle) battle.combatants = structuresDesZones(battle.combatants, zonesEnJeu({ battle }), cat);
+  if (battle) battle.combatants = structuresDesZones(battle.combatants, zonesEnJeu({ battle }), scene, cat);
   if (!scene) return;
   for (const z of finies ?? []) if (battle && z.sol && z.qui) {
     const caster = poseurDeLaZone(z, battle.combatants);

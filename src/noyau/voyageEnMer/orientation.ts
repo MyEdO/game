@@ -25,7 +25,7 @@ import { garanti } from '../../lib/garanti';
 import { buildVoyageCrewStep, titulairesDuTest, etapeDEquipageOuDuMonde } from './equipage';
 import { patchSea } from './journal';
 
-/** Signal (phare ou clocher) du port d'arrivée du voyage en cours ; absent, aucun. MDG 13 l.333-351 */
+/** Signal (phare ou clocher) du port d'arrivée du voyage en cours ; absent, aucun. MDG 13 l.332-350 */
 export function signalDuPortDArrivee(get: Get): SignalDuPort | undefined {
   const plan = get().travelPlan;
   const worldMap = get().worldMap as WorldMap | undefined;
@@ -60,12 +60,12 @@ export function distanceDeReperageDeLEmbuscade(get: Get, ambush: NonNullable<Map
 
 export const METRES_PAR_MILLE_MARIN = 1852;
 
-/** L'Orientation du jour. MDG 13 l.309-311 ; MDG 15 l.290 */
+/** L'Orientation du jour. MDG 13 l.308-310 ; MDG 15 l.289 */
 export function etapesDOrientation(get: Get): BuiltCascadeStep[] {
   const carte = { id: 'carte-marine' } as const;
   const aLaCarte = evalCondition({ kind: 'hasItem', objet: carte, duTrajet: true }, conditionCtxDe(get()), get().catalogue);
   const etape = buildVoyageCrewStep(get, 'orientation', 'equipage-orientation', {
-    distanceVueM: Number.POSITIVE_INFINITY, // MDG 13 l.309-311
+    distanceVueM: Number.POSITIVE_INFINITY, // MDG 13 l.308-310
     ...(aLaCarte ? { surLeDR: [{ label: refLabelDuCatalogue('trappings', carte, undefined, get().catalogue), famille: 'jet', dr: regle('mer-carte-orientation-dr', get().catalogue), ref: { category: 'trappings', id: carte.id } }] } : {}),
   });
   return etape ? [etape] : [];
@@ -94,7 +94,7 @@ export function etapeDeLaZoneDeMer(get: Get): BuiltCascadeStep {
     return garanti(monoStep({
       id: idDansLaSequence(get, PREALABLE_DE_LA_ZONE), kind: PREALABLE_DE_LA_ZONE, icon: 'voyage/boussole',
       label: dataLabel(aJouer.label), actor: navigateur, difficulty, ligne: { test: { skill } },
-      second: secondeLecture(navigateur, { skill: second }, difficulty, cat),
+      second: secondeLecture({ actor: navigateur, teste: { skill: second }, difficulty }, cat),
       stake: stakeRef('voyage', PREALABLE_DE_LA_ZONE, { values: { dr: aJouer.dr } }, cat),
       meta: { modificateurDeZone: aJouer.id },
     }, cat), aJouer.id, 'Test préalable de la zone');

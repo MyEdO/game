@@ -360,8 +360,8 @@ test('murs/stockage-web : le stockage web nommé sous src/ est refusé, quel que
     ['src/state/parite-sw.test.ts','(globalThis as { localStorage?: Storage }).localStorage = fake; sessionStorage.clear();',null],
     ['src/gameIso/parite-sw.bench.ts','localStorage.clear();',null],
     ['scripts/parite-sw.mjs','window.localStorage.clear();',null],
-    ['projets/roguelite/recette/parite-sw-etat.mjs','export const s = origine.localStorage;',null],
-    ['projets/roguelite/recette/parite-sw-global.mjs','localStorage.clear();',GLOBAL],
+    ['projets/lustrie/recette/parite-sw-etat.mjs','export const s = origine.localStorage;',null],
+    ['projets/lustrie/recette/parite-sw-global.mjs','localStorage.clear();',GLOBAL],
     ['projets/roguelite/src/parite-sw-projet.ts','export const s = window.localStorage;',PROPRIETE],
   ]
   const resultats=lintFixtures(cas.map(([filePath,code])=>({filePath,code})))
@@ -684,6 +684,23 @@ test('murs/sujet-spec : sous src, la Spécialisation d’une Compétence vit dan
     const vus=selectionnerMessages(resultats[i],m=>m.ruleId===REGLE)
     assert.equal(vus.length,cas[i][2],`${cas[i][0]}: ${JSON.stringify(resultats[i].messages)}`)
     for(const m of vus) {assert.equal(m.severity,2);assert.equal(m.line,1)}
+  }
+})
+
+test('murs/cible-tue : le nom d’une cible du Codex ne se lit pas de sa catégorie et de son id bruts', () => {
+  const REGLE='murs/cible-tue'
+  const cas = [
+    ['src/hote/parite-cible-tue.ts','export const n=refLabel(src.category,{id:src.id});',1],
+    ['src/engine/parite-cible-tue-membre.ts','export const n=refLabelSousCatalogue(f.porte.src.category,f.porte.src,undefined,cat);',1],
+    ['projets/roguelite/src/noyau/parite-cible-tue.ts','export const n=refLabel(src.category,{id:src.id});',1],
+    ['src/hote/parite-cible-tue-dite.ts','export const n=libelleDeLaCible(src);',0],
+    ['src/hote/parite-cible-tue-categorie.ts',"export const n=refLabel('etats',{id});",0],
+    ['src/hote/parite-cible-tue.test.ts','export const n=refLabel(src.category,{id:src.id});',0],
+  ]
+  const resultats=lintFixtures(cas.map(([filePath,code])=>({filePath,code})))
+  for(let i=0;i<cas.length;i++) {
+    const vus=selectionnerMessages(resultats[i],m=>m.ruleId===REGLE)
+    assert.equal(vus.length,cas[i][2],`${cas[i][0]}: ${JSON.stringify(resultats[i].messages)}`)
   }
 })
 

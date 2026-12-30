@@ -59,6 +59,7 @@ import {
   type CampaignVessel,
   type Compagnie,
   type EtatDeJeu,
+  type EtatObserve,
   type Jeu,
   type PosteDInscrit,
   type PosteDuBord,
@@ -75,12 +76,12 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { SHIP_SIZE_ORDER, estNavire, hullShipSize, voieEnVigueur, profilNavalDe } from '../engine/coque';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { espacesDEquipageOccupes, postesRecrutables, type CarrierStateSlice } from './carriers';
-import { exposedCrew, occupantsExposes, propulsionAvarieeDuNavire, tireLaCoque, type PropulsionEnVigueur } from '../engine/shipCritical';
+import { exposedCrew, occupantsExposes, propulsionAvarieeDuNavire, remorqueDuBord, tireLaCoque, type PropulsionEnVigueur } from '../engine/shipCritical';
 import { propulsionsDuNavire, type PropulsionDuNavire } from '../engine/shipBuild';
 import { autonomieDeLaCale, estUnAeronef } from '../engine/airNavigation';
 import { windAspect, windEffect, windForces, type WindAspect, type WindDirection, type WindEffectCell } from '../engine/seaWeather';
 import { brasDeLEquipage, knownShanties } from '../engine/combatFeatures/dispatch';
-import { peutTenter } from '../engine/skills';
+import { peutTenter, type SujetContextualise } from '../engine/skills';
 import { augmenterLaCompetence } from '../engine/character';
 import { maxBy } from '../engine/pick';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -114,7 +115,7 @@ import { changerLaCompagnie, compagnieParId, navireAmarreAilleurs, reserveSoumis
 import { garanti } from '../lib/garanti';
 import type { SeaVoyageState } from './voyageEnMer/etat';
 import type { Dir8 } from '../geometry/dir8';
-import { capEnCombat } from './planDeNavire';
+import { capEnCombat, provenanceDesNavires } from './planDeNavire';
 import { choisirLaMunition } from '../engine/items/munitions';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { Scene } from './monde/scene';
@@ -122,14 +123,12 @@ import { pnjSansCase, spawnEnemy } from './monde/spawn';
 import { dechargerApresUsage, posteDeLaBataille, poserLAltitude } from './monde/shipPostes';
 import { freeTilesNear, inscrireEnBataille } from './summonFlow';
 import { faireEntrerLaReserve } from './entreeDesHeros';
-import { provenanceDesNavires } from './planDeNavire';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { avecLesDus } from './maladiesALaPorte';
-import { applyContraction, expositionSansObjet, type PorteurDeMaladies } from '../engine/disease';
-import type { SujetContextualise } from '../engine/skills';
+import { applyContraction, type PorteurDeMaladies } from '../engine/disease';
+import { expositionSansObjet } from '../engine/expositionDeMaladie';
 import { ligneDeContraction } from './contraction';
 import { inscritAuRole, WORLD_STEP_OWNER, type BatchParticipant, type CascadeStep } from './pendings/cascade';
-import type { BandPorteur } from './rollSeam';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import {
   entreeDeFait,
@@ -140,7 +139,7 @@ import {
   entreeEnPresence,
 } from '../engine/faits';
 import { nomDe } from '../engine/nom';
-import { sourceDeLaGraine, sourceSansDe } from './rollSeam';
+import { sourceDeLaGraine, sourceSansDe, type BandPorteur } from './rollSeam';
 
 /** Marqueur « au repos » : valeur de `shipRole` qui dit « ce marin ne tient AUCUN rôle ». Épinglée comme un
  *  poste (ligne « Repos » du roster, `noyau/poste.reposAsPoste`), elle est respectée telle quelle par
@@ -204,7 +203,7 @@ export function equipageImplique(party: readonly Combatant[], manieurs: readonly
   return apte.filter((c) => manieurs.includes(c.id) || roleDePropulsion(postes.get(c.id), cat));
 }
 
-/** L'effet du vent du jour sur la coque `hull` du trajet au cap `heading`, à son gréement. MDG 13 l.262-286 ; MDG 12 l.248-266 ;
+/** L'effet du vent du jour sur la coque `hull` du trajet au cap `heading`, à son gréement. MDG 13 l.261-285 ; MDG 12 l.248-266 ;
  *  MSRC 12 l.137. PUR. */
 export function effetDuVentDuJour(hull: Combatant, { heading, weather, windFrom }: Required<Pick<SeaVoyageState, 'heading' | 'windFrom' | 'weather'>>, cat: Catalogue): WindEffectCell {
   return effetDuVentSur(hull, weather.vent, windAspect(heading, windFrom), cat);
@@ -212,7 +211,7 @@ export function effetDuVentDuJour(hull: Combatant, { heading, weather, windFrom 
 
 /** L'effet d'un vent de force `duJour` et d'allure `aspect` sur la coque `hull`, à son gréement et sous ses effets actifs (op `vent`) :
  *  les crans changent la force du jour, une force imposée la remplace, un vent favorable ne retranche rien.
- *  MDG 13 l.262-286 ; MDG 11 l.225 ; LDB 42 l.60. PUR. */
+ *  MDG 13 l.261-285 ; MDG 11 l.225 ; LDB 42 l.60. PUR. */
 function effetDuVentSur(hull: Combatant, duJour: string | undefined, aspect: WindAspect, cat: Catalogue): WindEffectCell {
   const traits = hullNavalTraits(hull, cat);
   const rigging = shipHasNavalTrait(traits, 'greement-de-course') ? 'greement' : shipHasNavalTrait(traits, 'clinfoc') ? 'clinfoc' : 'none';
@@ -227,12 +226,12 @@ function effetDuVentSur(hull: Combatant, duJour: string | undefined, aspect: Win
 
 const ventsDesEffets = (hull: Combatant, cat: Catalogue) => navalPassiveOps(hull, cat).flatMap((o) => (o.op === 'vent' ? [o] : []));
 
-/** Le cap de la rencontre dans la rose des vents ; oblique, il n'y figure pas. MDG 13 l.262-270 */
+/** Le cap de la rencontre dans la rose des vents ; oblique, il n'y figure pas. MDG 13 l.261-269 */
 const CAP_AU_VENT: Partial<Record<Dir8, WindDirection>> = { N: 'nord', S: 'sud', E: 'est', O: 'ouest' };
 
 /** Le vent que subit la coque `ship` (`effetDuVentSur`) : celui du jour de mer autour d'elle (`cielAlentour`), à son cap de la rencontre ou du trajet, un cap
  *  oblique le prenant de côté (valeur maison) ; sans jour de mer, celui que ses effets actifs lui donnent, `undefined`
- *  sans eux. MDG 13 l.262-286 ; HEPG 46 l.135. PUR. */
+ *  sans eux. MDG 13 l.261-285 ; HEPG 46 l.135. PUR. */
 export function ventSurLaCoque(s: EtatDuVent, ship: Combatant): WindEffectCell | undefined {
   const { travelPlan, catalogue: cat } = s;
   const { weather: duJour, windFrom, heading } = travelPlan?.sea ?? {};
@@ -248,7 +247,8 @@ type EtatDuVent = Pick<JeuDuNoyau, 'travelPlan' | 'catalogue'> & Partial<Pick<Je
 
 /** La propulsion en vigueur de la coque `ship` sur sa voie (`voieEnVigueur`), que le schéma de véhicule garantit à un
  *  navire. Le navire de campagne en mer garde celle du jour (`modeToday`), en vol celle qui marche (`AirVoyageState.propulsion`)
- *  tant que sa cale la nourrit ; encalminé (`ventSurLaCoque`) ou la soute vide, il passe à sa propulsion suivante. MSRC 07 l.11-17 ; MDG 13 l.17-24,
+ *  tant que sa cale la nourrit ; encalminé (`ventSurLaCoque`) ou la soute vide, il passe à sa propulsion suivante, et encalminé sans
+ *  autre qu'à voiles, à sa remorque (`remorqueDuBord`). MSRC 07 l.11-17 ; MDG 13 l.17-24,
  *  l.296-298, l.715-718, l.751-756 ; EER 014 l.43 */
 export function propulsionEnJeu(get: () => Pick<JeuDuNoyau, 'vessel'> & EtatDuVent, ship: Combatant): PropulsionEnVigueur {
   const { travelPlan, vessel, catalogue: cat } = get();
@@ -256,12 +256,14 @@ export function propulsionEnJeu(get: () => Pick<JeuDuNoyau, 'vessel'> & EtatDuVe
   const { sea, air } = enTrajet ?? {};
   const aSec = ({ carburant }: PropulsionDuNavire) => !!air && !!carburant?.cargo && autonomieDeLaCale(carburant, air.minutesDeMarche, vessel?.cargo) < 1;
   const enMarche = propulsionsDuNavire(ship.creatureId, ship.upgrades, voieEnVigueur(ship, travelPlan, cat), cat).find((p) => p.propulsion.id === air?.propulsion);
-  const encalmine = ventSurLaCoque(get(), ship)?.encalmine;
-  return garanti(
+  const vent = ventSurLaCoque(get(), ship);
+  const enVigueur = garanti(
     propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, voieEnVigueur(ship, travelPlan, cat), ship, sea?.modeToday ?? (enMarche && !aSec(enMarche) ? enMarche.propulsion.id : undefined), cat,
-      (p) => (!!encalmine && p.propulsion.vent === 'voiles') || aSec(p)),
+      (p) => (!!vent?.encalmine && p.propulsion.vent === 'voiles') || aSec(p)),
     ship.creatureId, 'propulsion du navire',
   );
+  const remorque = remorqueDuBord(ship, enVigueur, vent, cat);
+  return remorque ? { ...enVigueur, competence: remorque.competence, remorque } : enVigueur;
 }
 
 /** Compétence de Navigation de la coque `ship` (`propulsionEnJeu`). MSRC 07 l.11-17 ; MDG 13 l.18-19. */
@@ -470,11 +472,11 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
  *  quand le porteur (`porteursDeMaladies`) ne la doit plus (`expositionSansObjet`), sinon il contracte sur échec ; puis
  *  son état s'écrit. Rend la contraction ; rien sans porteur ni dé. LDB 20 l.25 ; MDG 14 l.208-209 ; CRB 039 l.29, l.201 */
 export function contracterABord(
-  get: Get, set: SetFn, row: BatchParticipant, diseaseId: string, jour: number, opts?: { instant?: boolean },
+  get: Get, set: SetFn, row: BatchParticipant, diseaseId: string, jour: number, { retenue, ...opts }: { instant?: boolean; retenue?: boolean } = {},
 ): Applique {
   const aLui = porteursDeMaladies(get, set).find((p) => p.id === row.id);
   if (!aLui || !row.result) return [];
-  const sans = expositionSansObjet(aLui.porteur, diseaseId, jour, get().catalogue);
+  const sans = expositionSansObjet(aLui.porteur, diseaseId, jour, get().catalogue, retenue);
   if (sans) return [entreeDeSansObjet(nomDe(aLui.porteur), sans)];
   const { success } = row.result;
   return avecLesDus(get, set, (ouvrir) => {
@@ -513,7 +515,7 @@ export const estUnGrandNavire = (ship: Combatant, cat: Catalogue): boolean => {
 };
 
 /** Manque de bras du navire `ship` (`effectifDuNavire`), petit équipage ou grand navire par sa Taille (#2853 lecture 1).
- *  MDG 12 l.305 ; MDG 14 l.55 */
+ *  MDG 12 l.303 ; MDG 14 l.55 */
 export function shipUndercrew(get: Get, ship: Combatant, combatants: Combatant[]): UndercrewPenalty {
   const { minimum, presents } = effectifDuNavire(get, ship, combatants);
   return undercrewPenalty(minimum, presents, estUnGrandNavire(ship, get().catalogue));
@@ -588,7 +590,7 @@ function rolesDAutorite(cat: Catalogue): string[] {
 /** Les passifs que les paliers des jauges du navire de campagne donnent aux titulaires de ses rôles, par id de marin : ceux de
  *  l'équipage de sa coque en combat, sinon ceux du groupe s'il est avec le navire (`navireAmarreAilleurs`). MDG 14 l.181,
  *  l.187-202 */
-export function passifsDesRolesABord(s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Map<string, PassiveMod[]> {
+export function passifsDesRolesABord(s: EtatObserve & Partial<CatalogueDeLaPartie>): Map<string, PassiveMod[]> {
   const { vessel, battle } = s;
   const catalogue = catalogueDu(s);
   const parRole = passifsDesRoles('navire', vessel?.jauges, catalogue);
@@ -664,12 +666,12 @@ export function endShanty(get: Get, singer: Combatant): EntreeDuJournal[] {
  * sa COQUE (`estNavire`, à PV) + son ÉQUIPAGE (`crewIds`, de vrais combattants exposés). L'unité
  * sort du combat dès qu'UNE des deux issues RAW est atteinte — dans les DEUX sens, pour que la victoire
  * navale soit gagnable par CHAQUE voie :
- *  - **NAUFRAGE** — la coque coule (`isOutOfAction` : Indice d'Inondation égal à l'Endurance, MDG 13 l.674 ;
- *    à 0 Blessure elle reste en jeu, MDG 13 l.656). L'équipage encore en
+ *  - **NAUFRAGE** — la coque coule (`isOutOfAction` : Indice d'Inondation égal à l'Endurance, MDG 13 l.672 ;
+ *    à 0 Blessure elle reste en jeu, MDG 13 l.654). L'équipage encore en
  *    état passe par-dessus bord : il QUITTE la rencontre (`outOfRencontre`). Sans ça, couler le navire ne
  *    suffirait pas (l'équipage flotterait, or il est quasi inentamable en mêlée — table des Tailles ch.13
  *    l.618-637), et la voie « naufrage » ne conclurait jamais.
- *  - **PRISE À L'ABORDAGE** — tout l'équipage exposé est hors de combat (MDG 13 l.420 : « un abordage
+ *  - **PRISE À L'ABORDAGE** — tout l'équipage exposé est hors de combat (MDG 13 l.419 : « un abordage
  *    déterminé »). Sans personne à bord pour la défendre ou la manœuvrer, la coque sort du combat
  *    (`outOfRencontre`). Sans ça, vaincre l'équipage ne conclurait jamais (la coque, inentamable en mêlée,
  *    resterait un ennemi « vivant »).
@@ -708,7 +710,7 @@ export const faireEntrerLesRenforts = (get: Get, battle: BattleState, scene: Sce
  * marins en RÉSERVE (`reserveDAbordage`) en fait monter une vague neuve, placée près d'elle (`freeTilesNear`), sur ses
  * ponts quand la scène les pose (`provenanceDesNavires`), inscrite à l'initiative après elle et rattachée à son
  * équipage. Passe AVANT `resolveShipUnits`, qui sinon déclarerait la coque prise. Mute EN PLACE, renvoie le journal.
- * MDG 15 l.142, l.148
+ * MDG 15 l.141, l.147
  */
 function monterLesVagues(battle: BattleState, scene: Scene, cat: Catalogue): EntreeDuJournal[] {
   const lines: EntreeDuJournal[] = [];
@@ -1026,7 +1028,7 @@ const inscritsDuBord = (s: { vessel: Pick<CampaignVessel, RegistreDuBord> | null
 export const nombreDInscrits = (vessel: Pick<CampaignVessel, RegistreDuBord>): number => inscritsDuBord({ vessel }).reduce((n, h) => n + h.count, 0);
 
 /** Le dé qui désigne `k` marins perdus parmi les inscrits (`postesPerdus`) ; `undefined` quand il n'y a rien à départager.
- *  MDG 15 l.161, l.245 */
+ *  MDG 15 l.160, l.244 */
 export function deDesPostesPerdus(s: Pick<Jeu, 'vessel'>, k: number): DiceSpec | undefined {
   const postes = inscritsDuBord(s).filter((h) => h.count > 0);
   const n = postes.reduce((total, h) => total + h.count, 0);
@@ -1041,7 +1043,7 @@ export function rangsTires(n: number, k: number, face = 1): number[] {
 }
 
 /** Les postes des `k` marins perdus que désigne la `face` du dé (`deDesPostesPerdus`), dans l'ordre
- *  des registres (`rangsTires`), chaque inscrit à la même chance. MDG 15 l.161, l.245 */
+ *  des registres (`rangsTires`), chaque inscrit à la même chance. MDG 15 l.160, l.244 */
 export function postesPerdus(s: Pick<Jeu, 'vessel'>, k: number, face = 1): PosteDInscrit[] {
   return rangsTires(s.vessel ? nombreDInscrits(s.vessel) : 0, k, face).map((i) => posteDeLInscrit(s, i));
 }
@@ -1082,7 +1084,7 @@ export const membresSansFiche = (s: Pick<Jeu, 'vessel' | 'compagnies' | 'compagn
   return Array.from({ length: crew + troupe }, (_, i) => posteDuMembre(s, i));
 };
 
-/** Ceux d'entre eux que les Éclats peuvent atteindre, ceux à 0 Blessure exceptés (`exposedCrew`). MDG 13 l.584, l.668 */
+/** Ceux d'entre eux que les Éclats peuvent atteindre, ceux à 0 Blessure exceptés (`exposedCrew`). MDG 13 l.582, l.666 */
 export const membresExposes = (s: Parameters<typeof membresSansFiche>[0]): PosteDuBord[] => membresSansFiche(s).filter((p) => blessureDuMembre(p) !== 0);
 
 /** Ce qu'il reste de Blessures à chaque blessé des inscrits et de la troupe du groupe. */
@@ -1118,7 +1120,7 @@ export function inscrireLesRecrues(
 /** L'équipage perd `delta` inscrits (gagne, négatif) : une perte se borne aux inscrits, aux postes de
  *  `selection` ; un gain aux `postesRecrutables`, inscrit au poste `selection`. La seule couture d'une variation
  *  d'effectif, qui la dit en UN fait `equipage` de `raison` sur la coque du navire de campagne (`navireVise`), sous la
- *  `source` qui le fait varier. MDG 12 l.21 ; MDG 14 l.192-202, l.293-302 ; MDG 15 l.161-165, l.245, l.257 */
+ *  `source` qui le fait varier. MDG 12 l.21 ; MDG 14 l.192-202, l.293-302 ; MDG 15 l.160-164, l.244, l.256 */
 export function applyVesselCrewLoss(
   get: Get,
   set: SetFn,
@@ -1153,7 +1155,7 @@ export function applyVesselCrewLoss(
 
 /** Les recueillis sans solde dont `echu` juge le terme (`jusqua`, absent jusqu'au prochain port) atteint rejoignent `crew`
  *  pour une paie normale, les autres restent : rend le fait `engage` sur la coque du navire de campagne.
- *  MDG 15 l.161, l.165 */
+ *  MDG 15 l.160, l.164 */
 export function engagerLesRecueillis(get: Get, set: SetFn, echu: (jusqua: number | undefined) => boolean): EntreeDuJournal[] {
   const { vessel, catalogue } = get();
   const recueillis = vessel?.recueillisSansSolde ?? [];
@@ -1187,7 +1189,7 @@ export function inscritsParRole(vessel: Pick<CampaignVessel, RegistreDuBord>): M
 
 /** Le membre du bord au `poste` comme combattant, blessé comme son registre le dit, aux dés de `des`, en camp `pnj`, sans case, au profil de `porteurDuPoste` : un
  *  inscrit nommé par son rôle, la Navigation que son profil laisse au choix étant celle du navire, fort de ce que l'équipage a
- *  appris (`CampaignVessel.formation`) ; un homme de la troupe par son profil. MDG 14 l.305-380 ; MDG 15 l.296-300 */
+ *  appris (`CampaignVessel.formation`) ; un homme de la troupe par son profil. MDG 14 l.305-380 ; MDG 15 l.295-299 */
 export function membreDuBord(s: Pick<Jeu, 'vessel'> & Partial<CatalogueDeLaPartie>, poste: PosteDuBord, id: string, des: SourceDeDes): Combatant {
   const cat = catalogueDu(s);
   const nom = 'homme' in poste ? garanti(entreeDe('creatures', poste.homme.id, cat), poste.homme.id, 'profil d’un homme de la troupe').label

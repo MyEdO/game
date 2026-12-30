@@ -14,7 +14,7 @@ import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset }
 import { dawnMinute, dayIndex } from './clock';
 import { evalCondition, type Condition, type MagieEnLecture } from './flowCore';
 import { castBlockedBy, priestCult } from './magic';
-import { qualitesDeLObjet } from './qualities/dispatch';
+import { qualitesDeLObjet, sourceDeSaQualite } from './qualities/dispatch';
 import { memeSource, sommeilDesObjetsMagiques } from './suspension';
 import { itemLabel } from './items/don';
 import { recomputeLoadout } from './items/armesDuPorteur';
@@ -45,14 +45,14 @@ const qualitesQuiEndorment = (it: ItemInstance, cat: Catalogue): Qualite[] =>
 /** La Qualité posée `q` est-elle échue à la minute `a` ? ADE II 04 l.163, l.293 */
 const echue = ({ jusquA }: QualityInstance, a: number): boolean => jusquA !== undefined && jusquA <= a;
 
-/** La Condition `condition` de la magie de `it`, que tient `c`, est-elle remplie sous `ou` ; `arg` : l'argument de la
+/** La Condition `condition` de la magie de `it`, que tient `c`, est-elle remplie sous `ou` ; `arg`, `tue` : ceux de la
  *  Qualité qui la porte. ADE II 04 l.159-167 ; SHP 06 l.23 */
-export function sousSaMagie(condition: Condition, c: Combatant, it: Pick<ItemInstance, 'identified' | 'tenuDepuis'>, ou: CirconstancesDeLaMagie, cat: Catalogue, arg?: string): boolean {
+export function sousSaMagie(condition: Condition, c: Combatant, it: Pick<ItemInstance, 'tenuDepuis'>, ou: CirconstancesDeLaMagie, cat: Catalogue, { arg, tue }: Pick<QualityInstance, 'arg' | 'tue'> = {}): boolean {
   const aujourdhui = dayIndex(ou.gameTime);
   const magie: MagieEnLecture = {
     arg,
     pleinAir: ou.pleinAir,
-    motPrononce: it.identified !== false && peutParler(c, cat),
+    motPrononce: !tue && peutParler(c, cat),
     joursDeRespect: (dieu) => aujourdhui - (priestCult(c, cat) === dieu ? c.dernierPeche ?? -Infinity : it.tenuDepuis?.jour ?? aujourdhui),
   };
   return evalCondition(condition, { flags: {}, gameTime: ou.gameTime, magie }, cat);
@@ -68,7 +68,7 @@ function etatDeLaMagie(c: Combatant, it: ItemInstance, tue: ItemInstance['magieE
     : it.tenuDepuis?.porteur === c.id ? it.tenuDepuis : { porteur: c.id, jour: aujourdhui };
   const cause = enJeu.find(({ instance, data }) => (data.subType === 'particularite' && echue(instance, ou.gameTime))
     || (data.entretien !== undefined && it.nourriLe !== matinDe(ou.gameTime, cat))
-    || (data.magieSi !== undefined && !sousSaMagie(data.magieSi, c, { ...it, tenuDepuis }, ou, cat, instance.arg)));
+    || (data.magieSi !== undefined && !sousSaMagie(data.magieSi, c, { tenuDepuis }, ou, cat, instance)));
   return { qualities, tenuDepuis, magieEndormie: tue && (it.artefact || qualitesDeLObjet({ ...it, qualities }, cat).some((q) => q.caps?.objetMagique)) ? tue : cause && { category: 'qualities', id: cause.instance.id } };
 }
 
@@ -107,6 +107,12 @@ const parAnciennete = (a: Rang, b: Rang): number => (a.le === b.le ? (a.uid < b.
 const runesDuCatalogue = memoParIdentite((cat: Catalogue): ReadonlyMap<string, NonNullable<Qualite['data']['rune']>> =>
   new Map(collectionDuCatalogue('qualities', cat).flatMap(({ id, rune }) => (rune ? [[id, rune]] : []))));
 
+/** Le jugement « l'objet porte-t-il une rune ? » sous `cat`. */
+export function porteUneRuneSous(cat: Catalogue): (it: Pick<ItemInstance, 'qualities'>) => boolean {
+  const desRunes = runesDuCatalogue(cat);
+  return ({ qualities }) => qualities.some(({ id }) => desRunes.has(id));
+}
+
 /** Juge les runes des objets `presents`, à `ecartMeters` l'un de l'autre, et écrit en place celles qui dorment. Orgueil : de deux
  *  objets voisins à la même combinaison de runes, seul le plus ancien agit, hors l'objet aux seules runes exemptes ; Jalousie,
  *  ensuite : d'une même rune maîtresse sur deux objets voisins, seule la plus ancienne agit. Un objet qu'une règle éteint n'en
@@ -116,8 +122,9 @@ const runesDuCatalogue = memoParIdentite((cat: Catalogue): ReadonlyMap<string, N
 export function jugerLesRunesVoisines<L>(presents: readonly ObjetPresent<L>[], reveillees: readonly RuneReveillee[], ecartMeters: (a: L, b: L) => number, cat: Catalogue): { touches: Set<ItemInstance>; dits: EntreeDuJournal[] } {
   const objets = new Map<string, ObjetPresent<L> & Rang & { exemplaires: ItemInstance[]; runes: { q: QualityInstance; i: number; data: NonNullable<Qualite['data']['rune']> }[] }>();
   const desRunes = runesDuCatalogue(cat);
+  const estRunique = porteUneRuneSous(cat);
   for (const p of presents) {
-    if (!p.objet.qualities.some(({ id }) => desRunes.has(id))) continue;
+    if (!estRunique(p.objet)) continue;
     const vu = objets.get(p.objet.uid);
     if (vu) { vu.exemplaires.push(p.objet); vu.chance ??= p.chance; continue; }
     if (p.objet.destroyed) continue;
@@ -159,7 +166,7 @@ export function jugerLesRunesVoisines<L>(presents: readonly ObjetPresent<L>[], r
       it.qualities = it.qualities.map((q, i) => endormie(q, siens[i]));
       touches.add(it);
     }
-    if (avant?.motif !== apres?.motif && (apres || avant?.motif !== 'capricieuse') && o.objet.identified !== false) dits.push({ sorte: 'sommeilDeRune', objet: dataLabel(itemLabel(o.objet, cat)), sommeil: apres ?? null });
+    if (avant?.motif !== apres?.motif && (apres || avant?.motif !== 'capricieuse') && o.runes.some(({ q }) => !q.tue)) dits.push({ sorte: 'sommeilDeRune', objet: dataLabel(itemLabel(o.objet, cat)), sommeil: apres ?? null });
   }
   return { touches, dits };
 }
@@ -192,7 +199,7 @@ export function nourrirLesObjets(c: Combatant, depuis: number, a: number, sortie
   for (let matin = matinDe(depuis, cat) + 1; matin <= matinDe(a, cat); matin++) for (const { it, qualite, du } of affames) {
     const cout = it.nourriLe === matin - 1 ? du.blessures : du.reprise;
     if (c.wounds.current <= cout) continue;
-    loseWounds(c, cout, null, sortie, 'sans', cat, undefined, { entite: { kind: 'qualite', id: qualite } }); // ADE II 04 l.172
+    loseWounds(c, cout, null, sortie, 'sans', cat, undefined, { entite: sourceDeSaQualite(it, qualite, cat) }); // ADE II 04 l.172
     it.nourriLe = matin;
     nourri = true;
   }

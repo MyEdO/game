@@ -17,8 +17,11 @@ import {
   commerceDuLieu,
   lieuDuGroupe,
   marcheDuLieu,
+  marcheEcrit,
   placeById,
 } from './worldMap';
+import type { ConditionCtx } from '../engine/flowCore';
+import { catalogueDu } from '../engine/catalogueDu';
 import { peutTenter, refusPersonneNePeutTenter, testValue } from '../engine/skills';
 import { estJete, type TestResult } from '../engine/tests';
 import type { Combatant } from '../engine/types';
@@ -32,7 +35,7 @@ import { ouvrirEtal, ouvrirLeLot, rangerLEtal, type ContextesDeLot, type EtatDeL
 import { confierLaSuite, sequenceEnAttente } from './effets/suites';
 import { controlerALEntree } from './controleDeCargaison';
 import { chainStep } from './enchainerEtape';
-import { composeRollLabel, monoStep, openPartyTest, openWorldTest, ouvrirLEtape, testeurDOffice } from './rollSeam';
+import { composeRollLabel, monoStep, openPartyTest, openWorldTest, ouvrirLEtape, testeurPrevu } from './rollSeam';
 import { compteurDeSequence } from './cascade';
 import { ecrireAuLieu } from './etatsDesLieux';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -133,7 +136,7 @@ import { appraiseRefus, remiseMaximaleDeMarchandage } from './merchantFlow';
 import { currentSeason, type Season } from '../engine/travelStages';
 import { dayIndex, joursParSemaine } from '../engine/clock';
 import type { Get, Set } from './flowTypes';
-import type { FabriqueDuNoyau } from './machinerieDuNoyau';
+import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
@@ -209,9 +212,9 @@ export function ouvrirLeMarche(get: Get, set: Set, compagnie: IdDeCompagnie = ge
 
 /** Refus de `ouvrirLeMarche` : le lieu où se tient la compagnie `compagnie` n'a pas de marché (`MapPlace.market`), ou ne commerce pas
  *  avec l'extérieur (`commerceDuLieu`) ; `null` : il s'ouvre. PUR. Lustria 86 l.52, l.74 */
-export function refusDuMarche(s: Jeu, compagnie: IdDeCompagnie = s.compagnieDuGroupe): RaisonDuRefus | null {
+export function refusDuMarche(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie = s.compagnieDuGroupe): RaisonDuRefus | null {
   const ici = lieuDuGroupe(s, compagnie);
-  if (!ici?.market) return { motif: 'sansMarche' };
+  if (!ici || !marcheEcrit(ici, catalogueDu(s))) return { motif: 'sansMarche' };
   return commerceDuLieu(ici, conditionCtxDe(s)) ? null : { motif: 'sansCommerce', qui: dataLabel(ici.label) };
 }
 
@@ -582,9 +585,9 @@ function genererLAchat(s: EtatDeLEtal, { porteurId, offreId, want }: AchatALaHal
   return { poser: (get, set) => {
     const best = garanti(marchandeurDuGroupe(vueDuMarche(get()).party, cat), offreId, 'marchandeur de l’achat');
     const meta = { ...achat, opposed: oppositionDuMarchand(jet, label) };
-    const plein = decisionDAchatALaHalle(get(), achat, sansMarchander(best.actor), cat);
+    const plein = decisionDAchatALaHalle(get(), achat, sansMarchander(best), cat);
     if (plein.refus) ouvrirLEtape(get, set, marchandageDAchatALaHalle(get(), meta, cat), t('port.actionBuy'));
-    else ouvrirLeChoixDeNegoce(get, set, etapeDAchat(LAND_BUY_CHOICE_KIND, best.actor, meta, plein), t('port.actionBuy'));
+    else ouvrirLeChoixDeNegoce(get, set, etapeDAchat(LAND_BUY_CHOICE_KIND, best, meta, plein), t('port.actionBuy'));
   } };
 }
 
@@ -734,7 +737,7 @@ function conclureLaVenteALaHalle(get: Get, set: Set, v: VenteALaHalle, issue: Is
  *  encore joué, elle le propose, et pour un lot illicite le Test de Charme qui le précède. MSRC 13 l.158 ; Salzenmund 71 l.59 */
 function conclusionDeVenteALaHalle(s: Jeu, v: VenteALaHalle, issue: IssueDuNegoce, opposition: CascadeStepMeta | undefined, cat: Catalogue): BuiltCascadeStep {
   const lot = lotDeCargaison(vueDuMarche(s), v.lotId, cat)?.lot;
-  const charme = !!s.landMarket && !!lot && illiciteALaHalle(s.landMarket, lot, cat) && !!testeurDOffice({ membres: vueDuMarche(s).party }, CHARME, 'decideur', cat);
+  const charme = !!s.landMarket && !!lot && illiciteALaHalle(s.landMarket, lot, cat) && !!testeurPrevu({ membres: vueDuMarche(s).party }, CHARME, cat);
   return etapeDeConclusion(s, LAND_SELL_CONCLUSION_KIND, { ...v }, issue, decisionDeVenteALaHalle(s, v, issue, cat), opposition, charme);
 }
 
@@ -785,7 +788,7 @@ function genererLaVente(s: EtatDeLEtal, { lotId, sellEnc }: VenteALaHalle, tirer
   const { label, jet } = opposantDeRencontre(t('cargo.lAcheteur'), tirer, cat);
   return { poser: (get, set) => {
     const best = garanti(marchandeurDuGroupe(vueDuMarche(get()).party, cat), lotId, 'marchandeur de la vente');
-    ouvrirLeChoixDeNegoce(get, set, conclusionDeVenteALaHalle(get(), { lotId, sellEnc }, sansMarchander(best.actor), { opposed: oppositionDuMarchand(jet, label) }, cat), t('cargo.conclusionDeVente'));
+    ouvrirLeChoixDeNegoce(get, set, conclusionDeVenteALaHalle(get(), { lotId, sellEnc }, sansMarchander(best), { opposed: oppositionDuMarchand(jet, label) }, cat), t('cargo.conclusionDeVente'));
   } };
 }
 
@@ -844,10 +847,10 @@ export function devisDeVenteALaHalle(s: Jeu, lot: CargoLot, cat: Catalogue) {
 }
 
 /** Ce que la compagnie du groupe de `s` attend de la vente du lot `lot` à la halle du lieu `lieu` : son prix en sous de
- *  cuivre, sans Marchandage, et la chance sur cent d'y trouver acheteur ; `null` où il ne se vend pas. PUR. MSRC 13 l.146-156 ; MyEdO/game#7625 */
-export function venteAttendue(s: Jeu, lieu: IdDeLieu, lot: CargoLot, cat: Catalogue): { prix: number; chance: number } | null {
+ *  cuivre, sans Marchandage, et la chance sur cent d'y trouver acheteur, sous le contexte `ctx` de `s` (`conditionCtxDe`) ; `null` où il ne se vend pas. PUR. MSRC 13 l.146-156 ; MyEdO/game#7625 */
+export function venteAttendue(s: Jeu, ctx: ConditionCtx, lieu: IdDeLieu, lot: CargoLot, cat: Catalogue): { prix: number; chance: number } | null {
   const place = placeById(s.worldMap!, lieu);
-  const market = place && marcheDuLieu(place, conditionCtxDe(s));
+  const market = place && marcheDuLieu(place, ctx);
   if (!market) return null;
   const st: LandMarketState = { placeId: lieu, label: place.label, market, offers: [] };
   const la = { ...s, landMarket: st };
@@ -986,7 +989,7 @@ export const TABLES = {
       const { dr } = s.catalogue['contrebande.json'].charme;
       const { acheteur, ...transaction } = step.meta ?? {};
       const { aT, attackerName } = garanti(acheteur as OpposedFreeze | undefined, step.id, 'opposition figée de l’acheteur');
-      const marchandeur = garanti(marchandeurDuGroupe(vueDuMarche(s).party, s.catalogue), step.id, 'marchandeur de la vente').actor;
+      const marchandeur = garanti(marchandeurDuGroupe(vueDuMarche(s).party, s.catalogue), step.id, 'marchandeur de la vente');
       return { insert: [marchandageDeVenteALaHalle(s, { ...transaction, opposed: oppositionDuMarchand(aT, attackerName, step.result.success ? dr : -dr) }, marchandeur, s.catalogue)] };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

@@ -1,9 +1,9 @@
 /** Les noms du Codex : ce qu'une op ou une condition désigne. */
-import { CATEGORY_BY_SOURCE_KIND, type EffectSource, type SommeilDeRune } from '../../../engine/types';
+import { effectRef, type EffectSource, type SommeilDeRune } from '../../../engine/types';
 import { type Catalogue, type EntreeDuDataset, entreeDe } from '../../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import type { PlayerText } from '../../../i18n/playerText';
-import { refLabel } from '../../../data/schemas/catalogue/libelles';
+import { libelleDeLaCible, refLabel } from '../../../data/schemas/catalogue/libelles';
 import { t } from '../../../i18n';
 import type { ActorRef } from '../../../engine/flowCore';
 import type { GameOp } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -15,7 +15,7 @@ import { effetDurableSchema, tablesDeCiblesSchema } from '../../../data/schemas/
 import type { RefDeLieuEcrite } from '../../../data/schemas/grammaire/lieu';
 import { type Relation as RelationDeFaction, attitudeSchema } from '../../../data/schemas/grammaire/faction';
 import type { TraitPose } from '../../../data/schemas/grammaire/reference';
-import { matiereViseeSchema } from '../../../data/schemas/grammaire/valeurs/armure';
+import { matiereViseeSchema, hitLocationSchema } from '../../../data/schemas/grammaire/valeurs/armure';
 import { humanizeFormula } from './nombres';
 import { garanti } from '../../../lib/garanti';
 import { marqueDeLaSorte, sourcesDuCatalogue } from '../../../engine/croissances';
@@ -23,7 +23,7 @@ import { rangeesNommees } from '../../../data/schemas/catalogue/effectTables';
 import type { CodexTarget } from '../../../engine/ruleRefs';
 
 /** Le nom de l'entité `e`, le libellé de sa donnée (`CATEGORY_BY_SOURCE_KIND`). */
-export const libelleDeLEntite = (e: EffectSource, cat: Catalogue = catalogueDuProcessus()): PlayerText => refLabel(CATEGORY_BY_SOURCE_KIND[e.kind], { id: e.id }, undefined, cat);
+export const libelleDeLEntite = (e: EffectSource, cat: Catalogue = catalogueDuProcessus()): PlayerText => libelleDeLaCible(effectRef({ source: e })!, cat);
 
 /** Pourquoi une rune dort : la règle, et l'objet qui l'éteint avec son porteur, ou son défaut. DPG 33 l.37, l.43, l.60 */
 export const humanizeSommeil = (s: SommeilDeRune): PlayerText => (s.motif === 'capricieuse' ? t(s.aUsage ? 'rune.sommeil.capricieuse.usage' : 'rune.sommeil.capricieuse')
@@ -53,6 +53,10 @@ export function cibleLisible(cible: TirageDeCible | undefined): string {
 /** Les libellés des entrées `ids` du registre `categorie`, liés par « ou ». */
 export const ouLesLibelles = (categorie: 'milieux' | 'trappings' | 'skills' | 'terrains', ids: readonly string[], cat: Catalogue): string =>
   ids.map((id) => refLabel(categorie, { id }, undefined, cat)).join(t('codex.ou'));
+
+/** Les `groupes` et les porteurs des `traits` que nomment les ops `inapercu` et `percer`. */
+export const porteursDe = (groupes: readonly string[] | undefined, traits: readonly string[] | undefined, cat: Catalogue): string =>
+  [...(groupes ?? []).map((id) => refLabel('groups', { id }, undefined, cat)), ...(traits ?? []).map((id) => refLabel('traits', { id }, undefined, cat))].join(', ');
 
 /** Le lieu, ou l'établissement d'un lieu, que désigne `r`, par ses ids. */
 export const lieuEcrit = (r: RefDeLieuEcrite): string =>
@@ -89,7 +93,7 @@ export const mentionDeLObjetVise = ({ dans, nature, matiere, magique, deValeur, 
   nombre && libelleDeValeur(cibleObjetSchema.shape.count, nombre),
   nature && libelleDeValeur(cibleObjetSchema.shape.nature, nature),
   matiere && t('codex.fiche.objetVise.matiere', { matiere: libelleDeValeur(matiereViseeSchema, matiere) }),
-  magique === false && t('codex.fiche.objetVise.nonMagique'),
+  magique !== undefined && t(magique ? 'codex.fiche.objetVise.magique' : 'codex.fiche.objetVise.nonMagique'),
   deValeur && t('codex.fiche.objetVise.deValeur'),
   encMax !== undefined && t('codex.fiche.objetVise.encMax', { enc: humanizeFormula(encMax, cat) }),
   unePartie && t('codex.fiche.objetVise.unePartie'),
@@ -109,15 +113,15 @@ export const libelleDeLaRangee = (id: string, cat: Catalogue): string => rangees
 export const sourceNommee = (id: string, cat: Catalogue): string =>
   sourcesDuCatalogue(cat).find((src) => src.id === id)?.label ?? id;
 
-/** Le nom de l'effet durable `effet`, avec le Sort qu'il désigne. HEPG 47 l.59 */
-export const effetDesigne = (effet: Extract<GameOp, { op: 'effetDurable' }>['effet'], surLeSort: { id: string } | undefined, cat: Catalogue): string => {
+/** Le nom de l'effet durable `effet`, avec le Sort ou la Localisation qu'il désigne. HEPG 47 l.59 ; CRB 072 l.114-120 */
+export const effetDesigne = (effet: Extract<GameOp, { op: 'effetDurable' }>['effet'], surLeSort: { id: string } | undefined, cat: Catalogue, localisation?: Extract<GameOp, { op: 'effetDurable' }>['localisation']): string => {
   const nom = libelleDeValeur(effetDurableSchema, effet);
-  return surLeSort ? t('codex.effetSurLeSort', { effet: nom, sort: refLabel('spells', surLeSort, undefined, cat) }) : nom;
+  return surLeSort ? t('codex.effetSurLeSort', { effet: nom, sort: refLabel('spells', surLeSort, undefined, cat) }) : localisation ? t('codex.effetALaLocalisation', { effet: nom, localisation: libelleDeValeur(hitLocationSchema, localisation) }) : nom;
 };
 
 /** Le libellé de la rangée d'intermède `rangee`, sinon l'Événement générique. LDB 22 l.5 */
 export const libelleDeLEvenement = (rangee?: CodexTarget, cat: Catalogue = catalogueDuProcessus()): PlayerText =>
-  rangee ? refLabel(rangee.category, { id: rangee.id }, undefined, cat) : t('if.eventGeneric');
+  rangee ? libelleDeLaCible(rangee, cat) : t('if.eventGeneric');
 
 /** Le libellé du facteur `facteur` de la jauge `jauge`, sinon son id. */
 export const libelleDuFacteur = (jauge: string, facteur: string, cat: Catalogue): string =>

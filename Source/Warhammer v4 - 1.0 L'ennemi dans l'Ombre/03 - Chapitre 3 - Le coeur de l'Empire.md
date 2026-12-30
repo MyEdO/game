@@ -291,10 +291,10 @@ Et si l'un des Personnages fait quelque chose qui, à votre avis, mérite une r�
 
 Il parle fort, avec un fort accent middenlander, et a tendance à remercier les dieux quand les choses vont bien (le plus souvent Sigmar, Taal et Grand-Père Reik), ainsi qu'à implorer leur aide quand les choses tournent mal.
 
-|   | JOSEF QUARTJIN - CAPITAINE HUMAIN (ARGENT 5) |    |    |    |    |    |     |     |    |     |    |  |  |  |
-|---|----------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| M | CC                                           | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
-| 4 | 48                                           | 38 | 55 | 48 | 42 | 43 | 39  | 30  | 24 | 48  | 15 |  |  |  |
+|   | JOSEF QUARTJIN - CAPITAINE HUMAIN (ARGENT 5) |    |    |    |    |    |     |     |    |     |    |
+|---|----------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|
+| M | CC                                           | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+| 4 | 48                                           | 38 | 55 | 48 | 42 | 43 | 39  | 30  | 24 | 48  | 15 |
 
 **Compétences :** Métier (Charpentier de marine) 49, Orientation 50, Ramer 64, Résistance à l'alcool 73, Savoir (Rivières) 45, Survie en extérieur 47, Voile 82
 
@@ -315,10 +315,10 @@ Le bateau de Josef est le *Bérébéli*, un chaland à voile typique du Reik et 
 Marx Ernst est un sadique glacial à l'air mauvais. Grand et musclé, ses cheveux châtain clair sont coiffés en arrière, et ses yeux sont bleu acier. Il émane de lui une présence autoritaire, et il n'est jamais vu autrement que vêtu de cuir noir. Max parle peu, mais lorsqu'il le fait, c'est d'une voix grave et rauque, avec un fort accent d'Altdorf. Il a tendance à fixer son interlocuteur d'une façon déconcertante lorsqu'il s'adresse à lui. Il boit beaucoup, et lorsqu'il est seul, il noie les souvenirs de son passé difficile dans l'alcool et les larmes.
 
 <span id="page-40-0" data-folio="41"></span>
-|                                                               | MAX ERNST - SPADASSIN HUMAIN (ARGENT 1) |    |    |    |    |    |    |    |    |    |    |  |  |  |  |
-|---------------------------------------------------------------|-----------------------------------------|----|----|----|----|----|----|----|----|----|----|--|--|--|--|
-| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |                                         |    |    |    |    |    |    |    |    | B  |    |  |  |  |  |
-| 4                                                             | 42                                      | 23 | 44 | 39 | 45 | 46 | 24 | 34 | 45 | 24 | 14 |  |  |  |  |
+|                                                               | MAX ERNST - SPADASSIN HUMAIN (ARGENT 1) |    |    |    |    |    |    |    |    |    |    |
+|---------------------------------------------------------------|-----------------------------------------|----|----|----|----|----|----|----|----|----|----|
+| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |                                         |    |    |    |    |    |    |    |    | B  |    |
+| 4                                                             | 42                                      | 23 | 44 | 39 | 45 | 46 | 24 | 34 | 45 | 24 | 14 |
 
 **Compétences :** Calme 65, Chevaucher (Cheval) 51, Corps à corps (base) 52, Esquive 56, Intimidation 54
 
@@ -396,9 +396,8 @@ Elle a hérité de l'auberge de son père, qui était très travailleur et est d
 
 La mère d'Una était une rançonneuse tiléenne, et elle a conservé l'accent doux et exotique de ses ancêtres. Cependant, après quelques verres, elle adopte la gouaille naturelle des rues d'Altdorf, et les jurons qui vont avec. Ce qu'Una apprécie plus que tout, ce sont les bonnes blagues.
 
-| UNA MÜHLMAUER - BOURGEOIS HUMAIN (ARGENT 2) |  |  |  |  |  |  |  |  |  |  |  |
-|---------------------------------------------|--|--|--|--|--|--|--|--|--|--|--|
-|                                             |  |  |  |  |  |  |  |  |  |  |  |
+| UNA MÜHLMAUER - BOURGEOIS HUMAIN (ARGENT 2) |
+|---------------------------------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|

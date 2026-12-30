@@ -23,11 +23,11 @@ import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
 import { varierLaReserve } from '../engine/talentEffects';
 import { porteeEnCases } from '../engine/grid';
 import { spellOps, type Flow } from '../engine/flowCore';
-import { CATEGORY_BY_SOURCE_KIND, DIFFICULTE_PAR_DEFAUT, type Combatant, type EffectSource, type RaisonDuRetrait } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, type Combatant, type EffectSource, type RaisonDuRetrait } from '../engine/types';
 import { issueDuRisqueSchema, type Integrite, type IntegriteDuLieu, type IssueDuRisque } from '../data/schemas/grammaire/integrite';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef, type SpellData } from '../data';
-import { refLabel } from '../data/schemas/catalogue/libelles';
+import { libelleDeLEntite } from './codex/mots/noms';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { echelleDe } from '../geometry/grid';
@@ -40,7 +40,6 @@ import { attackerFumbled } from './combat/focalisation';
 import { checkBattleOver } from './combat/finDeCombat';
 import type { CombatHook } from './combatHooks';
 import { drainPendingLog } from './effets/journal';
-import { voieDuHeros } from './effets/branches';
 import { ancreDuDeclencheur, bandeTriggeredTest, runCombatFlow } from './combat/triggeredTest';
 import { ouvrirLaFenetreDuDestin } from './combat/hitModifiers';
 import { journaliser } from './combatLog';
@@ -48,6 +47,7 @@ import type { VoyageursDuTrajet } from './compagnies';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
 import type { CascadeStep } from './pendings/cascade';
+import type { BuiltCascadeStep } from './stepBrand';
 import type { Get, Set } from './flowTypes';
 import { combatantsWithinRadius } from './monde/combatGeometry';
 import { buildBand, choiceStep, displayStep, idDansLaSequence, surfaceDuChoix, tableStep } from './rollSeam';
@@ -139,7 +139,7 @@ export function jouerSurChacun(get: Get, set: Set, cibles: readonly Combatant[],
   if (flow.kind === 'test') {
     const bande = bandeTriggeredTest(get, set, [...cibles], structuredClone(flow), idDansLaSequence(get, 'perilEboulement'), opsCtx);
     if (bande) pushStep(set, (index) => ({ ...bande, id: `${bande.id}-${index}` }), ancreDuDeclencheur);
-  } else for (const c of cibles) runCombatFlow({ get, set, target: c, caster: c, label: refLabel(CATEGORY_BY_SOURCE_KIND[source.kind], { id: source.id }, undefined, get().catalogue), opsCtx }, flow);
+  } else for (const c of cibles) runCombatFlow({ get, set, target: c, caster: c, label: libelleDeLEntite(source, get().catalogue), opsCtx }, flow);
   journaliser(get, set, [], undefined, { extra: drainPendingLog(get, set) });
 }
 
@@ -153,19 +153,23 @@ function ebouler(get: Get, set: Set, auteur: Combatant, regle: string, { eboulem
 /** `id` peut-il payer un Point de Destin : il en a, et un siège le tient. LSS 38 l.106 ; EER 014 l.109 */
 export const peutPayerDuDestin = (get: Get, id: string): boolean => (presents(get()).find((c) => c.id === id)?.fate ?? 0) > 0 && surfaceDuChoix(get, id);
 
-/** Offre à `actorId` un Point de Destin contre ce que dit `label`, qu'il refuse par défaut. LSS 38 l.106 ; EER 014 l.109 */
-export function offrirLeDestin(get: Get, set: Set, spec: Pick<Parameters<typeof choiceStep>[0], 'kind' | 'actorId' | 'label' | 'stake' | 'stakeRule' | 'meta'>): void {
-  const { options } = offreDesOptions(ouiOuNon(undefined).map((option) => ({ option })), get().catalogue);
-  pushStep(set, (index) => choiceStep({ ...spec, id: `${spec.kind}-${index}`, icon: 'journal/chute', options, defaultChoice: 'non' }), ancreDuDeclencheur);
+/** L'étape qui offre à `actorId` un Point de Destin contre ce que dit `label`, qu'il refuse par défaut. LSS 38 l.106 ;
+ *  EER 014 l.109 ; LRCC 65 l.84 */
+export const etapeDuDestin = (spec: Pick<Parameters<typeof choiceStep>[0], 'id' | 'kind' | 'actorId' | 'icon' | 'label' | 'stake' | 'stakeRule' | 'meta'>, cat: Catalogue): BuiltCascadeStep | undefined =>
+  choiceStep({ ...spec, options: offreDesOptions(ouiOuNon(undefined).map((option) => ({ option })), cat).options, defaultChoice: 'non' });
+
+/** Offre à `actorId`, à la chute d'un lieu ou d'un arbre, l'étape du Destin (`etapeDuDestin`). LSS 38 l.106 ; EER 014 l.109 */
+export function offrirLeDestin(get: Get, set: Set, spec: Omit<Parameters<typeof etapeDuDestin>[0], 'id' | 'icon'>): void {
+  pushStep(set, (index) => etapeDuDestin({ ...spec, id: `${spec.kind}-${index}`, icon: 'journal/chute' }, get().catalogue), ancreDuDeclencheur);
 }
 
-/** Le Point de Destin que `hero` paie à l'étape `step` acceptée : son fait dans `a`, et sa sortie de la bataille pour `raison`.
- *  LSS 38 l.106 ; EER 014 l.109 */
-export function payerLeDestin(get: Get, step: CascadeStep, hero: Combatant | undefined, raison: RaisonDuRetrait, a: Applique): boolean {
+/** Le Point de Destin que `hero` paie à l'étape `step` acceptée : son fait dans `a`, et sa sortie de la bataille pour `raison`,
+ *  s'il y en a une. LSS 38 l.106 ; EER 014 l.109 ; LRCC 65 l.84 */
+export function payerLeDestin(get: Get, step: CascadeStep, hero: Combatant | undefined, raison: RaisonDuRetrait | null, a: Applique): boolean {
   const sacrifice = hero && step.chosen === 'oui' ? varierLaReserve(hero, 'fate', -1) : null;
   if (!hero || !sacrifice) return false;
   a.push(entreeDeFait(hero, sacrifice, { libelle: garanti(step.label, step.id, 'offre du Destin') }));
-  if (get().battle) sortirDeLaRencontre(hero, raison, null, a, get().catalogue);
+  if (raison && get().battle) sortirDeLaRencontre(hero, raison, null, a, get().catalogue);
   return true;
 }
 
@@ -196,17 +200,15 @@ function effondrer(get: Get, set: Set, regle: string, epargnes: readonly string[
 
 const ensevelisDe = (s: Jeu, ids: readonly string[] = []): Combatant[] => presents(s).filter((c) => ids.includes(c.id));
 
-/** Le Test unique de chacun des `ensevelis` en état d'agir, sur sa meilleure voie, leurs DR en commun ; `false` : aucun ne
+/** Le Test unique de chacun des `ensevelis` en état d'agir, sur la voie que son joueur retient, leurs DR en commun ; `false` : aucun ne
  *  peut le faire. LSS 38 l.104 */
 function degager(get: Get, set: Set, regle: string, ensevelis: readonly string[]): boolean {
   const { catalogue: cat } = get();
   const { voies, drCible } = integriteDe(regle, cat).effondrement.degagement;
   const [premiere] = voies;
   const difficulte = premiere.difficulty ?? DIFFICULTE_PAR_DEFAUT;
-  const porteurs = ensevelisDe(get(), ensevelis).filter((c) => !isOutOfAction(c, cat)).map((actor) => {
-    const { difficulty = difficulte, ...test } = voieDuHeros(get(), actor, voies, difficulte, premiere, cat) ?? premiere;
-    return { actor, difficulty, ligne: { test, whenHolds: conditionsTenues(get()) } };
-  });
+  const porteurs = ensevelisDe(get(), ensevelis).filter((c) => !isOutOfAction(c, cat))
+    .map((actor) => ({ actor, voies: voies.map(({ difficulty, ...test }) => ({ test, difficulty })), ligne: { whenHolds: conditionsTenues(get()) } }));
   if (!porteurs.length) return false;
   pushStep(set, (index) => {
     const bande = buildBand(get, {

@@ -17,7 +17,7 @@
  *                   `par`, joué ou sauté (`tickTurn`) ; 2 posée pendant son Turn, 1 sinon ; inerte au tick de Round.
  *                   `auDebut` : au début de ce Turn au lieu de sa fin (CRB 071 l.219).
  *
- *  - `penitences` : « jusqu'à ce que vous ayez effectué N Pénitences » (LDB 40 l.81, l.85-86) — décrémentée à chaque
+ *  - `penitences` : « jusqu'à ce que vous ayez effectué N Pénitences » (LDB 40 l.78, l.82-83) — décrémentée à chaque
  *                   Pénitence achevée (`tickPenitence`), inerte ailleurs.
  *
  * Les échelles sont MUTUELLEMENT EXCLUSIVES par construction (un sort a une durée en Rounds OU en
@@ -82,7 +82,7 @@ export function tickTurn(d: Duration, parId: string, moment: 'debut' | 'fin'): D
   return d.scale === 'tours' && d.par === parId && (d.auDebut === true) === (moment === 'debut') ? { ...d, left: d.left - 1 } : d;
 }
 
-/** Avance une durée d'UNE Pénitence achevée : seule l'échelle `penitences` bouge. LDB 40 l.81, l.85-86 */
+/** Avance une durée d'UNE Pénitence achevée : seule l'échelle `penitences` bouge. LDB 40 l.78, l.82-83 */
 export function tickPenitence(d: Duration): Duration {
   return d.scale === 'penitences' ? { ...d, left: d.left - 1 } : d;
 }

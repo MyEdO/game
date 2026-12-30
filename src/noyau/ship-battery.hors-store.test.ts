@@ -162,7 +162,7 @@ const sailor = (id: string): Combatant =>
 /** Coque cible AVEC équipage exposé. */
 const crewedHull = (crewIds: string[]): Combatant => ({ ...enemyHull(), crewIds } as Combatant);
 
-describe('Visibilité maritime de la bordée jouée (MDG 13 l.234-243 ; MDG 14 l.128)', () => {
+describe('Visibilité maritime de la bordée jouée (MDG 13 l.233-242 ; MDG 14 l.128)', () => {
   const jouer = (distance: number, visibilite: string, mode: 'joueur' | 'ia') => {
     banc.abandonner();
     seedBattleRng(7);
@@ -242,12 +242,12 @@ describe('bordée à munition à AIRE — balaie l’équipage exposé du navire
     expect(touched).toBe(2); // EXACTEMENT Indice (2) marins (≠ rayon métrique, dégénéré à 10 m/case)
   });
 
-  it('Explosion → TOUT l’équipage exposé est pris dans le souffle', () => {
+  it('Explosion → un marin exposé par point d’Indice est pris dans le souffle, comme les Éclats', () => {
     const crew = [sailor('m1'), sailor('m2'), sailor('m3')];
-    setupNaval(aireePoste([{ id: 'a-explosion', value: 4 }]), crewedHull(['m1', 'm2', 'm3']), crew);
+    setupNaval(aireePoste([{ id: 'a-explosion', value: 2 }]), crewedHull(['m1', 'm2', 'm3']), crew);
     draineCascade(banc.getState);
     const after = banc.getState().battle!.combatants;
-    expect(['m1', 'm2', 'm3'].every((id) => after.find((c) => c.id === id)!.wounds.current < 6)).toBe(true);
+    expect(['m1', 'm2', 'm3'].map((id) => after.find((c) => c.id === id)!.wounds.current < 6)).toEqual([true, true, false]);
   });
 
   it('munition SIMPLE (sans atout d’aire) → SEULE la coque encaisse, l’équipage est épargné (non-régression)', () => {

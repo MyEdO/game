@@ -108,8 +108,8 @@ function etapesDuBarrage(s: Jeu & CatalogueDeLaPartie, e: Embuscade, repere: boo
   const regle = garanti(entreeDe('regles', 'embuscade-de-hors-la-loi', catalogueDu(s)), e.route, 'règle de l’embuscade');
   const vue: LigneDeDR[] = repere ? [{ label: regle.label, dr: DR_DU_REPERAGE, famille: 'jet', ref: { category: 'regles', id: regle.id } }] : [];
   return [
-    etapeDeLEmbuscade(s, acte, 0, 'embuscade-de-hors-la-loi', 'barrer', e.bande, seul(s, e.bande, 'barrer', 'meilleur')),
-    etapeDeLEmbuscade(s, acte, 1, 'embuscade-de-hors-la-loi', eviter, e.proie, seul(s, e.proie, eviter, 'meilleur'), vue),
+    etapeDeLEmbuscade(s, acte, 0, 'embuscade-de-hors-la-loi', 'barrer', e.bande, { membres: membresDebout(s, e.bande) }),
+    etapeDeLEmbuscade(s, acte, 1, 'embuscade-de-hors-la-loi', eviter, e.proie, { membres: membresDebout(s, e.proie) }, vue),
   ];
 }
 

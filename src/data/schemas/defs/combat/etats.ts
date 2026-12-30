@@ -36,11 +36,11 @@ const recoverSchema = nommerChamps(z.strictObject({
   form: stakeFormSchema,
   /** Pions retirés en plus du premier. Absent : un par DR. CRB 042 l.43 */
   parDR: perSLSchema.optional(),
-  /** Pions retirés dès la réussite, avant ceux du DR. Absent : un. MDG 13 l.676 */
+  /** Pions retirés dès la réussite, avant ceux du DR. Absent : un. MDG 13 l.674 */
   aLaReussite: z.number().int().min(0).optional(),
-  /** Le total de DR du Test étendu qui retire l'État entier. MDG 13 l.491 */
+  /** Le total de DR du Test étendu qui retire l'État entier. MDG 13 l.489 */
   ...cibleEtendueSchema.partial().shape,
-  /** Rounds consacrés avant chaque Test. Absent : le Test se joue aussitôt. MDG 13 l.676 */
+  /** Rounds consacrés avant chaque Test. Absent : le Test se joue aussitôt. MDG 13 l.674 */
   rounds: z.number().int().min(1).optional(),
   /** MDG 12 l.331-350 ; MSRC 12 l.262-264 */
   ensuite: executeesDe().optional(),
@@ -70,7 +70,7 @@ const doc = document(
   famille,
   {
     passive: passifsDe().optional(),
-    /** MDG 13 l.588 ; MDG 13 l.700-756 */
+    /** MDG 13 l.586 ; MDG 13 l.698-754 */
     localisation: ref('localisationDeCoque').optional(),
     /** CRB 042 l.15-29 */
     condition: z.literal(true).optional(),
@@ -103,7 +103,7 @@ const doc = document(
     heuresParDefaut: formulaSchema.optional(),
     /** LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 07 l.11. */
     aLaSortie: executeesDe().optional(),
-    /** MDG 13 l.727 */
+    /** MDG 13 l.725 */
     sansVirage: z.literal(true).optional(),
     /** EDOC 07 l.280, l.284 */
     aLEcheance: mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow.optional(),
@@ -115,10 +115,12 @@ const doc = document(
     retireAvec: refs('etat').optional(),
     /** EDOC 12 l.170-192 ; #3045 */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
-    /** LDB 85 l.174 ; VDM 10 l.153 */
+    /** LDB 85 l.174 ; VDM 10 l.152 */
     typeDeDegats: ref('damageType').optional(),
-    /** MDG 13 l.588 ; EER 014 l.68 */
+    /** MDG 13 l.586 ; EER 014 l.68 */
     surUneCoque: ref('etat').optional(),
+    /** EDOC 07 l.255-280 ; EW 17 l.24-28 ; EW 19 l.139 */
+    reparation: mecaniqueDe({}).reparationDeCritique.optional(),
     ...champsDeMarque,
   },
   {
@@ -160,6 +162,7 @@ const doc = document(
     grantGroups: { label: 'Groupes accordés', hint: 'Groupes du porteur tant qu’il porte l’État' },
     typeDeDegats: { label: 'Type de Dégâts', hint: 'Les effets déclenchés de l’État sont des Dégâts de ce Type : une Immunité à ce Type les annule' },
     surUneCoque: { label: 'Sur une coque', hint: 'L’État que prend un véhicule à la place de celui-ci' },
+    reparation: { label: 'Réparation', hint: 'Sur un véhicule hors du combat : une réussite ôte un pion' },
     ...META_DE_LA_MARQUE,
   },
   {

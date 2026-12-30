@@ -2,11 +2,11 @@
  * RENONCER À LA VENTE (#5257) : au port comme à la halle, la vente d'une cargaison se conclut ou se refuse au prix
  * proposé : sur l'étape de Marchandage jetée (« Conclure », « Refuser le marché ») avec un marchandeur, dans l'étape de
  * choix qui suit la recherche d'acheteur sans lui. Rien n'est crédité ni retiré de la cale ou du convoi sans « Conclure »
- * validé : la cadence Rapide attend le joueur (MyEdO/game#7103). MSRC 13 l.158 ; MDG 15 l.385
+ * validé : la cadence Rapide attend le joueur (MyEdO/game#7103). MSRC 13 l.158 ; MDG 15 l.384
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { testeurDOffice } from './rollSeam';
+import { marchandeurDuGroupe } from './negoceDeCargaison';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import {
@@ -159,7 +159,7 @@ for (const lieu of LIEUX) {
 
   it(`${lieu.nom}, coop : le choix sur l’étape jetée appartient au siège du marchandeur, pas au meneur`, () => {
     lieu.poser(tousLesHerosDeScenario(idsDeTest));
-    const best = garanti(testeurDOffice({ membres: get().party }, { skill: { id: 'marchandage' } }, 'decideur'), lieu.nom, 'marchandeur du groupe').actor;
+    const best = garanti(marchandeurDuGroupe(get().party, get().catalogue), lieu.nom, 'marchandeur du groupe');
     const meneur = garanti(get().party.find((x) => x.id !== best.id), lieu.nom, 'meneur autre que le marchandeur');
     set({ meneurChoisi: meneur.id });
     const { marchandeur: acteur } = jusquAuChoix(lieu, true);

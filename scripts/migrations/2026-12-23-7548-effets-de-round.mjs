@@ -37,14 +37,14 @@ const DU_FEU = { typeDeDegats: { id: 'feu' } };
 const EMPETRE = { kind: 'parCeSort', etat: { id: 'empetre' } };
 const palier = (dr) => ({ when: { kind: 'slThreshold', op: '>=', value: dr, de: 'incantation' }, crans: -dr });
 const mur = (degatsDuMur) => suite(ops('caster', {
-  op: 'zone', shape: 'wall', longueurM: BFM, longueurParDR: { every: 2, formule: BFM, de: 'option' },
+  op: 'zone', shape: 'wall', hauteurM: { metres: 1 }, longueurM: BFM, longueurParDR: { every: 2, formule: BFM, de: 'option' },
   onCross: ops('target', { ...degatsDuMur, ...DU_FEU }, etat('en-flammes')),
 }));
 
 /** La forme d'après de chaque Sort, lue de son entrée. */
 const APRES = {
   'blizzard-ardent-d-ygethmor': () => ({
-    maison: 'Moment des Dégâts et du Test : la fin de chaque Round, dès celui du lancer, comme les zones voisines (LDB 48 l.100 ; VDM 10 l.481 ; VDM 15 l.359). Valeur maison révisable (#7548). Un seul jet de 25 % par Round vaut pour tous les feux du décor de la zone. Valeur maison révisable (#6255).',
+    maison: 'Moment des Dégâts et du Test : la fin de chaque Round, dès celui du lancer, comme les zones voisines (LDB 48 l.100 ; VDM 10 l.480 ; VDM 15 l.358). Valeur maison révisable (#7548). Un seul jet de 25 % par Round vaut pour tous les feux du décor de la zone. Valeur maison révisable (#6255).',
     effects: suite(
       ops('caster', { op: 'zone', shape: 'disc', perRound: suite(
         ops('target', { ...degats(8, PAR_DR), ...DU_FEU }),

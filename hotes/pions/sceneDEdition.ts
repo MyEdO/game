@@ -5,9 +5,8 @@ import { diamondPath } from '../../src/geometry/iso';
 import type { DessinsDeLHote } from '../kit/elements';
 import { brancherLePointeur, monterLeZoom, planDeLEditeur } from './surfaceDEdition';
 import { monterLePlanDeScene } from './planDeScene';
-import { bornesDuZoom, ouvertureDuPlateau } from './ecranDeCombat';
 import { pionPose } from './fondDeGroupe';
-import { caseSousLePoint, dessinerLePlateau, levee, placeDuPion, poserALEchelle, type Plateau } from './plateau';
+import { bornesDuZoom, caseSousLePoint, dessinerLePlateau, levee, ouvertureDuPlateau, placeDuPion, poserALEchelle, type Plateau } from './plateau';
 
 type SessionDEdition = Parameters<typeof terrainDeLEdition>[0];
 type Jouer = (jeu: object) => void;

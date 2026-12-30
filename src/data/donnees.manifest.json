@@ -172,7 +172,7 @@
           "fichiers": [
             "vents-tourbillonnants.json"
           ],
-          "desc": "Table d10 de force des Vents (option `vents-tourbillonnants`, LDB 46 l.179-190)"
+          "desc": "Table d10 de force des Vents (option `vents-tourbillonnants`, LDB 46 l.179-189)"
         },
         {
           "fichiers": [
@@ -600,7 +600,7 @@
           "fichiers": [
             "merchants.json"
           ],
-          "desc": "Archétypes de marchand (#2) — catalogue par familles `category.types`/`subTypes`, Disponibilité/Statut/`unitKinds` (bêtes, véhicules et engins de siège vendus, dérivés de `creatures`/`vehicles`/`siege-engines` à facette `purchase`) ; aucun archétype en dur dans le code, `findMerchantArchetypeById` (`data/index.ts`) indexe ce registre"
+          "desc": "Archétypes de marchand (#2) — catalogue par familles `category.types`/`subTypes`, Disponibilité/Statut/`unitKinds` (bêtes, véhicules, navires et engins de siège vendus, dérivés de `creatures`/`vehicles`/`siege-engines` à facette `purchase`) ; aucun archétype en dur dans le code, `findMerchantArchetypeById` (`data/index.ts`) indexe ce registre"
         },
         {
           "fichiers": [
@@ -623,7 +623,7 @@
           "fichiers": [
             "naval-ports.json"
           ],
-          "desc": "Index des ports de la Mer des Griffes (MDG 15 l.441-506) — catalogue par id, consommé PAR RÉFÉRENCE (`MapPlace.port.ref`) depuis la carte du monde"
+          "desc": "Index des ports de la Mer des Griffes (MDG 15 l.440-505) — catalogue par id, consommé PAR RÉFÉRENCE (`MapPlace.port.ref`) depuis la carte du monde"
         },
         {
           "fichiers": [

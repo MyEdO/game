@@ -5,17 +5,18 @@ import { entreeDe, regleActive } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique/valeursDOp';
-import { DIFFICULTY_LADDER, contexteDuJet } from '../../engine/tests';
+import { DIFFICULTY_LADDER } from '../../engine/tests';
 import { t } from '../../i18n';
 import { modDeLaPiece, sourceDuHeros } from '../entreprises';
 import type { EtatDeLAtelier } from '../entreprises';
 import type { SourceAtteinte } from '../../engine/croissances';
-import { aidantsEligibles, employesQuiAssistent, soutienDe, soutienMod, testValue } from '../../engine/skills';
-import type { TestDesigne } from '../../engine/skills';
+import { aidantsEligibles, employesQuiAssistent, soutienDe, soutienMod } from '../../engine/skills';
+import type { RefusNonTentable } from '../../engine/journal';
+import type { TestDesigne, VoieDuTest } from '../../engine/skills';
 import { laBeteHorsRencontre } from '../monde/spawn';
 import { maxBy } from '../../engine/pick';
-import { rollLine } from '../ligneDeJet';
-import type { RollLineParts } from '../ligneDeJet';
+import { voiesDeLActivite } from '../activityIssue';
+import { groupeDUnSeul, type GroupeDuTest, type LigneDuGroupe } from '../rollSeam';
 import { buildWeapon } from '../../engine/items/arme';
 import { reparationParUnHeros } from '../../engine/repair';
 import { drDesMatieres } from '../../engine/qualities/craftEconomy';
@@ -26,8 +27,8 @@ import type { ModLine } from '../../engine/combat';
 import { RULE_REF } from '../../engine/ruleRefs';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
 import { identitesDuTalent } from '../../engine/social';
-import { classGatedDifficulty, testsDeLActivite, travelActivitySpec } from '../../engine/activities';
-import type { ActivityDef, TravelActivitySpec, VoieDActivite } from '../../engine/activities';
+import { classGatedDifficulty, specsAuTest, testsDeLActivite, travelActivitySpecs } from '../../engine/activities';
+import type { ActivityDef, VoieDActivite } from '../../engine/activities';
 import { coteDeLaRune, fabriqueDuCatalogue, difficulteDeLOuvrage, optionsRetenues, ouvrageFixeDe, ouvrageDeRuneDe } from '../../engine/ouvrages';
 import type { OuvrageFixe } from '../../data/schemas/grammaire/ouvrage';
 import { animauxDuHeros, ciblesDeDressage } from '../dressageDInterlude';
@@ -38,7 +39,7 @@ import type { CiblesChoisies } from './cibles';
 import { ciblesDActivite } from './artefact';
 import type { CompositionDActivite } from './composition';
 import { activiteDeLEdition } from './accueil';
-import { chantierVise, meilleureVoie, optionsDuChantier } from './ouvrages';
+import { chantierVise, optionsDuChantier, voieALAtelier } from './ouvrages';
 import type { Chantier } from './ouvrages';
 import { metierDeLOuvrage, modDuSupportVoisin, concoctionEnCours } from './metier';
 import { savoirDeLaMagie } from './specialisations';
@@ -114,24 +115,26 @@ export function voiesDeLaSource(h: Combatant, source: Pick<SourceAtteinte, 'test
   return regleActive('source-competence-de-carriere', cat) ? [...siennes, ...voiesDeGain(h, cat)] : siennes;
 }
 
-/** Le Test de gain de `h` : l'Activité Revenus de son édition (`activiteDeLEdition`), sa meilleure voie de gain, celle de la
- *  Source de revenu `source` quand il la prend (`voiesDeLaSource`), sinon de sa carrière (`voiesDeGain`), par `testValue`,
- *  la Difficulté de l'Activité pour lui (`classGatedDifficulty`), et ses modificateurs : par une Source, le sien (`mod`), lié
- *  à la rangée qui l'a posé, celui de la pièce qui la sert (`modDeLaPiece`), et celui de l'atelier de l'Entreprise, compté dans le choix de la voie (`meilleureVoie`) ;
+/** Le Test de gain de `h` : l'Activité Revenus de son édition (`activiteDeLEdition`), ses voies de gain, celles de la
+ *  Source de revenu `source` quand il la prend (`voiesDeLaSource`), sinon de sa carrière (`voiesDeGain`),
+ *  la Difficulté de l'Activité pour lui (`classGatedDifficulty`), et leurs modificateurs : par une Source, le sien (`mod`), lié
+ *  à la rangée qui l'a posé, et celui de la pièce qui la sert (`modDeLaPiece`), communs ; celui de l'atelier de l'Entreprise, à chaque voie (`voieALAtelier`) ;
  *  `undefined` sans voie. SEUL déploiement des voies d'une Source, pour les Revenus et le travail. LDB 08 l.110 ;
  *  CRB 048 l.143 ; ADE3 06 l.40 ; ADE3 09 l.67 ; ADE3 11 l.19 */
-export function testDeGain(s: EtatDeLAtelier, h: Combatant, source?: Pick<SourceAtteinte, 'tests' | 'mod' | 'exige'>): { revenus: ActivityDef; test: TestDesigne; difficulty: Difficulty; mods: ModLine[]; contexte?: ContexteDeTest } | undefined {
+export function testDeGain(s: EtatDeLAtelier, h: Combatant, source?: Pick<SourceAtteinte, 'tests' | 'mod' | 'exige'>): { revenus: ActivityDef; voies: VoieDActivite[]; difficulty: Difficulty; mods: ModLine[]; contexte?: ContexteDeTest } | undefined {
   const cat = catalogueDu(s);
   const revenus = activiteDeLEdition(h, 'income', cat);
-  const voie = source ? meilleureVoie(s, h, voiesDeLaSource(h, source, cat)) : undefined;
-  const test = source ? voie?.test : maxBy(voiesDeGain(h, cat), (v) => testValue(h, v, undefined, cat))?.item;
+  const voies: VoieDActivite[] = source ? voiesDeLaSource(h, source, cat).map((test) => voieALAtelier(s, h, test)) : voiesDeGain(h, cat).map((test) => ({ test }));
   const mod: ModLine | undefined = source?.mod && { label: t('entreprise.modDeGain'), value: source.mod.mod, famille: 'jet', ref: { category: 'effectTableRows', id: source.mod.rangee } };
   const piece = source && modDeLaPiece(s, h.id, source);
-  return test ? { revenus, test, difficulty: classGatedDifficulty(revenus, h, cat), mods: [...(mod ? [mod] : []), ...(piece ? [piece] : []), ...(voie?.mods ?? [])], ...(source ? {} : contexteDuGain(h.career, cat)) } : undefined;
+  return voies.length ? { revenus, voies, difficulty: classGatedDifficulty(revenus, h, cat), mods: [...(mod ? [mod] : []), ...(piece ? [piece] : [])], ...(source ? {} : contexteDuGain(h.career, cat)) } : undefined;
 }
 
-/** Pré-jet d'une Activité d'interlude : la spec de Test de `travelActivitySpec`. */
-export type PreJetDActivite = Extract<TravelActivitySpec, { test: TestDesigne }> & { ligne: RollLineParts; contexte?: ContexteDeTest };
+/** Pré-jet d'une Activité d'interlude : le Test que son héros jette seul, ses voies et ce qu'elles partagent (`monoStep`), ou le refus
+ *  d'un héros qui n'en tente aucune. */
+export type PreJetDActivite =
+  | { refus: RefusNonTentable }
+  | { groupe: GroupeDuTest; test: VoieDuTest[]; difficulty: Difficulty; ligne: Omit<LigneDuGroupe, 'difficulty'>; contexte?: ContexteDeTest };
 
 /** Les voies du Test de gain de `h` par son Talent `parTalent` (`voiesDeGainParTalent`), à la Difficulté `difficulty`
  *  (absente : celle de l'Activité) ; `undefined` sans lui. CRB 021 l.236, l.576 */
@@ -144,7 +147,7 @@ const tientLeTestDeLEquipe = (s: Pick<EtatDInterlude, 'party'>, h: Combatant, ch
   chantier !== undefined && (!s.party.some(({ id }) => id === chantier.ouvrage.specialiste) ? (chantier.ouvrage.equipiers ?? []).some((id) => id !== h.id) : chantier.ouvrage.specialiste === h.id);
 
 /** La Difficulté qu'impose au Test de `h` l'ouvrage à DR fixe `o` de `def`, engagé (`chantier`) ou que compose sa période
- *  (`difficulteDeLOuvrage`). VDM 03 l.665-681, l.736-789 */
+ *  (`difficulteDeLOuvrage`). VDM 03 l.663-679, l.734-787 */
 function difficulteDuTravail(s: EtatDInterlude, h: Combatant, def: ActivityDef, o: OuvrageFixe, chantier: Chantier | undefined): Difficulty | undefined {
   if (chantier) return difficulteDeLOuvrage(o, optionsRetenues(o, chantier.ouvrage), chantier.ouvrage.aPreparer === true);
   const c = s.interlude?.perHero[h.id]?.composition;
@@ -166,12 +169,13 @@ function voiesDeLOuvrage(s: EtatDInterlude, h: Combatant, def: ActivityDef, chan
   if (grave) {
     const lu = rune && metierDeLOuvrage(s, h, def, undefined);
     const cat = catalogueDu(s);
-    return rune && lu && !('refus' in lu) ? { voies: [{ test: { skill: lu.metier }, difficulty: coteDeLaRune(grave, rune.id, cat).difficulty }], mods: [...lu.mods, ...modDuSupportVoisin(rune, cat)] } : undefined;
+    return rune && lu && !('refus' in lu) ? { voies: lu.voies.map((voie) => ({ ...voie, difficulty: coteDeLaRune(grave, rune.id, cat).difficulty })), mods: modDuSupportVoisin(rune, cat) } : undefined;
   }
   if (!fixe && !objet) return undefined;
   if (!fixe || fixe.outillage) {
     const lu = metierDeLOuvrage(s, h, def, objet?.id, concoctionEnCours(s, h, def.id, objet));
-    return 'refus' in lu ? undefined : { voies: [{ test: { skill: lu.metier }, difficulty: objet?.difficulty ?? (fixe && difficulteDuTravail(s, h, def, fixe, chantier)) }], mods: lu.mods, surLeDR: drDeLObjet(objet, catalogueDu(s)) };
+    const difficulty = objet?.difficulty ?? (fixe && difficulteDuTravail(s, h, def, fixe, chantier));
+    return 'refus' in lu ? undefined : { voies: lu.voies.map((voie) => ({ ...voie, difficulty })), surLeDR: drDeLObjet(objet, catalogueDu(s)) };
   }
   const difficulty = difficulteDuTravail(s, h, def, fixe, chantier);
   const voie = tientLeTestDeLEquipe(s, h, chantier) ? fixe.equipe?.voie : undefined;
@@ -216,12 +220,10 @@ function voiesDuTest(
       }
       const source = sourceDuHeros(s, h.id, cibles.sourceId);
       const gain = source && testDeGain(s, h, source);
-      return gain ? { voies: [{ test: gain.test }], mods: gain.mods } : undefined;
+      return gain && { voies: gain.voies, mods: gain.mods };
     }
-    case 'invention': {
-      const voie = meilleureVoie(s, h, testsDeLActivite(def));
-      return voie && { voies: [{ test: voie.test }], mods: voie.mods };
-    }
+    case 'invention':
+      return { voies: testsDeLActivite(def).map((test) => voieALAtelier(s, h, test)) };
     case 'learnTalent': {
       const cle = cibles.talentId;
       const talent = cle === undefined ? undefined : entreeDe('talents', parseRefKey(cle).id, cat);
@@ -276,10 +278,8 @@ export function soutienDInterlude(s: EtatDInterlude, h: Combatant, test: SujetDu
   return [soutienMod(soutienDe(h, test, aidants, cat), cat) ?? []].flat();
 }
 
-/** PRÉ-JET d'une Activité d'interlude : la voie, sa valeur, sa Difficulté et ses modificateurs, par la
- *  spec UNIQUE des Activités (`travelActivitySpec`), et sa LIGNE de jet montée par `rollLine` (base nue,
- *  composantes nommées, cible).
- *  Le geste (`openCatalogActivity`) en pose l'étape, le volet en rend la ligne. `undefined` = rien à jeter (Activité sans Test, cible absente). */
+/** PRÉ-JET d'une Activité d'interlude : les voies que son héros peut tenter, chacune à sa Difficulté et ses modificateurs, par la
+ *  spec UNIQUE des Activités (`travelActivitySpecs`), que le geste (`openCatalogActivity`) pose en étape. LDB 12 l.195. `undefined` = rien à jeter (Activité sans Test, cible absente). */
 export function preJetDActivite(
   s: EtatDInterlude, heroId: string, def: ActivityDef, cibles: CiblesChoisies = {},
 ): PreJetDActivite | undefined {
@@ -289,13 +289,12 @@ export function preJetDActivite(
   const jouee = activiteALaPeriode(s, heroId, def);
   if (!h || !voies) return undefined;
   const { surLaCible, surLeDR } = ligneDeLaPeriode(s, heroId, def.id);
-  const spec = travelActivitySpec(h, jouee, { ...voies, mods: (test) => [...(voies.mods ?? []), ...surLaCible, ...soutienDInterlude(s, h, test)] }, cat);
+  const [spec, ...autres] = travelActivitySpecs(h, jouee, { ...voies, mods: (test) => [...(voies.mods ?? []), ...surLaCible, ...soutienDInterlude(s, h, test)] }, cat);
   if (!spec || spec.target === null) return undefined;
-  // Une valeur POSÉE par la voie (arme visée, Focalisation) ne se décompose pas en Niveau de Compétence.
-  const valeurPosee = (voies.voies ?? []).some((v) => v.valeur != null);
-  const ligne = rollLine({
-    actor: h, test: { ...spec.test, ...contexteDuJet(voies) }, valeur: spec.value, difficulty: spec.difficulty, surLaCible: spec.mods, surLeDR: [...surLeDR, ...(voies.surLeDR ?? [])], whenHolds: conditionsTenues(s),
-    ...(valeurPosee ? { valeurEtrangere: true } : {}),
-  }, cat);
-  return { ...spec, ligne, ...(voies.contexte ? { contexte: voies.contexte } : {}) };
+  if (spec.refus) return { refus: spec.refus };
+  const duDR = [...surLeDR, ...(voies.surLeDR ?? [])];
+  return {
+    groupe: groupeDUnSeul(h), test: voiesDeLActivite(specsAuTest([spec, ...autres])), difficulty: spec.difficulty,
+    ligne: { surLeDR: () => duDR, whenHolds: conditionsTenues(s) }, ...(voies.contexte ? { contexte: voies.contexte } : {}),
+  };
 }

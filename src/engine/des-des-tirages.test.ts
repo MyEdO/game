@@ -12,7 +12,7 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import type { DiceSpec } from './dice';
 import { cibleTiree, deDeCible } from '../data/schemas/catalogue/obsessions';
-import { mutationTableRows } from '../data/schemas/catalogue/mutations';
+import { mutationTableRows, natureDeMutationDe } from '../data/schemas/catalogue/mutations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { garanti } from '../lib/garanti';
@@ -75,6 +75,15 @@ describe('les dés d’un tirage d’op', () => {
     expect(c.traits?.map((x) => x.arg)).toEqual([cibleTiree('obsessions', 2, cat)]);
   });
 
+  it('`rollMutation` sans table, d’une créature sans espèce : la nature se tire à la colonne Humain (LDB 19 l.76-81)', () => {
+    const c = combattantDeTest({ id: 'h', kind: 'ennemi', species: undefined });
+    const nature = natureDeMutationDe(undefined, cat);
+    expect(nature).toBe(natureDeMutationDe('humains-reiklander', cat));
+    const demandes = jouer(c, { op: 'rollMutation' } as GameOp, nature.entries[0].min, 50);
+    expect(demandes.length).toBeGreaterThan(1);
+    expect(c.mutations).toHaveLength(1);
+  });
+
   it('`deitySkillMod` au hasard : un dé sur les Compétences du dieu', () => {
     const c = combattantDeTest({ id: 'h', kind: 'heros' });
     const associees = deitySkills('sigmar', cat);
@@ -85,7 +94,7 @@ describe('les dés d’un tirage d’op', () => {
     expect(c.activeEffects![0].passive).toEqual([{ op: 'skillMod', skill: { id: associees[1] }, mod: -10 }]);
   });
 
-  it('un dé qu’une somme ou un produit change ne porte pas l’unité de son champ (LDB 40 l.70)', () => {
+  it('un dé qu’une somme ou un produit change ne porte pas l’unité de son champ (LDB 40 l.67)', () => {
     const c = combattantDeTest({ id: 'h', kind: 'heros' });
     const de = { dice: { n: 1, sides: 10 } };
     const unites = [de, { sum: [de, { sinPoints: true }] }, { times: [de, 2] }]

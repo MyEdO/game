@@ -1,7 +1,7 @@
 /**
  * LE TOURBILLON EN COMBAT NAVAL : une zone de la mer (`BattleZone.tourbillon`). Elle entraîne tout
  * navire vers son centre, l'y retient et l'y endommage, et prend qui y nage ; son M tombe à 0 sous l'op `perilDeMer` (`apaise`).
- * MDG 13 l.514-537 ; MDG 02 l.215-232 ; MDG 10 l.238-242
+ * MDG 13 l.512-535 ; MDG 02 l.214-231 ; MDG 10 l.238-242
  */
 import { type Combatant, type LigneDeDR } from '../../engine/types';
 import { isOutOfAction } from '../../engine/conditions';
@@ -32,8 +32,8 @@ import { damageHull } from '../monde/shipDamage';
 import { terrainsElectifs } from '../monde/terrain';
 import { shipOfCrew } from '../monde/shipPostes';
 import { zoneCovers, type BattleZone } from '../monde/zones';
-import { drPlatsDEquipage, navigationDuNavire } from '../shipCrew';
-import { bestHelmsman, shipManeuverParams } from '../shipManeuver';
+import { drPlatsDEquipage, navigationDuNavire, ventSurLaCoque } from '../shipCrew';
+import { aLaBarre, shipManeuverParams } from '../shipManeuver';
 import { idDansLaSequence, jouerLaSequence, monoStep } from '../rollSeam';
 import { inBattleId } from '../monde/combatants';
 import { changerLaZone } from './vortex';
@@ -66,7 +66,7 @@ export function apaiserUnTourbillon(get: Get, set: SetFn, lanceur: Combatant, oc
 const SE_NOYER: Flow = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'suffocate', durationRounds: 1 }] } };
 
 /** Le Round des tourbillons que rien n'apaise : chaque navire pris dedans (`subirLeTourbillon`), et le Test de qui y nage.
- *  MDG 13 l.522-537 */
+ *  MDG 13 l.520-535 */
 export function jouerLesTourbillons(get: Get, set: SetFn): void {
   const { catalogue: cat, scene, forgerUnId } = get();
   for (const zone of tourbillonsEnJeu(get).filter((z) => !z.apaise)) {
@@ -75,7 +75,7 @@ export function jouerLesTourbillons(get: Get, set: SetFn): void {
     for (const c of combatants.filter((x) => !isOutOfAction(x, cat) && zoneCovers(zone, x, scene, cat))) {
       if (estNavire(c, cat)) subirLeTourbillon(get, set, zone, c);
       else if (!shipOfCrew(combatants, c.id)) routeTriggeredTest(get, set, c, c, {
-        kind: 'si', condition: { kind: 'terrain', who: 'target', est: terrainsElectifs(cat).flatMap((x) => (x.walkable || x.solide ? [] : [x.id])) },
+        kind: 'si', condition: { kind: 'terrain', who: 'target', est: terrainsElectifs(cat).flatMap((x) => (x.eau ? [x.id] : [])) },
         alors: { kind: 'test', test: structuredClone(cat['sea-perils.json'].tourbillonSwim.test), reussite: EMPTY_FLOW, echec: SE_NOYER }, // #2097
       }, { idNeuf: forgerUnId, auteurId: zone.casterId ?? null, label, ...(zone.source ? { source: zone.source } : {}) });
     }
@@ -86,7 +86,7 @@ export function jouerLesTourbillons(get: Get, set: SetFn): void {
 const auCentre = (get: Get, { tourbillon: { centre } }: ZoneTourbillon, hull: Combatant): boolean => zoneCovers({ tiles: [centre] }, hull, get().scene, get().catalogue);
 
 /** Un Round du navire `hull` dans le tourbillon `zone` : au centre, les Dégâts et une manche du Test étendu d'Évasion ; hors du
- *  centre, un Test de Manœuvre pour tenir sa route. MDG 13 l.524-537 */
+ *  centre, un Test de Manœuvre pour tenir sa route. MDG 13 l.522-535 */
 function subirLeTourbillon(get: Get, set: SetFn, zone: ZoneTourbillon, hull: Combatant): void {
   const w = caracteristiquesDe(get, zone);
   const centre = auCentre(get, zone, hull);
@@ -94,18 +94,12 @@ function subirLeTourbillon(get: Get, set: SetFn, zone: ZoneTourbillon, hull: Com
     journaliser(get, set, damageHull(hull, w.ic, { label: w.label, idNeuf: get().forgerUnId }), 'degats', { actorId: hull.id });
     retenir(get, set, zone.id, hull.id, zone.retenus?.[hull.id] ?? 0);
   }
-  const { catalogue: cat, battle, travelPlan } = get();
+  const { catalogue: cat, travelPlan } = get();
   const skill = navigationDuNavire(get, hull);
-  const barreur = bestHelmsman((hull.crewIds ?? []).flatMap((id) => inBattleId(battle, id) ?? []), skill, cat);
   const kind = centre ? EVASION : MANOEUVRE;
   const meta = { hullId: hull.id, zoneId: zone.id };
-  if (!barreur) {
-    journaliser(get, set, [entreeDeRefus(refusPersonneNePeutTenter({ skill }))], 'deplacement', { actorId: hull.id });
-    denouer(get, set, kind, meta, { ...ECHEC_SANS_JET, isDouble: false });
-    return;
-  }
   const difficulty = centre ? w.evasion.difficulty : 'intermediaire';
-  const p = shipManeuverParams(hull, voieEnVigueur(hull, travelPlan, cat), cat);
+  const p = shipManeuverParams(hull, voieEnVigueur(hull, travelPlan, cat), cat, undefined, ventSurLaCoque(get(), hull));
   const surLeDR: LigneDeDR[] = [
     { label: dataLabel(w.label), famille: 'jet' as const, dr: w.manDR, ref: RULE_REF['echouer-en-mer'] },
     { label: nomDe(hull), famille: 'jet' as const, dr: p.manoeuvre + p.extraDR + drPlatsDEquipage(get, hull, 'manoeuvre'), ref: { category: 'vehicles' as const, id: garanti(hull.creatureId, hull.id, 'modèle du navire') } },
@@ -113,9 +107,11 @@ function subirLeTourbillon(get: Get, set: SetFn, zone: ZoneTourbillon, hull: Com
   const icon = 'voyage/navire-a-voile', label = t(centre ? 'step.tourbillon.evasion' : 'step.tourbillon.manoeuvre', { navire: nomDe(hull) });
   const etape = monoStep({
     id: idDansLaSequence(get, `${kind}-${hull.id}`, 'combat'), kind, icon, label,
-    actor: barreur, ligne: { test: { skill }, surLeDR }, difficulty, contexte: 'perilDesEaux', stake: stakeRef('combat', kind, undefined, cat), ...(centre ? { extendedDrTarget: w.evasion.drCible } : {}), meta,
+    groupe: aLaBarre(get(), hull), test: { skill }, ligne: { surLeDR: () => surLeDR }, difficulty, contexte: 'perilDesEaux', stake: stakeRef('combat', kind, undefined, cat), ...(centre ? { extendedDrTarget: w.evasion.drCible } : {}), meta,
   }, cat);
-  if (etape) jouerLaSequence(get, set, { title: label, icon, purpose: 'combat', steps: [etape] });
+  if (etape) return void jouerLaSequence(get, set, { title: label, icon, purpose: 'combat', steps: [etape] });
+  journaliser(get, set, [entreeDeRefus(refusPersonneNePeutTenter({ skill }))], 'deplacement', { actorId: hull.id });
+  denouer(get, set, kind, meta, { ...ECHEC_SANS_JET, isDouble: false });
 }
 
 /** Le tourbillon `zoneId` retient `hullId` à `cumul` DR de son Évasion ; `undefined` : il le lâche. */
@@ -127,7 +123,7 @@ function retenir(get: Get, set: SetFn, zoneId: string, hullId: string, cumul: nu
 }
 
 /** Ce que l'issue `jet` du Test `kind` fait au navire : l'Évasion s'accumule, la Manœuvre ratée le laisse aller de M vers le
- *  centre. LDB 12 l.174 ; MDG 13 l.524, l.531-535 */
+ *  centre. LDB 12 l.174 ; MDG 13 l.522, l.529-533 */
 function denouer(get: Get, set: SetFn, kind: typeof EVASION | typeof MANOEUVRE, { hullId, zoneId }: { hullId: string; zoneId: string }, jet: { success: boolean; sl: number; isDouble: boolean }): void {
   const zone = tourbillonDe(get, zoneId);
   const hull = inBattleId(get().battle, hullId);

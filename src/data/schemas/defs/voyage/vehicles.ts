@@ -28,6 +28,7 @@ import { listeCle, ouvrirPortees } from '../../grammaire/collection-cle';
 import { affinerAvecCatalogues, ref } from '../../grammaire/ref';
 import { entreeDe } from '../../catalogue/catalogue';
 import { munitionsRefusees } from '../../../../engine/items/munitions';
+import { reparationsDeCoqueSchema } from '../../grammaire/localisation';
 import { tractionSchema } from '../../grammaire/route';
 import { navalTraitRefSchema, traitDeVehiculeSchema } from '../../grammaire/reference';
 import { coqueDesPonts, defautsDesPonts, grilleDesPonts } from '../../grammaire/carte-ascii';
@@ -94,7 +95,7 @@ const vehicleTravelClassSchema = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string(),
   brassPerKm: z.number(),
-}), { id: { label: "identifiant" }, label: { label: "nom" }, brassPerKm: { label: "sous par kilomètre" } });
+}), { id: { label: "identifiant" }, label: { label: "nom" }, brassPerKm: { label: "sous par kilomètre, ou par mille en mer" } });
 
 const doc = document(
   'vehicles',
@@ -113,8 +114,10 @@ const doc = document(
       /** Absent : le livre n'en imprime aucun, le marché ne le vend pas. TOS 24 l.27-30 */
       price: moneySchema.optional(),
       availability: availabilitySchema.optional(),
-    }), { price: { label: "prix" }, availability: { label: "disponibilité" } }).optional(),
-    /** Passage payant (LDB 51 l.178-189). */
+      /** Ni vendu, ni repris, ni commandé, quel que soit son prix. DPG 29 l.50 */
+      horsCommerce: z.literal(true).optional(),
+    }), { price: { label: "prix" }, availability: { label: "disponibilité" }, horsCommerce: { label: "hors du commerce" } }).optional(),
+    /** Passage payant (LDB 51 l.178-189) ; d'un navire de mer, `movement` est son M (MDG 15 l.57-70). */
     travel: nommerChamps(z.strictObject({
       movement: z.number(),
       draft: nommerChamps(z.strictObject({ montureId: z.string(), count: z.number() }), { montureId: { label: "monture" }, count: { label: "nombre" } }).optional(),
@@ -128,8 +131,12 @@ const doc = document(
     /** L'artillerie de conception, qu'une entité de scène sans `postes` porte telle quelle. HEPG 11 l.52-76 ; TOS 23 l.9-17 ;
      *  DPG 29 l.40, l.52-56 ; EW 19 l.5-9 */
     postes: z.array(posteDeSerieSchema).min(1).optional(),
-    /** MDG 13 l.568-582, l.656-756 ; MSRC 07 l.48-94 */
+    /** MDG 13 l.566-580, l.654-754 ; MSRC 07 l.48-94 */
     tableDeCoque: ref('tableDeCoque').optional(),
+    /** MDG 04 l.150 ; #7491 */
+    reparations: reparationsDeCoqueSchema.optional(),
+    /** EW 04 l.13-30 */
+    upgrades: z.array(navalTraitRefSchema).min(1).optional(),
     /** EER 014 l.45 ; DPG 29 l.27 */
     plafond: z.number().int().min(1).optional(),
     /** DPG 30 l.115 */
@@ -173,11 +180,13 @@ const doc = document(
        *  Taille, et le refus se pose ICI plutôt qu'au tirage. Mesuré 2026-09-02 : les 20 navires de
        *  `vehicles.json` sont entiers, de 3 à 130 m. */
       longueurM: z.number().int().min(1),
+      /** Absent : ceux de son plan (`matsDuNavire`, `engine/coque.ts`). HEPG 11 l.58 ; TOS 23 l.9-21 */
+      mats: z.number().int().min(1).optional(),
       capacity: z.number(),
       traits: z.array(navalTraitRefSchema),
       /** EER 014 l.7 */
       savoirDuPilote: savoirDuPiloteSchema.optional(),
-    }), { crew: { label: "équipage" }, longueurM: { label: "longueur en mètres" }, capacity: { label: "capacité" }, traits: { label: "Traits" }, savoirDuPilote: { label: 'Savoir du pilote' } }).optional(),
+    }), { crew: { label: "équipage" }, longueurM: { label: "longueur en mètres" }, mats: { label: "mâts", hint: "Vide : ceux de son plan" }, capacity: { label: "capacité" }, traits: { label: "Traits" }, savoirDuPilote: { label: 'Savoir du pilote' } }).optional(),
     /** PONTS d'un navire qu'on visite (#3686), une paire : une carte box-drawing par pont, du plus bas au plus haut, en cases du
      *  plan des scènes (`sceneMetresPerTile`), la proue à gauche, tribord en haut (`MOTS_DES_PONTS`,
      *  `grammaire/carte-ascii.ts`). La seule source de la forme des ponts : le plan de jeu
@@ -208,7 +217,9 @@ const doc = document(
     travel: { label: 'Facette Voyage', hint: 'Passage payant : vitesse du trajet, classes de passage' },
     voies: { label: 'Voies', hint: 'Ce que le véhicule parcourt, la première hors d’un trajet et pour son quai ; Mouvement et longueur là où le livre les fixe', inverseCodex: true },
     propulsions: { label: 'Propulsions', hint: 'Ce qui le meut, de la préférée à la dernière : Mouvement et équipage minimum, ou nombre de bêtes, et Spécialisation', inverseCodex: true },
+    reparations: { label: 'Réparations', hint: 'Ce que le groupe répare en route, et ce que rend le chantier d’une ville ; vide : ce que dit sa table de coque' },
     tableDeCoque: { label: 'Table de coque', hint: 'Où porte un coup sur sa coque, et ses Blessures critiques ; vide : celle de sa voie' },
+    upgrades: { label: 'Améliorations de série', hint: 'Celles qu’il porte dès sa conception, et dont ses valeurs ne tiennent pas compte', inverseCodex: true },
     plafond: { label: 'Altitude maximum', hint: 'En pieds, sans aucun Critique ; vide : le véhicule ne vole pas' },
     profondeurSure: { label: 'Profondeur sûre', hint: 'En pieds sous la surface ; plus bas, la coque subit la pression de sa voie ; vide : le véhicule ne plonge pas' },
     materiel: { label: 'Matériel de bord', hint: 'Ce que le véhicule garde à bord contre le feu et pour ses réparations, à l’état neuf', inverseCodex: true },
@@ -242,7 +253,7 @@ const doc = document(
   },
   {
     espace: { marqueurs: ['ship'] },
-    /** MDG 12 l.133, l.197-201, l.313 */
+    /** MDG 12 l.133, l.197-201, l.311 */
     affinerEntree: (entree) =>
       ouvrirPortees(affinerAvecCatalogues(entree.superRefine((v, ctx) => {
         const { id, ship: navire, manoeuvre, propulsions, voies, stations, ponts, dessins, vues, sommetDesVues, hull, amenagement } = v as { id: string; ship?: unknown; manoeuvre?: number; propulsions?: unknown; voies: { voie: { id: string } }[]; stations?: { station: { id: string } }[]; ponts?: [string[], Record<string, number>]; dessins?: Partial<Record<'S' | 'N', string>>; vues?: Partial<Record<'S' | 'N', string>>; sommetDesVues?: number; hull?: { footprint?: number }; amenagement?: Amenagement };

@@ -4,13 +4,14 @@
  * VDM 12 l.147, MSRC 04 l.30-51.
  * `parent` dit l'inclusion : un milieu demandé est trouvé dans un milieu qui l'est, ou dont un parent l'est (`trouveDans`).
  * `motif` nomme le motif de zone ou de tracé du décor qui dessine le milieu (`milieuxAuSite`), `portee` la distance où son
- * dessin est encore celui d'un lieu ou d'une route, `voie` les eaux des routes qui le portent ; un motif, une voie n'en
+ * dessin est encore celui d'un lieu ou d'une route, `voie` les eaux des routes qui le portent, `vitesseHorsPiste` et `passive` ce qu'il fait à qui le traverse hors des routes (`terrainDuMilieu`) ; un motif, une voie n'en
  * désigne qu'un.
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { ref } from '../../grammaire/ref';
 import { estDeNature, type IdDeMotif } from '../../motifs';
+import { passifsDe } from '../../grammaire/mecanique/opsRecursives';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import { idDeMotifDeMilieuSchema } from '../../grammaire/valeurs/motifs';
 
@@ -28,6 +29,10 @@ const doc = document(
     /** CRB 032 l.89-95 */
     couvert: enumNomme({ dense: 'Dense', ouvert: 'Découvert' }).optional(),
     voie: ref('voieDeDeplacement').optional(),
+    /** DSLF 108 l.10-22 */
+    vitesseHorsPiste: z.number().positive().max(1).optional(),
+    /** DSLF 117 l.20-30 */
+    passive: passifsDe().optional(),
     /** LDB 48 l.702 */
     bati: z.literal(true).optional(),
   },
@@ -37,6 +42,8 @@ const doc = document(
     portee: { label: 'Portée (km)', hint: 'La distance où l’eau dessinée est encore celle d’un lieu ou d’une route. Absente : seul le terrain qui les couvre compte' },
     couvert: { label: 'Couvert', hint: 'Dense, plein de cachettes, il sert un camp poursuivi ; découvert, un camp poursuivant. Absent : celui de son parent, ou aucun' },
     voie: { label: 'Voie', hint: 'La voie des routes qui portent ce milieu, et des lieux où elles finissent' },
+    vitesseHorsPiste: { label: 'Vitesse hors-piste', hint: 'La part de sa vitesse qu’un voyageur garde hors des routes. Absente : celle de son parent, ou celle de la carte' },
+    passive: { label: 'Effets passifs', hint: 'Ce que subit qui le traverse hors des routes. Absents avec la vitesse hors-piste : ceux de son parent' },
     bati: { label: 'Bâti', hint: 'Fait de main d’homme : aucune carte des caractéristiques naturelles ne le montre' },
   },
   {

@@ -60,6 +60,7 @@ import { echelleDe } from '../../../geometry/grid';
 import { touchActors } from '../../combatOrParty';
 import { objetTenu } from '../../../engine/items/gabarit';
 import { drainPendingLog } from '../../effets/journal';
+import { decorInapercu } from '../../visionDuGroupe';
 
 /** Refus de prendre le set d'armes `loadoutId` de `hero` : en combat, le tour (`refusDuTourDe`), puis le set déjà
  *  changé ce tour (`refusSetDejaChange`) ; puis le set introuvable. Verdict UNIQUE de `prendreLaPanoplie` et de son offre
@@ -161,11 +162,11 @@ export function gestesDEquipement(get: Get, set: Set) {
     },
     // LDB 62 l.335, LDB 12 l.170-174, #2998
     rechargerLArme: (weaponUid?: string) => {
-      const { battle } = get();
+      const { battle, campaignNarratif, catalogue } = get();
       if (!battle || battle.over) return;
       const active = activeCombatant(battle);
       if (!active) return;
-      const recharge = rechargeDuTour(active, battle, weaponUid, get().catalogue);
+      const recharge = rechargeDuTour(objetDuNarratif(campaignNarratif, catalogue), active, battle, get().scene, weaponUid, catalogue);
       if (recharge) ouvrirLaRecharge(get, set, recharge.porteur, recharge.arme);
     },
     // La munition de `weaponUid` (absent → la 1re arme à distance), deux armes à distance portant chacune la sienne :
@@ -199,7 +200,7 @@ export function gestesDEquipement(get: Get, set: Set) {
       if (heroId !== undefined && heroId !== active.id) return void refuserGesteDuSiege(get, set, { motif: 'ramasserHorsDuTour', qui: nomOuAbsence(actorIn(s, heroId), 'combattant', heroId) });
       if (refuseParSonEntree(get, set, 'ramassage', active, battle, { entityId, pickKey: key })) return;
       const scene = s.scene!;
-      const ent = scene.entities.find((e) => e.id === entityId && e.kind === 'prop');
+      const ent = scene.entities.find((e) => e.id === entityId && e.kind === 'prop' && !decorInapercu(s, e));
       const objetDe = objetDuNarratif(s.campaignNarratif, s.catalogue);
       const pickable = ent && entityPickables(s.scene, ent, s.flags, objetDe, s.objetsAuSol, s.catalogue).find((p) => p.key === key);
       if (!ent || !pickable) return void refuserGesteDuSiege(get, set, { motif: 'ramasserInconnu' });
@@ -254,7 +255,7 @@ export function gestesDEquipement(get: Get, set: Set) {
       set({ battle: { ...battle, action: null } });
       ouvrirLeSoin(get, set, voulu ?? soinOuvert(get(), healer, target, ouverture));
     },
-    // ── Contre-mesure « Asperger d'eau » (MDG 16 l.19, #497 ; VDM 10 l.314) ──
+    // ── Contre-mesure « Asperger d'eau » (MDG 16 l.19, #497 ; VDM 10 l.313) ──
 
     /** « Asperger d'eau » : Action DIRECTE (aucun jet, aucune modale) — pose `wateredThisRound` sur
      *  la cible, lui joue ses effets `onAsperge`, dépense le contenant et l'Action. `cibleId` explicite (choix

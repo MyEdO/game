@@ -3,12 +3,12 @@
  *  parle (`enScene`) : ses origines selon l'Espèce et la Carrière, l'envie dite à la tour, l'affaire qui la fait connaître,
  *  le projet qu'elle nomme ; chacun s'aborde et chaque échoppe s'ouvre. MyEdO/game#7827 */
 import { describe, expect, it } from 'vitest';
-import { ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
 import { jouerLesGestesAttendus } from '../../../src/hote/rencontre';
 import { enScene } from '../../../src/hote/enScene';
+import { t } from '../../../src/i18n';
 import type { Jeu } from '../../../src/hote/elements';
-import { entreeDe, flowFromEffects, idDeLieuSchema, intentionDuClicDExploration, paquetDuJeu, porteursEnVue } from '../../../src/noyau';
-import { echoppesDuLieu, servicesDuLieu } from '../../../src/noyau/lieuFlow';
+import { entreeDe, flowFromEffects, idDeLieuSchema, intentionDuClicDExploration, lieuDuGroupe, porteursEnVue } from '../../../src/noyau';
+import { echoppesAchetables, servicesDuLieu } from '../../../src/noyau/lieuFlow';
 import { cheminVers } from '../../../src/noyau/tourDeCampagne/conduite';
 import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
 import { bourseOf } from '../../../src/engine/bourse';
@@ -18,39 +18,13 @@ import { validateScene } from '../../../src/noyau/validateScene';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
-import { contenu, partie } from '../skeggi';
+import { partie } from '../skeggi';
+import { avec, conteur, PAQUET, type JoueurDeSkeggi } from './conteur.testkit';
 import { demarrer } from '../skeggi-page';
 
-const PAQUET = paquetDuJeu(contenu.campagnes[0]);
-const DEPART = PAQUET.worldMap!.places[0].id;
 const PRETS = partie.prets;
 /** Les pas que prend, au plus, l'histoire d'un héros jusqu'à son projet. */
 const PAS = 80;
-
-type JoueurDeSkeggi = ReturnType<typeof ouvrirLaPartieJoueur>;
-
-/** La partie neuve à la graine `graine`, ses compagnies de départ levées, telle que la reprend chaque héros. */
-const neuves = new Map<number, ReturnType<typeof partie.sauver>>();
-function neuve(graine: number) {
-  let lue = neuves.get(graine);
-  if (!lue) {
-    const { o } = ouvrirLaPartieJoueur(partie, { depart: DEPART, graine });
-    neuves.set(graine, (lue = partie.sauver(o, '2026-12-26')));
-    o.partie.fermer();
-  }
-  return lue;
-}
-
-/** La partie neuve du héros prêt `id`, à la graine `graine`, fermée après `jouer`. */
-function avec<R>(id: string, jouer: (j: JoueurDeSkeggi, s: JoueurDeSkeggi['o']['partie']['etat']) => R, graine = 1): R {
-  const j = ouvrirLaPartieJoueur(partie, { depart: DEPART, reprise: neuve(graine) });
-  try {
-    j.prendre(id, null);
-    return jouer(j, j.o.partie.etat);
-  } finally {
-    j.o.partie.fermer();
-  }
-}
 
 /** Mène le groupe au lieu `lieu`, dans sa scène. */
 function aller(j: JoueurDeSkeggi, lieu: NonNullable<typeof PAQUET.worldMap>['places'][number]) {
@@ -90,7 +64,7 @@ function pageDuHeros(id: string) {
 function prochaineTouche(page: HTMLElement): string | null {
   const reponses = [...page.querySelectorAll<HTMLElement>('[data-reponse]:not([aria-disabled])')];
   const reponse = reponses.find((r) => !r.querySelector('.gs-marque-combat, .gs-marque-prix')) ?? reponses[0];
-  return reponse?.dataset.touche ?? page.querySelector<HTMLElement>('.gs-fil .gs-appel:not([aria-disabled])')?.dataset.touche ?? null;
+  return reponse?.dataset.touche ?? page.querySelector<HTMLElement>('.gs-fil .gs-appel:not([aria-disabled]), [data-piste]')?.dataset.touche ?? null;
 }
 
 describe('la première heure à Skeggi', () => {
@@ -233,8 +207,9 @@ describe('la première heure à Skeggi', () => {
       for (const lieu of PAQUET.worldMap!.places) {
         const scene = aller(j, lieu);
         visiter(lieu.id);
-        for (const { id } of echoppesDuLieu(s())) {
-          j.o.partie.envoyer({ type: 'prendreLOffre', args: [id, 'entrer'] } as never);
+        for (const { when } of lieu.services ?? []) if (when?.kind === 'etat' && when.value) j.o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'poserEtat', etat: when.etat, value: when.value }]) });
+        for (const { echoppe: { id }, offre } of echoppesAchetables(s())) {
+          j.o.partie.envoyer({ type: 'prendreLOffre', args: [id, offre.id] } as never);
           expect(s().merchant, `${lieu.id} / ${id} : son échoppe s’ouvre`).toBeTruthy();
           j.o.partie.envoyer({ type: 'fenetreFermer', args: ['marchand'] } as never);
           echoppes++;
@@ -300,37 +275,6 @@ describe('la première heure à Skeggi', () => {
     expect([...classes].filter((c) => !reconnues.includes(c))).toEqual([]);
   });
 
-  /** Joue l'histoire à la main : `parler` ouvre un dialogue dans sa scène et y répond ; `franchies` compte les étapes de l'Ambition. */
-  function conteur(j: JoueurDeSkeggi, s: JoueurDeSkeggi['o']['partie']['etat'], envie: string, origine = j.origines().find((x) => !j.devantLOrigine(x.id).refus)!.id) {
-    const prendre = () => {
-      for (const { uid } of s().pendingLoot?.gear ?? []) j.o.partie.envoyer({ type: 'fenetreChoisir', args: ['butin', 'ligne', uid, s().party[0].id] } as never);
-      if (s().pendingLoot) j.o.partie.envoyer({ type: 'fenetreFermer', args: ['butin'] } as never);
-    };
-    const flow = (...effets: Effect[]) => {
-      j.o.partie.jouerLeFlowDeScene({ flow: flowFromEffects(effets) });
-      prendre();
-    };
-    const parler = (scene: string, dialogue: string, ...reponses: readonly string[]) => {
-      j.o.partie.entrer({ scene: PAQUET.scenes.find((x) => x.id === scene)! });
-      flow({ type: 'startDialogue', dialogue: { id: dialogue } });
-      for (const r of reponses) repondre(r);
-    };
-    const repondre = (r: string) => {
-      expect(enScene(s())!.conversation?.reponses.map((x) => x.id), `${s().dialogue?.dialogue.id} : on peut y répondre ${r}`).toContain(r);
-      j.o.partie.envoyer({ type: 'fenetreChoisir', args: ['dialogue', 'reponse', r] } as never);
-      prendre();
-      jouerLesGestesAttendus(j.o, [], {}, (e) => (e.pendingCascade ? null : true));
-    };
-    /** Répond ce qui reste à dire, jusqu'à ce que chacun se taise. */
-    const clore = () => {
-      for (let i = 0; i < 5 && enScene(s())!.conversation; i++) repondre(enScene(s())!.conversation!.reponses.slice(-1)[0].id);
-      expect(enScene(s())!.conversation).toBeNull();
-    };
-    j.commencer(() => {}, origine);
-    flow({ type: 'setFlag', flag: 'connu_a_skeggi' }, { type: 'setFlag', flag: envie }, { type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: 9600 }, groupe: true }] });
-    return { flow, parler, repondre, clore, franchies: (ambition: string) => s().etapesFranchies.filter((e) => e.id.startsWith(`${ambition}-`)).length };
-  }
-
   it('à la Playa, Grete dit le travail, le lieu, qui vient et la paie ; Matteo ramené des ruines, elle paie (MyEdO/game#7939)', () => avec(PRETS[0].id, (j, s) => {
     const { parler, clore } = conteur(j, s, 'envie_riche');
     const bourse = () => s().party.reduce((n, h) => n + toBrass(bourseOf(h)), 0);
@@ -358,6 +302,49 @@ describe('la première heure à Skeggi', () => {
     expect(s().objectives.find((o) => o.id === 'la-cite')?.vers?.lieu.id).toBe('pahuax');
     const [rations, tentes] = ['ration', 'tente'].map((id) => s().party.flatMap((h) => h.items ?? []).filter((x) => x.trappingId === id).reduce((n, x) => n + (x.qty ?? 1), 0));
     expect([rations >= 54, tentes >= 1]).toEqual([true, true]);
+  }), 120000);
+
+  it('le groupe arrivé à Pahuax n’a plus à s’y rendre : l’objectif est la cité (MyEdO/game#7976)', () => avec(PRETS[0].id, (j, s) => {
+    const departs = new Map<string, unknown>();
+    JSON.stringify(PAQUET, (_, v) => { if (v?.type === 'setObjective' && v.id === 'le-lac') departs.set(JSON.stringify(v), v); return v; });
+    expect([...departs.values()], 'd’où qu’on l’apprenne').toEqual([...departs.keys()].map(() => expect.objectContaining({ when: { kind: 'position', lieu: { lieu: { id: 'pahuax' } } }, auSolde: expect.objectContaining({ effet: expect.objectContaining({ id: 'la-cite' }) }) })));
+    const { flow } = conteur(j, s, 'envie_riche');
+    flow([...departs.values()][0] as never);
+    const encours = () => s().objectives.filter((o) => ['le-lac', 'la-cite'].includes(o.id)).map((o) => o.id);
+    expect(encours()).toEqual(['le-lac']);
+    flow({ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: 'pahuax' } } }] } as never);
+    expect(encours()).toEqual(['la-cite']);
+  }), 120000);
+
+  it('le Test qu’un compagnon passe au site se lit à sa fenêtre, même sans point à dépenser (MyEdO/game#7967)', () => avec(PRETS[0].id, (j, s) => {
+    const { parler, clore, flow } = conteur(j, s, 'envie_riche');
+    parler('skeggi-cast-away', 'berta', 'r1', 'r1');
+    clore();
+    flow({ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: 'pahuax' } } }] } as never);
+    const berta = s().party.find((h) => h.label === 'Berta Klug')!;
+    expect(berta.fortune ?? 0).toBe(0);
+    j.o.partie.envoyer({ type: 'entrerAuSite', args: [] } as never);
+    j.o.partie.envoyer({ type: 'fouillerLeSite', args: [berta.id, 'eviter-les-guetteurs'] } as never);
+    j.sansDecision(null);
+    expect(s().pendingCascade?.participants[0]?.actorId).toBe(berta.id);
+  }), 120000);
+
+  it('à Pahuax, un combat que le groupe n’a guère de chances de gagner le dit avant qu’il ne l’engage (MyEdO/game#7967)', () => avec(PRETS[0].id, (j, s) => {
+    const { flow } = conteur(j, s, 'envie_riche');
+    flow({ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: 'pahuax' } } }] } as never);
+    j.o.partie.envoyer({ type: 'entrerAuSite', args: [] } as never);
+    const note = () => enScene(s())!.conversation?.reponses.find((r) => r.id === 'eviter-les-guetteurs/combat')?.note;
+    expect(note()).toBe(t('ecran.enScene.danger.perdu'));
+  }), 120000);
+
+  it.each([['r1', 'deux rations'], ['r2', 'une journée à tirer la corde']])('à Pahuax, Gisella montre au groupe comment passer derrière les guetteurs, contre %s : %s (MyEdO/game#7967)', (reponse) => avec(PRETS[0].id, (j, s) => {
+    const { parler, clore, flow } = conteur(j, s, 'envie_riche');
+    flow({ type: 'ops', on: 'groupe', ops: [{ op: 'giveTrapping', objet: { id: 'ration' }, count: 2 }, { op: 'deplacerCompagnie', vers: { lieu: { id: 'pahuax' } } }] } as never);
+    parler('skeggi-pahuax', 'gisella', 'r2', 'r-passage', reponse);
+    clore();
+    j.o.partie.envoyer({ type: 'entrerAuSite', args: [] } as never);
+    const { conversation } = enScene(s())!;
+    expect([conversation?.reponses.some((r) => r.id === 'eviter-les-guetteurs/combat'), conversation?.reponses.some((r) => r.id.startsWith('fouiller-la-cite') && !r.refus)]).toEqual([false, true]);
   }), 120000);
 
   it.each(PRETS.flatMap((p) => (['a', 'b'] as const).map((choix) => [p.nom, choix, p.id] as const)))('%s, réponse %s : l’affaire de son métier se confie, se règle et se dit, puis le niveau suivant de sa Carrière s’ouvre', (_, choix, id) => {
@@ -436,6 +423,7 @@ describe('la première heure à Skeggi', () => {
     avec(PRETS[0].id, (j, s) => {
       const { flow, parler } = conteur(j, s, 'envie_riche', 'la-chaine');
       const refus = () => enScene(s())!.sorties.map((x) => x.depart.refus);
+      const nes = lieuDuGroupe(s())!;
       const buts = () => s().objectives.map((o) => o.id);
       expect(refus().length).toBeGreaterThan(0);
       expect(refus(), 'chaque sortie dit pourquoi elle est fermée').not.toContain(null);
@@ -457,6 +445,7 @@ describe('la première heure à Skeggi', () => {
         parler(TOUR, 'hallvard', 'r1');
         expect(buts()).not.toContain('l-oiseau');
       }
+      flow({ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: nes.id } } }] });
       j.o.partie.entrer({ scene: PAQUET.scenes.find((x) => x.id === NES)! });
       expect(refus(), 'la route de la ville').toContain(null);
     });
@@ -479,7 +468,7 @@ describe('la première heure à Skeggi', () => {
     });
   });
 
-  type Pas = readonly [scene: string, dialogue: string, ...reponses: string[]];
+  type Pas = readonly [scene: string, dialogue: string, ...reponses: string[]] | readonly [indicateur: string];
 
   /** « La mission » : ce que Klara obtient, comment Gudda rend la chapelle, puis ce qui en reste : l'argent de Klara en couronnes, les cochons. */
   const [QUARTIER, GUTTER, CHAPELLE] = ['skeggi-quartier-des-etrangers', 'skeggi-blood-gutter', 'la-chapelle'];
@@ -541,6 +530,8 @@ describe('la première heure à Skeggi', () => {
   /** Chaque fin des trois autres grandes Ambitions, sans un seul jet : ce qu'on y répond, puis l'objectif du prochain chapitre. */
   it.each([
     ['le culte du palais, dit à Sigrun', 'envie_nom', 'le-culte', [...CULTE, ['skeggi-tour-d-eriksson', 'sigrun', 'r1', 'r1']]],
+    ['le culte du palais, le nom de Harl su avant qu’on le cherche', 'envie_nom', 'le-culte', [['ami_du_sterk'], CULTE[1], ['skeggi-kings-hill', 'gerd', 'r5', 'r1'], CULTE[0], ...CULTE.slice(3), ['skeggi-tour-d-eriksson', 'sigrun', 'r1', 'r1']]],
+    ['le culte du palais, le nom de Harl dit par Gerd sans qu’on le lui demande', 'envie_nom', 'le-culte', [CULTE[0], CULTE[1], ['skeggi-kings-hill', 'gerd', 'r5', 'r1'], ...CULTE.slice(3), ['skeggi-tour-d-eriksson', 'sigrun', 'r1', 'r1']]],
     ['le culte du palais, dénoncé à la garde', 'envie_nom', 'le-culte', [...CULTE, ['skeggi-kings-hill', 'gerd', 'r-medaille', 'r1']]],
     ['le culte du palais, tu contre l’or du conseiller', 'envie_nom', 'le-culte', [...CULTE, ['skeggi-kings-hill', 'harl', 's1', 'r1']]],
     ['le culte du palais, vendu à l’agent de Harald', 'envie_nom', 'le-culte', [...CULTE.slice(0, 2), ['eureka', 'sverri', 'r1', 'r1', 'r9'], ...CULTE.slice(2), ['eureka', 'sverri', 'v1', 'r9']]],
@@ -552,9 +543,12 @@ describe('la première heure à Skeggi', () => {
     ['le navire noir, son livre volé', 'envie_rentrer', 'la-coque-noire', [...REGRET, ENCHAINE, [...LA_NUIT, 'c3', 'r1']]],
   ] as const satisfies readonly (readonly [string, string, string, readonly Pas[]])[])('%s : l’Ambition avance étape par étape jusqu’au prochain chapitre', (_, envie, ambition, pas) => {
     avec(PRETS[0].id, (j, s) => {
-      const { parler, franchies } = conteur(j, s, envie);
+      const { flow, parler, franchies } = conteur(j, s, envie);
       expect(enScene(s())!.chapitre, 'tant que quelqu’un attend, rien n’est fini').toBeNull();
-      for (const [scene, dialogue, ...reponses] of pas) parler(scene, dialogue, ...reponses);
+      for (const [ou, dialogue, ...reponses] of pas) {
+        if (dialogue === undefined) flow({ type: 'setFlag', flag: ou });
+        else parler(ou, dialogue, ...reponses);
+      }
       expect(s().dialogue, 'chacun a dit ce qu’il avait à dire').toBeFalsy();
       const etapes = PAQUET.narratif!.ambitions.find((a) => a.id === ambition)!.etapes;
       expect(franchies(ambition), 'toutes les étapes, sauf celle du prochain chapitre').toBe(etapes.length - 1);

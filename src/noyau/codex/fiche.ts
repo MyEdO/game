@@ -286,7 +286,7 @@ export const valeurFR = (fichier: string, champ: string, valeur: string): string
   libelleDeValeur(noeudDuChamp(fichier, champ), valeur);
 
 /** Le Test d'Exposition d'une température (`weather.json › temperatures[]`), lu par sa fiche et par la météo marine ;
- *  `null` sans Test. MDG 13 l.203-225 ; EDOC 08 l.90 ; Lustria 83 l.40 */
+ *  `null` sans Test. MDG 13 l.202-224 ; EDOC 08 l.90 ; Lustria 83 l.40 */
 export const testDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>, cat: Catalogue): string | null =>
   t.difficulty && t.exposure
     ? tr(t.aLOuverture ? 'codex.fiche.testALOuverture' : 'codex.fiche.testToutesLesH', { testEveryHours: String(t.testEveryHours), v: libelleDeDifficulte(t.difficulty, coeurDeLaPartie(cat)), exposure: libelleDeValeur(temperatureSchema.shape.exposure, t.exposure) })
@@ -382,7 +382,7 @@ function crewTargetLabel(cible: CrewTarget, cat: Catalogue): string {
 /** Libellé FR d'une entrée de `production`/`surplus`/`demande` d'un Port (`naval-ports.json`) ou d'un Lieu relevé
  *  (`locations.json`), et sa précision, indice ou nature : le
  *  catalogue `cargoes.json` porte tout le vocabulaire de la colonne. Une MARCHANDISE ouvre un lien
- *  cross-réf vers sa fiche ; un MARQUEUR (`echangeable: false`, MDG 15 l.321) n'a pas de fiche — il
+ *  cross-réf vers sa fiche ; un MARQUEUR (`echangeable: false`, MDG 15 l.320) n'a pas de fiche — il
  *  s'annonce en texte simple, avec son qualificatif `hint` lu EN DONNÉE (« plaque tournante » /
  *  « rien à échanger »), jamais un suffixe codé ici ni un texte par id. */
 export function cargoRow(id: string, qty: number | string | undefined, cat: Catalogue): CodexRow {
@@ -414,4 +414,22 @@ export function ficheDeTableDeRefs(
       }),
     }),
   }, cat);
+}
+
+/** Ce qu'on répare sur une coque, en route et au chantier (`reparationsDeCoqueSchema`) : le Test, le temps, et ce que
+ *  chaque geste use, coûte ou rend. EER 014 l.115 ; DPG 28 l.25 ; EDOC 07 l.351-355 */
+export function sectionDesReparations(reparations: EntreeDuDataset<'tablesDeCoque'>['reparations'], cat: Catalogue): CodexSection | undefined {
+  if (!reparations) return undefined;
+  const { critique, fortune, chantier, remorquage } = reparations;
+  const dit = (r: NonNullable<typeof fortune> | NonNullable<typeof critique> | typeof chantier, suite: string) =>
+    [testSkillLabelAuCatalogue(r, cat), 'difficulty' in r && r.difficulty && libelleDeDifficulte(r.difficulty, coeurDeLaPartie(cat)), tr('codex.reparations.minutes', { n: r.minutes }), suite].filter(Boolean).join(' · ');
+  return {
+    title: tr('codex.reparations.titre'), layout: 'list',
+    rows: [
+      ...(critique ? [{ t: 'kv', k: tr('codex.reparations.critique'), v: dit(critique, tr('codex.reparations.use', { objet: refLabelAuCatalogue('trappings', critique.materiel, undefined, cat) })) } as CodexRow] : []),
+      ...(fortune ? [{ t: 'kv', k: tr('codex.reparations.fortune'), v: dit(fortune, tr('codex.reparations.rend', { degats: formatDice(fortune.blessures.dice) })) } as CodexRow] : []),
+      { t: 'kv', k: tr(chantier.partout ? 'codex.reparations.partout' : 'codex.reparations.chantier'), v: dit(chantier, tr('codex.reparations.permanente', { degats: formatDice(chantier.blessures.dice), valeur: chantier.artisan, tarif: chantier.tarif })) },
+      ...(remorquage ? [{ t: 'kv', k: tr('codex.reparations.remorquage'), v: tr('codex.reparations.betes', remorquage) } as CodexRow] : []),
+    ],
+  };
 }

@@ -276,11 +276,7 @@ describe('une Activité de déforestation (Lustria 88 l.15-19)', () => {
    *  pendant un interlude ouvert sous `interlude`. */
   function abattre(choix: { quart?: number; equipe?: number }, regle = false, interlude = false): Banc {
     const banc = monter({ regle });
-    if (interlude) {
-      banc.setState({ screen: 'interlude' });
-      banc.actions.ouvrirLInterlude(1);
-      tirerSansEffet(banc.getState);
-    }
+    if (interlude) auxActivites(banc);
     jouer(banc, ABATTAGE);
     repondre(banc, choix.quart === undefined ? 'non' : 'oui');
     if (choix.quart !== undefined) confirmerLeTestDuFlow(banc, choix.quart >= 0, choix.quart);
@@ -322,10 +318,7 @@ describe('une Activité de construction (Lustria 88 l.39-41)', () => {
   const HEROS = 'colon';
   /** Le banc d'un interlude ouvert au comptoir fait de `services`, `bois` points de Bois au fret, la construction composée. */
   function chantier(services: PlaceService[], bois: number): Banc {
-    const banc = monter({ services, bois });
-    banc.setState({ screen: 'interlude' });
-    banc.actions.ouvrirLInterlude(1);
-    tirerSansEffet(banc.getState);
+    const banc = auxActivites(monter({ services, bois }));
     banc.actions.fenetreChoisir('interlude', 'activite', CONSTRUCTION, HEROS);
     return banc;
   }
@@ -401,6 +394,11 @@ function aLInterlude(banc: Banc): Banc {
   tirerSansEffet(banc.getState);
   return banc;
 }
+/** L'interlude ouvert, ses achats clos : la phase des Activités. */
+function auxActivites(banc: Banc): Banc {
+  aLInterlude(banc).getState().fenetreValider('interlude');
+  return banc;
+}
 /** Le port de fixture du comptoir, résolu (`servicesDuLieu`). */
 const portIci = (banc: Banc) => servicesDuLieu(banc.getState()).find((svc) => svc.kind === sorte(PORT))!;
 /** Prend l'offre `offreId` du port du comptoir, sans Marchandage : son refus (`refusDeLOffreDuService`), sinon la prise
@@ -462,7 +460,7 @@ describe('le commerce extérieur, qu’ouvre un port en fonction (Lustria 86 l.7
   });
 });
 
-describe('le Port vacant n’est pas un Port en mer (Lustria 86 l.30 ; MDG 15 l.127)', () => {
+describe('le Port vacant n’est pas un Port en mer (Lustria 86 l.30 ; MDG 15 l.126)', () => {
   const vacant = () => monter({ services: [...etablissements(FERME, 1), ...etablissements(CONSOMMATRICE, 1), ...etablissements(PORT, 1)] });
   const enFonction = () => monter({ services: [...etablissements(FERME, 1), ...etablissements(PORT, 1)] });
   const navire = (banc: Banc) => banc.setState({ vessel: { uid: 'navire-1', vehicleId: COQUE, escale: AILLEURS, jauges: moralDeTest(), cargo: [] } });
@@ -553,10 +551,11 @@ describe('les achats d’interlude d’une colonie (Lustria 86 l.34-40)', () => 
     return aLInterlude(banc);
   }
 
-  it('la phase des achats s’ouvre et liste les quatre offres du port, prises par le verbe `prendreLOffre`', () => {
+  it('la phase des achats s’ouvre et liste les navires en vente et les quatre offres du port, prises par le verbe `prendreLOffre`', () => {
     const banc = colonie(10);
     const port = portIci(banc).id;
     expect([banc.getState().interlude!.phase, echoppesDInterlude(banc.getState()).map((e) => [e.id, e.geste])]).toEqual(['achats', [
+      ['port', { verbe: 'prendreLOffre', args: ['port', 'acheter'] }],
       [`${port}/importer-du-bois`, { verbe: 'prendreLOffre', args: [port, 'importer-du-bois'] }],
       [`${port}/importer-du-ravitaillement`, { verbe: 'prendreLOffre', args: [port, 'importer-du-ravitaillement'] }],
       [`${port}/exporter-du-bois`, { verbe: 'prendreLOffre', args: [port, 'exporter-du-bois'] }],
@@ -584,7 +583,7 @@ describe('les achats d’interlude d’une colonie (Lustria 86 l.34-40)', () => 
   });
 });
 
-describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.43 ; MDG 15 l.335)', () => {
+describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.43 ; MDG 15 l.334)', () => {
   /** Une colonie de `fermes` fermes et d'un port, 30 points de Bois au fret, une coque de fixture vide à quai, son interlude
    *  ouvert ; le colon hors d'action quand `inconscient`. */
   function colonie({ fermes = 1, inconscient = false } = {}): Banc {
@@ -687,7 +686,7 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
     expect(issues).toEqual([[1, 0, 20], [-1, 0, 20]]);
   });
 
-  it('« Refuser le marché » après le dé renonce à l’import comme à l’export : ni bourse ni fret ne bougent (MDG 15 l.385)', () => {
+  it('« Refuser le marché » après le dé renonce à l’import comme à l’export : ni bourse ni fret ne bougent (MDG 15 l.384)', () => {
     const refuser = (offreId: string) => {
       const banc = colonie();
       const avant = bourseDuColon(banc);
@@ -768,14 +767,14 @@ describe('le mécène d’une colonie (Lustria 86 l.38)', () => {
   const reputation: Condition = { kind: 'croissance', croissance: { id: idDeFixtureSousCatalogue('croissance', CROISSANCE, undefined, DES_IDS) }, palier: REPUTATION };
   /** L'interlude ouvert d'une colonie à deux structures de la réputation, son mécène courtisé par le colon. */
   function courtise(): Banc {
-    const banc = aLInterlude(monter({ services: [...etablissements(FERME, 2), ...etablissements(CONSOMMATRICE, 2)] }));
+    const banc = auxActivites(monter({ services: [...etablissements(FERME, 2), ...etablissements(CONSOMMATRICE, 2)] }));
     pratiquer(banc.getState, 'colon', MECENAT);
     return banc;
   }
   const faveur = (banc: Banc) => banc.getState().favors.find((f) => f.id === banc.getState().mecenes[ICI]?.faveur);
 
   it('courtisé, il donne la Réputation établie à deux structures, contre une Faveur importante due ; un second se refuse', () => {
-    const sans = aLInterlude(monter({ services: [...etablissements(FERME, 2), ...etablissements(CONSOMMATRICE, 2)] }));
+    const sans = auxActivites(monter({ services: [...etablissements(FERME, 2), ...etablissements(CONSOMMATRICE, 2)] }));
     const banc = courtise();
     expect([vraie(sans, reputation), vraie(banc, reputation), faveur(banc)?.niveau, faveur(banc)?.sens, faveur(banc)?.heroId])
       .toEqual([false, true, 'importante', 'due', 'colon']);

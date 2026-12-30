@@ -48,6 +48,10 @@ export function avecLeDelit(c: Casier | undefined, { gravite, flagrant, contreba
  *  ne le tient plus hors la loi ; jugé, coupable ou non, aucun mandat du tribunal ne court plus contre lui. DSLF 085 l.11 ;
  *  DSLF 088 l.19 ; DSLF 097 l.9 */
 export function sansLeDelit(c: Casier | undefined, issue: IssueDuDelit): Casier {
+  if (issue === 'meconnu') {
+    const { flagrant: _vu, ...anonyme } = c ?? {};
+    return anonyme;
+  }
   const { gravite: _gravite, flagrant: _flagrant, contrebande: _contrebande, horsLaLoi, ...reste } = (issue === 'ignore' ? c : c && sansMandatDuTribunal(c)) ?? {};
   return {
     ...reste, ...(horsLaLoi && issue !== 'acquitte' ? { horsLaLoi } : {}),

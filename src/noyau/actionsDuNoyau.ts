@@ -48,6 +48,7 @@ import type {
   IdDeSorteDAmbition,
   IdDIntention,
   IdDIntimidation,
+  IdDuCoupDAvantage,
   IdDeLigneDeButin,
   IdDeCargaison,
   IdDePorteurDeCargaison,
@@ -77,6 +78,7 @@ import type {
   IdDeRoleABord,
   IdDeStation,
   IdDePoste,
+  IdDePosteAArmer,
   IdDeTraitNaval,
   IdDeVehicule,
   IdDeCompetence,
@@ -150,6 +152,8 @@ export interface VerbesDeLaBarre {
   prendreLaDefensive: () => void;
   /** L'Action de plus que l'actif tient d'un passif (`actionDePlusOfferte`), son Action prise. ADE II 04 l.238 */
   prendreLActionDePlus: () => void;
+  /** Une Action de plus, achetée à la réserve d'Avantage du camp, une fois par Tour (`refusDAcheterUneAction`). AA 11 l.38 */
+  acheterUneAction: () => void;
   /** Désengagement (LDB 15 l.43-68) : menu Sacrifier l'Avantage / Esquiver / Fuir / Renoncer. */
   rompreLEngagement: () => void;
   /** Action « cumuler l'Avantage » (LDB 09 l.305-308) : Test de la Compétence `skillId` (Intuition/
@@ -171,6 +175,9 @@ export interface VerbesDeLaBarre {
   /** Désarmer `foeId` (`startDesarmer`) ; absent, l'adversaire se choisit parmi les éligibles (`adversairesADesarmer`).
    *  LDB 10 l.306 */
   tenterDeDesarmer: (foeId?: IdDeCombattant) => void;
+  /** Joue le coup `coupId`, payé à la réserve d'Avantage du camp, contre `foeId` (`ouvrirLeCoup`) ; absent, l'adversaire se choisit
+   *  parmi les éligibles (`adversairesDuCoup`). AA 11 l.34-35 */
+  tenterUnCoup: (coupId: IdDuCoupDAvantage, foeId?: IdDeCombattant) => void;
   /** Entrée en Frénésie d'un héros (LDB 21 l.31) : ouvrir la modale, lancer le Test de FM, Chance/Résilience, appliquer. */
   entrerEnFrenesie: () => void;
   /** Capacité SUR SOI octroyée par un trait (Métamorphose humain↔hybride de l'Enfant d'Ulric) : résout la
@@ -267,11 +274,11 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Évacue la réserve de Focalisation de `lanceurId`, pour son Action, sans Test ni Incantation Imparfaite (VDM 02 l.141). */
   quitterLaFocalisation: (lanceurId: IdDeCombattant) => void;
   /** `porteurId` tente, en combat, de se remettre par un Test de `affliction`, un État qu'il porte (LDB 16 l.66, l.84), ou combat un État ou
-   *  un Critique du véhicule `coqueId` dont il est l'équipage (MDG 13 l.491, l.588, l.676, l.692). `autrement` : par l'autre Test que l'État offre
+   *  un Critique du véhicule `coqueId` dont il est l'équipage (MDG 13 l.489, l.586, l.674, l.690). `autrement` : par l'autre Test que l'État offre
    *  (`recover.autrement`, EDOC 07 l.182). */
   seRemettre: (porteurId: IdDeCombattant, affliction: IdDAffliction, coqueId?: IdDeCombattant | null, autrement?: boolean) => void;
   /** `porteurId` joue le geste `gesteId` qu'un de ses effets lui offre (`gestesDesEffets`), sur l'adversaire en vue `cibleId` quand
-   *  le geste en vise un : en combat pour sa part du tour, comme hors combat (MSRC 04 l.211 ; VDM 10 l.398). */
+   *  le geste en vise un : en combat pour sa part du tour, comme hors combat (MSRC 04 l.211 ; VDM 10 l.397). */
   jouerLeGesteOffert: (porteurId: IdDeCombattant, gesteId: IdDeGesteOffert, cibleId?: IdDeCombattant) => void;
   /** Dissipe le Sort permanent `spellId` que porte `porteurId`, pour l'Action de `lanceurId` (LDB 46 l.158-162). */
   dissiperLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, porteurId: IdDeCombattant) => void;
@@ -397,7 +404,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   reveillerLaRune: (porteurId: IdDeCombattant, uid: IdDObjet, rune: IdDeRuneDormante) => void;
   /** Range (`containerUid`) ou sort (null) un objet de son porteur d'un contenant (LDB 64). */
   rangerLObjet: (uid: IdDObjet, containerUid: IdDObjet | null) => void;
-  /** Verse dans le solvant `uid` d'un héros une dose de son poison `doseUid`, dont il devient l'antidote. ZI 13 l.549 */
+  /** Verse dans le solvant `uid` d'un héros une dose de son poison `doseUid`, dont il devient l'antidote. ZI 13 l.547 */
   verserLaDose: (uid: IdDObjet, doseUid: IdDObjet) => void;
   /** Nourrit chaque matin (`nourrir`), ou non, l'objet `uid` d'un héros ; rejoué, il ne change rien. ADE II 04 l.172 */
   nourrirLObjet: (uid: IdDObjet, nourrir: boolean) => void;
@@ -406,7 +413,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Écrit le Sort `spellId` sur le support vierge `uid` d'un héros : ouvre son Test étendu, dont la réussite en fait un
    *  écrit à achever par le lancement du Sort (`incanterLeSort`). VDM 12 l.71-79 */
   ecrireLeParchemin: (uid: IdDObjet, spellId: IdDeSort) => void;
-  /** Pose le prisme de pouvoir `uid` d'un héros au lieu, pour l'usage `voie` : ouvre son Test étendu. VDM 03 l.777-789 */
+  /** Pose le prisme de pouvoir `uid` d'un héros au lieu, pour l'usage `voie` : ouvre son Test étendu. VDM 03 l.775-787 */
   poserLePrisme: (uid: IdDObjet, voie: UsageDuPrisme['voie']) => void;
   creerLaPanoplie: (membreId: IdDeMembre) => void;
   supprimerLaPanoplie: (membreId: IdDeMembre, loadoutId: IdDePanoplie) => void;
@@ -572,6 +579,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Affecte des hommes d'un lieu que la compagnie `compagnie` tient en propre, d'un poste à un autre, à un autre lieu de la
    *  même ville, dans ses rangs ou de ses rangs, et de même entre ces postes et les travaux de défense du lieu, ou les rôles de l'équipage salarié de son navire (`Affectation`, noyau/garde). Refus DIT (`refusDAffecter`). MyEdO/game#7672 */
   affecterDesHommes: (compagnie: IdDeCompagnie, affectation: import('./garde').Affectation) => void;
+  /** Ouvre au lieu que la compagnie `compagnie` tient en propre, et où elle se tient, le chantier de la construction `sorte`, payé de sa bourse (`noyau/chantierDuLieu.ts`). Refus DIT
+   *  (`refusDeFaireBatir`). MyEdO/game#6075 */
+  faireBatir: (compagnie: IdDeCompagnie, sorte: import('../data/schemas/grammaire/ref').Id<'serviceDeLieu'>) => void;
   /** Le héros `herosPlaceId` de la compagnie `compagnie` prend la place du chef mort du poste `poste`, au lieu où elle se tient ; il quitte
    *  celui qu'il commandait, et sa compagnie sans faction entre au service du poste (noyau/chefsDePoste). Refus DIT
    *  (`refusDePrendreLePoste`). MyEdO/game#7672 */
@@ -625,6 +635,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   // (Psychologie de combat (LDB 21 l.9, l.25) : passes de Round openRoundStartPsych / openRoundEndCascade,
   //  résolues par les verbes de jet de la cascade, applier 'psychologieDeCombat'.)
   ouvrirLaCarte: () => void;
+  /** Fait venir les gens du lieu au groupe dont plus personne ne tient debout (`secoursDu`). MyEdO/game#7967 */
+  releverLeGroupe: () => void;
   /** Ouvre la fenêtre du départ par la route `route` en `modeDeVoyage`, jusqu'au lieu `vers` au-delà d'elle s'il est donné, à l'allure ou au rythme forcé de `conduite` (`Jeu.preparation`). MyEdO/game#5602 */
   ouvrirLesPreparatifs: (route: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage, vers?: IdDeLieu, conduite?: Pick<import('./travelFlow').OptionsDeDepart, 'allure' | 'rythme'>) => void;
   /** Montre la carte au cadre `cadre` (`Jeu.cadreDeLaCarte`) : le plan de la ville à plan (`Region.plan`) d'id `cadre`,
@@ -652,7 +664,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  interface de gestion du navire. Patche `party` ET `battle.combatants` (l'équipage vit dans la bataille en mer). */
   affecterAuRoleABord: (crewId: IdDeCombattant, roleId: IdDeRoleABord | null) => void;
   /** Épingle (`station`) ou détache (`null`) la STATION à bord d'un marin ou d'une bête possédée (`station`, id de
-   *  `stations.json`) — où il se TROUVE quand un Critique frappe une présence (`MDG 13 l.680`,
+   *  `stations.json`) — où il se TROUVE quand un Critique frappe une présence (`MDG 13 l.678`,
    *  `MSRC 07 l.78/l.82/l.94`). Aucun défaut : détaché, il n'est visé par aucune présence. Même patron
    *  qu'`affecterAuRoleABord`. */
   affecterALaStation: (tenantId: IdDeCombattant | IdDePorteur, station: IdDeStation | null) => void;
@@ -683,29 +695,35 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   menagerLaBete: (possessionUid: IdDePossession) => void;
   /** Abandon (§6, décision №4) — pose `destroyed`, confirmation côté appelant. */
   cederLaPossession: (possessionUid: IdDePossession) => void;
+  /** Le groupe prend la mer sur le navire possédé ; le sien reste à quai, au registre des possessions. MyEdO/game#7899 */
+  armerLeNavire: (possessionUid: IdDePossession) => void;
+  /** Laisse le navire de campagne à quai, au registre des possessions. MyEdO/game#7899 */
+  desarmerLeNavire: () => void;
+  /** Monte à quai l'engin possédé au poste d'un navire du groupe ; la pièce qui y était devient l'engin de son propriétaire. DPG 27 l.96 */
+  monterLaPiece: (possessionUid: IdDePossession, posteAArmer: IdDePosteAArmer) => void;
   /** Ouvre l'écran Port si le groupe est à un lieu portuaire de la carte avec un navire de campagne. */
   ouvrirLePort: () => void;
-  /** MDG 15 l.302-306 */
+  /** MDG 15 l.301-305 */
   ouvrirEntretienDuNavire: () => void;
   /** La plongée du navire de campagne en mer, par pas de dix minutes (`plongee.plongerEnMer`). DPG 30 l.107-119 */
   plongerEnMer: () => void;
-  /** Confie la coque au chantier du lieu. MDG 13 l.643 ; MSRC 7 l.111 ; EDOC 07 l.351-355 */
-  reparerLeNavire: () => void;
-  /** Le groupe répare lui-même la coque au chantier du lieu, par un Test de Métier. MDG 13 l.641-643 ; MSRC 7 l.109-111 ; EDOC 07 l.351-355 */
-  reparerParLeGroupe: () => void;
-  /** Le groupe répare son appareil avec les moyens du bord. EER 014 l.115 ; DPG 28 l.25 */
-  reparerEnRoute: () => void;
+  /** Confie la coque du navire de campagne, ou du véhicule possédé `vehiculeUid`, au chantier du lieu. MDG 13 l.641 ; MSRC 7 l.111 ; EDOC 07 l.351-355 */
+  reparerLeNavire: (vehiculeUid?: IdDePossession) => void;
+  /** Le groupe répare lui-même la coque du navire de campagne, ou du véhicule possédé `vehiculeUid`, au chantier du lieu, par un Test de Métier. MDG 13 l.639-641 ; MSRC 7 l.109-111 ; EDOC 07 l.351-355 */
+  reparerParLeGroupe: (vehiculeUid?: IdDePossession) => void;
+  /** Le groupe répare son appareil avec les moyens du bord, ou les avaries du véhicule possédé `vehiculeUid`. EER 014 l.115 ; DPG 28 l.25 ; EDOC 07 l.253-286, l.355 */
+  reparerEnRoute: (vehiculeUid?: IdDePossession) => void;
   /** Carène en cale sèche (Salissures, MDG 13 l.150-159). */
   carenerLeNavire: () => void;
-  /** Installe une Amélioration navale (coût par bande de Taille, MDG 12). */
-  installerLAmelioration: (traitId: IdDeTraitNaval, units?: number, modele?: IdDeVehicule) => void;
+  /** Installe une Amélioration au navire de campagne, ou au véhicule possédé `vehicule`, par l'artisan ou (`parLeGroupe`) au Test étendu du groupe. MDG 12 l.197-366 ; EW 20 */
+  installerLAmelioration: (traitId: IdDeTraitNaval, units?: number, modele?: IdDeVehicule, vehicule?: IdDePossession, parLeGroupe?: boolean) => void;
   /** Recrute `count` PNJ salariés au rôle `roleId` (escale-hub #228 — barème `crew-roles.json`, MDG 14 l.293-302). */
   recruterLEquipage: (roleId: IdDeRoleABord, count?: number) => void;
   /** Débarque `count` PNJ salariés du rôle `roleId` (#228). */
   renvoyerLEquipage: (roleId: IdDeRoleABord, count?: number) => void;
   /** Achète à quai `quantites` rations-jour par vivre de la cale, `tonneaux` tonneaux d'eau douce et
    *  `carburants` Enc de chaque marchandise que brûle le navire
-   *  (`devisDAvitaillement`, MDG 14 l.238, l.248-252 ; MDG 15 l.261 ; EER 014 l.43). */
+   *  (`devisDAvitaillement`, MDG 14 l.238, l.248-252 ; MDG 15 l.260 ; EER 014 l.43). */
   avitaillerLeNavire: (quantites: import('../engine/provisions').QuantitesDeVivres, tonneaux: number, carburants?: import('../engine/provisions').QuantitesDeCarburant) => void;
   /** Ouvre l'écran Marché si le groupe est à un Lieu de commerce terrestre de la carte (`MapPlace.market`) ; ses
    *  achats, ventes et bradages sont ses choix (`fenetreChoisir('marcheDeTerre', …)`, comme au port, `cargaison.ts`). */

@@ -28,15 +28,15 @@
 - [Bilan de fidélité](#bilan-de-fidélité)
 
 - **Les Vents de Magie (VDM)** <!-- VDM-INTEGRATION -->
-- [Augure (Int) — Compétence Avancée (VDM)](#augure-int--compétence-avancée-vdm) — `VDM 03 l.424-472`
-- [Le Thaumodivinator (VDM)](#le-thaumodivinator-vdm) — `VDM 03 l.483-489`
-- [Sorts prémonitoires — Surincantation d'Augure (VDM)](#sorts-prémonitoires--surincantation-daugure-vdm) — `VDM 03 l.491-509`
-- [L'Augure et les stupéfiants (VDM)](#laugure-et-les-stupéfiants-vdm) — `VDM 03 l.512-541`
-- [Psychométrie (Int) — Compétence Avancée (VDM)](#psychométrie-int--compétence-avancée-vdm) — `VDM 03 l.543-581`
-- [Alchimie ordinaire — Métier (Alchimiste) (VDM)](#alchimie-ordinaire--métier-alchimiste-vdm) — `VDM 03 l.584-664`
-- [Le laboratoire alchimique portatif (VDM)](#le-laboratoire-alchimique-portatif-vdm) — `VDM 03 l.657-659`
-- [Produits alchimiques — effets en jeu (VDM)](#produits-alchimiques--effets-en-jeu-vdm) — `VDM 03 l.666-690`
-- [Haute Alchimie (VDM)](#haute-alchimie-vdm) — `VDM 03 l.692-745`
+- [Augure (Int) — Compétence Avancée (VDM)](#augure-int--compétence-avancée-vdm) — `VDM 03 l.466-513`
+- [Le Thaumodivinator (VDM)](#le-thaumodivinator-vdm) — `VDM 03 l.524-530`
+- [Sorts prémonitoires — Surincantation d'Augure (VDM)](#sorts-prémonitoires--surincantation-daugure-vdm) — `VDM 03 l.532-550`
+- [L'Augure et les stupéfiants (VDM)](#laugure-et-les-stupéfiants-vdm) — `VDM 03 l.552-581`
+- [Psychométrie (Int) — Compétence Avancée (VDM)](#psychométrie-int--compétence-avancée-vdm) — `VDM 03 l.583-621`
+- [Alchimie ordinaire — Métier (Alchimiste) (VDM)](#alchimie-ordinaire--métier-alchimiste-vdm) — `VDM 03 l.624-704`
+- [Le laboratoire alchimique portatif (VDM)](#le-laboratoire-alchimique-portatif-vdm) — `VDM 03 l.655-657`
+- [Produits alchimiques — effets en jeu (VDM)](#produits-alchimiques--effets-en-jeu-vdm) — `VDM 03 l.706-730`
+- [Haute Alchimie (VDM)](#haute-alchimie-vdm) — `VDM 03 l.732-785`
 
 ---
 
@@ -337,8 +337,8 @@ l.460, l.495)
 ### Signes secrets (Int) — Avancée, Groupée
 **LDB :** Ordre Gris, Guildes (au choix), Ruraux, Éclaireurs, Voleurs, Vagabonds
 (LDB 09 l.504)
-**AA :** Signes secrets (Ranger) (ADE I 7 l.197) ; Signes secrets (Ulric) (AA 3 l.268) ;
-Signes secrets (Soleil flamboyant) (AA 3 l.346) ; Signes secrets (Chevaliers Panthères) (AA 3 l.428)
+**AA :** Signes secrets (Ranger) (ADE I 7 l.196) ; Signes secrets (Ulric) (AA 3 l.267) ;
+Signes secrets (Soleil flamboyant) (AA 3 l.345) ; Signes secrets (Chevaliers Panthères) (AA 3 l.427)
 **Campagne :** Signes secrets (Main Pourpre) (MSR 3 l.544), profil de l'Adepte de la Main Pourpre ;
 Signes secrets (Espions) (EER 098 l.63), profil des agents du Spionwerber
 
@@ -987,7 +987,7 @@ d'échec (voir [Magie](magie.md)).
 **Langue (Bataille) :** ordres et gestes simples utilisables en combat sans pénalité pour celui qui
 la possède ; coordination d'attaques et stratégie inaccessibles à ceux qui ne la possèdent pas.
 
-**Sources RAW :** LDB 09 l.310-312, l.296-302, l.314-341 ; LDB 09 l.30 ; LDB 10 l.651 ; ADE II 2 l.771 (ogres : Langue Magick sur Endurance).
+**Sources RAW :** LDB 09 l.310-312, l.296-302, l.314-341 ; LDB 09 l.30 ; LDB 10 l.651 ; ADE II 2 l.768 (ogres : Langue Magick sur Endurance).
 
 ---
 
@@ -1355,10 +1355,10 @@ pour ce personnage.
 **LDB 09 l.358 :** Pour Métier utilisé comme Savoir, le MJ peut préférer Int à Dex (souvent ignoré
 pour simplifier).
 
-**ADE II 2 l.771 :** Pour les lanceurs ogres, Langue (Magick) utilise l'Endurance au lieu de
+**ADE II 2 l.768 :** Pour les lanceurs ogres, Langue (Magick) utilise l'Endurance au lieu de
 l'Intelligence. (Voir section dédiée.)
 
-**Sources RAW :** LDB 09 l.293-294 ; LDB 09 l.358 ; ADE II 2 l.771
+**Sources RAW :** LDB 09 l.293-294 ; LDB 09 l.358 ; ADE II 2 l.768
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecompetencesregle-optionnelle-caracteristique-alternative)
 
@@ -1370,7 +1370,7 @@ l'Intelligence. (Voir section dédiée.)
 
 #### Lancer › Langue (Magick)
 
-**Son Endurance remplace l'Intelligence** pour Langue (Magick). (ADE II 02 l.771)
+**Son Endurance remplace l'Intelligence** pour Langue (Magick). (ADE II 02 l.768)
 
 ### Preuves
 
@@ -1380,9 +1380,9 @@ l'Intelligence (Int) pour leur Compétence Langue (Magick).**
 
 > « Les lanceurs de sorts ogres utilisent l'Endurance au lieu de l'Intelligence pour leur Compétence
 > Langue (Magick). »
-> — ADE II 2 l.771
+> — ADE II 2 l.768
 
-**Sources RAW :** ADE II 2 l.771
+**Sources RAW :** ADE II 2 l.768
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecompetencesextension-ogre-langue-magick-sur-endurance)
 
@@ -1583,17 +1583,19 @@ cible cherche activement à brouiller les pistes : opposé à Discrétion de la 
 
 Table : effectTables/vdm-symboles-augure
 
+Table : effectTables/vdm-symboles-augure-inverses
+
 #### Prédire l'avenir › Qui peut l'apprendre
 
-**Humains et elfes seulement**, au premier niveau de ces Carrières : (VDM 03 l.519)
+**Humains et elfes seulement**, au premier niveau de ces Carrières : (VDM 03 l.518)
 
-- **Mystique.** (VDM 03 l.519)
-- **Nonne** de Sigmar ou de Morr. (VDM 03 l.519)
-- **Prêtre et prêtre guerrier** de Morr. (VDM 03 l.519)
+- **Mystique.** (VDM 03 l.518)
+- **Nonne** de Sigmar ou de Morr. (VDM 03 l.518)
+- **Prêtre et prêtre guerrier** de Morr. (VDM 03 l.518)
 
-**Un démoniste** peut l'apprendre aussi. Mais chaque fois qu'il tire Le Démon, il subit une influence corruptrice Modérée. (VDM 03 l.521)
+**Un démoniste** peut l'apprendre aussi. Mais chaque fois qu'il tire Le Démon, il subit une influence corruptrice Modérée. (VDM 03 l.520)
 
-**Jamais avec la Psychométrie** : c'est l'une ou l'autre. (VDM 03 l.523)
+**Jamais avec la Psychométrie** : c'est l'une ou l'autre. (VDM 03 l.522)
 
 ### Preuves
 
@@ -1660,15 +1662,15 @@ Table : effectTables/vdm-symboles-augure
 Carrières y accédant au premier Échelon, et restriction de race :
 
 > « Les Carrières suivantes devraient avoir accès à la Compétence d'Augure au premier Échelon : Mystique, Nonne (sous réserve d'avoir les Talents *Béni (Sigmar* ou *Morr)* ou *Invocation (Sigmar* ou *Morr)*), Prêtre (moyennant le Talent *Béni (Morr)* ou *Invocation (Morr)*) et Prêtre Guerrier (à condition d'avoir le Talent *Béni (Morr)* ou *Invocation (Morr)*). Seuls les humains et les elfes peuvent choisir cette Compétence. »
-> — VDM 03 l.519
+> — VDM 03 l.518
 
 Accès démoniaque, avec risque de Corruption :
 
 > « N'importe quel Personnage ayant le Talent *Magie des Arcanes (Démonologie)* peut apprendre la Compétence Augure pour figurer un entretien avec des démons à propos de son destin. Néanmoins, à chaque fois qu'il obtient Le Démon sur le Tableau des Symboles, il subit une Exposition Modérée à la Corruption (**WFJDR**, page 182). »
-> — VDM 03 l.521
+> — VDM 03 l.520
 
 > « Un Personnage ne peut pas posséder en même temps les Compétences Augure et Psychométrie. »
-> — VDM 03 l.523
+> — VDM 03 l.522
 
 **Sources RAW** : VDM 03 l.416, l.426, l.434, l.436, l.438, l.441, l.443, l.445-455 (Tableau d'Augure), l.461-472 (Tableau des Symboles), l.477, l.479, l.481
 
@@ -1682,23 +1684,23 @@ Accès démoniaque, avec risque de Corruption :
 
 #### Prédire l'avenir › La machine d'Altdorf
 
-**Le Thaumodivinator.** Mets une pistole, puis fais un Test d'Intelligence Complexe (−10) au lieu d'Augure. Il devient Accessible (+20) si tu sais lire. (VDM 03 l.531)
+**Le Thaumodivinator.** Mets une pistole, puis fais un Test d'Intelligence Complexe (−10) au lieu d'Augure. Il devient Accessible (+20) si tu sais lire. (VDM 03 l.530)
 
 ### Preuves
 
 Appareil en cuivre d'Altdorf (disques et anneaux symboliques) construit par l'Ordre Doré et rempli d'amulettes divinatoires par l'Ordre Céleste, qui **révèle des symboles de futur contre une pistole**.
 
 > « Le Thaumodivinator est un mécanisme inventé par un conclave de sorciers pour révéler le futur. »
-> — VDM 03 l.527
+> — VDM 03 l.526
 
 Il permet à quiconque — sans posséder Augure — d'obtenir une prédiction via un Test d'**Intelligence** (et non d'Augure) :
 
 > « Quiconque dépense une pistole dans la machine peut effectuer un Test d'**Intelligence Complexe (−10)** à la place d'un Test d'Augure. Si l'intéressé a le Talent *Lire/Écrire*, le Test d'**Intelligence** devient **Accessible (+20)**. »
-> — VDM 03 l.531
+> — VDM 03 l.530
 
 On applique ensuite les Tableaux d'Augure et des Symboles pour déterminer les effets.
 
-**Sources RAW** : VDM 03 l.485, l.489
+**Sources RAW** : VDM 03 l.526, l.530
 
 **Voir aussi** : [Augure (Int)](#augure-int--compétence-avancée-vdm) (Tableaux), [Économie](economie.md) (pistole), [Talents](talents.md) (Lire/Écrire).
 
@@ -1710,7 +1712,7 @@ On applique ensuite les Tableaux d'Augure et des Symboles pour déterminer les e
 
 #### Prédire l'avenir › Avec un sort
 
-**Les Sorts *Ironie du Destin*, *Maudit* et *Signes d'Amul*** : dépense les DR en trop de ton Test d'Incantation pour des symboles. (VDM 03 l.535-537)
+**Les Sorts *Ironie du Destin*, *Maudit* et *Signes d'Amul*** : dépense les DR en trop de ton Test d'Incantation pour des symboles. (VDM 03 l.534-536)
 
 | DR dépensés | Symboles |
 |---|---|
@@ -1719,26 +1721,26 @@ On applique ensuite les Tableaux d'Augure et des Symboles pour déterminer les e
 | 8 ou 13 | Tires-en 2 |
 | 21 ou plus | Choisis-en 2 |
 
-(VDM 03 l.545-551)
+(VDM 03 l.544-550)
 
-**Incantation Imparfaite** : le MJ peut aussi donner un symbole inversé à la cible. (VDM 03 l.539)
+**Incantation Imparfaite** : le MJ peut aussi donner un symbole inversé à la cible. (VDM 03 l.538)
 
 ### Preuves
 
 Certains Sorts Célestes (LDB) offrent des visions du futur :
 
 > « Il existe plusieurs Sorts au catalogue des sorciers Célestes qui leur offrent des visions du futur, comme *Ironie du Destin, Maudit*, et les trois *Signes d'Amul*. Voir **WFJDR**, pages 246–247, pour en savoir plus sur ceux-ci. »
-> — VDM 03 l.535
+> — VDM 03 l.534
 
 VDM ajoute une **surincantation** propre à ces Sorts : le lanceur peut convertir des DR excédentaires du Test d'Incantation en jets sur le Tableau des Symboles (mécanique de la Surincantation LDB) :
 
 > « Outre les effets décrits par ces Sorts, le lanceur peut dépenser n'importe quel nombre de DR supplémentaires au Test d'Incantation pour recevoir une vision prophétique plus claire. Ceci fonctionne de la même manière que la Surincantation, décrite page 23. En plus d'ajouter des cibles, d'étendre la zone d'effet ou autre, un sorcier Céleste peut choisir d'effectuer un jet sur le Tableau des Symboles. »
-> — VDM 03 l.537
+> — VDM 03 l.536
 
 Contrepartie en cas d'Incantation Imparfaite :
 
 > « Si une Incantation Imparfaite survient durant le lancement de l'un d'eux, le MJ peut effectuer un lancer sur le Tableau des Symboles et attribuer à la cible du Sort un symbole inversé parallèlement aux autres effets d'Incantation Imparfaite. »
-> — VDM 03 l.539
+> — VDM 03 l.538
 
 ### Table de surincantation des sorts d'Augure
 
@@ -1752,7 +1754,7 @@ Contrepartie en cas d'Incantation Imparfaite :
 | 13 | Effectuez deux lancers sur le Tableau des Symboles. |
 | 21 ou plus | Choisissez deux symboles sur le Tableau des Symboles. |
 
-**Sources RAW** : VDM 03 l.493, l.495, l.497, l.499-509 (table de surincantation)
+**Sources RAW** : VDM 03 l.534, l.536, l.538, l.540-550 (table de surincantation)
 
 **Voir aussi** : [Magie](magie.md) (Test d'Incantation, Surincantation, Incantation Imparfaite), [Augure (Int)](#augure-int--compétence-avancée-vdm) (Tableau des Symboles).
 
@@ -1764,65 +1766,65 @@ Contrepartie en cas d'Incantation Imparfaite :
 
 #### Prédire l'avenir › Avec une drogue
 
-**La liqueur de rêve**, interdite dans l'Empire : (VDM 03 l.571)
+**La liqueur de rêve**, interdite dans l'Empire : (VDM 03 l.569)
 
-1. **Test de Résistance à l'alcool Intermédiaire (+0).** Réussi, rien. Raté, tu es ivre et tu as des visions. (VDM 03 l.565-566)
-2. **Avec les visions**, tu as *Sixième sens*, *Perception de la magie* et +2 DR en Intuition. Choisis : 1 point de Chance pour cette séance, ou un Test d'Augure avec ton Intelligence. (VDM 03 l.567-568)
-3. **Dans tous les cas**, tu subis une influence corruptrice Modérée. Et fais un Test de Calme Accessible (+20) : raté, tu entends l'appel. (VDM 03 l.569)
+1. **Test de Résistance à l'alcool Intermédiaire (+0).** Réussi, rien. Raté, tu es ivre et tu as des visions. (VDM 03 l.563-564)
+2. **Avec les visions**, tu as *Sixième sens*, *Perception de la magie* et +2 DR en Intuition. Choisis : 1 point de Chance pour cette séance, ou un Test d'Augure avec ton Intelligence. (VDM 03 l.565-566)
+3. **Dans tous les cas**, tu subis une influence corruptrice Modérée. Et fais un Test de Calme Accessible (+20) : raté, tu entends l'appel. (VDM 03 l.567)
 
-**L'appel** : tu peux l'entendre autant de fois que ton Bonus de Force Mentale. Une fois de plus, et tu dépenses 1 point de Destin, ou ton Personnage part à jamais. (VDM 03 l.569)
+**L'appel** : tu peux l'entendre autant de fois que ton Bonus de Force Mentale. Une fois de plus, et tu dépenses 1 point de Destin, ou ton Personnage part à jamais. (VDM 03 l.567)
 
-**La mystracine**, tant que tu la mâches et 1d10 × 10 minutes après : (VDM 03 l.577)
+**La mystracine**, tant que tu la mâches et 1d10 × 10 minutes après : (VDM 03 l.575)
 
-- **+10** aux Tests d'Endurance et de Force Mentale. (VDM 03 l.575)
-- **−10** aux Tests d'Agilité, d'Initiative et d'Intelligence. (VDM 03 l.575)
-- **Une vision** : Test d'Intelligence Difficile (−20) au lieu d'Augure. (VDM 03 l.579)
+- **+10** aux Tests d'Endurance et de Force Mentale. (VDM 03 l.573)
+- **−10** aux Tests d'Agilité, d'Initiative et d'Intelligence. (VDM 03 l.573)
+- **Une vision** : Test d'Intelligence Difficile (−20) au lieu d'Augure. (VDM 03 l.577)
 
-**Une autre drogue** : un Test d'Intelligence, Difficile (−20) au moins, avec d'autres effets. (VDM 03 l.583)
+**Une autre drogue** : un Test d'Intelligence, Difficile (−20) au moins, avec d'autres effets. (VDM 03 l.581)
 
 ### Preuves
 
 Certaines herbes et concoctions déclenchent des visions, y compris pour un personnage sans la Compétence Augure — mais les prophéties d'un profane sont peu fiables.
 
 > « Les visions prophétiques se révèlent grâce à certaines herbes et concoctions. Ingurgiter de la liqueur de rêve ou avaler un gros morceau de mystracine peut permettre à quelqu'un qui n'en est normalement pas capable de recevoir une vision. Ce n'est pas une science exacte, et les prophéties reçues par ceux qui manquent d'entraînement et d'expérience dans la Compétence Augure doivent rarement être prises pour argent comptant. »
-> — VDM 03 l.556
+> — VDM 03 l.554
 
 ### La liqueur de rêve
 
 Détails et effets dans *Altdorf, la Couronne de l'Empire* p.185 (l.518). Règles d'usage avec Augure :
 
 > « Le buveur doit d'abord faire un Test de **Résistance à l'alcool Intermédiaire (+0).** S'il le réussit, il n'y a pas d'effet, mais s'il échoue, il pourra avoir des visions. »
-> — VDM 03 l.565
+> — VDM 03 l.563
 
 > « Tant qu'il est sous les effets de la liqueur de rêve, le buveur bénéficie des Talents *Sixième sens* et *Perception de la magie* et gagne un bonus de +2 DR à tous les Tests d'Intuition. »
-> — VDM 03 l.567
+> — VDM 03 l.565
 
 > « Le buveur choisit soit un Point de Chance supplémentaire (qu'il doit dépenser au cours de la session), soit un lancer sur le Tableau d'Augure en utilisant son Intelligence plutôt que la Compétence Augure. »
-> — VDM 03 l.568
+> — VDM 03 l.566
 
 > « Que le buveur réussisse ou non le Test de Résistance à l'alcool, il doit effectuer un Test pour une Exposition Modérée à la Corruption (**WFJDR**, page 182). Il doit également réussir un Test de **Calme Accessible (+20)** ou « entendre l'appel ». Il peut l'entendre un nombre de fois égal à son Bonus de Force Mentale. Au-delà, il doit dépenser un Point de Destin ou bien renoncer à sa vie pour partir en quête des vignobles des Montagnes Grises où le vin est produit. »
-> — VDM 03 l.569
+> — VDM 03 l.567
 
 > « La liqueur de rêve est considérée comme hautement dangereuse ; sa vente et sa consommation sont interdites dans l'Empire. »
-> — VDM 03 l.571
+> — VDM 03 l.569
 
 ### La mystracine
 
 > « La mystracine est mâchée et entraîne un sentiment d'euphorie et d'hallucinations agréables, la reliant, selon certains, à *Azyr*. Une dose donne un bonus de +10 aux Tests d'Endurance et de Force Mentale, mais une pénalité de −10 à ceux d'Agilité, d'Initiative et d'Intelligence. »
-> — VDM 03 l.575
+> — VDM 03 l.573
 
 > « **Durée :** Active lorsqu'elle est mâchée plus 1d10 × 10 minutes supplémentaires. »
-> — VDM 03 l.577
+> — VDM 03 l.575
 
 > « La plupart des gens qui mâchent de la mystracine savent comment ne pas s'arrêter sur ses visions – réputées peu fiables. Néanmoins, si un consommateur le souhaite, il peut effectuer un Test d'**Intelligence Difficile (−20)** au lieu d'un Test d'Augure. »
-> — VDM 03 l.579
+> — VDM 03 l.577
 
 ### Autres stupéfiants
 
 > « D'autres substances existent, comme les champignons amanites mauves (voir l'**Empire en Ruines – Compagnon** pour plus d'informations). Elles peuvent être utilisées pour effectuer des Tests d'Intelligence à la place des Tests d'Augure, mais ceux-ci doivent être au minimum Difficile et provoquer d'autres effets secondaires. »
-> — VDM 03 l.583
+> — VDM 03 l.581
 
-**Sources RAW** : VDM 03 l.514, l.523, l.525, l.526, l.527, l.529, l.533, l.535, l.537, l.541
+**Sources RAW** : VDM 03 l.554, l.563, l.565, l.566, l.567, l.569, l.573, l.575, l.577, l.581
 
 **Voir aussi** : [Augure (Int)](#augure-int--compétence-avancée-vdm), [États](etats.md), [Corruption](corruption.md) (Exposition Modérée), [Destin](destin.md) (Point de Chance / de Destin), [Talents](talents.md) (Sixième sens, Perception de la magie).
 
@@ -1834,7 +1836,7 @@ Détails et effets dans *Altdorf, la Couronne de l'Empire* p.185 (l.518). Règle
 
 #### Lire le passé › Le Test de Psychométrie
 
-**Psychométrie est une Compétence Avancée d'Intelligence.** Touche un objet ou une personne, ou tiens-toi sur les lieux. Tu vois ce qui vient d'arriver, ou ce que la personne ne dit pas : (VDM 03 l.587)
+**Psychométrie est une Compétence Avancée d'Intelligence.** Touche un objet ou une personne, ou tiens-toi sur les lieux. Tu vois ce qui vient d'arriver, ou ce que la personne ne dit pas : (VDM 03 l.585)
 
 | DR | Tu apprends |
 |---|---|
@@ -1847,43 +1849,43 @@ Détails et effets dans *Altdorf, la Couronne de l'Empire* p.185 (l.518). Règle
 | −4 à −5 | Des images fausses et troublantes |
 | −6 ou moins | Un cauchemar, et 1 point de Corruption |
 
-(VDM 03 l.616-623)
+(VDM 03 l.614-621)
 
-**À chaque fois**, Test de Résistance Accessible (+20), ou 1 État Exténué. (VDM 03 l.594)
+**À chaque fois**, Test de Résistance Accessible (+20), ou 1 État Exténué. (VDM 03 l.592)
 
-**Une chose**, c'est un objet, une heure, un nombre de personnes, un visage, un souci, un mensonge, une odeur. (VDM 03 l.592)
+**Une chose**, c'est un objet, une heure, un nombre de personnes, un visage, un souci, un mensonge, une odeur. (VDM 03 l.590)
 
 #### Lire le passé › Qui a le don
 
-**Un humain, à la création**, à la place d'un de ses Talents tirés au hasard : tu choisis lequel, et tu la reçois à 5 points. Un Devin l'a sans cela. (VDM 03 l.600, VDM 03 l.611)
+**Un humain, à la création**, à la place d'un de ses Talents tirés au hasard : tu choisis lequel, et tu la reçois à 5 points. Un Devin l'a sans cela. (VDM 03 l.598, VDM 03 l.609)
 
-**Jamais avec l'Augure** : c'est l'une ou l'autre. (VDM 03 l.523)
+**Jamais avec l'Augure** : c'est l'une ou l'autre. (VDM 03 l.522)
 
-**Pour l'augmenter**, sois ou aie été Mystique, Sorcier de village, Nonne, Prêtre, Devin, Prêtre guerrier, Sorcier dissident ou Sorcier. (VDM 03 l.600-609)
+**Pour l'augmenter**, sois ou aie été Mystique, Sorcier de village, Nonne, Prêtre, Devin, Prêtre guerrier, Sorcier dissident ou Sorcier. (VDM 03 l.598-607)
 
 ### Preuves
 
 **Psychométrie (Int) — Avancée.** Capacité innée rare (des « devins ») de lire le passé au contact d'un lieu, d'un objet ou d'une personne.
 
 > « La Psychométrie est une capacité innée difficile à maîtriser et possédée par un faible nombre d'humains, appelés devins. Nombre d'entre eux souffrent d'une profonde angoisse à cause de leurs dons. À l'aide de cette Compétence Avancée, un Personnage peut recevoir des visions et sensations relatives à un évènement récent ou des pensées non exprimées par une autre personne. La Compétence est basée sur l'Intelligence et pour l'utiliser un devin doit soit se trouver dans un endroit lié à un évènement, soit toucher un objet associé à un évènement ou une personne dont il cherche à lire les pensées. »
-> — VDM 03 l.587
+> — VDM 03 l.585
 
 **Nature de l'information reçue** (l.550) : objet employé, heure de l'évènement, nombre de personnes impliquées, préoccupation ou apparence d'un participant, son honnêteté, une sensation, une odeur ou un goût fort.
 
 **Coût du Test** — chaque usage épuise :
 
 > « La divination exige un effort mental et physique considérable. Chaque fois qu'un Personnage effectue un Test de Psychométrie, quel qu'en soit le résultat, il doit réaliser un Test de **Résistance Accessible (+20)** ou gagner un État *Exténué*. »
-> — VDM 03 l.594
+> — VDM 03 l.592
 
 **Acquisition** — la Compétence peut se prendre à la création en échangeant un Talent aléatoire, mais son augmentation est verrouillée derrière certaines Carrières :
 
 > « un Personnage peut prendre la Compétence Psychométrie à la création de son Personnage s'il abandonne l'un de ses Talents aléatoires. De plus, avant qu'il ne puisse dépenser des Points d'Expérience pour l'augmenter, le Personnage devrait entamer l'une des Carrières suivantes : »
-> — VDM 03 l.600
+> — VDM 03 l.598
 
 Carrières requises (l.560-567) : Mystique, Sorcier de village, Nonne, Prêtre, Devin, Prêtre guerrier, Sorcier dissident, Sorcier (LDB ou de VDM).
 
 > « Ces limites ne s'appliquent pas aux Personnages dont la Carrière de départ est Devin. Seuls les Personnages humains peuvent choisir cette Compétence. »
-> — VDM 03 l.611
+> — VDM 03 l.609
 
 **Lecture du jeu**, maison et révisable (MyEdO/game#7842). Le livre ne chiffre pas l'échange : 5 points, le palier haut d'une Compétence d'espèce (LDB 05 l.484). « Devrait entamer » se joue comme une obligation. Une Carrière prise à la place de l'une des huit compte pour elle : les Sorciers des Vents, le Prêtre de Myrmidia, les Carrières de la 5e. Qui a entamé l'une d'elles peut acheter la Compétence plus tard, sans l'avoir prise à la création.
 
@@ -1900,7 +1902,7 @@ Carrières requises (l.560-567) : Mystique, Sorcier de village, Nonne, Prêtre, 
 | −4 à −5 — Échec Impressionnant | Le Devin reçoit des impressions dérangeantes et trompeuses. | Le devin est envahi par des émotions et des images, mais rien de pertinent. |
 | −6 ou moins — Échec Stupéfiant | Submergé par des impressions cauchemardesques. Plus un point de Corruption. | Le devin est submergé par un sentiment de peur, d'impuissance et de honte. Il reçoit un point de Corruption. |
 
-**Sources RAW** : VDM 03 l.545, l.550, l.552, l.558, l.560-567 (carrières), l.569, l.571-581 (tableau du résultat)
+**Sources RAW** : VDM 03 l.585, l.590, l.592, l.598, l.600-607 (carrières), l.609, l.611-621 (tableau du résultat)
 
 **Voir aussi** : [États](etats.md) (Exténué), [Corruption](corruption.md), [Création de personnage](creation.md) (échange d'un Talent aléatoire), [Carrières](carrieres.md), [Augure (Int)](#augure-int--compétence-avancée-vdm) (exclusion mutuelle).
 
@@ -1912,7 +1914,7 @@ Carrières requises (l.560-567) : Mystique, Sorcier de village, Nonne, Prêtre, 
 
 #### L'atelier › Ce qu'il te faut
 
-**Métier (Alchimiste)**, et un laboratoire ou le Talent *Concocter*. (VDM 03 l.638)
+**Métier (Alchimiste)**, et un laboratoire ou le Talent *Concocter*. (VDM 03 l.636)
 
 #### L'atelier › Fabriquer
 
@@ -1925,14 +1927,14 @@ Carrières requises (l.560-567) : Mystique, Sorcier de village, Nonne, Prêtre, 
 | Un miroir, une loupe | Accessible (+20) | 1 jour |
 | Un périscope, un télescope | Intermédiaire (+0) | 1 semaine |
 
-(VDM 03 l.663-681)
+(VDM 03 l.661-679)
 
-- **Chaque DR** te donne 5 % de produit en plus, 20 % au mieux, pour le même prix. (VDM 03 l.663, VDM 03 l.669)
-- **Maladresse** : lance 1d10, ajoute tes DR d'échec, et lis les *Catastrophes de brassage* des potions. (VDM 03 l.640)
+- **Chaque DR** te donne 5 % de produit en plus, 20 % au mieux, pour le même prix. (VDM 03 l.661, VDM 03 l.667)
+- **Maladresse** : lance 1d10, ajoute tes DR d'échec, et lis les *Catastrophes de brassage* des potions. (VDM 03 l.638)
 
 #### L'atelier › Les prix
 
-**Pour une unité** : (VDM 03 l.690)
+**Pour une unité** : (VDM 03 l.688)
 
 | Produit | À la fois | Il te coûte | Il se vend |
 |---|---|---|---|
@@ -1953,11 +1955,11 @@ Carrières requises (l.560-567) : Mystique, Sorcier de village, Nonne, Prêtre, 
 | Périscope | 1 | 15 pistoles | 3 CO |
 | Télescope | 1 | 1 CO | 5 CO |
 
-(VDM 03 l.691-706)
+(VDM 03 l.689-704)
 
 #### L'atelier › Le temps et la vente
 
-**Trouver un acheteur : un Test de Ragot par jour**, dans une grande ville. L'argent se vend partout. (VDM 03 l.685)
+**Trouver un acheteur : un Test de Ragot par jour**, dans une grande ville. L'argent se vend partout. (VDM 03 l.683)
 
 | Produit | Temps | Ragot |
 |---|---|---|
@@ -1974,9 +1976,9 @@ Carrières requises (l.560-567) : Mystique, Sorcier de village, Nonne, Prêtre, 
 | Télescope | 2 semaines | Très Difficile (−30) |
 | Teinture pourpre | 1 mois | Très Difficile (−30) |
 
-(VDM 03 l.691-706)
+(VDM 03 l.689-704)
 
-**La boussole et le télescope** : le livre donne 2 jours et 1 semaine dans son texte, 3 jours et 2 semaines dans son tableau. (VDM 03 l.677-681, VDM 03 l.701, VDM 03 l.706)
+**La boussole et le télescope** : le livre donne 2 jours et 1 semaine dans son texte, 3 jours et 2 semaines dans son tableau. (VDM 03 l.675-679, VDM 03 l.699, VDM 03 l.704)
 
 #### L'atelier › À chacun son Métier
 
@@ -1987,7 +1989,7 @@ Carrières requises (l.560-567) : Mystique, Sorcier de village, Nonne, Prêtre, 
 | Herboriste | Des préparations de plantes |
 | Empoisonneur | Des poisons |
 
-(VDM 03 l.646-652)
+(VDM 03 l.644-650)
 
 ### Preuves
 
@@ -1997,48 +1999,48 @@ VDM détaille l'usage de **Métier (Alchimiste) (Dex)** pour l'alchimie. Le Coll
 > — VDM 03 l.464
 
 > « Quiconque possède la Compétence Métier (Alchimiste) peut s'essayer à l'alchimie ordinaire ou « Basse Alchimie ». Pour l'essentiel, elle consiste à isoler des éléments chimiques, les combiner pour créer des composés, ou encore se servir de la connaissance scientifique lors de la création de petits artefacts simples. »
-> — VDM 03 l.636
+> — VDM 03 l.634
 
 **Prérequis matériel :**
 
 > « Pour pouvoir utiliser la Compétence Métier (Alchimiste), un Personnage a besoin d'un laboratoire ou de posséder le Talent Concocter (**WFJDR**, page 135). »
-> — VDM 03 l.638
+> — VDM 03 l.636
 
 **Risque (Maladresse) :**
 
 > « Si un Personnage obtient une Maladresse à un Test de Métier (Alchimiste) pour créer un artefact alchimique, quelque chose s'est terriblement mal passé. Lancez 1d10, ajoutez les degrés d'échec et consultez le **Tableau des Catastrophes de brassage** à la page 161. »
-> — VDM 03 l.640
+> — VDM 03 l.638
 
 **Procédés (chacun un Test de Métier (Alchimiste)) :**
 
 - **Isoler des éléments de base** (métal d'un minerai, soufre, gaz porteur…) : Test **Accessible (+20)**.
 
-Bonus de production (mécanisme partagé Isoler/Fabriquer) : chaque +DR obtenu améliore de 5 % la production unitaire, jusqu'à un maximum de 20 %, sans augmenter le prix des matériaux bruts (VDM 03 l.621, répété l.627).
+Bonus de production (mécanisme partagé Isoler/Fabriquer) : chaque +DR obtenu améliore de 5 % la production unitaire, jusqu'à un maximum de 20 %, sans augmenter le prix des matériaux bruts (VDM 03 l.661, répété l.667).
 
 - **Fabriquer un composé simple** (savon, teinture, encre, huile minérale, poudre noire…) : Test **Intermédiaire (+0)** après un temps de préparation variable ; même bonus de +5 % par +DR (max 20 %).
 
 > « Pour créer un composé simple, un alchimiste doit réunir les matériaux bruts, les préparer pendant un certain temps (la poudre noire peut prendre plusieurs heures ; les teintures, des mois) et effectuer un Test de **Métier (Alchimiste) Intermédiaire (+0)**. »
-> — VDM 03 l.669
+> — VDM 03 l.667
 
 - **Substances caustiques / corrosives** (acides, alcalis) — utilisables comme arme :
 
 > « Ils peuvent être lancés avec un effet similaire à celui d'une bombe incendiaire (**WFJDR**, page 295), même si tout État *En flammes* qui en résulte est une brûlure chimique plutôt que du feu à proprement parler. »
-> — VDM 03 l.673
+> — VDM 03 l.671
 
 - **Magnétisme** :
 
 > « Ils peuvent créer un aimant après une journée de travail et un Test de **Métier (Alchimiste) Accessible (+20)** ou fabriquer une boussole après deux jours de travail et un Test de **Métier (Alchimiste) Intermédiaire (+0)**. »
-> — VDM 03 l.677
+> — VDM 03 l.675
 
 - **Optique** :
 
 > « Un simple miroir ou une loupe peuvent être conçus après une journée de travail et un Test de **Métier (Alchimiste) Accessible (+20)**. Un périscope simple ou un télescope prennent une semaine et un Test de **Métier (Alchimiste) Intermédiaire (+0)**. »
-> — VDM 03 l.681
+> — VDM 03 l.679
 
 **Trouver un client** (vente) :
 
 > « Faites un Test de Ragot afin de trouver un acheteur solvable, la difficulté de ce Test varie selon le produit que vous essayez de vendre. Vous ne pouvez effectuer qu'un seul test par jour. »
-> — VDM 03 l.685
+> — VDM 03 l.683
 
 ### Produits alchimiques (fabrication et vente)
 
@@ -2061,7 +2063,7 @@ Bonus de production (mécanisme partagé Isoler/Fabriquer) : chaque +DR obtenu a
 | Périscope (1 mètre) | 1 | 15/– | 1 semaine | 3 CO | Très Difficile (−30) |
 | Télescope | 1 | 1 CO | 2 semaines | 5 CO | Très Difficile (−30) |
 
-**Sources RAW** : VDM 03 l.422, l.586, l.594, l.596, l.598, l.621, l.627, l.631, l.635, l.639, l.643, l.646-664 (table des produits alchimiques)
+**Sources RAW** : VDM 03 l.464, l.626, l.634, l.636, l.638, l.661, l.667, l.671, l.675, l.679, l.683, l.686-704 (table des produits alchimiques)
 
 **Voir aussi** : [Talents](talents.md) (Concocter, Seconde vue), [Combat](combat.md) (bombe incendiaire, État En flammes), [Équipement](equipement.md), [Économie](economie.md) (notation monétaire CO / schillings / pennies), [Haute Alchimie](#haute-alchimie-vdm).
 
@@ -2073,14 +2075,14 @@ Bonus de production (mécanisme partagé Isoler/Fabriquer) : chaque +DR obtenu a
 
 #### L'atelier › Le laboratoire portatif
 
-**Une grande malle de voyage, à 12 CO** : mortier, creusets, petite forge, verrerie, tiroirs d'ingrédients. (VDM 03 l.659)
+**Une grande malle de voyage, à 12 CO** : mortier, creusets, petite forge, verrerie, tiroirs d'ingrédients. (VDM 03 l.657)
 
 ### Preuves
 
 > « Ouverte, cette grande malle de voyage révèle les outils du métier d'alchimiste : un mortier et un pilon, des creusets, une petite forge, des outils d'artisan pour le travail du métal, de la verrerie pour raffiner et manipuler des liquides, et de nombreux tiroirs contenant des ingrédients. Ce nécessaire coûte 12 CO. »
-> — VDM 03 l.659
+> — VDM 03 l.657
 
-**Sources RAW** : VDM 03 l.657-659
+**Sources RAW** : VDM 03 l.655-657
 
 **Voir aussi** : [Équipement](equipement.md), [Alchimie ordinaire](#alchimie-ordinaire--métier-alchimiste-vdm).
 
@@ -2092,14 +2094,14 @@ Bonus de production (mécanisme partagé Isoler/Fabriquer) : chaque +DR obtenu a
 
 #### L'atelier › Ce que font les produits
 
-- **Acide** : jeté, il agit comme une bombe incendiaire, sans feu. (VDM 03 l.673)
-- **Bésicles** : +20 en Langue pour lire une écriture minuscule, et +20 en Perception pour chercher un détail comme une porte secrète. (VDM 03 l.726)
-- **Boussole** : +2 DR en Orientation. (VDM 03 l.722)
-- **Périscope** : tu regardes 1 mètre au-dessus de ta tête. (VDM 03 l.728)
-- **Poudre améliorée** : Recharge −1, avec 1 au minimum. Un raté d'allumage s'annule avec un Test de Projectiles (Poudre noire ou Ingénierie) Intermédiaire (+0). (VDM 03 l.718-719)
-- **Teinture** : une fiole colore une tenue. (VDM 03 l.724)
-- **Télescope** : +20 en Perception pour voir au loin. (VDM 03 l.732)
-- **Vessie de gaz** : elle flotte, et porte 30 grammes. (VDM 03 l.712)
+- **Acide** : jeté, il agit comme une bombe incendiaire, sans feu. (VDM 03 l.671)
+- **Bésicles** : +20 en Langue pour lire une écriture minuscule, et +20 en Perception pour chercher un détail comme une porte secrète. (VDM 03 l.724)
+- **Boussole** : +2 DR en Orientation. (VDM 03 l.720)
+- **Périscope** : tu regardes 1 mètre au-dessus de ta tête. (VDM 03 l.726)
+- **Poudre améliorée** : Recharge −1, avec 1 au minimum. Un raté d'allumage s'annule avec un Test de Projectiles (Poudre noire ou Ingénierie) Intermédiaire (+0). (VDM 03 l.716-717)
+- **Teinture** : une fiole colore une tenue. (VDM 03 l.722)
+- **Télescope** : +20 en Perception pour voir au loin. (VDM 03 l.730)
+- **Vessie de gaz** : elle flotte, et porte 30 grammes. (VDM 03 l.710)
 
 ### Preuves
 
@@ -2108,32 +2110,32 @@ Effets mécaniques des objets fabriqués par Métier (Alchimiste) :
 - **Vessie de gaz porteur** :
 
 > « une vessie de cochon remplie d'un gaz volatile plus léger que l'air. »
-> — VDM 03 l.712
+> — VDM 03 l.710
 
 - **Poudre noire améliorée** — armes chargées avec :
 
 > « le temps de Recharge est réduit de 1, jusqu'à un minimum de 1. »
-> — VDM 03 l.718
+> — VDM 03 l.716
 
 > « si l'arme devait avoir un raté d'allumage, le tireur peut effectuer un Test de **Projectiles (Poudre noire ou Ingénierie) Intermédiaire (+0)** pour en ignorer les effets. »
-> — VDM 03 l.719
+> — VDM 03 l.717
 
 - **Boussole** :
 
 > « Lorsqu'il est intéressant de savoir dans quelle direction il se trouve, les Tests d'Orientation réalisés avec une boussole bénéficient de +2 DR. »
-> — VDM 03 l.722
+> — VDM 03 l.720
 
 - **Bésicles** :
 
 > « les bésicles de verre à poignées confèrent un bonus de +20 aux Tests de Langue pour déchiffrer une écriture minuscule ou inintelligible. Les Tests de Perception pour chercher des détails précis, tels qu'une porte ou un compartiment secret reçoivent aussi un bonus de +20. »
-> — VDM 03 l.726
+> — VDM 03 l.724
 
 - **Télescope** :
 
 > « Les Tests de Perception effectués pour obtenir des informations sur des objets ou des formes éloignées reçoivent un bonus de +20. »
-> — VDM 03 l.732
+> — VDM 03 l.730
 
-**Sources RAW** : VDM 03 l.670, l.674, l.676, l.677, l.680, l.684, l.690
+**Sources RAW** : VDM 03 l.710, l.714, l.716, l.717, l.720, l.724, l.730
 
 **Voir aussi** : [Équipement](equipement.md), [Combat](combat.md) (Recharge, Incident de tir), [Alchimie ordinaire](#alchimie-ordinaire--métier-alchimiste-vdm).
 
@@ -2145,13 +2147,13 @@ Effets mécaniques des objets fabriqués par Métier (Alchimiste) :
 
 #### La Haute Alchimie › La pratiquer
 
-**Il te faut la *Seconde vue*.** (VDM 03 l.736)
+**Il te faut la *Seconde vue*.** (VDM 03 l.734)
 
-1. **Fabrique toi-même le produit ordinaire.** (VDM 03 l.738)
-2. **Fais un Test étendu de Métier (Alchimiste)**, jusqu'à 20 DR. (VDM 03 l.738, VDM 03 l.750, VDM 03 l.757, VDM 03 l.763, VDM 03 l.773)
+1. **Fabrique toi-même le produit ordinaire.** (VDM 03 l.736)
+2. **Fais un Test étendu de Métier (Alchimiste)**, jusqu'à 20 DR. (VDM 03 l.736, VDM 03 l.748, VDM 03 l.755, VDM 03 l.761, VDM 03 l.771)
 
-- **Maladresse** : lance 1d10 + 3, ajoute tes DR d'échec, et lis les *Catastrophes de brassage* des potions. (VDM 03 l.740)
-- **Le vendre** : jusqu'à 100 fois le prix des matériaux. En vendre beaucoup mène au bûcher. (VDM 03 l.742-746)
+- **Maladresse** : lance 1d10 + 3, ajoute tes DR d'échec, et lis les *Catastrophes de brassage* des potions. (VDM 03 l.738)
+- **Le vendre** : jusqu'à 100 fois le prix des matériaux. En vendre beaucoup mène au bûcher. (VDM 03 l.740-744)
 
 #### La Haute Alchimie › Les créations
 
@@ -2162,86 +2164,86 @@ Effets mécaniques des objets fabriqués par Métier (Alchimiste) :
 | Boussole météorique | Boussole | 10 pistoles | Complexe (−10) |
 | Prisme de pouvoir | Prisme | 8 pistoles | Difficile (−20) |
 
-(VDM 03 l.750, VDM 03 l.757, VDM 03 l.763, VDM 03 l.773)
+(VDM 03 l.748, VDM 03 l.755, VDM 03 l.761, VDM 03 l.771)
 
-- **Al-kahest** : perce une porte d'acier de 30 centimètres ou un mur de pierre de 1,80 mètre, assez pour ramper. Jeté, il compte comme une bombe incendiaire : 5 + DR États *En flammes* par cible. (VDM 03 l.752)
-- **Poudre de Leonardo** : de quoi faire une bombe ou 12 tirs. Dégâts +2, même pour un Incident de tir. Elle explose au contact de l'air. (VDM 03 l.757-759)
-- **Boussole météorique** : +2 DR en Orientation pour trouver un lieu ou un phénomène magique. À moins de 8 km, elle montre la plus forte source de chaque sorte. (VDM 03 l.763-767)
+- **Al-kahest** : perce une porte d'acier de 30 centimètres ou un mur de pierre de 1,80 mètre, assez pour ramper. Jeté, il compte comme une bombe incendiaire : 5 + DR États *En flammes* par cible. (VDM 03 l.750)
+- **Poudre de Leonardo** : de quoi faire une bombe ou 12 tirs. Dégâts +2, même pour un Incident de tir. Elle explose au contact de l'air. (VDM 03 l.755-757)
+- **Boussole météorique** : +2 DR en Orientation pour trouver un lieu ou un phénomène magique. À moins de 8 km, elle montre la plus forte source de chaque sorte. (VDM 03 l.761-765)
 
 #### La Haute Alchimie › Le prisme de pouvoir
 
-**Place-le là où un vent peut passer pour t'atteindre.** Puis, un Test étendu de Savoir (Magie) : (VDM 03 l.775)
+**Place-le là où un vent peut passer pour t'atteindre.** Puis, un Test étendu de Savoir (Magie) : (VDM 03 l.773)
 
-- **Prendre un seul vent à de la magie noire**, sans te corrompre. Complexe (−10), 5 DR. Seulement si les autres vents manquent, et reste à bonne distance. (VDM 03 l.777-779, VDM 03 l.783)
-- **Changer un vent en un autre.** Très Difficile (−30), 20 DR. (VDM 03 l.785-787)
+- **Prendre un seul vent à de la magie noire**, sans te corrompre. Complexe (−10), 5 DR. Seulement si les autres vents manquent, et reste à bonne distance. (VDM 03 l.775-777, VDM 03 l.781)
+- **Changer un vent en un autre.** Très Difficile (−30), 20 DR. (VDM 03 l.783-785)
 
-**Avec de la malepierre**, il marche aussi. Mais assez près pour en tirer des DR, tu te corromps quand même. (VDM 03 l.781)
+**Avec de la malepierre**, il marche aussi. Mais assez près pour en tirer des DR, tu te corromps quand même. (VDM 03 l.779)
 
 ### Preuves
 
 Prolongement de l'alchimie ordinaire en manipulant *Chamon* ; **réservé aux porteurs du Talent Seconde vue** ; création d'artefacts magiques par Test étendu.
 
 > « La Haute Alchimie prend une pincée des principes appris dans l'alchimie ordinaire et ajoute au mélange une touche de *Chamon*. Un alchimiste peut créer des artefacts d'une grande puissance en choisissant des composants riches en énergie magique. Seuls les Personnages dotés du Talent *Seconde vue* peuvent s'y essayer. »
-> — VDM 03 l.736
+> — VDM 03 l.734
 
 **Procédé** — l'alchimiste crée d'abord la substance ordinaire, puis :
 
 > « Il effectue ensuite un Test étendu de **Métier (Alchimiste)** pour imprégner la substance de la qualité magique. »
-> — VDM 03 l.738
+> — VDM 03 l.736
 
 **Risque aggravé (Maladresse)** — 1d10 **+ 3** (contre 1d10 pour l'alchimie ordinaire) :
 
 > « Si un Personnage effectue un Test de Métier (Alchimiste) et obtient une Maladresse, lancez 1d10 + 3. Ajoutez les degrés d'échec et consultez le **Tableau des Catastrophes de brassage** à la page 161. »
-> — VDM 03 l.740
+> — VDM 03 l.738
 
 **Valeur** — un objet de Haute Alchimie peut être vendu jusqu'à 100 fois le prix du matériau brut :
 
 > « s'ils vendaient ces objets précieux, ils pourraient en majorer le prix de 100 fois celui du matériau brut. »
-> — VDM 03 l.742
+> — VDM 03 l.740
 
 ### Al-kahest (solvant universel)
 
 > « Pour une fiole, un alchimiste doit d'abord mélanger une substance corrosive avec des matériaux bruts coûtant 10/6, puis effectuer un Test étendu de **Métier (Alchimie) Difficile (−20)**, totalisant 20 DR. »
-> — VDM 03 l.750
+> — VDM 03 l.748
 
 > « Considérez-la comme une bombe incendiaire (**WFJDR**, page 295) qui brûle chaque cible de 5 + DR États *En flammes*. »
-> — VDM 03 l.752
+> — VDM 03 l.750
 
 ### Poudre alchimique de Leonardo
 
 > « Pour une bombe ou 12 munitions d'arquebuse ou de pistolet, un alchimiste doit produire un tonnelet de poudre noire avec des matériaux bruts coûtant 3/–, puis effectuer un Test étendu de **Métier (Alchimiste) Complexe (−10)**, totalisant 20 DR. »
-> — VDM 03 l.757
+> — VDM 03 l.755
 
 > « Si la poudre est utilisée dans une arme à feu ou un explosif, les Dégâts infligés sont augmentés de +2, en plus de tout autre bonus habituellement accordé par la poudre et un tir. Cependant, tout Dégât infligé par un Incident de tir est lui aussi augmenté de +2. »
-> — VDM 03 l.759
+> — VDM 03 l.757
 
 ### Boussole d'argent météorique
 
 > « Pour en créer une, un alchimiste doit d'abord fabriquer une boussole avec des matériaux bruts coûtant 10/–, puis effectuer un Test étendu de **Métier (Alchimiste) Complexe (−10)**, totalisant 20 DR. »
-> — VDM 03 l.763
+> — VDM 03 l.761
 
 > « lorsqu'un Personnage s'en sert lors d'un Test d'Orientation pour localiser des zones de saturation magique Élevée ou Extrême, des appuis arcaniques, des Tempêtes de Magie, ou bien d'autres endroits ou phénomènes magiques, il bénéficie d'un bonus de +2 DR. »
-> — VDM 03 l.765
+> — VDM 03 l.763
 
 ### Prisme de pouvoir
 
 Isole ou substitue les Vents de Magie. Fabrication :
 
 > « Pour en créer un, un alchimiste doit d'abord tailler un prisme avec des matériaux bruts coûtant 8/–, puis effectuer un Test étendu de **Métier (Alchimiste) Difficile (−20)**, totalisant 20 DR. »
-> — VDM 03 l.773
+> — VDM 03 l.771
 
 Usages (Test étendu de **Savoir (Magie)**) :
 - **Attirer un seul vent depuis une source de *Dhar*** (ou de malepierre) sans corruption tant qu'on reste à distance :
 
 > « Utiliser ainsi un prisme de pouvoir exige un Test étendu de **Savoir (Magie) Complexe (−10)**, totalisant 5 DR. »
-> — VDM 03 l.783
+> — VDM 03 l.781
 
 - **Altérer un vent par un autre** (faire apparaître ou supprimer un vent) :
 
 > « L'utilisation d'un prisme de pouvoir de cette manière exige un Test étendu de **Savoir (Magie) Très Difficile (−30)**, totalisant 20 DR. »
-> — VDM 03 l.787
+> — VDM 03 l.785
 
-**Sources RAW** : VDM 03 l.694, l.696, l.698, l.700, l.708, l.710, l.715, l.717, l.721, l.723, l.731, l.741, l.745
+**Sources RAW** : VDM 03 l.734, l.736, l.738, l.740, l.748, l.750, l.755, l.757, l.761, l.763, l.771, l.781, l.785
 
 **Voir aussi** : [Talents](talents.md) (Seconde vue), [Magie](magie.md) (Chamon, Dhar, malepierre, appuis arcaniques, pierres de pouvoir, Focalisation), [Combat](combat.md) (bombe incendiaire, États En flammes), [Corruption](corruption.md), [Alchimie ordinaire](#alchimie-ordinaire--métier-alchimiste-vdm).
 
@@ -2255,7 +2257,7 @@ Usages (Test étendu de **Savoir (Magie)**) :
 - `LDB 18 l.202` (traumatisme → pénalité Langue) : hors scope de ce fichier (domaine Traumatisme) ;
   mentionné dans `testValue` via `skillModParts`. Voir `traumatisme.md`.
 - `LDB 09 l.34-45` (Compétences groupées) : couvert § Compétences Groupées + Implémente.
-- `ADE II 2 l.771` (ogre Langue Magick / Endurance) : couvert § Extension ogre.
+- `ADE II 2 l.768` (ogre Langue Magick / Endurance) : couvert § Extension ogre.
 
 **Écarts code ↔ RAW identifiés :**
 - Aucun écart de règle détecté. La Caractéristique alternative par entité (ogre) est correctement

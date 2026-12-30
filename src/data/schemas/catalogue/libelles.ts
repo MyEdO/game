@@ -1,6 +1,7 @@
 import { formatDice } from '../../../engine/dice';
 import { formuleDeMonnaie } from '../../../engine/money';
 import { nomDeLieu } from '../../../engine/nomDeLieu';
+import { RULE_REF, type CibleEnVue, type CodexTarget } from '../../../engine/ruleRefs';
 import { CHAR_LABELS, type CharKey, type QualityInstance } from '../../../engine/types';
 import { listeEt, t, type MsgKey } from '../../../i18n';
 import type { NomDeDonnee, PlayerText } from '../../../i18n/playerText';
@@ -24,8 +25,8 @@ import { rangeeDeSite } from './sites';
 import { rangeesNommees } from './effectTables';
 import { tablesDIncidentDeTir } from './oups';
 import { rangeesDeCritiqueDeCoque } from './shipCriticals';
-import { estDotationDArgent, estMention, type BrancheDeDotation } from './objets';
-import type { SkillRef, TalentRef } from './refFormatLivre';
+import { estDotationDArgent, estMention, type BrancheDeDotation, type ObjetMagiqueOffert } from './objets';
+import type { SkillRef, TalentDeProfil } from './refFormatLivre';
 
 /** Nature d'une entité dont l'ABSENCE est atteignable en jeu (#1906) : héros sorti du groupe, combattant
  *  sorti du combat, lieu effacé de la carte, navire retiré du catalogue, saison sans fiche météo. */
@@ -219,12 +220,22 @@ export function refLabel(category: string, ref: RefASpecialisation, repli: strin
   return precise === null ? base : precise as NomDeDonnee;
 }
 
+/** La fiche que montre l'affichage pour la cible `ref` : la sienne, ou comment l'apprendre quand le groupe l'ignore. */
+export function cibleEnVue(ref: CodexTarget): CibleEnVue;
+export function cibleEnVue(ref: CodexTarget | undefined): CibleEnVue | undefined;
+export function cibleEnVue(ref: CodexTarget | undefined): CibleEnVue | undefined {
+  return ref?.tue ? RULE_REF['propriete-inconnue'] : ref && { category: ref.category, id: ref.id };
+}
+
+/** Le nom que montre l'affichage pour la cible `ref`, sa spécialisation comprise : le sien, tu quand le groupe l'ignore. */
+export const libelleDeLaCible = (ref: CodexTarget & { spec?: string }, cat: Catalogue): PlayerText => (ref.tue ? t('ref.inconnue') : refLabel(ref.category, { id: ref.id, spec: ref.spec }, undefined, cat));
+
 export function skillRefLabel(ref: SkillRef, cat: Catalogue): PlayerText {
   return dataLabel(refLabel('skills', ref, undefined, cat) + ' ' + ref.value);
 }
 
-export function talentRefLabel(ref: TalentRef, cat: Catalogue): PlayerText {
-  return dataLabel(refLabel('talents', ref, undefined, cat) + (ref.times && ref.times > 1 ? ` ${ref.times}` : ''));
+export function talentRefLabel(ref: TalentDeProfil, cat: Catalogue): PlayerText {
+  return dataLabel(refLabel('talents', { ...ref, spec: ref.spec ?? ref.prediction }, undefined, cat) + (ref.times && ref.times > 1 ? ` ${ref.times}` : ''));
 }
 
 export function skillInstanceLabel(s: { id: string; spec?: string }, cat: Catalogue): PlayerText {
@@ -245,6 +256,7 @@ export function ouListe(options: readonly string[]): PlayerText {
 
 /** LDB 62 l.33, l.66 ; AA 08 l.136, l.304 ; ADE II 04 l.118-133 */
 export function qualityRefLabel(q: QualityInstance, cat: Catalogue): PlayerText {
+  if (q.tue) return t('ref.inconnue');
   const base = refLabel('qualities', { id: q.id, spec: q.arg }, undefined, cat);
   if (q.majoration != null) return dataLabel(base + ' +' + q.majoration);
   if (q.value == null) return base;
@@ -258,7 +270,7 @@ type VoieDeclaree = { readonly skill?: RefASpecialisation; readonly characterist
 /** Ce que déclare un Test : sa voie, son Test d'équipage, et ses voies au choix (`ou`). */
 export type TestDeclare = VoieDeclaree & { readonly crewTestType?: string; readonly ou?: readonly VoieDeclaree[] };
 /** Le libellé d'un Test : sa voie, puis ses voies au choix, liées par « ou ». LDB 14 l.155 ; LDB 46 l.24 ;
- *  MDG 15 l.139 ; EDOC 08 l.27 */
+ *  MDG 15 l.138 ; EDOC 08 l.27 */
 export function testSkillLabel(test: { readonly skill: RefASpecialisation } | { readonly characteristic: CharKey }, cat: Catalogue): PlayerText;
 export function testSkillLabel(test: TestDeclare, cat: Catalogue): PlayerText | undefined;
 export function testSkillLabel(test: TestDeclare, cat: Catalogue): PlayerText | undefined {
@@ -299,7 +311,7 @@ export function advancementLabel(category: string, a: AdvancementRef, cat: Catal
 }
 
 /** Clé du libellé d'un emplacement « Atouts au choix », par classe de qualité. */
-const CLE_DE_QUALITE_AU_CHOIX = { qualite: 'ref.qualiteAuChoix', haute: 'ref.hauteQualiteAuChoix', rune: 'ref.runeAuChoix', runeMaitresse: 'ref.runeMaitresseAuChoix' } as const satisfies Record<ClasseDeQualite, MsgKey>;
+const CLE_DE_QUALITE_AU_CHOIX = { qualite: 'ref.qualiteAuChoix', haute: 'ref.hauteQualiteAuChoix', rune: 'ref.runeAuChoix', runeMaitresse: 'ref.runeMaitresseAuChoix', magique: 'ref.capaciteMagiqueAuChoix' } as const satisfies Record<ClasseDeQualite | 'magique', MsgKey>;
 /** Le libellé de catalogue d'une dotation de possession, au catalogue que nomme son `type`. */
 function libelleDeLaPossession(ref: DotationDePossession, cat: Catalogue): PlayerText {
   switch (ref.type) {
@@ -312,7 +324,7 @@ function libelleDeLaPossession(ref: DotationDePossession, cat: Catalogue): Playe
   }
 }
 /** LDB 08 l.1130 */
-export function trappingRefLabel(ref: BrancheDeDotation, cat: Catalogue): PlayerText {
+export function trappingRefLabel(ref: BrancheDeDotation | ObjetMagiqueOffert, cat: Catalogue): PlayerText {
   if ('pick' in ref) return libelleDuParmi(ref.pick, ref.of.map((option) => trappingRefLabel(option, cat)));
   if ('lot' in ref) {
     const base = dataLabel(listeEt(ref.lot.map((objet) => trappingRefLabel(objet, cat))));
@@ -320,7 +332,7 @@ export function trappingRefLabel(ref: BrancheDeDotation, cat: Catalogue): Player
   }
   if (estDotationDArgent(ref)) return dataLabel(libelleDeLaSomme(ref));
   const base = 'wildcard' in ref
-    ? (ref.groupe ? t('ref.armeDuGroupeAuChoix', { groupe: dataLabel(entreeDe('weaponGroups', ref.groupe.id, cat)?.label, ref.groupe.id) }) : t('ref.armeAuChoix'))
+    ? ref.wildcard !== 'arme' ? t(ref.wildcard === 'armeMagique' ? 'ref.armeMagiqueAuChoix' : 'ref.objetMagiqueAuChoix') : (ref.groupe ? t('ref.armeDuGroupeAuChoix', { groupe: dataLabel(entreeDe('weaponGroups', ref.groupe.id, cat)?.label, ref.groupe.id) }) : t('ref.armeAuChoix'))
     : 'texte' in ref
       ? ref.texte
       : estMention(ref)

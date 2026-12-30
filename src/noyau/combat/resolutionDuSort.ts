@@ -9,7 +9,6 @@ import {
   type MissileResult,
   applyFullPower,
   castInfoIsPrayer,
-  ciblesDejaPriees,
   consignerLaPriere,
   consumeMalepierre,
   contrecoupsDuSort,
@@ -27,6 +26,7 @@ import {
   malepierreItemOf,
   margeSurLeNi,
   modDeZoneContre,
+  pechesDeLaPriereRepetee,
   porteeDuLancement,
   reserveDeFocalisation,
   sortDesVoisins,
@@ -58,6 +58,8 @@ import {
   runCastFlow,
   sourceDuSort,
   toucheDuLancer,
+  toucherEnChemin,
+  ouvrirEntreLesCibles,
   toucherLesStructures,
 } from './lancer';
 import { slBonus, valeurSansTirage } from '../../engine/formule';
@@ -105,7 +107,7 @@ import { declencherLImparfaite, jouerLaColereDuTest, subirLEnergieEtrangere } fr
 import type { MiscastSeverity } from '../../engine/miscast';
 import { chatierLeProfanateur } from '../../engine/fauxEtMorts';
 import { entreeDeFait } from '../../engine/faits';
-import { regle, regleActive } from '../../data/schemas/catalogue/catalogue';
+import { regleActive } from '../../data/schemas/catalogue/catalogue';
 import { appliquerLeLancerSurCible, appliquerTouchePourCible, jouerLeRebond } from './sortSurCible';
 import type { Jeu } from '../etat';
 import { avecLesCapsDuGeste } from '../orientation';
@@ -131,6 +133,8 @@ import { risquerLeSurmenage } from '../surmenage';
 import { payerLesActions } from './etapes';
 import { noterLaMagieDuTour } from './tourPilote';
 import { MAIN_RENDUE } from '../effets/marche';
+import { minutesDePriere, rompreSesPrieres } from '../effets/soins';
+import { hebergerLesCibles } from '../combatPlacement';
 
 
 /** Ce que son lanceur a réglé d'un lancement avant qu'il ne se résolve. */
@@ -163,18 +167,23 @@ type ResultatDuJet = CastResult & Partial<MissileResult>;
 /** Un lancement qui se résout : son Sort, son jet, ses cibles, et ce qu'il écrit au journal (`lignes`). */
 type Lancement = ReturnType<typeof ouvrirLeLancement>;
 
-/** Résout le lancement de `sort` par `caster` sur `ciblesDuLancer`, au jet `res`, en combat comme hors combat : ce qu'il paie, ce
+/** Résout le lancement de `sort` par `caster` sur `designees`, au jet `res`, en combat comme hors combat : ce qu'il paie, ce
  *  qu'il fait à ses cibles, ce qu'il coûte au lanceur, puis ce qui le suit. LDB 46 ; VDM 02 ; CRB 070 */
 export function applyCast(
-  get: Get, set: SetFn, passe: LaissezPasser, caster: Combatant, ciblesDuLancer: readonly Combatant[], sort: SortJoue, res: ResultatDuJet, missile: boolean, critChoice?: CritChoice, reglages: ReglagesDuLancement = {},
+  get: Get, set: SetFn, passe: LaissezPasser, caster: Combatant, designees: readonly Combatant[], sort: SortJoue, res: ResultatDuJet, missile: boolean, critChoice?: CritChoice, reglages: ReglagesDuLancement = {},
 ): void {
+  rompreSesPrieres(get, set, caster.id); // LDB 43 l.97
+  const ciblesDuLancer = hebergerLesCibles(get, set, designees);
   const suitesAvant = comptePorteursDeSuite(get());
   const l = ouvrirLeLancement(get, set, passe, caster, ciblesDuLancer, sort, res, missile, critChoice, reglages);
   payerLesOptions(l);
   const test = jugerLeTest(l, employerLesComposants(l));
   signerLeDomaine(l);
   const { pose } = reglages;
-  if (l.porte && pose?.cases) l.lignes.push(...toucherLesStructures(get, set, caster, l.lancer(), { centre: pose.centre, cases: pose.cases }));
+  if (l.porte && pose?.cases) {
+    const couverte = { centre: pose.centre, cases: pose.cases };
+    l.lignes.push(...toucherLesStructures(get, set, caster, l.lancer(), couverte), ...toucherEnChemin(get, set, caster, l.lancer(), couverte, l.targets));
+  }
   if (missile) toucherAuProjectile(l);
   else toucherSansProjectile(l);
   subirLesContrecoups(l, test);
@@ -185,7 +194,7 @@ export function applyCast(
   cloreLeLancement(l, suitesAvant);
 }
 
-/** Ce dont le plus fort de deux lanceurs donne la Durée d'un Sort uni. VDM 15 l.411 */
+/** Ce dont le plus fort de deux lanceurs donne la Durée d'un Sort uni. VDM 15 l.410 */
 const BONUS_DE_DUREE = { bonusOf: 'force-mentale' } as const;
 
 /** Ouvre le lancement : il consomme l'Action gratuite, la réserve de Focalisation et la surprise, puis arrête ses cibles, son DR et sa
@@ -220,7 +229,7 @@ function ouvrirLeLancement(
   const uni = partsDuSort(spell, cat).length > 0;
   const autre = autrePart(get(), caster, spell, cat);
   const targets = uni && !autre ? [] : ciblesDuSort({ get, caster, spell, ciblesDuLancer, jete, pose });
-  const parLaDuree = autre && valeurSansTirage(BONUS_DE_DUREE, autre, cat) > valeurSansTirage(BONUS_DE_DUREE, caster, cat) ? autre : caster; // VDM 15 l.411
+  const parLaDuree = autre && valeurSansTirage(BONUS_DE_DUREE, autre, cat) > valeurSansTirage(BONUS_DE_DUREE, caster, cat) ? autre : caster; // VDM 15 l.410
   const [ancre] = targets;
   const contactDe = (t: Combatant): ContactDuSort | undefined => reglages.contacts?.[t.id];
   const possibles = new Map(targets.map((t) => [t.id, objetsQueViseLeSort(get(), caster, t, spell, { issue: issueDeMarge(jete.sl), drDIncantation: jete.sl, drDOption })]));
@@ -239,7 +248,7 @@ function ouvrirLeLancement(
   const centreDirect = centreDirectDeLaZone(get, spell, caster, ancre);
   const zoneSteps = reglages.overcastZoneSteps ?? 0;
   // Un Sort qui agit après sa pose n'affecte personne avant elle (`toucherLesCouverts`). CRB 115 l.174 ; CRB 021 l.394
-  const voisins = spell.voisins ? voisinsDeLaZone(get, caster, spell, centreDirect ?? pose?.centre, targets, zoneSteps) : [];
+  const voisins = spell.voisins ? hebergerLesCibles(get, set, voisinsDeLaZone(get, caster, spell, centreDirect ?? pose?.centre, targets, zoneSteps)) : [];
   // Le Talent se lit sur les cibles du lancement, le Trait sur chacune. LDB 85 l.302 ; LDB 10 l.1026 ; #1007
   const resistance = sousLaResistance(jete, agitApresSaPose(spell) ? [] : [...targets, ...voisins], spell, cat);
   let res = resistance.res;
@@ -277,7 +286,7 @@ function ouvrirLeLancement(
     /** Le Sort est lancé, et nul Contre-sort ne l'a défait. */
     porte: res.cast && !res.dispelled,
     renonce: pose === null,
-    /** La part que l'autre lanceur a lancée, ou celle-ci qui l'attend. VDM 15 l.407 */
+    /** La part que l'autre lanceur a lancée, ou celle-ci qui l'attend. VDM 15 l.406 */
     autre, partSeule: uni && !autre,
     isSort: !castInfoIsPrayer(spell) && !estUneRune(spell),
     zoneMod: (t: Combatant): number => modDeZoneContre(portee, t, cat),
@@ -477,6 +486,7 @@ function toucherSansProjectile(l: Lancement): void {
     }
     for (const nu of batiment.filter((c) => c.effondree && !inBattleId(get().battle, c.id))) collapseStructure(get, set, nu);
     toucherLesVoisins(l, (t, sort) => appliquerSansTouche(l, t, sort));
+    if (l.porte) l.lignes.push(...ouvrirEntreLesCibles(get, set, caster, l.lancer(), targets));
     if (spell.breathAttack && ancre) soufflerDuSort(l, spell.breathAttack, ancre);
     poserSaZone(l);
   }
@@ -563,10 +573,9 @@ function prier({ get, set, cat, caster, spell, res, targets, lignes }: Lancement
   lignes.push(...jouerLaColereDuTest(get, set, caster, { de: res.roll, maladresse: res.isFumble }, options));
   if (!res.cast) return;
   const cibleIds = targets.map((t) => t.id);
-  const peche = regle('priere-repetee-peche', cat);
-  const repetees = ciblesDejaPriees(caster, spell.id, cibleIds);
-  if (peche > 0 && repetees.length) {
-    lignes.push(...applyOps(caster, repetees.map(() => ({ op: 'sinMod', amount: peche })), { idNeuf: get().forgerUnId, auteurId: null, now: get().gameTime, catalogue: cat, sourceSpellId: spell.id }));
+  const peches = pechesDeLaPriereRepetee(caster, spell.id, cibleIds, cat);
+  if (peches.length) {
+    lignes.push(...applyOps(caster, peches, { idNeuf: get().forgerUnId, auteurId: null, now: get().gameTime, catalogue: cat, sourceSpellId: spell.id }));
   }
   consignerLaPriere(caster, spell.id, cibleIds);
 }
@@ -595,4 +604,6 @@ function cloreLeLancement({ get, set, cat, caster, ciblesDuLancer, spell, res, b
   if (rituel && !porte) {
     cloturer(get, set, comptePorteursDeSuite(get()) > suitesAvant ? MAIN_RENDUE : undefined, [{ verbe: 'poursuivreLeRituel', rituel, etape: 'echec', issue: issueDeMarge(res.sl, res.isFumble) }]);
   }
+  const minutes = battle ? 0 : minutesDePriere(get(), caster.id); // LDB 43 l.97
+  if (minutes) cloturer(get, set, comptePorteursDeSuite(get()) > suitesAvant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes }]);
 }

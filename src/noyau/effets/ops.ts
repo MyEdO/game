@@ -21,7 +21,7 @@ import type { OpAChoix } from '../../engine/opAChoix';
 import { crochetsDeCorruption } from '../corruptionFlow';
 import { degatsDeChute } from '../../engine/movement';
 import { lanceDeuxFois } from '../../engine/combatFeatures/dispatch';
-import { nomDIndividu } from '../monde/sceneNpc';
+import { nomDIndividu, pnjDeSceneHorsRencontre } from '../monde/sceneNpc';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { etatAZeroTenu } from '../../engine/shipBuild';
 import { etatDeLaJauge, jaugeDuCatalogue, jaugesTenues, sureteDe } from '../../engine/jauges';
@@ -89,9 +89,9 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   const etat = get();
   const catalogue = base.catalogue ?? etat.catalogue;
   const now = base.now ?? etat.gameTime;
-  const lanceur = base.caster ?? (e.source?.lancer && porteurParId(etat, e.source.lancer.parId)); // LDB 43 l.20
+  const lancer = e.source?.lancer, lanceur = base.caster ?? (lancer && (porteurParId(etat, lancer.parId) ?? pnjDeSceneHorsRencontre(etat, lancer.parId, null))); // LDB 43 l.20
   const ctx = leafOpsCtx({
-    ...base, ...(lanceur ? { caster: lanceur } : {}), now, catalogue, resolveTrapping: objetDuNarratif(etat.campaignNarratif, catalogue),
+    ...base, ...(base.drDIncantation === undefined && lancer ? { drDIncantation: lancer.dr, drDOption: lancer.drDOption ?? 0 } : {}), ...(lanceur ? { caster: lanceur } : {}), now, catalogue, resolveTrapping: objetDuNarratif(etat.campaignNarratif, catalogue),
     ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set), ...crochetDeZone(get, set), ...crochetsDInvocation(get, set), ...crochetDImparfaite(get, set), ...crochetDeLOups(get, set), ...crochetDeLaFrayeur(get, set), ...crochetDeLOccupant(get, set), ...crochetDePoussee(get, set),
     ...crochetDeTeleportation(get, set), ...crochetDeZoneDeplacee(get, set), ...crochetDuRetraitDuJeu(get, set), ...crochetDuLien(get, set), ...crochetDuCavalier(get, set), ...crochetDuCiel(get, set), ...crochetDeRevelation(get, set), ...crochetDeLEtatDuLieu(get, set), ...crochetDeLaConception(get, set), ...crochetDuBruit(get, set), ...crochetDuFeu(get, set), ...crochetDuDecorAgrandi(get, set), ...crochetDeLaPorte(get, set),
     onChoixDOp: crochetDuChoixDOp(get, set),
@@ -121,6 +121,7 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   // La touche de la feuille se lit aux nœuds suivants du Flow, comme au marcheur pur (`runPureFlowLines`).
   base.woundsDealt = ctx.woundsDealt;
   base.blessuresRecues = ctx.blessuresRecues;
+  base.miracleCompte = ctx.miracleCompte;
   if (!get().battle) lignes.push(...drainPendingLog(get, set).map((e) => e.entree));
   if (comptePorteursDeSuite(get()) <= avant) return lignes;
   set(touchActors(get()));
@@ -201,7 +202,7 @@ export const crochetDeLOccupant = (get: Get, set: SetFn): Required<Pick<OpsCtx, 
 });
 
 /** Le crochet d'`applyOps` qui ouvre à l'humain qui tient la cible le choix qu'une op lui laisse (`OpsCtx.onChoixDOp`).
- *  EDOC 13 l.245, l.276 ; LDB 85 l.207 ; ADE II 04 l.109, l.113, l.249 ; HEPG 42 l.35, l.79 ; LDB 40 l.83 */
+ *  EDOC 13 l.245, l.276 ; LDB 85 l.207 ; ADE II 04 l.109, l.113, l.249 ; HEPG 42 l.35, l.79 ; LDB 40 l.80 */
 export function crochetDuChoixDOp(get: Get, set: SetFn): NonNullable<OpsCtx['onChoixDOp']> {
   return (cible, op, options, ctx) => {
     const decideur = choixDeLAuteur(op) ? ctx.caster ?? cible : cible;
@@ -278,7 +279,7 @@ export function ouvrirDesDOps(get: Get, set: SetFn, cible: Combatant, ops: GameO
 }
 
 /**
- * OUVRE à la porte UN dé de MONDE (#1508) : étape à DÉ NU sans acteur (`worldOwner`), appendue à la séquence en vol
+ * OUVRE à la porte UN dé de MONDE (#1508) : étape à DÉ NU, ou à TABLE quand la demande en porte une (`DemandeDe.table`), sans acteur (`worldOwner`), appendue à la séquence en vol
  * (`accueilDuMonde`, MyEdO/game#7138), posable sous « Dés fixés », qui fait attendre la suite de l'appelant (`differeLaSuite`), avec les
  * voyageurs du héros porteur `porteurId` (`voyageursDuHeros`), dont le dé suit la tenue (`cascade.porteurDe`). La grappe se reconnaît par
  * `opsDeCle`/`opsDeGroupe` (`desDeLaGrappe`) ; l'applier du `kind` ouvre le dé suivant ou joue le demandeur.
@@ -290,6 +291,11 @@ export function pousserUnDeDuMonde(get: Get, set: SetFn, kind: 'operationsDuMond
     ouvrirAuSlotLibre(get, set, () => pushStep(set, (i) => choiceStep({
       id: `${kind}-${demande.cle}-${i}`, kind, label: demande.libelle, actorId: garanti(porteurId, kind, 'porteur de la décision'), meta: porte, ...choixDeRelance(decision),
     }), accueilDuMonde));
+    return;
+  }
+  if (demande.table) {
+    const { enjeu, ...table } = demande.table;
+    ouvrirAuSlotLibre(get, set, () => pushStep(set, (i) => tableStep({ id: `${kind}-${demande.cle}-${i}`, kind, label: demande.libelle, icon: 'navigation/des', worldOwner: true, table, stake: enjeu, meta: porte }), accueilDuMonde));
     return;
   }
   pousserLeDe(get, set, {
@@ -373,7 +379,7 @@ function referentDeLaReprise(get: Get, reprise: ClotureALier): Combatant | Refer
  * chaque terme `{dice}` d'une définition est un dé de MONDE, sous la clé `cleDeDe(rang, nom)` ; la valeur est la formule
  * évaluée sur ces dés (`valeurAuxDes`) contre le référent de la reprise. Tous tombés (`des`) ou aucun demandé : la clôture
  * liée. Sinon le premier manquant s'ouvre (`pousserUnDeDuMonde`), libellé par `reprise.label`, porteur de `reprise`, et
- * `MAIN_RENDUE`. MDG 15 l.245-247
+ * `MAIN_RENDUE`. MDG 15 l.244-246
  */
 export function lierLaSuite<C extends ClotureALier>(get: Get, set: SetFn, reprise: C, des?: ReadonlyMap<string, number>, groupe?: string): C | typeof MAIN_RENDUE {
   let manque: DemandeDe | undefined;
@@ -402,7 +408,7 @@ function programmerLesDifferees(get: Get, set: SetFn, cible: Combatant, ops: rea
   const posees = structuredClone(ops);
   if (ctx.des) poserLesDes(posees, ctx.des);
   for (const o of posees) {
-    if (o.op === 'delayed') scheduleDelayedOps(get, set, cible, o, { now: ctx.now ?? get().gameTime, label: ctx.label, source: ctx.source, catalogue: ctx.catalogue, drs: ctx, lanceur: ctx.caster?.id });
+    if (o.op === 'delayed') scheduleDelayedOps(get, set, cible, o, { now: ctx.now ?? get().gameTime, label: ctx.label, source: ctx.source, catalogue: ctx.catalogue, drs: ctx, lanceur: ctx.caster });
   }
 }
 
@@ -414,10 +420,10 @@ export function applyOpsReprises(get: Get, set: SetFn, cible: Combatant, ops: Ga
   return { applique: [...drainPendingLog(get, set).map((e) => e.entree), ...journal] };
 }
 
-/** La suite d'une feuille de combat différée, sa touche (`woundsDealt`, `blessuresRecues`) écrite par les ops reprises :
+/** La suite d'une feuille de combat différée, sa touche (`woundsDealt`, `blessuresRecues`, `miracleCompte`) écrite par les ops reprises :
  *  les nœuds suivants du Flow la lisent, comme au marcheur (`applyLeafOps`). */
-export const suiteALaTouche = (suite: Suite, { woundsDealt, blessuresRecues }: Pick<OpsCtx, 'woundsDealt' | 'blessuresRecues'>): Suite => suite.map((c) =>
-  (c.verbe === 'reprendreFlowDeCombat' ? { ...c, ctx: { ...c.ctx, gele: { ...c.ctx.gele, woundsDealt, blessuresRecues } } } : c));
+export const suiteALaTouche = (suite: Suite, { woundsDealt, blessuresRecues, miracleCompte }: Pick<OpsCtx, 'woundsDealt' | 'blessuresRecues' | 'miracleCompte'>): Suite => suite.map((c) =>
+  (c.verbe === 'reprendreFlowDeCombat' ? { ...c, ctx: { ...c.ctx, gele: { ...c.ctx.gele, woundsDealt, blessuresRecues, ...(miracleCompte ? { miracleCompte } : {}) } } } : c));
 
 /** IDENTITÉ de la grappe de dés d'une étape : celle qu'elle DÉCLARE, sinon la SIENNE (elle l'ouvre). */
 export const groupeDe = (s: CascadeStep): string => (typeof s.meta?.opsDeGroupe === 'string' ? s.meta.opsDeGroupe : s.id);

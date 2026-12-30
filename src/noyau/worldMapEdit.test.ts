@@ -200,8 +200,8 @@ describe('établissements d’un lieu (#4277)', () => {
 });
 
 describe('couchages d’auberge d’un établissement (#4277)', () => {
-  const ACE = { book: 'altdorf-couronne-de-l-empire', page: 50, note: 'ACE 04 l.247' };
-  /** L'asile de nuit de Miriam : chambre commune 5 sc (vérole urticante 5 %), repas 3 sc (courante galopante 5 %), sans chambre. ACE 04 l.247 */
+  const ACE = { book: 'altdorf-couronne-de-l-empire', page: 50, note: 'ACE 04 l.246' };
+  /** L'asile de nuit de Miriam : chambre commune 5 sc (vérole urticante 5 %), repas 3 sc (courante galopante 5 %), sans chambre. ACE 04 l.246 */
   const ASILE: CouchageDAuberge[] = [
     { id: 'commune', price: { brass: 5 }, risque: { disease: { id: 'verole-urticante' }, pct: 5 }, source: ACE },
     { id: 'repas', price: { brass: 3 }, risque: { disease: { id: 'courante-galopante' }, pct: 5 }, source: ACE },
@@ -343,8 +343,8 @@ describe('régions de la carte (MyEdO/game#5490)', () => {
 });
 
 describe('le conseil d’un lieu (#7769)', () => {
-  const conseil = { label: 'Conseil', habitants: 100, sieges: [{ id: 'maire', label: 'Le maire' }, { id: 'greffe', label: 'Le greffier', sansVote: true as const }], departage: { id: 'greffe' } };
-  const ville: MapPlace = { ...lieu('a', 10), gouvernement: conseil };
+  const conseil = { label: 'Conseil', sieges: [{ id: 'maire', label: 'Le maire' }, { id: 'greffe', label: 'Le greffier', sansVote: true as const }], departage: { id: 'greffe' } };
+  const ville: MapPlace = { ...lieu('a', 10), habitants: 100, gouvernement: conseil };
 
   it('un siège neuf prend le premier identifiant que le conseil laisse libre', () => {
     expect(siegeNeuf([])).toEqual({ id: 'siege', label: 'Siège' });

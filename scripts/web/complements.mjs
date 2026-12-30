@@ -9,14 +9,14 @@ const COMPLETER = fileURLToPath(new URL('complement/completer.ts', import.meta.u
 const LONG = 40;
 /** Ce que la donnée dit d'elle-même, de toute longueur, part au complément : l'adresse au livre, la justification. */
 const JUSTIFICATIONS = new Set(['alsoIn', 'descRef', 'maison', 'note', 'provenanceDesMilieux']);
-/** Ce que la page ne lit qu'en dessinant un décor, en nommant un personnage ou en jouant une issue, de toute longueur, part au complément. */
-const A_LA_DEMANDE = new Set(['consequence', 'primitives', 'maleFirstNames', 'femaleFirstNames', 'lastNames']);
+/** Ce que la page ne lit qu'en dessinant un décor, en habillant ou en nommant un personnage ou en jouant une issue, de toute longueur, part au complément. */
+const A_LA_DEMANDE = new Set(['consequence', 'primitives', 'pieces', 'variantesPieces', 'couleurs', 'maleFirstNames', 'femaleFirstNames', 'lastNames']);
 /** Ce qui nomme une entrée reste, de toute longueur : l'ouverture de la page le lit. */
 const NOMS = new Set(['id', 'label']);
 /** Sous ce nombre de caractères sortis, un dataset reste entier : une demande de plus coûterait davantage. */
 const PEU = 8_000;
 /** Ce que la donnée porte à la place d'une valeur sortie, le seul poids qu'elle y laisse. */
-export const MARQUE = '\u0001';
+export const MARQUE = '\x7f';
 /** Un dataset de la base de jeu. */
 const DATASET = /\/src\/data\/[^/]+\.json$/;
 /** Le paquet d'une campagne livrée, dont l'ouverture de la page ne lit que l'identité (`campagneDuPaquet`). */
@@ -25,20 +25,19 @@ const PAQUET = /-projet\.json$/;
 const CORPS_DU_PAQUET = new Set(['scenes', 'worldMap', 'narratif']);
 
 /** Vide `donnee` de ses longs textes, de ses `JUSTIFICATIONS` et de ce qui se lit `A_LA_DEMANDE`, une `MARQUE` à leur place ; rend leurs
- *  valeurs, dans l'ordre où `completer` relit les marques : celles d'un objet, puis celles de ses enfants. Ce que la composition d'un
- *  catalogue recopie (`composer`) reste entier : un objet hors de toute liste, le premier niveau d'une entrée à variantes et de chacune
- *  (`remplacerLesChamps`), le dedans de ses `JUSTIFICATIONS` sorti. */
+ *  valeurs, dans l'ordre où `completer` relit les marques : celles d'un objet ou d'une liste, puis celles de ses enfants. Un objet hors de
+ *  toute liste reste entier : la composition d'un catalogue le recopie en le lisant (`composer`). */
 export function sortir(donnee) {
   const valeurs = [];
-  const visiter = (o, nom, enListe, recopie = Object.hasOwn(o, 'variants')) => {
-    const cles = JUSTIFICATIONS.has(nom) ? Object.keys(o) : enListe && !recopie && !Array.isArray(o) ? Object.keys(o).filter((k) => JUSTIFICATIONS.has(k) || A_LA_DEMANDE.has(k) || (typeof o[k] === 'string' && !NOMS.has(k) && o[k].length > LONG)) : [];
+  const visiter = (o, enListe) => {
+    const cles = enListe ? Object.keys(o).filter((k) => o[k] !== null && (JUSTIFICATIONS.has(k) || A_LA_DEMANDE.has(k) || (typeof o[k] === 'string' && !NOMS.has(k) && o[k].length > LONG))) : [];
     for (const cle of cles) {
       valeurs.push(o[cle]);
       o[cle] = MARQUE;
     }
-    for (const [k, v] of Object.entries(o)) if (v && typeof v === 'object') visiter(v, k, enListe || Array.isArray(o), nom === 'variants' || undefined);
+    for (const v of Object.values(o)) if (v && typeof v === 'object') visiter(v, enListe || Array.isArray(o));
   };
-  visiter(donnee, '', false);
+  visiter(donnee, false);
   return valeurs;
 }
 

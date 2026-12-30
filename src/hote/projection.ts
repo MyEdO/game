@@ -19,7 +19,7 @@ import { HAUTEUR_D_ARETE, TH, TW } from '../geometry/iso';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { listeEt, t } from '../i18n';
-import { texteDeLaRevelation } from './journal';
+import { texteDeLaRevelation } from './journalDesRevelations';
 import { versionDeLaBibliotheque } from '../data/versionDataset';
 import type { PlayerText } from '../i18n/playerText';
 import { avecSigne } from '../lib/avecSigne';
@@ -84,6 +84,7 @@ import {
   porteesDuTour,
   tileFromKey,
   campDuGroupe,
+  avanceDuTrait,
   capEnCombat,
   fermeturesDeLaFenetre,
   combattantEnVue,
@@ -106,6 +107,8 @@ import {
   marcheEnVue,
   siteEnVue,
   catalogueDu,
+  chancesDeLaLigne,
+  ligneDeLApercu,
   estDetention,
   libreAuTerme,
   fromBrass,
@@ -159,6 +162,7 @@ import {
   tenantDeLaMarque,
   type Catalogue,
   marquesDuCombattant,
+  sourcesDesSoinsTenus,
   type MarqueDEtat,
   isOutOfAction,
   isVehicle,
@@ -222,6 +226,7 @@ import {
   apercuDuHeros,
   creationDuSiege,
   fabriqueLocale,
+  creatureMontree,
   type RaisonDuRefus,
   lanceurDeLaCorde,
   presencesRevelees,
@@ -371,6 +376,8 @@ export interface CombattantProjete {
   uniteDElan: UniteDElan;
   /** Sa case et sa couche (`Combatant.pos`, `z` absent : 0) ; `null` sans position. */
   pos: [x: number, y: number, z: number] | null;
+  /** Ce dont sa figure se montre en avant de sa case, en cases (`avanceDuTrait`) ; `null` : elle s'y tient. */
+  avance: [dx: number, dy: number] | null;
   /** Distance de l'actif en vue, en cases (`distanceDeCombat`) ; `null` sans position ou sans actif en vue. */
   distance: number | null;
   /** Engagé avec l'actif en vue (`engagedWith`). */
@@ -762,11 +769,16 @@ const pretireDuCatalogue = (cat: Catalogue, id: string): Combatant | undefined =
   return d && pretiresRetenus(d, [cat], () => heroDuPretire(d, fabriqueLocale(ID_D_APERCU), cat));
 };
 
+/** L'id sous lequel un écran montre la créature `ref` du catalogue, hors de toute partie. */
+const CREATURE_MONTREE = 'creature/';
+export const idDeCreatureMontree = (ref: string): string => `${CREATURE_MONTREE}${ref}`;
+
 /** Le combattant `id` qu'une zone de l'écran peut montrer : un porteur de la partie (`porteurParId`), un candidat
  *  (`candidatsOfferts`) compris, sinon un PNJ de la scène en vue (`pnjDeSceneEnVue`) ou un porte-parole du lieu (`porteParoleAuLieu`), sinon, à l'id de son aperçu
  *  (`ID_D_APERCU`), le héros que crée le siège, sa carrière choisie (`apercuDuHeros`), sinon qui s'offre au départ en préparation
- *  (`candidatsDuDepart`), sinon un pré-tiré du catalogue de la partie (`pretireDuCatalogue`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
+ *  (`candidatsDuDepart`), sinon un pré-tiré du catalogue de la partie (`pretireDuCatalogue`) ou une de ses créatures (`idDeCreatureMontree`). MyEdO/game#5236, MyEdO/game#6916, MyEdO/game#7160 */
 export const combattantDeLEcran = (etat: EtatPourLaProjection, id: string): Combatant | undefined => {
+  if (id.startsWith(CREATURE_MONTREE)) return creatureMontree(id.slice(CREATURE_MONTREE.length), id, catalogueDu(etat));
   const brouillon = id === ID_D_APERCU ? creationDuSiege(etat)?.brouillon : undefined;
   return porteurParId(etat, id) ?? pnjDeSceneEnVue(etat, id) ?? porteParoleAuLieu({ ...etat, catalogue: catalogueDu(etat) }).find((p) => p.heros.id === id)?.heros ?? (brouillon?.careerId ? apercuDuHeros(brouillon) : undefined)
     ?? candidatsDuDepart({ ...etat, catalogue: catalogueDu(etat) }).find((c) => c.id === id)?.heros
@@ -794,7 +806,7 @@ export function teteDessineePortee(portee: PorteeDeComposition | null | undefine
   const { coiffures, ...silhouette } = silhouetteDeLaRace(tete.cle);
   const deLaRace = coiffures[portee.sex]?.id;
   const portees = portee.portees.flatMap(({ cle }) => (cle.champ === 'coiffure' ? [cle.id] : []));
-  return { ...dessinDeLaTete(tete.cle), ...silhouette, coiffures: [...new Set([...(deLaRace ? [deLaRace] : []), ...portees])].map((id) => dessinDeLaCoiffure({ id })) };
+  return { ...dessinDeLaTete(tete.cle, undefined, portee.sex), ...silhouette, coiffures: [...new Set([...(deLaRace ? [deLaRace] : []), ...portees])].map((id) => dessinDeLaCoiffure({ id })) };
 }
 
 /** Les pièces que porte la portée `portee` sur son pion, chacune dessinée (`dessinDeLaPiece`), dans l'ordre de la
@@ -810,9 +822,16 @@ export function piecesDessineesPortees(portee: PorteeDeComposition | null | unde
   return [...pieces, ...deRace].map(({ cle }) => dessinDeLaPiece(cle));
 }
 
-/** Les données d’apparence d’un combattant pour les hôtes, son camp courant (`campOf`) compris, sous le catalogue `cat`, ses armes au poing (`auPoing`) ou rangées. */
-export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus(), auPoing = true): Pick<CombattantProjete, 'portee' | 'forme'> {
-  return { portee: porteeDuCombattant(c, cat, auPoing), forme: formeDuCombattant(c, cat) };
+/** Les données d’apparence d’un combattant pour les hôtes, qui il est (`id`) compris, sous le catalogue `cat`, ses armes au poing (`auPoing`) ou rangées. */
+export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus(), auPoing = true): Pick<CombattantProjete, 'id' | 'portee' | 'forme'> {
+  return { id: c.id, portee: porteeDuCombattant(c, cat, auPoing), forme: formeDuCombattant(c, cat) };
+}
+
+/** L'apparence de `c` dans l'état `etat` (`apparenceDuCombattant`) et, d'un véhicule, son dessin entier à son cap (`capEnCombat`). */
+export function apparenceEnVue(etat: Parameters<typeof capEnCombat>[0] & { battle?: unknown }, c: Combatant): Pick<CombattantProjete, 'id' | 'portee' | 'forme' | 'vue'> {
+  const cat = catalogueDu(etat);
+  const vehicule = vehiculeDuCombattant(c, capEnCombat(etat, c.id), cat);
+  return { ...apparenceDuCombattant(c, cat, !!etat.battle), vue: vehicule && vueDuVehicule(vehicule, cat) };
 }
 
 /** Le camp courant du combattant `c` (`campOf`) par les yeux de qui la bataille se voit (`campDuGroupe`) : `heros` s'il en est. MyEdO/game#6358 */
@@ -827,17 +846,16 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
   const cat = catalogueDu(etat);
   const d = actif ? distanceDeCombat(etat.scene, actif, c, cat) : Infinity;
   const corps = etat.battle ? garanti(actorIn(etat, c.id), c.id, 'corps du combattant projeté') : c;
-  const vehicule = vehiculeDuCombattant(c, capEnCombat(etat, c.id), cat);
   const reserve = jaugesTenues(corps, cat).find((j) => j.surete);
   const surete = reserve && sureteDe(corps, reserve, cat);
   return {
-    id: c.id,
     nom,
     camp: campEnVue(etat, c),
     pb: [corps.wounds.current, corps.wounds.max],
     avantage: elanDe(c),
     uniteDElan: uniteDElan(cat),
     pos: c.pos ? [c.pos.x, c.pos.y, c.pos.z ?? 0] : null,
+    avance: avanceDuTrait(etat, c),
     distance: Number.isFinite(d) ? d : null,
     engage: !!actif && c.id !== actif.id && isEngagedWith(actif, c),
     etats: corps.conditions.map((e) => ({ id: e.id, valeur: e.value })),
@@ -847,9 +865,8 @@ function combattant(etat: EtatPourLaProjection, c: Combatant, actif: Combatant |
     horsDAction: isOutOfAction(c, cat) || isOutOfAction(corps, cat),
     sorti: !!c.outOfRencontre && !corps.dead,
     inapercu: formeInapercue(etat, c),
-    ...apparenceDuCombattant(corps, cat, !!etat.battle),
-    vehicule,
-    vue: vehicule && vueDuVehicule(vehicule, cat),
+    ...apparenceEnVue(etat, corps),
+    vehicule: vehiculeDuCombattant(c, capEnCombat(etat, c.id), cat),
     ...(surete && { reserve: { id: reserve.id, libelle: reserve.label, score: etatDeLaJauge(corps.jauges, reserve).score, surete: [surete.min, surete.max] as [number, number] } }),
     empreinte: footprintN(c, cat),
     ...(etat.scene?.deplacement === 'libre' && { rayonM: rayonDuCorps(c, sceneMetresPerTile(etat.scene), cat) }),
@@ -1199,7 +1216,7 @@ function terrainConnu(scene: Scene, retire: Uint8Array, leves: ReadonlySet<strin
 
 /** Par id de chacun de `combattants`, ses marques durables (`marquesDuCombattant`). */
 export const marquesEnVue = (etat: Jeu, combattants: readonly Pick<CombattantProjete, 'id'>[], catalogue?: Catalogue): Record<string, MarqueDEtat[]> =>
-  Object.fromEntries(combattants.map((c) => [c.id, marquesDuCombattant(garanti(porteurParId(etat, c.id), c.id, 'porteur des marques'), etat.battle, (id) => porteurParId(etat, id), catalogue)]));
+  Object.fromEntries(combattants.map((c) => [c.id, marquesDuCombattant(garanti(porteurParId(etat, c.id), c.id, 'porteur des marques'), etat.battle, (id) => porteurParId(etat, id), catalogue, sourcesDesSoinsTenus(etat, c.id))]));
 
 /** L'ordre du tour (`battle.order`) réduit aux combattants en vue (`porteurEnVue`). */
 export const ordreEnVue = (etat: Jeu): string[] => (etat.battle?.order ?? []).filter((id) => porteurEnVue(etat, id));
@@ -1344,7 +1361,7 @@ export function motsDuCombattant(etat: EtatPourLaProjection, id: string, vise: b
   return [
     nom,
     ...(c.wounds.max > 0 ? [`${t('ecran.jauge.blessures')} ${t('ecran.jauge', { courant: Math.max(0, c.wounds.current), max: c.wounds.max })}`] : []),
-    ...(attaque?.inRange && !attaque.blocked ? [t('ecran.combat.toucher', { cible: attaque.target }), `${t('ecran.degats')} ${avecSigne(attaque.dmg)}`] : []),
+    ...(attaque?.inRange && !attaque.blocked ? [t('ecran.combat.toucher', { chances: chancesDeLaLigne(ligneDeLApercu(attaque, catalogueDu(etat)), catalogueDu(etat))! }), `${t('ecran.degats')} ${avecSigne(attaque.dmg)}`] : []),
   ].join(t('ecran.separateur'));
 }
 

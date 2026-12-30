@@ -9,7 +9,7 @@ import { litLArgumentDeLInstance } from '../../../../engine/flowCore';
 import { contreSchema } from '../../grammaire/reference';
 import { enumNomme, polariteSchema, rechargeSchema } from '../../grammaire/valeurs/enums';
 import { pointageDeLArmeSchema, sangleDeBouclierSchema } from '../../grammaire/valeurs/combat';
-import { coucheDArmureSchema } from '../../grammaire/valeurs/armure';
+import { coucheDArmureSchema, metalOuGemmeSchema } from '../../grammaire/valeurs/armure';
 import { specsSourceSchema } from '../../grammaire/valeurs/sources';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { listeSansCle } from '../../grammaire/liste-sans-cle';
@@ -71,7 +71,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sansPenaliteDePortee: z.boolean().optional(),
   /** DPG 25 l.64 ; DPG 27 l.58 ; ADE I 08 l.99 */
   incidentDeTir: enumNomme({ doublePair: 'un double pair', doubleZero: '00 seulement', chaqueTir: 'chaque tir, réussi ou non', auLoin: 'toute Maladresse au-delà de la Portée moyenne' }).optional(),
-  /** VDM 03 l.719 */
+  /** VDM 03 l.717 */
   incidentDeTirEvitable: difficultySchema.optional(),
   /** DPG 24 l.19 */
   explosionDeSalve: z.boolean().optional(),
@@ -191,8 +191,10 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   paIrreductibles: z.boolean().optional(),
   /** Attaques magiques, lues par `estMagique`. LRCC 21 l.19 ; LDB 85 l.134 */
   magic: z.boolean().optional(),
-  /** Objet magique, lu par `estQualiteMagique` ; ses attaques sont magiques. ADE II 04 l.214 ; VDM 12 l.788 */
+  /** Objet magique, lu par `estQualiteMagique` ; ses attaques sont magiques. ADE II 04 l.214 ; VDM 12 l.786 */
   objetMagique: z.boolean().optional(),
+  /** ISS 10 l.55 ; DPG 34 l.289 */
+  alliage: metalOuGemmeSchema.optional(),
   /** DPG 33 l.31, 34 l.119 */
   matiereSeule: z.literal(true).optional(),
   /** LDB 60 l.26 ; LDB 60 l.30 */
@@ -279,6 +281,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   paIrreductibles: { label: 'PA irréductibles', hint: 'Ni un Talent ni un Atout de l’attaquant ne réduisent les PA de la pièce ; ce qui ignore toute l’armure les ignore' },
   magic: { label: 'Attaques magiques' },
   objetMagique: { label: 'Objet magique' },
+  alliage: { label: 'Alliage', hint: 'La matière que nomme le Sort qui sent le métal ; sans elle, l’objet de métal est d’acier' },
   matiereSeule: { label: 'Matière, non enchantement', hint: 'L’objet que sa seule matière rend magique reçoit encore une rune naine' },
   repetable: { label: 'Peut être pris plusieurs fois' },
   cibleRenommable: { label: 'Cible parmi les Rancunes de sang', hint: 'Choisie par le graveur, elle se renomme en fin d’aventure' },
@@ -313,7 +316,7 @@ const doc = document(
     indice: nommerChamps(z.strictObject({ label: z.string(), unite: z.string().optional() }), { label: { label: 'Libellé' }, unite: { label: 'Unité' } }).optional(),
     /** ADE II 04 l.118-133, l.159, l.167 */
     specsSource: specsSourceSchema.optional(),
-    /** LDB 60 l.24 ; LDB 60 l.52 — marqueur de la sous-liste lue par `defs/apparence/apparences.ts`. */
+    /** LDB 60 l.24 ; LDB 60 l.52 ; ADE II 04 l.49, l.159-160 — lu par `defs/apparence/apparences.ts` et `estEvidente`. */
     aspect: z.literal(true).optional(),
     /** Les genres d'artefact qui peuvent recevoir la capacité magique. ADE II 04 l.25-36 */
     artefacts: refs('artefact', { min: 1 }).optional(),
@@ -348,7 +351,7 @@ const doc = document(
     foundry: { label: 'Clé Foundry', hint: 'Clé que lui donne le système « wfrp4e » de Foundry VTT ; vide : il ne le connaît pas' },
     subType: { label: 'Sous-type', hint: 'Arme, armure, objet, ou Particularité, Malédiction et histoire d’un artefact, ou boisson' },
     ...LIBELLES_DES_DONS,
-    selonLObjet: { label: 'Selon l’objet', inverseCodex: { type: 'quality', detail: 'Selon l’objet' }, hint: 'Ce que la Qualité ajoute ou retire à un objet de ce type, de ces Groupes ou de ce nombre d’exemplaires' },
+    selonLObjet: { label: 'Selon l’objet', inverseCodex: { type: 'quality', detail: 'Selon l’objet', operations: { grantTalent: 'talent' } }, hint: 'Ce que la Qualité ajoute ou retire à un objet de ce type, de ces Groupes ou de ce nombre d’exemplaires' },
     capabilities: { label: 'Capacités mécaniques (liste fermée)' },
     contre: { label: 'Contre un Groupe', hint: 'Atouts et Dégâts de l’arme quand sa cible appartient à l’un des Groupes visés' },
     indice: {
@@ -356,7 +359,7 @@ const doc = document(
       hint: 'Descripteur : la Qualité est notée (valeur sur l’instance), avec son libellé affiché',
     },
     specsSource: { label: 'Registre de spécialisations', hint: 'Catalogue partagé (Groupes, Cultes, astres…) d’où provient l’argument de la Qualité' },
-    aspect: { label: 'Qualité d’aspect', hint: 'La Qualité se voit sur l’objet : une apparence peut naître d’elle' },
+    aspect: { label: 'Qualité d’aspect', hint: 'La Qualité se remarque sur l’objet, même non identifié ; une apparence peut naître d’elle' },
     artefacts: { label: 'Genres d’artefact', inverseCodex: true, hint: 'Les genres d’artefact qui peuvent recevoir cette capacité magique' },
     groupesExclus: { label: 'Groupes exclus', hint: 'Un objet de ces Groupes ne peut pas recevoir la Qualité' },
     exclut: { label: 'Qualités exclues', hint: 'Un objet qui en a une ne peut pas recevoir la Qualité' },

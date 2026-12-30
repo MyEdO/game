@@ -86,11 +86,11 @@ export function cibleDeMeleeOuverte(a: Combatant, cible: Combatant, roster: read
 /** `a` est-il détourné de `cible` : aucune attaque de sa part ne la vise, tant que l'effet dure et que tient, dans `roster`,
  *  l'adversaire sur qui il s'est reporté (`ActiveEffect.detournement`). Prédicat UNIQUE de l'interdit, joueur comme IA.
  *  Un invoqué à `ciblesDistinctes` l'est de celle qu'un autre de son Sort a attaquée ce Round. `manoeuvre` : celle qu'il jouerait, un
- *  détournement qui n'en nomme qu'une laissant les autres. LDB 09 l.219 ; RM 48 l.257-259 ; VDM 10 l.400 ; ZI 13 l.664 */
+ *  détournement qui n'en nomme qu'une laissant les autres. LDB 09 l.219 ; RM 48 l.257-259 ; VDM 10 l.399 ; ZI 13 l.662 */
 export function detourneDe(a: Combatant, cible: Combatant, roster: readonly Combatant[], cat: Catalogue = catalogueDuProcessus(), manoeuvre?: string): boolean {
   const s = a.summon;
   if (s?.ciblesDistinctes && roster.some((c) => c.id !== a.id && c.summon?.byId === s.byId && c.summon.spellId === s.spellId && c.attackedThisRound?.includes(cible.id))) return true;
-  return effetsAgissants(a).some(({ detournement: d }) => d?.de === cible.id && !d.averti && (d.manoeuvre === undefined || d.manoeuvre === manoeuvre)
+  return effetsAgissants(a).some(({ detournement: d }) => d?.de === cible.id && !d.averti && !d.permises && (d.manoeuvre === undefined || d.manoeuvre === manoeuvre)
     && (d.vers === undefined || roster.some((c) => c.id === d.vers && !isOutOfAction(c, cat))));
 }
 
@@ -137,7 +137,10 @@ export function setEngaged(a: Combatant, b: Combatant): void {
  *  `meleeThisRound` par `decayEngagement`. Une créature détournée jusqu'à la chute de sa nouvelle cible l'y fixe (`detournement.vers`). Lue par `agressifEnvers` (LDB 85 l.383). */
 export function markAttacked(a: Combatant, b: Combatant): void {
   a.attackedThisRound ??= [];
-  if (a.id !== b.id && !a.attackedThisRound.includes(b.id)) a.attackedThisRound.push(b.id);
+  const premiere = a.id !== b.id && !a.attackedThisRound.includes(b.id);
+  if (premiere) a.attackedThisRound.push(b.id);
+  for (const { detournement } of a.activeEffects ?? [])
+    if (premiere && detournement?.de === b.id && detournement.permises) detournement.permises -= 1; // ADE3 34 l.37
   for (const { detournement, passive } of a.activeEffects ?? [])
     if (detournement && passive?.some((o) => o.op === 'detourneDeLAuteur' && o.jusquALaChute)) detournement.vers ??= b.id; // RM 48 l.257
 }

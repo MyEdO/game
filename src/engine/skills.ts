@@ -68,7 +68,7 @@ import {
   type ActorView,
 } from './flowCore';
 import { valeurSansTirage } from './formule';
-import { REGLE_DU_STATUT, type CodexTarget } from './ruleRefs';
+import { REGLE_DU_STATUT, type CibleEnVue } from './ruleRefs';
 import { ligneDeRegle, premiereLigne, rangeesDeRegle, refDeRegle } from './reglesChiffrees';
 import { coteDesStatuts, ecartDeStatuts, statutPourLInterlocuteur, type IssueDeReaction } from './social';
 import { castingKindOf, introduitAupres } from './combatFeatures/dispatch';
@@ -148,8 +148,8 @@ export function reussiteDOfficeDe(c: Combatant, sujet: SujetDuJet, cat: Catalogu
 
 /** Le contexte où se juge la portée d'un État ou d'un effet sur le Test `sujet` de `c`, hors combat : lu par la valeur, ses
  *  composantes et ce que le combat en retire (`testStatePenalty`). LDB 16 l.13, l.105 ; DSLF 060 l.49 */
-export const contexteDesEtats = (c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined, cat: Catalogue): Omit<EtatTestCtx, 'skill'> =>
-  ({ ...porteeDuSujet(sujet), sense, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) });
+export const contexteDesEtats = (c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined, cat: Catalogue): EtatTestCtx =>
+  ({ ...porteeDuSujet(sujet), skill: sujet.skill, sense, characteristic: effectiveSkillCharKey(c, sujet, undefined, cat) });
 
 /** Le contexte où se jugent les modificateurs de la Caractéristique testée : celui des États, et si le Test est de déplacement. */
 const contexteDuNiveau = (c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined, cat: Catalogue) =>
@@ -217,7 +217,7 @@ export function testValue(
   // Caractéristique : POINT UNIQUE partagé avec castingValue (carac d'instance data-driven + carac alternative).
   const contexte = contexteDuNiveau(c, sujet, sense, cat);
   const niveau = niveauAuTest(c, sujetEmploye(c, sujet, cat), contexte, cat);
-  const states = testStatePenalty(c, skill, contexte, cat);
+  const states = testStatePenalty(c, ref, contexte, cat);
   // La Compétence nommée (`skillModSum` : séquelle, mutation, port d'armure, objet, effet posé). Les mods de Test
   // char-qualifiés (`passiveTestMod` : mutation Visage inversé −20 Soc, objet Laid −Soc) vivent dans le niveau (`niveauAuTest`).
   // Mods de Test char-QUALIFIÉS d'effets ACTIFS (op `testMod{characteristic}` exécutée — Mystracine « +10 aux
@@ -230,11 +230,11 @@ export function testValue(
 
 /** Le contexte où se juge la Condition d'un modificateur de Test : le testeur `c`, l'interlocuteur du Test (`vsGroups`,
  *  `vsStatus`) et le monde du Test. LDB 08 l.57-83 */
-export function contexteDuTesteur(c: Combatant, sujet: Pick<EtatTestCtx, 'vsGroups' | 'vsStatus' | 'monde' | 'autrePartie'>, cat: Catalogue, statut?: ActorView['statut']): ConditionCtx {
+export function contexteDuTesteur(c: Combatant, sujet: Pick<EtatTestCtx, 'vsGroups' | 'vsStatus' | 'monde' | 'autrePartie' | 'activite'>, cat: Catalogue, statut?: ActorView['statut']): ConditionCtx {
   const vue = garanti(buildActorView(c, cat), c.id, 'vue du testeur');
   if (statut && vue.statut) vue.statut = statut;
   return {
-    flags: {}, gameTime: 0, target: vue, caster: vue, party: [c], monde: sujet.monde,
+    flags: {}, gameTime: 0, target: vue, caster: vue, party: [c], monde: sujet.monde, activiteDuTest: sujet.activite,
     interlocuteur: { ...(sujet.autrePartie !== undefined ? { id: sujet.autrePartie } : {}), groups: sujet.vsGroups ?? [], statut: sujet.vsStatus, ...(statut ? { prete: statut } : {}) },
   };
 }
@@ -251,7 +251,7 @@ function modificateursDeSituation(c: Combatant, sujet: SujetContextualise, cat: 
 }
 
 /** La fiche d'une formule qui lit un réglage : la règle optionnelle qu'elle nomme. */
-function regleDuModificateur(mod: FormuleSansTirage): CodexTarget | undefined {
+function regleDuModificateur(mod: FormuleSansTirage): CibleEnVue | undefined {
   return typeof mod === 'object' && 'rule' in mod ? { category: 'reglesOptionnelles', id: mod.rule } : undefined;
 }
 
@@ -306,7 +306,7 @@ export function testValueParts(
   const ck = effectiveSkillCharKey(c, employee?.teste ?? sujet, undefined, cat);
   const out: ModLine[] = [];
   const contexte = contexteDuNiveau(c, sujet, sense, cat);
-  out.push(...testStatePenaltyParts(c, skill, contexte, cat)); // LDB 16 l.13, l.105
+  out.push(...testStatePenaltyParts(c, ref, contexte, cat)); // LDB 16 l.13, l.105
   if (employee) out.push({
     ...passivePartLine(employee.passif, skillBaseValue(c, employee.teste, cat) - skillBaseValue(c, sujet, cat), cat),
     label: t('sk.aLaPlace', { competence: employee.teste.skill ? refLabel('skills', employee.teste.skill, undefined, cat) : CHAR_LABELS[employee.teste.characteristic] }),
@@ -363,7 +363,7 @@ export function skillBaseValue(
  *  intrinsèques + Encombrement/Traumatisme, SANS la pénalité d'État (réappliquée en version combat par
  *  l'appelant). Utilisée par les Tests de RÉCUPÉRATION d'États (Empoisonné… : −10 d'État compté une fois). */
 export function rawCombatTestBase(c: Combatant, sujet: SujetContextualise, sense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return testValue(c, sujet, sense, cat) - testStatePenalty(c, sujet.skill?.id, contexteDesEtats(c, sujet, sense, cat), cat);
+  return testValue(c, sujet, sense, cat) - testStatePenalty(c, sujet.skill, contexteDesEtats(c, sujet, sense, cat), cat);
 }
 
 /** Le personnage possède-t-il la compétence `skillId` (et, si `spec` fourni, cette spécialisation —
@@ -434,7 +434,7 @@ export function augmentationsDe(c: Combatant, ref: RefDesignee, cat: Catalogue):
 }
 
 /** Une op `testInterdit` portée par `c` lui ferme-t-elle les Tests de `skill` ? DPG 34 l.301 */
-const testInterdit = (c: Combatant, skill: NonNullable<SujetDuJet['skill']>, cat: Catalogue): boolean =>
+export const testInterdit = (c: Combatant, skill: NonNullable<SujetDuJet['skill']>, cat: Catalogue): boolean =>
   passiveMods(c, cat).some(({ op }) => op.op === 'testInterdit' && refCouvre(op.skill, skill));
 
 /** Qui peut TENTER un Test ACTIF — le mener, le soutenir, s'y porter candidat. LDB 09 l.30, LDB 16 l.113.
@@ -797,8 +797,6 @@ export interface OptionsDuGroupe {
   eligible?: (aidant: Combatant, jeteur: Combatant, sujet: SujetDuJet) => boolean;
   sansSoutien?: boolean;
   extraMod?: (c: Combatant) => number;
-  /** La valeur seule de l'imposé, d'une autre formule que `testValue` (`focalisationValue`) ; `extraMod` n'y entre pas. */
-  valeurEtrangere?: number;
   sense?: PairedSense;
   /** Le seul jeteur, que le geste ou la donnée impose (Test subi, LDB 16 l.74) : il n'a pas à pouvoir tenter. */
   impose?: Combatant;
@@ -818,12 +816,14 @@ export interface OptionsDuGroupe {
   sources?: (c: Combatant) => readonly LigneDeSource[];
 }
 
-/** Une voie d'un Test au choix : le Test, la Difficulté qui lui est propre pour chaque jeteur (sans elle, celle de tout le
+/** Une voie d'un Test au choix : le Test, la valeur qu'y a l'imposé d'une autre formule que `testValue` (`focalisationValue`,
+ *  l'arme visée), où `extraMod` n'entre pas, la Difficulté qui lui est propre pour chaque jeteur (sans elle, celle de tout le
  *  Test), les modificateurs qu'il pose sur la cible, ses lignes de DR pour chaque jeteur, et ses propres sources
  *  d'Avantage. CRB 040 l.5 ; CRB 032 l.114 ; HEPG 51 l.97-168 */
 export interface VoieDuTest {
   test: SujetDuJet;
-  difficulty?: (actor: Combatant) => Difficulty;
+  valeur?: number;
+  difficulty?: Difficulty | ((actor: Combatant) => Difficulty);
   surLaCible?: readonly ModLine[];
   surLeDR?: (actor: Combatant) => readonly LigneDeDR[];
   sources?: readonly LigneDeSource[];

@@ -36,6 +36,7 @@ import {
   retirerLesUnites,
   unitesDeLObjet,
   valeurDeLObjet,
+  enMetal,
 } from '../items/inventaire';
 import { mainLibrePour, prendreEnMain, recevoirEnMainLibre, recevoirLObjet } from '../items/reception';
 import { type ChoixDOp, estOpAChoix, resoudreLeChoixDOp } from '../opAChoix';
@@ -46,6 +47,7 @@ import {
   damageArmour,
   detruireLObjetVise,
   detruireLesPieces,
+  champsDeLaMatiere,
   enVersionMetallique,
   endommagerLEquipementPorte,
   objetsDissous,
@@ -82,6 +84,7 @@ import { formeParDefaut } from '../magic';
 import { armeAuProfilDeLaForme, equipConjuredWeapon, specDArmeInvoquee } from '../conjuredWeapons';
 import { sauvegardeImperdable, solideSaveThreshold } from '../weaponDamage';
 import { D10_AU_MOINS, seuilAtteint } from '../traits/dispatch';
+import { poseeSurLInconnu } from '../items/connaissance';
 
 type OpDeMarque = OpDe<'prixFeint' | 'horsDuMonde'>;
 const marquerLObjetEnJeu = (o: OpDeMarque, { target, ctx, cat, sujets, appliquer, objetsEnJeu }: ApplicationDOps) => {
@@ -163,7 +166,10 @@ export const OPS_DES_OBJETS = {
       if (o.cibleObjet) for (const objet of viderLesContenants(target, uids, !!ctx.onLacher && !!target.pos, cat)) ctx.onLacher?.(target, objet);
       return;
     }
-    const perdus = objetsPerdus(target, o, () => lecteurDe(rang, desDeclaresDe(o, target, ctx))('objet'), cat);
+    const tires = objetsPerdus(target, o, () => lecteurDe(rang, desDeclaresDe(o, target, ctx))('objet'), cat);
+    const abimes = o.enMetal ? tires.filter((i) => enMetal(i, cat)) : [];
+    for (const { uid } of abimes) sortie.push(...applyOps(target, [{ op: 'poserDesQualites', qualities: [garanti(o.enMetal, o.op, 'Défaut de l’objet en métal')] }], { ...ctx, objet: [isolerDuLot(target, uid, ctx.idNeuf, cat).uid] }));
+    const perdus = tires.filter((i) => !abimes.includes(i));
     if (perdus.length) retirerLesUnites(target, prisesEntieres(target, perdus), sortie, sourceDuLot(ctx), cat);
     else if (o.magiques) sortie.push(entreeSansObjet(target, { op: 'objetPerdu' }));
   },
@@ -182,7 +188,7 @@ export const OPS_DES_OBJETS = {
     const duree = entreeDe('etatsDObjet', o.etat.id, cat)?.passager ? durationFromCtx(ctx) : undefined;
     const jusquA = duree && minuteDeFin(duree, ctx);
     const nombre = o.count === undefined ? Infinity : Math.round(formuleDuCtx(o.count, sujets, ctx));
-    for (const objet of poserLEtatDeLObjet(target, uidsRetenus(o), { id: o.etat.id, ...(jusquA === undefined ? {} : { jusquA }) }, nombre, ctx.idNeuf, cat)) {
+    for (const objet of poserLEtatDeLObjet(target, uidsRetenus(o), { id: o.etat.id, ...(o.esprit ? { esprit: o.esprit.id } : {}), ...(jusquA === undefined ? {} : { jusquA }) }, nombre, ctx.idNeuf, cat)) {
       appliquer({ op: o.op, etat: o.etat }, jusquA === undefined ? undefined : { scale: 'clock', until: jusquA }, objetTenu(objet));
     }
   },
@@ -224,9 +230,9 @@ export const OPS_DES_OBJETS = {
       }
       const change = isolerDuLot(target, objet.uid, ctx.idNeuf, cat);
       if ('matiere' in en) {
-        const { matiere, subType, pa, qualities, enc } = change;
+        const origine = champsDeLaMatiere(change);
         const enchantId = ctx.idNeuf('it');
-        Object.assign(change, enVersionMetallique(change, ctx.resolveTrapping, cat), { enchants: [...(change.enchants ?? []), { id: enchantId, origine: { matiere, subType, pa, qualities, enc } }] });
+        Object.assign(change, enVersionMetallique(change, ctx.resolveTrapping, cat), { enchants: [...(change.enchants ?? []), { id: enchantId, origine }] });
         const duree = durationFromCtx(ctx);
         target.activeEffects = [...(target.activeEffects ?? []), { label: nomDeSource(ctx), bonus: 0, duration: duree, enchantRef: { itemUid: change.uid, enchantId } }];
         recomputeLoadout(target, cat);
@@ -256,7 +262,7 @@ export const OPS_DES_OBJETS = {
     }
     const sorte = munitionDesQualites(o, enJeu[0], ctx.resolveTrapping, cat);
     if (sorte && ctx.sansMunitions) return;
-    const munitions = sorte && { ...itemFromGive({ trappingId: sorte }, ctx.idNeuf, source, ctx.resolveTrapping, undefined, cat), qty: Math.max(1, Math.round(formuleDuCtx(o.enMunitions!.count, sujets, ctx))), ...(enJeu[0].identified === false ? { identified: false as const } : {}) };
+    const munitions = sorte && { ...itemFromGive({ trappingId: sorte, identified: enJeu[0].identified }, ctx.idNeuf, source, ctx.resolveTrapping, undefined, cat), qty: Math.max(1, Math.round(formuleDuCtx(o.enMunitions!.count, sujets, ctx))) };
     const nommees = o.qualities ?? [];
     const tirees = o.target ? ciblesTombees(tablesDuTirage(o), lecteurDe(rang, desDeclaresDe(o, target, ctx)), cat).map((arg) => ({ ...nommees[0], arg })) : nommees;
     const jusquA = o.jours === undefined ? ctx.defaultUntilTime : garanti(ctx.now, o.op, 'heure de jeu') + formuleDuCtx(o.jours, sujets, ctx) * MINUTES_PER_DAY;
@@ -265,7 +271,8 @@ export const OPS_DES_OBJETS = {
         const gravee = ctx.now !== undefined && entreeDe('qualities', q.id, cat)?.rune !== undefined;
         const instance: QualityInstance = Object.assign(qualityInstance(q), jusquA === undefined ? {} : { jusquA }, gravee ? { rune: { le: ctx.now, ...(o.defaut ? { defaut: o.defaut } : {}), ...ctx.gravure } } : {});
         if (qualiteSuperflue(objet, instance, cat)) return false;
-        objet.qualities = avecLaQualite(objet.qualities, instance, cat);
+        const inconnue = objet.identified === false && jusquA === undefined && !ctx.gravure;
+        objet.qualities = avecLaQualite(objet.qualities, inconnue ? poseeSurLInconnu(instance, cat) : instance, cat);
         return true;
       });
       if (!posees.length) continue;
@@ -296,12 +303,12 @@ export const OPS_DES_OBJETS = {
     const bourse = bourseBrass(target);
     if (bourse > 0) { setBourseBrass(target, 0, ctx.idNeuf, cat); emettre(target, faitDArgent(target, -bourse)); }
     retirerLesUnites(target, prisesEntieres(target, objets), sortie, sourceDuLot(ctx), cat);
-    // LDB 40 l.81
+    // LDB 40 l.78
     if (retenus.length) {
       applyActiveEffect(target, { label: nomDeSource(ctx), bonus: 0, duration: { scale: 'penitences', left: retenus.length }, objetsRetenus: retenus, ...(source ? { source } : {}) }, sortie, cat);
     }
   },
-  // LDB 40 l.88
+  // LDB 40 l.85
   augmentationsPerdues: (o, { target, appliquer }) => {
     for (const s of target.skills) if (s.id === o.skill.id) s.advances = 0;
     appliquer(o);
@@ -374,7 +381,7 @@ export const OPS_DES_OBJETS = {
     appliquer(posee, duree, objetTenu(item));
   },
   removeShipPoste: (o, { target, ctx, cat, emettre, lecteurDe }, rang) => {
-    // MDG 13 l.765 ; la coque (`target`) porte les postes, l'équipage vient de `ctx.crew`.
+    // MDG 13 l.763 ; la coque (`target`) porte les postes, l'équipage vient de `ctx.crew`.
     const candidats = postesDeLaFamille(target, o.familles, cat);
     if (candidats.length) {
       const lost = candidats[candidats.length > 1 ? lecteurDe(rang, desDeclaresDe(o, target, ctx))('poste') - 1 : 0];
@@ -425,20 +432,21 @@ export const OPS_DES_OBJETS = {
     let unites = 0;
     for (let i = 0; i < (o.aLUnite ? 1 : n); i++) {
       const objet = ecrireLeGrimoire(itemFromGive(
-        { ...o, trappingId: o.objet?.id, spec, price }, ctx.idNeuf, source, ctx.resolveTrapping, { ...contexteDeNaissanceDObjet(target, cat), trajet: ctx.trajet }, cat,
+        { ...o, trappingId: o.objet?.id, spec, price, identified: ctx.nonIdentifie ? false : o.identified }, ctx.idNeuf, source, ctx.resolveTrapping, { ...contexteDeNaissanceDObjet(target, cat), trajet: ctx.trajet }, cat,
       ), tombe, cat);
       if (o.aLUnite) objet.qty = n;
-      if (o.identified === false || ctx.nonIdentifie) objet.identified = false; // ADE II 04 l.41
       if (o.replique) objet.replique = true;
-      if (o.provenance) objet.provenance = garanti(ctx.victime, o.op, 'celui de qui vient l’objet (`OpsCtx.victime`)').id; // EDOC 13 l.493
+      if (o.provenance === 'nature') objet.sauvage = true;
+      else if (o.provenance) objet.provenance = garanti(ctx.victime, o.op, 'celui de qui vient l’objet (`OpsCtx.victime`)').id; // EDOC 13 l.493
       const recu = recevoirLObjet(target, objet, cat).uid;
       if (o.jusquAuTerme) reprendreAuTerme(target, { op: 'objetPerdu', tirage: 'designe', objet: recu }, ctx);
       a.lot = [...a.lot, recu];
       mettreEnJeu(a.lot);
       unites += unitesDeLObjet(objet);
     }
-    const nom = dataLabel(giveTrappingLabel(o, ctx.resolveTrapping, cat));
-    emettre(target, faitDePossession(target, o.objet ? { trapping: o.objet.id, nom } : { custom: nom }, unites));
+    const inconnu = ctx.nonIdentifie || o.identified === false;
+    const nom = dataLabel(giveTrappingLabel(inconnu ? { ...o, identified: false } : o, ctx.resolveTrapping, cat));
+    emettre(target, faitDePossession(target, o.objet && !(inconnu && entreeDe('trappings', o.objet.id, cat)?.artefact) ? { trapping: o.objet.id, nom } : { custom: nom }, unites));
   },
   money: (o, { target, ctx, cat, sujets, emettre }) => {
     if (o.groupe) return;
@@ -488,7 +496,7 @@ export const OPS_DES_OBJETS = {
       appliquer(appliquee, ...tenir(weaponItem(specDArmeInvoquee(resoudreTrapping, o, flat, appliquee.range, source, forme, uid, cat))));
     }
   },
-  // ZI 13 l.408
+  // ZI 13 l.406
   piecesMaintenues: (o, { target, ctx, cat, appliquer }) => {
     const enc = maintenirLesPieces(target, o.enc, ctx.idNeuf, cat);
     if (enc) appliquer({ ...o, enc });
@@ -545,7 +553,7 @@ export const OPS_DES_OBJETS = {
       ? (target.weapons ?? []).find((w) => estUneVraieArme(w) && w.derivedFromItem == null && w.uid === visee.uid)
       : armeDeLaMain(target, mainDuBras(o.localisation ?? ctx.location) ?? (declares.length ? MAINS[lecteurDe(rang, declares)('main') - 1] : 'main'));
     if (tenue && fixeeALaMain(target, tenue, resoudreTrapping)) {
-      // ADE II 02 l.738.
+      // ADE II 02 l.735.
       sortie.push(entreeSansObjet(target, { op: 'disarm', fixee: objetTenu(tenue) }));
     } else if (!tenue) {
       sortie.push(entreeSansObjet(target, { op: 'disarm' }));

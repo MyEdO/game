@@ -10,6 +10,9 @@ import { findTableEntryIndex, tableOuverte } from './tables';
 
 type ShipSize = EntreeDuDataset<'shipHullSizes'>['size'];
 
+/** Un pied, en mètres. */
+export const METRES_PAR_PIED = 0.3048;
+
 /** Ce qui dit la voie d'une coque : son véhicule et la voie qu'elle suit. */
 export type CoqueEnVoie = Pick<CombatantEnVoie, 'creatureId' | 'voie' | 'altitude'>;
 /** Ce qu'un trajet dit de sa voie : celle de la coque qu'il mène (`CombatantEnVoie.voie`). */
@@ -25,7 +28,7 @@ export const excesDeProfondeur = ({ creatureId, altitude = 0 }: Pick<Combatant, 
   Math.max(0, -altitude - (entreeDe('vehicles', creatureId, cat)?.profondeurSure ?? Infinity));
 
 /** La voie en vigueur d'une coque : sous la surface, celle où elle plonge ; sinon celle du trajet, sinon la sienne, sinon la première de son véhicule.
- *  MSRC 07 l.48-58, l.172-178 ; MDG 13 l.9, l.568-582 ; DPG 30 l.115 */
+ *  MSRC 07 l.48-58, l.172-178 ; MDG 13 l.9, l.566-580 ; DPG 30 l.115 */
 export function voieEnVigueur(
   coque: CoqueEnVoie, trajet: TrajetEnVoie | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): string | undefined {
@@ -60,7 +63,7 @@ export const voieSansVehicule = (cat: Catalogue = catalogueDuProcessus()): Entre
 export const ligneDeSurcharge = (surcharge: CargoOverload, ref: LigneDeDR['ref']): LigneDeDR[] =>
   (surcharge.drDeManoeuvre !== 0 ? [{ label: surcharge.label, dr: surcharge.drDeManoeuvre, famille: 'circonstance', ref }] : []);
 
-/** EDOC 07 l.332-334 ; MDG 13 l.568-582 */
+/** EDOC 07 l.332-334 ; MDG 13 l.566-580 */
 export function isVehicle(c: Pick<Combatant, 'bodyShape'>): boolean {
   return c.bodyShape === 'vehicule';
 }
@@ -95,6 +98,12 @@ export function estNavire(c: Pick<Combatant, 'bodyShape' | 'creatureId'>, cat: C
   return profilNavalDe(c, cat) !== undefined;
 }
 
+/** Les mâts du navire `c` : ceux de sa fiche (`ship.mats`), sinon les décors `mat` de son plan. HEPG 11 l.58 ; HEPG 46 l.149 ; TOS 23 l.9-21 */
+export function matsDuNavire(c: Pick<Combatant, 'bodyShape' | 'creatureId'>, cat: Catalogue): number {
+  const v = isVehicle(c) ? entreeDe('vehicles', c.creatureId, cat) : undefined;
+  return v?.ship?.mats ?? v?.amenagement?.decors?.filter((d) => d.kind === 'prop' && !!entreeDe('props', d.decor?.id, cat)?.mat).length ?? 0;
+}
+
 /** Rang des Tailles de bateau. MDG 12 l.124-131 */
 export const SHIP_SIZE_ORDER: Record<ShipSize, number> = {
   minuscule: 0, 'tres-petite': 1, petite: 2, moyenne: 3, grande: 4, enorme: 5, monstrueuse: 6,
@@ -118,7 +127,7 @@ export function shipSizeOfLength(longueurM: number, cat: Catalogue = catalogueDu
   return lookup[i].size;
 }
 
-/** Les postes de la première des `familles` que porte la coque, dans l'ordre du repli. MDG 13 l.763, l.765 */
+/** Les postes de la première des `familles` que porte la coque, dans l'ordre du repli. MDG 13 l.761, l.763 */
 export function postesDeLaFamille(
   hull: Pick<Combatant, 'postes'>, familles: readonly FamilleDEngin[], cat: Catalogue = catalogueDuProcessus(),
 ): NonNullable<Combatant['postes']> {

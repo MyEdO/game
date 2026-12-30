@@ -139,9 +139,10 @@ export const STRUCTURES_CIBLES = [
   { concept: "degats-arme", signature: "literal", date: "2026-10-13" },
   { concept: "de", signature: "n,sides", date: "2026-08-23" },
   { concept: "de", signature: "n,plus,sides", date: "2026-08-23" },
+  { concept: "de", signature: "n,relanceAuMax,sides", date: "2026-12-28" },
   { concept: "de", signature: "fois,n,plus,sides", date: "2026-11-04" },
   // #1463 L-de-1 : la COMPOSITION d'une `Formula` (`formulaSchema`, `grammaire/valeurs/formules.ts`) et le
-  // terme de Péché qui s'y ajoute (`sinPointsSchema`) — LDB 40 l.58/62/63/65/68/71/72/73/75/77.
+  // terme de Péché qui s'y ajoute (`sinPointsSchema`) — LDB 40 l.58/62/63/65/66/68/69/70/72/74.
   { concept: "formule", signature: "sum", date: "2026-09-01" },
   { concept: "formule", signature: "sinPoints", date: "2026-09-01" },
   { concept: "formule", signature: "minimum,of", date: "2026-09-18" },

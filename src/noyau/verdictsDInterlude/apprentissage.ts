@@ -1,3 +1,4 @@
+import { collecteDeLaFiche } from '../../engine/fichesFigees';
 import { positionDuGroupe, estDetenu } from '../compagnies';
 import { refusDeLaMarque } from '../marques';
 import { cleDeProgression } from '../../engine/modeleDeProgression';
@@ -89,7 +90,7 @@ export function refusDApprentissage(s: EtatDInterlude, heroId: string, activiteI
 /** L'option d'Entraînement (`entrainementOptions`) de clé `cle` (`cleDEntrainement`), ou `undefined` : hors carrière
  *  seulement. */
 export function optionDEntrainement(h: Combatant, cle: IdDEntrainement, cat: Catalogue = catalogueDuProcessus()): EntrainementOption | undefined {
-  return entrainementOptions(h, cat).find((o) => cleDEntrainement(o) === cle);
+  return collecteDeLaFiche(h, 'entrainement', cat, () => entrainementOptions(h, cat)).find((o) => cleDEntrainement(o) === cle);
 }
 
 /** Refus de l'Activité `def` qui exige l'expert (`ActivityDef.expert`, `pourAvancee` pour une Compétence `avancee`) au
@@ -160,5 +161,5 @@ export function refusDOuvertureDActivite(s: EtatDInterlude, heroId: string, def:
   const cible = refusDeCibleDActivite(s, h, def, opts, choisie);
   if (cible || def.flow) return cible ?? refusDeReussiteSansObjet(h, def, opts);
   const preJet = preJetDActivite(s, heroId, def, opts);
-  return preJet || !activityRolls(def) ? (preJet?.refus ? preJet.refus : refusDeReussiteSansObjet(h, def, opts)) : { motif: 'activiteSansVoie', activite: dataLabel(def.label) };
+  return preJet || !activityRolls(def) ? (preJet && 'refus' in preJet ? preJet.refus : refusDeReussiteSansObjet(h, def, opts)) : { motif: 'activiteSansVoie', activite: dataLabel(def.label) };
 }

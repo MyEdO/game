@@ -79,7 +79,8 @@ describe('le combat d’une rencontre, capacité commune (#5200)', () => {
     const o = lancer(1, [heros('h1', 95, ['epee-batarde'])], scene);
     onTestFinished(() => o.partie.fermer());
     const [un, deux] = o.partie.etat().battle!.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.label);
-    expect(deux).toBe(`${un} 2`);
+    const nom = un.replace(/ 1$/, '');
+    expect([un, deux]).toEqual([`${nom} 1`, `${nom} 2`]);
   });
 
   it('l’arène porte le parcours du PNJ de carrière (`carrieres`) sur son entité', () => {

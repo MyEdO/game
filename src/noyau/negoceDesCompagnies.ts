@@ -33,9 +33,9 @@ interface VenteAuLoin { vers: IdDeLieu; net: number }
  *  net pesé par la chance d'y trouver acheteur (`venteAttendue`) ; `undefined` : aucun ne couvre `cout`, ce que les lots coûtent encore, et la
  *  route. PUR. MSRC 13 l.146-156 */
 function meilleureVente(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, lots: readonly CargoLot[], depuis: IdDeLieu, lieux: readonly IdDeLieu[], frais: FraisDeRoute, cout = 0): VenteAuLoin | undefined {
-  const vue = vueDeLaCompagnie(s, id);
+  const vue = vueDeLaCompagnie(s, id), ctx = conditionCtxDe(vue);
   return lieux.flatMap((vers): (VenteAuLoin & { espere: number })[] => {
-    const ventes = lots.flatMap((l) => venteAttendue(vue, vers, l, s.catalogue) ?? []);
+    const ventes = lots.flatMap((l) => venteAttendue(vue, ctx, vers, l, s.catalogue) ?? []);
     const brut = ventes.reduce((n, v) => n + v.prix, 0) - cout;
     if (brut <= 0) return [];
     const route = vers === depuis ? 0 : frais(depuis, vers);
@@ -65,9 +65,10 @@ export function lieuxDuNegoce(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, d
   if (!porteur) return [];
   const bourse = toBrass(bourseDeLaCotisation(vueDeLaCompagnie(s, id)));
   const saison = currentSeason(s.gameTime, cat);
+  const ctx = conditionCtxDe(s);
   return lieux.filter((lieu) => {
     const place = placeById(s.worldMap!, lieu);
-    const marche = place && marcheDuLieu(place, conditionCtxDe(s));
+    const marche = place && marcheDuLieu(place, ctx);
     return marche?.produits.some((produit) => {
       const cargo = findCargoById(produit, cat);
       if (!cargo) return false;

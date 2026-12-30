@@ -57,7 +57,8 @@ import { pratiqueLActe } from '../acteDeSoin';
 import { refusDuLancer } from '../combat/incantation';
 import { openPortAt } from '../voyageEnMer/journee';
 import { setVesselHull } from '../voyageEnMer/coque';
-import { placeById, quaiDuGroupe, ecrireLaCarte } from '../worldMap';
+import { placeById, ecrireLaCarte } from '../worldMap';
+import { prendreLaMer } from '../navireDeCampagne';
 import { LIEU_NEUF, refDeLieuDe } from '../../data/schemas/grammaire/lieu';
 import { batir, developper, refusDeBatir, refusDeDevelopper } from '../developpement';
 import { mettreEnAttente } from '../opsDIntermede';
@@ -83,7 +84,6 @@ import { embarquerDesVivres, rationsDuVivre, retirerDuVivre } from '../../engine
 import { bourseOf } from '../../engine/bourse';
 import { toBrass, fromBrass } from '../../engine/money';
 import {
-  conditionCtxDe,
   totalDesBourses,
   membresDeLaCotisation,
   cotisationDeLaCompagnie,
@@ -98,7 +98,7 @@ import { placerLeCouple } from '../monde/spawn';
 import { refuserGeste } from '../refusVisible';
 import { flowFromEffects } from '../monde/flow';
 import type { FlowTest, ConditionCtx, ArretDeFlow, ResteDuFlow } from '../../engine/flowCore';
-import { flowEffects, evalCondition, executerFlow, repartitionHorsDuLancer, EMPTY_FLOW, optionDOffice, testFlow } from '../../engine/flowCore';
+import { evalCondition, executerFlow, repartitionHorsDuLancer, EMPTY_FLOW, optionDOffice, testFlow } from '../../engine/flowCore';
 import { hebergerLePnjGarde, removeEntity } from '../combatPlacement';
 import { engendrer, refusDEngendrer } from '../engendrer';
 import { denouerLesReponsesEchues, intriguer, refusDIntriguer } from '../intrigueFlow';
@@ -143,8 +143,9 @@ import type { RaisonDuRefus } from '../../engine/journal';
 import type { SignalDeSuite } from './marche';
 import { gearFromEffects, donnerLObjet } from './butin';
 import { confierLaSuite, jouerLesClotures, comptePorteursDeSuite } from './suites';
-import { jouerFlowEntier, soinRompu, MAIN_RENDUE } from './marche';
+import { jouerFlowEntier, MAIN_RENDUE } from './marche';
 import { eteindreLeFoyer } from './echeances';
+import { direLeSoinPerdu, soinRompu } from './soins';
 import { lierLaSuite, tirageDuDon, pousserUnDeDuMonde, ouvrirChute, ouvrirLesEcheances, jouerDesOps } from './ops';
 import type { EffectEnv } from './environnement';
 import { priantDeLaPetitePriere, soigneurDuSoinPayant } from './soinPayant';
@@ -267,7 +268,7 @@ export function harvestVictoryCreature(get: Get, set: SetFn, creatureId: string)
   const size = harvestSizeOf(c, cat);
   const [{ difficulty, ...conserver }, ...autrement] = testsDeConservation(c, cat);
   /** Les pièces prélevées au DR `dr` du jet, à conserver aussitôt si le groupe en a le matériel et le veut ; aucune quand la
-   *  quantité tombe à 0. ZI 13 l.316, l.393-395 */
+   *  quantité tombe à 0. ZI 13 l.314, l.391-393 */
   const pieces = (dr: number): Flow => {
     const { enc, total } = harvestYield(p, size, dr, 'conserve', cat);
     const lot = (recolte: 'fraiche' | 'conservee'): Flow =>
@@ -281,12 +282,12 @@ export function harvestVictoryCreature(get: Get, set: SetFn, creatureId: string)
       ],
     } : EMPTY_FLOW;
   };
-  /** L'échec, Degré par Degré, jusqu'à la quantité nulle : un cran de moins par DR sous 0. ZI 13 l.316 */
+  /** L'échec, Degré par Degré, jusqu'à la quantité nulle : un cran de moins par DR sous 0. ZI 13 l.314 */
   const parDegre = (dr: number): Flow => (harvestYield(p, size, dr, 'conserve', cat).enc === 0
     ? EMPTY_FLOW
     : { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: dr }, alors: pieces(dr), sinon: parDegre(dr - 1) });
   const titre = stepDetail(t('eff.recolte'), dataLabel(name));
-  // ZI 13 l.316
+  // ZI 13 l.314
   const [{ skill }, ...ou] = testsDeRecolte(c, cat);
   set({ pendingVictory: { ...pv, harvested: [...(pv.harvested ?? []), creatureId] } }); // grise le bouton
   jouerFlowEntier(runFlow(get, set, testFlow<Effect>(
@@ -340,8 +341,7 @@ export function jouerEffetsProgrammes(get: Get, set: SetFn, entrees: ScheduledEf
     const commune = s.participant === undefined;
     if (drapeaux.some(({ participant, flags }) => (commune || participant === s.participant) && s.cancelFlag && flags[s.cancelFlag])) continue;
     if (soinRompu(get(), s)) {
-      const [feuille] = s.flow ? flowEffects(s.flow) : [];
-      get().ecrireAuJournal(entreeDeConsequencePerdue({ libelle: dataLabel((feuille?.type === 'ops' && feuille.label) || t('eff.titreDEvenement')) }, 'repos'));
+      direLeSoinPerdu(get, s);
       continue;
     }
     // Reconstitution DIFFÉRÉE (Gardien éternel) : ré-invoque la créature programmée à la mort, près de sa
@@ -1308,19 +1308,16 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const jauges = jaugesNeuves('navire', env.get().gameTime, cat);
       const moral = jaugeDuMoral(cat);
       const uid = env.get().forgerUnId('navire');
-      env.set({
-        vessel: {
-          uid,
-          vehicleId: e.navire.id,
-          ...(e.label?.trim() ? { label: e.label.trim() } : {}), // #230 — nom d'instance (affichage)
-          jauges: e.morale == null ? jauges : { ...jauges, [moral.id]: { ...jauges[moral.id], score: e.morale } },
-          ...(e.hullMax != null ? { wounds: { current: e.hullCurrent ?? e.hullMax, max: e.hullMax } } : {}),
-          ...(e.saboteurDR != null ? { saboteurDR: e.saboteurDR } : {}),
-          ...(e.waterLitres != null ? { waterLitres: Math.max(0, e.waterLitres) } : {}),
-          ...(e.vivre && e.provisions != null ? { provisions: embarquerDesVivres([], e.vivre.id, e.provisions, env.get().gameTime) } : {}),
-          ...(e.crew && e.crew.length ? { crew: e.crew.filter((h) => h.role && h.count > 0) } : {}),
-          ...quaiDuGroupe(env.get(), { vehicleId: e.navire.id }, conditionCtxDe(env.get()), cat),
-        },
+      prendreLaMer(env.get, env.set, {
+        uid,
+        vehicleId: e.navire.id,
+        ...(e.label?.trim() ? { label: e.label.trim() } : {}), // #230 — nom d'instance (affichage)
+        jauges: e.morale == null ? jauges : { ...jauges, [moral.id]: { ...jauges[moral.id], score: e.morale } },
+        ...(e.hullMax != null ? { wounds: { current: e.hullCurrent ?? e.hullMax, max: e.hullMax } } : {}),
+        ...(e.saboteurDR != null ? { saboteurDR: e.saboteurDR } : {}),
+        ...(e.waterLitres != null ? { waterLitres: Math.max(0, e.waterLitres) } : {}),
+        ...(e.vivre && e.provisions != null ? { provisions: embarquerDesVivres([], e.vivre.id, e.provisions, env.get().gameTime) } : {}),
+        ...(e.crew && e.crew.length ? { crew: e.crew.filter((h) => h.role && h.count > 0) } : {}),
       });
       env.get().ecrireAuJournal(entreeDeGeste(null, { verbe: 'prendreLeNavire', navire: { id: uid, nom: dataLabel(e.label?.trim() || v.label) } }), env.porteurId);
     },
@@ -1705,10 +1702,10 @@ export function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Object
   }
 }
 
-/** Avant que la compagnie `compagnie` et ses membres `membres` sortent de l'état : ce que ses défunts laissent
- *  (`transmettreDesDefunts`), puis les objectifs qu'elle ou eux portent, échoués (`solderLesObjectifs`), tant que l'état sait encore
+/** Avant que les héros `membres`, et leur compagnie `compagnie` si elle en sort aussi, sortent de l'état : ce que les défunts laissent
+ *  (`transmettreDesDefunts`), puis les objectifs qu'eux ou elle portent, échoués (`solderLesObjectifs`), tant que l'état sait encore
  *  les nommer. DPG 22 l.73 ; MyEdO/game#7128 */
-export function solderCeQuiSEnVa(get: Get, set: SetFn, compagnie: IdDeCompagnie, membres: ReadonlySet<string>): void {
+export function solderCeQuiSEnVa(get: Get, set: SetFn, membres: ReadonlySet<string>, compagnie?: IdDeCompagnie): void {
   transmettreDesDefunts(get, set);
   solderLesObjectifs(get, set, get().objectives.filter(({ porteur }) => porteur && ('compagnie' in porteur ? porteur.compagnie === compagnie : membres.has(porteur.heros))), true);
 }

@@ -56,7 +56,7 @@ import {
   type CandidatEnVue,
 } from './recrutement';
 import { refuserGeste } from './refusVisible';
-import { testeurDOffice } from './rollSeam';
+import { testeurPrevu } from './rollSeam';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { cheminVers, routesDepuis } from './tourDeCampagne/conduite';
 import { joursDuTour } from './tourDeCampagne/reglage';
@@ -100,7 +100,7 @@ function tronconDe(s: EtatDuDepart, route: MapRoute, depuis: IdDeLieu, mode: Tra
 /** Le départ en préparation, lu sur la carte : sa première route, le lieu qu'elle quitte, celui où le départ mène, par le
  *  chemin de sa compagnie au-delà d'elle (`cheminVers`), et ses prévisions, le retour compris quand il se reprend du bout ; `null` sans préparation, ou quand le groupe n'en tient plus le
  *  départ. */
-function departLu(s: EtatDuDepart): { route: MapRoute; mode: TravelMode; depuis: IdDeLieu; vers: IdDeLieu; voyageurs: VoyageursDuTrajet; previsions: PrevisionsDeTrajet } | null {
+function departLu(s: EtatDuDepart): { route: MapRoute; mode: TravelMode; depuis: IdDeLieu; vers: IdDeLieu; voyageurs: VoyageursDuTrajet; aller: number; previsions: PrevisionsDeTrajet } | null {
   const ici = lieuDuGroupe(s);
   const route = s.preparation && s.worldMap?.routes.find((r) => r.id === s.preparation!.route);
   if (!route || !ici || !routesCliquables(s.worldMap!, ici.id, conditionCtxDe(s)).some((r) => r.route.id === route.id)) return null;
@@ -114,7 +114,7 @@ function departLu(s: EtatDuDepart): { route: MapRoute; mode: TravelMode; depuis:
   const revient = routesCliquables(s.worldMap!, bout, conditionCtxDe(s)).some((r) => r.route.id === route.id);
   const retour = vers !== bout ? cheminVers(s, s.compagnieDuGroupe, vers, ici.id, undefined) : revient ? tronconDe(s, route, vers, mode, conduite) : [];
   const voyageurs = quiPart(s);
-  return { route, mode, depuis: ici.id, vers, voyageurs, previsions: previsionsDeTrajet(s, voyageurs, { aller: [...premier, ...suite], sejour: joursDuTour(s), retour }) };
+  return { route, mode, depuis: ici.id, vers, voyageurs, aller: [...premier, ...suite].reduce((n, x) => n + x.jours, 0), previsions: previsionsDeTrajet(s, voyageurs, { aller: [...premier, ...suite], sejour: joursDuTour(s), retour }) };
 }
 
 /** Un lieu lointain que la compagnie du groupe peut gagner d'ici en préparant son départ : son nom, sa distance, les jours
@@ -186,7 +186,7 @@ export interface PreparatifEnVue {
   id: IdDePreparatif;
   sorte: SorteDePreparatif;
   activite: { id: string; nom: string } | null;
-  icone: string;
+  icone: IconId;
   objets: string[];
   necessaire: boolean;
   requis: number;
@@ -216,6 +216,8 @@ export interface DepartEnVue {
   vers: string;
   profil: string;
   saison: string;
+  /** Les jours de l'aller, et ceux de tout le trajet, le séjour et le retour compris quand il se reprend du bout. */
+  aller: number;
   jours: number;
   allerRetour: boolean;
   /** Ceux qui partent. */
@@ -261,7 +263,7 @@ function postesEnVue(s: EtatDuDepart, voyageurs: VoyageursDuTrajet, route: MapRo
   const profil = profilDeVoyageDeLaRoute(s.worldMap, route.id, cat);
   const nomDe = (id: string) => garanti(membres.find((h) => h.id === id), id, 'voyageur du poste').label;
   const { savoirs } = trajetEnLecture(s.worldMap, route.id);
-  const guides = testsAuDepart(profil).map((test) => testeurDOffice({ membres }, voiesDuTestDeFlux(test, savoirs).map((voie) => ({ test: voie })), 'sansSiege', cat));
+  const guides = testsAuDepart(profil).map((test) => testeurPrevu({ membres }, voiesDuTestDeFlux(test, savoirs).map((voie) => ({ test: voie })), cat));
   const avecVivres = postesDeLaRoute(s, voyageurs, route.id, 0) ?? {};
   const postes = postesDeLaRoute(s, voyageurs, route.id, aNourrir) ?? {};
   const poste = (def: ActivityDef): PosteEnVue[] => {
@@ -274,7 +276,7 @@ function postesEnVue(s: EtatDuDepart, voyageurs: VoyageursDuTrajet, route: MapRo
     }];
   };
   return [
-    ...guides.map((g) => ({ activite: null, qui: g ? [g.actor.label] : [], fauteDeVivres: false, recruter: null })),
+    ...guides.map((g) => ({ activite: null, qui: g ? [nomDe(g.id)] : [], fauteDeVivres: false, recruter: null })),
     ...activitesDeVoyage([profil], cat).flatMap(poste),
     ...besoinsDuConvoi(s, s.compagnieDuGroupe, aFlot).map(({ def, requis, qui }) => ({
       activite: { id: def.id, nom: def.label }, qui: qui.map((h) => h.label), requis, fauteDeVivres: false, recruter: qui.length < requis && seRecrute(s, def.id) ? choix('poste', def.id) : null,
@@ -368,7 +370,7 @@ export function departEnVue(s: EtatDuDepart): DepartEnVue | null {
   return {
     vers: garanti(placeById(s.worldMap!, vers), vers, 'destination du départ').label,
     profil: profil.label, saison: saisonDeLaRoute(s, route.id, cat).label,
-    jours: previsions.jours, allerRetour: previsions.allerRetour, bouches,
+    aller: lu.aller, jours: previsions.jours, allerRetour: previsions.allerRetour, bouches,
     preparatifs: previsions.preparatifs.map(enVue),
     postes: postesEnVue(s, voyageurs, route, previsions.aNourrir, aFlot),
     cargaison: cargaison && { enc: cargaison.enc, valeur: fromBrass(cargaison.valeur), vers: cargaison.vers.map((l) => garanti(placeById(s.worldMap!, l), l, 'lieu de la livraison').label) },

@@ -1,5 +1,6 @@
 import type { Get, PatchDeFlux, Set } from '../flowTypes';
 import type { Compagnie, Jeu } from '../etat';
+import { enceinteDuLieu } from '../constructionsDuLieu';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { IdDeCompagnie } from '../designations';
 import type { EntreeDuJournal } from '../../engine/journal';
@@ -50,14 +51,14 @@ import { servirLeComplice } from '../approches';
 import { aUnComplice } from '../renseignement';
 import { jugerLaRencontre } from '../viesDesChefs';
 import { noterEntreLesCamps } from '../ententes';
-import { ASSAILLANTS_PAR_DEFENSEUR, forceLEnceinteDe, lignesDeLaFaim, machinesDesCompagnies } from '../placeAssiegee';
+import { lignesDeLaFaim, machinesDesCompagnies, poidsDerriereLesMurs } from '../placeAssiegee';
 import { croisementAuLieu } from '../croisement';
 import { rentrerLesEclaireurs } from '../eclaireurs';
 import { compterLaBataille, meneurParmi } from '../lieutenants';
 import { connaitLesPrisonniers } from '../captifs';
 import { capturerLesVaincus, epargneAuxPertes, preneurDuCamp } from '../prisonniers';
 import { lignesDeLaSolde } from '../soldeDesTroupes';
-import { puissanceDesTravaux } from '../travauxDuLieu';
+import { puissanceDuLieu } from '../travauxDuLieu';
 import { battleOutcome, puissancesDeDepart } from '../../engine/massBattle';
 import type { IssueDeLaBataille } from '../../engine/massBattle';
 import type { SuiteDeBataille } from '../massBattleFlow';
@@ -93,6 +94,7 @@ import {
   gardes,
 } from './rencontre';
 import { rentrerAuxCamps, cederLaPlace } from './cloture';
+import { poserLesAssaillants, retirerLesAssaillants } from './assaillants';
 import type { RencontreDuTour, ReglageDuTour } from './etat';
 import type { RapportDeRencontre } from './rencontre';
 import { fouillesDeLIssue, ouvrirLaFouille, suitUneBataille, visiteAuxDesDuMonde } from './visite';
@@ -100,7 +102,7 @@ import { aUnMembreDebout } from './presence';
 
 /** Étape 3, le pas du temps du tour : tant qu'une séquence est ouverte, au slot ou parquée, le pas lui confie sa suite
  *  (`confierLaSuite`, clôture `reprendreLeTour`, avec les morts d'avant son pas) et rend la main, sans juger, avancer
- *  ni clore (MyEdO/game#5904) ; sinon, chaque ordre de pister, les autres partis (`prendreLaPiste`, MyEdO/game#7875), le partage des sacs de chaque compagnie que l'IA pilote (`partagerLesSacs`), la fatigue de marche de chaque trajet (`jugerLaMarche`) et les arrivées échues
+ *  ni clore (MyEdO/game#5904) ; sinon, chaque ordre de pister, les autres partis (`prendreLaPiste`, MyEdO/game#7875), le partage des sacs de chaque compagnie que l'IA pilote (`partagerLesSacs`), la fatigue de marche et les périls de chaque trajet (`jugerLaMarche`), qui rendent la main à la séquence qu'ils ouvrent, les bandes qu'ils lancent (`poserLesAssaillants`) et les arrivées échues
  *  (`arriverALaMinute`), dont la visite qui ouvre une séquence lui confie aussi sa suite ; une affaire en attente
  *  suspend le pas, les morts de son temps depuis `morts` (`journaliserLesMorts`) dits, la première résumée si elle
  *  peut l'être (`resumerLaRencontre`), sinon jusqu'à son rendu (`rendreLaRencontre`, MyEdO/game#7015, MyEdO/game#7201) ; un croisement en chemin échu (`rencontresEnChemin`) suspend le pas : les morts de son temps
@@ -121,7 +123,11 @@ export function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> =
     }
     for (const { id, pilotage } of get().compagnies) if (pilotage && !estTenueParUnSiege(get(), id)) partagerLesSacs(get, id, () => materielDeLaRoute(get(), id));
     for (const { id } of get().compagnies) jugerLaMarche(get, set, id);
-    if (ouvrirLesEtapesAuPas(get, set)) return suite();
+    if (get().pendingCascade || get().suspendedCascades.length || ouvrirLesEtapesAuPas(get, set)) return suite();
+    if (poserLesAssaillants(get, set)) {
+      journaliserLesMorts(get, morts);
+      return resumerLaRencontre(get, set);
+    }
     arriverALaMinute(get, set);
     if (get().pendingCascade || get().suspendedCascades.length) return suite();
     if (get().tourDeCampagne!.rencontres.length) {
@@ -302,6 +308,7 @@ export function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuT
   rencontre.camps.forEach((camp, i) => noterEntreLesCamps(get, set, camp, rencontre.camps[1 - i], 'hommesCombattus'));
   if (camps) capturerLesVaincus(get, set, camps[0], camps[1], new Set(enfuis));
   if (!('lieu' in rencontre)) apresLaRencontreEnChemin(get, set, rencontre, issue);
+  retirerLesAssaillants(get, set, rencontre);
   avecLeTour(set, (tour) => ({ ...tour, rencontres: tour.rencontres.slice(1) }));
   if ('lieu' in rencontre) {
     apresLaRencontreDeLieu(get, set, rencontre, issue);
@@ -318,10 +325,10 @@ const lignesDesTroupes = (s: Jeu, ids: readonly IdDeCompagnie[]): ModLine[] => [
 /** Les Rounds de bataille d'un siège. ADE II 08 l.124 */
 const ROUNDS_D_UN_SIEGE = 5;
 
-/** Le camp de la rencontre `r` qui donne l'assaut à l'enceinte de son lieu (`MapPlace.assaut`, `campAssaillant`), 0 ou 1 ;
+/** Le camp de la rencontre `r` qui donne l'assaut à l'enceinte de son lieu (`enceinteDuLieu`, `campAssaillant`), 0 ou 1 ;
  *  `undefined` : ce n'est pas un siège. PUR. */
 function campDuSiege(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): 0 | 1 | undefined {
-  const assaillant = 'lieu' in r && !r.rase && placeById(s.worldMap!, r.lieu.lieu)?.assaut ? campAssaillant(s, r, r.lieu.lieu) : undefined;
+  const assaillant = 'lieu' in r && !r.rase && enceinteDuLieu(s, placeById(s.worldMap!, r.lieu.lieu)) ? campAssaillant(s, r, r.lieu.lieu) : undefined;
   return assaillant && (assaillant === 'groupe' ? 0 : 1);
 }
 
@@ -337,24 +344,23 @@ const desordreDuComplice = (cat: Catalogue): number =>
 
 /** La Puissance de départ des deux camps de la rencontre `r` (`puissancesDeDepart`), le camp 0 en allié : la vue de leurs
  *  membres debout et de leurs hommes en nombre, et l'apport de leurs machines de guerre (`puissanceDesMachines`). À un
- *  siège (`campDuSiege`) que l'assaillant n'a pas de quoi forcer (`forceLEnceinteDe`), chaque défenseur compte
- *  `ASSAILLANTS_PAR_DEFENSEUR` fois ; à un siège, le défenseur a l'apport des travaux du lieu (`puissanceDesTravaux`). Un complice de l'assaillant (`campAuComplice`) lui ouvre l'enceinte, ou désorganise une garde sans enceinte (`desordreDuComplice`). PUR. ADE II 08 l.24-34, l.304 ; MyEdO/game#7672 */
+ *  siège (`campDuSiege`), les défenseurs comptent à leur poids derrière leurs murs (`poidsDerriereLesMurs`), arrondi à l'homme et pris dans leur ordre ; à un siège, le défenseur a l'apport des travaux et des constructions du lieu (`puissanceDuLieu`). Un complice de l'assaillant (`campAuComplice`) lui ouvre l'enceinte, ou désorganise une garde sans enceinte (`desordreDuComplice`). PUR. ADE II 08 l.24-34, l.304 ; MyEdO/game#7672 */
 function puissancesDeLaRencontre(s: Jeu & Partial<CatalogueDeLaPartie>, r: Extract<RencontreDuTour, { camps: unknown }>): ReturnType<typeof puissancesDeDepart> {
   const cat = catalogueDu(s);
   const siege = campDuSiege(s, r);
   const hommes = r.camps.map((camp) => camp.reduce((n, id) => n + hommesDebout(s, id), 0));
   const complice = campAuComplice(s, r);
-  const tenue = siege !== undefined && siege !== complice && !forceLEnceinteDe(s, r.camps[siege], hommes[siege]);
+  const poids = siege === undefined || siege === complice || !('lieu' in r) ? 1 : poidsDerriereLesMurs(s, r.camps[siege], r.lieu.lieu);
   const vues = r.camps.map((camp, i) => {
     const siennes = [
       ...camp.flatMap((id) => membresDebout(s, id)).map((h) => buildActorView(h, cat)!),
       ...hommesEnNombre(s, camp, cat).flatMap(({ homme, nombre }) => Array<ActorView>(nombre).fill(buildActorView(homme, cat)!)),
     ];
-    return tenue && i !== siege ? Array.from({ length: ASSAILLANTS_PAR_DEFENSEUR }, () => siennes).flat() : siennes;
+    return i === siege ? siennes : Array.from({ length: Math.round(siennes.length * poids) }, (_, n) => siennes[n % siennes.length]);
   });
-  const travaux = siege !== undefined && 'lieu' in r ? puissanceDesTravaux(s, r.lieu.lieu) : 0;
+  const defenses = siege !== undefined && 'lieu' in r ? puissanceDuLieu(s, r.lieu.lieu) : 0;
   const desordre = complice !== undefined && siege === undefined ? desordreDuComplice(cat) : 0;
-  const [allie, ennemi] = r.camps.map((camp, i) => puissanceDesMachines(machinesDesCompagnies(s, camp), hommes[i], siege === i, cat) + (siege === i ? 0 : travaux) + (complice === 1 - i ? desordre : 0));
+  const [allie, ennemi] = r.camps.map((camp, i) => puissanceDesMachines(machinesDesCompagnies(s, camp), hommes[i], siege === i, cat) + (siege === i ? 0 : defenses) + (complice === 1 - i ? desordre : 0));
   return puissancesDeDepart(vues[0], vues[1], cat, { allie, ennemi });
 }
 
@@ -383,7 +389,7 @@ export function subirLesPertes(get: Get, set: Set, rencontre: Extract<RencontreD
       return true;
     }
     const vit = fateSaveOrDie(h, { genre: 'effet', source: REGLE_DE_L_ESCARMOUCHE }, null, false, a, cat);
-    if (h.mortEnSuspens) survivreParLeDestin(h, null, false, a, cat);
+    if (h.mortEnSuspens) survivreParLeDestin(h, h.mortEnSuspens.cause, null, false, a, cat);
     return !vit;
   };
   const chefTombe = abattu !== undefined && tombe(abattu, 1);

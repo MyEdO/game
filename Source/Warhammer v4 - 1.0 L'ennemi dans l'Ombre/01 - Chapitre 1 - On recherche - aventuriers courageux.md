@@ -520,15 +520,14 @@ I
 
 PHILLIPE DESCARTES - PROSTITUÉ HUMAIN (BRONZE 1)
 
-| M                                                      | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-|--------------------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| 4                                                      | 30 | 32 | 30 | 26 | 31 | 34 | 44  | 33  | 30 | 29  | 10 |  |
-| Compétences  : Athlétisme 60, Calme 60, Charme 44,     |    |    |    |    |    |    |     |     |    |     |    |  |
-| Commandement 49, Corps à corps (Bagarre) 47, Corps     |    |    |    |    |    |    |     |     |    |     |    |  |
-| à corps (Base) 57, Escalade 62, Escamotage 64, Esquive |    |    |    |    |    |    |     |     |    |     |    |  |
-| 60, Guérison 39, Intimidation 52, Intuition 50, Langue |    |    |    |    |    |    |     |     |    |     |    |  |
-| (Bataille) 49, Marchandage 44, Musicien (Tambour) 35,  |    |    |    |    |    |    |     |     |    |     |    |  |
-|                                                        |    |    |    |    |    |    |     |     |    |     |    |  |
+| M                                                      | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|--------------------------------------------------------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4                                                      | 30 | 32 | 30 | 26 | 31 | 34 | 44  | 33  | 30 | 29  | 10 |
+| Compétences  : Athlétisme 60, Calme 60, Charme 44,     |    |    |    |    |    |    |     |     |    |     |    |
+| Commandement 49, Corps à corps (Bagarre) 47, Corps     |    |    |    |    |    |    |     |     |    |     |    |
+| à corps (Base) 57, Escalade 62, Escamotage 64, Esquive |    |    |    |    |    |    |     |     |    |     |    |
+| 60, Guérison 39, Intimidation 52, Intuition 50, Langue |    |    |    |    |    |    |     |     |    |     |    |
+| (Bataille) 49, Marchandage 44, Musicien (Tambour) 35,  |    |    |    |    |    |    |     |     |    |     |    |
 
 Pari 50, Perception 55, Projectiles (Poudre noire) 60, Ragot 44, Résistance 53, Résistance à l'alcool 58, Survie en extérieur 44
 

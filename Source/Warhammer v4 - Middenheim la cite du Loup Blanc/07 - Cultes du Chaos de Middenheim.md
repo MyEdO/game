@@ -227,9 +227,9 @@ Après son accident, il a fréquenté la société du Serment de la Dévotion de
 
 Hugo se consacre à la protection des intérêts de l'organisation, et malgré le manque de talent de son espèce pour la magie, il persiste à apprendre tout ce qu'il peut sur la magie et la sorcellerie.
 
-| « MAGISTER » HUGO VALLONVERT |  |  |  |  |
-|------------------------------|--|--|--|--|
-|------------------------------|--|--|--|--|
+| « MAGISTER » HUGO VALLONVERT |
+|------------------------------|
+|------------------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B |
 |---|----|----|----|----|----|----|-----|-----|----|-----|---|

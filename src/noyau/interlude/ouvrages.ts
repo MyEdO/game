@@ -31,7 +31,6 @@ import { fromBrass } from '../../engine/money';
 import type { Money } from '../../engine/money';
 import { payWithAllocation, soloPayer, faitsDuMouvement } from '../bourseFlow';
 import { lieuDuHeros } from '../worldMap';
-import { modDeLAtelier } from '../entreprises';
 import { reecrireFlow } from '../../engine/flowCore';
 import { recevoirLObjet } from '../../engine/items/reception';
 import { isolerDuLot, retirerLesUnites, unitesDeLObjet } from '../../engine/items/inventaire';
@@ -47,6 +46,7 @@ import {
   sortDeLOuvrage,
   groupeDeLOuvrage,
   demandeUnePhrase,
+  voieALAtelier,
 } from '../verdictsDInterlude/ouvrages';
 import { modsDeLaPeriode, periodeDuFlow } from '../verdictsDInterlude/periode';
 import { rolesDeLArtefact } from '../verdictsDInterlude/artefact';
@@ -67,7 +67,7 @@ import {
   activityById,
   matchOutcomes,
 } from '../../engine/activities';
-import type { ComposantEssentiel, ActivityDef } from '../../engine/activities';
+import type { ComposantEssentiel, ActivityDef, VoieDActivite } from '../../engine/activities';
 import {
   drDeLaGamme,
   coteDeLOuvrage,
@@ -99,7 +99,7 @@ import { exemplairesDuHeros } from '../monde/carrier';
 import type { Get, Set } from '../flowTypes';
 import type { PlayerText } from '../../i18n/playerText';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { bandRowOfStep, monoStep, openSequence, stepDetail } from '../rollSeam';
+import { bandRowOfStep, groupeDUnSeul, monoStep, openSequence, stepDetail } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { Id, RefDesignee } from '../../data/schemas/grammaire/ref';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
@@ -112,7 +112,7 @@ import { executantDe } from './activiteConfiee';
 /** Engage un Artisanat : la Compétence Métier du héros (`metierDeLOuvrage`), ou des créateurs d'un artefact
  *  (`rolesDeLArtefact`), matériaux payés avant l'Activité, sauf offerts (`materiauxOfferts`), composants versés (`verserLesComposants`) ; l'engagement n'en consomme aucune (verdict `refusDArtisanat`, que juge le choix `pratiquer`).
  *  Par le Talent `parTalent`, une Activité lui est offerte (`offrirLaConcoction`).
- *  LDB 23 l.76 ; ADE II 04 l.94-98 ; ADE3 11 l.19 ; ZI 13 l.762 ; CRB 021 l.149 */
+ *  LDB 23 l.76 ; ADE II 04 l.94-98 ; ADE3 11 l.19 ; ZI 13 l.760 ; CRB 021 l.149 */
 export function engagerLOuvrage(get: Get, set: Set, heroId: string, def: ActivityDef, c: CompositionDActivite, source: SourceDuFait): void {
   const { atouts, defauts, cibles: { parTalent } } = c;
   const trappingId = garanti(c.ouvrage, heroId, 'ouvrage composé');
@@ -169,7 +169,7 @@ function payerLesMateriaux(get: Get, set: Set, heroId: string, brass: number): R
 
 /** Engage par `def` l'ouvrage à DR fixe `o` de `h`, aux options que compose `c` : ses matériaux payés, les Activités que son
  *  premier Test prend en plus dépensées, ses DR comptés option par option (`coteDeLOuvrage`), le lieu noté de celui qui se mène
- *  sur place ; rend l'ouvrage. LSS 42 l.15-73 ; VDM 03 l.665-707 */
+ *  sur place ; rend l'ouvrage. LSS 42 l.15-73 ; VDM 03 l.663-705 */
 export function commencerLOuvrageFixe(get: Get, set: Set, h: Combatant, def: ActivityDef, o: OuvrageFixe, c: CompositionDActivite): OuvrageEnCours {
   const source = { entite: { kind: 'activite', id: def.id } } as const;
   const prises = optionsDuChantier(get(), h, o, c);
@@ -237,7 +237,7 @@ export function perdreLesConcoctions(h: Combatant, cat: Catalogue): Applique {
 }
 
 /** Ce que l'ouvrage retient des `pieces` versées : l'état de la moins bien gardée, et si l'une vient d'une dépouille. Une
- *  pièce qu'aucune récolte ne date est conservée. ZI 13 l.389-401, l.448-467, l.805 */
+ *  pièce qu'aucune récolte ne date est conservée. ZI 13 l.387-399, l.446-465, l.803 */
 function composantVerse(pieces: readonly ItemInstance[]): Pick<NonNullable<OuvrageEnCours['objet']>, 'composant'> {
   if (!pieces.length) return {};
   const etats = pieces.map((p) => p.recolte?.etat ?? 'conserve');
@@ -246,7 +246,7 @@ function composantVerse(pieces: readonly ItemInstance[]): Pick<NonNullable<Ouvra
 }
 
 /** Verse les `composants` d'un ouvrage, des pièces que porte `heroId` (`prisesDesComposants`), sous `source` ; rend ces
- *  pièces et ce qui le dit. ZI 13 l.762 */
+ *  pièces et ce qui le dit. ZI 13 l.760 */
 export function verserLesComposants(get: Get, set: Set, heroId: string, composants: readonly ComposantEssentiel[], source: SourceDuFait): { faits: Applique; pieces: ItemInstance[] } {
   const cat = get().catalogue;
   const faits: Applique = [];
@@ -310,7 +310,7 @@ function livrerLOuvrage(get: Get, set: Set, h: Combatant, uid: string, activite:
 
 /** L'objet de l'ouvrage achevé `ouvrage` de `h` naît chez lui, à ses Atouts et Défauts et à ce que lui laisse son composant, sous l'Activité `activite`, et
  *  l'ouvrage s'éteint ; de son Métier `metier`, aux doses que ses Talents y ajoutent (`dosesEnPlusDeLOuvrage`) ; rend l'objet et la ligne qui le dit.
- *  LDB 23 l.78 ; ADE II 04 l.102 ; ZI 13 l.448-467, l.805 ; CRB 021 l.149, l.482 */
+ *  LDB 23 l.78 ; ADE II 04 l.102 ; ZI 13 l.446-465, l.803 ; CRB 021 l.149, l.482 */
 function naitreLOuvrage(get: Get, { proprietaire: h, ouvrage }: Chantier, activite: EffectSource | undefined, metier: RefDesignee | undefined): { objet: ItemInstance; ligne: EntreeDuJournal } | undefined {
   const cat = get().catalogue;
   const { id, spec, atouts, defauts, composant, concoction, enc } = garanti(ouvrage.objet, h.id, 'objet de l’ouvrage');
@@ -330,7 +330,7 @@ function naitreLOuvrage(get: Get, { proprietaire: h, ouvrage }: Chantier, activi
 
 /** Le travail à DR fixe `ouvrage` de `h` s'achève, sous l'Activité `activite` : l'objet qu'il donne naît chez `h`, aux Qualités
  *  et à la spécialisation de ses options, ou la ligne dit l'achèvement ; rend ces lignes, et ce que jouent l'ouvrage puis ses
- *  options (`acheve`) ; `sl`, les DR du Test qui l'achève (`unitesRendues`). LSS 42 l.15-73 ; VDM 03 l.665-671 */
+ *  options (`acheve`) ; `sl`, les DR du Test qui l'achève (`unitesRendues`). LSS 42 l.15-73 ; VDM 03 l.663-669 */
 export function acheverLOuvrageFixe(get: Get, { proprietaire: h, ouvrage }: Chantier, def: ActivityDef, o: OuvrageFixe, sl: number): { lines: EntreeDuJournal[]; flows: Flow[] } {
   const cat = get().catalogue;
   const activite: EffectSource = { kind: 'activite', id: def.id };
@@ -350,7 +350,7 @@ export function acheverLOuvrageFixe(get: Get, { proprietaire: h, ouvrage }: Chan
 /** Le Test de `h` avance ou achève l'ouvrage que vise `pa`, engagé par `def` : rend ce qui se dit, puis ce que joue son
  *  achèvement. D'une équipe, `h` compte parmi ceux qui le poursuivent, et tient seul le Test qu'un seul tente
  *  (`equipe.voie`) s'il l'a passé. Un ouvrage qui se joue d'un seul Test (`seJoueDUnTest`) attend sa réussite.
- *  LDB 23 l.78, l.102 ; LDB 12 l.174 ; LSS 42 l.17 ; DPG 33 l.9 ; VDM 03 l.665-681, l.736 ; #897 */
+ *  LDB 23 l.78, l.102 ; LDB 12 l.174 ; LSS 42 l.17 ; DPG 33 l.9 ; VDM 03 l.663-679, l.734 ; #897 */
 export function seanceDeLOuvrage(get: Get, set: Set, pa: ActiviteJetee, h: Combatant, def: ActivityDef): { lines: EntreeDuJournal[]; flows: Flow[] } {
   const cat = get().catalogue;
   const { proprietaire, ouvrage } = chantierDe(get, garanti(pa.chantier, h.id, 'ouvrage du Test'));
@@ -398,23 +398,23 @@ export function ouvrirLaSeance(get: Get, set: Set, h: Combatant, def: ActivityDe
   if ('refus' in roles || 'refus' in lu) throw new Error(`Séance d’artefact de ${h.id} ouverte sans rôles`);
   const activiteDe = (x: Combatant) => (x.id === h.id ? def : activiteDeLAssocie(x, def, cat));
   const titre = (label: string) => stepDetail(dataLabel(label), dataLabel(nomDeLOuvrage(ouvrage, cat)));
-  const etape = (role: keyof RolesDArtefact, label: string, test: TestDesigne, difficulte: Difficulty, mods: readonly ModLine[]) => {
+  const etape = (role: keyof RolesDArtefact, label: string, voies: readonly VoieDActivite[], difficulte: Difficulty) => {
     const actor = roles[role];
     const { id } = activiteDe(actor);
     const { dr } = periodeDuFlow(get(), actor.id, id);
     return monoStep({
-      id: `seance-d-artefact-${h.id}-${role}`, kind: 'seanceDArtefact', label: titre(label), icon: def.icon, actor, difficulty: difficulte,
-      ligne: { test, surLaCible: [...modsDeLaPeriode(get(), actor.id, id), ...mods, ...soutienDInterlude(get(), actor, test)] },
+      id: `seance-d-artefact-${h.id}-${role}`, kind: 'seanceDArtefact', label: titre(label), icon: def.icon, difficulty: difficulte,
+      groupe: groupeDUnSeul(actor), test: voies.map(({ test, surLaCible = [] }) => ({ test, surLaCible: [...surLaCible, ...soutienDInterlude(get(), actor, test)] })),
+      ligne: { surLaCible: modsDeLaPeriode(get(), actor.id, id) },
       stake: combatStakeRef('seance-d-artefact', undefined, cat),
       meta: { source: { kind: 'activite', id }, ouvrageDe: h.id, chantier: ouvrage.uid, ...(dr ? { modificateurDR: dr } : {}) },
     }, cat);
   };
   const enchanter = testDeRegle('creation-d-artefact', 'enchanter', cat);
   const savoir = competenceTenue(garanti(savoirDeLaMagie(roles.savant, cat), roles.savant.id, 'Savoir du créateur'));
-  const atelierDuSavant = modDeLAtelier(get(), roles.savant.id, savoir);
   const steps = [
-    etape('savant', enchanter.label, savoir, difficulteDuSavoir(h, c.ingredient, cat), atelierDuSavant ? [atelierDuSavant] : []),
-    etape('artisan', def.label, { skill: lu.metier }, difficulty, lu.mods),
+    etape('savant', enchanter.label, [voieALAtelier(get(), roles.savant, savoir)], difficulteDuSavoir(h, c.ingredient, cat)),
+    etape('artisan', def.label, lu.voies, difficulty),
   ].flatMap((x) => (x ? [x] : []));
   for (const x of c.associe === undefined || c.associe === h.id ? [h] : [h, roles.savant.id === h.id ? roles.artisan : roles.savant]) depenserDesActivites(get, set, x.id, activiteDe(x));
   if (c.ingredient !== undefined) verserLIngredient(get, set, h, c, c.ingredient, def);

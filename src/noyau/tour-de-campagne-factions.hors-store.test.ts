@@ -14,6 +14,8 @@ import type { DureeEnJours } from '../data/schemas/grammaire/valeurs/durees';
 import { nomDe } from '../engine/nom';
 import { tenantDe } from '../engine/factions';
 import { t } from '../i18n';
+import { bourseOf } from '../engine/bourse';
+import { toBrass } from '../engine/money';
 import type { Combatant } from '../engine/types';
 import type { WorldMap } from './worldMap';
 import type { Scene } from './monde/scene';
@@ -78,8 +80,8 @@ poserLaBibliothequeDuTour();
 /** La carte du tour, D à la guilde et clos d'une enceinte, les autres lieux à la ligue, et les scènes de son lancement : l'enceinte y porte l'assaut des camps `assauts`. MyEdO/game#7566 */
 const ENCEINTE = 'scene-enceinte';
 
-const carteALEnceinte = (clos = true): WorldMap => ({
-  ...carte(), places: carte().places.map((p) => (p.id === D && clos ? { ...p, assaut: { id: ENCEINTE as never } } : p.id === D ? p : { ...p, tenant: { faction: { id: LIGUE } } })),
+const carteALEnceinte = (clos: boolean | 'batie' = true): WorldMap => ({
+  ...carte(), ...(clos === 'batie' ? { enceinteBatie: { id: ENCEINTE as never } } : {}), places: carte().places.map((p) => (p.id === D && clos ? { ...p, ...(clos === 'batie' ? { services: [{ id: 'palissade', kind: { id: 'fortification' }, niveau: 1 }] as never } : { assaut: { id: ENCEINTE as never } }) } : p.id === D ? p : { ...p, tenant: { faction: { id: LIGUE } } })),
 });
 
 const scenesALEnceinte = (assauts: readonly ('groupe' | 'ennemis')[]): Scene[] => [
@@ -90,9 +92,9 @@ const scenesALEnceinte = (assauts: readonly ('groupe' | 'ennemis')[]): Scene[] =
   }),
 ];
 
-const lancerALEnceinte = (assauts: readonly ('groupe' | 'ennemis')[] = ['groupe', 'ennemis'], jeuOuvert: JeuOuvert = JEU) => {
+const lancerALEnceinte = (assauts: readonly ('groupe' | 'ennemis')[] = ['groupe', 'ennemis'], jeuOuvert: JeuOuvert = JEU, clos: true | 'batie' = true) => {
   const scenes = scenesALEnceinte(assauts);
-  return ouvrirLeLancement(ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carteALEnceinte(), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
+  return ouvrirLeLancement(ENTREES, jeuOuvert, () => lancementDuProjet({ scenes, worldMap: carteALEnceinte(clos), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
 };
 
 describe('l’assaut d’un lieu clos (MyEdO/game#7566)', () => {
@@ -142,11 +144,11 @@ describe('l’assaut d’un lieu clos (MyEdO/game#7566)', () => {
     }
   });
 
-  it('une machine de siège que ses hommes servent lui ouvre le lieu clos à force égale ; sans la moitié de l’équipe, non (MyEdO/game#7632)', () => {
+  it.each([{ enceinte: 'd’auteur', clos: true as const }, { enceinte: 'bâtie (MyEdO/game#6075)', clos: 'batie' as const }])('devant une enceinte $enceinte, une machine de siège que ses hommes servent ouvre le lieu à force égale ; sans la moitié de l’équipe, non (MyEdO/game#7632)', ({ clos }) => {
     const sage = auxButs({ conquerir: 1 }, 12);
     const profils = jeuAuxProfils({ sage: { ...sage, ordres: { ...sage.ordres!, rapportMin: 2 / 3 } } });
     const visee = (hommes: number) => {
-      const o = lancerALEnceinte(undefined, profils);
+      const o = lancerALEnceinte(undefined, profils, clos);
       try {
         for (let i = 0; i < hommes; i++) poser(o, `Garde ${i}`, `g${i}`, D, GUILDE, false);
         const membres = Array.from({ length: hommes }, (_, i) => `l${i}`);
@@ -159,6 +161,23 @@ describe('l’assaut d’un lieu clos (MyEdO/game#7566)', () => {
       }
     };
     expect([visee(2), visee(3)]).toEqual([[false, false], [false, true]]);
+  });
+
+  it('des ailes, des griffes de fouisseur ou l’état d’Éthéré lui valent une machine : ses murs n’arrêtent pas qui les passe. AA 10 l.98 ; MyEdO/game#6075', () => {
+    const sage = auxButs({ conquerir: 1 }, 12);
+    const profils = jeuAuxProfils({ sage: { ...sage, ordres: { ...sage.ordres!, rapportMin: 2 / 3 } } });
+    const visee = (trait: string | null) => {
+      const o = lancerALEnceinte(undefined, profils, 'batie');
+      poser(o, 'Garde', 'g0', D, GUILDE, false);
+      const c = poserSous(o, 'Ligue', ['l0'], E, LIGUE, 'sage');
+      const r = rouvertAvec(o, (h) => (trait && h.id === 'l0' ? { ...h, traits: [...h.traits ?? [], { id: trait as never }] } : h), profils);
+      try {
+        return choixDeLIA(r, c).motif?.cible.lieu === D;
+      } finally {
+        r.partie.fermer();
+      }
+    };
+    expect([null, 'bestial', 'vol', 'grimpant', 'fouissement', 'ethere'].map(visee)).toEqual([false, false, true, true, true, true]);
   });
 });
 
@@ -286,6 +305,21 @@ describe('le repli, le recrutement au lieu de la faction et la dissolution (MyEd
         resoudreAuSiege(r);
         expect(r.partie.etat().compagnies.some((c) => c.faction === LIGUE), `${cas} : la ligue dissoute`).toBe(false);
         expect([tenantDe(r.partie.etat(), { lieu: E }), tenantDe(r.partie.etat(), comptoir)], cas).toEqual([tenantDuLieu, { faction: { id: LIGUE } }]);
+      } finally {
+        r.partie.fermer();
+      }
+    }
+  });
+
+  it('à un lieu, la compagnie de l’IA laisse ses morts, leur bourse prise ; un recherché mort reste (MyEdO/game#7825)', () => {
+    const mandat = { lieu: N, vivant: 240, poseur: GUILDE };
+    for (const [casier, restent] of [[undefined, ['debout']], [{ mandats: [mandat] }, ['debout', 'tombe']]] as const) {
+      const { r, ligue } = ligueAuxVivres(N, (h) => ({ ...h, dead: true, ...(casier && { casier: casier as never }) }), 500);
+      try {
+        resoudreAuSiege(r);
+        const membres = effectifDeLaCompagnie(r.partie.etat(), ligue as never);
+        expect(membres.map((h) => h.id).sort()).toEqual(restent);
+        expect(toBrass(bourseOf(membres.find((h) => h.id === 'debout')!)), 'la bourse du mort avec la sienne').toBeGreaterThan(500);
       } finally {
         r.partie.fermer();
       }

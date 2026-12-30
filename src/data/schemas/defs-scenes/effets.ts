@@ -200,9 +200,10 @@ export const giveTrappingSchema = nommerChamps(avecApparenceDObjetDonne(z.strict
   heroId: z.string().optional(),
   qualities: z.array(idDe('quality', undefined, { nue: true })).optional(),
   identified: z.literal(false).optional(),
+  qualitesSues: z.array(idDe('quality', undefined, { nue: true })).optional(),
   teinte: ref('material', undefined, 'objet').optional(),
   appearance: ref('apparence').optional(),
-  /** Le contenu qu'écrit l'auteur d'un grimoire (`ItemInstance.sortsEcrits`). VDM 12 l.645-653 */
+  /** Le contenu qu'écrit l'auteur d'un grimoire (`ItemInstance.sortsEcrits`). VDM 12 l.643-651 */
   sortsEcrits: refs('spell', { min: 1 }).optional(),
   /** Aura détectée / Détection déjà tentée / jour de la
    *  dernière Évaluation ratée — posés par la fenêtre de loot AVANT attribution, propagés sur
@@ -212,9 +213,9 @@ export const giveTrappingSchema = nommerChamps(avecApparenceDObjetDonne(z.strict
   appraiseTriedDay: z.number().optional(),
   /** Valeur de marché propre posée sur l'instance (ex. pièces de monstre récoltées, `ZI`). */
   price: moneyPartialSchema.optional(),
-  /** ZI 13 l.389-395 */
+  /** ZI 13 l.387-393 */
   recolte: enumNomme({ fraiche: 'Fraîche', conservee: 'Conservée' }).optional(),
-})), { type: { label: "type"  }, objet: { label: "objet" }, count: { label: "quantité" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, langue: { label: "langue de l’écrit", texte: { regime: 'technique' }, hint: "Langue de CET exemplaire quand ce n’est pas celle de sa fiche" }, heroId: { label: "héros" , texte: { regime: "technique"} }, qualities: { label: "qualités" , texte: { regime: "technique"} }, identified: { label: "identifié", hint: "Ne se pose qu’à « faux » : l’objet arrive non identifié ; retirer le champ le donne identifié" }, appearance: { label: "apparence" }, sortsEcrits: { label: "Sorts du grimoire", hint: "Absent : le contenu se tire à la naissance du livre", texte: { regime: "technique" } }, teinte: { label: "teinte", texte: { regime: 'technique', usage: 'couleurs de la palette de rendu' } }, magicKnown: { label: "magie connue" }, detectTriedBy: { label: "détection tentée par", texte: { regime: "technique"} }, appraiseTriedDay: { label: "jour de la dernière évaluation" }, price: { label: "prix" }, recolte: { label: "récoltée sur une dépouille", hint: "Son âge court du don" } });
+})), { type: { label: "type"  }, objet: { label: "objet" }, count: { label: "quantité" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, langue: { label: "langue de l’écrit", texte: { regime: 'technique' }, hint: "Langue de CET exemplaire quand ce n’est pas celle de sa fiche" }, heroId: { label: "héros" , texte: { regime: "technique"} }, qualities: { label: "qualités" , texte: { regime: "technique"} }, identified: { label: "identifié", hint: "Ne se pose qu’à « faux » : l’objet arrive non identifié ; retirer le champ le donne identifié" }, qualitesSues: { label: "qualités sues", hint: "Celles que le groupe connaît d’un objet non identifié", texte: { regime: "technique"} }, appearance: { label: "apparence" }, sortsEcrits: { label: "Sorts du grimoire", hint: "Absent : le contenu se tire à la naissance du livre", texte: { regime: "technique" } }, teinte: { label: "teinte", texte: { regime: 'technique', usage: 'couleurs de la palette de rendu' } }, magicKnown: { label: "magie connue" }, detectTriedBy: { label: "détection tentée par", texte: { regime: "technique"} }, appraiseTriedDay: { label: "jour de la dernière évaluation" }, price: { label: "prix" }, recolte: { label: "récoltée sur une dépouille", hint: "Son âge court du don" } });
 
 /** La chance, en pour cent, que décide un d100 d'un don (`givePossession`). ADE3 69 l.7-11 */
 const chanceDuDonSchema = z.number().int().min(1).max(99);
@@ -427,7 +428,7 @@ export const chasserSchema = nommerChamps(z.strictObject({
 /** Ouvre le PORT d'un lieu de la carte du monde — SCRIPTÉ (arrivée mise en scène, cinématique
  *  de quête) sur le MÊME chemin que l'accostage en mer (`openPortAt`, noyau/voyageEnMer/journee) : avec profil
  *  de port → relâche à terre en attente de décision (`pendingShoreLeave`) ; sans profil → transition
- *  directe. `lieu` = un lieu de la carte du projet (`LIEUX_DU_PROJET`). MDG 15 l.127-129 */
+ *  directe. `lieu` = un lieu de la carte du projet (`LIEUX_DU_PROJET`). MDG 15 l.126-128 */
 export const openPortSchema = nommerChamps(z.strictObject({ type: z.literal('openPort'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type"  }, lieu: { label: "lieu" , texte: { regime: "technique"} } });
 
 /** Les actes payants de l'infirmerie, dans l'ordre où elle les présente ; l'acte d'un État nomme son id (`retireParSoins`). */

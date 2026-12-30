@@ -6,7 +6,7 @@ import { garanti } from '../../lib/garanti';
 import { attaqueDeLEtape, etapeDAttaqueCourante } from '../etapeDAttaque';
 import { actorIn, inBattleId, porteurParId } from '../monde/combatants';
 import {
-  applyIncomingMeleeAdvantage,
+  applyIncomingAdvantage,
   attackWeaponOf,
   manoeuvreOfferte,
   paireDeLaDoubleFrappe,
@@ -96,6 +96,7 @@ import { pushDie } from '../rollSeam';
 import { t as tr } from '../../i18n';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { nomDe } from '../../engine/nom';
+import { hebergerLesCibles } from '../combatPlacement';
 
 
 /** Le jet de l'étape d'attaque courante (`jetDAttaque.fluxDAttaque`, `onRoll`). */
@@ -115,7 +116,7 @@ export function lancerLAttaque(get: Get, set: SetFn, jeter: Jeteur): void {
   if (!passe) return;
   const weapon = attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, target, pa, get().catalogue);
   surprendreParLInvisible(get, attacker, target);
-  applyIncomingMeleeAdvantage(get, attacker, target, weapon); // +1 Avantage si cible Sonnée (LDB 16 l.125), avant le jet
+  applyIncomingAdvantage(get, attacker, target, weapon); // LDB 14 l.204 ; LDB 16 l.125, avant le jet
   const prix = pa.tourbillon ? tourbillonOffert(get()) : undefined;
   const octroi = pa.manoeuvre ? manoeuvreOfferte(get()) : undefined;
   if (weapon.manoeuvre?.acquisAdversesSuspendus) target.activeEffects = sansSesAcquis(target, weapon.manoeuvre).activeEffects; // AA 12 l.30
@@ -296,7 +297,7 @@ export function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, tar
   const sl = ni ?? 0;
   const voisins = voisinsDeLaZone(get, caster, joue, centreDirectDeLaZone(get, joue, caster, target) ?? target.pos, [target], 0);
   return [...(toucheSansJet(joue)
-    ? toucherDuSortGaranti(get, set, caster, [target, ...voisins], joue, sl)
+    ? toucherDuSortGaranti(get, set, caster, [...hebergerLesCibles(get, set, [target, ...voisins])], joue, sl)
     : jouerLeSortLance(get, set, caster, target, spell, sl, des, voisins)), entreeDIncantation(caster, spell, { genre: 'lance', dr: sl, garanti: true })];
 }
 

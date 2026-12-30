@@ -25,7 +25,9 @@ import type { DifficultyShown } from '../engine/combat';
 import { ciblesBasculees } from './reglagesDuJet';
 import {
   attackTestLabel,
+  belowMinRangeBand,
   rangeBandId,
+  rangeBandName,
 } from '../engine/combat';
 import {
   castInfo,
@@ -63,7 +65,7 @@ import {
   footprintN,
   occupiesTile,
 } from './monde/footprint';
-import { drsMedians } from './monde/aiSpellValue';
+import { drsMedians } from './monde/chanceDuTest';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { isMerScene } from './monde/scene';
 import { targetArc } from './monde/fireArc';
@@ -81,7 +83,7 @@ import { spellAffinity } from '../engine/polariteDesOps';
 import { apercoit } from '../engine/perception';
 import { campOf } from '../engine/relations';
 import { corpsQuiPorte, depenserLeMouvement, segmentJoue, prendreToutLeMouvement, attackGeomOf, combatGeomOf, pickAttackWeapon } from './mount';
-import { acteursEnJeu, actorIn, inBattleId } from './monde/combatants';
+import { actorIn, inBattleId } from './monde/combatants';
 import { designationOuverte, detenteurDuCiblage } from './targetingHolder';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { ouvrirLEtape } from './rollSeam';
@@ -106,14 +108,13 @@ import { noteApproachMove, frappePiloteeEnAttente } from './combat/tourPilote';
 import {
   placingZoneOf,
   placedZoneValidAt,
-  overcastTargetCandidates,
   castZoneSpell,
   castSpell,
   sortElu,
-  spellSightOf,
   castTargetBlock,
   sortsDissipables,
 } from './combat/incantation';
+import { candidatesDeLIncantation, spellSightOf } from './combat/ciblesDeSurincantation';
 import { commitPlacedZone } from './combat/lancement';
 import { ciblesDuBalayage } from './combat/attaque';
 import { etapeDeProtection } from './combat/protection';
@@ -287,10 +288,16 @@ export function batteryBlock(get: Get, ship: Combatant, target: Combatant, side:
   const voient = piecesQuiVoient(get, ship, side, target);
   const crew = (s.battle?.combatants ?? []).filter((c) => ship.crewIds?.includes(c.id));
   const distance = distanceDeCombat(s.scene, ship, target, cat);
-  const postes = (voient.length ? voient : quiTirent).filter((p) => {
-    const portee = porteeDeLaPiece(ship, p, crew, { merScale: isMerScene(s.scene) }, cat);
-    return !portee || rangeBandId(distance, portee, sceneMetresPerTile(s.scene), ship, target, cat) != null;
+  const metres = sceneMetresPerTile(s.scene);
+  const aPortee = (voient.length ? voient : quiTirent).flatMap((poste) => {
+    const portee = porteeDeLaPiece(ship, poste, crew, { merScale: isMerScene(s.scene) }, cat);
+    const bande = portee ? rangeBandId(distance, portee, metres, ship, target, cat) : undefined;
+    return bande === null ? [] : [{ poste, tropProche: !!portee && !!poste.item.minRangeBand && belowMinRangeBand(distance, portee, poste.item.minRangeBand, metres, ship, target, cat) && rangeBandName(distance, portee, metres, ship, target, cat) }];
   });
+  const postes = aPortee.flatMap(({ poste, tropProche }) => (tropProche ? [] : [poste]));
+  // ADE II 8 l.251-253
+  const [{ poste: proche, tropProche } = {}] = aPortee;
+  if (!postes.length && proche && tropProche) return { reason: 'range', refus: { motif: 'tirTropProche', arme: dataLabel(proche.item.label), bande: dataLabel(tropProche) } };
   if (!postes.length) return { reason: 'range', refus: { motif: 'bordeeHorsPortee', navire: nomDe(ship) } };
   if (!voient.length) return { reason: 'los', refus: { motif: 'ligneDeVueMasquee' } };
   // MDG 14 l.39
@@ -420,7 +427,7 @@ export type RefusDAttaque = { reason: Extract<HoverTargeting, { kind: 'invalid' 
  * Verdict UNIQUE de l'attaque du mode ATTAQUE : `attackAffordance` le rend en `invalid`, `attackClickCommit`
  * le lit en tête. `plan` = celui de l'approche-puis-frappe (`attackPlan`), `null` pour une option qui ne
  * frappe pas (zone, Au contact, Empoignade). `approche` = la Charge armée par l'intention du clic (`chargeArmee`).
- * LDB 09 l.219 ; LDB 13 l.114 ; LDB 16 l.52 ; LDB 16 l.125 ; LDB 21 l.33 ; LDB 40 l.74 ; LDB 85 l.237 ; spec HUD § 2026-08-19.
+ * LDB 09 l.219 ; LDB 13 l.114 ; LDB 16 l.52 ; LDB 16 l.125 ; LDB 21 l.33 ; LDB 40 l.71 ; LDB 85 l.237 ; spec HUD § 2026-08-19.
  */
 export function refusDAttaque(get: Get, active: Combatant, target: Combatant, option: AttackOption, plan: AttackPlan | null, { approche }: { approche: boolean }): RefusDAttaque | null {
   const s = get();
@@ -594,11 +601,10 @@ function dispelAffordance(get: Get, _active: Combatant, target: Combatant): Hove
 function overcastAffordance(get: Get, _active: Combatant, target: Combatant): HoverTargeting {
   const s = get();
   const pc = garanti(incantationEnCours(s), 'incantation', 'incantation surincantée');
-  const pool = acteursEnJeu(s);
   const caster = actorIn(s, pc.casterId);
   const cat = catalogueDu(s);
   const spell = effectiveSpellOf(pc, caster, cat);
-  if (!caster || !spell || !overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get), cat).some((c) => c.id === target.id)) return { kind: 'none' };
+  if (!caster || !spell || !candidatesDeLIncantation(s, pc, caster, spell, spellSightOf(get)).some((c) => c.id === target.id)) return { kind: 'none' };
   return { kind: 'ok', line: 'dashed', title: spell.label, skill: testSkillLabel(incantationArcane(), cat), base: 0, mod: 0, dmg: null };
 }
 
@@ -943,12 +949,11 @@ const OVERCAST_MODE = {
   candidates: (get) => {
     const s: Jeu & Partial<CatalogueDeLaPartie> = get();
     const pc = incantationEnCours(s);
-    const pool = acteursEnJeu(s);
     const caster = pc && actorIn(s, pc.casterId);
     const cat = catalogueDu(s);
     const spell = pc && effectiveSpellOf(pc, caster ?? undefined, cat);
     if (!pc || !caster || !spell) return [];
-    return overcastTargetCandidates(s.scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get), cat);
+    return candidatesDeLIncantation({ ...s, catalogue: cat }, pc, caster, spell, spellSightOf(get));
   },
   commitCombatant: (get, set, _active, id) => {
     const s = get();

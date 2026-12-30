@@ -241,7 +241,7 @@ describe('vocabulaire de la grammaire — DÉRIVÉ des schémas, jamais recopié
   it('l’introspection VOIT les formes canoniques (une dérivation muette rendrait la garde vacueuse)', () => {
     expect(signatures.length).toBeGreaterThan(10);
     const parCles = new Set(signatures.map((s) => s.cles.slice().sort().join(',')));
-    for (const attendue of ['id,spec', 'book,note,page', 'fois,n,plus,sides', 'x,y'])
+    for (const attendue of ['id,spec', 'book,note,page', 'fois,minimum,n,plus,relanceAuMax,sides', 'x,y'])
       expect(parCles, `signature canonique « ${attendue} » perdue par l’introspection.`).toContain(attendue);
   });
 
@@ -356,6 +356,7 @@ describe('formes re-tapées et portes étendues — stock nominatif daté, DÉCR
       'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.skill|ref',
       'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.sort|ref',
       'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.trait|ref',
+      'src/data/schemas/grammaire/reference.ts:jokerDObjetMagiqueSchema|wildcard',
       'src/data/schemas/grammaire/reference.ts:jokerDeDotationSchema|wildcard',
       // Les onze variantes de `has` partagent la clé canonique `ref`, chacune avec son catalogue.
     ]);

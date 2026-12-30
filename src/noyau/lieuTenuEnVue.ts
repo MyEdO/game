@@ -1,9 +1,11 @@
 /**
  * LE LIEU À TENIR, EN VUE (MyEdO/game#7672) : ce que le groupe voit et ordonne aux hommes du lieu où il se tient, ses troupes par
- * poste et celles de ses rangs, ses travaux de défense, ses chefs, l'humeur de ses habitants. Les refus et les prix sont ceux des
+ * poste et celles de ses rangs, ses travaux de défense, ses constructions, ses chefs, l'humeur de ses habitants. Les refus et les prix sont ceux des
  * verbes que ses gestes jouent. Lecteur PUR.
  */
 import type { Compagnie, Jeu } from './etat';
+import { constructionsEnVue } from './chantierDuLieu';
+import { enceinteDuLieu } from './constructionsDuLieu';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import type { IdDeChef } from './designations';
@@ -14,6 +16,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import { collectionDuCatalogue, regle } from '../data/schemas/catalogue/catalogue';
 import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { testValue } from '../engine/skills';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex } from '../engine/clock';
 import { nombreDHommes, POSTES_DU_LIEU, troupesDe, type HommeDuLieu, type PosteDuLieu } from '../engine/effectifs';
@@ -46,7 +49,6 @@ import {
 import { posteDuHeros, refusDePrendreLePoste } from './chefsDePoste';
 import { chefDuPoste, commandeLePoste, equipesDuLieu, hommesDuLieuEntier, refusDAffecter, tenantEnPersonne, type Affectation } from './garde';
 import { facteursAttendus, indemniteDuLieu, refusDIndemniser } from './humeurDesLieux';
-import { testeurDOffice } from './rollSeam';
 import { soldeDuJour } from './soldeDesTroupes';
 import { puissanceDesTravaux } from './travauxDuLieu';
 import { chefsLoyaux, leChef, lesChefs, type RefDeChef } from './viesDesChefs';
@@ -106,7 +108,7 @@ function mouvement(s: Partie, lieu: IdDeLieu, auLieu: readonly TroupeEnVue[], en
 /** Les travaux de défense du lieu clos `place`, et l'équipe `hommes` de la troupe `troupe` qui s'y compose. EERC 103 l.11-41 */
 function travaux(s: Partie, place: MapPlace, siennes: readonly TroupeEnVue[], { troupe: id, hommes, travail }: CompositionAuLieu) {
   const troupe = siennes.find((t) => t.id === id) ?? siennes[0];
-  if (place.assaut === undefined || !troupe) return null;
+  if (enceinteDuLieu(s, place) === undefined || !troupe) return null;
   const { homme } = troupe;
   const chantiers = s.postesDesLieux[place.id]?.travaux ?? {};
   const catalogue = collectionDuCatalogue('massBattleTravaux', s.catalogue).map((x) => {
@@ -165,7 +167,7 @@ function vieEnVue(s: Partie, ref: RefDeChef, id: IdDeChef) {
   };
 }
 
-/** Les chefs des postes du lieu et des compagnies qui s'y tiennent, celui que l'on regarde, sa vie, qui peut prendre une place vacante, et le héros du groupe qui peut quitter la sienne. */
+/** Les chefs des postes du lieu et des compagnies qui s'y tiennent, celui que l'on regarde, sa vie, ceux qui peuvent prendre une place vacante, le meilleur au Commandement d'abord, et le héros du groupe qui peut quitter la sienne. */
 function commandement(s: Partie, place: MapPlace, { chef: choisi }: CompositionAuLieu) {
   const { compagnieDuGroupe: groupe } = s;
   const tous = hommesDuLieuEntier(s, place.id);
@@ -185,12 +187,14 @@ function commandement(s: Partie, place: MapPlace, { chef: choisi }: CompositionA
   const siens = effectifDeLaCompagnie(s, groupe).filter((h) => !h.dead);
   const libres = siens.filter((h) => !posteDuHeros(s, h.id));
   const membres = libres.length ? libres : siens;
-  const candidat = testeurDOffice({ membres, sansSoutien: true }, { skill: { id: 'commandement' } }, 'chef', s.catalogue)?.actor ?? membres[0];
+  const auCommandement = new Map(membres.map((h) => [h, testValue(h, { skill: { id: 'commandement' } }, undefined, s.catalogue)]));
+  const candidats = [...membres].sort((a, b) => auCommandement.get(b)! - auCommandement.get(a)!);
   const enPoste = postes.filter((p) => siens.some((h) => h.id === p.chef.heros));
   const sortant = (enPoste.find((p) => p === vu) ?? enPoste[0])?.chef.heros;
   return {
     chefs, vu,
-    prendre: candidat && vu.poste && !vu.vie && !enPoste.some((p) => p === vu) ? { nom: nomDe(candidat), ...geste('prendreLePoste', [groupe, candidat.id, vu.poste], refusDePrendreLePoste(s, groupe, candidat.id, vu.poste)) } : null,
+    prendre: vu.poste && !vu.vie && !enPoste.some((p) => p === vu)
+      ? candidats.map((h) => ({ id: h.id, nom: nomDe(h), ...geste('prendreLePoste', [groupe, h.id, vu.poste!], refusDePrendreLePoste(s, groupe, h.id, vu.poste!)) })) : [],
     quitter: sortant === undefined || vu.vie ? null : geste('quitterLeCommandement', [groupe, sortant], null),
   };
 }
@@ -235,22 +239,23 @@ export function commandeIci(s: Jeu & Partial<CatalogueDeLaPartie>): boolean {
 }
 
 /** Le lieu où se tient le groupe et ce qu'il y ordonne, ce que `compose` y prépare compris ; `null` : en route, ou un lieu qui ne
- *  compte pas ses hommes. */
+ *  compte pas ses hommes et que le groupe ne tient pas à bâtir. */
 export function lieuTenuEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, compose: CompositionAuLieu = {}) {
   const partie: Partie = { ...s, catalogue: catalogueDu(s) };
   const groupe = compagnieParId(s, s.compagnieDuGroupe);
   const place = groupe?.position && s.worldMap ? placeById(s.worldMap, groupe.position.lieu) : undefined;
-  if (!groupe || !place?.effectif) return null;
-  const { effectif, guet } = place;
+  const constructions = place ? constructionsEnVue(partie, place) : null;
+  if (!groupe || !place || !(place.effectif || constructions?.offres)) return null;
+  const { effectif = {}, guet } = place;
   const { enPropre, commandes, commande } = ordresAuLieu(partie, place, groupe);
   const { tenant } = tenueDuNoeud(s, { lieu: place.id });
   const equipes = equipesDuLieu(s, place.id);
   const auLieu = troupes(partie, effectif, false), enRang = troupes(partie, groupe.effectif, true);
   const tous = troupes(partie, hommesDuLieuEntier(s, place.id), false);
   const aSesOrdres = enPropre ? tous : tous.filter((t) => commandes.includes(t.homme.poste));
-  const { [place.id]: { manquants } = {} } = s.postesDesLieux;
+  const { [place.id]: { manquants, solde } = {} } = s.postesDesLieux;
   return {
-    nom: place.label, taille: place.taille ?? null, clos: place.assaut !== undefined, region: regionDe(s.worldMap, { lieu: place.id })?.label ?? null,
+    nom: place.label, taille: place.taille ?? null, clos: enceinteDuLieu(s, place) !== undefined, region: regionDe(s.worldMap, { lieu: place.id })?.label ?? null,
     enPropre, commandes, commande,
     tenant: tenant && (tenant.nom ?? nomEnVue(s, tenant.id)),
     postes: POSTES_DU_LIEU.flatMap((poste) => (effectif[poste] === undefined ? [] : [{
@@ -260,6 +265,7 @@ export function lieuTenuEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, compose: Co
     auLieu, enRang, mouvement: mouvement(partie, place.id, auLieu, enRang, compose),
     aSesOrdres, travaux: travaux(partie, place, aSesOrdres.length ? aSesOrdres : tous, compose),
     commandement: commandement(partie, place, compose),
+    constructions, solde: solde?.impayee ? { impayee: solde.impayee.jours } : solde?.demie ? 'demie' as const : null,
     humeurs: jaugesDuPorteur('lieu', partie.catalogue).map((j) => humeur(partie, place, j)),
     indemniser: { prix: indemniteDuLieu(s, place.id), ...geste('indemniserLesHabitants', [groupe.id], refusDIndemniser(s, groupe.id)) },
   };

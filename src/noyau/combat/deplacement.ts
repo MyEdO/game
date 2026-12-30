@@ -17,6 +17,8 @@ import { testDeRegle } from '../../engine/reglesChiffrees';
 import { meleeReachTiles } from '../../engine/engagement';
 import type { IssueDEmpoignade } from '../../engine/grapple';
 import { elanDe } from '../../engine/elan';
+import { parUnBienDeLaCible } from '../../engine/magic';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { campSpend } from './advantagePool';
 import { sizeGap } from '../../engine/size';
@@ -27,7 +29,7 @@ import { distanceDeContact, auContact, distanceAuSol } from '../monde/footprint'
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import { retreatAdvantageCost, keptAdvantageOnDisengage } from '../../engine/combatFeatures/dispatch';
 import { runMultiplier } from '../../engine/traits/dispatch';
-import { yeuxDe, eclairagePourLePorteur } from '../visionState';
+import { yeuxDe, eclairagePourLePorteur, zonesVues } from '../visionState';
 import { flowPorteUneOp } from '../../engine/flowCore';
 import { ouiOuNon } from '../noeudDeChoix';
 import { applyOps } from '../../engine/ops';
@@ -45,7 +47,7 @@ import { unarmedWeapon } from '../../engine/items/mainsNues';
 import { mouvementDeVol } from '../../engine/encumbrance';
 import { isOutOfAction, peutPrendrePourCible, COND, isActionLocked, poserLEtat } from '../../engine/conditions';
 import type { EtatTestCtx } from '../../engine/conditions';
-import { zoneTraversee, zonesEnJeu, milieuDeLaZone } from '../monde/zones';
+import { casesContiennent, casesCouvrent, zoneTraversee, zonesEnJeu, milieuDeLaZone } from '../monde/zones';
 import type { BattleZone } from '../monde/zones';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import { opsDuPorteur, passiveMods } from '../../engine/trauma';
@@ -107,7 +109,7 @@ import { conditionsTenues } from '../soldeDuJet';
 import { activeCombatant, refusDuDetourne } from './arme';
 import type { JeuAvecCatalogue } from './arme';
 import { payerLesActions, APPROCHE_KIND } from './etapes';
-import { peursDe, groupesDesSources } from './psychologie';
+import { peursDApproche, groupesDesSources } from './psychologie';
 
 /** L'actif s'il est un héros-ATTAQUANT (arme à brandir + position) — précondition PARTAGÉE des calculs
  *  d'éligibilité de cible. Un navire-coque (sans arme) renvoie null : il agit en UNITÉ (Tests d'équipage), il
@@ -127,7 +129,7 @@ export function castSightBlocked(get: Get<JeuAvecCatalogue>, from: Combatant, to
   const { scene, battle } = get();
   if (!scene || !from.pos) return false;
   const cat = catalogueDu(get());
-  return yeuxDe({ battle }, from, cat).every((x) => !losClear(scene, pointDeVueDe(x, x.pos!), to, voileDuLieu(get(), x), cat));
+  return !zonesVues(get(), from, true).some((z) => casesContiennent(z.tiles, to, scene, cat)) && yeuxDe({ battle }, from, cat).every((x) => !losClear(scene, pointDeVueDe(x, x.pos!), to, voileDuLieu(get(), x), cat));
 }
 
 /** Rien de `cible` n'est-il dans la Ligne de Vue du corps de `from` (`pointVise`) ? */
@@ -137,12 +139,16 @@ function cibleMasquee(get: Get<JeuAvecCatalogue>, from: Combatant, cible: Combat
   return !cibleDegagee(scene, pointDeVueDe(from, from.pos), cible, makeLosMemo(scene, voileDuLieu(get(), from), cat).clear, cat);
 }
 
+/** `cible` est-elle dans une zone où les Sorts de `from` visent sans Ligne de Vue (`zonesVues`) ? HEPG 45 l.155 */
+const viseParUneZone = (s: JeuAvecCatalogue, from: Combatant, cible: Combatant): boolean =>
+  zonesVues(s, from, true).some((z) => casesCouvrent(z.tiles, cible, s.scene, catalogueDu(s)));
+
 /** `castSightBlocked` vers le point que `from` vise sur `cible`, par tous ses yeux (`yeuxDe`), bord fermé compris (`bordQuiSepare`), l'arme
  *  `arme` en main, ou vers une pièce que sa rune cache à ses ennemis (`pieceInvisible`). LDB 46 l.121 ; DPG 34 l.425 */
 export function castTargetSightBlocked(get: Get<JeuAvecCatalogue>, from: Combatant, cible: Combatant, arme?: string): boolean {
   const { battle } = get(), cat = catalogueDu(get());
   if (battle && motifDeSeparation(battle.combatants, from, cible, cat, arme)) return true;
-  return (campOf(cible) !== campOf(from) && pieceInvisible(cible, cat)) || yeuxDe(get(), from, cat).every((x) => cibleMasquee(get, x, cible));
+  return (campOf(cible) !== campOf(from) && pieceInvisible(cible, cat)) || (!viseParUneZone(get(), from, cible) && yeuxDe(get(), from, cat).every((x) => cibleMasquee(get, x, cible)));
 }
 
 /** Ce que `lanceur` ne voit pas de `cible`, sa Ligne de Vue mise à part : il ne l'aperçoit pas (`apercoit`), ou sa case est au
@@ -150,7 +156,7 @@ export function castTargetSightBlocked(get: Get<JeuAvecCatalogue>, from: Combata
 export function sortSansVoirSaCible(s: JeuAvecCatalogue, lanceur: Combatant, cible: Combatant): boolean {
   const cat = catalogueDu(s);
   return yeuxDe(s, lanceur, cat).every((x) => !apercoit(x, cible, cat)
-    || (!!s.battle && !!s.scene && lanceur.id !== cible.id && !!x.pos && !!cible.pos && eclairagePourLePorteur(s, x, pointDeVueDe(x, x.pos), cible.pos, cat) === 'noir'));
+    || (!!s.battle && !!s.scene && !viseParUneZone(s, lanceur, cible) && lanceur.id !== cible.id && !!x.pos && !!cible.pos && eclairagePourLePorteur(s, x, pointDeVueDe(x, x.pos), cible.pos, cat) === 'noir'));
 }
 
 /** Raisons pour lesquelles `resolveMovement` refuse une case. `course-non-armee` et `frenesie-eloigne`
@@ -301,9 +307,10 @@ export function castOutOfSightTargetIds(get: Get): Set<string> {
   if (!battle) return ids;
   const active = activeCombatant(battle);
   if (!active || !controlsCombatant(get(), active) || !active.pos) return ids;
+  const sort = battle.selectedSpellId ? entreeDe('spells', battle.selectedSpellId, get().catalogue) : undefined;
   for (const c of battle.combatants) {
     if (campOf(c) === campOf(active) || isOutOfAction(c, get().catalogue) || !c.pos) continue; // camp RELATIF
-    if (sortSansVoirSaCible(get(), active, c) || castTargetSightBlocked(get, active, c)) ids.add(c.id);
+    if (!(sort && parUnBienDeLaCible(sort, active, c.id)) && (sortSansVoirSaCible(get(), active, c) || castTargetSightBlocked(get, active, c))) ids.add(c.id);
   }
   return ids;
 }
@@ -707,7 +714,7 @@ export function fearedSourcesTowards(get: Get, battle: BattleState, active: Comb
   const { pos } = active;
   if (!pos || isPsychImmune(active, undefined, get().catalogue)) return [];
   const { scene, campaignNarratif, catalogue: cat } = get();
-  return peursDe(battle, active, cat).flatMap((p) => {
+  return peursDApproche(battle, active, cat).flatMap((p) => {
     if (p.sourceId === undefined) return [];
     const src = sourcePsyAuCombat(battle, p.sourceId, cat);
     const { ancre } = src;
@@ -718,16 +725,16 @@ export function fearedSourcesTowards(get: Get, battle: BattleState, active: Comb
   });
 }
 
-/** L'allégeance de `c` est-elle `prudente` ? VDM 08 l.548 */
+/** L'allégeance de `c` lui laisse-t-elle refuser un ordre ? VDM 08 l.548 ; DSLF 022 l.13 */
 export const estPrudent = (c: Combatant): boolean => !!effetAgissant(c, 'allegeance')?.allegeance?.prudent;
 
-/** Le refus de `c`, dont l'allégeance est `prudente`, de sauter, de suivre un `chemin` que coupe une zone qui blesse, ou
- *  d'attaquer une `cible` plus grande que lui de deux crans ; `null` : il obéit. VDM 08 l.548 */
+/** Le refus de `c`, dont l'allégeance est `prudente`, de sauter, de suivre un `chemin` que coupe une zone qui blesse, ou, devant tout
+ *  `danger`, d'attaquer une `cible` plus grande que lui de deux crans ; `null` : il obéit. VDM 08 l.548 ; DSLF 022 l.13 */
 export function refusDuPrudent(get: Get<JeuAvecCatalogue>, c: Combatant, ordre: { saut: true } | { chemin: readonly Pt[] } | { cible: Combatant }): RaisonDuRefus | null {
   if (!estPrudent(c)) return null;
   const s = get(), cat = catalogueDu(s);
   const blesse = (z: BattleZone): boolean => [z.onCross, z.perRound].some((flow) => flow && flowPorteUneOp(flow, opIsDamage));
-  const perilleux = 'saut' in ordre || ('cible' in ordre ? sizeGap(ordre.cible.size, c.size, cat) >= 2
+  const perilleux = 'saut' in ordre || ('cible' in ordre ? effetAgissant(c, 'allegeance')?.allegeance?.prudent === 'danger' && sizeGap(ordre.cible.size, c.size, cat) >= 2
     : zonesEnJeu(s).some((z) => blesse(z) && zoneTraversee(z, c, ordre.chemin, s.scene, cat)));
   return perilleux ? { motif: 'ordreTropDangereux', qui: nomDe(c) } : null;
 }

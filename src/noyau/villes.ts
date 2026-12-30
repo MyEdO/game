@@ -8,11 +8,12 @@ import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import type { MapPlace } from './worldMap';
+import { placeById, type MapPlace } from './worldMap';
 import { SEIGNEUR, type Gouvernement } from '../data/schemas/grammaire/gouvernement';
-import { entreeDe, regle, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { daysPerYear, joursParSemaine } from '../engine/clock';
+import { constructionPreferee, prixDeLaConstruction, type SorteABatir } from '../engine/constructions';
 import { tenantDe } from '../engine/factions';
 import {
   ouvriersDesRues,
@@ -26,6 +27,7 @@ import {
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import { compagnieParId, placeDuHeros } from './compagnies';
+import { constructionsOffertes, laRegie } from './constructionsDuLieu';
 import { ecrireAuLieu } from './etatsDesLieux';
 import { tenantEnPersonne } from './garde';
 import { paysDuLieu } from './paysDuLieu';
@@ -33,8 +35,8 @@ import { paysDuLieu } from './paysDuLieu';
 export type Affaire = EntreeDuDataset<'affairesDeVille'>;
 export type VilleEnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
-/** Les semaines de recettes que tient en caisse une ville sans état en partie. Valeur maison. */
-const SEMAINES_D_AVANCE = 8;
+/** Les semaines de revenu que tiennent d'avance la caisse d'une ville et le trésor d'une faction (`noyau/bourseDuLieu.ts`) sans état en partie. Valeur maison. */
+export const SEMAINES_D_AVANCE = 8;
 
 /** Une compagnie ou un héros de la partie tient-il le lieu `lieu` en propre, la compagnie `id` si elle est donnée. PUR. */
 export function tenueParLaPartie(s: VilleEnJeu, lieu: IdDeLieu, id?: IdDeCompagnie): boolean {
@@ -53,36 +55,50 @@ export function gouvernementEnPlace(s: VilleEnJeu, { id: lieu, tenant, gouvernem
   return { ...gouvernement, seigneur: { label: t('ville.seigneurDeLaPartie') } };
 }
 
-/** Ce que lève en `jours` jours, une semaine par défaut, le gouvernement `g` à l'impôt `impot`, en sous de cuivre : l'unité des caisses et des coûts. PUR. */
-export const recettes = (s: VilleEnJeu, g: Gouvernement, impot: NiveauDImpot = 'ordinaire', jours?: number): number => {
+/** Les âmes du lieu `lieu` que l'impôt frappe (`MapPlace.habitants`) ; aucune où la carte n'en dit rien. PUR. */
+const habitantsDe = (s: VilleEnJeu, lieu: IdDeLieu): number => placeById(s.worldMap!, lieu)?.habitants ?? 0;
+
+/** Ce que lève en `jours` jours, une semaine par défaut, l'impôt `impot` au lieu `lieu`, en sous de cuivre : l'unité des caisses et des coûts. PUR. */
+export const recettes = (s: VilleEnJeu, lieu: IdDeLieu, impot: NiveauDImpot = 'ordinaire', jours?: number): number => {
   const cat = catalogueDu(s);
-  return recettesDuJour(g.habitants, { pistoles: regle('impot-par-tete-pistoles', cat), imposes: regle('habitants-imposes-pct', cat), joursParAn: daysPerYear(cat), impot }) * (jours ?? joursParSemaine(cat));
+  return recettesDuJour(habitantsDe(s, lieu), { pistoles: regle('impot-par-tete-pistoles', cat), imposes: regle('habitants-imposes-pct', cat), joursParAn: daysPerYear(cat), impot }) * (jours ?? joursParSemaine(cat));
 };
 
-/** Ce que lève en `jours` jours la ville `lieu`, que gouverne `g`, à l'impôt `impot` : ses recettes (`recettes`), à la part des habitants que la guerre
+/** Ce que lève en `jours` jours le lieu `lieu` à l'impôt `impot` : ses recettes (`recettes`), à la part des habitants que la guerre
  *  y a laissés (`paysDuLieu`). PUR. MyEdO/game#7713 */
-export const impotLeve = (s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, impot: NiveauDImpot = 'ordinaire', jours?: number): number =>
-  Math.round((recettes(s, g, impot, jours) * paysDuLieu(s, lieu).habitants) / 100);
+export const impotLeve = (s: VilleEnJeu, lieu: IdDeLieu, impot: NiveauDImpot = 'ordinaire', jours?: number): number =>
+  Math.round((recettes(s, lieu, impot, jours) * paysDuLieu(s, lieu).habitants) / 100);
 
-/** Les ouvriers qu'emploie aux rues la ville de `habitants` âmes : aucun, si elle les a laissées (`rues`). PUR. MCLB 02 l.2304 */
-export const ouvriersDe = (s: VilleEnJeu, { habitants }: Pick<Gouvernement, 'habitants'>, rues: SoinDesRues = 'tenues'): number =>
-  (rues === 'laissees' ? 0 : ouvriersDesRues(habitants, regle('habitants-par-ouvrier-des-rues', catalogueDu(s))));
+/** Les ouvriers qu'emploie aux rues la ville `lieu` : aucun, si elle les a laissées (`rues`). PUR. MCLB 02 l.2303 */
+export const ouvriersDe = (s: VilleEnJeu, lieu: IdDeLieu, rues: SoinDesRues = 'tenues'): number =>
+  (rues === 'laissees' ? 0 : ouvriersDesRues(habitantsDe(s, lieu), regle('habitants-par-ouvrier-des-rues', catalogueDu(s))));
 
-/** L'état de la ville `lieu`, gouvernée par `g` : celui de la partie, sinon sa caisse de départ. PUR. */
-export const villeDe = (s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement): EtatDeVille => s.villes[lieu] ?? { caisse: recettes(s, g) * SEMAINES_D_AVANCE };
+/** L'état de la ville `lieu` : celui de la partie, sinon sa caisse de départ. PUR. */
+export const villeDe = (s: VilleEnJeu, lieu: IdDeLieu): EtatDeVille => s.villes[lieu] ?? { caisse: recettes(s, lieu) * SEMAINES_D_AVANCE };
 
-/** Écrit la ville `lieu`, gouvernée par `g`, par `f`. */
-export function ecrireLaVille(get: Get, set: Set, lieu: IdDeLieu, g: Gouvernement, f: (v: EtatDeVille) => EtatDeVille): void {
-  const ville = villeDe(get(), lieu, g);
+/** Écrit la ville `lieu` par `f`. */
+export function ecrireLaVille(get: Get, set: Set, lieu: IdDeLieu, f: (v: EtatDeVille) => EtatDeVille): void {
+  const ville = villeDe(get(), lieu);
   ecrireAuLieu(get, set, 'villes', lieu, () => f(ville));
 }
 
-/** Le coût de l'issue `issue` pour la ville que gouverne `g`, en sous de cuivre. PUR. */
-export const coutDeLIssue = (s: VilleEnJeu, g: Gouvernement, issue: Affaire['issues'][number]): number => Math.round((issue.coute ?? 0) * recettes(s, g));
+/** La construction que bâtirait au lieu `lieu` l'issue `issue` (`construit`) : de celles que sa caisse paie, celle qui sert le mieux le thème voulu ; `undefined` : aucune. PUR. MyEdO/game#6075 */
+export const constructionDeLIssue = (s: VilleEnJeu, lieu: IdDeLieu, { effects }: Affaire['issues'][number]): SorteABatir | undefined =>
+  (effects?.construit === undefined ? undefined : constructionPreferee(constructionsOffertes(s, placeById(s.worldMap!, lieu)!, villeDe(s, lieu).caisse), { [effects.construit]: 1 }));
 
-/** Les issues de l'affaire `affaire` que la ville peut payer. PUR. */
-export const issuesOuvertes = (s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, affaire: Affaire): Affaire['issues'] =>
-  affaire.issues.filter((i) => coutDeLIssue(s, g, i) <= villeDe(s, lieu, g).caisse);
+/** Le coût de l'issue `issue` pour la ville `lieu`, en sous de cuivre : le sien, et le prix de ce qu'elle bâtit. PUR. */
+export const coutDeLIssue = (s: VilleEnJeu, lieu: IdDeLieu, issue: Affaire['issues'][number]): number => {
+  const batie = constructionDeLIssue(s, lieu, issue);
+  return Math.round((issue.coute ?? 0) * recettes(s, lieu)) + (batie ? prixDeLaConstruction(batie) : 0);
+};
+
+/** Les affaires qu'un élu propose : celles qui ne naissent pas d'elles-mêmes, hors de celles qui bâtissent quand les lieux ne s'administrent pas (`laRegie`). PUR. EDO 10 l.27 */
+export const affairesAProposer = (s: VilleEnJeu): Affaire[] =>
+  collectionDuCatalogue('affairesDeVille', catalogueDu(s)).filter((a) => !a.when && (laRegie(s) || !a.issues.some((i) => i.effects?.construit)));
+
+/** Les issues de l'affaire `affaire` que la ville peut payer, et bâtir. PUR. */
+export const issuesOuvertes = (s: VilleEnJeu, lieu: IdDeLieu, affaire: Affaire): Affaire['issues'] =>
+  affaire.issues.filter((i) => (i.effects?.construit === undefined || constructionDeLIssue(s, lieu, i) !== undefined) && coutDeLIssue(s, lieu, i) <= villeDe(s, lieu).caisse);
 
 /** Les héros qui tiennent une voix du siège `siege` au lieu `lieu`. PUR. */
 export const siegesTenus = (s: Pick<Jeu, 'villes'>, lieu: IdDeLieu, siege: string): readonly { readonly id: string }[] => s.villes[lieu]?.tenus?.[siege] ?? [];
@@ -129,7 +145,7 @@ export const deliberationsOuvertes = ({ affaires = {}, scrutins = {} }: EtatDeVi
 
 /** La délibération ouverte de clé `cle` à la ville `lieu`, sinon l'affaire `cle` telle qu'elle s'ouvrirait (`enProjet`) ; `undefined` : aucune. PUR. */
 export function deliberationDe(s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, cle: string, enProjet?: DeliberationEnCours): Deliberation | undefined {
-  const { affaires, scrutins } = villeDe(s, lieu, g);
+  const { affaires, scrutins } = villeDe(s, lieu);
   const siege = siegeDeLElection(cle);
   const ouverte = siege === undefined ? affaires?.[cle] ?? enProjet : scrutins?.[siege];
   if (!ouverte) return undefined;
@@ -140,7 +156,7 @@ export function deliberationDe(s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, c
   };
   if (siege === undefined) {
     const affaire = entreeDe('affairesDeVille', cle, catalogueDu(s));
-    return affaire && { ...lue(issuesOuvertes(s, lieu, g, affaire)), label: affaire.label, sinon: affaire.sinon.id };
+    return affaire && { ...lue(issuesOuvertes(s, lieu, affaire)), label: affaire.label, sinon: affaire.sinon.id };
   }
   const { candidat } = scrutins![siege];
   const nom = placeDuHeros(s, candidat.id);

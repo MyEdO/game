@@ -110,21 +110,12 @@ test('les solides d’un décor sortent du paquet, et se lisent à leur place (#
   }
 })
 
-test('une entrée à variantes garde ses propres textes et ses variantes ; ses dessins imbriqués sortent (#7810)', () => {
+test('une entrée à variantes sort ses longs textes, ceux de ses variantes et ses dessins ; un champ que la variante retire reste nul (#7810)', () => {
   const dessin = '<svg>'.padEnd(200, 'x')
   const phrase = 'mot '.repeat(40)
-  const donnee = [{ id: 'baliste', desc: phrase, vues: { S: dessin }, variants: [{ when: { coeur: '5e' }, desc: phrase }] }]
-  const attendue = structuredClone(donnee)
-  assert.deepEqual(sortir(donnee), [dessin])
-  assert.equal(donnee[0].vues.S, MARQUE)
-  donnee[0].vues.S = dessin
-  assert.deepEqual(donnee, attendue)
-})
-
-test('une entrée à variantes garde la place de ses justifications, et leur dedans sort (#7810)', () => {
-  const donnee = [{ id: 'baliste', descRef: { book: 'ldb', parts: ['a'] }, variants: [{ when: { coeur: '5e' }, alsoIn: ['crb'] }] }]
-  assert.deepEqual(sortir(donnee), ['ldb', ['a'], 'crb'])
-  assert.deepEqual(donnee[0], { id: 'baliste', descRef: { book: MARQUE, parts: MARQUE }, variants: [{ when: { coeur: '5e' }, alsoIn: [MARQUE] }] })
+  const donnee = [{ id: 'baliste', desc: phrase, vues: { S: dessin }, variants: [{ when: { coeur: '5e' }, desc: phrase.toUpperCase(), note: null }] }]
+  assert.deepEqual(sortir(donnee), [phrase, dessin, phrase.toUpperCase()])
+  assert.deepEqual(donnee, [{ id: 'baliste', desc: MARQUE, vues: { S: MARQUE }, variants: [{ when: { coeur: '5e' }, desc: MARQUE, note: null }] }])
 })
 
 test('le volume d’un décor et les listes de noms d’une race sortent, si courts soient-ils (#7810)', () => {

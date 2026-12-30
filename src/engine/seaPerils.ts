@@ -3,15 +3,15 @@ import { entreeDeLaCollection, type Catalogue } from '../data/schemas/catalogue/
 import { shipSizeSchema } from '../data/schemas/grammaire/valeurs/plan';
 import type { Difficulty } from './types';
 import type { ModLine } from './combat';
-import type { CodexTarget } from './ruleRefs';
+import type { CibleEnVue } from './ruleRefs';
 import { t } from '../i18n';
 
 type ShipSize = (typeof shipSizeSchema.options)[number];
 
-/** MDG 13 l.475-499 */
+/** MDG 13 l.473-497 */
 export type SeaHazardDef = Catalogue['sea-perils.json']['hazards'][number];
 
-/** MDG 13 l.514-537 */
+/** MDG 13 l.512-535 */
 export type WhirlpoolDef = Catalogue['sea-perils.json']['tourbillons'][number];
 
 export function findSeaHazard(id: string, cat: Catalogue = catalogueDuProcessus()): SeaHazardDef | undefined {
@@ -19,7 +19,7 @@ export function findSeaHazard(id: string, cat: Catalogue = catalogueDuProcessus(
   return document && entreeDeLaCollection(document.hazards, id, cat);
 }
 
-/** MDG 13 l.501-511 */
+/** MDG 13 l.499-509 */
 export type StraitDef = Catalogue['sea-perils.json']['detroits'][number];
 
 export function findStrait(id: string, cat: Catalogue = catalogueDuProcessus()): StraitDef | undefined {
@@ -32,7 +32,7 @@ export function findWhirlpool(id: string, cat: Catalogue = catalogueDuProcessus(
   return document && entreeDeLaCollection(document.tourbillons, id, cat);
 }
 
-/** MDG 13 l.429-438 */
+/** MDG 13 l.428-436 */
 export function perilManagement(distanceM: number, cat: Catalogue): { spot: Difficulty; avoid: Difficulty } {
   const rows = [...(cat['sea-perils.json']?.gestionDesPerils ?? [])].sort((a, b) => a.distanceM - b.distanceM);
   const row = rows.find((r) => distanceM <= r.distanceM) ?? rows[rows.length - 1];
@@ -40,18 +40,18 @@ export function perilManagement(distanceM: number, cat: Catalogue): { spot: Diff
   return { spot: row.spot, avoid: row.avoid };
 }
 
-/** MDG 13 l.473 */
+/** MDG 13 l.471 */
 export function strandingPenalty(shipEnc: number, cargoEnc: number): number {
   return -(Math.max(0, shipEnc) + Math.max(0, cargoEnc));
 }
 
-/** MDG 13 l.473 ; MSRC 07 l.99 */
-export function strandingPenaltyLine(shipEnc: number, cargoEnc: number, ref: CodexTarget): ModLine | null {
+/** MDG 13 l.471 ; MSRC 07 l.99 */
+export function strandingPenaltyLine(shipEnc: number, cargoEnc: number, ref: CibleEnVue): ModLine | null {
   const value = strandingPenalty(shipEnc, cargoEnc);
   return value ? { label: t('tp.modStranding'), value, famille: 'circonstance', ref } : null;
 }
 
-/** Les pénalités de Man et de M d'un navire de Taille `taille` empêtré dans le péril `peril`. MDG 13 l.487-489 */
+/** Les pénalités de Man et de M d'un navire de Taille `taille` empêtré dans le péril `peril`. MDG 13 l.485-487 */
 export function penaliteDEmpetrement(peril: SeaHazardDef, taille: ShipSize): { manDR: number; mMod: number } {
   const sizes = shipSizeSchema.options;
   const idx = sizes.indexOf(taille);

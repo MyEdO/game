@@ -1,10 +1,10 @@
+import { libelleDeLEntite } from '../codex/mots/noms';
 import { groupesDe, groupMatch } from '../../engine/groups';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { PendingMiscastStep } from '../pendings/incident';
 import type { CascadeStep } from '../pendings/cascade';
 import type { LancerDuSort, SortJoue } from '../pendings/coup';
 import type { Combatant, EffectSource, AireDEffet } from '../../engine/types';
-import { CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { t as tr } from '../../i18n';
 import type { Applique } from '../../engine/faits';
 import { campAdvantageHooks } from './advantagePool';
@@ -17,6 +17,7 @@ import { aUnePasseDuLanceur, evalCondition, spellFlowFor, lierLesTirages } from 
 import { combatConditionCtx } from './flowEval';
 import { faitsDuLieu } from '../faitsDuLieu';
 import { applyOps } from '../../engine/ops';
+import { hebergerLesCibles } from '../combatPlacement';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { FormuleSansTirage } from '../../engine/ops/formules';
 import { gainCorruption, crochetsDeCorruption } from '../corruptionFlow';
@@ -25,7 +26,6 @@ import { domaineDuLancement } from '../../engine/grimoire';
 import { politiqueDIncantation } from '../../engine/politiqueDIncantation';
 import { rollMiscast, miscastTableId, LIBELLE_DE_GRAVITE } from '../../engine/miscast';
 import { isDoubleRoll } from '../../engine/tests';
-import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { isInanimate } from '../../engine/structures';
 import { campOf, effectivelyHostile } from '../../engine/relations';
 import { isRation } from '../../engine/items/inventaire';
@@ -110,7 +110,7 @@ export const sujetsDuTirage = (get: Get, caster: Combatant, zone: ZoneDuContreco
 export function jouerLesOpsDuDe(get: Get, set: SetFn, caster: Combatant, suites: ReturnType<typeof suitesDuDe>['ops'], epargne = 0): number {
   let reste = epargne;
   for (const { ops, zone, source } of suites) {
-    const label = refLabel(CATEGORY_BY_SOURCE_KIND[source.kind], { id: source.id }, undefined, get().catalogue);
+    const label = libelleDeLEntite(source, get().catalogue);
     for (const cible of zone ? dansLaZoneDuContrecoup(get, caster, zone) : [caster]) {
       const dus = cible.id === caster.id ? epargnerLaCorruption(ops, reste) : undefined;
       if (dus) reste = dus.reste;
@@ -136,7 +136,7 @@ export function coutDuLancement(get: Get, set: SetFn, caster: Combatant, ops: Ga
 }
 
 /** Le lanceur à capacité `castingHunger` qui lance un Sort à composant sans en consumer un, et sans Vivres sur
- *  lui, perd 1 Blessure par NI du Sort (op `wounds`). ADE II 2 l.769 */
+ *  lui, perd 1 Blessure par NI du Sort (op `wounds`). ADE II 2 l.766 */
 export function faimALIncantation(get: Get, set: SetFn, caster: Combatant, spell: SpellData, componentUsed: boolean, lines: EntreeDuJournal[]): void {
   if (spell.cn == null) return;
   const faim = componentUsed || !prendUnComposant(spell, get().catalogue) ? undefined : traitALaCapacite(caster.traits, 'castingHunger', get().catalogue);
@@ -146,7 +146,7 @@ export function faimALIncantation(get: Get, set: SetFn, caster: Combatant, spell
 
 // ---------------------------------------------------------------------------
 // Les tirages d'INCANTATION IMPARFAITE / COLÈRE en étapes à TABLE (#942 L6) — LDB 46 l.34-80 et
-// LDB 40 l.52-89 ; les relances prescrites (l.54-55) sont des étapes INSÉRÉES.
+// LDB 40 l.52-86 ; les relances prescrites (l.54-55) sont des étapes INSÉRÉES.
 // ---------------------------------------------------------------------------
 
 /** DÉCLARATION de l'étape à TABLE d'une Imparfaite/Colère (dé à poser), sous l'`id` que l'appelant
@@ -258,8 +258,8 @@ export function jouerLeSortLance(get: Get, set: SetFn, caster: Combatant, target
   const affects = filtreHorsPoseDuSort(spell);
   const apresSaPose = agitApresSaPose(spell);
   const centreDirect = centreDirectDeLaZone(get, spell, caster, target);
-  const cibles = apresSaPose ? [] : (couvertsHorsCombat(get(), caster, spell, 0, { sl }) ?? [target, ...voisins])
-    .filter((c) => !affects || evalCondition(affects, combatConditionCtx(c, { caster, now: get().gameTime, centreDeZone: centreDirect, issue: issueDeMarge(sl) }, faitsDuLieu(get))));
+  const cibles = apresSaPose ? [] : hebergerLesCibles(get, set, (couvertsHorsCombat(get(), caster, spell, 0, { sl }) ?? [target, ...voisins])
+    .filter((c) => !affects || evalCondition(affects, combatConditionCtx(c, { caster, now: get().gameTime, centreDeZone: centreDirect, issue: issueDeMarge(sl) }, faitsDuLieu(get)))));
   const aire = aireDuSort(get, caster, spell, centreDirect, 0);
   const duree = dureeDuLancer(get, caster, spell, sl);
   const lignes = cibles.flatMap((cible) => runCastFlow(get, set, cible, caster, spellFlowFor(spell.effects, 'target'),

@@ -1,19 +1,19 @@
 /** Les fenêtres du combat : leurs choix, leurs réglages, leurs sorties, leurs validations et leurs clôtures. */
 import type { Get, Set } from '../flowTypes';
 import type { Combatant } from '../../engine/types';
-import { acteursEnJeu, actorIn, apresLeReport, inBattleId, porteurParId } from '../monde/combatants';
+import { actorIn, apresLeReport, inBattleId, porteurParId } from '../monde/combatants';
 import { testerLAnimosite } from '../cibleAcquise';
 import { ciblesDAnimositeAcquise } from '../../engine/psychology';
 import type { ChoixDesFenetres, CorpsDesChoix } from '../choixDesFenetres';
 import { touchActors } from '../combatOrParty';
-import { jouerFlowEntier } from '../effets/marche';
-import { poursuivreLaSerie } from './porterLeCoup';
-import { reprendreLOperationApresLeDestin } from '../medicFlow';
+import { confierAuGeste, jouerLesClotures } from '../effets/suites';
+import { fermerLOperationDuMourant } from '../medicFlow';
 import { checkPartyWiped } from '../partyWipe';
 import { lancerLeRound, reprendreLaLimiteDuRound, resumeEnemyTurn } from './passageDuTour';
 import { checkBattleOver, cloreLaReprise } from './finDeCombat';
 import type { Jeu } from '../etat';
 import type { DefenseDue } from '../pendings/defense';
+import type { Suite } from '../pendings/cloture';
 import { jouerLesEffetsEnAttente, reprendreApresSauvegarde } from './critiquesDuCoup';
 import { type Applique, entreeDeFait } from '../../engine/faits';
 import { auteurDeLaCause, constaterDeces, survivreParLeDestin } from '../../engine/fortune';
@@ -67,15 +67,13 @@ import {
 } from '../fenetreDIncantation';
 import { etapeDIncantationCourante, incantationCourante, incantationEnCours, reglerLIncantation } from '../etapeDIncantation';
 import {
-  capaciteDeCibles,
   centreDeLIA,
   choixDuSortPermis,
   ciblesDeLIncantation,
-  overcastTargetCandidates,
   poserLeDomaineDeFocalisation,
-  spellSightOf,
   surincantationRejugee,
 } from './incantation';
+import { capaciteDeCibles, candidatesDeLIncantation, spellSightOf } from './ciblesDeSurincantation';
 import { effectiveSpellOf, epreuveDue, overcastReset } from './surincantation';
 import { domainesEnAttente, estCapDePoussee, formesEnAttente, optionsDeSurincantationEnAttente } from '../reglagesDIncantation';
 import { finirLIncantation, perdreDesBlessuresContreDR } from './jetDIncantation';
@@ -87,6 +85,7 @@ import { chansonsDuChanteur, etapeDeLaChanson } from '../shipCrew';
 import { poserLaChanson } from './chansonDeMarin';
 import { reglerLaDistance, reglerLeVirage } from './manoeuvreDuNavire';
 import { spendableAdvantage } from './advantagePool';
+import { effortRegle } from './effort';
 import { etapeDeManoeuvre } from '../combatManeuvers';
 import { fermerLEnchainement } from './attaque';
 import { rendreLAction } from '../endTurnGuard';
@@ -107,18 +106,6 @@ import type { CloturesDuJet } from '../rollFlowSpecs';
 function animositeDuDestin(get: Get, set: Set, hero: Combatant, foeId: string | undefined): void {
   const tueur = foeId === undefined || foeId === hero.id ? undefined : porteurParId(get(), foeId);
   if (tueur) testerLAnimosite(get, set, hero, ciblesDAnimositeAcquise(hero, tueur, get().catalogue));
-}
-
-/** Hors bataille, le Destin résolu du héros `heroId` rend la main à ce qui l'attendait : la série d'attaques subies
- *  ouverte (`poursuivreLaSerie`), sinon l'opération dont la passe l'a ouvert (`reprendreLOperationApresLeDestin`), puis la
- *  défaite du groupe, si son choix la différait (`defaite`, `checkPartyWiped`). LDB 17 l.29-32 ; MDG 15 l.145 */
-function reprendreHorsBatailleApresLeDestin(get: Get, set: Set, heroId: string, issue: ChoixDesFenetres['destin']['issue'], defaite: boolean): void {
-  set(touchActors(get()));
-  if (get().serieSubie) jouerFlowEntier(poursuivreLaSerie(get, set));
-  else {
-    reprendreLOperationApresLeDestin(get, set, heroId, issue);
-    if (defaite) checkPartyWiped(get, set);
-  }
 }
 
 /** La bataille reprend après le Destin : la limite de Round qu'il tenait ; sinon l'issue, que le Destin différait
@@ -142,12 +129,12 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
    *  lignes closes par `cloreLaReprise` ; acceptée, la mort se constate. Les fenêtres d'un coup dans la file, au
    *  porteur sans Point, se tranchent ainsi sans s'ouvrir, sauf la mort de qui a survécu ; la dernière fenêtre tranchée
    *  rend la main à ce qui l'attendait, hors bataille comme en bataille, où le tour adverse reprend ensuite. */
-  const reprendreApresLeChoix = (p: NonNullable<Jeu['pendingFateSave']>, issue: ChoixDesFenetres['destin']['issue'], defaite = false): void => {
+  const reprendreApresLeChoix = (p: NonNullable<Jeu['pendingFateSave']>, issue: ChoixDesFenetres['destin']['issue'], suite: Suite, defaite = false): void => {
     let mourant = p.source === 'avantLesDegats' ? null : p;
     for (let tranchee: typeof p | null = p; tranchee;) {
       const hero = porteurParId(get(), tranchee.heroId);
       if (tranchee.source === 'avantLesDegats') {
-        const lignes = reprendreApresSauvegarde(get, set, tranchee.suite, { destin: { nie: tranchee === p && issue === 'eviter' } });
+        const lignes = reprendreApresSauvegarde(get, set, tranchee.touche, { destin: { nie: tranchee === p && issue === 'eviter' } });
         const cible = porteurParId(get(), tranchee.heroId);
         if (lignes.length && cible) cloreLaReprise(get, set, cible, lignes, tranchee.cause.assaillantId);
       } else if (hero && (tranchee === p ? issue === 'accepter' : hero.exitReason !== 'destin' && !(issue === 'survivre' && hero.id === p.heroId))) {
@@ -160,16 +147,21 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       const tete = get().pendingFateSave;
       tranchee = (tete?.source === 'avantLesDegats' || tete?.source === 'hit') && !porteurParId(get(), tete.heroId)?.fate ? tete : null;
       if (tranchee?.source === 'hit') jouerLesEffetsEnAttente(get, set, tranchee, false);
-      if (tranchee) avancerLaFileDuDestin(get, set);
+      if (tranchee) suite = [...suite, ...avancerLaFileDuDestin(get, set)];
     }
+    if (!get().battle && mourant && !(mourant === p && issue === 'eviter')) fermerLOperationDuMourant(get, set, mourant.heroId);
+    if (get().pendingFateSave) confierAuGeste(set, suite);
+    else jouerLesClotures(get, set, suite);
     if (get().pendingFateSave) {
       if (defaite) checkPartyWiped(get, set); // le héros suivant de la file la porte à son tour
       set(touchActors(get()));
       return;
     }
     if (get().battle) reprendreApresLeDestin(get, set);
-    else if (!mourant) set(touchActors(get()));
-    else reprendreHorsBatailleApresLeDestin(get, set, mourant.heroId, mourant === p ? issue : 'accepter', defaite);
+    else {
+      set(touchActors(get()));
+      if (defaite) checkPartyWiped(get, set);
+    }
   };
   const issues = {
     eviter: () => {
@@ -177,7 +169,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       if (p?.source !== 'hit' && p?.source !== 'avantLesDegats') return; // `fateSaveOptions` : seul un coup s'évite
       if (p.source === 'hit') laisserTomberLeCoup(get, set, p); // LDB 17 l.32
       const hero = porteurParId(get(), p.heroId);
-      if (!hero) return avancerLaFileDuDestin(get, set);
+      if (!hero) return jouerLesClotures(get, set, avancerLaFileDuDestin(get, set));
       // LDB 17 l.32 : le porteur rendu à son état d'avant le coup, puis le Point de Destin dépensé ; CRB 025 l.25 : avant
       // les Dégâts, le coup n'a encore rien écrit sur lui.
       if (p.source === 'hit') {
@@ -191,29 +183,27 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       journaliser(get, set, sacrifice ? [entreeDeFait(hero, sacrifice, { libelle: t('journal.destin.eviter') })] : [], 'information', { actorId: hero.id });
       animositeDuDestin(get, set, hero, p.cause.assaillantId);
       if (p.source === 'hit') jouerLesEffetsEnAttente(get, set, p, true);
-      avancerLaFileDuDestin(get, set);
-      reprendreApresLeChoix(p, 'eviter');
+      reprendreApresLeChoix(p, 'eviter', avancerLaFileDuDestin(get, set));
     },
     survivre: () => {
       const p = get().pendingFateSave;
       if (!p || p.source === 'avantLesDegats') return; // `fateSaveOptions` : survivre ne s'offre qu'à la mort
       const hero = porteurParId(get(), p.heroId);
       if (p.source === 'hit') jouerLesEffetsEnAttente(get, set, p, false);
-      avancerLaFileDuDestin(get, set);
-      if (!hero) return;
+      const suite = avancerLaFileDuDestin(get, set);
+      if (!hero) return jouerLesClotures(get, set, suite);
       const defaite = hero.mortEnSuspens?.defaite;
       const sortie: Applique = [];
-      if (!survivreParLeDestin(hero, hero.mortEnSuspens?.auteur ?? auteurDeLaCause(p.cause), !apresLeReport(get()) && !!inBattleId(get().battle, hero.id), sortie, get().catalogue, hero.mortEnSuspens?.survie)) return; // #237
+      if (!survivreParLeDestin(hero, p.cause, hero.mortEnSuspens?.auteur ?? auteurDeLaCause(p.cause), !apresLeReport(get()) && !!inBattleId(get().battle, hero.id), sortie, get().catalogue, hero.mortEnSuspens?.survie)) return; // #237
       journaliser(get, set, sortie, 'information', { actorId: hero.id });
       if (p.source === 'hit') animositeDuDestin(get, set, hero, p.cause.assaillantId);
-      reprendreApresLeChoix(p, 'survivre', defaite);
+      reprendreApresLeChoix(p, 'survivre', suite, defaite);
     },
     accepter: () => {
       const p = get().pendingFateSave;
       if (!p) return;
       if (p.source === 'hit') jouerLesEffetsEnAttente(get, set, p, false);
-      avancerLaFileDuDestin(get, set);
-      reprendreApresLeChoix(p, 'accepter');
+      reprendreApresLeChoix(p, 'accepter', avancerLaFileDuDestin(get, set));
     },
   } satisfies Record<ChoixDesFenetres['destin']['issue'], () => void>;
   return {
@@ -457,11 +447,10 @@ function reglagesDeLIncantation(get: Get, set: Set) {
     ciblesSupplementaires: (ids) => {
       const pc = incantationEnCours(get());
       if (!pc || !pc.result?.cast) return;
-      const pool = acteursEnJeu(get());
       const caster = actorIn(get(), pc.casterId);
       const spell = effectiveSpellOf(pc, caster, get().catalogue);
       if (!caster || !spell) return;
-      const eligibles = new Set(overcastTargetCandidates(get().scene, pool, caster, pc.targetId, spell, pc.overcast?.range ?? 0, spellSightOf(get), get().catalogue).map((c) => c.id));
+      const eligibles = new Set(candidatesDeLIncantation(get(), pc, caster, spell, spellSightOf(get)).map((c) => c.id));
       const cap = capaciteDeCibles(spell, pc.overcast?.targets ?? 0, caster, get().catalogue);
       const refus: RaisonDuRefus | null = ids.length > cap ? { motif: 'ciblesAuDela', cap }
         : new Set(ids).size < ids.length ? { motif: 'cibleRepetee' }
@@ -533,6 +522,10 @@ function reglagesDeLEtape(get: Get, set: Set) {
       const avantage = Math.max(1, Math.min(n, spendableAdvantage(get().battle, attaquant)));
       const { attaque, cible, passe } = e.meta ?? {};
       const etape = etapeDeManoeuvre(get, attaquant, { attaque: String(attaque), ...(cible ? { cible: String(cible) } : {}), avantage, passe: garanti(passe, e.id, 'laissez-passer de la manœuvre') }, e.id);
+      if (etape) poserLaCourante(get, set, etape);
+    },
+    effort: (n) => {
+      const etape = effortRegle(get(), n);
       if (etape) poserLaCourante(get, set, etape);
     },
   } satisfies Partial<CorpsDesReglages['cascade']>;

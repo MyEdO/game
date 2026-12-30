@@ -29,6 +29,7 @@ import { actorIn, inBattleId, porteurParId } from '../monde/combatants';
 import { checkPartyWiped } from '../partyWipe';
 import { garanti } from '../../lib/garanti';
 import { isWeaponActive } from '../../engine/weaponLoad';
+import { auService } from '../../engine/items/postes';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { crochetDuSol } from '../objetsAuSol';
 import { isOutOfAction, peutPrendrePourCible } from '../../engine/conditions';
@@ -41,6 +42,7 @@ import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import type { Scene } from '../monde/scene';
 import { echelleDe } from '../../geometry/grid';
 import { placerLeCouple } from '../monde/spawn';
+import { posteDeLaBataille } from '../monde/shipPostes';
 import { mountOf } from '../mount';
 import { voileDuLieu } from '../meteoDuLieu';
 import type { Pt } from '../monde/path';
@@ -181,7 +183,7 @@ const etapeDAttaque = (id: string, acteurId: string, coup?: AttaqueDue): BuiltCa
 
 /** Le Test de Main ensanglantée raté de `attacker` : l'objet de la main `hand` glisse (op `disarm`). Rend les lignes, et
  *  `tient` quand rien n'a glissé (gantelet verrouillé, objet qu'on n'arrache pas) : l'Action se poursuit alors.
- *  AA 07 l.117 ; AA 08 l.236 ; ADE II 02 l.738 */
+ *  AA 07 l.117 ; AA 08 l.236 ; ADE II 02 l.735 */
 export function glisseDeLaMain(get: Get, set: SetFn, attacker: Combatant, hand: Main): { lignes: EntreeDuJournal[]; tient: boolean } {
   const tenues = attacker.weapons.flatMap((w) => (w.uid ? [w.uid] : []));
   const lignes = applyOps(attacker, [{ op: 'disarm' }], { idNeuf: get().forgerUnId, auteurId: null, catalogue: get().catalogue, location: brasDeLaMain(hand), causeDeRetenue: { mainGatee: hand }, ...crochetDuSol(get, set) });
@@ -216,7 +218,7 @@ export type CibleDeLaSerie = { heros: Combatant } | { poste: PosteDuBord };
 /** OUVRE à la porte le dé `nombre` de l'op `attaquesSubies` sur la `cible` (patron `ouvrirChute`) : l'op voyage dans le
  *  `meta` de l'étape ; le héros est son `actorId`, le poste du membre de l'équipage est porté par le monde
  *  (`worldOwner`) et voyage dans le `meta`. L'applier `nombreDAttaquesSubies` ouvre la série au dé tombé.
- *  MDG 15 l.145, l.149 */
+ *  MDG 15 l.144, l.148 */
 export function ouvrirLeNombreDAttaquesSubies(set: SetFn, op: Extract<GameOp, { op: 'attaquesSubies' }>, cible: CibleDeLaSerie): void {
   pushDie(set, {
     id: `nombreDAttaquesSubies-${'heros' in cible ? cible.heros.id : 'equipage'}`,
@@ -235,7 +237,7 @@ export function ouvrirLeNombreDAttaquesSubies(set: SetFn, op: Extract<GameOp, { 
  *  de l'équipage naît au profil de son rôle (`membreDuBord`) et la série l'héberge. `restantes` est le dé tombé
  *  à la porte, `apresSuite` la suite que ce dé faisait attendre (#1508), gardée par la série jusqu'à sa fermeture ;
  *  puis la première attaque part par `attaqueDeLaSerie`.
- *  MDG 15 l.145, l.149 */
+ *  MDG 15 l.144, l.148 */
 export function ouvrirLaSerieSubie(get: Get, set: SetFn, cible: CibleDeLaSerie, op: Extract<GameOp, { op: 'attaquesSubies' }>, restantes: number, apresSuite: Suite | undefined): void {
   const assaillant = { id: get().forgerUnId('assaillant'), porteur: { statblock: op.assaillant.statblock } };
   const membre = 'poste' in cible ? { poste: cible.poste, id: get().forgerUnId('membre-du-bord') } : undefined;
@@ -252,7 +254,7 @@ export function ouvrirLaSerieSubie(get: Get, set: SetFn, cible: CibleDeLaSerie, 
  *  bataille (`combatEndBoundary`). Hôte groupe : la décision porte sur le héros et l'assaillant ; hôte série, sur
  *  l'assaillant seul. Un Test ou un choix poussé par le dernier coup est déjà résolu : il portait l'après-coup qui ferme la
  *  série (`applyAttackResult`, #4011). Rend `MAIN_RENDUE` quand la sortie attend.
- *  LDB 18 l.53, l.171 ; LDB 20 l.25, l.90 ; MDG 15 l.145 ; #4984 */
+ *  LDB 18 l.53, l.171 ; LDB 20 l.25, l.90 ; MDG 15 l.144 ; #4984 */
 export function fermerLaSerieSubie(get: Get, set: SetFn): SignalDeSuite {
   constaterLesMisesHorsDeCombat(get, set);
   const serie = garanti(get().serieSubie, 'serieSubie', 'série d’attaques subies');
@@ -287,7 +289,8 @@ export function depenserLeTirDeBordee(get: Get, set: SetFn, passe: LaissezPasser
   if (!tireur || !cible) return {};
   changerDePiece(get, set, passe, tireur, tir.weapon.uid);
   const lignes: EntreeDuJournal[] = [];
-  const depense = servirLeTir(get, set, tireur, tir.weapon, lignes, { cible, res: { hit: tir.issue.success } });
+  const poste = posteDeLaBataille(garanti(tir.weapon.uid, tireur.id, 'pièce de la bordée'), battle.combatants)?.poste;
+  const depense = servirLeTir(get, set, poste ? auService(tireur, poste) : tireur, tir.weapon, lignes, { cible, res: { hit: tir.issue.success } });
   journaliser(get, set, lignes, 'tir', { actorId: tireur.id });
   return depense;
 }

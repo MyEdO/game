@@ -1324,7 +1324,7 @@ Nouvelles colonies (Lustria 86 l.64) :
 
 > « A colony with at least 5 Colony Structures increases its Size to 2; a colony with an Established Reputation (per Capitols, page 212) increases its Wealth to 2. » — Lustria 86 l.64
 
-Entrées de l'Atlas 4e qui correspondent : [Commerce maritime (MDG)](deplacement.md#commerce-maritime-mdg), folio 135 de MDG concordant avec *Sea of Claws* 135–139 (MDG 15 l.308-309), « Le commerce est le moteur principal des voyages en mer. Les bénéfices colossaux qu'il génère sont la seule chose qui permet de payer le coût monstrueux de la gestion d'un vaisseau. Il est composé de deux actes différents : acheter une cargaison et la vendre. » (MDG 15 l.311) ; [Commerce de cargaison (MSRC Compagnon ch.11)](economie.md#commerce-de-cargaison-msrc-compagnon-ch11), chapitre 11 du MSRC (MSRC 13 l.3), première ancre au folio 71 (MSRC 13 l.19) pour les pages 70–78 de la VO.
+Entrées de l'Atlas 4e qui correspondent : [Commerce maritime (MDG)](deplacement.md#commerce-maritime-mdg), folio 135 de MDG concordant avec *Sea of Claws* 135–139 (MDG 15 l.307-308), « Le commerce est le moteur principal des voyages en mer. Les bénéfices colossaux qu'il génère sont la seule chose qui permet de payer le coût monstrueux de la gestion d'un vaisseau. Il est composé de deux actes différents : acheter une cargaison et la vendre. » (MDG 15 l.310) ; [Commerce de cargaison (MSRC Compagnon ch.11)](economie.md#commerce-de-cargaison-msrc-compagnon-ch11), chapitre 11 du MSRC (MSRC 13 l.3), première ancre au folio 71 (MSRC 13 l.19) pour les pages 70–78 de la VO.
 
 **Implémente :** [État calculé](../implemente.generated.md#4elustriecolonie-importations-exportations-et-commerce-colonial)
 
@@ -1690,7 +1690,7 @@ Défauts au Source : le jet vaut « 1d100 + the number of gold crowns invested �
 
 ## Skeggi et ses abords : cadre de campagne
 
-**Source :** Lustria 04 l.7 ; Lustria 17 l.61 ; Lustria 18 l.11-19 ; Lustria 20 l.9 ; Lustria 21 l.9, l.59 ; Lustria 22 l.13 ; Lustria 42 l.11
+**Source :** Lustria 04 l.7 ; Lustria 08 l.43 ; Lustria 17 l.61 ; Lustria 18 l.11-19 ; Lustria 20 l.9 ; Lustria 21 l.9, l.59 ; Lustria 22 l.13 ; Lustria 23 l.7-13 ; Lustria 42 l.11
 
 Cadre de campagne, sans mécanique : les lieux, les puissances et les arrivées que le paquet de Skeggi et Pahuax met en jeu. Les distances, effectifs et rythmes que le livre ne chiffre pas sont des valeurs d'adaptation du paquet, tracées à leur ticket.
 
@@ -1729,6 +1729,24 @@ Sur les quais, la violence trouble rarement les affaires (Lustria 20 l.9) :
 > « About a day's march west of Skeggi, the jungle turns into a swamp that becomes a vast lake. Explorers often turn here to explore the continent by boat. » — Lustria 22 l.13
 
 > « This makeshift harbour is overseen by a tavern and hotel called The Cast Away. » — Lustria 22 l.13
+
+Les Orcs et les Gobelins infestent la Lustrie sans y prospérer : des bandes d'Orcs sauvages et de Gobelins des forêts se cachent dans la jungle, où les Hommes-lézards les traquent (Lustria 08 l.43) :
+
+> « Bands of Savage Orcs and Forest Goblins lurk within the jungles, and certain tribes may persist there for generations. » — Lustria 08 l.43
+
+> « In the main, though, they are hunted down by Lizardmen war parties and wiped out before they can grow to any number. » — Lustria 08 l.43
+
+Port Reaver, à quelques centaines de milles au sud, est un port de pirates sous la loi d'un capitaine en chef (Lustria 23 l.7) ; y faire escale coûte son tribut, et la Marine impériale traite en pirate qui l'apprend y avoir accosté (Lustria 23 l.9) :
+
+> « The Captain-in-Chief is always a retired pirate, and he rules with the harsh law of the sea. Vessels not flying pirate colours are turned away or sunk on sight. » — Lustria 23 l.7
+
+> « which is always a large take of your hold or any treasure you may have found, should they decide to let you leave. » — Lustria 23 l.9
+
+Swamptown, fondée dans les marais par des transfuges de Port Reaver, vit du houblon et du chanvre (Lustria 23 l.11) et se déchire sur la servitude des Hommes-lézards (Lustria 23 l.13) :
+
+> « They chose a swampland where they grow hops and hemp and try to build a more perfect union between man and nature. » — Lustria 23 l.11
+
+> « the hops farmers and the hemp farmers have become fanatically divided over whether it is legitimate to keep Lizardmen as thralls » — Lustria 23 l.13
 
 Pahuax, la Cité de Cendre, que les Skinks caméléons explorent pour Hexoatl (Lustria 42 l.11) :
 

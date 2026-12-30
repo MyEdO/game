@@ -27,7 +27,7 @@ import {
 } from './coureurs';
 import type { Get, Set } from './flowTypes';
 import type { CascadeStep } from './pendings/cascade';
-import { bandStep, choiceStep, idDansLaSequence, monoStep, tableStep } from './rollSeam';
+import { bandStep, choiceStep, groupeDUnSeul, idDansLaSequence, monoStep, tableStep } from './rollSeam';
 import { startSequence } from './sequenceCore';
 import type { SequenceCloseCtx, SequenceRound, SequenceState, SequenceVerdict } from './sequenceContract';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -93,7 +93,7 @@ export function ouvrirLaCourseDObstacles(get: Get, set: Set, camps: CampsDePours
 function etapeOpposee(get: Get, p: CourseDObstacles): BuiltCascadeStep | undefined {
   const s = get();
   const duel = duellistes(s, p);
-  const rangees = (['pursuing', 'fleeing'] as const).map((role) => rangeeDeCourse(s, duel[role].porteur, role, p.skill, { propre: duel[role].teste }));
+  const rangees = (['pursuing', 'fleeing'] as const).map((role) => rangeeDeCourse(s, duel[role].porteur, role, p.skill, duel[role].teste ? { voies: [duel[role].teste!] } : {}));
   return bandStep({
     id: idDansLaSequence(get, 'oppose'), kind: 'poursuiteOppose', icon: 'voyage/a-pied', label: testSkillLabel({ skill: { id: p.skill } }, catalogueDu(s)),
     stake: combatStakeRef('poursuite-oppose', undefined, catalogueDu(s)),
@@ -255,9 +255,9 @@ export const TABLES = {
       const franchis = ctx.steps.filter((e) => e.kind === 'poursuiteFranchir' && e.result?.success).length;
       const franchir = monoStep({
         id: `${step.id}-franchir`, kind: 'poursuiteFranchir', icon: 'voyage/a-pied', label: dataLabel(refLabel('effectTableRows', { id: tiree.id }, undefined, cat)),
-        groupe: { membres: [h], impose: h, sansSoutien: true }, test: voiesDe(s, h, p, tiree.id), difficulty: DIFFICULTE_DE_LA_COURSE,
+        groupe: groupeDUnSeul(h), test: voiesDe(s, h, p, tiree.id), difficulty: DIFFICULTE_DE_LA_COURSE,
         ligne: { surLeDR: () => surLeDR, sources: () => tempsDeReste(ctx) },
-        stake: combatStakeRef('poursuite-franchir', { values: { franchis, ...objectif(s, p) } }, cat),
+        stake: combatStakeRef('poursuite-franchir', { values: { franchis, ...objectif(s, p), sinon: t(`pursuit.sinon.${roleDansLaPoursuite(s, p)}`) } }, cat),
       }, cat);
       return franchir && { insert: [franchir] };
     },

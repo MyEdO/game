@@ -15,6 +15,7 @@ import {
   pousseSi,
   surfaceDuJet,
   surfaceDuChoix,
+  tableStep,
 } from '../rollSeam';
 import { purposeDeLaCascadeEnCours, pushStep } from '../cascade';
 import { stepInteraction } from '../interactionDEtape';
@@ -57,6 +58,7 @@ import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
 import { drainPendingLog } from '../effets/journal';
 import { emettreHorsSurete } from '../effets/ops';
 import { emitCombatEvent } from '../combatEvents';
+import { jouerLesAttaquesDuDebutDeRound } from './gratuites';
 import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
 import { runPureFlowLines } from './flowEval';
@@ -75,6 +77,11 @@ import {
   entreeDe,
   regleActive,
 } from '../../data/schemas/catalogue/catalogue';
+import { fluxDuLieu, rollArcaneTable } from '../../engine/magicEnvironment';
+import { domainesPratiques } from '../../engine/grimoire';
+import { findArcaneTableById } from '../../data/schemas/catalogue/arcanePhenomena';
+import { refCouvre } from '../../data/schemas/grammaire/ref';
+import { magieDuLieu } from '../magieDuLieu';
 import { windsModFromRoll, hasSecondeVue } from '../../engine/windsOfMagic';
 import { deDesVents } from '../../data/schemas/catalogue/vents-tourbillonnants';
 import { groupAdvantage } from '../../engine/advantagePool';
@@ -126,7 +133,8 @@ function effetsDuPorteurEnFinDeRound(get: Get, set: SetFn, c: Combatant): Entree
 /** DÉBUT DE ROUND, chemin UNIQUE du Round 1 (`lancerLeCombat`) et du franchissement (crochet `fire-round-start-triggers`) :
  *  pour chaque combattant en action, `onRoundStart` émis par le bus (#316) pour lui seul, l'incident d'une réserve hors de sa
  *  plage sûre (`emettreHorsSurete`), puis les entrées que ses Flows ont
- *  mises en file différée (`enfilerAuJournal`) — le journal suit l'ordre des porteurs. Un hors-combat n'y réagit pas : le
+ *  mises en file différée (`enfilerAuJournal`) — le journal suit l'ordre des porteurs —, enfin les attaques gratuites de ce moment
+ *  (`jouerLesAttaquesDuDebutDeRound`). Un hors-combat n'y réagit pas : le
  *  dispatcher autorise `on:'soi'` sur un hors-combat. */
 export function fireRoundStartTriggers(get: Get, set: SetFn, sink: CombatHookCtx['sink']): void {
   const { battle: ouvert, scene, catalogue: cat } = get();
@@ -139,6 +147,7 @@ export function fireRoundStartTriggers(get: Get, set: SetFn, sink: CombatHookCtx
     emettreHorsSurete(get, set, c);
     for (const e of drainPendingLog(get, set)) sink(e.entree, inBattleId(battle, e.actorId ?? '') ?? c);
   }
+  jouerLesAttaquesDuDebutDeRound(get, set);
 }
 
 /** Sur chaque porteur d'un Trait que la table des Vents nomme, lève les effets du tirage précédent et joue ceux de la rangée
@@ -158,7 +167,7 @@ function effetsDesVents(battle: BattleState, roll: number, catalogue: Catalogue,
 }
 
 /** Joue la force des Vents Tourbillonnants du combat, un dé du monde que le MJ seul lit, puis le Test de Perception Facile de
- *  chaque combattant en action à Seconde vue, dont une réussite la dit à son camp. LDB 46 l.179-190 */
+ *  chaque combattant en action à Seconde vue, dont une réussite la dit à son camp. LDB 46 l.179-189 */
 export function tirerLesVents(get: Get, set: SetFn): void {
   const { battle, catalogue } = get();
   if (!battle) return;
@@ -176,6 +185,51 @@ export function tirerLesVents(get: Get, set: SetFn): void {
     }, catalogue));
   }
   jouerLaSequence(get, set, { title: t('step.ventsDuLancement'), icon, purpose: 'combat', steps });
+}
+
+/** Tire le Flux magique du Round où souffle une Tempête de Magie (`fluxDuLieu`), puis ouvre le Test de Focalisation de chaque combattant
+ *  en action qui tient un appui arcanique. VDM 14 l.94 */
+export function tirerLeFlux(get: Get, set: SetFn): void {
+  const { battle, catalogue } = get();
+  if (!battle) return;
+  if (battle.fluxMagique !== undefined) set({ battle: { ...battle, fluxMagique: undefined } });
+  const sousLeFlux = battle.combatants.flatMap((c) => {
+    const lieu = isOutOfAction(c, catalogue) ? null : fluxDuLieu(magieDuLieu(get(), c), catalogue);
+    return lieu ? [{ c, ...lieu }] : [];
+  });
+  if (!sousLeFlux.length) return;
+  const icon = 'magie/puissance';
+  const steps: BuiltCascadeStep[] = [];
+  pousseSi(steps, tableStep({
+    id: idDansLaSequence(get, 'fluxMagique', 'combat'), kind: 'fluxMagique', worldOwner: true, icon, label: t('step.fluxMagique'),
+    table: { tableId: sousLeFlux[0].tableId }, stake: combatStakeRef('flux-magique', undefined, catalogue), meta: { differeLaSuite: true },
+  }));
+  for (const { c, controle } of sousLeFlux) {
+    const [forte] = (c.skills ?? []).filter((x) => refCouvre({ id: 'focalisation' }, x)).sort((a, b) => b.advances - a.advances);
+    if (!controle || !forte) continue;
+    pousseSi(steps, monoStep({
+      id: idDansLaSequence(get, `fluxControle-${c.id}`, 'combat'), kind: 'fluxControle', actor: c, icon, label: t('step.fluxControle'), difficulty: controle,
+      ligne: { test: { skill: { id: forte.id, spec: forte.spec } } }, stake: combatStakeRef('flux-controle', undefined, catalogue), meta: { differeLaSuite: true },
+    }, catalogue));
+  }
+  jouerLaSequence(get, set, { title: t('step.fluxMagique'), icon, purpose: 'combat', steps });
+}
+
+/** Le choix du Flux magique que `porteur` tient de son appui arcanique ; à défaut, celui de l'un de ses Domaines. VDM 14 l.94 */
+function choixDuFlux(get: Get, porteur: Combatant): BuiltCascadeStep | undefined {
+  const { battle, catalogue } = get();
+  const lieu = fluxDuLieu(magieDuLieu(get(), porteur), catalogue);
+  if (!lieu) return undefined;
+  const rangees = findArcaneTableById(lieu.tableId, catalogue).entries;
+  const siens = domainesPratiques(porteur, catalogue);
+  const favorise = ({ domains }: (typeof rangees)[number]): boolean => !!domains?.some((d) => siens.includes(d));
+  const tire = battle?.fluxMagique === undefined ? undefined : rollArcaneTable(lieu.tableId, battle.fluxMagique, catalogue);
+  return choiceStep({
+    id: idDansLaSequence(get, `fluxChoisi-${porteur.id}`, 'combat'), kind: 'fluxChoisi', icon: 'magie/puissance', label: t('step.fluxControle'), actorId: porteur.id,
+    options: [{ key: 'garder', label: t('step.fluxGarde') }, ...rangees.map((x) => ({ key: String(x.min), label: dataLabel(x.label) }))],
+    defaultChoice: tire && favorise(tire) ? 'garder' : String(rangees.find(favorise)?.min ?? 'garder'),
+    stake: combatStakeRef('flux-controle', undefined, catalogue), meta: { differeLaSuite: true },
+  });
 }
 
 /** Seuil de la règle optionnelle « Se fatiguer » (LDB 16 l.97). Inerte tant que `combat-se-fatiguer` est
@@ -346,12 +400,12 @@ export function jouerLEscaladeDesTraumas(get: Get, set: SetFn, c: Combatant, pha
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['forceDesVents', 'ventsReperes', 'fatigue', 'sortProlongeChoix', 'sortProlongeTest'] as const;
+export const GENRES_D_ETAPE = ['forceDesVents', 'ventsReperes', 'fluxMagique', 'fluxControle', 'fluxChoisi', 'fatigue', 'sortProlongeChoix', 'sortProlongeTest'] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** LDB 46 l.183-190 ; SWC 06 l.69-79 */
+    /** LDB 46 l.183-189 ; SWC 06 l.69-79 */
     forceDesVents: (get, set, step) => {
       const { battle, catalogue, forgerUnId } = get();
       const roll = step.de?.result?.total;
@@ -365,6 +419,19 @@ export const TABLES = {
       const { battle } = get();
       const vents = battle?.windsOfMagic;
       if (vents && porteur && step.result?.success) set({ battle: { ...battle, windsOfMagic: { ...vents, connusDe: [...new Set([...vents.connusDe, campOf(porteur)])] } } });
+    },
+    /** VDM 14 l.94 */
+    fluxMagique: (get, set, step) => {
+      const { battle } = get();
+      const roll = step.table?.result?.roll;
+      if (battle && roll != null) set({ battle: { ...battle, fluxMagique: roll } });
+    },
+    fluxControle: (get, set, step, porteur) => {
+      if (porteur && step.result?.success) pushStep(set, () => choixDuFlux(get, porteur), purposeDeLaCascadeEnCours);
+    },
+    fluxChoisi: (get, set, step) => {
+      const { battle } = get();
+      if (battle && step.chosen !== undefined && step.chosen !== 'garder') set({ battle: { ...battle, fluxMagique: Number(step.chosen) } });
     },
     fatigue: (get, set, step, hero) => {
       if (!hero || !step.result) return;
@@ -424,13 +491,20 @@ export const TABLES = {
       },
     },
     {
-      // LDB 46 l.179-190
+      // LDB 46 l.179-189
       id: 'winds-of-magic-round',
       phase: 'onRoundEnd',
       order: 21,
       run: ({ get, set }) => {
         if (regleActive('vents-tourbillonnants', get().catalogue) === 'round') tirerLesVents(get, set);
       },
+    },
+    {
+      // VDM 14 l.94
+      id: 'flux-magique-round',
+      phase: 'onRoundEnd',
+      order: 22,
+      run: ({ get, set }) => tirerLeFlux(get, set),
     },
     {
       id: 'fire-round-start-triggers', // effets « début de Round » authorés du Round qui s'ouvre (`fireRoundStartTriggers`)
@@ -498,9 +572,9 @@ export const TABLES = {
       run: ouvrirLesTestsDuRound,
     },
     {
-      id: 'zones-round-tick', // VDM 10 l.278, l.481 ; VDM 15 l.359 ; LDB 48 l.100 ; EDOC 13 l.321-325
+      id: 'zones-round-tick', // VDM 10 l.277, l.480 ; VDM 15 l.358 ; LDB 48 l.100 ; EDOC 13 l.321-325
       phase: 'onRoundEnd',
-      order: 77, // la Suffocation qu'une zone pose joue ce Round (`suffoquerDesLaPose`). VDM 09 l.301
+      order: 77, // la Suffocation qu'une zone pose joue ce Round (`suffoquerDesLaPose`). VDM 09 l.300
       run: ({ get, set, battle, sink }) => {
         const { scene, catalogue } = get();
         const voit = (c: Combatant, p: Pt): boolean => !!scene && !!c.pos && losClear(scene, pointDeVueDe(c, c.pos), p, voileDuLieu(get(), c), catalogue);

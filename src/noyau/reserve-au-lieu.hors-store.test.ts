@@ -21,7 +21,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import type { Combatant } from '../engine/types';
 import { ENTREES_DU_BANC, capterLesEntrees, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc, rationsRecues } from './banc.testkit';
 import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
-import { draineCascade, draineEtapes, exposesAuRisque, risquesDeContagion } from './cascade.testkit';
+import { draineCascade, draineEtapes, exposesAuRisque, risquesDeContagion, jeteursDe } from './cascade.testkit';
 import { arena } from './mapSpec';
 import { registerScene, resetSceneRegistry } from './monde/registreDesScenes';
 import type { Scene, SceneEntity } from './monde/scene';
@@ -583,7 +583,7 @@ describe('le logement de la réserve', () => {
     expect(membre(banc, 'membre').lieu).toBeNull();
   });
 
-  it('la salle commune expose aux risques de son offre le membre qui y dort, même sans repas, et la bande de Contagion le résout (ACE 04 l.247)', () => {
+  it('la salle commune expose aux risques de son offre le membre qui y dort, même sans repas, et la bande de Contagion le résout (ACE 04 l.246)', () => {
     const asile = etablissement('asile', { couchages: [couchage('commune', 0, { disease: { id: 'courante-galopante' }, pct: 100 })] });
     const banc = bancALaReserve([hero('temoin')], [hero('dormeur')], carteDeTest([asile]));
     banc.getState().installerLeMembre('dormeur', a('asile'));
@@ -845,7 +845,7 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     banc.getState().avancerLeTemps(3 * MINUTES_PER_DAY);
     expect(dayIndex(banc.getState().gameTime), 'l’attente s’arrête à la première aube').toBe(0);
     const camps = draineEtapes(banc.getState, 60, () => 1).filter((e) => e.kind === 'campement');
-    expect(camps.map((e) => [e.meta?.day, e.participants!.map((r) => r.id)])).toEqual([[0, ['dehors']], [1, ['dehors']], [2, ['dehors']]]);
+    expect(camps.map((e) => [e.meta?.day, jeteursDe(e)])).toEqual([[0, ['dehors']], [1, ['dehors']], [2, ['dehors']]]);
     expect(rationsRecues(banc.getState().journal)).toEqual([['dehors', 1], ['dehors', 1], ['dehors', 1]]);
     expect([dayIndex(banc.getState().gameTime), herosDe(banc, 'dehors').hunger?.days ?? 0], 'trois jours, aucun de Faim').toEqual([3, 0]);
   });
@@ -854,8 +854,8 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     const banc = bancAuLieu([hero('temoin')], [campeurA('mort', 40), campeurA('suivant', 30)]);
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
     herosDe(banc, 'mort').dead = true;
-    const etapes = draineEtapes(banc.getState, 60, (_e, rangee) => (rangee?.id === 'mort' ? 100 : 1));
-    expect(etapes.filter((e) => e.kind.startsWith('campement')).map((e) => [e.kind, e.participants![0].id])).toEqual([['campement', 'mort'], ['campement', 'suivant']]);
+    const etapes = draineEtapes(banc.getState, 60, (e, rangee) => ((rangee?.id ?? e.actorId) === 'mort' ? 100 : 1));
+    expect(etapes.filter((e) => e.kind.startsWith('campement')).map((e) => [e.kind, jeteursDe(e)[0]])).toEqual([['campement', 'mort'], ['campement', 'suivant']]);
     expect(rationsRecues(banc.getState().journal)).toEqual([['suivant', 1]]);
   });
 
@@ -865,7 +865,7 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
       banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: couchage });
       banc.getState().fenetreChoisir('repos', 'pitance', 'rien', 'temoin');
       banc.getState().fenetreValider('repos');
-      return draineEtapes(banc.getState, 60, () => 50).filter((e) => e.kind === 'campement').map((e) => e.participants![0].id);
+      return draineEtapes(banc.getState, 60, () => 50).filter((e) => e.kind === 'campement').map((e) => jeteursDe(e)[0]);
     };
     expect(nuit({ camp: true }), 'le groupe dehors : DR 1 du témoin, le réserviste est pourvu').toEqual(['temoin']);
     expect(rationsRecues(banc.getState().journal)).toEqual([['temoin', 1], ['dehors', 1]]);
@@ -882,7 +882,7 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
     banc.getState().fenetreValider('repos');
     const etapes = draineEtapes(banc.getState, 60, (e) => (e.kind === 'campement' ? 100 : 1));
-    const de = (genre: string) => etapes.filter((e) => e.kind === genre).map((e) => e.participants!.map((r) => r.id));
+    const de = (genre: string) => etapes.filter((e) => e.kind === genre).map(jeteursDe);
     expect(de('campement')).toEqual([['temoin'], ['dehors']]);
     expect(de('exposition-nocturne'), 'les deux Tests du groupe').toEqual([['temoin'], ['temoin']]);
     expect(de('recuperation')).toEqual([['dehors']]);

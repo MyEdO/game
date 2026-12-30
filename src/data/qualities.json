@@ -580,7 +580,8 @@
     "desc": "Les béliers n'infligent des dégâts qu'aux portes. Sinon, ils sont considérés comme une Arme improvisée.",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 88
+      "page": 88,
+      "note": "ADE II 08 l.239"
     },
     "capabilities": {
       "ram": true
@@ -2209,7 +2210,7 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 7,
-          "sum": "f45392ccb0c8ca9d"
+          "sum": "c3a148e3f1900e98"
         }
       ]
     },
@@ -4283,7 +4284,7 @@
         }
       }
     ],
-    "specsSource": "groupesDAppartenance",
+    "specsSource": "creaturesVisees",
     "capabilities": {
       "objetMagique": true
     },
@@ -4878,7 +4879,7 @@
       {
         "book": "mer-des-griffes",
         "page": 157,
-        "note": "MDG 16 l.517 ; MDG 16 l.536"
+        "note": "MDG 16 l.517 ; MDG 16 l.535"
       },
       {
         "book": "rat-cornu",
@@ -4914,7 +4915,8 @@
       }
     ],
     "capabilities": {
-      "magic": true
+      "magic": true,
+      "alliage": "malepierre"
     }
   },
   {
@@ -4987,7 +4989,10 @@
           }
         }
       }
-    ]
+    ],
+    "capabilities": {
+      "alliage": "malepierre"
+    }
   },
   {
     "id": "zap",
@@ -5012,7 +5017,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 157,
-      "note": "MDG 16 l.538"
+      "note": "MDG 16 l.537"
     },
     "alsoIn": [
       {
@@ -5765,6 +5770,7 @@
         }
       ]
     },
+    "aspect": true,
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 56,
@@ -5800,6 +5806,7 @@
         }
       ]
     },
+    "aspect": true,
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 56,
@@ -5886,7 +5893,7 @@
       "page": 56,
       "note": "ADE II 04 l.161"
     },
-    "maison": "Le mot se connaît dès que l’objet est identifié, et son porteur le prononce s’il peut parler (ADE II 04 l.161).",
+    "maison": "Le mot se connaît dès que le groupe sait que l’objet en attend un, et son porteur le prononce s’il peut parler (ADE II 04 l.161).",
     "magieSi": {
       "kind": "objetIdentifie"
     }
@@ -6088,7 +6095,10 @@
           }
         }
       }
-    ]
+    ],
+    "capabilities": {
+      "alliage": "malepierre"
+    }
   },
   {
     "id": "puissance-d-un-astre",
@@ -6640,7 +6650,10 @@
           }
         }
       }
-    ]
+    ],
+    "capabilities": {
+      "alliage": "malepierre"
+    }
   },
   {
     "id": "armure-magique",
@@ -6702,7 +6715,8 @@
     },
     "capabilities": {
       "objetMagique": true,
-      "matiereSeule": true
+      "matiereSeule": true,
+      "alliage": "gromril"
     },
     "forgeeParGroupes": [
       "nain"
@@ -6806,7 +6820,8 @@
     },
     "capabilities": {
       "objetMagique": true,
-      "encDelta": -2
+      "encDelta": -2,
+      "alliage": "ithilmar"
     },
     "forgeeParGroupes": [
       "haut-elfe"
@@ -7032,8 +7047,7 @@
             "kind": "test",
             "test": {
               "characteristic": "agilite",
-              "difficulty": "accessible",
-              "label": "Armure argentée scintillante"
+              "difficulty": "accessible"
             },
             "reussite": {
               "kind": "sequence",
@@ -7260,7 +7274,8 @@
     },
     "capabilities": {
       "objetMagique": true,
-      "encDelta": -1
+      "encDelta": -1,
+      "alliage": "ithilmar"
     },
     "forgeeParGroupes": [
       "haut-elfe"
@@ -7304,7 +7319,8 @@
       "protectriceMajoree": {
         "value": 1
       },
-      "matiereSeule": true
+      "matiereSeule": true,
+      "alliage": "gromril"
     },
     "forgeeParGroupes": [
       "nain"
@@ -7907,7 +7923,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 113,
-      "note": "ZI 13 l.809-819, l.856"
+      "note": "ZI 13 l.807-817, l.854"
     },
     "confere": [
       {
@@ -7927,7 +7943,7 @@
         "brass": 0
       }
     },
-    "maison": "ZI 13 l.813, l.856 : une arme sans Encombrement se trempe dans un point de sang de dragon, à son prix."
+    "maison": "ZI 13 l.811, l.854 : une arme sans Encombrement se trempe dans un point de sang de dragon, à son prix."
   },
   {
     "id": "ecailles-de-leviathan",
@@ -7952,7 +7968,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 112,
-      "note": "ZI 13 l.764-774"
+      "note": "ZI 13 l.762-772"
     },
     "capabilities": {
       "encDelta": -1
@@ -7969,7 +7985,7 @@
         "crabe-prometheen"
       ]
     },
-    "maison": "ZI 13 l.774 : chaque pièce de plates pèse un point d’Encombrement de moins, sans descendre sous 0, et demande un point d’écailles au moins ; le livre n’imprime ni prix ni Disponibilité : ceux de la pièce ordinaire."
+    "maison": "ZI 13 l.772 : chaque pièce de plates pèse un point d’Encombrement de moins, sans descendre sous 0, et demande un point d’écailles au moins ; le livre n’imprime ni prix ni Disponibilité : ceux de la pièce ordinaire."
   },
   {
     "id": "meche-prise-de-force",
@@ -7994,7 +8010,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 116,
-      "note": "ZI 13 l.908"
+      "note": "ZI 13 l.906"
     },
     "passive": [
       {
@@ -8007,7 +8023,7 @@
       }
     ],
     "agit": "fourreau",
-    "maison": "ZI 13 l.908 : une mèche récoltée sur la dépouille d’une sirène est prise de force ; toute autre a été donnée."
+    "maison": "ZI 13 l.906 : une mèche récoltée sur la dépouille d’une sirène est prise de force ; toute autre a été donnée."
   },
   {
     "id": "ramure-prise-de-force",
@@ -8032,7 +8048,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 113,
-      "note": "ZI 13 l.801-805"
+      "note": "ZI 13 l.799-803"
     },
     "effects": [
       {
@@ -8075,7 +8091,7 @@
         }
       }
     ],
-    "maison": "ZI 13 l.805 : une ramure récoltée sur la dépouille d’un grand cerf est obtenue par la violence ; toute autre est une mue."
+    "maison": "ZI 13 l.803 : une ramure récoltée sur la dépouille d’un grand cerf est obtenue par la violence ; toute autre est une mue."
   },
   {
     "id": "brise-tibias",
@@ -8225,7 +8241,8 @@
     "capabilities": {
       "encDelta": -2,
       "encTransporteMin": 1,
-      "facteurDePrix": 8
+      "facteurDePrix": 8,
+      "alliage": "ithilmar"
     }
   },
   {
@@ -10071,7 +10088,29 @@
     ],
     "rune": {
       "dr": 8
-    }
+    },
+    "selonLObjet": [
+      {
+        "exemplaires": 2,
+        "passive": [
+          {
+            "op": "percer",
+            "quoi": [
+              "illusion"
+            ]
+          }
+        ]
+      },
+      {
+        "exemplaires": 3,
+        "passive": [
+          {
+            "op": "demasquerLeFaux",
+            "procede": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "rune-de-vision-lointaine",
@@ -10987,7 +11026,22 @@
     ],
     "rune": {
       "dr": 8
-    }
+    },
+    "passive": [
+      {
+        "op": "aura",
+        "rayonRunique": 1,
+        "affects": "ennemis",
+        "passive": [
+          {
+            "op": "sentinelle",
+            "tailleMin": "minuscule",
+            "metalOuGemme": "$arg"
+          }
+        ]
+      }
+    ],
+    "specsSource": "metauxEtGemmes"
   },
   {
     "id": "rune-de-detection-des-ennemis",
@@ -11123,6 +11177,21 @@
                   "serrure-ouverte",
                   "invitation"
                 ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "exemplaires": 3,
+        "passive": [
+          {
+            "op": "aura",
+            "rayonRunique": 1,
+            "porteurCompris": true,
+            "passive": [
+              {
+                "op": "serrureDuGraveur"
               }
             ]
           }
@@ -13276,7 +13345,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 51,
-      "note": "VDM 03 l.716-719"
+      "note": "VDM 03 l.714-717"
     },
     "descRef": {
       "book": "vents-de-la-magie",

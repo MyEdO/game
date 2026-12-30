@@ -28,11 +28,14 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { nomDe } from '../../engine/nom';
 import { offreDe } from './offre';
 import type { EtatDInterlude } from './etat';
-import { atelierAccessible, meilleureVoie } from './ouvrages';
+import { atelierAccessible, valeurDeLaVoie, voieALAtelier } from './ouvrages';
 
-/** Le Métier d'un ouvrage : la Compétence de son Test, ce que la forme préparée, l'atelier de l'Entreprise de l'artisan et un objet de son sac ou de la scène y ajoutent (`mods`), et
+/** Le Métier d'un ouvrage, le meilleur de l'artisan ; les voies de son Test, une par Métier qui y convient, ce que la forme préparée, l'atelier de l'Entreprise de l'artisan et un objet de son sac ou de la scène y ajoutent (`surLaCible`) ; et
  *  s'il en fournit les matériaux ; `faveur`, celle qu'engager l'ouvrage doit à qui prête son atelier. LDB 23 l.76 ; ADE3 11 l.19 ; DPG 26 l.43 ; DPG 33 l.7 */
-export interface MetierDeLOuvrage { metier: RefDesignee; mods: ModLine[]; materiauxOfferts: boolean; faveur?: FavorLevel }
+export interface MetierDeLOuvrage { metier: RefDesignee; voies: VoieDuMetier[]; materiauxOfferts: boolean; faveur?: FavorLevel }
+
+/** Une voie du Test d'un ouvrage : la Compétence Métier, et ses modificateurs. */
+export interface VoieDuMetier { test: { skill: RefDesignee }; surLaCible: ModLine[] }
 
 /** Ce que lit de son Activité le Métier d'un ouvrage. */
 export type DefDeLOuvrage = Pick<ActivityDef, 'id' | 'tests' | 'ouvrage'>;
@@ -44,10 +47,10 @@ export const concoctionEnCours = (s: Pick<Jeu, 'interlude'>, h: Combatant, activ
 
 /** Le Métier où `h` fait par `def` l'ouvrage `ouvrage` : des Compétences apprises que couvre l'Activité (`metiersAppris`) et
  *  que nomment les formes ou le Groupe de l'ouvrage, à leur modificateur (`metiersDeLOuvrage`), la meilleure
- *  (`meilleureVoie`) dont il a les outils, siens ou d'un atelier de son Entreprise (`ateliersDuHeros`), et un atelier
+ *  (`valeurDeLaVoie`) et les autres dont il a les outils, siens ou d'un atelier de son Entreprise (`ateliersDuHeros`), et un atelier
  *  (celui-là, ou `atelierAccessible`), aucun par le Talent `parTalent`, au seul Métier et au seul ouvrage qu'il vise, ou ceux du Métier que nomme l'Activité (`outilsDe`) ; sinon le refus, qui nomme le meilleur Métier que l'atelier, puis les outils, lui
  *  ferment. SEULE lecture de l'outillage et du Métier d'un ouvrage. LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 048 l.98-104 ;
- *  CRB 093 l.5-34 ; ADE3 11 l.19 ; ZI 13 l.448, l.458, l.469 ; CRB 021 l.149 ; DPG 33 l.7 */
+ *  CRB 093 l.5-34 ; ADE3 11 l.19 ; ZI 13 l.446, l.456, l.467 ; CRB 021 l.149 ; DPG 33 l.7 */
 export function metierDeLOuvrage(
   s: EtatDInterlude, h: Combatant, def: DefDeLOuvrage, ouvrage: string | undefined, parTalent?: string,
 ): MetierDeLOuvrage | { refus: RaisonDuRefus } {
@@ -60,18 +63,21 @@ export function metierDeLOuvrage(
   const connus = concoction ? sus.filter(({ skill }) => talentViseLOuvrage(concoction, skill, t, cat)) : sus;
   const { outilsDe, faveur } = ouvrageDeRuneDe(def) ?? {};
   const outille = (skill: RefDesignee) => outilsDe ?? skill;
+  const voieDe = (skill: RefDesignee, mods: readonly ModLine[] = []): VoieDuMetier => voieALAtelier(s, h, { skill }, [...mods, ...modDeLObjetDOuvrage(s, h, skill, cat)]);
+  const meilleure = (voies: readonly VoieDuMetier[]) => maxBy(voies, (v) => valeurDeLaVoie(h, v, cat))?.item;
   const admis = metiersDeLOuvrage(t, cat);
   const appris = admis ? connus.flatMap(({ skill }) => {
     const voie = maxBy(admis.filter((v) => v.metier === skill.spec), (v) => v.mod ?? 0)?.item;
-    return voie ? [{ skill, mods: voie.mod ? [modDeLaPreparation(voie.mod, cat)] : [] }] : [];
-  }) : connus;
-  const outilles = appris.filter(({ skill }) => deLEntreprise(outille(skill)) || objetsAuMonde(h).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'outils', outille(skill), cat)));
+    return voie ? [voieDe(skill, voie.mod ? [modDeLaPreparation(voie.mod, cat)] : [])] : [];
+  }) : connus.map(({ skill }) => voieDe(skill));
+  const outilles = appris.filter(({ test: { skill } }) => deLEntreprise(outille(skill)) || objetsAuMonde(h).some((i) => sertLeMetier({ id: i.trappingId, spec: i.spec }, 'outils', outille(skill), cat)));
   const atelierDe = (skill: RefDesignee) => (concoction !== undefined || deLEntreprise(outille(skill)) ? 'libre' : atelierAccessible(s, h, def.id, outille(skill)));
-  const retenu = meilleureVoie(s, h, outilles.filter(({ skill }) => atelierDe(skill) !== null));
-  if (retenu) return { ...(faveur && atelierDe(retenu.test.skill) === 'dAutrui' ? { faveur } : {}), metier: retenu.test.skill, mods: [...retenu.mods, ...modDeLObjetDOuvrage(s, h, retenu.test.skill, cat)], materiauxOfferts: siens.some((x) => x.materiauxOfferts && refCouvre(x.competence, outille(retenu.test.skill))) };
-  const sansAtelier = meilleureVoie(s, h, outilles);
+  const voies = outilles.filter(({ test: { skill } }) => atelierDe(skill) !== null);
+  const retenu = meilleure(voies);
+  if (retenu) return { ...(faveur && atelierDe(retenu.test.skill) === 'dAutrui' ? { faveur } : {}), metier: retenu.test.skill, voies, materiauxOfferts: siens.some((x) => x.materiauxOfferts && refCouvre(x.competence, outille(retenu.test.skill))) };
+  const sansAtelier = meilleure(outilles);
   if (sansAtelier) return { refus: { motif: 'sansAtelier', qui: nomDe(h), metier: outille(sansAtelier.test.skill) } };
-  const sansOutils = meilleureVoie(s, h, appris);
+  const sansOutils = meilleure(appris);
   if (sansOutils) return { refus: { motif: 'sansOutils', qui: nomDe(h), metier: outille(sansOutils.test.skill) } };
   if (outilsDe) return { refus: refusNePeutTenter(h, garanti(testsDeLActivite(def)[0], def.id, 'Test de l’ouvrage')) };
   return { refus: ouvrage !== undefined && admis && connus.length
@@ -80,7 +86,7 @@ export function metierDeLOuvrage(
     : { motif: 'craftNoSkill', qui: nomDe(h) } };
 }
 
-/** Le modificateur `value` du Métier qui prépare une forme sans être le sien, sous sa règle. ZI 13 l.448, l.458 */
+/** Le modificateur `value` du Métier qui prépare une forme sans être le sien, sous sa règle. ZI 13 l.446, l.456 */
 const modDeLaPreparation = (value: number, cat: Catalogue): ModLine =>
   ({ label: refLabel('regles', { id: 'preparation-alchimique' }, undefined, cat), value, famille: 'circonstance', ref: { category: 'regles', id: 'preparation-alchimique' } });
 

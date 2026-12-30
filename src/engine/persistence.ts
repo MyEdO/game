@@ -76,8 +76,8 @@ export const REPORT_DE_COMBATTANT = {
   mountId: rencontre(REGLE), // LDB 14 l.175-187
   riderId: rencontre(REGLE), // LDB 14 l.175-187
   rangDeCombat: PERSISTE, travelRole: PERSISTE, shipRole: PERSISTE, station: PERSISTE,
-  pendingFreeAttacks: rencontre(TOUR), chargedThisTurn: rencontre(TOUR), aCouru: rencontre(TOUR), chargeAvecAvantage: rencontre(TOUR),
-  approachMoves: rencontre(REGLE), // LDB 21 l.27
+  pendingFreeAttacks: rencontre(TOUR), chargedThisTurn: rencontre(TOUR), aCouru: rencontre(TOUR), chargeAvecAvantage: rencontre(TOUR), elanDeCharge: rencontre(TOUR),
+  approachMoves: rencontre(REGLE), approcheEprouvee: rencontre(TOUR), // LDB 21 l.27
   freeAttacksThisTurn: rencontre(TOUR),
   freeAttacksThisRound: rencontre(TOUR),
   servisCeRound: rencontre(TOUR),
@@ -114,8 +114,9 @@ export const REPORT_DE_COMBATTANT = {
   guerisonDuJour: PERSISTE, // MSRC 04 l.279, l.303
   plaieOuverte: PERSISTE, infectionsDePlaie: PERSISTE, // CRB 038 l.31, CRB 039 l.175
   diseases: PERSISTE, hunger: PERSISTE, thirst: PERSISTE, trainDeVie: PERSISTE, gitePaye: PERSISTE, maladiesSurvecues: PERSISTE, protectionsDeMaladie: PERSISTE, finsDeSymptome: PERSISTE, residualDiseaseTestMod: PERSISTE, regimeDeBord: PERSISTE,
-  diseaseExposure: rencontre(REGLE), // LDB 20 l.25
+  diseaseExposure: PERSISTE, // LDB 20 l.25 ; LRCC 65 l.59
   corruptionExposure: rencontre(REGLE), // LDB 19 l.40
+  corruptionContenue: rencontre(REGLE), // VDM 04 l.511
   nextActionPenalty: rencontre(REGLE), // LDB 14 l.26
   loseNextAction: rencontre(REGLE), // LDB 14 l.28
   loseNextMovement: rencontre(REGLE), // LDB 14 l.27
@@ -136,9 +137,10 @@ export const REPORT_DE_COMBATTANT = {
   marquesDeDose: PERSISTE, // LDB 72 l.22, l.28
   usagesComptes: PERSISTE, // TOS 21 l.23
   dosesDuJour: PERSISTE, // MSRC 04 l.148, l.171, l.241
-  dead: PERSISTE, deces: PERSISTE, slainNotified: { sort: true, raison: SUIT_LA_BASCULE }, important: PERSISTE,
+  dead: PERSISTE, deces: PERSISTE, slainNotified: { sort: true, raison: SUIT_LA_BASCULE }, important: PERSISTE, nemesis: PERSISTE,
   mortNotifiee: { sort: true, raison: SUIT_LA_BASCULE },
   zeroNotifie: { sort: true, raison: SUIT_LA_BASCULE },
+  blessuresRegagnees: { sort: true, raison: SUIT_LA_BASCULE },
   misHorsDeCombatPar: rencontre('auteur de la mise hors de combat, lu par le balayage de la rencontre'),
   reduitAZero: rencontre('chute à 0 Blessure, lue par le balayage de la rencontre'),
   dernierCoup: rencontre('dernier coup d’arme encaissé, lu par le balayage de la rencontre'),
@@ -146,6 +148,7 @@ export const REPORT_DE_COMBATTANT = {
   cadavresRencontres: rencontre(REGLE, []), // LDB 85 l.17 ; #5576
   corpsConsacre: PERSISTE, // LDB 42 l.110 ; CRB 067 l.93
   corpsPerdu: PERSISTE, // HEPG 42 l.151, l.213
+  ameBannie: PERSISTE, // HEPG 42 l.201
   outOfRencontre: rencontre(REGLE), // LDB 17 l.31
   exitReason: rencontre(REGLE), // LDB 17 l.31
   summon: PERSISTE, // LDB 46 l.93, l.160
@@ -156,10 +159,10 @@ export const REPORT_DE_COMBATTANT = {
   xp: PERSISTE, xpGagnes: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE, choixDeDotation: PERSISTE,
   progression: PERSISTE, casesDeCarriere: PERSISTE, batailles: PERSISTE, suitSonPlan: PERSISTE,
   pos: rencontre(POSITION), altitude: rencontre(POSITION), initiative: rencontre('Initiative de la rencontre'),
-  gainedAdvThisRound: rencontre(TOUR), perteDeFinDeRound: rencontre(TOUR), usedShieldReactionRound: rencontre(TOUR), partDeSort: rencontre(TOUR), chefDeGuerreRound: rencontre(TOUR), ripostesThisRound: rencontre(TOUR),
+  gainedAdvThisRound: rencontre(TOUR), sansGainDElan: rencontre(TOUR), perteDeFinDeRound: rencontre(TOUR), usedShieldReactionRound: rencontre(TOUR), partDeSort: rencontre(TOUR), chefDeGuerreRound: rencontre(TOUR), ripostesThisRound: rencontre(TOUR),
   influencesDeRencontre: rencontre(REGLE, {}), // LDB 09 l.108, l.219
   defensiveStance: rencontre(TOUR), dualStrikeDefensePenalty: rencontre(TOUR), bouclierAFrappe: rencontre(TOUR), aiming: rencontre(TOUR), pointage: rencontre(TOUR),
-  tache: rencontre(REGLE), // MDG 13 l.676
+  tache: rencontre(REGLE), // MDG 13 l.674
   envWeather: rencontre(REGLE), // EDOC 8 l.82
   envPrecipitation: rencontre(REGLE), // MDG 13 l.185
   engagedWith: rencontre(RELATION, []), engagesDuRoundPasse: rencontre(RELATION), meleeThisRound: rencontre(RELATION, []), attackedThisRound: rencontre(RELATION),

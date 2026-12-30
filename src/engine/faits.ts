@@ -206,7 +206,7 @@ export interface FaitDePeche extends FaitSurUneCible {
 }
 
 /** Un score du navire qui varie : une de ses jauges, son niveau de Salissures, le DR que des
- *  saboteurs retirent à ses Tests d'équipage. MDG 14 l.141-143 ; MDG 15 l.83-125 ; MDG 13 l.148 ; MDG 14 l.45-47 */
+ *  saboteurs retirent à ses Tests d'équipage. MDG 14 l.141-143 ; MDG 15 l.83-124 ; MDG 13 l.148 ; MDG 14 l.45-47 */
 export interface FaitDeJauge extends FaitSurUneCible {
   genre: 'jauge';
   /** Une jauge du catalogue (`jauges`), ou les Salissures, le sabotage, l'altitude (en pieds) et l'autonomie (en minutes) par leur clé. */
@@ -221,7 +221,7 @@ export interface FaitDeJauge extends FaitSurUneCible {
   bande?: Designe;
 }
 
-/** L'eau ou la cargaison d'un porteur qui varie. MDG 14 l.242 ; MDG 15 l.33-36, l.250 ; #327 */
+/** L'eau ou la cargaison d'un porteur qui varie. MDG 14 l.242 ; MDG 15 l.33-36, l.249 ; #327 */
 export interface FaitDeChargement extends FaitSurUneCible {
   genre: 'chargement';
   contenu: 'eauDouce' | 'cargaison';
@@ -252,7 +252,7 @@ export interface FaitDEquipage extends FaitSurUneCible {
   role?: Designe;
   /** Solde hebdomadaire de l'équipage après le fait, sous de cuivre (embauche, congé). */
   solde?: number;
-  /** Minute de `gameTime` où des recueillis sans solde rejoignent l'équipage payé ; absente, le prochain port. MDG 15 l.161 */
+  /** Minute de `gameTime` où des recueillis sans solde rejoignent l'équipage payé ; absente, le prochain port. MDG 15 l.160 */
   jusqua?: number;
 }
 
@@ -266,7 +266,7 @@ export interface FaitDAmelioration extends FaitSurUneCible {
 }
 
 /** Ce que la cible désigne, sans rien acquérir : l'option d'un emplacement de carrière au choix, le Sort qu'un composant à
- *  lier sert, le Domaine d'un objet de sorcier, la personne envers qui un effet est tenu, ou le nom que prend un navire. LDB 09 l.34-44 ; CRB 045 l.25 ; LDB 46 l.113 ; VDM 12 l.23 ; VDM 10 l.327 */
+ *  lier sert, le Domaine d'un objet de sorcier, la personne envers qui un effet est tenu, ou le nom que prend un navire. LDB 09 l.34-44 ; CRB 045 l.25 ; LDB 46 l.113 ; VDM 12 l.23 ; VDM 10 l.326 */
 export interface FaitDeDesignation extends FaitSurUneCible {
   genre: 'designation';
   valeur: 0;
@@ -316,7 +316,7 @@ export interface FaitDePx extends FaitSurUneCible {
 type Resolue<O> = { [K in keyof O]: number extends O[K] ? (Exclude<O[K], number | string | undefined> extends never ? O[K] : number) : O[K] };
 /** Les champs qu'une pose consomme : sa durée et ses échelles de DR. */
 type ChampsConsommes<O> = Extract<keyof O, `duration${string}` | 'parDR' | `${string}ParDR`>;
-/** Le constructeur d'escale garde la formule de sa durée, tirée à chaque travail (MDG 15 l.254), l'état posé à un lieu la sienne en unités de calendrier, l'atténuation celle de son montant,
+/** Le constructeur d'escale garde la formule de sa durée, tirée à chaque travail (MDG 15 l.253), l'état posé à un lieu la sienne en unités de calendrier, l'atténuation celle de son montant,
  *  lue à l'issue du Test que chaque coup appelle (VDM 11 l.288), la foule comptée celle du nombre de chaque exemplaire (TT 11 l.88). */
 type Appliquee<O> = O extends { op: 'constructeurDEscale' | 'poserLEtatDuLieu' | 'mitigateIncoming' | 'fouleComptee' } ? O : Resolue<Omit<O, ChampsConsommes<O>>> & { [K in ChampsConsommes<O>]?: never };
 
@@ -335,9 +335,9 @@ export type FaitDEffet = FaitSurUneCible & {
   duree?: DureeDuFait;
   /** Ce que l'op vise chez son porteur : l'arme qu'elle enchante ou invoque, ou le Sort qu'elle lui ôte. */
   arme?: ObjetTenu;
-  /** Le lieu que l'op vise : le port d'une commission. MDG 15 l.260 */
+  /** Le lieu que l'op vise : le port d'une commission. MDG 15 l.259 */
   lieu?: Designe;
-  /** L'individu envers qui le Trait psychologique accordé est tenu (`enversDeLaCible`). ADE II 09 l.9, l.15 ; VDM 10 l.327 */
+  /** L'individu envers qui le Trait psychologique accordé est tenu (`enversDeLaCible`). ADE II 09 l.9, l.15 ; VDM 10 l.326 */
   envers?: Designe;
 } & (
   | { op: OpAppliquee; valeur: 1 }
@@ -388,15 +388,27 @@ export interface ObjetTenu {
   nom: PlayerText;
 }
 
+/** Les Qualités (`qualities.json`) qu'un héros découvre d'un objet. */
+export type QualitesApprises = readonly [QualiteApprise, ...QualiteApprise[]];
+type QualiteApprise = { id: string; arg?: string };
+
+/** Les Qualités `apprises` d'un fait de connaissance, absentes sans aucune. */
+export const quiSApprennent = (apprises: readonly QualiteApprise[]): { apprises?: QualitesApprises } => {
+  const [premiere, ...autres] = apprises.map(({ id, arg }): QualiteApprise => (arg === undefined ? { id } : { id, arg }));
+  return premiere ? { apprises: [premiere, ...autres] } : {};
+};
+
 /** Ce qu'un héros apprend d'un objet. ADE II 04 l.43-52 ; ACE 12 l.29-42 ; LDB 10 l.336 ; LDB 59 l.41 ;
  *  ADE3 22 l.13-33 ; AA 09 l.67 */
 export type ConnaissanceDObjet =
-  /** Objet révélé ; `magie` : `magicKnown` posé avec lui. */
-  | { issue: 'identifiee'; valeur: 1; magie?: true }
-  /** Objet révélé par l'Évaluation ; `estimation` en sous de cuivre, absente pour un objet sans prix de catalogue. */
-  | { issue: 'evaluee'; valeur: 1; estimation?: { min: number; max: number } }
-  /** `magicKnown` posé, l'objet reste non identifié. */
-  | { issue: 'magique'; valeur: 1 }
+  /** Objet identifié ; `magie` : `magicKnown` posé avec lui ; `apprises` : ses Particularités découvertes, quand d'autres ont pu échapper. */
+  | { issue: 'identifiee'; valeur: 1; magie?: true; apprises?: QualitesApprises }
+  /** L'objet reste non identifié, ses Particularités évidentes se reconnaissent. ADE II 04 l.49-52 */
+  | { issue: 'reconnues'; valeur: 1; apprises: QualitesApprises }
+  /** Fabrication de l'objet reconnue par l'Évaluation, `inconnu` quand il reste non identifié ; `estimation` en sous de cuivre, absente pour un objet sans prix de catalogue. */
+  | { issue: 'evaluee'; valeur: 1; inconnu?: true; estimation?: { min: number; max: number } }
+  /** `magicKnown` posé, l'objet reste non identifié ; `apprises` : ses règles spéciales découvertes. */
+  | { issue: 'magique'; valeur: 1; apprises?: QualitesApprises }
   | { issue: 'sansAura'; valeur: 0 }
   /** Les Traits Dressé (`traits.json`) d'une bête. AA 09 l.67 */
   | { issue: 'dressageJuge'; valeur: 1; dressages: readonly { id: string }[] }
@@ -411,7 +423,7 @@ export type ConnaissanceDObjet =
 export type FaitDObjet = FaitSurUneCible & { genre: 'objet' } & (
   /** `forme` : la silhouette du porteur, qui nomme sa Localisation. `valeur` −1 : un point d'arme ou de PA perdu, ou
    *  l'objet brisé ou perdu ; 0 sinon. */
-  | { objet: { armure: HitLocation }; forme?: BodyShape; issue: 'usee' | 'brisee' | 'epargnee'; valeur: -1 | 0 }
+  | { objet: { armure: HitLocation }; forme?: BodyShape; issue: 'usee' | 'brisee' | 'epargnee' | 'intacte'; valeur: -1 | 0 }
   | { objet: ObjetTenu; issue: IssueDObjet; valeur: -1 | 0 }
   /** La pièce d'uid `objet.uid` qu'un dé menace d'un PA perdu à `lieu`. ADE3 27 l.21 */
   | { objet: ObjetTenu & { uid: string }; lieu: HitLocation; issue: 'menacee'; valeur: 0 }
@@ -593,7 +605,7 @@ export type FaitDIvresse = FaitSurUneCible & { genre: 'ivresse' } & (
   }
   | { valeur: -1; duree: { minutes: number } });
 
-/** Une chute de `valeur` mètres, lue sur la table de hauteur `table` quand elle en vient. LDB 15 l.80 ; MDG 13 l.684 */
+/** Une chute de `valeur` mètres, lue sur la table de hauteur `table` quand elle en vient. LDB 15 l.80 ; MDG 13 l.682 */
 export interface FaitDeChute extends FaitSurUneCible {
   genre: 'chute';
   /** Mètres. */
@@ -613,7 +625,7 @@ export type FaitDOuvrage = FaitSurUneCible & { genre: 'ouvrage' } & (
 
 /** Un dépôt de `montant` sous de cuivre posé (`valeur` 1), retiré (0) ou perdu (−1) ; un placement porte son `indice`
  *  d'intérêts, une planque dessinée sur une carte sa `decouverte`, le seuil où elle est trouvée. LDB 23 l.164-172 ;
- *  CRB 048 l.59, l.64 ; ACE 12 l.45-65 ; MDG 15 l.292 */
+ *  CRB 048 l.59, l.64 ; ACE 12 l.45-65 ; MDG 15 l.291 */
 export type FaitDeDepot = FaitSurUneCible & { genre: 'depot'; montant: number; valeur: 1 | 0 | -1 }
   & ({ depot: 'investir'; indice: number } | { depot: 'planque'; decouverte?: number } | { depot: Exclude<GenreDeDepot, 'investir' | 'planque'> });
 
@@ -656,7 +668,7 @@ export function gainsSommes(faits: readonly FaitApplique[]): (FaitDePossession |
 
 /** Le fait d'objet `issue` sur la pièce d'armure à la Localisation `objet.armure` de `cible`, ou sur son objet tenu
  *  `objet`, à qui elle a rendu `pa` points ; une pièce d'armure ne se lâche pas. */
-export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: { armure: HitLocation }, issue: 'usee' | 'brisee' | 'epargnee'): FaitDObjet;
+export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: { armure: HitLocation }, issue: 'usee' | 'brisee' | 'epargnee' | 'intacte'): FaitDObjet;
 export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: ObjetTenu, issue: IssueDObjet): FaitDObjet;
 export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: ObjetTenu, issue: 'reparee', pa?: number): FaitDObjet;
 export function faitDObjet(cible: Pick<Combatant, 'id' | 'kind' | 'bodyShape'>, objet: ObjetTenu, issue: 'ajustee', pa?: number, suite?: { reste?: number; pour?: PlayerText }): FaitDObjet;
@@ -686,8 +698,8 @@ export const faitDePossession = (cible: Pick<Combatant, 'id' | 'kind'>, objet: O
 
 /** Le bien qu'est l'instance `it` : son trapping, sa spécialisation dite, ou son profil personnalisé, par son libellé à la
  *  naissance du fait. */
-export const objetPossede = (it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec'>, cat: Catalogue = catalogueDuProcessus()): ObjetPossede =>
-  (it.trappingId
+export const objetPossede = (it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec' | 'nomTu'>, cat: Catalogue = catalogueDuProcessus()): ObjetPossede =>
+  (it.trappingId && it.nomTu === undefined
     ? { trapping: it.trappingId, nom: it.spec ? refLabel('trappings', { id: it.trappingId, spec: it.spec }, it.label, cat) : dataLabel(it.label) }
     : { custom: dataLabel(it.label) });
 

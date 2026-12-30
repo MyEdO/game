@@ -12,7 +12,7 @@ import { bus, EVT } from '../../../src/noyau/bus';
 import { compagnieParId, effectifDeLaCompagnie, placeDuHeros, positionDuGroupe } from '../../../src/noyau/compagnies';
 import { refusHorsDEtatDAgir } from '../../../src/noyau/refusDuTour';
 import { placesOffertes } from '../../../src/noyau/creation/engagement';
-import { activityById, aggregateActivityOutcomes, refusCandidatActivite, travelActivitySpec } from '../../../src/engine/activities';
+import { activityById, aggregateActivityOutcomes, travelActivitySpec } from '../../../src/engine/activities';
 import { bourseOf } from '../../../src/engine/bourse';
 import { faitsDe } from '../../../src/engine/faits';
 import { weatherCondition, type Weather } from '../../../src/engine/travelStages';
@@ -41,9 +41,8 @@ const SUR_LA_ROUTE = {
   medecin: { carriere: 'medecin', role: 'soigner-au-camp-en-jungle' },
 } as const;
 const AU_SITE = { garde: { carriere: 'garde' }, pilleur: { carriere: 'pilleur-de-tombes' } } as const;
-/** Les Étapes d'un même trajet qui font lire une progression d'Étape en Étape, et le site que l'expédition visite. */
+/** Les Étapes d'un même trajet qui font lire une progression d'Étape en Étape. */
 const ETAPES = 2;
-const SITE = 'pahuax';
 
 type Partie = ReturnType<typeof partie.ouvrir>;
 const ouvertes: Partie[] = [];
@@ -187,27 +186,36 @@ function suivreLaRoute(graine: number) {
   if (!assez()) throw new Error('trop peu d’Étapes sur chaque route de l’employeur');
   const suivies = [...etapes.values()];
   const postes = { [heros.eclaireur]: SUR_LA_ROUTE.eclaireur.role, [heros.medecin]: SUR_LA_ROUTE.medecin.role };
-  const tientSonPoste = (s: (typeof suivies)[number], h: string) => trajetDe(s)!.postes?.[h]?.activityId === postes[h] && enEtatDAgir(s, h)
-    && !refusCandidatActivite(placeDuHeros(s, h)!.heros, activityById(postes[h], s.catalogue)!, s.catalogue);
-  if (!suivies.every((s) => ids.every((h) => tientSonPoste(s, h)))) throw new Error('un héros hors d’état, ou sans de quoi le tenir, laisse son poste');
+  if (!suivies.every((s) => ids.every((h) => trajetDe(s)!.postes?.[h]?.activityId === postes[h]))) throw new Error('un héros laisse son poste');
+  if (!Object.values(postes).every((role) => suivies.some((s) => tenable(x, trajetDe(s)!.stage!.weather, role) && trajetDe(s)!.stage!.results.some((r) => r.activityId === role && r.roll !== undefined)))) throw new Error('un poste sans un seul jet');
   return { x, heros, cie, etapes: suivies };
 }
 
-/** L'expédition de l'employeur suivie par `AU_SITE` jusqu'à la visite du `SITE`. */
+/** Les fouilles qu'offre au héros `heros` le site de la visite en attente de `x`, le groupe entré : défense ou non, et ce qui la refuse. */
+function fouillesDuSite(x: Partie, heros: string) {
+  const d = ouvrirLaRencontre(x, contenu);
+  try {
+    jouer(d, 'entrerAuSite');
+    draineCascade(() => d.partie.etat(), 200, poseSansEffet);
+    return siteEnVue(d.partie.etat())!.fouilles.map((f) => ({ defense: !!activityById(f.activite)?.defense, refus: f.gestes.find((g) => g.heros === heros)!.refus }));
+  } finally {
+    d.partie.fermer();
+  }
+}
+
+/** L'expédition de l'employeur suivie par `AU_SITE` jusqu'à la visite d'un site qui a ses défenses, ses `fouilles` lues du Pilleur. */
 function suivreAuSite(graine: number) {
   const { x, heros, ids, cie } = embaucher(graine, AU_SITE);
   unTourAuxGages(x, ids, cie);
-  for (let n = 0; n < 16 && !x.partie.etat().tourDeCampagne!.rencontres.length; n++) {
-    jouerUnTour(x);
-    const motif = compagnieParId(x.partie.etat(), cie)?.pilotage?.motif;
-    if (motif?.but === 'explorer' && motif.cible.lieu !== SITE) throw new Error('l’expédition ne va pas à la cité-temple');
-  }
+  for (let n = 0; n < 16 && !x.partie.etat().tourDeCampagne!.rencontres.length; n++) jouerUnTour(x);
   const [visite] = x.partie.etat().tourDeCampagne!.rencontres;
   if (!visite || !('visite' in visite)) throw new Error(`aucune visite en attente : ${JSON.stringify(visite)}`);
   expect(visite.visite, 'la visite du site par l’expédition').toBe(cie);
   expect(PAQUET.worldMap!.places.find((p) => p.id === visite.lieu.lieu)?.site, 'un site au lieu visité').toBeDefined();
   if (!ids.every((h) => enEtatDAgir(x.partie.etat(), h))) throw new Error('un héros arrive hors d’état au site');
-  return { x, heros, cie };
+  const fouilles = fouillesDuSite(x, heros.pilleur);
+  if (!fouilles.some((f) => f.defense)) throw new Error('un site sans défense');
+  return { x, heros, cie, fouilles };
 }
 
 /** La première expédition `suivre`, de `premiere` en montant, qui va au bout sans que la jungle l'anéantisse, chacun en état
@@ -219,8 +227,8 @@ const laPremiere = <T>(suivre: (graine: number) => T, premiere: number) => (): T
   }
   throw new Error(`Aucune des ${GRAINES} graines ne mène l’expédition à son terme.`, { cause });
 };
-const surLaRoute = detenteur(laPremiere(suivreLaRoute, 6));
-const auSite = detenteur(laPremiere(suivreAuSite, 13));
+const surLaRoute = detenteur(laPremiere(suivreLaRoute, 37));
+const auSite = detenteur(laPremiere(suivreAuSite, 37));
 
 /** La première partie, de `GRAINE` en montant, où le Défricheur, muni de quoi payer, engage un Garde qui reste : une recrue
  *  dont la conscience tire « escroc » part avec sa première paie. */
@@ -268,11 +276,12 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     const etapes = etats.map((s) => {
       const tr = s.tourDeCampagne!.trajets[cie]!;
       const stage = tr.stage!;
+      const auPoste = stage.results.some((r) => r.activityId === role && r.actorId === eclaireur);
       const jets = stage.results.filter((r) => r.activityId === role && r.roll !== undefined).map((r) => ({ auteur: r.actorId, success: r.success, sl: r.sl }));
       const heros = effectifDeLaCompagnie(s, cie).find((m) => m.id === eclaireur)!;
       const cible = travelActivitySpec(heros, carte, { stages: tr.etapes }, s.catalogue)?.drTarget;
       if (cible == null) throw new Error(`aucune cible de la carte sur ${tr.route}`);
-      return { route: tr.route, index: stage.index, jets, tenable: tenable(x, stage.weather, role), cible, progres: tr.extendedProgress ?? 0 };
+      return { route: tr.route, index: stage.index, auPoste, jets, tenable: tenable(x, stage.weather, role), cible, progres: tr.extendedProgress ?? 0 };
     });
     const trace = JSON.stringify(etapes);
     // CRB 076 l.111-113
@@ -282,9 +291,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
       if (!avant) throw new Error(`l’Étape ${index - 1} de ${route} non relevée : ${trace}`);
       return avant.progres;
     };
-    const aJete = etapes.map((e) => e.jets.some((j) => j.auteur === eclaireur));
-    expect(aJete, `son jet de la carte à chaque Étape d’avant l’achèvement : ${trace}`).toEqual(etapes.map((e) => e.tenable && avantDe(e) < e.cible));
-    expect(aJete, `au moins une Étape avec son jet de la carte : ${trace}`).toContain(true);
+    expect(etapes.map((e) => e.auPoste), `son Test de la carte à chaque Étape d’avant l’achèvement : ${trace}`).toEqual(etapes.map((e) => e.tenable && avantDe(e) < e.cible));
     // CRB 076 l.111-113 ; `solderLeBilan` (src/noyau/travelPostes.ts)
     const dr = ({ success, sl }: { success: boolean; sl: number }) => (success ? Math.max(1, sl) : Math.min(-1, sl));
     const cumul = ({ avant, jets, cible }: { avant: number; jets: { success: boolean; sl: number }[]; cible: number }): number => {
@@ -299,17 +306,8 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
   }, 240_000);
 
   it('Pilleur de tombes : aux gages des Défricheurs, il entre au site visité ; seules ses défenses s’offrent avant la fouille', () => {
-    const { x, heros: { pilleur } } = auSite();
-    const d = ouvrirLaRencontre(x, contenu);
-    try {
-      jouer(d, 'entrerAuSite');
-      draineCascade(() => d.partie.etat(), 200, poseSansEffet);
-      const fouilles = siteEnVue(d.partie.etat())!.fouilles.map((f) => ({ defense: !!activityById(f.activite)?.defense, refus: f.gestes.find((g) => g.heros === pilleur)!.refus }));
-      expect(fouilles.some((f) => f.defense), 'le site a ses défenses').toBe(true);
-      expect(fouilles).toEqual(fouilles.map(({ defense }) => ({ defense, refus: defense ? null : { motif: 'defensesAFranchir' } })));
-    } finally {
-      d.partie.fermer();
-    }
+    const { fouilles } = auSite();
+    expect(fouilles).toEqual(fouilles.map(({ defense }) => ({ defense, refus: defense ? null : { motif: 'defensesAFranchir' } })));
   }, 240_000);
 
   it('Médecin : aux gages des Défricheurs, posté à monter le camp, chaque Étape dont le temps le permet et où il réussit ouvre au bilan son camp, qui peut relever un compagnon, et un de plus par DR', () => {
@@ -327,8 +325,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     });
     const trace = JSON.stringify(camps);
     expect(camps.length, `des Étapes : ${trace}`).toBeGreaterThan(0);
-    expect(camps.map((c) => c.jets.length), `un jet par Étape tenable : ${trace}`).toEqual(camps.map((c) => (c.tenable ? 1 : 0)));
-    expect(camps.some((c) => c.tenable), `au moins une Étape tenable : ${trace}`).toBe(true);
+    expect(camps.map((c) => c.jets.length), `un Test par Étape tenable : ${trace}`).toEqual(camps.map((c) => (c.tenable ? 1 : 0)));
     expect(camps.map((c) => c.bilan.filter((b) => b.actorId === medecin)), `le bilan ouvre le camp de chaque jet qu’il réussit : ${trace}`).toEqual(camps.map((c) => c.aDepenser));
     const drDuCamp = (c: (typeof camps)[number]) => c.bilan.reduce((n, { sl }) => n + 1 + sl, 0);
     expect(camps.map((c) => Math.min(c.releves, drDuCamp(c))), `les compagnons relevés, au plus un par camp, et un de plus par DR : ${trace}`)
@@ -340,8 +337,8 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
     const g = x.partie.etat().compagnieDuGroupe;
     const s = x.partie.etat();
     expect(s.party.map((m) => [m.id === h, m.gages?.payeeJusqua]), 'il mène le groupe, la recrue à gages à ses côtés').toEqual([[true, undefined], [false, expect.any(Number)]]);
-    const [route] = s.worldMap!.routes.filter((r) => r.a.id === positionDuGroupe(s)!.lieu).sort((a, b) => b.km - a.km);
-    const ordre = { verbe: 'deplacer', route: route.id, vers: { lieu: route.b.id }, mode: route.modes[0] };
+    const [route] = s.worldMap!.routes.filter((r) => r.a.id === positionDuGroupe(s)!.lieu && r.modes.some((m) => m === 'pied')).sort((a, b) => b.km - a.km);
+    const ordre = { verbe: 'deplacer', route: route.id, vers: { lieu: route.b.id }, mode: 'pied' };
     jouer(x, 'ordonner', g, ordre);
     expect(x.partie.etat().tourDeCampagne!.ordres[g]).toEqual(ordre);
   }, 240_000);

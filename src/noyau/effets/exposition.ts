@@ -6,7 +6,8 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { Combatant, ModLine } from '../../engine/types';
 import { RULE_REF } from '../../engine/ruleRefs';
 import { avecLesDus } from '../maladiesALaPorte';
-import { applyContraction, expositionSansObjet } from '../../engine/disease';
+import { applyContraction } from '../../engine/disease';
+import { expositionSansObjet } from '../../engine/expositionDeMaladie';
 import { dayIndex } from '../../engine/clock';
 import type { CascadeApplier, TableStepDef } from '../cascade';
 import { rollStep, monoStep, openSequence, tableStep } from '../rollSeam';
@@ -56,7 +57,7 @@ export function openWaterExposure(get: Get, set: SetFn, heroes: readonly Combata
 
 export const MALADIE_DE_L_EAU = 'maladie-hydrique';
 
-/** La table des maladies transmises par l'eau. MSRC 16 l.51-63 */
+/** La table des maladies transmises par l'eau. MSRC 16 l.51-57 */
 export const tableDesMaladiesDeLEau = memoParIdentite((cat: Catalogue): ReadonlyMap<string, TableStepDef> => {
   const diseases = cat['water-exposure.json']?.diseases;
   if (!diseases) return new Map();
@@ -69,7 +70,7 @@ export const tableDesMaladiesDeLEau = memoParIdentite((cat: Catalogue): Readonly
   }]]);
 });
 
-/** Le tirage `rang` de la maladie que `hero` tient de l'eau, au modificateur `mod`. MSRC 16 l.49-63 */
+/** Le tirage `rang` de la maladie que `hero` tient de l'eau, au modificateur `mod`. MSRC 16 l.49-57 */
 const etapeDeMaladieDeLEau = (hero: Combatant, exposition: string, mod: number, rang: number, cat: Catalogue): BuiltCascadeStep => garanti(tableStep({
   id: `${exposition}-maladie-${rang}`, kind: MALADIE_DE_L_EAU, actorId: hero.id, icon: 'medical/infection', label: t('eff.maladieDeLEau'),
   table: { tableId: MALADIE_DE_L_EAU, clamp: 'plage', ...(mod ? { mod } : {}) },
@@ -85,7 +86,7 @@ export const appliquerLExpositionHydrique: CascadeApplier = (get, _set, step, he
   return { insert: [etapeDeMaladieDeLEau(hero, step.id, mod, 0, cat)] };
 };
 
-/** La maladie tirée : retirée quand la rangée ne prend qu'un blessé, contractée sinon. MSRC 16 l.49-63 */
+/** La maladie tirée : retirée quand la rangée ne prend qu'un blessé, contractée sinon. MSRC 16 l.49-57 */
 export const appliquerLaMaladieDeLEau: CascadeApplier = (get, set, step, hero) => {
   if (!hero || !step.table?.result) return;
   const cat = get().catalogue;

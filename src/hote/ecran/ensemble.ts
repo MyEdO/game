@@ -53,6 +53,7 @@ import { garanti } from '../../lib/garanti';
 import { combattantDeLEcran, texteDeLaGeole } from '../projection';
 import type { Projection } from '../projection';
 import type { FenetreADessiner } from '../gestes';
+import { deEnBref } from '../desAuJournal';
 import { detailDeLEntree, texteAuJournal, redigerSansRattache } from '../journal';
 import { repliqueDite } from '../nouvelles';
 import { bord } from '../bord';
@@ -83,7 +84,7 @@ import { proseDeLaRangee } from './etape';
  *  focus : c'est à lui d'agir ; tant qu'aucune partie n'est en cours (`partieEnCours`), hors du repos, le bouton qui le renvoie,
  *  refusé par `refusDeRenvoyer`, puis, sous le roster `roster` de l'hôte (`null` : sans), celui qui ouvre la création
  *  sur lui, refusé par `refusDOuvrirLaCreation` ; `bourses`, chacun porte la sienne. */
-function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, roster: RosterMontre | null, ouverte: FicheOuverte | null, gestes: Map<string, Bouton[]>, parHeros: Map<string, Element[]>, bourses: boolean): Entite[] {
+function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, roster: RosterMontre | null, ouverte: FicheOuverte | null, gestes: Map<string, (Bouton | Choix)[]>, parHeros: Map<string, Element[]>, bourses: boolean): Entite[] {
   const employeur = employeurDuGroupe(etat);
   const heros = employeur ? herosDuGroupeEmployes(etat, employeur.id) : etat.party;
   const [auSiegeMeme, tenusParLIA] = [heros.filter((h) => !compagnieTenante(etat, h.id)), heros.filter((h) => compagnieTenante(etat, h.id))];
@@ -158,7 +159,7 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
   const { proprietaire, etape: etapeDuJeu } = tenue ?? {};
   const parElement = new Map(gestesDeLaFenetre.map((g) => [idDuGeste(g), g]));
   const relanceSansPrix = (rangee: string | undefined) => relanceGratuiteDeLaFenetre(etat, tenue && rangee ? { ...tenue, pid: rangee } : tenue);
-  const { restants: gestes, parHeros: gestesSurLesCartes } = gestesDesCartes(etat, p, elementsDesGestes(gestesDeLaFenetre).map((e) => influenceExpliquee(e, parElement.get(e.id), relanceSansPrix, cat)));
+  const { restants: gestes, parHeros: gestesSurLesCartes } = gestesDesCartes(etat, p, elementsDesGestes(gestesDeLaFenetre).map((e) => influenceExpliquee(e, parElement.get(e.id), relanceSansPrix, porteurParId(etat, parElement.get(e.id)?.rangee ?? proprietaire ?? ''), cat)), (id) => parElement.get(id)?.rangee);
   const { restants: jetsRestants, parHeros: jetsSurLesCartes } = surLesCartes(etat, p);
   const semaine = fenetre?.disposition === 'activitesEnMer';
   const embarque = !!p.voyage && voieDe(p.voyage.voie, cat).procedure !== 'route';
@@ -166,7 +167,7 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
   const enPanneau = semaine || fenetre?.disposition === 'voyage';
   const corps = fenetre ? [...corpsDeLaFenetre(etat, p, jetsRestants, enPanneau ? undefined : aBord[0]), ...(enPanneau ? aBord : [])] : [];
   const portes = choixPortes(corps);
-  const reglages = new Set(gestesDeLaFenetre.filter((g) => g.reglage).map((g) => g.cle));
+  const reglages = new Set(gestesDeLaFenetre.filter((g) => g.reglage).map(idDuGeste));
   const ditParSonJet = corps.some((e) => e.type === 'jet' && e.combattant !== null && e.combattant === proprietaire);
   const testeurs = new Set([proprietaire, ...(bandeCourante(etat)?.participants ?? []).filter((r) => r.interactive !== false).map((r) => r.id)]);
   const etape = fenetre ? [fenetre.etape === fenetre.titre ? null : fenetre.etape, fenetre.proprietaire.genre === 'porteur' && !ditParSonJet ? fenetre.proprietaire.nom : null].filter((x): x is string => x !== null) : [];
@@ -247,12 +248,12 @@ function seJoueAuLoin(s: Jeu, fait: FaitDuTour): boolean {
   return !Object.values(fait).some(nomme);
 }
 
-/** L'entrée `entree` se tait-elle au récit du groupe : des tirages, un fait du tour qui se joue au loin, l'ordre donné, ou ce
- *  qui arrive au membre d'une autre compagnie. MyEdO/game#7827 ; MyEdO/game#7875 */
+/** L'entrée `entree` se tait-elle au récit du groupe : des tirages, un Test, déjà lu à sa fenêtre ou joué d'office, un fait du tour qui se joue au loin, l'ordre donné, ce
+ *  qui arrive, hors combat, à qui n'est pas des siens, ou au membre d'une autre compagnie. MyEdO/game#7827 ; MyEdO/game#7875 */
 function horsDuRecit(s: Jeu, entree: EntreeDuJournal): boolean {
   if (entree.sorte === 'tour') return entree.fait.genre === 'ordre' || seJoueAuLoin(s, entree.fait);
   const place = entree.sorte === 'fait' ? placeDuHeros(s, entree.fait.cible) : undefined;
-  return entree.sorte === 'tirages' || (!!place && compagnieDeLaPlace(s, place) !== s.compagnieDuGroupe);
+  return entree.sorte === 'tirages' || entree.sorte === 'jet' || (entree.sorte === 'fait' && !s.battle && entree.fait.camp !== 'groupe') || (!!place && compagnieDeLaPlace(s, place) !== s.compagnieDuGroupe);
 }
 
 const DES_SEULS: ReadonlySet<EntreeDuJournal['sorte']> = new Set(['de', 'dePose', 'jet']);
@@ -265,7 +266,7 @@ function deQuiNeSeLitPas(etat: Jeu, l: LigneDuJournal): boolean {
 
 /** Les lignes que le journal ajoute, numérotées à la suite des `avant` lignes déjà écrites : une par événement, son
  *  ton dit ce qu'il pèse ; les sous-lignes d'un événement (`detail`) vont au détail de la ligne qui les précède dans
- *  l'appel, montré à la demande, comme les tirages d'une entrée (`detailDeLEntree`) ; le début d'un round, à son rang
+ *  l'appel, montré à la demande, comme les tirages d'une entrée (`detailDeLEntree`) et les chiffres d'un dé dit en bref (`deEnBref`) ; le début d'un round, à son rang
  *  sous `journal/round/`. Un événement sans texte (`texteAuJournal`), ou le seul dé de qui le groupe ne voit pas ou d'un objet (`deQuiNeSeLitPas`), n'en écrit aucune. Chaque jour de jeu s'ouvre sur sa date, en
  *  alerte, dès qu'une ligne s'écrit un autre jour que `veille` (le jour de la dernière ligne déjà écrite, `null` avant
  *  la première) ; `jour` est celui de la dernière ligne de l'appel. */
@@ -283,9 +284,10 @@ export function lignesDuJournal(etat: Jeu & { readonly catalogue?: Catalogue }, 
     const ce = dayIndex(l.heure);
     const date = ce === jour ? [] : [{ ...ligne(`journal/jour/${ce}`, formatJourImperial(l.heure), 'alerte'), ...sensDeLaDate(toDate(l.heure), catalogueDu(etat), { semaine: true }) }];
     jour = ce;
+    const bref = deEnBref(entree);
     const id = l.de === 'combat' && l.evenement.kind === 'round' ? `journal/round/${avant + i}` : `journal/${avant + i}`;
     return [...lignes, ...date, {
-      ...ligne(id, texte, l.de === 'journal' ? 'neutre' : tonDeLEvenement(etat, l.evenement), proseDeLaRangee(entree) ?? detailDeLEntree(entree)),
+      ...ligne(id, bref ?? texte, l.de === 'journal' ? 'neutre' : tonDeLEvenement(etat, l.evenement), bref === null ? proseDeLaRangee(entree) ?? detailDeLEntree(entree) : texte),
       ...(horsDuRecit(etat, entree) ? { horsRecit: true as const } : {}),
     }];
   }, []);

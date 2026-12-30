@@ -46,7 +46,7 @@ import type { RegimeDuChamp, SchemaDuPayload, GameOp, GameOpAuteur, GameOpDeScen
 import type { OPS_AU_REGIME_DU_NAVIRE, rollTableDe, DeclarationsDOps, construire } from './opsRecursives';
 import type { PayloadDeclare, CleRefusee, CoutDuChoix } from './valeursDOp';
 import type { Regimes, ClasseRestreinte, SortieDesOps, CHOIX_DE_LA_CIBLE, PAR_ADVERSAIRE_ENGAGE, REPETITIONS, REPARTITIONS } from './regimes';
-import { opJaugeDe, diagnosticsDeCharge, prixDuChoixSchema, deSaReserve, formuleParDRSchema } from './valeursDOp';
+import { cibleObjetSchema, opJaugeDe, diagnosticsDeCharge, prixDuChoixSchema, deSaReserve, formuleParDRSchema } from './valeursDOp';
 import {
   OPS_A_CHEMIN_RESTREINT,
   CLASSES_RESTREINTES,
@@ -323,6 +323,10 @@ function refuserLesOptions(options: { id: string; parmi?: SourceDOptions; when?:
   const source = options[derniere]?.parmi?.de;
   if (source === 'objetsPerdus') ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : le groupe peut n’avoir rien perdu.' });
   if (source === 'personnesConnues') ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : le groupe peut ne connaître personne de tel.' });
+  if (source === 'lieuxAuPhenomene') ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : la carte peut n’avoir aucun tel lieu.' });
+  if (source === 'navireDuGroupe') ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : le groupe peut n’avoir aucun navire.' });
+  if (options[derniere]?.parmi?.de === 'rangees' && options[derniere].parmi.portees) ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : la cible peut ne porter aucune de ces rangées.' });
+  if (source === 'objetsPoses') ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : rien n’est peut-être posé à portée de main.' });
   if (source === 'objetsDeLaCible') ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : une cible peut n’avoir aucun tel objet.' });
   if (source === 'defauts') ctx.addIssue({ code: 'custom', path: [derniere, 'parmi'], message: 'la dernière option d’un choix se joue quand les autres se ferment : une arme peut n’avoir aucun Défaut.' });
   if (fermante) ctx.addIssue({ code: 'custom', path: [derniere, fermante], message: 'la dernière option d’un choix se joue quand les autres se ferment : sans condition, coût ni prix.' });
@@ -332,17 +336,21 @@ function refuserLesOptions(options: { id: string; parmi?: SourceDOptions; when?:
 const sousTypeDOptionSchema = enumNomme({ arme: 'd’arme', objet: 'd’objet' });
 /** Ce qu'une option propose, lu au catalogue et sur la cible (`deployerLesOptions`, `engine/optionsDuChoix.ts`) : une option
  *  par entrée, dont l'id remplit le gabarit `ARG_TEMPLATE` de ses effets, ou la spécialisation `choix` de son `grantTalent`.
- *  `defauts` : ceux de l'arme tenue par la cible ; `objets` : les objets inanimés sans magie, hors des Groupes `sauf` ; `objetsDeLaCible` : les siens, sans magie, en métal ou non (`metal`), qui portent ou non une Qualité (`avec`, `sans`).
- *  LDB 48 l.134 ; VDM 05 l.411, l.502-508 ; VDM 09 l.448 */
+ *  `defauts` : ceux de l'arme tenue par la cible, de la `matiere` dite ; `objets` : les objets inanimés sans magie, hors des Groupes `sauf` ; `objetsDeLaCible` : les siens, sans magie, en métal ou non (`metal`), qui portent ou non une Qualité (`avec`, `sans`), ou ceux d'un état (`enEtat`), magiques compris.
+ *  LDB 48 l.134, l.446 ; VDM 03 l.480-497 ; VDM 05 l.411, l.502-508 ; VDM 09 l.447 */
 const sourceDOptionsSchema = z.discriminatedUnion('de', [
   variante('Atouts', nommerChamps(z.strictObject({ de: z.literal('atouts'), subType: sousTypeDOptionSchema }), { de: { label: 'source' }, subType: { label: 'genre' } })),
-  variante('Défauts de l’arme tenue', nommerChamps(z.strictObject({ de: z.literal('defauts'), subType: sousTypeDOptionSchema }), { de: { label: 'source' }, subType: { label: 'genre' } })),
+  variante('Défauts de l’arme tenue', nommerChamps(z.strictObject({ de: z.literal('defauts'), subType: sousTypeDOptionSchema, matiere: cibleObjetSchema.shape.matiere }), { de: { label: 'source' }, subType: { label: 'genre' }, matiere: { label: 'matière de l’arme', hint: 'Vide : toutes' } })),
   variante('Compétences de la cible', nommerChamps(z.strictObject({ de: z.literal('competences') }), { de: { label: 'source' } })),
   variante('Spécialisations d’un Talent', nommerChamps(z.strictObject({ de: z.literal('specialisations'), talent: ref('talent') }), { de: { label: 'source' }, talent: { label: 'Talent' } })),
   variante('Objets du catalogue', nommerChamps(z.strictObject({ de: z.literal('objets'), enc: z.number().int().min(0), encParDR: perSLSchema.optional(), sauf: refs('weaponGroup') }), { de: { label: 'source' }, enc: { label: 'Encombrement maximal' }, encParDR: { label: 'Encombrement par DR' }, sauf: { label: 'Groupes exclus', texte: { regime: 'technique' } } })),
-  variante('Objets de la cible', nommerChamps(z.strictObject({ de: z.literal('objetsDeLaCible'), metal: z.boolean().optional(), avec: ref('quality').optional(), sans: ref('quality').optional(), enc: z.number().int().min(0), encParDR: perSLSchema.optional() }), { de: { label: 'source' }, metal: { label: 'en métal', hint: 'Absent : de toute matière' }, avec: { label: 'qui porte la Qualité' }, sans: { label: 'sans la Qualité' }, enc: { label: 'Encombrement maximal' }, encParDR: { label: 'Encombrement par DR' } })),
+  variante('Objets de la cible', nommerChamps(z.strictObject({ de: z.literal('objetsDeLaCible'), nature: cibleObjetSchema.shape.nature, enEtat: ref('etatDObjet').optional(), metal: z.boolean().optional(), avec: ref('quality').optional(), sans: ref('quality').optional(), enc: z.number().int().min(0), encParDR: perSLSchema.optional() }), { de: { label: 'source' }, nature: { label: 'nature' }, enEtat: { label: 'dans l’état', hint: 'Magique ou non' }, metal: { label: 'en métal', hint: 'Absent : de toute matière' }, avec: { label: 'qui porte la Qualité' }, sans: { label: 'sans la Qualité' }, enc: { label: 'Encombrement maximal' }, encParDR: { label: 'Encombrement par DR' } })),
+  variante('Rangées d’une table', nommerChamps(z.strictObject({ de: z.literal('rangees'), table: ref('table', undefined, 'tiree'), portees: z.literal(true).optional() }), { de: { label: 'source' }, table: { label: 'table', texte: { regime: 'technique' } }, portees: { label: 'dont la cible porte l’effet', hint: 'Absent : celles dont elle ne le porte pas' } })),
+  variante('Objets posés à portée de main', nommerChamps(z.strictObject({ de: z.literal('objetsPoses') }), { de: { label: 'source' } })),
+  variante('Navire du groupe', nommerChamps(z.strictObject({ de: z.literal('navireDuGroupe'), empriseMax: z.number().int().positive() }), { de: { label: 'source' }, empriseMax: { label: 'emprise maximale (cases)' } })),
   variante('Objets perdus ou volés', nommerChamps(z.strictObject({ de: z.literal('objetsPerdus') }), { de: { label: 'source' } })),
-  variante('Personnes connues', nommerChamps(z.strictObject({ de: z.literal('personnesConnues'), rangeKm: formuleSansTirageSchema.optional(), parmi: z.lazy(() => conditionSchema).optional(), morts: z.literal(true).optional(), recherches: z.literal(true).optional() }), { de: { label: 'source' }, rangeKm: { label: 'à tant de kilomètres au plus', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, parmi: { label: 'seulement si', hint: 'Jugée sur chaque personne' }, morts: { label: 'les morts', hint: 'Vide : les vivants' }, recherches: { label: 'et ceux que sa compagnie a pris en chasse' } })),
+  variante('Personnes connues', nommerChamps(z.strictObject({ de: z.literal('personnesConnues'), rangeKm: formuleSansTirageSchema.optional(), parmi: z.lazy(() => conditionSchema).optional(), morts: z.literal(true).optional(), recherches: z.literal(true).optional(), dejaVuesDe: ref('spell').optional() }), { de: { label: 'source' }, rangeKm: { label: 'à tant de kilomètres au plus', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, parmi: { label: 'seulement si', hint: 'Jugée sur chaque personne' }, morts: { label: 'les morts', hint: 'Vide : les vivants' }, recherches: { label: 'et ceux que sa compagnie a pris en chasse' }, dejaVuesDe: { label: 'que la victime de ce Sort a rencontrées', texte: { regime: 'technique' } } })),
+  variante('Autres lieux d’un même phénomène', nommerChamps(z.strictObject({ de: z.literal('lieuxAuPhenomene'), phenomenes: refs('phenomeneArcanique', { min: 1 }) }), { de: { label: 'source' }, phenomenes: { label: 'phénomènes', texte: { regime: 'technique' } } })),
   variante('Vents de Magie', nommerChamps(z.strictObject({ de: z.literal('vents') }), { de: { label: 'source' } })),
 ]);
 export type SourceDOptions = z.output<typeof sourceDOptionsSchema>;
@@ -435,7 +443,7 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
     /** Les mètres qui séparent au plus deux cibles désignées, là où elles se tiennent quand on les désigne. TT 11 l.418 */
     dispersion: formuleSansTirageSchema.optional(),
     parmi: condition.optional(),
-    /** Désignables : ceux qui se tiennent à `metres` au plus de la cible touchée, elle exceptée, ou du lanceur. VDM 10 l.364 ; VDM 07 l.481 */
+    /** Désignables : ceux qui se tiennent à `metres` au plus de la cible touchée, elle exceptée, ou du lanceur. VDM 10 l.363 ; VDM 07 l.481 */
     autour: marquerProduit(nommerChamps(z.strictObject({ de: enumNomme({ cible: 'la cible', lanceur: 'le lanceur' }), metres: formuleSansTirageSchema }), {
       de: { label: 'autour de' }, metres: { label: 'rayon (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
     }), 'arbreDeFlow', 'flow.repartition.autour').optional(),
@@ -456,6 +464,10 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
     who: z.union([
       variante('Tous les Engagés', enumNomme({ engages: 'adversaires Engagés avec l’auteur' })),
       variante('Au choix de l’auteur', marquerProduit(nommerChamps(z.strictObject({ auChoix: auChoixDeLAuteurSchema }), { auChoix: { label: 'au choix' } }), 'arbreDeFlow', 'flow.each.auChoix')),
+      // EW 20 l.66, l.76
+      variante('Autour du véhicule', marquerProduit(nommerChamps(z.strictObject({ near: enumNomme({ sonVehicule: 'le véhicule de l’auteur' }), radiusM: z.number().positive(), horsDuBord: z.literal(true).optional() }), {
+        near: { label: 'près de' }, radiusM: { label: 'rayon en mètres' }, horsDuBord: { label: 'sauf qui est à bord', hint: 'Absent : ne sont épargnés que ceux du bord de l’auteur' },
+      }), 'arbreDeFlow', 'flow.each.near')),
     ]),
     aPortee: z.literal(true).optional(),
     faire: renvoi,
@@ -593,11 +605,13 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
     attackType: genreDArmeSchema.optional(),
     /** Filtre d'`onCastResolved` : un autre Sort que la source de l'effet, abouti, d'un de ces Domaines. HEPG 42 l.197 */
     domains: refs('domain', { min: 1 }).optional(),
+    /** Filtre d'`onMiscast` : l'Imparfaite d'un de ces Sorts. VDM 09 l.269 */
+    spells: refs('spell', { min: 1 }).optional(),
     /** Filtre par l'AUTEUR : l'autre partie de l'événement est le lanceur du Sort qui a posé l'effet. HEPG 42 l.151, l.213 */
     parLeLanceur: z.literal(true).optional(),
     /** Filtre d'`onMiscast` : le Sort en cause est celui que la source de l'effet ouvre au porteur (`sortOuvert`). EDOC 13 l.416 */
     surLeSortOuvert: z.literal(true).optional(),
-    /** Filtre `onCrit` : le seul Coup Critique (`estUnCoupCritique(ctx.origine)`). LDB 62 l.248-250 ; VDM 12 l.910. */
+    /** Filtre `onCrit` : le seul Coup Critique (`estUnCoupCritique(ctx.origine)`). LDB 62 l.248-250 ; VDM 12 l.908. */
     coupCritique: z.boolean().optional(),
     /** Effet OPT-IN (LDB 10 l.251-255) : le porteur CHOISIT de le déclencher. Héros en cadence MANUELLE →
      *  proposé (étape de CHOIX de fin de Round, skippable) ; IA / cadence auto → JAMAIS exercé (ni décision
@@ -622,6 +636,7 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
         ctx.addIssue({ code: 'custom', path: ['on', 'auHasard'], message: 'cible au hasard au déclencheur « onRoundEnd » : cet événement se lit deux fois, sa cible ne se tire pas.' });
     }
     if (v.domains && trigger !== 'onCastResolved') ctx.addIssue({ code: 'custom', path: ['domains'], message: '« domains » filtre le Sort lancé : le seul déclencheur « onCastResolved » en porte un.' });
+    if (v.spells && trigger !== 'onMiscast') ctx.addIssue({ code: 'custom', path: ['spells'], message: '« spells » filtre le Sort de l’Imparfaite : le seul déclencheur « onMiscast » en porte un.' });
     if (v.surLeSortOuvert && trigger !== 'onMiscast') ctx.addIssue({ code: 'custom', path: ['surLeSortOuvert'], message: '« surLeSortOuvert » filtre le Sort de l’Imparfaite : le seul déclencheur « onMiscast » en porte un.' });
     const arbre: unknown = (v as { flow?: unknown }).flow;
     if (typeof v.on === 'object' && 'near' in v.on) {
@@ -665,7 +680,7 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `op à crochet au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun crochet ne la joue.` });
     if ((DECLENCHEURS_HORS_COMBAT as readonly string[]).includes(trigger) && !walkFlow(arbre, (n) => (n.kind === 'effet' && isEffectOp(n.effet) && n.effet.on === TEMOINS_DE_L_EVENEMENT ? 'stop' : undefined)))
       ctx.addIssue({ code: 'custom', path: ['trigger'], message: `cible « compagnonsTemoins » au déclencheur « ${trigger} » : ce déclencheur peut se tirer hors du combat, où aucun témoin ne se relève.` });
-  }).check(controlerLaJaugeDeLEffet), { trigger: { label: "déclenchement"  }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, etat: { label: "condition" , texte: { regime: "technique"} }, psychType: { label: "état psychologique", texte: { regime: "technique" } }, skills: { label: "Compétences du Test" }, attackType: { label: "type d’attaque"  }, domains: { label: 'Domaines du Sort lancé', texte: { regime: 'technique' } }, parLeLanceur: { label: "du fait du lanceur" }, surLeSortOuvert: { label: "sur le Sort que la source ouvre" }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" }, memeRange: { label: "même rangé", hint: "L’effet se joue aussi quand l’objet n’est pas porté" }, tousLes: { label: "période", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'construire', 'triggeredEffect');
+  }).check(controlerLaJaugeDeLEffet), { trigger: { label: "déclenchement"  }, on: { label: "cible"  }, flow: { label: "enchaînement", transparent: true, texte: { regime: "technique", usage: "Flow paramétré par son schéma" } }, etat: { label: "condition" , texte: { regime: "technique"} }, psychType: { label: "état psychologique", texte: { regime: "technique" } }, skills: { label: "Compétences du Test" }, attackType: { label: "type d’attaque"  }, domains: { label: 'Domaines du Sort lancé', texte: { regime: 'technique' } }, spells: { label: 'Sorts de l’Imparfaite', texte: { regime: 'technique' } }, parLeLanceur: { label: "du fait du lanceur" }, surLeSortOuvert: { label: "sur le Sort que la source ouvre" }, coupCritique: { label: "sur Coup Critique seulement" }, optional: { label: "facultatif" }, memeRange: { label: "même rangé", hint: "L’effet se joue aussi quand l’objet n’est pas porté" }, tousLes: { label: "période", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }), 'construire', 'triggeredEffect');
 }
 
 const CIBLES_UNIQUES: readonly unknown[] = ['heros', 'membreAuHasard'] satisfies z.infer<typeof cibleDeFeuilleSchema>[];
@@ -673,7 +688,7 @@ const CIBLES_UNIQUES: readonly unknown[] = ['heros', 'membreAuHasard'] satisfies
 /** La cible d'une feuille d'une famille qui admet les ops de navire ou les attaques subies : une op de navire, jouée en
  *  place par `appliquerAuNavire`, n'y est admise qu'à `on: 'navire'`, et une jauge s'y joue sur son porteur, celle d'une
  *  table référencée étant d'un personnage (`tables.json`) ; `attaquesSubies` y est seule (#1508) et vise une
- *  cible unique. MDG 15 l.145 ; #5663 */
+ *  cible unique. MDG 15 l.144 ; #5663 */
 export const controlerLaCibleDeLaFeuille = (regimes: Regimes): z.core.$ZodCheck<{ on?: unknown; ops: readonly unknown[] }> => raffinementDeCatalogue((lire) => {
   const catalogue = lire.catalogueLu('jauge', 'table');
   return (feuille, ctx) => {

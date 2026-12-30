@@ -118,6 +118,7 @@ describe('#5298 — un service du lieu, décision de groupe : refusé au siège 
     const dit = humanizeRefus(groupe!);
     expect(boutonsDuVerbe(hote, 'prendreLOffre').map((b) => [b.jeu, b.refus, refusDeLIntention(hote, appel(b))])).toEqual([
       [{ type: 'prendreLOffre', args: ['port', 'entrer'] }, dit, groupe],
+      [{ type: 'prendreLOffre', args: ['port', 'acheter'] }, dit, groupe],
       [{ type: 'prendreLOffre', args: ['auberge', 'dormir'] }, dit, groupe],
       [{ type: 'prendreLOffre', args: ['auberge', 'informations'] }, dit, groupe],
     ]);
@@ -126,7 +127,7 @@ describe('#5298 — un service du lieu, décision de groupe : refusé au siège 
   it('au MJ invité, qui tient le monde : l’auberge s’ouvre, le port dit son propre refus', () => {
     const mj = lieu({ mode: 'invite', mySeat: 1 });
     expect(boutonsDuVerbe(mj, 'prendreLOffre').map((b) => [...appel(b).args, b.refus])).toEqual([
-      ['port', 'entrer', humanizeRefus({ motif: 'sansNavire' })], ['auberge', 'dormir', null], ['auberge', 'informations', null],
+      ['port', 'entrer', humanizeRefus({ motif: 'sansNavire' })], ['port', 'acheter', null], ['auberge', 'dormir', null], ['auberge', 'informations', null],
     ]);
   });
 });

@@ -55,7 +55,7 @@ import type { Suite } from './pendings/cloture';
 import { ouvrirLeRepos, placesOfKind, routeLieu } from './restFlow';
 import { accosterLeTrajet, lignesDuJour, trajetDuPlan } from './riverVoyageFlow';
 import { etapeDuChoixDeReparation } from './reparationEnRoute';
-import { choiceStep, dieStep, idDansLaSequence, monoStep, ouvrirLEtape, tableStep, testeurDOffice } from './rollSeam';
+import { choiceStep, dieStep, idDansLaSequence, monoStep, ouvrirLEtape, tableStep, testeurPrevu } from './rollSeam';
 import { damageVesselHull, peserLaCoque, voyageShip } from './voyageEnMer/coque';
 import { openSeaHalt } from './voyageEnMer/poursuite';
 import { nombreDInscrits, propulsionEnJeu } from './shipCrew';
@@ -186,7 +186,7 @@ function feuxDuVol(s: EtatDuVol, vol: CompteDuVol, carburant: PropulsionDuNavire
 }
 
 /** Les propulsions du navire de campagne que n'arrête ni avarie ni soute vide à `vol`, chacune à ses minutes de marche.
- *  EER 014 l.43-45 ; MDG 13 l.751-756. PUR. */
+ *  EER 014 l.43-45 ; MDG 13 l.749-754. PUR. */
 function propulsionsPretes(s: EtatDuVol, vol: CompteDuVol, facteur = 1): PropulsionPrete[] {
   const { vessel } = s;
   if (!vessel) return [];
@@ -310,10 +310,10 @@ function issueDuPilote(get: Get, step?: CascadeStep): { reussi: boolean; sl: num
   return { reussi: success && sl >= navigationAerienne(get().catalogue).pilotage.drAuMoins, sl, roll: success ? null : roll };
 }
 
-/** Qui tranche les choix du vol : le pilote d'office, à défaut le premier du groupe. EER 014 l.7 */
+/** Qui tranche les choix du vol : le pilote attendu, à défaut le premier du groupe. EER 014 l.7 */
 const decideur = (get: Get): string => {
   const { party, catalogue } = get();
-  return (testeurDOffice({ membres: equipageApte(party) }, { skill: competenceDuPilote(get()) }, 'role', catalogue)?.actor ?? party[0]).id;
+  return testeurPrevu({ membres: equipageApte(party) }, { skill: competenceDuPilote(get()) }, catalogue)?.id ?? party[0].id;
 };
 
 const enjeu = (id: string, cat: Catalogue, values?: Record<string, string | number>): StakeRef => stakeRef('voyage', id, values && { values }, cat);

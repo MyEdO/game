@@ -16,7 +16,7 @@ import { zonesDeLaVille } from './villeGouvernee';
 sousLesFactionsDeTest();
 
 const SEMAINE = deJours(8);
-const CONSEIL: Gouvernement = { label: 'Conseil', habitants: 8000, sieges: [
+const CONSEIL: Gouvernement = { label: 'Conseil', sieges: [
   { id: 'marchands', label: 'Les marchands', corps: 'Guilde', poids: 3, pourvu: 'election', ouvertA: [{ id: 'citadins' as never }], penchants: { commerce: 2 } },
   { id: 'temple', label: 'Le temple', pourvu: 'fonction', penchants: { foi: 2, humbles: 1 } },
 ] };

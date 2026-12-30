@@ -126,7 +126,7 @@ export function fichesDeLaCourse(s: Partial<Pick<Jeu, 'sequence'>>): Combatant[]
 }
 
 /** Les combattants qu'HÉBERGE la série d'attaques subies (`serieSubie`), hors du groupe : lus par `acteursEnJeu`.
- *  MDG 15 l.145 */
+ *  MDG 15 l.144 */
 export function combattantsDeLaSerie(s: Partial<Pick<Jeu, 'serieSubie'>>): Combatant[] {
   return s.serieSubie ? [s.serieSubie.assaillant, ...(s.serieSubie.membre ? [s.serieSubie.membre.combattant] : [])] : [];
 }
@@ -134,9 +134,9 @@ export function combattantsDeLaSerie(s: Partial<Pick<Jeu, 'serieSubie'>>): Comba
 /**
  * ÉCRITURE d'un acteur par id, jumelle d'`actorIn` (#2312) : `transformer` s'applique à la copie du
  * groupe (`party`), à celle d'une réserve de compagnie (#5251), à celle d'une geôle ET, en combat, à celle de la file de combat (`battle.combatants`). Rend le patch
- * d'état, que l'appelant compose dans SON `set`. `qui` : un id, ou une liste d'ids. Seuls la compagnie qui porte un
- * id visé et, en elle, le membre visé sont des objets neufs : tout autre membre et toute autre compagnie gardent le
- * leur (`blessuresSuivies`).
+ * d'état, que l'appelant compose dans SON `set`. `qui` : un id, ou une liste d'ids. Seuls le groupe, la file ou la compagnie qui porte un
+ * id visé et, en eux, le membre visé sont des objets neufs : tout autre membre, et le groupe, la file ou la compagnie sans id visé, gardent le
+ * leur (`transitionDuJeu`).
  * `transformer` s'applique à CHAQUE copie : il ne tire aucun dé — un dé se tire AVANT, sur l'acteur lu,
  * et entre dans la transformation comme une valeur. Il ne mute pas la copie reçue. Le seul effet de bord
  * admis est une AFFECTATION idempotente (un message, un verdict) : chaque copie y écrit la même valeur.
@@ -147,16 +147,17 @@ export function ecrireActeur(
   transformer: (c: Combatant) => Combatant,
 ): Pick<Jeu, 'party' | 'compagnies' | 'detenus'> & Partial<Pick<Jeu, 'battle'>> {
   const ids = new Set(typeof qui === 'string' ? [qui] : qui);
-  const patch = (c: Combatant): Combatant => (ids.has(c.id) ? transformer(c) : c);
+  const vise = (c: Combatant): boolean => ids.has(c.id);
+  const patch = (liste: Combatant[]): Combatant[] => (liste.some(vise) ? liste.map((c) => (vise(c) ? transformer(c) : c)) : liste);
   const b = state.battle;
   const visee = (c: Jeu['compagnies'][number]) => c.reserve.some((m) => ids.has(m.heros.id));
   return {
-    party: state.party.map(patch),
+    party: patch(state.party),
     compagnies: state.compagnies.some(visee)
       ? state.compagnies.map((c) => (visee(c) ? { ...c, reserve: c.reserve.map((m) => (ids.has(m.heros.id) ? { ...m, heros: transformer(m.heros) } : m)) } : c))
       : state.compagnies,
     detenus: state.detenus.some((d) => ids.has(d.heros.id)) ? state.detenus.map((d) => (ids.has(d.heros.id) ? { ...d, heros: transformer(d.heros) } : d)) : state.detenus,
-    ...(b ? { battle: { ...b, combatants: b.combatants.map(patch) } } : {}),
+    ...(b?.combatants.some(vise) ? { battle: { ...b, combatants: patch(b.combatants) } } : {}),
   };
 }
 
@@ -382,7 +383,7 @@ export function rencontreEngagee(s: Pick<Jeu, 'battle' | 'serieSubie'>): boolean
 }
 
 /** `a` et `b` sont-ils l'assaillant et la cible de la série d'attaques subies, que la série déclare au contact ?
- *  MDG 15 l.145 */
+ *  MDG 15 l.144 */
 export function auContactDeLaSerie(s: Pick<Jeu, 'serieSubie'>, a: Combatant, b: Combatant): boolean {
   const serie = s.serieSubie;
   if (!serie) return false;
@@ -394,13 +395,12 @@ export function auContactDeLaSerie(s: Pick<Jeu, 'serieSubie'>, a: Combatant, b: 
  * COQUE par id — un navire vit dans la file de COMBAT quand il se bat (2026-07-16, verbatim
  * utilisateur : « Les navires sont des combattants oui, c’est déjà le cas non ? », fiche
  * `.claude/memory/user-arbitrage-navires-combattants.md`), et dans le PLAN DE TRAJET pendant un voyage
- * (`travelPlan.vehicle`, la coque transitoire qui encaisse les incidents). Ces deux hôtes sont les
- * seuls : `actorIn` couvre le premier, le second est hors du groupe. Sert la reconstitution du
+ * (`travelPlan.vehicle`, la coque transitoire qui encaisse les incidents, et `travelPlan.aLEau`, celle qu'elle a mise à l'eau).
+ * Ces hôtes sont les seuls : `actorIn` couvre le premier, le second est hors du groupe. Sert la reconstitution du
  * contexte d'une étape de cascade née d'un Critique de coque (`meta.hullId` → `OpsCtx.hull`).
  */
 export function coqueParId(state: Jeu, id: string): Combatant | undefined {
-  const vehicule = state.travelPlan?.vehicle;
-  return actorIn(state, id) ?? (vehicule?.id === id ? vehicule : undefined);
+  return actorIn(state, id) ?? [state.travelPlan?.vehicle, state.travelPlan?.aLEau].find((c) => c?.id === id);
 }
 
 /**

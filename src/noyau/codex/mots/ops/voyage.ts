@@ -1,5 +1,5 @@
 /** Les phrases des ops : le navire et le trajet. */
-import { t } from '../../../../i18n';
+import { listeEt, t } from '../../../../i18n';
 import { formuleSignee, humanizeFormula, humanizePerSL, montantEnSous, plural } from '../nombres';
 import { refLabel, testSkillLabel } from '../../../../data/schemas/catalogue/libelles';
 import { avecSigne } from '../../../../lib/avecSigne';
@@ -11,7 +11,7 @@ import { coeurDeLaPartie, entreeDe } from '../../../../data/schemas/catalogue/ca
 import { traitLisible } from '../../../../engine/traits/dispatch';
 import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
 import { acteDeRisqueSchema } from '../../../../data/schemas/grammaire/valeurs/plages';
-import type { MotsDesOps } from '../../humanize';
+import { type MotsDesOps, humanizeOp } from '../../humanize';
 
 export const MOTS_DU_VOYAGE = {
   shipCritical: (o, cat) => t('codex.op.critiqueDeNavire', {
@@ -22,9 +22,10 @@ export const MOTS_DU_VOYAGE = {
     axes: [
       ...(o.m !== undefined ? [t('eff.modificateurDuNavireM', { m: avecSigne(o.m) })] : []),
       ...(o.manDR !== undefined ? [t('eff.modificateurDuNavireManoeuvre', { dr: avecSigne(o.manDR) })] : []),
+        ...(o.intact ? [t('eff.modificateurDuNavireIntact')] : []),
       ...(o.evite ? [t('eff.modificateurDuNavireEvite', { perils: o.evite.map((id) => findSeaHazard(id, cat)?.label ?? id).join(', ') })] : []),
     ].join(', '),
-    duree: o.jusqua === 'carenage' ? t('eff.jusquAuCarenage') : o.jusqua === 'evenementDeBord' ? t('eff.jusquAuProchainEvenement') : t('codex.op.pendantJours', { n: humanizeFormula(o.jusqua.jours, cat), s: plural(o.jusqua.jours, '', 's') }),
+    duree: o.jusqua === 'carenage' ? t('eff.jusquAuCarenage') : o.jusqua === 'evenementDeBord' ? t('eff.jusquAuProchainEvenement') : o.jusqua === 'duree' ? t('eff.pendantLaDureeDuSort') : t('codex.op.pendantJours', { n: humanizeFormula(o.jusqua.jours, cat), s: plural(o.jusqua.jours, '', 's') }),
   }),
   cargaison: (o, cat) => o.perteAuDechargement !== undefined
     ? t('codex.op.cargaison.perte', { enc: humanizeFormula(o.perteAuDechargement, cat) })
@@ -71,9 +72,15 @@ export const MOTS_DU_VOYAGE = {
   poursuiteDeRoute: (o, cat) => t('codex.op.poursuiteDeRoute', { nombre: o.poursuivants.count, adversaire: refLabel('creatures', { id: o.poursuivants.id }, undefined, cat), skill: refLabel('skills', o.skill, undefined, cat), distance: o.parDR ? `${o.distance} (${humanizePerSL(o.parDR)})` : o.distance, rattrape: humanizeFlow(o.rattrape, [], cat) }),
   perilDuLieu: (o) => t(o.plus === undefined ? 'codex.op.perilDuLieu' : 'codex.op.perilDuLieu.plus', { plus: o.plus ?? 0, acte: libelleDeValeur(acteDeRisqueSchema, o.acte) }),
   perilDuBateau: (o, cat) => t('codex.op.perilDuBateau', { peril: entreeDe('riverPerils', o.peril.id, cat)?.label ?? o.peril.id }),
-  embuscadeDeRoute: (o) => t(o.surpris ? 'codex.op.embuscadeDeRoute' : 'codex.op.embuscadeDeRoute.averti'),
+  embuscadeDeRoute: (o, cat) => t(o.surpris ? 'codex.op.embuscadeDeRoute' : 'codex.op.embuscadeDeRoute.averti', {
+    bande: o.bande ? t('codex.op.embuscadeDeRoute.bande', { bande: listeEt(o.bande.map((b) => `${humanizeFormula(b.count, cat)} × ${refLabel('creatures', { id: b.id }, undefined, cat)}${b.gabarits ? t('codex.op.embuscadeDeRoute.gabarits', { gabarits: listeEt(b.gabarits.map((g) => refLabel('creatureTemplates', { id: g.id }, undefined, cat))) }) : ''}`)) }) : t('codex.op.embuscadeDeRoute.tiree'),
+  }),
   jourDeRetard: () => t('codex.op.jourDeRetard'),
   montureEnFuite: (o, cat) => o.auTrait ? t('codex.op.montureEnFuite.auTrait', { trait: refLabel('traits', o.auTrait, undefined, cat) }) : t('codex.op.montureEnFuite'),
+  maladieDeBete: (o, cat) => t('codex.op.maladieDeBete', { maladie: refLabel('maladies', o.disease, undefined, cat) }),
+  testEtenduDeChacun: (o, cat) => t('codex.op.testEtenduDeChacun', {
+    teste: testSkillLabel(o, cat) ?? t('codex.flow.unTest'), difficulte: libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat)), dr: o.drCible, maladresse: o.maladresse.map((op) => humanizeOp(op, cat)).join(' ; '),
+  }),
   montureRetrouvee: () => t('codex.op.montureRetrouvee'),
   monturePerdue: () => t('codex.op.monturePerdue'),
   testDExposition: () => t('codex.op.testDExposition'),

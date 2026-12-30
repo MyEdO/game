@@ -121,6 +121,8 @@ export interface SceneEntity {
   altitude?: number;
   /** PERSONNAGE : PNJ important, recopié sur son combattant (`Combatant.important`). LDB 18 l.46 */
   important?: true;
+  /** PERSONNAGE : némésis du groupe, donc PNJ important, recopiée sur son combattant (`Combatant.nemesis`). LDB 14 l.207 */
+  nemesis?: true;
   /** Profil personnalisé (sinon on utilise le corps). */
   statblock?: CustomStatblock;
   /** PERSONNAGE créé façon PJ : sa fiche de héros (`ficheDeHerosSchema`), exclusive du corps, du statbloc et du preset ;
@@ -144,8 +146,8 @@ export interface SceneEntity {
    *  s'ajoutent aux Traits du TYPE et modifient ce navire-ci (PA de coque, M, couvert…). Posées au spawn. */
   upgrades?: NavalTraitRef[];
   dialogueId?: { id: string };
-  /** Contrepartie d'un Test de Sociabilité que ce PNJ déclare, lue par les jetons de Mécénat — arbitrage
-   *  MAISON (ACE 12 l.60-62). */
+  /** Contrepartie d'un Test de Sociabilité que ce PNJ déclare, lue par les jetons de Mécénat, valeur maison
+   *  (ACE 12 l.60-62). */
   amateur?: import('../../engine/types').Amateur;
   /** Apparence d'auteur (`EntityAppearance`). */
   appearance?: EntityAppearance;
@@ -340,11 +342,11 @@ export function isDescriptiveZone(ez: SceneEffectZone): boolean {
 }
 
 /** Un sol changé en jeu : le terrain ou l'élévation (m, ajoutée à la hauteur nue) de `cases`. `zone` : il dure ce que dure la
- *  zone de cet id ; absente, il reste. `sur` : le seul terrain que `terrain` remplace. VDM 04 l.262, l.329 ; VDM 07 l.402 */
+ *  zone de cet id ; absente, il reste. `sur` : les seuls terrains que `terrain` remplace. VDM 04 l.262, l.329 ; VDM 07 l.402 ; Lustria 53 l.148 */
 export interface SolPose {
   cases: { x: number; y: number; z?: number }[];
   terrain?: Terrain;
-  sur?: Terrain;
+  sur?: readonly Terrain[];
   hauteurM?: number;
   zone?: string;
 }
@@ -391,7 +393,7 @@ export interface Scene {
   provenanceDesMilieux?: z.infer<typeof provenanceDeValeurSchema>;
   /** Le temps qu'il y fait (EDOC 08 l.52-59), absent = non spécifié ; lu par `meteoDuLieu`. */
   weather?: { id: Id<'weatherCondition'> };
-  /** Sa visibilité (MDG 13 l.227-243), absente = non spécifiée ; lue par `meteoDuLieu`. */
+  /** Sa visibilité (MDG 13 l.226-242), absente = non spécifiée ; lue par `meteoDuLieu`. */
   visibilite?: { id: string };
   /** Son Intégrité (LSS 38 l.80-94), absente = rien n'y tombe ; lue par `lieuFragile`. */
   integrite?: IntegriteDuLieu;
@@ -624,7 +626,7 @@ export function poserLesSols<S extends Pick<SceneDeLaPartie, 'dimensions' | 'lay
     if (!siennes.length) return couche;
     const tiles = [...couche.tiles], height = [...(couche.height ?? new Array<number>(w * h).fill(0))];
     for (const { i, p } of siennes) {
-      if (p.terrain !== undefined && (p.sur === undefined || p.sur === tiles[i])) tiles[i] = p.terrain;
+      if (p.terrain !== undefined && (p.sur === undefined || p.sur.includes(tiles[i]))) tiles[i] = p.terrain;
       height[i] += p.hauteurM ?? 0;
     }
     return { ...couche, tiles, ...(couche.height || siennes.some(({ p }) => p.hauteurM) ? { height } : {}) };
@@ -958,8 +960,7 @@ export function secretKey(x: number, y: number, side: WallSide, z = 0): string {
 }
 
 /** Clé de flag de TENTATIVE de découverte d'une porte secrète (`scene.flags`) — présent & `true` = le
- *  Test de Perception a été tenté (arbitrage utilisateur #700, 2026-09-29 : « Une seule (Recommandé) —
- *  Un échec est définitif pour cette porte »). Absent = jamais tentée. `EDO 08 l.404`. */
+ *  Test de Perception a été tenté, une seule fois par porte (#700). Absent = jamais tentée. `EDO 08 l.404`. */
 export function secretTenteKey(x: number, y: number, side: WallSide, z = 0): string {
   return `__secret_tente_${x}_${y}_${side}_${z}`;
 }

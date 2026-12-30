@@ -3,7 +3,7 @@ import type { DialogueTransition } from './pendings/dialogue';
 import { TIME_COST } from '../engine/timeCost';
 import { runFlow, refusDOuvrirLeFlow } from './effets/effets';
 import { cloturer } from './effets/suites';
-import { devisDeReponse, nomDeLInterlocuteur } from './dialogue';
+import { devisDeReponse, nomDeLInterlocuteur, repliqueDuNoeud } from './dialogue';
 import { prendreLOffreDuService } from './lieuFlow';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -14,19 +14,18 @@ import type { Get, Set } from './flowTypes';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { FragmentDeTables } from './tablesPosees';
 
-/** Applique une avancée de dialogue (transition vers un nœud, ou clôture de sa session, qui laisse celle qu'un Effect a
- *  ouverte après elle, MyEdO/game#7827) — point UNIQUE partagé par
+/** Applique une avancée de dialogue (transition vers un nœud, ou clôture de sa session), qui laisse celle qu'un Effect a
+ *  ouverte après elle (MyEdO/game#7827) — point UNIQUE partagé par
  *  la réponse (`fenetreChoisir('dialogue', 'reponse', …)`, cas sans Test) et `jetValider('test')` (reprise après un Test suspendu par `choice.flow`). */
 function applyDialogueTransition(get: Get, set: Set, tr: DialogueTransition): void {
+  const { dialogue } = get();
+  if (dialogue && dialogue.session !== ('close' in tr ? tr.close : tr.session)) return;
   if ('close' in tr) {
-    const { dialogue } = get();
-    if (dialogue && dialogue.session !== tr.close) return;
     if (dialogue) get().avancerLeTemps(TIME_COST.dialogue); // clôture (no-op si un Effect a déjà fermé)
     set({ dialogue: null });
     return;
   }
-  const { dialogue } = get();
-  set({ dialogue: dialogue?.session === tr.session ? { ...tr, speakerId: dialogue.speakerId } : tr });
+  set({ dialogue: dialogue ? { ...tr, speakerId: dialogue.speakerId } : tr });
 }
 
 /** La réponse de la conversation (`CorpsDesChoix`) : `fenetreChoisir` n'admet qu'une réponse VISIBLE du nœud
@@ -58,7 +57,7 @@ function repondre(get: Get, set: Set, choix: string): void {
   // Test différé (`choice.flow` peut suspendre plus bas : le tour est déjà enregistré ici).
   const turn: DialogueTurn = {
     speaker,
-    nodeText: node.desc,
+    nodeText: repliqueDuNoeud(st, node),
     choiceText: choice.label,
     at: st.gameTime,
     sceneId: st.scene?.id,

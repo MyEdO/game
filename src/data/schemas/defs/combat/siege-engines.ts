@@ -42,6 +42,8 @@ const doc = document(
     sousLEau: z.literal(true).optional(),
     /** DPG 27 l.117 */
     rebond: consequenceDeManiementSchema.optional(),
+    /** EW 19 l.19 */
+    surSonVehicule: z.literal(true).optional(),
     enc: z.number().optional(),
     /** TOS 19 l.46 */
     degatsSansAtout: z.number().int().optional(),
@@ -65,6 +67,7 @@ const doc = document(
     largage: { label: 'Largage', hint: 'La pièce tombe sous l’appareil en vol, ou là où il est passé pendant ce Round ; sa Portée se mesure en hauteur' },
     sousLEau: { label: 'Tire sous l’eau', hint: 'La pièce tire d’un véhicule en plongée, et atteint ce qui est en plongée' },
     rebond: { label: 'Rebond', hint: 'La munition explose une seconde fois, au point d’une nouvelle Dispersion, l’arme ainsi modifiée' },
+    surSonVehicule: { label: 'Ne sert que sur son véhicule', hint: 'La pièce ne se vend pas seule, et ne se monte sur aucun navire' },
     enc: { label: 'Encombrement' },
     degatsSansAtout: { label: 'Dégâts sans Atout au choix', hint: 'Dégâts que gagne le coup qui ne prend aucun des Atouts au choix' },
     availability: { label: 'Disponibilité' },

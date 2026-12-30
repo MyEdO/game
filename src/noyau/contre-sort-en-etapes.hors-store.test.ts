@@ -2,7 +2,7 @@
  * LE CONTRE-SORT EN ÉTAPES DE LA SÉQUENCE (#6586 L6) : chaque candidat tenu par un humain déclare à son tour (contrer
  * seul, s'unir, passer), les autres sont déclarés d'office, puis la bande des jeteurs se lance contre le Test
  * d'Incantation figé et son applier écrit l'issue sur l'incantation. LDB 46 l.156, l.162 ; LDB 12 l.153-166, l.189,
- * l.198 ; LDB 16 l.13 ; ADE II 2 l.771 ; fiche `user-doctrine-declaration-avant-jets`.
+ * l.198 ; LDB 16 l.13 ; ADE II 2 l.768 ; fiche `user-doctrine-declaration-avant-jets`.
  */
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -53,7 +53,7 @@ poserLesSorts(SORT);
 /** Les Talents et les Traits que lit le Contre-sort, déclarés par la suite : le Talent d'Arcanes dont la spécialisation est
  *  le Domaine (`combat.castingKind`, `arcaneDomainOf`), le Talent lié à Langue (Magick) (`test.matches`,
  *  `niveauxAuDR`, LDB 10 l.19), le Trait qui porte la Caractéristique d'incantation (`capabilities.castingChar`,
- *  `castingCharKey`, ADE II 2 l.771) et le Trait de lanceur (`capabilities.spellcaster`, `knowsCastingSkill`, LDB 85 l.205-207). Composé à l'ouverture du banc, après la pose des Sorts de la suite. */
+ *  `castingCharKey`, ADE II 2 l.768) et le Trait de lanceur (`capabilities.spellcaster`, `knowsCastingSkill`, LDB 85 l.205-207). Composé à l'ouverture du banc, après la pose des Sorts de la suite. */
 const ARCANES = 'magie-des-arcanes-de-test';
 const TALENT_LIE = 'talent-lie-a-la-langue-magick-de-test';
 const INCANTATION_PAR_L_ENDURANCE = 'incantation-par-l-endurance-de-test';
@@ -201,7 +201,7 @@ describe('#6586 — Contre-sort en étapes : la valeur de la rangée', () => {
   }
   const valeur = (id: string): number => castingValue(combattant(id), incantationArcane(), g().catalogue);
 
-  it('la Caractéristique d’incantation d’un Trait fait la rangée : Langue (Magick) sur l’Endurance (ADE II 2 l.771)', () => {
+  it('la Caractéristique d’incantation d’un Trait fait la rangée : Langue (Magick) sur l’Endurance (ADE II 2 l.768)', () => {
     const ogre = combattantDeTest({
       id: 'ogre', label: 'ogre', kind: 'heros', characteristics: { intelligence: 20, endurance: 70, 'force-mentale': 40 },
       skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }], traits: [{ id: INCANTATION_PAR_L_ENDURANCE }],
@@ -237,7 +237,7 @@ describe('#6586 — Contre-sort en étapes : la valeur de la rangée', () => {
     expect(rangee.target).toBe(valeur('w3') + 20);
   });
 
-  it('le meneur des unis est classé sur la Caractéristique d’incantation de son Trait : Endurance plutôt qu’Intelligence (ADE II 2 l.771 ; LDB 12 l.189)', () => {
+  it('le meneur des unis est classé sur la Caractéristique d’incantation de son Trait : Endurance plutôt qu’Intelligence (ADE II 2 l.768 ; LDB 12 l.189)', () => {
     const ogre = combattantDeTest({
       id: 'ogre', label: 'ogre', kind: 'heros', characteristics: { intelligence: 20, endurance: 70, 'force-mentale': 40 },
       skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }], traits: [{ id: INCANTATION_PAR_L_ENDURANCE }],
@@ -266,7 +266,7 @@ describe('#6586 — Contre-sort en étapes : la valeur de la rangée', () => {
     };
     const saine = cible([]);
     const extenuee = cible([{ id: COND.extenue, value: 2 }]);
-    const etats = testStatePenalty(combattant('ilyanwe'), 'langue', {}, g().catalogue);
+    const etats = testStatePenalty(combattant('ilyanwe'), { id: 'langue' }, {}, g().catalogue);
     expect(etats, 'prémisse : l’État pénalise Langue (Magick)').toBeLessThan(0);
     expect(extenuee).toBe(saine + etats);
   });
@@ -649,6 +649,7 @@ describe('#6586 — l’incantation cède la main au Contre-sort (« Valider » 
       ['forcerLaReussite', () => g().jetForcerLaReussite('cascade', idDeLIncantation(g()))],
       ['imposerLeResultat', () => g().jetImposerLeResultat('cascade', 1, idDeLIncantation(g()))],
       ['annuler', () => g().jetAnnuler('cascade')],
+      ['inverser', () => g().jetInverser('cascade', idDeLIncantation(g()))],
     ];
     for (const [verbe, geste] of gestes) {
       banc.setState({ refus: null });

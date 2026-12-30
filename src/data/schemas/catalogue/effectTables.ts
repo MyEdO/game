@@ -73,7 +73,7 @@ export function fautesDesDesImposes(gen: EntreeDuDataset<'generateurs'>, des: Re
   });
 }
 
-/** VDM 12 l.435 */
+/** VDM 12 l.433 */
 export function findEffectTableById(id: string, cat: Catalogue): EffectTableLue {
   const t = entreeDe('effectTables', id, cat);
   if (!t) throw new Error(`findEffectTableById : table d'effets « ${id} » introuvable (tables.json)`);

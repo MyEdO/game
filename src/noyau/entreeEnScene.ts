@@ -13,11 +13,12 @@ import { bus, EVT } from './bus';
 import { entreeDeNarration, type RaisonDuRefus } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { openEncounterPsych } from './encounterPsychFlow';
+import { signalerLesMatieres } from './metauxEtGemmes';
 import { pushReveal } from './effets/journal';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { garanti } from '../lib/garanti';
 import { refuserGeste } from './refusVisible';
-import { reprendreLePilote, suspendActiveCascade, dropSceneEntrySteps, dropBattleSequences, resumeSuspendedCascade } from './cascade';
+import { reprendreLePilote, suspendActiveCascade, dropSceneEntrySteps, dropBattleSequences, reprendreLaPileALArrivee, resumeSuspendedCascade } from './cascade';
 import { cloreLeCombatQuitte } from './combat/finDeCombat';
 import { emmenerLesInvocations } from './summonFlow';
 import * as partyFlow from './partyFlow';
@@ -84,11 +85,12 @@ function solderAvantLaPremiereScene(get: Get, set: SetDesClesReservees): void {
   }
 }
 
-/** L'accueil du groupe dans sa scène : la Psychologie à la rencontre des PNJ présents, puis la carte d'entrée de zone, une
+/** L'accueil du groupe dans sa scène : la Psychologie à la rencontre des PNJ présents, les matières que ses runes y cherchent, puis la carte d'entrée de zone, une
  *  étape d'affichage poussée en séquence PROPRE (`own`) : elle passe devant les Tests de Sang-froid, parqués par la doctrine
  *  du slot et repris à sa clôture ; le journal garde l'archive. */
 function accueillirEnScene(get: Get, set: Set): void {
   openEncounterPsych(get, set);
+  signalerLesMatieres(get, set);
   const { scene } = get();
   if (scene?.startMessage) pushReveal(get, set, { kind: 'entreeEnScene', title: scene.label, lines: [entreeDeNarration(dataLabel(scene.startMessage.texte))], sceneId: scene.id }, { own: true });
 }
@@ -140,7 +142,8 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     const close = cloreLeCombatQuitte(get, set);
     // Couture UNIVERSELLE de suspension (noyau/cascade.ts) : une cascade active PARQUÉE au lieu d'être
     // perdue par `resetFields('scene')` ci-dessous (la fin de rencontre de la bataille quittée, ou la séquence
-    // qu'un appelant ouvre avant de transitionner).
+    // qu'un appelant ouvre avant de transitionner) ; l'arrivée la rend.
+    const tenue = !!get().pendingCascade;
     suspendActiveCascade(get, set);
     // …puis la pile parquée perd les cartes d'entrée de la scène QUITTÉE (`dropSceneEntrySteps`) :
     // elles narrent un lieu qu'on ne joue plus, et resurgiraient par-dessus la scène d'arrivée. Le
@@ -194,8 +197,11 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     // Point de reprise de l'hôte (`EVT.ARRIVEE_EN_SCENE`) AVANT qu'une rencontre ne démarre le combat.
     arriverEnScene(get, set, false)();
     // Teardown de la bataille close sans issue (couture UNIVERSELLE, noyau/cascade.ts), comme les sorties d'issue de
-    // combat (`sortiesDIssueDeCombat`) : la pile parquée reprend, slot libre ; sinon à la clôture de ce qui le tient.
+    // combat (`sortiesDIssueDeCombat`) : la pile parquée reprend, slot libre ; sinon à la clôture de ce qui le tient. Hors
+    // combat, l'arrivée rend de même la main que cette sortie a prise (`tenue`, `reprendreLaPileALArrivee`) ; ce que la pile
+    // portait déjà attend la clôture qui le reprend. #4123
     if (close) resumeSuspendedCascade(get, set);
+    else if (tenue) reprendreLaPileALArrivee(get, set);
   };
   /** Pose la scène auteur `authored` sur une partie neuve, sous son `narratif`, à l'`heure` du premier jour, et rend l'accueil
    *  du groupe qui reste à jouer (`arriverEnScene`). */

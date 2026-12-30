@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { empreinte, jouerUnGeste, ligneDuFichier, lireLeFichier, rejouer } from './partieTexte';
 import { nouvelEntete } from '../../src/hote/partieDeTest';
-import { fermerLaTable, partie, table, verbe } from './hote.testkit';
+import { ENTRER, fermerLaTable, partie, table, verbe } from './hote.testkit';
 import type { GesteDeLAgent } from './serveur';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
 import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuCommun';
@@ -101,7 +101,7 @@ describe('la partie et son fichier', () => {
     expect(t.lire('vue').texte).not.toMatch(/intention armée/);
   });
   it('un geste refusé qui a touché l’état (son refus) ne laisse rien en mémoire : la partie est rejouée depuis le fichier', () => {
-    const t = partie('pont-vitrine', verbe('avancerDUnPas', 'arriere'));
+    const t = partie('pont-vitrine', ENTRER, verbe('avancerDUnPas', 'arriere'));
     const avant = t.lire('vue').texte;
     refuse(t, verbe('franchirLArete', { x: 13, y: 13 }, 'chute'), 'regle', /franchirLArete sans effet : /);
     expect(t.lire('vue').texte, 'la mémoire a divergé du fichier : la vue garde le refus').toBe(avant);
@@ -152,7 +152,7 @@ describe('un geste sans effet se refuse (`regle`) et ne s’écrit pas', () => {
     refuse(partie('revisit'), verbe('dissiperLeSort', 'soldat-de-test', 'arme-aethyrique', 'soldat-de-test'), 'regle', /dissiperLeSort sans effet : Il faut la compétence Langue \(Magick\)/);
   });
   it('un pas bloqué n’émet qu’un événement informatif : sans effet, l’événement est la raison', { timeout: 120_000 }, () => {
-    const t = partie('pont-vitrine', verbe('avancerDUnPas', 'arriere'));
+    const t = partie('pont-vitrine', ENTRER, verbe('avancerDUnPas', 'arriere'));
     refuse(t, verbe('avancerDUnPas', 'arriere'), 'regle', /avancerDUnPas sans effet : move_blocked/);
     expect(t.lire('vue').texte).toMatch(/groupe \(7,0\)/);
   });
@@ -175,13 +175,13 @@ describe('un geste sans effet se refuse (`regle`) et ne s’écrit pas', () => {
 
 describe('`cliquerLaCase` mène le groupe jusqu’à la case, en une passe (`marcherLeChemin`)', () => {
   it('une case au-delà du gouffre : le groupe saute (`sauter`) et atterrit sur la case cliquée', { timeout: 120_000 }, () => {
-    const t = partie('pont-vitrine');
+    const t = partie('pont-vitrine', ENTRER);
     const r = t.jouer(verbe('cliquerLaCase', { x: 7, y: 5 }));
     expect(r.erreur, r.texte).toBeNull();
     expect(t.lire('vue').texte).toMatch(/groupe \(7,5\) étage 0/);
   });
   it('une porte fermée arrête la marche ; ouverte par son id, le clic la franchit (« La porte close »)', { timeout: 120_000 }, () => {
-    const t = partie('porte-close', verbe('cliquerLaCase', { x: 2, y: 1 }));
+    const t = partie('porte-close', ENTRER, verbe('cliquerLaCase', { x: 2, y: 1 }));
     expect(t.lire('vue').texte).toContain('Porte extérieure fermée : `jouer {"gestes":[{"verbe":"actionnerLaPorte","args":["0:2,1:E:exterior:reduit"]}]}`');
     refuse(t, verbe('cliquerLaCase', { x: 3, y: 1 }), 'regle', /cliquerLaCase sans effet/);
     const r = t.jouer(verbe('actionnerLaPorte', '0:2,1:E:exterior:reduit'), verbe('cliquerLaCase', { x: 3, y: 1 }));
@@ -205,12 +205,12 @@ describe('les arguments de `jouer` se contrôlent contre le type du verbe', () =
     refuse(partie('dome', verbe('fenetreValider', 'debutDuRound')), geste, 'validation', message);
   });
   it('une porte se désigne par son id, que le noyau résout parmi les accès du groupe ; un id inconnu lève `validation`', { timeout: 120_000 }, () => {
-    const t = partie('fenetre-ecuries');
+    const t = partie('fenetre-ecuries', ENTRER);
     refuse(t, verbe('actionnerLaPorte', '1:2,4:N:couloir:bureau'), 'regle', /actionnerLaPorte sans effet/);
     refuse(t, verbe('actionnerLaPorte', 'door-open(2,3)'), 'validation', /porte : "door-open\(2,3\)" n’est pas un id de porte \(valides : 1:2,4:N:couloir:bureau\)/);
   });
   it('`null` omet un argument optionnel pour poser le suivant', { timeout: 120_000 }, () => {
-    const t = partie('revisit', verbe('cliquerLaCase', { x: 1, y: 0 }, null, { confirm: true }));
+    const t = partie('revisit', ENTRER, verbe('cliquerLaCase', { x: 1, y: 0 }, null, { confirm: true }));
     expect(t.lire('vue').texte).toMatch(/^scène test-revisit-reserve [^]*\ngroupe \(1,0\)/);
   });
 });
@@ -225,7 +225,7 @@ describe('les verbes et les scènes', () => {
     expect(tous.texte).toMatch(/\+\d+ : `lire \{"quoi":"verbes","depuis":80\}`/);
   });
   it('toutes les scènes du scénario sont chargées : la sortie de la Réserve mène à la scène sœur', { timeout: 120_000 }, () => {
-    const t = partie('revisit', verbe('cliquerLaCase', { x: 5, y: 1 }));
+    const t = partie('revisit', ENTRER, verbe('cliquerLaCase', { x: 5, y: 1 }));
     expect(t.lire('vue').texte).toMatch(/^scène test-revisit-couloir « Le Couloir »/);
   });
 });
@@ -253,7 +253,7 @@ describe('une réponse dit ce qui attendait le geste suivant, et qui tient la ma
     const cible = /^enemy-enc-dome-1 (.+?) · ennemi/m.exec(apercu.texte)?.[1];
     expect(cible, charge).toBeTruthy();
     expect(charge, 'la Charge nomme sa cible comme la vue la nomme').toContain(
-      redigerLEntree(entreeDeGeste({ id: 'sorciere', nom: 'Ilyanwe la Voilée' }, { verbe: 'joue', entite: { kind: 'action', id: 'charge' }, cible: { id: 'enemy-enc-dome-1', nom: cible! } })));
+      redigerLEntree(entreeDeGeste({ id: 'sorciere', nom: 'Ilyanwe la Voilée' }, { verbe: 'charger', cible: { id: 'enemy-enc-dome-1', nom: cible! } })));
   });
 });
 

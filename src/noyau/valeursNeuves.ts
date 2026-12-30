@@ -118,14 +118,14 @@ export function formulaForShape(s: FormulaShape, current: FormuleAuPeche | undef
     case 'presents': return { presents: { radiusM: 10 } };
     case 'cransDeTaille': return { cransSousLaTaille: 'monstrueuse' };
     case 'niveauDeTalent': return { niveauDuTalent: { id: collectionDuCatalogue('talents', cat)[0]?.id ?? '' } };
-    // La valeur liée DÉFINIE tire la formule courante (« Vous perdez 2d10 membres d'équipage », MDG 15 l.245).
+    // La valeur liée DÉFINIE tire la formule courante (« Vous perdez 2d10 membres d'équipage », MDG 15 l.244).
     case 'tire': return { tire: 'valeur', de: enveloppe };
     // Le minimum ENVELOPPE la formule courante (« 1d10 – (Bonus d'Endurance) Rounds (minimum de 1) »,
     // AA 07 l.113) : la quantité éditée n'est pas perdue au changement de forme.
     case 'minimum': return { minimum: 1, of: enveloppe };
     // Les tranches ENVELOPPENT la formule courante (« pour chaque tranche de 5 Blessures subies », LDB 85 l.324).
     case 'tranches': return { parTranche: 5, of: enveloppe };
-    // Le sujet ENVELOPPE la formule courante, lue sur la cible (« 6 + leur Bonus de Force », VDM 09 l.338).
+    // Le sujet ENVELOPPE la formule courante, lue sur la cible (« 6 + leur Bonus de Force », VDM 09 l.337).
     case 'surLaCible': return { surLaCible: enveloppe };
     // Une SOMME neuve part du terme courant + un second terme à éditer (« 1d10 + … », LDB 16 l.84).
     case 'somme': return { sum: [enveloppe, 0] };
@@ -211,6 +211,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'lotsIllicites': return { op: 'lotsIllicites', devenir: 'saisis' };
     case 'jungleQuiAvance': return { op: 'jungleQuiAvance', deforestations: 1 };
     case 'defricher': return { op: 'defricher' };
+    case 'deplacerCompagnie': return { op: 'deplacerCompagnie', vers: { lieu: { id: '' } } };
     case 'financerUneExpedition': return { op: 'financerUneExpedition', table: { id: '' }, bornes: { min: 1, max: 20 } };
     case 'retarderLOuvrage': return { op: 'retarderLOuvrage', pct: 50 };
     case 'recommencerLOuvrage': return { op: 'recommencerLOuvrage' };
@@ -316,6 +317,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'suspendreLObjet': return { op: 'suspendreLObjet', origine: { id: '' } };
     case 'piecesMaintenues': return { op: 'piecesMaintenues', enc: 1 };
     case 'sonEtouffe': return { op: 'sonEtouffe', sens: 'interieur' };
+    case 'porteeDeVoix': return { op: 'porteeDeVoix', facteur: 2 };
+    case 'porteeDuLien': return { op: 'porteeDuLien', metres: 10 };
     case 'sansVoix': return { op: 'sansVoix' };
     case 'etatRetenu': return { op: 'etatRetenu', etat: { id: '' } };
     case 'gesteOffert': return { op: 'gesteOffert', minutes: 10, flow: noeudTestNeuf() };
@@ -401,6 +404,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'invisibleJusquAuTir': return { op: 'invisibleJusquAuTir' };
     case 'testInterdit': return { op: 'testInterdit', skill: { id: '' } };
     case 'demasquerLeFaux': return { op: 'demasquerLeFaux' };
+    case 'serrureDuGraveur': return { op: 'serrureDuGraveur' };
     case 'chatieLesProfanateurs': return { op: 'chatieLesProfanateurs', etat: { id: '' }, domain: { id: '' } };
     case 'skillMod': return { op: 'skillMod', skill: { id: '' }, mod: -10 };
     case 'skillDRBonus': return { op: 'skillDRBonus', skill: { id: '' }, bonus: 1 };
@@ -470,6 +474,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'jauge': return { op: 'jauge', jauge: { id: '' }, delta: { sign: 1, dice: { n: 1, sides: 10 } } };
     case 'shipCritical': return { op: 'shipCritical', localisation: 'aleatoire', count: 1 };
     case 'navireMod': return { op: 'navireMod', m: -1, jusqua: 'carenage' };
+    case 'testEtenduDeChacun': return { op: 'testEtenduDeChacun', ...testNeuf({ characteristic: 'force' }), label: 'Test étendu', drCible: 10, stake: { key: { dataset: 'flux', kind: 'test-etendu' } }, maladresse: [{ op: 'wounds', amount: 1 }] };
     case 'meteoImposee': return { op: 'meteoImposee', jours: { dice: { n: 1, sides: 10 } }, meteo: { vent: { id: 'calme-plat' } } };
     case 'cargaison': return { op: 'cargaison', enc: { dice: { n: 1, sides: 100 } } };
     case 'provisions': {

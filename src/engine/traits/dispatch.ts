@@ -13,11 +13,10 @@ import { isOptionalNote, type TraitList, type TraitsDesignes, type OptionalEntry
 import { ARG_JOKER, type TraitPose } from '../../data/schemas/grammaire/reference';
 import { actorHasSkill } from '../skills';
 import { formaterIndiceRelatif, formaterParLocalisation } from '../classementDeTrait';
-import { dataLabel } from '../../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { specAuCatalogue } from '../../data/schemas/catalogue/ids';
-import { libelleDeSpecSource } from '../../data/schemas/catalogue/libelles';
+import { libelleDeLaCible, libelleDeSpecSource } from '../../data/schemas/catalogue/libelles';
 import type { TraitCapabilities } from '../../data/schemas/defs/creatures/traits';
 import type { PassiveMod } from '../ops/passifs';
 import type { Id } from '../../data/schemas/grammaire/ref';
@@ -108,6 +107,7 @@ const SPEC_SOURCE_KEY: Record<SpecsSource, MsgKey> = {
   careers: 'specSrc.career',
   ciblesPsy: 'specSrc.target',
   groupesDAppartenance: 'specSrc.group',
+  creaturesVisees: 'specSrc.group',
   diseases: 'specSrc.disease',
   sizes: 'specSrc.size',
   mutations: 'specSrc.mutation',
@@ -128,6 +128,7 @@ const SPEC_SOURCE_KEY: Record<SpecsSource, MsgKey> = {
   creatures: 'specSrc.creature',
   runes: 'specSrc.rune',
   runesMajeures: 'specSrc.runeMajeure',
+  metauxEtGemmes: 'specSrc.metalOuGemme',
 };
 
 /** Le nom de ce que désigne la source de spécialisations `src` (« Potion »). */
@@ -251,6 +252,8 @@ export function markMutationsAtSpawn(traits: TraitList | undefined, cat: Catalog
 export interface SourceDeSauvegarde {
   kind: 'trait' | 'qualite' | 'objet' | 'naval';
   id: string;
+  /** Le groupe ignore que c'est elle qui sauve (`CodexTarget.tue`). */
+  tue?: true;
 }
 
 /** Le dé d'une sauvegarde, et le sens où son total sauve : au moins l'Indice, ou au plus. */
@@ -298,7 +301,7 @@ export function formatWardSave(
   { source, indice, faces, sens }: DeDeSauvegarde & { source: SourceDeSauvegarde; indice: number | string }, cat: Catalogue = catalogueDuProcessus(),
 ): string {
   const label = source.kind === 'trait' ? traitLabelById(source.id, cat)
-    : dataLabel(entreeDe(NICHE_DE_LA_SOURCE[source.kind], source.id, cat)?.label ?? source.id);
+    : libelleDeLaCible({ category: NICHE_DE_LA_SOURCE[source.kind], id: source.id, tue: source.tue }, cat);
   return `${label} (${indice}${sens === 'auMoins' ? '+' : faces === 100 ? ' %' : '−'})`;
 }
 

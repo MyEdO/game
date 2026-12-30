@@ -9,6 +9,7 @@ import {
   inversionsPassives,
 } from './reverseToken';
 import { sequellesDuTest } from './sequellesDuTest';
+import type { ConditionCtx } from './flowCore';
 import { getTestPolicy } from './testPolicy';
 import { effectiveSkillCharKey, reussiteDOfficeDe, type TestDesigne } from './skills';
 import { effetsAgissants } from './suspension';
@@ -21,12 +22,13 @@ export type JetDUneFiche = Omit<JetDeTest, 'teste' | 'porteur'> & { readonly tes
 
 /** Ce que la partie seule dit du porteur : les sources que sa monture lui donne, celles que ses
  *  ennemis posent sur son incantation, les Conditions de ses Talents, les
- *  milieux où il fait le Test, les DR qu'elle n'ajoute qu'à sa réussite, et ce que ses jetons d'inversion lisent d'elle. */
+ *  milieux où il fait le Test, le monde où il se jette, les DR qu'elle n'ajoute qu'à sa réussite, et ce que ses jetons d'inversion lisent d'elle. */
 export interface PartieDuPorteur {
   readonly monture?: readonly LigneDeSource[];
   readonly incantationAdverse?: readonly LigneDeSource[];
   readonly whenHolds?: JugeDesConditions;
   readonly milieux?: () => readonly string[];
+  readonly monde?: () => ConditionCtx['monde'];
   readonly aLaReussite?: readonly LigneDeDR[];
   readonly requete?: Pick<ReverseQuery, 'horsAventure' | 'activite' | 'allies' | 'suiteDeRencontre' | 'concerne'>;
 }
@@ -52,12 +54,12 @@ export interface PartsDeDR { readonly toute: LigneDeDR[]; readonly reussite: Lig
  *  aucun jet ne les compose. Seule lecture du dé (`apportsDeLaFiche`) et de son annonce. LDB 10 l.19 ; MDG 16 l.17 ;
  *  MDG 09 l.236 ; CRB 024 l.58-63 ; CRB 042 l.13 ; CRB 087 l.85 */
 export function drDuPorteur(
-  c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'contexte' | 'psych' | 'domaine' | 'menace' | 'vsGroups' | 'vsStatus' | 'composeSonDR'>, combat: boolean,
+  c: Combatant, jet: Pick<JetDUneFiche, 'teste' | 'contexte' | 'psych' | 'domaine' | 'chaosMagic' | 'menace' | 'vsGroups' | 'vsStatus' | 'cadre' | 'composeSonDR'>, combat: boolean,
   { whenHolds = () => false, milieux = () => [], aLaReussite = [] }: Omit<PartieDuPorteur, 'monture'>, cat: Catalogue,
   { carac, sequelles } = lectureDuJet(c, jet, combat, cat),
 ): PartsDeDR {
-  const { teste, contexte, psych, domaine, menace, vsGroups, vsStatus } = jet;
-  const ctx = { skill: teste.skill?.id, characteristic: carac, contexte, psych, domaine, menace, vsGroups, vsStatus };
+  const { teste, contexte, psych, domaine, chaosMagic, menace, vsGroups, vsStatus } = jet;
+  const ctx = { skill: teste.skill, characteristic: carac, contexte, psych, domaine, menace, vsGroups, vsStatus, activite: jet.cadre?.activite };
   const nus = [
     ...drDesTestsBruts(c, teste), ...drDeForceOpposee(c, { ...teste, contexte }, cat), ...(sequelles?.drs ?? []), ...(sequelles ? activeDRDuBras(c, sequelles.prise) : []),
     ...(combat ? [] : [...drDesEtats(c, ctx, cat), ...drPassifs(c, ctx, cat, milieux)]),
@@ -65,7 +67,7 @@ export function drDuPorteur(
   const dansLaCible = drDesEffetsDansLaCible(cat);
   if (jet.composeSonDR && !dansLaCible) return { toute: nus, reussite: [] };
   const bonus = (surReussite: boolean): LigneDeDR[] => [
-    ...(teste.skill ? skillDRBonusLines(c, teste.skill, { domaine, contexte, psych, milieux, surReussite }, cat) : []), ...charDRBonusOf(c, carac, cat, surReussite),
+    ...(teste.skill ? skillDRBonusLines(c, teste.skill, { domaine, chaosMagic, contexte, psych, milieux, surReussite }, cat) : []), ...charDRBonusOf(c, carac, cat, surReussite),
   ];
   const toute = [...nus, ...bonus(false), ...offTerrainTestDRLines(c, cat)];
   const reussite = [...niveauxAuDR(c, { ...teste, contexte, menace }, whenHolds, cat), ...bonus(true), ...drPassifs(c, ctx, cat, milieux, true), ...aLaReussite];
@@ -84,11 +86,11 @@ export interface ApportsDuPorteur { readonly cible: Cible; readonly q: ReverseQu
  *  CRB 024 l.50-63, l.140 ; CRB 032 l.55 ; CRB 042 l.13 ; CRB 087 l.85 ; CRB 021 l.5, l.652 ; LDB 40 l.57 ; VDM 07 */
 export function apportsDeLaFiche(c: Combatant, jet: JetDUneFiche, cible: Cible, cat: Catalogue, partie: PartieDuPorteur = {}): ApportsDuPorteur {
   const { teste, contexte, psych, menace } = jet;
-  const { monture = [], incantationAdverse = [], whenHolds = () => false, requete } = partie;
+  const { monture = [], incantationAdverse = [], whenHolds = () => false, monde, requete } = partie;
   const lecture = lectureDuJet(c, jet, cible.combat, cat);
   const { sequelles } = lecture;
   const q = testDesJetons(jet, requete);
-  const sources = [...monture, ...incantationAdverse, ...(sequelles?.sources ?? []), ...sourcesDAvantage(c, { ...teste, contexte, psych, menace }, whenHolds, cat), ...issuesDuTest(c, jet, cat),
+  const sources = [...monture, ...incantationAdverse, ...(sequelles?.sources ?? []), ...sourcesDAvantage(c, { ...teste, contexte, psych, menace }, whenHolds, cat), ...issuesDuTest(c, jet, cat, false, monde),
     ...(getTestPolicy(cat).inversion === 'avantage' ? inversionsPassives(c, q, cat) : [])];
   const { toute, reussite } = drDuPorteur(c, jet, cible.combat, partie, cat, lecture);
   const plafond = plafondDeDR(c, teste.skill, cat);

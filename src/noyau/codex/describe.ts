@@ -87,7 +87,7 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
     case 'repartition': return t('codex.tech.repartition', { ...repartitionDite(f, etats, cat), effet: f.effects ? flowSummary(f.effects, etats, cat) : t('codex.flow.repartition.effetsDuSort') });
     case 'pourChaque': {
       const faire = flowSummary(f.faire, etats, cat);
-      return typeof f.who === 'object' ? t('codex.tech.pourChaque.auChoix', { qui: adversairesAuChoixDits(f.who.auChoix, cat), faire }) : t(f.aPortee ? 'codex.tech.pourChaque.aPortee' : 'codex.tech.pourChaque', { faire });
+      return typeof f.who === 'object' && 'near' in f.who ? t('codex.tech.pourChaque.near', { m: f.who.radiusM, faire }) : typeof f.who === 'object' ? t('codex.tech.pourChaque.auChoix', { qui: adversairesAuChoixDits(f.who.auChoix, cat), faire }) : t(f.aPortee ? 'codex.tech.pourChaque.aPortee' : 'codex.tech.pourChaque', { faire });
     }
     case 'quantite': return t('codex.tech.quantite', { tire: f.tire, min: humanizeFormula(f.min, cat), max: humanizeFormula(f.max, cat), puis: flowSummary(f.puis, etats, cat) });
     case 'repeter': return t('codex.tech.repeter', { n: humanizeFormula(f.fois, cat), faire: flowSummary(f.faire, etats, cat) });
@@ -201,6 +201,8 @@ export const effetDeLOption = ({ remplace, valeursDuSort: sort, ajoute, effects,
   ajoute?.longueurM !== undefined && t('codex.surincantation.ajoutDeLongueur', { v: formuleSignee(ajoute.longueurM, cat) }),
   ajoute?.largeurM !== undefined && t('codex.surincantation.ajoutDeLargeur', { v: formuleSignee(ajoute.largeurM, cat) }),
   ajoute?.hauteurM !== undefined && t('codex.surincantation.ajoutDeHauteur', { v: formuleSignee(ajoute.hauteurM, cat) }),
+  ajoute?.courbeDeg !== undefined && t('codex.surincantation.ajoutDeCourbure', { v: formuleSignee(ajoute.courbeDeg, cat) }),
+  ajoute?.ouvertures !== undefined && t('codex.surincantation.ajoutDOuvertures', { v: formuleSignee(ajoute.ouvertures, cat) }),
   ajoute?.duration !== undefined && t('codex.surincantation.duree', { v: formuleSignee(ajoute.duration, cat) }),
   effects && humanizeFlow(effects, etats, cat),
   epargne && (epargne === 'tout' ? t('codex.surincantation.epargneTout') : t('codex.surincantation.epargne', { n: epargne })),

@@ -32,12 +32,13 @@ import { isInanimate, ramVsNonDoor } from '../../engine/structures';
 import { inBattleId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { apercoit, demasquer } from '../../engine/perception';
-import { campOf, relationBetween, estUnHeros, tireSesMunitions } from '../../engine/relations';
+import { campOf, relationBetween } from '../../engine/relations';
 import { loadRegister, weaponLoaded, objetSourceDeLArme } from '../../engine/weaponLoad';
-import { weaponWithAmmo, loadedAmmo, porteeDeTir, libelleMunitionRequise } from '../../engine/items/munitions';
+import { auService } from '../../engine/items/postes';
+import { weaponWithAmmo, loadedAmmo, porteeDeTir, libelleMunitionRequise, munitionQuiManque } from '../../engine/items/munitions';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { itemCapability } from '../../engine/capabilities';
-import { isOutOfAction, incomingMeleeAdvantage, COND, armeTientUnPion } from '../../engine/conditions';
+import { isOutOfAction, incomingAdvantage, COND, armeTientUnPion } from '../../engine/conditions';
 import { armeDesTentacules, attaqueNaturelle } from '../../engine/creatureAttacks';
 import { capacitesDeLArmureA } from '../../engine/pieceDArmure';
 import { peutDepenserLaChance } from '../../engine/fortune';
@@ -119,11 +120,11 @@ export function activeCombatant(battle: BattleState): Combatant | undefined {
 // Sauvegardes post-touche en registre `HitModifier` ordonné (noyau/combat/hitModifiers, module FEUILLE) : SITE UNIQUE
 // des sauvegardes de touche (applyAttackResult, applyCast), et leur prévision (`faitsAuJet`).
 
-/** L'Avantage que l'État du défenseur accorde à l'assaillant en mêlée, lu en DONNÉES (`incomingMeleeAdvantage` →
+/** L'Avantage que l'État du défenseur accorde à l'assaillant, lu en DONNÉES (`incomingAdvantage` →
  *  `passive` `incomingAdvantage`, kind `etat`), jamais par le nom de l'État. Le gain profite au jet en cours puis
- *  persiste : à appeler une seule fois par attaque, avant le 1er jet, pas sur une relance. LDB 16 l.125 */
-export function applyIncomingMeleeAdvantage(get: Get, attacker: Combatant, target: Combatant, weapon: Weapon): void {
-  const adv = weapon.type === 'melee' ? incomingMeleeAdvantage(target, get().catalogue) : 0;
+ *  persiste : à appeler une seule fois par attaque, avant le 1er jet, pas sur une relance. LDB 14 l.204 ; LDB 16 l.125 */
+export function applyIncomingAdvantage(get: Get, attacker: Combatant, target: Combatant, weapon: Weapon): void {
+  const adv = incomingAdvantage(target, weapon.type, get().catalogue);
   if (adv > 0) {
     campGain(get, attacker, adv, 'contenu');
     attacker.gainedAdvThisRound = true;
@@ -131,7 +132,7 @@ export function applyIncomingMeleeAdvantage(get: Get, attacker: Combatant, targe
 }
 
 /** Le coup d'un invisible que `target` n'aperçoit pas : elle est Surprise, et sait qu'on l'attaque (effet
- *  `memoireDeLInvisible`, qui ouvre son Test de repérage des Rounds suivants) ; celui d'un leurre borné à ses Groupes le démasque à ses yeux (`demasquer`). À appeler avant le premier dé du coup. VDM 12 l.556 */
+ *  `memoireDeLInvisible`, qui ouvre son Test de repérage des Rounds suivants) ; celui d'un leurre le démasque à ses yeux (`demasquer`). À appeler avant le premier dé du coup. VDM 12 l.554 */
 export function surprendreParLInvisible(get: Get, attacker: Combatant, target: Combatant): void {
   const { battle, catalogue: cat, forgerUnId } = get();
   if (!battle || isInanimate(target) || isOutOfAction(target, cat)) return;
@@ -234,7 +235,7 @@ export function firedWeapon(
   // personnelle (épée du chef) ne bénéficie JAMAIS de l'allonge de la coque servie.
   const arme = pickAttackWeaponList(scene, combatants, attacker, target, weaponUid);
   const base = appliquerAtoutOptionnel(arme, loadRegister(attacker, arme).atoutEntame ?? (atoutChoisi && arme.uid === atoutChoisi.weaponUid ? atoutChoisi.id : undefined), cat);
-  const ammo = base.type === 'distance' && tireSesMunitions(attacker) ? loadedAmmo(resolveTrapping, attacker, base, cat) : undefined;
+  const ammo = base.type === 'distance' ? loadedAmmo(resolveTrapping, attacker, base, cat) : undefined;
   let w = ammo ? weaponWithAmmo(base, ammo, cat, atoutChoisi && arme.uid === atoutChoisi.weaponUid ? atoutChoisi.id : undefined) : base;
   // MDG 12 l.450-462 ; ADE II 08 l.233 ; DPG 27 l.7
   if (combatants && attacker.mannedPoste) w = armeServie(w, serviceDeLaPiece(attacker.mannedPoste, attacker, combatants, cat), cat);
@@ -275,7 +276,7 @@ export function weaponContextOf(attacker: Combatant, w: Weapon, target: Combatan
     sansAugmentation: manieSansAugmentation(attacker, w, w.type === 'distance' ? 'distance' : 'melee', cat), // LDB 62 l.139 ; CRB 086 l.19
     auContact: !!target && areInContact(attacker, target),
     improvised: !!target && ramVsNonDoor(w, target, cat), // Bélier hors-porte → improvisée (ADE II 8 l.249)
-    // Mode de tir « corde séparée » (Lance-harpon, ADE II 02 l.720) : choix joueur (`opts`, #476) GATÉ sur
+    // Mode de tir « corde séparée » (Lance-harpon, ADE II 02 l.717) : choix joueur (`opts`, #476) GATÉ sur
     // la capacité de l'arme (`ItemCapabilities.ropeMode`) — jamais un id d'arme en dur.
     harpoonRopeCut: !!opts?.harpoonRopeCut && !!objetSource && itemCapability(objetSource, 'ropeMode'),
     maniement: maniementRetenu(attacker, w, w.hands, cat), // AA 08 l.190 ; AA 08 l.343
@@ -336,7 +337,7 @@ export function paireDeLaDoubleFrappe(get: Get<JeuAvecCatalogue>, c: Combatant):
 /** Refus d'une attaque de `active` à l'arme `w` qui ne dépendent pas de la cible : effectif de la pièce
  *  servie, portée que ses statuts interdisent (`refusDAttaquer`), arme qui entrave un combattant
  *  par un pion qu'elle tient (`armeTientUnPion`), arme impossible hors de sa Taille (`impossibleHorsDeSaTaille`), puis, pour un tir, légalité et ressource, celles de sa pièce comprises (`refusDeLaPiece`).
- *  LDB 14 l.41 ; LDB 62 l.335 ; NADJ 06 l.181 ; AA 10 l.148 ; CRB 042 l.61 ; LDB 62 l.258 ; CRB 086 l.238 ; ADE II 02 l.753 */
+ *  LDB 14 l.41 ; LDB 62 l.335 ; NADJ 06 l.181 ; AA 10 l.148 ; CRB 042 l.61 ; LDB 62 l.258 ; CRB 086 l.238 ; ADE II 02 l.750 */
 export function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combatant, w: Weapon): ReturnType<typeof firedAttackBlock> {
   const b = get().battle;
   const tir = { qui: nomDe(active), arme: dataLabel(w.label) };
@@ -346,7 +347,7 @@ export function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combat
   if (interdite) return interdite;
   if (w.uid != null && armeTientUnPion(b?.combatants ?? [], w.uid))
     return { motif: 'armeQuiEntrave', ...tir };
-  if (impossibleHorsDeSaTaille(w, active.size, catalogueDu(get()))) // ADE II 02 l.753
+  if (impossibleHorsDeSaTaille(w, active.size, catalogueDu(get()))) // ADE II 02 l.750
     return { motif: 'armeHorsDeSaTaille', ...tir };
   if (w.type !== 'distance') return null;
   // Sans la Spé du Groupe, aucun Test de Projectiles, sauf un Groupe maniable sans Augmentation. LDB 62 l.180 ; CRB 086 l.104
@@ -361,13 +362,9 @@ export function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combat
   if (banRangedActive(b)) return { motif: 'armesADistanceBannies', arme: tir.arme };
   const piece = refusDeLaPiece(b?.combatants ?? [], w.uid, catalogueDu(get()));
   if (piece) return piece;
+  const munition = munitionQuiManque(objetDuNarratif(get().campaignNarratif, catalogueDu(get())), active, w, catalogueDu(get()));
+  if (munition !== undefined) return { motif: 'sansMunition', arme: tir.arme, munition };
   if (!weaponLoaded(active, w)) return { motif: 'armeARecharger', ...tir };
-  const resolveTrapping = objetDuNarratif(get().campaignNarratif, catalogueDu(get()));
-  const munition = libelleMunitionRequise(resolveTrapping, w, catalogueDu(get()));
-  // Un PNJ tire sans munition notée à sa fiche. LDB 85 l.9 ; MyEdO/game#7417
-  if (estUnHeros(active) && munition !== undefined && !loadedAmmo(resolveTrapping, active, w, catalogueDu(get()))) {
-    return { motif: 'sansMunition', arme: tir.arme, munition };
-  }
   return null;
 }
 
@@ -385,7 +382,7 @@ export function refusDuLargage(s: JeuAvecCatalogue, tireur: Combatant, arme: Wea
   const { porteur: coque, poste } = servie;
   if ((coque.altitude ?? 0) <= 0) return { motif: 'auSol', qui: nomDe(coque) };
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
-  const enMain = { ...tireur, mannedPoste: poste };
+  const enMain = auService(tireur, poste);
   const munition = libelleMunitionRequise(resolveTrapping, arme, cat);
   if (munition !== undefined && !loadedAmmo(resolveTrapping, enMain, arme, cat)) return { motif: 'sansMunition', arme: dataLabel(arme.label), munition };
   const portee = porteeDeTir(resolveTrapping, enMain, arme, cat);

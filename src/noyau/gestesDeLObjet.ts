@@ -25,6 +25,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { armuresSansLeurDoublure, seMetEnUsage } from '../engine/items/port';
 import { canStow } from '../engine/items/rangement';
 import { itemLabel } from '../engine/items/don';
+import { resteAApprendre, telQueSu } from '../engine/items/connaissance';
 import { refusDOter, refusDuMecanisme, visiereEstOuverte } from '../engine/items/mecanisme';
 import { estLieAUnDomaine } from '../engine/items/gabarit';
 import { qualiteACapacite } from '../engine/qualities/dispatch';
@@ -88,7 +89,7 @@ export interface GestesDeLObjet {
   mains: { set: string; main: MainDuSet; secondaire: MainDuSet } | null;
   /** Un objet en vrac qui tient dans un contenant du porteur (`canStow`) : chacun de ces contenants. */
   ranger: GesteAChoix<ItemInstance> | null;
-  /** Un solvant d'un héros qui attend son poison (`attendUnPoison`) : chacune des doses qu'il porte (`dosesAVerser`). ZI 13 l.549 */
+  /** Un solvant d'un héros qui attend son poison (`attendUnPoison`) : chacune des doses qu'il porte (`dosesAVerser`). ZI 13 l.547 */
   verser: GesteAChoix<ItemInstance> | null;
   /** Un objet de sorcier d'un héros qui pratique un autre Domaine que celui auquel il est lié : chacun d'eux ; un composant à
    *  lier : chacun des Sorts connus du héros qui en prennent un (`refusDeDesignation`). VDM 12 l.23, l.48 ; CRB 099 l.9 ; LDB 46 l.113 */
@@ -106,7 +107,7 @@ export interface GestesDeLObjet {
   poser: GesteFermable;
   /** Un consommable d'un héros (`consommableDe`) : l'utiliser, ou le dépecer (`depece`, `seDepece`), ou chacun de ses usages
    *  (`usagesAuChoix`) ; un objet qui s'ouvre sur un Test de soin (`testDeSoinDe`) : ouvrir l'infirmerie ; un prisme de pouvoir : chacun de
-   *  ses usages (`refusDeRefracter`). MSRC 04 l.77-93 ; LDB 67 l.13 ; VDM 03 l.773 */
+   *  ses usages (`refusDeRefracter`). MSRC 04 l.77-93 ; LDB 67 l.13 ; VDM 03 l.771 */
   utiliser: (GesteFermable & { depece: boolean }) | GesteAChoix<UsageVise | UsageDuPrisme['voie']> | null;
   /** Un parchemin d'un héros (`parcheminDe`) : chaque membre du groupe sur qui son Sort se lance. ADE II 04 l.420 */
   lire: GesteAChoix<Combatant> | null;
@@ -147,6 +148,7 @@ export function gestesDeLObjet(
   const items = !porteur ? [] : porteur.kind === 'heros' ? (porteur.hero.items ?? []) : porteur.possession.items;
   const it = items.find((i) => i.uid === uid);
   if (!porteur || !it) return null;
+  const su = telQueSu(it);
   const verrou = refusDInventaire(s);
   const cat = catalogueDu(s);
   const sur = (verbe: GesteDuNoyau['verbe'], args: unknown[], refus: RaisonDuRefus | null = null): GesteFermable => ({ geste: { verbe, args }, refus: verrou ?? refus });
@@ -184,15 +186,14 @@ export function gestesDeLObjet(
       return { cible: id, libelle: libelleDeLUsage(id, cat), ...sur('utiliserLObjet', [uid, id], refusDeConsommer(s, h, it, garanti(consommableDe(it, resoudre, cat, vise), id, 'usage de l’objet'), vise)) };
     }) };
   };
-  const dormeuses = hero && s.battle && it.identified !== false ? [...new Set(runesAReveiller(it))].map((id) => garanti(entreeDe('qualities', id, cat), id, 'rune')) : [];
+  const dormeuses = hero && s.battle ? [...new Set(runesAReveiller(su))].map((id) => garanti(entreeDe('qualities', id, cat), id, 'rune')) : [];
   const liens = !hero ? null : estLieAUnDomaine(it, cat)
     ? { collection: 'domains' as const, ids: domainesPratiques(hero, cat).filter((d) => d !== it.spec) }
     : { collection: 'spells' as const, ids: hero.spells ?? [] };
   const aLier = liens?.ids.filter((id) => !refusDeDesignation(hero!, uid, id, cat)) ?? [];
   const parchemin = hero && parcheminDe(it, resoudre);
   const lectures = parchemin ? s.party.map((cible) => ({ cible, ...gesteDIncantation(s, hero.id, parchemin.sort, cible.id, uid)! })) : [];
-  const inconnu = hero && it.identified === false;
-  const prisme = hero && it.identified !== false ? entreeDe('trappings', it.trappingId, cat)?.refraction : undefined;
+  const prisme = hero ? entreeDe('trappings', it.trappingId, cat)?.refraction : undefined;
   const vierge = hero && ecritureSur(it, cat);
   const aAchever = hero && it.ebauche ? entreeDe('spells', it.spec, cat) : undefined;
   const inscription = hero && aAchever ? gesteDIncantation(s, hero.id, aAchever.id, hero.id, uid) : null;
@@ -203,8 +204,8 @@ export function gestesDeLObjet(
     ranger: contenants.length ? { refus: verrou ?? retenu, choix: contenants.map((c) => ({ cible: c, libelle: itemLabel(c, cat), geste: { verbe: 'rangerLObjet', args: [uid, c.uid] } })) } : null,
     verser: hero && attendUnPoison(it, resoudre) ? { refus: verrou ?? refusDeVerser(hero, it, undefined, resoudre), choix: dosesAVerser(hero, it, resoudre).map((d) => ({ cible: d, libelle: itemLabel(d, cat), geste: { verbe: 'verserLaDose', args: [uid, d.uid] } })) } : null,
     lier: liens && aLier.length ? { refus: verrou, choix: aLier.map((id) => ({ cible: id, libelle: refLabel(liens.collection, { id }, undefined, cat), geste: { verbe: 'designerLObjet', args: [uid, id] } })) } : null,
-    nourrir: hero && it.identified !== false && entretienDeLObjet(it, cat) ? { ...sur('nourrirLObjet', [uid, !it.aNourrir]), nourri: it.aNourrir === true } : null,
-    liberer: hero && it.identified !== false && occupantDeLObjet(it, cat) ? sur('libererLOccupant', [uid], refusHorsDEtatDAgir(hero, cat)) : null,
+    nourrir: hero && entretienDeLObjet(su, cat) ? { ...sur('nourrirLObjet', [uid, !it.aNourrir]), nourri: it.aNourrir === true } : null,
+    liberer: hero && occupantDeLObjet(su, cat) ? sur('libererLOccupant', [uid], refusHorsDEtatDAgir(hero, cat)) : null,
     sortir: it.inside ? sur('rangerLObjet', [uid, null]) : null,
     donner: porteurs.length ? { refus: verrou ?? retenu ?? (hero && estIncessible(hero, it, cat) ? { motif: 'objetIncessible', objet: dataLabel(itemLabel(it, cat)) } : null) ?? (hero && refusDePrendreALHomme(s, hero, lot)), choix: porteurs.map((c) => ({ cible: c, libelle: nomDuPorteur(c, cat), ...sur('transmettreLObjet', [uid, c.kind === 'heros' ? c.hero.id : c.possession.uid], c.kind === 'heros' ? refusDEquiperLHomme(s, c.hero, lot) : null) })) } : null,
     poser: { geste: { verbe: 'poserLObjet', args: [uid] }, refus: refusDePoser(s, uid) },
@@ -216,8 +217,8 @@ export function gestesDeLObjet(
     } : null,
     ecrire: vierge ? { refus: verrou ?? refusDEcrire(hero, vierge.ecriture, undefined, cat), choix: sortsLiables(hero, cat).map((x) => ({ cible: x, libelle: dataLabel(x.label), geste: { verbe: 'ecrireLeParchemin', args: [uid, x.id] } })) }
       : inscription && aAchever ? { refus: inscription.refus, choix: [{ cible: aAchever, libelle: dataLabel(aAchever.label), geste: inscription.geste }] } : null,
-    evaluer: inconnu ? sur('evaluerLObjet', [uid], refusDEvaluation(s.party, it, 'evaluation', dayIndex(s.gameTime))) : null,
-    detecter: inconnu ? sur('evaluerLObjet', [uid, 'detection'], refusDEvaluation(s.party, it, 'detection', dayIndex(s.gameTime))) : null,
+    evaluer: hero && it.identified === false ? sur('evaluerLObjet', [uid], refusDEvaluation(s.party, it, 'evaluation', dayIndex(s.gameTime))) : null,
+    detecter: hero && resteAApprendre(it) ? sur('evaluerLObjet', [uid, 'detection'], refusDEvaluation(s.party, it, 'detection', dayIndex(s.gameTime))) : null,
     reparer: reparationParUnHeros(it, cat) ? { geste: { verbe: 'reparerParLeMetier', args: [uid] }, refus: refusDeReparerParLeMetier(s, uid) } : null,
     ajuster: hero && reparationParUnHeros(it, cat, hero) ? { geste: { verbe: 'reparerParLeMetier', args: [uid, true] }, refus: refusDeReparerParLeMetier(s, uid, true) } : null,
     mecanisme: refusDuMecanisme(it, cat) ? {

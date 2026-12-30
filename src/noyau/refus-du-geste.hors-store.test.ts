@@ -22,6 +22,7 @@ import { armeADistanceParDefaut, estVerbeDeLaBarre, etatDeLaBarre, offresDeLActi
 import { seedBattleRng } from './battleRng';
 import { mountablesNear } from './mount';
 import { pieceADesamorcer, rechargeDuTour, servablePostes } from './monde/shipPostes';
+import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { waterSprayCandidates } from '../engine/suffocation';
 import { battementFoes, distraireFoes } from './combatManeuvers';
 import type { Combatant } from '../engine/types';
@@ -34,7 +35,7 @@ import type { Scene } from './monde/scene';
 /** Pour chaque verbe à argument omissible, l'appel qui l'omet et celui qui désigne le candidat que son CORPS prend alors
  *  (`combat/gestes/champ.ts`), lu aux fonctions mêmes que lit le corps. */
 const CAS_DU_CORPS: { readonly [V in keyof VerbesDeLaBarre]?: (a: Combatant, b: BattleState, scene: Scene | null, s: JeuDuNoyau) => { omis: unknown[]; designe: unknown }[] } = {
-  rechargerLArme: (a, b, _scene, s) => [{ omis: [], designe: rechargeDuTour(a, b, undefined, s.catalogue)?.arme.uid }],
+  rechargerLArme: (a, b, scene, s) => [{ omis: [], designe: rechargeDuTour(objetDuNarratif(s.campaignNarratif, s.catalogue), a, b, scene, undefined, s.catalogue)?.arme.uid }],
   desarmerLaPiece: (a, b, _scene, s) => [{ omis: [], designe: pieceADesamorcer(a, b, undefined, s.catalogue)?.poste.item.uid }],
   aspergerDEau: (a, b, scene, s) => [{ omis: [], designe: waterSprayCandidates(a, campAuContact(scene, b, a), s.catalogue)[0]?.id }],
   faireUnBattement: (a, b, _scene, s) => [{ omis: [], designe: battementFoes(a, b, s.catalogue)[0]?.id }],

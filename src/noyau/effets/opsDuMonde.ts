@@ -13,14 +13,13 @@ import type { EffectOp } from '../../engine/flowCore';
 import { referentDeScene } from '../navireOps';
 import { membreParId, porteurDuFlow } from '../compagnies';
 import type { EffectEnv } from './environnement';
-import { effectTargets } from './cibles';
 import { equipageABord } from './equipage';
 
 /** La cotisation que l'op du monde `o` sollicite. MyEdO/game#5251 */
 export const porteeDeLOpDuMonde = (o: GameOp): PorteeDeCotisation | undefined =>
   (estOpDeLaBourseDuGroupe(o) && o.groupe === 'compagnie') || (estOpDuPaiementEnObjets(o) && o.portee === 'compagnie') ? 'compagnie' : undefined;
 
-/** MDG 15 l.245-247 ; LDB 22 l.64 ; CRB 046 l.5, l.89 */
+/** MDG 15 l.244-246 ; LDB 22 l.64 ; CRB 046 l.5, l.89 */
 export function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp): EffectOp | null {
   if (!e.ops.some(estOpDuMonde)) return e;
   const cotisation = porteurDuFlow(env.get(), env.porteurId);
@@ -41,24 +40,23 @@ export function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp): EffectOp | n
   return reste.length ? { ...e, ops: reste } : null;
 }
 /** La feuille `e`, sa durée `pendantJours` de `jours` bakée en échéance d'horloge sous la source du Flow ; sa durée se dit par
- *  la `duree` des faits de ses poses. MDG 15 l.164, l.174 */
+ *  la `duree` des faits de ses poses. MDG 15 l.163, l.173 */
 export function avecSaDuree(env: EffectEnv, e: EffectOp, jours: number): EffectOp {
   const { pendantJours: _tiree, ...reste } = e;
   const label = e.label ?? env.label;
   return { ...reste, untilTime: env.get().gameTime + Math.max(0, Math.round(jours)) * MINUTES_PER_DAY, ...(label ? { label } : {}) };
 }
 
-/** Combien d'âmes à bord tient le tirage d'un membre du bord, une face chacune : les héros vivants, l'effectif PNJ, puis la
- *  troupe du groupe. MDG 15 l.145, l.149 ; MDG 14 l.15 */
-export function amesDuBord(s: Jeu): number {
+/** Combien d'âmes à bord tient le tirage d'un membre du bord, une face chacune : les héros vivants `heros`, l'effectif PNJ, puis la
+ *  troupe du groupe. MDG 15 l.144, l.148 ; MDG 14 l.15 */
+export function amesDuBord(s: Jeu, heros: readonly Combatant[]): number {
   const { crew, troupe } = shipboardSouls(s);
-  return effectTargets(s, 'groupe').length + crew + troupe;
+  return heros.length + crew + troupe;
 }
 
 /** Le membre du bord que désigne la `face` d'un dé à `amesDuBord` faces : un héros, ou un membre sans fiche à son
- *  poste (`posteDuMembre`), que porte l'équipage collectif (`porteursABord`). MDG 15 l.145, l.149 ; MDG 14 l.15 */
-export function membreTire(get: Get, set: SetFn, face: number): { heros: Combatant } | { equipage: PorteurABord; poste: PosteDuBord } {
-  const heros = effectTargets(get(), 'groupe');
+ *  poste (`posteDuMembre`), que porte l'équipage collectif (`porteursABord`). MDG 15 l.144, l.148 ; MDG 14 l.15 */
+export function membreTire(get: Get, set: SetFn, face: number, heros: readonly Combatant[]): { heros: Combatant } | { equipage: PorteurABord; poste: PosteDuBord } {
   return face <= heros.length ? { heros: heros[face - 1] }
     : { equipage: equipageABord(get, set), poste: posteDuMembre(get(), face - 1 - heros.length) };
 }

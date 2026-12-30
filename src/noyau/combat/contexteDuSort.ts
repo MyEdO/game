@@ -1,3 +1,4 @@
+import { cibleEnVue } from '../../data/schemas/catalogue/libelles';
 import type { Jeu } from '../etat';
 import type { Get } from '../flowTypes';
 import type { RituelEnCours } from '../pendings/incantation';
@@ -21,7 +22,8 @@ import { voileDuLieu } from '../meteoDuLieu';
 import { sousLePrisme } from '../../engine/magicEnvironment';
 import { magieDuLieu, sceneDuLieu } from '../magieDuLieu';
 import { porteeEnCases } from '../../engine/grid';
-import { degatsMoyensDuSort, drsMedians } from '../monde/aiSpellValue';
+import { degatsMoyensDuSort } from '../monde/aiSpellValue';
+import { drsMedians } from '../monde/chanceDuTest';
 import { spellIsOffensive } from '../../engine/polariteDesOps';
 import { combatantsWithinRadius } from '../monde/combatGeometry';
 import { modsDeLaPeriode } from '../verdictsDInterlude/periode';
@@ -57,7 +59,7 @@ export function castWardLine(s: JeuAvecCatalogue, target: Combatant, spell: Spel
       if (!e.castWard || (e.castWard.sorts && !(spell.id !== undefined && e.castWard.sorts.includes(spell.id)))) continue;
       if (!combatantsWithinRadius(s.scene, w.pos, w.altitude, porteeEnCases(e.castWard.radiusM, echelleDe(s.scene)), [target], undefined, (_centre, c) => distanceDeCombat(s.scene, w, c, cat)).length) continue;
       if (!best || Math.abs(e.castWard.mod) > Math.abs(best.value))
-        best = { label: e.label, value: e.castWard.mod, famille: 'jet', ref: effectRef(e), by: [{ id: w.id }] };
+        best = { label: e.label, value: e.castWard.mod, famille: 'jet', ref: cibleEnVue(effectRef(e)), by: [{ id: w.id }] };
     }
   }
   return best;

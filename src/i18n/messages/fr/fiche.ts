@@ -191,8 +191,10 @@ export const fiche = {
   'eff.modificateurDuNavireM': 'M {m}',
   'eff.modificateurDuNavireManoeuvre': 'Manœuvre {dr} DR',
   'eff.modificateurDuNavireEvite': 'évite {perils}',
+  'eff.modificateurDuNavireIntact': 'ni la coque ni les voiles ne cassent',
   'eff.jusquAuCarenage': "jusqu'au carénage",
   'eff.jusquAuProchainEvenement': 'jusqu’au prochain événement de bord',
+  'eff.pendantLaDureeDuSort': 'pendant la durée du Sort',
   'eff.sourcePerteAuDechargement': 'Perte au déchargement',
   'eff.eauSansSuivi': 'Eau douce : l’eau de bord n’est pas suivie sur ce navire — sans effet.',
   'eff.provisionsSansSuivi': 'Provisions de bord : le ravitaillement de l’équipage n’est pas suivi sur ce navire — sans effet.',
@@ -284,6 +286,7 @@ export const fiche = {
   'specSrc.creature': 'Créature',
   'specSrc.rune': 'Rune',
   'specSrc.runeMajeure': 'Rune maîtresse',
+  'specSrc.metalOuGemme': 'Métal ou gemme',
   'traitArg.range': 'Portée',
   'traitArg.paren': '({what})',
   // ── #1318 V8c₅ — EMPLACEMENTS DE CARRIÈRE et Domaines d'Arcane (`engine/careerSlots.ts`, `slot.*`,
@@ -297,6 +300,7 @@ export const fiche = {
   // Liants des faces d'affichage de la donnée (#1988) — lus AUSSI par les parseurs de saisie « format
   // livre » (`data/refFormatLivre.ts`) : l'affichage et la saisie partagent la même clé.
   'ref.ou': 'ou',
+  'ref.inconnue': 'Propriété inconnue',
   // Le Savoir du lieu traversé d'un Test « de X ou de Y » (`duTrajet`). EDOC 08 l.27
   'ref.duLieu': '{base} du lieu',
   // Tête de « n parmi », partagée par le texte (`advancementLabel`) et les chips (`EntityChoice`).
@@ -304,9 +308,12 @@ export const fiche = {
   'ref.talentAleatoire': 'Talent aléatoire',
   'ref.talentsAleatoires': '{n} Talents aléatoires',
   'ref.armeAuChoix': 'Arme (au choix)',
+  'ref.objetMagiqueAuChoix': 'Objet magique (au choix)',
+  'ref.armeMagiqueAuChoix': 'Arme magique (au choix)',
   'ref.armeDuGroupeAuChoix': 'Arme du groupe {groupe} (au choix)',
   'ref.qualiteAuChoix': '{base} (qualité au choix)',
   'ref.hauteQualiteAuChoix': '{base} (Haute Qualité au choix)',
+  'ref.capaciteMagiqueAuChoix': '{base} (capacité magique au choix)',
   'ref.runeAuChoix': '{base} (rune au choix)',
   'ref.runeMaitresseAuChoix': '{base} (rune maîtresse au choix)',
   'ref.valant': '{base} valant {somme}',

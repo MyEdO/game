@@ -22,7 +22,7 @@ import {
 } from './clock';
 import { garanti } from '../lib/garanti';
 import { ligneDeRegle } from './reglesChiffrees';
-import { estRegleAUneRangee, RANGEES_DE_REGLE, type CodexTarget } from './ruleRefs';
+import { estRegleAUneRangee, RANGEES_DE_REGLE, type CibleEnVue } from './ruleRefs';
 import { evalCondition, type ConditionCtx } from './flowCore';
 import { slBonus, valeurSansActeur } from './formule';
 import { issueDeMarge } from './issueDeTest';
@@ -66,14 +66,14 @@ export function saisonDuProfil(gameTime: number, profil: ProfilDeVoyage, auLieu:
 /** EDOC 08 l.50-59 */
 export type Weather = Id<'weatherCondition'>;
 
-export function weatherRef(w: Weather): CodexTarget {
+export function weatherRef(w: Weather): CibleEnVue {
   return { category: 'weatherConditions', id: w };
 }
 
 type WeatherRange = EntreeDuDataset<'weather'>['entries'][number] & { min: number; max: number };
 
 /** La table d'une saison, ouverte par `tableOuverte` : la dernière rangée lit au-delà de la dernière face.
- *  EDOC 08 l.52-59, l.230 ; LDB 40 l.89 ; MDG 15 l.175 */
+ *  EDOC 08 l.52-59, l.230 ; LDB 40 l.86 ; MDG 15 l.174 */
 export function weatherRanges(seasonId: string, cat: Catalogue): WeatherRange[] {
   return tableOuverte(entreeDe('weather', seasonId, cat)?.entries ?? []);
 }
@@ -121,7 +121,7 @@ export function stageCount(
 /** Une température (`weather.json › temperatures[]`), commune à la terre et à la mer. */
 type TemperatureDef = EntreeDuDataset<'weatherTemperatures'>;
 
-/** MDG 13 l.203-225 ; EDOC 08 l.90 */
+/** MDG 13 l.202-224 ; EDOC 08 l.90 */
 export function temperatureDef(id: string, cat: Catalogue): TemperatureDef {
   return garanti(entreeDe('weatherTemperatures', id, cat), id, 'weather.json › temperatures');
 }
@@ -221,7 +221,7 @@ export function forageYield(test: { success: boolean; sl: number }, methode: For
  *  DSLF 121 l.13-15 ; MyEdO/game#7466 */
 export function priseDeChasse(methode: ForageMethod, gibier: string | undefined, cat: Catalogue): Extract<GameOp, { op: 'giveTrapping' }> {
   const { aLaReussite: count, parDR } = rendementDuFourrage(methode, cat);
-  if (gibier === undefined) return { op: 'giveTrapping', objet: { id: 'ration' }, count, parDR };
+  if (gibier === undefined) return { op: 'giveTrapping', objet: { id: 'ration' }, count, parDR, provenance: 'nature' };
   const { jours } = garanti(entreeDe('trappings', gibier, cat)?.gibier, gibier, 'gibier');
   return { op: 'giveTrapping', objet: { id: gibier }, count, parDR, parTranche: jours };
 }

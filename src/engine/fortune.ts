@@ -2,6 +2,7 @@ import { fortuneMax, valeurDeLaReserve, varierLaReserve } from './talentEffects'
 import { chanceInterdite } from './skills';
 import { effetsAgissants } from './suspension';
 import { hasActiveFlag } from './activeFlags';
+import { retarderParLeDestin } from './passifsDeMaladie';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { momentDuDestinSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
@@ -130,7 +131,7 @@ export function peutEtreRanime(c: Combatant, minutes: number, now: number | unde
 export const minutesDuCorpsPerdu = (c: Pick<Combatant, 'corpsPerdu'>, now: number): number =>
   (c.corpsPerdu ? Math.max(0, (c.corpsPerdu.jusqua ?? Infinity) - now) : 0);
 
-/** Défait ce que `constaterDeces` a constaté : `c` rentre dans la rencontre, ses États gardés, et sa prochaine mort se notifiera. VDM 09 l.501 */
+/** Défait ce que `constaterDeces` a constaté : `c` rentre dans la rencontre, ses États gardés, et sa prochaine mort se notifiera. VDM 09 l.500 */
 export function defaireLeDeces(c: Combatant): void {
   c.dead = false;
   for (const cle of ['deces', 'mortNotifiee', 'slainNotified', 'zeroNotifie', 'roundsAvantMortParCritiques', 'suffocationCountdown'] as const) delete c[cle];
@@ -146,16 +147,17 @@ export function releverDesMorts(c: Combatant, a: Applique, cat: Catalogue = cata
 /** L'auteur que la cause d'une mort nomme : l'assaillant d'un coup. #5347 */
 export const auteurDeLaCause = (cause: CauseDuDeces): string | null => (cause.genre === 'coup' ? cause.assaillantId ?? null : null);
 
-/** Le sort lancé qui tue, d'après la cause de la mort ; `undefined` si aucun. VDM 10 l.518 ; LDB 48 l.341 */
+/** Le sort lancé qui tue, d'après la cause de la mort ; `undefined` si aucun. VDM 10 l.517 ; LDB 48 l.341 */
 export const sortDeLaCause = (cause: CauseDuDeces | undefined): EffectSource | undefined =>
   ((cause?.genre === 'coup' || cause?.genre === 'effet' || cause?.genre === 'bannissement') && cause.source?.lancer ? cause.source : undefined);
 
 /** `survivre` : LDB 17 l.31 ; LDB 16 l.74, l.105, l.109 ; LDB 18 l.34-36 ; arbitrage #5693. `enRencontre` : résolu par
  *  l'appelant ; `auteur` : celui de l'Inconscient et de la sortie ; émis dans `a`, dans l'ordre : le Point de Destin
  *  sacrifié, la sortie des États, les Blessures rendues, l'Inconscient posé, le retrait de la rencontre. `survie` : ce que
- *  le Destin laisse à la place, sans sortie de la rencontre. LRCC 23 l.301 */
+ *  le Destin laisse à la place, sans sortie de la rencontre ; la maladie qui en est la `cause` en est retardée. LRCC 23 l.301 ;
+ *  LRCC 65 l.84 */
 export function survivreParLeDestin(
-  c: Combatant, auteur: string | null, enRencontre: boolean, a: Applique, cat: Catalogue = catalogueDuProcessus(), survie?: NonNullable<Combatant['mortEnSuspens']>['survie'],
+  c: Combatant, cause: CauseDuDeces, auteur: string | null, enRencontre: boolean, a: Applique, cat: Catalogue = catalogueDuProcessus(), survie?: NonNullable<Combatant['mortEnSuspens']>['survie'],
 ): boolean {
   if (c.dead) return false;
   const sacrifice = varierLaReserve(c, 'fate', -1);
@@ -165,6 +167,7 @@ export function survivreParLeDestin(
   delete c.suffocationCountdown;
   delete c.thirst?.joursAvantMort;
   a.push(entreeDeFait(c, sacrifice));
+  if (cause.genre === 'maladie' && cause.maladieId) retarderParLeDestin(c, cause.maladieId, cat);
   if (survie) {
     const rendu = survie.value - caracDeProfil(c, survie.characteristic, cat);
     c.characteristics[survie.characteristic] += rendu;
@@ -200,7 +203,7 @@ export function fateSaveOrDie(
     basculerHorsDeCombat(c, auteur, () => { c.mortEnSuspens ??= { cause, auteur, ...(survie ? { survie } : {}) }; }, cat);
     return true;
   }
-  if (survivreParLeDestin(c, auteur, enRencontre, a, cat, survie)) return true;
+  if (survivreParLeDestin(c, cause, auteur, enRencontre, a, cat, survie)) return true;
   constaterDeces(c, cause, auteur, a, cat);
   return false;
 }

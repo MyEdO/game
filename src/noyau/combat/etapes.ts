@@ -26,7 +26,7 @@ import { garanti } from '../../lib/garanti';
 import { progresDeRecharge } from '../progresEtendu';
 import { touchActors, seaMagicContext, ventsAnnonces } from '../combatOrParty';
 import { reloadProgressOf } from '../../engine/weaponLoad';
-import { mannedPosteWeapon } from '../../engine/items/postes';
+import { auService, mannedPosteWeapon } from '../../engine/items/postes';
 import { acheverLaRecharge, setReloadProgress } from '../../engine/items/munitions';
 import { entreeDeZone, zonesEnJeu } from '../monde/zones';
 import type { BattleZone } from '../monde/zones';
@@ -240,7 +240,9 @@ function rechargerSansTest(get: Get, set: SetFn, porteur: Combatant, arme: Weapo
 export function appliquerLaRecharge(get: Get, set: SetFn, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
   const battle = garanti(get().battle, step.id, 'combat de la recharge');
-  const porteur = garanti(inBattleId(battle, String(step.meta?.porteur)), String(step.meta?.porteur), 'porteur de la recharge');
+  const marin = garanti(inBattleId(battle, String(step.meta?.porteur)), String(step.meta?.porteur), 'porteur de la recharge');
+  const servie = marin.weapons.some((w) => w.uid === step.meta?.arme) ? undefined : posteDeLaBataille(String(step.meta?.arme), battle.combatants)?.poste;
+  const porteur = servie ? auService(marin, servie) : marin;
   const jeteur = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'jeteur de la recharge');
   const arme = garanti([...porteur.weapons, porteur.mannedPoste && mannedPosteWeapon(porteur, porteur.mannedPoste, cat)].find((w) => w && (w.uid ?? '') === step.meta?.arme), String(step.meta?.arme), 'arme rechargée');
   const indice = garanti(step.extendedDrTarget, step.id, 'indice de la recharge');
@@ -280,7 +282,7 @@ export function leverLeSort(get: Get, set: SetFn, porteurs: readonly Combatant[]
 /** Le contexte du jet naturel de Focalisation de `spell` par `lanceur` : la mer, la magie du lieu, ses lignes et leur somme
  *  (`castContextMods` sans cible, Vents Tourbillonnants), et les sources d'Avantage du lieu (`sourcesDeFocalisation`). Lu par
  *  l'étape (`etapeDeFocalisation`), et avant le dé (`jete` faux : les seuls Vents que `lanceur` a perçus) par l'estimation de
- *  l'IA (`buildAiInput`). LDB 48 l.203, l.690 ; LDB 46 l.179-190 ; CRB 070 l.71 */
+ *  l'IA (`buildAiInput`). LDB 48 l.203, l.690 ; LDB 46 l.179-189 ; CRB 070 l.71 */
 export function jetNaturelDeFocalisation(
   s: Jeu, lanceur: Combatant, spell: SpellLike, cat: Catalogue, jete = true, rituel?: RituelEnCours,
 ): { sea: ReturnType<typeof seaMagicContext>; env: MagieDuTest; mods: ModLine[]; extraMod: number; sources: LigneDeSource[] } {

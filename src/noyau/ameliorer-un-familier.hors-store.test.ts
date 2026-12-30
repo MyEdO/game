@@ -19,6 +19,7 @@ import { applyTalentAcquisition, maximaDesReserves, reporterLaHausseDesMaxima } 
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { activityById, cleDEntrainement, entrainementOptions, learnableTalents } from '../engine/activities';
 import { itemFromTrappingById } from '../engine/items/gabarit';
+import { objetInconnu } from '../engine/items/objetInconnu.testkit';
 import { toBrass } from '../engine/money';
 import { testValue } from '../engine/skills';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -30,14 +31,23 @@ import { texteRedige } from '../hote/journal.testkit';
 import { humanizeRefus } from './codex/refus';
 import { applyLeafOps } from './effets/ops';
 import { soutiensPossibles } from './effets/testEtendu';
-import { clore, confirmerLeTestDuFlow, offreALOp, pratiquer, tirerSansEffet, activiteOuverte, issueDActivite, idDeLActivite } from './interlude.testkit';
+import {
+  clore,
+  confirmerLeTestDuFlow,
+  offreALOp,
+  pratiquer,
+  preJetPropose,
+  tirerSansEffet,
+  activiteOuverte,
+  issueDActivite,
+  idDeLActivite,
+} from './interlude.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { interludeEnVue } from './interludeEnVue';
 import { porteurParId } from './monde/combatants';
 import { laBeteHorsRencontre } from './monde/spawn';
 import { coutDeLActivite, offreDe } from './verdictsDInterlude/offre';
 import { refusDeLaComposition } from './verdictsDInterlude/composition';
-import { preJetDActivite } from './verdictsDInterlude/voiesDuTest';
 import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
 import { tableTotale } from '../lib/tableTotale';
 import { corruptionDue } from './corruptionDue.testkit';
@@ -177,7 +187,7 @@ describe('le Soutien du familier (VDM 02 l.783 ; VDM 13 l.528 ; LDB 12 l.195)', 
   it.each([[[RECHERCHE], 10], [[], 0]] as const)('à une autre Activité du créateur, en ligne de son pré-jet', (sues, bonus) => {
     const maitre = poser([SORTS], [...sues], animauxOrdinaires);
     const def = { ...activityById(OBJETS, cat())!, where: undefined };
-    const { mods, target, value } = preJetDActivite(g(), maitre.id, def)!;
+    const { mods, target, value } = preJetPropose(g(), maitre.id, def)!;
     expect(mods.map((m) => [m.value, m.by])).toEqual(bonus ? [[bonus, [{ id: betes()[0].uid }]]] : []);
     expect(target).toBe(value - 10 + bonus);
   });
@@ -189,12 +199,12 @@ describe('le Soutien du familier (VDM 02 l.783 ; VDM 13 l.528 ; LDB 12 l.195)', 
     const value = testValue(g().party[0], { skill: { id: 'recherche' } });
     expect(testValue(g().party[0], { skill: { id: 'survie-en-exterieur' } })).toBe(value + 5);
     const def = { ...activityById('planification-du-voyage', cat())!, where: undefined };
-    expect(preJetDActivite(g(), maitre.id, def)).toMatchObject({ test: { skill: { id: 'recherche' } }, value, mods: [{ value: 10 }], target: value + 10 });
+    expect(preJetPropose(g(), maitre.id, def)).toMatchObject({ test: { skill: { id: 'recherche' } }, value, mods: [{ value: 10 }], target: value + 10 });
   });
 
   it('l’Assistant magique y donne ses +20, une fois', () => {
     const maitre = poser([POUVOIR], [{ id: 'savoir', spec: 'magie', characteristic: 'intelligence', advances: 5 }]);
-    const { mods } = preJetDActivite(g(), maitre.id, activityById('identify', cat())!)!;
+    const { mods } = preJetPropose(g(), maitre.id, activityById('identify', cat())!)!;
     expect(mods.map((m) => m.value)).toEqual([20]);
   });
 });
@@ -287,7 +297,7 @@ describe('le familier accomplit son Activité (VDM 02 l.783-790)', () => {
 
   it('Tester des objets magiques : ceux du sac du maître, au Test de Recherche du familier (ACE 12 l.33-42)', () => {
     const { uid } = offrir(POUVOIR, { sues: [RECHERCHE] });
-    const objet = { ...itemFromTrappingById('dague', () => 'mystere', undefined, undefined, cat())!, identified: false as const };
+    const objet = objetInconnu({ ...itemFromTrappingById('dague', () => 'mystere', undefined, undefined, cat())!, qualities: [{ id: 'magique' }] }, cat());
     banc.setState({ party: g().party.map((h) => ({ ...h, items: [...h.items!, objet] })) });
     pratiquer(g, uid, OBJETS, { itemUid: 'mystere' });
     expect(activiteOuverte(g())).toMatchObject({ heroId: uid, teste: { skill: { id: 'recherche' } } });
@@ -299,7 +309,7 @@ describe('le familier accomplit son Activité (VDM 02 l.783-790)', () => {
 
   it('Tester des objets magiques, échec impressionnant : la Corruption menace le familier (ACE 12 l.39-41)', () => {
     const { uid } = offrir(POUVOIR, { sues: [RECHERCHE] });
-    const objet = { ...itemFromTrappingById('dague', () => 'mystere', undefined, undefined, cat())!, identified: false as const };
+    const objet = objetInconnu(itemFromTrappingById('dague', () => 'mystere', undefined, undefined, cat())!, cat());
     banc.setState({ party: g().party.map((h) => ({ ...h, items: [...h.items!, objet] })) });
     pratiquer(g, uid, OBJETS, { itemUid: 'mystere' });
     tester(false, -5);
@@ -372,7 +382,7 @@ describe('l’échec d’Apprentissage dure (LDB 23 l.72)', () => {
     banc.actions.ouvrirLInterlude(3);
     tirerSansEffet(g);
     ameliorer(g().party.find((h) => h.id === maitre)!, uid);
-    const bonus = () => preJetDActivite(g(), uid, activityById('learn', cat())!, { talentId: TALENT })!.mods.map((m) => m.value);
+    const bonus = () => preJetPropose(g(), uid, activityById('learn', cat())!, { talentId: TALENT })!.mods.map((m) => m.value);
     expect(bonus()).toEqual([10]);
     pratiquer(g, uid, 'learn', { talentId: TALENT, tuteur: 5 });
     tester(true, 1);

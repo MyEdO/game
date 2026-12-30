@@ -6,6 +6,7 @@ import { partieJoueurA, recruterUnPretire } from '../../../hotes/pions/joueurDeC
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { demarrer } from '../page';
+import { partie } from '../partie';
 
 poserLEcranDeJsdom();
 afterEach(() => document.body.replaceChildren());
@@ -13,7 +14,7 @@ const SAUVEGARDE = 'wfrp4.save.chroniques-joueur.auto';
 
 it('à Kemperbad, sans captif nulle plaque ; ceux du groupe s’enrôlent ou se relâchent, le sien se rachète', () => {
   const stockage = stockageEnMemoire();
-  const { page, $, clic } = partieJoueurA(demarrer, 'Kemperbad', stockage);
+  const { page, $, clic } = partieJoueurA({ demarrer, partie }, 'Kemperbad', stockage);
   for (let n = 0; n < 2; n++) recruterUnPretire(page);
   clic('[data-geste=commencer]:enabled');
   expect($('[data-page-du-lieu=garder]')).toBeNull();

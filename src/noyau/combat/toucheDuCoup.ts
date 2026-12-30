@@ -111,7 +111,6 @@ import { isThrownWeapon, seLargue } from '../../engine/weaponGroup';
 import { armeAPoudre, estATirer } from '../../engine/oups';
 import { effrayerDuBruit } from './entreeDansLAura';
 import { garderLesBlessures } from '../../engine/reportDesBlessures';
-import { tireSesMunitions } from '../../engine/relations';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { Pt } from '../monde/path';
 import type { SouffleAuPoint } from '../pendings/cloture';
@@ -140,6 +139,7 @@ export function applyAttackResult(
   }
   const avant = comptePorteursDeSuite(get());
   const avaitLElan = elanDe(target) > 0;
+  if (weapon.type === 'melee') delete attacker.elanDeCharge; // AA 11 l.92
   // CRB 087 l.40
   if (bouclierQuiCompte({ weapons: [weapon] }, undefined, 'melee', get().catalogue)) attacker.bouclierAFrappe = weapon.uid;
   const finale = dansUnEvenement(() => appliquerLaTouche(get, set, attacker, target, weapon, res, coup), true);
@@ -196,7 +196,7 @@ function jouerLesModificateurs(get: Get, set: SetFn, attacker: Combatant, target
     ouvrirAbsorption: (absorption, courant) => { pousserAbsorption(set, target.id, absorption, laSuite(courant)); },
     ouvrirLeTestDAmorti: (op, courant) => { pousserLeTestDAmorti(get, set, target, op, laSuite(courant)); },
     ouvrirLeDestin: (courant) => {
-      ouvrirLaFenetreDuDestin(get, set, { heroId: target.id, source: 'avantLesDegats', suite: laSuite(courant), cause: { genre: 'coup', assaillantId: attacker.id } });
+      ouvrirLaFenetreDuDestin(get, set, { heroId: target.id, source: 'avantLesDegats', touche: laSuite(courant), cause: { genre: 'coup', assaillantId: attacker.id } });
     },
   });
 }
@@ -308,13 +308,13 @@ function montrerLeCoup(get: Get, set: SetFn, attacker: Combatant, target: Combat
 
 /** Ce que le coup résolu fait savoir, dans l'ordre : l'Influence de la défense, l'attaque résolue ou perdue, l'agression, la réaction du
  *  visé, les délits, puis l'issue des deux Tests de l'échange. LDB 09 l.103-108, l.287 ; LDB 12 l.160 ; AA 12 l.30 ; LDB 48 l.134 ;
- *  LDB 43 l.281 ; MSRC 16 l.152 ; LDB 17 l.81 */
+ *  LDB 43 l.281 ; MSRC 16 l.146 ; LDB 17 l.81 */
 function signalerLeCoup(get: Get, set: SetFn, coup: {
-  attacker: Combatant; target: Combatant; opposant: Combatant; weapon: Weapon; res: AttackResult; passe: SuiteDeCoup['passe'];
+  attacker: Combatant; target: Combatant; opposant: Combatant; weapon: Weapon; res: AttackResult; suite: SuiteDeCoup;
   vulnerable: ReturnType<typeof auteursDeSaVulnerabilite>; battle: BattleState | null; issues: ReturnType<typeof issuesDuCoup>;
   maladroit: boolean; objetDuCoup: ReturnType<typeof objetSourceDeLArme>; firedAmmo: DepenseDuTir['firedAmmo']; log: CombatEvent[];
 }): void {
-  const { attacker, target, opposant, weapon, res, passe, vulnerable, battle, issues, maladroit, objetDuCoup, firedAmmo, log } = coup;
+  const { attacker, target, opposant, weapon, res, suite, vulnerable, battle, issues, maladroit, objetDuCoup, firedAmmo, log } = coup;
   const { catalogue: cat } = get();
   const auJournal = (id: string) => (entree: EntreeDuJournal): void => { log.push(ev('etat', entree, id)); };
   const { joueLAction, leveSurEchec } = entreeDe('skills', res.defenderDetail?.competenceSubstituee?.id, cat)?.combatSubstitute ?? {};
@@ -327,8 +327,8 @@ function signalerLeCoup(get: Get, set: SetFn, coup: {
   });
   emitCombatEvent('onAttackResolved', deLAttaquant());
   if (res.advantageTo === 'defenseur') emitCombatEvent('onAttaquePerdue', deLAttaquant());
-  log.push(...evLines(jouerLAgression(get, set, passe, attacker, viseeDuCoup(battle, target, res)), 'etat', attacker.id));
-  emitCombatEvent('onAttacked', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, issue: issues.vise, location: res.location, ...faitsDeLArmeAdverse(weapon, cat) } });
+  log.push(...evLines(jouerLAgression(get, set, suite.passe, attacker, viseeDuCoup(battle, target, res)), 'etat', attacker.id));
+  emitCombatEvent('onAttacked', { get, set, battle, self: target, audience: [target], sink: auJournal(attacker.id), triggerCtx: { victim: attacker, woundsDealt: res.woundsLost, issue: issues.vise, location: res.location, ...faitsDeLArmeAdverse(weapon, cat), ...(suite.grapple ? { attackKind: 'empoignade' } : {}) } });
   for (const id of new Set(vulnerable.length ? [attacker.id, ...vulnerable] : [])) {
     const delinquant = inBattleId(battle, id ?? undefined);
     if (delinquant) enfilerAuJournal(get, set, jouerLeDelit(get, set, delinquant), delinquant.id);
@@ -406,7 +406,7 @@ function appliquerLaTouche(
     critLog.push(entreeDeSansObjet(nomDe(target), { motif: 'critiqueEcartee', cause: 'localisationAbsente', localisation: lieuDuDouble, ...(target.bodyShape ? { forme: target.bodyShape } : {}) }));
   }
   if (res.hit && (blessures || compte.critiques.length || compte.mortSubite || coupCritique || plaieSurDegats(target, lieu, res))) {
-    // LDB 13 l.161, l.183 ; LDB 18 l.53, l.55 ; AA 07 l.25 ; AA 10 l.105, l.114 ; MDG 13 l.656 ; MDG 12 l.234.
+    // LDB 13 l.161, l.183 ; LDB 18 l.53, l.55 ; AA 07 l.25 ; AA 10 l.105, l.114 ; MDG 13 l.654 ; MDG 12 l.234.
     if (relance) res.location = lieu;
     res.woundsLost = blessures;
     const { lancerDuTableau, infligees } = encaisserLeCoup({
@@ -448,9 +448,9 @@ function appliquerLaTouche(
   log.push(...evLines(encaisserLAire(get, set, passe, attacker, target, weapon, { ...res, damage: degatsDuTir }, { ciblesPayees, firedAmmo }), 'tir', attacker.id, target.id));
   if (res.hit && res.woundsLost) checkFocusInterruption(get, set, target); // LDB 46 l.144
   // Une arme à Salve encore chargée laisse l’Action au tireur. AA 10 l.262
-  const salvoContinues = tireSesMunitions(attacker) && weapon.type === 'distance' && qualiteACapacite(weapon, 'salvo', cat) !== undefined && (loadRegister(attacker, weapon).chambered ?? 0) > 0
+  const salvoContinues = weapon.type === 'distance' && qualiteACapacite(weapon, 'salvo', cat) !== undefined && (loadRegister(attacker, weapon).chambered ?? 0) > 0
     && !refusDeLaPiece(battle?.combatants ?? [], weapon.uid, cat);
-  signalerLeCoup(get, set, { attacker, target, opposant, weapon, res, passe, vulnerable, battle, issues, maladroit, objetDuCoup, firedAmmo, log });
+  signalerLeCoup(get, set, { attacker, target, opposant, weapon, res, suite, vulnerable, battle, issues, maladroit, objetDuCoup, firedAmmo, log });
   log.push(...drainPendingLog(get, set));
   suspendreSesEtapes();
   journaliserLeCoup(get, set, battle, log, !salvoContinues);

@@ -106,7 +106,10 @@ describe('Malédiction de douleur paralysante (LDB 49 l.36-50)', () => {
       if (e.target == null) return undefined;
       jets.push(e.actorId);
       return jets.length === 1 ? deFocalisation : deResistance;
-    }, (e) => (e.options?.some((o) => o.key === 'tete') ? 'tete' : undefined));
+    }, (e) => {
+      if (e.options?.some((o) => o.key === 'tete')) expect(e.options.some((o) => o.key === 'bras-gauche')).toBe(false);
+      return e.options?.some((o) => o.key === 'tete') ? 'tete' : undefined;
+    });
     return { jets, etats: [stacks(lu(b, 'e'), 'sonne') > 0, stacks(lu(b, 'e'), 'inconscient') > 0], surLui: stacks(lu(b, 'mage'), 'sonne') };
   };
   it('le lanceur teste sa Focalisation, puis la cible subit la nouvelle Localisation, Test de Résistance compris', () => {
@@ -173,7 +176,7 @@ describe('Distorsion temporelle (VDM 04 l.349)', () => {
   });
 });
 
-describe('Vitesse de Lykos (VDM 09 l.501)', () => {
+describe('Vitesse de Lykos (VDM 09 l.500)', () => {
   const tue = (enCombat = true, cause: object = { genre: 'effet' }) => {
     const b = ouvrir('4e', [pion('e1', 'ennemi', 9), mage(), pion('ami', 'heros', 1), loin()], enCombat);
     lancer(b, 'vitesse-de-lykos');

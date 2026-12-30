@@ -74,7 +74,7 @@ export function traitOctroye(op: OpDe<'grantPsychTrait'>): Pick<PsychTrait, 'typ
 export interface TraitPsyAuChoix { key: string; label: PlayerText; octroi: OpDe<'grantPsychTrait'> }
 
 /** Les Traits qu'offre au choix l'octroi `op`, hors ceux des `portes` et ceux que l'édition n'offre pas : chacun garde ses durées, et la personne
- *  qu'il vise quand il en vise une. LDB 40 l.83 ; TOS 28 l.133-136 */
+ *  qu'il vise quand il en vise une. LDB 40 l.80 ; TOS 28 l.133-136 */
 export function traitsPsyAuChoix(op: OpDe<'grantPsychTrait'>, portes: readonly Pick<PsychTrait, 'type' | 'cible'>[] | undefined, cat: Catalogue): TraitPsyAuChoix[] {
   const { auChoix, target: personne, envers, ...reste } = op;
   const deja = new Set((portes ?? []).map((p) => identiteDeCiblage(p.type, p.cible)));
@@ -91,7 +91,7 @@ export function traitsPsyAuChoix(op: OpDe<'grantPsychTrait'>, portes: readonly P
 export const traitsPsyProjetes = (passifs: readonly PassiveMod[] | undefined): PsychTrait[] =>
   (passifs ?? []).flatMap(({ op, de }) => (op.op === 'grantPsychTrait' && op.envers === 'porteur' && de !== undefined ? [{ type: traitOctroye(op).type, cible: ciblePsy.individu(de) }] : []));
 
-/** VDM 10 l.327 */
+/** VDM 10 l.326 */
 export function libelleDuTraitOctroye(op: OpDe<'grantPsychTrait'>, cat: Catalogue = catalogueDuProcessus()): PlayerText {
   const { type, cible } = traitOctroye(op);
   const vise = op.groupeAdverse ? 'groupeAdverse' : op.envers;

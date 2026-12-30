@@ -18,18 +18,18 @@ Mousse est également un rôle par défaut pour les Personnages occupant d'autre
 
 Le MJ peut décider que l'un des rôles est essentiel pour le Test au point qu'il compte double. Tout DR, ou DR négatif, qu'il génère est alors doublé. Les rôles essentiels pertinents sont indiqués en italique pour chaque exemple de Test d'équipage.
 
-|                            | EXEMPLES DE RÔLES          |                                                                                                                                                                                                                                                                                                                      |  |  |  |
-|----------------------------|----------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--|--|--|
-| Rôle<br>Test de Compétence |                            | Tâches                                                                                                                                                                                                                                                                                                               |  |  |  |
-| Capitaine                  | Commandement               | Le Capitaine évalue la situation, obtient des informations auprès de certains membres de l'équipage,<br>décide des actions à entreprendre et transmet ses ordres à l'équipage.                                                                                                                                       |  |  |  |
-| Timonier                   | Voile                      | Le Timonier met à profit toute son expérience et sa connaissance des éléments pour piloter le navire.                                                                                                                                                                                                                |  |  |  |
-| Vigie                      | Perception                 | Le rôle de la Vigie peut être crucial quand le danger est proche. Elle peut parcourir le pont ou rester<br>à la proue, ou, sur les grands navires, grimper jusqu'à la position précaire du nid-de-pie.                                                                                                               |  |  |  |
-| Mousse                     | Voile ou Ramer             | Les Mousses accomplissent tous les travaux manuels à bord. Malgré leur rang très bas dans la<br>hiérarchie, leur travail demande beaucoup de compétences et est vital pour que le vaisseau soit bien géré.                                                                                                           |  |  |  |
-| Navigateur                 | Orientation                | Tous les Tests d'équipage impliquant de trouver un itinéraire nécessitent un Navigateur.                                                                                                                                                                                                                             |  |  |  |
-| Artilleur                  | Projectiles (Poudre noire) | L'Artilleur supervise les armes du navire et intervient dans tous les Tests de combat.                                                                                                                                                                                                                               |  |  |  |
-| Cuisinier                  | Métier (Cuisinier)         | Un rôle trop souvent sous-estimé, car rien ne sape le moral de l'équipage plus rapidement qu'une<br>mauvaise nourriture.                                                                                                                                                                                             |  |  |  |
-| Chirurgien                 | Guérison                   | Le Chirurgien est essentiel pour la santé de l'équipage après les combats ou quand la maladie fait rage à bord.                                                                                                                                                                                                      |  |  |  |
-| Chansonnier                | Divertissement (Chant)     | En plus d'utiliser la Compétence Divertissement (Chant) pour contribuer à un Test d'équipage d'une<br>manière similaire à celle du reste de l'équipage, le Chansonnier peut employer la chanson de marin<br>« Naviguons tous ensemble, ho hisse, ho hisse… » pour donner des bonus aux Tests du reste de l'équipage. |  |  |  |
+|                            | EXEMPLES DE RÔLES          |                                                                                                                                                                                                                                                                                                                      |
+|----------------------------|----------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Rôle<br>Test de Compétence |                            | Tâches                                                                                                                                                                                                                                                                                                               |
+| Capitaine                  | Commandement               | Le Capitaine évalue la situation, obtient des informations auprès de certains membres de l'équipage,<br>décide des actions à entreprendre et transmet ses ordres à l'équipage.                                                                                                                                       |
+| Timonier                   | Voile                      | Le Timonier met à profit toute son expérience et sa connaissance des éléments pour piloter le navire.                                                                                                                                                                                                                |
+| Vigie                      | Perception                 | Le rôle de la Vigie peut être crucial quand le danger est proche. Elle peut parcourir le pont ou rester<br>à la proue, ou, sur les grands navires, grimper jusqu'à la position précaire du nid-de-pie.                                                                                                               |
+| Mousse                     | Voile ou Ramer             | Les Mousses accomplissent tous les travaux manuels à bord. Malgré leur rang très bas dans la<br>hiérarchie, leur travail demande beaucoup de compétences et est vital pour que le vaisseau soit bien géré.                                                                                                           |
+| Navigateur                 | Orientation                | Tous les Tests d'équipage impliquant de trouver un itinéraire nécessitent un Navigateur.                                                                                                                                                                                                                             |
+| Artilleur                  | Projectiles (Poudre noire) | L'Artilleur supervise les armes du navire et intervient dans tous les Tests de combat.                                                                                                                                                                                                                               |
+| Cuisinier                  | Métier (Cuisinier)         | Un rôle trop souvent sous-estimé, car rien ne sape le moral de l'équipage plus rapidement qu'une<br>mauvaise nourriture.                                                                                                                                                                                             |
+| Chirurgien                 | Guérison                   | Le Chirurgien est essentiel pour la santé de l'équipage après les combats ou quand la maladie fait rage à bord.                                                                                                                                                                                                      |
+| Chansonnier                | Divertissement (Chant)     | En plus d'utiliser la Compétence Divertissement (Chant) pour contribuer à un Test d'équipage d'une<br>manière similaire à celle du reste de l'équipage, le Chansonnier peut employer la chanson de marin<br>« Naviguons tous ensemble, ho hisse, ho hisse… » pour donner des bonus aux Tests du reste de l'équipage. |
 
 <span id="page-125-0" data-folio="122"></span>
 ### **Qui effectue un Test d'équipage ?**
@@ -181,25 +181,25 @@ Par ailleurs, le tableau qui suit est calibré sur les coutumes et les attentes 
 Le prochain tableau résume les effets que le Moral d'un navire a sur les Tests de Compétence de l'équipage et sur la difficulté à le motiver avec des Tests de Commandement.
 
 <span id="page-128-0" data-folio="125"></span>
-| EFFETS DU MORAL |                                                              |  |  |  |  |  |  |  |
-|-----------------|--------------------------------------------------------------|--|--|--|--|--|--|--|
-| Moral           | Effet                                                        |  |  |  |  |  |  |  |
-|                 | Mené de main de maître ! Les Tests de Commandement           |  |  |  |  |  |  |  |
-| 101 ou plus     | effectués par le capitaine bénéficient de +2 DR. Tous les    |  |  |  |  |  |  |  |
-|                 | Tests d'équipage bénéficient de +1 DR.                       |  |  |  |  |  |  |  |
-|                 | Un excellent équipage. Les Tests de Commandement             |  |  |  |  |  |  |  |
-| 76 à 100        | effectués par le capitaine bénéficient de +1 DR.             |  |  |  |  |  |  |  |
-|                 | Un équipage satisfait. Si l'équipage reçoit la permission de |  |  |  |  |  |  |  |
-|                 | faire relâche à terre, lancez 1d100 pour chaque membre       |  |  |  |  |  |  |  |
-| 51 à 75         | d'équipage. Sur un résultat de 04 ou moins, ce membre ne     |  |  |  |  |  |  |  |
-|                 | revient pas sur le bateau.                                   |  |  |  |  |  |  |  |
-|                 | Des canailles que je ne parviens pas à mater. Les Tests de   |  |  |  |  |  |  |  |
-|                 | Commandement effectués par le capitaine subissent –1 DR.     |  |  |  |  |  |  |  |
-|                 | Tous les Tests d'équipage subissent –1 DR.                   |  |  |  |  |  |  |  |
-| 50 ou moins     |                                                              |  |  |  |  |  |  |  |
-|                 | Si l'équipage reçoit la permission de faire relâche à terre, |  |  |  |  |  |  |  |
-|                 | lancez 1d100 pour chaque membre d'équipage. Sur un résultat  |  |  |  |  |  |  |  |
-|                 | de 16 ou moins, ce membre ne revient pas sur le bateau.      |  |  |  |  |  |  |  |
+| EFFETS DU MORAL |                                                              |
+|-----------------|--------------------------------------------------------------|
+| Moral           | Effet                                                        |
+|                 | Mené de main de maître ! Les Tests de Commandement           |
+| 101 ou plus     | effectués par le capitaine bénéficient de +2 DR. Tous les    |
+|                 | Tests d'équipage bénéficient de +1 DR.                       |
+|                 | Un excellent équipage. Les Tests de Commandement             |
+| 76 à 100        | effectués par le capitaine bénéficient de +1 DR.             |
+|                 | Un équipage satisfait. Si l'équipage reçoit la permission de |
+|                 | faire relâche à terre, lancez 1d100 pour chaque membre       |
+| 51 à 75         | d'équipage. Sur un résultat de 04 ou moins, ce membre ne     |
+|                 | revient pas sur le bateau.                                   |
+|                 | Des canailles que je ne parviens pas à mater. Les Tests de   |
+|                 | Commandement effectués par le capitaine subissent –1 DR.     |
+|                 | Tous les Tests d'équipage subissent –1 DR.                   |
+| 50 ou moins     |                                                              |
+|                 | Si l'équipage reçoit la permission de faire relâche à terre, |
+|                 | lancez 1d100 pour chaque membre d'équipage. Sur un résultat  |
+|                 | de 16 ou moins, ce membre ne revient pas sur le bateau.      |
 
 # **MALADIES**
 
@@ -242,17 +242,17 @@ Il est essentiel de planifier minutieusement un long voyage sur mer pour qu'il r
 L'eau douce est généralement stockée dans de grands tonneaux et distribuée avec précaution. Un bon capitaine sait qu'il doit s'assurer que le navire transporte davantage d'eau que nécessaire, surtout pour les voyages sur des mers inconnues. Lors d'une telle expédition, le capitaine doit saisir la moindre occasion de renflouer ses réserves. Un tonneau contient 145 litres d'eau. Un membre d'équipage boit 2 à 3 litres d'eau par jour.
 
 <span id="page-129-0" data-folio="126"></span>
-| PROVISIONS                                       |              |     |               |  |  |  |  |  |
-|--------------------------------------------------|--------------|-----|---------------|--|--|--|--|--|
-| Objet                                            | Coût         | Enc | Disponibilité |  |  |  |  |  |
-| Tonneau d'eau douce                              | 8/6          | 9   | Commune       |  |  |  |  |  |
-| Tonneau de petite bière                          | 11/–         | 9   | Commune       |  |  |  |  |  |
-| Ration de biscuits de mer pour<br>un jour        | 1/–          | 0   | Commune       |  |  |  |  |  |
-| Ration de nourriture préservée<br>pour un jour   | 2/–          | 0   | Commune       |  |  |  |  |  |
-| Ration de soupe de chou<br>fermenté pour un jour | 3/–          | 0   | Limitée       |  |  |  |  |  |
-| Boussole                                         | 10/–         | 0   | Limitée       |  |  |  |  |  |
-| Peau de phoque                                   | 1 CO<br>10/– | 1   | Limitée       |  |  |  |  |  |
-| Pièces détachées de navire                       | 10/–         | 1   | Commune       |  |  |  |  |  |
+| PROVISIONS                                       |              |     |               |
+|--------------------------------------------------|--------------|-----|---------------|
+| Objet                                            | Coût         | Enc | Disponibilité |
+| Tonneau d'eau douce                              | 8/6          | 9   | Commune       |
+| Tonneau de petite bière                          | 11/–         | 9   | Commune       |
+| Ration de biscuits de mer pour<br>un jour        | 1/–          | 0   | Commune       |
+| Ration de nourriture préservée<br>pour un jour   | 2/–          | 0   | Commune       |
+| Ration de soupe de chou<br>fermenté pour un jour | 3/–          | 0   | Limitée       |
+| Boussole                                         | 10/–         | 0   | Limitée       |
+| Peau de phoque                                   | 1 CO<br>10/– | 1   | Limitée       |
+| Pièces détachées de navire                       | 10/–         | 1   | Commune       |
 
 #### **Tonneau de petite bière**
 
@@ -292,14 +292,14 @@ En plus de sa paie ordinaire, l'équipage d'un bateau s'attend à recevoir des p
 
 #### EXEMPLES DE MERCENAIRES
 
-| Mercenaire                | Coût<br>quotidien | Coût<br>hebdomadaire | Notes                                     |  |  |  |
-|---------------------------|-------------------|----------------------|-------------------------------------------|--|--|--|
-| Mousse                    | 3/–               | 1 CO 4/–             | S'attend à recevoir des<br>parts de prise |  |  |  |
-| Marin                     | 9/–               | 3 CO 12/–            | S'attend à recevoir des<br>parts de prise |  |  |  |
-| Nautonier                 | 3/–               | 1 CO 4/–             | –                                         |  |  |  |
-| Officier                  | 15/–              | 5 CO                 | –                                         |  |  |  |
-| Mercenaire<br>expérimenté | 9/–               | 3 CO 12/–            | S'attend à recevoir des<br>parts de prise |  |  |  |
-| Médecin de bord           | 15/–              | 5 CO                 | –                                         |  |  |  |
+| Mercenaire                | Coût<br>quotidien | Coût<br>hebdomadaire | Notes                                     |
+|---------------------------|-------------------|----------------------|-------------------------------------------|
+| Mousse                    | 3/–               | 1 CO 4/–             | S'attend à recevoir des<br>parts de prise |
+| Marin                     | 9/–               | 3 CO 12/–            | S'attend à recevoir des<br>parts de prise |
+| Nautonier                 | 3/–               | 1 CO 4/–             | –                                         |
+| Officier                  | 15/–              | 5 CO                 | –                                         |
+| Mercenaire<br>expérimenté | 9/–               | 3 CO 12/–            | S'attend à recevoir des<br>parts de prise |
+| Médecin de bord           | 15/–              | 5 CO                 | –                                         |
 
 <span id="page-130-0" data-folio="127"></span>
 |                                                   | MOUSSE – ARGENT 1 |    |    |    |    |    |    |    |    |    |    |
@@ -313,10 +313,10 @@ En plus de sa paie ordinaire, l'équipage d'un bateau s'attend à recevoir des p
 
 **Traits :** Arme (Dague) +5 **Possessions :** besace contenant une flasque de liqueur, bourse, brosse à reluire, cape, dague, seau, serpillière, vêtement
 
-|   | MARIN – ARGENT 3 |    |    |    |    |    |            |    |        |    |    |  |
-|---|------------------|----|----|----|----|----|------------|----|--------|----|----|--|
-| M | CC CT            |    | F  | E  | I  |    | Ag Dex Int |    | FM Soc |    | B  |  |
-| 4 | 31               | 31 | 36 | 31 | 36 | 41 | 41         | 31 | 41     | 36 | 13 |  |
+|   | MARIN – ARGENT 3 |    |    |    |    |    |            |    |        |    |    |
+|---|------------------|----|----|----|----|----|------------|----|--------|----|----|
+| M | CC CT            |    | F  | E  | I  |    | Ag Dex Int |    | FM Soc |    | B  |
+| 4 | 31               | 31 | 36 | 31 | 36 | 41 | 41         | 31 | 41     | 36 | 13 |
 
 **Compétences :** Corps à corps (Bagarre 41, Base 41), Escalade 46, Esquive 46, Langue (Wastelander) 36, Musicien (Flûtiau) 51, Natation 46, Pari 41, Ragot 41, Ramer 46, Résistance 36, Résistance à l'alcool 41, Savoir (Pays étrangers) 41, Voile 51
 

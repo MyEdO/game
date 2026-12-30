@@ -92,7 +92,7 @@ export type Chiffrage = { ok: true; cout: number } | { ok: false; raison: Raison
  *  l'espèce (`interditALEspece`) ou que le héros ne peut apprendre (`incompatibiliteDe`), hors carrière d'un secret du métier
  *  (`secretFerme`), sans aucune de ses Carrières préalables (`carrieresPrealablesManquantes`), ou au plafond de la Focalisation qui réunit des Vents (`plafondDeFocalisation`), l'Augmentation est
  *  refusée ; le prix fixe d'un Talent (`prixFixeDUneAugmentation`) vaut partout.
- *  LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 ; LDB 77 l.109 ; CRB 021 l.382, l.394 ; HEPG 38 l.9 ; VDM 03 l.600-611 */
+ *  LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 ; LDB 77 l.109 ; CRB 021 l.382, l.394 ; HEPG 38 l.9 ; VDM 03 l.598-609 */
 export function coutDeLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCareer = true, discount = 0, cat: Catalogue = catalogueDuProcessus()): Chiffrage {
   if (cible.kind === 'caracteristique' && caracteristiqueInexistante(hero, cible.char, cat)) return { ok: false, raison: { motif: 'caracteristiqueInexistante' } };
   if (cible.kind === 'competence' && interditALEspece(hero, 'skill', cible.competence, cat)) return { ok: false, raison: { motif: 'interditALEspece' } };
@@ -155,7 +155,7 @@ export function talentSlotsAchetables(hero: Combatant, levels: readonly Emplacem
 export type AdvanceResult = { ok: true; cost: number } | { ok: false; cost: number; reason: RaisonDuRefus };
 
 /** Paie et applique UNE Augmentation de `cible` si elle est chiffrée et les PX suffisent : `pas` points ajoutés à la
- *  valeur et au compteur, case cochée en carrière. Mute le héros. LDB 07 l.47, l.80 ; CRB 045 l.15, l.27, l.54 */
+ *  valeur et au compteur, case cochée en carrière. N'écrit que des champs de `hero`, jamais dans leur valeur. LDB 07 l.47, l.80 ; CRB 045 l.15, l.27, l.54 */
 function acheterLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCareer: boolean, discount: number, ajouter: (pas: number) => void, cat: Catalogue): AdvanceResult {
   const c = coutDeLAugmentation(hero, cible, inCareer, discount, cat);
   if (!c.ok) return { ok: false, cost: 0, reason: c.raison };
@@ -167,11 +167,11 @@ function acheterLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCare
   return { ok: true, cost };
 }
 
-/** Achète UNE Augmentation de Caractéristique. Mute le héros. */
+/** Achète UNE Augmentation de Caractéristique (`acheterLAugmentation`). */
 export function buyCharAdvance(hero: Combatant, char: CharKey, inCareer = true, cat: Catalogue = catalogueDuProcessus()): AdvanceResult {
   return acheterLAugmentation(hero, { kind: 'caracteristique', char }, inCareer, 0, (pas) => {
     hero.charAdvances = { ...(hero.charAdvances ?? {}), [char]: (hero.charAdvances?.[char] ?? 0) + pas };
-    hero.characteristics[char] += pas;
+    hero.characteristics = { ...hero.characteristics, [char]: hero.characteristics[char] + pas };
   }, cat);
 }
 
@@ -180,7 +180,7 @@ export function buySkillAdvance(hero: Combatant, ref: RefDesignee, inCareer = tr
   const skill = hero.skills.find((s) => s.id === ref.id && memeSpecialisation(s.spec, ref.spec));
   if (!skill) return { ok: false, cost: 0, reason: { motif: 'unknownSkill' } };
   return acheterLAugmentation(hero, { kind: 'competence', competence: ref }, inCareer, discount, (pas) => {
-    skill.advances += pas;
+    hero.skills = hero.skills.map((s) => (s === skill ? { ...s, advances: s.advances + pas } : s));
   }, cat);
 }
 
@@ -440,7 +440,7 @@ export function secretFerme(hero: Combatant, quoi: 'skill' | 'talent', id: strin
 }
 
 /** Les Carrières préalables de la Compétence `id` (`carrieresPrealables`), quand `hero` n'en a jamais porté une seule (`carrieresAtteintes`),
- *  ni une Carrière prise à sa place (`aLaPlaceDe`) ; `null` sinon. VDM 03 l.600-611 */
+ *  ni une Carrière prise à sa place (`aLaPlaceDe`) ; `null` sinon. VDM 03 l.598-609 */
 function carrieresPrealablesManquantes(hero: Combatant, id: string, cat: Catalogue): readonly string[] | null {
   const prealables = entreeDe('skills', id, cat)?.carrieresPrealables;
   if (!prealables) return null;

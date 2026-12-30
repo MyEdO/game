@@ -3,8 +3,8 @@ import { z } from 'zod';
 import type { DiceSpec } from '../../../../engine/dice';
 import { enumNomme } from './enums';
 
-/** `DiceSpec` (`src/engine/dice.ts`) — jet `{n, sides, fois?, plus?}`, partagé par `Formula.dice` et `details`. */
-export const diceSpecSchema = nommerChamps(z.strictObject({ n: z.number(), sides: z.number(), fois: z.number().positive().optional(), plus: z.number().optional() }), { n: { label: "nombre" }, sides: { label: "faces" }, fois: { label: "multiplicateur" }, plus: { label: "ajout" } });
+/** `DiceSpec` (`src/engine/dice.ts`) — jet `{n, sides, fois?, plus?, minimum?}`, partagé par `Formula.dice` et `details`. */
+export const diceSpecSchema = nommerChamps(z.strictObject({ n: z.number(), sides: z.number(), fois: z.number().positive().optional(), plus: z.number().optional(), minimum: z.number().int().optional(), relanceAuMax: z.literal(true).optional() }).refine((d) => !d.relanceAuMax || (d.n === 1 && d.sides > 1), { path: ['relanceAuMax'], message: 'Un dé seul se relance.' }), { n: { label: "nombre" }, sides: { label: "faces" }, fois: { label: "multiplicateur" }, plus: { label: "ajout" }, minimum: { label: 'plancher du total' }, relanceAuMax: { label: 'un autre s’ajoute sur la plus haute face' } });
 
 /** Ce qu'une perte de Caractéristique regagne, sans jamais dépasser la perte : par jour de repos complet, et au soin d'une Blessure
  *  critique (op `cureCriticalWound`). LRCC 23 l.303 */
@@ -33,7 +33,7 @@ export const deDeTirageSchema = nommerChamps(
 
 /**
  * TIRAGE — une valeur authorée TIRÉE au dé (`Tirage`, `src/engine/dice.ts`, lue par `tirer`) : prix du
- * Vin maritime (MDG 15 l.429), Blessures d'une avarie, jours d'un événement de mer… Le dé est le
+ * Vin maritime (MDG 15 l.428), Blessures d'une avarie, jours d'un événement de mer… Le dé est le
  * `DiceSpec` unique du projet, jamais une expression en chaîne (`EXPRESSION_DE_DE`). #1652
  */
 export const tirageSchema = nommerChamps(z.strictObject({ dice: diceSpecSchema }), { dice: { label: "dés" } });

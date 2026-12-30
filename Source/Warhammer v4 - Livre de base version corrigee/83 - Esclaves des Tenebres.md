@@ -37,9 +37,9 @@ Les gors, les hommes-bêtes les plus courants, hantent presque chaque forêt du 
 
 Les minotaures semblables à des taureaux, énormes et massifs, dominent même les plus grands bestigors. Les hordes possédant un grand contingent de minotaures se considèrent comme particulièrement bénies par les Dieux Sombres. Les hommes-bêtes se rassemblent autour des minotaures car leur présence imposante insuffle du courage même aux plus petits d'entre eux.
 
-| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| 6 | 45 | 25 | 44 | 45 | 20 | 35 | 25  | 20  | 30 | 15  | 30 |  |
+| M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 6 | 45 | 25 | 44 | 45 | 20 | 35 | 25  | 20  | 30 | 15  | 30 |
 
 **Traits :** Affamé, Arme +9, Cornes +9, Taille (Grande), Vision nocturne **Facultatif :** Arboricole, Belliqueux, Corruption (Mineure), Infecté, Maladie (Vérole du Tanneur), Mutation, Parasité, Rage
 

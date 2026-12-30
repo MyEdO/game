@@ -2,7 +2,7 @@
  * Tout coup reçu passe par les défenses de sa victime : la manœuvre, la touche sans jet propre, l'aire d'un tir, le coup
  * qui atteint l'équipage d'une coque. LDB 85 l.98, l.170, l.278, l.318-320 ; LDB 47 l.24, l.410, l.509 ; LDB 62 l.254 ;
  * LDB 48 l.302 ; LDB 14 l.159 ; LDB 62 l.76 ; AA 08 l.93 ; ADE II 04 l.479 ; CRB 025 l.25 ; CRB 070 l.71 ;
- * CRB 086 l.212 ; MDG 13 l.584 ; #3263
+ * CRB 086 l.212 ; MDG 13 l.582 ; #3263
  */
 import { issueDeMarge } from '../engine/issueDeTest';
 import { describe, expect, it } from 'vitest';
@@ -173,7 +173,7 @@ describe('la manœuvre : la victime sauve avant tout effet (LDB 85 l.98, l.278, 
     const b = souffleLumineux(corps('v', 8, { fate: 1 }), CAT_5E);
     expect(b.getState().pendingFateSave, 'aucune fenêtre à l’Incantation').toBeNull();
     soufflerJusquAuBout(b, 99);
-    expect(b.getState().pendingFateSave).toMatchObject({ heroId: 'v', suite: { mode: 'manoeuvre' } });
+    expect(b.getState().pendingFateSave).toMatchObject({ heroId: 'v', touche: { mode: 'manoeuvre' } });
     b.getState().fenetreChoisir('destin', 'issue', issue);
     expect(b.getState().pendingFateSave).toBeNull();
     expect(aveugles(b)[0]).toBe(atteint);
@@ -251,7 +251,7 @@ describe('la touche sans jet propre passe par les modificateurs de touche (LDB 6
 
   it('au cœur 5e, le Destin s’offre avant les Dégâts et les nie (CRB 025 l.25)', () => {
     const b = exploser({ fate: 1 }, {}, DESTIN_5E);
-    expect(b.getState().pendingFateSave).toMatchObject({ heroId: 'v', source: 'avantLesDegats', suite: { mode: 'sansJet' } });
+    expect(b.getState().pendingFateSave).toMatchObject({ heroId: 'v', source: 'avantLesDegats', touche: { mode: 'sansJet' } });
     b.getState().fenetreChoisir('destin', 'issue', 'eviter');
     expect([perdues(b, 'v'), etats(b, 'v'), relu(b, 'v').fate, b.getState().pendingFateSave]).toEqual([0, [], 0, null]);
   });
@@ -566,7 +566,7 @@ describe('l’arme retournée contre son porteur (LDB 14 l.29-34)', () => {
   });
 });
 
-describe('le marin atteint à travers la coque a sa propre sauvegarde (MDG 13 l.584 ; LDB 85 l.98)', () => {
+describe('le marin atteint à travers la coque a sa propre sauvegarde (MDG 13 l.582 ; LDB 85 l.98)', () => {
   const jet = { label: 'CC', base: 60, modifier: 0, target: 60, roll: 43, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const };
   const DEJA = { sauvegarde: { sauve: true } } as unknown as Pick<AttackResult, 'sauvegarde'>;
   const coups: Record<string, (att: Combatant, nav: Combatant) => CoupDeTouche> = {

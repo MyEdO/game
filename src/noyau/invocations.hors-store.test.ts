@@ -1,6 +1,6 @@
 /** Les créatures qu'un Sort invoque : profil tiré du lanceur, nombre et Indice par DR plafonnés, arrivée dans la zone visée ou
  *  sur la cible qu'elles empoignent, issues de leur prise, capacités qui les mettent hors d'atteinte. LDB 50 l.94, l.106 ;
- *  LDB 85 l.134 ; VDM 04 l.481-483 ; VDM 08 l.374, l.447 ; VDM 09 l.434 ; VDM 10 l.314, l.398 ; VDM 11 l.504-512 */
+ *  LDB 85 l.134 ; VDM 04 l.481-483 ; VDM 08 l.374, l.447 ; VDM 09 l.433 ; VDM 10 l.313, l.397 ; VDM 11 l.504-512 */
 import { chebyshev } from '../engine/grid';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
@@ -119,7 +119,7 @@ const invoquer = (op: Partial<OpDInvocation>, opts: SummonOpts = {}): Combatant[
 };
 const incantation = (sl = 0): CastResult => ({ cast: true, roll: 44, target: 60, sl: drFixe(sl), isCritical: false, isFumble: false });
 
-describe('le profil que la créature tient du lanceur (VDM 04 l.481 ; VDM 08 l.447 ; VDM 10 l.314)', () => {
+describe('le profil que la créature tient du lanceur (VDM 04 l.481 ; VDM 08 l.447 ; VDM 10 l.313)', () => {
   it('sa Capacité de Combat est la Force Mentale du lanceur, sa Force celle que l’op chiffre, le reste celui du bestiaire', () => {
     const [c] = invoquer({ characteristics: { 'capacite-de-combat': { charOf: 'force-mentale' }, force: 50 } });
     expect([effectiveChar(c, 'capacite-de-combat', CAT), effectiveChar(c, 'force', CAT), effectiveChar(c, 'agilite', CAT)]).toEqual([47, 50, 30]);
@@ -152,7 +152,7 @@ describe('le nombre et l’Indice par DR', () => {
     expect(valeur({ ...OP, count: 1, countParDR: doublee })).toBeGreaterThan(valeur({ ...OP, count: 1, countParDR: { every: 1, amount: 1 } }));
   });
 
-  it('l’ajout s’arrête à son plafond (VDM 10 l.398)', () => {
+  it('l’ajout s’arrête à son plafond (VDM 10 l.397)', () => {
     expect(invoquer({ countParDR: { every: 1, amount: 1, max: 5 } }, { issue: issueDeMarge(9) })).toHaveLength(6);
   });
 
@@ -457,7 +457,7 @@ describe('l’invocation de la scène au combat et retour (LDB 46 l.93, l.160)',
   });
 });
 
-describe('les capacités de la créature (VDM 09 l.434)', () => {
+describe('les capacités de la créature (VDM 09 l.433)', () => {
   it('l’inattaquable l’est par son Trait ou par le temps suspendu, par rien d’autre', () => {
     const c = combattantDeTest({ id: 'c', kind: 'ennemi' });
     expect(inattaquable(c, CAT)).toBe(false);
@@ -498,7 +498,7 @@ describe('les capacités de la créature (VDM 09 l.434)', () => {
   });
 });
 
-describe('une même lecture de l’adversaire qu’on peut prendre pour cible (VDM 09 l.434)', () => {
+describe('une même lecture de l’adversaire qu’on peut prendre pour cible (VDM 09 l.433)', () => {
   it('le tir préventif refuse l’inattaquable comme les autres gestes', () => {
     const arc: Weapon = { type: 'distance', uid: 'arc', label: 'Arc', damage: { plusBF: false, flat: 8 }, range: 30, qualities: [], loaded: true };
     Object.assign(lu('lanceur'), { weapons: [arc], talents: [{ talentId: 'tir-rapide', times: 1 }] });
@@ -537,7 +537,7 @@ describe('deux Sorts qui modifient en DR un même Test ne se cumulent pas (LDB 4
         idNeuf: g().forgerUnId, auteurId: null, label: id, source: { kind: 'sort', id }, sourceSpellId: id, defaultDurationRounds: 3, catalogue: CAT,
       });
     banc.setState(touchActors(g()));
-    expect(drDesEffets(lu('lanceur'), { skill: 'calme' }, CAT).map((l) => l.dr).sort((x, y) => x - y)).toEqual([-3, 2]);
+    expect(drDesEffets(lu('lanceur'), { skill: { id: 'calme' } }, CAT).map((l) => l.dr).sort((x, y) => x - y)).toEqual([-3, 2]);
   });
 });
 

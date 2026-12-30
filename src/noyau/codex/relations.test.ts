@@ -9,6 +9,7 @@ import { lignesDeTest } from '../../data/carriereDeTest.testkit';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { bibliothequeDe, collectionDuCatalogue, entreeDuCoeurDe } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { estSpecialisable } from '../../data/schemas/catalogue/ids';
 import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { file as fichierDesCaracteristiques } from '../../data/schemas/defs/personnages/characteristics';
 import { file as fichierDesEtats } from '../../data/schemas/defs/combat/etats';
@@ -59,6 +60,13 @@ describe('relations — graphe inverse id-based', () => {
     expect(donneurs(mutation.talent, 'mutations')).toMatchObject({ title: 'Mutations le conférant', referrers: expect.arrayContaining([expect.objectContaining({ id: mutation.id })]) });
   });
 
+  it('talent → Qualités qui le donnent, à tout objet ou selon l’objet (#7491)', () => {
+    const donneuses = (talent: string) => reverseGroups('talents', talent, bibliotheque, cat).find((g) => g.category === 'qualities');
+    expect(donneuses('effrayant')).toMatchObject({ title: 'Qualités le conférant', referrers: expect.arrayContaining([expect.objectContaining({ id: 'funeste' })]) });
+    expect(donneuses('coup-puissant')?.referrers.map((r) => r.id)).toContain('de-colere-implacable');
+    expect(donneuses('chanceux'), 'une Qualité qui l’ôte ne le donne pas').toBeUndefined();
+  });
+
   it('munition → armes qui la tirent (inversion de trapping.munitions) #4360', () => {
     const groups = reverseGroups('trappings', 'grappin-munition', bibliotheque, cat);
     const armes = groups.find((g) => g.category === 'trappings');
@@ -102,7 +110,7 @@ describe('relations — graphe inverse id-based', () => {
   });
   it('niveau alternatif : un référent par carrière, à son rang ; l’onglet Progression le montre après le niveau remplacé', () => {
     const { etude, autre, variante, livre } = lignesDeTest();
-    const skill = collectionDuCatalogue('skills', cat)[0].id;
+    const skill = collectionDuCatalogue('skills', cat).find((s) => !estSpecialisable('skill', s.id, cat))!.id;
     const niveaux = livre['careerLevels.json'].map((n) => (n.id === variante ? { ...n, skills: [{ id: skill }] } : n));
     const avec = catalogueAvec({ ...livre, 'careerLevels.json': niveaux });
     const biblio = bibliothequeDe(avec);

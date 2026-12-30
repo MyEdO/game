@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import { metalOuGemmeSchema } from '../data/schemas/grammaire/valeurs/armure';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { buySkillAdvance } from '../engine/advancement';
 import { competencesDeCarriere, createHero, libreDEspece } from '../engine/character';
@@ -172,7 +173,7 @@ describe('ce qui ferme la gravure, avant qu’une Activité se dépense', () => 
 });
 
 describe('le Test de gravure', () => {
-  const lignes = (banc: Banc) => activiteOuverte(banc.getState())!.mods!.filter((m) => m.famille === 'circonstance').map((m) => [m.ref?.id, m.value]);
+  const lignes = (banc: Banc) => activiteOuverte(banc.getState())!.mods.filter((m) => m.famille === 'circonstance').map((m) => [m.ref?.id, m.value]);
   const test = (id: string, catalogue: Catalogue = cat, sac: string[] = []) => {
     const arme = objet(id, [], catalogue);
     const banc = intermede([connait(forgeron(A, [arme, ...sac.map((x) => objet(x, [], catalogue))]), DECOUPE)], catalogue);
@@ -223,7 +224,7 @@ describe('un engin possédé se grave là où il est (DPG 33 l.7, l.29-33)', () 
     const { banc, engin } = servant('canon-a-flammes-nain-ade2');
     engager(banc, engin().uid, TIR);
     pratiquer(banc.getState, A, GRAVER);
-    expect(activiteOuverte(banc.getState())!.mods!.flatMap((m) => (m.ref?.id === 'rune-d-ingenierie' ? [m.value] : []))).toEqual([-20]);
+    expect(activiteOuverte(banc.getState())!.mods.flatMap((m) => (m.ref?.id === 'rune-d-ingenierie' ? [m.value] : []))).toEqual([-20]);
   });
 
   it('cédé à un allié, la gravure s’achève sur lui ; perdu, la séance se refuse sans dépenser d’Activité', () => {
@@ -247,7 +248,7 @@ describe('l’Enclume du Destin aide la gravure', () => {
     poser(banc);
     engager(banc, epee.uid, DECOUPE);
     pratiquer(banc.getState, A, GRAVER);
-    return activiteOuverte(banc.getState())!.mods!.filter((m) => m.ref?.id === 'enclume-du-destin').map((m) => m.value);
+    return activiteOuverte(banc.getState())!.mods.filter((m) => m.ref?.id === 'enclume-du-destin').map((m) => m.value);
   };
   const decoree = (id: string, decor: string): Scene => ({ ...emptyScene(id, 6, 4), entities: [{ id: 'decor-1', kind: 'prop', decor: { id: decor }, pos: { x: 1, y: 0 } } as unknown as Scene['entities'][number]] });
   const posee = (banc: Banc) => banc.setState({ scene: decoree('forge', 'enclume-du-destin') });
@@ -284,6 +285,21 @@ describe('ce que l’instance garde', () => {
     engager(banc, epee.uid, RANCUNE, { groupId: 'peau-verte' as Composee['groupId'] });
     seance(banc, 10);
     expect(runes(banc, epee.uid)).toEqual([{ id: RANCUNE, arg: 'peau-verte', rune: { le: banc.getState().gameTime, par: A } }]);
+  });
+
+  it('Découverte demande son métal ou sa gemme, nommé, et le porte (DPG 34 l.289)', () => {
+    const DECOUVERTE = 'rune-de-decouverte';
+    const relique = objet('relique');
+    const banc = intermede([connait(forgeron(A, [relique]), DECOUVERTE)]);
+    composer(banc, relique.uid);
+    banc.actions.fenetreChoisir('interlude', 'ajouterLaQualite', DECOUVERTE, A);
+    const offertes = (reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'groupe', A).valeurs ?? []).map((v) => [v.valeur, v.libelle]);
+    expect(offertes).toEqual(expect.arrayContaining([['or', 'Or'], ['gromril', 'Gromril'], ['diamant', 'Diamant']]));
+    expect(offertes).toHaveLength(metalOuGemmeSchema.options.length);
+    expect(refusDuChoix(banc.getState(), 'interlude', 'pratiquer', true, A)).toEqual({ motif: 'choixAFaire', choix: 'groupe' });
+    engager(banc, relique.uid, DECOUVERTE, { groupId: 'or' as Composee['groupId'] });
+    for (let i = 0; i < 3 && !runes(banc, relique.uid).length; i++) seance(banc, 10);
+    expect(runes(banc, relique.uid)).toEqual([{ id: DECOUVERTE, arg: 'or', rune: { le: banc.getState().gameTime, par: A } }]);
   });
 
   it('la cible choisie s’en va avec la rune retirée qui la demandait : la Rune de Feu gravée ensuite n’en porte pas (DPG 34 l.39, l.53)', () => {

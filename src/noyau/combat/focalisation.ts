@@ -11,7 +11,7 @@ import { politiqueDIncantation } from '../../engine/politiqueDIncantation';
 import { ECHEC_SANS_JET, hydrateTR } from '../../engine/tests';
 import { porteurParId } from '../monde/combatants';
 import { hasActiveFlag } from '../../engine/activeFlags';
-import { incidentAChaqueTir } from '../../engine/oups';
+import { incidentAChaqueTir, testMaladroit } from '../../engine/oups';
 import { issueDeTest } from '../../engine/issueDeTest';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import { opsDuPorteur } from '../../engine/trauma';
@@ -32,7 +32,6 @@ import type { LigneDuCoup } from './critique';
 import { creatureAttackKind } from './gratuites';
 import { opposantDuCoup, battleAreaTargets } from './critique';
 import { echangeDevie } from './coup';
-import { testMaladroit } from './oups';
 
 /** Les événements d'une touche qui porte : l'attaquant touche, son arme ou celle qui pare gagne son Test, le touché réagit, et
  *  la Scène de combat d'une bataille la compte. LDB 85 l.98, l.278 ; LDB 14 l.159 ; DPG 34 l.85 ; LRCC 23 l.245 ; ADE II 08 l.139, l.145 */

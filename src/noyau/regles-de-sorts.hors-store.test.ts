@@ -2,7 +2,7 @@
  * Les clauses de Sorts qui se jouent : la colonne durable de Tempête de flammes, le portail de Déchirer l'Aethyr, le Coup Critique
  * à « 00 » de Malédiction du Destin, la chute de Collet d'Abulla, le profil entier de Transformation de Kadon, les murs d'Appel
  * fissurant et les comportements de Bête indomptée.
- * VDM 10 l.520 ; EDOC 13 l.319-327 ; VDM 07 l.368 ; VDM 04 l.316 ; VDM 11 l.259-277, l.451-467 ; LRCC 23 l.187-197
+ * VDM 10 l.519 ; EDOC 13 l.319-327 ; VDM 07 l.368 ; VDM 04 l.316 ; VDM 11 l.259-277, l.451-467 ; LRCC 23 l.187-197
  */
 import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -10,6 +10,7 @@ import { retirerLEtat, stacks } from '../engine/conditions';
 import { dissipateSpell } from '../engine/dispel';
 import { makeRNG } from '../engine/dice';
 import { effectiveChar } from '../engine/characteristics';
+import { engage } from '../engine/engagement';
 import { chebyshev } from '../engine/grid';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { mainsNuesSiDesarme } from '../engine/items/armesDuPorteur';
@@ -27,7 +28,7 @@ import { applyCriticalToTarget, critSeverityDecl } from './combat/critique';
 import { castCommitZone } from './combat/lancement';
 import { crochetDePoussee } from './combat/poussee';
 import { openRoundEndCascade } from './combat/passageDuTour';
-import { castTargetBlock } from './combat/incantation';
+import { castTargetBlock, refusDIncanter } from './combat/incantation';
 import { checkBattleOver, finalizeBattle } from './combat/finDeCombat';
 import { crochetDuCavalier } from './combat/crochets';
 import { coupEnCours } from './combat/defense';
@@ -400,5 +401,52 @@ describe('Bête indomptée', () => {
     crochetDuCavalier(combat.banc.getState, combat.banc.setState).onCavalier(op, combat.qui('c'), { rng: makeRNG(1), idNeuf: idsDeTest, auteurId: 'l', catalogue: CAT, label: 'Bête indomptée', source: { kind: 'sort', id: 'bete-indomptee' } } as never);
     jeterTout(combat, 99);
     expect([combat.qui('v').mountId, combat.qui('c').riderId]).toEqual([undefined, undefined]);
+  });
+});
+
+describe('disparaître et surgir', () => {
+  /** Les cases où `id` laisse surgir le lanceur, la scène changée par `plus`. */
+  const arrivees = (id: string, plus: (s: Scene) => Partial<Scene> = () => ({})) => {
+    const combat = auCombat({ id: 'c', x: 14 });
+    combat.banc.setState((s) => ({ scene: { ...s.scene!, ...plus(s.scene!) } }));
+    incanter(combat, id);
+    valider(combat.banc);
+    return { combat, a: (x: number) => combat.banc.getState().battle!.reachable.has(`${x},4`) };
+  };
+  const colonne = (s: Scene, x: number, terrain: string): Scene['layers'] => s.layers.map((l) => ({ ...l, tiles: l.tiles.map((t, i) => (i % s.dimensions.w === x ? terrain : t)) })) as never;
+  it.each(['eau-de-la-terre', 'portail-d-ombre'])('%s : le mur debout arrête la terre, pas l’ombre (LDB 48 l.725, l.679)', (id) => {
+    const { a } = arrivees(id, (s) => ({ walls: avecMur(s, 5).walls }));
+    expect([a(4), a(8)]).toEqual([true, id === 'portail-d-ombre']);
+  });
+  it('Eau de la terre ne surgit ni sur la dalle ni ne part du pavé (LDB 48 l.725)', () => {
+    const { a } = arrivees('eau-de-la-terre', (s) => ({ layers: colonne(s, 6, 'dalle') }));
+    expect([a(5), a(6), a(7)]).toEqual([true, false, true]);
+    const combat = auCombat({ id: 'c', x: 14 });
+    const refus = () => refusDIncanter(combat.banc.getState(), combat.qui('l'), sort('eau-de-la-terre') as never)?.motif;
+    expect(refus()).toBeUndefined();
+    combat.banc.setState((s) => ({ scene: { ...s.scene!, layers: colonne(s.scene!, 2, 'pave') } }));
+    expect(refus()).toBe('conditionDeLancement');
+  });
+  it('Portail d’Ombre surprend les Engagés du départ et ceux de l’arrivée, eux seuls (LDB 48 l.679)', () => {
+    const combat = auCombat({ id: 'd', x: 3 }, { id: 'a', x: 10 }, { id: 'n', x: 14 });
+    engage(combat.qui('l'), combat.qui('d'));
+    incanter(combat, 'portail-d-ombre');
+    valider(combat.banc);
+    combat.banc.getState().cliquerLaCase({ x: 9, y: 4 });
+    jeterTout(combat, 50);
+    expect(['d', 'a', 'n'].map((id) => stacks(combat.qui(id), 'surpris'))).toEqual([1, 1, 0]);
+  });
+  it('Eau de la terre surprend à son irruption ceux qu’elle Engage, pas ceux qu’elle quitte (LDB 48 l.725)', () => {
+    const combat = auCombat({ id: 'd', x: 3 }, { id: 'a', x: 10 });
+    engage(combat.qui('l'), combat.qui('d'));
+    incanter(combat, 'eau-de-la-terre');
+    valider(combat.banc);
+    const { getState, setState } = combat.banc;
+    getState().cliquerLaCase({ x: 9, y: 4 });
+    expect(['d', 'a'].map((id) => stacks(combat.qui(id), 'surpris'))).toEqual([0, 0]);
+    setState({ battle: { ...getState().battle!, zones: decayZones(getState().battle!.zones, getState().gameTime).zones } });
+    openRoundEndCascade(getState, setState);
+    jeterTout(combat, 9);
+    expect(['d', 'a'].map((id) => stacks(combat.qui(id), 'surpris'))).toEqual([0, 1]);
   });
 });

@@ -19,11 +19,11 @@ import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { possessionGrantsFromRefs } from '../engine/possessionGrants';
 import { dotationsDeLaClasse, resolveTrappingChoices } from '../engine/trappingChoices';
 import type { Get, Set } from './flowTypes';
-import { betesAttelees, betesDemandees, vehiculesDeRoute } from './attelage';
-import { coquesAQuai, faitsDeCargaison, nomDuNavire } from './carriers';
+import { betesAdmises, betesAttelees, resteSurPlace, vehiculesDeRoute, type VehiculePossede } from './attelage';
+import { coquesAQuai, faitsDeCargaison, nomDuNavire, partyLandPossessions } from './carriers';
 import { catalogueDu } from '../engine/catalogueDu';
 import { cleDeDe, type DemandeDe } from '../engine/faitsDOp';
-import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
+import { entreeDeDonnee, entreeDeGeste, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { entreeDeFait, faitDePossession, type Applique } from '../engine/faits';
 import { hydratePoste } from '../engine/items/postes';
 import { garanti } from '../lib/garanti';
@@ -84,7 +84,8 @@ export function inscrireLaPossession(get: Get, set: Set, p: PossessionInput): st
   set((s) => {
     const proprietaire = actorIn(s, p.ownerId);
     const coche = proprietaire && structuredClone(proprietaire);
-    const acteurs = coche && cocherLaDotation(coche, idDuCatalogue(full), etat.catalogue) ? ecrireActeur(s, p.ownerId, () => coche) : {};
+    const id = idDuCatalogue(full);
+    const acteurs = coche && id && cocherLaDotation(coche, { id }, etat.catalogue) ? ecrireActeur(s, p.ownerId, () => coche) : {};
     return { possessions: [...s.possessions, full], ...acteurs };
   });
   return uid;
@@ -185,7 +186,7 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
       if (refus) return refus;
       const vehicule = s.possessions.find((v) => v.uid === vehiculeUid && !v.destroyed);
       if (!vehicule) return { motif: 'possessionIntrouvable' };
-      const demandees = vehicule.nature === 'vehicule' ? betesDemandees(vehicule.vehicleId, cat) : undefined;
+      const demandees = vehicule.nature === 'vehicule' ? betesAdmises(s, vehicule, cat) : undefined;
       const nom = dataLabel(possessionLabel(vehicule, cat));
       if (!demandees) return { motif: 'vehiculeSansAttelage', vehicule: nom };
       if (!vehiculesDeRoute(s, cat).some((v) => v.uid === vehiculeUid)) return { motif: 'possessionAilleurs', chose: nom };
@@ -251,7 +252,7 @@ export function refusGestePossession(s: EtatDesPossessions, uid: string, geste: 
 }
 
 /** Refus commun à tout geste : la possession existe, n'est pas abandonnée, et appartient au groupe. */
-function refusDeDetention(s: EtatDesPossessions, p: Possession | undefined): RaisonDuRefus | null {
+export function refusDeDetention(s: EtatDesPossessions, p: Possession | undefined): RaisonDuRefus | null {
   if (!p) return { motif: 'possessionIntrouvable' };
   if (p.destroyed) return { motif: p.nature === 'bete' && p.corps?.dead ? 'beteMorte' : 'dejaAbandonnee' };
   return s.party.some((h) => h.id === p.ownerId) ? null : { motif: 'possessionHorsDuGroupe' };
@@ -272,7 +273,7 @@ export function ciblesDEmbarquement(s: EtatDesPossessions, uid: string): { cible
 /** Les véhicules du groupe où la bête `uid` s'attelle MAINTENANT, et la raison quand il n'y en a aucun. */
 export function ciblesDAttelage(s: EtatDesPossessions, uid: string): { cibles: Possession[]; refus: RaisonDuRefus | null } {
   const cat = catalogueDu(s);
-  const atteles = vehiculesDeRoute(s, cat).filter((v) => betesDemandees(v.vehicleId, cat));
+  const atteles = vehiculesDeRoute(s, cat).filter((v) => betesAdmises(s, v, cat));
   const refus = atteles.map((v) => refusGestePossession(s, uid, { kind: 'atteler', vehiculeUid: v.uid }));
   const cibles = atteles.filter((_, i) => refus[i] === null);
   if (cibles.length) return { cibles, refus: null };
@@ -315,6 +316,15 @@ const deplacer = (uid: string, location: (s: EtatDesPossessions) => PossessionLo
 /** Dépose la possession au lieu courant du groupe (auberge, écurie…). */
 export function remiserLaPossession(get: Get, set: Set, uid: string): void {
   gesteDePossession(get, set, uid, { kind: 'laisser' }, deplacer(uid, (s) => ({ kind: 'au-lieu', ref: { lieu: positionDuGroupe(s)!.lieu } })));
+}
+
+/** Le groupe part par la route : ses véhicules cassés que rien ne remorque restent au lieu qu'il quitte. EDOC 07 l.274, l.343 ; EW 19 l.139 */
+export function laisserLesVehiculesCasses(get: Get, set: Set): void {
+  const casses = partyLandPossessions(get()).filter((p): p is VehiculePossede => p.nature === 'vehicule' && resteSurPlace(get(), p, get().catalogue));
+  for (const p of casses) {
+    remiserLaPossession(get, set, p.uid);
+    get().ecrireAuJournal([entreeDeGeste(null, { verbe: 'laisserLeVehicule', vehicule: { id: p.uid, nom: dataLabel(possessionLabel(p, get().catalogue)) } })]);
+  }
 }
 
 /** Reprend une possession déposée — elle suit de nouveau son propriétaire. */
@@ -408,7 +418,7 @@ export function detruireLaPossession(get: Get, set: Set, uid: string, source: So
 }
 
 /** Le navire de campagne `vessel` perdu : chaque lot de sa cale dit perdu sur sa coque sous `source`, puis le navire levé
- *  de l'état ; rend les faits de ces pertes. MDG 13 l.674 ; Lustria 87 l.35 ; #6877 */
+ *  de l'état ; rend les faits de ces pertes. MDG 13 l.672 ; Lustria 87 l.35 ; #6877 */
 export function perdreLeNavireDeCampagne(get: Get, set: Set, vessel: CampaignVessel, source: SourceDuFait | undefined): Applique {
   const cale = vessel.cargo ?? [];
   const cargaison = faitsDeCargaison(get(), vessel.uid, cale.filter((l) => l.enc > 0).map((l) => ({ cargoId: l.cargoId, enc: -l.enc })), 0, source);

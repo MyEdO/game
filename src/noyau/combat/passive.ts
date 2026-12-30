@@ -22,7 +22,7 @@ import { attaqueDeCle } from '../../engine/creatureAttacks';
 import type { CreatureAttack } from '../../engine/creatureAttacks';
 import { consumeActiveFlag, hasActiveFlag } from '../../engine/activeFlags';
 import { auteurDeLaCause } from '../../engine/fortune';
-import { incidentDeTir, estATirer } from '../../engine/oups';
+import { incidentDeTir, estATirer, testMaladroit } from '../../engine/oups';
 import type { Maladresse } from '../../engine/oups';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
@@ -43,7 +43,7 @@ import { poserLeDelai, resolveManeuver, avantageDebite, offreDeManoeuvre } from 
 import { pushChoice } from '../rollSeam';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { estLeCoupDe } from './critique';
-import { applyOups, testMaladroit, defenderFumbled } from './oups';
+import { applyOups, defenderFumbled } from './oups';
 import { checkBattleOver } from './finDeCombat';
 import { attackerFumbled } from './focalisation';
 import { servirLeTir, suivreLaManoeuvreOfferte } from './gratuites';
@@ -68,7 +68,7 @@ export function ecrireLaMaladresse(get: Get, set: SetFn, porteur: Combatant, arm
   return applyOups(get, set, porteur, arme, maladresse, new Map(), suivant) === MAIN_RENDUE;
 }
 
-/** La Qualité chargée de `objet` qui annule une Maladresse ou un raté. DPG 34 l.383 */
+/** La Qualité connue et chargée de `objet` qui annule une Maladresse ou un raté. DPG 34 l.383 */
 export const annulationDeMaladresse = (s: Jeu & CatalogueDeLaPartie, objet: ItemInstance): OpChargee<'maladresseEvitable'> | undefined =>
   opChargeeDesQualites(objet, resolveQualities(objet, s.catalogue), 'maladresseEvitable', s.gameTime);
 
@@ -142,7 +142,7 @@ export function maladresseDuDefenseur(get: Get, set: SetFn, target: Combatant, r
 /** Joue et paie la manœuvre `def` d'`attaquant` : sa gratuite comptée à son id, `avantage` dépensé, son Mouvement donné
  *  (`mouvement`), son délai posé (`poserLeDelai`), son prix pris à la réserve du véhicule (`cout`), le tir de sa pièce servi (`servirLeTir`), l'Action prise si elle est la sienne, avant ce qu'elle accorde, et la Maladresse de ce tir ensuite. `atk` : son Test jeté, `null` sans
  *  Test. Une manœuvre offerte (`offreDeManoeuvre`) consume son offre, puis joue le Flow qui la suit. Clôt par `checkBattleOver`, que la fermeture d'une fenêtre ouverte porte. LDB 85 l.237, l.290, l.318 ; CRB 115 l.374 ;
- *  EW 19 l.5-7, l.66 ; LDB 14 l.19 ; ZI 13 l.621 */
+ *  EW 19 l.5-7, l.66 ; LDB 14 l.19 ; ZI 13 l.619 */
 export function jouerLaManoeuvre(get: Get, set: SetFn, passe: LaissezPasser, attaquant: Combatant, { def, indice }: Pick<CreatureAttack, 'def' | 'indice'>, atk: TestResult | null, avantage: number, cible?: Combatant): void {
   if (def.activation !== 'action') attaquant.freeAttacksThisTurn = { ...attaquant.freeAttacksThisTurn, [def.id]: (attaquant.freeAttacksThisTurn?.[def.id] ?? 0) + 1 };
   if (def.movement) set({ battle: { ...get().battle!, ...prendreToutLeMouvement(get().battle!, attaquant, echelleDe(get().scene), get().catalogue) } });

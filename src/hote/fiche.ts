@@ -64,6 +64,7 @@ import {
   planEnVue,
   porteurDeLaFiche,
   renvoyable,
+  renvoyableDeLObjet,
   porteurEnVue,
   possessionsEnVue,
   rangeSpecLabel,
@@ -101,6 +102,7 @@ import {
   objetsPrevusEnVue,
   objetsPrisEnMain,
   type GesteDuNoyau,
+  type RaisonDuRefus,
   type GesteFermable,
   type Jeu,
   type PossessionDeLaFiche,
@@ -116,18 +118,22 @@ import {
   difficultyText,
   type TrajetEnVue,
   isPrayerFamily,
+  mauxDe,
 } from '../noyau/index';
 import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { careerLabelFor, refLabel } from '../data/schemas/catalogue/libelles';
 import { relationDuContactSchema, serviceDuContactSchema } from '../data/schemas/grammaire/contacts';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { NOM_DE_VERBE } from './verbes.generated';
-import { apercuDuRenvoyable, faitsDuSort, termeDuCodex } from './ficheDePnj';
+import { apercuDuRenvoyable, faitsDuSort, renvoiDe, terme, termeDuCodex } from './ficheDePnj';
 import { parLibelle } from '../lib/ordre.mjs';
 import { enPhrase, elision, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
+import { ameliorationsDuBien } from './ameliorationsDuBien';
 import { RESERVES } from './journal';
 import { raccourcisDeLaFiche } from './rapides';
+import { profilDuVehicule } from './profilDuVehicule';
+import { avariesDuBien, gestesDeReparation } from './reparationsDuBien';
 import {
   avecCout,
   boutonDeGeste,
@@ -145,7 +151,6 @@ import {
   type Entite,
   type FicheOuverte,
   type Icone,
-  type Jeu as JeuDeLHote,
   type Portrait,
   type Puce,
   type Ligne,
@@ -262,15 +267,6 @@ export const boutonDeFiche = (id: string, libelle: string, fiche: FicheOuverte |
   type: 'bouton', id, libelle, jeu: { fiche }, presse, focus: false, detail: null, touche: null, refus: null,
 });
 
-/** Le geste qui ouvre le Compendium sur l'entrée que désigne le terme `r` de la fiche (`{ compendium }`, le renvoi
- *  suivi), `null` sans entrée au Codex. */
-const renvoiDe = (r: Renvoyable): JeuDeLHote | null => (r.renvoi ? { compendium: { geste: 'suivre', ...r.renvoi } } : null);
-
-/** La puce `p` d'un terme `r` sous le catalogue `cat`, hors de la fiche : pressée, elle ouvre le Compendium sur
- *  l'entrée qu'il désigne (`renvoiDe`) ; survolée, elle en montre l'aperçu (`apercuDuTerme`). */
-const terme = (p: Puce, r: Renvoyable, cat: Catalogue): Puce =>
-  ({ ...p, jeu: renvoiDe(r), apercu: apercuDuRenvoyable(r, cat, p.detail === r.libelle ? null : p.detail) });
-
 /** Le bouton qui ouvre le Compendium sur l'entrée que désigne `r`, s'il en désigne une : celui d'une entité (une arme,
  *  une possession, la chose ouverte au volet), qui la nomme déjà. */
 const boutonDuRenvoi = (r: Renvoyable): Bouton[] => {
@@ -374,7 +370,7 @@ export const libelleDAltitude = (altitude: number) => (altitude > 0 ? t('ecran.e
 
 /** Chaque État de `c` en puce, en `alerte`, à son dessin au catalogue `cat` s'il en a un, qui ouvre le Compendium sur lui
  *  (`terme`) ; d'une coque (`isVehicle`), sa hauteur en vol, puis chacun de ses Critiques à son emplacement, une puce par
- *  rangée, sa valeur au nombre de fois qu'il l'a frappée. EER 014 l.45-103 ; MDG 13 l.656-702 */
+ *  rangée, sa valeur au nombre de fois qu'il l'a frappée. EER 014 l.45-103 ; MDG 13 l.654-700 */
 export function etatsEnPuces(c: Pick<Combatant, 'conditions' | 'bodyShape' | 'altitude' | 'critEntriesSuffered'>, cat: Catalogue): Puce[] {
   const etats = c.conditions.map((e) => {
     const libelle = conditionLabel(e.id);
@@ -430,7 +426,7 @@ const GENRE_DE_L_APPORT: Readonly<Record<string, string>> = { characteristics: '
 
 /** Ce qu'un niveau de carrière (`id`, son entrée au Compendium) ouvre et donne : une entité par section de sa fiche
  *  (Caractéristiques, Compétences, Talents, Possessions), chaque chose en puce, son aperçu au survol. */
-function apportsDuNiveau(id: string, cat: Catalogue): Entite[] {
+export function apportsDuNiveau(id: string, cat: Catalogue): Entite[] {
   const enPuce = (r: CodexRow, cle: string): Puce[] => {
     switch (r.t) {
       case 'ref': return [terme(puce(`${GENRE_DE_L_APPORT[r.category] ?? 'objet'}/${cle}`, r.show, r.badge ?? null), renvoyable(r.category, r.id, r.show, cat), cat)];
@@ -470,7 +466,7 @@ function voletDuNiveau(etat: Jeu & Partial<CatalogueDeLaPartie>, achats: AchatsD
   return voletDuTerme(objet, renvoyable('careerLevels', niveau.id, niveau.label, cat), ICONE_DE_REGLE, cat, {
     sous: t('ecran.progression.niveauDe', { carriere: careerLabelFor({ career, appearance: heros.appearance }, cat), niveau: niveau.level, statut: niveau.statut }),
     gestes: [
-      ...(tenu ? [] : [achatAuVolet('devenir', t('ecran.progression.devenir', { niveau: niveau.label }), changementVers(etat, heros, vue, career, niveau.level, niveau.alternatif ? niveau.id : undefined), cat)]),
+      ...(tenu ? [] : [achatAuVolet('devenir', heros.career === career ? t('ecran.progression.monter', { niveau: niveau.level, nom: niveau.label }) : t('ecran.progression.devenir', { niveau: niveau.label }), changementVers(etat, heros, vue, career, niveau.level, niveau.alternatif ? niveau.id : undefined), cat)]),
       boutonDeFiche('carriere', t('ecran.progression.saCarriere'), { porteur: heros.id, objet: 'carriere' }, false),
     ],
     parts: [...apportsDuNiveau(niveau.id, cat), parcoursDe(achats, career, cat)],
@@ -525,7 +521,7 @@ function donDePx(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur): E
 
 /** Le porteur de la fiche, la tête de son statbloc : son nom ; son espèce, tue quand son nom ou sa carrière
  *  dit déjà la créature qu'elle nomme (`refChar`), et sa carrière (`voletDeLaCarriere`), chacune en puce qui s'ouvre au volet (`ouvrir`) ; sa Conscience professionnelle, pour le MJ ; ses Blessures en jauge ; ses réserves de Points (`reservesDuPorteur`) ;
- *  sa bourse s'il est un héros du groupe, ses PX s'il les dépense (`achats`) ; chacun de ses États, chaque garde qu'un dieu pose sur ses gestes, ce qu'il porte jusqu'à la fin de l'aventure
+ *  sa bourse s'il est un héros du groupe, ses PX s'il les dépense (`achats`) ; chacun de ses États, chaque séquelle et chaque maladie déclarée d'un héros du groupe, chaque garde qu'un dieu pose sur ses gestes, ce qu'il porte jusqu'à la fin de l'aventure
  *  (`FicheDuPorteur.aventure`), puis chacune de ses jauges, en puce qui s'ouvre au volet ; d'une coque, ses Critiques et ses pièces ;
  *  puis chacun des gestes que ses effets lui offrent (`offresDesGestesOfferts`), son
  *  geste au volet ; le bouton qui ouvre le Compendium sur la créature du bestiaire qu'il désigne ; les PX que
@@ -533,7 +529,7 @@ function donDePx(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur): E
 function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorteur, achats: AchatsDuHeros | null, ouvrir: Ouvrir): Entite {
   const cat = catalogueDu(etat);
   const { carriere } = f;
-  const porteur = porteurParId(etat, f.id);
+  const porteur = porteurParId(etat, f.id), du = etat.party.find((h) => h.id === f.id);
   const naissance = f.espece?.renvoi && entreeDe('creatures', entreeDe('species', f.espece.renvoi.id, cat)?.refChar.id, cat)?.label;
   const espece = naissance && [f.nom, carriere?.libelle].some((x) => x === naissance) ? null : f.espece;
   return {
@@ -545,9 +541,10 @@ function teteDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPorte
       ...(f.tire === undefined ? [] : [puce('tire', t('ecran.fiche.tire'), f.tire)]),
       jauge('blessures', t('ecran.jauge.blessures'), f.blessures),
       ...reservesDuPorteur(f.reserves, 'fiche', porteur ? chanceDisponible(porteur, acteursEnJeu(etat)) : undefined),
-      ...(etat.party.some((h) => h.id === f.id) ? [{ ...puceDeBourse(f.bourse), valeur: argentEnMots(f.bourse) }] : []),
+      ...(du ? [{ ...puceDeBourse(f.bourse), valeur: argentEnMots(f.bourse) }] : []),
       ...(achats ? [puce('experience', t('ecran.experience'), String(achats.vue.xp))] : []),
       ...etatsEnPuces(porteurDeLaFiche(etat, f.id)!, cat).map((p, i) => (i < f.etats.length ? ouvrir(p, () => voletDuTerme(p.id, renvoyable('etats', f.etats[i].id, p.libelle, cat), ICONE_DE_REGLE, cat)) : p)),
+      ...(du ? mauxDe(du, cat).map(([id, x]) => ouvrir(terme(puce(id, x.libelle, null, null, 'alerte'), x, cat), () => voletDuTerme(id, x, ICONE_DE_REGLE, cat))) : []),
       ...(f.pieces ?? []).map((p, i) => puce(`piece/${i}`, p.libelle, nombre(p.nombre), p.horsService ? t('ecran.piece.horsService') : null, p.horsService ? 'alerte' : 'neutre')),
       ...f.gardes.map((g, i) => {
         const p = terme(puce(`garde/${i}`, g.libelle, g.dieu, g.detail), g, cat);
@@ -863,7 +860,7 @@ type RangeeDeLaFoi = { element: Ligne | Puce; fiche?: { category: string; id: st
 export const elementsDeLaFoi = (foi: NonNullable<FicheDuPorteur['foi']>): (Ligne | Puce)[] => rangeesDeLaFoi(foi).map((r) => r.element);
 
 /** La foi `foi` d'un porteur : son culte, ses Points de Péché et ce qu'ils risquent, chaque commandement et son prix, chaque acte
- *  de pénitence, la minute où le prochain comptera, et ce que lève chaque Pénitence due. LDB 40 l.25-36, l.78-88, l.100 */
+ *  de pénitence, la minute où le prochain comptera, et ce que lève chaque Pénitence due. LDB 40 l.25-36, l.75-85, l.97 */
 function rangeesDeLaFoi(foi: NonNullable<FicheDuPorteur['foi']>): RangeeDeLaFoi[] {
   const { peche, penitenceRouverteLe } = foi;
   const date = penitenceRouverteLe === null ? null : jourImperial(toDate(penitenceRouverteLe));
@@ -1035,7 +1032,7 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
     const nom = itemLabel(it, cat);
     return {
       ...puce(id, libelle, nom, null, choisie ? 'reussite' : 'neutre'), jeu: { fiche: { porteur: f.id, ...(choisie ? {} : { objet: it.uid }) } },
-      apercu: apercuDuRenvoyable(renvoyable('trappings', it.trappingId, nom, cat), cat),
+      apercu: apercuDuRenvoyable(renvoyableDeLObjet(it, nom, cat), cat),
     };
   };
   const armure = entite('armure', t('ecran.fiche.armure'), [
@@ -1232,6 +1229,9 @@ const pageDuPorteur = (etat: Jeu & Partial<CatalogueDeLaPartie>, id: string, nom
     ...(x.charge === undefined || x.capacite === undefined ? [] : [jauge('charge', t('ecran.bien.charge'), [x.charge, x.capacite])]),
   ]);
 
+/** La pièce `piece` et le bord où elle tire. */
+const nomDuPoste = (piece: string, bord?: NonNullable<ReturnType<typeof dossierDuBien>>['pieces'][number]['bord']) => (bord ? t('ecran.bien.poste', { piece, bord: t(`bord.${bord}`) }) : piece);
+
 /** Le mot du gréement d'un navire (`rigDuNavire`). */
 const GREEMENT = { avirons: 'ecran.bien.navire.rames', voile: 'ecran.bien.navire.voile', mixte: 'ecran.bien.navire.voileEtRames' } as const satisfies Record<string, MsgKey>;
 
@@ -1248,29 +1248,12 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
     { porteur: f.id, objet: 'bien/' + uid + '/' + cle }, volet === cle);
   const v = b.vehicule;
   const n = b.navire;
-  const [premiere] = v?.propulsions ?? [];
   const voilure = v?.propulsions?.flatMap((p) => ('crew' in p && entreeDe('propulsions', p.propulsion.id, cat)?.vent === 'voiles' ? [p] : []))[0];
   const forme = b.nature;
   const mots = MOTS_DE_LA_FORME[forme];
   // EDOC 07 l.231-243
   const traction = v?.traction && { ...v.traction, n: v.traction.min === v.traction.max ? String(v.traction.min) : `${v.traction.min}-${v.traction.max}`, s: pluriel(v.traction.max) };
-  const profil: Puce[] = b.bete ? profilDeLaFiche(b.bete, cat) : [];
-  const caseDuProfil = (ab: string, nom: string, valeur?: number, ecrire: (n: number) => string = String) => {
-    if (valeur !== undefined) profil.push(puce('profil/' + ab, ab, ecrire(valeur), nom));
-  };
-  if (v) {
-    caseDuProfil('M', t('ecran.jauge.mouvement'), premiere && 'm' in premiere ? premiere.m : v.travel?.movement);
-    caseDuProfil('E', t('ecran.bien.endurance'), b.coque?.endurance);
-    caseDuProfil('B', t('ecran.jauge.blessures'), b.coque?.B);
-    // MDG 12 l.52 ; SWC 05 l.45
-    caseDuProfil('Man', t('ecran.bien.manoeuvre'), v.manoeuvre, avecSigne);
-    caseDuProfil('Éq', t('ecran.bien.equipage'), n?.crew);
-    caseDuProfil('Enc', t('ecran.bien.encombrement'), v.enc ?? undefined);
-    if (forme === 'vehicule') caseDuProfil('Ch', t('ecran.bien.chargement'), b.capacite);
-    else caseDuProfil('Cap', t('ecran.bien.capacite'), b.capacite);
-    if (b.choc) profil.push(puce('profil/Choc', t('arme.choc'), b.choc, t('ecran.bien.choc')));
-    if (traction) profil.push(puce('profil/Att', t(`ecran.bien.traction.${traction.par}.ab`), traction.n, t(`ecran.bien.traction.${traction.par}.dit`, traction)));
-  }
+  const profil: Puce[] = b.bete ? profilDeLaFiche(b.bete, cat) : profilDuVehicule(b, traction);
   const compteurs: Puce[] = [
     ...(n ? [puce('equipage', t('ecran.bien.equipage'), String(n.crew))] : []),
     ...(voilure ? [puce('voiles', t('ecran.bien.voiles'), String(voilure.crew))] : []),
@@ -1289,6 +1272,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
     ...(b.lieu ? [puce('lieu', t('ecran.bien.lieu'), b.lieu)] : b.aBord ? [puce('abord', t('ecran.bien.abord'), b.aBord)]
       : [ligne('groupe', t('ecran.bien.groupe'))]),
     ...(b.blessures ? [jauge('blessures', t(n ? 'ecran.escale.coque' : 'ecran.jauge.blessures'), [b.blessures.current, b.blessures.max])] : []),
+    ...(b.reserve ? [jauge('reserve', b.reserve.libelle, [b.reserve.score, b.reserve.max], b.reserve.score > 0 ? undefined : b.reserve.palier)] : []),
     ...(b.moral === undefined ? [] : [{ ...jauge('moral', t('ecran.bien.moral'), [b.moral, 100]), texte: String(b.moral) }]),
     ...(b.capacite === undefined || !mots.charge ? [] : [jauge('charge', t(mots.charge), [b.charge, b.capacite])]),
   ];
@@ -1302,12 +1286,15 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
   }));
   if (b.sequelles.length) etatDuBien.push(entite('sequelles', t('ecran.bien.sequelles'), decrire(b.sequelles, 'medical/jambe')));
   if (b.traits.length) etatDuBien.push(entite('traits', t(forme === 'engin' ? 'codex.fiche.qualites' : 'ecran.bien.traits'), decrire(b.traits)));
+  etatDuBien.push(...b.pieces.map(({ nom, bord, etat, nombre }, i) => ({ ...puce(`piece/${i}`, nom, String(nombre), null, etat ? 'alerte' as const : 'neutre' as const),
+    couple: { rubrique: nomDuPoste(nom, bord), valeur: [String(nombre), ...(etat ? [t(`ecran.piece.${etat}`)] : [])].join(' · ') } })));
   if (n) {
     const compte = (id: 'salissures' | 'avaries', x: number): Puce => ({ ...puce(id, t(`ecran.bien.${id}`), String(x)), ...(x === 0 ? { couple: { rubrique: t(`ecran.bien.${id}`), valeur: t('ecran.bien.sans') } } : {}) });
     if (b.eau !== undefined) etatDuBien.push({ ...puce('eau', t('ecran.bien.eau'), String(b.eau)), couple: { rubrique: t('ecran.bord.eau'), valeur: t('ecran.bord.litres', { n: b.eau.toLocaleString('fr') }) } });
     if (b.vivres !== undefined) etatDuBien.push({ ...puce('vivres', t('ecran.bien.vivres'), String(b.vivres)), couple: { rubrique: t('ecran.bord.vivres'), valeur: t('ecran.bord.rations', { n: b.vivres.toLocaleString('fr') }) } });
     etatDuBien.push(compte('salissures', b.salissures), compte('avaries', b.avaries));
   }
+  if (b.choc) etatDuBien.push(puce('choc', t('arme.choc'), b.choc, t('ecran.bien.choc')));
   if (b.enRoute) {
     const { refus, vitesses, betes } = b.enRoute;
     if (refus) etatDuBien.push(ligne('arrete', humanizeRefus(refus, cat)!, 'alerte'));
@@ -1318,20 +1305,24 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
       boutonDeGeste('deteler/' + i, t('ecran.bien.deteler'), x.geste, humanizeRefus(x.refus, cat)),
     ]))));
   }
+  etatDuBien.push(...avariesDuBien(b.reparer, cat));
   const gestes: Element[] = b.bete ? [boutonDeFiche('fiche/' + uid, t('ecran.fiche.ouvrir'), { porteur: uid }, false)] : [];
   if (b.renommer) gestes.push(formulaireDuNoyau('renommer', t('ecran.bien.renommer'), { geste: b.renommer, refus: null }, [{
     type: 'saisieTexte', id: 'nom', nom: 'label', libelle: t('ecran.bien.nom'), valeur: b.nom, optionnel: false, ton: 'neutre',
   }], cat));
-  for (const g of [b.lieuDuBien, b.selle, b.forcage]) if (g) gestes.push(boutonDeGeste(g.action, t(`ecran.bien.${g.action}`), g.geste, humanizeRefus(g.refus, cat)));
-  if (b.embarquer) gestes.push({
-    type: 'liste', id: 'embarquement', libelle: t(`ecran.bien.${NOM_DE_VERBE.embarquer}`), ton: 'neutre', focus: false, refus: humanizeRefus(b.embarquer.refus, cat),
-    valeurs: b.embarquer.choix.map((c, i) => ({ ...boutonDeGeste('embarquement/' + i, c.nom, c.geste, humanizeRefus(c.refus, cat)), page: pageDuPorteur(etat, 'navire', c.nom, c) })),
-  });
-  if (b.atteler) gestes.push({
-    type: 'liste', id: 'attelage', libelle: t('ecran.bien.atteler'), ton: 'neutre', focus: false, refus: humanizeRefus(b.atteler.refus, cat),
-    valeurs: b.atteler.choix.map((c, i) => ({ ...boutonDeGeste('attelage/' + i, c.nom, c.geste, humanizeRefus(c.refus, cat)), page: pageDuPorteur(etat, 'vehicule', c.nom, c) })),
-  });
+  for (const g of [b.lieuDuBien, b.commandement, b.selle, b.forcage]) if (g) gestes.push(boutonDeGeste(g.action, t(`ecran.bien.${g.action}`), g.geste, humanizeRefus(g.refus, cat)));
+  const destinations = (id: string, libelle: typeof NOM_DE_VERBE.embarquer | 'atteler' | 'armement', forme: FormeDuBien, offre: { refus: RaisonDuRefus | null; choix: readonly (Parameters<typeof pageDuPorteur>[3] & { nom: string; porteur?: string; geste: GesteDuNoyau; refus: RaisonDuRefus | null })[] } | null | undefined): void => void (offre && gestes.push({
+    type: 'liste', id, libelle: t(`ecran.bien.${libelle}`), ton: 'neutre', focus: false, refus: humanizeRefus(offre.refus, cat),
+    valeurs: offre.choix.map((c, i) => ({ ...boutonDeGeste(id + '/' + i, c.nom, c.geste, humanizeRefus(c.refus, cat)), page: pageDuPorteur(etat, forme, c.porteur ?? c.nom, c) })),
+  }));
+  destinations('embarquement', NOM_DE_VERBE.embarquer, 'navire', b.embarquer);
+  destinations('attelage', 'atteler', 'vehicule', b.atteler);
+  destinations('armement', 'armement', 'navire', b.monterLaPiece && { ...b.monterLaPiece, choix: b.monterLaPiece.choix.map((c) => {
+    const porteur = nomDuPoste(c.nom, c.bord);
+    return { ...c, porteur, modele: c.navire, nom: t('ecran.bien.posteDuNavire', { poste: porteur, navire: c.navire }) };
+  }) });
   if (b.deteler) gestes.push(boutonDeGeste('deteler', t('ecran.bien.deteler'), b.deteler.geste, humanizeRefus(b.deteler.refus, cat)));
+  gestes.push(...gestesDeReparation(b.reparer, cat));
   if (b.abandon) gestes.push(choisir('abandon', t('ecran.bien.abandonner')));
   const chargement: Element[] = b.lots.map((lot, i) => entite('lot/' + i, lot.nom, [
     puce('enc', t('ecran.bien.encombrement'), String(lot.enc)),
@@ -1353,7 +1344,7 @@ function dossierDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuPo
       ...b.equipage.map((x, i) => puce('role/' + i, x.nom ?? t('ecran.bien.equipage'), String(x.nombre))),
     ])] : []),
     entite('charge', n ? t('ecran.bien.cargaison') : t('ecran.bien.chargement'), chargement.length ? chargement : [ligne('vide', t('ecran.bien.vide'))]),
-    ...(n ? [entite('ameliorations', t('ecran.bien.ameliorations'), b.ameliorations.length ? decrire(b.ameliorations) : [ligne('vide', t('ecran.bien.aucune'))])] : []),
+    ...ameliorationsDuBien(b, !!n, decrire(b.ameliorations), cat),
   ];
   const actif: Entite = volet === 'abandon' && b.abandon ? { ...entite('abandon', t('ecran.bien.abandonner'), [
     ligne('perte', t('ecran.bien.perte'), 'alerte'), boutonDeGeste('confirmer', t('ecran.bien.confirmer'), b.abandon.geste, humanizeRefus(b.abandon.refus, cat)),
@@ -1401,6 +1392,12 @@ export function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: Fich
     p.argent === null ? null : puce('argent', formatMoney(p.argent), null),
     p.contenant === null ? null : puce('contenant', t('ecran.objet.contenant', { contenant: p.contenant.nom }), null),
     ...(p.etat?.sorte !== 'grimoire' ? [] : p.etat.sorts.length ? p.etat.sorts.map((x, i) => terme(puce(`sort/${i}`, x.libelle, null), x, cat)) : [puce('sorts', t('ecran.fiche.grimoireVierge'), null)]),
+    ...(p.aApprendre ? [
+      ligne('savoir', t(p.aApprendre.identifie ? 'ecran.objet.savoir.cachees' : 'ecran.objet.savoir.nonIdentifie')),
+      p.aApprendre.magie && !p.aApprendre.identifie ? puce('magie', t('ecran.objet.savoir.magie'), null) : null,
+      ...p.aApprendre.soupcons.map((q, i) => terme(puce(`soupcon/${i}`, t('ecran.objet.savoir.soupcon', { particularite: q.libelle }), null), q, cat)),
+    ] : []),
+    ...p.qualites.map((q, i) => terme(puce(`qualite/${i}`, q.libelle, null), q, cat)),
     p.dort && puce('dort', t('ecran.objet.dort'), p.dort.cause),
     ...p.runes.flatMap((r, i) => [
       { ...puce(`rune/${i}`, r.libelle, r.le === null ? t('ecran.objet.runeAncienne') : jourImperial(toDate(r.le, cat))), apercu: apercuDuRenvoyable(r, cat) },

@@ -1,7 +1,7 @@
 /**
  * Frapper un véhicule au corps à corps, s'y défendre par les rênes, sauter à bord, le quitter en marche : joué par les
  * gestes du noyau sur les véhicules livrés et sur un second de fixture. EDOC 07 l.284, l.314, l.326-330 ; SWC 05 l.49 ;
- * AA 10 l.96 ; MDG 13 l.612 ; #7491
+ * AA 10 l.96 ; MDG 13 l.610 ; #7491
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
@@ -14,6 +14,8 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { inanimateCombatant } from '../engine/inanimate';
 import { structureCombatant } from '../engine/structures';
 import type { Combatant, Weapon } from '../engine/types';
+import { poserLElan } from '../engine/elan';
+import { drFixe } from '../engine/tests.testkit';
 import { vehicleCombatant } from '../engine/vehicle';
 import { garanti } from '../lib/garanti';
 import { zonesDeLEcran } from '../hote/ecran/ensemble';
@@ -24,10 +26,12 @@ import { catalogueDuBanc, mettreLeMJ, ouvrirLeBanc, SANS_DEROUTE, type Banc } fr
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { donnerUnTourNeuf, heroDuDuel, MELEE, poser } from './combatDeTest.testkit';
-import { bestDefenseMode } from './combatManeuvers';
+import { bestDefenseMode, feinteDeLIA, resolveManeuver } from './combatManeuvers';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { fenetreDAttaque, lieuxVisables } from './fenetreDAttaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
+import { incantationPosee } from './incantation.testkit';
+import { PASSE } from './laissezPasser.testkit';
 import { buildScene } from './mapSpec';
 import type { SceneEntity } from './monde/scene';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
@@ -41,6 +45,13 @@ import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 const BANC = { id: idDeFixture('station', 'banc-de-test') };
 const SOURCE = { book: 'LDB', page: 0 };
 poserLeDataset('stations', (l) => [...l, { ...BANC, type: 'stations', label: 'Banc', desc: 'Fixture.', source: SOURCE }]);
+const GRIFFE = 'griffe-de-test', TOUCHER = 'toucher-de-test', FEINTE = 'feinte-de-test';
+poserLeDataset('maneuvers', (l) => [...l, { ...l.find((m) => m.id === 'morsure')!, id: GRIFFE, defense: 'auto', effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 1 }] } } }] } as never]);
+poserLeDataset('talents', (l) => [...l, { ...l.find((t) => t.id === 'feinte')!, id: FEINTE, variants: undefined, combat: { feinte: { id: 'intuition' } } }]);
+poserLeDataset('spells', (l) => [...l, {
+  id: TOUCHER, type: 'spells', label: 'Toucher', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 0, range: { kind: 'touch' }, target: { kind: 'count', n: 1 },
+  duration: { kind: 'rounds', value: 3 }, desc: '', source: SOURCE, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'force', mod: 30 }] } },
+} as never]);
 poserLeDataset('vehicles', (l) => [...l, ...['charrette', 'diligence'].map((de) => {
   const v = l.find((x) => x.id === de)!;
   return { ...v, id: de === 'diligence' ? 'patache-de-test' : 'carriole-de-test', label: 'Fixture', stations: [...v.stations!.filter((s) => ['conduite', 'attelage'].includes(s.station.id)), { station: BANC }] };
@@ -205,6 +216,36 @@ describe('le conducteur attaqué en mêlée', () => {
     lu('cocher').skills = [];
     lu('cocher').characteristics = { ...lu('cocher').characteristics, 'capacite-de-combat': 60 };
     expect(bestDefenseMode(lu('cocher'), cat(), g().battle!.combatants)).toBe('parade');
+  });
+
+  /** L'étape où `hero()`, aux rênes à l'allure `allure`, se défend de ce que `coup` fait jouer à l'adversaire au contact. */
+  function seDefendre(allure: number, coup: () => void) {
+    lancer({ siens: attelage({ id: 'char', x: 5, y: 10, gens: [] }), adverses: [homme('adversaire', 4, 10)], station: 'conduite' });
+    lance('char', allure);
+    lu(hero()).skills = [...lu(hero()).skills.filter((s) => s.id !== 'conduite-d-attelage'), { id: 'conduite-d-attelage', characteristic: 'agilite', advances: 60 }];
+    aLui('adversaire');
+    lesDesA(5, 20, coup);
+    return garanti(g().pendingCascade?.participants.find((e) => e.actorId === hero()), hero(), 'défense du héros');
+  }
+  const REUSSI = { roll: 10, target: 90, base: 90, success: true, sl: drFixe(5), isDouble: false, isCritical: false, isFumble: false } as never;
+  const COUPS: Record<string, () => void> = {
+    'une manœuvre à la défense libre': () => { resolveManeuver(g, banc.setState, PASSE, lu('adversaire'), entreeDe('maneuvers', GRIFFE, cat())!, 3, REUSSI, 0, lu(hero())); },
+    'le contact d’un sort': () => {
+      banc.setState(incantationPosee({ casterId: 'adversaire', targetId: hero(), spellId: TOUCHER, missile: false, result: { cast: true, roll: 32, target: 70, sl: drFixe(3), base: 70, isCritical: false, isFumble: false } }));
+      g().jetValider('cascade');
+    },
+  };
+  it.each(Object.keys(COUPS).flatMap((coup) => [[coup, 4, true], [coup, 0, false]] as const))('contre %s, à l’allure %i, le héros aux rênes oppose sa Conduite ? %s', (coup, allure, conduite) => {
+    const { teste, rollLabel } = seDefendre(allure, COUPS[coup]);
+    expect([teste?.skill?.id === 'conduite-d-attelage', rollLabel === 'Conduite d\'attelage']).toEqual([conduite, conduite]);
+  });
+
+  it.each([[4, { id: 'intuition' }], [0, undefined]])('à l’allure %i, l’IA feinte le cocher contre sa meilleure défense, celle des rênes comprise', (allure, prise) => {
+    face(allure);
+    lu('cocher').skills.push({ id: 'intuition', characteristic: 'initiative', advances: 20 });
+    lu(hero()).talents = [{ talentId: FEINTE, times: 1 }] as never;
+    poserLElan(lu(hero()), 1);
+    expect(feinteDeLIA(g().battle, lu(hero()), lu('cocher'), cat())).toEqual(prise);
   });
 
   it.each([[4, 'conduite', true], [0, 'conduite', false], [4, 'banc-de-test', false]])('un héros, allure %i, à la station %s : la Conduite s’offre ? %s', (allure, station, offerte) => {

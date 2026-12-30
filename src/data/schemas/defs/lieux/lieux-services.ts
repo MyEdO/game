@@ -13,8 +13,10 @@ import { couchagesDAubergeSchema } from '../../grammaire/hebergement';
 import { offresDEtablissementSchema } from '../../grammaire/offre';
 import { evenementDInterludeSchema, marquesSchema, niveauxDEtablissementSchema, refuserLesMarquesEtrangeres, siegeSchema } from '../../grammaire/etablissement';
 import { geoleSchema } from '../../grammaire/justice';
+import { constructionSchema } from '../../grammaire/construction';
 import { conditionCondCtxSchema } from '../../grammaire/campagne';
 import { refusDAccesSchema, refuserLAccesMuet } from '../../grammaire/acces';
+import { rafistoleurSchema } from '../../grammaire/reparation';
 import { rangeeDuMonde } from '../regles/tables';
 
 export const file = 'lieux-services.json';
@@ -49,6 +51,8 @@ const doc = document(
     /** Les ateliers (`trappings.json`, `outillage`) où travaille un artisan dans la ville d'un établissement de cette sorte
      *  en fonction (`metierDeLOuvrage`). LDB 23 l.76 */
     ateliers: refs('trapping', { min: 1 }).optional(),
+    /** Qui rafistole là un véhicule. EDOC 07 l.355 */
+    rafistoleur: rafistoleurSchema.optional(),
     /** Les niveaux où se développe un établissement de cette sorte, le niveau k au rang k − 1 ; l'établissement part du
      *  niveau 0, sa sorte et ce qu'il écrit. */
     niveaux: niveauxDEtablissementSchema.optional(),
@@ -91,6 +95,9 @@ const doc = document(
      *  (`offresDesMandats`). DSLF 104 l.39 */
     avisSous: conditionCondCtxSchema.optional(),
     refusDesAvis: refusDAccesSchema.optional(),
+    /** Ce que coûte un établissement de cette sorte à qui tient le lieu, et ce qu'il y fait une fois debout, bâti ou d'auteur
+     *  (`engine/constructions.ts`), sous la règle `regie-des-lieux`. MyEdO/game#6075 */
+    construction: constructionSchema.optional(),
   },
   {
     hostLine: { label: 'Réplique d’accueil', hint: 'Phrase dite par l’interlocuteur statique du service' },
@@ -102,6 +109,7 @@ const doc = document(
     couchages: { label: 'Couchages d’auberge', hint: 'Couchages et repas vendus par défaut par un établissement de ce type' },
     offres: { label: 'Offres', hint: 'Ce que tout établissement de ce type offre au groupe' },
     ateliers: { label: 'Ateliers', hint: 'Les ateliers qu’un artisan trouve dans la ville d’un établissement de ce type' },
+    rafistoleur: { label: 'Rafistoleur', hint: 'L’artisan qui y rafistole un véhicule, jusqu’à la fin de l’aventure' },
     niveaux: { label: 'Niveaux', hint: 'Les niveaux où se développe un établissement de ce type, du premier au dernier' },
     bienDeHeros: { label: 'Bien d’un héros', hint: 'Le héros qui bâtit un établissement de cette sorte le tient et le développe par son Activité' },
     entretien: { label: 'Entretien', hint: 'Les Activités dont son héros prend l’une à chaque interlude, sans quoi l’établissement perd un niveau' },
@@ -117,6 +125,7 @@ const doc = document(
     consacre: { label: 'Consacré', hint: 'Un établissement de cette sorte peut dire le dieu auquel il est consacré' },
     avisSous: { label: 'Avis réservés', hint: 'La condition pour prendre les avis placardés de sa ville' },
     refusDesAvis: { label: 'Refus des avis', hint: 'Ce que lit le joueur quand les avis placardés lui sont fermés' },
+    construction: { label: 'Construction', hint: 'Ce qu’elle coûte à qui tient le lieu, et ce qu’elle y fait' },
     evenements: { label: 'Événements', hint: 'Les Événements de la sorte, joués à la place des Événements alternatifs d’une Entreprise' },
   },
   {

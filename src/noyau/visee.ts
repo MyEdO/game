@@ -30,7 +30,7 @@ type GesteDuTireur = 'action' | 'mouvement' | 'autre';
 
 /** `c` fait un geste : sa visée est perdue par une Action, comme la tâche de plusieurs Rounds qu'il menait (`tache`), et sous `perdueATout` par tout autre geste. L'annulation du
  *  Mouvement ne la rend que perdue par lui (`MoveSnapshot.visee`). Mute `c` et l'instantané de `battle`.
- *  LDB 14 l.61 ; CRB 036 l.175 ; MDG 13 l.676 */
+ *  LDB 14 l.61 ; CRB 036 l.175 ; MDG 13 l.674 */
 export function gacherLaVisee(battle: Pick<BattleState, 'moveSnapshot'> | null | undefined, c: Combatant | null | undefined, geste: GesteDuTireur, cat: Catalogue): void {
   if (geste === 'action') delete c?.tache;
   if (!c || (geste !== 'action' && !entreeDe('regles', 'viser', cat)?.perdueATout)) return;
@@ -52,33 +52,43 @@ export function ciblesDeLaVisee(battle: BattleState, scene: Scene | null, voile:
   return adversairesEnVue(battle, scene, voile, tireur, cat).filter((c) => c.id !== visee);
 }
 
-/** Les adversaires en vue que `c` peut prendre pour cible (`peutPrendrePourCible`). CRB 036 l.175 ; VDM 10 l.398 */
+/** Les adversaires en vue que `c` peut prendre pour cible (`peutPrendrePourCible`). CRB 036 l.175 ; VDM 10 l.397 */
 export const adversairesEnVue = (battle: BattleState, scene: Scene, voile: VoileDeVue, c: Combatant, cat: Catalogue): Combatant[] =>
   [...sourcesEnVue(battle, scene, voile, c, (e) => peutPrendrePourCible(c, e, cat), cat)];
 
-/** À combien de mètres `porteur` joue le geste `flow` sur un adversaire : la portée de ce qu'il lui prend (op `prendreEnMain`). DSLF 018 l.23 */
-function porteeDuGeste(flow: Flow, porteur: Combatant, cat: Catalogue): number {
+/** À combien de mètres `porteur` joue le geste `flow` sur un être : la portée de ce qu'il lui prend (op `prendreEnMain`), celle du
+ *  contact, `contact`, pour un morceau de lui (`giveTrapping.provenance`). DSLF 018 l.23 ; EDOC 13 l.493 */
+function porteeDuGeste(flow: Flow, porteur: Combatant, contact: number, cat: Catalogue): number {
   let portee = Infinity;
   walkFlow(flow, (n) => {
-    if (n.kind === 'effet' && n.effet.type === 'ops') for (const o of n.effet.ops) if (o.op === 'prendreEnMain' && o.rangeM !== undefined) portee = Math.min(portee, valeurSansTirage(o.rangeM, porteur, cat));
+    if (n.kind === 'effet' && n.effet.type === 'ops') for (const o of n.effet.ops) {
+      if (o.op === 'prendreEnMain' && o.rangeM !== undefined) portee = Math.min(portee, valeurSansTirage(o.rangeM, porteur, cat));
+      if (o.op === 'giveTrapping' && o.provenance === 'target') portee = Math.min(portee, contact);
+    }
     return undefined;
   });
   return portee;
 }
 
 /** Les gestes que `c` joue à son gré : ceux que lui offrent ses effets, et ceux que les effets de la coque qui le porte, parmi
- *  `combattants`, offrent à l'équipage. MSRC 04 l.211 ; MDG 02 l.205 */
+ *  `combattants`, offrent à l'équipage. MSRC 04 l.211 ; MDG 02 l.204 */
 export function gestesAuGreDe(combattants: readonly Combatant[], c: Combatant, cat: Catalogue): GesteOffertPorte[] {
   const coque = shipOfCrew(combattants, c.id);
   return [...gestesDesEffets(c, cat), ...(coque ? gestesDesEffets(coque, cat).map((g) => ({ ...g, coque })) : [])];
 }
 
+/** Le corps est-il à portée du geste `offert` de `porteur` (`porteeDuGeste`) ? DSLF 018 l.23 */
+const aPortee = (scene: Scene, porteur: Combatant, offert: GesteOffertPorte, cat: Catalogue) => {
+  const metres = sceneMetresPerTile(scene), portee = porteeDuGeste(offert.effet.gesteOffert.flow, porteur, metres, cat);
+  return (c: Combatant): boolean => distanceDeCombat(scene, porteur, c, cat) * metres <= portee;
+};
+
 /** Les cibles entre lesquelles `porteur` choisit pour le geste `offert` : celles du Sort qui l'offre, ni mortes ni sorties,
  *  au combat ou hors combat parmi `groupe`, quand il les vise (`cibles`), les adversaires en vue à sa portée (`porteeDuGeste`) quand il en vise un, aucune hors combat ; lui seul
- *  (`undefined`) sinon ; un être en vue, de l'un ou l'autre camp ou de `groupe`, que retient `parmi` et sur qui il ne l'a pas joué dans l'heure (`viseUnEtre`). LDB 46 l.5-15 ; VDM 10 l.398 ; LDB 49 l.43 ; LDB 42 l.94 */
+ *  (`undefined`) sinon ; un être en vue, de l'un ou l'autre camp ou de `groupe`, sur qui il ne l'a pas joué dans l'heure (`viseUnEtre`) ; ceux seuls que retient `parmi`. LDB 46 l.5-15 ; VDM 10 l.397 ; LDB 49 l.43 ; LDB 42 l.94 */
 export const ciblesDuGesteOffert = (battle: BattleState | null, scene: Scene | null, voile: VoileDeVue, porteur: Combatant, offert: GesteOffertPorte, cat: Catalogue, gameTime: number, groupe: readonly Combatant[] = []): readonly (Combatant | undefined)[] =>
-  offert.effet.gesteOffert.viseUnEtre ? (battle && scene ? [...sourcesEnVue(battle, scene, voile, porteur, (c) => !c.dead, cat)] : battle ? [] : groupe.filter((c) => c.id !== porteur.id && !c.dead))
-    .filter((c) => !dejaInspecte(porteur, c.id) && (!offert.effet.gesteOffert.parmi || evalCondition(offert.effet.gesteOffert.parmi, { flags: {}, gameTime, target: buildActorView(c, cat), caster: buildActorView(porteur, cat) }, cat)))
+  (offert.effet.gesteOffert.viseUnEtre ? (battle && scene ? [...sourcesEnVue(battle, scene, voile, porteur, (c) => !c.dead, cat)].filter(aPortee(scene, porteur, offert, cat)) : battle ? [] : groupe.filter((c) => c.id !== porteur.id && !c.dead))
+    .filter((c) => !dejaInspecte(porteur, c.id))
     : offert.effet.gesteOffert.cibles ? offert.effet.gesteOffert.cibles.flatMap((id) => { const c = (battle ? inBattleId(battle, id) : groupe.find((h) => h.id === id)) ?? decorVise(scene, id, cat); return c && !c.dead && !c.exitReason ? [c] : []; })
-    : !offert.effet.gesteOffert.viseUnAdversaire ? [undefined] : battle && scene ? adversairesEnVue(battle, scene, voile, porteur, cat)
-      .filter((c) => distanceDeCombat(scene, porteur, c, cat) * sceneMetresPerTile(scene) <= porteeDuGeste(offert.effet.gesteOffert.flow, porteur, cat)) : [];
+    : !offert.effet.gesteOffert.viseUnAdversaire ? [undefined] : battle && scene ? adversairesEnVue(battle, scene, voile, porteur, cat).filter(aPortee(scene, porteur, offert, cat)) : [])
+    .filter((c) => !c || !offert.effet.gesteOffert.parmi || evalCondition(offert.effet.gesteOffert.parmi, { flags: {}, gameTime, target: buildActorView(c, cat), caster: buildActorView(porteur, cat) }, cat));

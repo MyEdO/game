@@ -373,7 +373,7 @@ describe('l’éditeur de carte au poste, la logique (#3606 M3b2)', () => {
     expect(inspecte(ajoutee, 'nommer')).toMatchObject({ type: 'formulaire', champs: [{ valeur: choisi[0].libelle }] });
     expect(inspecte(ajoutee, 'dialogue/noeud/n1')).toMatchObject({ type: 'ligne', texte: '▶ n1' });
     expect(inspecte(ajoutee, 'valeur/nodes/0')).toMatchObject({ type: 'ligne', texte: 'nœuds 1 « n1 »' });
-    expect(ajoutee.vue.zones['editeur.inspecteur'].map((el) => el.id).filter((id) => /^valeur\/nodes\/0\/[^/]+$/.test(id)), 'l’identité d’un nœud, clé de sa liste, ne se saisit pas : elle se change par son geste dédié (#4234)').toEqual(['valeur/nodes/0/choix', 'valeur/nodes/0/desc', 'valeur/nodes/0/retirer']);
+    expect(ajoutee.vue.zones['editeur.inspecteur'].map((el) => el.id).filter((id) => /^valeur\/nodes\/0\/[^/]+$/.test(id)), 'l’identité d’un nœud, clé de sa liste, ne se saisit pas : elle se change par son geste dédié (#4234)').toEqual(['valeur/nodes/0/relu', 'valeur/nodes/0/mensonge', 'valeur/nodes/0/choix', 'valeur/nodes/0/desc', 'valeur/nodes/0/retirer']);
     expect(boutonDe(ajoutee, 'dialogue/supprimer').refus, 'un dialogue que rien ne désigne se retire').toBeNull();
   });
 
@@ -558,7 +558,7 @@ describe('l’éditeur de carte au poste, la carte du monde (#3606 M5)', () => {
     const carte = presser(boutonDe(e, 'document/carte'));
     const ids = (x: Edition) => x.vue.zones['editeur.inspecteur'].map((el) => el.id);
     expect([boutonDe(carte, 'document/carte').presse, boutonDe(carte, 'annuler').refus !== null]).toEqual([true, true]);
-    expect(ids(carte).filter((id) => /^valeur\/[^/]+(\/ajouter)?$/.test(id))).toEqual(['valeur/label', 'valeur/params/ajouter', 'valeur/depart/ajouter', 'valeur/activeAxes/ajouter']);
+    expect(ids(carte).filter((id) => /^valeur\/[^/]+(\/ajouter)?$/.test(id))).toEqual(['valeur/label', 'valeur/params/ajouter', 'valeur/depart/ajouter', 'valeur/enceinteBatie/ajouter', 'valeur/activeAxes/ajouter']);
     const scene = presser(boutonDe(carte, 'document/scene'));
     expect([boutonDe(scene, 'document/scene').presse, ids(scene)]).toEqual([true, ids(e)]);
   });
@@ -1172,7 +1172,7 @@ describe('l’éditeur de carte au poste, le combat et l’ameublement', () => {
     jouer({ geste: 'appui', point: point(1, 1) });
     const pnj = jouer({ geste: 'relache', point: point(1, 1) });
     const duelliste = presser(boutonDe(presser(boutonDe(pnj, 'carriere/ajouter/duelliste')), 'carriere/duelliste/niveau/4'));
-    const atout = emplacementsDeDotation(dotationsDuPnj('duelliste', 4)).find((e) => e.sorte === 'atout' && e.chemin.length === 2)!;
+    const atout = emplacementsDeDotation(dotationsDuPnj('duelliste', 4), catalogueDuProcessus()).find((e) => e.sorte === 'atout' && e.chemin.length === 2)!;
     const joker = `carriere/dotation/${adresseDeCreation.dotation(atout.chemin.slice(0, 1))}`;
     const id = `carriere/dotation/${atout.adresse}`;
     expect(valeursDeLInspecteur(duelliste, joker).length, 'le choix de l’arme').toBeGreaterThan(1);

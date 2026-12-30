@@ -1,4 +1,5 @@
 import { emporterHorsDuBord } from '../stationABord';
+import { echelleDesDeplacementsSubis } from '../../engine/trauma';
 import { nomDe } from '../../engine/nom';
 import { maxBy } from '../../engine/pick';
 import type { Jeu, BattleState } from '../etat';
@@ -17,7 +18,7 @@ import { DIR8_DELTA, DIR8_ORDER } from '../../geometry/dir8';
 import type { Dir8 } from '../../geometry/dir8';
 import { isEngagedWith, clearEngagementOf } from '../../engine/engagement';
 import { groupAdvantage } from '../../engine/advantagePool';
-import { campGain } from './advantagePool';
+import { gagnerALOppose } from './advantagePool';
 import { adversairesEngages } from './surnombre';
 import { auContact, footprintN, footprintTiles, porteParLaScene } from '../monde/footprint';
 import { portDe } from '../../engine/actesReconnus';
@@ -31,7 +32,8 @@ import { applyOps } from '../../engine/ops';
 import { formulaExpectation, type FormuleSansTirage } from '../../engine/ops/formules';
 import { durationFromCtx, type OpsCtx, type ReconstitutionTiree } from '../../engine/ops/contexte';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
-import { applySummon } from '../summonFlow';
+import { sceneDuLieu } from '../magieDuLieu';
+import { applySummon, kindDeLInvoque } from '../summonFlow';
 import { casterTalents, domaineDeLaFamille, domaineDuLancement } from '../../engine/grimoire';
 import { effectiveChar } from '../../engine/characteristics';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
@@ -61,15 +63,15 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Scene } from '../monde/scene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { bornesDeLaScene } from '../monde/espaceDeLaScene';
-import { placerLeCouple, positionPosee } from '../monde/spawn';
+import { placerLeCouple, positionPosee, terrainSousLeCorps } from '../monde/spawn';
 import { mountOf, riderOf, dismount, desengagerLeCouple } from '../mount';
-import { trajetDegage, trajetSubi } from '../monde/lineOfSight';
+import { trajetDegage, trajetSousTerre, trajetSubi } from '../monde/lineOfSight';
 import { adversairesEnVue } from '../visee';
 import { canalSubi, idDeSource, libelleDeSource, sourceDejaAffrontee, sansPeurVs, isPsychImmune, PSY, sourceCombattant } from '../../engine/psychology';
 import type { SourceEnVue } from '../../engine/psychology';
 import { opPsy } from '../../engine/psych/opsPsy';
 import { voileDuLieu } from '../meteoDuLieu';
-import { flyReachable, reachable, sensDepuis, tileKey, tileFromKey } from '../monde/path';
+import { flyReachable, porteeFiltree, reachable, sensDepuis, tileKey, tileFromKey } from '../monde/path';
 import type { MoveEnv, pushAway, Pt } from '../monde/path';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../../engine/grid';
 import { harmOfOps, FRIENDLY_FIRE_AVERSION, bestAttackEV } from '../monde/aiSpellValue';
@@ -162,7 +164,7 @@ export function departagerLElan(get: Get, meneur: Combatant, adversaire: Combata
   if (jet.statuQuo) return [];
   const cat = get().catalogue;
   const [gagnant, perdant] = jet.success ? [meneur, adversaire] : [adversaire, meneur];
-  campGain(get, gagnant, 1, 'opposeDeMeleeGagne');
+  gagnerALOppose(get, gagnant, meneur, 'opposeDeMeleeGagne');
   return [...(groupAdvantage(cat) ? [] : perdreToutLElan(perdant, 'opposeDeMeleePerdu', cat)), ...perdreToutLElan(perdant, 'meleeRate', cat)];
 }
 
@@ -198,7 +200,7 @@ export function crochetsDInvocation(get: Get, set: SetFn): Required<Pick<OpsCtx,
   return {
     onInvocation: (op, cible, ctx) => applySummon(get, set, ctx.caster ?? cible, op, {
       divinite: ctx.divinite,
-      issue: ctx.issue, drDIncantation: ctx.drDIncantation, jetDeLAuteur: ctx.jetDeLAuteur, drDOption: ctx.drDOption, rounds: ctx.defaultDurationRounds ?? null, jusqua: ctx.defaultUntilTime,
+      issue: ctx.issue, drDIncantation: ctx.drDIncantation, jetDeLAuteur: ctx.jetDeLAuteur, drDOption: ctx.drDOption, ...(op.durationRounds === undefined ? { rounds: ctx.defaultDurationRounds ?? null, jusqua: ctx.defaultUntilTime } : { rounds: valeurSansTirage(op.durationRounds, ctx.caster ?? cible, get().catalogue) }),
       ...(ctx.sourceSpellId ? { label: ctx.label, spellId: ctx.sourceSpellId } : {}),
       cibleId: cible.id, centre: ctx.centreDeZone ?? (op.surLaCible ? cible.pos : undefined),
     }),
@@ -234,7 +236,7 @@ export function crochetDuCavalier(get: Get, set: SetFn): Required<Pick<OpsCtx, '
 }
 
 /** La source d'une Peur ou d'une Terreur que l'effet `source` de l'auteur `auteurId` inspire à `cible` : le Sort lui-même, sinon
- *  (`deLAuteur` compris) l'auteur, qui ne s'effraie pas lui-même. LDB 21 l.56 ; VDM 08 l.374 ; VDM 09 l.303 ; VDM 10 l.556 */
+ *  (`deLAuteur` compris) l'auteur, qui ne s'effraie pas lui-même. LDB 21 l.56 ; VDM 08 l.374 ; VDM 09 l.302 ; VDM 10 l.555 */
 function sourceDeLaFrayeur(battle: BattleState, cible: Combatant, auteurId: string, source: EffectSource | undefined, deLAuteur: boolean, cat: Catalogue): SourceEnVue | undefined {
   if (source?.kind === 'sort' && !deLAuteur) return { genre: 'etiquette', id: idDEtiquetteDeSort(auteurId, source.id), label: refLabel('spells', { id: source.id }, undefined, cat), groups: [] };
   const auteur = auteurId === cible.id ? undefined : inBattleId(battle, auteurId);
@@ -244,7 +246,7 @@ function sourceDeLaFrayeur(battle: BattleState, cible: Combatant, auteurId: stri
 /** Le crochet d'`applyOps` qui fait éprouver à `cible` la Peur ou la Terreur qu'un effet lui inspire (`OpsCtx.onFrayeur`),
  *  sur-le-champ : la Peur se pose et rend ses lignes, la Terreur ouvre son Test à la bande des passes de Round, et la suite l'attend. Rien pour qui est
  *  hors d'action, immunisé, allié connu, ou a déjà affronté la source, dont la Peur portée ne fait que monter. Celle d'un Sort finit
- *  avec lui. Relancé, il garde la plus tardive de ses fins. LDB 21 l.25, l.41, l.54-56 ; LDB 10 l.1051 ; CRB 041 l.23, l.43 ; VDM 08 l.372-374 ; VDM 09 l.299-303 */
+ *  avec lui. Relancé, il garde la plus tardive de ses fins. LDB 21 l.25, l.41, l.54-56 ; LDB 10 l.1051 ; CRB 041 l.23, l.43 ; VDM 08 l.372-374 ; VDM 09 l.298-302 */
 export function crochetDeLaFrayeur(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onFrayeur'>> {
   return {
     onFrayeur: (cible, frayeur, auteurId, ctx) => {
@@ -317,7 +319,7 @@ export function crochetDeTeleportation(get: Get, set: SetFn): Required<Pick<OpsC
       const scene = get().scene;
       if (!scene || !cible.pos) return true;
       if (!battle) { demanderLArriveeDuDecor(get, set, ctx.caster ?? cible, cible, casesDansLaPortee(metres, echelleDe(scene)), nomDeSource(ctx)); return true; }
-      if (inBattleId(battle, cible.id) && isOutOfAction(cible, get().catalogue)) return false;
+      if (inBattleId(battle, cible.id) && (isOutOfAction(cible, get().catalogue) || (ctx.caster !== undefined && ctx.caster.id !== cible.id && !echelleDesDeplacementsSubis(cible, get().catalogue)))) return false;
       const file = battle.teleportes ?? [], lanceur = ctx.caster ?? cible;
       const { devie, survolM, ...reste } = op;
       const jouee = { ...reste, ...(devie && effectivelyHostile(lanceur, cible) ? { devie } : {}), ...(survolM === undefined ? {} : { survolM: valeurSansTirage(survolM, lanceur, get().catalogue) }) };
@@ -378,14 +380,24 @@ function arriveesPossibles(scene: Scene, b: BattleState, c: Combatant, op: OpDeT
   const ici = garanti(c.pos, c.id, 'case du téléporté'), depart = origine ?? ici;
   const possibles = (op.terrain ? reachable : flyReachable)(scene, depart, cases, op.surLOccupant ? { ...env, ...barrieresContre(scene, b, c, cat), noStop: undefined, corpsTraverses: undefined } : env, cat);
   if (origine && tileKey(origine.x, origine.y, origine.z) !== tileKey(ici.x, ici.y, ici.z)) possibles.delete(tileKey(origine.x, origine.y, origine.z));
-  if (typeof op.survolM === 'number') for (const k of [...possibles.keys()]) if (!trajetDegage(scene, depart, tileFromKey(k), op.survolM, cat)) possibles.delete(k);
-  return possibles;
+  const { survolM, terrainsFermes } = op;
+  if (typeof survolM !== 'number' && !terrainsFermes) return possibles;
+  return porteeFiltree(possibles, (k) => {
+    const p = tileFromKey(k);
+    return (typeof survolM !== 'number' || trajetDegage(scene, depart, p, survolM, cat))
+      && (!terrainsFermes || (!terrainsFermes.some((t) => t === terrainSousLeCorps(scene, p, cat)) && trajetSousTerre(scene, depart, p, terrainsFermes, cat)));
+  });
+}
+
+/** Les cases (`tileKey`) de l'empreinte du décor `id`. */
+function casesDeLEmpreinte(scene: Scene, id: string, cat: Catalogue): Set<string> {
+  const ent = decorDeLaScene(scene, id);
+  return new Set(ent ? casesDuDecor(scene, ent, cat).map((p) => tileKey(p.x, p.y, p.z)) : []);
 }
 
 /** Les occupants de l'empreinte du décor `id`, qu'il emmène. VDM 08 l.403 */
 function occupantsDuDecor(scene: Scene, b: Pick<BattleState, 'combatants'>, id: string, cat: Catalogue): Combatant[] {
-  const ent = decorDeLaScene(scene, id);
-  const cases = new Set(ent ? casesDuDecor(scene, ent, cat).map((p) => tileKey(p.x, p.y, p.z)) : []);
+  const cases = casesDeLEmpreinte(scene, id, cat);
   return b.combatants.filter((o) => o.pos && !porteParLaScene(o, cat) && cases.has(tileKey(Math.round(o.pos.x), Math.round(o.pos.y), o.pos.z)));
 }
 
@@ -455,13 +467,16 @@ function deplacerLesOccupants(battle: BattleState, scene: Scene, occupants: read
 
 /** Le décor `c` surgit en `pt` avec ce qu'il porte et ceux qui s'y trouvent. VDM 08 l.403 */
 export function teleporterLeDecor(get: Get, set: SetFn, c: Combatant, pt: Pt): void {
-  const { battle, scene, catalogue: cat } = get();
+  const { battle, scene, catalogue: cat, partyPos } = get();
   if (!scene || !c.pos) return;
-  const { x, y, z = 0 } = c.pos;
+  const { x, y, z = 0 } = c.pos, d = { dx: pt.x - x, dy: pt.y - y, dz: (pt.z ?? 0) - z };
+  const suivre = (p: Pt): Pt => ({ ...p, x: p.x + d.dx, y: p.y + d.dy, ...(d.dz ? { z: (p.z ?? 0) + d.dz } : {}) });
+  const cases = casesDeLEmpreinte(scene, c.id, cat), surLui = (p: Pt): boolean => cases.has(tileKey(Math.round(p.x), Math.round(p.y), p.z));
   const emmenes = battle ? occupantsDuDecor(scene, battle, c.id, cat) : [];
-  const apres = deplacerLEntite(scene, c.id, pt, cat);
-  set({ scene: apres });
-  if (battle) deplacerLesOccupants(battle, apres, emmenes, { dx: pt.x - x, dy: pt.y - y, dz: (pt.z ?? 0) - z }, cat);
+  const personnes = scene.entities.filter((e) => e.kind === 'personnage' && !inBattleId(battle, e.id) && surLui({ ...e.pos, z: e.z }));
+  const apres = personnes.reduce((s, e) => deplacerLEntite(s, e.id, suivre({ ...e.pos, z: e.z }), cat), deplacerLEntite(scene, c.id, pt, cat));
+  set({ scene: apres, ...(!battle && surLui(partyPos) ? { partyPos: suivre(partyPos) } : {}) });
+  if (battle) deplacerLesOccupants(battle, apres, emmenes, d, cat);
 }
 
 type OpDeTeleportation = Teleportation['op'];
@@ -660,26 +675,35 @@ function arriveeDuMoteur(get: Get, lanceur: Combatant): Pt {
  *  (`BattleState.reconstitutions`), délai, nombre et Blessures tirés à la porte (`DES_DUNE_OP`). `SELF_REF` se
  *  résout au porteur de fiche du défunt (`Combatant.porteurDeFiche`, #1882). Un INSTANTANÉ minimal du défunt (id/name/kind/pos)
  *  sert de lanceur à `applySummon` au déclenchement. Le `cancelFlag` (précautions) reste désamorçable par un Effet de
- *  scène. Sans position (hors grille) : pas de point de reconstitution, rien n'est programmé. Middenheim 04 p.115 ; SWC 06 l.85 */
+ *  scène. Hors combat, ce qui naît d'un membre du groupe vient à la case du groupe dans la scène où il se trouve, ou en route à la première
+ *  scène où le groupe se tient. Tout autre défunt sans case ne programme rien.
+ *  Middenheim 04 p.115 ; SWC 06 l.85 ; LRCC 65 l.84 */
 function programmerLaReconstitution(
   get: Get, set: SetFn, actor: Combatant, op: Extract<GameOp, { op: 'scheduleRespawn' }>, { echeance, nombre, blessures }: ReconstitutionTiree, source: EffectSource | undefined,
 ): EntreeDuJournal[] {
-  if (!actor.pos || actor.corpsPerdu && actor.corpsPerdu.jusqua === undefined) return [];
+  const s = get();
+  const soi = op.creature.id === SELF_REF;
+  const duGroupe = !soi && !actor.pos && !s.battle && s.party.some((h) => h.id === actor.id);
+  const enRoute = duGroupe && !sceneDuLieu(s);
+  const pos = actor.pos ?? (duGroupe && !enRoute ? s.partyPos : undefined);
+  if ((!pos && !enRoute) || actor.ameBannie || actor.corpsPerdu && actor.corpsPerdu.jusqua === undefined) return [];
   // LDB 76 l.11 ; #1882
-  const porteur = op.creature.id === SELF_REF ? actor.porteurDeFiche : { ref: op.creature.id };
+  const porteur = soi ? actor.porteurDeFiche : { ref: op.creature.id };
   if (!porteur) throw new Error(`[scheduleRespawn] « ${actor.id} » n'a été spawné d'aucune fiche : \`creature: { id: 'self' }\` ne peut le reconstituer (#1882)`);
   const respawn: ScheduledRespawn = {
-    sceneId: garanti(get().scene, actor.id, 'scène du défunt').id,
-    caster: { id: actor.id, label: actor.label, kind: actor.kind, pos: { ...actor.pos } },
-    summon: { porteur, count: nombre, camp: op.camp, ...(blessures === undefined ? {} : { blessures }) },
+    ...(enRoute ? {} : { sceneId: garanti(s.scene, actor.id, 'scène du défunt').id }),
+    caster: { id: actor.id, label: actor.label, kind: actor.kind, ...(pos ? { pos: { ...pos } } : {}) },
+    summon: { porteur, count: nombre, camp: op.camp, ...(blessures === undefined ? {} : { blessures }), ...(soi ? {} : { naissance: true as const }) },
     ...(source ? { source } : {}),
   };
   const { battle, gameTime } = get();
   const programmee = (delai: number): ScheduledEffect => ({ executeAt: Math.max(gameTime + delai, actor.corpsPerdu?.jusqua ?? 0), cancelFlag: op.cancelFlag, respawn });
   if ('jours' in echeance) set((s: Jeu) => avecLaMinuterie(s, programmee(echeance.jours * MINUTES_PER_DAY), porteurDuFlow(s, actor.id)?.compagnie));
   else if (battle) battle.reconstitutions = [...(battle.reconstitutions ?? []), programmee(echeance.rounds * TIME_COST.combatRound)];
-  const fait: FaitApplique = { genre: 'presence', cible: actor.id, camp: campOf(actor), raison: 'reconstitution', valeur: 1 };
-  return [{ sorte: 'differe', echeance, fait, nom: nomDe(actor) }];
+  const surLeChamp = 'jours' in echeance && echeance.jours === 0;
+  if (surLeChamp && !enRoute) return [];
+  const fait: FaitApplique = { genre: 'presence', cible: actor.id, camp: soi ? campOf(actor) : campOf({ kind: kindDeLInvoque(actor, op.camp) }), raison: soi ? 'reconstitution' : 'invocation', valeur: 1 };
+  return [{ sorte: 'differe', echeance: surLeChamp ? 'prochaineScene' : echeance, fait, nom: soi ? nomDe(actor) : refLabel('creatures', op.creature, undefined, get().catalogue) }];
 }
 
 /** Le Type de Souffle du Sort et sa ligne de Dégâts : le Type fixé du Sort, sinon celui que donne le Domaine où `caster` le lance,
@@ -732,7 +756,7 @@ export function menerLeCouple(get: Get, set: SetFn, c: Combatant, chemin: Pt[], 
   for (const k of corps) bus.emit(EVT.ANIM_MOVE, { id: k.id, path: chemin, ...(allure ? { allure } : {}) });
   const eprouve = applyZoneCrossings(get, set, c, from, traversees); // Mur de feu & co (L11) : traverser coûte
   journaliserLEscalade(get, c, chemin);
-  noteApproachMove(c, from); // LDB 21 l.27 — événement EN ATTENTE : scellé à l'Action ou à la fin du tour
+  noteApproachMove(c, from); // LDB 21 l.27 — événement EN ATTENTE, scellé quand le déplacement ne se défait plus
   franchirLesPortes(get, set, c, chemin);
   return emettreLeDeplacement(get, set, c) || eprouve;
 }

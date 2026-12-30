@@ -3,7 +3,7 @@
  */
 import { CHAR_KEYS, CharKey, Characteristics, Combatant, effectRef, type ActiveEffect, type MaximumDesBlessures } from './types';
 import { isPrayerFamily } from './combatFeatures/types';
-import type { CodexTarget } from './ruleRefs';
+import type { CibleEnVue, CodexTarget } from './ruleRefs';
 import { volatilsDeCarac, passiveCharLines, sommeCharModsAdditifs, passiveMods, sommeAttrMods } from './trauma';
 import type { PassiveMod } from './ops/passifs';
 import { traitCharMods, traitCapability, isSwarm } from './traits/dispatch';
@@ -21,7 +21,7 @@ import {
 } from './armourBypass';
 import { encumbrancePenalties, palierAtteint } from './encumbrance';
 import { refDeRegle } from './reglesChiffrees';
-import { refLabel } from '../data/schemas/catalogue/libelles';
+import { cibleEnVue, refLabel } from '../data/schemas/catalogue/libelles';
 import { effetsAgissants, malusTu, parLancement } from './suspension';
 import { tableTotale } from '../lib/tableTotale';
 
@@ -30,7 +30,7 @@ import { tableTotale } from '../lib/tableTotale';
 export const malusAuPlancher = (mod: number, plancher: number, base: number): number => Math.max(mod, Math.min(0, plancher - base));
 
 /** Le modificateur `mod` posé sur `base`, borné pour que la valeur obtenue ne descende pas sous `min` ni ne passe `max`,
- *  sans ramener une `base` déjà au-delà (`malusAuPlancher`). LDB 51 l.33 ; VDM 11 l.418 ; VDM 09 l.499 */
+ *  sans ramener une `base` déjà au-delà (`malusAuPlancher`). LDB 51 l.33 ; VDM 11 l.418 ; VDM 09 l.498 */
 export function modEntreBornes(mod: number, { min, max }: { min?: number; max?: number }, base: number): number {
   if (mod < 0) return min === undefined ? mod : malusAuPlancher(mod, min, base);
   return max === undefined ? mod : Math.max(0, Math.min(mod, max - base));
@@ -82,7 +82,7 @@ export function effectPool(e: ActiveEffect, cat: Catalogue = catalogueDuProcessu
   return poolDeNonCumul(effectRef(e) ?? (e.spell ? { category: 'spells', id: e.spell.spellId } : undefined), cat);
 }
 
-interface VolatileEntry { label: string; value: number; ref?: CodexTarget; pool?: string; lancement?: string }
+interface VolatileEntry { label: string; value: number; ref?: CibleEnVue; pool?: string; lancement?: string }
 
 /** Contributions VOLATILES étiquetées RETENUES pour une Caractéristique — source UNIQUE de
  *  `effectiveChar` (leur Σ) et de `volatileCharLines` (leur affichage, issue #202). Un pool ne garde que
@@ -103,7 +103,7 @@ function volatileCharEntries(c: Combatant, key: CharKey, retenu: (e: ActiveEffec
 function volatilesHorsCharge(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => boolean, cat: Catalogue, mods: readonly PassiveMod[]): VolatileEntry[] {
   // Effet actif : son `label` propre + son renvoi (`effectRef`) — MÊME règle que les passifs (#1153).
   const entries: VolatileEntry[] = effetsAgissants(c).filter((e) => e.characteristic === key && retenu(e) && !malusTu(c, key, e.bonus))
-    .map((e) => ({ label: e.label, value: e.bonus, ref: effectRef(e), pool: effectPool(e, cat), lancement: e.lancement }));
+    .map((e) => ({ label: e.label, value: e.bonus, ref: cibleEnVue(effectRef(e)), pool: effectPool(e, cat), lancement: e.lancement }));
   entries.push(...volatilsDeCarac(mods, key, cat).map((p) => ({ label: p.label, value: p.mod, ref: p.ref, pool: poolDeNonCumul(p.src, cat) })));
   return retenirParPool(entries);
 }
@@ -258,7 +258,7 @@ function blessuresDesBonus(b: (k: CharKey) => number, size: SizeCategory, traits
   return woundsForSize(bonusDe, size, cat, avantTaille);
 }
 
-/** Parts du maximum des Blessures (LDB 05 l.1001, LDB 10 l.384, LDB 48 l.23, LDB 71 l.20, LDB 85 l.253) :
+/** Parts du maximum des Blessures (LDB 05 l.1000, LDB 10 l.384, LDB 48 l.23, LDB 71 l.20, LDB 85 l.253) :
  *  `derive` (`maxWounds` sur `charDesBlessures`, à `tailleCourante`), `facteur` (`facteurDesBlessures`), `plats`
  *  (`attrMod{wounds}` de `passiveMods` et des effets actifs). `passiveMods` collecté une fois par évaluation (#5982). */
 function partsDesBlessures(c: Combatant, cat: Catalogue): { derive: number; facteur: number; plats: number } {
@@ -290,7 +290,7 @@ export function blessuresDUneCreatureType(c: Combatant, cat: Catalogue = catalog
 }
 
 /**
- * Réconciliation des Blessures (LDB 05 l.1001, LDB 48 l.23) : `wounds.max` recalé sur `effectiveMaxWounds`.
+ * Réconciliation des Blessures (LDB 05 l.1000, LDB 48 l.23) : `wounds.max` recalé sur `effectiveMaxWounds`.
  * Les Points perdus se conservent, plancher 0 (LDB 48 l.27) : la part perdue sous 0 par une baisse du
  * maximum reste dans `perduesSousZero` tant que le courant est 0, et s'éteint dès qu'il remonte au-dessus.
  * PURE et IDEMPOTENTE : rend l'objet `wounds` reçu quand rien ne bouge.

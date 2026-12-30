@@ -13,6 +13,10 @@
     "mode": "attaque",
     "intent": "portee-arme",
     "coutAction": "action",
+    "rule": {
+      "id": "attaquer",
+      "type": "regle"
+    },
     "rendu": null
   },
   {
@@ -126,7 +130,11 @@
     "run": "armerLIntention",
     "intent": "portee-mouvement",
     "coutAction": "mouvement",
-    "maison": "le déplacement dépense le Mouvement du Tour — imputation du moteur, aucun verbatim de coût cité.",
+    "source": {
+      "book": "livre-de-base",
+      "page": 158,
+      "note": "LDB 13 l.86 « Mouvement »"
+    },
     "rule": {
       "id": "mouvement",
       "type": "regle"
@@ -154,7 +162,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 161,
-      "note": "LDB 14, Tableau des Difficultés de Combat"
+      "note": "LDB 14 l.61, Tableau des Difficultés de Combat"
     },
     "rendu": null,
     "marqueCouleur": "#d8c060",
@@ -250,7 +258,6 @@
     "run": "approvisionnerLArme",
     "candidates": "munitions-compatibles",
     "coutAction": "aucun",
-    "maison": "fixe la munition à charger ; le coût réel est celui du Rechargement qui suit.",
     "rendu": null
   },
   {
@@ -263,6 +270,11 @@
     "run": "basculerLeModeDeTouche",
     "modeDeTouche": "repousse",
     "coutAction": "aucun",
+    "source": {
+      "book": "livre-de-base",
+      "page": 298,
+      "note": "LDB 62 l.272 « Perturbante »"
+    },
     "maison": "arme un MODE d’attaque (la prochaine attaque repousse au lieu de blesser) — le coût est celui de l’attaque.",
     "rule": {
       "id": "perturbante",
@@ -387,6 +399,11 @@
     "run": "basculerLaPosture",
     "stance": "tirImmobile",
     "coutAction": "aucun",
+    "source": {
+      "book": "livre-de-base",
+      "page": 161,
+      "note": "LDB 14 l.70 « Tirer pendant un Round où vous utilisez aussi votre Mouvement. »"
+    },
     "maison": "la bascule ne consomme rien ; c'est le TIR effectué en posture qui dépense le Mouvement du Tour.",
     "rule": {
       "id": "tir-en-mouvement",
@@ -408,6 +425,11 @@
     "run": "basculerLaPosture",
     "stance": "dansLeTas",
     "coutAction": "aucun",
+    "source": {
+      "book": "livre-de-base",
+      "page": 162,
+      "note": "LDB 14 l.104 « Tirer dans le tas »"
+    },
     "maison": "la bascule ne consomme rien : elle change la Difficulté du TIR et la cible touchée, pas l'économie du Tour.",
     "rule": {
       "id": "tirer-dans-le-tas",
@@ -444,7 +466,12 @@
     "run": "aspergerDEau",
     "candidates": "cibles-aspersion",
     "coutAction": "action",
-    "maison": "coût repris du site historique sans verbatim de coût cité ni Test exigé — à re-vérifier au Source (MDG).",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 140,
+      "note": "MDG 16 l.19"
+    },
+    "maison": "MDG 16 l.19 ne dit pas ce que coûte l’aspersion au combat : une Action, sans Test.",
     "rendu": null
   },
   {
@@ -480,7 +507,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 158,
-      "note": "LDB 13 « OPTION : Sur la défensive »"
+      "note": "LDB 13 l.110 « OPTION : Sur la défensive »"
     },
     "rendu": null,
     "marqueCouleur": "#7090b0",
@@ -499,6 +526,31 @@
       "book": "archives-de-l-empire-2",
       "page": 59,
       "note": "ADE II 04 l.238"
+    },
+    "rendu": null
+  },
+  {
+    "id": "action-supplementaire",
+    "type": "actions",
+    "label": "Action supplémentaire",
+    "icon": "action/attaque-gratuite",
+    "surface": "situation",
+    "gate": [
+      "avantage-de-groupe",
+      "action-a-acheter",
+      "avantage-suffisant"
+    ],
+    "run": "acheterUneAction",
+    "coutAction": "gratuit",
+    "coutEnAvantage": 4,
+    "rule": {
+      "id": "depenses-d-avantage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 134,
+      "note": "AA 11 l.38"
     },
     "rendu": null
   },
@@ -777,7 +829,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 167
+      "page": 167,
+      "note": "LDB 16 l.35"
     },
     "rendu": null
   },
@@ -916,7 +969,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 115,
-      "note": "MDG 13 l.588, l.491, l.676"
+      "note": "MDG 13 l.586, l.489, l.674"
     },
     "rendu": null
   },
@@ -977,7 +1030,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 133
+      "page": 133,
+      "note": "LDB 10 l.97"
     },
     "rendu": null
   },
@@ -1001,7 +1055,8 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 136
+      "page": 136,
+      "note": "LDB 10 l.358"
     },
     "rendu": null
   },
@@ -1027,6 +1082,89 @@
       "book": "livre-de-base",
       "page": 135,
       "note": "LDB 10 l.306"
+    },
+    "rendu": null
+  },
+  {
+    "id": "battre",
+    "type": "actions",
+    "label": "Battre",
+    "icon": "melee/poing",
+    "surface": "situation",
+    "gate": [
+      "avantage-de-groupe",
+      "action-libre-hors-frenesie",
+      "engage",
+      "adversaire-au-contact",
+      "avantage-suffisant"
+    ],
+    "run": "tenterUnCoup",
+    "coutAction": "action",
+    "coutEnAvantage": 1,
+    "rule": {
+      "id": "depenses-d-avantage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 134,
+      "note": "AA 11 l.34"
+    },
+    "rendu": null
+  },
+  {
+    "id": "coup-tordu",
+    "type": "actions",
+    "label": "Coup tordu",
+    "icon": "melee/au-contact",
+    "surface": "situation",
+    "gate": [
+      "avantage-de-groupe",
+      "action-libre-hors-frenesie",
+      "engage",
+      "adversaire-au-contact",
+      "avantage-suffisant"
+    ],
+    "run": "tenterUnCoup",
+    "coutAction": "action",
+    "coutEnAvantage": 1,
+    "etatsAuChoix": [
+      {
+        "etat": {
+          "id": "aveugle"
+        }
+      },
+      {
+        "etat": {
+          "id": "empetre"
+        },
+        "objets": [
+          "corde",
+          "lasso",
+          "filet",
+          "filet-leste",
+          "filet-de-peche",
+          "filet-a-une-main"
+        ]
+      },
+      {
+        "etat": {
+          "id": "en-flammes"
+        },
+        "objets": [
+          "huile-de-lampe"
+        ]
+      }
+    ],
+    "maison": "La situation justifie toujours l’État (« si le MJ pense que la situation le justifie ») : Aveuglé sans objet, de la terre suffit ; Empêtré avec une corde ou un filet porté ; En Flammes avec une lampe à huile portée, qui ne s’use pas. Un même porteur n’inflige chaque État qu’une fois au même adversaire par combat. L’adversaire est au contact.",
+    "rule": {
+      "id": "depenses-d-avantage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "aux-armes",
+      "page": 134,
+      "note": "AA 11 l.35"
     },
     "rendu": null
   },
@@ -1063,7 +1201,11 @@
     "run": "manoeuvrerSurSoi",
     "candidates": "manoeuvres-sur-soi",
     "coutAction": "action",
-    "maison": "la Métamorphose consomme DEUX Actions (celle-ci puis le tour perdu) — plafond maison, aucun verbatim de coût cité.",
+    "source": {
+      "book": "middenheim",
+      "page": 116,
+      "note": "MCLB 04 l.44 « Métamorphose »"
+    },
     "rendu": null
   },
   {
@@ -1096,7 +1238,6 @@
     "run": "armerLAttaque",
     "candidates": "attaques-de-trait",
     "coutAction": "aucun",
-    "maison": "ARME l’attaque pour le clic-ennemi ; le coût est celui de l’attaque résolue.",
     "rendu": null
   },
   {
@@ -1127,6 +1268,11 @@
     ],
     "run": "immuniserALaPsychologie",
     "coutAction": "gratuit",
+    "source": {
+      "book": "livre-de-base",
+      "page": 171,
+      "note": "LDB 17 l.57"
+    },
     "maison": "dépense d’un point de Détermination, hors Action/Mouvement — imputation du moteur.",
     "rule": {
       "id": "determination",
@@ -1146,6 +1292,11 @@
     ],
     "run": "ignorerLesCritiques",
     "coutAction": "gratuit",
+    "source": {
+      "book": "livre-de-base",
+      "page": 171,
+      "note": "LDB 17 l.57"
+    },
     "maison": "dépense d’un point de Détermination, hors Action/Mouvement — imputation du moteur.",
     "rule": {
       "id": "determination",
@@ -1191,6 +1342,11 @@
     "run": "retirerUnEtat",
     "candidates": "etats-retirables",
     "coutAction": "gratuit",
+    "source": {
+      "book": "livre-de-base",
+      "page": 171,
+      "note": "LDB 17 l.57"
+    },
     "maison": "dépense d’un point de Détermination, hors Action/Mouvement — imputation du moteur.",
     "rule": {
       "id": "determination",
@@ -1208,6 +1364,11 @@
     "run": "monterEnSelle",
     "candidates": "montures-adjacentes",
     "coutAction": "mouvement",
+    "source": {
+      "book": "livre-de-base",
+      "page": 163,
+      "note": "LDB 14 l.175 « Combat monté »"
+    },
     "maison": "enfourcher n’exige aucun Test : l’imputation au Mouvement est notre arbitrage (la guideline ne tranche que les actes à Test). En marche, la règle « Sauter en marche » s’applique.",
     "rule": {
       "id": "combat-monte",
@@ -1228,6 +1389,11 @@
     ],
     "run": "mettrePiedATerre",
     "coutAction": "mouvement",
+    "source": {
+      "book": "livre-de-base",
+      "page": 163,
+      "note": "LDB 14 l.175 « Combat monté »"
+    },
     "maison": "Descendre à l’arrêt n’exige aucun Test : l’imputation au Mouvement est notre arbitrage. En marche, la règle « Sauter en marche » s’applique.",
     "rule": {
       "id": "combat-monte",
@@ -1334,7 +1500,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 118,
-      "note": "MDG 13 l.714"
+      "note": "MDG 13 l.712"
     },
     "rendu": null
   },
@@ -1428,6 +1594,11 @@
     "armed": true,
     "mode": "poussee",
     "coutAction": "mouvement",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 102,
+      "note": "MDG 12 l.446"
+    },
     "maison": "pousser l’engin dépense le MOUVEMENT de tout l’équipage — arbitrage maison (aucun Test, la guideline ne tranche pas).",
     "rendu": null
   },
@@ -1680,6 +1851,11 @@
     "run": "ramasserLObjet",
     "candidates": "objets-au-sol",
     "coutAction": "action",
+    "source": {
+      "book": "livre-de-base",
+      "page": 158,
+      "note": "LDB 13 l.106 « Actions gratuites »"
+    },
     "maison": "ramasser n’exige aucun Test (LDB 13 l.106) ; une arme lâchée se reprend d’une Action (CRB 036 l.80) : l’imputation à l’Action est notre arbitrage.",
     "rendu": null
   },
@@ -1957,6 +2133,11 @@
     ],
     "run": "chanterLaChanson",
     "coutAction": "gratuit",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 63,
+      "note": "MDG 09 l.32-40"
+    },
     "maison": "tâche PARALLÈLE : le chant occupe le chanteur, pas l’Action du navire — arbitrage maison (l’acte exige pourtant un Test).",
     "rule": {
       "id": "chanson-de-marin",
@@ -2012,7 +2193,6 @@
     "gate": "deplacement-annulable",
     "run": "annulerLeDeplacement",
     "coutAction": "aucun",
-    "maison": "annulation d’un déplacement non commis — affordance d’interface, aucun coût de jeu.",
     "rendu": null
   },
   {
@@ -2024,7 +2204,6 @@
     "gate": "toujours",
     "run": "terminerLeTour",
     "coutAction": "aucun",
-    "maison": "clôture du tour — ne dépense rien (ce qui reste est perdu).",
     "rendu": null
   },
   {
@@ -2036,7 +2215,6 @@
     "gate": "pause-de-round",
     "run": "lancerLeRound",
     "coutAction": "aucun",
-    "maison": "ouverture du Round depuis la pause d’initiative — geste de table, aucun coût de jeu.",
     "rendu": null
   },
   {
@@ -2048,7 +2226,6 @@
     "gate": "coop",
     "run": "leverLaMain",
     "coutAction": "aucun",
-    "maison": "demande de pause au prochain début de Round — geste de table (coop), aucun coût de jeu.",
     "rendu": null
   },
   {
@@ -2081,7 +2258,6 @@
     "exitSafe": false,
     "role": "valide",
     "coutAction": "aucun",
-    "maison": "clore le balayage ne commet aucun acte de jeu — coût nul, arbitrage d’interface.",
     "rendu": null
   },
   {
@@ -2096,7 +2272,6 @@
     "exitSafe": false,
     "role": "renonce",
     "coutAction": "aucun",
-    "maison": "renoncer à la 2ᵉ frappe ne dépense rien de plus (l’Action est déjà payée) — coût nul, arbitrage d’interface.",
     "rendu": null
   },
   {
@@ -2111,7 +2286,6 @@
     "exitSafe": true,
     "role": "valide",
     "coutAction": "aucun",
-    "maison": "revenir à la modale avec les cibles désignées ne commet aucun acte de jeu — coût nul, arbitrage d’interface.",
     "rendu": null
   },
   {
@@ -2126,7 +2300,6 @@
     "exitSafe": true,
     "role": "renonce",
     "coutAction": "aucun",
-    "maison": "reposer le gabarit — retour à la modale du sort, ou placeur du pilonnage refermé — ne commet aucun acte de jeu : coût nul, arbitrage d’interface.",
     "rendu": null
   },
   {
@@ -2155,7 +2328,6 @@
     "exitSafe": true,
     "role": "renonce",
     "coutAction": "aucun",
-    "maison": "désarmer la désignation de bordée ne commet aucun acte de jeu — coût nul, arbitrage d’interface.",
     "rendu": null
   },
   {
@@ -2184,7 +2356,6 @@
     "exitSafe": false,
     "role": "valide",
     "coutAction": "aucun",
-    "maison": "la case d’arrivée se choisit après un sort déjà payé ; arriver sur sa propre case ne coûte rien de plus — arbitrage d’interface.",
     "rendu": null
   }
 ]

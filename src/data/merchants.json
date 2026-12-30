@@ -15,7 +15,12 @@
     "bargainSkill": 45,
     "unitKinds": [
       "engin"
-    ]
+    ],
+    "acheteur": {
+      "metiers": [
+        "forgeron"
+      ]
+    }
   },
   {
     "id": "avitailleur",
@@ -54,6 +59,25 @@
     "rayon": [
       "nourriture-courses-journee",
       "ration"
+    ]
+  },
+  {
+    "id": "constructeur-de-bateaux",
+    "type": "merchants",
+    "label": "Constructeur de bateaux",
+    "categorie": {
+      "subTypes": [
+        "munition-de-siege"
+      ]
+    },
+    "resaleRate": 0.5,
+    "bargainSkill": 45,
+    "curated": [
+      "pieces-detachees-de-navire"
+    ],
+    "unitKinds": [
+      "navire",
+      "engin"
     ]
   },
   {
@@ -98,7 +122,8 @@
       "ciseau",
       "ration",
       "tente",
-      "sac-de-couchage"
+      "sac-de-couchage",
+      "bandages"
     ]
   },
   {
@@ -471,5 +496,26 @@
       "page": 32,
       "note": "HEPG 09 l.5-20, l.99-120"
     }
+  },
+  {
+    "id": "acheteur-particulier",
+    "type": "merchants",
+    "label": "Acheteur particulier",
+    "categorie": {},
+    "resaleRate": 0.5,
+    "bargainSkill": 50,
+    "rayon": [],
+    "acheteur": {
+      "metiers": [
+        "collectionneur"
+      ],
+      "exclusif": true
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.7"
+    },
+    "maison": "Le livre dit qu’un amateur paie une prise plus cher, jamais qui il est : un particulier qui n’achète que ce qu’il cherche et ne vend rien."
   }
 ]

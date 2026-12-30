@@ -1,4 +1,6 @@
+import { echelleDesDeplacementsSubis } from '../../engine/trauma';
 import { nomDe } from '../../engine/nom';
+import { METRES_PAR_PIED } from '../../engine/coque';
 import type { SansMarqueNonAffichable } from '../../i18n/playerText';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CascadeStep } from '../pendings/cascade';
@@ -26,7 +28,7 @@ import type { DimensionAuDR } from '../../data/schemas/grammaire/mecanique/valeu
 import { isOutOfAction } from '../../engine/conditions';
 import { discTiles, inMapBounds, semisDeLaPart, casesDeLaZdE, zoneCovers, zoneSansEffetSur, surLaCarte, zoneTargets, poseurDeLaZone } from '../monde/zones';
 import type { ImpactEnAttente, BattleZone, SolDeZone, PoseDeZone } from '../monde/zones';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Scene } from '../monde/scene';
 import { echelleDe, estContinue } from '../../geometry/grid';
 import { entrePoints } from '../monde/batiment/plan';
@@ -114,12 +116,13 @@ export function poseVoisine(pose: PoseDeZone, n: number, scene: Scene | null): P
 }
 
 /** Projette hors de la zone `zone`, avant qu'elle ne se ferme, chacun de ceux qu'elle couvre et que rien n'en protège, à l'opposé
- *  de son `centre`, ou par le côté libre le plus proche de ce sens ; cerné de toutes parts, il y reste. VDM 10 l.520 */
+ *  de son `centre`, ou par le côté libre le plus proche de ce sens ; cerné de toutes parts, il y reste. VDM 10 l.519 */
 export function expulserDeLaZone(get: Get, set: SetFn, zone: BattleZone, centre: Pt): void {
   const { battle, scene, catalogue: cat } = get();
   if (!battle || !scene) return;
   for (const c of battle.combatants.filter((x) => x.pos && !isStructure(x) && zoneCovers(zone, x, scene, cat) && zoneTargets(zone, x, poseurDeLaZone(zone, battle.combatants), cat) && !zoneSansEffetSur(zone, x, cat))) {
     const corps = mountOf(battle, c) ?? c;
+    if (!echelleDesDeplacementsSubis(corps, cat)) continue;
     const depart = { ...corps.pos! };
     const env = moveEnv(scene, battle, corps, cat);
     const voulu = sensDepuis(centre, depart, echelleDe(scene));
@@ -153,8 +156,8 @@ function dureeDeLOp(get: Get, caster: Combatant, { permanentSi, durationHours }:
 }
 
 /** Le sol `sol` d'une op `zone`, son élévation résolue au lancer de `caster`. VDM 04 l.262, l.329 */
-export const solDeLOp = (sol: Omit<SolDeZone, 'hauteurM'> & { hauteurM?: DimensionAuDR }, caster: Combatant, drs: DrsDuCtx, cat: Catalogue): SolDeZone => ({
-  ...(sol.terrain ? { terrain: sol.terrain } : {}), ...(sol.sur ? { sur: sol.sur } : {}), ...(sol.hauteurM === undefined ? {} : { hauteurM: metresAuDR(sol.hauteurM, caster, drs, cat) }),
+export const solDeLOp = ({ surEau, ...sol }: Omit<SolDeZone, 'hauteurM' | 'sur'> & { hauteurM?: DimensionAuDR; sur?: { id: string }; surEau?: true }, caster: Combatant, drs: DrsDuCtx, cat: Catalogue): SolDeZone => ({
+  ...(sol.terrain ? { terrain: sol.terrain } : {}), ...(sol.sur ? { sur: [sol.sur] } : surEau ? { sur: collectionDuCatalogue('terrains', cat).filter((x) => x.eau).map(({ id }) => ({ id })) } : {}), ...(sol.hauteurM === undefined ? {} : { hauteurM: metresAuDR(sol.hauteurM, caster, drs, cat) }),
 });
 
 /** Le passif `op` d'une zone, ce que le DR du lancer lui donne figé à la pose. VDM 04 l.416 */
@@ -182,10 +185,12 @@ export function zoneDeLOp(get: Get, caster: Combatant, pz: Extract<GameOp, { op:
     ...(pz.hauteurM ? { hauteurM: metresAuDR(pz.hauteurM, caster, drs, get().catalogue) } : {}),
     ...(pz.structure ? { structure: { id: pz.structure.id } } : {}),
     ...(pz.abri ? { abri: pz.abri } : {}),
+    ...(pz.portes ? { portes: pz.portes } : {}),
     ...(pz.chasse ? { chasse: pz.chasse } : {}),
     ...(pz.cielAlentour ? { cielAlentour: pz.cielAlentour } : {}),
     ...(pz.onCross ? { onCross: pz.onCross } : {}),
     ...(pz.perRound ? { perRound: pz.perRound } : {}),
+    ...(pz.quiLEntend ? { quiLEntend: pz.quiLEntend, entendueAM: pz.entendueAM } : {}),
     ...(pz.quiLaVoit ? { quiLaVoit: pz.quiLaVoit } : {}),
     ...(pz.franchit ? { franchit: pz.franchit } : {}),
     ...(pz.barriere ? { barriere: pz.barriere } : {}),
@@ -228,4 +233,4 @@ export const DISTANCE_DE_DISPERSION: DiceSpec = { n: 2, sides: 10 };
 /** La distance d'une arme désarmée, en pieds. CRB 021 l.195 */
 export const DISTANCE_DU_DESARMEMENT: DiceSpec = { n: 1, sides: 10 };
 /** Mètres par unité de distance d'une Dispersion. CRB 021 l.195 */
-export const METRES_PAR_UNITE: Readonly<Record<DispersionDifferee['unite'], number>> = { m: 1, pieds: 0.3048 };
+export const METRES_PAR_UNITE: Readonly<Record<DispersionDifferee['unite'], number>> = { m: 1, pieds: METRES_PAR_PIED };

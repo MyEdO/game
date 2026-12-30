@@ -3,13 +3,14 @@ import { type Brouillon, type Seance, auJourLeJour, entamee, etat, quitter, tabl
 import { vueDeGestion } from '../partieDeGestion';
 import { calculer, jouerLeTour, ordonner, poserLeCoup, prendre, tenter } from './tour';
 import { departEnScene, enScene, sansChemin } from '../../../src/hote/enScene';
+import { semaineNeuve } from '../../../src/hote/bilanDeLaSemaine';
 import { t } from '../../../src/i18n';
 import { jouerLeJeu } from '../../../src/hote/jouerLeJeu';
 import { jeuDuClicDeScene } from '../ecranDeScene';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import type { ServiceDeVisite } from '../../immersion/immersion';
 import type { Bouton } from '../../../src/hote/elements';
-import { combatOuvert } from '../ecranDeCombat';
+import { combatOuvert } from '../combatALEcran';
 import { rendre } from './rendu';
 import type { coeurARouvrir } from '../../../src/hote/groupe';
 import { ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
@@ -58,6 +59,10 @@ export const prendreLaRoute = (seance: Seance, agir: () => void) => seance.voile
   seance.ouvert = null;
   prendre(seance, () => calculer(seance, function* () {
     seance.voyageDepuis = seance.journal.length;
+    if (auJourLeJour(seance)) {
+      seance.routeDepuis = { lieu: seance.joueur.lieu(), minute: etat(seance).gameTime };
+      seance.vecue = semaineNeuve(etat(seance));
+    }
     agir();
     if (!auJourLeJour(seance)) seance.joueur.tenirLesAutres(seance.panneau).forEach((c) => poserLeCoup(seance, c));
     if (!etat(seance).preparation && etat(seance).tourDeCampagne) yield* jouerLeTour(seance);

@@ -15,28 +15,32 @@
         "id": "commune",
         "source": {
           "book": "livre-de-base",
-          "page": 302
+          "page": 302,
+          "note": "LDB 66 l.26"
         }
       },
       {
         "id": "chambre",
         "source": {
           "book": "livre-de-base",
-          "page": 302
+          "page": 302,
+          "note": "LDB 66 l.28"
         }
       },
       {
         "id": "grande",
         "source": {
           "book": "livre-de-base",
-          "page": 302
+          "page": 302,
+          "note": "LDB 66 l.28"
         }
       },
       {
         "id": "repas",
         "source": {
           "book": "livre-de-base",
-          "page": 302
+          "page": 302,
+          "note": "LDB 66 l.16"
         }
       }
     ],
@@ -69,7 +73,39 @@
           }
         }
       }
-    ]
+    ],
+    "rafistoleur": {
+      "skill": {
+        "id": "metier",
+        "spec": "charpentier"
+      },
+      "artisan": 45,
+      "tarif": 1
+    },
+    "maison": "EDOC 07 l.355 donne à la plupart des auberges relais un forgeron qui sait peut-être assez de charpenterie pour rafistoler un véhicule : toute auberge en a un, au lieu comme sur une route à auberges, qui vaut 45, sous l’artisan d’une ville, et prend 1 CO par heure de travail, s’il réussit. #7491",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 30,
+      "note": "EDOC 07 l.355"
+    },
+    "construction": {
+      "price": {
+        "gold": 155,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 25,
+      "themes": {
+        "commerce": 2
+      },
+      "revenu": 115,
+      "source": {
+        "book": "archives-de-l-empire-3",
+        "page": 21,
+        "note": "ADE3 15 l.9 ; ADE3 15 l.21"
+      },
+      "maison": "Le prix est celui de l’Entreprise de même nature (ADE III, premier au troisième niveau d’une taverne) ; la durée du chantier, la Taille et l’effet sur la ville sont des valeurs d’adaptation."
+    }
   },
   {
     "id": "port",
@@ -77,6 +113,9 @@
     "label": "Port",
     "icon": "voyage/ancre",
     "hostLine": "Bienvenue à quai ! Amarrage, fret et passage — ici on négocie tout ce qui flotte, et le reste aussi.",
+    "merchantArchetype": {
+      "id": "constructeur-de-bateaux"
+    },
     "backdrop": {
       "id": "port"
     },
@@ -88,6 +127,20 @@
           "effet": {
             "type": "ouvrirLEtablissement",
             "ecran": "port"
+          }
+        },
+        "temps": {
+          "minutes": 0
+        }
+      },
+      {
+        "id": "acheter",
+        "label": "Acheter un navire",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ouvrirLEtablissement",
+            "ecran": "boutique"
           }
         },
         "temps": {
@@ -162,7 +215,33 @@
         }
       }
     ],
-    "consacre": true
+    "consacre": true,
+    "construction": {
+      "price": {
+        "gold": 115,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 60,
+      "taille": 2,
+      "themes": {
+        "foi": 2
+      },
+      "humeur": {
+        "jauge": {
+          "id": "popularite"
+        },
+        "facteur": {
+          "id": "bienfait-de-la-ville"
+        }
+      },
+      "source": {
+        "book": "archives-de-l-empire-3",
+        "page": 17,
+        "note": "ADE3 13 l.9 ; ADE3 13 l.21"
+      },
+      "maison": "Le prix est celui de l’Entreprise de même nature (ADE III, premier au troisième niveau d’un temple) ; la durée du chantier, la Taille et l’effet sur la ville sont des valeurs d’adaptation."
+    }
   },
   {
     "id": "forgeron",
@@ -195,11 +274,37 @@
     "ateliers": [
       "atelier-forgeron"
     ],
-    "maison": "LDB 23 l.76 exige un atelier adéquat sans dire où le trouver : la forge ouvre le sien à l’artisan de passage, sans prix, valeur maison révisable.",
+    "maison": "LDB 23 l.76 exige un atelier adéquat sans dire où le trouver : la forge ouvre le sien à l’artisan de passage, sans prix, valeur maison révisable. Il rafistole un véhicule comme le forgeron d’une auberge relais (EDOC 07 l.355), à la même valeur et au même prix. #7491",
     "source": {
       "book": "livre-de-base",
       "page": 196,
       "note": "LDB 23 l.76"
+    },
+    "rafistoleur": {
+      "skill": {
+        "id": "metier",
+        "spec": "charpentier"
+      },
+      "artisan": 45,
+      "tarif": 1
+    },
+    "construction": {
+      "price": {
+        "gold": 20,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 20,
+      "themes": {
+        "commerce": 1
+      },
+      "revenu": 15,
+      "source": {
+        "book": "archives-de-l-empire-3",
+        "page": 13,
+        "note": "ADE3 11 l.9 ; ADE3 11 l.21"
+      },
+      "maison": "Le prix est celui de l’Entreprise de même nature (ADE III, premier et deuxième niveaux d’un atelier) ; la durée du chantier, la Taille et l’effet sur la ville sont des valeurs d’adaptation."
     }
   },
   {
@@ -538,27 +643,69 @@
       "book": "livre-de-base",
       "page": 201,
       "note": "LDB 23 l.244-248"
+    },
+    "construction": {
+      "price": {
+        "gold": 55,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 15,
+      "themes": {
+        "commerce": 1,
+        "humbles": 1
+      },
+      "revenu": 45,
+      "source": {
+        "book": "archives-de-l-empire-3",
+        "page": 21,
+        "note": "ADE3 15 l.9 ; ADE3 15 l.21"
+      },
+      "maison": "Le prix est celui de l’Entreprise de même nature (ADE III, premier et deuxième niveaux d’une taverne) ; la durée du chantier, la Taille et l’effet sur la ville sont des valeurs d’adaptation."
     }
   },
   {
     "id": "guilde",
     "type": "lieux-services",
     "label": "Guilde",
-    "icon": "marchand/marche-conclu"
+    "icon": "marchand/marche-conclu",
+    "construction": {
+      "price": {
+        "gold": 320,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 40,
+      "taille": 3,
+      "themes": {
+        "commerce": 2
+      },
+      "revenu": 230,
+      "source": {
+        "book": "ennemi-dans-l-ombre",
+        "page": 125,
+        "note": "EDO 10 l.243"
+      },
+      "maison": "Le prix est celui de l’Entreprise de même nature (ADE III, premier au quatrième niveau d’un atelier) ; la durée du chantier, la Taille et l’effet sur la ville sont des valeurs d’adaptation."
+    }
   },
   {
     "id": "chantier",
     "type": "lieux-services",
     "label": "Chantier naval",
     "icon": "objet/divers",
+    "merchantArchetype": {
+      "id": "constructeur-de-bateaux"
+    },
     "offres": [
       {
-        "id": "entrer",
+        "id": "acheter",
+        "label": "Acheter un navire",
         "flow": {
           "kind": "effet",
           "effet": {
             "type": "ouvrirLEtablissement",
-            "ecran": "port"
+            "ecran": "boutique"
           }
         },
         "temps": {
@@ -574,6 +721,26 @@
       "book": "livre-de-base",
       "page": 196,
       "note": "LDB 23 l.76"
+    },
+    "construction": {
+      "price": {
+        "gold": 120,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 60,
+      "taille": 3,
+      "fleuve": true,
+      "themes": {
+        "commerce": 2
+      },
+      "revenu": 90,
+      "source": {
+        "book": "altdorf-couronne-de-l-empire",
+        "page": 85,
+        "note": "ACE 05 l.880"
+      },
+      "maison": "Le prix est celui de l’Entreprise de même nature (ADE III, premier au troisième niveau d’un atelier) ; la durée du chantier, la Taille et l’effet sur la ville sont des valeurs d’adaptation."
     }
   },
   {
@@ -863,7 +1030,26 @@
           "minutes": 0
         }
       }
-    ]
+    ],
+    "construction": {
+      "price": {
+        "gold": 355,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 30,
+      "taille": 2,
+      "themes": {
+        "commerce": 2
+      },
+      "revenu": 255,
+      "source": {
+        "book": "altdorf-couronne-de-l-empire",
+        "page": 186,
+        "note": "ACE 07 l.947 ; MCLB 02 l.116"
+      },
+      "maison": "Le prix est celui de l’Entreprise de même nature (ADE III, premier au quatrième niveau d’un étal) ; la durée du chantier, la Taille et l’effet sur la ville sont des valeurs d’adaptation."
+    }
   },
   {
     "id": "apothicairerie",
@@ -917,14 +1103,63 @@
     "label": "Caserne",
     "icon": "objet/bouclier",
     "nourritLesSiens": true,
-    "maison": "MyEdO/game#7616 : le livre ne dit pas qui nourrit une garnison. Son seigneur : ses soldats y ont le gîte et le couvert sans payer."
+    "source": {
+      "book": "livre-de-base",
+      "page": 289,
+      "note": "LDB 57 l.36"
+    },
+    "maison": "MyEdO/game#7616 : le livre ne dit pas qui nourrit une garnison. Son seigneur : ses soldats y ont le gîte et le couvert sans payer.",
+    "construction": {
+      "price": {
+        "gold": 150,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 40,
+      "taille": 2,
+      "themes": {
+        "defense": 2
+      },
+      "hommes": {
+        "poste": "garnison",
+        "count": 25
+      },
+      "source": {
+        "book": "ennemi-dans-l-ombre",
+        "page": 132,
+        "note": "EDO 10 l.446"
+      },
+      "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
+    }
   },
   {
     "id": "poste-du-guet",
     "type": "lieux-services",
     "label": "Poste du Guet",
     "icon": "objet/bouclier",
-    "geole": "poste"
+    "geole": "poste",
+    "construction": {
+      "price": {
+        "gold": 40,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 15,
+      "taille": 2,
+      "themes": {
+        "ordre": 2
+      },
+      "hommes": {
+        "poste": "guet",
+        "count": 5
+      },
+      "source": {
+        "book": "ennemi-dans-l-ombre",
+        "page": 134,
+        "note": "EDO 10 l.498"
+      },
+      "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
+    }
   },
   {
     "id": "prison",
@@ -944,19 +1179,96 @@
     "id": "hospice",
     "type": "lieux-services",
     "label": "Hospice",
-    "icon": "foi/coeur"
+    "icon": "foi/coeur",
+    "construction": {
+      "price": {
+        "gold": 200,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 45,
+      "taille": 3,
+      "themes": {
+        "humbles": 2,
+        "foi": 1
+      },
+      "revenu": -24,
+      "humeur": {
+        "jauge": {
+          "id": "popularite"
+        },
+        "facteur": {
+          "id": "bienfait-de-la-ville"
+        }
+      },
+      "source": {
+        "book": "ennemi-dans-l-ombre",
+        "page": 133,
+        "note": "EDO 10 l.458 ; MCLB 02 l.1682"
+      },
+      "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
+    }
   },
   {
     "id": "spectacle",
     "type": "lieux-services",
     "label": "Salle de spectacle",
-    "icon": "scenario/opera"
+    "icon": "scenario/opera",
+    "construction": {
+      "price": {
+        "gold": 200,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 45,
+      "taille": 3,
+      "themes": {
+        "humbles": 1,
+        "commerce": 1
+      },
+      "revenu": 90,
+      "humeur": {
+        "jauge": {
+          "id": "popularite"
+        },
+        "facteur": {
+          "id": "bienfait-de-la-ville"
+        }
+      },
+      "source": {
+        "book": "altdorf-couronne-de-l-empire",
+        "page": 184,
+        "note": "ACE 07 l.893"
+      },
+      "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
+    }
   },
   {
     "id": "entrepot",
     "type": "lieux-services",
     "label": "Entrepôt",
-    "icon": "objet/tonneau"
+    "icon": "objet/tonneau",
+    "construction": {
+      "price": {
+        "gold": 100,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 20,
+      "taille": 2,
+      "fleuve": true,
+      "themes": {
+        "commerce": 1
+      },
+      "revenu": 75,
+      "vivres": 7,
+      "source": {
+        "book": "batiments-du-reikland",
+        "page": 5,
+        "note": "BDR 05 l.28"
+      },
+      "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
+    }
   },
   {
     "id": "place",
@@ -1290,6 +1602,11 @@
     "label": "Camp de l’armée",
     "icon": "repos/campement",
     "nourritLesSiens": true,
+    "source": {
+      "book": "livre-de-base",
+      "page": 289,
+      "note": "LDB 57 l.36"
+    },
     "maison": "MyEdO/game#7616 : le livre ne dit pas qui nourrit une garnison. Son seigneur : ses soldats y ont le gîte et le couvert sans payer."
   },
   {
@@ -1298,6 +1615,11 @@
     "label": "Campement",
     "icon": "repos/campement",
     "nourritLesSiens": true,
+    "source": {
+      "book": "livre-de-base",
+      "page": 289,
+      "note": "LDB 57 l.36"
+    },
     "maison": "MyEdO/game#7616 : le gîte d’une tribu, d’une harde ou d’une bande hors des lieux habités, qui loge et nourrit les siens de ce qu’elle chasse et pille alentour."
   },
   {
@@ -1349,7 +1671,22 @@
         },
         "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG."
       }
-    ]
+    ],
+    "construction": {
+      "jours": 20,
+      "themes": {
+        "humbles": 1,
+        "commerce": 1
+      },
+      "vivres": 7,
+      "revenu": 60,
+      "source": {
+        "book": "lustria",
+        "page": 210,
+        "note": "Lustria 86 l.26"
+      },
+      "maison": "Le prix est celui du premier niveau de la structure, le Bois au prix de l’importation (Lustria 86 l.37) ; la durée du chantier et l’effet hors d’une colonie sont des valeurs d’adaptation."
+    }
   },
   {
     "id": "fortification",
@@ -1385,7 +1722,20 @@
         "maison": "Timber : la marchandise Bois (`bois-mer`) en Encombrement, 1 Timber pesant 1 Encombrement (Lustria 86 l.40) ; Lustria 86 l.52 renvoie le commerce colonial aux règles de MDG."
       }
     ],
-    "detruiteALaPlace": true
+    "detruiteALaPlace": true,
+    "construction": {
+      "jours": 20,
+      "themes": {
+        "defense": 2
+      },
+      "clos": true,
+      "source": {
+        "book": "lustria",
+        "page": 211,
+        "note": "Lustria 86 l.44"
+      },
+      "maison": "Le prix est celui du premier niveau de la structure, le Bois au prix de l’importation (Lustria 86 l.37) ; la durée du chantier et l’effet hors d’une colonie sont des valeurs d’adaptation."
+    }
   },
   {
     "id": "port-de-colonie",
@@ -10907,5 +11257,678 @@
         "label": "Secret"
       }
     ]
+  },
+  {
+    "id": "moulin",
+    "type": "lieux-services",
+    "label": "Moulin",
+    "icon": "marchand/grain",
+    "source": {
+      "book": "mort-sur-le-reik",
+      "page": 79,
+      "note": "MSR 08 l.354 ; EERC 128 l.37"
+    },
+    "construction": {
+      "price": {
+        "gold": 120,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 30,
+      "taille": 1,
+      "themes": {
+        "commerce": 1,
+        "humbles": 1
+      },
+      "revenu": 90,
+      "source": {
+        "book": "mort-sur-le-reik",
+        "page": 79,
+        "note": "MSR 08 l.354 ; EERC 128 l.37"
+      },
+      "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
+    }
+  },
+  {
+    "id": "grenier",
+    "type": "lieux-services",
+    "label": "Grenier",
+    "icon": "objet/sac",
+    "source": {
+      "book": "empire-en-ruine-compagnon",
+      "page": 120,
+      "note": "EERC 128 l.37"
+    },
+    "construction": {
+      "price": {
+        "gold": 100,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 25,
+      "taille": 2,
+      "themes": {
+        "humbles": 1,
+        "defense": 1
+      },
+      "vivres": 28,
+      "source": {
+        "book": "empire-en-ruine-compagnon",
+        "page": 120,
+        "note": "EERC 128 l.37"
+      },
+      "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
+    }
+  },
+  {
+    "id": "scierie",
+    "type": "lieux-services",
+    "label": "Scierie",
+    "icon": "objet/marteau",
+    "source": {
+      "book": "rat-cornu",
+      "page": 112,
+      "note": "LRC 80 l.21"
+    },
+    "construction": {
+      "price": {
+        "gold": 80,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 20,
+      "themes": {
+        "commerce": 1
+      },
+      "produit": {
+        "id": "bois-terre"
+      },
+      "revenu": 60,
+      "source": {
+        "book": "rat-cornu",
+        "page": 112,
+        "note": "LRC 80 l.21"
+      },
+      "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
+    }
+  },
+  {
+    "id": "brasserie",
+    "type": "lieux-services",
+    "label": "Brasserie",
+    "icon": "objet/tonneau",
+    "source": {
+      "book": "altdorf-couronne-de-l-empire",
+      "page": 150,
+      "note": "ACE 06 l.588"
+    },
+    "construction": {
+      "price": {
+        "gold": 90,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 20,
+      "taille": 2,
+      "themes": {
+        "commerce": 1
+      },
+      "revenu": 70,
+      "source": {
+        "book": "altdorf-couronne-de-l-empire",
+        "page": 150,
+        "note": "ACE 06 l.588"
+      },
+      "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
+    }
+  },
+  {
+    "id": "distillerie",
+    "type": "lieux-services",
+    "label": "Distillerie",
+    "icon": "objet/pot",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 75,
+      "note": "MSRC 13 l.216"
+    },
+    "construction": {
+      "price": {
+        "gold": 120,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 20,
+      "taille": 2,
+      "themes": {
+        "commerce": 2
+      },
+      "produit": {
+        "id": "vin-eau-de-vie"
+      },
+      "revenu": 80,
+      "source": {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 75,
+        "note": "MSRC 13 l.216"
+      },
+      "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
+    }
+  },
+  {
+    "id": "fonderie",
+    "type": "lieux-services",
+    "label": "Fonderie",
+    "icon": "objet/marteau",
+    "source": {
+      "book": "altdorf-couronne-de-l-empire",
+      "page": 156,
+      "note": "ACE 07 l.109"
+    },
+    "construction": {
+      "price": {
+        "gold": 250,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 45,
+      "taille": 3,
+      "exige": [
+        "gisement",
+        "mine",
+        "mine-seigneuriale"
+      ],
+      "themes": {
+        "commerce": 2,
+        "defense": 1
+      },
+      "produit": {
+        "id": "metal"
+      },
+      "revenu": 200,
+      "source": {
+        "book": "altdorf-couronne-de-l-empire",
+        "page": 156,
+        "note": "ACE 07 l.109"
+      },
+      "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
+    }
+  },
+  {
+    "id": "mine-seigneuriale",
+    "type": "lieux-services",
+    "label": "Mine du seigneur",
+    "icon": "objet/marteau",
+    "source": {
+      "book": "salzenmund",
+      "page": 126,
+      "note": "Salzenmund 65 l.57"
+    },
+    "construction": {
+      "price": {
+        "gold": 200,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 60,
+      "exige": [
+        "gisement"
+      ],
+      "themes": {
+        "commerce": 2
+      },
+      "produit": {
+        "id": "metal"
+      },
+      "revenu": 180,
+      "source": {
+        "book": "salzenmund",
+        "page": 126,
+        "note": "Salzenmund 65 l.57"
+      },
+      "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
+    }
+  },
+  {
+    "id": "orphelinat",
+    "type": "lieux-services",
+    "label": "Orphelinat",
+    "icon": "foi/coeur",
+    "source": {
+      "book": "middenheim",
+      "page": 77,
+      "note": "MCLB 02 l.1456"
+    },
+    "construction": {
+      "price": {
+        "gold": 120,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 30,
+      "taille": 3,
+      "themes": {
+        "humbles": 2
+      },
+      "revenu": -12,
+      "humeur": {
+        "jauge": {
+          "id": "popularite"
+        },
+        "facteur": {
+          "id": "bienfait-de-la-ville"
+        }
+      },
+      "source": {
+        "book": "middenheim",
+        "page": 77,
+        "note": "MCLB 02 l.1456"
+      },
+      "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
+    }
+  },
+  {
+    "id": "bains-publics",
+    "type": "lieux-services",
+    "label": "Bains publics",
+    "icon": "repos/lit",
+    "source": {
+      "book": "altdorf-couronne-de-l-empire",
+      "page": 119,
+      "note": "ACE 05 l.1834"
+    },
+    "construction": {
+      "price": {
+        "gold": 150,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 30,
+      "taille": 3,
+      "themes": {
+        "humbles": 2,
+        "commerce": 1
+      },
+      "revenu": 60,
+      "humeur": {
+        "jauge": {
+          "id": "popularite"
+        },
+        "facteur": {
+          "id": "bienfait-de-la-ville"
+        }
+      },
+      "source": {
+        "book": "altdorf-couronne-de-l-empire",
+        "page": 119,
+        "note": "ACE 05 l.1834"
+      },
+      "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
+    }
+  },
+  {
+    "id": "egouts",
+    "type": "lieux-services",
+    "label": "Égouts",
+    "icon": "scenario/puits",
+    "source": {
+      "book": "middenheim",
+      "page": 107,
+      "note": "MCLB 02 l.2444"
+    },
+    "construction": {
+      "price": {
+        "gold": 250,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 60,
+      "taille": 3,
+      "themes": {
+        "ordre": 1,
+        "humbles": 2
+      },
+      "humeur": {
+        "jauge": {
+          "id": "popularite"
+        },
+        "facteur": {
+          "id": "bienfait-de-la-ville"
+        }
+      },
+      "source": {
+        "book": "middenheim",
+        "page": 107,
+        "note": "MCLB 02 l.2444"
+      },
+      "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
+    }
+  },
+  {
+    "id": "fontaine",
+    "type": "lieux-services",
+    "label": "Fontaine",
+    "icon": "scenario/puits",
+    "source": {
+      "book": "middenheim",
+      "page": 93,
+      "note": "MCLB 02 l.1936"
+    },
+    "construction": {
+      "price": {
+        "gold": 40,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 10,
+      "taille": 1,
+      "themes": {
+        "humbles": 2
+      },
+      "humeur": {
+        "jauge": {
+          "id": "popularite"
+        },
+        "facteur": {
+          "id": "bienfait-de-la-ville"
+        }
+      },
+      "source": {
+        "book": "middenheim",
+        "page": 93,
+        "note": "MCLB 02 l.1936"
+      },
+      "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
+    }
+  },
+  {
+    "id": "jardin-public",
+    "type": "lieux-services",
+    "label": "Jardin public",
+    "icon": "foi/priere",
+    "source": {
+      "book": "altdorf-couronne-de-l-empire",
+      "page": 79,
+      "note": "ACE 05 l.713"
+    },
+    "construction": {
+      "price": {
+        "gold": 60,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 20,
+      "taille": 3,
+      "themes": {
+        "humbles": 1
+      },
+      "humeur": {
+        "jauge": {
+          "id": "popularite"
+        },
+        "facteur": {
+          "id": "bienfait-de-la-ville"
+        }
+      },
+      "source": {
+        "book": "altdorf-couronne-de-l-empire",
+        "page": 79,
+        "note": "ACE 05 l.713"
+      },
+      "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
+    }
+  },
+  {
+    "id": "universite",
+    "type": "lieux-services",
+    "label": "Université",
+    "icon": "journal/dialogue",
+    "source": {
+      "book": "altdorf-couronne-de-l-empire",
+      "page": 159,
+      "note": "ACE 07 l.200"
+    },
+    "construction": {
+      "price": {
+        "gold": 600,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 120,
+      "taille": 4,
+      "themes": {
+        "foi": 1,
+        "ordre": 1
+      },
+      "revenu": -60,
+      "humeur": {
+        "jauge": {
+          "id": "popularite"
+        },
+        "facteur": {
+          "id": "bienfait-de-la-ville"
+        }
+      },
+      "source": {
+        "book": "altdorf-couronne-de-l-empire",
+        "page": 159,
+        "note": "ACE 07 l.200"
+      },
+      "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
+    }
+  },
+  {
+    "id": "hotel-des-monnaies",
+    "type": "lieux-services",
+    "label": "Hôtel des Monnaies",
+    "icon": "marchand/pieces",
+    "source": {
+      "book": "middenheim",
+      "page": 88,
+      "note": "MCLB 02 l.1805"
+    },
+    "construction": {
+      "price": {
+        "gold": 500,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 90,
+      "taille": 4,
+      "themes": {
+        "impot": 2,
+        "commerce": 1
+      },
+      "revenu": 360,
+      "source": {
+        "book": "middenheim",
+        "page": 88,
+        "note": "MCLB 02 l.1805"
+      },
+      "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
+    }
+  },
+  {
+    "id": "quai",
+    "type": "lieux-services",
+    "label": "Quai",
+    "icon": "scenario/port",
+    "source": {
+      "book": "mort-sur-le-reik",
+      "page": 33,
+      "note": "MSR 04 l.317 ; MSR 04 l.362 ; EDO 10 l.284"
+    },
+    "construction": {
+      "price": {
+        "gold": 120,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 30,
+      "fleuve": true,
+      "themes": {
+        "commerce": 2
+      },
+      "revenu": 90,
+      "source": {
+        "book": "mort-sur-le-reik",
+        "page": 33,
+        "note": "MSR 04 l.317 ; MSR 04 l.362 ; EDO 10 l.284"
+      },
+      "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
+    }
+  },
+  {
+    "id": "pont",
+    "type": "lieux-services",
+    "label": "Pont",
+    "icon": "scenario/pont",
+    "source": {
+      "book": "altdorf-couronne-de-l-empire",
+      "page": 52,
+      "note": "ACE 04 l.300"
+    },
+    "construction": {
+      "price": {
+        "gold": 300,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 60,
+      "taille": 2,
+      "fleuve": true,
+      "themes": {
+        "commerce": 2,
+        "etrangers": 1
+      },
+      "revenu": 220,
+      "source": {
+        "book": "altdorf-couronne-de-l-empire",
+        "page": 52,
+        "note": "ACE 04 l.300"
+      },
+      "maison": "Le livre décrit le bâtiment sans chiffrer ce qu’il coûte à bâtir, le temps du chantier, la Taille qu’il demande ni ce qu’il fait à la ville : valeurs d’adaptation, une construction de rapport rendant son prix en une année environ."
+    }
+  },
+  {
+    "id": "relais-de-diligences",
+    "type": "lieux-services",
+    "label": "Relais de diligences",
+    "icon": "voyage/en-selle",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 19,
+      "note": "EDOC 06 l.21 ; ADE3 15 l.25"
+    },
+    "construction": {
+      "price": {
+        "gold": 200,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 20,
+      "taille": 2,
+      "themes": {
+        "commerce": 1,
+        "etrangers": 1
+      },
+      "revenu": 145,
+      "source": {
+        "book": "ennemi-dans-l-ombre-compagnon",
+        "page": 19,
+        "note": "EDOC 06 l.21 ; ADE3 15 l.25"
+      },
+      "maison": "Le prix est celui de l’Entreprise de même nature (ADE III, quatrième niveau d’une taverne) ; la durée du chantier, la Taille et l’effet sur la ville sont des valeurs d’adaptation."
+    }
+  },
+  {
+    "id": "mur-d-enceinte",
+    "type": "lieux-services",
+    "label": "Mur d’enceinte",
+    "icon": "outil-de-carte/crenelage",
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 137,
+      "note": "EDO 10 l.562 ; ACE 04 l.248"
+    },
+    "construction": {
+      "price": {
+        "gold": 500,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 120,
+      "taille": 3,
+      "themes": {
+        "defense": 2
+      },
+      "puissance": 10,
+      "source": {
+        "book": "ennemi-dans-l-ombre",
+        "page": 137,
+        "note": "EDO 10 l.562 ; ACE 04 l.248"
+      },
+      "maison": "Le livre n’en donne ni le prix ni l’effet à un siège : valeurs d’adaptation."
+    }
+  },
+  {
+    "id": "tour-de-guet",
+    "type": "lieux-services",
+    "label": "Tour de guet",
+    "icon": "interface/oeil",
+    "source": {
+      "book": "altdorf-couronne-de-l-empire",
+      "page": 51,
+      "note": "ACE 04 l.255"
+    },
+    "construction": {
+      "price": {
+        "gold": 60,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 20,
+      "taille": 1,
+      "themes": {
+        "defense": 1
+      },
+      "puissance": 3,
+      "source": {
+        "book": "altdorf-couronne-de-l-empire",
+        "page": 51,
+        "note": "ACE 04 l.255"
+      },
+      "maison": "Le livre n’en donne ni le prix ni l’effet à un siège : valeurs d’adaptation."
+    }
+  },
+  {
+    "id": "batterie",
+    "type": "lieux-services",
+    "label": "Batterie de canons",
+    "icon": "objet/canon",
+    "source": {
+      "book": "mort-sur-le-reik",
+      "page": 27,
+      "note": "MSR 04 l.117"
+    },
+    "construction": {
+      "price": {
+        "gold": 120,
+        "silver": 0,
+        "brass": 0
+      },
+      "jours": 15,
+      "taille": 3,
+      "themes": {
+        "defense": 2
+      },
+      "puissance": 5,
+      "source": {
+        "book": "mort-sur-le-reik",
+        "page": 27,
+        "note": "MSR 04 l.117"
+      },
+      "maison": "Le livre n’en donne ni le prix ni l’effet à un siège : valeurs d’adaptation."
+    }
   }
 ]

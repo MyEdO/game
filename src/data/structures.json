@@ -13,10 +13,14 @@
         "id": "resistant"
       }
     ],
+    "renforcee": {
+      "id": "porte-blindee"
+    },
     "size": "grande",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 89
+      "page": 89,
+      "note": "ADE II 08 l.284"
     },
     "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : battant d’une habitation ordinaire, l’encombrement d’une créature Grande — il n’a ni la masse ni l’épaisseur d’un ouvrage d’enceinte."
   },
@@ -34,10 +38,14 @@
         "id": "resistant"
       }
     ],
+    "renforcee": {
+      "id": "porte-de-ville"
+    },
     "size": "grande",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 89
+      "page": 89,
+      "note": "ADE II 08 l.285"
     },
     "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : même battant qu’une porte ordinaire, bardé de métal : le renfort change son Bonus d’Endurance, pas son encombrement — Grande."
   },
@@ -59,7 +67,8 @@
     "size": "enorme",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 89
+      "page": 89,
+      "note": "ADE II 08 l.286"
     },
     "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : vantail d’une enceinte urbaine, à l’échelle du rempart qu’il perce — Énorme, comme le mur de pierre de l’exemple RAW."
   },
@@ -80,7 +89,8 @@
     "size": "grande",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 89
+      "page": 89,
+      "note": "ADE II 08 l.287"
     },
     "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : paroi de bois d’un bâtiment ou d’un enclos, à hauteur d’homme — encombrement d’une créature Grande, pas d’un rempart."
   },
@@ -102,7 +112,8 @@
     "size": "enorme",
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 89
+      "page": 89,
+      "note": "ADE II 08 l.288"
     },
     "maison": "Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : rempart de pierre maçonné (Impénétrable) — c’est la Structure de l’exemple RAW, « un mur de pierre Énorme »."
   },
@@ -416,6 +427,9 @@
     },
     "traits": [],
     "enc": 5,
+    "renforcee": {
+      "id": "porte-de-ville"
+    },
     "size": "grande",
     "source": {
       "book": "aux-armes",
@@ -485,7 +499,8 @@
     "size": "moyenne",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 66
+      "page": 66,
+      "note": "MSRC 12 l.105"
     },
     "maison": "Bonus d’Endurance et Blessures maison (MSRC 12 l.111 n’en donne aucun) : l’Endurance de la Barge moyenne (AA 10 l.37), les Blessures d’une Clôture en clayonnage (AA 10 l.41), pour une section de bordage. Opacité maison : la coque est « surélevée au-dessus du pont, environ à hauteur de taille » (MSRC 12 l.111), on voit et on frappe par-dessus avec son couvert (arbitrage #4105 du 2026-11-13). Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : un bordage à hauteur de taille, Moyenne."
   },
@@ -503,7 +518,8 @@
     "size": "moyenne",
     "source": {
       "book": "mer-des-griffes",
-      "page": 97
+      "page": 99,
+      "note": "MDG 12 l.358"
     },
     "maison": "Bonus d’Endurance et Blessures maison (MDG 12 l.364-366 n’en donne aucun) : ceux d’une Solide porte en bois (AA 10 l.50), une trappe refermable de bordé. Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : une trappe de bordé, Moyenne."
   },
@@ -525,7 +541,8 @@
     "size": "grande",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
-      "page": 66
+      "page": 65,
+      "note": "MSRC 12 l.78"
     },
     "maison": "Bonus d’Endurance, Blessures et Trait maison (MSRC 12 l.85 n’en donne aucun) : ceux d’une Porte blindée (ADE II 08 l.285), un mur de superstructure bardé de plaques de fer. Taille maison (AA 10 l.98 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : un mur de cabine à hauteur d’homme, Grande."
   }

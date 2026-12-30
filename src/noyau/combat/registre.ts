@@ -2,6 +2,7 @@
  * Flux de combat (tour par tour) — module à part du store.
  * Fonctions (get,set) : combat, magie, IA, desengagement, effets. RNG via ./battleRng.
  */
+import { libelleDeLEntite } from '../codex/mots/noms';
 import { bandeDeFinDeCombat } from '../combatEndBands';
 import { avecSigne } from '../../lib/avecSigne';
 import { traitsPortes } from '../../engine/talentsPossedes';
@@ -24,7 +25,7 @@ import { amortirLeCoup, toucheATrancher, armeADesarmer } from '../../engine/comb
 import { armePlusLongue } from '../../engine/engagement';
 import { cleDeLaPriseResolue, clearGrapple, type IssueDEmpoignade } from '../../engine/grapple';
 import { groupAdvantage } from '../../engine/advantagePool';
-import { campGain, spendableAdvantage } from './advantagePool';
+import { gagnerALOppose, spendableAdvantage } from './advantagePool';
 import { dir8Schema } from '../../data/schemas/grammaire/valeurs/enums';
 import { critTableSchema } from '../../data/schemas/grammaire/valeurs/plages';
 import { hasBladeTrap } from '../../engine/qualities/dispatch';
@@ -35,6 +36,7 @@ import { resolveFormula } from '../../engine/formule';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
 import { ouvrirLInvocation, purgeExpiredSummons } from '../summonFlow';
 import { payerLaCharge, payerLUsage } from '../consumableFlow';
+import { findArcaneTableById } from '../../data/schemas/catalogue/arcanePhenomena';
 import { deDesVents, documentDesVents } from '../../data/schemas/catalogue/vents-tourbillonnants';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { critiqueDie } from '../../data/schemas/catalogue/criticals';
@@ -42,7 +44,7 @@ import { surmenageEncouru } from '../../engine/surmenage';
 import { choixDeRelance } from '../surmenage';
 import { rollMiscast, contrecoupALier, componentDowngrade, miscastTableRows, miscastDie, miscastTables } from '../../engine/miscast';
 import { hydrateTR, estJete } from '../../engine/tests';
-import { refLabel } from '../../data/schemas/catalogue/libelles';
+import { libelleDeLaCible } from '../../data/schemas/catalogue/libelles';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { isStructure } from '../../engine/structures';
 import { CATEGORIE_DES_CRITIQUES_DE_STRUCTURE } from '../../engine/structureCritical';
@@ -183,7 +185,9 @@ import type { SuiteDeLaLangue } from './gratuites';
 import { coupEnCours } from './defense';
 import { refusDuDetourne } from './arme';
 import {
+  avecLaTouche,
   corpsDuRenvoi,
+  coupDeLAmorti,
   toucheLocalisee,
   reprendreLeCritiqueSuspendu,
   instantaneAvantLeCoup,
@@ -253,7 +257,7 @@ function reprendreLesOups(get: Get, set: SetFn, step: CascadeStep, reprise: Extr
   return applique.length ? { applique, dejaDites: true } : undefined;
 }
 
-/** Le Test qui ignore un Incident de tir est jeté : la Maladresse se rejoue avec son issue. VDM 03 l.719 */
+/** Le Test qui ignore un Incident de tir est jeté : la Maladresse se rejoue avec son issue. VDM 03 l.717 */
 const appliquerLIncidentEvite: CascadeApplier = (get, set, step) => {
   if (step.casse?.reprise.mode !== 'oups' || !estJete(step.result)) return;
   return reprendreLesOups(get, set, step, step.casse.reprise, new Map(step.casse.des).set(CLE_INCIDENT_EVITE, step.result.success ? 1 : 0));
@@ -385,7 +389,7 @@ export const TABLES = {
         : opsDeLAction(get, battle, cibles.filter((c) => !immuniseALaPeurDe(battle, c, mover, cat)),
           opPsy.peurInfligee(garanti(regle.peurInfligee, step.id, 'Peur d’Intimider'), mover.id, net, action.id), mover, action.id);
       const [gagnant, perdant] = success ? [mover, opposant] : [opposant, mover];
-      const gain = statuQuo ? null : campGain(get, gagnant, 1, 'testOpposeGagne');
+      const gain = statuQuo ? null : gagnerALOppose(get, gagnant, mover, 'testOpposeGagne');
       const pertes = statuQuo || groupAdvantage(cat) ? [] : perdreToutLElan(perdant, 'opposeDeMeleePerdu', cat);
       set(touchActors(get()));
       return { applique: [...poses, ...(gain ? [entreeDeFait(gagnant, gain, { entite: { kind: 'action', id: action.id } })] : []), ...pertes.map((e) => e.entree), ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)] };
@@ -551,7 +555,7 @@ export const TABLES = {
       actor.freeAttacksThisTurn = { ...actor.freeAttacksThisTurn, [cleDeLaPriseResolue(foe)]: 1 };
       const { statuQuo, success } = step.result;
       const [gagnant, perdant] = success ? [actor, foe] : [foe, actor];
-      const gain = statuQuo ? null : campGain(get, gagnant, 1, 'testOpposeGagne');
+      const gain = statuQuo ? null : gagnerALOppose(get, gagnant, actor, 'testOpposeGagne');
       const pertes = statuQuo || groupAdvantage(cat) ? [] : perdreToutLElan(perdant, 'opposeDeMeleePerdu', cat);
       const paye = [...applique, ...jouerLAgression(get, set, garanti(step.meta?.passe, step.id, 'laissez-passer d’Empoignade'), actor, foe), ...(gain ? [entreeDeFait(gagnant, gain, { entite: GRAPPLE_SOURCE })] : []), ...pertes.map((e) => e.entree)];
       if (statuQuo || !success) return { applique: paye };
@@ -634,14 +638,15 @@ export const TABLES = {
       const a = step.meta?.amortiDuCoup;
       if (!a || !estJete(step.result)) return;
       const { op, suite } = a;
-      const assaillant = porteurParId(get(), suite.attackerId);
+      const { attackerId, res, weapon } = coupDeLAmorti(suite);
+      const assaillant = attackerId === null ? undefined : porteurParId(get(), attackerId);
       if (!porteur || !assaillant) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const cat = get().catalogue;
       const issue = issueDeTest(step.result, { requis: 0 }, cat);
       const retires = issue.reussi ? resolveFormula(op.amount, porteur, undefined, undefined, undefined, undefined, undefined, { issue }, cat) : 0;
-      const amorti = amortirLeCoup(suite.res, retires, suite.weapon, assaillant, porteur, cat);
-      if (!op.renvoi || amorti.damage) return { applique: reprendreApresSauvegarde(get, set, { ...suite, res: amorti }, {}) };
-      const corps = corpsDuRenvoi(get(), porteur, assaillant, suite.weapon);
+      const amorti = amortirLeCoup(res, retires, weapon, assaillant, porteur, cat);
+      if (!op.renvoi || amorti.damage) return { applique: reprendreApresSauvegarde(get, set, avecLaTouche(suite, amorti), {}) };
+      const corps = corpsDuRenvoi(get(), porteur, assaillant, weapon);
       if (corps.length < 2) return { applique: renvoyerLeCoup(get, set, { suite, amorti }, assaillant, corps[0]) };
       pushDie(set, {
         id: `cibleDuRenvoi-${porteur.id}`, kind: 'cibleDuRenvoi', icon: 'journal/critique', label: tr('step.cibleDuRenvoi'), spec: { n: 1, sides: corps.length }, actorId: porteur.id,
@@ -652,7 +657,8 @@ export const TABLES = {
     cibleDuRenvoi: (get, set, step) => {
       const r = step.meta?.renvoiDuCoup;
       if (!r || !step.de?.result) return;
-      const assaillant = porteurParId(get(), r.suite.attackerId);
+      const { attackerId } = coupDeLAmorti(r.suite);
+      const assaillant = attackerId === null ? undefined : porteurParId(get(), attackerId);
       if (!assaillant) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       return { applique: renvoyerLeCoup(get, set, r, assaillant, porteurParId(get(), r.corps[step.de.result.total - 1])) };
     },
@@ -976,17 +982,17 @@ export const TABLES = {
         throw new Error(`Imparfaite : la ligne appliquée (« ${m.tirage.rangee.id} ») n'est pas celle affichée (« ${rolled.id} », dé ${rolled.roll}→${rolled.die}) — le modificateur a bougé entre le jet et sa validation.`);
       }
       const relance = ctx.tirageGarde ? undefined : choixDeRelance(caster, domaine, {
-        id: `${step.id}-relance`, kind: 'imparfaiteARelancer', tirage: refLabel(m.tirage.rangee.category, { id: m.tirage.rangee.id }, undefined, catalogue), incantationImparfaite: { ...ctx, jetImpose: rolled.roll, tirageGarde: true }, meta: step.meta,
+        id: `${step.id}-relance`, kind: 'imparfaiteARelancer', tirage: libelleDeLaCible(m.tirage.rangee, catalogue), incantationImparfaite: { ...ctx, jetImpose: rolled.roll, tirageGarde: true }, meta: step.meta,
       }, catalogue);
       if (relance) return { insert: [relance], suite: [] };
       const reduite = rangeeReduite(caster, ctx, table, catalogue);
       if (reduite === null) return { applique: [entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee', par: reductionDImparfaite(caster, catalogue)!.source })] };
       if (reduite && reduite !== rolled.id) {
         const { source, valeur } = reductionDImparfaite(caster, catalogue)!;
-        const ligne = (id: string) => refLabel(m.tirage.rangee.category, { id }, undefined, catalogue);
+        const ligne = (id: string) => libelleDeLaCible({ ...m.tirage.rangee, id }, catalogue);
         const choix = choiceStep({
           id: `${step.id}-reduction`, kind: 'reductionDImparfaite', actorId: caster.id, icon: 'feu/explosif',
-          label: tr('step.reductionDImparfaite', { talent: refLabel(CATEGORY_BY_SOURCE_KIND[source.kind], { id: source.id }, undefined, catalogue), reduction: avecSigne(valeur) }),
+          label: tr('step.reductionDImparfaite', { talent: libelleDeLEntite(source, catalogue), reduction: avecSigne(valeur) }),
           options: [{ key: 'reduire', label: tr('step.reductionDImparfaite.reduire', { ligne: ligne(reduite) }) }, { key: 'garder', label: tr('step.reductionDImparfaite.garder', { ligne: ligne(rolled.id) }) }],
           defaultChoice: 'reduire', incantationImparfaite: { ...ctx, jetImpose: rolled.roll, reductionTranchee: true }, meta: step.meta,
         });
@@ -1015,7 +1021,7 @@ export const TABLES = {
         };
         return sortie(Array.from({ length: fois }, (_, k) => relance(over, fois === 1 ? gravite : `${gravite}-${k}`, k < fois - 1 ? { differeLaSuite: true } : step.meta)));
       }
-      const lie = lierLaSuite(get, set, { verbe: 'denouerLeContrecoup', contrecoup: ctx, resultat: contrecoupALier(m), label: refLabel(m.tirage.rangee.category, { id: m.tirage.rangee.id }, undefined, catalogue) });
+      const lie = lierLaSuite(get, set, { verbe: 'denouerLeContrecoup', contrecoup: ctx, resultat: contrecoupALier(m), label: libelleDeLaCible(m.tirage.rangee, catalogue) });
       if (lie === MAIN_RENDUE) return;
       const fin = denouerLeContrecoup(get, set, lie);
       // Le dénouement est au journal (`finishMiscast`) ; l'étape de révélation le montre quand elle est poussée.
@@ -1197,6 +1203,14 @@ export const TABLES = {
       }]]);
     }),
     memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
+      (cat['arcane-phenomena.json']?.phenomena ?? []).flatMap(({ fluxTableId }) => {
+        if (!fluxTableId) return [];
+        const table = findArcaneTableById(fluxTableId.id, cat), { id, label, entries } = table;
+        const rows = entries.map(({ min, max, label: rangee }) => ({ min, max, id: `${id}-${min}`, label: rangee }));
+        return [[id, { label: dataLabel(label), die: deDeLaTableTiree(table), rows, lines: (de: number) => [findTableEntry(rows, de).label] }] as const];
+      }),
+    )),
+    memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
       miscastTables(cat).map((table) => {
         const rows = miscastTableRows(table.id, cat);
         return [table.id, {
@@ -1211,7 +1225,7 @@ export const TABLES = {
     )),
   ],
   clotures: {
-    /** La manche de l'équipage du navire en voyage (`mancheDeLEquipage`). MDG 13 l.672-676 ; MDG 12 l.331-350 */
+    /** La manche de l'équipage du navire en voyage (`mancheDeLEquipage`). MDG 13 l.670-674 ; MDG 12 l.331-350 */
     secourirLaCoque: (get, set, { meta }) => pushStep(set, coutureDeLEquipage(get, meta), accueilDuMonde),
     apresCoup: (get, set, c) => { jouerFlowEntier(jouerLApresCoup(get, set, c.queue) ? MAIN_RENDUE : undefined); },
     commencerLaSerieSubie: (get, set, c) => jouerFlowEntier(commencerLaSerieSubie(get, set, c)),

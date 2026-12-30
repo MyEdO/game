@@ -35,6 +35,8 @@ import { hitLocationSchema } from '../../grammaire/valeurs/armure';
 import { spellDurationSchema } from '../../grammaire/valeurs/plages';
 import { CIBLE_D_APPARTENANCE } from '../../grammaire/sousListes';
 import { familierDuRituelSchema } from '../../grammaire/familierDuRituel';
+import { spellOps } from '../../../../engine/flowCore';
+import { avecUnBienDeLaCibleSchema } from '../../grammaire/sort';
 
 export const file = 'spells.json';
 export const famille = 'entite';
@@ -43,7 +45,7 @@ export const famille = 'entite';
  *  cible et l'heure (`refusSelonLaCible`, `noyau/combat/incantation.ts`). LDB 43 l.115 ; DSLF 024 l.13 */
 const KINDS_DU_LANCEMENT: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'all', 'any', 'not', 'time', 'compare', 'capability', 'has', 'relation', 'casterChaosDomain', 'visiblePassive', 'ouvrage', 'personnageJoueur', 'immunitePsychologique', 'profane',
-  'eclairage', 'terrain', 'pleinAir', 'calculDHumeur', 'milieu', 'astreVisible', 'environnement', 'engaged', 'regarde', 'hasItem', 'skill', 'talent', 'career', 'species', 'status', 'effetDurable',
+  'eclairage', 'terrain', 'pleinAir', 'calculDHumeur', 'milieu', 'phenomene', 'astreVisible', 'environnement', 'engaged', 'regarde', 'hasItem', 'skill', 'talent', 'career', 'species', 'status', 'effetDurable',
 ]);
 
 /** Le Flow de l'échec d'un sort ou d'un temps du Rituel, joué par le walker de combat, en combat comme hors combat. */
@@ -125,18 +127,20 @@ const champs = {
   ventsDeMagie: refs('domain', { min: 2 }).optional(),
   /** Lustria 53 l.136 */
   onlyGroups: refs('groupe', { sousListe: CIBLE_D_APPARTENANCE, min: 1 }).optional(),
-  /** VDM 02 l.363 ; VDM 12 l.646-647 ; VDM 14 l.489 */
+  /** VDM 02 l.363 ; VDM 12 l.644-645 ; VDM 14 l.489 */
   isRitual: z.boolean().optional(),
   /** VDM 02 l.377-393 */
   ritual: ritualSchema.optional(),
   /** `runique` : DPG 34 l.441-443 */
   famille: castingKindSchema,
   cn: z.number().nullable(),
-  /** VDM 15 l.407 */
+  /** VDM 15 l.406 */
   parts: z.array(partDeSortSchema).length(2).optional(),
   range: spellRangeSchema.nullable(),
   target: spellTargetSchema.nullable(),
   duration: spellDurationSchema.nullable(),
+  /** CRB 072 l.124-128 */
+  avecUnBienDeLaCible: avecUnBienDeLaCibleSchema.optional(),
   missile: z.boolean().optional(),
   /** LDB 48 l.423 ; LDB 50 l.71 */
   damage: formuleSansTirageSchema.optional(),
@@ -184,7 +188,7 @@ const champs = {
   /** LDB 42 l.86 ; EDOC 13 l.370 */
   once: enumNomme({ parCible: 'Une fois par cible', parDomaine: 'Une fois par cible et par Domaine' }).optional(),
   /** Joués quand l'événement est causé par ce sort, ou vécu par qui porte un État dû à lui, Instantané compris, le lanceur pour
-   *  référent (`declenchesDesSorts`). EDOC 13 l.443 ; VDM 10 l.518 */
+   *  référent (`declenchesDesSorts`). EDOC 13 l.443 ; VDM 10 l.517 */
   declenches: z.array(triggeredEffectSchema).min(1).optional(),
   /** LDB 47 l.17 */
   surincantation: surincantationSchema.optional(),
@@ -195,6 +199,8 @@ const champs = {
   ]).optional(),
   /** VDM 07 l.366 */
   unSeulParCible: z.literal(true).optional(),
+  /** Lustria 35 l.135 ; HEPG 46 l.121 */
+  indissipable: z.literal(true).optional(),
   editionExclusive: z.literal(true).optional(),
   /** #7492 */
   coeur: coeurSchema.optional(),
@@ -204,7 +210,7 @@ const champs = {
 
 /** Champs qu'une variante de `spells.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`findSpellById`, `entreeDe`) ; un champ n'entre dans la liste qu'une fois exercé par une donnée réelle. #729 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'missile', 'damage', 'damageParDR', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'imparfaite', 'breathAttack', 'effects', 'surincantation', 'contactALaMain', 'opposed', 'declenches', 'conditionDeLancement', 'maison'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'cn', 'range', 'target', 'duration', 'avecUnBienDeLaCible', 'missile', 'damage', 'damageParDR', 'bypass', 'ignoreBE', 'voisins', 'localisationAuChoix', 'cibleObjet', 'impactDiffere', 'imparfaite', 'breathAttack', 'effects', 'surincantation', 'contactALaMain', 'opposed', 'declenches', 'conditionDeLancement', 'maison'] as const;
 
 /** La Durée porte-t-elle le « + » de fin ? LDB 47 l.311 */
 const ajoutDeDuree = (d: object | null | undefined): boolean => !!d && 'plus' in d && d.plus !== undefined;
@@ -257,12 +263,14 @@ const doc = document(
     livreVO: { label: 'Livre VO', hint: 'Livre VO que le livre fan nomme pour ce sort' },
     effects: { label: 'Effets déclenchés' },
     echec: { label: 'Effets de l’échec', hint: 'Joués quand le Test d’Incantation ou de Prière échoue, jamais quand un Contre-sort dissipe le sort ; les conséquences d’un Rituel' },
+    avecUnBienDeLaCible: { label: 'Avec un bien de la cible', hint: 'Portée et Durée du Sort quand son lanceur porte une chose qui vient de la cible ; il n’a plus à la voir' },
     conditionDeLancement: { label: 'Condition de lancement', hint: 'Fermée, le sort ne se lance pas ; elle lit le lanceur, la cible et le lieu' },
     once: { label: 'Usage unique', hint: 'Une cible qui l’a déjà subi ne peut plus en être la cible' },
     declenches: { label: 'À la suite du sort', hint: 'Effets joués quand le sort, ou un État qu’il a posé, réduit à 0 Blessure, tue ou fait muter' },
     surincantation: { label: 'Options de Surincantation', hint: 'Bénéfices à prix fixe en DR que la description du sort offre, par groupe de même condition et de même prix' },
     plusieursExemplaires: { label: 'Plusieurs exemplaires', hint: 'Son texte permet de le relancer tant qu’il est actif' },
     unSeulParCible: { label: 'Un seul par cible', hint: 'Son lanceur ne peut pas viser une cible qui le porte déjà de lui' },
+    indissipable: { label: 'Ne se dissipe pas', hint: 'Aucune Dissipation ne le vise ; la météo qu’il impose n’est pas magique' },
     protection: { label: 'Sort de protection', hint: 'Sort qui garde des coups, des tirs ou de la magie : ce que lisent les attributs de Domaine' },
     editionExclusive: { label: 'Propre à son édition', hint: 'Seule l’édition du livre source offre ce Sort.' },
     coeur: { label: 'Cœur de règles', hint: 'Le cœur de partie sous lequel le Sort est offert, quand son livre ne le dit pas ; vide = celui de son livre' },
@@ -344,7 +352,8 @@ const doc = document(
           const cible = sort?.target ?? target;
           attendre('zone', cible?.kind === 'area', 'une zone chiffrée');
           const mur = murDuSort(v as Parameters<typeof murDuSort>[0]);
-          for (const dimension of ['longueurM', 'largeurM', 'hauteurM'] as const) attendre(dimension, !!mur && (dimension !== 'hauteurM' || mur.hauteurM !== undefined), 'une dimension de mur');
+          for (const dimension of ['longueurM', 'largeurM'] as const) attendre(dimension, !!mur, 'une dimension de mur');
+          attendre('hauteurM', spellOps(e.effects as Parameters<typeof spellOps>[0], 'caster').some((o) => o.op === 'zone' && o.hauteurM !== undefined), 'la hauteur d’une zone');
           attendre('targets', cible?.kind === 'count', 'un nombre de cibles');
           attendre('duration', [e, ...(e.variants ?? [])].every((forme) => ['rounds', 'clock'].includes((sort?.duration ?? forme.duration ?? e.duration)?.kind ?? '')), 'une Durée chiffrée');
           if (!sort) continue;
@@ -357,10 +366,6 @@ const doc = document(
           if (sort.duration && [e, ...(e.variants ?? [])].some((forme) => forme.duration !== undefined && ajoutDeDuree(forme.duration) !== ajoutDeDuree(sort.duration))) {
             ctx.addIssue({ code: 'custom', path: [...chemin, 'spell', 'duration'], message: 'la Durée d’une option garde le « + » de la Durée du sort (« plus ») : l’écrire aux deux, ou à aucune.' });
           }
-        }
-        // LDB 47 l.15 ; #4202.
-        if (!opsRetenues(e.effects, (n) => n.op === 'zone' && n.durationRounds !== undefined).next().done) {
-          ctx.addIssue({ code: 'custom', path: ['effects'], message: 'op « zone » d’un sort : « durationRounds » interdit, la zone dure le temps du sort.' });
         }
         // LDB 47 l.340
         for (const porteur of [{ effects: e.effects, chemin: [] }, ...options]) {

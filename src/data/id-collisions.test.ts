@@ -63,11 +63,11 @@
  *       • règle↔sort : mal-de-mer — la maladie de bord (MDG 14 l.211-222 folio 125), que la fiche de RÈGLE adresse,
  *           vs le Miracle homonyme (MDG folio 91), qui y renvoie.
  *       • cargaison↔trapping : pieces-detachees-de-navire — la possession de bord (MDG 14 l.255, l.281)
- *           vs la cargaison en vrac du tableau des cargaisons (MDG 15 l.418, l.434).
+ *           vs la cargaison en vrac du tableau des cargaisons (MDG 15 l.417, l.433).
  *       • créature↔décor : epouvantail — la créature animée (FOB 15 l.9) vs l'épouvantail des champs ; chien, boeuf,
  *           cheval, cochon, mouton, ours — la bête du bestiaire vs celle qui se tient dans une rue ou un enclos, sans fiche.
  *       • créature↔sort : rebouteux — le PNJ rebouteux vs le Sort *Bonesetter* de la Magie naturelle (RM 48 l.23) ;
- *           ombre-errante — l'ombre qu'anime le Sort homonyme (VDM 08 l.447).
+ *           ombre-errante — l'ombre qu'anime le Sort homonyme (VDM 08 l.447) ; oeil-invisible — l'œil que pose le Sort homonyme (HEPG 42 l.171).
  *       • sort↔trapping : malveillance — le Sort *Badwill* (RM 48 l.9) vs l'arme nommée du ZI (folio 109).
  *       • caractéristique↔trait : corruption — le compteur de Points de Corruption (LDB 19 l.7 folio
  *           182) vs le Trait de créature « Corruption (Degré) » (LDB 85 l.85 folio 338).
@@ -89,7 +89,7 @@ const KNOWN_CROSS = [
   'cornes', 'corruption', 'effrayant', 'enclume-du-destin', 'epouvantail', 'escalade', 'etendard', 'etreinte-glaciale',
   'filet', 'flechette', 'frenesie', 'frisson-paralysant', 'fuite', 'girouette', 'grappin', 'haine', 'hamac', 'hurlement-de-la-bete-indomptable',
   'hurlement-fantomatique', 'infecte', 'langue-prehensile', 'magique', 'mal-de-mer', 'malveillance', 'marmite', 'maudit', 'mauvais-oeil',
-  'morsure', 'mouton', 'mouvement', 'obsession', 'ogre', 'ombre-errante', 'ours', 'perturbant', 'pieces-detachees-de-navire', 'pistolet', 'poudre-impregnee-d-aqshy', 'presse-a-imprimer',
+  'morsure', 'mouton', 'mouvement', 'obsession', 'ogre', 'ombre-errante', 'oeil-invisible', 'ours', 'perturbant', 'pieces-detachees-de-navire', 'pistolet', 'poudre-impregnee-d-aqshy', 'presse-a-imprimer',
   'protection', 'rapide', 'rebouteux', 'regard-petrifiant', 'regeneration', 'resistance', 'resistance-a-la-magie',
   'rocher', 'sang-corrosif', 'siege', 'silence', 'souffle', 'taille', 'telepathie', 'tente', 'tentacules', 'toile', 'tonneau', 'vers',
   'vision-nocturne', 'vomi-bileux', 'vomissement',

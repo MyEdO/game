@@ -23,7 +23,7 @@ describe('caractéristique d’incantation — DATA-DRIVEN (point unique, zéro 
     expect(castingValue(mk({ skills: [langue('intelligence')] }), incantationArcane())).toBe(30);
   });
 
-  it('carac alternative PORTÉE PAR LA DONNÉE : l’instance sur Endurance → Endurance (ex. lanceur ogre, ADE II 2 l.771)', () => {
+  it('carac alternative PORTÉE PAR LA DONNÉE : l’instance sur Endurance → Endurance (ex. lanceur ogre, ADE II 2 l.768)', () => {
     // Aucun sniff d'espèce, aucune règle en dur : le moteur lit SkillInstance.characteristic.
     expect(castingValue(mk({ skills: [langue('endurance')] }), incantationArcane())).toBe(40);
   });
@@ -38,7 +38,7 @@ describe('caractéristique d’incantation — DATA-DRIVEN (point unique, zéro 
     expect(testValue(c, { skill: { id: 'langue', spec: 'magick' } })).toBe(40);
   });
 
-  it('lanceur ogre, hors du Domaine de la Gueule : Langue (Magick) sur Endurance (ADE II 2 l.771)', () => {
+  it('lanceur ogre, hors du Domaine de la Gueule : Langue (Magick) sur Endurance (ADE II 2 l.768)', () => {
     const ogre = mk({ skills: [langue('intelligence')], traits: [{ id: 'ogre' }], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] });
     expect(castingValue(ogre, incantationArcane())).toBe(40);
     expect(castingValue(mk({ skills: [langue('intelligence')], talents: [{ talentId: 'magie-des-arcanes', spec: 'gueule', times: 1 }] }), incantationArcane())).toBe(30);
@@ -49,7 +49,7 @@ describe('États au Test d’incantation (LDB 16 l.13)', () => {
   it('la valeur testée de Langue (Magick) porte la pénalité d’État comme tout Test', () => {
     const sain = mk({ skills: [langue('intelligence')] });
     const extenue = mk({ skills: [langue('intelligence')], conditions: [{ id: COND.extenue, value: 2 }] });
-    const etats = testStatePenalty(extenue, 'langue');
+    const etats = testStatePenalty(extenue, { id: 'langue' });
     expect(etats).toBeLessThan(0);
     expect(castingValue(extenue, incantationArcane())).toBe(castingValue(sain, incantationArcane()) + etats);
   });

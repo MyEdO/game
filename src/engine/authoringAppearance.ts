@@ -32,4 +32,6 @@ export interface Appearance {
   /** L'id de la tenue de garde-robe que l'engagement a fixée ; absente, celle de sa faction ou de sa carrière
    *  (`porteeDuCombattant`). MyEdO/game#5215 */
   tenue?: string;
+  /** La forme sous laquelle il reçoit chacun de ses objets de départ, par trapping (`createHero`). */
+  apparencesObjets?: EntityAppearance['apparencesObjets'];
 }

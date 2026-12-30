@@ -2,7 +2,7 @@ import { maxBy } from '../../engine/pick';
 import type { IncantationEnCours } from '../pendings/incantation';
 import type { SortJoue, SupportDuSort } from '../pendings/coup';
 import type { Combatant } from '../../engine/types';
-import { isMagicMissile, coutDuPasDeSurincantation, portDeLaForme, reprouve } from '../../engine/magic';
+import { isMagicMissile, coutDuPasDeSurincantation, parUnBienDeLaCible, portDeLaForme, reprouve } from '../../engine/magic';
 import type { SpellLike } from '../../engine/magic';
 import type { OvercastAxis, OvercastSpell, AuxValeursInitiales } from '../../engine/overcast';
 import { overcastAxesFor, drRestantsDeSurincantation } from '../../engine/overcast';
@@ -74,7 +74,7 @@ export function formeDuMoteur(caster: Combatant, spell: SpellData, cat: Catalogu
 }
 
 /** Le Sort `spell` sous les choix du lanceur, joués une fois pour tout le lancer : l'option de son choix de
- *  lancement (`choixDuLancement`) qu'il retient (`effetAuChoix`, la première par défaut ; VDM 09 l.311), les options de Surincantation prises (`options`, une fois par
+ *  lancement (`choixDuLancement`) qu'il retient (`effetAuChoix`, la première par défaut ; VDM 09 l.310), les options de Surincantation prises (`options`, une fois par
  *  prise : leurs valeurs, puis ce qu'elles y ajoutent, sur les valeurs imprimées gardées en `initiales`, et leurs effets, ceux d'une épreuve réussie (`dAbord`) avant
  *  ceux du sort ;
  *  LDB 47 l.15-17 ; HEPG 42 l.35), le cap de ses poussées au
@@ -102,12 +102,14 @@ export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<Incant
     return ajouts.length ? { sum: [valeur, ...ajouts] } : valeur;
   };
   const { target, duration } = change;
-  const auMur = options.some(({ ajoute }) => ajoute?.longueurM !== undefined || ajoute?.largeurM !== undefined || ajoute?.hauteurM !== undefined);
+  const dimensions = (['longueurM', 'largeurM', 'hauteurM', 'courbeDeg', 'ouvertures'] as const).filter((quoi) => options.some(({ ajoute }) => ajoute?.[quoi] !== undefined));
   return {
     ...change,
-    ...(auMur && effects ? { effects: reecrireLesOps(effects, (o) => (o.op !== 'zone' || o.shape !== 'wall' ? o : {
-      ...o, longueurM: plus(garanti(o.longueurM, 'longueurM', 'longueur du mur'), 'longueurM'),
-      ...(o.largeurM === undefined ? {} : { largeurM: plus(o.largeurM, 'largeurM') }), ...(o.hauteurM ? { hauteurM: { ...o.hauteurM, metres: plus(o.hauteurM.metres, 'hauteurM') } } : {}),
+    ...(dimensions.length && effects ? { effects: reecrireLesOps(effects, (o) => (o.op !== 'zone' ? o : {
+      ...o, ...(o.hauteurM ? { hauteurM: { ...o.hauteurM, metres: plus(o.hauteurM.metres, 'hauteurM') } } : {}),
+      ...(o.shape !== 'wall' ? {} : { longueurM: plus(garanti(o.longueurM, 'longueurM', 'longueur du mur'), 'longueurM') }),
+      ...(o.largeurM === undefined ? {} : { largeurM: plus(o.largeurM, 'largeurM') }),
+      ...(dimensions.includes('courbeDeg') ? { courbeDeg: plus(o.courbeDeg ?? 0, 'courbeDeg') } : {}), ...(dimensions.includes('ouvertures') ? { ouvertures: plus(o.ouvertures ?? 0, 'ouvertures') } : {}),
     })) } : {}),
     ...(target?.kind === 'area' ? { target: { ...target, metres: plus(target.metres, 'zone') } } : {}),
     ...(target?.kind === 'count' ? { target: { ...target, n: plus(target.n, 'targets') } } : {}),
@@ -118,14 +120,16 @@ export function choixDuLanceur<S extends SpellData>(spell: S, choix: Pick<Incant
 }
 
 /** Sort effectif d'une incantation : au Domaine où `lanceur` le lance (`domaine`, `domaineDuLancement`), sous les choix de `lanceur` (`choixDuLanceur`), les options de Surincantation prises dans
- *  son offre (`optionsDuLancement`) comprises, NI d'une lecture au grimoire (`niDuGrimoire` ; LDB 47 l.21 ; `VDM 12 l.647`,
+ *  son offre (`optionsDuLancement`) comprises, NI d'une lecture au grimoire (`niDuGrimoire` ; LDB 47 l.21 ; `VDM 12 l.645`,
  *  `VDM 02 l.369` ; `CRB 070 l.123`), NI réduit compris (`VDM 02 l.398`), lu sur
  *  son parchemin (ADE II 04 l.420), sans cible ni effet quand il s'inscrit sur un écrit (VDM 12 l.79). */
 export function effectiveSpellOf(
-  pc: Pick<IncantationEnCours, 'spellId' | 'support' | 'domaine' | 'effetAuChoix' | 'directionDePoussee' | 'optionsDeSurincantation' | 'formeChoisie' | 'rituel' | 'desDuSort' | 'epreuvesDesOptions'>, lanceur: Combatant | undefined, cat: Catalogue = catalogueDuProcessus(),
+  pc: Pick<IncantationEnCours, 'spellId' | 'support' | 'domaine' | 'effetAuChoix' | 'directionDePoussee' | 'optionsDeSurincantation' | 'formeChoisie' | 'rituel' | 'desDuSort' | 'epreuvesDesOptions'> & Partial<Pick<IncantationEnCours, 'targetId'>>, lanceur: Combatant | undefined, cat: Catalogue = catalogueDuProcessus(),
 ): SortJoue | undefined {
-  const imprime = entreeDe('spells', pc.spellId, cat);
-  if (!imprime) return imprime;
+  const entree = entreeDe('spells', pc.spellId, cat);
+  if (!entree) return entree;
+  const sympathie = lanceur && pc.targetId ? parUnBienDeLaCible(entree, lanceur, pc.targetId) : null;
+  const imprime = sympathie ? { ...entree, ...sympathie } : entree;
   const lu = lanceur ? auDomaineDuLancement(lanceur, pc.domaine ? { ...imprime, domain: { id: pc.domaine } as SpellData['domain'] } : imprime, cat) : imprime;
   const { support } = pc;
   const cles = pc.optionsDeSurincantation;
