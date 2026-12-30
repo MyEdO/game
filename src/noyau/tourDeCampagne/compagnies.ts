@@ -1,6 +1,7 @@
 import type { Get, Set } from '../flowTypes';
 import { memeCleDObjectif } from '../etat';
 import type { Compagnie, Jeu, Objective } from '../etat';
+import type { Combatant } from '../../engine/types';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { IdDeCompagnie } from '../designations';
 import { entreeDeNarration } from '../../engine/journal';
@@ -94,6 +95,17 @@ function aRentre(s: Jeu, c: Compagnie): boolean {
   return grief !== undefined && lieu !== undefined && lieuxDuGrief(s, c) === undefined && (lieu === grief.site || estUnLieuDeSaFaction(s, c, lieu));
 }
 
+/** Ce que l'état `s` garde des héros `partis`, et de leur compagnie `compagnie` si elle sort aussi : leurs morts nommés retenus
+ *  (`Jeu.personnagesTenus`), leurs objectifs oubliés. PUR. */
+export function traceDesPartis(s: Jeu & CatalogueDeLaPartie, partis: readonly Combatant[], compagnie?: IdDeCompagnie): Pick<Jeu, 'personnagesTenus' | 'objectives' | 'objectifsSoldes' | 'etapesFranchies'> {
+  const ids = new Set(partis.map((h) => h.id));
+  const reste = ({ porteur }: Pick<Objective, 'porteur'>): boolean => !porteur || ('compagnie' in porteur ? porteur.compagnie !== compagnie : !ids.has(porteur.heros));
+  return {
+    personnagesTenus: [...s.personnagesTenus, ...nommesPlaces(partis.filter((h) => h.dead), s.catalogue)],
+    objectives: s.objectives.filter(reste), objectifsSoldes: s.objectifsSoldes.filter(reste), etapesFranchies: s.etapesFranchies.filter(reste),
+  };
+}
+
 /** Retire la compagnie `c` de l'état, ce qu'elle et ses morts laissent soldé (`solderCeQuiSEnVa`), avec elle son trajet, son ordre, les ordres de la pister, ses rumeurs, les possessions de ses membres et leurs objectifs,
  *  ses morts nommés retenus (`Jeu.personnagesTenus`) ; sa faction sans plus aucune compagnie ni levée au réglage
  *  (`ReglageDuTour.levees`), chaque lieu dont le tenant la désigne (`tenantDeLaCompagnie`) et qui ne compte plus d'homme en
@@ -104,17 +116,14 @@ function retirerDeLEtat(get: Get, set: Set, c: Compagnie, heritiere: Parameters<
   verserLesRanconsDe(get, set, c);
   const { id } = c;
   const membres = new Set(idsDesMembres(c));
-  solderCeQuiSEnVa(get, set, id, membres);
+  solderCeQuiSEnVa(get, set, membres, id);
   const s = get();
-  const morts = nommesPlaces(effectifDeLaCompagnie(s, id).filter((h) => h.dead), s.catalogue);
-  const reste = ({ porteur }: Pick<Objective, 'porteur'>): boolean => !porteur || ('compagnie' in porteur ? porteur.compagnie !== id : !membres.has(porteur.heros));
   const eteinte = c.faction !== undefined && !s.reglageDuTour?.levees?.[c.faction] && !s.compagnies.some((x) => x.id !== id && x.faction === c.faction);
   const liberes = eteinte ? (s.worldMap?.places ?? []).filter((p) => tenantDeLaCompagnie(s, tenantDe(s, { lieu: p.id }), c) && nombreDHommes(p.effectif) === 0).map((p) => [cleDuNoeud({ lieu: p.id }), null]) : [];
   set((etat: Jeu) => ({
     compagnies: etat.compagnies.filter((x) => x.id !== id), possessions: etat.possessions.filter((p) => !membres.has(p.ownerId)),
     tenants: { ...etat.tenants, ...Object.fromEntries(liberes) }, rumeurs: etat.rumeurs.filter((r) => r.porteur !== id),
-    personnagesTenus: [...etat.personnagesTenus, ...morts],
-    objectives: etat.objectives.filter(reste), objectifsSoldes: etat.objectifsSoldes.filter(reste), etapesFranchies: etat.etapesFranchies.filter(reste),
+    ...traceDesPartis(s, effectifDeLaCompagnie(s, id), id),
   }));
   avecLeTour(set, (tour) => ({
     ...tour, trajets: sansLaCompagnie(tour.trajets, id),

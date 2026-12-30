@@ -32,8 +32,8 @@ function auPied(mise: Mise = {}): Banc {
   return banc;
 }
 /** `h0` monte au toit, tous les d100 à `de` ; les genres d'étape joués. */
-function grimper(banc: Banc, de: number): string[] {
-  banc.getState().prendreLaStation('char', 'toit');
+function grimper(banc: Banc, de: number, station = 'toit'): string[] {
+  banc.getState().prendreLaStation('char', station);
   const kinds: string[] = [];
   lesDesA(5, de, () => { kinds.push(...draineEtapes(banc.getState).map((e) => e.kind)); });
   return kinds;
@@ -79,12 +79,17 @@ describe('monter sur un engin ennemi (EW 19 l.13, l.116)', () => {
     expect(offertes(banc)).toEqual(expect.arrayContaining(['toit', 'locomotion', 'trappe']));
     expect([grimper(banc, 95), etat(banc).station]).toEqual([[], 'toit']);
   });
-  it('un char ennemi : sauter en marche s’il roule, rien à l’arrêt ; une charrette n’offre pas de place', () => {
+  it('un char ennemi : sauter en marche s’il roule, rien à l’arrêt', () => {
     const roule = auPied({ type: 'char-ouvert-de-test', gens: [homme('cocher', 5, 10, 'conduite')] });
     expect(boutons(roule)).toEqual([['Toit', null]]);
     corpsDuBanc(roule, 'char').conduite = { allure: 4 };
     expect(boutons(roule)).toEqual([['Toit — en marche : Athlétisme Difficile (−20), sinon chute de 2 m', null]]);
-    expect(offertes(auPied({ type: 'charrette', gens: [] }))).toEqual([]);
+  });
+  it('une charrette ennemie, sans bord, s’aborde à sa place de passager, jamais aux rênes', () => {
+    const banc = auPied({ type: 'charrette', gens: [] });
+    expect(offertes(banc)).toEqual(['passager']);
+    grimper(banc, 5, 'passager');
+    expect(etat(banc).station).toBe('passager');
   });
 });
 

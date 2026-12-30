@@ -1,0 +1,13 @@
+{
+  "model": "decor--baquets-de-ruelle.glb",
+  "model_sha256": "52df33fc4617c869d715ff9f26a9c99570a120371376a94d7267776efdc781c8",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

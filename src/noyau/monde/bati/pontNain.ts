@@ -5,7 +5,7 @@
 import type { pontonLibreSchema } from '../../../data/schemas/grammaire/bati';
 import type { z } from 'zod';
 import type { AtelierDeBati, FeuDuBati, PointDeBati, UvDeBati } from './atelier';
-import { clef, entrelacs, fenetreGeminee, pilastre, pileCentrale, treillis, type Tailleur } from './reliefsDuPont';
+import { clef, entrelacs, pilastre, pileCentrale, treillis, type Tailleur } from './reliefsDuPont';
 
 type PontonLibre = z.output<typeof pontonLibreSchema>;
 type Point = { x: number; y: number };
@@ -159,7 +159,6 @@ export function batirLePont(atelier: AtelierDeBati, pont: PontonLibre) {
     for (const f of DEUX) {
       sculpter(j.c, () => clef(taille, f, j.c, voie(j.c)));
       for (const [d, y] of [[8.9, 3.95], [-13.9, 4.6]]) { const s = j.c + large * d; sculpter(s, () => treillis(taille, f, s, voie(s) - y)); }
-      for (const [d, y] of [[5, 3.35], [-17.1, 4]]) { const s = j.c + large * d; sculpter(s, () => fenetreGeminee(taille, f, s, voie(s) - y)); }
     }
   };
   const orner = () => {
@@ -180,7 +179,6 @@ export function batirLePont(atelier: AtelierDeBati, pont: PontonLibre) {
         tresse(t(22.4), 0.9, voie(22.4) - 2.3, 1.3);
         tresse(t(33.4), 3.5, voie(33.4) - 5, 1.7);
         sculpter(t(37.7), () => pilastre(taille, f, t(37.7), voie(37.7) - 1.3));
-        sculpter(t(33.4), () => fenetreGeminee(taille, f, t(33.4), 1.2));
       }
     }
   };

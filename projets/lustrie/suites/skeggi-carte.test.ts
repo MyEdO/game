@@ -9,6 +9,7 @@ import { devisDeTrajet, paquetDuJeu, toBrass } from '../../../src/noyau';
 import { ECRAN_DE_LA_CARTE_DU_MONDE, planDepuis } from '../../../src/noyau/carteEnVue';
 import { carnetEnVue } from '../../../src/noyau/campagne';
 import { cadreDe } from '../../../src/noyau/worldMap';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { contenu, partie } from '../skeggi';
 import { demarrer } from '../skeggi-page';
 import { leGroupeALaTour, rechargerAvec } from './skeggi.testkit';
@@ -18,6 +19,8 @@ const VILLE = CARTE.regions!.find((r) => r.plan)!;
 const DE_LA_VILLE = CARTE.places.filter((p) => cadreDe(CARTE, { lieu: p.id }) === VILLE.id).map((p) => p.id).sort();
 /** Les sites de l'arrière-pays que seule une rumeur fait connaître. MyEdO/game#7128 */
 const CACHES = CARTE.places.filter((p) => p.site && p.when).map((p) => p.id);
+/** Les lieux qui n'entrent à la carte qu'une fois annoncés. */
+const ANNONCES = CARTE.places.filter((p) => p.when).map((p) => p.id);
 const DU_MONDE = CARTE.places.filter((p) => cadreDe(CARTE, { lieu: p.id }) === null).map((p) => p.id).sort();
 const PISTE = CARTE.routes.find((r) => r.id === 'piste-playa-cast-away')!;
 const LAC = CARTE.routes.find((r) => r.a.id === PISTE.b.id)!;
@@ -26,7 +29,7 @@ describe('la carte de Skeggi et Pahuax', () => {
   poserLEcranDeJsdom();
 
   it('la piste du Naufragé sort du plan de Skeggi par son bord haut, en flèche de sortie', () => {
-    const x = partie.ouvrir(1);
+    const x = ouvrirAuDepartRetenu(partie)(1);
     try {
       const plan = planDepuis(x.partie.etat(), CARTE, null, ECRAN_DE_LA_CARTE_DU_MONDE, VILLE.id);
       const bout = plan.lieux.find((l) => l.id === PISTE.b.id)!;
@@ -39,7 +42,7 @@ describe('la carte de Skeggi et Pahuax', () => {
   }, 120_000);
 
   it('le lac du Naufragé ne se passe qu’en barque : la compagnie paie l’aller, le retour y est compris (Lustria 22 l.13, MyEdO/game#7321)', () => {
-    const x = partie.ouvrir(1);
+    const x = ouvrirAuDepartRetenu(partie)(1);
     try {
       const s = x.partie.etat();
       const compagnie = s.compagnies.find((c) => c.pilotage)!.id;
@@ -77,7 +80,7 @@ describe('la carte de Skeggi et Pahuax', () => {
       page.querySelector<HTMLElement>('[data-id="observer"]')!.click();
       expect([lieux(), sortie()?.ariaLabel], 'le plan de la ville et le bout de la piste qui en sort').toEqual([[...DE_LA_VILLE, PISTE.b.id].sort(), `Sortir de ${VILLE.label}`]);
       sortie()!.click();
-      expect([lieux(), sortie()], 'l’arrière-pays, la ville en un symbole').toEqual([[...DU_MONDE.filter((id) => !CACHES.some((c) => c === id)), VILLE.id].sort(), null]);
+      expect([lieux(), sortie()], 'l’arrière-pays, la ville en un symbole').toEqual([[...DU_MONDE.filter((id) => !ANNONCES.some((c) => c === id)), VILLE.id].sort(), null]);
       page.querySelector(`.lieu[data-lieu="${VILLE.id}"][data-jeu] .prise`)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
       expect([lieux(), sortie()?.ariaLabel], 'le plan rouvert').toEqual([[...DE_LA_VILLE, PISTE.b.id].sort(), `Sortir de ${VILLE.label}`]);
     } finally {

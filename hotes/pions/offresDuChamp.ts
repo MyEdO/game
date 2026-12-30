@@ -35,7 +35,7 @@ export function porterLesOffresDuChamp(main: HTMLElement, calque: HTMLElement, s
   for (const el of main.querySelectorAll<HTMLElement>('.pastilles-entite')) {
     const id = el.dataset.sur!, pion = pions.find((c) => c.id === id);
     const [x, y, z] = pion?.pos ?? (({ pos, z: etage }) => [pos.x, pos.y, etage ?? 0] as const)(scene!.entities.find((e) => e.id === id)!);
-    const { px, py, echelle } = placeDuPion(sol, x, y, pion?.empreinte ?? 1, z, pion?.rayonM);
+    const { px, py, echelle } = placeDuPion(sol, x, y, pion?.empreinte ?? 1, z, pion?.rayonM, pion?.avance);
     const haut = pion ? hauteurDeLaFigurine(pion) + AU_DESSUS.figure : AU_DESSUS.sansPion;
     Object.assign(el.style, { left: `${px}px`, top: `${py - haut * (pion?.vue ? ECHELLE_DES_FIGURINES : echelle)}px` });
     calque.append(el);

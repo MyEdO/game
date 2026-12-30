@@ -23,7 +23,7 @@ import { bonus, effectiveArmourAt, effectiveChar } from '../characteristics';
 import { LOCALISATIONS_DE_COUP, membreDeLAttaque } from '../localisations';
 import { bypassedAP } from '../armourBypass';
 import { degatsAttenues, estDeFeu, paContreLesTypes, typesDuSort } from '../typesDeDegats';
-import { blessuresApresAbsorption, blessuresInfligeesPar, degatsReduits } from '../mitigation';
+import { blessuresApresAbsorption, blessuresInfligeesPar, bonusDeMiracle, degatsReduits, estUnMiracle } from '../mitigation';
 import { isStructure } from '../structures';
 import { consommerLAmorti } from './passifs';
 import { blessuresDExposition, releverBlessuresDExposition } from '../passifsDePrivation';
@@ -111,11 +111,15 @@ export const OPS_DE_BLESSURES = {
     const restants = o.ignoreAP === false ? Math.max(0, totalAP - bypass) : 0;
     const types = [...(o.typeDeDegats ? [o.typeDeDegats.id] : []), ...typesDuSort(ctx.sourceSpellId, undefined, cat)];
     const ap = Math.max(0, paContreLesTypes(touche, locDesPA, { bruts: totalAP, restants }, types, cat) + (o.extraAP ?? 0)); // HEPG 09 l.82-85
-    const { degats, sansBlessure } = degatsReduits(touche, degatsAttenues(touche, locDesPA, types, raw, cat), infligeur, cat, true);
+    // LDB 10 l.554 ; LDB 43 l.121 ; CRB 021 l.316
+    const miracle = !ctx.miracleCompte && estUnMiracle(ctx.sourceSpellId, cat) ? ctx.sourceSpellId : undefined;
+    const infliges = raw > 0 && miracle && ctx.caster && ctx.caster.id !== touche.id ? raw + bonusDeMiracle(ctx.caster, 'degatsDeMiracle', cat) : raw;
+    const { degats, sansBlessure } = degatsReduits(touche, degatsAttenues(touche, locDesPA, types, infliges, cat), infligeur, cat, true);
     // LDB 13 l.159 ; EDO 11 l.95
     const plancher = ctx.attackKind != null && isStructure(touche) ? 0 : o.min ?? 0;
     // CRB 042 l.53
-    const brut = Math.min(o.jusquAZero ? touche.wounds.current : Infinity, sansBlessure ? 0 : blessuresInfligeesPar(ctx.caster, touche, Math.max(plancher, degats - tb - ap), cat, ctx.sourceSpellId));
+    const brut = Math.min(o.jusquAZero ? touche.wounds.current : Infinity, sansBlessure ? 0 : blessuresInfligeesPar(ctx.caster, touche, Math.max(plancher, degats - tb - ap), cat, miracle));
+    if (miracle && brut > 0) ctx.miracleCompte = true;
     const subie = ctx.pertesDeFinDeRound ? target.perteDeFinDeRound ?? 0 : 0;
     const nues = Math.max(0, brut - subie);
     const n = blessuresApresAbsorption(nues, { absorption: defenses?.absorption, amorti: o.ignoreTB === false ? defenses?.amorti : 0 });

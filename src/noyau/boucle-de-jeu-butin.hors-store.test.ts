@@ -398,7 +398,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     expect(st.pendingLoot?.gold).toEqual({ gold: 0, silver: 18, brass: 0 }); // affiché…
     expect(partyMoneyTotal(banc.getState).silver).toBe(18); // …ET déjà en bourse (l'argent est commun)
     expect(st.pendingLoot?.gear.map((g) => g.label)).toEqual(['Épée']);
-    expect(st.pendingLoot?.gear[0].magic).toBe(true);
+    expect(st.pendingLoot?.gear[0].effect).toMatchObject({ qualities: ['de-plaies-atroces'], identified: false });
     // Aucun ÉQUIPEMENT donné en silence au héros 1 (l'Épée attend la fenêtre) ; seule la Bourse
     // d'argent est matérialisée sur lui, car la monnaie est portée par le héros (SOCLE POSSESSIONS §8).
     expect((st.party[0].items ?? []).filter((i) => i.trappingId !== 'bourse')).toEqual([]);
@@ -420,18 +420,17 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     expect((banc.getState().party[0].items ?? []).map((i) => i.label)).toEqual(['Dague']);
   });
 
-  it('evaluerLObjet sur une ligne de butin (Évaluation) : succès → la ligne est révélée, l’objet attribué arrive identifié', () => {
+  it('evaluerLObjet sur une ligne de butin (Évaluation) : sa magie reste tue, l’objet attribué arrive non identifié. LDB 59 l.41', () => {
     lootScene();
     banc.getState().interagirAvecLEntite('coffre');
     banc.getState().evaluerLObjet(banc.getState().pendingLoot!.gear[0].uid);
     expect(etapeDuGenre(banc.getState, 'marchand-evaluation')?.meta).toEqual({ aEvaluer: banc.getState().pendingLoot!.gear[0].uid, mode: 'evaluation' });
     jeterLEvaluation(10);
     const line = banc.getState().pendingLoot!.gear[0];
-    expect(line.effect!.identified).toBeUndefined(); // révélé = champ absent
+    expect(line.effect).toMatchObject({ identified: false, qualitesSues: [] });
     banc.getState().fenetreChoisir('butin', 'ligne', banc.getState().pendingLoot!.gear[0].uid, 'a');
     const it2 = banc.getState().party[0].items!.find((i) => i.label === 'Épée')!;
-    expect(it2.identified).not.toBe(false);
-    expect(it2.qualities.some((q) => q.id === 'de-plaies-atroces')).toBe(true); // id de qualité runtime
+    expect([it2.identified, it2.qualities]).toEqual([false, [{ id: 'de-plaies-atroces', tue: true }]]);
   });
 
   it('Détection d’artefact (LDB 10 l.336) : un échec consomme la tentative de CE détecteur, le refus se dit', () => {

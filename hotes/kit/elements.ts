@@ -129,7 +129,7 @@ export const gesteDeLaPuce = (p: Puce) => `${designe('puce', p.id, p.ton)}${p.je
 /** Le genre de la chose de règle que nomme un id d'élément (`talent/3`, `etat/a-terre`, `qualite/0`), par ce qui
  *  précède sa barre. */
 const GENRES: Record<string, GenreDeChose> = {
-  talent: 'talent', competence: 'competence', trait: 'trait', qualite: 'trait', sort: 'sort', objet: 'objet', etat: 'etat', augmentation: 'caracteristique', attribut: 'caracteristique',
+  talent: 'talent', competence: 'competence', trait: 'trait', qualite: 'trait', rune: 'trait', soupcon: 'trait', sort: 'sort', objet: 'objet', etat: 'etat', augmentation: 'caracteristique', attribut: 'caracteristique',
 };
 export const genreDe = (id: string): GenreDeChose | undefined => (id.includes('/') ? GENRES[id.split('/')[0]] : undefined);
 /** La mention (`mention`) de la chose de règle que nomme la puce `p` : son libellé, sa valeur en rang, au sang ce qui

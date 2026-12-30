@@ -13,7 +13,6 @@ import {
 import { t } from '../i18n';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
-import { memoParIdentite } from '../lib/memoParIdentite';
 import { estObjet } from '../lib/objet.mjs';
 import { bouton, choix, elementsDesGestes, ligne, SANS_BORNE, type Bouton, type Choix, type Formulaire, type Jeu, type Ligne } from './elements';
 import { renduDe, type ArgumentDuGeste, type GesteDeLaFenetre } from './gestes';
@@ -72,28 +71,24 @@ export function elementsDuFormulaireTire<P>(ecrivain: EcrivainDuFormulaire<P>, c
   return retraits.reduce((els, chemin) => retraitDeclare(ecrivain as EcrivainDuFormulaire, els, [...chemin]), elements);
 }
 
-/** Les jeux des valeurs de chaque choix des éléments `elements`, par le chemin qu'ils écrivent, en JSON ; retenus par
- *  identité des éléments. */
-const jeuxDesChoix = memoParIdentite((elements: readonly ElementDuFormulaire[]): ReadonlyMap<string, unknown[]> => {
-  const parChemin = new Map<string, unknown[]>();
+/** Une valeur d'un choix des éléments `elements` joue-t-elle le jeu `jeu`, d'écriture au chemin `chemin`, égal en JSON ?
+ *  Le chemin que partagent les valeurs d'un choix ne se compare qu'une fois. */
+function jeuDUnChoix(elements: readonly ElementDuFormulaire[], chemin: readonly unknown[], jeu: unknown): boolean {
   let lu: unknown;
-  let jeux: unknown[] = [];
+  let vise = false;
   for (const e of elements) {
     if (e.type !== 'choix' && e.type !== 'liste') continue;
-    for (const { jeu } of e.valeurs) {
-      const args = (jeu as { args?: unknown }).args;
-      if (!Array.isArray(args) || !Array.isArray(args[1])) continue;
-      if (args[1] !== lu) {
-        lu = args[1];
-        const cle = JSON.stringify(lu);
-        jeux = parChemin.get(cle) ?? [];
-        parChemin.set(cle, jeux);
+    for (const { jeu: offert } of e.valeurs) {
+      const ici = 'args' in offert ? offert.args[1] : undefined;
+      if (ici !== lu) {
+        lu = ici;
+        vise = memeJsonCanonique(ici, chemin);
       }
-      jeux.push(jeu);
+      if (vise && memeJsonCanonique(offert, jeu)) return true;
     }
   }
-  return parChemin;
-});
+  return false;
+}
 
 /** Ce que joue le formulaire `jeu` du verbe `valeur` parmi les éléments `elements` : son porteur, son chemin et sa
  *  valeur saisie (absente : le champ se retire), quand un formulaire des éléments porte ce porteur et ce chemin, ou
@@ -111,7 +106,7 @@ export function valeurDuFormulaire(elements: readonly unknown[], jeu: unknown): 
       ? { geste: 'valeur', porteur, chemin: [...(chemin as Segment[]), saisie], valeur: posee } : undefined;
   }
   const offert = formulaire !== undefined
-    || (Array.isArray(chemin) && (jeuxDesChoix(els).get(JSON.stringify(chemin)) ?? []).some((offert) => memeJsonCanonique(offert, jeu)));
+    || (Array.isArray(chemin) && jeuDUnChoix(els, chemin, jeu));
   return offert && valeur.length <= 1 ? { geste: 'valeur', porteur, chemin: chemin as Segment[], ...(valeur.length ? { valeur: valeur[0] } : {}) } : undefined;
 }
 

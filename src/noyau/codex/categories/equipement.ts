@@ -34,6 +34,7 @@ import { matiereDArmureSchema } from '../../../data/schemas/grammaire/valeurs/ar
 import { file as fichierConstructionNavale } from '../../../data/schemas/defs/mer/ship-construction';
 import { avecSigne } from '../../../lib/avecSigne';
 import { encDeLObjet, resolveQualities } from '../../../engine/qualities/dispatch';
+import { metierDAcheteurSchema } from '../../../data/schemas/grammaire/offreDuMarchand';
 import { trappingCategorieSchema } from '../../../data/schemas/grammaire/valeurs/recolte';
 import { groupeDeLArme, groupeLuSous } from '../../../data/schemas/catalogue/objets';
 import { prixDeLaFiche } from '../../../engine/qualities/craftEconomy';
@@ -162,6 +163,7 @@ export const CATEGORIES_EQUIPEMENT = {
           fact(tr('codex.fiche.porteeMinimale'), rangeSpecLabel(t.minRangeM)),
           fact(tr('codex.fiche.munitionOrdinaire', { atout: ordinaire ? refLabelAuCatalogue('qualities', ordinaire.sans, undefined, cat) : '' }), ordinaire && `${rangeSpecLabel(ordinaire.range)}, ${damageString(ordinaire.damage)}`),
           fact(tr('codex.fiche.chargeurTire'), t.chargeurTire && formatDice(t.chargeurTire)),
+          fact(tr('codex.fiche.acheteursPreferes'), t.acheteursPreferes?.map((p) => `${libelleDeValeur(metierDAcheteurSchema, p.acheteur)} ×${p.facteur}`).join(', ')),
           fact(tr('codex.fiche.clientele'), t.clientele && tr('codex.fiche.clienteleTrouvee', { difficulte: libelleDeValeur(difficultySchema, t.clientele.difficulty), partout: t.clientele.partout ? tr('codex.fiche.clientelePartout') : '' })),
           fact(tr('codex.fiche.sousLaFlottaison'), t.sousLaFlottaison && refLabelAuCatalogue('localisationsDeCoque', t.sousLaFlottaison, undefined, cat))),
         sections: sections(
@@ -304,10 +306,23 @@ export const CATEGORIES_EQUIPEMENT = {
         fact(tr('codex.fiche.choc'), t.choc ? [
           ...(t.choc.qualities ?? []).map((q) => qualityRefLabel(q, cat)),
           ...(t.choc.removeQualities?.length ? [tr('codex.fiche.choc.sans', { qualites: t.choc.removeQualities.map((id) => qualityRefLabel({ id }, cat)).join(', ') })] : []),
+          ...(t.choc.damageBonus ? [tr('codex.fiche.choc.degats', { degats: avecSigne(t.choc.damageBonus) })] : []),
           ...(t.choc.drDuConducteur ? [tr('codex.fiche.choc.dr', { dr: avecSigne(t.choc.drDuConducteur) })] : []),
         ].join(', ') : null),
+        // EW 20 l.23-58, l.72
+        fact(tr('codex.amelioration.places'), t.bords?.map((b) => tr('codex.amelioration.placesDuBord', { bord: tr(b.closed ? 'ecran.bord.ferme' : 'ecran.bord.ouvert').toLowerCase(), places: b.places })).join(', ')),
+        fact(tr('codex.amelioration.abri'), t.bordCouvert && refLabelAuCatalogue('structures', garanti(t.structure, t.id, 'Structure du bord couvert'), undefined, cat)),
+        fact(tr('codex.amelioration.frappe'), t.frappeDuBord && refLabelAuCatalogue('regles', t.frappeDuBord.rule, undefined, cat)),
+        fact(tr('codex.amelioration.viseeLevee'), t.viseeLevee && refLabelAuCatalogue('localisationsDeCoque', t.viseeLevee, undefined, cat)),
       ),
-      sections: sections(passiveSection(t.passive, undefined, cat)),
+      sections: sections(
+        chips(tr('codex.amelioration.exige'), (t.exige ?? []).map((id) => idRefRow('navalTraits', id, undefined, undefined, cat))),
+        chips(tr('codex.amelioration.remplace'), (t.remplace ?? []).map((id) => idRefRow('navalTraits', id, undefined, undefined, cat))),
+        chips(tr('codex.amelioration.armement'), (t.armement ?? []).map(({ engin }) => idRefRow('siegeEngines', engin.id, undefined, undefined, cat))),
+        chips(tr('codex.amelioration.desarme'), (t.remplaceLArmement ?? []).map((id) => idRefRow('stations', id, undefined, undefined, cat))),
+        passiveSection(t.passive, undefined, cat),
+        passiveSection(t.servants?.passive, t.servants && tr('codex.amelioration.servants', { station: refLabelAuCatalogue('stations', t.servants.station, undefined, cat) }), cat),
+      ),
     }, cat)),
   },
   shipHullSizes: {

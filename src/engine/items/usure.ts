@@ -158,18 +158,21 @@ export function degatSansRempart(items: readonly ItemInstance[], it: ItemInstanc
   return it.destroyed ? 'brisee' : 'usee';
 }
 
-/** Le premier Dégât du jour de `it` s'ignore-t-il ? L'use alors (`premierDegatDuJour`). ADE II 04 l.349, l.376 */
-function ignorerLePremierDegat(it: ItemInstance, cat: Catalogue): boolean {
-  if (it.premierDegatDuJour || !resolveQualities(it, cat).some((q) => q.caps?.premierDegatDuJourIgnore)) return false;
+/** L'issue du premier Dégât du jour qu'ignore `it`, `intacte` d'une magie que le groupe ne connaît pas ; l'use alors
+ *  (`premierDegatDuJour`), `null` s'il porte. ADE II 04 l.349, l.376 */
+function ignorerLePremierDegat(it: ItemInstance, cat: Catalogue): 'epargnee' | 'intacte' | null {
+  const magies = it.premierDegatDuJour ? [] : resolveQualities(it, cat).filter((q) => q.caps?.premierDegatDuJourIgnore);
+  if (!magies.length) return null;
   it.premierDegatDuJour = true;
-  return true;
+  return magies.some((q) => !q.instance.tue) ? 'epargnee' : 'intacte';
 }
 
 /** 1 Dégât qui menace la pièce d'armure `it` de `c` à `loc` : `userLaPieceA`, sauf le premier du jour qu'elle ignore
  *  (`ignorerLePremierDegat`), et une pièce dont le modèle tire son usure (`avantagesDuModele`), que son fait `menacee` laisse
  *  intacte ; le noyau en ouvre le dé. ADE3 27 l.21 ; ADE II 04 l.349 */
 function endommagerLaPieceA(c: Combatant, it: ItemInstance, loc: HitLocation, cat: Catalogue): FaitDObjet {
-  if (ignorerLePremierDegat(it, cat)) return faitDObjet(c, { armure: loc }, 'epargnee');
+  const ignore = ignorerLePremierDegat(it, cat);
+  if (ignore) return faitDObjet(c, { armure: loc }, ignore);
   return avantagesDuModele(it, cat)?.usure ? faitDePieceMenacee(c, { ...objetTenu(it), uid: it.uid }, loc) : userLaPieceA(c, it, loc, cat);
 }
 
@@ -317,8 +320,7 @@ export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalo
 /** 1 Dégât à l'objet d'arme `it` (LDB 62 l.135, l.262). L'appelant re-dérive les armes tenues. */
 function endommagerLObjetArme(it: ItemInstance, cat: Catalogue): 'intacte' | 'epargnee' | 'usee' | 'brisee' {
   if (isUnbreakable(it, cat)) return 'intacte';
-  if (ignorerLePremierDegat(it, cat)) return 'epargnee';
-  return degatALArme(it, cat);
+  return ignorerLePremierDegat(it, cat) ?? degatALArme(it, cat);
 }
 
 /** 1 Dégât à l'arme `it`, qui se brise en dessous d'une arme improvisée. LDB 62 l.135, l.262 */

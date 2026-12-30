@@ -16,7 +16,11 @@ import { coupSansJet, attackTestOf, armeALaBandeDuTir, rangeBandId } from '../..
 import { isEngaged, reachTiles } from '../../engine/engagement';
 import { spendableAdvantage } from './advantagePool';
 import { distanceDeContact } from '../monde/footprint';
-import { isUnbreakable, dangerousNine, qualiteACapacite } from '../../engine/qualities/dispatch';
+import {
+  isUnbreakable,
+  qualiteACapacite,
+  sourceDeLaQualite,
+} from '../../engine/qualities/dispatch';
 import { shieldReactionCost, contreSurDefenseGagnee, tirRapideDe, reglesIgnorees, defautsIgnoresDe } from '../../engine/combatFeatures/dispatch';
 import { D10_AU_MOINS, seuilAtteint } from '../../engine/traits/dispatch';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
@@ -48,7 +52,6 @@ import { zoneCovers } from '../monde/zones';
 import { immuniseAuxCritiques } from '../../engine/immunites';
 import {
   armeAPoudre,
-  isFumble,
   estATirer,
   oupsTire,
   jetDuTest,
@@ -62,15 +65,17 @@ import {
   exploseAuHasard,
   touchesDeLExplosion,
   CLE_SOLIDE,
-  CLE_DE_LA_TABLE_DE_SALVE, sansLaSurchauffe } from '../../engine/oups';
+  CLE_DE_LA_TABLE_DE_SALVE,
+  sansLaSurchauffe,
+  testMaladroit,
+} from '../../engine/oups';
 import type { Maladresse, OupsResolved, DemandeDeCasse } from '../../engine/oups';
 import { lireSalveMisfire } from '../../engine/artilleryMisfire';
 import {
-  echelleDesDeplacementsSubis,
   traumaAvecConvalescence,
   dechirureFractureFicheId,
   poserLesSequelles,
-  maxFingersLostForWeapon,
+  echelleDesDeplacementsSubis,
 } from '../../engine/trauma';
 import { effectiveWeaponDamage, solideSaveThreshold, sauvegardeImperdable, armeSousLaConsequence } from '../../engine/weaponDamage';
 import { directionDuCote, directionDuLanceur, scatter } from '../../engine/scatter';
@@ -129,12 +134,6 @@ export function frappePassiveChoisie(get: Get, attacker: Combatant, target: Comb
   if (riposteDeclaree(get, attacker, target, q)) return !!contreSurDefenseGagnee(target, q.res.parryWeapon, cat)?.choisie;
   const r = reactionDeBouclierDeclaree(get, attacker, target, q);
   return r?.reaction === 'degats' && coutDeLaReactionDue(get, target, r.reaction, r.bouclier, r.gagnee) > 0;
-}
-
-/** Le jet naturel `jet` d'un Test de Corps à corps fait `arme` en main est-il une Maladresse de `porteur` ? LDB 14 l.19 ;
- *  LDB 62 l.315 ; LDB 18 l.251 */
-export function testMaladroit({ roll, success }: { roll: number; success: boolean }, arme: Weapon | undefined, porteur: Combatant | undefined, cat: Catalogue): boolean {
-  return isFumble(roll, success, porteur && arme ? maxFingersLostForWeapon(porteur, arme, cat) : 0) || dangerousNine(arme, roll, success, cat);
 }
 
 /** L'arme `parryWeapon` dont `defender` pare, sans les Défauts qu'il en ignore. CRB 021 l.302 */
@@ -501,7 +500,7 @@ function ouvrirLIncidentEvitable(get: Get, set: SetFn, c: Combatant, des: Readon
   const step = monoStep({
     id: idDansLaSequence(get, INCIDENT_EVITE_KIND), kind: INCIDENT_EVITE_KIND, label: tr('fenetre.incidentEvite', { weapon: weapon.label }), actor: c,
     ligne: { test: attackTestOf(c, weapon, 'distance', { cat }) }, difficulty,
-    stake: derivedStake({ kind: 'qualite', id: evitable.qualite.id }, cat),
+    stake: derivedStake(sourceDeLaQualite(evitable.qualite), cat),
   }, cat);
   if (!step) return false;
   pushStep(set, { ...step, casse: { des: [...des], reprise } }, revealPurpose('sequence', false));

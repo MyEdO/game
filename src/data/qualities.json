@@ -5786,6 +5786,7 @@
         }
       ]
     },
+    "aspect": true,
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 56,
@@ -5821,6 +5822,7 @@
         }
       ]
     },
+    "aspect": true,
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 56,
@@ -5907,7 +5909,7 @@
       "page": 56,
       "note": "ADE II 04 l.161"
     },
-    "maison": "Le mot se connaît dès que l’objet est identifié, et son porteur le prononce s’il peut parler (ADE II 04 l.161).",
+    "maison": "Le mot se connaît dès que le groupe sait que l’objet en attend un, et son porteur le prononce s’il peut parler (ADE II 04 l.161).",
     "magieSi": {
       "kind": "objetIdentifie"
     }
@@ -7127,8 +7129,7 @@
             "kind": "test",
             "test": {
               "characteristic": "agilite",
-              "difficulty": "accessible",
-              "label": "Armure argentée scintillante"
+              "difficulty": "accessible"
             },
             "reussite": {
               "kind": "sequence",

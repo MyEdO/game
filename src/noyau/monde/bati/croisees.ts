@@ -4,6 +4,7 @@
  * (découpe de `angles.ts`), la baie et les pièces du mur qui la porte exceptées ; elle n'est retirée que si sa baie est cachée, pièces
  * pénétrantes comprises. Se lit après la règle d'angle : l'habillage qu'elle lit n'est plus découpé ensuite.
  */
+import { estUneGueriteDeMur, niveauDeLaCabane, niveauDeLaGuerite } from '../../../data/schemas/grammaire/encombrementDesAjouts';
 import type { Scene } from '../scene';
 import { estUneVitre, teinteDe, type AtelierDeBati, type FaceDeBati, type PieceDeBati, type PointDeBati } from './atelier';
 import {
@@ -59,16 +60,21 @@ function coinsDe(f: FaceDeBati, n: V3): [V3, V3, V3, V3] {
   return [au(g, bas), au(d, bas), au(d, haut), au(g, haut)];
 }
 
-/** Ce que la baie `f` de la pièce `p` montre de loin : un cadre de bois et sa vitre, une sur quatre éclairée. */
-export function vitreAuLoin(f: FaceDeBati, p: PieceDeBati, e: Emprise3 | undefined): FaceDeBati[] {
+const milieuDe = (coins: readonly V3[]): V3 => coins.reduce((s, q): V3 => [s[0] + q[0] / 4, s[1] + q[1] / 4, s[2] + q[2] / 4], [0, 0, 0]);
+
+/** De combien (m) la croisée posée peut s'écarter de sa baie vue de loin. */
+const JEU_DE_CROISEE_M = 0.6;
+
+/** Ce que la baie `f` de la pièce `p` montre de loin : un cadre de bois et sa vitre, éclairée si l'une des `chandelles` de sa maison y brûle. */
+export function vitreAuLoin(f: FaceDeBati, p: PieceDeBati, e: Emprise3 | undefined, chandelles: readonly Readonly<V3>[]): FaceDeBati[] {
   const n = dehorsDe(f, p.cote, e);
   if (!n) return [];
-  const coins = coinsDe(f, n), [a, , c] = coins, axe: V3 = [n[2], 0, -n[0]];
+  const coins = coinsDe(f, n), c = milieuDe(coins), axe: V3 = [n[2], 0, -n[0]], [demi, haut] = [norme(sous(coins[1], coins[0])) / 2, norme(sous(coins[3], coins[0])) / 2];
   const pan = (mat: string, hex: number, avance: number, bord: number): FaceDeBati => ({
     mat, ...teinteDe(hex), uv: [[0, 0], [0.4, 0], [0.4, 0.5], [0, 0.5]],
     pts: coins.map(([x, y, z], i): V3 => { const s = i === 0 || i === 3 ? -bord : bord; return [x + axe[0] * s + n[0] * avance, y + (i < 2 ? -bord : bord), z + axe[2] * s + n[2] * avance]; }),
   });
-  const eclairee = Math.floor(Math.abs(a[0] * 7.3 + c[2] * 3.1 + a[1] * 5.7)) % 4 === 0;
+  const eclairee = chandelles.some((q) => { const d = sous([...q], c); return Math.abs(scal(d, axe)) < demi && Math.abs(scal(d, n)) < JEU_DE_CROISEE_M && Math.abs(d[1]) < haut + JEU_DE_CROISEE_M; });
   return [pan('oak', 0x5a4230, 0.03, 0.1), eclairee ? pan('glow', 0x8a5a26, 0.05, 0) : pan('flat', 0x2a3438, 0.05, 0)];
 }
 
@@ -210,9 +216,11 @@ export function poserLesCroisees(
   };
   const habilles = new Set<string>();
   for (const e of scene.emprises ?? []) for (const a of e.ajouts ?? []) {
-    if (a.type === 'boite' && a.acces) habilles.add(`${e.id}|${a.cote}|${a.acces.niveau}`);
-    const maison = maisons.get(e.id);
-    if ((a.type === 'porteDeCharge' || a.type === 'guichet') && maison) habilles.add(`${e.id}|${a.cote}|${Math.floor((a.y + a.hauteurM / 2) / maison.story)}`);
+    const story = maisons.get(e.id)?.story;
+    const niveau = a.type === 'boite' ? a.acces?.niveau : a.type === 'passerelle' ? a.niveau : story === undefined ? undefined
+      : a.type === 'porteDeCharge' || a.type === 'guichet' ? Math.floor((a.y + a.hauteurM / 2) / story)
+        : a.type === 'cabane' ? niveauDeLaCabane(a, story) : estUneGueriteDeMur(a) ? niveauDeLaGuerite(a, story) : undefined;
+    if (niveau !== undefined && 'cote' in a) habilles.add(`${e.id}|${a.cote}|${niveau}`);
   }
   const parEmprise = new Map<string, number[]>();
   pieces.forEach((p, i) => {
@@ -290,13 +298,13 @@ export function poserLesCroisees(
     const memeEmprise = (parEmprise.get(p.emprise) ?? []).filter((i) => i !== ip);
     if (couverture(coins, n, memeEmprise, [])) return;
     // § 3.4 règle 2 : `shutter`, au repère de la baie, +z local selon la normale du dehors
-    const c = coins.reduce((s, q): V3 => [s[0] + q[0] / 4, s[1] + q[1] / 4, s[2] + q[2] / 4], [0, 0, 0]);
+    const c = milieuDe(coins);
     const w = norme(sous(coins[1], coins[0])), h = norme(sous(coins[3], coins[0]));
     const base: [number, number, number] = [c[0], c[2], Math.atan2(-n[0], n[2])];
-    const avant = atelier.pieces.length;
+    const avant = atelier.pieces.length, brulaient = atelier.feux.length;
     atelier.rattacher(p.emprise, p.cote, 'remplacement');
     atelier.base(...base);
-    menuiserie.windowAt(0, c[1], 0, w, h, PEINTURE, Math.floor(base[0] + base[1] + c[1]), undefined, maisons.get(p.emprise)?.fenetres);
+    menuiserie.windowAt(0, c[1], 0, w, h, PEINTURE, Math.abs(Math.floor(base[0] + base[1] + c[1])), undefined, maisons.get(p.emprise)?.fenetres);
     const croisee = atelier.pieces.slice(avant);
 
     // § 3.4 règle 5 : ce qui compte, hors la face peinte et le mur qui la porte (de l'emprise, ce qui passe devant son
@@ -346,7 +354,10 @@ export function poserLesCroisees(
     const dAutrui = [...penetrantes].filter((o) => ('masse' in o ? true : o.piece.emprise !== p.emprise));
     if (dAutrui.length) {
       const rangs = dAutrui.flatMap((o) => ('rang' in o ? [o.rang] : []));
-      if (couverture(coins, n, [...memeEmprise, ...rangs], dAutrui.flatMap((o) => ('masse' in o ? [o.masse] : [])))) return;
+      if (couverture(coins, n, [...memeEmprise, ...rangs], dAutrui.flatMap((o) => ('masse' in o ? [o.masse] : [])))) {
+        atelier.eteindre(brulaient);
+        return;
+      }
     }
     for (const m of morceaux) {
       sortie.push(m);

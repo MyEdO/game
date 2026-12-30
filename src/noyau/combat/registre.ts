@@ -2,6 +2,7 @@
  * Flux de combat (tour par tour) — module à part du store.
  * Fonctions (get,set) : combat, magie, IA, desengagement, effets. RNG via ./battleRng.
  */
+import { libelleDeLEntite } from '../codex/mots/noms';
 import { bandeDeFinDeCombat } from '../combatEndBands';
 import { avecSigne } from '../../lib/avecSigne';
 import { traitsPortes } from '../../engine/talentsPossedes';
@@ -43,7 +44,7 @@ import { surmenageEncouru } from '../../engine/surmenage';
 import { choixDeRelance } from '../surmenage';
 import { rollMiscast, contrecoupALier, componentDowngrade, miscastTableRows, miscastDie, miscastTables } from '../../engine/miscast';
 import { hydrateTR, estJete } from '../../engine/tests';
-import { refLabel } from '../../data/schemas/catalogue/libelles';
+import { libelleDeLaCible } from '../../data/schemas/catalogue/libelles';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { isStructure } from '../../engine/structures';
 import { CATEGORIE_DES_CRITIQUES_DE_STRUCTURE } from '../../engine/structureCritical';
@@ -983,17 +984,17 @@ export const TABLES = {
         throw new Error(`Imparfaite : la ligne appliquée (« ${m.tirage.rangee.id} ») n'est pas celle affichée (« ${rolled.id} », dé ${rolled.roll}→${rolled.die}) — le modificateur a bougé entre le jet et sa validation.`);
       }
       const relance = ctx.tirageGarde ? undefined : choixDeRelance(caster, domaine, {
-        id: `${step.id}-relance`, kind: 'imparfaiteARelancer', tirage: refLabel(m.tirage.rangee.category, { id: m.tirage.rangee.id }, undefined, catalogue), incantationImparfaite: { ...ctx, jetImpose: rolled.roll, tirageGarde: true }, meta: step.meta,
+        id: `${step.id}-relance`, kind: 'imparfaiteARelancer', tirage: libelleDeLaCible(m.tirage.rangee, catalogue), incantationImparfaite: { ...ctx, jetImpose: rolled.roll, tirageGarde: true }, meta: step.meta,
       }, catalogue);
       if (relance) return { insert: [relance], suite: [] };
       const reduite = rangeeReduite(caster, ctx, table, catalogue);
       if (reduite === null) return { applique: [entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee', par: reductionDImparfaite(caster, catalogue)!.source })] };
       if (reduite && reduite !== rolled.id) {
         const { source, valeur } = reductionDImparfaite(caster, catalogue)!;
-        const ligne = (id: string) => refLabel(m.tirage.rangee.category, { id }, undefined, catalogue);
+        const ligne = (id: string) => libelleDeLaCible({ ...m.tirage.rangee, id }, catalogue);
         const choix = choiceStep({
           id: `${step.id}-reduction`, kind: 'reductionDImparfaite', actorId: caster.id, icon: 'feu/explosif',
-          label: tr('step.reductionDImparfaite', { talent: refLabel(CATEGORY_BY_SOURCE_KIND[source.kind], { id: source.id }, undefined, catalogue), reduction: avecSigne(valeur) }),
+          label: tr('step.reductionDImparfaite', { talent: libelleDeLEntite(source, catalogue), reduction: avecSigne(valeur) }),
           options: [{ key: 'reduire', label: tr('step.reductionDImparfaite.reduire', { ligne: ligne(reduite) }) }, { key: 'garder', label: tr('step.reductionDImparfaite.garder', { ligne: ligne(rolled.id) }) }],
           defaultChoice: 'reduire', incantationImparfaite: { ...ctx, jetImpose: rolled.roll, reductionTranchee: true }, meta: step.meta,
         });
@@ -1022,7 +1023,7 @@ export const TABLES = {
         };
         return sortie(Array.from({ length: fois }, (_, k) => relance(over, fois === 1 ? gravite : `${gravite}-${k}`, k < fois - 1 ? { differeLaSuite: true } : step.meta)));
       }
-      const lie = lierLaSuite(get, set, { verbe: 'denouerLeContrecoup', contrecoup: ctx, resultat: contrecoupALier(m), label: refLabel(m.tirage.rangee.category, { id: m.tirage.rangee.id }, undefined, catalogue) });
+      const lie = lierLaSuite(get, set, { verbe: 'denouerLeContrecoup', contrecoup: ctx, resultat: contrecoupALier(m), label: libelleDeLaCible(m.tirage.rangee, catalogue) });
       if (lie === MAIN_RENDUE) return;
       const fin = denouerLeContrecoup(get, set, lie);
       // Le dénouement est au journal (`finishMiscast`) ; l'étape de révélation le montre quand elle est poussée.

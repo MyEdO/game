@@ -11,8 +11,8 @@
  * SOURCE DES CIBLES SECONDAIRES — DEUX branches dans `areaTargets`, dispatchées sur la NATURE de la cible primaire :
  *  - cible qui n'est pas un navire : le disque de l'aire (`blastRadiusTiles`) autour du centre, à l'échelle de la scène.
  *    EDOC 07 l.332 ;
- *  - cible = navire (`estNavire`) : son ÉQUIPAGE EXPOSÉ (`exposedCrew`, même précédent que les Éclats d'un Critique de
- *    coque), car à l'échelle Mer (10 m/case) le disque n'attraperait personne. MDG 13 l.582 ; MDG 12 l.468-474.
+ *  - cible = navire (`estNavire`) : de son ÉQUIPAGE EXPOSÉ (`occupantsExposes`), un membre par point d'Indice, comme les Éclats
+ *    d'un Critique de coque : à l'échelle Mer (10 m/case), le disque n'attraperait personne. MDG 13 l.582 ; MDG 12 l.468-474 (maison).
  *
  * La coque dont la table dit le souffle (`tables-de-coque.json › souffle`) y expose une station, qui Teste pour l'éviter :
  * une bande à la porte transporte la touche. EER 014 l.85-93
@@ -58,7 +58,7 @@ import { reglesIgnorees } from '../engine/combatFeatures/dispatch';
 import { echelleDe, sceneMetresPerTile, type Echelle } from '../geometry/grid';
 import { paIgnoresParLaTouche, type JetPourToucher } from '../engine/items/armure';
 import { porteeDeTir } from '../engine/items/munitions';
-import { resolveQualities, type ResolvedQuality } from '../engine/qualities/dispatch';
+import { resolveQualities, sourceDeSaQualite, type ResolvedQuality } from '../engine/qualities/dispatch';
 import { porteeEnCases, rayonDuDisque } from '../engine/grid';
 import type { Scene } from './monde/scene';
 import { cibleDegagee, makeLosMemo, pointDeVueDe } from './monde/lineOfSight';
@@ -143,8 +143,8 @@ export function blastRadiusTiles(qualite: ResolvedQuality, echelle: Echelle): nu
 /**
  * SOURCE des cibles secondaires — DEUX branches RAW (cf. en-tête) dispatchées sur la cible primaire :
  *  - autre qu'un navire → les combattants vivants, de tout camp, dans le rayon de l'aire de `qualite` (`blastRadiusTiles`), qu'aucun bord fermé ne sépare de la primaire (`bordQuiSepare`), un véhicule touché l'étant du dehors, du plus proche au plus loin ;
- *  - navire (`estNavire`) → son ÉQUIPAGE EXPOSÉ (`crewOf` → `exposedCrew`) ; le rayon métrique ne
- *    s'applique pas (10 m/case → < 1 case). Le plafond d'Indice (Tir de zone) est appliqué par `aireDuTirDeZone`.
+ *  - navire (`estNavire`) → son ÉQUIPAGE EXPOSÉ (`crewOf` → `occupantsExposes`) ; le rayon métrique ne
+ *    s'applique pas (10 m/case → < 1 case). Le plafond d'Indice est appliqué par `aireDuTirDeZone` et `aireDeLExplosion`.
  * `crewOf` résout les `crewIds` d'un navire en combattants (le caller le fournit ; combat/ renvoie [] : pas d'équipage en person-scale).
  */
 export function areaTargets(scene: Scene | null, combatants: Combatant[], echelle: Echelle, crewOf: (ship: Combatant) => Combatant[] = () => []): (qualite: ResolvedQuality) => AreaTargets {
@@ -185,7 +185,7 @@ function prendreDansLeJet(get: Get, set: SetFn, hit: AreaHit, prises: readonly C
   const cat = get().catalogue;
   const { attacker, weapon } = hit;
   const adverse = { aT: attaque, attackerName: nomDe(attacker), attackerLabel: dataLabel(weapon.label) };
-  const reactions = prises.filter(({ id }) => !compares.has(id)).map((cible) => ({ cible, reaction: reactionDe(cible, 'esquive', cat) }));
+  const reactions = prises.filter(({ id }) => !compares.has(id)).map((cible) => ({ cible, reaction: reactionDe(cible, 'esquive', cat, get().battle?.combatants ?? []) }));
   const porteurs = reactions.flatMap(({ cible, reaction }) => (reaction ? [{ actor: cible, test: reaction.teste }] : []));
   if (porteurs.length) {
     const whenHolds = conditionsTenues(get());
@@ -200,7 +200,7 @@ function prendreDansLeJet(get: Get, set: SetFn, hit: AreaHit, prises: readonly C
     }));
   }
   return attaque.success
-    ? reactions.flatMap(({ cible, reaction }) => (reaction ? [] : hitSecondary(get, set, hit, cible, degatsAuDR(attacker, weapon, attaque.roll, attaque.sl, cat), parLaQualite(qualite))))
+    ? reactions.flatMap(({ cible, reaction }) => (reaction ? [] : hitSecondary(get, set, hit, cible, degatsAuDR(attacker, weapon, attaque.roll, attaque.sl, cat), sourceDeSaQualite(weapon, qualite, cat))))
     : [];
 }
 
@@ -244,8 +244,6 @@ function traverserLaFile(get: Get, set: SetFn, hit: AreaHit, aire: readonly Comb
   }
   return lines;
 }
-
-const parLaQualite = (id: string): EffectSource => ({ kind: 'qualite', id });
 
 /** Porte à une cible SECONDAIRE la touche de Dégâts `damage`, au nom de `entite` qui la prend, et les effets de
  *  touche de l'arme, dus à 0 Blessure compris (ADE II 08 l.243) ; rend leurs faits. LDB 62 l.254 ; AA 08 l.93 */
@@ -291,7 +289,7 @@ function souffler(
     stake: combatStakeRef('souffle-a-bord', undefined, catalogue),
     meta: { differeLaSuite: true, souffleDeCoque: { attaquantId: attacker.id, weapon, damage, jet, location, qualite, issue } },
   }));
-  return inertes.flatMap((c) => hitSecondary(get, set, hit, c, damage, parLaQualite(qualite)));
+  return inertes.flatMap((c) => hitSecondary(get, set, hit, c, damage, sourceDeSaQualite(weapon, qualite, catalogue)));
 }
 
 /** Le Tir de zone de l'arme du tir : son Indice, sa bande de portée, et ceux qu'il prend, la cible primaire à part : aucun à
@@ -323,7 +321,8 @@ function aireDeLExplosion(get: Get<JeuAvecCatalogue>, tir: TirEnAire, targetsFor
   const indice = expl.indice ?? 1;
   const abord = exposesAuSouffle(s, tir);
   if (abord) return { id: expl.id, indice, victimes: abord.exposes, trajet: [], souffle: abord.souffle };
-  const victimes = targetsFor(expl)(tir, cat).slice(0, tir.ciblesPayees);
+  const surUnNavire = !!tir.primaryTarget && estNavire(tir.primaryTarget, cat);
+  const victimes = targetsFor(expl)(tir, cat).slice(0, surUnNavire ? indice : tir.ciblesPayees); // MDG 13 l.582 (maison)
   return { id: expl.id, indice, victimes, trajet: s.scene && enJet(tir.weapon, cat) ? surLeTrajet(s.scene, s.battle?.combatants ?? [], tir, victimes, cat) : [] };
 }
 
@@ -351,7 +350,7 @@ export function resolveWeaponArea(
   const tz = aireDuTirDeZone(get, hit, targetsFor);
   if (tz) {
     const dmg = tz.bande === 'extreme' && !target ? hit.damage - tz.indice : hit.damage;
-    for (const sec of tz.victimes) lines.push(...hitSecondary(get, set, hit, sec, dmg, parLaQualite(tz.id)));
+    for (const sec of tz.victimes) lines.push(...hitSecondary(get, set, hit, sec, dmg, sourceDeSaQualite(weapon, tz.id, cat)));
     lines.push(...agresser(tz.victimes));
   }
 
@@ -362,7 +361,7 @@ export function resolveWeaponArea(
     const pris = [...expl.victimes, ...expl.trajet];
     lines.push(...prendreDansLeJet(get, set, hit, pris, hit.attaque, expl.id), ...agresser(pris));
   } else if (expl) {
-    for (const victim of expl.victimes) lines.push(...hitSecondary(get, set, hit, victim, hit.damage, parLaQualite(expl.id)));
+    for (const victim of expl.victimes) lines.push(...hitSecondary(get, set, hit, victim, hit.damage, sourceDeSaQualite(weapon, expl.id, cat)));
     lines.push(...agresser(expl.victimes));
   }
   lines.push(...traverserLaFile(get, set, hit, expl?.victimes ?? []));
@@ -385,7 +384,7 @@ export const TABLES = {
         if (!cible || !estJete(rangee.result) || rangee.result.success) continue;
         const { netSL } = resoudreOppositionDeCascade(hydrateTR({ ...rangee.result, base: rangee.base }, cat), { aT }, rangee.base);
         journal.push(...hitSecondary(get, set, { attacker, weapon: touche.arme, location: touche.location, jet: touche.jet, issue: touche.issue },
-          cible, degatsAuDR(attacker, touche.arme, aT.roll, netSL, cat), parLaQualite(touche.qualite)));
+          cible, degatsAuDR(attacker, touche.arme, aT.roll, netSL, cat), sourceDeSaQualite(touche.arme, touche.qualite, cat)));
       }
       set(touchActors(get()));
       return { applique: journal };
@@ -397,7 +396,7 @@ export const TABLES = {
       if (!attacker) return { applique: [entreeDeConsequencePerdue({ libelle: t('step.souffleDeCoque') }, 'cible')] };
       const applique = (step.participants ?? []).flatMap(({ id, result }) => {
         const victim = result?.success ? undefined : actorIn(get(), id);
-        return victim && !victim.dead ? hitSecondary(get, set, { ...touche, attacker }, victim, damage, parLaQualite(qualite)) : [];
+        return victim && !victim.dead ? hitSecondary(get, set, { ...touche, attacker }, victim, damage, sourceDeSaQualite(touche.weapon, qualite, get().catalogue)) : [];
       });
       set(touchActors(get()));
       return { applique };

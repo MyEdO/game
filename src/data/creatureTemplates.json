@@ -9599,5 +9599,44 @@
       "oint-druchii"
     ],
     "maison": "Armure légère, moyenne ou lourde : cuir, cuir et mailles, cuir, mailles et plates, sur toutes les Localisations (CRB 087 l.89-95)."
+  },
+  {
+    "id": "bete-territoriale",
+    "type": "creatureTemplates",
+    "label": "Bête qui défend son antre",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.36, l.46"
+    },
+    "characteristics": {},
+    "ajouteTraits": [
+      {
+        "id": "territorial"
+      }
+    ]
+  },
+  {
+    "id": "bete-affamee",
+    "type": "creatureTemplates",
+    "label": "Bête affamée",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.36"
+    },
+    "characteristics": {
+      "capacite-de-combat": -10,
+      "capacite-de-tir": -10,
+      "force": -20,
+      "endurance": -20,
+      "initiative": -10,
+      "agilite": -10,
+      "dexterite": -10,
+      "intelligence": -10,
+      "force-mentale": -10,
+      "sociabilite": -10
+    },
+    "maison": "Les Blessures suivent les Caractéristiques baissées, au lieu de perdre 3d10"
   }
 ]

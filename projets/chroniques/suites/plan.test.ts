@@ -5,9 +5,10 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { planDeLaCarte } from '../../../src/hote/ecran/carte';
 import { marqueAuNiveau } from '../../../src/hote/projection';
 import { fautesDuPlan } from '../../../src/noyau/carteEnVue.testkit';
-import { ouvrir, projeterLaPartie } from '../partie';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
+import { partie, projeterLaPartie } from '../partie';
 
-const o = ouvrir(1);
+const o = ouvrirAuDepartRetenu(partie)(1);
 afterAll(() => o.partie.fermer());
 
 describe('la carte du monde de chroniques, de la page au pont', () => {

@@ -13,6 +13,7 @@ import {
   qualiteACapacite,
   resolveQualities,
   sansMagieEndormie,
+  sourceDeLaQualite,
 } from '../qualities/dispatch';
 import { nextEntityId } from '../../lib/entityId';
 import { isShieldItem, construireLeProfilDArme, copierIntrinseques } from './arme';
@@ -109,7 +110,7 @@ function projeterLArmeDeLObjet(
   const it = sansMagieEndormie(objetAuProfilEffectif(objet, cat), cat);
   const arme = construireLeProfilDArme({
     ...copierIntrinseques(it, true),
-    label: itemLabel(it, cat), trappingId: it.trappingId, type: it.kind as 'melee' | 'distance',
+    label: itemLabel(it, cat), ...(it.nomTu === undefined ? {} : { nomTu: it.nomTu }), trappingId: it.trappingId, type: it.kind as 'melee' | 'distance',
     // Possession de catalogue SANS profil de Dégâts (munitions de trait) : Dégâts « – ».
     // Convention UNIQUE du profil d'arme — elle vit ICI, aucun appelant ne la redéclare.
     damage: it.damage ?? { aucun: true },
@@ -143,9 +144,10 @@ export const estUnProfilAjoute = (w: Weapon, armes: readonly Weapon[]): boolean 
 
 /** Les profils que les Qualités de l'arme tenue `w` lui ajoutent : l'arme lancée, puis le tir sans Dégâts. DPG 34 l.39, l.91 */
 export function profilsAjoutes(w: Weapon, cat: Catalogue): Weapon[] {
-  return resolveQualities(w, cat).flatMap(({ id, def, caps }): Weapon[] => {
-    const { armeDeJet, projection } = caps ?? {};
-    const commun = { type: 'distance' as const, reload: 0, derivedFromItem: w.uid, source: { kind: 'qualite' as const, id } };
+  return resolveQualities(w, cat).flatMap((q): Weapon[] => {
+    const { id, def } = q;
+    const { armeDeJet, projection } = q.caps ?? {};
+    const commun = { type: 'distance' as const, reload: 0, derivedFromItem: w.uid, source: sourceDeLaQualite(q) };
     return [
       ...(armeDeJet ? [{
         ...w, ...commun, uid: `${w.uid}-${id}-lancee`, label: `${w.label} (${def.key})`, subType: armeDeJet.groupe.id, weaponGroup: undefined, manieAussi: undefined, reach: undefined, range: structuredClone(armeDeJet.range),

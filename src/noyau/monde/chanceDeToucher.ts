@@ -24,7 +24,15 @@ import {
   ESQUIVE,
   esquiveSeule,
   isHelplessTarget,
+  armeALaBandeDuTir,
+  belowMinRangeBand,
 } from '../../engine/combat';
+import { porteeDeTir } from '../../engine/items/munitions';
+import { loadRegister } from '../../engine/weaponLoad';
+import { drDeLExplosion, estATirer, incidentAChaqueTir, incidentDeTir, testMaladroit, touchesDeLExplosion, type Maladresse } from '../../engine/oups';
+import { tablesDIncidentDeTir } from '../../data/schemas/catalogue/oups';
+import { brasDeLaMain } from '../../engine/localisations';
+import { hasActiveFlag } from '../../engine/activeFlags';
 import { talentDamageBonus } from '../../engine/combatFeatures/dispatch';
 import { effectiveWeaponDamage } from '../../engine/weaponDamage';
 import { modulationDeLaFiche } from '../../engine/apportsDeLaFiche';
@@ -177,4 +185,37 @@ export function blessuresDUneTouche(attacker: Combatant, target: Combatant, weap
 
 function safeWounds(weapon: Weapon, target: Combatant, totalDamage: number, attaquant: Combatant | undefined, cat: Catalogue): number {
   return finite(woundsFromHit(weapon, target, 'corps', totalDamage, 0, 1, attaquant, cat, 0, AVG_DR), 0);
+}
+
+/** Les explosions que tire la Maladresse `m` : le DR et les touches de chacune, et sa part. LDB 14 l.34 ; CRB 036 l.108-113 */
+function explosionsDe(m: Maladresse, chargee: number, cat: Catalogue): readonly { dr: number; touches: number; part: number }[] {
+  if (!estATirer(m)) return m.explosion ? [{ dr: m.explosion.dr, touches: touchesDeLExplosion(m, chargee), part: 1 }] : [];
+  const table = m.tableau === 'oups' ? undefined : tablesDIncidentDeTir(cat).get(m.tableau);
+  return (table?.entries ?? []).flatMap(({ explosion, min, max }) => (explosion ? [{ dr: drDeLExplosion(explosion, m.jetDuTest), touches: 1, part: (max - min + 1) / table!.die.sides }] : []));
+}
+
+/** Les Blessures que le tir de `weapon` coûte en moyenne à son tireur, par l'explosion de ses Incidents de Tir (`incidentDeTir`) ;
+ *  0 s'il ignore sa Maladresse. LDB 14 l.34 ; CRB 036 l.102 */
+export function blessuresDeLIncident(attacker: Combatant, target: Combatant, weapon: Weapon, opts: OptionsDeLaFrappe, cat: Catalogue): number {
+  if (opts.kind !== 'distance' || hasActiveFlag(attacker, 'maladresseIgnoree')) return 0;
+  const portee = opts.distanceTiles === undefined ? null : porteeDeTir(opts.resolveTrapping, attacker, weapon, cat);
+  const auLoin = portee != null && opts.distanceTiles !== undefined
+    && !belowMinRangeBand(opts.distanceTiles, portee, 'longue', opts.metresPerTile, attacker, target, cat);
+  const incidents = uneFoisParFiche(attacker, ['incidents', weapon, auLoin], cat, () => {
+    const { bf, passif } = forceDuPorteur(attacker, cat);
+    const degats = effectiveWeaponDamage(armeALaBandeDuTir(weapon, null, cat), { bf: finite(bf), passif }, cat);
+    const chargee = loadRegister(attacker, weapon).chambered ?? 0;
+    return Array.from({ length: 100 }, (_, i) => i + 1).flatMap((roll) => {
+      const m = incidentDeTir(weapon, roll, cat, auLoin);
+      const mal = m ? explosionsDe(m, chargee, cat).reduce((n, { dr, touches, part }) => n + part * touches * finite(woundsFromHit(weapon, attacker, brasDeLaMain('main'), degats + dr, 0, 1, attacker, cat)), 0) : 0;
+      return mal ? [{ roll, mal }] : [];
+    });
+  });
+  const attaque = incidents.length ? attaqueAttendue(attacker, target, weapon, opts, cat) : null;
+  if (!attaque?.modulation) return 0;
+  const { cible, modulation } = attaque;
+  return incidents.reduce((n, { roll, mal }) => {
+    const { success } = issueModulee(roll, cible, modulation, undefined, getTestPolicy(cat), cat);
+    return n + (incidentAChaqueTir(weapon, cat) || testMaladroit({ roll, success }, weapon, attacker, cat) ? mal / 100 : 0);
+  }, 0);
 }

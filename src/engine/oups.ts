@@ -20,7 +20,8 @@ import {
   type TableDIncident,
 } from '../data/schemas/catalogue/oups';
 import type { QualityCapabilities } from '../data/schemas/defs/objets/qualities';
-import { resolveQualities, isUnbreakable, qualiteACapacite } from './qualities/dispatch';
+import { dangerousNine, resolveQualities, isUnbreakable, qualiteACapacite } from './qualities/dispatch';
+import { maxFingersLostForWeapon } from './trauma';
 import { solideSaveThreshold, sauvegardeImperdable } from './weaponDamage';
 import { lireSalveMisfire, TABLE_SALVE_MISFIRE } from './artilleryMisfire';
 import type { DemandeDe } from './faitsDOp';
@@ -71,6 +72,12 @@ export function isFumble(roll: number, success: boolean, fingersLost = 0): boole
   if (fingersLost <= 0) return false;
   const unit = roll % 10;
   return unit >= 1 && unit <= fingersLost;
+}
+
+/** Le jet naturel `jet` d'un Test de Corps à corps fait `arme` en main est-il une Maladresse de `porteur` ? LDB 14 l.19 ;
+ *  LDB 62 l.315 ; LDB 18 l.251 */
+export function testMaladroit({ roll, success }: { roll: number; success: boolean }, arme: Weapon | undefined, porteur: Combatant | undefined, cat: Catalogue): boolean {
+  return isFumble(roll, success, porteur && arme ? maxFingersLostForWeapon(porteur, arme, cat) : 0) || dangerousNine(arme, roll, success, cat);
 }
 
 /** LDB 14 l.34 ; LDB 85 l.249 ; LDB 62 l.178 ; AA 10 l.150, l.165 ; #4345 */
@@ -136,11 +143,14 @@ export const sansLaSurchauffe = (r: OupsResolved, surchauffe: WeaponLoadState['s
 const rangeeDeLIncident = (die: number, tableau: TableDIncident, cat: Catalogue): IssueDeRate =>
   findTableEntry(garanti(tablesDIncidentDeTir(cat).get(tableau), tableau, 'table de l’Incident de Tir').entries, die);
 
+/** Le DR de l'explosion d'une rangée : le sien, ou le dé des unités du jet `jet` du Test de tir. LDB 14 l.34 ; LRCC 21 l.189 */
+export const drDeLExplosion = ({ dr }: NonNullable<IssueDeRate['explosion']>, jet: number): number => (dr === 'unites' ? jet % 10 : dr);
+
 /** Ce que lit le dé `die` tombé sur le tableau de `m`. LDB 14 l.21-30 ; CRB 036 l.108-113 ; LRCC 21 l.137-203 */
 export function lireLesOups(die: number, { tableau, jetDuTest: jet }: MaladresseATirer, cat: Catalogue): OupsResolved {
   if (tableau !== 'oups') {
     const { id, label, explosion: touche, degagement, longFeu, minuterie, detruite, resteChargee, toucheAffaiblie, souffles, chute, surchauffe } = rangeeDeLIncident(die, tableau, cat);
-    const explosion = touche && { ...touche, dr: touche.dr === 'unites' ? jet % 10 : touche.dr };
+    const explosion = touche && { ...touche, dr: drDeLExplosion(touche, jet) };
     const rate = [detruite, resteChargee, toucheAffaiblie, souffles, chute, surchauffe].some((x) => x !== undefined)
       ? { detruite, resteChargee, toucheAffaiblie, souffles, chute, surchauffe } : undefined;
     return { id, roll: die, kind: 'misfire', label, ...(degagement ? { degagement } : {}), ...(longFeu ? { longFeu } : {}), ...(rate ? { rate } : {}),
@@ -157,9 +167,9 @@ export const jetDuTest = (r: Pick<OupsResolved, 'roll' | 'jetDuTest'>): number =
 /** La clé du dé de la table des Incidents par Salve. AA 10 l.270 */
 export const CLE_DE_LA_TABLE_DE_SALVE = 'salve-table';
 
-/** La clé du dé de la table de la Maladresse, le premier de sa grappe (`desDOups`), et celle du Tableau des Oups ! où la rangée
- *  tirée renvoie. LRCC 21 l.189 */
+/** La clé du dé de la table de la Maladresse, le premier de sa grappe (`desDOups`). */
 export const CLE_TIRAGE = 'tirage';
+/** La clé du dé du Tableau des Oups !, où la rangée tirée renvoie. LRCC 21 l.189 */
 export const CLE_RENVOI = 'tirage-oups';
 
 /** La table dont la Maladresse `m` attend le dé, et la clé de ce dé ; `null` une fois tirée. LRCC 21 l.189 */
