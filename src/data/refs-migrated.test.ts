@@ -221,6 +221,7 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
         ['talents', 'chanson-de-marin', 'seaShanties', (id) => !!findSeaShantyById(id)],
         ['talents', 'sans-peur', 'groupesDAppartenance', (id) => !!findGroupById(id) && !findGroupById(id)!.relatif],
         ['talents', 'haine', 'ciblesPsy', (id) => !!findGroupById(id)],
+        ['talents', 'vice', 'vices', (id) => !!findGroupById(id)],
         ['talents', 'bon-marcheur', 'terrainsDElection', (id) => TERRAIN_IDS.has(id)],
       ];
       for (const [cat, id, source, ok] of cases) {
@@ -256,7 +257,7 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
         expect((s.specs?.length ?? 0) > 0, id).toBe(true);
         for (const entry of s.specs ?? []) expect(isObj(entry) && typeof entry.id === 'string' && typeof entry.label === 'string', `${id} → ${JSON.stringify(entry)}`).toBe(true);
       }
-      for (const id of ['maitre-artisan', 'savant', 'savoir-vivre', 'travailleur-qualifie', 'vice']) {
+      for (const id of ['maitre-artisan', 'savant', 'savoir-vivre', 'travailleur-qualifie']) {
         const t = findTalentById(id)!;
         expect(t.specsOpen, id).toBe(true);
         for (const entry of t.specs ?? []) expect(isObj(entry) && typeof (entry as { id: unknown }).id === 'string', `${id} → ${JSON.stringify(entry)}`).toBe(true);

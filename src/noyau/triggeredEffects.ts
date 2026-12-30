@@ -143,11 +143,11 @@ import { tablesPosees } from './tablesPosees';
 import { difficulteDeLArg, type JetDeTest } from '../engine/tests';
 import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
 import { afflictionsDe, cibleEnVue, isAfflictionActive, type CibleEnVue, type PsychAffliction } from '../engine/psychology';
-import { estCibleType } from '../engine/psych/ciblage';
+import { estCibleType, selonCible } from '../engine/psych/ciblage';
 import { sourcesEnVue, sourcesPsyEnVue } from './monde/porteurs';
 import { issueDeMarge, type IssueDeTest } from '../engine/issueDeTest';
 import { determinationDe, effectiveTalents, resolveMax } from '../engine/talentEffects';
-import { niveauDuTalent } from '../engine/talentsPossedes';
+import { niveauDuTalent, traitsPortes } from '../engine/talentsPossedes';
 import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
 import { crochetDeLOccupant, porterOpsCtx } from './effets/ops';
 import { drainPendingLog, enfilerAuJournal, entreesDe } from './effets/journal';
@@ -251,9 +251,9 @@ export function effectSourcesOf(
     if (fiche) out.push(fiche);
     out.push(...sourcesDesDons(donsDesObjets[i]));
   }
-  // Traits du porteur que rien ne suspend (EDOC 13 l.321), puis ceux que confère l'attaque de la touche (`Weapon.traitsConferes`, ZI 03 l.75, l.77) :
+  // Traits du porteur (`traitsPortes`) que rien ne suspend (EDOC 13 l.321), puis ceux que confère l'attaque de la touche (`Weapon.traitsConferes`, ZI 03 l.75, l.77) :
   // un Trait conféré ne tire qu'aux touches de l'attaque qui le confère.
-  out.push(...effetsDesTraits([...(actor.traits ?? []).filter((t) => !traitSuspendu(actor, t.id) && !traitTu(actor, t) && !sourceSuspended(actor, { category: 'traits', id: t.id })), ...(weapon?.traitsConferes ?? [])], cat));
+  out.push(...effetsDesTraits([...traitsPortes(actor, cat).filter((t) => !traitSuspendu(actor, t.id) && !traitTu(actor, t) && !sourceSuspended(actor, { category: 'traits', id: t.id })), ...(weapon?.traitsConferes ?? [])], cat));
   // L'argument et l'Indice de l'instance (`Taillade (1A)` → 1) PARAMÈTRENT les effets de la qualité comme l'arg/l'Indice
   // d'un Trait paramètrent les siens — MÊME `withArg`, mêmes gabarits, aucune voie parallèle.
   out.push(...sourcesDesDons(donsDeLArme));
@@ -1312,11 +1312,11 @@ function sourcesPsychologiques(actor: Combatant, cat: Catalogue): TriggerSource[
   const out: TriggerSource[] = [];
   if (tempsSuspendu(actor)) return out; // ADE3 47 l.57
   // Une affliction CIBLÉE émet par INSTANCE, et seulement ACTIVE : sa fin la désactive (LDB 21 l.9). L'instance
-  // voyage avec la source (`affliction`).
+  // voyage avec la source (`affliction`), et le Groupe qu'elle vise en est l'argument (`withArg`).
   for (const p of afflictionsDe(actor, cat)) {
     const d = entreeDe('psychologies', p.type, cat);
     if (!d?.effects?.length || (estCibleType(p.type, cat) && !isAfflictionActive(p, cat))) continue;
-    out.push({ effects: withSource(d.effects, { kind: 'psychologie', id: p.type }), cap: 1, key: `psy:${p.type}`, label: d.label, stacks: 1, affliction: p });
+    out.push({ effects: withSource(withArg(d.effects, p.cible && selonCible(p.cible, { groupe: (id) => id, individu: () => undefined })), { kind: 'psychologie', id: p.type }), cap: 1, key: `psy:${p.type}`, label: d.label, stacks: 1, affliction: p });
   }
   return out;
 }

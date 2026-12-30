@@ -275,8 +275,9 @@ export const couvertDuTireur = (ia: Marche, h: Combatant, to: Pt): CoverClass =>
   const k = `${h.id}|${cleCase(to)}`;
   const vu = ia.memo.couverts.get(k);
   if (vu !== undefined) return vu;
-  const los = ia.los.cover(pointDeVueDe(h, h.pos!), pointDeVueDe(ia.enemy, to));
-  const v = los.blocked ? los.cover : couvertContreLeTir(ia.scene, los, h, corpsDe(h)!, corpsEn(ia, to), { ...ia.enemy, pos: to }, ia.combattants, ia.cat);
+  const regard = (sansStructure: boolean) => ia.los.cover(pointDeVueDe(h, h.pos!), pointDeVueDe(ia.enemy, to), sansStructure);
+  const los = regard(false);
+  const v = los.blocked ? los.cover : couvertContreLeTir(ia.scene, regard, h, corpsDe(h)!, corpsEn(ia, to), { ...ia.enemy, pos: to }, ia.combattants, ia.cat);
   ia.memo.couverts.set(k, v);
   return v;
 };

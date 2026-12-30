@@ -890,7 +890,7 @@ Confère le Trait *Haine* (`confereTrait`, `talents.json`), sa spécialisation p
 
 ### Vice (Cible) (talent et trait)
 
-Talent qui confère le Trait psychologique *Vice* ; sa Cible est un vice (alcool, nourriture, stupéfiants, plaisir), pas un Groupe : Test de Psychologie à la confrontation, abandon au Vice jusqu'à la perte de connaissance, État *Exténué*.
+Talent qui confère le Trait psychologique *Vice* ; sa Cible est un vice (alcool, nourriture, stupéfiants, plaisir) : Test de Psychologie à la confrontation, abandon au Vice jusqu'à la perte de connaissance, État *Exténué*, –20 cumulatif aux Tests de Psychologie par jour complet sans s'y adonner.
 
 **Sources RAW** : `ADE II 02 l.258-265` (Talent) ; `ADE II 02 l.267-269` (Trait)
 

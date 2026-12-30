@@ -35,7 +35,9 @@ import type { FabriqueDId } from '../fabriqueDId';
 import type { TraitInstance } from '../statEntry';
 import { armesDuProfil, profilDArmeDuTrait, uidDeLArmeDuTrait } from '../creatureEquip';
 import { synchroniserLesTraitsConferes } from '../traitsConferes';
-import { finDEffet, removeActiveEffects } from '../conditions';
+import { conditionGating, finDEffet, removeActiveEffects } from '../conditions';
+import type { RaisonDuRefus } from '../journal';
+import { nomDe } from '../nom';
 import { entreeDeFait } from '../faits';
 import type { Applique, OpAppliquee } from '../faits';
 import { campOf } from '../relations';
@@ -254,12 +256,18 @@ export function armesAlterees(c: Combatant, armes: Weapon[], cat: Catalogue): We
  *  (`requiresCrewedPoste`, ADE II 8 l.233). Lu par l'amorce des sets (`ensureDefaultLoadout`), leur auto-élagage,
  *  les mains du set actif (`recomputeLoadout`) et les armes RANGÉES d'un combattant (`armesRangees`). */
 export function objetDeSlot(c: Combatant, uid: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
-  return uid == null ? undefined : (c.items ?? []).find((i) => i.uid === uid && peutEtreTenu(i, cat) && !protectionInterdite(c, i, cat));
+  return uid == null ? undefined : (c.items ?? []).find((i) => i.uid === uid && peutEtreTenu(i, cat) && !refusDeProtection(c, i, cat));
 }
 
-/** La Carrière qui interdit à `c` de porter ou de tenir `it`, armure ou bouclier (`carriereSansProtection`). DPG 20 l.231-237 */
-export const protectionInterdite = (c: Combatant, it: ItemInstance, cat: Catalogue): string | undefined =>
-  (estUneArmureDuPorteur(it) || isShieldItem(it) ? carriereSansProtection(c, cat) : undefined);
+/** Le refus que `c` oppose à la protection `it` : sa Carrière lui interdit armure et bouclier (`carriereSansProtection`), ou un
+ *  statut porté lui interdit toute armure (`gating.armure`). DPG 20 l.231-237 ; EDOC 12 l.121 */
+export function refusDeProtection(c: Combatant, it: ItemInstance, cat: Catalogue): RaisonDuRefus | null {
+  const armure = estUneArmureDuPorteur(it);
+  const carriere = armure || isShieldItem(it) ? carriereSansProtection(c, cat) : undefined;
+  if (carriere) return { motif: 'protectionInterdite', qui: nomDe(c), carriere: { id: carriere } };
+  const source = armure ? conditionGating(c, cat).armureInterdite : undefined;
+  return source ? { motif: 'armureInterdite', qui: nomDe(c), source } : null;
+}
 
 /** Les armes RANGÉES de `c` : les objets de ses sets (`objetDeSlot`) qu'il ne tient pas (`isWeaponActive`). Un objet
  *  porté au fourreau n'est pas manié : aucun veto de maniement. */
@@ -359,7 +367,7 @@ export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProce
       return !uid || portees.has(uid);
     });
   }
-  for (const i of items) if (i.equipped && protectionInterdite(c, i, cat)) i.equipped = false;
+  for (const i of items) if (i.equipped && refusDeProtection(c, i, cat)) i.equipped = false;
   const armesDeFiche = armesDeFicheDe(c);
   const profilDe = (it: ItemInstance): ProfilDArmePorte | undefined => {
     const t = armesDeFiche.get(it.uid);

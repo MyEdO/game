@@ -59,7 +59,8 @@ const doc = document(
   {
     kind: attackKindSchema,
     ouverte: conditionSurLaVue('Ouverture de la manœuvre', SUJETS_DE_L_OUVERTURE).optional(),
-    activation: enumNomme({ action: 'Action', free: 'Gratuite (coût d’Avantage)', charge: 'À la Charge' }),
+    /** LDB 85 l.83 ; CRB 115 l.130 */
+    activation: enumNomme({ action: 'Action', free: 'Gratuite (coût d’Avantage)', charge: 'À la Charge', chargeAvecAvantage: 'À la Charge qui a donné l’Avantage' }),
     coutEnAvantage: z.number(),
     /** EW 16 l.17-31 */
     cout: coutEnReserveSchema.optional(),

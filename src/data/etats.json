@@ -2069,6 +2069,7 @@
       "page": 169,
       "note": "LDB 16 l.111"
     },
+    "maison": "Qui est Inconscient ne se sert plus activement de son abri : il perd le couvert de Structure, une conduite « qui ne [lui] fournirait pas de couvert » (AA 10 l.23), que le livre laisse à la table (#4212).",
     "persistsAfterCombat": true,
     "delitDeLeFrapper": true,
     "aLaSortie": [
@@ -2093,7 +2094,8 @@
     "gating": {
       "action": "none",
       "movement": "none",
-      "cannotDefend": true
+      "cannotDefend": true,
+      "sansCouvertDeStructure": true
     },
     "icon": "etat/inconscient",
     "gravite": 100,
@@ -2124,7 +2126,7 @@
           "page": 187,
           "note": "CRB 042 l.129-137"
         },
-        "maison": "Posé sans durée, sans verrou et hors d’un Critique, l’Inconscient se réveille après 3 heures (CRB 042 l.135 ; lecture A23 de #6165).",
+        "maison": "Posé sans durée, sans verrou et hors d’un Critique, l’Inconscient se réveille après 3 heures (CRB 042 l.135 ; lecture A23 de #6165). Qui est Inconscient ne se sert plus activement de son abri : il perd le couvert de Structure, une conduite « qui ne [lui] fournirait pas de couvert » (AA 10 l.23), que le livre laisse à la table (#4212).",
         "passive": [
           {
             "op": "sansDefense"
@@ -2157,7 +2159,8 @@
         "gating": {
           "action": "none",
           "movement": "none",
-          "cannotDefend": true
+          "cannotDefend": true,
+          "sansCouvertDeStructure": true
         },
         "gravite": 100,
         "perStack": null,

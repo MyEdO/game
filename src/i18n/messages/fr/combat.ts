@@ -97,6 +97,8 @@ export const combat = {
   'hitloc.oiseau.jambeD': 'Patte droite',
   'hitloc.araignee.jambeD': 'Patte',
   'hitloc.araignee.corps': 'Abdomen',
+  'hitloc.tentacules.tete': 'Œil ou bec',
+  'hitloc.tentacules.brasD': 'Tentacule',
   'cf.sauvegardeDuDome': ' du Dôme',
   'cf.reveilDuDormeur': '{name} réveille {foe} en l’attaquant.',
   'cf.bouclierAntiFlechesDesagrege': 'Le projectile se désagrège en entrant dans la zone — {name} est indemne (Bouclier anti-flèches).',

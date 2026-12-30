@@ -1,0 +1,109 @@
+/**
+ * Une psychologie à Cible que l'usage d'un objet confronte, et son manque de jour en jour : le Groupe de l'objet utilisé ouvre le
+ * Test de son porteur, l'échec joue les effets de l'instance pour sa seule Cible, et la restriction ne vaut que l'affliction
+ * active. ADE II 02 l.267-269 ; #3257
+ * Fixtures : une psychologie, son Trait, le Talent qui le confère, deux Groupes et un objet qui porte le premier.
+ */
+import { beforeEach, describe, expect, it } from 'vitest';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { conditionGating } from '../engine/conditions';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { itemFromTrappingById } from '../engine/items/gabarit';
+import { MINUTES_PER_DAY } from '../engine/clock';
+import { applyOps } from '../engine/ops';
+import { ciblePsy } from '../engine/psych/ciblage';
+import { parsePsychTraits } from '../engine/psych/registry';
+import type { Combatant } from '../engine/types';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
+import { testScene } from '../scenes/test-fixture';
+
+const source = { book: 'LDB', page: 0 };
+const MANIE = 'manie-de-test', DU_PREMIER = 'premier-de-test', DU_SECOND = 'second-de-test', FIOLE = 'fiole-de-test';
+const ops = (...o: unknown[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } });
+const ELLE = { id: '$arg' };
+
+poserLeDataset('groups', (livre) => [...livre, ...[DU_PREMIER, DU_SECOND].map((id) => ({ id, type: 'groups', label: id, source }) as never)]);
+poserLeDataset('psychologies', (livre) => [...livre, {
+  id: MANIE, type: 'psychology', label: MANIE, targets: ['groupe'], resolution: 'simple', test: { skill: { id: 'calme' }, difficulty: 'intermediaire' },
+  gating: { action: 'none' }, marqueCouleur: '#808080', rendu: null, source,
+  effects: [{ trigger: 'onEtatPsychologique', psychType: MANIE, on: 'soi', flow: { kind: 'si', condition: { kind: 'not', of: { kind: 'roundDeCombat' } }, alors: ops(
+    { op: 'endPsych', instance: 'courante' }, { op: 'leverLEffetDurable', effet: 'en-manque', groupe: ELLE }, { op: 'effetDurable', effet: 'vice-assouvi', groupe: ELLE, durationHours: 24 }) } }],
+} as never]);
+poserLeDataset('traits', (livre) => [...livre, {
+  id: MANIE, type: 'traits', label: MANIE, specsSource: 'ciblesPsy', capabilities: { psychType: MANIE }, rendu: null, source,
+  effects: [{ trigger: 'onHorloge', tousLes: { jours: 1 }, on: 'soi', flow: { kind: 'si', condition: { kind: 'not', of: { kind: 'has', who: 'target', what: 'effet', effet: 'vice-assouvi', groupe: ELLE } },
+    alors: ops({ op: 'effetDurable', effet: 'en-manque', groupe: ELLE, cumul: true, sansEcheance: true, passive: [{ op: 'testMod', amount: -20, contexte: 'psych' }] }) } }],
+} as never]);
+poserLeDataset('talents', (livre) => [...livre, {
+  id: MANIE, type: 'talents', label: MANIE, max: 1, specsSource: 'ciblesPsy', confereTrait: { id: MANIE }, source,
+} as never]);
+poserLeDataset('trappings', (livre) => [...livre, {
+  id: FIOLE, type: 'trappings', label: FIOLE, accord: 'feminin', categorie: 'trapping', enc: 0, availability: 'commune', qualities: [], source, groupes: [DU_PREMIER],
+  consumable: ops({ op: 'condition', id: { id: 'assourdi' }, value: 1 }),
+} as never]);
+
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc(); });
+const g = () => banc.getState();
+const porteur = (): Combatant => g().party[0];
+const manques = (groupe: string) => (porteur().activeEffects ?? []).filter((e) => e.effectId === 'en-manque' && e.groupe === groupe).length;
+
+/** Le héros aux deux manies, la première par son Trait et la seconde par son Talent, ou sans aucune ; `calme` en Force Mentale,
+ *  deux fioles. */
+function maniaque(calme: number, manies = true): void {
+  const traits = (manies ? [{ id: MANIE, arg: DU_PREMIER }] : []) as never;
+  const h = combattantDeTest({
+    id: 'h', label: 'Hans', kind: 'heros', traits, ...parsePsychTraits(traits, g().catalogue), talents: manies ? [{ talentId: MANIE, spec: DU_SECOND, times: 1 }] : [],
+  });
+  h.characteristics = { ...h.characteristics, 'force-mentale': calme };
+  h.items = [1, 2].map((n) => ({ ...itemFromTrappingById(FIOLE as never, idsDeTest)!, uid: `fiole-${n}` }));
+  banc.setState({ party: [h], gameTime: 8 * 60, lastUpkeepDay: 0, journal: [], pendingCascade: null });
+}
+const jouerLeTest = (): void => { g().jetLancer('cascadeEnBande', 'h'); g().jetValider('cascade'); };
+
+describe('l’usage d’un objet confronte à ses Groupes la psychologie de qui s’en sert (ADE II 02 l.269)', () => {
+  it('le Test s’ouvre après l’usage, pour la seule Cible de l’objet', () => {
+    maniaque(90);
+    g().utiliserLObjet('fiole-1');
+    expect(g().pendingCascade?.participants.map((e) => e.psychologieDeRencontre)).toEqual([expect.objectContaining({ kind: MANIE, cible: ciblePsy.groupe(DU_PREMIER) })]);
+  });
+
+  it('sans la psychologie, aucun Test', () => {
+    maniaque(90, false);
+    g().utiliserLObjet('fiole-1');
+    expect(g().pendingCascade).toBeNull();
+  });
+
+  it('chaque usage confronte à neuf, le Test précédent réussi (« Chaque fois que vous êtes confronté à la Cible »)', () => {
+    maniaque(90);
+    g().utiliserLObjet('fiole-1');
+    jouerLeTest();
+    expect(porteur().psychState).toEqual([expect.objectContaining({ type: MANIE, active: false })]);
+    g().utiliserLObjet('fiole-2');
+    expect(g().pendingCascade?.participants.map((e) => e.psychologieDeRencontre)).toEqual([expect.objectContaining({ kind: MANIE, cible: ciblePsy.groupe(DU_PREMIER) })]);
+  });
+
+  it('chaque jour complet ajoute un cumul par Cible ; l’abandon lève celui de sa seule Cible et suspend son décompte 24 heures', () => {
+    maniaque(1);
+    g().avancerLHorloge(3 * MINUTES_PER_DAY);
+    expect([manques(DU_PREMIER), manques(DU_SECOND)]).toEqual([3, 3]);
+    g().utiliserLObjet('fiole-1');
+    jouerLeTest();
+    expect([manques(DU_PREMIER), manques(DU_SECOND)]).toEqual([0, 3]);
+    g().avancerLHorloge(MINUTES_PER_DAY);
+    expect([manques(DU_PREMIER), manques(DU_SECOND)]).toEqual([0, 4]);
+    g().avancerLHorloge(MINUTES_PER_DAY);
+    expect([manques(DU_PREMIER), manques(DU_SECOND)]).toEqual([1, 5]);
+  });
+});
+
+describe('la restriction d’une affliction ciblée ne vaut qu’active (LDB 21 l.9)', () => {
+  it.each([[true, true], [false, false]])('active %s : l’Action perdue %s', (active, perdue) => {
+    const { H } = heroFaceAUnEnnemi(banc, testScene());
+    const cat = g().catalogue;
+    applyOps(H, [{ op: 'beginPsych', psychType: { id: MANIE }, target: { id: DU_PREMIER }, active } as never], { catalogue: cat } as never);
+    expect(!!conditionGating(reluDans(g, H), cat).noAction).toBe(perdue);
+  });
+});

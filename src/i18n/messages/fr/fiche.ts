@@ -266,6 +266,7 @@ export const fiche = {
   'specSrc.shanty': 'Chanson',
   'specSrc.career': 'Carrière',
   'specSrc.target': 'Cible',
+  'specSrc.vice': 'Vice',
   'specSrc.group': 'Groupe',
   'specSrc.disease': 'Maladie',
   'specSrc.size': 'Taille',
