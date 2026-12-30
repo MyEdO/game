@@ -58,6 +58,7 @@ import { profilNavalDe } from '../engine/coque';
 import { applyEffects } from './effets/effets';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { lotDeCargaison } from './carriers';
+import { poserLArrivee, reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { createHero, skillCharacteristicById } from '../engine/character';
 import { RULE_REF } from '../engine/ruleRefs';
@@ -1699,6 +1700,24 @@ describe('#1341 — la spec d’un Test se demande par ID (la donnée en stocke 
     expect(attendu.value, 'la fixture a bien un réparateur compétent').toBeGreaterThan(45);
     expect(repair!.base, 'Niveau de Compétence NU du réparateur (jamais la carac nue)')
       .toBe(skillBaseValue(get().party.find((h) => h.id === attendu.id)!, { skill: { id: 'metier', spec: 'construction-de-bateaux' } }));
+  });
+});
+
+describe('l’accostage joue la fin de voyage commune (MyEdO/game#4155)', () => {
+  it.each([true, false])('par Étapes (%s), la maladie prise sur le fleuve se déclare, et la Phase d’arrivée se joue ; EDOC 09 l.21, l.23', (etapes) => {
+    launch(false, 20);
+    reglerLaPartie('voyage-etapes', etapes);
+    poserLArrivee({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'condition', id: { id: 'assourdi' }, value: 1 }] } });
+    seedBattleRng(1);
+    get().partirEnVoyage('r-reik', 'barge-fluviale', { cadence: 'jourParJour' });
+    const [malade] = get().party;
+    set({ party: get().party.map((h) => (h.id === malade.id ? { ...h, diseases: [contractDisease('verole-urticante', { incubation: enJours(300), duration: enJours(5) })!] } : h)) });
+    for (let jour = 0; jour < 8 && (get().travelPlan || get().pendingCascade); jour++) {
+      draineEtapes(get, 400);
+      if (get().pendingRest) get().fenetreValider('repos');
+    }
+    expect(positionDuGroupe(get())?.lieu, 'la descente a accosté').toBe('B');
+    expect([get().party.find((h) => h.id === malade.id)!.diseases![0].phase, get().party.filter((h) => hasCondition(h, 'assourdi')).length]).toEqual(etapes ? ['active', 1] : ['incubation', 0]);
   });
 });
 

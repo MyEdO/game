@@ -427,7 +427,7 @@ export function designeUneVoie(v: { skill?: unknown; characteristic?: unknown },
 
 /** Une voie d'un Test « de X ou de Y », jouée à la décision du Test : un sujet, à sa Difficulté propre ou, sans elle, à celle
  *  du Test, ou (`duTrajet`) une Compétence nue que le Test déplie en une voie par spécialisation de la lignée du trajet
- *  (`TrajetEnLecture.savoirs`). EDOC 08 l.27, l.163 ; CRB 040 l.5 ; Lustria 83 l.117 */
+ *  (`MondeEnLecture.savoirs`). EDOC 08 l.27, l.163 ; CRB 040 l.5 ; Lustria 83 l.117 */
 export const voieDuTestSchema = nommerChamps(z.strictObject({
   ...jetSchema.shape,
   duTrajet: z.literal(true).optional(),
@@ -557,10 +557,10 @@ export const flowTestAJeteurSchema = testDeDonnee(
 const chacunSchema = enumNomme({ tous: 'réussi si tous réussissent', unSuffit: 'réussi si un seul réussit', pourSoi: 'chacun pour soi', compter: 'réussi si tous réussissent, la suite au nombre de réussites' });
 const champsDuTestDeChacun = { chacun: chacunSchema.optional() };
 const metaDuTestDeChacun: MetaDesChamps<typeof champsDuTestDeChacun> = { chacun: { label: 'chaque héros fait le Test' } };
-/** Les champs qu'un Test que chaque héros fait (`chacun`) exclut : le jeteur choisi et ce que lui seul regarde. */
+/** Les champs qu'un Test que chaque héros fait (`chacun`) exclut : le jeteur choisi, ce que lui seul regarde et ce qui s'oppose. */
 function borneLeTestDeChacun(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
   if (v.chacun === undefined) return;
-  for (const champ of ['testeur', 'regarde'])
+  for (const champ of ['testeur', 'regarde', 'opposed'])
     if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `Test que chaque héros fait : \`chacun\` exclut \`${champ}\`.` });
 }
 

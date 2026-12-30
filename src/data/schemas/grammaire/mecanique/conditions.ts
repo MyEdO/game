@@ -410,6 +410,10 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Étape de voyage en saison froide', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('etapeEnSaisonFroide') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.etapeEnSaisonFroide')),
     // Lustria 83 l.60, l.72 ; LSS 36 l.21
     variante('Issue d’une Activité de l’Étape', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('issueDEtape'), issue: stageOutcomeSchema }), { kind: { label: "type" }, issue: { label: "issue obtenue" } }), 'conditionDe', 'condition.issueDEtape')),
+    // EDOC 08 l.230
+    variante('Dernière Étape du voyage', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('derniereEtape') }), { kind: { label: "type" } }), 'conditionDe', 'condition.derniereEtape')),
+    // EDOC 08 l.228
+    variante('Activité tentée à l’Étape', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('activiteDEtape'), activite: ref('activity') }), { kind: { label: "type" }, activite: { label: "Activité" } }), 'conditionDe', 'condition.activiteDEtape')),
     variante('Hors de son terrain', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('horsDeSonTerrain') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.horsDeSonTerrain')),
     // Définie par la règle `legitime-defense`. LDB 14 l.102 ; LDB 40 l.25-31
     variante('En légitime défense', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('legitimeDefense') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.legitimeDefense')),

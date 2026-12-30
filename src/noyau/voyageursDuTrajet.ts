@@ -206,11 +206,10 @@ export function postesDeLaRoute(s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs
   return stageAssignmentFromRoles(marcheurs, activitesDeVoyage([profilDeVoyageDeLaRoute(s.worldMap, route, cat)], cat), cat, auberges ? 0 : aCourtDeVivres(marcheurs, aNourrir, cat).length);
 }
 
-/** L'état initial des `etapes` Étapes, en `jours` jours, du trajet des `voyageurs` sur la route `route` : aucune ouverte, le
- *  poste de chaque marcheur (`postesDeLaRoute`) et les maladies au départ (`maladiesAuDepart`). Le constructeur des deux départs.
- *  EDOC 08 l.9, l.23 ; EDOC 09 l.21 */
-export const etatInitialDEtape = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: string, etapes: number, jours: number): EtatDEtape =>
-  ({ etapes, etapesOuvertes: 0, postes: postesDeLaRoute(s, voyageurs, route, joursANourrir(s, marcheursDe(s, voyageurs), [{ route: { id: route }, jours, etapes }])), diseasesAtStart: maladiesAuDepart(s, voyageurs) });
+/** L'état initial des `etapes` Étapes, en `jours` jours, du trajet des `voyageurs` sur la route `route` : aucune ouverte, et
+ *  le poste de chaque marcheur (`postesDeLaRoute`). Le constructeur des deux départs. EDOC 08 l.9, l.23 */
+export const etatInitialDEtape = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet, route: string, etapes: number, jours: number): Omit<EtatDEtape, 'diseasesAtStart'> =>
+  ({ etapes, etapesOuvertes: 0, postes: postesDeLaRoute(s, voyageurs, route, joursANourrir(s, marcheursDe(s, voyageurs), [{ route: { id: route }, jours, etapes }])) });
 
 /** L'horloge arrive à la minute `minute` : l'abri trouvé à une Étape ouverte, ni close ni interrompue, y vaut encore (`abriterDeLExposition`), et les
  *  pénalités d'une température tentée à son ouverture (`aLOuverture`) y pèsent encore (`fixerLEcheanceDExposition`).

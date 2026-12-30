@@ -302,7 +302,7 @@ describe('projection du temps, du voyage et de la carte', () => {
 
   it('en route : le voyage du lecteur, et aucune carte', () => {
     const { banc, route } = surLaCarte(8 * 60);
-    banc.setState({ travelPlan: { routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 6, km: route.km, kmDone: 3.5, interrupted: false } });
+    banc.setState({ travelPlan: { routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 6, km: route.km, kmDone: 3.5, diseasesAtStart: [], interrupted: false } });
     const vue = projeter(banc.getState(), 0, 0, bornes);
     expect(vue.voyage).not.toBeNull();
     expect(vue.voyage).toEqual(voyageEnVue(banc.getState()));
@@ -326,7 +326,7 @@ describe('projection du temps, du voyage et de la carte', () => {
     const jour = { kmFrom: 0, kmTo: 4, hours: 2, lines: [], events: [evenement] };
     const plan = {
       routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0,
-      hoursPerDay: 6, km: route.km, kmDone: 4, interrupted: false,
+      hoursPerDay: 6, km: route.km, kmDone: 4, diseasesAtStart: [], interrupted: false,
     } as const;
     const a = { n: 1, sides: 6 };
     const b = { n: 2, sides: 4 };

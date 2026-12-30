@@ -54,7 +54,7 @@ function scene(id: string): Scene {
   return s;
 }
 
-const EN_ROUTE: TravelPlan = { routeId: 'route', fromPlaceId: X, toPlaceId: Y, mode: 'pied', departAt: 0, hoursPerDay: 6, km: 10, kmDone: 1, interrupted: false };
+const EN_ROUTE: TravelPlan = { routeId: 'route', fromPlaceId: X, toPlaceId: Y, mode: 'pied', departAt: 0, hoursPerDay: 6, km: 10, kmDone: 1, diseasesAtStart: [], interrupted: false };
 
 let banc: Banc;
 const g = () => banc.getState();

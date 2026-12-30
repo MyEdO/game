@@ -2525,7 +2525,133 @@
     "group": "Voyage",
     "kind": "flag",
     "default": false,
-    "hint": "Cette option du Compagnon tome 1 découpe le trajet en Étapes avec un jet de Météo et des activités à chaque Étape. Si elle est désactivée, le voyage se joue au jour le jour selon le Livre de base, sans les options qui dépendent des Étapes."
+    "hint": "Cette option du Compagnon tome 1 découpe le trajet en Étapes avec un jet de Météo et des activités à chaque Étape. Si elle est désactivée, le voyage se joue au jour le jour selon le Livre de base, sans les options qui dépendent des Étapes. À l’arrivée dans une agglomération, un héros Exténué d’Échelon Argent ou Or se rend présentable ou porte -10 ou -20 aux Tests de Sociabilité ; le prix de 8 sous et la durée d’un jour sont des valeurs maison.",
+    "effects": [
+      {
+        "trigger": "onFinDuVoyage",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "compare",
+                "subject": {
+                  "who": "target",
+                  "etat": "extenue"
+                },
+                "op": ">=",
+                "value": 1
+              },
+              {
+                "kind": "agglomeration"
+              }
+            ]
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "status",
+              "atLeast": {
+                "tier": "or",
+                "standing": 1
+              }
+            },
+            "alors": {
+              "kind": "choix",
+              "invite": "Vous arrivez exténué et crasseux. Vous rendre présentable, pour 8 sous ?",
+              "options": [
+                {
+                  "id": "oui",
+                  "label": "Se rendre présentable",
+                  "price": {
+                    "montant": {
+                      "brass": 8
+                    },
+                    "payeur": "heros"
+                  }
+                },
+                {
+                  "id": "non",
+                  "label": "Se montrer tel quel",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "testMod",
+                          "amount": -20,
+                          "characteristic": "sociabilite",
+                          "effet": "souille",
+                          "durationDays": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "sinon": {
+              "kind": "si",
+              "condition": {
+                "kind": "status",
+                "atLeast": {
+                  "tier": "argent",
+                  "standing": 1
+                }
+              },
+              "alors": {
+                "kind": "choix",
+                "invite": "Vous arrivez exténué et crasseux. Vous rendre présentable, pour 8 sous ?",
+                "options": [
+                  {
+                    "id": "oui",
+                    "label": "Se rendre présentable",
+                    "price": {
+                      "montant": {
+                        "brass": 8
+                      },
+                      "payeur": "heros"
+                    }
+                  },
+                  {
+                    "id": "non",
+                    "label": "Se montrer tel quel",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "testMod",
+                            "amount": -10,
+                            "characteristic": "sociabilite",
+                            "effet": "souille",
+                            "durationDays": 1
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "sinon": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            }
+          },
+          "sinon": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    ]
   },
   {
     "id": "voyage-rencontres-du-jour",
