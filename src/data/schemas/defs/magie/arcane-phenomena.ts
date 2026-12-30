@@ -294,7 +294,7 @@ const doc = document(
       controlFlux: { label: 'contrôle du flux' },
       overcastPerSpell: { label: 'surincantation par sort' },
       acces: { label: 'accès', hint: 'Ses modificateurs de Test ne jouent que pour qui la remplit' },
-      offres: { label: 'offres', hint: 'Ce qu’un héros peut y entreprendre hors combat' },
+      offres: { label: 'Offres', hint: 'Ce qu’un héros peut y entreprendre hors combat' },
       tableId: { label: 'table' },
       draws: { label: 'tirages' },
       source: { label: 'source' },

@@ -5,7 +5,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { testScene } from '../scenes/test-fixture';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { emptyPools } from '../engine/advantagePool';
 import { elanDe, poserLElan } from '../engine/elan';
 import { detourneDe } from '../engine/engagement';
 import type { Combatant } from '../engine/types';
@@ -162,9 +161,9 @@ describe('le Charme en combat', () => {
       charmer(96, 1);
       expect([elanDe(vif(H)), elanDe(vif(E))]).toEqual([1, 0]);
       combat(1, { cat: catalogueDuDuel({ regles: { 'combat-aa-avantage-groupe': true } }) });
-      banc.setState({ battle: { ...bataille(), advantagePools: { ...emptyPools(), adversaires: 2 } } });
+      banc.setState({ battle: { ...bataille(), advantagePools: { groupe: 0, ennemis: 2 } } });
       charmer(96, 1);
-      expect(bataille().advantagePools).toMatchObject({ allies: 1, adversaires: 2 });
+      expect(bataille().advantagePools).toMatchObject({ groupe: 1, ennemis: 2 });
     });
 
     it('4e : égalité parfaite, ni effet, ni levée, ni Avantage pris ou perdu (LDB 12 l.160)', () => {

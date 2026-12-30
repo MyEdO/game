@@ -124,7 +124,7 @@ describe('à bord, changer de place ne pèse rien', () => {
 describe('à tous, de même', () => {
   /** Le char en marche de l'ennemi, sans personne aux rênes, `p0` sur sa plate-forme ; `p1`, à pied, à son contact, joué par la machine. */
   const tourDuSien = (type: string): string | undefined => {
-    const banc = lancerLEngin({ type, camp: 'ennemi', heros: [undefined], gens: [bete('b1'), homme('p0', 5, 10, 'plate-forme'), homme('p1', 4, 10)] });
+    const banc = lancerLEngin({ type, camp: 'ennemis', heros: [undefined], gens: [bete('b1'), homme('p0', 5, 10, 'plate-forme'), homme('p1', 4, 10)] });
     draineCascade(banc.getState);
     apaiser(banc);
     corpsDuBanc(banc, 'char').conduite = { allure: 4 };

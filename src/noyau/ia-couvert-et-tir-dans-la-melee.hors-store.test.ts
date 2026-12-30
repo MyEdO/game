@@ -30,7 +30,7 @@ const choix = (c: Combatant): EnemyAction => {
 describe('le couvert de la cible (#4211)', () => {
   /** L'ennemi à l'`arme` en `depuis`, deux héros à la même fiche, désarmés : l'un à l'abri du muret, l'autre à découvert. */
   const laquelle = (arme: Weapon, depuis: { x: number; y: number }, abri: { x: number; y: number }, decouvert: { x: number; y: number }, premierAbrite: boolean): string => {
-    const { H, E, T, poser: placer } = ouvrirLeDuel(banc, { scene: courDeFerme(banc.getState().catalogue), party: [heroDuDuel(), heroDuDuel()] }, COUR.rencontre, 'heros');
+    const { H, E, T, poser: placer } = ouvrirLeDuel(banc, { scene: courDeFerme(banc.getState().catalogue), party: [heroDuDuel(), heroDuDuel()] }, COUR.rencontre, 'groupe');
     E.weapons = [arme];
     for (const c of [H, T!]) c.weapons = [];
     placer(E, depuis);
@@ -58,9 +58,9 @@ describe('le couvert de la cible (#4211)', () => {
   it.each([['abritée', COUR.dehors, true], ['à découvert', { ...COUR.dedans, y: COUR.dedans.y - 1 }, false]] as const)(
     'd’une place où il irait, un cavalier compte la cible %s comme s’il y était, sa monture avec lui', (_, place, abritee) => {
       const loin = { x: 1, y: 14, z: 0 };
-      const monture = combattantDeTest({ id: 'monture', kind: 'ennemi', pos: loin });
-      const cavalier = combattantDeTest({ id: 'cavalier', kind: 'ennemi', pos: loin, mountId: 'monture', weapons: [EPEE] });
-      const cible = combattantDeTest({ id: 'cible', kind: 'heros', pos: COUR.dedans });
+      const monture = combattantDeTest({ id: 'monture', camp: 'ennemis', pos: loin });
+      const cavalier = combattantDeTest({ id: 'cavalier', camp: 'ennemis', pos: loin, mountId: 'monture', weapons: [EPEE] });
+      const cible = combattantDeTest({ id: 'cible', camp: 'groupe', pos: COUR.dedans });
       poser(banc, [cavalier, monture, cible], 'cavalier');
       banc.setState({ scene: courDeFerme(banc.getState().catalogue) });
       const { env } = contexteDesCoups(banc.getState).environ({ ...cavalier, pos: place }, cible, EPEE);
@@ -83,9 +83,9 @@ describe('la carte de danger (#4211)', () => {
 
   it('à la pièce d’une coque qui l’abrite, l’acteur craint moins le tir d’un héros', () => {
     const danger = (cover?: 'totale'): number => {
-      const archer = combattantDeTest({ id: 'archer', kind: 'heros', pos: { x: 1, y: 5 }, weapons: [ARC], characteristics: { 'capacite-de-tir': 50 } });
-      const servant = combattantDeTest({ id: 'servant', kind: 'ennemi', pos: { x: 6, y: 5 }, weapons: [EPEE] });
-      const coque = combattantDeTest({ id: 'coque', kind: 'ennemi', pos: { x: 8, y: 5 }, postes: [{ item: { uid: 'piece', qualities: [] } as never, crewIds: ['servant'], cover }] });
+      const archer = combattantDeTest({ id: 'archer', camp: 'groupe', pos: { x: 1, y: 5 }, weapons: [ARC], characteristics: { 'capacite-de-tir': 50 } });
+      const servant = combattantDeTest({ id: 'servant', camp: 'ennemis', pos: { x: 6, y: 5 }, weapons: [EPEE] });
+      const coque = combattantDeTest({ id: 'coque', camp: 'ennemis', pos: { x: 8, y: 5 }, postes: [{ item: { uid: 'piece', qualities: [] } as never, crewIds: ['servant'], cover }] });
       poser(banc, [servant, archer, coque], 'servant');
       donnerUnTourNeuf(banc, 'servant');
       return dangerAt(moyensDe(arsenalDe(situationDe(buildAiInput(servant, banc.getState)))), servant.pos!);
@@ -99,9 +99,9 @@ describe('le tir dans la mêlée (#4906)', () => {
   const VIVANT: SurchargeDeCombattant = { wounds: blessuresDeBase(20) };
   /** Un archer qui tire à `tir` sur l'ennemi qu'un compagnon tient au corps à corps, à cinq cases. */
   const melee = (tir: number, armes: Weapon[], ...autres: Combatant[]) => {
-    const archer = combattantDeTest({ ...VIVANT, id: 'archer', kind: 'heros', aiControlled: true, pos: { x: 1, y: 5 }, weapons: armes, characteristics: { 'capacite-de-tir': tir, 'capacite-de-combat': 40 } });
-    const compagnon = combattantDeTest({ ...VIVANT, id: 'compagnon', kind: 'heros', pos: { x: 6, y: 6 }, weapons: [EPEE], engagedWith: ['ennemi'] });
-    const ennemi = combattantDeTest({ ...VIVANT, id: 'ennemi', kind: 'ennemi', pos: { x: 6, y: 5 }, weapons: [EPEE], engagedWith: ['compagnon'] });
+    const archer = combattantDeTest({ ...VIVANT, id: 'archer', camp: 'groupe', aiControlled: true, pos: { x: 1, y: 5 }, weapons: armes, characteristics: { 'capacite-de-tir': tir, 'capacite-de-combat': 40 } });
+    const compagnon = combattantDeTest({ ...VIVANT, id: 'compagnon', camp: 'groupe', pos: { x: 6, y: 6 }, weapons: [EPEE], engagedWith: ['ennemi'] });
+    const ennemi = combattantDeTest({ ...VIVANT, id: 'ennemi', camp: 'ennemis', pos: { x: 6, y: 5 }, weapons: [EPEE], engagedWith: ['compagnon'] });
     poser(banc, [archer, compagnon, ennemi, ...autres], 'archer');
     return { archer, compagnon, ennemi };
   };
@@ -153,13 +153,13 @@ describe('le tir dans la mêlée (#4906)', () => {
     ['prête et tirable, elle tire', undefined, { kind: 'tir', targetId: 'ennemi', weaponUid: 'gauche' }],
     ['prête, d’un Groupe dont il n’a pas la Spécialisation, il recharge l’autre', 'arc', { kind: 'rechargement' }],
   ])('l’arme de la main principale vide, celle de l’autre main %s', (_, subType, attendu) => {
-    const archer = combattantDeTest({ ...VIVANT, id: 'archer', kind: 'heros', pos: { x: 1, y: 5 }, weapons: [{ ...ARC, uid: 'droite', hand: 'main', reload: 1, loaded: false }, { ...ARC, uid: 'gauche', hand: 'secondaire', reload: 1, subType }] });
-    poser(banc, [archer, combattantDeTest({ ...VIVANT, id: 'ennemi', kind: 'ennemi', pos: { x: 6, y: 5 }, weapons: [EPEE] })], 'archer');
+    const archer = combattantDeTest({ ...VIVANT, id: 'archer', camp: 'groupe', pos: { x: 1, y: 5 }, weapons: [{ ...ARC, uid: 'droite', hand: 'main', reload: 1, loaded: false }, { ...ARC, uid: 'gauche', hand: 'secondaire', reload: 1, subType }] });
+    poser(banc, [archer, combattantDeTest({ ...VIVANT, id: 'ennemi', camp: 'ennemis', pos: { x: 6, y: 5 }, weapons: [EPEE] })], 'archer');
     expect(choix(archer)).toEqual(attendu);
   });
 
   it('il vise l’ennemi que nul des siens ne tient plutôt que celui de la mêlée', () => {
-    const libre = combattantDeTest({ ...VIVANT, id: 'libre', kind: 'ennemi', pos: { x: 6, y: 1 }, weapons: [EPEE] });
+    const libre = combattantDeTest({ ...VIVANT, id: 'libre', camp: 'ennemis', pos: { x: 6, y: 1 }, weapons: [EPEE] });
     expect(choix(melee(30, [ARC], libre).archer)).toMatchObject({ kind: 'tir', targetId: 'libre' });
   });
 

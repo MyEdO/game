@@ -38,7 +38,7 @@ const INVOCATION: TalentInstance = { talentId: 'invocation', spec: CULTE, times:
 
 const sp = (id: string, cat: Catalogue) => entreeDe('spells', id, cat)!;
 const lanceur = (talents: TalentInstance[], spells: readonly string[]): Combatant =>
-  combattantDeTest({ id: 'h', kind: 'heros', talents, spells: [...spells], xp: 1000 });
+  combattantDeTest({ id: 'h', camp: 'groupe', talents, spells: [...spells], xp: 1000 });
 /** Ce que coûte la Prière qui suit les `n` premières de la liste. */
 const prixApres = (n: number, talents: TalentInstance[], cat: Catalogue) => spellCost(lanceur(talents, PRIERES.slice(0, n)), sp(PRIERES[n], cat), cat);
 

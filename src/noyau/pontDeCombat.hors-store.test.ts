@@ -9,8 +9,8 @@ import { pontDOuverture } from './pontDeCombat';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 
-const heros = (id: string, over: Partial<Combatant> = {}): Combatant => combattantDeTest({ id, label: id, kind: 'heros', pos: { x: 5, y: 5 }, ...over });
-const ennemi = (id: string, over: Partial<Combatant> = {}): Combatant => combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x: 6, y: 5 }, ...over });
+const heros = (id: string, over: Partial<Combatant> = {}): Combatant => combattantDeTest({ id, label: id, camp: 'groupe', pos: { x: 5, y: 5 }, ...over });
+const ennemi = (id: string, over: Partial<Combatant> = {}): Combatant => combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x: 6, y: 5 }, ...over });
 const ko = { wounds: { current: 0, max: 10 }, dead: true } as Partial<Combatant>;
 
 /** Un combat en pause de Round (`turn: -1`) sur `combattants`, dans l'ordre d'initiative donné, avec les sièges `net`. */
@@ -21,7 +21,7 @@ function combat(combattants: Combatant[], net: Record<string, unknown> = {}, ent
     turn: -1, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   } as unknown as BattleState;
-  banc.setState({ battle, mode: 'battle', party: combattants.filter((c) => c.kind === 'heros'), net: { ...initialNet(), ...net } } as never);
+  banc.setState({ battle, mode: 'battle', party: combattants.filter((c) => c.camp === 'groupe'), net: { ...initialNet(), ...net } } as never);
   return banc;
 }
 

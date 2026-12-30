@@ -141,13 +141,13 @@ describe('le consommable qui sert', () => {
   it('le contrecoup d’après le combat ne retient que le camp du groupe, qui le vivra', () => {
     expect(tour(buveur(DROGUE, 5)).usages).toEqual([DROGUE]);
     const { E } = buveur(DROGUE, 5);
-    E.kind = 'heros';
+    E.camp = 'groupe';
     const avale = () => {
       const input = buildAiInput(E, g);
       return gesteVoulu({ get: g, moi: E, input, decision: decisionNotee(input) })?.actionId === 'usage-objet';
     };
     const voulu = avale();
-    E.kind = 'ennemi';
+    E.camp = 'ennemis';
     expect([voulu, avale()]).toEqual([false, true]);
   });
   it('il ne reprend pas la dose que la rencontre lui refuse (LDB 72 l.24)', () => {
@@ -224,7 +224,7 @@ describe('la baguette sous les Vents (l.451)', () => {
       e.spells = [FOUDRE];
       e.skills = [{ ...MAGICK, advances: 20 }];
     });
-    banc.setState({ battle: { ...g().battle!, windsOfMagic: { roll: 1, mod, connusDe: ['groupe', 'hostile'] } } });
+    banc.setState({ battle: { ...g().battle!, windsOfMagic: { roll: 1, mod, connusDe: ['groupe', 'ennemis'] } } });
     return d;
   };
   it('défavorables, il en use, puis lance son Sort', () => {

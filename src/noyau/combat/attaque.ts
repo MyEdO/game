@@ -1,3 +1,4 @@
+import type { PlayerText } from '../../i18n/playerText';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { IconId } from '../../data/schemas/icons';
 import type { Jeu, BattleState, PosteDuBord } from '../etat';
@@ -82,7 +83,7 @@ import { aiCreatureFreeAttacks } from './vueIA';
  * pointe l'arme (`pointerLArme`) ; sinon la fenêtre d'attaque. `pa.weaponUid` résolu ; absent, la main directrice. Le
  * balayage et la 2ᵉ frappe continuent la MÊME Action. AA 07 l.117 ; DPG 27 l.133
  */
-export function openAttackCascade(get: Get, set: SetFn, pa0: AttaqueDue, title: string, icon: IconId, franchis: readonly 'protection'[] = []): void {
+export function openAttackCascade(get: Get, set: SetFn, pa0: AttaqueDue, title: PlayerText, icon: IconId, franchis: readonly 'protection'[] = []): void {
   const pa = withArmedStance(get, pa0);
   const attacker = actorIn(get(), pa.attackerId);
   const cible = pa.interrupt && !franchis.includes('protection') ? actorIn(get(), pa.targetId) : undefined;
@@ -171,7 +172,7 @@ export function frapperDeLaSeconde(get: Get, set: SetFn, targetId: string): void
 
 /** Pose l'étape qui joue l'attaque `pa`, appendue à la séquence de combat ouverte ou dans une séquence neuve
  *  (`openAttackCascade`). La frappe suivante d'un enchaînement se déclare sur l'offre que le coup a poussée (`declarerSurLOffre`). */
-export function poserLEtapeDAttaque(get: Get, set: SetFn, pa: AttaqueDue, title: string, icon?: IconId): void {
+export function poserLEtapeDAttaque(get: Get, set: SetFn, pa: AttaqueDue, title: PlayerText, icon?: IconId): void {
   // Une chaîne d'attaques (gratuite, volée) rejoint la séquence déjà ouverte : l'id se distingue par le compteur de la
   // séquence d'accueil (#1852).
   openSequence(get, set, { title, icon, purpose: 'combat', steps: [etapeDAttaque(idDansLaSequence(get, 'attack-jet', 'combat'), pa.attackerId, pa)] });

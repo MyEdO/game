@@ -21,8 +21,8 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 /** Un tireur ennemi face à `cible`, qu'une butte d'une case élève de `butte` mètres. */
 const face = (cible: SurchargeDeCombattant, { armes = [ARC], butte = 0, autres = [] }: { armes?: Weapon[]; butte?: number; autres?: Combatant[] } = {}) => {
-  const tireur = combattantDeTest({ id: 'tireur', kind: 'ennemi', pos: { x: 1, y: 10 }, weapons: armes });
-  const grande = combattantDeTest({ id: 'grande', kind: 'heros', pos: { x: 5, y: 2 }, weapons: [ARC], ...cible });
+  const tireur = combattantDeTest({ id: 'tireur', camp: 'ennemis', pos: { x: 1, y: 10 }, weapons: armes });
+  const grande = combattantDeTest({ id: 'grande', camp: 'groupe', pos: { x: 5, y: 2 }, weapons: [ARC], ...cible });
   poser(banc, [tireur, grande, ...autres], 'tireur');
   const scene = emptyScene('butte', 12, 12);
   if (butte) scene.layers[0].height = scene.layers[0].tiles.map((_, i) => (i === grande.pos!.y * 12 + grande.pos!.x ? butte : 0));
@@ -58,8 +58,8 @@ it('l’IA craint le tir d’un grand corps à portée, l’ancre au-delà', () 
 
 it.each([['proue', null], ['babord', { motif: 'tirHorsArc' }]] as const)('la pièce de %s tire sur le corps d’une grande coque droit devant, l’ancre par le travers', (mountSide, attendu) => {
   const piece: Weapon = { ...ARC, uid: 'piece', range: 75, mountSide };
-  const canonnier = combattantDeTest({ id: 'canonnier', kind: 'heros', pos: { x: 5, y: 8 }, weapons: [piece] });
-  const support = combattantDeTest({ id: 'support', kind: 'heros', pos: { x: 5, y: 8 }, weapons: [], crewIds: ['canonnier'] });
+  const canonnier = combattantDeTest({ id: 'canonnier', camp: 'groupe', pos: { x: 5, y: 8 }, weapons: [piece] });
+  const support = combattantDeTest({ id: 'support', camp: 'groupe', pos: { x: 5, y: 8 }, weapons: [], crewIds: ['canonnier'] });
   const { tireur } = face({}, { armes: [MELEE], autres: [canonnier, support] });
   Object.assign(tireur, { pos: { x: 1, y: 1 }, footprint: 5 });
   banc.setState({ facing: { support: 'N' } });

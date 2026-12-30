@@ -17,20 +17,20 @@ const CHOIX = 'jetRegler@cascade#choixDeCibles';
 
 function ouvrirLeCombat() {
   const lanceur = combattantDeTest({
-    id: 'lanceur', label: 'Lanceur', kind: 'heros', pos: { x: 4, y: 4, z: 1 },
+    id: 'lanceur', label: 'Lanceur', camp: 'groupe', pos: { x: 4, y: 4, z: 1 },
     characteristics: { intelligence: 50, 'force-mentale': 40 },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }],
     spells: [SORT],
   });
   const ennemi = (id: string, x: number, y: number, z = 1) => combattantDeTest({
-    id, label: id, kind: 'ennemi', pos: { x, y, z }, characteristics: { 'force-mentale': 45 },
+    id, label: id, camp: 'ennemis', pos: { x, y, z }, characteristics: { 'force-mentale': 45 },
   });
   const rate = ennemi('rate', 6, 4);
   const reussit = ennemi('reussit', 4, 6);
   const loin = ennemi('loin', 7, 6);
   const enBas = ennemi('en-bas', 4, 5, 0);
-  const allie = combattantDeTest({ id: 'allie', label: 'Allié', kind: 'heros', pos: { x: 6, y: 5, z: 1 } });
-  const neutre = combattantDeTest({ id: 'neutre', label: 'Neutre', kind: 'pnj', pos: { x: 4, y: 3, z: 1 } });
+  const allie = combattantDeTest({ id: 'allie', label: 'Allié', camp: 'groupe', pos: { x: 6, y: 5, z: 1 } });
+  const neutre = combattantDeTest({ id: 'neutre', label: 'Neutre', camp: 'neutre', pos: { x: 4, y: 3, z: 1 } });
   const scene = { ...emptyScene('fumee-du-destin'), metresPerTile: 2 };
   scene.layers.push({ ...scene.layers[0], z: 1 });
 

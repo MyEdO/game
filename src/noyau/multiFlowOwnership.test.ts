@@ -38,7 +38,7 @@ const base = (over: Partial<Jeu>): Jeu =>
     compagnies: [], detenus: [],
     possessions: [],
     battle: { order: [H_HOST, H_OWNER], turn: 0, combatants: [
-      { id: H_HOST, kind: 'heros' }, { id: H_OWNER, kind: 'heros' }, { id: 'e1', kind: 'ennemi' },
+      { id: H_HOST, camp: 'groupe' }, { id: H_OWNER, camp: 'groupe' }, { id: 'e1', camp: 'ennemis' },
     ] },
     ...over,
   }) as unknown as Jeu;

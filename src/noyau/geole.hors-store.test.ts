@@ -86,7 +86,7 @@ const carteAGeoles = ({ sansGuet, notoire }: Montage): WorldMap => {
   return { ...c, places: c.places.map(({ tenant: _tenant, ...p }) => ({ ...p, ...(sansGuet ? {} : { presenceDuGuet: 0 }), ...(services[p.id] ? { services: services[p.id] } : {}) })) } as never;
 };
 
-const heros = (id: string) => withBourseMoney(combattantDeTest({ id, label: id, kind: 'heros' }), fromBrass(100), idsDeTest);
+const heros = (id: string) => withBourseMoney(combattantDeTest({ id, label: id, camp: 'groupe' }), fromBrass(100), idsDeTest);
 /** Joue les ops `liste` sur le héros `heroId`, qui les porte. */
 const jouer = (banc: Banc, heroId: string, ...liste: GameOp[]) => applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId, ops: liste }], undefined, undefined, { heroId });
 const enPrison = (geole: 'poste' | 'prison' = 'prison'): GameOp => ({ op: 'emprisonner', geole, terme: { jours: 30, puis: [] } });
@@ -282,7 +282,7 @@ describe('la justice du tour sur la compagnie du joueur', () => {
     const camp = (id: string) => ({ id, nom: id });
     const groupe = camp(banc.getState().compagnieDuGroupe);
     banc.setState({ faitsDuTour: [
-      { rang: 0, fait: { genre: 'rencontre', numero: 1, camps: [[groupe], [camp(garde)]], lieu: { id: C, nom: C } } },
+      { rang: 0, fait: { genre: 'rencontre', numero: 1, minute: 0, camps: [[groupe], [camp(garde)]], lieu: { id: C, nom: C } } },
       { rang: 1, fait: { genre: 'issue', numero: 1, origine: 0, vainqueurs: [camp(garde)] } },
     ] as never });
     jugerLeTour(banc.getState, banc.setState);

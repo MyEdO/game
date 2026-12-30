@@ -45,7 +45,7 @@ function setup(endurance: number) {
   const b = banc.getState().battle!;
   const lanceur = b.combatants.find((c) => c.label === 'W')!;
   const heros = b.combatants.find((c) => c.label === 'H')!;
-  const ennemis = b.combatants.filter((c) => c.kind === 'ennemi');
+  const ennemis = b.combatants.filter((c) => c.camp === 'ennemis');
   ennemis.slice(1).forEach((e) => (e.dead = true));
   const ennemi = ennemis[0];
   lanceur.pos = { x: 10, y: 10 }; heros.pos = { x: 11, y: 10 }; ennemi.pos = { x: 12, y: 10 };

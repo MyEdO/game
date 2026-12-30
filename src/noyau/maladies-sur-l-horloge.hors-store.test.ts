@@ -53,7 +53,7 @@ const catalogueDe = (coeur: Coeur, regles: Record<string, unknown> = {}): Catalo
   });
 };
 const J = MINUTES_PER_DAY;
-const heros = (id: string, extra: Partial<Combatant> = {}): Combatant => combattantDeTest({ id, kind: 'heros', label: id, ...extra });
+const heros = (id: string, extra: Partial<Combatant> = {}): Combatant => combattantDeTest({ id, camp: 'groupe', label: id, ...extra });
 const active = (cat: Catalogue, id: string, minutesLeft: number): Disease => ({ ...contractDisease(id, { incubation: 'instant' }, cat)!, minutesLeft });
 const enBataille = (...combatants: Combatant[]) => ({ combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, log: [], over: null }) as never;
 const monter = (cat: Catalogue, gameTime: number, h: Combatant | Combatant[]): Banc =>
@@ -226,7 +226,7 @@ describe.each(['4e', '5e'] as const)('minuit franchi en bataille, en %s', (coeur
     const h = heros('h', { diseases: [active(cat, TENACE, 30 * J)] });
     const { getState: get, setState: set } = monter(cat, J - 5, h);
     const copie = structuredClone(h);
-    const adversaire = combattantDeTest({ id: 'e', kind: 'ennemi', label: 'e', diseases: [active(cat, TENACE, 30 * J)] });
+    const adversaire = combattantDeTest({ id: 'e', camp: 'ennemis', label: 'e', diseases: [active(cat, TENACE, 30 * J)] });
     set({ battle: enBataille(copie, adversaire) });
     get().avancerLeTemps(10);
     expect(copie.diseases).toMatchObject([{ activeDaysElapsed: 1, minutesLeft: 30 * J - 10 }]);
@@ -249,7 +249,7 @@ describe.each(['4e', '5e'] as const)('minuit franchi en bataille, en %s', (coeur
   it('le détenu et le PNJ gardé en fin de Durée gardent leur Test de fin et leur tirage, en file jusqu’à la fin de la rencontre', () => {
     const { getState: get, setState: set } = monter(cat, J - 60, heros('h'));
     const detenu = heros('d', { diseases: [active(cat, TENACE, 30)] });
-    const fiche = combattantDeTest({ id: 'p', kind: 'pnj', label: 'p', diseases: [active(cat, TENACE, 30), active(cat, LOCALE, 30 * J)] });
+    const fiche = combattantDeTest({ id: 'p', camp: 'neutre', label: 'p', diseases: [active(cat, TENACE, 30), active(cat, LOCALE, 30 * J)] });
     set({
       detenus: [{ heros: detenu, compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, lieu: { lieu: 'bourg-du-banc' as never }, geole: 'poste', gravite: 1 as never, depuis: 0 }],
       fichesDesPnj: [{ sceneId: 'ailleurs', fiche }],
@@ -259,7 +259,7 @@ describe.each(['4e', '5e'] as const)('minuit franchi en bataille, en %s', (coeur
     expect(tests(get().deferredUpkeepQueue, 'maladie-fin-de-duree').sort()).toEqual(['d', 'p']);
     expect(get().deferredUpkeepQueue.some((e) => e.kind === 'localisation-de-maladie')).toBe(true);
     lesDesA(5, 1, () => {
-      openCombatEndCascade(get, set, 'victoire');
+      openCombatEndCascade(get, set, { groupe: 'victoire', ennemis: 'defaite' });
       set({ battle: null });
       draineEtapes(get, 60, () => 1);
     });

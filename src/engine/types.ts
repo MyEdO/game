@@ -257,6 +257,8 @@ export interface TalentInstance {
   talentId: string;
   spec?: string;
   times: number;
+  /** Le nombre de Sorts qu'il offre, fixé à son acquisition quand son barème le tire d'un Bonus (`fixerLesSortsOfferts`). LDB 10 l.715 */
+  sortsOfferts?: number;
 }
 
 export interface ReferenceDeCouleur {
@@ -390,6 +392,10 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   critiqueChoisi?: true;
   /** L'attaque frappe des deux armes : le Test compte la ligne « Tests » du Talent (`desDeuxArmes`). LDB 10 l.765 ; DPG 34 l.45 */
   desDeuxArmes?: true;
+  /** Le coup que porte l'arme : une attaque supplémentaire, ou un Tir rapide. LDB 10 l.76-78 ; LDB 11 l.97-103 */
+  horsDeLAction?: Extract<CirconstanceDuTest, 'attaqueSupplementaire' | 'tirRapide'>;
+  /** Ses servants lui ôtent le Défaut d'arme d'équipe (`crewedFireWeapon`). MDG 12 l.450-462 */
+  servieEnEquipe?: true;
   /** L'arme lancée revient en main après une touche. DPG 34 l.91 */
   revientEnMain?: true;
   /** La Portée de tir est le Bonus de cette Caractéristique du porteur, en mètres (`porteeDeTir`). DPG 34 l.39 */
@@ -738,7 +744,9 @@ export type EffectSourceKind =
   | 'mutation' | 'etat' | 'psychologie' | 'manoeuvre' | 'creature' | 'activite' | 'regle' | 'regleOptionnelle'
   | 'jeuDeTaverne' | 'action' | 'domaine' | 'station' | 'dieu' | 'motivation' | 'ambition' | 'jauge' | 'optionDeCreation' | 'voieDeDeplacement' | 'phenomene'
   // Un facteur environnemental d'une bataille de masse. ADE II 08 l.311-322
-  | 'aleaDeBataille'
+  | 'aleaDeBataille' | 'chansonDeMarin'
+  // Ce qu'un plan de carrière donne à l'engagement (`aLEngagement`). MyEdO/game#5215
+  | 'planDeCarriere'
   // Une RANGÉE tirée d'une table d'Incantation Imparfaite ou de Colère des dieux (`miscastRowSource`). LDB 46 ; LDB 40
   | 'imparfaite';
 
@@ -751,7 +759,7 @@ export const CATEGORY_BY_SOURCE_KIND = {
   qualite: 'qualities', maladie: 'maladies', symptome: 'symptoms', mutation: 'mutations',
   etat: 'etats', psychologie: 'psychologies', manoeuvre: 'maneuvers', creature: 'creatures',
   activite: 'activities', regle: 'regles', regleOptionnelle: 'reglesOptionnelles', jeuDeTaverne: 'tavernGames', action: 'actions', domaine: 'domains', station: 'stations', dieu: 'gods', motivation: 'motivations', ambition: 'sortesDAmbition', jauge: 'jauges', optionDeCreation: 'optionsDeCreation', voieDeDeplacement: 'voiesDeDeplacement', phenomene: 'arcanePhenomena',
-  imparfaite: 'imparfaiteRows', aleaDeBataille: 'massBattleHazards',
+  imparfaite: 'imparfaiteRows', aleaDeBataille: 'massBattleHazards', planDeCarriere: 'plansDeCarriere', chansonDeMarin: 'seaShanties',
 } as const satisfies Record<EffectSourceKind, string>;
 
 /**
@@ -1085,9 +1093,9 @@ export interface ActiveEffect {
   /** L'adversaire que l'invocateur désigne au porteur (op `tourImpose` `designee`). LDB 49 l.85 */
   cibleDesignee?: string;
   /** L'allégeance que cet effet impose au porteur (op `allegeance`, `effectId` `allegeance`) : le camp du lanceur, figé à la
-   *  pose (`campOf`), et l'id de celui qui conduit le porteur, absent quand il agit de lui-même (`aiDriven`, `siegeDe`).
+   *  pose (`bandeDe`), son `bloc` quand il porte un autre nom (`projeterLesBlocs`), et l'id de celui qui conduit le porteur, absent quand il agit de lui-même (`aiDriven`, `siegeDe`).
    *  La dernière posée est en tête de `activeEffects`. `portage` : l'Encombrement que porte une bête emmenée (`encDePortage`). ADE3 34 l.29 */
-  allegeance?: { camp: import('./relations').Camp; conducteur?: string; prudent?: 'danger' | 'blessure'; portage?: number };
+  allegeance?: { camp: import('./relations').Camp; bloc?: import('./relations').Camp; conducteur?: string; prudent?: 'danger' | 'blessure'; portage?: number };
   /** Forme de REMPLACEMENT le temps de l'effet (op `polymorph`/`transform`) : id de créature, lu par
    *  `liveMorphRef` ; auto-restitué à l'expiration (effet retiré → plus de morphRef). */
   morphRef?: string;
@@ -1945,6 +1953,8 @@ export type RaisonDeLEntree =
   /** Middenheim 04 p.115 */
   | 'reconstitution'
   /** MDG 15 l.141, l.147 */
+  | 'abordage'
+  /** MSR 04 l.230 */
   | 'renfort'
   /** MDG 15 l.144 */
   | 'assailli'
@@ -1971,8 +1981,10 @@ export interface Combatant {
    *  édité au créateur, #2907) : son entrée de roster le retrouve, son `id` reste celui que l'état cite. */
   idDeRoster?: IdDeHerosDuRoster;
   label: string & Partial<NonAffichable>;
-  kind: 'heros' | 'ennemi' | 'pnj';
-  /** Ce combattant suit-il les règles de PERSONNAGE (#143) — axe DISTINCT du camp (`kind`, ci-dessus)
+  camp: import('./relations').Camp;
+  /** Le bloc de son camp dans la bataille, quand il porte un autre nom que lui (`campOf`, `projeterLesBlocs`). MyEdO/game#5275 */
+  bloc?: import('./relations').Camp;
+  /** Ce combattant suit-il les règles de PERSONNAGE (#143) — axe DISTINCT du camp (`camp`, ci-dessus)
    *  ET du contrôle (`pilotedByHuman`/`controlsCombatant`, netOwnership.ts) : gouverne des mécaniques
    *  écrites au Personnage dans la source (jamais étendues aux créatures génériques) — Corruption
    *  (LDB 19, tout le chapitre s'adresse à « vous » ; damné → « devient un PNJ », l.89), composant
@@ -2016,7 +2028,7 @@ export interface Combatant {
   lastShantyQuart?: number;
   /** Le combattant CHANTE une chanson de marin (MDG 09 l.38) — identité de l'effet posé sur l'équipage
    *  (retrait ciblé) : « Si le Personnage subit des Dégâts …, sa Chanson de marin prend fin. » */
-  singingShanty?: { shantyId: string; label: string };
+  singingShanty?: { shantyId: string };
   /** Coque/navire : **Améliorations d'INSTANCE** (MDG 12 — Sabord, Bélier, Blindage, Lissage…), réfs par id
    *  STABLE (ex. `{ id: 'blindage-fer' }`), JAMAIS le libellé. S'ajoutent aux Traits du TYPE (`ship.traits`) ;
    *  lues par `engine/navalTraits.ts`. Blindage est appliqué au spawn (PA de coque) ; Lissage/Peu maniable au
@@ -2101,7 +2113,7 @@ export interface Combatant {
   inert?: boolean;
   /** La pièce inerte a tiré de la rencontre (`pieceInvisible`). DPG 34 l.425 */
   aTire?: true;
-  /** PNJ allié piloté par l'IA (≠ héros du groupe, manuel). Un combattant du camp des héros (`kind:'heros'`)
+  /** PNJ allié piloté par l'IA (≠ héros du groupe, manuel). Un combattant du camp des héros (`camp: 'groupe'`)
    *  qui AGIT SEUL via la machinerie d'IA (`aiDriven`), sans affordance joueur — pour les défenseurs PNJ
    *  (archers, équipage d'une pièce de rempart) que le joueur ne doit pas micro-gérer. */
   aiControlled?: boolean;
@@ -2296,6 +2308,8 @@ export interface Combatant {
   fate?: number;
   /** CRB 021 l.203 ; CRB 047 l.53 */
   destinee?: Destinee;
+  /** La carrière prise à la place de celle tirée, dont `talentALaPlaceDe` borne le culte (`horsDuCulte`). AA 05 l.137 */
+  culteBorne?: string;
   fortune?: number;
   resilience?: number;
   resolve?: number;
@@ -2525,7 +2539,8 @@ export interface Combatant {
   corpsPerdu?: { jusqua?: number };
   /** Son âme est partie (op `consacrerLeCorps` d'`ame`) : rien ne le reconstitue. HEPG 42 l.201 */
   ameBannie?: true;
-  /** PNJ important : utilise le système complet de critiques au lieu de la Mort Subite. */
+  /** PNJ important, hors de la Mort Subite des figurants (`usesSuddenDeath`) ; `false` : un héros né de la création, figurant, que cette
+   *  règle atteint. LDB 18 l.46 ; MyEdO/game#5979 */
   important?: boolean;
   /** PNJ important, némésis du groupe (`gainDeLaVictoire`). LDB 14 l.207 */
   nemesis?: true;
@@ -2758,11 +2773,17 @@ export type Amateur = 'amateurDArt' | 'amateurDeTheatre';
  *  `conduite` SWC 05 l.33-45 ; `oppose` CRB 021 l.644 ; `mendicite` LDB 08 l.63, CRB 021 l.460 ; `influence` VDM 04 l.426 ;
  *  `localiser` VDM 11 l.489 ; `empetre` VDM 11 l.475 ; `frenesie` VDM 15 l.348 ; `secondeVue` VDM 04 l.531, VDM 11 l.434 ;
  *  `pisteDeBlesse` MDG 11 l.177 ; `veracite` LDB 43 l.315 ; `mensonge` LDB 10 l.790, CRB 021 l.113 ;
- *  `foule` LDB 10 l.520, CRB 021 l.490 ; `rencontreDExpedition` Lustria 88 l.60 ; `oppositionDeMelee` DPG 34 l.143 ; `desDeuxArmes` DPG 34 l.45, LDB 10 l.773 ; `pointeDeVitesse` DPG 21 l.159, DPG 29 l.58 ; `coutDeRelance` EDOC 13 l.481. */
+ *  `foule` LDB 10 l.520, CRB 021 l.490 ; `rencontreDExpedition` Lustria 88 l.60 ; `oppositionDeMelee` DPG 34 l.143 ; `desDeuxArmes` DPG 34 l.45, LDB 10 l.773 ; `pointeDeVitesse` DPG 21 l.159, DPG 29 l.58 ; `coutDeRelance` EDOC 13 l.481 ;
+ *  `briserUnObjet` LDB 10 l.390 ; `faim` LDB 10 l.137 ; `soif`, `marcheForcee` LDB 10 l.929-931 ; `poursuite`, `fuite` LDB 15 l.86-106 ; `sorcier` LDB 10 l.921 ;
+ *  `artefactMagique` LDB 10 l.334 ; `frappeReactive` LDB 10 l.500 ; `assommer` DPG 21 l.51-55 ; `jeuDeCartes` NADJ 16 l.84-90, l.135. */
 export type ContexteDeTest = 'psych' | 'tenirSaPlace' | 'etatBrise' | 'perilDesEaux' | 'bandages' | 'course' | 'saut' | 'chute' | 'premierJourEnMer' | 'tempeteEnMer'
   | 'dechiffrage' | 'detailsPrecis' | 'objetsEloignes' | 'lieuxMagiques' | 'equipage' | 'apaiserLEquipage' | 'endormissement' | 'incantation' | 'dissipation' | 'poison' | 'toxineAmbiante' | 'toxineSoporifique' | 'contraction' | 'document' | 'contact' | 'etat' | 'froid' | 'chaleur' | 'intrigue' | 'conduite' | 'oppose' | 'mendicite'
   | 'jeuDEsprit' | 'influence' | 'localiser' | 'empetre' | 'frenesie' | 'secondeVue' | 'oppositionDeMelee' | 'desDeuxArmes' | 'tourbillonADeuxArmes' | 'pisteDeBlesse' | 'veracite'
-  | 'reparation' | 'rencontreDExpedition' | 'mensonge' | 'foule' | 'potDeVin' | 'pointeDeVitesse' | 'coutDeRelance' | Amateur;
+  | 'reparation' | 'rencontreDExpedition' | 'mensonge' | 'foule' | 'potDeVin' | 'pointeDeVitesse' | 'coutDeRelance'
+  | 'briserUnObjet' | 'faim' | 'soif' | 'marcheForcee' | 'poursuite' | 'fuite' | 'sorcier' | 'artefactMagique' | 'frappeReactive' | 'assommer' | 'jeuDeCartes' | Amateur;
+
+/** Ce qu'une ligne « Tests » de Talent lit d'un Test hors de son contexte (`circonstanceTenue`). LDB 10 l.28, l.76, l.166, l.222, l.479, l.905 */
+export type CirconstanceDuTest = 'defense' | 'charge' | 'auContact' | 'attaqueSupplementaire' | 'tirRapide' | 'viseLaTete' | 'armeDEquipe' | 'enSelle' | 'testEtendu';
 
 /** Le Test que lisent l'inversion et l'Avantage d'un jet : Compétence (`skill` absent = Test de Caractéristique
  *  `characteristic`, ou jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux

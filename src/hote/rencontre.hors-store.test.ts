@@ -204,7 +204,7 @@ it('rejoue la graine 1028 du roguelite : les cavaliers fuient par un trajet cont
   const cavaliers = profils.map((p, i) => {
     const id = `cavalier-${i + 1}`;
     const c = combattantDeTest({
-      id, label: id, kind: 'heros',
+      id, label: id, camp: 'groupe',
       characteristics: {
         'capacite-de-combat': p.cc, force: p.force, endurance: p.endurance,
         initiative: p.initiative, agilite: p.agilite, 'force-mentale': p.fm,

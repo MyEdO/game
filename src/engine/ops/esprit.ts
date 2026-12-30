@@ -24,7 +24,7 @@ import { applyExposureFailure, exposureFailureRank, retirerUnEchecDExposition } 
 import { ciblesTombees, desDeclaresDe } from '../faitsDOp';
 import { tirerLaMutation } from '../../data/schemas/catalogue/mutations';
 import { attacherLaMutation } from '../items/usure';
-import { campOf } from '../relations';
+import { bandeDe, campOf } from '../relations';
 import { maxEncumbrance } from '../items/charge';
 import type { JoueursDOps } from './application';
 
@@ -273,7 +273,7 @@ export const OPS_DE_L_ESPRIT = {
     appliquer(o, duree);
     target.activeEffects = [{
       label: nomDeSource(ctx), bonus: 0, duration: duree, effectId: 'allegeance',
-      allegeance: { camp: campOf(ctx.caster), ...(o.conduite === 'lanceur' ? { conducteur: ctx.caster.id } : {}), ...(o.prudent ? { prudent: o.prudent } : {}), ...(o.portage ? { portage: maxEncumbrance(target, cat) } : {}) },
+      allegeance: { camp: bandeDe(ctx.caster), ...(campOf(ctx.caster) === bandeDe(ctx.caster) ? {} : { bloc: campOf(ctx.caster) }), ...(o.conduite === 'lanceur' ? { conducteur: ctx.caster.id } : {}), ...(o.prudent ? { prudent: o.prudent } : {}), ...(o.portage ? { portage: maxEncumbrance(target, cat) } : {}) },
     }, ...(target.activeEffects ?? [])];
     if (o.portage) sortie.push(...(ctx.onBetePossedee?.(target, o, ctx) ?? []));
   },

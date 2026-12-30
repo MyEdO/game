@@ -82,14 +82,14 @@ const CARTE = carteEcrite({
     route('chenal', 'ponton', 'jetee', 'lisiere', { voie: { id: 'maritime' }, modes: ['mer'] }),
     route('sentier', 'camp', 'etang', 'sylve'), route('gue', 'camp', 'etang', 'pres'), route('faubourg', 'camp', 'etang', 'lisiere')],
 });
-const TRAJET = { fromPlaceId: lieuDeTest('camp'), toPlaceId: lieuDeTest('etang'), mode: 'pied', hoursPerDay: 6, km: 200, kmDone: 10, interrupted: false } as const;
+const TRAJET = { fromPlaceId: lieuDeTest('camp'), toPlaceId: lieuDeTest('etang'), mode: 'pied', hoursPerDay: 6, km: 200, kmDone: 10, diseasesAtStart: [], interrupted: false } as const;
 
 interface Voyageur { id: string; talent?: string; niveau?: number; outil?: string; rations?: number; initiative?: number; batelier?: true }
 function voyageur({ id, talent: talentId, niveau = 1, outil, rations = 0, initiative = 30, batelier }: Voyageur, coeur: Coeur): Combatant {
   const cat = catalogue(coeur);
   const items = [...(outil ? [outil] : []), ...Array<string>(rations).fill('ration')].map((t, i) => (
     { ...garanti(itemFromTrappingById(t, idsDeTest, undefined, undefined, cat), t, 'objet de fixture'), uid: `${id}-${i}` }));
-  return combattantDeTest({ id, label: id, kind: 'heros', ...(coeur === '5e' && { progression: coeur }), characteristics: { initiative }, items, skills: batelier ? [{ id: 'ramer', characteristic: 'force', advances: 50 }, { id: 'voile', spec: 'chaland', characteristic: 'agilite', advances: 50 }] : [], talents: talentId ? [{ talentId, times: niveau }] : [] });
+  return combattantDeTest({ id, label: id, camp: 'groupe', ...(coeur === '5e' && { progression: coeur }), characteristics: { initiative }, items, skills: batelier ? [{ id: 'ramer', characteristic: 'force', advances: 50 }, { id: 'voile', spec: 'chaland', characteristic: 'agilite', advances: 50 }] : [], talents: talentId ? [{ talentId, times: niveau }] : [] });
 }
 
 interface Journee { coeur?: Coeur; ou?: { lieu: string } | { route: string }; heures?: number; regles?: Composition['regles']; changer?: (party: Combatant[], cat: ReturnType<typeof catalogue>) => void }
@@ -342,7 +342,7 @@ describe('au tour de campagne', () => {
 describe('les deux Talents livrés, au catalogue livré', () => {
   const cat = catalogueDuProcessus();
   const livre = (talentId: string, outil: string): Combatant => combattantDeTest({
-    id: talentId, label: talentId, kind: 'heros', talents: [{ talentId, times: 2 }],
+    id: talentId, label: talentId, camp: 'groupe', talents: [{ talentId, times: 2 }],
     items: [{ ...garanti(itemFromTrappingById(outil, idsDeTest), outil, 'outil livré'), uid: outil }],
   });
   const terre = (id: string, milieu: string) => ({ id, label: id, milieux: [milieu], provenanceDesMilieux });
@@ -351,7 +351,7 @@ describe('les deux Talents livrés, au catalogue livré', () => {
     places: [lieu('camp', 0, 'bois'), lieu('etang', 10, 'cimes')],
     routes: [route('bois', 'camp', 'etang', 'bois'), route('cimes', 'camp', 'etang', 'cimes'), route('fleuve', 'camp', 'etang', 'cimes', { voie: { id: 'fluvial' } }), route('large', 'camp', 'etang', 'cimes', { voie: { id: 'maritime' } })],
   });
-  const suivants = ['a', 'b', 'c'].map((id) => combattantDeTest({ id, label: id, kind: 'heros' }));
+  const suivants = ['a', 'b', 'c'].map((id) => combattantDeTest({ id, label: id, camp: 'groupe' }));
 
   it.each([['oeil-du-chasseur', 'arc', [3, 0, 0, 0]], ['pecheur', 'canne-a-peche', [0, 0, 3, 3]]] as const)('%s nourrit son porteur et un des siens par niveau, sur ses routes', (talentId, outil, attendus) => {
     const groupe = [livre(talentId, outil), ...suivants];

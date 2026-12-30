@@ -15,7 +15,7 @@ import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { ouvragesALEchoppe, pieceEnVue } from './pieceAuComptoir';
 
 const PLAIES = 'de-plaies-atroces', OR = 240;
-const membre = (id: string, or: number) => withBourseMoney(combattantDeTest({ id, label: id, kind: 'heros', items: [], loadouts: [{ id: 'mains' }] }), fromBrass(or * OR), idsDeTest);
+const membre = (id: string, or: number) => withBourseMoney(combattantDeTest({ id, label: id, camp: 'groupe', items: [], loadouts: [{ id: 'mains' }] }), fromBrass(or * OR), idsDeTest);
 
 function echoppe({ or = 20000, commande = true, archetype = 'armurier' } = {}): Banc {
   const banc = ouvrirLeBanc({ graine: 11, desFixes: false, catalogue: catalogueDuJeu5e({ 'commande-au-comptoir': commande }) });

@@ -160,7 +160,7 @@ beforeEach(() => { avecLesTables({ appliers: { ...tablesDuJeu().appliers, [KIND_
   apples++;
   const automate = g().party[1];
   // Un `purpose` autre que `test` : de même `purpose`, le Test ouvert rejoint la séquence en vol au lieu de s'ouvrir.
-  openSequence(g, s, { title: 'Imbriquée', purpose: 'seaExposure', steps: [
+  openSequence(g, s, { title: fixtureText('Imbriquée'), purpose: 'seaExposure', steps: [
     displayStep({ id: 'i1', kind: KIND_OUVRE_FLOW, actorId: automate.id, label: fixtureText('Imbriquée 1') })!,
     displayStep({ id: 'i2', kind: KIND_INERTE, actorId: automate.id, label: fixtureText('Imbriquée 2') })!,
   ] });
@@ -195,7 +195,7 @@ describe('#1479 — `openSequence` ne rend JAMAIS un préfixe pour une séquence
   it('séquence INTERROMPUE en vol (combat ouvert par l’applier) : rien n’est rendu, la séquence ENTIÈRE est parquée, et reprend UNE fois depuis son curseur', () => {
     let continuations = 0;
     const resolues = openSequence(get, set, {
-      title: 'Sonde', purpose: 'test', steps: sequenceDe(KIND_OUVRE_COMBAT),
+      title: fixtureText('Sonde'), purpose: 'test', steps: sequenceDe(KIND_OUVRE_COMBAT),
     });
     if (resolues) continuations++; // le patron d'appel réel : « j'ai mes lignes, je joue mon dénouement »
     expect(resolues, 'un PRÉFIXE n’est pas une séquence résolue').toBeUndefined();
@@ -217,7 +217,7 @@ describe('#1479 — `openSequence` ne rend JAMAIS un préfixe pour une séquence
 
   it('CONTRÔLE POSITIF — la MÊME séquence, sans interruption, rend bien ses étapes RÉSOLUES', () => {
     const resolues = openSequence(get, set, {
-      title: 'Sonde', purpose: 'test', steps: sequenceDe(KIND_INERTE),
+      title: fixtureText('Sonde'), purpose: 'test', steps: sequenceDe(KIND_INERTE),
     });
     expect(resolues?.map((s) => s.id), 'aucune interruption : l’appelant reçoit ses lignes').toEqual(['s1', 's2']);
     expect(apples).toBe(2);
@@ -228,7 +228,7 @@ describe('#1479 — `openSequence` ne rend JAMAIS un préfixe pour une séquence
 describe('#1595 — un combat DÉJÀ ouvert n’interrompt pas le pilote immédiat', () => {
   it('séquence de plusieurs étapes jouée en combat : toutes appliquées, rien n’est parqué', () => {
     set({ battle: COMBAT });
-    openSequence(get, set, { title: 'Sonde', purpose: 'test', steps: sequenceDe(KIND_INERTE) });
+    openSequence(get, set, { title: fixtureText('Sonde'), purpose: 'test', steps: sequenceDe(KIND_INERTE) });
     expect(apples, 'chaque étape est appliquée une fois').toBe(2);
     expect(get().suspendedCascades, 'aucune étape n’est parquée derrière le combat en cours').toEqual([]);
   });
@@ -243,7 +243,7 @@ describe('#1479 — PARITÉ DE TRACE : le dé posé d’office par le curseur a 
       ligne: { valeur: 50 }, teste: TESTE_DE_TEST,
     })!;
     setCadence('rapide'); // cadence déférée à un automate → aucun siège ne tient l'étape
-    startCascade(get, set, { title: 'Sonde', purpose: 'test', steps: [jet] });
+    startCascade(get, set, { title: fixtureText('Sonde'), purpose: 'test', steps: [jet] });
     const pose = get().pendingCascade!.participants[0];
     expect(pose.result, 'le socle a roulé l’étape À LA POSE du curseur').toBeTruthy();
     const de = pose.result!.roll;
@@ -295,7 +295,7 @@ describe('#4006 — la sortie d’hôte d’un Test de scène reprend la séquen
   function parquerSous(flow: Flow): void {
     flowOuvert = flow;
     const meneur = get().party[0];
-    startCascade(get, set, { title: 'Parquée', purpose: 'affichage', steps: [
+    startCascade(get, set, { title: fixtureText('Parquée'), purpose: 'affichage', steps: [
       displayStep({ id: 'p1', kind: KIND_OUVRE_FLOW, actorId: meneur.id, label: fixtureText('Ouvre') })!,
       displayStep({ id: 'p2', kind: KIND_INERTE, actorId: meneur.id, label: fixtureText('Reste') })!,
     ] });
@@ -420,7 +420,7 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
   /** La séquence du pilote, portée par l'Automate (aucun siège ne la tient : `openSequence` la pilote d'office). */
   function piloter(premierKind: GenreDeCascade): ReturnType<typeof openSequence> {
     const automate = get().party[1];
-    return openSequence(get, set, { title: 'Journée', purpose: 'travelDay', steps: [
+    return openSequence(get, set, { title: fixtureText('Journée'), purpose: 'travelDay', steps: [
       displayStep({ id: 'j1', kind: premierKind, actorId: automate.id, label: fixtureText('Étape 1') })!,
       displayStep({ id: 'j2', kind: KIND_INERTE, actorId: automate.id, label: fixtureText('Étape 2') })!,
     ] });
@@ -457,7 +457,7 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
   it('slot vivant, l’applier ouvre une séquence d’un autre purpose : pile [slot d’entrée, journée], l’ouverte au slot', () => {
     flowOuvert = testDeForce;
     const meneur = get().party[0];
-    startCascade(get, set, { title: 'Vivante', purpose: 'affichage', steps: [displayStep({ id: 'v1', kind: KIND_INERTE, actorId: meneur.id, label: fixtureText('Vivante') })!] });
+    startCascade(get, set, { title: fixtureText('Vivante'), purpose: 'affichage', steps: [displayStep({ id: 'v1', kind: KIND_INERTE, actorId: meneur.id, label: fixtureText('Vivante') })!] });
     expect(piloter(KIND_OUVRE_FLOW), 'rien n’est rendu').toBeUndefined();
     expect(pile(), 'la journée est parquée au-dessus du slot d’entrée').toEqual(['Vivante', 'Journée']);
     expect(get().pendingCascade?.purpose, 'le Test ouvert tient le slot').toBe('test');
@@ -488,7 +488,7 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
 
   it('slot vivant et append : la séquence étendue garde le slot, puis la journée reprend une fois', () => {
     const meneur = get().party[0];
-    startCascade(get, set, { title: 'Vivante', purpose: 'affichage', steps: [displayStep({ id: 'v1', kind: KIND_INERTE, actorId: meneur.id, label: fixtureText('Vivante') })!] });
+    startCascade(get, set, { title: fixtureText('Vivante'), purpose: 'affichage', steps: [displayStep({ id: 'v1', kind: KIND_INERTE, actorId: meneur.id, label: fixtureText('Vivante') })!] });
     expect(piloter(KIND_REVELE), 'le pilote attend').toBeUndefined();
     expect(apples, 'la suite n’est pas jouée par-dessus la révélation').toBe(1);
     expect(pile()).toEqual(['Journée']);
@@ -605,7 +605,7 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
   it('pilote non-jour qui lit son retour (`seaScorbut`) : son dénouement est routé une fois, après la clôture de ce que l’applier a ouvert', () => {
     const automate = get().party[1];
     let continuations = 0;
-    const resolues = openSequence(get, set, { title: 'Scorbut', purpose: 'seaScorbut', steps: [
+    const resolues = openSequence(get, set, { title: fixtureText('Scorbut'), purpose: 'seaScorbut', steps: [
       displayStep({ id: 'm1', kind: KIND_REVELE_A_PART, actorId: automate.id, label: fixtureText('Maladie 1') })!,
       displayStep({ id: 'm2', kind: KIND_INERTE, actorId: automate.id, label: fixtureText('Maladie 2') })!,
     ] });
@@ -633,7 +633,7 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
      *  lance la journée. Rend le retour du pilote et le slot et la pile vus en fin de suite. */
     function sortieDontLaSuitePilote(premierKind: GenreDeCascade) {
       const meneur = get().party[0];
-      startCascade(get, set, { title: 'Parquée', purpose: 'affichage', steps: [
+      startCascade(get, set, { title: fixtureText('Parquée'), purpose: 'affichage', steps: [
         displayStep({ id: 'p1', kind: KIND_INERTE, actorId: meneur.id, label: fixtureText('Jouée') })!,
         displayStep({ id: 'p2', kind: KIND_INERTE, actorId: meneur.id, label: fixtureText('Reste') })!,
       ] });
@@ -642,7 +642,7 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
       expect(slotEtPile(), 'prémisse : slot libre, la séquence parquée attend à son curseur').toEqual({ slot: null, pile: [['Parquée', 1]] });
       let retour: ReturnType<typeof openSequence>;
       let finDeSuite: ReturnType<typeof slotEtPile> | undefined;
-      startCascade(get, set, { title: 'Hôte', purpose: 'seaExposure', steps: [note()] });
+      startCascade(get, set, { title: fixtureText('Hôte'), purpose: 'seaExposure', steps: [note()] });
       passerLEtapeCourante(get, set, () => {
         retour = piloter(premierKind);
         finDeSuite = slotEtPile();
@@ -707,9 +707,9 @@ describe('#4075 — borne : au slot, une séquence hors du prédicat `sequenceDu
   /** La dernière étape : un choix sans défaut (le pilote s'y arrête, `cascade.ts › piloteImmediat`) dont l'applier quitte la scène. */
   const choixQuiQuitte = () => choiceStep({ id: 'q', kind: KIND_QUITTE, actorId: get().party[1].id, label: fixtureText('Quitte'), options: [{ key: 'a', label: fixtureText('A') }] })!;
   const MONTAGES: { cas: string; poser: () => void; reprise: unknown }[] = [
-    { cas: 'séquence sans pilote', reprise: undefined, poser: () => startCascade(get, set, { title: 'Tenue', purpose: 'travelDay', steps: [choixQuiQuitte()] }) },
+    { cas: 'séquence sans pilote', reprise: undefined, poser: () => startCascade(get, set, { title: fixtureText('Tenue'), purpose: 'travelDay', steps: [choixQuiQuitte()] }) },
     { cas: 'pilote sans contexte', reprise: { sansContexte: true }, poser: () => { runCascadeImmediate(get, set, [choixQuiQuitte()]); } },
-    { cas: 'pilote à contexte, en combat', reprise: { arret: 'tenues' }, poser: () => { set({ battle: COMBAT }); openSequence(get, set, { title: 'Tenue', purpose: 'travelDay', steps: [choixQuiQuitte()] }); } },
+    { cas: 'pilote à contexte, en combat', reprise: { arret: 'tenues' }, poser: () => { set({ battle: COMBAT }); openSequence(get, set, { title: fixtureText('Tenue'), purpose: 'travelDay', steps: [choixQuiQuitte()] }); } },
   ];
   for (const [geste, jouer] of [['Suivant', advanceCascade], ['Tout résoudre', resolveRemainingCascade]] as const) for (const { cas, poser, reprise } of MONTAGES) {
     it(`${cas}, par « ${geste} » : la séquence finie est rendue à l’appelant, la pile est vide`, () => {
@@ -730,9 +730,9 @@ describe('#4075 — borne : une révélation émise sous une séquence au slot h
   /** La dernière étape : un choix sans défaut (le pilote s'y arrête, `cascade.ts › piloteImmediat`) dont l'applier émet une révélation. */
   const choixQuiRevele = () => choiceStep({ id: 'q', kind: KIND_REVELE, actorId: get().party[1].id, label: fixtureText('Révèle'), options: [{ key: 'a', label: fixtureText('A') }] })!;
   const MONTAGES: { cas: string; poser: () => void; reprise: unknown }[] = [
-    { cas: 'séquence sans pilote', reprise: undefined, poser: () => startCascade(get, set, { title: 'Tenue', purpose: 'travelDay', steps: [choixQuiRevele()] }) },
+    { cas: 'séquence sans pilote', reprise: undefined, poser: () => startCascade(get, set, { title: fixtureText('Tenue'), purpose: 'travelDay', steps: [choixQuiRevele()] }) },
     { cas: 'pilote sans contexte', reprise: { sansContexte: true }, poser: () => { runCascadeImmediate(get, set, [choixQuiRevele()]); } },
-    { cas: 'pilote à contexte, en combat', reprise: { arret: 'tenues' }, poser: () => { set({ battle: COMBAT }); openSequence(get, set, { title: 'Tenue', purpose: 'travelDay', steps: [choixQuiRevele()] }); } },
+    { cas: 'pilote à contexte, en combat', reprise: { arret: 'tenues' }, poser: () => { set({ battle: COMBAT }); openSequence(get, set, { title: fixtureText('Tenue'), purpose: 'travelDay', steps: [choixQuiRevele()] }); } },
   ];
   for (const { cas, poser, reprise } of MONTAGES) {
     it(`${cas}, par « Suivant » : la révélation rejoint la séquence, elle n’ouvre pas la sienne`, () => {
@@ -748,7 +748,7 @@ describe('#4075 — borne : une révélation émise sous une séquence au slot h
     });
   }
   it('pilote à contexte, hors combat, par « Suivant » : la révélation ouvre la sienne, la séquence attend en pile, finie', () => {
-    openSequence(get, set, { title: 'Tenue', purpose: 'travelDay', steps: [choixQuiRevele()] });
+    openSequence(get, set, { title: fixtureText('Tenue'), purpose: 'travelDay', steps: [choixQuiRevele()] });
     expect(get().pendingCascade?.piloteImmediat, 'prémisse : le choix tient le slot, sous son pilote à contexte').toEqual({ arret: 'tenues' });
     get().jetRegler('cascade', 'choix', 'a', 'q');
     advanceCascade(get, set);
@@ -766,7 +766,7 @@ describe('#3981 — la clôture d’un Test de scène hors combat rend le slot �
 
   it('une séquence [hôte test, note] arrive à `note` après `jetValider(\'test\')`', () => {
     runFlow(get, set, testDeForce);
-    startCascade(get, set, { title: 'Suite', purpose: 'test', steps: [note()] });
+    startCascade(get, set, { title: fixtureText('Suite'), purpose: 'test', steps: [note()] });
     expect(get().pendingCascade?.participants.map((s) => nom(s)), 'prémisse : la séquence porte le Test puis la note').toEqual(['test', 'note']);
     get().jetLancer('cascade', idDuTest(get()));
     get().jetValider('cascade');
@@ -777,7 +777,7 @@ describe('#3981 — la clôture d’un Test de scène hors combat rend le slot �
   });
 
   it('une cascade « Autre » suspendue par `openSkillTest` revient au slot après la clôture du Test', () => {
-    startCascade(get, set, { title: 'Autre', purpose: 'affichage', steps: [note()] });
+    startCascade(get, set, { title: fixtureText('Autre'), purpose: 'affichage', steps: [note()] });
     runFlow(get, set, testDeForce);
     expect(get().suspendedCascades.map((c) => c.title), 'prémisse : « Autre » est suspendue sous le Test').toEqual(['Autre']);
     get().jetLancer('cascade', idDuTest(get()));
@@ -796,7 +796,7 @@ describe('#3981 — la clôture d’un Test de scène hors combat rend le slot �
   it('la branche du Test se joue AVANT l’étape suivante, même jouée d’office', () => {
     runFlow(get, set, { ...testDeForce, reussite: posee('x'), echec: posee('x') });
     const jet = monoStep({ id: 'jet-auto', kind: KIND_VOIT_LES_FLAGS, actor: get().party[1], label: fixtureText('Jet auto'), difficulty: 'intermediaire', stake: voyageStakeRef('equipage-progression'), ligne: { valeur: 50 }, teste: TESTE_DE_TEST })!;
-    startCascade(get, set, { title: 'Suite', purpose: 'test', steps: [jet] });
+    startCascade(get, set, { title: fixtureText('Suite'), purpose: 'test', steps: [jet] });
     get().jetLancer('cascade', idDuTest(get()));
     get().jetValider('cascade');
     expect(flagsVus, 'le jet d’office s’applique une fois, sur l’état que la branche a produit').toEqual([{ x: true }]);
@@ -806,7 +806,7 @@ describe('#3981 — la clôture d’un Test de scène hors combat rend le slot �
   it('un Test ouvert par la branche est la suite IMMÉDIATE de l’hôte, et se valide à son tour', () => {
     const testB: Flow = { ...testDeForce, reussite: posee('B'), echec: posee('B') };
     runFlow(get, set, { ...testDeForce, reussite: testB, echec: testB });
-    startCascade(get, set, { title: 'Suite', purpose: 'test', steps: [note()] });
+    startCascade(get, set, { title: fixtureText('Suite'), purpose: 'test', steps: [note()] });
     get().jetLancer('cascade', idDuTest(get()));
     get().jetValider('cascade');
     const slot = get().pendingCascade!;
@@ -840,7 +840,7 @@ describe('#3981 — la clôture d’un Test de scène hors combat rend le slot �
 
   it('#4429 — aucun état publié ne pose le curseur sur un Test orphelin : sortie d’hôte suivie d’étapes (#1852 cond. 3)', () => {
     runFlow(get, set, testDeForce);
-    startCascade(get, set, { title: 'Suite', purpose: 'test', steps: [note()] });
+    startCascade(get, set, { title: fixtureText('Suite'), purpose: 'test', steps: [note()] });
     get().jetLancer('cascade', idDuTest(get()));
     expect(orphelinsPublies(banc.subscribe, () => get().jetValider('cascade')), 'le slot se vide et le Test se valide dans le MÊME état').toEqual([]);
     expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.id, 'prémisse : la sortie a mené à la note').toBe('note');
@@ -849,7 +849,7 @@ describe('#3981 — la clôture d’un Test de scène hors combat rend le slot �
   /** Le Test appendu hors du curseur n'a pas la main (#6586) : ses verbes sont refusés et l'étape au curseur n'est pas
    *  appliquée à sa place ; elle jouée, l'hôte prend le curseur et sa branche se joue. */
   const hoteHorsDuCurseur = (auCurseur: BuiltCascadeStep) => {
-    startCascade(get, set, { title: 'Avant', purpose: 'test', steps: [auCurseur] });
+    startCascade(get, set, { title: fixtureText('Avant'), purpose: 'test', steps: [auCurseur] });
     runFlow(get, set, { ...testDeForce, reussite: posee('x'), echec: posee('x') });
     expect(get().pendingCascade?.participants.map((s) => nom(s)), 'prémisse : le Test est appendu derrière le curseur').toEqual([auCurseur.id, 'test']);
     const sequence = get().pendingCascade!.participants.map((s) => s.id);
@@ -872,14 +872,14 @@ describe('#3981 — la clôture d’un Test de scène hors combat rend le slot �
   ));
 
   it('une sortie imbriquée qui dénoue sa séquence ne reprend pas la pile : la sortie externe la reprend après sa suite', () => {
-    startCascade(get, set, { title: 'Autre', purpose: 'affichage', steps: [note()] });
+    startCascade(get, set, { title: fixtureText('Autre'), purpose: 'affichage', steps: [note()] });
     suspendActiveCascade(get, set);
     const pendantLaSuite: string[][] = [];
-    startCascade(get, set, { title: 'Hôte', purpose: 'affichage', steps: [note()] });
+    startCascade(get, set, { title: fixtureText('Hôte'), purpose: 'affichage', steps: [note()] });
     passerLEtapeCourante(get, set, () => {
       runFlow(get, set, testDeForce);
       const jet = monoStep({ id: 'jet-auto', kind: KIND_VOIT_LES_FLAGS, actor: get().party[1], label: fixtureText('Jet auto'), difficulty: 'intermediaire', stake: voyageStakeRef('equipage-progression'), ligne: { valeur: 50 }, teste: TESTE_DE_TEST })!;
-      startCascade(get, set, { title: 'Interne', purpose: 'test', steps: [jet] });
+      startCascade(get, set, { title: fixtureText('Interne'), purpose: 'test', steps: [jet] });
       get().jetLancer('cascade', idDuTest(get()));
       get().jetValider('cascade');
       expect(flagsVus, 'prémisse : la séquence interne est allée au bout').toHaveLength(1);
@@ -905,8 +905,8 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const [E, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const [E, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
     autres.forEach((e) => (e.dead = true));
     E.spells = [sort];
     H.pos = { x: 10, y: 10 }; E.pos = { x: 14, y: 10 };
@@ -1071,8 +1071,8 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const [E, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const [E, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
     autres.forEach((e) => (e.dead = true));
     H.pos = { x: 10, y: 10 }; E.pos = { x: 11, y: 10 };
     H.wounds = blessuresDeBase(40, 40, H); E.wounds = blessuresDeBase(40, 40, E);
@@ -1246,7 +1246,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
 
     it('attaque annulée avant le jet : l’hôte est validé, l’étape qui le suit reste au curseur', () => {
       const { heros, ennemi } = duel();
-      openAttackCascade(banc.getState, banc.setState, { attackerId: heros.id, targetId: ennemi.id, location: null, result: null }, 'Attaque', 'action/attaquer');
+      openAttackCascade(banc.getState, banc.setState, { attackerId: heros.id, targetId: ennemi.id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
       suiteDejaAppendue(heros);
       banc.getState().jetAnnuler('cascade');
       expect(attaqueEnCours(banc.getState())).toBeNull();
@@ -1257,7 +1257,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
       const { heros, ennemi } = duel();
       const chargeUndo = { pos: { [heros.id]: { x: 6, y: 10 } }, facing: {}, movedPreAction: false, movementUsed: 0, advGained: 1, gainedAdvBefore: false, chargedBefore: false, avecAvantageBefore: false, visee: undefined };
       poserLElan(heros, 1);
-      openAttackCascade(banc.getState, banc.setState, { attackerId: heros.id, targetId: ennemi.id, location: null, result: null, fromCharge: true, chargeUndo }, 'Charge', 'action/attaquer');
+      openAttackCascade(banc.getState, banc.setState, { attackerId: heros.id, targetId: ennemi.id, location: null, result: null, fromCharge: true, chargeUndo }, fixtureText('Charge'), 'action/attaquer');
       suiteDejaAppendue(heros);
       banc.getState().jetAnnuler('cascade');
       expect(attaqueEnCours(banc.getState())).toBeNull();
@@ -1273,7 +1273,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
       const H = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 3 });
       H.fortune = 0; H.pos = { x: 0, y: 0 };
       const E: Combatant = JSON.parse(JSON.stringify(H));
-      E.id = 'ennemi-tir'; E.label = 'Gobelin'; E.kind = 'ennemi';
+      E.id = 'ennemi-tir'; E.label = 'Gobelin'; E.camp = 'ennemis';
       E.pos = defendu ? { x: 1, y: 0 } : { x: 3, y: 0 };
       E.wounds = blessuresDeBase(99, 99, E);
       if (suspendu) E.traits = [{ id: 'demoniaque', value: 8 }] as never;

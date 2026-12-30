@@ -50,7 +50,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CATALOGUE }); });
 
 const hero = (id: string): Combatant =>
   combattantDeTest({
-    id, label: `Héros ${id}`, kind: 'heros',
+    id, label: `Héros ${id}`, camp: 'groupe',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 40, sociabilite: 40 },
     skills: [], conditions: [], talents: [], fortune: 2, resilience: 3,
   });
@@ -102,7 +102,7 @@ describe('#1262 — monoStep : un porteur, un jet, une cible', () => {
     const step = monoStep({
       id: 'h', kind: cleDeFixture('k'), label: fixtureText('L'), actor: hero('H1'), difficulty: 'intermediaire', stake: ENJEU,
       ligne: { test: { characteristic: 'force-mentale' } },
-      reveal: { kind: 'effet', title: 'Ce qui vient d’arriver', lines: [entreeDeNarration(fixtureText('a'))] },
+      reveal: { kind: 'effet', title: fixtureText('Ce qui vient d’arriver'), lines: [entreeDeNarration(fixtureText('a'))] },
     }, CATALOGUE)!;
     expect(step.reveal!.title).toBe('Ce qui vient d’arriver');
   });
@@ -120,7 +120,7 @@ describe('#1262 — tableStep : une table se pose dé à lancer', () => {
   ])('#4120 — la porte donne la table au monde (siège MJ $gmSeat)', ({ gmSeat, sieges }) => {
     const { getState: get, setState: set } = banc;
     set({ net: { ...get().net, mode: 'hote', gmSeat } });
-    openSequence(get, set, { title: 'Météo', purpose: 'test', steps: [tableStep(tableDuMonde)!] });
+    openSequence(get, set, { title: fixtureText('Météo'), purpose: 'test', steps: [tableStep(tableDuMonde)!] });
     const owner = modalOwnerOf(get());
     expect(owner).toBe(WORLD_STEP_OWNER);
     expect([0, 1].map((seat) => seatOwns(get(), seat, owner ?? undefined))).toEqual(sieges);
@@ -130,7 +130,7 @@ describe('#1262 — tableStep : une table se pose dé à lancer', () => {
     const { getState: get, setState: set } = banc;
     const { id } = tableDuMonde;
     const tirer = vi.spyOn(battleRng(), 'int');
-    openSequence(get, set, { title: 'Météo', purpose: 'test', steps: [tableStep(tableDuMonde)!] });
+    openSequence(get, set, { title: fixtureText('Météo'), purpose: 'test', steps: [tableStep(tableDuMonde)!] });
     expect(fermeturesDuFlux(get(), 'cascadeTirage', id).lancer).toBeNull();
     expect(tirer).not.toHaveBeenCalled();
     get().jetLancer('cascadeTirage', id);
@@ -161,7 +161,7 @@ describe('#1262 — tableStep : une table se pose dé à lancer', () => {
   });
 
   it('le dé tombé, l’ENJEU descend à la LIGNE tirée (jamais au seul `kind`)', () => {
-    openSequence(banc.getState, banc.setState, { title: 'Tirage', purpose: 'test', steps: [tableStep({
+    openSequence(banc.getState, banc.setState, { title: fixtureText('Tirage'), purpose: 'test', steps: [tableStep({
       id: 'fait', kind: 'mutation', label: fixtureText('Tirage'), actorId: 'H1', table: { tableId: TABLE }, stake: { key: { dataset: 'combat', kind: 'mutation' } },
     })!] });
     banc.getState().jetImposerLeResultat('cascadeTirage', 60, 'fait');
@@ -209,7 +209,7 @@ describe('#1262 — la MARQUE mure la porte', () => {
 
   it('`openSequence` ouvre la séquence d’une étape MINTÉE', () => {
     const step = monoStep({ id: 'm', kind: cleDeFixture('k'), label: fixtureText('L'), actor: hero('H1'), difficulty: 'intermediaire', stake: ENJEU, ligne: { test: { characteristic: 'force-mentale' } } }, CATALOGUE)!;
-    openSequence(banc.getState, banc.setState, { title: 'Titre', purpose: 'test', steps: [step] });
+    openSequence(banc.getState, banc.setState, { title: fixtureText('Titre'), purpose: 'test', steps: [step] });
     expect(banc.getState().pendingCascade!.title).toBe('Titre');
     expect(etapes()).toHaveLength(1);
   });

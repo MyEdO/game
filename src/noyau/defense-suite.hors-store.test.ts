@@ -21,6 +21,7 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -32,8 +33,8 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  */
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const sword: Weapon = { name: 'Épée', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, uid: 'sw', qualities: [] } as unknown as Weapon;
-const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, kind, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
+const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }): Combatant =>
+  (blessuresSurLeProfil({ id, name: id, label: id, camp, characteristics: { ...chars }, conditions: [], engagedWith: [], skills: [], talents: [],
      weapons: [sword], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(200),
      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4 }) as unknown as Combatant);
 
@@ -41,10 +42,10 @@ const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number })
  *  `gmSeat` pose un siège MJ, donc un attaquant PILOTÉ (chemin `openSurfacedDefense`). */
 function setup(acted: boolean, heros = 1, gmSeat?: number) {
   seedBattleRng(7);
-  const enemy = blessuresSurLeProfil({ ...mk('e', 'ennemi', { x: 1, y: 0 }), size: 'enorme' as const }); // Taille SUPÉRIEURE : l'Attaque caudale met à Terre (LDB 85 l.47), et le coup BALAIE
+  const enemy = blessuresSurLeProfil({ ...mk('e', 'ennemis', { x: 1, y: 0 }), size: 'enorme' as const }); // Taille SUPÉRIEURE : l'Attaque caudale met à Terre (LDB 85 l.47), et le coup BALAIE
   enemy.characteristics['capacite-de-combat'] = 95;
   const herosList = Array.from({ length: heros }, (_, i) => {
-    const h = mk(i === 0 ? 'h' : `h${i + 1}`, 'heros', { x: i === 0 ? 0 : 1, y: i === 0 ? 0 : i });
+    const h = mk(i === 0 ? 'h' : `h${i + 1}`, 'groupe', { x: i === 0 ? 0 : 1, y: i === 0 ? 0 : i });
     h.characteristics['capacite-de-combat'] = 5; h.characteristics.agilite = 5; // la défense échoue
     return h;
   });
@@ -140,7 +141,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
   it('K1 attaque PILOTÉE : l’attaque figée, sans défense au résultat', () => {
     const { enemy, hero } = setup(false, 1, 0);
     const g = banc.getState;
-    openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, fixtureText('Attaque'), 'action/attaquer');
     lancerLAttaque(g());
     g().jetValider('cascade');
     const suite = suiteDeLaFenetre();
@@ -201,7 +202,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
     expect(JSON.parse(JSON.stringify(machine))).toEqual(machine);
     const { enemy: e2, hero } = setup(false, 1, 0);
     const g = banc.getState;
-    openAttackCascade(g, banc.setState, { attackerId: e2.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(g, banc.setState, { attackerId: e2.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, fixtureText('Attaque'), 'action/attaquer');
     lancerLAttaque(g());
     g().jetValider('cascade');
     const pilotee = suiteDeLaFenetre();
@@ -254,7 +255,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
   it('K6 pilotée : l’attaque est rendue au chemin d’application unique', () => {
     const { enemy, hero } = setup(false, 1, 0);
     const g = banc.getState;
-    openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, fixtureText('Attaque'), 'action/attaquer');
     lancerLAttaque(g());
     g().jetValider('cascade');
     jouerLaDefense(g);
@@ -267,7 +268,7 @@ describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouvertu
   it('K6 pilotée dont l’attaquant a quitté le combat : la fenêtre se ferme sans appliquer', () => {
     const { enemy, hero } = setup(false, 1, 0);
     const g = banc.getState;
-    openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, fixtureText('Attaque'), 'action/attaquer');
     lancerLAttaque(g());
     g().jetValider('cascade');
     g().jetLancer('cascade', idDeLaDefense(g()));
@@ -341,10 +342,10 @@ describe('Héros qui balaie sur une gratuite : l’Action d’origine au bout de
   const toucheDuHeros = (cleave: boolean): AttackResult => ({ ...toucheQuiBalaie(), cleave, damage: 1, woundsLost: 1 } as unknown as AttackResult);
   function setupHeros() {
     seedBattleRng(7);
-    const h = mk('h', 'heros', { x: 1, y: 1 });
+    const h = mk('h', 'groupe', { x: 1, y: 1 });
     (h as unknown as { psychState: unknown[] }).psychState = [{ type: 'frenesie' }];
-    const e1 = mk('e1', 'ennemi', { x: 2, y: 1 });
-    const e2 = mk('e2', 'ennemi', { x: 1, y: 2 });
+    const e1 = mk('e1', 'ennemis', { x: 2, y: 1 });
+    const e2 = mk('e2', 'ennemis', { x: 1, y: 2 });
     const combatants = [h, e1, e2];
     const battle = { combatants, order: combatants.map((c) => c.id), baseOrder: combatants.map((c) => c.id),
       turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),

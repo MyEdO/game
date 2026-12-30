@@ -11,7 +11,7 @@ import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import { sourceDeLaGraine } from '../rollSeam';
 import { lieuxVisables } from '../fenetreDAttaque';
-import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
+import { combattantDeTest, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
 
 const SERPENTINE = 'espece-serpentine-de-fixture' as Id<'planDeBestiaire'>;
 const JOUABLE = 'espece-jouable-de-fixture';
@@ -50,6 +50,6 @@ describe('la table de Localisation de l’espèce (#5414)', () => {
     ['tentacules', ['tete', 'corps', 'brasD']],
     ['apode', ['tete', 'corps', 'brasD', 'brasG']],
   ] as const)('un coup ne vise sur %s que les Localisations de sa table (#6450)', (bodyShape, lieux) => {
-    expect(lieuxVisables({ ...combattantDeTest({ id: 'cible', label: 'Cible', kind: 'ennemi' }), bodyShape }, cat).map((l) => l.location)).toEqual(lieux);
+    expect(lieuxVisables({ ...combattantDeTest({ id: 'cible', label: 'Cible', porteurDeFiche: FICHE_DE_TEST }), bodyShape }, cat).map((l) => l.location)).toEqual(lieux);
   });
 });

@@ -53,7 +53,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { avecLaPosition } from './compagnies';
 import type { CampaignVessel } from './etat';
 import { planDeDescente, planEnMer } from './aubeDeVoyage.testkit';
-import { buildRiverDayCascade, continueRiverDayAfterCascade } from './riverVoyageFlow';
+import { buildRiverDayCascade, continueRiverDayAfterCascade, reparationDeCommande } from './riverVoyageFlow';
 import { aCoule } from './voyageEnMer/coque';
 import { buildVoyageCrewStep } from './voyageEnMer/equipage';
 import { combattreEnMer } from './voyageEnMer/abordage';
@@ -101,9 +101,9 @@ const scene = (vehicleId: string): Scene => ({
   ],
   dialogues: [], triggers: [], flags: {},
   encounters: [{ id: 'enc', members: [
-    { entityId: { id: 'coque-ennemie' }, side: 'ennemi' },
-    { entityId: { id: 'corsaire' }, side: 'ennemi' },
-    { entityId: { id: 'coque-campagne' }, side: 'allie', navireDeCampagne: true },
+    { entityId: { id: 'coque-ennemie' }, camp: 'ennemis' },
+    { entityId: { id: 'corsaire' }, camp: 'ennemis' },
+    { entityId: { id: 'coque-campagne' }, camp: 'groupe', navireDeCampagne: true },
   ] }],
 } as unknown as Scene);
 
@@ -263,10 +263,11 @@ describe('la forteresse sombre avec sa bête (TOS 24 l.19)', () => {
 describe('un bateau halé descend le fleuve sans code propre (MSRC 07 l.11-17, l.38)', () => {
   const journee = () => {
     set({ travelPlan: garanti(planDeDescente(get, FLEUVE.id, lieuDeTest('A'), lieuDeTest('B'), FLEUVE, CHALAND as never), FLEUVE.id, 'descente') });
+    const reparable = !!reparationDeCommande(get);
     const { steps } = buildRiverDayCascade(get, set, FLEUVE);
     const { baseKm, forceDrift, sansReparateur } = get().travelPlan!.river!.day!;
     const navigation = steps.find((s) => s.kind === 'fleuveNavigation')?.teste?.skill?.id;
-    const reparation = !!sansReparateur || steps.some((s) => s.kind === 'fleuveReparationDeCommande');
+    const reparation = !!sansReparateur || reparable;
     continueRiverDayAfterCascade(get, set);
     return { m: baseKm / baseHoursPerDay(get().worldMap!), forceDrift, navigation, reparation };
   };
@@ -306,7 +307,7 @@ describe('la bête en bataille (TOS 24 l.9-31)', () => {
       campagne, { ...ennemie, vehicule: { id: NEF }, facing: 'S', crewIds: ['corsaire', 'leviathan'], ...adverse }, corsaire,
       { id: 'leviathan', kind: 'personnage', creature: { id: 'jeune-drake-infernal' }, pos: ennemie.pos, station: { id: 'attelage' }, ...(adverse.pos ? { pos: adverse.pos } : {}) },
     ];
-    get().lancerLaScene({ ...s, ...corps, entities, encounters: [{ ...s.encounters![0], members: [{ entityId: { id: 'leviathan' }, side: 'ennemi' }, ...s.encounters![0].members!] }] });
+    get().lancerLaScene({ ...s, ...corps, entities, encounters: [{ ...s.encounters![0], members: [{ entityId: { id: 'leviathan' }, camp: 'ennemis' }, ...s.encounters![0].members!] }] });
     set({ possessions: [], vessel: null });
   };
   const blesser = (c: Combatant, reste = 0) => { c.wounds = { ...c.wounds, current: reste }; if (reste <= 0) c.dead = true; };
@@ -386,7 +387,7 @@ describe('la bête en bataille (TOS 24 l.9-31)', () => {
     const tireur = en('corsaire'), weapon = garanti(tireur.weapons[0], tireur.id, 'arme');
     const jet = { label: 'CC', base: 60, modifier: 0, target: 60, roll: 43, success: verdictFixe(true), sl: drFixe(2), difficulty: 'intermediaire' as const };
     const coup = { mode: 'melee' as const, weapon, res: toucheAuJetPose(tireur, c, weapon, jet, 2, { deFace: false }, false) };
-    subirLesCritiques(banc, { coqueId: c.id, auteurId: tireur.id, file: ['aTirer'], coup: { ctx: { attackerId: tireur.id, attackerKind: tireur.kind, weapon: dataLabel(weapon.label), coup }, lieu: 'corps', origine: 'coup-critique' } }, { localisation: 5 });
+    subirLesCritiques(banc, { coqueId: c.id, auteurId: tireur.id, file: ['aTirer'], coup: { ctx: { attackerId: tireur.id, attackerKind: tireur.camp, weapon: dataLabel(weapon.label), coup }, lieu: 'corps', origine: 'coup-critique' } }, { localisation: 5 });
     draineCascade(get);
     expect(get().battle!.log.flatMap(({ entree }) => (entree.sorte === 'critiqueDeNavire' && 'marin' in entree.critique ? [entree.critique.marin] : []))).toEqual([get().party[0].label]);
     expect(en('b1').wounds.current).toBe(en('b1').wounds.max);
@@ -503,7 +504,7 @@ describe('la bête en bataille (TOS 24 l.9-31)', () => {
     checkBattleOver(get, set);
     const surLePont = get().battle!.combatants;
     expect([surLePont.map((c) => c.id).includes('b1'), surLePont.filter((c) => c.conditions.some((e) => e.id === 'betes-perdues')), get().possessions.map((p) => laBeteEnJeu(get(), garanti(p.nature === 'bete' ? p : null, p.uid, 'bête')).station)]).toEqual([false, [], ['attelage']]);
-    for (const c of surLePont) if (c.kind === 'ennemi') blesser(c);
+    for (const c of surLePont) if (c.camp === 'ennemis') blesser(c);
     checkBattleOver(get, set);
     set({ battle: null, travelPlan: null });
     get().entrerDansLaScene(scene(NEF));
@@ -573,7 +574,7 @@ describe('la bête en bataille (TOS 24 l.9-31)', () => {
     armer(NEF, [jeune()]);
     get().ensemencerLeTirage(7);
     combattre();
-    for (const c of get().battle!.combatants) if (c.kind === 'heros') c.aiControlled = true;
+    for (const c of get().battle!.combatants) if (c.camp === 'groupe') c.aiControlled = true;
     const tours = new Set<string>();
     for (let i = 0; i < 4000 && get().battle && !get().battle!.over; i++) {
       if (get().pendingRoundStart) get().fenetreValider('debutDuRound');

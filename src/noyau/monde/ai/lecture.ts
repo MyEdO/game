@@ -34,7 +34,7 @@ import type { PoseDeZone } from '../zones';
 import { determinationDe, reserveALIA } from '../../../engine/talentEffects';
 import type { Tour, Situation, Arsenal, Marche } from './etapes';
 import { targetThreat, degatsDeLaFrappe, type ContexteDeLaFrappe, cleCase, routeAvecFranchissements, autourDesPortes, autourDesZones } from './frappe';
-import type { EnemyAction, DecisionDeLIA, CauseDeLaDecision, CastableSpell, Approche } from './contrat';
+import type { GesteDArete, EnemyAction, DecisionDeLIA, CauseDeLaDecision, CastableSpell, Approche } from './contrat';
 import { tracerLeClassement } from './candidats';
 
 /** Le Flow d'un geste offert tel que le subit une cible du Sort qui l'offre : ses feuilles `ciblesDuSort` la visent, ses Tests
@@ -230,6 +230,13 @@ const grimpable = (ia: Tour, f: Franchissement): boolean => {
   if (f.geste !== 'escalade' || hasAutoClimb(ia.enemy.traits, ia.input.catalogue)) return f.mouvement <= ia.input.movement;
   return !ia.input.sansAction || (!f.parAction && ia.input.movement > 0);
 };
+/** Les gestes d'arête (`franchissementsDeLaScene`) et les sauts ouverts que son Tour lui laisse depuis sa case. */
+export const gestesDArete = (ia: Marche): { action: GesteDArete; arrivee: Pt; mouvement: number }[] => [
+  ...franchissementsDeLaScene(ia.scene, ia.input.catalogue, ia.input.echelleDeMarche).filter((f) => cleCase(f.de) === ia.hereKey && grimpable(ia, f))
+    .map(({ vers, geste, arrivee, mouvement }) => ({ action: { kind: 'franchir' as const, vers, geste }, arrivee, mouvement })),
+  ...(ia.movement > 0 ? ia.input.sauts ?? [] : []).filter(({ de, arrivee }) => cleCase(de) === ia.hereKey && ia.input.sautOuvert?.(arrivee))
+    .map(({ arrivee, cases }) => ({ action: { kind: 'saut' as const, arrivee }, arrivee, mouvement: cases })),
+];
 /** Les pas d'approche de `target` depuis sa case, sa route restante mesurée par son approche : chaque case atteignable qui vaut
  *  son pas (`approcheUtile`), chaque porte magique, d'où il va au contact si son Mouvement y suffit, et chaque geste d'arête (`franchissementsDeLaScene`) qui la raccourcit, Mouvement couvert, et
  *  chaque saut ouvert qui la raccourcit plus que toute case où il marche. Un combattant de mêlée ne retient jamais une case
@@ -256,17 +263,12 @@ export const pasVers = (ia: Marche, target: Combatant, { vers: mesure, contourne
       ...(contact ? { arrivee: contact, reste: 0, mouvement: mouvement + reste } : { arrivee, reste, mouvement }),
     });
   }
-  for (const f of franchissementsDeLaScene(ia.scene, ia.input.catalogue, ia.input.echelleDeMarche)) {
-    if (tileKey(f.de.x, f.de.y, f.de.z ?? 0) !== ia.hereKey || !grimpable(ia, f)) continue;
-    const reste = mesure(tileKey(f.arrivee.x, f.arrivee.y, f.arrivee.z ?? 0));
-    if (reste === undefined || (ici !== undefined && reste >= ici)) continue;
-    pas.push({ action: { kind: 'franchir', vers: f.vers, geste: f.geste, thenTargetId: target.id }, arrivee: f.arrivee, reste, mouvement: f.mouvement });
-  }
-  const ouverts = ia.movement > 0 ? (ia.input.sauts ?? []).filter(({ de, arrivee }) => tileKey(de.x, de.y, de.z ?? 0) === ia.hereKey && ia.input.sautOuvert?.(arrivee)) : [];
-  const auMieux = ouverts.length ? Math.min(...[...ia.reach.keys()].map((k) => mesure(k) ?? Infinity)) : 0;
-  for (const { arrivee, cases } of ouverts) {
-    const reste = mesure(tileKey(arrivee.x, arrivee.y, arrivee.z ?? 0));
-    if (reste !== undefined && reste < auMieux) pas.push({ action: { kind: 'saut', arrivee, thenTargetId: target.id }, arrivee, reste, mouvement: cases });
+  const gestes = gestesDArete(ia);
+  const auMieux = gestes.some(({ action }) => action.kind === 'saut') ? Math.min(...[...ia.reach.keys()].map((k) => mesure(k) ?? Infinity)) : 0;
+  for (const { action, arrivee, mouvement } of gestes) {
+    const reste = mesure(cleCase(arrivee));
+    if (reste === undefined || (action.kind === 'saut' ? reste >= auMieux : ici !== undefined && reste >= ici)) continue;
+    pas.push({ action: { ...action, thenTargetId: target.id }, arrivee, reste, mouvement });
   }
   return pas;
 };

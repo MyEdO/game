@@ -79,6 +79,8 @@ export const aUnSortOffensif = (spells: readonly Pick<CastableSpell, 'data' | 's
 export function gardeSaDistance(c: Pick<Combatant, 'weapons'>, spells: readonly Pick<CastableSpell, 'data' | 'supportUid'>[], banRanged = false, cat?: Catalogue): boolean {
   return aUnSortOffensif(spells, cat) || (!banRanged && c.weapons.some((w) => w.type === 'distance'));
 }
+/** Un geste d'arête du joueur ou un saut, sans l'adversaire qu'il rapproche. */
+export type GesteDArete = Omit<Extract<EnemyAction, { kind: 'franchir' }>, 'thenTargetId'> | Omit<Extract<EnemyAction, { kind: 'saut' }>, 'thenTargetId'>;
 export type EnemyAction =
   | { kind: 'incantation'; targetId: string; spell: string; supportUid?: string } // incantation offensive sur la cible
   | { kind: 'incantationDeZone'; spell: string; supportUid?: string; center: PoseDeZone['centre'] } // sort de ZONE (ZdE) auto-posé sur un point couvrant ≥2 héros
@@ -113,7 +115,7 @@ export interface EnemyTurnInput {
   enemy: Combatant;
   /** Héros encore en action (vivants), tous avec `pos`. */
   heroes: Combatant[];
-  /** Combattants en action de tout `kind` que vise une Cible à pulsion d'attaque de l'ennemi (`ciblesDePulsion`,
+  /** Combattants en action de tout camp que vise une Cible à pulsion d'attaque de l'ennemi (`ciblesDePulsion`,
    *  `engine/psychology.ts`) : ils rejoignent ses viviers de cible. ABSENT = aucun. #3045 */
   ciblesDePulsion?: Combatant[];
   /** Un État de l'acteur, ou de la monture qui partage son tour, lui impose de fuir (`doitFuir`). LDB 16 l.52 ; AA 09 l.63 */

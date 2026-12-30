@@ -45,7 +45,7 @@ const BATAILLE = {
   hazards: ALEAS_DE_FIXTURE,
 };
 
-/** Pose, pour chaque test du fichier ou du bloc, la table des sites de fixture, gardes comprises si `gardes`, la rangée
+/** Pose, pour les tests du fichier ou du bloc, la table des sites de fixture, gardes comprises si `gardes`, la rangée
  *  profanée sans défense, la rangée ensevelie gardée par la défense, la fouille sans Test d'un jour, et la bibliothèque des
  *  factions de fixture, de la bataille de masse de fixture, et chaque liste du livre `livre` après les entrées vivantes de
  *  son document, ses documents enfin passés à `changer`. MyEdO/game#7014 ; MyEdO/game#7015 ; MyEdO/game#7022 ;

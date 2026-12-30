@@ -49,7 +49,7 @@ import {
   ecartDesCorps,
   footprintChebyshev,
 } from './footprint';
-import { coteDuPied, espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
+import { coteDuPied, coteDuSol, espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
 import { ancreDePart, casesCouvrent, partsOpaquesA, voilesDe, type PartDeZone } from './zones';
 import { pointDeCase, type Pt } from './path';
 import { METRES_PER_LEVEL, RAYON_DE_L_OEIL_M, verticalTiles } from './relief';
@@ -74,7 +74,7 @@ const PIEDS_VISES_M = 0.05;
 /** Les hauteurs (m) visées en `to` : son œil (`oeilDeLaCase`), leur milieu, ses pieds (`PIEDS_VISES_M`), au-dessus de son
  *  sol. Le regard ne perd la case que s'il les perd toutes (`regardSurLaGrille`). */
 export function hauteursVisees(scene: Scene, to: PiedPose, cat: Catalogue = catalogueDuProcessus()): readonly [oeil: number, milieu: number, pieds: number] {
-  const sol = scene.deplacement === 'libre' ? coteDuPied(scene, to, cat) : hauteurDe(scene, to);
+  const sol = coteDuSol(scene, to, cat);
   const oeil = sol + oeilDeLaCase(scene, to, cat), pieds = sol + PIEDS_VISES_M;
   return [oeil, (oeil + pieds) / 2, pieds];
 }

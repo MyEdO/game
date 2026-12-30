@@ -3666,7 +3666,6 @@
     "label": "Lanceur de Sorts",
     "specsSource": "arcaneDomains",
     "grantSpecGroups": true,
-    "specsOpen": true,
     "descRef": {
       "book": "livre-de-base",
       "ch": "85",
@@ -7121,8 +7120,7 @@
               "ops": [
                 {
                   "op": "topUpAdvantage",
-                  "amount": "$indice",
-                  "feedOpposingPool": true
+                  "amount": "$indice"
                 }
               ]
             }

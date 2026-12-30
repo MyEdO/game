@@ -442,7 +442,7 @@ describe('détection en combat — coque de campagne coulée → naufrage (pas d
   const coqueDeCampagne = (heroes: Combatant[], coulee: boolean): Combatant => {
     const hull = vehicleCombatant(entreeDe('vehicles', 'cogue', get().catalogue)!)!;
     lierLaCoqueDeCampagne(hull, get().vessel!);
-    hull.id = 'hull-campagne'; hull.kind = 'ennemi';
+    hull.id = 'hull-campagne'; hull.camp = 'ennemis';
     hull.crewIds = heroes.map((h) => h.id);
     hull.wounds = { ...hull.wounds, current: 0 };
     if (coulee) poserLEtat(hull, 'naufrage', 1, catalogueDuProcessus(), { auteur: null }); // MDG 13 l.672

@@ -41,7 +41,6 @@ import {
   offresDesGestesOfferts,
   itemLabel,
   jourImperial,
-  loadoutLabel,
   LOCALISATIONS_DE_COUP,
   locationLabel,
   membreParId,
@@ -49,6 +48,7 @@ import {
   metierDeLaPersonne,
   modeleDe,
   niveauSuivant,
+  nomDeLaPanoplie,
   nomEnVue,
   acteursEnJeu,
   chanceDisponible,
@@ -130,6 +130,7 @@ import { parLibelle } from '../lib/ordre.mjs';
 import { enPhrase, elision, listeEt, pluriel, t, type MsgKey } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { ameliorationsDuBien } from './ameliorationsDuBien';
+import { valeurOuTiret } from '../lib/valeurOuTiret';
 import { RESERVES } from './journal';
 import { raccourcisDeLaFiche } from './rapides';
 import { profilDuVehicule } from './profilDuVehicule';
@@ -630,7 +631,7 @@ const regleDeLaColonne = (x: { nom: string; regle: string }, cat: Catalogue): Re
 /** Le profil du statbloc de `f` sous le catalogue `cat`, une puce par colonne (`colonnesDuProfil`), son nom au détail,
  *  qui ouvre le Compendium sur sa règle (`terme`). */
 export const profilDeLaFiche = (f: FicheDuPorteur, cat: Catalogue): Puce[] =>
-  colonnesDuProfil(f).map((x) => terme(puce(x.id, x.abrege, String(x.valeur), x.nom), regleDeLaColonne(x, cat), cat));
+  colonnesDuProfil(f).map((x) => terme(puce(x.id, x.abrege, valeurOuTiret(x.valeur), x.nom), regleDeLaColonne(x, cat), cat));
 
 /** Le profil de la fiche de `f` : chaque colonne (`colonnesDuProfil`) qui s'ouvre au volet (`ouvrir`) ; une
  *  Caractéristique porte en `page` son `initiale` et ses `augmentations` (ce qu'elles ajoutent), et son volet son
@@ -639,7 +640,7 @@ export const profilDeLaFiche = (f: FicheDuPorteur, cat: Catalogue): Puce[] =>
 function profilOuvrable(f: FicheDuPorteur, achats: AchatsDuHeros | null, cat: Catalogue, ouvrir: Ouvrir): Puce[] {
   return colonnesDuProfil(f).map((x) => {
     const r = regleDeLaColonne(x, cat);
-    const p = terme(puce(x.id, x.abrege, String(x.valeur), x.nom), r, cat);
+    const p = terme(puce(x.id, x.abrege, valeurOuTiret(x.valeur), x.nom), r, cat);
     const c = 'carac' in x ? x.carac : undefined;
     if (!c) {
       const faits: [string, string][] = ('faits' in x && x.faits) || [];
@@ -648,6 +649,7 @@ function profilOuvrable(f: FicheDuPorteur, achats: AchatsDuHeros | null, cat: Ca
         ...(faits.length ? { page: entite(x.id, x.nom, faits.map(([libelle, valeur], k) => puce(`fait/${k}`, libelle, valeur))) } : {}),
       };
     }
+    if (c.valeur === null) return ouvrir(p, () => voletDuTerme(x.id, r, ICONE_DE_REGLE, cat));
     const offre = achats?.caracs.get(c.cle);
     const augmentations = c.augmentations ? `+${c.augmentations}` : null;
     return {
@@ -698,6 +700,7 @@ export const ficheEnBref = (f: FicheDuPorteur, cat: Catalogue): Element[] => [
   ...[...f.competences].sort((a, b) => parLibelle(a.libelle, b.libelle)).map((x, i) => terme(puce(`competence/${i}`, x.libelle, String(x.valeur)), x, cat)),
   ...talentsDeLaFiche(f, cat),
   ...f.traits.map((x, i) => terme(puce(`trait/${i}`, x.libelle, null), x, cat)),
+  ...[...f.sorts, ...f.prieres].map((x, i) => terme(puce(`sort/${i}`, x.libelle, null), x, cat)),
 ];
 
 /** L'intertitre des choses qu'un héros peut apprendre, à la suite de celles qu'il a, et elles ; rien sans elles. */
@@ -745,8 +748,8 @@ function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDuP
     const c = carac.get(k)!;
     const aug = augmentationsEcrites(avances, pas);
     return {
-      ...ouvrir(terme(puce(id, r.libelle, valeur === null ? null : String(valeur), t('ecran.fiche.competence', { carac: c.abrege, base: c.valeur, avances })), r, cat), () => voletDuTerme(id, r, ICONE_DE_REGLE, cat, {
-        faits: [[c.abrege, String(c.valeur)], [t('ecran.progression.augmentations'), aug ?? '0'], ...(valeur === null ? [] : [[t('ecran.statbloc.test'), String(valeur)] as [string, string]])],
+      ...ouvrir(terme(puce(id, r.libelle, valeur === null ? null : String(valeur), t('ecran.fiche.competence', { carac: c.abrege, base: valeurOuTiret(c.valeur), avances })), r, cat), () => voletDuTerme(id, r, ICONE_DE_REGLE, cat, {
+        faits: [[c.abrege, valeurOuTiret(c.valeur)], [t('ecran.progression.augmentations'), aug ?? '0'], ...(valeur === null ? [] : [[t('ecran.statbloc.test'), String(valeur)] as [string, string]])],
         gestes: [...augmenter(offre), ...designer(emplacement)],
       })),
       page: entite(id, r.libelle, [
@@ -998,7 +1001,7 @@ function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
   const panoplies = heros ? [entite('panoplies', t('ecran.fiche.panoplies'), [
     ...(heros.loadouts ?? []).map((lo) => {
       const tenue = heros.activeLoadoutId === lo.id;
-      return entite(`panoplie/${lo.id}`, loadoutLabel(lo, heros, cat), [
+      return entite(`panoplie/${lo.id}`, nomDeLaPanoplie(heros, lo, cat), [
         main('main', lo.main),
         main('secondaire', lo.secondaire, setADeuxMains(heros, lo, cat) ? 'ferme' : 'neutre'),
         { ...boutonDeGeste('prendre', t('ecran.fiche.prendre'), { verbe: NOM_DE_VERBE.prendreLaPanoplie, args: [f.id, lo.id] }, null, tenue),
@@ -1141,7 +1144,7 @@ function elementsDuParcours(etat: Jeu & Partial<CatalogueDeLaPartie>, f: FicheDu
       ...(suivant ? [achatAuVolet('passer', t('ecran.progression.passer', { niveau: suivant.label }), { ...suivant, cout: suivant.cost }, cat)] : []),
       boutonDeFiche('carrieres', t('ecran.parcours.carrieres'), { porteur: heros.id, objet: 'carriere' }, false),
       ...(plan?.dOffice ? [
-        { ...boutonDeGeste('suivre-le-plan', t('plan.suivre'), plan.suivre.geste, humanizeRefus(plan.suivre.refus, cat)), detail: plan.etapes.length ? t('plan.dAbord', { etapes: listeEt(plan.etapes.slice(0, ETAPES_NOMMEES).map((e) => enPhrase(e.label))) }) : null },
+        { ...boutonDeGeste('suivre-le-plan', t('plan.suivre'), plan.suivre.geste, humanizeRefus(plan.suivre.refus, cat)), detail: plan.etapes.length ? t('plan.dAbord', { etapes: listeEt(plan.etapes.slice(0, ETAPES_NOMMEES).map((e) => (e.refus ? t('plan.etapeRefusee', { etape: enPhrase(e.label), refus: humanizeRefus(e.refus, cat)! }) : enPhrase(e.label)))) }) : null },
         boutonDeGeste('plan-d-office', t('plan.dOffice', { valeur: t(plan.dOffice.suivi ? 'codex.fiche.oui' : 'codex.fiche.non') }), plan.dOffice.geste, humanizeRefus(plan.dOffice.refus, cat), plan.dOffice.suivi),
       ] : []),
     ]),

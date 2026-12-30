@@ -25,14 +25,14 @@ type Catalogue = Parameters<typeof terrainDeLaScene>[1];
 
 /** Ce qu'une partie en scène dit à son menu : où elle s'est arrêtée, sa bourse, ses sauvegardes (`null` là où elle ne se garde pas), les règles
  *  que son jeu règle, le catalogue sous lequel leurs lieux se dessinent, et le geste qui la quitte, `null` sans lui. */
-export interface PartieEnPause { sous: string; bourse: VueDuMenuDeScene['bourse']; garde: GardeDeLaPartie | null; reglesDuJeu: JeuQuiRelitSesSauvegardes['composition']['regles']; catalogue: Catalogue; sortie: (GesteDeScene & { precision: string | null }) | null }
+export interface PartieEnPause { sous: string; niveau: (GesteDeScene & { precision: string }) | null; bourse: VueDuMenuDeScene['bourse']; garde: GardeDeLaPartie | null; reglesDuJeu: JeuQuiRelitSesSauvegardes['composition']['regles']; catalogue: Catalogue; sortie: (GesteDeScene & { precision: string | null }) | null }
 /** Le menu d'une partie en scène, `null` sans partie, où les options s'ouvrent seules ; et ses réglages. */
 export interface MenuEnScene { partie: PartieEnPause | null; reglages(): ReglagesEnScene; raccourcis: readonly GesteDePage[] }
 
 export type PageDeLaPause = 'menu' | 'options';
 
 const MOTS = {
-  reprendre: 'Reprendre', aJour: 'Sauvegardé à l’instant', garder: 'Garder ce moment', dePlus: 'Une sauvegarde de plus', garde: 'C’est gardé', options: 'Options', ceQuiSeRegle: 'Son, affichage, règles',
+  reprendre: 'Reprendre', garder: 'Garder ce moment', garde: 'C’est gardé', options: 'Options',
   signaler: 'Votre message part avec l’image et la partie', revenir: 'Revenir à la partie', auTitre: 'Revenir à l’écran titre', renoncer: 'Ne rien changer', remplacer: 'Remplacer', effacer: 'Effacer', charger: 'Reprendre d’ici',
 };
 
@@ -76,15 +76,16 @@ export function ouvrirLaPauseDeScene(place: HTMLElement, page: PageDeLaPause, { 
     return { question: texte, oui: { nom, touche: 'Entrée', attrs: 'data-pause="oui"' }, non: { nom: MOTS.renoncer, touche: 'Échap', attrs: 'data-pause="annuler"' } };
   };
 
-  const vueDuMenu = ({ sous, bourse, garde: siens, sortie }: PartieEnPause, raccourcis: readonly GesteDePage[]): VueDuMenuDeScene => {
+  const vueDuMenu = ({ sous, niveau, bourse, garde: siens, sortie }: PartieEnPause, raccourcis: readonly GesteDePage[]): VueDuMenuDeScene => {
     const signaler = entreeDuSignalement(), tenue = gardees.find((x) => x.slot === choisie);
     return {
       sous, bourse, refus, demande: tenue ? question(tenue) : null,
       sauvegardes: siens && { toutes: gardees, choisie, images: peintes },
-      reprendre: { nom: MOTS.reprendre, touche: 'Échap', attrs: 'data-pause="fermer"', ...(siens?.aJour ? { precision: MOTS.aJour } : {}) },
+      reprendre: { nom: MOTS.reprendre, touche: 'Échap', attrs: 'data-pause="fermer"' },
       entrees: [
-        ...(siens ? [{ nom: MOTS.garder, precision: vientDEtreGardee ? MOTS.garde : MOTS.dePlus, touche: 'S', attrs: 'data-pause="garder"', fermee: siens.refus }] : []),
-        { nom: MOTS.options, precision: MOTS.ceQuiSeRegle, touche: 'O', attrs: 'data-pause="options"' },
+        ...(siens ? [{ nom: MOTS.garder, precision: vientDEtreGardee ? MOTS.garde : null, touche: 'S', attrs: 'data-pause="garder"', fermee: siens.refus }] : []),
+        { nom: MOTS.options, touche: 'O', attrs: 'data-pause="options"' },
+        ...(niveau ? [niveau] : []),
         ...raccourcis.map((g) => ({ nom: g.libelle, attrs: `data-geste="${g.id}"`, fermee: g.refus })),
         { nom: signaler.libelle, precision: MOTS.signaler, touche: 'P', attrs: `data-geste="${SIGNALER}"` },
         ...(sortie ? [sortie] : []),

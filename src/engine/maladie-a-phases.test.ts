@@ -30,7 +30,7 @@ const catalogue = catalogueDeTest({
 
 describe('la maladie à phases (Lustria 79 l.17-19)', () => {
   it('Nausée pour sa Durée, puis Fièvre pour 2d10 heures, puis Malaise pour 2d10 jours, puis guérison', () => {
-    const porteur: PorteurDeMaladies = { id: 'porteur', label: fixtureText('Porteur'), kind: 'heros', diseases: [] };
+    const porteur: PorteurDeMaladies = { id: 'porteur', label: fixtureText('Porteur'), camp: 'groupe', diseases: [] };
     porteur.diseases = [contractDisease(A_PHASES, { incubation: 'instant', duration: enJours(1) }, catalogue)!];
     const etat = () => (porteur.diseases ?? []).map((d) => [d.symptoms.map((s) => s.symptom), d.minutesLeft]);
     const releves = [etat()];

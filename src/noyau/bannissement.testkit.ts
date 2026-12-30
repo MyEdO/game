@@ -1,7 +1,7 @@
 /**
  * Les Traits de fixture du retrait du jeu (op `banish`) : l'un bannit son porteur à 0 Point de Blessure
  * (`onZeroWounds`), l'autre le délite à 0 Point de Blessure en fin de Round (`onRoundEnd`, narration
- * `unravel`). Posés par le seam des datasets pour chaque test du fichier qui les appelle. LDB 85 l.98, l.199
+ * `unravel`). Posés par le seam des datasets pour les tests du fichier qui les appelle. LDB 85 l.98, l.199
  */
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import type { EffectTrigger, Flow } from '../engine/flowCore';
@@ -13,7 +13,7 @@ const trait = (id: string, label: string, trigger: EffectTrigger, flow: Flow) =>
   id, type: 'traits', label, source: { book: 'LDB', page: 0 }, effects: [{ trigger, on: 'soi', flow }],
 });
 
-/** Pose les deux Traits de fixture dans le dataset `traits`, pour chaque test du fichier. */
+/** Pose les deux Traits de fixture dans le dataset `traits`, pour les tests du fichier. */
 export function poserLesTraitsDuBannissement(): void {
   poserLeDataset('traits', (livre) => [...livre,
     trait(BANNI_A_ZERO, 'Banni à zéro de test', 'onZeroWounds', { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'banish' }] } }),

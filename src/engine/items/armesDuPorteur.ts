@@ -41,7 +41,7 @@ import { nomDe } from '../nom';
 import { entreeDeFait } from '../faits';
 import type { Applique, OpAppliquee } from '../faits';
 import { campOf } from '../relations';
-import { carriereSansProtection } from '../advancement';
+import { voieSansProtection } from '../advancement';
 import type { InventaireDAuteur } from '../../data/schemas/defs-scenes/scene';
 import type { ContexteDeNaissanceDObjet } from './naissance';
 import { trappingDuCoeurDuCatalogue, deciderALaNaissance, trappingDuCatalogue } from './naissance';
@@ -259,12 +259,12 @@ export function objetDeSlot(c: Combatant, uid: string | undefined = undefined, c
   return uid == null ? undefined : (c.items ?? []).find((i) => i.uid === uid && peutEtreTenu(i, cat) && !refusDeProtection(c, i, cat));
 }
 
-/** Le refus que `c` oppose à la protection `it` : sa Carrière lui interdit armure et bouclier (`carriereSansProtection`), ou un
+/** Le refus que `c` oppose à la protection `it` : sa voie lui interdit armure et bouclier (`voieSansProtection`), ou un
  *  statut porté lui interdit toute armure (`gating.armure`). DPG 20 l.231-237 ; EDOC 12 l.121 */
 export function refusDeProtection(c: Combatant, it: ItemInstance, cat: Catalogue): RaisonDuRefus | null {
   const armure = estUneArmureDuPorteur(it);
-  const carriere = armure || isShieldItem(it) ? carriereSansProtection(c, cat) : undefined;
-  if (carriere) return { motif: 'protectionInterdite', qui: nomDe(c), carriere: { id: carriere } };
+  const par = armure || isShieldItem(it) ? voieSansProtection(c, cat) : undefined;
+  if (par) return { motif: 'protectionInterdite', qui: nomDe(c), par };
   const source = armure ? conditionGating(c, cat).armureInterdite : undefined;
   return source ? { motif: 'armureInterdite', qui: nomDe(c), source } : null;
 }
@@ -474,8 +474,7 @@ export function porteurALEquipementEffectif(c: Combatant, cat: Catalogue = catal
  *  deux armes (`attackModesFor`) ; le 2nd = 1re arme à distance (sinon vide) et, sous elle éligible à la paire et tenue
  *  à 1 main, une autre arme à distance éligible en secondaire à la même condition. Sans aucune arme, un seul set, vide.
  *  LDB 14 l.136-140 ; LDB 10 l.767-773
- *  Chaque arme restante nommée par le profil reçoit son propre set. Idempotent.
- *  Le libellé d'un set est DÉRIVÉ de son contenu à l'affichage (`loadoutLabel`). */
+ *  Chaque arme restante nommée par le profil reçoit son propre set. Idempotent. */
 export function ensureDefaultLoadout(c: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
   if (c.loadouts?.length) return;
   const set1: WeaponLoadout = { id: newLoadoutId(c) };

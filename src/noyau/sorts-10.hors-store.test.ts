@@ -55,13 +55,13 @@ import { fermeturesDuFlux } from './verbesOuverts';
 type Coeur = '4e' | '5e';
 const FM = 40;
 const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 });
-const pion = (id: string, kind: Combatant['kind'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
-  id, label: id, kind, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), ...plus, characteristics: { 'force-mentale': FM, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40, ...plus.characteristics },
+const pion = (id: string, camp: Combatant['camp'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id, label: id, camp, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), ...plus, characteristics: { 'force-mentale': FM, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40, ...plus.characteristics },
 } as Partial<Combatant>);
 const INVOCATION = [{ talentId: 'invocation', times: 1 }] as never;
 /** Un adversaire hors de cause : le combat ne finit pas sans lui. */
-const loin = () => pion('loin', 'ennemi', 29);
-const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'heros', 5, { talents: INVOCATION, ...plus });
+const loin = () => pion('loin', 'ennemis', 29);
+const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'groupe', 5, { talents: INVOCATION, ...plus });
 const objet = (id: string): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id });
 
 function ouvrir(coeur: Coeur, tous: Combatant[], scene: Partial<Scene> = {}, enCombat = true): Banc {
@@ -71,7 +71,7 @@ function ouvrir(coeur: Coeur, tous: Combatant[], scene: Partial<Scene> = {}, enC
   const order = tous.map((c) => c.id);
   banc.setState({
     mode: enCombat ? 'battle' : 'exploration', scene: { ...emptyScene('scene-test', 30, 11), metresPerTile: 1, ...scene }, gameTime: 720, journal: [], partyPos: { x: 5, y: 5 },
-    party: tous.filter((c) => c.kind === 'heros'),
+    party: tous.filter((c) => c.camp === 'groupe'),
     battle: enCombat ? { ...etatDeTourNeuf(), combatants: tous, order, baseOrder: order, turn: 0, round: 1, log: [], over: null } : null,
   });
   return banc;
@@ -138,7 +138,7 @@ afterEach(() => { vi.restoreAllMocks(); });
 /** La relance du jet de `flux` s'offre-t-elle à sa fenêtre ? */
 const relanceOuverte = (b: Banc, etape: string) => fermeturesDuFlux(b.getState(), 'cascade', etape).relancer === null;
 const carac = (c: Partial<Record<string, number>>) => ({ characteristics: c as never });
-const ennemi = (plus: Partial<Combatant> = {}, x = 7) => pion('e', 'ennemi', x, plus);
+const ennemi = (plus: Partial<Combatant> = {}, x = 7) => pion('e', 'ennemis', x, plus);
 const blessuresPerdues = (b: Banc, id: string) => lu(b, id).wounds!.max - lu(b, id).wounds!.current;
 const corruptionDe = (b: Banc, id: string) => lu(b, id).corruption ?? 0;
 const etats = (b: Banc, id: string, ...ids: string[]) => ids.map((e) => stacks(lu(b, id), e as never, cat(b)));
@@ -220,7 +220,7 @@ describe('Sorcellerie (RM 48)', () => {
   });
   it('Abîme du miroir garde qui le franchit, éprouvé chaque jour, son reflet le disant vivant, jusqu’à la seconde incantation (RM 48 l.343)', () => {
     for (const [test, mort] of [[10, false], [95, true]] as const) {
-      const b = ouvrir('4e', [mage(), pion('h', 'heros', 11), loin()]);
+      const b = ouvrir('4e', [mage(), pion('h', 'groupe', 11), loin()]);
       lancer(b, 'abime-du-miroir', { sur: [], centre: { x: 8, y: 5 }, rayon: 1 });
       donnerUnTourNeuf(b, 'h');
       menerLeCouple(b.getState, b.setState, lu(b, 'h'), [{ x: 11, y: 5 }, { x: 10, y: 5 }, { x: 9, y: 5 }], [{ x: 10, y: 5 }, { x: 9, y: 5 }]);
@@ -235,7 +235,7 @@ describe('Sorcellerie (RM 48)', () => {
   });
   it('Lien du pacte : la cible consent ou refuse ; qui frappe l’autre lié prend le Trait Pacte rompu', () => {
     for (const [choix, attendu] of [['non', false], ['oui', true]] as const) {
-      const b = ouvrir('4e', [mage(), pion('h', 'heros', 6), loin()]);
+      const b = ouvrir('4e', [mage(), pion('h', 'groupe', 6), loin()]);
       b.setState({ cadence: 'manuel' } as never);
       lancer(b, 'lien-du-pacte', { sur: ['h'], choix });
       fireTriggers(b.getState, lu(b, 'mage'), 'onAttacked', { victim: lu(b, 'h'), set: b.setState });
@@ -244,7 +244,7 @@ describe('Sorcellerie (RM 48)', () => {
     }
   });
   it('Chemin égaré fait errer tous ceux qui le suivent, hormis le lanceur', () => {
-    const b = ouvrir('4e', [mage(), ennemi(), pion('hors', 'heros', 25)]);
+    const b = ouvrir('4e', [mage(), ennemi(), pion('hors', 'groupe', 25)]);
     lancer(b, 'chemin-egare', { sur: [], centre: { x: 5, y: 5 }, rayon: 4 });
     expect(['mage', 'e', 'hors'].map((id) => toursImposes(lu(b, id), cat(b)).map((t) => t.op.geste))).toEqual([[], ['errer'], []]);
   });
@@ -253,14 +253,14 @@ describe('Sorcellerie (RM 48)', () => {
 describe('Magie du Chaos (EDOC 13)', () => {
   it.each([
     ['la cible perd de deux DR : un démon l’habite', 90, 5, 40, [true, 'groupe', false]],
-    ['la cible gagne : l’âme du lanceur est arrachée', 5, 90, 40, [false, 'hostile', true]],
+    ['la cible gagne : l’âme du lanceur est arrachée', 5, 90, 40, [false, 'ennemis', true]],
   ] as const)('Esclave des Ténèbres : %s', (_, fmMage, fmCible, test, attendu) => {
-    const b = ouvrir('4e', [mage(carac({ 'force-mentale': fmMage })), pion('h', 'heros', 9), ennemi(carac({ 'force-mentale': fmCible })), loin()]);
+    const b = ouvrir('4e', [mage(carac({ 'force-mentale': fmMage })), pion('h', 'groupe', 9), ennemi(carac({ 'force-mentale': fmCible })), loin()]);
     lancer(b, 'esclave-des-tenebres', { sur: ['e'], test });
     expect([traits(b, 'e').includes('demoniaque'), campOf(lu(b, 'e')), !!lu(b, 'mage').dead]).toEqual(attendu);
   });
   it('Obsession, une fois par Domaine : une Maladresse l’emporte, et la fin du Sort corrompt', () => {
-    const b = ouvrir('4e', [mage(), pion('h', 'heros', 7)], {}, false);
+    const b = ouvrir('4e', [mage(), pion('h', 'groupe', 7)], {}, false);
     lancer(b, 'obsession', { sur: ['h'], dr: 2 });
     expect(refus(b, 'obsession', 'h')).toBe('sortDejaActif');
     passer(b, 1, 60);
@@ -298,14 +298,14 @@ describe('Magie du Chaos (EDOC 13)', () => {
   it.each([
     ['réussite', 10, 0, [0, 0, 0]], ['échec', 60, 0, [1, 0, 0]], ['Maladresse', 99, 0, [1, 1, 1]], ['Maladresse, un Point de Détermination', 99, 1, [1, 0, 1]],
   ] as const)('Éclair du changement, %s', (_, test, resolve, attendu) => {
-    const b = ouvrir('4e', [mage(), pion('h', 'heros', 9, { species: 'humains-reiklander', resolve }), loin()]);
+    const b = ouvrir('4e', [mage(), pion('h', 'groupe', 9, { species: 'humains-reiklander', resolve }), loin()]);
     lancer(b, 'eclair-du-changement', { sur: ['h'], test, choix: resolve ? 'resister' : 'muter' });
     const h = lu(b, 'h');
     expect([corruptionDe(b, 'h'), h.mutations?.length ?? 0, h.talents.filter((t) => t.talentId === 'magie-du-chaos').length]).toEqual(attendu);
   });
   it('Flammes vacillantes : vivants et démons relancent chaque Test, au prix d’une Corruption, sauf la marque de Tzeentch', () => {
     const marque = { traits: [{ id: 'marque-de-tzeentch' }] } as never as Partial<Combatant>;
-    const b = ouvrir('4e', [mage(), pion('h', 'heros', 7), pion('m', 'heros', 8, marque), pion('hors', 'heros', 28)]);
+    const b = ouvrir('4e', [mage(), pion('h', 'groupe', 7), pion('m', 'groupe', 8, marque), pion('hors', 'groupe', 28)]);
     lancer(b, 'flammes-vacillantes-du-capricieux-destin', { sur: ['h', 'm'], centre: { x: 6, y: 5 }, rayon: 5 });
     expect(['h', 'm', 'hors'].map((id) => !!freeRerollOf(lu(b, id), undefined, true))).toEqual([true, true, false]);
   });
@@ -333,7 +333,7 @@ describe('Magie du Chaos (EDOC 13)', () => {
     expect([0, 3].map((dr) => durationClockMinutes(sort(b, 'la-main-pourpre').duration, lu(b, 'mage'), 0, dr, cat(b)))).toEqual([60, 180]);
   });
   it('Malédiction de Tzeentch : un Sort au hasard manque à la cible, un jour par DR', () => {
-    const b = ouvrir('4e', [mage(carac({ 'force-mentale': 90 })), pion('h', 'heros', 7, { spells: ['alerte', 'feux-follets'], characteristics: { 'force-mentale': 20 } as never })], {}, false);
+    const b = ouvrir('4e', [mage(carac({ 'force-mentale': 90 })), pion('h', 'groupe', 7, { spells: ['alerte', 'feux-follets'], characteristics: { 'force-mentale': 20 } as never })], {}, false);
     lancer(b, 'malediction-de-tzeentch', { sur: ['h'], test: 45 });
     expect([sortsAOublier(lu(b, 'h'), cat(b)).length, /pendant 7 jours/.test(dites(b))]).toEqual([1, true]);
     passer(b, 7 * 24, 50);
@@ -358,13 +358,13 @@ describe('Magie du Chaos (EDOC 13)', () => {
     expect(refus(b, 'maitre-du-destin')).toBe('sortDejaActif');
   });
   it('Parole de Tzeentch : Sonné de 1 + l’écart ; Maladresse, Inconscient et corrompu ; les États partis, un Test de Résistance', () => {
-    const b = ouvrir('4e', [mage(carac({ intelligence: 80 })), pion('h', 'heros', 7, carac({ intelligence: 30, endurance: 40 })), loin()]);
+    const b = ouvrir('4e', [mage(carac({ intelligence: 80 })), pion('h', 'groupe', 7, carac({ intelligence: 30, endurance: 40 })), loin()]);
     lancer(b, 'parole-de-tzeentch', { sur: ['h'], test: 50 });
     expect([etats(b, 'h', 'sonne', 'inconscient'), corruptionDe(b, 'h')]).toEqual([[6, 0], 0]);
     projeterLesEtats(lu(b, 'h'), []);
     finDuRound(b, 85);
     expect([corruptionDe(b, 'h'), effetsDe(lu(b, 'h'), 'parole-de-tzeentch').length]).toEqual([1, 0]);
-    const m = ouvrir('4e', [mage(carac({ intelligence: 80 })), pion('h', 'heros', 7, carac({ intelligence: 30 })), loin()]);
+    const m = ouvrir('4e', [mage(carac({ intelligence: 80 })), pion('h', 'groupe', 7, carac({ intelligence: 30 })), loin()]);
     lancer(m, 'parole-de-tzeentch', { sur: ['h'], test: 99 });
     expect([etats(m, 'h', 'inconscient'), corruptionDe(m, 'h')]).toEqual([[1], 1]);
   });
@@ -384,7 +384,7 @@ describe('Magie du Chaos (EDOC 13)', () => {
     expect(peur()).toEqual([[1, 'mage', 1]]);
   });
   it('Parole de Tzeentch hors combat : les États partis, un seul Test de Résistance, au premier Round qui passe', () => {
-    const b = ouvrir('4e', [mage(carac({ intelligence: 80 })), pion('h', 'heros', 7, carac({ intelligence: 30, endurance: 40 }))], {}, false);
+    const b = ouvrir('4e', [mage(carac({ intelligence: 80 })), pion('h', 'groupe', 7, carac({ intelligence: 30, endurance: 40 }))], {}, false);
     lancer(b, 'parole-de-tzeentch', { sur: ['h'], test: 50 });
     projeterLesEtats(lu(b, 'h'), []);
     lesDesA(5, 85, () => b.getState().avancerLeTemps(60));
@@ -397,14 +397,14 @@ describe('Magie du Chaos (EDOC 13)', () => {
     expect([/veut votre perte/.test(dites(b)), /pousse e /.test(dites(b))]).toEqual([true, true]);
   });
   it('Percevoir l’écheveau dit l’Ambition que la cible poursuit (EDOC 13 l.447)', () => {
-    const b = ouvrir('4e', [mage(), pion('h', 'heros', 9), loin()]);
+    const b = ouvrir('4e', [mage(), pion('h', 'groupe', 9), loin()]);
     const ambitions: Ambition[] = [{ id: 'dette', titre: 'Payer sa dette.', desc: 'Le récit.', sorte: { id: 'ambition-courte' }, etapes: [{ id: 'dette-payee', desc: 'Payer.', when: { kind: 'flag', expr: 'dette' } }] }];
     b.setState({ campaignNarratif: { ...b.getState().campaignNarratif, ambitions } as never, objectives: [{ id: 'dette-payee', titre: 'Payer.', desc: 'Payer.', porteur: { heros: 'h' } }] as never });
     lancer(b, 'percevoir-l-echeveau', { sur: ['h'] });
     expect(dites(b)).toContain('Ce que vise h : Payer sa dette.');
   });
   it('Transformation de Tzeentch : sa fin oppose Résistance à Langue (Magick), et corrompt d’un Point plus l’écart', () => {
-    const b = ouvrir('4e', [mage({ skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }] as never, ...carac({ intelligence: 80 }) }), pion('h', 'heros', 7, carac({ endurance: 30 })), loin()]);
+    const b = ouvrir('4e', [mage({ skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }] as never, ...carac({ intelligence: 80 }) }), pion('h', 'groupe', 7, carac({ endurance: 30 })), loin()]);
     lancer(b, 'transformation-de-tzeentch', { sur: ['h'] });
     expect(corruptionDe(b, 'h')).toBe(0);
     echoir(b, 'h', 'transformation-de-tzeentch', 50);
@@ -418,7 +418,7 @@ describe('Skavens (LRCC 23) et Hauts Elfes (HEPG 37)', () => {
     expect(dr('nuit') - dr('jour')).toBe(2);
   });
   it('Malevent hurlant : les tirs perdent 10 dedans et du dehors, les ennemis ne volent plus, les alliés tirent sans gêne', () => {
-    const b = ouvrir('4e', [mage(), pion('a', 'heros', 6), ennemi({}, 8), pion('dehors', 'ennemi', 27)]);
+    const b = ouvrir('4e', [mage(), pion('a', 'groupe', 6), ennemi({}, 8), pion('dehors', 'ennemis', 27)]);
     lancer(b, 'rafale-hurlante', { sur: [], centre: { x: 5, y: 5 }, rayon: 6 });
     const passifs = (id: string) => passifsSubis(lu(b, id), cat(b)).flatMap(({ op }) => (op.op === 'tantQue' ? [] : [op.op === 'restriction' ? 'vol' : 'amount' in op ? `${op.op} ${String(op.amount)}` : op.op]));
     expect(['mage', 'a', 'e', 'dehors'].map(passifs)).toEqual([['incomingAttackMod -10'], ['incomingAttackMod -10'], ['testMod -10', 'vol'], []]);
@@ -451,7 +451,7 @@ describe('Skavens (LRCC 23) et Hauts Elfes (HEPG 37)', () => {
   });
   it('Flétrissement tue qui n’a plus d’Endurance ; un Point de Destin le garde à 1 d’Endurance et 0 Blessure', () => {
     for (const [fate, attendu] of [[0, [true]], [1, [false, 1, 0]]] as const) {
-      const b = ouvrir('4e', [mage(), pion('h', 'heros', 7, { fate, characteristics: { endurance: 4 } as never }), loin()]);
+      const b = ouvrir('4e', [mage(), pion('h', 'groupe', 7, { fate, characteristics: { endurance: 4 } as never }), loin()]);
       lancer(b, 'fletrissement', { sur: ['h'], dr: 6, test: 90 });
       if (lu(b, 'h').mortEnSuspens) { checkBattleOver(b.getState, b.setState); b.getState().fenetreChoisir('destin', 'issue', 'survivre'); }
       const h = lu(b, 'h');

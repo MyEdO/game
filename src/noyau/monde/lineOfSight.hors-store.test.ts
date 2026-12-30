@@ -16,7 +16,7 @@ describe('Frénésie sur le pont d’embuscade-fluviale (#4106)', () => {
   it('le frénétique sur le pont vise l’ennemi qu’il voit sur le pont, pas le plus proche caché sous le pont', () => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
     const contenu = testScenarios.find((s) => s.id === 'embuscade-fluviale')!.construire(idsDeTest, banc.getState().catalogue);
-    const { H, E, T, poser } = ouvrirLeDuel(banc, contenu, 'enc-fluvial', 'ennemi');
+    const { H, E, T, poser } = ouvrirLeDuel(banc, contenu, 'enc-fluvial', 'ennemis');
     const scene = banc.getState().scene!;
     poser(H, { x: 5, y: 11, z: 1 });
     placeCombatant(E, scene, { x: 4, y: 11, z: 0 });

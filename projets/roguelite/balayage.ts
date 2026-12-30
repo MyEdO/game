@@ -94,7 +94,7 @@ function balayer(N: number, destination: string | undefined, auPalier: boolean):
         });
         const { victoires, impasses, parCamp } = bilanDesCombats(issues);
         const courts = issues.filter((r) => r.pas.length < 5).length;
-        console.log(`${d.id} ${genre} ${ennemis.map((id) => nomDeCreature(id, composerLeJeu(JEU_DU_ROGUELITE.composition))).join('+')} : ${victoires}/${N} victoires, ${impasses} impasses, ${courts} courts, ${parCamp.heros?.morts ?? 0} morts, ${((Date.now() - t0) / N).toFixed(0)} ms`);
+        console.log(`${d.id} ${genre} ${ennemis.map((id) => nomDeCreature(id, composerLeJeu(JEU_DU_ROGUELITE.composition))).join('+')} : ${victoires}/${N} victoires, ${impasses} impasses, ${courts} courts, ${parCamp.groupe?.morts ?? 0} morts, ${((Date.now() - t0) / N).toFixed(0)} ms`);
       }
     }
   }
@@ -200,7 +200,7 @@ function releverLIA(groupe: readonly Combatant[], soigneurs: ReadonlySet<string>
         tour = `${b.round}:${actif}`;
         conduite.tours++;
         conduite.decisions.push(0);
-        if (soigneurs.has(actif) && b.combatants.some((c) => c.kind === 'heros' && c.id !== actif && !c.dead && (c.wounds.current * 2 <= c.wounds.max || c.conditions.some((e) => e.id === COND.hemorragique)))) conduite.toursDuSoigneur++;
+        if (soigneurs.has(actif) && b.combatants.some((c) => c.camp === 'groupe' && c.id !== actif && !c.dead && (c.wounds.current * 2 <= c.wounds.max || c.conditions.some((e) => e.id === COND.hemorragique)))) conduite.toursDuSoigneur++;
       }
       conduite.decisions.push(Math.max(conduite.decisions.pop()!, duree));
       for (const c of b.combatants) {

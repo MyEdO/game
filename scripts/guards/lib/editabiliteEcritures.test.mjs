@@ -100,6 +100,13 @@ test('un rescellement suit le fragment, une homonymie de variante ne suit pas so
   assert.deepEqual(chemins(jouee(avant, apres, ['autre', 'forme'], { modele, variante: 'forme' })), [['autre', 'forme']]);
 });
 
+test('un élément ajouté par le choix de sa clé la crédite, sans le reste de son corps par défaut', () => {
+  const avant = { camps: [{ camp: 'groupe', n: 1 }] };
+  const apres = { camps: [avant.camps[0], { camp: 'camp-3', n: 0 }] };
+  assert.deepEqual(chemins(jouee(avant, apres, ['camps', 1], { variante: 'camp' })), [['camps', 1], ['camps', 1, 'camp']]);
+  assert.deepEqual(chemins(jouee(avant, apres, ['camps', 1])), [['camps', 1]]);
+});
+
 test('un champ directement visé garde un témoin permettant de refuser un homonyme de variante', () => {
   const avant = { v: { forme: 'a', n: 1 } };
   const apres = { v: { forme: 'b', n: 2 } };

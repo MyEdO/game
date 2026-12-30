@@ -20,7 +20,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { compagnieDeLaPlace, membreParId, placeDuHeros } from './compagnies';
-import { resoudreLeDressage } from './dressageDInterlude';
+import { resoudreLeDressage } from './dressage';
 import type { IdDeCompagnie } from './designations';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';

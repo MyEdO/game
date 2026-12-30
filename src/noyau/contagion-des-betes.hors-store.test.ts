@@ -68,7 +68,7 @@ const livre = (regles: LivreDeTest['regles'] = {}): LivreDeTest => {
 };
 const CATALOGUE = catalogueDeTest(livre());
 
-const heros = (id: string): Combatant => combattantDeTest({ id, kind: 'heros', label: id });
+const heros = (id: string): Combatant => combattantDeTest({ id, camp: 'groupe', label: id });
 const bete = (uid: string, ownerId: string, diseases: Disease[] = []): Bete => ({
   uid, nature: 'bete', ownerId, label: uid, location: { kind: 'avec-son-proprietaire' }, items: [],
   ref: { id: BETE_DE_FIXTURE }, ...(diseases.length ? { corps: { diseases } } : {}),
@@ -107,12 +107,12 @@ const resoudre = (b: Banc, de: number): void => {
 
 describe('la bête du groupe en fin de rencontre (LDB 20 l.25, l.90 ; #6306)', () => {
   it('exposée par l’op `exposeDisease` contre un adversaire corrompu : contraction du héros et de la bête, Corruption du héros seul ; l’échec reste au corps de la bête', () => {
-    const adverse = combattantDeTest({ id: 'adverse', kind: 'ennemi', label: 'Adverse', porteurDeFiche: FICHE_DE_TEST, traits: [{ id: 'corruption', arg: 'mineure' }] });
+    const adverse = combattantDeTest({ id: 'adverse', camp: 'ennemis', label: 'Adverse', porteurDeFiche: FICHE_DE_TEST, traits: [{ id: 'corruption', arg: 'mineure' }] });
     const { b } = enRencontre(adverse, (c) => applyOps(c, [{ op: 'exposeDisease', disease: { id: MALADIE } }], ops));
-    openCombatEndCascade(b.getState, b.setState, 'victoire');
+    openCombatEndCascade(b.getState, b.setState, { groupe: 'victoire', ennemis: 'defaite' });
     expect(etapesDeFin(b)).toEqual(['maladieDeFinDeCombat:h1', 'maladieDeFinDeCombat:chien', 'expositionALaCorruption:h1']);
     resoudre(b, ECHEC);
-    finishCombatEnd(b.getState, b.setState, 'victoire');
+    finishCombatEnd(b.getState, b.setState, { groupe: 'victoire', ennemis: 'defaite' });
     expect(maladies(b, 'chien')).toEqual([MALADIE]);
   });
 
@@ -120,13 +120,13 @@ describe('la bête du groupe en fin de rencontre (LDB 20 l.25, l.90 ; #6306)', (
     { cas: 'blessure non pansée', panser: false, attendu: [`maladieDeFinDeCombat:chien`] },
     { cas: 'blessure pansée (LDB 18 l.298)', panser: true, attendu: [] },
   ])('critique sur la bête, $cas : Infection mineure due $attendu', ({ panser, attendu }) => {
-    const adverse = combattantDeTest({ id: 'adverse', kind: 'ennemi', label: 'Adverse', porteurDeFiche: FICHE_DE_TEST });
+    const adverse = combattantDeTest({ id: 'adverse', camp: 'ennemis', label: 'Adverse', porteurDeFiche: FICHE_DE_TEST });
     const { b } = enRencontre(adverse, (c) => {
       if (c.id !== 'chien') return;
       c.tookCriticalThisFight = true;
       if (panser) applyOps(c, [{ op: 'preventInfection' }], ops);
     });
-    openCombatEndCascade(b.getState, b.setState, 'victoire');
+    openCombatEndCascade(b.getState, b.setState, { groupe: 'victoire', ennemis: 'defaite' });
     expect(etapesDeFin(b)).toEqual(attendu);
   });
 });

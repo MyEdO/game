@@ -31,7 +31,7 @@ function jouer(c: Combatant, op: GameOp, ...faces: number[]): DiceSpec[] {
   expect(demandes).toHaveLength(faces.length);
   return demandes;
 }
-const avecObjets = (...ids: string[]) => combattantDeTest({ id: 'h', kind: 'heros', items: ids.map((id) => itemFromTrappingById(id, idsDeTest)!) });
+const avecObjets = (...ids: string[]) => combattantDeTest({ id: 'h', camp: 'groupe', items: ids.map((id) => itemFromTrappingById(id, idsDeTest)!) });
 
 describe('les dés d’un tirage d’op', () => {
   it('`objetPerdu` au hasard : un dé sur les objets à prix ; seul, l’objet part sans dé (CRB 047 l.69)', () => {
@@ -60,14 +60,14 @@ describe('les dés d’un tirage d’op', () => {
   });
 
   it('`grantTrait` à Cible tirée : le dé de la table des Cibles (EDOC 12 l.217)', () => {
-    const c = combattantDeTest({ id: 'h', kind: 'heros' });
+    const c = combattantDeTest({ id: 'h', camp: 'groupe' });
     const op = { op: 'grantTrait', trait: { id: 'haine' }, target: { pick: 1, table: { id: 'obsessions' } } } as GameOp;
     expect(jouer(c, op, 3)).toEqual([deDeCible('obsessions', cat)]);
     expect(c.traits?.map((x) => [x.id, x.arg])).toEqual([['haine', cibleTiree('obsessions', 3, cat)]]);
   });
 
   it('`rollMutation` : le d100 de sa table, puis la Cible de la mutation tirée (EDOC 12 l.217)', () => {
-    const c = combattantDeTest({ id: 'h', kind: 'heros' });
+    const c = combattantDeTest({ id: 'h', camp: 'groupe' });
     const rang = mutationTableRows('edoc-mental-toute', cat).find((r) => r.id === 'haine-sporadique')!;
     const demandes = jouer(c, { op: 'rollMutation', table: { id: 'edoc-mental-toute' } }, rang.min, 2);
     expect(demandes).toEqual([D100, deDeCible('obsessions', cat)]);
@@ -76,7 +76,7 @@ describe('les dés d’un tirage d’op', () => {
   });
 
   it('`rollMutation` sans table, d’une créature sans espèce : la nature se tire à la colonne Humain (LDB 19 l.76-81)', () => {
-    const c = combattantDeTest({ id: 'h', kind: 'ennemi', species: undefined });
+    const c = combattantDeTest({ id: 'h', camp: 'ennemis', species: undefined });
     const nature = natureDeMutationDe(undefined, cat);
     expect(nature).toBe(natureDeMutationDe('humains-reiklander', cat));
     const demandes = jouer(c, { op: 'rollMutation' } as GameOp, nature.entries[0].min, 50);
@@ -85,7 +85,7 @@ describe('les dés d’un tirage d’op', () => {
   });
 
   it('`deitySkillMod` au hasard : un dé sur les Compétences du dieu', () => {
-    const c = combattantDeTest({ id: 'h', kind: 'heros' });
+    const c = combattantDeTest({ id: 'h', camp: 'groupe' });
     const associees = deitySkills('sigmar', cat);
     const ctx = { ...CONTEXTE, divinite: 'sigmar' };
     const op = { op: 'deitySkillMod', pick: 'random', mod: -10, durationDays: 1 } as GameOp;
@@ -95,7 +95,7 @@ describe('les dés d’un tirage d’op', () => {
   });
 
   it('un dé qu’une somme ou un produit change ne porte pas l’unité de son champ (LDB 40 l.67)', () => {
-    const c = combattantDeTest({ id: 'h', kind: 'heros' });
+    const c = combattantDeTest({ id: 'h', camp: 'groupe' });
     const de = { dice: { n: 1, sides: 10 } };
     const unites = [de, { sum: [de, { sinPoints: true }] }, { times: [de, 2] }]
       .flatMap((durationDays) => demandesDeDes([{ op: 'deitySkillMod', pick: 'all', mod: -10, durationDays } as GameOp], c, { ...CONTEXTE, divinite: 'sigmar' }).map((d) => d.unite));
@@ -103,7 +103,7 @@ describe('les dés d’un tirage d’op', () => {
   });
 
   it('`push` au hasard : un dé sur les huit caps, et la poussée part au cap tombé (VDM 11 l.273)', () => {
-    const c = combattantDeTest({ id: 'h', kind: 'heros' });
+    const c = combattantDeTest({ id: 'h', camp: 'groupe' });
     const caps: unknown[] = [];
     const ctx: Omit<OpsCtx, 'des'> = { ...CONTEXTE, onPoussee: (op, metres) => { caps.push(op.direction); return { parcourus: metres, heurte: null }; } };
     const demandes: DiceSpec[] = [];

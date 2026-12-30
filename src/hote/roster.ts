@@ -10,11 +10,12 @@
 import {
   humanizeRefus,
   cumulerLesRetraits, ecrireLeRoster, engagement, lireLesRetraits, lireLeRoster,
-  nommerLesRetraits, partieEnCours, type Partie, refusDEngagement, rosterAvecLeHeros, rosterExport, rosterImport, type Combatant, type CreatorDraft,
+  partieEnCours, type Partie, refusDEngagement, rosterAvecLeHeros, rosterExport, rosterImport, type Combatant, type CreatorDraft,
   FORMAT_EXPORT_HEROS, type EntreeDeLEngagement, type FabriqueDuRoster, type RetraitsDElagage, type RosterEntry,
 } from '../noyau/index';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
+import { nommerLesRetraits } from './retraits';
 import { fileSlug } from '../lib/normalize';
 import type { IdDeHerosDuRoster } from '../lib/idDeHerosDuRoster';
 import { estObjet } from '../lib/objet.mjs';

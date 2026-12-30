@@ -61,7 +61,7 @@ const CAT_5E = composer(documents(), { regles: {}, coeur: '5e' });
 
 const CARS = { 'capacite-de-combat': 50, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 40, sociabilite: 30 };
 const combattant = (p: Partial<Combatant> & { id: string }): Combatant => blessuresSurLeProfil({
-  label: p.id, kind: 'heros', characteristics: CARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4, size: 'moyenne',
+  label: p.id, camp: 'groupe', characteristics: CARS, wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], movement: 4, size: 'moyenne',
   weapons: [], items: [], loadouts: [{ id: `set-${p.id}` }], activeLoadoutId: `set-${p.id}`,
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], fortune: 0, resilience: 0, ...p,
 }) as Combatant;
@@ -77,7 +77,7 @@ interface Mise { cat?: Catalogue; h?: Partial<Combatant>; e?: Partial<Combatant>
 function mise({ cat = CAT, h, e, a, baton }: Mise = {}): void {
   banc = ouvrirLeBanc({ catalogue: cat });
   const H = combattant({ id: 'h', pos: { x: 5, y: 5 }, ...h });
-  const E = combattant({ id: 'e', kind: 'ennemi', pos: { x: 6, y: 5 }, ...e });
+  const E = combattant({ id: 'e', camp: 'ennemis', pos: { x: 6, y: 5 }, ...e });
   const A = combattant({ id: 'a', pos: { x: 5, y: 6 }, ...a });
   if (baton) {
     const objet = garanti(itemFromTrappingById(BATON, idsDeTest, undefined, undefined, cat), BATON, 'arme de fixture');
@@ -87,7 +87,7 @@ function mise({ cat = CAT, h, e, a, baton }: Mise = {}): void {
   const combatants = [H, E, A];
   const order = combatants.map((c) => c.id);
   banc.setState({
-    mode: 'battle', party: combatants.filter((c) => c.kind === 'heros'), scene: emptyScene('contact', 20, 20), pendingCascade: null,
+    mode: 'battle', party: combatants.filter((c) => c.camp === 'groupe'), scene: emptyScene('contact', 20, 20), pendingCascade: null,
     battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], over: null } as never,
   });
 }
@@ -179,7 +179,7 @@ describe('le Test de contact', () => {
   });
 
   it('chaque cible supplémentaire a son Test', () => {
-    mise({ a: { kind: 'ennemi' } });
+    mise({ a: { camp: 'ennemis' } });
     lancer(TOUCHER, 'e', { champs: { extraTargetIds: ['a'] } });
     const des = { e: 97, a: 12 } as Record<string, number>;
     draineCascade(banc.getState, 30, (s) => (s.kind === 'contactDuSort' ? des[s.meta!.cibleDuSort!] : undefined));
@@ -200,7 +200,7 @@ describe('le Test de contact', () => {
 
   it.each([['par l’IA', false], ['par un joueur', true]])('la défense d’un adversaire Empoisonné tenu %s compte son DR, au cœur 5e (CRB 042 l.13)', (_qui, joueur) => {
     const defense = (conditions: Combatant['conditions']) => {
-      mise({ cat: CAT_5E, e: { conditions, ...(joueur ? { kind: 'heros' } : {}) }, ...(joueur ? { h: { kind: 'ennemi' }, a: { kind: 'ennemi' } } : {}) });
+      mise({ cat: CAT_5E, e: { conditions, ...(joueur ? { camp: 'groupe' } : {}) }, ...(joueur ? { h: { camp: 'ennemis' }, a: { camp: 'ennemis' } } : {}) });
       lancer(TOUCHER, 'e', { defense: 22 });
       const etape: { target?: number; drComptes?: number; meta?: CascadeStep['meta'] } = garanti(contacts()[0], 'e', 'Test de contact');
       return joueur ? { cible: etape.target, dr: etape.drComptes ?? 0 } : { cible: etape.meta!.opposed!.aT.target, dr: etape.meta!.opposed!.aT.sl };
@@ -213,7 +213,7 @@ describe('le Test de contact', () => {
   it.each([['par l’IA', false], ['par un joueur', true]])('le lanceur tenu %s ajoute une fois son DR de réussite au contact réussi, jamais au contact raté (LDB 10 l.19)', (_qui, joueur) => {
     const dr = (de: number, bonus: number) => {
       const drBonus = [{ skill: { id: 'corps-a-corps' }, bonus, surReussite: true as const }];
-      mise({ h: { activeEffects: [{ label: 'Main sûre', bonus: 0, duration: { scale: 'adventure' }, drBonus }] as never, ...(joueur ? {} : { kind: 'ennemi' }) }, ...(joueur ? {} : { e: { kind: 'heros' }, a: { kind: 'ennemi' } }) });
+      mise({ h: { activeEffects: [{ label: 'Main sûre', bonus: 0, duration: { scale: 'adventure' }, drBonus }] as never, ...(joueur ? {} : { camp: 'ennemis' }) }, ...(joueur ? {} : { e: { camp: 'groupe' }, a: { camp: 'ennemis' } }) });
       lancer(TOUCHER, 'e', { defense: joueur ? 50 : de });
       if (!joueur) return contacts()[0].meta!.opposed!.aT.sl;
       deDeCombat(de);
@@ -224,12 +224,12 @@ describe('le Test de contact', () => {
   });
 
   it('l’adversaire tenu par un joueur défend lui-même contre le contact figé d’un lanceur que l’IA conduit', () => {
-    mise({ h: { kind: 'ennemi' }, e: { kind: 'heros' }, a: { kind: 'ennemi' } });
+    mise({ h: { camp: 'ennemis' }, e: { camp: 'groupe' }, a: { camp: 'ennemis' } });
     lancer(TOUCHER, 'e', { defense: 12 });
     expect(contactOuvert().map((c) => [c.jeteur, c.oppose])).toEqual([['e', 'h']]);
     jouer(97);
     expect(force('e')).toBe(30);
-    mise({ h: { kind: 'ennemi' }, e: { kind: 'heros' }, a: { kind: 'ennemi' } });
+    mise({ h: { camp: 'ennemis' }, e: { camp: 'groupe' }, a: { camp: 'ennemis' } });
     lancer(TOUCHER, 'e', { defense: 97 });
     jouer(3);
     expect(force('e')).toBe(0);

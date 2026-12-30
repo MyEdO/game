@@ -74,7 +74,8 @@ import { gestesDExtinction } from '../engine/feuDeCoque';
 import { compatibleAmmo, munitionQuiManque } from '../engine/items/munitions';
 import { aRecharger } from '../engine/weaponLoad';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { activeLoadout, bouclierUtilisable, loadoutLabel } from '../engine/items/lots';
+import { nomDeLaPanoplie } from './libelles';
+import { activeLoadout, bouclierUtilisable } from '../engine/items/lots';
 import { casqueAVisiere } from '../engine/items/mecanisme';
 import { itemLabel } from '../engine/items/don';
 import { isUnarmed } from '../engine/items/arme';
@@ -964,9 +965,9 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
    *  `activation` fixe la part du tour qu'elles prennent. */
   'manoeuvres-sur-soi': (ctx) => manoeuvresSurSoiJouables(ctx, 'action'),
   'manoeuvres-sur-soi-gratuites': (ctx) => manoeuvresSurSoiJouables(ctx, 'free'),
-  /** Les sets d'armes du porteur, chacun nommé par son contenu (`loadoutLabel`). */
+  /** Les sets d'armes du porteur, chacun nommé par ses armes (`nomDeLaPanoplie`). */
   'sets-d-armes': (ctx) =>
-    (ctx.active.loadouts ?? []).map((set) => ({ set, label: loadoutLabel(set, ctx.active, catalogueDuSelecteur(ctx)) })),
+    (ctx.active.loadouts ?? []).map((set) => ({ set, label: nomDeLaPanoplie(ctx.active, set, catalogueDuSelecteur(ctx)) })),
   'objets-au-sol': (ctx) => {
     const { active, state } = ctx;
     if (!state || !active.pos) return [];

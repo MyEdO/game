@@ -14,6 +14,7 @@ import { intentAllowedFor } from './netOwnership';
 import { testScene } from '../scenes/test-fixture';
 import { emptyScene } from './monde/scene';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -68,7 +69,7 @@ describe('le pilote d’auto-cadence joue le drive d’une étape-jet, chaque ge
   it('attaque en cadence Rapide : le jet d’attaque tombe et se confirme sans geste du joueur', () => {
     banc = ouvrirLeBanc({ cadence: 'rapide' });
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
-    openAttackCascade(g, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null, weaponUid: H.weapons[0].uid }, 'Attaque', 'action/attaquer');
+    openAttackCascade(g, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null, weaponUid: H.weapons[0].uid }, fixtureText('Attaque'), 'action/attaquer');
     expect(attaqueEnCours(g())?.result, 'témoin : le jet d’attaque attend').toBeNull();
     tickCombatAuto(g, banc.setState);
     banc.jusquA((s) => !attaqueEnCours(s), 20);
@@ -90,7 +91,7 @@ describe('la clôture `jetValider(flux)` (#3324) : jugée sur la fenêtre, comme
 
   it('avant le jet, la clôture est fermée sans un mot : l’attaque reste en attente', () => {
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
-    openAttackCascade(g, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null, weaponUid: H.weapons[0].uid }, 'Attaque', 'action/attaquer');
+    openAttackCascade(g, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null, weaponUid: H.weapons[0].uid }, fixtureText('Attaque'), 'action/attaquer');
     const avant = attaqueEnCours(g());
     g().jetValider('cascade');
     expect(attaqueEnCours(g())).toEqual(avant);

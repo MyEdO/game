@@ -383,7 +383,7 @@ export function creerActionsDesChefs(get: Get, set: Set) {
         case 'parler': {
           noterLeGeste(get, set, ref, compagnie, 'parole');
           const regle = garanti(entreeDe('regles', REGLE_DES_CHEFS.id, s.catalogue), REGLE_DES_CHEFS.id, 'règle des chefs');
-          return void openSequence(get, set, { title: regle.label, purpose: 'test', steps: [epreuveDeParole(s, compagnie, chef, leChef(s, ref)!.nom)] });
+          return void openSequence(get, set, { title: dataLabel(regle.label), purpose: 'test', steps: [epreuveDeParole(s, compagnie, chef, leChef(s, ref)!.nom)] });
         }
         case 'present':
           payerLesGages(get, set, presentPour(s, ref), { libelle: t('bourse.source.present') }, { compagnie });

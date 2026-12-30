@@ -23,6 +23,7 @@ import type { RegleOptionnelleId } from '../engine/policy';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import type { EffectTrigger } from '../engine/flowCore';
 import { tablesPosees } from './tablesPosees';
+import { inBattleId } from './monde/combatants';
 
 // Le moment du cycle de vie = un `EffectTrigger` (taxonomie UNIQUE, partagée avec les triggers de
 // DONNÉES). Les hooks portés ici sont le rôle MACHINERIE de l'arène sur ce vocabulaire (tick de
@@ -38,6 +39,8 @@ export interface CombatHookCtx {
   battle: BattleState;
   /** Combattant concerné (acteur du tour, défenseur d'une attaque, lanceur d'un sort…) selon la phase. */
   self?: Combatant;
+  /** Ceux que l'événement concerne (`CombatEventCtx.audience`) : à `onCombatStart`, ceux qui entrent en combat. */
+  audience?: readonly Combatant[];
   target?: Combatant;
   /** Les cibles d'un sort résolu (`onCastResolved`). */
   targets?: readonly Combatant[];
@@ -100,7 +103,7 @@ export function runCombatHooks(phase: EffectTrigger, ctx: CombatHookCtx): void {
     if (!relitLaBataille(phase)) { h.run(ctx); continue; }
     const courant = ctx.get().battle;
     if (!courant) return;
-    h.run({ ...ctx, battle: courant });
+    h.run({ ...ctx, battle: courant, audience: ctx.audience?.map((c) => inBattleId(courant, c.id) ?? c) });
     if (ctx.reprise?.suspend(h.id)) return;
   }
 }

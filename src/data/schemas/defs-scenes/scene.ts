@@ -28,8 +28,9 @@ import { integriteDuLieuSchema } from '../grammaire/integrite';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
 import { etatMagiqueSchema } from '../grammaire/etatMagique';
 import { grappinsDeRencontreSchema, MEMBRES_DE_LA_RENCONTRE, moraleDeRencontreSchema } from '../grammaire/abordage';
-import { arriveeSchema, campSchema, tenirLesZonesSchema, ZONES_DE_LA_SCENE } from '../grammaire/objectif';
-import { amateurSchema, dir8Schema, enumNomme, equipeSchema, idDIconeSchema, settlementSchema } from '../grammaire/valeurs/enums';
+import { evenementDeRoundSchema } from '../grammaire/evenementDeRound';
+import { arriveeSchema, campDeRencontreSchema, tenirLesZonesSchema } from '../grammaire/objectif';
+import { amateurSchema, campSchema, dir8Schema, enumNomme, idDIconeSchema, settlementSchema } from '../grammaire/valeurs/enums';
 import { charKeySchema } from '../grammaire/valeurs/profil';
 import { deckCoverSchema } from '../grammaire/valeurs/combat';
 import { entityAppearanceSchema } from '../grammaire/valeurs/apparence';
@@ -42,7 +43,7 @@ import {
 import { acheteurSchema, exclusSchema, qualitesMinimalesSchema, tarifsSchema } from '../grammaire/offreDuMarchand';
 import { barriereDeSceneSchema, executeesDe } from '../grammaire/mecanique/opsRecursives';
 import { franchissementDeZoneSchema, lecturesDuDR, porteeDeCotisationSchema, prixSchema } from '../grammaire/mecanique/valeursDOp';
-import { conditionSchema, conditionSurLaVue } from '../grammaire/mecanique/conditions';
+import { conditionSchema, conditionSurLaVue, ZONES_DE_LA_SCENE } from '../grammaire/mecanique/conditions';
 import { testDeSceneSansVoiesSchema } from '../grammaire/mecanique/tests';
 import {
   dotationDeTexteSchema,
@@ -705,6 +706,9 @@ export const triggerSchema = nommerChamps(z.strictObject({
    *  sans lui, un trigger posé au rez se déclenche depuis/vers l'étage au-dessus (`checkTriggers`, #803). */
   rect: rectSchema,
   once: z.boolean().optional(),
+  /** En combat, le camp dont un combattant qui entre dans la zone le joue ; absent, il ne joue qu'en exploration, et le camp
+   *  des ennemis seul, qu'en combat (`declencheurs.ts`). MyEdO/game#5211 */
+  camp: campSchema.optional(),
   /** Condition d'ENTRÉE (algèbre `Condition`, cf. `evalCondition`) — combinée en ET avec le `rect` et
    *  évaluée à l'entrée dans la zone. Absente = pas de garde (un pur événement horaire sans position =
    *  `delayedEffect`). */
@@ -712,7 +716,7 @@ export const triggerSchema = nommerChamps(z.strictObject({
   /** LOGIQUE exécutée à l'entrée : séquence d'effets + branches `si`/`test` (exécutée par `runFlow`). */
   flow: sceneFlowSchema,
   couvre: couvreSchema.optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, rect: { label: "rectangle" }, once: { label: "une seule fois" }, when: { label: "condition" }, flow: { label: "enchaînement", transparent: true }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, rect: { label: "rectangle" }, once: { label: "une seule fois" }, camp: { label: 'camp qui le déclenche en combat' }, when: { label: "condition" }, flow: { label: "enchaînement", transparent: true }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
 
 // ── Rencontre ───────────────────────────────────────────────────────────────────────────────────
 
@@ -766,18 +770,18 @@ export const victoryConditionSchema = z.discriminatedUnion('type', [
 export const encounterMemberSchema = nommerChamps(z.strictObject({
   /** La `SceneEntity` enrôlée. */
   entityId: ref(PERSONNAGES_DE_LA_SCENE),
-  /** Camp au spawn : 'allie' pose un combattant du côté des héros (ex. monture prêtée). Défaut 'ennemi'. */
-  side: equipeSchema.optional(),
+  /** Camp où il se bat ; absent : `ennemis`. MyEdO/game#5210 */
+  camp: campSchema.optional(),
   /** Coque qui représente le navire de campagne dans cette rencontre. */
   navireDeCampagne: z.boolean().optional(),
-  /** PNJ allié piloté par l'IA (`Combatant.aiControlled`) : un allié qui AGIT SEUL (défenseur de siège,
-   *  équipage d'une pièce…) au lieu d'être contrôlé par le joueur. Sans effet sur un membre 'enemy'. */
+  /** PNJ du groupe piloté par l'IA (`Combatant.aiControlled`) : un allié qui AGIT SEUL (défenseur de siège,
+   *  équipage d'une pièce…) au lieu d'être contrôlé par le joueur. Sans effet sur un membre d'un autre camp. */
   ai: z.boolean().optional(),
   /** Combat monté (`LDB 14`) : cet acteur est une MONTURE rideable (peut être enfourché). */
   mount: z.boolean().optional(),
   /** La monture chevauchée au spawn (pré-monté), parmi les montures de la rencontre. */
   ridesEntityId: ref(MONTURES_DE_LA_RENCONTRE).optional(),
-}), { entityId: { label: "entité" , texte: { regime: "technique"} }, side: { label: "côté"  }, navireDeCampagne: { label: "navire de campagne" }, ai: { label: "intelligence artificielle" }, mount: { label: "monture" }, ridesEntityId: { label: "monture" , texte: { regime: "technique"} } });
+}), { entityId: { label: "entité" , texte: { regime: "technique"} }, camp: { label: "camp"  }, navireDeCampagne: { label: "navire de campagne" }, ai: { label: "intelligence artificielle" }, mount: { label: "monture" }, ridesEntityId: { label: "monture" , texte: { regime: "technique"} } });
 
 /** `EncounterDef` — les circonstances d'Avantage initial (`AA 11 l.53-65`) et la fin de combat. */
 export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
@@ -790,12 +794,18 @@ export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
    *  Aplati en `Effect[]` par `finishVictory` (la déférence transition/dialogue + la mesure de récompense
    *  restent sur la séquence plate). */
   onVictory: sceneFlowSchema.optional(),
+  /** Ce que joue l'ouverture d'un Round (`declencheurs.jouerLesEvenementsDuRound`). MyEdO/game#5211 */
+  auRound: listeSansCle(z.array(evenementDeRoundSchema)).optional(),
   /** Objectif de victoire (#197). Absent = `allEnemiesDead` (défaut historique). */
   victoryCondition: victoryConditionSchema.optional(),
   /** Surprise (`LDB 13 l.52-81`) : camp pris en EMBUSCADE au début du combat. Les combattants de ce camp
    *  font un Test opposé de Perception vs la meilleure Discrétion des embusqueurs ; les vaincus gagnent
    *  l'État `Surpris`. Absent = personne n'est surpris. */
   surprise: campSchema.optional(),
+  /** Le camp embusqueur ; absent, l'adversaire du camp surpris, à deux camps. LDB 13 l.51, l.67 ; MyEdO/game#5210 */
+  embuscade: campSchema.optional(),
+  /** Ce qu'un camp a en propre dans cette rencontre. MyEdO/game#5210 */
+  camps: listeCle(campDeRencontreSchema, { nom: 'camp', de: (c) => c.camp }).optional(),
   /** Avantage initial — Manœuvrabilité (`AA 11 l.53-65`) : le camp indiqué possède un avantage de
    *  mouvement au début du combat (monté, terrain arboricole/aérien favorable…) → +2 à sa réserve
    *  d'Avantage en mode « Avantage de groupe » (`startAdvantagePools`). Absent = pas de circonstance. */
@@ -827,7 +837,7 @@ export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
    *  (`structureImmune`), ni le ciblage JOUEUR. HOMONYMES sans rapport : `siegesRequis` (sièges de
    *  coop, `noyau/netOwnership.ts`), le décor `siege` (fauteuil), l'Atout d'arme `siege`
    *  (`ADE II 08 l.292`). MyEdO/game#7566 */
-  siege: z.enum(['groupe', 'ennemis']).optional(),
+  siege: campSchema.optional(),
   couvre: couvreSchema.optional(),
   /** LDB 75 l.7 ; MyEdO/game#5222 */
   dangereuse: z.literal(true).optional(),
@@ -843,7 +853,11 @@ export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
   grappins: z.array(grappinsDeRencontreSchema).optional(),
   /** MSRC 14 l.163-165 */
   deroute: moraleDeRencontreSchema.optional(),
-}), PORTEES_DE_LA_RENCONTRE), { id: { label: "identifiant" , texte: { regime: "technique"} }, members: { label: "participants" }, onVictory: { label: "à la victoire" }, victoryCondition: { label: "condition de victoire" }, surprise: { label: "surprise"  }, maneuverability: { label: "manœuvrabilité"  }, threat: { label: "menace" }, terrain: { label: "terrain" }, banRanged: { label: "interdire le tir" }, siege: { label: "camp qui donne l’assaut" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, dangereuse: { label: "dangereuse" }, butinDesVaincus: { label: "butin des vaincus" }, adversaire: { label: "adversaire" }, depart: { label: "départ du groupe" }, grappins: { label: "lignes de grappin" }, deroute: { label: "morale de la rencontre" } });
+}).superRefine((r, ctx) => {
+  const tiers = [...(r.members ?? []).map((m) => m.camp), ...(r.camps ?? []).map((c) => c.camp)].some((camp) => camp && camp !== 'groupe' && camp !== 'ennemis');
+  if (r.surprise && !r.embuscade && tiers) ctx.addIssue({ code: 'custom', path: ['embuscade'], message: 'à plus de deux camps, le camp embusqueur se nomme' });
+  if (r.embuscade && r.embuscade === r.surprise) ctx.addIssue({ code: 'custom', path: ['embuscade'], message: 'un camp ne se surprend pas lui-même' });
+}), PORTEES_DE_LA_RENCONTRE), { id: { label: "identifiant" , texte: { regime: "technique"} }, members: { label: "participants" }, onVictory: { label: "à la victoire" }, auRound: { label: 'à l’ouverture d’un Round' }, victoryCondition: { label: "condition de victoire" }, surprise: { label: "surprise"  }, embuscade: { label: 'camp embusqueur' }, camps: { label: 'camps' }, maneuverability: { label: "manœuvrabilité"  }, threat: { label: "menace" }, terrain: { label: "terrain" }, banRanged: { label: "interdire le tir" }, siege: { label: "camp qui donne l’assaut" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, dangereuse: { label: "dangereuse" }, butinDesVaincus: { label: "butin des vaincus" }, adversaire: { label: "adversaire" }, depart: { label: "départ du groupe" }, grappins: { label: "lignes de grappin" }, deroute: { label: "morale de la rencontre" } });
 
 // ── Couches, zones, murs ────────────────────────────────────────────────────────────────────────
 

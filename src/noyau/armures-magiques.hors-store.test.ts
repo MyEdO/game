@@ -34,8 +34,8 @@ import { capacitesDeLOuvrage } from './verdictsDInterlude/composition';
 
 const porter = (qualite: string, ...ids: string[]): ItemInstance[] =>
   ids.map((id) => { const o = itemFromTrappingById(id, idsDeTest)!; return { ...o, equipped: true, qualities: [...o.qualities, { id: qualite }] }; });
-const combattant = (id: string, kind: Combatant['kind'], items: ItemInstance[], x: number): Combatant => {
-  const c = combattantDeTest({ id, kind, items, pos: { x, y: 0 } });
+const combattant = (id: string, camp: Combatant['camp'], items: ItemInstance[], x: number): Combatant => {
+  const c = combattantDeTest({ id, camp, items, pos: { x, y: 0 } });
   recomputeLoadout(c);
   return c;
 };
@@ -50,9 +50,9 @@ describe('Armure argentée scintillante (ADE II 04 l.367)', () => {
   /** L'adversaire Engagé et l'éloigné sont-ils Aveuglés au début du Round, sur un Test au dé `jet` ? */
   function eblouis(jet: number, lightLevel: number, pieces: string[]): [boolean, boolean] {
     const banc = ouvrirLeBanc();
-    const porteur = combattant('porteur', 'heros', porter('armure-argentee-scintillante', ...pieces), 0);
-    const engagé = combattant('engage', 'ennemi', [], 1);
-    const loin = combattant('loin', 'ennemi', [], 6);
+    const porteur = combattant('porteur', 'groupe', porter('armure-argentee-scintillante', ...pieces), 0);
+    const engagé = combattant('engage', 'ennemis', [], 1);
+    const loin = combattant('loin', 'ennemis', [], 6);
     engage(porteur, engagé);
     banc.setState({
       battle: batailleDe([porteur, engagé, loin]), mode: 'battle', scene: emptyScene('scene-740'), gameTime: 720, lightLevel, party: [], journal: [],
@@ -73,7 +73,7 @@ describe('Armure argentée scintillante (ADE II 04 l.367)', () => {
 
 describe('une armure faite pour une autre Taille (ADE II 04 l.306)', () => {
   it('la plate trop petite se refuse ; la maille, la plate à sa Taille et la plate trop grande se portent', () => {
-    const refus = (id: string, size: 'moyenne' | 'petite', sizeFor: 'petite' | 'grande' = 'petite') => { const o = { ...itemFromTrappingById(id, idsDeTest)!, sizeFor }; return refusDePorter({ ...combattant('h', 'heros', [o], 0), size }, o.uid)?.motif ?? null; };
+    const refus = (id: string, size: 'moyenne' | 'petite', sizeFor: 'petite' | 'grande' = 'petite') => { const o = { ...itemFromTrappingById(id, idsDeTest)!, sizeFor }; return refusDePorter({ ...combattant('h', 'groupe', [o], 0), size }, o.uid)?.motif ?? null; };
     expect([refus('plastron', 'moyenne'), refus('cotte-de-mailles', 'moyenne'), refus('plastron', 'petite'), refus('plastron', 'moyenne', 'grande')]).toEqual(['armureHorsDeSaTaille', null, null, null]);
   });
 });
@@ -104,8 +104,8 @@ describe('un coup entier contre une pièce magique (ADE II 04 l.343, l.364-370, 
   /** La cible aux 20 Blessures, vêtue de `items`, face à un adversaire. */
   function banc(items: ItemInstance[], blessures = 20): { banc: Banc; a: Combatant; c: Combatant } {
     const b = ouvrirLeBanc({ catalogue: catalogueAvec({}, { regles: { ...SANS_DEROUTE, 'combat-deviation-critique': false } }) });
-    const a = combattant('a', 'ennemi', [], 0);
-    const c = Object.assign(combattant('c', 'ennemi', items, 1), { wounds: { ...blessuresDeBase(20), current: blessures } });
+    const a = combattant('a', 'ennemis', [], 0);
+    const c = Object.assign(combattant('c', 'ennemis', items, 1), { wounds: { ...blessuresDeBase(20), current: blessures } });
     b.setState({ battle: batailleDe([a, c]), mode: 'battle', scene: emptyScene('scene-740'), party: [], journal: [], pendingCascade: null, suspendedCascades: [] });
     return { banc: b, a, c };
   }
@@ -154,7 +154,7 @@ describe('un coup entier contre une pièce magique (ADE II 04 l.343, l.364-370, 
 describe('le premier Dégât du jour (ADE II 04 l.349)', () => {
   it('au jour neuf, chaque porteur du groupe le retrouve, pas avant', () => {
     const b = ouvrirLeBanc();
-    const party = ['h1', 'h2', 'h3'].map((id) => combattant(id, 'heros', porter('armure-magique', 'plastron'), 0));
+    const party = ['h1', 'h2', 'h3'].map((id) => combattant(id, 'groupe', porter('armure-magique', 'plastron'), 0));
     party.forEach((h) => damageArmour(h, 'corps'));
     b.setState({ party, gameTime: 23 * 60 });
     const uses = () => b.getState().party.map((h) => !!h.items![0].premierDegatDuJour);

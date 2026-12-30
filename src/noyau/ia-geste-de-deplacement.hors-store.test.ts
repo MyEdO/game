@@ -49,9 +49,9 @@ function scene(murs: readonly string[] = []): Scene {
   return { id: 's', label: '', dimensions: { w: 30, h: 21 }, layers: [{ z: 0, tiles }], entities: [], dialogues: [], triggers: [], encounters: [], flags: {} } as never;
 }
 
-const C = (kind: 'heros' | 'ennemi', id: string, x: number, over: Partial<Combatant> = {}): Combatant =>
+const C = (camp: 'groupe' | 'ennemis', id: string, x: number, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id, name: id, label: id, kind, ...(kind === 'heros' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y: 10 }, movement: 4,
+    id, name: id, label: id, camp, ...(camp === 'groupe' ? {} : { porteurDeFiche: FICHE_DE_TEST }), pos: { x, y: 10 }, movement: 4,
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }],
     conditions: [], skills: [], talents: [], wounds: blessuresDeBase(10), advantage: elanFixe(0), engagedWith: [], psychState: [],
@@ -77,9 +77,9 @@ const ici = (id: string) => g().battle!.combatants.find((c) => c.id === id)!;
 
 /** Un ennemi `e` sous la Peur du héros `h` (LDB 21 l.27), sa Force Mentale `fm`. */
 function sousLaPeur(heroX: number, fm: number): { e: Combatant; h: Combatant } {
-  const e = C('ennemi', 'e', 2, { psychState: [{ type: 'peur', sourceId: 'h', indice: 1, calmeDR: 0 }], influencesDeRencontre: { charmer: 'sansIncidence' } });
+  const e = C('ennemis', 'e', 2, { psychState: [{ type: 'peur', sourceId: 'h', indice: 1, calmeDR: 0 }], influencesDeRencontre: { charmer: 'sansIncidence' } });
   e.characteristics['force-mentale'] = fm;
-  const h = C('heros', 'h', heroX, { psychImmune: true }); // ni l'Intimidation ni le Charme n'ouvrent sa défense
+  const h = C('groupe', 'h', heroX, { psychImmune: true }); // ni l'Intimidation ni le Charme n'ouvrent sa défense
   poser([e, h], ['e', 'h']);
   return { e, h };
 }
@@ -117,9 +117,9 @@ describe('cadence manuelle : le geste de l’IA ne bloque jamais son tour (Cours
 describe('#5046 — le cavalier de l’IA prend le chemin et l’empreinte de sa monture (LDB 14 l.179 ; LDB 15 l.12)', () => {
   it('une brèche d’une case, trop étroite pour la monture : il met pied à terre devant elle', () => {
     const mur = Array.from({ length: 21 }, (_, y) => y).filter((y) => y !== 10).map((y) => `6,${y}`);
-    const cavalier = C('ennemi', 'c', 2, { mountId: 'm' });
-    const monture = C('ennemi', 'm', 2, { riderId: 'c', footprint: 2, movement: 8, weapons: [] });
-    const h = C('heros', 'h', 9);
+    const cavalier = C('ennemis', 'c', 2, { mountId: 'm' });
+    const monture = C('ennemis', 'm', 2, { riderId: 'c', footprint: 2, movement: 8, weapons: [] });
+    const h = C('groupe', 'h', 9);
     poser([cavalier, monture, h], ['c', 'h'], scene(mur));
     const entree = buildAiInput(ici('c'), g);
     const auDela = [...reachable(g().scene!, ici('c').pos!, entree.movement, entree.env).keys()].filter((k) => tileFromKey(k).x > 6);
@@ -132,17 +132,17 @@ describe('#5046 — le cavalier de l’IA prend le chemin et l’empreinte de sa
 
 describe('#5045 — le Vol de l’IA se plie aux États (`mouvementDeVol`, LDB 16 l.35, l.64 ; LDB 85 l.433)', () => {
   it('Empêtré : ni Vol ni Marche, il reste sur sa case', () => {
-    const e = C('ennemi', 'e', 2, { traits: [{ id: 'vol', value: 20 }] });
+    const e = C('ennemis', 'e', 2, { traits: [{ id: 'vol', value: 20 }] });
     poserLEtat(e, 'empetre', 1, catalogueDuProcessus());
-    poser([e, C('heros', 'h', 25)], ['e', 'h']);
+    poser([e, C('groupe', 'h', 25)], ['e', 'h']);
     tourDe('e', 1);
     expect(ici('e').pos).toEqual({ x: 2, y: 10 });
   });
 
   it('À Terre : il ne vole pas, il rampe de la moitié de sa Marche', () => {
-    const e = C('ennemi', 'e', 2, { traits: [{ id: 'vol', value: 20 }] });
+    const e = C('ennemis', 'e', 2, { traits: [{ id: 'vol', value: 20 }] });
     poserLEtat(e, 'a-terre', 1, catalogueDuProcessus());
-    poser([e, C('heros', 'h', 25)], ['e', 'h']);
+    poser([e, C('groupe', 'h', 25)], ['e', 'h']);
     tourDe('e', 1);
     expect(chebyshev(ici('e').pos!, { x: 2, y: 10 })).toBeLessThanOrEqual(2);
   });
@@ -158,10 +158,10 @@ function heroAuTour(vol: number | null): Combatant {
   g().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = g().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
   H.pos = { x: 10, y: 10 };
   H.engagedWith = [];
-  for (const e of b.combatants) if (e.kind === 'ennemi') e.pos = { x: 28, y: 1 };
+  for (const e of b.combatants) if (e.camp === 'ennemis') e.pos = { x: 28, y: 1 };
   banc.setState({ pendingCascade: null });
   donnerUnTourNeuf(banc, H.id, { preview: null });
   return H;
@@ -201,9 +201,9 @@ const decision = (id: string) => chooseEnemyAction(buildAiInput(ici(id), g));
 
 describe('#5044 — le Brisé Engagé ne frappe pas : il fuit par le Désengagement du joueur (LDB 16 l.52 ; LDB 15 l.43-61)', () => {
   it('aucune frappe ; son départ du contact passe par l’étape de Désengagement ; le tour passe', () => {
-    const e = C('ennemi', 'e', 10, { engagedWith: ['h'] });
+    const e = C('ennemis', 'e', 10, { engagedWith: ['h'] });
     poserLEtat(e, 'brise', 1, catalogueDuProcessus());
-    const h = C('heros', 'h', 11, { engagedWith: ['e'], aiControlled: true });
+    const h = C('groupe', 'h', 11, { engagedWith: ['e'], aiControlled: true });
     poser([e, h], ['e', 'h']);
     tourDe('e', 1);
     expect(attaquesDe('e'), 'aucune frappe').toEqual([]);
@@ -215,11 +215,11 @@ describe('#5044 — le Brisé Engagé ne frappe pas : il fuit par le Désengagem
 describe('le Brisé que la frappe gratuite abat dans sa fuite passe la main (LDB 15 l.61)', () => {
   it('le reste de son geste ne se joue pas au nom du suivant, Brisé et Engagé lui aussi, qui décide de son propre tour', () => {
     const brise = (id: string, x: number) => {
-      const c = C('ennemi', id, x, { engagedWith: ['h'] });
+      const c = C('ennemis', id, x, { engagedWith: ['h'] });
       poserLEtat(c, 'brise', 1, catalogueDuProcessus());
       return c;
     };
-    const h = C('heros', 'h', 11, { engagedWith: ['e', 'f'], aiControlled: true, weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 200 }, qualities: [] }] as never });
+    const h = C('groupe', 'h', 11, { engagedWith: ['e', 'f'], aiControlled: true, weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 200 }, qualities: [] }] as never });
     h.characteristics['capacite-de-combat'] = 95;
     poser([brise('e', 10), brise('f', 12), h], ['e', 'f', 'h']);
     banc.setState({ battle: { ...g().battle!, acted: true } });
@@ -240,16 +240,16 @@ const PIECE: Weapon = { uid: 'pc1', label: 'Pièce', type: 'distance', damage: {
 
 describe('#5048, #5049 — l’IA passe la porte du tir du joueur, quel que soit le porteur (`firedAttackBlock`)', () => {
   it('#5048 : un héros en Auto-combat sans munition ne tire pas (LDB 62 l.106)', () => {
-    const h = C('heros', 'h', 4, { weapons: [ARC], aiControlled: true });
-    poser([h, C('ennemi', 'e', 12)], ['h', 'e']);
+    const h = C('groupe', 'h', 4, { weapons: [ARC], aiControlled: true });
+    poser([h, C('ennemis', 'e', 12)], ['h', 'e']);
     expect(decision('h').kind, 'la décision lit la porte').not.toBe('tir');
     tourDe('h', 1);
     expect(tirsDe('h'), 'aucun tir').toEqual([]);
   });
 
   it('#5049 : un ennemi ne tire pas sa pièce à Bout Portant (ADE II 08 l.253)', () => {
-    const e = C('ennemi', 'e', 11, { weapons: [PIECE] });
-    poser([e, C('heros', 'h', 8)], ['e', 'h']);
+    const e = C('ennemis', 'e', 11, { weapons: [PIECE] });
+    poser([e, C('groupe', 'h', 8)], ['e', 'h']);
     expect(decision('e').kind, 'la décision lit la porte').not.toBe('tir');
     tourDe('e', 1);
     expect(tirsDe('e'), 'aucun tir').toEqual([]);
@@ -258,9 +258,9 @@ describe('#5048, #5049 — l’IA passe la porte du tir du joueur, quel que soit
 
 describe('#5050 — le frénétique vise la cible que la Frénésie impose au joueur (`cibleImposee`, LDB 21 l.33)', () => {
   it('le plus proche par la distance de combat, pas par Manhattan : il frappe A, jamais B', () => {
-    const e = C('ennemi', 'e', 10, { psychState: [{ type: 'frenesie' }] as never });
-    const a = C('heros', 'A', 13, { pos: { x: 13, y: 13 }, aiControlled: true });
-    const b = C('heros', 'B', 14, { aiControlled: true });
+    const e = C('ennemis', 'e', 10, { psychState: [{ type: 'frenesie' }] as never });
+    const a = C('groupe', 'A', 13, { pos: { x: 13, y: 13 }, aiControlled: true });
+    const b = C('groupe', 'B', 14, { aiControlled: true });
     poser([e, a, b], ['e', 'A', 'B']);
     tourDe('e', 1);
     expect([attaquesDe('e', 'A').length > 0, attaquesDe('e', 'B')], 'il frappe A, jamais B').toEqual([true, []]);
@@ -277,8 +277,8 @@ describe('la Charge de l’IA est le geste du joueur (`chargeArmee`, LDB 15 l.35
   });
 
   it('un volant Charge par le chemin du geste : déclarée, au contact, il frappe', () => {
-    const e = C('ennemi', 'e', 2, { traits: [{ id: 'vol', value: 20 }] as never });
-    poser([e, C('heros', 'h', 9, { aiControlled: true })], ['e', 'h']);
+    const e = C('ennemis', 'e', 2, { traits: [{ id: 'vol', value: 20 }] as never });
+    poser([e, C('groupe', 'h', 9, { aiControlled: true })], ['e', 'h']);
     tourDe('e', 1);
     expect(chargesDe('e').length, 'la Charge est déclarée').toBe(1);
     expect(chebyshev(ici('e').pos!, ici('h').pos!), 'au contact').toBe(1);
@@ -289,9 +289,9 @@ describe('la Charge de l’IA est le geste du joueur (`chargeArmee`, LDB 15 l.35
 describe('cadence manuelle : l’attaque de l’IA ne bloque jamais son tour (frappe, défense du héros, gratuites)', () => {
   it('le joueur répond à chacune de ses fenêtres ; la frappe et la Morsure partent, le tour passe', () => {
     banc = ouvrirLeBanc({ cadence: 'manuel' });
-    const e = C('ennemi', 'e', 10, { traits: [{ id: 'morsure', value: 6 }] as never, advantage: elanFixe(4)});
+    const e = C('ennemis', 'e', 10, { traits: [{ id: 'morsure', value: 6 }] as never, advantage: elanFixe(4)});
     e.characteristics['capacite-de-combat'] = 95;
-    const h = C('heros', 'h', 11, { wounds: blessuresDeBase(80) });
+    const h = C('groupe', 'h', 11, { wounds: blessuresDeBase(80) });
     h.characteristics['capacite-de-combat'] = 5; // il perd l'opposition : l'Avantage de `e` paie la Morsure (LDB 85 l.387)
     poser([e, h], ['e', 'h']);
     tourDe('e', 1);
@@ -307,7 +307,7 @@ describe('cadence manuelle : l’attaque de l’IA ne bloque jamais son tour (fr
 describe('non-régression : en Rapide, le Désengagement d’un héros manuel reste à lui', () => {
   it('son menu de Désengagement attend son joueur : l’Auto-cadence n’y touche pas', () => {
     banc = ouvrirLeBanc({ cadence: 'rapide' });
-    poser([C('heros', 'h', 10, { engagedWith: ['e'] }), C('ennemi', 'e', 11, { engagedWith: ['h'] })], ['h', 'e']);
+    poser([C('groupe', 'h', 10, { engagedWith: ['e'] }), C('ennemis', 'e', 11, { engagedWith: ['h'] })], ['h', 'e']);
     g().cliquerLaCase({ x: 7, y: 10 }, undefined, { confirm: true });
     const menu = etapeTenue(g(), 'desengagement');
     expect(menu, 'témoin : le Désengagement du héros est ouvert').toMatchObject({ actorId: 'h' });
@@ -324,9 +324,9 @@ function jusquAuTourSuivant(): void {
 describe('#5044 — le héros en Auto-combat Brisé et Engagé se désengage PUIS s’éloigne (LDB 16 l.52 ; LDB 15 l.43-61)', () => {
   it.each([3, 0])('Avantage %s : il quitte le contact et le Déplacement réarmé l’éloigne', (avantage) => {
     banc = ouvrirLeBanc({ cadence: 'auto' });
-    const h = C('heros', 'h', 10, { engagedWith: ['e'], advantage: elanFixe(avantage)});
+    const h = C('groupe', 'h', 10, { engagedWith: ['e'], advantage: elanFixe(avantage)});
     poserLEtat(h, 'brise', 1, catalogueDuProcessus());
-    poser([h, C('ennemi', 'e', 11, { engagedWith: ['h'] })], ['h', 'e']);
+    poser([h, C('ennemis', 'e', 11, { engagedWith: ['h'] })], ['h', 'e']);
     seedBattleRng(1);
     runEnemyAI(g, banc.setState, 'h');
     jusquAuTourSuivant();
@@ -337,9 +337,9 @@ describe('#5044 — le héros en Auto-combat Brisé et Engagé se désengage PUI
 describe('#5042 — touché en fuyant, le héros en Auto-combat joue sa fenêtre de fuite (LDB 15 l.43-61)', () => {
   it('Brisé, Engagé et sans Action : il fuit, son Test de Calme se joue, et le tour passe', () => {
     banc = ouvrirLeBanc({ cadence: 'auto' });
-    const h = C('heros', 'h', 10, { engagedWith: ['e'] });
+    const h = C('groupe', 'h', 10, { engagedWith: ['e'] });
     poserLEtat(h, 'brise', 1, catalogueDuProcessus());
-    poser([h, C('ennemi', 'e', 11, { engagedWith: ['h'] })], ['h', 'e']);
+    poser([h, C('ennemis', 'e', 11, { engagedWith: ['h'] })], ['h', 'e']);
     banc.setState({ party: [h], battle: { ...g().battle!, acted: true } });
     seedBattleRng(1);
     let fuite = false;
@@ -357,8 +357,8 @@ describe('une seule règle de re-décision, bornée : le tour dont le geste reto
   function charge(): void {
     banc = ouvrirLeBanc({ cadence: 'auto' });
     clearAiTurnLog();
-    const h = C('heros', 'h', 4, { pos: { x: 4, y: 0 } });
-    poser([h, C('ennemi', 'e', 0, { pos: { x: 0, y: 0 } })], ['h', 'e'], testScene() as never);
+    const h = C('groupe', 'h', 4, { pos: { x: 4, y: 0 } });
+    poser([h, C('ennemis', 'e', 0, { pos: { x: 0, y: 0 } })], ['h', 'e'], testScene() as never);
     seedBattleRng(3);
     maybeRunEnemyTurn(g, banc.setState);
     for (let i = 0; i < 300 && !attaqueEnCours(g()); i++) if (!banc.jusquALaProchaine()) break;
@@ -398,8 +398,8 @@ describe('une seule source d’arme entre la décision et la porte du tir (`offr
     ['arc puis arbalète vide', [ARC, ARBALETE]],
     ['arbalète vide puis arc', [ARBALETE, ARC]],
   ] as const)('%s : la décision dit ce que le geste fait, sans refus ni re-décision, et l’arme prête tire', (_, armes) => {
-    const e = C('ennemi', 'e', 4, { weapons: [...armes], skills: [{ id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 0 }] });
-    poser([e, C('heros', 'h', 16, { aiControlled: true })], ['e', 'h']);
+    const e = C('ennemis', 'e', 4, { weapons: [...armes], skills: [{ id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 0 }] });
+    poser([e, C('groupe', 'h', 16, { aiControlled: true })], ['e', 'h']);
     expect(decision('e').kind === 'tir', 'la décision lit la porte du geste').toBe(true);
     seedBattleRng(1);
     runEnemyAI(g, banc.setState, 'e');
@@ -413,10 +413,10 @@ describe('une seule source d’arme entre la décision et la porte du tir (`offr
 describe('la cible d’attaque du joueur lit sa pulsion (`cibleDAttaque` : LDB 21 l.21 Animosité, l.41 Haine ; #3045)', () => {
   it.each(['animosite', 'haine'])('%s : son clic frappe l’allié visé, jamais un autre allié', (type) => {
     banc = ouvrirLeBanc({ cadence: 'manuel' });
-    const h = C('heros', 'h', 10, { psychState: [{ type, cible: ciblePsy.groupe('elfe'), active: true }] as never });
-    const vise = C('heros', 'a', 11, { groups: ['elfe'] } as never);
-    const autre = C('heros', 'b', 9, { groups: ['nain'] } as never);
-    poser([h, vise, autre, C('ennemi', 'e', 25)], ['h', 'a', 'b', 'e']);
+    const h = C('groupe', 'h', 10, { psychState: [{ type, cible: ciblePsy.groupe('elfe'), active: true }] as never });
+    const vise = C('groupe', 'a', 11, { groups: ['elfe'] } as never);
+    const autre = C('groupe', 'b', 9, { groups: ['nain'] } as never);
+    poser([h, vise, autre, C('ennemis', 'e', 25)], ['h', 'a', 'b', 'e']);
     g().cliquerLaCase({ x: 9, y: 10 }, 'b', { confirm: true });
     expect([attaqueEnCours(g()), g().pendingCascade], 'l’allié hors de la pulsion n’est pas une cible').toEqual([null, null]);
     g().cliquerLaCase({ x: 11, y: 10 }, 'a', { confirm: true });
@@ -433,7 +433,7 @@ describe('la porte fermée qui barre seule la route (#7605)', () => {
   });
 
   it('il y va, l’ouvre par le verbe du joueur, passe et frappe, en un tour et sans joueur', () => {
-    const e = C('ennemi', 'e', 5), h = C('heros', 'h', 8);
+    const e = C('ennemis', 'e', 5), h = C('groupe', 'h', 8);
     poser([e, h], ['e', 'h'], pieceFermee());
     tourDe('e', 3);
     expect(doorIsOpen(g().scene!, g().scene!.walls!.find((w) => w.door)!)).toBe(true);

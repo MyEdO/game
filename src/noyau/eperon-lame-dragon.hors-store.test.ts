@@ -7,7 +7,7 @@ import { ouvrirLeBanc } from './banc.testkit';
 const COQUE = 900;
 const CHARS = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const coque = (id: string, vehicule: string, x: number): Combatant => combattantDeTest({
-  id, label: id, kind: 'pnj', bodyShape: 'vehicule', creatureId: vehicule, characteristics: CHARS, wounds: blessuresDeBase(COQUE), pos: { x, y: 2 },
+  id, label: id, camp: 'neutre', bodyShape: 'vehicule', creatureId: vehicule, characteristics: CHARS, wounds: blessuresDeBase(COQUE), pos: { x, y: 2 },
 });
 
 /** Ce que perdent un navire-dragon et le `vise` qu'il percute de plein fouet, son éperon à `ram` au catalogue. */

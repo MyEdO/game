@@ -18,9 +18,9 @@
 @keyframes gs-pas { 50% { transform: translateY(-5px); } }
 .gs-champ .pion .pv-fig { display: none; }
 .gs-champ .pion .socle { stroke: var(--gs-socle); stroke-width: 1.2; }
-.gs-champ .pion.camp-heros .socle { stroke: var(--gs-socle-heros); stroke-width: 3; }
-.gs-champ .pion.camp-ennemi:not(.abordable) .socle { stroke: var(--gs-socle-ennemi); stroke-width: var(--gs-trait-ennemi); }
-.gs-champ .pion.camp-heros.actif::before { display: none; }
+.gs-champ .pion.camp-groupe .socle { stroke: var(--gs-socle-heros); stroke-width: 3; }
+.gs-champ .pion.camp-ennemis:not(.abordable) .socle { stroke: var(--gs-socle-ennemi); stroke-width: var(--gs-trait-ennemi); }
+.gs-champ .pion.camp-groupe.actif::before { display: none; }
 .gs-champ .pion.abordable { cursor: pointer; }
 .gs-champ .pion.cle .socle { stroke: var(--gs-or); stroke-width: 3; }
 :where(.gs-champ) .pion .halo { fill: var(--gs-halo); }
@@ -80,12 +80,9 @@
 .gs-fil::before { content: ""; position: absolute; z-index: -1; inset: calc(-120 * var(--u)) calc(-140 * var(--u)) calc(-90 * var(--u)) calc(-140 * var(--u)); background: radial-gradient(closest-side, rgba(var(--gs-fond), .82), rgba(var(--gs-fond), .62) 55%, transparent); }
 .gs-ambition { font: 400 max(16px, calc(20 * var(--u)))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-but { width: fit-content; margin-top: calc(4 * var(--u)); font: 500 calc(38 * var(--u))/1.08 "Grenze Gotisch", serif; }
-.gs-fil > .gs-pourquoi { max-width: calc(520 * var(--u)); margin-top: calc(6 * var(--u)); line-height: 1.3; color: var(--gs-os); }
-.gs-fil > .gs-appel { width: fit-content; margin-top: calc(16 * var(--u)); }
-.gs-chrome:not(.gs-ecran) > .gs-outils { position: absolute; right: calc(40 * var(--u)); top: calc(34 * var(--u)); margin-top: -9px; }
 .grande-scene .gs-chrome:not(.gs-ecran) .gs-outil { min-height: 40px; font-size: max(16px, calc(20 * var(--u))); }
 .grande-scene .gs-chrome:not(.gs-ecran) :is(small, .gs-equipe .gs-membre, .gs-lieu p, .gs-ambition) { font-size: max(14px, calc(18 * var(--u))); }
-.grande-scene .gs-fil > .gs-pourquoi { font-size: max(16px, calc(21 * var(--u))); }
+.gs-lieu > .gs-appel { width: fit-content; margin: calc(12 * var(--u)) 0 0 auto; text-align: left; text-shadow: none; }
 /* la frise des portraits prend la largeur que les gestes du lieu lui laissent, et monte d'un rang au-delà */
 .gs-au-pied { position: absolute; left: calc(44 * var(--u)); right: calc(40 * var(--u)); bottom: calc(34 * var(--u)); display: flex; align-items: flex-end; justify-content: space-between; gap: calc(40 * var(--u)); }
 .gs-equipe { flex: 1; display: flex; flex-wrap: wrap-reverse; align-items: flex-end; gap: calc(14 * var(--u)); }
@@ -104,12 +101,12 @@
 .gs-de-la-semaine .gs-carte:has(.gs-ou) { align-items: start; text-align: left; border-left: calc(4 * var(--u)) solid var(--gs-or); }
 .gs-carte:has(.gs-ou) small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; margin-top: calc(4 * var(--u)); }
 .gs-carte .gs-ou { display: block; margin-top: calc(5 * var(--u)); font: 700 max(14px, calc(18 * var(--u)))/1.2 "Alegreya Sans", sans-serif; font-style: normal; color: var(--gs-marque); }
-.gs-fil > .gs-outils { justify-content: flex-start; margin-top: calc(8 * var(--u)); }
-.gs-lieu .gs-outils { justify-content: flex-end; margin: calc(5 * var(--u)) 0 -9px; }
+.gs-lieu .gs-barre { justify-content: flex-end; margin-top: calc(10 * var(--u)); }
+.grande-scene:not(.noms) .gs-prenom { display: none; }
 .gs-nouvelles { position: absolute; left: 50%; bottom: calc(180 * var(--u)); width: calc(760 * var(--u)); transform: translateX(-50%); display: grid; gap: calc(6 * var(--u)); text-align: center; text-shadow: 0 1px 6px rgb(var(--gs-contour)), 0 0 12px rgb(var(--gs-contour)); }
 .gs-nouvelles p { animation: gs-nouvelle 9s forwards; }
 :is(.gs-au-pied, .gs-conversation) > .gs-nouvelles { bottom: calc(100% + 16 * var(--u)); }
-.parle > .gs-fil > .gs-pourquoi, .grande-scene.parle .gs-noms { display: none; }
+.grande-scene.parle .gs-noms { display: none; }
 .gs-nouvelles > :is(.gs-refus, .gs-outils) { justify-self: center; }
 @keyframes gs-nouvelle { 0% { opacity: 0; } 6%, 80% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .gs-champ > .plateau, .gs-lumiere, .gs-sortie { transition: none; } .gs-seuil { animation: none; } }
@@ -238,7 +235,7 @@
 .gs-rang:has(.gs-insigne) > .gs-compagnon > .gs-pied { margin-bottom: calc(26 * var(--u)); }
 .gs-compagnon[aria-pressed="false"]:not(:hover) > .gs-pied > svg.figurine { filter: brightness(.62) saturate(.85); }
 .grande-scene .gs-compagnon[aria-pressed="true"] { border-color: var(--gs-or); background: var(--gs-choisi) border-box; box-shadow: 0 0 calc(10 * var(--u)) var(--gs-eclat); }
-.gs-compagnon > b { font: 500 max(16px, calc(28 * var(--u)))/1.05 "Grenze Gotisch", serif; overflow-wrap: break-word; }
+.gs-compagnon > b { font: 500 max(16px, calc(min(28, 190 / var(--colonnes, 1)) * var(--u)))/1.05 "Grenze Gotisch", serif; overflow-wrap: break-word; }
 .gs-compagnon > span:not(.gs-pied, .gs-vie, .gs-mesure) { margin-top: calc(2 * var(--u)); font: max(14px, calc(18 * var(--u)))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-compagnon > .gs-vie { flex: none; margin-top: calc(8 * var(--u)); }
 .grande-scene .gs-compagnon.gs-libre { border: 1px dashed var(--gs-rond); background: rgba(var(--gs-fond), .6); }
@@ -252,7 +249,7 @@
 .gs-troupe > .gs-vie { flex: none; }
 :is(.gs-compagnon, .gs-troupe) > .gs-mesure { container: charge / inline-size; flex: none; gap: calc(3 * var(--u)) calc(8 * var(--u)); margin-top: calc(7 * var(--u)); font-size: max(14px, calc(19 * var(--u))); text-align: left; }
 :is(.gs-compagnon, .gs-troupe) > .gs-mesure > small { line-height: 1.15; }
-@container charge (max-width: 135px) { .gs-mesure > :first-child { display: none; } .gs-mesure > em { grid-column: 1 / -1; text-align: center; } }
+@container charge (max-width: 135px) { .gs-mesure > :first-child { display: none; } .gs-mesure > em { grid-column: 1 / -1; text-align: center; } .gs-compagnon > .gs-mesure > small { display: none; } }
 .gs-foule { flex: 1; min-height: 0; display: flex; isolation: isolate; margin-bottom: calc(10 * var(--u)); }
 .gs-foule > .gs-pied { flex: 1 1 0; min-width: 0; }
 .gs-foule > .gs-pied > svg.figurine { width: min(290cqw / var(--ampleur), 82cqh / var(--stature)); }
@@ -294,7 +291,8 @@
 .gs-vecu h3 { margin: 0 0 calc(10 * var(--u)); }
 .gs-vecu > p { font: max(16px, calc(22 * var(--u)))/1.4 Alegreya, serif; }
 .gs-vecu > section > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(10 * var(--u)) calc(12 * var(--u)); }
-.gs-vecu > .gs-suivi > div { display: block; columns: 2; column-gap: calc(12 * var(--u)); }
+.gs-vecu > .gs-suivi > div { display: block; }
+.gs-vecu > .gs-suivi > div:has(> .gs-ligne) { columns: 2; column-gap: calc(12 * var(--u)); }
 .gs-vecu > .gs-suivi .gs-ligne { break-inside: avoid; }
 .gs-besoin { display: grid; grid-template-columns: calc(52 * var(--u)) minmax(0, 1fr) auto; gap: 0 calc(16 * var(--u)); align-content: start; padding: calc(14 * var(--u)) calc(18 * var(--u)); border-left: calc(4 * var(--u)) solid var(--gs-perte); background: rgba(var(--gs-fond), .9); }
 .gs-besoin.couvert { border-left-color: var(--gs-gain); }
@@ -399,6 +397,27 @@ h3 + .gs-entrees { flex: none; max-height: none; }
 .gs-papier b { font: 500 max(16px, calc(28 * var(--u)))/1.1 "Grenze Gotisch", serif; }
 .gs-papier p { margin: calc(6 * var(--u)) 0 0; font: max(16px, calc(20 * var(--u)))/1.3 Alegreya, serif; }
 .gs-affiche > .gs-outils { justify-content: center; }
+/* le domaine du groupe : ses services, ceux qu'ils concernent debout, ce que le lieu en compte */
+.gs-domaine > header > .gs-services { grid-area: 3 / 1 / 4 / 3; margin-top: calc(14 * var(--u)); }
+.gs-ecran.gs-domaine > header > .gs-refus { grid-area: 4 / 1 / 5 / 3; }
+.gs-tenue { min-width: 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: calc(20 * var(--u)); }
+.gs-tenue .gs-foule > .gs-pied > svg.figurine { width: min(250cqw / var(--ampleur), 62cqh / var(--stature)); }
+.gs-tenue .gs-foule > .gs-pied:nth-child(3n) { transform: translateY(-6%) scale(.94); }
+.gs-tenue .gs-foule > .gs-pied:nth-child(3n + 2) { scale: -1 1; }
+.gs-comptes-du-lieu { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: calc(16 * var(--u)); }
+.gs-comptes-du-lieu > div { padding: calc(14 * var(--u)) calc(18 * var(--u)); background: rgba(var(--gs-fond), .82); border-top: calc(3 * var(--u)) solid var(--gs-os-2); }
+.gs-comptes-du-lieu > :first-child { border-color: var(--gs-or); }
+.gs-comptes-du-lieu > div > b { font: 500 max(16px, calc(27 * var(--u)))/1.1 "Grenze Gotisch", serif; }
+.gs-comptes-du-lieu > div > em { float: right; margin-left: calc(10 * var(--u)); font: 700 max(16px, calc(24 * var(--u)))/1.15 "Alegreya Sans", sans-serif; color: var(--gs-or); }
+.gs-comptes-du-lieu small { display: block; }
+.gs-comptes-du-lieu .gs-mesure { margin-top: calc(6 * var(--u)); font-size: max(14px, calc(18 * var(--u))); }
+.gs-domaine .gs-modes { flex-wrap: wrap; }
+.gs-combien { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 calc(14 * var(--u)); padding: calc(10 * var(--u)) calc(32 * var(--u)) 0; }
+.gs-combien > .gs-curseur { display: contents; }
+.gs-combien > .gs-curseur > output { grid-area: 1 / 2; color: var(--gs-or); }
+.gs-combien > .gs-curseur > .reglette { grid-area: 2 / 1 / 3 / 3; width: auto; }
+.gs-combien > b { font: 500 max(16px, calc(24 * var(--u)))/1.2 Alegreya, serif; }
+.gs-corps > .mal { color: var(--gs-perte); }
 /* un écran étroit : la conversation prend toute sa largeur */
 @media (max-aspect-ratio: 13/9) {
   .gs-conversation { left: calc(270 * var(--u)); right: calc(40 * var(--u)); }
@@ -435,13 +454,15 @@ h3 + .gs-entrees { flex: none; max-height: none; }
 }
 /* un téléphone tenu droit : 720 cotes de large, tout s'y empile */
 @media (max-width: 899px) and (orientation: portrait) {
-  .gs-chrome:not(.gs-ecran) > .gs-outils { left: calc(14 * var(--u)); right: calc(14 * var(--u)); top: calc(8 * var(--u)); margin-top: 0; justify-content: space-between; }
-  .gs-fil > :is(.gs-ambition, .gs-but) { max-width: calc(350 * var(--u)); }
-  .gs-fil { left: calc(28 * var(--u)); top: calc(94 * var(--u)); }
+  .gs-fil { left: calc(28 * var(--u)); top: calc(24 * var(--u)); }
   .gs-au-pied { left: calc(24 * var(--u)); right: calc(14 * var(--u)); bottom: calc(18 * var(--u)); gap: calc(14 * var(--u)); }
   .gs-au-pied:has(.gs-membre:nth-child(3)) { flex-direction: column-reverse; align-items: stretch; }
+  .gs-lieu { flex: 0 1 auto; min-width: 0; }
   .gs-lieu :is(h1, p) { margin-right: calc(14 * var(--u)); }
-  .gs-lieu .gs-outils { margin: 0; }
+  .gs-lieu .gs-barre { flex-wrap: nowrap; justify-content: space-between; gap: 0; }
+  .gs-lieu .gs-barre > * { flex: 1 1 0; width: auto; min-width: 0; }
+  .gs-lieu .gs-tiroir > summary { width: auto; }
+  .gs-tiroir > .gs-panneau { left: 0; width: auto; }
   .gs-de-la-semaine .gs-carte:not(:has(.gs-ou)) { flex: 1; width: 0; }
   .gs-au-pied:has(.gs-ou) { flex-direction: column; align-items: stretch; }
   .gs-de-la-semaine:has(.gs-ou) > div { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -458,10 +479,12 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-conversation:not(.sans-visage) > .gs-nouvelles { left: calc(250 * var(--u)); right: calc(16 * var(--u)); width: auto; transform: none; }
   .grande-scene.au-depart > .gs-ombre { background: rgba(var(--gs-fond), .8); }
   .gs-ecran > header > .gs-outils { order: -1; flex-basis: 100%; justify-content: flex-end; }
+  :is(.gs-compagnie, .gs-semaine, .gs-bilan) > header { grid-template-columns: minmax(0, 1fr) auto; }
   :is(.gs-compagnie, .gs-semaine, .gs-bilan) > header > .gs-outils { grid-area: 1 / 1 / 2 / 3; }
   :is(.gs-compagnie, .gs-semaine, .gs-bilan) > header > h1 { grid-area: 2 / 1; }
-  :is(.gs-compagnie, .gs-semaine, .gs-bilan) > header > p { grid-area: 3 / 1; }
-  :is(.gs-compagnie, .gs-semaine, .gs-bilan) > header > :is(h1, p:not(.gs-refus, .gs-dit)) { max-width: calc(320 * var(--u)); }
+  :is(.gs-compagnie, .gs-semaine, .gs-bilan) > header > p { grid-area: 3 / 1 / 4 / 3; }
+  .gs-ecran:is(.gs-compagnie, .gs-semaine, .gs-bilan) > header:has(> .gs-bourse) > h1 { max-width: none; }
+  .gs-ecran:is(.gs-compagnie, .gs-semaine, .gs-bilan) > header > .gs-bourse { position: static; grid-area: 2 / 2; place-self: center end; }
   .gs-ecran:is(.gs-compagnie, .gs-semaine, .gs-bilan) > header > :is(.gs-refus, .gs-dit) { grid-area: 4 / 1 / 5 / 3; }
   .gs-depart { grid-template: auto minmax(0, .5fr) auto minmax(0, 1fr) / minmax(0, 1fr) calc(230 * var(--u)); }
   .gs-depart > .gs-liste:has(+ .gs-panneau) { grid-column: 1 / -1; }
@@ -471,10 +494,10 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-qui > div:not(:has(input)), .gs-qui > div > small { display: none; }
   .gs-depart > .gs-panneau { grid-area: 4 / 1 / 5 / -1; }
   .gs-creation { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); }
-  .gs-creation > .gs-panneau:last-child:not(:only-of-type) { max-height: 40vh; }
+  .gs-creation > .gs-panneau:last-child:not(:only-of-type) { max-height: 33vh; }
   .gs-creation > .gs-panneau:only-of-type { grid-area: 3 / 1 / 5 / 2; }
-  .gs-chrome.gs-fondation > header > .gs-bourse { position: static; grid-area: 1 / 1; }
-  .gs-fondation > header > .gs-outils { grid-area: 1 / 2 / 2 / 3; }
+  .gs-fondation > header > .gs-modes { grid-area: 4 / 1 / 5 / 3; justify-self: start; margin-top: calc(12 * var(--u)); }
+  .gs-ecran.gs-fondation > header > :is(.gs-refus, .gs-dit) { grid-area: 5 / 1 / 6 / 3; }
   :is(.gs-fondation, .gs-creation) .gs-appel { min-height: 44px; }
   .gs-chrome:is(.gs-fondation, .gs-creation) .gs-scores small { font-size: 14px; }
   .gs-heros > .gs-pied { display: none; }
@@ -490,19 +513,35 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-compagnie:has(.gs-troupe) { grid-template-rows: auto minmax(0, 1.15fr) minmax(0, 1fr); }
   .gs-semaine, .gs-bilan { display: flex; flex-direction: column; padding-bottom: 0; overflow: hidden auto; }
   :is(.gs-semaine, .gs-bilan) > *, .gs-cote > :is(.gs-panneau, .gs-pret) { flex: none; }
-  .gs-semaine .gs-scores { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gs-semaine .gs-scores { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .gs-semaine .gs-scores:has(> :nth-child(5)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .gs-pret > .gs-appel { min-height: 44px; }
   .gs-cote { display: contents; }
   .gs-pret { position: sticky; z-index: 2; bottom: 0; margin-top: 0; padding-block: calc(8 * var(--u)) calc(20 * var(--u)); background: rgba(var(--gs-fond), .95); }
   .gs-bande-en-semaine { grid-template-rows: auto auto; }
-  .gs-compagnie > .gs-rang { grid-auto-rows: calc(330 * var(--u)); align-content: start; }
+  .gs-compagnie > .gs-rang { grid-auto-rows: minmax(calc(330 * var(--u)), 1fr); align-content: stretch; }
+  .gs-compagnie:not(.gs-domaine) .gs-scores { --par-rang: 5 !important; }
   .gs-bande-en-semaine > .gs-rang { grid-auto-rows: calc(400 * var(--u)); margin-top: 0; padding-top: calc(10 * var(--u)); overflow: visible; }
   .gs-hommes > div { grid-template-columns: minmax(0, 1fr); max-height: none; }
   .gs-vecu { overflow: visible; }
   .gs-vecu > section > div { grid-template-columns: minmax(0, 1fr); }
-  .gs-vecu > .gs-suivi > div { columns: auto; }
+  .gs-vecu > .gs-suivi > div:has(> .gs-ligne) { columns: auto; }
   .grande-scene .gs-troupe { padding: calc(8 * var(--u)) calc(12 * var(--u)); }
   .gs-bande > .gs-rang { grid-template-rows: minmax(0, 1fr); grid-auto-rows: auto; }
+  /* du domaine, ceux qu'il concerne tiennent un bandeau qui défile, et ce que l'on y règle prend le reste */
+  .gs-ecran.gs-domaine { grid-template: auto calc(370 * var(--u)) minmax(0, 1fr) / minmax(0, 1fr); padding-bottom: 0; }
+  .gs-domaine > header > h1 { max-width: none; white-space: nowrap; }
+  .gs-domaine > header > .gs-services { grid-area: 4 / 1 / 5 / 3; overflow: auto hidden; scrollbar-width: none; }
+  .gs-ecran.gs-domaine > header > .gs-refus { grid-area: 5 / 1 / 6 / 3; }
+  .gs-domaine > header > p:not(.gs-refus) { max-width: none !important; }
+  .gs-services > .gs-modes { flex-wrap: nowrap; width: max-content; }
+  .gs-tenue { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  .gs-comptes-du-lieu { display: none; }
+  .gs-tenue > .gs-rang { display: flex; gap: calc(8 * var(--u)); justify-self: stretch; padding: 0; overflow: auto hidden; }
+  .grande-scene .gs-tenue .gs-compagnon { flex: 0 0 31%; }
+  .gs-tenue > .gs-troupes { display: flex; }
+  .gs-tenue :is(.gs-compagnon, .gs-troupe) > :is(b, small, span:not(.gs-pied, .gs-foule, .gs-mesure)) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gs-tenue .gs-foule > .gs-pied:nth-child(n + 4) { display: none; }
   .gs-libre > .gs-pied { display: none; }
   .gs-foule { margin-bottom: calc(4 * var(--u)); }
   .gs-fiche { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); }
@@ -510,7 +549,7 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   /* la chose pressée monte du bas, par-dessus la page qu'elle laisse lire ; ouverte d'office, elle attend */
   .gs-a-droite { grid-area: 4 / 1; max-height: 58dvh; gap: 0; }
   .gs-a-droite.d-office > .gs-panneau { display: none; }
-  .gs-a-droite:has(.gs-outil[aria-pressed="true"]) { max-height: none; }
+  .gs-a-droite:not(.d-office):has(.gs-outil[aria-pressed="true"]) { max-height: none; }
   .gs-chrome .gs-replier { position: absolute; z-index: 2; top: calc(10 * var(--u)); right: calc(10 * var(--u)); display: grid; place-items: center; width: 44px; height: 44px; font: 400 30px/1 "Alegreya Sans", sans-serif; }
   .gs-a-droite > .gs-replier + .gs-panneau > h2 { padding-right: 40px; }
   .gs-file { flex-wrap: wrap; }
@@ -529,7 +568,6 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-metier { grid-template-columns: minmax(0, .3fr) minmax(0, 1fr); gap: 10px; padding: 8px 14px; }
   .gs-metier .gs-visage { display: none; }
   .gs-metier .gs-corps > p, .gs-metier .gs-parole { font-size: 15px; line-height: 1.2; }
-  .gs-chrome:not(.gs-ecran) > .gs-outils { top: calc(12 * var(--u)); }
   .gs-nouvelles { width: calc(620 * var(--u)); }
   .gs-conversation { left: calc(260 * var(--u)); right: 0; bottom: 0; }
   .gs-conversation.sans-visage { left: 0; }

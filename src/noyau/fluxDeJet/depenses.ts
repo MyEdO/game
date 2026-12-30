@@ -30,7 +30,7 @@ import { cadenceAuto } from '../../engine/cadence';
 import { d100 } from '../../engine/dice';
 import { battleRng } from '../battleRng';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { type ReserveVariee, varierLaReserve } from '../../engine/talentEffects';
+import { type ReserveVariee, varierCeQueDitLaDonnee } from '../../engine/talentEffects';
 import { type FaitDeReserve, entreeDeFait } from '../../engine/faits';
 import { clampFixedRoll } from '../../engine/fixedDie';
 import type { FaveurDuPacte } from '../../engine/corruption';
@@ -131,10 +131,10 @@ export function opForceSuccess<P extends PendingBase>(
 ): boolean {
   const patch = resolveForced();
   if (!patch) return false; // `null` = rien à forcer sur ce dé → pas de dépense
-  let fait: FaitDeReserve | null = null;
-  const commis = commit(patch, { forced: true, touch: true, depense: () => { fait = varierLaReserve(actor, reserve, -1); } });
-  if (fait) journaliser(get, set, [entreeDeFait(actor, fait)], 'information', { actorId: actor.id });
-  corrompreParLaChance(get, set, actor, fait);
+  let faits: FaitDeReserve[] = [];
+  const commis = commit(patch, { forced: true, touch: true, depense: () => { faits = varierCeQueDitLaDonnee(actor, reserve, -1, get().catalogue); } });
+  if (faits.length) journaliser(get, set, faits.map((fait) => entreeDeFait(actor, fait)), 'information', { actorId: actor.id });
+  corrompreParLaChance(get, set, actor, faits[0] ?? null);
   return commis;
 }
 

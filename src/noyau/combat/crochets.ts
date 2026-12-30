@@ -33,7 +33,8 @@ import { formulaExpectation, type FormuleSansTirage } from '../../engine/ops/for
 import { durationFromCtx, type OpsCtx, type ReconstitutionTiree } from '../../engine/ops/contexte';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { sceneDuLieu } from '../magieDuLieu';
-import { applySummon, kindDeLInvoque } from '../summonFlow';
+import { blocDuCamp } from '../blocs';
+import { applySummon, campDeLInvoque } from '../summonFlow';
 import { casterTalents, domaineDeLaFamille, domaineDuLancement } from '../../engine/grimoire';
 import { effectiveChar } from '../../engine/characteristics';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
@@ -692,7 +693,7 @@ function programmerLaReconstitution(
   if (!porteur) throw new Error(`[scheduleRespawn] « ${actor.id} » n'a été spawné d'aucune fiche : \`creature: { id: 'self' }\` ne peut le reconstituer (#1882)`);
   const respawn: ScheduledRespawn = {
     ...(enRoute ? {} : { sceneId: garanti(s.scene, actor.id, 'scène du défunt').id }),
-    caster: { id: actor.id, label: actor.label, kind: actor.kind, ...(pos ? { pos: { ...pos } } : {}) },
+    caster: { id: actor.id, label: actor.label, camp: actor.camp, ...(pos ? { pos: { ...pos } } : {}) },
     summon: { porteur, count: nombre, camp: op.camp, ...(blessures === undefined ? {} : { blessures }), ...(soi ? {} : { naissance: true as const }) },
     ...(source ? { source } : {}),
   };
@@ -702,7 +703,7 @@ function programmerLaReconstitution(
   else if (battle) battle.reconstitutions = [...(battle.reconstitutions ?? []), programmee(echeance.rounds * TIME_COST.combatRound)];
   const surLeChamp = 'jours' in echeance && echeance.jours === 0;
   if (surLeChamp && !enRoute) return [];
-  const fait: FaitApplique = { genre: 'presence', cible: actor.id, camp: soi ? campOf(actor) : campOf({ kind: kindDeLInvoque(actor, op.camp) }), raison: soi ? 'reconstitution' : 'invocation', valeur: 1 };
+  const fait: FaitApplique = { genre: 'presence', cible: actor.id, camp: soi ? campOf(actor) : blocDuCamp(battle ?? {}, campDeLInvoque(battle, actor, op.camp)), raison: soi ? 'reconstitution' : 'invocation', valeur: 1 };
   return [{ sorte: 'differe', echeance: surLeChamp ? 'prochaineScene' : echeance, fait, nom: soi ? nomDe(actor) : refLabel('creatures', op.creature, undefined, get().catalogue) }];
 }
 

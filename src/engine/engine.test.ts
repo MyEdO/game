@@ -40,7 +40,7 @@ describe('Portée des tirs (table des Difficultés, 14 - Critiques et Maladresse
 describe("Atouts d'arme (LDB Les armes)", () => {
   const rngOf = deFixe;
   const fighter = (cc: number, weapon: Partial<Weapon> = {}): Combatant => combattantDeTest({
-    id: 'a', label: 'a', kind: 'ennemi',
+    id: 'a', label: 'a', camp: 'ennemis',
     characteristics: { 'capacite-de-combat': cc, 'capacite-de-tir': cc },
     wounds: blessuresDeBase(20),
     weapons: [{ label: 'W', type: 'melee', damage: { plusBF: false, flat: 5 }, qualities: [], ...weapon } as Weapon],
@@ -144,7 +144,7 @@ describe("Atouts d'arme (LDB Les armes)", () => {
 
 describe('Découpe de la résolution de mêlée (split attaquant/défenseur)', () => {
   const fighter = (cc: number, weapon: Partial<Weapon> = {}): Combatant => combattantDeTest({
-    id: 'x', label: 'x', kind: 'ennemi',
+    id: 'x', label: 'x', camp: 'ennemis',
     characteristics: { 'capacite-de-combat': cc, 'capacite-de-tir': cc, agilite: 35 },
     wounds: blessuresDeBase(20),
     weapons: [{ label: 'W', type: 'melee', damage: { plusBF: false, flat: 5 }, qualities: [], ...weapon } as Weapon],
@@ -203,7 +203,7 @@ describe('Découpe de la résolution de mêlée (split attaquant/défenseur)', (
 describe('Sur la défensive (+20 en défense, LDB Combat l.118)', () => {
   const rngOf = deFixe;
   const mk = (cc: number, opts: Partial<Combatant> = {}): Combatant => combattantDeTest({
-    id: 'c', label: 'c', kind: 'ennemi',
+    id: 'c', label: 'c', camp: 'ennemis',
     characteristics: { 'capacite-de-combat': cc, 'capacite-de-tir': cc },
     wounds: blessuresDeBase(20),
     weapons: [{ label: 'W', type: 'melee', damage: { plusBF: false, flat: 5 }, qualities: [] } as Weapon],
@@ -265,7 +265,7 @@ describe('États en combat (LDB 16)', () => {
 describe('Avantage en combat (LDB Déplacement l.37 : +10 par point)', () => {
   const rngOf = deFixe;
   const mk = (cc: number, advantage = 0): Combatant => combattantDeTest({
-    id: 'c', label: 'c', kind: 'ennemi',
+    id: 'c', label: 'c', camp: 'ennemis',
     characteristics: { 'capacite-de-combat': cc, 'capacite-de-tir': cc },
     wounds: blessuresDeBase(10),
     advantage: elanFixe(advantage),
@@ -414,7 +414,7 @@ describe('Dégâts d’arme (parsing via effectiveWeaponDamage)', () => {
 });
 
 function dummy(name: string, chars: Partial<Characteristics>, wounds: number, weapon: Weapon): Combatant {
-  return combattantDeTest({ id: name, label: name, kind: 'ennemi', characteristics: chars, wounds: blessuresDeBase(wounds), weapons: [weapon] });
+  return combattantDeTest({ id: name, label: name, camp: 'ennemis', characteristics: chars, wounds: blessuresDeBase(wounds), weapons: [weapon] });
 }
 
 describe('Résolution de mêlée', () => {
@@ -516,7 +516,7 @@ describe('Coup Critique au niveau moteur (LDB 18-Traumatisme : double uniquement
 
 // --- Magie -----------------------------------------------------------------
 function caster(chars: Partial<Characteristics>, skills: SkillInstance[] = [], wounds = 12): Combatant {
-  return combattantDeTest({ id: 'c', label: 'Mage', kind: 'heros', characteristics: chars, wounds: blessuresDeBase(wounds), skills });
+  return combattantDeTest({ id: 'c', label: 'Mage', camp: 'groupe', characteristics: chars, wounds: blessuresDeBase(wounds), skills });
 }
 
 const FLECHETTE: SpellLike = { label: 'Fléchette', ecole: 'Magie mineure', famille: 'mineure', missile: true, damage: 0, cn: 0, duration: { kind: 'instant' } };
@@ -772,7 +772,7 @@ describe('Magie — compétences Avancées (gating)', () => {
 
   it('le Trait « Lanceur de Sorts » (LDB 85 : « La créature peut lancer des Sorts ») dispense de la Compétence', () => {
     const c = caster({ intelligence: 95 }); // statbloc de bestiaire : aucune Compétence
-    c.traits = [{ id: 'lanceur-de-sorts', arg: 'Sorcellerie' }];
+    c.traits = [{ id: 'lanceur-de-sorts', arg: 'sorcellerie' }];
     expect(knowsCastingSkill(c, { id: 'langue', spec: 'magick' })).toBe(true);
     const res = resolveCasting(c, FLECHETTE, d100(makeRNG(1)), undefined, undefined, undefined, undefined, {});
     expect(['echec', 'sousLeNi', 'lance']).toContain(issueDuJetDIncantation(FLECHETTE, res).genre); // le Test se fait sur Int seule
@@ -824,7 +824,7 @@ describe('Création de héros', () => {
       label: 'Test',
       seed: 7,
     });
-    expect(hero.kind).toBe('heros');
+    expect(hero.camp).toBe('groupe');
     expect(hero.skills.length).toBeGreaterThan(0);
     expect(hero.wounds.max).toBeGreaterThan(0);
     expect(hero.movement).toBe(4);

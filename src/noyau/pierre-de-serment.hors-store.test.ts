@@ -27,13 +27,13 @@ const LAME = { uid: 'lame', trappingId: 'arme-simple', label: 'Lame', type: 'mel
 const terrain = (): Scene =>
   ({ id: 's', name: 's', dimensions: { w: 20, h: 20 }, ambiance: 'jour', metresPerTile: 2,
     layers: [{ z: 0, tiles: new Array(20 * 20).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;
-const membre = (id: string, kind: Combatant['kind'], x: number, over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id, label: id, kind, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 3, pos: { x, y: 5 }, ...over });
+const membre = (id: string, camp: Combatant['camp'], x: number, over: Partial<Combatant> = {}): Combatant =>
+  combattantDeTest({ id, label: id, camp, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 3, pos: { x, y: 5 }, ...over });
 
 /** Le Nain et sa pierre, un ennemi Engagé de chaque côté ; en combat, sauf `enPaix`. */
 function dresser({ enPaix = false, movementUsed = 0 } = {}): Banc {
-  const nain = membre('nain', 'heros', 5, { items: [{ ...itemFromTrappingById(PIERRE, idsDeTest)!, uid: 'pierre' }] });
-  const ennemis = [membre('devant', 'ennemi', 6, { weapons: [LAME as never] }), membre('dos', 'ennemi', 4, { weapons: [LAME as never] })];
+  const nain = membre('nain', 'groupe', 5, { items: [{ ...itemFromTrappingById(PIERRE, idsDeTest)!, uid: 'pierre' }] });
+  const ennemis = [membre('devant', 'ennemis', 6, { weapons: [LAME as never] }), membre('dos', 'ennemis', 4, { weapons: [LAME as never] })];
   for (const e of ennemis) setEngaged(nain, e);
   const banc = ouvrirLeBanc();
   banc.setState({ scene: terrain(), party: [nain], partyPos: { x: 5, y: 5 }, facing: { nain: 'E' }, battle: enPaix ? null : { combatants: [nain, ...ennemis], order: ['nain', 'devant', 'dos'], turn: 0, round: 1, log: [], acted: false, movementUsed, movedPreAction: false, loadoutSwapped: false, reachable: new Map() } as never });

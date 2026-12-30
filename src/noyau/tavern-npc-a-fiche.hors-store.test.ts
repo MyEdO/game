@@ -25,7 +25,7 @@ import { jouerALaTaverne, refusDAdversaire, refusDeJouer, tavernGameValue, taver
 import { creditBourse } from './bourseFlow';
 import { nomDe } from '../engine/nom';
 import { sceneNpc } from './monde/sceneNpc';
-import { activeSequence, sequenceBoardOf } from './sequenceCore';
+import { activeSequence, sequenceDefOf } from './sequenceCore';
 import { applierDe } from './cascade';
 import type { CascadeStep } from './pendings/cascade';
 import { applyEffects } from './effets/effets';
@@ -89,7 +89,7 @@ describe('#1279 S4-b — l’adversaire de taverne à FICHE', () => {
     const jeu = findTavernGameById('dominos')!;
     const challenger = get().party[0]!;
 
-    jouerALaTaverne(get, set, challenger.id, { gameId: 'dominos', opponent: { kind: 'pnj', id: 'pnj-plantule' } });
+    jouerALaTaverne(get, set, challenger.id, { gameId: 'dominos', opponent: { nature: 'pnj', id: 'pnj-plantule' } });
 
     const seq = activeSequence<{ opponentValue: number; opponentName: string; opponentId?: string }>(get)!;
     expect(seq.chargeUtile.opponentId).toBe('pnj-plantule');
@@ -103,7 +103,7 @@ describe('#1279 S4-b — l’adversaire de taverne à FICHE', () => {
     const challenger = get().party[0]!;
     const jeu = findTavernGameById('dominos')!;
 
-    jouerALaTaverne(get, set, challenger.id, { gameId: 'dominos', opponent: { kind: 'pnj', id: 'pnj-plantule' } });
+    jouerALaTaverne(get, set, challenger.id, { gameId: 'dominos', opponent: { nature: 'pnj', id: 'pnj-plantule' } });
     const seq = activeSequence<{ opponentValue: number }>(get)!;
 
     expect(seq.chargeUtile.opponentValue).not.toBe(tavernGameValue(challenger, jeu));
@@ -125,7 +125,7 @@ describe('#1279 S4-b — l’adversaire de taverne à FICHE', () => {
     poseScene([pnjDeScene('pnj-plantule', 'Plantule', 55)]);
     const challenger = get().party[0]!;
     creditBourse(get, set, challenger.id, { gold: 0, silver: 0, brass: 100 });
-    jouerALaTaverne(get, set, challenger.id, { gameId, opponent: { kind: 'pnj', id: 'pnj-plantule' }, stakeBrass: 10 });
+    jouerALaTaverne(get, set, challenger.id, { gameId, opponent: { nature: 'pnj', id: 'pnj-plantule' }, stakeBrass: 10 });
     const p = activeSequence<TavernPayload>(get)!.chargeUtile;
     expect(p.seats!.map((s) => [s.label, s.hero])).toEqual([[nomDe(challenger), true], ['Plantule', false]]);
     expect(p.out ?? []).toEqual([]);
@@ -135,7 +135,7 @@ describe('#1279 S4-b — l’adversaire de taverne à FICHE', () => {
     poseScene([pnjDeScene('pnj-plantule', 'Plantule', 55)]);
     const challenger = get().party[0]!;
 
-    jouerALaTaverne(get, set, challenger.id, { gameId: 'dominos', opponent: { kind: 'pnj', id: 'pnj-fantome' } });
+    jouerALaTaverne(get, set, challenger.id, { gameId: 'dominos', opponent: { nature: 'pnj', id: 'pnj-fantome' } });
 
     expect(activeSequence(get)).toBeNull();
     expect(get().refus?.raison).toEqual({ motif: 'adversaireAbsent', jeu: { id: 'dominos' } });
@@ -146,53 +146,53 @@ describe('#1906 — une partie REFUSÉE le dit à l’écran, jamais un retour m
   beforeEach(() => { poseScene([]); });
 
   it('jeu inconnu', () => {
-    jouerALaTaverne(get, set, get().party[0]!.id, { gameId: 'jeu-fantome', opponent: { kind: 'profil', id: 'humain' } });
+    jouerALaTaverne(get, set, get().party[0]!.id, { gameId: 'jeu-fantome', opponent: { nature: 'profil', id: 'humain' } });
     expect(activeSequence(get)).toBeNull();
     expect(get().refus?.raison).toEqual({ motif: 'jeuInconnu', id: 'jeu-fantome' });
   });
 
   it('partie déjà en cours : la seconde se refuse, la première reste', () => {
     const [a] = get().party;
-    jouerALaTaverne(get, set, a!.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'humain' } });
+    jouerALaTaverne(get, set, a!.id, { gameId: 'dominos', opponent: { nature: 'profil', id: 'humain' } });
     const ouverte = activeSequence(get);
-    jouerALaTaverne(get, set, a!.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'humain' } });
+    jouerALaTaverne(get, set, a!.id, { gameId: 'dominos', opponent: { nature: 'profil', id: 'humain' } });
     expect(get().refus?.raison).toEqual({ motif: 'partieDejaEnCours' });
     expect(activeSequence(get)).toBe(ouverte);
   });
 
   it.each([
-    ['jeu d’équipe contre un héros', 'middenball', { kind: 'heros', id: 'heros-parti' }, { motif: 'equipeContreLaSalle' }],
-    ['jeu d’équipe sans coéquipier', 'middenball', { kind: 'profil', id: 'humain' }, { motif: 'equipeSansCoequipier', jeu: { id: 'middenball' } }],
+    ['jeu d’équipe contre un héros', 'middenball', { nature: 'heros', id: 'heros-parti' }, { motif: 'equipeContreLaSalle' }],
+    ['jeu d’équipe sans coéquipier', 'middenball', { nature: 'profil', id: 'humain' }, { motif: 'equipeSansCoequipier', jeu: { id: 'middenball' } }],
   ] as const)('%s', (_cas, gameId, opponent, refus) => {
     expect(refusDeJouer(get(), get().party[0]!.id, { gameId, opponent })).toEqual(refus);
   });
 
   it('coéquipier dans un jeu à deux ; aucun compagnon en face ; personne dans la salle', () => {
     const [a] = get().party;
-    expect(refusDeJouer(get(), a!.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'humain' }, allyProfil: 'humain' })).toEqual({ motif: 'coequipierHorsEquipe', jeu: { id: 'dominos' } });
+    expect(refusDeJouer(get(), a!.id, { gameId: 'dominos', opponent: { nature: 'profil', id: 'humain' }, allyProfil: 'humain' })).toEqual({ motif: 'coequipierHorsEquipe', jeu: { id: 'dominos' } });
     expect(refusDAdversaire(get(), 'dominos', a!.id, 'pnj')).toEqual({ motif: 'personneDansLaSalle' });
     set({ party: [a!] });
     expect(refusDAdversaire(get(), 'dominos', a!.id, 'heros')).toEqual({ motif: 'aucunCompagnon' });
   });
 
   it('challenger sorti du groupe', () => {
-    jouerALaTaverne(get, set, 'heros-parti', { gameId: 'dominos', opponent: { kind: 'profil', id: 'humain' } });
+    jouerALaTaverne(get, set, 'heros-parti', { gameId: 'dominos', opponent: { nature: 'profil', id: 'humain' } });
     expect(activeSequence(get)).toBeNull();
     expect(get().refus?.raison).toEqual({ motif: 'challengerAbsent', jeu: { id: 'dominos' } });
   });
 
   it('adversaire héros sorti du groupe', () => {
-    jouerALaTaverne(get, set, get().party[0]!.id, { gameId: 'dominos', opponent: { kind: 'heros', id: 'heros-parti' } });
+    jouerALaTaverne(get, set, get().party[0]!.id, { gameId: 'dominos', opponent: { nature: 'heros', id: 'heros-parti' } });
     expect(activeSequence(get)).toBeNull();
     expect(get().refus?.raison).toEqual({ motif: 'adversaireAbsent', jeu: { id: 'dominos' } });
   });
 
-  it('socle : un challenger disparu en cours de séquence LÈVE, jamais un tableau muet', () => {
-    jouerALaTaverne(get, set, get().party[0]!.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'humain' } });
+  it('socle : un challenger disparu en cours de séquence LÈVE, jamais une manche muette', () => {
+    jouerALaTaverne(get, set, get().party[0]!.id, { gameId: 'dominos', opponent: { nature: 'profil', id: 'humain' } });
     const seq = activeSequence(get);
     expect(seq).not.toBeNull();
-    set({ sequence: { ...seq!, chargeUtile: { ...(seq!.chargeUtile as object), challengerId: 'heros-parti' } } } as never);
-    expect(() => sequenceBoardOf(get)).toThrow(/tableau de taverne — challenger/);
+    const orpheline = { ...seq!, chargeUtile: { ...(seq!.chargeUtile as object), challengerId: 'heros-parti' } };
+    expect(() => sequenceDefOf(orpheline)!.manche(get, orpheline)).toThrow(/manche de taverne — challenger/);
   });
 
   it('étape `taverneBoisson` sans lanceur : erreur nommée, jamais un id affiché pour nom', () => {
@@ -202,7 +202,7 @@ describe('#1906 — une partie REFUSÉE le dit à l’écran, jamais un retour m
 
   it('profil de coéquipier inconnu', () => {
     const jeu = findTavernGameById('middenball')!;
-    jouerALaTaverne(get, set, get().party[0]!.id, { gameId: jeu.id, opponent: { kind: 'profil', id: 'humain' }, allyProfil: 'profil-fantome' });
+    jouerALaTaverne(get, set, get().party[0]!.id, { gameId: jeu.id, opponent: { nature: 'profil', id: 'humain' }, allyProfil: 'profil-fantome' });
     expect(activeSequence(get)).toBeNull();
     expect(get().refus?.raison).toEqual({ motif: 'coequipierSansProfil', jeu: { id: 'middenball' }, profil: { id: 'profil-fantome' } });
   });
@@ -283,7 +283,7 @@ describe('L2 #1548 — le PNJ de taverne RENOMMÉ garde son nom', () => {
     poseScene([pnjRenomme('pnj-gerta', 'Gerta la Rusée', 'Batelière')]);
     const challenger = get().party[0]!;
 
-    jouerALaTaverne(get, set, challenger.id, { gameId: 'dominos', opponent: { kind: 'pnj', id: 'pnj-gerta' } });
+    jouerALaTaverne(get, set, challenger.id, { gameId: 'dominos', opponent: { nature: 'pnj', id: 'pnj-gerta' } });
 
     const seq = activeSequence<{ opponentName: string; opponentValue: number }>(get)!;
     expect(seq.chargeUtile.opponentName).toBe('Gerta la Rusée');
@@ -301,7 +301,7 @@ describe('#1279 S4-b — l’adversaire de scène GARDE sa rangée dans la manch
     poseScene([pnjDeScene('pnj-plantule', 'Plantule', 55)]);
     const challenger = get().party[0]!;
 
-    jouerALaTaverne(get, set, challenger.id, { gameId: 'dominos', opponent: { kind: 'pnj', id: 'pnj-plantule' } });
+    jouerALaTaverne(get, set, challenger.id, { gameId: 'dominos', opponent: { nature: 'pnj', id: 'pnj-plantule' } });
 
     const rows = get().pendingCascade?.participants.flatMap((s) => s.participants ?? []) ?? [];
     expect(rows.map((r) => r.id).sort()).toEqual([challenger.id, 'pnj-plantule'].sort());
@@ -335,8 +335,8 @@ describe('#1279 — la table s’ouvre sur l’offre du PROPOSEUR', () => {
     applyEffects(get, set, [{ type: 'openTavernGames' }]);
 
     const adversaires = (jeu: string) => taverneEnVue(get(), get().catalogue)!.tables.find((x) => x.id === jeu)!.joueurs[0].options.map((o) => o.valeur);
-    expect(adversaires('dominos')).toEqual([{ kind: 'pnj', id: 'pnj-plantule' }]);
-    expect(adversaires('al-zahr').some((v) => v.kind === 'profil')).toBe(true);
+    expect(adversaires('dominos')).toEqual([{ nature: 'pnj', id: 'pnj-plantule' }]);
+    expect(adversaires('al-zahr').some((v) => v.nature === 'profil')).toBe(true);
   });
 
   it('hors dialogue (affordance du lieu), l’ouverture reste GÉNÉRIQUE : aucun PNJ imposé', () => {

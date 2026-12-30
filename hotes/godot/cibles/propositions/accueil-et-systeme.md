@@ -1,11 +1,11 @@
 # Propositions : accueil et système (2026-11-16, #3935)
 
-Compte rendu des sept écrans, sans cible écrite. Contenu lu au code, pas le design. Sources au dépôt : sept écrans de
-`sources/maquettes/`, sauf `nouvelle-partie` et `chapitre`, propres au jeu de rôle (`projets/jeu-de-role/cibles/maquettes/`), chacun la liste de ses états au format de `sources/maquettes/maquette.ts`, dessinés par
+Compte rendu des six écrans, sans cible écrite. Contenu lu au code, pas le design. Sources au dépôt : six écrans de
+`sources/maquettes/`, sauf `chapitre`, propre au jeu de rôle (`projets/jeu-de-role/cibles/maquettes/`), chacun la liste de ses états au format de `sources/maquettes/maquette.ts`, dessinés par
 `sources/rendu.html` (`node scripts/maquettes/rendre.mjs <écran> <sortie.png> --format 16:9 [--etat <état>]`) : `accueil`,
-`nouvelle-partie` (`pretires`, `roster`, `coeur`, `coop`), `sauvegardes` (`sauvegardes`, `combat`), `menu-de-la-partie`,
+`sauvegardes` (`sauvegardes`, `combat`), `menu-de-la-partie`,
 `options` (`options`, `chance`, `verrou`), `chapitre` (`ouverture`, `fin`) ; `maquettes/systeme.ts`
-porte l'instant qu'ils partagent. Les décors (la crête au couchant, la salle commune, l'auberge-relais,
+porte l'instant qu'ils partagent. Les décors (la crête au couchant, l'auberge-relais,
 Altdorf au matin, le jeu assombri) et les feuilles de la famille vivent dans `sources/accueil-et-systeme/` ; le grand
 titre libre et la colonne des entrées sont des pièces du kit (`hotes/kit/ouverture.ts`, `ouverture.css`).
 Premières maquettes : chaque « À valider » attend l'utilisateur.
@@ -30,31 +30,6 @@ affiche et avis cloués ; feuillet de sauvegarde ; titre gothique en dégradé l
   l'entrée `reprendre` ouvre aujourd'hui le panneau des sauvegardes (`EntreeDeLAccueil`, `src/hote/elements.ts`) : l'hôte doit
   servir le chargement de l'emplacement le plus récent ; hiérarchie jeu et outils ; état « aucune sauvegarde » non
   dessiné.
-
-## nouvelle-partie
-- La salle d'une auberge-relais : le groupe attablé, une chaise libre, les voyageurs à recruter debout avec leur
-  étiquette ; les campagnes en avis cloués, l'avis choisi déplié avec « Lancer » ; bandeau avec « Renvoyer » et
-  « Place libre ». L'écran se ferme par la croix. L'écran est au kit (`hotes/kit/compagnie.ts`) ; la salle est son décor
-  (`sources/accueil-et-systeme/nouvelle-partie.js`).
-- Entrées : pré-tirés (`groupe.pretires` de `zonesDeLaPartie`, `src/hote/groupe.ts`, `src/data/pregens.json`), onglets Pré-tirés et Mes personnages,
-  « Créer un personnage », « Importer un personnage… » (`groupe.import`), « Recruter », « Renvoyer », « Lancer » ;
-  campagnes (`groupe.campagnes`, `projets/jeu-de-role/contenu.ts`) et campagne publiée (`src/hote/bibliotheque.ts`).
-- État `roster` : onglet « Mes personnages » ; sous « Recruter » du personnage pointé, deux
-  pastilles « Exporter » et « Supprimer » (`{roster:{exporter}}`, `{roster:{retirer}}`, `groupe.roster`, `src/hote/groupe.ts`).
-- État `gages` : onglet « À gages », les candidats d'une autre compagnie (`groupe.candidats`) ; chacun dit ses gages de la
-  semaine sous sa carrière, « Engager » à ce prix (`{type:'changerDeCompagnie'}`, `candidatsOfferts`). Dans tous les
-  états, le cartouche dit la bourse de la compagnie à la suite de ses places (`groupe.titre`).
-- État `coop` : la « Place libre » porte le choix de son siège
-  (`affecterLEmplacementAuSiege(emplacement, siege)`, `siegesOfferts`, `src/noyau/sieges.ts` ; refus « Cet emplacement est déjà
-  occupé. », « Ce siège n’est pas à la table. »), décidé par l'hôte seul.
-- Dans ces deux états, « Modifier » à côté de « Renvoyer » ouvre la création sur le héros :
-  `{creation:{geste:'ouvrir', args:[heroId]}}` (`herosDuGroupe`, `src/hote/ecran/ensemble.ts`), au brouillon de son entrée de
-  roster, sinon à celui de `draftFromHero` (`src/noyau/creation/brouillon.ts`) ; l'engagement le remplace en place
-  (`remplacerLeHeros`, `src/noyau/partyFlow.ts`), sous la même entrée de roster. Fermé quand une création est en cours ou
-  que le héros est d'un autre siège, absent une fois la partie en cours.
-- À valider : cinq voyageurs visibles à la fois ; espèce absente de l'étiquette ; « Modifier » vaut pour tout
-  l'écran, l'image de base est laissée telle quelle ; noms de personnages et de joueurs d'exemple ; textes ajoutés
-  (« La Compagnie », « Place libre », « Siège ») ; nom de campagne publiée d'exemple.
 
 ## sauvegardes
 - Quatre feuillets sur la table, l'automatique d'abord : ce que la sauvegarde porte, rien d'autre (lieu en

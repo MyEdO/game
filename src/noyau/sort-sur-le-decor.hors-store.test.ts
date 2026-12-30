@@ -44,9 +44,9 @@ const corps = (id: string, x: number) => ({ id, storeys: [{ id: 'z0', z: 0, part
 function ouvrir(): Banc {
   const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE), desFixes: true });
   const scene = { ...emptyScene('scene-test', 20, 11), metresPerTile: 1, walls: MURS, architecture: [corps('maison', 6), corps('autre', 15)] } as unknown as Scene;
-  const pion = (id: string, x: number, kind: 'heros' | 'ennemi'): Combatant => combattantDeTest({ id, label: id, kind, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), ...(kind === 'ennemi' ? { porteurDeFiche: FICHE_DE_TEST } : {}) });
+  const pion = (id: string, x: number, camp: 'groupe' | 'ennemis'): Combatant => combattantDeTest({ id, label: id, camp, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), ...(camp === 'ennemis' ? { porteurDeFiche: FICHE_DE_TEST } : {}) });
   const structures = MURS.filter((w) => w.structure).map((w) => ({ ...structureCombatant(entreeDe('structures', String(w.structure), cat)!, idDeLaStructure(w), cat), pos: { x: w.x, y: w.y }, structureEdge: { x: w.x, y: w.y, side: w.side, z: 0 } }));
-  const combatants = [pion('mage', 2, 'heros'), pion('dedans', 7, 'ennemi'), pion('dehors', 11, 'ennemi'), ...structures], order = ['mage', 'dedans', 'dehors'];
+  const combatants = [pion('mage', 2, 'groupe'), pion('dedans', 7, 'ennemis'), pion('dehors', 11, 'ennemis'), ...structures], order = ['mage', 'dedans', 'dehors'];
   banc.setState({ mode: 'battle', scene, party: [combatants[0]], battle: { ...etatDeTourNeuf(), combatants, order, baseOrder: order, turn: 0, round: 1, log: [], over: null } });
   return banc;
 }

@@ -58,12 +58,12 @@ const objet = (id: string, champs: Partial<ItemInstance> = {}) => ({ ...itemFrom
 const apprise = (talentId: string, spec: string) => ({ talentId, spec, times: 1 });
 /** `A`, à la Compétence de gravure et aux trois runes apprises, outillé en forgeron. */
 const graveur = (items: ItemInstance[]): Combatant => outiller(combattantDeTest({
-  id: A, label: 'Ana', kind: 'heros', skills: [{ id: GRAVURE, characteristic: 'dexterite', advances: 30 }], items,
+  id: A, label: 'Ana', camp: 'groupe', skills: [{ id: GRAVURE, characteristic: 'dexterite', advances: 30 }], items,
   talents: [apprise('magie-des-runes', SIMPLE), apprise('magie-des-runes-maitresses', REINE), apprise('magie-des-runes', DE_PLATES)],
 }), 'outils', 'forgeron');
 
 function interlude(a: Combatant): Banc {
-  const banc = ouvrirLeBanc({ catalogue: CAT, graine: 7464, desFixes: false, etat: { party: [a, combattantDeTest({ id: B, label: 'Bo', kind: 'heros' })], screen: 'interlude' } });
+  const banc = ouvrirLeBanc({ catalogue: CAT, graine: 7464, desFixes: false, etat: { party: [a, combattantDeTest({ id: B, label: 'Bo', camp: 'groupe' })], screen: 'interlude' } });
   banc.actions.ouvrirLInterlude(3);
   tirerSansEffet(banc.getState);
   return banc;

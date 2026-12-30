@@ -26,9 +26,9 @@ const BUDGETS_M4 = { charge: 8, course: 12 };
 const scene = () =>
   ({ id: 's', label: '', dimensions: { w: 30, h: 21 }, layers: [{ z: 0, tiles: Array(630).fill('herbe') }], entities: [], dialogues: [], triggers: [], encounters: [], flags: {} } as never);
 
-const C = (kind: 'heros' | 'ennemi', id: string, x: number, over: SurchargeDeCombattant = {}): Combatant =>
+const C = (camp: 'groupe' | 'ennemis', id: string, x: number, over: SurchargeDeCombattant = {}): Combatant =>
   combattantDeTest({
-    id, label: id, kind, pos: { x, y: 10 }, movement: 4,
+    id, label: id, camp, pos: { x, y: 10 }, movement: 4,
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }],
     wounds: blessuresDeBase(10), advantage: elanFixe(0), psychState: [],
@@ -43,8 +43,8 @@ function budgetsDuJoueur(enemy: Combatant, hero: Combatant, budgets: { charge: n
 }
 
 function planFor(heroX: number, over: SurchargeDeCombattant = {}, chargeVersLui = BUDGETS_M4.charge) {
-  const enemy = C('ennemi', 'e', 2, over);
-  const hero = C('heros', 'h', heroX);
+  const enemy = C('ennemis', 'e', 2, over);
+  const hero = C('groupe', 'h', heroX);
   const input: EnemyTurnInput = { enemy, heroes: [hero], scene: scene(), env: { blocked: new Set([`${heroX},10`]) }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [] };
   const action = chooseEnemyAction(input);
   return { enemy, hero, ...aiApproachPlan(input, action, budgetsDuJoueur(enemy, hero, BUDGETS_M4), () => chargeVersLui), action };
@@ -52,9 +52,9 @@ function planFor(heroX: number, over: SurchargeDeCombattant = {}, chargeVersLui 
 
 describe('aiApproachPlan — Charge à portée de Course / Course au-delà', () => {
   it('À Terre ne fait que ramper (LDB 16 l.35, `gating.movement: crawl`) : ni Charge ni Course, le plan de Marche reste', () => {
-    const enemy = C('ennemi', 'e', 2);
+    const enemy = C('ennemis', 'e', 2);
     poserLEtat(enemy, 'a-terre', 1, catalogueDuProcessus());
-    const hero = C('heros', 'h', 25);
+    const hero = C('groupe', 'h', 25);
     const input: EnemyTurnInput = { enemy, heroes: [hero], scene: scene(), env: { blocked: new Set(['25,10']) }, movement: 2, manoeuvresSurSoiOffertes: [], spells: [] };
     const action = chooseEnemyAction(input);
     const { plan, allure } = aiApproachPlan(input, action, budgetsDuJoueur(enemy, hero, { charge: 4, course: 6 }), () => 4);
@@ -97,10 +97,10 @@ describe('aiApproachPlan — Charge à portée de Course / Course au-delà', () 
 
 describe('Course ennemie — le journal du tour (LDB 15 l.41)', () => {
   it('se joue par le geste du joueur : la Course, Test joué d’office, et son geste `courir`, celui du héros (cases parcourues)', () => {
-    const enemy = C('ennemi', 'e', 2, { label: 'Gobelin' } as Partial<Combatant>);
+    const enemy = C('ennemis', 'e', 2, { label: 'Gobelin' } as Partial<Combatant>);
     // Héros à 11 cases : hors de la Charge (8), au contact par la Course — l'ennemi s'arrête AVANT
     // d'épuiser son budget (Marche + Course + DR), et la ligne dit les cases PARCOURUES, pas le budget.
-    const hero = C('heros', 'h', 13);
+    const hero = C('groupe', 'h', 13);
     banc.setState({ scene: scene(), party: [], pendingCascade: null, actorMove: null,
       battle: { combatants: [enemy, hero], order: ['e', 'h'], turn: 0, round: 1, log: [], over: null, action: null, reachable: new Map() } as never });
     seedBattleRng(3);
@@ -118,8 +118,8 @@ describe('Course ennemie — le journal du tour (LDB 15 l.41)', () => {
 describe('IA Engagée : le départ du contact paie sa voie du Désengagement (LDB 15 l.47, #5030)', () => {
   it('l’Avantage supérieur sacrifié lève l’Engagement avant le déplacement, une fois', () => {
     const arc = { name: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, qualities: [], range: 50 } as never;
-    const enemy = C('ennemi', 'e', 2, { label: 'Gobelin', weapons: [arc], advantage: elanFixe(2), engagedWith: ['h'] } as Partial<Combatant>);
-    const hero = C('heros', 'h', 3, { engagedWith: ['e'] });
+    const enemy = C('ennemis', 'e', 2, { label: 'Gobelin', weapons: [arc], advantage: elanFixe(2), engagedWith: ['h'] } as Partial<Combatant>);
+    const hero = C('groupe', 'h', 3, { engagedWith: ['e'] });
     banc.setState({ scene: scene(), party: [], pendingCascade: null, actorMove: null,
       battle: { combatants: [enemy, hero], order: ['e', 'h'], turn: 0, round: 1, log: [], over: null, action: null, reachable: new Map() } as never });
     seedBattleRng(3);

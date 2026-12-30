@@ -49,14 +49,14 @@ beforeEach(() => {
     ...tablesDuJeu().appliers,
     [KIND_INERTE]: () => ({}),
     [KIND_DOCUMENT]: (g) => { g().remettreLeDocument({ genre: 'auteur', title: fixtureText('Lettre'), text: fixtureText('…') }); return {}; },
-    [KIND_OUVRE_UN_TEST]: (g, s) => { startCascade(g, s, { title: 'Test', purpose: 'test', steps: [etape('t', KIND_INERTE)] }); return {}; },
+    [KIND_OUVRE_UN_TEST]: (g, s) => { startCascade(g, s, { title: fixtureText('Test'), purpose: 'test', steps: [etape('t', KIND_INERTE)] }); return {}; },
     [KIND_TRACE]: (g, _s, step) => { traces.push({ id: step.id, documentOuvert: !!g().document }); return {}; },
     [KIND_POUSSE_PUIS_PILOTE]: (g, s) => {
       pushStep(s, (i) => ({ ...etape('p', KIND_TRACE), id: `p-${i}` }), 'travelDay');
       runCascadeImmediate(g, s, [etape('in1', KIND_DOCUMENT), etape('in2', KIND_TRACE)]);
       return {};
     },
-    [KIND_FIN_DE_TOUR]: (g, s) => { startCascade(g, s, { title: 'Fin de tour', purpose: 'combat', turnBoundary: true, steps: [etape('f', KIND_INERTE)] }); return {}; },
+    [KIND_FIN_DE_TOUR]: (g, s) => { startCascade(g, s, { title: fixtureText('Fin de tour'), purpose: 'combat', turnBoundary: true, steps: [etape('f', KIND_INERTE)] }); return {}; },
   } });
   const [a, b] = tousLesHerosDeScenario(idsDeTest).slice(0, 2);
   set({ party: [{ ...a, aiControlled: false }, { ...b, aiControlled: true }], battle: null, pendingCascade: null, suspendedCascades: [], journal: [] } as never);
@@ -71,7 +71,7 @@ describe('#5640 — le dénouement d’une séquence dont la dernière étape ou
     const accostage = vi.spyOn(journee, 'finalizePortArrival').mockImplementation(() => {
       expect(get().document, 'l’accostage se joue document fermé').toBeNull();
     });
-    startCascade(get, set, { title: 'Escale', purpose: 'test', steps: [etape('a', KIND_INERTE), etape('b', KIND_DOCUMENT)] });
+    startCascade(get, set, { title: fixtureText('Escale'), purpose: 'test', steps: [etape('a', KIND_INERTE), etape('b', KIND_DOCUMENT)] });
     const portArrival = { toPlaceId: lieuDeTest('port'), allow: true };
     set({ pendingCascade: { ...get().pendingCascade!, portArrival } });
     valider(2);
@@ -84,7 +84,7 @@ describe('#5640 — le dénouement d’une séquence dont la dernière étape ou
 
   it('halte de voyage (`travelHalt`) : la route reprend une fois, après la fermeture du document', () => {
     const reprise = vi.spyOn(travelFlow, 'continueTravelAfterNight').mockImplementation(() => {});
-    startCascade(get, set, { title: 'Nuit', purpose: 'night', travelHalt: true, steps: [etape('a', KIND_DOCUMENT)] });
+    startCascade(get, set, { title: fixtureText('Nuit'), purpose: 'night', travelHalt: true, steps: [etape('a', KIND_DOCUMENT)] });
     valider(1);
     expect(get().document, 'prémisse : l’étape a ouvert le document').toBeTruthy();
     expect(reprise, 'la route ne reprend pas sous le document').not.toHaveBeenCalled();
@@ -97,7 +97,7 @@ describe('#5167 — la halte d’une nuit close sous une autre séquence se dén
   it('la dernière étape de la nuit ouvre un Test : la route reprend une fois, slot libre, après sa validation', () => {
     const slots: (PendingCascade | null)[] = [];
     vi.spyOn(travelFlow, 'continueTravelAfterNight').mockImplementation((g) => { slots.push(g().pendingCascade); });
-    startCascade(get, set, { title: 'Nuit', purpose: 'night', travelHalt: true, steps: [etape('n', KIND_OUVRE_UN_TEST)] });
+    startCascade(get, set, { title: fixtureText('Nuit'), purpose: 'night', travelHalt: true, steps: [etape('n', KIND_OUVRE_UN_TEST)] });
     valider(1);
     expect(get().pendingCascade?.purpose, 'prémisse : le Test tient le slot, la nuit est finie').toBe('test');
     expect(get().suspendedCascades, 'prémisse : la nuit n’est plus en pile').toEqual([]);
@@ -112,7 +112,7 @@ describe('#5647 — le pilote immédiat repris en combat rend sa séquence allé
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     const tours = vi.spyOn(passageDuTour, 'franchirLeTour').mockImplementation(() => {});
     const choix = choiceStep({ id: 'c', kind: KIND_INERTE, actorId: H.id, label: fixtureText('Choix'), options: [{ key: 'a', label: fixtureText('A') }] })!;
-    const rendu = runCascadeImmediate(get, set, [etape('a', KIND_INERTE), choix, etape('b', KIND_FIN_DE_TOUR)], { title: 'Manœuvre', purpose: 'combat' });
+    const rendu = runCascadeImmediate(get, set, [etape('a', KIND_INERTE), choix, etape('b', KIND_FIN_DE_TOUR)], { title: fixtureText('Manœuvre'), purpose: 'combat' });
     expect(rendu, 'prémisse : le pilote s’arrête sur le choix').toBeUndefined();
     expect(get().pendingCascade?.piloteImmediat, 'prémisse : la séquence parquée garde son pilote').toBeTruthy();
     get().jetRegler('cascade', 'choix', 'a', 'c');
@@ -127,7 +127,7 @@ describe('#6173 — le pilote immédiat qu’une étape arrête sur un geste hor
   it('avec contexte : la suite attend la fermeture du document, puis la séquence se dénoue une fois', () => {
     const denouements: string[][] = [];
     vi.spyOn(travelFlow, 'continueTravelDayAfterCascade').mockImplementation((_g, _s, done) => { denouements.push(done!.participants.map((x) => x.id)); return true; });
-    const rendu = runCascadeImmediate(get, set, [etape('a', KIND_DOCUMENT), etape('b', KIND_TRACE)], { title: 'Jour', purpose: 'travelDay' });
+    const rendu = runCascadeImmediate(get, set, [etape('a', KIND_DOCUMENT), etape('b', KIND_TRACE)], { title: fixtureText('Jour'), purpose: 'travelDay' });
     expect(rendu, 'l’appelant n’enchaîne rien sous le document').toBeUndefined();
     expect(get().document, 'prémisse : l’étape a ouvert le document').toBeTruthy();
     expect(traces, 'la suite ne se joue pas sous le document').toEqual([]);
@@ -156,7 +156,7 @@ describe('#6173 — le pilote immédiat qu’une étape arrête sur un geste hor
 
   it('lancé pendant l’application d’une étape qui en a poussé une autre : sa reprise va au document, pas à l’étape poussée', () => {
     vi.spyOn(travelFlow, 'continueTravelDayAfterCascade').mockReturnValue(true);
-    runCascadeImmediate(get, set, [etape('x', KIND_POUSSE_PUIS_PILOTE), etape('out', KIND_TRACE)], { title: 'Jour', purpose: 'travelDay' });
+    runCascadeImmediate(get, set, [etape('x', KIND_POUSSE_PUIS_PILOTE), etape('out', KIND_TRACE)], { title: fixtureText('Jour'), purpose: 'travelDay' });
     expect(traces, 'rien ne se joue sous le document').toEqual([]);
     get().fenetreFermer('document');
     expect(traces.map((t) => t.id.replace(/-\d+$/, '')), 'la séquence interne finit avant l’étape poussée, comme sans document')

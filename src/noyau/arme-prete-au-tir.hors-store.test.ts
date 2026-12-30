@@ -14,8 +14,8 @@ const vide: Weapon = { ...PISTOLET, uid: 'vide', loaded: false }, pret: Weapon =
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 const duel = (weapons: Weapon[]): { heros: Combatant; cible: Combatant } => {
-  const heros = combattantDeTest({ id: 'heros', kind: 'heros', pos: { x: 1, y: 5 }, weapons: weapons.map((w) => ({ ...w })) });
-  const cible = combattantDeTest({ id: 'cible', kind: 'ennemi', pos: { x: 6, y: 5 }, weapons: [MELEE] });
+  const heros = combattantDeTest({ id: 'heros', camp: 'groupe', pos: { x: 1, y: 5 }, weapons: weapons.map((w) => ({ ...w })) });
+  const cible = combattantDeTest({ id: 'cible', camp: 'ennemis', pos: { x: 6, y: 5 }, weapons: [MELEE] });
   poser(banc, [heros, cible], 'heros');
   return { heros, cible };
 };

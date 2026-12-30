@@ -27,14 +27,14 @@ import { resetSceneRegistry } from './monde/registreDesScenes';
 import { emptyScene, type Scene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import type { IdDeCompagnie } from './designations';
-import { avecLaPosition, compagnieParId, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
+import { avecLaPosition, compagnieParId, effectifDeLaCompagnie, membreParId, placeDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
-import { isRation } from '../engine/items/inventaire';
+import { isRation, unitesDeLObjet } from '../engine/items/inventaire';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { degatsSubis } from '../engine/repair';
 import { jouerPourLIA } from './cascade';
@@ -42,7 +42,8 @@ import { emplettesDesPreparatifs, faireLesEmplettes, faireReparer } from './acha
 import type { Preparatif, SorteDePreparatif } from './preparatifs';
 import { patchDuTransfert, porteurDeLObjet } from './monde/carrier';
 import { orDeLaPartie } from './bourseFlow';
-import { acheteurDesPrises, coursDuProchain, devisDeVente, refusDeLaBoutique } from './merchantFlow';
+import { coursDuProchain } from './coursDesBiens';
+import { acheteurDesPrises, devisDeVente, refusDeLaBoutique } from './merchantFlow';
 import { snapshotSave } from './persistance/save';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { runFlow } from './effets/effets';
@@ -294,6 +295,24 @@ describe('l’achat, le Troc et la réparation à l’étal tenu (MyEdO/game#701
     expect(ecart(avant, releve('b1', 'c1'))).toEqual({ b1: 0, c1: 0, or: 0 });
   });
 
+  it('le Troc de munitions n’emporte du paquet que les unités dues, à leur receveur (MyEdO/game#5571)', () => {
+    const { B, C } = ouvrir();
+    tenir({ compagnie: { id: C } });
+    donner('b1', { ...objet('fleche', 'carquois'), qty: 100 });
+    const fleches = (id: string) => (membreParId(g(), id)!.items ?? []).filter((i) => i.trappingId === 'fleche').reduce((n, i) => n + unitesDeLObjet(i), 0);
+    const [avant, avantC] = [fleches('b1'), fleches('c1')];
+    jouerPourLIA(g, 'b1', (a) => {
+      a.ouvrirLaBoutique(ECHOPPE, B);
+      a.fenetreChoisir('marchand', 'trocCeder', 'carquois');
+      a.fenetreChoisir('marchand', 'trocRecevoir', ARTICLE);
+      a.fenetreChoisir('marchand', 'troquer', true);
+      a.fenetreFermer('marchand');
+    });
+    const cedees = avant - fleches('b1');
+    expect(cedees).toBeGreaterThan(0);
+    expect([cedees < 100, fleches('c1') - avantC, porteurDeLObjet(g(), 'carquois')]).toEqual([true, cedees, 'b1']);
+  });
+
   it('la réparation crédite au receveur son coût : or de la partie inchangé', () => {
     const { B, C } = ouvrir();
     tenir({ compagnie: { id: C } });
@@ -459,6 +478,16 @@ describe('un bien à cours : chaque exemplaire vendu dans la semaine se paie moi
     const avant = releve('b1');
     vendre(B, 'e0', 'e1', 'e2', 'e3', 'e4');
     expect([ecart(avant, releve('b1')).b1, compagnieParId(g(), B)?.ventes?.nombres]).toEqual([720 + 432 + 324 + 288 + 288, { eclats: 5 }]);
+  });
+
+  it('une pile paie chaque unité à la part de son rang, et compte pour autant de ventes (MyEdO/game#5571)', () => {
+    const { B } = ouvrir();
+    donner('b1', { ...objet(ECLAT, 'pile'), qty: 3 }, objet(ECLAT, 'seul'));
+    auPanier(B, 'pile', 'seul');
+    expect(devis().lignes.map((l) => toBrass(l.gain))).toEqual([720 + 432 + 324, 288]);
+    g().fenetreFermer('marchand');
+    vendre(B, 'pile');
+    expect(compagnieParId(g(), B)?.ventes?.nombres).toEqual({ eclats: 3 });
   });
 
   it('deux ventes de la semaine valent une seule ; la semaine suivante repart à la première part ; une autre compagnie a son compte ; la sauvegarde le garde', () => {

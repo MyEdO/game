@@ -12,8 +12,8 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { garderLesFichesDesPnj } from './combatPlacement';
 import { fenetreDeDetermination } from './determinationDuJet';
 
-const enFeu = (id: string, kind: Combatant['kind'], pions: number, plus: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id, label: id, kind, wounds: blessuresDeBase(200), conditions: [{ id: 'en-flammes', value: pions }], ...plus });
+const enFeu = (id: string, camp: Combatant['camp'], pions: number, plus: Partial<Combatant> = {}): Combatant =>
+  combattantDeTest({ id, label: id, camp, wounds: blessuresDeBase(200), conditions: [{ id: 'en-flammes', value: pions }], ...plus });
 
 const adroit = { characteristics: { agilite: 95 } } as unknown as Partial<Combatant>;
 const inapte = { characteristics: { agilite: 1 } } as unknown as Partial<Combatant>;
@@ -30,7 +30,7 @@ describe.each([['4e', () => catalogueDuBanc({})], ['5e', () => catalogueDuJeu5e(
   const etape = (banc: Banc) => { const p = banc.getState().pendingCascade; return p?.participants[p.cursor]; };
 
   it('le héros tenu tente son Test dans sa fenêtre ; réussi, le Round ne le brûle pas et l’horloge finit', () => {
-    const banc = decor([enFeu('h', 'heros', 1)]);
+    const banc = decor([enFeu('h', 'groupe', 1)]);
     passer(banc, 5);
     expect(etape(banc)).toMatchObject({ kind: 'liberation', actorId: 'h', teste: { skill: { id: 'athletisme' } } });
     avanceEtapeCascade(banc.getState, () => 1);
@@ -40,7 +40,7 @@ describe.each([['4e', () => catalogueDuBanc({})], ['5e', () => catalogueDuJeu5e(
   });
 
   it('raté, le Round le brûle, et le Round suivant offre un nouveau Test, un seul par Round', () => {
-    const banc = decor([enFeu('h', 'heros', 1, inapte)]);
+    const banc = decor([enFeu('h', 'groupe', 1, inapte)]);
     passer(banc, 3);
     const genres = draineCascade(banc.getState, 50, () => 98);
     expect(genres.filter((g) => g === 'liberation')).toHaveLength(3);
@@ -49,7 +49,7 @@ describe.each([['4e', () => catalogueDuBanc({})], ['5e', () => catalogueDuJeu5e(
   });
 
   it('dans sa fenêtre, la Détermination retire l’État sans dé', () => {
-    const banc = decor([enFeu('h', 'heros', 1, { resolve: 1 } as Partial<Combatant>)]);
+    const banc = decor([enFeu('h', 'groupe', 1, { resolve: 1 } as Partial<Combatant>)]);
     passer(banc, 1);
     const offre = fenetreDeDetermination(banc.getState());
     expect(offre?.etat.choisie).toBe('en-flammes');
@@ -61,7 +61,7 @@ describe.each([['4e', () => catalogueDuBanc({})], ['5e', () => catalogueDuJeu5e(
   });
 
   it('le PNJ que personne ne tient s’éteint d’office, son jet au journal, sans fenêtre', () => {
-    const banc = decor([], [enFeu('p', 'pnj', 1, adroit)]);
+    const banc = decor([], [enFeu('p', 'neutre', 1, adroit)]);
     const journal = capterLesEntrees(banc);
     passer(banc, 40);
     expect(banc.getState().pendingCascade).toBeNull();
@@ -70,7 +70,7 @@ describe.each([['4e', () => catalogueDuBanc({})], ['5e', () => catalogueDuJeu5e(
   });
 
   it('le héros tenu et le PNJ brûlent ensemble : la fenêtre du héros ne montre jamais le Test du PNJ', () => {
-    const banc = decor([enFeu('h', 'heros', 1, inapte)], [enFeu('p', 'pnj', 1, adroit)]);
+    const banc = decor([enFeu('h', 'groupe', 1, inapte)], [enFeu('p', 'neutre', 1, adroit)]);
     passer(banc, 6);
     const acteurs = new Set<string | undefined>();
     for (let i = 0; i < 60 && banc.getState().pendingCascade; i++) { acteurs.add(etape(banc)?.actorId); avanceEtapeCascade(banc.getState, () => 98); }
@@ -80,7 +80,7 @@ describe.each([['4e', () => catalogueDuBanc({})], ['5e', () => catalogueDuJeu5e(
   });
 
   it('l’Inconscient ne tente rien et brûle', () => {
-    const banc = decor([], [enFeu('p', 'pnj', 1, { ...adroit, conditions: [{ id: 'en-flammes', value: 1 }, { id: 'inconscient', value: 1 }] })]);
+    const banc = decor([], [enFeu('p', 'neutre', 1, { ...adroit, conditions: [{ id: 'en-flammes', value: 1 }, { id: 'inconscient', value: 1 }] })]);
     passer(banc, 5);
     expect(draineCascade(banc.getState)).not.toContain('liberation');
     expect(stacks(pnj(banc), 'en-flammes')).toBe(1);

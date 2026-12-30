@@ -34,9 +34,9 @@ const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 55, force: 35, endu
 const ARC = (uid: string): Weapon => ({ uid, label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 1 }, range: 30, qualities: [], loaded: true } as unknown as Weapon);
 const TIR_RAPIDE = { kind: 'talent', id: 'tir-rapide' } as const;
 
-const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, over: Partial<Combatant> = {}): Combatant =>
+const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, over: Partial<Combatant> = {}): Combatant =>
   blessuresSurLeProfil(combattantDeTest({
-    id, label: id, kind, characteristics: { ...CHARS }, conditions: [], engagedWith: [], skills: [], talents: [], traits: [],
+    id, label: id, camp, characteristics: { ...CHARS }, conditions: [], engagedWith: [], skills: [], talents: [], traits: [],
     weapons: [ARC(`arc-${id}`)], advantage: elanFixe(0), size: 'moyenne', pos, wounds: blessuresDeBase(200), fate: 0, fortune: 0, movement: 4,
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over,
   }));
@@ -46,9 +46,9 @@ const SCENE = () => ({ ambiance: 'exterieur', weather: 'clair', dimensions: { w:
 
 /** Le héros `h`, son allié `a` et l'ennemi `e`, au tour `turn` du Round 1, en partie locale. */
 function arene(turn: number, over: { h?: Partial<Combatant>; e?: Partial<Combatant> } = {}) {
-  const h = mk('h', 'heros', { x: 0, y: 0 }, over.h);
-  const a = mk('a', 'heros', { x: 0, y: 4 });
-  const e = mk('e', 'ennemi', { x: 1, y: 0 }, over.e);
+  const h = mk('h', 'groupe', { x: 0, y: 0 }, over.h);
+  const a = mk('a', 'groupe', { x: 0, y: 4 });
+  const e = mk('e', 'ennemis', { x: 1, y: 0 }, over.e);
   const battle = {
     combatants: [h, a, e], order: ['h', 'a', 'e'], baseOrder: ['h', 'a', 'e'], turn, round: 1, action: null, selectedSpellId: null,
     selectedAttack: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,

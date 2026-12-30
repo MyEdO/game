@@ -63,8 +63,8 @@ describe('le combat d’une rencontre, capacité commune (#5200)', () => {
     ]);
     expect(issue.issue, 'le combat ne va pas à son issue').not.toBe('impasse');
     const [premier] = issue.pas;
-    expect(premier.plateau.map((c) => c.camp).sort(), 'les deux camps ne sont pas sur le plateau').toEqual(['ennemi', 'ennemi', 'ennemi', 'heros', 'heros']);
-    expect(premier.plateau.filter((c) => c.camp === 'ennemi').every((c) => c.pos![1] === 1), 'les adversaires ne sont pas en ligne au nord').toBe(true);
+    expect(premier.plateau.map((c) => c.camp).sort(), 'les deux camps ne sont pas sur le plateau').toEqual(['ennemis', 'ennemis', 'ennemis', 'groupe', 'groupe']);
+    expect(premier.plateau.filter((c) => c.camp === 'ennemis').every((c) => c.pos![1] === 1), 'les adversaires ne sont pas en ligne au nord').toBe(true);
     expect(issue.pas.some((p) => p.coups.length > 0), 'aucun coup relevé').toBe(true);
     expect(issue.pas.flatMap((p) => p['journal.lignes']).length, 'aucune ligne de journal relevée').toBeGreaterThan(0);
     expect(issue.groupe.map((c) => c.id)).toEqual(['h1', 'h2']);
@@ -78,7 +78,7 @@ describe('le combat d’une rencontre, capacité commune (#5200)', () => {
     const scene = { ...arene, entities: arene.entities.map((e) => (e.kind === 'personnage' ? { ...e, individu: 'le-meme' } : e)) };
     const o = lancer(1, [heros('h1', 95, ['epee-batarde'])], scene);
     onTestFinished(() => o.partie.fermer());
-    const [un, deux] = o.partie.etat().battle!.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.label);
+    const [un, deux] = o.partie.etat().battle!.combatants.filter((c) => c.camp === 'ennemis').map((c) => c.label);
     const nom = un.replace(/ 1$/, '');
     expect([un, deux]).toEqual([`${nom} 1`, `${nom} 2`]);
   });
@@ -90,7 +90,7 @@ describe('le combat d’une rencontre, capacité commune (#5200)', () => {
 
   it('chaque pas ne nomme que ce que le groupe voit : de nuit, l’ordre du round est celui du plateau en vue, l’actif est en vue ou nul', () => {
     const issue = combattre(1, [heros('h1', 60, ['epee-batarde']), heros('h2', 60, ['epee-batarde'])], [{ creature: { id: 'jeune-gobelin' } }, { creature: { id: 'jeune-gobelin' } }], 'nuit');
-    expect(issue.pas.some((p) => !p.plateau.some((c) => c.camp === 'ennemi')), 'la nuit ne cache aucun adversaire').toBe(true);
+    expect(issue.pas.some((p) => !p.plateau.some((c) => c.camp === 'ennemis')), 'la nuit ne cache aucun adversaire').toBe(true);
     for (const p of issue.pas) {
       const enVue = new Set(p.plateau.map((c) => c.id));
       expect(p.ordre.filter((id) => !enVue.has(id)), `round ${p.round} : l’ordre nomme un combattant hors de vue`).toEqual([]);
@@ -197,7 +197,7 @@ describe('MyEdO/game#5786 — deux camps d’entités personnage sans héros, ch
   } satisfies Record<string, Adversaire>;
 
   it('les ennemis en ligne au nord tournés vers le sud, les alliés en ligne devant la tête du groupe tournés vers le nord ; joué jusqu’à son issue', () => {
-    const allie = (a: Adversaire): Adversaire => ({ ...a, side: 'allie', ai: true });
+    const allie = (a: Adversaire): Adversaire => ({ ...a, camp: 'groupe', ai: true });
     const adversaires: Adversaire[] = [ADVERSAIRES.creature, allie(ADVERSAIRES.carriere), ADVERSAIRES.statbloc, allie(ADVERSAIRES.pj)];
     const scene = areneDuCombat({ effectif: 0, adversaires, lumiere: 'jour' });
     const depart = scene.entities.find((e) => e.kind === 'heroStart')!.pos;
@@ -209,8 +209,8 @@ describe('MyEdO/game#5786 — deux camps d’entités personnage sans héros, ch
     let issue: IssueDuCombat;
     try {
       const combattants = o.partie.etat().battle!.combatants;
-      const ligneDe = (camp: Combatant['kind']) => combattants.filter((c) => c.kind === camp).map((c) => c.pos!.y);
-      expect([ligneDe('ennemi'), ligneDe('heros')], 'au lancement, un camp a quitté sa ligne').toEqual([[1, 1], [depart.y - 1, depart.y - 1]]);
+      const ligneDe = (camp: Combatant['camp']) => combattants.filter((c) => c.camp === camp).map((c) => c.pos!.y);
+      expect([ligneDe('ennemis'), ligneDe('groupe')], 'au lancement, un camp a quitté sa ligne').toEqual([[1, 1], [depart.y - 1, depart.y - 1]]);
       expect(new Set(combattants.map((c) => `${c.pos!.x},${c.pos!.y}`)).size, 'deux combattants sur une case').toBe(4);
       issue = jouerLeCombat(o, [o.lancement]);
     } finally {
@@ -325,7 +325,7 @@ describe('le combat joué en cadence manuel, par les gestes communs (#5209)', ()
       const { reprise } = jouerUnReglage(null, {}, { type: 'preference', args: ['combat-cadence', 'auto'] }, o.partie);
       expect(reprise, 'la bascule de cadence ne rend pas sa reprise').not.toBeNull();
       jouerLeResultat(o, reprise!, null);
-      expect(o.partie.etat().battle?.over, 'la rencontre ne va pas à son issue').toBe('victoire');
+      expect(o.partie.etat().battle?.over?.groupe, 'la rencontre ne va pas à son issue').toBe('victoire');
     } finally {
       o.partie.fermer();
     }
@@ -387,14 +387,14 @@ describe('MyEdO/game#5794 — l’issue rend l’état de chaque combattant de l
   /** Un allié faible, en statbloc d'auteur, du camp du groupe : il voit pour lui. */
   const ALLIE: Adversaire = {
     statblock: { type: 'statblock', label: 'Allié de la fixture', char: { M: 4, ...CHAR, 'capacite-de-combat': 20, endurance: 20, B: 6 }, traits: [{ id: ARME, value: 4 }] },
-    side: 'allie',
+    camp: 'groupe',
   };
 
   it('le camp allié vaincu, sans groupe : chaque combattant des deux camps rendu, les ennemis debout avec leurs Blessures, tels que le jeu les montre au dernier pas', () => {
     const issue = combattre(5, [], [{ creature: { id: CREATURE } }, { creature: { id: CREATURE } }, ALLIE]);
     expect(issue.issue).toBe('defaite');
-    const etat = (kind: Combatant['kind']) => issue.combattants.filter((c) => c.kind === kind).map((c) => [c.wounds.current, c.wounds.max, !!c.dead || !!c.outOfRencontre]);
-    expect([etat('ennemi'), etat('heros')], 'l’état des deux camps à la fin de la bataille').toEqual([[[14, 20, false], [20, 20, false]], [[0, 6, false]]]);
+    const etat = (camp: Combatant['camp']) => issue.combattants.filter((c) => c.camp === camp).map((c) => [c.wounds.current, c.wounds.max, !!c.dead || !!c.outOfRencontre]);
+    expect([etat('ennemis'), etat('groupe')], 'l’état des deux camps à la fin de la bataille').toEqual([[[14, 20, false], [20, 20, false]], [[0, 6, false]]]);
     const parId = <T extends { id: string }>(l: readonly T[]) => [...l].sort((a, b) => a.id.localeCompare(b.id));
     expect(parId(issue.combattants).map((c) => [c.id, c.wounds.current, c.wounds.max, !!c.outOfRencontre]), 'le compte rendu s’écarte de l’état du jeu au dernier pas')
       .toEqual(parId(issue.pas[issue.pas.length - 1].plateau).map((c) => [c.id, ...c.pb, c.sorti]));
@@ -404,18 +404,18 @@ describe('MyEdO/game#5794 — l’issue rend l’état de chaque combattant de l
 describe('bilanDesCombats', () => {
   it('compte les issues, et par camp les engagés, ceux hors de combat vivants, les morts et les fuites, sans les créatures invoquées, sommés sur les combats (#6546)', () => {
     const issueDe = (issue: IssueDuCombat['issue'], combattants: Combatant[]): IssueDuCombat =>
-      ({ issue, bilan: [], pas: [], groupe: [], auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants, journal: [], faits: [] });
-    const debout = (kind: Combatant['kind']) => combattantDeTest({ kind });
-    const mort = (kind: Combatant['kind']) => combattantDeTest({ kind, dead: true });
-    const sorti = (kind: Combatant['kind']) => combattantDeTest({ kind, outOfRencontre: true });
+      ({ issue, issues: null, bilan: [], pas: [], groupe: [], auSol: [], morts: [], destinDepense: {}, sorties: {}, combattants, journal: [], faits: [] });
+    const debout = (camp: Combatant['camp']) => combattantDeTest({ camp });
+    const mort = (camp: Combatant['camp']) => combattantDeTest({ camp, dead: true });
+    const sorti = (camp: Combatant['camp']) => combattantDeTest({ camp, outOfRencontre: true });
     const bilan = bilanDesCombats([
-      issueDe('victoire', [debout('heros'), sorti('heros'), mort('ennemi'), sorti('ennemi')]),
-      issueDe('defaite', [mort('heros'), debout('ennemi'), combattantDeTest({ kind: 'ennemi', outOfRencontre: true, exitReason: 'fuite' }), combattantDeTest({ kind: 'ennemi', summon: { byId: 'x' } })]),
-      issueDe('impasse', [debout('heros'), debout('ennemi'), debout('pnj')]),
+      issueDe('victoire', [debout('groupe'), sorti('groupe'), mort('ennemis'), sorti('ennemis')]),
+      issueDe('defaite', [mort('groupe'), debout('ennemis'), combattantDeTest({ camp: 'ennemis', outOfRencontre: true, exitReason: 'fuite' }), combattantDeTest({ camp: 'ennemis', summon: { byId: 'x' } })]),
+      issueDe('impasse', [debout('groupe'), debout('ennemis'), debout('neutre')]),
     ]);
     expect(bilan).toEqual({
       combats: 3, victoires: 1, defaites: 1, impasses: 1,
-      parCamp: { heros: { engages: 4, horsDeCombat: 1, morts: 1, fuites: 0 }, ennemi: { engages: 5, horsDeCombat: 1, morts: 1, fuites: 1 }, pnj: { engages: 1, horsDeCombat: 0, morts: 0, fuites: 0 } },
+      parCamp: { groupe: { engages: 4, horsDeCombat: 1, morts: 1, fuites: 0 }, ennemis: { engages: 5, horsDeCombat: 1, morts: 1, fuites: 1 }, neutre: { engages: 1, horsDeCombat: 0, morts: 0, fuites: 0 } },
     });
   });
 });
