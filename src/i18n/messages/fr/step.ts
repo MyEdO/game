@@ -177,7 +177,7 @@ export const step = {
   // Corruption / mutation
   'step.dissolution': 'Dissolution — corps ou esprit',
   'step.mutation': 'Mutation',
-  // Garde « deux jets, en garder un » (rollSeam.gardeDeDeuxJets), MSRC 17 l.307
+  // Garde « deux jets, en garder un » (rollSeam.gardeDeDeuxJets), MSRC 61 l.181
   'step.deuxJets': 'deux jets, en garder un',
   'step.jetDeGarde': '{roll} — {ligne}',
   'step.jetGarde': 'jet gardé',
@@ -213,7 +213,7 @@ export const step = {
   'step.rencontreAuChoix': 'Table de la rencontre',
   'step.phaseDArrivee': 'À l’arrivée',
   'step.stageOrientation': 'Orientation avant le départ',
-  'step.stageWeather': 'Météo de l’Étape',
+  'step.ciel.temps': 'Météo de l’Étape',
   'step.localisation': 'Localisation',
   'step.localisationDe': 'Localisation — {name}',
   'step.longFeu': 'Long feu de {weapon} : le coup part au Round suivant sur {chance} ou moins',
@@ -222,10 +222,10 @@ export const step = {
   'step.degagement': 'Actions pour dégager et recharger {weapon}',
   'step.allieTouche': 'Allié touché ({allies})',
   'step.seaBoardEvent': 'Événement de bord',
-  'step.seaWeather.precipitations': 'Précipitations du jour',
-  'step.seaWeather.temperature': 'Température du jour',
-  'step.seaWeather.visibilite': 'Visibilité du jour',
-  'step.seaWeather.vent': 'Force du vent',
+  'step.ciel.precipitations': 'Précipitations du jour',
+  'step.ciel.temperature': 'Température du jour',
+  'step.ciel.visibilite': 'Visibilité du jour',
+  'step.ciel.vent': 'Force du vent',
   'step.windDirection': 'Direction du vent',
   'step.windChange': 'Changements du vent : à l’aube, à midi, au crépuscule et à minuit, sur {seuil}',
   'step.windChange.unite': 'changement(s)',

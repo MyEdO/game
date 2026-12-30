@@ -19,32 +19,32 @@ export type SpellRange = NonNullable<SpellData['range']>;
  *  lanceur) ; absent = LDB 47 l.28. `maison` : AGENTS.md règle 7. */
 export type SpellTarget = NonNullable<SpellData['target']>;
 
-/** Le mouvement déclaré d'une zone (op `zone`). VDM 02 l.70-97 */
+/** Le mouvement déclaré d'une zone (op `zone`). VDM 10 l.70-97 */
 export type VortexDeclare = NonNullable<Extract<GameOp, { op: 'zone' }>['vortex']>;
 
-/** Un mouvement dont le hasard d'un Tableau décide. VDM 02 l.82-97 */
+/** Un mouvement dont le hasard d'un Tableau décide. VDM 10 l.82-97 */
 export type VortexAleatoire = VortexDeclare & Required<Pick<VortexDeclare, 'mouvements'>>;
 const estAleatoire = (v: unknown): v is VortexAleatoire => (v as VortexDeclare | undefined)?.mouvements !== undefined;
 
-/** Le vortex que posent les effets `effects` d'un Sort, s'il en pose un, qu'un Tableau déplace. VDM 02 l.70-97 */
+/** Le vortex que posent les effets `effects` d'un Sort, s'il en pose un, qu'un Tableau déplace. VDM 10 l.70-97 */
 export function vortexDuSort(effects: unknown): VortexAleatoire | undefined {
   for (const o of opsRetenues(effects, (n) => n.op === 'zone')) if (estAleatoire(o.vortex)) return o.vortex;
   return undefined;
 }
 
 /** La répartition des effets `effects` d'un Sort qui désigne les cibles de ses Zones d'Effet : celle sans effets propres.
- *  VDM 07 l.465 */
+ *  VDM 45 l.230 */
 export function groupesDuSort(effects: unknown): NoeudDeRepartition | undefined {
   for (const n of opsRetenues(effects, (o) => o.kind === 'repartition' && o.effects === undefined)) return n as NoeudDeRepartition;
   return undefined;
 }
 
 /** Les effets `effects` d'un Sort touchent-ils ce que couvrent des zones posées une fois le Sort lancé : ses vortex ou
- *  ses groupes ? VDM 02 l.78 ; VDM 07 l.465 */
+ *  ses groupes ? VDM 10 l.78 ; VDM 45 l.230 */
 export const toucheApresSaPose = (effects: unknown): boolean => !!(vortexDuSort(effects) ?? groupesDuSort(effects));
 
 /** Le `choix` que le lanceur tranche une fois, au lancement : la racine de ses effets, ou l'étape de cette racine dont une
- *  option pose les zones du Sort, celui que tranche la cible (`par`) mis à part ; `sous` : les effets du Sort sous l'option de Flow `flow`. VDM 09 l.310 ; VDM 07 l.465 */
+ *  option pose les zones du Sort, celui que tranche la cible (`par`) mis à part ; `sous` : les effets du Sort sous l'option de Flow `flow`. VDM 57 l.74 ; VDM 45 l.230 */
 export function choixDuLancement<E>(effects: Flow<E> | null | undefined): { noeud: Extract<Flow<E>, { kind: 'choix' }>; sous: (flow: Flow<E> | undefined) => Flow<E> | undefined } | undefined {
   if (effects?.kind === 'choix') return effects.par ? undefined : { noeud: effects, sous: (flow) => flow };
   if (effects?.kind !== 'sequence') return undefined;
@@ -54,12 +54,12 @@ export function choixDuLancement<E>(effects: Flow<E> | null | undefined): { noeu
   return undefined;
 }
 
-/** Le mur que pose un Sort, dont la longueur est sa Zone d'Effet ; `undefined` : il n'en pose aucun. LDB 48 l.276-288 ; CRB 071 l.177 */
+/** Le mur que pose un Sort, dont la longueur est sa Zone d'Effet ; `undefined` : il n'en pose aucun. LDB 48 l.274-286 ; CRB 071 l.177 */
 export const murDuSort = ({ effects }: { effects?: SpellData['effects'] }): Extract<GameOp, { op: 'zone' }> | undefined =>
   spellOps(effects, 'caster').find((o): o is Extract<GameOp, { op: 'zone' }> => o.op === 'zone' && o.shape === 'wall');
 
 /** L'ancrage de la Zone d'Effet d'un Sort ; `undefined` : ni sa Cible ni un mur n'en est une. Un vortex naît au contact du
- *  lanceur, sauf `auPoint`, et des groupes se désignent une fois le Sort lancé. VDM 02 l.78 ; VDM 07 l.465 ; HEPG 42 l.225 */
+ *  lanceur, sauf `auPoint`, et des groupes se désignent une fois le Sort lancé. VDM 10 l.78 ; VDM 45 l.230 ; HEPG 42 l.225 */
 export function ancreDeLaZdE({ range, target, effects }: { range?: SpellRange | null | undefined; target?: SpellTarget | null | undefined; effects?: SpellData['effects'] }): 'point' | 'caster' | 'target' | undefined {
   if (murDuSort({ effects })) return 'point';
   if (target?.kind !== 'area') return undefined;
@@ -70,5 +70,5 @@ export function ancreDeLaZdE({ range, target, effects }: { range?: SpellRange | 
   return target.anchor ?? (range?.kind === 'self' ? 'caster' : 'point');
 }
 
-/** Le sort peut-il viser un cadavre. LDB 42 l.110 ; CRB 067 l.93 ; VDM 06 l.268-270 */
+/** Le sort peut-il viser un cadavre. LDB 42 l.110 ; CRB 067 l.93 ; VDM 39 l.27-29 */
 export const viseLesMorts = (spell: Pick<SpellData, 'target'>): boolean => (spell.target?.kind === 'count' || spell.target?.kind === 'area') && spell.target.morts === true;

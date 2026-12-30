@@ -63,7 +63,7 @@ describe('état des armes de Trait', () => {
     expect(sorti.weapons).toEqual([expect.objectContaining({ builtinId: 'mains-nues' })]);
   });
 
-  it('le poing de fer résiste au désarmement comme objet et comme arme cataloguée de Trait (ADE II 02 l.735)', () => {
+  it('le poing de fer résiste au désarmement comme objet et comme arme cataloguée de Trait (ADE II 12 l.93)', () => {
     const sb = { type: 'statblock' as const, label: 'Ogre', char: { force: 50, endurance: 50 } };
     const parTrait = statblockToCombatant({ ...sb, traits: [{ id: 'arme', arg: 'poing-de-fer', value: 8 }] }, 'trait', sourceDeLaGraine);
     const parObjet = statblockToCombatant(sb, 'objet', sourceDeLaGraine);
@@ -115,7 +115,7 @@ describe('état des armes de Trait', () => {
     expect(laisserTomber(retrouve, arme, idsDeTest, [])).toBeUndefined();
   });
 
-  it('les mains nues ne subissent aucun Dégât d’arme (LDB 14 l.155)', () => {
+  it('les mains nues ne subissent aucun Dégât d’arme (LDB 14 l.153)', () => {
     const c = statblockToCombatant({ type: 'statblock', label: 'Pugiliste', char: { force: 39, endurance: 32 } }, 'pugiliste', sourceDeLaGraine);
     const mains = c.weapons.find((w) => w.builtinId === 'mains-nues')!;
     expect(endommagerLArmeTenue(c, mains)).toBe('intacte');

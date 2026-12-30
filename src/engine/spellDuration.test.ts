@@ -14,7 +14,7 @@ describe('spellRangeFormat — affichage DÉRIVÉ de la Durée', () => {
   ];
   for (const [d, prose] of ds) it(JSON.stringify(d), () => expect(formatSpellDuration(d)).toBe(prose));
 
-  it('le marqueur « + » de fin de Durée (LDB 47 l.311, #543) s’affiche', () => {
+  it('le marqueur « + » de fin de Durée (LDB 47 l.309, #543) s’affiche', () => {
     expect(formatSpellDuration({ kind: 'rounds', value: { bonusOf: 'force-mentale' }, plus: true })).toBe('(Bonus de Force Mentale) Rounds +');
     expect(formatSpellDuration({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unite: 'minutes', plus: true })).toBe('(Bonus de Force Mentale) minutes +');
   });

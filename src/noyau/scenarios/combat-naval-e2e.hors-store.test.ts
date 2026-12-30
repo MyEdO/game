@@ -149,7 +149,7 @@ function chargerLaPiece(gunner: string, piece: Weapon): number {
   return tours;
 }
 
-/** La scène du scénario dont chaque pièce de la barge est une baliste à carreaux. MDG 12 l.379, l.383 ; MDG 13 l.582 */
+/** La scène du scénario dont chaque pièce de la barge est une baliste à carreaux. MDG 57 l.13, l.17 ; MDG 68 l.20 */
 function aLaBaliste(scene: Scene): Scene {
   return {
     ...scene,
@@ -166,7 +166,7 @@ describe('resolveShipUnits — le navire est une UNITÉ (naufrage OU abordage)',
   const mk = (id: string, patch: Partial<Combatant> = {}): Combatant =>
     (blessuresSurLeProfil({ id, name: id, camp: 'ennemis', wounds: blessuresDeBase(10), conditions: [], weapons: [], ...patch })) as unknown as Combatant;
 
-  it('coque à 0 PB sans État naufrage → reste en jeu, l\'équipage aussi (MDG 13 l.654)', () => {
+  it('coque à 0 PB sans État naufrage → reste en jeu, l\'équipage aussi (MDG 70 l.5)', () => {
     const hull = mk('h', { bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', wounds: blessuresDeBase(50, 0), crewIds: ['a', 'b'] });
     const a = mk('a'); const b = mk('b');
     resolveShipUnits([hull, a, b]);
@@ -175,7 +175,7 @@ describe('resolveShipUnits — le navire est une UNITÉ (naufrage OU abordage)',
     expect(b.outOfRencontre).toBeFalsy();
   });
 
-  it('coque COULÉE (État naufrage, MDG 13 l.672) → l\'équipage encore debout passe par-dessus bord (outOfRencontre)', () => {
+  it('coque COULÉE (État naufrage, MDG 70 l.23) → l\'équipage encore debout passe par-dessus bord (outOfRencontre)', () => {
     const hull = mk('h', { bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', wounds: blessuresDeBase(50, 0), crewIds: ['a', 'b'], conditions: [{ id: 'naufrage', value: 1 }] as never });
     const a = mk('a'); const b = mk('b');
     const lines = resolveShipUnits([hull, a, b]);
@@ -229,7 +229,7 @@ describe('Combat naval e2e — VICTOIRE par ABORDAGE', () => {
     expect(byId(banc.getState().battle!, tueur).pos).toMatchObject(sommet);
 
     // 3. Il rejoint chaque pirate encore debout par un chemin réel et l'abat au corps à corps ; la bande peut fuir avant.
-    //    MSRC 14 l.163-165
+    //    MSRC 43 l.72-74
     for (const id of crewIds) {
       const pirate = byId(banc.getState().battle!, id);
       if (isOutOfAction(pirate)) continue;
@@ -324,8 +324,8 @@ describe('Combat naval e2e — VICTOIRE par PRISE sous le feu du pierrier', () =
 
 /**
  * BOUT-EN-BOUT : victoire par le NAUFRAGE. La barge sert des balistes (`aLaBaliste`) : la coque tombe à 0 sans que
- * l'équipage soit touché, le coup suivant est un Critique (MDG 13 l.654) qui la perce d'une Voie d'eau, l'Inondation
- * monte à chaque Round jusqu'à l'Endurance et pose l'État Naufrage (MDG 13 l.672) ; l'équipage sombre avec elle.
+ * l'équipage soit touché, le coup suivant est un Critique (MDG 70 l.5) qui la perce d'une Voie d'eau, l'Inondation
+ * monte à chaque Round jusqu'à l'Endurance et pose l'État Naufrage (MDG 70 l.23) ; l'équipage sombre avec elle.
  */
 describe('Combat naval e2e — VICTOIRE par NAUFRAGE', () => {
   it('les balistes amènent la coque à 0, un Critique ouvre une Voie d’eau, la cogue coule et son équipage avec elle → victoire', () => {
@@ -341,7 +341,7 @@ describe('Combat naval e2e — VICTOIRE par NAUFRAGE', () => {
     }
     expect(byId(banc.getState().battle!, COGUE).wounds.current).toBe(0);
     expect(blessuresDeLEquipage()).toEqual(intact);
-    // MDG 13 l.654
+    // MDG 70 l.5
     expect(isOutOfAction(byId(banc.getState().battle!, COGUE))).toBe(false);
     expect(banc.getState().battle!.over).toBeFalsy();
 

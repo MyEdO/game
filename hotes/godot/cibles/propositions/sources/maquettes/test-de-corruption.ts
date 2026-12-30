@@ -1,7 +1,7 @@
 /**
  * Le Test de Corruption (#4411) : Berta face à une Influence corruptrice modérée, hors combat (LDB 19 l.29, l.47-53),
  * la nature de l'Influence avant le dé, le jet tombé sans puis avec le Talent Résistance (Corruption)
- * (LDB 10 l.1016-1020), puis le résultat choisi par la Résilience (LDB 17 l.68), sur la cour vidée de ses adversaires
+ * (LDB 10 l.1012-1016), puis le résultat choisi par la Résilience (LDB 17 l.68), sur la cour vidée de ses adversaires
  * (`../../combat-suite.md`, sections `test-de-corruption`).
  */
 import { apresLeDe, avantLeDe, boutonsDuJet, COMBATTANTS, consequence, jetTombe, regler, RESERVES, reservesDuJet, type Reserves } from './dome.ts';
@@ -19,7 +19,7 @@ const CORRUPTION = { points: 2, seuil: 6 };
 /** Ce qu'elle décide, la ligne `tombee` désignée par le dé, de son ton. */
 const decideAuDe = (tombee: number, ton: Ton) => entite('enjeu', DECIDE.libelle, DECIDE.issues.map((i, k) => puce(`issue/${k}`, i.issue, i.effet, null, k === tombee ? ton : 'neutre')));
 /** Le jet tombé sous `test` (`de`), les Points gagnés, la phrase, la ligne tombée, les réserves de Berta ; la Résistance
- *  que le Talent ouvre ou non sur un échec (LDB 10 l.1016-1020), absente sans échec. */
+ *  que le Talent ouvre ou non sur un échec (LDB 10 l.1012-1016), absente sans échec. */
 const tombe = (nom: string, de: Jet, gain: number, issue: string, tombee: number, resistance: boolean | null, r: Reserves): EtatDeCombat<'fenetreDeCombat'> => ({
   nom, gabarit: 'fenetreDeCombat', cour: COUR, combattants: COMBATTANTS, kit: 'fenetreDeCombat',
   zones: zonesDeLaFenetre({

@@ -1,5 +1,5 @@
 /** Le grief d'un peuple contre qui porte son œuvre : sa visite à l'ouverture de l'interlude, l'objet rendu ou gardé, et
- *  l'attitude des siens. ADE II 04 l.160, l.361, l.363 ; MyEdO/game#738 */
+ *  l'attitude des siens. ADE II 21 l.160, l.359, l.361 ; MyEdO/game#738 */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';

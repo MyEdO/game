@@ -53,7 +53,7 @@ export type ChampReserve = { [K in keyof DeclarationsDOps & string]: ChampsReser
  *  la magie d'un objet (`conditionDeMagieSchema`) ; `enEspaceClos` que sur la ligne « Tests » d'un Talent, jugée pour son
  *  porteur (`matchApplies`, `conditionsTenues`) ; `lieuTenu` qu'à une rencontre, dont la scène porte la zone nommée
  *  (`conditionDeRencontreSchema`).
- *  LDB 85 l.335 ; TT 10 l.181 ; CRB 021 l.518 ; LDB 46 l.26-32 ; ADE3 64 l.21 ; LDB 08 l.57-83 ; ADE II 04 l.159-167 ; LDB 10 l.19 */
+ *  LDB 85 l.335 ; TT 10 l.181 ; CRB 021 l.518 ; LDB 46 l.26-32 ; ADE3 64 l.21 ; LDB 08 l.57-83 ; ADE II 21 l.159-167 ; LDB 10 l.19 */
 export const CONDITIONS_RESERVEES = ['cibleEnVue', 'allieAuContact', 'aBougeOuAgi', 'elanEnJeu', 'incantationCritique', 'touches', 'interlocuteur', 'ecartAvecLInterlocuteur', 'objetIdentifie', 'respectDesExigences', 'enEspaceClos', 'lieuTenu'] as const;
 
 /** La valeur `v` (Flow, Condition, op) porte-t-elle, à quelque profondeur que ce soit, une Condition de `kind` réservé ? */
@@ -71,7 +71,7 @@ export type RegimeDeCondition = `condition.${ConditionReservee}`;
  *  des dieux (`formulaSinSchema`). LDB 40 l.46 */
 type RegimeDeFormule = { formule: 'peche' };
 
-/** L'op remet-elle un objet en état ? VDM 05 l.488 ; LSS 41 l.113 */
+/** L'op remet-elle un objet en état ? VDM 33 l.256 ; LSS 41 l.113 */
 const estNomDeReparation = (op: string): boolean => op === 'reparerUnObjet';
 
 /** Les classes d'ops à CHEMIN RESTREINT, inertes dans `applyOps` : une famille n'en admet une qu'à son régime ; hors de
@@ -79,7 +79,7 @@ const estNomDeReparation = (op: string): boolean => op === 'reparerUnObjet';
 export const OPS_A_CHEMIN_RESTREINT = {
   /** Jouées par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`) sur chaque héros visé. */
   opsDesHerosVises: { estNom: (op: string): boolean => estNomDOpDesHerosVises(op) && !estNomDeReparation(op), genre: 'une op du monde' },
-  /** Jouée par `applyOps` sur l'objet en jeu, à défaut par l'intermède (`jouerLesOpsDuMonde`). VDM 05 l.488 */
+  /** Jouée par `applyOps` sur l'objet en jeu, à défaut par l'intermède (`jouerLesOpsDuMonde`). VDM 33 l.256 */
   reparations: { estNom: estNomDeReparation, genre: 'une réparation d’objet' },
   /** Jouées par `applyOps` sur l'objet que vise un sort (`SpellData.cibleObjet`). */
   alterations: { estNom: estNomDAlteration, genre: 'une altération de l’objet visé' },
@@ -167,7 +167,7 @@ type RegimeDuTest = typeof VOIES_DU_TEST | typeof JETEUR_DU_TEST;
 export const PAR_ADVERSAIRE_ENGAGE = 'parAdversaireEngage';
 /** Régime d'un Flow où l'auteur choisit une quantité (nœud `quantite`) : celui d'un effet du combat. EW 18 l.9, l.19-21 */
 export const QUANTITES = 'quantites';
-/** Régime d'un Flow dont la cible peut trancher un choix (`choix.par`) : celui d'un Sort. ADE2 02 l.808 */
+/** Régime d'un Flow dont la cible peut trancher un choix (`choix.par`) : celui d'un Sort. ADE2 13 l.55 */
 export const CHOIX_DE_LA_CIBLE = 'choixDeLaCible';
 /** Régime d'un Flow dont un corps se rejoue (`repeter`) : celui d'un Sort. #6231 */
 export const REPETITIONS = 'repetitions';
@@ -185,12 +185,12 @@ type RegimeDesTemoins = typeof TEMOINS_DE_L_EVENEMENT | typeof CIBLES_DU_SORT;
 export const DUREE_DE_LA_SOURCE = 'dureeDeLaSource';
 type RegimeDeDuree = typeof DUREE_DE_LA_SOURCE;
 
-/** Régime d'une famille dont les Flows admettent le nœud `repartition` : celle des effets d'un sort. VDM 06 l.427 */
+/** Régime d'une famille dont les Flows admettent le nœud `repartition` : celle des effets d'un sort. VDM 39 l.186 */
 export const REPARTITIONS = 'repartitions';
 type RegimeDeRepartition = typeof REPARTITIONS;
 
 /** Régime d'un Flow que joue le symptôme d'une maladie : le `contractDisease` sans maladie y vise la sienne (`dansLaMaladie`,
- *  `engine/disease.ts`) ; hors de lui, l'op nomme la maladie qu'elle prolonge. LDB 20 l.200 */
+ *  `engine/disease.ts`) ; hors de lui, l'op nomme la maladie qu'elle prolonge. LDB 20 l.194 */
 export const MALADIE_DU_SYMPTOME = 'maladieDuSymptome';
 type RegimeDeMaladie = typeof MALADIE_DU_SYMPTOME;
 
@@ -206,7 +206,7 @@ const CHAMPS_DE_DUREE_DIFFEREE = ['forMinutes', 'forHours', 'forDays'] as const;
 
 /** Le refus de l'op `op` quand elle porte un État, octroie un symptôme sans maladie, rend Ivre d'emblée ou offre un
  *  geste sans dire sa durée ; celui d'une op différée sans durée est le premier de ses ops.
- *  #1695 ; CRB 040 l.7 ; CRB 031 l.89 ; MSRC 04 l.211 */
+ *  #1695 ; CRB 040 l.7 ; CRB 031 l.89 ; MSRC 10 l.113 */
 export function refusSansDuree(op: unknown): string | undefined {
   if (!estObjet(op) || CHAMPS_DE_DUREE.some((champ) => op[champ] != null)) return undefined;
   if (op.op === 'delayed') return CHAMPS_DE_DUREE_DIFFEREE.some((champ) => op[champ] != null) ? undefined : portesSansDuree(op.ops)[0];

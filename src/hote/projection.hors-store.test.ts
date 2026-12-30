@@ -501,7 +501,7 @@ describe('le couvert de l’aperçu (`combat.apercu.couvert`, #5217)', () => {
       banc.setState({ scene: abritee });
       donnerUnTourNeuf(banc, tireur.id, { preview: { kind: 'attaque', targetId: cible!.id } });
       const apercu = () => projeter(banc.getState() as EtatPourLaProjection, 0, 0, PROJECTION_SANS_BORNE).combat!.apercu!;
-      expect(apercu().couvert, 'la Structure à ossature de bois abrite la cible (AA 10 l.23)').toMatchObject({ value: -10, ref: refDeRegle('cible-sous-couverture') });
+      expect(apercu().couvert, 'la Structure à ossature de bois abrite la cible (AA 76 l.15)').toMatchObject({ value: -10, ref: refDeRegle('cible-sous-couverture') });
       banc.setState({ scene: { ...abritee, walls: [] } });
       expect(apercu().couvert).toBeNull();
     } finally {

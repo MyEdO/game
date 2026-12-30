@@ -1,7 +1,7 @@
 /**
  * #7465 — les règles de vie du familier créé : l'Encombrement doublé et l'échange contre un objet magique, En flammes sous
  * Empreint d'Aqshy, les Traits qui manquent, le Rituel que joue un familier, les gestes de héros refusés à une bête, son
- * objet utilisé, et la purge de l'aventure. VDM 13 l.501-510 ; VDM 02 l.511-533
+ * objet utilisé, et la purge de l'aventure. VDM 83 l.142-151 ; VDM 12 l.151-173
  */
 import { describe, expect, it } from 'vitest';
 import { fixtureText } from '../i18n/fixtureText';
@@ -65,7 +65,7 @@ function ouvrir(...betes: Bete[]): { banc: Banc; maitre: string } {
 const enJeu = (b: Banc, uid = 'pos-7'): Combatant => porteurParId(b.getState(), uid)!;
 const motif = (b: Banc) => b.getState().refus?.raison.motif;
 
-describe('l’Encombrement doublé (VDM 13 l.501-505)', () => {
+describe('l’Encombrement doublé (VDM 83 l.142-146)', () => {
   const jenken = nee(COMBAT, {}, ['zweihander', 'dague']);
   const charge = (...plus: ItemInstance[]) => {
     const p = { ...jenken, items: [...jenken.items, ...plus] };
@@ -105,7 +105,7 @@ describe('l’Encombrement doublé (VDM 13 l.501-505)', () => {
   });
 });
 
-describe('En flammes sous Empreint d’Aqshy (VDM 13 l.510)', () => {
+describe('En flammes sous Empreint d’Aqshy (VDM 83 l.151)', () => {
   const enflammer = (c: Combatant, ctx: Partial<OpsCtx>) =>
     applyOps(c, [{ op: 'condition', id: { id: 'en-flammes' } }], { auteurId: null, idNeuf: idsDeTest, catalogue: cat, ...ctx });
   const sort = (id: string): Partial<OpsCtx> => ({ sourceSpellId: id, source: { kind: 'sort', id } });
@@ -143,7 +143,7 @@ describe('En flammes sous Empreint d’Aqshy (VDM 13 l.510)', () => {
   });
 });
 
-describe('Sans bras, Sans odorat, Sans parole (VDM 02 l.520-533)', () => {
+describe('Sans bras, Sans odorat, Sans parole (VDM 12 l.160-173)', () => {
   it('sans bras : aucune arme tenue, sa dague au sac', () => {
     const p = nee(POUVOIR);
     const c = projete({ ...p, learnedTraits: ['sans-bras'] });
@@ -169,7 +169,7 @@ describe('Sans bras, Sans odorat, Sans parole (VDM 02 l.520-533)', () => {
   });
 });
 
-describe('un familier devant un Rituel de familier (VDM 02 l.511-513)', () => {
+describe('un familier devant un Rituel de familier (VDM 12 l.151-153)', () => {
   it.each(['creer-un-familier', 'lien-spirituel'])('« %s » lui est refusé, pas à son maître', (id) => {
     const { banc, maitre } = ouvrir(nee(SORTS));
     for (const c of ['pos-7', maitre]) banc.setState((s) => ecrireLePorteur(s, c, (x) => ({ ...x, spells: [id] })));
@@ -325,7 +325,7 @@ describe('les gestes de héros devant une bête', () => {
   });
 });
 
-describe('la purge de l’aventure (LDB 23 l.209)', () => {
+describe('la purge de l’aventure (LDB 23 l.207)', () => {
   it.each<[string, Partial<Bete>]>([
     ['avec le groupe', {}],
     ['laissée à un lieu', { location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } } }],

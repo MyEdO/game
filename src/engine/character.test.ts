@@ -87,7 +87,7 @@ describe('heroDesChoix — le héros des seuls choix posés, sans dé', () => {
   });
 });
 
-describe('speciesSkillDefaults — 3×+5 / 3×+3 (LDB 05 l.484)', () => {
+describe('speciesSkillDefaults — 3×+5 / 3×+3 (LDB 06 l.168)', () => {
   it('par défaut : 3 premières compétences +5, 3 suivantes +3', () => {
     const m = speciesSkillDefaults(sp(), undefined, undefined, cat);
     // Reiklander : Calme, Charme, Commandement, Corps à corps (Base), Évaluation, Langue (Bretonnien)…
@@ -96,7 +96,7 @@ describe('speciesSkillDefaults — 3×+5 / 3×+3 (LDB 05 l.484)', () => {
   });
 });
 
-describe('Talent d’espèce tiré — Tableau des Talents aléatoires (LDB 05 l.484)', () => {
+describe('Talent d’espèce tiré — Tableau des Talents aléatoires (LDB 06 l.168)', () => {
   // Le tirage vit à l'adresse `especeTirage(PREALABLES, 0)`, quels que soient les Talents possédés : les
   // emplacements préalables non tenus portent un Talent hors du Tableau.
   const DU_TABLEAU = new Set<string>(tableDeTalents(TABLE, cat).entries.map((r) => r.id));
@@ -116,9 +116,10 @@ describe('Talent d’espèce tiré — Tableau des Talents aléatoires (LDB 05 l
     expect(t.doublon).toBe(false);
   });
 
-  it('LDB 05 l.484 « vous pouvez relancer » : le Talent déjà possédé est RENDU, marqué doublon, jamais relancé d\'office', () => {
-    const first = tirage(1);
-    expect(tirage(1, [first.ref])).toEqual({ ref: first.ref, doublon: true });
+  it('LDB 06 l.168 « vous pouvez relancer » : le Talent sans spécialisation déjà possédé est RENDU, marqué doublon, jamais relancé d\'office', () => {
+    const graine = Array.from({ length: 500 }, (_, i) => i + 1).find((s) => tirage(s).ref.spec === undefined)!;
+    const first = tirage(graine);
+    expect(tirage(graine, [first.ref])).toEqual({ ref: first.ref, doublon: true });
   });
 
   it('déterministe à seed égal', () => {
@@ -140,7 +141,7 @@ describe('Talent d’espèce tiré — Tableau des Talents aléatoires (LDB 05 l
     expect(tirage(seed, [], { randomSpecPicks: { [ADRESSE]: choisie } })).toEqual({ ref: { id, spec: choisie }, doublon: false });
   });
 
-  it('le tirage suit le `die` du document `talents-aleatoires`, jamais un d100 recopié (LDB 05 l.514 ; #3578)', () => {
+  it('le tirage suit le `die` du document `talents-aleatoires`, jamais un d100 recopié (LDB 06 l.198 ; #3578)', () => {
     const imprimes = [...talentsAleatoires];
     const cat = catalogueDeTest({ ...livre, 'talents-aleatoires.json': imprimes.map((d) => ({ ...d, die: { n: 1, sides: 10 } })) });
     const atteignables = new Set(Array.from({ length: 10 }, (_, i) => findTableEntry(tableDeTalents(TABLE, cat).entries, i + 1).id));
@@ -181,11 +182,11 @@ describe('resolveSpeciesTalentsDetail — fixes / choix / aléatoires', () => {
     expect(out.flatMap((t) => (t.tirage ? [t.tirage.adresse] : []))).toEqual([0, 1, 2].map((j) => adresseDeCreation.especeTirage(2, j)));
   });
 
-  it('LDB 05 l.484 : une entrée « A ou B » sans choix ne donne aucun Talent, à quelque jet que ce soit', () => {
+  it('LDB 06 l.168 : une entrée « A ou B » sans choix ne donne aucun Talent, à quelque jet que ce soit', () => {
     expect(resolveSpeciesTalentsDetail(sp(), {}, SANS_JET, cat).talents).toEqual([{ ref: { id: 'destinee' }, acquis: true }]);
   });
 
-  it('LDB 05 l.484 : `createHero` sans choix tire l\'option « A ou B » au dé de la création, la même pour la même graine', () => {
+  it('LDB 06 l.168 : `createHero` sans choix tire l\'option « A ou B » au dé de la création, la même pour la même graine', () => {
     const option = (seed: number) => createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'soldat', label: 'x', seed }, cat).talents
       .filter((t) => t.talentId === 'affable' || t.talentId === 'perspicace').map((t) => t.talentId);
     const graines = Array.from({ length: 12 }, (_, i) => i);
@@ -200,20 +201,20 @@ describe('resolveSpeciesTalentsDetail — fixes / choix / aléatoires', () => {
     expect(out).not.toContainEqual({ id: 'affable' });
   });
 
-  it('LDB 05 l.484 : une option hors des choix « A ou B » est refusée, jamais remplacée par un tirage', () => {
+  it('LDB 06 l.168 : une option hors des choix « A ou B » est refusée, jamais remplacée par un tirage', () => {
     expect(() => resolveSpeciesTalentsDetail(sp(), { speciesTalentChoices: { [adresseDeCreation.especeTalent(0)]: { id: 'vision-nocturne' } } }, SANS_JET, cat)).toThrow(/hors des options/);
   });
 
   // Graine 169 : Doué en calcul au tirage 0 puis au tirage 1.
   const tirage1 = adresseDeCreation.especeTirage(2, 1);
-  it('LDB 05 l.484 : un doublon est GARDÉ sans relance décidée', () => {
+  it('LDB 06 l.168 : un doublon est GARDÉ sans relance décidée', () => {
     const out = resolveSpeciesTalentsDetail(sp(), { speciesTalentChoices: affable }, aLaGraine(169), cat).talents;
     expect(out.slice(2).map((t) => [t.ref.id, t.tirage?.rang, t.tirage?.doublon])).toEqual([
       ['doue-en-calcul', 0, false], ['doue-en-calcul', 0, true], ['sixieme-sens', 0, false],
     ]);
   });
 
-  it('LDB 05 l.484 : la relance décidée remplace CE SEUL tirage, les autres gardent leur d100', () => {
+  it('LDB 06 l.168 : la relance décidée remplace CE SEUL tirage, les autres gardent leur d100', () => {
     const out = resolveSpeciesTalentsDetail(sp(), { speciesTalentChoices: affable }, aLaGraine(169, { [tirage1]: 1 }), cat).talents;
     expect(out.slice(2).map((t) => [t.ref.id, t.tirage?.rang, t.tirage?.doublon])).toEqual([
       ['doue-en-calcul', 0, false], ['doigts-de-fee', 1, false], ['sixieme-sens', 0, false],
@@ -297,7 +298,7 @@ describe('resolveSpeciesTalentsDetail — fixes / choix / aléatoires', () => {
   });
 });
 
-describe('acquerirTalent — Maxi (LDB 05 l.475, LDB 10 l.18)', () => {
+describe('acquerirTalent — Maxi (LDB 06 l.159, LDB 10 l.18)', () => {
   it('une acquisition de plus sous le Maxi ; aucune au Maxi', () => {
     const heros = { characteristics: createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'soldat', label: 'x', seed: 3 }, cat).characteristics, talents: [] as Combatant['talents'] };
     acquerirTalent(heros, { id: 'perspicace' }, cat);
@@ -333,7 +334,7 @@ describe('createHero — applique compétences et talents raciaux', () => {
     }
   });
 
-  it('5 Augmentations gratuites sur les 3 Caractéristiques de carrière (LDB 05 l.459)', () => {
+  it('5 Augmentations gratuites sur les 3 Caractéristiques de carrière (LDB 06 l.143)', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'soldat', label: 'T', seed: 3 }, cat);
     const total = Object.values(hero.charAdvances ?? {}).reduce((a, b) => a + (b ?? 0), 0);
     expect(total).toBe(5);
@@ -371,7 +372,7 @@ describe('createHero — applique compétences et talents raciaux', () => {
     expect(hero.charAdvances?.sociabilite ?? 0).toBe(0);
   });
 
-  it('talent de carrière = talent d\'espèce → times 2 (LDB 05 l.535, LDB 10 l.9) ; Blessures avec Dur à cuire', () => {
+  it('talent de carrière = talent d\'espèce → times 2 (LDB 06 l.219, LDB 10 l.9) ; Blessures avec Dur à cuire', () => {
     const hero = createHero({ idNeuf: idsDeTest,
       speciesId: 'elfes-sylvains', // « Dur à cuire ou Seconde vue », aucun Talent aléatoire
       speciesTalentChoices: { [adresseDeCreation.especeTalent(findSpeciesById('elfes-sylvains')!.talents.findIndex((t) => 'of' in t && t.of.some((o) => 'id' in o && o.id === 'dur-a-cuire')))]: { id: 'dur-a-cuire' } },
@@ -415,11 +416,11 @@ describe('createHero — applique compétences et talents raciaux', () => {
     expect(hero.talents.find((t) => talentConcrete(t) === 'Sens aiguisé (Goût)')!.times).toBe(2);
   });
 
-  it('Talent de carrière : pris au Niveau 1 (LDB 05 l.535), un emplacement « (Au choix) » exige sa spécialisation (LDB 10 l.17)', () => {
+  it('Talent de carrière : pris au Niveau 1 (LDB 06 l.219), un emplacement « (Au choix) » exige sa spécialisation (LDB 10 l.17)', () => {
     const cree = (careerTalent: { id: string; spec?: string }) =>
       () => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'pretre', label: 'T', careerTalent, seed: 5 }, cat);
     expect(cree({ id: 'beni' })).toThrow(/Talent de carrière « beni ».*pretre.*exige une spécialisation \(LDB 10 l\.17\)/);
-    expect(cree({ id: 'acrobate' })).toThrow(/Talent de carrière « acrobate ».*absent du Niveau 1 de « pretre » \(LDB 05 l\.535\)/);
+    expect(cree({ id: 'acrobate' })).toThrow(/Talent de carrière « acrobate ».*absent du Niveau 1 de « pretre » \(LDB 06 l\.219\)/);
     const hero = cree({ id: 'beni', spec: 'sigmar' })();
     expect(Object.values(hero.careerSlotChoices?.pretre ?? {})).toContain('beni|sigmar');
   });
@@ -435,7 +436,7 @@ describe('createHero — applique compétences et talents raciaux', () => {
   });
 });
 
-describe('createHero — sorts de Magie mineure par id (LDB 10 l.715)', () => {
+describe('createHero — sorts de Magie mineure par id (LDB 10 l.711)', () => {
   const sorcier = (sortsChoisis: string[]) => createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'sorcier', label: 'S', seed: 3, careerTalent: { id: 'magie-mineure' }, sortsChoisis }, cat);
   it('un sort mineur choisi est appris par son id', () => {
     expect(sorcier(['alerte']).spells).toContain('alerte');
@@ -471,7 +472,7 @@ describe('createHero — Trait racial + Taille par talent (#572)', () => {
   });
 });
 
-describe('createHero — Signe astral à Talent non désigné (ADE II 03 l.235)', () => {
+describe('createHero — Signe astral à Talent non désigné (ADE II 19 l.164)', () => {
   it('Les Deux Bœufs : le Métier choisi à l’adresse de l’op du signe désigne le Talent octroyé', () => {
     const hero = createHero({ idNeuf: idsDeTest,
       speciesId: REIK, careerId: 'soldat', label: 'T', seed: 3, espece: sansTirage(REIK),
@@ -481,7 +482,7 @@ describe('createHero — Signe astral à Talent non désigné (ADE II 03 l.235)'
   });
 });
 
-describe('joker de création — une référence déjà tenue par un autre emplacement (LDB 05 l.535, l.484)', () => {
+describe('joker de création — une référence déjà tenue par un autre emplacement (LDB 06 l.219, l.168)', () => {
   const sansEspece = { plus5: [], plus3: [] };
   const gladiateur = (spec: string) =>
     createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'gladiateur', label: 'g', seed: 1, speciesSkillAdvances: sansEspece, specChoices: { [adresseDeCreation.carriereCompetence(2)]: spec } }, cat);
@@ -521,14 +522,14 @@ describe('joker de création — une référence déjà tenue par un autre empla
     expect(c.libre('escrime')).toBe(true);
   });
 
-  it('Chevalier du Soleil flamboyant : Savoir (Guerre) est une entrée fixe du Niveau 1 (AA 03 l.323)', () => {
+  it('Chevalier du Soleil flamboyant : Savoir (Guerre) est une entrée fixe du Niveau 1 (AA 15 l.23)', () => {
     const entrees = competencesDeCarriere(firstLevel('chevalier-du-soleil-flamboyant'), { characteristics: {}, talents: [] } as unknown as Combatant, undefined, cat);
     expect(entrees.find((e) => e.designee?.id === 'savoir' && e.designee.spec === 'guerre')?.ref).toEqual({ id: 'savoir', spec: 'guerre' });
     expect(entrees.some((e) => e.ref.choix != null && e.ref.id === 'savoir')).toBe(false);
   });
 });
 
-describe('deux jokers de même id non désignés : chacun prend le premier LIBRE (LDB 05 l.535, l.484)', () => {
+describe('deux jokers de même id non désignés : chacun prend le premier LIBRE (LDB 06 l.219, l.168)', () => {
   it('Niveau 1 : deux jokers Corps à corps prennent deux spécialisations distinctes, hors Bagarre', () => {
     const origine = [...careerLevels];
     const glad = origine.find((l) => l.id === 'gladiateur-1')!;
@@ -554,7 +555,7 @@ describe('deux jokers de même id non désignés : chacun prend le premier LIBRE
   });
 });
 
-describe('répartition par défaut des 40 Augmentations de carrière (LDB 05 l.535 ; AA 02 l.134)', () => {
+describe('répartition par défaut des 40 Augmentations de carrière (LDB 06 l.219 ; AA 10 l.30)', () => {
   it('archer (dix Compétences) : createHero et le créateur lisent la même répartition, 8 Compétences, 40 Augmentations', () => {
     const entrees = competencesDeCarriere(firstLevel('archer'), { characteristics: {}, talents: [] } as unknown as Combatant, undefined, cat);
     expect(entrees).toHaveLength(10);
@@ -566,11 +567,11 @@ describe('répartition par défaut des 40 Augmentations de carrière (LDB 05 l.5
   });
 });
 
-describe('createHero — les Possessions du premier Échelon, argent, valeur et mentions comprises (LDB 05 l.572)', () => {
+describe('createHero — les Possessions du premier Échelon, argent, valeur et mentions comprises (LDB 06 l.256)', () => {
   const heros = (careerId: string, speciesId = REIK, seed = 4) => createHero({ idNeuf: idsDeTest, speciesId, careerId, label: 'T', seed }, cat);
   const bourse = (h: Combatant) => h.items!.filter((i) => i.trappingId === 'bourse');
 
-  it('le Marchand porte dans sa Bourse les 3d10 pistoles d’argent de son Échelon (LDB 08 l.419)', () => {
+  it('le Marchand porte dans sa Bourse les 3d10 pistoles d’argent de son Échelon (LDB 08 l.421)', () => {
     for (const seed of [1, 2, 3]) {
       const sacs = bourse(heros('marchand', REIK, seed));
       const pistoles = toBrass(sacs[0].money!) / 12;
@@ -578,14 +579,14 @@ describe('createHero — les Possessions du premier Échelon, argent, valeur et 
     }
   });
 
-  it('le Noble porte des bijoux valant 3d10 couronnes d’or, au prix tiré (LDB 08 l.965)', () => {
+  it('le Noble porte des bijoux valant 3d10 couronnes d’or, au prix tiré (LDB 08 l.985)', () => {
     const bijoux = heros('noble').items!.filter((i) => i.trappingId === 'bijoux');
     expect(bijoux).toHaveLength(1);
     const p = bijoux[0].valeurDeMarche!;
     expect([p.silver, p.brass, p.gold >= 3 && p.gold <= 30], String(p.gold)).toEqual([0, 0, true]);
   });
 
-  it('le Tueur porte la mention « Honte », sous sa nature (LDB 08 l.1474)', () => {
+  it('le Tueur porte la mention « Honte », sous sa nature (LDB 08 l.1510)', () => {
     expect(heros('tueur', 'nains').mentions).toEqual([{ nature: 'intangible', label: 'Honte', nombre: 1 }]);
   });
 
@@ -628,7 +629,7 @@ describe('createHero — recrue de Niveau N : chaque Niveau en dessous achevé p
     expect([h.items!.some((i) => i.trappingId === 'dague'), enMain[0], h.weapons.some((w) => w.trappingId === 'dague')]).toEqual([true, tenue, !!tenue]);
   });
 
-  it('les Possessions de Classe et des Niveaux 1 à N, chacune dans la panoplie sans uid orphelin (LDB 05 l.572)', () => {
+  it('les Possessions de Classe et des Niveaux 1 à N, chacune dans la panoplie sans uid orphelin (LDB 06 l.256)', () => {
     const h = recrue(2);
     expect(['fronde', 'arc', 'cape'].every((id) => h.items?.some((i) => i.trappingId === id))).toBe(true);
     const uids = new Set(h.items?.map((i) => i.uid));
@@ -642,7 +643,7 @@ describe('createHero — recrue de Niveau N : chaque Niveau en dessous achevé p
     expect(() => recrue(NaN)).toThrow(/Niveau NaN/);
   });
 
-  it('LDB 05 l.535 ; LDB 07 l.124 : sans choix, le Talent de chaque Niveau est tiré au dé de la création', () => {
+  it('LDB 06 l.219 ; LDB 07 l.124 : sans choix, le Talent de chaque Niveau est tiré au dé de la création', () => {
     const graines = Array.from({ length: 40 }, (_, i) => i);
     const duNiveau = (seed: number, n: number) => {
       const h = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'chasseur', label: 'Recrue', seed, careerLevel: 3, espece: sansTirage(REIK) }, cat);
@@ -653,7 +654,7 @@ describe('createHero — recrue de Niveau N : chaque Niveau en dessous achevé p
   });
 });
 
-describe('createHero — chaque choix du joueur absent est tiré au dé de la création (LDB 05 l.484, l.535)', () => {
+describe('createHero — chaque choix du joueur absent est tiré au dé de la création (LDB 06 l.168, l.219)', () => {
   const graines = Array.from({ length: 20 }, (_, i) => i);
 
   it('les 3 Compétences d\'espèce à +5 et les 3 à +3, six distinctes de la liste, la même pour la même graine', () => {

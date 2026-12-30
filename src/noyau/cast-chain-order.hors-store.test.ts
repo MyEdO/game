@@ -15,7 +15,7 @@ import { incantationEnCours } from './etapeDIncantation';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
 
-/** La pose d'une Zone d'Effet passe avant le Test que ses cibles opposent au Sort. LDB 46 l.156 */
+/** La pose d'une Zone d'Effet passe avant le Test que ses cibles opposent au Sort. LDB 46 l.159 */
 describe('Sort de zone opposé : la pose d’abord', () => {
   it('ZdE non posée : `jetValider(\'incantation\')` passe en pose sans ouvrir l’opposition', () => {
     const sortDeZone: EntreeVivante<SpellData> = {

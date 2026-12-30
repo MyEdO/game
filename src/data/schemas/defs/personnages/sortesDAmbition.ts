@@ -3,7 +3,7 @@
  * chaque cœur de règles qui la connaît, sa place et ce qu'elle rapporte (`coeurs`). La place se lit sous le cœur de la
  * partie (`emplacementsDAmbition`), la récompense sous l'édition du héros payé (`sousLeCoeurDe`). Ses `exemples` : des
  * Ambitions toutes faites, offertes à toute partie (`ambitionsDeLaPartie`).
- * LDB 05 l.793-841 ; CRB 017 l.13-25, l.68-70 ; DPG 22 l.7-67 ; MyEdO/game#7318
+ * LDB 06 l.475-523 ; CRB 017 l.13-25, l.68-70 ; DPG 22 l.7-67 ; MyEdO/game#7318
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';

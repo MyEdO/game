@@ -219,7 +219,7 @@ const parPrix = (page) => page.evaluate((sel) => {
   return [...document.querySelectorAll(sel)].map((b) => [prix(b), b.dataset.regarde]).sort(([a], [b]) => a - b).map(([, id]) => id)
 }, `${JOUEUR} .gs-compagnon[data-regarde^="recrue/"]`)
 
-/** Engage les recrues les moins chères jusqu'à `n` membres, ou jusqu'où la bourse les paie : celle qui part avec son avance se remplace, sa fuite dite. AA 09 l.465 */
+/** Engage les recrues les moins chères jusqu'à `n` membres, ou jusqu'où la bourse les paie : celle qui part avec son avance se remplace, sa fuite dite. AA 74 l.201 */
 async function engagerJusqua(page, n) {
   const engager = page.locator(`${JOUEUR} [data-id^="engager/"]:not([aria-disabled="true"])`)
   /** Regarde la recrue la moins chère que la bourse paie ; faux : aucune. */

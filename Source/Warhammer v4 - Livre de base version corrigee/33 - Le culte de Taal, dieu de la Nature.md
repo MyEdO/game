@@ -1,6 +1,6 @@
-*Pages PDF 214*
+*Pages PDF 213-214*
 
-# **LE CULTE DE TAAL, DIEU DE LA NATURE**
+# <span id="page-212-0" data-folio="211"></span>**LE CULTE DE TAAL, DIEU DE LA NATURE**
 
 <span id="page-213-0" data-folio="212"></span>**Siège du Pouvoir :** Talabheim, Talabecland
 

@@ -59,9 +59,9 @@ Trois mobiles, qui se cumulent : l'appât du gain, la foi ou la cause, la couver
 
 Le livre ne donne ni la probabilité d'un contrôle, ni le Test qui cache une cargaison, ni le taux d'une taxe (Salzenmund 69 l.17, l.31, l.62).
 
-**Le contrôle, chez les livres voisins.** La présence du Guet au D10 et ses Tests opposés de Perception contre Discrétion (DSLF 084 l.13-33) : [Présence du Guet](justice.md#présence-du-guet--modificateurs-et-table-d10-determining-watch-presence). Le contrôle à quai de MDG évalue les droits de douane à 10 % de la cargaison qui n'est pas cachée (MDG 15 l.246).
+**Le contrôle, chez les livres voisins.** La présence du Guet au D10 et ses Tests opposés de Perception contre Discrétion (DSLF 084 l.13-33) : [Présence du Guet](justice.md#présence-du-guet--modificateurs-et-table-d10-determining-watch-presence). Le contrôle à quai de MDG évalue les droits de douane à 10 % de la cargaison qui n'est pas cachée (MDG 79 l.166).
 
-**Règles du commerce adaptées** (Salzenmund 71 l.9) : la contrebande suit celles de MSRC 13, voir [Commerce de cargaison](economie.md#commerce-de-cargaison-msrc-compagnon-ch11), et vaut hors du Nordland.
+**Règles du commerce adaptées** (Salzenmund 71 l.9) : la contrebande suit celles de MSRC 40, voir [Commerce de cargaison](economie.md#commerce-de-cargaison-msrc-compagnon-ch11), et vaut hors du Nordland.
 
 > « The Trade rules (**Death on the Reik Companion**, page 70) provide Merchants and other Characters means to find, buy, and sell goods legally. In this section, we provide guidelines to adapt those rules to smuggling and a Smugglers campaign, as well as what to do if you wish to handle matters more abstractly. While the guidelines are focused on Nordland, GMs can use them in any part of the Empire. » — Salzenmund 71 l.9
 
@@ -115,7 +115,7 @@ Dans l'embarras, la Subornation sauve (Salzenmund 69 l.33). La table en donne la
 | Hard | –20 | Banned normal items such as weapons, armour, or intoxicants |
 | Very Hard | –30 | Treasonous or heretical items, such as anti-Sigmarite tracts, necromantic ingredients, warpstone, or forbidden tomes |
 
-**Le prix du garde** n'est pas dans ce livre : la Subornation VF (LDB 09 l.541-544) et la table d'intégrité et de prix (DSLF 096 l.5-28) sont au topic [Pot-de-vin](justice.md#pot-de-vin-bribery).
+**Le prix du garde** n'est pas dans ce livre : la Subornation VF (LDB 09 l.539-542) et la table d'intégrité et de prix (DSLF 096 l.5-28) sont au topic [Pot-de-vin](justice.md#pot-de-vin-bribery).
 
 **La gravité du crime** : fraude fiscale *Moderate* (DSLF 091 l.65), transport de biens interdits *Serious* (DSLF 091 l.67) ; le contrebandier n'y a pas de degré *Heinous*. Voir [Crimes par Carrière](justice.md#crimes-par-carrière-crimes-by-career).
 
@@ -179,7 +179,7 @@ Dans l'embarras, la Subornation sauve (Salzenmund 69 l.33). La table en donne la
 **Lecture du jeu.**
 
 - Le Test se fait à la Difficulté de la nature transportée (Salzenmund 69 l.37-42).
-- L'amende vaut 10 % de la valeur de la cargaison, le taux du droit de douane de MDG 15 l.246. Les papiers couvrent leur nature et les moindres. Qui ne paie pas est saisi et condamné.
+- L'amende vaut 10 % de la valeur de la cargaison, le taux du droit de douane de MDG 79 l.166. Les papiers couvrent leur nature et les moindres. Qui ne paie pas est saisi et condamné.
 - La marchandise interdite, non subversive, se plaide comme la taxée, à sa Difficulté : les *swords for revolting peasants* (Salzenmund 69 l.48) tiennent à l'acheteur, que le jeu ne connaît pas.
 - Récidiviste ou subversif : aucune amende n'est offerte, la cargaison est saisie même si le Test réussit ; raté, il y a arrestation.
 - La marque et la pendaison (Salzenmund 69 l.46) n'ont pas de tirage propre : qui est arrêté passe en procès, où valent les peines de DSLF.
@@ -245,15 +245,15 @@ La Difficulté de ce Test de Ragot n'est pas donnée.
 | Prosperous | 4 | Salzenmund 71 l.40 |
 | Wealthy | 5 | Salzenmund 71 l.41 |
 
-Ce sont les indices de MSRC sous d'autres noms, aux mêmes seuils de population (MSRC 13 l.44-60) : [Indices de référence](economie.md#indices-de-référence).
+Ce sont les indices de MSRC sous d'autres noms, aux mêmes seuils de population (MSRC 40 l.43-59) : [Indices de référence](economie.md#indices-de-référence).
 
-**Écart avec le commerce légal** : la chance de base est la même (MSRC 13 l.26), mais un lieu de Commerce y donne un second jet (MSRC 13 l.28), pas +20.
+**Écart avec le commerce légal** : la chance de base est la même (MSRC 40 l.25), mais un lieu de Commerce y donne un second jet (MSRC 40 l.27), pas +20.
 
-**Points laissés ouverts** : la quantité offerte. Le livre n'en dit rien ; celle de MSRC 13 l.38 est la règle qu'il adapte (Salzenmund 71 l.9).
+**Points laissés ouverts** : la quantité offerte. Le livre n'en dit rien ; celle de MSRC 40 l.37 est la règle qu'il adapte (Salzenmund 71 l.9).
 
 **Lecture du jeu.**
 
-- « Chercher sous le manteau » demande un Test de Ragot Intermédiaire (+0) du groupe, une fois par lieu et par jour ; réussi, la chance ci-dessus se tire, puis la marchandise, puis la quantité de MSRC 13 l.38.
+- « Chercher sous le manteau » demande un Test de Ragot Intermédiaire (+0) du groupe, une fois par lieu et par jour ; réussi, la chance ci-dessus se tire, puis la marchandise, puis la quantité de MSRC 40 l.37.
 
 **Non joué.** Le fournisseur connu et le vendeur qui vient de lui-même (Salzenmund 71 l.13) : le livre les renvoie à la campagne en cours. Une rumeur d'offre en tient lieu, voir [Rumeurs](#rumeurs-de-contrebande-rumours).
 
@@ -333,7 +333,7 @@ Ce sont les indices de MSRC sous d'autres noms, aux mêmes seuils de population 
 **Lecture du jeu.**
 
 - Chaque statut tire dans une liste de cargaisons du catalogue, et chaque cargaison y porte sa nature (`src/data/contrebande.json`) : les listes et ce rattachement sont maison, le livre ne donnant que des exemples.
-- Le prix de liste est le prix de base de la cargaison en gros (MSRC 13 l.71-89), non celui du Guide des consommateurs que nomme Salzenmund 71 l.81.
+- Le prix de liste est le prix de base de la cargaison en gros (MSRC 40 l.69-87), non celui du Guide des consommateurs que nomme Salzenmund 71 l.81.
 - *An additional 10% off* se lit 10 % du prix demandé. En Trahison, aucun Marchandage.
 - Le prix des biens que le livre laisse au MJ est écrit au catalogue (`src/data/cargoes.json`) : écrits défendus et ingrédients impies, au-dessus des produits de luxe.
 - Un lieu peut dire ce qui est taxé ou interdit chez lui ; sa liste remplace celle du générateur pour ce statut (Salzenmund 71 l.47).
@@ -357,7 +357,7 @@ Ce sont les indices de MSRC sous d'autres noms, aux mêmes seuils de population 
 
 ## Vendre la cargaison (Making a Profit)
 
-**Source :** Salzenmund 71 l.53-59, MSRC 13 l.143-146
+**Source :** Salzenmund 71 l.53-59, MSRC 40 l.140-142
 
 ### Règle
 
@@ -399,11 +399,11 @@ Ce sont les indices de MSRC sous d'autres noms, aux mêmes seuils de population 
 
 > « Items that are Taxed Ordinary, Taxed Luxury, and Banned Ordinary sell for their list price in the Consumers' Guide (**WFRP**, page 288). » — Salzenmund 71 l.81
 
-**Écart avec le commerce légal** : MSRC tire l'acheteur sur la Taille seule, +30 si Commerce (MSRC 13 l.146), et part d'une Mise à prix selon la Richesse (MSRC 13 l.150-156) ; ici, Taille et Richesse, +20, et l'offre part du prix payé.
+**Écart avec le commerce légal** : MSRC tire l'acheteur sur la Taille seule, +30 si Commerce (MSRC 40 l.142), et part d'une Mise à prix selon la Richesse (MSRC 40 l.146-152) ; ici, Taille et Richesse, +20, et l'offre part du prix payé.
 
-**Revente sur place** : Salzenmund n'en dit rien ; la règle qu'il adapte l'interdit pendant une semaine (MSRC 13 l.143).
+**Revente sur place** : Salzenmund n'en dit rien ; la règle qu'il adapte l'interdit pendant une semaine (MSRC 40 l.140).
 
-« Les Personnages doivent se déplacer pour tenter de trouver un acheteur pour les biens qu'ils ont achetés ou attendre au moins une semaine avant de tenter de les vendre à l'emplacement actuel. » (MSRC 13 l.143)
+« Les Personnages doivent se déplacer pour tenter de trouver un acheteur pour les biens qu'ils ont achetés ou attendre au moins une semaine avant de tenter de les vendre à l'emplacement actuel. » (MSRC 40 l.140)
 
 **Contradiction apparente** : le prix de liste (Salzenmund 71 l.81) et le prix payé +10 % (Salzenmund 71 l.59) ne donnent pas la même vente. Une marchandise payée 50 % de la liste et revendue +10 % part à 55 % de la liste.
 
@@ -412,7 +412,7 @@ Ce sont les indices de MSRC sous d'autres noms, aux mêmes seuils de population 
 - Le prix de liste vaut pour l'acheteur connu d'avance (Salzenmund 71 l.55, l.81), qu'une rumeur de demande désigne ; le prix payé vaut pour l'acheteur de rencontre (Salzenmund 71 l.59).
 - Le joueur ne fixe pas son prix (Salzenmund 71 l.57) : l'offre de Salzenmund 71 l.59 le plafonne déjà. L'Évaluation de l'acheteur, qui ne juge que ce prix, ne se joue donc pas.
 - Le Test de Charme est au choix du joueur, avant le Marchandage.
-- Faute d'acheteur, la moitié du lot se propose une seconde fois (MSRC 13 l.146). Une recherche close sans vente ferme ce lieu au lot pour une semaine.
+- Faute d'acheteur, la moitié du lot se propose une seconde fois (MSRC 40 l.142). Une recherche close sans vente ferme ce lieu au lot pour une semaine.
 - Un lot illicite ne se vend pas au port, et ne se brade nulle part ; des papiers dispensent du contrôle, sans rendre le lot vendable au grand jour.
 
 **Implémente :** [État calculé](../implemente.generated.md#4econtrebandevendre-la-cargaison-making-a-profit)
@@ -421,7 +421,7 @@ Ce sont les indices de MSRC sous d'autres noms, aux mêmes seuils de population 
 
 ## Revenus et événements de contrebande (The Short Way, Smuggling Events Table)
 
-**Source :** Salzenmund 71 l.61-69, Salzenmund 71 l.83-96, LDB 23 l.187-193, LDB 08 l.110-120
+**Source :** Salzenmund 71 l.61-69, Salzenmund 71 l.83-96, LDB 23 l.185-191, LDB 08 l.110-120
 
 ### Règle
 
@@ -497,7 +497,7 @@ Ce sont les indices de MSRC sous d'autres noms, aux mêmes seuils de population 
 
 ## Rumeurs de contrebande (Rumours)
 
-**Source :** Salzenmund 71 l.98-113, MSRC 13 l.180
+**Source :** Salzenmund 71 l.98-113, MSRC 40 l.176
 
 ### Règle
 
@@ -541,7 +541,7 @@ Ce sont les indices de MSRC sous d'autres noms, aux mêmes seuils de population 
 | 9 | Friend in Middenheim says students are partying more than usual. | Imported liquors, weirdroot, Moonflower, Dreamwine |
 | 10 | Don’t that beat all? Another tax on Marienburg canal duck eggs! Are they trying to strangle the trade? | Rare foodstuffs |
 
-Le livre n'attache aucun prix à une rumeur juste. MSRC, dont le Test est le même, Ragot Complexe (-10), fait vendre au double du prix de base la marchandise d'une [rumeur commerciale](economie.md#rumeurs-commerciales) (MSRC 13 l.180).
+Le livre n'attache aucun prix à une rumeur juste. MSRC, dont le Test est le même, Ragot Complexe (-10), fait vendre au double du prix de base la marchandise d'une [rumeur commerciale](economie.md#rumeurs-commerciales) (MSRC 40 l.176).
 
 **Lecture du jeu.**
 

@@ -1,3 +1,4 @@
+import { cielSubiPar } from '../meteoDuLieu';
 import { propulsionEnJeu, navigationDuNavire } from '../shipCrew';
 import { regle } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -17,21 +18,21 @@ import { garanti } from '../../lib/garanti';
 import { nomDe } from '../../engine/nom';
 import { entreeDeRefus } from '../../engine/journal';
 import type { RefusNonTentable } from '../../engine/journal';
-import { tell, activeSeaPrecipitation } from './journal';
+import { tell } from './journal';
 import { drDeLaCarene } from './coque';
 import { drDuDetroit } from './detroit';
 import { ligneDuVaisseau } from './avaries';
 
-/** Refus NOMMÉ de Forcer le rythme quand personne ne peut tenter son Test (MDG 13 l.97, LDB 09 l.30) ; `null`
+/** Refus NOMMÉ de Forcer le rythme quand personne ne peut tenter son Test (MDG 61 l.60, LDB 09 l.30) ; `null`
  *  sinon. */
 function forcePaceRefus(party: Combatant[], competence: RefDesignee, cat: Catalogue = catalogueDuProcessus()): RefusNonTentable | null {
   return party.some((h) => peutTenter(h, { skill: competence }, cat)) ? null : refusPersonneNePeutTenter({ skill: competence });
 }
 
-/** Étape MONO « Forcer le rythme » (MDG 13 l.95-107, `mer-forcer-le-rythme`, applier ci-dessous) : le meilleur
+/** Étape MONO « Forcer le rythme » (MDG 61 l.58-68, `mer-forcer-le-rythme`, applier ci-dessous) : le meilleur
  *  PJ soutenu (LDB 12) tente le Test de Voile/Ramer du jour. `undefined` = pas demandé, déjà tranché
  *  aujourd'hui, propulsion que rien ne force, ou personne qui puisse tenter (refus nommé au
- *  journal ; MDG 13 l.97, LDB 09 l.30). */
+ *  journal ; MDG 61 l.60, LDB 09 l.30). */
 export function buildForcePaceStep(get: Get, set: Set): BuiltCascadeStep | undefined {
   const plan = get().travelPlan!;
   const sea = plan.sea!;
@@ -49,18 +50,18 @@ export function buildForcePaceStep(get: Get, set: Set): BuiltCascadeStep | undef
     label: composeRollLabel(undefined, t('sv.forcePace'), { skill }, get().catalogue),
     difficulty: diff,
     // LDB 12 l.187-200
-    groupe: { membres: get().party }, test: { skill }, ligne: { pont: activeSeaPrecipitation(get) },
+    groupe: { membres: get().party }, test: { skill }, ligne: { ciel: (h) => cielSubiPar(get(), h.id) },
     stake: stakeRef('voyage', 'mer-forcer-le-rythme', { values: { paceM: sea.forcePace ?? 0 } }, get().catalogue),
     meta: { hullId: garanti(get().travelPlan?.vehicle, 'mer', 'navire du voyage').id, ...(modificateurDR ? { modificateurDR } : {}) },
   }, get().catalogue);
 }
 
-/** Compétence des Tests de Navigation du navire du voyage (MDG 13 l.18-19, l.32). */
+/** Compétence des Tests de Navigation du navire du voyage (MDG 60 l.8-9, l.22). */
 export function helmSkill(get: Get): RefDesignee {
   return navigationDuNavire(get, get().travelPlan!.vehicle!);
 }
 
-/** Étape MONO « Test de Navigation » de PROGRESSION (MDG 13 l.18-19, l.32, l.64-66 ; `helmSkill`), DR lu par
+/** Étape MONO « Test de Navigation » de PROGRESSION (MDG 60 l.8-9, l.22, MDG 61 l.28-30 ; `helmSkill`), DR lu par
  *  `applySeaProgress`. `undefined` = aucun PJ éligible. */
 export function buildNavProgressionStep(get: Get): BuiltCascadeStep | undefined {
   const skill = helmSkill(get);
@@ -69,13 +70,13 @@ export function buildNavProgressionStep(get: Get): BuiltCascadeStep | undefined 
     id: 'merProgressionNavigation', kind: 'merProgressionNavigation', icon: 'voyage/ancre',
     label: composeRollLabel(undefined, t('sv.progression'), { skill }, get().catalogue),
     difficulty: 'intermediaire',
-    groupe: { membres: get().party }, test: { skill }, ligne: { pont: activeSeaPrecipitation(get), surLeDR: () => [...drDuDetroit(get), ...drDeLaCarene(get)] },
+    groupe: { membres: get().party }, test: { skill }, ligne: { ciel: (h) => cielSubiPar(get(), h.id), surLeDR: () => [...drDuDetroit(get), ...drDeLaCarene(get)] },
     stake: stakeRef('voyage', 'progression-navigation', undefined, get().catalogue),
     meta: { hullId: garanti(get().travelPlan?.vehicle, 'mer', 'navire du voyage').id, ...(modificateurDR ? { modificateurDR } : {}) },
   }, get().catalogue);
 }
 
-/** Étape MONO « Ça va lâcher, capitaine ! » (MDG 13 l.121-142, `mer-survitesse`, applier ci-dessous),
+/** Étape MONO « Ça va lâcher, capitaine ! » (MDG 62 l.11-32, `mer-survitesse`, applier ci-dessous),
  *  Test du vaisseau. `undefined` = pas de survitesse ce jour. */
 function buildOverspeedStep(get: Get, index: number): BuiltCascadeStep | undefined {
   const { catalogue: cat } = get();
@@ -85,7 +86,7 @@ function buildOverspeedStep(get: Get, index: number): BuiltCascadeStep | undefin
   const hull = garanti(plan.vehicle, plan.routeId, 'navire du voyage');
   // Référent M = la propulsion PERSISTÉE du jour (`modeToday`, #524).
   const { m, avarie } = propulsionEnJeu(get, hull);
-  if (plan.arretDuJour && avarie.bloque) return undefined; // MDG 12 l.331
+  if (plan.arretDuJour && avarie.bloque) return undefined; // MDG 56 l.135
   const baseM = mApresAvarie(m, avarie);
   const row = overspeedRow(baseM, sea.effMToday, cat);
   if (!row) return undefined;
@@ -95,14 +96,14 @@ function buildOverspeedStep(get: Get, index: number): BuiltCascadeStep | undefin
     difficulty: row.difficulty,
     ligne: ligneDuVaisseau(hull, cat),
     // SURPLUS de M du jour (`effMToday − M de conception`) : c'est ce qui choisit la bande du tableau
-    // (l.121-142). Il se LIT sur l'étape par sa NOTE d'enjeu (`stake`, zone d'accueil de ce que le jet
+    // (MDG 55 l.14-35). Il se LIT sur l'étape par sa NOTE d'enjeu (`stake`, zone d'accueil de ce que le jet
     // met en jeu) — le libellé d'action reste le NOM de l'action (docs/ajouter-un-flux-de-jet.md).
     stake: stakeRef('voyage', 'mer-survitesse', { values: { overM: sea.effMToday - baseM, damage: row.damage } }, cat),
     meta: { overspeedDamage: row.damage },
   }, cat);
 }
 
-/** Cadence infra-journalière du tableau (1 Test par heure/minute/Round selon la bande, l.129-140) mappée
+/** Cadence infra-journalière du tableau (1 Test par heure/minute/Round selon la bande, MDG 62 l.19-30) mappée
  *  sur le grain JOUR de la boucle de voyage (règle maison éditable `mer-survitesse-tests-par-jour`, #443,
  *  même patron que `exposition-tests-nuit-*`). `n − 1` Tests supplémentaires réutilisent le MÊME meneur
  *  (composition figée au début du jour, comme les autres étapes de tronc). Exportée pour test direct
@@ -119,7 +120,7 @@ export function buildOverspeedSteps(get: Get): BuiltCascadeStep[] {
   return out;
 }
 
-/** MDG 13 l.144-159 */
+/** MDG 62 l.34-49 */
 export function buildFoulingStep(get: Get): BuiltCascadeStep | undefined {
   const { catalogue: cat } = get();
   const vessel = get().vessel;

@@ -410,10 +410,8 @@ describe('les fins de la campagne (MyEdO/game#5215)', () => {
     expect(due({ compagnies }, { party: [heros] }), 'un chef debout').toBeUndefined();
   });
 
-  it('moins de cinq vivants, deux semaines de suite', () => {
-    expect(due(reduite(2), depuis('bande-reduite', 16))).toBe('bande-reduite');
-    expect(due(reduite(2), depuis('bande-reduite', 15))).toBeUndefined();
-    expect(due(reduite(3), depuis('bande-reduite', 16))).toBeUndefined();
+  it('une bande réduite à un seul homme peut recruter et repartir : aucune fin ne la prend', () => {
+    expect(due(reduite(1))).toBeUndefined();
   });
 
   it.each([...RIVALES.map((f) => [f, 'cite-perdue'] as const), [BANDE, 'cite-prise'] as const])('douze quartiers dont la Fosse à « %s », une semaine entière', (f, fin) => {
@@ -433,7 +431,7 @@ describe('les fins de la campagne (MyEdO/game#5215)', () => {
 
   it('de deux fins vraies, la défaite passe avant la victoire, puis l’ordre du paquet', () => {
     const tenues = (...fins: string[]) => ({ finsTenues: { [PARTICIPANT_LOCAL]: tableTotale(fins, () => neuf.gameTime - 16 * MINUTES_PER_DAY) } });
-    expect(due(reduite(2), domaine(BANDE, 12), tenues('bande-reduite', 'cite-prise'))).toBe('bande-reduite');
+    expect(due(sansRivale(), domaine('clan-eshin', 12), tenues('cite-perdue'))).toBe('cite-perdue');
     expect(due(MITTHERBST, domaine(BANDE, 12), tenues('cite-prise'))).toBe('cite-prise');
     expect(due(MITTHERBST, sansRivale(), domaine(BANDE, 3))).toBe('derniere-bande');
   });

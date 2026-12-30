@@ -17,13 +17,20 @@ import {
 } from './clockHooks';
 import { persistHullWounds } from './voyageEnMer/coque';
 import { touchActors } from './combatOrParty';
-import { garderPourLeBilan, purgerLHorlogeAuRound, purgeSurAvanceDHorloge, vieillirAuNouvelAn, vivreLesMaladiesDuPas } from './entretien/horloge';
+import {
+  daterLesPosesSansHeure,
+  garderPourLeBilan,
+  purgerLHorlogeAuRound,
+  purgeSurAvanceDHorloge,
+  vieillirAuNouvelAn,
+  vivreLesMaladiesDuPas,
+} from './entretien/horloge';
 import { enfilerLEntretien, type DeferredUpkeepTest } from './entretien/tests';
 import { prochaineAubeDuCamp } from './entretien/journee';
 import { runDailyUpkeep } from './upkeep';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { isWeatherWarded } from '../engine/exposure';
-import { temperatureDef, weatherCondition } from '../engine/travelStages';
+import { degreDuCiel, temperatureDuCiel } from '../engine/ciel';
 import { DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import { meteoDuLieu } from './meteoDuLieu';
 import { tenirLExpositionDesEtapes } from './voyageursDuTrajet';
@@ -67,6 +74,7 @@ import type { FragmentDeTables } from './tablesPosees';
 export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees) {
   return {
     avancerLHorloge: (minutes) => {
+      daterLesPosesSansHeure(get, set);
       const echeances = echeancesDuPas(get, minutes);
       const depuis = get().gameTime;
       arreterLesDefautsEchus(get, set, depuis + minutes);
@@ -201,14 +209,14 @@ function* pasDHorloge(get: Get, set: Set, restantes: number, reprise?: Extract<C
     const entretien = compteurDeSequence(s, 'upkeep');
     const jour = dayIndex(s.gameTime);
     // Un remède encore actif à minuit peut expirer avant l’arrivée, même en une journée ; le camp d'une aube nourrit le
-    // minuit suivant (LDB 09 l.554 ; MyEdO/game#5859) ; la fin du jour éprouve ceux qu'une maladie y expose (LRCC 65 l.59).
+    // minuit suivant (LDB 09 l.552 ; MyEdO/game#5859) ; la fin du jour éprouve ceux qu'une maladie y expose (LRCC 65 l.59).
     const minuit = (jour + 1) * MINUTES_PER_DAY;
     const aube = prochaineAubeDuCamp(s);
     const coupes = s.battle ? [] : [
       ...(momentDeLaRecuperation(s.catalogue) === 'finDuJour' || s.party.some(tempsSuspendu) || attendLaFinDuJour(get, set) ? [minuit] : []), ...(aube === undefined ? [] : [aube]),
     ];
     const minutes = reprise?.minutes ?? pasDeLaReserve(get, Math.min(restantes, ...coupes.map((coupe) => coupe - s.gameTime)));
-    // LDB 20 l.206 ; MSR 08 l.72
+    // LDB 20 l.200 ; MSR 53 l.21
     const contagion = reprise ? reprise.contagion ?? [] : calculerLesTestsDExposition(get, set, minutes, [groupeAuMemeLieu(get, set)], incubationPendantLeVoyage(get));
     const suite = { verbe: 'reprendreEntretienDeLHorloge', minutes, ...(contagion.length ? { contagion } : {}) } as const;
     if (!reprise) {
@@ -276,9 +284,8 @@ type EcheanceDExposition = Extract<Cloture, { verbe: 'poursuivreLAttente' }>['ec
 function pasDeLAttente(get: Get, minutes: number): { duree: number; echeance?: EcheanceDExposition } {
   const s = get();
   if (s.travelPlan) return { duree: minutes };
-  const { temps } = meteoDuLieu(s);
-  const id = temps && weatherCondition(temps, s.catalogue).temperature?.id;
-  const def = id && temperatureDef(id, s.catalogue);
+  const id = temperatureDuCiel(meteoDuLieu(s), s.catalogue);
+  const def = id && degreDuCiel('temperature', id, s.catalogue);
   // CRB 038 l.13+31. Même à l'abri, laisser la validation de la Faim ou de la Soif
   // exposer une plaie pour le jour suivant avant d'en préparer la clôture.
   const borne = momentDeLaRecuperation(s.catalogue) === 'finDuJour'

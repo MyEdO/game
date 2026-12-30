@@ -50,7 +50,7 @@ export type { QualiteDeRepos };
 export const nomDeMaladie = (id: string): string => diseaseLabel(id);
 
 /** Les maladies portées : libellé, phase, reste de la phase, jusqu'au traitement ou jusqu'à la mort (aucun pour une séquelle, qui dure jusqu'à la perte de
- *  sa Localisation, ni pour un temps que la porte n'a pas tiré), symptômes. LDB 20 l.13, l.176 ; MSR 08 l.74 */
+ *  sa Localisation, ni pour un temps que la porte n'a pas tiré), symptômes. LDB 20 l.13, l.170 ; MSR 53 l.23 */
 export const maladies = (c: Combatant): { id: string; label: string; phase: NonNullable<Combatant['diseases']>[number]['phase']; reste?: string; symptomes: string[] }[] =>
   (c.diseases ?? []).map((d) => ({
     id: d.id, label: diseaseLabel(d.id), phase: d.phase, ...(d.phase === 'sequelle' || d.tempsDus ? {} : { reste: dureJusquALaMort(d.id) ? t('dz.jusquALaMort') : d.phase === 'active' && sansEcheance(d) ? formatDiseaseTime('jusquAuTraitement') : clockLabel(d.minutesLeft) }),
@@ -61,8 +61,8 @@ export const maladies = (c: Combatant): { id: string; label: string; phase: NonN
 export const souillure = (c: Combatant): { points: number; seuil: number; mutations: string[] } =>
   ({ points: c.corruption ?? 0, seuil: corruptionThreshold(c), mutations: (c.mutations ?? []).map((m) => m.label) });
 
-/** Les séquelles portées (`traumas`) et leur issue : jours de convalescence restants, chirurgie exigée (LDB 18 l.208,
- *  l.239), sinon permanente. */
+/** Les séquelles portées (`traumas`) et leur issue : jours de convalescence restants, chirurgie exigée (LDB 18 l.206,
+ *  l.237), sinon permanente. */
 export const sequelles = (c: Combatant): { label: string; jours?: number; chirurgie: boolean; desc?: string }[] =>
   (c.traumas ?? []).map((t) => ({ label: t.label, chirurgie: !!t.needsSurgery, ...(t.recoveryDays != null ? { jours: t.recoveryDays } : {}), ...(t.desc ? { desc: t.desc } : {}) }));
 
@@ -132,7 +132,7 @@ export function viseeDuSoin(soigneur: Combatant, patient: Combatant, monde: Jeu)
   return { competence: skills.find((s) => s.id === HEAL_SKILL)?.label ?? HEAL_SKILL, cible: seuil, chances: Math.round(100 * chances) };
 }
 
-/** Les Blessures qu'une passe d'opération peut ôter au plus (1d10). LDB 10 l.184 */
+/** Les Blessures qu'une passe d'opération peut ôter au plus (1d10). LDB 10 l.182 */
 const DEGATS_MAX_D_UNE_PASSE = 10;
 /** Sous ce seuil de Blessures, le soigneur rend des Blessures entre deux passes : la moyenne d'une passe (1d10). Valeur
  *  d'adaptation, #5485. */
@@ -142,7 +142,7 @@ const SEUIL_DU_SOIN_DES_BLESSURES = 5;
  *  qu'une passe ouvre (critique) refermée, jusqu'à son issue. Entre deux passes, le soigneur tente l'acte de chaque État
  *  qu'un Test de soin retire (`retraitParSoins`), rend des Blessures au patient affaibli, et n'abandonne que si une
  *  Blessure critique de plus pouvait le tuer ; l'opération finie, il tente ceux qui restent.
- *  LDB 09 l.258-259 ; LDB 10 l.184 ; LDB 18 l.34 ; #5485 */
+ *  LDB 09 l.258-259 ; LDB 10 l.182 ; LDB 18 l.34 ; #5485 */
 function jouerLeSoin({ partie, envoyer, pomper, jouerDansLaFenetre }: Pick<PartieEnAuto, 'partie' | 'envoyer' | 'pomper' | 'jouerDansLaFenetre'>): void {
   const jouer = (choisi: (g: GesteDuJeu) => boolean) => { jouerDansLaFenetre(choisi); pomper(); };
   const fermerLaPasse = () => {

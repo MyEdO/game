@@ -45,7 +45,7 @@ const CIBLE = (target: SpellTarget) => formeDeLaZdE({ target, range: { kind: 'di
 const rayon = (target: SpellTarget) => { const f = CIBLE(target); return f?.kind === 'disque' ? f.rayon : null; };
 const LIGNE = CIBLE({ kind: 'area', span: 'ligne-longueur', metres: 9, largeurM: 3 });
 
-/** Une seule direction, la diagonale : `LDB 14 l.144-151`. */
+/** Une seule direction, la diagonale : `LDB 14 l.142-149`. */
 const DIAGONALE = catalogueDeTest({ 'dispersion.json': { id: 'dispersion', type: 'dispersion', label: 'Dispersion du témoin', die: { n: 1, sides: 1 },
   entries: [{ id: 'nord-ouest', min: 1, max: 1, depuis: 'cible', dx: -1, dy: -1 }] } });
 
@@ -56,16 +56,16 @@ describe('chaque distance de règle mesurée sur une scène libre vaut ses mètr
     ['Charge à M 3, Foulée 1,25 (LDB 15 l.35-37)', enMetres(chargeReach(3, 1.25, LIBRE)), 15],
     ['saut tenté à M 3 (LDB 15 l.76)', enMetres(porteesDuSaut(3, LIBRE, catalogueDeTest({})).max), 3],
     ['escalade de 1,3 m à M 3 (LDB 15 l.55)', enMetres(climbMovementCost(1.3, LIBRE)), 2.6],
-    ['Allonge ordinaire (LDB 62 l.163-164)', enMetres(reachTiles(melee('Moyenne'), ATYPIQUE), M_ATYPIQUE), 2],
-    ['Allonge très longue (LDB 62 l.163-164)', enMetres(reachTiles(melee('Très longue'), ATYPIQUE), M_ATYPIQUE), 4],
-    ['Allonge considérable (LDB 62 l.163-164)', enMetres(reachTiles(melee('Considérable'), ATYPIQUE), M_ATYPIQUE), 6],
+    ['Allonge ordinaire (LDB 62 l.161-162)', enMetres(reachTiles(melee('Moyenne'), ATYPIQUE), M_ATYPIQUE), 2],
+    ['Allonge très longue (LDB 62 l.161-162)', enMetres(reachTiles(melee('Très longue'), ATYPIQUE), M_ATYPIQUE), 4],
+    ['Allonge considérable (LDB 62 l.161-162)', enMetres(reachTiles(melee('Considérable'), ATYPIQUE), M_ATYPIQUE), 6],
     ['portée d’un sort de 13 m (LDB 47 l.28)', enMetres(spellRangeTiles({ range: { kind: 'distance', value: 13, unite: 'm' } }, marcheur(3), LIBRE)), 13],
     ['rayon d’une zone de 3 m', enMetres(rayon({ kind: 'area', span: 'radius', metres: 3 })), 3],
     ['diamètre d’une zone de 3 m', enMetres(rayon({ kind: 'area', span: 'diameter', metres: 3 })), 1.5],
     ['largeur d’une ligne de 3 m (LRCC 23 l.191)', enMetres(LIGNE?.kind === 'ligne' ? LIGNE.largeur : null), 3],
     ['longueur d’une ligne de 9 m (LRCC 23 l.191)', enMetres(LIGNE?.kind === 'ligne' ? LIGNE.longueur : null), 9],
     ['aura de 5 m', enMetres(porteeEnCases(5, LIBRE)), 5],
-    ['poussée au bouclier (AA 13 l.84)', enMetres(casesDeLaPoussee({ ...testScene(), metresPerTile: M_ATYPIQUE, deplacement: 'libre' }), M_ATYPIQUE), 2],
+    ['poussée au bouclier (AA 86 l.79)', enMetres(casesDeLaPoussee({ ...testScene(), metresPerTile: M_ATYPIQUE, deplacement: 'libre' }), M_ATYPIQUE), 2],
   ])('%s', (_nom, mesure, metres) => { expect(mesure).toBeCloseTo(metres, 9); });
 
   it('0 m reste 0 m, et la portée d’une arme s’arrête à sa Portée (LDB 14 l.50-86)', () => {
@@ -80,7 +80,7 @@ describe('chaque distance de règle mesurée sur une scène libre vaut ses mètr
     expect([2.4, 2.5].map((d) => chargeAdvantage(5, d, 10, LIBRE))).toEqual([0, 1]);
   });
 
-  it('la dispersion part de ses mètres exacts dans la direction normée, hors de la carte comprise (LDB 14 l.142-151)', () => {
+  it('la dispersion part de ses mètres exacts dans la direction normée, hors de la carte comprise (LDB 14 l.140-149)', () => {
     const vers = { x: 1, y: 1 };
     const arrivee = scatter({ x: 9, y: 9 }, vers, 1, 7, LIBRE, undefined, DIAGONALE);
     expect(enMetres(Math.hypot(arrivee.x - vers.x, arrivee.y - vers.y))).toBeCloseTo(7, 9);

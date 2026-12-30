@@ -1212,6 +1212,12 @@
     "texte": "Plus rien à faire ? **Fin du tour**, et c’est au suivant, en haut de l’écran."
    },
    {
+    "id": "objectif",
+    "quand": "ensuite",
+    "cible": ".gs-objectif .gs-compteurs",
+    "texte": "Voici **ce qui donne la victoire**, et les Rounds qui restent. Touchez un symbole : il dit ce qu’il compte."
+   },
+   {
     "id": "prise",
     "cible": ".gs-moment .gs-corps:has(.gs-puces)",
     "texte": "Le quartier est à vous. Voici ce qu’il **vous rapporte chaque semaine**."
@@ -1253,6 +1259,22 @@
     "id": "blesse",
     "cible": ".gs-bilan .gs-vecu .gs-mesure",
     "texte": "Il est **blessé**. Au camp, une semaine de repos lui rend des Blessures ; mal en point, laissez-le hors du prochain combat."
+   },
+   {
+    "id": "fouille",
+    "cible": ".gs-moment .gs-main",
+    "texte": "La **fouille** : le chef et chaque lieutenant debout y jettent un dé. Deux faces pareilles, et vous trouvez mieux."
+   },
+   {
+    "id": "reserve",
+    "quand": "ensuite",
+    "cible": "[data-ouvrir=\"reserve\"]",
+    "texte": "Votre **Malepierre** dort ici. Gardez 75 éclats une semaine et la cité est à vous ; qui vous bat en emporte."
+   },
+   {
+    "id": "prisonniers",
+    "cible": "[data-domaine=\"garder\"]",
+    "texte": "Des **prisonniers** attendent, les vôtres ou les leurs. Rançon ou autre sort, tout se règle ici."
    },
    {
     "id": "soldes",

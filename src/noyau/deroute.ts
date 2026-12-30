@@ -6,7 +6,7 @@
  * (`CampDeBataille.deroute`), et sa Condition de fuite (`CampDeBataille.fuite`) ; la morale de la rencontre
  * (`EncounterDef.deroute`), celle des adversaires du groupe, remplace pour eux en entier les règles optionnelles
  * `deroute-seuil-premier-test`, `deroute-difficulte`, `deroute-seuil-fuite` ; sa coque au contact d'une coque adverse,
- * la bande est à l'abordage. MSRC 14 l.163-165 ; AU1 10 l.387 ; LDB 13 l.19 ; LDB 75 l.7
+ * la bande est à l'abordage. MSRC 43 l.72-74 ; AU1 24 l.74 ; LDB 13 l.19 ; LDB 75 l.7
  */
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -39,25 +39,25 @@ import { conditionsTenues } from './soldeDuJet';
 
 const DEROUTE = 'deroute';
 
-/** MSRC 14 l.163 */
+/** MSRC 43 l.72 */
 const COMMANDEMENT = { skill: { id: 'commandement' } } as const satisfies RollRequest['test'];
 
 /** Un membre d'une bande : ni engin servi, ni monture, ni coque. */
 const estMembre = (c: Combatant): boolean => !c.inert && !c.mountable && !isVehicle(c);
 
-/** Une perte qui compte au Test : tué, hors de combat ou réduit à 0 Blessure, jamais qui est parti debout. MSRC 14 l.163 */
+/** Une perte qui compte au Test : tué, hors de combat ou réduit à 0 Blessure, jamais qui est parti debout. MSRC 43 l.72 */
 const estUnePerte = (c: Combatant, cat: Catalogue): boolean => !partiDebout(c) && (isOutOfAction(c, cat) || (!!c.wounds && c.wounds.current <= 0));
 
-/** Un abordeur tué : mort, ou mis hors de combat par la Mort subite (LDB 18 l.46 laisse ce choix au MJ). MSRC 14 l.165 */
+/** Un abordeur tué : mort, ou mis hors de combat par la Mort subite (LDB 18 l.46 laisse ce choix au MJ). MSRC 43 l.74 */
 const estTue = (c: Combatant, cat: Catalogue): boolean => c.dead === true || horsDeCombatParMortSubite(c, cat);
 
 /** La morale de la bande `camp` : la sienne, celle de la rencontre pour les adversaires du groupe, sinon celle des règles
- *  optionnelles. MSRC 14 l.163-165 ; #5222 */
+ *  optionnelles. MSRC 43 l.72-74 ; #5222 */
 const moraleDe = (battle: BattleState, camp: Camp): NonNullable<BattleState['deroute']> => (camp === 'neutre' ? undefined : battle.camps?.[camp]?.deroute) ?? (adverseAuGroupe(blocDuCamp(battle, camp)) ? battle.deroute : undefined)
   ?? { premierTest: rule('deroute-seuil-premier-test'), difficulty: rule('deroute-difficulte'), fuite: rule('deroute-seuil-fuite') };
 
 /** Relève, pour chaque bande, ses membres posés sur le pont d'une coque d'un autre bloc (ses abordeurs, cumulés), et la
- *  passe à l'abordage quand une coque de son bloc touche une coque adverse (`pontsAuContact`). MSRC 14 l.165 */
+ *  passe à l'abordage quand une coque de son bloc touche une coque adverse (`pontsAuContact`). MSRC 43 l.74 */
 function releverLAbordage(get: Get, battle: BattleState): void {
   const { scene, catalogue: cat } = get();
   if (!scene || !battle.bandes) return;
@@ -106,7 +106,7 @@ const membrePese = (s: Jeu, c: Combatant): Combatant => avantLeCoupEnSuspens(s, 
 /** Pèse la bande `camp` : au-delà du seuil de fuite en tués ou hors de combat elle fuit, à partir du seuil du premier
  *  Test en tués ou réduits à 0 Blessure son chef teste son Commandement, une seule étape à la fois ; une bande dont
  *  aucun membre debout et de son camp ne fuit (`neFuitPas`) ne fait ni l'un ni l'autre. Rend les faits de la fuite.
- *  MSRC 14 l.163-165 ; AU1 10 l.387 ; LDB 85 l.179 */
+ *  MSRC 43 l.72-74 ; AU1 24 l.74 ; LDB 85 l.179 */
 function peserLaBande(get: Get, set: Set, battle: BattleState, camp: Camp): EntreeDuJournal[] {
   const bande = battle.bandes![camp]!;
   const membres = membresDe(battle, camp);
@@ -139,7 +139,7 @@ const doitFuir = (s: Jeu & CatalogueDeLaPartie, battle: BattleState, camp: Camp)
 
 /** Fait fuir chaque bande que sa Condition met en fuite (`doitFuir`), puis compte les pertes neuves de chacune (tués ou réduits à
  *  0 Blessure, par quelque voie que ce soit) et pèse chaque bande qui en compte ; rend les faits des fuites. Balayage de `checkBattleOver`, que toute résolution franchit.
- *  MSRC 14 l.163-165 */
+ *  MSRC 43 l.72-74 */
 export function peserLesBandes(get: Get, set: Set, battle: BattleState): EntreeDuJournal[] {
   releverLAbordage(get, battle);
   return (Object.keys(battle.bandes ?? {}) as Camp[]).flatMap((camp) => {
@@ -153,7 +153,7 @@ export function peserLesBandes(get: Get, set: Set, battle: BattleState): EntreeD
 }
 
 /** L'effectif de chaque camp, ceux qui entrent en combat (`audience`), et à l'ouverture sa réserve (`BattleState.scenario`), et ses pertes d'avant.
- *  MSRC 14 l.163-165 ; AU1 10 l.387 */
+ *  MSRC 43 l.72-74 ; AU1 24 l.74 */
 const figerLesBandes: CombatHook = {
   id: 'deroute-bandes',
   phase: 'onCombatStart',
@@ -173,7 +173,7 @@ const figerLesBandes: CombatHook = {
   },
 };
 
-/** Un sort qui vise une bande adverse au lanceur. MSRC 14 l.163 */
+/** Un sort qui vise une bande adverse au lanceur. MSRC 43 l.72 */
 const sortContreLaBande: CombatHook = {
   id: 'deroute-sort',
   phase: 'onCastResolved',
@@ -193,7 +193,7 @@ export const GENRES_D_ETAPE = [DEROUTE] as const;
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** Le Test raté fait fuir la bande. MSRC 14 l.163 ; LDB 13 l.19 */
+    /** Le Test raté fait fuir la bande. MSRC 43 l.72 ; LDB 13 l.19 */
     [DEROUTE]: (get, _set, step) => {
       const battle = get().battle;
       const camp = step.meta?.bande;

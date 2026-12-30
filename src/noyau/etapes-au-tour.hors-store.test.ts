@@ -4,13 +4,14 @@
  * (`TourDeCampagne.trajets`). Le départ au tour pose toujours l'état d'Étape ; au pas, l'Étape dont le seuil est passé
  * s'ouvre à sa minute et se joue, à l'écran quand un siège tient la compagnie, d'office et sans écran sinon ;
  * l'arrivée joue la fin de la dernière Étape puis la Phase d'arrivée, avant le fait `arrivee` et la visite.
- * EDOC 08 l.9, l.23, l.50, l.90, l.131, l.182 ; EDOC 09 l.21 ; Lustria 83 l.131.
+ * EDOC 048 l.9, EDOC 050 l.5, EDOC 052 l.5, l.43, EDOC 053 l.5, EDOC 054 l.3 ; EDOC 055 l.13 ; Lustria 83 l.131.
  *
  * Carte et scènes CONSTRUITES, banc de l'expédition (`bancDeLExpedition.testkit.ts`) : la route de 4 km du comptoir aux
  * ruines en deux Étapes, dans une région au profil de voyage de fixture, sans Test d'Orientation ; la Pluie à chaque
  * saison, sous « Attraper froid » ; la table d'Étape du mal, dont la rangée unique tire une fois sur la table des maux,
  * qui donne la maladie de fixture à chaque porteur ; le tour d'une demi-heure, que la marche d'une heure traverse.
  */
+import type { SaisonDeMeteo } from '../engine/travelStages';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import type { Combatant } from '../engine/types';
 import type { Possession } from '../engine/possession';
@@ -101,8 +102,8 @@ poserLeBancDeLExpedition({
   ],
   'maladies.json': [{ id: MALADIE, type: 'maladies', label: 'Maladie d’Étape', source, contractDifficulty: 'intermediaire', incubation: JOURS, duration: JOURS, symptoms: [] }],
 }, { changer: (documents) => {
-  const meteo = documents['weather.json'] as { saisons: readonly object[]; conditions: readonly { id: string }[] };
-  return { ...documents, 'weather.json': { ...meteo, conditions: meteo.conditions.map((c) => (c.id === 'pluie' ? { ...c, consequence: EFFROI } : c)), saisons: meteo.saisons.map((saison) => ({ ...saison, froide: true, entries: [{ min: 1, max: null, weather: { id: 'pluie' } }] })) } };
+  const meteo = documents['weather.json'] as { saisons: readonly SaisonDeMeteo[]; conditions: readonly { id: string }[] };
+  return { ...documents, 'weather.json': { ...meteo, conditions: meteo.conditions.map((c) => (c.id === 'pluie' ? { ...c, consequence: EFFROI } : c)), saisons: meteo.saisons.map((saison) => (saison.entries[0].temps ? { ...saison, froide: true, entries: [{ min: 1, max: null, temps: { id: 'pluie' } }] } : saison)) } };
 } });
 
 /** Le catalogue de la partie `o`. */
@@ -232,7 +233,7 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
     expect([premier, second], 'l’écran de chaque tour').toEqual([...TENUE[porteur]]);
   }, 120_000);
 
-  it.each(PORTEURS)('%s : à son lieu, un seul de ses voyageurs joue l’arrivée de son profil de voyage (EDOC 09 l.23, MyEdO/game#4155)', (porteur) => {
+  it.each(PORTEURS)('%s : à son lieu, un seul de ses voyageurs joue l’arrivée de son profil de voyage (EDOC 055 l.15, MyEdO/game#4155)', (porteur) => {
     const { o, c } = enMarche(porteur, A_L_ARRIVEE);
     const malades = () => effectifDeLaCompagnie(o.partie.etat() as Jeu, c).filter((h) => maladiesDe(h).some(([id]) => id === MALADIE)).length;
     ecranDuTour(o);
@@ -271,7 +272,7 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
     expect(relevees.filter((r) => r.kind === 'faim').map((r) => r.participants), 'chaque Étape, la dernière comprise').toEqual(affames.filter((ids) => ids.length));
   }, 120_000);
 
-  it.each(PORTEURS)('%s : l’Étape ouverte de son trajet se lit aux Conditions, sa saison et l’issue de ses Activités (EDOC 08 l.92 ; Lustria 83 l.72)', (porteur) => {
+  it.each(PORTEURS)('%s : l’Étape ouverte de son trajet se lit aux Conditions, sa saison et l’issue de ses Activités (EDOC 052 l.45 ; Lustria 83 l.72)', (porteur) => {
     const { o, c } = enMarche(porteur);
     resoudreLeTour(o);
     expect(trajetDe(o, c)?.stage?.index, 'prémisse : une Étape ouverte').toBe(0);
@@ -537,7 +538,7 @@ describe('le camp d’une compagnie de l’IA seule (MyEdO/game#7138)', () => {
   }, 120_000);
 });
 
-describe('le seuil d’une Étape au plus près de l’arrondi (EDOC 08 l.9)', () => {
+describe('le seuil d’une Étape au plus près de l’arrondi (EDOC 048 l.9)', () => {
   // À 4 km/h et 8 h par jour, les km faits au second seuil y dépassent 2·km/3 du seul arrondi, que l'aller-retour en Étapes efface.
   it.each([82, 85, 88])('une route de %i km en trois Étapes ouvre et clôt chacune une fois, puis la compagnie arrive', (km) => {
     const jeu = jeuAccompagne({ ...REGLAGE, duree: MINUTES_PER_DAY });

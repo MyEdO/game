@@ -67,16 +67,16 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { marcheursDe, postesDeLaRoute } from './voyageursDuTrajet';
 import {
   lieuDuGroupe,
-  lignee,
   otherEnd,
   placeById,
   profilDeVoyageDeLaRoute,
-  regionDe,
   routesCliquables,
-  saisonDeLaRoute,
-  savoirsDesRegions,
   type MapRoute,
+  lignee,
+  regionDe,
+  savoirsDesRegions,
 } from './worldMap';
+import { saisonDeLaRoute } from './meteoDeLaRoute';
 
 /** Le départ que le groupe prépare : sa première route, son mode de voyage, et le lieu où il mène au-delà d'elle ; absent :
  *  l'autre bout de la route ; `poste` : le poste à pourvoir qu'il y cherche, `gages` : ce que son affiche en offre, en sous de
@@ -267,7 +267,7 @@ function voiesNommees(voies: Preparatif['voies']): Preparatif['voies'] {
 
 /** Les postes de la route `route` : trouver la route, ceux que tiennent les voyageurs (`postesDeLaRoute`), et ceux que tous
  *  ne peuvent pas tenter, l'objet exigé mis à part, avec ceux d'entre eux qui le peuvent, puis ceux de son convoi
- *  (`besoinsDuConvoi`), sa cale comprise `aFlot`. EDOC 08 l.27, l.131 ; LDB 75 l.17-23 */
+ *  (`besoinsDuConvoi`), sa cale comprise `aFlot`. EDOC 050 l.9, EDOC 053 l.5 ; LDB 75 l.17-23 */
 function postesEnVue(s: EtatDuDepart, voyageurs: VoyageursDuTrajet, route: MapRoute, aNourrir: number, aFlot: boolean): PosteEnVue[] {
   const cat = catalogueDu(s);
   const membres = marcheursDe(s, voyageurs).filter((h) => !h.dead);

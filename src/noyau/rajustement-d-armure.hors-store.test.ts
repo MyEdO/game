@@ -1,4 +1,4 @@
-/** Un forgeron remet à la Taille du héros ses armures faites pour un autre, sans toucher à leurs enchantements. ADE II 04 l.306 */
+/** Un forgeron remet à la Taille du héros ses armures faites pour un autre, sans toucher à leurs enchantements. ADE II 21 l.304 */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { pratiquer, tirerSansEffet, expertDeTest } from './interlude.testkit';

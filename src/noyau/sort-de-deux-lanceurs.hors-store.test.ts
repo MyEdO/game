@@ -1,4 +1,4 @@
-/** Un Sort que deux lanceurs unissent au même Round, chacun à son Domaine et à son NI. VDM 15 l.404-418 */
+/** Un Sort que deux lanceurs unissent au même Round, chacun à son Domaine et à son NI. VDM 98 l.35-45, VDM 99 l.3-5 */
 import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { castingNumberOf } from '../engine/magic';
@@ -20,7 +20,7 @@ const endurance = (b: Banc, id: string) => effectiveChar(lu(b, id), 'endurance',
 const refus = (b: Banc, de: string, sur: string) => refusDuLancer(b.getState(), lu(b, de), lu(b, sur), entreeDe('spells', SORT, cat(b))!)?.motif;
 const ni = (b: Banc, id: string) => castingNumberOf(effectiveSpellOf({ spellId: SORT }, lu(b, id), cat(b))!, { }, [], lu(b, id), cat(b));
 
-describe('Peau d’écorce et d’os (VDM 15 l.404-418)', () => {
+describe('Peau d’écorce et d’os (VDM 98 l.35-45, VDM 99 l.3-5)', () => {
   it('chaque lanceur l’incante au NI de son Vent', () => {
     const b = banc();
     expect([ni(b, 'vie'), ni(b, 'bete')]).toEqual([1, 3]);

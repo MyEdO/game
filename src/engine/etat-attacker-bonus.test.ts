@@ -77,7 +77,7 @@ describe('incomingAdvantage — Avantage donné à l’assaillant lu en DONNÉES
     expect(meleeAttackerBonus(c, undefined, cat)).toBe(0);      // Sonné n'a pas d'incomingAttackMod
     expect(incomingAdvantage(c, 'melee', cat)).toBe(1);  // … mais un incomingAdvantage
   });
-  it('Surpris → +1 Avantage à toute portée (LDB 14 l.204) ; Sonné, en mêlée seule', () => {
+  it('Surpris → +1 Avantage à toute portée (LDB 14 l.202) ; Sonné, en mêlée seule', () => {
     const [surpris, sonne] = [mk(), mk()]; ajouter(surpris, COND.surpris); ajouter(sonne, COND.sonne);
     expect([surpris, sonne].map((c) => [incomingAdvantage(c, 'melee', cat), incomingAdvantage(c, 'distance', cat)])).toEqual([[1, 1], [1, 0]]);
   });

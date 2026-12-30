@@ -56,7 +56,7 @@ function sailToPort(maxSteps = 400): string[] {
     }
     if (get().pendingSeaActivities) { get().fenetreValider('activitesEnMer'); continue; }
     if (get().pendingRest) { sleepThroughHalt(); continue; }
-    if (get().pendingShoreLeave) { get().fenetreChoisir('relacheATerre', 'accorder', true); continue; } // accoste : relâche accordée par défaut (MDG 15 l.244)
+    if (get().pendingShoreLeave) { get().fenetreChoisir('relacheATerre', 'accorder', true); continue; } // accoste : relâche accordée par défaut (MDG 79 l.164)
     if (!get().travelPlan) break; // sécurité : plus de plan et pas au port → on s'arrête
   }
   return kinds;
@@ -75,7 +75,7 @@ describe('Scénario Voyage maritime — enregistrement & carte', () => {
     expect(scenConstruit.extraScenes?.some((s) => s.id === 'test-mer-arrivee')).toBe(true);
   });
 
-  it('cap EST — vent de dos sur les dominantes d\'ouest (MDG 13 l.252), jamais de face permanent (#408)', () => {
+  it('cap EST — vent de dos sur les dominantes d\'ouest (MDG 63 l.92), jamais de face permanent (#408)', () => {
     const route = scenConstruit.worldMap!.routes.find((r) => r.id === 'route-marienburg')!;
     expect(route.seaHeading).toBe('est');
   });
@@ -88,7 +88,7 @@ describe('Scénario Voyage maritime — durée bornée sur un échantillon de se
    *  « plusieurs jours » attendus. Cap EST (vent de dos dominant) : plafond large pour couvrir la
    *  variance légitime des tempêtes (RAW), mais qui aurait échoué sur l'ancien cap.
    *
-   *  MESURE du 2026-09-27 (#1897 ; MDG 13 l.271, l.293 ; MDG 14 l.242) :
+   *  MESURE du 2026-09-27 (#1897 ; MDG 63 l.108, l.130 ; MDG 76 l.9) :
    *  [2,875 · 1,875 · 1,875 · 1,875 · 10,875 · 3,875 · 1,875 · 13,875 · 2,875 · 1,875 · 1,875 · 1,875
    *   · 1,875 · 1,875 · 2,875], max 13,875 (seed 8), moyenne 3,608 ; équipages décalés (graines
    *  +1 / +2 / +7000) : max 13,875 / 16,875 / 21,875. Le plafond de 42 j n'est donc pas serré : il
@@ -146,7 +146,7 @@ describe('Scénario Voyage maritime — traversée JOUABLE de bout en bout', () 
     expect(get().travelPlan).toBeNull();
     expect(positionDuGroupe(get())?.lieu).toBe('p-marienburg');
     expect(get().gameTime - t0).toBeGreaterThan(24 * 60); // plus d’un jour de mer
-    expect(kinds).toContain('mer-epuisement'); // la Timonière manie la voile chaque jour navigable (MDG 13 l.111)
+    expect(kinds).toContain('mer-epuisement'); // la Timonière manie la voile chaque jour navigable (MDG 61 l.72)
     // Les Tests d’équipage de VOYAGE ont bien été joués (Progression quotidienne, Orientation).
     expect(kinds).toContain('equipage-progression');
     expect(kinds).toContain('equipage-orientation');
@@ -156,11 +156,11 @@ describe('Scénario Voyage maritime — traversée JOUABLE de bout en bout', () 
     expect(arrivees.map((j) => ['lieu' in j ? j.lieu.id : null, 'eaux' in j ? j.eaux : null])).toEqual([['p-marienburg', 'mer']]);
   });
 
-  it('MDG 14 l.238 — la cale part fraîche : aucun lot n’a pourri à l’heure du lancement', () => {
+  it('MDG 76 l.5 — la cale part fraîche : aucun lot n’a pourri à l’heure du lancement', () => {
     expect(get().vessel!.provisions!.every((l) => !lotPerime(l, get().gameTime))).toBe(true);
   });
 
-  it('#1652 — la cale passe aux biscuits de mer : le facteur de Moral est posé avant le premier recalcul hebdomadaire (MDG 14 l.143, l.166)', () => {
+  it('#1652 — la cale passe aux biscuits de mer : le facteur de Moral est posé avant le premier recalcul hebdomadaire (MDG 74 l.13, l.36)', () => {
     const semaine = semaineDuMoral(get().vessel);
     get().partirEnVoyage('route-marienburg', 'mer', { cadence: 'jourParJour' });
     sailToPort();
@@ -175,7 +175,7 @@ describe('Scénario Voyage maritime — traversée JOUABLE de bout en bout', () 
     sailToPort();
     expect(positionDuGroupe(get())?.lieu).toBe('p-marienburg');
 
-    // MDG 13 l.641
+    // MDG 69 l.7
     setVesselHull(get, banc.setState, get().vessel!.wounds!.max - 5, get().vessel!.wounds!.max);
     const goldBefore = partyMoneyTotal(get).gold;
     get().reparerLeNavire();

@@ -180,7 +180,8 @@ export { libelleDeDistance, travelModeLabels } from '../engine/travel';
 export { allureLabel } from '../engine/mountTravel';
 export { clockLabel } from '../engine/duration';
 export { currentSeason } from '../engine/travelStages';
-export { dailyWaterLitres, seaWeatherLabel, type SeaWeather, type WindDirection } from '../engine/seaWeather';
+export { dailyWaterLitres, type WindDirection } from '../engine/navigationAuVent';
+export { AXES_DU_CIEL, degresDeLAxe, libelleDuCiel, type CielDeMer } from '../engine/ciel';
 export { riverForceLabel } from '../engine/riverNavigation';
 export { isEngagedWith } from '../engine/engagement';
 export {
@@ -361,6 +362,7 @@ export { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../engi
 export { bandeDe, campOf, CAMPS_ADVERSES, type Camp, type CampDeLaRencontre, type Equipe } from '../engine/relations';
 export {
   OPTIONAL_RULES,
+  lireSousLeCatalogue,
   memesRegles,
   refusDesSurcharges,
   type OptionalRule,
@@ -838,6 +840,7 @@ export {
   pnjDeSceneEnVue,
   porteurEnVue,
   visionDuMonde,
+  type FormeInapercue,
 } from './visionDuGroupe';
 export { blocDuCamp, blocDuGroupe, blocsDe, campDesigne, campDuGroupe, campsALEntree, campsDuBloc, campsPresents, issueEnVue, pertesEnVue } from './blocs';
 export type { CampDesigne, IssueDUnCamp } from '../engine/journal';
@@ -1210,6 +1213,7 @@ export { designationDeCompetence } from './partyFlow';
 export type { Gain } from './creation/procedure';
 export {
   elaguerLePersiste,
+  sansEntreeIllisible,
   lireLesRetraits,
   cumulerLesRetraits,
   DATASETS_A_ENTREE,
@@ -1330,6 +1334,7 @@ export { nomDIndividu } from './monde/sceneNpc';
 export {
   coeurDeLaPartie,
   entreeDe,
+  libelleDe,
   regleDuPanneau,
   regleOffertePour,
   type Catalogue,

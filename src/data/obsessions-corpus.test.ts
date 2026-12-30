@@ -3,7 +3,7 @@ import { totalDuDe } from '../engine/dice';
 import { facesDuDe } from '../engine/tables';
 import { OBSESSIONS, obsessionsDie } from './obsessions';
 
-describe('Tableau livré des Obsessions (EDOC 12 l.170)', () => {
+describe('Tableau livré des Obsessions (EDOC 084 l.119)', () => {
   it('couvre son dé sans trou ni chevauchement', () => {
     const de = obsessionsDie();
     for (let jet = totalDuDe(de, de.n); jet <= facesDuDe(de); jet++) {

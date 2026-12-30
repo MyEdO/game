@@ -16,6 +16,7 @@ import {
   grouperParEnvironnement,
   lourdsDAbord,
   JEUNE_ESPACE_MO,
+  VARIABLE_PARTIE,
 } from './scripts/test/partition.mjs';
 import { forksRenouveles } from './scripts/test/ouvriers.mjs';
 import { ARMEMENT_DU_SOURCE, envDeRendu } from './scripts/guards/lib/serrureDesProjets.mjs';
@@ -40,6 +41,8 @@ export default defineConfig({
     {
       name: 'registry-gen',
       buildStart() {
+        // Une partie de la suite suit un `npm ci`, qui vient d'écrire ces cibles ; le job `docs` les vérifie. #5041
+        if (process.env[VARIABLE_PARTIE] !== undefined) return;
         const generation = spawnSync(process.execPath, ['scripts/docs/build-all.mjs', ...argumentsDeGenerationCode(true)], {
           cwd: racine,
           env: envDeRendu(),

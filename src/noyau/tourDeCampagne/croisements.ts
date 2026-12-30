@@ -1,5 +1,5 @@
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { tempsSubiPar } from '../meteoDuLieu';
+import { cielSubiPar } from '../meteoDuLieu';
 import type { Get, Set } from '../flowTypes';
 import type { Compagnie, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
@@ -95,7 +95,7 @@ export function campsDe(s: Jeu, presentes: readonly Compagnie[], battent: (a: Co
 /** Les camps qu'une rencontre de bandes met au plus sur un plateau. MyEdO/game#5210 */
 const CAMPS_AU_PLATEAU = 4;
 /** Les camps d'une rencontre des compagnies `presentes` en `ou` (`campsDe`) : ceux d'un plateau quand elle s'y joue (`ReglageDuTour.rencontres`), chaque homme
- *  en fiche (`seBattentEnFiches`) ; deux aux dés de l'escarmouche et devant une enceinte (`enceinteDuLieu`). PUR. ADE II 08 l.120 ; MyEdO/game#5210 */
+ *  en fiche (`seBattentEnFiches`) ; deux aux dés de l'escarmouche et devant une enceinte (`enceinteDuLieu`). PUR. ADE II 29 l.11 ; MyEdO/game#5210 */
 export function campsDeLaRencontre(s: Jeu, ou: OuDeLaRencontre, presentes: readonly Compagnie[], battent: (a: Compagnie, b: Compagnie) => boolean): CampsDuTour | null {
   const devantLEnceinte = 'lieu' in ou && enceinteDuLieu(s, garanti(placeById(s.worldMap!, ou.lieu.lieu), ou.lieu.lieu, 'lieu de la rencontre'));
   const camps = s.reglageDuTour!.rencontres === 'jouees' && !devantLEnceinte ? campsDe(s, presentes, battent, CAMPS_AU_PLATEAU) : null;
@@ -190,7 +190,7 @@ export function seParlent(s: Jeu & Partial<CatalogueDeLaPartie>): (a: Compagnie,
 
 /** La rencontre de ce tour à la place assiégée `p`, où se tiennent les compagnies `presentes` : l'assaut du camp dont une compagnie l'a ordonné (`ASSAILLIR`), sans
  *  les camps rivaux ; sinon, en rase campagne (`RencontreDuTour.rase`), la sortie d'une compagnie enfermée qui l'a ordonnée, ou les secours arrivés ce tour (fait `arrivee`), que la
- *  garde rejoint si son camp vaut les assiégeants (`hommesDeLaPlace`) ; sinon les seuls camps rivaux, qui se disputent la place. PUR. AA 04 l.319-321 ; EER 071 l.13-19 ; MyEdO/game#6316 */
+ *  garde rejoint si son camp vaut les assiégeants (`hommesDeLaPlace`) ; sinon les seuls camps rivaux, qui se disputent la place. PUR. AA 21 l.261-263 ; EER 071 l.13-19 ; MyEdO/game#6316 */
 function rencontreDuSiege(s: Jeu, p: PlaceAssiegee, presentes: readonly Compagnie[], battent: (a: Compagnie, b: Compagnie) => boolean): RencontreDeLieu[] {
   const { ordres } = s.tourDeCampagne!;
   const lieu = { lieu: p.lieu };
@@ -304,7 +304,7 @@ export function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie): void {
       if (fatigue.length) get().ecrireAuJournal(fatigue);
     }
     if (heures <= base + 1e-9 || !entreeOfferteDe('regles', 'temps-de-voyage', catalogue)) continue;
-    const etapes = membres.flatMap((h) => etapeDeMarcheForcee(h, tempsSubiPar(get(), h.id), catalogue) ?? []);
+    const etapes = membres.flatMap((h) => etapeDeMarcheForcee(h, cielSubiPar(get(), h.id), catalogue) ?? []);
     openSequence(get, set, { title: dataLabel(testDeRegle('temps-de-voyage', 'marche-forcee', catalogue).label), purpose: 'test', steps: nightBands(etapes) });
   }
   const tranchesJugees = tranches[tranches.length - 1].rang + 1;
@@ -359,7 +359,7 @@ export function embuscadesDuTour(s: Jeu): { bande: IdDeCompagnie; proie: IdDeCom
 
 /** La minute où le trajet de la compagnie `id` au tour de `s` passe le seuil de sa prochaine Étape (`seuilDEtape`) : la
  *  première où ses km faits le passent (`minuteDuSeuil`) ; aucune sans
- *  Étape à venir avant son arrivée. PUR. EDOC 08 l.9 ; MyEdO/game#7127 */
+ *  Étape à venir avant son arrivée. PUR. EDOC 048 l.9 ; MyEdO/game#7127 */
 function minuteDeLEtapeSuivante(s: Jeu, id: IdDeCompagnie): number[] {
   const tr = s.tourDeCampagne!.trajets[id];
   const trajet = trajetDEtape(s, { compagnie: id });
@@ -385,7 +385,7 @@ export function minuteDuProchainPas(s: Jeu): number {
 
 /** Les Étapes que chaque trajet du tour de `s` à arriver après `gameTime` atteint à sa minute (`partFaite`), à la loi de
  *  `etapesDuJour`, jouées par sa chaîne, tenue ou non (`tenuParUnHumain`). Rend `true` quand la séquence d'une Étape
- *  attend. EDOC 08 l.9 ; Lustria 83 l.9 ; MyEdO/game#7127 ; MyEdO/game#7138 */
+ *  attend. EDOC 048 l.9 ; Lustria 83 l.9 ; MyEdO/game#7127 ; MyEdO/game#7138 */
 export function ouvrirLesEtapesAuPas(get: Get, set: Set): boolean {
   for (const { id } of get().compagnies) {
     const tr = get().tourDeCampagne!.trajets[id];

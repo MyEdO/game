@@ -2,7 +2,7 @@
  * Câblage du noyau — un Talent AJOUTÉ à la carrière (`talentEnCarriere`, `src/engine/talentEffects.ts`) s'achète
  * par le chemin RÉEL d'achat (`banc.getState().acheterLeTalent`, `partyFlow.ts`), la même définition que
  * les rangées de l'écran d'avancement (`buildAdvancementView`, `talentsAjoutesALaCarriere`).
- * EDOC 13 l.524 (Marque de Tzeentch) ; LDB 07 l.103.
+ * EDOC 104 l.133 (Marque de Tzeentch) ; LDB 07 l.103.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -26,7 +26,7 @@ beforeEach(() => {
   banc.getState().ensemencerLeTirage(1);
 });
 
-describe('acheterLeTalent — ajouts de carrière d’un Trait (EDOC 13 l.524)', () => {
+describe('acheterLeTalent — ajouts de carrière d’un Trait (EDOC 104 l.133)', () => {
   it('porteur de la Marque de Tzeentch : la rangée d’avancement s’ACHÈTE — PX débités, Talent acquis', () => {
     const h = soldat({ traits: [...(herosDeScenario(idsDeTest, 'soldat').traits ?? []), ...MARQUE] });
     expect(h.talents.some((t) => t.talentId === 'magie-des-arcanes')).toBe(false);

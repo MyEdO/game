@@ -98,7 +98,7 @@ describe('aides de création', () => {
     if (aide.sorte === 'modele') choisir(racine, 'niveauDAide', String(niveau));
     presser(racine, 'appliquerAide');
   }
-  /** La Caractéristique imprimée `depart`, montée de `mod` ; « – » le reste. LDB 77 l.109 */
+  /** La Caractéristique imprimée `depart`, montée de `mod` ; « – » le reste. LDB 77 l.107 */
   const plus = (depart: number | null | undefined, mod: number) => (typeof depart === 'number' ? depart + mod : depart);
   /** La page sur le profil `arme`. */
   function surLeProfil(): HTMLElement {

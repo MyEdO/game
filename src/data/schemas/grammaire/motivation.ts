@@ -1,11 +1,10 @@
 /**
  * L'ACTE RECONNU (MyEdO/game#7318, MyEdO/game#7680) : ce que fait ou vit un héros et que le jeu reconnaît, à la Motivation
  * qu'il sert (`motivations.json`), au commandement qu'il enfreint ou à la pénitence qu'il accomplit (`gods.json`), et ce que rend l'acte de Motivation (la
- * règle `motivation` de `regles.json`). LDB 05 l.431-443 ; LDB 17 l.79-83 ; LDB 40 l.25-31, l.97
+ * règle `motivation` de `regles.json`). LDB 06 l.115-127 ; LDB 17 l.79-83 ; LDB 40 l.25-31, l.95
  */
 import { z } from 'zod';
 import { DECLENCHEURS_DE_L_ISSUE_D_UN_TEST } from '../../../engine/flowCore';
-import { structureDuDomaine } from './interne/domaine';
 import { champsDuTestVise, controlerLeTestVise, META_DU_TEST_VISE } from './mecanique/tests';
 import { conditionSurLaVue } from './mecanique/conditions';
 import { effectTriggerSchema } from './mecanique/declencheurs';
@@ -33,7 +32,7 @@ const champsDeLActe = {
     sauf: { label: 'Sauf', hint: 'Les objets de ces Groupes que l’acte ne vise pas' },
   }).optional(),
   activites: refs('activity', { min: 1 }).optional(),
-  /** MDG 11 l.72-74 */
+  /** MDG 51 l.71-73 */
   avantLaCaracteristique: charKeySchema.optional(),
   parLieu: z.literal(true).optional(),
   maison: maisonSchema.optional(),
@@ -74,29 +73,28 @@ function controlerLActe(acte: { trigger: string } & { [C in ChampPorte]?: unknow
 export const acteReconnuSchema = nommerChamps(z.strictObject(champsDeLActe).superRefine(controlerLActe), META_DE_L_ACTE);
 
 /** Un commandement que le jeu reconnaît : l'acte qui l'enfreint et les Points de Péché qu'il vaut. LDB 40 l.25-31 */
-export const commandementSchema = structureDuDomaine(nommerChamps(z.strictObject({ ...champsDeLActe, peche: z.number().int().min(1).max(3) }).superRefine(controlerLActe),
-  { ...META_DE_L_ACTE, peche: { label: 'Points de Péché' } }),
-  { raison: 'l’acte qui enfreint le commandement d’un dieu : seuls les dieux en portent', ticket: 7680 });
+export const commandementSchema = nommerChamps(z.strictObject({ ...champsDeLActe, peche: z.number().int().min(1).max(3) }).superRefine(controlerLActe),
+  { ...META_DE_L_ACTE, peche: { label: 'Points de Péché' } });
 
 /** La Détermination que rend un acte où le héros suit sa Motivation, et la période où le même acte ne paie qu'une fois.
  *  LDB 17 l.81-83 */
-export const gainDActeReconnuSchema = structureDuDomaine(nommerChamps(z.strictObject({ determination: z.number().int().min(1), uneFoisPar: periodeDHorlogeSchema }), {
+export const gainDActeReconnuSchema = nommerChamps(z.strictObject({ determination: z.number().int().min(1), uneFoisPar: periodeDHorlogeSchema }), {
   determination: { label: 'Points de Détermination' },
   uneFoisPar: { label: 'Une fois par', hint: 'Le même acte ne paie qu’une fois dans la période' },
-}), { raison: 'ce que rend un acte de Motivation, chiffré par sa seule règle', ticket: 7318 });
+});
 
 /** La période où un même commandement enfreint ne pèse qu'une fois, celle où les pénitences d'un culte n'en valent
  *  qu'une, les pénitences de tout culte, qui s'ajoutent aux siennes, et la période où un Test de Conscience raté ferme le
- *  geste hors combat. LDB 40 l.29, l.50, l.97 ; LDB 41 l.76 */
-export const actesDeFoiSchema = structureDuDomaine(nommerChamps(z.strictObject({ commandement: periodeDHorlogeSchema, penitence: periodeDHorlogeSchema, penitencesDeTousLesCultes: listeCle(acteReconnuSchema, 'id'), gesteFerme: periodeDHorlogeSchema }), {
+ *  geste hors combat. LDB 40 l.29, l.50, l.95 ; LDB 41 l.76 */
+export const actesDeFoiSchema = nommerChamps(z.strictObject({ commandement: periodeDHorlogeSchema, penitence: periodeDHorlogeSchema, penitencesDeTousLesCultes: listeCle(acteReconnuSchema, 'id'), gesteFerme: periodeDHorlogeSchema }), {
   commandement: { label: 'Un commandement enfreint', hint: 'Le même commandement ne pèse qu’une fois dans la période' },
   penitence: { label: 'Une pénitence', hint: 'Les actes de pénitence d’un culte n’en valent qu’une dans la période' },
   penitencesDeTousLesCultes: { label: 'Pénitences de tous les cultes', hint: 'Les actes de pénitence que tout dieu reconnaît, en plus des siens' },
   gesteFerme: { label: 'Un geste fermé', hint: 'Hors combat, un Test de Conscience raté ferme le geste pour la période' },
-}), { raison: 'la cadence et les pénitences communes des cultes, dites par leur seule règle', ticket: 7680 });
+});
 
 /** Ce que le joueur peut prendre de plus à un acte d'une Motivation ruineuse, et ce qu'il paie. GMB 30 l.129-131 */
-export const echangeDActeRuineuxSchema = structureDuDomaine(nommerChamps(z.strictObject({ determination: z.number().int().min(1), corruption: z.number().int().min(1) }), {
+export const echangeDActeRuineuxSchema = nommerChamps(z.strictObject({ determination: z.number().int().min(1), corruption: z.number().int().min(1) }), {
   determination: { label: 'Points de Détermination' },
   corruption: { label: 'Points de Corruption' },
-}), { raison: 'l’échange d’un acte de Motivation ruineuse, chiffré par la seule règle de la Motivation', ticket: 7495 });
+});

@@ -35,7 +35,7 @@ describe('16-voyage — Scenes produites par buildScene', () => {
   it('village : 14×9, pluie, auberge, départ (3,4), aubergiste + dialogue', () => {
     const v = byId('test-voyage-village');
     expect(v.dimensions).toEqual({ w: 14, h: 9 });
-    expect(v.weather).toEqual({ id: 'pluie' });
+    expect(v.meteo).toEqual({ temps: { id: 'pluie' } });
     expect(v.rest).toEqual({ auberge: true });
     expect(v.entities.find((e) => e.kind === 'heroStart')?.pos).toEqual({ x: 3, y: 4 });
     expect(v.entities.find((e) => e.id === 'aubergiste')?.dialogueId).toEqual({ id: 'dlg-auberge' });
@@ -75,7 +75,7 @@ describe('16-voyage — intégration Voyage par Étapes', () => {
     // Les jets d'Étape du jour sont une cascade influençable (`travelDay`) : la drainer pour que les
     // lignes de postes/Exposition arrivent au journal (comme la halte de nuit du fluvial).
     const joues = draineCascade(banc.getState);
-    // Le premier jour ouvre ses Étapes (EDOC 08 l.9) : chacune tire sa Météo (l.50), puis joue ses postes (l.131).
+    // Le premier jour ouvre ses Étapes (EDOC 048 l.9) : chacune tire sa Météo (EDOC 052 l.5), puis joue ses postes (EDOC 053 l.5).
     const ouvertes = banc.getState().travelPlan?.etapesOuvertes ?? 0;
     expect(ouvertes, 'prémisse : le premier jour ouvre une Étape au moins').toBeGreaterThan(0);
     const j = banc.getState().journal;

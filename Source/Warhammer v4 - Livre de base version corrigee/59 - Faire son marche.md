@@ -24,9 +24,9 @@ Une fois que vous connaissez la Disponibilité d'un objet, consultez le tableau 
 
 |          | Village       | Ville        | Cité          |
 |----------|---------------|--------------|---------------|
-| Commune  | En Stock<br>! | En Stock !   | En Stock<br>! |
-| Limitée  | 30<br>%       | 60<br>%      | 90<br>%       |
-| Rare     | 15<br>%       | 30<br>%      | 45<br>%       |
+| Commune  | En Stock !    | En Stock !   | En Stock !    |
+| Limitée  | 30 %          | 60 %         | 90 %          |
+| Rare     | 15 %          | 30 %         | 45 %          |
 | Exotique | Pas en Stock  | Pas en Stock | Pas en Stock  |
 
 Si vous échouez à un Test de Disponibilité pour des objets Limités ou Rares, vous pouvez soit effectuer un nouveau Test quand vous arrivez dans une nouvelle agglomération, ou vous pouvez réessayer la semaine suivante si elle est de la taille d'une Ville ou plus grande.

@@ -62,7 +62,7 @@ export const OPS_DES_ETATS = {
     appliquer({ ...o, amount: n });
   },
   topUpAdvantage: (o, { target, ctx, cat, sujets, emettre }) => {
-    // MDG 16 l.11 ; en Avantage de groupe, MDG 16 l.13
+    // MDG 82 l.11 ; en Avantage de groupe, MDG 82 l.13
     const want = typeof o.amount === 'string' ? 0 : Math.max(0, formuleDuCtx(o.amount, sujets, ctx));
     const avant = elanDe(target);
     if (groupAdvantage(cat)) gagnerParLeContexte(target, want, ctx, cat);
@@ -78,7 +78,7 @@ export const OPS_DES_ETATS = {
       return;
     }
     if (o.grapple && !peutEtreEmpoigne(target)) return; // #1595 c.6230022636
-    // Une attaque sans Localisation touche au Corps, comme ses Dégâts (`wounds`). ADE II 04 l.366
+    // Une attaque sans Localisation touche au Corps, comme ses Dégâts (`wounds`). ADE II 21 l.364
     const lieu = ctx.location ?? (ctx.attackKind != null || ctx.sourceSpellId != null ? 'corps' : undefined);
     const type = entreeDe('etats', id, cat)?.typeDeDegats?.id;
     if (lieu && type && typeAttenueA(target, lieu, [type], cat)) {
@@ -98,13 +98,13 @@ export const OPS_DES_ETATS = {
     if (reserve && !subiDeMagie()) { sortie.push(entreeSansObjet(target, { op: 'condition', etat: id, magieSeule: true })); return; }
     const epargne = exceptionDeLEtat(target, id, cat);
     const v = formuleDuCtx(o.value ?? 1, sujets, ctx) + slBonus(ctx, o.valueParDR);
-    if (v <= 0) return; // LDB 48 l.363
+    if (v <= 0) return; // LDB 48 l.361
     if (!o.perRound && isVehicle(target) && entreeDe('etats', id, cat)?.surUneCoque) {
       absorber(ctx.onCoqueEnFlammes?.(target, v, ctx) ?? []);
       return;
     }
     if (o.carried) {
-      // État PORTÉ (#1695, LDB 48 l.495, LDB 16 l.117) : UN effet porteur par op — deux lancers du même
+      // État PORTÉ (#1695, LDB 48 l.493, LDB 16 l.117) : UN effet porteur par op — deux lancers du même
       // sort font deux effets, donc deux pions (LDB 16 l.11). L'effet porteur dure ce que l'op déclare,
       // à défaut ce que le contexte déclare. L'op passive porte la valeur RÉSOLUE ; le pion, sa durée
       // et son retrait sont l'affaire de la réconciliation (`syncDerivedConditions`, fin d'`applyOps`)
@@ -130,7 +130,7 @@ export const OPS_DES_ETATS = {
     const poseDeLOp: PoseDEtat = {
       ...((reserve || blesseParMagie()) && { magique: true as const }), ...(epargne && subiDeMagie() && domaineDeLaSource(sourceDuCtx(ctx), cat) !== epargne.domain.id && { blesse: true as const }), pionDistinct: o.pionDistinct, deverrouillerSeulement: o.deverrouillerSeulement, critiqueId: ctx.critiqueId, regenerable: ctx.regenerable,
       escapeStrength: escape, escapeThreshold: threshold, entangleOnFail: o.entangleOnFail, struggleDamage, difficulty: o.difficulty, emplacement: o.emplacement?.id,
-      // LDB 62 l.258 ; CRB 086 l.238
+      // LDB 62 l.256 ; CRB 086 l.238
       armeQuiEntrave: ctx.weapon && escape != null && ['qualite', 'objet'].includes(sourceDuCtx(ctx)?.kind ?? '') ? ctx.weapon.uid : undefined,
       causeDInconscience: ctx.origineDuCoup ?? (sourceDuCtx(ctx)?.kind === 'sort' ? 'sort' : undefined),
       lockedUntil: o.lockedUntil, unlockBy: o.unlockBy,
@@ -145,19 +145,19 @@ export const OPS_DES_ETATS = {
       emettre(target, { genre: 'etat', ...sur(target), id, valeur: 0, duree: { parRound: v } });
     } else if (clockMin != null) {
       // État à durée d'HORLOGE (Belladone/Fleur de lune : sommeil « 1d10+4/5 heures ») — échéance
-      // résolue MAINTENANT depuis ctx.now, purgée par purgeClockEffects (patron castPenalty.minutes).
-      absorber(poserLEtat(target, id, v, cat, { auteur, source: sourceDuLot(ctx), pose: poseDeLOp, duree: { depuis: ctx.now ?? 0, minutes: clockMin } }));
+      // résolue depuis `ctx.now`, à défaut depuis la prochaine avance d'horloge (`daterLesDurees`), purgée par purgeClockEffects (patron castPenalty.minutes).
+      absorber(poserLEtat(target, id, v, cat, { auteur, source: sourceDuLot(ctx), pose: poseDeLOp, duree: { depuis: ctx.now, minutes: clockMin } }));
     } else if (rounds != null) {
       absorber(poserLEtat(target, id, v, cat, { auteur, source: sourceDuLot(ctx), pose: poseDeLOp, duree: { roundsLeft: rounds } }));
     } else {
       absorber(poserLEtat(target, id, v, cat, { auteur, source: sourceDuLot(ctx), pose: poseDeLOp, duree: o.finDeRencontre ? { finDeRencontre: true } : undefined }));
     }
-    // Empoignade (LDB 14 l.159) : le flag `grapple` pose la relation symétrique entre l'attaquant
+    // Empoignade (LDB 14 l.157) : le flag `grapple` pose la relation symétrique entre l'attaquant
     // (`ctx.caster`) et la cible — UNE seule fois (les ré-applications perRound ne portent pas le flag).
     if (o.grapple && ctx.caster && ctx.caster.id !== target.id) empoigner(ctx.caster, target, ctx.attackKind);
   },
   removeCondition: (o, { target, ctx, cat, sujets, absorber, imbrique, applyOps }) => {
-    if (o.grapple) { // LDB 14 l.161
+    if (o.grapple) { // LDB 14 l.159
       const autre = garanti(ctx.caster, o.op, 'autre partie de la prise');
       clearGrapple(target, autre);
       for (const x of [target, autre]) if (!x.grapplingWith?.length) absorber(retirerLEtat(x, garanti(o.id, o.op, 'État de la prise').id, 'tous', cat, sourceDuLot(ctx)));
@@ -174,7 +174,7 @@ export const OPS_DES_ETATS = {
     const v = o.all ? 'tous' : formuleDuCtx(o.value ?? 1, sujets, ctx) + slBonus(ctx, o.valueParDR);
     if (v !== 'tous' && v <= 0) return;
     const portes = pionsPortes(target, id);
-    absorber(retirerLEtat(target, id, v, cat, sourceDuLot(ctx), o.verrouCompris ? 'verrouCompris' : 'natifs', ctx));
+    absorber(retirerLEtat(target, id, v, cat, sourceDuLot(ctx), o.verrouCompris ? 'verrouCompris' : 'natifs'));
     const retires = portes - pionsPortes(target, id);
     if (o.devient && retires > 0) absorber(applyOps(target, [{ op: 'condition', id: o.devient, value: retires }], imbrique()));
   },
@@ -199,7 +199,7 @@ export const OPS_DES_ETATS = {
     target.activeEffects.push({
       label: nomDeSource(ctx), bonus: 0,
       duration: duree,
-      // `count` (Les dames de L'Anguille, MDG 09 l.244 : « peut ignorer UN État ») → n'ignore que
+      // `count` (Les dames de L'Anguille, MDG 41 l.93 : « peut ignorer UN État ») → n'ignore que
       // les N pires États ; absent = TOUTES les pénalités d'État (Endurance de l'anachorète, LDB 42).
       ...(o.etats || o.pensees ? { passive: [o] } : o.count != null ? { ignoreStatesCount: o.count } : { ignoreStatePenalties: true, ...(o.toutEffet ? { sansEffetDEtat: true } : {}) }),
     });
@@ -238,7 +238,7 @@ export const OPS_DES_ETATS = {
     });
     appliquer(o, duree);
   },
-  // LDB 50 l.81 ; VDM 04 l.349
+  // LDB 50 l.81 ; VDM 27 l.98
   actionSupplementaire: (o, { target, ctx, appliquer }) => {
     if (o.immediate && !o.avantDeMourir && ctx.round === undefined) return;
     const duree = o.round === undefined && !o.avantDeMourir ? jusquALaFinDuTourDe(target.id) : durationFromCtx(ctx);
@@ -252,13 +252,13 @@ export const OPS_DES_ETATS = {
     target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, retraitParDetermination: o.etat.id });
     appliquer(o, duree);
   },
-  // ZI 13 l.904
+  // ZI 49 l.43
   sansVoix: (o, { target, ctx, cat, sujets, source, sortie, appliquer }) => {
     const duree = durationFromOp(o, ctx, sujets);
     applyActiveEffect(target, { label: nomDeSource(ctx), bonus: 0, duration: duree, sansVoix: true, ...(source ? { source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}) }, sortie, cat);
     appliquer(sansDuree(o), duree);
   },
-  // ZI 13 l.629, l.971
+  // ZI 47 l.193, ZI 49 l.109
   etatRetenu: (o, { target, ctx, sujets, source, appliquer }) => {
     const duree = durationFromOp(o, ctx, sujets);
     (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, etatRetenu: o.etat.id, ...(source ? { source } : {}) });
@@ -301,7 +301,7 @@ export const OPS_DES_ETATS = {
   },
   mouvementOuAction: (o, { target, ctx, appliquer }) => {
     const duree = durationFromCtx(ctx);
-    (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, mouvementOuAction: true }); // LDB 09 l.481 ; CRB 028 l.222
+    (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, mouvementOuAction: true }); // LDB 09 l.479 ; CRB 028 l.222
     appliquer(o, duree);
   },
 } satisfies Partial<JoueursDOps>;

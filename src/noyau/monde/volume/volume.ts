@@ -408,7 +408,7 @@ export interface PoseDeDecor {
   cap: Dir4;
   /** les degrés horaires dont il tourne au-delà de `cap` (`SceneEntity.biaisDeg`), absent d'un décor droit (`OrnementDuBati.biaisDeg` pour un ornement du bâti). */
   biaisDeg?: number;
-  /** combien de fois la taille de sa recette il prend (`SceneEntity.echelle`), absent à sa taille. VDM 06 l.347 */
+  /** combien de fois la taille de sa recette il prend (`SceneEntity.echelle`), absent à sa taille. VDM 39 l.106 */
   echelle?: number;
   /**
    * la hauteur de son pied, en mètres : `piedDuDecor` pour une entité `prop`, `heightAt` de sa case pour le terrain,

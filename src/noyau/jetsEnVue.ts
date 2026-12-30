@@ -153,7 +153,7 @@ import { attaqueDeLEtape } from './etapeDAttaque';
 
 export interface DeDuTest {
   d100: number;
-  /** Le dé écarté d'un Test jeté deux fois (`CibleMesuree.deEcarte`). VDM 07 l.422 */
+  /** Le dé écarté d'un Test jeté deux fois (`CibleMesuree.deEcarte`). VDM 45 l.187 */
   ecarte?: number;
   dr: number | null;
   reussi: boolean;
@@ -164,7 +164,7 @@ export interface DeDuTest {
   /** Réussi sans que le dé compte (`TestResult.sansDe`). */
   sansDe?: true;
   /** Le jet est critique : une Incantation Critique (`incantationCritique`) ou une Focalisation critique
-   *  (`TablesDuJeu.critiques`). LDB 46 l.26-32, l.136 */
+   *  (`TablesDuJeu.critiques`). LDB 46 l.26-32, l.139 */
   critique?: true;
 }
 
@@ -297,9 +297,9 @@ export interface DetailDObjet {
   magie?: true;
   /** `evaluee` : l'estimation en sous de cuivre, absente pour un objet sans prix de catalogue. LDB 59 l.41 */
   estimation?: { min: number; max: number };
-  /** `meprise` : les Particularités soupçonnées à tort. ADE II 04 l.51-52 */
+  /** `meprise` : les Particularités soupçonnées à tort. ADE II 21 l.51-52 */
   soupcons?: readonly { id: string }[];
-  /** `identifiee`, `reconnues`, `magique` : les Qualités découvertes. ADE II 04 l.47-52 ; LDB 10 l.336 */
+  /** `identifiee`, `reconnues`, `magique` : les Qualités découvertes. ADE II 21 l.47-52 ; LDB 10 l.334 */
   apprises?: QualitesApprises;
   /** `evaluee` : l'objet reste non identifié. LDB 59 l.41 */
   inconnu?: true;
@@ -319,10 +319,10 @@ export type DetailDEffet =
     arme?: ObjetTenu;
     /** Le lieu que l'op vise : son id et son nom à la naissance du fait (le port d'une commission). */
     lieu?: Designe;
-    /** L'individu envers qui le Trait psychologique accordé est tenu. ADE II 09 l.9, l.15 ; VDM 10 l.326 */
+    /** L'individu envers qui le Trait psychologique accordé est tenu. ADE II 31 l.5, ADE II 32 l.5 ; VDM 63 l.78 */
     envers?: Designe;
   }
-  /** Un effet actif qui prend fin (valeur −1) ou est prolongé (valeur 0, `duree`). LDB 47 l.311 */
+  /** Un effet actif qui prend fin (valeur −1) ou est prolongé (valeur 0, `duree`). LDB 47 l.309 */
   | {
     /** L'effet, nommé comme sa pastille : son libellé et l'entité qui l'a posé. */
     effetActif: SourceDuFait;
@@ -386,14 +386,14 @@ export interface DetailDePrivation {
   besoin: 'faim' | 'soif' | 'froid' | 'chaleur' | 'air';
   /** Une aggravation, dont la conséquence de genre `blessures` qui la suit dit les Blessures retirées. */
   aggrave?: true;
-  /** Le souffle qui reste, en secondes. LDB 18 l.346 */
+  /** Le souffle qui reste, en secondes. LDB 18 l.344 */
   souffle?: number;
-  /** Les Rounds avant la mort par suffocation. LDB 18 l.346 */
+  /** Les Rounds avant la mort par suffocation. LDB 18 l.344 */
   roundsAvantMort?: number;
 }
 
 /**
- * Le détail d'une conséquence de genre `sequelle`. LDB 18 l.192-285
+ * Le détail d'une conséquence de genre `sequelle`. LDB 18 l.190-283
  */
 export interface DetailDeSequelle {
   /** Les fiches de Traumatisme posées, guéries ou en convalescence, dans leur ordre, et leurs unités ; `marque` : le libellé
@@ -405,28 +405,28 @@ export interface DetailDeSequelle {
   forme?: BodyShape;
   /** L'escalade qui la pose : `nombre` unités de la fiche `de` atteintes. */
   cumul?: { nombre: number; de: string };
-  /** L'étape de sa convalescence, `jours` ôtés et `reste` à courir. LDB 18 l.204, l.222, l.231 */
+  /** L'étape de sa convalescence, `jours` ôtés et `reste` à courir. LDB 18 l.202, l.220, l.229 */
   convalescence?: { etape: EtapeDeConvalescence['etape']; jours?: number; reste?: number; crb?: true };
 }
 
 /**
- * Le détail d'une conséquence de genre `maladie` ou `dureeDeMaladie`. LDB 20 l.10-14 ; EDOC 08 l.122
+ * Le détail d'une conséquence de genre `maladie` ou `dureeDeMaladie`. LDB 20 l.10-14 ; EDOC 052 l.75
  */
 export interface DetailDeMaladie {
   /** L'id de la maladie (`maladies.json`). */
   id: string;
   /** Genre `maladie` : ce qui lui arrive, `contractee`, `declaree`, `gangrene`, `guerie`, `aggravee` ou `muee`. LDB 20 l.10-14 */
   issue?: IssueDeMaladie['issue'];
-  /** Les échecs cumulés d'une Gangrène. LDB 20 l.176 */
+  /** Les échecs cumulés d'une Gangrène. LDB 20 l.170 */
   echecs?: number;
-  /** La Localisation perdue à la Gangrène. LDB 20 l.176 */
+  /** La Localisation perdue à la Gangrène. LDB 20 l.170 */
   perdue?: true;
-  /** L'id de la maladie qui la remplace, aggravée ou muée (`maladies.json`). LDB 20 l.200 ; EDOC 08 l.122 */
+  /** L'id de la maladie qui la remplace, aggravée ou muée (`maladies.json`). LDB 20 l.194 ; EDOC 052 l.75 */
   vers?: string;
 }
 
 /**
- * Le détail d'une conséquence de genre `mutation`. LDB 19 l.76 ; EDOC 13 l.276
+ * Le détail d'une conséquence de genre `mutation`. LDB 19 l.76 ; EDOC 103 l.15
  */
 export interface DetailDeMutation {
   /** L'id de la mutation (`mutations.json`). */
@@ -436,7 +436,7 @@ export interface DetailDeMutation {
 }
 
 /**
- * Le détail d'une conséquence de genre `monture`. LDB 14 l.179 ; AA 09 l.124
+ * Le détail d'une conséquence de genre `monture`. LDB 14 l.177 ; AA 69 l.19
  */
 export interface DetailDeMonture {
   /** La monture : son id de combattant et son nom à la naissance du fait. */
@@ -445,7 +445,7 @@ export interface DetailDeMonture {
 
 /**
  * Le détail d'une conséquence de genre `ivresse` : un Test de Résistance à l'alcool raté (`total`), la rangée du Tableau
- * d'Ivresse tirée (`ivre`), ou le délai du dessoûlage (`duree`). LDB 09 l.475, l.485 ; CRB 028 l.212
+ * d'Ivresse tirée (`ivre`), ou le délai du dessoûlage (`duree`). LDB 09 l.473, l.483 ; CRB 028 l.212
  */
 export interface DetailDIvresse {
   /** Les Tests de Résistance à l'alcool ratés après le fait. */
@@ -475,7 +475,7 @@ export interface DetailDePresence {
 }
 
 /**
- * Le détail d'une conséquence de genre `jauge`. MDG 14 l.141-143 ; MDG 15 l.83-124 ; MDG 13 l.148
+ * Le détail d'une conséquence de genre `jauge`. MDG 74 l.11-13 ; MDG 79 l.5-46 ; MDG 62 l.38
  */
 export interface DetailDeJauge {
   /** Le score du navire : une jauge du catalogue, id et libellé, ou `salissures`, `sabotage`. */
@@ -489,7 +489,7 @@ export interface DetailDeJauge {
 }
 
 /**
- * Le détail d'une conséquence de genre `chargement`. MDG 14 l.242 ; MDG 15 l.33-36, l.249 ; #327
+ * Le détail d'une conséquence de genre `chargement`. MDG 76 l.9 ; MDG 78 l.33-36, MDG 79 l.169 ; #327
  */
 export interface DetailDeChargement {
   /** Le contenu qui varie : `eauDouce` (litres) ou `cargaison` (Enc). */
@@ -503,7 +503,7 @@ export interface DetailDeChargement {
 }
 
 /**
- * Le détail d'une conséquence de genre `amelioration`. MDG 12 l.199
+ * Le détail d'une conséquence de genre `amelioration`. MDG 56 l.5
  */
 export interface DetailDAmelioration {
   /** L'Amélioration installée : son id (`navalTraits`) et son libellé à la naissance du fait. */
@@ -511,7 +511,7 @@ export interface DetailDAmelioration {
 }
 
 /**
- * Le détail d'une conséquence de genre `designation`. LDB 09 l.34-44 ; LDB 46 l.113 ; VDM 10 l.326
+ * Le détail d'une conséquence de genre `designation`. LDB 09 l.34-44 ; LDB 46 l.116 ; VDM 63 l.78
  */
 export interface DetailDeDesignation {
   /** Ce que la cible désigne : l'option d'un emplacement de carrière (`creneau`, sa Compétence ou son Talent), le Sort
@@ -531,7 +531,7 @@ export interface DetailDAcquis {
 }
 
 /**
- * Le détail d'une conséquence de genre `equipage`. MDG 12 l.21 ; MDG 14 l.293-302
+ * Le détail d'une conséquence de genre `equipage`. MDG 54 l.21 ; MDG 77 l.11-20
  */
 export interface DetailDEquipage {
   /** Pourquoi l'effectif varie : `perte`, `mort`, `desertion`, `tribut`, `recrue`, `recueilli`, `engage`, `congedie` ou
@@ -548,7 +548,7 @@ export interface DetailDEquipage {
 }
 
 /**
- * Le détail d'une conséquence de genre `chute`. LDB 15 l.80 ; MDG 13 l.682
+ * Le détail d'une conséquence de genre `chute`. LDB 15 l.80 ; MDG 70 l.33
  */
 export interface DetailDeChute {
   /** La table de hauteur de chute d'où vient la hauteur (`tables-de-coque.json › tablesDeChute`), absente pour une hauteur
@@ -589,7 +589,7 @@ export type DetailDeConsequence =
   | DetailDObjet
   /** Genre `standing`. */
   | DetailDeStanding
-  /** Genre `niveauDeCarriere`. LDB 23 l.33, l.141 ; CRB 048 l.19-25 */
+  /** Genre `niveauDeCarriere`. LDB 23 l.33, l.139 ; CRB 048 l.19-25 */
   | {
     /** Le Niveau de carrière d'arrivée. */
     niveau: number;
@@ -602,7 +602,7 @@ export type DetailDeConsequence =
   | DetailDeGages
   /** Genre `logement`. */
   | DetailDeLogement
-  /** Genre `ouvrage`. CRB 048 l.163-169 ; LDB 23 l.76 */
+  /** Genre `ouvrage`. CRB 048 l.163-169 ; LDB 23 l.74 */
   | {
     /** L'objet que l'ouvrage produit ; absent, l'Activité du travail qu'il mène. */
     ouvrage?: { id: string };
@@ -617,7 +617,7 @@ export type DetailDeConsequence =
     /** La Compétence Métier de l'ouvrage installé. */
     metier?: RefDesignee;
   }
-  /** Genre `depot`. LDB 23 l.164-172 ; CRB 048 l.59, l.64 ; ACE 12 l.45-65 */
+  /** Genre `depot`. LDB 23 l.162-170 ; CRB 048 l.59, l.64 ; ACE 93 l.45-65 */
   | {
     /** Le genre du dépôt : `investir`, `planque` ou `mecenat`. */
     depot: GenreDeDepot;
@@ -753,7 +753,7 @@ const LIBELLES_DU_SOIN: Record<TestDeSoin, (cat: Catalogue) => PlayerText> = {
 /** Le libellé de ligne du Test d'un soin. */
 export const libelleDeTest = (test: TestDeSoin, cat: Catalogue = catalogueDuProcessus()): PlayerText => LIBELLES_DU_SOIN[test](cat);
 
-/** CRB 042 l.57 ; MSRC 04 l.23 */
+/** CRB 042 l.57 ; MSRC 07 l.11 */
 export const libelleDuSoin = (test: TestDeSoin, cat: Catalogue, mode?: HealMode): PlayerText =>
   (soinSansTest(test, cat, null, mode) ? t(mode === 'remede' ? 'heal.remedeSansTest' : 'heal.bandageSeul') : libelleDeTest(test, cat));
 
@@ -1051,7 +1051,7 @@ function jetPropre(r: CascadeRoll | null, oppose: boolean, forcee: boolean | und
 }
 
 /** L'étape `step` telle qu'elle s'annonce avant son dé : sans les Vents Tourbillonnants que son porteur n'a pas perçus.
- *  LDB 46 l.181 */
+ *  LDB 46 l.184 */
 function etapeAnnoncee(s: Jeu, step: CascadeStep, cat: Catalogue): CascadeStep {
   const vents = step.mods?.find((m) => m.ref?.category === 'ventsTourbillonnants');
   const lanceur = porteurParId(s, step.actorId ?? '');
@@ -1090,7 +1090,7 @@ function lireLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, 
 }
 
 /** Le jet que joue l'étape d'incantation `step`, annoncé puis tombé, son dé masqué tant qu'un Contre-sort peut lui répondre ; un
- *  Projectile sans Test n'a que sa Localisation à tirer. LDB 46 l.156 ; ADE II 04 l.465 */
+ *  Projectile sans Test n'a que sa Localisation à tirer. LDB 46 l.159 ; ADE II 21 l.463 */
 function lireLIncantation(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cat: Catalogue): JetLuEnVue | null {
   const pc = garanti(incantationDeLEtape(step), step.id, 'incantation de l’étape');
   const r = pc.result;

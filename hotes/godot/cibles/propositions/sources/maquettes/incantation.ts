@@ -1,7 +1,7 @@
 /**
  * L'incantation (#4411) : la Fléchette d'Ilyanwe tombée, puis sa Surincantation, un pas alloué sur deux
  * (LDB 47 l.15-17), puis l'Incantation Critique et son effet à choisir (LDB 46 l.26-32), l'Incantation Imparfaite Mineure
- * qu'elle impose, à tirer puis tirée (LDB 46 l.28, l.36-55), sur la cour (`../../combat-suite.md`, sections
+ * qu'elle impose, à tirer puis tirée (LDB 46 l.28, l.38-57), sur la cour (`../../combat-suite.md`, sections
  * `surincantation` à `incantation-imparfaite`).
  */
 import {

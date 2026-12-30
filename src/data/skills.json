@@ -8,51 +8,111 @@
     "specs": [
       {
         "id": "calligraphie",
-        "label": "Calligraphie"
+        "label": "Calligraphie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 90,
+          "note": "LDB 08 l.2354"
+        }
       },
       {
         "id": "cartographie",
-        "label": "Cartographie"
+        "label": "Cartographie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 118,
+          "note": "LDB 09 l.72"
+        }
       },
       {
         "id": "ecriture",
-        "label": "Écriture"
+        "label": "Écriture",
+        "source": {
+          "book": "livre-de-base",
+          "page": 53,
+          "note": "LDB 08 l.177"
+        }
       },
       {
         "id": "gravure",
-        "label": "Gravure"
+        "label": "Gravure",
+        "source": {
+          "book": "livre-de-base",
+          "page": 118,
+          "note": "LDB 09 l.72"
+        }
       },
       {
         "id": "icones",
-        "label": "Icones"
+        "label": "Icones",
+        "source": {
+          "book": "livre-de-base",
+          "page": 80,
+          "note": "LDB 08 l.1750"
+        }
       },
       {
         "id": "mosaique",
-        "label": "Mosaïque"
+        "label": "Mosaïque",
+        "source": {
+          "book": "livre-de-base",
+          "page": 118,
+          "note": "LDB 09 l.72"
+        }
       },
       {
         "id": "peinture",
-        "label": "Peinture"
+        "label": "Peinture",
+        "source": {
+          "book": "livre-de-base",
+          "page": 118,
+          "note": "LDB 09 l.72"
+        }
       },
       {
         "id": "sculpture",
-        "label": "Sculpture"
+        "label": "Sculpture",
+        "source": {
+          "book": "livre-de-base",
+          "page": 118,
+          "note": "LDB 09 l.72"
+        }
       },
       {
         "id": "tatouage",
-        "label": "Tatouage"
+        "label": "Tatouage",
+        "source": {
+          "book": "livre-de-base",
+          "page": 118,
+          "note": "LDB 09 l.72"
+        }
       },
       {
         "id": "tissage",
-        "label": "Tissage"
+        "label": "Tissage",
+        "source": {
+          "book": "livre-de-base",
+          "page": 118,
+          "note": "LDB 09 l.72"
+        }
       },
       {
         "id": "boucherie",
-        "label": "Boucherie"
+        "label": "Boucherie",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 37,
+          "note": "ADE II 16 l.25"
+        }
       },
       {
         "id": "redaction",
-        "label": "Rédaction"
+        "label": "Rédaction",
+        "source": {
+          "book": "guide-frenchy",
+          "page": 59
+        },
+        "pool": false
       },
       {
         "id": "dessin",
@@ -60,7 +120,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre-compagnon",
           "page": 34,
-          "note": "EDOC 08 l.161"
+          "note": "EDOC 053 l.35"
         }
       },
       {
@@ -227,51 +287,111 @@
     "specs": [
       {
         "id": "blaireau",
-        "label": "Blaireau"
+        "label": "Blaireau",
+        "source": {
+          "book": "archives-de-l-empire-1",
+          "page": 88,
+          "note": "ADE I 40 l.42"
+        }
       },
       {
         "id": "cheval",
-        "label": "Cheval"
+        "label": "Cheval",
+        "source": {
+          "book": "livre-de-base",
+          "page": 120,
+          "note": "LDB 09 l.118"
+        }
       },
       {
         "id": "grand-loup",
-        "label": "Grand Loup"
+        "label": "Grand Loup",
+        "source": {
+          "book": "livre-de-base",
+          "page": 120,
+          "note": "LDB 09 l.118"
+        }
       },
       {
         "id": "griffon",
-        "label": "Griffon"
+        "label": "Griffon",
+        "source": {
+          "book": "livre-de-base",
+          "page": 120,
+          "note": "LDB 09 l.118"
+        }
       },
       {
         "id": "demigriffon",
-        "label": "Demigriffon"
+        "label": "Demigriffon",
+        "source": {
+          "book": "livre-de-base",
+          "page": 120,
+          "note": "LDB 09 l.118"
+        }
       },
       {
         "id": "pegase",
-        "label": "Pégase"
+        "label": "Pégase",
+        "source": {
+          "book": "livre-de-base",
+          "page": 120,
+          "note": "LDB 09 l.118"
+        }
       },
       {
         "id": "rhinox",
-        "label": "Rhinox"
+        "label": "Rhinox",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 34,
+          "note": "ADE II 13 l.132"
+        }
       },
       {
         "id": "squig",
-        "label": "Squig"
+        "label": "Squig",
+        "source": {
+          "book": "zoo-imperial",
+          "page": 28,
+          "note": "ZI 13 l.43"
+        },
+        "pool": false
       },
       {
         "id": "loup",
-        "label": "Loup"
+        "label": "Loup",
+        "source": {
+          "book": "guide-frenchy",
+          "page": 431
+        },
+        "pool": false
       },
       {
         "id": "sanglier",
-        "label": "Sanglier"
+        "label": "Sanglier",
+        "source": {
+          "book": "guide-frenchy",
+          "page": 461
+        }
       },
       {
         "id": "rat-ogre",
-        "label": "Rat-Ogre"
+        "label": "Rat-Ogre",
+        "source": {
+          "book": "guide-frenchy",
+          "page": 415
+        },
+        "pool": false
       },
       {
         "id": "rats",
-        "label": "Rats"
+        "label": "Rats",
+        "source": {
+          "book": "guide-frenchy",
+          "page": 398
+        },
+        "pool": false
       },
       {
         "id": "carnosaure",
@@ -390,7 +510,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 120,
-      "note": "LDB 09 l.136-154 ; EDOC 07 l.314"
+      "note": "LDB 09 l.136-154 ; EDOC 047 l.5"
     },
     "combatSubstitute": {
       "role": "defense",
@@ -473,15 +593,30 @@
       {
         "id": "rurale",
         "label": "Rurale",
+        "source": {
+          "book": "livre-de-base",
+          "page": 121,
+          "note": "LDB 09 l.184"
+        },
         "horsDesMurs": true
       },
       {
         "id": "souterrains",
-        "label": "Souterrains"
+        "label": "Souterrains",
+        "source": {
+          "book": "livre-de-base",
+          "page": 121,
+          "note": "LDB 09 l.184"
+        }
       },
       {
         "id": "urbaine",
-        "label": "Urbaine"
+        "label": "Urbaine",
+        "source": {
+          "book": "livre-de-base",
+          "page": 121,
+          "note": "LDB 09 l.184"
+        }
       }
     ],
     "descRef": {
@@ -512,43 +647,93 @@
     "specs": [
       {
         "id": "chant",
-        "label": "Chant"
+        "label": "Chant",
+        "source": {
+          "book": "livre-de-base",
+          "page": 121,
+          "note": "LDB 09 l.198"
+        }
       },
       {
         "id": "comedie",
-        "label": "Comédie"
+        "label": "Comédie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 121,
+          "note": "LDB 09 l.198"
+        }
       },
       {
         "id": "conference",
-        "label": "Conférence"
+        "label": "Conférence",
+        "source": {
+          "book": "livre-de-base",
+          "page": 86,
+          "note": "LDB 08 l.2128"
+        }
       },
       {
         "id": "discours",
-        "label": "Discours"
+        "label": "Discours",
+        "source": {
+          "book": "livre-de-base",
+          "page": 73,
+          "note": "LDB 08 l.1333"
+        }
       },
       {
         "id": "interpretation",
-        "label": "Interprétation"
+        "label": "Interprétation",
+        "source": {
+          "book": "livre-de-base",
+          "page": 121,
+          "note": "LDB 09 l.198"
+        }
       },
       {
         "id": "narration",
-        "label": "Narration"
+        "label": "Narration",
+        "source": {
+          "book": "livre-de-base",
+          "page": 121,
+          "note": "LDB 09 l.198"
+        }
       },
       {
         "id": "prophetie",
-        "label": "Prophétie"
+        "label": "Prophétie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 114,
+          "note": "LDB 08 l.3756"
+        }
       },
       {
         "id": "raillerie",
-        "label": "Raillerie"
+        "label": "Raillerie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 75,
+          "note": "LDB 08 l.1439"
+        }
       },
       {
         "id": "rhetorique",
-        "label": "Rhétorique"
+        "label": "Rhétorique",
+        "source": {
+          "book": "livre-de-base",
+          "page": 86,
+          "note": "LDB 08 l.2138"
+        }
       },
       {
         "id": "voyance",
-        "label": "Voyance"
+        "label": "Voyance",
+        "source": {
+          "book": "livre-de-base",
+          "page": 114,
+          "note": "LDB 08 l.3748"
+        }
       },
       {
         "id": "beuglement",
@@ -556,7 +741,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 35,
-          "note": "ADE II 02 l.924"
+          "note": "ADE II 14 l.33"
         }
       },
       {
@@ -668,27 +853,57 @@
     "specs": [
       {
         "id": "blaireau",
-        "label": "Blaireau"
+        "label": "Blaireau",
+        "source": {
+          "book": "archives-de-l-empire-1",
+          "page": 88,
+          "note": "ADE I 40 l.42"
+        }
       },
       {
         "id": "cheval",
-        "label": "Cheval"
+        "label": "Cheval",
+        "source": {
+          "book": "livre-de-base",
+          "page": 122,
+          "note": "LDB 09 l.211"
+        }
       },
       {
         "id": "chien",
-        "label": "Chien"
+        "label": "Chien",
+        "source": {
+          "book": "livre-de-base",
+          "page": 122,
+          "note": "LDB 09 l.211"
+        }
       },
       {
         "id": "demigriffon",
-        "label": "Demigriffon"
+        "label": "Demigriffon",
+        "source": {
+          "book": "livre-de-base",
+          "page": 122,
+          "note": "LDB 09 l.211"
+        }
       },
       {
         "id": "pegase",
-        "label": "Pégase"
+        "label": "Pégase",
+        "source": {
+          "book": "livre-de-base",
+          "page": 122,
+          "note": "LDB 09 l.211"
+        }
       },
       {
         "id": "pigeon",
-        "label": "Pigeon"
+        "label": "Pigeon",
+        "source": {
+          "book": "livre-de-base",
+          "page": 122,
+          "note": "LDB 09 l.211"
+        }
       },
       {
         "id": "rhinox",
@@ -696,7 +911,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 36,
-          "note": "ADE II 02 l.965"
+          "note": "ADE II 15 l.29"
         }
       },
       {
@@ -705,7 +920,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 152,
-          "note": "MDG 16 l.403"
+          "note": "MDG 93 l.27"
         },
         "pool": false
       },
@@ -1018,7 +1233,7 @@
     "specs": [],
     "descRef": {
       "book": "pouvoir-derriere-le-trone",
-      "ch": "12",
+      "ch": "73",
       "parts": [
         {
           "kind": "blocs",
@@ -1209,88 +1424,184 @@
     "acces": "avancee",
     "specs": [
       {
-        "id": "albionais",
-        "label": "Albionais"
-      },
-      {
         "id": "bataille",
-        "label": "Bataille"
+        "label": "Bataille",
+        "source": {
+          "book": "livre-de-base",
+          "page": 124,
+          "note": "LDB 09 l.300"
+        }
       },
       {
         "id": "bretonnien",
-        "label": "Bretonnien"
+        "label": "Bretonnien",
+        "source": {
+          "book": "livre-de-base",
+          "page": 124,
+          "note": "LDB 09 l.300"
+        }
       },
       {
         "id": "classique",
-        "label": "Classique"
+        "label": "Classique",
+        "source": {
+          "book": "livre-de-base",
+          "page": 124,
+          "note": "LDB 09 l.300"
+        }
       },
       {
         "id": "eltharin",
-        "label": "Elthárin"
+        "label": "Elthárin",
+        "source": {
+          "book": "livre-de-base",
+          "page": 36,
+          "note": "LDB 06 l.188"
+        }
       },
       {
         "id": "estalien",
-        "label": "Estalien"
+        "label": "Estalien",
+        "source": {
+          "book": "livre-de-base",
+          "page": 105,
+          "note": "LDB 08 l.3267"
+        }
       },
       {
         "id": "ghassalli",
-        "label": "Ghassalli"
+        "label": "Ghassalli",
+        "source": {
+          "book": "nuits-agitees-et-dures-journees",
+          "page": 21,
+          "note": "NADJ 16 l.250"
+        }
       },
       {
         "id": "gospodarin",
-        "label": "Gospodarin"
+        "label": "Gospodarin",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 85,
+          "note": "VDM 38 l.42"
+        }
       },
       {
         "id": "grumbarth",
-        "label": "Grumbarth"
+        "label": "Grumbarth",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 20,
+          "note": "ADE II 08 l.146"
+        }
       },
       {
         "id": "guilde",
-        "label": "Guilde"
+        "label": "Guilde",
+        "source": {
+          "book": "livre-de-base",
+          "page": 124,
+          "note": "LDB 09 l.300"
+        }
       },
       {
         "id": "halfling",
-        "label": "Halfling"
+        "label": "Halfling",
+        "source": {
+          "book": "livre-de-base",
+          "page": 36,
+          "note": "LDB 06 l.184"
+        }
       },
       {
         "id": "khazalid",
-        "label": "Khazalid"
+        "label": "Khazalid",
+        "source": {
+          "book": "livre-de-base",
+          "page": 124,
+          "note": "LDB 09 l.300"
+        }
       },
       {
         "id": "magick",
-        "label": "Magick"
+        "label": "Magick",
+        "source": {
+          "book": "livre-de-base",
+          "page": 124,
+          "note": "LDB 09 l.300"
+        }
       },
       {
         "id": "norse",
-        "label": "Norse"
+        "label": "Norse",
+        "source": {
+          "book": "archives-de-l-empire-2",
+          "page": 78,
+          "note": "ADE II 25 l.56"
+        }
       },
       {
         "id": "queekique",
-        "label": "Queekique"
+        "label": "Queekique",
+        "source": {
+          "book": "rat-cornu-compagnon",
+          "page": 61,
+          "note": "LRCC 41 l.7"
+        }
       },
       {
         "id": "reikspiel",
-        "label": "Reikspiel"
+        "label": "Reikspiel",
+        "source": {
+          "book": "livre-de-base",
+          "page": 124,
+          "note": "LDB 09 l.310"
+        }
       },
       {
         "id": "tileen",
-        "label": "Tiléen"
+        "label": "Tiléen",
+        "source": {
+          "book": "livre-de-base",
+          "page": 124,
+          "note": "LDB 09 l.300"
+        }
       },
       {
         "id": "voleur",
-        "label": "Voleur"
+        "label": "Voleur",
+        "source": {
+          "book": "livre-de-base",
+          "page": 124,
+          "note": "LDB 09 l.300"
+        }
       },
       {
         "id": "wastelander",
-        "label": "Wastelander"
+        "label": "Wastelander",
+        "source": {
+          "book": "livre-de-base",
+          "page": 36,
+          "note": "LDB 06 l.172"
+        }
       },
       {
         "id": "arabien",
-        "label": "Arabien"
+        "label": "Arabien",
+        "source": {
+          "book": "middenheim",
+          "page": 106,
+          "note": "MCLB 30 l.160"
+        }
       },
       {
         "id": "nehekhara",
-        "label": "Nehekhara"
+        "label": "Néhékharéen",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 61,
+          "note": "VDM 26 l.42"
+        }
       },
       {
         "id": "nature-sauvage",
@@ -1338,7 +1649,7 @@
         "source": {
           "book": "mort-sur-le-reik-compagnon",
           "page": 98,
-          "note": "MSRC 17 l.139"
+          "note": "MSRC 61 l.17"
         },
         "pool": false
       },
@@ -1348,13 +1659,13 @@
         "source": {
           "book": "mort-sur-le-reik-compagnon",
           "page": 98,
-          "note": "MSRC 17 l.167"
+          "note": "MSRC 61 l.43"
         },
         "alsoIn": [
           {
             "book": "ennemi-dans-l-ombre-compagnon",
             "page": 77,
-            "note": "EDOC 13 l.204",
+            "note": "EDOC 098 l.35",
             "quote": "Langue (Langue obscure)"
           }
         ]
@@ -1390,15 +1701,15 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 0,
-          "sum": "195bffe96de42422"
+          "sum": "aa1a7801ad6942c4"
         },
         {
           "kind": "blocs",
           "sec": "option-caracteristiques-alternatives-pour-l-intimidation",
           "secOcc": 1,
           "b0": 1,
-          "b1": 3,
-          "sum": "6dd17a022b7e14c7"
+          "b1": 2,
+          "sum": "136bdfe8bb68726b"
         }
       ]
     },
@@ -1481,195 +1792,435 @@
     "specs": [
       {
         "id": "alchimiste",
-        "label": "Alchimiste"
+        "label": "Alchimiste",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 36,
+          "note": "VDM 15 l.29"
+        }
       },
       {
         "id": "apothicaire",
-        "label": "Apothicaire"
+        "label": "Apothicaire",
+        "source": {
+          "book": "livre-de-base",
+          "page": 126,
+          "note": "LDB 09 l.362"
+        }
       },
       {
         "id": "armurier",
-        "label": "Armurier"
+        "label": "Armurier",
+        "source": {
+          "book": "livre-de-base",
+          "page": 63,
+          "note": "LDB 08 l.773"
+        }
       },
       {
         "id": "barbier",
-        "label": "Barbier"
+        "label": "Barbier",
+        "source": {
+          "book": "livre-de-base",
+          "page": 89,
+          "note": "LDB 08 l.2307"
+        }
       },
       {
         "id": "batteur-d-armure",
-        "label": "Batteur d'armure"
+        "label": "Batteur d'armure",
+        "source": {
+          "book": "livre-de-base",
+          "page": 305,
+          "note": "LDB 69 l.20"
+        }
       },
       {
         "id": "brasseur",
-        "label": "Brasseur"
+        "label": "Brasseur",
+        "source": {
+          "book": "livre-de-base",
+          "page": 90,
+          "note": "LDB 08 l.2362"
+        }
       },
       {
         "id": "bricoleur",
-        "label": "Bricoleur"
+        "label": "Bricoleur",
+        "source": {
+          "book": "livre-de-base",
+          "page": 79,
+          "note": "LDB 08 l.1691"
+        }
       },
       {
         "id": "calligraphe",
-        "label": "Calligraphe"
+        "label": "Calligraphe",
+        "source": {
+          "book": "livre-de-base",
+          "page": 126,
+          "note": "LDB 09 l.362"
+        }
       },
       {
         "id": "cartographe",
-        "label": "Cartographe"
+        "label": "Cartographe",
+        "source": {
+          "book": "livre-de-base",
+          "page": 111,
+          "note": "LDB 08 l.3615"
+        }
       },
       {
         "id": "chandelier",
-        "label": "Chandelier"
+        "label": "Chandelier",
+        "source": {
+          "book": "livre-de-base",
+          "page": 305,
+          "note": "LDB 69 l.20"
+        }
       },
       {
         "id": "charpentier",
-        "label": "Charpentier"
+        "label": "Charpentier",
+        "source": {
+          "book": "livre-de-base",
+          "page": 126,
+          "note": "LDB 09 l.362"
+        }
       },
       {
         "id": "charpentier-naval",
-        "label": "Charpentier naval"
+        "label": "Charpentier naval",
+        "source": {
+          "book": "livre-de-base",
+          "page": 305,
+          "note": "LDB 69 l.20"
+        }
       },
       {
         "id": "cirier",
-        "label": "Cirier"
+        "label": "Cirier",
+        "source": {
+          "book": "livre-de-base",
+          "page": 126,
+          "note": "LDB 09 l.362"
+        }
       },
       {
         "id": "colifichets",
-        "label": "Colifichets"
+        "label": "Colifichets",
+        "source": {
+          "book": "livre-de-base",
+          "page": 115,
+          "note": "LDB 08 l.3818"
+        }
       },
       {
         "id": "constructeur-de-navires",
-        "label": "Constructeur de navires"
+        "label": "Constructeur de navires",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 78,
+          "note": "MDG 47 l.40"
+        }
       },
       {
         "id": "construction-de-bateaux",
-        "label": "Construction de bateaux"
+        "label": "Construction de bateaux",
+        "source": {
+          "book": "livre-de-base",
+          "page": 93,
+          "note": "LDB 08 l.2555"
+        }
       },
       {
         "id": "cordonnier",
-        "label": "Cordonnier"
+        "label": "Cordonnier",
+        "source": {
+          "book": "livre-de-base",
+          "page": 305,
+          "note": "LDB 69 l.20"
+        }
       },
       {
         "id": "cuisinier",
-        "label": "Cuisinier"
+        "label": "Cuisinier",
+        "source": {
+          "book": "livre-de-base",
+          "page": 126,
+          "note": "LDB 09 l.362"
+        }
       },
       {
         "id": "embaumeur",
-        "label": "Embaumeur"
+        "label": "Embaumeur",
+        "source": {
+          "book": "livre-de-base",
+          "page": 126,
+          "note": "LDB 09 l.362"
+        }
       },
       {
         "id": "empoisonneur",
-        "label": "Empoisonneur"
+        "label": "Empoisonneur",
+        "source": {
+          "book": "livre-de-base",
+          "page": 85,
+          "note": "LDB 08 l.2045"
+        }
       },
       {
         "id": "explosifs",
-        "label": "Explosifs"
+        "label": "Explosifs",
+        "source": {
+          "book": "livre-de-base",
+          "page": 113,
+          "note": "LDB 08 l.3705"
+        }
       },
       {
         "id": "fabricant-d-arcs",
-        "label": "Fabricant d'arcs"
+        "label": "Fabricant d'arcs",
+        "source": {
+          "book": "archives-de-l-empire-1",
+          "page": 91,
+          "note": "ADE I 40 l.196"
+        }
       },
       {
         "id": "fabriquant-de-canons",
-        "label": "Fabriquant de canons"
+        "label": "Fabriquant de canons",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 64,
+          "note": "MDG 40 l.47"
+        }
       },
       {
         "id": "ferronnier",
-        "label": "Ferronnier"
+        "label": "Ferronnier",
+        "source": {
+          "book": "livre-de-base",
+          "page": 305,
+          "note": "LDB 69 l.20"
+        }
       },
       {
         "id": "forgeron",
-        "label": "Forgeron"
+        "label": "Forgeron",
+        "source": {
+          "book": "livre-de-base",
+          "page": 126,
+          "note": "LDB 09 l.362"
+        }
       },
       {
         "id": "graveur",
-        "label": "Graveur"
+        "label": "Graveur",
+        "source": {
+          "book": "livre-de-base",
+          "page": 106,
+          "note": "LDB 08 l.3319"
+        }
       },
       {
         "id": "herboriste",
-        "label": "Herboriste"
+        "label": "Herboriste",
+        "source": {
+          "book": "livre-de-base",
+          "page": 90,
+          "note": "LDB 08 l.2362"
+        }
       },
       {
         "id": "imprimerie",
-        "label": "Imprimerie"
+        "label": "Imprimerie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 53,
+          "note": "LDB 08 l.177"
+        }
       },
       {
         "id": "ingenieur",
-        "label": "Ingénieur"
+        "label": "Ingénieur",
+        "source": {
+          "book": "livre-de-base",
+          "page": 87,
+          "note": "LDB 08 l.2163"
+        }
       },
       {
-        "id": "joallier",
-        "label": "Joallier"
+        "id": "joaillier",
+        "label": "Joaillier",
+        "source": {
+          "book": "livre-de-base",
+          "page": 305,
+          "note": "LDB 69 l.20"
+        }
       },
       {
         "id": "lapidaire",
-        "label": "Lapidaire"
+        "label": "Lapidaire",
+        "source": {
+          "book": "livre-de-base",
+          "page": 305,
+          "note": "LDB 69 l.20"
+        }
       },
       {
         "id": "macon",
-        "label": "Maçon"
+        "label": "Maçon",
+        "source": {
+          "book": "livre-de-base",
+          "page": 305,
+          "note": "LDB 69 l.20"
+        }
       },
       {
         "id": "marechal-ferrant",
-        "label": "Maréchal-ferrant"
+        "label": "Maréchal-ferrant",
+        "source": {
+          "book": "livre-de-base",
+          "page": 70,
+          "note": "LDB 08 l.1152"
+        }
       },
       {
         "id": "maroquinier",
-        "label": "Maroquinier"
+        "label": "Maroquinier",
+        "source": {
+          "book": "livre-de-base",
+          "page": 305,
+          "note": "LDB 69 l.20"
+        }
       },
       {
         "id": "materiel-artistique",
-        "label": "Matériel artistique"
+        "label": "Matériel artistique",
+        "source": {
+          "book": "livre-de-base",
+          "page": 61,
+          "note": "LDB 08 l.659"
+        }
       },
       {
         "id": "mineur",
-        "label": "Mineur"
+        "label": "Mineur",
+        "source": {
+          "book": "aux-armes",
+          "page": 48,
+          "note": "AA 21 l.225"
+        }
       },
       {
         "id": "orfevre",
-        "label": "Orfèvre"
+        "label": "Orfèvre",
+        "source": {
+          "book": "livre-de-base",
+          "page": 305,
+          "note": "LDB 69 l.20"
+        }
       },
       {
         "id": "peintre",
-        "label": "Peintre"
+        "label": "Peintre",
+        "source": {
+          "book": "livre-de-base",
+          "page": 305,
+          "note": "LDB 69 l.20"
+        }
       },
       {
         "id": "poisons",
-        "label": "Poisons"
+        "label": "Poisons",
+        "source": {
+          "book": "livre-de-base",
+          "page": 112,
+          "note": "LDB 08 l.3656"
+        }
       },
       {
         "id": "potier",
-        "label": "Potier"
+        "label": "Potier",
+        "source": {
+          "book": "livre-de-base",
+          "page": 305,
+          "note": "LDB 69 l.20"
+        }
       },
       {
-        "id": "sulpteur-sur-bois",
-        "label": "Sulpteur sur bois"
+        "id": "sculpteur-sur-bois",
+        "label": "Sculpteur sur bois",
+        "source": {
+          "book": "livre-de-base",
+          "page": 305,
+          "note": "LDB 69 l.20"
+        }
       },
       {
         "id": "tailleur",
-        "label": "Tailleur"
+        "label": "Tailleur",
+        "source": {
+          "book": "livre-de-base",
+          "page": 305,
+          "note": "LDB 69 l.20"
+        }
       },
       {
         "id": "tailleur-de-pierre",
-        "label": "Tailleur de pierre"
+        "label": "Tailleur de pierre",
+        "source": {
+          "book": "livre-de-base",
+          "page": 305,
+          "note": "LDB 69 l.20"
+        }
       },
       {
         "id": "tanneur",
-        "label": "Tanneur"
+        "label": "Tanneur",
+        "source": {
+          "book": "livre-de-base",
+          "page": 126,
+          "note": "LDB 09 l.362"
+        }
       },
       {
         "id": "tisseur",
-        "label": "Tisseur"
+        "label": "Tisseur",
+        "source": {
+          "book": "livre-de-base",
+          "page": 305,
+          "note": "LDB 69 l.20"
+        }
       },
       {
         "id": "tonnelier",
-        "label": "Tonnelier"
+        "label": "Tonnelier",
+        "source": {
+          "book": "livre-de-base",
+          "page": 305,
+          "note": "LDB 69 l.20"
+        }
       },
       {
         "id": "verrier",
-        "label": "Verrier"
+        "label": "Verrier",
+        "source": {
+          "book": "livre-de-base",
+          "page": 305,
+          "note": "LDB 69 l.20"
+        }
       },
       {
         "id": "vigneron",
-        "label": "Vigneron"
+        "label": "Vigneron",
+        "source": {
+          "book": "livre-de-base",
+          "page": 90,
+          "note": "LDB 08 l.2362"
+        }
       },
       {
         "id": "boucher",
@@ -1677,7 +2228,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 37,
-          "note": "ADE II 02 l.1006"
+          "note": "ADE II 16 l.19"
         }
       },
       {
@@ -1686,7 +2237,7 @@
         "source": {
           "book": "middenheim",
           "page": 89,
-          "note": "MCLB 02 l.1843"
+          "note": "MCLB 25 l.124"
         },
         "pool": false
       },
@@ -1696,7 +2247,7 @@
         "source": {
           "book": "aux-armes",
           "page": 10,
-          "note": "AA 02 l.169"
+          "note": "AA 10 l.64"
         }
       },
       {
@@ -1724,6 +2275,15 @@
           "book": "deft-steps-light-fingers",
           "page": 44,
           "note": "DSLF 041 l.35"
+        }
+      },
+      {
+        "id": "fermiers",
+        "label": "Fermiers",
+        "source": {
+          "book": "archives-de-l-empire-1",
+          "page": 32,
+          "note": "ADE I 15 l.238"
         }
       }
     ],
@@ -1756,39 +2316,84 @@
     "specs": [
       {
         "id": "accordeon",
-        "label": "Accordéon"
+        "label": "Accordéon",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 66,
+          "note": "MDG 41 l.21"
+        }
       },
       {
         "id": "clavecin",
-        "label": "Clavecin"
+        "label": "Clavecin",
+        "source": {
+          "book": "livre-de-base",
+          "page": 126,
+          "note": "LDB 09 l.368"
+        }
       },
       {
         "id": "cor",
-        "label": "Cor"
+        "label": "Cor",
+        "source": {
+          "book": "livre-de-base",
+          "page": 126,
+          "note": "LDB 09 l.368"
+        }
       },
       {
         "id": "cornemuse",
-        "label": "Cornemuse"
+        "label": "Cornemuse",
+        "source": {
+          "book": "livre-de-base",
+          "page": 126,
+          "note": "LDB 09 l.368"
+        }
       },
       {
         "id": "fifre",
-        "label": "Fifre"
+        "label": "Fifre",
+        "source": {
+          "book": "livre-de-base",
+          "page": 74,
+          "note": "LDB 08 l.1386"
+        }
       },
       {
         "id": "flutiau",
-        "label": "Flûtiau"
+        "label": "Flûtiau",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 66,
+          "note": "MDG 41 l.21"
+        }
       },
       {
         "id": "luth",
-        "label": "Luth"
+        "label": "Luth",
+        "source": {
+          "book": "livre-de-base",
+          "page": 126,
+          "note": "LDB 09 l.368"
+        }
       },
       {
         "id": "tambour",
-        "label": "Tambour"
+        "label": "Tambour",
+        "source": {
+          "book": "livre-de-base",
+          "page": 74,
+          "note": "LDB 08 l.1386"
+        }
       },
       {
         "id": "violon",
-        "label": "Violon"
+        "label": "Violon",
+        "source": {
+          "book": "livre-de-base",
+          "page": 126,
+          "note": "LDB 09 l.368"
+        }
       },
       {
         "id": "flute",
@@ -1814,7 +2419,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre-compagnon",
           "page": 122,
-          "note": "EDOC 16 l.1069"
+          "note": "EDOC 145 l.1040"
         },
         "pool": false
       },
@@ -1824,7 +2429,7 @@
         "source": {
           "book": "mort-sur-le-reik-compagnon",
           "page": 55,
-          "note": "MSRC 10 l.174"
+          "note": "MSRC 37 l.171"
         },
         "pool": false
       }
@@ -2189,35 +2794,75 @@
     "specs": [
       {
         "id": "acrobaties",
-        "label": "Acrobaties"
+        "label": "Acrobaties",
+        "source": {
+          "book": "livre-de-base",
+          "page": 129,
+          "note": "LDB 09 l.463"
+        }
       },
       {
         "id": "combat",
-        "label": "Combat"
+        "label": "Combat",
+        "source": {
+          "book": "livre-de-base",
+          "page": 72,
+          "note": "LDB 08 l.1288"
+        }
       },
       {
         "id": "cracheur-de-feu",
-        "label": "Cracheur de feu"
+        "label": "Cracheur de feu",
+        "source": {
+          "book": "livre-de-base",
+          "page": 129,
+          "note": "LDB 09 l.463"
+        }
       },
       {
         "id": "danser",
-        "label": "Danser"
+        "label": "Danser",
+        "source": {
+          "book": "livre-de-base",
+          "page": 129,
+          "note": "LDB 09 l.463"
+        }
       },
       {
         "id": "funambule",
-        "label": "Funambule"
+        "label": "Funambule",
+        "source": {
+          "book": "livre-de-base",
+          "page": 129,
+          "note": "LDB 09 l.463"
+        }
       },
       {
         "id": "jonglage",
-        "label": "Jonglage"
+        "label": "Jonglage",
+        "source": {
+          "book": "livre-de-base",
+          "page": 129,
+          "note": "LDB 09 l.463"
+        }
       },
       {
         "id": "mime",
-        "label": "Mime"
+        "label": "Mime",
+        "source": {
+          "book": "livre-de-base",
+          "page": 129,
+          "note": "LDB 09 l.463"
+        }
       },
       {
         "id": "pitreries",
-        "label": "Pitreries"
+        "label": "Pitreries",
+        "source": {
+          "book": "livre-de-base",
+          "page": 129,
+          "note": "LDB 09 l.463"
+        }
       },
       {
         "id": "parade",
@@ -2225,7 +2870,7 @@
         "source": {
           "book": "aux-armes",
           "page": 18,
-          "note": "AA 02 l.471"
+          "note": "AA 10 l.366"
         }
       },
       {
@@ -2344,243 +2989,543 @@
     "specs": [
       {
         "id": "anatomie",
-        "label": "Anatomie"
+        "label": "Anatomie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 72,
+          "note": "LDB 08 l.1288"
+        }
       },
       {
         "id": "animaux",
-        "label": "Animaux"
+        "label": "Animaux",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 145,
+          "note": "VDM 68 l.48"
+        }
       },
       {
         "id": "art",
-        "label": "Art"
+        "label": "Art",
+        "source": {
+          "book": "livre-de-base",
+          "page": 61,
+          "note": "LDB 08 l.665"
+        }
       },
       {
         "id": "artillerie",
-        "label": "Artillerie"
+        "label": "Artillerie",
+        "source": {
+          "book": "aux-armes",
+          "page": 14,
+          "note": "AA 10 l.224"
+        }
       },
       {
         "id": "astrologie",
-        "label": "Astrologie"
+        "label": "Astrologie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 114,
+          "note": "LDB 08 l.3756"
+        }
       },
       {
         "id": "astronomie",
-        "label": "Astronomie"
+        "label": "Astronomie",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 92,
+          "note": "VDM 42 l.34"
+        }
       },
       {
         "id": "betes-sauvages",
-        "label": "Bêtes"
+        "label": "Bêtes",
+        "source": {
+          "book": "livre-de-base",
+          "page": 110,
+          "note": "LDB 08 l.3540"
+        }
       },
       {
         "id": "chaos",
-        "label": "Chaos"
+        "label": "Chaos",
+        "source": {
+          "book": "livre-de-base",
+          "page": 76,
+          "note": "LDB 08 l.1532"
+        }
       },
       {
         "id": "chimie",
-        "label": "Chimie"
+        "label": "Chimie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 85,
+          "note": "LDB 08 l.2045"
+        }
       },
       {
         "id": "cotes-et-marees",
-        "label": "Côtes et marées"
+        "label": "Côtes et marées",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 78,
+          "note": "MDG 47 l.20"
+        }
       },
       {
         "id": "demonologie",
-        "label": "Démonologie"
+        "label": "Démonologie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 107,
+          "note": "LDB 08 l.3385"
+        }
       },
       {
         "id": "dragons",
-        "label": "Dragons"
+        "label": "Dragons",
+        "source": {
+          "book": "livre-de-base",
+          "page": 76,
+          "note": "LDB 08 l.1524"
+        }
       },
       {
         "id": "empire",
-        "label": "Empire"
+        "label": "Empire",
+        "source": {
+          "book": "livre-de-base",
+          "page": 82,
+          "note": "LDB 08 l.1886"
+        }
       },
       {
         "id": "epaves",
-        "label": "Épaves"
+        "label": "Épaves",
+        "source": {
+          "book": "livre-de-base",
+          "page": 99,
+          "note": "LDB 08 l.2915"
+        }
       },
       {
         "id": "esprits",
-        "label": "Esprits"
+        "label": "Esprits",
+        "source": {
+          "book": "livre-de-base",
+          "page": 115,
+          "note": "LDB 08 l.3828"
+        }
       },
       {
         "id": "folklore",
-        "label": "Folklore"
+        "label": "Folklore",
+        "source": {
+          "book": "livre-de-base",
+          "page": 52,
+          "note": "LDB 08 l.140"
+        }
       },
       {
         "id": "geants",
-        "label": "Géants"
+        "label": "Géants",
+        "source": {
+          "book": "livre-de-base",
+          "page": 76,
+          "note": "LDB 08 l.1516"
+        }
       },
       {
         "id": "genealogie",
-        "label": "Généalogie"
+        "label": "Généalogie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 101,
+          "note": "LDB 08 l.3037"
+        }
       },
       {
         "id": "geographie",
-        "label": "Géographie"
+        "label": "Géographie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 52,
+          "note": "LDB 08 l.140"
+        }
       },
       {
         "id": "geologie",
-        "label": "Géologie"
+        "label": "Géologie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 129,
+          "note": "LDB 09 l.493"
+        }
       },
       {
         "id": "guerre",
-        "label": "Guerre"
+        "label": "Guerre",
+        "source": {
+          "book": "livre-de-base",
+          "page": 69,
+          "note": "LDB 08 l.1111"
+        }
       },
       {
         "id": "heraldique",
-        "label": "Héraldique"
+        "label": "Héraldique",
+        "source": {
+          "book": "livre-de-base",
+          "page": 129,
+          "note": "LDB 09 l.493"
+        }
       },
       {
         "id": "herbes",
-        "label": "Herbes"
+        "label": "Herbes",
+        "source": {
+          "book": "livre-de-base",
+          "page": 115,
+          "note": "LDB 08 l.3810"
+        }
       },
       {
         "id": "histoire",
-        "label": "Histoire"
+        "label": "Histoire",
+        "source": {
+          "book": "livre-de-base",
+          "page": 129,
+          "note": "LDB 09 l.493"
+        }
       },
       {
         "id": "ingenierie",
-        "label": "Ingénierie"
+        "label": "Ingénierie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 129,
+          "note": "LDB 09 l.493"
+        }
       },
       {
         "id": "itineraires",
-        "label": "Itinéraires"
+        "label": "Itinéraires",
+        "source": {
+          "book": "livre-de-base",
+          "page": 78,
+          "note": "LDB 08 l.1638"
+        }
       },
       {
         "id": "khorne",
-        "label": "Khorne"
+        "label": "Khorne",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 55,
+          "note": "MDG 34 l.20"
+        }
       },
       {
         "id": "le-moot",
-        "label": "Le Moot"
+        "label": "Le Moot",
+        "source": {
+          "book": "archives-de-l-empire-1",
+          "page": 89,
+          "note": "ADE I 40 l.96"
+        }
       },
       {
         "id": "loi",
-        "label": "Loi"
+        "label": "Loi",
+        "source": {
+          "book": "livre-de-base",
+          "page": 129,
+          "note": "LDB 09 l.493"
+        }
       },
       {
         "id": "magick",
-        "label": "Magick"
+        "label": "Magick",
+        "source": {
+          "book": "livre-de-base",
+          "page": 129,
+          "note": "LDB 09 l.493"
+        }
       },
       {
         "id": "magie",
-        "label": "Magie"
+        "label": "Magie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 52,
+          "note": "LDB 08 l.140"
+        }
       },
       {
         "id": "magie-noire",
-        "label": "Magie noire"
+        "label": "Magie noire",
+        "source": {
+          "book": "livre-de-base",
+          "page": 107,
+          "note": "LDB 08 l.3377"
+        }
       },
       {
         "id": "manann",
-        "label": "Manann"
+        "label": "Manann",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 76,
+          "note": "MDG 46 l.29"
+        }
       },
       {
         "id": "metallurgie",
-        "label": "Métallurgie"
+        "label": "Métallurgie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 129,
+          "note": "LDB 09 l.493"
+        }
       },
       {
         "id": "middenheim",
-        "label": "Middenheim"
+        "label": "Middenheim",
+        "source": {
+          "book": "middenheim",
+          "page": 151,
+          "note": "MCLB 56 l.27"
+        }
       },
       {
         "id": "middenland",
-        "label": "Middenland"
+        "label": "Middenland",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 145,
+          "note": "VDM 68 l.48"
+        }
       },
       {
         "id": "mort-vivant",
-        "label": "Mort-vivant"
+        "label": "Mort-vivant",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 116,
+          "note": "VDM 54 l.36"
+        }
       },
       {
         "id": "nains",
-        "label": "Nains"
+        "label": "Nains",
+        "source": {
+          "book": "livre-de-base",
+          "page": 36,
+          "note": "LDB 06 l.178"
+        }
       },
       {
         "id": "necromancie",
-        "label": "Nécromancie"
+        "label": "Nécromancie",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 61,
+          "note": "VDM 26 l.42"
+        }
       },
       {
         "id": "noble",
-        "label": "Noble"
+        "label": "Noble",
+        "source": {
+          "book": "livre-de-base",
+          "page": 89,
+          "note": "LDB 08 l.2321"
+        }
       },
       {
         "id": "nordland",
-        "label": "Nordland"
+        "label": "Nordland",
+        "source": {
+          "book": "middenheim",
+          "page": 153,
+          "note": "MCLB 58 l.25"
+        }
       },
       {
         "id": "oceans",
-        "label": "Océans"
+        "label": "Océans",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 63,
+          "note": "MDG 39 l.11"
+        }
       },
       {
         "id": "plantes",
-        "label": "Plantes"
+        "label": "Plantes",
+        "source": {
+          "book": "livre-de-base",
+          "page": 85,
+          "note": "LDB 08 l.2045"
+        }
       },
       {
         "id": "poison",
-        "label": "Poison"
+        "label": "Poison",
+        "source": {
+          "book": "livre-de-base",
+          "page": 60,
+          "note": "LDB 08 l.606"
+        }
       },
       {
         "id": "politique",
-        "label": "Politique"
+        "label": "Politique",
+        "source": {
+          "book": "livre-de-base",
+          "page": 53,
+          "note": "LDB 08 l.177"
+        }
       },
       {
         "id": "prophetie",
-        "label": "Prophétie"
+        "label": "Prophétie",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 92,
+          "note": "VDM 42 l.40"
+        }
       },
       {
         "id": "region",
-        "label": "Région"
+        "label": "Région",
+        "source": {
+          "book": "livre-de-base",
+          "page": 52,
+          "note": "LDB 08 l.140"
+        }
       },
       {
         "id": "reikland",
-        "label": "Reikland"
+        "label": "Reikland",
+        "source": {
+          "book": "livre-de-base",
+          "page": 36,
+          "note": "LDB 06 l.172"
+        }
       },
       {
         "id": "remedes",
-        "label": "Remèdes"
+        "label": "Remèdes",
+        "source": {
+          "book": "livre-de-base",
+          "page": 85,
+          "note": "LDB 08 l.2045"
+        }
       },
       {
         "id": "savoir-vivre",
-        "label": "Savoir-vivre"
+        "label": "Savoir-vivre",
+        "source": {
+          "book": "livre-de-base",
+          "page": 71,
+          "note": "LDB 08 l.1229"
+        }
       },
       {
         "id": "science",
-        "label": "Science"
+        "label": "Science",
+        "source": {
+          "book": "livre-de-base",
+          "page": 129,
+          "note": "LDB 09 l.493"
+        }
       },
       {
         "id": "sigmar",
-        "label": "Sigmar"
+        "label": "Sigmar",
+        "source": {
+          "book": "livre-de-base",
+          "page": 80,
+          "note": "LDB 08 l.1742"
+        }
       },
       {
         "id": "sorcieres",
-        "label": "Sorcières"
+        "label": "Sorcières",
+        "source": {
+          "book": "livre-de-base",
+          "page": 83,
+          "note": "LDB 08 l.1929"
+        }
       },
       {
         "id": "stromfels",
-        "label": "Stromfels"
+        "label": "Stromfels",
+        "source": {
+          "book": "mer-des-griffes",
+          "page": 90,
+          "note": "MDG 52 l.35"
+        }
       },
       {
         "id": "taxes",
-        "label": "Taxes"
+        "label": "Taxes",
+        "source": {
+          "book": "livre-de-base",
+          "page": 95,
+          "note": "LDB 08 l.2677"
+        }
       },
       {
         "id": "theologie",
-        "label": "Théologie"
+        "label": "Théologie",
+        "source": {
+          "book": "livre-de-base",
+          "page": 129,
+          "note": "LDB 09 l.493"
+        }
       },
       {
         "id": "torture",
-        "label": "Torture"
+        "label": "Torture",
+        "source": {
+          "book": "livre-de-base",
+          "page": 83,
+          "note": "LDB 08 l.1923"
+        }
       },
       {
         "id": "trolls",
-        "label": "Trolls"
+        "label": "Trolls",
+        "source": {
+          "book": "livre-de-base",
+          "page": 76,
+          "note": "LDB 08 l.1506"
+        }
       },
       {
         "id": "ulric",
-        "label": "Ulric"
+        "label": "Ulric",
+        "source": {
+          "book": "middenheim",
+          "page": 154,
+          "note": "MCLB 59 l.29"
+        }
       },
       {
         "id": "voies-fluviales",
-        "label": "Voies fluviales"
+        "label": "Voies fluviales",
+        "source": {
+          "book": "livre-de-base",
+          "page": 93,
+          "note": "LDB 08 l.2545"
+        }
       },
       {
         "id": "local",
@@ -2588,7 +3533,7 @@
         "source": {
           "book": "middenheim",
           "page": 72,
-          "note": "MCLB 02 l.1321"
+          "note": "MCLB 20 l.107"
         },
         "pool": false
       },
@@ -2598,7 +3543,7 @@
         "source": {
           "book": "middenheim",
           "page": 106,
-          "note": "MCLB 02 l.2425"
+          "note": "MCLB 30 l.160"
         }
       },
       {
@@ -2607,7 +3552,7 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 36,
-          "note": "VDM 03 l.74"
+          "note": "VDM 15 l.37"
         }
       },
       {
@@ -2616,7 +3561,7 @@
         "source": {
           "book": "vents-de-la-magie",
           "page": 56,
-          "note": "VDM 04 l.82"
+          "note": "VDM 24 l.30"
         }
       },
       {
@@ -2625,7 +3570,7 @@
         "source": {
           "book": "zoo-imperial",
           "page": 70,
-          "note": "ZI 07 l.119"
+          "note": "ZI 33 l.51"
         },
         "pool": false
       },
@@ -2635,7 +3580,7 @@
         "source": {
           "book": "zoo-imperial",
           "page": 35,
-          "note": "ZI 04 l.42"
+          "note": "ZI 16 l.41"
         },
         "pool": false
       },
@@ -2645,7 +3590,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 151,
-          "note": "MDG 16 l.360"
+          "note": "MDG 92 l.30"
         },
         "pool": false
       },
@@ -2655,7 +3600,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 149,
-          "note": "MDG 16 l.303"
+          "note": "MDG 91 l.24"
         },
         "pool": false
       },
@@ -2665,7 +3610,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 155,
-          "note": "MDG 16 l.462"
+          "note": "MDG 94 l.32"
         },
         "pool": false
       },
@@ -2675,7 +3620,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 56,
-          "note": "MDG 07 l.230"
+          "note": "MDG 34 l.36"
         }
       },
       {
@@ -2684,7 +3629,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 20,
-          "note": "ADE II 02 l.247"
+          "note": "ADE II 08 l.146"
         }
       },
       {
@@ -2693,7 +3638,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 36,
-          "note": "ADE II 02 l.965"
+          "note": "ADE II 15 l.29"
         }
       },
       {
@@ -2702,7 +3647,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 37,
-          "note": "ADE II 02 l.1012"
+          "note": "ADE II 16 l.25"
         }
       },
       {
@@ -2711,7 +3656,7 @@
         "source": {
           "book": "livre-de-base",
           "page": 135,
-          "note": "LDB 10 l.239"
+          "note": "LDB 10 l.237"
         }
       },
       {
@@ -2773,7 +3718,7 @@
         "source": {
           "book": "zoo-imperial",
           "page": 130,
-          "note": "ZI 14 l.737"
+          "note": "ZI 52 l.694"
         },
         "pool": false
       },
@@ -2783,7 +3728,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 127,
-          "note": "MDG 14 l.321"
+          "note": "MDG 77 l.38"
         },
         "pool": false
       },
@@ -2998,6 +3943,33 @@
         "pool": false
       },
       {
+        "id": "alchimie",
+        "label": "Alchimie",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 36,
+          "note": "VDM 15 l.55"
+        }
+      },
+      {
+        "id": "forteresses-et-routes-naines",
+        "label": "Forteresses et routes naines",
+        "source": {
+          "book": "archives-de-l-empire-1",
+          "page": 90,
+          "note": "ADE I 40 l.173"
+        }
+      },
+      {
+        "id": "terrain-du-moot",
+        "label": "Terrain du Moot",
+        "source": {
+          "book": "archives-de-l-empire-1",
+          "page": 89,
+          "note": "ADE I 40 l.116"
+        }
+      },
+      {
         "id": "skavens",
         "label": "Skavens",
         "source": {
@@ -3064,43 +4036,93 @@
     "specs": [
       {
         "id": "eclaireur",
-        "label": "Éclaireur"
+        "label": "Éclaireur",
+        "source": {
+          "book": "livre-de-base",
+          "page": 130,
+          "note": "LDB 09 l.502"
+        }
       },
       {
         "id": "chasseur",
-        "label": "Chasseur"
+        "label": "Chasseur",
+        "source": {
+          "book": "livre-de-base",
+          "page": 111,
+          "note": "LDB 08 l.3607"
+        }
       },
       {
         "id": "contrebandier",
-        "label": "Contrebandier"
+        "label": "Contrebandier",
+        "source": {
+          "book": "livre-de-base",
+          "page": 94,
+          "note": "LDB 08 l.2610"
+        }
       },
       {
         "id": "mineur",
-        "label": "Mineur"
+        "label": "Mineur",
+        "source": {
+          "book": "livre-de-base",
+          "page": 113,
+          "note": "LDB 08 l.3705"
+        }
       },
       {
         "id": "ordre-d-ambre",
-        "label": "Ordre d'Ambre"
+        "label": "Ordre d'Ambre",
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 140,
+          "note": "VDM 66 l.46"
+        }
       },
       {
         "id": "ordre-chevaleresque",
-        "label": "Ordre chevaleresque"
+        "label": "Ordre chevaleresque",
+        "source": {
+          "book": "livre-de-base",
+          "page": 70,
+          "note": "LDB 08 l.1176"
+        }
       },
       {
         "id": "ordre-gris",
-        "label": "Ordre Gris"
+        "label": "Ordre Gris",
+        "source": {
+          "book": "livre-de-base",
+          "page": 130,
+          "note": "LDB 09 l.502"
+        }
       },
       {
         "id": "rural",
-        "label": "Rural"
+        "label": "Rural",
+        "source": {
+          "book": "livre-de-base",
+          "page": 130,
+          "note": "LDB 09 l.502"
+        }
       },
       {
         "id": "vagabond",
-        "label": "Vagabond"
+        "label": "Vagabond",
+        "source": {
+          "book": "livre-de-base",
+          "page": 130,
+          "note": "LDB 09 l.502"
+        }
       },
       {
         "id": "voleur",
-        "label": "Voleur"
+        "label": "Voleur",
+        "source": {
+          "book": "livre-de-base",
+          "page": 130,
+          "note": "LDB 09 l.502"
+        }
       },
       {
         "id": "guilde",
@@ -3108,13 +4130,13 @@
         "source": {
           "book": "livre-de-base",
           "page": 54,
-          "note": "LDB 08 l.250"
+          "note": "LDB 08 l.252"
         },
         "alsoIn": [
           {
             "book": "livre-de-base",
             "page": 130,
-            "note": "LDB 09 l.504",
+            "note": "LDB 09 l.502",
             "quote": "Guildes (au choix)"
           }
         ]
@@ -3125,13 +4147,13 @@
         "source": {
           "book": "zoo-imperial",
           "page": 35,
-          "note": "ZI 04 l.42"
+          "note": "ZI 16 l.41"
         },
         "alsoIn": [
           {
             "book": "archives-de-l-empire-1",
             "page": 91,
-            "note": "ADE I 07 l.196",
+            "note": "ADE I 40 l.204",
             "quote": "Signes secrets (Ranger)"
           }
         ]
@@ -3142,7 +4164,7 @@
         "source": {
           "book": "archives-de-l-empire-2",
           "page": 37,
-          "note": "ADE II 02 l.1012"
+          "note": "ADE II 16 l.25"
         }
       },
       {
@@ -3151,7 +4173,7 @@
         "source": {
           "book": "aux-armes",
           "page": 32,
-          "note": "AA 03 l.267"
+          "note": "AA 14 l.51"
         }
       },
       {
@@ -3160,7 +4182,7 @@
         "source": {
           "book": "aux-armes",
           "page": 34,
-          "note": "AA 03 l.345"
+          "note": "AA 15 l.45"
         }
       },
       {
@@ -3169,7 +4191,7 @@
         "source": {
           "book": "aux-armes",
           "page": 36,
-          "note": "AA 03 l.427"
+          "note": "AA 16 l.49"
         }
       },
       {
@@ -3178,7 +4200,7 @@
         "source": {
           "book": "ennemi-dans-l-ombre",
           "page": 143,
-          "note": "EDO 10 l.736"
+          "note": "EDO 77 l.56"
         }
       },
       {
@@ -3187,7 +4209,7 @@
         "source": {
           "book": "mort-sur-le-reik",
           "page": 23,
-          "note": "MSR 03 l.544"
+          "note": "MSR 17 l.118"
         },
         "pool": false
       },
@@ -3402,23 +4424,48 @@
     "specs": [
       {
         "id": "caravelle",
-        "label": "Caravelle"
+        "label": "Caravelle",
+        "source": {
+          "book": "livre-de-base",
+          "page": 131,
+          "note": "LDB 09 l.571"
+        }
       },
       {
         "id": "chaland",
-        "label": "Chaland"
+        "label": "Chaland",
+        "source": {
+          "book": "livre-de-base",
+          "page": 131,
+          "note": "LDB 09 l.571"
+        }
       },
       {
         "id": "cogue",
-        "label": "Cogue"
+        "label": "Cogue",
+        "source": {
+          "book": "livre-de-base",
+          "page": 131,
+          "note": "LDB 09 l.571"
+        }
       },
       {
         "id": "drakkar",
-        "label": "Drakkar"
+        "label": "Drakkar",
+        "source": {
+          "book": "livre-de-base",
+          "page": 131,
+          "note": "LDB 09 l.571"
+        }
       },
       {
         "id": "fregate",
-        "label": "Frégate"
+        "label": "Frégate",
+        "source": {
+          "book": "livre-de-base",
+          "page": 131,
+          "note": "LDB 09 l.571"
+        }
       },
       {
         "id": "esquif",
@@ -3426,7 +4473,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.90"
+          "note": "MDG 54 l.89"
         }
       },
       {
@@ -3435,7 +4482,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.97"
+          "note": "MDG 54 l.96"
         },
         "pool": false
       },
@@ -3445,7 +4492,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.98"
+          "note": "MDG 54 l.97"
         }
       },
       {
@@ -3454,7 +4501,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.100"
+          "note": "MDG 54 l.99"
         }
       },
       {
@@ -3463,7 +4510,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.101"
+          "note": "MDG 54 l.100"
         }
       },
       {
@@ -3472,7 +4519,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.103"
+          "note": "MDG 54 l.102"
         }
       },
       {
@@ -3481,7 +4528,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.104"
+          "note": "MDG 54 l.103"
         }
       },
       {
@@ -3490,7 +4537,7 @@
         "source": {
           "book": "mer-des-griffes",
           "page": 93,
-          "note": "MDG 12 l.105"
+          "note": "MDG 54 l.104"
         }
       },
       {
@@ -3723,7 +4770,7 @@
     "acces": "avancee",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "19",
       "parts": [
         {
           "kind": "blocs",
@@ -3731,14 +4778,14 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 4,
-          "sum": "1adfd062f4f45897"
+          "sum": "f26c9a2448169825"
         }
       ]
     },
     "source": {
       "book": "vents-de-la-magie",
       "page": 44,
-      "note": "VDM 03 « AUGURE (INT) »"
+      "note": "VDM 19 « AUGURE (INT) »"
     },
     "incompatible": [
       {
@@ -3755,7 +4802,7 @@
     "acces": "avancee",
     "descRef": {
       "book": "vents-de-la-magie",
-      "ch": "03",
+      "ch": "20",
       "parts": [
         {
           "kind": "blocs",
@@ -3770,12 +4817,12 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 47,
-      "note": "VDM 03 l.583, l.609"
+      "note": "VDM 20 l.3, l.29"
     },
     "races": [
       "humain"
     ],
-    "maison": "Le livre ne chiffre pas l’échange contre un Talent aléatoire : 5 points, le palier haut d’une Compétence d’espèce (LDB 05 l.484) ; valeur maison, MyEdO/game#7842",
+    "maison": "Le livre ne chiffre pas l’échange contre un Talent aléatoire : 5 points, le palier haut d’une Compétence d’espèce (LDB 06 l.168) ; valeur maison, MyEdO/game#7842",
     "carrieresPrealables": [
       "mystique",
       "sorcier-de-village",

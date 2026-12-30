@@ -5,7 +5,7 @@ import { nommerChamps } from '../grammaire/meta';
  * ORDRE DU SEAM : le schéma voit `places[].port` AVANT `resolvePortRef` (`parseProject`), donc
  * sous ses DEUX formes — la forme SPARSE par référence
  * (`{ ref, …surcharges }`, le catalogue `naval-ports.json` fournissant les défauts) et la forme
- * CONCRÈTE à plat (`PortProfile` complet), que documente `MapPlace.port`. Un port sans `ref` porte donc son
+ * CONCRÈTE à plat (`PortProfile` complet), que documente `MapPlace.port`. Un port sans `navalPort` porte donc son
  * profil en entier.
  */
 import { z } from 'zod';
@@ -48,24 +48,24 @@ import { signalDuPortSchema } from '../defs/mer/naval-ports';
 import { idDeLieuSchema, idDEtablissementSchema, tailleDuLieuSchema } from '../grammaire/lieu';
 import type { IdDEtablissement } from '../../../lib/idDeLieu';
 
-/** `WindDirection` (`engine/seaWeather.ts`) — cap dominant d'une route maritime (`MDG 13 l.261-269`). */
+/** `WindDirection` (`engine/navigationAuVent.ts`) — cap dominant d'une route maritime (`MDG 63 l.98-106`). */
 export const windDirectionSchema = enumNomme({ nord: 'Nord', sud: 'Sud', est: 'Est', ouest: 'Ouest' });
 
-/** Libellé de chaque indice de Taille d'un lieu. MSRC 13 l.44-50 */
+/** Libellé de chaque indice de Taille d'un lieu. MSRC 40 l.43-49 */
 export const LIBELLES_DE_TAILLE: Readonly<Record<number, string>> = { 1: 'Hameau', 2: 'Village', 3: 'Ville', 4: 'Grande ville' };
 
-/** Indice de Richesse d'un lieu, `MSRC 13 l.52-60` : la colonne n'imprime QUE 1 à 5 — « Misérable » y porte « - », donc
+/** Indice de Richesse d'un lieu, `MSRC 40 l.51-59` : la colonne n'imprime QUE 1 à 5 — « Misérable » y porte « - », donc
  *  aucun indice, et n'est pas authorable. Un nœud pour ses deux porteurs, le port (`portProfileSchema`) et le lieu sans
  *  port (`mapPlaceSchema`). Domaine FERMÉ aux deux bouts : c'est la colonne d'entrée du tableau de la Mise à prix
- *  (`MSRC 13 l.150-156`) et un terme du Prix d'offre (`MDG 15 l.377-382`), dont la première bande commence à 1 ; mesuré
+ *  (`MSRC 40 l.146-152`) et un terme du Prix d'offre (`MDG 81 l.71-76`), dont la première bande commence à 1 ; mesuré
  *  2026-09-01, 39/39 ports de `naval-ports.json` dans 1..5. */
 export const richesseDuLieuSchema = z.number().int().min(1).max(5);
 
-/** `PortProfile` (`engine/seaVoyage.ts`) en forme AUTHORÉE : SPARSE quand `ref` désigne une
+/** `PortProfile` (`engine/seaVoyage.ts`) en forme AUTHORÉE : SPARSE quand `navalPort` désigne une
  *  entrée de `naval-ports.json` (les champs présents sont des SURCHARGES locales), COMPLET sinon. */
 export const portProfileSchema = nommerChamps(z
   .strictObject({
-    ref: idDe('navalPort').optional(),
+    navalPort: ref('navalPort').optional(),
     taille: tailleDuLieuSchema.optional(),
     richesse: richesseDuLieuSchema.optional(),
     /** Colonne Production : ids de cargaison, `'commerce-mer'`/`'minimum-vital'` compris. */
@@ -73,34 +73,34 @@ export const portProfileSchema = nommerChamps(z
     /** Colonne Surplus : id de cargaison → indice. */
     surplus: recordDIds('cargo', z.number(), 'mer').optional(),
     demande: recordDIds('cargo', z.number(), 'mer').optional(),
-    /** Grand port cosmopolite (`MDG 15 l.342-348`). */
+    /** Grand port cosmopolite (`MDG 81 l.37-43`). */
     cosmopolite: z.boolean().optional(),
     signal: signalDuPortSchema.optional(),
   })
   .superRefine((port, ctx) => {
-    if (port.ref !== undefined) return;
+    if (port.navalPort !== undefined) return;
     for (const champ of ['taille', 'richesse', 'production'] as const) {
       if (port[champ] === undefined) {
         ctx.addIssue({
           code: 'custom',
           path: [champ],
-          message: `port sans « ref » : le profil est authoré EN ENTIER, « ${champ} » manque.`,
+          message: `port sans « navalPort » : le profil est authoré EN ENTIER, « ${champ} » manque.`,
         });
       }
     }
-  }), { ref: { label: "référence" , texte: { regime: "technique"} }, taille: { label: "taille" }, richesse: { label: "richesse" }, production: { label: "production" , texte: { regime: "technique"} }, surplus: { label: "surplus" , texte: { regime: "technique"} }, demande: { label: "demande" , texte: { regime: "technique"} }, cosmopolite: { label: "cosmopolite" }, signal: { label: "signal du port" } });
+  }), { navalPort: { label: "port du catalogue" }, taille: { label: "taille" }, richesse: { label: "richesse" }, production: { label: "production" , texte: { regime: "technique"} }, surplus: { label: "surplus" , texte: { regime: "technique"} }, demande: { label: "demande" , texte: { regime: "technique"} }, cosmopolite: { label: "cosmopolite" }, signal: { label: "signal du port" } });
 
 /** `LandMarketProfile` (`engine/landCargo.ts`) sans sa Taille ni sa Richesse, que porte le lieu (`tailleEcrite`,
- *  `richesseEcrite`) — indices de commerce terrestre/fluvial (`MSRC 13`). */
+ *  `richesseEcrite`) — indices de commerce terrestre/fluvial (`MSRC 40`). */
 export const landMarketProfileSchema = proseNommee(nommerChamps(z.strictObject({
   /** Colonne Produits : ids d'entrées de la voie `terre` de `cargoes.json` (marchandises ET marqueurs). */
   produits: refs('cargo', { sousListe: 'terre' }),
   demande: refs('cargo', { sousListe: 'terre' }).optional(),
   /** Ce que le lieu taxe ou interdit, un statut au plus une fois. Salzenmund 71 l.47 ; #7473 */
   trafic: listeCle(traficSchema, { nom: 'statut', de: (t) => t.statut.id }).optional(),
-  /** Le Lieu tire sa Richesse du COMMERCE (`MSRC 13 l.40-42`) — d100 de quantité inversé. */
+  /** Le Lieu tire sa Richesse du COMMERCE (`MSRC 40 l.39-41`) — d100 de quantité inversé. */
   commerceRichesse: z.boolean().optional(),
-  /** Régions à Vin/Eau-de-vie supérieurs (`MSRC 13 l.95`). */
+  /** Régions à Vin/Eau-de-vie supérieurs (`MSRC 40 l.93`). */
   wineBonusEchelons: z.number().optional(),
   backdrop: ref('fond').optional(),
 }), { produits: { label: "produits" , texte: { regime: "technique"} }, demande: { label: "demande" , texte: { regime: "technique"} }, trafic: { label: "trafic" }, commerceRichesse: { label: "richesse commerciale" }, wineBonusEchelons: { label: "bonus du vin" }, backdrop: { label: "fond" } }), 'worldMap.places[].landMarket.hostLine');
@@ -233,12 +233,12 @@ export const placePoiSchema = nommerChamps(z
     }
   }), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, icon: { label: "icône" , texte: { regime: "technique"} }, sceneId: { label: "scène" , texte: { regime: "technique"} }, service: { label: "service" , texte: { regime: "technique"} } });
 
-/** MSRC 7 l.109-111 */
+/** MSRC 30 l.5-7 */
 const amarrageSchema = enumNomme({ simple: 'Amarrage simple', 'cale-seche': 'Cale sèche' });
 
 /** `MapPlace` — lieu posé sur la carte ; être dans `scene` = être à ce lieu. Sa Taille et sa Richesse ont chacune UN
  *  porteur (`tailleEcrite`, `richesseEcrite`) : son port, sinon `taille` et `richesse` ; un marché exige l'un des deux.
- *  MSRC 13 l.44-60 */
+ *  MSRC 40 l.43-59 */
 export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObject({
   id: idDeLieuSchema,
   label: z.string(),
@@ -255,9 +255,9 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   embleme: emblemeSchema.optional(),
   /** Taille d'un lieu SANS port ; absente : le lieu n'est pas une agglomération. */
   taille: tailleDuLieuSchema.optional(),
-  /** Richesse d'un lieu SANS port (`richesseDuLieuSchema`), MSRC 13 l.52-60 et l.150-156. */
+  /** Richesse d'un lieu SANS port (`richesseDuLieuSchema`), MSRC 40 l.51-59 et l.146-152. */
   richesse: richesseDuLieuSchema.optional(),
-  /** Ceux que l'impôt du lieu frappe, à qui le tient ou à son conseil (`recettes`, `noyau/villes.ts`) ; exigés d'un lieu gouverné. MSRC 13 l.183-270 */
+  /** Ceux que l'impôt du lieu frappe, à qui le tient ou à son conseil (`recettes`, `noyau/villes.ts`) ; exigés d'un lieu gouverné. MSRC 40 l.178-263 */
   habitants: z.number().int().min(1).optional(),
   port: portProfileSchema.optional(),
   amarrage: amarrageSchema.optional(),
@@ -273,14 +273,14 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   when: conditionCondCtxSchema.optional(),
   couvre: couvreSchema.optional(),
   tenant: tenantDeFactionSchema.optional(),
-  /** Le droit que la ville lève à ses portes, à l'entrée comme à la sortie (`peagesDuTrajet`). EDOC 05 l.240 */
+  /** Le droit que la ville lève à ses portes, à l'entrée comme à la sortie (`peagesDuTrajet`). EDOC 027 l.7 */
   octroi: ref('reseauRoutier').optional(),
   presences: refs('faction').optional(),
   /** Les factions dont une bande peut faire de ce lieu son camp (`noyau/camps.ts`) ; absent : aucune. MyEdO/game#7875 */
   heberge: refs('faction').optional(),
   compagnies: z.array(compagnieDeDepartSchema).optional(),
   /** Les hommes en armes du lieu, qui le défendent au nom de son tenant (`noyau/garde.ts`) ; absent : ils ne sont pas
-   *  comptés. MSRC 13 l.276-282 ; MyEdO/game#7672 */
+   *  comptés. MSRC 40 l.269-274 ; MyEdO/game#7672 */
   effectif: effectifDuLieuSchema.optional(),
   /** Qui commande chaque poste du lieu : son chef, que la partie peut perdre et remplacer (`noyau/chefsDePoste.ts`). MyEdO/game#7672 */
   chefs: chefsDuLieuSchema.optional(),
@@ -384,17 +384,17 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
   from: ref(LIEUX_DE_LA_CARTE).optional(),
   /** Distance en kilomètres (`LDB 51 l.178`) — en MILLES sur une voie de procédure `mer`. */
   km: z.number(),
-  /** Nombre d'Étapes de base du trajet (`EDOC 8 l.23`, `l.40`), valeur de scénario, 0 pour une route qui se
+  /** Nombre d'Étapes de base du trajet (`EDOC 050 l.5`, `l.22`), valeur de scénario, 0 pour une route qui se
    *  marche sans Étape ; absent, la règle `voyage-etapes-km-par-etape`. */
   etapes: z.number().int().min(0).optional(),
   modes: z.array(travelModeSchema),
-  /** Billet d'auteur par véhicule (`EDO 01 l.142`), posé sur la première route du trajet couvert. */
+  /** Billet d'auteur par véhicule (`EDO 09 l.67`), posé sur la première route du trajet couvert. */
   billets: marquerCollection(recordDIds('vehicle', routeBilletSchema), marqueDeRecord()).optional(),
   /** Déplacement d'auteur par mode (`LDB 51 l.178`). À pied : force la vitesse. */
   speed: z.partialRecord(travelModeSchema, z.number(), { error: (iss) => (iss as { issues?: readonly { message: string }[] }).issues?.[0]?.message }).optional(),
   /** Seuil du d10 quotidien de péripétie (`LDB 51 l.208`) ; 0 = désactivé. */
   perilDie: z.number().optional(),
-  /** La table de rencontre que tire son dé du jour, à la place de toute autre. MSRC 10 l.5 */
+  /** La table de rencontre que tire son dé du jour, à la place de toute autre. MSRC 37 l.5 */
   rencontres: ref('table', undefined, 'tiree').optional(),
   perils: z.array(routePerilSchema).optional(),
   /** Cible du « Attaqués ! » ; `at` = ancrage DÉTERMINISTE en mer (fraction 0-1, défaut 0.5, #212). */
@@ -405,30 +405,30 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
   inns: z.boolean().optional(),
   /** La région la plus interne que traverse la route : celle de ses haltes et de sa météo (`regionDe`). MyEdO/game#5490 */
   region: ref(REGIONS_DE_LA_CARTE).optional(),
-  /** La voie de la route ; sans elle, la route se voyage à la procédure `route`. MSRC 07 l.11-17 ; MDG 13 l.9 */
+  /** La voie de la route ; sans elle, la route se voyage à la procédure `route`. MSRC 27 l.5-11 ; MDG 59 l.9 */
   voie: ref('voieDeDeplacement').optional(),
-  /** Le malus des Tests de Navigation sur ses eaux fluviales. MSR 06 l.46 */
+  /** Le malus des Tests de Navigation sur ses eaux fluviales. MSR 40 l.9 */
   navPenalty: z.number().int().max(-1).optional(),
   seaHeading: windDirectionSchema.optional(),
-  /** Le Détroit que traverse la route de mer, et où va son courant. MDG 13 l.499-509 */
+  /** Le Détroit que traverse la route de mer, et où va son courant. MDG 67 l.37-47 */
   detroit: ref('detroit').optional(),
   courantDuDetroit: windDirectionSchema.optional(),
-  /** La sorte de ses postes de péage (`reseau-routier.json`), que lit `peagesDuTrajet` ; absente : elle est libre. EDOC 10 l.30 ; MSRC 06 l.48 */
+  /** La sorte de ses postes de péage (`reseau-routier.json`), que lit `peagesDuTrajet` ; absente : elle est libre. EDOC 059 l.7 ; MSRC 23 l.13 */
   peage: ref('reseauRoutier').optional(),
-  /** Le nombre d'écluses de la route fluviale, chacune un poste de péage. MSRC 06 l.42-44 */
+  /** Le nombre d'écluses de la route fluviale, chacune un poste de péage. MSRC 23 l.7-9 */
   ecluses: z.number().int().min(1).optional(),
-  /** La table de rencontre tirée à l'approche de chacune. MSRC 06 l.87-89 */
+  /** La table de rencontre tirée à l'approche de chacune. MSRC 25 l.3-5 */
   rencontresALEcluse: ref('table', undefined, 'tiree').optional(),
   /** Route HORS-PISTE : à travers champs, plus lente (`WorldMapParams.offRoadSpeedFactor`), jamais tracée sur la carte mais
    *  offerte parmi les trajets. Décision de l'utilisateur, 2026-12-03, MyEdO/game#5702 (commentaire 7374605946) : « Chaque lieu
    *  est relié au plus proche à travers champs, plus lentement ; la carte ne dessine rien, le trajet apparaît quand on choisit
    *  le lieu. » */
   horsPiste: z.boolean().optional(),
-  /** Périls de rivière tirés chaque jour (`MSRC 7 l.119-166`, `river-perils.json`). */
+  /** Périls de rivière tirés chaque jour (`MSRC 31 l.3-33, MSRC 32 l.3-17`, `river-perils.json`). */
   riverPerils: z.array(nommerChamps(z.strictObject({ perilId: z.string(), chance: z.number() }), { perilId: { label: "péril" , texte: { regime: "technique"} }, chance: { label: "probabilité" } })).optional(),
   /** PRATICABILITÉ du trajet (`champsDAcces`) — axe ARÊTE du gating narratif, indépendant de `mapPlaceSchema.when`. */
   ...champsDAcces,
-  /** Exposition HYDRIQUE de la descente (`MSRC 16 l.5-13`) — déclenche l'Effet `waterExposure`. */
+  /** Exposition HYDRIQUE de la descente (`MSRC 53 l.5-9, MSRC 54 l.3-5`) — déclenche l'Effet `waterExposure`. */
   riverExposure: nommerChamps(z
     .strictObject({
       source: z.string().optional(),

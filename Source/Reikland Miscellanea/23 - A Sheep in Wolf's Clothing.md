@@ -130,13 +130,13 @@ A close-knit family working the land. The Older Limburgs are nearing the end of 
 
 ### **Luther**
 
-### **Additional Skills:** Trade (Farmer) 55
+**Additional Skills:** Trade (Farmer) 55
 
 A hard-working, Sigmar-fearing man. The farm's been in his family for generations, and he hopes many more. He loves his family dearly, obeying Heinrich more to protect them than himself. He loves Aunt Mags too, although he tries not to be too attached because, well, she's not getting any younger...
 
 ### **Rita**
 
-### **Additional Skills:** Endurance 60
+**Additional Skills:** Endurance 60
 
 Luther's loving wife. She works every bit as hard as Luther, caring for the youngest and managing the cattle, finances and household. She would die (or kill) to protect her children. Less fond of Aunt Mags than her husband, but respects and fears her prophetic ramblings...
 
@@ -152,19 +152,19 @@ Hari, the eldest Limburg child, is 26. Works the smithy, repairing tools and sho
 
 ### **Albert, Hilda, Karl**
 
-### **Additional Skills:** Dodge 35, Perception 40
+**Additional Skills:** Dodge 35, Perception 40
 
 The next-to youngest Limburg children: Albert is 10, Hilda and Karl both 9. Equal parts energy, curiosity and mischief, prone to asking deeply personal questions in public with unwavering stares.
 
 ### **Irma**
 
-### **Additional Talents:** Luck
+**Additional Talents:** Luck
 
 Irma, the youngest is a substantial toddler, only 3. She is fond of wandering into dangerous situations that she inevitably survives unscathed (although her siblings often get injured saving her). Treat Irma as though she has unlimited Fate points — a trait that is certainly not shared with anyone else about her. She calls all four-legged animals 'Puppy!' with great delight. Perhaps unsurprisingly, cats fear her like no other Limburg. She actually possesses the gift of second sight, and insists on calling Heinrich 'Hans', which completely unnerves him. He pretends she is saying 'hands' as some sort of a game. So any time she calls him by his real name, he has to clap his hands. This adds to his mounting discomfort and stress.
 
 ### **Aunt Mags**
 
-### **Additional Skills:** Gossip 95, Trade (Poisoner) 75
+**Additional Skills:** Gossip 95, Trade (Poisoner) 75
 
 Almost 70, which surprises her as much as Luther and Rita. Never seems to leave her rocking chair by the hearth, draped in blankets. Rarely awake except for meals. She appears to live in her own world, humming ancient folk songs or smiling at something no one else sees. She occasionally issues cryptic and prophetic warnings, which the rest of the family respect greatly. Much more lucid and sly than she lets on, she was happy to take Heinrich's money in exchange for foretelling the Characters that Heinrich should go free. She hides a small fortune (12 Gold Crowns) under her mattress.
 

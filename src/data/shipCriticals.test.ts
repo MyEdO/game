@@ -14,7 +14,7 @@ function expectContiguousD10(table: ReturnType<typeof rangees>) {
 /** Les rangées à fourchette de la localisation `localisation` sur la table de mer. */
 const rangees = (localisation: string) => critiquesDe('navire', localisation).tirage!.rows;
 
-describe('Blessures critiques sur un navire (MDG 13)', () => {
+describe('Blessures critiques sur un navire (MDG 70)', () => {
   it.each(['avirons', 'cargaison', 'coque', 'equipements', 'greement'])('%s : une table d10 contiguë', (localisation) => {
     expectContiguousD10(rangees(localisation));
   });

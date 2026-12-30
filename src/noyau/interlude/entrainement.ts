@@ -47,7 +47,7 @@ export function payerLeTuteur(get: Get, set: Set, heroId: string, tuteur: PrixRe
 
 /** Acquiert le Talent de clé `cle` (`cleDuTalentAApprendre`) hors carrière pour `h` (PX du Talent, effets d'acquisition), puis paie le tuteur
  *  `tuteur` ; débité APRÈS l'écriture des PX (`depenserPx`) : la Bourse se lit sur l'acteur écrit. Rend l'entrée du
- *  Talent acquis, ou `null` sans Talent acquis (rien n'est débité). LDB 23 l.66-72 ; CRB 048 l.224-226 */
+ *  Talent acquis, ou `null` sans Talent acquis (rien n'est débité). LDB 23 l.64-70 ; CRB 048 l.224-226 */
 export function apprendreLeTalent(get: Get, set: Set, h: Combatant, cle: IdDeTalentAApprendre, tuteur: PrixResolu, source: SourceDuFait): EntreeDuJournal | null {
   const cat = get().catalogue;
   const talent = parseRefKey(cle);
@@ -82,7 +82,7 @@ function apprentissageSansTest(get: Get, set: Set, heroId: string, def: Activity
  *  (`coutDeLAugmentation`) et tuteur `tuteur`, lié (`prixDuTuteur`). `opt` recalculée ICI depuis les données du héros
  *  (`optionDEntrainement`).
  *  Une Compétence de Base hors carrière encore inconnue est ACQUISE à 0 Augmentation puis augmentée
- *  (même geste qu'`acheterLaCompetence`, LDB 09 l.42). LDB 23 l.132-136 ; CRB 048 l.216 */
+ *  (même geste qu'`acheterLaCompetence`, LDB 09 l.42). LDB 23 l.130-134 ; CRB 048 l.216 */
 function entrainementStart(get: Get, set: Set, heroId: string, def: ActivityDef, cle: string, tuteur: PrixResolu): void {
   const st = heroState(get(), heroId);
   const h = porteurParId(get(), heroId);
@@ -123,7 +123,7 @@ type CibleDuTuteur = Extract<Cloture, { verbe: 'reprendreAvecLeTuteur' }>['cible
 
 /** Prend l'Activité à tuteur `def` du héros `heroId` sur `cible`, que le choix `pratiquer` a jugée (`refusDApprentissage`,
  *  `refusDEntrainement`) : le prix de son tuteur à la période (`prixDuTuteurALaPeriode`) se lie à la porte, puis
- *  l'Activité reprend (`reprendreAvecLeTuteur`). LDB 23 l.66-72, l.132-136 ; CRB 048 l.214-226 */
+ *  l'Activité reprend (`reprendreAvecLeTuteur`). LDB 23 l.64-70, l.130-134 ; CRB 048 l.214-226 */
 export function prendreLeTuteur(get: Get, set: Set, heroId: string, def: ActivityDef, cible: CibleDuTuteur): void {
   const h = garanti(porteurParId(get(), heroId), heroId, 'participant de l’interlude');
   const cat = get().catalogue;
@@ -135,7 +135,7 @@ export function prendreLeTuteur(get: Get, set: Set, heroId: string, def: Activit
 
 /** Reprend l'Activité de `c` sur sa cible, le prix de son tuteur lié : hors de la bourse de son héros, refusée sans être
  *  consommée ; sinon l'Apprentissage à Test ouvre son jet, qui paie à sa clôture, l'Apprentissage sans Test et
- *  l'Entraînement s'achètent et paient aussitôt. LDB 23 l.66-72, l.132-136 ; CRB 048 l.214-226 */
+ *  l'Entraînement s'achètent et paient aussitôt. LDB 23 l.64-70, l.130-134 ; CRB 048 l.214-226 */
 export function reprendreAvecLeTuteur(get: Get, set: Set, c: Extract<Cloture, { verbe: 'reprendreAvecLeTuteur' }>): void {
   const tuteur = resoudreLePrix(get(), c.prix, c.heroId);
   if (refuseSi(get, set, (s) => refusDuPrix(s, tuteur))) return;

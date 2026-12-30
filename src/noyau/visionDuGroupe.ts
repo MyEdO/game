@@ -109,12 +109,17 @@ function apercuDuGroupe(etat: EntreesDeLaConnaissance, c: Combatant, comme: Para
   return (yeux.length ? yeux : etat.battle.combatants.filter((x) => duCampDuGroupe(etat, x))).some((x) => apercoit(x, c, cat, comme));
 }
 
+/** Les formes de l'op `inapercu` sous lesquelles un corps se tient à la carte. */
+const FORMES_VUES = ['invisible', 'tapi', 'leurre'] as const;
+export type FormeInapercue = (typeof FORMES_VUES)[number];
+const estUneFormeVue = (forme: string): forme is FormeInapercue => (FORMES_VUES as readonly string[]).includes(forme);
+
 /** Ce que le groupe sait de ce qui cache `c` (op `inapercu`) : sa forme, `null` s'il n'est pas caché ou que nul du groupe ne
  *  l'a percé. */
-export function formeInapercue(etat: EntreesDeLaConnaissance, c: Combatant): 'invisible' | 'leurre' | null {
+export function formeInapercue(etat: EntreesDeLaConnaissance, c: Combatant): FormeInapercue | null {
   const passifs = [...passifsAvecLesTraits(c, etat.catalogue ?? catalogueDuProcessus()), ...(c.passifsProjetes ?? [])].map(({ op }) => op);
   if (passifs.some((o) => o.op === 'revele') || !(duCampDuGroupe(etat, c) || apercuDuGroupe(etat, c, 'adversaire'))) return null;
-  return passifs.flatMap((o) => (o.op === 'inapercu' && o.objet === undefined && !o.groupes && (o.forme === 'invisible' || o.forme === 'leurre') ? [o.forme] : []))[0] ?? null;
+  return passifs.flatMap((o) => (o.op === 'inapercu' && o.objet === undefined && !o.groupes && estUneFormeVue(o.forme) ? [o.forme] : []))[0] ?? null;
 }
 
 /** `c` est-il en vue du groupe : tout combattant l'est sans héros au groupe (`party` vide, la partie dérivée d'une
@@ -149,7 +154,7 @@ export function caseDeZoneEnVue(etat: Pick<Jeu, 'battle'> & EntreesDeLaConnaissa
 export const enEmbuscade = (e: Pick<SceneEntity, 'combat'>): boolean => !!e.combat?.hiddenUntilCombat;
 
 /** Le décor `e`, ou l'objet au sol qu'il montre, est-il fondu dans l'ombre par un effet d'un acteur en jeu (`objetsInapercus`) : nul ne le voit, ne le
- *  touche ni ne le ramasse. VDM 08 l.530-534 */
+ *  touche ni ne le ramasse. VDM 51 l.292-296 */
 export const decorInapercu = (s: Partial<Pick<VisionInput, 'battle' | 'party'>>, e: Pick<SceneEntity, 'id' | 'kind'>): boolean =>
   e.kind === 'prop' && (s.battle?.combatants ?? s.party ?? []).some((c) => objetsInapercus(c).has(e.id));
 

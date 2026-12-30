@@ -111,7 +111,7 @@ function pageDuRelais({ e, servi, congediement }: Lecture): Page {
 }
 
 /** Ce que dit l'étiquette d'une arme mal maîtrisée (`Maniement.maitrise` faux) : sans sa Spécialisation, ou maniée par
- *  une autre qui la pénalise. LDB 62 l.139 ; LDB 62 l.180-192 */
+ *  une autre qui la pénalise. LDB 62 l.137 ; LDB 62 l.178-190 */
 const NON_MAITRISEE = { mot: 'Non entraîné', bulle: 'sa Compétence ne couvre pas pleinement ce Groupe d’armes : l’arme y perd ses Atouts ou le Test du DR' };
 
 /** La forge pour le héros servi : à gauche ce qu'il porte — ses deux mains, son arme à distance, qu'il tire de loin
@@ -198,7 +198,7 @@ function provisions(e: J.PartieDuRoguelite, h: J.Heros, vente: readonly J.Articl
 }
 
 /** L'hospice pour le héros servi : son état à gauche, chaque soin en carte — ce qu'il fait, ce qu'il coûte, et
- *  pourquoi il est fermé —, puis les potions et remèdes qu'il lui vend (`provisionsEnVente`). LDB 18 l.204-239 ; LDB 42 */
+ *  pourquoi il est fermé —, puis les potions et remèdes qu'il lui vend (`provisionsEnVente`). LDB 18 l.202-237 ; LDB 42 */
 function pageDeLaChapelle({ e, servi: h }: Lecture): Page {
   if (!h) return { type: 'cartes', cartes: [placard('journal/soin', 'Personne à soigner')] };
   const ruine = J.enRuine(e.niveaux, 'hospice') ? 'L’hospice est en ruine.' : null;

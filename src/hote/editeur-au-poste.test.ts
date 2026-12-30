@@ -961,8 +961,9 @@ describe('l’éditeur de carte au poste, la scène', () => {
     expect(texte(tourne, 'scene/nord')).toBe('Nord : 15° dans le sens horaire');
     expect(boutonDe(presser(boutonDe(tourne, 'scene/nord/defaut')), 'scene/nord/defaut').presse).toBe(true);
 
-    const meteo = valeursDeLInspecteur(tourne, 'scene/meteo').find((b) => !b.presse && b.id !== 'scene/meteo/aucune')!;
-    expect(boutonDe(presser(meteo), meteo.id).presse).toBe(true);
+    const degre = (e: Edition, axe: string) => valeursDeLInspecteur(e, `scene/meteo/${axe}`).find((b) => !b.presse)!;
+    const temps = degre(tourne, 'temps'), sousLeTemps = presser(temps), vent = degre(sousLeTemps, 'vent'), sousLeVent = presser(vent);
+    expect([temps, vent].map(({ id }) => boutonDe(sousLeVent, id).presse), 'chaque axe du ciel se pose sans défaire l’autre').toEqual([true, true]);
     const falaise = valeursDeLInspecteur(tourne, 'scene/relief/cliff').find((b) => !b.presse)!;
     expect(boutonDe(presser(falaise), falaise.id).presse).toBe(true);
     const pente = presser(boutonDe(tourne, 'scene/toiture/pente/plus'));
@@ -1316,7 +1317,7 @@ describe('l’éditeur de carte au poste, le combat et l’ameublement', () => {
     expect(annulee.surcouche.reperes.map((r) => r.id), 'un seul cran : l’annulation retire les quatre').toEqual(avant.map((r) => r.id));
   });
 
-  it('un personnage de carrière : un Talent qu’ajoute un Talent choisi est offert aux Niveaux suivants (LDB 10 l.467 ; #773)', () => {
+  it('un personnage de carrière : un Talent qu’ajoute un Talent choisi est offert aux Niveaux suivants (LDB 10 l.465 ; #773)', () => {
     const { editer } = auPoste(contenuDeLEditeur);
     const jouer = (edition: unknown) => editer({ edition });
     const presser = (b: Bouton) => editer(b.jeu);

@@ -71,7 +71,7 @@ describe('hors combat, le refus d’un geste local se dit à l’écran, hors du
 });
 
 /** Un combat sur la scène de test, l'ennemi à trois cases : `h` héros du siège local à l'arbalète, `e` ennemi de l'IA ; les armes
- *  à distance bannies de la rencontre, ou, sous `blizzard`, permises sous un temps qui les rend inutiles (EDOC 08 l.127). */
+ *  à distance bannies de la rencontre, ou, sous `blizzard`, permises sous un temps qui les rend inutiles (EDOC 052 l.80). */
 function combat({ blizzard = false }: { blizzard?: boolean } = {}) {
   const arbalete: Weapon = { label: 'Arbalète', type: 'distance', damage: { plusBF: false, flat: 9 }, qualities: [], uid: 'arb' } as unknown as Weapon;
   const h = combattantDeTest({ id: 'h', label: 'Hilda', camp: 'groupe', pos: { x: 0, y: 0 }, weapons: [arbalete] });
@@ -80,7 +80,7 @@ function combat({ blizzard = false }: { blizzard?: boolean } = {}) {
     combatants: [h, e], order: [h.id, e.id], baseOrder: [h.id, e.id], turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, banRanged: !blizzard,
   } as unknown as BattleState;
-  const scene: Scene = blizzard ? { ...testScene(), weather: { id: 'blizzard' } as Scene['weather'] } : testScene();
+  const scene: Scene = blizzard ? { ...testScene(), meteo: { temps: { id: 'blizzard' } } } : testScene();
   const banc = ouvrirLeBanc({ etat: { party: [h], battle, mode: 'battle', scene, net: initialNet() } });
   if (blizzard) banc.recomposer(catalogueSousLesTempsDeTest(banc.getState().catalogue));
   return { banc, h, e, arbalete };
@@ -96,7 +96,7 @@ describe('en combat, le refus se dit au siège qui contrôle l’acteur, à lui 
     expect([apres.refus?.raison, apres.journal, apres.battle!.log]).toEqual([{ motif: 'armesADistanceBannies', arme: dataLabel(arbalete.label) }, avant.journal, avant.battle!.log]);
   });
 
-  it('sous un temps qui rend le tir inutile, le refus le dit, au plan d’attaque comme au jet (É6, EDOC 08 l.127)', () => {
+  it('sous un temps qui rend le tir inutile, le refus le dit, au plan d’attaque comme au jet (É6, EDOC 052 l.80)', () => {
     const { banc, h, e, arbalete } = combat({ blizzard: true });
     const raison = { motif: 'tirEmpecheParLeTemps', arme: dataLabel(arbalete.label) };
     const plan = attackPlan(banc.getState, h, e);
@@ -105,7 +105,7 @@ describe('en combat, le refus se dit au siège qui contrôle l’acteur, à lui 
     expect([plan, banc.getState().refus?.raison]).toEqual([{ kind: 'bloque', reason: raison }, raison]);
   });
 
-  it('sous ce temps, la fenêtre d’attaque et le survol disent le temps, pas la Ligne de Vue (É6, EDOC 08 l.127)', () => {
+  it('sous ce temps, la fenêtre d’attaque et le survol disent le temps, pas la Ligne de Vue (É6, EDOC 052 l.80)', () => {
     const { banc, h, e, arbalete } = combat({ blizzard: true });
     const survol = hoverTargeting(banc.getState, h, e);
     openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'arb' }, fixtureText('Attaque'), 'action/attaquer');

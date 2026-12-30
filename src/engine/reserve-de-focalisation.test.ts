@@ -1,6 +1,6 @@
 /**
- * Réserve de Focalisation : LDB 46 l.128-132 (option désactivée) ; VDM 02 l.48, l.131-137 sous
- * `magie-vdm-incantation`, l.139-141 pour l'Interruption volontaire. Couture unique `castingNumberOf(…, caster)` → `reserveDeFocalisation`.
+ * Réserve de Focalisation : LDB 46 l.131-135 (option désactivée) ; VDM 10 l.48, l.131-137 sous
+ * `magie-vdm-incantation`, VDM 10 l.139-141 pour l'Interruption volontaire. Couture unique `castingNumberOf(…, caster)` → `reserveDeFocalisation`.
  */
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
@@ -54,7 +54,7 @@ const LDB = sous(false);
 const VDM = sous(true);
 const jet = (sl: number, success = true): TestResult => ({ roll: success ? 22 : 87, target: 50, success: verdictFixe(success), sl: drFixe(sl), isDouble: false });
 
-describe('option désactivée — LDB 46 l.132, inchangé', () => {
+describe('option désactivée — LDB 46 l.135, inchangé', () => {
   it('Focalisation aboutie : NI 0 sur CE sort seulement ; inaboutie : aucun effet', () => {
     const c = wiz({ spell: PETIT.id, dr: 4 });
     expect(castingNumberOf(PETIT, {}, [], c, LDB)).toBe(0);
@@ -79,7 +79,7 @@ describe('option désactivée — LDB 46 l.132, inchangé', () => {
   });
 });
 
-describe('option VDM — réserve du Vent (VDM 02 l.131-133)', () => {
+describe('option VDM — réserve du Vent (VDM 10 l.131-133)', () => {
   it('réduit de 1 par DR, plancher 0, tout sort du même Vent', () => {
     expect(castingNumberOf(GRAND, {}, [], wiz({ spell: PETIT.id, dr: 2 }), VDM)).toBe(6);
     expect(castingNumberOf(GRAND, {}, [], wiz({ spell: PETIT.id, dr: 9 }), VDM)).toBe(0);
@@ -96,20 +96,20 @@ describe('option VDM — réserve du Vent (VDM 02 l.131-133)', () => {
     expect(reserveDeFocalisation(wiz({ spell: PETIT.id, dr: 2 }, {}), PRIERE, {}, VDM)).toBe(0);
   });
 
-  it('Surincantation : budget sur le NI réduit, la réserve jamais ajoutée au DR (l.137)', () => {
+  it('Surincantation : budget sur le NI réduit, la réserve jamais ajoutée au DR (VDM 10 l.137)', () => {
     const res = evaluateCasting(wiz({ spell: PETIT.id, dr: 3 }), GRAND, jet(7), undefined, {}, undefined, VDM);
     expect(res.niRequired).toBe(5);
     expect(res.sl).toBe(7);
     expect(castOvercastBudget(GRAND, res, undefined, wiz(), VDM)).toBe(7 - 5);
   });
 
-  it('Surincantation : la réserve au-delà du NI est perdue, jamais versée au budget (l.133, l.137)', () => {
+  it('Surincantation : la réserve au-delà du NI est perdue, jamais versée au budget (VDM 10 l.133, VDM 10 l.137)', () => {
     const res = evaluateCasting(wiz({ spell: PETIT.id, dr: 12 }), GRAND, jet(7), undefined, {}, undefined, VDM);
     expect(res.niRequired).toBe(0);
     expect(castOvercastBudget(GRAND, res, undefined, wiz(), VDM)).toBe(7);
   });
 
-  it('échec du jet, puis réussite au DR sous le NI réduit : perte et Imparfaite Mineure (l.48, l.135)', () => {
+  it('échec du jet, puis réussite au DR sous le NI réduit : perte et Imparfaite Mineure (VDM 10 l.48, VDM 10 l.135)', () => {
     const c = wiz({ spell: PETIT.id, dr: 3 });
     expect(incantationFocaliseeEchouee(evaluateCasting(c, GRAND, jet(-2, false), undefined, {}, undefined, VDM), VDM)).toBe(true);
     const sous = evaluateCasting(c, GRAND, jet(4), undefined, {}, undefined, VDM);
@@ -133,7 +133,7 @@ describe('option VDM — réserve du Vent (VDM 02 l.131-133)', () => {
   });
 });
 
-describe('Maladresse de Focalisation : LDB 46 l.140 ; VDM 02 l.149 sous option', () => {
+describe('Maladresse de Focalisation : LDB 46 l.143 ; VDM 10 l.149 sous option', () => {
   const rate = (roll: number, isDouble: boolean) => ({ roll, success: verdictFixe(false), isDouble });
 
   it('option désactivée : tout double ou tout résultat finissant par 0 raté, table Majeure', () => {
@@ -149,7 +149,7 @@ describe('Maladresse de Focalisation : LDB 46 l.140 ; VDM 02 l.149 sous option',
     expect(tableDeMaladresseDeFocalisation(VDM)).toBe('mineure');
   });
 
-  it('Domaine à dizaines en mer : la Maladresse s’élargit aussi aux résultats finissant par 0, sous l’option (MDG 02 l.179)', () => {
+  it('Domaine à dizaines en mer : la Maladresse s’élargit aussi aux résultats finissant par 0, sous l’option (MDG 11 l.9)', () => {
     const domaine = { ...DOMAINE_A, id: 'domaine-de-mer-de-test', seaModifier: { critFumbleOnTens: true as const } };
     const livre = livreDe(VDM);
     const enMer = catalogueDeTest({ ...livre, 'domains.json': [...(livre['domains.json'] ?? []), domaine] });
@@ -164,7 +164,7 @@ describe('Maladresse de Focalisation : LDB 46 l.140 ; VDM 02 l.149 sous option',
   });
 });
 
-describe('une réserve, un Vent, rompue par une autre Action (VDM 02 l.131, l.139, l.141)', () => {
+describe('une réserve, un Vent, rompue par une autre Action (VDM 10 l.131, l.139, l.141)', () => {
   const lanceur = (dr: number) => wiz({ spell: SORT_A.id, dr }, { spec: DOMAINE_A.id });
 
   it('option désactivée : ni Vent refusé, ni réserve à évacuer, ni rupture', () => {
@@ -202,7 +202,7 @@ const RUBRIQUES = { type: 'Domaine de test', xp: 200, components: '', conditions
 const RITUEL = { ...SORT_COMMUN, id: 'rituel-de-reserve', commun: undefined, cn: 35, isRitual: true, ritual: { ...RUBRIQUES, domains: [DOMAINE_A.id, DOMAINE_B.id] as never[], reduced: undefined } };
 const RITUEL_REDUIT = { ...RITUEL, id: 'rituel-reduit-de-reserve', cn: 50, ritual: { ...RUBRIQUES, domains: [], reduced: { cn: 25, xp: 100, domains: [DOMAINE_B.id] as never[] } } };
 
-describe('NI d’un Rituel : grimoire ×4, puis moitié en Activité (VDM 02 l.369, l.777), aux deux régimes', () => {
+describe('NI d’un Rituel : grimoire ×4, puis moitié en Activité (VDM 12 l.11, VDM 13 l.13), aux deux régimes', () => {
   const ACTIVITE: CastingNumberMod[] = [{ divide: 2, round: 'superieur', source: { book: 'vents-de-la-magie', page: 34 } }];
   const avecRituels = (option: boolean) => catalogueDesVents(catalogueDuProcessus(), { [RULE]: option }, RITUEL, RITUEL_REDUIT);
   const ETEINTE = avecRituels(false);
@@ -234,7 +234,7 @@ describe('NI d’un Rituel : grimoire ×4, puis moitié en Activité (VDM 02 l.3
   });
 });
 
-describe('bâton enchanté tenu : −1 au NI (VDM 12 l.48)', () => {
+describe('bâton enchanté tenu : −1 au NI (VDM 73 l.11)', () => {
   const au4e = catalogueDesVents(catalogueDuProcessus(), {}, GRAND, AUTRE_VENT, RITUEL);
   const au5e = catalogueDeTest({ ...livreDe(au4e), coeur: '5e' });
   /** Un mage du Domaine A, un bâton du Domaine `spec` en main, ou au sac. */

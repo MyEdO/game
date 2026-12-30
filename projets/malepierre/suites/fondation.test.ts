@@ -73,7 +73,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     expect(new Set(factions.map((f) => f.blason!.embleme)).size, 'chacune son emblème').toBe(8);
   });
 
-  it('un candidat qui part avec son avance n’entre pas au groupe, l’écran le dit et l’offre continue (AA 09 l.465)', () => {
+  it('un candidat qui part avec son avance n’entre pas au groupe, l’écran le dit et l’offre continue (AA 74 l.201)', () => {
     for (let graine = 1; graine <= 40; graine++) {
       const { joueur, etat, jouer, chef } = fonder('clan-eshin', graine);
       chef();
@@ -253,7 +253,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     jouer({ type: NOM_DE_VERBE.renvoyerLeHeros, args: [premier!.id] });
     expect([etat().party, prets(joueur).length]).toEqual([[], 3]);
     chef();
-    // Un candidat peut partir avec son avance (AA 09 l.465).
+    // Un candidat peut partir avec son avance (AA 74 l.201).
     while (etat().party.length < 2) jouer(candidatsOfferts(etat()).find((c) => c.refus === null)!.engagement);
     const [second, recrue] = etat().party;
     expect([chefDeBande(etat(), etat().compagnieDuGroupe)?.id, lieutenantsDe(etat(), etat().compagnieDuGroupe).map((h) => h.id), !!recrue!.gages]).toEqual([second!.id, [recrue!.id], true]);

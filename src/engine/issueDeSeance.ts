@@ -2,7 +2,7 @@
  * Les issues de Test qu'un porteur peut décider, chacune une fois par séance (op passive `issueDeSeance`) ou sans compte (op
  * passive `reussiteDOffice`), et la réussite acquise au prochain Test (`prochainTestDOffice`) : le Test visé, la source dont l'usage se compte (`usagesDeSeance`), et ce que la décision change
  * à un jet posé. L'issue se pose par la voie des jets forcés (`ForcedResolve.decidee`, verbe `deciderLIssue`).
- * LDB 10 l.1016-1020 ; CRB 021 l.514 ; HEPG 17 l.21 ; ADE3 16 l.19 ; DSLF 024 l.27
+ * LDB 10 l.1012-1016 ; CRB 021 l.514 ; HEPG 17 l.21 ; ADE3 16 l.19 ; DSLF 024 l.27
  */
 import type { ActiveEffect, Combatant, ContexteDeTest } from './types';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
@@ -56,7 +56,7 @@ export function prochainTestDOffice(c: Combatant, jet: { skill?: RefDesignee; co
   return pris.length ? { effets: pris.map((p) => p.effet), dr: Math.max(...pris.map((p) => p.dr)) } : null;
 }
 
-/** L'issue décidée change-t-elle l'issue posée ? Elle la remplace, sans s'y ajouter. LDB 10 l.1020 */
+/** L'issue décidée change-t-elle l'issue posée ? Elle la remplace, sans s'y ajouter. LDB 10 l.1016 */
 export function changeLIssue(decidee: IssueDecidee, posee: { won: boolean; sl: number }): boolean {
   return decidee.issue === 'reussite' ? !posee.won || posee.sl < decidee.sl : posee.won;
 }

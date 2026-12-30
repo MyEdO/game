@@ -371,31 +371,6 @@
     }
    },
    {
-    "id": "bande-reduite",
-    "perdue": true,
-    "when": {
-     "kind": "all",
-     "of": [
-      {
-       "kind": "membresVivants",
-       "min": 1
-      },
-      {
-       "kind": "not",
-       "of": {
-        "kind": "membresVivants",
-        "min": 3
-       }
-      }
-     ]
-    },
-    "pendantJours": 16,
-    "titre": "La bande se défait",
-    "sousTitre": {
-     "texte": "Il faut être trois pour tenir une rue."
-    }
-   },
-   {
     "id": "cite-perdue",
     "perdue": true,
     "when": {
@@ -24056,6 +24031,34 @@
      "pos": {
       "x": 14,
       "y": 15
+     }
+    },
+    {
+     "id": "leonhardt-vogelsang",
+     "kind": "personnage",
+     "pos": {
+      "x": 10,
+      "y": 9
+     },
+     "label": "Leonhardt Vogelsang",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "artiste": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-pourpre"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "recruteur"
      }
     }
    ],
@@ -124648,6 +124651,34 @@
       "x": 12,
       "y": 11
      }
+    },
+    {
+     "id": "sire-morrsfried",
+     "kind": "personnage",
+     "pos": {
+      "x": 11,
+      "y": 7
+     },
+     "label": "Sire Morrsfried",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "garde": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-noir"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "recruteur"
+     }
     }
    ],
    "dialogues": [],
@@ -174046,6 +174077,34 @@
      "pos": {
       "x": 10,
       "y": 12
+     }
+    },
+    {
+     "id": "klaus-spatenbruch",
+     "kind": "personnage",
+     "pos": {
+      "x": 10,
+      "y": 8
+     },
+     "label": "Klaus Spatenbruch",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "villageois": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-brun"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "recruteur"
      }
     }
    ],
@@ -239128,6 +239187,34 @@
       "x": 13,
       "y": 16
      }
+    },
+    {
+     "id": "vico-l-as",
+     "kind": "personnage",
+     "pos": {
+      "x": 6,
+      "y": 7
+     },
+     "label": "Vico l’As",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "archer": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-vert-sombre"
+       }
+      }
+     },
+     "etablissement": {
+      "id": "recruteur"
+     }
     }
    ],
    "dialogues": [],
@@ -286901,7 +286988,48 @@
     },
     "region": {
      "id": "zone-quartier-riche"
-    }
+    },
+    "services": [
+     {
+      "id": "recruteur",
+      "kind": {
+       "id": "place"
+      },
+      "hostLine": "*Sous un lustre qui se balance au vent, un homme accorde son luth pour des fauteuils vides.*\n\n« Le public est mort, la salle est belle. Emmenez-moi, j’ai besoin d’un refrain qui finisse mal. »",
+      "label": "Le salon sans toit",
+      "offres": [
+       {
+        "id": "recruter",
+        "label": "« Chante pour nous, on te paiera. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "offrirDesRecrues",
+          "profil": "recrues-du-quartier-riche",
+          "label": "Le barde du Quartier Riche"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "quartier-riche"
+        }
+       },
+       "tenant": {
+        "factionDuGroupe": true
+       }
+      },
+      "refus": {
+       "texte": "Ce quartier ne vous appartient pas."
+      }
+     }
+    ]
    },
    {
     "id": "horloge",
@@ -287210,6 +287338,95 @@
         "refus": {
          "texte": "Elle ne se bat qu’avec les Sœurs de Sigmar, ou votre bande a déjà interrogé Brigandsburg cette semaine."
         }
+       },
+       {
+        "id": "chercher-ulli-et-marquand",
+        "label": "« Deux lames sans scrupules. Ulli et Marquand, ils sont en ville ? »",
+        "flow": {
+         "kind": "sequence",
+         "etapes": [
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "setFlag",
+            "flag": "recherche-a-brigandsburg"
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "delayedEffect",
+            "afterDays": 8,
+            "flow": {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "recherche-a-brigandsburg",
+              "value": false
+             }
+            }
+           }
+          },
+          {
+           "kind": "test",
+           "test": {
+            "skill": {
+             "id": "ragot"
+            },
+            "difficulty": "intermediaire",
+            "label": "Trouver Ulli et Marquand",
+            "stake": {
+             "authored": "Marquand le bretteur et Ulli au grand marteau, une seule bataille : dix semaines de leurs gages en prime. L’échec coûte la journée, comme une recherche quand ils servent déjà une bande."
+            }
+           },
+           "reussite": {
+            "kind": "effet",
+            "effet": {
+             "type": "offrirDesRecrues",
+             "profil": "ulli-et-marquand",
+             "label": "Ulli et Marquand"
+            }
+           },
+           "echec": {
+            "kind": "sequence",
+            "etapes": []
+           }
+          }
+         ]
+        },
+        "temps": {
+         "minutes": 1440
+        },
+        "when": {
+         "kind": "all",
+         "of": [
+          {
+           "kind": "flag",
+           "expr": "!recherche-a-brigandsburg"
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "soeurs-de-sigmar"
+            }
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "repurgateurs"
+            }
+           }
+          }
+         ]
+        },
+        "refus": {
+         "texte": "Ils refusent de servir votre faction, ou votre bande a déjà interrogé Brigandsburg cette semaine."
+        }
        }
       ]
      }
@@ -287406,6 +287623,113 @@
             "kind": "factionDuGroupe",
             "faction": {
              "id": "peaux-vertes"
+            }
+           }
+          }
+         ]
+        },
+        "refus": {
+         "texte": "Il refuse de servir votre faction, ou votre bande a déjà interrogé le Havre cette semaine."
+        }
+       },
+       {
+        "id": "chercher-nicodemus",
+        "label": "« Un sorcier trop grand pour les portes, vous l’avez vu passer ? »",
+        "flow": {
+         "kind": "sequence",
+         "etapes": [
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "setFlag",
+            "flag": "recherche-au-havre"
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "delayedEffect",
+            "afterDays": 8,
+            "flow": {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "recherche-au-havre",
+              "value": false
+             }
+            }
+           }
+          },
+          {
+           "kind": "test",
+           "test": {
+            "skill": {
+             "id": "ragot"
+            },
+            "difficulty": "difficile",
+            "label": "Trouver Nicodemus",
+            "stake": {
+             "authored": "Nicodemus, l’éternel vagabond, et ses six sorts : chaque semaine, le prix d’un éclat de malepierre. L’échec coûte la journée, comme une recherche quand il sert déjà une bande."
+            }
+           },
+           "reussite": {
+            "kind": "effet",
+            "effet": {
+             "type": "offrirDesRecrues",
+             "profil": "nicodemus",
+             "label": "Nicodemus"
+            }
+           },
+           "echec": {
+            "kind": "sequence",
+            "etapes": []
+           }
+          }
+         ]
+        },
+        "temps": {
+         "minutes": 1440
+        },
+        "when": {
+         "kind": "all",
+         "of": [
+          {
+           "kind": "flag",
+           "expr": "!recherche-au-havre"
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "repurgateurs"
+            }
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "culte-des-possedes"
+            }
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "clan-eshin"
+            }
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "morts-vivants"
             }
            }
           }
@@ -288231,6 +288555,104 @@
         "refus": {
          "texte": "Il ne sert que le clan Eshin, ou votre bande a déjà interrogé les Coupe-gorges cette semaine."
         }
+       },
+       {
+        "id": "chercher-la-comtesse",
+        "label": "« On parle d’une comtesse qui ne sort que la nuit. »",
+        "flow": {
+         "kind": "sequence",
+         "etapes": [
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "setFlag",
+            "flag": "recherche-aux-coupe-gorges"
+           }
+          },
+          {
+           "kind": "effet",
+           "effet": {
+            "type": "delayedEffect",
+            "afterDays": 8,
+            "flow": {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "recherche-aux-coupe-gorges",
+              "value": false
+             }
+            }
+           }
+          },
+          {
+           "kind": "test",
+           "test": {
+            "skill": {
+             "id": "ragot"
+            },
+            "difficulty": "difficile",
+            "label": "Trouver la comtesse Marianna",
+            "stake": {
+             "authored": "La comtesse Marianna Chevaux, assassin, une seule bataille : dix semaines de ses gages en prime. L’échec coûte la journée, comme une recherche quand elle sert déjà une bande."
+            }
+           },
+           "reussite": {
+            "kind": "effet",
+            "effet": {
+             "type": "offrirDesRecrues",
+             "profil": "comtesse-marianna",
+             "label": "la comtesse Marianna"
+            }
+           },
+           "echec": {
+            "kind": "sequence",
+            "etapes": []
+           }
+          }
+         ]
+        },
+        "temps": {
+         "minutes": 1440
+        },
+        "when": {
+         "kind": "all",
+         "of": [
+          {
+           "kind": "flag",
+           "expr": "!recherche-aux-coupe-gorges"
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "soeurs-de-sigmar"
+            }
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "repurgateurs"
+            }
+           }
+          },
+          {
+           "kind": "not",
+           "of": {
+            "kind": "factionDuGroupe",
+            "faction": {
+             "id": "morts-vivants"
+            }
+           }
+          }
+         ]
+        },
+        "refus": {
+         "texte": "Elle refuse de servir votre faction, ou votre bande a déjà interrogé les Coupe-gorges cette semaine."
+        }
        }
       ]
      }
@@ -288826,6 +289248,21 @@
         "temps": {
          "minutes": 0
         }
+       },
+       {
+        "id": "recruter",
+        "label": "« Et celui qui vient de me rendre ma bourse, il travaille pour qui ? »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "offrirDesRecrues",
+          "profil": "recrues-des-receleurs",
+          "label": "Le voleur de l’Allée"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
        }
       ]
      },
@@ -288984,7 +289421,48 @@
     },
     "region": {
      "id": "zone-porte-riviere"
-    }
+    },
+    "services": [
+     {
+      "id": "recruteur",
+      "kind": {
+       "id": "place"
+      },
+      "hostLine": "*Deux hommes comparent leurs pelles comme d’autres comparent leurs épées.*\n\n« L’un creuse pour la pierre, l’autre pour les morts. Ils ne se parlent pas, mais ils se prêtent la lanterne. »",
+      "label": "La cale aux fossoyeurs",
+      "offres": [
+       {
+        "id": "recruter",
+        "label": "« On cherche quelqu’un qui sache creuser. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "offrirDesRecrues",
+          "profil": "recrues-de-la-porte-de-la-riviere",
+          "label": "Ceux qui creusent"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "porte-riviere"
+        }
+       },
+       "tenant": {
+        "factionDuGroupe": true
+       }
+      },
+      "refus": {
+       "texte": "Ce quartier ne vous appartient pas."
+      }
+     }
+    ]
    },
    {
     "id": "quartier-nain",
@@ -289562,7 +290040,48 @@
     },
     "region": {
      "id": "zone-jardins"
-    }
+    },
+    "services": [
+     {
+      "id": "recruteur",
+      "kind": {
+       "id": "place"
+      },
+      "hostLine": "*Une armure noire se tient parmi les tombes. On jurerait une statue, jusqu’à ce qu’elle tourne la tête.*\n\n« Les morts d’ici dorment. Ceux de la cité, non. Montrez-les-moi. »",
+      "label": "La chapelle des roses noires",
+      "offres": [
+       {
+        "id": "recruter",
+        "label": "« Gardien, il y a des morts à recoucher. »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "offrirDesRecrues",
+          "profil": "recrues-des-jardins",
+          "label": "Le gardien des Jardins"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "jardins"
+        }
+       },
+       "tenant": {
+        "factionDuGroupe": true
+       }
+      },
+      "refus": {
+       "texte": "Ce quartier ne vous appartient pas."
+      }
+     }
+    ]
    },
    {
     "id": "artisans",
@@ -289605,6 +290124,21 @@
          "effet": {
           "type": "ouvrirLEtablissement",
           "ecran": "boutique"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       },
+       {
+        "id": "recruter",
+        "label": "« Qui a encore fait sauter le toit ? »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "offrirDesRecrues",
+          "profil": "recrues-des-artisans",
+          "label": "Le pyromane des ateliers"
          }
         },
         "temps": {
@@ -290960,7 +291494,48 @@
     },
     "region": {
      "id": "zone-porte-est"
-    }
+    },
+    "services": [
+     {
+      "id": "recruteur",
+      "kind": {
+       "id": "caserne"
+      },
+      "hostLine": "*Une carte à jouer est clouée sur la porte d’en face, à cent pas. Un carreau traverse l’as.*\n\n« En Tilée, on me payait pour viser à côté. Ici, on me paie mieux. »",
+      "label": "La tour des guetteurs",
+      "offres": [
+       {
+        "id": "recruter",
+        "label": "« C’est toi qui as cloué cette carte ? »",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "offrirDesRecrues",
+          "profil": "recrues-de-la-porte-est",
+          "label": "Le Tiléen de la porte Est"
+         }
+        },
+        "temps": {
+         "minutes": 0
+        }
+       }
+      ],
+      "when": {
+       "kind": "tenant",
+       "lieu": {
+        "lieu": {
+         "id": "porte-est"
+        }
+       },
+       "tenant": {
+        "factionDuGroupe": true
+       }
+      },
+      "refus": {
+       "texte": "Ce quartier ne vous appartient pas."
+      }
+     }
+    ]
    },
    {
     "id": "porte-ouest",

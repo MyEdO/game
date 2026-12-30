@@ -214,7 +214,7 @@ export function reposSansReserve(get: Get, minutes: number): number | undefined 
 
 /** Joue l'échéance sur `h`, sa source relue : disparue, l'échéance tombe. Un Test ou un choix ouvre sa fenêtre. Celle d'une coque joue
  *  aussi ses gens sans fiche (`eprouverLesSansFiche`). Ses Influences
- *  corruptrices se retiennent dans `retenues`, au pire degré de chaque cible (`EXPOSURE_LADDER`). ADE II 04 l.166, l.183 */
+ *  corruptrices se retiennent dans `retenues`, au pire degré de chaque cible (`EXPOSURE_LADDER`). ADE II 21 l.166, l.181 */
 export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { minute, cle, rang }: EcheanceDHorloge, retenues: ExpositionRetenue[]): EntreeDuJournal[] {
   const source = sourcesACadence(get(), h).get(cle);
   if (!source) return [];
@@ -231,7 +231,7 @@ export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { minute, cle
   return ops.length ? [...lignes, ...eprouverLesSansFiche(get, set, ops, effet.source)] : lignes; // DPG 30 l.117
 }
 
-/** Un Test d'Exposition par cible des Influences `retenues`, tous en une fenêtre. ADE II 04 l.166, l.183 */
+/** Un Test d'Exposition par cible des Influences `retenues`, tous en une fenêtre. ADE II 21 l.166, l.181 */
 export function jouerLesExpositions(get: Get, set: SetFn, retenues: readonly ExpositionRetenue[]): EntreeDuJournal[] {
   const { onCorruptionExposure } = crochetsDeCorruption(get, set);
   const sortie: Applique = [];

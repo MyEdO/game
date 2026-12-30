@@ -3,7 +3,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue } from '../../data/schemas/ca
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Formula } from '../../engine/ops/formules';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
-import { seaWeatherLabel } from '../../engine/seaWeather';
+import { libelleDuCiel } from '../../engine/ciel';
 import { spellFlowSection } from './describe';
 import { humanizeFormula, humanizeQuantite } from './mots/nombres';
 import { humanizeOp } from './humanize';
@@ -19,23 +19,27 @@ const OBJET = {
   subType: null, availability: null, qualities: [], price: null, source: SOURCE,
 };
 
+const MORSURE = { id: 'morsure' as const, type: 'traits' as const, label: 'Morsure du témoin', attaque: true as const, source: SOURCE };
+
 const A = catalogueDeTest({
   'reglesOptionnelles.json': [{
-    id: REGLE, type: 'reglesOptionnelles', label: 'Intensité du froid', ref: 'Fixture du Codex',
+    id: REGLE, type: 'reglesOptionnelles', label: 'Intensité du froid', citation: 'Fixture du Codex',
     source: SOURCE, group: 'Test', kind: 'param', default: 1, min: 1, max: 10,
   }],
   'trappings.json': [OBJET],
   'etats.json': [{ id: ETAT, type: 'etats', label: 'Frisson', source: SOURCE, marqueCouleur: '#335577' }],
+  'traits.json': [MORSURE],
   regles: { [REGLE]: 4 },
 });
 
 const B = catalogueDeTest({
   'reglesOptionnelles.json': [{
-    id: REGLE, type: 'reglesOptionnelles', label: 'Intensité de la chaleur', ref: 'Fixture du Codex',
+    id: REGLE, type: 'reglesOptionnelles', label: 'Intensité de la chaleur', citation: 'Fixture du Codex',
     source: SOURCE, group: 'Test', kind: 'param', default: 1, min: 1, max: 10,
   }],
   'trappings.json': [OBJET],
   'etats.json': [{ id: ETAT, type: 'etats', label: 'Chaleur', source: SOURCE, marqueCouleur: '#773355' }],
+  'traits.json': [MORSURE],
   regles: { [REGLE]: 7 },
 });
 
@@ -68,25 +72,19 @@ const FLOW: Flow = {
 describe('descriptions du Codex sous le catalogue reçu', () => {
   it('rend les précipitations et la hauteur de chute du catalogue de chaque appel', () => {
     const vide = catalogueDeTest({});
-    const precipitation = idDeFixtureSousCatalogue('seaPrecipitation', 'pluie-de-test', undefined, vide);
+    const precipitation = idDeFixtureSousCatalogue('precipitation', 'pluie-de-test', undefined, vide);
     const table = idDeFixtureSousCatalogue('fallHeightTable', 'chute-de-test', undefined, vide);
     const station = idDeFixtureSousCatalogue('station', 'poste-de-test', undefined, vide);
     const meteo: GameOp = { op: 'meteoImposee', jours: 1, meteo: { precipitations: { id: precipitation } } };
     const chute: GameOp = { op: 'fall', hauteur: { table: { id: table } } };
 
     function lecture(pluie: string, nomTable: string, hauteur: number) {
-      const die = { n: 1, sides: 10 };
       const cat = catalogueDeTest({
-        'sea-weather.json': {
-          type: 'sea-weather', id: 'meteo-de-test', label: 'Météo de test', source: SOURCE,
-          table: { die, entries: [] },
-          seasonMod: { saisons: { printemps: 0, ete: 0, automne: 0, hiver: 0 }, source: SOURCE },
-          warmSeaMod: 0, precipitations: [{ id: precipitation, label: pluie, source: SOURCE }],
-          visibilites: [], vents: [], windTickThreshold: 1, windTicksPerDay: 1,
-          roseDesVents: { die, entries: [] }, effetDuVentGreementDelta: { arriere: 0, lateral: 0, face: 0 },
-          affaler: { difficulty: 'intermediaire', failCritLocation: { id: 'coque' }, driftPctOfSpeed: 0 },
-          encalmine: { currentM: 0, towEmbarcation: { id: 'embarcation-de-bord' }, towPropulsion: { id: 'avirons' }, towM: 0, towManDR: 0 },
+        'weather.json': {
+          type: 'weather', id: 'meteo-de-test', label: 'Météo de test', saisons: [], physicalTestChars: [], conditions: [], temperatures: [],
+          precipitations: [{ id: precipitation, label: pluie, source: SOURCE }], visibilites: [], vents: [],
         },
+        'stations.json': [{ id: station, type: 'stations', label: 'Poste du témoin', desc: 'Poste de test.', source: SOURCE }],
         'tables-de-coque.json': [{
           type: 'tables-de-coque', id: 'navire', label: 'Table de test', source: SOURCE, critiqueAZero: 'toutCoup',
           tablesDeChute: [{ id: table, label: nomTable, bandes: [{ sizes: ['moyenne'], hauteurs: { [station]: hauteur } }] }],
@@ -97,11 +95,9 @@ describe('descriptions du Codex sous le catalogue reçu', () => {
 
     const a = lecture('Averse fine', 'Chute du balcon', 7);
     const b = lecture('Pluie battante', 'Chute du mât', 19);
-    expect(seaWeatherLabel({ precipitations: '' }, vide)).toBe('');
-    expect(() => seaWeatherLabel({ precipitations: '', temperature: idDeFixtureSousCatalogue('temperature', 'froid', undefined, vide), vent: 'brise' }, vide))
-      .toThrow('[document sea-weather.json] « froid »');
-    expect(() => seaWeatherLabel({ vent: 'brise' }, a.cat)).toThrow('sea-weather.json : « brise » absent de vents');
-    expect(humanizeOp(chute, vide)).toContain(table);
+    expect(libelleDuCiel({}, vide)).toBe('');
+    expect(() => libelleDuCiel({ vent: 'calme-plat' }, a.cat)).toThrow('« calme-plat » absent de l’axe vent');
+    expect(() => humanizeOp(chute, vide)).toThrow(`« ${table} »`);
     for (const { cat, pluie, nomTable, hauteur } of [a, b, a]) {
       expect(humanizeOp(meteo, cat)).toContain(pluie);
       const texte = humanizeOp(chute, cat);

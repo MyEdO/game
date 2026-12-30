@@ -1,7 +1,7 @@
 /**
  * PLUSIEURS DOMAINES DE FIXTURE : aux deux Vents de `ventsDeTest.testkit.ts` s'ajoutent un Domaine qui ignore l'armure de
  * métal, un Domaine sans Vent que canalise celui d'un autre, un Sort à deux Vents, des objets liés à un Domaine et une immunité
- * à un Domaine. HEPG 35 l.23-35 ; HEPG 37 l.5-11 ; HEPG 41 l.13 ; VDM 12 l.7-50 ; VDM 13 l.24 ; LDB 50 l.43
+ * à un Domaine. HEPG 35 l.23-35 ; HEPG 37 l.5-11 ; HEPG 41 l.13 ; VDM 72 l.3-33, VDM 73 l.3-13 ; VDM 80 l.16 ; LDB 50 l.43
  */
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';

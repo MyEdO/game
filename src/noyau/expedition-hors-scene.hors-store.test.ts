@@ -5,7 +5,7 @@
  * écrire au groupe (griefs, horloge, site ouvert), puis rentre à un lieu de sa faction (fait
  * `expedition-rentree`), ou se perd à sa dissolution (fait `expedition-perdue`). La durée d'une Étape est la règle maison
  * `voyage-etapes-duree`, lue par le devis commun (`devisDeTrajet`). Lustria 83 l.9-11 ; Lustria 84 l.9-51 ;
- * Lustria 85 l.27 ; EDOC 08 l.9.
+ * Lustria 85 l.27 ; EDOC 048 l.9.
  *
  * Carte et scènes CONSTRUITES, banc de l'expédition (`bancDeLExpedition.testkit.ts`) : la rangée profanée sans défense, dont la
  * fouille sans Test dure un jour et donne trois objets à conséquence, que des poursuites suivent.

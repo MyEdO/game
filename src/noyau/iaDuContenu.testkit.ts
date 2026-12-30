@@ -746,7 +746,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
       combattants: () => { const c = adversaire(1, 4, 5); poserLElan(c, 5); const moi = expert(); poserLElan(moi, 0); return auContact(moi, c); },
       preparer: () => banc.setState((s) => ({ battle: { ...s.battle!, advantagePools: { groupe: 5, ennemis: 0 } } })),
     },
-    // La réserve du camp, sous l'option qui l'ouvre. AA 11 l.30-40
+    // La réserve du camp, sous l'option qui l'ouvre. AA 84 l.29-39
     aLaReserve: {
       combattants: () => auContact(ordinaire(), adversaire(1, 4, 5)),
       preparer: () => { reglerLaPartie('combat-aa-avantage-groupe', true); verserLesReserves(banc, 0, 6); },
@@ -760,8 +760,9 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     cavalierEmerite: { combattants: enSelleAuContact(() => ordinaire({ talents: [{ talentId: 'cavalier-emerite', times: 1 }], skills: [{ id: 'chevaucher', characteristic: 'agilite', advances: 40 }] }), NERVEUX) },
     cavalierDesarme: { combattants: enSelleAuContact(() => { const c = ordinaire(); c.items = []; recomputeLoadout(c, cat); return c; }, NERVEUX) },
     auLoin: { combattants: () => [ordinaire(), adversaire(1, 28, 5)], scene: plaine(30) },
+    // Un Mouvement dont la réussite franchit les 2 m. LDB 15 l.76
     auBordDuGouffre: {
-      combattants: () => [ordinaire({ pos: { x: 3, y: 5, z: 1 } }), adversaire(1, 10, 5, { pos: { x: 10, y: 5, z: 1 } })],
+      combattants: () => [ordinaire({ movement: 6, pos: { x: 3, y: 5, z: 1 } }), adversaire(1, 10, 5, { pos: { x: 10, y: 5, z: 1 } })],
       scene: { layers: [...plaine(12).layers, { z: 1, tiles: colonnes(12, (x) => (x === 4 ? 'vide' : 'plancher')), height: colonnes(12, (x) => (x === 4 ? 0 : 4)) }], metresPerTile: 1 },
     },
     devantLePassage: { combattants: () => [ordinaire(), adversaire(1, 9, 5)], scene: { layers: plaine(12, (x) => (x === 4 || x === 5 ? 'boyau' : 'herbe')).layers } },

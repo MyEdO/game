@@ -1,4 +1,4 @@
-/** MSRC 07 l.11-17/21-41/72-105/119-166 */
+/** MSRC 27 l.5-11, MSRC 28 l.5-25, MSRC 29 l.29-61, MSRC 31 l.3-33, MSRC 32 l.3-17 */
 import type { RiverWindDirId } from '../data/schemas/defs/voyage/river-navigation';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -11,37 +11,37 @@ import { RULE_REF } from './ruleRefs';
 import type { ModLine } from './combat';
 import { t } from '../i18n';
 
-// ── Types de la table des vents (l.21-41) ────────────────────────────────────────────────────────
+// ── Types de la table des vents (MSRC 28 l.5-25) ────────────────────────────────────────────────────────
 
 type RiverNavigationData = Catalogue['river-navigation.json'];
 
-/** Cellule d'EFFET DU VENT (l.29-33). */
+/** Cellule d'EFFET DU VENT (MSRC 28 l.13-17). */
 export type RiverWindEffect = RiverNavigationData['windForces']['entries'][number]['effet'][RiverWindDirId];
 
 export const navigationFluviale = (cat: Catalogue) => garanti(cat['river-navigation.json'], 'river-navigation.json', 'document river-navigation.json');
 
-/** MSRC 07 l.21-33 */
+/** MSRC 28 l.5-17 */
 export const riverForces = memoParIdentite((cat: Catalogue): string[] => navigationFluviale(cat).windForces.entries.map((f) => f.id));
-/** MSRC 07 l.15 */
+/** MSRC 27 l.9 */
 export const navBaseDifficulty = (cat: Catalogue): Difficulty => navigationFluviale(cat).navBaseDifficulty;
-/** MSRC 07 l.39 */
+/** MSRC 28 l.23 */
 export const tackDifficulty = (cat: Catalogue): Difficulty => navigationFluviale(cat).tackDifficulty;
-/** MSRC 07 l.40 */
+/** MSRC 28 l.24 */
 export const chavirageDe = (cat: Catalogue) => navigationFluviale(cat).capsize;
-/** MSRC 07 l.41 */
+/** MSRC 28 l.25 */
 export const horsDeControleDe = (cat: Catalogue) => navigationFluviale(cat).horsDeControle;
-/** MSRC 07 l.38 */
+/** MSRC 28 l.22 */
 export const driftPctOfSpeed = (cat: Catalogue): number => navigationFluviale(cat).driftPctOfSpeed;
-/** MSRC 07 l.38 */
+/** MSRC 28 l.22 */
 export const driftNavPenalty = (cat: Catalogue): number => navigationFluviale(cat).driftNavPenalty;
 
-/** MSRC 07 l.21-33 */
+/** MSRC 28 l.5-17 */
 export const riverForceLabel = (id: string, cat: Catalogue): string =>
   garanti(navigationFluviale(cat).windForces.entries.find((f) => f.id === id), id, 'force du vent fluvial').label;
 
-// ── Vent (l.21-41) ───────────────────────────────────────────────────────────────────────────────
+// ── Vent (MSRC 28 l.5-25) ───────────────────────────────────────────────────────────────────────────────
 
-/** MSRC 07 l.29-41 */
+/** MSRC 28 l.13-25 */
 export function riverWindEffect(force: string, dir: RiverWindDirId, cat: Catalogue): RiverWindEffect {
   const forces = navigationFluviale(cat).windForces.entries;
   const rangee = forces.find((f) => f.id === force);
@@ -49,58 +49,58 @@ export function riverWindEffect(force: string, dir: RiverWindDirId, cat: Catalog
   return rangee.effet[dir];
 }
 
-// ── Navigation (l.11-17) ─────────────────────────────────────────────────────────────────────────
+// ── Navigation (MSRC 27 l.5-11) ─────────────────────────────────────────────────────────────────────────
 
-/** La Compétence qui aide à naviguer sur les fleuves, les rivières et les canaux. MSRC 07 l.13 */
+/** La Compétence qui aide à naviguer sur les fleuves, les rivières et les canaux. MSRC 27 l.7 */
 const VOIES_FLUVIALES = { id: 'savoir', spec: 'voies-fluviales' } as const;
 
-/** Le DR que Savoir (Voies fluviales) donne aux Tests de Navigation de `c`. MSRC 07 l.13 */
+/** Le DR que Savoir (Voies fluviales) donne aux Tests de Navigation de `c`. MSRC 27 l.7 */
 export function drDuSavoirFluvial(c: Combatant, cat: Catalogue): LigneDeDR[] {
   if (!hasSkillAdvance(c, VOIES_FLUVIALES, cat)) return [];
   return [{ label: refLabel('skills', VOIES_FLUVIALES, undefined, cat), famille: 'jet', dr: navigationFluviale(cat).savoirVoiesFluvialesDR, ref: { category: 'skills', id: VOIES_FLUVIALES.id } }];
 }
 
-/** Km parcourus dans la JOURNÉE : distance de base (barge M × heures, EDOC — l.15) modulée par l'effet du
- *  vent (% l.29-33) et le facteur d'Agilité (l.17). Plancher 0. PUR. */
+/** Km parcourus dans la JOURNÉE : distance de base (barge M × heures, EDOC — MSRC 27 l.9) modulée par l'effet du
+ *  vent (% MSRC 28 l.13-17) et le facteur d'Agilité (MSRC 27 l.11). Plancher 0. PUR. */
 export function riverDayKm(baseKmPerDay: number, pourcentageDuVent: number, agilityFactor: number): number {
   return Math.max(0, baseKmPerDay * (1 + pourcentageDuVent / 100) * agilityFactor);
 }
 
 /** Le pourcentage de sa vitesse normale auquel un bateau dérive ; hors de contrôle, celui du vent `duVent` s'y ajoute.
- *  MSRC 07 l.38, l.41 */
+ *  MSRC 28 l.22, l.25 */
 export const pourcentageDeDerive = (cat: Catalogue, duVent = 0): number => Math.max(0, driftPctOfSpeed(cat) + duVent);
 
-/** Les kilomètres d'une dérive au pourcentage `pourcentageDeDerive`. MSRC 07 l.38, l.41 */
+/** Les kilomètres d'une dérive au pourcentage `pourcentageDeDerive`. MSRC 28 l.22, l.25 */
 export const riverDriftKm = (baseKmPerDay: number, cat: Catalogue, duVent = 0): number => baseKmPerDay * (pourcentageDeDerive(cat, duVent) / 100);
 
 /** Le malus de Navigation d'un bateau à la dérive ; hors de contrôle, le sien le remplace, valeur maison (MyEdO/game#6880).
- *  MSRC 07 l.38, l.41 */
+ *  MSRC 28 l.22, l.25 */
 export function navPenaltyMods({ derive, horsDeControle }: { derive?: boolean; horsDeControle?: boolean }, cat: Catalogue): ModLine[] {
   if (horsDeControle) return [{ label: t('fleuve.modificateurHorsDeControle'), value: horsDeControleDe(cat).navPenalty, famille: 'circonstance', ref: RULE_REF['navigation-greement'] }];
   return derive ? [{ label: t('fleuve.modificateurDeDerive'), value: driftNavPenalty(cat), famille: 'circonstance', ref: RULE_REF['navigation-derive'] }] : [];
 }
 
-// ── Chavirage (note 4, l.40) ─────────────────────────────────────────────────────────────────────
+// ── Chavirage (note 4, MSRC 28 l.24) ─────────────────────────────────────────────────────────────────────
 
 
-/** MSRC 07 l.40 */
+/** MSRC 28 l.24 */
 export const capsizeRightDifficulty = (cat: Catalogue): Difficulty => chavirageDe(cat).rightDifficulty;
 
-/** MSRC 07 l.40 */
+/** MSRC 28 l.24 */
 export const capsizeRightCumulative = (cat: Catalogue): number => chavirageDe(cat).rightCumulativePenalty;
 
-/** Tours avant naufrage d'un bateau renversé non redressé (note 4, l.40) : Bonus d'Endurance de la coque. PUR. */
+/** Tours avant naufrage d'un bateau renversé non redressé (note 4, MSRC 28 l.24) : Bonus d'Endurance de la coque. PUR. */
 export function capsizeSinkTurns(hullEndurance: number): number {
   return bonus(hullEndurance);
 }
 
-/** Minutes avant naufrage d'une coque PERCÉE (« Y a un trou », l.103 : « coule en un nombre de minutes égal
+/** Minutes avant naufrage d'une coque PERCÉE (« Y a un trou », MSRC 29 l.59 : « coule en un nombre de minutes égal
  *  à son Endurance »). PUR. */
 export function holeSinkMinutes(hullEndurance: number): number {
   return hullEndurance;
 }
 
-// ── Dangers (l.119-166) ──────────────────────────────────────────────────────────────────────────
+// ── Dangers (MSRC 31 l.3-33, MSRC 32 l.3-17) ──────────────────────────────────────────────────────────────────────────
 
 export type RiverPerilDef = EntreeDuDataset<'riverPerils'>;
 export type RiverPerilKind = RiverPerilDef['kind'];
@@ -108,24 +108,24 @@ export type RiverPerilKind = RiverPerilDef['kind'];
 export const findRiverPeril = (id: string, cat: Catalogue): RiverPerilDef | undefined => entreeDe('riverPerils', id, cat);
 
 /** Les heures que prend à la main le déblaiement de `enc` Points d'Encombrement, au débit `encPerHour`, au moins une.
- *  MSRC 7 l.128 */
+ *  MSRC 31 l.11 */
 export const heuresDeDeblaiement = (clear: NonNullable<RiverPerilDef['clear']>, enc: number): number =>
   Math.max(1, Math.ceil(enc / clear.encPerHour));
 
 type EcluseDuFleuve = NonNullable<RiverPerilDef['ecluse']>;
 
-/** L'écluse du catalogue, et la manœuvre qui y fait entrer un bateau. MSRC 06 l.69-85 */
+/** L'écluse du catalogue, et la manœuvre qui y fait entrer un bateau. MSRC 24 l.21-36 */
 export function ecluseDuFleuve(cat: Catalogue): RiverPerilDef & { ecluse: EcluseDuFleuve } {
   const peril = cat['river-perils.json'].perils.find((p) => p.ecluse);
   return { ...garanti(peril, 'river-perils.json', 'écluse'), ecluse: garanti(peril?.ecluse, 'river-perils.json', 'manœuvre d’écluse') };
 }
 
-/** Le palier d'un échec au DR `dr` : le premier de `paliers` que ce DR atteint. MSRC 06 l.80-85 */
+/** Le palier d'un échec au DR `dr` : le premier de `paliers` que ce DR atteint. MSRC 24 l.31-36 */
 export const palierDeLEcluse = ({ paliers }: EcluseDuFleuve, dr: number): EcluseDuFleuve['paliers'][number] =>
   garanti(paliers.find(({ drMin }) => drMin === undefined || dr >= drMin), String(dr), 'palier d’échec à l’écluse');
 
-/** Les Blessures que `degats` coûtent à une porte de l'écluse, son Bonus d'Endurance ôté. MSRC 06 l.73 ; EDO 11 l.95 */
+/** Les Blessures que `degats` coûtent à une porte de l'écluse, son Bonus d'Endurance ôté. MSRC 24 l.25 ; EDO 80 l.17 */
 export const degatsALaPorte = ({ bonusDEndurance }: EcluseDuFleuve, degats: number): number => Math.max(0, degats - bonusDEndurance);
 
-/** MSRC 07 l.99 */
+/** MSRC 29 l.55 */
 export const echouageDamage = (cat: Catalogue): number => navigationFluviale(cat).echouage.hullDamage;

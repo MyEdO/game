@@ -1,4 +1,4 @@
-/** Ce qu'un véhicule du catalogue doit déclarer. SWC 05 l.31-43 ; MDG 12 l.21-37 */
+/** Ce qu'un véhicule du catalogue doit déclarer. SWC 05 l.31-43 ; MDG 54 l.21-37 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../../catalogueDuProcessus';
 import vehiculesJson from '../../../vehicles.json';

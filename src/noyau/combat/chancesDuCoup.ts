@@ -39,10 +39,10 @@ export interface ReponseAuCoup {
 
 /** La réponse que `cible` opposera au coup de `arme` que `attaquant` prépare, `sub` la Compétence qu'une feinte lui impose, à
  *  défaut celle de sa station (`defenseDeMelee`) ; pour un véhicule, celle de qui se défend à sa place (`quiDefend`) ;
- *  `undefined` quand rien ne s'y oppose. LDB 13 l.135 ; EDOC 07 l.314 ; DPG 28 l.23 ; EW 19 l.116 */
+ *  `undefined` quand rien ne s'y oppose. LDB 13 l.135 ; EDOC 047 l.5 ; DPG 28 l.23 ; EW 19 l.116 */
 export function reponseAttendue(s: Partie, attaquant: Combatant, visee: Combatant, arme: Weapon, sub?: SubstitutionJetee): ReponseAuCoup | undefined {
   const cat = catalogueDu(s);
-  const cible = arme.manoeuvre?.acquisAdversesSuspendus ? sansSesAcquis(visee, arme.manoeuvre) : visee; // AA 12 l.30
+  const cible = arme.manoeuvre?.acquisAdversesSuspendus ? sansSesAcquis(visee, arme.manoeuvre) : visee; // AA 85 l.30
   const auTir = arme.type === 'distance'
     ? bestRangedDefense(objetDuNarratif(s.campaignNarratif, cat), attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme, cat),
       true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible, cat), cat)

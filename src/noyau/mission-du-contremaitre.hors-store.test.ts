@@ -1,5 +1,5 @@
 /** Remaniement du contremaître : un objet et ses Atouts à composer, un Test de Ragot, les trois tables de la mission tirées
- *  à la porte, puis la mission, son objet et sa Blessure critique. AA 12 l.5, l.51-61 */
+ *  à la porte, puis la mission, son objet et sa Blessure critique. AA 85 l.5, l.50-60 */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
@@ -39,7 +39,7 @@ function missionJouee(c: Composee, reussie: boolean, de: number) {
   return { banc, id, heros, entrees: get().journal.slice(j0), etapes: [...etapes.values()] };
 }
 
-describe('Remaniement du contremaître — l’objet à composer (AA 12 l.53)', () => {
+describe('Remaniement du contremaître — l’objet à composer (AA 85 l.52)', () => {
   it('l’objet se choisit au commerce, sous les seuls Atouts d’objet', () => {
     const { banc, id } = bancDeLInterlude('soldat');
     banc.actions.fenetreChoisir('interlude', 'activite', ACTIVITE, id);
@@ -63,7 +63,7 @@ describe('Remaniement du contremaître — l’objet à composer (AA 12 l.53)', 
   });
 });
 
-describe('Remaniement du contremaître — la mission (AA 12 l.55-59)', () => {
+describe('Remaniement du contremaître — la mission (AA 85 l.54-58)', () => {
   it('un Ragot raté n’ouvre rien', () => {
     const { banc, id } = bancDeLInterlude('soldat');
     const { getState: get } = banc;

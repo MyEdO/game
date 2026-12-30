@@ -19,7 +19,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const SANS_PA: ArmourPoints = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 };
 const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
-/** Arme Inoffensive (LDB 62 l.327) : aucune Blessure minimale. */
+/** Arme Inoffensive (LDB 62 l.325) : aucune Blessure minimale. */
 const gourdin = { label: 'Gourdin', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: [{ id: 'inoffensive' }] } as unknown as Weapon;
 
 interface Coup { sl: number; critical: boolean; martyr?: boolean; arme?: Weapon; endurance?: number; endurancePretre?: number; pa?: number; pbPretre?: number; immunite?: string }

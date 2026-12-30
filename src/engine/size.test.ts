@@ -23,7 +23,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const CAT = catalogueDuProcessus();
 
-describe('sizeFromProfile — Taille d’un profil : Trait Taille, sinon Talent (LDB 85 l.342-344 ; LDB 10 l.943)', () => {
+describe('sizeFromProfile — Taille d’un profil : Trait Taille, sinon Talent (LDB 85 l.342-344 ; LDB 10 l.939)', () => {
   const tailles: Record<string, SizeCategory> = { petit: 'petite', massif: 'grande' };
   const sizeOf = (id: string): SizeCategory | undefined => tailles[id];
   it('Talent seul : sa Taille', () => {
@@ -39,13 +39,13 @@ describe('sizeFromProfile — Taille d’un profil : Trait Taille, sinon Talent 
   });
 });
 
-describe('size — modèle de Taille (LDB 85 l.342-344 ; 14 l.151-170)', () => {
+describe('size — modèle de Taille (LDB 85 l.342-344 ; 14 l.149-168)', () => {
   it('ordonne les 7 catégories 0..6', () => {
     expect(SIZE_ORDER.minuscule).toBe(0);
     expect(SIZE_ORDER.moyenne).toBe(3);
     expect(SIZE_ORDER.monstrueuse).toBe(6);
   });
-  it('l’Enc à bord se lit dans le catalogue reçu (MDG 12 l.27-35)', () => {
+  it('l’Enc à bord se lit dans le catalogue reçu (MDG 54 l.27-35)', () => {
     const barre = (base: number): Record<SizeCategory, number> =>
       Object.fromEntries(Object.entries(SIZE_ORDER).map(([taille, rang]) => [taille, base + rang])) as Record<SizeCategory, number>;
     const catalogueDesTailles = (aBord: number) => catalogueDeTest({
@@ -55,7 +55,7 @@ describe('size — modèle de Taille (LDB 85 l.342-344 ; 14 l.151-170)', () => {
     for (const aBord of [2, 40]) expect(sizeShipboardEnc(catalogueDesTailles(aBord)).petite).toBe(aBord + SIZE_ORDER.petite);
     expect(() => sizeShipboardEnc(composer({}, { regles: {} }))).toThrow('sizes.json');
   });
-  it('Taille effective par défaut = Moyenne (standard implicite, LDB 14 l.128)', () => {
+  it('Taille effective par défaut = Moyenne (standard implicite, LDB 14 l.126)', () => {
     expect(effectiveSize(undefined)).toBe('moyenne');
     expect(effectiveSize('grande')).toBe('grande');
   });

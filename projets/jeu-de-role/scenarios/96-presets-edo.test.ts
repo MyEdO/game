@@ -19,14 +19,14 @@ function spawnPreset(presetId: string): Combatant {
   return creatureToCombatant(r!.creature, presetId, sourceDeLaGraine, { x: 0, y: 0 });
 }
 
-describe('Presets EDO — specs de Compétence keyées par ID (MSRC 7 l.13)', () => {
+describe('Presets EDO — specs de Compétence keyées par ID (MSRC 27 l.7)', () => {
   it('Josef Quartjin : Savoir (Voies fluviales) est INTERROGEABLE par son id', () => {
     const josef = spawnPreset('edo-josef-quartjin');
     expect(testValue(josef, { skill: { id: 'savoir', spec: 'voies-fluviales' } }))
       .not.toBe(testValue(josef, { skill: { id: 'savoir', spec: 'zzz-inexistant' } }));
   });
 
-  it('Josef Quartjin : le +1 DR de Navigation fluviale part (MSRC 7 l.13)', () => {
+  it('Josef Quartjin : le +1 DR de Navigation fluviale part (MSRC 27 l.7)', () => {
     const josef = spawnPreset('edo-josef-quartjin');
     expect(drDuSavoirFluvial(josef, CAT)).toMatchObject([{ dr: 1, ref: { category: 'skills', id: 'savoir' } }]);
   });

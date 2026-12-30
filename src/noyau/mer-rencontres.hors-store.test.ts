@@ -1,4 +1,6 @@
 /** Les rencontres en mer : embuscade ancrée et navire hostile. */
+import { refDuDegre } from '../engine/ciel';
+import type { CielEcrit } from '../data/schemas/grammaire/valeurs/meteo';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees } from './banc.testkit';
@@ -17,13 +19,11 @@ import { navireVise } from './navireOps';
 import { applierDe, toutResoudre } from './cascade';
 import { stepInteraction } from './interactionDEtape';
 import { minutesParSemaine, MINUTES_PER_DAY } from '../engine/clock';
-import type { MeteoImposee } from '../data/schemas/grammaire/valeurs/meteo';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade } from './cascade.testkit';
 import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { checkBattleOver } from './combat/finDeCombat';
 import type { CampaignVessel } from './etat';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import { RULE_REF } from '../engine/ruleRefs';
 import { faitsDe, type FaitApplique } from '../engine/faits';
 import { texteRedige } from '../hote/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -92,7 +92,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
 
   const COTE_DE_LA_COGUE = 3;
 
-  function jourDAbordageAvecVisibilite(visibilite: NonNullable<MeteoImposee['visibilite']>['id'], scene = abordageScene()) {
+  function jourDAbordageAvecVisibilite(visibilite: NonNullable<CielEcrit['visibilite']>['id'], scene = abordageScene()) {
     freshAmbush(abordageMap, scene);
     set({ vessel: {
       ...get().vessel!,
@@ -116,7 +116,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     return { mods: step.meta?.aggregateDRMods ?? [], dr: joue!.result!.sl, rangs: joue!.participants!.map((part) => part.result) };
   }
 
-  // MDG 13 l.233-242 ; MDG 14 l.80-85
+  // MDG 63 l.74-83 ; MDG 73 l.25-30
   it.each([
     ['brume', 20, 'Brume', -1],
     ['brouillard', 10, 'Brouillard', -2],
@@ -128,7 +128,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     expect(auSeuil).toEqual(degage);
     expect(auDela.rangs).toEqual(degage.rangs);
     expect(auDela.dr).toBe(degage.dr + value);
-    expect(auDela.mods).toEqual([{ label, dr: value, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]);
+    expect(auDela.mods).toEqual([{ label, dr: value, famille: 'circonstance', ref: refDuDegre('visibilite', visibilite) }]);
   });
 
   it('Brouillard à 20 m de la coque d’embarquement malgré une autre coque déclarée à 10 m', () => {
@@ -141,7 +141,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     const coque = get().battle!.combatants.find((c) => c.label === 'Coque de la Vigie');
     expect(coque?.crewIds).toEqual(expect.arrayContaining(get().party.map((h) => h.id)));
     expect(brouillard.dr).toBe(degage.dr - 2);
-    expect(brouillard.mods).toEqual([{ label: 'Brouillard', dr: -2, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]);
+    expect(brouillard.mods).toEqual([{ label: 'Brouillard', dr: -2, famille: 'circonstance', ref: refDuDegre('visibilite', 'brouillard') }]);
   });
 
   it('le repérage lit la coque hostile et la désignée dans le catalogue du voyage', () => {
@@ -160,7 +160,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
       'crew-roles.json': origine['crew-roles.json'],
       'crew-test-types.json': origine['crew-test-types.json'],
       'crew-morale.json': origine['crew-morale.json'],
-      'sea-weather.json': origine['sea-weather.json'],
+      'weather.json': origine['weather.json'],
       'sea-navigation.json': origine['sea-navigation.json'],
       'sea-events.json': origine['sea-events.json'],
       'sea-cargo.json': origine['sea-cargo.json'],
@@ -200,7 +200,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
       const vigie = sortie?.insert?.find((st) => st.kind === 'equipage-embuscade');
       expect(vigie).toBeDefined();
       expect(vigie!.meta?.aggregateDRMods ?? []).toEqual(catalogue === catA
-        ? [{ label: 'Brouillard', dr: -2, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]
+        ? [{ label: 'Brouillard', dr: -2, famille: 'circonstance', ref: refDuDegre('visibilite', 'brouillard') }]
         : []);
     }
   });
@@ -214,7 +214,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
   it.each([
     { reussi: true, surprise: false },
     { reussi: false, surprise: true },
-  ])('l’étape d’embuscade ouvre l’abordage authoré ; réussie $reussi → Test de Surprise $surprise (MDG 14 l.55)', ({ reussi, surprise }) => {
+  ])('l’étape d’embuscade ouvre l’abordage authoré ; réussie $reussi → Test de Surprise $surprise (MDG 72 l.50)', ({ reussi, surprise }) => {
     freshAmbush(abordageMap, abordageScene('groupe'));
     set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), abordageMap.routes[0])! });
     const etape: CascadeStep = { id: 'equipage-embuscade', kind: 'equipage-embuscade', label: fixtureText('equipage-embuscade'), result: { roll: 0, target: 0, sl: drFixe(reussi ? 1 : -1), success: verdictFixe(reussi) } };
@@ -442,7 +442,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
         { jour: 2, log: 2, meteo: 1, cpt: 1 },
       ]);
       expect([soirs[2].jour, soirs[2].log, soirs[2].meteo], 'une météo inscrite au troisième jour, compté une fois').toEqual([3, 3, 1]);
-      expect(soirs[2].cpt, 'l’événement de bord du jour 3 a épuisé son délai, le suivant se tire au jour 4 (MDG 15 l.89)').toBeUndefined();
+      expect(soirs[2].cpt, 'l’événement de bord du jour 3 a épuisé son délai, le suivant se tire au jour 4 (MDG 79 l.11)').toBeUndefined();
       const recaps = get().travelPlan!.log ?? [];
       expect(recaps.map((d) => d.events?.length ?? 0), 'l’événement de bord appartient au jour 3').toEqual([0, 0, 1]);
       const manches = recaps.flatMap((d) => d.lines ?? []).filter((l) => estMancheEnMer(l.entree));
@@ -557,7 +557,7 @@ describe('Cogue pirate (#327 A5.3) — l’op `navireHostile` PRÉSENTE les 3 ch
     runSeaDay(get, set);
   }
 
-  it('Langskip skaeling : aucune extorsion (MDG 15 l.141) — fuir ou combattre, jamais se soumettre', () => {
+  it('Langskip skaeling : aucune extorsion (MDG 79 l.62) — fuir ou combattre, jamais se soumettre', () => {
     forceHail('langskip-skaeling');
     const cur = get().pendingCascade!.participants[get().pendingCascade!.cursor];
     expect(cur.kind).toBe('merPiratesSommation');
@@ -586,7 +586,7 @@ describe('Cogue pirate (#327 A5.3) — l’op `navireHostile` PRÉSENTE les 3 ch
       : { journal: [ouverture], bord: [ouverture, cloture], abordage: true });
   });
 
-  it('la Poursuite se joue au M de conception du navire hostile (Cogue : voile M 5, MDG 12)', () => {
+  it('la Poursuite se joue au M de conception du navire hostile (Cogue : voile M 5, MDG 54-58)', () => {
     forceHail();
     const cur = get().pendingCascade!.participants[get().pendingCascade!.cursor];
     get().jetRegler('cascade', 'choix', 'fuir', cur.id);
@@ -615,7 +615,7 @@ describe('Cogue pirate (#327 A5.3) — l’op `navireHostile` PRÉSENTE les 3 ch
     expect(get().travelPlan!.sea!.crisis?.kind).toBe('poursuite');
   });
 
-  // MDG 13 l.353 ; MDG 14 l.55 ; #383 ; #4148
+  // MDG 65 l.3 ; MDG 72 l.50 ; #383 ; #4148
   it.each([
     { equipage: 'compétent', sansCompetence: false },
     { equipage: 'SANS compétence navale (étape du monde, plancher de Manque de bras)', sansCompetence: true },
@@ -672,10 +672,10 @@ describe('Cogue pirate (#327 A5.3) — l’op `navireHostile` PRÉSENTE les 3 ch
     return faitsDe(get().journal.slice(avant)).filter((f) => f.genre === 'equipage' || f.genre === 'jauge');
   }
 
-  it('« livrer » : UN fait d’équipage, sans jet de Moral ; le déplaisir de Manann joue au seul recalcul qui suit, une fois pour deux tributs (MDG 14 l.143, l.170)', () => {
+  it('« livrer » : UN fait d’équipage, sans jet de Moral ; le déplaisir de Manann joue au seul recalcul qui suit, une fois pour deux tributs (MDG 74 l.13, l.40)', () => {
     const tribut = livrerUnMarin();
     const coque = navireVise(get())!.coque;
-    expect(tribut).toEqual([{ genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'tribut', valeur: -1, effectif: get().party.length + 14, nominal: 15 }]); // héros et inscrits restants, sur 15 places (MDG 12 l.21-37)
+    expect(tribut).toEqual([{ genre: 'equipage', cible: coque.id, camp: 'groupe', raison: 'tribut', valeur: -1, effectif: get().party.length + 14, nominal: 15 }]); // héros et inscrits restants, sur 15 places (MDG 54 l.21-37)
     expect(moralDe(get().vessel)).toEqual(moralDe({ jauges: moralDeTest({ notes: ['deplaisir-de-manann'] }) }));
     livrerUnMarin();
     expect(moralDe(get().vessel).notes, 'deux tributs la même semaine').toEqual(['deplaisir-de-manann']);

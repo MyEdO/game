@@ -98,6 +98,7 @@ import {
   fermeturesDeLaFenetre,
   combattantEnVue,
   formeInapercue,
+  type FormeInapercue,
   consigneDuCiblage,
   entiteConnue,
   nomEnVue,
@@ -408,7 +409,7 @@ export interface CombattantProjete {
    *  être tombé. */
   sorti: boolean;
   /** Ce qui le cache à ses adversaires, que le groupe sait (`formeInapercue`) ; `null` : rien. */
-  inapercu: 'invisible' | 'leurre' | null;
+  inapercu: FormeInapercue | null;
   /** Ce qu'il porte (`porteeDuCombattant`) ; `null` : son espèce n'a aucune race de rendu. */
   portee: PorteeDeComposition | null;
   /** La forme de son corps (`formeDuCombattant`) ; `null` : son espèce n'a aucun plan de bestiaire, ou y est omise. */
@@ -1579,7 +1580,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
   const fenetreProjetee = fenetre && {
     ...fenetre,
     // Du jet masqué, seule la validation ouverte reste : elle cède la main au Contre-sort, sa fermeture dirait le jet.
-    // LDB 46 l.156 ; fiche `user-doctrine-declaration-avant-jets`
+    // LDB 46 l.159 ; fiche `user-doctrine-declaration-avant-jets`
     gestes: fenetre.gestes.filter((g) => !fermesDuJet || g.flux !== 'cascade' || (verbeDeJetDe(g.verbe) === 'valider' && !fermesDuJet.get(cleDuGeste(g)))),
   };
   const cat = catalogueDu(etat);

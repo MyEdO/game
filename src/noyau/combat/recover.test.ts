@@ -3,7 +3,7 @@ import { appliquerLaRecuperation, resolveRecoverTest } from './recover';
 import type { Combatant } from '../../engine/types';
 import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
-import { retirerLEtat } from '../../engine/conditions';
+import { daterLesDurees, retirerLEtat } from '../../engine/conditions';
 import { faitsDe } from '../../engine/faits';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { ouvrirLeBanc } from '../banc.testkit';
@@ -64,7 +64,7 @@ describe('resolveRecoverTest (LDB 16 l.66/84) — données EtatData.recover', ()
     expect(resolveRecoverTest(c, 'sonne', undefined, catalogue)).toBeNull();
   });
 
-  it('Empêtré (ZI 02 l.176) + escapeThreshold FIGÉ : Test NON opposé, DR ≥ Indice exigé', () => {
+  it('Empêtré (ZI 13 l.51) + escapeThreshold FIGÉ : Test NON opposé, DR ≥ Indice exigé', () => {
     const c = mk({ conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { escapeThreshold: 3, sourceId: 'gobelin' } }] }] });
     const r = resolveRecoverTest(c, 'empetre', undefined, catalogue)!;
     expect(r.opposition).toBeUndefined();
@@ -144,7 +144,7 @@ it('retire les pions de l’État privé et applique la sortie déclarée dans l
   expect(jouer()).toEqual(premier);
 });
 
-describe('ce qui suit un État que son Test lève (`recover.ensuite`, MDG 12 l.331-350 ; LDB 16 l.58, l.84)', () => {
+describe('ce qui suit un État que son Test lève (`recover.ensuite`, MDG 56 l.135-154 ; LDB 16 l.58, l.84)', () => {
   const [id, suite, emportee, suivant] = ['etat-sorti-du-temoin', 'trace-de-la-sortie', 'etat-emporte-du-temoin', 'suite-du-test'];
   const catalogue = catalogueDeTest({
     'reglesOptionnelles.json': REGLES_DES_FLUX,
@@ -166,13 +166,15 @@ describe('ce qui suit un État que son Test lève (`recover.ensuite`, MDG 12 l.3
     expect(portes(c)).toEqual([[suite, 1], [suivant, 4]]);
   });
 
-  it('la suite de sortie à durée d’horloge porte son échéance', () => {
+  it('la suite de sortie à durée d’horloge se date à la prochaine avance d’horloge', () => {
     const datee = catalogueDeTest({
       'reglesOptionnelles.json': REGLES_DES_FLUX,
       'etats.json': [{ ...etat, id, label: 'Sorti', aLaSortie: [{ op: 'condition', id: { id: suite }, durationMinutes: 5 }] }, { ...etat, id: suite, label: 'Trace' }],
     });
     const [banc, c] = [ouvrirLeBanc({ catalogue: datee, etat: { gameTime: 100 } }), porteur(1)];
     appliquerLaRecuperation(banc.getState, banc.setState, c, id, { success: true, netSL: 0 }, { kind: 'action', id: 'liberation' });
+    expect(c.conditions).toContainEqual({ id: suite, value: 1, pionsLies: [{ rang: 1, minutesADater: 5 }] });
+    daterLesDurees(c, 100);
     expect(c.conditions).toContainEqual({ id: suite, value: 1, pionsLies: [{ rang: 1, jusquA: 105 }] });
   });
 

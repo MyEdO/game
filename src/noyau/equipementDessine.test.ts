@@ -41,7 +41,7 @@ const a = livre(lame);
 const b = livre(hampe);
 const objetsDe = (cat: Catalogue) => (id: string) => entreeDe('trappings', id, cat);
 
-describe('armesDEntite — Indice formulé lu sur le profil du statbloc (Middenheim 04 l.40)', () => {
+describe('armesDEntite — Indice formulé lu sur le profil du statbloc (Middenheim 39 l.18)', () => {
   const traits: TraitPose[] = [{ id: 'arme', value: { sum: [{ bonusOf: 'force' }, 4] }, arg: 'Épée' }];
 
   it('le statbloc d’éditeur porte la Force qui résout « BF +4 »', () => {

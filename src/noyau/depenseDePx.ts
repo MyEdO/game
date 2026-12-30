@@ -74,7 +74,7 @@ function refusDeCompetenceHorsCarriere(hero: Combatant, competence: RefDesignee,
 }
 
 /** Refus d'acquérir le Talent (id, spec) propre au Talent : prise fermée (`refusDeLaPrise`), puis Domaine
- *  arcanique réservé à d'autres Groupes (`domaineOuvertAuxGroupes`, TT 11 l.25-57) ou refusé (`arcaneDomainGate`, LDB 46 l.177), après l'accès réservé du Talent (`when`), dont chaque Condition manquante est nommée (HEPG 35 l.37). Verdict UNIQUE d'`acheterLeTalent` et de la vue
+ *  arcanique réservé à d'autres Groupes (`domaineOuvertAuxGroupes`, TT 11 l.25-57) ou refusé (`arcaneDomainGate`, LDB 46 l.180), après l'accès réservé du Talent (`when`), dont chaque Condition manquante est nommée (HEPG 35 l.37). Verdict UNIQUE d'`acheterLeTalent` et de la vue
  *  d'avancement ; le combat et les PX se refusent à part (`refusDepensePx`). */
 export function refusDAcquerirLeTalent(hero: Combatant, talentId: string, spec: string | undefined, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const quoi = { talent: { id: talentId, spec } };
@@ -105,7 +105,7 @@ export const talentsAQuitter = (hero: Combatant, cat: Catalogue): { talent: { id
   });
 
 /** Le prochain rang que le héros peut racheter. Le talent peut déjà avoir entièrement
- * levé la pénalité. LDB 10 l.50 ; LDB 18 l.263 ; CRB 021 l.25 ; CRB 038 l.260+280 */
+ * levé la pénalité. LDB 10 l.50 ; LDB 18 l.261 ; CRB 021 l.25 ; CRB 038 l.260+280 */
 export function entrainementDeLaMain(heros: Combatant, cat: Catalogue) {
   const perte = perteDeLaMainPrincipale(heros, cat);
   if (!perte || heros.camp !== 'groupe' || perte.reeducationMainSecondaire === 4 || !penaliteDeMainSecondaire(heros, cat)) return null;
@@ -138,7 +138,7 @@ export function sortDeLaCle(cle: string, cat: Catalogue): { sp: EntreeDuDataset<
 }
 
 /** Le prix d'apprendre `sp` (`spellCost`, `full`) et le prix de CET achat (`cout`) sous la remise `discountXp`
- *  (ACE 12 l.55) ; `null` : le sort est déjà connu, inapprenable ou ignoré du `maitre`. */
+ *  (ACE 93 l.55) ; `null` : le sort est déjà connu, inapprenable ou ignoré du `maitre`. */
 export function prixDuSort(hero: Combatant, sp: EntreeDuDataset<'spells'>, opts: { discountXp?: number } & ApprentissageDuSort, cat: Catalogue = catalogueDuProcessus()): { full: number; cout: number } | null {
   const full = spellCost(hero, sp, cat, opts);
   if (full == null) return null;

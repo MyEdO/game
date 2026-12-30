@@ -49,7 +49,7 @@ describe('la mise à l’abri dit la fin du péril d’Exposition, une fois (CRB
   });
 });
 
-describe('l’ouverture de l’interlude dit la fin des effets et des contrecoups de l’aventure (LDB 23 l.209)', () => {
+describe('l’ouverture de l’interlude dit la fin des effets et des contrecoups de l’aventure (LDB 23 l.207)', () => {
   it('C7 : l’effet puis le contrecoup, chacun par sa fin', () => {
     const banc = ouvrirLeBanc();
     const h = heros();
@@ -77,7 +77,7 @@ describe('l’ouverture de l’interlude dit la fin des effets et des contrecoup
   });
 });
 
-describe('une feuille à durée tirée en jours se dit par la durée du fait de sa pose (MDG 15 l.163)', () => {
+describe('une feuille à durée tirée en jours se dit par la durée du fait de sa pose (MDG 79 l.84)', () => {
   it('C10 : le seul fait de la pose, à sa durée en minutes', () => {
     const banc = ouvrirLeBanc();
     const h = heros();

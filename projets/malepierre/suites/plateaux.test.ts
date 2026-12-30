@@ -32,7 +32,7 @@ const COLONNE = 15;
 const PASSAGES = 3;
 /** Les cases praticables d'un lieu, au moins : les deux camps s'y disputent. Valeur d'adaptation MyEdO/game#5215 */
 const CASES_A_TENIR = 6;
-/** Le Mouvement d’un Humain. LDB 05 l.369 */
+/** Le Mouvement d’un Humain. LDB 06 l.53 */
 const MOUVEMENT = 4;
 
 /** Le plancher d'un étage, en mètres. */

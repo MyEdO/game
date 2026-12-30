@@ -52,7 +52,7 @@ export interface Chantier { proprietaire: Combatant; ouvrage: OuvrageEnCours }
 export const NOUVEAU_CHANTIER = 'nouveau';
 
 /** Les ouvrages que `h` peut poursuivre par `def` (`ouvragesPoursuivis`) : les siens, puis, d'une équipe, ceux des autres héros
- *  du groupe ; de ceux qui se mènent sur place, les seuls de sa ville. LDB 23 l.102 ; CRB 048 l.127 ; LSS 42 l.15 */
+ *  du groupe ; de ceux qui se mènent sur place, les seuls de sa ville. LDB 23 l.100 ; CRB 048 l.127 ; LSS 42 l.15 */
 export function chantiersDe(s: EtatDInterlude, h: Combatant, def: ActivityDef): Chantier[] {
   if (!def.ouvrage) return [];
   const ici = lieuDuHeros(s, h.id)?.id;
@@ -75,7 +75,7 @@ export function chantierVise(s: EtatDInterlude, h: Combatant, def: ActivityDef, 
 export const objetDuChantier = (chantier: Chantier | undefined, c: Pick<CompositionDActivite, 'ouvrage' | 'atouts'>): { id?: string; atouts: readonly string[] } =>
   chantier?.ouvrage.objet ?? { id: c.ouvrage, atouts: c.atouts };
 
-/** Cet objet est-il un artefact (`estUnArtefact`) ? ADE II 04 l.92-94 */
+/** Cet objet est-il un artefact (`estUnArtefact`) ? ADE II 21 l.92-94 */
 export const creeUnArtefact = ({ id, atouts }: ReturnType<typeof objetDuChantier>, cat: Catalogue): boolean =>
   estUnArtefact(entreeDe('trappings', id, cat), atouts, cat);
 
@@ -109,7 +109,7 @@ export function sansLOption(c: CompositionDActivite, cle: string): CompositionDA
 export interface OptionOfferte { cle: string; groupe: GroupeDOptions; valeur: ValeurDOption; refus: RaisonDuRefus | null }
 
 /** Les options que `h` peut encore prendre (`aPrendre`) et quitter (`aQuitter`) en commençant l'ouvrage `o` que compose `c`, et les
- *  DR à réunir sous celles qu'il a prises, `null` d'un ouvrage qu'un seul Test achève. LSS 42 l.17-41, l.50-73 ; VDM 03 l.663-679 */
+ *  DR à réunir sous celles qu'il a prises, `null` d'un ouvrage qu'un seul Test achève. LSS 42 l.17-41, l.50-73 ; VDM 21 l.42-58 */
 export function optionsOffertes(s: EtatDInterlude, h: Combatant, o: OuvrageFixe, c: Pick<CompositionDActivite, 'options'>): { aPrendre: OptionOfferte[]; aQuitter: OptionOfferte[]; dr: number | null } {
   const prises = optionsDuChantier(s, h, o, c);
   const offertes = (o.options ?? []).flatMap((groupe) => {
@@ -125,15 +125,15 @@ export function optionsOffertes(s: EtatDInterlude, h: Combatant, o: OuvrageFixe,
   };
 }
 
-/** Le Sort que porte l'ouvrage composé `c` (`porteUnSort`). ADE II 04 l.400 */
+/** Le Sort que porte l'ouvrage composé `c` (`porteUnSort`). ADE II 21 l.398 */
 export const sortDeLOuvrage = (c: Pick<CompositionDActivite, 'ouvrage' | 'cibles'>, cat: Catalogue): IdDeSort | undefined =>
   (porteUnSort(entreeDe('trappings', c.ouvrage, cat)) ? c.cibles.spellId : undefined);
 
-/** Le Groupe que vise l'ouvrage composé `c` (`viseUnGroupe`). ADE II 04 l.468 */
+/** Le Groupe que vise l'ouvrage composé `c` (`viseUnGroupe`). ADE II 21 l.466 */
 export const groupeDeLOuvrage = (c: Pick<CompositionDActivite, 'ouvrage' | 'cibles'>, cat: Catalogue): IdDeGroupe | undefined =>
   (viseUnGroupe(entreeDe('trappings', c.ouvrage, cat)) ? c.cibles.groupId : undefined);
 
-/** Les Groupes que peut viser l'ouvrage `ouvrage` (`viseUnGroupe`), aucun d'un autre. ADE II 04 l.468 */
+/** Les Groupes que peut viser l'ouvrage `ouvrage` (`viseUnGroupe`), aucun d'un autre. ADE II 21 l.466 */
 export function groupesAViser(ouvrage: string | undefined, cat: Catalogue): IdDeGroupe[] {
   const t = entreeDe('trappings', ouvrage, cat);
   return t?.specsSource && viseUnGroupe(t) ? poolDeSpecs({ specsSource: t.specsSource }, cat) : [];
@@ -149,7 +149,7 @@ export function argumentsDeLaRune(h: Combatant, rune: string | undefined, cat: C
 }
 
 /** Les Groupes entre lesquels choisit la composition `c` de `def` par `h` : les arguments de la rune à graver
- *  (`argumentsDeLaRune`), ou ce que vise l'ouvrage (`groupesAViser`). ADE II 04 l.468 ; DPG 34 l.53, l.295 */
+ *  (`argumentsDeLaRune`), ou ce que vise l'ouvrage (`groupesAViser`). ADE II 21 l.466 ; DPG 34 l.53, l.295 */
 export const groupesDeLaComposition = (h: Combatant, def: Pick<ActivityDef, 'ouvrage'>, c: Pick<CompositionDActivite, 'ouvrage' | 'atouts'>, cat: Catalogue): IdDeGroupe[] =>
   (ouvrageDeRuneDe(def) ? argumentsDeLaRune(h, c.atouts[0], cat) ?? [] : groupesAViser(c.ouvrage, cat));
 
@@ -164,7 +164,7 @@ export const refusDuGroupeAViser = (ouvrage: string, groupe: IdDeGroupe | undefi
     : groupesAViser(ouvrage, cat).includes(groupe) ? null : { motif: 'artefactSansCeGroupe', objet: { id: ouvrage } });
 
 /** Les Sorts que `h`, ou l'associé `associe`, peut lier à un ouvrage : ceux de qui tient le Savoir (Magie) de l'artefact
- *  (`sortsLiables`). VDM 12 l.71-73 ; ADE II 04 l.400 */
+ *  (`sortsLiables`). VDM 74 l.19-21 ; ADE II 21 l.398 */
 export function sortsALier(h: Combatant, associe: Combatant | undefined, cat: Catalogue): EntreeDuDataset<'spells'>[] {
   const savants = [h, ...(associe && associe.id !== h.id ? [associe] : [])].filter((x) => refusDuSavoir(x, cat) === null);
   return [...new Set(savants.flatMap((x) => sortsLiables(x, cat)))];
@@ -178,7 +178,7 @@ export function refusDuSortALier(s: EtatDInterlude, h: Combatant, spellId: IdDeS
   return sortsALier(h, associe, catalogueDu(s)).some((x) => x.id === spellId) ? null : { motif: 'spellUnknown', qui: nomDe(h), sort: { id: spellId } };
 }
 
-/** Refus de tenir le Savoir (Magie) d'un artefact : la Compétence, puis le Talent de la fiche. ADE II 04 l.92, l.98 ; ZI 13 l.877 */
+/** Refus de tenir le Savoir (Magie) d'un artefact : la Compétence, puis le Talent de la fiche. ADE II 21 l.92, l.98 ; ZI 49 l.17 */
 export function refusDuSavoir(h: Combatant, cat: Catalogue): RaisonDuRefus | null {
   if (!savoirDeLaMagie(h, cat)) return { motif: 'noSavoirMagie', qui: nomDe(h) };
   const { talent } = creationDArtefact(cat);
@@ -190,14 +190,14 @@ export function refusDuSavoir(h: Combatant, cat: Catalogue): RaisonDuRefus | nul
 export const voieALAtelier = <T extends TestDesigne>(s: EtatDeLAtelier, h: Combatant, test: T, mods: readonly ModLine[] = []): { test: T; surLaCible: ModLine[] } =>
   ({ test, surLaCible: [...mods, modDeLAtelier(s, h.id, test) ?? []].flat() });
 
-/** La valeur de `h` sur la voie `voie`, ses modificateurs comptés. ZI 13 l.446, l.456 */
+/** La valeur de `h` sur la voie `voie`, ses modificateurs comptés. ZI 47 l.15, l.25 */
 export const valeurDeLaVoie = (h: Combatant, { test, surLaCible }: { test: TestDesigne; surLaCible: readonly ModLine[] }, cat: Catalogue): number =>
   surLaCible.reduce((n, m) => n + m.value, testValue(h, test, undefined, cat));
 
 /** L'atelier du Métier `metier` où le héros `h` fait l'Activité `activiteId` : `libre`, le sien, où qu'il soit, ou celui du maître
  *  qui l'accueille (`atelierOffert`) ; `dAutrui`, dans la ville où il se tient, celui d'un établissement bâti en fonction (`ateliers` de sa sorte), ou d'un lieu de la Taille que fixe la règle
  *  `atelier-a-la-taille` ; `null`, aucun ; hors de tout lieu, l'atelier ne se juge pas et reste `libre`.
- *  LDB 23 l.76 ; CRB 048 l.100 ; DPG 33 l.7 */
+ *  LDB 23 l.74 ; CRB 048 l.100 ; DPG 33 l.7 */
 export function atelierAccessible(s: EtatDInterlude, h: Combatant, activiteId: string, metier: RefDesignee): 'libre' | 'dAutrui' | null {
   const cat = catalogueDu(s);
   const ici = lieuDuHeros(s, h.id);
@@ -210,11 +210,11 @@ export function atelierAccessible(s: EtatDInterlude, h: Combatant, activiteId: s
   return places.some((p) => memeVille(monde, p.id, ici.id) && atteintLaColonne(p, ctx, seuil, cat)) || atelierDansLaVille(places, ici.id, monde, metier, cat) ? 'dAutrui' : null;
 }
 
-/** Les ingrédients exotiques que `h` peut verser à une séance de son artefact (`cransDeLIngredient`). ADE II 04 l.98 ; HEPG 45 l.169 */
+/** Les ingrédients exotiques que `h` peut verser à une séance de son artefact (`cransDeLIngredient`). ADE II 21 l.98 ; HEPG 45 l.169 */
 export const ingredientsDeLaSeance = (h: Pick<Combatant, 'items'>, cat: Catalogue): ItemInstance[] =>
   objetsAuMonde(h).filter((piece) => cransDeLIngredient(piece, cat) !== undefined);
 
-/** La Difficulté du Savoir (Magie) d'une séance où `h` verse l'`ingredient`, ou aucun. ADE II 04 l.94, l.98 */
+/** La Difficulté du Savoir (Magie) d'une séance où `h` verse l'`ingredient`, ou aucun. ADE II 21 l.94, l.98 */
 export function difficulteDuSavoir(h: Pick<Combatant, 'items'>, ingredient: string | undefined, cat: Catalogue): Difficulty {
   const { difficulty } = testDeRegle('creation-d-artefact', 'enchanter', cat);
   const piece = objetsAuMonde(h).find((i) => i.uid === ingredient);
@@ -222,7 +222,7 @@ export function difficulteDuSavoir(h: Pick<Combatant, 'items'>, ingredient: stri
 }
 
 /** L'Activité que dépense l'associé `h` d'un artefact créé par `def` : celle qui fabrique un objet du catalogue
- *  (`fabriqueDuCatalogue`) à son édition. ADE II 04 l.98 */
+ *  (`fabriqueDuCatalogue`) à son édition. ADE II 21 l.98 */
 export const activiteDeLAssocie = (h: Combatant, def: ActivityDef, cat: Catalogue): ActivityDef =>
   collectionDuCatalogue('activities', cat).find((d) => fabriqueDuCatalogue(d) && offertSousLeCatalogue(d, cleDeProgression(h), cat)) ?? def;
 

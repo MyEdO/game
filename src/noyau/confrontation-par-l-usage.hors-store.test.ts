@@ -1,7 +1,7 @@
 /**
  * Une psychologie à Cible que l'usage d'un objet confronte, et son manque de jour en jour : le Groupe de l'objet utilisé ouvre le
  * Test de son porteur, l'échec joue les effets de l'instance pour sa seule Cible, et la restriction ne vaut que l'affliction
- * active. ADE II 02 l.267-269 ; #3257
+ * active. ADE II 08 l.166-168 ; #3257
  * Fixtures : une psychologie, son Trait, le Talent qui le confère, deux Groupes et un objet qui porte le premier.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -63,7 +63,7 @@ function maniaque(calme: number, manies = true): void {
 }
 const jouerLeTest = (): void => { g().jetLancer('cascadeEnBande', 'h'); g().jetValider('cascade'); };
 
-describe('l’usage d’un objet confronte à ses Groupes la psychologie de qui s’en sert (ADE II 02 l.269)', () => {
+describe('l’usage d’un objet confronte à ses Groupes la psychologie de qui s’en sert (ADE II 08 l.168)', () => {
   it('le Test s’ouvre après l’usage, pour la seule Cible de l’objet', () => {
     maniaque(90);
     g().utiliserLObjet('fiole-1');

@@ -1,7 +1,7 @@
 /**
  * QUI TRANCHE (MyEdO/game#7769) : la position de chaque voix d'un gouvernement sur une délibération, et l'issue qui l'emporte. Le
  * seigneur présent décide ; sous un seuil, les voix qui l'atteignent décident pour lui ; sans lui, la majorité des présents.
- * PUR, sans dé. EERC 100 l.63 ; PDT 05 l.125-143
+ * PUR, sans dé. EERC 100 l.63 ; PDT 22 l.37-53
  */
 import type { z } from 'zod';
 import type { niveauDImpotSchema, soinDesRuesSchema } from '../data/schemas/grammaire/affaire-de-ville';
@@ -13,13 +13,13 @@ import { PA_PER_SC, statusBudgetBrass, type Status } from './money';
 export type NiveauDImpot = z.output<typeof niveauDImpotSchema>;
 /** Ce qu'une ville fait de ses rues. */
 export type SoinDesRues = z.output<typeof soinDesRuesSchema>;
-/** Le Statut d'un ouvrier des rues. NADJ 05 l.440 */
+/** Le Statut d'un ouvrier des rues. NADJ 16 l.284 */
 const STATUT_D_UN_OUVRIER: Status = { tier: 'bronze', standing: 3 };
 /** Le Statut d'un seigneur. Valeur maison. LDB 09 l.91 */
 export const STATUT_D_UN_SEIGNEUR: Status = { tier: 'or', standing: 3 };
-/** Le Statut d'un conseiller, qu'exige son siège. Valeur maison. EDO 10 l.27 */
+/** Le Statut d'un conseiller, qu'exige son siège. Valeur maison. EDO 74 l.9 */
 export const STATUT_D_UN_CONSEILLER: Status = { tier: 'argent', standing: 3 };
-/** Ce que lève un impôt bas ou haut, à la part de l'ordinaire. Valeur maison. EDOC 05 l.240 */
+/** Ce que lève un impôt bas ou haut, à la part de l'ordinaire. Valeur maison. EDOC 027 l.7 */
 const PART_DE_L_IMPOT: Readonly<Record<NiveauDImpot, number>> = { bas: 0.75, ordinaire: 1, haut: 1.25 };
 
 /** Une issue proposée : son id, et les thèmes qu'elle sert ou dessert. */
@@ -68,19 +68,19 @@ function enTete(voix: Readonly<Record<string, number>>): string | undefined {
 }
 
 /** Ce que l'impôt rapporte par jour à une ville de `habitants` habitants, en sous de cuivre : `pistoles` par an et par habitant imposé, la
- *  part `imposes` (%) d'entre eux, portée à son niveau `impot`. EDOC 05 l.238-240 */
+ *  part `imposes` (%) d'entre eux, portée à son niveau `impot`. EDOC 027 l.5-7 */
 export const recettesDuJour = (habitants: number, { pistoles, imposes, joursParAn, impot }: { pistoles: number; imposes: number; joursParAn: number; impot: NiveauDImpot }): number =>
   Math.round(habitants * pistoles * (imposes / 100) * PART_DE_L_IMPOT[impot] * PA_PER_SC / joursParAn);
 
-/** Les ouvriers qui entretiennent les rues d'une ville de `habitants` âmes, un pour `parOuvrier` d'entre elles. MCLB 02 l.2303 */
+/** Les ouvriers qui entretiennent les rues d'une ville de `habitants` âmes, un pour `parOuvrier` d'entre elles. MCLB 30 l.38 */
 export const ouvriersDesRues = (habitants: number, parOuvrier: number): number => Math.ceil(habitants / parOuvrier);
 
-/** Les gages de `ouvriers` ouvriers des rues par jour, en sous de cuivre. NADJ 05 l.440 */
+/** Les gages de `ouvriers` ouvriers des rues par jour, en sous de cuivre. NADJ 16 l.284 */
 export const gagesDesOuvriers = (ouvriers: number): number => ouvriers * statusBudgetBrass(STATUT_D_UN_OUVRIER.tier, STATUT_D_UN_OUVRIER.standing);
 
 /** L'issue qui l'emporte au gouvernement `g`, ses voix à ce que donnent `dites`, sinon à leurs penchants. `seigneurPresent` : son seigneur
  *  est là ; `duSeigneur`, l'issue qu'il a dite, sinon celle de ses penchants ; `presents`, les sièges occupés (absent : tous). Personne ne
- *  l'emporte, ou un veto arrête l'issue : `sinon` vaut ; un veto l'arrête aussi : ce que préfère qui s'oppose. EERC 100 l.63 ; PDT 05 l.125-143 */
+ *  l'emporte, ou un veto arrête l'issue : `sinon` vaut ; un veto l'arrête aussi : ce que préfère qui s'oppose. EERC 100 l.63 ; PDT 22 l.37-53 */
 export function trancher(g: Gouvernement, issues: readonly IssueProposee[], dites: Positions, { seigneurPresent, duSeigneur, presents, sinon }: {
   seigneurPresent: boolean; duSeigneur?: string | undefined; presents?: ReadonlySet<string> | undefined; sinon: string;
 }): Verdict {

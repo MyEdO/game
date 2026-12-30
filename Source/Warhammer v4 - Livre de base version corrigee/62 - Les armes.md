@@ -50,7 +50,7 @@ Le Bonus de Force est abrégé en BF dans les Tableaux des armes.
 |                              |         |          |               | FLÉAU        |         |                                                               |
 | Fléau                        | 2CO     | 1        | Limitée       | Moyenne      | +BF +5  | Perturbante, À Enroulement                                    |
 | Fléau à grain                | 10/–    | 1        | Commune       | Moyenne      | +BF +3  | Perturbante, Imprécise, À Enroulement                         |
-| (2M) Fléau d'armes           | 3CO     | 2        | Rare          | Longue       | +BF +6  | Perturbante,<br>Percutante,<br>Épuisante,<br>À<br>Enroulement |
+| (2M) Fléau d'armes           | 3CO     | 2        | Rare          | Longue       | +BF +6  | Perturbante, Percutante, Épuisante, À Enroulement             |
 |                              |         |          |               | PARADE       |         |                                                               |
 | Brise-épée                   | 1CO 2/6 | 1        | Limitée       | Courte       | +BF +3  | Défensive, Piège-lame                                         |
 | Main gauche                  | 1CO     | 0        | Rare          | Très courte  | +BF +2  | Défensive                                                     |
@@ -88,8 +88,8 @@ Le Bonus de Force est abrégé en BF dans les Tableaux des armes.
 | Javelot                         | 10/6  | 1   | Limitée       | BF x3         | +BF +3     | Empaleuse                                         |
 | Rocher                          | –     | 0   | Commune       | BF x3         | +BF        | –                                                 |
 |                                 |       |     |               | INGÉNIERIE*   |            |                                                   |
-| (2M) Arquebuse à<br>répétition* | 10CO  | 3   | Rare          | 30            | +9         | Dangereuse, Recharge 5, Répétition 4              |
-| Pistolet à répétition*          | 15CO  | 1   | Rare          | 10            | +8         | Dangereuse, Pistolet, Recharge 4,<br>Répétition 4 |
+| (2M) Arquebuse à répétition*    | 10CO  | 3   | Rare          | 30            | +9         | Dangereuse, Recharge 5, Répétition 4              |
+| Pistolet à répétition*          | 15CO  | 1   | Rare          | 10            | +8         | Dangereuse, Pistolet, Recharge 4, Répétition 4    |
 |                                 |       |     |               | POUDRE NOIRE* |            |                                                   |
 | (2M) Arquebuse*                 | 4CO   | 2   | Limitée       | 50            | +9         | Dangereuse, Recharge 3                            |
 | (2M) Long fusil d'Hochland*     | 100CO | 3   | Exotique      | 100           | +9         | Précise, Pointue, Recharge 4                      |
@@ -105,9 +105,7 @@ Le Bonus de Force est abrégé en BF dans les Tableaux des armes.
 
 # MUNITIONS
 
-<span id="page-297-0" data-folio="296"></span>
-
-| Arme                            | Prix | Enc | Disponibilité              | Allonge / Portée | Dégâts | Atouts et Défauts              |
+<span id="page-297-0" data-folio="296"></span>| Arme                            | Prix | Enc | Disponibilité              | Allonge / Portée | Dégâts | Atouts et Défauts              |
 |---------------------------------|------|-----|----------------------------|------------------|--------|--------------------------------|
 |                                 |      |     | ARBALÈTE                   |                  |        |                                |
 | Carreau (12)                    | 5/–  | 0   | Commune                    | Comme l'arme     | –      | Empaleuse                      |
@@ -207,7 +205,7 @@ Extrême = Portée x 3
 
 # EXEMPLE DE PORTÉES D'ARME
 
-| Arme            | Bout<br>portant | Courte | Moyenne | Longue | Extrême |
+| Arme            | Bout portant    | Courte | Moyenne | Longue | Extrême |
 |-----------------|-----------------|--------|---------|--------|---------|
 | Arbalète lourde | 10              | 50     | 100     | 200    | 300     |
 | Arc             | 5               | 25     | 50      | 100    | 150     |

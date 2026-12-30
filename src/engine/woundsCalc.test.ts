@@ -25,7 +25,7 @@ const cat = catalogueDeTest({
 });
 
 /**
- * Inoffensive (LDB 62 l.327) : « Tous les PA sont doublés contre les armes Inoffensives. De plus,
+ * Inoffensive (LDB 62 l.325) : « Tous les PA sont doublés contre les armes Inoffensives. De plus,
  * vous n'infligez pas automatiquement le minimum de 1 Blessure sur une touche réussie en combat. »
  * `woundsFromHit` = POINT UNIQUE (#473).
  */
@@ -44,7 +44,7 @@ const target = (armour: number): Combatant =>
     armour: { tete: armour, brasG: armour, brasD: armour, corps: armour, jambeG: armour, jambeD: armour },
   } as Combatant);
 
-describe('woundsFromHit — Inoffensive (LDB 62 l.327)', () => {
+describe('woundsFromHit — Inoffensive (LDB 62 l.325)', () => {
   it('PA doublés : 2 PA (arme normale) vs 4 PA effectifs (arme Inoffensive), BE identique', () => {
     const normale = mkWeapon({ qualities: [] });
     const inoffensive = mkWeapon({ qualities: [{ id: 'inoffensive' }] });
@@ -61,7 +61,7 @@ describe('woundsFromHit — Inoffensive (LDB 62 l.327)', () => {
     expect(woundsFromHit(inoffensive, target(2), 'corps', 4, 0, 1, undefined, cat)).toBe(0);
   });
 
-  it('branche STRUCTURE intacte (ADE II 8) : minWounds=0 déjà géré, PA=0 (aucune Localisation)', () => {
+  it('branche STRUCTURE intacte (ADE II 29) : minWounds=0 déjà géré, PA=0 (aucune Localisation)', () => {
     const canon = mkWeapon({ label: 'Canon', type: 'distance', qualities: [{ id: 'siege' }] });
     const struct = structureCombatant(entreeDe('structures', 'porte', cat)!, undefined, cat);
     expect(woundsFromHit(canon, struct, undefined, 10, 0, 1, undefined, cat)).toBe(18); // BE 2 (E20) → 20 dégâts (×2 Siège) - 2 = 18

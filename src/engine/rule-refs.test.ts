@@ -29,7 +29,7 @@ import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
  *  forme. CLIQUET : ce jeu suit le TYPE clé pour clé. Une clé oubliée ici ferait sortir du scan tout
  *  littéral qui la porte, et le stock mesuré s'effondrerait sans qu'aucune règle soit liée (sonde A
  *  ci-dessous). La famille `'jet'` dit « hors du plafond des Difficultés » : `combineMods` ne combine
- *  que les circonstances (`LDB 14 l.48/95`) — aucun drapeau ne double cette information. */
+ *  que les circonstances (`LDB 14 l.48/93`) — aucun drapeau ne double cette information. */
 const MODLINE_KEYS = new Set(['label', 'value', 'dr', 'famille', 'ref', 'by']);
 
 /** L'expression est-elle syntaxiquement une CHAÎNE ? (`ModLine.value` est un nombre.) */
@@ -136,8 +136,8 @@ function refLessProducers(): string[] {
  *  - lignes AGRÉGÉES qui doivent d'abord se DÉPLIER par source, comme les pools de L4 : « Contrecoup »
  *    (somme de `castPenalties`) et le modificateur d'Activité
  *    (`activityModLines`, porté par la donnée de flux — SOURCE UNIQUE depuis #1153 : le calcul de
- *    cible et son rendu lisent la MÊME ligne). Les lignes d'un Test de scène — météo maritime
- *    (`RULE_REF['meteo-maritime']`), malus psy DÉPLIÉ par source (`socialPsychLines`, fiche
+ *    cible et son rendu lisent la MÊME ligne). Les lignes d'un Test de scène — météo
+ *    (`refDuDegre`), malus psy DÉPLIÉ par source (`socialPsychLines`, fiche
  *    `psychologies/<id>`), Statut (`modificateursDeStatut`) — sont émises AVEC leur fiche et transportées
  *    par l'étape (`CascadeStep.mods`), donc hors de ce stock : l'affichage n'en produit plus.
  */

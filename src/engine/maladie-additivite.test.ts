@@ -1,5 +1,5 @@
 /** Une maladie vit chaque minute une fois, et son cycle chaque minuit une fois, quel que soit le découpage du temps.
- *  LDB 20 l.10-14, l.145, l.200, l.212 ; EDOC 08 l.122 ; EDOC 09 l.21 ; MDG 14 l.232 ; #7270 */
+ *  LDB 20 l.10-14, l.139, l.194, l.206 ; EDOC 052 l.75 ; EDOC 055 l.13 ; MDG 75 l.31 ; #7270 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -54,7 +54,7 @@ describe('l’état produit ne dépend pas du découpage du pas', () => {
     expect(etat).toMatchObject([{ phase: 'active', minutesLeft: 3590, infectedMinutes: 1470, activeDaysElapsed: 1 }]);
   });
 
-  it('la mue tombe à son minuit et la fille vit la suite (EDOC 08 l.122)', () => {
+  it('la mue tombe à son minuit et la fille vit la suite (EDOC 052 l.75)', () => {
     const mues = [[4000], [2000, 2000], [2159, 1, 1840], Array.from({ length: 400 }, () => 10)];
     const etat = memeEtat(parDecoupage(mues, (pas) => {
       const p = equipage(SOUCHE);
@@ -65,7 +65,7 @@ describe('l’état produit ne dépend pas du découpage du pas', () => {
     expect(etat).toMatchObject([{ id: FILLE, phase: 'active', minutesLeft: 9000 - 1840, infectedMinutes: 1840 }]);
   });
 
-  it('les vivres frais se comptent à leurs minutes, celles de l’incubation perdues (MDG 14 l.232)', () => {
+  it('les vivres frais se comptent à leurs minutes, celles de l’incubation perdues (MDG 75 l.31)', () => {
     const etat = memeEtat(parDecoupage(DECOUPAGES, (pas) => {
       const p = equipage(FRAICHE, { regimeDeBord: { joursSansVivreFrais: 0, joursDeSoupe: 0, minutesAuFrais: 100 } });
       for (const m of pas) ecouler(p, m, sansDe, cat);
@@ -88,7 +88,7 @@ describe('l’état produit ne dépend pas du découpage du pas', () => {
   });
 });
 
-describe('le Test de fin de Durée suspend la maladie (LDB 20 l.200 ; MDG 14 l.220)', () => {
+describe('le Test de fin de Durée suspend la maladie (LDB 20 l.194 ; MDG 75 l.19)', () => {
   /** La fiche d'une Durée finie à la minute 760 du pas, avant minuit, passée d'un jour ; ses Tests dus. */
   const enFinDeDuree = () => {
     const c = combattantDeTest({ id: 'h', camp: 'groupe' });
@@ -127,7 +127,7 @@ describe('le cycle d’un minuit', () => {
     expect(p.diseases![0].activeDaysElapsed).toBeUndefined();
   });
 
-  it('le soin du jour ne presse une Durée au frais que s’il reste du frais (MDG 14 l.232 ; LDB 09 l.265)', () => {
+  it('le soin du jour ne presse une Durée au frais que s’il reste du frais (MDG 75 l.31 ; LDB 09 l.265)', () => {
     for (const [minutesAuFrais, reste] of [[undefined, 5000], [10, 5000 - MINUTES_PER_DAY]] as const) {
       const p = active();
       p.regimeDeBord = { joursSansVivreFrais: 0, joursDeSoupe: 0, ...(minutesAuFrais ? { minutesAuFrais } : {}) };
@@ -136,7 +136,7 @@ describe('le cycle d’un minuit', () => {
     }
   });
 
-  it('l’incubation retenue perd le reliquat du pas (EDOC 09 l.21)', () => {
+  it('l’incubation retenue perd le reliquat du pas (EDOC 055 l.13)', () => {
     const c = combattantDeTest({ id: 'h', camp: 'groupe' });
     c.diseases = [contractDisease('rhume-commun', { incubation: enMinutes(60), duration: enMinutes(5000) }, cat)!];
     vivreLesMaladies(c, 0, 1000, () => {}, { defer: () => {}, peutDeclarer: () => false, journeeActive: () => {}, finDeDuree: () => false }, cat);

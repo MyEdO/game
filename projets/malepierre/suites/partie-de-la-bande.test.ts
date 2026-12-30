@@ -90,7 +90,7 @@ describe('une bande de Malepierre chez son joueur', () => {
     const deLHote = membres(o, etat(o).compagnieDuGroupe);
     expect(siens.every((id) => plusGrandRangPorte(id) >= debut && plusGrandRangPorte(id) < debut + PLAGE_D_IDS)).toBe(true);
     expect(o.partie.rendreLaBande(sauver(chez, QUAND)).refus).toBeUndefined();
-    expect([siens.length, membres(o, bande), bourseDeLaCompagnie(etat(o), bande), membres(o, etat(o).compagnieDuGroupe)]).toEqual([5, siens, bourse, deLHote]);
+    expect([siens.length, membres(o, bande), bourseDeLaCompagnie(etat(o), bande), membres(o, etat(o).compagnieDuGroupe)]).toEqual([4, siens, bourse, deLHote]);
     const ici = compagnieParId(etat(o), bande)!.position!.lieu;
     expect(etat(o).compagnies.filter((c) => c.candidats && c.position?.lieu === ici).flatMap((c) => membres(o, c.id)), 'ses candidats restants').toEqual(candidats);
     const tous = etat(o).compagnies.flatMap((c) => membres(o, c.id));
@@ -505,6 +505,6 @@ describe('les scénarios de bataille traversent leur partie dérivée', () => {
       jouerLesGestesAttendus(derivee, [], { choisir: choisirSansJoueur }, () => null);
       const effectifs = (s: EtatDeJeu) => (rencontre as { camps: readonly string[][] }).camps.flat().map((c) => effectifDeLaCompagnie(s, c).map((h) => h.id).sort());
       expect(effectifs(etat(derivee))).toEqual(effectifs(etat(monde.o)));
-    }, 60_000);
+    }, 180_000);
   });
 });

@@ -1,6 +1,6 @@
 /**
  * L'attaque après le dé (#4411) : le jet d'attaque du dôme tombé, ses gestes après le dé et les réserves qu'ils
- * dépensent, le même relancé par la Chance (LDB 17 l.23-25), puis le second coup des deux armes (LDB 10 l.767-773) et
+ * dépensent, le même relancé par la Chance (LDB 17 l.23-25), puis le second coup des deux armes (LDB 10 l.763-769) et
  * l'enchaînement de la Frappe mortelle (LDB 14 l.5-9), sur la cour (`../../combat.md`).
  */
 import {

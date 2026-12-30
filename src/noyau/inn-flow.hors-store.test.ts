@@ -65,7 +65,7 @@ function launch(advances: number, seed: number, minutes: FormuleSansTirage = { r
   g.ouvrirLeLieu();
 }
 
-/** EDOC 08 l.133, l.151-153 ; #5477 */
+/** EDOC 053 l.7, l.25-27 ; #5477 */
 describe('#352 — Recueillir des informations à l’auberge, par l’offre `informations` de l’établissement', () => {
   beforeEach(() => reglerLaPartie(REGLE_DU_BANC, 90));
   afterEach(() => retablirLaPartie(REGLE_DU_BANC));
@@ -156,7 +156,7 @@ function sousCatalogue(catalogue: Catalogue): Banc['getState'] {
   return () => ({ ...get(), catalogue });
 }
 
-/** EDOC 08 l.133, l.151-153 */
+/** EDOC 053 l.7, l.25-27 */
 describe('Recueillir des informations sous le Catalogue du jeu', () => {
   const offreA = {
     label: 'Nouvelles du guet', skillLabel: 'Tisser des liens', characteristic: 'sociabilite',

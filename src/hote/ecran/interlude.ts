@@ -79,7 +79,7 @@ const lieuDuGeste = ({ accueil, ...l }: LieuDInterlude): LieuDuGeste => ({ ...l,
 const laBanque = (cat: Catalogue): LieuDuGeste => ({ ...lieuDuGeste(banqueDInterlude(cat)), quoi: t('ecran.repit.banque') });
 
 /** Le lieu où le héros `heroId` mène l'Activité `id` ; celui d'une Activité qui prépare la bataille (`forces`), hors les
- *  murs, sous les Puissances des deux armées. ADE II 08 l.65 */
+ *  murs, sous les Puissances des deux armées. ADE II 28 l.9 */
 function lieuDUneActivite(etat: Jeu & { readonly catalogue?: Catalogue }, heroId: string, id: string, forces: ReturnType<typeof forcesAPreparer> = null): { lieu?: LieuDuGeste } {
   const l = lieuDeLActivite(etat, heroId, id);
   if (!l) return {};
@@ -121,7 +121,7 @@ export function compositionDeLInterlude(etat: JeuDeLInterlude, h: HerosDInterlud
   }));
 }
 
-/** Le formulaire de dépôt du héros `h` à la banque, chaque genre nommé ; aucun quand il n'y dépose pas. LDB 23 l.164-176 */
+/** Le formulaire de dépôt du héros `h` à la banque, chaque genre nommé ; aucun quand il n'y dépose pas. LDB 23 l.162-174 */
 export function depotDeLInterlude(etat: JeuDeLInterlude, h: HerosDInterlude): Formulaire[] {
   const cat = catalogueDu(etat);
   return h.depot ? [{ ...formulaireDuNoyau(`depot/${h.id}`, t('ecran.repit.depot'), h.depot, h.depot.refus ? [] : [

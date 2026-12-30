@@ -72,7 +72,7 @@ export function ouvrirLApplication(target: Combatant, opsRecues: GameOp[], ctx: 
   const appliquer = (op: OpAppliquee, d?: Duration, arme?: ObjetTenu, envers?: Designe) =>
     emettre(target, { genre: 'effet', ...sur(target), op, valeur: 1, ...dureeDuFait(d), ...(arme ? { arme } : {}), ...(envers ? { envers } : {}) });
   /** Ce que la cible subit lui vient de magie : du coup, du contexte (`vientDeMagie`), ou de la suite d'un mal magique.
-   *  VDM 13 l.514, l.518 */
+   *  VDM 83 l.155, l.159 */
   const subiDeMagie = (): boolean => !!ctx.magique || vientDeMagie(target, ctx, cat) || suiteDUnMalMagique(target, ctx.source, cat);
   /** Les Blessures de cette source, ou de l'État qu'elle pose, sont-elles d'une attaque magique ? LDB 85 l.134 */
   const blesseParMagie = (): boolean =>
@@ -90,7 +90,7 @@ export function ouvrirLApplication(target: Combatant, opsRecues: GameOp[], ctx: 
    *  Trait ne l'est jamais. LDB 85 l.134, l.199 ; LDB 42 l.78 */
   const blessuresNullifiees = (source: SourceDeDegats): boolean =>
     !(ctx.source?.kind === 'trait' && (!ctx.caster || ctx.caster.id === target.id)) && incomingDamageNullified(target, source, cat);
-  /** Une maladie ou un symptôme sans prise sur la cible (`etatsDeSourceMagique`). VDM 13 l.518 */
+  /** Une maladie ou un symptôme sans prise sur la cible (`etatsDeSourceMagique`). VDM 83 l.159 */
   const malSansPrise = (): boolean => traitCapability(target.traits, 'etatsDeSourceMagique', cat) && !subiDeMagie();
   /** Pose sur `c` le modificateur `n` de la réserve `attr` ; une baisse du maximum de Blessures n'emporte que les Points courants
    *  qui le dépassent. CRB 007 l.121 ; CRB 071 l.87 */

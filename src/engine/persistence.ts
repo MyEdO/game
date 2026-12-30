@@ -58,23 +58,23 @@ export const REPORT_DE_COMBATTANT = {
   id: PERSISTE, idDeRoster: PERSISTE, label: PERSISTE, camp: rencontre(CAMP), followsCharacterRules: PERSISTE, creatureId: PERSISTE, porteurDeFiche: PERSISTE,
   crewIds: rencontre(COQUE), reserveDAbordage: rencontre(COQUE), postes: rencontre(COQUE), saboteurDR: rencontre(COQUE), cargoEnc: rencontre(COQUE), carene: rencontre(COQUE),
   lastShantyQuart: rencontre(COQUE), upgrades: rencontre(COQUE), mannedPoste: rencontre(COQUE),
-  singingShanty: rencontre(REGLE), // MDG 09 l.38
-  commandePar: rencontre(REGLE), // AA 13 l.29-35 ; CRB 021 l.720
+  singingShanty: rencontre(REGLE), // MDG 39 l.38
+  commandePar: rencontre(REGLE), // AA 86 l.29-35 ; CRB 021 l.720
   patron: PERSISTE, // LDB 75 l.11
   gages: PERSISTE, // LDB 75 l.5
-  conscience: PERSISTE, // AA 09 l.450-471
+  conscience: PERSISTE, // AA 74 l.186-206
   tirages: PERSISTE, // GMB 36 l.154-209 ; GMI 01 l.38-64
   species: PERSISTE, career: PERSISTE, faction: PERSISTE, planDeCarriere: PERSISTE, careerHistory: PERSISTE, niveauxPris: PERSISTE, offrandeAuNiveau: PERSISTE, passagesOuverts: PERSISTE,
   offTerrain: rencontre(POSITION), escalade: rencontre(POSITION), surSesPonts: rencontre(POSITION), size: PERSISTE, footprint: PERSISTE, bodyShape: PERSISTE,
   structureEdge: rencontre(COQUE), conduite: rencontre('allure d’une coque ou d’une monture'), inert: rencontre(COQUE), aTire: rencontre(COQUE), aiControlled: rencontre('pilotage d’un allié PNJ de la rencontre'),
-  effondree: rencontre(REGLE), // AA 10 l.127
-  zoneTenue: rencontre(REGLE), // VDM 04 l.363
+  effondree: rencontre(REGLE), // AA 77 l.35
+  zoneTenue: rencontre(REGLE), // VDM 27 l.112
   causesPeur: PERSISTE, causesTerreur: PERSISTE, psychImmune: PERSISTE,
   psychState: rencontre(REGLE), // LDB 21 l.9
   groups: PERSISTE, aiDoctrine: PERSISTE, psychTraits: PERSISTE, terreursSubies: PERSISTE, traits: PERSISTE, liveTraits: PERSISTE, swarm: PERSISTE,
   mountable: PERSISTE,
-  mountId: rencontre(REGLE), // LDB 14 l.175-187
-  riderId: rencontre(REGLE), // LDB 14 l.175-187
+  mountId: rencontre(REGLE), // LDB 14 l.173-185
+  riderId: rencontre(REGLE), // LDB 14 l.173-185
   rangDeCombat: PERSISTE, travelRole: PERSISTE, shipRole: PERSISTE, station: PERSISTE,
   pendingFreeAttacks: rencontre(TOUR), chargedThisTurn: rencontre(TOUR), aCouru: rencontre(TOUR), chargeAvecAvantage: rencontre(TOUR), elanDeCharge: rencontre(TOUR),
   approachMoves: rencontre(REGLE), approcheEprouvee: rencontre(TOUR), // LDB 21 l.27
@@ -82,9 +82,9 @@ export const REPORT_DE_COMBATTANT = {
   freeAttacksThisRound: rencontre(TOUR),
   servisCeRound: rencontre(TOUR),
   effortRounds: rencontre(REGLE), // LDB 16 l.97
-  dispelledThisRound: rencontre(REGLE), // LDB 46 l.156
+  dispelledThisRound: rencontre(REGLE), // LDB 46 l.159
   characteristics: PERSISTE, wounds: PERSISTE,
-  advantage: rencontre(REGLE, ELAN_NUL), // LDB 14 l.219
+  advantage: rencontre(REGLE, ELAN_NUL), // LDB 14 l.217
   elanDePoste: rencontre(REGLE), // DPG 34 l.407
   chancePretee: PERSISTE,
   conditions: { sort: 'etats-persistants' },
@@ -92,31 +92,31 @@ export const REPORT_DE_COMBATTANT = {
   skills: PERSISTE, talents: PERSISTE, loadouts: PERSISTE, activeLoadoutId: PERSISTE, barre: PERSISTE,
   spells: PERSISTE, sortsParDomaine: PERSISTE, sinPoints: PERSISTE, dernierPeche: PERSISTE, masteredWeapons: PERSISTE, echecsDApprentissage: PERSISTE, expertConnu: PERSISTE, casier: PERSISTE, revenusInterditsAux: PERSISTE, enfants: PERSISTE, contacts: PERSISTE, // CRB 048 l.88 ; DSLF 085 l.11 ; Salzenmund 71 l.96 ; DSLF 050 l.5
   castPenalties: PERSISTE,
-  activeEffects: PERSISTE, // LDB 46 l.93, CRB 070 l.27
+  activeEffects: PERSISTE, // LDB 46 l.96, CRB 070 l.27
   focus: rencontre('Focalisation en cours d’une incantation de la rencontre'),
   traitement: rencontre('estampille au Round de la rencontre'), // LDB 67 l.13 ; CRB 091 l.9
-  dispel: rencontre('cumul du Test étendu de Dissipation mené pendant la rencontre'), // LDB 46 l.158-162
+  dispel: rencontre('cumul du Test étendu de Dissipation mené pendant la rencontre'), // LDB 46 l.161-165
   ouvrages: PERSISTE, movement: PERSISTE,
   fate: PERSISTE, destinee: PERSISTE, fortune: PERSISTE, resilience: PERSISTE, resolve: PERSISTE, fortuneDeBase: PERSISTE, usagesDeSeance: PERSISTE,
   motivation: PERSISTE, culteBorne: PERSISTE, mentions: PERSISTE, entrepriseDeDepart: PERSISTE, star: PERSISTE, details: PERSISTE, criticalWounds: PERSISTE,
-  tookCriticalThisFight: rencontre(REGLE, false), // LDB 20 l.90
+  tookCriticalThisFight: rencontre(REGLE, false), // LDB 20 l.86
   critEntriesSuffered: PERSISTE,
   critiquesEnCours: PERSISTE,
   woundDressed: rencontre(REGLE, false), // LDB 09 l.260
   traumas: PERSISTE, handGates: PERSISTE, corruption: PERSISTE, derniereCorruption: PERSISTE, sortsSubis: PERSISTE, mutations: PERSISTE, damned: PERSISTE, retraite: PERSISTE, nightmares: PERSISTE,
   attenteExposee: rencontre('Une rencontre interrompt la série d’attentes sous le même péril'), // CRB 037 l.55
   cadences: PERSISTE, actesReconnus: PERSISTE, appelsEnAttente: PERSISTE, infractionsConsenties: rencontre(TOUR),
-  blessuresDExposition: PERSISTE, // MSRC 04 l.213
+  blessuresDExposition: PERSISTE, // MSRC 10 l.115
   soinJusqua: PERSISTE, // LDB 43 l.20
   caracteristiquesPerdues: PERSISTE, // LRCC 23 l.303
   recuperationsEnAttente: PERSISTE, // CRB 038 l.13, Tests reportés (#253)
-  etapeDeRepos: PERSISTE, // EDOC 08 l.176
-  guerisonDuJour: PERSISTE, // MSRC 04 l.279, l.303
+  etapeDeRepos: PERSISTE, // EDOC 053 l.50
+  guerisonDuJour: PERSISTE, // MSRC 10 l.177, l.201
   plaieOuverte: PERSISTE, infectionsDePlaie: PERSISTE, // CRB 038 l.31, CRB 039 l.175
   diseases: PERSISTE, hunger: PERSISTE, thirst: PERSISTE, trainDeVie: PERSISTE, gitePaye: PERSISTE, maladiesSurvecues: PERSISTE, protectionsDeMaladie: PERSISTE, finsDeSymptome: PERSISTE, residualDiseaseTestMod: PERSISTE, regimeDeBord: PERSISTE,
   diseaseExposure: PERSISTE, // LDB 20 l.25 ; LRCC 65 l.59
   corruptionExposure: rencontre(REGLE), // LDB 19 l.40
-  corruptionContenue: rencontre(REGLE), // VDM 04 l.511
+  corruptionContenue: rencontre(REGLE), // VDM 27 l.258
   nextActionPenalty: rencontre(REGLE), // LDB 14 l.26
   loseNextAction: rencontre(REGLE), // LDB 14 l.28
   loseNextMovement: rencontre(REGLE), // LDB 14 l.27
@@ -124,19 +124,19 @@ export const REPORT_DE_COMBATTANT = {
   roundsAtZero: rencontre(TOUR, 0),
   mortEnSuspens: PERSISTE, // LDB 17 l.29 ; CRB 042 l.55
   roundsAvantMortParCritiques: PERSISTE, // CRB 038 l.92
-  suffocationCountdown: rencontre(REGLE), // LDB 18 l.346
-  breathHoldSeconds: rencontre(REGLE), // LDB 18 l.346
+  suffocationCountdown: rencontre(REGLE), // LDB 18 l.344
+  breathHoldSeconds: rencontre(REGLE), // LDB 18 l.344
   wateredThisRound: rencontre(TOUR),
   soinRencontreUtilise: { sort: true, entree: false }, // LDB 09 l.260
   perteDePBDansLaRencontre: rencontre(REGLE), // CRB 038 l.17
   dosesDeRencontre: { sort: true, entree: [] }, // LDB 72 l.24, l.30
   premiersDeRencontre: { sort: true, entree: [] }, // CRB 021 l.624
-  premiersDuJour: PERSISTE, // ADE II 04 l.485, l.503
+  premiersDuJour: PERSISTE, // ADE II 21 l.483, l.501
   premiersDeLAube: PERSISTE, // RM 48 l.153
   prieresDeRencontre: { sort: true, entree: {} }, // LDB 41 l.17
   marquesDeDose: PERSISTE, // LDB 72 l.22, l.28
   usagesComptes: PERSISTE, // TOS 21 l.23
-  dosesDuJour: PERSISTE, // MSRC 04 l.148, l.171, l.241
+  dosesDuJour: PERSISTE, // MSRC 10 l.55, l.77, l.141
   dead: PERSISTE, deces: PERSISTE, slainNotified: { sort: true, raison: SUIT_LA_BASCULE }, important: PERSISTE, nemesis: PERSISTE,
   mortNotifiee: { sort: true, raison: SUIT_LA_BASCULE },
   zeroNotifie: { sort: true, raison: SUIT_LA_BASCULE },
@@ -151,9 +151,9 @@ export const REPORT_DE_COMBATTANT = {
   ameBannie: PERSISTE, // HEPG 42 l.201
   outOfRencontre: rencontre(REGLE), // LDB 17 l.31
   exitReason: rencontre(REGLE), // LDB 17 l.31
-  summon: PERSISTE, // LDB 46 l.93, l.160
+  summon: PERSISTE, // LDB 46 l.96, l.163
   shotsThisTurn: rencontre(TOUR),
-  modeDeTouche: rencontre(REGLE), // LDB 62 l.272-274 ; CRB 021 l.63
+  modeDeTouche: rencontre(REGLE), // LDB 62 l.270-272 ; CRB 021 l.63
   passifsProjetes: rencontre(REGLE), // LDB 85 l.262
   jauges: PERSISTE,
   xp: PERSISTE, xpGagnes: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE, choixDeDotation: PERSISTE,
@@ -162,13 +162,12 @@ export const REPORT_DE_COMBATTANT = {
   gainedAdvThisRound: rencontre(TOUR), sansGainDElan: rencontre(TOUR), perteDeFinDeRound: rencontre(TOUR), usedShieldReactionRound: rencontre(TOUR), partDeSort: rencontre(TOUR), chefDeGuerreRound: rencontre(TOUR), ripostesThisRound: rencontre(TOUR),
   influencesDeRencontre: rencontre(REGLE, {}), // LDB 09 l.108, l.219
   defensiveStance: rencontre(TOUR), dualStrikeDefensePenalty: rencontre(TOUR), bouclierAFrappe: rencontre(TOUR), aiming: rencontre(TOUR), pointage: rencontre(TOUR),
-  tache: rencontre(REGLE), // MDG 13 l.674
-  envWeather: rencontre(REGLE), // EDOC 8 l.82
-  envPrecipitation: rencontre(REGLE), // MDG 13 l.185
+  tache: rencontre(REGLE), // MDG 70 l.25
+  ciel: rencontre(REGLE), // EDOC 052 l.35 ; MDG 63 l.26
   bloc: rencontre(RELATION), // MyEdO/game#5275
   engagedWith: rencontre(RELATION, []), engagesDuRoundPasse: rencontre(RELATION), meleeThisRound: rencontre(RELATION, []), attackedThisRound: rencontre(RELATION),
   contactWith: rencontre(RELATION), grapplingWith: rencontre(RELATION), prisesParMembre: rencontre(RELATION),
-  limiteDEncombrement: rencontre('Limite d’une Structure, que porte la rencontre'), // AA 10 l.125
+  limiteDEncombrement: rencontre('Limite d’une Structure, que porte la rencontre'), // AA 77 l.33
   materielUse: rencontre('usure du matériel d’un véhicule, que garde `CampaignVessel.materielUse`'),
   reparationsEnCours: rencontre('ouvrage entamé sur un véhicule, que garde `CampaignVessel.reparationsEnCours`'),
   appearance: PERSISTE, appearanceOverride: PERSISTE,

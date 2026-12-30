@@ -19,6 +19,7 @@ export const LIVRE_D_AMBIANCE = {
         neige: { tint: '#dee9f6', alpha: 0.2, precip: { ...pluie, fallMs: 2, couleur: '#eff6ff' } },
         'pluie-diluvienne': { tint: '#2c3541', alpha: 0.3, precip: { ...pluie, density: 0.55 }, son: { id: 'orage' } },
       },
+      precipitations: { legeres: { tint: '#31445a', alpha: 0.05, precip: { ...pluie, density: 0.05 } } },
       visibilite: {
         brouillard: {
           tint: '#a3aeba', alpha: 0.2,

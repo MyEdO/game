@@ -93,30 +93,13 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     }
   }, 60_000);
 
-  it('une faction choisie, puis une autre : la bande se fonde au départ de la seconde ; un membre engagé, le choix se refuse', () => {
-    const p = ouvrirLaPage();
-    p.choisir(MORDHEIM);
-    const titre = () => p.$('.gs-fondation .gs-devise')!.textContent;
-    expect(titre()).toBe(entreeDe('factions', MORDHEIM, CATALOGUE)!.label);
-    p.clic('[data-geste="factions"]');
-    p.choisir('clan-eshin');
-    expect(titre()).toBe(entreeDe('factions', 'clan-eshin', CATALOGUE)!.label);
-    p.prendreUnChef();
-    const s = p.gardee()!;
-    expect(s.compagnies.find((c) => c.id === s.compagnieDuGroupe)!.faction).toBe('clan-eshin');
-    expect(p.$('[data-geste="factions"]'), 'un membre engagé, la faction est prise').toBeNull();
-  }, 60_000);
-
-  it('la ville se refuse à deux membres et s’ouvre à trois', () => {
+  it('la ville s’ouvre dès le chef engagé', () => {
     const p = ouvrirLaPage();
     p.choisir(MORDHEIM);
     p.prendreUnChef();
-    p.engager(1);
     const entrer = () => p.$('[data-id="commencer"]')!;
     const fermee = () => entrer().getAttribute('aria-disabled') === 'true';
-    expect([p.gardee()!.party.length, fermee()], 'deux').toEqual([2, true]);
-    p.engager(1);
-    expect([p.gardee()!.party.length, fermee()], 'trois').toEqual([3, false]);
+    expect([p.gardee()!.party.length, fermee()]).toEqual([1, false]);
     p.cliquer(entrer());
     expect(lieuEnScene(p)).toBe('Essen');
     const [chef, ...suivants] = p.gardee()!.party;
@@ -132,7 +115,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     p.prendreUnChef();
     p.engager(1);
     const relue = ouvrirLaPage(stockage);
-    expect([relue.$('[data-id="commencer"][aria-disabled="true"]') !== null, relue.gardee()!.party.length], 'la fondation rouverte').toEqual([true, 2]);
+    expect([relue.$('.gs-fondation [data-id="commencer"]') !== null, relue.gardee()!.party.length], 'la fondation rouverte').toEqual([true, 2]);
     relue.engager(1);
     relue.clic('[data-geste="commencer"]:enabled');
     const enCite = ouvrirLaPage(stockage);
@@ -177,17 +160,23 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     const graineDe = (p: Page) => { p.prendreUnChef(); return p.gardee()!.suiteDesBrouillons.graine; };
 
     it('deux parties neuves en ont deux', () => {
-      suivante = 7;
-      expect([graineDe(ouvrir()), graineDe(ouvrir())]).toEqual([7, 8]);
+      suivante = 1;
+      expect([graineDe(ouvrir()), graineDe(ouvrir())]).toEqual([1, 2]);
     }, 60_000);
 
-    it('changer de cœur ou de faction garde la sienne', () => {
-      suivante = 7;
+    it('une faction choisie, puis une autre et un autre cœur : la bande se fonde au départ de la seconde, sur la même graine ; un membre engagé, le choix se refuse', () => {
+      suivante = 1;
       const p = ouvrir();
+      const titre = () => p.$('.gs-fondation .gs-devise')!.textContent;
+      expect(titre()).toBe(entreeDe('factions', MORDHEIM, CATALOGUE)!.label);
       p.clic('[data-geste="factions"]');
       p.clic('.joueur-de-campagne [data-primitive="choixDesRegles"] .plaque:not(.armee)');
-      p.choisir('peaux-vertes');
-      expect(graineDe(p)).toBe(7);
+      p.choisir('clan-eshin');
+      expect(titre()).toBe(entreeDe('factions', 'clan-eshin', CATALOGUE)!.label);
+      expect(graineDe(p)).toBe(1);
+      const s = p.gardee()!;
+      expect(s.compagnies.find((c) => c.id === s.compagnieDuGroupe)!.faction).toBe('clan-eshin');
+      expect(p.$('[data-geste="factions"]'), 'un membre engagé, la faction est prise').toBeNull();
     }, 60_000);
   });
 
@@ -213,7 +202,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     const p = enVilleReduite();
     const orateur = () => p.$(`${EN_SCENE} .gs-conversation h2`)?.textContent;
     const reponse = (id: string) => `${EN_SCENE} .gs-conversation [data-reponse^="${id}"]:not([aria-disabled])`;
-    expect([lieuEnScene(p), p.$('.lieu-ouvert')]).toEqual(['Essen', null]);
+    expect([lieuEnScene(p), p.$('.lieu-ouvert'), p.$(`${EN_SCENE} .gs-but`)?.textContent]).toEqual(['Essen', null, 'Lever une bande qui tienne une rue']);
     const depart = p.gardee()!.partyPos;
     p.clic('.gs-nom[data-id="hedda"]');
     expect(orateur()).toBe('Hedda l’Ardoise');
@@ -232,7 +221,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect(p.tous('[data-tour]:enabled'), 'aucun geste ne finit la semaine sans ordre').toEqual([]);
     p.clic('.gs-quartier[data-quartier="porte-sud"]');
     expect(p.$('.gs-cite > .gs-panneau h2')!.textContent).toBe('La porte Sud');
-    expect(p.tous('.gs-cite > .gs-panneau .gs-lignes > li').map((e) => e.textContent!.replace(/\s+/g, ' ').trim()), 'ce que le quartier ouvre, et rapporte').toEqual(expect.arrayContaining(['Le corps de garde', '2 couronnes']));
+    expect(p.tous('.gs-cite > .gs-panneau .gs-lignes > li').map((e) => e.textContent!.replace(/\s+/g, ' ').trim()), 'ce que le quartier ouvre, et rapporte').toEqual(expect.arrayContaining(['Recrues à engager', '2 couronnes']));
     presser('Enter');
     const entrer = '[data-moment-lu][data-entrer]';
     for (let n = 0; n < 200 && !p.$(entrer); n++) avancer(p);

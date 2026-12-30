@@ -1,6 +1,6 @@
 /**
  * La réparation d'une armure par un héros (#7468) : son Métier, ses outils, l'atelier de la plate, ses heures, son Test
- * étendu d'une heure par Test et son Activité ; la même voie pour une arme. LDB 62 l.135 ; LDB 63 l.66 ; ADE3 24 l.5-30 ;
+ * étendu d'une heure par Test et son Activité ; la même voie pour une arme. LDB 62 l.133 ; LDB 63 l.64 ; ADE3 24 l.5-30 ;
  * CRB 031 l.17, l.21 ; CRB 021 l.688
  */
 import { describe, expect, it } from 'vitest';
@@ -67,7 +67,7 @@ const usureDe = (s: Jeu, uid: string) => s.party.flatMap((h) => h.items ?? []).f
 const refusDit = (banc: Banc) => banc.getState().refus?.raison;
 const reparees = (s: Jeu) => s.journal.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'objet' && e.fait.issue === 'reparee' ? [e.fait.pa] : []));
 
-describe('sans la règle des armures d’ADE3 : à ses heures, sans Test (LDB 63 l.66)', () => {
+describe('sans la règle des armures d’ADE3 : à ses heures, sans Test (LDB 63 l.64)', () => {
   const plastron = () => objet('plastron', { usure: { corps: 1 } });
   const outils = () => objet('outils-professionnels');
 
@@ -154,7 +154,7 @@ describe('sans la règle des armures d’ADE3 : à ses heures, sans Test (LDB 63
 const epee = (degats: number) => objet('epee', { damageTaken: degats });
 const degatsDe = (banc: Banc) => banc.getState().party.flatMap((h) => h.items ?? []).find((i) => i.uid === 'epee')?.damageTaken;
 
-describe('une arme au cœur 4e : à ses heures, sans Test (LDB 62 l.135)', () => {
+describe('une arme au cœur 4e : à ses heures, sans Test (LDB 62 l.133)', () => {
   const forgeron = (degats: number, plus: ItemInstance[] = [objet('outils-professionnels')]) => [heros('Forgeron', [epee(degats), ...plus], 'forgeron')];
 
   it('un point de Dégâts se répare sans atelier, en une heure', () => {

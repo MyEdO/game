@@ -158,7 +158,7 @@ describe('qui réagit, et à qui', () => {
     expect(accueil(banc)).toEqual({});
   });
 
-  it('une identité d’emprunt compte à l’accueil, là où elle est établie et au plus petit écart (LDB 10 l.570)', () => {
+  it('une identité d’emprunt compte à l’accueil, là où elle est établie et au plus petit écart (LDB 10 l.568)', () => {
     const sous = (tier: StatusTier, region: string) => ({
       ...visiteur('gueux', 'bronze'), activeEffects: [{ label: 'papiers', bonus: 0, duration: { scale: 'permanent' as const }, identite: { region: region as never, statut: { tier, standing: 1 } } }],
     });

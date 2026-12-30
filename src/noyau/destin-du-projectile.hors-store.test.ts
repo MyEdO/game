@@ -37,7 +37,7 @@ poserLeDataset('traits', (livre) => [...livre, {
 /** Projectile de fixture : Dégâts 8 + DR. */
 const PROJECTILE = sortDeTest('projectile-du-destin', { label: 'Projectile du destin', missile: true, damage: 8 }) as SpellData;
 
-/** Projectile de fixture qui rebondit (op `chain`, LDB 47 l.340). */
+/** Projectile de fixture qui rebondit (op `chain`, LDB 47 l.338). */
 const CHAINE = sortDeTest('chaine-du-destin', {
   label: 'Chaîne du destin', missile: true, damage: 8,
   effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'chain', when: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '<=', value: 0 }, dansLaPortee: true, maxBounces: 3, hopM: 3 }] } }] },

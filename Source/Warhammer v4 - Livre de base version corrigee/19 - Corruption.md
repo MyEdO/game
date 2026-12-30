@@ -128,10 +128,10 @@ Utilisez les descriptions ci-dessous afin d'inventer votre version de la mutatio
 | 51–55 | Visage inversé                           | -20 aux Tests de Sociabilité                                                                                                   |
 | 56–60 | Peau d'acier                             | +2 PA à toutes les Localisations, -10 Agilité                                                                                  |
 | 61–65 | Langue pendante                          | -10 à tous les Tests de Langue lorsque vous parlez.                                                                            |
-| 66–70 | Plumes éparses                           | Effectuez deux lancers sur le Tableau des Localisations pour déterminer où ces plumes<br>apparaissent.                         |
+| 66–70 | Plumes éparses                           | Effectuez deux lancers sur le Tableau des Localisations pour déterminer où ces plumes apparaissent.                            |
 | 71–75 | Court sur pattes                         | -1 Mouvement                                                                                                                   |
 | 76–80 | Écailles épineuses                       | +1 PA à toutes les Localisations                                                                                               |
-| 81–85 | Cornes asymétriques                      | +1 PA à la Tête. Compte comme une Arme de Créature dont le nombre de Dégâts est égal à<br>votre Bonus de Force (voir page 338) |
+| 81–85 | Cornes asymétriques                      | +1 PA à la Tête. Compte comme une Arme de Créature dont le nombre de Dégâts est égal à votre Bonus de Force (voir page 338)    |
 | 86–90 | Suintement de pus                        | Effectuez un lancer sur le Tableau des Localisations pour déterminer l'origine du suintement                                   |
 | 91–95 | Groin poilu                              | +10 Pistage                                                                                                                    |
 | 96–00 | Choix du MJ                              | Le MJ choisit une mutation ou un Trait de Créature. Voir page 340.                                                             |
@@ -160,7 +160,7 @@ Utilisez les descriptions ci-dessous afin d'inventer votre version de la mutatio
 | 71–75 | Accro à l'adrénaline     | +10 Force Mentale, -10 Initiative                                                                                  |
 | 76–80 | Visions torturées        | -10 Initiative                                                                                                     |
 | 81–85 | Totalement déséquilibré  | -20 Sociabilité, +10 Force Mentale                                                                                 |
-| 86–90 | Infinie malveillance     | -10 à tous les Tests qui ne sont pas destinés à blesser autrui. +10 à tous les Tests destinés à<br>blesser autrui. |
+| 86–90 | Infinie malveillance     | -10 à tous les Tests qui ne sont pas destinés à blesser autrui. +10 à tous les Tests destinés à blesser autrui.    |
 | 91–95 | Colère impie             | Sujet à Frénésie (voir Psychologie), +10 à la Capacité de Combat                                                   |
 | 96–00 | Affreusement nerveux     | +5 Agilité, -5 Sociabilité                                                                                         |
 

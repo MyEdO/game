@@ -172,19 +172,19 @@
           "fichiers": [
             "vents-tourbillonnants.json"
           ],
-          "desc": "Table d10 de force des Vents (option `vents-tourbillonnants`, LDB 46 l.179-189)"
+          "desc": "Table d10 de force des Vents (option `vents-tourbillonnants`, LDB 46 l.182-192)"
         },
         {
           "fichiers": [
             "arcane-phenomena.json"
           ],
-          "desc": "Magie ENVIRONNEMENTALE (VDM 14, folios 189-199) : paliers de Saturation, Effets de Saturation par Vent, phénomènes arcaniques (lignes de force, pierres gardiennes, Grand Vortex, nexus, appuis arcaniques, Tempête de Magie, Corruption), tables de Corruption chaotique/nécromantique et de Flux magique — option `magie-vdm-environnementale`"
+          "desc": "Magie ENVIRONNEMENTALE (VDM 84, folios 189-199) : paliers de Saturation, Effets de Saturation par Vent, phénomènes arcaniques (lignes de force, pierres gardiennes, Grand Vortex, nexus, appuis arcaniques, Tempête de Magie, Corruption), tables de Corruption chaotique/nécromantique et de Flux magique — option `magie-vdm-environnementale`"
         },
         {
           "fichiers": [
             "surincantation.json"
           ],
-          "desc": "Tableaux de Surincantation (VDM 02 l.207-215, folio 23 ; CRB 070 l.81-91, folio 236) : palier de DR dépensés sur une colonne → Cible additionnelle, Dégât en plus, Portée/ZdE/Durée multipliées. Lus par `src/engine/overcast.ts` ; la règle « Surincantation » de `regles.json` nomme la table en vigueur"
+          "desc": "Tableaux de Surincantation (VDM 10 l.207-215, folio 23 ; CRB 070 l.81-91, folio 236) : palier de DR dépensés sur une colonne → Cible additionnelle, Dégât en plus, Portée/ZdE/Durée multipliées. Lus par `src/engine/overcast.ts` ; la règle « Surincantation » de `regles.json` nomme la table en vigueur"
         }
       ]
     },
@@ -202,13 +202,6 @@
             "qualities.json"
           ],
           "desc": "Atouts/défauts d'arme & armure (`belier`, `siege`… = la QUALITÉ, pas l'arme)"
-        },
-        {
-          "fichiers": [
-            "qualityTypes.json",
-            "qualitySubtypes.json"
-          ],
-          "desc": "atout/defaut · arme/armure/objet/particularite"
         },
         {
           "fichiers": [
@@ -286,7 +279,7 @@
           "fichiers": [
             "tables.json"
           ],
-          "desc": "Tables d'effets `[min,max] → GameOp[]` référencées par l'op `rollTable` (`table: { id }`) — Tableau des aspects démoniaques (Allure démoniaque, EDOC 13) par Domaine du Chaos ; tables de rencontre de voyage (`nature: 'rencontre'` : EDOC 08, Péripéties du LDB 51, CRB 076, Lustria 83)"
+          "desc": "Tables d'effets `[min,max] → GameOp[]` référencées par l'op `rollTable` (`table: { id }`) — Tableau des aspects démoniaques (Allure démoniaque, EDOC 085-106) par Domaine du Chaos ; tables de rencontre de voyage (`nature: 'rencontre'` : EDOC 048-054, Péripéties du LDB 51, CRB 076, Lustria 83)"
         },
         {
           "fichiers": [
@@ -342,7 +335,7 @@
           "fichiers": [
             "artillery-misfire.json"
           ],
-          "desc": "Incidents de Tir d'Artillerie par Salve (AA 10 l.270-277) — arme d'équipe à Atout Salve qui subit un Incident de tir"
+          "desc": "Incidents de Tir d'Artillerie par Salve (AA 79 l.44-51) — arme d'équipe à Atout Salve qui subit un Incident de tir"
         },
         {
           "fichiers": [
@@ -427,7 +420,7 @@
           "fichiers": [
             "recolte.json"
           ],
-          "desc": "Barèmes de la RÉCOLTE d'une créature vaincue (ZI 13) : coût par rareté, dangerosité, quantité par Taille, conservation, Tests admis, Possession reçue, seuil de valeur par dangerosité (maison) — lus par `src/engine/harvest.ts` et `src/noyau/recolteDeLaCreature.ts`"
+          "desc": "Barèmes de la RÉCOLTE d'une créature vaincue (ZI 46) : coût par rareté, dangerosité, quantité par Taille, conservation, Tests admis, Possession reçue, seuil de valeur par dangerosité (maison) — lus par `src/engine/harvest.ts` et `src/noyau/recolteDeLaCreature.ts`"
         }
       ]
     },
@@ -570,13 +563,13 @@
             "cargoes.json",
             "cargaisons-aleatoires.json"
           ],
-          "desc": "Catalogue des cargaisons, maritime (MDG 15) et terrestre/fluviale (MSRC 13) · Tableau des cargaisons (d100), un document par voie et saison"
+          "desc": "Catalogue des cargaisons, maritime (MDG 81) et terrestre/fluviale (MSRC 40) · Tableau des cargaisons (d100), un document par voie et saison"
         },
         {
           "fichiers": [
             "land-cargo.json"
           ],
-          "desc": "Règles du commerce terrestre (MSRC 13)"
+          "desc": "Règles du commerce terrestre (MSRC 40)"
         },
         {
           "fichiers": [
@@ -588,7 +581,7 @@
           "fichiers": [
             "reseau-routier.json"
           ],
-          "desc": "Réseau routier impérial (EDOC 3 & 6) : classes de route du décret de 2453 et leurs largeurs, auberges relais et espacement des étapes, compagnies de diligences nommées, postes de péage de route et de fleuve (tarif par jambe ou au mètre, espacement), droit d'entrée des villes et effectifs de patrouille — une route désigne ses péages (`MapRoute.peage`), un lieu son octroi (`MapPlace.octroi`), lus par `src/noyau/peages.ts`"
+          "desc": "Réseau routier impérial (EDOC 032-039 et 056-059) : classes de route du décret de 2453 et leurs largeurs, auberges relais et espacement des étapes, compagnies de diligences nommées, postes de péage de route et de fleuve (tarif par jambe ou au mètre, espacement), droit d'entrée des villes et effectifs de patrouille — une route désigne ses péages (`MapRoute.peage`), un lieu son octroi (`MapPlace.octroi`), lus par `src/noyau/peages.ts`"
         },
         {
           "fichiers": [
@@ -623,7 +616,7 @@
           "fichiers": [
             "naval-ports.json"
           ],
-          "desc": "Index des ports de la Mer des Griffes (MDG 15 l.440-505) — catalogue par id, consommé PAR RÉFÉRENCE (`MapPlace.port.ref`) depuis la carte du monde"
+          "desc": "Index des ports de la Mer des Griffes (MDG 81 l.132-195) — catalogue par id, consommé PAR RÉFÉRENCE (`MapPlace.port.navalPort`) depuis la carte du monde"
         },
         {
           "fichiers": [
@@ -665,10 +658,9 @@
             "sea-navigation.json",
             "sea-perils.json",
             "sea-events.json",
-            "sea-weather.json",
             "sea-cargo.json"
           ],
-          "desc": "Navigation · périls · événements · météo · règles du commerce maritimes"
+          "desc": "Navigation · périls · événements · règles du commerce maritimes"
         },
         {
           "fichiers": [

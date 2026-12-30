@@ -1,6 +1,6 @@
 /**
  * Le PRISME DE POUVOIR posé au lieu (`TrappingData.refraction`) : le Test étendu par lequel un lanceur de Sorts y donne à son Vent
- * ce que le lieu donnait à un autre (`Scene.magie.refraction`), lu par `sousLePrisme` et `ventsDominants`. VDM 03 l.771-787
+ * ce que le lieu donnait à un autre (`Scene.magie.refraction`), lu par `sousLePrisme` et `ventsDominants`. VDM 21 l.150-166
  */
 import type { TrappingData } from '../data/schemas/trappings.types';
 import type { Combatant } from '../engine/types';
@@ -31,7 +31,7 @@ type Refraction = NonNullable<MagicEnvironment['refraction']>;
 export type UsageDuPrisme = NonNullable<TrappingData['refraction']>[number];
 
 /** Ce que l'usage `usage` donnerait ici au Vent de `hero` : de chacun de ses Vents et de chaque Vent réfracté, la paire qui
- *  lui rapporte le plus ; `null` quand le lieu ne donne rien de plus à un autre. VDM 03 l.775-787 */
+ *  lui rapporte le plus ; `null` quand le lieu ne donne rien de plus à un autre. VDM 21 l.154-166 */
 function refractionIci(s: Jeu, hero: Combatant, usage: UsageDuPrisme, cat: Catalogue): Refraction | null {
   const scene = sceneDuLieu(s);
   if (!scene) return null;
@@ -57,7 +57,7 @@ export function refusDeRefracter(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Co
   return refractionIci(s, hero, usage, cat) ? null : { motif: 'aucunVentARefracter', qui: nomDe(hero) };
 }
 
-/** Ouvre le Test étendu par lequel le porteur du prisme `uid` le pose au lieu pour l'usage `voie`. VDM 03 l.781, l.785 */
+/** Ouvre le Test étendu par lequel le porteur du prisme `uid` le pose au lieu pour l'usage `voie`. VDM 21 l.160, l.164 */
 function poserLePrisme(get: Get, set: Set, uid: string, voie: UsageDuPrisme['voie']): void {
   if (refuseSi(get, set, refusDInventaire) || refuseSi(get, set, (s) => refusDuHerosPorteur(s, uid))) return;
   const { catalogue: cat, ouvrirLeTestEtendu } = get();
