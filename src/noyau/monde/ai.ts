@@ -49,6 +49,7 @@ import {
   proposerSesCapacites,
   proposerLesGestesOfferts,
   proposerLesAttaquesDeZone,
+  proposerSaPriere,
   proposerLesSorts,
   proposerLaRecharge,
   proposerLesTirs,
@@ -126,6 +127,7 @@ function decider(input: EnemyTurnInput): DecisionDeLIA {
   proposerSesCapacites(ia);
   proposerLesGestesOfferts(ia);
   proposerLesAttaquesDeZone(ia);
+  proposerSaPriere(ia);
   proposerLesSorts(ia);
   proposerLaRecharge(ia);
   if (ia.canShoot) proposerLesTirs(ia, restrict(ia, ia.fpick ? [ia.fpick].filter((h) => ia.shootPool.includes(h)) : ia.shootPool));

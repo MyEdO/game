@@ -1293,6 +1293,7 @@ export type MotDuLexique = ActionDuLexique | ActionDeLaMachinerie | ActionDeFene
   | 'preter'
   | 'prevention'
   | 'prevue'
+  | 'prier'
   | 'priere'
   | 'prieres'
   | 'pris'
