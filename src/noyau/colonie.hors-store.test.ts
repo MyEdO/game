@@ -698,6 +698,27 @@ describe('le Marchandage des imports et des exports (Lustria 86 l.40 ; LDB 59 l.
     expect([refuser('importer-du-bois'), refuser('exporter-du-bois')]).toEqual([[0, 30, null], [0, 30, null]]);
   });
 
+  it('un seul Marchandage par établissement et par jour : refusée puis reprise, l’offre garde l’issue du dé, l’autre sens aussi ; le lendemain, on marchande de nouveau (CRB 028 l.182)', () => {
+    const banc = colonie();
+    const pct = jeter(banc, 'importer-du-bois', PERDU);
+    banc.getState().jetRegler('cascade', 'issue', 'refuser', etapeCourante(banc.getState).id);
+    banc.reprendreLesEnAttente();
+    const offerte = (offreId: string) => { const e = ouvrir(banc, offreId, 1); return [e.kind, e.options?.map((o) => o.key), e.meta?.opposed]; };
+    expect(pct).toBeGreaterThan(0);
+    const avant = bourseDuColon(banc);
+    expect(offerte('importer-du-bois')).toEqual(['offre-achat-choix', ['acheter', 'renoncer'], undefined]);
+    trancher(banc.getState, 'acheter');
+    expect([avant - bourseDuColon(banc), boisIci(banc)]).toEqual([Math.round(2400 * (1 + pct / 100)), 40]);
+    const apres = bourseDuColon(banc);
+    expect(offerte('exporter-du-bois')).toEqual(['offre-vente-choix', ['conclure', 'renoncer'], undefined]);
+    trancher(banc.getState, 'conclure');
+    expect([bourseDuColon(banc) - apres < 120, boisIci(banc)]).toEqual([true, 30]);
+    banc.getState().fenetreFermer('butin');
+    const { id } = portIci(banc), consigne = banc.getState().marchandagesDesLieux[ICI][id];
+    banc.setState({ marchandagesDesLieux: { [ICI]: { [id]: { ...consigne, jour: consigne.jour - 1 } } } });
+    expect(offerte('exporter-du-bois')[1]).toEqual(['conclure', 'marchander', 'renoncer']);
+  });
+
   it('« Annuler » avant le dé : l’import ne prend rien, l’export revient à sa conclusion au prix écrit', () => {
     const [importe, exporte] = (['importer-du-bois', 'exporter-du-bois'] as const).map((offreId) => {
       const banc = colonie();

@@ -58,7 +58,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { designeGaranti } from './ligneDeJet';
 import { currentTargetingMode, teleporteDe } from './targetingModes';
 import { armeTientUnPion, isOutOfAction, refusDeDetermination, raisonVerrouDe, raisonVerrouEtat, refusVerrouDAction } from '../engine/conditions';
-import { engagesDe } from '../engine/engagement';
+import { cibleDeMeleeOuverte, engagesDe } from '../engine/engagement';
 import { sizeGap } from '../engine/size';
 import { armeDeMainPrincipale, tirInterdit } from '../engine/combat';
 import { passageARamper } from './monde/passages';
@@ -82,7 +82,7 @@ import { isUnarmed } from '../engine/items/arme';
 import { mannedPosteWeapon } from '../engine/items/postes';
 import { allongeDeLaPrise } from '../engine/items/reception';
 import { canPushback } from '../engine/qualities/dispatch';
-import { armeLeModeDeTouche, hasBattement, hasDesarmer } from '../engine/combatFeatures/dispatch';
+import { armeLeModeDeTouche, hasBattement, hasDesarmer, sourceDeLaCapacite } from '../engine/combatFeatures/dispatch';
 import { consommableDe, isConsumable, usageDeLObjet, usagesAuChoix, type UsageVise } from '../engine/consumables';
 import { refusDeLaRecuperation } from './combat/recover';
 import { refusDuGesteOffert, type GesteOffertPorte } from '../engine/gesteOffert';
@@ -115,7 +115,7 @@ import { estUneOuverture, ouvertureDuSoin } from './soin';
 import { campAuContact } from './monde/combatGeometry';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
 import { alliesAPorteeDeVoix, canAidTeam } from './monde/commandTeam';
-import { spendableAdvantage } from './combat/advantagePool';
+import { renversementAPrendre, spendableAdvantage } from './combat/advantagePool';
 import { adversairesDuCoup } from './combat/coupsDAvantage';
 import { groupAdvantage } from '../engine/advantagePool';
 import { alliesSansBouclier, pousseeAuBouclierPayable, prixDeLaReaction, reactionDeBouclierPortee } from './combat/porteBouclier';
@@ -625,6 +625,11 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'coup-bas-connu': (ctx) => (armeLeModeDeTouche(ctx.active, 'coupBas', catalogueDu(ctx)) ? ok : no({ motif: 'noCoupBas' })),
   /** Les Mains nues sont l'arme de sa main principale. CRB 021 l.191 */
   'a-mains-nues': (ctx) => (isUnarmed(armeDeMainPrincipale(ctx.active, catalogueDu(ctx))) ? ok : no({ motif: 'pasAMainsNues' })),
+  /** LDB 10 l.1012 ; AA 13 l.98 */
+  'renversement-connu': (ctx) => (sourceDeLaCapacite(ctx.active, 'stealAdvantage', catalogueDu(ctx)) || sourceDeLaCapacite(ctx.active, 'stealOne', catalogueDu(ctx)) ? ok : no({ motif: 'noRenversement' })),
+  'adversaire-a-renverser': (ctx) =>
+    (ctx.battle.combatants.some((f) => campOf(f) !== campOf(ctx.active) && !isOutOfAction(f, catalogueDu(ctx)) && cibleDeMeleeOuverte(ctx.active, f, ctx.battle.combatants, catalogueDu(ctx))
+      && renversementAPrendre(ctx.battle, ctx.active, f, catalogueDu(ctx))) ? ok : no({ motif: 'aucunAvantageAPrendre' })),
   /** LDB 10 l.306 */
   'desarmer-connu': (ctx) => (hasDesarmer(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noDesarmement' })),
   /** Un adversaire à désarmer (`adversairesADesarmer`). LDB 10 l.306 ; CRB 021 l.195 ; CRB 115 l.204-215 */
@@ -749,7 +754,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
 /** Les gates de PERTINENCE (#2911) : une entrée dont l'un refuse n'a pas lieu d'être pour ce porteur, et
  *  `offresDeLActif` ne l'offre pas ; tout autre refus FERME l'offre en gardant sa raison. */
 export const GATES_DE_PERTINENCE: ReadonlySet<GateDAction> = new Set<GateDAction>([
-  'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'rune-a-reveiller', 'arme-de-repousse', 'avantage-de-groupe', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
+  'fantassin', 'set-de-melee', 'tireur', 'casque-a-visiere', 'rune-a-reveiller', 'arme-de-repousse', 'avantage-de-groupe', 'engage', 'battement-connu', 'distraire-connu', 'battement-de-lame-connu', 'desarmement-connu', 'coup-bas-connu', 'renversement-connu', 'desarmer-connu', 'porte-bouclier-du-crb', 'rang-a-transmettre',
   'dressage-en-combat', 'emprise-en-combat', 'charme-en-combat', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'pas-deja-en-joue', 'poste-servi', 'poste-a-bord-servi', 'a-la-barre', 'appareil-au-sol', 'appareil-en-vol', 'coque-qui-plonge', 'coque-en-plongee', 'altitude-a-prendre', 'altitude-a-perdre', 'bord-en-flammes', 'piece-a-desamorcer', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', GATE_ETAT_PORTE, 'depense-offerte', 'sous-l-ivresse', 'plateau-a-quitter', 'passage-a-ramper', 'gouffre-a-sauter',
 ]);
 

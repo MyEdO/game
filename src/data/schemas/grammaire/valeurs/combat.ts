@@ -14,7 +14,7 @@ import { dosesEnPlusSchema, concoctionSchema, objetPrevuSchema } from './ouvrage
 
 /** Les modes de touche qu'un combattant arme avant sa Melee Attack, qui la consomme. LDB 62 l.272-274 ; CRB 021 l.63 ;
  *  CRB 021 l.191 ; CRB 021 l.195 */
-export const modeDeToucheSchema = enumNomme({ repousse: 'Repousser', battement: 'Battement', desarmement: 'Désarmement', coupBas: 'Coup bas' });
+export const modeDeToucheSchema = enumNomme({ repousse: 'Repousser', battement: 'Battement', desarmement: 'Désarmement', coupBas: 'Coup bas', renversement: 'Renversement' });
 export type ModeDeTouche = z.infer<typeof modeDeToucheSchema>;
 
 /** Les Blessures critiques qu'une règle nomme, par l'id de leur rangée. AA 10 l.397 */
@@ -227,7 +227,7 @@ const capacitesDeCombatSchema = z.lazy(() =>
     counterRequiresFastParry: z.boolean().optional(),
     /** La contre-attaque se DÉCLARE, au plus Niveau fois par Round (Riposte LDB 10 l.1037). */
     counterDeclaredPerLevel: z.boolean().optional(),
-    /** Renversement : en gagnant le Test opposé de Corps à corps, prend TOUS les Avantages adverses au lieu de +1. */
+    /** Renversement : en gagnant le Test opposé de Corps à corps, prend TOUS les Avantages adverses au lieu de +1, sans Dégât. LDB 10 l.1012 */
     stealAdvantage: z.boolean().optional(),
     /** Renversement — variante « Avantage de groupe » (AA 13 l.92-98) : prend 1 Avantage dans la réserve
      *  ADVERSE (au lieu de tout l'Avantage individuel de l'adversaire), l'ajoute à sa réserve, sans Dégât. */

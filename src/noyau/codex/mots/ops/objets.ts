@@ -57,10 +57,10 @@ export const MOTS_DES_OBJETS = {
     ];
     return `${t('codex.op.armeAugmentee', { arme: o.armes ? t('codex.op.armeAugmentee.visee', { nom: o.armes.map((id) => refLabel('trappings', { id }, undefined, cat)).join(', ') }) : '', pieces: pieces.length ? ` (${pieces.join(', ')})` : '' })}${echeance(o, cat)}`;
   },
-  damageArmour: (o, cat) => o.localisation === 'toutes' ? t('codex.op.armureEndommagee.partout') : o.bypass ? t('codex.op.armureEndommagee.brise', { armure: libelleDeValeur(armourBypassCategorieSchema, o.bypass) })
+  damageArmour: (o, cat) => o.moitie ? t('codex.op.armureEndommagee.moitie', { armure: libelleDeValeur(armourBypassCategorieSchema, o.bypass!) }) : o.localisation === 'toutes' ? t('codex.op.armureEndommagee.partout') : o.bypass ? t('codex.op.armureEndommagee.brise', { armure: libelleDeValeur(armourBypassCategorieSchema, o.bypass) })
     : o.auHasard !== undefined ? t('codex.op.armureEndommagee.auHasard', { pa: humanizeFormula(o.auHasard, cat) })
     : o.objet
-    ? t(o.entiere ? 'codex.op.armureEndommagee.objetEntier' : 'codex.op.armureEndommagee.objet', { objet: refLabel('trappings', o.objet, undefined, cat) }) + (o.epargne ? t('codex.op.armureEndommagee.epargne', { effet: libelleDeValeur(effetDurableSchema, o.epargne) }) : '') : o.matiere ? t('codex.op.armureEndommagee')
+    ? t(o.entiere ? 'codex.op.armureEndommagee.objetEntier' : 'codex.op.armureEndommagee.objet', { objet: refLabel('trappings', o.objet, undefined, cat) }) + (o.epargne ? t('codex.op.armureEndommagee.epargne', { effet: libelleDeValeur(effetDurableSchema, o.epargne) }) : '') : o.matiere ? o.localisation ? t('codex.op.armureEndommagee.matiere', { loc: HIT_LOCATION_LABELS[o.localisation] }) : t('codex.op.armureEndommagee')
     : t(o.localisation ? 'codex.op.armureEndommagee.localisation' : 'codex.op.armureEndommagee.touche', { loc: o.localisation ? HIT_LOCATION_LABELS[o.localisation] : '' }),
   damageWornGear: () => t('codex.op.equipementEndommage'),
   disponibiliteAuTroc: (o) => t(o.crans < 0 ? 'codex.op.disponibiliteAuTroc.acquis' : 'codex.op.disponibiliteAuTroc.cede'),

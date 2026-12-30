@@ -196,7 +196,7 @@ export type Cloture =
     verbe: 'reprendreLaNuit'; p: import('../restFlow').PendingRest; nightsLeft: number;
     extraContagion: import('../contagion').ContagionSpec[]; reprise?: import('../restFlow').RepriseDeLaNuitReglee;
   }
-  | { verbe: 'reprendreLeRepos'; reprise: import('../restFlow').RepriseDuRepos }
+  | { verbe: 'reprendreLeRepos'; reprise: import('./repos').RepriseDuRepos }
   | { verbe: 'terminerLInterlude'; suite: import('../interlude/etat').SuiteDuReposDInterlude }
   /** Le Test de la Compétence `teste` joué sur la coque `coqueId`, que son dé `roll` éprouve au moteur (`critiqueDeNavire.ts`).
    *  MDG 12 l.313 ; MSRC 12 l.255 */

@@ -823,6 +823,8 @@ export interface AttackResult {
   /** La touche n'est pas portée par un Test d'attaque de son auteur : frappe passive du défenseur, portée par son Test de
    *  défense gagné (`toucheDuTestDeDefense`), ou touche sans jet propre (`ToucheSansJet`). LDB 10 l.1037 ; AA 13 l.84 */
   frappePassive?: true;
+  /** Le défenseur a pris l'Avantage de l'attaquant : il n'inflige aucun Dégât sur ce coup. LDB 10 l.1012 ; AA 13 l.98 */
+  renverse?: true;
 }
 
 /** Les conséquences qu'un mode de touche laisse à l'après-coup du coup qui l'a consommé. CRB 021 l.191, l.195, l.592 */
@@ -2465,10 +2467,10 @@ export type IssueDuCamp = 'victoire' | 'defaite' | 'fuite';
 /** L'issue de chaque camp d'une bataille, neutres exclus : celle du groupe, toujours. MyEdO/game#5210 */
 export type IssuesDesCamps = Readonly<{ groupe: IssueDuCamp } & Partial<Record<CampDeLaRencontre, IssueDuCamp>>>;
 
-/** Ce que le coup a fait. EERC 030 l.39 ; LDB 62 l.272 ; CRB 021 l.63 ; CRB 021 l.592 ; CRB 021 l.195 */
+/** Ce que le coup a fait. EERC 030 l.39 ; LDB 62 l.272 ; CRB 021 l.63 ; CRB 021 l.592 ; CRB 021 l.195 ; LDB 10 l.1012 */
 export type IssueDuCoup =
   | ToucheDuCoup
-  | (CampsDuCoup & { genre: 'manque' | 'echangeNeutre' | 'battement' | 'repousseAuBouclier' | 'desarmement' | 'coupBas' | 'sansDefense' })
+  | (CampsDuCoup & { genre: 'manque' | 'echangeNeutre' | 'battement' | 'repousseAuBouclier' | 'desarmement' | 'coupBas' | 'renversement' | 'sansDefense' })
   | (CampsDuCoup & { genre: 'localisationAbsente'; lieu: HitLocation; forme?: BodyShape })
   | (CampsDuCoup & { genre: 'rateEtAvantage'; unite: UniteDElan; n: number })
   | (CampsDuCoup & { genre: 'repoussement'; metres: number; bloque: boolean })

@@ -120,10 +120,10 @@ describe('chaque voie du dé d’une étape', () => {
     expect(dr('cieux') - dr('feu')).toBe(1);
   });
 
-  it('réussite forcée au dé 48 sous −3 DR d’étape : le plancher se vérifie après eux, DR 1 (LDB 17 l.68)', () => {
+  it('réussite forcée au dé 48 sous −3 DR d’étape : le plancher se vérifie après eux, DR 0 (LDB 17 l.68)', () => {
     banc = ouvrirLeBanc();
     avecLesTables({ appliers: { ...tablesDuJeu().appliers, [KIND]: spyApplier([], () => null) } });
-    expect(issue({ meta: { modificateurDR: -3 }, jouer: () => { g().jetForcerLaReussite('cascade', 'mono'); g().jetImposerLeResultat('cascade', 48, 'mono'); } }, true)).toEqual([1, true]);
+    expect(issue({ meta: { modificateurDR: -3 }, jouer: () => { g().jetForcerLaReussite('cascade', 'mono'); g().jetImposerLeResultat('cascade', 48, 'mono'); } }, true)).toEqual([0, true]);
   });
 
   it.each([[23, 1], [78, -1]])('ennemi sans fenêtre, dé %i', (de, attendu) => {
@@ -231,7 +231,7 @@ describe('le marin d’un Test d’équipage (MDG 09 l.54)', () => {
     expect(aLaManoeuvre(2, jouer) - aLaManoeuvre(0, jouer)).toBe(2);
   });
 
-  it('forcé sous une avarie de −9 DR, il garde un DR d’au moins 1 (LDB 17 l.68)', () => {
+  it('forcé sous une avarie de −9 DR, il garde un DR d’au moins 0 (LDB 17 l.68)', () => {
     const cle = 'voiles-trouees'; // MDG 13 l.708-712
     const barreur = combattantDeTest({ id: 'T', label: 'T', camp: 'groupe', resilience: 1, characteristics: { agilite: 30 }, skills: [{ ...NAVIGATION, characteristic: 'agilite', advances: 5 }] });
     const force = (n: number) => {
@@ -239,7 +239,7 @@ describe('le marin d’un Test d’équipage (MDG 09 l.54)', () => {
       return forcerLeRole(banc, rangeeDuRole(g, barreur, 'timonier', { coque: combattantDeTest({ id: 'cogue', label: 'Cogue', camp: 'neutre', bodyShape: 'vehicule', creatureId: 'cogue', critEntriesSuffered: Array.from({ length: n }, () => cle) }) })).result!;
     };
     const parAvarie = drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: 'voile' });
-    expect([force(0).sl, force(9).sl], `${parAvarie} DR par avarie`).toEqual([3, 1]);
+    expect([force(0).sl, force(9).sl], `${parAvarie} DR par avarie`).toEqual([3, 0]);
   });
 
   it('hors de la fenêtre, le même jet le compte', () => {

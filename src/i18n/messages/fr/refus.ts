@@ -384,6 +384,8 @@ export const refus = {
   'refus.noBattementTarget': 'aucun adversaire où battre le fer',
   'refus.noDesarmement': 'ne sait pas désarmer',
   'refus.noCoupBas': 'ne sait pas porter de coup bas',
+  'refus.noRenversement': 'ne sait pas renverser l’Avantage',
+  'refus.aucunAvantageAPrendre': 'aucun adversaire Engagé à qui prendre l’Avantage',
   'refus.pasAMainsNues': 'demande de se battre à mains nues',
   'refus.noDistraireTarget': 'aucun adversaire à distraire',
   'refus.noEntanglingWeapon': 'aucune arme n’entrave un adversaire',

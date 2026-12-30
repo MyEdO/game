@@ -656,6 +656,7 @@ function etatsParLieuRefuses(data: DonneesDeSave, cat: Catalogue): boolean {
       .some((siege) => !lieux.find((p) => p.id === lieu)?.gouvernement?.sieges.some((x) => x.id === siege))
       || Object.values(v?.percees ?? {}).some((x) => !findEffectTableById(INTEGRITE, cat).entries.some((r) => r.id === x.integrite)))
     || refuse(data.recherchesDuMilieu, (jour) => jourSchema.safeParse(jour).success && jour <= dayIndex(data.gameTime))
+    || refuse(data.marchandagesDesLieux, (e) => z.record(z.string(), z.strictObject({ jour: jourSchema.max(dayIndex(data.gameTime)), achat: z.number(), vente: z.number() })).safeParse(e).success)
     || refuse(data.etatsPosesDesLieux, (e) => etatsPosesDuLieuSchema.safeParse(e).success)
     || refuse(data.jungle, (n) => z.int().positive().safeParse(n).success);
 }

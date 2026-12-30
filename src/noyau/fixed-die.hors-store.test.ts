@@ -169,15 +169,15 @@ describe('option OFF — l’option gate l’AFFORDANCE de celui qui clique, pas
 });
 
 describe('Résilience — le choix du dé reste OFFERT sans l’option (deux affordances, un sélecteur)', () => {
-  it('le choix du dé n’est plus le privilège des flux à `caps.picker` : un flux à LENTILLE l’expose aussi', () => {
+  it('le choix du dé n’est plus le privilège des flux à `caps.picker` : une étape de cascade l’expose aussi', () => {
     // `cascade` ne déclare AUCUN `caps.picker` — la fabrique le dérive de
-    // sa lentille (`dieTarget` + `actorTR`), suggestion `bestForcedRoll` avant le jet.
+    // sa cible, suggestion `bestForcedRoll` avant le jet.
     expect(typeof FLOWS.cascade.picker).toBe('function');
   });
 });
 
-describe('provenance & re-dérivation — le dé courant fait foi (sonde `lens` promue)', () => {
-  /** Le Test de scène : flux à LENTILLE, dé raté 88 vs cible 60. */
+describe('provenance & re-dérivation — le dé courant fait foi', () => {
+  /** Le Test de scène : une étape de cascade, dé raté 88 vs cible 60. */
   function ouvrirLeTest() {
     banc.setState({
       battle: { combatants: [C({ id: 'H', label: 'Héros', resilience: 3 })], log: [] } as never,

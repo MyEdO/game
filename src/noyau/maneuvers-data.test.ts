@@ -45,11 +45,11 @@ const fire = (id: string, victim: Combatant, indice: number, margin?: number) =>
   applyTriggeredEffects(get, mk({ id: 'a' }), findManeuverById(id)!.effects ?? [], 'onHit', { victim, indice, issue: margin === undefined ? undefined : issueDeMarge(margin) });
 
 describe('manœuvres = donnée éditable (GameOp)', () => {
-  it('regard-petrifiant : marge ≥6 → Pétrifié + 0 PB ; marge ≥2 → Sonné (slThreshold, depuis la donnée)', () => {
+  it('regard-petrifiant : marge ≥6 → changé en pierre, mort de cet effet ; marge ≥2 → Sonné (LDB 85 l.290)', () => {
     const petrified = mk();
     fire('regard-petrifiant', petrified, 0, 6);
     expect(cond(petrified, 'petrifie')).toBeTruthy();
-    expect(petrified.wounds.current).toBe(0); // op reduceToZero
+    expect(petrified.dead).toBe(true);
     const stunned = mk();
     fire('regard-petrifiant', stunned, 0, 3);
     expect(cond(stunned, 'sonne')).toBeTruthy();

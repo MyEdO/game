@@ -288,27 +288,27 @@ export const DECLARATIONS_D_OPS = {
     op: z.literal('crewTestMod'),
     mod: z.number(),
   }), { op: { label: "opération" }, mod: { label: "modificateur" } }),
-  /** Une pièce perd 1 PA, ou tous ses PA (`entiere`, CCF 06 l.21) : du cuir porté, ou l'objet nommé, l'exemplaire porteur de l'effet même rangé. `epargne` : l'effet
-   *  durable de l'exemplaire qui se lève à la place. `localisation: 'toutes'` : un Point d'Armure à chaque
-   *  Localisation, dans la matière dite. LDB 47 l.238 ; TOS 20 l.9 ; VDM 11 l.507 */
+  /** Une pièce perd 1 PA, ou tous ses PA (`entiere`, CCF 06 l.21) : du cuir porté, à la Localisation dite ou que choisit l'auteur, ou l'objet nommé, l'exemplaire
+   *  porteur de l'effet même rangé. `epargne` : l'effet durable de l'exemplaire qui se lève à la place. `localisation: 'toutes'` : un Point d'Armure à chaque
+   *  Localisation, dans la matière dite ; `moitie` : la moitié, arrondie au supérieur, y reste aux pièces de `bypass`. LDB 47 l.238 ; TOS 20 l.9 ; VDM 11 l.507 ; MDG 07 l.206 */
   damageArmour: nommerChamps(z.strictObject({
     op: z.literal('damageArmour'),
     matiere: z.literal('cuir').optional(),
     /** Les PA portés que l'op détruit, chacun tiré au dé parmi ceux qui restent. HEPG 42 l.35 */
     auHasard: formulaSchema.optional(),
-    /** Les pièces de cette sorte à la Localisation touchée, détruites. TOS 28 l.57 */
+    /** Les pièces de cette sorte à la Localisation touchée, détruites, ou réduites partout (`moitie`). TOS 28 l.57 ; MDG 07 l.206 */
     bypass: enumNomme({ metal: 'le métal', nonMagic: 'le non-magique' }).optional(),
     localisation: z.union([hitLocationSchema, enumNomme({ toutes: 'toutes' })]).optional(),
-    atHitLocation: z.literal(true).optional(),
+    atHitLocation: z.literal(true).optional(), moitie: z.literal(true).optional(),
     objet: ref('trapping').optional(),
     epargne: effetDurableSchema.optional(),
     entiere: z.literal(true).optional(),
   }).superRefine((o, ctx) => {
     const vises = [o.matiere, o.localisation, o.atHitLocation, o.objet, o.auHasard, o.bypass].filter((v) => v !== undefined).length;
-    if (o.localisation === 'toutes' ? vises !== 2 || o.matiere === undefined : vises !== 1) ctx.addIssue({ code: 'custom', path: ['matiere'], message: 'damageArmour vise une matière (`matiere`), une Localisation (`localisation`), celle de la touche (`atHitLocation`), l’objet porté (`objet`), des Points d’Armure au hasard (`auHasard`) ou les pièces d’une sorte à la Localisation touchée (`bypass`) : exactement l’un d’eux, ou une matière à toutes les Localisations.' });
+    if (vises !== (o.localisation && (o.matiere || o.moitie) ? 2 : 1) || (o.localisation === 'toutes' && vises === 1) || (o.moitie && (!o.bypass || o.localisation !== 'toutes'))) ctx.addIssue({ code: 'custom', path: ['matiere'], message: 'damageArmour vise une matière (`matiere`), une Localisation (`localisation`), celle de la touche (`atHitLocation`), l’objet porté (`objet`), des Points d’Armure au hasard (`auHasard`) ou les pièces d’une sorte à la Localisation touchée (`bypass`) : exactement l’un d’eux, ou une matière à une Localisation ou à toutes, ou la moitié des pièces d’une sorte (`moitie`) à toutes.' });
     if (o.epargne !== undefined && o.objet === undefined) ctx.addIssue({ code: 'custom', path: ['epargne'], message: 'Seul un objet désigné (`objet`) porte l’effet durable qui l’épargne.' });
     if (o.entiere && o.objet === undefined) ctx.addIssue({ code: 'custom', path: ['entiere'], message: 'Seul un objet désigné (`objet`) perd tous ses Points d’Armure.' });
-  }), { op: { label: "opération" }, matiere: { label: "matière" }, bypass: { label: "armure touchée, détruite" }, auHasard: { label: "PA détruits au hasard", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, localisation: { label: "localisation" }, atHitLocation: { label: "à la localisation touchée" }, objet: { label: "objet porté" }, epargne: { label: "épargné par", hint: "L’effet durable de l’objet qui se lève à la place du Point d’Armure" }, entiere: { label: "tous ses Points d’Armure" } }),
+  }), { op: { label: "opération" }, matiere: { label: "matière" }, bypass: { label: "armure touchée, détruite" }, auHasard: { label: "PA détruits au hasard", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, localisation: { label: "localisation" }, atHitLocation: { label: "à la localisation touchée" }, moitie: { label: "la moitié des Points d’Armure" }, objet: { label: "objet porté" }, epargne: { label: "épargné par", hint: "L’effet durable de l’objet qui se lève à la place du Point d’Armure" }, entiere: { label: "tous ses Points d’Armure" } }),
   endTransform: nommerChamps(z.strictObject({
     op: z.literal('endTransform'),
     tag: z.string(),

@@ -42,6 +42,7 @@ import { fateSaveOptions } from '../../engine/fortune';
 import { sizeGap } from '../../engine/size';
 import { crochetsDeBlessure } from './perteHorsCoup';
 import { pousseeAuBouclierPayable } from './porteBouclier';
+import { renversementAPrendre } from './advantagePool';
 import type { SeuilDeSauvegarde } from '../../engine/traits/dispatch';
 import { D10_AU_MOINS, D100_AU_PLUS, wardSaves, traitCapability } from '../../engine/traits/dispatch';
 import { sauvegardesDesObjets } from '../../engine/pieceDArmure';
@@ -358,13 +359,14 @@ function ignoreLeBE({ weapon, attacker, res, spell }: Pick<LectureDeTouche, 'wea
 type EffetDuMode = () => { issue: AttackResult['issue']; ecrire: (ctx: Pick<HitModifierCtx, 'get' | 'set'>) => Applique; suite?: SuiteDuMode } | null;
 
 /** L'effet du mode de touche armé de l'attaquant `l.attacker` quand cette attaque le porte (elle le consomme alors),
- *  `null` sinon, comme pour une frappe passive. LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.191 ; CRB 021 l.592 ; CRB 037 l.11 ; LDB 10 l.1037 */
+ *  `null` sinon, comme pour une frappe passive. LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.191 ; CRB 021 l.592 ; CRB 037 l.11 ; LDB 10 l.1012, l.1037 */
 function modeDeLaTouche(l: LectureDeTouche): EffetDuMode | null {
   const { attacker, weapon, attaque } = l;
   if (!attacker.modeDeTouche || attaque !== 'melee' || !weapon || l.res.frappePassive) return null;
   if (attacker.modeDeTouche === 'battement') return () => battement(l);
   if (attacker.modeDeTouche === 'desarmement') return () => desarmement(l);
   if (attacker.modeDeTouche === 'coupBas') return isUnarmed(weapon) ? () => coupBas(l) : null;
+  if (attacker.modeDeTouche === 'renversement') return l.differe ? null : () => renversement(l);
   const cat = catalogueDu(l.etat);
   if (canPushback(weapon, cat)) return () => repoussePerturbante(l);
   return pousseeAuBouclierPayable(l.etat.battle, attacker, l.target, weapon, l.res, l.differe, cat) ? () => repousseAuBouclier(l) : null;
@@ -412,6 +414,13 @@ function desarmement({ etat, attacker, target, res }: LectureDeTouche): ReturnTy
 function coupBas({ attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
   if (res.location !== 'corps' || !(res.woundsLost ?? 0) || porteurDeCritique(target) !== 'personnage') return null;
   return { issue: { genre: 'coupBas', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'coupBas' };
+}
+
+/** Renversement : le Test opposé gagné, la touche renonce à ses Dégâts, et son Avantage prend celui de l'adversaire
+ *  (`avantageDuCoup`) ; sans rien à prendre, elle garde les deux. LDB 10 l.1012 ; AA 13 l.98 */
+function renversement({ etat, attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
+  if (!res.defenderDetail || res.advantageTo !== 'attaquant' || !renversementAPrendre(etat.battle, attacker, target, catalogueDu(etat))) return null;
+  return { issue: { genre: 'renversement', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [] };
 }
 
 // ── Registre ──────────────────────────────────────────────────────────────────────────────────────
@@ -553,7 +562,7 @@ export function runHitModifiers(ctx: HitModifierCtx): ToucheApresModifiers {
 }
 
 /** LA PRÉVISION de la chaîne (#4574) : la touche que l'application rendra, et les tiers qui encaisseront, lus de l'état
- *  `etat` sans rien écrire ; `suspendu` quand un dé de sauvegarde reste à tirer. PUR. */
+ *  `etat` sans rien écrire ; `suspendu` quand un dé de sauvegarde reste à tirer, l'issue du mode de touche déjà posée. PUR. */
 export function toucheAuJet(
   etat: LectureDeTouche['etat'], l: Omit<LectureDeTouche, 'etat'>,
 ): { res: AttackResult; suspendu: boolean; encaisses: { porteur: Combatant; pb: number }[] } {
@@ -562,7 +571,8 @@ export function toucheAuJet(
     if (issue.encaisse) encaisses.push(issue.encaisse);
     return issue.res;
   });
-  return { res: fin.res, suspendu: fin.suspendu, encaisses };
+  const mode = fin.suspendu && fin.res.hit ? modeDeLaTouche({ ...l, etat, res: fin.res })?.() : null;
+  return { res: mode ? { ...fin.res, issue: mode.issue } : fin.res, suspendu: fin.suspendu, encaisses };
 }
 
 /** Modifiers posés (diagnostic / garde-fou de test). */

@@ -224,6 +224,9 @@ export const NARRATIVE_MARKERS: readonly { id: string; label: string; gravite: n
   { id: 'petrifie', label: 'Pétrifié', gravite: 95, icon: 'etat/petrifie' },
 ];
 
+/** `id` est-il un marqueur narratif (`NARRATIVE_MARKERS`) ? */
+export const estUnMarqueurNarratif = (id: string): boolean => NARRATIVE_MARKERS.some((marqueur) => marqueur.id === id);
+
 /** État RÉSOLU par son id STABLE : catalogue VIVANT (`etats.json`) ∪ marqueurs narratifs
  *  (`NARRATIVE_MARKERS`), `undefined` hors des deux. SOURCE UNIQUE du jeu d'ids d'État connus : le
  *  prédicat d'une frontière (`!!etatConnu(id)` : console `devtools.condition`), la sévérité (`conditionSeverity`) et l'icone

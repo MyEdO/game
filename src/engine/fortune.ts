@@ -18,6 +18,7 @@ import {
   COND,
   viderLesBlessures,
   poserInconscientSiAbsent,
+  estUnMarqueurNarratif,
   purgerLesEtats,
   sortirDeLaRencontre,
   rentrerDansLaRencontre,
@@ -176,7 +177,7 @@ export function survivreParLeDestin(
     applyZeroWounds(c, auteur, a, cat);
     return true;
   }
-  a.push(...purgerLesEtats(c, (x) => x.id === COND.hemorragique || x.id === COND.empoisonne, cat));
+  a.push(...purgerLesEtats(c, (x) => x.id === COND.hemorragique || x.id === COND.empoisonne || estUnMarqueurNarratif(x.id), cat));
   if (c.wounds.current < 1) applyHealWounds(c, 1 - c.wounds.current, a, { wake: false }, cat);
   a.push(...poserInconscientSiAbsent(c, auteur, cat));
   if (enRencontre) sortirDeLaRencontre(c, 'destin', auteur, a, cat);

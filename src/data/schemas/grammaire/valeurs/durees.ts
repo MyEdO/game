@@ -11,10 +11,10 @@ export const dureeEnJoursSchema = z.union([
 ]);
 export type DureeEnJours = z.infer<typeof dureeEnJoursSchema>;
 
-/** Période d'un effet d'horloge (`echeancesFranchies`, `engine/clock.ts`). */
+/** Période d'un effet d'horloge (`echeancesFranchies`, `engine/clock.ts`) ; `heure` : celle du jour où elle échoit, minuit sans elle. */
 export const periodeDHorlogeSchema = z.union([
   nommerChamps(z.strictObject({ minutes: z.number().int().positive() }), { minutes: { label: 'Minutes' } }),
-  nommerChamps(z.strictObject({ jours: z.number().int().positive() }), { jours: { label: 'Jours' } }),
+  nommerChamps(z.strictObject({ jours: z.number().int().positive(), heure: z.number().int().min(1).max(23).optional() }), { jours: { label: 'Jours' }, heure: { label: 'Heure du jour' } }),
   nommerChamps(z.strictObject({ semaines: z.number().int().positive() }), { semaines: { label: 'Semaines' } }),
   nommerChamps(z.strictObject({ mois: z.number().int().positive() }), { mois: { label: 'Mois' } }),
 ]);

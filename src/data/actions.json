@@ -362,6 +362,31 @@
     "rendu": null
   },
   {
+    "id": "renverser-l-avantage",
+    "type": "actions",
+    "label": "Renversement",
+    "icon": "interface/refaire",
+    "surface": "situation",
+    "gate": [
+      "renversement-connu",
+      "adversaire-a-renverser"
+    ],
+    "run": "basculerLeModeDeTouche",
+    "modeDeTouche": "renversement",
+    "coutAction": "aucun",
+    "maison": "arme un MODE d’attaque (la prochaine attaque au corps à corps gagnée prend l’Avantage de l’adversaire au lieu de blesser) — le coût est celui de l’attaque.",
+    "rule": {
+      "id": "renversement",
+      "type": "talent"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 144,
+      "note": "LDB 10 l.1012 ; AA 13 l.98"
+    },
+    "rendu": null
+  },
+  {
     "id": "protection-du-bouclier",
     "type": "actions",
     "label": "Prêter son bouclier",

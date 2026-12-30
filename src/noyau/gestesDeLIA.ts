@@ -69,7 +69,8 @@ import { resolveRecoverTest } from './combat/recover';
 import { DR_DU_DESARMEMENT } from './combat/hitModifiers';
 import { alliesSansBouclier, prixDeLaReaction } from './combat/porteBouclier';
 import { adversairesEngages } from './combat/surnombre';
-import { spendableAdvantage } from './combat/advantagePool';
+import { renversementAPrendre, spendableAdvantage } from './combat/advantagePool';
+import { groupAdvantage } from '../engine/advantagePool';
 import { adversairesDuCoup, etatsDuCoupTordu, meilleurEtat, testDuCoup } from './combat/coupsDAvantage';
 import { bestAdjacentReachable, casesDuMouvement } from './combat/deplacement';
 import { aUneActionADonner, etapeDeFrenesie } from './combat/etapes';
@@ -666,6 +667,8 @@ const EFFET_DU_MODE: Record<ModeDeTouche, (x: Plateau, cible: Combatant) => numb
     return adversairesEngages({ active: c, battle: x.battle }, x.cat).reduce((n, sien) => n + bestAttackEV(sien, battu, x.cat) - x.coup(sien, c), 0);
   },
   coupBas: (x, c) => etatsDuModeDeTouche('coupBas', x.cat).filter((etat) => !hasCondition(c, etat, x.cat)).reduce((n, id) => n + opValue({ op: 'condition', id: { id }, value: 1 }, x.moi, c, x.ops), 0),
+  // Ce que la prise ajoute au gain de la touche. LDB 10 l.1012 ; AA 13 l.98
+  renversement: (x, c) => (renversementAPrendre(x.battle, x.moi, c, x.cat) ? opValue({ op: 'gainAdvantage', amount: groupAdvantage(x.cat) ? 1 : elanDe(c) - 1 }, x.moi, x.moi, x.ops) : 0),
   // Qui ne peut revenir au contact y perd ses coups.
   repousse: (x, c) => opValue({ op: 'push', metres: drsMedians(x.cat).drDOption }, x.moi, c, x.ops)
     + (effectiveMovement(c, x.cat) > 0 || c.weapons.some((w) => w.type === 'distance') ? 0 : HORIZON_DE_BENEFICE * x.coup(c, x.moi)),
@@ -890,6 +893,7 @@ export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
   'battement-de-lame': armerLeMode,
   desarmement: armerLeMode,
   'coup-bas': armerLeMode,
+  'renverser-l-avantage': armerLeMode,
   'protection-du-bouclier': preterLeBouclier,
   'posture-tir': prendreLaPosture,
   'posture-tas': prendreLaPosture,

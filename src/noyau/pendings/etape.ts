@@ -166,7 +166,7 @@ export interface CascadeStepMeta {
     | RenvoiDuCoup
     | SoinDeclare
     | RepartitionEnCours
-    | import('../restFlow').RepriseDuRepos
+    | import('./repos').RepriseDuRepos | import('./repos').SommeilDeLaNuit
     | RituelEnCours
     | import('../rumeursDeCommerce').RumeurATirer
     | SortGaranti
@@ -442,7 +442,9 @@ export interface CascadeStepMeta {
   transmetteur?: import('../../engine/types').TransmetteurDeMaladie;
   /** La journée dont l'étape joue la récupération (`journeesDeRepos`). CRB 038 l.13 */
   journee?: import('../../engine/rest').JourneeVecue;
-  repriseDuRepos?: import('../restFlow').RepriseDuRepos;
+  repriseDuRepos?: import('./repos').RepriseDuRepos;
+  /** La nuit réglée dont le sommeil suit la couture. */
+  sommeil?: import('./repos').SommeilDeLaNuit;
   /** La dépense en cours d'une récolte. MSRC 04 l.63 */
   recolte?: import('../recolte').EtatDeRecolte;
   /** La chasse dont l'étape choisit le gibier du prochain Test. DSLF 121 l.17 */

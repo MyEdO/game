@@ -49,6 +49,7 @@ import {
   damageArmour,
   detruireLObjetVise,
   detruireLesPieces,
+  reduireDeMoitie,
   champsDeLaMatiere,
   enVersionMetallique,
   endommagerLEquipementPorte,
@@ -68,7 +69,7 @@ import { qualitesAuChoix } from '../qualities/craftEconomy';
 import { refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles';
 import { tablesDuTirage } from '../traitOctroye';
 import { MINUTES_PER_DAY } from '../clock';
-import { type Combatant, type ItemInstance, MAINS, type QualityInstance, effectRef } from '../types';
+import { type Combatant, type ItemInstance, MAINS, type QualityInstance, effectRef, locationLabel } from '../types';
 import { avecLaQualite, qualityInstance } from '../../data/schemas/catalogue/objets';
 import { revelerLeDefaut } from '../defautDeRune';
 import { effectiveSize } from '../size';
@@ -401,7 +402,13 @@ export const OPS_DES_OBJETS = {
       emettre(target, faitDObjet(target, objetTenu(lost.item), 'perdue'));
     }
   },
-  damageArmour: (o, { target, ctx, cat, sujets, source, sortie, emettre, endommager, sur, lecteurDe }, rang) => {
+  damageArmour: (o, { target, ctx, cat, sujets, source, sortie, emettre, endommager, sur, lecteurDe, applyOps }, rang) => {
+    if (estOpAChoix(o)) {
+      const options = armuresAUser(target, o, cat).map((loc) => ({ key: loc, label: locationLabel(loc, target.bodyShape) })); // `opSansObjet` : une au moins
+      if (options.length === 1 || !ctx.onChoixDOp?.(target, o, options, ctx)) sortie.push(...applyOps(target, [resoudreLeChoixDOp(o, options[0].key, cat)], ctx));
+      return;
+    }
+    if (o.moitie) { for (const fait of reduireDeMoitie(target, o.bypass!, cat)) endommager(target, fait); return; }
     if (o.localisation === 'toutes') { for (const loc of armuresAUser(target, o, cat)) endommager(target, userLArmure(target, o, cat, undefined, loc)!); return; }
     if (o.bypass) { for (const fait of detruireLesPieces(target, ctx.location ?? 'corps', o.bypass, cat)) endommager(target, fait); return; }
     if (o.auHasard !== undefined) {

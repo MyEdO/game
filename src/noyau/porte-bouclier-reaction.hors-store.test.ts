@@ -199,6 +199,19 @@ describe('Porte-bouclier — réaction à coût d’Avantages (AA 13 l.84)', () 
     expect(cur('d1').usedShieldReactionRound).toBe(true);
   });
 
+  it('B9 — Renversement : l’Avantage pris ne paie pas les Dégâts du bouclier, la prise les exclut (AA 13 l.98)', () => {
+    for (const pnj of [false, true]) {
+      setup({ reserve: 1, pnj, talents: ['porte-bouclier', 'renversement'].map((talentId) => ({ talentId, times: 1 })) });
+      const [siens, adverses] = pnj ? ['ennemis', 'groupe'] as const : ['groupe', 'ennemis'] as const;
+      G().battle!.advantagePools![adverses] = 3;
+      if (pnj) applyAttackResult(G, S, cur('a1'), cur('d1'), SWORD, defenseGagnee(), { suite: { passe: PASSE, enchainement: { mode: 'aucun' } } });
+      else coup(defenseGagnee(), 'degats');
+      draine();
+      expect([cur('a1').wounds.current, G().battle!.advantagePools![adverses]]).toEqual([20, 2]);
+      if (!pnj) expect(G().battle!.advantagePools![siens]).toBe(2);
+    }
+  });
+
   it('B8 — héros surfacé, réaction non déclarée : aucune frappe', () => {
     setup({ reserve: 3 });
     applyAttackResult(G, S, cur('a1'), cur('d1'), SWORD, defenseGagnee(), { suite: { passe: PASSE, enchainement: { mode: 'aucun' } } }); draine();

@@ -5,7 +5,7 @@
  * tient le groupe ; un prix en fret (`Prix.objets`, ligne `{ cargo, enc }`) les y prend, tout ou rien, par la couture du prix
  * (`refusDuPrix`, `payerLePrix`, `noyau/bourseFlow.ts`) ; l'op `echangerDuRavitaillement` y importe ou y vend du
  * ravitaillement. Les états des événements de colonie : la ruine annoncée (`ruinesAnnoncees`), le blocus (`blocus`) et la
- * jungle qui avance (`jungle`, en Déforestations restantes). Le jour où l'on y a cherché la contrebande (`recherchesDuMilieu`). Les postes d'un lieu, leurs
+ * jungle qui avance (`jungle`, en Déforestations restantes). Le jour où l'on y a cherché la contrebande (`recherchesDuMilieu`), et le Marchandage fait à chacun de ses établissements (`marchandagesDesLieux`). Les postes d'un lieu, leurs
  * chefs et ses morts à remplacer (`postesDesLieux`, `noyau/garde.ts`). Les villes gouvernées (`villes`, `noyau/villes.ts`). Seul écrivain des états tenus par lieu (`ecrireAuLieu`).
  * Lustria 86 l.37, l.38, l.40 ; Lustria 87 l.15, l.75, l.91
  */
@@ -60,7 +60,7 @@ const sommeDesLignes = (lignes: readonly FretDuPrix[]): Map<string, number> => {
 };
 
 /** Les états de l'état de jeu tenus par lieu de la carte, par id de lieu. */
-type EtatParLieu = 'fretDesLieux' | 'ravitaillementEchange' | 'mecenes' | 'ruinesAnnoncees' | 'blocus' | 'guetRenforce' | 'postesDesLieux' | 'jungle' | 'recherchesDuMilieu' | 'villes' | 'etatsPosesDesLieux';
+type EtatParLieu = 'fretDesLieux' | 'ravitaillementEchange' | 'mecenes' | 'ruinesAnnoncees' | 'blocus' | 'guetRenforce' | 'postesDesLieux' | 'jungle' | 'recherchesDuMilieu' | 'marchandagesDesLieux' | 'villes' | 'etatsPosesDesLieux';
 
 /** Écrit au lieu `lieu` l'état `champ` par `ecrire`, depuis sa valeur (absente : `undefined`) ; `undefined` rendu l'efface.
  *  SEUL écrivain des états tenus par lieu. */

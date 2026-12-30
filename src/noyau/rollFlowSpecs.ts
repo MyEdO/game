@@ -126,11 +126,11 @@ function rejeterLeJetFige(s: Partial<CatalogueDeLaPartie>, st: Pick<CascadeStep,
 }
 
 /** Plancher de DR du jet forcé d'une étape ou d'une rangée de cascade `p` : à emporter contre le jet figé `opposed`, sinon
- *  le DR exigé `requis`, au moins 1 ; `meta.modificateurDR` s'y ajoute après. LDB 17 l.68 ; LDB 12 l.92-94 */
+ *  le DR exigé `requis` ; `meta.modificateurDR` s'y ajoute après. LDB 17 l.68 ; LDB 12 l.92-94 */
 function plancherDeCascade(p: Pick<CibleMesuree, 'sources'> & Pick<CascadeStep, 'meta'>, opposed: ReturnType<typeof stepOpposedFreeze>, requis = 0): number {
   if (p.meta?.defense) return plancherDeLaDefense(p.meta.defense);
   const mod = p.meta?.modificateurDR;
-  return (opposed ? plancherOpposeForce(opposed.aT.sl, false) : Math.max(requis, 1)) - (typeof mod === 'number' ? drCompte(p, mod) : 0);
+  return (opposed ? plancherOpposeForce(opposed.aT.sl, false) : requis) - (typeof mod === 'number' ? drCompte(p, mod) : 0);
 }
 
 /** L'arme dont `actor` pare la défense `due` offre-t-elle d'en inverser le Test ? LSS 10 l.55 */
@@ -539,9 +539,8 @@ export const FLOWS = paresseux({
         const t = avecLaSeconde(jetDeLaRangee(r), r, tr, evaluerLeDeChoisi);
         return t.secondeLecture?.success === false ? null : { result: drDuJetDeCascade(r, t, currentStepFreeze(s)) };
       },
-      // Même plancher que l'étape MONO : sur une bande OPPOSÉE, le dé choisi par la Résilience EMPORTE
-      // l'opposition (LDB 17 l.68), il ne la retente pas.
-      floorSL: (r: BatchParticipant, _a: Combatant | undefined, p: PendingCascade) => plancherDeCascade(r, stepOpposedFreeze(p.participants[p.cursor])),
+      // Même plancher que l'étape MONO : le dé choisi par la Résilience emporte l'opposition, ou rend le DR exigé. LDB 17 l.68
+      floorSL: (r: BatchParticipant, _a: Combatant | undefined, { participants, cursor }: PendingCascade) => plancherDeCascade(r, stepOpposedFreeze(participants[cursor]), participants[cursor]?.requireSL),
       teste: (_s: Jeu, r: BatchParticipant) => r.teste,
     },
     multi: {
@@ -584,7 +583,7 @@ export const FLOWS = paresseux({
       // Résilience : le défenseur d'une opposition RÉSISTE (binaire, `forceBatchParticipant` rend
       // `success:true`) — l'attaquant figé ne l'emporte plus, comme sur l'étape MONO.
       const opposed = currentStepFreeze(s);
-      return { result: forced ? forceBatchParticipant(r, plancherDeCascade(r, opposed)) : rangeeJetee(r, opposed) };
+      return { result: forced ? forceBatchParticipant(r, plancherDeCascade(r, opposed, s.pendingCascade?.participants[s.pendingCascade.cursor]?.requireSL)) : rangeeJetee(r, opposed) };
     },
     // Rangée d'une étape OPPOSÉE : comme l'étape mono. LDB 12 l.13, l.160 ; LDB 17 l.68
     outcome: (r, s) => (currentStepFreeze(s) ? cleanRollOutcome(r.result) : testOutcome(issueEntiere(r))),
