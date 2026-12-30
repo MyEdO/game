@@ -183,7 +183,7 @@ export function poseDesAppliques(atelier: AtelierDeBati) {
       for (let i = 0; i < n; i++) {
         const v = (i + 0.5) / n, du = (de() - 0.5) * (1 - 0.55 * v) * w, a = 0.34 + 0.3 * de(), b = a * 0.9;
         const tenu = (d: number, demi: number, rayon: number) => { const jeu = max(0, demi + 0.34 - rayon); return max(-jeu, min(jeu, d)); };
-        aplat('ivy', patine(0xe2c893, 0.72 + 0.4 * de()), tache(8, a, b, de), x + tenu(du, w / 2, a), y + tenu((v - 0.5) * h, h / 2, b), z + 0.05 + 0.05 * de(), 2.4, [0.42 + 0.16 * de(), 0.38 + 0.2 * de()]);
+        aplat('ivy', patine(0xd9dcc4, 0.72 + 0.4 * de()), tache(8, a, b, de), x + tenu(du, w / 2, a), y + tenu((v - 0.5) * h, h / 2, b), z + 0.05 + 0.05 * de(), 2.4, [0.42 + 0.16 * de(), 0.38 + 0.2 * de()]);
       }
     },
     /** Une tourelle de bois où l'on se tient : ses consoles, son plancher, ses pans vitrés à hauteur d'appui et sa flèche de planches. */

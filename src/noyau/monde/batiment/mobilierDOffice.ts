@@ -13,9 +13,11 @@ import { MEUBLES_D_OFFICE, trainDOffice } from './trainsDeVie';
 /** Jusqu'où (m), de part et d'autre d'une porte de la rue, aucun meuble ne se pose. */
 const DEVANT_LA_PORTE_M = 0.6;
 
+const gabaritsDe = (ids: readonly string[], cat: Catalogue): Gabarits => Object.fromEntries(ids.map((id) => [id, encombrementDuProp(entreeDe('props', id, cat)!)]));
 /** Les gabarits de `MEUBLES_D_OFFICE`. */
-export const gabaritsDOffice = memoParIdentite((cat: Catalogue): Gabarits =>
-  Object.fromEntries([...MEUBLES_D_OFFICE].map((id) => [id, encombrementDuProp(entreeDe('props', id, cat)!)])));
+export const gabaritsDOffice = memoParIdentite((cat: Catalogue): Gabarits => gabaritsDe([...MEUBLES_D_OFFICE], cat));
+/** Ceux des meubles sans conduit : une maison que personne n'a décrite a déjà son âtre et sa cheminée. */
+const gabaritsSansConduit = memoParIdentite((cat: Catalogue): Gabarits => gabaritsDe([...MEUBLES_D_OFFICE].filter((id) => !entreeDe('props', id, cat)!.conduit), cat));
 
 /** Un meuble et ce qu'il arrête : son contour au relevé (m) et sa hauteur. */
 export interface MeubleDOffice extends MeubleDuPlan { contour: Point[]; haut: number }
@@ -24,7 +26,7 @@ export interface MaisonDOffice { emprise: string; boite: BoiteDuPlan; meubles: (
 
 /** Les maisons de `scene` que personne n'a décrites, parmi celles du `bati`. */
 export function mobilierDOffice(scene: Scene, { batiments, vitres, conduits, portes }: Pick<BatiDUnMorceau, 'batiments' | 'vitres' | 'conduits' | 'portes'>, cat: Catalogue): MaisonDOffice[] {
-  const decrites = new Set((scene.batiments ?? []).flatMap((b) => b.emprises)), emprises = new Map((scene.emprises ?? []).map((e) => [e.id, e])), gabarits = gabaritsDOffice(cat);
+  const decrites = new Set((scene.batiments ?? []).flatMap((b) => b.emprises)), emprises = new Map((scene.emprises ?? []).map((e) => [e.id, e])), gabarits = gabaritsSansConduit(cat);
   const parEmprise = <T extends { emprise: string }>(liste: readonly T[]) => {
     const siens = new Map<string, T[]>();
     for (const x of liste) {

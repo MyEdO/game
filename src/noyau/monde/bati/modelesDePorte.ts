@@ -15,7 +15,7 @@ export interface PorteAPoser { x: number; z: number; largeur: number; hauteur: n
 export const porteAPoser = ({ x, z, largeurM: largeur, hauteurM: hauteur, couleur: pierre, teinte, embleme, verrous, ouverteAuDepart }: Extract<NonNullable<Emprise['ajouts']>[number], { type: 'porteDeFacade' }>): PorteAPoser =>
   ({ x, z, largeur, hauteur, pierre: couleur(pierre), bois: couleur(teinte), ...(embleme && { embleme: embleme.id }), ...(verrous && { verrous }), ...(ouverteAuDepart && { ouverteAuDepart }) });
 
-const FER = 0x55493e, ANNEAU = 0x6e5a45, OR = 0xc28b46, SOMBRE = 0x523726, SEUIL = 0xc6ac88, BRONZE = 0xa97a3c;
+const FER = 0x55493e, ANNEAU = 0x6e5a45, OR = 0x8f6b3c, SOMBRE = 0x523726, SEUIL = 0xc6ac88, BRONZE = 0xa97a3c;
 /** Le plan (m) du parement des planches devant le point de pose, et celui de leur âme. */
 const PLANCHES_M = 0.102, AME_M = 0.097;
 const COTES = [-1, 1];
@@ -204,8 +204,8 @@ export function poseDesPortes(atelier: AtelierDeBati) {
         panel('lattice', 0xffcb88, x, allege + 0.05, z + 0.07, w, hauteur - allege - 0.15);
         box(x, (allege + hauteur) / 2, z + 0.074, 0.04, hauteur - allege - 0.1, 0.05, 'ash', bois);
         box(x, allege + (hauteur - allege) * 0.55, z + 0.074, w, 0.04, 0.05, 'ash', bois);
-        for (const y of [0.34, hauteur - 0.3]) penture(porte, y, { part: 0.16, clous: 1, metal: OR, fourche: false });
-        loquet(porte, 1.06, OR);
+        for (const y of [0.34, hauteur - 0.3]) penture(porte, y, { part: 0.16, clous: 1, metal: ANNEAU, fourche: false });
+        loquet(porte, 1.06, ANNEAU);
       },
     },
     panneaux: {
@@ -301,7 +301,7 @@ export function poseDesPortes(atelier: AtelierDeBati) {
         const milieu = hauteur / 2, pointe = Math.min(0.42, hauteur * 0.24);
         for (const s of COTES) for (const t of COTES) rod([x + s * (r - 0.1), milieu, z + 0.122], [x, milieu + t * pointe, z + 0.122], 0.09, 0.034, BRONZE, 'iron');
         for (const s of COTES) for (const y of [0.13, hauteur - 0.13]) for (const u of [0.12, r - 0.08]) cyl(x + s * u, y - 0.028, z + 0.142, 0.03, 0.056, 'iron', 0xd7a45a, 0.03, 6);
-        hoop(x, milieu - 0.03, z + 0.175, 0.105, 0xd7a45a, 0.022);
+        hoop(x, milieu - 0.03, z + 0.175, 0.105, 0x9a7544, 0.022);
         box(x, milieu + 0.075, z + 0.15, 0.11, 0.11, 0.06, 'iron', FER);
       },
     },
@@ -322,7 +322,7 @@ export function poseDesPortes(atelier: AtelierDeBati) {
         rod([x - r + 0.12, 0.5, z + 0.12], [x + r - 0.12, hauteur - 0.46, z + 0.12], 0.12, 0.036, patine(bois, 1.1), 'worn');
         box(x + r * 0.32, 1.32, z + 0.146, 0.34, 0.24, 0.022, 'worn', patine(bois, 1.4));
         for (const y of [0.42, hauteur - 0.4]) box(x - r + 0.07, y, z + 0.15, 0.17, 0.09, 0.02, 'iron', 0x3a2a1e);
-        hoop(x + r - 0.13, 1.0, z + 0.13, 0.06, 0x8a6b45, 0.014);
+        hoop(x + r - 0.13, 1.0, z + 0.13, 0.06, ANNEAU, 0.014);
       },
     },
     defoncee: {

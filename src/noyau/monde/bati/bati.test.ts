@@ -361,8 +361,12 @@ describe('poserLesCheminees', () => {
     for (const l of longueurs) expect(l).toBeCloseTo(1.63, 2);
   });
 
-  it('bâtit un âtre au pied de la cheminée d’une maison sans foyer', () => {
-    expect(Math.min(...batir(30, [aCheminee()]).conduits.map((c) => c.bas))).toBe(0);
+  it('bâtit un âtre au pied de la cheminée d’une maison sans foyer, et y allume son feu', () => {
+    const { conduits, feux } = batir(30, [aCheminee()]), [pied] = conduits.filter((c) => c.bas === 0);
+    expect(pied).toBeDefined();
+    const [feu] = feux.filter(({ ton }) => ton === 'flamme');
+    expect(dansLeContour({ x: feu.foyer[0], y: feu.foyer[2] }, pied.contour)).toBe(true);
+    expect(feu.foyer[1]).toBeLessThan(pied.haut);
   });
 
   it('monte ses conduits entre les fenêtres, à chaque étage', () => {
@@ -501,7 +505,7 @@ describe('la silhouette d’une maison', () => {
   it('dit où brûlent ses lanternes, de chaque modèle, devant leur mur', () => {
     const lanternes = (['ronde', 'cage', 'fleuron', 'falot'] as const).map((modele, i) => ({ type: 'lanterne' as const, cote: 2, x: 2 * i - 2, y: 2.4, z: 0.1, modele }));
     const { feux: tous } = batir(30, [maison('logis', rectangle(x0, z0, x1, z1), lanternes)]);
-    const feux = tous.filter(({ ton }) => ton !== 'chandelle');
+    const feux = tous.filter(({ ton }) => ton === 'lanterne');
     expect(feux.map((f) => f.ton)).toEqual(lanternes.map(() => 'lanterne'));
     for (const { foyer: [x, y, z] } of feux) {
       expect(y).toBeCloseTo(2.35, 6);

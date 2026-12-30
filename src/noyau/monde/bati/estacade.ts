@@ -1,6 +1,7 @@
 /** L'estacade : un tablier de vieilles planches sur ses pieux croisés, entre ses garde-corps, qu'un escalier rejoint de la rue. MyEdO/game#7949 */
-import { ESCALIER_D_ESTACADE, type PontonLibre } from '../../../data/schemas/grammaire/bati';
+import type { PontonLibre } from '../../../data/schemas/grammaire/bati';
 import { dansLeContour, normalesDeCoupe } from '../../../geometry/contour';
+import { ESCALIER_D_ESTACADE } from '../../../lib/escalierDEstacade';
 import { hash32, seedStream } from '../../../lib/hash';
 import { CONTREMARCHE_M } from '../relief';
 import { patine, type AtelierDeBati, type PointDeBati } from './atelier';

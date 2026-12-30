@@ -816,6 +816,7 @@ export {
   horsCarteVuDeHaut,
   lumiereDeLaScene,
   sourceDuBati,
+  sourceDuDecor,
   sourcesPoseesDeLaScene,
   terrainDuPourtour,
   type SourceDeLumiere,

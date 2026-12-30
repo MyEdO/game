@@ -1,52 +1,50 @@
-/** Le lierre du prototype d'Ubersreik (`garden.js`), dessiné sur un canevas : `foliage(false)`. */
-import { CanvasTexture, DoubleSide, MeshLambertMaterial, SRGBColorSpace } from 'three';
+/** Le lierre des façades, dessiné sur un canevas qui se répète. */
+import { CanvasTexture, DoubleSide, MeshLambertMaterial, RepeatWrapping, SRGBColorSpace } from 'three';
 
-/** Le tirage de `randomSource` du prototype : Lehmer, graine `graine`. */
+/** Un tirage de Lehmer, de graine `graine`. */
 export function tirage(graine: number): () => number {
   return () => (graine = (graine * 16807) % 2147483647) / 2147483647;
 }
 
-/** La matière du lierre, `foliage(false)` du prototype : quatre branches feuillues tirées à la graine 151 sur un canevas
- *  de 512 px, découpées à l'alpha 0,43. */
+/** Le côté (px) du canevas du lierre, et ses feuilles, des plus sombres au fond aux plus claires devant. */
+const COTE = 512, FEUILLES = 1500;
+/** Une feuille de lierre, sa queue en bas : ses cinq lobes, à droite de sa nervure. */
+const LOBES = [[0, 0.2], [0.3, 0.42], [0.62, 0.3], [0.5, 0], [0.86, -0.34], [0.4, -0.42], [0, -1.05]] as const;
+
+/** La matière du lierre : des feuilles à cinq lobes qui se recouvrent, découpées à l'alpha. */
 export function lierre(): MeshLambertMaterial {
   const surface = document.createElement('canvas');
-  surface.width = surface.height = 512;
-  const c = surface.getContext('2d')!;
-  const rand = tirage(151);
-  const feuille = (x: number, y: number, r: number, clarte: number) => {
-    const angle = rand() * 6.28;
-    c.save();
-    c.translate(x, y);
-    c.rotate(angle);
-    c.beginPath();
-    c.moveTo(-r * 0.76, 0);
-    c.quadraticCurveTo(-0.25 * r, r, 1.12 * r, 0.1 * r);
-    c.quadraticCurveTo(-0.25 * r, -r, -r * 0.76, 0);
-    c.fillStyle = 'hsl(' + Math.floor(58 + rand() * 39) + ' ' + (21 + rand() * 26) + '% ' + clarte + '%)';
-    c.fill();
-    c.restore();
-  };
-  const branche = (x: number, y: number, a: number, l: number, rang: number) => {
-    const X = x + l * Math.cos(a);
-    const Y = y + l * Math.sin(a);
-    c.beginPath();
-    c.moveTo(x, y);
-    c.lineTo(X, Y);
-    c.strokeStyle = '#4a3b24';
-    c.lineWidth = rang * 1.03;
-    c.stroke();
-    if (rang > 0) for (const j of [-1, 1]) branche(X, Y, a + j * (0.24 + rand() * 0.71), l * (0.58 + rand() * 0.34), rang - 1);
-    if (rang <= 2) {
-      const n = 13;
-      for (let i = 0; i < n; i++) {
-        const angle = rand() * 6.283;
-        const r = rand() * 49;
-        feuille(X + Math.cos(angle) * r, Y + Math.sin(angle) * r, 7 + rand() * 10, 14 + rand() * 26 + (i / n) * 9);
-      }
+  surface.width = surface.height = COTE;
+  const c = surface.getContext('2d')!, rand = tirage(151);
+  c.lineJoin = 'round';
+  for (let i = 0; i < FEUILLES; i++) {
+    const [x, y] = [rand() * COTE, rand() * COTE], r = 9 + 7 * rand(), angle = Math.PI + (rand() - 0.5) * 1.9, fond = i / FEUILLES;
+    const [teinte, vif, clair] = [92 + 26 * rand(), 24 + 14 * rand(), 8 + 15 * fond + 6 * rand()];
+    for (const dx of [-COTE, 0, COTE]) for (const dy of [-COTE, 0, COTE]) {
+      if (x + dx < -r * 2 || x + dx > COTE + r * 2 || y + dy < -r * 2 || y + dy > COTE + r * 2) continue;
+      c.save();
+      c.translate(x + dx, y + dy);
+      c.rotate(angle);
+      c.beginPath();
+      for (const s of [1, -1]) for (const [u, v] of s > 0 ? LOBES : [...LOBES].reverse()) c.lineTo(s * u * r, v * r);
+      c.closePath();
+      c.fillStyle = `hsl(${teinte} ${vif}% ${clair}%)`;
+      c.fill();
+      c.strokeStyle = `hsl(${teinte} ${vif}% ${clair * 0.55}%)`;
+      c.lineWidth = 1;
+      c.stroke();
+      c.beginPath();
+      c.moveTo(0, 0.2 * r);
+      c.lineTo(0, -0.8 * r);
+      for (const s of [-1, 1]) { c.moveTo(0, 0.05 * r); c.lineTo(s * 0.6 * r, -0.24 * r); }
+      c.strokeStyle = `hsl(${teinte - 14} ${vif}% ${clair + 13}%)`;
+      c.lineWidth = 0.8;
+      c.stroke();
+      c.restore();
     }
-  };
-  for (let k = 0; k < 4; k++) branche(190 + rand() * 132, 510, -1.57 + (rand() - 0.5) * 1.04, 53 + rand() * 71, 4);
+  }
   const map = new CanvasTexture(surface);
   map.colorSpace = SRGBColorSpace;
+  map.wrapS = map.wrapT = RepeatWrapping;
   return new MeshLambertMaterial({ map, side: DoubleSide, vertexColors: true, alphaTest: 0.43 });
 }

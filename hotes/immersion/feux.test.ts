@@ -48,6 +48,14 @@ describe('les feux autour de l’œil', () => {
     instant.mockRestore();
   });
 
+  it('mène aussi ses lampes aux feux qui paraissent autour de l’œil', () => {
+    const scene = new Scene(), autour: Feu[] = [], feux = allumerLesFeux(scene, [], () => autour);
+    const passer = () => { feux.actualiser(new Vector3(0, 1.6, 0), new Vector3(0, 0, -1), 0, true, 0); return scene.children.some((l) => l.position.x === 2); };
+    expect(passer()).toBe(false);
+    autour.push(feu(2));
+    expect(passer()).toBe(true);
+  });
+
   it('la lampe qui porte ombre prend le plus vif des feux, et dit de la refaire quand elle s’installe', () => {
     const scene = new Scene(), feux = allumerLesFeux(scene, [feu(0), { ...feu(3), energie: 4 }]);
     const passer = () => feux.actualiser(new Vector3(0, 1.6, 0), new Vector3(0, 0, -1), 0, true, 0);

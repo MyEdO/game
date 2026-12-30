@@ -8,7 +8,7 @@ import { cotesDe, type Paroi, passagesDuPlan, type PlanDuBatiment, type Plancher
 import type { TrainDeVie, Usage } from './trainsDeVie';
 
 /** La place (m) d'un décor autour de son ancre, son dos en `y0`, et sa hauteur. */
-export interface Gabarit { x0: number; x1: number; y0: number; y1: number; haut: number }
+export interface Gabarit { x0: number; x1: number; y0: number; y1: number; bas: number; haut: number }
 /** Les gabarits des décors, par type. */
 export type Gabarits = Readonly<Record<string, Gabarit>>;
 /** L'ancre d'un meuble au relevé (m), son cap (degrés, 0 au nord, 90 à l'est) et son niveau, −1 à la cave. */
@@ -29,6 +29,8 @@ const ESSAIS = 40, MEUBLES_PAR_PIECE = 14, SOL_PAR_MEUBLE_M2 = 2.5;
 const SIEGE = { reculM: ENTRE_MEUBLES_M + 0.02, deuxM: 1.3, biaisDeg: 24 };
 /** Le retrait (m) d'un meuble au sol d'une pièce sans murs à elle. */
 const RETRAIT_M = 0.15;
+/** Le sol (m²) au-delà duquel une pièce se meuble aussi en son milieu, de ce qui tient au sol (m) et ne monte pas plus haut que `hautM`. */
+const MILIEU = { aireM2: 40, basM: 0.1, hautM: 1.3, part: 0.6 };
 
 export const milieuDe = (contour: readonly Point[]): Point => ({ x: contour.reduce((s, p) => s + p.x, 0) / contour.length, y: contour.reduce((s, p) => s + p.y, 0) / contour.length });
 const pres = (p: Point, contour: readonly Point[], m: number) => dansLeContour(p, contour) || cotesDe(contour).some(({ a, b }) => carreDeLaDistanceAuSegment(p, a, b) < m ** 2);
@@ -46,6 +48,8 @@ export function poseContreLeMur({ y0 }: Gabarit, p: { x: number; z: number }, ni
   const lacet = Math.atan2(sens * n.x, -sens * n.z) * 180 / Math.PI;
   return { x: auMillieme(p.x + n.x * recul), z: auMillieme(p.z + n.z * recul), lacet: Math.round((lacet + 360) % 360 * 100) / 100, niveau };
 }
+/** Le cap (degrés, de 0 à 360) d'un mur. */
+const capDuMur = ({ a, b }: Pick<Paroi, 'a' | 'b'>) => (Math.atan2(b.x - a.x, a.y - b.y) * 180 / Math.PI + 360) % 360;
 /** Le rectangle au sol d'un décor de gabarit `gabarit` posé en `pose`. */
 export function contourDuGabarit({ x0, x1, y0, y1 }: Gabarit, { x, z, lacet }: PoseDeMeuble): Point[] {
   const angle = lacet * Math.PI / 180, nx = Math.sin(angle), nz = -Math.cos(angle);
@@ -87,11 +91,11 @@ export function meublerLaPiece(plan: PlanDuBatiment, c: PlancherDuPlan, contour:
       && !encombres.some((t) => seGenent(t, q, ENTRE_MEUBLES_M)) && !pris.some((t) => seGenent(t, q, ENTRE_MEUBLES_M)) && !seuils.some((p) => pres(p, q, DEVANT_UN_PASSAGE_M))
       && !jours.some((v) => boucheLaVitre(v, { contour: q, bas: sol, haut: sol + g.haut })) ? q : undefined;
   };
-  const poseAuHasard = (g: Gabarit, auSol?: true): PoseDeMeuble | undefined => {
+  const poseAuHasard = (g: Gabarit, auSol?: boolean, dEquerre?: boolean): PoseDeMeuble | undefined => {
     if (auSol || !murs.length) {
       const p = { x: x0 + alea() * (x1 - x0), y: y0 + alea() * (y1 - y0) };
       return pres(p, contour, 0) && !cotesDe(contour).some(({ a, b: z }) => carreDeLaDistanceAuSegment(p, a, z) < RETRAIT_M ** 2)
-        ? { x: auMillieme(p.x), z: auMillieme(p.y), lacet: Math.round(alea() * 72) * 5 % 360, niveau: c.niveau } : undefined;
+        ? { x: auMillieme(p.x), z: auMillieme(p.y), lacet: dEquerre && murs.length ? Math.round((capDuMur(murs[0]) + 90 * Math.floor(4 * alea())) % 360 * 100) / 100 : Math.round(alea() * 72) * 5 % 360, niveau: c.niveau } : undefined;
     }
     const mur = murs[Math.floor(alea() * murs.length)], t = alea(), m = milieuDe(contour);
     const p = { x: mur.a.x + (mur.b.x - mur.a.x) * t, y: mur.a.y + (mur.b.y - mur.a.y) * t }, l = Math.hypot(m.x - p.x, m.y - p.y) || 1;
@@ -109,11 +113,14 @@ export function meublerLaPiece(plan: PlanDuBatiment, c: PlancherDuPlan, contour:
       return pose;
     }
   };
-  function* auHasard(g: Gabarit, auSol?: true) { for (let n = 0; n < ESSAIS; n++) yield poseAuHasard(g, auSol); }
-  for (let i = 0; i < Math.max(2 * liste.length, auPlus) && siens.length < auPlus && couvert < plein; i++) {
-    const { choix, auSol, autour } = liste[i % liste.length], prop = choix[Math.floor(alea() * choix.length)], g = gabarits[prop];
+  function* auHasard(g: Gabarit, auSol?: boolean, dEquerre?: boolean) { for (let n = 0; n < ESSAIS; n++) yield poseAuHasard(g, auSol, dEquerre); }
+  for (let i = 0; i < 2 * Math.max(liste.length, auPlus) && siens.length < auPlus && couvert < plein; i++) {
+    const { choix: souhaits, auSol, autour, une } = liste[i % liste.length], choix = souhaits.filter((id) => gabarits[id]);
+    if (!choix.length || (une && i >= liste.length)) continue;
+    const prop = choix[Math.floor(alea() * choix.length)], g = gabarits[prop];
     if (sol + g.haut > plafond - SOUS_LE_TOIT_M && !c.comble) continue;
-    if (!autour) { const pose = poser(prop, g, auHasard(g, auSol)); dernier = pose && { g, pose }; continue; }
+    const auMilieu = !auSol && i >= liste.length && aire > MILIEU.aireM2 && g.bas < MILIEU.basM && g.haut < MILIEU.hautM && alea() < MILIEU.part;
+    if (!autour) { const pose = poser(prop, g, auHasard(g, auSol || auMilieu, auMilieu)); dernier = pose && { g, pose }; continue; }
     if (!dernier) continue;
     const libres = placesAutour(dernier.g, dernier.pose, g).map((pose) => ({ pose, rang: alea(), biais: (alea() - 0.5) * SIEGE.biaisDeg })).sort((p, q) => p.rang - q.rang);
     for (const { pose, biais } of libres.slice(0, autour)) poser(prop, g, [{ ...pose, x: auMillieme(pose.x), z: auMillieme(pose.z), lacet: Math.round((pose.lacet + biais + 720) % 360 * 100) / 100 }]);

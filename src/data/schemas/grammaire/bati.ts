@@ -34,6 +34,7 @@ import {
 import { structureDuDomaine } from './interne/domaine';
 import { aireOrientee, contourSeCroise, normalesDeCoupe } from '../../../geometry/contour';
 import { planDuPan, tDuPlan } from '../../../geometry/planDePan';
+import { ESCALIER_D_ESTACADE } from '../../../lib/escalierDEstacade';
 
 const DU_MODELE = { raison: 'le modèle de bâtiment et son exemplaire, que seul `modeles-de-batiment.json` compose', ticket: 7142 } as const;
 const DU_TYPE = { raison: 'les plages où la graine d’une emprise tire ses étages et sa pente, que seul `buildings.json` compose', ticket: 7142 } as const;
@@ -200,8 +201,6 @@ const libellesDuPonton = {
   largeurM: { label: 'largeur de la passerelle en mètres', neuve: 2.4 },
 };
 const pontonSchema = nommerChamps(z.strictObject(champsDuPonton), libellesDuPonton);
-/** Ce que court (m) l'escalier d'une estacade pour un mètre de haut. */
-export const ESCALIER_D_ESTACADE = 1.3;
 /** La barque d'un ponton, qui va de son bout libre à celui du ponton `vers`. */
 const traverseeSchema = nommerChamps(z.strictObject({ vers: z.string().min(1), vehicule: ref('vehicle') }), {
   vers: { label: 'identifiant du ponton où elle mène', texte: { regime: 'technique' } },

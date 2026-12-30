@@ -21,7 +21,7 @@ export const demonter = (im: Immersion) => {
   im.survol?.pilote.demonter();
   im.averses?.demonter();
   im.feux?.demonter();
-  im.flammes?.demonter();
+  for (const flammes of im.flammes) flammes.demonter();
   im.ciel?.demonter();
   im.flotte?.traverse((o) => {
     if (!(o instanceof InstancedMesh)) return;
@@ -83,12 +83,12 @@ export const reglerLImage = (im: Immersion) => {
   else {
     im.ciel = eclairer(im.scene, im.rendu, im.milieu.atmosphere, im.panorama, im.origine, im.eau, soleilA);
     im.averses = precipitations(im.scene, im.rendu, im.ensemble, im.milieu.atmosphere);
-    const feuDe = (source: SourceDeLumiere) => {
+    const brulent = im.foyers.filter(({ genre }) => genre !== 'vapeur'), feuDe = (source: SourceDeLumiere) => {
       const { x, y, hM, couleur, energie, rayonCases } = source;
       const sol = paresseux({ cote: () => im.espace.solSous({ x, y }, hM) ?? 0 });
-      return selonSesFlammes({ place: im.placeDuFeu(source), couleur, energie, porteeM: rayonCases * im.mpc, abrite: im.abriDe(source, hM) !== 'ciel', solM: () => sol.cote }, im.foyers.filter(({ genre }) => genre !== 'vapeur'));
+      return selonSesFlammes({ place: im.placeDuFeu(source), couleur, energie, porteeM: rayonCases * im.mpc, abrite: im.abriDe(source, hM) !== 'ciel', solM: () => sol.cote }, brulent);
     };
-    im.feux = allumerLesFeux(im.scene, [...im.feuxDesRues, ...im.sourcesPosees].map(feuDe));
+    im.feux = allumerLesFeux(im.scene, [...im.feuxDesRues, ...im.sourcesPosees].map(feuDe), im.mobilier?.feux);
     for (const m of im.refletantes) m.envMap = im.ciel.reflets;
   }
 };
@@ -111,8 +111,8 @@ export const image = (im: Immersion, maintenant: number) => {
     im.battants?.indiquer(im.etages?.auRez());
     im.navettes?.indiquer(im.etages?.auRez());
   }
-  if (!im.aDessiner && !mouvement && !rotation && !im.fumer && !im.flammes && !im.survol && !im.reglages.climat && !(im.averses && im.instantFixe.fx.temps?.precip)) return;
+  if (!im.aDessiner && !mouvement && !rotation && !im.fumer && !im.flammes.length && !im.survol && !im.reglages.climat && !(im.averses && im.instantFixe.fx.temps?.precip)) return;
   im.fumer?.(im.temps, im.camera.position.x, im.camera.position.z, im.milieu.atmosphere.night.value);
-  im.flammes?.animer(im.temps, im.milieu.atmosphere.night.value, im.rendu.getDrawingBufferSize(im.tampon).y);
+  for (const flammes of im.flammes) flammes.animer(im.temps, im.milieu.atmosphere.night.value, im.rendu.getDrawingBufferSize(im.tampon).y);
   dessiner(im);
 };

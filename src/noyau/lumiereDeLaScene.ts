@@ -103,6 +103,12 @@ function sourceDeLaScene(scene: Scene, s: LightSource, cat: Catalogue = catalogu
 export const sourcesPoseesDeLaScene = (scene: Scene, cat: Catalogue = catalogueDuProcessus()): SourceDeLumiere[] =>
   mapLights(scene, cat).map((s) => sourceDeLaScene(scene, s, cat));
 
+/** La source du décor `prop`, à son pied, une case faisant un mètre ; absente d'un décor qui n'éclaire pas. */
+export function sourceDuDecor(prop: string, cat: Catalogue = catalogueDuProcessus()): SourceDeLumiere | undefined {
+  const lumiere = entreeDe('props', prop, cat)?.light;
+  return lumiere && sourceDuTon(tonDeLumiere(lumiere.tone ?? TON_PAR_DEFAUT, cat), { cle: `posee/${prop}`, x: 0, y: 0, z: 0, hM: 0 }, lumiere.radiusM);
+}
+
 /** La portée (m) d'un feu du bâti, celle du décor de même feu : `lampadaire`, `brasero`, `chandelier`. */
 const PORTEE_DU_FEU_M: Readonly<Record<FeuDuBati['ton'], number>> = { lanterne: 20, flamme: 8, chandelle: 10 };
 

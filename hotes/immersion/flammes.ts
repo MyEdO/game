@@ -133,8 +133,8 @@ const COUVRE = 0.9;
 /** Ce que la nuit donne au halo d'un foyer abrité, à toute heure. */
 const PENOMBRE = 0.55;
 
-/** Dessine dans `scene` les flammes des `foyers`. */
-export function brulerLesFoyers(scene: Scene, foyers: readonly FoyerPose[]) {
+/** Les points des flammes, des halos et des volutes des `foyers`. */
+function pointsDesFoyers(foyers: readonly FoyerPose[]) {
   const places: number[] = [], formes: number[] = [], teintes: number[] = [];
   for (const { place, largeurM, genre, abrite, couleur } of foyers) {
     const taille = genre === 'feu' ? Math.min(2.1, Math.max(0.35, largeurM / BRASERO_M)) : 1, penombre = abrite ? PENOMBRE : genre === 'lampe' ? A_LA_NUIT : 0;
@@ -161,6 +161,11 @@ export function brulerLesFoyers(scene: Scene, foyers: readonly FoyerPose[]) {
   geometrie.setAttribute('position', new Float32BufferAttribute(places, 3));
   geometrie.setAttribute('forme', new Float32BufferAttribute(formes, 4));
   geometrie.setAttribute('teinte', new Float32BufferAttribute(teintes, 4));
+  return geometrie;
+}
+
+/** Dessine dans `scene` les flammes des `foyers`. */
+export function brulerLesFoyers(scene: Scene, foyers: readonly FoyerPose[]) {
   const uniforms = { t: { value: 0 }, night: { value: 0 }, hauteur: { value: 1 }, couvre: { value: COUVRE } };
   const matiere = new ShaderMaterial({
     transparent: true, depthWrite: false, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, uniforms,
@@ -240,14 +245,27 @@ export function brulerLesFoyers(scene: Scene, foyers: readonly FoyerPose[]) {
         gl_FragColor=vec4(flamme*pow(bord,2.85),pow(bord,1.7)*langue*couvre);
       }`,
   });
-  const points = new Points(geometrie, matiere);
+  const points = new Points(pointsDesFoyers(foyers), matiere), cire = new CylinderGeometry(CHANDELLE.rayonM, CHANDELLE.rayonM, 1, 8), cireTeinte = new MeshLambertMaterial({ color: CHANDELLE.cire });
   points.frustumCulled = false;
   points.renderOrder = 1;
   scene.add(points);
-  const cierges = foyers.filter((f) => f.cireM !== undefined && f.cireM > 0), cire = new CylinderGeometry(CHANDELLE.rayonM, CHANDELLE.rayonM, 1, 8), chandelles = new InstancedMesh(cire, new MeshLambertMaterial({ color: CHANDELLE.cire }), cierges.length);
-  cierges.forEach(({ place, cireM }, i) => chandelles.setMatrixAt(i, new Matrix4().makeScale(1, cireM!, 1).setPosition(place.x, place.y - SOUS_LA_FLAMME_M - cireM! / 2, place.z)));
-  if (cierges.length) scene.add(chandelles);
+  let chandelles: InstancedMesh | undefined;
+  const planter = (portees: readonly FoyerPose[]) => {
+    chandelles?.removeFromParent();
+    chandelles?.dispose();
+    const cierges = portees.filter((f) => f.cireM !== undefined && f.cireM > 0);
+    chandelles = cierges.length ? new InstancedMesh(cire, cireTeinte, cierges.length) : undefined;
+    cierges.forEach(({ place, cireM }, i) => chandelles!.setMatrixAt(i, new Matrix4().makeScale(1, cireM!, 1).setPosition(place.x, place.y - SOUS_LA_FLAMME_M - cireM! / 2, place.z)));
+    if (chandelles) scene.add(chandelles);
+  };
+  planter(foyers);
   return {
+    /** Les foyers allumés deviennent `neufs`. */
+    tenir(neufs: readonly FoyerPose[]) {
+      points.geometry.dispose();
+      points.geometry = pointsDesFoyers(neufs);
+      planter(neufs);
+    },
     /** Les flammes à l'instant `t` (s), la nuit tombée de 0 à 1, sur un écran haut de `hauteur` pixels. */
     animer(t: number, nuit: number, hauteur: number) {
       uniforms.t.value = t;
@@ -255,12 +273,10 @@ export function brulerLesFoyers(scene: Scene, foyers: readonly FoyerPose[]) {
       uniforms.hauteur.value = hauteur;
     },
     demonter() {
-      scene.remove(points, chandelles);
-      chandelles.dispose();
-      chandelles.material.dispose();
-      cire.dispose();
-      geometrie.dispose();
-      matiere.dispose();
+      points.removeFromParent();
+      planter([]);
+      for (const chose of [cire, cireTeinte, points.geometry, matiere]) chose.dispose();
     },
   };
 }
+export type Flammes = ReturnType<typeof brulerLesFoyers>;

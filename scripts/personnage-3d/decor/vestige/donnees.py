@@ -26,7 +26,7 @@ MATERIAUX = {
     "pilier-glyphe": PIERRE,
     "serpent-de-pierre": {**PIERRE, "ombre": ("accent", "ombre"), "or": ("metal2", "or-fin"), "plume": ("corps", "ecaille")},
     "pierre-runique": {**PIERRE, "rune": ("accent", "rune-chaos")},
-    "tour-en-ruine": {**PIERRE, "ombre": ("accent", "ombre")},
+    "tour-en-ruine": PIERRE,
 }
 
 BUDGET_TRIANGLES = {"stele-glyphee": 3400, "pilier-glyphe": 4000, "serpent-de-pierre": 2400, "pierre-runique": 1800, "tour-en-ruine": 10500}

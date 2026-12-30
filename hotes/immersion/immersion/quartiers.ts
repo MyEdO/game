@@ -6,8 +6,9 @@ import { pied } from './marche';
 import type { Lieu } from './lieu';
 import { lecteurDeDessins } from '../dessins';
 import { dessinerAutour } from '../autourDeLOeil';
+import { brulerLesFoyers } from '../flammes';
 import { meublerAutour } from '../mobilierAutour';
-import { maillagesDuDecor } from './poses';
+import { meubleACharger } from './poses';
 import type { Servis } from './contrat';
 import { boiteDe } from '../../../src/geometry/indexDeBoites';
 
@@ -54,10 +55,11 @@ export function meublerLesMaisons(im: Immersion, servis: Servis) {
   const delabrees = new Set((im.scene3d.emprises ?? []).filter(({ batisseur: b }) => b?.type === 'maisonMarchande' && b.delabrement === 'forte').map((e) => e.id));
   const mobilier = im.mobilier = meublerAutour(im.maisonsDOffice, im.monde, {
     origine: im.origine, altitudeDe: (emprise) => im.altitude?.deLEmprise(emprise) ?? 0, pauvre: (emprise) => delabrees.has(emprise),
-    charger: (prop, vieilli) => maillagesDuDecor(prop, vieilli, im.cat, im.saison, servis, im.lire, im.milieu.atmosphere),
-    changer() { im.aDessiner = true; },
+    charger: (prop, vieilli) => meubleACharger(prop, vieilli, im.cat, im.saison, servis, im.lire, im.milieu.atmosphere),
+    bruler: (foyers) => brulerLesFoyers(im.scene, foyers), changer() { im.aDessiner = true; },
   });
   im.portees.add(mobilier.suivre);
+  im.flammes.push(mobilier.flammes);
 }
 export function accorderLesPortes(im: Immersion, { flags }: EtatDesPortes) {
   if (im.demonte || flags === im.jouee.flags) return;

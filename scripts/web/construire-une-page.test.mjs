@@ -243,7 +243,7 @@ test('un habitant dont l’index ne porte pas `redistribution: true` fait échou
 test('le fil de fond du bâti se charge sans aucune donnée de règles : chaque fil la garderait en mémoire (#7374)', () => {
   const modules = [...clotureDImports(['hotes/immersion/filDuBati.ts'], { racine: fileURLToPath(new URL('../..', import.meta.url)), typesEffaces: true })]
   assert.ok(modules.includes('src/noyau/monde/bati/maison.ts'))
-  assert.deepEqual(modules.filter((m) => m.endsWith('.json') || m === 'src/data/catalogueDuProcessus.ts' || m === 'src/data/index.ts'), [])
+  assert.deepEqual(modules.filter((m) => (m.startsWith('src/data/') && m.endsWith('.json')) || m === 'src/data/catalogueDuProcessus.ts' || m === 'src/data/index.ts'), [])
 })
 
 test('le fil des dessins servis ne charge du noyau que leur lecture (#7374)', () => {

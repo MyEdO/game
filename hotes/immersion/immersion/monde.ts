@@ -119,7 +119,7 @@ export async function monterLeMonde(lieu: Lieu, { lots, cheminees, feux: feuxDuB
     ...decors.flatMap((g) => vapeursPosees(g.racine, g.poses, g.abrite === true)),
     ...feuxDesRues.map((s): FoyerPose => ({ place: placeDuFeu(s), couleur: s.couleur, abrite: abriDe(s, s.hM) !== 'ciel', ...(s.visuel === 'feu' ? { genre: 'feu', largeurM: 0.5 } : s.visuel === 'flammeche' ? { genre: 'flammeche', largeurM: 0.04 } : { genre: 'lampe', largeurM: 0.3 }) })),
   ];
-  const flammes = foyers.length ? brulerLesFoyers(scene, foyers) : undefined;
+  const flammes = foyers.length ? [brulerLesFoyers(scene, foyers)] : [];
   return { scene, camera, porteur, ensemble, monde, tranche, barques, pre, volume, refletantes, portees, dessinerLesLots: poserDesLots, ascenseurs, fumer, feuxDesRues, placeDuFeu, foyers, flammes };
 }
 export type MondeMonte = Awaited<ReturnType<typeof monterLeMonde>>;

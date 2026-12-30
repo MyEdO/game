@@ -12,6 +12,7 @@ import {
   type currentSeason,
   dansLeContour,
   entreeDe,
+  sourceDuDecor,
 } from '../../../src/noyau/index';
 import { boiteDe } from '../../../src/geometry/indexDeBoites';
 import type { Servis, SurfaceDeKit, Ville } from './contrat';
@@ -23,7 +24,7 @@ import { noeudsCachesSelon, paletteSelon } from '../../../src/lib/variantesDeMod
 import { geometrieAuFil } from '../filDuDecor';
 import { noeudDeLaPiece, poseDeLaPiece, uvDeLaPiece } from '../aretes';
 import { estTournant } from '../rouages';
-import { VAPEUR, eclairerLaMatiere } from '../flammes';
+import { VAPEUR, eclairerLaMatiere, foyersDuModele, foyersPoses, vapeursPosees } from '../flammes';
 import { ENERGIE_EN_THREE } from '../atmosphere';
 import type { Abri } from '../lumiere';
 import type { Atmosphere } from '../atmosphere';
@@ -172,16 +173,18 @@ export async function instancier(monde: Group, groupes: GroupeDePoses[], fichier
 }
 
 /** Les maillages du décor `prop` abrité, vieillis ou non, et leurs dessins, à poser ailleurs un par un. */
-export async function maillagesDuDecor(prop: string, vieilli: boolean, cat: JeuDuNoyau['catalogue'], saison: ReturnType<typeof currentSeason>, servis: Servis, lire: ReturnType<typeof texturesServies>, atmosphere: Atmosphere) {
-  const { decors } = await decorsPoses([{ cle: prop, prop, ancre: { x: 0, y: 0 }, case: { x: 0, y: 0, z: 0 }, piedM: 0, cap: 'N' }], cat, saison, 1, servis, () => 'toit', [], () => vieilli);
+export async function meubleACharger(prop: string, vieilli: boolean, cat: JeuDuNoyau['catalogue'], saison: ReturnType<typeof currentSeason>, servis: Servis, lire: ReturnType<typeof texturesServies>, atmosphere: Atmosphere) {
+  const source = sourceDuDecor(prop, cat);
+  const { decors } = await decorsPoses([{ cle: prop, prop, entId: prop, ...(source && { luminaire: true }), ancre: { x: 0, y: 0 }, case: { x: 0, y: 0, z: 0 }, piedM: 0, cap: 'N' }], cat, saison, 1, servis, () => 'toit', source ? [source] : [], () => vieilli);
+  const foyers = decors.flatMap(({ racine, couleurDuFeu }) => [...couleurDuFeu ? foyersPoses(foyersDuModele(racine), [new Matrix4()], true, couleurDuFeu) : [], ...vapeursPosees(racine, [new Matrix4()], true)]);
   const { instances } = await instancier(new Group(), decors.map((d) => ({ ...d, poses: [new Matrix4()] })), servis.fichiers, lire);
-  return Promise.all(instances.map(async ({ maillage }) => {
+  return { foyers, source, maillages: await Promise.all(instances.map(async ({ maillage }) => {
     const place = new Matrix4();
     maillage.getMatrixAt(0, place);
     maillage.castShadow = maillage.receiveShadow = true;
     maillage.removeFromParent();
     return { place, dessins: await dessinsDuDecor(maillage, atmosphere, true) };
-  }));
+  })) };
 }
 
 /** La rugosité sous laquelle une matière est un miroir. */

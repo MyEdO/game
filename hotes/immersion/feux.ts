@@ -42,8 +42,9 @@ export function feuxUtiles(feux: readonly Feu[], depuis: Vector3, solM: number, 
   }).sort((a, b) => a.ecart - b.ecart).slice(0, combien).map(({ feu, part }) => ({ feu, part }));
 }
 
-export function allumerLesFeux(scene: Scene, feux: readonly Feu[]) {
-  const lampes = Array.from({ length: Math.min(LAMPES, feux.length) }, () => ({ lampe: new PointLight(0xffffff, 0, PORTEE_M, DECLIN), feu: undefined as Feu | undefined }));
+/** `autour` rend les feux qui vont et viennent avec l'œil, chacun le même d'une lecture à l'autre. */
+export function allumerLesFeux(scene: Scene, feux: readonly Feu[], autour?: () => readonly Feu[]) {
+  const lampes = Array.from({ length: autour ? LAMPES : Math.min(LAMPES, feux.length) }, () => ({ lampe: new PointLight(0xffffff, 0, PORTEE_M, DECLIN), feu: undefined as Feu | undefined }));
   for (const { lampe } of lampes) scene.add(lampe);
   // La première lampe porte ombre : elle prend le plus vif des feux qui attendent.
   if (lampes.length) {
@@ -60,7 +61,7 @@ export function allumerLesFeux(scene: Scene, feux: readonly Feu[]) {
     actualiser(oeil: Vector3, regard: Vector3, solM: number, abrite: boolean, nuit: number) {
       const instant = performance.now(), pas = Math.min(1, PAR_SECONDE * (instant - avant) / 1000);
       avant = instant;
-      const utiles = feuxUtiles(feux, regard.clone().setY(0).multiplyScalar(AVANCE_M).add(oeil), solM, abrite, nuit), attendent = utiles.filter(({ feu }) => !lampes.some((l) => l.feu === feu));
+      const utiles = feuxUtiles(autour ? [...feux, ...autour()] : feux, regard.clone().setY(0).multiplyScalar(AVANCE_M).add(oeil), solM, abrite, nuit), attendent = utiles.filter(({ feu }) => !lampes.some((l) => l.feu === feu));
       let ombre = false;
       for (const l of lampes) {
         const utile = utiles.find(({ feu }) => feu === l.feu), cible = utile ? ECLAT * utile.feu.energie * utile.part * Math.min(1, utile.feu.porteeM / PLEIN_ECLAT_M) : 0;

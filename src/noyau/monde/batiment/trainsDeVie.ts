@@ -3,8 +3,8 @@ import type { GenreDeMaison, MetierDeMaison } from '../../../data/schemas/gramma
 import { METIERS } from './metiers';
 
 export type Usage = 'rez' | 'etage' | 'comble';
-/** Un besoin d'une pièce : le décor s'y tire parmi `choix`, contre un mur, n'importe où et de tout cap (`auSol`), ou `autour` fois au bord du dernier meuble posé, tourné vers lui. */
-export interface Besoin { choix: readonly string[]; auSol?: true; autour?: number }
+/** Un besoin d'une pièce : le décor s'y tire parmi `choix`, contre un mur, n'importe où et de tout cap (`auSol`), ou `autour` fois au bord du dernier meuble posé, tourné vers lui ; `une` fois par pièce, si grande soit-elle. */
+export interface Besoin { choix: readonly string[]; auSol?: true; autour?: number; une?: true }
 export interface TrainDeVie { label: string; part: number; besoins: Record<Usage, readonly Besoin[]> }
 
 /** Les étages et le comble d'une maison naine, au-dessus d'un logis comme d'un atelier. */
@@ -20,7 +20,7 @@ export const TRAINS_DE_VIE = {
   misere: {
     label: 'Misère', part: 0.34, besoins: {
       rez: [
-        { choix: ['grabat', 'couchettes-de-paille'] }, { choix: ['table-de-rebut', 'caisse-eventree'] }, { choix: ['escabeau-de-rebut'], autour: 2 }, { choix: ['ballots-de-hardes', 'pile-de-sacs'] }, { choix: ['chandelle-au-clou', 'racines-pendues'] },
+        { choix: ['grabat', 'couchettes-de-paille'] }, { choix: ['table-de-rebut', 'caisse-eventree'], une: true }, { choix: ['escabeau-de-rebut'], autour: 2, une: true }, { choix: ['ballots-de-hardes', 'pile-de-sacs'] }, { choix: ['chandelle-au-clou', 'racines-pendues'] },
         { choix: ['tonneau-creve', 'baquets-de-ruelle'] }, { choix: ['tas-de-bois', 'caisse-a-claire-voie'] }, { choix: ['detritus', 'natte-rapiecee'], auSol: true },
       ],
       etage: [
@@ -33,7 +33,7 @@ export const TRAINS_DE_VIE = {
   modeste: {
     label: 'Modeste', part: 0.32, besoins: {
       rez: [
-        { choix: ['table', 'table-a-treteaux'], auSol: true }, { choix: ['tabouret', 'tabouret-a-trois-pieds'], autour: 3 }, { choix: ['chandelle-au-clou'] }, { choix: ['etagere', 'etagere-de-planches'] }, { choix: ['banc'] },
+        { choix: ['table', 'table-a-treteaux'], auSol: true, une: true }, { choix: ['tabouret', 'tabouret-a-trois-pieds'], autour: 3, une: true }, { choix: ['chandelle-au-clou'] }, { choix: ['etagere', 'etagere-de-planches'] }, { choix: ['banc'] },
         { choix: ['bouquets-au-clou', 'jambons-pendus', 'racines-pendues'] }, { choix: ['tonneau', 'caisse'] }, { choix: ['tas-de-bois', 'sacs-de-grain'] }, { choix: ['seaux-et-balai'] }, { choix: ['coffre'] },
       ],
       etage: [
@@ -46,7 +46,7 @@ export const TRAINS_DE_VIE = {
   aise: {
     label: 'Aisance', part: 0.28, besoins: {
       rez: [
-        { choix: ['table-dressee', 'table-a-balustres'], auSol: true }, { choix: ['chaise-a-haut-dossier'], autour: 4 }, { choix: ['applique-murale'] }, { choix: ['vaisselier', 'buffet-a-la-carafe'] },
+        { choix: ['table-dressee', 'table-a-balustres'], auSol: true, une: true }, { choix: ['chaise-a-haut-dossier'], autour: 4, une: true }, { choix: ['applique-murale'] }, { choix: ['vaisselier', 'buffet-a-la-carafe'] },
         { choix: ['portrait-au-mur', 'paysage-au-mur', 'nature-morte-au-mur'] }, { choix: ['banc-a-dossier'] }, { choix: ['coffre-sculpte', 'coffre-peint'] }, { choix: ['tapis-raye'], auSol: true },
       ],
       etage: [
@@ -59,7 +59,7 @@ export const TRAINS_DE_VIE = {
   nain: {
     label: 'Logis nain', part: 0.36, besoins: {
       rez: [
-        { choix: ['table-naine'], auSol: true }, { choix: ['tabouret-nain'], autour: 4 }, { choix: ['niche-de-l-aieul', 'chandelle-au-clou'] }, { choix: ['vaisselier-nain'] }, { choix: ['tonnelets-des-trois-bieres'] },
+        { choix: ['table-naine'], auSol: true, une: true }, { choix: ['tabouret-nain'], autour: 4, une: true }, { choix: ['niche-de-l-aieul', 'chandelle-au-clou'] }, { choix: ['vaisselier-nain'] }, { choix: ['tonnelets-des-trois-bieres'] },
         { choix: ['autel-des-ancetres', 'ratelier-a-haches', 'armoire-naine'] }, { choix: ['jambons-pendus', 'trophee-de-piques'] }, { choix: ['coffre-nain'] }, { choix: ['tapis-nain'], auSol: true }, { choix: ['tonneau', 'tas-de-bois'] },
       ],
       ...LOGIS_NAIN,
