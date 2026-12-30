@@ -12,8 +12,7 @@
  *    RAW à la VALIDATION de chaque étape — un poste réussi/raté (ops/Exténué/issue de portée Étape), puis
  *    l'agrégation (fourrage cumulé, camp, cartes, Rencontre), puis la fin d'Étape (`travelFlow`) qui INSÈRE les jets
  *    d'Exposition sur TOUS les postes tenus, ceux de l'Activité supplémentaire compris (op du groupe
- *    `activiteDeVoyageSupplementaire` : un choix par héros, puis sa bande et son bilan).
- *    EDOC 08 l.90, l.131, l.133, l.195
+ *    `activiteDeVoyageSupplementaire` : un choix par héros, puis sa bande et son bilan). EDOC 08 l.90, l.131, l.133, l.195
  */
 import { maxBy } from '../engine/pick';
 import {
