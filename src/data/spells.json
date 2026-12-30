@@ -2921,6 +2921,7 @@
     },
     "famille": "mineure",
     "missile": true,
+    "damage": 0,
     "bypass": "all",
     "variants": [
       {
@@ -3646,6 +3647,7 @@
     },
     "famille": "mineure",
     "missile": true,
+    "damage": 0,
     "variants": [
       {
         "when": {
@@ -6784,6 +6786,7 @@
     },
     "famille": "arcane",
     "missile": true,
+    "damage": 3,
     "variants": [
       {
         "when": {
@@ -6807,8 +6810,7 @@
           "book": "core-rulebook-5e",
           "page": 243,
           "note": "CRB 070 l.425"
-        },
-        "damage": 3
+        }
       }
     ]
   },
@@ -12331,24 +12333,15 @@
             "on": "target",
             "ops": [
               {
-                "op": "grantWeapon",
-                "label": "Épée ardente de Rhuin",
-                "damage": 6,
-                "subType": {
-                  "id": "base"
-                },
-                "reach": "Moyenne",
-                "hands": 1,
-                "qualities": [
+                "op": "augmentWeapon",
+                "requiresWeapon": [
+                  "epee"
+                ],
+                "addQualities": [
                   "magique",
                   "percutante"
                 ],
-                "objet": {
-                  "id": "arme-simple"
-                },
-                "teinte": {
-                  "id": "ardente-de-rhuin"
-                },
+                "damage": 6,
                 "onHitEffects": [
                   {
                     "trigger": "onHit",
@@ -12472,94 +12465,6 @@
           "book": "core-rulebook-5e",
           "page": 248,
           "note": "CRB 071 l.189"
-        },
-        "effects": {
-          "kind": "sequence",
-          "etapes": [
-            {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "target",
-                "ops": [
-                  {
-                    "op": "augmentWeapon",
-                    "requiresWeapon": [
-                      "epee"
-                    ],
-                    "addQualities": [
-                      "magique",
-                      "percutante"
-                    ],
-                    "damage": 6,
-                    "onHitEffects": [
-                      {
-                        "trigger": "onHit",
-                        "on": "victime",
-                        "flow": {
-                          "kind": "effet",
-                          "effet": {
-                            "type": "ops",
-                            "on": "target",
-                            "ops": [
-                              {
-                                "op": "condition",
-                                "id": {
-                                  "id": "en-flammes"
-                                }
-                              }
-                            ]
-                          }
-                        }
-                      },
-                      {
-                        "trigger": "onAttackResolved",
-                        "on": "soi",
-                        "flow": {
-                          "kind": "si",
-                          "condition": {
-                            "kind": "all",
-                            "of": [
-                              {
-                                "kind": "maladresse"
-                              },
-                              {
-                                "kind": "not",
-                                "of": {
-                                  "kind": "has",
-                                  "who": "target",
-                                  "what": "talent",
-                                  "ref": {
-                                    "id": "magie-des-arcanes",
-                                    "spec": "feu"
-                                  }
-                                }
-                              }
-                            ]
-                          },
-                          "alors": {
-                            "kind": "effet",
-                            "effet": {
-                              "type": "ops",
-                              "on": "target",
-                              "ops": [
-                                {
-                                  "op": "condition",
-                                  "id": {
-                                    "id": "en-flammes"
-                                  }
-                                }
-                              ]
-                            }
-                          }
-                        }
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
         }
       }
     ]
@@ -47351,7 +47256,7 @@
     },
     "famille": "arcane",
     "plusieursExemplaires": true,
-    "maison": "Un phénomène naturel est ici tout ce qui blesse la surface sans être une attaque, un Sort ni une magie. Valeur maison révisable (#6255). S’abriter derrière le Bouclier, c’est se tenir dans sa Zone d’Effet, qui que l’on soit. Lecture révisable (VDM 05 l.269)."
+    "maison": "Un phénomène naturel est ici tout ce qui blesse la surface sans être une attaque, un Sort ni une magie. Valeur maison révisable (#6255). S’abriter derrière le Bouclier, c’est se tenir dans sa Zone d’Effet, qui que l’on soit. Lecture révisable (VDM 05 l.269). Une Exposition réduite sous le premier cran est écartée, sans Test : le livre ne chiffre que la Majeure. Valeur maison révisable (#6722)."
   },
   {
     "id": "boussole-d-argent-de-puchta",

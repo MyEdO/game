@@ -16,6 +16,8 @@ import { type CascadeStep, WORLD_STEP_OWNER } from './pendings/cascade';
 import { applyEffects } from './effets/effets';
 import { imposerLesD100 } from './battleRng.testkit';
 import { applierDe } from './cascade';
+import { shipboardSouls } from './shipCrew';
+import { dailyWaterLitres } from '../engine/seaWeather';
 import { feedFromMeal, noterLeRepas } from '../engine/provisions';
 import { duskMinute, minutesUntilNext, MINUTES_PER_DAY } from '../engine/clock';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -200,9 +202,9 @@ describe('Entretien-survie maritime — #272 résiduel (Scorbut/Épuisement : la
     moisSansFraisDuGroupe();
     const equipage: Pick<Combatant, 'regimeDeBord'> = {};
     repasSansFrais(equipage, 29);
-    set({ vessel: { ...get().vessel!, waterLitres: 1000, provisions: lotsDeCale({ [BISCUITS]: 500 }, get().gameTime), porteurDeLEquipage: { regimeDeBord: equipage.regimeDeBord } } });
+    set({ vessel: { ...get().vessel!, waterLitres: 1000, tonneauContamine: { maladie: 'courante-galopante', litres: 130 }, provisions: lotsDeCale({ [BISCUITS]: 500 }, get().gameTime), porteurDeLEquipage: { regimeDeBord: equipage.regimeDeBord } } });
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
-    set({ travelPlan: { ...plan, sea: { ...plan.sea!, daysAtSea: 29, milesToday: 50, weather: { ...plan.sea!.weather, vent: 'calme-plat' }, waterContaminated: { diseaseId: 'courante-galopante' } } } });
+    set({ travelPlan: { ...plan, sea: { ...plan.sea!, daysAtSea: 29, milesToday: 50, weather: { ...plan.sea!.weather, vent: 'calme-plat' } } } });
     continueSeaDayAfterCascade(get, set);
     const rangees = (kind: string) => get().pendingCascade!.participants.find((st) => st.kind === kind)!.participants!.map((r) => [r.id, r.menace]);
     const attendu = [...get().party.filter((h) => !h.dead).map((h) => [h.id, 'maladie']), [WORLD_STEP_OWNER, 'maladie']];
@@ -380,13 +382,14 @@ describe('Épuisement — les impliqués testent à la fin de la Période de tra
     }
   });
 
-  it('sous ordres COMMANDÉS, la bande se résout sans fenêtre et le journal trace le jet de chaque impliqué', () => {
+  it('sous ordres COMMANDÉS, la bande se résout sans fenêtre et le compte rendu du jour montre le jet de chaque impliqué, sans le redire au journal (#4172)', () => {
     const [timonier, mousse, vigie] = equipage(['timonier', 'mousse', 'vigie'], [0, 1]);
     expect(bandeDuJour({ cadence: 'commande' })).toBeUndefined();
     expect(get().pendingCascade).toBeNull();
     expect(get().pendingRest).toBeTruthy();
-    const resistance = (h: Combatant) => get().journal.filter((l) => jetDe({ skill: 'resistance' }, { nom: h.label }).asymmetricMatch(l)).length;
-    expect([timonier, mousse, vigie].map(resistance)).toEqual([1, 1, 0]);
+    const auCompteRendu = (h: Combatant) => get().travelPlan!.log!.slice(-1)[0].entries!.filter((e) => e.id!.startsWith('mer-mer-epuisement') && e.actorId === h.id && e.d).length;
+    expect([timonier, mousse, vigie].map(auCompteRendu)).toEqual([1, 1, 0]);
+    expect(get().journal.filter((l) => jetDe({ skill: 'resistance' }).asymmetricMatch(l))).toEqual([]);
   });
 
   it('avec siège MJ, la bande SURFACE et la journée reprend après résolution', () => {
@@ -571,10 +574,10 @@ describe('Tonneau d\'eau contaminé — #460 (MDG 14 l.209, `vessel.waterLitres`
   beforeEach(freshState);
 
   /** Une journée de mer jour par jour, solo, mer calme : seul le tonneau (et ce que le test pose) met un Test en jeu. */
-  function journeeAuTonneau(waterContaminated?: { diseaseId: string }): void {
-    set({ vessel: { ...get().vessel!, waterLitres: 1000 } });
+  function journeeAuTonneau(maladie?: string): void {
+    set({ vessel: { ...get().vessel!, waterLitres: 1000, ...(maladie ? { tonneauContamine: { maladie, litres: 130 } } : {}) } });
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
-    set({ travelPlan: { ...plan, sea: { ...plan.sea!, daysAtSea: 5, weather: { ...plan.sea!.weather, vent: 'calme-plat' }, ...(waterContaminated ? { waterContaminated } : {}) } } });
+    set({ travelPlan: { ...plan, sea: { ...plan.sea!, daysAtSea: 5, weather: { ...plan.sea!.weather, vent: 'calme-plat' } } } });
     continueSeaDayAfterCascade(get, set);
   }
   const bandeDuTonneau = (kind: GenreDeCascade) => get().pendingCascade!.participants.find((s) => s.kind === kind)!;
@@ -587,7 +590,7 @@ describe('Tonneau d\'eau contaminé — #460 (MDG 14 l.209, `vessel.waterLitres`
     get().jetValider('cascade');
   }
 
-  it('PJ porteur ACTIF de peste noire : SA rangée de contamination, son échec contamine le tonneau dès demain', () => {
+  it('PJ porteur ACTIF de peste noire : SA rangée de contamination, son échec contamine le tonneau en perce', () => {
     const party = [...get().party];
     party[0] = { ...party[0], diseases: [actif('peste-noire')] };
     set({ party });
@@ -596,7 +599,7 @@ describe('Tonneau d\'eau contaminé — #460 (MDG 14 l.209, `vessel.waterLitres`
     expect(bande.participants!.map((r) => r.id)).toEqual([party[0].id]);
     expect(bande.actorId).toBe(party[0].id);
     jouerLaRangee(party[0].id, 99);
-    expect(get().travelPlan!.sea!.waterContaminated).toEqual({ diseaseId: 'peste-noire' });
+    expect(get().vessel!.tonneauContamine).toMatchObject({ maladie: 'peste-noire' });
   });
 
   it('l’équipage collectif porteur ACTIF de vérole urticante fait le Test à 40 ; l’échec contamine le tonneau (MDG 14 l.209 ; #4243)', () => {
@@ -607,14 +610,28 @@ describe('Tonneau d\'eau contaminé — #460 (MDG 14 l.209, `vessel.waterLitres`
     expect(rangee.target, 'valeur maison 40, Intermédiaire (+0)').toBe(40);
     expect(rangee.interactive, 'jour par jour : le siège qui tient le monde la joue').toBe(true);
     jouerLaRangee(WORLD_STEP_OWNER, 41);
-    expect(get().travelPlan!.sea!.waterContaminated).toEqual({ diseaseId: 'verole-urticante' });
+    expect(get().vessel!.tonneauContamine).toMatchObject({ maladie: 'verole-urticante' });
+  });
+
+  it('le tonneau contaminé le reste jusqu’à ce qu’il soit vide : quiconque y boit entre-temps s’y expose (MDG 14 l.209, l.242)', () => {
+    const { total } = shipboardSouls(get());
+    const parJour = total * dailyWaterLitres(planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!.sea!.weather.temperature, get().catalogue);
+    const jour = (litres: number) => {
+      set({ pendingCascade: null, vessel: { ...get().vessel!, waterLitres: 1000, tonneauContamine: { maladie: 'courante-galopante', litres } } });
+      const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
+      set({ travelPlan: { ...plan, sea: { ...plan.sea!, daysAtSea: 5, weather: { ...plan.sea!.weather, vent: 'calme-plat' } } } });
+      continueSeaDayAfterCascade(get, set);
+      return [bandeDuTonneau('mer-tonneau-expose')?.kind, get().vessel!.tonneauContamine?.litres];
+    };
+    expect(jour(parJour + 3)).toEqual(['mer-tonneau-expose', 3]);
+    expect(jour(3)).toEqual(['mer-tonneau-expose', undefined]);
   });
 
   it('rangée de contamination réussie → le tonneau reste sain', () => {
     set({ vessel: { ...get().vessel!, porteurDeLEquipage: { diseases: [actif('verole-urticante')] } } });
     journeeAuTonneau();
     jouerLaRangee(WORLD_STEP_OWNER, 40);
-    expect(get().travelPlan!.sea!.waterContaminated).toBeUndefined();
+    expect(get().vessel!.tonneauContamine).toBeUndefined();
   });
 
   it('PARITÉ : les 5 maladies contaminant le tonneau le DÉCLARENT en donnée, et elles seules (MDG 14 l.209 ; LSS 61 l.95-103)', () => {
@@ -642,7 +659,7 @@ describe('Tonneau d\'eau contaminé — #460 (MDG 14 l.209, `vessel.waterLitres`
       skills: [{ id: 'resistance', characteristic: 'endurance', advances: 17 }],
       activeEffects: [{ label: 'Effet contre la maladie', bonus: 0, duration: { scale: 'permanent' }, diseaseTestMod: { diseases: [diseaseId], amount: 3 } }],
     }, ...autres] });
-    journeeAuTonneau({ diseaseId });
+    journeeAuTonneau(diseaseId);
     const bande = bandeDuTonneau('mer-tonneau-expose');
     expect(bande.participants!.map((r) => r.id)).toEqual([...get().party.map((h) => h.id), WORLD_STEP_OWNER]);
     const [premier] = bande.participants!;
@@ -655,7 +672,7 @@ describe('Tonneau d\'eau contaminé — #460 (MDG 14 l.209, `vessel.waterLitres`
   });
 
   it('exposition : l’équipage collectif qui échoue porte la maladie du tonneau (`porteurDeLEquipage`)', () => {
-    journeeAuTonneau({ diseaseId: 'courante-galopante' });
+    journeeAuTonneau('courante-galopante');
     for (const h of get().party) get().jetLancer('cascadeEnBande', h.id);
     jouerLaRangee(WORLD_STEP_OWNER, 99);
     expect((get().vessel!.porteurDeLEquipage?.diseases ?? []).map((d) => d.id)).toEqual(['courante-galopante']);
@@ -663,7 +680,7 @@ describe('Tonneau d\'eau contaminé — #460 (MDG 14 l.209, `vessel.waterLitres`
 
   it('exposition : un PJ qui échoue contracte la maladie, un PJ qui réussit non', () => {
     const [perdant, gagnant] = get().party;
-    journeeAuTonneau({ diseaseId: 'courante-galopante' });
+    journeeAuTonneau('courante-galopante');
     imposerLesD100(99, 1);
     get().jetLancer('cascadeEnBande', perdant.id);
     get().jetLancer('cascadeEnBande', gagnant.id);
@@ -679,7 +696,7 @@ describe('Tonneau d\'eau contaminé — #460 (MDG 14 l.209, `vessel.waterLitres`
     const party = [...get().party];
     party[0] = { ...party[0], diseases: [actif('courante-galopante')] };
     set({ party });
-    journeeAuTonneau({ diseaseId: 'courante-galopante' });
+    journeeAuTonneau('courante-galopante');
     expect(bandeDuTonneau('mer-tonneau-expose').participants!.map((r) => r.id)).toEqual([...party.slice(1).map((h) => h.id), WORLD_STEP_OWNER]);
   });
 });

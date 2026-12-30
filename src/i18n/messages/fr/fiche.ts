@@ -127,7 +127,7 @@ export const fiche = {
   'eff.defaut.recrues': 'Candidats',
   'eff.defaut.porte': 'Porte',
   'eff.titreDeLEau': 'Eau souillée',
-  'eff.expositionHydrique': 'Exposition hydrique ({mode}){detail}',
+  'eff.expositionHydrique': 'Exposition hydrique ({mode})',
   'eff.eauContamine': '{name} contracte quelque chose dans l’eau souillée…',
   // ── Phase C : narration des effets de scène/campagne au journal (noyau/effets/). ──
   'eff.groupe': 'Le groupe',

@@ -23,7 +23,7 @@ import type { SourceDeDes } from './dice';
 import { sameInstance } from './grantedTraits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { listesHorsDesArcanes } from '../data/schemas/catalogue/ids';
+import { listesHorsDesDomaines } from '../data/schemas/catalogue/ids';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { TraitInstance } from './statEntry';
@@ -82,11 +82,12 @@ function admisParLesQuotas(ct: CasterTalent, sp: SpellData, cat: Catalogue, quot
   return !quotas.parDomaine?.some((q) => q.domain.id === ct.spec) || arcaneDomainsOf(sp, cat)?.includes(ct.spec) === true;
 }
 
-/** LDB 85 l.207 ; LDB 47 l.5-11 ; EDOC 13 l.262-266. */
+/** LDB 85 l.207 ; LDB 47 l.5-11, l.309 ; EDOC 13 l.262-266 ; VDM 15 l.191-192. */
 function ouvertureDuDomaine(tr: TraitInstance, cat: Catalogue): ListeDeSorts['admet'] | undefined {
   const domaine = tr.arg;
   if (domaine == null || !entreeDe('traits', tr.id, cat)?.capabilities?.spellcaster) return undefined;
-  if (!entreeDe('domains', domaine, cat) && !listesHorsDesArcanes(tr.id, cat).some((liste) => liste.id === domaine)) return undefined;
+  if (!entreeDe('domains', domaine, cat) && !listesHorsDesDomaines(tr.id, cat).some((liste) => liste.id === domaine)) return undefined;
+  if (domaine === 'arcane') return (sp) => sp.commun === true;
   return (sp) => sp.famille === domaine || domainesDuSort(sp, cat).includes(domaine);
 }
 

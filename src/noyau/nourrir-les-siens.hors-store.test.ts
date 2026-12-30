@@ -303,9 +303,10 @@ describe('la Faim à la fin d’une Étape aux vivres gâtés (`epreuvesDeFaimDe
 describe('au tour de campagne', () => {
   it('la dernière journée courte d’un trajet à 8 h par jour n’est pas une marche forcée', () => {
     const trajet = { route: 'sentier', mode: 'pied', depuis: { lieu: 'camp' }, vers: { lieu: 'etang' }, depart: 8 * 60, heures: 10, H: 8, arrivee: MINUTES_PER_DAY + 10 * 60 } as TrajetDuTour;
-    expect([0, 1, 2].map((jour) => heuresDuJour(trajet, jour))).toEqual([8, 2, 0]);
-    expect(heuresDuJour({ ...trajet, mode: 'monture' }, 0)).toBe(0);
     const b = banc([chasseur()], { ou: { lieu: 'camp' }, heures: 0 });
+    const cat = b.getState().catalogue;
+    expect([0, 1, 2].map((jour) => heuresDuJour(trajet, jour, cat))).toEqual([8, 2, 0]);
+    expect((['monture', 'diligence', 'mer'] as const).map((mode) => heuresDuJour({ ...trajet, mode }, 0, cat)), 'la route fatigue en selle et en voiture, pas à bord d’un bateau').toEqual([8, 8, 0]);
     b.setState((s) => ({ ...avecLaPosition(s, null), tourDeCampagne: { numero: 1, debut: 0, graine: 1, ordres: {}, rencontres: [], trajets: { [s.compagnieDuGroupe]: trajet } } }));
     const s = b.getState();
     expect([0, 1].map((jour) => [...nourrisDuJour(s, s.compagnieDuGroupe, s.party, jour).keys()])).toEqual([[], ['Hans']]);

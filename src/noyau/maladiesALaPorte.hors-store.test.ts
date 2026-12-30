@@ -130,7 +130,8 @@ describe('le temps que la maladie attend', () => {
     const jouees = draineEtapes(get, 80, (e) => (e.meta?.tempsDe === 'duree' ? 7 : 1));
     expect(jouees.filter((e) => e.kind === 'temps-de-maladie').map((e) => e.meta?.tempsDe)).toEqual(['duree']);
     expect(jouees.map((e) => e.id).length, 'aucune étape en double').toBe(new Set(jouees.map((e) => e.id)).size);
-    const jours = jouees.filter((e) => e.kind === 'maladie-test-quotidien').flatMap((e) => (e.participants ?? []).map(() => Number(e.meta?.day) - Number(jouees[0].meta?.day)));
+    const quotidiens = jouees.filter((e) => e.kind === 'maladie-test-quotidien');
+    const jours = quotidiens.flatMap((e) => (e.participants ?? []).map(() => Number(e.meta?.day) - Number(quotidiens[0].meta?.day)));
     expect(jours, 'un Test par jour vécu, chacun à son jour').toEqual([0, 1, 2, 3, 4, 5]);
     expect(maladieDe('h1')).toMatchObject({ id: PHASEE, minutesLeft: 3 * MINUTES_PER_DAY, durationMinutes: 7 * MINUTES_PER_DAY });
   });

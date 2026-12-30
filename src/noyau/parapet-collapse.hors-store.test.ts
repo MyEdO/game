@@ -1,7 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { collapseStructure } from './combat/critique';
+import { collapseStructure } from './combat/critiqueDeStructure';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { hasCondition } from '../engine/conditions';
@@ -10,8 +10,15 @@ import { isWalkable, tileCollapsed, structureIsDown, type Scene } from './monde/
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { testScene } from '../scenes/test-fixture';
 import { draineCascade } from './cascade.testkit';
+import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { METRES_PER_LEVEL } from './monde/relief';
+
+/** `c` rate son Athlétisme, et sa Structure sans Blessures restantes ne lui fait aucun Dégât. AA 10 l.127 */
+const ilTombera = (c: Combatant, S: Combatant): void => {
+  Object.assign(c, { skills: [], characteristics: { ...c.characteristics, agilite: 1 } });
+  S.wounds.current = 0;
+};
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -74,6 +81,7 @@ describe('Effondrement de passerelle quand la structure portante est abattue', (
     onPara.pos = { x: EDGE.x, y: EDGE.y, z: 1 };  // (2,2) z=1 = directement au-dessus de l'arête E
     onPara.characteristics = { ...onPara.characteristics, endurance: 30 }; // BE 3 → chute de 4 m garantit l'À Terre
     elsewhere.pos = { x: 10, y: 5, z: 1 };
+    ilTombera(onPara, S);
     // Re-fige le battle (objets combattants mutés) et le RNG (d10 de chute déterministe).
     banc.setState({ battle: { ...banc.getState().battle!, combatants: [...banc.getState().battle!.combatants] } });
     const beforeWounds = onPara.wounds.current;
@@ -111,21 +119,22 @@ describe('Effondrement de passerelle quand la structure portante est abattue', (
     const { S, foes } = start();
     foes[0].pos = { x: EDGE.x, y: EDGE.y, z: 1 };
     Object.assign(foes[0], { traits: [{ id: 'vol', value: 80 }], conditions: structuredClone(etats) });
+    ilTombera(foes[0], S);
     const avant = foes[0].wounds.current;
-    seedBattleRng(7);
+    seedBattleRng(123);
     collapseStructure(banc.getState, banc.setState, S);
     draineCascade(banc.getState);
     const apres = banc.getState().battle!.combatants.find((c) => c.id === foes[0].id)!;
     expect([apres.pos, apres.wounds.current < avant]).toEqual([{ x: EDGE.x, y: EDGE.y }, tombe]);
     expect(banc.getState().battle!.log.filter((l) => l.entree.sorte === 'chuteDeLaPasserelle').map((l) => [l.kind, l.entree]))
-      .toEqual([[tombe ? 'degats' : 'detail', expect.objectContaining({ sansSurface: false, enVol: !tombe })]]);
+      .toEqual([['detail', expect.objectContaining({ sansSurface: false, enVol: !tombe })]]);
   });
 
   it("le sol (z=0) reste marchable inchangé après l'effondrement de la passerelle", () => {
     const { S, foes } = start();
     foes[0].pos = { x: EDGE.x, y: EDGE.y, z: 1 };
     banc.setState({ battle: { ...banc.getState().battle!, combatants: [...banc.getState().battle!.combatants] } });
-    seedBattleRng(7);
+    seedBattleRng(123);
     collapseStructure(banc.getState, banc.setState, S);
     const after = banc.getState();
     expect(isWalkable(after.scene!, EDGE.x, EDGE.y, 0)).toBe(true); // case d'ancrage au SOL : libre
@@ -135,8 +144,9 @@ describe('Effondrement de passerelle quand la structure portante est abattue', (
   it('atterrit sur le tablier inférieur de la scène APRÈS l’effondrement (la scène d’avant rendrait 0 m sur la passerelle)', () => {
     const { S, foes } = start(sceneAvecTablier());
     foes[0].pos = { x: EDGE.x, y: EDGE.y, z: 2 };
+    ilTombera(foes[0], S);
     banc.setState({ battle: { ...banc.getState().battle!, combatants: [...banc.getState().battle!.combatants] } });
-    seedBattleRng(7);
+    seedBattleRng(123);
     collapseStructure(banc.getState, banc.setState, S);
     draineCascade(banc.getState);
     const b = banc.getState().battle!;
@@ -148,7 +158,7 @@ describe('Effondrement de passerelle quand la structure portante est abattue', (
     const { S, foes } = start(sceneSurGouffre());
     foes[0].pos = { x: EDGE.x, y: EDGE.y, z: 1 };
     banc.setState({ battle: { ...banc.getState().battle!, combatants: [...banc.getState().battle!.combatants] } });
-    seedBattleRng(7);
+    seedBattleRng(123);
     collapseStructure(banc.getState, banc.setState, S);
     draineCascade(banc.getState);
     const b = banc.getState().battle!;
@@ -163,13 +173,13 @@ describe('Effondrement de passerelle quand la structure portante est abattue', (
     banc.setState({ battle: { ...banc.getState().battle!, combatants: [...banc.getState().battle!.combatants] } });
     const vu = nomDe(tombant);
     expect(vu, 'sur la passerelle, le groupe ne le connaît pas sous son label').not.toBe(tombant.label);
-    seedBattleRng(7);
+    seedBattleRng(123);
     collapseStructure(banc.getState, banc.setState, S);
     draineCascade(banc.getState);
     const b = banc.getState().battle!;
     expect(nomDe(b.combatants.find((c) => c.id === tombant.id)!), 'au sol, le groupe le connaît autrement').not.toBe(vu);
     expect(b.log.filter((e) => e.entree.sorte === 'chuteDeLaPasserelle').map((e) => [e.kind, e.targetId ?? e.actorId, e.entree]))
-      .toEqual([['degats', tombant.id, { sorte: 'chuteDeLaPasserelle', nom: vu, sansSurface: false, enVol: false }]]);
+      .toEqual([['detail', tombant.id, { sorte: 'chuteDeLaPasserelle', nom: vu, sansSurface: false, enVol: false }]]);
   });
 
   it('l’Effondrement dit le nom que le groupe connaît de la Structure, hors de vue comprise, gelé dans l’entrée (#4574)', () => {

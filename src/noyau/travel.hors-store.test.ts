@@ -868,6 +868,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     banc.setState({ pendingDeparture: null });
     banc.getState().partirEnVoyage('r1', 'monture', { allure: 'trot', hoursPerDay: 12 });
     expect(banc.getState().pendingDeparture).toBeNull();
+    expect(draineCascade(banc.getState), 'la chevauchée passe les heures de base').toEqual(['marche-forcee']);
     expect(positionDuGroupe(banc.getState())?.lieu).toBe('pb');
   });
 

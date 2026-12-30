@@ -54,7 +54,7 @@ function tireur() {
   const arme = itemFromTrappingById(ARME, idsDeTest)!;
   const balle = itemFromTrappingById(BALLE, idsDeTest)!;
   const crochet = itemFromTrappingById(CROCHET, idsDeTest)!;
-  const H = combattantDeTest({ id: 'heros-1', label: 'Tireur', kind: 'heros', pos: { x: 0, y: 0 }, items: [arme, balle, crochet], loadouts: [{ id: 'm', main: arme.uid }] as never, activeLoadoutId: 'm' });
+  const H = combattantDeTest({ id: 'heros-1', label: 'Tireur', kind: 'heros', pos: { x: 0, y: 0 }, skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 0 }], items: [arme, balle, crochet], loadouts: [{ id: 'm', main: arme.uid }] as never, activeLoadoutId: 'm' });
   recomputeLoadout(H);
   const E = combattantDeTest({ id: 'ennemi-1', label: 'Cible', kind: 'ennemi', pos: { x: 4, y: 0 } });
   const battle = {

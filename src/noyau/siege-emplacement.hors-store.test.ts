@@ -1,13 +1,15 @@
 import { issueDeMarge } from '../engine/issueDeTest';
 import { elanFixe } from '../engine/elan.testkit';
+import { garanti } from '../lib/garanti';
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
-import { applyShipPostes, serveAtPoste } from './monde/shipPostes';
+import { applyShipPostes, leaveChef, rechargeDuTour, serveAtPoste } from './monde/shipPostes';
 import { firedWeapon } from './combat/arme';
 import { firedAttackBlock } from './combat/environnement';
 import { resolveAttack } from './combat/resolution';
 import { resolveWeaponArea, areaTargets, type AreaHit } from './combatArea';
+import { tirInterdit } from '../engine/combat';
 import { crewedFireWeapon } from '../engine/crewedWeapon';
 import { hydratePoste, mannedPosteWeapon } from '../engine/items/postes';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -308,5 +310,45 @@ describe('(F) Arc — emplacement au sol : omni sans side, sinon arc relatif au 
     const { get, gunner, uid, east, west } = groundGunner('tribord', 'S');
     expect(firedAttackBlock(get, gunner, east, uid)).toMatchObject({ motif: 'tirHorsArc' });
     expect(firedAttackBlock(get, gunner, west, uid)).toBeNull();
+  });
+});
+
+describe('chef d’une pièce : la Compétence du Groupe d’armes, la baliste exceptée (MDG 12 l.375-377 ; LDB 62 l.180, l.335)', () => {
+  const cat = catalogueDuProcessus();
+  const heros = (id: string, spec?: string): Combatant => Object.assign(mkGunner(id, 'heros', { x: 5, y: 5 }),
+    { skills: spec ? [{ id: 'projectiles', spec, characteristic: 'capacite-de-tir', advances: 0 }] : [] });
+  const service = (engin: string, equipage: Combatant[]) => {
+    const affut = mkEmplacement({ ...mkPoste(engin, equipage.map((c) => c.id)), loaded: false });
+    applyShipPostes([affut, ...equipage], cat);
+    return { affut, poste: affut.postes![0], tous: [affut, ...equipage] };
+  };
+  const recharge = (c: Combatant, tous: Combatant[]) =>
+    rechargeDuTour(findTrappingById, c, { combatants: tous, order: tous.map((x) => x.id) }, groundScene(), c.mannedPoste?.item.uid, cat);
+
+  it.each([['pierrier', undefined, false], ['pierrier', 'arc', false], ['pierrier', 'poudre-noire', true], ['pierrier', 'ingenierie', true], ['baliste', undefined, true]] as const)(
+    '%s, Projectiles (%s) : se recharge %s', (engin, spec, permis) => {
+      const c = heros('servant', spec);
+      const { poste, tous } = service(engin, [c]);
+      const munition = garanti(findTrappingById(garanti(poste.item.defaultAmmo, engin, 'munition')), engin, 'munition au catalogue');
+      poste.ammo = [{ uid: 'projectile', trappingId: munition.id, label: munition.label, kind: 'ammo', subType: munition.subType?.id, qty: 4, qualities: [], enc: 0, equipped: false }];
+      expect(!!recharge(c, tous)).toBe(permis);
+      expect(tirInterdit(c, c.weapons[0], cat)).toBe(!permis);
+    });
+
+  it('le chef est le servant qui sait la servir ; à son départ, le suivant qui sait', () => {
+    const [ignorant, premier, autre, second] = [heros('ignorant'), heros('premier', 'poudre-noire'), heros('autre'), heros('second', 'ingenierie')];
+    const { poste, tous } = service('pierrier', [ignorant, premier, autre, second]);
+    expect(poste.crewIds).toEqual(['premier', 'ignorant', 'autre', 'second']);
+    leaveChef(premier, poste, tous, cat);
+    expect(poste.crewIds).toEqual(['second', 'ignorant', 'autre']);
+  });
+
+  it('qui sait la servir prend la tête à qui ne sait pas, jamais à qui sait', () => {
+    const [ignorant, premier, second] = [heros('ignorant'), heros('premier', 'poudre-noire'), heros('second', 'poudre-noire')];
+    const { poste, tous } = service('pierrier', [ignorant]);
+    tous.push(premier, second);
+    serveAtPoste(PASSE, premier, poste, tous, cat);
+    serveAtPoste(PASSE, second, poste, tous, cat);
+    expect([poste.crewIds, ...[ignorant, premier].map((c) => c.weapons.some((w) => w.uid === poste.item.uid))]).toEqual([['premier', 'ignorant', 'second'], false, true]);
   });
 });

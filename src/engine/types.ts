@@ -2091,6 +2091,8 @@ export interface Combatant {
   /** Structure tirée sur la ligne Effondrement (AA 10 l.127), posé par l'applier `critiqueDeStructure`, ou détruite par l'op `kill` ; la
    *  brèche et le retrait suivent au balayage de `checkBattleOver`. */
   effondree?: boolean;
+  /** La Limite d'Encombrement qu'un Effondrement partiel laisse à la Structure. AA 10 l.125 */
+  limiteDEncombrement?: number;
   /** La Structure que vaut la zone de même id (`structuresDesZones`). VDM 04 l.363 ; VDM 06 l.335 */
   zoneTenue?: true;
   /** Objet INERTE explicite (ni structure de siège, ni véhicule-coque) : une pièce SERVIE inanimée — affût

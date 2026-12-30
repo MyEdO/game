@@ -125,6 +125,7 @@ import { jaugesTenues } from '../engine/jauges';
 import { auteurDeLActe } from './mount';
 import { acteursEnJeu, autresDuLien, actorIn, inBattleId, porteurParId, porteursDuGroupe, possessionEnJeu, tientLeTour } from './monde/combatants';
 import { touchActors } from './combatOrParty';
+import { endShanty } from './finDuChant';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { engagesDe, isEngagedWith, resteEngageAuRoundSuivant } from '../engine/engagement';
 import { cranDeTaille } from '../engine/size';
@@ -1159,16 +1160,17 @@ export function resetIssueDuTest(): void { issueEnCours = false; }
 
 /** L'issue d'un Test joué, à son propre DR, son dé naturel (`null` : aucun dé, ou un dé dont la Colère s'est jouée au
  *  corps du geste), le Test, `tue` : elle naît d'une issue de Test, seule sa Colère se joue, comme à l'égalité d'un Test
- *  opposé (`statuQuo`) ; `peche` : les Points de Péché d'avant le Test, absents quand rien n'a pu les changer depuis.
+ *  opposé (`statuQuo`), dont `oppose` dit l'issue ; `peche` : les Points de Péché d'avant le Test, absents quand rien n'a pu les changer depuis.
  *  LDB 40 l.36, l.46 */
-export interface IssueDuTest { issue: IssueDeTest; de: number | null; jet: JetDeTest; tue?: boolean; peche?: number; statuQuo?: true }
+export interface IssueDuTest { issue: IssueDeTest; de: number | null; jet: JetDeTest; tue?: boolean; peche?: number; statuQuo?: true; oppose?: 'gagne' | 'perdu' }
 
 /**
  * ÉMETTEUR UNIQUE de l'issue d'un Test du porteur (`DECLENCHEURS_DE_L_ISSUE_D_UN_TEST`) : `onOwnTestPassed` s'il est
  * réussi, `onOwnTestFailed` sinon ; un statu quo n'est ni l'un ni l'autre. `issue`, celle du Test à son propre DR, que
  * lisent les paliers `slThreshold` ; `jet`, le Test joué. Garde-fous : (a) EARLY-OUT si
  * l'acteur est mort ou ne porte aucune source de ce déclencheur ; (b) RÉ-ENTRANCE : inerte si déjà en cours d'émission. La Colère d'un
- * Test de Prière se joue hors de ces deux garde-fous (`jouerLaColereDuTest`), dès que `set` est fourni. LDB 40 l.36, l.46. `actor` : le Combatant ou son id. CADENCE-AWARE : `set` fourni ⇒ un
+ * Test de Prière se joue hors de ces deux garde-fous (`jouerLaColereDuTest`), dès que `set` est fourni, et un Test opposé perdu
+ * finit la Chanson de marin du porteur (`endShanty`). LDB 40 l.36, l.46 ; MDG 09 l.38. `actor` : le Combatant ou son id. CADENCE-AWARE : `set` fourni ⇒ un
  * sous-Test est routé (héros → modale influençable ; PNJ → inline) ; absent, ou `enLigne` ⇒ inline. La ré-entrance tient dans les deux
  * cadences (drapeau module pour l'inline synchrone, tampon `issueTue` sur l'étape de cascade).
  */
@@ -1177,17 +1179,18 @@ export function jouerLIssueDuTest(
 ): EntreeDuJournal[] {
   const a = typeof actor === 'string' ? porteurParId(get(), actor) : actor;
   if (!a || a.dead) return [];
+  const chant = opts.oppose === 'perdu' ? endShanty(get, a) : [];
   const colere = opts.set && viseLeTest(TEST_DE_PRIERE, opts.jet.teste, catalogueDu(get()))
     ? tablesPosees().jouerLaColereDuTest(get, opts.set, a, { de: opts.de, maladresse: opts.de !== null && isFumble(opts.de, opts.issue.reussi), peche: opts.peche }) : [];
-  if (issueEnCours || opts.tue || opts.statuQuo) return colere;
+  if (issueEnCours || opts.tue || opts.statuQuo) return [...chant, ...colere];
   const etat = get();
   const cat = catalogueDu(etat);
   const trigger = opts.issue.reussi ? 'onOwnTestPassed' : 'onOwnTestFailed';
-  if (!effectSourcesOf(a, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat).some((s) => s.effects.some((e) => e.trigger === trigger))) return colere;
+  if (!effectSourcesOf(a, objetDuNarratif(etat.campaignNarratif, cat), undefined, cat).some((s) => s.effects.some((e) => e.trigger === trigger))) return [...chant, ...colere];
   issueEnCours = true;
   try {
     const ctx = { issue: opts.issue, test: opts.jet, set: opts.enLigne ? undefined : opts.set };
-    return [...colere, ...(opts.issue.reussi ? fireTriggers(get, a, 'onOwnTestPassed', ctx) : fireTriggers(get, a, 'onOwnTestFailed', ctx))];
+    return [...chant, ...colere, ...(opts.issue.reussi ? fireTriggers(get, a, 'onOwnTestPassed', ctx) : fireTriggers(get, a, 'onOwnTestFailed', ctx))];
   } finally {
     issueEnCours = false;
   }

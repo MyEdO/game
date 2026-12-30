@@ -23,7 +23,7 @@ import { reachable, pathTo } from '../../noyau/monde/path';
 import { attackEnv } from '../combat/environnement';
 import { attackPlan } from '../combat/resolution';
 import { buildAiInput } from '../combat/vueIA';
-import { collapseStructure } from '../combat/critique';
+import { collapseStructure } from '../combat/critiqueDeStructure';
 import { etatDeTourNeuf } from '../combat/tour';
 import { runEnemyAI } from '../combat/tourDeLIA';
 import { weaponLoaded } from '../../engine/weaponLoad';

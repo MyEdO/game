@@ -48,6 +48,7 @@ import { libelleDeLaCible } from '../../data/schemas/catalogue/libelles';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { isStructure } from '../../engine/structures';
 import { CATEGORIE_DES_CRITIQUES_DE_STRUCTURE } from '../../engine/structureCritical';
+import { appliquerLeCritiqueDeStructure, debrisDeStructure, STRUCTURE_CRIT_TABLE } from './critiqueDeStructure';
 import { structureCriticalsDie, tableDesCritiquesDeStructure } from '../../data/schemas/catalogue/structureCriticals';
 import { actorIn, entreesDesFaits, inBattleId, porteurParId, coqueParId } from '../monde/combatants';
 import { detruireLaPossession } from '../possessionsFlow';
@@ -191,11 +192,9 @@ import {
   toucheLocalisee,
   reprendreLeCritiqueSuspendu,
   instantaneAvantLeCoup,
-  appliquerLeCritiqueDeStructure,
   recueillirLaReprise,
   previewCritEntry,
   tableDeSeverite,
-  STRUCTURE_CRIT_TABLE,
   finirLeCritique,
 } from './critique';
 import { METRES_PAR_UNITE, zoneAImpact, faitsDuGuidage, frappesParLImpact } from './zoneDuSort';
@@ -267,7 +266,7 @@ const appliquerLIncidentEvite: CascadeApplier = (get, set, step) => {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'absorption', 'amortiDuCoup', 'cibleDuRenvoi', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse', INCIDENT_EVITE_KIND, 'deDuSort', 'sortAuHasard', 'epreuveDOption', 'deviation', 'tableDIncantationImparfaite', 'ventsDuLancement', 'maladieDeFinDeCombat',
   'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'nombreDeLaVolee', 'cibleDeLaVolee', 'recuperationDeMunition', 'jetDeSecondeFrappe', 'deDePiece', 'critiqueDeStructure',
+  'nombreDeLaVolee', 'cibleDeLaVolee', 'recuperationDeMunition', 'jetDeSecondeFrappe', 'deDePiece', 'critiqueDeStructure', 'debrisDeStructure',
   'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'souffleDeSort', 'localisationDeCritique', 'imparfaiteAIgnorer', 'imparfaiteARelancer', 'maladresseAAnnuler', 'dissipationAImposer', 'reductionDImparfaite', 'saisieEnLAir', 'arriveeDuDecor', 'ecartDeLEsquive', VISEE_KIND, RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, CHANSON_KIND, FOCALISATION_KIND, PERTE_DE_FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'guidageDeLImpact', 'pointDImpact', 'battement', 'protection', 'mainEnsanglantee', 'pointage', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', CORPS_A_FRAPPER_KIND, 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND, 'destinDeLaSurvivante',
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
@@ -898,11 +897,12 @@ export const TABLES = {
       const structure = inBattleId(get().battle, structureId);
       if (!structure) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const avantLeCoup = instantaneAvantLeCoup(structure);
-      const applique = appliquerLeCritiqueDeStructure(get, structure, garanti(step.table?.result, step.id, 'Critique tiré').die, auteurId ?? null);
+      const applique = appliquerLeCritiqueDeStructure(get, set, structure, garanti(step.table?.result, step.id, 'Critique tiré').die, auteurId ?? null);
       if (coup) apresLeCritiqueDe({ get, set, auteur: porteurParId(get(), auteurId ?? ''), cible: structure, lieu: coup.lieu, log: applique, ctx: coup.ctx, avantLeCoup })('subie', coup.origine);
       cloreLaReprise(get, set, structure, applique, auteurId ?? '');
       return { applique, dejaDites: true };
     },
+    debrisDeStructure,
     /** La cible du projectile suivant de la volée est désignée. ADE II 04 l.287 */
     cibleDeLaVolee: (get, set, step) => {
       const q = step.meta?.volee;

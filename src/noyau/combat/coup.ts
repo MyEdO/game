@@ -95,6 +95,7 @@ import type { EntreeDuJournal } from '../../engine/journal';
 import { ouvrirLaDispersion, franchirLesPortes } from './crochets';
 import { DISTANCE_DE_DISPERSION, zoneDeLOp, expulserDeLaZone, solDeLOp } from './zoneDuSort';
 import { hauteurDeLargage } from './arme';
+import { destinEnAttente } from './hitModifiers';
 import { porteursDuDeplacement } from './tourPilote';
 
 /** Les liens de bataille d'une cible hors de combat, levés : LDB 13 ; l'Amour re-mesuré (LDB 21 l.75). */
@@ -183,12 +184,13 @@ export function leverParLaTrahison(get: Get, set: SetFn, auteur: Combatant, cibl
   if (leves.length) enfilerAuJournal(get, set, [...leves.map((e) => finDEffet(auteur, e)), ...sortie], auteur.id);
 }
 
-/** L'issue du Test de défense de `target`, que ses effets lisent. MSRC 16 l.146 ; LDB 17 l.81 */
+/** L'issue du Test de défense de `target`, que ses effets lisent ; celle d'un coup que son Destin peut éviter attend son choix.
+ *  MSRC 16 l.146 ; LDB 17 l.32, l.81 */
 export function issueDeLaDefense(get: Get, set: SetFn, target: Combatant, res: AttackResult): EntreeDuJournal[] {
   const { defenderDetail: parade } = res;
   const cat = get().catalogue;
   const jet = hasActiveFlag(target, 'maladresseIgnoree') ? ECHEC_SANS_JET : parade;
-  return jet && parade?.mode ? jouerLIssueDuTest(get, target, { issue: issueDeTest(jet, { gagne: parade.success, net: parade.sl }, cat), de: parade.roll, jet: { porteur: target.id, teste: designeGaranti(defenseTestOf(target, parade.mode, res.parryWeapon, parade.competenceSubstituee, cat), target.id) }, set }) : [];
+  return jet && parade?.mode ? jouerLIssueDuTest(get, target, { issue: issueDeTest(jet, { gagne: parade.success, net: parade.sl }, cat), de: parade.roll, jet: { porteur: target.id, teste: designeGaranti(defenseTestOf(target, parade.mode, res.parryWeapon, parade.competenceSubstituee, cat), target.id) }, ...(!res.hit ? { oppose: 'gagne' as const } : destinEnAttente(get(), target.id)?.source === 'hit' ? {} : { oppose: 'perdu' as const }), set }) : [];
 }
 
 /** L'échange contre la cible visée d'un tir qui a dévié dans la mêlée ; absent pour tout autre coup. LDB 14 l.116 */

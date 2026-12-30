@@ -1,4 +1,6 @@
 import {
+  aDesVolets,
+  croiseeOuverte,
   edgeOf,
   isWalkable,
   ouvrirLesPortesBaties,
@@ -48,6 +50,14 @@ export interface PorteBatie {
   kind: 'door-open' | 'door-closed';
   verrous?: PorteurDeVerrous;
   porte: PorteDuBati;
+}
+
+/** Les volets d'une croisée (`aDesVolets`), au bord de la case d'un mobile : ouverts, la vue y passe, jamais le pas. */
+export interface VoletsAuContact {
+  id: string;
+  kind: 'volets-ouverts' | 'volets-clos';
+  verrous?: undefined;
+  volets: WallSeg;
 }
 
 /** Clé d'une ARÊTE dans l'`id` d'un accès. */
@@ -198,6 +208,16 @@ export function portesBatiesAuContact(scene: Scene, pos: PiedPose, cat: Catalogu
       const kind = porteBatieOuverte(scene, porte) ? 'door-open' : 'door-closed';
       return { id: porte.id, kind, ...tenueFermee(scene, kind, verrousDe(porte)), porte };
     });
+}
+
+/** Les volets des croisées debout qui bordent la case `pos`, à son étage ; aucun au déplacement libre. MDG 12 l.364 */
+export function voletsAuContact(scene: Scene, { x, y, z = 0 }: Pt): VoletsAuContact[] {
+  if (scene.deplacement === 'libre') return [];
+  return ([[1, 0], [0, 1], [-1, 0], [0, -1]] as const).flatMap(([dx, dy]) => {
+    const arete = edgeOf(x, y, x + dx, y + dy);
+    const seg = arete && aretesA(scene, arete.x, arete.y, arete.side, z).find((w) => aDesVolets(w) && !structureIsDown(scene, w));
+    return seg ? [{ id: `${edgeKey(arete.x, arete.y, arete.side, z)}:volets`, kind: croiseeOuverte(scene, seg) ? 'volets-ouverts' : 'volets-clos', volets: seg }] : [];
+  });
 }
 
 const auxPortesOuvertes = memoByRefDeps<Scene, Scene>();

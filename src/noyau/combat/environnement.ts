@@ -50,7 +50,17 @@ import {
   pickAttackWeaponList,
   tropCourteDuBord,
 } from '../mount';
-import { distanceDeCombat, couvertDuCoup, couvertDuTir, lineOfSightCover, pointVise, corpsInterposes, makeLosMemo, pointDeVueDe } from '../monde/lineOfSight';
+import {
+  derriereDesVolets,
+  distanceDeCombat,
+  couvertDuCoup,
+  couvertDuTir,
+  lineOfSightCover,
+  pointVise,
+  corpsInterposes,
+  makeLosMemo,
+  pointDeVueDe,
+} from '../monde/lineOfSight';
 import type { PointDeVue } from '../monde/lineOfSight';
 import { couvertDepuisDifficulte, couvertLePlusProtecteur } from '../../engine/cover';
 import { couvertDuPoste } from '../../engine/navalTraits';
@@ -245,9 +255,9 @@ export function attackEnv(
     // commandant — re-validé ICI (vivant + à portée de voix) → un delta sur la base du chef (aperçu ET résolution).
     poser(teamCommandMod(scene, attacker, weapon, battle.combatants));
     // Couvert de PONT du défenseur (#248) : le servant d'un poste (`crewPosteOf`, chef ET support) ou qui se tient sur
-    // une case des ponts d'une coque posée (`provenanceDesNavires`), ou à bord d'un véhicule sans ponts (`vehiculeDeBord`), reçoit le couvert de la coque (`couvertDuPoste`),
+    // une case des ponts d'une coque posée (`provenanceDesNavires`), ou à bord d'un véhicule sans ponts (`vehiculeDeBord`), reçoit le couvert de la coque (`couvertDuPoste`), celui d'un Sabord derrière ses volets ouverts (`derriereDesVolets`),
     // le plus protecteur avec celui du terrain et celui de sa station (`stationTenue`). Une cible au statut `sansCouvertDeStructure` perd le couvert de Structure
-    // (arêtes et coque), une cible inanimée celui de la coque. MDG 12 l.366 ; MSRC 12 l.85 ; AA 10 l.23 ; MSRC 12 l.111.
+    // (arêtes et coque), une cible inanimée celui de la coque. MDG 12 l.364 ; MSRC 12 l.85 ; AA 10 l.23 ; MSRC 12 l.111.
     const exposee = sansCouvertDeStructure(target, cat);
     const abord = vehiculeDeBord(battle.combatants, target, cat);
     const servi = crewPosteOf(target.id, battle.combatants);
@@ -255,7 +265,7 @@ export function attackEnv(
     const coque = exposee || isInanimate(target) ? undefined : servi?.hull ?? abord ?? (bord === undefined ? undefined : inBattleId(battle, bord));
     const station = exposee ? undefined : stationTenue(battle.combatants, target, cat)?.cover;
     const cover = los.blocked ? 'none' : exposee ? los.cover : couvertDuTir(scene, los.cover, corpsA!, corpsC!, cat);
-    couvrir(couvertLePlusProtecteur(couvertLePlusProtecteur(cover, exposee ? 'none' : couvertDuBord(battle.combatants, attacker, target, cat)), couvertLePlusProtecteur(coque ? couvertDuPoste(coque, servi?.poste, cat) : 'none', station ?? 'none')));
+    couvrir(couvertLePlusProtecteur(couvertLePlusProtecteur(cover, exposee ? 'none' : couvertDuBord(battle.combatants, attacker, target, cat)), couvertLePlusProtecteur(coque ? couvertDuPoste(coque, servi?.poste, cat, !!servi || !!abord || derriereDesVolets(scene, corpsA!, corpsC!, cat)) : 'none', station ?? 'none')));
     obscurite.forEach(poser); // sommée sous le plafond de `combineMods` (LDB 14 l.95)
     // Tir en bougeant (LDB 14 l.70 ; CRB 036 l.161) : sous `avantLeTir`, le seul déplacement déjà parcouru avant l'Action de
     // qui tient le tour ; sinon si l'on bouge ET tire au même Round. Le Mouvement étant

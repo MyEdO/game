@@ -23,6 +23,7 @@ import { mentionsParNature, qualitesImprimees } from '../data/schemas/catalogue/
 import { etatDeLaJauge, jaugesTenues, palierDeLaJauge, passifsDuPalier } from '../engine/jauges';
 import { predictionDuTalent, talentDeDestinee } from '../engine/acquisitionTalents';
 import { catalogueDu } from '../engine/catalogueDu';
+import { sortsConnus } from '../engine/sortsDuPnj';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { porteurParId, possessionEnJeu } from './monde/combatants';
 import { shipOfCrew } from './monde/shipPostes';
@@ -278,9 +279,9 @@ function sourceDuProfil(c: Combatant, cat: Catalogue): SourceRef | undefined {
   return p?.ref === undefined ? undefined : entreeDe('creatures', p.ref, cat)?.source;
 }
 
-/** Les sorts connus de `c`, sous les Domaines où il les retient (`sortDesigne`), qui sont des prières (`priere`) ou n'en sont pas (`isPrayerFamily`). */
-const sortsConnus = (c: Combatant, priere: boolean, cat: Catalogue): EntreeDeLaFiche[] =>
-  (c.spells ?? []).flatMap((id) => {
+/** Les Sorts que `c` connaît (`sortsConnus`), sous les Domaines où il les retient (`sortDesigne`), qui sont des prières (`priere`) ou n'en sont pas (`isPrayerFamily`). */
+const entreesDeSorts = (c: Combatant, priere: boolean, cat: Catalogue): EntreeDeLaFiche[] =>
+  sortsConnus(c, cat).flatMap((id) => {
     const sp = entreeDe('spells', id, cat);
     return sp && isPrayerFamily(sp.famille) === priere
       ? sortDesigne(c, id, cat).map((ref) => ({ libelle: refLabel('spells', ref, undefined, cat), renvoi: cibleDuCodex('spells', id, undefined, bibliothequeDe(cat), cat), desc: sp.desc ?? null })) : [];
@@ -585,8 +586,8 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
       ...instance('talents', tt.talentId, libelleDeTalent({ id: tt.talentId, spec: tt.spec ?? predictionDuTalent(c, tt.talentId, cat) }, nom, cat), cat),
       id: tt.talentId, ...(tt.spec === undefined ? {} : { spec: tt.spec }), fois: tt.times, desc: entreeDe('talents', tt.talentId, cat)?.desc ?? null,
     })),
-    sorts: sortsConnus(c, false, cat),
-    prieres: sortsConnus(c, true, cat),
+    sorts: entreesDeSorts(c, false, cat),
+    prieres: entreesDeSorts(c, true, cat),
     foi: foiDe(c, now, cat),
     possessions,
     mentions: mentionsParNature(c.mentions ?? []).map(({ nature, titre, mentions }) => ({ nature, titre, mentions: mentions.map((m) => ({ libelle: m.label, nombre: m.nombre })) })),

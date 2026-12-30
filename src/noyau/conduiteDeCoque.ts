@@ -41,7 +41,7 @@ import { chargerLAttelage } from './attelage';
 import { bus, EVT } from './bus';
 import { emitCombatEvent } from './combatEvents';
 import { humanizeFlow } from './codex/mots/flux';
-import { collapseStructure } from './combat/critique';
+import { collapseStructure } from './combat/critiqueDeStructure';
 import { runCombatFlow } from './combat/triggeredTest';
 import { comptePorteursDeSuite, jouerLesClotures } from './effets/suites';
 import { enfilerAuJournal } from './effets/journal';

@@ -489,7 +489,7 @@ export const refus = {
   'refus.armeQuiEntrave': '{qui} ne peut pas frapper avec {arme} tant qu’elle entrave un adversaire.',
   'refus.armureHorsDeSaTaille': '{qui} ne peut pas porter cette pièce, qui n’est pas faite à sa Taille.',
   'refus.armeHorsDeSaTaille': '{qui} ne peut pas se servir de {arme}, qui n’est pas faite à sa Taille.',
-  'refus.sansSpecialisationDeTir': '{qui} ne peut pas tirer avec {arme} : il n’a pas la Spécialisation de Projectiles de son Groupe.',
+  'refus.sansSpecialisationDeTir': '{qui} ne peut ni tirer avec {arme} ni la recharger : il n’a pas la Spécialisation de Projectiles de son Groupe.',
   'refus.engageSansPistolet': '{qui} est Engagé : {arme} ne peut pas tirer (Atout Pistolet requis).',
   'refus.armeARecharger': '{qui} doit recharger {arme}.',
   'refus.actionInconnue': 'action inconnue : {id}',

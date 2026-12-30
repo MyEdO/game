@@ -136,10 +136,10 @@ describe('#126 — Rechargement des ennemis (parité héros, LDB 62 l.333-335)',
       seedBattleRng(7);
       const enemy = enemyWith({
         pos: { x: 5, y: 5 },
-        weapons: [{ ...CROSSBOW, uid: 'w-arb', subType: 'Arbalète', loaded: false, reloadProgress: 0, ammoUid: 'am2' }],
+        weapons: [{ ...CROSSBOW, uid: 'w-arb', subType: 'arbalete', loaded: false, reloadProgress: 0, ammoUid: 'am2' }],
         items: [
-          { uid: 'am1', label: 'Carreau', kind: 'ammo', subType: 'Arbalète', qty: 2, qualities: [], enc: 0, equipped: false },
-          { uid: 'am2', label: 'Carreau perçant', kind: 'ammo', subType: 'Arbalète', qty: 3, qualities: [], enc: 0, equipped: false },
+          { uid: 'am1', label: 'Carreau', kind: 'ammo', subType: 'arbalete', qty: 2, qualities: [], enc: 0, equipped: false },
+          { uid: 'am2', label: 'Carreau perçant', kind: 'ammo', subType: 'arbalete', qty: 3, qualities: [], enc: 0, equipped: false },
         ] as never,
       });
       auTourDeLArbaletrier(enemy);

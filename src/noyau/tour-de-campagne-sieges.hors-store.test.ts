@@ -343,7 +343,7 @@ describe('les modes de voyage des compagnies (MyEdO/game#5894 ; plan § 3.18 ; L
     }
   });
 
-  it('T4 : en selle (`voyage-allures`, chaque membre debout monté), M × 1,5 km/h au pas, et aucun Test à 8 h ; règle éteinte, ou un membre sans bête, la selle hors de l’offre (EDOC 07 l.140-142)', () => {
+  it('T4 : en selle (`voyage-allures`, chaque membre debout monté), M × 1,5 km/h au pas, et le Test de marche dû au-delà de 6 h comme à pied (LDB 51 l.195) ; règle éteinte, ou un membre sans bête, la selle hors de l’offre (EDOC 07 l.140-142)', () => {
     const enSelle = { 'voyage-allures': true };
     const carte = { ...carteAuxModes(168, ['pied']), params: {} };
     const o = lancerSur(carte, JEU_D_UN_JOUR, enSelle);
@@ -355,7 +355,7 @@ describe('les modes de voyage des compagnies (MyEdO/game#5894 ; plan § 3.18 ; L
       resoudreAuSiege(r);
       const trajet = r.partie.etat().tourDeCampagne!.trajets[c];
       expect(trajet ? { mode: trajet.mode, H: trajet.H, heures: trajet.heures } : ou(r, c), '168 km à 7 × 1,5 km/h').toEqual({ mode: 'monture', H: 8, heures: 16 });
-      expect([marcheDe(r, membre(r, 'ca')), marcheDe(r, membre(r, 'cb'))], 'aucune fatigue de marche').toEqual([[], []]);
+      expect([marcheDe(r, membre(r, 'ca')), marcheDe(r, membre(r, 'cb'))], '8 h de selle fatiguent comme 8 h de marche').toEqual([['test de marche', 'marche +1'], ['test de marche', 'marche +1']]);
     } finally {
       r.partie.fermer();
     }

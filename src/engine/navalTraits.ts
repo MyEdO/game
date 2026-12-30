@@ -264,10 +264,11 @@ export function navalDeckCover(traits: NavalTraitRef[] | undefined, cat: Catalog
 }
 
 /** Couvert de qui se tient sur le pont de la coque `hull` : le plus protecteur entre celui du poste qu'il sert (gun-port
- *  authoré, `poste`), celui des Améliorations de la coque (`navalDeckCover`) et la Pénalité de Couvert propre à son
- *  type (`hull.couvertPenalty`). AA 10 l.23 ; AA 10 l.37-39 ; MDG 12 l.366 ; MSRC 12 l.85 ; MSRC 12 l.111. PUR. */
-export function couvertDuPoste(hull: Combatant, poste: { cover?: DeckCoverClass } = {}, cat: Catalogue = catalogueDuProcessus()): CoverClass {
+ *  authoré, `poste`), celui des Améliorations de la coque (`navalDeckCover`), un Sabord (`ouvreLeMot`) ne couvrant que qui se tient `auSabord`, et la Pénalité de Couvert propre à son
+ *  type (`hull.couvertPenalty`). AA 10 l.23 ; AA 10 l.37-39 ; MDG 12 l.364 ; MSRC 12 l.85 ; MSRC 12 l.111. PUR. */
+export function couvertDuPoste(hull: Combatant, poste: { cover?: DeckCoverClass } = {}, cat: Catalogue = catalogueDuProcessus(), auSabord = true): CoverClass {
   const coque = entreeDe('vehicles', hull.creatureId, cat)?.hull?.couvertPenalty;
-  const sources: CoverClass[] = [poste.cover ?? 'none', navalDeckCover(hullNavalTraits(hull, cat), cat), coque ? couvertDepuisDifficulte(coque) : 'none'];
+  const traits = hullNavalTraits(hull, cat).filter(({ id }) => auSabord || !entreeDe('navalTraits', id, cat)?.ouvreLeMot);
+  const sources: CoverClass[] = [poste.cover ?? 'none', navalDeckCover(traits, cat), coque ? couvertDepuisDifficulte(coque) : 'none'];
   return sources.reduce(couvertLePlusProtecteur);
 }

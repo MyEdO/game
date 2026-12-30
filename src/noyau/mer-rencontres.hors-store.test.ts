@@ -336,10 +336,13 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     expect(get().travelPlan!.sea!.daysAtSea, 'la clôture du jour ne s’est pas jouée une fois').toBe(1);
     expect(get().travelPlan!.log, 'la clôture du jour ne s’est pas jouée une fois').toHaveLength(1);
     const jourClos = get().travelPlan!.log!.slice(-1)[0]!;
-    expect(jourClos.entries, 'le jour clos ne garde pas les rangées d’avant le combat puis celles du reste, chacune une fois, telles qu’à la base').toEqual(JOUR_CLOS_RELEVE);
+    const [mer, equipage] = [true, false].map((s) => jourClos.entries!.filter((e) => !!e.id?.startsWith('mer-mer-') === s));
+    expect(mer.map((e) => [e.actorId, e.group]), 'le mal de mer du premier jour se rend au compte rendu, une rangée par héros')
+      .toEqual(get().party.map((h) => [h.id, 'Mal de mer du premier voyage']));
+    expect(equipage, 'le jour clos ne garde pas les rangées d’avant le combat puis celles du reste, chacune une fois, telles qu’à la base').toEqual(JOUR_CLOS_RELEVE);
     expect(get().travelPlan!.procesVerbal ?? [], 'le jour clos n’a pas emporté le compte rendu du trajet').toEqual([]);
     const auJournal = resumesDR(get().journal);
-    expect(auJournal, 'un Test d’équipage n’a pas son résumé DR au journal').toHaveLength(new Set(jourClos.entries!.map((e) => e.group)).size);
+    expect(auJournal, 'un Test d’équipage n’a pas son résumé DR au journal').toHaveLength(new Set(equipage.map((e) => e.group)).size);
     expect(new Set(auJournal.map((e) => JSON.stringify(e))).size, 'un résumé DR est écrit deux fois au journal').toBe(auJournal.length);
     expect(resumesDR(jourClos.lines.map((l) => l.entree)), 'un Test d’équipage n’a pas son résumé DR aux lignes du jour clos, une fois').toEqual(auJournal);
     for (const e of jourClos.entries!) {

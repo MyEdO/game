@@ -17,6 +17,7 @@ import { inMapBounds } from './zones';
 import { hauteurDeLOeil } from './iso';
 import { METRES_PER_LEVEL, EYE_H } from './relief';
 import {
+  croiseeOuverte,
   casesDeFace,
   edgeOf,
   escaladeDuPas,
@@ -119,13 +120,13 @@ function apparenceDeLArete(scene: Scene, seg: WallSeg, cat: Catalogue): string {
 }
 
 /** La pièce de l'arête du segment `seg` de `scene` : une porte en jeu (`porteEnJeu`) ouverte si elle laisse passer
- *  (`wallIsOpen`), une brèche pour tout autre segment qui laisse passer, une fenêtre (`window`, `shuttered`), une échelle
+ *  (`wallIsOpen`), une brèche pour tout autre segment qui laisse passer, une fenêtre, ouverte ou close (`croiseeOuverte`), une échelle
  *  (`climb`, LDB 15 l.55) hors d'une Structure, sinon un mur. */
 function pieceDArete(scene: Scene, seg: WallSeg): PieceDArete {
   const ouverte = wallIsOpen(scene, seg);
   if (porteEnJeu(scene, seg)) return ouverte ? 'porte-ouverte' : 'porte-fermee';
   if (ouverte) return 'breche';
-  if (seg.window) return seg.shuttered ? 'fenetre-close' : 'fenetre';
+  if (seg.window) return croiseeOuverte(scene, seg) ? 'fenetre' : 'fenetre-close';
   if (estUneEchelle(seg) && !seg.structure) return 'echelle';
   return 'mur';
 }

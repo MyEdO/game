@@ -115,7 +115,7 @@ import { isOutOfAction } from '../../engine/conditions';
 import { emitCombatEvent } from '../combatEvents';
 import type { RebondDeChaine } from '../pendings/critique';
 import { inBattleId } from '../monde/combatants';
-import { collapseStructure } from './critique';
+import { collapseStructure } from './critiqueDeStructure';
 import { EVT, bus } from '../bus';
 import { souffleDuSort } from './crochets';
 import { entiteDAction, journaliser } from '../combatLog';

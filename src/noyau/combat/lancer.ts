@@ -98,7 +98,8 @@ import { entreeDEtapeDuSort, entreeDeGeste, entreeDeSansObjet } from '../../engi
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { JeuAvecCatalogue, SpellData } from './arme';
 import { accorderLesSols, SANS_DECISION } from './coup';
-import { sourceDuLancer, collapseStructure } from './critique';
+import { sourceDuLancer } from './critique';
+import { collapseStructure } from './critiqueDeStructure';
 import { refusDuDetourne } from './arme';
 import { zoneDuLancer, zoneDeLOp } from './zoneDuSort';
 

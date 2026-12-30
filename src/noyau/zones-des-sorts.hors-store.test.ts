@@ -256,7 +256,7 @@ describe('Le sol réservé à certains', () => {
     const passe = (plus: Partial<Combatant>) => atteint(lancer(surLEau(plus, 3), 'illusion-grandiose', { en: { x: 11, y: 4 }, choix: 'passage' }), 'e', 11);
     expect([passe({}), passe({ talents: [{ talentId: 'seconde-vue', times: 1 }] } as never)]).toEqual([true, false]);
     const c = lancer(surLEau({}, 3), 'illusion-grandiose', { en: { x: 11, y: 4 }, choix: 'passage' }), { getState, setState } = c.banc;
-    const aLEau = () => (getState().pendingCascade?.participants ?? []).filter((p) => p.kind === 'expositionHydrique').map((p) => p.actorId);
+    const aLEau = () => (getState().pendingCascade?.participants ?? []).filter((p) => p.kind === 'expositionHydrique').flatMap((p) => p.participants!.map((r) => r.id));
     mener(c, 'e', 11);
     const surLePont = aLEau();
     leverLeSort(getState, setState, getState().battle!.combatants, { spellId: 'illusion-grandiose', casterId: 'l' }, false);
