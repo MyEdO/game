@@ -1,5 +1,6 @@
 /** Un plateau en fond plein écran, centré sur les figurines du groupe au-dessus du socle. MyEdO/game#6789 */
-import type { Banniere, CampEnVue, TerrainEnVue } from '../../src/hote/projection';
+import type { Banniere, CampEnVue } from '../../src/hote/campDuCombattant';
+import type { TerrainEnVue } from '../../src/hote/projection';
 import { figurine, hauteurDeLaFigurine } from './figures';
 import { esc } from '../kit/kit';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion } from './plateau';

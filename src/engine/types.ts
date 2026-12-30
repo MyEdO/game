@@ -8,6 +8,7 @@ import { avecSigne } from '../lib/avecSigne';
 import type { EntreeDe } from '../data/schemas/datasets';
 import type * as structuresDef from '../data/schemas/defs/combat/structures';
 import type * as vehiclesDef from '../data/schemas/defs/voyage/vehicles';
+import type { WeaponLoadState } from './weaponLoad';
 import type { NonAffichable, PlayerText } from '../i18n/playerText';
 import type { DiceSpec } from './dice';
 import type { Duration } from './duration';
@@ -373,7 +374,7 @@ export const MAINS = ['main', 'secondaire'] as const;
 /** Une main du porteur : la directrice ou la secondaire. */
 export type Main = (typeof MAINS)[number];
 
-export interface Weapon extends ProprietesIntrinsequesDArme {
+export interface Weapon extends ProprietesIntrinsequesDArme, Omit<WeaponLoadState, 'minuterie'> {
   label: string;
   /** Celui de l'artefact dont elle se projette (`ItemInstance.nomTu`). */
   nomTu?: string;
@@ -521,29 +522,6 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
    *  la pastille s'affiche alors nue (cf. `chipCodex`), régime RÉSIDUEL gardé par
    *  `src/engine/effect-rule-anchor.test.ts`. */
   source?: EffectSource;
-  // ── ÉTAT DE CHARGE (par ARME) ─────────────────────────────────────────────────────────────────────
-  // Chaque arme choisit sa munition à son propre chargement ; chaque arme à distance possédée gère
-  // son propre rechargement et sa propre munition (`docs/plans/2026-08-16-hud-combat.md`, §1).
-  // L'état vit donc sur l'INSTANCE d'arme (`Combatant.weapons[i]`), jamais sur le combattant ; une pièce
-  // d'artillerie SERVIE porte le sien sur `ShipPoste`. Source unique de lecture/écriture :
-  // `loadRegister`/`loadWeapon`/`unloadWeapon` (engine/items/munitions.ts). Préservé au re-dérivage du set
-  // (`recomputeLoadout`, par uid).
-  /** Munition CHOISIE pour le prochain chargement de CETTE arme (uid d'un ItemInstance `kind 'ammo'`). */
-  ammoUid?: string;
-  /** Munition CAPTURÉE dans le coup chargé de CETTE arme : posée au chargement, consommée au tir. */
-  loadedAmmoUid?: string;
-  /** CETTE arme est-elle chargée ? (Recharge 0 : toujours ; Recharge N : faux après un tir.) */
-  loaded?: boolean;
-  /** DR cumulés du Test étendu de Projectiles de CETTE arme vers son Indice `reload` (pas des Actions). */
-  reloadProgress?: number;
-  /** Les Actions qui dégagent et rechargent CETTE arme après un Incident de Tir, à la place de sa Recharge. DPG 27 l.16 */
-  degagement?: number;
-  /** À répétition (Indice) (LDB 62 l.229/231) : munitions restantes dans le chargeur de CETTE arme. */
-  chambered?: number;
-  /** L'Atout au choix du chargeur entamé (`WeaponLoadState`). */
-  atoutEntame?: string;
-  /** Sa surchauffe (`WeaponLoadState`). */
-  surchauffe?: import('./weaponLoad').WeaponLoadState['surchauffe'];
 }
 
 /** Enchantement d'ARME (op `augmentWeapon` — B. de Droiture, Marteau ardent, Épée de justice ;
@@ -1552,32 +1530,10 @@ export interface GriefDeLObjet {
 }
 
 /** Instance d'objet portée par un personnage (dérivée d'un trapping à stats). */
-export interface ItemInstance extends ProprietesIntrinsequesDObjet {
+export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponLoadState, 'minuterie'> {
   uid: string;
   /** L'Entreprise dont cet objet est le bien. ADE3 06 l.42 */
   bien?: import('./possession').BienDEntreprise;
-  // ── ÉTAT DE CHARGE de CET objet-arme : chaque arme à distance possédée gère son propre
-  // rechargement et sa propre munition (`docs/plans/2026-08-16-hud-combat.md`, §1) —
-  // l'OBJET possédé est le porteur qui SURVIT au re-dérivage du set actif (`recomputeLoadout`
-  // reconstruit les `Weapon`, jamais les items) — changer de set ne téléporte donc aucun coup
-  // chargé. Registre résolu par `loadRegister` (engine/weaponLoad) ; seuls
-  // `loadWeapon`/`unloadWeapon` (engine/items) posent et effacent.
-  /** Munition CHOISIE pour le prochain chargement de CETTE arme (uid d'un ItemInstance `kind 'ammo'`). */
-  ammoUid?: string;
-  /** Munition CAPTURÉE dans le coup chargé de CETTE arme : posée au chargement, consommée au tir. */
-  loadedAmmoUid?: string;
-  /** CETTE arme est-elle chargée ? (Recharge 0 : toujours ; Recharge N : faux après un tir.) */
-  loaded?: boolean;
-  /** DR cumulés du Test étendu de Projectiles de CETTE arme vers son Indice `reload` (LDB 62 l.335). */
-  reloadProgress?: number;
-  /** Les Actions qui dégagent et rechargent CETTE arme après un Incident de Tir, à la place de sa Recharge. DPG 27 l.16 */
-  degagement?: number;
-  /** À répétition (Indice) (LDB 62 l.229/231) : munitions restantes dans le chargeur de CETTE arme. */
-  chambered?: number;
-  /** L'Atout au choix du chargeur entamé (`WeaponLoadState`). */
-  atoutEntame?: string;
-  /** Sa surchauffe (`WeaponLoadState`). */
-  surchauffe?: import('./weaponLoad').WeaponLoadState['surchauffe'];
   /** `id` du trapping de catalogue dont l'objet dérive (`TrappingData.id`) — réf STABLE posée par
    *  `itemFromTrappingById`. ABSENT = objet CUSTOM (hors-base : `customTrapping`).
    *  Source de re-dérivation (arme dérivée de prothèse, prix de revente, réparation) — ≠ name-match. */

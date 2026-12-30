@@ -8,14 +8,11 @@
  */
 import {
   apparenceDuCombattant,
-  banniereDuCombattant,
-  campEnVue,
-  type Banniere,
-  type CampEnVue,
   combattantDeLEcran,
   dessinDuPaysage,
   apparenceEnVue,
 } from '../../src/hote/projection';
+import { banniereDuCombattant, campEnVue, type Banniere, type CampEnVue } from '../../src/hote/campDuCombattant';
 import { motifsDesPlans } from '../../src/hote/elements';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { chargerLesPreferences } from '../../src/hote/preferences';

@@ -10,24 +10,25 @@
  * Portée volontairement ÉTROITE (cf. en-tête de `groundingCorpus.mjs`) : un motif trouvable par
  * mots-clefs dans une fenêtre de lignes, pas un agent qui comprend.
  */
-import { describe, it, expect } from 'vitest';
-import { GROUNDING_CASES, type ResolvedGroundingCase, type PendingGroundingCase } from '../../scripts/guards/lib/groundingCorpus.mjs';
-import { rendreCible } from '../../scripts/docs/build-all.mjs';
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { GROUNDING_CASES } from '../../guards/lib/groundingCorpus.mjs';
+import { rendreCible } from '../../docs/build-all.mjs';
 
-const resolved = GROUNDING_CASES.filter((c): c is ResolvedGroundingCase => c.status === 'resolu');
+const resolved = GROUNDING_CASES.filter((c) => c.status === 'resolu');
 /** Le texte de chaque surface, tel que son générateur le rend (`rendreCible`), jamais le fichier du disque. */
-const TEXTES = new Map<string, string>();
+const TEXTES = new Map();
 for (const c of resolved) if (!TEXTES.has(c.surface)) TEXTES.set(c.surface, await rendreCible(c.surface));
-const pending = GROUNDING_CASES.filter((c): c is PendingGroundingCase => c.status === 'attente');
+const pending = GROUNDING_CASES.filter((c) => c.status === 'attente');
 
 describe('corpus de grounding — cas RÉSOLUS (#903)', () => {
   for (const c of resolved) {
     it(`« ${c.question} » (mots-clefs : ${c.keywords.join(', ')}) reste trouvable dans ${c.surface}`, () => {
-      const text = TEXTES.get(c.surface)!;
-      expect(
-        c.resolves(text),
+      assert.equal(
+        c.resolves(TEXTES.get(c.surface)),
+        true,
         `cas "${c.id}" — motif introuvable dans ${c.surface}\nincident fondateur : ${c.incident}`,
-      ).toBe(true);
+      );
     });
   }
 });
@@ -43,13 +44,14 @@ describe('corpus de grounding — cas RÉSOLUS (#903)', () => {
 describe('corpus de grounding — chaque cas RÉSOLU vire au ROUGE quand sa propriété disparaît', () => {
   for (const c of resolved) {
     it(`« ${c.question} » — sabotage(text) fait basculer resolves() à false`, () => {
-      const text = TEXTES.get(c.surface)!;
+      const text = TEXTES.get(c.surface);
       const sabotaged = c.sabotage(text);
-      expect(sabotaged, `cas "${c.id}" — sabotage(text) n'a rien changé : la preuve ne prouve rien`).not.toBe(text);
-      expect(
+      assert.notEqual(sabotaged, text, `cas "${c.id}" — sabotage(text) n'a rien changé : la preuve ne prouve rien`);
+      assert.equal(
         c.resolves(sabotaged),
+        false,
         `cas "${c.id}" reste VERT après sabotage de sa propre propriété — cas décoratif (test qui ment)`,
-      ).toBe(false);
+      );
     });
   }
 });
@@ -65,11 +67,11 @@ const PENDING_MAX = 1;
 describe('corpus de grounding — cas EN ATTENTE (surface manquante, jamais silencieux)', () => {
   for (const c of pending) {
     it(`EN ATTENTE — « ${c.question} » : surface manquante nommée`, () => {
-      expect(c.surfaceManquante, `cas "${c.id}" en attente sans surface manquante documentée`).toBeTruthy();
+      assert.ok(c.surfaceManquante, `cas "${c.id}" en attente sans surface manquante documentée`);
     });
   }
 
   it('le nombre de cas en attente est plafonné — toute hausse est un geste visible dans ce fichier', () => {
-    expect(pending.length).toBeLessThanOrEqual(PENDING_MAX);
+    assert.ok(pending.length <= PENDING_MAX, `${pending.length} cas en attente, plafond ${PENDING_MAX}`);
   });
 });

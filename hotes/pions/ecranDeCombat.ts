@@ -31,14 +31,15 @@ import { defilerAuPied } from '../kit/listes';
 import { poserLesInsecables } from '../kit/survols';
 import { combatAutomatique } from './cadence';
 import { tenirLeCombat } from './combatALEcran';
-import { FICHE_NEUVE, idDuRang, montrerLaZone, pageAuClic, porteurDuClicDroit, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
+import { FICHE_NEUVE, idDuRang, montrerLaZone, pageAuClic, type PageDeLaFiche, porteurDuClicDroit, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
 import { poserCeQuiCache, retirerCeQuiCache } from './devantLesPions';
-import type { PageDeLaFiche } from './mainDuJoueur';
 import { offrirLesAretes, offrirLesPortes, porterLesOffresDuChamp } from './offresDuChamp';
 import { auDoigt, encore, montrerLaCase } from './toucherDesCases';
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { libelleDeLaSource } from '../../src/hote/desAuJournal';
 import { redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
+import { poserLeCamp } from './campDuPion';
+import { coucher, gisant, poseGisante, seCouche } from './pionCouche';
 import { deploiementEnVue, solDuTourEnVue, type CombattantProjete, type SolDuTourEnVue, type ViseeDuSol } from '../../src/hote/projection';
 import { esc, jauge, plaque, portrait, rondsDuZoom, ruban } from '../kit/kit';
 import { reconnaitreLesGestes, zoomDuChamp } from '../kit/gestes';
@@ -101,32 +102,6 @@ export type PlateauDuPas = Pick<Pas, 'plateau' | 'marques' | 'terrain' | 'actif'
 
 /** Les pions d'un pas : chaque combattant posé, sauf la monture que son cavalier chevauche encore. */
 export const pionsDu = (p: Pick<Pas, 'plateau'>): CombattantProjete[] => p.plateau.filter((c) => c.pos && !p.plateau.some((r) => r.id === c.cavalier && !r.horsCombat));
-
-/** Un pion couché : sa figure tourne de `angle` degrés autour de son pied, vers l'arrière de son camp, puis recule de
- *  `recul` px et se lève de `levee` px (`.couche .corps`, `pions.css`). */
-const GISANT = { angle: 84, recul: 28, levee: 6 };
-/** La pose couchée d'une figure tournée vers `sens` (1 : vers la droite), sa transformation CSS. */
-const poseGisante = (sens: number) => `translate(${-sens * GISANT.recul}px, ${-GISANT.levee}px) rotate(${sens * GISANT.angle}deg)`;
-/** Le point `[x, y]` d'une figure (repère de son pied) une fois couchée vers `sens` (`poseGisante`). */
-const coucher = ([x, y]: Point, sens: number): Point => {
-  const a = (sens * GISANT.angle * Math.PI) / 180;
-  return [x * Math.cos(a) - y * Math.sin(a) - sens * GISANT.recul, x * Math.sin(a) + y * Math.cos(a) - GISANT.levee];
-};
-
-/** Le pion gît-il, éteint : resté dans la rencontre (pas `sorti`), il est hors de combat (`horsDAction`). */
-export const gisant = (c: CombattantProjete): boolean => !c.sorti && c.horsDAction;
-
-/** La figure du pion est-elle couchée : resté dans la rencontre (pas `sorti`), il gît ou il porte une marque qui couche
- *  son porteur (`MarqueDEtat.couche`) ? */
-export const seCouche = (c: CombattantProjete, marques: Pas['marques'][string] = []): boolean => !c.sorti && (gisant(c) || marques.some((m) => m.couche));
-
-/** Les camps qu'un pion a pris (`poserLeCamp`). */
-const CLASSES_DU_CAMP = /^(?:camp-(?:groupe|ennemis|neutre)|du-.+)$/;
-/** Pose sur le pion `el` le camp de `c` et sa bannière, à la place de ceux qu'il portait. MyEdO/game#5275 */
-function poserLeCamp(el: HTMLElement, c: CombattantProjete): void {
-  el.classList.remove(...[...el.classList].filter((x) => CLASSES_DU_CAMP.test(x)));
-  el.classList.add(`camp-${c.camp}`, ...(c.banniere ? [`du-${c.banniere.camp}`] : []));
-}
 
 /** Pose sur le pion `el` la figurine de `c`, ou son jeton si le monde le porte, redessinée quand change ce dont elle se dessine. */
 function poserLaFigurine(el: HTMLElement, c: CombattantProjete, parLeMonde: boolean): void {

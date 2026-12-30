@@ -179,7 +179,7 @@ export const CATEGORIES_EQUIPEMENT = {
           prixParSujetSection(t, cat),
           passiveSection([...(t.passive ?? []), ...(t.passifDArme ?? [])], undefined, cat),
           effectsSection(t.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat),
-          ...sectionsDesFlows(fichierPossessions, t, ['consumable', 'preparations', 'onHitEffects', 'lecture'], cat),
+          ...sectionsDesFlows(fichierPossessions, t, ['consumable', 'preparations', 'onHitEffects', 'incidentDeTir', 'lecture'], cat),
           ...reverseSections('trappings', t.id, bibliotheque, cat),
         ),
       }, cat);
