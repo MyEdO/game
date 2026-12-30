@@ -275,10 +275,8 @@ export { locationLabel } from './types';
 
 /** Main ensanglantée (AA 46 l.49) : la main tenant `weaponUid` est-elle « ensanglantée » (marqueur
  *  `handGates`, op `handGate`) ? Renvoie la main gatée (`'main'`/`'secondaire'`) — qui impose un Test de
- *  Dextérité (+20) AVANT l'Action, Échec → `disarm` — ou `null`. La DURÉE (« tant que vous êtes sous
- *  l'effet de cet État ») est portée par le marqueur lui-même : `retirerLEtat` le PURGE dès que
- *  l'Hémorragique tombe à 0 (lever machinerie UNIQUE) → sa seule présence suffit ici. Le marqueur
- *  par-main identifie QUELLE main. PUR — SOURCE UNIQUE des deux chemins (joueur/IA). */
+ *  Dextérité (+20) AVANT l'Action, Échec → `disarm` — ou `null`. Sa durée est l'État que
+ *  porte le marqueur (`GateDeMain.tantQue`), dont la sortie le lève (`sortirEtats`) : sa seule présence suffit ici. PUR — SOURCE UNIQUE des deux chemins (joueur/IA). */
 export function attackHandGate(c: Combatant, weaponUid?: string): Main | null {
   if (!c.handGates?.length) return null;
   const lo = activeLoadout(c);
@@ -286,10 +284,10 @@ export function attackHandGate(c: Combatant, weaponUid?: string): Main | null {
   // `null`, jamais « tenue en main ») ; uid ABSENT (auto-choix joueur / IA) → main directrice par défaut.
   const hand: Main | null = weaponUid == null ? 'main'
     : weaponUid === lo?.secondaire ? 'secondaire' : weaponUid === lo?.main ? 'main' : null;
-  if (hand && c.handGates.includes(hand)) return hand;
+  if (hand && c.handGates.some((g) => g.main === hand)) return hand;
   // Une arme à deux mains implique aussi la main secondaire. CRB 038 l.132
   const arme = c.weapons.find((w) => weaponUid != null ? w.uid === weaponUid : w.hand === hand);
-  return arme?.hands === 2 ? c.handGates[0] ?? null : null;
+  return arme?.hands === 2 ? c.handGates[0]?.main ?? null : null;
 }
 
 /** Une Spé acceptée pour couvrir le Groupe d'une arme : celle de son Groupe, ou celle du maniement alternatif retenu

@@ -46,6 +46,7 @@ import { chassesDe } from './mandats';
 import { nomDe } from '../engine/nom';
 import type { EntreesDuMonde } from '../engine/optionsDuChoix';
 import { ouSeTient, profilDeVoyageDeLaRoute } from './worldMap';
+import { surLeTerrain } from './monde/combatants';
 
 /** La tranche d'état que lisent les faits du lieu : le monde, et ce qui décide de la vue. */
 export type EtatDuLieu = EtatDesConditions & VisionInput & Pick<EtatObserve, 'battle' | 'enSceneDepuis' | 'travelRecap' | 'travelPlan' | 'tourDeCampagne' | 'worldMap' | 'objectives' | 'explored' | 'personnesVues' | 'pnjsHeberges' | 'campaignNarratif' | 'fichesDesPnj' | 'sceneInstances'> & Partial<Pick<EtatDeJeu, 'facing' | 'objetsAuSol' | 'vessel'>>;
@@ -171,7 +172,7 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
             && !(cap && isFlankOrRear(cap, { x: but.x - de.x, y: but.y - de.y }));
         };
         if (vers === 'feu') return scene.entities.some((e) => propEnFeu(scene, e, cat) && largeurDeLaFlammeM(e, cat) <= feuMaxM && vu({ ...e.pos, z: e.z }))
-          || (s.battle?.combatants ?? s.party).some((p) => p.id !== c.id && porteUneFlamme(p, catalogueDu(s)) && vu(caseDuCorps(s, p), p));
+          || surLeTerrain(s).some((p) => p.id !== c.id && porteUneFlamme(p, catalogueDu(s)) && vu(caseDuCorps(s, p), p));
         return vers === 'caster' && visee?.lanceur ? vu(caseDuCorps(s, visee.lanceur), visee.lanceur) : vu(visee?.point);
       },
       get jaugesDuBord() {

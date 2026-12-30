@@ -9,10 +9,10 @@ import { assiste } from '../../engine/skills';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import { membresDeLaCotisation } from '../bourseFlow';
 import { auContact } from '../monde/footprint';
-import { actorIn, ecrireActeur, inBattleId } from '../monde/combatants';
-import { avecLaCompagnie, membreParId, porteurDuFlow } from '../compagnies';
+import { ecrireActeur, inBattleId } from '../monde/combatants';
+import { avecLaCompagnie, porteurDuFlow } from '../compagnies';
 import { pushReveal } from './journal';
-import { effectTargets } from './cibles';
+import { effectTargets, herosVise } from './cibles';
 
 /**
  * Environnement d'exécution d'un Effet : l'état (get/set) + les helpers FACTORISÉS du switch d'origine.
@@ -48,9 +48,8 @@ export interface EffectEnv {
   /** Cibles d'un effet `groupe`/`heros` (héros vivants concernés, bon ensemble) — `effectTargets`. */
   targets(on: 'groupe' | 'heros', heroId?: string): Combatant[];
   /**
-   * Héros choisi, lu là où le jeu le lit : chaque membre du groupe du Flow (`effectifDuFlow`) pris dans la file de combat en
-   * combat (`inBattleId`), sinon au groupe. `heroId` désigne ; absent, `pick(heros)` rend l'index
-   * (−1 = abandon), et sans `pick` le premier. `null` : aucun.
+   * Le héros visé (`choisirHeros`) : `heroId` désigne ; absent, `pick(heros)` rend l'index (−1 = abandon), et sans `pick` le
+   * premier. `null` : aucun, ou le désigné est mort.
    */
   hero(heroId: string | undefined, pick?: (heros: Combatant[]) => number): Combatant | null;
   /**
@@ -114,12 +113,9 @@ export function effectifDuFlow(s: Jeu, porteurId: string | undefined): Combatant
 export const ciblesDuFlow = (s: Jeu, porteurId: string | undefined, on: 'groupe' | 'heros', heroId?: string): Combatant[] =>
   (on === 'groupe' ? effectifDuFlow(s, porteurId) : undefined) ?? effectTargets(s, on, heroId ?? porteurId);
 
-/** Le héros d'un Effet : celui que désigne `heroId` (`membreParId`) ; sans lui, celui que `pick` choisit, le premier par
- *  défaut, dans le groupe du Flow porté par `porteurId` (`effectifDuFlow`). */
+/** Le héros visé (`herosVise`) d'un Effet du Flow porté par `porteurId`, dans le groupe de ce Flow (`effectifDuFlow`). */
 export function choisirHeros(s: Jeu, porteurId: string | undefined, heroId: string | undefined, pick?: (heros: Combatant[]) => number): Combatant | null {
-  if (heroId) return membreParId(s, heroId) ?? null;
-  const heros = effectifDuFlow(s, porteurId) ?? s.party.map((h) => actorIn(s, h.id) ?? h);
-  return heros[pick ? pick(heros) : 0] ?? null;
+  return herosVise(s, heroId, effectifDuFlow(s, porteurId), pick);
 }
 
 /** Écrit le drapeau `flag` à `valeur` chez le porteur d'une donnée écrite par le héros `porteurId` (`porteurDuFlow`) :

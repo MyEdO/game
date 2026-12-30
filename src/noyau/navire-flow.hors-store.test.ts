@@ -1485,6 +1485,14 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 79 l.65, l.69, l.75-77, l.93)'
     expect(maladiesDeLEquipage()).toEqual([]);
   });
 
+  it('la bataille reportée, son issue encore à l’écran : la maladie de l’équipage se joue (MyEdO/game#4879)', () => {
+    const { vessel } = get();
+    heroFaceAUnEnnemi(banc, testScene());
+    set({ vessel, battle: { ...get().battle!, over: { groupe: 'victoire' } } });
+    expect(() => feuilleAuHasard([fievreA30], 30)).not.toThrow();
+    expect(bandeDeLEquipage()).toBeDefined();
+  });
+
   it('Infestations : la donnée porte la RAW (Complexe 25 DR / 3d10 Enc / 30 % ; Intermédiaire 10 DR / 1d10 Enc / 15 %)', () => {
     const geants = JSON.stringify(consequence('infestation-de-rats-geants'));
     expect(geants).toContain('"test":{"crewTestType":"extermination-nuisibles","difficulty":"complexe"},"drCible":25');

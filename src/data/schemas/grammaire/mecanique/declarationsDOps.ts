@@ -238,7 +238,7 @@ export const DECLARATIONS_D_OPS = {
   }), { op: { label: "opération" }, vise: { label: "objet détruit" }, magique: { label: "seulement s’il est magique" } }),
   /** CRB 021 l.195 : `saisie`, l’auteur saisit au vol l’arme perdue, dans sa main libre sinon son inventaire. */
   disarm: nommerChamps(z.strictObject({ op: z.literal('disarm'), saisie: z.literal(true).optional(), localisation: hitLocationSchema.optional() }), { op: { label: "opération" }, saisie: { label: "saisie au vol par l’auteur" }, localisation: { label: 'membre visé', hint: 'Absent : celui du coup' } }),
-  handGate: nommerChamps(z.strictObject({ op: z.literal('handGate'), dernierSaignement: z.literal(true).optional() }), { op: { label: "opération" }, dernierSaignement: { label: 'lié au dernier pion Hémorragique' } }),
+  handGate: nommerChamps(z.strictObject({ op: z.literal('handGate'), tantQue: ref('etat'), dernierSaignement: z.literal(true).optional() }), { op: { label: "opération" }, tantQue: { label: "tant que porte", hint: "L’État dont le retrait lève le Test" }, dernierSaignement: { label: 'lié au dernier pion Hémorragique' } }),
   ignoreAnimosity: nommerChamps(z.strictObject({ op: z.literal('ignoreAnimosity'), psychTypes: refs('psychology', { min: 1 }).optional() }), { op: { label: "opération" }, psychTypes: { label: 'psychologies ignorées', hint: 'Absent : Animosité et Préjugé', texte: { regime: "technique" } } }),
   interruptFocus: nommerChamps(z.strictObject({ op: z.literal('interruptFocus'), sansContrecoup: z.literal(true).optional() }), { op: { label: "opération" }, sansContrecoup: { label: 'sans Incantation Imparfaite' } }),
   tenirEnSelle: nommerChamps(z.strictObject({ op: z.literal('tenirEnSelle') }), { op: { label: "opération" } }),
@@ -1194,14 +1194,14 @@ export const DECLARATIONS_D_OPS = {
   /** `payerEnObjets` — paiement en objets du groupe, tout ou rien : `count` unités du trapping `objet` prises dans les
    *  inventaires des héros (`payerEnObjets`, `noyau/bourseFlow.ts`). */
   payerEnObjets: nommerChamps(z.strictObject({ op: z.literal('payerEnObjets'), objet: objetDonneSchema, count: z.number().int().min(1), portee: porteeDeCotisationSchema.optional() }), { op: { label: "opération"  }, objet: { label: "objet" }, count: { label: "nombre" }, ...metaDeLaCotisation }),
-  /** `apporterDuFret` — `enc` points d'Encombrement de la marchandise `cargo` apportés au fret du lieu où se tient le groupe
+  /** `apporterDuFret` — `enc` points d'Encombrement de la marchandise `cargo` apportés au fret du lieu où se tient la compagnie du porteur
    *  (`EtatDeJeu.fretDesLieux`, `noyau/etatsDesLieux.ts`) ; refusée sans position. Lustria 86 l.40 ; Lustria 88 l.15-19 */
   apporterDuFret: nommerChamps(z.strictObject({ op: z.literal('apporterDuFret'), cargo: ref('cargo'), enc: formuleSansTirageSchema }), { op: { label: "opération" }, cargo: { label: "marchandise" }, enc: { label: "Encombrement", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   /** `echangerDuRavitaillement` — `n` (signé, non nul : un import, une vente) ajouté à l'échange de ravitaillement du lieu
-   *  où se tient le groupe (`EtatDeJeu.ravitaillementEchange`, `noyau/etatsDesLieux.ts`) ; refusée sans position.
+   *  où se tient la compagnie du porteur (`EtatDeJeu.ravitaillementEchange`, `noyau/etatsDesLieux.ts`) ; refusée sans position.
    *  Lustria 86 l.37, l.40 */
   echangerDuRavitaillement: nommerChamps(z.strictObject({ op: z.literal('echangerDuRavitaillement'), n: z.number().int().refine((n) => n !== 0, 'un échange de ravitaillement nul ne change rien') }), { op: { label: "opération" }, n: { label: "fermes (signé)" } }),
-  /** Ops du MONDE des LIEUX (`OPS_DES_LIEUX`, `engine/famillesDOps.ts`), jouées au lieu où se tient le groupe ; refusées sans
+  /** Ops du MONDE des LIEUX (`OPS_DES_LIEUX`, `engine/famillesDOps.ts`), jouées au lieu où se tient la compagnie du porteur ; refusées sans
    *  position. `detruireDesStructures` — `n` établissements bâtis des `sortes` détruits, choisis par la règle
    *  `choix-des-destructions` ; une sorte qui se détruit à la place (`detruiteALaPlace`) s'y substitue au choix du joueur,
    *  une par structure, toutes d'une seule (`unique`) ou jamais (`aucune`) (`noyau/developpement.ts`). Lustria 86 l.48 ;
@@ -1210,27 +1210,27 @@ export const DECLARATIONS_D_OPS = {
     op: z.literal('detruireDesStructures'), n: z.number().int().min(1), sortes: refs('serviceDeLieu', { min: 1 }),
     substitution: enumNomme({ unique: 'Une seule à la place de toutes', aucune: 'Aucune à la place' }).optional(),
   }), { op: { label: "opération" }, n: { label: "structures" }, sortes: { label: "sortes", texte: { regime: "technique" } }, substitution: { label: "substitution" } }),
-  /** `ravitaillementEnPlus` — le premier établissement bâti des `sortes` au lieu du groupe, dans l'ordre de bâtisse, dont
+  /** `ravitaillementEnPlus` — le premier établissement bâti des `sortes` au lieu de la compagnie du porteur, dans l'ordre de bâtisse, dont
    *  le niveau apporte du ravitaillement et qui n'en apporte pas déjà en plus, en apporte 1 en plus
    *  (`PlaceService.ravitaillementEnPlus`) ; sans tel établissement, rien. Lustria 87 l.127 */
   ravitaillementEnPlus: nommerChamps(z.strictObject({ op: z.literal('ravitaillementEnPlus'), sortes: refs('serviceDeLieu', { min: 1 }) }), { op: { label: "opération" }, sortes: { label: "sortes", texte: { regime: "technique" } } }),
-  /** `sinistreDesCoques` — chaque coque à quai au lieu du groupe (le navire de campagne en escale, les navires possédés au
+  /** `sinistreDesCoques` — chaque coque à quai au lieu de la compagnie du porteur (le navire de campagne en escale, les navires possédés au
    *  lieu) est détruite sur un d100 ≤ `chance`. Lustria 87 l.35 */
   sinistreDesCoques: nommerChamps(z.strictObject({ op: z.literal('sinistreDesCoques'), chance: z.number().int().min(1).max(100) }), { op: { label: "opération" }, chance: { label: "chance (%)" } }),
-  /** `annoncerLaRuine` — la ruine du lieu du groupe, qui tombe à l'ouverture du prochain interlude (`EtatDeJeu.ruinesAnnoncees`).
+  /** `annoncerLaRuine` — la ruine du lieu de la compagnie du porteur, qui tombe à l'ouverture du prochain interlude (`EtatDeJeu.ruinesAnnoncees`).
    *  Lustria 87 l.15 */
   annoncerLaRuine: nommerChamps(z.strictObject({ op: z.literal('annoncerLaRuine') }), { op: { label: "opération" } }),
-  /** `bloquerLePort` — le blocus du lieu du groupe (`EtatDeJeu.blocus`). Lustria 87 l.75 */
+  /** `bloquerLePort` — le blocus du lieu de la compagnie du porteur (`EtatDeJeu.blocus`). Lustria 87 l.75 */
   bloquerLePort: nommerChamps(z.strictObject({ op: z.literal('bloquerLePort') }), { op: { label: "opération" } }),
-  /** `renforcerLeGuet` — le Guet du lieu du groupe renforcé (`EtatDeJeu.guetRenforce`). DSLF 084 l.18 */
+  /** `renforcerLeGuet` — le Guet du lieu de la compagnie du porteur renforcé (`EtatDeJeu.guetRenforce`). DSLF 084 l.18 */
   renforcerLeGuet: nommerChamps(z.strictObject({ op: z.literal('renforcerLeGuet') }), { op: { label: "opération" } }),
   /** `lotsIllicites` — op du MONDE : les lots illicites du groupe (`statuerSurLesLotsIllicites`, `noyau/carriers.ts`), saisis ou
    *  pourvus de papiers pour leur nature. Salzenmund 69 l.46 */
   lotsIllicites: nommerChamps(z.strictObject({ op: z.literal('lotsIllicites'), devenir: enumNomme({ saisis: 'Saisis', enRegle: 'Mis en règle' }) }), { op: { label: "opération" }, devenir: { label: "sort" } }),
-  /** `jungleQuiAvance` — les Déforestations dues au lieu du groupe avant toute Construction (`EtatDeJeu.jungle`) portées à
+  /** `jungleQuiAvance` — les Déforestations dues au lieu de la compagnie du porteur avant toute Construction (`EtatDeJeu.jungle`) portées à
    *  `deforestations`. Lustria 87 l.91 */
   jungleQuiAvance: nommerChamps(z.strictObject({ op: z.literal('jungleQuiAvance'), deforestations: z.number().int().min(1) }), { op: { label: "opération" }, deforestations: { label: "Déforestations dues" } }),
-  /** `defricher` — une Déforestation due de moins au lieu du groupe (`EtatDeJeu.jungle`). Lustria 87 l.91 */
+  /** `defricher` — une Déforestation due de moins au lieu de la compagnie du porteur (`EtatDeJeu.jungle`). Lustria 87 l.91 */
   defricher: nommerChamps(z.strictObject({ op: z.literal('defricher') }), { op: { label: "opération" } }),
   /** `tirageCommun` — op du MONDE : une rangée de la table `table` tirée UNE fois (dé à la porte), ses ops jouées sur
    *  chaque porteur du groupe, cible `porteurs`, ou jouée pour le seul héros que nomme `cible` (`noyau/opsDuMonde.ts`) ;
@@ -1449,7 +1449,7 @@ export const DECLARATIONS_D_OPS = {
   /** Le parent visé consent à l'union : au second consentement du même lancer, le couple conçoit un enfant s'il le peut
    *  (`noyau/enfants.ts`). LDB 43 l.50 ; CRB 067 l.258 */
   concevoir: nommerChamps(z.strictObject({ op: z.literal('concevoir') }), { op: { label: "opération" } }),
-  /** L'état posé au lieu du groupe (`EtatDeJeu.etatsPosesDesLieux`), que lisent les récoltes, l'eau et la table des auberges (`noyau/etatsPosesDesLieux.ts`),
+  /** L'état posé au lieu de la compagnie de la cible (`EtatDeJeu.etatsPosesDesLieux`), que lisent les récoltes, l'eau et la table des auberges (`noyau/etatsPosesDesLieux.ts`),
    *  jusqu'à la fin de la `n`-ième saison qui suit celle du jour, ou `n` jours ou années plus loin. RM 48 l.67 ; LDB 48 l.708 ; LDB 49 l.20 ; CRB 072 l.91 ; ADE3 64 l.21 */
   poserLEtatDuLieu: nommerChamps(z.strictObject({
     op: z.literal('poserLEtatDuLieu'), etatDuLieu: etatPoseAuLieuSchema,

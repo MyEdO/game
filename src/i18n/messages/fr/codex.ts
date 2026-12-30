@@ -1675,7 +1675,7 @@ export const codex = {
   'codex.op.objetDetruit.objetUtilise': 'détruit l’objet',
   'codex.op.desarmement': "lâche l'objet tenu dans une main",
   'codex.op.desarmement.saisie': "perd l'arme tenue, que l'auteur saisit au vol",
-  'codex.op.mainRequise': "doit réussir un Test avant d'agir de cette main",
+  'codex.op.mainRequise': "doit réussir un Test avant d'agir de cette main, tant que dure {etat}",
   'codex.op.tourPerdu.tout': 'son Action et son Mouvement',
   'codex.op.testDAgir': 'doit réussir à chaque Tour un Test ({tests})',
   'codex.op.testDAgir.choix': ', sinon n’a que son Action ou son Mouvement',

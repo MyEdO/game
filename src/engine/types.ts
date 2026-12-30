@@ -378,6 +378,8 @@ export const MAINS = ['main', 'secondaire'] as const;
 
 /** Une main du porteur : la directrice ou la secondaire. */
 export type Main = (typeof MAINS)[number];
+/** Une main gatée (op `handGate`) et l'État dont la sortie lève le gate. AA 46 l.49 */
+export interface GateDeMain { main: Main; tantQue: string }
 
 export interface Weapon extends ProprietesIntrinsequesDArme, Omit<WeaponLoadState, 'minuterie'> {
   label: string;
@@ -2324,9 +2326,8 @@ export interface Combatant {
   traumas?: Trauma[];
   /** Mains « ensanglantées » par un Critique Main ensanglantée (AA 46 l.49, op `handGate`) : chaque main
    *  gatée impose un Test de Dextérité (+20) AVANT toute Action employant l'arme qu'elle tient
-   *  (`attackHandGate`) ; sur un Échec, l'objet glisse (op `disarm`). Le gate tient TANT QUE l'État
-   *  Hémorragique tient — `retirerLEtat` purge ce marqueur dès que l'Hémorragique tombe à 0. */
-  handGates?: Main[];
+   *  (`attackHandGate`) ; sur un Échec, l'objet glisse (op `disarm`). */
+  handGates?: GateDeMain[];
   /** Points de Corruption (LDB 19) — dérive de l'âme vers le Chaos. Gagnés par expositions/
    *  Sombres Pactes/contrecoups magiques ; au-delà de BFM+BE : Test `corrompu` (LDB 19 l.70). Persisté. */
   corruption?: number;

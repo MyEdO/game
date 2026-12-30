@@ -108,7 +108,7 @@ import { isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
 import { t } from '../i18n';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CorpsDesChoix } from './choixDesFenetres';
-import { actorIn, betesALEntretien, betesEntretenues, equipageApte, ecrireActeur, ecrireLePorteur, inBattleId } from './monde/combatants';
+import { acteursEnJeu, actorIn, betesALEntretien, betesEntretenues, equipageApte, ecrireActeur, ecrireLePorteur, inBattleId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { changerLaCompagnie, compagnieParId, navireAmarreAilleurs, reserveSoumiseALEntretien } from './compagnies';
 import { garanti } from '../lib/garanti';
@@ -542,7 +542,7 @@ export const quartChante = (ship: Combatant, gameTime: number): boolean => ship.
 
 /** Qui entend un chant du bord : l'équipage exposé, et ceux de ses membres qui tiennent un rôle d'autorité. MDG 41 l.95-101 */
 export function auditoireDuChant(get: Get, ship: Combatant): { equipage: Combatant[]; officiers: Combatant[] } {
-  const combatants = get().battle?.combatants ?? get().party;
+  const combatants = acteursEnJeu(get());
   const equipage = occupantsExposes((ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c), get().catalogue);
   return { equipage, officiers: [...new Set(rolesDAutorite(get().catalogue).flatMap((role) => titulaireDuRole(get, ship, equipage, role) ?? []))] };
 }

@@ -1,128 +1,127 @@
-/**
- * UN CONSOMMABLE SANS OBJET N'EST PAS PERDU, sans store (#3059 S5) : boire un produit dont l'effet réussi
- * n'aurait rien à changer au buveur (Potion de vitalité sans Exténué, Gesundheit sans la maladie qu'il soigne)
- * est refusé, ET le dit, avant toute consommation ; avec son objet, le produit se boit. La raison est celle du
- * prédicat unique `opSansObjet`, que l'application des ops tait ; un produit dont la condition, jugée sur le buveur,
- * ne pose rien est refusé sans effet. Le verdict est celui que rend le geste `utiliser` de `gestesDeLObjet`.
- * LDB 16, LDB 72 l.20, LDB 72 l.24, MSRC 10 l.89-91
- */
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+/** Boire un produit sans effet possible est refusé et dit avant toute consommation (`refusDeConsommer`, `opSansObjet`). #3059
+ *  LDB 16 ; LDB 72 l.20, l.24 ; MSRC 10 l.89-91 */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { imposerLesD100 } from './battleRng.testkit';
-import { draineCascade } from './cascade.testkit';
-import { crochetsDeBlessure } from './combat/perteHorsCoup';
-import { createHero } from '../engine/character';
 import { aideOperante } from '../engine/healing';
-import { poserLEtat } from '../engine/conditions';
+import { COND, poserLEtat } from '../engine/conditions';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { bonusDe } from '../engine/characteristics';
-import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { TAILLES_DOSEES } from '../engine/tailles.testkit';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { ItemInstance } from '../engine/types';
 import type { SizeCategory } from '../engine/size';
 import { refusDeConsommer } from './verdictDeConsommation';
 
-/** Verse le Vétéran en Métier (Herboriste). MSRC 09 l.11 */
-const herboriste = (h: Combatant): void => { h.skills = [...h.skills, { id: 'metier', spec: 'herboriste', characteristic: 'dexterite', advances: 1 }]; };
+type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
+const effet = (...ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', ops } });
+const VIDE: Flow = { kind: 'sequence', etapes: [] };
+/** Le produit de fixture `id`, dit « Produit de test », que `consumable` fait boire. */
+const produitDeTest = (id: string, consumable: Flow): Objet => ({
+  id, type: 'trappings', label: `Produit de test ${id}`, accord: 'masculin', categorie: 'trapping', subType: null, qualities: [], availability: null, price: null,
+  source: { book: 'livre-de-base', page: 1 }, consumable,
+} as Objet);
 
-/** Un banc dont le Vétéran porte le produit `trappingId` (uid `produit`), sa fiche ajustée par `fiche`. */
+const RELEVE = 'releve-de-test';
+const SOIGNE = 'soigne-de-test';
+const GUERIT = 'guerit-de-test';
+const PANSE = 'panse-de-test';
+const MALADIE = idDeFixtureSousCatalogue('maladie', 'maladie-de-test', undefined, catalogueDeTest({}));
+const METIER = { id: 'metier', spec: 'herboriste' } as const;
+const CAT = catalogueAvec({
+  'trappings.json': [
+    produitDeTest(RELEVE, effet({ op: 'removeCondition', id: { id: COND.extenue }, all: true } as GameOp)),
+    produitDeTest(SOIGNE, {
+      kind: 'si', condition: { kind: 'skill', ...METIER, who: 'any' },
+      alors: {
+        kind: 'test', test: { skill: { id: 'resistance' }, difficulty: 'accessible', label: SOIGNE },
+        reussite: effet({ op: 'reduceDiseaseDays', jours: 0, joursParDR: { every: 1, amount: 1 }, disease: { id: MALADIE } } as GameOp), echec: VIDE,
+      },
+    } as Flow),
+    produitDeTest(GUERIT, {
+      kind: 'si', condition: { kind: 'compare', subject: { who: 'target', field: 'woundsCurrent' }, op: '>=', value: 1 },
+      alors: effet({ op: 'heal', amount: { bonusOf: 'endurance' } }),
+    } as Flow),
+    produitDeTest(PANSE, effet({ op: 'preventInfection' }, { op: 'aideMedicale' })),
+  ],
+});
+
+/** Verse le buveur dans le Métier que lit la condition de `SOIGNE`. */
+const herboriste = (h: Combatant): void => { h.skills = [...h.skills, { ...METIER, characteristic: 'dexterite', advances: 1 }]; };
+
+/** Un banc dont le buveur porte le produit `trappingId` (uid `produit`), sa fiche ajustée par `fiche`. */
 function avecLeProduit(trappingId: string, fiche: (h: Combatant) => void = () => {}): { banc: Banc } {
-  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Vétéran', seed: 1601 });
-  h.items = [...(h.items ?? []), { ...itemFromTrappingById(trappingId, idsDeTest)!, uid: 'produit' }];
+  const h = combattantDeTest({ id: 'h', label: 'Buveur', camp: 'groupe', wounds: blessuresDeBase(12), items: [{ ...itemFromTrappingById(trappingId, idsDeTest, undefined, undefined, CAT)!, uid: 'produit' }] });
   fiche(h);
-  return { banc: ouvrirLeBanc({ graine: 7, etat: { party: [h] } }) };
+  return { banc: ouvrirLeBanc({ graine: 7, catalogue: CAT, etat: { party: [h] } }) };
 }
 
-const produit = (banc: Banc) => banc.getState().party[0].items?.find((i) => i.uid === 'produit');
+const buveur = (banc: Banc) => banc.getState().party[0];
+const produit = (banc: Banc) => buveur(banc).items?.find((i) => i.uid === 'produit');
+const refusDe = (id: string, sansObjet: object) => ({ motif: 'consommableSansObjet', qui: 'Buveur', objet: `Produit de test ${id}`, sansObjet });
 
 describe('Consommable — refusé sans objet, avant de le boire', () => {
-  it('Potion de vitalité sans Exténué : refusée et dite, l’objet est gardé', () => {
-    const { banc } = avecLeProduit('potion-de-vitalite');
-    expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('produit')))
-      .toEqual({ journal: [], refus: { motif: 'consommableSansObjet', qui: 'Vétéran', objet: 'Potion de vitalité', sansObjet: { op: 'removeCondition', etat: 'extenue' } } });
+  it.each([
+    [RELEVE, { op: 'removeCondition', etat: COND.extenue }],
+    [SOIGNE, { op: 'reduceDiseaseDays', ciblee: true }],
+    [GUERIT, { op: 'heal' }],
+    [PANSE, { op: 'preventInfection' }],
+  ])('%s, sans rien à changer au buveur : refusé et dit avant tout Test, comme au geste de la fiche, l’objet est gardé', (id, sansObjet) => {
+    const { banc } = avecLeProduit(id, herboriste);
+    expect(gestesDeLObjet(banc.getState(), 'h', 'produit')?.utiliser?.refus).toEqual(refusDe(id, sansObjet));
+    expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('produit'))).toEqual({ journal: [], refus: refusDe(id, sansObjet) });
     expect(produit(banc), 'l’objet est gardé').toBeTruthy();
   });
 
-  it('Potion de vitalité, Exténué : bue, l’État part', () => {
-    const { banc } = avecLeProduit('potion-de-vitalite', (h) => poserLEtat(h, 'extenue', 2, catalogueDuProcessus()));
+  it('l’État que le produit lève, porté : bu, l’État part', () => {
+    const { banc } = avecLeProduit(RELEVE, (h) => poserLEtat(h, COND.extenue, 2, CAT));
     banc.actions.utiliserLObjet('produit');
-    expect(produit(banc), 'consommée').toBeUndefined();
-    expect(banc.getState().party[0].conditions.some((c) => c.id === 'extenue')).toBe(false);
+    expect(produit(banc), 'consommé').toBeUndefined();
+    expect(buveur(banc).conditions.some((c) => c.id === COND.extenue)).toBe(false);
   });
 
-  it('Gesundheit sans Blessure purulente : refusé et dit avant le Test au boire, l’objet est gardé', () => {
-    const { banc } = avecLeProduit('gesundheit', herboriste);
-    expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('produit')))
-      .toEqual({ journal: [], refus: { motif: 'consommableSansObjet', qui: 'Vétéran', objet: 'Gesundheit', sansObjet: { op: 'reduceDiseaseDays', ciblee: true } } });
-    expect(produit(banc), 'l’objet est gardé').toBeTruthy();
-  });
-
-  it('Gesundheit, Blessure purulente : bu même si son effet dépend du DR du Test à venir', () => {
-    const { banc } = avecLeProduit('gesundheit', (h) => {
+  it('la maladie que le produit soigne, portée : bu même si son effet dépend du DR du Test à venir', () => {
+    const { banc } = avecLeProduit(SOIGNE, (h) => {
       herboriste(h);
-      h.diseases = [{ id: 'blessure-purulente', symptoms: [], phase: 'active', minutesLeft: 5 * MINUTES_PER_DAY, durationMinutes: 10 * MINUTES_PER_DAY }];
+      h.diseases = [{ id: MALADIE, symptoms: [], phase: 'active', minutesLeft: 5 * MINUTES_PER_DAY, durationMinutes: 10 * MINUTES_PER_DAY }];
     });
     banc.actions.utiliserLObjet('produit');
     expect(produit(banc), 'consommé').toBeUndefined();
   });
 
-  it('Potion de guérison, indemne : refusée et dite, comme le geste de la fiche la ferme', () => {
-    const { banc } = avecLeProduit('potion-de-guerison');
-    const refus = { motif: 'consommableSansObjet', qui: 'Vétéran', objet: 'Potion de guérison', sansObjet: { op: 'heal' } };
-    expect(gestesDeLObjet(banc.getState(), banc.getState().party[0].id, 'produit')?.utiliser?.refus).toEqual(refus);
-    expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('produit'))).toEqual({ journal: [], refus: refus });
+  it('le produit qui guérit, à 0 Blessure : sa condition ne pose rien, refusé sans effet', () => {
+    const { banc } = avecLeProduit(GUERIT, (h) => { h.wounds = { ...h.wounds, current: 0 }; });
+    expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('produit')))
+      .toEqual({ journal: [], refus: { motif: 'consommableSansEffet', qui: 'Buveur', objet: `Produit de test ${GUERIT}` } });
     expect(produit(banc), 'l’objet est gardé').toBeTruthy();
   });
 
-  it('Potion de guérison à 0 Blessure : sa condition ne pose rien, refusée sans effet', () => {
-    const { banc } = avecLeProduit('potion-de-guerison', (h) => { h.wounds = { ...h.wounds, current: 0 }; });
-    expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('produit')))
-      .toEqual({ journal: [], refus: { motif: 'consommableSansEffet', qui: 'Vétéran', objet: 'Potion de guérison' } });
-    expect(produit(banc), 'l’objet est gardé').toBeTruthy();
-  });
-
-  it('Potion de guérison, blessé : bue, le Bonus d’Endurance revient', () => {
-    let max = 0;
-    const { banc } = avecLeProduit('potion-de-guerison', (h) => {
-      max = h.wounds.max;
-      h.wounds = { ...h.wounds, current: max - bonusDe(h, 'endurance') - 1 };
-    });
-    banc.actions.utiliserLObjet('produit');
-    expect(produit(banc), 'consommée').toBeUndefined();
-    expect(banc.getState().party[0].wounds.current).toBe(max - 1);
-  });
-
-  it('Cataplasme de guérison sans Blessure Critique de la rencontre : refusé et dit', () => {
-    const { banc } = avecLeProduit('cataplasme-de-guerison');
-    expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('produit')))
-      .toEqual({ journal: [], refus: { motif: 'consommableSansObjet', qui: 'Vétéran', objet: 'Cataplasme de guérison', sansObjet: { op: 'preventInfection' } } });
-  });
-
-  it('Cataplasme de guérison sur une Blessure Critique de la rencontre : appliqué, la plaie est pansée', () => {
-    const { banc } = avecLeProduit('cataplasme-de-guerison', (h) => { h.tookCriticalThisFight = true; });
+  it('le produit qui guérit, blessé : bu, le Bonus d’Endurance revient', () => {
+    const { banc } = avecLeProduit(GUERIT, (h) => { h.wounds = { ...h.wounds, current: h.wounds.max - bonusDe(h, 'endurance') - 1 }; });
     banc.actions.utiliserLObjet('produit');
     expect(produit(banc), 'consommé').toBeUndefined();
-    expect(banc.getState().party[0].woundDressed).toBe(true);
+    expect(buveur(banc).wounds.current).toBe(buveur(banc).wounds.max - 1);
   });
 
-  it('Cataplasme de guérison sur une Épaule luxée reçue hors de toute rencontre : appliqué, l’Aide Médicale est donnée (LDB 18 l.304-309)', () => {
-    const { banc } = avecLeProduit('cataplasme-de-guerison');
-    const h = () => banc.getState().party[0];
-    h().wounds.current = 0;
-    imposerLesD100(98);
-    crochetsDeBlessure(banc.getState, banc.setState).onPerteHorsCoup(h(), { blessures: 1, lieu: 'brasG', auteur: null, mitigation: 'sans' }, []);
-    draineCascade(banc.getState);
-    expect(h().critEntriesSuffered).toEqual(['epaule-luxee']);
-    expect([h().criticalWounds, h().tookCriticalThisFight, aideOperante(h(), 'medicalAid')]).toEqual([1, undefined, true]);
+  it('le produit qui panse, sur une Blessure Critique de la rencontre : appliqué, la plaie est pansée', () => {
+    const { banc } = avecLeProduit(PANSE, (h) => { h.tookCriticalThisFight = true; });
     banc.actions.utiliserLObjet('produit');
-    expect([produit(banc), aideOperante(h(), 'medicalAid')]).toEqual([undefined, false]);
+    expect(produit(banc), 'consommé').toBeUndefined();
+    expect(buveur(banc).woundDressed).toBe(true);
+  });
+
+  it('le produit qui panse, hors de toute rencontre, sur un État que l’Aide Médicale déverrouille : appliqué, l’Aide est donnée (LDB 18 l.304-309)', () => {
+    const { banc } = avecLeProduit(PANSE, (h) => { h.criticalWounds = 1; poserLEtat(h, COND.sonne, 1, CAT, { pose: { unlockBy: 'medicalAid' } }); });
+    expect([buveur(banc).tookCriticalThisFight, aideOperante(buveur(banc), 'medicalAid')]).toEqual([undefined, true]);
+    banc.actions.utiliserLObjet('produit');
+    expect([produit(banc), aideOperante(buveur(banc), 'medicalAid')]).toEqual([undefined, false]);
   });
 });
 

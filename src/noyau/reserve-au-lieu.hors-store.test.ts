@@ -1014,6 +1014,21 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     expect(herosDe(banc, 'dormeur').diseases?.map((m) => m.id), 'contractée dans l’appel').toEqual(['courante-galopante']);
   });
 
+  it('un héros du groupe détaché dont le couchage et le repas exposent à la même maladie le même jour a deux risques, joués chacun (MyEdO/game#7219)', () => {
+    const risque = { disease: { id: 'courante-galopante' }, pct: 100 } as const;
+    const asile = etablissement('asile', { couchages: [couchage('commune', 0, risque), couchage('repas', 0, risque)] });
+    const banc = bancAuLieu([hero('temoin')], []);
+    banc.setState({ worldMap: carteDeTest([asile]) });
+    const gages = { payeeJusqua: 10 * MINUTES_PER_DAY, detacheDe: banc.getState().compagnieDuGroupe };
+    compagnieDeLIA(banc, [hero('dormeur', { gages })]);
+    installerLeReserviste(banc.getState, banc.setState, ['dormeur'], a('asile'), 'toutes');
+    banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY + aubeApresNuits(0, 1));
+    const ids = banc.getState().pendingCascade?.participants.flatMap((e) => (e.kind === 'risque-de-contagion' ? [e.id] : [])) ?? [];
+    expect(ids.length).toBeGreaterThan(1);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(draineCascade(banc.getState, 200, () => 100).filter((k) => k === 'risque-de-contagion')).toHaveLength(ids.length);
+  });
+
   it('les deux Tests quotidiens du même jour d’un héros du groupe détaché à deux maladies sont deux étapes, jouées chacune (MyEdO/game#7218)', () => {
     const banc = bancAuLieu([hero('temoin')], []);
     seedBattleRng(3);
