@@ -4,9 +4,9 @@ sa tablette les encadrent. Cotes en mètres.
 Provenance : dessins faits par Codex pour l’utilisateur, comme les statues (utilisateur, 2026-12-21, #7142 : « La statue d Ulric
 et de magnum ainsi que les autres statues sont de codex »)."""
 
-REFERENCES = ("Aventures à Ubersreik, ch. 10 : chapelle de Saint Arnold", "modèle fait par Codex pour l’utilisateur (#7142)")
+REFERENCES = ("AU1 22 : chapelle de Saint Arnold", "modèle fait par Codex pour l’utilisateur (#7142)")
 
-# WH4_FR_BI_Livre_Ubersreik 03 l.164
+# BIU 10 l.27
 IDS = tuple(f"gravure-{n}" for n in range(1, 8))
 MATERIAUX = {id_: {
     "papier": ("vet2", "cire"), "ocre": ("bois", "bois-blond"), "dore": ("vet2", "toile-de-jute"), "gris": ("corne", "drap-terne"),

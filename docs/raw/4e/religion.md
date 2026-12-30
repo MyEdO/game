@@ -57,9 +57,9 @@
 #### Faire une prière › Qui peut prier
 
 - **Le Talent *Béni*** donne les six Bénédictions de ton dieu. (LDB 10 l.109, LDB 41 l.5)
-- **Le Talent *Invocation*** donne ses Miracles, un par un. (LDB 10 l.625, LDB 42 l.5)
-- **Un seul dieu** : on ne prend pas deux fois *Béni* ni *Invocation*. (LDB 10 l.109, LDB 10 l.625)
-- **Avec *Invocation***, tu ne peux apprendre ni *Magie mineure* ni *Magie des Arcanes*. (LDB 10 l.625)
+- **Le Talent *Invocation*** donne ses Miracles, un par un. (LDB 10 l.623, LDB 42 l.5)
+- **Un seul dieu** : on ne prend pas deux fois *Béni* ni *Invocation*. (LDB 10 l.109, LDB 10 l.623)
+- **Avec *Invocation***, tu ne peux apprendre ni *Magie mineure* ni *Magie des Arcanes*. (LDB 10 l.623)
 
 ### Preuves
 
@@ -115,9 +115,9 @@ Un personnage avec Invocation peut pratiquer l'un des Miracles de son culte (lis
 
 #### Bénédictions et Miracles › Apprendre des Miracles
 
-**Avec *Invocation*, tu choisis un Miracle de ton dieu.** Chaque nouveau coûte **100 PX par Miracle que tu connais déjà** : 300 PX si tu en connais 3. (LDB 10 l.625)
+**Avec *Invocation*, tu choisis un Miracle de ton dieu.** Chaque nouveau coûte **100 PX par Miracle que tu connais déjà** : 300 PX si tu en connais 3. (LDB 10 l.623)
 
-**Oublier *Invocation*** coûte 100 PX. Tu perds tous tes Miracles et ton dieu t'en veut beaucoup. (LDB 10 l.625)
+**Oublier *Invocation*** coûte 100 PX. Tu perds tous tes Miracles et ton dieu t'en veut beaucoup. (LDB 10 l.623)
 
 ### Preuves
 
@@ -128,7 +128,7 @@ Un personnage avec Invocation peut pratiquer l'un des Miracles de son culte (lis
 | Test | Prière Intermédiaire (+0) | Prière Intermédiaire (+0) |
 | Compétence | Prière (Sociabilité) | Prière (Sociabilité) |
 | NI requis | Non (succès simple suffit) | Non (succès simple suffit) |
-| Contre-sort possible | Non (LDB 46 l.154 : ne cible pas) | Non (idem) |
+| Contre-sort possible | Non (LDB 46 l.157 : ne cible pas) | Non (idem) |
 
 Les Bénédictions restent généralement discrètes : seuls ceux qui possèdent le Talent **Visions sacrées** les perçoivent distinctement.
 
@@ -153,7 +153,7 @@ Les Bénédictions restent généralement discrètes : seuls ceux qui possèdent
 
 > « Pour proférer une Bénédiction ou un Miracle, effectuez un Test de **Prière Intermédiaire (+0)**. Sur un succès, votre Bénédiction, ou votre Miracle, se manifeste selon les règles, et un DR élevé vous donnera des effets bonus. Sur un échec, les mots sont prononcés, mais votre dieu, pour quelque raison que ce soit, refuse de les entendre. Si vous faites une Maladresse au Test de Prière, vous avez offensé votre dieu et vous devez effectuer un lancer sur le tableau de la Colère des dieux. »
 
-**Compétence** : Prière → valeur = Sociabilité (ou bonus de Sociabilité selon la formule de compétence). `LDB 12 l.X` (Compétences avancées) + règle de défaut `LDB 40 l.98-98`.
+**Compétence** : Prière → valeur = Sociabilité (ou bonus de Sociabilité selon la formule de compétence). `LDB 12 l.X` (Compétences avancées) + règle de défaut `LDB 40 l.96-96`.
 
 **Parler est obligatoire** : la Prière doit être entonnée (parlée ou chantée) avec conviction. Un MJ peut imposer une Difficulté plus élevée si la Prière est murmurée ou sans conviction. `LDB 40 l.39-42` (Règle optionnelle « Prêchez, ma sœur ! »).
 
@@ -368,7 +368,7 @@ Le MJ peut aussi utiliser la table ou y piocher des résultats chaque fois qu'un
 
 ## Table d100 — Colère des dieux (verbatim)
 
-**Sources RAW** : `LDB 40 l.52-98`
+**Sources RAW** : `LDB 40 l.52-96`
 
 ### Règle
 
@@ -451,25 +451,25 @@ Le MJ peut aussi utiliser la table ou y piocher des résultats chaque fois qu'un
 | 146–150 | **Je te chasse** : votre dieu vous abandonne. Vous perdez les Talents *Béni* et *Invocation* de façon permanente, et toutes les Améliorations de Prière. De plus, tous les fidèles de votre dieu sont automatiquement informés de votre situation : tous les Tests pour interagir avec eux sont automatiquement *Très difficile (−30)*, et ne peuvent être modifiés positivement. |
 | 151+ | **Appelé à rendre des comptes** : vous êtes convoqué devant votre dieu pour affronter le jugement dernier. À moins que vous n'ayez des Points de Destin, vous ne reviendrez jamais. Si vous dépensez un Point de Destin, vous êtes renvoyé à un moment choisi par le MJ, et vous subissez également les effets de *Je te chasse* (ci-dessus). |
 
-**Note d'implémentation** : l'entrée 81–87 possède un palier d'échec aggravé (−4 DR ou moins → État *Inconscient*), porté par le palier `test.onFailHard` de la rangée `colere-purifier-la-chair` (`src/data/miscast.json`). `LDB 40 l.90-92`.
+**Note d'implémentation** : l'entrée 81–87 possède un palier d'échec aggravé (−4 DR ou moins → État *Inconscient*), porté par le palier `test.onFailHard` de la rangée `colere-purifier-la-chair` (`src/data/miscast.json`). `LDB 40 l.88-90`.
 
 ---
 
 ## Pénitence
 
-**Sources RAW** : `LDB 40 l.95-97`
+**Sources RAW** : `LDB 40 l.93-95`
 
 ### Règle
 
 #### Péché et Colère des dieux › Pénitence
 
-**Le MJ choisit une Pénitence à la mesure de la faute**, ou te laisse la choisir. Si tu n'es pas assez repentant, d'autres châtiments suivent. Chaque dieu a les siennes. (LDB 40 l.97)
+**Le MJ choisit une Pénitence à la mesure de la faute**, ou te laisse la choisir. Si tu n'es pas assez repentant, d'autres châtiments suivent. Chaque dieu a les siennes. (LDB 40 l.95)
 
-**Tu l'apprends** par une vision, une inspiration ou, très rarement, ton dieu lui-même. Sinon, par un membre de ton culte ou par un Serviteur divin. (LDB 40 l.97)
+**Tu l'apprends** par une vision, une inspiration ou, très rarement, ton dieu lui-même. Sinon, par un membre de ton culte ou par un Serviteur divin. (LDB 40 l.95)
 
 #### Péché et Colère des dieux › Serviteurs divins
 
-**Un Serviteur divin** sert un dieu comme un démon sert le Chaos. Il ressemble à un animal, loup blanc pour Ulric ou aigle doré pour Myrmidia, ou à un fidèle mort, comme un prêtre légendaire. Pour son profil, le MJ modifie un animal, un humain ou un démon. (LDB 40 l.93)
+**Un Serviteur divin** sert un dieu comme un démon sert le Chaos. Il ressemble à un animal, loup blanc pour Ulric ou aigle doré pour Myrmidia, ou à un fidèle mort, comme un prêtre légendaire. Pour son profil, le MJ modifie un animal, un humain ou un démon. (LDB 40 l.91)
 
 ### Preuves
 
@@ -495,10 +495,10 @@ Certaines entrées de la Colère des dieux exigent une Pénitence. Le MJ déterm
 | Tout dieu qui a des Bénis | l'Activité *Don à son culte* (règle `actes-de-foi`) | `LDB 40 l.50` |
 
 - **Une fois par semaine** pour le culte entier, tous actes confondus (maison).
-- **Pénitence due** : l'acte l'achève d'office, sans Test (`LDB 40 l.97`). Il avance d'un cran toutes les rangées de Colère qui en attendent.
-- **Aucune Pénitence due, mais un Péché** : l'acte offre le Test d'absolution de l'Activité Pénitence (`ACE 12 l.15`), 1 Point de Péché, 2 dès +4 DR. Accepter prend la semaine, réussi ou non ; refuser ne coûte rien. `LDB 40 l.50`
-- L'Activité Pénitence réussie achève aussi une Pénitence due. `ACE 12 l.15`
-- Cadences, en donnée (règle `actes-de-foi`, maison) : un commandement enfreint pèse une fois par jour, les pénitences d'un culte valent une fois par semaine. `LDB 40 l.29`, `LDB 40 l.97`
+- **Pénitence due** : l'acte l'achève d'office, sans Test (`LDB 40 l.95`). Il avance d'un cran toutes les rangées de Colère qui en attendent.
+- **Aucune Pénitence due, mais un Péché** : l'acte offre le Test d'absolution de l'Activité Pénitence (`ACE 93 l.15`), 1 Point de Péché, 2 dès +4 DR. Accepter prend la semaine, réussi ou non ; refuser ne coûte rien. `LDB 40 l.50`
+- L'Activité Pénitence réussie achève aussi une Pénitence due. `ACE 93 l.15`
+- Cadences, en donnée (règle `actes-de-foi`, maison) : un commandement enfreint pèse une fois par jour, les pénitences d'un culte valent une fois par semaine. `LDB 40 l.29`, `LDB 40 l.95`
 - Rangées levées par des Pénitences : 96–100 (un Point de Péché de plus par semaine due, maison), 111–115, 131–135, 136–140. `LDB 40 l.75-83`
 - Chaque châtiment dû coexiste avec les autres, la même rangée deux fois comprise. `LDB 40 l.75-83`
 - Rangées levées par un Test de Prière : 16–20 (Accessible), 66–70 (Intermédiaire). Le Test se rejoue à la fin de chaque Round, en combat et hors combat, sans coûter d'Action. `LDB 40 l.59`, `LDB 40 l.68`
@@ -507,7 +507,7 @@ Certaines entrées de la Colère des dieux exigent une Pénitence. Le MJ déterm
 - Rangée 151+ : les effets de 146–150, puis la mort, que seul un Point de Destin évite. `LDB 40 l.86`
 - Les fidèles du dieu, pour les −30 de 136–140 et de 146–150 : les Groupes que ce dieu est seul à accorder, et l'interlocuteur qui sert ce dieu ou l'un de ses aspects. `LDB 40 l.83`, `LDB 40 l.85`
 
-**Serviteurs divins** : séides surnaturels du dieu dans le royaume matériel, prenant l'apparence d'un animal préféré ou d'un dévot défunt. Construits avec les règles du bestiaire (ch. 12). `LDB 40 l.91-93` Chaque dieu a le sien au `serviteur` de `gods.json` (maison), Magique ; à la rangée 141–145 il attaque le prêtre. `LDB 40 l.84`
+**Serviteurs divins** : séides surnaturels du dieu dans le royaume matériel, prenant l'apparence d'un animal préféré ou d'un dévot défunt. Construits avec les règles du bestiaire (ch. 12). `LDB 40 l.89-91` Chaque dieu a le sien au `serviteur` de `gods.json` (maison), Magique ; à la rangée 141–145 il attaque le prêtre. `LDB 40 l.84`
 
 ---
 
@@ -529,7 +529,7 @@ Deux seuls moyens de retirer des Points de Péché :
 1. **Jet de Colère des dieux** : après chaque déclenchement, réduire le total de 1 (minimum 0) automatiquement.
 2. **Comportement pieux** (règle optionnelle) : un pèlerinage difficile, une donation importante, ou une acte d'expiation notable → le MJ peut accorder le retrait de 1 Point de Péché ou plus avec un **Test de Prière réussi** (pour illustrer l'imploration d'absolution). Ce Test risque lui-même de déclencher la Colère des dieux.
 
-**La donation importante, en jeu** : l'Activité *Don à son culte* (`don-au-culte`), 1 CO et une Activité (maison), au temple du dieu du héros ou de l'un de ses aspects (maison ; le temple dit son dieu, `PlaceService.dieu`). Elle vaut un acte de [Pénitence](#pénitence), à la même cadence, et ne s'ouvre qu'à qui a une faute à racheter et n'a pas déjà fait pénitence de la semaine. `LDB 40 l.50` La Vieille Foi n'a pas de temple : ses fidèles lisent le refus. L'Activité *Pénitence* d'Altdorf reste un pèlerinage (`ACE 12 l.15`).
+**La donation importante, en jeu** : l'Activité *Don à son culte* (`don-au-culte`), 1 CO et une Activité (maison), au temple du dieu du héros ou de l'un de ses aspects (maison ; le temple dit son dieu, `PlaceService.dieu`). Elle vaut un acte de [Pénitence](#pénitence), à la même cadence, et ne s'ouvre qu'à qui a une faute à racheter et n'a pas déjà fait pénitence de la semaine. `LDB 40 l.50` La Vieille Foi n'a pas de temple : ses fidèles lisent le refus. L'Activité *Pénitence* d'Altdorf reste un pèlerinage (`ACE 93 l.15`).
 
 > « Sinon, la seule façon de retirer des Points de Péché est d'effectuer un lancer sur le tableau de la Colère des dieux. »
 > — LDB 40 l.50
@@ -538,15 +538,15 @@ Deux seuls moyens de retirer des Points de Péché :
 
 ## Petites Prières — règle optionnelle
 
-**Sources RAW** : `LDB 25 l.23-24`
+**Sources RAW** : `LDB 25 l.21-22`
 
 ### Règle
 
 #### Faire une prière › Prier sans être Béni <!-- option: Prier sans être Béni -->
 
-Dans un lieu saint, avec une offrande et une raison justes, le MJ lance 1d100 en secret : sur **01**, le dieu t'entend. La Compétence Prière peut augmenter tes chances. (LDB 25 l.24)
+Dans un lieu saint, avec une offrande et une raison justes, le MJ lance 1d100 en secret : sur **01**, le dieu t'entend. La Compétence Prière peut augmenter tes chances. (LDB 25 l.22)
 
-**S'il t'entend**, il t'aide à sa façon, vers un but qui compte pour lui : un bonus à un jet, une Compétence ou une prière pour une seule fois. (LDB 25 l.24)
+**S'il t'entend**, il t'aide à sa façon, vers un but qui compte pour lui : un bonus à un jet, une Compétence ou une prière pour une seule fois. (LDB 25 l.22)
 
 ### Preuves
 
@@ -560,7 +560,7 @@ Les Prières adressées par des non-Bienheureux dans des sites sacrés peuvent e
 
 Les cultes sont organisés en **ordres** (monastiques, templiers, presbytéraux, mendiants) qui vouent allégeance au chef du culte et non à la noblesse locale. Ils entretiennent des **sites sacrés** (temples, abbayes, sanctuaires) à travers le Vieux Monde. Le **Grand Conclave** (créé par Magnus le Pieux) réunit tous les cinq ans les représentants des dix cultes principaux de l'Empire.
 
-Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhya, Shallya, Sigmar, Taal, Ulric, Verena. `LDB 25 l.35-36`
+Les dix cultes siégeant au Grand Conclave : Manann, Morr, Myrmidia, Ranald, Rhya, Shallya, Sigmar, Taal, Ulric, Verena. `LDB 25 l.33-34`
 
 **Bénédictions par culte (6 bénédictions chacun)** — catalogue à produire séparément (ch. 41) :
 
@@ -610,7 +610,7 @@ Carrières : Nonne, Prêtre, Prêtre guerrier. `ADE3 53 l.5-9`
 | *Ulric* | Guerre, hiver, loups, Middenland | Guerriers, Middenlanders | Armes, trophées, bière, peaux de loups |
 | *Verena* | Apprentissage, justice, sagesse | Scribes, juristes, érudits | Livres, connaissances, actions justes |
 
-(LDB 25 l.40-51)
+(LDB 25 l.38-49)
 
 #### Les dix cultes de l'Empire › Manann
 
@@ -628,19 +628,19 @@ Carrières : Nonne, Prêtre, Prêtre guerrier. `ADE3 53 l.5-9`
 
 **Pénitences :** des pèlerinages risqués en mer, des épreuves de navigation, ou une expédition contre les ennemis du dieu, surtout les fidèles de Stromfels. (LDB 26 l.29)
 
-**Autres Miracles :** =. (MDG 10 l.234)
+**Autres Miracles :** =. (MDG 50 l.5)
 
-**Trois navires bénis au plus entre deux pleines lunes de Mannslieb.** Au-delà, chaque Test de Prière raté coûte au navire **1d10 d'Humeur de Manann** et te vaut **1 Point de Péché**. (MDG 10 l.236)
+**Trois navires bénis au plus entre deux pleines lunes de Mannslieb.** Au-delà, chaque Test de Prière raté coûte au navire **1d10 d'Humeur de Manann** et te vaut **1 Point de Péché**. (MDG 50 l.7)
 
-**En mer, révère Manann avant tout autre dieu**, et respecte ses enfants : Triton, les naïades, les esprits de l'eau, les sirènes et certains monstres marins. Les autres commandements changent d'un port à l'autre : le MJ les invente. (MDG 10 l.102, MDG 10 l.108, MDG 10 l.110)
+**En mer, révère Manann avant tout autre dieu**, et respecte ses enfants : Triton, les naïades, les esprits de l'eau, les sirènes et certains monstres marins. Les autres commandements changent d'un port à l'autre : le MJ les invente. (MDG 48 l.99, MDG 48 l.105, MDG 48 l.107)
 
-**Sel sacré :** de l'eau de mer prise à marée haute à l'équinoxe de printemps, bénie par 2 heures de prière. Il a **50 % de chances** d'agir : (MDG 10 l.114, MDG 10 l.116)
+**Sel sacré :** de l'eau de mer prise à marée haute à l'équinoxe de printemps, bénie par 2 heures de prière. Il a **50 % de chances** d'agir : (MDG 48 l.111, MDG 48 l.113)
 
-- **Jeté sur des eaux agitées**, il les calme. (MDG 10 l.118)
-- **Jeté dans la brume**, il l'éclaircit d'un cran : Purée de pois, Brouillard, Brume, Dégagé. (MDG 10 l.119)
-- **Frotté sur les mains d'un fidèle**, il lui donne **+1 DR** aux Tests de Navigation pendant 1d10 heures. (MDG 10 l.120)
-- **Jeté sur une créature aquatique** d'Intelligence 15 au plus, il l'oblige à un Test de Calme Complexe (-10) ou à subir 1 *Brisé*. (MDG 10 l.121)
-- **En haute mer**, il rend mangeable la nourriture gâtée. (MDG 10 l.122)
+- **Jeté sur des eaux agitées**, il les calme. (MDG 48 l.115)
+- **Jeté dans la brume**, il l'éclaircit d'un cran : Purée de pois, Brouillard, Brume, Dégagé. (MDG 48 l.116)
+- **Frotté sur les mains d'un fidèle**, il lui donne **+1 DR** aux Tests de Navigation pendant 1d10 heures. (MDG 48 l.117)
+- **Jeté sur une créature aquatique** d'Intelligence 15 au plus, il l'oblige à un Test de Calme Complexe (-10) ou à subir 1 *Brisé*. (MDG 48 l.118)
+- **En haute mer**, il rend mangeable la nourriture gâtée. (MDG 48 l.119)
 
 #### Les dix cultes de l'Empire › Morr
 
@@ -674,21 +674,21 @@ Carrières : Nonne, Prêtre, Prêtre guerrier. `ADE3 53 l.5-9`
 
 **Pénitences :** souvent militaires : vaincre un champion ennemi en combat singulier, entraîner des paysans et les mener à la défense de leur village, protéger une route de pèlerinage. (LDB 28 l.35)
 
-**Autres Miracles :** =. (AA 06 l.467)
+**Autres Miracles :** =. (AA 40 l.5)
 
-**L'honneur t'engage, toi.** Une ruse de guerre menée par ton armée ne le viole pas, si le but la justifie. (AA 06 l.219)
+**L'honneur t'engage, toi.** Une ruse de guerre menée par ton armée ne le viole pas, si le but la justifie. (AA 31 l.11)
 
-**Les prisonniers** à respecter sont les humains, les nains, les elfes et les halflings. Exécuter un skaven, un orc ou un gobelin vaincu offense rarement la déesse ; le faire souffrir pour rien, si. (AA 06 l.223)
+**Les prisonniers** à respecter sont les humains, les nains, les elfes et les halflings. Exécuter un skaven, un orc ou un gobelin vaincu offense rarement la déesse ; le faire souffrir pour rien, si. (AA 31 l.15)
 
-**Un ordre contre-productif** n'est plus tenu pour honorable si tu dis pourquoi. Mais la déesse a déjà puni qui désobéissait sans voir toute la stratégie. (AA 06 l.231, AA 06 l.233)
+**Un ordre contre-productif** n'est plus tenu pour honorable si tu dis pourquoi. Mais la déesse a déjà puni qui désobéissait sans voir toute la stratégie. (AA 31 l.23, AA 31 l.25)
 
-**Les faibles** sont ceux qui ne combattent pas. (AA 06 l.237)
+**Les faibles** sont ceux qui ne combattent pas. (AA 31 l.29)
 
 #### Les dix cultes de l'Empire › Ranald
 
 **Bénédictions :** =. (LDB 41 l.35)
 
-**Miracles :** =. (LDB 42 l.165)
+**Miracles :** =. (LDB 42 l.163)
 
 **Commandements :** (LDB 29 l.39)
 
@@ -832,20 +832,20 @@ Carrières : Nonne, Prêtre, Prêtre guerrier. `ADE3 53 l.5-9`
 
 #### Autres cultes › Stromfels, le Dieu Requin
 
-**Bénédictions :** =. (MDG 11 l.152)
+**Bénédictions :** =. (MDG 53 l.9)
 
-**Miracles :** =. (MDG 11 l.146)
+**Miracles :** =. (MDG 53 l.3)
 
-**À 2 Points de Péché**, tu ne peux plus te servir du Talent *Invocation*. **À 5**, du Talent *Béni* non plus. (MDG 11 l.148)
+**À 2 Points de Péché**, tu ne peux plus te servir du Talent *Invocation*. **À 5**, du Talent *Béni* non plus. (MDG 53 l.5)
 
-**Commandements :** (MDG 11 l.60)
+**Commandements :** (MDG 51 l.59)
 
-- **Ne fais jamais de prisonniers**, même contre rançon : abandonne-les ou jette-les à la mer. Tranche d'abord la langue d'un prêtre de Manann. (MDG 11 l.64, MDG 11 l.66)
-- **Cherche le pouvoir pour lui-même.** Respecte un chef fort, renverse un chef affaibli. (MDG 11 l.70)
-- **Le pouvoir vient de la force du corps.** Un Prêtre de Stromfels monte d'abord sa Force jusqu'au minimum du niveau suivant de sa Carrière, avant ses autres Caractéristiques. Sinon, il gagne des Points de Péché. (MDG 11 l.74)
-- **Offre un sacrifice à chaque équinoxe** : un humain ou un elfe, jeté à la mer ou noyé. (MDG 11 l.78)
+- **Ne fais jamais de prisonniers**, même contre rançon : abandonne-les ou jette-les à la mer. Tranche d'abord la langue d'un prêtre de Manann. (MDG 51 l.63, MDG 51 l.65)
+- **Cherche le pouvoir pour lui-même.** Respecte un chef fort, renverse un chef affaibli. (MDG 51 l.69)
+- **Le pouvoir vient de la force du corps.** Un Prêtre de Stromfels monte d'abord sa Force jusqu'au minimum du niveau suivant de sa Carrière, avant ses autres Caractéristiques. Sinon, il gagne des Points de Péché. (MDG 51 l.73)
+- **Offre un sacrifice à chaque équinoxe** : un humain ou un elfe, jeté à la mer ou noyé. (MDG 51 l.77)
 
-**Pénitences :** nager parmi les requins, partir en raid, mener un grand assaut. Pour une offense grave, combattre un requin gris à barbelures avec une dague pour seule arme. (MDG 11 l.82)
+**Pénitences :** nager parmi les requins, partir en raid, mener un grand assaut. Pour une offense grave, combattre un requin gris à barbelures avec une dague pour seule arme. (MDG 51 l.81)
 
 #### Autres cultes › Solkan, le Vengeur
 
@@ -892,57 +892,57 @@ Carrières : Nonne, Prêtre, Prêtre guerrier. `ADE3 53 l.5-9`
 
 #### Dieux des autres peuples › Déesse-Araignée, déesse des gobelins
 
-**Bénédictions :** =. (ZI 01 l.193)
+**Bénédictions :** =. (ZI 07 l.85)
 
-**Miracles :** =. (ZI 01 l.195)
+**Miracles :** =. (ZI 07 l.87)
 
 #### Dieux des autres peuples › Evawn, déesse gnome
 
-**Domaine :** voyage, commerce et vol. (NADJ 15 l.126)
+**Domaine :** voyage, commerce et vol. (NADJ 52 l.13)
 
-**Bénédictions :** =. (NADJ 15 l.126)
+**Bénédictions :** =. (NADJ 52 l.13)
 
-**Miracles :** =. (NADJ 15 l.126)
+**Miracles :** =. (NADJ 52 l.13)
 
-**Commandements :** (NADJ 15 l.140)
+**Commandements :** (NADJ 52 l.27)
 
-- Une pièce sur dix appartient à Evawn. (NADJ 15 l.142)
-- Fais un profit chaque jour, par le vol ou par le commerce. (NADJ 15 l.143)
-- Ne te fais jamais prendre à mentir. (NADJ 15 l.144)
-- Ne reste jamais plus d'un mois au même endroit. (NADJ 15 l.145)
-- Vole ce qui est utile aux gnomes et rapporte-le à ton clan. (NADJ 15 l.146)
+- Une pièce sur dix appartient à Evawn. (NADJ 52 l.29)
+- Fais un profit chaque jour, par le vol ou par le commerce. (NADJ 52 l.30)
+- Ne te fais jamais prendre à mentir. (NADJ 52 l.31)
+- Ne reste jamais plus d'un mois au même endroit. (NADJ 52 l.32)
+- Vole ce qui est utile aux gnomes et rapporte-le à ton clan. (NADJ 52 l.33)
 
 #### Dieux des autres peuples › Mabyn, déesse gnome
 
-**Domaine :** ombres, vengeance et magie. (NADJ 15 l.127)
+**Domaine :** ombres, vengeance et magie. (NADJ 52 l.14)
 
-**Bénédictions :** =. (NADJ 15 l.127)
+**Bénédictions :** =. (NADJ 52 l.14)
 
-**Miracles :** = (NADJ 15 l.127)
+**Miracles :** = (NADJ 52 l.14)
 
-**Commandements :** (NADJ 15 l.152)
+**Commandements :** (NADJ 52 l.39)
 
-- Protège à tout prix les galeries des gnomes. (NADJ 15 l.154)
-- Venge toujours un tort fait à toi, à ton clan ou à ton terrier. (NADJ 15 l.155)
-- Ne révèle jamais à l'extérieur où se trouve ton terrier. (NADJ 15 l.156)
-- Exerce-toi à l'épée au moins une heure par jour. (NADJ 15 l.157)
-- Ne te laisse jamais repérer quand tu veux passer inaperçu. (NADJ 15 l.158)
+- Protège à tout prix les galeries des gnomes. (NADJ 52 l.41)
+- Venge toujours un tort fait à toi, à ton clan ou à ton terrier. (NADJ 52 l.42)
+- Ne révèle jamais à l'extérieur où se trouve ton terrier. (NADJ 52 l.43)
+- Exerce-toi à l'épée au moins une heure par jour. (NADJ 52 l.44)
+- Ne te laisse jamais repérer quand tu veux passer inaperçu. (NADJ 52 l.45)
 
 #### Dieux des autres peuples › Ringil, dieu gnome
 
-**Domaine :** divertissement, espionnage et tromperie. (NADJ 15 l.128)
+**Domaine :** divertissement, espionnage et tromperie. (NADJ 52 l.15)
 
-**Bénédictions :** =. (NADJ 15 l.128)
+**Bénédictions :** =. (NADJ 52 l.15)
 
-**Miracles :** =. (NADJ 15 l.128)
+**Miracles :** =. (NADJ 52 l.15)
 
-**Commandements :** (NADJ 15 l.164)
+**Commandements :** (NADJ 52 l.51)
 
-- Ne refuse jamais une demande raisonnable de divertir autrui. (NADJ 15 l.166)
-- Ne partage aucun secret hors de ton clan, de ton culte ou de tes amis. (NADJ 15 l.167)
-- Pas de moment sérieux sans une plaisanterie, une chanson ou un tour. (NADJ 15 l.168)
-- Une farce est la meilleure des vengeances. (NADJ 15 l.169)
-- Apprends un secret utile chaque semaine. (NADJ 15 l.170)
+- Ne refuse jamais une demande raisonnable de divertir autrui. (NADJ 52 l.53)
+- Ne partage aucun secret hors de ton clan, de ton culte ou de tes amis. (NADJ 52 l.54)
+- Pas de moment sérieux sans une plaisanterie, une chanson ou un tour. (NADJ 52 l.55)
+- Une farce est la meilleure des vengeances. (NADJ 52 l.56)
+- Apprends un secret utile chaque semaine. (NADJ 52 l.57)
 
 #### Dieux des autres peuples › Prêtres nains, elfes et halflings
 
@@ -976,10 +976,10 @@ Les commandements sont les préceptes spécifiques à chaque culte dont la viola
 | Verena | extorquer ; mentir ou répandre des rumeurs | 2 ; 1 | `LDB 35 l.35` ; `LDB 35 l.32` |
 | Handrich | répandre des rumeurs | 1 | `ADE3 31 l.25` |
 | Solkan | se livrer aux amusements | 1 | `ADE3 45 l.8` |
-| Stromfels | augmenter une autre Caractéristique avant la Force | 1 | `MDG 11 l.72-74` |
+| Stromfels | augmenter une autre Caractéristique avant la Force | 1 | `MDG 51 l.71-73` |
 | Vieille Foi | blesser une bête hors légitime défense ; abattre la forêt | 2 | `ADE3 52 l.6` ; `ADE3 52 l.5` |
 
-- Le prêtre est averti avant l'acte, pour tous ceux que son geste atteint (Explosion, Tir de zone, tas, pilonnage, volée, zone et cibles d'un sort), et renonce ou persiste (`LDB 40 l.25-31`), pour toute la volée quand il renonce à une cible (maison) ; une fenêtre qui offre déjà ce choix (attaque gratuite, coup sur un fuyard, arme saisie au vol) porte l'avertissement sur l'option qui l'enfreint. Un sort qui arme son lanceur avertit sur l'arme choisie, en combat et hors combat ; inscrit sur un parchemin, un sort n'est pas lancé et n'avertit pas (`VDM 12 l.79`). Servir une pièce de siège, chef ou renfort, c'est prendre une arme (`LDB 31 l.39`). Le Péché tombe à l'acte accompli, une fois par jour et par commandement (maison).
+- Le prêtre est averti avant l'acte, pour tous ceux que son geste atteint (Explosion, Tir de zone, tas, pilonnage, volée, zone et cibles d'un sort), et renonce ou persiste (`LDB 40 l.25-31`), pour toute la volée quand il renonce à une cible (maison) ; une fenêtre qui offre déjà ce choix (attaque gratuite, coup sur un fuyard, arme saisie au vol) porte l'avertissement sur l'option qui l'enfreint. Un sort qui arme son lanceur avertit sur l'arme choisie, en combat et hors combat ; inscrit sur un parchemin, un sort n'est pas lancé et n'avertit pas (`VDM 74 l.27`). Servir une pièce de siège, chef ou renfort, c'est prendre une arme (`LDB 31 l.39`). Le Péché tombe à l'acte accompli, une fois par jour et par commandement (maison).
 - « Légitime défense » : la règle `legitime-defense` (`src/data/regles.json`, `LDB 40 l.29`, maison).
 - Un prêtre que nul joueur ne tient n'enfreint jamais de plein gré : il choisit une autre cible s'il lui en reste une, sous Frénésie seulement parmi les ennemis les plus proches (`LDB 21 l.33`) ; au contact des seules cibles que son dieu protège, il se désengage par Esquive, sinon se met sur la défensive ; si tout le camp adverse lui est interdit, il se bat, et ne pèche pas (maison). Un coup ordonné que son dieu retient (la bordée d’une coque, le coup dû au fuyard, `LDB 15 l.63`) ne part pas, et le journal le dit ; une cible qu’il contourne de lui-même ne dit rien. Un coup de plus (Tir rapide, 2ᵉ frappe, enchaînement, attaque gratuite, Riposte choisie, rebond ou cible en plus d’un sort) ne part pas s’il ne lui reste qu’une cible protégée, et ne dit rien non plus ; un projectile de volée peut encore suivre le premier sur sa cible (maison).
 - Sous la **Bénédiction de Conscience**, ami ou ennemi, prêtre ou non, le béni passe un Test de Force Mentale Accessible (+20) avant chacun de ces actes, pour le dieu du lanceur ; raté, il perd son Action (`LDB 41 l.76`) : à son tour, celle de ce tour, que rien ne lui rend, ni la suite d’une attaque gratuite ni une Action de plus ; hors de son tour (Riposte, attaque gratuite, coup sur un fuyard), celle de son prochain tour, et elle seule : une Action de plus y reste offerte, le livre ne disant pas laquelle il perd (maison) ; servant d’une pièce sans tour propre, celle du Round. L’échec tient : le même geste contre les mêmes commandements reste refusé jusqu’à la fin du tour en combat (sans tour propre, celui de la coque qu’il sert), jusqu’au lendemain hors combat (maison).
@@ -1021,23 +1021,6 @@ Les commandements sont les préceptes spécifiques à chaque culte dont la viola
 - [`talents.md`](talents.md) — Béni, Invocation, Visions sacrées, Destinée (acquis via Miracle « Condamné »).
 
 ---
-
-
----
-
-<!-- MDG-INTEGRATION -->
-
-VÉRIFIÉ — aucune correction nécessaire. Toutes les réfs `MDG 10/11 l.X` résolvent exactement, toutes les citations « » sont verbatim, toutes les valeurs mécaniques sont sourcées. Les topics ci-dessous sont validés tels quels (collez l'original). Détail du contrôle ligne par ligne :
-
-TOPIC 1 (Culte de Manann) — `MDG 10 l.100` = ligne 100 (« Les commandements exposés dans WFJDR (en page 205) sont universels. ») VERBATIM ✓ ; croyance « domaine en mer » = l.102 ✓ ; croyance « conter exploits » = l.104 ✓ ; commandements locaux = l.108+110 ✓ ; `MDG 10 l.236` = ligne 236, citation plafond 3 navires VERBATIM (incl. « voir page 130 ») ✓.
-
-TOPIC 2 (Miracles de Manann) — plage `l.232-303` correcte ; chaque ligne de table vérifiée : Apaiser l.240-242 ✓, Albatros l.244-250 ✓ (citation l.250 VERBATIM), Marinier l.252-256 ✓, Contre-courants l.258-268 ✓ (−1 M / −1 DR Man, l.266-268), Malédiction de la mer l.270-278 ✓ (+2 Dégâts), Navigation bénie l.280-284 ✓ (Humeur +2d10 −1/Péché), Repousser l.286-294 ✓ (Aquatique/Créature marine), Respiration aquatique l.296-302 ✓ (BSoc minutes). Sel sacré l.112-122 ✓, citation l.116 VERBATIM, Int ≤ 15 / Calme Complexe (−10) / Brisé (l.121) ✓.
-
-TOPIC 3 (Culte de Stromfels) — `MDG 11 l.3` = titre ✓ ; `l.56-78` = COMMANDEMENTS ✓ ; `l.148` = restriction Talent ✓ ; crime capital l.19 VERBATIM ✓ ; cmd 1 l.62-66 ✓, cmd 2 l.68-70 ✓, cmd 3 l.72-74 + citation Force l.74 VERBATIM ✓, cmd 4 l.76-78 ✓ ; restriction Invocation≥2 / Béni≥5 l.148 VERBATIM ✓ ; Bénédictions l.152 ✓ ; Pénitences l.80-82 ✓. Faits (Casa Squallo / Myrmidia / Sartosa / Traité 2150 CI / pas de hiérarchie ni ordres ni livres) tous confirmés (l.5/9/13/17-19/40).
-
-TOPIC 4 (Miracles de Stromfels) — plage `l.146-225` correcte ; Faire fi l.156-171 ✓, table l.166-171 (4 lignes d10 transcrites mot pour mot ✓), Flairer le sang l.173-177 ✓ + citation l.177 VERBATIM ✓, Lame de fond l.179-185 ✓ (IC 15), Mal de mer l.187-195 ✓ (BF heures), Malédiction maîtresse cruelle l.197-205 ✓ (Calme Complexe −10 / Exténué persiste), Sacrifice à Stromfels l.207-215 ✓ (double Indice Voie d'eau), Vents de tempête l.217-225 ✓ (Force minutes, +1 cran).
-
-SEULE RÉSERVE (non bloquante, à laisser tel quel) : dans le « Voir aussi » du Topic 1, l'équivalence `WFJDR p.205 = LDB 26` est une assertion éditoriale du topic, non vérifiable depuis ces deux seuls fichiers MDG (la source dit seulement « WFJDR, page 205 »). Mapping plausible (chap. religion du LDB) ; conservé.
 
 ## Bilan de fidélité
 

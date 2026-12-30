@@ -7,7 +7,7 @@ import { armeAuProfilDeLaForme, conjureFormOptions, specDArmeInvoquee, type OpDA
 import type { Combatant } from './types';
 
 describe('Formes d’arme invoquée', () => {
-  // LDB 47 l.321 ; LRCC 23 l.69
+  // LDB 47 l.319 ; LRCC 23 l.69
   it('lit le registre du groupe de la forme dans chaque catalogue et conserve son profil', () => {
     const source = { book: 'livre-de-base', page: 1 } as const;
     const groupe = {
@@ -33,7 +33,7 @@ describe('Formes d’arme invoquée', () => {
     expect(invoquer(a)).toMatchObject({ ...profil, type: 'melee' });
   });
 
-  // LDB 47 l.321
+  // LDB 47 l.319
   it('propose la forme d’une arme et la Spé d’une compétence du catalogue passé', () => {
     const source = { book: 'livre-de-base', page: 1 } as const;
     const lanceur = {
@@ -55,7 +55,7 @@ describe('Formes d’arme invoquée', () => {
     expect(conjureFormOptions(lanceur, cat)).toEqual([{ weapon: 'rapiere-du-banc', group: 'escrime' }]);
   });
 
-  // LDB 47 l.321
+  // LDB 47 l.319
   it('retient la même arme privée lorsque son catalogue supplante Inoffensive', () => {
     const source = { book: 'livre-de-base', page: 1 } as const;
     const inoffensive = {

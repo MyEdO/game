@@ -188,7 +188,7 @@ describe('GOLDEN parité Lot 2 — cœur discrétionnaire (enumerate → score �
     expect(chooseEnemyAction(input(e, [h], { spells: [castable({ id: 'vortex-d-ames', landProb: () => 0.1, focusState: { rounds: 2, landProbNI0: () => 0.9 } })] }))).toEqual({ kind: 'focalisation', spell: 'vortex-d-ames' });
   });
 
-  it('focalisable MAIS adversaire au contact + arme de mêlée → ne focalise pas (risque d’interruption, LDB 46 l.144)', () => {
+  it('focalisable MAIS adversaire au contact + arme de mêlée → ne focalise pas (risque d’interruption, LDB 46 l.147)', () => {
     const e = mk('e', 'ennemis', { x: 5, y: 5 }, { weapons: [MELEE] });
     const adj = mk('adj', 'groupe', { x: 5, y: 6 });
     expect(chooseEnemyAction(input(e, [adj], { spells: [castable({ id: 'vortex-d-ames', landProb: () => 0.1, focusState: { rounds: 2, landProbNI0: () => 0.9 } })] })).kind).not.toBe('focalisation');

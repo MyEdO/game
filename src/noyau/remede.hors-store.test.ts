@@ -1,7 +1,7 @@
 /**
  * L'ACTE DE SOIN `remede` : un soigneur administre un objet à un patient, au Test de soin que l'objet écrit ou, sans lui,
  * d'une seule Action ; son traitement peut durer plusieurs Rounds. Objets de fixture, aux deux cœurs. LDB 67 l.13 ;
- * CRB 091 l.9 ; CRB 040 l.5 ; MSRC 04 l.23 ; LDB 12 l.174 ; LDB 62 l.335 ; #3549
+ * CRB 091 l.9 ; CRB 040 l.5 ; MSRC 07 l.11 ; LDB 12 l.174 ; LDB 62 l.333 ; #3549
  */
 import { etapeDuSoinDe, imposerAuSoin, lancerLeSoin, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -115,7 +115,7 @@ describe.each(['4e', '5e'] as const)('le remède administré, cœur %s', (coeur)
       expect(traitement()).toEqual({ n: 1, sur: 2 });
     });
 
-    it.each([[0, 1], [2, undefined]] as const)('un coup qui coûte %i Blessures au soigneur laisse %s Round mené (LDB 62 l.335 ; CRB 070 l.65)', (woundsLost, faits) => {
+    it.each([[0, 1], [2, undefined]] as const)('un coup qui coûte %i Blessures au soigneur laisse %s Round mené (LDB 62 l.333 ; CRB 070 l.65)', (woundsLost, faits) => {
       combat(medecin(porte(TROUSSE, 'k')), empoisonne());
       ouvrir(); validerLeSoin(banc);
       const coup: AttackResult = { hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: woundsLost, woundsLost, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
@@ -170,7 +170,7 @@ describe.each(['4e', '5e'] as const)('le remède administré, cœur %s', (coeur)
     expect([effets('al'), effets('doc'), de('al').wounds.current, de('doc').items]).toEqual([1, 0, 6, []]);
   });
 
-  describe('un objet sans Test de soin, donné à un autre (MSRC 04 l.23)', () => {
+  describe('un objet sans Test de soin, donné à un autre (MSRC 07 l.11)', () => {
     it('coûte une Action, sans jet ni Compétence, sa dose au compte du patient', () => {
       combat(heros('doc', { items: [porte(BAUME, 'b'), porte(BAUME, 'b2')] }), heros('al', { pos: { x: 2, y: 1 }, wounds: blessuresDeBase(12, 5) }));
       g().ouvrirLaGuerison('al'); remede('b');

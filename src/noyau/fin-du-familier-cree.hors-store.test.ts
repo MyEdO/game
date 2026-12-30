@@ -1,6 +1,6 @@
 /**
  * #7465 — le familier créé n'est que de son maître (`lienAuMaitre`) : il ne se cède pas, part avec lui, sert ses auras, et
- * disparaît à sa mort, où qu'il soit, sans être hérité ni traumatiser personne. VDM 13 l.374
+ * disparaît à sa mort, où qu'il soit, sans être hérité ni traumatiser personne. VDM 83 l.15
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -69,7 +69,7 @@ const journal = () => g().journal.concat((g().battle?.log ?? []).map((l) => l.en
 const pertes = () => journal().filter((e) => e.sorte === 'fait' && e.fait.genre === 'possession');
 const eprouves = () => (g().pendingCascade?.participants ?? []).map((e) => e.actorId);
 
-describe('son maître mort, il disparaît (VDM 13 l.374)', () => {
+describe('son maître mort, il disparaît (VDM 83 l.15)', () => {
   it.each([
     ['hors combat', false, {}],
     ['laissé à un lieu', false, { location: AU_LIEU }],

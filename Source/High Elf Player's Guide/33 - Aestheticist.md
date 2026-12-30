@@ -2,7 +2,7 @@
 
 ## <span id="page-73-0" data-folio="74"></span>**AESTHETICIST**
 
-#### High Elf
+High Elf
 
 *You move throughout society, advising Elves on aesthetic choices that encourage healthy spiritual harmony.*
 

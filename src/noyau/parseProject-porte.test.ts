@@ -29,7 +29,7 @@ function documentAPort(): Record<string, unknown> {
     scenes: [{ ...emptyScene('s1', 4, 4), label: 'Salle' }],
     worldMap: {
       id: 'm', label: 'Côte', routes: [],
-      places: [{ id: 'l1', label: 'Port', pos: { x: 50, y: 50 }, scene: { id: 's1' }, port: { ref: 'salzenmund' } }],
+      places: [{ id: 'l1', label: 'Port', pos: { x: 50, y: 50 }, scene: { id: 's1' }, port: { navalPort: { id: 'salzenmund' } } }],
     },
   };
 }
@@ -72,14 +72,14 @@ describe('parseProject — le refus est une DONNÉE (`ProjetRefuse`)', () => {
     const doc = documentAPort();
     const carte = doc.worldMap as { places: Record<string, unknown>[] };
     carte.places = [
-      { ...carte.places[0], port: { ref: 'port-mort-1' } },
-      { ...carte.places[0], id: 'l2', port: { ref: 'port-mort-2' } },
+      { ...carte.places[0], port: { navalPort: { id: 'port-mort-1' } } },
+      { ...carte.places[0], id: 'l2', port: { navalPort: { id: 'port-mort-2' } } },
     ];
     const refus = refusDe(doc);
     expect(refus.cause).toBe('schema');
     expect(refus.fautes.map((f) => f.chemin)).toEqual([
-      ['worldMap', 'places', 0, 'port', 'ref'],
-      ['worldMap', 'places', 1, 'port', 'ref'],
+      ['worldMap', 'places', 0, 'port', 'navalPort', 'id'],
+      ['worldMap', 'places', 1, 'port', 'navalPort', 'id'],
     ]);
   });
 

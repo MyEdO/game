@@ -18,10 +18,10 @@ import { TABLE_SALVE_MISFIRE } from '../engine/artilleryMisfire';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-// #450 — branchement de la Table AA « Incidents de Tir d'Artillerie par Salve » (AA 10 l.270-277) :
+// #450 — branchement de la Table AA « Incidents de Tir d'Artillerie par Salve » (AA 79 l.44-51) :
 // une arme dotée de l'Atout *Salve* (id `salve`) qui subit un Incident de tir (`applyOups`,
-// cas `misfire`) tire EN PLUS sur ce tableau d10 dédié — AA 10 l.264. DISTINCT de l'Incident de tir
-// GÉNÉRIQUE d'Arme d'équipe (MDG 12 l.466) déjà résolu par le même appelant.
+// cas `misfire`) tire EN PLUS sur ce tableau d10 dédié — AA 79 l.38. DISTINCT de l'Incident de tir
+// GÉNÉRIQUE d'Arme d'équipe (MDG 58 l.29) déjà résolu par le même appelant.
 //
 // Le d10 de cette table PASSE PAR LA PORTE (#1508 T3b-4) : `applyOups` n'applique rien tant qu'il
 // n'est pas tombé (elle rend `MAIN_RENDUE`), et c'est le JOUEUR qui le pose — d'où `poserLesDes`.
@@ -59,7 +59,7 @@ const setup = (chef: Combatant, aide?: Combatant) => {
   return { get: () => banc.getState(), set: ((patch: never) => banc.setState(patch)) as never };
 };
 
-describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branchement `applyOups`', () => {
+describe('Incident de Tir d’Artillerie par Salve (AA 79 l.44-51) — branchement `applyOups`', () => {
   it('la porte, la ligne affichée et la reprise utilisent la table du catalogue de la partie', () => {
     const chef = mkHero('chef');
     const { get, set } = setup(chef);
@@ -101,7 +101,7 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
     expect(etapeCourante()?.table?.tableId).toBe('artillerie-salve-incident');
     expect(desDeMaladresse(poserLesDes(2)), 'une seule étape : la table (l’arme n’est pas Solide)').toEqual(['casseDArme']);
     expect(chef.wounds.current).toBeLessThan(20);
-    // Table (1-4) : Bras principal, les Dégâts de l'arme et un dé des unités (AA 10 l.270-277).
+    // Table (1-4) : Bras principal, les Dégâts de l'arme et un dé des unités (AA 79 l.44-51).
     const [, rangee, , incident, , salve, touche] = get().battle!.log.map((l) => l.entree);
     expect(rangee).toMatchObject({ sorte: 'donnee', cible: { category: 'oups' }, detail: { nature: 'maladresse', jet: 44 } });
     expect(incident).toEqual({
@@ -120,7 +120,7 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
     expect(issue).toBe(MAIN_RENDUE);
     expect(aide.wounds.current, 'l’équipage n’encaisse rien avant le dé').toBe(20);
     poserLesDes(2);
-    // Générique d'équipe (MDG 12 l.466) ET Table par Salve (AA) frappent tous deux l'aide au moins une fois.
+    // Générique d'équipe (MDG 58 l.29) ET Table par Salve (AA) frappent tous deux l'aide au moins une fois.
     expect(aide.wounds.current).toBeLessThan(20);
   });
 
@@ -133,7 +133,7 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
     expect(chef.wounds.current, 'le dé tombé est appliqué : l’arme est en jeu, libellé ou non').toBeLessThan(20);
   });
 
-  // UNE sauvegarde Solide par Maladresse : #1508 (commentaire du 2026-09-26), #1764 (commentaire du 2026-09-27) ; `LDB 60 l.30`, `l.50`, `LDB 14 l.34`, `AA 10 l.264`.
+  // UNE sauvegarde Solide par Maladresse : #1508 (commentaire du 2026-09-26), #1764 (commentaire du 2026-09-27) ; `LDB 60 l.30`, `l.50`, `LDB 14 l.34`, `AA 79 l.38`.
   it('pièce à Salve AUSSI Bâclée et Solide : UN dé Solide pour l’Incident, lu par Bâclé, l’Incident et la table', () => {
     const piece = { ...salveGun, chambered: 5, qualities: [...salveGun.qualities, { id: 'bacle' }, { id: 'solide', value: 1 }] } as unknown as Weapon;
     for (const [de, brisee] of [[9, false], [2, true]] as const) {
@@ -157,7 +157,7 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
   };
   const poserEnSuite = (...des: number[]): void => { for (const de of des) avanceEtapeCascade(banc.getState, () => de); };
 
-  it('rangée 5-7 (AA 10 l.275) : chaque servant tire sa Localisation, au DR des unités du Test (44 → 4)', () => {
+  it('rangée 5-7 (AA 79 l.49) : chaque servant tire sa Localisation, au DR des unités du Test (44 → 4)', () => {
     const chef = mkHero('chef', { mannedPoste: { crewIds: ['chef', 'aide'], item: { uid: 'piece', kind: 'ranged', qualities: [] } } as never });
     const aide = mkHero('aide');
     const { get, set } = setup(chef, aide);
@@ -172,7 +172,7 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
     ]);
   });
 
-  it('rangée 8-9 (AA 10 l.276) : une Localisation par servant et par charge restante', () => {
+  it('rangée 8-9 (AA 79 l.50) : une Localisation par servant et par charge restante', () => {
     const chef = mkHero('chef', { mannedPoste: { crewIds: ['chef', 'aide'], item: { uid: 'piece', kind: 'ranged', qualities: [] } } as never });
     const aide = mkHero('aide');
     const { get, set } = setup(chef, aide);
@@ -203,7 +203,7 @@ describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branche
   });
 });
 
-// `AA 10 l.274-276` : « La pièce d'artillerie est détruite » — l'objet SOURCE est celui du poste servi
+// `AA 79 l.48-50` : « La pièce d'artillerie est détruite » — l'objet SOURCE est celui du poste servi
 // (`engine/weaponLoad.objetSourceDeLArme`) : la destruction y persiste, et la pièce n'est plus dérivée.
 describe('pièce SERVIE en poste, détruite par l’Incident de tir par Salve', () => {
   it('`poste.item.destroyed` est posé, et `recomputeLoadout` ne dérive plus la pièce', () => {

@@ -112,7 +112,7 @@ describe('#3610 — refusDuGeste : l’offre est la projection du refus de son g
   });
 });
 
-describe('#3610 — Dissiper : le mode s’offre une fois, chaque Sort dissipable porte son geste (LDB 46 l.158-162)', () => {
+describe('#3610 — Dissiper : le mode s’offre une fois, chaque Sort dissipable porte son geste (LDB 46 l.161-165)', () => {
   const mk = (id: string, extra: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
     id, name: id, camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 },

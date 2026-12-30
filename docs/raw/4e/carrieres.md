@@ -33,13 +33,13 @@ Ce fichier couvre le **système de Classes et Carrières** (structure, avancemen
 - **Trait Marque de Khorne (MDG)** — Frénésie + Savoir-vivre (Suivants de Khorne) + Animosité Slaanesh ; blocage Langue (Magick)/Focalisation ; 10 Talents en Augmentations.
 
 - **Les Vents de Magie (VDM)** <!-- VDM-INTEGRATION -->
-- [Nouvelles Carrières arcaniques (VDM)](#nouvelles-carrières-arcaniques-vdm) — `VDM 03 l.9-21`
-- [Obtenir aléatoirement les nouvelles Carrières (VDM)](#obtenir-aléatoirement-les-nouvelles-carrières-vdm) — `VDM 03 l.15-31`
-- [10 Compétences de départ (VDM)](#10-compétences-de-départ-vdm) — `VDM 03 l.35-37`
-- [Carrière Alchimiste ordinaire (VDM)](#carrière-alchimiste-ordinaire-vdm) — `VDM 03 l.42-141`
-- [Carrière Bedeau (VDM)](#carrière-bedeau-vdm) — `VDM 03 l.144-197`
-- [Carrière Devin (VDM)](#carrière-devin-vdm) — `VDM 03 l.236-287`
-- [Carrière Magister Vigilant (VDM)](#carrière-magister-vigilant-vdm) — `VDM 03 l.349-374`
+- [Nouvelles Carrières arcaniques (VDM)](#nouvelles-carrières-arcaniques-vdm) — `VDM 14 l.9-21`
+- [Obtenir aléatoirement les nouvelles Carrières (VDM)](#obtenir-aléatoirement-les-nouvelles-carrières-vdm) — `VDM 14 l.15-31`
+- [10 Compétences de départ (VDM)](#10-compétences-de-départ-vdm) — `VDM 14 l.35-37`
+- [Carrière Alchimiste ordinaire (VDM)](#carrière-alchimiste-ordinaire-vdm) — `VDM 15 l.5-102`
+- [Carrière Bedeau (VDM)](#carrière-bedeau-vdm) — `VDM 16 l.5-56`
+- [Carrière Devin (VDM)](#carrière-devin-vdm) — `VDM 17 l.3-66`
+- [Carrière Magister Vigilant (VDM)](#carrière-magister-vigilant-vdm) — `VDM 18 l.3-65`
 - [Changer de Statut peu à peu — GMB 33](#changer-de-statut-peu-à-peu--gmb-33)
 
 ---
@@ -105,7 +105,7 @@ Quand une entrée de Compétence ou Talent porte « (Au choix) », le joueur cho
 **Jokers restreints** : « (Fléau ou À deux mains) » = uniquement les specs listées.
 
 **Sources RAW** : `LDB 07 l.26-163` + `LDB 09 l.34-45` (compétences groupées) + `LDB 10 l.15-20` (talents à spécialisations).  
-**Refs code** : `src/engine/careerSlots.ts l.1-21` (commentaires RAW sur l'accumulation des compétences par niveaux ≤ courant et les talents du niveau courant uniquement) ; `l.153-156` (`skillSlots` cumul LDB 07 l.76) ; `l.158-162` (`talentSlots` niveau courant uniquement LDB 07 l.103).
+**Refs code** : `src/engine/careerSlots.ts l.3-21` (commentaires RAW sur l'accumulation des compétences par niveaux ≤ courant et les talents du niveau courant uniquement) ; `l.153-156` (`skillSlots` cumul LDB 07 l.76) ; `l.158-162` (`talentSlots` niveau courant uniquement LDB 07 l.103).
 
 ---
 
@@ -169,19 +169,19 @@ Source : LDB 07 l.136-137 (changement de niveau), l.9-16 (changement de Carrièr
 
 > Remarque : il est possible de **sauter des niveaux** avec accord du MJ (justifié par les événements de jeu). Coût = 100 PX si achevé, 200 PX sinon (LDB 07 l.140).
 
-**Sources RAW** : `LDB 07 l.112-139` + `LDB 08 l.1-30`
+**Sources RAW** : `LDB 07 l.112-139` + `LDB 08 l.3-30`
 
 ---
 
 ## Carrières hors classe et changements alternatifs
 
-Le MJ peut proposer un **changement de Carrière inattendu** en cours de partie (Garde d'Honneur, Hors-la-loi forcé, etc.) — fortement recommandé pour lier les choix de Carrière aux événements (LDB 08 l.5-5).
+Le MJ peut proposer un **changement de Carrière inattendu** en cours de partie (Garde d'Honneur, Hors-la-loi forcé, etc.) — fortement recommandé pour lier les choix de Carrière aux événements (LDB 08 l.5).
 
 Entre deux aventures, l'Activité **Changement de Carrière** (LDB p. 197) permet aussi de changer.
 
 **Nouvelle règle (Middenheim ANN.II)** : certaines Carrières comme Frère Loup peuvent proposer plus de 8 Compétences au premier Niveau. Il suffit d'en augmenter 8 pour passer au niveau suivant, mais la Compétence en italique (Gagner de l'argent) **doit** être augmentée.
 
-**Sources RAW** : `LDB 08 l.5-5` + `Middenheim ANN.II l.93-94`
+**Sources RAW** : `LDB 08 l.5` + `Middenheim ANN.II l.93-94`
 
 ---
 
@@ -243,7 +243,7 @@ Pour varier, lance 1d10 : (LDB 08 l.40)
 
 **Une semaine de travail**, là où ton métier peut s'exercer, avec l'accord du MJ. Fais un Test Accessible (+20) de la Compétence en italique au premier niveau de ta Carrière. (LDB 08 l.107, LDB 08 l.110)
 
-- **Tu gagnes** ce que donne l'Activité *Revenus*. (LDB 08 l.110, LDB 23 l.191)
+- **Tu gagnes** ce que donne l'Activité *Revenus*. (LDB 08 l.110, LDB 23 l.189)
 - **C'est ce qui te reste**, tes dépenses de la semaine déjà payées. (LDB 08 l.112)
 
 ### Preuves
@@ -329,7 +329,7 @@ Implémenté au tour de campagne par l'ordre `travailler` : un Test de gain par 
 
 ### Table de revenus (verbatim)
 
-Source : LDB 08 l.115
+Source : LDB 08 l.116
 
 | Échelon | Somme gagnée **par Standing** |
 |---|---|
@@ -463,7 +463,7 @@ Format des colonnes : **Carrière | Classe | Niveau 1 (Statut) | Niveau 2 (Statu
 
 ### Suppléments
 
-#### ADE I — Archives de l'Empire Vol. 1 (source : `ADE I 7 p.88` / `ADE I 8 p.92`)
+#### ADE I — Archives de l'Empire Vol. 1 (source : `ADE I 40 p.88` / `ADE I 8 p.92`)
 
 Ces carrières suivent les règles habituelles. Elles peuvent être choisies à la création ou lors d'un changement de Carrière.
 
@@ -480,7 +480,7 @@ Ces carrières suivent les règles habituelles. Elles peuvent être choisies à 
 - **Patrouilleur des Karak** : Nain. Sur tirage aléatoire Messager → peut choisir Patrouilleur des Karak.
 - **Rôdeur Fantôme** : Elfe Sylvain. Sur tirage aléatoire Chasseur de Primes → peut choisir Rôdeur Fantôme.
 
-#### ADE II — Archives de l'Empire Vol. 2 (source : `ADE II 2 p.35`)
+#### ADE II — Archives de l'Empire Vol. 2 (source : `ADE II 14 l.3`)
 
 | Carrière | Races | N1 (Statut) | N2 (Statut) | N3 (Statut) | N4 (Statut) | Classe |
 |---|---|---|---|---|---|---|
@@ -537,21 +537,21 @@ Middenheim introduit aussi 3 origines humaines supplémentaires (Middenheimer, M
 
 #### 2. Carrière › Riverain en mer
 
-**Une Carrière de Riverain** peut prendre Savoir (Océans) au lieu de Savoir (Voies fluviales). (MDG 09 l.11)
+**Une Carrière de Riverain** peut prendre Savoir (Océans) au lieu de Savoir (Voies fluviales). (MDG 39 l.11)
 
 ### Preuves
 
 > « La Classe Côtier est une nouvelle Classe à utiliser dans **Warhammer Fantasy le Jeu de Rôle**, qui représente les Carrières suivies par les gens vivant près des littoraux du Vieux Monde. »
-> — `MDG 09 l.7`
+> — `MDG 39 l.7`
 
-La **Classe Côtier** est une 9ᵉ Classe (en sus des 8 du LDB). Elle a beaucoup en commun avec les **Riverains** : certaines Carrières appartiennent aux deux Classes — **Nautonier, Marin et Naufrageur** (`MDG 09 l.7`). Sa table de tirage est conçue pour **remplacer la partie Riverains** du tableau des Classes et Carrières aléatoires (LDB p. 30-31) : le joueur qui détermine sa Carrière choisit, **avant de lancer les dés**, s'il remplace les Riverains par les Côtiers (`MDG 09 l.9`).
+La **Classe Côtier** est une 9ᵉ Classe (en sus des 8 du LDB). Elle a beaucoup en commun avec les **Riverains** : certaines Carrières appartiennent aux deux Classes — **Nautonier, Marin et Naufrageur** (`MDG 39 l.7`). Sa table de tirage est conçue pour **remplacer la partie Riverains** du tableau des Classes et Carrières aléatoires (LDB p. 30-31) : le joueur qui détermine sa Carrière choisit, **avant de lancer les dés**, s'il remplace les Riverains par les Côtiers (`MDG 39 l.9`).
 
-Les Carrières de Riverain possédant la Compétence **Savoir (Voies fluviales)** peuvent la remplacer par **Savoir (Océans)** — beaucoup de gens prenant la mer sur de courtes distances gardent un style de vie de Batelier, Contrebandier ou Femme du fleuve (`MDG 09 l.11`).
+Les Carrières de Riverain possédant la Compétence **Savoir (Voies fluviales)** peuvent la remplacer par **Savoir (Océans)** — beaucoup de gens prenant la mer sur de courtes distances gardent un style de vie de Batelier, Contrebandier ou Femme du fleuve (`MDG 39 l.11`).
 
-**Possessions de Classe** (`MDG 09 l.15`) :
+**Possessions de Classe** (`MDG 39 l.15`) :
 > « Côtiers : besace contenant 10 mètres de corde et une flasque d'alcool, bourse, cape, dague, vêtements »
 
-**Table de tirage de Carrière (d100) par Race** — remplace la portion Riverains (`MDG 09 l.21-30`) :
+**Table de tirage de Carrière (d100) par Race** — remplace la portion Riverains (`MDG 39 l.21-30`) :
 
 | Carrière | Humain | Nain | Halfling | Haut elfe | Elfe sylvain |
 |---|---|---|---|---|---|
@@ -564,19 +564,19 @@ Les Carrières de Riverain possédant la Compétence **Savoir (Voies fluviales)*
 | Prêtre marin de Manann | 71 | – | – | – | – |
 | Ratisseur de plages | 72–73 | – | 74–77 | – | – |
 
-Les 8 Carrières de la Classe (Race d'accès : ligne explicite de la Carrière quand elle existe — `MDG 09 l.59`, `l.626`, `l.718` — sinon déduite de la table de tirage `l.21-30`) :
-- **Artilleur de navire** — Halfling, haut elfe, humain, nain (`MDG 09 l.59`) ; 4 niveaux : Mousse artilleur (Bronze 3) → Artilleur de navire (Argent 3) → Capitaine d'artillerie (Argent 5) → Maître artilleur (Or 1). Compétence d'acquisition (italique N1) = **Projectiles (Poudre noire)**. Variante hauts elfes : **Projectiles (Arbalète)** à la place de Poudre noire (`MDG 09 l.134`).
-- **Chansonnier** — Humain, haut elfe (déduit de la table `l.24`) ; Chanteur (Argent 1) → Chansonnier (Argent 3) → Capitaine chansonnier (Argent 5) → Maître chansonnier (Or 1). Italique N1 = **Divertissement (Chant)**.
+Les 8 Carrières de la Classe (Race d'accès : ligne explicite de la Carrière quand elle existe — `MDG 40 l.5`, `MDG 46 l.5`, `MDG 47 l.5` — sinon déduite de la table de tirage `MDG 39 l.21-30`) :
+- **Artilleur de navire** — Halfling, haut elfe, humain, nain (`MDG 40 l.5`) ; 4 niveaux : Mousse artilleur (Bronze 3) → Artilleur de navire (Argent 3) → Capitaine d'artillerie (Argent 5) → Maître artilleur (Or 1). Compétence d'acquisition (italique N1) = **Projectiles (Poudre noire)**. Variante hauts elfes : **Projectiles (Arbalète)** à la place de Poudre noire (`MDG 40 l.77`).
+- **Chansonnier** — Humain, haut elfe (déduit de la table `MDG 39 l.24`) ; Chanteur (Argent 1) → Chansonnier (Argent 3) → Capitaine chansonnier (Argent 5) → Maître chansonnier (Or 1). Italique N1 = **Divertissement (Chant)**.
 - **Marin** — Mousse (Argent 1) → Marin (Argent 3) → Quartier-maître (Argent 5) → Bosco (Or 2). Italique N1 = **Voile**.
 - **Naufrageur** — Pilleur d'épaves (Bronze 2) → Naufrageur (Bronze 3) → Pirate (Bronze 5) → Capitaine pirate (Argent 2). Italique N1 = **Corps à corps (Base)**.
 - **Nautonier** — Guide portuaire (Bronze 4) → Nautonier (Argent 1) → Pilote (Argent 3) → Maître pilote (Argent 5). Italique N1 = **Orientation**.
 - **Officier** — Enseigne (Argent 1) → Officier (Argent 5) → Capitaine (Or 2) → Amiral (Or 5). Italique N1 = **Commandement**.
-- **Prêtre marin de Manann** — Humain (`MDG 09 l.626`) ; Initié (Bronze 2) → Prêtre marin (Argent 1) → Prêtre capitaine (Or 1) → Seigneur des vagues (Or 2). Italique N1 = **Prière**.
-- **Ratisseur de plages** — Halfling, humain (`MDG 09 l.718`) ; Récupérateur (Bronze 1) → Ratisseur de plages (Bronze 3) → Dériveur (Bronze 5) → Maître des plages (Argent 2). Italique N1 = **Perception**.
+- **Prêtre marin de Manann** — Humain (`MDG 46 l.5`) ; Initié (Bronze 2) → Prêtre marin (Argent 1) → Prêtre capitaine (Or 1) → Seigneur des vagues (Or 2). Italique N1 = **Prière**.
+- **Ratisseur de plages** — Halfling, humain (`MDG 47 l.5`) ; Récupérateur (Bronze 1) → Ratisseur de plages (Bronze 3) → Dériveur (Bronze 5) → Maître des plages (Argent 2). Italique N1 = **Perception**.
 
-Détails complets par niveau (compétences/talents/possessions) → [`catalogue-carrieres.md`](catalogue-carrieres.md) section **[MDG 09]**.
+Détails complets par niveau (compétences/talents/possessions) → [`catalogue-carrieres.md`](catalogue-carrieres.md) section **[MDG 39-47]**.
 
-**Sources RAW** : `MDG 09 l.3-30` + `l.57-757`
+**Sources RAW** : `MDG 39 l.3-30` + `MDG 40 l.3-91, MDG 41 l.3-101, MDG 42 l.3-81, MDG 43 l.3-110, MDG 44 l.3-91, MDG 45 l.3-97, MDG 46 l.3-91, MDG 47 l.3-18`
 **Voir aussi** : [Index des carrières](#index-des-carrières) · [Carrières norses (MDG)](#carrières-norses-mdg) · [`talents.md`](talents.md) (Chanson de marin, Commandant d'équipe, Commandant émérite)
 **Implémente :** [État calculé](../implemente.generated.md#4ecarrieresclasse-cotier-mdg)
 
@@ -584,21 +584,21 @@ Détails complets par niveau (compétences/talents/possessions) → [`catalogue-
 
 ## Nouveaux Talents de la Classe Côtier (MDG)
 
-La Classe Côtier introduit trois nouveaux Talents (`MDG 09 l.32-54`).
+La Classe Côtier introduit trois nouveaux Talents (`MDG 39 l.32-54`).
 
-**Chanson de marin** — Maxi : Bonus d'Intelligence ; Tests : Divertissement (Chant) (`MDG 09 l.34`).
+**Chanson de marin** — Maxi : Bonus d'Intelligence ; Tests : Divertissement (Chant) (`MDG 39 l.34`).
 > « Ce Talent permet à un Personnage d'apprendre une chanson de marin (voir page 67). Chaque fois qu'un Personnage achète un nouveau niveau dans ce Talent, il apprend une nouvelle chanson. »
-> — `MDG 09 l.36`
+> — `MDG 39 l.36`
 
-Une chanson de marin affecte un équipage entier. Le Personnage doit trouver un endroit d'où il peut être entendu d'autant de membres d'équipage que possible et réussir un **Test de Divertissement (Chant)**. Il met **30 secondes** à chanter ; l'effet dure ensuite **trois minutes + 1 minute par DR** sur le Test. La seule action de combat possible pendant le chant est une **Esquive** (avec accord MJ : Perception ou Calme). Subir des Dégâts ou rater un Test opposé met fin à la chanson. **Une seule chanson de marin par quart** (`MDG 09 l.38-40`).
+Une chanson de marin affecte un équipage entier. Le Personnage doit trouver un endroit d'où il peut être entendu d'autant de membres d'équipage que possible et réussir un **Test de Divertissement (Chant)**. Il met **30 secondes** à chanter ; l'effet dure ensuite **trois minutes + 1 minute par DR** sur le Test. La seule action de combat possible pendant le chant est une **Esquive** (avec accord MJ : Perception ou Calme). Subir des Dégâts ou rater un Test opposé met fin à la chanson. **Une seule chanson de marin par quart** (`MDG 39 l.38-40`).
 
-**Commandant d'équipe** — Maxi : Bonus d'Initiative ; Tests : Projectiles pour les tirs avec une arme dotée du Défaut *Arme d'équipe* (`MDG 09 l.44-46`). Le Personnage peut effectuer un **Test de Commandement Intermédiaire (+0)** pour aider une équipe à portée de voix maniant une arme à Défaut *Arme d'équipe* ; en cas de réussite, les membres de l'équipe utilisent ensuite **le score de Compétence Projectiles du Personnage** pour tirer (`MDG 09 l.48`).
+**Commandant d'équipe** — Maxi : Bonus d'Initiative ; Tests : Projectiles pour les tirs avec une arme dotée du Défaut *Arme d'équipe* (`MDG 39 l.44-46`). Le Personnage peut effectuer un **Test de Commandement Intermédiaire (+0)** pour aider une équipe à portée de voix maniant une arme à Défaut *Arme d'équipe* ; en cas de réussite, les membres de l'équipe utilisent ensuite **le score de Compétence Projectiles du Personnage** pour tirer (`MDG 39 l.48`).
 
-**Commandant émérite** — Maxi : Bonus de Sociabilité ; Tests : Commandement (`MDG 09 l.52`).
+**Commandant émérite** — Maxi : Bonus de Sociabilité ; Tests : Commandement (`MDG 39 l.52`).
 > « Pour tout Test de Commandement approprié effectué à bord de votre bateau ou impliquant votre équipage, vous gagnez un bonus de DR égal à votre nombre de niveaux en Commandant émérite. Ce bonus s'applique aux Tests d'équipage comme aux Tests de Commandement individuels. »
-> — `MDG 09 l.54`
+> — `MDG 39 l.54`
 
-**Sources RAW** : `MDG 09 l.32-54`
+**Sources RAW** : `MDG 39 l.32-54`
 **Voir aussi** : [Classe Côtier (MDG)](#classe-côtier-mdg) · [Chansons de marins (MDG)](#chansons-de-marins-mdg) · [`talents.md`](talents.md)
 **Implémente :** [État calculé](../implemente.generated.md#4ecarrieresnouveaux-talents-de-la-classe-cotier-mdg)
 
@@ -610,11 +610,11 @@ Une chanson de marin affecte un équipage entier. Le Personnage doit trouver un 
 
 #### Chansons de marin › Chanter
 
-**Avec le Talent *Chanson de marin***, une chanson par niveau du Talent. Une seule par quart. (MDG 09 l.36, MDG 09 l.40)
+**Avec le Talent *Chanson de marin***, une chanson par niveau du Talent. Une seule par quart. (MDG 39 l.36, MDG 39 l.40)
 
-1. **Place-toi** où l'équipage t'entend, et chante 30 secondes. (MDG 09 l.36, MDG 09 l.38)
-2. **Test de Divertissement (Chant)** : l'effet dure 3 minutes, et 1 de plus par DR. (MDG 09 l.36, MDG 09 l.38)
-3. **En chantant**, tu ne peux qu'esquiver. Des Dégâts ou un Test opposé raté arrêtent la chanson. (MDG 09 l.38)
+1. **Place-toi** où l'équipage t'entend, et chante 30 secondes. (MDG 39 l.36, MDG 39 l.38)
+2. **Test de Divertissement (Chant)** : l'effet dure 3 minutes, et 1 de plus par DR. (MDG 39 l.36, MDG 39 l.38)
+3. **En chantant**, tu ne peux qu'esquiver. Des Dégâts ou un Test opposé raté arrêtent la chanson. (MDG 39 l.38)
 
 #### Chansons de marin › Les chansons
 
@@ -628,27 +628,27 @@ Une chanson de marin affecte un équipage entier. Le Personnage doit trouver un 
 | **Les dames de L'Anguille** | Qui chante aussi ignore un État |
 | **Suivez le capitaine** | +20 en Sociabilité au capitaine et à ses officiers, face à l'équipage |
 
-(MDG 09 l.224, MDG 09 l.228, MDG 09 l.232, MDG 09 l.236, MDG 09 l.240, MDG 09 l.244, MDG 09 l.248)
+(MDG 41 l.73, MDG 41 l.77, MDG 41 l.81, MDG 41 l.85, MDG 41 l.89, MDG 41 l.93, MDG 41 l.97)
 
 ### Preuves
 
-La liste des chansons utilisables via le Talent **Chanson de marin** (`MDG 09 l.218-248`).
+La liste des chansons utilisables via le Talent **Chanson de marin** (`MDG 41 l.67-97`).
 > « Les Chansons de marins ne sont pas des actes de vénération en tant que tels et aucun pouvoir divin ne se manifeste quand quelqu'un les entonne. Elles sont subtiles et nécessitent la participation de l'équipage du navire […] pour fonctionner. »
-> — `MDG 09 l.224`
+> — `MDG 41 l.73`
 
 | Chanson | Effet RAW |
 |---|---|
-| **Naviguons tous ensemble, ho hisse, ho hisse…** | +10 sur les Tests individuels de chaque membre d'équipage impliqué dans un Test d'équipage (`MDG 09 l.224`). |
-| **Jacques Bret a rencontré notre acier sur les mers !** | +1 DR sur tout Test de Corps à corps réussi pour tous les membres de l'équipage (`MDG 09 l.228`). |
-| **De toutes les terreurs sur les mers…** | +1 DR sur les Tests de Calme (`MDG 09 l.232`). |
-| **Camarades d'équipage, rassemblez-vous…** | +1 DR sur tout Test de Sociabilité visant à fraterniser avec d'autres membres ou à les apaiser (`MDG 09 l.236`). |
-| **Tous à la vigie, car la nuit a des yeux…** | +20 sur tous les Tests qui endormiraient en cas d'échec, et +10 sur tout Test de Perception (`MDG 09 l.240`). |
-| **Les dames de L'Anguille…** | Toute personne qui participe peut ignorer un État (`MDG 09 l.244`). |
-| **Suivez le capitaine, suivez le héros…** | +20 à tout Test de Sociabilité tenté par le capitaine ou une figure d'autorité ciblant l'équipage (`MDG 09 l.248`). |
+| **Naviguons tous ensemble, ho hisse, ho hisse…** | +10 sur les Tests individuels de chaque membre d'équipage impliqué dans un Test d'équipage (`MDG 41 l.73`). |
+| **Jacques Bret a rencontré notre acier sur les mers !** | +1 DR sur tout Test de Corps à corps réussi pour tous les membres de l'équipage (`MDG 41 l.77`). |
+| **De toutes les terreurs sur les mers…** | +1 DR sur les Tests de Calme (`MDG 41 l.81`). |
+| **Camarades d'équipage, rassemblez-vous…** | +1 DR sur tout Test de Sociabilité visant à fraterniser avec d'autres membres ou à les apaiser (`MDG 41 l.85`). |
+| **Tous à la vigie, car la nuit a des yeux…** | +20 sur tous les Tests qui endormiraient en cas d'échec, et +10 sur tout Test de Perception (`MDG 41 l.89`). |
+| **Les dames de L'Anguille…** | Toute personne qui participe peut ignorer un État (`MDG 41 l.93`). |
+| **Suivez le capitaine, suivez le héros…** | +20 à tout Test de Sociabilité tenté par le capitaine ou une figure d'autorité ciblant l'équipage (`MDG 41 l.97`). |
 
-Le **Chansonnier** est inextricablement lié au culte de **Manann** ; d'autres dieux peuvent inspirer des Chansonniers (le culte elfique de **Mathlann** est une possibilité évidente) (`MDG 09 l.206-216`).
+Le **Chansonnier** est inextricablement lié au culte de **Manann** ; d'autres dieux peuvent inspirer des Chansonniers (le culte elfique de **Mathlann** est une possibilité évidente) (`MDG 41 l.55-65`).
 
-**Sources RAW** : `MDG 09 l.206-248`
+**Sources RAW** : `MDG 41 l.55-97`
 **Voir aussi** : [Nouveaux Talents de la Classe Côtier (MDG)](#nouveaux-talents-de-la-classe-côtier-mdg)
 **Implémente :** [État calculé](../implemente.generated.md#4ecarriereschansons-de-marins-mdg)
 
@@ -656,9 +656,9 @@ Le **Chansonnier** est inextricablement lié au culte de **Manann** ; d'autres d
 
 ## Carrières norses (MDG)
 
-Les Personnages norses déterminent leur Carrière de départ via un tableau dédié, plus restreint (`MDG 07 l.263-303`). Les norses sont considérés comme **des humains** pour l'acquisition de nouvelles Carrières : un norse ne peut pas *commencer* Sorcier, mais peut le devenir en cours de jeu (`MDG 07 l.265`).
+Les Personnages norses déterminent leur Carrière de départ via un tableau dédié, plus restreint (`MDG 35 l.3-43`). Les norses sont considérés comme **des humains** pour l'acquisition de nouvelles Carrières : un norse ne peut pas *commencer* Sorcier, mais peut le devenir en cours de jeu (`MDG 35 l.5`).
 
-**Table des Classes et Carrières norses (d100)** (`MDG 07 l.271-303`) :
+**Table des Classes et Carrières norses (d100)** (`MDG 35 l.11-43`) :
 
 | Classe | Carrière | d100 |
 |---|---|---|
@@ -694,17 +694,17 @@ Les Personnages norses déterminent leur Carrière de départ via un tableau dé
 | RURAUX | Mystique | 92-94 |
 | RURAUX | Villageois | 95-00 |
 
-Ces Carrières sont les Carrières **existantes** (LDB + Côtiers), réinterprétées selon la société norse — un skald peut être Agitateur, Érudit ou Saltimbanque ; un/une vitki un Mystique, une Nonne ou un Sorcier dissident (`MDG 07 l.307`).
+Ces Carrières sont les Carrières **existantes** (LDB + Côtiers), réinterprétées selon la société norse — un skald peut être Agitateur, Érudit ou Saltimbanque ; un/une vitki un Mystique, une Nonne ou un Sorcier dissident (`MDG 35 l.47`).
 
-**Substitutions RAW** (`MDG 07 l.305-311`) :
+**Substitutions RAW** (`MDG 35 l.45-51`) :
 > « Chaque fois qu'une Carrière suggère qu'un Personnage acquiert des Compétences, des Talents et des Possessions servant à utiliser Projectiles (Poudre noire, Ingénierie ou Arbalète), un Personnage norse n'a besoin d'apprendre que Projectiles (Lancer) à la place. »
-> — `MDG 07 l.309`
+> — `MDG 35 l.49`
 
-- **Corps à corps (Escrime)** → remplacé par **Corps à corps (Deux-mains)** (`MDG 07 l.309`).
-- L'**armure de plates** est rare en Norsca → la **maille** la remplace comme Possession (`MDG 07 l.309`).
-- Toute Compétence/Talent/Possession inadaptée au style norse est facultative ou remplacée par une alternative ; un norse qui commence une nouvelle vie ailleurs ignore ces restrictions (`MDG 07 l.309-311`).
+- **Corps à corps (Escrime)** → remplacé par **Corps à corps (Deux-mains)** (`MDG 35 l.49`).
+- L'**armure de plates** est rare en Norsca → la **maille** la remplace comme Possession (`MDG 35 l.49`).
+- Toute Compétence/Talent/Possession inadaptée au style norse est facultative ou remplacée par une alternative ; un norse qui commence une nouvelle vie ailleurs ignore ces restrictions (`MDG 35 l.49-51`).
 
-**Sources RAW** : `MDG 07 l.263-311`
+**Sources RAW** : `MDG 35 l.3-51`
 **Voir aussi** : [Classe Côtier (MDG)](#classe-côtier-mdg) · [Origines norses et Personnages norses (MDG)](#origines-norses-et-personnages-norses-mdg)
 **Implémente :** [État calculé](../implemente.generated.md#4ecarrierescarrieres-norses-mdg)
 
@@ -716,19 +716,19 @@ Ces Carrières sont les Carrières **existantes** (LDB + Côtiers), réinterpré
 
 #### Norses › Norse
 
-- **Projectiles (Poudre noire, Ingénierie ou Arbalète)** : prends Projectiles (Lancer) à la place. (MDG 07 l.309)
-- **Corps à corps (Escrime)** : Corps à corps (Deux-mains) à la place. (MDG 07 l.309)
-- **Une armure de plates** : des mailles à la place. (MDG 07 l.309)
+- **Projectiles (Poudre noire, Ingénierie ou Arbalète)** : prends Projectiles (Lancer) à la place. (MDG 35 l.49)
+- **Corps à corps (Escrime)** : Corps à corps (Deux-mains) à la place. (MDG 35 l.49)
+- **Une armure de plates** : des mailles à la place. (MDG 35 l.49)
 
-**Un norse qui refait sa vie ailleurs** peut ignorer tout ça. (MDG 07 l.311)
+**Un norse qui refait sa vie ailleurs** peut ignorer tout ça. (MDG 35 l.51)
 
-**Un nom** : un prénom (Asbjorn, Erik, Ragnar, Astrid, Solveig, Sigrid) et un nom de famille formé comme celui des nains, ou un surnom de bravoure. (MDG 07 l.256, MDG 07 l.258, MDG 07 l.260)
+**Un nom** : un prénom (Asbjorn, Erik, Ragnar, Astrid, Solveig, Sigrid) et un nom de famille formé comme celui des nains, ou un surnom de bravoure. (MDG 34 l.62, MDG 34 l.64, MDG 34 l.66)
 
 #### Norses › Carrière à tirer, chez les Norses
 
 Table : carrieresAleatoires/norse
 
-Un norse compte comme un humain pour changer de Carrière plus tard. (MDG 07 l.265)
+Un norse compte comme un humain pour changer de Carrière plus tard. (MDG 35 l.5)
 
 #### Norses › Carrière en Lustrie, chez les Norses
 
@@ -785,25 +785,25 @@ Table : especes/humains-sarl-norse
 
 Table : especes/humains-skaeling-norse
 
-**Un skaeling qui tire le Talent *Âme pure*** peut prendre à la place le Trait *Marque de Khorne*. (MDG 07 l.246)
+**Un skaeling qui tire le Talent *Âme pure*** peut prendre à la place le Trait *Marque de Khorne*. (MDG 34 l.52)
 
 ### Preuves
 
-Règles de création d'un Personnage norse, **en remplacement** des règles Reiklander (LDB p. 36) (`MDG 07 l.222-260`).
+Règles de création d'un Personnage norse, **en remplacement** des règles Reiklander (LDB p. 36) (`MDG 34 l.28-66`).
 
-À la création, un Personnage norse peut sélectionner **3 Compétences à +5 Augmentations chacune** et **3 Compétences à +3 Augmentations chacune** ; les Talents aléatoires se tirent au tableau LDB p. 36 (« Si vous tombez sur un Talent que vous possédez déjà, vous pouvez relancer. » `LDB 05 l.484`) ; langue maternelle = **Norse** (`MDG 07 l.226`).
+À la création, un Personnage norse peut sélectionner **3 Compétences à +5 Augmentations chacune** et **3 Compétences à +3 Augmentations chacune** ; les Talents aléatoires se tirent au tableau LDB p. 36 (« Si vous tombez sur un Talent que vous possédez déjà, vous pouvez relancer. » `LDB 06 l.168`) ; langue maternelle = **Norse** (`MDG 34 l.32`).
 
-Trois origines humaines norses (`MDG 07 l.228-246`) :
+Trois origines humaines norses (`MDG 34 l.34-52`) :
 
-- **Humains (Norses bjornlings)** — Compétences : Corps à corps (Base), Évaluation, Langue (Reikspiel), Langue (Wastelander), Marchandage, Métier (Au choix), Natation, Ragot, Ramer, Résistance à l'alcool, Savoir (Norsca), Voile. Talents : Guerrier né *ou* Pied marin, Pêcheur *ou* Seigneur de guerre, **Résistance (Chaos)**, 2 Talents aléatoires (`MDG 07 l.228-232`).
-- **Humains (Norses sarls)** — Compétences : Chevaucher (Cheval), Corps à corps (Base), Langue (Reikspiel), Langue (Gospodarin), Métier (Au choix), Natation, Ragot, Ramer, Résistance à l'alcool, Soin aux animaux, Savoir (Norsca), Voile. Talents : Cavalier émérite *ou* Pied marin, Claquer le fouet *ou* Loup de mer, **Résistance (Corruption)**, 2 Talents aléatoires (`MDG 07 l.234-238`).
-- **Humains (Norses skaelings)** — Compétences : Calme, Corps à corps (Base), Corps à corps (Deux-mains), Divertissement (Narration), Langue (Reikspiel), Langue (Wastelander), Natation, Ramer, Résistance, Résistance à l'alcool, Savoir (Khorne), Voile. Talents : Charge berserk *ou* Fuite !, Déterminé *ou* Insignifiant, **Résistance (Chaos)**, 2 Talents aléatoires (`MDG 07 l.240-244`).
+- **Humains (Norses bjornlings)** — Compétences : Corps à corps (Base), Évaluation, Langue (Reikspiel), Langue (Wastelander), Marchandage, Métier (Au choix), Natation, Ragot, Ramer, Résistance à l'alcool, Savoir (Norsca), Voile. Talents : Guerrier né *ou* Pied marin, Pêcheur *ou* Seigneur de guerre, **Résistance (Chaos)**, 2 Talents aléatoires (`MDG 34 l.34-38`).
+- **Humains (Norses sarls)** — Compétences : Chevaucher (Cheval), Corps à corps (Base), Langue (Reikspiel), Langue (Gospodarin), Métier (Au choix), Natation, Ragot, Ramer, Résistance à l'alcool, Soin aux animaux, Savoir (Norsca), Voile. Talents : Cavalier émérite *ou* Pied marin, Claquer le fouet *ou* Loup de mer, **Résistance (Corruption)**, 2 Talents aléatoires (`MDG 34 l.40-44`).
+- **Humains (Norses skaelings)** — Compétences : Calme, Corps à corps (Base), Corps à corps (Deux-mains), Divertissement (Narration), Langue (Reikspiel), Langue (Wastelander), Natation, Ramer, Résistance, Résistance à l'alcool, Savoir (Khorne), Voile. Talents : Charge berserk *ou* Fuite !, Déterminé *ou* Insignifiant, **Résistance (Chaos)**, 2 Talents aléatoires (`MDG 34 l.46-50`).
 
-**Règle skaeling** : un skaeling qui tire le Talent **Âme pure** comme Talent aléatoire peut prendre à la place le nouveau Trait de créature **Marque de Khorne** (`MDG 07 l.246`).
+**Règle skaeling** : un skaeling qui tire le Talent **Âme pure** comme Talent aléatoire peut prendre à la place le nouveau Trait de créature **Marque de Khorne** (`MDG 34 l.52`).
 
-**Noms de famille** : les humains norses utilisent le système de noms de famille majoritaire chez les nains (LDB p. 38) — tradition issue des liens commerciaux entre humains et nains norses — mais avec des surnoms **qui ne sont pas en khazalid**, portant surtout sur des prouesses personnelles, des vantardises intimidantes ou des prétentions d'avoir des démons ou des monstres pour cousins (`MDG 07 l.260`).
+**Noms de famille** : les humains norses utilisent le système de noms de famille majoritaire chez les nains (LDB p. 38) — tradition issue des liens commerciaux entre humains et nains norses — mais avec des surnoms **qui ne sont pas en khazalid**, portant surtout sur des prouesses personnelles, des vantardises intimidantes ou des prétentions d'avoir des démons ou des monstres pour cousins (`MDG 34 l.66`).
 
-**Sources RAW** : `MDG 07 l.222-260`
+**Sources RAW** : `MDG 34 l.28-66`
 **Voir aussi** : [Carrières norses (MDG)](#carrières-norses-mdg) · [Trait Marque de Khorne (MDG)](#trait-marque-de-khorne-mdg)
 **Implémente :** [État calculé](../implemente.generated.md#4ecarrieresorigines-norses-et-personnages-norses-mdg)
 
@@ -811,15 +811,15 @@ Trois origines humaines norses (`MDG 07 l.228-246`) :
 
 ## Trait Marque de Khorne (MDG)
 
-Nouveau Trait de créature introduit pour les Personnages skaelings (`MDG 07 l.250-252`).
+Nouveau Trait de créature introduit pour les Personnages skaelings (`MDG 34 l.56-58`).
 > « Khorne a apposé une marque physique sur cette créature pour la proclamer fidèle à sa cause. La créature bénéficie du Talent Frénésie. Elle gagne le Talent Savoir-vivre (Suivants de Khorne) et éprouve de l'Animosité envers ceux qui sont ouvertement des suivants de Slaanesh. »
-> — `MDG 07 l.250`
+> — `MDG 34 l.56`
 
-Les suivants de Slaanesh éprouvent aussi de l'Animosité envers la créature si la Marque est visible. Le Personnage **ne peut jamais utiliser** les Compétences **Langue (Magick)** et **Focalisation**, sauf pour dissiper un sort (`MDG 07 l.250`).
+Les suivants de Slaanesh éprouvent aussi de l'Animosité envers la créature si la Marque est visible. Le Personnage **ne peut jamais utiliser** les Compétences **Langue (Magick)** et **Focalisation**, sauf pour dissiper un sort (`MDG 34 l.56`).
 
-De plus, le Personnage peut acheter les Talents suivants **comme s'ils étaient des Augmentations de Carrière** au coût en PX normal (`MDG 07 l.252`) : Assaut féroce, Charge berserk, Combat instinctif, Coup puissant, Déterminé, Endurci, Guerrier né, Résistance (Magie), Résistance à la magie, Vigilance.
+De plus, le Personnage peut acheter les Talents suivants **comme s'ils étaient des Augmentations de Carrière** au coût en PX normal (`MDG 34 l.58`) : Assaut féroce, Charge berserk, Combat instinctif, Coup puissant, Déterminé, Endurci, Guerrier né, Résistance (Magie), Résistance à la magie, Vigilance.
 
-**Sources RAW** : `MDG 07 l.250-252`
+**Sources RAW** : `MDG 34 l.56-58`
 **Voir aussi** : [Origines norses et Personnages norses (MDG)](#origines-norses-et-personnages-norses-mdg) · [`talents.md`](talents.md) (Frénésie)
 **Implémente :** [État calculé](../implemente.generated.md#4ecarrierestrait-marque-de-khorne-mdg)
 
@@ -830,23 +830,23 @@ De plus, le Personnage peut acheter les Talents suivants **comme s'ils étaient 
 *Les Vents de Magie* ajoute **quatre nouvelles Carrières** liées à la pratique de la Magie dans l'Empire — **Alchimiste ordinaire, Bedeau, Devin, Magister Vigilant** — en plus des **huit Carrières de Sorciers** de Collège détaillées aux chapitres 4 à 11 (Hiérophante, Alchimiste, Druide, Astromancien, Umbramancien, Spirite, Pyromancien, Chamane). Ces carrières de Collège n'obsolètent PAS la Carrière générale de Sorcier du LDB (p. 92).
 
 > « En plus des quatre nouvelles Carrières liées à la pratique de la Magie dans l'Empire, ce livre présente également huit Carrières de Sorciers (voir les **Chapitres 4 à 11**). Chacune expose l'une des traditions de Magie enseignées par les Collèges de Magie, fondés sur les instructions de Teclis, l'ancienne carrière de Sorcier n'est pas obsolète pour autant. »
-> — VDM 03 l.9
+> — VDM 14 l.9
 
-**Choix Sorcier de Collège vs Sorcier général** (VDM 03 l.11) : à la création d'un Sorcier ou en accédant à la carrière de Sorcier, le joueur choisit soit une carrière de Collège de ce livre, soit le Sorcier du LDB (p. 92).
+**Choix Sorcier de Collège vs Sorcier général** (VDM 14 l.11) : à la création d'un Sorcier ou en accédant à la carrière de Sorcier, le joueur choisit soit une carrière de Collège de ce livre, soit le Sorcier du LDB (p. 92).
 
 **Affiliation obligatoire à un Collège** — dans les deux cas :
 
 > « Dans les deux cas, le Personnage doit s'affilier à l'un des Collèges de Magie. Les Carrières de ce livre imposent une adhésion sincère aux traditions et usages de l'un d'entre eux, alors que celle du **Livre de Règles de WFJDR** propose une approche plus générale ou individuelle de la pratique d'un Domaine de Magie. »
-> — VDM 03 l.13
+> — VDM 14 l.13
 
 Les quatre nouvelles Carrières restent des Carrières **communes à l'Empire**, accessibles par changement de Carrière comme n'importe quelle autre :
 
 > « De plus, ces Carrières sont toujours communes à l'Empire et les Joueurs peuvent s'acheminer vers n'importe laquelle, si l'expérience et la situation le permettent. »
-> — VDM 03 l.21
+> — VDM 14 l.21
 
 Détails par niveau (compétences/talents/possessions) de chaque carrière → catalogue (`src/data/careerLevels.json`), comme pour le reste de l'index.
 
-**Sources RAW** : `VDM 03 l.9`, `l.11`, `l.13`, `l.21`
+**Sources RAW** : `VDM 14 l.9`, `l.11`, `l.13`, `l.21`
 **Voir aussi** : [Structure d'une Carrière](#structure-dune-carrière) · [Changer de Carrière](#changer-de-carrière) · [Index des carrières](#index-des-carrières)
 
 ---
@@ -856,11 +856,11 @@ Détails par niveau (compétences/talents/possessions) de chaque carrière → c
 Quand on tire une Carrière au tableau des Carrières aléatoires du LDB (p. 30-31), certaines Carrières existantes ouvrent un **second lancer** qui peut donner à la place une nouvelle Carrière de ce livre.
 
 > « Si vous vous servez du tableau des Carrières aléatoires de **WFJDR** (pages 30–31) pour en choisir une, référez-vous au tableau ci-dessous pour voir si elle peut donner lieu à plus d'options. Si c'est le cas, lancez à nouveau les dés pour voir si celles de ce livre s'appliquent à la place. »
-> — VDM 03 l.17
+> — VDM 14 l.17
 
-Le joueur peut **toujours** renoncer au second lancer et rester dans sa Carrière d'origine (VDM 03 l.19).
+Le joueur peut **toujours** renoncer au second lancer et rester dans sa Carrière d'origine (VDM 14 l.19).
 
-**Tableau d'obtention aléatoire (d100 au second lancer)** (verbatim, `VDM 03 l.23-31`) :
+**Tableau d'obtention aléatoire (d100 au second lancer)** (verbatim, `VDM 14 l.23-31`) :
 
 | Carrière existante | Second lancer |
 |---|---|
@@ -874,7 +874,7 @@ Le joueur peut **toujours** renoncer au second lancer et rester dans sa Carrièr
 
 > Lecture des Classes : le second lancer place chaque nouvelle Carrière dans la Classe de la Carrière existante dont elle dérive — **Alchimiste ordinaire** et **Magister Vigilant** = Lettrés ; **Bedeau** = Guerriers ; **Devin** = Ruraux.
 
-**Sources RAW** : `VDM 03 l.17`, `l.19`, `l.23-31`
+**Sources RAW** : `VDM 14 l.17`, `l.19`, `l.23-31`
 **Voir aussi** : [Carrières hors classe et changements alternatifs](#carrières-hors-classe-et-changements-alternatifs) · [Index des carrières](#index-des-carrières)
 
 ---
@@ -884,16 +884,16 @@ Le joueur peut **toujours** renoncer au second lancer et rester dans sa Carrièr
 Les Carrières de ce livre proposent **10 Compétences** au premier Niveau au lieu de 8.
 
 > « Vous noterez que plutôt que d'avoir 8 Compétences disponibles à choisir au premier Niveau de Carrière, ceux de ce livre en ont 10. »
-> — VDM 03 l.35
+> — VDM 14 l.35
 
 Pour compléter le niveau et progresser, il faut en augmenter **au moins 8** (2 peuvent rester non augmentées) :
 
 > « Pour progresser vers un nouveau Niveau de Carrière, vous devez augmenter au moins 8 de ces Compétences, comme indiqué dans le **Livre de Règles de WFJDR**. Vous pouvez donc en choisir 2 à ne pas augmenter. »
-> — VDM 03 l.37
+> — VDM 14 l.37
 
-> Même mécanique que la carrière **Frère Loup** (Middenheim ANN.II) déjà couverte plus bas : plus de 8 Compétences au N1, seulement 8 à augmenter pour compléter le niveau. (VDM 03 ne rappelle pas ici l'obligation d'augmenter la Compétence en italique « Gagner de l'argent » ; cette règle LDB reste valable par ailleurs.)
+> Même mécanique que la carrière **Frère Loup** (Middenheim ANN.II) déjà couverte plus bas : plus de 8 Compétences au N1, seulement 8 à augmenter pour compléter le niveau. (VDM 14-21 ne rappelle pas ici l'obligation d'augmenter la Compétence en italique « Gagner de l'argent » ; cette règle LDB reste valable par ailleurs.)
 
-**Sources RAW** : `VDM 03 l.35`, `l.37`
+**Sources RAW** : `VDM 14 l.35`, `l.37`
 **Voir aussi** : [Compléter un Niveau de Carrière](#compléter-un-niveau-de-carrière) · [Carrières hors classe et changements alternatifs](#carrières-hors-classe-et-changements-alternatifs)
 
 ---
@@ -904,129 +904,129 @@ Pour compléter le niveau et progresser, il faut en augmenter **au moins 8** (2 
 
 #### L'atelier › Un alchimiste qui lance des sorts
 
-**Avec *Magie mineure* et *Magie des Arcanes (Métal)***, il n'apprend que ces sorts : (VDM 03 l.131)
+**Avec *Magie mineure* et *Magie des Arcanes (Métal)***, il n'apprend que ces sorts : (VDM 15 l.92)
 
-- **Mineurs** : *Alerte, Choc, Repères, Serrure ouverte*. (VDM 03 l.133)
-- **D'Arcane** : *Aura ordinaire, Protection*. (VDM 03 l.135)
-- **Du Métal** : *Arme enchantée, Forge de Chamon, Métal changeant, L'Or des fous*. (VDM 03 l.137)
+- **Mineurs** : *Alerte, Choc, Repères, Serrure ouverte*. (VDM 15 l.94)
+- **D'Arcane** : *Aura ordinaire, Protection*. (VDM 15 l.96)
+- **Du Métal** : *Arme enchantée, Forge de Chamon, Métal changeant, L'Or des fous*. (VDM 15 l.98)
 
-**Pour en apprendre d'autres** et avoir le droit de lancer des sorts, il lui faut une Carrière de Sorcier. (VDM 03 l.139)
+**Pour en apprendre d'autres** et avoir le droit de lancer des sorts, il lui faut une Carrière de Sorcier. (VDM 15 l.100)
 
-**Un alchimiste nain ou halfling** ne lance pas de sorts. (VDM 03 l.141)
+**Un alchimiste nain ou halfling** ne lance pas de sorts. (VDM 15 l.102)
 
 ### Preuves
 
-- **Classe** : Lettrés (dérive d'Apothicaire au tableau d'obtention, VDM 03 l.26).
-- **Races** : Nain, Halfling, Humain (VDM 03 l.42).
-- **Niveaux (nom — Statut)** : Rétameur (Bronze 3) → Alchimiste ordinaire (Argent 2) → Maître Alchimiste ordinaire (Argent 3) → Transmutateur (Or 1) (VDM 03 l.64, l.72, l.78, l.86). Détails par niveau → catalogue.
+- **Classe** : Lettrés (dérive d'Apothicaire au tableau d'obtention, VDM 14 l.26).
+- **Races** : Nain, Halfling, Humain (VDM 15 l.5).
+- **Niveaux (nom — Statut)** : Rétameur (Bronze 3) → Alchimiste ordinaire (Argent 2) → Maître Alchimiste ordinaire (Argent 3) → Transmutateur (Or 1) (VDM 15 l.27, l.35, l.41, l.49). Détails par niveau → catalogue.
 
 Experts des propriétés de la matière (matériaux, préparations chimiques, poudre noire, savons, teintures, médicaments…) :
 
 > « Rompus aux propriétés de la matière, les Alchimistes sont des experts dans la création de matériaux nouveaux et dans l'amélioration de ceux déjà existants. »
-> — VDM 03 l.46
+> — VDM 15 l.9
 
 **Lien à Chamon et au Collège Doré** (place dans les Collèges) :
 
 > « L'art de l'alchimie est inextricablement lié à *Chamon*, le vent de la transmutation et de l'expérimentation. »
-> — VDM 03 l.111
+> — VDM 15 l.72
 
 > « C'est pourquoi le Collège Doré entretient de bonnes relations avec des institutions alchimiques dans l'Empire et les soutient même financièrement. »
-> — VDM 03 l.113
+> — VDM 15 l.74
 
 ### Lancement de sorts pour les alchimistes (règle)
 
-L'Alchimiste ordinaire peut accéder aux Talents **Magie mineure** et **Magie des Arcanes (Métal)**, mais ceux qui les prennent ne peuvent apprendre qu'une **liste fermée** de sorts (VDM 03 l.131) :
+L'Alchimiste ordinaire peut accéder aux Talents **Magie mineure** et **Magie des Arcanes (Métal)**, mais ceux qui les prennent ne peuvent apprendre qu'une **liste fermée** de sorts (VDM 15 l.92) :
 
 > « Les alchimistes peuvent accéder aux Talents Magie mineure et Magie des Arcanes (Métal). Pour représenter un lien inné et instinctif avec *Chamon*, ceux qui les choisissent ne peuvent apprendre que les Sorts suivants : »
-> — VDM 03 l.131
+> — VDM 15 l.92
 
-- **Magie mineure :** Alerte, Choc, Repères, Serrure ouverte (VDM 03 l.133).
-- **Sorts d'Arcane :** Aura ordinaire, Protection (VDM 03 l.135).
-- **Domaine du Métal :** Arme enchantée, Forge de *Chamon*, Métal changeant, L'Or des fous (VDM 03 l.137).
+- **Magie mineure :** Alerte, Choc, Repères, Serrure ouverte (VDM 15 l.94).
+- **Sorts d'Arcane :** Aura ordinaire, Protection (VDM 15 l.96).
+- **Domaine du Métal :** Arme enchantée, Forge de *Chamon*, Métal changeant, L'Or des fous (VDM 15 l.98).
 
 Pour davantage de sorts et une licence de pratique, il faut prendre une Carrière de Sorcier :
 
 > « Il faudrait qu'ils choisissent une Carrière de Sorcier s'ils voulaient avoir accès à plus de sorts et obtenir une licence de pratique de la Magie. »
-> — VDM 03 l.139
+> — VDM 15 l.100
 
 **Restriction raciale de lancement** :
 
 > « Les alchimistes nains et halflings ne peuvent pas devenir des lanceurs de sorts et ne peuvent pas prendre les Talents suivants : *Magie mineure* et *Magie des Arcanes (Métal)*. »
-> — VDM 03 l.141
+> — VDM 15 l.102
 
-**Sources RAW** : `VDM 03 l.42`, `l.46`, `l.64`, `l.72`, `l.78`, `l.86`, `l.111`, `l.113`, `l.131`, `l.133`, `l.135`, `l.137`, `l.139`, `l.141`
+**Sources RAW** : `VDM 15 l.5`, `l.9`, `l.27`, `l.35`, `l.41`, `l.49`, `l.72`, `l.74`, `l.92`, `l.94`, `l.96`, `l.98`, `l.100`, `l.102`
 **Voir aussi** : [Structure d'une Carrière](#structure-dune-carrière) · [Obtenir aléatoirement les nouvelles Carrières (VDM)](#obtenir-aléatoirement-les-nouvelles-carrières-vdm) · [Index des carrières](#index-des-carrières)
 
 ---
 
 ## Carrière Bedeau (VDM)
 
-- **Classe** : Guerriers (dérive de Garde au tableau d'obtention, VDM 03 l.29).
-- **Niveaux (nom — Statut)** : Aide bedeau (Argent 1) → Bedeau (Argent 2) → Gardien des lieux (Argent 4) → Terreur de la faculté (Argent 5) (VDM 03 l.160, l.166, l.174, l.182). Détails par niveau → catalogue.
+- **Classe** : Guerriers (dérive de Garde au tableau d'obtention, VDM 14 l.29).
+- **Niveaux (nom — Statut)** : Aide bedeau (Argent 1) → Bedeau (Argent 2) → Gardien des lieux (Argent 4) → Terreur de la faculté (Argent 5) (VDM 16 l.26, l.32, l.40, l.48). Détails par niveau → catalogue.
 
 Garde spécialisé des institutions savantes (universités, Collèges de Magie) :
 
 > « Vous êtes un garde spécialisé, contrebalançant surveillance et bras armé par la dignité qu'attend l'institution que vous protégez. »
-> — VDM 03 l.144
+> — VDM 16 l.5
 
 > « C'est pourquoi ces dernières ont besoin de personnel plus pragmatique : les bedeaux. Ils protègent les salles, les bibliothèques et les laboratoires des établissements contre les voleurs ou les espions, et avant tout contre les étudiants qui se comportent mal. »
-> — VDM 03 l.148
+> — VDM 16 l.9
 
-**Rôle et responsabilités** (VDM 03 l.197) : entretien des bâtiments, gestion des fournitures, relations avec les autorités, rites et traditions de l'établissement.
+**Rôle et responsabilités** (VDM 16 l.59-63) : entretien des bâtiments, gestion des fournitures, relations avec les autorités, rites et traditions de l'établissement.
 
 > « Les bedeaux ont la responsabilité de veiller à ce que les universitaires d'une institution soient pleinement secondés afin qu'ils puissent se consacrer à leurs travaux. »
-> — VDM 03 l.202
+> — VDM 16 l.61
 
-**Sources RAW** : `VDM 03 l.144`, `l.148`, `l.160`, `l.166`, `l.174`, `l.182`, `l.197`
+**Sources RAW** : `VDM 16 l.5`, `l.9`, `l.26`, `l.32`, `l.40`, `l.48`, `l.59-63`
 **Voir aussi** : [Structure d'une Carrière](#structure-dune-carrière) · [Obtenir aléatoirement les nouvelles Carrières (VDM)](#obtenir-aléatoirement-les-nouvelles-carrières-vdm) · [Index des carrières](#index-des-carrières)
 
 ---
 
 ## Carrière Devin (VDM)
 
-- **Classe** : Ruraux (dérive de Mystique au tableau d'obtention, VDM 03 l.31).
-- **Niveaux (nom — Statut)** : Hanté (Bronze 1) → Devin (Bronze 3) → Psychométricien (Argent 2) → Rétrolecteur (Or 1) (VDM 03 l.259, l.267, l.277, l.287). Détails par niveau → catalogue.
+- **Classe** : Ruraux (dérive de Mystique au tableau d'obtention, VDM 14 l.31).
+- **Niveaux (nom — Statut)** : Hanté (Bronze 1) → Devin (Bronze 3) → Psychométricien (Argent 2) → Rétrolecteur (Or 1) (VDM 17 l.28, l.36, l.46, l.56). Détails par niveau → catalogue.
 
 Le Devin lit le passé au contact d'une personne, d'un objet ou d'un lieu (capacité innée rare, portée par la Compétence Psychométrie) :
 
 > « Vous possédez la capacité rare de comprendre des faits passés au contact d'une personne, d'un objet ou d'un endroit. »
-> — VDM 03 l.241
+> — VDM 17 l.5
 
 > « Très peu d'humains possèdent la capacité de voir le passé en touchant un objet ou une personne en particulier ou ce qui s'est déroulé à un endroit précis. »
-> — VDM 03 l.243
+> — VDM 17 l.7
 
 **Interaction avec la Compétence Psychométrie** : les restrictions d'apprentissage de Psychométrie (nécessité d'entamer d'abord une Carrière donnée) ne s'appliquent PAS au Personnage dont la Carrière de départ est Devin :
 
 > « Ces limites ne s'appliquent pas aux Personnages dont la Carrière de départ est Devin. »
-> — VDM 03 l.609
+> — VDM 20 l.29
 
-**Sources RAW** : `VDM 03 l.236`, `l.238`, `l.259`, `l.267`, `l.277`, `l.287`, `l.567`
+**Sources RAW** : `VDM 14 l.31`, `VDM 17 l.5`, `l.7`, `l.28`, `l.36`, `l.46`, `l.56`, `VDM 20 l.29`
 **Voir aussi** : [Structure d'une Carrière](#structure-dune-carrière) · [Obtenir aléatoirement les nouvelles Carrières (VDM)](#obtenir-aléatoirement-les-nouvelles-carrières-vdm) · [`competences.md`](competences.md) (Psychométrie)
 
 ---
 
 ## Carrière Magister Vigilant (VDM)
 
-- **Classe** : Lettrés (obtenue au second lancer depuis Sorcier, résultat **96–00**, VDM 03 l.27).
+- **Classe** : Lettrés (obtenue au second lancer depuis Sorcier, résultat **96–00**, VDM 14 l.27).
 - **Rôle** : chasse et élimine les sorciers renégats pour protéger la réputation des Collèges. Détails par niveau → catalogue.
 
 > « Vous protégez la réputation des Collèges en chassant et en éliminant les sorciers renégats. »
-> — VDM 03 l.358
+> — VDM 18 l.7
 
 **Place dans les Collèges** — chaque Collège en finance un petit effectif ; existence officiellement niée :
 
 > « Bien que les Patriarches des Collèges refusent de confirmer leur existence, même le dernier des apprentis sorciers a entendu parler des Magisters Vigilants : ces sorciers qui débusquent et détruisent tous les parjures et traîtres à leur ordre. Chaque Collège finance un petit effectif de Magisters Vigilants, mais on raconte que le Collège Gris commandite plusieurs de leurs membres pour endosser ce rôle au cours de leurs carrières. »
-> — VDM 03 l.360
+> — VDM 18 l.9
 
 **Profil de la Carrière** — plutôt qu'un sorcier « vitrine », un hybride espion/investigateur/répurgateur/sorcier :
 
 > « Contrairement aux autres sorciers, il ne faut pas s'attendre à ce que les Magisters Vigilants prennent en charge des apprentis ou fassent étalage de tous leurs talents de sorcier. »
-> — VDM 03 l.414
+> — VDM 18 l.63
 
 > « Les Magisters Vigilants font leurs rapports au patriarche d'un Collège, leur supérieur, souvent seul à connaître leur rôle secret. Et même s'ils le consultent, ils sont juge, juré et bourreau, tout à la fois. »
-> — VDM 03 l.416
+> — VDM 18 l.65
 
-**Sources RAW** : `VDM 03 l.27`, `l.349`, `l.351`, `l.372`, `l.374`
+**Sources RAW** : `VDM 14 l.27`, `VDM 18 l.7`, `l.9`, `l.63`, `l.65`
 **Voir aussi** : [Obtenir aléatoirement les nouvelles Carrières (VDM)](#obtenir-aléatoirement-les-nouvelles-carrières-vdm) · [Structure d'une Carrière](#structure-dune-carrière) · [Index des carrières](#index-des-carrières)
 
 ## Bilan
@@ -1038,7 +1038,7 @@ Le Devin lit le passé au contact d'une personne, d'un objet ou d'un lieu (capac
   - ADE I : 4 carrières raciales (Chevaucheur de Blaireau, Gardechamps, Patrouilleur des Karak, Rôdeur Fantôme).
   - ADE II / AA : 18 carrières supplémentaires (Mangeur d'Hommes, Boucher Ogre, + 16 militaires/ordres).
   - Middenheim : 1 carrière (Frère Loup), 3 origines humaines.
-  - MDG : 9 carrières (8 Côtiers + Prêtre de Stromfels, MDG 11), 3 origines humaines norses + nains norses.
+  - MDG : 9 carrières (8 Côtiers + Prêtre de Stromfels, MDG 52), 3 origines humaines norses + nains norses.
 - **Refs code couvertes** : `src/engine/careerSlots.ts` — accumulation de compétences (`skillSlots` l.153-156), talents du niveau courant uniquement (`talentSlots` l.158-162), emplacements Au choix (`slotOptionsFromRef`, `wildcardSpecs`), maxi talent (`talentMaxById`).
 - **Détails par niveau des carrières (compétences/talents/possessions) = catalogue volumineux à transcrire séparément (présent dans `src/data/careerLevels.json`).**
 - **Anomalies données** : typo « Agent 1 » pour Nautonier N2 dans `careerLevels.json` (ligne 15499) ; Receleur N4 et Patrouilleur Fluvial N4 avec Argent 1 semblent inattendus — à vérifier contre la source LDB p. 101+.

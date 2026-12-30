@@ -190,9 +190,7 @@ If Gul Proll becomes aware of the Characters and the threat to his plans, he'll 
 
 If somehow Niklaus can't ring the bell during the Festering Frolic, Finn, the acrobat climbs up the tower to take over — it's a **Difficult (-10) Climb** Test. If there is no way to ring the bell during the dance, the troupe end with a disappointed final bow and attempts to leave as soon as possible.
 
-## **What if the performance is**
-
-## **prevented or halted?**
+## **What if the performance is prevented or halted?**
 
 If the Characters try to stop the Jolly Cavalcade from performing, Phineas plays the innocent and lobbies the townsfolk and makes a popular appeal — who are these strangers to deny them a little entertainment in these hard times? If the troupe have done nothing obviously wrong, make some opposed social tests using relevant Skills to see whether the Characters persuade the townsfolk, modified depending on the arguments used.
 

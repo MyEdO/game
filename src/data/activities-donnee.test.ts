@@ -45,7 +45,7 @@ describe('catalogue d’Activités livré', () => {
     }
   });
 
-  it('ids uniques ; une Activité sans contexte d’offre est une fouille que désigne une rangée de site, ou l’issue que désigne une règle (ADE II 04 l.102-115)', () => {
+  it('ids uniques ; une Activité sans contexte d’offre est une fouille que désigne une rangée de site, ou l’issue que désigne une règle (ADE II 21 l.102-115)', () => {
     const ids = ACTIVITIES.map((a) => a.id);
     expect(new Set(ids).size).toBe(ids.length);
     const fouilles = new Set(rangeesDesSites(catalogueDuProcessus()).flatMap(({ rangee }) => rangee.fouilles));
@@ -59,7 +59,7 @@ describe('catalogue d’Activités livré', () => {
     }
   });
 
-  it('chaque Activité de voyage à Test inflige un État à chaque palier d’échec, par `failExtenue` ou par ses bandes ; une Activité sans Test, aucun ; EDOC 08 l.133 ; Lustria 83 l.66, l.76', () => {
+  it('chaque Activité de voyage à Test inflige un État à chaque palier d’échec, par `failExtenue` ou par ses bandes ; une Activité sans Test, aucun ; EDOC 053 l.7 ; Lustria 83 l.66, l.76', () => {
     const paliers = ['minime', 'normal', 'impressionnant', 'stupefiant'] satisfies SLTier[];
     for (const a of activitiesFor('voyage')) {
       const hasTest = (a.tests?.length ?? 0) > 0 || (a.freeSkill?.length ?? 0) > 0;
@@ -68,7 +68,7 @@ describe('catalogue d’Activités livré', () => {
     }
   });
 
-  it('toute issue d’Activité de voyage a une classification d’agrégation (EDOC 8 l.131)', () => {
+  it('toute issue d’Activité de voyage a une classification d’agrégation (EDOC 053 l.5)', () => {
     for (const a of activitiesFor('voyage')) {
       if (a.stageOutcome) expect(STAGE_OUTCOME_AGG[a.stageOutcome], `${a.id} → ${a.stageOutcome}`).toBeDefined();
     }

@@ -139,7 +139,7 @@ describe('la fenêtre d’une Blessure critique prévoit ce que « Subir » appl
     expect(validee(fenetre.id)?.faits).toEqual(prevus);
   });
 
-  // LDB 18 l.233-285
+  // LDB 18 l.231-283
   it('une ligne à séquelle de fiche : la séquelle prévue, après la Localisation, est celle que « Subir » applique', () => {
     const fenetre = fenetreDeHilda((lignes) => quiRetireLePlus(lignes.filter((e) => e.traumas?.length)));
     const prevus = faitsDeLEtape(banc.getState(), fenetre);
@@ -193,7 +193,7 @@ describe('un coup à deux Blessures critiques : chaque fenêtre prévoit SA Bles
 const critiqueSur = (heros: Combatant, lieu: HitLocation, choisir: (e: CritEntry) => boolean): CriticalResolved =>
   resolveCritique('ldb', heros, lieu, { forcedRoll: critTableRows('ldb', critTableKeyFor(lieu)).find(choisir)!.min });
 
-// LDB 18 l.233-285
+// LDB 18 l.231-283
 describe('les séquelles d’une Blessure critique sont des faits', () => {
   it('une séquelle de fiche : son fait dans la révélation et au journal, rattaché', () => {
     setBattle([mk('groupe', 'hilda')]);

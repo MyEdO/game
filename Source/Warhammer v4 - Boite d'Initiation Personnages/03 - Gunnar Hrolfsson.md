@@ -212,6 +212,7 @@ Vous débutez le jeu avec 4d10 sous de cuivre. En plus, vous gagnez +4d10 sous d
 
 1 couronne d'or = 20 pièces d'argent = 240 sous de cuivre
 
-| BOURSE |        |        |
-|--------|--------|--------|
-| Or     | Argent | Cuivre |
+#### BOURSE
+
+| Or  | Argent | Cuivre |
+|-----|--------|--------|

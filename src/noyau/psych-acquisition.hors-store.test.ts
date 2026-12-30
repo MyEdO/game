@@ -116,7 +116,7 @@ describe('#62 — Animosité & Haine sur dépense de Destin (choix `destin.issue
   });
 });
 
-describe('ADE II 09 l.15 — les Cibles qu’offre le tueur (finalizeHeroDeath → choix `destin.issue`)', () => {
+describe('ADE II 32 l.5 — les Cibles qu’offre le tueur (finalizeHeroDeath → choix `destin.issue`)', () => {
   beforeEach(() => { reglerLAcquisition(true); });
 
   /** Un héros humain frôle la mort sous les coups de `foe`, dépense son Destin et rate son Calme. */
@@ -214,7 +214,7 @@ describe('ADE II 09 l.15 — les Cibles qu’offre le tueur (finalizeHeroDeath �
   });
 });
 
-describe('ADE II 09 l.9-11 — Phobie du noir en combat (bande `psychologieDeCombat`, Terreur ratée)', () => {
+describe('ADE II 31 l.5-7 — Phobie du noir en combat (bande `psychologieDeCombat`, Terreur ratée)', () => {
   beforeEach(() => { reglerLAcquisition(true); });
 
   /** Les `porteurs` du combat ratent leur Calme de 1 DR face à `foe` (Terreur 1 → 2 Brisé), en une bande ;
@@ -333,7 +333,7 @@ describe('ADE II 09 l.9-11 — Phobie du noir en combat (bande `psychologieDeCom
   });
 });
 
-describe('ADE II 09 l.9-11 — Phobie du noir hors combat (Terreur d’auteur `inflictPsychology`, #3045)', () => {
+describe('ADE II 31 l.5-7 — Phobie du noir hors combat (Terreur d’auteur `inflictPsychology`, #3045)', () => {
   beforeEach(() => { reglerLAcquisition(true); });
 
   /** Le héros (FM 30, Terreurs déjà subies `avant`) rate son Calme (d100 = 100) face à une Terreur d'auteur. */
@@ -372,7 +372,7 @@ describe('ADE II 09 l.9-11 — Phobie du noir hors combat (Terreur d’auteur `i
   });
 });
 
-describe('#4056 — Trauma sur Ambition anéantie (Effet d’auteur `ambitionLost`, ADE II 09 l.21)', () => {
+describe('#4056 — Trauma sur Ambition anéantie (Effet d’auteur `ambitionLost`, ADE II 33 l.7)', () => {
   beforeEach(() => { banc.setState({ battle: null, mode: 'exploration', journal: [], pendingCascade: null }); });
 
   /** L'Ambition de `h1` anéantie, son Test de Calme Accessible (+20) seedé par `graine` (Calme 10 + 20 = 30 :

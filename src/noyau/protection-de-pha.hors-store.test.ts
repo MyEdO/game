@@ -25,7 +25,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /**
- * Protection de Phâ (LDB 48 l.393) — Zone sacrée centrée sur le lanceur (diamètre BFM, durée BFM Rounds) :
+ * Protection de Phâ (LDB 48 l.391) — Zone sacrée centrée sur le lanceur (diamètre BFM, durée BFM Rounds) :
  *  (1) les créatures PROFANES (Mort-vivant/Démoniaque, mutées, ou Corruption > BFM+BE) ne peuvent ENTRER
  *      (barrière `qui: profane`) ; (2) celles déjà à l'intérieur gagnent Brisé ENTRETENU (sans empiler) ;
  *  (3) nul gain de Corruption dans la Zone. Implémenté sur le système de Zone existant (op `zone`).
@@ -43,7 +43,7 @@ const ward = (over: Partial<BattleZone> = {}): BattleZone => ({
   perRound: surLOccupant({ op: 'condition', id: { id: 'brise' }, unlessCondition: { id: 'brise' } }), noCorruption: true, ...over,
 });
 
-describe('isProfane (LDB 48 l.393)', () => {
+describe('isProfane (LDB 48 l.391)', () => {
   it('Mort-vivant / Démoniaque (traits) → profane', () => {
     expect(isProfane(mk({ traits: [{ id: 'mort-vivant' }] as never }))).toBe(true);
     expect(isProfane(mk({ traits: [{ id: 'demoniaque' }] as never }))).toBe(true);

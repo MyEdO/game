@@ -9,7 +9,7 @@ import { availabilitySchema, enumNomme } from '../../grammaire/valeurs/enums';
 import { couvertDifficultySchema } from '../../grammaire/valeurs/difficulte';
 import { formuleSansTirageSchema } from '../../grammaire/valeurs/formules';
 import { moneySchema } from '../../grammaire/valeurs/monnaie';
-import { sizeCategorySchema } from '../../grammaire/valeurs/profil';
+import { sizeCategorySchema, valeurDeProfilSchema } from '../../grammaire/valeurs/profil';
 import { document } from '../../grammaire/document';
 import {
   profilDePropulsionSchema,
@@ -39,7 +39,7 @@ import { amenagementSchema, type Amenagement } from '../../grammaire/amenagement
 export const file = 'vehicles.json';
 export const famille = 'entite';
 
-/** Gréement d'une coque, dérivé de ses propulsions par `rigDuNavire` (MDG 13) — libellés de la fiche et du
+/** Gréement d'une coque, dérivé de ses propulsions par `rigDuNavire` (MDG 70) — libellés de la fiche et du
  *  dossier de navire. */
 export const rigSchema = enumNomme({ avirons: 'Avirons', voile: 'Voile', mixte: 'Mixte (voile et avirons)' });
 
@@ -101,15 +101,15 @@ const doc = document(
   'vehicles',
   famille,
   {
-    /** Encombrement propre du véhicule (LDB 61 ; MSRC 07 l.172-182) — `null` = ne se porte pas (généralement, diligence…). */
+    /** Encombrement propre du véhicule (LDB 61 ; MSRC 32 l.21-31) — `null` = ne se porte pas (généralement, diligence…). */
     enc: z.number().nullable().optional(),
-    /** Chargement (EDOC 07 l.231-243) — Points d'Enc que la section bagages contient, véhicules terrestres
+    /** Chargement (EDOC 044 l.50-62) — Points d'Enc que la section bagages contient, véhicules terrestres
      *  uniquement. Champ parallèle à `ship.capacity` (même concept, facette `ship` inadaptée : ses autres
      *  champs — crew/longueurM naval — n'ont pas d'équivalent EDOC pour un attelage terrestre). */
     chargement: z.number().optional(),
-    /** Mode (EDOC 07 l.231-243, note 2) : ce qui tire ou porte le véhicule, et combien. */
+    /** Mode (EDOC 044 l.50-62, note 2) : ce qui tire ou porte le véhicule, et combien. */
     traction: tractionSchema.optional(),
-    /** Disponibilité : LDB 70 l.7-14 ; MSRC 07 l.172-178. */
+    /** Disponibilité : LDB 70 l.7-14 ; MSRC 32 l.21-27. */
     purchase: nommerChamps(z.strictObject({
       /** Absent : le livre n'en imprime aucun, le marché ne le vend pas. TOS 24 l.27-30 */
       price: moneySchema.optional(),
@@ -117,23 +117,23 @@ const doc = document(
       /** Ni vendu, ni repris, ni commandé, quel que soit son prix. DPG 29 l.50 */
       horsCommerce: z.literal(true).optional(),
     }), { price: { label: "prix" }, availability: { label: "disponibilité" }, horsCommerce: { label: "hors du commerce" } }).optional(),
-    /** Passage payant (LDB 51 l.178-189) ; d'un navire de mer, `movement` est son M (MDG 15 l.57-70). */
+    /** Passage payant (LDB 51 l.178-189) ; d'un navire de mer, `movement` est son M (MDG 78 l.56-69). */
     travel: nommerChamps(z.strictObject({
       movement: z.number(),
       draft: nommerChamps(z.strictObject({ montureId: z.string(), count: z.number() }), { montureId: { label: "monture" }, count: { label: "nombre" } }).optional(),
       classes: z.array(vehicleTravelClassSchema),
     }), { movement: { label: "Mouvement" }, draft: { label: "attelage" }, classes: { label: "classes" } }).optional(),
     /** Les voies du véhicule, la première hors d'un trajet et pour son quai ; `m` et `longueurM` : le Mouvement et la
-     *  longueur que la voie lui fixe. Elles n'en interdisent aucune. MSRC 07 l.172-182 ; MDG 13 l.9 */
+     *  longueur que la voie lui fixe. Elles n'en interdisent aucune. MSRC 32 l.21-31 ; MDG 59 l.9 */
     voies: z.array(voieDuVehiculeSchema).min(1),
-    /** Les propulsions de conception, de la préférée à la dernière. MDG 12 l.133-135 ; MDG 13 l.17-19 ; EDOC 07 l.233-243 */
+    /** Les propulsions de conception, de la préférée à la dernière. MDG 55 l.26-28 ; MDG 60 l.7-9 ; EDOC 044 l.52-62 */
     propulsions: z.array(z.union([nommerNoeud(profilDePropulsionSchema, { label: 'Par un équipage' }), nommerNoeud(profilDeTractionSchema, { label: 'Par des bêtes' })])).min(1).optional(),
     /** L'artillerie de conception, qu'une entité de scène sans `postes` porte telle quelle. HEPG 11 l.52-76 ; TOS 23 l.9-17 ;
      *  DPG 29 l.40, l.52-56 ; EW 19 l.5-9 */
     postes: z.array(posteDeSerieSchema).min(1).optional(),
-    /** MDG 13 l.566-580, l.654-754 ; MSRC 07 l.48-94 */
+    /** MDG 68 l.4-18, MDG 70 l.5-102 ; MSRC 29 l.7-51 */
     tableDeCoque: ref('tableDeCoque').optional(),
-    /** MDG 04 l.150 ; #7491 */
+    /** MDG 21 l.39 ; #7491 */
     reparations: reparationsDeCoqueSchema.optional(),
     /** EW 04 l.13-30 */
     upgrades: z.array(navalTraitRefSchema).min(1).optional(),
@@ -148,7 +148,7 @@ const doc = document(
     reserve: ref('jauge', undefined, 'vehicule').optional(),
     /** EW 18 l.31-35 */
     marche: marcheDuVehiculeSchema.optional(),
-    /** MDG 12 l.52 ; SWC 05 l.45 */
+    /** MDG 54 l.51 ; SWC 05 l.45 */
     manoeuvre: z.number().int().optional(),
     /** SWC 05 l.19-29, l.73-77 */
     choc: formuleSansTirageSchema.optional(),
@@ -158,24 +158,24 @@ const doc = document(
     materiel: z.array(materielDuVehiculeSchema).min(1).optional(),
     /** Facette COQUE (entité à PV, `bodyShape` toujours `'vehicule'` dans les 22 entrées observées). */
     hull: nommerChamps(z.strictObject({
-      char: nommerChamps(z.strictObject({ endurance: z.number(), B: z.number() }), { endurance: { label: "Endurance" }, B: { label: "Blessures" } }),
+      char: nommerChamps(z.strictObject({ endurance: valeurDeProfilSchema, B: valeurDeProfilSchema }), { endurance: { label: "Endurance" }, B: { label: "Blessures" } }),
       bodyShape: z.literal('vehicule'),
       /** Côté N de l'empreinte de grille N×N (`footprintN`, `src/noyau/monde/footprint.ts`) ; absent = 1. */
       footprint: z.number().int().positive().optional(),
-      /** DPG 28 l.23 ; LDB 85 l.342-344 ; EW 19 l.118 ; EDOC 07 l.332 */
+      /** DPG 28 l.23 ; LDB 85 l.342-344 ; EW 19 l.118 ; EDOC 047 l.23 */
       size: sizeCategorySchema.optional(),
-      /** AA 10 l.23 ; AA 10 l.28-39 */
+      /** AA 76 l.15 ; AA 76 l.19-30 */
       couvertPenalty: couvertDifficultySchema.optional(),
       /** L'État qu'un Coup Critique laisse à la coque d'un véhicule routier. DPG 28 l.49, l.61 */
       critique: ref('etat').optional(),
       /** EW 19 l.114 */
       traits: z.array(traitDeVehiculeSchema).optional(),
     }), { char: { label: "caractéristiques" }, bodyShape: { label: "forme" }, footprint: { label: "emprise" }, size: { label: 'Taille' }, couvertPenalty: { label: 'Pénalité de Couvert' }, critique: { label: 'État d’un Coup Critique' }, traits: { label: 'Traits' } }).optional(),
-    /** Facette NAVIRE (profil naval MDG 12). */
+    /** Facette NAVIRE (profil naval MDG 54-58). */
     ship: nommerChamps(z.strictObject({
       crew: z.number(),
       /** Longueur de coque en mètres. ENTIER ≥ 1 : c'est le domaine de la colonne « Taille » du
-       *  tableau standard (MDG 12 l.124-131, bandes d'entiers contiguës depuis 1 m), que
+       *  tableau standard (MDG 55 l.17-24, bandes d'entiers contiguës depuis 1 m), que
        *  `shipSizeOfLength` (`src/engine/shipBuild.ts`) lit — une longueur hors domaine n'a pas de
        *  Taille, et le refus se pose ICI plutôt qu'au tirage. Mesuré 2026-09-02 : les 20 navires de
        *  `vehicles.json` sont entiers, de 3 à 130 m. */
@@ -253,7 +253,7 @@ const doc = document(
   },
   {
     espace: { marqueurs: ['ship'] },
-    /** MDG 12 l.133, l.197-201, l.311 */
+    /** MDG 55 l.26, MDG 56 l.3-7, l.115 */
     affinerEntree: (entree) =>
       ouvrirPortees(affinerAvecCatalogues(entree.superRefine((v, ctx) => {
         const { id, ship: navire, manoeuvre, propulsions, voies, stations, ponts, dessins, vues, sommetDesVues, hull, amenagement } = v as { id: string; ship?: unknown; manoeuvre?: number; propulsions?: unknown; voies: { voie: { id: string } }[]; stations?: { station: { id: string } }[]; ponts?: [string[], Record<string, number>]; dessins?: Partial<Record<'S' | 'N', string>>; vues?: Partial<Record<'S' | 'N', string>>; sommetDesVues?: number; hull?: { footprint?: number }; amenagement?: Amenagement };
@@ -323,7 +323,7 @@ const doc = document(
               ctx.addIssue({ code: 'custom', path: ['propulsions', i, 'm'], message: `${id} : la propulsion « ${propulsion.id} » d’un navire exige son Mouvement` });
             if (entree?.station && m !== undefined && !entree.localisations.length)
               ctx.addIssue({ code: 'custom', path: ['propulsions', i, 'propulsion'], message: `${id} : la propulsion « ${propulsion.id} » meut un navire sans Localisation qui l’arrête` });
-            // MDG 13 l.18 ; LDB 09 l.571
+            // MDG 60 l.8 ; LDB 09 l.569
             const competence = entree?.skill;
             if (spec === undefined && competence && competence.spec === undefined && competences.estSpecialisable(competence.id))
               ctx.addIssue({ code: 'custom', path: ['propulsions', i, 'spec'], message: `${id} : la propulsion « ${propulsion.id} » exige la Spécialisation de sa Compétence` });

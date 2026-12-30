@@ -1,0 +1,7 @@
+*Pages PDF 108*
+
+# <span id="page-107-0" data-folio="105"></span>• LE COMBAT MONTÉ •
+
+Le rugissement tonitruant d'une charge de cavalerie, la vibration lointaine de la corde de l'arc d'un tireur monté ou la pétarade inattendue de l'arme à feu d'un pistolier… Les guerriers montés jouent un rôle important dans beaucoup des armées du Vieux Monde et d'au-delà. En menant une vie d'aventurier, il peut être difficile de bien s'occuper d'une monture, mais cela en vaut souvent la peine. Même si l'animal coûte cher, est intimidant, rechigne beaucoup à franchir les montagnes et refuse tout net d'être traîné dans les cavernes avec leurs échos inquiétants, une seule charge puissante suffit à disperser les ennemis les plus faibles, ce qui justifie largement tous ces efforts.
+
+Tous les généraux savent qu'une unité de cavalerie est un adversaire redoutable. Un soldat monté est mobile, se bat depuis une position naturellement surélevée et apporte le poids et la simple présence de son destrier au combat. Les montures peuvent aussi être très pratiques en dehors du champ de bataille car elles parcourent bien plus de kilomètres que n'importe quel fantassin et peuvent porter davantage de bagages. Même si les riverains en vantent les mérites à juste titre, les voies fluviales de l'Empire sont très loin de desservir tous ses villages. Comme on dit dans l'Ostermark : *« Une bonne monture fait fondre les distances »*.

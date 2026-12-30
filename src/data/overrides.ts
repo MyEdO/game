@@ -26,8 +26,6 @@ import {
   maladies,
   traits,
   qualities,
-  qualitySubtypes,
-  qualityTypes,
   mutations,
   mutationTables,
   effectTables,
@@ -188,13 +186,13 @@ import type * as imparfaites from './schemas/defs/magie/miscast';
 // Tailles (`sizes.json`) : ses 3 tables NICHÉES sont lues dans le document que le catalogue composé garde
 // par référence (`engine/size.ts`, `noyau/monde/footprint.ts`) — d'où la fusion EN PLACE récursive de `setObjectDataset`.
 import sizesRawJson from './sizes.json';
-// #851 : Magie environnementale (VDM 14, `arcane-phenomena.json`) — fiche de règle UNIQUE portant 4
+// #851 : Magie environnementale (VDM 85, `arcane-phenomena.json`) — fiche de règle UNIQUE portant 4
 // tableaux frères NICHÉS (`saturationLevels`/`windSaturationEffects`/`phenomena`/`tables`, même patron
 // que `sizes`/`waterExposure`) : le document que lit `data/arcanePhenomena.ts` (lu par
 // `engine/magicEnvironment.ts`), sans index précalculé — une édition Compendium reste visible en direct.
 import { arcanePhenomenaData } from './arcanePhenomena';
 // V9 #1318 : registre des règles optionnelles (`engine/policy.ts`, tableau RACINE) et Tableaux de
-// Surincantation (VDM 02, CRB 070, rangées NICHÉES sous `entries`) — importés comme les autres
+// Surincantation (VDM 10-13, CRB 070, rangées NICHÉES sous `entries`) — importés comme les autres
 // datasets migrés du CODE en donnée, MÊME module JSON singleton que leur lecteur moteur.
 import { OPTIONAL_RULES } from '../engine/policy';
 import { SURINCANTATION_CRB, SURINCANTATION_VDM } from './surincantation';
@@ -243,7 +241,7 @@ const FAST_VOYAGE_PALIERS = collectionVivanteDeVoyage('seaFastVoyage');
 const ARRAYS = {
   siegeEngines: catalogueDesEngins,
   characteristics, species, classes, careers, careerLevels, skills, talents, etats, maladies, traits,
-  qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, etatsDObjet, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, milieux, terrainsDElection, propulsions, voiesDeDeplacement, localisationsDeCoque, tablesDeCoque, critiquesDeCoque, lisieres, profilsDeVoyage, reseauRoutier, generateurs, croissances, affairesDeVille, accords, artefacts, astres, jauges, contacts, motivations, sortesDAmbition, plansDeCarriere, creatureTemplates, doctrines, books, raceAppearance, planDeBestiaire, gods, structures, methodesDIntrigue,
+  qualities, mutations, mutationTables, effectTables, trappings, etatsDObjet, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, stars, locations, factions, milieux, terrainsDElection, propulsions, voiesDeDeplacement, localisationsDeCoque, tablesDeCoque, critiquesDeCoque, lisieres, profilsDeVoyage, reseauRoutier, generateurs, croissances, affairesDeVille, accords, artefacts, astres, jauges, contacts, motivations, sortesDAmbition, plansDeCarriere, creatureTemplates, doctrines, books, raceAppearance, planDeBestiaire, gods, structures, methodesDIntrigue,
   // Matières du monde (#1686) : UN document, le domaine PORTÉ par l'entrée. Ce binding EST le seam de
   // mutation en place, et c'est lui qui rend vivante la lecture des vues par domaine (`matieresDe`,
   // `src/data/index.ts`) : une matière retouchée se voit au rendu sans rechargement. Son def déclare
@@ -293,10 +291,10 @@ const ARRAYS = {
   criticalsTete, criticalsBras, criticalsCorps, criticalsJambe,
   aaCriticalsTete, aaCriticalsBras, aaCriticalsCorps, aaCriticalsJambe,
   crbCriticalsTete, crbCriticalsBras, crbCriticalsCorps, crbCriticalsJambe,
-  // Longs voyages en mer (MDG 15) : Événements de bord/de port + paliers du Voyage rapide — 3 tableaux
+  // Longs voyages en mer (MDG 78-81) : Événements de bord/de port + paliers du Voyage rapide — 3 tableaux
   // frères NICHÉS dans `sea-events.json`.
   seaBoardEvents: BOARD_EVENTS, seaPortEvents: PORT_EVENTS, seaFastVoyage: FAST_VOYAGE_PALIERS,
-  // #422 : Ports (MDG 15), Progression de navire (MDG 13), Construction navale (MDG 12) — les 4
+  // #422 : Ports (MDG 80), Progression de navire (MDG 59-70), Construction navale (MDG 12) — les 4
   // derniers NICHÉS dans leur document, dont la racine vivante est réécrite au save.
   navalPorts,
   navalProgression: rangeesDe<typeof progressionDeNavire>(navalProgressionJson),
@@ -313,7 +311,7 @@ const ARRAYS = {
   reactionAuStatut: rangeesDe<typeof reactionAuStatut>(reactionAuStatutJson),
   tableauCapricieux: rangeesDe<typeof capricieux>(capricieuxJson),
   encumbranceTiers: encumbranceTiersRawJson,
-  // Les tables d'Incantations Imparfaites et de Colère des dieux (`miscast.json`, tableau RACINE). LDB 46 ; VDM 02 l.218-263 ; LDB 40 ; CRB 070 l.161-209
+  // Les tables d'Incantations Imparfaites et de Colère des dieux (`miscast.json`, tableau RACINE). LDB 46 ; VDM 10 l.218-267 ; LDB 40 ; CRB 070 l.161-209
   imparfaites: datasetDe<typeof imparfaites>(miscastRawJson),
   tablesDeSites,
   // Enjeux des cascades (`stakes.json`, tableau RACINE, #1681) : le fichier disque est DÉRIVÉ de
@@ -326,7 +324,7 @@ const ARRAYS = {
   regles,
   // V9 #1318 : registre des RÈGLES OPTIONNELLES (tableau RACINE de `reglesOptionnelles.json`) —
   // MÊME référence que `engine/policy.ts::OPTIONAL_RULES` (singleton JSON) ; Tableaux de
-  // Surincantation (VDM 02, CRB 070) : les rangées des documents de `surincantation.json`, adressées par leur id
+  // Surincantation (VDM 10, CRB 070) : les rangées des documents de `surincantation.json`, adressées par leur id
   // (patron de `imparfaiteMineure`), MÊME référence que celle lue par `engine/overcast.ts`.
   reglesOptionnelles: OPTIONAL_RULES,
   surincantation: SURINCANTATION_VDM,
@@ -342,7 +340,7 @@ export type DatasetKey = keyof typeof ARRAYS;
 export const DATASET_KEYS = Object.keys(ARRAYS) as DatasetKey[];
 
 /** Datasets-OBJETS uniques : pas un tableau d'entités mais UN objet de config (`details`) ou une fiche
- *  de règle UNIQUE (`waterExposure`, MSRC 16). Mutés EN PLACE (mêmes garanties que les tableaux) →
+ *  de règle UNIQUE (`waterExposure`, MSRC 53-56). Mutés EN PLACE (mêmes garanties que les tableaux) →
  *  preview live + écriture disque par l'éditeur du Codex. Le fichier disque est celui du def qui
  *  déclare leur route `object` (`DATASET_FICHIER_DERIVE`). */
 const OBJECTS = {
@@ -352,28 +350,28 @@ const OBJECTS = {
   semencesDeScene,
   // #1716 : défauts du COMPILATEUR de scène (`mapSpec`) — même patron, autre moment (compiler, pas créer).
   defautsDeCompilation,
-  // #422 : 3 fiches de règle UNIQUES (MDG 13) — même patron que `waterExposure` (MSRC 16).
+  // #422 : 3 fiches de règle UNIQUES (MDG 59-70) — même patron que `waterExposure` (MSRC 53-56).
   seaNavigation, seaPerils,
   // #422 (suite) : Disponibilité & Troc (LDB 59) — fiche de règle UNIQUE, même patron.
   disponibilite,
-  // #738 : récolte d'une créature (ZI 13) — fiche de règle UNIQUE, même patron.
+  // #738 : récolte d'une créature (ZI 46) — fiche de règle UNIQUE, même patron.
   recolte,
-  // #422 : Navigation fluviale (MSRC 7) — fiche de règle UNIQUE, même patron.
+  // #422 : Navigation fluviale (MSRC 26) — fiche de règle UNIQUE, même patron.
   riverNavigation,
   // EER 014 l.7-45 : fiche de règle UNIQUE, même patron.
   airNavigation,
-  // #3433 : règles de négoce maritime (MDG 15) et terrestre (MSRC 13) — fiches de règle UNIQUES, même patron.
+  // #3433 : règles de négoce maritime (MDG 81) et terrestre (MSRC 13) — fiches de règle UNIQUES, même patron.
   seaCargo, landCargo,
   // #7473 : règles de la contrebande (Salzenmund 69, 71) — fiche de règle UNIQUE, même patron.
   contrebande,
-  // Paies et constats du Moral d'équipage (MDG 14) — fiche de règle UNIQUE, même patron.
+  // Paies et constats du Moral d'équipage (MDG 71-77) — fiche de règle UNIQUE, même patron.
   crewMorale,
   // #422 (FINAL) : Empoignade (LDB 14) — fiche de règle UNIQUE, même patron.
   grapple: GRAPPLE,
-  // Barres par catégorie de Taille (mod de tir LDB 14, Enc à bord MDG 12, empreinte de grille MAISON) —
+  // Barres par catégorie de Taille (mod de tir LDB 14, Enc à bord MDG 56, empreinte de grille MAISON) —
   // fiche de règle UNIQUE, même patron ; les 3 tables sont NICHÉES (cf. la fusion en place ci-dessous).
   sizes: sizesRawJson,
-  // #851 : Magie environnementale (VDM 14) — fiche de règle UNIQUE, même patron, 4 tableaux NICHÉS.
+  // #851 : Magie environnementale (VDM 85) — fiche de règle UNIQUE, même patron, 4 tableaux NICHÉS.
   arcanePhenomena: arcanePhenomenaData,
 } as const;
 export type ObjectDatasetKey = keyof typeof OBJECTS;

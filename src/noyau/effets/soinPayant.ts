@@ -17,7 +17,7 @@ import type { RaisonDuRefus } from '../../engine/journal';
 import { estBeni } from './refus';
 
 /** Le héros qui fait la Petite Prière `e`, ou la raison qu'elle ne se fasse pas : option éteinte, personne pour prier,
- *  ou un Béni, qui prie normalement (`dite` : seul refus que l'effet dit au journal). LDB 25 l.22-24 ; PUR. */
+ *  ou un Béni, qui prie normalement (`dite` : seul refus que l'effet dit au journal). LDB 25 l.20-22 ; PUR. */
 export function priantDeLaPetitePriere(s: Pick<Jeu, 'party'> & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'petitePriere' }>): { priant: Combatant } | { refus: RaisonDuRefus; dite?: true } {
   const cat = catalogueDu(s);
   if (!regle('priere-petites', cat)) return { refus: { motif: 'regleEteinte', regle: { id: 'priere-petites' } } };
@@ -28,7 +28,7 @@ export function priantDeLaPetitePriere(s: Pick<Jeu, 'party'> & Partial<Catalogue
 
 /** Le soigneur de l'effet `medicalAid` : sa fiche, sa Guérison, son Bonus d'Intelligence, les actes qu'il pratique
  *  (`pratiqueLActe`), leur tarif résolu (`prixHorsChoix`) et qui les paie, ou la raison qu'il ne soigne pas. LDB 09 l.30 ;
- *  LDB 10 l.184 ; LDB 75 ; PUR. */
+ *  LDB 10 l.182 ; LDB 75 ; PUR. */
 export function soigneurDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: Extract<Effect, { type: 'medicalAid' }>): MedicNpc | { refus: RaisonDuRefus } {
   const npc = ficheDuPnjDeScene(s, e.entityId.id, accueilDuGroupe(s));
   if (!npc) return { refus: { motif: 'medecinAbsent', id: e.entityId.id || '(aucun)' } };

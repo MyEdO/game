@@ -7,7 +7,13 @@ import { refs } from '../../grammaire/ref';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { ecartsDeCouverture } from '../../grammaire/ecarts-de-couverture';
 import { plageSchema } from '../../grammaire/valeurs/plages';
-import { prixDuLivreSchema } from '../../grammaire/valeurs/monnaie';
+import {
+  champsDeVenteDeCargaison,
+  competenceDuMarchandSchema,
+  multiplicateurDeDisponibiliteSchema,
+  pctDeLOffreSchema,
+  prixDuLivreSchema,
+} from '../../grammaire/valeurs/monnaie';
 import { sourceRefSchema } from '../../grammaire/valeurs/source';
 
 export const file = 'land-cargo.json';
@@ -15,7 +21,7 @@ export const famille = 'config';
 
 
 const offreParRichesseSchema = z
-  .array(nommerChamps(z.strictObject({ ...plageSchema.shape, label: z.string(), pct: z.number() }), {
+  .array(nommerChamps(z.strictObject({ ...plageSchema.shape, label: z.string(), pct: pctDeLOffreSchema }), {
     ...metaDesChamps(plageSchema, { exigees: true }),
     label: { label: 'Libellé' },
     pct: { label: 'Pourcentage' },
@@ -32,9 +38,9 @@ const offreParRichesseSchema = z
 
 
 const champs = {
-  /** MSRC 13 l.91 */
+  /** MSRC 40 l.89 */
   prixDuLivre: prixDuLivreSchema,
-  /** MSRC 13 l.97 */
+  /** MSRC 40 l.95 */
   qualiteDuVin: tableTiree(
     nommerChamps(z.strictObject({ ...plageSchema.shape, label: z.string(), price: z.number(), source: sourceRefSchema }), {
       ...metaDesChamps(plageSchema, { exigees: true }),
@@ -44,8 +50,8 @@ const champs = {
     }),
   ),
   achat: nommerChamps(z.strictObject({
-    multiplicateurDeDisponibilite: z.number(),
-    competenceDuMarchand: nommerChamps(z.strictObject({ d10: z.number(), plus: z.number() }), { d10: { label: 'Dés à dix faces' }, plus: { label: 'Ajout' } }),
+    multiplicateurDeDisponibilite: multiplicateurDeDisponibiliteSchema,
+    competenceDuMarchand: competenceDuMarchandSchema,
     pctSurcoutPartiel: z.number(),
     encMin: z.number(),
     difficulteEvaluationVin: difficultySchema,
@@ -64,8 +70,7 @@ const champs = {
   }),
   vente: nommerChamps(z.strictObject({
     cibleParTaille: z.number(),
-    bonusDeCommerce: z.number(),
-    pctDeBradage: z.number(),
+    ...champsDeVenteDeCargaison,
     offreParRichesse: offreParRichesseSchema,
     source: sourceRefSchema,
   }), {
@@ -79,7 +84,7 @@ const champs = {
     difficulty: { label: 'Difficulté' },
     source: { label: 'Source' },
   }),
-  /** MSRC 13 l.283 */
+  /** MSRC 40 l.275 */
   rumeurs: tableTiree(
     nommerChamps(proseAdressable(z.strictObject({
       ...plageSchema.shape,

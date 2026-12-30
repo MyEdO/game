@@ -91,14 +91,14 @@ export interface ChoixDesFenetres {
     issue: FateSaveOption | 'accepter';
   };
   cibleDeMonture: {
-    /** LDB 14 l.181 */
+    /** LDB 14 l.179 */
     cible: IdDuCoupleMonte;
   };
   conseil: {
     paie: IdDeChoixDePaie;
   };
   relacheATerre: {
-    /** MDG 15 l.244 */
+    /** MDG 79 l.164 */
     accorder: boolean;
   };
   infirmerie: {
@@ -114,21 +114,21 @@ export interface ChoixDesFenetres {
     reponse: IdDeReponseDeDialogue;
   };
   designationHeros: {
-    /** EDO 02 l.91 */
+    /** EDO 16 l.17 */
     heros: IdDeHeros;
   };
   activitesEnMer: {
-    /** MDG 15 l.267 ; `null` : aucune Activité. */
+    /** MDG 80 l.5 ; `null` : aucune Activité. */
     activite: IdDActiviteEnMer | null;
-    /** MDG 15 l.275 */
+    /** MDG 80 l.13 */
     investir: number;
-    /** MDG 15 l.291 */
+    /** MDG 80 l.29 */
     cacher: number;
   };
   marchand: {
     /** Une unité au panier d’achat ou une recherche auprès de la Guilde pour cet article. */
     ajouterAuPanier: IdDArticleAAcheter;
-    /** La bête du rayon dont un membre juge le dressage. AA 09 l.67 */
+    /** La bête du rayon dont un membre juge le dressage. AA 68 l.5 */
     jugerLeDressage: IdDArticle;
     /** Une unité de l'article ôtée du panier d'achat. */
     oterDuPanier: IdDArticle;
@@ -163,7 +163,7 @@ export interface ChoixDesFenetres {
     marchander: ModeDeMarche;
     /** LDB 59 l.50 */
     chercher: true;
-    /** Le travail d'un artisan, par sa clé (`objetsAReparer`, `merchantFlow.ts`). LDB 63 l.64, LDB 62 l.135 ; ADE3 22 l.27 */
+    /** Le travail d'un artisan, par sa clé (`objetsAReparer`, `merchantFlow.ts`). LDB 63 l.62, LDB 62 l.133 ; ADE3 22 l.27 */
     reparer: IdDeTravail;
     /** Un exemplaire du bien cédé, chez son porteur (LDB 59 l.64). */
     trocCeder: IdDObjet;
@@ -172,15 +172,15 @@ export interface ChoixDesFenetres {
     trocQuantite: number;
     /** LDB 59 l.64-76 */
     troquer: true;
-    /** L'ouvrage que le forgeron fait magique ; `null` : un autre sera choisi. ADE II 04 l.79-85 ; MyEdO/game#7875 */
+    /** L'ouvrage que le forgeron fait magique ; `null` : un autre sera choisi. ADE II 21 l.79-85 ; MyEdO/game#7875 */
     pieceOuvrage: IdDObjetDuCatalogue | null;
-    /** Une capacité magique donnée à la pièce, ou reprise si elle l'a. ADE II 04 l.25-36 */
+    /** Une capacité magique donnée à la pièce, ou reprise si elle l'a. ADE II 21 l.25-36 */
     pieceCapacite: IdDeQualiteDArtisanat;
-    /** Le Sort que porte la pièce. ADE II 04 l.400 */
+    /** Le Sort que porte la pièce. ADE II 21 l.398 */
     pieceSort: IdDeSort;
-    /** Le Groupe que vise la pièce. ADE II 04 l.468 */
+    /** Le Groupe que vise la pièce. ADE II 21 l.466 */
     pieceGroupe: IdDeGroupe;
-    /** La pièce composée se commande. ADE II 04 l.79-83 */
+    /** La pièce composée se commande. ADE II 21 l.79-83 */
     commanderLaPiece: true;
   };
   butin: {
@@ -190,7 +190,7 @@ export interface ChoixDesFenetres {
   victoire: {
     /** La ligne du butin que prend le héros de la rangée. */
     ligne: IdDeLigneDeButin;
-    /** ZI 13 : la créature vaincue que le groupe dépèce. */
+    /** ZI 41-50 : la créature vaincue que le groupe dépèce. */
     depecer: IdDeCreatureADepecer;
   };
   repos: {
@@ -200,7 +200,7 @@ export interface ChoixDesFenetres {
     pitance: RestFood;
   };
   debutDuRound: {
-    /** LDB 17 l.25, LDB 62 l.298-300 : le combattant qui agit en premier ce Round. */
+    /** LDB 17 l.25, LDB 62 l.296-298 : le combattant qui agit en premier ce Round. */
     promouvoir: IdDeCombattantPromouvable;
     /** LDB 11 l.97-103 : le tireur dont le Tir rapide est armé ; `null` : aucun. */
     viser: IdDeTireurRapide | null;
@@ -208,19 +208,19 @@ export interface ChoixDesFenetres {
   interlude: {
     /** LDB 23 l.5 : l'Activité que compose le héros de la rangée. */
     activite: IdDActivite;
-    /** LDB 23 l.66-72 */
+    /** LDB 23 l.64-70 */
     talent: IdDeTalentAApprendre;
-    /** LDB 23 l.132-136 */
+    /** LDB 23 l.130-134 */
     entrainement: IdDEntrainement;
-    /** LDB 23 l.74-78 : l'ouvrage d'Artisanat à engager ; CRB 048 l.163 : l'invention ; VDM 12 l.362 : la spécialisation de l'objet que donne l'Activité. */
+    /** LDB 23 l.72-76 : l'ouvrage d'Artisanat à engager ; CRB 048 l.163 : l'invention ; VDM 75 l.255 : la spécialisation de l'objet que donne l'Activité. */
     ouvrage: IdDObjetDuCatalogue;
-    /** LDB 23 l.95 : un Atout ou un Défaut que vise l'ouvrage. */
+    /** LDB 23 l.93 : un Atout ou un Défaut que vise l'ouvrage. */
     ajouterLaQualite: IdDeQualiteDArtisanat;
-    /** LDB 23 l.95 */
+    /** LDB 23 l.93 */
     retirerLaQualite: IdDeQualiteDArtisanat;
-    /** LDB 23 l.102 ; CRB 048 l.127 : l'ouvrage à poursuivre, ou un nouveau. */
+    /** LDB 23 l.100 ; CRB 048 l.127 : l'ouvrage à poursuivre, ou un nouveau. */
     chantier: IdDeChantier;
-    /** LDB 23 l.102 : l'ouvrage que le héros abandonne. */
+    /** LDB 23 l.100 : l'ouvrage que le héros abandonne. */
     abandonner: IdDeChantier;
     /** LSS 42 l.17-41, l.55-73 : une option de l'ouvrage à commencer. */
     ajouterLOption: IdDOptionDOuvrage;
@@ -229,19 +229,19 @@ export interface ChoixDesFenetres {
     objet: IdDObjet | IdDeTravail;
     /** Le sort à mémoriser. */
     sort: IdDeSortAApprendre;
-    /** ADE II 04 l.468 ; DPG 34 l.53, l.295 : le Groupe que vise l'artefact à créer, ou la rune à graver. */
+    /** ADE II 21 l.466 ; DPG 34 l.53, l.295 : le Groupe que vise l'artefact à créer, ou la rune à graver. */
     groupe: IdDeGroupe;
     /** DPG 34 l.271 : la phrase que retient la rune à graver. */
     phrase: TexteLibre;
     /** Le Trait psychologique à éliminer. */
     traitPsychologique: IdDeTraitPsyPorte;
-    /** LDB 23 l.130 ; CRB 048 l.49 */
+    /** LDB 23 l.128 ; CRB 048 l.49 */
     animal: IdDePossession;
     discipline: IdDeDisciplineDeDressage;
     /** Lustria 88 l.39-41 : la structure que bâtit l'Activité. */
     batiment: IdDeSorteDEtablissement;
     contact: IdDeSorteDeContact;
-    /** LDB 23 l.215, l.240 : la personne, le lieu ou la faction que désigne l'Activité. */
+    /** LDB 23 l.213, l.238 : la personne, le lieu ou la faction que désigne l'Activité. */
     cible: CleDeCible;
     /** DSLF 040 l.37 : le héros dont l'Activité change le Statut. */
     vise: IdDeHeros;
@@ -264,7 +264,7 @@ export interface ChoixDesFenetres {
     montant: number;
     /** ADE3 06 l.22, l.24 : l'associé dont la composition règle l'apport. */
     associe: IdDeHeros;
-    /** ADE II 04 l.98 ; ZI 13 : la pièce de créature versée à la séance de l'artefact (`null` : aucune). */
+    /** ADE II 21 l.98 ; ZI 46 : la pièce de créature versée à la séance de l'artefact (`null` : aucune). */
     ingredient: IdDObjet | null;
     /** ADE3 06 l.24 ; ADE3 08 l.7 : l'apport de l'associé, en sous de cuivre. */
     apport: number;
@@ -282,17 +282,17 @@ export interface ChoixDesFenetres {
     pratiquer: true;
   };
   batailleDeMasse: {
-    /** ADE II 08 l.116-118 : la Scène de la situation que les PJ engagent. */
+    /** ADE II 29 l.7-9 : la Scène de la situation que les PJ engagent. */
     scene: IdDeSceneDeBataille;
-    /** ADE II 08 l.120 */
+    /** ADE II 29 l.11 */
     engager: true;
-    /** ADE II 08 l.122 */
+    /** ADE II 29 l.13 */
     rallier: true;
-    /** ADE II 08 l.81, l.116-118 : le poste où se poste le héros de la rangée. */
+    /** ADE II 28 l.25, ADE II 29 l.7-9 : le poste où se poste le héros de la rangée. */
     ajouterAuPoste: IdDePosteDeBataille;
     /** Le poste que quitte le héros de la rangée. */
     retirerDuPoste: IdDePosteDeBataille;
-    /** ADE II 08 l.309 : la ligne de la table choisie ; `null` : le dé la tire. */
+    /** ADE II 29 l.200 : la ligne de la table choisie ; `null` : le dé la tire. */
     alea: IdDAleaDeBataille | null;
   };
   preparatifs: {
@@ -306,7 +306,7 @@ export interface ChoixDesFenetres {
     engager: IdDeCandidat;
     /** Les gages que l'affiche offre, en sous de cuivre par semaine. MyEdO/game#5602 */
     paie: number;
-    /** L'affiche posée, ou retirée. EDO 01 l.204-218 ; MyEdO/game#5602 */
+    /** L'affiche posée, ou retirée. EDO 09 l.127-141 ; MyEdO/game#5602 */
     epingler: boolean;
   };
   port: ChoixDuMarche;
@@ -336,12 +336,12 @@ export interface ChoixDesFenetres {
   creation: {
     /** Un geste offert du brouillon en cours (`gestesOfferts`). #6048 */
     jouer: IdDeGesteDeCreation;
-    /** Nom libre du héros. LDB 05 l.701-768 */
+    /** Nom libre du héros. LDB 06 l.385-452 */
     renommer: TexteLibre;
   };
 }
 
-/** Les choix d'un marché de cargaison (MDG 15 l.318-398, MSRC 13 l.129-160) : l'achat en composition (`cargaison.ts`),
+/** Les choix d'un marché de cargaison (MDG 81 l.13-92, MSRC 40 l.126-156) : l'achat en composition (`cargaison.ts`),
  *  sa conclusion, la vente et le bradage d'un lot. */
 export interface ChoixDuMarche {
   /** L'offre dont l'achat se compose. */

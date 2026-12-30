@@ -19,7 +19,7 @@ import { estFichierVitest, estKitDeTest } from '../scripts/guards/lib/fichierVit
  * code qui peut tenir un `party`, tests compris (`tests: true`), hors instruments et kits de test (`fichierVitest.mjs`).
  * Ce qu'elle ne détecte PAS, et pourquoi (un détecteur ne vaut que sa couverture DITE) :
  *  — le moteur de COMBAT, qui accouple les mêmes jetons pour une autre notion (« vient de tomber à
- *    0 », `applyZeroWounds` ; « réduit la cible à 0 Blessure », LDB 47 l.340) : il ne parle jamais du
+ *    0 », `applyZeroWounds` ; « réduit la cible à 0 Blessure », LDB 47 l.338) : il ne parle jamais du
  *    `party`, et ces sites ne se migrent pas vers `estDebout` sans changer la règle ;
  *  — une recopie dont l'instruction ne nomme pas le `party` : alias local déjà détaché du roster
  *    (`const h = s.party; h.find(…)`), autre nom de collection (`roster.find(…)`,

@@ -37,7 +37,7 @@ recopiée ni traduite (`user-doctrine-vo-fournit-la-donnee-mecanique-absente-de-
    (règle ci-dessous). Un sort qui n'existe qu'en VO ou sans GameOp reste hors du profil et va au ticket.
 6. **Récolte** : chaque profil dit si ses pièces se vendent et à quelle rareté (`rareteDeLaCreature`,
    `src/data/schemas/catalogue/porteurs.ts`), sinon le bestiaire est refusé au chargement.
-   - Ligne imprimée (ZI 13 l.317-383) : copie rareté, dangerosité et usages dans `harvest`.
+   - Ligne imprimée (ZI 46 l.66-120) : copie rareté, dangerosité et usages dans `harvest`.
    - Variante d'une espèce : pose son `genre` ; elle en prend la rareté et les Groupes.
    - Monstre nommé (`named`) : rien à saisir s'il a un `genre` qui se récolte, il est Unique ; sinon `harvest`
      à la rareté Unique.
@@ -55,11 +55,11 @@ Le détail de chaque champ vit dans `docs/campagne-authoring.md` ; l'inspecteur 
 - **Équipement réel** : `inventaire` (`inventaireDAuteurSchema`), un record possession → portée. L'objet
   réel fait céder le Trait qui le résumait (arme de mêlée tenue → Trait Arme, arme de tir → À distance,
   armure portée → Armure) ; les armes naturelles et les mutations restent.
-- **PNJ de carrière** (`EDO 11 l.17-21`, arbitrages au ticket #773) : un `ref` du Bestiaire, sans statbloc
+- **PNJ de carrière** (`EDO 79 l.13-17`, arbitrages au ticket #773) : un `ref` du Bestiaire, sans statbloc
   ni preset ni tenue d'auteur, et `carrieres` (la dernière est l'actuelle). L'auteur choisit Talents,
   Compétences à choix et dotations ; le reste se tire sur l'id. Aucune monture n'est posée avec lui :
   l'auteur la pose à côté. Sa bourse : les dés de Gagner de l'argent à son Statut, sans Test
-  (`argentDuPnj`, `EDO 11 l.42-46`). `refusDuPnjDeCarriere` refuse au parse ce que ses Niveaux n'offrent pas.
+  (`argentDuPnj`, `EDO 79 l.36-40`). `refusDuPnjDeCarriere` refuse au parse ce que ses Niveaux n'offrent pas.
 - **PNJ anonyme** : laisse `label` vide. Une fiche non nommée d'une espèce jouable reçoit un nom et des
   détails tirés sur son id (`nomDEntite`, `ficheDEntite`, `src/noyau/monde/sceneNpc.ts`) ; donne-lui son
   sexe. Un `label`, un preset ou un statbloc fixent le nom. Lis toujours le nom par `nomDEntite`.

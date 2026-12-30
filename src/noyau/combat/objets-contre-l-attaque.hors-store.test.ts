@@ -1,6 +1,6 @@
 /**
  * L'objet porté qui retranche un dé des Blessures d'une attaque, une fois par période, et celui qui fait échouer sur son
- * porteur un Sort hostile. ADE II 04 l.479, l.481
+ * porteur un Sort hostile. ADE II 21 l.477, l.479
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
@@ -102,7 +102,7 @@ describe('l’objet qui retranche un dé des Blessures', () => {
   });
 });
 
-describe('l’objet qui divise les Blessures d’une créature (ADE II 04 l.468)', () => {
+describe('l’objet qui divise les Blessures d’une créature (ADE II 21 l.466)', () => {
   it.each([['l’ennemi du Groupe visé', ['grenouilles-742'], 2], ['un autre ennemi', [], 1]] as const)('%s, par le Projectile qu’il lance', (_, groups, par) => {
     const { banc, ennemi, porteur } = combat('bague');
     porteur().items![0].spec = 'grenouilles-742';

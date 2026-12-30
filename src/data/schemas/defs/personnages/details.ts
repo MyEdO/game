@@ -1,5 +1,5 @@
 import { nommerChamps } from '../../grammaire/meta';
-/** LDB 05 l.596-787 ; NADJ 15 l.57, l.80, l.112 ; ADE II 02 l.278, l.315, l.327 */
+/** LDB 06 l.280-469 ; NADJ 51 l.57, l.80, l.112 ; ADE II 08 l.177, l.214, l.226 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { recordDIds } from '../../grammaire/ref';

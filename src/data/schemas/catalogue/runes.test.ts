@@ -76,7 +76,7 @@ describe('runesDeDotation — la rune d’un objet doté gravé (DPG 34 l.9, l.5
   });
 });
 
-describe('« Fabriquer » n’offre aucune rune (ADE II 04 l.25-36)', () => {
+describe('« Fabriquer » n’offre aucune rune (ADE II 21 l.25-36)', () => {
   it('ni parmi les capacités magiques, toutes ou d’un genre', () => {
     expect(capacitesMagiques(cat)).toEqual(['flamboyante']);
     expect(capacitesMagiques(cat, 'rune-de-lame' as never)).toEqual([]);

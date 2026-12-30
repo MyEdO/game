@@ -40,9 +40,9 @@ Brise-fer est une Carrière de Guerrier. Si les Carrières sont déterminées de
 
 #### ④ **Vieux garde - Or 3**
 
-**Compétences :** Orientation, Savoir (Guerre) **Talents :** Cœur vaillant, Endurci, Exaltant, Présence
+**Compétences :** Orientation, Savoir (Guerre) **Talents :** Cœur vaillant, Endurci, Exaltant, Présence imposante
 
-imposante **Possessions :** unité de brise-fers, arme portant une Rune majeure
+**Possessions :** unité de brise-fers, arme portant une Rune majeure
 
 *« Il existe une manière de déterminer la valeur de la vie de vos troupes, mais les officiers ne doivent en aucun cas être mis au courant. Elle consiste à savoir quand il faut se battre et quand il faut renoncer. À quel moment faut-il laisser tomber une ville ou une forteresse au lieu de gaspiller davantage de vies, peut-être même la vôtre, pour la défendre alors qu'elle ne pourra vraisemblablement pas tenir plus longtemps ? Les dernières positions sont une bonne source d'inspiration pour les poètes, mais elles n'ont pas leur place sur le champ de bataille. Et ça, personne ne semble l'avoir expliqué aux nains. »*
 

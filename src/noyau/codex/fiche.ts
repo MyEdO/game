@@ -1,5 +1,6 @@
 /** Une fiche du Codex : ses formes, ses rangées et les sections que plusieurs catégories composent. */
 
+import { garanti } from '../../lib/garanti';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 import type { LIBELLE_DE_FAMILLE } from './registry';
 import type { SourceRef } from '../../data/schemas/grammaire/valeurs/source';
@@ -12,7 +13,7 @@ import {
   testSkillLabel as testSkillLabelAuCatalogue,
   trappingRefLabel,
 } from '../../data/schemas/catalogue/libelles';
-import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie, entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie, entreeDe, libelleDe } from '../../data/schemas/catalogue/catalogue';
 import type { EnveloppeDocument } from '../../data/schemas/grammaire/document';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { type MsgKey, t as tr } from '../../i18n';
@@ -212,7 +213,7 @@ export const priceLabel = (p: Money | 'ND' | null | undefined): string | null =>
   return p && (p.gold || p.silver || p.brass) ? formatMoney(priceToMoney(p)) : null;
 };
 
-export const matiereLabel = (id: string, cat: Catalogue): string => entreeDe('materials', id, cat)?.label ?? id;
+export const matiereLabel = (id: string, cat: Catalogue): string => libelleDe('materials', id, cat);
 
 /** Rangées de référence d'une liste de Caractéristiques : `CharKey` EST l'id de `characteristics.json`
  *  (`charKeySchema`, `grammaire/valeurs/profil.ts`) — aucun round-trip par libellé, même patron
@@ -258,7 +259,7 @@ const trappingRefRow = (ref: TrappingRef, cat: Catalogue): CodexRow => {
       case 'creature':
         return idRefRow('creatures', ref.id, undefined, show, cat);
       case 'vehicle':
-        return { t: 'ref', category: 'vehicles', id: ref.id, label: entreeDe('vehicles', ref.id, cat)?.label ?? ref.id, show };
+        return { t: 'ref', category: 'vehicles', id: ref.id, label: libelleDe('vehicles', ref.id, cat), show };
       case 'engin':
         return idRefRow('siegeEngines', ref.id, undefined, show, cat);
     }
@@ -319,7 +320,7 @@ export const valeurFR = (fichier: string, champ: string, valeur: string): string
   libelleDeValeur(noeudDuChamp(fichier, champ), valeur);
 
 /** Le Test d'Exposition d'une température (`weather.json › temperatures[]`), lu par sa fiche ;
- *  `null` sans Test. MDG 13 l.202-224 ; EDOC 08 l.90 ; Lustria 83 l.40 */
+ *  `null` sans Test. MDG 63 l.43-65 ; EDOC 052 l.43 ; Lustria 83 l.40 */
 export const testDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>, cat: Catalogue): string | null =>
   t.difficulty && t.exposure
     ? tr(t.aLOuverture ? 'codex.fiche.testALOuverture' : 'codex.fiche.testToutesLesH', { testEveryHours: String(t.testEveryHours), v: libelleDeDifficulte(t.difficulty, coeurDeLaPartie(cat)), exposure: libelleDeValeur(temperatureSchema.shape.exposure, t.exposure) })
@@ -409,7 +410,7 @@ function crewTargetLabel(cible: CrewTarget, cat: Catalogue): string {
   return cible.stations.map((id) => refLabelAuCatalogue('stations', { id }, undefined, cat)).join(' · ');
 }
 
-// ── LOT 1 #422 : famille NAVALE (MDG 12/13/15) — Ports, Progression, Navigation, Périls, Météo,
+// ── LOT 1 #422 : famille NAVALE (MDG 54-58/59-70/78-81) — Ports, Progression, Navigation, Périls, Météo,
 //    Construction navale. Ports & sous-tableaux de construction restent des CATÉGORIES-tableau (une
 //    fiche par entité, patron `criticalsTete`) ; Navigation/Périls/Météo sont des FICHES DE RÈGLE
 //    UNIQUES (dataset-objet, MÊME patron que `waterExposure`, #157 suite) — chaque config imbriquée
@@ -418,13 +419,13 @@ function crewTargetLabel(cible: CrewTarget, cat: Catalogue): string {
 /** Libellé FR d'une entrée de `production`/`surplus`/`demande` d'un Port (`naval-ports.json`) ou d'un Lieu relevé
  *  (`locations.json`), et sa précision, indice ou nature : le
  *  catalogue `cargoes.json` porte tout le vocabulaire de la colonne. Une MARCHANDISE ouvre un lien
- *  cross-réf vers sa fiche ; un MARQUEUR (`echangeable: false`, MDG 15 l.320) n'a pas de fiche — il
+ *  cross-réf vers sa fiche ; un MARQUEUR (`echangeable: false`, MDG 81 l.15) n'a pas de fiche — il
  *  s'annonce en texte simple, avec son qualificatif `hint` lu EN DONNÉE (« plaque tournante » /
  *  « rien à échanger »), jamais un suffixe codé ici ni un texte par id. */
 export function cargoRow(id: string, qty: number | string | undefined, cat: Catalogue): CodexRow {
-  const entry = entreeDe('cargoes', id, cat);
-  const label = entry?.label ?? id;
-  const nom = entry && !isEchangeable(entry) && entry.hint ? `${label} (${entry.hint})` : label;
+  const entry = garanti(entreeDe('cargoes', id, cat), id, 'marchandise');
+  const { label } = entry;
+  const nom = !isEchangeable(entry) && entry.hint ? `${label} (${entry.hint})` : label;
   const show = qty != null ? `${nom} (${qty})` : nom;
   // Repli : une cargaison NON échangeable n'a pas de fiche à ouvrir — pastille NUE, jamais un
   // paragraphe de prose au milieu des pastilles voisines (même classe que les Possessions).
@@ -453,7 +454,7 @@ export function ficheDeTableDeRefs(
 }
 
 /** Ce qu'on répare sur une coque, en route et au chantier (`reparationsDeCoqueSchema`) : le Test, le temps, et ce que
- *  chaque geste use, coûte ou rend. EER 014 l.115 ; DPG 28 l.25 ; EDOC 07 l.351-355 */
+ *  chaque geste use, coûte ou rend. EER 014 l.115 ; DPG 28 l.25 ; EDOC 047 l.42-46 */
 export function sectionDesReparations(reparations: EntreeDuDataset<'tablesDeCoque'>['reparations'], cat: Catalogue): CodexSection | undefined {
   if (!reparations) return undefined;
   const { critique, fortune, chantier, remorquage } = reparations;

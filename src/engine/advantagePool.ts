@@ -1,6 +1,6 @@
 /**
  * L'Avantage de groupe : une réserve par bloc de camps, projetée sur l'élan de chaque combattant (`mirrorPools`), orchestrées
- * par `noyau/combat/advantagePool`. AA 11 l.3-67
+ * par `noyau/combat/advantagePool`. AA 84 l.3-65
  */
 import { poserLElan } from './elan';
 import { adverseAuGroupe, campOf, type CampDeLaRencontre } from './relations';
@@ -9,17 +9,17 @@ import { regle, regleActive, type Catalogue } from '../data/schemas/catalogue/ca
 import { catalogueBranche, rule } from './policy';
 import { tableTotale } from '../lib/tableTotale';
 
-/** Les réserves d'Avantage de la bataille, une par bloc qui se bat (`campOf`), dans leur ordre. AA 11 l.11 */
+/** Les réserves d'Avantage de la bataille, une par bloc qui se bat (`campOf`), dans leur ordre. AA 84 l.11 */
 export type AdvantagePools = Partial<Record<CampDeLaRencontre, number>>;
 
-/** AA 11 l.5 */
+/** AA 84 l.5 */
 export function groupAdvantage(cat?: Catalogue): boolean {
   const lu = cat ?? catalogueBranche();
   if (lu && regleActive('combat-aa-avantage-groupe', lu) === undefined) return false;
   return cat === undefined ? rule('combat-aa-avantage-groupe') : regle('combat-aa-avantage-groupe', cat);
 }
 
-/** Le bloc à la réserve de qui verse `c` : le sien (`campOf`) ; un neutre, le premier adverse au groupe. AA 11 l.11-13 */
+/** Le bloc à la réserve de qui verse `c` : le sien (`campOf`) ; un neutre, le premier adverse au groupe. AA 84 l.11-13 */
 export function reserveOuVerse(pools: Readonly<AdvantagePools>, c: Pick<Combatant, 'camp' | 'bloc' | 'activeEffects'>): CampDeLaRencontre {
   const bloc = campOf(c);
   return bloc === 'neutre' ? (Object.keys(pools) as CampDeLaRencontre[]).find(adverseAuGroupe) ?? 'ennemis' : bloc;
@@ -33,33 +33,33 @@ export function addToPool(pools: AdvantagePools, bloc: CampDeLaRencontre, n: num
   pools[bloc] = Math.max(0, (pools[bloc] ?? 0) + n);
 }
 
-/** Projette la réserve de son bloc sur l'élan de chaque combattant de `combatants`. AA 11 l.11-13 */
+/** Projette la réserve de son bloc sur l'élan de chaque combattant de `combatants`. AA 84 l.11-13 */
 export function mirrorPools(pools: AdvantagePools, combatants: Combatant[]): void {
   for (const c of combatants) poserLElan(c, reserveDuCombattant(pools, c));
 }
 
-// ── Table d'Avantage initial (AA 11 l.51-65) ─────────────────────────────────────────────────────
+// ── Table d'Avantage initial (AA 84 l.49-63) ─────────────────────────────────────────────────────
 // « Seul le modificateur le plus élevé applicable à une circonstance donnée doit être accordé pour
 //   cette circonstance. Les Avantages sont générés dans la réserve du camp qui en bénéficie. »
 
-/** Niveau de Menace d'un camp (AA 11 l.57-59) : dangereuse=1, très dangereuse=3, extrême=5. */
+/** Niveau de Menace d'un camp (AA 84 l.55-57) : dangereuse=1, très dangereuse=3, extrême=5. */
 export type ThreatTier = 'dangereuse' | 'tresDangereuse' | 'extreme';
 const THREAT_ADVANTAGE: Record<ThreatTier, number> = { dangereuse: 1, tresDangereuse: 3, extreme: 5 };
 
 export interface InitialAdvantageCircumstances {
-  /** Manœuvrabilité (monté, araignées dans les arbres…) : +2 au camp (AA 11 l.56). */
+  /** Manœuvrabilité (monté, araignées dans les arbres…) : +2 au camp (AA 84 l.54). */
   maneuverability?: CampDeLaRencontre;
-  /** Menace (ogre / manticore / dragon…) : +1/3/5 selon le palier (AA 11 l.57-59). */
+  /** Menace (ogre / manticore / dragon…) : +1/3/5 selon le palier (AA 84 l.55-57). */
   threat?: { camp: CampDeLaRencontre; tier: ThreatTier };
-  /** Surnombre (AA 11 l.60-62) : +1 (>×1), +2 (≥×2), +3 (≥×3) au camp le plus nombreux. */
+  /** Surnombre (AA 84 l.58-60) : +1 (>×1), +2 (≥×2), +3 (≥×3) au camp le plus nombreux. */
   outnumber?: { camp: CampDeLaRencontre; ratio: number };
-  /** Surprise : un camp a déclenché un assaut inattendu → +2 (AA 11 l.63). */
+  /** Surprise : un camp a déclenché un assaut inattendu → +2 (AA 84 l.61). */
   surprise?: CampDeLaRencontre;
-  /** Terrain : couvert léger / position tenue = +1 ; couvert lourd / pont = +2 (AA 11 l.64-65). */
+  /** Terrain : couvert léger / position tenue = +1 ; couvert lourd / pont = +2 (AA 84 l.62-63). */
   terrain?: { camp: CampDeLaRencontre; heavy: boolean };
 }
 
-/** Avantage de Surnombre (AA 11 l.60-62) selon le ratio de combattants. */
+/** Avantage de Surnombre (AA 84 l.58-60) selon le ratio de combattants. */
 export function outnumberAdvantage(ratio: number): number {
   if (ratio >= 3) return 3;
   if (ratio >= 2) return 2;
@@ -67,7 +67,7 @@ export function outnumberAdvantage(ratio: number): number {
   return 0;
 }
 
-/** Réserves de départ des blocs `blocs` selon le positionnement tactique initial (AA 11 l.47-67). Chaque circonstance
+/** Réserves de départ des blocs `blocs` selon le positionnement tactique initial (AA 84 l.45-65). Chaque circonstance
  *  crédite la réserve du bloc qui en bénéficie. */
 export function initialAdvantagePools(blocs: readonly CampDeLaRencontre[], circ: InitialAdvantageCircumstances): AdvantagePools {
   const pools: AdvantagePools = tableTotale(blocs, () => 0);
@@ -79,7 +79,7 @@ export function initialAdvantagePools(blocs: readonly CampDeLaRencontre[], circ:
   return pools;
 }
 
-// ── Transfert de fin de Round (AA 11 l.44) ───────────────────────────────────────────────────────
+// ── Transfert de fin de Round (AA 84 l.43) ───────────────────────────────────────────────────────
 
 /** Les combattants `combatants` que `active` retient, comptés à la réserve où chacun verse, au poids que `weightOf` leur donne. */
 export function effectifsParReserve(pools: Readonly<AdvantagePools>, combatants: readonly Combatant[], active: (c: Combatant) => boolean, weightOf: (c: Combatant) => number = () => 1): Map<CampDeLaRencontre, number> {
@@ -93,7 +93,7 @@ export function effectifsParReserve(pools: Readonly<AdvantagePools>, combatants:
 
 /** Le transfert d'Avantage de fin de Round : le bloc strictement le plus nombreux au combat en prend 1 à la réserve du moins
  *  nombreux, la plus fournie à égalité, ou en gagne 1 si elle est vide ; personne à égalité de tête. `weightOf` pondère chaque
- *  combattant (AA 13 l.43). Mute `pools`. AA 11 l.44 ; MyEdO/game#5210 */
+ *  combattant (AA 86 l.43). Mute `pools`. AA 84 l.43 ; MyEdO/game#5210 */
 export function dominationTransfer(
   pools: AdvantagePools,
   combatants: Combatant[],

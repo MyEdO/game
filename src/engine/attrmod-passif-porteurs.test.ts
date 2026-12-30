@@ -25,7 +25,7 @@ describe('attrMod de Blessures passif — tout porteur compte au maximum des Ble
     expect(effectiveMaxWounds(d)).toBe(15);
   });
 
-  it.each(PORTEURS)('%s : un +BE suit le Bonus d’Endurance qui augmente (LDB 10 l.384)', (_, __, poser) => {
+  it.each(PORTEURS)('%s : un +BE suit le Bonus d’Endurance qui augmente (LDB 10 l.382)', (_, __, poser) => {
     const c = heros();
     poser(c, [{ op: 'attrMod', attr: 'wounds', mod: { bonusOf: 'endurance' } }]);
     c.characteristics.endurance = 45;

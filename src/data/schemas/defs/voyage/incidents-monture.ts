@@ -1,4 +1,4 @@
-/** Incidents de monte : EDOC 07 l.150-174 */
+/** Incidents de monte : EDOC 043 l.15-39 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { nommerChamps } from '../../grammaire/meta';
@@ -28,7 +28,7 @@ const doc = document(
   {
     edit: { niche: { categories: { incidentsMonture: 'entries' } } },
   },
-  // EDOC 07 l.157-174 ; l'espace des rangées est celui des séquelles de monte `incidentDeMonte` (`grammaire/ref.ts`).
+  // EDOC 043 l.22-39 ; l'espace des rangées est celui des séquelles de monte `incidentDeMonte` (`grammaire/ref.ts`).
   { rangee, deDeTirage: true, espace: {} },
 );
 

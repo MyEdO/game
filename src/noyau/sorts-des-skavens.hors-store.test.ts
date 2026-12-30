@@ -268,7 +268,7 @@ describe('Servitude du rat (LRCC 23 l.91)', () => {
   });
 });
 
-describe('Magie mineure de Tzeentch (MSRC 17 l.139, l.159)', () => {
+describe('Magie mineure de Tzeentch (MSRC 61 l.17, l.37)', () => {
   it('le signe plaît aux seuls hommes-bêtes de Tzeentch', () => {
     const { banc, acteur } = apres('signe-de-la-bete', { vise: 'lanceur' });
     const enCharme = (vsGroups: string[]) => testValue(acteur('lanceur'), { skill: { id: 'charme' }, vsGroups }, undefined, banc.getState().catalogue);

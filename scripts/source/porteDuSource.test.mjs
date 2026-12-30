@@ -36,7 +36,7 @@ test('violationsDuCorpus lit chaque chapitre sous armement et attache son identi
   assert.deepEqual(vu, { illisibles: 0, livres: true })
 })
 
-test('violationsDesDossiers passe à l’invariant chaque dossier FR, registre et hors registre, relatif au dépôt, avec le texte de ses .md', () => {
+test('violationsDesDossiers passe à l’invariant chaque dossier FR, relatif au dépôt, avec le texte de ses .md', () => {
   const vu = armé(`${PORTE}
     const { BOOKS } = await import(${url('../raw/_lib.mjs')})
     const enregistres = BOOKS.map(([, dir]) => dir.split(String.fromCharCode(92)).join('/'))
@@ -50,10 +50,9 @@ test('violationsDesDossiers passe à l’invariant chaque dossier FR, registre e
       ordonnes: dossiers.join('|') === [...new Set(dossiers)].sort().join('|'),
       md: recus.every((v) => v.violation.fichiers.length > 0 && v.violation.fichiers.every((f) => f.endsWith('.md')) && v.violation.textes),
       registre: enregistres.every((d) => dossiers.includes(d)),
-      horsRegistre: horsRegistre.length > 0,
       corpus: [...new Set(corpus.map((v) => v.dossier))].join('|') === horsRegistre.join('|'),
     }))`)
-  assert.deepEqual(vu, { attache: true, relatifs: true, ordonnes: true, md: true, registre: true, horsRegistre: true, corpus: true })
+  assert.deepEqual(vu, { attache: true, relatifs: true, ordonnes: true, md: true, registre: true, corpus: true })
 })
 
 test('violationsDesAdresses résout chaque adresse du dépôt sous armement', () => {

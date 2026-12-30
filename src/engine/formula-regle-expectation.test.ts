@@ -16,7 +16,7 @@ import { t } from '../i18n';
 /** Référent MINIMAL : aucune branche de `{rule}` ne lit le porteur (ni carac, ni dé). */
 const ref = {} as unknown as Combatant;
 
-/** Règle `param` NUMÉRIQUE réellement authorée (LDB 20 l.170, `reglesOptionnelles.json`). */
+/** Règle `param` NUMÉRIQUE réellement authorée (LDB 20 l.164, `reglesOptionnelles.json`). */
 const REGLE = 'maladie-conscience-determination-minutes';
 
 afterEach(() => { resetRule(REGLE); });

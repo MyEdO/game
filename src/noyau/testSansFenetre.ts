@@ -84,7 +84,7 @@ export const jetSansPorteur = (get: Get, teste: CeQueTeste, value: number, diffi
 export interface TestSecret { jet: JetDeTest; cible: Cible; base: number }
 
 /** Le Test SECRET (`FlowTest.secret`), que la règle tire à l'insu des joueurs, son jeteur piloté ou non : aucune surface, aucune
- *  influence, aucun événement de Test, et l'appelant n'apprend que s'il est réussi au DR `requis`. LDB 23 l.118 ; CRB 048 l.90 */
+ *  influence, aucun événement de Test, et l'appelant n'apprend que s'il est réussi au DR `requis`. LDB 23 l.116 ; CRB 048 l.90 */
 export function tirerEnSecret(jet: JetDeTest, cible: Cible, requis: number, cat: Catalogue): Verdict {
   return issueDeTest(jetEnSecret(jet, cible, cat), { requis }, cat).reussi;
 }

@@ -1,6 +1,6 @@
 /**
- * Deux gains d'Avantage du Livre de base, par la porte unique de l'élan : attaquer un ennemi Surpris (LDB 14 l.204 ; AA 11 l.21),
- * mettre hors de combat un PNJ important ou la némésis du groupe (LDB 14 l.207 ; AA 11 l.23). #7974
+ * Deux gains d'Avantage du Livre de base, par la porte unique de l'élan : attaquer un ennemi Surpris (LDB 14 l.202 ; AA 84 l.21),
+ * mettre hors de combat un PNJ important ou la némésis du groupe (LDB 14 l.205 ; AA 84 l.23). #7974
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
@@ -48,7 +48,7 @@ function duel(enGroupe = false): { H: Combatant; E: Combatant } {
 }
 const surprendre = (c: Combatant) => poserLEtat(c, COND.surpris, 1, g().catalogue);
 
-describe('Surprise (LDB 14 l.204 ; AA 11 l.21)', () => {
+describe('Surprise (LDB 14 l.202 ; AA 84 l.21)', () => {
   it.each([['à la lame', MELEE], ['à l’arc', ARC]])('attaquer %s un ennemi Surpris donne +1, au héros comme à l’adversaire ; sur un autre, rien', (_cas, arme) => {
     const { H, E } = duel();
     for (const [attaquant, cible] of [[H, E], [E, H]]) {
@@ -65,7 +65,7 @@ describe('Surprise (LDB 14 l.204 ; AA 11 l.21)', () => {
     surprendre(E);
     const annonce = previewAttack(g, H, E).target;
     const sansLui = previewAttack(g, H, { ...E, conditions: [] }).target;
-    expect(annonce).toBe(sansLui + 30); // +20 de l'État (LDB 16 l.135), +10 de l'Avantage (LDB 14 l.215)
+    expect(annonce).toBe(sansLui + 30); // +20 de l'État (LDB 16 l.135), +10 de l'Avantage (LDB 14 l.213)
     imposerLesD100(5, 95);
     openAttackCascade(g, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
     lancerLAttaque(g());
@@ -89,7 +89,7 @@ describe('Surprise (LDB 14 l.204 ; AA 11 l.21)', () => {
   });
 });
 
-describe('Victoire (LDB 14 l.207 ; AA 11 l.23)', () => {
+describe('Victoire (LDB 14 l.205 ; AA 84 l.23)', () => {
   const RANGS = [['un figurant', {}, 0], ['un PNJ important', { important: true }, 1], ['la némésis du groupe', { important: true, nemesis: true }, 2]] as const;
   const gains = (c: Combatant) => faitsDe(g().battle!.log.map((e) => e.entree)).flatMap((f) => (f.genre === 'avantage' && f.cible === c.id ? [f.valeur] : []));
   const abattre = (c: Combatant, par: Combatant | null) => {

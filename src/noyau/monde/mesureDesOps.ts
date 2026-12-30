@@ -290,7 +290,7 @@ export const nullifieUnType = (m: Mesurage): number => PART_DUNE_GARDE * m.round
 export const voirDansLeNoir = (m: Mesurage): number => (m.dansLeNoir() ? PART_DUNE_GARDE * m.rounds * m.coup(m.sujet, m.adverse) : 0);
 
 /** Le Trait psychologique que l'op donne envers la personne choisie : un ami du sujet quand l'auteur lui est hostile, qui prend
- *  sa part de ses coups s'il n'y résiste pas ; sinon l'adverse. VDM 10 l.325-326 */
+ *  sa part de ses coups s'il n'y résiste pas ; sinon l'adverse. VDM 63 l.77-78 */
 function enversLaPersonneChoisie(op: OpDe<'grantPsychTrait'>, m: Mesurage): number | GameOp {
   const { envers: _envers, resistanceSiAmis: resistance, ...trait } = op;
   if (!effectivelyHostile(m.auteur, m.sujet)) return { ...trait, target: refDeCible(ciblePsy.individu(m.adverse.id)) };
@@ -311,8 +311,8 @@ function incantationGenee(op: OpDe<'castPenalty'>, m: Mesurage): number {
 
 /** L'abri que la zone donne au sujet qui s'y tient, ce qu'elle joue sur ceux qu'elle couvre se mesurant sur eux (`sortDansSaZone`) :
  *  les assauts que retient sa barrière ou que ralentit son sol, les tirs et les Sorts qu'arrête sa vue bouchée, les siens en
- *  moins, les coups que gênent ses ténèbres, et sa clarté ; où qu'il se tienne, la route que lui ouvre son sol. LDB 47 l.150-162,
- *  l.463 ; VDM 08 l.365-374 ; LDB 14 l.79 */
+ *  moins, les coups que gênent ses ténèbres, et sa clarté ; où qu'il se tienne, la route que lui ouvre son sol. LDB 47 l.148-160,
+ *  l.463 ; VDM 51 l.127-136 ; LDB 14 l.79 */
 function abriDeLaZone(op: OpDe<'zone'>, m: Mesurage): number {
   const route = (op.sol?.terrain ? m.routePar(op.sol.terrain.id) : 0) + (op.jumelle ? m.routeParLaPorte() : 0);
   if (m.horsDeSaZone) return route;
@@ -427,7 +427,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   martyr: (_op, m) => (m.auteur.wounds.current > m.sujet.wounds.current ? m.rounds * PART_DUN_TOUR_DETOURNE * m.coup(m.adverse, m.sujet) : 0),
   reportDesBlessures: (_op, m) => PART_DUNE_GARDE * m.rounds * m.coup(m.adverse, m.sujet),
   inapercu: (_op, m) => m.rounds * PART_DUN_TOUR_DETOURNE * m.coup(m.adverse, m.sujet),
-  // Une main sur deux, faute de bras nommé. AA 07 l.144
+  // Une main sur deux, faute de bras nommé. AA 46 l.75
   disarm: (op, m) => (op.localisation ? m.surLaFiche(op) : (m.surLaFiche({ ...op, localisation: 'brasD' }) + m.surLaFiche({ ...op, localisation: 'brasG' })) / 2),
   augmentWeapon: (op, m) => m.surLaFiche(op) + (op.severiteDesCritiques === undefined ? 0 : PART_DUNE_GARDE * POIDS_DUN_CRITIQUE),
   // Un seul Round : son tir la montre.

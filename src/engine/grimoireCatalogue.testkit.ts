@@ -62,7 +62,7 @@ const LIVRE: LivreDeTest = {
   'groups.json': [{ id: 'skaven', type: 'groups', label: 'Skaven de test', race: true, pettySpells: [idDeFixture('spell', SORT_MINEUR_PROPRE)] }],
   'reglesOptionnelles.json': [{
     type: 'reglesOptionnelles', id: 'magie-skaven-sorts-ordinaires', label: 'Lanceurs skavens : sorts ordinaires',
-    ref: 'LRCC 23 l.15, l.37', group: 'Magie', kind: 'flag', default: false,
+    citation: 'LRCC 23 l.15, l.37', group: 'Magie', kind: 'flag', default: false,
   }],
   'domains.json': [
     { id: 'feu', type: 'domains', label: 'Feu de test', extraSpells: [idDeFixture('spell', SORT_LISTE_PAR_LE_FEU)] },

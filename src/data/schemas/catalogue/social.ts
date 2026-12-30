@@ -3,7 +3,7 @@ import type * as reactionAuStatut from '../defs/personnages/reaction-au-statut';
 import { deDeTirageDe } from '../rangees';
 import type { Catalogue } from './catalogue';
 
-/** MSRC 15 l.162-170. */
+/** MSRC 52 l.21-29. */
 export const deDuCapricieux = (cat: Catalogue) => deDeTirageDe<typeof capricieux>(cat['tableau-capricieux.json'] ?? []);
 
 /** LDB 08 l.40-46. */

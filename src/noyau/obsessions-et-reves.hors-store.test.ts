@@ -71,7 +71,7 @@ const ACTIVITE = {
 } as unknown as ActivityDef;
 
 const catalogue = (coeur: Coeur, allumee = true): Catalogue => catalogueAvec({
-  'reglesOptionnelles.json': [{ type: 'reglesOptionnelles', id: REGLE, label: REGLE, ref: 'HEPG 17 l.9', group: 'Psychologie', kind: 'flag', default: false }], 'jauges.json': [JAUGE], 'traits.json': [TRAIT], 'sortesDAmbition.json': SORTES, 'activities.json': [ACTIVITE],
+  'reglesOptionnelles.json': [{ type: 'reglesOptionnelles', id: REGLE, label: REGLE, citation: 'HEPG 17 l.9', group: 'Psychologie', kind: 'flag', default: false }], 'jauges.json': [JAUGE], 'traits.json': [TRAIT], 'sortesDAmbition.json': SORTES, 'activities.json': [ACTIVITE],
 } as never, { regles: { [REGLE]: allumee }, coeur });
 
 const GLOIRE = { ...exemple('gloire', { when: { kind: 'flag', expr: 'gloire' } }), sorte: longue } as Ambition;

@@ -134,7 +134,7 @@
   "source": {
     "book": "livre-de-base",
     "page": 129,
-    "note": "Tableau d'Ivresse et dessoûlage, LDB 09 l.475-485"
+    "note": "Tableau d'Ivresse et dessoûlage, LDB 09 l.473-483"
   },
   "gueuleDeBois": {
     "kind": "test",
@@ -226,7 +226,7 @@
       }
     }
   },
-  "maison": "LDB 09 l.483 : le Test de Résistance à l'alcool du réveil n'a pas de Difficulté ; valeur maison révisable : Intermédiaire (+0), celle des deux Tests du dessoûlage (LDB 09 l.485). LDB 09 l.485 : l'Exténué de la gueule de bois tient 5 – DR heures, sans rien dire d'un DR de 5 ou plus ; valeur maison révisable : une heure au moins.",
+  "maison": "LDB 09 l.481 : le Test de Résistance à l'alcool du réveil n'a pas de Difficulté ; valeur maison révisable : Intermédiaire (+0), celle des deux Tests du dessoûlage (LDB 09 l.483). LDB 09 l.483 : l'Exténué de la gueule de bois tient 5 – DR heures, sans rien dire d'un DR de 5 ou plus ; valeur maison révisable : une heure au moins.",
   "variants": [
     {
       "when": {

@@ -1,7 +1,7 @@
 /**
  * #2534 — le billet de la diligence du chapitre 1, sur le paquet RÉEL committé.
  *
- * EDO 01 l.142, LDB 51 l.178, LDB 10 l.818
+ * EDO 09 l.67, LDB 51 l.178, LDB 10 l.814
  * Arbitrage #2547 (2026-10-09).
  */
 import {
@@ -152,7 +152,7 @@ describe('(a) le billet La Diligence → Sept Rayons se paie UNE fois, au dépar
   });
 });
 
-describe('(b) prix des paliers par passager (EDO 01 l.142 ; LDB 59 l.43 ; LDB 10 l.818)', () => {
+describe('(b) prix des paliers par passager (EDO 09 l.67 ; LDB 59 l.43 ; LDB 10 l.814)', () => {
   const tarif = tarifDuBillet();
   const issue = (won: boolean, drNet: number, negotiator = false): BargainOutcome => ({ won, drNet, negotiator });
   it('perdu → 4/- au toit', () => {

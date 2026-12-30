@@ -45,8 +45,7 @@
 // mesure par celui de l’image : leur changement peut masquer une baisse sous les deux détecteurs. Un export d’un module
 // de classement que l’image importe et que l’autre détecteur ne porte pas empêche une mesure.
 // La table des poses (`grammaire/interne/poses.ts`) se lit dans l’image : la changer re-classe les formes de
-// l’inventaire sous les deux détecteurs, hors porte. Une composition ajoutée dans un second def, sans donnée, fait
-// sortir un nœud G1 sous les deux détecteurs ; c’est une forme partagée réelle, pas un re-classement (#3012).
+// l’inventaire sous les deux détecteurs, hors porte.
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -65,14 +64,14 @@ import {
   type Depot,
 } from './gitPorte.mjs';
 import {
-  DETTE_OPS, FEUILLES_D_ID, MOTIF_NON_TYPEE, SOUS_LA_PORTE, STRUCTURES_LOCALES, STRUCTURES_REDECLARATIONS, motifAPlat,
+  DETTE_OPS, FEUILLES_D_ID, MOTIF_NON_TYPEE, SOUS_LA_PORTE, STRUCTURES_REDECLARATIONS, motifAPlat,
   type EntreeDeCompte, type SiteDeDetteDOp,
 } from './occurrencesStock.mjs';
 import { ecartsDeStock, remedeDeNaissance, sitesEnEntrees } from './stock.mjs';
 import { scanAll, SOURCE_FORMAT } from '../../raw/check-source-format.mjs';
 import { EXTENSIONS_DE_SCRIPT } from './dialecte.mjs';
 import { estFichierVitest } from './fichierVitest.mjs';
-import { cheminsDeDocument, sitesDeStructure } from './structuresLocales.mts';
+import { cheminsDeDocument } from './cheminsDeSchema.mts';
 
 /** Les clés de PREMIER niveau du payload de chaque op de `opDefs` dont le schéma, ouvert de ses enveloppes
  *  (`ouverts`), est une feuille `idDe` (`estFeuilleDId`) : la référence À PLAT (`DETTE_OPS`). */
@@ -99,36 +98,27 @@ const comptesDeLaRacine = (root: string): Comptes =>
     [STRUCTURES_REDECLARATIONS.nom, STRUCTURES_REDECLARATIONS.mesure(scannerRedeclarations(root).redeclarations)],
     [DETTE_OPS.nom, enEntrees(sitesDeDetteDOps(OPS_NON_TYPEES, OP_DEFS))],
     [FEUILLES_D_ID.nom, enEntrees(sitesEnEntrees(cheminsDeDocument()))],
-    [STRUCTURES_LOCALES.nom, enEntrees(sitesEnEntrees(sitesDeStructure()))],
     [SOURCE_FORMAT.nom, enEntrees(sitesEnEntrees(scanAll()))],
   ]);
 
 /**
  * Le REFUS de la plage `base` → `tete`, une ligne par site, sur chaque volet de `SOUS_LA_PORTE` (`occurrencesStock.mjs`) :
  * le juge propre d'un PLANCHER (`plancher.cede`), sinon un site NEUF ou un site dont le compte MONTE (`ecartsDeStock`, la tête
- * comme observé, la base comme stock). Un site né que le volet apparie à un disparu (`renommages`) n'est pas neuf. Un site
- * que le volet ADMET (`admis`) sort du compte, à la base comme à la tête, et se refuse quand son site est au stock à la
- * base : une marque ne solde aucune dette. PURE.
+ * comme observé, la base comme stock). PURE.
  */
 export function refusDesComptes(base: Comptes, tete: Comptes): string[] {
   return SOUS_LA_PORTE.flatMap((c) => {
     const [avant, apres] = [base.get(c.nom) ?? [], tete.get(c.nom) ?? []];
     if (c.plancher) return c.plancher.cede(avant, apres).map((l) => `${c.nom} : ${l}`);
-    const admis = c.admis ?? (() => false);
-    const [stock, observe] = [avant.filter((e) => !admis(e)), apres.filter((e) => !admis(e))];
-    const dette = new Set(stock.map(c.site));
-    const blanchis = apres.filter((e) => admis(e) && dette.has(c.site(e)))
-      .map((e) => `${c.nom} : ${c.site(e)} — au stock à la base, admis à la tête : une marque ne solde aucune dette.`);
-    const renommes = c.renommages?.(stock, observe) ?? new Set<string>();
     const { neuves, accrues } = ecartsDeStock({
-      observe: observe.filter((e) => !renommes.has(c.site(e))),
-      stock,
+      observe: apres,
+      stock: avant,
       cle: c.site,
       nombre: c.nombre,
       cible: c.cible,
       remede: { neuve: remedeDeNaissance(c.cible) },
     });
-    return [...blanchis, ...[...neuves, ...accrues].map((l) => `${c.nom} : ${l}`)];
+    return [...neuves, ...accrues].map((l) => `${c.nom} : ${l}`);
   });
 }
 

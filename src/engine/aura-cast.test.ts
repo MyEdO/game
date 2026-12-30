@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { castTestTalentDR } from './magic';
 import { sommeDesModificateursDR, type Combatant } from './types';
 
@@ -15,9 +17,11 @@ const mk = (over: Partial<Combatant> = {}): Combatant => ({
   ...over,
 }) as unknown as Combatant;
 
+const EMETTEUR = collectionDuCatalogue('traits', catalogueDuProcessus())[0].id;
+
 /** Une op d'aura telle que la PROJETTE `aurasDuCombat` : emballée en `PassiveMod`, avec le
  *  trait émetteur en `src`. */
-const aura = (op: unknown) => ({ op, src: { category: 'traits', id: 'aura-fixture' } });
+const aura = (op: unknown) => ({ op, src: { category: 'traits', id: EMETTEUR } });
 
 describe('aura — +1 DR au lancement lu depuis passifsProjetes (cast↔aura)', () => {
   it('castTestTalentDR somme le skillDRBonus d’aura (Langue (Magick) ET Focalisation)', () => {

@@ -152,7 +152,7 @@ describe('la fiche qui suit l’écart de deux brouillons', () => {
     expect(rang(suivi)).toBeLessThan(rang(tenu));
   });
 
-  it('les spécialisations d’un Talent partagent son Maxi, celles d’un Domaine non (LDB 10 l.18 ; LDB 46 l.177)', () => {
+  it('les spécialisations d’un Talent partagent son Maxi, celles d’un Domaine non (LDB 10 l.18 ; LDB 46 l.180)', () => {
     const ent = auNiveau1(D);
     const deux = (id: string) => specialisationsDe('talents', id)!.slice(0, 2)
       .reduce<SceneEntity>((x, { id: spec }) => auRangDuTalent(x, { id, spec }, 99), { ...ent, heros: { ...ent.heros!, talents: [] } });
@@ -390,7 +390,7 @@ describe('un brouillon abîmé au document', () => {
   it.each<[string, unknown, string, Record<string, number>?]>([
     ['null', null, 'ses choix ne se lisent pas'],
     ['une clé de trop', { ...D, inconnue: 1 }, 'ses choix ne se lisent pas'],
-    ['un Talent inconnu', { ...D, careerTalent: { id: 'inconnu' } }, '« inconnu » ne figure pas parmi les Talents de votre premier niveau de carrière : choisissez-en un autre'],
+    ['un Talent inconnu', { ...D, careerTalent: { id: 'inconnu' } }, 'Un Talent de ce personnage n’existe plus : choisissez-en un autre'],
     ['un brouillon incomplet', { ...D, label: '' }, 'Donnez un nom à votre personnage'],
     ['un brouillon d’une autre espèce', brouillonDuPJ(autre[0], CARRIERE, 1, IMPORTANT), 'son brouillon est d’une autre espèce que sa fiche'],
     ['un brouillon d’une autre carrière', brouillonDuPJ(ESPECE, seconde, 1, IMPORTANT), 'son brouillon est d’une autre carrière que sa fiche'],

@@ -169,7 +169,7 @@ describe('« Comment ça a pu rater ? » en bataille : les liens du héros réta
   for (const [cas, poser] of [
     ['attaquant sans Renversement', () => {}],
     ['attaquant à Renversement (LDB 10)', (_h: Combatant, e: Combatant) => { e.talents = [...e.talents, { talentId: 'renversement', times: 1 }]; }],
-    ['héros Porte-Bouclier paré au Bouclier (LDB 10 l.972)', (h: Combatant) => {
+    ['héros Porte-Bouclier paré au Bouclier (LDB 10 l.968)', (h: Combatant) => {
       h.talents = [...h.talents, { talentId: 'porte-bouclier', times: 1 }];
       h.weapons = [weaponFromItem(itemFromTrappingById('bouclier', idsDeTest, findTrappingById)!)];
     }],
@@ -319,7 +319,7 @@ describe('« Comment ça a pu rater ? » emporte les Tests que le coup a posés 
     });
   }
 
-  it('le Test d’un Atout de l’arme attend le choix, puis ne se pose pas (Assommante, LDB 62 l.235)', () => {
+  it('le Test d’un Atout de l’arme attend le choix, puis ne se pose pas (Assommante, LDB 62 l.233)', () => {
     const { banc, H, E } = casque(1);
     const avant = etatDuPorteur(H);
     frapper(banc, E, H, [10, 90], { ...MELEE, qualities: [{ id: 'assommante' }] });

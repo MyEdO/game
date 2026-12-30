@@ -19,7 +19,7 @@ const mk = (over: Partial<Combatant> = {}): Combatant =>
 const withTalent = (id: string, camp: Combatant['camp'] = 'groupe') =>
   mk({ camp, talents: [{ talentId: id, times: 1 }] as never });
 
-describe('advantagePool — camp & réserves (AA 11 l.11-13)', () => {
+describe('advantagePool — camp & réserves (AA 84 l.11-13)', () => {
   it('chacun verse à la réserve de son bloc, un neutre à celle du premier adverse au groupe', () => {
     const trois: AdvantagePools = { groupe: 0, 'camp-3': 0, ennemis: 0 };
     const verse = (pools: AdvantagePools, camp: Combatant['camp'], bloc?: Combatant['bloc']) => reserveOuVerse(pools, mk({ camp, ...(bloc ? { bloc } : {}) }));
@@ -45,8 +45,8 @@ describe('advantagePool — camp & réserves (AA 11 l.11-13)', () => {
   });
 });
 
-describe('initialAdvantagePools — table d’Avantage initial (AA 11 l.53-65)', () => {
-  it('paliers de Surnombre (AA 11 l.60-62)', () => {
+describe('initialAdvantagePools — table d’Avantage initial (AA 84 l.51-63)', () => {
+  it('paliers de Surnombre (AA 84 l.58-60)', () => {
     expect(outnumberAdvantage(1)).toBe(0);
     expect(outnumberAdvantage(1.5)).toBe(1);
     expect(outnumberAdvantage(2)).toBe(2);
@@ -54,7 +54,7 @@ describe('initialAdvantagePools — table d’Avantage initial (AA 11 l.53-65)',
     expect(outnumberAdvantage(5)).toBe(3);
   });
 
-  it('exemple canon (AA 11 l.67) : surprise alliés +2 ; surnombre ×2 adversaires +2 ; menace manticore adversaires +3', () => {
+  it('exemple canon (AA 84 l.65) : surprise alliés +2 ; surnombre ×2 adversaires +2 ; menace manticore adversaires +3', () => {
     // 5 aventuriers surprennent, mais 10 gobelins (×2) + chamane sur manticore (menace très dangereuse).
     const p = initialAdvantagePools(['groupe', 'ennemis'], {
       surprise: 'groupe',
@@ -72,7 +72,7 @@ describe('initialAdvantagePools — table d’Avantage initial (AA 11 l.53-65)',
   });
 });
 
-describe('dominationTransfer — perte d’Avantage (AA 11 l.44)', () => {
+describe('dominationTransfer — perte d’Avantage (AA 84 l.43)', () => {
   const always = () => true;
   const one = () => 1;
 
@@ -105,7 +105,7 @@ describe('dominationTransfer — perte d’Avantage (AA 11 l.44)', () => {
     expect(dominationTransfer(pools, camps(['groupe', 3], ['ennemis', 3], ['camp-3', 1]), always, one)).toBeNull();
   });
 
-  it('Coude-à-coude compte pour deux (l.4387) : 1 allié pondéré 2 égale 2 adversaires → égalité', () => {
+  it('Coude-à-coude compte pour deux (AA 86 l.43) : 1 allié pondéré 2 égale 2 adversaires → égalité', () => {
     const pools: AdvantagePools = { groupe: 1, ennemis: 1 };
     const weightOf = (c: Combatant) => (c.camp === 'groupe' ? 2 : 1);
     const r = dominationTransfer(pools, [mk({ camp: 'groupe' }), mk({ camp: 'ennemis' }), mk({ camp: 'ennemis' })], always, weightOf);

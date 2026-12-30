@@ -1,7 +1,7 @@
 /**
  * La Carrière qu'un jet atteint sur le Tableau des Classes et Carrières aléatoires (`carriereAuJet`, LDB 05 l.214) : au dé
  * de la colonne de l'espèce (`tableDeCarrieres`), la rangée atteinte ; avec la portion, l'étendue qu'elle couvre remplacée
- * (MDG 09 l.9) ; le second lancer (`varianteAuJet`) au dé de sa variante (AA 02 l.109-113). Le dé tombe à la porte des jets.
+ * (MDG 39 l.9) ; le second lancer (`varianteAuJet`) au dé de sa variante (AA 10 l.5-9). Le dé tombe à la porte des jets.
  */
 import { describe, expect, it } from 'vitest';
 import { carriereAuJet, varianteAuJet } from './creation';
@@ -32,7 +32,7 @@ describe('carriereAuJet — au jet, la rangée de la colonne atteinte (LDB 05 l.
   });
 });
 
-describe('carriereAuJet avec la portion : l’étendue qu’elle couvre est remplacée (MDG 09 l.9)', () => {
+describe('carriereAuJet avec la portion : l’étendue qu’elle couvre est remplacée (MDG 39 l.9)', () => {
   it('dans l’étendue, la rangée de la portion ; hors d’elle, celle de la colonne', () => {
     expect([1, 3, 4, 5, 6, 7].map((r) => carriereAuJet(humain, true, r, cat).id))
       .toEqual(['agitateur', 'marin-cotier', 'marin-cotier', 'enqueteur', 'enqueteur', 'soldat']);
@@ -47,7 +47,7 @@ describe('carriereAuJet avec la portion : l’étendue qu’elle couvre est remp
   });
 });
 
-describe('le second lancer et ce que le jet offre (AA 02 l.109-128 ; ADE I 07 l.9-11)', () => {
+describe('le second lancer et ce que le jet offre (AA 10 l.5-24 ; ADE I 40 l.9-11)', () => {
   it('le second lancer se tire au `die` de sa variante, jamais à celui de la colonne', () => {
     const variante = varianteDe('soldat', humain, cat)!;
     expect(deDeLaTableTiree(variante)).toMatchObject({ n: 1, sides: 4 });

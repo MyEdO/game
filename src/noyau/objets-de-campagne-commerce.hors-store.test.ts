@@ -1,4 +1,4 @@
-/** #2967 ; LDB 59 l.54, l.60, l.66 ; LDB 62 l.135 ; LDB 73 l.23 */
+/** #2967 ; LDB 59 l.54, l.60, l.66 ; LDB 62 l.133 ; LDB 73 l.23 */
 import { degatsSubis } from '../engine/repair';
 import { describe, expect, it } from 'vitest';
 import { findTrappingById } from '../data';

@@ -128,7 +128,7 @@ export const EXEMPTIONS: readonly ExemptionPilote[] = [
   { fichier: 'src/noyau/defense-hote-prete.hors-store.test.ts', ancre: "it:un « Suivant » de trop sur l’étape de défense ne la franchit pas : sa fenêtre reste élue", raison: `${RAISON_GESTE_TESTE} (\`jetValider('cascade')\`)`, date: '2026-11-07' },
   { fichier: 'src/noyau/defense-hote-prete.hors-store.test.ts', ancre: "it:« Tout lancer » des Tests de la Déstabilisante s’arrête sur la défense du maillon", raison: `${RAISON_GESTE_TESTE} (\`jetLancer('cascade')\`)`, date: '2026-11-07' },
   { fichier: 'src/noyau/combat/opposed-base-explicite.hors-store.test.ts', ancre: "it:HÉROS MANUEL : nue haute + États lourds — le défenseur l’emporte au départage que ses CIBLES perdraient", raison: `${RAISON_GESTE_TESTE} (\`jetLancer('cascade', id)\`)`, date: '2026-11-07' },
-  { fichier: 'src/noyau/tavern-al-zahr.hors-store.test.ts', ancre: 'it:ABANDON en cours de manche (l.17) : FERMÉ « entre deux manches » — tour du héros, pli dû, fenêtre d’un autre héros ; on n’en sort que par le pli', raison: RAISON_ABANDON_REFUSE, date: '2026-11-06' },
+  { fichier: 'src/noyau/tavern-al-zahr.hors-store.test.ts', ancre: 'it:ABANDON en cours de manche (NADJ 55 l.7) : FERMÉ « entre deux manches » — tour du héros, pli dû, fenêtre d’un autre héros ; on n’en sort que par le pli', raison: RAISON_ABANDON_REFUSE, date: '2026-11-06' },
 ];
 
 /** Une itération-site repérée : son fichier, sa ligne (1-based), son contexte nommé, l'exemption qui la couvre. */

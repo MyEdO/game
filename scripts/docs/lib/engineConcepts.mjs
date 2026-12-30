@@ -176,6 +176,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/politiqueDIncantation.ts', "Magie : règles d'incantation de l'édition (Focalisation, Imparfaite, interruption)"],
   ['src/engine/magicEnvironment.ts', "Environnement magique (Aethyr)"],
   ['src/engine/magieDesObjets.ts', 'Magie des objets : éveil, sommeil, entretien et échéance'],
+  ['src/engine/marqueursNarratifs.ts', 'Marqueurs narratifs hors du chapitre des États : Pétrifié'],
   ['src/engine/massBattle.ts', 'Bataille de masse'],
   ['src/engine/siegeDUnePlace.ts', "Siège d'une place : vivres, faim, reddition, maladie du camp"],
   ['src/engine/menace.ts', 'Menace (psychologie)'],

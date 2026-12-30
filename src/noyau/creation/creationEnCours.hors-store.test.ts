@@ -165,7 +165,7 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     }
   });
 
-  it('sous « Dés fixés », le siège qui crée pose le jet de carrière, les deux de plus, puis le second lancer : chaque rangée s’inscrit au brouillon (LDB 05 l.210-212 ; AA 02 l.109-113)', () => {
+  it('sous « Dés fixés », le siège qui crée pose le jet de carrière, les deux de plus, puis le second lancer : chaque rangée s’inscrit au brouillon (LDB 05 l.210-212 ; AA 10 l.5-9)', () => {
     setDesFixes(true);
     try {
       const banc = ouvrirLeBanc();
@@ -201,7 +201,7 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     }
   });
 
-  it('sous « Dés fixés », le siège qui crée pose les vingt d10 des dix 2d10, puis la relance les fait retomber (LDB 05 l.337, l.341)', () => {
+  it('sous « Dés fixés », le siège qui crée pose les vingt d10 des dix 2d10, puis la relance les fait retomber (LDB 06 l.21, l.25)', () => {
     setDesFixes(true);
     try {
       const banc = ouvrirLeBanc();
@@ -239,7 +239,7 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     }
   });
 
-  it('sous « Dés fixés », le siège qui crée pose le d100 du signe et le d10 de son sous-tirage, puis l’ascendant et chaque demeure céleste (ADE II 03 l.36, l.63, l.496, l.514)', () => {
+  it('sous « Dés fixés », le siège qui crée pose le d100 du signe et le d10 de son sous-tirage, puis l’ascendant et chaque demeure céleste (ADE II 18 l.9, l.36, ADE II 20 l.90, l.108)', () => {
     setDesFixes(true);
     try {
       const banc = ouvrirLeBanc();
@@ -279,12 +279,12 @@ describe('la création en cours, slot de la partie (#6048)', () => {
   });
 
   for (const [edition, regles, poses, attendus, dernier] of [
-    // LDB 05 l.514-531 : 35 Doué en calcul, 2 Affable (d'espèce), 98 Vivacité, 76 Sens aiguisé, à utilisation au choix (LDB 10 l.17).
+    // LDB 06 l.198-215 : 35 Doué en calcul, 2 Affable (d'espèce), 98 Vivacité, 76 Sens aiguisé, à utilisation au choix (LDB 10 l.17).
     ['4e', {}, [[35, 35, 76], [2], [98]], [[35], [35, 2, 98], [76]], { ref: { id: 'sens-aiguise' }, acquis: false }],
     // CRB 006 l.31-54 : 35 Linguistique, 71 Vivacité, 4 Ambidextre, 1 Sens aiguisé (Vue).
     ['5e', { 'creation-5e': true }, [[35, 35, 35, 71, 4, 1]], [[35], [35, 35, 71], [4], [1]], { ref: { id: 'sens-aiguise', spec: 'vue' }, acquis: true }],
   ] as const) {
-    it(`${edition} : sous « Dés fixés », le siège qui crée pose le d100 de chaque Talent d’espèce, et la relance d’un doublon, ${edition === '4e' ? 'offerte (LDB 05 l.484)' : 'enchaînée (CRB 006 l.29)'}`, () => {
+    it(`${edition} : sous « Dés fixés », le siège qui crée pose le d100 de chaque Talent d’espèce, et la relance d’un doublon, ${edition === '4e' ? 'offerte (LDB 06 l.168)' : 'enchaînée (CRB 006 l.29)'}`, () => {
       setDesFixes(true);
       try {
         const banc = ouvrirLeBanc({ catalogue: catalogueDeTest({ ...livreDe(catalogueDuBanc()), regles }) });
@@ -323,7 +323,7 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     });
   }
 
-  it('sous « Dés fixés », le siège qui crée pose chaque d10 de la bourse et le dé de la dotation, puis, la carrière changée, les seuls qui manquent (LDB 05 l.552, l.574-580)', () => {
+  it('sous « Dés fixés », le siège qui crée pose chaque d10 de la bourse et le dé de la dotation, puis, la carrière changée, les seuls qui manquent (LDB 06 l.236, l.258-264)', () => {
     setDesFixes(true);
     try {
       const banc = ouvrirLeBanc();
@@ -399,7 +399,7 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     ['gnomes', 'gnome', 'M', 'prénom et clan'],
     ['ogres', 'ogre', 'F', 'racine et terminaison'],
   ] as const) {
-    it(`sous « Dés fixés », le siège qui crée pose chaque dé du nom, ${race} : ${cas} ; le geste relance un nom neuf (LDB 05 l.621-645 ; NADJ 15 l.55-72 ; ADE II 02 l.325-382)`, () => {
+    it(`sous « Dés fixés », le siège qui crée pose chaque dé du nom, ${race} : ${cas} ; le geste relance un nom neuf (LDB 06 l.305-329 ; NADJ 51 l.55-72 ; ADE II 08 l.224-281)`, () => {
       setDesFixes(true);
       try {
         const { cat, brouillon, offerts, tirer } = aLIdentite(espece, sexe);
@@ -423,7 +423,7 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     });
   }
 
-  it('le nom d’emprunt se tire à la banque qu’il désigne : l’ogre au nom humain (ADE II 02 l.327)', () => {
+  it('le nom d’emprunt se tire à la banque qu’il désigne : l’ogre au nom humain (ADE II 08 l.226)', () => {
     setDesFixes(true);
     try {
       const { cat, brouillon, offerts, tirer } = aLIdentite('ogres', 'M');
@@ -452,7 +452,7 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     }
   });
 
-  it('sous « Dés fixés », le siège qui crée pose un dé par jet du physique : l’elfe, deux jets des yeux, l’humain un seul (LDB 05 l.701-768)', () => {
+  it('sous « Dés fixés », le siège qui crée pose un dé par jet du physique : l’elfe, deux jets des yeux, l’humain un seul (LDB 06 l.385-452)', () => {
     setDesFixes(true);
     try {
       const elfe = aLIdentite('hauts-elfes', 'F');
@@ -472,7 +472,7 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     }
   });
 
-  describe('le dé en plus de la taille des humains (LDB 05 l.724)', () => {
+  describe('le dé en plus de la taille des humains (LDB 06 l.408)', () => {
     const REGLE = 'creation-taille-au-de-en-plus';
     const sous = (regles: Record<string, boolean>, coeur?: '5e') => catalogueDeTest({ ...livreDe(catalogueDuBanc()), regles, ...(coeur && { coeur }) });
     const allume = sous({ [REGLE]: true });
@@ -530,7 +530,7 @@ describe('la création en cours, slot de la partie (#6048)', () => {
     ['choisit une branche à dés', {}, CARRIERE_FIXTURE, 'dotation'],
     ['retient une dotation à dés du niveau suivant', { 'creation-5e': true, 'carrieres-crb': true }, 'colporteur-5e', 'dotationDuNiveauSuivant'],
   ] as const) {
-    it(`sous « Dés fixés », la bourse tombée, le siège qui crée ${cas} : la fenêtre de son dé s’ouvre, son total s’écrit et la bourse garde ses faces (LDB 05 l.552)`, () => {
+    it(`sous « Dés fixés », la bourse tombée, le siège qui crée ${cas} : la fenêtre de son dé s’ouvre, son total s’écrit et la bourse garde ses faces (LDB 06 l.236)`, () => {
       setDesFixes(true);
       try {
         const des = { roll: { n: 1, sides: 10 } };

@@ -1,6 +1,6 @@
 /**
  * LES SORTS DES HAUTS ELFES, DES PEAUX-VERTES, DE LUSTRIE, DE MYRMIDIA ET DE LA GUEULE, joués par la porte du jeu : chacun fait ce que son livre annonce.
- * HEPG 36-37 ; HCVM p. 120, 456-503 ; Lustria 35, 53 ; AA 06 ; ADE2 02 ; AU2 05 ; MSRC 17 ; CRB 072
+ * HEPG 36-37 ; HCVM p. 120, 456-503 ; Lustria 35, 53 ; AA 26-41 ; ADE2 02 ; AU2 05 ; MSRC 17 ; CRB 072
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -401,7 +401,7 @@ describe('Lustrie (Lustria 35 et 53)', () => {
   });
 });
 
-describe('Myrmidia (AA 06)', () => {
+describe('Myrmidia (AA 26-41)', () => {
   it('Commander la Légion : +10 au prochain Test de Commandement, un seul', () => {
     const b = ouvrir('4e', [mage()], {}, false);
     b.setState({ cadence: 'manuel' } as never);
@@ -426,7 +426,7 @@ describe('Myrmidia (AA 06)', () => {
   });
 });
 
-describe('La Gueule (ADE2 02)', () => {
+describe('La Gueule (ADE2 12)', () => {
   it('Bouf ’crâne : Peur 2, et −20 aux adversaires qui y résistent', () => {
     const b = ouvrir('4e', [mage(), pion('h', 'groupe', 8), ennemi()]);
     lancer(b, 'bouf-crane');
@@ -478,7 +478,7 @@ describe('La Gueule (ADE2 02)', () => {
   });
 });
 
-describe('Tempête de Magie (VDM 14 l.94 ; HEPG 42 l.71)', () => {
+describe('Tempête de Magie (VDM 85 l.84 ; HEPG 42 l.71)', () => {
   const FOCALISE = { skills: [{ id: 'focalisation', spec: 'cieux', characteristic: 'force-mentale', advances: 30 }], talents: [...INVOCATION as never[], { talentId: 'magie-des-arcanes', spec: 'cieux', times: 1 }] } as never;
   const sousLaTempete = (...phenomenes: string[]) => {
     const b = ouvrir('4e', [mage(FOCALISE), ennemi(), loin()], { magie: { phenomena: phenomenes.map((id) => ({ id })) } } as never);
@@ -557,7 +557,7 @@ describe('Le reste', () => {
 });
 
 describe('Ce que chaque Sort demande à sa cible', () => {
-  it.each([[[], true], [[{ id: 'magique' }], false]] as const)('Arme enchantée sur une dague de qualités %j : enchantée %s (LDB 48 l.411)', (qualities, enchantee) => {
+  it.each([[[], true], [[{ id: 'magique' }], false]] as const)('Arme enchantée sur une dague de qualités %j : enchantée %s (LDB 48 l.409)', (qualities, enchantee) => {
     const b = ouvrir('4e', [mage(), pion('h', 'groupe', 6, { items: [{ ...objet('dague'), equipped: true, qualities }] as never }), loin()]);
     lancer(b, 'arme-enchantee', { sur: ['h'] });
     expect(lu(b, 'h').weapons.some((w) => resolveQualities(w, cat(b)).some((q) => q.id === 'incassable'))).toBe(enchantee);

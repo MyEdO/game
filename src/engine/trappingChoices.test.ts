@@ -212,7 +212,7 @@ describe('resolveTrappingChoices — les choix par adresse', () => {
   });
 
   it('trappingRefLabel({pick, of}) joint les branches par " ou "', () => {
-    expect(trappingRefLabel({ pick: 1, of: [{ texte: 'A' }, { texte: 'B' }] }, cat)).toBe('A ou B');
+    expect(trappingRefLabel({ pick: 1, of: [{ nature: 'personne', label: 'A' }, { nature: 'personne', label: 'B' }] }, cat)).toBe('A ou B');
   });
 
   it('trappingRefLabel affiche « (qualité au choix) » / les Atouts attachés', () => {
@@ -307,7 +307,7 @@ describe('valeursDeLEmplacement — le domaine d’une arme au choix', () => {
   });
 });
 
-describe('valeursDeLEmplacement — l’objet magique au choix (LDB 08 l.2470 ; ADE II 04 l.21-36, l.189-251 ; HEPG 26 l.17)', () => {
+describe('valeursDeLEmplacement — l’objet magique au choix (LDB 08 l.2500 ; ADE II 21 l.21-36, l.187-249 ; HEPG 26 l.17)', () => {
   const table = (id: string, ops: GameOp[][]): EntreeDuDataset<'effectTables'> => ({
     id, type: 'tables', kind: 'tiree', label: id, die: { n: 1, sides: ops.length }, source,
     entries: ops.map((o, i) => ({ id: `${id}-${i + 1}`, min: i + 1, max: i + 1, label: `Rangée ${i + 1}`, ops: o })),

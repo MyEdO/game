@@ -1,5 +1,5 @@
 /** Les runes naines d'arme et d'engin et les runes qui gênent un Sort, jouées par les gestes du noyau sur la donnée du catalogue.
- *  DPG 34 l.35-47, l.77-91, l.227-231, l.391-395, l.427-431 ; ACE 05 l.708 ; EER 084 l.453 ; LDB 10 l.765-773 ; CRB 021 l.232 ; CRB 036 l.209-215 ; MyEdO/game#7464 */
+ *  DPG 34 l.35-47, l.77-91, l.227-231, l.391-395, l.427-431 ; ACE 33 l.89 ; EER 084 l.453 ; LDB 10 l.761-769 ; CRB 021 l.232 ; CRB 036 l.209-215 ; MyEdO/game#7464 */
 import { describe, expect, it } from 'vitest';
 import { coupApplique, coupSansJet, jetPourToucherDe, resolveMelee, type AttackResult } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -139,7 +139,7 @@ describe('Vol (DPG 34 l.91)', () => {
   });
 });
 
-describe('Fureur (DPG 34 l.45 ; LDB 10 l.765-773)', () => {
+describe('Fureur (DPG 34 l.45 ; LDB 10 l.761-769)', () => {
   const FUREUR = 'rune-de-fureur';
   const duel = (items: ItemInstance[], reste: Partial<Combatant> = {}) => auCombat([corps('h', 1, items, reste), corps('e', 2, []), corps('e2', 0, [])]);
   it('l’arme seule donne les deux frappes, la seconde de la main secondaire, contre une autre cible', () => {
@@ -236,7 +236,7 @@ describe('Feu (DPG 34 l.39)', () => {
   });
 });
 
-describe('Alaric (ACE 05 l.708)', () => {
+describe('Alaric (ACE 33 l.89)', () => {
   it('le Bonus d’Endurance ne se soustrait pas des Dégâts, ni les PA', () => {
     const pertes = (runes: string[]) => {
       const a = corps('h', 0, [grave('epee', runes)]);

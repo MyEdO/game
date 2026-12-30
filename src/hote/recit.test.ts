@@ -62,7 +62,7 @@ const OBJETS = [
 const textes = (zone: Element[]) => zone.map((e) => (e.type === 'ligne' ? e.texte : e.type === 'entite' ? [e.nom, e.elements.map((x) => (x.type === 'ligne' ? [x.texte, x.ton] : x.type))] : e.type === 'bouton' ? e.libelle : e.type));
 const titreDe = (r: ZonesDuRecit) => r['recit.titre'].map((e) => [e.nom, e.ton, textes(e.elements)]);
 
-describe('recitDeLaFenetre : le duel au premier sang (NADJ 06 l.175-177)', () => {
+describe('recitDeLaFenetre : le duel au premier sang (NADJ 21 l.125-127)', () => {
   it.each([['orc', 'Orc', 'Victoire'], ['kurt', 'kurt', 'Défaite']])('%s saigne : la bannière le dit', (saigne, nom, titre) => {
     const kurt = membre('kurt');
     const touche = (c: Combatant): Combatant => (c.id === saigne ? { ...c, outOfRencontre: true, exitReason: 'firstBlood' } : c);

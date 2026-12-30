@@ -1,6 +1,6 @@
 /**
  * UNE PLACE ASSIÉGÉE (MyEdO/game#7708), sous la règle optionnelle `affamer-une-place` : qui campe devant un lieu clos, qui le
- * défend, si le siège ferme ses routes, et ce que sa garnison peut encore tenir. AA 04 l.319-321
+ * défend, si le siège ferme ses routes, et ce que sa garnison peut encore tenir. AA 21 l.261-263
  */
 import { catalogueDu } from '../engine/catalogueDu';
 import { joursParSemaine } from '../engine/clock';
@@ -179,7 +179,7 @@ export function pourraitAffamer(s: EnJeu, c: Compagnie, lieu: IdDeLieu, garde: n
 
 /** Ce que l'IA fait devant la place où campe la compagnie `c` : elle assaille si son camp vaut la garde derrière son enceinte
  *  (`rapportAuxMurs`), ou sans elle si un complice lui en ouvre la porte (`aUnComplice`) ; sinon elle attend, tant que son camp l'enferme et que des secours plus forts que lui n'approchent pas ; elle
- *  assaille alors à `rapportMin`, et à défaut lève le siège. `undefined` : elle n'assiège rien. PUR. AA 04 l.319-321 ; valeur maison */
+ *  assaille alors à `rapportMin`, et à défaut lève le siège. `undefined` : elle n'assiège rien. PUR. AA 21 l.261-263 ; valeur maison */
 export function conduiteDuSiege(s: EnJeu, c: Compagnie, rapportMin: number): 'assaillir' | 'tenir' | 'lever' | undefined {
   const p = c.position ? placeAssiegee(s, c.position.lieu) : undefined;
   const camp = p?.camps.find((cs) => cs.some((d) => d.id === c.id));
@@ -200,7 +200,7 @@ export function peutSortir(s: EnJeu, c: Compagnie): boolean {
 }
 
 /** Ce que la faim ajoute aux Tests de Puissance d'un camp dont sont les compagnies `ids` : la ligne de sa garde affamée, retenue par son chef ou non ; vide
- *  sinon. PUR. ADE II 08 l.56 */
+ *  sinon. PUR. ADE II 27 l.42 */
 export function lignesDeLaFaim(s: EnJeu, ids: readonly IdDeCompagnie[]): ModLine[] {
   return ids.flatMap((id) => {
     const c = compagnieParId(s, id);

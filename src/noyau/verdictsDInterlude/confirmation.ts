@@ -33,7 +33,7 @@ export interface ConfirmationDActivite extends MetaDuPrix {
 /** Refus d'appliquer le jet d'Activité confirmé : Activité, Talent à apprendre (et, sur un succès, les PX
  *  de son achat : avec la liste du volet, les deux refus d'`acheterLeTalent`), puis ce que la confirmation
  *  débite (prix du tuteur d'Apprentissage, `prixDeLEtape` ; dépense de Réputation) hors de la bourse. Verdict UNIQUE de
- *  `appliquerLActivite`, avant tout débit. LDB 23 l.66-72, l.228-234 */
+ *  `appliquerLActivite`, avant tout débit. LDB 23 l.64-70, l.226-232 */
 export function refusDeConfirmerLActivite(s: EtatDInterlude, pa: ConfirmationDActivite): RaisonDuRefus | null {
   const def = pa.activityId === undefined ? undefined : activityById(pa.activityId, catalogueDu(s));
   const refus = refusDActivite(s, pa.heroId, def?.id, def ? coutDeLActivite(s, pa.heroId, def, pa) : 1, def?.resolver === 'income');

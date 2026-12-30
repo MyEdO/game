@@ -1,4 +1,4 @@
-/** AA 08 l.234-238 */
+/** AA 55 l.13-17 */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyBladeTrap } from './combat/piege';
@@ -71,7 +71,7 @@ const armeEn = (c: Combatant, main: Main) => c.weapons.find((w) => w.hand === ma
 const tient = (c: Combatant, uid: string) => c.weapons.some((w) => w.uid === uid);
 const malusCC = (c: Combatant, main: Main) => activeCharTestMod(c, 'capacite-de-combat', { weaponHand: main });
 
-/** Piège-lame gagné par `E` contre l'arme `uid` de `H`, marge nette 2 : désarmement sans casse (LDB 62 l.280). */
+/** Piège-lame gagné par `E` contre l'arme `uid` de `H`, marge nette 2 : désarmement sans casse (LDB 62 l.278). */
 function piegeALame(H: Combatant, E: Combatant, uid: string): void {
   const bt: BladeTrapFreeze = { attackerId: H.id, weaponUid: uid, mode: { regime: 'opposeDeForce' } };
   applyBladeTrap(banc.getState, banc.setState, E, bt, 2);
@@ -148,7 +148,7 @@ describe('Gantelet verrouillé : la fiche le porte', () => {
   });
 });
 
-// AA 07 l.117
+// AA 46 l.49
 describe('Main ensanglantée : le gantelet porté retient l’arme et l’Action se poursuit', () => {
   /** Le héros au combat, un gantelet porté, la main d'arme sous Main ensanglantée. */
   function gate(): { H: () => Combatant; E: Combatant; arme: string } {
@@ -264,7 +264,7 @@ describe.each([
   });
 });
 
-// AA 08 l.236 ; #6994
+// AA 55 l.15 ; #6994
 it('la retenue levée par un second évènement dit sa fin', () => {
   auGroupe(1);
   porter('g1');
@@ -275,7 +275,7 @@ it('la retenue levée par un second évènement dit sa fin', () => {
   expect(dit.filter((e) => e.sorte === 'fait' && e.fait.genre === 'effet')).toEqual([finDEffet(H(), retenue)]);
 });
 
-// AA 08 l.236, l.240
+// AA 55 l.15, l.19
 describe('La retenue dure tant que dure la circonstance du lâcher, un Round au moins', () => {
   /** Le Critique de bras droit tiré au `jet` (table du Livre de base), appliqué au héros. */
   function critiqueAuBras(H: Combatant, jet: number, id: string): void {

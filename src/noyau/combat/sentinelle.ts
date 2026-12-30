@@ -1,6 +1,6 @@
 /**
  * LA SENTINELLE (op passive `sentinelle`) : un objet en usage veille contre qui se faufile vers le camp de son porteur.
- * ADE II 04 l.500
+ * ADE II 21 l.498
  */
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -21,7 +21,7 @@ import { entreeDOppositionFigee } from '../rollSeam';
 import { jetSansPorteur } from '../testSansFenetre';
 
 /** Les `gardes` qui voient un des `rodeurs` : il porte une Qualité que leur Talent voit (`vuParLeTalent`). Chacun, et l'entrée
- *  qui le dit. ADE II 04 l.171 */
+ *  qui le dit. ADE II 21 l.171 */
 export function gardesQuiVoient(gardes: readonly Combatant[], rodeurs: readonly Combatant[], cat: Catalogue): { garde: Combatant; entree: EntreeDuJournal }[] {
   const phares = rodeurs.flatMap((c) => (c.items ?? []).flatMap((it) => qualitesQuiServent(c, it, cat).flatMap(({ caps }) =>
     (caps?.vuParLeTalent ? [{ talent: caps.vuParLeTalent.id, objet: dataLabel(itemLabel(it, cat)) }] : []))));
@@ -32,7 +32,7 @@ export function gardesQuiVoient(gardes: readonly Combatant[], rodeurs: readonly 
 }
 
 /** Les entrées de l'alerte qu'une sentinelle de `gardes` donne contre `rodeur`, dont la Discrétion `aT` est figée ;
- *  `alerte` dit si l'une l'a repéré, et empêche alors la Surprise. ADE II 04 l.500 ; LDB 13 l.77 */
+ *  `alerte` dit si l'une l'a repéré, et empêche alors la Surprise. ADE II 21 l.498 ; LDB 13 l.77 */
 export function sentinelleQuiAlerte(
   get: Get, gardes: readonly Combatant[], rodeur: Combatant, discretion: { aT: TestResult; test: TestDesigne }, difficulty: Difficulty, cat: Catalogue,
 ): { alerte: boolean; entrees: EntreeDuJournal[] } {

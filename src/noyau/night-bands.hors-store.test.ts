@@ -95,7 +95,7 @@ describe('CLÉ de bande = (entrée de règle, JOUR)', () => {
     get().avancerLeTemps(3 * MINUTES_PER_DAY);
 
     const bandes = bandsOf('dessoulage');
-    expect(bandes).toHaveLength(3); // un Test par journée franchie (LDB 09 l.485), donc trois fenêtres
+    expect(bandes).toHaveLength(3); // un Test par journée franchie (LDB 09 l.483), donc trois fenêtres
     expect(bandes.map((b) => b.meta?.day)).toEqual([1, 2, 3]);
     expect(bandes.every((b) => b.participants!.length === 1)).toBe(true);
   });
@@ -269,7 +269,7 @@ describe('une bande par MALADIE', () => {
   });
 
   it('deux MALADIES distinctes → DEUX fenêtres ; deux héros exposés à la MÊME → UNE fenêtre à deux rangées', () => {
-    // La clé de dédoublonnage du RAW est la maladie (LDB 20 l.206, « Toux et éternuements ») — une
+    // La clé de dédoublonnage du RAW est la maladie (LDB 20 l.200, « Toux et éternuements ») — une
     // `ContagionSpec` ne porte AUCUN id de source : la bande « par source » est inconstructible.
     const deux = nightBands([contagion('c1', 'h1', 'verole-urticante'), contagion('c2', 'h1', 'courante-galopante')]);
     expect(deux).toHaveLength(2);
@@ -294,7 +294,7 @@ describe('une bande par MALADIE', () => {
   });
 });
 
-/** La vague N+1 d'Exposition est un Test neuf, jugé sur l'état du porteur au moment de son Test. LDB 18 l.328-332 */
+/** La vague N+1 d'Exposition est un Test neuf, jugé sur l'état du porteur au moment de son Test. LDB 18 l.326-330 */
 describe('Exposition (chaleur) : la vague suivante se rebâtit sur l’état courant', () => {
   it('l’Exténué du premier échec gardé pèse sur la cible de la vague 1, comme sur un Test monté à neuf', () => {
     const h1 = h('h1');
@@ -323,7 +323,7 @@ describe('Exposition (chaleur) : la vague suivante se rebâtit sur l’état cou
 
 /**
  * Le Test d'Exposition naît d'une seule fabrique, `exposureWaveBand`, quelle que soit sa route : aucun fichier hors d'elle
- * ne monte d'étape d'un genre de bande d'Exposition, et ses routes la nomment par `route:`. LDB 18 l.326-334 ; EDOC 08 l.90
+ * ne monte d'étape d'un genre de bande d'Exposition, et ses routes la nomment par `route:`. LDB 18 l.324-332 ; EDOC 052 l.43
  */
 describe('le Test d’Exposition sort d’une seule fabrique, toutes routes', () => {
   it('les routes de mer, de nuit, d’effet de scène et d’Étape appellent la fabrique, et elle seule monte l’étape', () => {
@@ -422,7 +422,7 @@ describe('SONDE B — ids de bande UNIQUES dans la séquence', () => {
 /**
  * SONDE D — Exposition de bout en bout sur le banc : deux rangées ratent, une seule offre un délestage ; « jeter » annule
  * l'échec de h1, qui ne laisse aucun effet d'Exposition, et déclenche la vague 1 ; le second échec de h2 y est de rang 2.
- * LDB 18 l.330, l.332
+ * LDB 18 l.328, l.330
  */
 describe('SONDE D — Exposition (chaleur) de bout en bout : délestage → vague N+1', () => {
   it('h1, délesté, rate la vague 1 au rang 1 ; h2 la rate au rang 2', () => {

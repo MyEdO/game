@@ -1,0 +1,733 @@
+{
+  "quoi": "LISTE DE DÉCOUPE d’un livre de `Source/` — UNE entrée par FICHIER, dans l’ordre du livre. C’est la DONNÉE que le découpeur (`scripts/raw/split-*.mjs`) et le re-coupeur (`scripts/raw/recouper-source.mjs`) consomment : un livre de plus est UN fichier de ce dossier, zéro ligne de code. Elle se tire du SOMMAIRE IMPRIMÉ du livre — ouvertures de chapitre et entrées de PREMIER RANG ; une entrée en RETRAIT est une sous-section et n’ouvre rien, une série de fiches de même gabarit (les Carrières) reste dans le fichier de la section qui l’introduit. `titre` = le TITRE du fichier (`NNN - <titre>.md`, passé par `nomAscii` à l’écriture) ; `ouverture` = le TITRE IMPRIMÉ sur lequel le fichier ouvre, ABSENT quand le fichier n’en porte aucun (couverture, feuille de personnage) ; `chapitre` = le CHAPITRE du livre auquel le fichier appartient, tel que le sommaire l’imprime — ABSENT des pièces hors chapitre (couverture, sommaire, crédits, index, feuille de personnage) ; les entrées d’un même chapitre sont CONTIGUËS. `page` et `pageFin` = la PLAGE de pages PDF 1-based du fichier, LUE AU LIVRE — les outils la COPIENT, aucun ne la calcule. Deux fichiers voisins PARTAGENT une page quand la section suivante n’ouvre pas la sienne (`pageFin(i) = page(i+1)`) ; une page sans texte suit le fichier qui la précède. La coupe se fait à la LIGNE du titre (`lib/marker-pages.mjs#couperAuxTitres`), pas à la page. `onglets` = les ONGLETS DE CHAPITRE imprimés par le livre, `[{ chiffre, pages: [a, b] }]` : le chiffre romain et l’ÉTENDUE de pages PDF, LUS AU PDF par la sonde `scripts/raw/onglets.py` — `null` déclaré pour un livre qui n’en imprime aucun. L’étendue va de la PREMIÈRE à la DERNIÈRE page qui IMPRIME l’onglet : une page paire en frontière de chapitre, qui n’en imprime pas, n’est rattachée à aucun chiffre. `gabaritOnglet` = ce que la sonde lit, MESURÉ au PDF : `police` (nom sans préfixe de sous-ensemble), `tailles` (les corps imprimés en pt, liste non vide, croissante, sans doublon) et `bandeHaute` (profondeur en pt, sous le haut de la page, que le HAUT de l’onglet ne dépasse pas) ; `null` si et seulement si `onglets` vaut `null`. `gabaritTitre` = les typographies des TITRES D’ENTRÉE que lit la sonde `scripts/raw/sonde-titres.mjs`, MESURÉES au PDF, chacune `{ police, taille? }` : `titre` (celle qu’un run de tête de ligne CONTIENT), `accompagnement` (celles qui peuvent la suivre dans ce run : spécialité en italique, sort en gras italique), `encadre` (titre d’encadré ou de tableau, en tête de run), `capitales` (titre de section en petites capitales, noms de créature compris), `intertitre` (titre du fil du texte d’un corps plus petit, en tête de run : événements, niveaux de carrière) et `exclusions` (une ligne qui en porte une n’est pas un titre), `glyphes` (les polices d’ORNEMENT, `{ police, role, caracteres }`, rôle et caractères MESURÉS au PDF : `titre` — le glyphe ouvre un intertitre, à toute taille de sa police —, `puce`, `onglet` ; un span de l’une d’elles en tête de ligne n’est ni titre ni corps ; dans le `.md`, un caractère d’un glyphe `titre` suivi d’un gras seul est ce titre, glyphe FUITÉ) ; `null` pour un livre non sondé. `sansFolio` = `true` DÉCLARÉ au niveau du LIVRE, à côté de `book`, pour un document qui n’imprime AUCUN folio (fiches de personnage autonomes), constat LU AU PDF : la famille `sans-folio` de `scripts/raw/check-source-format.mjs` ne juge alors aucun de ses chapitres ; ABSENT de tout autre livre, jugé chapitre par chapitre. `policeFolio` = la police du FOLIO IMPRIMÉ en pied de page, DÉCLARÉE au niveau du LIVRE, à côté de `book`, MESURÉE au PDF : un fragment de son nom, en minuscules, que le nom de police du folio CONTIENT (lu par `scripts/raw/releve-schemas-de-progression.py`) ; ABSENT quand le livre compose son folio dans la police par défaut de `scripts/raw/lib/pdf_geometrie.py#POLICE_FOLIO`. Intégrité : `scripts/raw/decoupes.test.mjs`.",
+  "book": "aux-armes",
+  "gabaritOnglet": {
+    "police": "DwarvenAxeBB",
+    "tailles": [
+      22
+    ],
+    "bandeHaute": 40
+  },
+  "gabaritTitre": null,
+  "onglets": [
+    {
+      "chiffre": "I",
+      "pages": [
+        8,
+        8
+      ]
+    },
+    {
+      "chiffre": "II",
+      "pages": [
+        9,
+        26
+      ]
+    },
+    {
+      "chiffre": "III",
+      "pages": [
+        27,
+        42
+      ]
+    },
+    {
+      "chiffre": "IV",
+      "pages": [
+        43,
+        52
+      ]
+    },
+    {
+      "chiffre": "V",
+      "pages": [
+        53,
+        63
+      ]
+    },
+    {
+      "chiffre": "VI",
+      "pages": [
+        64,
+        82
+      ]
+    },
+    {
+      "chiffre": "VII",
+      "pages": [
+        83,
+        89
+      ]
+    },
+    {
+      "chiffre": "VIII",
+      "pages": [
+        90,
+        107
+      ]
+    },
+    {
+      "chiffre": "IX",
+      "pages": [
+        108,
+        112
+      ]
+    },
+    {
+      "chiffre": "X",
+      "pages": [
+        113,
+        120
+      ]
+    },
+    {
+      "chiffre": "XI",
+      "pages": [
+        121,
+        129
+      ]
+    },
+    {
+      "chiffre": "XII",
+      "pages": [
+        130,
+        135
+      ]
+    },
+    {
+      "chiffre": "AI",
+      "pages": [
+        136,
+        139
+      ]
+    },
+    {
+      "chiffre": "AII",
+      "pages": [
+        140,
+        142
+      ]
+    },
+    {
+      "chiffre": "AIII",
+      "pages": [
+        143,
+        144
+      ]
+    },
+    {
+      "chiffre": "AI",
+      "pages": [
+        145,
+        145
+      ]
+    }
+  ],
+  "fichiers": [
+    {
+      "titre": "Couverture",
+      "page": 1,
+      "pageFin": 3
+    },
+    {
+      "titre": "CREDITS",
+      "ouverture": "CRÉDITS",
+      "page": 4,
+      "pageFin": 7
+    },
+    {
+      "titre": "INTRODUCTION",
+      "ouverture": "• INTRODUCTION •",
+      "chapitre": "AUX ARMES !",
+      "page": 8,
+      "pageFin": 8
+    },
+    {
+      "titre": "En garde !",
+      "ouverture": "En garde !",
+      "chapitre": "AUX ARMES !",
+      "page": 8,
+      "pageFin": 8
+    },
+    {
+      "titre": "DES SOLDATS EN TOUT GENRE",
+      "ouverture": "DES SOLDATS EN TOUT GENRE • •",
+      "chapitre": "DES SOLDATS EN TOUT GENRE",
+      "page": 9,
+      "pageFin": 9
+    },
+    {
+      "titre": "Les armees de l'Empire",
+      "ouverture": "LES ARMÉES DE L'EMPIRE",
+      "chapitre": "DES SOLDATS EN TOUT GENRE",
+      "page": 9,
+      "pageFin": 10
+    },
+    {
+      "titre": "Uniformes et equipement",
+      "ouverture": "Uniformes et équipement",
+      "chapitre": "DES SOLDATS EN TOUT GENRE",
+      "page": 11,
+      "pageFin": 11
+    },
+    {
+      "titre": "La vie quotidienne",
+      "ouverture": "La vie quotidienne",
+      "chapitre": "DES SOLDATS EN TOUT GENRE",
+      "page": 11,
+      "pageFin": 11
+    },
+    {
+      "titre": "En campagne",
+      "ouverture": "En campagne",
+      "chapitre": "DES SOLDATS EN TOUT GENRE",
+      "page": 11,
+      "pageFin": 12
+    },
+    {
+      "titre": "Nouvelles Carrieres",
+      "ouverture": "NOUVELLES CARRIÈRES",
+      "chapitre": "DES SOLDATS EN TOUT GENRE",
+      "page": 12,
+      "pageFin": 26
+    },
+    {
+      "titre": "LES CHEVALIERS DE L'EMPIRE",
+      "ouverture": "• LES CHEVALIERS DE L'EMPIRE •",
+      "chapitre": "LES CHEVALIERS DE L’EMPIRE",
+      "page": 27,
+      "pageFin": 32
+    },
+    {
+      "titre": "Les Possessions d'un chevalier",
+      "ouverture": "Les Possessions d'un chevalier",
+      "chapitre": "LES CHEVALIERS DE L’EMPIRE",
+      "page": 32,
+      "pageFin": 33
+    },
+    {
+      "titre": "Chevalier errant",
+      "ouverture": "CHEVALIER ERRANT",
+      "chapitre": "LES CHEVALIERS DE L’EMPIRE",
+      "page": 34,
+      "pageFin": 34
+    },
+    {
+      "titre": "Chevalier du Loup Blanc",
+      "ouverture": "CHEVALIER DU LOUP BLANC",
+      "chapitre": "LES CHEVALIERS DE L’EMPIRE",
+      "page": 35,
+      "pageFin": 36
+    },
+    {
+      "titre": "Chevalier du Soleil flamboyant",
+      "ouverture": "CHEVALIER DU SOLEIL FLAMBOYANT",
+      "chapitre": "LES CHEVALIERS DE L’EMPIRE",
+      "page": 37,
+      "pageFin": 38
+    },
+    {
+      "titre": "Chevalier Panthere",
+      "ouverture": "CHEVALIER PANTHÈRE",
+      "chapitre": "LES CHEVALIERS DE L’EMPIRE",
+      "page": 39,
+      "pageFin": 42
+    },
+    {
+      "titre": "LES CHIENS DE GUERRE",
+      "ouverture": "• LES CHIENS DE GUERRE •",
+      "chapitre": "LES CHIENS DE GUERRE",
+      "page": 43,
+      "pageFin": 43
+    },
+    {
+      "titre": "Les mercenaires",
+      "ouverture": "Les mercenaires",
+      "chapitre": "LES CHIENS DE GUERRE",
+      "page": 43,
+      "pageFin": 43
+    },
+    {
+      "titre": "Le pays des mercenaires",
+      "ouverture": "LE PAYS DES MERCENAIRES",
+      "chapitre": "LES CHIENS DE GUERRE",
+      "page": 44,
+      "pageFin": 44
+    },
+    {
+      "titre": "Origines",
+      "ouverture": "Origines",
+      "chapitre": "LES CHIENS DE GUERRE",
+      "page": 44,
+      "pageFin": 45
+    },
+    {
+      "titre": "Le role des mercenaires",
+      "ouverture": "Le rôle des mercenaires",
+      "chapitre": "LES CHIENS DE GUERRE",
+      "page": 45,
+      "pageFin": 53
+    },
+    {
+      "titre": "LA TILEE ET LES PERSONNAGES TILEENS",
+      "ouverture": "LA TILÉE ET LES PERSONNAGES TILÉENS • •",
+      "chapitre": "LA TILÉE ET LES PERSONNAGES TILÉENS",
+      "page": 53,
+      "pageFin": 57
+    },
+    {
+      "titre": "Les mercenaires tileens dans l'Empire",
+      "ouverture": "LES MERCENAIRES TILÉENS DANS L'EMPIRE",
+      "chapitre": "LA TILÉE ET LES PERSONNAGES TILÉENS",
+      "page": 58,
+      "pageFin": 58
+    },
+    {
+      "titre": "Creer des Personnages tileens",
+      "ouverture": "CRÉER DES PERSONNAGES TILÉENS",
+      "chapitre": "LA TILÉE ET LES PERSONNAGES TILÉENS",
+      "page": 58,
+      "pageFin": 59
+    },
+    {
+      "titre": "Chronologie de la Tilee",
+      "ouverture": "CHRONOLOGIE DE LA TILÉE",
+      "chapitre": "LA TILÉE ET LES PERSONNAGES TILÉENS",
+      "page": 60,
+      "pageFin": 63
+    },
+    {
+      "titre": "LE CULTE DE MYRMIDIA",
+      "ouverture": "• LE CULTE DE MYRMIDIA •",
+      "chapitre": "LE CULTE DE MYRMIDIA",
+      "page": 64,
+      "pageFin": 64
+    },
+    {
+      "titre": "Une foi en guerre",
+      "ouverture": "UNE FOI EN GUERRE",
+      "chapitre": "LE CULTE DE MYRMIDIA",
+      "page": 64,
+      "pageFin": 67
+    },
+    {
+      "titre": "Le culte dans l'Empire",
+      "ouverture": "Le culte dans l'Empire",
+      "chapitre": "LE CULTE DE MYRMIDIA",
+      "page": 68,
+      "pageFin": 68
+    },
+    {
+      "titre": "Figures importantes du culte myrmideen",
+      "ouverture": "FIGURES IMPORTANTES DU CULTE MYRMIDÉEN",
+      "chapitre": "LE CULTE DE MYRMIDIA",
+      "page": 69,
+      "pageFin": 71
+    },
+    {
+      "titre": "Croyances",
+      "ouverture": "CROYANCES",
+      "chapitre": "LE CULTE DE MYRMIDIA",
+      "page": 72,
+      "pageFin": 72
+    },
+    {
+      "titre": "Commandements de Myrmidia",
+      "ouverture": "COMMANDEMENTS DE MYRMIDIA",
+      "chapitre": "LE CULTE DE MYRMIDIA",
+      "page": 73,
+      "pageFin": 74
+    },
+    {
+      "titre": "Relations avec les autres cultes",
+      "ouverture": "RELATIONS AVEC LES AUTRES CULTES",
+      "chapitre": "LE CULTE DE MYRMIDIA",
+      "page": 74,
+      "pageFin": 76
+    },
+    {
+      "titre": "Les adorateurs",
+      "ouverture": "LES ADORATEURS",
+      "chapitre": "LE CULTE DE MYRMIDIA",
+      "page": 76,
+      "pageFin": 76
+    },
+    {
+      "titre": "L'initiation",
+      "ouverture": "L'initiation",
+      "chapitre": "LE CULTE DE MYRMIDIA",
+      "page": 76,
+      "pageFin": 77
+    },
+    {
+      "titre": "Les ordres mineurs de Myrmidia",
+      "ouverture": "Les ordres mineurs de Myrmidia",
+      "chapitre": "LE CULTE DE MYRMIDIA",
+      "page": 78,
+      "pageFin": 78
+    },
+    {
+      "titre": "Les zelotes de Myrmidia",
+      "ouverture": "Les zélotes de Myrmidia",
+      "chapitre": "LE CULTE DE MYRMIDIA",
+      "page": 78,
+      "pageFin": 79
+    },
+    {
+      "titre": "Les temples",
+      "ouverture": "Les temples",
+      "chapitre": "LE CULTE DE MYRMIDIA",
+      "page": 79,
+      "pageFin": 80
+    },
+    {
+      "titre": "Les reliques sacrees",
+      "ouverture": "Les reliques sacrées",
+      "chapitre": "LE CULTE DE MYRMIDIA",
+      "page": 80,
+      "pageFin": 80
+    },
+    {
+      "titre": "Pretre de Myrmidia",
+      "ouverture": "PRÊTRE DE MYRMIDIA",
+      "chapitre": "LE CULTE DE MYRMIDIA",
+      "page": 81,
+      "pageFin": 81
+    },
+    {
+      "titre": "Miracles de Myrmidia",
+      "ouverture": "MIRACLES DE MYRMIDIA",
+      "chapitre": "LE CULTE DE MYRMIDIA",
+      "page": 82,
+      "pageFin": 82
+    },
+    {
+      "titre": "UNE APPROCHE ALTERNATIVE DES BLESSURES",
+      "ouverture": "UNE APPROCHE ALTERNATIVE DES BLESSURES • •",
+      "chapitre": "UNE APPROCHE ALTERNATIVE DES BLESSURES",
+      "page": 83,
+      "pageFin": 83
+    },
+    {
+      "titre": "MISES A JOUR DE L'ETAT HEMORRAGIQUE",
+      "ouverture": "MISES À JOUR DE L'ÉTAT HÉMORRAGIQUE",
+      "chapitre": "UNE APPROCHE ALTERNATIVE DES BLESSURES",
+      "page": 83,
+      "pageFin": 83
+    },
+    {
+      "titre": "Blessures, Blessures Critiques et mort",
+      "ouverture": "BLESSURES, BLESSURES CRITIQUES ET MORT",
+      "chapitre": "UNE APPROCHE ALTERNATIVE DES BLESSURES",
+      "page": 83,
+      "pageFin": 83
+    },
+    {
+      "titre": "Blessures",
+      "ouverture": "Blessures",
+      "chapitre": "UNE APPROCHE ALTERNATIVE DES BLESSURES",
+      "page": 83,
+      "pageFin": 83
+    },
+    {
+      "titre": "Blessures Critiques",
+      "ouverture": "Blessures Critiques",
+      "chapitre": "UNE APPROCHE ALTERNATIVE DES BLESSURES",
+      "page": 83,
+      "pageFin": 85
+    },
+    {
+      "titre": "La mort",
+      "ouverture": "La mort",
+      "chapitre": "UNE APPROCHE ALTERNATIVE DES BLESSURES",
+      "page": 85,
+      "pageFin": 89
+    },
+    {
+      "titre": "LA RESERVE DE L'INTENDANT",
+      "ouverture": "• LA RÉSERVE DE L'INTENDANT •",
+      "chapitre": "LA RÉSERVE DE L’INTENDANT",
+      "page": 90,
+      "pageFin": 90
+    },
+    {
+      "titre": "Le fardeau d'un soldat",
+      "ouverture": "LE FARDEAU D'UN SOLDAT",
+      "chapitre": "LA RÉSERVE DE L’INTENDANT",
+      "page": 90,
+      "pageFin": 92
+    },
+    {
+      "titre": "Nouveaux Atouts et Defauts",
+      "ouverture": "Nouveaux Atouts et Défauts",
+      "chapitre": "LA RÉSERVE DE L’INTENDANT",
+      "page": 92,
+      "pageFin": 92
+    },
+    {
+      "titre": "L'Atout Protectrice",
+      "ouverture": "L'Atout Protectrice",
+      "chapitre": "LA RÉSERVE DE L’INTENDANT",
+      "page": 93,
+      "pageFin": 93
+    },
+    {
+      "titre": "Les armes de base",
+      "ouverture": "LES ARMES DE BASE",
+      "chapitre": "LA RÉSERVE DE L’INTENDANT",
+      "page": 93,
+      "pageFin": 94
+    },
+    {
+      "titre": "Les boucliers",
+      "ouverture": "LES BOUCLIERS",
+      "chapitre": "LA RÉSERVE DE L’INTENDANT",
+      "page": 95,
+      "pageFin": 95
+    },
+    {
+      "titre": "Les armes de cavalerie",
+      "ouverture": "LES ARMES DE CAVALERIE",
+      "chapitre": "LA RÉSERVE DE L’INTENDANT",
+      "page": 96,
+      "pageFin": 96
+    },
+    {
+      "titre": "Les armes d'escrime",
+      "ouverture": "LES ARMES D'ESCRIME",
+      "chapitre": "LA RÉSERVE DE L’INTENDANT",
+      "page": 96,
+      "pageFin": 96
+    },
+    {
+      "titre": "Les armes de bagarre",
+      "ouverture": "LES ARMES DE BAGARRE",
+      "chapitre": "LA RÉSERVE DE L’INTENDANT",
+      "page": 97,
+      "pageFin": 98
+    },
+    {
+      "titre": "Les fleaux",
+      "ouverture": "LES FLÉAUX",
+      "chapitre": "LA RÉSERVE DE L’INTENDANT",
+      "page": 98,
+      "pageFin": 98
+    },
+    {
+      "titre": "Les armes de parade",
+      "ouverture": "LES ARMES DE PARADE",
+      "chapitre": "LA RÉSERVE DE L’INTENDANT",
+      "page": 98,
+      "pageFin": 99
+    },
+    {
+      "titre": "Les armes d'hast",
+      "ouverture": "LES ARMES D'HAST",
+      "chapitre": "LA RÉSERVE DE L’INTENDANT",
+      "page": 99,
+      "pageFin": 100
+    },
+    {
+      "titre": "Les armes a deux mains",
+      "ouverture": "LES ARMES À DEUX MAINS",
+      "chapitre": "LA RÉSERVE DE L’INTENDANT",
+      "page": 100,
+      "pageFin": 101
+    },
+    {
+      "titre": "Les munitions",
+      "ouverture": "LES MUNITIONS",
+      "chapitre": "LA RÉSERVE DE L’INTENDANT",
+      "page": 101,
+      "pageFin": 101
+    },
+    {
+      "titre": "Les armes a poudre a canon",
+      "ouverture": "LES ARMES À POUDRE À CANON",
+      "chapitre": "LA RÉSERVE DE L’INTENDANT",
+      "page": 102,
+      "pageFin": 103
+    },
+    {
+      "titre": "Les armes a poudre noire",
+      "ouverture": "LES ARMES À POUDRE NOIRE",
+      "chapitre": "LA RÉSERVE DE L’INTENDANT",
+      "page": 104,
+      "pageFin": 105
+    },
+    {
+      "titre": "Les armes d'ingenierie",
+      "ouverture": "LES ARMES D'INGÉNIERIE",
+      "chapitre": "LA RÉSERVE DE L’INTENDANT",
+      "page": 106,
+      "pageFin": 106
+    },
+    {
+      "titre": "Munitions a poudre noire",
+      "ouverture": "LES MUNITIONS À POUDRE NOIRE",
+      "chapitre": "LA RÉSERVE DE L’INTENDANT",
+      "page": 106,
+      "pageFin": 107
+    },
+    {
+      "titre": "LE COMBAT MONTE",
+      "ouverture": "• LE COMBAT MONTÉ •",
+      "chapitre": "LE COMBAT MONTÉ",
+      "page": 108,
+      "pageFin": 108
+    },
+    {
+      "titre": "Soin aux animaux",
+      "ouverture": "Soin aux animaux",
+      "chapitre": "LE COMBAT MONTÉ",
+      "page": 108,
+      "pageFin": 108
+    },
+    {
+      "titre": "Regles etendues de combat monte",
+      "ouverture": "RÈGLES ÉTENDUES DE COMBAT MONTÉ",
+      "chapitre": "LE COMBAT MONTÉ",
+      "page": 108,
+      "pageFin": 109
+    },
+    {
+      "titre": "Le dressage",
+      "ouverture": "Le dressage",
+      "chapitre": "LE COMBAT MONTÉ",
+      "page": 109,
+      "pageFin": 110
+    },
+    {
+      "titre": "Ma province pour un cheval !",
+      "ouverture": "MA PROVINCE POUR UN CHEVAL !",
+      "chapitre": "LE COMBAT MONTÉ",
+      "page": 111,
+      "pageFin": 111
+    },
+    {
+      "titre": "Les montures exotiques",
+      "ouverture": "LES MONTURES EXOTIQUES",
+      "chapitre": "LE COMBAT MONTÉ",
+      "page": 111,
+      "pageFin": 112
+    },
+    {
+      "titre": "LES INTERIMAIRES DE L'AVENTURE",
+      "ouverture": "LES INTÉRIMAIRES DE L'AVENTURE • •",
+      "chapitre": "LES INTÉRIMAIRES DE L’AVENTURE",
+      "page": 113,
+      "pageFin": 113
+    },
+    {
+      "titre": "Embaucher des gros bras",
+      "ouverture": "Embaucher des gros bras",
+      "chapitre": "LES INTÉRIMAIRES DE L’AVENTURE",
+      "page": 113,
+      "pageFin": 113
+    },
+    {
+      "titre": "Embaucher des cerveaux",
+      "ouverture": "Embaucher des cerveaux",
+      "chapitre": "LES INTÉRIMAIRES DE L’AVENTURE",
+      "page": 113,
+      "pageFin": 115
+    },
+    {
+      "titre": "Profils de mercenaires",
+      "ouverture": "PROFILS DE MERCENAIRES",
+      "chapitre": "LES INTÉRIMAIRES DE L’AVENTURE",
+      "page": 116,
+      "pageFin": 120
+    },
+    {
+      "titre": "L'ARTILLERIE ET LES DEGATS INFLIGES AUX STRUCTURES",
+      "ouverture": "L'ARTILLERIE ET LES DÉGÂTS INFLIGÉS AUX STRUCTURES • •",
+      "chapitre": "L’ARTILLERIE ET LES DÉGÂTS INFLIGÉS AUX STRUCTURES",
+      "page": 121,
+      "pageFin": 121
+    },
+    {
+      "titre": "Exemples de Structures",
+      "ouverture": "EXEMPLES DE STRUCTURES",
+      "chapitre": "L’ARTILLERIE ET LES DÉGÂTS INFLIGÉS AUX STRUCTURES",
+      "page": 121,
+      "pageFin": 123
+    },
+    {
+      "titre": "Les attaques contre les Structures",
+      "ouverture": "Les attaques contre les Structures",
+      "chapitre": "L’ARTILLERIE ET LES DÉGÂTS INFLIGÉS AUX STRUCTURES",
+      "page": 123,
+      "pageFin": 125
+    },
+    {
+      "titre": "Les armes de siege",
+      "ouverture": "Les armes de siège",
+      "chapitre": "L’ARTILLERIE ET LES DÉGÂTS INFLIGÉS AUX STRUCTURES",
+      "page": 125,
+      "pageFin": 127
+    },
+    {
+      "titre": "Nouveaux Atouts et Defauts d'arme",
+      "ouverture": "Nouveaux Atouts et Défauts d'arme Arme d'équipe",
+      "chapitre": "L’ARTILLERIE ET LES DÉGÂTS INFLIGÉS AUX STRUCTURES",
+      "page": 128,
+      "pageFin": 129
+    },
+    {
+      "titre": "LA POURSUITE DE L'EXCELLENCE",
+      "ouverture": "LA POURSUITE DE L'EXCELLENCE • •",
+      "chapitre": "LA POURSUITE DE L’EXCELLENCE",
+      "page": 130,
+      "pageFin": 130
+    },
+    {
+      "titre": "Rompre le combat",
+      "ouverture": "Rompre le combat",
+      "chapitre": "LA POURSUITE DE L’EXCELLENCE",
+      "page": 130,
+      "pageFin": 130
+    },
+    {
+      "titre": "Les Poursuites",
+      "ouverture": "Les poursuites",
+      "chapitre": "LA POURSUITE DE L’EXCELLENCE",
+      "page": 130,
+      "pageFin": 131
+    },
+    {
+      "titre": "Les Poursuites complexes",
+      "ouverture": "Les Poursuites complexes",
+      "chapitre": "LA POURSUITE DE L’EXCELLENCE",
+      "page": 131,
+      "pageFin": 135
+    },
+    {
+      "titre": "ANNEXE I AVANTAGES DE GROUPE",
+      "ouverture": "ANNEXE I : AVANTAGES DE GROUPE • •",
+      "chapitre": "ANNEXE I : AVANTAGES DE GROUPE",
+      "page": 136,
+      "pageFin": 139
+    },
+    {
+      "titre": "ANNEXE II ACTIVITES DE GUERRIER",
+      "ouverture": "ANNEXE II : ACTIVITÉS DE GUERRIER • •",
+      "chapitre": "ANNEXE II : ACTIVITÉS DE GUERRIER",
+      "page": 140,
+      "pageFin": 142
+    },
+    {
+      "titre": "ANNEXE III NOUVEAUX TALENTS ET TALENTS MIS A JOUR",
+      "ouverture": "ANNEXE III : NOUVEAUX TALENTS ET TALENTS MIS À JOUR • •",
+      "chapitre": "ANNEXE III : NOUVEAUX TALENTS ET TALENTS MIS À JOUR",
+      "page": 143,
+      "pageFin": 144
+    },
+    {
+      "titre": "Index",
+      "ouverture": "INDEX",
+      "page": 145,
+      "pageFin": 147
+    }
+  ]
+}

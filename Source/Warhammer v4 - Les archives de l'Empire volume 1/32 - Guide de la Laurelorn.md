@@ -1,0 +1,26 @@
+*Pages PDF 73-74*
+
+## <span id="page-72-0" data-folio="72"></span>GUIDE DE LA LAURELORN • •
+
+*« Notre forêt se meurt. L'heure est grave. Le peuple éonir ne doit pas devenir complice de l'agonie de la nature. En appeler aux nobles humains ne réglera en rien notre situation. Mais si cela peut pousser leurs chasseurs et leurs bûcherons à se rendre compte du problème, alors je pense que toute communication n'est pas vaine. »*
+
+– Galstra Enfantdesarbres, Diplomate elfe
+
+La forêt de Laurelorn est un royaume elfique indépendant situé au nord-ouest de l'Empire, entre le Nordland et le Wasteland. Les elfes de la Laurelorn, ou Éonirs, sont fiers de leur héritage ; à leurs yeux, leur culture est distincte de celle des autres elfes. Même si pour la plupart des peuples, ils sont simplement des « elfes sylvains », les Éonirs sont assez différents des Asraïs de l'Athel Loren. En réalité, le royaume de la Laurelorn est plus ancien que celui de l'Athel Loren, et a gardé certains éléments de la culture asur des colons originels d'Ulthuan. Aux yeux des Éonirs, les Asurs ne sont que des hypocrites qui ont abandonné le Vieux Monde, puis ont eu l'audace de contester l'indépendance de la Laurelorn. Cet état d'esprit permet aux Éonirs de compatir avec les Druchii de Naggaroth sur certains points : eux aussi ont été ostracisés par les Asurs.
+
+La plupart des citoyens de l'Empire qui habitent à l'orée de la Laurelorn ont appris à respecter les Éonirs et à craindre les esprits de la forêt. Cependant, les Éonirs ne leur sont pas aussi énigmatiques que peuvent l'être les Asraïs, qui sont perçus comme des esprits féériques en Bretonnie. Cette entente entre les deux peuples a permis à la Laurelorn de forger des relations plus cordiales avec l'Empire qu'avec Ulthuan ou l'Athel Loren. Ainsi, il n'est pas rare de croiser des éclaireurs, espions ou diplomates de la Laurelorn sur les routes du Nordland, du Middenland ou du Wasteland. La noblesse du Nordland a négocié de nombreux accords avec la Reine de la Laurelorn, et deux Éonirs ont même rejoint la cour du graf Boris du Middenland.
+
+
+## <span id="page-73-0" data-folio="73"></span>ÉTYMOLOGIE DES NOMS
+
+Depuis l'arrivée des premiers colons elfes, la Laurelorn est restée un endroit plein de joie, de rires et d'espoir. Les elfes organisaient des fêtes estivales et autres cérémonies à l'ombre de ses branches, et son nom en est d'ailleurs dérivé : les colons l'ont appelée *Loren Lauroi* (« le Bois Doré ») en référence à la rune majeure *Ladroi*, qui signifie « saison du soleil » ou « apogée de la joie ». Ils ont ensuite eux-mêmes pris le nom de Éonir en référence à la rune majeure *Daroir*, qui représente la mémoire, les souvenirs et la puissance de la pierre. Selon eux, leurs cousins asur ont abandonné la voie des elfes d'antan, à savoir ceux qui ont aidé les Anciens à ériger le réseau des Pierres Gardiennes.
+
+Dans la société éonir, les elfes sont répartis dès la naissance en classes sociales appelées « lignages ». Les deux lignages principaux de la société éonir sont les *toriour* et les *Faniour*. Ils sont nommés d'après les mots eltharins *tor* (la ville) et *fan* (la forêt), combinés avec *oriour* (la naissance ou le lignage). Récemment, un nouveau lignage a été formé en Laurelorn : le lignage de la jeunesse. Il tire son nom du lignage *Harioth* de l'Athel Loren, qui signifie lui-même « jeunesse », « énergie débordante » et « jalousie ». Il existe aussi quelques lignages professionnels (pour les éclaireurs, les enchanteurs, etc.), qui tirent leur nom de leur équivalent asraï. Cela dit, les Éonirs ne s'associent que rarement à des groupes si vastes, et se limitent généralement à une Troupe de taille réduite.
+
+## **La Guerre de la Barbe**
+
+La Guerre de la Barbe, qui a opposé les elfes aux nains, a tendu les relations entre la cour du Roi Phénix et le Grand Conseil d'Elthin-Arvan. Malgré de notables divergences de priorités stratégiques, les armées des colonies ont été placées sous les ordres de généraux d'Ulthuan. Lorsque le Roi Phénix a décrété l'abandon des colonies, celles-ci ont pris cette décision comme une trahison : sans l'assistance des dragons et des légions d'Ulthuan, elles n'avaient que peu d'espoir de vaincre les nains.
+
+La Laurelorn a été l'une des dernières colonies à tenir, mais Kor Immarmor a été détruite, et Tor Lithanel assiégée. Les Éonirs craignaient qu'en l'absence de renforts, le prochain assaut des nains ne ravage leur royaume forestier. En désespoir de cause, ils se sont tournés vers les seigneurs gris exilés, qui ont invoqué une armée d'esprits des profondeurs de la forêt. L'immense ost nain a pénétré dans la forêt, y a rencontré ces nouveaux adversaires, et n'a plus jamais été revu.
+
+Une fois la menace naine écartée, la Laurelorn a servi de refuge à des elfes de nombreuses autres colonies qui, eux aussi, avaient refusé de quitter Elthin-Arvan. Les Éonirs ont accueilli les réfugiés et leur ont permis de s'installer dans la forêt, mais ne les ont jamais considérés comme des résidents du Bois Doré à part entière. Les colons originels, persuadés qu'ils étaient les seuls à suivre l'authentique voie traditionnelle des elfes, sont devenus arrogants. C'est à cette période que la culture éonir s'est distinguée des autres sociétés elfiques.

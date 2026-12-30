@@ -19,7 +19,7 @@ export interface ArtillerySalveMisfireResolved {
   note: string;
 }
 
-/** AA 10 l.264, l.270-277 */
+/** AA 79 l.38, l.44-51 */
 export function lireSalveMisfire(roll: number, salveRemaining: number, cat: Catalogue): ArtillerySalveMisfireResolved {
   const entry = findTableEntry(collectionDuCatalogue('artilleryMisfire', cat), roll);
   const hits = entry.strayFire ? 0 : entry.perSalveIndex ? Math.max(0, salveRemaining) : 1;

@@ -29,7 +29,7 @@ describe('le camp, salle à choix', () => {
 });
 
 describe('les journées de l’expédition, jouées par le noyau (MyEdO/game#5121)', () => {
-  it('la journée d’une salle passe quand le groupe repart ; le camp la passe à dormir, une seule : la convalescence perd un jour par jour (LDB 18 l.202-222)', () => {
+  it('la journée d’une salle passe quand le groupe repart ; le camp la passe à dormir, une seule : la convalescence perd un jour par jour (LDB 18 l.200-220)', () => {
     const vide = (type: 'tresor' | 'camp') => ({ type, ennemis: [], faite: false });
     const e = enRoute(1, [vide('tresor'), vide('camp'), vide('tresor')]);
     const blesse = herosDuGroupe(e)[0];

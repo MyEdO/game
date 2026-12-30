@@ -8,7 +8,7 @@ import type { Element, Entite, Puce } from '../elements';
 
 /** L'échoppe ouverte (`Projection.marchand`) : la bourse du groupe ; chaque famille de l'étal en entité, chaque article en
  *  bouton qui en met une unité au panier, son prix au libellé, pressé quand le panier en tient, une bête suivie de son dressage
- *  à juger ou reconnu (AA 09 l.67) ; le panier, chaque ligne
+ *  à juger ou reconnu (AA 68 l.5) ; le panier, chaque ligne
  *  en bouton qui en ôte une unité, et le paiement de son total ; chaque héros et ses possessions, les pareilles en un bouton qui en
  *  met une au lot ou l'en retire, leur nombre et le gain d'une au libellé ; le cours du prochain exemplaire vendu ; puis la vente du lot. Chaque objet a l'aperçu de son entrée. */
 export function echoppe(etat: Jeu & { readonly catalogue?: Catalogue }, p: Projection): Element[] {

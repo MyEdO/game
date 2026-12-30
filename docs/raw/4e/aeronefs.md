@@ -79,7 +79,7 @@ le ballon de guerre, rien. Seul à bord, le pilote en est le premier servant. Pr
 malus s'ajoute à ceux du Défaut, à terre comme à bord. Tout combattant en altitude tire « en vol », au −20 du Trait Vol
 (LDB 85 l.439), que DPG 29 l.58 n'écrit que pour le gyrocoptère. Le −20 du ballon de guerre vaut contre la Perception du Test de
 Surprise, pour lui et ceux qu'il porte. Une pièce détruite ou perdue, une munition tirée manquent à la bataille suivante ;
-l'avitaillement les revend, la pièce à son bord, coffre vide. La bordée (MDG 14 l.128) porte les mêmes malus en DR : le −20 du
+l'avitaillement les revend, la pièce à son bord, coffre vide. La bordée (MDG 73 l.73) porte les mêmes malus en DR : le −20 du
 tir en vol retire 2 DR au Test d'équipage, chaque servant manquant 1 DR à sa pièce.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eaeronefsarmement-d-un-aeronef)
@@ -129,7 +129,7 @@ En combat, le pilote mène aussi le canon à vapeur, et l'appareil tient l'air s
 **Lecture du jeu** (maison, révisable, #7421). Seul un pilote manœuvre un aéronef, de son Mouvement : son Action lui reste. Tant
 qu'il est apte et à bord, l'appareil n'a pas de tour à lui, sauf en mer, où l'équipage n'en a pas. Une seule manœuvre par appareil
 et par Round, d'un mètre par point de Mouvement : le pilote choisit d'avancer de 0 à tout le Mouvement, virage compris, et avance
-de cette distance sans aucun Test. Seule la pointe de vitesse en demande un. Les pièces d'un seul bord ne déséquilibrent pas un appareil (MDG 12 l.434-435 vaut pour les bateaux).
+de cette distance sans aucun Test. Seule la pointe de vitesse en demande un. Les pièces d'un seul bord ne déséquilibrent pas un appareil (MDG 57 l.67-68 vaut pour les bateaux).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eaeronefspiloter-un-aeronef)
 
@@ -174,7 +174,7 @@ Un vent latéral a une chance sur deux de venir de chaque bord (EER 014 l.27). N
 
 > « L'augmentation de déplacement indiquée ne peut être obtenue qu'en louvoyant, ce qui nécessite un Test de **Voile** réussi. » — EER 014 l.28
 
-**Voir aussi.** Le même tableau sur le fleuve : MSRC 07 l.21-41, [`deplacement.md`](deplacement.md).
+**Voir aussi.** Le même tableau sur le fleuve : MSRC 28 l.5-25, [`deplacement.md`](deplacement.md).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eaeronefsle-vent-en-vol)
 
@@ -320,7 +320,7 @@ DPG ajoute à tout Critique contre un appareil en vol une perte soudaine d'altit
 baissée par un Critique du ballon ramène aussitôt l'appareil qui la dépasse ; le quatrième le pose, sans autre perte. Hors
 bataille, une brèche coûte dix Rounds de fuite, 10 Enc par Critique, une seule fois : l'équipage déplace la charge.
 L'*Explosion* ne prend que le Pont : qui tient cette station Teste l'Esquive ou subit la touche ; un coup porté ailleurs ne prend
-personne dans son souffle (EER 014 l.85), là où la règle générale prend tous ceux du rayon (LDB 62 l.254). En voyage
+personne dans son souffle (EER 014 l.85), là où la règle générale prend tous ceux du rayon (LDB 62 l.252). En voyage
 comme en bataille, qui n'a pas pris d'autre station se tient au Pont.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eaeronefscritiques-d-un-dirigeable)
@@ -347,7 +347,7 @@ bidons d'eau, Test de **Métier (Ingénieur) Accessible (+20)**, −2d10, un usa
 (EER 014 l.105). Un feu du pont qui se répand ajoute un État *En flammes* à la coque (EER 014 l.95).
 
 **Lecture du jeu** (maison, révisable, #7421). Un feu du ballon se répand au pont, à 1d10 États. Un feu qui devrait gagner une
-partie déjà en flammes s'attise de 1d10 (MDG 13 l.599), sauf du pont à la coque, où l'État s'ajoute (EER 014 l.95). La bataille
+partie déjà en flammes s'attise de 1d10 (MDG 68 l.37), sauf du pont à la coque, où l'État s'ajoute (EER 014 l.95). La bataille
 finie, le feu se joue encore au même rythme tant qu'un membre du groupe est debout à bord et qu'il reste des Blessures à
 l'appareil ; puis il est éteint. Un feu né d'un Critique du voyage se joue de même, avant que le trajet reprenne.
 
@@ -381,7 +381,7 @@ abattu se bat au sol. En voyage, le groupe perd son appareil et sa cale, et gagn
 
 ## Réparer un aéronef
 
-**Source :** EER 014 l.115 · DPG 28 l.25 · EDOC 07 l.351-355
+**Source :** EER 014 l.115 · DPG 28 l.25 · EDOC 047 l.42-46
 
 > « Les effets d'un Coup Critique peuvent être atténués si quelqu'un qui dispose des bons outils passe 15 minutes à réparer et réussit un Test de **Métier (Ingénieur) Difficile (–20)**. Le vaisseau contient assez de matériaux pour trois réparations maximum. » — EER 014 l.115
 
@@ -395,9 +395,9 @@ Une réparation durable veut un atelier et des gens du métier :
 
 > « Lasting repairs to a vehicle require specialist facilities and a team of professionals » — DPG 28 l.25
 
-> « Les Dégâts causés à un véhicule peuvent être réparés de façon permanente en réussissant un Test de Compétence **Métier**, à condition que les matériaux, les outils et les installations de travail soient disponibles. » — EDOC 07 l.351
+> « Les Dégâts causés à un véhicule peuvent être réparés de façon permanente en réussissant un Test de Compétence **Métier**, à condition que les matériaux, les outils et les installations de travail soient disponibles. » — EDOC 047 l.42
 
-> « Chaque réparation prend une heure et restaure (1d10 + DR) points de Dégâts. » — EDOC 07 l.353
+> « Chaque réparation prend une heure et restaure (1d10 + DR) points de Dégâts. » — EDOC 047 l.44
 
 **Lecture du jeu** (maison, révisable, #7421). Le groupe répare hors bataille, avant la halte d'un jour de vol, en l'air ou au sol,
 et là où l'appareil est posé. Il faut les outils professionnels de l'Ingénieur sur celui qui jette. Un essai prend 15 minutes, réussi ou

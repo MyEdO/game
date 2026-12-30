@@ -1,4 +1,4 @@
-/** L'éditeur et la galerie des pions devant une carrière à cinq niveaux et une carrière qui en prolonge une autre. EDO 11 l.19 ;
+/** L'éditeur et la galerie des pions devant une carrière à cinq niveaux et une carrière qui en prolonge une autre. EDO 79 l.15 ;
  *  #7492 */
 import { describe, expect, it } from 'vitest';
 import type { Bouton } from './elements';

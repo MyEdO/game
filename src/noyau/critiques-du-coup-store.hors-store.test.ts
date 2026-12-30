@@ -45,7 +45,7 @@ import { sourceDeLaGraine } from './rollSeam';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
-/** Le compte des Blessures critiques d'un coup, joué par le noyau : LDB 18 l.17, l.44, l.53 ; AA 07 l.36. */
+/** Le compte des Blessures critiques d'un coup, joué par le noyau : LDB 18 l.17, l.44, l.53 ; AA 45 l.15. */
 
 const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 
@@ -54,7 +54,7 @@ interface Coup { seed?: number; roll?: number; double?: boolean; current?: numbe
 /** Un coup (de double, sauf `double: false`) sur la cible, par la couture du jeu (`rederivePassiveAttack` → `applyAttackResult`),
  *  la cascade drainée au dé `de`, sauf la nouvelle Localisation, que tire la graine `seed`, semée une fois l'Initiative départagée, et au choix `choisir`. `tenu` = un siège MJ tient la cible. `pieces` = l'armure portée par la cible, à la place de sa PA plate.
  *  `martyr` = l'autre ennemi la garde (LDB 43 l.107) ; `demoniaque` = l'Indice de sa sauvegarde (LDB 85 l.98).
- *  `arme` = l'arme du coup ; `retenu` = Retenir ses coups (LDB 18 l.30 ; AA 07 l.59) ; `vehicule` = la cible est ce véhicule, tel que le jeu le fait naître ; `grapple` = une Empoignade (LDB 14 l.159).
+ *  `arme` = l'arme du coup ; `retenu` = Retenir ses coups (LDB 18 l.30 ; AA 45 l.37) ; `vehicule` = la cible est ce véhicule, tel que le jeu le fait naître ; `grapple` = une Empoignade (LDB 14 l.157).
  *  `coque` = les Blessures restantes du véhicule ; `frappeBlessante` = l'attaquant a Frappe blessante (LDB 10).
  *  Rend `res`, la touche appliquée qu'émet l'animation du coup, et `lieu`, sa nouvelle Localisation. */
 function coup({ seed = 1199730150, roll = 44, double = true, current = 2, important = true, chanceux = false, pa = 0, endurance, pieces = [], de = 1, tenu = false, choisir, martyr = false, demoniaque, arme = epee, retenu = false, vehicule, grapple = false, coque, frappeBlessante = false }: Coup = {}) {
@@ -172,7 +172,7 @@ describe('le store joue le compte des Blessures critiques du coup', () => {
     expect(cible.criticalWounds).toBe(1);
   });
 
-  it("'aa' : une seule Blessure critique par coup, pour le Chanceux hors Mort subite (AA 07 l.36, l.67)", () => {
+  it("'aa' : une seule Blessure critique par coup, pour le Chanceux hors Mort subite (AA 45 l.15, l.45)", () => {
     banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' }));
     expect(coupQuiDepasse(true, { chanceux: true }).cible.criticalWounds).toBe(1);
   });
@@ -271,14 +271,14 @@ describe('le store joue le compte des Blessures critiques du coup', () => {
     expect(cible.wounds.current).toBe(20);
   });
 
-  it("Impénétrable se lit à la Localisation RELANCÉE du Critique, pas à celle de la touche (LDB 63 l.78 ; LDB 18 l.53)", () => {
+  it("Impénétrable se lit à la Localisation RELANCÉE du Critique, pas à celle de la touche (LDB 63 l.76 ; LDB 18 l.53)", () => {
     const { res, auJet, cible } = coup({ seed: 1199730144, roll: 33, current: 20, pieces: [piece(['impenetrable'], 1, ['corps'])] });
     expect(auJet.critical, 'le double impair reste un Coup Critique au jet').toBe(true);
     expect(res.critLocation, 'la relance quitte la pièce Impénétrable').not.toBe('corps');
     expect(cible.criticalWounds).toBe(1);
   });
 
-  it("Partielle et Impénétrable : le double impair ignore les PA de Partielle et la Blessure critique (LDB 63 l.78, l.86)", () => {
+  it("Partielle et Impénétrable : le double impair ignore les PA de Partielle et la Blessure critique (LDB 63 l.76, l.84)", () => {
     const temoin = coup({ roll: 33, current: 20, pieces: [piece(['impenetrable'], 2)] });
     const partielle = coup({ roll: 33, current: 20, pieces: [piece(['partielle', 'impenetrable'], 2)] });
     expect(partielle.cible.criticalWounds ?? 0).toBe(0);
@@ -329,7 +329,7 @@ describe('Bâclée : la casse suit le Coup Critique, dévié, subi ou ignoré (L
     expect(casse(cible, 'p1')).toBe(true);
   });
 
-  it("'aa' : mêmes Blessures, une seule Blessure critique (AA 07 l.42 ; #1595 c.6228496170 Q1)", () => {
+  it("'aa' : mêmes Blessures, une seule Blessure critique (AA 45 l.21 ; #1595 c.6228496170 Q1)", () => {
     banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' }));
     const w = nu({ chanceux: true });
     const { res, cible } = coup({ roll: 44, current: w - 1, chanceux: true, ...subi, pieces: [piece(['bacle'], 2)] });
@@ -367,7 +367,7 @@ describe('Bâclée : la casse suit le Coup Critique, dévié, subi ou ignoré (L
     expect(casse(cible, 'p1')).toBe(true);
   });
 
-  it('Bâclée et Impénétrable, double impair : la Blessure critique est ignorée, la pièce casse (LDB 63 l.78)', () => {
+  it('Bâclée et Impénétrable, double impair : la Blessure critique est ignorée, la pièce casse (LDB 63 l.76)', () => {
     const { auJet, cible } = coup({ roll: 33, current: 20, pieces: [piece(['bacle', 'impenetrable'], 1)] });
     expect(auJet.critical).toBe(true);
     expect(cible.criticalWounds ?? 0).toBe(0);
@@ -375,7 +375,7 @@ describe('Bâclée : la casse suit le Coup Critique, dévié, subi ou ignoré (L
   });
 });
 
-describe("'aa' : le Critique du passage à 0 est un Coup Critique (AA 07 l.25, l.36 ; #1595 c.6226467544)", () => {
+describe("'aa' : le Critique du passage à 0 est un Coup Critique (AA 45 l.5, l.15 ; #1595 c.6226467544)", () => {
   beforeEach(() => { banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' })); });
 
   const inoffensive = { label: 'Bâton', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: [{ id: 'inoffensive' }] } as unknown as Weapon;
@@ -383,7 +383,7 @@ describe("'aa' : le Critique du passage à 0 est un Coup Critique (AA 07 l.25, l
   const rapiere = { ...epee, label: 'Rapière', qualities: [{ id: 'empaleuse' }] } as Weapon;
   const subi = { tenu: true, choisir: () => 'subir' } as const;
 
-  it("passage à 0 sur un impair : Impénétrable à la Localisation de touche n'ignore pas la Blessure, la Bâclée casse (LDB 63 l.78 ; LDB 60 l.50 ; #1595 c.6228496170 R2)", () => {
+  it("passage à 0 sur un impair : Impénétrable à la Localisation de touche n'ignore pas la Blessure, la Bâclée casse (LDB 63 l.76 ; LDB 60 l.50 ; #1595 c.6228496170 R2)", () => {
     const { auJet, res, cible } = coup({ roll: 45, double: false, current: 2, chanceux: true, de: 11, ...subi, pieces: [piece(['bacle', 'impenetrable'], 1, ['corps'])] });
     expect(auJet.critical, 'aucun double').toBe(false);
     expect(res.woundsLost, 'les Blessures appliquées font passer à 0').toBeGreaterThanOrEqual(2);
@@ -393,7 +393,7 @@ describe("'aa' : le Critique du passage à 0 est un Coup Critique (AA 07 l.25, l
     expect(casse(cible, 'p1')).toBe(true);
   });
 
-  it('arme Inoffensive sur une cible déjà à 0 : 0 Blessure, un Coup Critique à la Localisation relancée (LDB 62 l.327 ; AA 07 l.25 ; #1595 c.6227274650 Q1)', () => {
+  it('arme Inoffensive sur une cible déjà à 0 : 0 Blessure, un Coup Critique à la Localisation relancée (LDB 62 l.325 ; AA 45 l.5 ; #1595 c.6227274650 Q1)', () => {
     const { auJet, res, origines, cible } = coup({ arme: inoffensive, roll: 45, double: false, current: 0, chanceux: true });
     expect(auJet.woundsLost).toBe(0);
     expect(origines).toEqual(['coup-critique']);
@@ -401,7 +401,7 @@ describe("'aa' : le Critique du passage à 0 est un Coup Critique (AA 07 l.25, l
     expect(cible.criticalWounds).toBe(1);
   });
 
-  it('coup retenu sur une cible déjà à 0 : le double tombe, une seule Blessure critique, Coup Critique relancé (AA 07 l.42, l.59 ; #1595 c.6227274650 Q2)', () => {
+  it('coup retenu sur une cible déjà à 0 : le double tombe, une seule Blessure critique, Coup Critique relancé (AA 45 l.21, l.37 ; #1595 c.6227274650 Q2)', () => {
     const { auJet, res, origines, cible } = coup({ retenu: true, current: 0, chanceux: true });
     expect(auJet.critical, 'Retenir ses coups ignore le double').toBe(false);
     expect(origines).toEqual(['coup-critique']);
@@ -412,7 +412,7 @@ describe("'aa' : le Critique du passage à 0 est un Coup Critique (AA 07 l.25, l
 
   const atouts: [string, Weapon, Coup][] = [['Perforante', estoc, { pa: 2 }], ['Empaleuse', rapiere, { pieces: [piece(['points-faibles'], 2)] }]];
   for (const [atout, arme, armure] of atouts) {
-    it(`coup retenu sur une cible déjà à 0 : ${atout} ne joue pas à la Localisation relancée (AA 07 l.59, l.61 ; LDB 62 l.248, l.270 ; LDB 63 l.90)`, () => {
+    it(`coup retenu sur une cible déjà à 0 : ${atout} ne joue pas à la Localisation relancée (AA 45 l.37, l.39 ; LDB 62 l.246, l.268 ; LDB 63 l.88)`, () => {
       const blessures = (o: Coup) => coup({ roll: 45, double: false, current: 0, chanceux: true, ...subi, ...armure, ...o }).res;
       const temoin = blessures({ retenu: true });
       const retenu = blessures({ arme, retenu: true });
@@ -423,7 +423,7 @@ describe("'aa' : le Critique du passage à 0 est un Coup Critique (AA 07 l.25, l
   }
 });
 
-describe("Impénétrable et Bâclée au Projectile et au Critique opposé (LDB 63 l.78 ; LDB 60 l.50 ; LDB 14 l.3 ; #1595 c.6228496170 Q3, Q4a)", () => {
+describe("Impénétrable et Bâclée au Projectile et au Critique opposé (LDB 63 l.76 ; LDB 60 l.50 ; LDB 14 l.3 ; #1595 c.6228496170 Q3, Q4a)", () => {
   const bacle = piece(['bacle'], 1);
   const impenetrable = (locs: readonly string[] = LOCS) => ({ ...piece(['impenetrable'], 1, locs), uid: 'p2' }) as ItemInstance;
 
@@ -488,7 +488,7 @@ describe("Impénétrable et Bâclée au Projectile et au Critique opposé (LDB 6
   });
 });
 
-describe('véhicule routier : la coque refuse le Critique (EDOC 07 l.334)', () => {
+describe('véhicule routier : la coque refuse le Critique (EDOC 047 l.25)', () => {
 
   it('double sur une diligence : la coque refuse le Critique', () => {
     const { auJet, cible } = coup({ vehicule: 'diligence' });
@@ -497,7 +497,7 @@ describe('véhicule routier : la coque refuse le Critique (EDOC 07 l.334)', () =
     expect(journal()).toContain(tr('cf.coqueSansCritique', { name: nomDe(cible) }));
   });
 
-  // EDOC 07 l.334 ; #4202.
+  // EDOC 047 l.25 ; #4202.
   /** Le coup sur la diligence, avec les `critiques` de ses `ANIM_ATTACK` de mêlée. */
   function surLaDiligence(o: Coup) {
     const emis: (number | undefined)[] = [];
@@ -516,7 +516,7 @@ describe('véhicule routier : la coque refuse le Critique (EDOC 07 l.334)', () =
     expect(emis.every((n) => !n), '`critiques` 0 ou absent').toBe(true);
   });
 
-  it('Frappe blessante, niveau 1, sur un Critique subi : le fait d’une Blessure sans atténuation, à la source du talent (LDB 10 l.488)', () => {
+  it('Frappe blessante, niveau 1, sur un Critique subi : le fait d’une Blessure sans atténuation, à la source du talent (LDB 10 l.486)', () => {
     const { cible } = coup({ frappeBlessante: true, current: 20 });
     expect(faitsDeLaFrappe()).toMatchObject([{ sorte: 'fait', fait: { genre: 'blessures', cible: cible.id, valeur: -1, mitigation: 'sans' } }]);
   });
@@ -598,11 +598,11 @@ describe("Mort subite : l'Incantation critique d'un Projectile magique (LDB 18 l
   });
 });
 
-describe("'aa' : l'Incantation critique d'un Projectile sur une cible debout (LDB 46 l.30 ; AA 07 l.36, l.67 ; #1595 c.6219992594)", () => {
+describe("'aa' : l'Incantation critique d'un Projectile sur une cible debout (LDB 46 l.30 ; AA 45 l.15, l.45 ; #1595 c.6219992594)", () => {
   beforeEach(() => { banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' })); });
 
   /** Le Projectile en Incantation critique sur la cible debout à 20 PB, PA 0, `choix` = l'effet choisi : la cible après
-   *  la touche, le lanceur et le jet. La graine 2 tire une ligne du tableau au-delà des triviales (AA 07 l.79). */
+   *  la touche, le lanceur et le jet. La graine 2 tire une ligne du tableau au-delà des triviales (AA 46 l.13). */
   function lancerSurLaCibleDebout(chanceux: boolean, choix: CritChoice) {
     const { mage, cible } = carreauEnCombat();
     cible.important = true;
@@ -634,7 +634,7 @@ describe("'aa' : l'Incantation critique d'un Projectile sur une cible debout (LD
     expect(cible.criticalWounds ?? 0).toBe(0);
   });
 
-  it("cible sans Chanceux : la touche sans Blessure critique, l'issue dit l'Incantation Critique, une seule fois (LDB 46 l.30 ; AA 07 l.36, l.67)", () => {
+  it("cible sans Chanceux : la touche sans Blessure critique, l'issue dit l'Incantation Critique, une seule fois (LDB 46 l.30 ; AA 45 l.15, l.45)", () => {
     const { mage, res } = lancerSurLaCibleDebout(false, 'critique');
     expect(voixDuCritique()).toEqual([entreeDIncantation(mage, findSpellById('carreau')!, { genre: 'lance', dr: res.sl, critique: 'critique' }), { coupCritique: false }]);
     expect(journal().filter((l) => /blessure critique/i.test(l))).toEqual([]);
@@ -731,11 +731,11 @@ describe("Projectile magique : l'animation de la touche porte son compte de Bles
     expect(melee).toEqual([{ to: cible.id, critiques: 1, cw: 1 }]);
   });
 
-  it("'aa', Incantation critique qui fait passer à 0, sa Localisation tirée : `ANIM_ATTACK` émet `critiques: 1` (AA 07 l.36, l.42)", () => {
+  it("'aa', Incantation critique qui fait passer à 0, sa Localisation tirée : `ANIM_ATTACK` émet `critiques: 1` (AA 45 l.15, l.21)", () => {
     banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' }));
     const { mage, cible } = carreauEnCombat();
     cible.important = true;
-    cible.talents = [{ talentId: 'chanceux', times: 1 }] as never; // AA 07 l.67
+    cible.talents = [{ talentId: 'chanceux', times: 1 }] as never; // AA 45 l.45
     cible.wounds = blessuresDeBase(20, 2, cible);
     cible.armour = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 };
     const emis: (number | undefined)[] = [];
@@ -844,7 +844,7 @@ describe('la ligne de touche du journal dit le coup APPLIQUÉ (LDB 18 l.53, l.55
     expect(r.ligne).toMatch(new RegExp(`= ${r.finale.woundsLost} Blessures? — CRITIQUE !`));
   });
 
-  it("'aa' : le Chanceux dévie le Critique de la chute à 0 — les Blessures recomptées à PA−1 (AA 07 l.36 ; LDB 63 l.32)", () => {
+  it("'aa' : le Chanceux dévie le Critique de la chute à 0 — les Blessures recomptées à PA−1 (AA 45 l.15 ; LDB 63 l.32)", () => {
     banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' }));
     const temoin = joue({ pa: 2, endurance: 10, current: 3, double: false, roll: 21, chanceux: true, tenu: true, choisir: () => 'subir' });
     const r = joue({ pa: 2, endurance: 10, current: 3, double: false, roll: 21, chanceux: true, tenu: true, choisir: () => 'devier' });
@@ -861,7 +861,7 @@ describe('la ligne de touche du journal dit le coup APPLIQUÉ (LDB 18 l.53, l.55
     expect(r.ligne).not.toContain('CRITIQUE');
   });
 
-  it('Empoignade réussie : la ligne ne chiffre ni Dégâts ni Blessures (LDB 14 l.159)', () => {
+  it('Empoignade réussie : la ligne ne chiffre ni Dégâts ni Blessures (LDB 14 l.157)', () => {
     const r = joue({ current: 20, double: false, roll: 45, grapple: true });
     expect(r.cible.wounds.current).toBe(20);
     expect(r.ligne).toMatch(/^H touche /);
@@ -925,7 +925,7 @@ describe('Projectile magique : une seule ligne de touche, celle du coup APPLIQU�
   });
 });
 
-describe('Tirs déviés (LDB 14 l.106, l.116) : la ligne chiffrée de la victime porte la phrase de la déviation', () => {
+describe('Tirs déviés (LDB 14 l.104, l.114) : la ligne chiffrée de la victime porte la phrase de la déviation', () => {
 
   const arc = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [] } as unknown as Weapon;
 
@@ -959,7 +959,7 @@ describe('Tirs déviés (LDB 14 l.106, l.116) : la ligne chiffrée de la victime
     expect(journal().find((l) => l.startsWith(`H touche ${victim.label}`))).toMatch(/ Blessures.* Tir dans le tas/);
   });
 
-  it('tir dévié dans la mêlée (LDB 14 l.116) : la phrase de la déviation et la ligne de l’allié touché, une fois chacune', () => {
+  it('tir dévié dans la mêlée (LDB 14 l.114) : la phrase de la déviation et la ligne de l’allié touché, une fois chacune', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 7 });
     banc.setState({ party: [hero], battle: null, pendingCascade: null, suspendedCascades: [], net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined } });
     banc.getState().lancerLaScene(structuredClone(testScene()));
@@ -992,7 +992,7 @@ describe('Tirs déviés (LDB 14 l.106, l.116) : la ligne chiffrée de la victime
   });
 });
 
-describe('la ligne de touche qualifie la Localisation relancée, au jet comme au journal (LDB 18 l.53, l.55 ; AA 07 l.25, l.32)', () => {
+describe('la ligne de touche qualifie la Localisation relancée, au jet comme au journal (LDB 18 l.53, l.55 ; AA 45 l.5, l.11)', () => {
   const rapiere = { ...epee, label: 'Rapière', qualities: [{ id: 'empaleuse' }] } as Weapon;
   const relancee = (c: Combatant, lieu: Parameters<typeof locationLabel>[0]) => `(${tr('touche.nouvelleLocalisation', { lieu: locationLabel(lieu, c.bodyShape) })})`;
   const ligneDuJournal = () => journal().find((l) => l.startsWith('H touche')) ?? '';
@@ -1028,7 +1028,7 @@ describe('la ligne de touche qualifie la Localisation relancée, au jet comme au
     expect(ligne).toContain(relancee(cible, finales[0].location!));
   });
 
-  it('contre-témoin, Empoignade sur un double : la nouvelle Localisation due ne qualifie aucune ligne (LDB 14 l.159)', () => {
+  it('contre-témoin, Empoignade sur un double : la nouvelle Localisation due ne qualifie aucune ligne (LDB 14 l.157)', () => {
     const r = coup({ roll: 44, current: 20, grapple: true });
     expect(r.auJet.critLocation, 'le coup doit sa nouvelle Localisation').toBe('aTirer');
     const touche = `(${locationLabel('corps', r.cible.bodyShape)})`;

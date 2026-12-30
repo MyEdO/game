@@ -196,7 +196,7 @@ export function poursuivreLesFrappes(get: Get, set: SetFn, file: FileDeFrappes):
 }
 
 /** Joue l'attaque gratuite du début du Round (`onRoundStart`) de chaque combattant debout qu'un effet en dote, hors de l'ordre du
- *  Tour : ses cibles sont les adversaires que son arme atteint. AA 06 l.525 */
+ *  Tour : ses cibles sont les adversaires que son arme atteint. AA 40 l.63 */
 export function jouerLesAttaquesDuDebutDeRound(get: Get, set: SetFn): void {
   const { battle, campaignNarratif, catalogue: cat } = get();
   const debout = (battle?.combatants ?? []).filter((c) => !isOutOfAction(c, cat));
@@ -215,7 +215,7 @@ export function jouerLesAttaquesDuDebutDeRound(get: Get, set: SetFn): void {
  * Engagés (`adversairesEngages`), sauf d'un fuyard qui part sans riposte (`fuitSansRiposte`), puis, sous `fuiteDuCRB`, la poursuite : chaque adversaire Engagé
  * qui a le Momentum joue son créneau (`creneauDeFuite`), le joueur choisit pour le sien, l'IA frappe, puis le fuyard gagne
  * ses États Brisés et part (`completeFlee`) ; le fuyard tombé, tout s'arrête. Rend
- * `false` hors de la Fuite du CRB. LDB 15 l.63 ; CRB 035 l.57 ; ZI 13 l.193 ; AA 06 l.507
+ * `false` hors de la Fuite du CRB. LDB 15 l.63 ; CRB 035 l.57 ; ZI 44 l.55 ; AA 40 l.45
  */
 export function fuirDevant(get: Get, set: SetFn, mover: Combatant, foe: Combatant): boolean {
   const cat = get().catalogue;
@@ -250,7 +250,7 @@ export function fuiteDeLaMontureNonDressee(get: Get, set: SetFn, monture: Combat
 }
 
 /** Le cavalier piloté `actor` fait attaquer sa monture sans y mettre son Action, au geste du joueur. Rend vrai si une fenêtre tient la
- *  main. AA 09 l.30 ; LDB 40 l.25-31 */
+ *  main. AA 67 l.15 ; LDB 40 l.25-31 */
 export function faireAttaquerLaMonture(get: Get, actor: Combatant): boolean {
   const { battle, scene, catalogue } = get();
   if (!battle || battle.over || !actor.mountId || !aiDriven(get(), actor)) return false;
@@ -265,13 +265,13 @@ export function faireAttaquerLaMonture(get: Get, actor: Combatant): boolean {
 //    `onCharged`) : op `grantFreeAttack{when:'immediate'}` portée en DONNÉE par le talent. Résolution
 //    INSTANTANÉE (motif aiAvailableFreeAttack — pas de modale), arme désignée par `op.weapon`, Action PRÉSERVÉE. La frappe est
 //    OUVERTE par `accorderLAttaqueGratuite` que `runCombatFlow` appelle sur le `effet`/`grantFreeAttack` — un
-//    éventuel jet préalable (Frappe réactive : Test d'Initiative LDB 10 l.496-500) est un nœud Flow
+//    éventuel jet préalable (Frappe réactive : Test d'Initiative LDB 10 l.494-498) est un nœud Flow
 //    `test` EN AMONT (cadence-aware : héros manuel = jet influençable ; ennemi/auto = inline). ──
 
 /** `actor` peut-il se voir offrir l'attaque gratuite `op` contre `fa.targetId` : plafond /Round (`fa.cap` = niveau, via
  *  `freeAttacksThisRound[fa.key]`), 1× par chargeur, l'attaque que rien n'interdit (`refusDAttaquer`, `armeDeLAutreMain`), sur qui il n'est pas détourné (`refusDuDetourne`), et payable à son prix (`attaquePayable`).
  *  Prédicat unique de l'offre (`resolveFreeAttacks`, la Fuite) et de la frappe (`applyTalentFreeAttack`).
- *  CRB 021 l.294 ; LDB 10 l.78 ; LDB 10 l.500 ; CRB 037 l.21 ; CRB 036 l.209 ; DPG 21 l.99 */
+ *  CRB 021 l.294 ; LDB 10 l.78 ; LDB 10 l.498 ; CRB 037 l.21 ; CRB 036 l.209 ; DPG 21 l.99 */
 export function attaqueGratuiteOffrable(get: Get, actor: Combatant, op: Extract<GameOp, { op: 'grantFreeAttack' }>, fa: FreeAttackFreeze): boolean {
   const uses = actor.freeAttacksThisRound ?? {};
   if (!fa.auGain && (uses[fa.key] ?? 0) >= fa.cap) return false;
@@ -283,7 +283,7 @@ export function attaqueGratuiteOffrable(get: Get, actor: Combatant, op: Extract<
   return attaquePayable(get().battle, actor, coutDeLAttaqueGratuite(op), get().catalogue);
 }
 
-/** Le prix en Avantage de l'attaque gratuite `op`. AA 11 l.30-38 ; CRB 037 l.21 */
+/** Le prix en Avantage de l'attaque gratuite `op`. AA 84 l.29-37 ; CRB 037 l.21 */
 export const coutDeLAttaqueGratuite = (op: Extract<GameOp, { op: 'grantFreeAttack' }>): number => op.coutEnAvantage ?? (op.avantageOuMouvement ? 1 : 0);
 
 /** Le Flow `flow` offre-t-il à `actor` une attaque gratuite qu'il peut prendre (`attaqueGratuiteOffrable`) ? */
@@ -293,7 +293,7 @@ const flowOffreUneAttaqueGratuite = (get: Get, actor: Combatant, flow: Flow, fa:
 /** L'arme employée par `actor` contre `target` dans l'attaque gratuite `op`, sous son contexte (`weaponContextOf`) : celle que
  *  `op.weapon` désigne, `uid` d'abord, ou celle du catalogue qu'il nomme, tenue ou non ; la frappe `enCharge` la porte
  *  comme en Charge, son supplément s'y ajoute (`supplementDeLaFrappe`) ; `choc`, celle du véhicule `actor` (`armeDeChoc`) ; la frappe `nue` se teste sur
- *  la Caractéristique seule. LDB 10 l.500 ; SWC 05 ; TOS 28 l.73 ; TOS 29 ; HEPG 30 */
+ *  la Caractéristique seule. LDB 10 l.498 ; SWC 05 ; TOS 28 l.73 ; TOS 29 ; HEPG 30 */
 export function armeDeLaFrappeAccordee(get: Get, actor: Combatant, target: Combatant, op: Extract<GameOp, { op: 'grantFreeAttack' }>, uid?: string): Weapon | undefined {
   const { battle, scene, campaignNarratif, catalogue: cat } = get();
   if (op.weapon === 'choc') return armeDeChoc(get(), actor, target, cat);
@@ -333,7 +333,7 @@ export function direLeGeste(get: Get, set: SetFn, acteur: Combatant, entite: Eff
 
 /** Les attaques gratuites que `trigger` offre à `actor` contre `victim`, une à une : chacune se lit sur l'état que la précédente a
  *  laissé, et la file s'arrête au premier coup ouvert (#1858). L'IA n'en a aucune contre qui le dieu d'`actor` protège (`enfreint`).
- *  LDB 10 l.500 ; LDB 40 l.25-31 */
+ *  LDB 10 l.498 ; LDB 40 l.25-31 */
 function* attaquesGratuitesOffertes(
   get: Get, actor: Combatant, trigger: DeclencheurDAttaqueGratuite, victim: Combatant | undefined,
   ctx: Pick<TriggerCtx, 'weapon' | 'attackType' | 'conditionName' | 'origine'> = {},
@@ -363,7 +363,7 @@ function* attaquesGratuitesOffertes(
  *  (`applyTriggeredEffects`). Chaque Flow est JOUÉ ENTIER par `runCombatFlow` (nœud `choix`/`test`
  *  cadence-aware, `effet`/`grantFreeAttack` qui ouvre la frappe), aux cibles de la MÊME enveloppe que le bus
  *  (`ciblesDeLEffet`). `ctx` = le contexte de l'événement (arme de la touche, type d'attaque). Vaut héros
- *  ET IA. Rend le nombre de Flows joués. LDB 10 l.500 */
+ *  ET IA. Rend le nombre de Flows joués. LDB 10 l.498 */
 export function resolveFreeAttacks(
   get: Get, set: SetFn, actor: Combatant, trigger: DeclencheurDAttaqueGratuite, victim: Combatant | undefined,
   ctx: Pick<TriggerCtx, 'weapon' | 'attackType' | 'conditionName' | 'origine'> = {},
@@ -397,7 +397,7 @@ export function creatureAttackKind(weapon: { attackKind?: string }): string | un
 /** Effets AUTHORÉS (`maneuver.effects`) de la manœuvre `maneuverId` d'une attaque gratuite de mêlée ou d'un coup qui la
  *  déclare (`surLAttaque`), `onHit` sur une touche non ignorée (`toucheNonIgnoree`), `onAttaquePerdue` sur un Test opposé perdu : la condition que pose le livre est une Condition de l'effet
  *  (`woundsDealt` ← `res.woundsLost`), jamais une sortie de cette fonction. LDB 85 l.47 ; LDB 85 l.405 ;
- *  LDB 85 l.98 ; AA 12 l.30 */
+ *  LDB 85 l.98 ; AA 85 l.30 */
 export function applyFreeAttackEffects(get: Get, set: SetFn, attacker: Combatant, target: Combatant, maneuverId: string, res: AttackResult): void {
   const trigger = toucheNonIgnoree(res) ? 'onHit' : res.advantageTo === 'defenseur' ? 'onAttaquePerdue' : undefined;
   if (!trigger) return;
@@ -470,7 +470,7 @@ export function acheverLaTraction(get: Get, set: SetFn, attacker: Combatant, def
 
 /** La proie plus petite que la créature, tirée vers elle, et si une étape attend (`poserLeRecul`) ; la Taille est celle de la
  *  cible tirée, le chemin celui du corps qui la porte (`corpsQuiRecule`).
- *  LDB 85 l.213 ; CRB 115 l.328 ; LDB 14 l.179 */
+ *  LDB 85 l.213 ; CRB 115 l.328 ; LDB 14 l.177 */
 function entrainerLaProie(get: Get, set: SetFn, attacker: Combatant, tgt: Combatant): { lignes: EntreeDuJournal[]; attend: boolean } {
   const b = get().battle!;
   const cat = get().catalogue;
@@ -512,7 +512,7 @@ function offrirLaSuiteDeLaLangue(get: Get, set: SetFn, attacker: Combatant, def:
 
 /** La suite `suite` de la touche de la Langue sur `tgt` : l'Empoignade posée, la cible relâchée, ou l'Attaque gratuite de
  *  l'arme du Trait Arme sur la cible encore Empêtrée, que la langue relâche une fois le coup appliqué (`lacherLaCible`).
- *  LDB 85 l.213 ; LDB 14 l.159 ; CRB 115 l.328 */
+ *  LDB 85 l.213 ; LDB 14 l.157 ; CRB 115 l.328 */
 export function jouerLaSuiteDeLaLangue(get: Get, set: SetFn, attacker: Combatant, membre: string, tgt: Combatant, suite: SuiteDeLaLangue): EntreeDuJournal[] {
   if (suite === 'relacher') return lacherLaCible(get, set, attacker, tgt);
   if (suite === 'garder') {
@@ -545,7 +545,7 @@ export function compterLaSurchauffe(c: Combatant, weapon: Weapon, round: number 
 /** Le tir de `weapon` parti des mains de `tireur`, touché ou non, ses entrées à `log` : la pièce servie comptée pour ce Round
  *  (`unParRound`) et son prix pris à la réserve de son porteur, l'arme déchargée, la munition dépensée et
  *  notée sur le jet `coup.res` ; magique et manquant `coup.cible`, elle s'offre à la récupération. Écriture unique du coup, de la
- *  bordée, du pilonnage et de la manœuvre d'une pièce. EW 16 l.29 ; EW 19 l.5-7 ; LDB 62 l.229, l.231, l.335 ; CRB 086 l.264-266, l.294-296 ; ADE I 08 l.80 */
+ *  bordée, du pilonnage et de la manœuvre d'une pièce. EW 16 l.29 ; EW 19 l.5-7 ; LDB 62 l.227, l.229, l.333 ; CRB 086 l.264-266, l.294-296 ; ADE I 41 l.80 */
 export function servirLeTir(get: Get, set: SetFn, tireur: Combatant, weapon: Weapon, log: EntreeDuJournal[], coup?: { cible: Combatant; res: Pick<AttackResult, 'hit' | 'munition'> }): DepenseDuTir {
   const { catalogue: cat, campaignNarratif, battle } = get();
   const resoudre = objetDuNarratif(campaignNarratif, cat);
@@ -557,7 +557,7 @@ export function servirLeTir(get: Get, set: SetFn, tireur: Combatant, weapon: Wea
   }
   // Munition du coup : CELLE QUI ÉTAIT DANS L'ARME (`loadedAmmo`), lue AVANT que le tir ne décharge.
   const firedAmmo = loadedAmmo(resoudre, tireur, weapon, cat);
-  // ADE I 08 l.80
+  // ADE I 41 l.80
   const atoutPaye = coup && firedAmmo && battle && resolveQualities(weapon, cat).find((r) => r.id === atoutPayeDuCoup(weapon));
   const ciblesPayees = atoutPaye ? Math.min((firedAmmo.qty ?? 1) - 1, battleAreaTargets(get)(atoutPaye)({ primaryTarget: coup.cible }, cat).length) : undefined;
   compterLaSurchauffe(tireur, weapon, battle?.round);
@@ -584,7 +584,7 @@ export function servirLeTir(get: Get, set: SetFn, tireur: Combatant, weapon: Wea
   return { firedAmmo, ...(ciblesPayees !== undefined ? { ciblesPayees } : {}) };
 }
 
-/** Achève l'`offre` de manœuvre que `attaquant` vient de jouer, et joue sur lui le Flow qui la suit. ZI 13 l.619 */
+/** Achève l'`offre` de manœuvre que `attaquant` vient de jouer, et joue sur lui le Flow qui la suit. ZI 47 l.183 */
 export function suivreLaManoeuvreOfferte(get: Get, set: SetFn, attaquant: Combatant, offre: ActiveEffect): void {
   const lignes: Applique = [];
   removeActiveEffects(attaquant, (e) => e === offre, lignes, get().catalogue);
@@ -624,7 +624,7 @@ export function poserLaFileDesGratuites(get: Get, moi: Combatant): void {
  * lanceur ne couvre pas déjà (`focus.composant`) : le composant que porte le lanceur pour CE Sort (`composantLie`) est
  * consumé (`retirerLesUnites`, son fait dit dans `lines` sous le Sort), et `true` est renvoyé. Sans composant lié, `false`,
  * rien ne bouge. Hors combat, dans l'état `s`, les porteurs sont ceux des objets d'un prix que paie le lanceur
- * (`cotisationDuPrix`) : un familier après son sac prend celui de son maître (maison, #7465). LDB 46 l.107-113
+ * (`cotisationDuPrix`) : un familier après son sac prend celui de son maître (maison, #7465). LDB 46 l.110-116
  */
 export function useSpellComponent(caster: Combatant, spellId: string, lines: EntreeDuJournal[], cat: Catalogue, s?: Jeu): boolean {
   const autres = s && !s.battle ? porteursDeLaCotisation(s, cotisationDuPrix(s, 'heros', caster.id), 'objets').filter((c) => c.id !== caster.id) : [];
@@ -635,14 +635,14 @@ export function useSpellComponent(caster: Combatant, spellId: string, lines: Ent
 }
 
 /** Les options d'`applyMiscast` d'une Imparfaite née de `spell` sous `contrecoups`, son composant utilisé (`composant`) ou non
- *  (`regimeDeLImparfaite`). LDB 46 l.111 ; LDB 49 l.5 ; CRB 072 l.81 */
+ *  (`regimeDeLImparfaite`). LDB 46 l.114 ; LDB 49 l.5 ; CRB 072 l.81 */
 export const regimeDuSort = (caster: Combatant, contrecoups: readonly ContrecoupEnJeu[], spell: SpellData, composant: boolean, cat: Catalogue) =>
   ({ ...regimeDeLImparfaite(caster, contrecoups, composant, entreeDe('domains', domaineDuLancement(caster, spell, cat), cat)?.composant?.jetMax), sort: spell.id });
 
 /** `chargeur` Charge `cible`, `adv` = l'Avantage de sa course (`chargeAdvantage`), que l'Avantage de groupe change en bonus de son
- *  premier Test de Corps à corps (`elanDeCharge`, AA 11 l.92) : SOURCE UNIQUE de la déclaration
+ *  premier Test de Corps à corps (`elanDeCharge`, AA 84 l.89) : SOURCE UNIQUE de la déclaration
  *  d'une Charge, de l'IA comme du joueur, après le placement et avant la frappe. Rend `true` si la cible a répondu
- *  (`subirLaCharge`) ou si le chargeur, sans voir où il court, a dû faire son Test (`courirDansLeNoir`). LDB 15 l.35-37 ; LDB 85 l.83 ; LDB 62 l.319 */
+ *  (`subirLaCharge`) ou si le chargeur, sans voir où il court, a dû faire son Test (`courirDansLeNoir`). LDB 15 l.35-37 ; LDB 85 l.83 ; LDB 62 l.317 */
 export function declarerLaCharge(get: Get, set: SetFn, chargeur: Combatant, cible: Combatant, adv: number): boolean {
   const enGroupe = groupAdvantage(get().catalogue);
   const gain = adv && !enGroupe ? campGain(get, chargeur, adv, 'charge') : null;
@@ -659,7 +659,7 @@ export function declarerLaCharge(get: Get, set: SetFn, chargeur: Combatant, cibl
 }
 
 /** `charge` est Chargé par `chargeur` (LDB 15 l.35) : l'événement `onCharged` part UNE fois — le bus
- *  pour ses effets, `resolveFreeAttacks` pour ses attaques gratuites, AVANT l'attaque du chargeur (LDB 10 l.500), et après
+ *  pour ses effets, `resolveFreeAttacks` pour ses attaques gratuites, AVANT l'attaque du chargeur (LDB 10 l.498), et après
  *  les Tests de ceux qu'il approche (LDB 21 l.27).
  *  Rend `true` si au moins un effet ou une attaque gratuite a été exercé. */
 export function subirLaCharge(get: Get, set: SetFn, charge: Combatant, chargeur: Combatant): boolean {

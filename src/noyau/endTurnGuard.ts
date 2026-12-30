@@ -39,30 +39,30 @@ export const rendreLAction = (battle: BattleState, avant: boolean): BattleState 
   (battle.actionPerdue && !avant ? tenirLaReserve({ ...battle, acted: true }, 'actionPerdue') : { ...battle, acted: avant });
 
 /** `battle`, l'Action du Tour perdue : prise avant pour autre chose, elle rompt encore la Focalisation, sauf quand un coup qui
- *  ne la prend pas la rend (`rendreLAction`). LDB 41 l.76 ; VDM 02 l.139 */
+ *  ne la prend pas la rend (`rendreLAction`). LDB 41 l.76 ; VDM 10 l.139 */
 export const perdreLAction = (battle: BattleState): BattleState =>
   ({ ...(battle.acted ? battle : tenirLaReserve(battle, 'actionPerdue')), acted: true, actionPerdue: true });
 
 /** `battle`, l'Action en cours ne rompant pas la Focalisation de l'actif, tenue `par` un Test de Focalisation ou l'Action
- *  perdue ; ce qu'une Action close a rompu le reste. VDM 02 l.139 ; CRB 070 l.59 */
+ *  perdue ; ce qu'une Action close a rompu le reste. VDM 10 l.139 ; CRB 070 l.59 */
 export const tenirLaReserve = (battle: BattleState, par: 'focalisation' | 'actionPerdue'): BattleState =>
   ({ ...battle, reserveTenue: battle.reserveTenue === 'rompue' || (battle.reserveTenue && par === 'actionPerdue') ? battle.reserveTenue : par });
 
 /** `battle`, l'Action de l'actif close et une de plus libre : prise pour autre chose, elle a rompu sa Focalisation, quoi que
- *  fasse la suivante. ADE II 04 l.238 ; VDM 02 l.139 */
+ *  fasse la suivante. ADE II 21 l.236 ; VDM 10 l.139 */
 export const ouvrirLActionDePlus = (active: Combatant, battle: BattleState, cat: Catalogue): BattleState => ({
   ...battle, acted: false, actionsDePlus: (battle.actionsDePlus ?? 0) + 1,
   reserveTenue: focalisationRompueParLeTour(active, battle.acted, battle.reserveTenue, cat) ? 'rompue' : reserveAEvacuer(active, cat) ? undefined : battle.reserveTenue,
 });
 
-/** L'Action de `active` prise, et non perdue, un passif lui en offre-t-il une de plus à ce Round ? ADE II 04 l.238 ; LDB 41 l.76 ; LDB 50 l.81 */
+/** L'Action de `active` prise, et non perdue, un passif lui en offre-t-il une de plus à ce Round ? ADE II 21 l.236 ; LDB 41 l.76 ; LDB 50 l.81 */
 export function actionDePlusOfferte(active: Combatant, battle: BattleState, cat: Catalogue): boolean {
   const offertes = passiveMods(active, cat).filter(({ op }) => op.op === 'actionSupplementaire' && !op.quoi && !op.immediate && (op.round ?? battle.round) === battle.round).length;
   return battle.acted && !battle.actionPerdue && battle.actionsImmediates?.reprise === undefined && offertes > (battle.actionsDePlus ?? 0) - (battle.actionAchetee ? 1 : 0) && canTakeAction(active, cat);
 }
 
 /** Pourquoi `active` ne peut-il acheter une Action à la réserve d'Avantage (hors de son prix) ; `null`, il le peut : l'Action du Tour
- *  prise, une seule fois par Tour, en mode groupe. AA 11 l.38 */
+ *  prise, une seule fois par Tour, en mode groupe. AA 84 l.37 */
 export function refusDAcheterUneAction(battle: BattleState, active: Combatant, cat: Catalogue): RaisonDuRefus | null {
   if (!groupAdvantage(cat)) return { motif: 'avantageIndividuel' };
   if (battle.actionAchetee) return { motif: 'actionDejaAchetee' };

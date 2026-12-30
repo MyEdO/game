@@ -39,13 +39,13 @@ describe('possessionGrantsFromRefs (#617/#618 SOCLE POSSESSIONS Lot 1)', () => {
     expect(grants[0].location).not.toBe(grants[1].location);
   });
 
-  it('{id} (objet de sac) et {text} (flavor) ignorés — pas des possessions', () => {
-    const refs: TrappingRef[] = [{ id: 'baril' }, { texte: 'Réseau d\'informateurs' }];
+  it('{id} (objet de sac) et mention ignorés — pas des possessions', () => {
+    const refs: TrappingRef[] = [{ id: 'baril' }, { nature: 'personne', label: 'Réseau d\'informateurs' }];
     expect(possessionGrantsFromRefs(refs, 'h', auxDes(makeRNG(1)), 0, CAT)).toHaveLength(0);
   });
 
   it('mix de refs — seules les dotations de possession produisent, dans l\'ordre', () => {
-    const refs: TrappingRef[] = [{ id: 'baril' }, { id: 'chariot-leger', type: 'vehicle' }, { id: 'mule', type: 'creature' }, { texte: 'flavor' }];
+    const refs: TrappingRef[] = [{ id: 'baril' }, { id: 'chariot-leger', type: 'vehicle' }, { id: 'mule', type: 'creature' }, { nature: 'personne', label: 'Serviteur' }];
     const grants = possessionGrantsFromRefs(refs, 'h', auxDes(makeRNG(1)), 0, CAT);
     expect(grants.map((g) => g.nature)).toEqual(['vehicule', 'bete']);
   });

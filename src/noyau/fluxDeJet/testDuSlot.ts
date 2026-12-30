@@ -43,7 +43,7 @@ import { payeurHumain } from '../relanceImposee';
 // personne ne garantissait la cohérence avec le jet réellement posé.
 //
 // `spec.rolled` SEUL ne suffit pas — MESURÉ : la Résilience (LDB 17 l.68) et la décision de l'issue
-// (LDB 10 l.1016-1020) se jouent APRÈS un échec, et les trois verbes de renversement EXIGENT un jet
+// (LDB 10 l.1012-1016) se jouent APRÈS un échec, et les trois verbes de renversement EXIGENT un jet
 // posé (`spec.rolled`, ci-dessous). Un `passive = rolled` fermerait le cas nominal et tuerait le
 // renversement entier. C'est la POSSESSION qui tranche, pas la seule présence du dé.
 export const passive = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, slot: Slot, s: Jeu, get: Get<Jeu>, p: P) =>
@@ -57,7 +57,7 @@ const malusDuSlot = <P extends PendingBase, Slot extends PendingBase>(spec: Roll
 };
 /** Joue `fn`, un jet du slot, sous ce que son porteur a pris avant le jet, posé sur ses seuls jets : l'Avantage acheté
  *  (`avantageAchete`), la levée des malus (`sansMalus`), le bonus joué (`modificateurJoue`), l'Effort supplémentaire (`effort`), le dé imposé (`deImpose`).
- *  CRB 025 l.9-10 ; CRB 024 l.52-54 ; CRB 021 l.652 ; PDTC 27 l.363 ; AA 11 l.36 ; DPG 34 l.219, l.437 */
+ *  CRB 025 l.9-10 ; CRB 024 l.52-54 ; CRB 021 l.652 ; PDTC 27 l.363 ; AA 84 l.35 ; DPG 34 l.219, l.437 */
 export const sousLesPrises = <P extends PendingBase, Slot extends PendingBase, T>(spec: RollFlowSpec<P, Slot>, s: JeuLu, slot: Slot, p: P, get: Get, fn: () => T): T => {
   const { deImpose } = slot;
   const porteur = slot.avantageAchete || slot.sansMalus || slot.modificateurJoue || slot.effort || deImpose !== undefined ? spec.actor(s, slot, p) : undefined;
@@ -70,14 +70,14 @@ export const sousLesPrises = <P extends PendingBase, Slot extends PendingBase, T
   const effort = (): T => (slot.effort ? avecLaSourceDuPorteur(porteur.id, sourceDeLEffort(slot.effort, cat), modificateur) : modificateur());
   return slot.avantageAchete ? avecLaSourceDuPorteur(porteur.id, sourceDeLAvantageAchete(cat), effort) : effort();
 };
-/** Paie l'Effort supplémentaire du slot au premier jet de son porteur (`payerLEffort`). AA 11 l.36 */
+/** Paie l'Effort supplémentaire du slot au premier jet de son porteur (`payerLEffort`). AA 84 l.35 */
 export const payerLEffortDuSlot = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, s: JeuLu, slot: Slot, p: P, get: Get, set: Set): void => {
   const porteur = slot.effort && !spec.rolled(slot, s) ? spec.actor(s, slot, p) : undefined;
   const payeur = porteur && porteurParId(s, porteur.id);
   if (payeur) payerLEffort(get, set, payeur, slot.effort!);
 };
 /** Joue `fn`, un jet du slot de `actor`, et rend son patch : le jet qu'il remplace rend le DR du Chef de guerre en vue qu'il
- *  avait pris, le neuf le prend à son tour s'il réussit (`chefDeGuerrePris`). LDB 10 l.1085 */
+ *  avait pris, le neuf le prend à son tour s'il réussit (`chefDeGuerrePris`). LDB 10 l.1081 */
 export const auChefDeGuerre = <Slot extends PendingBase>(get: Get, slot: Slot, actor: Combatant | undefined, fn: () => Partial<Slot> | null): Partial<Slot> | null => {
   const porteur = actor && porteurParId(get(), actor.id);
   if (!porteur) return fn();
@@ -166,7 +166,7 @@ export const verdictImpose = <P extends PendingBase, Slot extends PendingBase>(s
 /** Le jet du slot est imposé par le flux (`jetImpose`), ou son verdict (`verdictImpose`). */
 export const impose = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, slot: Slot, s: Jeu): boolean => verdictImpose(spec, slot, s) || !!spec.jetImpose?.(slot);
 /** Le slot est-il le jet d'un porteur qu'aucun siège humain ne tient, montré au lanceur du Sort qui peut le faire relancer ? Ses
- *  propres dépenses restent fermées. LDB 48 l.197 */
+ *  propres dépenses restent fermées. LDB 48 l.195 */
 export const jetDUnTiers = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, s: JeuLu, slot: Slot, p: P): boolean => {
   const id = spec.actor(s, slot, p)?.id;
   return id !== undefined && !tenuParUnHumain(s, id) && (!!slot.relanceImposee || !!payeurHumain(s, id));

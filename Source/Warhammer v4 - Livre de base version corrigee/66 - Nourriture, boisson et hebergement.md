@@ -8,7 +8,7 @@ Les chambres et les repas de piètre qualité coûtent la moitié des prix list�
 |----------------------------------|------|-----|---------------|
 | Bière, pinte                     | 3sc  | 0   | Commune       |
 | Bière, tonnelet                  | 3/–  | 2   | Commune       |
-| Bière de Bugman XXXXXX,<br>pinte | 9sc  | 0   | Exotique      |
+| Bière de Bugman XXXXXX, pinte    | 9sc  | 0   | Exotique      |
 | Chambre, commune/nuit            | 10sc | –   | Commune       |
 | Chambre, privée/nuit             | 10/– | –   | Commune       |
 | Écurie/nuit                      | 10sc | –   | Commune       |

@@ -211,7 +211,7 @@ export function liberer(get: Get, set: SetFn, detenu: Detenu): EntreeDuJournal[]
 }
 
 /** Rend le retenu à sa compagnie : au groupe engagé quand il en vient et qu'il y a place, sinon à la réserve de sa
- *  compagnie, sans logement ni place à l'interlude ouvert. DSLF 095 l.15 ; VDM 09 l.389 */
+ *  compagnie, sans logement ni place à l'interlude ouvert. DSLF 095 l.15 ; VDM 57 l.153 */
 export function rendreAuxSiens(get: Get, set: SetFn, { heros, compagnie, homme }: Pick<Detenu, 'heros' | 'compagnie' | 'homme'>): void {
   const s = get();
   const sans = sansSaPlace(s, heros.id);

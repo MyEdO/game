@@ -3,7 +3,7 @@
  * `src/engine/spellRange.ts`) : la Zone d'Effet déclare EN DONNÉE, par une `Condition` du
  * vocabulaire existant (`src/data/schemas/grammaire/mecanique/`), quels candidats elle retient.
  *  - champ absent = LDB 47 l.28 ;
- *  - champ présent = réserve du texte du Sort (VDM 11 l.418).
+ *  - champ présent = réserve du texte du Sort (VDM 69 l.180).
  * Cumul avec `excludesCaster` : les deux filtres s'appliquent.
  */
 import { elanFixe } from '../engine/elan.testkit';
@@ -120,7 +120,7 @@ describe("castCommitZone — `affects` : qui la Zone d'Effet retient", () => {
     expect(boosted('caster')).toBe(false);
   });
 
-  // `any(soi, allie)` retient le LANCEUR. VDM 11 l.351
+  // `any(soi, allie)` retient le LANCEUR. VDM 69 l.113
   it('affects any(soi, allie) : lanceur ET allié boostés, ennemi non', () => {
     const c = caster(5, 5, SOI_ET_ALLIES.id);
     setupBattle(c, [mk('ALLIE', 'groupe', 6, 5), mk('ENNEMI', 'ennemis', 4, 5), distantFoe()], SOI_ET_ALLIES.id);

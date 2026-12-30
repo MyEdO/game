@@ -1,6 +1,6 @@
 /**
  * Le pas, le flanc d'une diagonale et la projection d'un corps lisent le relief et toutes les couches de leur colonne.
- * LDB 15 l.12, l.80 ; LDB 47 l.479 ; #7682, #5841, #5842
+ * LDB 15 l.12, l.80 ; LDB 47 l.477 ; #7682, #5841, #5842
  */
 import { describe, expect, it } from 'vitest';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
@@ -97,7 +97,7 @@ describe('la projection d’un corps par-dessus un bord', () => {
     ['un vide sans fond', relief(['00.']), { x: 1, y: 0 }, null],
     ['un mur d’un étage planté plus bas que lui, que sa masse dépasse', relief(['22#']), { x: 1, y: 0 }, 'obstacle'],
     ['un mur au fond du vide', relief(['00#'], ['44.']), { x: 1, y: 0, z: 1 }, null],
-  ])('%s l’arrête en place (LDB 47 l.479)', (_nom, s, p, heurte) => {
+  ])('%s l’arrête en place (LDB 47 l.477)', (_nom, s, p, heurte) => {
     expect(pushAway(s, EST, p, 2, libre)).toMatchObject({ dest: p, pushed: 0, heurte, chemin: [] });
     expect(pushAway(s, EST, p, 2, libre).chute).toBeUndefined();
   });
