@@ -235,6 +235,7 @@ import {
   type EndroitDeLaCarte,
   interlocuteursEnScene,
   estATousLesSieges,
+  humanizeRefus,
 } from '../noyau/index';
 import { NOM_DE_VERBE } from './verbes.generated';
 
@@ -1432,12 +1433,22 @@ export function solDuTourEnVue(etat: EtatPourLaProjection, monTour = laCarteAtte
  *  scène, sa largeur, et l'angle de son mur au plan (radians). */
 export interface PorteDuTour { libelle: string; geste: GesteDuNoyau; x: number; y: number; largeurM: number; angle: number }
 
+/** Les gestes d'arête du mobile du tour que la carte offre au clic : aucun quand elle n'attend pas l'actif (`laCarteAttend`). */
+const gestesDAreteOfferts = (etat: EtatPourLaProjection) => (laCarteAttend(etat) ? gestesDuMobileDuTour(etat) : []);
+
 export const portesDuTour = (etat: EtatPourLaProjection): PorteDuTour[] =>
-  gestesDuMobileDuTour(etat).flatMap(({ libelle, gestes: [geste], porte }) => {
+  gestesDAreteOfferts(etat).flatMap(({ libelle, gestes: [geste], porte }) => {
     if (!porte) return [];
     const { x, z, nx, nz, largeur: largeurM } = porte;
     return [{ libelle, geste, ...reperesDuReleve(etat.scene!).enScene({ x, y: z }), largeurM, angle: Math.atan2(-nx, nz) }];
   });
+
+/** Un geste que le mobile du tour joue sur une arête de la grille (`gestesDuMobileDuTour`), les deux cases qu'elle sépare, la sienne
+ *  puis celle d'en face, et la raison qui le refuse. */
+export interface GesteDArete { libelle: string; geste: GesteDuNoyau; de: Pt; vers: Pt; refus: string | null }
+
+export const gestesDAreteDuTour = (etat: EtatPourLaProjection): GesteDArete[] =>
+  gestesDAreteOfferts(etat).flatMap(({ libelle, gestes: [geste], refus, arete }) => (arete ? [{ libelle, geste, ...arete, refus: humanizeRefus(refus ?? null, catalogueDu(etat)) }] : []));
 
 /** Le déploiement que le joueur mène encore : ceux qu'il place, celui qu'il tient, et les cases de son bord où un clic le pose. */
 export interface DeploiementEnVue { siens: readonly string[]; tenu: string; cases: ReadonlyMap<string, GesteDuNoyau> }
