@@ -39,6 +39,7 @@ import { charKeySchema, sizeCategorySchema } from '../valeurs/profil';
 import { dureeEnJoursSchema, motCleDAttaqueSchema } from '../valeurs/durees';
 import {
   formulaSchema,
+  formuleNommee,
   formuleLieeOuRelueSchema,
   formuleLieeSchema,
   formuleSansActeurSchema,
@@ -50,6 +51,7 @@ import { axeDuCielSchema, meteoImposeeSchema } from '../valeurs/meteo';
 import { proseNommee } from '../prose';
 import { graviteSchema, issueDuDelitSchema } from '../justice';
 import { issueDeDefautSchema } from '../fabrication';
+import { facteurDeLaJaugeSchema, refuserLeFacteurInconnu } from '../jauge';
 import { departDuContactSchema } from '../contacts';
 import { relationSchema } from '../faction';
 import { champsDeCible, cibleUnique, CIBLE_UNIQUE, META_DE_CIBLE } from '../cibleDesignee';
@@ -1181,6 +1183,14 @@ export const DECLARATIONS_D_OPS = {
    *  réglage du tour de campagne (`ReglageDuTour.levees`), sous leur plafond ; cachées, à l'entour du lieu du héros visé.
    *  Rien sans levée de cette faction. DSLF 104 l.69 ; MyEdO/game#7467 */
   leverDesCompagnies: nommerChamps(z.strictObject({ op: z.literal('leverDesCompagnies'), faction: ref('faction'), count: z.number().int().min(1), countParDR: perSLSchema.optional() }), { op: { label: "opération" }, faction: { label: "faction" }, count: { label: "nombre" }, countParDR: { label: "nombre par DR" } }),
+  /** `jaugeDeCampagne` — op du MONDE : la jauge de porteur `campagne` que tient la compagnie du porteur du Flow
+   *  (`noyau/jaugesDeCampagne.ts`) varie de `delta`, atteint `score`, ou compte son `facteur`. EER 007 l.226-240 ; MyEdO/game#7486 */
+  jaugeDeCampagne: nommerChamps(z.strictObject({ op: z.literal('jaugeDeCampagne'), jauge: ref('jauge', undefined, 'campagne'), delta: formuleNommee.optional(), score: z.number().int().optional(), facteur: facteurDeLaJaugeSchema.optional() })
+    .refine((o) => [o.delta, o.score, o.facteur].filter((x) => x !== undefined).length === 1, { message: 'jaugeDeCampagne : « delta », « score » ou « facteur », exactement un des trois.' })
+    .check(raffinementDeCatalogue((lire) => {
+      const cat = lire.catalogueLu('jauge');
+      return (o, ctx) => { if (o.facteur) refuserLeFacteurInconnu(o.jauge.id, o.facteur.id, cat(), ctx, ['facteur', 'id']); };
+    })), { op: { label: "opération" }, jauge: { label: "jauge" }, delta: { label: "variation" }, score: { label: "score atteint" }, facteur: { label: "facteur", texte: { regime: "technique" } } }),
   /** Ops du MONDE des CONTACTS (`OPS_DES_CONTACTS`, `engine/famillesDOps.ts`), jouées sur chaque héros visé
    *  (`noyau/contacts.ts`). `etablirUnContact` — il établit un Contact de chaque sorte de `sortes` là où il se trouve, ses
    *  qualités tirées, ou resserre d'un cran la relation de celui qu'il y a ; la composition d'une Activité n'en garde

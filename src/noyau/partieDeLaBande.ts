@@ -57,6 +57,7 @@ import { caseDeZoneEnVue, caseEnVue, combattantEnVue, nomDejaVu, pourLeLecteur, 
 import { campDuGroupe, lumieresDe } from './visionState';
 import { lieuxTenus } from './camps';
 import { compagniesDe, partieDeLaRencontre, rencontreAuxDesDuMonde } from './tourDeCampagne/rencontre';
+import { direLesRevelations } from './tourDeCampagne/journal';
 import { refusSansTour } from './tourDeCampagne/ordres';
 import { bandesVuesNotees, regardDe } from './vueDesBandes';
 import { lieuDeLaScene, placeById, placeServiceMerchantId } from './worldMap';
@@ -504,7 +505,7 @@ function lieuRendu(s: Monde, chez: EtatDeJeu, lieu: IdDeLieu): PatchDeFlux {
 /** Rend au monde de `get` la partie `save` d'une bande partie ce tour (`envoyerLaBande`), relue comme toute sauvegarde
  *  (`lireSave`) : ses compagnies et leur ordre, ce qu'elles portent (`avecLaBande`) et l'état de leur lieu et de ceux qu'elles tiennent (`lieuRendu`). Rend
  *  le refus, sans rien écrire ; `null` : la bande est au monde. */
-export function rendreLaBande(get: Get<Monde>, set: Set, save: SaveGame): RaisonDuRefus | null {
+export function rendreLaBande(get: Get, set: Set, save: SaveGame): RaisonDuRefus | null {
   const s = get();
   const sansTour = refusSansTour(s);
   if (sansTour) return sansTour;
@@ -524,5 +525,6 @@ export function rendreLaBande(get: Get<Monde>, set: Set, save: SaveGame): Raison
     ...(lieu === undefined ? {} : [lieu, ...lieuxTenus(s, compagnieParId(s, chez.compagnieDuGroupe)!).map((p) => p.id).filter((l) => l !== lieu)].reduce<PatchDeFlux>((rendu, l) => ({ ...rendu, ...lieuRendu({ ...s, ...rendu }, chez, l) }), {})),
     tourDeCampagne: { ...s.tourDeCampagne!, ordres: { ...sansSiens(s.tourDeCampagne!.ordres, false), ...sansSiens(chez.tourDeCampagne!.ordres, true) } },
   });
+  direLesRevelations(get, chez.faitsDuTour.map(({ fait }) => fait));
   return null;
 }

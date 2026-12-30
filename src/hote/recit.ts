@@ -4,6 +4,7 @@
  * elle (`recitDeLIssue`, `combat.ts`).
  * Les gestes du récit sont ceux que la fenêtre offre (`fenetreADessiner`, `elementsDesGestes`), jamais une liste à part.
  */
+import { texteDeLObjectif } from './chapitre';
 import {
   catalogueDu, cleDuGeste, findCritEntrySuffered, fenetreDuJeu, formatMoney, herosPlaces, iconeDeLObjet, itemsEncumbrance, libelleDeSequelle, lignesPareilles,
   maxEncumbrance, nomEnVue, objetsDeLaLigne, termeDUneBande, totalEncumbrance, traumaFicheById, VERBE_DE_CHOIX, VERBE_DE_SORTIE, VERBE_DE_VALIDATION, type Catalogue, type GesteDuJeu, type Jeu,
@@ -273,7 +274,7 @@ export function finDeCampagneEnScene(etat: Jeu): RecitEnScene | null {
   if (r) {
     const clore = (fenetreADessiner(etat)?.gestes ?? []).filter((g) => g.ouvert && g.cle === cleDuGeste({ verbe: VERBE_DE_VALIDATION, fenetre: 'finDeChapitre' }));
     return {
-      ...page, titre: r.titre, suite: [...(r.sousTitre ? [r.sousTitre] : []), ...(page.victoire ? r.objectifs : [])],
+      ...page, titre: r.titre, suite: [...(r.sousTitre ? [r.sousTitre] : []), ...(page.victoire ? r.objectifs.map(texteDeLObjectif) : [])],
       pertes: r.tombes.map((h) => ({ id: h.id, nom: h.label, mort: true, maux: [t('ecran.recit.tombe')] })),
       geste: elementsDesGestes(clore).filter((e): e is Bouton => e.type === 'bouton'),
     };

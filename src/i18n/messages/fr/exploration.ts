@@ -57,6 +57,8 @@ export const exploration = {
   'carnet.comme': 'Prise comme',
   'carnet.declarer': 'C’est arrivé',
   'carnet.porteur': 'Porteur',
+  'carnet.secret': 'Secret',
+  'carnet.secret.deVousSeul': 'connu de vous seul',
   'carnet.franchie': 'Franchie',
   'exploration.saut': 'Sauter vers ({x},{y})',
   'exploration.sortie': 'Sortie vers {scene}',

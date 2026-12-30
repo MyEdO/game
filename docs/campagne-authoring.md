@@ -43,6 +43,12 @@ Câblé par des **Effects** (`src/data/schemas/defs-scenes/effets.ts`), jamais e
   un facteur RÉEL de cette jauge (`src/data/jauges.json`), jamais un delta brut anonyme ; celui du Moral
   (`moral-d-equipage`, jauge à `cadence`) se note et se tire au recalcul de la semaine. Une jauge dont le `porteur` est `personnage` se
   déplace par la même op sur un héros (`on: 'heros'`).
+- Une jauge dont le `porteur` est `campagne` (#7486) est un score de la compagnie : son départ est sa `base`, ses paliers nommés
+  portent les passifs de ses membres. `{ op: 'jaugeDeCampagne', jauge: { id }, delta | score | facteur }`, sur `on: 'heros'`, la
+  déplace pour la compagnie du héros qui porte le Flow ; la Condition `{ kind: 'jaugeDeCampagne', jauge: { id }, paliers: [id] }`
+  se lit partout où une Condition se lit. Un passif `testMod` à `groupes`, ou sous `interlocuteur`, dépend de la personne en face. Le carnet
+  montre, sous « Compagnie », la jauge déplacée dont le palier porte des effets. Deux scores se comparent par une seule jauge, les
+  points d’un camp en plus, ceux de l’autre en moins : `siege-de-diesdorf`.
 - `saboteurDR` (dans `[-5,0]`) — malus discret aux Tests d'équipage de COMBAT ; s'authore SUR le
   `setVessel`. Effet de combat SEULEMENT : le pipeline de voyage ne lit aucun `GameOp`.
 - `crew` — roster SALARIÉ (`{ role, count }`, barème `wage`). `role` ∈ ids RÉELS de
@@ -485,8 +491,15 @@ groupe, ou un Flow sans porteur, pose pour la partie. La vue de la partie est `o
   vrai à chaque relecture depuis au moins ces jours avant le solde ; une relecture fausse, ou re-poser l’objectif,
   remet la tenue à zéro (`Objective.tenue`). Une compagnie de l’IA dont l’objectif a pour `when` une `position` y
   marche et y reste (but `defendre`).
-- `clearObjective { id? }` — solde l’objectif `id` du porteur du Flow (`porteurDuFlow`, la partie pour le groupe), ou
-  tous les siens si `id` absent ; ceux d’un autre porteur restent.
+- `clearObjective { id? }` — solde l’objectif `id` du porteur du Flow (`porteurDuFlow`, la partie pour le groupe) et celui du
+  héros qui le porte, ou tous ceux du premier si `id` absent ; ceux d’un autre porteur restent.
+- `setObjective { …, secret: true }` — un objectif secret (#5278). Posé par le Flow d’un héros, il lui appartient, et le seul
+  siège qui le tient le voit : au carnet, à la scène, au récap, dans l’instantané de la coop (`objectifsEnVue`, `vueDuSiege`,
+  `src/noyau/objectifsSecrets.ts`). Sans héros, il est à la partie, et seules les autres bandes l’ignorent. Sa pose, son solde et sa paie
+  ne le nomment pas au journal. Pour que chaque joueur tire ou choisisse le sien : un nœud `choix` à `chacunParmi`, dont
+  chaque option pose l’objectif ; les options offertes se voient de tous, ce que chacun prend non.
+- `revelerLesObjectifs { id? }` — lève le secret, de la pile comme des soldés, et le dit à tous : l’objectif `id`, ou tous. Il se
+  place où l’auteur veut, sous une Condition au besoin. Le récap d’une bande révèle d’abord les siens, et ceux de tous quand il ferme la partie.
 - `engendrer { generateur, entityId?, lieu?, des?, relance? }` — tire une à une, à la porte des jets, les étapes d’un générateur composé
   (`generateurs.json`, `noyau/engendrer.ts`, MyEdO/game#7489) ; la suite du Flow attend la dernière. Sortie « affaire » :
   un objectif d’`id` celui du générateur, `titre` son libellé, récit chaque étape et sa rangée, dés gardés
@@ -807,7 +820,8 @@ sa scène d'entrée ; à `clotures` vide, elle ne se ferme jamais.
   vivants, date) ; l'Effet `clearObjective` DÉPLACE désormais l'objectif soldé dans `objectifsSoldes`
   au lieu de le perdre. Le récap en dérive PX du chapitre, chronique, tombés en chemin et
   lieux révélés, puis sa validation (`fenetreValider('finDeChapitre')`) termine la séance (`terminerLaSeance`),
-  sans fenêtre. Aucun journal parallèle n'est écrit.
+  sans fenêtre. Aucun journal parallèle n'est écrit. Les objectifs soldés d'un héros du groupe y sont, à son nom : les secrets de la
+  bande se révèlent juste avant, ceux de tous quand sa fin ferme la partie.
 - **`recits`** (`recitDeRangeeSchema`, `src/data/schemas/defs-scenes/narratif.ts`) : `rangee` (id d'une rangée de table),
   `prose`, `source?` ; quand le dé y tombe, la fenêtre dit ce récit à la place de la prose de la table, dont les effets
   restent les siens. Une rencontre de voyage dont le livre n'est qu'en VO y reçoit sa narration maison.

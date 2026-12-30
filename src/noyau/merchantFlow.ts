@@ -57,8 +57,8 @@ import type { SceneEntity } from './monde/scene';
 import { modificateursSociauxPsy, peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { sourceCombattant } from '../engine/psychology';
-import { accueilDuGroupe, haisDuPnj, refusDInteragir } from './accueil';
-import { ficheDuPnjDeScene } from './monde/sceneNpc';
+import { accueilDuGroupe, refusDInteragir, sansLesHais } from './accueil';
+import { ficheDuPnjDeScene, vendeurAuPreset } from './monde/sceneNpc';
 import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
 import { appraiseEstimate } from '../engine/appraisal';
 import { hasTalent } from '../engine/magic';
@@ -990,12 +990,6 @@ export const refusDuMarchand = (s: Parameters<typeof refusDInteragir>[0], entity
 
 /** La fiche du marchand de l'échoppe `m`, s'il est un personnage de la scène. */
 const ficheDuMarchand = (s: Jeu, m: MerchantState): Combatant | undefined => ficheDuPnjDeScene(s, m.entityId, accueilDuGroupe(s));
-
-/** Ceux de `heros` avec qui le marchand `pnj` ne refuse pas d'interagir (`haisDuPnj`). LDB 21 l.39 */
-function sansLesHais(s: Jeu, pnj: Combatant | undefined, heros: readonly Combatant[]): Combatant[] {
-  const hais = new Set((pnj ? haisDuPnj(s, pnj) : []).map((h) => h.heros.id));
-  return heros.filter((h) => !hais.has(h.id));
-}
 
 export function ouvrirLeMarchand(get: Get, set: Set, entityId: string): void {
   const ent = marchandDeLaScene(get(), entityId);
@@ -1960,14 +1954,14 @@ function difficulteDuMarchandage(s: EtatDeLEtal, mode: ModeDeMarche | undefined)
 }
 
 /** Le jet de l'opposant, puis l'étape de Marchandage (`etapeDeMarchandage`) des négociateurs, soutenus par le groupe, porte
- *  UNIQUE des deux contreparties (marchand, billet). La fiche du marchand lui vaut ses Psychologies envers celui qui marchande
+ *  UNIQUE des deux contreparties (marchand, billet). La fiche du marchand ou du vendeur lui vaut ses Psychologies envers celui qui marchande
  *  (`OpposedFreeze.selonLeJeteur`). LDB 59 l.43 ; LDB 12 l.187-200 ; EDO 01 l.142 ; LDB 21 l.19, l.39 */
 function genererLeMarchandage(s: EtatDeLEtal, { contrepartie, opposant, negociateurs }: ContextesDeLot['marchandage'], tirer: TirerAuLot): RenduDuLot {
   const cat = s.catalogue;
   const { titre, ...c } = contrepartie;
   const membresDe = (etat: Jeu) => negociateurs.map((id) => garanti(porteurParId(etat, id), id, 'négociateur'));
   const membres = membresDe(s);
-  const pnj = c.kind === 'marchand' && s.merchant ? ficheDuMarchand(s, s.merchant) : undefined;
+  const pnj = c.kind === 'billet' ? (c.vendeur === undefined ? undefined : vendeurAuPreset(s, c.vendeur)) : s.merchant ? ficheDuMarchand(s, s.merchant) : undefined;
   const marchandeur = pnj && marchandeurDuGroupe(membres, cat);
   const envers = (de: Combatant, h: Combatant) => modificateursSociauxPsy(de, sourceCombattant(h), cat);
   const jet = jetDeLOpposant(opposant, tirer, cat, pnj && marchandeur && envers(pnj, marchandeur));
@@ -1978,9 +1972,13 @@ function genererLeMarchandage(s: EtatDeLEtal, { contrepartie, opposant, negociat
   };
   return { poser: (get, set) => {
     const la = get();
-    ouvrirLEtape(get, set, etapeDeMarchandage(la, membresDe(la), MERCHANT_BARGAIN_KIND, titre, combatStakeRef(MERCHANT_BARGAIN_KIND, undefined, la.catalogue), meta, {}, la.catalogue, sansLesHais(la, pnj, la.party), difficulteDuMarchandage(la, c.kind === 'marchand' ? c.mode : undefined)), titre);
+    ouvrirLEtape(get, set, etapeDeMarchandage(la, membresDe(la), MERCHANT_BARGAIN_KIND, titre, combatStakeRef(MERCHANT_BARGAIN_KIND, undefined, la.catalogue), meta, {}, la.catalogue, sansLesHais(la, pnj, la.party), difficulteDuMarchandage(la, c.kind === 'marchand' ? c.mode : undefined), pnj), titre);
   } };
 }
+
+/** Le refus d'un Marchandage qu'aucun des `membres` ne peut tenter ; `null` sinon. LDB 59 l.43 */
+export const refusSansNegociateur = (membres: readonly Combatant[], cat: Catalogue): RaisonDuRefus | null =>
+  (membres.some((h) => peutTenter(h, { skill: { id: 'marchandage' }, characteristic: 'sociabilite' }, cat)) ? null : { motif: 'sansNegociateur' });
 
 /**
  * Raison du refus de Marchandage pour le `mode` demandé, ou `null` si le Test peut être lancé.
@@ -1991,7 +1989,7 @@ export function refusDeMarchandage(s: Jeu, m: MerchantState, mode: ModeDeMarche,
   if (m.soured) return { motif: 'marchandMefiant' };
   if (m.bargainLocked) return { motif: 'marchandageVerrouille' };
   if (mode === 'achat' ? m.bargainBuy : m.bargainSell) return { motif: 'dejaMarchande' };
-  return sansLesHais(s, ficheDuMarchand(s, m), porteursDeLaVisite(s, m)).some((h) => peutTenter(h, { skill: { id: 'marchandage' }, characteristic: 'sociabilite' }, cat)) ? null : { motif: 'sansNegociateur' };
+  return refusSansNegociateur(sansLesHais(s, ficheDuMarchand(s, m), porteursDeLaVisite(s, m)), cat);
 }
 
 function marchanderLePrix(get: Get, set: Set, mode: ModeDeMarche): void {

@@ -123,6 +123,7 @@ import {
 } from './croissances';
 import { faveursDe } from './favor';
 import { intrigueRepond } from './intrigues';
+import { etatDeLaJauge, jaugeDuCatalogue, palierDeLaJauge } from './jauges';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieuEcrite } from '../data/schemas/grammaire/lieu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { competenceCouverte } from '../data/schemas/catalogue/ids';
@@ -702,6 +703,11 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
       return !!lieu && ravitaillementDuLieu(lieu, ctx.monde!) >= cond.min;
     }
+    case 'jaugeDeCampagne': {
+      const jauge = jaugeDuCatalogue(cond.jauge.id, cat);
+      const palier = ctx.monde && palierDeLaJauge(jauge, etatDeLaJauge(ctx.monde.jauges, jauge).score);
+      return !!palier && cond.paliers.includes(palier.id);
+    }
     case 'contenanceAFlot': return (ctx.monde?.contenanceAFlot ?? 0) >= cond.min;
     case 'interlude': return ctx.monde?.enInterlude === true && (cond.rangee === undefined || ctx.monde.rangeesTirees.includes(cond.rangee));
     case 'mecene': {
@@ -784,7 +790,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (lhs == null || rhs == null) return false; // acteur absent → false
       return applyCompareOp(lhs, cond.op, rhs);
     }
-    case 'interlocuteur': return cond.cibleDuSort !== undefined ? cond.cibleDuSort === ctx.interlocuteur?.id : (cond.groupes ?? []).some((g) => groupMatch(g, ctx.interlocuteur?.groups ?? [], cat));
+    case 'interlocuteur': return cond.cibleDuSort !== undefined ? cond.cibleDuSort === ctx.interlocuteur?.id : !!ctx.interlocuteur && (cond.groupes ?? []).some((g) => groupMatch(g, ctx.interlocuteur!.groups, cat));
     case 'ecartAvecLInterlocuteur': {
       const testeur = ctx.target?.statut;
       const autre = ctx.interlocuteur?.statut;

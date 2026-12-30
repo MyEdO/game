@@ -90,6 +90,12 @@ export const haisDuPnj = (s: Pick<Jeu, 'party'> & Partial<CatalogueDeLaPartie>, 
     return psychologie === undefined ? [] : [{ heros, psychologie }];
   });
 
+/** Ceux de `heros` avec qui le personnage `pnj` ne refuse pas d'interagir (`haisDuPnj`). LDB 21 l.39 */
+export function sansLesHais(s: Parameters<typeof haisDuPnj>[0], pnj: Combatant | undefined, heros: readonly Combatant[]): Combatant[] {
+  const hais = new Set((pnj ? haisDuPnj(s, pnj) : []).map((h) => h.heros.id));
+  return heros.filter((h) => !hais.has(h.id));
+}
+
 /** Pourquoi le personnage `entityId` ne parle ni ne commerce : il refuse d'interagir avec chaque héros présent
  *  (`haisDuPnj`) ; `null` : un héros au moins peut l'aborder. PUR. LDB 21 l.39 */
 export function refusDInteragir(s: EtatDesRapports & { scene: Jeu['scene'] }, entityId: string): RaisonDuRefus | null {

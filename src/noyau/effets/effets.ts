@@ -187,6 +187,8 @@ import {
   porteurDeLaSorte,
   quitterLesEtapes,
   poserLesEtapes,
+  revelerLesObjectifs,
+  titrePublic,
   placeAAccorder,
   herosVivantDuPorteur,
   designeLePorteur,
@@ -673,14 +675,14 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const hasSched = e.afterMinutes != null || e.afterDays != null || e.atDate != null || e.atHour != null || e.atMinute != null;
       const { gameTime, catalogue } = env.get();
       const deadline = hasSched ? scheduleAt(gameTime, e, catalogue) : undefined;
-      const porteur = porteurDuFlow(env.get(), env.porteurId);
+      const porteur = e.secret && env.porteurId !== undefined ? { heros: env.porteurId } : porteurDuFlow(env.get(), env.porteurId);
       const montantAuSolde = montantAuSoldeDeLObjectif(env.get(), e, env.porteurId);
       const paie = {
         ...(poseur ? { poseur } : {}),
         ...(montantAuSolde === undefined ? {} : { montantAuSolde }),
       };
       const tenue = e.pendantJours === undefined ? {} : { tenue: { minutes: e.pendantJours * MINUTES_PER_DAY } };
-      poserLObjectif(env.get, env.set, { id: e.id, titre: e.titre, texte, deadline, ...(e.when ? { when: e.when } : {}), ...(porteur ? { porteur } : {}), ...paie, ...(e.auSolde ? { auSolde: e.auSolde } : {}), ...tenue, ...(e.intrigue ? { intrigue: ouvrirLIntrigue(e.intrigue) } : {}), ...(e.mandat ? { mandat: e.mandat } : {}), ...(e.vers ? { vers: e.vers } : {}), ...(e.enRetrait ? { enRetrait: true } : {}) });
+      poserLObjectif(env.get, env.set, { id: e.id, titre: e.titre, texte, deadline, ...(e.when ? { when: e.when } : {}), ...(porteur ? { porteur } : {}), ...paie, ...(e.auSolde ? { auSolde: e.auSolde } : {}), ...tenue, ...(e.intrigue ? { intrigue: ouvrirLIntrigue(e.intrigue) } : {}), ...(e.mandat ? { mandat: e.mandat } : {}), ...(e.secret ? { secret: true } : {}), ...(e.vers ? { vers: e.vers } : {}), ...(e.enRetrait ? { enRetrait: true } : {}) });
     },
   },
   poserAmbition: {
@@ -707,10 +709,16 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'clearObjective' }),
     refusDOuverture: sansRefus,
     apply: (e, env) => {
-      // Les objectifs du porteur du Flow (`porteurDuFlow`), comme `setObjective`. MyEdO/game#7105
-      const porteur = porteurDuFlow(env.get(), env.porteurId);
-      solderLesObjectifs(env.get, env.set, env.get().objectives.filter((o) => memeCleDObjectif(o, { id: e.id ?? o.id, porteur })));
+      // Les objectifs du porteur du Flow (`porteurDuFlow`), comme `setObjective`, et, nommé, celui de son héros. MyEdO/game#7105 ; MyEdO/game#5278
+      const porteurs = [porteurDuFlow(env.get(), env.porteurId), ...(e.id !== undefined && env.porteurId !== undefined ? [{ heros: env.porteurId }] : [])];
+      solderLesObjectifs(env.get, env.set, env.get().objectives.filter((o) => porteurs.some((porteur) => memeCleDObjectif(o, { id: e.id ?? o.id, porteur }))));
     },
+  },
+  revelerLesObjectifs: {
+    group: 'Narration', label: libelleEffet('revelerLesObjectifs'), icon: 'interface/oeil',
+    make: () => ({ type: 'revelerLesObjectifs' }),
+    refusDOuverture: sansRefus,
+    apply: (e, env) => revelerLesObjectifs(env.get, env.set, (o) => e.id === undefined || o.id === e.id),
   },
   setLight: {
     group: 'Narration', label: libelleEffet('setLight'), icon: 'scene/lumiere',
@@ -1663,7 +1671,7 @@ function accomplirLaPlusAncienne(get: Get, set: SetFn, sortes: readonly string[]
  *  premier membre vivant de la compagnie porteuse, qui le partage (`partagerLeGain`) ; sans
  *  poseur, crédité sans débit. Consigne chaque étape d'Ambition atteinte (`franchirLesEtapes`), et l'Ambition que son porteur vivant perd (`consignerLeSolde`). Puis joue l'`auSolde` de chaque atteint au contexte de son porteur : son héros, sinon le
  *  premier de la cotisation de sa compagnie, le groupe pour la partie. Chaque solde se dit au journal : sous un tour de campagne ouvert, en fait du tour
- *  (`objectif-rempli`, `objectif-echoue`) ; sinon, en piste. Sans objectif soldé, l'état ne change pas.
+ *  (`objectif-rempli`, `objectif-echoue`) ; sinon, en piste ; celui d'un secret se tait, et ce qu'il paie ou joue ne le nomme pas (`Objective.secret`, MyEdO/game#5278). Sans objectif soldé, l'état ne change pas.
  *  CRB 101 l.5 (maison) ; MyEdO/game#7017 */
 export function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Objective[], echoue?: true): void {
   if (!soldes.length) return;
@@ -1682,10 +1690,11 @@ export function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Object
     if (beneficiaire && paye > 0) {
       const debits = o.poseur === undefined ? {} : payerUnHerosDeLaCompagnie(get, set, o.poseur, beneficiaire.id, fromBrass(paye), 'gages') ?? {};
       if (o.poseur === undefined) creditBourse(get, set, beneficiaire.id, fromBrass(paye));
-      const source = { libelle: dataLabel(o.titre ?? o.texte) };
+      const source = { libelle: titrePublic(o) };
       get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, source), ...faitsDuMouvement(get(), { [beneficiaire.id]: fromBrass(paye) }, 1, source)], porteuse);
       if (!(o.porteur && 'heros' in o.porteur)) get().ecrireAuJournal(partagerLeGain(get, set, beneficiaire.id, toBrass(bourseOf(beneficiaire))), porteuse);
     }
+    if (o.secret) continue;
     const tour = s.tourDeCampagne;
     const objectif = { id: o.id, nom: o.titre ?? o.texte };
     const porteur = o.porteur ? { porteur: designeLePorteur(s, o.porteur) } : {};
@@ -1708,7 +1717,7 @@ export function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Object
     const s = get();
     const heroId = o.porteur && 'heros' in o.porteur ? o.porteur.heros
       : membresDeLaCotisation(s, cotisationDeLaCompagnie(s, o.porteur?.compagnie ?? s.compagnieDuGroupe))[0]?.id;
-    jouerFlowEntier(runFlow(get, set, o.auSolde, o.texte, heroId === undefined ? undefined : { heroId }));
+    jouerFlowEntier(runFlow(get, set, o.auSolde, o.secret ? t('eff.affairePrivee') : o.texte, heroId === undefined ? undefined : { heroId }));
   }
 }
 

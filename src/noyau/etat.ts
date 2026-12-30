@@ -441,7 +441,7 @@ export interface BattleState {
 
 /** Le porteur d'un objectif hors de la partie : une compagnie autre que celle du groupe, que l'Effet `setObjective` résout
  *  (`porteurDuFlow`) ; la compagnie du groupe n'y est jamais, elle est la partie. Ou un héros placé, porteur d'une étape
- *  d'Ambition que pose l'Effet `poserAmbition`. MyEdO/game#7017 ; MyEdO/game#7019 */
+ *  d'Ambition que pose l'Effet `poserAmbition`, ou d'un objectif secret. MyEdO/game#7017 ; MyEdO/game#7019 ; MyEdO/game#5278 */
 export type PorteurDObjectif = { compagnie: IdDeCompagnie } | { heros: IdDeHerosPlace };
 
 /** Un objectif de la pile (#238), à sa clé (`porteur`, `id`) (`memeCleDObjectif`) : re-poser la même clé met à jour le
@@ -481,6 +481,9 @@ export interface Objective {
   /** L'intrigue que mène l'objectif, et le Flow de l'intrigant démasqué ; seul écrivain, `noyau/intrigueFlow.ts`.
    *  Démasquée, l'objectif échoue. HEPG 51 ; MyEdO/game#7489 */
   intrigue?: EtatDIntrigue & { demasque?: Flow };
+  /** Posé par `setObjective` : celui d'un héros n'est vu que de son siège (`objectifsEnVue`) ; levé par `revelerLesObjectifs`.
+   *  MyEdO/game#5278 */
+  secret?: true;
 }
 
 /** Une Condition relue `vraie` ou fausse à la minute `maintenant`, à tenir `minutes`, vraie depuis `depuis` à la relecture
@@ -832,9 +835,9 @@ export type CaptifARegler =
   | { readonly verse: number; readonly lieu: IdDeLieu; readonly gardien?: IdDeCompagnie };
 
 /** Ce qu'une compagnie se rappelle de la partie hors du groupe : son brouillard, les noms qu'elle a vus, son meneur, son
- *  journal et ses repères, ses indices et ses dialogues.
+ *  journal et ses repères, ses indices et ses dialogues, ses jauges de campagne.
  *  MyEdO/game#5325 ; MyEdO/game#6357 */
-export type MemoireDeCompagnie = Pick<EtatDeJeu, 'explored' | 'personnesVues' | 'meneurChoisi' | 'journal' | 'reperesDuJournal' | 'clues' | 'dialogueHistory' | 'abattus' | 'combatsRapportes' | 'ambitionsSoldees'>;
+export type MemoireDeCompagnie = Pick<EtatDeJeu, 'explored' | 'personnesVues' | 'meneurChoisi' | 'journal' | 'reperesDuJournal' | 'clues' | 'dialogueHistory' | 'abattus' | 'combatsRapportes' | 'ambitionsSoldees' | 'jauges'>;
 
 /** Un héros retenu loin des siens, ni engagé au groupe ni en réserve : la compagnie d'où il vient, la minute où il l'a quittée, et le
  *  `terme` (minute de jeu) qui le rend, s'il en a un. */
@@ -1023,6 +1026,9 @@ export interface EtatDeJeu {
   /** Les Ambitions soldées, à la sorte de leur porteur (`sorteDe`), depuis la clôture du dernier interlude, hors de tout interlude : accomplies par un porteur, ou
    *  perdues (`perdue`) par un porteur vivant ; que lit le dé d'une table du groupe (`tirageDuGroupe`). LSS 48 l.39 */
   ambitionsSoldees: { ambition: string; sorte: string; perdue?: true }[];
+  /** Les jauges de porteur `campagne` que l'op `jaugeDeCampagne` a posées sur la compagnie du groupe, par id
+   *  (`noyau/jaugesDeCampagne.ts`). MyEdO/game#7486 */
+  jauges: import('../engine/jauges').JaugesPortees;
   /** Les contrats ouverts au groupe à la dernière relecture (`relireLesConditionsDEtat`, `contratsOuverts`), à leur clé
    *  (lieu, établissement, offre) : un contrat qui y entre sous un tour de campagne ouvert se dit en fait du tour
    *  (`contrat-offert`), un contrat refermé en sort. MyEdO/game#7018 */
@@ -1508,6 +1514,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     abattus: [],
     combatsRapportes: [],
     ambitionsSoldees: [],
+    jauges: {},
     contratsOffertsAuGroupe: [],
     exclusifsTenus: [],
     personnagesTenus: [],

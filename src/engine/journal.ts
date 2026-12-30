@@ -479,6 +479,8 @@ export type FaitDuTour = { numero: number } & (
   | { genre: 'cloture' }
   | { genre: 'objectif-rempli'; porteur?: Designe; objectif: Designe; paye: number; enEntier: boolean }
   | { genre: 'objectif-echoue'; porteur?: Designe; objectif: Designe }
+  /** L'objectif `objectif`, secret de `porteur`, se révèle à tous. MyEdO/game#5278 */
+  | { genre: 'objectif-revele'; porteur?: Designe; objectif: Designe }
   | { genre: 'expedition-partie'; compagnie: Designe; site: Designe; origine: number }
   | { genre: 'expedition-rentree'; compagnie: Designe; site: Designe; lieu: Designe; origine: number }
   | { genre: 'expedition-perdue'; compagnie: Designe; site: Designe; origine: number }
@@ -1293,7 +1295,7 @@ export type Piste =
   /** Il ne reste rien au site `site`, contre ce qu'on en disait. Lustria 84 l.11 */
   | { genre: 'rumeur-dementie'; site: Designe }
   /** setObjective, poserAmbition ; CRB 101 l.5 */
-  | { genre: 'objectif'; issue: 'pose' | 'accompli' | 'echoue'; objectif: Designe; porteur?: Designe }
+  | { genre: 'objectif'; issue: 'pose' | 'accompli' | 'echoue' | 'revele'; objectif: Designe; porteur?: Designe }
   /** Ce que le héros sorti laisse au prochain de son joueur. LDB 05 l.800 ; DPG 22 l.73 */
   | { genre: 'succession'; sortie: 'retraite' | 'mort'; heros: Designe; px: number };
 

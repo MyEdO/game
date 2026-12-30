@@ -542,12 +542,17 @@ const CLE_DE_L_INDICE = {
   revele: 'eff.indiceRevele', precise: 'eff.indicePrecise', reactive: 'eff.indiceReactive', ecarte: 'eff.indiceEcarte',
 } as const satisfies Record<Extract<Piste, { genre: 'indice' }>['issue'], MsgKey>;
 
+/** La phrase d'un objectif secret qui se révèle, au nom de son porteur. */
+const objectifRevele = ({ objectif: { nom: text }, porteur }: { objectif: Designe; porteur?: Designe }): string =>
+  (porteur ? t('eff.objectifReveleDuPorteur', { de: elision('de', porteur.nom), porteur: porteur.nom, text }) : t('eff.objectifRevele', { text }));
+
 /** La phrase de la piste `p`. */
 export function texteDeLaPiste(p: Piste): string {
   switch (p.genre) {
     case 'indice': return t(CLE_DE_L_INDICE[p.issue], { titre: p.indice.nom });
     case 'objectif': {
       const text = p.objectif.nom;
+      if (p.issue === 'revele') return objectifRevele(p);
       if (p.issue !== 'pose') return t(p.issue === 'accompli' ? 'eff.objectifAccompli' : 'eff.objectifEchoue', { text });
       return p.porteur ? t('eff.objectifPoseAuPorteur', { porteur: p.porteur.nom, text }) : t('eff.objectifPose', { text });
     }
@@ -759,6 +764,7 @@ function texteDuTour(f: FaitDuTour): string {
       return f.paye > 0 ? dire('tour.journal.objectifRempliPaye', sujet) : dire('tour.journal.objectifRempli', sujet);
     }
     case 'objectif-echoue': return f.porteur ? dire('tour.journal.objectifEchoue', { porteur: f.porteur.nom, objectif: f.objectif.nom }) : t('eff.objectifEchoue', { text: f.objectif.nom });
+    case 'objectif-revele': return objectifRevele(f);
     case 'hommes-equipes': return dire(f.hommes === 1 ? 'tour.journal.hommeEquipe' : 'tour.journal.hommesEquipes', { compagnie: f.compagnie.nom, n: f.hommes, cout: formatMoney(fromBrass(f.depense)) });
     case 'eclaireur': {
       const sujet = { heros: f.heros.nom, lieu: f.lieu.nom };

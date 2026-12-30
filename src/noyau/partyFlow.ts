@@ -279,6 +279,7 @@ import { applyEffects, runFlow } from './effets/effets';
 import { cloturer } from './effets/suites';
 import { jouerFlowEntier, nePeutPasDifferer } from './effets/marche';
 import { desDeLaGrappe } from './effets/ops';
+import { jaugesALaBascule } from './jaugesDeCampagne';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { IdDeCompagnie, IdDeProfil } from './designations';
 import {
@@ -1466,6 +1467,16 @@ export function ambitionsDuPorteur(s: LectureDesAmbitions, porteur: PorteurDObje
   })).filter(({ enPile, soldees, accomplie }) => enPile.length > 0 || soldees.length > 0 || accomplie);
 }
 
+/** Les objectifs de `objectifs` qui ne sont l'étape d'aucune Ambition de la partie (`ambitionsDeLaPartie`). PUR. */
+export function objectifsHorsEtape<O extends Objective>(s: LectureDesAmbitions, objectifs: readonly O[]): O[] {
+  const etapes = new Set([...ambitionsDeLaPartie(s.campaignNarratif, catalogueDu(s)).values()].flatMap((a) => a.etapes.map((e) => e.id)));
+  return objectifs.filter((o) => !etapes.has(o.id));
+}
+
+/** Ceux de `objectifs` que porte un héros de `heros`, hors étape d'Ambition (`objectifsHorsEtape`). PUR. MyEdO/game#5278 */
+export const objectifsDesHeros = <O extends Objective>(s: LectureDesAmbitions, heros: readonly Pick<Combatant, 'id'>[], objectifs: readonly O[]): O[] =>
+  objectifsHorsEtape(s, objectifs.filter(({ porteur }) => porteur && 'heros' in porteur && heros.some((h) => h.id === porteur.heros)));
+
 /** Les objectifs en cours du porteur `porteur`, dans l'ordre de sa pile : chacun de ses objectifs, hors les étapes d'une
  *  Ambition qu'il porte (`ambitionsDuPorteur`) autres que la première encore à sa pile, chaque étape avec sa `conduite`.
  *  Lu par l'ordre de l'IA (`ordreDeLIA`). MyEdO/game#7020 ; MyEdO/game#7113 */
@@ -2283,12 +2294,13 @@ export function patchDeLaMiseEnReserve(s: Jeu, ids: readonly string[]): Pick<Jeu
 
 /** Joue la compagnie `compagnie` : le groupe engagé passe à la réserve de la compagnie jouée jusque-là
  *  (`patchDeLaMiseEnReserve`), `compagnie` devient la compagnie du groupe, hors de toute scène (`enSceneDepuis`), chacune
- *  à ses drapeaux (`drapeauxALaBascule`).
+ *  à ses drapeaux (`drapeauxALaBascule`) et à ses jauges de campagne (`jaugesALaBascule`).
  *  MyEdO/game#5474 ; MyEdO/game#7122 */
 export function jouerLaCompagnie(get: Get, set: Set, compagnie: IdDeCompagnie): void {
   const s = get();
   const mise = patchDeLaMiseEnReserve(s, s.party.map((h) => h.id));
-  set({ ...mise, ...drapeauxALaBascule({ ...s, ...mise }, compagnie), compagnieDuGroupe: compagnie, enSceneDepuis: null });
+  const drapeaux = drapeauxALaBascule({ ...s, ...mise }, compagnie);
+  set({ ...mise, ...drapeaux, ...jaugesALaBascule({ ...s, ...drapeaux }, compagnie), compagnieDuGroupe: compagnie, enSceneDepuis: null });
 }
 
 /** Raison du refus de faire passer le héros `heroId` à la réserve de la compagnie `compagnie` : composition close,

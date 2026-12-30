@@ -1486,7 +1486,7 @@ function etapeDeLIntimidateur(get: Get, mover: Combatant, { action, cibles, test
   const cat = get().catalogue;
   return monoStep({
     id: idDansLaSequence(get, 'intimider'), kind: 'intimider', label: titreDeLIntimidation(action, cat), actor: mover,
-    ligne: { test }, difficulty,
+    ligne: { test: { ...test, adversaire: opposant } }, difficulty,
     stake,
     meta: {
       source: entiteDAction(action), cibles,

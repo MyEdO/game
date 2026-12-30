@@ -196,6 +196,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   alliePerdu: 'Allié disparu',
   rumeur: 'Rumeur entendue',
   leverDesCompagnies: 'Lever des compagnies d’une faction',
+  jaugeDeCampagne: 'Déplacer une jauge de campagne',
   rangeeDeTable: 'Rangée d’une table lue par une valeur',
   payerEnObjets: 'Payer en objets (groupe)',
   apporterDuFret: 'Apporter du fret au lieu du groupe',

@@ -65,7 +65,7 @@ import { PLAGE_D_IDS } from '../noyau/idsDuMonde';
 import { quitterLaPartie, vuDeLaBande } from '../noyau/bandesDeJoueurs';
 import { PARTICIPANT_LOCAL } from '../noyau/participantsDeCampagne';
 import { memoireDuGroupe, partDeLaCle } from '../noyau/partDesCles';
-import { fenetreDeLaBande, mondeOuvertPar, partieDeLAffaire } from '../noyau/partieDeLaBande';
+import { fenetreDeLaBande, mondeOuvertPar, partieDeLAffaire, partieDeLaBande as partieDeLaBandeDuMonde } from '../noyau/partieDeLaBande';
 import { jusquAuBout } from '../lib/jusquAuBout';
 import { ordresDuSiege, siegesEnAttente } from '../noyau/tourDeCampagne/sieges';
 import { rapportDeLaRencontre, refusDeLaRencontreDistante } from '../noyau/tourDeCampagne/rencontre';
@@ -226,8 +226,8 @@ function session(adversaire: string = E, clotures: ClotureBlock[] = [], avant: (
   return { ...c, anna: rejoindre(c.o, 1) };
 }
 /** La campagne à trois joueurs, la bande de Carl (« carl ») créée avant la session de Marc, Anna et Carl. */
-function sessionDeTrois(adversaire: string = E) {
-  const { o, bande, groupe } = campagne(adversaire);
+function sessionDeTrois(adversaire: string = E, jeu = JEU_A_RESERVE) {
+  const { o, bande, groupe } = campagne(adversaire, [], jeu);
   o.partie.etat().creerLaCompagnie('Bande de Carl', undefined);
   const carl = o.partie.etat().compagnies.slice(-1)[0].id;
   o.partie.etat().recruterLeHeros(engage('carl'), carl);
@@ -302,6 +302,49 @@ describe('les bandes d’une session', () => {
     const { o, bande } = session();
     expect(geste(o, 'affecterLaCompagnieAuSiege', bande, null)).toBeNull();
     expect([compagnieParId(o.partie.etat(), bande)!.participant, bandesDesJoueurs(o.partie.etat())]).toMatchObject([undefined, [{ participant: 0 }]]);
+  });
+});
+
+describe('l’objectif secret d’une bande (MyEdO/game#5278)', () => {
+  it('ne part que chez elle, son solde compris ; sa révélation atteint une bande qui ne la voit pas', () => {
+    const TITRE = 'Voler le sceau de fixture';
+    const { o, bande, carl } = sessionDeTrois(E, { ...JEU_A_RESERVE, reglageDuTour: { ...REGLAGE, vue: 'voisins' } } as never);
+    expect(geste(o, 'affecterLaCompagnieAuSiege', carl, 2)).toBeNull();
+    const chez = (compagnie: string) => (JSON.parse(JSON.stringify(partieDeLaBandeDuMonde(o.partie.etat(), compagnie, 1))) as SaveGame).data;
+    const pose = { type: 'setObjective', id: 'sceau', titre: TITRE, desc: TITRE, secret: true, when: { kind: 'flag', expr: 'sceau-vole' } } as Effect;
+    effet(pose, 'anna');
+    expect(chez(bande).objectives).toMatchObject([{ id: 'sceau', secret: true, porteur: { heros: 'anna' } }]);
+    expect(JSON.stringify(chez(carl))).not.toContain(TITRE);
+    poser('sceau-vole', 'anna');
+    expect(chez(bande).objectifsSoldes.map((x) => x.id)).toEqual(['sceau']);
+    expect([JSON.stringify(chez(carl)).includes(TITRE), JSON.stringify(o.partie.etat().journal).includes(TITRE)]).toEqual([false, false]);
+    effet({ type: 'revelerLesObjectifs' }, 'anna');
+    const revele = { genre: 'objectif-revele', objectif: { nom: TITRE }, porteur: { id: 'anna' } };
+    expect([bande, carl].map((c) => chez(c).faitsDuTour.map((f) => f.fait).filter((f) => f.genre === 'objectif-revele'))).toMatchObject([[revele], [revele]]);
+  });
+
+  it('révélé dans la partie de sa bande, il se dit au monde à son retour, une fois', () => {
+    const { o, bande } = session();
+    effet({ type: 'setObjective', id: 'sceau', titre: 'Voler le sceau de fixture', desc: 'Voler le sceau de fixture', secret: true } as Effect, 'anna');
+    const { chez } = chezElle(o, bande);
+    const reveles = (p: PartieAuGroupe) => p.partie.etat().faitsDuTour.filter((f) => f.fait.genre === 'objectif-revele').length;
+    effet({ type: 'revelerLesObjectifs' }, 'anna');
+    expect([reveles(chez), reveles(o)]).toEqual([1, 0]);
+    expect(o.partie.rendreLaBande(renvoyee(chez)).refus).toBeUndefined();
+    expect(reveles(o)).toBe(1);
+    expect(o.partie.etat().objectives.find((x) => x.id === 'sceau')).not.toHaveProperty('secret');
+  });
+});
+
+describe('l’objectif secret d’une bande anéantie (MyEdO/game#5278)', () => {
+  it('se révèle seul : celui d’une bande qui joue encore reste tu', () => {
+    const { o, carl } = sessionDeTrois();
+    geste(o, 'affecterLaCompagnieAuSiege', carl, 2);
+    for (const id of ['anna', 'carl']) effet({ type: 'setObjective', id: `secret-${id}`, titre: id, desc: id, secret: true } as Effect, id);
+    tuer(o, 'anna', 'garde');
+    const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+    relireLesConditionsDEtat(get, set);
+    expect([get().partyWiped, get().objectives.filter((x) => x.secret).map((x) => x.id)]).toEqual([true, ['secret-carl']]);
   });
 });
 
@@ -1274,6 +1317,7 @@ describe('la partie d’une bande chez son joueur', () => {
     const { chez } = chezElle(o, bande);
     chez.partie.etat();
     aLaBande({ op: 'px', amount: 25 } as GameOp);
+    aLaBande({ op: 'jaugeDeCampagne', jauge: { id: 'allegeance' }, score: 4 } as GameOp);
     poser('secret-d-Anna');
     effet(objectif('but-d-Anna'));
     effet({ type: 'delayedEffect', afterMinutes: 60, flow: lever('minuterie-d-Anna') } as unknown as Effect);
@@ -1284,7 +1328,7 @@ describe('la partie d’une bande chez son joueur', () => {
     const s = o.partie.etat();
     expect([corps(o, bande).map((h) => [h.id, h.xp ?? 0]), corps(o, groupe), s.flags]).toEqual([siens.map((h) => [h.id, h.xp! + 25]), avant, { 'secret-de-Marc': true }]);
     const rentree = compagnieParId(s, bande)!;
-    expect([rentree.participant, rentree.sortie, rentree.memoire, drapeaux(o, bande)]).toEqual([1, undefined, { explored: {}, personnesVues: { [A]: { vu: 'Un passant' } }, meneurChoisi: 'garde', journal: chez.partie.etat().journal, reperesDuJournal: chez.partie.etat().reperesDuJournal, clues: {}, dialogueHistory: [], abattus: [], combatsRapportes: [], ambitionsSoldees: [] }, { 'secret-d-Anna': true }]);
+    expect([rentree.participant, rentree.sortie, rentree.memoire, drapeaux(o, bande)]).toEqual([1, undefined, { explored: {}, personnesVues: { [A]: { vu: 'Un passant' } }, meneurChoisi: 'garde', journal: chez.partie.etat().journal, reperesDuJournal: chez.partie.etat().reperesDuJournal, clues: {}, dialogueHistory: [], abattus: [], combatsRapportes: [], ambitionsSoldees: [], jauges: { allegeance: { score: 4 } } }, { 'secret-d-Anna': true }]);
     expect([s.objectives.map((x) => [x.id, x.porteur]), s.scheduledEffects.map((e) => e.participant), s.tourDeCampagne!.ordres[bande], siegesEnAttente(s)])
       .toEqual([[['but-d-Anna', { compagnie: bande }]], [1], TENIR, []]);
     tenirAuSiege(o, 0);
