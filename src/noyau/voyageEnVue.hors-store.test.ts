@@ -6,7 +6,7 @@ import type { AirRecapChrome } from './airVoyageFlow';
 import type { RecapEvent, RecapLine } from './recapLine';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { TABLES_D_ETAPE, rangeeDeFixture, tablesDEtapeDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
-import { weatherCondition } from '../engine/travelStages';
+import { degreDuCiel } from '../engine/ciel';
 import { scenario } from '../scenes/test-scenarios/15-commerce-fluvial';
 import { entreeDeNarration } from '../engine/journal';
 import { fixtureText } from '../i18n/fixtureText';
@@ -54,7 +54,7 @@ describe('les journées closes d’un trajet en vue (#4574)', () => {
       log: [{ kmFrom: 0, kmTo: 12.5, hours: 6.5, lines: [ligne], weather: { id: 'pluie', roll: 77 }, events: [evenement] }],
     } });
     expect(voyageEnVue(banc.getState())!.journees).toEqual([{
-      depuis: 0, jusqua: 12.5, heures: 6.5, meteo: { id: 'pluie', nom: weatherCondition('pluie').label },
+      depuis: 0, jusqua: 12.5, heures: 6.5, meteo: { id: 'pluie', nom: degreDuCiel('temps', 'pluie').label },
       lignes: [ligne], evenements: [{ ...evenement, de: { n: 1, sides: 100 } }], entrees: [], mer: null, fleuve: null, air: null,
     }]);
   });

@@ -75,10 +75,11 @@ export const MOTS_DU_VOYAGE = {
   embuscadeDeRoute: (o, cat) => t(o.surpris ? 'codex.op.embuscadeDeRoute' : 'codex.op.embuscadeDeRoute.averti', {
     bande: o.bande ? t('codex.op.embuscadeDeRoute.bande', { bande: listeEt(o.bande.map((b) => `${humanizeFormula(b.count, cat)} × ${refLabel('creatures', { id: b.id }, undefined, cat)}${b.gabarits ? t('codex.op.embuscadeDeRoute.gabarits', { gabarits: listeEt(b.gabarits.map((g) => refLabel('creatureTemplates', { id: g.id }, undefined, cat))) }) : ''}`)) }) : t('codex.op.embuscadeDeRoute.tiree'),
   }),
-  jourDeRetard: () => t('codex.op.jourDeRetard'),
+  jourDeRetard: (o) => o.heures === undefined ? t('codex.op.jourDeRetard') : t('codex.op.jourDeRetard.heures', { heures: o.heures }),
   montureEnFuite: (o, cat) => o.auTrait ? t('codex.op.montureEnFuite.auTrait', { trait: refLabel('traits', o.auTrait, undefined, cat) }) : t('codex.op.montureEnFuite'),
   maladieDeBete: (o, cat) => t('codex.op.maladieDeBete', { maladie: refLabel('maladies', o.disease, undefined, cat) }),
-  testEtenduDeChacun: (o, cat) => t('codex.op.testEtenduDeChacun', {
+  testEtenduDeChacun: (o, cat) => t(o.echec ? 'codex.op.testEtenduDeChacun.limite' : 'codex.op.testEtenduDeChacun', {
+    ...(o.echec ? { rounds: o.tentativesMax!, echec: o.echec.map((op) => humanizeOp(op, cat)).join(' ; ') } : {}),
     teste: testSkillLabel(o, cat) ?? t('codex.flow.unTest'), difficulte: libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat)), dr: o.drCible, maladresse: o.maladresse.map((op) => humanizeOp(op, cat)).join(' ; '),
   }),
   montureRetrouvee: () => t('codex.op.montureRetrouvee'),

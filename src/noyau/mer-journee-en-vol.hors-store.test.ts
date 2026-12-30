@@ -56,9 +56,9 @@ import {
 
 poserLeBancDeMer();
 
-/** Les dés de seuil du péril d'auteur `libelle` au journal. */
-const desDuPeril = (libelle: string): number => get().journal
-  .filter((l) => l.sorte === 'jet' && l.contexte?.id === 'seuil' && 'libelle' in l.camp.sujet && l.camp.sujet.libelle === libelle).length;
+/** Les dés de seuil des périls d'auteur au journal, ou du seul `libelle`. */
+const desDuPeril = (libelle?: string): number => get().journal
+  .filter((l) => l.sorte === 'jet' && l.contexte?.id === 'seuil' && 'libelle' in l.camp.sujet && (libelle === undefined || l.camp.sujet.libelle === libelle)).length;
 
 function sceneDuKraken(): Scene {
   const s = emptyScene('scene-test', 10, 10); s.id = 'kraken'; s.label = 'Mer';
@@ -233,6 +233,18 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     expect(get().travelPlan!.sea!.daysAtSea, `une journée comptée (${cas})`).toBe(1);
     expect(get().travelPlan!.log, `le jour se dénoue une fois (${cas})`).toHaveLength(1);
     expect(get().pendingRest, `la halte du soir (${cas})`).toBeTruthy();
+  };
+  /** Le jour qu'un péril a mené hors de sa scène : ni journée comptée, ni entretien, ni halte ; la reprise du voyage le finit,
+   *  sans rejouer son péril. MyEdO/game#6189 */
+  const jourSuspenduPuisFini = (cas: string) => {
+    expect([get().travelPlan!.interrupted, get().travelPlan!.sea!.daysAtSea, get().travelPlan!.log, get().pendingRest, get().pendingCascade, pile()], `le jour attend, rien ne s’ouvre dans la scène d’arrivée (${cas})`)
+      .toEqual([true, 0, undefined, null, null, []]);
+    const perils = desDuPeril();
+    set({ travelRecap: null, ...(get().battle ? { battle: null } : {}) } as never);
+    get().reprendreLeVoyage();
+    jusquAuSlotLibre();
+    expect(desDuPeril(), `aucun péril rejoué (${cas})`).toBe(perils);
+    uneJourneeComptee(cas);
   };
   /** Joue la séquence `test` de l'événement tant qu'elle tient le slot : pendant ce temps, le jour attend en pile
    *  derrière son étape d'événement, sans Progression jouée, sans journée comptée ni halte ouverte. */
@@ -659,7 +671,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       expect(desDuPeril('Fièvre'), 'le péril joué une fois').toBe(1);
     });
 
-    it('[inflictDisease, transition] : la révélation se montre avant la transition, puis le jour tronqué se dénoue une fois, voyage interrompu', () => {
+    it('[inflictDisease, transition] : la révélation se montre avant la transition, puis le jour se suspend, voyage interrompu (MyEdO/game#6189)', () => {
       const scene = (id: string) => { const s = emptyScene('scene-test', 2, 2); s.id = id; s.label = id; return s; };
       const vessel = get().vessel;
       get().chargerLeProjet({ scenes: [scene('port-a'), scene('port-b'), scene('ilot')], entryId: 'port-a', worldMap: perilMap([{ type: 'inflictDisease', disease: MALADIE }, { type: 'transition', scene: { id: 'ilot' } }]), projet: null });
@@ -670,13 +682,12 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       expect(pile(), 'le jour attend sous elle').toEqual(['travelDay']);
       expect(get().travelPlan!.sea!.daysAtSea, 'aucune journée comptée avant la révélation').toBe(0);
       jusquAuSlotLibre();
-      uneJourneeComptee('commande');
-      expect(get().travelPlan!.interrupted, 'le voyage reste interrompu').toBe(true);
       expect(get().scene!.id).toBe('ilot');
+      jourSuspenduPuisFini('commande');
     });
   });
 
-  for (const geste of ['Suivant', 'Tout résoudre'] as const) it(`péril d’auteur [transition] en jour par jour, par « ${geste} », scène d’arrivée sans carte d’entrée ni rencontre : le jour tronqué se dénoue au même geste (#4075)`, () => {
+  for (const geste of ['Suivant', 'Tout résoudre'] as const) it(`péril d’auteur [transition] en jour par jour, par « ${geste} », scène d’arrivée sans carte d’entrée ni rencontre : le jour se suspend au même geste (#4075, MyEdO/game#6189)`, () => {
     const scene = (id: string) => { const s = emptyScene('scene-test', 2, 2); s.id = id; s.label = id; return s; };
     const vessel = get().vessel;
     get().chargerLeProjet({ scenes: [scene('port-a'), scene('port-b'), scene('ilot')], entryId: 'port-a', worldMap: { ...carteDeMer, routes: [{ ...carteDeMer.routes[0], perils: [{ label: 'Écueil', chance: 100, effects: [{ type: 'transition', scene: { id: 'ilot' } }] }] }] }, projet: null });
@@ -688,15 +699,10 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     if (geste === 'Suivant') unPas(); else { get().jetLancer('cascade'); banc.reprendreTout(); }
     expect(get().scene!.id, 'prémisse : la transition mène à la scène d’arrivée').toBe('ilot');
     expect(get().travelPlan?.interrupted, 'le plan est interrompu').toBe(true);
-    expect(get().pendingCascade?.purpose, 'au slot, l’entretien du soir que le dénouement du jour ouvre').toBe('seaScorbut');
-    expect(pile(), 'la pile est vide : le jour tronqué s’est dénoué au même geste').toEqual([]);
-    expect(get().travelPlan!.sea!.daysAtSea, 'aucune journée comptée sous l’entretien').toBe(0);
-    jusquAuSlotLibre();
-    uneJourneeComptee('jourParJour');
-    expect(get().travelPlan!.interrupted, 'le voyage reste interrompu').toBe(true);
+    jourSuspenduPuisFini(geste);
   });
 
-  it('un jour tronqué par un péril d’auteur après un jour joué : son relevé ne porte aucune cause de Progression, pas celle de la veille', () => {
+  it('un péril d’auteur suspend le second jour : le relevé de la veille reste seul, et la reprise ajoute celui du jour fini (MyEdO/game#6189)', () => {
     const scene = (id: string) => { const s = emptyScene('scene-test', 2, 2); s.id = id; s.label = id; return s; };
     const vessel = get().vessel;
     get().chargerLeProjet({ scenes: [scene('port-a'), scene('port-b'), scene('ilot')], entryId: 'port-a', worldMap: carteDeMer, projet: null });
@@ -710,10 +716,12 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     runSeaDay(get, set);
     expect(etapeAuSlot(), 'prémisse : le péril tient le slot, en tête du jour').toBe('perilDeScene');
     jusquAuSlotLibre();
-    expect(get().travelPlan!.interrupted, 'prémisse : le péril a tronqué le jour').toBe(true);
-    const [, tronque] = get().travelPlan!.log!;
-    expect(tronque.sea).toMatchObject({ hullDelta: expect.any(Number) });
-    expect(tronque.sea!.progression).toBeUndefined();
+    expect([get().travelPlan!.interrupted, get().travelPlan!.log!.length], 'prémisse : le péril a suspendu le jour').toEqual([true, 1]);
+    set({ travelRecap: null });
+    get().reprendreLeVoyage();
+    jusquAuSlotLibre(affalerRate);
+    expect([get().travelPlan!.log!.length, get().travelPlan!.sea!.daysAtSea]).toEqual([2, 2]);
+    expect(get().travelPlan!.log![1].sea!.progression).toBeDefined();
   });
 
   /** Le jour de mer dont le premier péril joue `effects(priant)` (le priant a Prière à 200 avances, sa Petite Prière
@@ -762,8 +770,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     expect(get().scene!.id, `la branche a changé de scène (${noeud})`).toBe('ilot');
     expect(get().travelPlan!.interrupted, `le voyage est interrompu (${noeud})`).toBe(true);
     expect(get().flags.encore, `le péril restant n’est pas joué (${noeud})`).toBeUndefined();
-    expect(pile(), `rien ne reste en pile (${noeud})`).toEqual([]);
-    uneJourneeComptee(`${cadence}, ${noeud}`);
+    jourSuspenduPuisFini(`${cadence}, ${noeud}`);
   });
 
   /** Un combat sur le pont (`combatEnMer`) : une créature de fixture, posée au registre le temps du test. */
@@ -788,8 +795,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     expect(combats, `prémisse (${niveau}) : le combat s’est ouvert, une fois`).toBe(1);
     expect(get().travelPlan!.interrupted, `le voyage est interrompu (${niveau})`).toBe(true);
     expect(get().flags.encore, `le péril restant n’est pas joué (${niveau})`).toBeUndefined();
-    expect([get().pendingCascade, pile()], `rien ne reste en vol (${niveau})`).toEqual([null, []]);
-    uneJourneeComptee(`${cadence}, ${niveau}`);
+    jourSuspenduPuisFini(`${cadence}, ${niveau}`);
   });
 
   /** Une transition vers la scène du départ ne la quitte pas : au premier niveau comme dans une branche. */
@@ -832,10 +838,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
     banc.reprendreTout();
     expect(get().battle, 'la victoire ferme le combat').toBeNull();
     expect(get().suspendedCascades, 'le jour a quitté la pile').toEqual([]);
-    expect(get().pendingCascade?.purpose, 'au slot, l’entretien du soir que le dénouement du jour ouvre').toBe('seaScorbut');
-    expect(get().travelPlan!.sea!.daysAtSea, 'aucune journée comptée sous l’entretien').toBe(0);
-    expect(jusquAuSlotLibre().vues, 'l’entretien du soir, seul').toEqual(['seaScorbut']);
-    uneJourneeComptee(geste);
+    jourSuspenduPuisFini(geste);
   });
 
   describe('péril d’auteur à maladie en jour par jour, le jour tenu au slot : la carte de maladie se montre (#4075)', () => {
@@ -875,7 +878,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       laCarteSeMontreUneFois(geste);
     });
 
-    it('[inflictDisease, transition], par « Suivant » : la carte se montre avant la transition, une fois, puis le jour tronqué se dénoue une fois', () => {
+    it('[inflictDisease, transition], par « Suivant » : la carte se montre avant la transition, une fois, puis le jour se suspend (MyEdO/game#6189)', () => {
       jourAuSlot([{ type: 'inflictDisease', disease: MALADIE }, { type: 'transition', scene: { id: 'ilot' } }]);
       unPas();
       expect(get().scene!.id, 'la transition attend le dé de la maladie').toBe('port-a');
@@ -886,9 +889,8 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       unPas();
       expect(cartesVivantes(), 'la carte fermée ne revient pas').toEqual([]);
       jusquAuSlotLibre();
-      uneJourneeComptee('transition');
       expect(get().scene!.id).toBe('ilot');
-      expect(get().travelPlan!.interrupted, 'le voyage est interrompu').toBe(true);
+      jourSuspenduPuisFini('transition');
     });
 
     it('la bande du coup à l’équipage émise sous le jour tenu au slot rejoint le jour, elle n’ouvre pas sa séquence', () => {

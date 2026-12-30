@@ -234,8 +234,8 @@ export interface ZonesDeLEditeur {
    * entrées de fiche qu'elle couvre comme celles d'une zone, de même ses groupes de lieu parmi ceux du schéma
    * (`groupesDuLieu`), son ambiance (`AMBIANCES`), son échelle en mètres par case à la réglette (au moins 1), sa
    * lumière ambiante en liste, automatique ou l'une de `lightLevels`, son nord à la réglette au pas de 15° ou vers le
-   * haut du plan, son environnement (`ENVIRONNEMENTS`), son temps (`weather.json › conditions`) et sa visibilité
-   * (`sea-weather.json › visibilites`) en liste, chacun non spécifié ou l'un des siens, son Intégrité en liste, sans ou
+   * haut du plan, son environnement (`ENVIRONNEMENTS`), chaque axe de son ciel (`AXES_DU_CIEL`) en liste, non
+   * spécifié ou l'un de ses degrés, son Intégrité en liste, sans ou
    * l'un des paliers des règles qui en ont (`regles.json › integrite`), sa musique d'ambiance et de
    * combat en liste, chacune automatique, silence ou l'une du catalogue
    * (`allMusicDefs`), le formulaire tiré du schéma de son porteur singulier (`{ sorte: 'scene', id }`), son message de
@@ -252,7 +252,7 @@ export interface ZonesDeLEditeur {
    * en liste chaque Scène de Round à ancrer.
    *
    * Chaque bouton joue `{ geste: 'scene', patch }` (`PatchDeScene`), `patch` portant `scalaires` (`desc`, `ambiance`,
-   * `weather`, `couvre`, `groups`, `metresPerTile`, `deplacement`, `ambientLight`, `environment`, `null` retirant le champ),
+   * `meteo`, `couvre`, `groups`, `metresPerTile`, `deplacement`, `ambientLight`, `environment`, `null` retirant le champ),
    * `dimensions` (`{ w, h, decalage? }`), `nord` (`null` : vers le haut du plan), `relief`, `toiture`,
    * `repos` (`lieux`, `qualite`, `couchage` : `{ ajouter }` ou `{ retirer }`, `couchages: null`), `drapeaux`
    * (`null` retirant le drapeau), `musique` (`{ piste, id }`, `id` `null` : silence, absent : automatique) ou `stations` (`{ ajouter }`, `{ rang, sceneId?, pos? }`

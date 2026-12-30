@@ -50,7 +50,8 @@ import {
 import type { FaitDuTour, Catalogue, CombatEvent, EntreeDuJournal, Jeu, LigneDuJournal } from '../../noyau/index';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
-import { combattantDeLEcran, texteDeLaGeole } from '../projection';
+import { texteDeLaGeole } from '../geole';
+import { combattantDeLEcran } from '../projection';
 import type { Projection } from '../projection';
 import type { FenetreADessiner } from '../gestes';
 import { deEnBref } from '../desAuJournal';

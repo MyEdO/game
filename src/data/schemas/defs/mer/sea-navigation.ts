@@ -10,6 +10,7 @@ import { maisonSchema, sourceRefSchema } from '../../grammaire/valeurs/source';
 import { tirageSchema } from '../../grammaire/valeurs/des';
 import { ref } from '../../grammaire/ref';
 import { palierDeSalissuresSchema, zoneDeMerSchema } from '../../grammaire/zoneDeMer';
+import { ventDeNavigationSchema } from '../../grammaire/ventDeNavigation';
 import { listeCle } from '../../grammaire/collection-cle';
 import { facesDuDe } from '../../../../engine/tables';
 import { totalDuDe } from '../../../../engine/dice';
@@ -188,6 +189,8 @@ const champs = {
     joursDePose: { label: 'Durée de pose d’une Amélioration (jours)' },
     maison: { label: 'Arbitrage maison' },
   }),
+  /** Le vent qui mène un navire. MDG 13 l.249-305 */
+  vent: ventDeNavigationSchema,
 };
 
 const doc = document(
@@ -206,6 +209,7 @@ const doc = document(
     phares: { label: 'Phares et clochers', hint: 'Portée de détection des phares, orientation par clocher' },
     longsVoyages: { label: 'Longs voyages', hint: 'Milles par jour et par point de Mouvement, progression par DR, vivres et eau achetés pour la cale' },
     poursuite: { label: 'Course-poursuite', hint: "Distances d'échappement, delta de DR, pénalité à faible Mouvement" },
+    vent: { label: 'Navigation au vent', hint: 'Bascules et rose des vents, gréement de course, voiles à affaler, navire encalminé' },
     reparation: { label: 'Réparations au port', hint: 'Coût, durée et rendement des réparations de coque, dont la réparation temporaire' },
   },
   { codex: { keys: ['seaNavigation'] }, edit: { object: 'unique' } },

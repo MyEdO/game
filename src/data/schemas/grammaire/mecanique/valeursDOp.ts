@@ -23,8 +23,9 @@ import { structureDuDomaine } from '../interne/domaine';
 import { collectionDuCatalogue, entreeDe } from '../../catalogue/catalogue';
 import type { Catalogue } from '../../catalogue/catalogue';
 import { sourcesDuCatalogue } from '../../../../engine/croissances';
-import { messageRecurrenceHorloge } from '../../../../engine/ops/contexte';
+import { aUneHorloge, messageRecurrenceHorloge } from '../../../../engine/ops/contexte';
 import { opDemandeUnDe } from '../../../../engine/faitsDOp';
+import { estOpQuiForge } from '../../../../engine/famillesDOps';
 import { NARRATIVE_MARKERS } from '../../../../engine/conditions';
 import { opsRetenues } from '../../../../engine/flowCore';
 import type { lireLesCiblesPsy } from '../reference';
@@ -38,6 +39,10 @@ import type { GameOp } from './typesDesOps';
 /** Régime d'une liste d'ops, posé par sa fabrique (`passifsDe`, `executeesDe`) et lu par IDENTITÉ : une
  *  liste construite à la main n'en a aucun. */
 export type RegimeDeListe = 'passive' | 'executee';
+
+/** Le Groupe qu'un effet durable désigne, nommé, ou l'argument du porteur (`ARG_TEMPLATE`). ADE II 02 l.269 */
+export const groupeDeLEffetSchema = ref(ouReserve(idDe('groupe', undefined, { nue: true }), ARG_TEMPLATE));
+export const META_DU_GROUPE_DE_L_EFFET = { label: 'Groupe que l’effet désigne', texte: { regime: 'technique' } } as const;
 export const REGIMES_DES_LISTES = new WeakMap<object, RegimeDeListe>();
 
 /** Le régime d'une liste d'ops, `undefined` hors de `passifsDe` et `executeesDe`. */
@@ -189,6 +194,16 @@ export function refuserLesDes(ops: readonly unknown[] | undefined, ctx: z.Refine
   });
 }
 
+/** Refuse sous `champ`, liste que la sortie d'un État joue hors de toute op, ce qu'elle ne peut tenir : un dé (`refuserLesDes`), un
+ *  objet à forger (`estOpQuiForge`), une durée d'horloge que la pose d'un pion ne porte pas (`daterLesDurees`). #5101 */
+export function refuserHorsDUneSortie(ops: readonly unknown[] | undefined, ctx: z.RefinementCtx, champ: string): void {
+  refuserLesDes(ops, ctx, champ);
+  (ops as readonly GameOp[] | undefined)?.forEach((o, i) => {
+    for (const { op } of opsRetenues(o, estOpQuiForge)) ctx.addIssue({ code: 'custom', path: [champ, i], message: `op « ${String(op)} » : la sortie d’un État ne crée aucun objet.` });
+    if (aUneHorloge(o as Parameters<typeof aUneHorloge>[0]) && (o.op !== 'condition' || o.carried || o.jusquALAube)) ctx.addIssue({ code: 'custom', path: [champ, i], message: `op « ${o.op} » : à la sortie d’un État, seule la pose d’un État dure un temps d’horloge, en minutes ou en heures, sans être portée par un effet.` });
+  });
+}
+
 /** Qui se teste avant un acte hostile, op `testDAgir`. TOS 28 l.13, l.190 */
 export const contreQuiSeTesterSchema = enumNomme({ auteur: 'le porteur contre l’auteur', lunLAutre: 'l’un contre l’autre' });
 
@@ -216,7 +231,7 @@ export const franchissementDeZoneSchema = enumNomme({ entree: 'en y entrant', so
  *  DSLF 018 l.49 */
 export const cibleObjetSchema = nommerChamps(z.strictObject({
   dans: enumNomme({ tenus: 'tenu ou porté', possessions: 'parmi ses possessions' }),
-  nature: enumNomme({ aliment: 'aliment', liquide: 'liquide', sauvage: 'aliment cueilli ou chassé' }).optional(),
+  nature: enumNomme({ aliment: 'aliment', liquide: 'liquide', sauvage: 'aliment cueilli ou chassé', alimentOuVetement: 'aliment ou vêtement' }).optional(),
   matiere: matiereViseeSchema.optional(),
   magique: z.boolean().optional(),
   deValeur: z.literal(true).optional(),

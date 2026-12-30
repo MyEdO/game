@@ -1,7 +1,7 @@
 import { rendre } from '../../../../hotes/pions/renduDAventure';
 import { deTroisQuarts } from '../../../../hotes/pions/posture';
 import { describe, expect, it } from 'vitest';
-import { dessinDeLaCoiffure, entreeDe } from '../../../../src/noyau';
+import { collectionDuCatalogue, entreeDe } from '../../../../src/noyau';
 import { progression } from '../noyau';
 import * as J from '../jeu';
 import { busteDuHeros, carteDeHeros } from './pieces';
@@ -30,11 +30,12 @@ describe('le libellé de carrière et le portrait suivent le sexe du héros', ()
   });
 
   it('une naine n’a pas de barbe ; un nain la garde', () => {
-    const { h } = soldate();
+    const { e, h } = soldate();
     const naine = { ...h, c: { ...h.c, species: 'nains' } };
     const nain = { ...naine, c: { ...naine.c, appearance: { ...naine.c.appearance!, sex: 'M' as const } } };
-    const barbe = /<path[^>]*>/.exec(deTroisQuarts(dessinDeLaCoiffure({ id: 'barbe-longue' }).svg!))![0];
-    expect(rendre(busteDuHeros(naine))).not.toContain(barbe);
-    expect(rendre(busteDuHeros(nain))).toContain(barbe);
+    const barbes = collectionDuCatalogue('gardeRobe', e.etat.catalogue).flatMap((c) => (c.kind === 'coiffure' && c.auVisage && c.svg ? [/<path[^>]*>/.exec(deTroisQuarts(c.svg))![0]] : []));
+    const portees = (qui: J.Heros) => barbes.filter((b) => rendre(busteDuHeros(qui)).includes(b));
+    expect(portees(naine)).toEqual([]);
+    expect(portees(nain)).toHaveLength(1);
   });
 });

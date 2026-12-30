@@ -1,3 +1,5 @@
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { AXES_DU_CIEL, degresDeLAxe, refDuDegre } from '../../engine/ciel';
 import { describe, it, expect } from 'vitest';
 import { RULE_REF } from '../../engine/ruleRefs';
 import { refDeRegle } from '../../engine/reglesChiffrees';
@@ -23,7 +25,7 @@ describe('les fiches citées par les lignes sociales RÉSOLVENT au Codex (#1153 
 
   it('la fiche de la règle de Statut (LDB 08) s’ouvre aussi — même porte', () => {
     expect(codexLookupById(refDeRegle('statut').category, refDeRegle('statut').id)).toBeTruthy();
-    expect(codexLookupById(RULE_REF['meteo-maritime'].category, RULE_REF['meteo-maritime'].id)).toBeTruthy();
+    expect(AXES_DU_CIEL.flatMap((axe) => degresDeLAxe(axe, catalogueDuProcessus()).map((d) => refDuDegre(axe, d.id))).filter((r) => !codexLookupById(r.category, r.id)), 'un degré du ciel sans fiche').toEqual([]);
     expect(codexLookupById(RULE_REF['exposition-hydrique'].category, RULE_REF['exposition-hydrique'].id)).toBeTruthy();
   });
 });

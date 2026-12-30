@@ -7,8 +7,7 @@ import { enumNomme } from './enums';
 
 /**
  * Niveau de `Difficulty` (`src/engine/types.ts`) tel qu'il apparaît en DONNÉE — vu sur plusieurs
- * datasets naval-commerce (`sea-navigation.json`, `sea-cargo.json`, `land-cargo.json`,
- * `sea-weather.json`) qui portent tous des champs `difficulty`/`*Difficulty` typés `Difficulty` par
+ * datasets naval-commerce (`sea-navigation.json`, `sea-cargo.json`, `land-cargo.json`) qui portent tous des champs `difficulty`/`*Difficulty` typés `Difficulty` par
  * leurs consommateurs (`DATA as unknown as { ... difficulty: Difficulty ... }`). Les 10 valeurs du
  * type canon (LDB Tests + extrêmes EDO App.2) — pas seulement le sous-ensemble présent aujourd'hui —
  * car c'est le type que les consommateurs attendent, une future entrée peut légitimement en ajouter.

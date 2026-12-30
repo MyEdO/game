@@ -19,11 +19,11 @@ import { COMPOSITION, type Bande, type LIVRE } from './livre';
 import malepierreProjet from './malepierre-projet.json';
 import type { JeuOuvert } from '../../src/hote/partie';
 
-const { worldMap: carte, scenes, narratif, ...identite } = malepierreProjet;
-type Lieu = (typeof carte.places)[number];
+type Lieu = (typeof malepierreProjet.worldMap.places)[number];
 
 /** Le quartier où la faction `faction` s'établit : celui de son camp, ou, d'un camp hors des ruines, la porte où mène sa route. */
 function quartierDe(faction: Bande): Lieu {
+  const carte = malepierreProjet.worldMap;
   const camp = garanti(carte.places.find((p) => p.compagnies?.some((c) => c.profil === faction)), faction, 'camp de la faction');
   if ('site' in camp) return camp;
   const route = garanti(carte.routes.find((r) => r.a.id === camp.id || r.b.id === camp.id), camp.id, 'route du camp');
@@ -33,6 +33,7 @@ function quartierDe(faction: Bande): Lieu {
 
 /** Le paquet de la semaine 0 de `faction` : le camp de départ de la carte, où attend la bande, son quartier, que tiennent des rôdeurs, et la route de l'un à l'autre. */
 function paquetDuPrologue(faction: Bande) {
+  const { worldMap: carte, scenes, narratif, ...identite } = malepierreProjet;
   const quartier = quartierDe(faction);
   const depart = garanti(carte.places.find((p) => p.id === carte.depart.id), carte.depart.id, 'départ de la carte');
   const bande = garanti(carte.places.flatMap((p) => p.compagnies ?? []).find((c) => c.profil === faction), faction, 'compagnie de la faction');

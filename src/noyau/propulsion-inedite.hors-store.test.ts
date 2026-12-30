@@ -94,7 +94,7 @@ const nacelle = (critiques: string[] = []) => {
   return coque;
 };
 
-const METEO = { precipitations: 'sec', temperature: 'mediane', visibilite: 'degage' } as const;
+const METEO = { precipitations: 'aucune', temperature: 'mediane', visibilite: 'degage' } as const;
 
 describe('un véhicule à voie et propulsions inédites', () => {
   it('part par la carte sur sa voie, au Mouvement qu’elle lui fixe, sous les faits de sa première propulsion', () => {

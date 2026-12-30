@@ -15,9 +15,9 @@
  *
  * Une rangée sans cellule, une cellule sans rangée, un axe ni chaîne ni `{ id }` : ARRÊT nominatif (exit 1), AUCUNE
  * écriture. Un axe déjà `{ id }` et un document sans table croisée passent. Rejouée sur l'arbre migré : no-op
- * byte-identique.
+ * byte-identique. Un document absent est toléré (doctrine #3080).
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -99,6 +99,7 @@ const MIGRATIONS = {
 const ecritures = [];
 for (const [fichier, migrer] of Object.entries(MIGRATIONS)) {
   const chemin = join(ROOT, 'src/data', fichier);
+  if (!existsSync(chemin)) continue;
   const brut = readFileSync(chemin, 'utf8');
   const doc = JSON.parse(brut);
   if (brut !== reserialise(doc, brut)) { arrets.push(`${fichier} : forme non canonique`); continue; }

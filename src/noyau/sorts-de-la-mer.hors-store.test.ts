@@ -278,23 +278,23 @@ describe('les Tourbillons en combat naval', () => {
 
 describe('les Détroits et les Tourbillons en voyage', () => {
   const HEROS = pion('barreur', 'groupe', 1, { skills: [{ id: 'voile', spec: 'cogue', characteristic: 'agilite', advances: 30 }] as never, characteristics: { agilite: 30, sociabilite: 40 } as never, talents: [{ talentId: 'invocation', spec: 'manann', times: 1 }] as never });
-  const partir = (detroit?: Pick<MapRoute, 'detroit' | 'courantDuDetroit'>, kmDone = 0, fast = false) => {
+  const partir = (detroit?: Pick<MapRoute, 'detroit' | 'courantDuDetroit'>, kmDone = 0, fast = false, rythme?: number) => {
     const route = { ...carteDeMer.routes[0], ...detroit };
     const b = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE), graine: 4, desFixes: true, etat: {
       party: [{ ...HEROS, id: 'mage' }], scene: emptyScene('port-a', 2, 2), worldMap: { ...carteDeMer, routes: [route] },
       ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }), gameTime: 160 * 1440 + 480, lastUpkeepDay: 160,
       vessel: { uid: 'n', vehicleId: 'cogue', jauges: moralDeTest(), daysToEvent: 9 },
     } });
-    b.getState().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour', fast });
+    b.getState().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour', fast, rythme });
     if (kmDone) b.setState((s) => ({ travelPlan: { ...s.travelPlan!, kmDone } }));
     return b;
   };
-  /** Mène la journée jusqu'au Test de Navigation ; ce que le courant a fait des milles, et les DR qu'il retire. */
-  const auTest = (b: Banc) => {
+  /** Mène la journée jusqu'à l'étape `kind`, le Test de Navigation sinon ; ce que le courant a fait des milles, et les DR qu'elle perd. */
+  const auTest = (b: Banc, kind = 'merProgressionNavigation') => {
     for (let i = 0; i < 40; i++) {
       const c = b.getState().pendingCascade;
       const etape = c?.participants[c.cursor];
-      if (!etape || etape.kind === 'merProgressionNavigation') return [b.getState().travelPlan!.kmDone, (etape?.modsDR ?? []).reduce((n, m) => n + m.dr, 0)];
+      if (!etape || etape.kind === kind) return [b.getState().travelPlan!.kmDone, (etape?.modsDR ?? []).reduce((n, m) => n + m.dr, 0)];
       avanceEtapeCascade(b.getState, (e) => (e.kind.startsWith('mer-meteo') ? 3 : 1), (e) => (e.kind === 'merProgressionChoix' ? 'nav' : undefined));
     }
     return undefined;
@@ -306,6 +306,19 @@ describe('les Détroits et les Tourbillons en voyage', () => {
     ['fort, en travers', { detroit: { id: 'fort' }, courantDuDetroit: 'nord' }, 300, [300, -3]],
   ])('Détroit %s : il entraîne le navire de son M avant la Progression et pèse sur la Navigation', (_nom, detroit, kmDone, attendu) => {
     expect(auTest(partir(detroit, kmDone))).toEqual(attendu);
+  });
+
+  it('la coque encrassée au niveau 5 perd 1 DR à la Navigation (MDG 13 l.159)', () => {
+    const b = partir({}, 100);
+    b.setState((s) => ({ vessel: { ...s.vessel!, fouling: { niveau: 5 } } }));
+    expect(auTest(b)).toEqual([100, -1]);
+  });
+
+  it('forcer le rythme n’est pas un Test de Navigation : ni le Détroit ni les Salissures n’y pèsent (MDG 13 l.97)', () => {
+    const b = partir({ detroit: { id: 'fort' }, courantDuDetroit: 'nord' }, 300, false, 1);
+    b.setState((s) => ({ vessel: { ...s.vessel!, fouling: { niveau: 5 } } }));
+    const [, perdus] = auTest(b, 'mer-forcer-le-rythme')!;
+    expect([b.getState().pendingCascade?.participants.some((e) => e.kind === 'mer-forcer-le-rythme'), perdus]).toEqual([true, 0]);
   });
 
   // MDG 13 l.505 ; MDG 15 l.25
