@@ -31,7 +31,17 @@ import { defilerAuPied } from '../kit/listes';
 import { poserLesInsecables } from '../kit/survols';
 import { combatAutomatique } from './cadence';
 import { tenirLeCombat } from './combatALEcran';
-import { FICHE_NEUVE, idDuRang, montrerLaZone, pageAuClic, type PageDeLaFiche, porteurDuClicDroit, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
+import {
+  FICHE_NEUVE,
+  idDuRang,
+  montrerLaZone,
+  pageAuClic,
+  type PageDeLaFiche,
+  porteurDuClicDroit,
+  poserLaMain,
+  RANGS_A_JOUER,
+  retirerLaMain,
+} from './mainDuJoueur';
 import { poserCeQuiCache, retirerCeQuiCache } from './devantLesPions';
 import { offrirLesAretes, offrirLesPortes, porterLesOffresDuChamp } from './offresDuChamp';
 import { auDoigt, encore, montrerLaCase } from './toucherDesCases';
@@ -39,6 +49,7 @@ import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { libelleDeLaSource } from '../../src/hote/desAuJournal';
 import { redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
 import { poserLeCamp } from './campDuPion';
+import { poserLaCorde } from './cordeDuGrappin';
 import { coucher, gisant, poseGisante, seCouche } from './pionCouche';
 import { deploiementEnVue, solDuTourEnVue, type CombattantProjete, type SolDuTourEnVue, type ViseeDuSol } from '../../src/hote/projection';
 import { esc, jauge, plaque, portrait, rondsDuZoom, ruban } from '../kit/kit';
@@ -112,23 +123,6 @@ function poserLaFigurine(el: HTMLElement, c: CombattantProjete, parLeMonde: bool
   if (svg) svg.outerHTML = dessin;
   else el.insertAdjacentHTML('afterbegin', dessin);
   sourcesDesFigurines.set(el, source);
-}
-
-/** Où un lanceur tient sa ligne, dans le repère de son pied : ses mains, devant lui. */
-const MAINS_DU_LANCEUR: Point = [0, -46];
-/** Ce dont fléchit une corde tendue, en part de sa longueur. */
-const FLECHE_DE_LA_CORDE = 0.06;
-
-/** La corde tendue du grappin `c`, de son anneau (`teteDeLaFigurine`) aux mains de son lanceur, à `[dx, dy]` de son pied
- *  dans son repère : dessinée derrière sa figure (`.corde`), retirée quand personne ne la tient. MyEdO/game#7418 */
-function poserLaCorde(el: HTMLElement, c: CombattantProjete, lanceur: Point | null): void {
-  el.querySelector(':scope > svg.corde')?.remove();
-  if (!lanceur) return;
-  const [ax, ay] = teteDeLaFigurine(c, c.camp);
-  const [bx, by] = [lanceur[0] + MAINS_DU_LANCEUR[0], lanceur[1] + MAINS_DU_LANCEUR[1]];
-  const milieu = [(ax + bx) / 2, (ay + by) / 2 + Math.hypot(bx - ax, by - ay) * FLECHE_DE_LA_CORDE];
-  const d = [`M${ax},${ay}`, `Q${milieu}`, `${bx},${by}`].join(' ');
-  el.insertAdjacentHTML('afterbegin', `<svg class="corde" viewBox="${-PIED_DU_PION[0]} ${-PIED_DU_PION[1]} 100 150" aria-hidden="true"><path class="cerne" d="${d}"/><path d="${d}"/><path class="toron" d="${d}"/></svg>`);
 }
 
 /** Le sol posé `sol` (`Plateau.svg`) devenu le dessin `svg` d'un plateau redessiné, sans reposer ce qui n'a pas changé :

@@ -19,7 +19,16 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { fixtureText } from '../i18n/fixtureText';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { shipboardSouls } from './shipCrew';
-import { coqueDeDescente, buildRiverDayCascade, buildRiverPlan, runRiverDays, continueRiverDayAfterCascade, continueRiverDayAfterExposure, hasBatelier, reparationDeCommande } from './riverVoyageFlow';
+import {
+  coqueDeDescente,
+  buildRiverDayCascade,
+  buildRiverPlan,
+  runRiverDays,
+  continueRiverDayAfterCascade,
+  continueRiverDayAfterExposure,
+  hasBatelier,
+  reparationDeCommande,
+} from './riverVoyageFlow';
 import { hasCondition, stacks } from '../engine/conditions';
 import { ouvrirLesCritiques } from './critiqueDeNavire';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
