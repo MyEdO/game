@@ -15,7 +15,6 @@ import { consumeAmmo } from '../../engine/items/inventaire';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { inBattleId } from '../monde/combatants';
 import { bearingPostes, postesPretsAFaireFeu } from '../monde/shipBattery';
 import { jourDeVoyageActif, meteoDuLieu } from '../meteoDuLieu';
 import type { MeteoDuLieu } from '../meteoDuLieu';

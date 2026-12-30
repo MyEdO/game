@@ -44,6 +44,7 @@ import type { FragmentDeTables } from './tablesPosees';
 import type { Pt } from './monde/path';
 import type { Applique } from '../engine/faits';
 import { sansLesGensDuBord } from './voyageEnMer/bord';
+import { estLaSceneDuBord } from './registresDuBord';
 
 /** La BORNE hors combat des compteurs de rencontre (`compteursDeRencontreRemis`) : la scène quittée `sceneId` les remet
  *  aux héros du groupe, dont les effets bornés à elle sortent dans `sortis` (`horsDeLaScene`), et aux fiches gardées de ses
@@ -187,8 +188,8 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       battle: null,
       campaignSceneId: target.id,
       enSceneDepuis: s.travelPlan ? null : s.gameTime,
-      // La scène de la route quittée, le voyage s'interrompt : `reprendreLeVoyage` le finira. MyEdO/game#6190
-      ...(s.travelPlan && s.scene?.id !== target.id ? { travelPlan: { ...s.travelPlan, interrupted: true } } : {}),
+      // La scène de la route quittée, le voyage s'interrompt : `reprendreLeVoyage` le finira ; monté à bord, il se poursuit. MyEdO/game#6190
+      ...(s.travelPlan && s.scene?.id !== target.id && !estLaSceneDuBord(s, target.id) ? { travelPlan: { ...s.travelPlan, interrupted: true } } : {}),
     }));
     poserLesInvocations();
     if (sortis.length) get().ecrireAuJournal(sortis);
