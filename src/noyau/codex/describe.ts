@@ -94,6 +94,10 @@ function flowSummary(f: Flow, etats: readonly EtatDeclare[], cat: Catalogue): st
   }
 }
 
+/** Le pli « Détail technique » : la forme d'atelier `tech`, quand elle dit autre chose que la phrase du joueur. */
+const detailTechnique = (human: string, tech: string): CodexRow[] =>
+  (tech && tech.toLocaleLowerCase('fr') !== human.toLocaleLowerCase('fr') ? [{ t: 'fold', summary: t('codex.describe.detailTechnique'), text: tech }] : []);
+
 /** Effets DÉCLENCHÉS (`TriggeredEffect[]`) → déclencheur + cible, PUIS la phrase JOUEUR (`humanize`) de ce
  *  que l'effet fait, avec la forme TECHNIQUE d'atelier (`flowSummary`) repliée dans « Détail technique ». */
 const effectRows = (effects: TriggeredEffect[] | undefined, etats: readonly EtatDeclare[], cat: Catalogue): CodexRow[] =>
@@ -105,7 +109,7 @@ const effectRows = (effects: TriggeredEffect[] | undefined, etats: readonly Etat
       { t: 'sub', label: head },
       { t: 'text', text: human || t('codex.describe.aucunEffet') },
     ];
-    if (tech) rows.push({ t: 'fold', summary: t('codex.describe.detailTechnique'), text: tech });
+    rows.push(...detailTechnique(human, tech));
     return rows;
   });
 
@@ -172,7 +176,7 @@ export function spellFlowSection(flow: Flow | undefined, etats: readonly EtatDec
   const tech = flowSummary(flow, etats, cat);
   const rows: CodexRow[] = [];
   if (human) rows.push({ t: 'text', text: human });
-  if (tech) rows.push({ t: 'fold', summary: t('codex.describe.detailTechnique'), text: tech });
+  rows.push(...detailTechnique(human, tech));
   if (flowHasRollTable(flow)) rows.push(...flowOpRows(flow, etats, cat));
   return rows.length ? { title, layout: 'list', rows } : null;
 }
