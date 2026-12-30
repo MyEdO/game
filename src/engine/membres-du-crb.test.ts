@@ -37,7 +37,7 @@ const livre: LivreDeTest = {
 };
 const cat = composer(livre, { coeur: '5e', regles: {} });
 function perdre(c: Combatant, id: string, loc: HitLocation, n = 1): void {
-  poserLesSequelles(c, permanentAmputations([id], loc, n, cat));
+  poserLesSequelles(c, permanentAmputations([id], loc, n, cat), cat);
   consolidateAmputations(c, cat);
 }
 

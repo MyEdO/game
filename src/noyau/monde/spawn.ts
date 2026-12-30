@@ -31,7 +31,7 @@ import {
   type OptionalSwap,
 } from '../../engine/statEntry';
 import { choixDeLArg, type TraitPose } from '../../data/schemas/grammaire/reference';
-import { tablesDeCiblesSchema, type TableDeCibles } from '../../data/schemas/grammaire/valeurs/enums';
+import { tablesDAttacheSchema, type TableDAttache } from '../../data/schemas/grammaire/valeurs/enums';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { memeSpecialisation, type RefDesignee } from '../../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -270,9 +270,9 @@ function porterLesMutationsChoisies(c: Combatant, ids: readonly string[], des: S
 /** `c` porte chaque mutation de `mutations` comme la mutation gagnée en jeu (`attacherLaMutation`), ses Cibles tirées
  *  sur `flux`. EDOC 084 l.166, l.183 */
 function porterLesMutations(c: Combatant, mutations: readonly Mutation[], flux: FluxDeDes, cat: Catalogue): void {
-  const cible = (table: TableDeCibles): string => {
+  const cible = (table: TableDAttache): string => {
     const de = deDeCible(table, cat);
-    return cibleTiree(table, totalDuDe(de, flux(de, dataLabel(libelleDeValeur(tablesDeCiblesSchema, table)))), cat);
+    return cibleTiree(table, totalDuDe(de, flux(de, dataLabel(libelleDeValeur(tablesDAttacheSchema, table)))), cat);
   };
   for (const m of mutations) attacherLaMutation(c, m, tablesDeCiblesDe(m).map(cible), null, cat);
 }

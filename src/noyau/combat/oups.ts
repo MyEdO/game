@@ -5,7 +5,7 @@ import type { CascadeStep } from '../pendings/cascade';
 import type { ReactionDeBouclier } from '../pendings/test';
 import type { PendingCasseDArme, QueueDuCoup } from '../pendings/suiteDuCoup';
 import type { Combatant, HitLocation, Weapon } from '../../engine/types';
-import { hitLocationByShape } from '../../engine/localisationDuCoup';
+import { localisationTouchee } from '../../engine/localisationDuCoup';
 import { brasDeLaMain } from '../../engine/localisations';
 import { evDuGeste, journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
@@ -519,7 +519,7 @@ function jouerLeRate(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r: Oups
   if (!cible || !vers || !c.pos) return [];
   if (toucheAffaiblie !== undefined) {
     const sansExplosion: Weapon = { ...weapon, qualities: weapon.qualities.filter((q) => !qualiteACapacite({ ...weapon, qualities: [q] }, 'explosion', cat)) };
-    const lieu = hitLocationByShape(reverseRoll(jetDuTest(r)), cible.bodyShape, cat);
+    const lieu = localisationTouchee(reverseRoll(jetDuTest(r)), cible, cat);
     return toucherDeLOups(c, sansExplosion, cible, lieu, toucheAffaiblie + (jetDuTest(r) % 10), jetDeLOups(r), cat, crochetsDeBlessure(get, set).onPerteHorsCoup);
   }
   if (!chute) return [];
@@ -591,13 +591,13 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, ma
       }
       c.criticalWounds = (c.criticalWounds ?? 0) + 1; // LDB 14 l.29
       const leg = lieuTire(TABLE_DE_LA_JAMBE, des.get(CLE_JAMBE), catalogue); // LDB 14 l.29
-      log.push(...poserLesSequelles(c, [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', leg), bonus(effectiveChar(c, 'endurance', catalogue)), leg, catalogue)]));
+      log.push(...poserLesSequelles(c, [traumaAvecConvalescence(dechirureFractureFicheId('dechirure', 'mineur', leg), bonus(effectiveChar(c, 'endurance', catalogue)), leg, catalogue)], catalogue));
       break;
     }
     case 'hitAlly': {
       if (exposes.length) {
         const ally = exposes[(des.get(CLE_ALLIE) ?? 1) - 1];
-        const loc = hitLocationByShape(reverseRoll(jetDuTest(r)), ally.bodyShape, catalogue);
+        const loc = localisationTouchee(reverseRoll(jetDuTest(r)), ally, catalogue);
         log.push(...toucherDeLOups(c, weapon, ally, loc, degats, jetDeLOups(r), catalogue, perdre)); // LDB 13 l.159
       }
       break;
