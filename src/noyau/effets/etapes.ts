@@ -291,7 +291,7 @@ export const TABLES = {
       jouerFlowEntier(runFlow(get, set, branche ?? EMPTY_FLOW, meta.flowLabel, porteur, meta.issue));
       return { applique: [] };
     },
-    /** Contraction de l'équipage collectif (`appliquerALEquipage`) : le verdict de sa rangée. LDB 20 l.25 ; MDG 79 l.65 */
+    /** Contraction de l'équipage collectif (`contracterABord`) : le verdict de sa rangée. LDB 20 l.25 ; MDG 79 l.65 */
     [MALADIE_DE_L_EQUIPAGE]: (get, set, step) => ({
       applique: (step.participants ?? []).flatMap((row) => contracterABord(get, set, row, String(step.meta?.disease ?? ''), dayIndex(get().gameTime), { instant: !!step.meta?.instant })),
     }),

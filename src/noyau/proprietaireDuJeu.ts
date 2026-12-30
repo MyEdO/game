@@ -35,6 +35,7 @@ import { preferenceDef, type IdDePreference, type PrefValue } from './preference
 import type { RNGAGraine } from '../engine/dice';
 import { patchDeLEquipement } from './monde/carrier';
 import { narratifDuPaquet, poserLeRegistre, reposerPaquetDeCampagne, retirerLeRegistre, type SceneDuRegistre } from './monde/registreDesScenes';
+import { reposerLaSceneDuBord } from './voyageEnMer/bord';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Un écrit de zustand : un objet, ou une fonction de l'état, fusionné au premier niveau. */
@@ -206,6 +207,7 @@ export function ouvrirLeProprietaire(
   setDesFixes(entrees.desFixes);
   poser();
   reposerPaquetDeCampagne(etatInitial.campaignDoc, etat.catalogue);
+  reposerLaSceneDuBord(etat, etat.catalogue);
   // Une save ne porte pas les auras reçues (`snapshotSave`) : l'état ouvert les projette de ses possessions.
   etat = { ...etat, ...transitionDuJeu({ ...etat, possessions: [] }, etat) };
 

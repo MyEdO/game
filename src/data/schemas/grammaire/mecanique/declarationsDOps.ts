@@ -286,27 +286,27 @@ export const DECLARATIONS_D_OPS = {
     op: z.literal('crewTestMod'),
     mod: z.number(),
   }), { op: { label: "opération" }, mod: { label: "modificateur" } }),
-  /** Une pièce perd 1 PA, ou tous ses PA (`entiere`, CCF 06 l.21) : du cuir porté, ou l'objet nommé, l'exemplaire porteur de l'effet même rangé. `epargne` : l'effet
-   *  durable de l'exemplaire qui se lève à la place. `localisation: 'toutes'` : un Point d'Armure à chaque
-   *  Localisation, dans la matière dite. LDB 47 l.236 ; TOS 20 l.9 ; VDM 69 l.269 */
+  /** Une pièce perd 1 PA, ou tous ses PA (`entiere`, CCF 06 l.21) : du cuir porté, à la Localisation dite ou que choisit l'auteur, ou l'objet nommé, l'exemplaire
+   *  porteur de l'effet même rangé. `epargne` : l'effet durable de l'exemplaire qui se lève à la place. `localisation: 'toutes'` : un Point d'Armure à chaque
+   *  Localisation, dans la matière dite ; `moitie` : la moitié, arrondie au supérieur, y reste aux pièces de `bypass`. LDB 47 l.236 ; TOS 20 l.9 ; VDM 69 l.269 ; MDG 34 l.13 */
   damageArmour: nommerChamps(z.strictObject({
     op: z.literal('damageArmour'),
     matiere: z.literal('cuir').optional(),
     /** Les PA portés que l'op détruit, chacun tiré au dé parmi ceux qui restent. HEPG 42 l.35 */
     auHasard: formulaSchema.optional(),
-    /** Les pièces de cette sorte à la Localisation touchée, détruites. TOS 28 l.57 */
+    /** Les pièces de cette sorte à la Localisation touchée, détruites, ou réduites partout (`moitie`). TOS 28 l.57 ; MDG 34 l.13 */
     bypass: enumNomme({ metal: 'le métal', nonMagic: 'le non-magique' }).optional(),
     localisation: z.union([hitLocationSchema, enumNomme({ toutes: 'toutes' })]).optional(),
-    atHitLocation: z.literal(true).optional(),
+    atHitLocation: z.literal(true).optional(), moitie: z.literal(true).optional(),
     objet: ref('trapping').optional(),
     epargne: effetDurableSchema.optional(),
     entiere: z.literal(true).optional(),
   }).superRefine((o, ctx) => {
     const vises = [o.matiere, o.localisation, o.atHitLocation, o.objet, o.auHasard, o.bypass].filter((v) => v !== undefined).length;
-    if (o.localisation === 'toutes' ? vises !== 2 || o.matiere === undefined : vises !== 1) ctx.addIssue({ code: 'custom', path: ['matiere'], message: 'damageArmour vise une matière (`matiere`), une Localisation (`localisation`), celle de la touche (`atHitLocation`), l’objet porté (`objet`), des Points d’Armure au hasard (`auHasard`) ou les pièces d’une sorte à la Localisation touchée (`bypass`) : exactement l’un d’eux, ou une matière à toutes les Localisations.' });
+    if (vises !== (o.localisation && (o.matiere || o.moitie) ? 2 : 1) || (o.localisation === 'toutes' && vises === 1) || (o.moitie && (!o.bypass || o.localisation !== 'toutes'))) ctx.addIssue({ code: 'custom', path: ['matiere'], message: 'damageArmour vise une matière (`matiere`), une Localisation (`localisation`), celle de la touche (`atHitLocation`), l’objet porté (`objet`), des Points d’Armure au hasard (`auHasard`) ou les pièces d’une sorte à la Localisation touchée (`bypass`) : exactement l’un d’eux, ou une matière à une Localisation ou à toutes, ou la moitié des pièces d’une sorte (`moitie`) à toutes.' });
     if (o.epargne !== undefined && o.objet === undefined) ctx.addIssue({ code: 'custom', path: ['epargne'], message: 'Seul un objet désigné (`objet`) porte l’effet durable qui l’épargne.' });
     if (o.entiere && o.objet === undefined) ctx.addIssue({ code: 'custom', path: ['entiere'], message: 'Seul un objet désigné (`objet`) perd tous ses Points d’Armure.' });
-  }), { op: { label: "opération" }, matiere: { label: "matière" }, bypass: { label: "armure touchée, détruite" }, auHasard: { label: "PA détruits au hasard", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, localisation: { label: "localisation" }, atHitLocation: { label: "à la localisation touchée" }, objet: { label: "objet porté" }, epargne: { label: "épargné par", hint: "L’effet durable de l’objet qui se lève à la place du Point d’Armure" }, entiere: { label: "tous ses Points d’Armure" } }),
+  }), { op: { label: "opération" }, matiere: { label: "matière" }, bypass: { label: "armure touchée, détruite" }, auHasard: { label: "PA détruits au hasard", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, localisation: { label: "localisation" }, atHitLocation: { label: "à la localisation touchée" }, moitie: { label: "la moitié des Points d’Armure" }, objet: { label: "objet porté" }, epargne: { label: "épargné par", hint: "L’effet durable de l’objet qui se lève à la place du Point d’Armure" }, entiere: { label: "tous ses Points d’Armure" } }),
   endTransform: nommerChamps(z.strictObject({
     op: z.literal('endTransform'),
     tag: z.string(),
@@ -1123,10 +1123,10 @@ export const DECLARATIONS_D_OPS = {
   confisquer: nommerChamps(z.strictObject({ op: z.literal('confisquer'), tout: z.literal(true).optional(), magiquesParPenitence: z.literal(true).optional() })
     .refine((o) => !o.magiquesParPenitence || !!o.tout, { path: ['magiquesParPenitence'], message: '`magiquesParPenitence` rend ce que `tout` a pris.' }),
   { op: { label: "opération" }, tout: { label: "tous ses biens" }, magiquesParPenitence: { label: "un objet magique rendu par Pénitence" } }),
-  /** `ecouler` — l'objet `objet` de la cible (`ItemInstance.uid`), que la composition de l'Activité écrit
-   *  (`flowDeLActivite`), part contre `pct` pour cent de sa valeur (`valeurDeLObjet`). `clientele` : des seuls objets qui
-   *  ont la leur, là où le lieu compte au moins cette Taille, à la Difficulté qu'elle dit. DSLF 040 l.11 ; VDM 21 l.60-84 */
-  ecouler: declarerPayload({ op: z.literal('ecouler'), pct: formulaSchema, clientele: settlementSchema.optional(), objet: reserve(z.string().optional()) }, { op: { label: "opération" }, clientele: { label: "à sa clientèle", hint: "Dès cette Taille du lieu" }, pct: { label: "part de la valeur (%)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, objet: { label: "objet", texte: { regime: "technique" } } }),
+  /** `ecouler` — l'objet `objet` de la cible (`ItemInstance.uid`, écrit par `flowDeLActivite`), sinon celui qu'elle choisit (`OpAChoix`), part contre
+   *  `pct` pour cent de sa valeur (`valeurDeLObjet`). `unSeulAchat` : d'une pile, un seul de ses achats. `clientele` : des seuls objets qui ont la leur,
+   *  là où le lieu compte au moins cette Taille, à la Difficulté qu'elle dit. DSLF 040 l.11 ; VDM 21 l.60-84 ; CRB 047 l.29 */
+  ecouler: declarerPayload({ op: z.literal('ecouler'), pct: formulaSchema, clientele: settlementSchema.optional(), unSeulAchat: z.literal(true).optional(), objet: reserve(z.string().optional()) }, { op: { label: "opération" }, unSeulAchat: { label: "un seul achat d’une pile" }, clientele: { label: "à sa clientèle", hint: "Dès cette Taille du lieu" }, pct: { label: "part de la valeur (%)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, objet: { label: "objet", texte: { regime: "technique" } } }),
   /** `dette` — la cible doit `montant` sous de cuivre : sa bourse en paie ce qu'elle peut, le reste lui est réclamé à la
    *  clôture de chaque intermède (`ActiveEffect.dette`, `devisDeCloture`). DSLF 040 l.19 */
   dette: nommerChamps(z.strictObject({ op: z.literal('dette'), montant: formulaSchema }), { op: { label: "opération" }, montant: { label: "montant (sous de cuivre)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),

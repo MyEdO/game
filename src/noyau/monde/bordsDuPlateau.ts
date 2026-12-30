@@ -51,8 +51,9 @@ export function bordsDuDeploiement(scene: Scene, enc: EncounterDef, nombre: numb
   }));
 }
 
-/** D'où part un camp, ce à quoi il fait face, et s'il se serre autour de son départ, faute de colonne le long de son bord. */
-export interface DepartDeCamp { depart: Pt; cibles: readonly Pt[]; serre?: true }
+/** D'où part un camp, ce à quoi il fait face, s'il se serre autour de son départ, faute de colonne le long de son bord, et si une coque
+ *  l'embarque à l'ouverture (`embarquerLeGroupe`). */
+export interface DepartDeCamp { depart: Pt; cibles: readonly Pt[]; serre?: true; embarque?: boolean }
 
 const milieuDe = (r: RectDeCases): Pt => ({ x: r.x + Math.floor(r.w / 2), y: r.y + Math.floor(r.h / 2) });
 

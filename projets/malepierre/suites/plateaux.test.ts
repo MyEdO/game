@@ -72,8 +72,8 @@ describe.each(PLATEAUX)('le plateau « %s »', (id) => {
   const scene = scenes.find((s) => s.id === id)!;
   const depart = scene.entities.find((e) => e.kind === 'heroStart')!.pos!;
   const adverse = scene.entryPoints!.adverse!;
-  const ouest = formationDeCombat(scene, depart, EFFECTIF);
-  const est = formationDeCombat(scene, adverse, EFFECTIF, new Set(ouest.map(cle)));
+  const ouest = formationDeCombat(scene, depart, EFFECTIF).filter((p) => p !== null);
+  const est = formationDeCombat(scene, adverse, EFFECTIF, new Set(ouest.map(cle))).filter((p) => p !== null);
 
   it('porte sa rencontre, la bande adverse à son point d’entrée, sans aucun avertissement, et le butin des vaincus au vainqueur', () => {
     expect(scene.encounters.map((e) => [e.id, e.adversaire, e.butinDesVaincus])).toEqual([[RENCONTRE_DE_LA_BATAILLE, { id: 'adverse' }, true]]);
@@ -91,7 +91,7 @@ describe.each(PLATEAUX)('le plateau « %s »', (id) => {
   it.each([[4, 4], [CAMPS_ADVERSES.length, 2]])('%i bandes de dix se déploient chacune à son départ, à %i cases l’une de l’autre au moins, chaque membre sur une case à lui (MyEdO/game#5210)', (nombre, ecart) => {
     const prises = new Set<string>();
     const bandes = departsDesCamps(scene, scene.encounters[0]!, depart, nombre).map((d) => {
-      const cases = formationDeCombat(scene, d.depart, BANDE_MOYENNE, prises, capDeLaFormation(d.depart, d.cibles, 'S'), undefined, d.serre);
+      const cases = formationDeCombat(scene, d.depart, BANDE_MOYENNE, prises, capDeLaFormation(d.depart, d.cibles, 'S'), undefined, d.serre).filter((p) => p !== null);
       for (const c of cases) prises.add(cle(c));
       return cases;
     });

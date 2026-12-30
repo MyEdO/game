@@ -1980,9 +1980,9 @@ export interface Combatant {
   /** Coque/navire (`bodyShape:'vehicule'`) : `id`s des Combattants d'ÉQUIPAGE exposés à bord (MDG 71-77).
    *  Un Critique « Équipage » et les Éclats reviennent à ces marins (Critiques de personnage / Dégâts). */
   crewIds?: string[];
-  /** Coque : les marins de la créature `ref` encore en RÉSERVE à bord, qui montent à l'abordage par vagues de
-   *  `vague` quand tout l'équipage exposé (`crewIds`) est hors de combat (`monterLesVagues`). MDG 79 l.62, l.68 */
-  reserveDAbordage?: { ref: string; restant: number; vague: number };
+  /** Coque : les marins encore en RÉSERVE à bord, de la créature `ref`, ou sans elle les gens du bord du navire de campagne, qui
+   *  montent à l'abordage par vagues de `vague` (`monterLesVagues`, `releverLesGensDuBord`). MDG 65 l.68 ; MDG 79 l.62, l.68 */
+  reserveDAbordage?: { ref?: string; restant: number; vague: number };
   /** Pièces d'artillerie MONTÉES sur ce Combattant-coque (source de vérité, MDG 54-70). Au spawn, chaque
    *  poste pose son arme sur le chef de pièce via `mannedPoste`. */
   postes?: ShipPoste[];

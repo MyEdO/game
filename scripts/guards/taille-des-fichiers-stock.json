@@ -120,7 +120,7 @@
   "src/noyau/sceneEdit.test.ts": 1100,
   "src/noyau/sceneEditLecture.ts": 1900,
   "src/noyau/sequence-contrat-socle.hors-store.test.ts": 1400,
-  "src/noyau/shipCrew.ts": 1300,
+  "src/noyau/shipCrew.ts": 1200,
   "src/noyau/targetingModes.ts": 1200,
   "src/noyau/tavernFlow.ts": 3000,
   "src/noyau/travel-flow.hors-store.test.ts": 2800,
