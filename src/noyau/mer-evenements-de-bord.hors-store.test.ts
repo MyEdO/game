@@ -6,7 +6,6 @@ import { capterLesEntrees } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { runSeaDay, continueSeaDayAfterCascade } from './voyageEnMer/journee';
-import { SEA_BOARD_EVENT_TABLE } from './voyageEnMer/tirages';
 import { seedBattleRng } from './battleRng';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
@@ -299,28 +298,26 @@ function evenementDeBordTire(max = 40): CascadeStep {
 describe('Événement de bord RACONTÉ → carte-parchemin (#371 LOT 4, non couvert avant #383)', () => {
   beforeEach(freshState);
 
-  it('un événement de bord FORCÉ (`forcedEventId` + `runSeaDay`) : sa source, son titre et son texte VERBATIM (`sea-events.json`), le dé de sa table, sans jet', () => {
+  it('un événement de bord FORCÉ (`forcedEventId` + `runSeaDay`) : sa rangée (`sea-events.json`), le dé de sa table, sans jet', () => {
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'calme-plat' } } });
     runSeaDay(get, set);
-    const def = seaBoardEventById('calme-plat', get().catalogue)!;
     expect(voyageEnVue(get())!.evenements).toEqual([{
-      source: { table: SEA_BOARD_EVENT_TABLE, id: 'calme-plat' }, title: def.label, text: def.desc, de: { n: 1, sides: 100 },
+      rangee: { category: 'seaBoardEvents', id: 'calme-plat' }, de: { n: 1, sides: 100 },
     }]);
   });
 
   /** CONTRAT (#1426) : l'événement de bord est une ÉTAPE À TABLE du canal de cascade (`mer-evenement-de-bord`, dé de
    *  MONDE) ; le `RecapEvent` naît quand l'étape est DRAINÉE. L'Humeur de Manann décale le dé (MDG 79 l.7). */
-  it('un événement de bord TIRÉ sous l’Humeur de Manann : sa source (table, rangée), le dé naturel et le dé effectif, le dé de sa table', () => {
+  it('un événement de bord TIRÉ sous l’Humeur de Manann : sa rangée, le dé naturel et le dé effectif, le dé de sa table', () => {
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
     set({ vessel: { ...get().vessel!, daysToEvent: 1, jauges: { 'humeur-de-manann': { score: -10 } } }, travelPlan: plan });
     imposerLesD100(70);
     runSeaDay(get, set);
     const etape = evenementDeBordTire();
     expect(etape.worldOwner, 'dé de MONDE : aucun acteur ne le porte').toBe(true);
-    const def = seaBoardEventById('navigation-ordinaire', get().catalogue)!;
     expect(voyageEnVue(get())!.evenements, 'servi à l’hôte par le champ du trajet pendant le jour').toEqual([{
-      source: { table: SEA_BOARD_EVENT_TABLE, id: 'navigation-ordinaire' }, title: def.label, text: def.desc,
+      rangee: { category: 'seaBoardEvents', id: 'navigation-ordinaire' },
       jet: { naturel: 70, effectif: 60 }, de: { n: 1, sides: 100 },
     }]);
   });

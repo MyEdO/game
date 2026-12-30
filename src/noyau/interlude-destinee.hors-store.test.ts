@@ -178,11 +178,9 @@ describe('Soothsayer (CRB 047 l.53)', () => {
     expect(etape).toMatchObject({ kind: 'operationsDe', actorId: 'h', table: { tableId: TABLE } });
     expect(hero().destinee).toEqual(PRECEDENTE);
 
-    const prediction = findEffectTableById(TABLE).entries.find((r) => r.id === NOUVELLE)?.desc;
-    expect(prediction).toBeTruthy();
     banc.actions.jetImposerLeResultat('cascadeTirage', 100, etape!.id);
     expect(courant()).toMatchObject({
-      table: { result: { id: NOUVELLE, roll: 100, lines: [prediction] } },
+      table: { result: { id: NOUVELLE, roll: 100, lines: [] } },
       stake: { key: { entryCategory: 'effectTableRows', entryId: NOUVELLE } },
     });
     expect(hero().destinee).toEqual(PRECEDENTE);
