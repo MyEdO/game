@@ -777,6 +777,7 @@ const NOMMES = [
   'groupe|heros|compagnie',
   // `campSchema` (#5210) : les camps d'une rencontre.
   'groupe|ennemis|camp-3|camp-4|camp-5|camp-6',
+  'groupe|ennemis|camp-3|camp-4|camp-5|camp-6|neutre',
   // `capaciteDeTraitSchema` (#4056) : une capacité de Trait, nommée par le libellé de son champ (`traits.suppressesCapabilities`).
   Object.keys(traitCapabilitiesSchema.shape).join('|'),
   // `capaciteDObjetSchema` (#4056) : une capacité d'objet, nommée par le libellé de son champ (`skills.tool.capability`).

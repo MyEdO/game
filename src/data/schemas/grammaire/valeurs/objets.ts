@@ -10,6 +10,7 @@ import type { PorteeLocale } from '../ref';
 import { entreeDe } from '../../catalogue/catalogue';
 import type { Catalogue } from '../../catalogue/catalogue';
 import { controlerSousPortee } from '../collection-cle';
+import { marquerProduit } from '../interne/produits';
 import { INSTANCIABLE_PAR_ID } from '../sousListes';
 import { enumNomme } from './enums';
 import type { couleursSchema } from './apparence';
@@ -24,7 +25,7 @@ export const entrainementDeProtheseSchema = nommerChamps(z.strictObject({ px: z.
 
 /** Des exemplaires d'un objet : `objet` le désigne, `count` les compte. */
 export const lotDObjetSchema = <O extends z.ZodType, N extends z.ZodType>(objet: O, count: N) =>
-  nommerChamps(z.strictObject({ objet, count }), { objet: { label: 'objet' }, count: { label: 'nombre' } });
+  marquerProduit(nommerChamps(z.strictObject({ objet, count }), { objet: { label: 'objet' }, count: { label: 'nombre' } }), 'lotDObjetSchema', 'lot', { objet, count });
 
 /** La contenance d'un contenant (`container`). */
 export const contenantSchema = nommerChamps(z.strictObject({ capacity: z.number() }), { capacity: { label: 'Capacité' } });

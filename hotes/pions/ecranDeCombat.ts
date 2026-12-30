@@ -30,7 +30,7 @@ import { chromeDuCombat, tourDeCombat } from '../kit/tour';
 import { defilerAuPied } from '../kit/listes';
 import { mettreEnForme } from '../kit/survols';
 import { combatAutomatique } from './cadence';
-import { tenirLeCombat } from './combatALEcran';
+import { combatOuvert, tenirLeCombat } from './combatALEcran';
 import {
   FICHE_NEUVE,
   idDuRang,
@@ -701,7 +701,7 @@ function brancherLesClics(ecran: HTMLElement, vie: AbortSignal) {
     else return;
     ev.preventDefault();
   });
-  addEventListener('keydown', (ev) => { if (enCours?.scene === ecran) auClavier(ev); }, { signal: vie });
+  addEventListener('keydown', (ev) => { if (enCours?.scene === ecran && combatOuvert()) auClavier(ev); }, { signal: vie });
   brancherLesElements(ecran, (jeu) => {
     if (enCours?.scene !== ecran) return;
     if ('reglages' in jeu) return tenirLaPause(jeu.reglages ? { rangs: [0] } : null);
