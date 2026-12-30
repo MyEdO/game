@@ -113,7 +113,7 @@ export const CREATION: Parcours<PageDeCreation> = {
       choix: {
         'rangee-1': { zone: CORPS, ids: ['sexe', 'nom', 'nom-d-emprunt', 'nomDuHeros'], piece: 'nom', rubrique: 'Nom', note: 'tiré ou écrit' },
         'rangee-3': { zone: CORPS, ids: ['physique', 'age', 'taille', 'yeux', 'cheveux'], piece: 'physique', rubrique: 'Physique', note: 'un seul tirage', filet: true },
-        'rangee-4': { zone: CORPS, ids: ['reglerLAge', 'choixYeux', 'choixSecondeCouleur'], piece: 'liste' },
+        'rangee-4': { zone: CORPS, ids: ['reglerLAge', 'reglerLaTaille', 'choixYeux', 'choixSecondeCouleur', 'choixCheveux'], piece: 'liste' },
       },
       detail: { ruban: 'Identité', ids: ['age', 'taille', 'yeux', 'cheveux', 'motivation'], piece: 'identite' },
     },

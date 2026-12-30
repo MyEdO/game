@@ -180,8 +180,9 @@ export const cleDeProgression = (hero: Pick<Combatant, 'progression'>): CleDePro
 export const modeleDe = (hero: Pick<Combatant, 'progression'>): ModeleDeProgression => MODELES_DE_PROGRESSION[cleDeProgression(hero)];
 
 /** Une espèce telle qu'un modèle la joue (`especeDuModele`), avec les Traits facultatifs de son profil sous ce modèle,
- *  seule source de ses variantes (`variantesDeLEspece`). LDB 76 l.45 ; CRB 102 l.13 ; #6003 */
-export type EspeceDuModele = EntreeDuDataset<'species'> & { facultatifs: readonly OptionalEntry[] };
+ *  seule source de ses variantes (`variantesDeLEspece`), et l'âge et l'apparence que sa fiche propose. LDB 76 l.45 ;
+ *  CRB 102 l.13 ; CRB 008 l.45-51 ; #6003 */
+export type EspeceDuModele = EntreeDuDataset<'species'> & { facultatifs: readonly OptionalEntry[] } & Pick<EntreeDuDataset<'especesCrb'>, 'physique'>;
 
 /** L'espèce `id` telle que le modèle `cle` la joue : celle de `species.json`, les Facultatifs de son profil standard du
  *  bestiaire, ou surchargée par son entrée d'`especesCrb.json` (sans entrée : absente), ses Optional Traits compris. Une
@@ -195,7 +196,7 @@ export function especeDuModele(cle: CleDeProgression, id: string, cat: Catalogue
       const e = entreeDe('especesCrb', id, cat);
       return e ? {
         ...sp, movement: e.movement, baseChar: e.baseChar, skills: e.skills, talents: e.talents, traits: e.traits, fate: { fate: e.fate, resilience: 0, extra: 0 },
-        facultatifs: e.optionals ?? [],
+        facultatifs: e.optionals ?? [], physique: e.physique,
       } : undefined;
     }
   }

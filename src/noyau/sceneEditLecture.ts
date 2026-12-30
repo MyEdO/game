@@ -934,7 +934,7 @@ function choixDeLaFicheDeHeros(cat: Catalogue): readonly ChoixDuContexte[] {
 function choixDeLaVariante(heros: FicheDeHerosEcrite, reste: readonly Segment[], cat: Catalogue): readonly ChoixDuContexte[] | undefined {
   const [cle, ...plus] = reste;
   if (plus.length || (cle !== undefined && cle !== 'facultatif' && cle !== 'mutation')) return undefined;
-  const espece = especeDeLaFiche({ speciesId: heros.species.id }, cat);
+  const espece = especeDeLaFiche(partDeLaFiche(heros), cat);
   const offertes = espece ? variantesDeLEspece(espece, cat) : [];
   const tableDe = (facultatif: string | undefined) => {
     const pose = offertes.find((p) => cleDuTrait(p) === facultatif);
