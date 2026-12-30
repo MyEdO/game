@@ -25,11 +25,14 @@
 import { posix as cheminPosix } from 'node:path';
 
 /** Les surfaces du noyau (#2817 D9, #5187) : les portes de `noyau` pour un hôte, la surface entière puis le vocabulaire des
- *  modèles 3D qu'elle réexporte, seuls modules de `src/noyau/` et `src/scenes/` qui réexportent (`murs/reexportation`,
- *  `couchesLint.mjs`). */
-export const SURFACES_DU_NOYAU = Object.freeze(['src/noyau/index.ts', 'src/noyau/vocabulaireDesModeles.ts', 'src/noyau/vocabulaireDesRegles.ts']);
+ *  modèles 3D qu'elle réexporte. */
+export const SURFACES_DU_NOYAU = Object.freeze(['src/noyau/index.ts', 'src/noyau/vocabulaireDesModeles.ts']);
 
-/** Les zones dont la production ne réexporte rien hors de `SURFACES_DU_NOYAU` (#2817 D2, #5081, `murs/reexportation`). */
+/** Les seuls modules des `ZONES_SANS_REEXPORTATION` qui réexportent : les surfaces du noyau, et le vocabulaire des règles, que la première
+ *  réexporte en entier sans qu'un hôte y entre (`murs/reexportation`, `couchesLint.mjs`). */
+export const MODULES_QUI_REEXPORTENT = Object.freeze([...SURFACES_DU_NOYAU, 'src/noyau/vocabulaireDesRegles.ts']);
+
+/** Les zones dont la production ne réexporte rien hors de `MODULES_QUI_REEXPORTENT` (#2817 D2, #5081, `murs/reexportation`). */
 export const ZONES_SANS_REEXPORTATION = Object.freeze(['noyau', 'scenes', 'hote']);
 
 /** Les paquets de l'hôte web (#2817 D9) : fermés par défaut aux zones qui survivent. */

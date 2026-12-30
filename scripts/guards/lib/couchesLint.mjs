@@ -39,7 +39,7 @@ import { cibleLexicale, posix } from './interneLint.mjs';
 import { nomDe, visiteurDArcs } from './arcsDImport.mjs';
 import {
   COUCHES,
-  SURFACES_DU_NOYAU,
+  MODULES_QUI_REEXPORTENT,
   ZONES_SANS_REEXPORTATION,
   dossierDe,
   estZone,
@@ -214,7 +214,7 @@ const testsSurvivants = {
   },
 };
 
-const MSG_REEXPORTATION = `Réexportation (#2882, #2817 D2) : un module de ${ZONES_SANS_REEXPORTATION.map((z) => `\`${dossierDe(z)}/\``).join(' ou ')} ne réexporte rien, hors des surfaces du noyau (${SURFACES_DU_NOYAU.map((s) => `\`${s}\``).join(', ')}) — repointer chaque importeur vers le module qui déclare.`;
+const MSG_REEXPORTATION = `Réexportation (#2882, #2817 D2) : un module de ${ZONES_SANS_REEXPORTATION.map((z) => `\`${dossierDe(z)}/\``).join(' ou ')} ne réexporte rien, hors de ses modules de surface (${MODULES_QUI_REEXPORTENT.map((s) => `\`${s}\``).join(', ')}) — repointer chaque importeur vers le module qui déclare.`;
 
 const reexportation = {
   meta: { type: 'problem' },

@@ -1,5 +1,5 @@
 /**
- * LE VOCABULAIRE DES RÈGLES : ce que la surface du noyau (`./index.ts`, `SURFACES_DU_NOYAU`, `scripts/guards/lib/couches.mjs`) sert à un hôte
+ * LE VOCABULAIRE DES RÈGLES : ce que la surface du noyau (`./index.ts`) sert à un hôte
  * du moteur et des données, sans l'orchestration. Chaque nom vient du module qui le déclare.
  */
 export {

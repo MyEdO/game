@@ -13,6 +13,7 @@ import {
   DROITS_D_UN_PROJET,
   PAQUETS_DE_L_HOTE_WEB,
   RACINES_DES_ZONES,
+  MODULES_QUI_REEXPORTENT,
   SURFACES_DU_NOYAU,
   ZONES_SANS_REEXPORTATION,
   dossierDe,
@@ -344,7 +345,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
       expect(regles(`src/lib/zz-dialecte${ext}`), ext).toEqual(expect.arrayContaining([REGLE, 'murs/zone', SUITE_JOUEE]));
     }
     const [noyau] = sondes('noyau');
-    const horsReexportation = [...SURFACES_DU_NOYAU, voisin(noyau, 0).replace(/\.ts$/, '.test.ts'), voisin(noyau, 1).replace(/\.ts$/, '.testkit.ts'), 'src/noyau/zz.d.ts'];
+    const horsReexportation = [...MODULES_QUI_REEXPORTENT, voisin(noyau, 0).replace(/\.ts$/, '.test.ts'), voisin(noyau, 1).replace(/\.ts$/, '.testkit.ts'), 'src/noyau/zz.d.ts'];
     expect(horsReexportation.filter((rel) => regles(rel).includes(REEX))).toEqual([]);
   });
 
@@ -569,7 +570,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
       ['src/hote/zz-reex-16.ts', "export { composer } from '../data/schemas/catalogue/catalogue';\n", REEX],
       ['src/noyau/zz-reex-9.ts', 'const locale = 1;\nexport { locale };\n', 'passe'],
       ['src/noyau/zz-reex-10.ts', "import { a } from './a';\nexport const valeur = a;\n", 'passe'],
-      ...SURFACES_DU_NOYAU.map((surface): [string, string, string] => [surface, "export { a } from './a';\n", 'passe']),
+      ...MODULES_QUI_REEXPORTENT.map((surface): [string, string, string] => [surface, "export { a } from './a';\n", 'passe']),
       ['src/data/zz-reex-12.ts', "export { a } from './a';\n", 'passe'],
       ['src/noyau/zz-reex-13.test.ts', "export { a } from './a';\n", 'passe'],
       ['src/scenes/zz-reex-14.testkit.ts', "export { a } from './a';\n", 'passe'],

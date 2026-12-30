@@ -220,14 +220,14 @@ dossier listé (`listerEntrees`) entrent dans la clôture jusqu'au point fixe ; 
 un chargeur que la lecture ne suit pas (renommé, déstructuré, atteint par un espace, ou qui fuit) sont rouges. Ces murs lisent le
 code. La configuration unique de Vitest prépare le noyau par `src/test-setup-noyau.ts`.
 `murs/suite-jouee` refuse une suite absente de cette configuration (`racinesDeLaSuite.mjs`).
-`murs/reexportation` refuse, en production de `src/noyau/`, `src/scenes/` et `src/hote/` (`ZONES_SANS_REEXPORTATION`), toute réexportation hors des surfaces
-du noyau (`SURFACES_DU_NOYAU`) ; `murs/quarantaine` refuse, aux fichiers que la config nomme, tout arc vers une cible de ses `cibles`
+`murs/reexportation` refuse, en production de `src/noyau/`, `src/scenes/` et `src/hote/` (`ZONES_SANS_REEXPORTATION`), toute réexportation hors de
+`MODULES_QUI_REEXPORTENT` ; `murs/quarantaine` refuse, aux fichiers que la config nomme, tout arc vers une cible de ses `cibles`
 (le batch générique de cascade et le domaine naval, #328). Banc : `src/eslint-ordre-total-et-purete.test.ts`. Les outils qui lisent le code des zones en dérivent :
 les murs d'oxlint, le périmètre des gardes et les lectures des gates (`RACINES_PRESENTES`, les racines que l'arbre
 porte) ; `tsconfig.json` et `knip.json`, du JSON, ont pour témoin `src/racines-des-zones-json-guard.test.ts`.
 
 Hôtes du noyau (#2898, #2928, #4903 H3) : une zone bâtie sur les droits d'un hôte ou d'un projet, dont la ligne
-importe chaque zone des droits d'un projet (`HOTES_DU_NOYAU`) ; un hôte lit le noyau par ses portes (`SURFACES_DU_NOYAU`) : `src/noyau/index.ts`, et les deux qu'elle réexporte, le vocabulaire des modèles 3D `src/noyau/vocabulaireDesModeles.ts` (#5187) et celui des règles `src/noyau/vocabulaireDesRegles.ts`. Le module commun `hote` (`src/hote/`) importe la porte du noyau, `scenes`, les
+importe chaque zone des droits d'un projet (`HOTES_DU_NOYAU`) ; un hôte lit le noyau par ses portes (`SURFACES_DU_NOYAU`) : `src/noyau/index.ts`, et le vocabulaire des modèles 3D `src/noyau/vocabulaireDesModeles.ts` qu'elle réexporte (#5187). Elle réexporte aussi celui des règles, `src/noyau/vocabulaireDesRegles.ts`, qui n'est pas une porte. Le module commun `hote` (`src/hote/`) importe la porte du noyau, `scenes`, les
 feuilles, et `data` et `schemas`, dont il compose le catalogue d'une partie (#5081) ; un affichage (`texte`, `godot`) a les
 droits d'un hôte plus `hote`, lus d'une seule constante de `COUCHES` (`DROITS_DES_HOTES`) ; `pions` lit `hote`, le kit (`kit`), les feuilles
 et la porte d’`immersion`, sans accès direct au noyau. Les affichages vivent sous `hotes/` (#4903),

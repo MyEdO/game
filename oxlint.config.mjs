@@ -5,7 +5,7 @@ import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { COUTURE_DES_LIBELLES } from './scripts/guards/lib/facesDAffichage.mjs';
 import { collectLabelEntityResolvers } from './scripts/guards/lib/labelLogic.mjs';
-import { RACINES_DES_ZONES, SURFACES_DU_NOYAU, ZONES_SANS_REEXPORTATION, dossierDe } from './scripts/guards/lib/couches.mjs';
+import { MODULES_QUI_REEXPORTENT, RACINES_DES_ZONES, ZONES_SANS_REEXPORTATION, dossierDe } from './scripts/guards/lib/couches.mjs';
 import { DOSSIERS_DE_CODE_DE_MOD } from './scripts/guards/lib/horsDesZones.mjs';
 import { litteralPourGlob } from './scripts/guards/lib/lister.mjs';
 import { marquesDOrigine } from './scripts/guards/lib/marques.mjs';
@@ -714,7 +714,7 @@ const BLOCS_LINT = [
   {
     // #2817 D2
     files: ZONES_SANS_REEXPORTATION.map((z) => `${dossierDe(z)}/**`),
-    excludeFiles: [...SURFACES_DU_NOYAU, '**/*.test.*', '**/*.bench.*', '**/*.testkit.*', '**/*.d.ts'],
+    excludeFiles: [...MODULES_QUI_REEXPORTENT, '**/*.test.*', '**/*.bench.*', '**/*.testkit.*', '**/*.d.ts'],
     rules: { 'murs/reexportation': 'error' },
   },
   {
