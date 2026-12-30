@@ -4,6 +4,7 @@
  */
 import { competenceCouverte, specIsolee } from '../data/schemas/catalogue/ids';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+import type { JetDeTest } from './tests';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import {
   Combatant,
@@ -272,7 +273,7 @@ type PorteeDuSujet = Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'vsGro
 export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie, adversaire, vsStatus, competenceAdverse, monde, etat }: PorteeDuSujet): EtatTestCtx =>
   ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie: adversaire?.id ?? autrePartie, vsStatus, competenceAdverse, monde, etat });
 
-export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'value'>;
+export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'value'> & Pick<JetDeTest, 'arme'>;
 
 /** Le membre de `membres` à la plus faible, à la meilleure, ou à la plus proche de la moyenne des valeurs de Test au
  *  `sujet` (`testValue`), selon `sens`, le premier à égalité. LDB 13 l.77 ; CRB 037 l.37 ; LDB 09 l.91, l.273 */

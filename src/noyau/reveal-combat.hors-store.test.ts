@@ -59,8 +59,8 @@ describe('Conséquences d’attaque en révélation (store)', () => {
     banc.setState({
       battle: { ...b, turn, acted: true },
       pendingCascade: cascadeDeTest(
-        [{ id: 'cons-critique-0', kind: 'critique', reveal: { kind: 'critique', title: 'Coup Critique', dice: 50, lines: [entreeDeNarration(fixtureText('x'))] } }],
-        { title: 'Coup Critique', purpose: 'combat' },
+        [{ id: 'cons-critique-0', kind: 'critique', reveal: { kind: 'critique', title: fixtureText('Coup Critique'), dice: 50, lines: [entreeDeNarration(fixtureText('x'))] } }],
+        { title: fixtureText('Coup Critique'), purpose: 'combat' },
       ),
     });
     // La GARDE UNIQUE de reprise (`combatAdvanceBlocked`) est l'unité mesurée : c'est ELLE que la
@@ -87,8 +87,8 @@ describe('Conséquences d’attaque en révélation (store)', () => {
     banc.setState({
       battle: { ...b, turn, acted: true },
       pendingCascade: cascadeDeTest(
-        [{ id: 'cons-effet-0', kind: 'effet', reveal: { kind: 'effet', title: 'Conséquence', lines: [entreeDeNarration(fixtureText('x'))] } }],
-        { title: 'Test' },
+        [{ id: 'cons-effet-0', kind: 'effet', reveal: { kind: 'effet', title: fixtureText('Conséquence'), lines: [entreeDeNarration(fixtureText('x'))] } }],
+        { title: fixtureText('Test') },
       ),
     });
     expect(combatAdvanceBlocked(banc.getState())).toBe(true);

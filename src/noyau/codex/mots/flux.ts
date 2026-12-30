@@ -172,7 +172,7 @@ export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalo
     case 'sequence': return f.etapes.map((s) => humanizeFlow(s, etats, cat)).filter(Boolean).join(' ; ');
     case 'si': {
       const base = t('codex.flow.si', { cond: humanizeCondition(f.condition, etats, false, cat), alors: humanizeFlow(f.alors, etats, cat) });
-      return f.sinon ? `${base}${t('codex.flow.sinon', { sinon: humanizeFlow(f.sinon, etats, cat) })}` : base;
+      return flowMuet(f.sinon) ? base : `${base}${t('codex.flow.sinon', { sinon: humanizeFlow(f.sinon!, etats, cat) })}`;
     }
     case 'test': {
       const who = testSkillLabel(f.test, cat) ?? t('codex.flow.unTest');

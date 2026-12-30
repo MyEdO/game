@@ -57,6 +57,8 @@ export interface CasterTalent {
   seulDomaine?: true;
   /** Ce que coûtent ses Sorts ; absent : rien. */
   apprentissage?: Apprentissage;
+  /** Le nombre de Sorts offerts que son acquisition a fixé (`TalentInstance.sortsOfferts`). LDB 10 l.715 */
+  sortsOfferts?: number;
   /** Les seuls Sorts que ses Carrières lui laissent de ce Talent (`sortsDuTalentBorne`) ; absent : tous. */
   sortsAdmis?: readonly string[];
 }
@@ -89,7 +91,7 @@ function collecterLesTalentsDeLanceur(c: Combatant, cat: Catalogue): CasterTalen
     const sortsAdmis = sortsDuTalentBorne(c, { id: t.talentId, spec: t.spec }, cat);
     out.push({
       kind: combat.castingKind, spec: combat.domain?.id ?? (t.spec || undefined), talentId: t.talentId, niveau: t.times ?? 1,
-      ...(combat.domain ? { seulDomaine: true as const } : {}), ...(combat.apprentissage ? { apprentissage: combat.apprentissage } : {}), ...(sortsAdmis ? { sortsAdmis } : {}),
+      ...(combat.domain ? { seulDomaine: true as const } : {}), ...(combat.apprentissage ? { apprentissage: combat.apprentissage } : {}), ...(sortsAdmis ? { sortsAdmis } : {}), ...('sortsOfferts' in t ? { sortsOfferts: t.sortsOfferts } : {}),
     });
   }
   return out;
@@ -463,14 +465,21 @@ export function verdictApprentissage(c: Combatant, spell: SpellData, cat: Catalo
 const nombreDuBareme = (c: Combatant, n: NombreOuBonus, cat: Catalogue): number =>
   (typeof n === 'number' ? n : bonus(caracDeProfil(c, n.bonusOf, cat)));
 
-/** Le nombre de sorts que le Talent `t` donne à `c` au choix : celui de son culte (`prieresAuChoixDe`), sinon celui de son
- *  barème (`apprentissage.offerts`), à chaque prise s'ils en valent une ; `undefined` s'il n'en offre aucun. ADE3 53 l.13-15 ;
+/** Le nombre de sorts que le Talent `t` donne à `c` au choix : celui de son culte (`prieresAuChoixDe`), sinon celui que son
+ *  acquisition a fixé (`fixerLesSortsOfferts`) ou que chiffre son barème (`apprentissage.offerts`), à chaque prise s'ils en valent une ; `undefined` s'il n'en offre aucun. ADE3 53 l.13-15 ;
  *  LDB 10 l.625, l.705-709, l.715 ; CRB 021 l.31, l.117, l.348, l.466-468, l.744 */
 export function offertsDuTalent(c: Combatant, t: CasterTalent, cat: Catalogue = catalogueDuProcessus()): number | undefined {
   const auChoix = prieresAuChoixDe(t, cat);
   if (auChoix) return t.kind === 'beni' ? auChoix.beni : auChoix.invocation;
   const bareme = t.apprentissage;
-  return bareme?.offerts ? nombreDuBareme(c, bareme.offerts, cat) * (bareme.unePrise ? t.niveau : 1) : undefined;
+  return bareme?.offerts ? (t.sortsOfferts ?? nombreDuBareme(c, bareme.offerts, cat)) * (bareme.unePrise ? t.niveau : 1) : undefined;
+}
+
+/** Fixe sur l'instance du Talent `ref` que `c` vient d'acquérir le nombre de Sorts qu'un Bonus lui offre. LDB 10 l.715 */
+export function fixerLesSortsOfferts(c: Combatant, ref: RefDesignee, cat: Catalogue): void {
+  const offerts = entreeDe('talents', ref.id, cat)?.combat?.apprentissage?.offerts;
+  if (offerts === undefined || typeof offerts === 'number') return;
+  c.talents = c.talents.map((t) => (t.talentId === ref.id && memeSpecialisation(t.spec, ref.spec) && t.sortsOfferts === undefined ? { ...t, sortsOfferts: nombreDuBareme(c, offerts, cat) } : t));
 }
 
 /** Le nombre de sorts, Rituels compris, que `c` tient de son `maitre` : un par Niveau de Carrière de celui-ci, au plus

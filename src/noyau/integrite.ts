@@ -20,7 +20,7 @@ import { hasQuality } from '../engine/qualities/dispatch';
 import type { OpsCtx } from '../engine/ops/contexte';
 import { effectiveSize } from '../engine/size';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
-import { varierLaReserve } from '../engine/talentEffects';
+import { varierLIndice } from '../engine/talentEffects';
 import { porteeEnCases } from '../engine/grid';
 import { spellOps, type Flow } from '../engine/flowCore';
 import { CATEGORY_BY_SOURCE_KIND, DIFFICULTE_PAR_DEFAUT, type Combatant, type EffectSource, type RaisonDuRetrait } from '../engine/types';
@@ -161,9 +161,9 @@ export function offrirLeDestin(get: Get, set: Set, spec: Pick<Parameters<typeof 
 /** Le Point de Destin que `hero` paie à l'étape `step` acceptée : son fait dans `a`, et sa sortie de la bataille pour `raison`.
  *  LSS 38 l.106 ; EER 014 l.109 */
 export function payerLeDestin(get: Get, step: CascadeStep, hero: Combatant | undefined, raison: RaisonDuRetrait, a: Applique): boolean {
-  const sacrifice = hero && step.chosen === 'oui' ? varierLaReserve(hero, 'fate', -1) : null;
-  if (!hero || !sacrifice) return false;
-  a.push(entreeDeFait(hero, sacrifice, { libelle: garanti(step.label, step.id, 'offre du Destin') }));
+  const sacrifice = hero && step.chosen === 'oui' ? varierLIndice(hero, 'fate', -1, get().catalogue) : [];
+  if (!hero || !sacrifice.length) return false;
+  a.push(...sacrifice.map((fait) => entreeDeFait(hero, fait, { libelle: garanti(step.label, step.id, 'offre du Destin') })));
   if (get().battle) sortirDeLaRencontre(hero, raison, null, a, get().catalogue);
   return true;
 }

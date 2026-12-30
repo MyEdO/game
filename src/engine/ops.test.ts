@@ -1090,8 +1090,8 @@ describe('op `gainResource` — EXACTEMENT le fait `reserve` de la variation ré
   it('±n, au plancher du compteur, à 0 : la variation réelle, rien quand rien ne bouge', () => {
     const c = hero({ fortune: 1, fate: 2 });
     expect(entreesDe(c, [{ op: 'gainResource', resource: 'fortune', amount: 1 }])).toEqual([reserve(c, 'fortune', 1, 2)]);
-    expect(entreesDe(c, [{ op: 'gainResource', resource: 'fate', amount: -1 }])).toEqual([reserve(c, 'fate', -1, 1)]);
-    expect(entreesDe(c, [{ op: 'gainResource', resource: 'fortune', amount: -5 }])).toEqual([reserve(c, 'fortune', -2, 0)]);
+    expect(entreesDe(c, [{ op: 'gainResource', resource: 'fate', amount: -1 }]), 'la Chance ne dépasse plus le Destin réduit (LDB 17 l.7)').toEqual([reserve(c, 'fate', -1, 1), reserve(c, 'fortune', -1, 1)]);
+    expect(entreesDe(c, [{ op: 'gainResource', resource: 'fortune', amount: -5 }])).toEqual([reserve(c, 'fortune', -1, 0)]);
     expect(entreesDe(c, [{ op: 'gainResource', resource: 'fortune', amount: -1 }])).toEqual([]);
     expect([c.fortune, c.fate]).toEqual([0, 1]);
   });

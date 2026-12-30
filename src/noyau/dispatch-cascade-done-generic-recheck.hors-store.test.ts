@@ -51,7 +51,7 @@ describe('dispatchCascadeDone — re-check TOUT-PURPOSE de checkBattleOver (#345
       // visé, d'où l'injection directe plutôt qu'un chemin de jeu réel). Étape d'AFFICHAGE (toujours prête).
       pendingCascade: cascadeDeTest(
         [{ id: 'hypo-1', kind: cleDeFixture('hypoDisplayStep'), actorId: hero.id, outcome: [{ entree: entreeDeNarration(fixtureText('note')) }] }],
-        { title: 'Étape hypothétique' },
+        { title: fixtureText('Étape hypothétique') },
       ),
     });
 

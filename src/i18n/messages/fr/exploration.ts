@@ -111,5 +111,5 @@ export const exploration = {
   'dlg.seTaire': 'En rester là',
   'dlg.testTag': '[{quoi} — {diff}]',
   'dlg.testTagInterlocuteur': '[Jet de l’interlocuteur : {quoi} — {diff}]',
-  'dlg.testTagCumul': '[{quoi} — {diff}, {dr} DR]',
+  'dlg.testTagCumul': '[{quoi} — {diff}, {cumul}]',
 } as const satisfies TextesDe<'exploration'>;

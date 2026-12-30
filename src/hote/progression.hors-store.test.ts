@@ -49,6 +49,7 @@ function sorcier(): Combatant {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Sorcier', seed: 707, careerTalent: { id: 'magie-mineure' } });
   h.spells = ['flechette', 'choc'];
   h.characteristics['force-mentale'] = 25;
+  h.talents = h.talents.map((x) => (x.talentId === 'magie-mineure' ? { ...x, sortsOfferts: 2 } : x));
   return { ...h, id: ID, pos: { x: 1, y: 1 }, xp: 60 };
 }
 

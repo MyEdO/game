@@ -345,7 +345,7 @@ describe('journal — la marque appartient à l’ÉTAPE qui émet, pas au slot 
 
   it('E1 dé POSÉ + E2 dé NATUREL : seule la ligne d’E1 porte la mention', () => {
     banc.getState().ensemencerLeTirage(4);
-    startCascade(banc.getState, banc.setState, { title: 'Séquence', purpose: 'test', steps: [etape('e1'), etape('e2')] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Séquence'), purpose: 'test', steps: [etape('e1'), etape('e2')] });
     banc.getState().jetImposerLeResultat('cascadeTirage', 33, 'e1');
     banc.setState({ journal: [] });
     banc.getState().jetValider('cascade'); // conséquence d'E1 : dé SAISI

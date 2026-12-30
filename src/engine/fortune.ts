@@ -1,4 +1,4 @@
-import { fortuneMax, valeurDeLaReserve, varierLaReserve } from './talentEffects';
+import { fortuneMax, valeurDeLaReserve, varierLaReserve, varierLIndice } from './talentEffects';
 import { chanceInterdite } from './skills';
 import { effetsAgissants } from './suspension';
 import { hasActiveFlag } from './activeFlags';
@@ -158,13 +158,13 @@ export function survivreParLeDestin(
   c: Combatant, auteur: string | null, enRencontre: boolean, a: Applique, cat: Catalogue = catalogueDuProcessus(), survie?: NonNullable<Combatant['mortEnSuspens']>['survie'],
 ): boolean {
   if (c.dead) return false;
-  const sacrifice = varierLaReserve(c, 'fate', -1);
-  if (!sacrifice) return false;
+  const sacrifice = varierLIndice(c, 'fate', -1, cat);
+  if (!sacrifice.length) return false;
   delete c.mortEnSuspens;
   delete c.roundsAvantMortParCritiques;
   delete c.suffocationCountdown;
   delete c.thirst?.joursAvantMort;
-  a.push(entreeDeFait(c, sacrifice));
+  a.push(...sacrifice.map((fait) => entreeDeFait(c, fait)));
   if (survie) {
     const rendu = survie.value - caracDeProfil(c, survie.characteristic, cat);
     c.characteristics[survie.characteristic] += rendu;

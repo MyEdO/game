@@ -297,7 +297,7 @@ describe('la Détection d’artefact, Intuition 50 (LDB 10 l.336)', () => {
   /** MUTATION : `isMagic` forcé vrai ; ou désignation par l'uid de ligne — rouge. */
   it('C14 — une ligne de butin sans magie : aucune aura, l’objet désigné par sa fiche', () => {
     const { banc, a } = marche([]);
-    banc.setState({ pendingLoot: { title: 'Butin (fixture)', gear: [ligneDeButin({ label: 'Dague de fixture', magic: false, effect: { type: 'giveTrapping', objet: { id: RARE }, identified: false } })] } });
+    banc.setState({ pendingLoot: { title: fixtureText('Butin (fixture)'), gear: [ligneDeButin({ label: 'Dague de fixture', magic: false, effect: { type: 'giveTrapping', objet: { id: RARE }, identified: false } })] } });
     expect(evaluer(banc, 'L0', 5, 'detection')).toEqual([
       entreeDeFait(a, { genre: 'objet', ...A, objet: { id: RARE, nom: fixtureText('Dague de fixture') }, issue: 'sansAura', valeur: 0 })]);
   });
@@ -326,7 +326,7 @@ describe('l’Évaluation, Évaluation 50 (LDB 59 l.41 ; LDB 12 l.94)', () => {
   /** MUTATION : `estimation: { min: 0, max: 0 }` — rouge. */
   it('C17 — la ligne d’un objet personnalisé, sans prix de catalogue : évalué sans estimation, désigné par sa ligne', () => {
     const { banc, a } = marche([]);
-    banc.setState({ pendingLoot: { title: 'Butin (fixture)', gear: [ligneDeButin({ label: 'Babiole de fixture', magic: true, effect: { type: 'giveTrapping', custom: 'Babiole', identified: false } })] } });
+    banc.setState({ pendingLoot: { title: fixtureText('Butin (fixture)'), gear: [ligneDeButin({ label: 'Babiole de fixture', magic: true, effect: { type: 'giveTrapping', custom: 'Babiole', identified: false } })] } });
     const faits = evaluer(banc, 'L0', 5);
     expect([faits, banc.getState().pendingLoot!.gear[0].effect!.identified]).toEqual([
       [entreeDeFait(a, faitDeConnaissance(a, { id: 'L0', nom: fixtureText('Babiole de fixture') }, { issue: 'evaluee', valeur: 1 }))], undefined]);
@@ -361,7 +361,7 @@ describe('l’Évaluation, Évaluation 50 (LDB 59 l.41 ; LDB 12 l.94)', () => {
     /** MUTATION : désignation par l'uid de la ligne — rouge. */
     it('C23 — en ligne de butin, d100 01 : la même entrée', () => {
       const { banc, a } = campagne();
-      applyEffectsLoot(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: 'lame-6859' }, identified: false }], 'Coffre (fixture)');
+      applyEffectsLoot(banc.getState, banc.setState, [{ type: 'giveTrapping', objet: { id: 'lame-6859' }, identified: false }], fixtureText('Coffre (fixture)'));
       expect(evaluer(banc, banc.getState().pendingLoot!.gear[0].uid, 1)).toEqual(attendu(a));
     });
   });

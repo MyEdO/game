@@ -54,7 +54,7 @@ import {
   lignesDuTesteur,
   refusDeDetermination,
 } from '../../engine/conditions';
-import { determinationDe, valeurDeLaReserve, varierLaReserve } from '../../engine/talentEffects';
+import { determinationDe, valeurDeLaReserve, varierCeQueDitLaDonnee } from '../../engine/talentEffects';
 import {
   chanceInterdite,
   cleDuTeste,
@@ -103,7 +103,7 @@ import { refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles'
 import { catalogueDu } from '../../engine/catalogueDu';
 import { getTestPolicy } from '../../engine/testPolicy';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
-import { deSaReserve, type CoutChiffre, type SujetDuJet } from '../../data/schemas/grammaire/mecanique/valeursDOp';
+import { deSaReserve, type CoutChiffre } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import type { AuChoixDeLAuteur } from '../../data/schemas/grammaire/mecanique/fabrique';
 import {
   evalCondition,
@@ -654,8 +654,8 @@ export function figerLeJet(jeteur: Combatant, sujet: SujetContextualise, line: R
 
 /** Ce que teste l'attaquant d'un Test opposé de donnée (`FlowTest.opposed`) : sa Compétence et sa Caractéristique
  *  explicite, ensemble. AA 08 l.83 */
-export function sujetDeLOpposition(opp: NonNullable<FlowTest['opposed']>): SujetDuJet {
-  return { skill: opp.attackerSkill, characteristic: opp.attacker };
+export function sujetDeLOpposition(opp: NonNullable<FlowTest['opposed']>): SujetContextualise {
+  return { skill: opp.attackerSkill, characteristic: opp.attacker, ...(opp.attackerContexte ? { contexte: opp.attackerContexte } : {}) };
 }
 
 /** La ligne `ligne` du jet qui s'oppose à un Test de donnée, à la valeur que l'opposition pose quand elle n'est pas celle de la
@@ -1449,8 +1449,7 @@ function refusDuCout(get: Get, decideur: Combatant, cout: CoutChiffre | undefine
 function payerLeCout(get: Get, set: SetFn, decideur: Combatant, cout: CoutChiffre): void {
   if (cout.en === 'fortune') depenserLaChance(decideur, get, set, (depense) => depense(), cout.points);
   else if (cout.en === 'determination' || cout.en === 'fate') {
-    const fait = varierLaReserve(decideur, cout.en, -cout.points, get().catalogue);
-    if (fait) journaliser(get, set, [entreeDeFait(decideur, fait)], 'information', { actorId: decideur.id });
+    journaliser(get, set, varierCeQueDitLaDonnee(decideur, cout.en, -cout.points, get().catalogue).map((fait) => entreeDeFait(decideur, fait)), 'information', { actorId: decideur.id });
   } else campSpend(get, decideur, cout.points);
 }
 

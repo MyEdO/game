@@ -129,7 +129,7 @@ describe('Fuite ! — l’entrée EFFECTIVE porte le `test` de la variante (#564
     expect(eff().source.book).toBe('livre-de-base');
     setRule('combat-aa-avantage-groupe', true);
     expect(eff().test?.raw).toBe("Athlétisme quand vous Fuyez ou quand vous êtes la Cible d'une Poursuite");
-    expect(eff().test?.matches).toEqual([{ skill: { id: 'athletisme' }, manual: true }]);
+    expect(eff().test?.matches).toEqual([{ skill: { id: 'athletisme' }, contexte: 'fuite' }]);
     expect(eff().source).toEqual({ book: 'aux-armes', page: 141 });
     expect(eff().combat).toEqual({ fleeBonus: true, poursuite: { role: 'fleeing', movement: 1, mouvementPar: { id: 'athletisme' } } });
   });

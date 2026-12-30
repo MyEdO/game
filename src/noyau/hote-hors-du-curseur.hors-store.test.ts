@@ -97,7 +97,7 @@ describe('#6586 — un hôte dans une séquence suspendue n’a pas la main', ()
     const jet = defenseEnCours(g())!.result;
     expect(jet, 'prémisse : la défense est lancée').toBeTruthy();
     expect(FLOWS.cascade.fermetures(g, idDeLaDefense(g())).valider, 'prémisse : au curseur, « Valider » est ouvert').toBeNull();
-    startCascade(g, banc.setState, { title: 'Autre', purpose: 'test', steps: [displayStep({ id: 'note', kind: KIND_CHOIX, actorId: h.id, label: fixtureText('Note') })!] });
+    startCascade(g, banc.setState, { title: fixtureText('Autre'), purpose: 'test', steps: [displayStep({ id: 'note', kind: KIND_CHOIX, actorId: h.id, label: fixtureText('Note') })!] });
     expect(g().suspendedCascades.map((c) => c.purpose), 'prémisse : la séquence de combat est suspendue').toEqual(['combat']);
     expect(FLOWS.cascade.fermetures(g, idDeLaDefense(g()))).toEqual(tableTotale(VERBES_DE_JET, () => 'sansJet'));
     g().jetValider('cascade');
@@ -120,7 +120,7 @@ describe('#6586 — une étape-hôte au curseur reste jouable', () => {
     const battle = { combatants, order: combatants.map((c) => c.id), baseOrder: combatants.map((c) => c.id), turn: 0, round: 1, action: null, selectedSpellId: null,
       reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState;
     banc.setState({ battle, mode: 'battle', scene: testScene(), pendingCascade: null, pendingCleave: null, pendingDualStrike: null });
-    openAttackCascade(g, banc.setState, { attackerId: 'h', targetId: 'e1', location: null, result: null }, 'Attaque', 'action/attaquer');
+    openAttackCascade(g, banc.setState, { attackerId: 'h', targetId: 'e1', location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
     reglerLAttaque(banc.getState, banc.setState, { passe: PASSE,  result: touche(), defenseEnv: { parade: [], esquive: [] } });
     g().jetValider('cascade');
     expect(g().pendingCleave?.attackerId, 'prémisse : le balayage est ouvert').toBe('h');
@@ -177,7 +177,7 @@ describe('#6586 — étape de choix annulable', () => {
     const suite = displayStep({ id: 'suite', kind: KIND_CHOIX, actorId: h.id, label: fixtureText('Suite') })!;
     const choix = choiceStep({ id: 'choix', kind: KIND_CHOIX, label: fixtureText('Choix'), actorId: h.id, options: [{ key: 'a', label: fixtureText('A') }], annulable: { remplacement: [suite] } })!;
     const dernier = displayStep({ id: 'dernier', kind: KIND_CHOIX, actorId: h.id, label: fixtureText('Dernier') })!;
-    startCascade(g, banc.setState, { title: 'T', purpose: 'test', steps: [choix, dernier] });
+    startCascade(g, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [choix, dernier] });
     g().jetAnnuler('cascade');
     const seq = g().pendingCascade!;
     expect(seq.participants.map((st) => [st.id, !!st.committed, st.chosen ?? null])).toEqual([['choix', true, null], ['suite', false, null], ['dernier', false, null]]);

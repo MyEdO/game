@@ -2,6 +2,7 @@
  * LE SIÈGE D'UNE PLACE AU TOUR DE CAMPAGNE (MyEdO/game#7708) : qui met le siège, ce que la clôture du tour fait des vivres, de la faim et du camp, et la reddition,
  * offerte, exigée ou arrachée par la faim. AA 04 l.319-321 ; ADE II 08 l.56 ; EERC 102 l.45
  */
+import type { PlayerText } from '../i18n/playerText';
 import type { Jeu } from './etat';
 import { enceinteDuLieu } from './constructionsDuLieu';
 import type { Get, Set } from './flowTypes';
@@ -174,7 +175,7 @@ const etapeDeLaFaim = (s: EnJeu, lieu: IdDeLieu, heros: Combatant) => {
   }, cat), lieu, 'Test qui retient la garnison');
 };
 
-const titre = (s: EnJeu): string => garanti(entreeDe('regles', REGLE_DU_SIEGE.id, catalogueDu(s)), REGLE_DU_SIEGE.id, 'règle du siège').label;
+const titre = (s: EnJeu): PlayerText => dataLabel(garanti(entreeDe('regles', REGLE_DU_SIEGE.id, catalogueDu(s)), REGLE_DU_SIEGE.id, 'règle du siège').label);
 
 /** La maladie prend les hommes en nombre des compagnies `assiegeantes` du lieu `lieu` pour chaque semaine entière de siège finie depuis la minute `debut` (`mortsAuCamp`). AA 04 l.319 */
 function souffrirAuCamp(get: Get, set: Set, lieu: IdDeLieu, assiegeantes: PlaceAssiegee['garde'][], debut: number): void {

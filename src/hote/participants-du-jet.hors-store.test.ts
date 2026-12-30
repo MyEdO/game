@@ -101,7 +101,7 @@ describe('réglage de la voie d’une séquence à deux Tests à voies : chaque 
       monoStep({ id, kind, label: fixtureText(id), difficulty: 'intermediaire', groupe: { membres }, test: voies, stake })!;
     const route = etape('route', [{ test: { skill: { id: 'orientation' } } }, { test: { skill: { id: 'savoir', spec: 'reikland' } } }]);
     const coque = etape('coque', [{ test: { skill: { id: 'metier', spec: 'construction-de-bateaux' } } }, { test: { skill: { id: 'metier', spec: 'charpentier' } } }]);
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'test', steps: [route, coque] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [route, coque] });
     expect(offertes()?.sort()).toEqual(Object.keys(route.voies!).sort());
     const refus = () => {
       try { gesteDuVerbe(banc.getState(), { type: 'jetRegler', args: ['cascade', 'voie', 'metier|charpentier', 'route'] }, SANS_PISTE); } catch (e) { return (e as Error).message; }

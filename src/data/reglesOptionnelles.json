@@ -87,6 +87,17 @@
     "hint": "Largeur des bandes de réussite/échec automatiques : 01-N réussite, (101−N)-00 échec. Défaut 5 (01-05 / 96-00) ; 0 = aucune bande."
   },
   {
+    "id": "test-caracteristique-inexistante",
+    "type": "reglesOptionnelles",
+    "label": "Test sur une Caractéristique inexistante",
+    "ref": "LDB 85 l.142",
+    "maison": "Le livre ne dit le sort d’un Test sur une Caractéristique qui n’existe pas que pour les Traits qui le règlent : les Tests d’Intelligence, de Force Mentale et de Sociabilité d’un Fabriqué sont réussis d’office (LDB 85 l.142 ; CRB 115 l.70). Pour tout autre porteur, un Test à 0 réussirait encore sur 01-05 (LDB 12 l.28 ; CRB 024 l.39), comme si la Caractéristique existait : il échoue donc d’office, sauf Compétence apprise. Valeur maison révisable (#5912).",
+    "group": "Tests",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un Test sur une Caractéristique que le personnage ou la créature n’a pas (« – » à son profil) échoue toujours, sauf si un Trait le réussit d’office ou si une Compétence apprise lui donne une valeur. Désactivée, le Test se joue à 0 et réussit sur 01-05."
+  },
+  {
     "id": "test-etendu-dr-minimum",
     "type": "reglesOptionnelles",
     "label": "Tests étendus : DR 0 = ±1 minimum",

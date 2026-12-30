@@ -43,6 +43,11 @@ import { humanizeCondition } from '../mots/conditions';
 import { humanizeOp } from '../humanize';
 import { type CritTableKey, type JeuDeCritique, critiqueDie } from '../../../data/schemas/catalogue/criticals';
 import { effectsSection, passiveSection, spellFlowSection } from '../describe';
+import { sectionsDesFlows } from '../flowsDesChamps';
+import { file as fichierEtats } from '../../../data/schemas/defs/combat/etats';
+import { file as fichierCritiques } from '../../../data/schemas/defs/combat/criticals';
+import { file as fichierMaladies } from '../../../data/schemas/defs/sante/maladies';
+import { file as fichierSymptomes } from '../../../data/schemas/defs/sante/symptoms';
 import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated';
 import { type ShipCritEntry, rangeesDeCritiqueDeCoque } from '../../../data/schemas/catalogue/shipCriticals';
 import { garanti } from '../../../lib/garanti';
@@ -232,6 +237,7 @@ function critEntryItem(e: EntreeDuDataset<'criticalsTete'>, de: DeDeTable, jeu: 
           consequencesDeCritique(noeud.reussite, tr('codex.fiche.siLeJetReussit2', { v }), true, cat),
         ];
       }),
+      ...sectionsDesFlows(fichierCritiques, e, ['escalation'], cat, ['entries']),
       e.traumas?.length
         ? {
             title: tr('codex.fiche.traumatismesEngendres'), layout: 'chips',
@@ -328,7 +334,7 @@ export const CATEGORIES_EFFETS = {
   etats: {
     label: 'codex.fiche.etats', genre: 'codex.genre.etats', group: 'effets',
     build: (bibliotheque, cat) => collectionDuCatalogue('etats', cat).map((e) => depuisEnveloppe(e, {
-      sections: sections(...reverseSections('etats', e.id, bibliotheque, cat)),
+      sections: sections(...sectionsDesFlows(fichierEtats, e, ['effects', 'aLEcheance'], cat), ...reverseSections('etats', e.id, bibliotheque, cat)),
     }, cat)),
   },
   maladies: {
@@ -366,7 +372,7 @@ export const CATEGORIES_EFFETS = {
           t: 'kv', k: `${refLabelAuCatalogue('symptoms', { id: s.symptom }, undefined, cat)}${s.spec ? ` (${s.spec})` : ''}`,
           v: [s.gravite ? libelleDeValeur(symptomSeveritySchema, s.gravite) : null, s.difficulty ? tr('codex.fiche.test2', { v: libelleDeDifficulte(s.difficulty, coeurDeLaPartie(cat)) }) : null, s.epargne ? tr('codex.fiche.epargneDe', { v: humanizeCondition(s.epargne, [], false, cat) }) : null].filter(Boolean).join(' · ') || '—',
         } as CodexRow)),
-      }))),
+      })), ...sectionsDesFlows(fichierMaladies, m, ['dailyTest'], cat)),
     }, cat)),
   },
   symptoms: {
@@ -395,6 +401,7 @@ export const CATEGORIES_EFFETS = {
               ],
             }
           : null,
+        ...sectionsDesFlows(fichierSymptomes, s, ['effects', 'perteLocalisee', 'persistance', 'aLaFin'], cat),
       ),
     }, cat)),
   },
@@ -405,6 +412,7 @@ export const CATEGORIES_EFFETS = {
       group: valeurFR(fichierMutations, 'kind', m.kind),
       sections: sections(
         passiveSection(m.passive, undefined, cat),
+        ...sectionsDesFlows(fichierMutations, m, ['effects'], cat),
         ...reverseSections('mutations', m.id, bibliotheque, cat),
       ),
     }, cat)),
@@ -439,6 +447,7 @@ export const CATEGORIES_EFFETS = {
       sections: sections(
         { title: tr('codex.fiche.effet'), layout: 'list', rows: opRows(rangee.ops, undefined, cat) },
         spellFlowSection(rangee.consequence, ETATS_DU_CODEX, tr('codex.fiche.consequences'), cat),
+        spellFlowSection(rangee.enGeole?.consequence, ETATS_DU_CODEX, tr('codex.fiche.consequencesEnGeole'), cat),
       ),
     }, cat)),
   },
@@ -465,7 +474,7 @@ export const CATEGORIES_EFFETS = {
             const valeur = m[cle];
             return fact(nom(cle), !valeur ? null : typeof valeur === 'object' ? refLabelAuCatalogue('skills', valeur, undefined, cat) : valeurFR(fichierManoeuvres, cle, valeur));
           }),
-          ...(['delaiHeures', 'ecartDeTailleMin', 'cibleVivante', 'magic', 'fumee'] as const).map((cle) => fact(nom(cle), valeurDeCharge(m[cle]))),
+          ...(['delaiHeures', 'ecartDeTailleMin', 'cibleVivante', 'magic'] as const).map((cle) => fact(nom(cle), valeurDeCharge(m[cle]))),
         ),
         sections: sections(sectionDuCoupDeclare(m.surLAttaque, nom('surLAttaque'), cat), effectsSection(m.effects, ETATS_DU_CODEX, undefined, cat), ...reverseSections('maneuvers', m.id, bibliotheque, cat)),
       }, cat));

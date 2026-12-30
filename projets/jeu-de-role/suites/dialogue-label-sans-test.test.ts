@@ -6,7 +6,7 @@ import { spellMoney } from '../../../src/noyau/moteur.testkit';
 import { mesurerLibellesDeReponse } from '../../../scripts/guards/lib/dialogueLabelTest.mjs';
 import { cheminsDesProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 
-const VOC = { carac: CHAR_LABELS, difficultes: libellesDesDifficultes('4e'), monnaie: { formater: formatMoney, epeler: spellMoney } };
+const VOC = { carac: CHAR_LABELS, difficultes: libellesDesDifficultes('4e'), drCumule: (n: number) => `${n} DR`, monnaie: { formater: formatMoney, epeler: spellMoney } };
 
 describe('#1869 — paquets livrés', () => {
   it('aucun paquet livré ne recopie ce que le tag dérivé dira déjà', () => {

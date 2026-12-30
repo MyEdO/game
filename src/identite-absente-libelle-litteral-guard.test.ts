@@ -32,13 +32,13 @@ const EXEMPTES = new Map<string, string>([
   ["src/noyau/effets/effets.ts|e.label || t('eff.sceneDePsychologie')", AUTHORE],
   ["src/noyau/monde/usable.ts|a.label ?? t(`usable.${a.id}` as MsgKey)", AUTHORE],
   ['src/hote/coop/relay.ts|env.name ?? \'\'', OUTILLAGE],
-  ['src/noyau/cascade.ts|etapes[0].label ?? \'Conséquences\'', AUTHORE],
+  ['src/noyau/cascade.ts|etapes[0].label ?? t(\'fenetre.consequences\')', AUTHORE],
   ['src/noyau/combat/triggeredTest.ts|step.label ?? \'Réaction\'', AUTHORE],
   ['src/noyau/combat/registre.ts|parade?.label ?? \'arme\'', SANS_ARME],
   ['src/noyau/triggeredEffects.ts|eff.flow.test.label ?? \'Réaction\'', AUTHORE],
   ['src/noyau/jetsEnVue.ts|s.label ?? \'\'', AUTHORE],
   ['src/noyau/creation/brouillon.ts|hero.label ?? \'\'', CHOIX_OUVERT],
-  ['src/noyau/cascade.ts|ctx?.title ?? choix.label ?? \'Choix\'', AUTHORE],
+  ['src/noyau/cascade.ts|ctx?.title ?? choix.label ?? t(\'fenetre.choix\')', AUTHORE],
 ]);
 
 const nu = (e: ts.Expression): ts.Expression => {

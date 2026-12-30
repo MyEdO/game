@@ -23,6 +23,7 @@ import { marquesEnVue } from './projection';
 import { texteDeLaMarque } from './journal';
 import { avanceEtapeCascade, draineEtapes } from '../noyau/cascade.testkit';
 import { lancerLAttaque } from '../noyau/attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const STUPIDE = 'stupide-de-la-fixture-5876';
 const ENGOURDI = 'engourdi-de-la-fixture-5876';
@@ -141,7 +142,7 @@ describe('#5876 — les marques durables d’un combattant, sur ses cas canoniqu
     const { H, E } = duel();
     banc.setState({ battle: { ...g().battle!, turn: g().battle!.order.indexOf(E.id) } });
     deDeCombat(5);
-    ouvrirLEtape(g, banc.setState, etapeDeFrenesie(g, E)!, 'Frénésie');
+    ouvrirLEtape(g, banc.setState, etapeDeFrenesie(g, E)!, fixtureText('Frénésie'));
     banc.abandonner();
     const marques = () => (marquesEnVue(g(), [{ id: E.id }])[E.id] ?? []).map((m) => [m.id, m.couleur]);
     expect(marques()).toEqual([[{ kind: 'psychologie', id: 'frenesie' }, TEINTE_DE_LA_FRENESIE]]);

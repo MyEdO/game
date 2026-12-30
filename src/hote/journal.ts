@@ -99,7 +99,7 @@ import {
   libelleDuTeste,
   catalogueDu,
   entreeDe,
-  texteDeLIssueDuPot,
+  type LigneDeJet,
   uniteDeScore,
   travelModeLabels,
   allureLabel,
@@ -286,6 +286,21 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     });
   }
 }
+
+type TirageLu = NonNullable<Extract<LigneDeJet, { genre: 'table' }>['jet']>;
+
+/** L'issue d'un tour de pot, en une phrase ; `undefined` sans conséquence nommable : l'appelant garde le libellé de sa plage. */
+function texteDeLIssueDuPot(issue: NonNullable<TirageLu['issueDuPot']>): string | undefined {
+  if (issue.wins) return t('seqPot.issueRafle');
+  if (issue.out) return t('seqPot.issueSort');
+  if (issue.takes) return t('seqPot.issueReprend');
+  if (issue.choose) return t('seqPot.issueRemise');
+  if (issue.target != null) return t('seqPot.issueCible', { cible: issue.target });
+  return undefined;
+}
+
+/** Ce que dit un tirage sur table : l'issue du tour de pot qu'il a produite, sinon la plage atteinte. */
+export const verdictDuTirage = (jet: TirageLu): string => (jet.issueDuPot && texteDeLIssueDuPot(jet.issueDuPot)) ?? jet.ligne;
 
 /** La phrase du geste `g` que joue `acteur`, le groupe quand il est `null`. */
 function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {

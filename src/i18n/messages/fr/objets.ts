@@ -12,6 +12,8 @@ export const objets = {
   'ouvrage.option.materiaux': 'matériaux {prix}',
   'ouvrage.option.activites': '{n} Activités',
   'ouvrage.gravure': '{objet}, {rune}',
+  'objet.mainsNues': 'Mains nues',
+  'objet.paireDArmes': '{main} + {secondaire}',
   'objet.recolte': '{objet}, état : {etat}',
   'objet.entame': '{objet} ({reste} doses sur {doses})',
   'objet.ebauche': '{objet}, à achever',

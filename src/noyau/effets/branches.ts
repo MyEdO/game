@@ -112,7 +112,7 @@ export function ouvrirLeTestDuFlow(
     meta: { ...metaDeBranche(node, label, porteur), testSocial: { test: structuredClone(node.test), ...qui, des, cle } }, // #2097
   });
   if (!de) return false;
-  jouerLaSequence(get, set, { title: label, icon: 'navigation/des', purpose: 'test', steps: [de] });
+  jouerLaSequence(get, set, { title: dataLabel(label), icon: 'navigation/des', purpose: 'test', steps: [de] });
   return true;
 }
 
@@ -223,7 +223,7 @@ export function ouvrirLeChoixDuFlow(get: Get, set: SetFn, choix: Extract<Flow, {
   if (ouvertes.length < 2) return false;
   const { options, optionsDuChoix, defaultChoice } = offreAuDecideur(ouvertes, decideur, alliesDuHeros(get(), decideur.id), catalogue);
   openChoice(get, set, {
-    title: label, purpose: 'test', icon: node.icon ?? 'interface/reflexion',
+    title: dataLabel(label), purpose: 'test', icon: node.icon ?? 'interface/reflexion',
     id: idDansLaSequence(get, 'choixDeFlux', 'test'), kind: 'choixDeFlux', actorId: decideur.id, label: dataLabel(node.invite),
     options: options.map((o, i) => ({ ...o, ...detailDeBranche(optionsDuChoix[i].flow, catalogue) })),
     defaultChoice: node.auJoueur ? derniere.id : defaultChoice,
@@ -273,7 +273,7 @@ export function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, {
     stake: enjeuDuTestDeScene(node.test, porteur, cat),
     ...(node.test.drRequis ? { requireSL: node.test.drRequis } : {}),
     meta: metaDeBranche(node, label, porteur),
-    title: label, purpose: 'test',
+    title: dataLabel(label), purpose: 'test',
   });
   return true;
 }
@@ -354,7 +354,7 @@ export function ouvrirLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { k
     },
   }, cat);
   if (!etape) return false;
-  openSequence(get, set, { title: label, icon: 'navigation/des', purpose: 'test', steps: [etape] });
+  openSequence(get, set, { title: dataLabel(label), icon: 'navigation/des', purpose: 'test', steps: [etape] });
   return true;
 }
 

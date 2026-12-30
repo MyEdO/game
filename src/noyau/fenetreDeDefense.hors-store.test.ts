@@ -19,6 +19,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, lancerLaDefense, reglerLaReaction } from './defenseReactive.testkit';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const CATALOGUE = catalogueDeTest(livreDe(catalogueDuBanc()));
 let banc: Banc;
@@ -50,7 +51,7 @@ function ouvrirLaDefense(): void {
   const ennemi = mk('e', 'ennemi', { x: 1, y: 0 }, [rapiere], { psychState: [{ type: 'peur', sourceId: 'h', calmeDR: 0 }] } as Partial<Combatant>);
   const heros = mk('h', 'heros', { x: 0, y: 0 }, [epee], { skills: [{ id: 'intimidation', advances: 15, characteristic: 'force' }] } as Partial<Combatant>);
   poserLaBataille(ennemi, heros);
-  openAttackCascade(g, banc.setState, { attackerId: ennemi.id, targetId: heros.id, location: null, result: null, weaponUid: 'ra' }, 'Attaque', 'action/attaquer');
+  openAttackCascade(g, banc.setState, { attackerId: ennemi.id, targetId: heros.id, location: null, result: null, weaponUid: 'ra' }, fixtureText('Attaque'), 'action/attaquer');
   lancerLAttaque(g());
   g().jetValider('cascade');
 }
@@ -104,7 +105,7 @@ it.each<[string, Catalogue, ModeDeDefenseArmee, { genre: string; unite?: string;
   const ennemi = mk('e', 'ennemi', { x: 1, y: 0 }, [epee]);
   const heros = mk('h', 'heros', { x: 0, y: 0 }, [epee]);
   poserLaBataille(ennemi, heros);
-  openAttackCascade(g, banc.setState, { attackerId: ennemi.id, targetId: heros.id, location: null, result: null, weaponUid: 'ep' }, 'Attaque', 'action/attaquer');
+  openAttackCascade(g, banc.setState, { attackerId: ennemi.id, targetId: heros.id, location: null, result: null, weaponUid: 'ep' }, fixtureText('Attaque'), 'action/attaquer');
   lancerLAttaque(g());
   g().jetImposerLeResultat('cascade', 80, idDeLAttaque(g()));
   g().jetValider('cascade');
@@ -125,7 +126,7 @@ it.each<[string, ModeDeDefenseArmee, boolean, number, number, string, string]>([
   const ennemi = mk('e', 'ennemi', { x: 1, y: 0 }, [epee]);
   const heros = mk('h', 'heros', { x: 0, y: 0 }, [epee], coupe ? { traits: [{ id: 'coupee-en-deux' }] } as Partial<Combatant> : {});
   poserLaBataille(ennemi, heros);
-  openAttackCascade(g, banc.setState, { attackerId: ennemi.id, targetId: heros.id, location: null, result: null, weaponUid: 'ep' }, 'Attaque', 'action/attaquer');
+  openAttackCascade(g, banc.setState, { attackerId: ennemi.id, targetId: heros.id, location: null, result: null, weaponUid: 'ep' }, fixtureText('Attaque'), 'action/attaquer');
   lancerLAttaque(g());
   g().jetImposerLeResultat('cascade', attaque, idDeLAttaque(g()));
   g().jetValider('cascade');

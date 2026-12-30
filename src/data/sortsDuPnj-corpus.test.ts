@@ -12,6 +12,8 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { findEffectTableById } from './index';
 import { rangee } from './schemas/defs/regles/tables';
 import { gameOpSchema, passifsDe } from './schemas/grammaire/mecanique/opsRecursives';
+import { traitInstanceSchema } from './schemas/grammaire/reference';
+import { traitLisible } from '../engine/traits/dispatch';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDeTest, livreDe } from './schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from './schemas/catalogue/catalogue';
@@ -105,5 +107,29 @@ describe('le choix du Domaine d’un Trait octroyé', () => {
     expect(listesDeSorts(c, catalogueDuProcessus()).find((liste) => liste.cle === 'lanceur-de-sorts:slaanesh')?.libelle).toBe('Lanceur de Sorts (Slaanesh)');
     expect(groupesDe(c)).toContain('tzeentch');
     expect(groupesDe(c)).not.toContain('slaanesh');
+  });
+});
+
+describe('l’argument d’un Lanceur de Sorts posé (#6044)', () => {
+  const admis = (arg: string) => parserSousCatalogue(traitInstanceSchema, { id: 'lanceur-de-sorts', arg }, catalogueDuProcessus()).success;
+
+  it('nomme un Domaine, la Magie mineure, un dieu du Chaos qui offre des Sorts, ou le choix du livre', () => {
+    for (const arg of ['feu', 'necromancie', 'mineure', 'tzeentch', 'un au choix']) expect(admis(arg), arg).toBe(true);
+  });
+
+  it('un libellé, une liste imprimée, un Domaine absent ou un dieu sans Sort est refusé', () => {
+    for (const arg of ['Tzeentch', 'Magie mineure', 'Mort ou Nécromancie', 'chaos', 'sigmar']) expect(admis(arg), arg).toBe(false);
+  });
+
+  it('se lit par son nom au profil', () => {
+    expect(['mineure', 'tzeentch', 'mort'].map((arg) => traitLisible({ id: 'lanceur-de-sorts', arg })))
+      .toEqual(['Lanceur de Sorts (Magie mineure)', 'Lanceur de Sorts (Tzeentch)', 'Lanceur de Sorts (Mort)']);
+  });
+
+  it('la Magie mineure octroyée à temps n’ouvre que ses Sorts', () => {
+    const c = pnj();
+    applyOps(c, [{ op: 'grantTrait', trait: { id: 'lanceur-de-sorts', arg: 'mineure' } }], { idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: catalogueDuProcessus() });
+    const [liste] = listesDeSorts(c, catalogueDuProcessus());
+    expect(['alerte', 'arme-aethyrique'].map((id) => liste.admet(entreeDe('spells', id, catalogueDuProcessus())!))).toEqual([true, false]);
   });
 });

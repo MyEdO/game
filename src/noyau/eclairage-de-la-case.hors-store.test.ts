@@ -30,6 +30,7 @@ import { AUCUN_VOYAGE } from './meteoDuLieu.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque, offrePosee } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 /**
  * L'éclairage de la case (`eclairageDeLaCase`) : la primitive, sur le catalogue de fixture de l'ambiance, puis l'attaque
@@ -314,7 +315,7 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
     banc.setState({ party: [heros], mode: 'battle', scene: scene('tenebres'), gameTime: MIDI, net: { ...banc.getState().net, gmSeat: 0 },
       battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, log: [], acted: false, movementUsed: 0, movedPreAction: false, reachable: new Map() } as never });
     seedBattleRng(4);
-    openAttackCascade(banc.getState, banc.setState, { attackerId: orque.id, targetId: heros.id, location: null, result: null, weaponUid: EPEE.uid }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: orque.id, targetId: heros.id, location: null, result: null, weaponUid: EPEE.uid }, fixtureText('Attaque'), 'action/attaquer');
     lancerLAttaque(banc.getState());
     expect(montants(attaqueEnCours(banc.getState())!.defenseEnv!.parade), 'figées au jet').toEqual([-20]);
     banc.setState({ scene: scene('jour') });

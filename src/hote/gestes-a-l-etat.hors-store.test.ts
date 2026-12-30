@@ -132,7 +132,7 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
 
   it('Butin hors combat : attribuer désigne une ligne du butin, l’évaluation porte sur le butin', { timeout: 120_000 }, () => {
     auDebutDuRound((etat) => {
-      const butin: Jeu = { ...etat, pendingRoundStart: null, battle: null, pendingLoot: { title: 'Coffre', gear } };
+      const butin: Jeu = { ...etat, pendingRoundStart: null, battle: null, pendingLoot: { title: fixtureText('Coffre'), gear } };
       expect(lignes(argumentDe(butin, 'fenetreChoisir@butin#ligne', 'valeur'))).toEqual(nommees);
       expect(lignes(argumentDe(butin, 'evaluerLObjet', 'aEvaluer'))).toEqual(nommees);
     });
@@ -142,7 +142,7 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
     auDebutDuRound((etat) => {
       const jour = dayIndex(etat.gameTime);
       const manquee = [{ uid: 'L0', label: 'Épée', magic: false, effect: { type: 'giveTrapping', objet: { id: 'epee' }, identified: false, appraiseTriedDay: jour } }, { uid: 'L1', label: 'Bouclier', magic: false, effect: { type: 'giveTrapping', objet: { id: 'bouclier' }, identified: false } }] as never;
-      const butin: Jeu = { ...etat, pendingRoundStart: null, battle: null, pendingLoot: { title: 'Coffre', gear: manquee } };
+      const butin: Jeu = { ...etat, pendingRoundStart: null, battle: null, pendingLoot: { title: fixtureText('Coffre'), gear: manquee } };
       expect(butin.party.some((h) => (h.talents ?? []).some((x) => x.talentId === 'detection-d-artefact')), 'témoin : aucun détecteur').toBe(false);
       expect(argumentDe(butin, 'evaluerLObjet', 'aEvaluer').valeurs!.map((v) => [v.valeur, v.refus])).toEqual([['L0', t('refus.evaluationARetenter', { objet: 'Épée', jours: 1 })], ['L1', null]]);
     });

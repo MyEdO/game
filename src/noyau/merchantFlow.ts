@@ -2108,12 +2108,12 @@ function openAppraise(get: Get, set: Set, aEvaluer: IdDObjet | IdDeLigneDeButin,
     kind: MERCHANT_APPRAISE_KIND,
     label: composeRollLabel(undefined, cible.label, APPRAISE_SKILL[mode], cat),
     groupe: { membres: mode === 'detection' ? sansDetection(party, cible, cat) : party },
-    test: APPRAISE_SKILL[mode],
+    test: APPRAISE_SKILL[mode], ...(mode === 'detection' ? { contexte: 'artefactMagique' as const } : {}),
     difficulty: 'intermediaire',
     stake: stakeRef('flux', mode === 'detection' ? 'evaluation-detecter' : 'evaluation-evaluer', undefined, cat),
     meta: { aEvaluer, mode },
   }, cat);
-  ouvrirLEtape(get, set, garanti(step, aEvaluer, 'étape d’évaluation (`refusDEvaluation`)'), cible.label);
+  ouvrirLEtape(get, set, garanti(step, aEvaluer, 'étape d’évaluation (`refusDEvaluation`)'), dataLabel(cible.label));
 }
 
 /** Ce qu'évalue `evaluerLObjet` : l'objet qu'un héros porte (`objetDUnMembre`), sinon la ligne d'un butin encore en fenêtre

@@ -54,7 +54,7 @@ function bandeDePeur(rangees: BatchParticipant[] = [row('h2'), row('h3')]) {
     id: 'bande-peur', kind: 'psychologieDeCombat', label: fixtureText('Peur'), aggregate: 'none', participants: rangees, result: null, groupOwner: true,
     psychologieDeCombat: { kind: 'peur', sourceId: 'e1', sourceName: fixtureText('Bête'), indice: 2, round: 1 },
   };
-  startCascade(banc.getState, banc.setState, { title: 'Peur', purpose: 'test', steps: [etape] });
+  startCascade(banc.getState, banc.setState, { title: fixtureText('Peur'), purpose: 'test', steps: [etape] });
 }
 
 const combattant = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
@@ -110,7 +110,7 @@ describe('`fenetreDeDetermination` : la bande offre l’immunité à chacun de s
 
   it('une bande sans Psychologie : chaque porteur fermé, rien à écarter, et le verbe ne dépense rien', () => {
     const etape: CascadeStep = { id: 'bande-nue', kind: cleDeFixture('bande-nue'), label: fixtureText('Bande'), aggregate: 'none', participants: [row('h2'), row('h3')], result: null, groupOwner: true };
-    startCascade(banc.getState, banc.setState, { title: 'Bande', purpose: 'test', steps: [etape] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Bande'), purpose: 'test', steps: [etape] });
     expect(fenetreDeDetermination(banc.getState())!.porteur.options.map((o) => o.refus)).toEqual([{ motif: 'determinationSansMalusPsy' }, { motif: 'determinationSansMalusPsy' }]);
     banc.getState().depenserLaDetermination('h2', 'immuniserALaPsychologie');
     expect(combattant('h2').resolve).toBe(2);

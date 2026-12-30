@@ -261,12 +261,12 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
     banc.setState({ battle: { ...battle, turn: battle.order.indexOf(E.id) } });
     // Fragment 1 : la séquence de fin de Round, telle que l'ouvre `openRoundEndCascade` (combat/passageDuTour).
     startCascade(banc.getState, banc.setState, {
-      title: 'Fin de Round', icon: 'temps/heure', purpose: 'combat', roundBoundary: true,
+      title: fixtureText('Fin de Round'), icon: 'temps/heure', purpose: 'combat', roundBoundary: true,
       steps: [{ id: 'fear', kind: cleDeFixture('note'), actorId: H.id, outcome: [{ entree: entreeDeNarration(fixtureText('Peur de fin de Round')) }]}],
     });
     // Fragment 2 : la défense de manœuvre de zone de la créature, appendue à la séquence en vol.
     startCascade(banc.getState, banc.setState, {
-      title: 'Manœuvre', purpose: 'combat',
+      title: fixtureText('Manœuvre'), purpose: 'combat',
       steps: [{ id: 'zone-def', kind: cleDeFixture('note'), actorId: H.id, outcome: [{ entree: entreeDeNarration(fixtureText('Défense de zone')) }]}],
     });
     const merged = banc.getState().pendingCascade!;

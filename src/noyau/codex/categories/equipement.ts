@@ -39,6 +39,9 @@ import { prixDeLaFiche } from '../../../engine/qualities/craftEconomy';
 import { availabilitySchema, genreDArmeSchema } from '../../../data/schemas/grammaire/valeurs/enums';
 import { difficultySchema } from '../../../data/schemas/grammaire/valeurs/difficulte';
 import { effectsSection, passiveSection, spellFlowSection } from '../describe';
+import { sectionsDesFlows } from '../flowsDesChamps';
+import { file as fichierEngins } from '../../../data/schemas/defs/combat/siege-engines';
+import { file as fichierPossessions } from '../../../data/schemas/defs/objets/trappings';
 import { libelleDUnEnginAuCodex } from '../relations';
 import { file as fichierGroupesDArmes } from '../../../data/schemas/defs/combat/weaponGroups';
 import { garanti } from '../../../lib/garanti';
@@ -169,6 +172,7 @@ export const CATEGORIES_EQUIPEMENT = {
           prixParSujetSection(t, cat),
           passiveSection([...(t.passive ?? []), ...(t.passifDArme ?? [])], undefined, cat),
           effectsSection(t.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat),
+          ...sectionsDesFlows(fichierPossessions, t, ['consumable', 'preparations', 'onHitEffects', 'lecture'], cat),
           ...reverseSections('trappings', t.id, bibliotheque, cat),
         ),
       }, cat);
@@ -200,6 +204,7 @@ export const CATEGORIES_EQUIPEMENT = {
       sections: sections(
         chips(tr('codex.fiche.qualites'), rangeesDeQualites(t.qualities.filter((q) => !t.qualitesAuChoix?.includes(q.id)), cat)),
         atoutsAuChoixSection(t, cat),
+        ...sectionsDesFlows(fichierEngins, t, ['onHitEffects'], cat),
         chips(tr('codex.fiche.manoeuvres'), t.manoeuvre ? [idRefRow('maneuvers', t.manoeuvre.id, undefined, undefined, cat)] : []),
         ...reverseSections('siegeEngines', t.id, bibliotheque, cat),
       ),

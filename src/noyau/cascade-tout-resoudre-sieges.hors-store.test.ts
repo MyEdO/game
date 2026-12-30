@@ -55,7 +55,7 @@ function table(net?: Record<string, unknown>) {
   const bande: CascadeStep = { id: 'bande', kind: cleDeFixture('bande-partagee'), label: fixtureText('Bande'), aggregate: 'none', participants: [row('h1'), row('h2')], result: null, groupOwner: true };
   // Un choix suit la bande : « Tout résoudre » ne s'offre que s'il reste plus d'une étape, et s'arrête sur ce choix.
   const suite: CascadeStep = { id: 'suite', kind: cleDeFixture('bande-partagee'), label: fixtureText('Suite'), actorId: 'h1', options: [{ key: 'a', label: fixtureText('A') }] };
-  startCascade(banc.getState, banc.setState, { title: 'Bande', purpose: 'test', steps: [bande, suite] });
+  startCascade(banc.getState, banc.setState, { title: fixtureText('Bande'), purpose: 'test', steps: [bande, suite] });
 }
 
 const resultatDe = (id: string) => banc.getState().pendingCascade?.participants[0].participants!.find((r) => r.id === id)!.result;

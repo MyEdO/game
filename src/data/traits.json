@@ -3624,7 +3624,6 @@
     "label": "Lanceur de Sorts",
     "specsSource": "arcaneDomains",
     "grantSpecGroups": true,
-    "specsOpen": true,
     "descRef": {
       "book": "livre-de-base",
       "ch": "85",

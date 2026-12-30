@@ -12,6 +12,7 @@ import { humanizeFormula } from '../mots/nombres';
 import { humanizeOp } from '../humanize';
 import { availabilitySchema, qualiteDeReposSchema } from '../../../data/schemas/grammaire/valeurs/enums';
 import { avecSigne } from '../../../lib/avecSigne';
+import { valeurOuTiret } from '../../../lib/valeurOuTiret';
 import type { z } from 'zod';
 import { troupeSchema } from '../../../data/schemas/grammaire/releveGeographique';
 import type { TraitPose } from '../../../data/schemas/grammaire/reference';
@@ -59,6 +60,10 @@ import { garanti } from '../../../lib/garanti';
 import { attitudeSchema } from '../../../data/schemas/grammaire/faction';
 import { procedureDeVoieSchema } from '../../../data/schemas/defs/voyage/voies-de-deplacement';
 import { effectsSection, passiveSection } from '../describe';
+import { file as fichierLieuxServices } from '../../../data/schemas/defs/lieux/lieux-services';
+import { file as fichierProfilsDeVoyage } from '../../../data/schemas/defs/voyage/profils-de-voyage';
+import { sectionsDesFlows } from '../flowsDesChamps';
+import { file as fichierRegles } from '../../../data/schemas/defs/regles/regles';
 import { bookContents, libelleDUnEnginAuCodex } from '../relations';
 import { chargeDiscriminee, metaPourFichier } from '../../../data/schemas/validate';
 import { file as fichierMateriaux } from '../../../data/schemas/defs/scene/materials';
@@ -183,7 +188,7 @@ const gabaritDeCreatureAuCodex = (g: GabaritDeCreature, cat: Catalogue): Pick<Co
 
 /** LDB 76 l.22-45 ; LDB 85 l.391-401 ; CRB 115 l.262-272 */
 export function creatureStatblock(c: EntreeDuDataset<'creatures'>, cat: Catalogue = catalogueDuProcessus()): NonNullable<CodexItem['statblock']> {
-  const cell = (label: string, v: number | null | undefined, kref?: CodexFact['kref']): CodexFact => ({ label, value: v != null ? String(v) : '–', kref });
+  const cell = (label: string, v: number | null | undefined, kref?: CodexFact['kref']): CodexFact => ({ label, value: valeurOuTiret(v ?? null), kref });
   const size = tailleDuProfil(c, cat);
   const wounds = typeof c.char.B === 'number'
     ? c.char.B
@@ -325,7 +330,9 @@ export const CATEGORIES_MONDE = {
   profilsDeVoyage: {
     label: 'codex.fiche.profilsDeVoyage', genre: 'codex.genre.profilsDeVoyage', group: 'monde',
     // Ce qui nomme le profil, en références inverses. MyEdO/game#6498
-    build: (bibliotheque, cat) => collectionDuCatalogue('profilsDeVoyage', cat).map((p) => depuisEnveloppe(p, { sections: sections(...reverseSections('profilsDeVoyage', p.id, bibliotheque, cat)) }, cat)),
+    build: (bibliotheque, cat) => collectionDuCatalogue('profilsDeVoyage', cat).map((p) => depuisEnveloppe(p, {
+      sections: sections(...sectionsDesFlows(fichierProfilsDeVoyage, p, ['orientation'], cat), ...reverseSections('profilsDeVoyage', p.id, bibliotheque, cat)),
+    }, cat)),
   },
   reseauRoutier: {
     label: 'codex.fiche.reseauRoutier', genre: 'codex.genre.reseauRoutier', group: 'monde',
@@ -610,6 +617,7 @@ export const CATEGORIES_MONDE = {
           title: tr('codex.fiche.niveaux'),
           rows: e.niveaux.map((n, i): CodexRow => ({ t: 'kv', k: tr('codex.fiche.niveauN', { n: i + 1 }), v: niveauEnClair(n, e.marques ?? [], cat) })),
         } : null,
+        ...sectionsDesFlows(fichierLieuxServices, e, ['offres', 'evenements'], cat),
       ),
     }, cat)),
   },
@@ -676,7 +684,7 @@ export const CATEGORIES_MONDE = {
     // Une règle chiffrée montre les valeurs et les Tests que le moteur lit (`engine/reglesChiffrees.ts`, #1173).
     build: (_bibliotheque, cat) => collectionDuCatalogue('regles', cat).map((r) => {
       const enVigueur = rangeesEnVigueur(r, cat);
-      const sections: CodexSection[] = [
+      const blocs: (CodexSection | null)[] = [
         ...(enVigueur.length ? [{
           title: tr('codex.fiche.valeursChiffrees'), layout: 'list' as const,
           rows: enVigueur.map(({ rangee, echelle, mod }): CodexRow => {
@@ -696,8 +704,9 @@ export const CATEGORIES_MONDE = {
         }] : []),
         ...(r.passage ? sectionsDuPassage(r.passage, cat) : []),
         ...(r.integrite ? sectionsDeLIntegrite(r.integrite, cat) : []),
+        ...sectionsDesFlows(fichierRegles, r, ['faveurDuPacte', 'tenebres', 'degatsDeChute'], cat),
       ];
-      return depuisEnveloppe(r, sections.length ? { sections } : undefined, cat);
+      return depuisEnveloppe(r, sections(...blocs).length ? { sections: sections(...blocs) } : undefined, cat);
     }),
   },
 } satisfies Partial<Record<CleCodex, CodexCategorySpec>>;

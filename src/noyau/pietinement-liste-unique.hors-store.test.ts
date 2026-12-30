@@ -100,6 +100,14 @@ describe('Piétinement : une manœuvre, une liste de gratuites', () => {
     expect(porteOuverte(H)).toBe(true);
   });
 
+  it('un héros que son Talent Massif fait Grand a le Piétinement, sans le Trait Taille (#6044)', () => {
+    const ogre = createHero({ idNeuf: idsDeTest, speciesId: 'ogres', careerId: 'ratier', label: 'O', seed: 3 });
+    expect(ogre.talents.map((t) => t.talentId)).toContain('massif');
+    expect(ogre.traits?.some((t) => t.id === 'taille')).toBe(false);
+    const { H } = engage('heros', { tailleE: 'moyenne', tailleH: ogre.size!, traitsH: ogre.traits });
+    expect(optionDe(H)?.cost).toEqual({ action: false, advantage: 1 });
+  });
+
   it('Se cabrer, Mouvement inutilisé : le Piétinement coûte l’Action de Mouvement', () => {
     const { H } = engage('heros', { tailleE: 'moyenne', tailleH: 'grande', traitsH: [{ id: 'se-cabrer' }] });
     expect(optionDe(H)?.cost).toEqual({ action: false, advantage: 0, movement: true });

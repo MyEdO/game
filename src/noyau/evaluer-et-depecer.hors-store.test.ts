@@ -54,7 +54,7 @@ const victoire = (over: Record<string, unknown> = {}) => ({ xp: 0, gold: { gold:
 
 describe('evaluerLObjet : un verbe pour l’objet porté et la ligne de butin en fenêtre', () => {
   it('une ligne du butin hors combat (`butin`)', () => {
-    banc.setState({ party: [heros('a')], pendingLoot: { title: 'Coffre', gear: [ligne('L0')] } } as never);
+    banc.setState({ party: [heros('a')], pendingLoot: { title: fixtureText('Coffre'), gear: [ligne('L0')] } } as never);
     g().evaluerLObjet('L0');
     expect(etapeDEvaluation()?.meta?.aEvaluer).toBe('L0');
   });
@@ -74,19 +74,19 @@ describe('evaluerLObjet : un verbe pour l’objet porté et la ligne de butin en
 
 describe('evaluerLObjet : chaque refus est dit, aucune évaluation ne s’ouvre', () => {
   it('un uid qui ne désigne ni un objet porté ni une ligne en fenêtre', () => {
-    banc.setState({ party: [heros('a')], pendingLoot: { title: 'Coffre', gear: [ligne('L0')] } } as never);
+    banc.setState({ party: [heros('a')], pendingLoot: { title: fixtureText('Coffre'), gear: [ligne('L0')] } } as never);
     g().evaluerLObjet('L9');
     expect([dernier(), etapeDEvaluation()]).toEqual([{ motif: 'objetSansPorteur' }, undefined]);
   });
 
   it('la Détection d’une ligne déjà tentée par le seul détecteur (LDB 10 l.336)', () => {
-    banc.setState({ party: [heros('a', DETECTEUR)], pendingLoot: { title: 'Coffre', gear: [ligne('L0', { detectTriedBy: ['a'] })] } } as never);
+    banc.setState({ party: [heros('a', DETECTEUR)], pendingLoot: { title: fixtureText('Coffre'), gear: [ligne('L0', { detectTriedBy: ['a'] })] } } as never);
     g().evaluerLObjet('L0', 'detection');
     expect([dernier(), etapeDEvaluation()]).toEqual([{ motif: 'detectionDejaTentee', objet: 'Épée' }, undefined]);
   });
 
   it('l’Évaluation d’une ligne manquée ce jour, tant que court le délai maison (`marche-evaluation-delai-jours`)', () => {
-    banc.setState({ party: [heros('a')], pendingLoot: { title: 'Coffre', gear: [ligne('L0', { appraiseTriedDay: dayIndex(g().gameTime) })] } } as never);
+    banc.setState({ party: [heros('a')], pendingLoot: { title: fixtureText('Coffre'), gear: [ligne('L0', { appraiseTriedDay: dayIndex(g().gameTime) })] } } as never);
     g().evaluerLObjet('L0');
     expect([dernier(), etapeDEvaluation()]).toEqual([{ motif: 'evaluationARetenter', objet: 'Épée', jours: 1 }, undefined]);
   });
@@ -123,7 +123,7 @@ describe.each(['inventaire', 'butin', 'victoire'] as const)('relance d’une Év
     banc.setState({
       gameTime: 3 * MINUTES_PER_DAY - 1,
       party: [heros('a', { items: porteur === 'inventaire' ? [objet] : [] })],
-      pendingLoot: porteur === 'butin' ? { title: 'Coffre', gear: [butin] } : null,
+      pendingLoot: porteur === 'butin' ? { title: fixtureText('Coffre'), gear: [butin] } : null,
       pendingVictory: porteur === 'victoire' ? { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, defeated: [], gear: [butin], destinataires: {} } : null,
     });
     if (delai !== undefined) expect(reglerUneRegleMaison(null, {}, partieDuBanc(banc), regle, delai)).toEqual({ [regle]: delai });
@@ -245,8 +245,8 @@ describe('coop à 3 sièges : évaluer une ligne en fenêtre à tout siège, dé
   const PAR_SIEGE = [0, 1, 2] as const;
 
   it.each([
-    ['une ligne du butin', () => enCoop({ pendingLoot: { title: 'Coffre', gear: [ligne('L0')] } }), ['L0']],
-    ['sa Détection', () => enCoop({ party: [heros('a', DETECTEUR), heros('b'), heros('c')], pendingLoot: { title: 'Coffre', gear: [ligne('L0')] } }), ['L0', 'detection']],
+    ['une ligne du butin', () => enCoop({ pendingLoot: { title: fixtureText('Coffre'), gear: [ligne('L0')] } }), ['L0']],
+    ['sa Détection', () => enCoop({ party: [heros('a', DETECTEUR), heros('b'), heros('c')], pendingLoot: { title: fixtureText('Coffre'), gear: [ligne('L0')] } }), ['L0', 'detection']],
     ['une ligne de la victoire', () => enCoop({ pendingVictory: victoire({ gear: [ligne('V0')] }) }), ['V0']],
   ] as const)('evaluerLObjet sur %s : la fenêtre est à tous, chaque siège ouvre l’Évaluation (#5287)', (_cas, poser, args) => {
     const issues = PAR_SIEGE.map((siege) => {
@@ -268,7 +268,7 @@ describe('coop à 3 sièges : évaluer une ligne en fenêtre à tout siège, dé
 
 describe('la fenêtre du butin : chaque ligne porte le refus du geste qu’elle offre, `evaluerLObjet(uid)` au mode par défaut', () => {
   it('une ligne que seule la Détection ouvrirait est refusée par l’Évaluation, avec sa raison', () => {
-    banc.setState({ party: [heros('a', { ...DETECTEUR, skills: [] })], pendingLoot: { title: 'Coffre', gear: [ligne('L0')] } } as never);
+    banc.setState({ party: [heros('a', { ...DETECTEUR, skills: [] })], pendingLoot: { title: fixtureText('Coffre'), gear: [ligne('L0')] } } as never);
     expect(fenetreDuButin(g())?.evaluer?.options).toEqual([{ valeur: 'L0', libelle: 'Épée', refus: appraiseRefus(g().party) }]);
     expect(appraiseRefus(g().party), 'témoin : personne ne peut tenter l’Évaluation').not.toBeNull();
   });

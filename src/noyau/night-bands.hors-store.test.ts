@@ -251,7 +251,7 @@ describe('POSSESSION d’une bande de nuit (#1268)', () => {
     expect(others!.groupOwner).toBeUndefined();
 
     // La fenêtre part au siège qui tient le dormeur, plus à l'hôte (assertion COOP, #1262 B7).
-    set({ pendingCascade: cascadeDeTest([kept!], { title: 'T' }) });
+    set({ pendingCascade: cascadeDeTest([kept!], { title: fixtureText('T') }) });
     set({ net: { ...get().net, mode: 'hote', mySeat: 0, slots: [0, 1, 0, 0], ownership: { h1: 1 } } } as never);
     expect(modalOwnerOf(get())).toBe('h1');
     expect(seatOwns(get(), 1, 'h1')).toBe(true);

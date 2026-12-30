@@ -33,6 +33,7 @@ import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { pickActiveModalKey } from './modalArbiter';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -321,7 +322,7 @@ describe('Balayage en combat (store)', () => {
     banc.setState({ battle: { ...b } });
     const get = banc.getState;
 
-    openAttackCascade(get, banc.setState, { attackerId: E.id, targetId: H1.id, location: null, result: null, weaponUid: 'gourdin' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(get, banc.setState, { attackerId: E.id, targetId: H1.id, location: null, result: null, weaponUid: 'gourdin' }, fixtureText('Attaque'), 'action/attaquer');
     if (defendu) {
       expect(defenseAuCurseur(), 'prémisse : la fenêtre de défense du primaire').toEqual(['jetDeDefense', H1.id]);
       get().jetLancer('cascade', idDeLaDefense(get()));

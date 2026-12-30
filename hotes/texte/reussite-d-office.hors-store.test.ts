@@ -54,7 +54,7 @@ function ouvrirLaBande(coeur: Coeur, fiches: Combatant[], rangees: BatchParticip
   banc.setState({ battle: null, party: fiches });
   avecLesTables({ appliers: { ...tablesDuJeu().appliers, 'bande-nue': spyApplier([], () => null) } });
   startCascade(banc.getState, banc.setState, {
-    title: 'Bande', purpose: 'test',
+    title: fixtureText('Bande'), purpose: 'test',
     steps: [{ id: 'bande', kind: 'bande-nue', label: 'Bande', aggregate: 'none', participants: rangees, result: null,
       ...(rangees.length > 1 ? { groupOwner: true } : { actorId: rangees[0]?.id }), ...over } as CascadeStep],
   });

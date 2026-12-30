@@ -59,7 +59,7 @@ import { attaqueDeCle } from '../../engine/creatureAttacks';
 import { relanceTenueDe } from '../../engine/relanceTenue';
 import { consommerLaRelance, relanceGratuite } from '../../engine/activeFlags';
 import { decorVise } from '../monde/decorVise';
-import { varierLaReserve } from '../../engine/talentEffects';
+import { varierLIndice } from '../../engine/talentEffects';
 import { applyContraction } from '../../engine/disease';
 import { resolveCritique, jeuDeCritique, critEntryCodexCategory, critTableRows } from '../../engine/critical';
 import { deDeLaTableTiree, findTableEntry } from '../../engine/tables';
@@ -1099,9 +1099,9 @@ export const TABLES = {
     /** ADE3 70 l.49 : la bête qui survit à son maître dépense un Point de Destin, sort de la rencontre et quitte le groupe. */
     destinDeLaSurvivante: (get, set, step, bete) => {
       if (!bete || bete.dead || step.chosen !== 'esprit') return;
-      const depense = varierLaReserve(bete, 'fate', -1);
-      if (!depense) return;
-      const applique: Applique = [entreeDeFait(bete, depense)];
+      const depense = varierLIndice(bete, 'fate', -1, get().catalogue);
+      if (!depense.length) return;
+      const applique: Applique = depense.map((fait) => entreeDeFait(bete, fait));
       if (inBattleId(get().battle, bete.id)) sortirDeLaRencontre(bete, 'destin', null, applique, get().catalogue);
       set(touchActors(get()));
       applique.push(...detruireLaPossession(get, set, bete.id, { libelle: tr('opt.espritDeLaNature') }));

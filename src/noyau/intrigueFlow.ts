@@ -148,7 +148,7 @@ const enjeu = ({ methode }: IntrigueLue, cat: Catalogue) => stakeRef('flux', 'in
 
 /** Ouvre les étapes `steps` de l'acte `jeu`. */
 const ouvrir = (get: Get, set: Set, { o }: IntrigueLue, steps: BuiltCascadeStep[]): void =>
-  void openSequence(get, set, { title: o.titre, icon: 'journal/dialogue', purpose: sequenceDAccueil(get()), steps });
+  void openSequence(get, set, { title: dataLabel(o.titre), icon: 'journal/dialogue', purpose: sequenceDAccueil(get()), steps });
 
 const metaDe = (jeu: ActeEnJeu): CascadeStepMeta => ({ intrigue: jeu, differeLaSuite: true, ...(jeu.porteur === undefined ? {} : { flowPorteur: { heroId: jeu.porteur } }) });
 const idDe = (get: Get, genre: string): string => idDansLaSequence(get, genre, sequenceDAccueil(get()));

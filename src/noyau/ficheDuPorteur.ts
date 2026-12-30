@@ -60,7 +60,15 @@ import {
   type Weapon,
   type IssueDeDefaut,
 } from '../engine/types';
-import { caracInitiale, charModLines, effectiveArmourAt, effectiveChar, forceDuPorteur, malusDAgiliteDEncombrement } from '../engine/characteristics';
+import {
+  caracInitiale,
+  caracteristiqueAbsente,
+  charModLines,
+  effectiveArmourAt,
+  effectiveChar,
+  forceDuPorteur,
+  malusDAgiliteDEncombrement,
+} from '../engine/characteristics';
 import { chargeSurLeMouvement, effectiveMovement, mouvementSansCharge } from '../engine/encumbrance';
 import { estNavire, isVehicle } from '../engine/coque';
 import { CARACTERISTIQUE_D_OBJET } from '../engine/inanimate';
@@ -112,9 +120,9 @@ import { cleDeLaCible } from '../engine/cibleDesignee';
 /** Ce qui change une valeur de la fiche, nommé : la charge, un effet, un État. */
 export interface ModificateurDeLaFiche { libelle: string; valeur: number }
 
-/** Une Caractéristique : son abréviation, son nom, sa valeur effective (`effectiveChar`), son initiale, les points
+/** Une Caractéristique : son abréviation, son nom, sa valeur effective (`effectiveChar`, `null` sans elle : `caracteristiqueAbsente`), son initiale, les points
  *  d'Augmentation qui s'y ajoutent (`charAdvances`), et ce qui la change (`charModLines`). LDB 07 l.45 ; CRB 045 l.15 */
-export interface CaracteristiqueDeLaFiche { cle: CharKey; abrege: string; libelle: string; valeur: number; initiale: number; augmentations: number; modificateurs: ModificateurDeLaFiche[] }
+export interface CaracteristiqueDeLaFiche { cle: CharKey; abrege: string; libelle: string; valeur: number | null; initiale: number; augmentations: number; modificateurs: ModificateurDeLaFiche[] }
 
 /** Ce que la fiche nomme d'une entrée du Codex : son nom tel que le joueur le lit, et l'entrée qu'il désigne, instance
  *  comprise (`cibleDuCodex`), `null` sans entrée au Codex. */
@@ -518,7 +526,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     chargeSurLeMouvement: chargeSurLeMouvement(c, cat),
     chargeSurLAgilite: malusDAgiliteDEncombrement(c, cat),
     caracteristiques: CHAR_KEYS.filter((cle) => !isVehicle(c) || cle === CARACTERISTIQUE_D_OBJET).map((cle) => {
-      return { cle, abrege: charAbr(cle, cat), libelle: CHAR_LABELS[cle], valeur: effectiveChar(c, cle, cat), initiale: caracInitiale(c, cle, cat), augmentations: c.charAdvances?.[cle] ?? 0,
+      return { cle, abrege: charAbr(cle, cat), libelle: CHAR_LABELS[cle], valeur: caracteristiqueAbsente(c, cle, cat) ? null : effectiveChar(c, cle, cat), initiale: caracInitiale(c, cle, cat), augmentations: c.charAdvances?.[cle] ?? 0,
         // Les Traits et les Talents acquis sont déjà dans l'initiale (`caracDeProfil`).
         modificateurs: charModLines(c, cle, cat).filter((l) => l.ref?.category !== 'traits' && !(l.ref?.category === 'talents' && c.talents.some((x) => x.talentId === l.ref?.id))).map((l) => ({ libelle: l.label, valeur: l.value })) };
     }),

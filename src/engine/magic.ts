@@ -884,7 +884,7 @@ export function castTestTalentDR(c: Combatant, teste: TestDesigne, part: 'porteu
   if (drDesEffetsDansLaCible(cat)) return [];
   const surReussite = part === 'reussite';
   const bonus = [...(teste.skill ? skillDRBonusLines(c, teste.skill, { domaine, chaosMagic, contexte, surReussite }, cat) : []), ...charDRBonusOf(c, effectiveSkillCharKey(c, teste, undefined, cat), cat, surReussite)];
-  return surReussite ? [...niveauxAuDR(c, teste, () => false, cat), ...bonus] : [...bonus, ...offTerrainTestDRLines(c, cat)];
+  return surReussite ? [...niveauxAuDR(c, { ...teste, contexte }, () => false, cat), ...bonus] : [...bonus, ...offTerrainTestDRLines(c, cat)];
 }
 
 /** Les mètres que nomme la Cible de zone `target` après `pas` pas de Surincantation de Zone. LDB 47 l.15 ; VDM 02 l.203 */

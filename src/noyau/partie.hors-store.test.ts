@@ -697,7 +697,7 @@ describe('aucun appel ne rend la main sur une étape de couture (MyEdO/game#7557
   const KIND = 'etape-de-fixture';
   const lue = (id: string) => displayStep({ id, kind: cleDeFixture(KIND), label: fixtureText(id), worldOwner: true });
   const couture = (id: string) => coutureStep({ id, kind: cleDeFixture(KIND), label: fixtureText(id) });
-  const sequence = (participants: CascadeStep[], reste: Partial<PendingCascade> = {}): PendingCascade => ({ title: 'Séquence', purpose: 'test', participants, cursor: 0, seq: participants.length, ...reste });
+  const sequence = (participants: CascadeStep[], reste: Partial<PendingCascade> = {}): PendingCascade => ({ title: fixtureText('Séquence'), purpose: 'test', participants, cursor: 0, seq: participants.length, ...reste });
   /** La partie à l'état `garde`, son étape `a` ouvrant à sa validation une séquence d'un autre but. */
   function ouvrir(garde: Partial<EtatDeJeu>) {
     const partie = creerPartie({ ...etatInitialDuJeu(), screen: 'campaign', ...garde }, ENTREES);
@@ -705,7 +705,7 @@ describe('aucun appel ne rend la main sur une étape de couture (MyEdO/game#7557
     const jouees: string[] = [];
     avecLesTables({ appliers: { [KIND]: (get, set, etape) => {
       jouees.push(etape.id);
-      if (etape.id === 'a') openSequence(get, set, { title: 'Ouverte', purpose: 'upkeep', steps: [couture('ouverte'), lue('b')] });
+      if (etape.id === 'a') openSequence(get, set, { title: fixtureText('Ouverte'), purpose: 'upkeep', steps: [couture('ouverte'), lue('b')] });
       return undefined;
     } } });
     const auCurseur = () => { const p = partie.etat().pendingCascade; return p?.participants[p.cursor]?.id ?? null; };

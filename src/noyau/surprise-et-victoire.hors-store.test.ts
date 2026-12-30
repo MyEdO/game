@@ -22,6 +22,7 @@ import { elanDe } from '../engine/elan';
 import { faitsDe } from '../engine/faits';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
+import { fixtureText } from '../i18n/fixtureText';
 
 const OPTION = 'combat-aa-avantage-groupe';
 const ARC = { label: 'Arc', type: 'distance', range: 60, damage: { plusBF: false, flat: 4 }, qualities: [], uid: 'arc' } as unknown as Weapon;
@@ -66,7 +67,7 @@ describe('Surprise (LDB 14 l.204 ; AA 11 l.21)', () => {
     const sansLui = previewAttack(g, H, { ...E, conditions: [] }).target;
     expect(annonce).toBe(sansLui + 30); // +20 de l'État (LDB 16 l.135), +10 de l'Avantage (LDB 14 l.215)
     imposerLesD100(5, 95);
-    openAttackCascade(g, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, 'Attaque', 'action/attaquer');
+    openAttackCascade(g, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
     lancerLAttaque(g());
     expect([elanDe(vif(H)), attaqueEnCours(g())?.result?.attackerDetail?.target]).toEqual([1, annonce]);
   });

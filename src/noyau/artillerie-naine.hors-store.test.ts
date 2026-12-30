@@ -35,6 +35,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { bordeeDeLIA } from './equipageEnCombat.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const CARACS = { 'capacite-de-combat': 30, 'capacite-de-tir': 60, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 40, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 const NU = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
@@ -60,7 +61,7 @@ function servir(engin: string, catalogue: Catalogue = catalogueDuBanc(), distanc
   const vif = (id: string): Combatant => banc.getState().battle!.combatants.find((c) => c.id === id)!;
   const arme = () => vif('chef').weapons.find((w) => w.trappingId === engin)!;
   const recharge = () => seuilDeRecharge(vif('chef'), armeDeLaRecharge(findTrappingById, vif('chef'), arme(), combatants, catalogue), catalogue);
-  return { vif, arme, poste, recharge, declarer: () => openAttackCascade(banc.getState, banc.setState, { attackerId: 'chef', targetId: 'cible', location: null, result: null, weaponUid: arme().uid }, 'Attaque', 'action/attaquer') };
+  return { vif, arme, poste, recharge, declarer: () => openAttackCascade(banc.getState, banc.setState, { attackerId: 'chef', targetId: 'cible', location: null, result: null, weaponUid: arme().uid }, fixtureText('Attaque'), 'action/attaquer') };
 }
 
 describe('pointage du canon Tonnerre (DPG 27 l.133)', () => {

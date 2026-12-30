@@ -42,7 +42,7 @@ import { applyLeafOps } from './effets/ops';
 import { MAIN_RENDUE } from './effets/marche';
 import { touchActors } from './combatOrParty';
 import {
-  alaCourse, competenceDe, drDePoursuite, FIN_DE_POURSUITE, milieuxDeLaCourse, monture, mouvementDeCourse, mouvementPar, porteurs, rangeeDeCourse,
+  alaCourse, CONTEXTE_DE_LA_COURSE, competenceDe, drDePoursuite, FIN_DE_POURSUITE, milieuxDeLaCourse, monture, mouvementDeCourse, mouvementPar, porteurs, rangeeDeCourse,
   roleDansLaPoursuite, type CampsDePoursuite, type JeuLu,
 } from './coureurs';
 import type { Get, Set } from './flowTypes';
@@ -407,7 +407,7 @@ function etapeQuiNegocie(get: Get, c: Coureur, pose: ObstaclePose, percu: boolea
   const o = obstacleDe(s, pose.rangee);
   const surLeDR = drDePoursuite(s, c.h, c.role, c.skill);
   return monoStep({
-    ...carte(get, 'courseFranchir', c.h.id, { obstacle: pose.uid }), label: t('step.course.negocier', { nom: nomDe(c.h), obstacle: dataLabel(o.label) }), ...testDe(get, c.h, { surLeDR: () => surLeDR }),
+    ...carte(get, 'courseFranchir', c.h.id, { obstacle: pose.uid }), label: t('step.course.negocier', { nom: nomDe(c.h), obstacle: dataLabel(o.label) }), ...testDe(get, c.h, { surLeDR: () => surLeDR }), contexte: CONTEXTE_DE_LA_COURSE[c.role],
     test: { skill: c.allure === 'aPied' ? o.skill : { id: c.skill } }, difficulty: percu ? o.difficulty : o.inapercu ?? o.difficulty,
     stake: combatStakeRef('poursuite-negocier', { values: { obstacle: o.label } }, cat),
   }, cat);
@@ -542,7 +542,7 @@ function etapesDeLaRupture(get: Get, p: CourseEnPoints): (BuiltCascadeStep | und
     ...(coup ? [{ label: t('ecran.jet.coupRecu'), dr: DR_DU_COUP_RECU, famille: 'circonstance' as const, ref: { category: 'regles' as const, id: 'poursuite' } }] : []),
   ];
   return [monoStep({
-    ...carte(get, 'courseRupture', id), label: t('step.course.rupture', { nom: nomDe(c.h) }), ...testDe(get, c.h, { surLeDR: () => surLeDR }), test: { skill: { id: c.skill } },
+    ...carte(get, 'courseRupture', id), label: t('step.course.rupture', { nom: nomDe(c.h) }), ...testDe(get, c.h, { surLeDR: () => surLeDR }), contexte: CONTEXTE_DE_LA_COURSE[c.role], test: { skill: { id: c.skill } },
     difficulty: difficulteDeCourse(s, c, mouvementDe(s, c)), stake: enjeu(cat),
   }, cat)];
 }

@@ -44,6 +44,7 @@ import type { WorldMap, MapRouteTrace } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 // La saison du jour de mer se lit au calendrier de fixture : l'époque y tombe au printemps.
@@ -282,7 +283,7 @@ describe('#1262 V2 lot 3 — les BANDES de l’Étape se possèdent (classe #126
     const postes = buildStageSteps(get, set, 'groupe', 'beau', 'ete', 0).find((s) => s.kind === 'etapePosteEnBande')!;
     expect(postes.participants!.map((p) => p.id).sort()).toEqual([a.id, b.id].sort());
     expect(postes.groupOwner, 'deux héros postés : fenêtre PARTAGÉE').toBe(true);
-    startCascade(get, set, { title: 'Étape', purpose: 'travelDay', steps: [postes] });
+    startCascade(get, set, { title: fixtureText('Étape'), purpose: 'travelDay', steps: [postes] });
     // Owner « * » : chaque siège voit la fenêtre où se tient SA rangée — jamais `undefined`, qui la
     // rendait à l'hôte SEUL (`netOwnership.ownsLocal`), lequel jouait alors le poste de l'invité.
     expect(modalOwnerOf(get())).toBe('*');
@@ -290,7 +291,7 @@ describe('#1262 V2 lot 3 — les BANDES de l’Étape se possèdent (classe #126
     // Résistance de traversée (Neige, l.86) : même bande, même possession.
     set({ pendingCascade: null });
     const epreuve = () => {
-      startCascade(get, set, { title: 'Traversée', purpose: 'travelDay', steps: etapeDeLEpreuve(get(), 'groupe', 'neige', 0) });
+      startCascade(get, set, { title: fixtureText('Traversée'), purpose: 'travelDay', steps: etapeDeLEpreuve(get(), 'groupe', 'neige', 0) });
       if (!get().pendingCascade?.participants.some((s) => s.kind === 'testDeChacun')) get().jetValider('cascade');
       return get().pendingCascade!.participants.find((s) => s.kind === 'testDeChacun')!;
     };
