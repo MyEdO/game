@@ -66,7 +66,7 @@ export function partieJoueurA({ demarrer, partie }: PageDUnJeu, lieu: string, st
   demarrer(page, stockage, () => 1);
   clic('[data-id=observer]');
   clic('[data-panneau=lieux]');
-  Array.from(page.querySelectorAll<HTMLElement>('[data-resultats] .ligne-de-liste')).find((e) => e.textContent?.includes(lieu))!.querySelector('button')!.click();
+  Array.from(page.querySelectorAll<HTMLElement>('[data-resultats] .gs-ligne')).find((e) => e.textContent?.includes(lieu))!.click();
   clic('[data-jouer-ici]');
   return { page, $, clic };
 }
@@ -149,7 +149,7 @@ export function verifierLaPartieJoueur(jeu: PageDUnJeu, projet: string, lieu: st
       expect($(AU_LIEU)?.textContent).toBe(lieu);
       quitterParLeMenu(clic);
       expect($('.monde')?.hidden).toBe(false);
-      expect($('.cartouche .etiquette')?.textContent).toBe('Tour 1');
+      expect($('.monde .gs-lieu p > b')?.textContent).toBe('Tour 1');
       const avant = stockage.getItem(cle);
       clic('[data-jouer-ici]');
       clic('[data-nouvelle]');

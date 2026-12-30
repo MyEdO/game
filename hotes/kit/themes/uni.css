@@ -81,7 +81,6 @@
   @media (max-width: 899px) { [data-theme-du-kit] #jet > .fond > #suites { background: linear-gradient(transparent, var(--papier) 8px); } }
   [data-theme-du-kit] #etat .jeton .v em { padding-left: 3px; }
   [data-theme-du-kit] #jet .libelle-valeur.empilee:has(.options) { padding-inline: 8px; }
-  [data-theme-du-kit] #jet .objets-trouves .nom-propre { font-size: 15px; }
   @media (min-width: 900px) {
     [data-theme-du-kit] :has(> #barre) > #actif-nom :is(.nom-propre, .a) { font-family: var(--police-unie); font-weight: 700; color: var(--encre-vive); text-shadow: none; }
     [data-theme-du-kit] :has(> #barre) > #actif-nom .a { font-weight: 400; color: var(--encre-pale); }
@@ -159,7 +158,7 @@
   [data-theme-du-kit] .champ > .cases b { border-radius: 4px; background: var(--feuille); box-shadow: inset 0 0 0 1px var(--ligne-vive); }
   /* les pièces d'une fiche et d'un parcours */
   [data-theme-du-kit] :is(.profil-en-cases, .objet-pris, .panneau-de-pieces :is(table.prose, .set, .armure .table, .chose-ouverte, .attaques .arme), #f-sections.dossier .arme) { background: var(--feuille); box-shadow: none; }
-  [data-theme-du-kit] :is(.carac.marquee, .bande .c.carr)::before { background: none; box-shadow: none; }
+  [data-theme-du-kit] .carac.marquee::before { background: none; box-shadow: none; }
   [data-theme-du-kit] .panneau-de-pieces .jet.pris { background: var(--feuille); box-shadow: none; }
   [data-theme-du-kit] .figure .niche > div { background: var(--fond-d-image); box-shadow: inset 0 0 0 1px var(--ligne); }
   [data-theme-du-kit] :is(.panneau-de-pieces, #f-sections) .vignette.laiton > div { background: var(--feuille); box-shadow: inset 0 0 0 1px var(--ligne); }
@@ -171,7 +170,6 @@
   [data-theme-du-kit] .dossier .arme { border-color: var(--ligne); }
   [data-theme-du-kit] #rumeur { box-shadow: 0 0 0 1px var(--ligne), 0 4px 12px rgba(36, 33, 29, .18); }
   [data-theme-du-kit] .hote > .pointe, [data-theme-du-kit] .enseigne::after { background: var(--papier); box-shadow: 1px 1px 0 var(--ligne); }
-  [data-theme-du-kit] .tete-de-liste { background: var(--feuille); box-shadow: inset 0 0 0 1px var(--ligne); }
   /* la ligne choisie et l'étiquette */
   [data-theme-du-kit] .ligne-de-liste.choisie { border: 1px solid var(--accent-ecrit); border-radius: 4px; background: var(--feuille); box-shadow: inset 3px 0 0 var(--accent-ecrit); }
   [data-theme-du-kit] :is(.bois, .parchemin, .gs-personnages, .dialogue) .etiquette:not(.or, .cire, .fer) { border-color: var(--ligne); border-radius: 4px; background: var(--feuille); color: var(--encre-vive); font-family: var(--police-unie); font-size: var(--gs-etiquette, 13.5px); letter-spacing: normal; }
@@ -179,7 +177,7 @@
   /* ce qui est choisi ou tenu : l'accent plein sur une touche, son filet sur une case */
   [data-theme-du-kit] :is(.palette-d-edition, .inspecteur-d-edition .terrains) > button { border-radius: 4px; background: var(--feuille); box-shadow: inset 0 0 0 1px var(--ligne); color: var(--encre-vive); }
   [data-theme-du-kit] :is(.palette-d-edition, .inspecteur-d-edition .terrains) > button:hover:enabled { filter: none; box-shadow: inset 0 0 0 1px var(--encre-pale); }
-  [data-theme-du-kit] :is(.palette-d-edition > button, .inspecteur-d-edition .terrains > button, .prix-de-la-maison.prise, .reponses .annonce, .onglets-comptes b.la):is([aria-pressed="true"], .prise, .annonce, .la) { background: var(--accent); box-shadow: none; color: var(--sur-accent); }
+  [data-theme-du-kit] :is(.palette-d-edition > button, .inspecteur-d-edition .terrains > button, .prix-de-la-maison.prise):is([aria-pressed="true"], .prise) { background: var(--accent); box-shadow: none; color: var(--sur-accent); }
   [data-theme-du-kit] .case-du-heros.choisi { background: var(--feuille); box-shadow: inset 0 3px 0 var(--accent-ecrit); }
   [data-theme-du-kit] .interlude .activite { background: var(--feuille); box-shadow: inset 0 0 0 1px var(--ligne); }
   [data-theme-du-kit] .interlude button.activite:not(:disabled):hover { box-shadow: inset 0 0 0 1px var(--encre-pale); }

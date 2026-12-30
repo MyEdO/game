@@ -194,7 +194,7 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .ident .reserve{display:flex;align-items:center;gap:9px}
 .ident .reserve .rub{white-space:normal}
 /* le profil en bande (`bande`) : une colonne par case, son abréviation, sa valeur, l'augmentation au coin haut-droit de
-   la valeur, décalée d'autant pour que les deux tiennent dans le cadre de laiton d'une case de carrière */
+   la valeur, décalée d'autant */
 .bande>.fond{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));padding:0 6px}
 .bande .c{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:14px}
 .bande .c+.c{border-left:1px solid var(--filet-encre)}
@@ -202,7 +202,6 @@ div#mur::after{content:"";position:absolute;inset:0;background:
 .bande .c .v{margin-right:16px;font-family:"Chiffres";font-size:23px;line-height:27px;color:var(--encre)}
 .bande .c .aug{position:absolute;top:32px;left:calc(50% + 9px);font-family:"Chiffres";font-size:10.5px;line-height:13px;color:var(--encre-2)}
 .bande .c>.etiquette{margin-top:1px}
-.bande .c.carr::before{content:"";position:absolute;inset:6px 3px 5px;border:2px solid var(--laiton);border-radius:3px;background:rgba(255,246,208,.45);box-shadow:0 0 0 1px var(--contour)}
 .bande .c>*{position:relative}
 /* la figure dans sa niche (`figure`, `dossier.ts`) : la silhouette posée au bas du fond éclairé */
 .figure .niche{flex:none;width:100%;height:100%;padding:4px;border-radius:2px;box-shadow:0 4px 10px var(--ombre),0 0 0 1px var(--contour)}

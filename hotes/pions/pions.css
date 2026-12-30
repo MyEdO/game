@@ -220,40 +220,16 @@ g.trajet.choisie .sous-trait { stroke-width: 9; stroke: var(--or-eclat); opacity
 .carte-du-monde .rencontre circle { fill: var(--cire); stroke: var(--or-eclat); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .carte-du-monde .rencontre .lueur { fill: #ff8a5c; }
 .carte-du-monde .rencontre path { stroke: var(--ivoire); stroke-width: 2.2; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
-/* l'écran de la carte, un écran à surface du kit (`ecran.css`) : la carte sous la scène du lieu, la mini-carte, le zoom,
-   les ronds, le panneau */
-.fond-de-carte { --repos: grab; }
+/* le plan de la carte du monde, que le glisser transforme d'un bloc */
 .plan-de-la-carte { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
 .plan-de-la-carte > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .plan-de-la-carte > .sol-de-la-carte { pointer-events: none; }
 /* la carte figée d'une page (`carteDeLaPartie`, `colonie.ts`) : le plan à sa vue d'ensemble, aux proportions de sa `viewBox` */
 .carte-de-la-partie { position: relative; width: 100%; overflow: hidden; }
 .ronds-de-la-carte { position: absolute; display: flex; justify-content: flex-end; gap: 10px; }
-.ecran-de-la-carte :is(.ronds-du-zoom, .vues-de-la-carte) { position: absolute; justify-content: flex-end; }
-.vues-de-la-carte { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.vues-de-la-carte > [data-geste] { display: none; }
-.avertissement-de-la-carte { position: absolute; }
 .appel-de-la-carte { position: absolute; display: flex; }
 .appel-de-la-carte .plaque { width: 100%; }
 .appel-de-la-carte .plaque[data-touche]::after { content: attr(data-touche); position: absolute; right: 8px; top: 4px; font: 700 12px "Alegreya Sans", sans-serif; opacity: .75; }
-.mini-carte > .fond { padding: 6px !important; }
-.mini-carte-du-monde { display: block; width: 100%; height: 100%; cursor: crosshair; background: var(--carte-terre); border-radius: 2px; }
-.mini-carte-du-monde .routes polyline { stroke: var(--laiton); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .7; }
-.mini-carte-du-monde .lieux circle { fill: var(--carte-encre); }
-.mini-carte-du-monde .lieux .capitale { fill: var(--carte-or); stroke: var(--carte-encre); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.mini-carte-du-monde .compagnies circle { fill: var(--teinte); stroke: var(--or-eclat); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.mini-carte-du-monde .rencontres circle { fill: none; stroke: #ff8a5c; stroke-width: 2; vector-effect: non-scaling-stroke; }
-.mini-carte-du-monde .cadre-de-vue { fill: rgba(255,240,200,.12); stroke: var(--ivoire); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.panneau-de-la-carte > .croix { right: -10px; top: -10px; z-index: 2; }
-.fiche-de-la-carte { display: grid; gap: 8px; }
-.fiche-de-la-carte .tete { display: flex; align-items: center; gap: 10px; }
-.fiche-de-la-carte .membres { display: grid; gap: 2px; }
-.fiche-de-la-carte .aucun { margin: 0; }
-.fiche-de-la-carte .gestes { justify-content: flex-start; }
-.fiche-de-la-carte .ligne-de-liste > svg { flex: none; }
-:is(.fiche-de-la-carte, [data-registre-domaines]) .ligne-de-liste { height: auto; min-height: 44px; }
-:is(.fiche-de-la-carte, [data-registre-domaines]) .ligne-de-liste > .n { white-space: normal; }
-.portrait-de-compagnie { display: grid; place-items: center; width: 44px; flex: none; }
 @media (prefers-reduced-motion: reduce) { .carte-du-monde .lueur { animation: none; } }
 
 /* Le tour sans main des pas animés (`.attente-du-tour`) cède sa place à la décision du joueur. */

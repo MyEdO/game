@@ -53,7 +53,7 @@ export interface Colonie extends Pick<GestionDeCompagnie, 'ouvrir' | 'recharger'
 function carteDeLaPartie(monde: MondeAMontrer, choisi?: string): string {
   const [, , largeur, hauteur] = viewBoxDeLaVue(monde, VUE_D_ENSEMBLE).split(' ');
   const sortie = sortieDeLaVille(monde);
-  return `<div class="carte-de-la-partie" style="aspect-ratio:${largeur} / ${hauteur}">${carteFigee(monde, VUE_D_ENSEMBLE, { choisi })}</div>${sortie ? `<div class="gestes">${plaque(esc(sortie.libelle), sortie.attrs, { taille: 'petite' })}</div>` : ''}`;
+  return `<div class="carte-de-la-partie" style="aspect-ratio:${largeur} / ${hauteur}">${carteFigee(monde, VUE_D_ENSEMBLE, { choisi })}</div>${sortie ? `<div class="gestes">${plaque(esc(sortie.nom), sortie.attrs, { taille: 'petite' })}</div>` : ''}`;
 }
 
 export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null, graine: number, config: Colonie, vue: typeof vueDeGestion): Promise<void> {

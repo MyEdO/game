@@ -38,8 +38,8 @@ const pions = '../pions/pions.css';
 const enScene = ['piecesDeScene.css', 'grandeScene.css', 'pauseDeScene.css', 'accueilDeScene.css'];
 const cadres = [page, 'ecran.css', pions, 'tour.css'];
 const edition = ['barreDEdition.css', 'voletsDEdition.css', 'inspecteurDEdition.css', '../pions/sceneDEdition.css', '../pions/carteDEdition.css'];
-const gestion = [...cadres, 'lieu.css', 'scene.css', 'soins.css', 'exploration.css', 'nuit.css', 'paysage.css', 'lieuOuvert.css', 'preparatifs.css', 'bord.css', 'bataille.css', 'dossier.css', 'carnet.css', 'chapitre.css', 'heros.css', 'parcours.css', 'commerce.css', 'echoppe.css', 'escale.css', 'trajet.css', 'carteDuMonde.css', 'cote.css', 'colonie.css', 'themes/gestion.css', ...enScene, 'compendiumDeScene.css'];
-const campagne = [...gestion, 'citeDeScene.css', 'comptoirDeScene.css', 'devantLaScene.css', 'guide.css', 'niveauDeScene.css', 'fenetresDeScene.css', 'combatDeScene.css', '../pions/pageDeCampagne.css', '../pions/immersion/immersion.css'];
+const gestion = [...cadres, 'lieu.css', 'scene.css', 'soins.css', 'nuit.css', 'paysage.css', 'lieuOuvert.css', 'preparatifs.css', 'bord.css', 'bataille.css', 'dossier.css', 'carnet.css', 'chapitre.css', 'heros.css', 'parcours.css', 'commerce.css', 'echoppe.css', 'escale.css', 'trajet.css', 'carteDuMonde.css', 'cote.css', 'colonie.css', 'themes/gestion.css', ...enScene, 'compendiumDeScene.css'];
+const campagne = [...gestion, 'citeDeScene.css', 'comptoirDeScene.css', 'devantLaScene.css', 'guide.css', 'niveauDeScene.css', 'fenetresDeScene.css', 'combatDeScene.css', '../pions/ecranDeLaCarte.css', '../pions/pageDeCampagne.css', '../pions/immersion/immersion.css'];
 const THEMES = {
   edition: [...campagne, ...edition],
   campagne,

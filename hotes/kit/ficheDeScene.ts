@@ -13,7 +13,7 @@ import { aLaSuite, gesteDe, ligneDuBouton, mesure, puceDe } from './elementsDeSc
 import { esc } from './kit';
 import { prose } from './pages';
 import {
-  appelDeScene, bourseDeScene, chargeDeScene, insigneDeScene, ligneDeScene, mesureDeScene, ongletsDeScene, outilsDeScene, pageDeScene, panneauDeScene, peinture, piedDeScene, pucesDeScene,
+  appelDeScene, bourseDeScene, chargeDeScene, faitsDeScene, insigneDeScene, ligneDeScene, mesureDeScene, ongletsDeScene, outilsDeScene, pageDeScene, panneauDeScene, peinture, piedDeScene, pucesDeScene,
   rondDeScene, scoresDeScene, tuileDeScene, vieDeScene, type ScoreDeScene,
 } from './piecesDeScene';
 
@@ -234,7 +234,7 @@ function gestesDeLaChose(gestes: readonly (Bouton | Choix)[], principal: Bouton 
 /** Des faits, un par rangée, ou côte à côte quand ce ne sont que des nombres. */
 const faits = (toutes: readonly Puce[]): string => (toutes.length > 1 && toutes.every((p) => /^[+−-]?\d+$/.test(p.valeur ?? ''))
   ? scoresDeScene(toutes.map((p) => ({ valeur: p.valeur!, nom: p.libelle })), Math.min(4, toutes.length))
-  : toutes.length ? `<dl class="gs-faits">${toutes.map((p) => `<div><dt>${esc(p.libelle)}</dt><dd>${esc(p.valeur ?? '')}</dd></div>`).join('')}</dl>` : '');
+  : faitsDeScene(toutes.map((p) => ({ libelle: p.libelle, valeur: p.valeur ?? '' }))));
 
 /** Le panneau de la chose `v` : ce qu'elle est, ce qu'en dit le livre, le calcul de son Test, ses gestes ; `plan` : celui de l'onglet Progression. */
 function chose(v: Entite, { scene, objet, deroule, onglet }: Omit<VueDeLaFiche, 'refus'>, plan: Bouton | undefined, cle: string, d: DessinsDeLHote): string {

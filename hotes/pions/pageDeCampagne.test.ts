@@ -36,12 +36,12 @@ const joueur = { id: 'test', composition: contenu.composition, formatDuContenu: 
 const enScene = { barre: ['carte', 'lieu', 'nuit'] } as const;
 
 const page = document.createElement('main');
-/** Les lieux montrés, chacun une fois : le plan se dessine aussi dans la mini-carte. */
+/** Les lieux montrés, chacun une fois : son symbole et son nom sont deux groupes. */
 const lieux = () => [...new Set([...page.querySelectorAll<SVGGElement>('svg.carte-du-monde .lieu[data-lieu]')].map((g) => g.dataset.lieu!))];
 /** Le geste qui sort du plan de la ville montrée, `null` sur la carte du monde. */
-const sortie = () => page.querySelector<HTMLElement>('.vues-de-la-carte [data-jeu]');
+const sortie = () => page.querySelector<HTMLElement>('.gs-barre [data-jeu]');
 /** Les lieux de la liste ouverte à gauche. MyEdO/game#7320 */
-const liste = () => [...page.querySelectorAll<HTMLElement>('.panneau-a-gauche [data-resultats] [data-domaine]')].map((b) => b.dataset.domaine!).sort();
+const liste = () => [...page.querySelectorAll<HTMLElement>('.panneau-a-gauche [data-resultats] button[data-domaine]')].map((b) => b.dataset.domaine!).sort();
 
 describe('la page d’un jeu de campagne entre dans une ville à plan et en sort (MyEdO/game#4277)', () => {
   poserLEcranDeJsdom();
@@ -52,8 +52,8 @@ describe('la page d’un jeu de campagne entre dans une ville à plan et en sort
     page.querySelector<HTMLElement>('[data-id="observer"]')!.click();
     expect([lieux().includes('haute-ville'), lieux().some((id) => DANS_LA_VILLE.has(id)), sortie()], 'la carte du monde, la ville en un symbole').toEqual([true, false, null]);
     page.querySelector('.lieu[data-lieu="haute-ville"][data-jeu] .prise')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    expect([lieux().filter((id) => DANS_LA_VILLE.has(id)).sort(), lieux().includes('haute-ville'), sortie()?.ariaLabel, JSON.parse(sortie()!.dataset.jeu!)], 'le plan de la ville').toEqual([['lieu-b', 'lieu-c'], false, 'Sortir de La Haute Ville', { type: 'changerDeCadre', args: [null] }]);
-    page.querySelector<HTMLElement>('.ronds-de-la-carte [data-panneau="lieux"]')!.click();
+    expect([lieux().filter((id) => DANS_LA_VILLE.has(id)).sort(), lieux().includes('haute-ville'), sortie()?.textContent, JSON.parse(sortie()!.dataset.jeu!)], 'le plan de la ville').toEqual([['lieu-b', 'lieu-c'], false, 'Sortir de La Haute Ville', { type: 'changerDeCadre', args: [null] }]);
+    page.querySelector<HTMLElement>('.gs-barre [data-panneau="lieux"]')!.click();
     expect(liste(), 'la liste de gauche : les lieux du plan de la ville (#7320)').toEqual(['lieu-b', 'lieu-c']);
     sortie()!.click();
     expect([lieux().includes('haute-ville'), sortie()], 'de retour sur la carte du monde').toEqual([true, null]);
@@ -71,13 +71,13 @@ describe('la carte d’une campagne se garde et se reprend (#7160)', () => {
       document.body.replaceChildren(page);
       pageDeCampagne({ partie, joueur, titre: 'Test', depart: 'lieu-a', enScene, adresse: import.meta.url })(page, stockage, tirerUneGraine);
       const $ = (sel: string) => page.querySelector<HTMLElement>(sel);
-      return { $, clic: (sel: string) => { expect($(sel), sel).not.toBeNull(); $(sel)!.click(); }, tour: () => $('.cartouche .etiquette')?.textContent };
+      return { $, clic: (sel: string) => { expect($(sel), sel).not.toBeNull(); $(sel)!.click(); }, tour: () => $('.gs-lieu p > b')?.textContent };
     };
     const premiere = ouvrirLaPage();
     premiere.clic('[data-id="observer"]');
     premiere.clic('[data-tour]');
     premiere.clic('[data-panneau="chronique"]');
-    const chronique = premiere.$('.panneau-de-la-carte .chronique')!.textContent;
+    const chronique = premiere.$('.panneau-de-la-carte .gs-corps')!.textContent;
     expect([premiere.tour(), chronique?.startsWith('Tour 1')]).toEqual(['Tour 2', true]);
 
     const reprise = ouvrirLaPage();
@@ -87,7 +87,7 @@ describe('la carte d’une campagne se garde et se reprend (#7160)', () => {
     reprise.clic('[data-observation="reprendre"]');
     expect(reprise.tour()).toBe('Tour 2');
     reprise.clic('[data-panneau="chronique"]');
-    expect(reprise.$('.panneau-de-la-carte .chronique')!.textContent).toBe(chronique);
+    expect(reprise.$('.panneau-de-la-carte .gs-corps')!.textContent).toBe(chronique);
 
     const neuve = ouvrirLaPage();
     neuve.clic('[data-id="observer"]');

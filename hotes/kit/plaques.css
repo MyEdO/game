@@ -35,7 +35,7 @@ button.plaque:is(.armee,[aria-pressed=true]):hover:not(:disabled)>div{color:var(
 
 /* la carte de choix (`carte`) : une plaque haute, un portrait et deux lignes, dont la plus longue passe à la ligne quand
    la carte est étroite ; la seule pièce qui s'étire, de 200 à 262, les cartes d'une rangée (`.cartes`) à parts égales ;
-   une rangée `liste` se lit une ligne par carte, ou ses deux lignes (`deux-lignes`) quand elles n'y tiennent pas en une */
+   une rangée `liste` se lit une ligne par carte */
 .plaque.carte{flex:1 1 0;min-width:200px;max-width:262px;height:92px;min-height:0}
 .plaque.carte>div{justify-content:flex-start;gap:13px;padding:0 13px;text-align:left}
 .plaque.carte .qui{flex:1 1 0;min-width:0}
@@ -55,11 +55,9 @@ button.plaque:is(.armee,[aria-pressed=true]):hover:not(:disabled)>div{color:var(
 .cartes.liste>.carte .portrait{display:none}
 .cartes.liste>.carte .qui{flex:1;display:flex;align-items:baseline;gap:12px}
 .cartes.liste>.carte .c{flex:1;min-width:0}
-.plaque.carte .c .separateur:has(+br),.cartes.liste>.carte:not(.deux-lignes) .c br{display:none}
-.cartes.liste>.carte:not(.deux-lignes) .c .separateur:has(+br){display:contents}
+.plaque.carte .c .separateur:has(+br),.cartes.liste>.carte .c br{display:none}
+.cartes.liste>.carte .c .separateur:has(+br){display:contents}
 .cartes.liste>.carte :is(.n,.c){-webkit-line-clamp:1}
-.cartes.liste>.carte.deux-lignes{height:44px}
-.cartes.liste>.carte.deux-lignes .c{-webkit-line-clamp:2}
 /* des cartes au long texte : chacune de la hauteur du sien, que rien ne coupe, son nom à gauche */
 .cartes.liste.longues{padding:2px}
 .cartes.liste.longues>.carte{height:auto;min-height:38px}

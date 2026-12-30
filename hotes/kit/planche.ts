@@ -7,7 +7,7 @@
  * les sons au clic (`lecteurDeSons`), depuis son point d'entrée (`hotes/pions/plancheDuKit.ts`) ; `construire.mjs` la
  * construit, le site des pages la publie sous `kit/` (#5971).
  */
-import { accesALaVisite, accesDuJoueur, filtrerLesDomaines, registreDesDomaines, type Registre } from './domaines';
+import type { DomaineEnVue } from '../../src/hote/domaines';
 import { panoramaDeLaColonie } from './cote';
 import { planDeVille } from './ville';
 import {
@@ -96,34 +96,24 @@ const pas = (D: Dessins) => ({ icone: (id: string) => (id === ICONES.precedent ?
 const reglage = (D: Dessins, moins = true, plus = true): Reglage => ({ dessins: { moins: D.precedent, plus: D.suivant }, attrsMoins: 'data-a="moins"', attrsPlus: 'data-a="plus"', moins, plus });
 const mesure = (libelle: string, valeur: string, part: number) => ligne({ libelle, valeur, variante: 'mesure', format: 'nombre', dessous: jauge(part, { taille: 'forte' }) });
 
-const comptoir: Registre = {
-  entree: 'etablissements', carte: false,
-  domaines: [{
-    id: 'comptoir', nom: 'Le comptoir', colonie: true, ici: true,
-    faits: [{ libelle: 'Commerce', valeur: 'Ouvert' }, { libelle: 'Bois', valeur: '10 Enc.' }],
-    etablissements: [
-      { id: 'port', nom: 'Les quais', sorte: 'Port de colonie', icone: 'scenario/port', entreprise: false, faits: [{ libelle: 'Niveau', valeur: '1' }] },
-      { id: 'courriers', nom: 'Les Éclaireurs', sorte: 'Service de coursiers', entreprise: true,
-        faits: [{ libelle: 'Dette', valeur: '9 CO' }, { libelle: 'Livraisons à pied', valeur: 'Bronze 4' }] },
-    ],
-  }],
+const comptoir: DomaineEnVue = {
+  id: 'comptoir', nom: 'Le comptoir', colonie: true, ici: true,
+  faits: [{ libelle: 'Commerce', valeur: 'Ouvert' }, { libelle: 'Bois', valeur: '10 Enc.' }],
+  etablissements: [
+    { id: 'port', nom: 'Les quais', sorte: 'Port de colonie', icone: 'scenario/port', entreprise: false, faits: [{ libelle: 'Niveau', valeur: '1' }] },
+    { id: 'courriers', nom: 'Les Éclaireurs', sorte: 'Service de coursiers', entreprise: true,
+      faits: [{ libelle: 'Dette', valeur: '9 CO' }, { libelle: 'Livraisons à pied', valeur: 'Bronze 4' }] },
+  ],
 };
 
 const cote = () => {
-  const camp = comptoir.domaines[0];
-  const colonie = { ...camp, etablissements: [
-    ...camp.etablissements,
+  const colonie = { ...comptoir, etablissements: [
+    ...comptoir.etablissements,
     { id: 'moulin', nom: 'Ferme', sorte: 'Ferme', icone: 'marchand/grain' as const, entreprise: false, faits: [] },
     { id: 'tour', nom: 'Fortification', sorte: 'Fortification', icone: 'scenario/siege' as const, vacant: true, entreprise: false, faits: [] },
   ] };
   return feuille('Colonie', 'bois', suite(piece('panoramaDeLaColonie(colonie)', large(556, panoramaDeLaColonie(colonie)))));
 };
-
-const registre = () => feuille('Registre des domaines', 'parchemin',
-  suite(piece('registreDesDomaines(registre, choix, filtre)', large(430,
-    `<div data-comptoir>${registreDesDomaines(comptoir)}</div>`)),
-  piece('accesDuJoueur(lieu)', `<div data-primitive="accesDuJoueur">${accesDuJoueur(comptoir.domaines[0])}</div>`),
-  piece('accesALaVisite(id, lieux)', `<div data-primitive="accesALaVisite">${accesALaVisite('comptoir', new Set(['comptoir']))}</div>`)));
 
 /** Un plan carré de la planche, bordé, son trait et son fond à la teinte du texte. */
 const planCarre = (corps: string) =>
@@ -433,7 +423,7 @@ const marquesDesEtats = (fond: 'bois' | 'parchemin') => feuille(`Marques des Ét
 /** La planche entière, ses feuilles l'une sous l'autre, aux dessins du catalogue d'icônes que `icone` donne par id. */
 export const planche = (icone: (id: string) => DessinDIcone) => {
   const D = Object.fromEntries(Object.entries(ICONES).map(([role, id]) => [role, icone(id)])) as Dessins;
-  return [boutons(D), plaques(D), saisies(D, 'parchemin'), saisies(D, 'bois'), portraits(D), marques(D, 'bois'), marques(D, 'parchemin'), titres('bois'), titres('parchemin'), listes(D, 'bois'), listes(D, 'parchemin'), registre(), cote(), pages(D), ecrans(D), jets(D), effets(), sons(D), marquesDesEtats('parchemin'), marquesDesEtats('bois')].join('');
+  return [boutons(D), plaques(D), saisies(D, 'parchemin'), saisies(D, 'bois'), portraits(D), marques(D, 'bois'), marques(D, 'parchemin'), titres('bois'), titres('parchemin'), listes(D, 'bois'), listes(D, 'parchemin'), cote(), pages(D), ecrans(D), jets(D), effets(), sons(D), marquesDesEtats('parchemin'), marquesDesEtats('bois')].join('');
 };
 
 /** Le dessin d'une scène d'effet de la planche, à l'échelle `k`, de graine `graine`. */
@@ -479,21 +469,6 @@ export function monterLaPlanche(racine: HTMLElement, icone: (id: string) => Dess
   installerLesMenus();
   cliquerAuClavier(racine);
   installerLesSurvols();
-  const panneau = racine.querySelector<HTMLElement>('[data-comptoir]')!;
-  let filtre = '';
-  panneau.addEventListener('input', (e) => {
-    if (!(e.target instanceof HTMLInputElement)) return;
-    filtre = e.target.value;
-    filtrerLesDomaines(panneau, filtre);
-  });
-  panneau.addEventListener('click', (e) => {
-    const cible = (e.target as Element).closest<HTMLElement>('[data-domaine], [data-registre]');
-    if (!cible) return;
-    const lieu = cible.dataset.domaine;
-    panneau.innerHTML = registreDesDomaines(comptoir, lieu ? { lieu, etablissement: cible.dataset.etablissement } : undefined, filtre);
-    filtrerLesDomaines(panneau, filtre);
-    panneau.querySelector<HTMLElement>('[data-registre], [data-recherche-domaine]')?.focus();
-  });
   const lecteur = lecteurDeSons((son) => son.volume);
   const musique = lecteurDeMusique((son) => son.volume);
   racine.addEventListener('click', (ev) => {

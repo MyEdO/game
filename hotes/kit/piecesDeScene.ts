@@ -122,6 +122,10 @@ export const pucesDeScene = (puces: readonly PuceDeScene[]): string => (puces.le
   return attrs === undefined ? `<span class="${classe}"${apercu}${bulle(dit)}>${dedans}</span>` : `<button type="button" class="${classe}" aria-pressed="${!!tenue}" ${presser({ touche: t, attrs, fermee })}${bulle(fermee ?? dit)}>${dedans}</button>`;
 }).join('')}</div>` : '');
 
+/** Des faits, un par rangée. */
+export const faitsDeScene = (faits: readonly { libelle: string; valeur: string }[]): string =>
+  (faits.length ? `<dl class="gs-faits">${faits.map((f) => `<div><dt>${esc(f.libelle)}</dt><dd>${esc(f.valeur)}</dd></div>`).join('')}</dl>` : '');
+
 /** L'icône d'une pastille, ou l'écu qui en tient lieu. */
 export const signeDeScene = (icone: Pastille['icone'], d: DessinsDeLHote): string => (icone === undefined ? '' : typeof icone === 'string' ? peinture(icone, d) : ecu(icone, d));
 /** Des choses dites une par ligne, sous leur `titre` : à chacune son signe ou le visage de qui l'offre, son nom, à droite sa mesure ; ce qu'elle fait, au survol. */

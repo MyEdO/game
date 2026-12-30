@@ -52,7 +52,7 @@ import type {
 import { sensDeLaDate } from './ficheDePnj';
 import type { ArgumentDuGeste, GesteDeLaFenetre } from './gestes';
 import type { EtatPourLaProjection } from './projection';
-import type { AnySlot, SaveSlot } from './sauvegardes';
+import type { AnySlot } from './sauvegardes';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { t } from '../i18n';
 import { NOM_DE_VERBE } from './verbes.generated';
@@ -280,15 +280,13 @@ export type GesteDeLaTable = 'factions' | 'semaineZero' | 'fonder' | 'reprendre'
  *  joués l'un après l'autre (un geste d'exploration : marcher jusqu'à une case, puis y agir), la fiche que l'hôte
  *  montre (`null` : aucune), qui ne touche pas la partie, un geste de la création d'un héros (`null` : l'abandonne), un
  *  geste de l'éditeur de carte (`editeur/`), avant toute partie, un geste du Compendium (`compendium.ts`, `null` :
- *  le ferme), l'id du scénario de test à démarrer
- *  (`scenarios.ts`), le groupe composé, l'id de la campagne du jeu à lancer, la partie à quitter, un geste sur le
+ *  le ferme), le groupe composé, l'id de la campagne du jeu à lancer, la partie à quitter, un geste sur le
  *  roster de l'hôte, le cœur de règles sous lequel rouvrir la partie neuve (`groupe.ts`), la faction pour
- *  laquelle la rouvrir (`groupe.ts`), le panneau des sauvegardes à ouvrir ou à fermer, l'emplacement à charger ou celui
- *  où sauvegarder (`sauvegardes.ts`), le panneau des réglages à ouvrir ou à fermer (`reglages.ts`), l'entrée de
+ *  laquelle la rouvrir (`groupe.ts`), l'emplacement à charger (`sauvegardes.ts`), le panneau des réglages à ouvrir ou à fermer (`reglages.ts`), l'entrée de
  *  l'accueil à suivre (`accueil.ts`), le panneau du salon à ouvrir ou à fermer, le salon à quitter (`salon.ts`), un geste à la
  *  table d'une partie en ligne et le siège qu'il vise, le combat
  *  rejoué hors de la partie à fermer, que l'hôte qui le rejoue ferme (`recitDeLIssue`). */
-export type Jeu = Appel | { suite: Appel[] } | { fiche: FicheOuverte | null } | { creation: GesteDeLaCreation | null } | { edition: GesteDEdition } | { compendium: GesteDuCompendium | null } | { scenario: string } | { lancer: string } | { quitter: true } | { roster: GesteDuRoster } | { coeur: Coeur } | { niveau: string } | { faction: string } | { sauvegardes: boolean } | { charger: AnySlot } | { sauvegarder: SaveSlot } | { reglages: boolean } | { accueil: EntreeDeLAccueil } | { salon: boolean | 'quitter' } | { table: GesteDeLaTable; siege?: number } | { finDuCombat: true };
+export type Jeu = Appel | { suite: Appel[] } | { fiche: FicheOuverte | null } | { creation: GesteDeLaCreation | null } | { edition: GesteDEdition } | { compendium: GesteDuCompendium | null } | { lancer: string } | { quitter: true } | { roster: GesteDuRoster } | { coeur: Coeur } | { niveau: string } | { faction: string } | { charger: AnySlot } | { reglages: boolean } | { accueil: EntreeDeLAccueil } | { salon: boolean | 'quitter' } | { table: GesteDeLaTable; siege?: number } | { finDuCombat: true };
 
 /**
  * Un geste d'un clic.

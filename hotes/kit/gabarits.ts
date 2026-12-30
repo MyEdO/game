@@ -66,7 +66,6 @@ import { BORD, bord, type TenueDuBord } from './bord';
 import { BATAILLE, bataille, type TenueDeLaBataille } from './bataille';
 import { SOINS, soins } from './soins';
 import { CHAPITRE, chapitre } from './chapitre';
-import { EXPLORATION, exploration, type RegardSurLaScene } from './exploration';
 import { FICHE_DE_SCENE, ficheDeScene, type VueDeLaFiche } from './ficheDeScene';
 import { MENU_DE_SCENE, menuDeScene, type VueDuMenuDeScene } from './menuDeScene';
 import { OPTIONS_DE_SCENE, optionsDeScene, type VueDesOptionsDeScene } from './optionsDeScene';
@@ -140,7 +139,6 @@ export interface Gabarit {
  *  `echoppe` : l'étal d'un marchand (`echoppe`), ses rayons, ses porteurs et le compte. `lieuOuvert` : le lieu où le groupe se tient, sur sa carte (`lieuOuvert`). `preparatifs` : le départ qu'il y prépare (`preparatifs`). `decision` : la fenêtre qui tient la main hors de tout lieu (`decisionEnScene`).
  *  `panneaux` : les zones l'une sous l'autre (`panneaux`), quand aucun autre gabarit ne les montre. `etape` : une étape du jeu sous le comptoir d'une colonie (`etapeDuComptoir`).
  *  `escale` : le lieu où l'on arrive (`escale`), qui s'y tient, sa carte et ses départs. `trajet` : la journée de route, de descente ou en mer (`trajet`), son récit, sa carte, son navire, sa frise, et ce qui l'arrête. `carteDuMonde` : la carte ouverte (`carteDuMonde`), où aller, par quel moyen et à quel prix. `nuit` : la halte, l'auberge et les jeux de sa salle (`nuit`), qui dort où et ce que la nuit coûte. `bord` : les postes de bord et la semaine en mer (`bord`), qui l'on y affecte. `bataille` : la bataille de masse (`bataille`), ses Scènes, la Puissance de ses armées et le carton de son Test ou de son issue.
- *  `exploration` : le lieu où le groupe se tient (`exploration`), ce qu'il y a à portée, et ce qui tient la main : la conversation, un document, une fouille, un jet ou un choix.
  *  `edition` : l'outil d'édition (`ZonesDeLEditeur`), posé sur la surface qu'il édite (MyEdO/game#6789). */
 const GABARITS_PAR_ZONES = {
   lieu: LIEU,
@@ -149,7 +147,6 @@ const GABARITS_PAR_ZONES = {
   fiche: FICHE,
   carnet: CARNET,
   chapitre: CHAPITRE,
-  exploration: EXPLORATION,
   soins: SOINS,
   commerce: COMMERCE,
   echoppe: ECHOPPE,
@@ -360,7 +357,7 @@ export type EcranMonte = string & { readonly [monte]: true };
 
 /** Ce que la page tient d'un écran, hors de ses zones ; `dessus`, ce qu'elle pose au-dessus de lui (le rond du menu, le
  *  refus du dernier geste). */
-type Options = { page?: ReglageDePage; geste?: GesteDePage; retour?: GesteDePage; raccourcis?: readonly GesteDePage[]; aide?: GesteDePage; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; aideDeLHote?: string; roles?: string; pressee?: string; tire?: string; garde?: true; rang?: number; survol?: string; garniture?: Entite; disposition?: string; coin?: string; decor?: string; auJet?: boolean; duJet?: Partial<ZonesDeLEcran> | null; regard?: RegardSurLaScene } & TenueDuCommerce & TenueDeLaNuit & TenueDuBord & TenueDeLaBataille & TenueDeLaCarte & { carte?: CarteDeLEscale; postes?: boolean; surLaCarte?: boolean; repit?: RepitEnVue; sortie?: GesteEnRond; dessus?: string; etape?: TenueDeLEtape } & TenueDeLEchoppe & PagesDuLieu;
+type Options = { page?: ReglageDePage; geste?: GesteDePage; retour?: GesteDePage; raccourcis?: readonly GesteDePage[]; aide?: GesteDePage; fermer?: true; plan?: PlanDEdition; selection?: ChoixDuLieu; avis?: string; aideDeLHote?: string; roles?: string; pressee?: string; tire?: string; garde?: true; rang?: number; survol?: string; garniture?: Entite; disposition?: string; coin?: string; decor?: string; auJet?: boolean; duJet?: Partial<ZonesDeLEcran> | null } & TenueDuCommerce & TenueDeLaNuit & TenueDuBord & TenueDeLaBataille & TenueDeLaCarte & { carte?: CarteDeLEscale; postes?: boolean; surLaCarte?: boolean; repit?: RepitEnVue; sortie?: GesteEnRond; dessus?: string; etape?: TenueDeLEtape } & TenueDeLEchoppe & PagesDuLieu;
 
 type Montage<N extends keyof Gabarits> = N extends keyof VuesDuVoyage
   ? [nom: N, vue: VuesDuVoyage[N], d: DessinsDuVoyage]
@@ -430,7 +427,6 @@ function parZones(nom: keyof typeof GABARITS_PAR_ZONES, lues: Partial<Zones>, d:
   if (nom === 'parcours') return parcoursParEtapes(lues, CREATION, d, o);
   if (nom === 'carnet') return carnet(lues, d, o);
   if (nom === 'chapitre') return chapitre(lues, d, o);
-  if (nom === 'exploration') return exploration(lues, d, o);
   if (nom === 'soins') return soins(lues, d, o);
   if (nom === 'commerce') return commerce(lues, d, o);
   if (nom === 'echoppe') return echoppe(lues, d, o);

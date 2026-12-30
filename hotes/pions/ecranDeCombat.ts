@@ -29,7 +29,6 @@ import { teteDeScene, tourDeScene } from '../kit/combatDeScene';
 import { chromeDuCombat, tourDeCombat } from '../kit/tour';
 import { defilerAuPied } from '../kit/listes';
 import { mettreEnForme } from '../kit/survols';
-import { combatAutomatique } from './cadence';
 import { tenirLeCombat } from './combatALEcran';
 import {
   FICHE_NEUVE,
@@ -110,7 +109,7 @@ import { CALQUES_DU_SOL, villeVueDeHaut } from './villeVueDeHaut';
 import { buste, figurine, hauteurDeLaFigurine, jeton, teteDeLaFigurine } from './figures';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { dessinsDeLaPage, gloserLeLivre, STOCKAGE_DE_LA_PAGE } from './page';
-import { gainDuSon, vitesseDuCombat } from '../../src/hote/preferences';
+import { combatAutomatique, gainDuSon, vitesseDuCombat } from '../../src/hote/preferences';
 import { ErreurDeGeste } from '../../src/hote/partie';
 import { jouerUnReglage } from '../../src/hote/reglages';
 import { reglesDuStockage } from '../../src/hote/reglesMaison';

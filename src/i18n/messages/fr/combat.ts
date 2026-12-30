@@ -133,7 +133,6 @@ export const combat = {
   'cs.encouragerTest': 'Encourager',
   'cs.fuiteCreneau': 'Frapper le fuyard',
   'cs.secondeArme': 'Frapper de l’autre main',
-  'cs.cursorInvalidTile': 'Case non valide pour cette action.',
   'fall.jumpSafe': '{name} saute dans le vide et amortit sa chute : aucun Dégât.',
   'fall.modale.denivele': 'Dénivelé de {metres}\u00a0m',
   'fall.modale.deniveleSuspendu': 'Dénivelé de {metres}\u00a0m · {suspendu}\u00a0m en se suspendant d’abord',
@@ -166,7 +165,6 @@ export const combat = {
   'cf.debutDEmpoignade': '{name} empoigne {foe} : ils sont Empoignés et {foe} gagne l’État Empêtré.',
   'cf.riposte': '{name} contre-attaque en défendant.',
   'cf.reactionDeBouclierDegats': '{name} riposte du bouclier comme si c’était son Action.',
-  'cs.ventsPercus': 'perçoit les Vents Tourbillonnants',
   'cf.touchePerdue': 'Tir dans le tas : {name} est touché au hasard{rescued}.',
   'cf.coupRenvoye': 'Le coup est renvoyé sur {name}.',
   'cf.coupRenvoyePerdu': 'Le coup est détourné et ne touche personne.',
@@ -375,7 +373,6 @@ export const combat = {
   'ws.siege': '×{mult} contre une structure',
   'ws.conditionnels': 'Dégâts conditionnels — voir Effets',
   'deroute.test': 'Déroute',
-  'cs.oocInCombat': 'En combat, les sorts se lancent depuis la console.',
   'cf.talentBeni': 'Béni',
   'cf.talentInvocation': 'Invocation',
   // ── #1318 V8c₅ — MUNITION attendue par une arme à distance (`engine/items/`, `ammo.*`, hint

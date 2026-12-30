@@ -1,16 +1,15 @@
 /** La carte du tour et la cité de la semaine. */
 import { type Entite, type Ligne, motifsDesPlans } from '../../../src/hote/elements';
 import { EN_MEMOIRE, REPARTIR, type Seance, aLaSemaine, auJourLeJour, etat } from './seance';
-import { type EcranDeLaCarte, ICONES_DE_LA_CARTE, ouvrirLEcranDeLaCarte } from '../ecranDeLaCarte';
+import { type EcranDeLaCarte, ouvrirLEcranDeLaCarte } from '../ecranDeLaCarte';
 import { groupeALaTable } from '../../../src/hote/joueurDeCampagne';
 import { t } from '../../../src/i18n';
 import { quandDuMonde } from '../../../src/hote/projection';
 import { bandeEnScene, bourseDeLaBande, enScene, jourDeRoute } from '../../../src/hote/enScene';
 import { dessinDeLIcone } from '../../../src/hote/icones';
-import { cartesDesHeros } from '../../kit/lieuOuvert';
-import { dessinerLesElements, journalAuPied } from '../../kit/elements';
-import { glose } from '../../kit/textes';
+import { aLaSuite } from '../../kit/elementsDeScene';
 import type { GesteEnRond } from '../../kit/kit';
+import type { OutilDeScene } from '../../kit/piecesDeScene';
 import { carteEnScene } from '../../../src/hote/carteEnScene';
 import { campEnScene, citeEnScene } from '../../../src/hote/citeEnScene';
 import { alleger, auPied } from './compagnie';
@@ -37,12 +36,12 @@ export const montrerLaCarte = (seance: Seance, suivie: string, consultee = false
   neuve.className = 'carte-du-tour';
   seance.route.replaceWith(neuve);
   seance.route = neuve;
-  seance.carte = { suivie: cle, ecran: ouvrirLEcranDeLaCarte(seance.route, () => seance.modele!, AbortSignal.any([seance.vie, sienne.signal]), suivie, { centree: consultee }), controle: sienne };
+  seance.carte = { suivie: cle, ecran: ouvrirLEcranDeLaCarte(seance.route, () => seance.modele!, seance.dessins, AbortSignal.any([seance.vie, sienne.signal]), suivie, { centree: consultee }), controle: sienne };
 };
 /** Le tour en cours sur la carte du monde `monde`, sur la compagnie `suivie` : en route, ou le lieu qu'elle tient, les
- *  héros `heros` au socle, le journal, le geste `quitter` de l'employeur qu'elle est, et le tour suivant d'un jeu qui en a un, fermé tant
+ *  groupe au pied, le journal, le geste `quitter` de l'employeur qu'elle est, et le tour suivant d'un jeu qui en a un, fermé tant
  *  que la `sequence` du tour se joue. En route dans une histoire, seules les compagnies en marche s'y voient. */
-export const surLaCarte = (seance: Seance, monde: EcranDeLaCarte['monde'], suivie: string, heros: readonly Entite[], sequence: boolean, quitter: Entite | undefined): EcranDeLaCarte => {
+export const surLaCarte = (seance: Seance, monde: EcranDeLaCarte['monde'], suivie: string, sequence: boolean, quitter: Entite | undefined): EcranDeLaCarte => {
   const ou = monde.compagnies.find((c) => c.id === suivie)?.ou;
   const nomDe = (id: string) => monde.lieux.find((l) => l.id === id)?.nom ?? '';
   const lieuEnVue = ou && 'lieu' in ou ? nomDe(ou.lieu) : undefined;
@@ -51,20 +50,24 @@ export const surLaCarte = (seance: Seance, monde: EcranDeLaCarte['monde'], suivi
   return {
     titre: {
       nom: lieuEnVue ?? (voyage ? t('ecran.enScene.enRoute', { lieu: nomDe(voyage.vers) }) : 'En route'),
-      sous: quandDuMonde(etat(seance).gameTime), marque: voyage ? jourDeRoute(etat(seance), voyage) : numero !== undefined ? `${aLaSemaine(seance) ? 'Semaine' : 'Jour'} ${numero}` : undefined, icone: dessinDeLIcone('expedition/cartographie'),
+      sous: quandDuMonde(etat(seance).gameTime), marque: voyage ? jourDeRoute(etat(seance), voyage) : numero !== undefined ? `${aLaSemaine(seance) ? 'Semaine' : 'Jour'} ${numero}` : undefined,
     },
-    monde: voyage ? { ...monde, compagnies: monde.compagnies.filter((c) => 'marche' in c.ou) } : monde, motifs: motifsDesPlans(), rencontres: [], socle: cartesDesHeros(heros, seance.dessins),
+    monde: voyage ? { ...monde, compagnies: monde.compagnies.filter((c) => 'marche' in c.ou) } : monde, motifs: motifsDesPlans(), rencontres: [], equipe: auPied(bandeEnScene(etat(seance))),
     panneaux: [...(employeur ? [{
-      id: 'employeur', nom: employeur.label, icone: dessinDeLIcone('expedition/cartographie'),
-      contenu: quitter ? dessinerLesElements(quitter.elements, seance.dessins) : glose({ texte: 'Vous pourrez la quitter à son prochain arrêt.' }),
-    }] : []), ...(voyage ? [{ id: 'route', nom: 'En chemin', icone: dessinDeLIcone('voyage/boussole'), contenu: journalAuPied(sansRepetition(seance.journal.slice(seance.voyageDepuis).filter((l) => !l.horsRecit)), seance.dessins), aGauche: true as const }] : [{ id: 'journal', nom: 'Journal', icone: dessinDeLIcone('navigation/journal'), contenu: journalAuPied(seance.journal, seance.dessins) }])],
-    ...(seance.lecture ? {} : { sortie: observer(seance) }),
-    appel: seance.lecture ? { ...observer(seance), fermee: false } : (voyage && sequence) || numero === undefined ? undefined : { libelle: seance.calculDu ? 'Le tour se joue…' : employeur ? 'Rester avec eux' : voyage ? REPARTIR : 'Tour suivant', attrs: 'data-tour', icone: dessinDeLIcone('interface/fin-du-tour'), fermee: sequence },
+      id: 'employeur', nom: employeur.label, touche: 'E', icone: 'expedition/cartographie',
+      contenu: quitter ? aLaSuite(quitter.elements, seance.dessins) : '<p>Vous pourrez la quitter à son prochain arrêt.</p>',
+    }] : []), ...(voyage ? [{ id: 'route', nom: 'En chemin', touche: COMMANDES.journal.touche, icone: 'voyage/boussole', auPied: true as const, contenu: aLaSuite(sansRepetition(seance.journal.slice(seance.voyageDepuis).filter((l) => !l.horsRecit)), seance.dessins), aGauche: true as const }] : [{ id: 'journal', nom: 'Journal', touche: COMMANDES.journal.touche, icone: 'navigation/journal', auPied: true as const, contenu: aLaSuite(seance.journal, seance.dessins) }])],
+    gestes: seance.lecture ? [] : [sortir(seance)],
+    appel: seance.lecture ? { ...sortir(seance), fermee: null } : (voyage && sequence) || numero === undefined ? undefined : { touche: 'Entrée', nom: seance.calculDu ? 'Le tour se joue…' : employeur ? 'Rester avec eux' : voyage ? REPARTIR : 'Tour suivant', attrs: 'data-tour', fermee: sequence ? '' : null },
     avertissement: seance.refus ?? (seance.garde.enMemoire() ? EN_MEMOIRE : null),
-    icones: ICONES_DE_LA_CARTE,
   };
 };
 export const observer = (seance: Seance): GesteEnRond => ({ libelle: seance.sortie.libelle, attrs: 'data-observer', icone: dessinDeLIcone('interface/revenir'), fermee: seance.calculDu || !!seance.visite || (!seance.tableEnLigne && !seance.joueur.sauvegardable()) });
+/** Le même geste dans la barre de la carte. */
+const sortir = (seance: Seance): OutilDeScene => {
+  const { libelle, attrs, fermee } = observer(seance);
+  return { nom: libelle, touche: '', attrs, icone: 'interface/revenir', fermee: fermee ? '' : null };
+};
 /** Montre la cité vue du camp de la bande, ou la carte vue du lieu du groupe, sur le plan `monde`, en lecture seule pendant que la semaine se joue ou une fois les ordres
  *  donnés ; `false` : le groupe n'est à aucun lieu. MyEdO/game#7875 */
 export const rendreLaCite = (seance: Seance, s: ReturnType<typeof etat>, monde: EcranDeLaCarte['monde']): boolean => {

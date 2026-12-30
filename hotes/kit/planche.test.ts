@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { filtrerLesDomaines } from './domaines';
 import { planche } from './planche';
 
 /** Les modules du kit et leurs exports : tout module de `hotes/kit/` hors tests et outils de test, hors la planche et hors les outils de
@@ -16,6 +15,7 @@ const OUTILS = new Set([
   'accueilDeScene',
   'affairesDuGroupe',
   'ajusterLaScene',
+  'allerVisiter',
   'ancrerLeCadre',
   'annonceDeScene',
   'annoncesDuService',
@@ -142,9 +142,9 @@ const OUTILS = new Set([
   'etapesDe',
   'etatDuNavire',
   'etatEnSceau',
-  'exploration',
   'facesDuD100',
   'factionDeScene',
+  'faitsDeScene',
   'familleDeScene',
   'fenetreDeCombat',
   'fenetreDeLaScene',
@@ -155,8 +155,8 @@ const OUTILS = new Set([
   'ficheDeScene',
   'ficheDuHeros',
   'filDeLHistoire',
+  'filtrerLeRegistre',
   'filtrerLeVolet',
-  'filtrerLesDomaines',
   'flammes',
   'fondDeLEmpire',
   'fondDeScene',
@@ -215,6 +215,7 @@ const OUTILS = new Set([
   'lignesDApercu',
   'listeARegler',
   'listeDeScene',
+  'listeFiltree',
   'logiqueDuVoletDeCarte',
   'lumiere',
   'majuscule',
@@ -260,6 +261,7 @@ const OUTILS = new Set([
   'personnages',
   'pieceDe',
   'piedDeScene',
+  'piedDuLieu',
   'pionDuDecor',
   'place',
   'plancheDeScene',
@@ -299,6 +301,7 @@ const OUTILS = new Set([
   'reconnaitreLesGestes',
   'recrutementDeScene',
   'refDesMotifs',
+  'registreDeScene',
   'registreDesEtapes',
   'reglageDeScene',
   'releve',
@@ -362,21 +365,6 @@ describe('la planche du kit', () => {
 
   it.each(primitives)('montre la primitive %s', (n) => {
     expect(page.querySelector(`[data-primitive="${n}"]`)).not.toBeNull();
-  });
-
-  it('l’accès joueur désigne le lieu de départ du registre', () => {
-    const bouton = page.querySelector<HTMLButtonElement>('[data-primitive="accesDuJoueur"] button')!;
-    expect(bouton.textContent).toContain('Partie joueur');
-    expect(bouton.dataset.jouerIci).toBe('comptoir');
-    expect(bouton.dataset.nomDepart).toBe('Le comptoir');
-  });
-
-  it('la recherche du registre accepte le nom sans accent et la casse du lecteur', () => {
-    const panneau = page.querySelector<HTMLElement>('[data-comptoir]')!;
-    filtrerLesDomaines(panneau, 'ECLAIREURS');
-    const visibles = panneau.querySelectorAll('[data-resultats] > :not([hidden])');
-    expect(visibles).toHaveLength(1);
-    expect(visibles[0].textContent).toContain('Les Éclaireurs');
   });
 
   it('nomme chaque primitive d’un nom que nulle autre ne porte', () => {

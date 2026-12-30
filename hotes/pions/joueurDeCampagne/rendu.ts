@@ -165,7 +165,7 @@ export const rendre = (seance: Seance) => {
   if (!seance.route.hidden) {
     seance.barre.replaceChildren();
     const suivie = employeur?.id ?? s.compagnieDuGroupe;
-    seance.modele = surLaCarte(seance, monde!, suivie, vue['groupe.heros'], sequence, vue['fenetre.corps'].find((e): e is Entite => e.type === 'entite' && e.id === `compagnie/${suivie}`));
+    seance.modele = surLaCarte(seance, monde!, suivie, sequence, vue['fenetre.corps'].find((e): e is Entite => e.type === 'entite' && e.id === `compagnie/${suivie}`));
     montrerLaCarte(seance, suivie, seJoueEnScene(seance) && !employeur);
     seance.recusDits ||= !sequence;
     const enImages = seJoueEnScene(seance) ? recitEnScene(s) : null;

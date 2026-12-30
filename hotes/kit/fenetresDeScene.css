@@ -13,7 +13,7 @@
   [data-theme-du-kit] .en-scene .ecran-a-surface.lieu-ouvert > .surface-de-l-ecran { display: none; }
   /* en voyage : la carte reste en vue sous ce qui s'y joue, qui tient le bas de l'écran */
   [data-theme-du-kit] .en-scene.joueur-de-campagne:has(> .carte-du-tour:not([hidden])) > .vue:not(:empty) { background: linear-gradient(rgba(var(--gs-fond), 0) 34%, rgba(var(--gs-fond), .702) 72%); }
-  [data-theme-du-kit] .en-scene:has(> .carte-du-tour:not([hidden])):has(> .vue:not(:empty)) .ecran-de-la-carte :is(.mini-carte, .ronds-du-zoom, .ronds-de-la-carte, .socle-compagnie) { visibility: hidden; }
+  [data-theme-du-kit] .en-scene:has(> .carte-du-tour:not([hidden])):has(> .vue:not(:empty)) .ecran-de-la-carte > .hud { visibility: hidden; }
   [data-theme-du-kit] .en-scene:has(> .vue:not(:empty)) .ecran-de-la-carte .fond-de-carte { transform: translateY(-16vh); }
   /* le cadre : la feuille et son liseré */
   [data-theme-du-kit] .en-scene .cadre { border-radius: 0; background: rgba(var(--gs-fond), .93); box-shadow: 0 12px 34px #0008; }
@@ -88,18 +88,9 @@
     [data-theme-du-kit] .en-scene #affaire .bloc + .bloc { margin-top: 6px; }
     [data-theme-du-kit] .en-scene #affaire .bloc > .rub { justify-content: flex-start; gap: 12px; }
     [data-theme-du-kit] .en-scene #affaire .bloc.recit p { font-size: 20px !important; line-height: 28px !important; }
-    /* la carte : le plan seul, son titre peint, ses gestes ; le reste se demande */
-    [data-theme-du-kit] .en-scene .ecran-de-la-carte .hud::before { content: ""; position: fixed; left: -90px; top: -90px; width: 620px; height: 300px; background: radial-gradient(closest-side, rgba(var(--gs-fond), .902), rgba(var(--gs-fond), .6275) 55%, transparent); pointer-events: none; }
-  }
-  [data-theme-du-kit] .en-scene :is(.mini-carte, .socle-compagnie:has(> .fond > .vide)) { display: none; }
-  @media (min-width: 900px) {
-    [data-theme-du-kit] .en-scene .ecran-de-la-carte:has(.socle-compagnie > .fond > .vide) :is(.appel-de-la-carte, .ronds-du-zoom, .vues-de-la-carte) { top: auto !important; bottom: 24px; }
-    [data-theme-du-kit] .en-scene .ecran-de-la-carte:has(.socle-compagnie > .fond > .vide) :is(.ronds-du-zoom, .vues-de-la-carte) { left: 24px !important; }
-    [data-theme-du-kit] .en-scene .ecran-de-la-carte:has(.socle-compagnie > .fond > .vide) .vues-de-la-carte { bottom: 140px; }
   }
   @media (max-width: 899px) {
     [data-theme-du-kit] .en-scene .cadre.de-titre .n { font-size: 30px !important; line-height: 34px !important; white-space: normal; }
-    [data-theme-du-kit] .en-scene .ecran-de-la-carte .hud::before { content: ""; position: absolute; inset: 0 0 auto; height: 170px; background: linear-gradient(rgba(var(--gs-fond), .94) 40%, transparent); pointer-events: none; }
     [data-theme-du-kit] .en-scene #affaire .entree > .tete { margin-bottom: 14px; }
   }
 }

@@ -66,12 +66,6 @@ button.boite-objet:hover:not(:disabled) { box-shadow: 0 0 0 1px var(--contour), 
 abbr[data-bulle] { text-decoration: underline dotted rgba(168,132,47,.7); text-underline-offset: 2px; cursor: help; }
 .traits { display: flex; flex-wrap: wrap; gap: 4px; }
 /* Registres des campagnes. Le filtre reste à portée pendant la consultation de la liste. */
-[data-registre-domaines] [hidden] { display: none; }
-[data-registre-domaines] .champ { display: block; margin-bottom: 8px; }
-[data-registre-domaines] [data-resultats] { display: grid; gap: 4px; }
-[data-fiche-domaine] .libelle-valeur { gap: 8px; align-items: baseline; }
-[data-fiche-domaine] .valeur { text-align: right; overflow-wrap: anywhere; }
-[data-fiche-domaine] .gestes { flex-wrap: wrap; }
 .echec-du-demarrage {
   position: fixed; inset: 0; display: grid; place-content: center; justify-items: center;
   gap: 12px; padding: 24px; text-align: center; color: var(--ivoire); background: var(--chene-nuit);

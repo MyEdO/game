@@ -9,7 +9,7 @@
 import { domainesDeLaPartie } from '../../src/hote/domaines';
 import type { RencontreAMarquer } from './compagnies';
 import { graineDEntropie } from '../../src/hote/entropie';
-import { ICONES_DE_LA_CARTE, ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert } from './ecranDeLaCarte';
+import { ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert } from './ecranDeLaCarte';
 import { ouvrirLeCombat } from './ecranDeCombat';
 import type { Visite } from './immersion';
 import { campagneAReprendre } from './enLigne/garde';
@@ -35,11 +35,11 @@ import { PAYSAGE_DU_SOIR } from '../kit/paysage';
 import type { VueDeLAnnonce } from '../kit/accueilDeScene';
 import { monterLeGabarit } from '../kit/gabarits';
 import type { MotsDesCommandes } from '../kit/commandes';
-import { esc, plaque } from '../kit/kit';
+import { esc } from '../kit/kit';
+import { ligneDeScene, type OutilDeScene } from '../kit/piecesDeScene';
 import type { ThemeDuKit } from '../kit/themes';
 import { SIGNALER_UN_PROBLEME } from '../kit/signalementDeScene';
 import { poserLEcran, poserLesCouches } from '../kit/pose';
-import { ligneDeListe, puce } from '../kit/listes';
 import { dansLaChronique, rencontresDuPlan, rencontresDuTour, type PartieDeCampagne, type RencontreDite } from '../../src/hote/partieDeCampagne';
 import { bataillesEnFond, repondreEnFond, type DemandeEnFond, type FilDeFond, type ReponseDuFond } from '../../src/hote/bataillesEnFond';
 import { redigerLEntree } from '../../src/hote/journal';
@@ -48,7 +48,6 @@ import type { IssueDuCombat } from '../../src/hote/combat';
 import { motifsDesPlans, type Appel, type Paysage } from '../../src/hote/elements';
 import { jeuDuClic } from '../kit/elements';
 import { jouerLAppel } from '../../src/hote/geste';
-import { dessinDeLIcone } from '../../src/hote/icones';
 
 export type { Visite } from './immersion';
 
@@ -77,20 +76,13 @@ const rencontreDeLaCarte = (r: RencontreDuTour): RencontreAMarquer => ({
 
 /** La liste des rencontres `rencontres`, la dernière en tête, chacune que l'on revoit si la session l'a jouée. */
 const listeDesRencontres = (rencontres: readonly RencontreDuTour[]): string =>
-  `<div class="rencontres">${rencontres.length
-    ? rencontres.map((r) => ligneDeListe({
-      marque: puce(), nom: esc(`Tour ${r.numero} · ${r.nom}`), precision: esc(r.camps),
-      ...(r.combat === null ? {} : { fin: plaque('Revoir le combat', `data-revoir="${r.combat}"`, { taille: 'petite' }) }),
-    })).reverse().join('')
-    : '<p class="aucune">Aucune rencontre.</p>'}</div>`;
+  (rencontres.length ? rencontres.map((r) => ligneDeScene({
+    nom: r.nom, marques: `Tour ${r.numero}`, precision: r.camps, ...(r.combat === null ? {} : { attrs: `data-revoir="${r.combat}"`, dit: 'Revoir le combat' }),
+  })).reverse().join('') : '<p>Aucune rencontre.</p>');
 
 /** La chronique des tours `tours`, le dernier en tête, chacun ses faits rédigés (`redigerLEntree`). */
 const chronique = (tours: readonly ChroniqueDuTour[]): string =>
-  `<div class="chronique">${tours.length
-    ? tours.map(({ numero, faits }) => `<section class="tour-de-la-chronique"><p class="numero">Tour ${numero}</p><ol>${
-      faits.map((texte) => `<li>${esc(texte)}</li>`).join('')
-    }</ol></section>`).reverse().join('')
-    : '<p class="aucune">Aucun tour joué.</p>'}</div>`;
+  (tours.length ? tours.map(({ numero, faits }) => `<h3>Tour ${numero}</h3>${faits.map((texte) => `<p>${esc(texte)}</p>`).join('')}`).reverse().join('') : '<p>Aucun tour joué.</p>');
 
 /** Ce que la partie d'une page de campagne rend à sa page : l'écran de la carte à montrer, son appel ouvert, et les
  *  combats des rencontres jouées depuis le rendu précédent, dans l'ordre, que la page garde pour les revoir ; après un
@@ -125,21 +117,20 @@ function ouvrirLaPartieDeLaPage({ ouvrir, jouerLOuverture, jouerLeTour, projeter
     const domaines = domainesDeLaPartie(o.partie.etat());
     const numero = o.partie.etat().tourDeCampagne!.numero;
     return {
-      titre: { nom: titre, sous: quandDuMonde(o.partie.etat().gameTime), marque: `Tour ${numero}`, icone: dessinDeLIcone('expedition/cartographie') },
+      titre: { nom: titre, sous: quandDuMonde(o.partie.etat().gameTime), marque: `Tour ${numero}` },
       monde: p.monde!,
       motifs: motifsDesPlans(),
       rencontres: rencontresDuPlan(o, p.monde!, rencontres.filter((r) => r.numero === numero - 1)).map(rencontreDeLaCarte),
       panneaux: [
-        { id: 'lieux', nom: 'Lieux et colonies', icone: dessinDeLIcone('scenario/port'), contenu: { domaines, entree: 'lieux' }, aGauche: true },
-        { id: 'etablissements', nom: 'Établissements et entreprises', icone: dessinDeLIcone('ressource/bourse'), contenu: { domaines, entree: 'etablissements' } },
-        { id: 'chronique', nom: 'Chronique', icone: dessinDeLIcone('navigation/journal'), contenu: chronique(tours) },
-        { id: 'rencontres', nom: 'Rencontres', icone: dessinDeLIcone('action/attaquer'), contenu: listeDesRencontres(rencontres) },
+        { id: 'lieux', nom: 'Lieux', touche: 'L', icone: 'scenario/port', contenu: { domaines, entree: 'lieux' }, aGauche: true },
+        { id: 'etablissements', nom: 'Établissements', touche: 'E', icone: 'ressource/bourse', contenu: { domaines, entree: 'etablissements' } },
+        { id: 'compagnies', nom: 'Compagnies', touche: 'C', icone: 'nautique/equipage', contenu: { compagnies: true } },
+        { id: 'chronique', nom: 'Chronique', touche: 'J', icone: 'navigation/journal', contenu: chronique(tours) },
+        { id: 'rencontres', nom: 'Rencontres', touche: 'R', icone: 'action/attaquer', contenu: listeDesRencontres(rencontres) },
       ],
-      aide: { libelle: SIGNALER_UN_PROBLEME, attrs: `data-geste="${SIGNALER}"`, icone: dessinDeLIcone('interface/signaler') },
-      sortie: { libelle: 'Écran titre', attrs: 'data-accueil', icone: dessinDeLIcone('interface/revenir') },
-      appel: { libelle: 'Tour suivant', attrs: 'data-tour', icone: dessinDeLIcone('interface/fin-du-tour'), fermee: false },
+      gestes: [{ nom: SIGNALER_UN_PROBLEME, touche: '', attrs: `data-geste="${SIGNALER}"` }, { nom: 'Écran titre', touche: '', attrs: 'data-accueil' }],
+      appel: { nom: 'Tour suivant', touche: 'Entrée', attrs: 'data-tour' },
       avertissement: refus,
-      icones: ICONES_DE_LA_CARTE,
     };
   };
   return {
@@ -241,13 +232,13 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   let ecran: EcranDeLaCarteOuvert | null = null;
   let enCours = false;
   let interrompue = false;
-  const vues = survol ? [{ libelle: 'Panoramas de la ville en 3D', attrs: 'data-panorama', icone: dessinDeLIcone('interface/oeil') }] : [];
+  const panoramas: OutilDeScene[] = survol ? [{ nom: 'Panoramas de la ville en 3D', touche: '', attrs: 'data-panorama' }] : [];
   const modele = (): EcranDeLaCarte => interrompue ? {
-    ...dernier, vues,
+    ...dernier, gestes: [...panoramas, ...dernier.gestes],
     avertissement: gardee ? 'La partie a été interrompue. Elle reprend à sa dernière sauvegarde.' : 'La partie a été interrompue, et le navigateur n’a pas pu la sauvegarder.',
-    appel: { ...dernier.appel, libelle: 'Revenir au titre', attrs: 'data-accueil', fermee: false },
+    appel: { nom: 'Revenir au titre', touche: 'Entrée', attrs: 'data-accueil' },
   } : {
-    ...dernier, vues, appel: { ...dernier.appel, fermee: enCours },
+    ...dernier, gestes: [...panoramas, ...dernier.gestes], appel: { ...dernier.appel, fermee: enCours ? 'Le tour se joue…' : null },
     avertissement: dernier.avertissement ?? (gardee ? null : 'Le navigateur n’a plus de place : cette partie ne se sauvegarde pas.'),
   };
   const rendre = (rendu: RenduDeLaPartie): void => {
@@ -260,12 +251,12 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
       gardee = ecrireLaSauvegarde(stockage, joueur, AUTO_SLOT, save) && ecrireLeTexte(stockage, cleDuSuivi(joueur), JSON.stringify({ date: save.savedAt, suivi }));
     }
     for (const p of dernier.panneaux) {
-      if (typeof p.contenu === 'string') continue;
+      if (typeof p.contenu === 'string' || !('domaines' in p.contenu)) continue;
       p.contenu.joueur = depart !== undefined;
       if (visites) p.contenu.lieuxAExplorer = visites;
     }
     if (!ecran) {
-      ecran = ouvrirLEcranDeLaCarte(racine, modele, vie);
+      ecran = ouvrirLEcranDeLaCarte(racine, modele, dessins, vie);
       if (survol) {
         const survoler = () => {
           if (racine.hidden || enCours || !combat.hidden || !page.isConnected) return;

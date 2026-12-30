@@ -146,7 +146,7 @@ const HORS_SAVE = {
 export type DonneesDeSave = Omit<EtatDeJeu, keyof typeof HORS_SAVE>;
 
 /** Le nom de la scène de `etat`, `null` hors scène. */
-export const nomDeLaScene = (etat: Pick<EtatDeJeu, 'scene'>): string | null => etat.scene?.label ?? etat.scene?.id ?? null;
+const nomDeLaScene = (etat: Pick<EtatDeJeu, 'scene'>): string | null => etat.scene?.label ?? etat.scene?.id ?? null;
 
 /** Où se tient la partie `etat`, le nom que sa sauvegarde garde (`SaveGame.sceneLabel`) : sa scène, hors scène le lieu de
  *  la carte où se tient le groupe (`lieuDuGroupe`), hors carte la compagnie du groupe (`designeLaCompagnie`). */

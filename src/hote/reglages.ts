@@ -31,72 +31,16 @@ import { avecSigne } from '../lib/avecSigne';
 import { t, type MsgKey } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { Stockage } from '../lib/stockage';
-import { ligne, type Appel, type Bouton, type Choix, type Curseur, type Element, type Entite, type Ligne, type Ton } from './elements';
+import type { Appel, Bouton, Choix, Curseur } from './elements';
 import { reglerUnePreference } from './preferences';
 import { ErreurDeGeste } from './partie';
 import { prendreLeTemoinDesReglesMaison, reglerUneRegleMaison, remettreUneRegleMaison, type PartieReglee } from './reglesMaison';
-
-/**
- * Les zones des réglages, que la méthode `reglages` rend avec ou sans partie ouverte. Chaque entrée y est rendue par
- * la forme de son contrôle : `flag` en choix « Non » ou « Oui », `mode` en choix de ses options, chacune à son libellé, en liste au-delà de
- * trois (`OPTIONS_EN_RANGEE`), `param` en curseur à ses bornes et à son pas. Le `jeu` d'une valeur, ou le geste du
- * curseur, est le geste que la méthode `reglages` reçoit : `{ type: 'preference' | 'regle', args: [id, valeur] }`, la
- * préférence ou la règle maison `id` réglée à `valeur` ; `{ type: 'pourcent', args: [id, valeur] }`, la préférence
- * bornée à [0, 1] réglée à `valeur` pour cent.
- */
-export interface ZonesDesReglages {
-  /** chaque préférence de confort de la table du noyau (`PREFERENCES`) : son contrôle, puis son aide en ligne ; une
-   *  préférence bornée à [0, 1] (un volume) en curseur de 0 à 100 pour cent, au verbe `pourcent`. */
-  'reglages.preferences': Element[];
-  /**
-   * chaque domaine des règles optionnelles en entité, dans l'ordre du registre (`regles/<domaine>`, nommée du
-   * domaine) : le nombre de ses règles (`nombre`), la cire (`cire`, une icône) quand l'une d'elles est surchargée,
-   * puis ses feuillets (`feuillet/<domaine>/<n>`).
-   */
-  'reglages.regles': Entite[];
-  /** ce qui ferme les règles maison (`verrou`) ; celles que le registre a refusées à leur chargement, dites une fois. */
-  'reglages.avis': Ligne[];
-  /** « Fermer », dont le `jeu` `{ reglages: false }` ferme le panneau que `{ reglages: true }` ouvre. */
-  'reglages.gestes': Bouton[];
-}
-
-/**
- * Un feuillet du registre des règles maison, entité nommée de son domaine : douze règles au plus
- * (`REGLES_PAR_PAGE` sur chacune de ses deux pages), dans l'ordre du registre.
- */
-export interface FeuilletDesReglages {
-  /** `entite`. */
-  type: 'entite';
-  /** `feuillet/<domaine>/<n>`, `n` compté de 1. */
-  id: string;
-  /** `neutre`. */
-  ton: Ton;
-  /** le domaine. */
-  nom: string;
-  /**
-   * en lignes : le compte des règles du domaine (`compte`), son rang parmi les feuillets du domaine (`folio`), le
-   * compte de ses règles surchargées (`modifiees`, absente sans surcharge) ; quand la page de droite porte des
-   * règles, la suite du domaine (`suite`) et la plage de ses règles (`plage`). Puis chaque règle en entité nommée de
-   * son libellé, `gauche/<id>` sur la page de gauche, `droite/<id>` sur celle de droite, au ton `alerte` quand elle
-   * est surchargée : la ligne de sa référence au livre (`ref`, la justification d'une valeur maison au détail), celle
-   * de son aide (`aide`), celle de sa valeur quand elle est un nombre (`valeur`, signée pour un modificateur, au ton
-   * `ferme` quand son contrôle est refusé), son contrôle (`regle/<id>`), « Défaut » quand elle est surchargée (`retablir/<id>`, dont le
-   * `jeu` est `{ type: 'retablir', args: [id] }`), et le bouton de son action quand elle vaut `action.when`
-   * (`action/<id>`, dont le `jeu` `{ suite: [{ type: run, args: [] }] }` est un geste de la partie, refusé sans
-   * partie ouverte). En combat et chez un invité, chaque contrôle et chaque action sont refusés avec la raison du
-   * noyau (`reglesMaisonMutables`).
-   */
-  elements: Element[];
-}
 
 /** Une entrée des réglages : une règle maison ou une préférence de confort. */
 type Forme = OptionalRule | Preference;
 
 /** Au-delà de ce nombre d'options, un `mode` se choisit en liste plutôt qu'en rangée (`Choix`). */
 const OPTIONS_EN_RANGEE = 3;
-
-/** Les règles d'une page du registre ; un feuillet en porte deux pages. */
-export const REGLES_PAR_PAGE = 6;
 
 /** Si l'entrée `f` est un réglage borné à [0, 1], qui se règle en pour cent. */
 const enPourcent = (f: Forme): boolean => f.kind === 'param' && f.min === 0 && f.max === 1;
@@ -126,40 +70,9 @@ function controle(verbe: 'preference' | 'regle', f: Forme, valeur: PrefValue, re
   }
 }
 
-/** La préférence `p` en éléments : son contrôle, puis son aide en ligne, celle du choix tenu quand ses choix ont la
- *  leur (`aides`). */
-function preferenceEnElements(p: Preference): Element[] {
-  const aide = p.aides?.[String(p.get())] ?? p.hint;
-  return [controle('preference', p, p.get(), null), ...(aide ? [ligne(`preference/${p.id}/aide`, aide)] : [])];
-}
-
-/** Le pluriel d'un compte `n`, pour les patrons à `{s}`. */
-const pluriel = (n: number) => ({ n, s: n > 1 ? 's' : '' });
-
 /** L'action de la règle `r`, quand sa valeur `valeur` l'offre (`action.when`). */
 const actionDe = (r: OptionalRule, valeur: RuleValue, refus: string | null, horsPartie: boolean): Bouton | null => (r.action?.when !== valeur ? null
   : { type: 'bouton', id: `action/${r.id}`, libelle: r.action.label, jeu: { suite: [{ type: r.action.run, args: [] }] }, presse: false, focus: false, detail: null, touche: null, refus: refus ?? (horsPartie ? t('ecran.reglages.horsPartie') : null), icone: r.action.icon });
-
-/** La règle `r` en entité, `cote` sa page : sa référence, son aide, son contrôle, « Défaut » quand `surcharges` la
- *  porte, son action quand elle vaut `action.when`. `refus` : le verrou du noyau ; `horsPartie` : aucune partie
- *  ouverte, où son action ne se joue pas. */
-function regleEnEntite(r: OptionalRule, cote: 'gauche' | 'droite', surcharges: Readonly<Record<string, RuleValue>>, refus: string | null, horsPartie: boolean): Entite {
-  const surchargee = r.id in surcharges;
-  const valeur = surchargee ? surcharges[r.id] : r.default;
-  const ref = r.maison === undefined ? r.ref : t('ecran.reglages.valeurMaison', { ref: r.ref });
-  const action = actionDe(r, valeur, refus, horsPartie);
-  return {
-    type: 'entite', id: `${cote}/${r.id}`, ton: surchargee ? 'alerte' : 'neutre', nom: r.label,
-    elements: [
-      ligne('ref', ref, 'neutre', r.maison ?? null),
-      ...(r.hint ? [ligne('aide', r.hint)] : []),
-      ...(r.kind === 'param' ? [ligne('valeur', lecture(r, valeur as number), refus === null ? 'neutre' : 'ferme')] : []),
-      controle('regle', r, valeur, refus),
-      ...(surchargee ? [{ type: 'bouton' as const, id: `retablir/${r.id}`, libelle: t('ecran.reglages.defaut'), jeu: { type: 'retablir', args: [r.id] }, presse: false, focus: false, detail: null, touche: null, refus, icone: 'interface/revenir' }] : []),
-      ...(action ? [action] : []),
-    ],
-  };
-}
 
 /** Décision commune au registre et aux gestes de réglage et de rétablissement. AA 06 l.556 ; CRB 038 l.96-98 ; #6164 */
 function refusDuReglage(r: OptionalRule, cat: Catalogue | null): string | null {
@@ -177,34 +90,6 @@ function reglesOffertes(cat: Catalogue | null): OptionalRule[] {
   return cat ? offertes.map((r) => regleDuPanneau(r, cat)) : offertes;
 }
 
-/** Le domaine `groupe` des règles `offertes` en entité : son nombre de règles, sa cire, ses feuillets. */
-function domaineEnEntite(groupe: string, offertes: readonly OptionalRule[], surcharges: Readonly<Record<string, RuleValue>>, refus: string | null, horsPartie: boolean): Entite {
-  const regles = offertes.filter((r) => r.group === groupe);
-  const modifiees = regles.filter((r) => r.id in surcharges).length;
-  const parFeuillet = 2 * REGLES_PAR_PAGE;
-  const total = Math.ceil(regles.length / parFeuillet);
-  const feuillets = Array.from({ length: total }, (_, i): FeuilletDesReglages => {
-    const gauche = regles.slice(i * parFeuillet, i * parFeuillet + REGLES_PAR_PAGE);
-    const droite = regles.slice(i * parFeuillet + REGLES_PAR_PAGE, (i + 1) * parFeuillet);
-    const premiere = i * parFeuillet + REGLES_PAR_PAGE + 1;
-    return {
-      type: 'entite', id: `feuillet/${groupe}/${i + 1}`, ton: 'neutre', nom: groupe,
-      elements: [
-        ligne('compte', t('ecran.reglages.compte', pluriel(regles.length))),
-        ligne('folio', t('ecran.reglages.feuillet', { n: i + 1, total })),
-        ...(modifiees ? [ligne('modifiees', t('ecran.reglages.modifiees', pluriel(modifiees)))] : []),
-        ...(droite.length ? [ligne('suite', t('ecran.reglages.suite', { domaine: groupe })), ligne('plage', t('ecran.reglages.plage', { de: premiere, a: premiere + droite.length - 1, n: regles.length }))] : []),
-        ...gauche.map((r) => regleEnEntite(r, 'gauche', surcharges, refus, horsPartie)),
-        ...droite.map((r) => regleEnEntite(r, 'droite', surcharges, refus, horsPartie)),
-      ],
-    };
-  });
-  return {
-    type: 'entite', id: `regles/${groupe}`, ton: 'neutre', nom: groupe,
-    elements: [ligne('nombre', String(regles.length)), ...(modifiees ? [{ type: 'icone' as const, id: 'cire', icone: 'interface/cire' }] : []), ...feuillets],
-  };
-}
-
 /** Les règles de la partie `etat`, sinon de l'hôte (`regles`) : celles qu'elle offre, les valeurs qui remplacent leur défaut, ce qui les
  *  ferme, et ce que le registre en a retiré, dit une fois. */
 function lireLesRegles(stockage: Stockage | null, regles: Readonly<Record<string, RuleValue>>, etat: Pick<JeuDuNoyau, 'battle' | 'net' | 'catalogue'> | null) {
@@ -213,22 +98,6 @@ function lireLesRegles(stockage: Stockage | null, regles: Readonly<Record<string
   return {
     surcharges: etat?.catalogue.composition.regles ?? regles, refus: verrou.mutable ? null : humanizeRefus(verrou.reason, etat?.catalogue),
     offertes: reglesOffertes(etat?.catalogue ?? null), retraits: retraits && t('houseRules.retirees', { liste: nommerLesRetraits(retraits) }),
-  };
-}
-
-/** Les zones des réglages sur `stockage` ; `etat` : la partie ouverte, dont le catalogue porte les règles maison et le
- *  cœur, qui n'offre que ses règles (`regleOffertePour`), `null` sans partie, où valent les règles `regles` de l'hôte. */
-export function zonesDesReglages(stockage: Stockage | null, regles: Readonly<Record<string, RuleValue>>, etat: Pick<JeuDuNoyau, 'battle' | 'net' | 'catalogue'> | null): ZonesDesReglages {
-  const { surcharges, refus, offertes, retraits } = lireLesRegles(stockage, regles, etat);
-  const groupes = [...new Set(offertes.map((r) => r.group))];
-  return {
-    'reglages.preferences': PREFERENCES.flatMap(preferenceEnElements),
-    'reglages.regles': groupes.map((groupe) => domaineEnEntite(groupe, offertes, surcharges, refus, etat === null)),
-    'reglages.avis': [
-      ...(refus === null ? [] : [ligne('verrou', refus)]),
-      ...(retraits ? [ligne('retraits', retraits, 'alerte')] : []),
-    ],
-    'reglages.gestes': [{ type: 'bouton', id: 'fermer', libelle: t('ecran.reglages.fermer'), jeu: { reglages: false }, presse: false, focus: false, detail: null, touche: null, refus: null, icone: 'interface/fermer' }],
   };
 }
 
@@ -258,9 +127,9 @@ function preferenceEnScene(p: Preference): PreferenceEnScene {
   return { controle: controle('preference', p, p.get(), null), aide, autres: Object.values(p.aides ?? {}).filter((x) => x !== aide) };
 }
 
-/** Les réglages en scène sur `stockage`, aux règles de la partie `etat`, sinon à celles de l'hôte `regles` (`zonesDesReglages`),
+/** Les réglages en scène sur `stockage`, aux règles de la partie `etat`, sinon à celles de l'hôte `regles`,
  *  dont le départ est celui du jeu, `duJeu`, sinon le livre. */
-export function reglagesEnScene(stockage: Stockage | null, regles: Readonly<Record<string, RuleValue>>, etat: Parameters<typeof zonesDesReglages>[2], duJeu: Readonly<Record<string, RuleValue>>): ReglagesEnScene {
+export function reglagesEnScene(stockage: Stockage | null, regles: Readonly<Record<string, RuleValue>>, etat: Parameters<typeof lireLesRegles>[2], duJeu: Readonly<Record<string, RuleValue>>): ReglagesEnScene {
   const { surcharges, refus, offertes, retraits } = lireLesRegles(stockage, regles, etat);
   const deVolet = (volet: Preference['volet']) => PREFERENCES.filter((p) => p.volet === volet).map(preferenceEnScene);
   return {
