@@ -59,7 +59,7 @@ import {
   groupeDeSymptomesSchema,
 } from '../../grammaire/mecanique/tests';
 import { conditionSurLaVue } from '../../grammaire/mecanique/conditions';
-import { sensDuJetonSchema, quantiteDuTestSchema, sautAuMouvementSchema } from '../../grammaire/mecanique/valeursDOp';
+import { campSchema, sensDuJetonSchema, quantiteDuTestSchema, sautAuMouvementSchema } from '../../grammaire/mecanique/valeursDOp';
 
 export const file = 'regles.json';
 export const famille = 'entite';
@@ -158,7 +158,7 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
 export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'montureNonDresseeSansTour', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
-  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'sautAuMouvement', 'calmeDeLaMonture', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'obstaclesDePoursuite', 'courseComplexe', 'epreuvesDePoursuite', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
+  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'sautAuMouvement', 'calmeDeLaMonture', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'camp', 'obstaclesDePoursuite', 'courseComplexe', 'epreuvesDePoursuite', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
   'puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'composant', 'malepierreEpuisable', 'sansMalepierre', 'drApresContreSort',
   'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'contactDeLAllie', 'contactPar', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'drDeSonPropreSort', 'reparation', 'drParNiveau'] as const;
 
@@ -168,7 +168,7 @@ const doc = document(
   {
     rangees: listeCle(rangeeSchema, 'id').optional(),
     tests: listeCle(testDeRegleSchema, 'id').optional(),
-    groupesDeSymptomes: listeCle(groupeDeSymptomesSchema, 'id', { espace: {} }).optional(),
+    groupesDeSymptomes: listeCle(groupeDeSymptomesSchema, 'id').optional(),
     exclusDeCorruption: refs('creature', { min: 1 }).optional(),
     motifExclusionDeCorruption: maisonSchema.optional(),
     /** LDB 14 l.183 ; CRB 036 l.243 */
@@ -282,6 +282,8 @@ const doc = document(
     drParNiveau: z.number().int().positive().optional(),
     /** LDB 09 l.562-564 ; CRB 030 l.25, l.27 */
     fourrage: z.record(methodeDeFourrageSchema, quantiteDuTestSchema).optional(),
+    /** LDB 09 l.554 ; CRB 030 l.31 */
+    camp: campSchema.optional(),
     /** LSS 38 l.13-27 */
     passage: passageSchema.optional(),
     /** LSS 38 l.80-118 */
@@ -327,7 +329,7 @@ const doc = document(
   {
     rangees: { label: 'Valeurs chiffrées', hint: 'Les rangées que le livre chiffre, lues par le moteur' },
     tests: { label: 'Tests nommés', hint: 'Les Tests que la règle nomme, lus par le moteur' },
-    groupesDeSymptomes: { label: 'Groupes de symptômes', hint: 'Le prix et la Difficulté des remèdes de chaque groupe de symptômes' },
+    groupesDeSymptomes: { label: 'Groupes de symptômes', hint: 'Le prix et la Difficulté des remèdes et des ingrédients de chaque groupe de symptômes' },
     exclusDeCorruption: { label: 'Profils exclus de la Corruption personnelle' },
     motifExclusionDeCorruption: { label: 'Motif de l’exclusion maison', texte: { regime: 'technique' } },
     montureNonDresseeSansTour: { label: 'Monture non dressée sans tour', hint: 'Vrai : chevauchée, la monture sans dressage de guerre n’agit que dirigée par son cavalier' },
@@ -388,6 +390,7 @@ const doc = document(
     drDeSonPropreSort: { label: 'DR contre son propre Sort', hint: 'Le DR ajouté au Test de qui dissipe son propre Sort' },
     drParNiveau: { label: 'DR par Niveau de Talent', hint: 'Le DR qu’un Niveau de Talent ajoute au Test réussi que vise sa ligne « Tests » ; absent : aucun' },
     fourrage: { label: 'Rendement du fourrage', hint: 'Les personnes que nourrit le Test réussi, par méthode' },
+    camp: { label: 'Nuit au camp', hint: 'Le Test de Survie en extérieur de qui dort dehors, et ce qu’il procure' },
     condition: { label: 'Condition définie', hint: 'Ce que vérifient la victime (cible) et l’auteur (lanceur) pour que la règle s’applique' },
     actesDeFoi: { label: 'Actes de foi', hint: 'La période où un commandement enfreint et une pénitence ne comptent qu’une fois, et les pénitences de tous les cultes' },
     integrite: { label: 'Intégrité du lieu', hint: 'Ce que risque un lieu fragile et ce qui suit, lu sur les scènes et les temps d’Étape qui désignent la règle' },

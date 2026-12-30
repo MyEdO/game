@@ -77,6 +77,7 @@ import type { Formula } from './ops/formules';
 import type { IssueDeTest } from './issueDeTest';
 import type { CibleEnVue } from './psychology';
 import type { GroupeEnRoute, SaisonDeMeteo } from './travelStages';
+import { currentSeason } from './saisons';
 import { refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { StakeRef } from '../data';
 import { actorStatus, ecartDeStatuts, statusMeets, statutTenu } from './social';
@@ -801,6 +802,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const seuil = valeurComparee(cond.value, ctx);
       return seuil != null && applyCompareOp(dr, cond.op, seuil);
     }
+    case 'testReussi': return ctx.issue?.reussi === true && (!cond.critique || ctx.issue.critique === true);
     case 'maladresse': return ctx.issue?.maladresse === true;
     case 'incantationCritique': return ctx.incantationCritique === true;
     case 'touches': return applyCompareOp(ctx.touches ?? 0, cond.op, cond.value);
@@ -831,6 +833,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const terrain = faitLu(ctx, cond.kind, 'terrain', cond.who);
       return cond.est.some((t) => t === terrain);
     }
+    case 'saison': return cond.parmi.includes(currentSeason(ctx.gameTime, cat));
     case 'pleinAir': return !!faitLu(ctx, cond.kind, 'pleinAir');
     case 'calculDHumeur': return !!faitLu(ctx, cond.kind, 'calculDHumeur');
     case 'milieu': return trouveDans(faitLu(ctx, cond.kind, 'milieux') ?? [], cond.est, cat);
@@ -956,7 +959,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
 }
 
 /** Les Conditions vraies d'un monde ou d'un site entiers, quel que soit le corps jugé. */
-const KINDS_SANS_CORPS: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['always', 'time', 'pleinAir', 'calculDHumeur', 'milieu', 'phenomene', 'astreVisible', 'environnement', 'casterChaosDomain']);
+const KINDS_SANS_CORPS: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>(['always', 'time', 'saison', 'pleinAir', 'calculDHumeur', 'milieu', 'phenomene', 'astreVisible', 'environnement', 'casterChaosDomain']);
 
 /** Le côté `c` d'une comparaison se lit-il sur le lanceur, sans l'autre acteur ? */
 const luDuLanceurSeul = (c: object): boolean => 'who' in c && c.who === 'caster' && !('ecart' in c);
@@ -1745,6 +1748,7 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'rollTable' && op.table && op.rangee === ARG_TEMPLATE) return arg === undefined ? op : { ...op, rangee: arg };
   if ('objet' in op && op.objet === ARG_TEMPLATE) return arg === undefined ? op : { ...op, objet: arg } as GameOp;
   if (op.op === 'effetsDeclenches' && arg !== undefined) return { ...op, effects: op.effects.map((e) => ({ ...e, flow: avecLArgument(e.flow, instance) })) } as GameOp;
+  if (op.op === 'giveTrapping' && op.objet?.spec === ARG_TEMPLATE) return arg === undefined ? null : { ...op, objet: { ...op.objet, spec: arg } };
   if (op.op === 'giveTrapping' && op.aChoisir && arg !== undefined) {
     const { aChoisir: _choisi, ...don } = op;
     return { ...don, objet: { id: arg } };

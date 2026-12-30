@@ -431,6 +431,7 @@ export const OPS_DES_OBJETS = {
       if (o.aLUnite) objet.qty = n;
       if (o.identified === false || ctx.nonIdentifie) objet.identified = false; // ADE II 04 l.41
       if (o.replique) objet.replique = true;
+      if (ctx.now !== undefined && entreeDe('trappings', o.objet?.id, cat)?.joursDeGarde !== undefined) objet.preparee = { le: ctx.now, ...(ctx.issue ? { issue: ctx.issue } : {}) }; // CRB 031 l.50, l.54, l.72
       if (o.provenance === 'nature') objet.sauvage = true;
       else if (o.provenance) objet.provenance = garanti(ctx.victime, o.op, 'celui de qui vient l’objet (`OpsCtx.victime`)').id; // EDOC 13 l.493
       const recu = recevoirLObjet(target, objet, cat).uid;

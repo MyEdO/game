@@ -54,12 +54,19 @@ export function hasCoat(c: Combatant): boolean {
 /** Un abri (Tente) dans le paquetage du groupe ? (campement — application déclarée). Capacité `isShelter`
  *  par-OBJET, NON gatée sur le port (une tente n'a pas à être « portée » au sens armure pour abriter le
  *  camp) — lue PAR ID dans le catalogue (≠ nom de l'objet). */
-export function partyHasTent(party: Combatant[]): boolean {
+export function partyHasTent(party: readonly Combatant[]): boolean {
   return party.some((h) => (h.items ?? []).some((it) => itemCapability(it, 'isShelter')));
 }
 
+/** Le couchage du paquetage de `c` (`couchage`, NON gaté sur le port). CRB 037 l.59 */
+const couchageDe = (c: Combatant): ItemInstance | undefined => c.items?.find((i) => itemCapability(i, 'couchage') && unitesDeLObjet(i) > 0);
+
+/** Ceux de `campeurs` qui n'ont ni tente où dormir (`partyHasTent`), ni couchage. CRB 030 l.31 */
+export const sansMaterielDeCamp = (campeurs: readonly Combatant[]): Combatant[] =>
+  partyHasTent(campeurs) ? [] : campeurs.filter((c) => !couchageDe(c));
+
 /** Le groupe s'abrite-t-il sous une Tente de l'Exposition du camp ? Règle optionnelle maison `exposition-tente-annule`. LDB 74 l.60 */
-export function exposureShelterFromTent(party: Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
+export function exposureShelterFromTent(party: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
   return regle('exposition-tente-annule', cat) !== false && partyHasTent(party);
 }
 
@@ -97,7 +104,7 @@ export function drDExposition(c: Combatant, kind: ExposureKind, cat: Catalogue, 
 
 /** CRB 037 l.57-59 ; CRB 100 l.46. Un seul couchage utilisé au repos, dans le paquetage du campeur. */
 function drDeRepos(c: Combatant, kind: ExposureKind, cat: Catalogue, auRepos: boolean): LigneDeDR[] {
-  const couchage = kind === 'froid' && auRepos && c.items?.find((i) => itemCapability(i, 'couchage') && unitesDeLObjet(i) > 0);
+  const couchage = kind === 'froid' && auRepos && couchageDe(c);
   if (kind === 'froid' ? !couchage : c.items?.some((i) => i.equipped && estUneArmureDuPorteur(i))) return [];
   const ligne = ligneDeRegle('exposition', couchage ? 'couchage' : 'sans-armure', {}, cat);
   if (!ligne || !estLigneDeDR(ligne)) return [];

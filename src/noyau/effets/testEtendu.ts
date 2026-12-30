@@ -55,7 +55,7 @@ export function candidatsDuTestEtendu(s: Jeu & Partial<CatalogueDeLaPartie>, e: 
     soutiens: (jeteur, sujet) => soutiensPossibles(s, jeteur, sujet),
     eligible: (aidant, jeteur, sujet) => (adjacentAuMeneur(s, jeteur, sujet, cat)?.(aidant) ?? true) && !hais.has(aidant.id),
     etendu: true,
-  }, e, { difficulty: (acteur) => decisionDe(acteur).difficulty, surLeDR: (acteur: Combatant) => surLeDRDuJeteur(e, ccDuTesteur(conditionCtxDe(s), acteur, cat), cat).surLeDR ?? [], contexte }, cat);
+  }, e, { difficulty: (acteur) => decisionDe(acteur).difficulty, surLeDR: (acteur: Combatant) => surLeDRDuJeteur(e, ccDuTesteur(conditionCtxDe(s), acteur, cat), cat).surLeDR ?? [], modificateurs: e.modificateurs, contexte }, cat);
   if (!groupe) return { refus: refusPersonneNePeutTenter(e.skill ? { skill: e.skill } : { characteristic: garanti(e.characteristic, e.type, 'Caractéristique du Test étendu') }) };
   if (!decisionDe(groupe.acteur).joue) return { refus: { motif: 'testFerme', qui: dataLabel(e.label) } };
   return { propose: groupe.propose, candidats: groupe.candidats.filter((c) => decisionDe(garanti(porteurParId(s, c.id), c.id, 'candidat du Test étendu')).joue) };

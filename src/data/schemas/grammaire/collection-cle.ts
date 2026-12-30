@@ -40,7 +40,9 @@ import {
   libellesDeCollection,
   lireCleDEspace,
   pasDeLaSuite,
+  idsCites,
   retenuParFiltre,
+  suiteCitante,
   suiteAvecPas,
   suivreLeChemin,
   type CleLue,
@@ -886,12 +888,14 @@ export function renvoiDeLEspace(cle: string, acces: AccesAuxDocuments): string |
  * de la marque ; l'espace des `specs` d'une entrée à `specsSource` est l'UNIVERS de sa source
  * (`grammaire/sourcesDeSpecs.ts`). Une clé de LIBELLÉS lit les libellés de ces éléments : pour les `specs`
  * d'une entrée à `specsSource`, ceux que sa source déclare ; ailleurs, ceux des champs de la clé, ou du
- * `label`. `undefined` : l'espace n'existe pas.
+ * `label`. Une suite à pas `[]` lit les ids que citent les références de son chemin (`idsCites`), sans filtre ni libellé.
+ * `undefined` : l'espace n'existe pas.
  */
 export function lectureDeLEspace(cle: string, acces: AccesAuxDocuments): LectureDEspace | undefined {
   const lue = lireCleDEspace(cle);
   const doc = acces(lue.fichier);
   if (!doc) return undefined;
+  if (lue.niche !== undefined && suiteCitante(lue.niche)) return lue.filtre || lue.libelles ? undefined : { ids: idsCites(doc.racine, lue.niche) };
   const univers = renvoiDesSpecs(lue, doc, cle);
   if (univers !== undefined) return { univers };
   const collection = collectionDeLEspace(doc, lue.niche ?? '');

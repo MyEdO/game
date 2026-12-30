@@ -138,7 +138,7 @@ describe('Test étendu au 5e (CRB 076 l.111-113)', () => {
 
   it('un Round sur un double apporte au moins +5 réussi, retire au moins 5 raté (CRB 076 l.111)', () => {
     expect(extendedTestStep(2, { success: true, sl: 2, isDouble: true }, 20, p5())).toMatchObject({ sl: 5, total: 7, echoue: false });
-    expect(extendedTestStep(4, { success: false, sl: -1, isDouble: true }, 20, p5())).toMatchObject({ sl: -5, total: -1, echoue: true });
+    expect(extendedTestStep(4, { success: false, sl: -1, isDouble: true }, 20, p5())).toMatchObject({ sl: -5, total: 0, echoue: true });
     expect(extendedTestStep(2, { success: true, sl: 2, isDouble: false }, 20, p5())).toMatchObject({ sl: 2, total: 4 });
   });
 
@@ -146,22 +146,34 @@ describe('Test étendu au 5e (CRB 076 l.111-113)', () => {
     expect(extendedTestStep(2, { success: true, sl: 2, isDouble: true }, 20, getTestPolicy(catalogueDuBanc()))).toMatchObject({ sl: 2, total: 4 });
   });
 
-  it('un cumul qui passe sous 0 fait échouer le Test', () => {
-    expect(extendedTestStep(1, { success: false, sl: -2, isDouble: false }, 5, p5())).toEqual({ total: -1, done: false, repart: false, echoue: true, sl: -2 });
+  it.each([['perdu', 0], ['acquis', 1]] as const)('un cumul qui passe sous 0 fait échouer le Test ; sous la règle « %s », il garde %i DR (CRB 076 l.113)', (rupture, total) => {
+    const policy = getTestPolicy(catalogueDuJeu5e({ 'test-etendu-rupture': rupture }));
+    expect(extendedTestStep(1, { success: false, sl: -2, isDouble: false }, 5, policy)).toEqual({ total, done: false, repart: rupture === 'acquis', echoue: true, sl: -2 });
   });
 
-  it('un Test étendu de scène qui échoue se ferme', () => {
-    const banc = ouvrirLeBanc({ catalogue: CAT_5E });
+  it.each([
+    { rupture: 'perdu' as const, suite: null },
+    { rupture: 'acquis' as const, suite: { round: 2, total: 1 } },
+  ])('un Test étendu de scène qui passe sous 0, sous la règle « $rupture » : se ferme, ou joue le Round suivant à son acquis, dans la limite de ses Rounds', ({ rupture, suite }) => {
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e({ 'test-etendu-rupture': rupture }) });
     const h = heros('H');
     banc.setState({ battle: null, party: [h] });
-    banc.getState().ouvrirLeTestEtendu({ jet: jetSeul(h.id, 40), label: 'Forcer', drCible: 10 });
-    poserAuRound(banc, { result: { ...jet(70, 40), target: 40 } }, { total: 1 });
-    banc.getState().jetValider('cascade');
-    expect(testEtendu(banc.getState())).toBeNull();
+    banc.getState().ouvrirLeTestEtendu({ jet: jetSeul(h.id, 40), label: 'Forcer', drCible: 10, tentativesMax: 2 });
+    const rompre = (compte = {}) => {
+      poserAuRound(banc, { result: { ...jet(70, 40), target: 40 } }, compte);
+      banc.getState().jetValider('cascade');
+      const ouvert = testEtendu(banc.getState());
+      return ouvert && { round: ouvert.round, total: ouvert.total };
+    };
+    expect(rompre({ total: 1 })).toEqual(suite);
+    if (suite) expect(rompre(), 'le dernier Round permis').toBeNull();
   });
 
-  it('une Dissipation qui échoue efface le cumul du lanceur et laisse le Sort', () => {
-    const banc = ouvrirLeBanc({ catalogue: CAT_5E });
+  it.each([
+    { rupture: 'perdu' as const, dispel: undefined },
+    { rupture: 'acquis' as const, dispel: { spellId: 'malefice', spellCasterId: 'ennemi', total: 1 } },
+  ])('une Dissipation qui échoue laisse le Sort ; sous la règle « $rupture », le cumul du lanceur la suit', ({ rupture, dispel }) => {
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e({ 'test-etendu-rupture': rupture }) });
     const effet = { label: 'Maléfice', characteristic: 'agilite', bonus: -10, duration: { scale: 'rounds', left: 9 }, spell: { spellId: 'malefice', ni: 5, casterId: 'ennemi', label: 'Maléfice' } };
     const mage = { ...heros('mage'), dispel: { spellId: 'malefice', spellCasterId: 'ennemi', total: 1 } };
     const cible = { ...heros('cible'), kind: 'ennemi', pos: { x: 5, y: 5 }, activeEffects: [effet] } as unknown as Combatant;
@@ -170,7 +182,7 @@ describe('Test étendu au 5e (CRB 076 l.111-113)', () => {
       meta: { lanceur: 'mage', sort: 'malefice', lanceurDuSort: 'ennemi', libelle: 'Maléfice' } };
     applierDe('dissipation')!(banc.getState, banc.setState, step as never, undefined, { steps: [], index: 0 });
     const [m, c] = banc.getState().battle!.combatants;
-    expect({ dispel: m.dispel, effets: c.activeEffects?.length }).toEqual({ dispel: undefined, effets: 1 });
+    expect({ dispel: m.dispel, effets: c.activeEffects?.length }).toEqual({ dispel, effets: 1 });
   });
 });
 

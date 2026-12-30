@@ -1,5 +1,5 @@
 import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
-import { nommerChamps, metaDesChamps, variante } from '../meta';
+import { nommerChamps, metaDesChamps, nommerNoeud, variante } from '../meta';
 import type { MetaDesChamps } from '../meta';
 import { z } from 'zod';
 import { estObjet } from '../../../../lib/objet.mjs';
@@ -7,6 +7,7 @@ import { proseNommee } from '../prose';
 import { ptSchema } from '../../defs-scenes/communs';
 import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
+import { listeCle } from '../collection-cle';
 import { structureDuDomaine } from '../interne/domaine';
 import { categorieAPool, trousDeLEnjeu } from '../../catalogue/enjeux';
 import { participantsHorsDeLeurTest } from '../../../../engine/flowCore';
@@ -175,18 +176,18 @@ export const ordreAuxEffrayesSchema = structureDuDomaine(nommerChamps(z.strictOb
   effet: { label: 'Ce que fait qui obéit' },
 }), { raison: 'l’ordre qu’une règle dicte à qui a peur : seul le def des Règles la compose', ticket: 6960 });
 
-/** Un groupe de Symptômes que la règle nomme pour ses remèdes : le prix d'un remède du commerce qui soigne l'un d'eux et la
- *  Difficulté du Test d'Endurance qui le fait agir ; chaque symptôme désigne son groupe (`symptoms.groupeDeRemede`).
- *  CRB 039 l.207-215 ; CRB 097 l.15-17 */
+const DES_REMEDES = { raison: 'les groupes de symptômes des remèdes : seul le def des Règles les compose', ticket: 7292 } as const;
+/** Un groupe de Symptômes que la règle nomme pour ses remèdes, et chaque objet dont la spécialisation en désigne un : la Difficulté
+ *  du Test qui l'emploie, et son prix s'il se vend. CRB 031 l.58-64 ; CRB 039 l.207-215 ; CRB 097 l.15-17 */
 export const groupeDeSymptomesSchema = structureDuDomaine(nommerChamps(z.strictObject({
   id: z.string(),
-  price: moneySchema,
-  difficulty: difficultySchema,
+  symptomes: refs('symptome', { min: 1 }),
+  objets: listeCle(structureDuDomaine(ref('trapping', { difficulty: nommerNoeud(difficultySchema, { nom: 'difficulté' }), price: nommerNoeud(moneySchema.optional(), { nom: 'prix' }) }), DES_REMEDES), 'id', { min: { taille: 1, message: 'un groupe de symptômes a au moins un objet à son Test' } }),
 }), {
   id: { label: 'Identifiant', texte: { regime: 'technique' } },
-  price: { label: 'Prix d’un remède' },
-  difficulty: { label: 'Difficulté du remède' },
-}), { raison: 'les groupes de symptômes des remèdes du commerce : seul le def des Règles les compose', ticket: 7292 });
+  symptomes: { label: 'Symptômes soignés' },
+  objets: { label: 'Objets', hint: 'Remèdes et ingrédients de ce groupe : la Difficulté du Test qui les emploie, leur prix' },
+}), DES_REMEDES);
 
 /** `CatalogStake` (`src/data/index.ts`) — RÉFÉRENCE d'enjeu vers un DATASET, à sa forme AUTHORÉE : la
  *  clé de la donnée seule. Un Flow authoré peut DIRE ce qu'il met en jeu sans qu'aucun texte n'entre au
@@ -426,8 +427,8 @@ function testDeDonnee<E extends z.ZodType, A extends z.core.$ZodShape, O extends
 }
 
 /** Les modificateurs de situation que portent le Test de flux et le Test de scène. */
-const champsDeSituation = { modificateurs: z.array(modificateurDuTestSchema).min(1).optional() };
-const metaDeSituation: MetaDesChamps<typeof champsDeSituation> = { modificateurs: { label: "modificateurs de situation" } };
+export const champsDeSituation = { modificateurs: z.array(modificateurDuTestSchema).min(1).optional() };
+export const metaDeSituation: MetaDesChamps<typeof champsDeSituation> = { modificateurs: { label: "modificateurs de situation" } };
 
 /** Un sujet qui nomme sa Compétence OU sa Caractéristique, jamais les deux : la voie que le jeteur prend se désigne
  *  sans perte (`TestDesigne`, `engine/skills.ts`). */

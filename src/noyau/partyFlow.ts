@@ -1259,7 +1259,7 @@ export function designerLObjet(get: Get, set: Set, uid: string, designe: string)
 
 /** Les doses de poison que porte `hero` et que son objet `solvant` peut recevoir. ZI 13 l.547 */
 export const dosesAVerser = (hero: Combatant, solvant: ItemInstance, resolveTrapping: TrappingResolver): ItemInstance[] =>
-  (hero.items ?? []).filter((i) => i.uid !== solvant.uid && !i.destroyed && estUnPoison(ficheDObjetPorte(i, resolveTrapping)));
+  (hero.items ?? []).filter((i) => i.uid !== solvant.uid && !i.destroyed && estUnPoison(ficheDObjetPorte(i, resolveTrapping), resolveTrapping));
 
 /** Pourquoi `hero` ne peut pas verser une dose dans son objet `solvant`, ou, `doseUid` nommée, pourquoi pas celle-là.
  *  ZI 13 l.547-549 */

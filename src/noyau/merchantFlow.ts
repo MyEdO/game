@@ -71,7 +71,7 @@ import {
   type StockLine,
 } from '../engine/disponibilite';
 import { BANDAGES } from '../engine/healing';
-import { currentSeason } from '../engine/travelStages';
+import { currentSeason } from '../engine/saisons';
 import { difficultySchema } from '../data/schemas/grammaire/valeurs/difficulte';
 import { type Settlement } from '../data/schemas/grammaire/valeurs/enums';
 import type { ActiveEffect, Availability } from '../engine/types';

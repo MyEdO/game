@@ -91,7 +91,7 @@ import {
   type CargoLot,
   type CargoDef,
 } from '../engine/cargo';
-import { currentSeason } from '../engine/travelStages';
+import { currentSeason } from '../engine/saisons';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { chainStep } from './enchainerEtape';
 import type { CascadeStep } from './pendings/cascade';

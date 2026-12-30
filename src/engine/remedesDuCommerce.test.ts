@@ -20,10 +20,11 @@ const CRB = { book: 'livre-coeur-5e-de-test', page: 182 } as const;
 const vide = catalogueDeTest({});
 const REMEDE = idDeFixtureSousCatalogue('trapping', 'remede-de-test', undefined, vide);
 const HERBORISTE = idDeFixtureSousCatalogue('career', 'herboriste-de-test', undefined, vide);
-const LEGER = idDeFixtureSousCatalogue('groupeDeRemedes', 'groupe-leger', undefined, vide);
-const LOURD = idDeFixtureSousCatalogue('groupeDeRemedes', 'groupe-lourd', undefined, vide);
-const FIEVRE = 'fievre-de-test';
-const MALAISE = 'malaise-de-test';
+const HORS_GROUPE = idDeFixtureSousCatalogue('trapping', 'objet-hors-groupe', undefined, vide);
+const LEGER = 'groupe-leger';
+const LOURD = 'groupe-lourd';
+const FIEVRE = idDeFixtureSousCatalogue('symptome', 'fievre-de-test', undefined, vide);
+const MALAISE = idDeFixtureSousCatalogue('symptome', 'malaise-de-test', undefined, vide);
 const sansGroupe = { type: 'symptoms', id: 'quinte-de-test', label: 'Quinte de test', source: CRB } as const;
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const remede: Objet = {
@@ -46,13 +47,13 @@ const livre = (coeur: '4e' | '5e'): Catalogue => catalogueDeTest({
   'regles.json': [{
     id: 'remedes-du-commerce', type: 'regles', label: 'Remèdes de test', desc: 'Remèdes de fixture.', source: CRB,
     groupesDeSymptomes: [
-      { id: LEGER, price: { gold: 0, silver: 2, brass: 0 }, difficulty: 'accessible' },
-      { id: LOURD, price: { gold: 0, silver: 3, brass: 0 }, difficulty: 'complexe' },
+      { id: LEGER, symptomes: [MALAISE], objets: [{ id: REMEDE, price: { gold: 0, silver: 2, brass: 0 }, difficulty: 'accessible' }] },
+      { id: LOURD, symptomes: [FIEVRE], objets: [{ id: REMEDE, price: { gold: 0, silver: 3, brass: 0 }, difficulty: 'complexe' }] },
     ],
   }],
   'symptoms.json': [
-    { type: 'symptoms', id: MALAISE, label: 'Malaise de test', source: CRB, groupeDeRemede: { id: LEGER } },
-    { type: 'symptoms', id: FIEVRE, label: 'Fièvre de test', source: CRB, groupeDeRemede: { id: LOURD } },
+    { type: 'symptoms', id: MALAISE, label: 'Malaise de test', source: CRB },
+    { type: 'symptoms', id: FIEVRE, label: 'Fièvre de test', source: CRB },
     sansGroupe,
   ],
   'trappings.json': [remede],
@@ -93,7 +94,8 @@ describe('le remède au symptôme de sa spécialisation (CRB 097 l.37 ; CRB 039 
 
   it('le sujet n’est fixé que par un symptôme groupé sous une règle offerte', () => {
     const t = entreeDe('trappings', REMEDE, cat5e);
-    expect(sujetDeLObjet(t, FIEVRE, cat5e)?.id).toBe(LOURD);
+    expect(sujetDeLObjet(t, FIEVRE, cat5e)?.difficulty).toBe('complexe');
+    expect(sujetDeLObjet({ id: HORS_GROUPE }, FIEVRE, cat5e)).toBeUndefined();
     expect(sujetDeLObjet(t, sansGroupe.id, cat5e)).toBeUndefined();
     expect(sujetDeLObjet(t, undefined, cat5e)).toBeUndefined();
     expect(sujetDeLObjet(entreeDe('trappings', REMEDE, cat4e), FIEVRE, cat4e)).toBeUndefined();

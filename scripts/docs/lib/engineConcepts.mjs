@@ -312,6 +312,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/trauma.ts', 'Traumatisme, passifs collectés'],
   ['src/engine/travel.ts', 'Voyage'],
   ['src/engine/travelEncounter.ts', 'Rencontre de voyage'],
+  ['src/engine/saisons.ts', 'Saisons du calendrier'],
   ['src/engine/travelStages.ts', 'Étapes de voyage'],
   ['src/engine/travelTables.ts', 'Tables de voyage'],
   ['src/engine/types.ts', 'Types de base du moteur'],

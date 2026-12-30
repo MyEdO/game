@@ -66,7 +66,8 @@ import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { etapeDeLEpreuve, buildStageSteps } from './travelPostes';
-import { currentSeason, saisonDuProfil, weatherFromRoll, type Season, type Weather } from '../engine/travelStages';
+import { saisonDuProfil, weatherFromRoll, type Weather } from '../engine/travelStages';
+import { currentSeason, type Season } from '../engine/saisons';
 import { creditBourse } from './bourseFlow';
 import { modificateurDeDifficulte, montantDe, type Combatant, type ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
@@ -2709,6 +2710,29 @@ describe('Rencontre du jour : la table de l’édition, au lieu de la route, jou
     partir([voyageur(progression ? { progression } : {})], rangee('rangee-des-peripeties'));
     draineEtJoueLeTest(pose);
     expect(tirees()).toEqual([tiree]);
+  });
+
+  it.each([
+    { cas: '5e, d’une ville : la vie urbaine le premier jour seul', progression: '5e' as const, taille: 3, attendues: ['rangee-de-la-ville', 'rangee-de-la-route', 'rangee-de-la-route'] },
+    { cas: '5e, d’un village : la route seule', progression: '5e' as const, taille: 2, attendues: ['rangee-de-la-route', 'rangee-de-la-route'] },
+    { cas: '4e, d’une ville : les péripéties seules', progression: undefined, taille: 3, attendues: ['rangee-des-peripeties', 'rangee-des-peripeties'] },
+  ])('deux jours de trajet au départ — $cas (CRB 076 l.183)', ({ progression, taille, attendues }) => {
+    const carte = map({ km: 40, perilDie: 3 });
+    setup({ ...carte, places: carte.places.map((p) => (p.id === 'pa' ? { ...p, taille } : p)) }, [voyageur(progression ? { progression } : {})]);
+    banc.recomposer(avecLesTablesDuJour(get().catalogue, [
+      { id: 'peripeties', rangee: rangee('rangee-des-peripeties') },
+      { id: 'rencontres-de-route', lieu: 'route', rangee: rangee('rangee-de-la-route') },
+      { id: 'vie-urbaine', lieu: 'ville', rangee: rangee('rangee-de-la-ville') },
+    ], progression ?? '4e'));
+    get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
+    draineEtJoueLeTest(pose);
+    const premier = tirees();
+    for (let i = 0; i < 10 && get().travelPlan; i++) {
+      if (get().pendingRest) get().fenetreValider('repos');
+      draineEtJoueLeTest(pose);
+    }
+    expect(tirees()).toEqual(attendues);
+    expect(premier).toEqual(attendues.slice(0, -1));
   });
 
   it('la rangée de renvoi du CRB tire la table des compagnons une fois pour le groupe, rangée journalisée (CRB 076 l.166)', () => {

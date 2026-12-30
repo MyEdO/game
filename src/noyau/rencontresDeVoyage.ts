@@ -10,7 +10,7 @@ import type { CategorieDeRencontre } from '../engine/travelEncounter';
 import { compteursDeRencontreRemis } from '../engine/persistence';
 import { entreeDeDonnee, entreeDeRefus, type RecapTone } from '../engine/journal';
 import { deDeLaTableTiree, facesDuDe, type DeDeTable } from '../engine/tables';
-import { MODELES_DE_PROGRESSION, lieuDeLaRoute, modeleDe, type ModeleDeProgression } from '../engine/modeleDeProgression';
+import { MODELES_DE_PROGRESSION, lieuDeLaRoute, modeleDe, type LieuDuJour, type ModeleDeProgression } from '../engine/modeleDeProgression';
 import { TRAVEL_DEFAULTS } from '../engine/travel';
 import { weatherCondition, type ProfilDeVoyage } from '../engine/travelStages';
 import type { Applique } from '../engine/faits';
@@ -33,10 +33,13 @@ import { choiceStep, tableStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import {
+  atteintLaColonne,
+  placeById,
   profilDeVoyageDeLaRoute,
   type MapRoute,
   type WorldMap,
 } from './worldMap';
+import { conditionCtxDe } from './bourseFlow';
 import { milieuxAuSite } from './milieuxDeLaCarte';
 import { trouveDans } from '../engine/milieux';
 import { effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
@@ -138,13 +141,13 @@ const tableDuDeDuJour = (de: DeDeTable, face: number) => `rencontre-du-jour-d${f
 
 /** Le péril d'un jour sur la route `route` de la carte `carte` : le dé de cadence du `voyage` d'un modèle
  *  (`ModeleDeProgression.voyage`), sous sa règle optionnelle quand il en nomme une, la face de la route
- *  (`MapRoute.perilDie`, 0 éteint) qui fait survenir la rencontre, et les tables qu'elle fait tirer au lieu du jour ;
+ *  (`MapRoute.perilDie`, 0 éteint) qui fait survenir la rencontre, et les tables qu'elle fait tirer au lieu `lieu` ;
  *  aucun sans face, sans table ou règle éteinte. LDB 51 l.208 ; CRB 076 l.183 */
-export function perilDuJour({ tablesDuJour, cadence }: ModeleDeProgression['voyage'], carte: WorldMap | null | undefined, route: MapRoute, cat: Catalogue): { de: DeDeTable; face: number; tables: TableDeRencontre[] } | undefined {
+export function perilDuJour({ tablesDuJour, cadence }: ModeleDeProgression['voyage'], carte: WorldMap | null | undefined, route: MapRoute, cat: Catalogue, lieu: LieuDuJour = lieuDeLaRoute(route, cat)): { de: DeDeTable; face: number; tables: TableDeRencontre[] } | undefined {
   if (cadence.regle !== undefined && !regleActive(cadence.regle, cat)) return undefined;
   const de = deDeLaTableTiree(cadence);
   const face = route.perilDie ?? carte?.params?.perilDie ?? TRAVEL_DEFAULTS.perilDie;
-  const tables = (tablesDuJour[lieuDeLaRoute(route, cat)] ?? []).map((id) => garanti(entreeDe('effectTables', id, cat), id, 'table du jour'));
+  const tables = (tablesDuJour[lieu] ?? []).map((id) => garanti(entreeDe('effectTables', id, cat), id, 'table du jour'));
   return Number.isInteger(face) && face >= 1 && face <= facesDuDe(de) && tables.length ? { de, face, tables } : undefined;
 }
 
@@ -162,13 +165,24 @@ export function tableDuJourDuProfil(carte: WorldMap | null | undefined, route: M
   return undefined;
 }
 
-/** Les rencontres du jour sur la route `route` : les tirages de la table de son profil de voyage (`tableDuJourDuProfil`),
- *  sinon le dé du jour du modèle du héros référent (`perilDuJour`) ; aucune sous la règle des Étapes quand ce profil a le
- *  sien (`cadence`). LSS 37 l.7 */
+/** Les rencontres du jour sur la route `route`, celle de la ville que le groupe traverse (`traverseUneVille`) avant celles de la route
+ *  (`rencontresDeLaRoute`). CRB 076 l.183 */
 export function rencontresDuJour(get: Get, route: MapRoute, id: string): BuiltCascadeStep[] {
-  const { party, catalogue, worldMap, travelPlan } = get();
+  const { party, catalogue, worldMap } = get();
   const referent = party.find((h) => !h.dead);
   if (!referent) return [];
+  const { voyage } = modeleDe(referent);
+  return [
+    ...(traverseUneVille(get) ? deDuJour(voyage, worldMap, route, `${id}-ville`, catalogue, 'ville') : []),
+    ...rencontresDeLaRoute(get, voyage, route, id),
+  ];
+}
+
+/** Les rencontres du jour de la route `route` elle-même : les tirages de la table de son profil de voyage (`tableDuJourDuProfil`),
+ *  sinon le dé du jour du `voyage` du modèle (`perilDuJour`) ; aucune sous la règle des Étapes quand ce profil a le
+ *  sien (`cadence`). LSS 37 l.7 */
+function rencontresDeLaRoute(get: Get, voyage: ModeleDeProgression['voyage'], route: MapRoute, id: string): BuiltCascadeStep[] {
+  const { catalogue, worldMap, travelPlan } = get();
   const profil = profilDeVoyageDeLaRoute(worldMap, route.id, catalogue);
   if (regle('voyage-etapes', catalogue) && profil.cadence) return [];
   if (profil.tablesDuJour) {
@@ -177,7 +191,21 @@ export function rencontresDuJour(get: Get, route: MapRoute, id: string): BuiltCa
     const n = travelPlan && travelPlan.mode !== 'pied' && duJour.sansMarcher !== undefined ? duJour.sansMarcher : duJour.tirages;
     return Array.from({ length: n }, (_, i) => etapeDeRencontre(get, 'groupe', [duJour.table], `${id}-${i}`)).filter((e) => e !== undefined);
   }
-  const peril = perilDuJour(modeleDe(referent).voyage, worldMap, route, catalogue);
+  return deDuJour(voyage, worldMap, route, id, catalogue);
+}
+
+/** Le groupe traverse-t-il ce jour une ville : le premier jour de son trajet, celle dont il part, d'une Taille de ville au
+ *  moins (`atteintLaColonne`) ; une ville où il passe se tire ainsi une fois, à sa sortie. Valeur maison, le livre laisse le
+ *  moment libre. CRB 076 l.183 */
+function traverseUneVille(get: Get): boolean {
+  const { worldMap, travelPlan, catalogue } = get();
+  const depart = worldMap && travelPlan && !travelPlan.log?.length ? placeById(worldMap, travelPlan.fromPlaceId) : undefined;
+  return !!depart && atteintLaColonne(depart, conditionCtxDe(get()), 'ville', catalogue);
+}
+
+/** Le dé du jour du `voyage` d'un modèle au lieu `lieu` de la route `route` (`perilDuJour`), étape d'id `id`. LDB 51 l.208 ; CRB 076 l.183 */
+function deDuJour(voyage: ModeleDeProgression['voyage'], carte: WorldMap | null | undefined, route: MapRoute, id: string, catalogue: Catalogue, lieu?: LieuDuJour): BuiltCascadeStep[] {
+  const peril = perilDuJour(voyage, carte, route, catalogue, lieu);
   if (!peril) return [];
   const { de, face, tables } = peril;
   const etape = tableStep({

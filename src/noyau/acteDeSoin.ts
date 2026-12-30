@@ -111,6 +111,8 @@ export interface MedicState {
     drCible: number;
     test: TestDeSoin;
     cumDR: number;
+    /** La dernière passe a rompu le Test étendu, qui ne garde rien (`test-etendu-rupture`) : l'opération se ferme. CRB 076 l.113 */
+    rompue?: true;
     /** Dernière passe appliquée. */
     last: { roll: number; sl: number };
   };

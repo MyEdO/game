@@ -29,6 +29,7 @@ import {
   flowHasFreeAttack,
   flowHasTest,
   litLArgumentDeLInstance,
+  type Flow,
 } from '../../../../engine/flowCore';
 import { qualiteACapacite } from '../../../../engine/qualities/dispatch';
 import { estObjet } from '../../../../lib/objet.mjs';
@@ -206,7 +207,7 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   remplace?: readonly string[];
   gibier?: unknown;
   milieux?: unknown;
-  consumable?: unknown;
+  consumable?: Flow | { id: string };
   consumableDuration?: unknown;
   preparation?: PreparationId;
   preparations?: readonly { id: PreparationId; consumable?: unknown; consumableDuration?: unknown }[];
@@ -333,7 +334,8 @@ const doc = document(
     localisation: z.string().nullable().optional(),
     pa: z.number().nullable().optional(),
     penalitesDePort: z.array(penaliteDePortSchema).optional(),
-    consumable: effetDeConsommation.optional(),
+    /** CRB 031 l.72-83 */
+    consumable: z.union([nommerNoeud(effetDeConsommation, { label: 'effets propres' }), nommerNoeud(ref('trapping'), { label: 'ceux d’un objet du catalogue' })]).optional(),
     consumableDuration: consumableDurationSchema.optional(),
     /** LDB 72 l.22-30 ; #4839 */
     dose: periodeDeDoseSchema.optional(),
@@ -349,6 +351,10 @@ const doc = document(
     permanentAuNiemeUsage: z.number().int().min(1).optional(),
     /** DPG 26 l.31 */
     payeDuMouvement: z.literal(true).optional(),
+    /** CRB 031 l.50 */
+    minutesDUsage: z.number().int().positive().optional(),
+    /** CRB 031 l.50, l.54 */
+    joursDeGarde: z.number().int().positive().optional(),
     /** ADE II 04 l.465-468 */
     recharge: rechargeSchema.optional(),
     /** ADE II 04 l.442 */
@@ -495,7 +501,7 @@ const doc = document(
     localisation: { label: 'Localisation protégée', hint: 'Zone du corps couverte par l’armure' },
     pa: { label: 'Points d’armure' },
     penalitesDePort: { label: 'Pénalités de port', hint: 'Pénalités propres à la pièce portée, en plus de celles de son type d’armure' },
-    consumable: { label: 'Effets à la consommation', hint: 'Effets déclenchés à l’usage de l’objet (potion, remède…)' },
+    consumable: { label: 'Effets à la consommation', hint: 'Effets déclenchés à l’usage de l’objet (potion, remède…) : les siens, ou ceux d’un autre objet' },
     consumableDuration: {
       label: 'Durée de l’effet consommé',
       hint: 'Durée (minutes/heures/jours) de l’effet une fois l’objet consommé',
@@ -504,6 +510,8 @@ const doc = document(
     preparation: { label: 'Préparation par défaut', hint: 'La forme sous laquelle l’objet s’emploie d’ordinaire' },
     preparations: { label: 'Autres préparations', hint: 'Les autres formes sous lesquelles l’objet s’emploie, chacune avec ses effets, sa durée et sa Dose' },
     payeDuMouvement: { label: 'Payé du Mouvement', hint: 'L’usage prend tout le Mouvement du Tour : en combat seulement, avant d’avoir bougé' },
+    minutesDUsage: { label: 'Durée de l’usage (minutes)', hint: 'Le temps que prend l’usage : hors combat seulement, l’horloge avance d’autant' },
+    joursDeGarde: { label: 'Jours de garde', hint: 'Les jours où l’objet reste bon depuis qu’il est fait ; passé ce terme, il ne s’emploie plus' },
     reutilisable: { label: 'Réutilisable', hint: 'L’usage ne consomme pas l’objet : il reste à son porteur (outil, nécessaire)' },
     doses: { label: 'Doses', hint: 'Les usages que contient une unité : elle s’épuise à la dernière' },
     dosesParUsage: { label: 'Doses par usage', hint: 'Les doses que prend l’usage par défaut ; une par défaut' },
@@ -584,7 +592,7 @@ const doc = document(
       affinerAvecCatalogues(entree, (lire) => {
         const estGroupeDeSiege = lireLesGroupesDeSiege(lire);
         const { refusDeLEntree } = lire.catalogue('weaponGroup');
-        const cat = lire.catalogueLu('table');
+        const cat = lire.catalogueLu('table', 'trapping');
         return (v, ctx) => {
           const e = v as EntreeDePossessionAAffiner;
           const formes = [{ categorie: e.categorie, subType: e.subType, chemin: [] as (string | number)[] }, ...(e.variants ?? []).flatMap((variante, i) =>
@@ -601,7 +609,9 @@ const doc = document(
             const refus = subType === null ? 'aucun type d’armure' : refusDeLEntree('armour', subType);
             if (refus !== null) ctx.addIssue({ code: 'custom', path: [...chemin, 'subType'], message: `${e.id} : une armure porte un type d'armure — ${refus}` });
           }
-          if (!e.specsSource && litLArgumentDeLInstance(v))
+          const effetsDesignes = ({ consumable }: Pick<EntreeDePossessionAAffiner, 'consumable'>) =>
+            (consumable && 'id' in consumable ? entreeDe('trappings', consumable.id, cat())?.consumable : undefined);
+          if (!e.specsSource && litLArgumentDeLInstance([v, ...[e, ...(e.variants ?? [])].map(effetsDesignes)]))
             ctx.addIssue({ code: 'custom', path: ['specsSource'], message: `${e.id} : un effet lit la spécialisation de l’exemplaire (${ARG_TEMPLATE}) ; l’objet déclare sa « specsSource ».` });
           // Le TYPE est la matière ; la SILHOUETTE est sa forme, racine du catalogue des apparences (#2948).
           if (e.shape === undefined && formes.some(({ categorie }) => categorie === 'armor'))
@@ -625,8 +635,11 @@ const doc = document(
             ctx.addIssue({ code: 'custom', path: ['gibier'], message: `${e.id} : un gibier vit dans un milieu (\`milieux\`), et son seul usage est son dépeçage (sans \`consumable\`)` });
           // #6723
           for (const [forme, chemin] of [[e, []], ...(e.variants ?? []).map((variante, i) => [{ ...e, ...variante }, ['variants', i]] as const)] as const) {
+            const designes = effetsDesignes(forme);
+            if (forme.consumable && 'id' in forme.consumable && !(designes && 'kind' in designes))
+              ctx.addIssue({ code: 'custom', path: [...chemin, 'consumable'], message: `${e.id} : l’objet désigné porte lui-même ses effets` });
             for (const usage of [forme, ...(forme.preparations ?? [])]) if (usage.consumable && usage.consumableDuration === undefined)
-              for (const message of portesSansDuree(usage.consumable)) ctx.addIssue({ code: 'custom', path: [...chemin, 'consumable'], message: `${e.id} : ${message}` });
+              for (const message of portesSansDuree(usage === forme ? designes ?? usage.consumable : usage.consumable)) ctx.addIssue({ code: 'custom', path: [...chemin, 'consumable'], message: `${e.id} : ${message}` });
             if (forme.preparations && (!forme.preparation || forme.preparations.some((p) => p.id === forme.preparation || (p.consumable && !forme.consumable))))
               ctx.addIssue({ code: 'custom', path: ['preparations'], message: `${e.id} : d'autres préparations exigent la première (\`preparation\`), que la liste ne répète pas, et un usage par défaut (\`consumable\`) quand l’une a le sien` });
           }

@@ -21,7 +21,7 @@ import {
 import { setDataset } from './overrides';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { estMagique } from '../engine/qualities/dispatch';
-import { isConsumable, usagesCuratifs } from '../engine/consumables';
+import { consommableDe, usagesCuratifs } from '../engine/consumables';
 import { resolveMelee, resolveRanged } from '../engine/combat';
 import { isRation } from '../engine/items/inventaire';
 import { weaponFromItem } from '../engine/items/lots';
@@ -261,7 +261,7 @@ describe('consommables du catalogue livré', () => {
   it('chaque objet à `consumable` offre un usage (Flow non vide), à qui le prend ou à qui l’administre, ou se mange de la réserve (`isRation`)', () => {
     const vides = trappings
       .filter((t) => t.consumable && !isRation(t))
-      .filter((t) => !isConsumable({ trappingId: t.id }, findTrappingById) && !usagesCuratifs(t).length)
+      .filter((t) => !consommableDe({ trappingId: t.id }, findTrappingById) && !usagesCuratifs(t, findTrappingById).length)
       .map((t) => t.id);
     expect(vides).toEqual([]);
   });

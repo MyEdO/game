@@ -1104,7 +1104,7 @@ const weatherData = datasetDe<typeof weatherDef>(weatherJson);
 /** 1 entrée par saison, `entries` = plages de son dé `die` → météo (lecture par `weatherFromRoll`, `weatherDie`). */
 export const weather = weatherData.saisons;
 /**
- * Libellé d'affichage d'une SAISON (`Season`, `src/engine/travelStages.ts`) — SOURCE UNIQUE, keyée par
+ * Libellé d'affichage d'une SAISON (`Season`, `src/engine/saisons.ts`) — SOURCE UNIQUE, keyée par
  * l'id STABLE : le nom FR vit dans la donnée éditable (`weather.json › saisons[].label`), jamais en
  * table d'écran. Même patron que `specLabel`/`refLabel` ci-dessous. Une saison sans fiche météo n'a
  * pas de nom à afficher : elle est NOMMÉE par sa clé plutôt que passée sous silence.

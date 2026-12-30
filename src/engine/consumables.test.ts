@@ -1,7 +1,7 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { Combatant, ItemInstance } from './types';
-import { isConsumable, dureeDeLUsage, bakeConsumableFlow, consumableOps } from './consumables';
+import { isConsumable, usageDe, dureeDeLUsage, bakeConsumableFlow, consumableOps } from './consumables';
 import { type Flow } from './flowCore';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -32,6 +32,7 @@ const cat = catalogueDeTest({
       echec: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'heal', amount: 1 }] } },
     }),
     fiche('herbe-sans-effet', { kind: 'sequence', etapes: [] }),
+    fiche('potion-jumelle', { id: 'potion' }),
     fiche('corde'),
   ],
 });
@@ -48,6 +49,11 @@ describe('consommables — effet en FLOW (#50 : migration GameOp[] → Flow)', (
     expect(isConsumable(objet('herbe-sans-effet'), resoudre)).toBe(false); // Flow vide
     expect(isConsumable(objet('corde'), resoudre)).toBe(false);
     expect(isConsumable(item(), resoudre)).toBe(false); // objet hors catalogue
+  });
+
+  it('un objet qui en désigne un autre a ses effets (CRB 031 l.72-83)', () => {
+    expect(isConsumable(objet('potion-jumelle'), resoudre)).toBe(true);
+    expect(usageDe(resoudre('potion-jumelle'), resoudre)).toEqual({ consumable: doFlow([{ op: 'heal', amount: 1 }]) });
   });
 
   it('consumableOps : les ops de toutes les feuilles, branches de `test` et de `si` comprises', () => {

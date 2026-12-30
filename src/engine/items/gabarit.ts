@@ -98,7 +98,7 @@ export const unitesDuLot = (t: Pick<TrappingData, 'categorie' | 'packSize'>): nu
 
 /** Le prix de fiche de l'objet `i` de fiche `t` : celui que sa spécialisation lui fixe (`sujetDeLObjet`), sinon celui
  *  de sa fiche. LECTEUR UNIQUE du prix au sujet. CRB 097 l.15-17 */
-export const prixDeFicheDeLObjet = (i: Pick<ItemInstance, 'spec'>, t: Pick<TrappingData, 'price' | 'specsSource'>, cat: Catalogue): TrappingData['price'] =>
+export const prixDeFicheDeLObjet = (i: Pick<ItemInstance, 'spec'>, t: Pick<TrappingData, 'id' | 'price'>, cat: Catalogue): TrappingData['price'] =>
   sujetDeLObjet(t, i.spec, cat)?.price ?? t.price;
 
 /** Projection commune d’une fiche d’objet ou d’engin vers le gabarit du moteur. */

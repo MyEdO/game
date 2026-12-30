@@ -1713,8 +1713,9 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   /** Une pièce récoltée sur une dépouille : la minute de sa récolte, si elle fut conservée ou se maintient à jamais (`maintenirLesPieces`), et son état, écrit par le seul
    *  `synchroniserLesPiecesRecoltees`. ZI 13 l.387-399 */
   recolte?: { le: number; conservee?: true; maintenue?: true; etat: EtatDeRecolte };
-  /** Une préparation faite d'un composant : la minute de sa préparation et l'état qu'il avait. ZI 13 l.446-465 */
-  preparee?: { le: number; etat: Conservation };
+  /** Une préparation : la minute où elle fut faite, l'état du composant dont elle le fut, et l'issue du Test qui l'a faite, que lit
+   *  son usage (`flowDUsage`). ZI 13 l.446-465 ; CRB 031 l.50, l.54, l.72-83 */
+  preparee?: { le: number; etat?: Conservation; issue?: import('./issueDeTest').IssueDeTest };
   /** Valeur de marché PRÉ-CALCULÉE (butin récolté : pièces de monstre, Précieuses Entrailles ZI) —
    *  rareté × dangerosité × Taille, que l'état de la pièce module à la lecture (`valeurDInstance`). Revendu en DIRECT (sans le taux de
    *  revente catalogue), cf. `merchantFlow.sellGain`. Absent pour un objet ordinaire (prix = catalogue). */

@@ -204,13 +204,12 @@ export function appliquerLaRecuperation(get: Get, set: Set, porteur: Combatant, 
 function reunirLesDR(get: Get, set: Set, porteur: Combatant, etat: string, step: CascadeStep & { result: CascadeRoll }, cible: number): Applique {
   const { catalogue, forgerUnId } = get();
   const avant = porteur.conditions.find((x) => x.id === etat)?.drCumule ?? 0;
-  const { total, done, echoue } = progresDeLEtape(step.result, avant, cible, catalogue);
+  const { total: cumul, done, echoue } = progresDeLEtape(step.result, avant, cible, catalogue);
   if (done) {
     return retirerParLeTest(get, set, porteur, etat, [{ op: 'removeCondition', id: { id: etat }, value: pionsSansLigne(porteur, etat, catalogue) }], {
       idNeuf: forgerUnId, auteurId: null, catalogue, source: step.meta?.source, now: get().gameTime, issue: issueDeMarge(Math.max(0, step.result.sl)),
     });
   }
-  const cumul = echoue ? 0 : total;
   projeterLesEtats(porteur, porteur.conditions.map((x) => (x.id === etat ? { ...x, drCumule: cumul } : x)));
   const entree: EntreeDuJournal = { sorte: 'etendu', test: 'degagement', objet: dataLabel(entreeDe('etats', etat, catalogue)?.label ?? etat), cumul, cible, ...(echoue ? { echoue: true } : {}) };
   return [entree];

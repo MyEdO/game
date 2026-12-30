@@ -111,7 +111,7 @@ const administrer = (banc: Banc, uid: string, roll: number) => {
 
 describe('estUnPoison : un Test à menace de poison, au boire, sur la lame ou différé', () => {
   it('retient le poison bu et l’enduit d’arme, jamais un autre consommable ni le solvant', () => {
-    expect([POISON, LENT, ENDUIT, SOMNIFERE, EAU, SOLVANT].map((id) => estUnPoison(resoudre(id)))).toEqual([true, true, true, true, false, false]);
+    expect([POISON, LENT, ENDUIT, SOMNIFERE, EAU, SOLVANT].map((id) => estUnPoison(resoudre(id), resoudre))).toEqual([true, true, true, true, false, false]);
   });
   it('le solvant attend son poison jusqu’à ce qu’une dose le spécialise', () => {
     expect([porte(SOLVANT, 's'), antidoteDe(POISON), porte(POISON, 'p')].map((i) => attendUnPoison(i, resoudre))).toEqual([true, false, false]);
