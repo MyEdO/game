@@ -1,7 +1,9 @@
 import { garanti } from '../../lib/garanti';
 import type { IconId } from '../../data/schemas/icons';
 import { rangeesDEquipage } from '../bandeDEquipage';
+import { voieEnVigueur } from '../../engine/coque';
 import { navigationDuNavire, titulairesDuTestDEquipage } from '../shipCrew';
+import { shipManeuverParams } from '../shipManeuver';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel as refLabelDuCatalogue } from '../../data/schemas/catalogue/libelles';
@@ -9,9 +11,7 @@ import type { StakeRef, VoyageStakeId } from '../../data';
 import type { PairedSense } from '../../engine/ops/contexte';
 import { visibilityTestDRMods } from '../../engine/seaWeather';
 import { vapeursPercees } from '../../engine/perception';
-import { sommeDesModificateurs } from '../../engine/seaVoyage';
-import { navalNavTestModLines, hullNavalTraits } from '../../engine/navalTraits';
-import { drDuCritiqueAuTestDEquipage, navigationSousSesEtats } from '../../engine/shipCritical';
+import { drDuCritiqueAuTestDEquipage, lignesDeLaBarre, navigationSousSesEtats } from '../../engine/shipCritical';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
 import type { Difficulty, LigneDeDR, ContexteDeTest } from '../../engine/types';
 import type { Get } from '../flowTypes';
@@ -21,6 +21,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { equipageApte } from '../monde/combatants';
 import type { GenreDEtape } from '../tablesPosees';
 import { activeSeaPrecipitation } from './journal';
+import { careneDuNavire, drDeLaCarene } from './coque';
 import { drDuDetroit } from './detroit';
 
 // ── Test d'équipage de VOYAGE (MDG 72 l.34) ────────────────────────────────
@@ -33,7 +34,7 @@ import { drDuDetroit } from './detroit';
  *  est indexée par `kind`, pas `testTypeId`). L'enjeu est celui que le `kind` nomme (`buildVoyageCrewStep`),
  *  ou celui que le Test de Flow porte. */
 export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, stake: StakeRef, opts: CrewStepOpts = {}): BuiltCascadeStep | undefined {
-  const { travelPlan: plan, party: membres, catalogue } = get();
+  const { travelPlan: plan, party: membres, vessel, gameTime, catalogue } = get();
   const ship = plan?.vehicle;
   if (!ship) return undefined;
   const party = equipageApte(membres);
@@ -45,16 +46,17 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
   const testType = garanti(entreeDe('crewTestTypes', testTypeId, catalogue), testTypeId, 'type de Test d’équipage');
   const difficulty = opts.difficulty ?? DIFFICULTE_PAR_DEFAUT; // MDG 72 l.9
   const pont = activeSeaPrecipitation(get); // MDG 63 l.26
+  // MDG 62 l.5-9 ; MDG 70 l.100
+  const barre = testType.steering ? shipManeuverParams({ ...ship, carene: careneDuNavire(vessel, gameTime, catalogue) }, voieEnVigueur(ship, plan, catalogue), catalogue) : undefined;
   const { rows, meta } = rangeesDEquipage(get, ship, {
     type: testTypeId, titulaires, aBord: party, sense: opts.sense, difficulte: () => difficulty, pont: () => pont, avaries: { ...ship, conditions: [] },
     // « Bouteur »/« Gréement de course » : MSRC 39 l.65/135 ; Test de Navigation = Compétence de propulsion, MDG 60 l.7-9, MDG 62 l.9.
-    surLaBarre: testType.steering ? navalNavTestModLines(hullNavalTraits(ship, catalogue), catalogue) : [],
-    // MDG 70 l.100 ; op `navireMod`, MDG 79 l.72
-    drEnPlus: drDuCritiqueAuTestDEquipage(ship, testTypeId, catalogue) + (testType.steering ? sommeDesModificateurs(get().vessel?.modificateurs, get().gameTime, 'manDR') : 0),
+    surLaBarre: testType.steering ? lignesDeLaBarre(ship, catalogue) : [],
+    drEnPlus: barre ? barre.manoeuvre + barre.extraDR : drDuCritiqueAuTestDEquipage(ship, testTypeId, catalogue),
   });
   const modsDR = [
     ...(opts.surLeDR ?? []),
-    ...(rows.some((p) => p.teste?.skill?.id === navigation.id) ? [...navigationSousSesEtats(ship, navigation, catalogue), ...drDuDetroit(get)] : []),
+    ...(rows.some((p) => p.teste?.skill?.id === navigation.id) ? [...navigationSousSesEtats(ship, navigation, catalogue), ...drDuDetroit(get), ...(barre ? [] : drDeLaCarene(get))] : []),
     ...(opts.distanceVueM === undefined || titulaires.every((a) => vapeursPercees(a.crew, catalogue)) ? [] : visibilityTestDRMods(plan.sea?.weather?.visibilite, opts.distanceVueM, catalogue)),
   ];
   // La POSSESSION de la bande est posée par le socle (`bandStep`) : N contributeurs ⇒ `groupOwner`, un

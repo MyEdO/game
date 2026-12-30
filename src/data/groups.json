@@ -1844,5 +1844,49 @@
       "note": "VDM 27 l.88"
     },
     "maison": "Porté par les créatures que leur nom ou leur dossier dit cheval ; ni l’âne, ni la mule, ni le pégase. Lecture révisable."
+  },
+  {
+    "id": "alcool",
+    "type": "groups",
+    "label": "Alcool",
+    "vice": true,
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 20,
+      "note": "ADE II 08 l.164"
+    }
+  },
+  {
+    "id": "nourriture",
+    "type": "groups",
+    "label": "Nourriture",
+    "vice": true,
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 20,
+      "note": "ADE II 08 l.164"
+    }
+  },
+  {
+    "id": "stupefiants",
+    "type": "groups",
+    "label": "Stupéfiants",
+    "vice": true,
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 20,
+      "note": "ADE II 08 l.164"
+    }
+  },
+  {
+    "id": "plaisir",
+    "type": "groups",
+    "label": "Plaisir",
+    "vice": true,
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 20,
+      "note": "ADE II 08 l.164"
+    }
   }
 ]

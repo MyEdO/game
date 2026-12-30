@@ -7,8 +7,8 @@ import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Choix, Entite, Jauge, Ligne, Puce } from '../../src/hote/elements';
 import { designe, gesteDuBouton, texteSurvole, type DessinsDeLHote } from './elements';
-import { apercuDe, bulle, croix, esc, picto } from './kit';
-import { gesteDuBoutonDeScene, jaugeDeScene, ligneDeScene, panneauDeScene } from './piecesDeScene';
+import { apercuDe, bulle, croix, esc } from './kit';
+import { gesteDuBoutonDeScene, jaugeDeScene, ligneDeScene, panneauDeScene, peinture } from './piecesDeScene';
 import { apercuDeLaCible, etatEnSceau, MOTS_DU_COMBAT } from './tour';
 
 type Zones = Partial<ZonesDeLEcran & ZonesDeLaSuite>;
@@ -26,10 +26,8 @@ const attrsDe = (o: Offre): string => ('valeurs' in o ? `${designe(o.type, o.id)
 const visageDe = (e: Entite) => e.elements.find((x) => x.type === 'portrait');
 const vieDe = (e: Entite) => e.elements.find((x) => x.type === 'jauge');
 
-/** L'icône `id` peinte, au trait quand l'hôte ne la peint pas. */
-const peinte = (id: string, d: DessinsDeLHote): string => d.objet?.(id) ?? picto(d.icone(id), 24);
 /** Ce que dessine une offre : son sort, sinon son action ; rien sans l'un ni l'autre. */
-const dessinDe = (o: Offre, d: DessinsDeLHote): string => ('dessin' in o && o.dessin && d.objet?.(o.dessin)) || (o.icone ? peinte(o.icone, d) : '');
+const dessinDe = (o: Offre, d: DessinsDeLHote): string => ('dessin' in o && o.dessin && d.objet?.(o.dessin)) || (o.icone ? peinture(o.icone, d) : '');
 
 /** Un geste en médaillon : son objet peint, son nom dessous ; ce que `dit` sa bulle au survol ou à l'appui long. */
 const geste = (dessin: string, nom: string, attrs: string, { tenu = false, dit = null }: { tenu?: boolean; dit?: string | null } = {}): string =>
@@ -50,7 +48,7 @@ function fin(z: Zones, jouee: boolean, d: DessinsDeLHote): string {
   const b = z['combat.offres']?.flatMap((c) => c.valeurs).find((x) => x.place === 'fin');
   if (!b) return '';
   const avis = z['combat.avis']?.find((l) => l.id === 'finDeTourArmee');
-  return `<div id="fin"${jouee ? ' class="pleine"' : ''}><button type="button" ${gesteDuBouton(b)}${b.refus ?? b.detail ? ` data-bulle="${esc(b.refus ?? b.detail)}"` : ''} data-touche="F"><i class="gs-medaillon">${peinte(ICONES.fin, d)}<kbd class="gs-touche">F</kbd></i><span>${esc(b.libelle)}</span></button>${avis ? bulle(esc(avis.texte)) : ''}</div>`;
+  return `<div id="fin"${jouee ? ' class="pleine"' : ''}><button type="button" ${gesteDuBouton(b)}${b.refus ?? b.detail ? ` data-bulle="${esc(b.refus ?? b.detail)}"` : ''} data-touche="F"><i class="gs-medaillon">${peinture(ICONES.fin, d)}<kbd class="gs-touche">F</kbd></i><span>${esc(b.libelle)}</span></button>${avis ? bulle(esc(avis.texte)) : ''}</div>`;
 }
 
 /** Le journal ouvert : une rubrique par round, le dernier en bas. */
@@ -68,7 +66,7 @@ export function teteDeScene(z: Zones, d: DessinsDeLHote, { pressee }: { pressee?
   return `<div class="gs-chrome gs-combat">
     <div class="gs-tete-du-combat">${tour ? `<h2 id="round">${esc(MOTS_DU_COMBAT.round(tour.round))}</h2>` : ''}${rangs.length ? `<div class="gs-ordre" data-piece="ordre">${rangs.map((r) => rang(r, d, pressee)).join('')}</div>` : ''}</div>
     ${objectif ? `<p class="gs-objectif"${objectif.detail ? ` data-bulle="${esc(objectif.detail)}"` : ''}>${esc(objectif.texte)}</p>` : ''}
-    ${titre ? `<div class="gs-journal" data-piece="journal"><button type="button" class="gs-icone" ${designe('entite', titre.id)} aria-label="${esc(titre.nom)}" aria-pressed="${ouvert}" data-bulle="${esc(titre.nom)}">${peinte(ICONES.journal, d)}</button>${ouvert ? '' : lignes.map((l) => `<p>${texteSurvole(l)}</p>`).join('')}</div>` : ''}
+    ${titre ? `<div class="gs-journal" data-piece="journal"><button type="button" class="gs-icone" ${designe('entite', titre.id)} aria-label="${esc(titre.nom)}" aria-pressed="${ouvert}" data-bulle="${esc(titre.nom)}">${peinture(ICONES.journal, d)}</button>${ouvert ? '' : lignes.map((l) => `<p>${texteSurvole(l)}</p>`).join('')}</div>` : ''}
     ${fin(z, false, d)}${ouvert ? journalEntier(titre.nom, lignes, d) : ''}</div>`;
 }
 
@@ -122,7 +120,7 @@ export function tourDeScene(z: Zones, d: DessinsDeLHote, { pressee, garniture, r
   const cases = z['combat.rapides'] ?? [], vie = actif && vieDe(actif), cible = z['combat.apercu']?.[0]?.page, visage = actif && visageDe(actif);
   const enMedaillon = (o: Offre, dessin = dessinDe(o, d)) => geste(dessin, o.libelle, attrsDe(o), { tenu: armee(o) || o.id === pressee, dit: o.refus });
   const aCote = [
-    ...(autres.length ? [geste(peinte(ICONES.autres, d), MOTS_DU_COMBAT.gestes, designe('choix', AUTRES), { tenu: pressee === AUTRES || (autres.some(armee) && !cases.some((e) => e.type === 'bouton' && e.presse)) })] : []),
+    ...(autres.length ? [geste(peinture(ICONES.autres, d), MOTS_DU_COMBAT.gestes, designe('choix', AUTRES), { tenu: pressee === AUTRES || (autres.some(armee) && !cases.some((e) => e.type === 'bouton' && e.presse)) })] : []),
     ...aLaPlace('outils').filter((o) => !fermee(o)).map((o) => enMedaillon(o)),
   ].join('');
   const ouverte = offres.find((o): o is Choix => 'valeurs' in o && o.id === pressee);

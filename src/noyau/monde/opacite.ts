@@ -188,8 +188,9 @@ function areteFranchie(occ: Occ, px: number, py: number, x: number, y: number, h
 
 /** Ce que la grille ôte à un œil des hauteurs visées d'une case : `arrete`, aucune qu'un tir atteigne ; `cache`, aucune qu'il
  *  voie, une masse au contact de la case coupant aussi la vue ; `couvertes`, combien sont arrêtées ou coupées par la masse au
- *  contact que rencontre le dernier pas du trajet (`tilesBetween`). LDB 14 l.86 */
-export interface RegardSurLaGrille { arrete: boolean; cache: boolean; couvertes: number }
+ *  contact que rencontre le dernier pas du trajet (`tilesBetween`) ; `horsStructure`, combien le sont par le sol ou une masse,
+ *  mur plein compris, sans compter ni arête ni plancher. LDB 14 l.86 ; AA 76 l.15 */
+export interface RegardSurLaGrille { arrete: boolean; cache: boolean; couvertes: number; horsStructure: number }
 
 /** Ce que la scène, hors fumée, cache de la case `vers` à un œil ou une flamme à la hauteur `oeil` (m) dans la case `de` :
  *  chaque segment vers une hauteur visée s'arrête à un plancher (`plancherFranchi`), au sol plein (`Occ.sols`), à une masse
@@ -201,12 +202,12 @@ export function regardSurLaGrille(
   const z = de.z ?? 0, memeEtage = !parDessus && z === (vers.z ?? 0), murees = edgeBlockerOf(occ);
   if (memeEtage) {
     const murs = murees.get(z);
-    if (murs && wallOnSight(scene, de, vers, z, murs, cat)) return { arrete: true, cache: true, couvertes: visees.length };
+    if (murs && wallOnSight(scene, de, vers, z, murs, cat)) return { arrete: true, cache: true, couvertes: visees.length, horsStructure: 0 };
   }
   const toutes = (1 << visees.length) - 1;
   const pas = chebyshev(de, vers), dernierX = pasDuTrajet(de.x, vers.x, pas - 1, pas), dernierY = pasDuTrajet(de.y, vers.y, pas - 1, pas);
   const hors = memeEtage ? z : undefined, aretesAJuger = murees.size > (memeEtage && murees.has(z) ? 1 : 0);
-  let arretees = 0, auContact = 0, couvertes = 0;
+  let arretees = 0, parLaMasse = 0, auContact = 0, couvertes = 0;
   let px = NaN, py = NaN;
   colonnesDuRayon(occ, de, vers, (x, y, index, tIn, tOut, extremite) => {
     const ax = px, ay = py;
@@ -214,20 +215,22 @@ export function regardSurLaGrille(
     const sommet = !extremite && occ.g[index] ? occ.topH[index] : -Infinity;
     for (let i = 0; i < visees.length; i++) {
       const hauteur = 1 << i;
-      if (arretees & hauteur) continue;
+      if (parLaMasse & hauteur) continue;
       const hIn = oeil + tIn * (visees[i] - oeil), hOut = oeil + tOut * (visees[i] - oeil), bas = Math.min(hIn, hOut) + TOLERANCE_M;
-      if (bas < occ.sols[index] || plancherFranchi(occ.planchers, index, hIn, hOut)
-        || (aretesAJuger && !Number.isNaN(ax) && areteFranchie(occ, ax, ay, x, y, hIn, hors))) arretees |= hauteur;
+      if (!(arretees & hauteur) && (plancherFranchi(occ.planchers, index, hIn, hOut)
+        || (aretesAJuger && !Number.isNaN(ax) && areteFranchie(occ, ax, ay, x, y, hIn, hors)))) arretees |= hauteur;
+      if (bas < occ.sols[index]) parLaMasse |= hauteur;
       else if (bas < sommet) {
-        if (chebyshev({ x, y }, vers) > 1) arretees |= hauteur;
+        if (chebyshev({ x, y }, vers) > 1) parLaMasse |= hauteur;
         else {
           auContact |= hauteur;
           if (x === dernierX && y === dernierY) couvertes |= hauteur;
         }
       }
     }
+    arretees |= parLaMasse;
     return arretees === toutes;
   });
-  couvertes |= arretees;
-  return { arrete: arretees === toutes, cache: (arretees | auContact) === toutes, couvertes: visees.reduce((n, _, i) => n + (couvertes >> i & 1), 0) };
+  const compter = (hauteurs: number) => visees.reduce((n, _, i) => n + (hauteurs >> i & 1), 0);
+  return { arrete: arretees === toutes, cache: (arretees | auContact) === toutes, couvertes: compter(couvertes | arretees), horsStructure: compter(couvertes | parLaMasse) };
 }

@@ -34,8 +34,9 @@ import {
 import { evalCondition, spellOps, flowPorteUneOp } from '../../engine/flowCore';
 import { combatConditionCtx } from './flowEval';
 import { faitsDuLieu } from '../faitsDuLieu';
+import { prieresTenues } from '../effets/soins';
 import { opsDeLUsage } from '../verdictDeConsommation';
-import { effetsDeLaLecture, parcheminsDe } from '../../engine/lecture';
+import { effetsDeLaLecture, parcheminsSus } from '../../engine/lecture';
 import { sortsDisponibles } from '../../engine/sortsDuPnj';
 import { cibleDuTest } from '../../engine/tests';
 import type { JetDeTest } from '../../engine/tests';
@@ -333,7 +334,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   const perceived = (altitude?: number) => perceivedTiles(get(), enemy, altitude);
   // Aucune source ne vient du sort : la cible du Test n'apporte rien à la modulation de son porteur.
   const modulationMagique = (jet: { teste: TestDesigne } & Partial<Pick<JetDeTest, 'contexte' | 'domaine'>>, sources: readonly LigneDeSource[] = []) => modulationDuJet(get(), { porteur: enemy.id, ...jet, composeSonDR: true }, { ...cibleDuTest(0), sources });
-  // Sorts connus, puis ceux qu'il lit sur ses objets (`parcheminsDe`), résolus + enrichis (portée en cases, forme, fiabilité d'incantation, Focalisation, Unicité).
+  // Sorts connus, puis ceux qu'il lit sur ses objets (`parcheminsSus`), résolus + enrichis (portée en cases, forme, fiabilité d'incantation, Focalisation, Unicité).
   const lieu = magieDuLieu(get(), enemy);
   const vusPourUnSort = new Map<string, boolean>();
   const voitPourSonSort = (c: Combatant): boolean => {
@@ -350,7 +351,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   const spells: CastableSpell[] = [];
   const lances: { id: string; supportUid?: string; prixDeLaLecture?: number; pose?: PoseDeZone['centre'] }[] = [
     ...sortsDisponibles(enemy, get().catalogue).map((id) => ({ id })),
-    ...parcheminsDe(enemy, resolveTrapping).map(({ item, sort }) => {
+    ...parcheminsSus(enemy, resolveTrapping).map(({ item, sort }) => {
       const effets = effetsDeLaLecture(item, resolveTrapping, get().catalogue);
       return { id: sort, supportUid: item.uid, prixDeLaLecture: harmOfOps(enemy, enemy, (effets && opsDeLUsage(get(), enemy, effets, 'toutes')) ?? [], get().catalogue, faitsDuLieu(get)) };
     }),
@@ -424,7 +425,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   return {
     lieu: faitsDuLieu(get), echelleDeMarche: echelleDeMarche(battle, enemy, echelleDe(scene), get().catalogue), enemy, heroes, resolveTrapping, catalogue: get().catalogue, but: butDeLIA(get(), battle, scene, enemy, get().catalogue), ...(doitFuir(battle, enemy, get().catalogue) ? { doitFuir: true as const } : {}), ...(paire ? { paireDesDeuxArmes: paire } : {}), ...(pulsion.length ? { ciblesDePulsion: pulsion } : {}), scene, env: moveEnv(scene, battle, geom, get().catalogue), movement, spells,
     ...(mouvementDeVol(geom) == null ? { sauts: sautsDeLaScene(scene, mouvementDeSaut(geom, get().catalogue), footprintN(geom, get().catalogue), get().catalogue), sautOuvert: (arrivee: Pt) => !prudent && !('refus' in sautVersLaCase(get, enemy, arrivee)) } : {}),
-    zones: zonesEnJeu(get()),
+    zones: zonesEnJeu(get()), prieresTenues: prieresTenues(get(), enemy.id),
     portes: portesMagiquesPour(battle.zones ?? [], enemy).map((p) => ({ ...p, arrivee: placeDArrivee(scene, battle, enemy, p.arrivee, get().catalogue) })),
     ...(battle.action === null && battle.reachable.size > 0 ? { zonePosee: battle.reachable } : auContact && movement > 0 ? zoneDuDesengagementAVenir(scene, battle, enemy, get().catalogue) : {}),
     // La case que le geste a refusée à une décision de ce tour, qui n'approche pas de la cible imposée, ou qui

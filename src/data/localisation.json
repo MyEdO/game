@@ -19,8 +19,15 @@
       "page": 107,
       "note": "AA 68 l.29-43",
       "quote": "ATTAQUES CONTRE LES QUADRUPÈDES"
+    },
+    {
+      "book": "bestiaire-non-officiel",
+      "page": 8,
+      "note": "BNO p.8",
+      "quote": "Centaur  Hit  Locations"
     }
   ],
+  "maison": "Aucun livre ne donne la table du bipède sans bras ni celle du corps à bras sans jambes : celle de l’humanoïde, dont les rangées des membres absents vont au Corps.",
   "shapes": {
     "humanoide": [
       {
@@ -113,6 +120,109 @@
         "min": 90,
         "max": 100,
         "localisation": "jambeD"
+      }
+    ],
+    "centaure": [
+      {
+        "min": 1,
+        "max": 10,
+        "localisation": "tete"
+      },
+      {
+        "min": 11,
+        "max": 20,
+        "localisation": "brasG"
+      },
+      {
+        "min": 21,
+        "max": 30,
+        "localisation": "brasD"
+      },
+      {
+        "min": 31,
+        "max": 60,
+        "localisation": "corps"
+      },
+      {
+        "min": 61,
+        "max": 70,
+        "localisation": "jambeG"
+      },
+      {
+        "min": 71,
+        "max": 80,
+        "localisation": "jambeD"
+      },
+      {
+        "min": 81,
+        "max": 90,
+        "localisation": "jambeG"
+      },
+      {
+        "min": 91,
+        "max": 100,
+        "localisation": "jambeD"
+      }
+    ],
+    "tentacules": [
+      {
+        "min": 1,
+        "max": 5,
+        "localisation": "tete"
+      },
+      {
+        "min": 6,
+        "max": 20,
+        "localisation": "corps"
+      },
+      {
+        "min": 21,
+        "max": 100,
+        "localisation": "brasD"
+      }
+    ],
+    "bipede": [
+      {
+        "min": 1,
+        "max": 9,
+        "localisation": "tete"
+      },
+      {
+        "min": 10,
+        "max": 79,
+        "localisation": "corps"
+      },
+      {
+        "min": 80,
+        "max": 89,
+        "localisation": "jambeG"
+      },
+      {
+        "min": 90,
+        "max": 100,
+        "localisation": "jambeD"
+      }
+    ],
+    "apode": [
+      {
+        "min": 1,
+        "max": 9,
+        "localisation": "tete"
+      },
+      {
+        "min": 10,
+        "max": 24,
+        "localisation": "brasG"
+      },
+      {
+        "min": 25,
+        "max": 44,
+        "localisation": "brasD"
+      },
+      {
+        "min": 45,
+        "max": 100,
+        "localisation": "corps"
       }
     ]
   },

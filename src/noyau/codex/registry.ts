@@ -31,6 +31,7 @@ import { valeurOuTiret } from '../../lib/valeurOuTiret';
 import { SIZE_LABEL, effectiveSize } from '../../engine/size';
 import { skillBaseValue } from '../../engine/skills';
 import { damageString } from '../../engine/items/arme';
+import { modeleSu } from '../../engine/items/connaissance';
 import { groupeDeSiege } from '../../data/schemas/catalogue/objets';
 import { armourPhysiqueAt } from '../../engine/armourBypass';
 
@@ -254,11 +255,11 @@ export function combatantSections(c: Combatant, nomDIndividu: NomDIndividu | und
   const skillRows: CodexRow[] = (c.skills ?? []).map((s) =>
     idRefRow('skills', s.id, s.spec, `${skillInstanceLabel(s, cat)} ${skillBaseValue(c, { skill: s }, cat)}`, cat),
   );
-  // Arme liée par son identité de catalogue (`trappingId`, sinon `builtinId`, `engine/types.ts`
+  // Arme liée par son identité de catalogue (`modeleSu`, sinon `builtinId`, `engine/types.ts`
   // `Weapon`) ; sans elle, pastille nue. Dégâts en badge (`damageString`).
   const weaponRows: CodexRow[] = (c.weapons ?? []).map((w) => {
     const badge = damageString(w.damage);
-    const id = w.trappingId ?? w.builtinId;
+    const id = modeleSu(w) ?? w.builtinId;
     const category = groupeDeSiege(w.subType, cat) ? 'siegeEngines' : 'trappings';
     return id ? { ...idRefRow(category, id, undefined, w.label, cat), badge } : { t: 'chip', label: w.label, badge };
   });

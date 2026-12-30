@@ -37,6 +37,10 @@ import type { GameOp } from './typesDesOps';
 /** Régime d'une liste d'ops, posé par sa fabrique (`passifsDe`, `executeesDe`) et lu par IDENTITÉ : une
  *  liste construite à la main n'en a aucun. */
 export type RegimeDeListe = 'passive' | 'executee';
+
+/** Le Groupe qu'un effet durable désigne, nommé, ou l'argument du porteur (`ARG_TEMPLATE`). ADE II 08 l.168 */
+export const groupeDeLEffetSchema = ref(ouReserve(idDe('groupe', undefined, { nue: true }), ARG_TEMPLATE));
+export const META_DU_GROUPE_DE_L_EFFET = { label: 'Groupe que l’effet désigne', texte: { regime: 'technique' } } as const;
 export const REGIMES_DES_LISTES = new WeakMap<object, RegimeDeListe>();
 
 /** Le régime d'une liste d'ops, `undefined` hors de `passifsDe` et `executeesDe`. */

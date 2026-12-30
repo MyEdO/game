@@ -1,6 +1,6 @@
 /** Ce que partagent les workers d'un lancement de la suite, dans le dossier du lancement (`VARIABLE_PARTAGE`,
  *  `scripts/test/partition.mjs`), effacé avec lui : le code et la bibliothèque y sont les mêmes d'un worker à l'autre. MyEdO/game#5041 */
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { JugementsPartages } from './jugementsPartages';
@@ -18,7 +18,7 @@ export function partageDuDossier(dossier: string): PartageSurDisque {
     lire: (cle) => (existsSync(fichier(cle)) ? readFileSync(fichier(cle), 'utf8') : undefined),
     poser(cle, texte) {
       mkdirSync(dossier, { recursive: true });
-      const brouillon = `${fichier(cle)}.${process.pid}`;
+      const brouillon = `${fichier(cle)}.${randomUUID()}`;
       writeFileSync(brouillon, texte);
       renameSync(brouillon, fichier(cle));
     },

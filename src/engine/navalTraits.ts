@@ -238,18 +238,6 @@ export function navalNavTestModLines(traits: NavalTraitRef[] | undefined, cat: C
   });
 }
 
-/** Somme des `navalNavTestModLines`. PUR. */
-export function navalNavTestMod(traits: NavalTraitRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return navalNavTestModLines(traits, cat).reduce((n, m) => n + m.value, 0);
-}
-
-/** Le même modificateur CONVERTI en DR de Test d'équipage de manœuvre (MDG 73) : le Test de Navigation pour
- *  diriger est remplacé par le Test d'équipage dont le total est en DR ; LDB (jets) 10 points = 1 DR → ÷10.
- *  Consommé UNE FOIS par `shipManeuverParams` (manœuvre tactique). PUR. */
-export function navalNavTestDR(traits: NavalTraitRef[] | undefined, cat: Catalogue = catalogueDuProcessus()): number {
-  return Math.trunc(navalNavTestMod(traits, cat) / 10);
-}
-
 /** COUVERT de pont conféré par les Traits/Améliorations d'une coque : la Pénalité de Couvert de la Structure que
  *  chacun installe (`structure`, barème `couvertDepuisDifficulte`), la plus protectrice ; `none` sans elle. `bord` : celles qui
  *  n'abritent que ce bord d'un véhicule (`bordCouvert`), au lieu de tout le pont. EW 20 l.54, l.58 ;

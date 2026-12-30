@@ -26,6 +26,7 @@ import { couleurTiree } from '../../data/schemas/catalogue/creation';
 import type { Couleurs } from '../../data/schemas/grammaire/valeurs/objets';
 import { planDeLEspece } from '../../data/schemas/catalogue/planDeBestiaire';
 import { maniementDeLaForme } from '../animation';
+import type { Maniement } from '../../data/schemas/grammaire/valeurs/enums';
 import { armesDuCombattant, emblemeDe } from '../equipementDessine';
 import { definitionDeVehicule } from './cleDElement';
 import {
@@ -207,15 +208,20 @@ function formesDeTeteDuCombattant(c: Combatant, cat: Catalogue): Pick<PorteeDeCo
   return Object.keys(formes).length ? { formesDeTete: formes } : {};
 }
 
+/** Les maniements dont la forme occupe les deux mains. */
+const A_DEUX_MAINS: ReadonlySet<Maniement | undefined> = new Set<Maniement>(['lourde2m', 'hampe', 'arc', 'arbalete']);
+
 /** L'arme `w` sous la forme que son métier lui donne (`arme` de la tenue `tenue`), tenue à deux mains si cette forme est lourde
  *  (`maniementDeLaForme`) : une arme dont personne n'a choisi la forme, ou que sa seule classe a choisie (`classes`), si c'est une arme
- *  simple, une arme de statbloc à la forme commune, ou une arme de même racine ; elle-même sinon. */
-function armeDuMetier(w: Weapon, tenue: LigneDeGardeRobe<'tenue'> | undefined, cat: Catalogue): Weapon {
+ *  simple, une arme de statbloc à la forme commune, ou une arme de même racine ; elle-même sinon, ou si la forme se tient à deux
+ *  mains (`A_DEUX_MAINS`) et qu'un bouclier tient l'autre (`auBouclier`). */
+function armeDuMetier(w: Weapon, tenue: LigneDeGardeRobe<'tenue'> | undefined, auBouclier: boolean, cat: Catalogue): Weapon {
   const libre = w.apparence === undefined || entreeDe('apparences', w.apparence, cat)?.classes !== undefined;
   const forme = libre ? entreeDe('apparences', tenue?.arme?.id, cat) : undefined, racine = forme?.shape?.id ?? forme?.id;
-  const simple = w.shape?.id === entreeDe('trappings', 'arme-simple', cat)?.shape?.id && (w.trappingId === undefined || w.trappingId === 'arme-simple');
+  const simple = w.shape?.id === entreeDe('trappings', 'arme-simple', cat)?.shape?.id && (w.trappingId === undefined || entreeDe('trappings', w.trappingId, cat)?.formChoices !== undefined);
   if (!forme || !racine || !(simple || w.shape?.id === racine)) return w;
-  return { ...w, shape: { id: racine }, apparence: forme.id, ...(maniementDeLaForme(racine, cat) === 'lourde2m' ? { hands: 2 } : {}) };
+  const maniement = maniementDeLaForme(racine, cat);
+  return auBouclier && A_DEUX_MAINS.has(maniement) ? w : { ...w, shape: { id: racine }, apparence: forme.id, ...(maniement === 'lourde2m' ? { hands: 2 } : {}) };
 }
 
 /** Ce que porte `c`, ses armes au poing (`auPoing`) ou toutes rangées, `null` si son espèce n'a aucune race de rendu (#2993) : sa tête, ses armes tenues puis rangées,
@@ -231,8 +237,8 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   const dAuteur = apparenceDAuteur(c, cat), carriere = c.career ?? dAuteur.tenue;
   const tenue = ligneDeGardeRobe('tenue', c.appearance?.tenue ?? dAuteur.habit?.id ?? tenuesDeLaFaction[carriere ?? '']?.id, cat)
     ?? tenueDeLaCarriere(carriere, priestCult(c, cat), cat);
-  const duMetier = new Set<Weapon>();
-  const lues = armesDuCombattant({ ...c, weapons: c.weapons?.map((w) => { const arme = armeDuMetier(w, tenue, cat); if (arme !== w) duMetier.add(arme); return arme; }) }, cat);
+  const duMetier = new Set<Weapon>(), auBouclier = c.weapons?.some(isShieldItem) ?? false;
+  const lues = armesDuCombattant({ ...c, weapons: c.weapons?.map((w) => { const arme = armeDuMetier(w, tenue, auBouclier, cat); if (arme !== w) duMetier.add(arme); return arme; }) }, cat);
   const variantes = tenue?.variantesPieces, piecesDeTenue = tenue ? porteesDeLaTenue(tenue.id, variantes, cat) : [];
   /** Ce que l'habit de son auteur lui met en main gauche l'emporte sur la seconde arme de son jeu d'armes. */
   const cedee = (t: (typeof lues.tenues)[number]) => dAuteur.habit?.id === tenue?.id && t.hand === 'secondaire' && !isShieldItem(t.arme) && piecesDeTenue.some(({ point }) => point === 'main_libre');
@@ -243,7 +249,7 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   /** Les formes des armes tenues que son métier a choisies, et celles qu'il tient des deux mains : la même arme ne se range pas en plus sur lui. */
   const formesTenues: ReadonlySet<string | undefined> = new Set(tenues.flatMap(({ arme, mains }) => (mains === 2 || duMetier.has(arme) ? [arme.shape?.id] : [])));
   /** Une arme rangée que son métier changerait en celle qu'il tient garde sa forme. */
-  const rangee = (w: Weapon): Weapon => { const arme = armeDuMetier(w, tenue, cat); return formesTenues.has(arme.shape?.id) ? w : arme; };
+  const rangee = (w: Weapon): Weapon => { const arme = armeDuMetier(w, tenue, auBouclier, cat); return formesTenues.has(arme.shape?.id) ? w : arme; };
   const objets: ObjetPorte[] = [
     ...tenues.filter(({ arme }) => estUneVraieArme(arme)).map(({ arme, hand, mains }) => ({ nom: arme.trappingId ?? arme.label, trappingId: arme.trappingId, candidats: apparencesCandidates(arme, cat), prise: hand, mains, ...saTeinte(arme, cat) })),
     ...rangees.filter((w) => estUneVraieArme(w) && !formesTenues.has(w.shape?.id)).map(rangee).map((w) => ({ nom: w.trappingId ?? w.label, trappingId: w.trappingId, candidats: apparencesCandidates(w, cat), mains: weaponHands(w, undefined, cat), ...rangementDerive(w, cat), ...saTeinte(w, cat) })),

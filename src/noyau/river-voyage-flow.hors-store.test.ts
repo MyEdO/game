@@ -1435,6 +1435,15 @@ describe('Navigation du jour — Difficulté déclarée, malus NOMMÉS (#1112)',
     expect((nav.mods ?? []).filter((m) => m.ref?.id === 'gouvernail-brise').map((m) => m.value)).toEqual([-30]);
     expect(inexplique(nav)).toBe(0);
   });
+
+  it.each([['bouteur', 20], ['greement-de-course', -10]] as const)('%s : %i nommé dans la cible de la Navigation du jour (MSRC 39 l.65, l.135)', (id, value) => {
+    launch(false, 45);
+    const plan = planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')!;
+    set({ travelPlan: { ...plan, vehicle: { ...plan.vehicle!, upgrades: [{ id }] }, river: { ...plan.river!, windForce: 'leger', windDir: 'arriere' } } });
+    const nav = garanti(buildRiverDayCascade(get, set, get().worldMap!.routes[0]).steps.find((s) => s.kind === 'fleuveNavigation'), 'navigation', 'étape');
+    expect((nav.mods ?? []).filter((m) => m.ref?.id === id).map((m) => m.value)).toEqual([value]);
+    expect(inexplique(nav)).toBe(0);
+  });
 });
 
 /**

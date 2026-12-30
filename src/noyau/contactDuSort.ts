@@ -1,7 +1,7 @@
 /** Ce qu'une incantation réussie tranche encore sur ses cibles avant de s'appliquer : le Test de contact, puis le choix de
  *  la Localisation ou de l'objet visé. LDB 46 l.108 ; VDM 10 l.99-103 ; CRB 070 l.35-37 ; CRB 071 l.65, l.444 ; #2669 */
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import {
@@ -22,7 +22,7 @@ import { reachTiles } from '../engine/engagement';
 import { objetViseDOffice } from '../engine/items/usure';
 import { unarmedWeapon } from '../engine/items/mainsNues';
 import { issueDeLaCible, issueDeMarge } from '../engine/issueDeTest';
-import { hitLocationByShape } from '../engine/localisationDuCoup';
+import { localisationsDeLaForme } from '../engine/localisationDuCoup';
 import { LOCALISATIONS_DE_COUP } from '../engine/localisations';
 import { castAfterCrit, castInfo, castTestOf, sousLaResistance, evaluateMissile, type CastResult } from '../engine/magic';
 import { nomDe } from '../engine/nom';
@@ -37,7 +37,7 @@ import { evalCondition } from '../engine/flowCore';
 import { peutLancerLeTest } from '../engine/structures';
 import { getTestPolicy } from '../engine/testPolicy';
 import { cibleDe, estJete, verdictNaturel } from '../engine/tests';
-import { locationLabel, verser, type Combatant, type Difficulty, type HitLocation, type ModificateursDuTest, type Weapon } from '../engine/types';
+import { locationLabel, verser, type Combatant, type Difficulty, type ModificateursDuTest, type Weapon } from '../engine/types';
 import { echelleDe } from '../geometry/grid';
 import { garanti } from '../lib/garanti';
 import { t as tr } from '../i18n';
@@ -169,14 +169,10 @@ function oppositionDue(get: Get, pc: LancerRetenu, lanceur: Combatant, cibles: r
   });
 }
 
-/** Les Localisations que porte la forme de `c`. LDB 76 l.17-29 */
-const localisationsDe = (c: Combatant, cat: Catalogue): HitLocation[] =>
-  [...new Set(Array.from({ length: 100 }, (_, i) => hitLocationByShape(i + 1, c.bodyShape, cat)))];
-
 /** L'étape où `caster` choisit la Localisation que frappe son sort, la moins protégée d'abord. CRB 071 l.65 */
 function etapeDeLocalisation(get: Get, pc: LancerRetenu, caster: Combatant, cible: Combatant, spell: SortEffectif): BuiltCascadeStep | undefined {
   const cat = get().catalogue;
-  const lieux = localisationsDe(cible, cat).map((loc) => {
+  const lieux = localisationsDeLaForme(cible, cat).map((loc) => {
     const pa = effectiveArmourAt(cible, loc, cat);
     return { loc, pa: Math.max(0, pa - bypassedAP(cible, loc, spell.bypass, pa, cat)) };
   }).sort((a, b) => a.pa - b.pa);

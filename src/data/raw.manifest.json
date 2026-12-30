@@ -149,12 +149,6 @@
     "bloque": "Sièges/chargement (EDOC 047 l.38) : la part infligée à un élément du chargement n'est pas jouée, seul un occupant l'encaisse."
   },
   {
-    "id": "4e/psychologie#vice-cible-talent-et-trait",
-    "type": "raw.manifest",
-    "label": "Vice (Cible) (talent et trait)",
-    "ticket": "#3257"
-  },
-  {
     "id": "4e/lustrie#colonie-fortifications-ports-monuments-venues-capitols",
     "type": "raw.manifest",
     "label": "Colonie : Fortifications, Ports, Monuments, Venues, Capitols",

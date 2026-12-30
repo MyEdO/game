@@ -33,7 +33,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { valeurSansActeur } from './formule';
-import { drDuTypeDeTest, ficheDeLaCoque, ficheEquipee, hullNavalTraits, navalTraitsDe, shipHasNavalTrait } from './navalTraits';
+import { drDuTypeDeTest, ficheDeLaCoque, ficheEquipee, hullNavalTraits, navalNavTestModLines, navalTraitsDe, shipHasNavalTrait } from './navalTraits';
 import type { Applique, ObjetTenu } from './faits';
 import type { Combatant, ConditionInstance, LigneDeDR, ModLine, NavalTraitRef, ShipPoste } from './types';
 import {
@@ -256,6 +256,11 @@ export const encPerduParRound = (cles: readonly string[] | undefined, cat: Catal
 export const malusDeBarreDesEtats = (navire: PorteurDEtats | undefined, cat: Catalogue): ModLine[] =>
   etatsAuCatalogue(navire, cat).flatMap(({ id, passive }) => (passive ?? []).flatMap((op): ModLine[] => (op.op === 'testMod' && op.unite !== 'dr'
     ? [{ label: refLabel('etats', { id }, undefined, cat), value: valeurSansActeur(op.amount, cat), famille: 'circonstance', ref: { category: 'etats', id } }] : [])));
+
+/** Les lignes de cible du Test de Navigation qui dirige `navire` : ses Améliorations, et ses États. MSRC 39 l.65, l.135 ;
+ *  MSRC 29 l.43. PUR. */
+export const lignesDeLaBarre = (navire: Parameters<typeof hullNavalTraits>[0] & PorteurDEtats, cat: Catalogue): ModLine[] =>
+  [...navalNavTestModLines(hullNavalTraits(navire, cat), cat), ...malusDeBarreDesEtats(navire, cat)];
 
 /** Le navire obéit-il encore à sa barre ? MDG 70 l.74. PUR. */
 export const obeitALaBarre = (navire: PorteurDEtats | undefined, cat: Catalogue): boolean => !etatsAuCatalogue(navire, cat).some((e) => e.sansVirage);

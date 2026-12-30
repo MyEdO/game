@@ -46,11 +46,14 @@ import {
   endEncounterPsych,
   sansPeurFace,
   targetedTriggers,
+  isAfflictionActive,
+  vise,
 } from '../engine/psychology';
 import { isOutOfAction } from '../engine/conditions';
 import { nomDe } from '../engine/nom';
 import { entreeDeGeste } from '../engine/journal';
 import { garanti } from '../lib/garanti';
+import { idDEtiquetteDObjet } from '../lib/entityId';
 import { accueilDuGroupe } from './accueil';
 import { campDe } from './camps';
 import { compagnieParId } from './compagnies';
@@ -170,29 +173,49 @@ export function openEncounterPsych(get: Get, set: Set): void {
   // Ordre imposé : après la borne, sinon le refresh ne verrait que ce qu'elle vient d'effacer.
   const refreshed = get().party.map((h) => ({ ...h }));
   if (refreshAllDefendedPsych([...refreshed, ...npcs], cat)) set({ party: refreshed });
-  const dues: PsychDue[] = [];
-  for (const hero of get().party) {
-    if (hero.dead) continue;
-    const sources = [...sourcesDeRencontre, ...objetsDesHeros.flatMap((h) => h.porteur === hero.id ? [] : h.sources)];
-    const trig = encounterPsych(hero, sources, cat);
-    if (!trig) continue;
-    const src = sources.find((n) => idDeSource(n) === trig.sourceId);
-    if (!src) throw new Error(`[psychologie] la source « ${trig.sourceId} » du Test de ${hero.label} n'est pas une source présente`);
-    const cl = estCibleType(trig.kind, cat) ? cibleLabel(trig.kind, cat) : null;
-    dues.push({
-      porteur: hero, sansPeur: sansPeurFace(hero, trig.kind, src, cat), groupes: trig.cible ? groupesDesVises(trig.cible, sources, hero, cat) : groupesDeSource(src, cat),
-      decl: { kind: trig.kind, sourceId: trig.sourceId, sourceName: libelleDeSource(src), indice: trig.indice, cible: trig.cible },
-      icon: cl?.icon ?? (trig.kind === PSY.terreur ? 'creature/hurlement' : 'drapeau/peur'),
-      label: cl
-        ? libelleDePsy(trig.kind, trig.cible, nomDIndividu(s), cat)
-        : stepDetail(stepPsych(trig.kind, trig.indice), libelleDeSource(src) || dataLabel(undefined, '?')),
-    });
-  }
+  const dues = get().party.flatMap((hero) => calmeDu(s, hero, [...sourcesDeRencontre, ...objetsDesHeros.flatMap((h) => h.porteur === hero.id ? [] : h.sources)]));
   dues.push(...calmesDesGensDuLieu(get, set, s.scene.id, rencontres));
-  const steps = psychBands(get, cat)(aJouer(get, set, dues));
-  if (!steps.length) return;
+  if (ouvrirLesCalmes(get, set, dues)) libererLesPnjsHeberges(get, set);
+}
+
+/** Le Test de Calme que `hero` doit face aux `sources` hors combat (`encounterPsych`), aucun ou un. */
+function calmeDu(s: ReturnType<Get>, hero: Combatant, sources: readonly SourceEnVue[]): PsychDue[] {
+  const cat = s.catalogue;
+  const trig = hero.dead ? null : encounterPsych(hero, sources, cat);
+  if (!trig) return [];
+  const src = garanti(sources.find((n) => idDeSource(n) === trig.sourceId), trig.sourceId, 'source présente');
+  const cl = estCibleType(trig.kind, cat) ? cibleLabel(trig.kind, cat) : null;
+  return [{
+    porteur: hero, sansPeur: sansPeurFace(hero, trig.kind, src, cat), groupes: trig.cible ? groupesDesVises(trig.cible, sources, hero, cat) : groupesDeSource(src, cat),
+    decl: { kind: trig.kind, sourceId: trig.sourceId, sourceName: libelleDeSource(src), indice: trig.indice, cible: trig.cible },
+    icon: cl?.icon ?? (trig.kind === PSY.terreur ? 'creature/hurlement' : 'drapeau/peur'),
+    label: cl
+      ? libelleDePsy(trig.kind, trig.cible, nomDIndividu(s), cat)
+      : stepDetail(stepPsych(trig.kind, trig.indice), libelleDeSource(src) || dataLabel(undefined, '?')),
+  }];
+}
+
+/** Ouvre la séquence des Tests de Calme `dues` qui restent à jouer (`aJouer`) ; `false` sans aucun. */
+function ouvrirLesCalmes(get: Get, set: Set, dues: readonly PsychDue[]): boolean {
+  const steps = psychBands(get, get().catalogue)(aJouer(get, set, dues));
+  if (!steps.length) return false;
   openSequence(get, set, { title: t('fenetre.sangFroid'), icon: 'drapeau/peur', purpose: 'test', steps });
-  libererLesPnjsHeberges(get, set);
+  return true;
+}
+
+/** Le héros `heroId` affronte, hors combat, les Groupes de l'objet `objet` dont il vient d'user : la Cible de son Vice. Chaque
+ *  usage est une confrontation neuve, que ne clôt pas un Test déjà joué dans la scène.
+ *  ADE II 08 l.168 */
+export function affronterLObjetUtilise(get: Get, set: Set, heroId: string, objet: string): void {
+  const s = get();
+  const hero = s.party.find((h) => h.id === heroId);
+  const fiche = objetDuNarratif(s.campaignNarratif, s.catalogue)(objet);
+  if (s.battle || !hero || !fiche?.groupes?.length) return;
+  const source: SourceEnVue = { genre: 'etiquette', id: idDEtiquetteDObjet(heroId, objet), label: fiche.label, groups: fiche.groupes };
+  const psychState = hero.psychState?.filter((p) => !p.cible || isAfflictionActive(p, s.catalogue) || !vise(p.cible, source, 'percu', hero, s.catalogue));
+  const confronte = { ...hero, psychState };
+  set({ party: s.party.map((h) => h === hero ? confronte : h) });
+  ouvrirLesCalmes(get, set, calmeDu(get(), confronte, [source]));
 }
 
 /** Les Tests de Calme que doivent les personnages `npcs` de la scène `sceneId` pour leurs Traits d'accueil
@@ -323,4 +346,5 @@ export const TABLES = {
       return {};
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
+  clotures: { affronterLObjetUtilise: (get, set, { heroId, objet }) => affronterLObjetUtilise(get, set, heroId, objet) },
 } satisfies FragmentDeTables;

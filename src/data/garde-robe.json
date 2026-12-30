@@ -5135,7 +5135,8 @@
     "dessins": {
       "dos": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M8.39,-69.37L13.29,-76.92\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M8.39,-69.37L13.29,-76.92\" fill=\"none\" stroke=\"#d8c39a\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M11.33,-73.9L11.07,-75.93L13.16,-79.15L13.55,-77.32L15.37,-77.71L13.28,-74.49Z\" fill=\"#e9dfc8\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M11.65,-74.41L13.61,-77.43\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M11.51,-68.57L16.93,-75.75\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M11.51,-68.57L16.93,-75.75\" fill=\"none\" stroke=\"#d8c39a\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M14.76,-72.88L14.65,-74.92L16.96,-77.99L17.22,-76.14L19.07,-76.4L16.75,-73.33Z\" fill=\"#e9dfc8\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M15.12,-73.36L17.29,-76.23\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M14.65,-66.58L20.56,-73.37\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M14.65,-66.58L20.56,-73.37\" fill=\"none\" stroke=\"#d8c39a\" stroke-width=\"0.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18.19,-70.65L18.22,-72.7L20.74,-75.59L20.87,-73.73L22.73,-73.86L20.21,-70.96Z\" fill=\"#e9dfc8\" stroke=\"#1f1712\" stroke-width=\"0.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18.59,-71.11L20.95,-73.82\" fill=\"none\" stroke=\"#1f1712\" stroke-width=\"0.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M9,-70.6L17.4,-66L-9,-30L-15.6,-35Z\" fill=\"var(--cuir, #857c52)\" stroke=\"#1f1712\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/><path d=\"M9,-70.6L11.6,-69.2L-13.4,-33.2L-15.6,-35Z\" fill=\"var(--cuir-ombre, #4a3320)\"/><path d=\"M6.4,-67L14.6,-62.4M-7.6,-46L.6,-41\" fill=\"none\" stroke=\"#c9a14a\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
       "torse": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-50 -130 100 150\"><path d=\"M7.4,-55.4L9.6,-54L-9,-36L-10.6,-38Z\" fill=\"var(--cuir, #6b4a2e)\" stroke=\"#1f1712\" stroke-width=\"0.6\" stroke-linejoin=\"round\"/></svg>"
-    }
+    },
+    "carquois": true
   },
   {
     "id": "etuis-a-cartes",
@@ -20529,7 +20530,7 @@
     "source": {
       "book": "middenheim",
       "page": 39,
-      "note": "d’après l’illustration de sa page : maître du savoir au large béret mou, demi-nez, longue barbe sombre annelée"
+      "note": "d’après l’illustration p.39 : maître du savoir au large béret mou, demi-nez, longue barbe sombre annelée"
     },
     "kind": "tenue",
     "couleurs": {

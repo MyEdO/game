@@ -25,7 +25,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { armuresSansLeurDoublure, seMetEnUsage } from '../engine/items/port';
 import { canStow } from '../engine/items/rangement';
 import { itemLabel } from '../engine/items/don';
-import { resteAApprendre, telQueSu } from '../engine/items/connaissance';
+import { modeleSu, resteAApprendre, telQueSu } from '../engine/items/connaissance';
 import { refusDOter, refusDuMecanisme, visiereEstOuverte } from '../engine/items/mecanisme';
 import { estLieAUnDomaine } from '../engine/items/gabarit';
 import { qualiteACapacite } from '../engine/qualities/dispatch';
@@ -109,7 +109,7 @@ export interface GestesDeLObjet {
    *  (`usagesAuChoix`) ; un objet qui s'ouvre sur un Test de soin (`testDeSoinDe`) : ouvrir l'infirmerie ; un prisme de pouvoir : chacun de
    *  ses usages (`refusDeRefracter`). MSRC 09 l.7-23 ; LDB 67 l.13 ; VDM 21 l.150 */
   utiliser: (GesteFermable & { depece: boolean }) | GesteAChoix<UsageVise | UsageDuPrisme['voie']> | null;
-  /** Un parchemin d'un héros (`parcheminDe`) : chaque membre du groupe sur qui son Sort se lance. ADE II 21 l.418 */
+  /** Un parchemin d'un héros, que le groupe connaît (`parcheminDe`, `modeleSu`) : chaque membre du groupe sur qui son Sort se lance. ADE II 21 l.418 */
   lire: GesteAChoix<Combatant> | null;
   /** Un support vierge d'un héros (`ecritureSur`) : chaque Sort qu'il peut y lier (`sortsLiables`) ; un écrit à achever :
    *  le Sort qu'il y lance pour l'inscrire. VDM 74 l.19-27 */
@@ -191,7 +191,7 @@ export function gestesDeLObjet(
     ? { collection: 'domains' as const, ids: domainesPratiques(hero, cat).filter((d) => d !== it.spec) }
     : { collection: 'spells' as const, ids: hero.spells ?? [] };
   const aLier = liens?.ids.filter((id) => !refusDeDesignation(hero!, uid, id, cat)) ?? [];
-  const parchemin = hero && parcheminDe(it, resoudre);
+  const parchemin = hero && modeleSu(it) !== undefined && parcheminDe(it, resoudre);
   const lectures = parchemin ? s.party.map((cible) => ({ cible, ...gesteDIncantation(s, hero.id, parchemin.sort, cible.id, uid)! })) : [];
   const prisme = hero ? entreeDe('trappings', it.trappingId, cat)?.refraction : undefined;
   const vierge = hero && ecritureSur(it, cat);

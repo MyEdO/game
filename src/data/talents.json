@@ -15557,49 +15557,14 @@
         }
       ]
     },
-    "specs": [
-      {
-        "id": "alcool",
-        "label": "Alcool",
-        "source": {
-          "book": "archives-de-l-empire-2",
-          "page": 20,
-          "note": "ADE II 08 l.164"
-        }
-      },
-      {
-        "id": "nourriture",
-        "label": "Nourriture",
-        "source": {
-          "book": "archives-de-l-empire-2",
-          "page": 20,
-          "note": "ADE II 08 l.164"
-        }
-      },
-      {
-        "id": "stupefiants",
-        "label": "Stupéfiants",
-        "source": {
-          "book": "archives-de-l-empire-2",
-          "page": 20,
-          "note": "ADE II 08 l.164"
-        }
-      },
-      {
-        "id": "plaisir",
-        "label": "Plaisir",
-        "source": {
-          "book": "archives-de-l-empire-2",
-          "page": 20,
-          "note": "ADE II 08 l.164"
-        }
-      }
-    ],
+    "specsSource": "vices",
+    "confereTrait": {
+      "id": "vice"
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 20
-    },
-    "specsOpen": true
+    }
   },
   {
     "id": "sang-neuf",

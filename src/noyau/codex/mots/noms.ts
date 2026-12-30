@@ -5,7 +5,7 @@ import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import type { PlayerText } from '../../../i18n/playerText';
 import { libelleDeLaCible, refLabel } from '../../../data/schemas/catalogue/libelles';
 import { t } from '../../../i18n';
-import type { ActorRef } from '../../../engine/flowCore';
+import { designeLArgument, type ActorRef } from '../../../engine/flowCore';
 import type { GameOp } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { FormuleSansTirage } from '../../../engine/ops/formules';
 import { traitLisible } from '../../../engine/traits/dispatch';
@@ -109,9 +109,12 @@ export const marqueNommee = (sortes: readonly string[], id: string, cat: Catalog
 export const sourceNommee = (id: string, cat: Catalogue): string =>
   garanti(sourcesDuCatalogue(cat).find((src) => src.id === id), id, 'Source d’Entreprise').label;
 
-/** Le nom de l'effet durable `effet`, avec le Sort ou la Localisation qu'il désigne. HEPG 47 l.59 ; CRB 072 l.114-120 */
-export const effetDesigne = (effet: Extract<GameOp, { op: 'effetDurable' }>['effet'], surLeSort: { id: string } | undefined, cat: Catalogue, localisation?: Extract<GameOp, { op: 'effetDurable' }>['localisation']): string => {
+/** Le nom de l'effet durable `effet`, avec le Sort, la Localisation ou le Groupe qu'il désigne. HEPG 47 l.59 ; CRB 072 l.114-120 ; ADE II 08 l.168 */
+export const effetDesigne = (
+  { effet, surLeSort, localisation, groupe }: Pick<Extract<GameOp, { op: 'effetDurable' }>, 'effet' | 'surLeSort' | 'localisation' | 'groupe'>, cat: Catalogue,
+): string => {
   const nom = libelleDeValeur(effetDurableSchema, effet);
+  if (groupe) return designeLArgument(groupe) ? t('codex.effetDeLInstance', { effet: nom }) : t('codex.effetDuGroupe', { effet: nom, groupe: refLabel('groups', groupe, undefined, cat) });
   return surLeSort ? t('codex.effetSurLeSort', { effet: nom, sort: refLabel('spells', surLeSort, undefined, cat) }) : localisation ? t('codex.effetALaLocalisation', { effet: nom, localisation: libelleDeValeur(hitLocationSchema, localisation) }) : nom;
 };
 

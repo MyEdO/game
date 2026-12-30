@@ -22,6 +22,7 @@ import { PASSE } from '../laissezPasser.testkit';
 import { defenseEnCours } from '../combat/oppositionDuCoup';
 import { attaqueEnCours } from '../combat/attaqueEnCours';
 import { lancerLAttaque } from '../attaque.testkit';
+import { COND, poserLEtat } from '../../engine/conditions';
 
 /**
  * #4105 lot 2 : le coup par-dessus un obstacle bas prend le couvert de l'arête qui abrite sa cible, celui du tir.
@@ -237,6 +238,38 @@ describe('#4291 — le couvert du coup porte sur son passage, dans les deux sens
     expect(couvertMelee(E, H), 'la croisée est du côté de la cible').toBe(-30);
     reglerLaPartie('combat-croisee-melee-difficulte', 'difficile');
     expect(couvertMelee(H, E)).toBe(-20);
+  });
+});
+
+describe('#4212 — qui ne se sert pas de sa Structure en perd le couvert (AA 76 l.15)', () => {
+  it.each([COND.surpris, COND.inconscient])('%s derrière le muret : aucune ligne, en mêlée comme au tir', (etat) => {
+    const { H, E, poser } = duel();
+    poser(H, aLEst(3));
+    poser(E, DEHORS);
+    poserLEtat(E, etat, 1, banc.getState().catalogue, { auteur: null });
+    expect(couvertDe(attackEnv(banc.getState, H, E, ARC).env)).toBeUndefined();
+    poser(H, DEDANS);
+    expect(couvertMelee(H, E)).toBeUndefined();
+  });
+
+  it('Sonné ou À Terre derrière le muret, −10', () => {
+    for (const etat of [COND.sonne, COND.aTerre]) {
+      const { H, E, poser } = duel();
+      poser(H, DEDANS);
+      poser(E, DEHORS);
+      poserLEtat(E, etat, 1, banc.getState().catalogue);
+      expect(couvertMelee(H, E), etat).toBe(-10);
+    }
+  });
+
+  it('Surpris derrière la croisée ouverte, −30 : le coup la traverse', () => {
+    const { H, E, poser } = duel();
+    poser(H, SOUS_LA_CROISEE);
+    poser(E, DEVANT_LA_CROISEE);
+    poserLEtat(E, COND.surpris, 1, banc.getState().catalogue);
+    expect(couvertMelee(H, E)).toBe(-30);
+    poserLEtat(H, COND.surpris, 1, banc.getState().catalogue);
+    expect(couvertMelee(E, H)).toBe(-30);
   });
 });
 

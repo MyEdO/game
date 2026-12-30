@@ -125,9 +125,10 @@ export const HIT_LOCATION_LABELS: Record<HitLocation, PlayerText> = {
  * Forme du corps d'une créature, pour la LOCALISATION d'impact (LDB « Point d'Impact des Créatures »
  * p.312). Humanoïde/quadrupède/oiseau partagent le Tableau humanoïde (p.159) — seules les ÉTIQUETTES
  * changent (quadrupède : membres antérieurs/postérieurs ; oiseau : ailes) et les Tableaux de Critiques
- * sont les mêmes. Serpent & araignée utilisent les « Localisations Alternatives » (p.312).
+ * sont les mêmes. Serpent & araignée utilisent les « Localisations Alternatives » (p.312) ; centaure et tentacules, les
+ * tables de BNO p.8. `bipede` : deux jambes, aucun bras ; `apode` : deux bras, aucune jambe. #6450
  */
-export const FORMES_DE_PERSONNAGE = ['humanoide', 'quadrupede', 'oiseau', 'serpent', 'araignee'] as const;
+export const FORMES_DE_PERSONNAGE = ['humanoide', 'quadrupede', 'oiseau', 'serpent', 'araignee', 'centaure', 'tentacules', 'bipede', 'apode'] as const;
 /** La table de Localisation d'une espèce, que son plan de bestiaire déclare (`planDeBestiaire.localisations`). LDB 76 l.15-29 */
 export type FormeDePersonnage = (typeof FORMES_DE_PERSONNAGE)[number];
 export type BodyShape = FormeDePersonnage | 'vehicule' | 'structure' | 'engin' | 'objet' | 'army';
@@ -148,6 +149,10 @@ export const BODY_SHAPE_LOC_LABELS: Record<BodyShape, Partial<Record<HitLocation
   oiseau: { brasG: t('hitloc.oiseau.brasG'), brasD: t('hitloc.oiseau.brasD'), jambeG: t('hitloc.oiseau.jambeG'), jambeD: t('hitloc.oiseau.jambeD') },
   serpent: {}, // n'expose que Tête / Corps
   araignee: { jambeD: t('hitloc.araignee.jambeD'), corps: t('hitloc.araignee.corps') }, // n'expose que Tête / Pattes / Abdomen
+  centaure: {},
+  tentacules: { tete: t('hitloc.tentacules.tete'), brasD: t('hitloc.tentacules.brasD') }, // LDB 76 l.21
+  bipede: {}, // n'expose que Tête / Corps / Jambes
+  apode: {}, // n'expose que Tête / Bras / Corps
   vehicule: {}, // localisations data-driven (coque/gréement/…)
   structure: {}, // structure de siège (porte/mur/tour, ADE II 29) — pas de Tableau de Localisation propre
   engin: {}, // engin de siège (affût servi, AA 78 l.3-59) — INERTE, jamais de Localisation (isInanimate)
@@ -920,6 +925,8 @@ export interface ActiveEffect {
   surLeSort?: string;
   /** La Localisation que l'effet durable désigne (op `effetDurable.localisation`). CRB 072 l.114-120 */
   localisation?: HitLocation;
+  /** Le Groupe que l'effet durable désigne (op `effetDurable.groupe`). ADE II 08 l.168 */
+  groupe?: string;
   /** La cible contre qui vaut l'effet durable `effectId`. LDB 23 l.242 ; CRB 048 l.133 */
   cible?: CibleNommee;
   /** L'effet échu en Rounds reste porté, Round après Round, tant que dure l'une de ces causes (`causeDure`) : une séquelle
@@ -1980,6 +1987,9 @@ export interface Combatant {
    *  sur la coque de trajet/combat, source de la SURCHARGE (−M/−DR Manœuvre par palier, `cargoOverload`).
    *  Absent = cale vide (aucune surcharge). #243. */
   cargoEnc?: number;
+  /** Coque du navire de campagne en bataille : ce que son état de carène retire à son M, à sa Manœuvre et à ses Tests de Navigation
+   *  (`careneDuNavire`). MDG 62 l.40-49 ; MDG 79 l.72 */
+  carene?: { m: number; manDR: number; navDR: number };
   /** Coque : QUART du dernier chant de marin (index `gameTime ÷ 4 h`) — « Une seule chanson de marin peut
    *  être chantée lors de chaque quart » (MDG 39 l.40). Posé par `chanterLaChanson`. */
   lastShantyQuart?: number;

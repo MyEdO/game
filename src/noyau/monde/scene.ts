@@ -1122,11 +1122,11 @@ export function structureIsDown(scene: Pick<Scene, 'flags'>, seg: WallSeg): bool
   return scene.flags?.[structureDownKey(seg.x, seg.y, seg.side, seg.z ?? 0)] === true;
 }
 
-/** Les crans de couvert que la Structure de l'arête `a` a perdus. AA 77 l.30, l.126. PUR. */
+/** Les crans de couvert que la Structure de l'arête `a` a perdus. AA 77 l.30, l.34. PUR. */
 export const cransDeCouvertPerdus = ({ flags }: Pick<Scene, 'flags'>, { x, y, side, z = 0 }: Pick<WallSeg, 'x' | 'y' | 'side' | 'z'>): number =>
   Array.from({ length: CRANS_DE_COUVERT }, (_, rang) => flags?.[couvertPerduKey(x, y, side, z, rang)]).filter(Boolean).length;
 
-/** La scène où la Structure de l'arête `a` a perdu un cran de couvert de plus, ou tous. AA 77 l.30, l.126. PUR (nouvelle Scène). */
+/** La scène où la Structure de l'arête `a` a perdu un cran de couvert de plus, ou tous. AA 77 l.30, l.34. PUR (nouvelle Scène). */
 export function perdreDuCouvert<S extends Pick<Scene, 'flags'>>(scene: S, a: Pick<WallSeg, 'x' | 'y' | 'side' | 'z'>, combien: 'unCran' | 'tout'): S {
   const { x, y, side, z = 0 } = a;
   const perdus = combien === 'tout' ? CRANS_DE_COUVERT : Math.min(CRANS_DE_COUVERT, cransDeCouvertPerdus(scene, a) + 1);
