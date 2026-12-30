@@ -49,11 +49,11 @@ describe('Modèle de mort (LDB 18-Traumatisme)', () => {
       tickDeath(f, []);
       expect(f.roundsAtZero).toBe(1);
     });
-    it("'aa' : atteindre 0 Blessure met hors de combat (AA 07 l.65)", () => {
+    it("'aa' : atteindre 0 Blessure met hors de combat (AA 45 l.43)", () => {
       setRule('combat-aa-blessures', 'aa');
       expect(isOutOfAction(e())).toBe(true);
     });
-    it("'aa' : un PNJ à Talent Chanceux n'est pas un figurant (AA 07 l.67)", () => {
+    it("'aa' : un PNJ à Talent Chanceux n'est pas un figurant (AA 45 l.45)", () => {
       setRule('combat-aa-blessures', 'aa');
       const chanceux = mk({ camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, important: false, talents: [{ talentId: 'chanceux', times: 1 }], wounds: { current: 0, max: 12 } } as Partial<Combatant>);
       expect(usesSuddenDeath(chanceux)).toBe(false);

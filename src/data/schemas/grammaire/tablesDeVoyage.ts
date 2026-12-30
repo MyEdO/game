@@ -1,36 +1,36 @@
-/** La séquelle d'un Incident de monte. EDOC 07 l.157-174 */
+/** La séquelle d'un Incident de monte. EDOC 043 l.22-39 */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { flowSchema } from './mecanique/opsRecursives';
 import { porteurDeTestFixe, testFixeSchema } from './mecanique/tests';
 import { ref } from './ref';
 
-/** Test du cavalier d'un Incident de monte, sous peine de chute de `fallM` mètres. EDOC 07 l.167, l.174 */
+/** Test du cavalier d'un Incident de monte, sous peine de chute de `fallM` mètres. EDOC 043 l.32, l.39 */
 const testDuCavalierSchema = porteurDeTestFixe(nommerChamps(z.strictObject({
   test: testFixeSchema,
   fallM: z.number(),
 }), { test: { label: 'Test' }, fallM: { label: 'hauteur de chute' } }), 'skill', 'difficulty');
 
 /** Ce que coûte la bête forcée par son maître malgré la séquelle, ou menée chargée : le Flow joué sur elle, au plus une fois
- *  par jour (`price`), et la séquelle qu'elle prend, menée au-delà de l'allure imposée (`devient`). EDOC 07 l.159, l.167 */
+ *  par jour (`price`), et la séquelle qu'elle prend, menée au-delà de l'allure imposée (`devient`). EDOC 043 l.24, l.32 */
 const siForceeSchema = nommerChamps(z.strictObject({
   price: flowSchema.optional(),
   devient: ref('incidentDeMonte').optional(),
 }), { price: { label: 'prix' }, devient: { label: 'séquelle prise', texte: { regime: 'technique' } } });
 
-/** Séquelle d'un Incident de monte (`MountIncidentEffects`, `src/engine/travelTables.ts`). EDOC 07 l.157-174 */
+/** Séquelle d'un Incident de monte (`MountIncidentEffects`, `src/engine/travelTables.ts`). EDOC 043 l.22-39 */
 export const sequelleDeMonteSchema = nommerChamps(z.strictObject({
   riderTest: testDuCavalierSchema.optional(),
-  /** EDOC 07 l.174 */
+  /** EDOC 043 l.39 */
   ridingPenalty: z.number().optional(),
   forcedAllure: z.enum(['pas', 'trot', 'galop']).optional(),
   preventsMount: z.boolean().optional(),
-  /** EDOC 07 l.159 */
+  /** EDOC 043 l.24 */
   preventsLoad: z.boolean().optional(),
   notHealedByCare: z.boolean().optional(),
-  /** Menée à pied, la bête bride le groupe à la moitié de sa vitesse de marche. EDOC 07 l.159 */
+  /** Menée à pied, la bête bride le groupe à la moitié de sa vitesse de marche. EDOC 043 l.24 */
   halfWalkPace: z.boolean().optional(),
-  /** Emmenée sur un trajet, la bête l'allonge d'une Étape. EDOC 07 l.159 */
+  /** Emmenée sur un trajet, la bête l'allonge d'une Étape. EDOC 043 l.24 */
   etapeDePlus: z.boolean().optional(),
   siForcee: siForceeSchema.optional(),
 }), {

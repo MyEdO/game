@@ -1,6 +1,6 @@
 /**
  * #1657 — Test fixe d'équipage des deux infestations.
- * MDG 14 l.98-104 ; MDG 15 l.159-164, l.174-178.
+ * MDG 73 l.43-49 ; MDG 79 l.80-85, l.95.
  * Entrée : src/data/sea-events.json.
  */
 import { writeFileSync } from 'node:fs';

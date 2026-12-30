@@ -64,7 +64,7 @@ describe('resolveRecoverTest (LDB 16 l.66/84) — données EtatData.recover', ()
     expect(resolveRecoverTest(c, 'sonne', undefined, catalogue)).toBeNull();
   });
 
-  it('Empêtré (ZI 02 l.176) + escapeThreshold FIGÉ : Test NON opposé, DR ≥ Indice exigé', () => {
+  it('Empêtré (ZI 13 l.51) + escapeThreshold FIGÉ : Test NON opposé, DR ≥ Indice exigé', () => {
     const c = mk({ conditions: [{ id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { escapeThreshold: 3, sourceId: 'gobelin' } }] }] });
     const r = resolveRecoverTest(c, 'empetre', undefined, catalogue)!;
     expect(r.opposition).toBeUndefined();
@@ -144,7 +144,7 @@ it('retire les pions de l’État privé et applique la sortie déclarée dans l
   expect(jouer()).toEqual(premier);
 });
 
-describe('ce qui suit un État que son Test lève (`recover.ensuite`, MDG 12 l.331-350 ; LDB 16 l.58, l.84)', () => {
+describe('ce qui suit un État que son Test lève (`recover.ensuite`, MDG 56 l.135-154 ; LDB 16 l.58, l.84)', () => {
   const [id, suite, emportee, suivant] = ['etat-sorti-du-temoin', 'trace-de-la-sortie', 'etat-emporte-du-temoin', 'suite-du-test'];
   const catalogue = catalogueDeTest({
     'reglesOptionnelles.json': REGLES_DES_FLUX,

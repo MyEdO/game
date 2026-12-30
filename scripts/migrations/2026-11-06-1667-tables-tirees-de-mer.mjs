@@ -4,8 +4,8 @@
  * (`tableTiree`, `src/data/schemas/grammaire/document.ts`), la forme de `boardEvents` : le tableau de
  * rangées passe sous `entries`, son dé imprimé sous `die`.
  *
- *   `sea-events.json`  `.portEvents`  `2d10`  MDG 15 l.243 (colonne « 2d10 ») ; l.129 (« en lançant 2d10 »)
- *   `sea-events.json`  `.fastVoyage`  `d10`   MDG 15 l.32 (colonne « d10 »)
+ *   `sea-events.json`  `.portEvents`  `2d10`  MDG 79 l.164 (colonne « 2d10 ») ; l.50 (« en lançant 2d10 »)
+ *   `sea-events.json`  `.fastVoyage`  `d10`   MDG 78 l.32 (colonne « d10 »)
  *
  * `portEvents` (tableau) prend la place du nœud `{ die, entries }` au même rang. `fastVoyage`
  * (`{ paliers, source }`) devient `{ die, entries, source }` : ses paliers passent sous `entries`.

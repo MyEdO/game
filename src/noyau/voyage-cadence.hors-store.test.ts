@@ -234,7 +234,7 @@ describe('traversée COMMANDÉE (mer) — routine auto-résolue, PV du jour, auc
    * journal, et le compte rendu du jour la garde avec les autres lignes du jour.
    */
   it('bande à surface PV : son dé est AU PV et PLUS au journal ; le MONO du même tableau garde SA ligne', () => {
-    // Rythme FORCÉ à +1 M (MDG 13 l.95-107 : à la voile, seul +1 est jouable) → un mono `mer-forcer-le-rythme`
+    // Rythme FORCÉ à +1 M (MDG 61 l.58-68 : à la voile, seul +1 est jouable) → un mono `mer-forcer-le-rythme`
     // rejoint le tableau du jour, aux côtés des bandes Progression/Orientation.
     // Un barreur qui peut tenter la Voile (LDB 09 l.30) : aucun prétiré ne l'a.
     banc.setState({ party: get().party.map((h, i) => (i === 0 ? { ...h, skills: [...h.skills, { id: 'voile', characteristic: 'agilite' as const, advances: 10 }] } : h)) });
@@ -247,7 +247,7 @@ describe('traversée COMMANDÉE (mer) — routine auto-résolue, PV du jour, auc
     for (const e of rows) {
       expect(jets.filter((j) => j.camp.roll === e.d!.roll && j.camp.cible === e.d!.target), `dé de bande RE-dit au journal (${e.id}) :\n${dit}`).toEqual([]);
     }
-    // Forcer le rythme (MDG 13 l.95-107) : étape MONO du tableau auto-résolu, sans rangée au PV : sa ligne est au journal et aux lignes du jour.
+    // Forcer le rythme (MDG 61 l.58-68) : étape MONO du tableau auto-résolu, sans rangée au PV : sa ligne est au journal et aux lignes du jour.
     const monos = jets.filter((j) => 'teste' in j.camp.sujet && ['voile', 'ramer'].includes(j.camp.sujet.teste.skill?.id ?? ''));
     expect(monos, `entrée de dé du MONO attendue au journal :\n${dit}`).toEqual([expect.objectContaining({ camp: expect.objectContaining({ dr: expect.any(Number) }) })]);
     expect(day.lines.map((l) => l.entree).filter((e) => e.sorte === 'jet'), 'le compte rendu du jour garde ce dé').toEqual(monos);

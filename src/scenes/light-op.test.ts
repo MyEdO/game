@@ -94,7 +94,7 @@ describe('op light — le rayon est en MÈTRES dans la donnée, en cases à l’
 });
 
 describe('sort « lumiere » — parité d\'émission', () => {
-  it('porte une op `light` par luminosité : torche, lanterne et bougie, la torche à un Test manqué (LDB 47 l.192 ; LDB 74 l.43, l.58)', () => {
+  it('porte une op `light` par luminosité : torche, lanterne et bougie, la torche à un Test manqué (LDB 47 l.190 ; LDB 74 l.43, l.58)', () => {
     const ops = spellEffectOps(entreeDe('spells', 'lumiere', CAT)!.effects);
     expect(ops.flatMap((o) => (o.op === 'light' ? [o.radiusM] : []))).toEqual([15, 20, 15, 10, 15]);
   });

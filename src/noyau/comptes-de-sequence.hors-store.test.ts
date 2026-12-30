@@ -1,7 +1,7 @@
 /**
  * #4574, classe K : le compteur d'une manche de taverne part au journal en DONNÉE (`compte`), rédigé par l'hôte seul. Une
  * partie de fixture par forme de manche, ouverte par `jouerALaTaverne` et jouée par ses verbes ; l'effacement d'une
- * chouette est un geste du joueur. NADJ 16 l.88, l.94-111
+ * chouette est un geste du joueur. NADJ 61 l.7, NADJ 62 l.4-9, NADJ 63 l.3-7, NADJ 64 l.3-7
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -123,7 +123,7 @@ function jouerLeTour(des: Readonly<Record<string, number>>): void {
   get().jetValider('cascade');
 }
 
-describe('le compteur d’une manche de taverne part en donnée (C11-C15b ; NADJ 16 l.88-111)', () => {
+describe('le compteur d’une manche de taverne part en donnée (C11-C15b ; NADJ 61 l.7-9, NADJ 62 l.3-9, NADJ 63 l.3-7, NADJ 64 l.3-7)', () => {
   it('C11 — le lancer qui touche dit la rangée du barème, ses points et le DR net', () => {
     const entrees = partie(TORCHON_DE_FIXTURE.id, { allyProfil: 'humain' });
     validerLaBande((r) => (r.id === S0.id ? reussi(21, 50, 3) : reussi(30, 30, 0)));
@@ -217,7 +217,7 @@ function boire(jet: Jet): void {
   get().jetValider('cascade');
 }
 
-describe('la sanction du lanceur et le balayage partent en compte (#7082 ; NADJ 16 l.111)', () => {
+describe('la sanction du lanceur et le balayage partent en compte (#7082 ; NADJ 64 l.7)', () => {
   it('le lancer perdu qui n’est pas le dernier ne dit rien : la sanction s’ouvre', () => {
     const entrees = partie(TORCHON_DE_FIXTURE.id, { allyProfil: 'humain' });
     validerLaBande(manque);

@@ -54,7 +54,7 @@ function reprendreApresLaNuit(banc: Banc): void {
   banc.reprendreTout();
 }
 
-// MDG 15 l.15, l.19
+// MDG 78 l.15, l.19
 it.each([
   { cas: 'avec rechargement en mer', recharger: true },
   { cas: 'sans rechargement', recharger: false },

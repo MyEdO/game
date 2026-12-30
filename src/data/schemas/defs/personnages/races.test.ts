@@ -1,6 +1,6 @@
 /**
  * #5892 — la race est une entité à document : un document de race qu'un livre ajoute est accepté par les schémas et
- * énuméré par chaque lecteur du catalogue, sans ligne de code. LDB 05 l.594-768
+ * énuméré par chaque lecteur du catalogue, sans ligne de code. LDB 06 l.278-452
  */
 import { describe, expect, it } from 'vitest';
 import { validateDataset } from '../../validate';
@@ -22,7 +22,7 @@ describe('#5892 — un document de race ajouté par un livre', () => {
     expect(collectionDuCatalogue('races', cat).map((r) => r.id)).toContain(RACE);
   });
 
-  it('refuse un dé en plus sur une face que son dé n’a pas (LDB 05 l.724)', () => {
+  it('refuse un dé en plus sur une face que son dé n’a pas (LDB 06 l.408)', () => {
     const avec = (face: number) => validateDataset('races.json', livre['races.json'].map((r) => (r.id === RACE ? { ...r, taille: { ...r.taille, deEnPlus: { gatedByRule: { id: 'creation-taille-au-de-en-plus' }, face } } } : r)), cat);
     expect([avec(10), avec(11)]).toEqual([null, expect.stringContaining('la face 11')]);
   });

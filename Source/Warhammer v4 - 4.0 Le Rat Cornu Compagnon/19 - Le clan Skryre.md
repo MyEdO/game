@@ -76,8 +76,6 @@ Le concept d'entraînement n'existe pas vraiment chez les skavens, et les globad
 
 **Talents :** Fuite !
 
-**Traits :** À distance (Globe de vent toxique) Spécial\* (9), Arme (Dague) +5, Armure 4, Infecté, Vision nocturne **Possessions :** armure de cuir, dague, 3 globes de vent
-
-toxique, bouclier, masque à gaz
+**Traits :** À distance (Globe de vent toxique) Spécial\* (9), Arme (Dague) +5, Armure 4, Infecté, Vision nocturne **Possessions :** armure de cuir, dague, 3 globes de vent toxique, bouclier, masque à gaz
 
 \*Spécial : voir les règles d'utilisation des globes de vent toxique, page 35.

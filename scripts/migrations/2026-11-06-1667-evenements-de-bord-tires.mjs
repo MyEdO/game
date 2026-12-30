@@ -3,7 +3,7 @@
  * un nœud nommé `{ die, entries }` (`tableTiree`, `src/data/schemas/grammaire/document.ts`), la forme
  * des sous-tables du train (b) : le tableau de rangées passe sous `entries`, son dé imprimé sous `die`.
  *
- *   `sea-events.json`  `.boardEvents`  `d100`  MDG 15 l.134 (colonne « d100 »)
+ *   `sea-events.json`  `.boardEvents`  `d100`  MDG 79 l.56 (colonne « d100 »)
  *
  * Entrées : src/data/sea-events.json.
  *

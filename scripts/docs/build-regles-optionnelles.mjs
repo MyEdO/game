@@ -7,7 +7,7 @@
  *
  * Part FACTUELLE, DÉRIVÉE à chaque génération :
  *  - les entrées de `src/data/reglesOptionnelles.json` : `id`, `label`, `group`, `kind`, `default`,
- *    `options`, `min`/`max`/`step`, `ref`, `source`, présence de `maison`, présence d'`action`, et
+ *    `options`, `min`/`max`/`step`, `citation`, `source`, présence de `maison`, présence d'`action`, et
  *    le `hint` VERBATIM (seul porteur de « ce que la règle change ») ;
  *  - les clés déclarées par le schéma `src/data/schemas/defs/regles/reglesOptionnelles.ts` — c'est SUR
  *    cette liste que s'appuie l'angle mort annoncé (aucune clé ne déclare le contenu gaté) ;
@@ -51,7 +51,7 @@ function rendu() {
   const REGLES = JSON.parse(lire(DATA))
   if (!Array.isArray(REGLES) || !REGLES.length) abandon(`${DATA} est vide ou n'est pas un tableau`)
   for (const r of REGLES) {
-    for (const requis of ['id', 'label', 'group', 'kind', 'ref', 'hint']) {
+    for (const requis of ['id', 'label', 'group', 'kind', 'citation', 'hint']) {
       if (r[requis] === undefined) abandon(`l'entrée « ${r.id ?? '?'} » de ${DATA} n'a pas de champ « ${requis} »`)
     }
     if (r.default === undefined) abandon(`l'entrée « ${r.id} » de ${DATA} n'a pas de champ « default »`)
@@ -73,12 +73,12 @@ function rendu() {
   }
 
   /** Clés de PRÉSENTATION déclarées par le def zod (bloc `meta`) — l'ordre est celui du fichier. */
-  const CLES_META = [...capture(DEF_SRC, /\{\n(\s*ref: \{ label:[\s\S]*?)\n\s*\},\n\s*\{\n\s*codex:/, 'le bloc `meta` des libellés de champs', DEF).matchAll(/^\s{4}(\w+):/gm)].map((m) => m[1])
+  const CLES_META = [...capture(DEF_SRC, /\{\n(\s*citation: \{ label:[\s\S]*?)\n\s*\},\n\s*\{\n\s*codex:/, 'le bloc `meta` des libellés de champs', DEF).matchAll(/^\s{4}(\w+):/gm)].map((m) => m[1])
   if (!CLES_META.length) abandon(`aucun libellé de champ lisible dans le bloc \`meta\` de ${DEF}`)
   /** Clés d'ENVELOPPE mesurées en donnée mais posées par la fabrique (hors bloc `meta`). */
   const CLES_MESUREES = [...new Set(REGLES.flatMap((r) => Object.keys(r)))]
 
-  const CLE_PERSISTANCE = capture(lire(STORE), /const CLE_DES_REGLES = '([^']+)'/, 'la clé de persistance `CLE_DES_REGLES`', STORE)
+  const CLE_PERSISTANCE = capture(lire(STORE), /const cleDesRegles = [^`]*`([^`]+)`/, 'la clé de persistance `cleDesRegles`', STORE).replace('${jeu.id}', '<jeu>')
 
   for (const [f, sym] of [[POLICY, 'export function rule('], [POLICY, 'export function ruleDef(']]) {
     if (!lire(f).includes(sym)) abandon(`« ${sym.trim()} » introuvable dans ${f} (renommé ?)`)
@@ -115,7 +115,7 @@ function rendu() {
   function referenceCell(r) {
     const folio = r.source ? ` (${r.source.book} f.${r.source.page})` : ''
     const maison = r.maison !== undefined ? ' · **maison**' : ''
-    return `${cellule(r.ref)}${folio}${maison}`
+    return `${cellule(r.citation)}${folio}${maison}`
   }
 
   const tableGroupe = (list) =>

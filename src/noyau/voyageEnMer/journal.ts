@@ -5,7 +5,7 @@ import { garanti } from '../../lib/garanti';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { SeaVoyageState } from './etat';
 
-/** La météo du jour de mer `sea`, que son aube a tirée. MDG 13 l.164 */
+/** La météo du jour de mer `sea`, que son aube a tirée. MDG 63 l.5 */
 export const meteoDuJour = (sea: SeaVoyageState): { weather: CielDeMer; windFrom: WindDirection } =>
   ({ weather: garanti(sea.weather, 'weather', 'météo du jour de mer'), windFrom: garanti(sea.windFrom, 'windFrom', 'vent du jour de mer') });
 

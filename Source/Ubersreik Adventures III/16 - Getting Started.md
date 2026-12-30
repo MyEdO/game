@@ -16,9 +16,7 @@ Should the party have performed so badly in **An Eye for an Eye** that it is inc
 
 This means that the adventure can still be played as written, and there may be chances for Characters to impress other important characters who might want them to investigate the situation in Ubersreik themselves.
 
-### **Sometime after the events**
-
-### **of An Eye For An Eye**
+### **Sometime after the events of An Eye For An Eye**
 
 If your group played **An Eye for an Eye** some time ago, then maybe Lord Aschaffenberg has managed to get Grunewald Lodge up and running again with a new staff, only to hear from them rumours of forest Goblins and monsters in the woods. Who better to look into such things than the adventurers?
 

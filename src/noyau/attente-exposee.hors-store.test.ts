@@ -84,7 +84,7 @@ it.each(['intérieur', 'temps clément', 'autre avance'] as const)('interruption
   expect(get().gameTime).toBe(debut + 720);
 });
 
-it('le voyage garde son calendrier ; au cœur 4e, l’attente expose à la cadence de la température (LDB 18 l.328)', () => {
+it('le voyage garde son calendrier ; au cœur 4e, l’attente expose à la cadence de la température (LDB 18 l.326)', () => {
   const { set, attendre } = installer('neige');
   set({ travelPlan: {
     routeId: 'r', fromPlaceId: idDeLieuSchema.parse('a'), toPlaceId: idDeLieuSchema.parse('b'),

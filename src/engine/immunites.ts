@@ -21,7 +21,7 @@ export function immuniteAuCoup(
   });
 }
 
-/** `c` ne reçoit-il aucune Blessure critique ? EERC 030 l.17 ; EDO 11 l.226 */
+/** `c` ne reçoit-il aucune Blessure critique ? EERC 030 l.17 ; EDO 82 l.57 */
 export function immuniseAuxCritiques(c: Pick<Combatant, 'traits'>, cat: Catalogue = catalogueDuProcessus()): boolean {
   return immunityTypes(c.traits, cat).some((type) => !!entreeDe('damageTypes', type, cat)?.critiques);
 }

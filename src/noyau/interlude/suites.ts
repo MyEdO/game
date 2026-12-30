@@ -59,7 +59,7 @@ function etapeDeLaSuite(hero: Combatant, rangee: string, label = t('step.suiteDE
 }
 
 /** Les étapes des visites que valent aux `participants` les griefs de leurs objets (`visitesDesGriefs`) : la première rangée
- *  de la table de la visite, jouée comme une suite. ADE II 04 l.160, l.361 */
+ *  de la table de la visite, jouée comme une suite. ADE II 21 l.160, l.359 */
 export const etapesDesVisites = (participants: readonly Combatant[], cat: Catalogue): CascadeStep[] =>
   visitesDesGriefs(participants, cat).map(({ hero, visite }) => {
     const table = findEffectTableById(visite, cat);

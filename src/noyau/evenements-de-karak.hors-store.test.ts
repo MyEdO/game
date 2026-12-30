@@ -114,7 +114,7 @@ describe('la table et l’accueil du karak (LSS 40 l.7-11 ; LSS 41 l.7)', () => 
     expect(refusDActivite(inconscient, 'Humain', exceptions.activites[0]), 'hors d’état d’agir (LDB 16 l.113)').toEqual({ motif: 'unableToAct' });
   });
 
-  it('sous la règle des exceptions, l’humain construit son invention et garde la progression de sa Faveur (LDB 23 l.149)', () => {
+  it('sous la règle des exceptions, l’humain construit son invention et garde la progression de sa Faveur (LDB 23 l.147)', () => {
     const { rule: regle } = FACTION.accueil!.exceptions!;
     const banc = auKarak(aLOp('attrMod'), [heros('Humain', 'humains-reiklander')], undefined, 50, ({ setState }) => setState({
       favors: [{ id: 'f', heroId: 'Humain', niveau: 'majeure', sens: 'due', owedTo: 'X', desc: '', progress: 1 }],

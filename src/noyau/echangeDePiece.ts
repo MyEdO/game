@@ -41,7 +41,7 @@ export const postesAArmer = (s: Partie, cat: Catalogue): PosteAArmer[] =>
 const avecLaPiece = <N extends Navire>(navire: N, piece: PieceGardee): N =>
   ({ ...navire, pieces: [...(navire.pieces ?? []).filter((p) => p.item.uid !== piece.item.uid), piece] });
 
-/** La pièce que devient l'engin `p` au poste `poste` : le coffre garde les munitions qu'elle charge. MDG 12 l.412-426 */
+/** La pièce que devient l'engin `p` au poste `poste` : le coffre garde les munitions qu'elle charge. MDG 57 l.45-59 */
 function pieceMontee(p: EnginPossede, { piece }: PosteAArmer, cat: Catalogue): { neuve: PieceGardee; rendues: NonNullable<PieceGardee['ammo']> } {
   const charge = (m: NonNullable<PieceGardee['ammo']>[number]) => chargeLArme((id) => entreeDe('trappings', id, cat), m, p.exemplaire, cat);
   const coffre = piece.item.destroyed ? [] : piece.ammo ?? [];

@@ -1,6 +1,6 @@
-*Pages PDF 207*
+*Pages PDF 206-207*
 
-# **LE CULTE DE MANANN, DIEU DE LA MER**
+# <span id="page-205-0" data-folio="204"></span>**LE CULTE DE MANANN, DIEU DE LA MER**
 
 <span id="page-206-0" data-folio="205"></span>**Siège du pouvoir :** Marienburg, le Wasteland **Chef du Culte :** Matriarche de la Mer
 

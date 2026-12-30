@@ -2,7 +2,7 @@
 
 ## <span id="page-103-0" data-folio="104"></span>**STORM WEAVER**
 
-#### High Elf
+High Elf
 
 *You command Mathlann's realm, assisting ships and sailors through your mastery of Elven sea magics.*
 

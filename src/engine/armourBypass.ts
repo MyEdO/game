@@ -1,4 +1,4 @@
-/** LDB 62 l.270 ; LDB 63 l.13 ; LDB 85 l.39 */
+/** LDB 62 l.268 ; LDB 63 l.13 ; LDB 85 l.39 */
 import type { ActiveEffect, Combatant, HitLocation, ArmourBypass, ItemInstance, Weapon } from './types';
 import type { TraitInstance } from './statEntry';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -19,7 +19,7 @@ export type { ArmourBypass };
 export const estUnTraitDArmure = (t: Pick<TraitInstance, 'id'>, cat: Catalogue = catalogueDuProcessus()): boolean =>
   !!entreeDe('traits', t.id, cat)?.parLocalisation;
 
-/** LDB 46 l.150 ; #1463 */
+/** LDB 46 l.153 ; #1463 */
 export interface SourceDArmure { pa: number; matiere: MatiereDArmure | undefined; portee: boolean }
 
 /** Ce que lisent les PA d'un porteur : son armure, ses Traits, ses mutations, et ce qui la lui ôte (`armureOtee`). */
@@ -54,7 +54,7 @@ interface CoucheDeTrait { trait: TraitInstance; source: SourceDArmure }
 
 /** Les couches que les Traits de `c` donnent à `loc`, de l'extérieure à l'intérieure, la peau la dernière : une par matière,
  *  la plus haute ; de deux armures de tout le corps dont l'une double l'autre (`matieresDoublees`), la plus haute seule.
- *  LDB 63 l.74 ; LDB 85 l.39 ; CRB 087 l.26, l.89 ; CRB 106 l.107-111 ; #7378 */
+ *  LDB 63 l.72 ; LDB 85 l.39 ; CRB 087 l.26, l.89 ; CRB 106 l.107-111 ; #7378 */
 function couchesDeTraitA(c: Pick<Combatant, 'traits'>, loc: HitLocation, cat: Catalogue): CoucheDeTrait[] {
   const couches: CoucheDeTrait[] = [];
   const rang = ({ matiere, portee }: SourceDArmure): number => (portee ? coucheDeLaMatiere(matiere!, cat) : matiere === undefined ? -1 : -2);
@@ -158,7 +158,7 @@ export const paIrreductiblesA = (c: Combatant, loc: HitLocation, cat: Catalogue)
 export const ignoreLArmure = (bypass: ArmourBypass | undefined): boolean => bypass === 'all' || bypass === 'metal' || bypass === 'nonMagic';
 
 /** Points de PA IGNORÉS par `bypass` à la Localisation `loc`, bornés à `totalAP` (jamais négatif) ; `paMagiquesDuCoup`, ceux
- *  d'un bouclier magique que le coup oppose. ADE II 04 l.139, l.349, l.385 ; RM 31 l.33 */
+ *  d'un bouclier magique que le coup oppose. ADE II 21 l.139, l.347, l.383 ; RM 31 l.33 */
 export function bypassedAP(
   target: Combatant,
   loc: HitLocation,
@@ -177,9 +177,9 @@ export function bypassedAP(
     const magiques = Math.min(totalAP, magicAPOf(target, loc, attaque, cat) + paDesPieces(target, loc, (i) => estUnObjetMagique(i, cat), cat) + paMagiquesDuCoup);
     return bypass === 'magic' ? magiques : totalAP - magiques;
   }
-  // ADE II 04 l.139
+  // ADE II 21 l.139
   if (bypass === 'pointsFaibles') return Math.min(totalAP, paDesPieces(target, loc, (i) => qualitesEnVigueur(target, i, cat).some((q) => q.caps?.apIgnoredOnImpaleCrit), cat));
-  // LDB 62 l.270
+  // LDB 62 l.268
   if (bypass === 'nonMetal') return Math.min(totalAP, nonMetalTypedAPAt(target, loc, cat));
   return 0;
 }

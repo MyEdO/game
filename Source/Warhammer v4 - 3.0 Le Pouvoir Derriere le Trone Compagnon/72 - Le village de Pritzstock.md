@@ -16,9 +16,7 @@ C'est pendant les vendanges que le village est le plus actif, et la prospérité
 
 Le chemin accidenté qui part de Grubentreich émerge de la forêt pour révéler une petite vallée, cultivée intensivement sur des hectares de vignes en bonne santé. Si le groupe voyage avec Hans Krug, ce dernier émet un grognement de surprise. Personne ne travaille dans les vignes et cette situation lui paraît étrange.
 
-En arrivant dans le village après avoir traversé un fossé défensif bien entretenu, mais plutôt inapproprié, les Personnages
-
-pourraient être frappés par la prospérité évidente de Pritzstock. Mais quelques fenêtres sont obstruées par des planches et de grandes gerbes de fleurs sont accrochées aux portes d'entrée. Un Test de **Savoir (Folklore) Intermédiaire (+0)** réussi révèle qu'il s'agit de « doigts de nourrice », une herbe locale censée éloigner les mauvais esprits.
+En arrivant dans le village après avoir traversé un fossé défensif bien entretenu, mais plutôt inapproprié, les Personnages pourraient être frappés par la prospérité évidente de Pritzstock. Mais quelques fenêtres sont obstruées par des planches et de grandes gerbes de fleurs sont accrochées aux portes d'entrée. Un Test de **Savoir (Folklore) Intermédiaire (+0)** réussi révèle qu'il s'agit de « doigts de nourrice », une herbe locale censée éloigner les mauvais esprits.
 
 Guidés par un vacarme au loin, les Personnages découvrent que tous les villageois sont réunis devant la maison d'Henri-Philippe. La scène est assez déroutante : de nombreuses personnes parlent et hurlent en même temps. Une fois que les étrangers sont repérés, tout le monde se calme, mais à ce stade, les villageois se méfient des nouveaux venus et agissent en conséquence.
 

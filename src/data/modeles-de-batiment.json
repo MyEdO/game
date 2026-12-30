@@ -6,7 +6,7 @@
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 140,
-      "note": "ACE 06 l.336 : galeries en bois décrépit, pièces qui débordent sur l’extérieur, huttes à clayonnage enduit de torchis. Allure : EDOC_p022_x1023, immeubles de bois sombres empilés. Valeurs : valeur d’adaptation, celles de la maison du milieu de la rangée de taudis du n° 27 d’Ubersreik (`fosse-rang-est-rang-milieu`, la plus haute). Exemplaire : doublure `ubersreik:fosse-rang-est-rang-nord`, `ubersreik:fosse-rang-est-rang-milieu` et `ubersreik:fosse-rang-est-rang-sud`, la rangée de taudis du n° 27, valeur d’adaptation ; sur une copie de la doublure, une petite fenêtre au 3e niveau des côtés libres des maisons nord et sud, qui n’ont que 2 niveaux dans la ville."
+      "note": "ACE 49 l.85 : galeries en bois décrépit, pièces qui débordent sur l’extérieur, huttes à clayonnage enduit de torchis. Allure : EDOC_p022_x1023, immeubles de bois sombres empilés. Valeurs : valeur d’adaptation, celles de la maison du milieu de la rangée de taudis du n° 27 d’Ubersreik (`fosse-rang-est-rang-milieu`, la plus haute). Exemplaire : doublure `ubersreik:fosse-rang-est-rang-nord`, `ubersreik:fosse-rang-est-rang-milieu` et `ubersreik:fosse-rang-est-rang-sud`, la rangée de taudis du n° 27, valeur d’adaptation ; sur une copie de la doublure, une petite fenêtre au 3e niveau des côtés libres des maisons nord et sud, qui n’ont que 2 niveaux dans la ville."
     },
     "palier": "pauvre",
     "fonction": {
@@ -29,9 +29,9 @@
         "id": "schwarzehalle",
         "label": "Schwarzehalle",
         "source": {
-          "book": "boite-d-initiation",
-          "page": 24,
-          "note": "livre d’Ubersreik, « La Fosse aux Cochons » : le bidonville de Schwarzehalle. Valeurs : valeur d’adaptation, celles des deux maisons basses de la rangée de taudis du n° 27 (`fosse-rang-est-rang-nord`). Exemplaire : doublure `ubersreik:fosse-rang-est-rang-nord`, la maison du porcher, valeur d’adaptation ; WH4_FR_BI_Livre_Ubersreik 04 l.119"
+          "book": "boite-guide-d-ubersreik",
+          "page": 28,
+          "note": "livre d’Ubersreik, « La Fosse aux Cochons » : le bidonville de Schwarzehalle. Valeurs : valeur d’adaptation, celles des deux maisons basses de la rangée de taudis du n° 27 (`fosse-rang-est-rang-nord`). Exemplaire : doublure `ubersreik:fosse-rang-est-rang-nord`, la maison du porcher, valeur d’adaptation ; BIU 12 l.75"
         },
         "valeurs": {
           "floors": 2,

@@ -42,7 +42,7 @@ it('la zone en pose, la barre offre de renoncer au sort jeté, la fin du tour fe
   expect([renoncer.outerHTML.includes('Renoncer au sort (il est perdu)'), renoncer.hasAttribute('disabled')]).toEqual([true, false]);
 });
 
-it('sur une scène à cases, chaque case où la zone se pose se clique, un combattant compris ; le clic la pose (LDB 47 l.15 ; LDB 46 l.121)', () => {
+it('sur une scène à cases, chaque case où la zone se pose se clique, un combattant compris ; le clic la pose (LDB 47 l.15 ; LDB 46 l.124)', () => {
   const banc = ouvrirLeBanc({ desFixes: true });
   mettreUneZoneEnPose(banc);
   const jeu = banc.getState;

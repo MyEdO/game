@@ -75,7 +75,7 @@ export function fautesDesDesImposes(gen: EntreeDuDataset<'generateurs'>, des: Re
   });
 }
 
-/** VDM 12 l.433 */
+/** VDM 75 l.326 */
 export function findEffectTableById(id: string, cat: Catalogue): EffectTableLue {
   const t = entreeDe('effectTables', id, cat);
   if (!t) throw new Error(`findEffectTableById : table d'effets « ${id} » introuvable (tables.json)`);
@@ -86,7 +86,7 @@ export function findEffectTableById(id: string, cat: Catalogue): EffectTableLue 
 export const rangeeNommee = (table: string, id: string, cat: Catalogue): EffectTableRow | undefined =>
   entreeDe('effectTables', table, cat)?.entries.find((r) => r.id === id);
 
-/** Ce qui déplace un vortex à son Tableau de mouvements `id` : sa distance et son Test de trajectoire. VDM 02 l.78-82 */
+/** Ce qui déplace un vortex à son Tableau de mouvements `id` : sa distance et son Test de trajectoire. VDM 10 l.78-82 */
 export const deplacementDuVortex = ({ id }: { id: string }, cat: Catalogue): NonNullable<EffectTable['deplacement']> =>
   garanti(findEffectTableById(id, cat).deplacement, id, 'déplacement du Tableau de mouvements');
 

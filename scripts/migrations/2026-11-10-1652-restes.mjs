@@ -4,14 +4,14 @@
  *
  *   rangée (table)                       geste
  *   `culte-de-la-personnalite` (bord)    le second d10, le nombre d'initiés, est tiré et annoncé : `narrative`
- *                                        verbatim à `count` 1d10 après la table de l'allégeance   MDG 15 l.154-155
+ *                                        verbatim à `count` 1d10 après la table de l'allégeance   MDG 79 l.75-76
  *   `passager-clandestin` (escale)       échec du Test de Perception : la table du passager se joue sous une op
- *                                        `delayed` de 1d10 jours, ouverte par la découverte verbatim     MDG 15 l.258
- *   `offre-de-mission` (escale)          `choice` accepter le colis : op navire `commission` de 200 CO  MDG 15 l.261
+ *                                        `delayed` de 1d10 jours, ouverte par la découverte verbatim     MDG 79 l.178
+ *   `offre-de-mission` (escale)          `choice` accepter le colis : op navire `commission` de 200 CO  MDG 79 l.181
  *   `nemesis` (bord), `la-tache-noire`,
  *   `controle-a-quai` (escale),
  *   `autres-voyageurs` (bord)            la raison de l'omission au champ `maison`
- *   `sea-navigation` `poursuite`         `voileSansProfil` : Voile 51 du Marin (MDG 14 l.321)          MDG 13 l.376
+ *   `sea-navigation` `poursuite`         `voileSansProfil` : Voile 51 du Marin (MDG 77 l.38)          MDG 65 l.27
  *
  * Valeurs MAISON, sur la consigne de l'utilisateur du 2026-11-07 (fiche
  * `user-doctrine-regle-laissee-ouverte-tranchee-au-plus-juste`) : le port de la commission est tiré parmi les ports
@@ -43,12 +43,12 @@ const INITIES = { op: 'narrative', texte: "combien d'initiés sensibles à ses p
 const DECOUVERTE = { op: 'narrative', texte: 'vous découvrez sa présence' };
 const COMMISSION = { kind: 'choix', invite: 'Accepter le colis', options: [{ id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [{ op: 'commission', montant: { brass: 200 * CO } }] } } }, { id: 'non', label: 'Non' }] };
 const VOILE_SANS_PROFIL = 51;
-const MAISON_DE_LA_POURSUITE = "Un navire hostile dont ni le chef ni l'équipage n'ont de profil à Voile (MDG 15 l.150, l.171 n'en donnent pas) mène sa Poursuite avec la Voile 51 du profil Marin (MDG 14 l.321).";
+const MAISON_DE_LA_POURSUITE = "Un navire hostile dont ni le chef ni l'équipage n'ont de profil à Voile (MDG 79 l.71, l.92 n'en donnent pas) mène sa Poursuite avec la Voile 51 du profil Marin (MDG 77 l.38).";
 
 const MAISON = {
   boardEvents: {
     nemesis: "La némésis est le personnage d'une campagne, et aucune campagne du jeu n'en authore : l'événement se raconte sans mécanique.",
-    'autres-voyageurs': `MDG 15 l.205-208 laisse au MJ ce que le navire apporte : la rumeur reprend la Demande +2 pour 10+2d10 jours de l'escale (l.259), les dangers signalés écartent les périls pendant 1d10 jours, comme le Marsouin amical (l.229), car un péril se heurte PENDANT un événement de bord ; aucun étal ne s'ouvre en mer, le livre ne disant ni ce qui se vend ni à quel prix, et la menace n'est pas jouée (${CONSIGNE}).`,
+    'autres-voyageurs': `MDG 79 l.95-158 laisse au MJ ce que le navire apporte : la rumeur reprend la Demande +2 pour 10+2d10 jours de l'escale (l.179), les dangers signalés écartent les périls pendant 1d10 jours, comme le Marsouin amical (l.158), car un péril se heurte PENDANT un événement de bord ; aucun étal ne s'ouvre en mer, le livre ne disant ni ce qui se vend ni à quel prix, et la menace n'est pas jouée (${CONSIGNE}).`,
   },
   portEvents: {
     'la-tache-noire': "Le capitaine ennemi est le personnage d'une campagne, et aucune campagne du jeu n'en authore : l'événement se raconte sans mécanique.",
@@ -62,7 +62,7 @@ const MAISON = {
  *  portait aucun. Un autre texte n'appartient pas à cette migration : elle le laisse. */
 const MAISON_REMPLACEE = {
   boardEvents: {
-    'autres-voyageurs': `MDG 15 l.205-208 laisse au MJ ce que le navire apporte : la rumeur reprend la Demande +2 pour 10+2d10 jours de l'escale (l.259), les dangers signalés écartent les périls pendant 1d10 jours, comme le Marsouin amical (l.229), car un péril se heurte PENDANT un événement de bord ; le commerce et la menace ne sont pas joués (${CONSIGNE}).`,
+    'autres-voyageurs': `MDG 79 l.95-158 laisse au MJ ce que le navire apporte : la rumeur reprend la Demande +2 pour 10+2d10 jours de l'escale (l.179), les dangers signalés écartent les périls pendant 1d10 jours, comme le Marsouin amical (l.158), car un péril se heurte PENDANT un événement de bord ; le commerce et la menace ne sont pas joués (${CONSIGNE}).`,
   },
   portEvents: {
     'controle-a-quai': `Toute la cargaison est déclarée (aucune mécanique ne la cache, l.247) ; les droits de 10 % s'arrondissent à l'inférieur (${CONSIGNE}).`,

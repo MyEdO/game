@@ -1,7 +1,7 @@
 /**
  * Le dessoûlage, un fait (#4574, #6952, #6849) : la rangée de Dessoûlage validée fixe l'échéance de l'ivresse à 10 – DR
  * heures et la dit par le fait `ivresse` −1 et son délai ; à cette échéance, l'ivresse part et la gueule de bois du
- * Tableau d'Ivresse se joue. LDB 09 l.485
+ * Tableau d'Ivresse se joue. LDB 09 l.483
  */
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc } from './banc.testkit';
@@ -27,13 +27,13 @@ const catalogue = catalogueDeTest({
   'calendarPhases.json': LIVRE_D_AMBIANCE['calendarPhases.json'],
   'reglesOptionnelles.json': [
     ...REGLES_DES_FLUX,
-    { type: 'reglesOptionnelles', id: 'voyage-privation-de-sommeil', label: 'Privation de sommeil (nuit forcée)', ref: 'LDB 18', group: 'Voyage', kind: 'flag', default: false },
-    { type: 'reglesOptionnelles', id: 'conserver-les-apparences', label: 'Conserver les apparences', ref: 'LDB 08 l.93-101', group: 'Social', kind: 'flag', default: false },
-    { type: 'reglesOptionnelles', id: 'marche-tenir-comptes', label: 'Tenir les comptes (Statut)', ref: 'LDB 59 l.9', group: 'Marché', kind: 'flag', default: false },
-    { type: 'reglesOptionnelles', id: 'entretien-des-animaux-suites', label: 'Suites de la négligence des animaux', ref: 'AA 09 l.15', group: 'Possessions', kind: 'flag', default: true },
-    { type: 'reglesOptionnelles', id: 'penurie-d-eau', label: 'Pénurie d’eau', ref: 'LDB 18 l.340', group: 'Voyage', kind: 'flag', default: false },
-    { type: 'reglesOptionnelles', id: 'animaux-par-soigneur', label: 'Animaux par soigneur', ref: 'AA 09 l.15', group: 'Possessions', kind: 'param', default: 6, min: 1, max: 12 },
-    { type: 'reglesOptionnelles', id: 'entretien-des-animaux-laborieux', label: 'Entretien laborieux des animaux', ref: 'AA 09 l.13', group: 'Possessions', kind: 'mode', default: 'off', options: ['off', 'accessible', 'intermediaire'] },
+    { type: 'reglesOptionnelles', id: 'voyage-privation-de-sommeil', label: 'Privation de sommeil (nuit forcée)', citation: 'LDB 18', group: 'Voyage', kind: 'flag', default: false },
+    { type: 'reglesOptionnelles', id: 'conserver-les-apparences', label: 'Conserver les apparences', citation: 'LDB 08 l.93-101', group: 'Social', kind: 'flag', default: false },
+    { type: 'reglesOptionnelles', id: 'marche-tenir-comptes', label: 'Tenir les comptes (Statut)', citation: 'LDB 59 l.9', group: 'Marché', kind: 'flag', default: false },
+    { type: 'reglesOptionnelles', id: 'entretien-des-animaux-suites', label: 'Suites de la négligence des animaux', citation: 'AA 66 l.9', group: 'Possessions', kind: 'flag', default: true },
+    { type: 'reglesOptionnelles', id: 'penurie-d-eau', label: 'Pénurie d’eau', citation: 'LDB 18 l.338', group: 'Voyage', kind: 'flag', default: false },
+    { type: 'reglesOptionnelles', id: 'animaux-par-soigneur', label: 'Animaux par soigneur', citation: 'AA 66 l.9', group: 'Possessions', kind: 'param', default: 6, min: 1, max: 12 },
+    { type: 'reglesOptionnelles', id: 'entretien-des-animaux-laborieux', label: 'Entretien laborieux des animaux', citation: 'AA 66 l.7', group: 'Possessions', kind: 'mode', default: 'off', options: ['off', 'accessible', 'intermediaire'] },
   ],
   'regles.json': [...REGLES_DE_GUERISON, ...REGLES_DE_FAIM_ET_SOIF],
   'skills.json': [{ type: 'skills', id: 'resistance-a-l-alcool', label: 'Résistance à l’alcool (fixture)', characteristic: 'endurance', acces: 'base', source }],
@@ -45,7 +45,7 @@ const catalogue = catalogueDeTest({
   'etats.json': [{ type: 'etats', id: 'extenue', label: 'Exténué (fixture)', marqueCouleur: '#ffffff', source }],
 });
 
-describe('la rangée de Dessoûlage fixe l’échéance de l’ivresse et la dit par son fait (LDB 09 l.485, #6849)', () => {
+describe('la rangée de Dessoûlage fixe l’échéance de l’ivresse et la dit par son fait (LDB 09 l.483, #6849)', () => {
   it('au DR 3 : le fait ivresse −1 et ses 7 h ; l’ivresse tient jusqu’à l’échéance, puis part, la gueule de bois jouée', () => {
     const banc = ouvrirLeBanc({ catalogue });
     const h = combattantDeTest({

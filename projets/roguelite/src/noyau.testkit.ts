@@ -43,7 +43,7 @@ function sceneDeLEpreuve(epreuve: Epreuve): Scene {
 }
 
 /** L'épreuve `epreuve` tentée au geste d'exploration par le groupe `groupe`, sans Soutien comme au jeu
- *  (`jouerLEpreuveDans`), sous le catalogue `cat`. EDOC 08 l.27 */
+ *  (`jouerLEpreuveDans`), sous le catalogue `cat`. EDOC 050 l.9 */
 export function jouerLEpreuve(groupe: readonly Combatant[], epreuve: Epreuve, graine: number, cat: Catalogue = composerLeJeu(JEU_DU_ROGUELITE.composition)): IssueDEpreuve {
   const scene = sceneDeLEpreuve({ ...epreuve, flux: { ...epreuve.flux, test: { ...epreuve.flux.test, noSupport: true } } });
   let partie: PartieOuverte | undefined;

@@ -3,10 +3,10 @@ import { belowMinRangeBand, rangeBandId } from './combat';
 import { siegeEngines } from '../data';
 
 /**
- * PORTÉE MINIMALE d'une machine de siège (ADE II 8 l.251/253) — `belowMinRangeBand` est le prédicat
+ * PORTÉE MINIMALE d'une machine de siège (ADE II 29 l.142/144) — `belowMinRangeBand` est le prédicat
  * EXACT que `firedAttackBlock` consulte pour REFUSER (pas un malus) un tir trop proche. On le vérifie en
  * unité PUIS on le DÉRIVE DU CATALOGUE : chaque machine de siège à distance ADE II doit refuser Bout
- * Portant (l.253), et le trébuchet/mortier tout ce qui est sous la Portée Courte (l.251) — sans liste en dur.
+ * Portant (ADE II 29 l.144), et le trébuchet/mortier tout ce qui est sous la Portée Courte (l.142) — sans liste en dur.
  */
 describe('belowMinRangeBand — comparaison ordinale des bandes', () => {
   const R = 120; // canon : Bout portant ≤12 m, Courte ≤60 m, Moyenne ≤120 m (1 case = 2 m)
@@ -17,7 +17,7 @@ describe('belowMinRangeBand — comparaison ordinale des bandes', () => {
   });
   it('minimale « moyenne » : Bout Portant ET Courte refusés, Moyenne et au-delà autorisés', () => {
     expect(belowMinRangeBand(2, R, 'moyenne', 2, {}, {})).toBe(true); // Bout portant → refusé
-    expect(belowMinRangeBand(20, R, 'moyenne', 2, {}, {})).toBe(true); // Courte → refusé (sous la Portée Courte, l.251)
+    expect(belowMinRangeBand(20, R, 'moyenne', 2, {}, {})).toBe(true); // Courte → refusé (sous la Portée Courte, ADE II 29 l.142)
     expect(belowMinRangeBand(40, R, 'moyenne', 2, {}, {})).toBe(false); // Moyenne → autorisé
   });
   it('cible HORS de portée → pas « trop proche » (false, géré par un autre gate)', () => {
@@ -38,16 +38,16 @@ describe('catalogue ADE II — portée minimale des machines de siège à distan
 
   for (const m of ade2RangedSiege) {
     const range = typeof m.range === 'number' ? m.range : NaN;
-    it(`${m.id} : porte une PORTÉE MINIMALE et refuse le tir à Bout Portant (l.253)`, () => {
+    it(`${m.id} : porte une PORTÉE MINIMALE et refuse le tir à Bout Portant (ADE II 29 l.144)`, () => {
       expect(m.minRangeBand).toBeDefined();
       expect(Number.isFinite(range)).toBe(true);
-      // Distance 0 → Bout Portant : REFUSÉ pour les 9 (l.253 : « pas à Bout Portant »).
+      // Distance 0 → Bout Portant : REFUSÉ pour les 9 (ADE II 29 l.144 : « pas à Bout Portant »).
       expect(belowMinRangeBand(0, range, m.minRangeBand!, 2, {}, {})).toBe(true);
       // Distance en bande MOYENNE (m = Portée) : AUTORISÉ pour les 9 (jamais un refus au-delà de Courte).
       expect(belowMinRangeBand(range / 2, range, m.minRangeBand!, 2, {}, {})).toBe(false);
     });
 
-    it(`${m.id} : à Courte portée, refusé SSI trébuchet/mortier (l.251 « sous la Portée Courte »)`, () => {
+    it(`${m.id} : à Courte portée, refusé SSI trébuchet/mortier (ADE II 29 l.142 « sous la Portée Courte »)`, () => {
       const courteTiles = Math.round(range * 0.15); // m ≈ 0,3×Portée → strictement dans la bande Courte
       expect(rangeBandId(courteTiles, range, 2, {}, {})).toBe('courte'); // garde-fou : la distance choisie EST « Courte »
       // Seul trébuchet/mortier (minimale « moyenne ») refusent la Courte ; les autres l'autorisent.

@@ -1,7 +1,7 @@
 /**
  * CE QU'ON SAIT D'UNE GARNISON (MyEdO/game#7710) : les hommes en armes d'un lieu tels qu'on les a comptés, qu'on nous les a dits, ou que tout le
  * monde les répète (`gardesSues`). La même lecture sert la fiche d'un lieu, les ordres de l'IA et la diplomatie ; une bataille se joue aux
- * hommes qui y sont. Règle optionnelle `renseignement` ; éteinte, tout se lit au vrai. PUR. ADE II 08 l.102 ; EDOC 08 l.149-153
+ * hommes qui y sont. Règle optionnelle `renseignement` ; éteinte, tout se lit au vrai. PUR. ADE II 28 l.46 ; EDOC 053 l.23-27
  */
 import type { Id } from '../data/schemas/grammaire/ref';
 import { regle } from '../data/schemas/catalogue/catalogue';

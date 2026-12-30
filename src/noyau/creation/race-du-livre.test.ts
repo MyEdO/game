@@ -2,7 +2,7 @@
  * #5892 — une race qu'un livre ajoute par ses documents (la race, sa nature de mutation, ses espèces et leurs tableaux
  * de tirage) donne un héros complet sous `creation-5e`, sans ligne de code : son groupe, son nom et son nom d'emprunt,
  * son âge, sa taille, ses yeux (autant de tirages que son document en porte) et ses cheveux. LDB 04 l.91 ;
- * LDB 05 l.701-768 ; LDB 19 l.76-81 ; ADE II 02 l.327
+ * LDB 06 l.385-452 ; LDB 19 l.76-81 ; ADE II 08 l.226
  */
 import { describe, expect, it } from 'vitest';
 import { documentDeRaceDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';

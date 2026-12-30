@@ -191,7 +191,7 @@ describe('statusCharmLabel', () => {
   });
 });
 
-describe('Statut EFFECTIF — le Standing temporaire de Réputation compte pendant l’aventure (LDB 23 l.234)', () => {
+describe('Statut EFFECTIF — le Standing temporaire de Réputation compte pendant l’aventure (LDB 23 l.232)', () => {
   it('un héros Argent 1 passe la Condition « au moins Argent 2 » une fois son Standing monté de +1', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Vétéran', seed: 1601 }, sansOption);
     const cond = { kind: 'status' as const, atLeast: { tier: 'argent' as const, standing: 2 } };
@@ -216,7 +216,7 @@ describe('decalerLeStatut — le Standing qui atteint 0 fait descendre l’Éche
   });
 });
 
-describe('une identité d’emprunt au Test social : la ligne la plus favorable (LDB 10 l.570)', () => {
+describe('une identité d’emprunt au Test social : la ligne la plus favorable (LDB 10 l.568)', () => {
   const crb = catalogueDeTest({ ...documents, coeur: '5e' });
   const sous = (competence: string, sien: Status, emprunts: Status[], face: Status, cat = sansOption) => {
     const { mods, modsDR, sources } = modificateursDeStatut(auStatut(sien, cat), { skill: { id: competence as 'charme' }, vsStatus: face, roundDeCombat: false, reaction: undefined }, cat, emprunts);

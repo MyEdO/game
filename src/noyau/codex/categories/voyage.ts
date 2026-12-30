@@ -1,7 +1,15 @@
 /** Les catégories du Codex : la route, la mer, le calendrier et la bataille de masse. */
 
 import { AXES_DU_CIEL, cielPose, libelleDuCiel, ligneDAttaqueDuCiel } from '../../../engine/ciel';
-import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle } from '../../../data/schemas/catalogue/catalogue';
+import {
+  type Catalogue,
+  type EntreeDuDataset,
+  coeurDeLaPartie,
+  collectionDuCatalogue,
+  entreeDe,
+  libelleDe,
+  regle,
+} from '../../../data/schemas/catalogue/catalogue';
 import {
   type CodexCategorySpec,
   type CodexRow,
@@ -52,11 +60,11 @@ import { constatDuBordSchema } from '../../../data/schemas/grammaire/moralDuBord
 import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated';
 
 
-/** Ce qu'un degré du ciel ajoute aux Tests, une ligne par rangée de ses `mods`. EDOC 08 l.82 ; MDG 13 l.187-200 */
+/** Ce qu'un degré du ciel ajoute aux Tests, une ligne par rangée de ses `mods`. EDOC 052 l.35 ; MDG 63 l.28-41 */
 const faitsDesMods = (mods: EntreeDuDataset<'precipitations'>['mods'], cat: Catalogue) => (mods ?? []).map(({ skills, physiques, mod }) =>
   fact(skills ? skills.map((s) => refLabelAuCatalogue('skills', s, undefined, cat)).join(', ') : tr(physiques ? 'codex.fiche.testsPhysiques' : 'codex.fiche.autresTests'), avecSigne(mod)));
 
-/** Ce qu'une force de vent fait à la vitesse d'un navire, par vent relatif. MDG 13 l.273-293 ; MDG 12 l.258-266 */
+/** Ce qu'une force de vent fait à la vitesse d'un navire, par vent relatif. MDG 63 l.110-130 ; MDG 56 l.63-71 */
 const effetsDuVent = (titre: MsgKey, effet: EntreeDuDataset<'vents'>['effet']): CodexSection => ({
   title: tr(titre), layout: 'list',
   rows: windAspectSchema.options.map((aspect): CodexRow => {
@@ -70,7 +78,7 @@ const effetsDuVent = (titre: MsgKey, effet: EntreeDuDataset<'vents'>['effet']): 
   }),
 });
 
-/** Le barème de surcharge d'une cale : ses paliers, puis son plafond. MDG 12 l.72-77 ; MSRC 07 l.182 ; EER 014 l.37 */
+/** Le barème de surcharge d'une cale : ses paliers, puis son plafond. MDG 54 l.71-76 ; MSRC 32 l.31 ; EER 014 l.37 */
 const sectionDeSurcharge = ({ paliers, seuilInclus, pctPlafond }: Catalogue['sea-cargo.json']['surcharge']): CodexSection => ({
   title: tr('codex.fiche.surchargeDeLaCale'), layout: 'list',
   rows: [
@@ -94,7 +102,7 @@ function waterModifiersSection(mods: Catalogue[typeof fichierExposition]['modifi
 }
 
 
-/** Compétence d'un marchand tiré au hasard (« 3d10 + 40 »), MDG 15 l.336 et MSRC 13 l.129. */
+/** Compétence d'un marchand tiré au hasard (« 3d10 + 40 »), MDG 81 l.31 et MSRC 40 l.126. */
 const competenceDuMarchand = (c: { d10: number; plus: number }): string => `${c.d10}d10 + ${c.plus}`;
 
 export const CATEGORIES_VOYAGE = {
@@ -111,7 +119,7 @@ export const CATEGORIES_VOYAGE = {
     },
   },
   riverNavigation: {
-    label: 'codex.fiche.navigationFluvialeVentChavirageEchouage', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MSRC 7',
+    label: 'codex.fiche.navigationFluvialeVentChavirageEchouage', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MSRC 26-32',
     build: (_bibliotheque, cat) => {
       const n = cat[fichierNavigationFluviale];
       if (!n) return [];
@@ -125,7 +133,7 @@ export const CATEGORIES_VOYAGE = {
         return parts.join(' · ') || '—';
       };
       return [{
-        id: 'riverNavigation', label: tr('codex.fiche.navigationFluviale'), source: src(n.source, cat),
+        id: n.id, label: tr('codex.fiche.navigationFluviale'), source: src(n.source, cat),
         meta: facts(
           fact(tr('codex.fiche.savoirVoiesFluviales'), montantAffiche({ dr: n.savoirVoiesFluvialesDR })),
           fact(tr('codex.fiche.difficulteDeBase'), libelleDeDifficulte(n.navBaseDifficulty, coeurDeLaPartie(cat))),
@@ -180,7 +188,7 @@ export const CATEGORIES_VOYAGE = {
       ].join(' · ') || '—';
       const difficulte = (d: Difficulty) => libelleDeDifficulte(d, coeurDeLaPartie(cat));
       return [{
-        id: 'airNavigation', label: tr('codex.fiche.navigationAerienne'), source: src(n.source, cat),
+        id: n.id, label: tr('codex.fiche.navigationAerienne'), source: src(n.source, cat),
         meta: facts(
           fact(tr('codex.fiche.difficulteDeLouvoyer'), difficulte(n.louvoyage.difficulty)),
           fact(tr('codex.air.decollageEtAtterrissage'), difficulte(n.decollageEtAtterrissage.difficulty)),
@@ -282,7 +290,7 @@ export const CATEGORIES_VOYAGE = {
       }, cat);
     }),
   },
-  // ADE II 08
+  // ADE II 26-29
   massBattlePowerEstimate: {
     ordre: 'livre', label: 'codex.fiche.batailleDeMasseEstimationDePuissance', group: 'tables', cluster: 'codex.fiche.batailleDeMasse',
     build: (_bibliotheque, cat) => collectionDuCatalogue('massBattlePowerEstimate', cat).map((p) => depuisEnveloppe(p, {
@@ -298,7 +306,7 @@ export const CATEGORIES_VOYAGE = {
     }, cat)),
   },
   massBattleWarMachines: {
-    label: 'codex.fiche.batailleDeMasseMachinesDeGuerre', group: 'tables', cluster: 'codex.fiche.batailleDeMasse', sourceRef: 'ADE II 08',
+    label: 'codex.fiche.batailleDeMasseMachinesDeGuerre', group: 'tables', cluster: 'codex.fiche.batailleDeMasse', sourceRef: 'ADE II 26-29',
     build: (_bibliotheque, cat) => {
       const bataille = cat[fichierBataille];
       if (!bataille) return [];
@@ -336,12 +344,12 @@ export const CATEGORIES_VOYAGE = {
     },
   },
   waterExposure: {
-    label: 'codex.fiche.expositionALEauMaladiesHydriques', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MSRC 16',
+    label: 'codex.fiche.expositionALEauMaladiesHydriques', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MSRC 54',
     build: (_bibliotheque, cat) => {
       const w = cat[fichierExposition];
       if (!w) return [];
       return [{
-        id: 'waterExposure', label: w.label, desc: w.desc, source: src(w.source, cat),
+        id: w.id, label: w.label, desc: w.desc, source: src(w.source, cat),
         meta: facts(
           fact(tr('codex.fiche.test'), `${refLabelAuCatalogue('skills', w.test.skill, undefined, cat)} ${libelleDeDifficulte(w.test.difficulty, coeurDeLaPartie(cat))}`),
           fact(tr('codex.fiche.malusParDrNegatifJetDe'), `+${w.modDuJetParDRNegatif}`),
@@ -351,7 +359,7 @@ export const CATEGORIES_VOYAGE = {
           {
             title: tr('codex.fiche.maladiesJetApresEchecDu', { die: formatDice(deDeLaTableTiree(w.diseases)) }), layout: 'list',
             rows: w.diseases.entries.map((d) => {
-              const label = entreeDe('maladies', d.disease, cat)?.label ?? d.disease;
+              const label = libelleDe('maladies', d.disease, cat);
               return { t: 'ref', category: 'maladies', id: d.disease, label, show: label, badge: `${fourchette(d.min, d.max, facesDuDe(deDeLaTableTiree(w.diseases)))}${d.rerollUnlessWounded ? tr('codex.fiche.relanceSiIndemne') : ''}` } as CodexRow;
             }),
           },
@@ -360,20 +368,20 @@ export const CATEGORIES_VOYAGE = {
     },
   },
   navalProgression: {
-    ordre: 'livre', label: 'codex.fiche.progressionDeNavireDrDeNavigation', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 13',
+    ordre: 'livre', label: 'codex.fiche.progressionDeNavireDrDeNavigation', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 61',
     build: (_bibliotheque, cat) => collectionDuCatalogue('navalProgression', cat).map((e) => ({
       id: e.id, label: libelleDeValeur(progressionModeSchema, e.mode),
       sub: `DR ${fourchette(e.min, e.max)}`, desc: e.desc, source: src(e.source, cat),
     })),
   },
   seaNavigation: {
-    label: 'codex.fiche.navigationMaritimeProgressionSalissuresOrientationPhares', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 13/15',
+    label: 'codex.fiche.navigationMaritimeProgressionSalissuresOrientationPhares', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 59-70/78-81',
     build: (_bibliotheque, cat) => {
       const n = cat[fichierNavigationMaritime];
       if (!n) return [];
-      const derive = n.orientation.reperes.find((r) => r.issue === 'derive-majeure'); // MDG 13 l.319
+      const derive = n.orientation.reperes.find((r) => r.tenueDuCap === 'derive-majeure'); // MDG 64 l.16
       return [{
-        id: 'seaNavigation', label: tr('codex.fiche.navigationMaritime'), source: src(n.epuisement.source, cat),
+        id: n.id, label: tr('codex.fiche.navigationMaritime'), source: src(n.epuisement.source, cat),
         sections: () => sections(
           {
             title: tr('codex.fiche.epuisementDeLEquipage'), layout: 'list',
@@ -442,12 +450,12 @@ export const CATEGORIES_VOYAGE = {
     },
   },
   seaPerils: {
-    label: 'codex.fiche.perilsEnMerEchouageIcebergsDetroits', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 13',
+    label: 'codex.fiche.perilsEnMerEchouageIcebergsDetroits', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 67',
     build: (_bibliotheque, cat) => {
       const p = cat[fichierPerilsMaritimes];
       if (!p) return [];
       return [{
-        id: 'seaPerils', label: tr('codex.fiche.perilsEnMer'), desc: p.echouer.desc, source: src(p.echouer.source, cat),
+        id: p.id, label: tr('codex.fiche.perilsEnMer'), desc: p.echouer.desc, source: src(p.echouer.source, cat),
         sections: () => sections(
           {
             title: tr('codex.fiche.dangersFlottants'), layout: 'list',
@@ -470,13 +478,13 @@ export const CATEGORIES_VOYAGE = {
     },
   },
   seaCargo: {
-    label: 'codex.fiche.commerceMaritimeAchatVenteSurcharge', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 15',
+    label: 'codex.fiche.commerceMaritimeAchatVenteSurcharge', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 81',
     build: (_bibliotheque, cat) => {
       const c = cat[fichierCommerceMaritime];
       if (!c) return [];
       const { achat, vente, surcharge, opportunite } = c;
       return [{
-        id: 'seaCargo', label: c.label, source: src(c.source, cat),
+        id: c.id, label: c.label, source: src(c.source, cat),
         sections: () => sections(
           {
             title: tr('codex.fiche.achat'), layout: 'list',
@@ -527,13 +535,13 @@ export const CATEGORIES_VOYAGE = {
     },
   },
   landCargo: {
-    label: 'codex.fiche.commerceTerrestreEtFluvialVinAchat', group: 'tables', cluster: 'codex.fiche.voyageTerrestre', sourceRef: 'MSRC 13',
+    label: 'codex.fiche.commerceTerrestreEtFluvialVinAchat', group: 'tables', cluster: 'codex.fiche.voyageTerrestre', sourceRef: 'MSRC 40',
     build: (_bibliotheque, cat) => {
       const c = cat[fichierCommerceTerrestre];
       if (!c) return [];
       const { achat, vente, ragot } = c;
       return [{
-        id: 'landCargo', label: c.label, source: src(achat.source, cat),
+        id: c.id, label: c.label, source: src(achat.source, cat),
         meta: facts(fact(tr('codex.fiche.ragot'), libelleDeDifficulte(ragot.difficulty, coeurDeLaPartie(cat)))),
         sections: () => sections(
           {
@@ -637,19 +645,19 @@ export const CATEGORIES_VOYAGE = {
     },
   },
   crewMorale: {
-    label: 'codex.fiche.moralDEquipage', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 14',
+    label: 'codex.fiche.moralDEquipage', group: 'tables', cluster: 'codex.fiche.merRiviere', sourceRef: 'MDG 71-77',
     build: (_bibliotheque, cat) => {
       const c = cat[fichierMoral];
       if (!c) return [];
-      const facteur = (id: string): string => entreeDe('jauges', c.jauge.id, cat)?.facteurs.find((f) => f.id === id)?.label ?? id;
+      const facteur = (id: string): string => garanti(entreeDe('jauges', c.jauge.id, cat)?.facteurs.find((f) => f.id === id), id, 'facteur de la jauge').label;
       return [{
-        id: 'crewMorale', label: c.label, source: src(c.source, cat),
+        id: c.id, label: c.label, source: src(c.source, cat),
         sections: () => sections(
           { title: tr('codex.fiche.jauge'), layout: 'chips', rows: [idRefRow('jauges', c.jauge.id, undefined, undefined, cat)] },
           { title: tr('codex.fiche.paies'), layout: 'list', rows: c.paies.map((p): CodexRow => ({ t: 'kv', k: facteur(p.facteur.id), v: `×${p.foisLaSolde}${p.recommandee ? tr('codex.fiche.paieRecommandee') : ''}` })) },
           {
             title: tr('codex.fiche.constatsDuBord'), layout: 'list',
-            rows: c.circonstances.map(({ fait, facteur: f }): CodexRow => ({
+            rows: c.circonstances.map(({ constatDuBord: fait, facteur: f }): CodexRow => ({
               t: 'kv', v: facteur(f.id),
               k: typeof fait === 'string' ? libelleDeValeur(constatDuBordSchema, fait) : tr('codex.fiche.seulVivre', { vivre: refLabelAuCatalogue('trappings', fait.vivreSeul, undefined, cat) }),
             })),

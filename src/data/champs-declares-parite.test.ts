@@ -36,7 +36,7 @@ describe('#1318 E4/C4-δ2 — parité « le moteur ne nomme plus d’id, l’ent
     expect(armes.map((t) => `${t.id}:${t.specsSource}`)).toEqual(expect.arrayContaining(['a-distance:weaponsRanged', 'arme:weaponsMelee']));
   });
 
-  it('TRAITS — `horsDeLaCreation` : exactement Arme, Armure et À distance (LDB 85 l.9, l.33, l.39 ; #6003), Familier lié (ADE3 70 l.47), Familier créé (VDM 13 l.514) et les trois Traits « Sans… » de son Rituel (VDM 02 l.528-530), les techniques de la danse de l’épée, les Dons de Khaine et leurs marques (HEPG 30 ; TOS 29 ; #7492), l’étreinte des Mains de Karkora (VDM 04 l.483), les cinq Traits que posent des Sorts des Vents (#6255), les deux manœuvres gagnées à l’interlude (AA 12 l.9-18, l.28-30), et les Pointes de la Peau hérissée (EDOC 12 l.121)', () => {
+  it('TRAITS — `horsDeLaCreation` : exactement Arme, Armure et À distance (LDB 85 l.9, l.33, l.39 ; #6003), Familier lié (ADE3 70 l.47), Familier créé (VDM 83 l.155) et les trois Traits « Sans… » de son Rituel (VDM 12 l.168-170), les techniques de la danse de l’épée, les Dons de Khaine et leurs marques (HEPG 30 ; TOS 29 ; #7492), l’étreinte des Mains de Karkora (VDM 27 l.230), les cinq Traits que posent des Sorts des Vents (#6255), les deux manœuvres gagnées à l’interlude (AA 85 l.9-18, l.28-30), et les Pointes de la Peau hérissée (EDOC 084 l.70)', () => {
     expect(traits.filter((t) => t.horsDeLaCreation).map((t) => t.id).sort()).toEqual([
       'a-distance', 'arme', 'armure', 'familier-cree', 'familier-lie', 'sans-bras', 'sans-odorat', 'sans-parole',
       'runes-des-cadai', 'coup-final-du-maitre', 'envol-du-phenix', 'ombres-de-loec', 'voie-de-la-pluie', 'voie-de-la-tempete', 'voie-des-eaux-vives', 'voie-du-faucon', 'voie-du-givre', 'voie-du-soleil',
@@ -68,7 +68,7 @@ describe('#1318 E4/C4-δ2 — parité « le moteur ne nomme plus d’id, l’ent
   });
 
   it('TALENTS — `grantsArcaneDomain` : exactement Magie des Arcanes (engine/careerSlots)', () => {
-    // Champ DÉDIÉ, pas `specsSource` : le plafond `LDB 46 l.177` porte sur le Talent qui fait PRATIQUER
+    // Champ DÉDIÉ, pas `specsSource` : le plafond `LDB 46 l.180` porte sur le Talent qui fait PRATIQUER
     // un Domaine — nommer un Domaine dans son pool de spec ne suffirait pas à peser au plafond.
     expect(talents.filter((t) => t.grantsArcaneDomain).map((t) => t.id)).toEqual(['magie-des-arcanes']);
   });
@@ -119,18 +119,18 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
     expect(paies.filter((p) => p.foisLaSolde === 0).length).toBeGreaterThan(0);
   });
 
-  it('TESTS D’ÉQUIPAGE — `moraleOnNegativeDR` : exactement Rude épreuve (MDG 14 l.110)', () => {
+  it('TESTS D’ÉQUIPAGE — `moraleOnNegativeDR` : exactement Rude épreuve (MDG 73 l.55)', () => {
     expect(crewTestTypes.filter((t) => t.moraleOnNegativeDR).map((t) => t.id)).toEqual(['rude-epreuve']);
   });
 
-  it('TESTS D’ÉQUIPAGE — `steering` : exactement la Manœuvre (Test qui DIRIGE, MDG 14 l.76)', () => {
+  it('TESTS D’ÉQUIPAGE — `steering` : exactement la Manœuvre (Test qui DIRIGE, MDG 73 l.21)', () => {
     expect(crewTestTypes.filter((t) => t.steering).map((t) => t.id)).toEqual(['manoeuvre']);
   });
 
   it('ACTIVITÉS DE BATAILLE — `testModFrom` : exactement Planification, sur le réservoir que les autres créditent', () => {
     const plan = activityById('planification')!;
     expect(plan.testModFrom).toBe('planningBonus');
-    // Le réservoir LU est bien celui que Repérage/Infiltration ALIMENTENT (ADE II 8 l.75/100) :
+    // Le réservoir LU est bien celui que Repérage/Infiltration ALIMENTENT (ADE II 28 l.19/44) :
     // la paire producteur ⇄ consommateur se mesure, elle n'est pas recopiée à la main.
     const crediteurs = ['reperage', 'infiltration']
       .map((id) => activityById(id)!)
@@ -138,7 +138,7 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
     expect(crediteurs.map((d) => d.id)).toEqual(['reperage', 'infiltration']);
   });
 
-  it('ACTIVITÉS DE BATAILLE — `difficultyFrom` : exactement le Discours inspirant (écart de Puissance, l.71)', () => {
+  it('ACTIVITÉS DE BATAILLE — `difficultyFrom` : exactement le Discours inspirant (écart de Puissance, ADE II 28 l.15)', () => {
     const porteuses = ['inspire', 'planification', 'infiltration', 'reperage', 'sabotage', 'rassembler-des-forces']
       .map((id) => activityById(id)!)
       .filter((d) => d.difficultyFrom);
@@ -169,7 +169,7 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
     });
   });
 
-  it('INCIDENTS DE MONTE — chaque suite mécanique porte exactement les entrées que le moteur nommait (EDOC 07)', () => {
+  it('INCIDENTS DE MONTE — chaque suite mécanique porte exactement les entrées que le moteur nommait (EDOC 040-047)', () => {
     const incidents = rangeesDeVoyage('monte', catalogueDuProcessus());
     const porteuses = (pred: (m: NonNullable<(typeof incidents)[number]['mount']>) => unknown): string[] =>
       incidents.filter((e) => e.mount && pred(e.mount)).map((e) => e.id);
@@ -191,7 +191,7 @@ describe('#1318 E4/C4-δ3 — parité des champs déclarés de la couche activit
   });
 
   it('CARGAISONS — `tradeHub` : le marqueur « Commerce » de CHAQUE voie, et les deux commerces le lisent', () => {
-    // MSRC 13 l.24-28, MDG 15 l.320
+    // MSRC 40 l.23-27, MDG 81 l.15
     const cat = catalogueDuProcessus();
     const marqueurs = (voie: string, hub: boolean) =>
       collectionDuCatalogue('cargoes', cat).filter((e) => e.voie === voie && !isEchangeable(e) && isTradeHubEntry(e) === hub).map((e) => e.id);

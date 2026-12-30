@@ -28,9 +28,7 @@ Les Possessions peuvent être rassemblées dans des sacs à dos, des sacs et des
 
 **Cruche :** Capacité : 4/5 litres de liquide. **Flasque :** Capacité : 1 demi-litre de liquide.
 
-**Grand sac :** nécessite une main pour être transporté (ou deux
-
-mains s'il est plein).
+**Grand sac :** nécessite une main pour être transporté (ou deux mains s'il est plein).
 
 **Outre :** capacité : 4/5 litres de liquide. **Sac :** nécessite 1 main pour être transporté.
 

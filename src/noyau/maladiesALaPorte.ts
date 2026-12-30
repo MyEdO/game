@@ -1,7 +1,7 @@
 /**
  * LES DÉS D'UNE MALADIE À LA PORTE : l'incubation, la Durée et ce qui l'allonge, une étape par temps dû
  * (`engine/disease.TempsDu`), l'épreuve que certaines maladies tirent avant leur Test, et le d100 d'un vivre qui lasse.
- * LDB 20 l.10-14, l.200 ; EDOC 08 l.92 ; Lustria 79 l.111-126 ; SYL 16 l.72 ; #6539
+ * LDB 20 l.10-14, l.194 ; EDOC 052 l.45 ; Lustria 79 l.111-126 ; SYL 16 l.72 ; #6539
  */
 import type { Ciel } from '../engine/ciel';
 import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -80,7 +80,7 @@ export const etapeDuRisque = (id: string, porteurId: string, risque: Pick<Extrac
  *  avant que son dé ne tombe. `ouvrir` reçoit un temps à tirer ; `defer`, ce que doit la fiche d'un porteur que l'horloge suit,
  *  celle d'un PNJ gardée sous `sceneId` comprise : ses étapes sont celles de l'entretien, en file jusqu'à la fin d'une bataille
  *  (#253), d'office pour un membre hors du groupe (`differe`). La suite de l'appelant attend les étapes ouvertes. LDB 20 l.10-14,
- *  l.200 ; MSRC 16 l.134 */
+ *  l.200 ; MSRC 55 l.74 */
 export function avecLesDus<T>(
   get: Get, set: Set, geste: (ouvrir: OuvreurDeTemps, defer: (porteur: Combatant, sceneId?: string) => UpkeepDeferTest) => T,
 ): T {
@@ -137,7 +137,7 @@ const tablesDesEpreuves = memoParIdentite((cat: Catalogue) => new Map<string, Ta
   }),
 ));
 
-/** Une exposition à une maladie qui tire son épreuve : ses crans de Difficulté, son incubation « Instantanée ». EDO App.2 l.228-230 */
+/** Une exposition à une maladie qui tire son épreuve : ses crans de Difficulté, son incubation « Instantanée ». EDO 82 l.59-61 */
 export interface EpreuveATirer { maladieId: string; crans: number; instant?: true }
 
 /** L'étape de l'épreuve que tire la maladie `maladieId` pour `porteurId`. Lustria 79 l.111-126 */
@@ -161,7 +161,7 @@ export function ouvrirLesEpreuves(get: Get, set: Set, porteurId: string, aTirer:
   if (steps.length) openSequence(get, set, { title: t('step.contagion'), icon: 'medical/infection', purpose: 'test', steps });
 }
 
-/** La bande du Test de Contraction `test` que doivent `porteurs`. LDB 20 l.25/51 ; EDO App.2 l.228-230 */
+/** La bande du Test de Contraction `test` que doivent `porteurs`. LDB 20 l.25/51 ; EDO 82 l.59-61 */
 export const bandeDeContraction = (
   id: string, kind: 'maladieDeFinDeCombat' | 'maladieDeLEquipage', label: PlayerText,
   { disease, difficulty, entry, instant, transmetteur }: { disease: string; difficulty: Difficulty; entry?: ContractionEntry; instant?: boolean; transmetteur?: TransmetteurDeMaladie },
@@ -200,7 +200,7 @@ function testsDus(get: Get, set: Set, step: CascadeStep, hero: Combatant, rang: 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    // LDB 20 l.10-14, l.200 ; EDOC 09 l.21
+    // LDB 20 l.10-14, l.194 ; EDOC 055 l.13
     'temps-de-maladie': (get, set, step, hero, ctx) => {
       const total = step.de?.result?.total;
       if (total === undefined) return;

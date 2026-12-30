@@ -261,7 +261,7 @@ export function offreAuNegoce<O extends OffrePrise>(offre: O, flow: Flow, pct: n
  *  `ccDuHeros`), le premier Test de `flow` dont le preneur ne peut tenter aucune voie (`refusDuPreneur`), le refus
  *  d'ouverture de `flow` porté par le preneur (`refusDOuvrirLeFlow`), puis son prix que les bourses ne couvrent pas (`refusDuPrix`) ; `null` :
  *  elle se joue. Verdict COMMUN de l'action authorée d'une entité (`refusDeJouerAction`), de l'offre d'un établissement
- *  (`refusDePrendreLOffre`) et de l'Activité d'interlude (`refusDeLActivite`). PUR. LDB 09 l.30 ; LDB 23 l.197 */
+ *  (`refusDePrendreLOffre`) et de l'Activité d'interlude (`refusDeLActivite`). PUR. LDB 09 l.30 ; LDB 23 l.195 */
 export function refusDeLOffre(s: JeuDExploration, offre: OffrePrise, flow: Flow, preneur?: Combatant): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   return refusDAccesDuPreneur(s, offre, preneur)
@@ -322,7 +322,7 @@ function minutesDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, offre: OffrePris
  *  (`OCCUPER_LE_TOUR`) quand l'offre prend le tour, le Flow joué (`runFlow`), porté par
  *  le `preneur`, sinon par ce membre, puis
  *  l'horloge (`minutesDeLOffre`) et les clôtures du porteur (`cloturer`). Le cœur COMMUN de `jouerAction`, de
- *  `prendreLOffre`, de son Marchandage et de l'Activité d'interlude. LDB 23 l.197 ; MyEdO/game#7017 ; MyEdO/game#7105 */
+ *  `prendreLOffre`, de son Marchandage et de l'Activité d'interlude. LDB 23 l.195 ; MyEdO/game#7017 ; MyEdO/game#7105 */
 export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: number): void {
   const { nom, libelle, clotures, compagnie, preneur } = prise;
   const { offre, flow } = offreAuNegoce(prise.offre, prise.flow, pct);

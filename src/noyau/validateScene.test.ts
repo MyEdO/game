@@ -714,7 +714,7 @@ describe('validateScene — POI de plan (#345 phase 5)', () => {
       id: 'w', label: 'Carte',
       places: [{
         id: lieuDeTest('lieu'), label: 'Lieu', pos: { x: 0, y: 0 }, scene: { id: 'A' },
-        port: { ref: undefined, taille: 1, richesse: 1, production: [] } as unknown as MapPlace['port'],
+        port: { navalPort: undefined, taille: 1, richesse: 1, production: [] } as unknown as MapPlace['port'],
         poi: [{ id: 'poi-1', pos: { x: 10, y: 10 }, service: { id: 'port' } }],
       }],
       routes: [],
@@ -793,7 +793,7 @@ describe('validateScene — POI de plan (#345 phase 5)', () => {
       id: 'w', label: 'Carte', routes: [],
       places: [{
         ...place(undefined, [{ id: etablissementDeTest('port'), kind: { id: 'temple' } }]),
-        port: { ref: undefined, taille: 1, richesse: 1, production: [] } as unknown as MapPlace['port'],
+        port: { navalPort: undefined, taille: 1, richesse: 1, production: [] } as unknown as MapPlace['port'],
       }],
     }, undefined, CAT);
     expect(msgs(w.filter((x) => x.level === 'error'))).toEqual(['Lieu « Lieu » → deux services du lieu portent l’identifiant « port »']);

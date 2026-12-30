@@ -1,6 +1,6 @@
 /**
  * Les maladies d'une bête possédée qui suit le groupe progressent, se soignent et guérissent chaque jour comme celles
- * d'un héros (#6279). LDB 20 l.10-14 ; LDB 09 l.254, l.265, l.521, l.523 ; EDOC 09 l.21
+ * d'un héros (#6279). LDB 20 l.10-14 ; LDB 09 l.254, l.265, l.519, l.521 ; EDOC 055 l.13
  */
 import { describe, it, expect } from 'vitest';
 import { tableTotale } from '../lib/tableTotale';
@@ -142,7 +142,7 @@ const carte: WorldMap = {
   routes: [{ id: 'route-des-betes', a: { id: lieuDeTest('depart') }, b: { id: lieuDeTest('arrivee') }, km: 60, modes: ['pied'] }],
 };
 
-describe('maladie d’une bête contractée en route, sous les Étapes de voyage (EDOC 09 l.21)', () => {
+describe('maladie d’une bête contractée en route, sous les Étapes de voyage (EDOC 055 l.13)', () => {
   it('celle portée au départ se déclare en route, celle contractée en route attend l’arrivée', () => {
     const catalogue = catalogueDeTest(livre({ 'voyage-etapes': true }));
     const incubant = (id: string) => contractDisease(id, { incubation: enJours(1), duration: enJours(10) }, catalogue)!;

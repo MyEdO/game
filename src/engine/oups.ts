@@ -63,7 +63,7 @@ export interface MaladresseATirer { tableau: TableauDeMaladresse; jetDuTest: num
 export type Maladresse = MaladresseATirer | OupsResolved;
 export const estATirer = (m: Maladresse | null): m is MaladresseATirer => !!m && 'tableau' in m;
 
-/** Une Maladresse = jet d100 raté ET (double (11,22,…,99,00), OU — Doigts amputés, LDB 18 l.251 — chiffre
+/** Une Maladresse = jet d100 raté ET (double (11,22,…,99,00), OU — Doigts amputés, LDB 18 l.249 — chiffre
  *  des unités du jet ∈ [1..fingersLost] si le Test implique une main où `fingersLost` doigts ont été
  *  perdus). `fingersLost` omis/0 = comportement d'origine (LDB 14 l.19). */
 export function isFumble(roll: number, success: boolean, fingersLost = 0): boolean {
@@ -75,24 +75,24 @@ export function isFumble(roll: number, success: boolean, fingersLost = 0): boole
 }
 
 /** Le jet naturel `jet` d'un Test de Corps à corps fait `arme` en main est-il une Maladresse de `porteur` ? LDB 14 l.19 ;
- *  LDB 62 l.315 ; LDB 18 l.251 */
+ *  LDB 62 l.313 ; LDB 18 l.249 */
 export function testMaladroit({ roll, success }: { roll: number; success: boolean }, arme: Weapon | undefined, porteur: Combatant | undefined, cat: Catalogue): boolean {
   return isFumble(roll, success, porteur && arme ? maxFingersLostForWeapon(porteur, arme, cat) : 0) || dangerousNine(arme, roll, success, cat);
 }
 
-/** LDB 14 l.34 ; LDB 85 l.249 ; LDB 62 l.178 ; AA 10 l.150, l.165 ; #4345 */
+/** LDB 14 l.34 ; LDB 85 l.249 ; LDB 62 l.176 ; AA 78 l.17, l.31 ; #4345 */
 export function armeAPoudre(w: Weapon, cat: Catalogue = catalogueDuProcessus()): boolean {
   const groupe = groupeDeLArme(w, cat);
   return groupeAPoudre(groupe, cat) || groupe === 'explosifs' || resolveQualities(w, cat).some((r) => r.caps?.firearm);
 }
 
-/** Ce qui cause l'Incident de Tir de l'arme selon ses qualités ; chaque tir l'emporte. ADE I 08 l.99 */
+/** Ce qui cause l'Incident de Tir de l'arme selon ses qualités ; chaque tir l'emporte. ADE I 41 l.99 */
 function causeDIncident(arme: Weapon, cat: Catalogue): QualityCapabilities['incidentDeTir'] {
   const causes = resolveQualities(arme, cat).flatMap((r) => r.caps?.incidentDeTir ?? []);
   return causes.includes('chaqueTir') ? 'chaqueTir' : causes[0];
 }
 
-/** Chaque tir de l'arme cause-t-il un Incident de Tir, son Test fût-il réussi. ADE I 08 l.99 */
+/** Chaque tir de l'arme cause-t-il un Incident de Tir, son Test fût-il réussi. ADE I 41 l.99 */
 export const incidentAChaqueTir = (arme: Weapon, cat: Catalogue): boolean => causeDIncident(arme, cat) === 'chaqueTir';
 
 /** L'arme explose-t-elle de toute sa Salve sur 00, sa table d'Incidents par Salve cédant à celle de l'Incident de Tir. DPG 24 l.19 */
@@ -108,7 +108,7 @@ export const rateATousSesEchecs = (arme: Weapon, cat: Catalogue): boolean => rat
 /** L'Incident de Tir que cause ce jet de Maladresse sous le cœur de `cat` : résolu par le jet même, ou à tirer sur sa
  *  table (`desDOups`) ; `null` hors incident, dont les jets sont ceux des ratés propres (`ratesPropresDeLArme`), sinon de la qualité
  *  `incidentDeTir` de l'arme, sinon ceux du cœur ; `auLoin` : le coup vise au-delà de la Portée moyenne. LDB 14 l.19, l.34 ; CRB 036 l.102 ; DPG 24 l.19 ; DPG 25 l.64 ;
- *  DPG 27 l.42, l.58 ; DPG 30 l.159 ; ADE I 08 l.99 */
+ *  DPG 27 l.42, l.58 ; DPG 30 l.159 ; ADE I 41 l.99 */
 export function incidentDeTir(arme: Weapon, jetDeMaladresse: number, cat: Catalogue = catalogueDuProcessus(), auLoin = false): Maladresse | null {
   const propres = ratesPropresDeLArme(arme, cat);
   if (propres) return propres.jets !== 'doubles' || isDoubleRoll(jetDeMaladresse) ? { tableau: propres.tableau, jetDuTest: jetDeMaladresse } : null;
@@ -161,10 +161,10 @@ export function lireLesOups(die: number, { tableau, jetDuTest: jet }: Maladresse
 }
 
 /** Le jet du Test qui a causé la Maladresse : celui qui touche, et dont le dé des unités donne le DR. LDB 14 l.30, l.34 ;
- *  CRB 036 l.92 ; AA 10 l.274-276 */
+ *  CRB 036 l.92 ; AA 79 l.48-50 */
 export const jetDuTest = (r: Pick<OupsResolved, 'roll' | 'jetDuTest'>): number => r.jetDuTest ?? r.roll;
 
-/** La clé du dé de la table des Incidents par Salve. AA 10 l.270 */
+/** La clé du dé de la table des Incidents par Salve. AA 79 l.44 */
 export const CLE_DE_LA_TABLE_DE_SALVE = 'salve-table';
 
 /** La clé du dé de la table de la Maladresse, le premier de sa grappe (`desDOups`). */
@@ -189,7 +189,7 @@ export function oupsTire(m: Maladresse, des: ReadonlyMap<string, number>, cat: C
 }
 
 /** LA LECTURE que la porte fera du dé demandé par la grappe (#1508 T3b-4) : un SEUIL « 1d10 ≥ Indice »
- *  (la Sauvegarde Solide, `LDB 60 l.30`), une TABLE (les Incidents de Tir par Salve, `AA 10 l.270`) ou un RANG (l'allié
+ *  (la Sauvegarde Solide, `LDB 60 l.30`), une TABLE (les Incidents de Tir par Salve, `AA 79 l.44`) ou un RANG (l'allié
  *  touché, `LDB 14 l.30`).
  *  Le moteur DIT la lecture ; la porte sait seule ouvrir l'étape qui la porte. */
 export type LectureDeCasse =
@@ -208,7 +208,7 @@ export const SOURCE_SOLIDE: SourceDeSauvegarde = Object.freeze({ kind: 'qualite'
 
 const D10_SOLIDE: DiceSpec = Object.freeze({ n: 1, sides: 10 }); // #2097
 
-/** LDB 60 l.30 ; LDB 62 l.262 */
+/** LDB 60 l.30 ; LDB 62 l.260 */
 function seuilSolide(c: Combatant, weapon: Weapon, cat: Catalogue): number | null {
   const it = objetSourceDeLArme(c, weapon);
   const source = it ?? weapon;
@@ -232,12 +232,12 @@ const deSolide = (cle: string, indice: number, arme: string): DemandeDeCasse =>
  *  - `cote`        : le côté où dévie le projectile d'un raté latéral (LRCC 21 l.138) ;
  *  - `solide`      : la Sauvegarde Solide (`LDB 60 l.30`), dès qu'une cause au moins casse l'arme —
  *                    Bâclé (`LDB 60 l.50`), Incident de tir (`LDB 14 l.34`) ;
- *  - `salve-table` : une arme à Atout *Salve* tire EN PLUS sur sa table (`AA 10 l.264`), hors `exploseDeSaSalve` (`DPG 24 l.19`) ;
+ *  - `salve-table` : une arme à Atout *Salve* tire EN PLUS sur sa table (`AA 79 l.38`), hors `exploseDeSaSalve` (`DPG 24 l.19`) ;
  *  - `long-feu`, puis `degagement` si le coup est perdu : la rangée de l'Incident de Tir qui les porte (`DPG 27 l.16-17`) ;
  *  - `minuterie`  : les Rounds où le coup reste coincé dans sa pièce (`DPG 30 l.165-167`).
  *
  * UNE sauvegarde Solide par Maladresse, lue par chacune de ses causes de cassure (tableau de Salve
- * compris, `AA 10 l.274-276`) : #1508, commentaire du 2026-09-26, « Une sauvegarde par Incident
+ * compris, `AA 79 l.48-50`) : #1508, commentaire du 2026-09-26, « Une sauvegarde par Incident
  * (Recommended) » ; #1764, commentaire du 2026-09-27, « Une par événement (Recommended) ».
  *
  * L'applier sert la PREMIÈRE ; aucune, la Maladresse s'applique.
@@ -281,13 +281,13 @@ export const exploseAuHasard = (arme: Weapon, r: OupsResolved, cat: Catalogue): 
 /** La clé de LA Sauvegarde Solide d'une Maladresse — celle que chaque cause de cassure lit. */
 export const CLE_SOLIDE = 'solide';
 
-/** LDB 60 l.50 ; LDB 14 l.34 ; CRB 036 l.113 ; AA 10 l.274-276 ; EW 19 l.99-101 ; LRCC 21 l.201 */
+/** LDB 60 l.50 ; LDB 14 l.34 ; CRB 036 l.113 ; AA 79 l.48-50 ; EW 19 l.99-101 ; LRCC 21 l.201 */
 export function casseSurMaladresse(weapon: Weapon, r: OupsResolved, cat: Catalogue = catalogueDuProcessus(), des?: ReadonlyMap<string, number>): boolean {
   const salve = des?.get(CLE_DE_LA_TABLE_DE_SALVE);
   return !!qualiteACapacite(weapon, 'casseSurMaladresse', cat) || !!r.explosion || !!r.rate?.detruite || (salve !== undefined && lireSalveMisfire(salve, 0, cat).destroyed);
 }
 
-/** LDB 60 l.30 ; LDB 62 l.280 */
+/** LDB 60 l.30 ; LDB 62 l.278 */
 export function desDeBrisDeLame(porteur: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): DemandeDeCasse[] {
   const indice = seuilSolide(porteur, weapon, cat);
   return indice == null ? [] : [deSolide('piege-a-lame-solide', indice, weapon.label)];

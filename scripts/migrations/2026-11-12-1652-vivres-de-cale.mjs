@@ -4,14 +4,14 @@
  *
  *   cible                              geste
  *   `sea-navigation` `longsVoyages`    `rationDeCale` → `vivresDeCale` : le frais, la nourriture préservée, les
- *                                      biscuits de mer ; `maison` : l'ordre, le périssable d'abord   MDG 14 l.238, l.263
- *   `vaisseau-de-pestiferes`           `provisions` `rations` → `ration-biscuits-de-mer`               MDG 15 l.194
- *   `ile-inconnue`                     `provisions` `jours` → `nourriture-courses-journee`             MDG 15 l.223
- *   `manne-de-manann`                  `provisions` `jours` → `nourriture-courses-journee`             MDG 15 l.235-236
- *   `port-desert`                      `provisions` `jours` → `ration-nourriture-preservee`, `maison`  MDG 15 l.249
+ *                                      biscuits de mer ; `maison` : l'ordre, le périssable d'abord   MDG 76 l.5, l.29
+ *   `vaisseau-de-pestiferes`           `provisions` `rations` → `ration-biscuits-de-mer`               MDG 79 l.95
+ *   `ile-inconnue`                     `provisions` `jours` → `nourriture-courses-journee`             MDG 79 l.158
+ *   `manne-de-manann`                  `provisions` `jours` → `nourriture-courses-journee`             MDG 79 l.158
+ *   `port-desert`                      `provisions` `jours` → `ration-nourriture-preservee`, `maison`  MDG 79 l.169
  *
  * Valeurs MAISON, sur la consigne de l'utilisateur du 2026-11-07 : l'ordre de consommation, et le vivre du butin
- * du port désert, que MDG 15 l.249 ne type pas.
+ * du port désert, que MDG 79 l.169 ne type pas.
  *
  * Entrées : src/data/sea-events.json, src/data/sea-navigation.json. Une rangée nommée absente, comme un
  * `longsVoyages` absent, n'est pas une anomalie : la migration rejouée après sa suppression sort 0 sans écrire.
@@ -34,7 +34,7 @@ const FRAIS = 'nourriture-courses-journee';
 const PRESERVEE = 'ration-nourriture-preservee';
 const BISCUITS = 'ration-biscuits-de-mer';
 const VIVRES_DE_CALE = [{ id: FRAIS }, { id: PRESERVEE }, { id: BISCUITS }];
-const MAISON_DES_VIVRES = `L'équipage mange les vivres de la cale dans l'ordre de la liste, le périssable d'abord (MDG 14 l.238, l.263) (${CONSIGNE}).`;
+const MAISON_DES_VIVRES = `L'équipage mange les vivres de la cale dans l'ordre de la liste, le périssable d'abord (MDG 76 l.5, l.29) (${CONSIGNE}).`;
 const MAISON_DU_PORT_DESERT = `Le butin : 1d10 jours de vivres (l.235), de la nourriture préservée (l.249 ne type pas les provisions), et 1d100 Enc de cargaison (l.209) (${CONSIGNE}).`;
 const MAISON_DU_PORT_DESERT_AVANT = `Le butin : 1d10 jours de vivres (l.235) et 1d100 Enc de cargaison (l.209) (${CONSIGNE}).`;
 

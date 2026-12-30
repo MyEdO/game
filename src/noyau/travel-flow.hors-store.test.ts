@@ -1,5 +1,5 @@
 /**
- * VOYAGE TERRESTRE (LDB « Voyage » + EDOC 8 « Voyage par Étapes ») — la journée de route JOUÉE.
+ * VOYAGE TERRESTRE (LDB « Voyage » + EDOC 050 « Voyage par Étapes ») — la journée de route JOUÉE.
  * Depuis la Phase B, TOUS les jets du JOUR terrestre (Activités de l'Étape, Exposition de fin d'Étape,
  * péripéties Survie/Perception) passent par la MÊME cascade (`purpose:'travelDay'`) que le voyage fluvial et
  * la nuit : influençable jour par jour (Chance/Pacte/Résilience), jouée d'office sous ordres (`TravelPlan.orders`,
@@ -218,7 +218,7 @@ describe('cascade du JOUR terrestre — les jets d’Étape sont influençables 
     expect(meteo.table!.mod ?? 0).toBe(0);
   });
 
-  it('la région de la route décale le jet de Météo d’Étape : la plus interne qui en déclare un, borné à la table (EDOC 08 l.62-66)', () => {
+  it('la région de la route décale le jet de Météo d’Étape : la plus interne qui en déclare un, borné à la table (EDOC 052 l.17-21)', () => {
     seedBattleRng(1);
     const carte: WorldMap = {
       ...map({ km: 12, perilDie: 0, region: { id: regionDeTest('fief') } }),
@@ -305,7 +305,7 @@ describe('cascade du JOUR terrestre — les jets d’Étape sont influençables 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('GOLDEN — issues figées à graine égale', () => {
 
-  // EDOC 8 l.145 ; LDB 09 l.558-560
+  // EDOC 053 l.19 ; LDB 09 l.556-558
   it('Approvisionnement seed 1 : fourrage réussi (DR 7), 8 rations reçues par le seul héros', () => {
     allumerLesEtapes();
     seedBattleRng(1);
@@ -379,7 +379,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
     expect(faitsDe(st.journal).filter((f) => f.genre === 'blessures')).toEqual([expect.objectContaining({ cible: h.id, valeur: 7 })]);
   });
 
-  it('Péripétie seed 3 : guérison complète, munition logée plafonne le soin (LDB 62 l.250)', () => {
+  it('Péripétie seed 3 : guérison complète, munition logée plafonne le soin (LDB 62 l.248)', () => {
     seedBattleRng(3);
     const h = hero({ wounds: blessuresDeBase(12, 5), conditions: [{ id: 'munition-logee', value: 1 }] });
     setup(map({ km: 12, perilDie: 8 }), [h]);
@@ -404,7 +404,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
     expect(st.journal.map(donneeDe), 'la Rencontre tirée, désignée au journal').toContainEqual({ category: 'effectTableRows', id: 'rencontre-reposante' });
   });
 
-  it('Rencontre seed 7 : « guerisonComplete » avec munition logée → soin plafonné (LDB 62 l.250)', () => {
+  it('Rencontre seed 7 : « guerisonComplete » avec munition logée → soin plafonné (LDB 62 l.248)', () => {
     allumerLesEtapes();
     seedBattleRng(7);
     const h = hero({ travelRole: { activityId: 'approvisionnement' }, items: [], skills: [{ id: 'survie-en-exterieur', advances: 60 } as any], wounds: blessuresDeBase(12, 5), conditions: [{ id: 'munition-logee', value: 1 }] });
@@ -657,7 +657,7 @@ describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => 
     set({ party: get().party.map((h) => h.id === enRoute.id ? { ...h, diseases: [rhume(0.25)] } : h) });
     const phase = (id: string) => get().party.find((h) => h.id === id)?.diseases?.[0]?.phase;
     get().fenetreValider('repos');
-    // LDB 09 l.554
+    // LDB 09 l.552
     for (let i = 0; i < 6 && get().pendingCascade?.participants[0]?.kind === 'campement'; i++) avanceEtapeCascade(get);
     expect(phase(auDepart.id)).toBe('active');
     expect(phase(enRoute.id)).toBe(etapes ? 'incubation' : 'active');
@@ -681,7 +681,7 @@ describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => 
 });
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
-// #270 — Attelage FORCÉ (allure « galop », EDOC 07 l.229) : le Test de Conduite d'attelage au km est une chaîne
+// #270 — Attelage FORCÉ (allure « galop », EDOC 044 l.48) : le Test de Conduite d'attelage au km est une chaîne
 // d'étapes `rythmeForceATerre` (cascade `travelDay`), que le siège du conducteur joue, ou que la journée joue d'office.
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('#270 — allure forcée (attelage) : une seule chaîne d’étapes, tenue ou non par un humain', () => {
@@ -740,7 +740,7 @@ describe('#270 — allure forcée (attelage) : une seule chaîne d’étapes, te
 });
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
-// #341, #7490 : l'épreuve de traversée d'un temps (Neige l.86, Blizzard l.127) à l'ouverture de l'Étape, distincte de
+// #341, #7490 : l'épreuve de traversée d'un temps (Neige EDOC 052 l.39, Blizzard EDOC 052 l.80) à l'ouverture de l'Étape, distincte de
 // l'Exposition de fin d'Étape ; et le détail des modificateurs sur les rangées de bande d'Activité.
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('#341 — épreuve de traversée d’un temps à l’ouverture de l’Étape', () => {
@@ -756,7 +756,7 @@ describe('#341 — épreuve de traversée d’un temps à l’ouverture de l’�
     const step = ouvrirLEpreuve('neige');
     expect(step.participants?.map((p) => p.id)).toEqual(['h1', 'h2']);
     const enjeu = step.stake!;
-    expect('key' in enjeu && texteDeLEnjeu(enjeu.key, get().catalogue)?.texte).toContain('Résistance Accessible (+20)'); // enjeu verbatim (l.86)
+    expect('key' in enjeu && texteDeLEnjeu(enjeu.key, get().catalogue)?.texte).toContain('Résistance Accessible (+20)'); // enjeu verbatim (EDOC 052 l.39)
     const p0 = step.participants![0];
     expect(p0.target).toBe(Math.min(99, p0.base! + 20));
     expect(p0.difficulty).toBe('accessible');
@@ -794,8 +794,8 @@ describe('#341 — breakdown de mods sur les rangées BATCH d’activité (sourc
     const outPart = batch.participants!.find((p) => p.id === 'hOut')!;
     const cartoPart = batch.participants!.find((p) => p.id === 'hCarto')!;
     expect(cartoPart.teste).toEqual({ skill: { id: 'metier', spec: 'cartographe' } });
-    expect(outPart.mods?.filter((m) => m.ref?.category === 'weatherConditions').map((m) => m.value)).toEqual([-20]); // Plein air -20 (l.106)
-    expect(lignesDe(cartoPart.mods, { category: 'weatherConditions', id: 'pluie-diluvienne' }).map((m) => m.value)).toEqual([-10]); // EDOC 8 l.82, carac Dex
+    expect(outPart.mods?.filter((m) => m.ref?.category === 'weatherConditions').map((m) => m.value)).toEqual([-20]); // Plein air -20 (EDOC 053 l.15)
+    expect(lignesDe(cartoPart.mods, { category: 'weatherConditions', id: 'pluie-diluvienne' }).map((m) => m.value)).toEqual([-10]); // EDOC 052 l.35, carac Dex
   });
 
   /** #1153 L2bis (sonde du juge B3) : la rangée batch monte sa ligne par le MONTEUR — un `mods` posé
@@ -848,7 +848,7 @@ describe('Péripétie terrestre — base NUE + Soutien NOMMÉ, cible invariante 
     const jetee = testValue(lead, { skill: { id: 'survie-en-exterieur' } });
     expect(jetee, 'l’État mord le jet, pas le Niveau de Compétence').toBeLessThan(nue);
     const soutien = testeurPrevu({ membres: get().party, impose: lead }, { skill: { id: 'survie-en-exterieur' } })!.support;
-    expect(soutien.bonus, 'le camarade éligible soutient (l.195)').toBeGreaterThan(0);
+    expect(soutien.bonus, 'le camarade éligible soutient (EDOC 054 l.16)').toBeGreaterThan(0);
 
     const st = peripetieTestee('peripetie-ereintante');
     expect(st.actorId).toBe('lead');
@@ -866,7 +866,7 @@ describe('Péripétie terrestre — base NUE + Soutien NOMMÉ, cible invariante 
  * même Test de Conduite d'attelage, avec le MÊME conducteur soutenu (`LDB 12 l.189` : « le Personnage
  * qui possède la plus forte chance de réussite lance les dés. Chaque Personnage qui apporte son
  * soutien octroie un bonus de +10 au Test ») — les passagers sont adjacents (l.196) et ce Test n'est
- * pas une résistance (l.197). La pénalité de −10/km (`EDOC 07 l.229`) est fondue dans la valeur et
+ * pas une résistance (l.197). La pénalité de −10/km (`EDOC 044 l.48`) est fondue dans la valeur et
  * NOMMÉE une seule fois.
  */
 describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seule grandeur', () => {
@@ -902,7 +902,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     expect(inexplique(st)).toBe(0);
   });
 
-  it('le conducteur que le groupe désigne au 1ᵉʳ km garde les rênes au km suivant (LDB 12 l.189 ; EDOC 07 l.229)', () => {
+  it('le conducteur que le groupe désigne au 1ᵉʳ km garde les rênes au km suivant (LDB 12 l.189 ; EDOC 044 l.48)', () => {
     ouvreJournee();
     const st = () => get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
     expect(st().actorId, 'le plus fort est proposé').toBe('lead');
@@ -944,7 +944,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
   });
 
   /** La journée jouée, le km raté d'un cheveu et chaque bête tombée à `d100`, son dé de Blessures à 9 ; rend les étapes
-   *  des bêtes et le journal. EDOC 07 l.229, l.253 */
+   *  des bêtes et le journal. EDOC 044 l.48, l.72 */
   function repasserAuPas(d100: number) {
     ouvreJournee();
     const cible = garanti(get().pendingCascade!.participants[0].target, 'km', 'cible du km');
@@ -958,7 +958,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
 
   it.each([
     ['réussite', 5, []], ['échec', 50, [['etat', 1]]], ['Échec Impressionnant', 90, [['etat', 2]]],
-  ] as const)('%s d’une bête repassée au pas : un Test du monde par bête, posé, puis ses États (l.229, l.253)', (_nom, d100, attendu) => {
+  ] as const)('%s d’une bête repassée au pas : un Test du monde par bête, posé, puis ses États (EDOC 044 l.48, EDOC 044 l.72)', (_nom, d100, attendu) => {
     const { etapes, entrees } = repasserAuPas(d100);
     expect(etapes.map((e) => e.meta?.beteLiee), 'chacune la sienne').toEqual(['attelage-1', 'attelage-2']);
     expect(etapes.map((e) => [e.kind, e.worldOwner, e.target])).toEqual([['rythmeForceATerreBete', true, 45], ['rythmeForceATerreBete', true, 45]]);
@@ -966,7 +966,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     expect(pertesDesBetes(entrees)).toEqual([...attendu, ...attendu]);
   });
 
-  it('Échec Stupéfiant d’une bête : son dé de Blessures s’ouvre après son Test, moins son Bonus d’Endurance (l.253)', () => {
+  it('Échec Stupéfiant d’une bête : son dé de Blessures s’ouvre après son Test, moins son Bonus d’Endurance (EDOC 044 l.72)', () => {
     const { etapes, entrees } = repasserAuPas(100);
     expect(etapes.map((e) => [e.kind, e.de?.spec])).toEqual([
       ['rythmeForceATerreBete', undefined], ['rythmeForceATerreBeteBlessures', { n: 1, sides: 10 }],
@@ -975,7 +975,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     expect(pertesDesBetes(entrees)).toEqual([['etat', 2], ['blessures', -5], ['etat', 2], ['blessures', -5]]);
   });
 
-  /** L'Échec Stupéfiant (−6 DR) du km ouvert : l'étape du tirage des Problèmes de véhicule, sa rangée `id` tirée. EDOC 07 l.253 */
+  /** L'Échec Stupéfiant (−6 DR) du km ouvert : l'étape du tirage des Problèmes de véhicule, sa rangée `id` tirée. EDOC 044 l.72 */
   function problemeTire(id: string) {
     const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
     const rate = { ...st, result: { roll: 99, target: st.target!, sl: -6, success: false } } as typeof st;
@@ -992,7 +992,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
   const coque = () => get().travelPlan!.vehicle!;
   const D2D10 = { n: 2, sides: 10 };
   const desOuverts = () => (get().pendingCascade?.participants ?? []).filter((e) => e.kind === 'operationsDe' && !e.de!.result).map((e) => [e.actorId, e.de!.spec]);
-  /** Le km raté de 6 DR, joué par la porte, tire la rangée du d100 `d100` ; rend les entrées dites depuis. EDOC 07 l.253 */
+  /** Le km raté de 6 DR, joué par la porte, tire la rangée du d100 `d100` ; rend les entrées dites depuis. EDOC 044 l.72 */
   function raterLeKm(d100: number): readonly EntreeDuJournal[] {
     ouvreJournee(5);
     const avant = get().journal.length;
@@ -1003,14 +1003,14 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
   const etatsDe = (c: Combatant) => c.conditions.map((e) => e.id);
   const etapeEnCours = () => get().pendingCascade?.participants[get().pendingCascade!.cursor];
 
-  it('EDOC 07 l.253 — un Échec ordinaire du conducteur ne tire aucun Problème de véhicule', () => {
+  it('EDOC 044 l.72 — un Échec ordinaire du conducteur ne tire aucun Problème de véhicule', () => {
     ouvreJournee();
     const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
     const rate = { ...st, result: { roll: 99, target: st.target!, sl: -5, success: false } } as typeof st;
     expect(applierDe('rythmeForceATerre')!(get, set, rate, get().party[0], { steps: [rate], index: 0 })?.insert?.some((e) => e.kind === 'rythmeForceATerreVehicule')).toBe(false);
   });
 
-  it('EDOC 07 l.284 — plus personne ne peut tenir les rênes : l’attelage Incontrôlable devient un Accident, sans jet', () => {
+  it('EDOC 044 l.103 — plus personne ne peut tenir les rênes : l’attelage Incontrôlable devient un Accident, sans jet', () => {
     ouvreJournee();
     const tiree = problemeTire('incontrolable');
     // Le conducteur et son aide tombent Inconscients pendant le km (LDB 16 l.113).
@@ -1025,7 +1025,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     expect(desOuverts()).toEqual([[undefined, D2D10], ['lead', D2D10], ['aide', D2D10]]);
   });
 
-  it('EDOC 07 l.274 — « Endommagé » : la coque garde ses Blessures, ne roule plus qu’au pas, et nul n’est blessé', () => {
+  it('EDOC 044 l.93 — « Endommagé » : la coque garde ses Blessures, ne roule plus qu’au pas, et nul n’est blessé', () => {
     ouvreJournee();
     const [intacte, indemnes] = [coque().wounds.current, get().party.map((h) => h.wounds.current)];
     const out = jouerLeProbleme('endommage');
@@ -1034,7 +1034,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     expect([coque().wounds.current, get().party.map((h) => h.wounds.current)]).toEqual([intacte, indemnes]);
   });
 
-  it('EDOC 07 l.268 — « Cassé » au pas de course se traite comme un Accident : ses dés tombés, la coque hors d’usage, chaque occupant blessé', () => {
+  it('EDOC 044 l.87 — « Cassé » au pas de course se traite comme un Accident : ses dés tombés, la coque hors d’usage, chaque occupant blessé', () => {
     const dites = raterLeKm(80);
     expect(dites.filter((e) => e.sorte === 'donnee')).toMatchObject([probleme('casse'), probleme('accident')]);
     const [intacte, indemnes] = [coque().wounds.current, get().party.map((h) => h.wounds.current)];
@@ -1049,7 +1049,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     get().party.forEach((h, i) => expect(h.wounds.current, h.id).toBeLessThan(indemnes[i]));
   });
 
-  describe('« Cassé » sans l’Accident de la course (EDOC 07 l.268)', () => {
+  describe('« Cassé » sans l’Accident de la course (EDOC 044 l.87)', () => {
     poserLeDataset('effectTables', (l) => l.map((table) => (table.id !== TABLES_DE_VOYAGE.vehicule ? table : { ...table, entries: table.entries.map((r) => (r.id === 'casse' ? { ...r, plusViteQueLaMarche: undefined } : r)) })) as never);
     it.each([[95, true], [1, false]])('qui mène l’attelage, seul, tâche de ne pas tomber de 2 mètres : au dé %i, chute %s', (d100, chute) => {
       raterLeKm(80);
@@ -1065,7 +1065,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     });
   });
 
-  it('la journée ne s’achève qu’une fois tombé le dernier dé de l’accident (EDOC 07 l.229, l.284)', () => {
+  it('la journée ne s’achève qu’une fois tombé le dernier dé de l’accident (EDOC 044 l.48, l.103)', () => {
     raterLeKm(100);
     for (const reste of [2, 1, 0]) {
       expect(get().travelPlan, 'le trajet attend').not.toBeNull();
@@ -1090,7 +1090,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     expect(soutienDe(control!), 'le Soutien s’applique aussi à la reprise (LDB 12 l.189)').toBe(picked.support.bonus);
     expect(control!.target, 'la cible NE dépend PAS de la surface : même valeur soutenue').toBe(picked.value + modificateurDeDifficulte('intermediaire', '4e'));
     expect(inexplique(control!)).toBe(0);
-    // Ratée, l'attelage subit l'Accident (l.284) ; réussie, il ne subit rien.
+    // Ratée, l'attelage subit l'Accident (EDOC 044 l.103) ; réussie, il ne subit rien.
     const issue = (success: boolean) => {
       const jouee = { ...control!, result: { roll: 50, target: control!.target!, sl: 0, success } } as typeof st;
       return applierDe('rythmeForceATerreControle')!(get, set, jouee, get().party[0], { steps: [jouee], index: 0 })?.applique ?? [];
@@ -1403,7 +1403,7 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
   /** Les rangées du nœud telles qu'elles se valident, jets compris. */
   let rangeesDuNoeud: readonly BatchParticipant[] = [];
   /** Le nœud au slot, le jour en pile derrière sa Rencontre, devant `reste` : la seule fin d'Étape le jour de l'arrivée,
-   *  rien un jour sans arrivée, où l'Étape tient (EDOC 08 l.9, l.90) ; joué jusqu'à sa clôture, le jour se dénoue. */
+   *  rien un jour sans arrivée, où l'Étape tient (EDOC 048 l.9, EDOC 052 l.43) ; joué jusqu'à sa clôture, le jour se dénoue. */
   const jouerLeNoeud = (cas: string, etape: string, reste: readonly string[]) => {
     expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind, `le nœud tient le slot (${cas}, ${etat()})`).toBe(etape);
     const jour = get().suspendedCascades.map((c) => [c.purpose, c.participants.slice(c.cursor).map((st) => st.kind)]);
@@ -1466,7 +1466,7 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 // #4005 — la rangée de Rencontre porte sa `consequence` (Flow de scène), jouée par
-// `rencontresDeVoyage.ts › TABLES.appliers.rencontreDeVoyage` après l'événement du jour. EDOC 08 l.225, l.232
+// `rencontresDeVoyage.ts › TABLES.appliers.rencontreDeVoyage` après l'événement du jour. EDOC 054 l.46, l.53
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('Rencontre d’Étape porteuse d’une conséquence : jouée sous la journée (#4005)', () => {
   type Consequence = NonNullable<RangeeDEtape['consequence']>;
@@ -1600,7 +1600,7 @@ describe('Rencontre d’Étape porteuse d’une conséquence : jouée sous la jo
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 // #4005 — « Très mauvais temps » : la Rencontre pose le modificateur du PROCHAIN jet de Météo (op du groupe
-// `meteoDuProchainJet`), servi une fois à la Météo de l'Étape suivante, perdu avec le trajet. EDOC 08 l.230
+// `meteoDuProchainJet`), servi une fois à la Météo de l'Étape suivante, perdu avec le trajet. EDOC 054 l.51
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (#4005)', () => {
   type Consequence = NonNullable<RangeeDEtape['consequence']>;
@@ -1683,7 +1683,7 @@ describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (
     expect(meteos.map((m) => m.reste), 'le modificateur est servi une fois : effacé par la Météo qui le lit').toEqual([undefined, undefined, undefined]);
   });
 
-  it('le modificateur s’ajoute au décalage de la région de la route : −20 puis +20, borné à la table (EDOC 08 l.62-66, l.230)', () => {
+  it('le modificateur s’ajoute au décalage de la région de la route : −20 puis +20, borné à la table (EDOC 052 l.17-21, EDOC 054 l.51)', () => {
     partir(200, {
       ...map({ km: 200, perilDie: 0, region: { id: regionDeTest('sud') } }),
       regions: [{ id: regionDeTest('sud'), label: 'Sud', decalageMeteo: -20, provenanceDuDecalage: { maison: 'fixture' } }],
@@ -1763,7 +1763,7 @@ describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 // #4005 — « Temps libre » : chaque héros choisit une Activité de voyage supplémentaire (op du groupe
-// `activiteDeVoyageSupplementaire`), tenue en une bande et soldée par son bilan avant la fin d'Étape. EDOC 08 l.195
+// `activiteDeVoyageSupplementaire`), tenue en une bande et soldée par son bilan avant la fin d'Étape. EDOC 054 l.16
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire par héros (#4005)', () => {
   type Consequence = NonNullable<RangeeDEtape['consequence']>;
@@ -1817,7 +1817,7 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
     offertes[etape.actorId] = { cles: (etape.options ?? []).map((o) => o.key), extenue: stacks(heros, 'extenue') };
     return garanti(cles[etape.actorId], etape.actorId, 'clé choisie');
   };
-  /** Les Activités de voyage que l'Exténué de l'Étape ferme, lues sur leur donnée. EDOC 08 l.176 */
+  /** Les Activités de voyage que l'Exténué de l'Étape ferme, lues sur leur donnée. EDOC 053 l.50 */
   const fermeesParLExtenue = () => activitiesFor('voyage', get().catalogue).filter((d) => d.fermeeParLEtat?.id === 'extenue').map((d) => d.id);
   const jouer = (fin: () => boolean, choix?: ChoisitCle, pose?: PoseDe) => {
     for (let i = 0; i < 300 && !fin(); i++) {
@@ -1827,7 +1827,7 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
   };
   const finDuJour = () => !!get().pendingRest || !get().travelPlan;
   const choixAuSlot = () => { const p = get().pendingCascade; const st = p?.participants[p.cursor]; return st?.kind === 'choixDActiviteSupplementaire' ? st : undefined; };
-  /** Un trajet d'une Étape : 30 km, la halte du soir la laisse ouverte ; 12 km, l'arrivée du soir la clôt. EDOC 08 l.9 */
+  /** Un trajet d'une Étape : 30 km, la halte du soir la laisse ouverte ; 12 km, l'arrivée du soir la clôt. EDOC 048 l.9 */
   const partir = (groupe: Combatant[], orders?: { cadence: 'commande' | 'jourParJour' }, pluie = false, km = 30) => {
     for (const k of Object.keys(offertes)) delete offertes[k];
     banc.recomposer(livreDuTempsLibre(pluie));
@@ -1871,7 +1871,7 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
         ['etapeFinDEtape', null, null],
         ['etapeExposition', [['a', ''], ['b', ''], ['c', '']], null],
       ]);
-      expect(jouees.filter((j) => j.kind === 'rencontreDeVoyage'), `une seule Rencontre à l’Étape (${nom}) ; EDOC 09 l.5`).toHaveLength(1);
+      expect(jouees.filter((j) => j.kind === 'rencontreDeVoyage'), `une seule Rencontre à l’Étape (${nom}) ; EDOC 054 l.58`).toHaveLength(1);
       expect(positionDuGroupe(get())?.lieu, `le trajet arrive (${nom})`).toBe('pb');
     });
   });
@@ -1905,7 +1905,7 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
       expect(bande.rangees, 'Bert pratique sa Compétence').toEqual([['b', 'pratiquer-competence:pistage']]);
     });
 
-    for (const [choix, attendues] of [['renoncer', ['a', 'b']], ['plein-air', []]] as const) it(`Activité supplémentaire « ${choix} » sous la Pluie : les Expositions de fin d’Étape le lisent ; EDOC 08 l.90, l.141`, () => {
+    for (const [choix, attendues] of [['renoncer', ['a', 'b']], ['plein-air', []]] as const) it(`Activité supplémentaire « ${choix} » sous la Pluie : les Expositions de fin d’Étape le lisent ; EDOC 052 l.43, EDOC 053 l.15`, () => {
       reglerLaPartie('voyage-attraper-froid', true);
       onTestFinished(() => retablirLaPartie('voyage-attraper-froid'));
       partir([
@@ -2225,7 +2225,7 @@ describe('Rester aux aguets, de l’Étape au combat (#4154)', () => {
   });
 
   it('après la halte, la réussite de l’Étape précédente ne couvre plus la suivante', () => {
-    // 60 km, deux Étapes : la seconde s'ouvre le jour qui passe ses 30 km, le lendemain de la halte. EDOC 08 l.9
+    // 60 km, deux Étapes : la seconde s'ouvre le jour qui passe ses 30 km, le lendemain de la halte. EDOC 048 l.9
     miseEnPlace({ ...embuscade, km: 60 });
     expect(draineCascade(get, 40, poser(21, 1))).toContain('etapePosteEnBande');
     expect(get().battle).toBeNull();
@@ -2302,7 +2302,7 @@ describe('#4804 — la route passe à pied en tête de la journée où un héros
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 // #4005 — « Territoire hostile » : le groupe choisit de traverser (un Test que chaque héros fait, un seul échec le jette
-// dans l'embuscade de la route, `embuscadeDeRoute`) ou de contourner (un Exténué pour chacun). EDOC 08 l.227
+// dans l'embuscade de la route, `embuscadeDeRoute`) ou de contourner (un Exténué pour chacun). EDOC 054 l.48
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('Rencontre « Territoire hostile » : traverser ou contourner (#4005)', () => {
   type Consequence = NonNullable<RangeeDEtape['consequence']>;
@@ -2512,7 +2512,7 @@ describe('Embuscade à adversaire : une bande tirée des dangers de la route (#7
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 // #4005 — « Monture en fuite » : une bête en selle tirée au dé du monde s'enfuit ; chaque volontaire prend un Exténué, fait
-// le Test d'Exposition que la nuit lui impose et la retrouve ; sans volontaire, elle est perdue. EDOC 08 l.233
+// le Test d'Exposition que la nuit lui impose et la retrouve ; sans volontaire, elle est perdue. EDOC 054 l.54
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la bête (#4005)', () => {
   type Consequence = NonNullable<RangeeDEtape['consequence']>;
@@ -2593,7 +2593,7 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
     expect(jouees.filter((j) => j.kind === 'rencontreDeVoyage'), 'prémisse : la Rencontre est tirée').toHaveLength(1);
     expect(finDuJour(), 'prémisse : le jour se clôt').toBe(true);
   };
-  /** Chaque héros s'approvisionne (Survie 70) : au dé de 5, un Succès impressionnant tire la Rencontre. EDOC 08 l.182 */
+  /** Chaque héros s'approvisionne (Survie 70) : au dé de 5, un Succès impressionnant tire la Rencontre. EDOC 054 l.3 */
   const poste = (activityId: string): Partial<Combatant> => ({ travelRole: { activityId }, skills: [{ id: 'survie-en-exterieur', advances: 40 } as any] });
   const anna = (p: Partial<Combatant> = {}) => hero({ id: 'a', label: 'Anna', items: [ration('ra')], ...poste('approvisionnement'), ...p });
   const bert = (p: Partial<Combatant> = {}) => hero({ id: 'b', label: 'Bert', items: [ration('rb')], ...poste('approvisionnement'), ...p });
@@ -2630,7 +2630,7 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
       expect(expositions(), 'Beau temps : aucun Test d’Exposition').toEqual([]);
     });
 
-    it('cape et tente sous la Pluie : un seul Test, celui du chercheur, hors de l’abri, à la Difficulté nue de la Pluie ; EDOC 08 l.90', () => {
+    it('cape et tente sous la Pluie : un seul Test, celui du chercheur, hors de l’abri, à la Difficulté nue de la Pluie ; EDOC 052 l.43', () => {
       reglerLaPartie('voyage-attraper-froid', true);
       jouerLeJour('pluie', [anna({ items: [ration('ra'), cape('ca'), tente('ta')] }), bert({ items: [ration('rb'), cape('cb')] })], [bete('m1', 'a')], ['a'], orders);
       expect(expositions()).toEqual([['a', 'intermediaire']]);
@@ -2661,7 +2661,7 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
     expect(expositions()).toEqual([]);
   });
 
-  describe('le chercheur rate son Test d’Exposition sous la Pluie, en saison froide : le rhume suit l’option « Attraper froid » ; EDOC 08 l.92', () => {
+  describe('le chercheur rate son Test d’Exposition sous la Pluie, en saison froide : le rhume suit l’option « Attraper froid » ; EDOC 052 l.45', () => {
     beforeEach(() => { setCadence('manuel'); setDesFixes(true); });
     afterEach(() => resetDesFixes());
     /** Le dé du Test d'Exposition tombe à 100 ; tout autre dé suit le jet. */
@@ -2747,7 +2747,7 @@ describe('Rencontre du jour : la table de l’édition, au lieu de la route, jou
     expect(tirees()).toEqual(attendues);
   });
 
-  it('le trajet prend quatre heures de retard, sans jour entier (MSRC 06 l.124)', () => {
+  it('le trajet prend quatre heures de retard, sans jour entier (MSRC 25 l.39)', () => {
     const arrivee = (ops: RangeeDEtape['ops']) => {
       partir([voyageur()], { ...rangee('rangee-des-peripeties'), ops });
       draineEtJoueLeTest(pose);

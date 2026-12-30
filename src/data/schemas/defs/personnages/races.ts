@@ -1,4 +1,4 @@
-/** LDB 05 ; LDB 05 l.594-699, l.705-768 ; NADJ 15 l.63-72, l.80-112 ; ADE II 02 l.278-382 */
+/** LDB 05 ; LDB 06 l.278-383, l.389-452 ; NADJ 51 l.63-72, l.80-112 ; ADE II 08 l.177-281 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import {
@@ -22,7 +22,7 @@ export const famille = 'entite';
 
 const composantesDePrenoms = z.array(z.string().regex(/^\S+$/, 'La composante doit former un seul mot.')).min(1);
 
-/** Le document de chaque tableau de couleur, qui porte son dé. LDB 05 l.744, l.758 */
+/** Le document de chaque tableau de couleur, qui porte son dé. LDB 06 l.428, l.442 */
 export const FICHIER_DU_TABLEAU = { yeux: fichierDesYeux, cheveux: fichierDesCheveux } as const;
 const TABLEAUX_DE_COULEUR = Object.keys(FICHIER_DU_TABLEAU) as (keyof typeof FICHIER_DU_TABLEAU)[];
 
@@ -74,9 +74,9 @@ const champs = {
   lastNamePrefixes: composantesDePrenoms.optional(),
   lastNameEndings: composantesDePrenoms.optional(),
   lastNameSuffixes: suffixesPatronymiquesSchema.optional(),
-  /** LDB 05 l.641-645 ; GMI 01 l.3-26 */
+  /** LDB 06 l.325-329 ; GMI 01 l.3-26 */
   clanNames: z.array(z.string().min(1)).min(1).optional(),
-  /** ADE II 02 l.327 */
+  /** ADE II 08 l.226 */
   nomDEmprunt: ref('race').optional(),
   age: jetDeRaceSchema,
   taille: jetDeRaceSchema,
@@ -106,7 +106,7 @@ const doc = document(
     lastNameEndings: { label: 'Terminaisons de noms', hint: 'Seconde moitié du nom qui suit un prénom composé' },
     lastNameSuffixes: {
       label: 'Suffixes patronymiques',
-      hint: "Suffixes sexués accolés au prénom d'un parent quand la race n'a pas de nom de famille (LDB 05 l.627-633)",
+      hint: "Suffixes sexués accolés au prénom d'un parent quand la race n'a pas de nom de famille (LDB 06 l.311-317)",
     },
     clanNames: { label: 'Noms de clan', hint: 'Tirés à la création, à la suite du nom' },
     nomDEmprunt: { label: 'Nom d’emprunt', hint: 'Race dont la banque de noms s’offre aussi à cette race' },

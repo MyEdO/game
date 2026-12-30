@@ -23,7 +23,7 @@ import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
  * profondeur. HORS MESURE — les `wounds` construits en TypeScript, qui héritent du même défaut sans
  * qu'aucune assertion ne les touche : `src/noyau/effets/` (deux sites),
  * `src/noyau/massBattleFlow.ts` et `src/noyau/combat/`. Les 70 ops de la colonne « Blessures » d'Aux Armes
- * (AA 07 l.40) sont SOUS cette garde : elles vivent en donnée, dans `criticals.json`.
+ * (AA 45 l.19) sont SOUS cette garde : elles vivent en donnée, dans `criticals.json`.
  */
 
 const DIR = __dirname;

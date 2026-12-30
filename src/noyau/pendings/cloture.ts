@@ -58,7 +58,7 @@ export type Cloture =
    *  `cleActionJouee`) : c'est l'ACTION qui s'épuise, pas le décor. */
   | { verbe: 'marquerActionJouee'; entityId: string; actionId: string }
   /** L'issue d'un Test du héros (`jouerLIssueDuTest`) — elle APPLIQUE des ops, elle attend le dé. `peche`, `statuQuo` et `oppose` :
-   *  `IssueDuTest`. MSRC 16 l.146 ; LDB 17 l.81 ; LDB 40 l.36 */
+   *  `IssueDuTest`. MSRC 56 l.9 ; LDB 17 l.81 ; LDB 40 l.36 */
   | { verbe: 'issueDuTest'; actorId: string; issue: IssueDeTest; de: number | null; jet: JetDeTest; tue?: boolean; peche?: number; statuQuo?: true; oppose?: 'gagne' | 'perdu' }
   /** Seam `onIssueChoisie` d'un Test dont `actorId` a décidé l'issue par l'usage de l'entité `de`. HEPG 17 l.21 */
   | { verbe: 'issueChoisie'; actorId: string; de: import('../../engine/issueDeSeance').SourceDUsage }
@@ -78,10 +78,10 @@ export type Cloture =
    *  morts avant son pas. MyEdO/game#5753 ; MyEdO/game#5959 */
   | { verbe: 'reprendreLeTour'; morts: readonly string[] }
   /** L'issue de la bataille où le groupe a joué la première rencontre du tour (`tourDeCampagne/bataille.ts`), `retour` la scène où il
-   *  se tenait. ADE II 08 l.124 ; MyEdO/game#7672 */
+   *  se tenait. ADE II 29 l.15 ; MyEdO/game#7672 */
   | ({ verbe: 'suivreLaBataille' } & SuiteDeBataille & BatailleRendue)
   /** La fin du trajet de la compagnie `compagnie` du tour, après la fin de sa dernière Étape (`tourDeCampagne/pistes.ts`).
-   *  EDOC 08 l.90 ; EDOC 09 l.19 ; MyEdO/game#7127 */
+   *  EDOC 052 l.43 ; EDOC 055 l.11 ; MyEdO/game#7127 */
   | { verbe: 'finirLeTrajet'; compagnie: string }
   /** Les affaires suivantes du tour après la fouille du vainqueur d'une rencontre de lieu, puis ses bras de fer et sa
    *  clôture (`tourDeCampagne/bataille.ts`). MyEdO/game#5274 */
@@ -90,9 +90,9 @@ export type Cloture =
   | { verbe: 'cloreApresLesRixes'; morts?: string[] }
   /** La clôture du tour de campagne après ses bras de fer (`tourDeCampagne/cloture.ts`). MyEdO/game#7191 */
   | { verbe: 'cloreLeTour' }
-  /** La solde des troupes du tour, avant sa clôture (`noyau/soldeDesTroupes.ts`). ADE II 08 l.55-56 ; MyEdO/game#7672 */
+  /** La solde des troupes du tour, avant sa clôture (`noyau/soldeDesTroupes.ts`). ADE II 27 l.41-42 ; MyEdO/game#7672 */
   | { verbe: 'solderLesTroupes' }
-  /** Les sièges du tour, avant sa clôture (`noyau/siegesDuTour.ts`). ADE II 08 l.56 ; MyEdO/game#7708 */
+  /** Les sièges du tour, avant sa clôture (`noyau/siegesDuTour.ts`). ADE II 27 l.42 ; MyEdO/game#7708 */
   | { verbe: 'tenirLesSieges' }
   /** Les rumeurs du tour, avant sa clôture (`tourDeCampagne/`) ; `compagnies`, celles qui vont encore aux nouvelles, absentes :
    *  les rumeurs passent d'abord. MyEdO/game#7128 */
@@ -141,17 +141,17 @@ export type Cloture =
    *  `pxSeuls` : sans acheter ses objets. #7589 ; MyEdO/game#7875 */
   | { verbe: 'suivreLePlan'; heros: IdDeMembre; reprise: import('../monde/planDuNiveau').RepriseDuPlan<RaisonDuRefus>; ia?: true; pxSeuls?: true | undefined }
   /** La série d'attaques subies de `op`, son assaillant et le membre du bord nés aux faces `faces` (`combat/porterLeCoup.ts`).
-   *  MDG 15 l.160-163, l.175-177 ; #7589 */
+   *  MDG 79 l.81-84, l.96-98 ; #7589 */
   | { verbe: 'commencerLaSerieSubie'; cible: { heros: string } | { poste: MembreDuBord['poste']; id: string }; assaillant: string;
     op: Extract<GameOp, { op: 'attaquesSubies' }>; restantes: number; apresSuite?: Suite; faces: FacesDeNaissance }
-  /** Les invoqués `ids` de `invocateur` posés en rencontre, nés aux faces `faces` (`summonFlow.ts`). ZI 13 l.594 ; #7589 */
+  /** Les invoqués `ids` de `invocateur` posés en rencontre, nés aux faces `faces` (`summonFlow.ts`). ZI 47 l.159 ; #7589 */
   | { verbe: 'poserLesInvoques'; invocateur: string; invocation: Extract<GameOp, { op: 'summon' }> | Omit<Extract<GameOp, { op: 'summon' }>, 'op'>; opts: import('../summonFlow').SummonOpts; ids: readonly string[]; dejaDit?: true; faces: FacesDeNaissance }
   /** Le Test opposé du nœud `noeud`, que font les `heros`, son rival `rival` né aux faces `faces` (`effets/`). LDB 12 l.160-166 ; #7589 */
   | { verbe: 'opposerLeRival'; noeud: Extract<Flow, { kind: 'test' }>; label: string; porteur?: PorteurDuFlow; heros: readonly string[]; rival: string; faces: FacesDeNaissance }
   /** L'acte `jeu` contre la cible de l'intrigue, sa fiche née aux faces `faces` (`intrigueFlow.ts`). HEPG 51 l.174-219 ; #7589 */
   | { verbe: 'opposerLaCible'; jeu: import('../intrigueFlow').ActeEnJeu; faces: FacesDeNaissance }
   /** Les faces `faces` des fiches des artisans gardées sur leur commande de l'ouvrage `objet`
-   *  (`opsDIntermede.commanderUnOuvrage`). ADE II 04 l.83 ; #7589 */
+   *  (`opsDIntermede.commanderUnOuvrage`). ADE II 21 l.83 ; #7589 */
   | { verbe: 'garderLesArtisans'; objet: string; faces: FacesDeNaissance }
   /** La bête née en Personnage une fois ses dés tombés. ADE3 68 l.5-41 ; #7589 */
   | { verbe: 'naitreEnPersonnage'; naissance: NaissanceEnCours; choix: ChoixDeNaissance; faces: FacesDeNaissance }
@@ -172,7 +172,7 @@ export type Cloture =
    *  (`combat/finDeCombat.completeFlee`). CRB 035 l.57 */
   | { verbe: 'completerLaFuite'; moverId: string; foeId: string; brises: number }
   /** Le Rituel `rituel` à l'étape qui suit : un tour de sa boucle, son Test de Focalisation, ou ses
-   *  conséquences (`rituelFlow.poursuivreLeRituel`), qui lisent l'`issue` du Test d'Incantation. VDM 02 l.129-141, l.391 */
+   *  conséquences (`rituelFlow.poursuivreLeRituel`), qui lisent l'`issue` du Test d'Incantation. VDM 10 l.129-141, VDM 12 l.33 */
   | { verbe: 'poursuivreLeRituel'; rituel: RituelEnCours; etape: 'tour' | 'focalisation' | 'echec'; issue?: IssueDeTest }
   /** Le dénouement de la poursuite d'une scène : la rencontre `encounter` s'ouvre aux poursuivis rejoints. LDB 15 l.94 */
   | { verbe: 'ouvrirLaRencontre'; encounter: string; verdict: VerdictDePoursuite }
@@ -183,7 +183,7 @@ export type Cloture =
   /** Le dénouement de la poursuite d'un trajet dont la route `route` a son embuscade : elle s'ouvre aux poursuivis
    *  rejoints, et leurs poursuivants (`bande`) y tiennent la place de l'adversaire. LSS 35 l.77 */
   | { verbe: 'rejoindreLEmbuscade'; route: string; bande: Bande; verdict: VerdictDePoursuite }
-  /** Le dénouement de la poursuite d'un camp qui a fui le combat (`poursuiteDuCombat.ts`). LDB 15 l.94 ; AA 10 l.422-434 */
+  /** Le dénouement de la poursuite d'un camp qui a fui le combat (`poursuiteDuCombat.ts`). LDB 15 l.94 ; AA 83 l.113-123 */
   | { verbe: 'reprendreLeCombat'; verdict: VerdictDePoursuite }
   /** Le dénouement de la poursuite d'un recherché sommé en vain (`chasse.jugerLaTraque`). DSLF 104 l.17 */
   | { verbe: 'jugerLaTraque'; chasseur: IdDeCompagnie; objectif: string; verdict: VerdictDePoursuite }
@@ -192,7 +192,7 @@ export type Cloture =
   | { verbe: 'acheverLaTraction'; attackerId: string; cibleId: string; def: ManeuverDef }
   /** La poursuite des adversaires en fuite, que le groupe a choisie (`poursuiteDuCombat.ts`). LDB 15 l.88 */
   | { verbe: 'poursuivreLesFuyards' }
-  /** La Fuite de `moverId` devant `foeId`, qui a choisi de le frapper ou d'y renoncer (`poursuiteDuCombat.ts`). AA 10 l.434 */
+  /** La Fuite de `moverId` devant `foeId`, qui a choisi de le frapper ou d'y renoncer (`poursuiteDuCombat.ts`). AA 83 l.123 */
   | { verbe: 'jouerLaFuite'; moverId: string; foeId: string; issue: IssueDuCoupDeFuite }
   | {
     verbe: 'reprendreLaNuit'; p: import('../restFlow').PendingRest; nightsLeft: number;
@@ -201,30 +201,30 @@ export type Cloture =
   | { verbe: 'reprendreLeRepos'; reprise: import('../restFlow').RepriseDuRepos }
   | { verbe: 'terminerLInterlude'; suite: import('../interlude/etat').SuiteDuReposDInterlude }
   /** Le Test de la Compétence `teste` joué sur la coque `coqueId`, que son dé `roll` éprouve au moteur (`critiqueDeNavire.ts`).
-   *  MDG 12 l.313 ; MSRC 12 l.255 */
+   *  MDG 56 l.117 ; MSRC 39 l.248 */
   | { verbe: 'eprouverLeMoteur'; coqueId: string; teste: RefDesignee; reussi: boolean; sl: number; roll: number }
   /** L'épreuve `test` d'un coup à plusieurs `victimes`, une fois tombés les dés de ses Dégâts (`problemeDeVehicule.ts`).
    *  SWC 05 l.95, l.173-174 */
   | { verbe: 'eprouverLesVictimes'; id: string; victimes: string[]; test: import('../../engine/flowCore').FlowTestNode; ctx: OpsCtxPorte; horsOrdres?: true }
   /** Un coup a brisé en marche le véhicule `coqueId` : qui le conduit l'éprouve (`problemeDeVehicule.ts`). SWC 05 l.55 ;
-   *  EDOC 07 l.334 */
+   *  EDOC 047 l.25 */
   | { verbe: 'eprouverLaConduite'; coqueId: string }
-  /** Le véhicule du trajet a subi en route un Problème, ses dés tombés (`problemeDeVehicule.ts`). EDOC 07 l.266-280 */
+  /** Le véhicule du trajet a subi en route un Problème, ses dés tombés (`problemeDeVehicule.ts`). EDOC 044 l.85-99 */
   | { verbe: 'finirAPied' }
-  /** La manche que l'équipage joue contre les États de la coque `meta.hullId`, en voyage (`combat/`). MDG 13 l.670-674 ;
-   *  MDG 12 l.331-350 */
+  /** La manche que l'équipage joue contre les États de la coque `meta.hullId`, en voyage (`combat/`). MDG 70 l.21-25 ;
+   *  MDG 56 l.135-154 */
   | { verbe: 'secourirLaCoque'; meta: CascadeStepMeta }
-  /** Le reste du jour en mer, après la Progression et la panne qu'elle a causée (`voyageEnMer/`). MDG 12 l.313 */
+  /** Le reste du jour en mer, après la Progression et la panne qu'elle a causée (`voyageEnMer/`). MDG 56 l.117 */
   | { verbe: 'poursuivreLeJourEnMer' }
   /** La tranche de vol que les Critiques d'un « Tenir l'air » raté ont suspendue (`airVoyageFlow.ts`). EER 014 l.29 */
   | { verbe: 'poursuivreLeVol' }
   /** Le héros `heroId`, tel que la partie vient de l'écrire, porté au roster de l'hôte (`plateforme.persisterLeHeros`). */
   | { verbe: 'persisterLeHeros'; heroId: string }
-  /** L'eau, l'horloge et l'accostage de la traversée rapide, après son palier (`voyageEnMer/journee.ts`). MDG 15 l.21-37 */
+  /** L'eau, l'horloge et l'accostage de la traversée rapide, après son palier (`voyageEnMer/journee.ts`). MDG 78 l.21-37 */
   | { verbe: 'acheverLeVoyageRapide' }
-  /** L'arrivée du groupe passé en mer sur un navire marchand, ses jours de traversée écoulés (`travelFlow.ts`). MDG 15 l.57-76 */
+  /** L'arrivée du groupe passé en mer sur un navire marchand, ses jours de traversée écoulés (`travelFlow.ts`). MDG 78 l.56-75 */
   | { verbe: 'debarquer' }
-  /** La nuit en mer après les dés de l'infestation (`voyageEnMer/journee.ts`). MDG 15 l.144 */
+  /** La nuit en mer après les dés de l'infestation (`voyageEnMer/journee.ts`). MDG 79 l.65 */
   | { verbe: 'passerLaNuitEnMer' }
   /** Suite du pas maritime déjà écoulé. */
   | { verbe: 'reprendreLeTempsEnMer'; borneDuPas: number; minutes: number; reste: 'horloge' | 'entretien' }
@@ -242,13 +242,13 @@ export type Cloture =
   /** Reste d'un lot d'Effets d'auteur, rejoué par le walker de SCÈNE (`runFlow`). */
   | { verbe: 'reprendreFlow'; flow: Flow; label?: string; porteur?: PorteurDuFlow; issue?: IssueDeTest }
   /** L'Activité `activite` du héros `heroId` reprise sur sa cible une fois le prix de son tuteur lié
-   *  (`interlude/entrainement.prendreLeTuteur`). LDB 23 l.66-72, l.132-136 ; CRB 048 l.214-226 */
+   *  (`interlude/entrainement.prendreLeTuteur`). LDB 23 l.64-70, l.130-134 ; CRB 048 l.214-226 */
   | { verbe: 'reprendreAvecLeTuteur'; heroId: IdDeHeros; activite: IdDActivite; cible: { talent: IdDeTalentAApprendre } | { entrainement: IdDEntrainement }; prix: Prix; label: string }
   /** Les Revenus `activite` du héros `heroId` repris une fois joué ce que sa carrière place avant eux
    *  (`interlude/entrainement.prendreApresLeTirage`). Salzenmund 71 l.69 */
   | { verbe: 'reprendreLesRevenus'; heroId: IdDeHeros; activite: IdDActivite }
   /** L'objet `objet` dont `heroId` vient d'user, affronté pour ses Groupes (`encounterPsychFlow.affronterLObjetUtilise`).
-   *  ADE II 02 l.269 */
+   *  ADE II 08 l.168 */
   | { verbe: 'affronterLObjetUtilise'; heroId: string; objet: string }
   /** L'usage d'un produit par `heroId`, joué une fois sa durée `duree`, en minutes, liée (`consumableFlow.jouerLUsage`).
    *  LDB 71 l.20-35 ; LDB 72 l.22-30 */
@@ -260,23 +260,23 @@ export type Cloture =
    *  (`noyau/enfants.ts`). LDB 43 l.50 */
   | { verbe: 'naitre'; naissance: NaissanceAVenir; terme: number; sexe: FormuleLiee; label: string }
   /** Les jours `duree` d'un travail fini au chantier, au moins un, passés une fois liés (`voyageEnMer/perils.ts`).
-   *  MDG 15 l.253 ; MDG 12 l.232, l.293 */
+   *  MDG 79 l.173 ; MDG 56 l.37, l.97 */
   | { verbe: 'passerLesTravaux'; duree: FormuleLiee; label: string }
   /** La suite de la chaîne de Conduite d'attelage du jour, après les dés d'un Problème de véhicule (`travelFlow.ts`).
-   *  EDOC 07 l.266-286 */
+   *  EDOC 044 l.85-105 */
   | { verbe: 'cloreLePasDeCourse'; journee: { km: number; hours: number } }
   /** Le jour du véhicule à machine continue derrière un incident (`machineEnRoute.ts`). EW 17 */
   | { verbe: 'poursuivreLaMarche'; marche: import('../machineEnRoute').MarcheALaMachine }
   /** Ce que le véhicule du cocher `cocher` et ses passagers deviennent dans la poursuite, après les dés de son Problème
-   *  (`poursuiteComplexe.ts`). EDOC 07 l.266-286 */
+   *  (`poursuiteComplexe.ts`). EDOC 044 l.85-105 */
   | { verbe: 'suivreLAttelage'; cocher: string }
   /** La fin d'une fouille après les dés de son butin (`sites.ts`). Lustria 84 l.44-51 */
   | ({ verbe: 'finirLaFouille' } & import('../sites').FouilleAFinir)
-  /** L'événement de port dont l'heure est venue (`voyageEnMer/escale.jouerLEvenementDePort`). MDG 15 l.128 */
+  /** L'événement de port dont l'heure est venue (`voyageEnMer/escale.jouerLEvenementDePort`). MDG 79 l.50 */
   | ({ verbe: 'evenementDePort' } & EvenementDePort)
   /** Suite d'un événement à liaison d'équipage (`voyageEnMer/escale.jouerLEvenementDePort`), jouée après le retrait des
    *  marins : ses retours `{tire: cle}` deviennent les postes perdus depuis les registres `avant` le retrait.
-   *  MDG 15 l.244 */
+   *  MDG 79 l.164 */
   | { verbe: 'ramenerLesMarins'; cle: string; suite: Flow; avant: Pick<CampaignVessel, RegistreDuBord>; label: string }
   /** Reste d'une pile de Flow d'effet déclenché, rejoué par le walker de COMBAT (`runCombatFlow`) sur
    *  sa cible et avec le contexte porté de sa pile, celui de ses frappes accordées compris. */
@@ -285,7 +285,7 @@ export type Cloture =
    *  (`combat/contrecoupDuSort.denouerLeContrecoup`). CRB 070 l.177, l.196 */
   | { verbe: 'denouerLeContrecoup'; contrecoup: PendingMiscastStep; resultat: MiscastResult; label: string }
   /** CRB 038 l.72+76. Les PB supplémentaires et le solde de la Blessure suivent ses Tests ; `magique` : le coup l'est
-   *  (`vientDeMagie`, VDM 13 l.514). */
+   *  (`vientDeMagie`, VDM 83 l.155). */
   | { verbe: 'cloreLeCritique'; cibleId: string; critiqueId: string; regenerable?: string; auteurId: string | null; label: string; location: HitLocation; pertes: GameOp[]; rechute?: number; magique?: true; typesDesDegats?: readonly string[] }
   /** La cible d'une série d'attaques subies rendue à son hôte après les Tests de sa fin (`combat/attaque.sortirDeLaSerieSubie`).
    *  LDB 18 l.171 */
@@ -296,13 +296,13 @@ export type Cloture =
   /** Fin de la touche d'une manœuvre dont un dé fait attendre les effets, `avant` : les Blessures et l'État Empêtré de la
    *  cible avant eux (`combatManeuvers.ts`). LDB 85 l.170 */
   | { verbe: 'acheverLaManoeuvre'; touche: ToucheDeManoeuvre; avant: { pb: number; empetre: number } }
-  /** Les Blessures que la coque a perdues depuis `avant` comptent comme Usure (`voyageEnMer/perils.ts`). MDG 15 l.158 */
+  /** Les Blessures que la coque a perdues depuis `avant` comptent comme Usure (`voyageEnMer/perils.ts`). MDG 79 l.79 */
   | { verbe: 'compterLUsure'; avant: number }
   /** Les Traits et les Talents que la frappe nue de `frappeurs` faisait taire jouent à nouveau (`combat/deplacement.taireLesDons`). TOS 28 l.73 */
   | { verbe: 'rendreLesDons'; frappeurs: string[] };
 
 /** Les `nombre` Particularités qu'une étude ratée fait soupçonner à tort à l'objet `objet`, dont `soupcons` déjà désignées.
- *  ADE II 04 l.51-52 */
+ *  ADE II 21 l.51-52 */
 export interface SoupconDObjet { objet: string; activite?: EffectSource; nombre: number; soupcons: string[] }
 
 /** Une clôture dont les valeurs se lient à la porte avant qu'elle se joue (`effets/ops.lierLaSuite`), libellée. */
@@ -335,12 +335,12 @@ export function referentDeLEtape(step: Pick<CascadeStep, 'meta'>): string | unde
 
 export type IdentitesDuChoix = { sceneId: string | null; ids: string[] };
 
-/** ADE II 04 l.278 */
+/** ADE II 21 l.276 */
 export interface MunitionPerdue { objet: ItemInstance; pos: Pt }
 
 /** Ce qui tombe à la case d'arrivée d'une Dispersion (`combat/crochets.ouvrirLaDispersion`) : l'objet d'une arme de jet ratée,
  *  déjà lâché par son lanceur ; l'objet qu'un désarmement a fait lâcher ; un corps qu'un effet déplace ; ou la munition larguée,
- *  qui explose. LDB 14 l.142-151 ; CRB 021 l.195 ; DPG 27 l.115-117 */
+ *  qui explose. LDB 14 l.140-149 ; CRB 021 l.195 ; DPG 27 l.115-117 */
 export type ChuteDispersee =
   | { genre: 'armeLancee'; attaquantId: string; cibleId: string; arme: Weapon; objet?: ItemInstance }
   | { genre: 'armeDesarmee'; objet: ItemInstance }
@@ -348,17 +348,17 @@ export type ChuteDispersee =
   | { genre: 'impact'; zoneId: string }
   /** Le combattant sous qui une téléportation surgit. CRB 071 l.319 */
   | { genre: 'eruption'; occupantId: string; teleportation: Teleportation }
-  /** Le combattant qu'un effet fait errer (op `tourImpose`). VDM 08 l.345 */
+  /** Le combattant qu'un effet fait errer (op `tourImpose`). VDM 51 l.107 */
   | { genre: 'errance'; marcheurId: string }
   | { genre: 'explosion' } & SouffleAuPoint;
 
 /** Le souffle de la pièce `arme` sur une case : ses Dégâts, le jet qui la porte et son issue, le lieu touché, la distance de son tir en
- *  cases ; `margin`, le DR du tir qui touche ; `rebond`, il est le second. LDB 62 l.254 ; DPG 27 l.117 */
+ *  cases ; `margin`, le DR du tir qui touche ; `rebond`, il est le second. LDB 62 l.252 ; DPG 27 l.117 */
 export interface SouffleAuPoint { passe: LaissezPasser; attaquantId: string; distanceTiles: number; arme: Weapon; degats: number; jet: JetPourToucher; issue: IssueDeTest; lieu: HitLocation; margin?: number; rebond?: true }
 
 /** La Dispersion en attente de ses dés : le lanceur et la cible, les dés de distance et leur unité, le plafond de la
  *  distance en mètres, la direction déjà tombée ou choisie, la distance choisie en `unite`, et ce qui tombe à l'arrivée.
- *  LDB 14 l.142-151 ; CRB 036 l.257-259 ; LDB 10 l.306 */
+ *  LDB 14 l.140-149 ; CRB 036 l.257-259 ; LDB 10 l.304 */
 export interface DispersionDifferee {
   depuis: Pt;
   vers: Pt;
@@ -372,7 +372,7 @@ export interface DispersionDifferee {
 
 /** Le désarmement dont l'attaquant décide l'issue : la saisie en l'air (étape `saisieEnLAir`), ou, au Désarmer, la marge
  *  du Test opposé gagné et la distance déjà choisie (étapes `issueDuDesarmer`, `directionDuDesarmer`). CRB 021 l.195 ;
- *  LDB 10 l.306 */
+ *  LDB 10 l.304 */
 export interface DesarmementEnSuspens {
   attaquantId: string;
   porteurId: string;

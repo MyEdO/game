@@ -1,4 +1,4 @@
-/** AA 06 l.556 ; AA 07 l.65-67 ; CRB 038 l.96-98 ; CRB 116 l.7 ; #6164 */
+/** AA 41 l.5 ; AA 45 l.43-45 ; CRB 038 l.96-98 ; CRB 116 l.7 ; #6164 */
 import { describe, expect, it } from 'vitest';
 import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -16,12 +16,12 @@ const DECES = 'combat-mort-subite-deces';
 const MORT = 'combat-mort-subite';
 const reglesDuTemoin: typeof REGLES_DES_FLUX = REGLES_DES_FLUX.map((r) => {
   if (r.id === BLESSURES) return { ...r, variants: [{
-    when: { coeur: '5e' }, label: 'Blessures du témoin', ref: 'Référence des blessures', hint: 'Choix du livre',
+    when: { coeur: '5e' }, label: 'Blessures du témoin', citation: 'Référence des blessures', hint: 'Choix du livre',
     libelles: { ldb: 'Cœur du témoin', aa: 'Supplément du témoin' },
   }] };
-  if (r.id === MORT) return { ...r, ref: 'Référence 4e', hint: 'Aide 4e', variants: [
-    { when: { coeur: '5e', blessures: 'coeur' }, ref: 'Référence 5e', hint: 'Aide 5e' },
-    { when: { coeur: '5e', blessures: 'aa' }, ref: 'Référence du supplément', hint: 'Aide du supplément' },
+  if (r.id === MORT) return { ...r, citation: 'Référence 4e', hint: 'Aide 4e', variants: [
+    { when: { coeur: '5e', blessures: 'coeur' }, citation: 'Référence 5e', hint: 'Aide 5e' },
+    { when: { coeur: '5e', blessures: 'aa' }, citation: 'Référence du supplément', hint: 'Aide du supplément' },
   ] };
   return r;
 });

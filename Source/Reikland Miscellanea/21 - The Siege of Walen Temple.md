@@ -151,7 +151,7 @@ Use the stats for Humans on **WFRP**, page 311 to represent these NPCs. Add rele
 
 ## **Else Frink, militia captain**
 
-### **Additional Skills:** Leadership 55, Melee (Basic) 55
+**Additional Skills:** Leadership 55, Melee (Basic) 55
 
 A former Road Warden and State Soldier, she retired to the peaceful village of Walen, where she trains the villagers to defend themselves, as every church of Sigmar requires. Brave, taciturn, and a competent warrior and leader — Walen's militia are lucky to have her.
 
@@ -173,9 +173,7 @@ Peaceful and friendly, in stark contrast to the stereotypical priest of Sigmar. 
 
 Taciturn and grouchy, always complaining about the lack of donations to fix the bell tower. Klaus hides a terrible secret: his only child was a Beastman, which he abandoned in the woods twenty years ago. Whether he joined the priesthood to atone for abandoning his son or for siring a Beastman, even he's not certain.
 
-## **Krezok Soulflayer, Bray-shaman of**
-
-### **the Dark Gods**
+## **Krezok Soulflayer, Bray-shaman of the Dark Gods**
 
 Krezok was born to Klaus and Hilda Bahlk in Walen twenty years ago. Klaus was horrified, but couldn't bring himself to slay the child, and instead took him deep into the southern woods and abandoned him. He was found and raised by the Kurr-Gra'ak herd, who saw the spark of sorcery in him. He grew and learned quickly, becoming a mighty sorcerer. The tribe's leader grew jealous of Krezok's power, but none would dare raise their blade against a Bray-shaman. Instead, he humiliated Krezok, announcing his human heritage in front of the whole tribe, showing him the silver hammer amulet that he had worn when his father abandoned him.
 

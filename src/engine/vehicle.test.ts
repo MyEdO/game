@@ -18,7 +18,7 @@ const source = { book: 'livre-de-vehicules-du-temoin', page: 1 };
 const vehicule = (id: string, endurance: number, B: number): NonNullable<LivreDeTest['vehicles.json']>[number] =>
   ({ id, type: 'vehicles', label: `Véhicule ${id}`, source, hull: { char: { endurance, B }, bodyShape: 'vehicule' }, voies: [{ voie: { id: 'terrestre' } }] });
 
-/** Les règles des Tests, une coque déclarée et la fiche du pas de course (EDOC 07 l.229). */
+/** Les règles des Tests, une coque déclarée et la fiche du pas de course (EDOC 044 l.48). */
 const cat = catalogueDeTest({
   'reglesOptionnelles.json': REGLES_DES_FLUX,
   'vehicles.json': [vehicule('voiture-temoin', 45, 50)],
@@ -46,14 +46,14 @@ describe('véhicule-à-coque (Combatant à PV)', () => {
   });
 });
 
-describe('course forcée d’un attelage (EDOC 07 l.229, l.253)', () => {
+describe('course forcée d’un attelage (EDOC 044 l.48, l.72)', () => {
   it.each([
     ['réussite', true, 1, 0, false], ['échec', false, -1, 1, false], ['Échec Impressionnant', false, -4, 2, false], ['Échec Stupéfiant', false, -6, 2, true],
-  ] as const)('%s d’une bête : ses États Exténué, et si elle est blessée (l.229, l.253)', (_nom, success, sl, etats, blesse) => {
+  ] as const)('%s d’une bête : ses États Exténué, et si elle est blessée (EDOC 044 l.48, l.72)', (_nom, success, sl, etats, blesse) => {
     expect(epreuveDeLaBete({ success: verdictFixe(success), sl: drFixe(sl) }, cat)).toEqual({ etats, blesse });
   });
 
-  it('le modificateur de l.229 est une SOURCE UNIQUE (le 1ᵉʳ km ne nomme aucune ligne)', () => {
+  it('le modificateur de EDOC 044 l.48 est une SOURCE UNIQUE (le 1ᵉʳ km ne nomme aucune ligne)', () => {
     expect(ligneAllureForcee(0, cat)).toBeNull();
     expect(ligneAllureForcee(3, cat)).toMatchObject({ ref: refDeRegle('allure-forcee-attelage'), value: 3 * montantDe(ligneDeRegle('allure-forcee-attelage', 'par-km', undefined, cat)!) });
   });

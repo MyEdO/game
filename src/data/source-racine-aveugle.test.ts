@@ -56,14 +56,14 @@ const RACINE_NUE = [
  *
  *  294 le 2026-09-02 : `criticals.json` ET `aa-criticals.json` SORTENT de la classe (#1657 B2a) par
  *  le MÊME chemin que `miscast` — les deux racines-objet nues sont devenues 8 documents-tables dans
- *  un seul fichier, chacun portant SA `source` (LDB 174 ×4, AA 83/84/85/86). Il n'y a plus de racine
+ *  un seul fichier, chacun portant SA `source` (LDB 174 ×4, AA 83/83/84/85). Il n'y a plus de racine
  *  à rendre aveugle, et leurs 168 entrées (8 documents + 160 rangées) restent SOUS garde de
  *  couverture, mesuré : `auditDataset` rend `array-of-documents` 168/168.
  *
  *  272 le 2026-11-05 : les 22 cargaisons de `sea-cargo.json` et `land-cargo.json` forment le dataset-liste
  *  `cargoes.json` (#1684), cité par entrée sous `citation-coverage-guard.test.ts` (forme `array`) ;
  *  `sea-cargo.json`, sans liste, SORT de la classe et porte la citation de son chapitre à la racine
- *  (MDG 15 l.308), comme `river-navigation.json`.
+ *  (MDG 81 l.3), comme `river-navigation.json`.
  *
  *  262 le 2026-11-19 (#4381) : les 10 lignes de `mass-battle.json › warMachines` deviennent des références aux
  *  engins d'ADE II. Le catalogue `siege-engines.json` relève de la garde `citation-coverage-guard.test.ts`
@@ -71,7 +71,7 @@ const RACINE_NUE = [
  *
  *  260 le 2026-12-22 (#7491) : les 2 paliers de `sea-navigation.json › forcerLeRythme` se lisent aux propulsions
  *  (`propulsions.json`, citées par entrée) ; `sea-navigation.json`, sans liste, SORT de la classe et porte la citation
- *  de son chapitre à la racine (MDG 13), comme `sea-cargo.json`.
+ *  de son chapitre à la racine (MDG 59-70), comme `sea-cargo.json`.
  *
  *  245 le 2026-12-30 (#6599) : les tables de `sea-events.json` sont des documents de `tables.json`, qui porte SA `source`
  *  par table (forme `array`, sous `citation-coverage-guard.test.ts`).

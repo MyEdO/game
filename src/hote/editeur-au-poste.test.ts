@@ -1329,7 +1329,7 @@ describe('l’éditeur de carte au poste, le combat et l’ameublement', () => {
     expect(refusDe(() => editer({ type: 'troupe', args: [2] }))).toMatchObject(refus);
   });
 
-  it('un personnage de carrière : un Talent qu’ajoute un Talent choisi est offert aux Niveaux suivants (LDB 10 l.467 ; #773)', () => {
+  it('un personnage de carrière : un Talent qu’ajoute un Talent choisi est offert aux Niveaux suivants (LDB 10 l.465 ; #773)', () => {
     const { editer } = auPoste(contenuDeLEditeur);
     const jouer = (edition: unknown) => editer({ edition });
     const presser = (b: Bouton) => editer(b.jeu);

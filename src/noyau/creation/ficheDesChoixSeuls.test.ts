@@ -1,6 +1,6 @@
 /**
  * La fiche vivante de la création ne porte que les choix posés ; un choix à venir reste vide (`heroDesChoix`), et
- * l'utilisation d'un Talent octroyé ou tiré est un choix du joueur. `createHero` garde la complétion au dé. LDB 05 l.484, l.535 ; LDB 09 l.40 ; LDB 10 l.17 ; ADE II 03 l.53 ; #7158
+ * l'utilisation d'un Talent octroyé ou tiré est un choix du joueur. `createHero` garde la complétion au dé. LDB 06 l.168, l.219 ; LDB 09 l.40 ; LDB 10 l.17 ; ADE II 18 l.26 ; #7158
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
@@ -64,7 +64,7 @@ const [humain] = LIVRE_DE_CREATION['species.json'];
 const [signeATalent] = signesAuChoix(vierge).filter((s) => s.ops?.some((op) => op.op === 'grantTalent'));
 
 const cat = catalogueDeCreation({
-  'talents.json': [talent(TALENT, NOM, USAGES), talent(TIRE, 'Talent tiré de test', ['usage-c', 'usage-d']), ...OPTIONS.map((id) => talent(id, id)), talent(DU_NIVEAU, 'Talent du Niveau de test')],
+  'talents.json': [talent(TALENT, NOM, USAGES), talent(TIRE, 'Talent tiré de test', ['usage-c', 'usage-d']), ...OPTIONS.map((id) => talent(id, id)), talent(DU_NIVEAU, 'Talent du Niveau de test'), talent('maitre-artisan', 'Maître artisan de test')],
   'skills.json': COMPETENCES.map((id) => ({ id, type: 'skills', label: id, characteristic: 'sociabilite', acces: 'base', specs: [], source })),
   'talents-aleatoires.json': [{ id: TABLE, type: 'talents-aleatoires', label: 'Table de test', die: { n: 1, sides: 10 }, source, entries: [{ id: TIRE, min: 1, max: 10 }] }],
   'species.json': [{ ...humain, id: ESPECE, label: 'Espèce de test',
@@ -76,10 +76,10 @@ const cat = catalogueDeCreation({
   'stars.json': { ...LIVRE_DE_CREATION['stars.json'], entries: LIVRE_DE_CREATION['stars.json'].entries.map((s) => (s.id === signeATalent.id ? { ...s, ops: [{ op: 'grantTalent', talent: { id: TALENT, choix: true } }] } : s)) },
   'trappings.json': [MAINS_NUES_DE_TEST],
   'reglesOptionnelles.json': [...LIVRE_DE_CREATION['reglesOptionnelles.json'],
-    { id: 'creation-5e', type: 'reglesOptionnelles', label: 'Création 5e', ref: 'CRB 005 l.13', group: 'Création', kind: 'flag', default: false, coeur: '4e' },
-    { id: 'creation-signes-astraux', type: 'reglesOptionnelles', label: 'Signes astraux', ref: 'ADE II 03 l.30', group: 'Création', kind: 'flag', default: true },
-    { id: 'creation-plancher-des-caracteristiques', type: 'reglesOptionnelles', label: 'Plancher', ref: 'CRB 102 l.19', group: 'Création', kind: 'flag', default: true },
-    { id: 'creation-points-caracteristique-inexistante', type: 'reglesOptionnelles', label: 'Points retirés', ref: 'CRB 014 l.17', group: 'Création', kind: 'param', default: 10, min: 0, max: 16, step: 1 }],
+    { id: 'creation-5e', type: 'reglesOptionnelles', label: 'Création 5e', citation: 'CRB 005 l.13', group: 'Création', kind: 'flag', default: false, coeur: '4e' },
+    { id: 'creation-signes-astraux', type: 'reglesOptionnelles', label: 'Signes astraux', citation: 'ADE II 18 l.3', group: 'Création', kind: 'flag', default: true },
+    { id: 'creation-plancher-des-caracteristiques', type: 'reglesOptionnelles', label: 'Plancher', citation: 'CRB 102 l.19', group: 'Création', kind: 'flag', default: true },
+    { id: 'creation-points-caracteristique-inexistante', type: 'reglesOptionnelles', label: 'Points retirés', citation: 'CRB 014 l.17', group: 'Création', kind: 'param', default: 10, min: 0, max: 16, step: 1 }],
 });
 const ADRESSE_ESPECE = adresseDeCreation.especeTalent(0);
 const ADRESSE_SIGNE = adresseDeCreation.signe(0);

@@ -6,15 +6,15 @@
  *   rangée                         consequence (dérivée des `params` de la rangée)
  *   `infestation-de-rats-geants`   op navire `infestation` : Test étendu `testType`, nuit = Enc gâtés
  *   `infestation-de-rats`          (`spoilEncPerNight`) + fièvre du rongeur à `diseaseChancePct` % sur un
- *                                  membre au hasard                            MDG 15 l.159-164, l.174-178
+ *                                  membre au hasard                            MDG 79 l.80-85, l.95
  *   `vaisseau-de-pestiferes`       `choice` aborder : cargaison (`cargoCrates`), rations (`biscuitDays`),
  *                                  eau (`waterBarrels`), `co` CO, puis les volontaires montent à bord et
- *                                  sont exposés à la peste noire                MDG 15 l.194-196
- *   `presage-divin-albatros`       `test.when` : Béni (Manann)                 MDG 15 l.197-198
- *   `presage-divin-feu-bleu`       `test.when` : Béni (Manann)                 MDG 15 l.230-232
+ *                                  sont exposés à la peste noire                MDG 79 l.95
+ *   `presage-divin-albatros`       `test.when` : Béni (Manann)                 MDG 79 l.95
+ *   `presage-divin-feu-bleu`       `test.when` : Béni (Manann)                 MDG 79 l.158
  *
  * Valeur MAISON, sur la consigne de l'utilisateur du 2026-11-07 (« met ce qui te semble juste ») : une
- * caisse de cargaison vaut 1 Enc (MDG 12 l.35 ne chiffre pas la caisse).
+ * caisse de cargaison vaut 1 Enc (MDG 54 l.35 ne chiffre pas la caisse).
  *
  * `ratAttacks`, `ratCC`, `ratWeapon` (attaques des rats sur une étape à DR négatif, l.162-164, l.177-178) ne
  * sont pas portés : aucune porte de jet ne joue une attaque subie hors combat. Leurs valeurs restent au

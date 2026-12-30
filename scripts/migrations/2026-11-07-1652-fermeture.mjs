@@ -11,7 +11,7 @@
  *                     l'inférieur ({parTranche, of:{times:{of:{blessuresMax}, factor}}}) l.33-35
  *   `criticals`       `shipCritical` `aleatoire`, `equipageEpargne`                    l.33-35, l.49-51
  *
- * Un palier dont les quatre valent 0 n'a pas de `consequence`. Les rangées `rien` (MDG 15 l.201, l.254)
+ * Un palier dont les quatre valent 0 n'a pas de `consequence`. Les rangées `rien` (MDG 79 l.95, l.174)
  * n'ont pas de suite mécanique.
  *
  * Entrée : src/data/sea-events.json.

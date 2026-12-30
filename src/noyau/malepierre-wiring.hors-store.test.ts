@@ -1,6 +1,6 @@
 /**
- * Malepierre (`LDB 46 l.173`) — CÂBLAGE PROD : le doublement de DR (RÈGLE INCONDITIONNELLE du Livre de
- * base, `engine/magic.ts` `malepierreDR`) et le décrément de la réserve FINIE (`VDM 02 l.165`,
+ * Malepierre (`LDB 46 l.176`) — CÂBLAGE PROD : le doublement de DR (RÈGLE INCONDITIONNELLE du Livre de
+ * base, `engine/magic.ts` `malepierreDR`) et le décrément de la réserve FINIE (`VDM 10 l.165`,
  * `consumeMalepierre`) sur le VRAI chemin de résolution (`incanterLeSort`→`jetLancer('incantation')`→`jetValider('incantation')`) —
  * pas la fonction pure isolée (`vdm-incantation-deltas.test.ts` couvre déjà `malepierreDR`/
  * `malepierreCharge`/`malepierreReserveOf` en isolation).
@@ -51,7 +51,7 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
     return incantationEnCours(banc.getState())!.result!;
   }
 
-  it('OFF (Livre de base) : le doublement reste ACTIF — règle INCONDITIONNELLE (`LDB 46 l.173`) — mais la réserve ne bouge JAMAIS (la finitude est un apport VDM seul)', () => {
+  it('OFF (Livre de base) : le doublement reste ACTIF — règle INCONDITIONNELLE (`LDB 46 l.176`) — mais la réserve ne bouge JAMAIS (la finitude est un apport VDM seul)', () => {
     const w = sorcier();
     const carried = itemFromTrappingById('malepierre-brute', idsDeTest)!;
     w.items = [carried];
@@ -134,7 +134,7 @@ describe('Malepierre — câblage PROD (Incantation, `incanterLeSort`/`jetLancer
     expect(castNearCorruption(banc.getState, w)).toBe(true);
   });
 
-  it('LDB 46 l.173 « … entraîne une influence corruptrice » : le Test d’Exposition Modérée (LDB 19 l.51) s’ouvre chez le lanceur', () => {
+  it('LDB 46 l.176 « … entraîne une influence corruptrice » : le Test d’Exposition Modérée (LDB 19 l.51) s’ouvre chez le lanceur', () => {
     reglerLaPartie(RULE, true);
     const w = sorcier();
     w.items = [itemFromTrappingById('malepierre-brute', idsDeTest)!];

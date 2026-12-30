@@ -18,7 +18,7 @@ import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { CONSCIENCE_PROFESSIONNELLE } from '../engine/gages';
 import { maladieDeclaree } from '../engine/passifsDeMaladie';
-import { bibliothequeDe, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, entreeDe, libelleDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { mentionsParNature, qualitesImprimees } from '../data/schemas/catalogue/objets';
 import { etatDeLaJauge, jaugesTenues, palierDeLaJauge, passifsDuPalier } from '../engine/jauges';
 import { predictionDuTalent, talentDeDestinee } from '../engine/acquisitionTalents';
@@ -177,7 +177,7 @@ export interface PossessionDeLaFiche extends Renvoyable {
   /** Tenue par le set actif (`enMain`, `isWeaponActive`), portée (`portee`, `equipped` de ce qui n'est pas une arme
    *  à tenir), dans un autre de ses sets (`autrePanoplie`) ; sinon un composant d'incantation (`isSpellComponent`) et
    *  le Sort qu'il favorise (`lie`, `null` : à lier), ou un grimoire (`isGrimoire`) et les Sorts qu'il contient
-   *  (`sorts`) ; `null` : en vrac ou rangée. LDB 46 l.113 ; VDM 12 l.643-651 */
+   *  (`sorts`) ; `null` : en vrac ou rangée. LDB 46 l.116 ; VDM 76 l.21-29 */
   etat: { sorte: 'enMain' | 'portee' | 'autrePanoplie' } | { sorte: 'composant'; lie: string | null } | { sorte: 'grimoire'; sorts: Renvoyable[] } | null;
   nombre: number;
   /** Ses exemplaires, chacun l'uid de son instance et les unités qu'elle compte ; le premier est `uid`. */
@@ -185,15 +185,15 @@ export interface PossessionDeLaFiche extends Renvoyable {
   argent: Money | null;
   contenant: { uid: string; nom: string } | null;
   /** Sa magie dort (`uneMagieDort`), et ce que le groupe sait de sa `cause` : une Particularité, une rune plus ancienne ; `null` :
-   *  éveillée, ou d'un objet non identifié sans cause connue. ADE II 04 l.159-172 ; DPG 33 l.37, l.43 */
+   *  éveillée, ou d'un objet non identifié sans cause connue. ADE II 21 l.159-172 ; DPG 33 l.37, l.43 */
   dort: { cause: string | null } | null;
   /** Ses runes naines, une entrée par exemplaire, et la minute où chacune fut gravée (`null` : plus ancienne que la partie) ;
    *  l'issue de son défaut révélé, `null` d'un défaut caché ou d'une rune qui n'en a pas ; aucune que le groupe ignore. DPG 33 l.9, l.37, l.51-60 */
   runes: (Renvoyable & { le: number | null; defaut: IssueDeDefaut | null })[];
-  /** Ses autres Qualités que le groupe connaît et que sa fiche du catalogue n'imprime pas. ADE II 04 l.41 */
+  /** Ses autres Qualités que le groupe connaît et que sa fiche du catalogue n'imprime pas. ADE II 21 l.41 */
   qualites: Renvoyable[];
   /** Ce qui reste à en apprendre (`resteAApprendre`) : l'objet est-il `identifie`, sa `magie` est-elle sentie, quelles Particularités le
-   *  groupe lui soupçonne ; `null` : plus rien. ADE II 04 l.43-52 ; LDB 10 l.336 */
+   *  groupe lui soupçonne ; `null` : plus rien. ADE II 21 l.43-52 ; LDB 10 l.334 */
   aApprendre: { identifie: boolean; magie: boolean; soupcons: Renvoyable[] } | null;
 }
 
@@ -225,7 +225,7 @@ export interface FicheDuPorteur {
   nom: PlayerText;
   espece: Renvoyable | null;
   carriere: Renvoyable | null;
-  /** La rangée de sa Conscience professionnelle (`conscienceDuPorteur`), que seul le siège MJ lit. AA 09 l.450-471 */
+  /** La rangée de sa Conscience professionnelle (`conscienceDuPorteur`), que seul le siège MJ lit. AA 74 l.186-206 */
   conscience?: Renvoyable;
   /** Le navire qu'il tire (`tireLaCoque`). TOS 24 l.9 */
   tire?: string;
@@ -241,7 +241,7 @@ export interface FicheDuPorteur {
    *  et ce que son échec coûte. LDB 41 l.76 */
   gardes: (Renvoyable & { dieu: string; detail: string })[];
   /** Ce qu'il porte jusqu'à la fin de l'aventure (`effetsDeLAventure`) : ce qui le lui a donné, la cible contre qui vaut son jeton, et combien de
-   *  fois. LDB 23 l.209, l.218, l.244 ; AA 12 l.9, l.28, l.33 */
+   *  fois. LDB 23 l.207, l.216, l.242 ; AA 85 l.9, l.28, l.32 */
   aventure: (Renvoyable & { cible: PlayerText | null; fois: number })[];
   /** Les jauges qu'il tient (`jaugesTenues`), dès leur base quand elles sont réservées à des Groupes ou qu'il est une coque, une fois posées sinon ;
    *  leur palier au score, `null` sans palier, et les effets passifs qu'il lui donne (`passifsDuPalier`). */
@@ -267,7 +267,7 @@ export interface FicheDuPorteur {
   prieres: EntreeDeLaFiche[];
   /** Son dieu (`culteDe`), ses Points de Péché, les commandements que le jeu lui reconnaît, chacun à son prix, ses actes de
    *  pénitence, si l'un d'eux a déjà valu cette semaine, et ce que lèveront les Pénitences qu'il doit, chacun au nombre
-   *  qu'il en reste ; `null` sans dieu. LDB 40 l.25-31, l.75-85, l.97 */
+   *  qu'il en reste ; `null` sans dieu. LDB 40 l.25-31, l.75-85, l.95 */
   foi: {
     culte: Renvoyable; peche: number; commandements: { id: string; libelle: string; peche: number }[];
     penitences: { id: string; libelle: string }[]; penitenceRouverteLe: number | null; dues: { leve: string; reste: number }[];
@@ -370,7 +370,7 @@ export function predictionDeLaFiche(s: Jeu, destinee: Destinee, cat: Catalogue):
   };
 }
 
-/** La Conscience professionnelle de l'employé `c`, sous sa règle optionnelle, pour le siège MJ de `s` (`estLeMJ`). AA 09 l.450-471 */
+/** La Conscience professionnelle de l'employé `c`, sous sa règle optionnelle, pour le siège MJ de `s` (`estLeMJ`). AA 74 l.186-206 */
 function conscienceDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatant): Renvoyable | undefined {
   const cat = catalogueDu(s);
   if (c.conscience === undefined || !estLeMJ(s) || !regle(CONSCIENCE_PROFESSIONNELLE, cat)) return undefined;
@@ -454,7 +454,7 @@ const nomDuSommeil = (it: ItemInstance, cat: Catalogue): string | null => {
   return raison && ('id' in raison ? libelleDeLaCible(raison, cat) : humanizeSommeil(raison));
 };
 
-/** Les Qualités de l'arme `w` de `c`, celles qui dorment en son objet dites endormies. ADE II 04 l.159-172 */
+/** Les Qualités de l'arme `w` de `c`, celles qui dorment en son objet dites endormies. ADE II 21 l.159-172 */
 function qualitesDeLaFiche(c: Combatant, w: Weapon, cat: Catalogue) {
   const agissent = new Set(resolveQualities(w, cat).map((q) => refKey(q.id, q.instance.arg)));
   return qualitesDeLArmeEtDeSonObjet(w, objetSourceDeLArme(c, w), cat).filter((q) => !q.instance.tue).map((q) => {
@@ -472,8 +472,8 @@ function etatsDesPossessions(c: Combatant, cat: Catalogue): (it: ItemInstance) =
     return isWeaponActive(c, it.uid) ? { sorte: 'enMain' }
       : !aTenir && isHeld(c, it) ? { sorte: 'portee' }
         : enPanoplie.has(it.uid) ? { sorte: 'autrePanoplie' }
-          : itemCapability(it, 'isSpellComponent') ? { sorte: 'composant', lie: it.sortLie === undefined ? null : entreeDe('spells', it.sortLie, cat)?.label ?? it.sortLie }
-            : itemCapability(it, 'isGrimoire') ? { sorte: 'grimoire', sorts: (it.sortsEcrits ?? []).map((id) => renvoyable('spells', id, entreeDe('spells', id, cat)?.label ?? id, cat)) }
+          : itemCapability(it, 'isSpellComponent') ? { sorte: 'composant', lie: it.sortLie === undefined ? null : libelleDe('spells', it.sortLie, cat) }
+            : itemCapability(it, 'isGrimoire') ? { sorte: 'grimoire', sorts: (it.sortsEcrits ?? []).map((id) => renvoyable('spells', id, libelleDe('spells', id, cat), cat)) }
               : null;
   };
 }

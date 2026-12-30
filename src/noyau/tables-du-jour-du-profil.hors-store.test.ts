@@ -93,7 +93,7 @@ describe('les tirages du jour', () => {
   });
 });
 
-describe('la table que nomme la route (MapRoute.rencontres ; MSRC 10 l.5)', () => {
+describe('la table que nomme la route (MapRoute.rencontres ; MSRC 37 l.5)', () => {
   const nommee = { rencontres: { id: idDeFixtureSousCatalogue('table', PARTOUT, 'tiree', VIDE) } };
   it.each([
     ['celle du profil', route({ ...nommee, voie: { id: 'fluvial' } }), false],

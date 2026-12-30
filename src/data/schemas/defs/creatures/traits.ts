@@ -36,30 +36,30 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   bonusWoundsBFM: z.boolean().optional(),
   /** ADE3 70 l.47 */
   corruptionPartagee: z.boolean().optional(),
-  /** ADE3 70 l.27, l.49 ; VDM 13 l.374 ; MyEdO/game#7465 */
+  /** ADE3 70 l.27, l.49 ; VDM 83 l.15 ; MyEdO/game#7465 */
   lienAuMaitre: z.boolean().optional(),
   /** ADE3 70 l.49 ; MyEdO/game#7465 */
   lienDeVie: z.boolean().optional(),
-  /** VDM 09 l.433 */
+  /** VDM 57 l.197 */
   pasDeGainDElan: z.boolean().optional(),
-  /** VDM 09 l.433 */
+  /** VDM 57 l.197 */
   inattaquable: z.boolean().optional(),
-  /** VDM 11 l.504-512 ; VDM 04 l.481-483 */
+  /** VDM 69 l.266-274 ; VDM 27 l.228-230 */
   issuesDEmpoignade: z.array(issueDEmpoignadeSchema).min(1).optional(),
-  /** VDM 13 l.514, l.518 */
+  /** VDM 83 l.155, l.159 */
   etatsDeSourceMagique: refs('etat').optional(),
-  /** VDM 13 l.548-550 */
+  /** VDM 83 l.189-191 */
   soinMagiqueSeul: z.boolean().optional(),
   /** LDB 85 l.421 ; CRB 115 l.366 ; CRB 108 l.395, l.403 */
   seuleGuerison: seuleGuerisonSchema.optional(),
-  /** VDM 13 l.554 */
+  /** VDM 83 l.195 */
   sansSubsistance: z.boolean().optional(),
-  /** VDM 13 l.501 */
+  /** VDM 83 l.142 */
   encombrementDouble: z.boolean().optional(),
-  /** VDM 13 l.510 */
+  /** VDM 83 l.151 */
   etatSansDegats: etatSansDegatsSchema.optional(),
   mutationAtSpawn: mutationKindSchema.optional(),
-  /** EDOC 13 l.522-524 */
+  /** EDOC 104 l.131-133 */
   markMutations: nommerChamps(z.strictObject({
     countDie: z.number(),
     countDivide: z.number(),
@@ -115,13 +115,13 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   reussiteDOffice: reussiteDOfficeSchema.optional(),
   /** LDB 85 l.381-383 ; CRB 115 l.234 */
   psychParTaille: listeSansCle(z.array(psychParTailleSchema)).optional(),
-  /** MDG 07 l.250 */
+  /** MDG 34 l.56 */
   psychCible: idDe('groupe').optional(),
-  /** CRB 115 l.160-166 ; MDG 07 l.250 ; EDOC 13 l.522 */
+  /** CRB 115 l.160-166 ; MDG 34 l.56 ; EDOC 104 l.131 */
   psychReciproque: z.literal(true).optional(),
-  /** MDG 07 l.250 */
+  /** MDG 34 l.56 */
   grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
-  /** LDB 21 l.31 ; LDB 85 l.150 ; LDB 10 l.506 */
+  /** LDB 21 l.31 ; LDB 85 l.150 ; LDB 10 l.504 */
   frenzyCapable: z.boolean().optional(),
   mindless: z.boolean().optional(),
   /** LDB 85 l.142 */
@@ -134,19 +134,19 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   coldBlooded: z.boolean().optional(),
   stupid: z.boolean().optional(),
   territorial: z.boolean().optional(),
-  /** LDB 14 l.182 */
+  /** LDB 14 l.180 */
   skittishMount: z.boolean().optional(),
-  /** LDB 85 l.112 ; AA 09 l.23 */
+  /** LDB 85 l.112 ; AA 67 l.9 */
   monture: z.boolean().optional(),
   /** CRB 115 l.354 ; CRB 036 l.242 */
   montureDeGuerre: z.boolean().optional(),
   /** DPG 26 l.21 */
   monturePasPressee: z.boolean().optional(),
-  /** AA 09 l.86 */
+  /** AA 68 l.23 */
   chargeDeChoc: z.boolean().optional(),
-  /** ADE II 8 l.296 */
+  /** ADE II 29 l.187 */
   structResistant: z.boolean().optional(),
-  /** ADE II 8 l.300 */
+  /** ADE II 29 l.191 */
   structImpenetrable: z.boolean().optional(),
   fly: z.boolean().optional(),
   leap: z.boolean().optional(),
@@ -157,21 +157,21 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   franchitLesMurs: z.boolean().optional(),
   /** LDB 85 l.160-162 ; LDB 15 l.55 */
   climbFullSpeed: z.boolean().optional(),
-  /** MSRC 15 */
+  /** MSRC 45-52 */
   noRun: z.boolean().optional(),
   /** LDB 85 l.191 ; CRB 115 l.80-82 */
   seesInDark: z.boolean().optional(),
-  /** MSRC 15 */
+  /** MSRC 45-52 */
   wakelessBite: z.boolean().optional(),
-  /** ADE II 2 l.748 */
+  /** ADE II 12 l.106 */
   encumbranceFactor: z.number().optional(),
-  /** ADE II 2 l.748 */
+  /** ADE II 12 l.106 */
   consumptionFactor: z.number().optional(),
   /** La Caractéristique d'un Test de lancement, et la Compétence du seul Test où elle vaut, ou que le Trait de Prière
-   *  permet de tenter. ADE II 2 l.768 ; Salzenmund 59 l.95 ; LDB 85 l.53-55, l.231-233 */
+   *  permet de tenter. ADE II 13 l.15 ; Salzenmund 59 l.95 ; LDB 85 l.53-55, l.231-233 */
   castingChar: charKeySchema.optional(),
   castingSkill: refOuSpec('skill').optional(),
-  /** ADE II 2 l.766 */
+  /** ADE II 13 l.13 */
   castingHunger: z.boolean().optional(),
   /** TOS 15 l.251 ; CRB 115 l.154 */
   tetesMultiples: tetesMultiplesSchema.optional(),
@@ -274,16 +274,16 @@ const doc = document(
   'traits',
   famille,
   {
-    /** `defaut` : la valeur d'une pose qui n'en imprime pas, lue par `resoudreTrait`. MDG 16 l.9-13 */
+    /** `defaut` : la valeur d'une pose qui n'en imprime pas, lue par `resoudreTrait`. MDG 82 l.9-13 */
     indice: nommerChamps(z.strictObject({ label: z.string(), defaut: z.number().int().positive().optional() }), { label: { label: 'Libellé' }, defaut: { label: 'Valeur par défaut' } }).optional(),
     /** LDB 85 l.37-39 */
     parLocalisation: z.boolean().optional(),
     range: z.boolean().optional(),
-    /** LDB 85 l.31-33 ; ZI 03 l.75, l.77 */
+    /** LDB 85 l.31-33 ; ZI 15 l.19 */
     attaque: z.boolean().optional(),
     /** LDB 85 l.35, l.47, l.83, l.237, l.405 */
     bfInclus: z.literal(true).optional(),
-    /** LDB 16 l.70 ; MDG 16 l.226 */
+    /** LDB 16 l.70 ; MDG 88 l.56 */
     difficulty: z.boolean().optional(),
     specsSource: specsSourceSchema.optional(),
     /** LDB 79 l.73 ; LDB 50 l.9 ; #3045 */
@@ -300,7 +300,7 @@ const doc = document(
     capabilities: traitCapabilitiesSchema.optional(),
     /** LDB 85 l.100-118 ; CRB 115 l.334-354 */
     disciplineDeDressage: z.literal(true).optional(),
-    /** AA 09 l.84 */
+    /** AA 68 l.21 */
     prerequisDeDressage: ref('trait').optional(),
     /** DSLF 126 l.45 ; DSLF 127 l.33 */
     disciplineDeChasse: disciplineDeChasseSchema.optional(),

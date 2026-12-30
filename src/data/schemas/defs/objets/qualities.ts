@@ -7,7 +7,7 @@ import { document } from '../../grammaire/document';
 import { conditionDeMagieSchema } from '../../grammaire/mecanique/conditions';
 import { litLArgumentDeLInstance } from '../../../../engine/flowCore';
 import { contreSchema } from '../../grammaire/reference';
-import { enumNomme, polariteSchema, rechargeSchema } from '../../grammaire/valeurs/enums';
+import { enumNomme, polariteSchema, rechargeSchema, sousTypeDeQualiteSchema } from '../../grammaire/valeurs/enums';
 import { pointageDeLArmeSchema, sangleDeBouclierSchema } from '../../grammaire/valeurs/combat';
 import { coucheDArmureSchema, metalOuGemmeSchema } from '../../grammaire/valeurs/armure';
 import { specsSourceSchema } from '../../grammaire/valeurs/sources';
@@ -49,15 +49,15 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   slowStrike: z.boolean().optional(),
   /** Dangereuse : Maladresse sur tout Test raté incluant un 9. */
   fumbleOn9: z.boolean().optional(),
-  /** Chiffres de Maladresse (dizaines OU unités). AA 08 l.542 */
+  /** Chiffres de Maladresse (dizaines OU unités). AA 64 l.29 */
   fumbleDigits: z.array(z.number()).optional(),
   /** Perturbante : repousse au lieu de blesser. */
   pushback: z.boolean().optional(),
-  /** Piège-lame : ce qui suit le choix de piéger une lame sur un Critique défensif. LDB 62 l.280 ; CRB 086 l.270-272 */
+  /** Piège-lame : ce qui suit le choix de piéger une lame sur un Critique défensif. LDB 62 l.278 ; CRB 086 l.270-272 */
   piegeALame: enumNomme({ opposeDeForce: 'Test opposé de Force', arrachement: 'lame arrachée sans Test' }).optional(),
   /** CRB 086 l.246 */
   parade: z.boolean().optional(),
-  /** LDB 62 l.250 ; CRB 086 l.232-234 */
+  /** LDB 62 l.248 ; CRB 086 l.232-234 */
   empale: z.boolean().optional(),
   /** Taille : endommage l'armure ou le bouclier frappé. */
   damagesArmour: z.boolean().optional(),
@@ -69,9 +69,9 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sansModificateurDePorteeAuContact: z.boolean().optional(),
   /** LSS 32 l.43 */
   sansPenaliteDePortee: z.boolean().optional(),
-  /** DPG 25 l.64 ; DPG 27 l.58 ; ADE I 08 l.99 */
+  /** DPG 25 l.64 ; DPG 27 l.58 ; ADE I 41 l.99 */
   incidentDeTir: enumNomme({ doublePair: 'un double pair', doubleZero: '00 seulement', chaqueTir: 'chaque tir, réussi ou non', auLoin: 'toute Maladresse au-delà de la Portée moyenne' }).optional(),
-  /** VDM 03 l.717 */
+  /** VDM 21 l.96 */
   incidentDeTirEvitable: difficultySchema.optional(),
   /** DPG 24 l.19 */
   explosionDeSalve: z.boolean().optional(),
@@ -79,11 +79,11 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   pointage: pointageDeLArmeSchema.optional(),
   /** DPG 27 l.54 */
   sansObservateur: z.number().int().optional(),
-  /** Portée par une arme, ce qu'elle inflige ; par une armure, ce qui frappe où elle est portée. CRB 086 l.304 ; ADE II 04 l.364 */
+  /** Portée par une arme, ce qu'elle inflige ; par une armure, ce qui frappe où elle est portée. CRB 086 l.304 ; ADE II 21 l.362 */
   critiqueAuPlusBas: z.boolean().optional(),
-  /** ADE II 04 l.287 */
+  /** ADE II 21 l.285 */
   volee: voleeSchema.optional(),
-  /** ADE II 04 l.269 */
+  /** ADE II 21 l.267 */
   echelonAuDessus: refs('skill', { min: 1 }).optional(),
   /** DPG 34 l.45 */
   compteDouble: z.boolean().optional(),
@@ -95,11 +95,11 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   baisseDIndice: baisseDIndiceSchema.optional(),
   /** À Répétition : chargeur (Indice). */
   magazine: z.boolean().optional(),
-  /** Salve : chargeur (Indice). AA 10 l.260-264 ; Lustria 38 l.31 */
+  /** Salve : chargeur (Indice). AA 79 l.34-38 ; Lustria 38 l.31 */
   salvo: salveSchema.optional(),
   /** Tir de zone : nuage de projectiles (Indice). */
   areaFire: z.boolean().optional(),
-  /** À Explosion : l'Indice chiffre le rayon ou le diamètre de l'aire autour du point visé. LDB 62 l.254 ; CRB 086 l.212 */
+  /** À Explosion : l'Indice chiffre le rayon ou le diamètre de l'aire autour du point visé. LDB 62 l.252 ; CRB 086 l.212 */
   explosion: enumNomme({ radius: 'rayon', diameter: 'diamètre' }).optional(),
   /** CRB 086 l.212 */
   sansOpposition: z.boolean().optional(),
@@ -109,9 +109,9 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sansAvantage: z.boolean().optional(),
   /** Arme d'équipe : sous-effectif (Indice), pénalité par Défaut redoublé. */
   crewedTeam: z.number().optional(),
-  /** ADE II 08 l.233 */
+  /** ADE II 29 l.124 */
   posteServi: z.boolean().optional(),
-  /** LDB 62 l.335 ; CRB 086 l.294-296 */
+  /** LDB 62 l.333 ; CRB 086 l.294-296 */
   aRecharger: z.boolean().optional(),
   /** Protectrice : Indice PA en opposant. */
   parryAP: z.boolean().optional(),
@@ -119,35 +119,35 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   paDeBouclier: z.boolean().optional(),
   /** CRB 087 l.38 */
   sangle: sangleDeBouclierSchema.optional(),
-  /** LDB 62 l.240 ; CRB 086 l.218-220 ; CRB 087 l.34 ; ADE II 04 l.396 */
+  /** LDB 62 l.238 ; CRB 086 l.218-220 ; CRB 087 l.34 ; ADE II 21 l.394 */
   bonusDOpposition: z.number().optional(),
-  /** ADE II 04 l.393-394 */
+  /** ADE II 21 l.391-392 */
   protectriceMajoree: protectriceMajoreeSchema.optional(),
   /** LDB 60 l.22, l.58 ; CRB 084 l.27, l.51 */
   penalitesDePort: enumNomme({ reduitesDUnNiveau: 'réduites d’un niveau', doublees: 'doublées' }).optional(),
-  /** ADE II 04 l.143 */
+  /** ADE II 21 l.143 */
   penalitesDePortLevees: refs('skill', { min: 1 }).optional(),
-  /** ADE II 04 l.147 */
+  /** ADE II 21 l.147 */
   severiteDesCritiques: severiteDesCritiquesSchema.optional(),
   /** Léger −1 / Volumineux +1 Encombrement. LDB 60 */
   encDelta: z.number().optional(),
-  /** ADE II 04 l.343 */
+  /** ADE II 21 l.341 */
   paDelta: z.number().optional(),
-  /** LDB 63 l.78 ; ADE II 04 l.343 */
+  /** LDB 63 l.76 ; ADE II 21 l.341 */
   critiquesIgnores: enumNomme({ jetImpair: 'Coup Critique sur un jet impair', avantZeroBlessure: 'toute Blessure critique avant 0 Blessure' }).optional(),
-  /** ADE II 04 l.349 */
+  /** ADE II 21 l.347 */
   premierDegatDuJourIgnore: z.boolean().optional(),
-  /** ADE II 04 l.353, l.365, l.367, l.369 */
+  /** ADE II 21 l.351, l.363, l.365, l.367 */
   armureComplete: z.boolean().optional(),
-  /** ADE II 04 l.366 */
+  /** ADE II 21 l.364 */
   attenue: refs('damageType', { min: 1 }).optional(),
-  /** ADE II 04 l.368, l.370, l.395 */
+  /** ADE II 21 l.366, l.368, l.393 */
   sauvegarde: sauvegardeSchema.optional(),
-  /** ADE II 04 l.395 */
+  /** ADE II 21 l.393 */
   drContreLesProjectilesMagiques: z.number().optional(),
-  /** ADE II 04 l.164 */
+  /** ADE II 21 l.164 */
   consumptionFactor: z.number().int().min(2).optional(),
-  /** ADE II 04 l.171 */
+  /** ADE II 21 l.171 */
   vuParLeTalent: ref('talent').optional(),
   /** LDB 60 l.62 ; CRB 084 l.39 */
   encPorteeUn: z.boolean().optional(),
@@ -169,17 +169,17 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   combleLesPointsFaibles: refs('weaponGroup').optional(),
   /** ADE3 25 l.34 */
   visiere: visiereSchema.optional(),
-  /** LDB 63 l.86 */
+  /** LDB 63 l.84 */
   apIgnoredOnEven: z.boolean().optional(),
   /** CRB 087 l.48 ; CRB 036 l.19 */
   apIgnoredOnEvenLocation: z.boolean().optional(),
-  /** LDB 63 l.86 */
+  /** LDB 63 l.84 */
   apIgnoredOnCrit: z.boolean().optional(),
   /** Points faibles : PA ignorés sur Critique Empaleuse. */
   apIgnoredOnImpaleCrit: z.boolean().optional(),
-  /** Siège : double les Dégâts aux structures, outrepasse Résistant/Impénétrable. ADE II 8 */
+  /** Siège : double les Dégâts aux structures, outrepasse Résistant/Impénétrable. ADE II 29 */
   siege: z.boolean().optional(),
-  /** Bélier : la pièce n'endommage QUE les portes, lu par `engine/structures`. ADE II 8 l.249 */
+  /** Bélier : la pièce n'endommage QUE les portes, lu par `engine/structures`. ADE II 29 l.140 */
   ram: z.boolean().optional(),
   /** LDB 60 l.30 ; CRB 084 l.11-13 */
   encaisse: z.boolean().optional(),
@@ -191,7 +191,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   paIrreductibles: z.boolean().optional(),
   /** Attaques magiques, lues par `estMagique`. LRCC 21 l.19 ; LDB 85 l.134 */
   magic: z.boolean().optional(),
-  /** Objet magique, lu par `estQualiteMagique` ; ses attaques sont magiques. ADE II 04 l.214 ; VDM 12 l.786 */
+  /** Objet magique, lu par `estQualiteMagique` ; ses attaques sont magiques. ADE II 21 l.212 ; VDM 78 l.13 */
   objetMagique: z.boolean().optional(),
   /** ISS 10 l.55 ; DPG 34 l.289 */
   alliage: metalOuGemmeSchema.optional(),
@@ -201,7 +201,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   repetable: z.boolean().optional(),
   /** Sa Cible (`specsSource: ciblesPsy`) se renomme à la fin de l'aventure. DPG 34 l.53 */
   cibleRenommable: z.literal(true).optional(),
-  /** Retirée quand on Retient ses coups. AA 07 l.61 */
+  /** Retirée quand on Retient ses coups. AA 45 l.39 */
   withheldOnRestraint: z.boolean().optional(),
   /** Préséance : cette qualité l'emporte sur les `beats` présentes (Imprécise > Précise, Lente > Rapide). */
   beats: refs('quality').optional(),
@@ -298,47 +298,46 @@ const doc = document(
   'qualities',
   famille,
   {
-    /** LDB 60 l.9/l.40 ; LDB 62 l.217/l.309 ; LDB 63 l.68/l.80 */
+    /** LDB 60 l.9/l.40 ; LDB 62 l.215/l.307 ; LDB 63 l.66/l.78 */
     polarite: polariteSchema,
     /** #7946 */
     foundry: z.string().min(1).optional(),
-    /** Id de `qualitySubtypes.json` ; `null` = aucun sous-type. */
-    subType: z.enum(['arme', 'armure', 'objet', 'particularite', 'boisson']).nullable(),
-    /** ADE II 04 l.216, l.239, l.266-270 */
+    subType: sousTypeDeQualiteSchema.nullable(),
+    /** ADE II 21 l.214, l.237, l.264-268 */
     ...donsDeLaQualite(),
     /** Ce que la Qualité ajoute à un objet de ce type, de ces Groupes ou de ce nombre d'exemplaires, déplié par
-     *  `resolveQualities`. ADE II 04 l.224, l.228, l.233, l.343, l.365 ; DPG 33 l.19 */
+     *  `resolveQualities`. ADE II 21 l.222, l.226, l.231, l.341, l.363 ; DPG 33 l.19 */
     selonLObjet: listeSansCle(z.array(clauseDObjetDe(qualityCapabilitiesSchema)).min(1)).optional(),
     capabilities: qualityCapabilitiesSchema.optional(),
     /** EER 010 l.539 */
     contre: contreSchema.optional(),
-    /** LDB 60 l.28 ; AA 08 l.87 ; LDB 62 l.66 */
+    /** LDB 60 l.28 ; AA 49 l.11 ; LDB 62 l.66 */
     indice: nommerChamps(z.strictObject({ label: z.string(), unite: z.string().optional() }), { label: { label: 'Libellé' }, unite: { label: 'Unité' } }).optional(),
-    /** ADE II 04 l.118-133, l.159, l.167 */
+    /** ADE II 21 l.118-133, l.159, l.167 */
     specsSource: specsSourceSchema.optional(),
-    /** LDB 60 l.24 ; LDB 60 l.52 ; ADE II 04 l.49, l.159-160 — lu par `defs/apparence/apparences.ts` et `estEvidente`. */
+    /** LDB 60 l.24 ; LDB 60 l.52 ; ADE II 21 l.49, l.159-160 — lu par `defs/apparence/apparences.ts` et `estEvidente`. */
     aspect: z.literal(true).optional(),
-    /** Les genres d'artefact qui peuvent recevoir la capacité magique. ADE II 04 l.25-36 */
+    /** Les genres d'artefact qui peuvent recevoir la capacité magique. ADE II 21 l.25-36 */
     artefacts: refs('artefact', { min: 1 }).optional(),
-    /** ADE II 04 l.351 */
+    /** ADE II 21 l.349 */
     groupesExclus: refs('weaponGroup', { min: 1 }).optional(),
-    /** ADE II 04 l.371 */
+    /** ADE II 21 l.369 */
     exclut: refs('quality', { min: 1 }).optional(),
-    /** Lu par `passifsDesQualitesPortees` et `effectSourcesOf` ; absent, l'objet est porté ou tenu. ADE II 04 l.171, l.212 */
+    /** Lu par `passifsDesQualitesPortees` et `effectSourcesOf` ; absent, l'objet est porté ou tenu. ADE II 21 l.171, l.210 */
     agit: porteeDeLaQualiteSchema.optional(),
-    /** La magie de l'objet ne s'éveille que sous cette Condition (`synchroniserLaMagieDesObjets`). ADE II 04 l.159-161, l.167 */
+    /** La magie de l'objet ne s'éveille que sous cette Condition (`synchroniserLaMagieDesObjets`). ADE II 21 l.159-161, l.167 */
     magieSi: conditionDeMagieSchema.optional(),
     /** `Recharge` (`src/engine/recharge.ts`), multipliée par les exemplaires de la Qualité sur l'objet. DPG 34 l.219, l.383, l.437 ; LSS 09 l.59 */
     recharge: rechargeSchema.optional(),
     /** Les groupes dont un membre use du pouvoir (`refusDUsage`). DPG 34 l.431 */
     reserveeAuxGroupes: refs('groupe', { min: 1 }).optional(),
-    /** Les groupes dont seul un artisan sait forger la Qualité (`capacitesACommander`). ADE II 04 l.343, l.347 */
+    /** Les groupes dont seul un artisan sait forger la Qualité (`capacitesACommander`). ADE II 21 l.341, l.345 */
     forgeeParGroupes: refs('groupe', { min: 1 }).optional(),
-    /** ADE II 04 l.172 */
+    /** ADE II 21 l.172 */
     entretien: entretienDObjetSchema.optional(),
-    /** Lu par `griefsDeLObjet`. ADE II 04 l.160, l.361 */
+    /** Lu par `griefsDeLObjet`. ADE II 21 l.160, l.359 */
     grief: griefDeQualiteSchema.optional(),
-    /** Lu par `libererLOccupant`. ADE II 04 l.179 */
+    /** Lu par `libererLOccupant`. ADE II 21 l.177 */
     liberation: ref('table', undefined, 'tiree').optional(),
     matiere: matiereDOuvrageSchema.optional(),
     /** DPG 33, 34 */

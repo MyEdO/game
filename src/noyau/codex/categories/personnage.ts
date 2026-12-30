@@ -85,7 +85,7 @@ const careerStatusRange = (levels: readonly NiveauDeCarriere[]): string | null =
 // restent en en-tête (méta), pas ici ; le tirage aléatoire (création) est ajouté PAR le créateur.
 
 /** Base d'espèce d'une Caractéristique (`null` : inexistante) et son écart à la colonne Humain, signé (`undefined` sans
- *  écart, ou pour la variation propre d'une espèce hors de la création). Lue par `raceCharSection` et l'étape Race du créateur. LDB 05 l.351-369 ; LDB 77 l.109 */
+ *  écart, ou pour la variation propre d'une espèce hors de la création). Lue par `raceCharSection` et l'étape Race du créateur. LDB 06 l.35-53 ; LDB 77 l.107 */
 export function caracteristiqueDEspece(s: Pick<EntreeDuDataset<'species'>, 'baseChar'>, k: CharKey): { base: number | null; ecart: string | undefined } {
   const base = baseDEspece(s, k);
   const diff = base === null || typeof s.baseChar[k] === 'object' ? 0 : base - BASE_HUMAINE;
@@ -239,7 +239,7 @@ export const CATEGORIES_PERSONNAGE = {
     ordre: 'livre', label: 'codex.fiche.caracteristiques', genre: 'codex.genre.caracteristiques', group: 'personnage',
     build: (bibliotheque, cat) => collectionDuCatalogue('characteristics', cat).map((c) => depuisEnveloppe(c, {
       sub: c.nature === 'roll' || c.nature === 'mv' ? tr('codex.fiche.caracteristique') : undefined,
-      // LDB 05 l.406
+      // LDB 06 l.90
       meta: c.nature === 'roll' ? facts(fact(tr('codex.fiche.bonus'), tr('codex.fiche.chiffreDesDizaines'))) : undefined,
       sections: () => sections(
         c.options?.length
@@ -324,7 +324,7 @@ export const CATEGORIES_PERSONNAGE = {
   },
   sortesDAmbition: {
     label: 'codex.fiche.sortesDAmbition', genre: 'codex.genre.sortesDAmbition', group: 'personnage',
-    // Qui la porte, sa place, son Trait et ce qu'elle rapporte sous le cœur de la partie. LDB 05 l.793-841 ;
+    // Qui la porte, sa place, son Trait et ce qu'elle rapporte sous le cœur de la partie. LDB 06 l.475-523 ;
     // CRB 017 l.13-25, l.68-70 ; DPG 22 l.7-73 ; DPG 21 l.39-49
     build: (bibliotheque, cat) => collectionDuCatalogue('sortesDAmbition', cat).map((s) => {
       const c = s.coeurs[coeurDeLaPartie(cat)];
@@ -431,7 +431,7 @@ export const CATEGORIES_PERSONNAGE = {
   },
   celestialHouses: {
     ordre: 'livre', label: 'codex.fiche.demeuresAstrologiques', genre: 'codex.genre.demeuresAstrologiques', group: 'personnage',
-    // ADE II 03 l.504-512, l.514
+    // ADE II 20 l.98-106, l.108
     build: (_bibliotheque, cat) => collectionDuCatalogue('celestialHouses', cat).map((h) => depuisEnveloppe(h, { sub: fourchette(h.min, h.max) }, cat)),
   },
 } satisfies Partial<Record<CleCodex, CodexCategorySpec>>;

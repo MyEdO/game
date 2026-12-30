@@ -21,7 +21,7 @@ import { combatConditionCtx } from '../flowEval';
 import { EMPTY_FLOW, flowFromEffects } from '../../../engine/flowCore';
 
 /** La feuille qui lie `commande` à `chef` par un Test de Commandement de combat réussi (op `teamCommander`).
- *  AA 13 l.29-35 ; CRB 021 l.720 */
+ *  AA 86 l.29-35 ; CRB 021 l.720 */
 export function lierAuChef(commande: Combatant, chef: Combatant): Flow {
   return { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: commande.id, ops: [{ op: 'teamCommander', commanderId: chef.id }] } };
 }
@@ -65,7 +65,7 @@ export function franchirLEchange(get: Get, set: Set, c: Combatant, vehicule: Com
 }
 
 /** Le Test du `saut` de l'actif `c`, sa place prise ou quittée d'avance : manqué, il en tombe, en `vers` si la case est dite.
- *  EDOC 07 l.326-330 ; EW 19 l.13 */
+ *  EDOC 047 l.17-21 ; EW 19 l.13 */
 export function sauterEnMarche(get: Get, set: Set, c: Combatant, { regle, test, chute }: ReturnType<typeof sautEnMarche>, vers?: Pt): void {
   const cat = get().catalogue;
   sealApproachMoves(get, set, c);

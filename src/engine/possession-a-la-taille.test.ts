@@ -1,6 +1,6 @@
 /**
  * Possessions à la Taille de qui les reçoit : la version de Taille d'un objet ordinaire, son Encombrement et son prix, et
- * ce qu'il en coûte d'utiliser une possession faite pour une autre Taille. ADE II 02 l.649, l.651, l.748, l.750 ;
+ * ce qu'il en coûte d'utiliser une possession faite pour une autre Taille. ADE II 12 l.5, l.7, l.106, l.108 ;
  * CRB 087 l.56 ; arbitrage #4091 (2026-12-20)
  */
 import { describe, it, expect } from 'vitest';
@@ -73,7 +73,7 @@ const ne = (id: string, taille: Taille | undefined, cat = C4): ItemInstance =>
 const ogre = (items: ItemInstance[], weapons: Weapon[] = []) => combattantDeTest({ size: 'grande', items, weapons });
 const PAS_A_SA_TAILLE = refDeRegle('possession-pas-a-sa-taille');
 
-describe('naissance à la Taille de qui reçoit (ADE II 02 l.649, l.651, l.748)', () => {
+describe('naissance à la Taille de qui reçoit (ADE II 12 l.5, l.7, l.106)', () => {
   it('une possession ordinaire naît à la Taille de l’ogre, et ordinaire chez un humain', () => {
     expect(ne('epee-de-fixture', 'grande').sizeFor).toBe('grande');
     expect(ne('epee-de-fixture', 'moyenne').sizeFor).toBeUndefined();
@@ -90,7 +90,7 @@ describe('naissance à la Taille de qui reçoit (ADE II 02 l.649, l.651, l.748)'
   });
 });
 
-describe('Encombrement et prix de la version de Taille (ADE II 02 l.748 ; CRB 087 l.56)', () => {
+describe('Encombrement et prix de la version de Taille (ADE II 12 l.106 ; CRB 087 l.56)', () => {
   it('au 4e, la version ogre d’une possession vaut deux fois son Encombrement et son prix', () => {
     const epee = ne('epee-de-fixture', 'grande');
     expect(encDeLObjet(epee, C4)).toBe(2);
@@ -123,7 +123,7 @@ describe('Encombrement et prix de la version de Taille (ADE II 02 l.748 ; CRB 08
   });
 });
 
-describe('utiliser une possession hors de sa Taille (ADE II 02 l.750)', () => {
+describe('utiliser une possession hors de sa Taille (ADE II 12 l.108)', () => {
   const global = (mods: ReturnType<typeof horsDeSaTailleMods>) => mods.map((m) => m.op);
 
   it('porter des pièces hors de sa Taille : une seule pénalité à tous les Tests, quel que soit le nombre de pièces', () => {

@@ -24,7 +24,7 @@ export function ouvrirLeCritique(c: Combatant, rangeeId: string, jeu: JeuDeCriti
   return id;
 }
 
-/** LDB 18 l.304, CRB 038 l.92. Même si le solde dépasse toujours le BE. */
+/** LDB 18 l.302, CRB 038 l.92. Même si le solde dépasse toujours le BE. */
 export function decompterUnCritiqueGueri(c: Combatant): void {
   if (!c.criticalWounds) return;
   c.criticalWounds--;

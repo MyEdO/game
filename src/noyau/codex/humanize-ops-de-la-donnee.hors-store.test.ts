@@ -81,7 +81,7 @@ describe('humanizeOp — les ops de la donnée réelle', () => {
     }
   });
 
-  it('la DONNÉE livrée se lit : Fièvre (Grave) → Inconscient, fenêtre en minutes (LDB 20 l.170)', () => {
+  it('la DONNÉE livrée se lit : Fièvre (Grave) → Inconscient, fenêtre en minutes (LDB 20 l.164)', () => {
     const fievre = symptoms.find((s) => s.id === 'fievre')!;
     const op = (fievre.passiveBySeverity?.grave ?? []).find((o) => o.op === 'condition') as GameOp;
     expect(op, 'la Fièvre (Grave) ne porte plus l’Inconscient en passif').toBeTruthy();
@@ -141,16 +141,15 @@ describe('humanize — registre JOUEUR', () => {
     expect(firstKebab(phrase)).toBeUndefined();
   });
 
-  it('op `fall` : la CHUTE dit sa table, jamais son id de table (#1657, MDG 13 l.676)', () => {
+  it('op `fall` : la CHUTE dit sa table, jamais son id de table (#1657, MDG 70 l.27)', () => {
     const chute = humanizeOp({ op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } }, CAT);
-    // MDG 13 l.676, l.682-686
+    // MDG 70 l.27, l.33-37
     expect(chute).toBe(
       'tombe de la hauteur que dit « Tomber du gréement » (Gréement 1d10/2d10/3d10 m, Nid-de-pie 12/25/40 m, selon la Taille du bateau)',
     );
     expect(chute, 'l’id de table a fui à l’écran').not.toContain('tomberDuGreement');
     expect(chute, 'un id de station a fui à l’écran').not.toContain('nid-de-pie ');
-    // Table inconnue : l'id RESTE visible — un libellé inventé masquerait l'erreur d'authoring.
-    expect(humanizeOp({ op: 'fall', hauteur: { table: { id: 'tomberDeLaLune' } } }, CAT)).toContain('tomberDeLaLune');
+    expect(() => humanizeOp({ op: 'fall', hauteur: { table: { id: 'tomberDeLaLune' } } }, CAT), 'une table inconnue lève en se nommant (#3065)').toThrow('tomberDeLaLune');
   });
 
   it('humanizeCastBonus : français JOUEUR, sans jargon ni Markdown (contexte plein texte)', () => {
@@ -205,14 +204,14 @@ describe('humanize — GARDE structurelle (toutes les données réelles)', () =>
 });
 
 it('un Effet qui n’est pas une liste d’opérations se dit par son libellé, jamais par son type', () => {
-  const flow: Flow = { kind: 'effet', effet: { type: 'givePossession', nature: 'bete', ref: { id: 'chat-doue', type: 'creature' } } };
+  const flow: Flow = { kind: 'effet', effet: { type: 'givePossession', nature: 'bete', possession: { id: 'chat-doue', type: 'creature' } } };
   expect(humanizeFlowSentence(flow, [], CAT)).toBe(libelleEffet('givePossession'));
 });
 
 it.each([
   ['horreurs-noires', /pour tous ceux qui la voient, .*6 DR, tombe sous Peur 4 .*4 DR, tombe sous Peur 3 .*2 DR, tombe sous Peur 2 .*tombe sous Peur 1/],
   ['cendre-et-poussiere', /vortex.*pour tous ceux qui la voient, .*4 DR, tombe sous Peur 2/],
-])('%s : sa zone dit ce qu’éprouve qui la voit, vortex ou non (VDM 08 l.374 ; VDM 09 l.302)', (id, dite) => {
+])('%s : sa zone dit ce qu’éprouve qui la voit, vortex ou non (VDM 51 l.136 ; VDM 57 l.66)', (id, dite) => {
   const lues: string[] = [];
   walkFlow(spells.find((s) => s.id === id)!.effects as Flow, (n) => { if (n.kind === 'effet' && n.effet.type === 'ops') lues.push(...n.effet.ops.map((op) => humanizeOp(op, CAT))); });
   expect(lues.join(' ')).toMatch(dite);

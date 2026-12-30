@@ -1,5 +1,5 @@
 /**
- * Câblage de la variante « Fuite ! » d'Aux Armes (AA 13 l.68) dans la POURSUITE terrestre
+ * Câblage de la variante « Fuite ! » d'Aux Armes (AA 86 l.65) dans la POURSUITE terrestre
  * (LDB 15 l.104-108) : la Cible d'une Poursuite qui porte le Talent compte un Mouvement augmenté de 1, ce qui
  * lui donne un DR de vitesse supplémentaire sur le plus lent de la course — donc une Distance qui varie
  * d'autant à la clôture de la manche. La preuve se mesure sur le chemin RÉEL (la clôture de manche du
@@ -60,7 +60,7 @@ function distanceAfterRound(h: Combatant, role: RoleDansLaPoursuite): number {
   return pursuitOf(banc.getState())?.distance ?? 0;
 }
 
-describe('Fuite ! — Cible d’une Poursuite (variante AA 13 l.68)', () => {
+describe('Fuite ! — Cible d’une Poursuite (variante AA 86 l.65)', () => {
   beforeEach(() => banc.setState({ battle: null, party: [], journal: [], pendingCascade: null, sequence: null }));
 
   it('mouvementDeCourse : le porteur gagne +1 M comme POURSUIVI sous la règle, jamais comme poursuivant', () => {

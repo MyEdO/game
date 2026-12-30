@@ -33,7 +33,7 @@ export function porteADecouvrir(scene: Pick<Scene, 'flags'>, seg: WallSeg): bool
 }
 
 /** Le Test de découverte de la porte secrète `seg`, à la vue des cases `regarde` de sa face, du côté du testeur.
- *  EDO 08 l.404 · LDB 09 l.399 · LDB 67 l.7 · LDB 12 l.189 · CRB 024 l.31 · #700 */
+ *  EDO 58 l.241 · LDB 09 l.397 · LDB 67 l.7 · LDB 12 l.189 · CRB 024 l.31 · #700 */
 export function testDePorteSecrete(seg: WallSeg, regarde: readonly Pt[], cat: Catalogue): Flow {
   const secret = secretAuteur(seg);
   if (!secret) throw new Error(`testDePorteSecrete : l'arête (${seg.x},${seg.y},${seg.side}) ne porte pas de porte secrète`);

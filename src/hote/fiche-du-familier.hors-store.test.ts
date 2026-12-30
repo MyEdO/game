@@ -1,7 +1,7 @@
 /**
  * #7465 — la fiche du familier est celle de tout porteur d'avancement : le joueur l'ouvre depuis la fiche de son maître,
  * y achète par les boutons de la vue, lit avant l'achat qu'un Trait est sans effet en jeu, et le maître lui donne de
- * ses PX. ADE3 68 l.5, l.12 ; ADE3 71 l.5 ; ADE3 72 ; VDM 13 l.288
+ * ses PX. ADE3 68 l.5, l.12 ; ADE3 71 l.5 ; ADE3 72 ; VDM 82 l.108
  */
 import { describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';

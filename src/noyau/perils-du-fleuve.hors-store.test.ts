@@ -27,7 +27,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 const launch = (...trajet: TrajetDuBanc) => mettreAQuai(banc, ...trajet);
 
 /** Le péril `check` du jour, sa chance tombée au plus bas, derrière les étapes `avant` : ce que ses appliers ont dit, et le
- *  Test qui attend un joueur. MSRC 7 l.119-166 */
+ *  Test qui attend un joueur. MSRC 31 l.3-33 ; MSRC 32 l.3-17 */
 const survenir = (check: CascadeStep, avant: CascadeStep[] = [], lire = get) => appliquerEnChaine(lire, set, check, deMin, { avant });
 
 /**
@@ -52,9 +52,9 @@ describe('les périls subis d’une table du jour', () => {
       ...livreDe(fond),
       'etats.json': [...fond['etats.json'], { id: ALOURDI, type: 'etats', label: 'Alourdi', source, marqueCouleur: '#775533', passive: [{ op: 'moveMod', mod: -1 }, { op: 'testMod', amount: -1, unite: 'dr' }] }],
       'river-perils.json': { ...fond['river-perils.json'], perils: [...fond['river-perils.json'].perils,
-        { id: ALGUES, label: 'Algues', kind: 'certain', etat: { id: ALOURDI }, ref: 'SYL 09 l.137', source },
-        { id: HAUT_FOND, label: 'Haut-fond', kind: 'certain', echouage: true, ref: 'SYL 09 l.139', source },
-        { id: ECUEIL, label: 'Écueil', kind: 'navigation', difficulty: 'complexe', manoeuvre: true, echec: { hullHits: 1, damagePerHit: 12, plusDR: true, echouageChancePct: 20 }, ref: 'SYL 09 l.138', source },
+        { id: ALGUES, label: 'Algues', kind: 'certain', etat: { id: ALOURDI }, source },
+        { id: HAUT_FOND, label: 'Haut-fond', kind: 'certain', echouage: true, source },
+        { id: ECUEIL, label: 'Écueil', kind: 'navigation', difficulty: 'complexe', manoeuvre: true, echec: { hullHits: 1, damagePerHit: 12, plusDR: true, echouageChancePct: 20 }, source },
       ] },
       'vehicles.json': fond['vehicles.json'].map((v) => (v.id === 'barge-fluviale' ? { ...v, manoeuvre: 2 } : v)),
     }));
@@ -73,7 +73,7 @@ describe('les périls subis d’une table du jour', () => {
     expect(barre.modsDR).toContainEqual(expect.objectContaining({ label: 'Alourdi', dr: -1 }));
   });
 
-  it('une route qui pose la vitesse du bateau la perd comme la sienne : une avarie la réduit de même (MDG 13 l.708-716)', () => {
+  it('une route qui pose la vitesse du bateau la perd comme la sienne : une avarie la réduit de même (MDG 70 l.58-66)', () => {
     devant(ALGUES);
     const coque = structuredClone(get().travelPlan!.vehicle!);
     const vitesse = (route: MapRoute) => vitesseDeDescente(route, 'barge-fluviale', coque, get().catalogue);
@@ -117,7 +117,7 @@ describe('les périls subis d’une table du jour', () => {
     expect(get().pendingCascade?.participants.map((e) => e.kind)).toEqual(['fleuvePerilNavigation']);
   });
 
-  it('l’op `jourDeRetard` doit ses heures à la descente, une journée de navigation sans elles (MSRC 06 l.124)', () => {
+  it('l’op `jourDeRetard` doit ses heures à la descente, une journée de navigation sans elles (MSRC 25 l.39)', () => {
     const dues = (heures?: number) => {
       devant(ALGUES);
       set({ pendingCascade: null });

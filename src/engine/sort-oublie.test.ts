@@ -1,5 +1,5 @@
 /** `oublierLeSort` à `auHasard` : l'un des Sorts de la cible, tiré à la porte, lui manque jusqu'au terme, grimoire compris.
- *  EDOC 13 l.507 */
+ *  EDOC 104 l.116 */
 import { describe, expect, it } from 'vitest';
 import { removeActiveEffects } from './conditions';
 import { combattantDeTest } from './combattantDeTest.testkit';

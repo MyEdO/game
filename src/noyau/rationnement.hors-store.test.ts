@@ -1,7 +1,7 @@
 /**
  * DES VIVRES ASSURÉS POUR L'AVENTURE (Rationing, MyEdO/game#5480 lot E-b) : l'Activité pose à la clôture de l'interlude
  * l'effet « vivres assurés » pour l'aventure qui suit ; tant qu'un membre du groupe le porte, l'entretien du jour nourrit
- * et désaltère tout le groupe sans rien prendre aux sacs. Lustria 88 l.62-68 ; LDB 18 l.337-342
+ * et désaltère tout le groupe sans rien prendre aux sacs. Lustria 88 l.62-68 ; LDB 18 l.335-340
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeLaColonie, colon, colonieDeBanc, GRENIER, RATIONNEMENT } from './colonie-lustrienne.testkit';

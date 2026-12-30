@@ -704,6 +704,8 @@ function brancherLesClics(ecran: HTMLElement, vie: AbortSignal) {
   });
   for (const type of ['click', 'change']) ecran.addEventListener(type, (ev) => ev.stopPropagation());
   addEventListener('resize', () => {
+    // Retiré, l'écran laisse son échelle à celui qui le remplace.
+    if (!ecran.isConnected) return;
     if (scene === ecran) mettreALEchelle();
     if (enCours?.scene !== ecran) return;
     ajusterLaScene(HAUTEUR_DE_LA_SCENE);

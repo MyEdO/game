@@ -1,5 +1,5 @@
 /**
- * LE REBOND d'« Attaques en chaîne » À LA PORTE (#1508) — `LDB 47 l.340` : « Si *Attaques en chaîne*
+ * LE REBOND d'« Attaques en chaîne » À LA PORTE (#1508) — `LDB 47 l.338` : « Si *Attaques en chaîne*
  * réduit la cible à 0 Blessure, il rebondit sur une autre cible dans la portée initiale du Sort […]
  * infligeant de nouveau les mêmes Dégâts. Il peut rebondir un nombre maximum de fois égal à votre
  * Bonus de Force Mentale. »
@@ -79,7 +79,7 @@ function poserLeDe(actorId: string, n: number): void {
 const rebonds = (): string[] => (banc.getState().battle?.log ?? [])
   .flatMap(({ entree: e }) => (e.sorte === 'etapeDuSort' && e.etape.etape === 'rebond' ? [e.etape.cible.id] : []));
 
-describe('LDB 47 l.340 — le rebond attend la fenêtre de SAUVEGARDE de la cible', () => {
+describe('LDB 47 l.338 — le rebond attend la fenêtre de SAUVEGARDE de la cible', () => {
   /** Dard chaîné sur une cible qui SAUVE (`LDB 85 l.98`, Indice 6) ; la voisine est à 1 case. */
   function poser() {
     const mage = mk('groupe', 'mage', { pos: { x: 0, y: 0 } });
@@ -150,7 +150,7 @@ describe('LDB 63 l.30 — le rebond attend l’issue de la DÉVIATION CRITIQUE d
   });
 });
 
-describe('LDB 47 l.340 — la chaîne complète survit à une fenêtre en son milieu', () => {
+describe('LDB 47 l.338 — la chaîne complète survit à une fenêtre en son milieu', () => {
   it('(c) chaîne de 3 : la 2ᵉ cible suspend, résolue → la 3ᵉ est touchée, sans doublon', () => {
     const mage = mk('groupe', 'mage', { pos: { x: 0, y: 0 } });
     const c1 = mourant('c1', 2);
@@ -182,7 +182,7 @@ describe('LDB 47 l.340 — la chaîne complète survit à une fenêtre en son mi
   });
 });
 
-describe('LDB 85 l.302 / LDB 10 l.1026 — « infligeant de nouveau les MÊMES Dégâts » : le jet du rebond est l’ORIGINAL', () => {
+describe('LDB 85 l.302 / LDB 10 l.1022 — « infligeant de nouveau les MÊMES Dégâts » : le jet du rebond est l’ORIGINAL', () => {
   it('(e) la Résistance à la Magie de la 1ʳᵉ cible ne change rien aux Dégâts de la 2ᵉ', () => {
     // « Le DR d'un Sort est uniquement modifié par le plus haut score du Talent […] dans la zone de sa
     // cible » : la cible d'un rebond est HORS de cette zone — elle est SA propre zone.

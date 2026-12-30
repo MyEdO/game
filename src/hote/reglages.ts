@@ -171,7 +171,7 @@ const estSurchargee = (r: OptionalRule, surcharges: Readonly<Record<string, Rule
 function regleEnEntite(r: OptionalRule, cote: 'gauche' | 'droite', surcharges: Readonly<Record<string, RuleValue>>, refus: string | null, horsPartie: boolean): Entite {
   const surchargee = estSurchargee(r, surcharges);
   const valeur = surcharges[r.id] ?? r.default;
-  const ref = r.maison === undefined ? r.ref : t('ecran.reglages.valeurMaison', { ref: r.ref });
+  const ref = r.maison === undefined ? r.citation : t('ecran.reglages.valeurMaison', { ref: r.citation });
   const action = actionDe(r, valeur, refus, horsPartie);
   return {
     type: 'entite', id: `${cote}/${r.id}`, ton: surchargee ? 'alerte' : 'neutre', nom: r.label,
@@ -186,7 +186,7 @@ function regleEnEntite(r: OptionalRule, cote: 'gauche' | 'droite', surcharges: R
   };
 }
 
-/** Décision commune au registre et aux gestes de réglage et de rétablissement. AA 06 l.556 ; CRB 038 l.96-98 ; #6164 */
+/** Décision commune au registre et aux gestes de réglage et de rétablissement. AA 41 l.5 ; CRB 038 l.96-98 ; #6164 */
 function refusDuReglage(r: OptionalRule, cat: Catalogue): string | null {
   const coeur = coeurDeLaPartie(cat);
   if (!regleOffertePour(r, coeur)) return t('houseRules.refus.horsCoeur', { id: r.id, coeur });
@@ -195,7 +195,7 @@ function refusDuReglage(r: OptionalRule, cat: Catalogue): string | null {
   return null;
 }
 
-/** AA 06 l.556 ; AA 07 l.65-67 ; CRB 038 l.45+92-98 ; CRB 116 l.7 ; #6164 */
+/** AA 41 l.5 ; AA 45 l.43-45 ; CRB 038 l.45+92-98 ; CRB 116 l.7 ; #6164 */
 const reglesOffertes = (cat: Catalogue): OptionalRule[] =>
   OPTIONAL_RULES.filter((r) => refusDuReglage(r, cat) === null).map((r) => regleDuPanneau(r, cat));
 

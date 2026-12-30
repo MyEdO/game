@@ -34,7 +34,7 @@ const fautesDe = (moment: Moment, recrire: (t: TableBrute) => void): string => {
 describe('la rangée d’un moment du voyage suit le catalogue reçu', () => {
   const rang = (id: string, min: number, max: number, champs: object) => ({ id, label: `${id} du témoin`, desc: 'Fixture.', min, max, ...champs });
 
-  it('un Incident de monte : son dé, sa rangée et ce que sa séquelle interdit (EDOC 07 l.150-174)', () => {
+  it('un Incident de monte : son dé, sa rangée et ce que sa séquelle interdit (EDOC 043 l.15-39)', () => {
     const cat = catalogueDeTest(livreALaTable(LIVRE, 'monte', { die: { n: 1, sides: 20 }, entries: [
       rang('faux-pas', 1, 12, { mount: { ridingPenalty: -10 } }), rang('boiterie', 13, 20, { mount: { preventsMount: true } }),
     ] }));
@@ -46,7 +46,7 @@ describe('la rangée d’un moment du voyage suit le catalogue reçu', () => {
     expect(interditsDesSequelles({}, cat).cavalier).toBe(false);
   });
 
-  it('un Problème de véhicule : ses opérations (EDOC 07 l.259-264)', () => {
+  it('un Problème de véhicule : ses opérations (EDOC 044 l.78-83)', () => {
     const accident = (blessures: number): Catalogue => catalogueDeTest(livreALaTable(LIVRE, 'vehicule', { entries: [
       rang('accident', 1, 100, { ops: [{ op: 'wounds', amount: { dice: { n: blessures, sides: 10 } } }] }),
     ] }));
@@ -121,7 +121,7 @@ describe('une rangée ne porte que les champs que joue sa table', () => {
   });
 });
 
-describe('ce que la jauge du navire ajoute au dé (MDG 15 l.28, l.89, l.128)', () => {
+describe('ce que la jauge du navire ajoute au dé (MDG 78 l.28, MDG 79 l.11, l.50)', () => {
   it.each(['bord', 'escale', 'rapide'] as const)('%s : le modificateur se dit', (moment) => {
     expect(fautesDe(moment, (t) => { delete t.modDeJauge; })).toContain('modDeJauge');
   });
@@ -159,7 +159,7 @@ describe('les rangées tirées couvrent leur jet d’un seul tenant', () => {
   });
 });
 
-describe('un Problème de véhicule nomme la rangée qu’il devient (EDOC 07 l.268, l.284)', () => {
+describe('un Problème de véhicule nomme la rangée qu’il devient (EDOC 044 l.87, l.103)', () => {
   const rangee = (id: string, min: number, max: number, champs: object = {}) => ({ id, min, max, label: id, descRef: auDisque('vehicule').entries[0].descRef, ops: [], ...champs });
   const table = (...entries: RangeeBrute[]) => fautes({ ...auDisque('vehicule'), entries });
 
@@ -170,7 +170,7 @@ describe('un Problème de véhicule nomme la rangée qu’il devient (EDOC 07 l.
   });
 });
 
-it('l’Usure n’inflige que des Blessures au navire (MDG 15 l.158)', () => {
+it('l’Usure n’inflige que des Blessures au navire (MDG 79 l.79)', () => {
   const usure = (t: TableBrute) => t.entries.find((r) => r.infligeUsure)!;
   expect(fautesDe('bord', (t) => { delete usure(t).consequence; })).toContain('L’Usure exige une conséquence');
 });

@@ -2,7 +2,7 @@
  * Prix d'achat jugé par le NOYAU (#3059, lot marchand) : le geste `marchand.payer` débite le total de
  * `devisDuPanier`, que l'écran du marchand affiche. Sous « Tenir les comptes », une ligne au prix listé
  * ≤ Statut du groupe coûte 0 au débit ET au devis. La réparation débite `coutDeReparation`, le Troc
- * refusé dit le refus de `devisDeTroc`. LDB 59 l.9-11 ; LDB 59 l.43 ; LDB 59 l.64-76 ; LDB 62 l.135.
+ * refusé dit le refus de `devisDeTroc`. LDB 59 l.9-11 ; LDB 59 l.43 ; LDB 59 l.64-76 ; LDB 62 l.133.
  */
 import { degatsSubis } from '../engine/repair';
 import { findTrappingById } from '../data';
@@ -219,7 +219,7 @@ describe('#3059 — réparation et Troc : le geste lit la fonction de l’écran
     try {
       const heros = partie.etat().party[0];
       const abimee = heros.items!.find((i) => i.uid === 'abimee')!;
-      // LDB 62 l.135 : 10 % du coût de l'arme par point de Dégâts — hallebarde 2 CO = 480 sous, 2 Dégâts → 96 sous.
+      // LDB 62 l.133 : 10 % du coût de l'arme par point de Dégâts — hallebarde 2 CO = 480 sous, 2 Dégâts → 96 sous.
       const cout = 96;
       expect(toBrass(coutDeReparation(partie.etat(), abimee, findTrappingById))).toBe(cout);
       const avant = bourseDuGroupe(partie);

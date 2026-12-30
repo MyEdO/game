@@ -144,7 +144,7 @@ function reussir({ getState, actions }: Banc) {
   draineEtapes(getState);
 }
 
-describe('Dressage d’un animal possédé (LDB 23 l.130 ; CRB 048 l.49)', () => {
+describe('Dressage d’un animal possédé (LDB 23 l.128 ; CRB 048 l.49)', () => {
   it.each(['4e', '5e'] as const)('cœur %s : applique et sauvegarde la discipline apprise', (coeur) => {
     const { banc, h, bete } = unMolosse(coeur);
     const chien = bete();

@@ -7,18 +7,18 @@
  *   `autres-voyageurs` (bord)                    `choice` le laisser approcher : rumeur (Demande +2 d'une
  *                                                cargaison dans un autre port, 10+2d10 jours) et dangers
  *                                                signalés (périls évités pendant 1d10 jours)
- *                                                                                      MDG 15 l.205-208
+ *                                                                                      MDG 79 l.95-158
  *   `ile-inconnue` (bord)                        `choice` accoster : 2d10 tonneaux d'eau, 1d10 jours de vivres,
- *                                                1d10 ≤ 2 : les bas-fonds                MDG 15 l.221-223
- *   `penuries` (escale)                          op `marcheDuPort` colonnes `penurie`   MDG 15 l.253
- *   `saturation-de-produits` (escale)            op `marcheDuPort` colonnes `saturation` MDG 15 l.263
+ *                                                1d10 ≤ 2 : les bas-fonds                MDG 79 l.158
+ *   `penuries` (escale)                          op `marcheDuPort` colonnes `penurie`   MDG 79 l.173
+ *   `saturation-de-produits` (escale)            op `marcheDuPort` colonnes `saturation` MDG 80 l.3
  *   `trop-beau-pour-etre-vrai` (escale)          op `marcheDuPort` offre (`maxEnc`, `discountPct`)
- *                                                                                      MDG 15 l.256
+ *                                                                                      MDG 79 l.176
  *   `rumeurs-commerciales` (escale)              Test de Ragot (`gossipDifficulty`) ; réussite : op
  *                                                `marcheDuPort` demande (`demandBonus`, `days`)
- *                                                                                      MDG 15 l.259
+ *                                                                                      MDG 79 l.179
  *   `culte-de-la-personnalite` (bord)            `rollTable` 1d10 de l'allégeance du zélote, ses rangées
- *                                                en `narrative` verbatim                MDG 15 l.154-158
+ *                                                en `narrative` verbatim                MDG 79 l.75-79
  *   `la-tache-noire`, `constructeur-de-navires-itinerant`,
  *   `offre-de-mission`, `bonne-peche` (escale)   narratives : genre et `params` retirés
  *
@@ -113,19 +113,19 @@ const CONSIGNE = 'consigne utilisateur 2026-11-07';
 /** La raison maison de chaque rangée nommée. */
 const MAISON = {
   boardEvents: {
-    'autres-voyageurs': `MDG 15 l.205-208 laisse au MJ ce que le navire apporte : la rumeur reprend la Demande +2 pour 10+2d10 jours de l'escale (l.259), les dangers signalés écartent les périls pendant 1d10 jours, comme le Marsouin amical (l.229), car un péril se heurte PENDANT un événement de bord ; le commerce et la menace ne sont pas joués (${CONSIGNE}).`,
-    'ile-inconnue': `MDG 15 l.221-223 ne chiffre ni l'eau, ni les vivres, ni les dangers : 2d10 tonneaux (l.194), 1d10 jours de vivres (l.235), les bas-fonds heurtés sur 1-2 au d10 (${CONSIGNE}).`,
+    'autres-voyageurs': `MDG 79 l.95-158 laisse au MJ ce que le navire apporte : la rumeur reprend la Demande +2 pour 10+2d10 jours de l'escale (l.179), les dangers signalés écartent les périls pendant 1d10 jours, comme le Marsouin amical (l.158), car un péril se heurte PENDANT un événement de bord ; le commerce et la menace ne sont pas joués (${CONSIGNE}).`,
+    'ile-inconnue': `MDG 79 l.158 ne chiffre ni l'eau, ni les vivres, ni les dangers : 2d10 tonneaux (l.95), 1d10 jours de vivres (l.158), les bas-fonds heurtés sur 1-2 au d10 (${CONSIGNE}).`,
     'vents-favorables': `MDG 15 ne borne pas la durée : jusqu'au prochain événement de bord (${CONSIGNE}).`,
-    'marsouin-amical': `Les périls écartés sont Rocher et Bas-fonds (MDG 13 l.493-499), Collision soudaine comprise, pendant 1d10 jours (${CONSIGNE}).`,
+    'marsouin-amical': `Les périls écartés sont Rocher et Bas-fonds (MDG 67 l.31-37), Collision soudaine comprise, pendant 1d10 jours (${CONSIGNE}).`,
     'canot-de-sauvetage': `Nautonier → navigateur, Médecin de bord → chirurgien ; Marin et Officier accroissent l'effectif anonyme ; le chat est narratif (${CONSIGNE}).`,
-    'vaisseau-de-pestiferes': `Une caisse = 1 Enc (MDG 12 l.35 ne la chiffre pas) ; monter à bord : « non » par défaut ; le butin s'embarque sans volontaire (${CONSIGNE}).`,
+    'vaisseau-de-pestiferes': `Une caisse = 1 Enc (MDG 54 l.35 ne la chiffre pas) ; monter à bord : « non » par défaut ; le butin s'embarque sans volontaire (${CONSIGNE}).`,
     'puissant-monstre-marin': `La créature repoussée compte comme vaincue, chacune est repoussée seule, aucun Test de Surprise (${CONSIGNE}).`,
     'monstre-marin': `La créature repoussée compte comme vaincue, chacune est repoussée seule, aucun Test de Surprise (${CONSIGNE}).`,
   },
   portEvents: {
-    penuries: `MDG 15 l.253 ne borne pas la pénurie : elle dure jusqu'au départ du navire. La cargaison de commerce (l.321), tirée de la colonne Production, n'est pas en vente ; le port garde sa mention Commerce pour la vente (l.360-391) (${CONSIGNE}).`,
-    'saturation-de-produits': `MDG 15 l.263 ne borne pas la saturation : elle dure jusqu'au départ du navire ; la mention Commerce n'est pas une marchandise et reste en Production (${CONSIGNE}).`,
-    'trop-beau-pour-etre-vrai': `MDG 15 l.256 : l'offre vaut jusqu'au départ du navire ; le Marchandage s'applique au prix remisé ; tant qu'il reste du lot, il tient la place de l'offre ordinaire de la même cargaison, une offre par cargaison à l'étal ; l'invitation à quitter le port n'est pas jouée (${CONSIGNE}).`,
+    penuries: `MDG 79 l.173 ne borne pas la pénurie : elle dure jusqu'au départ du navire. La cargaison de commerce (MDG 81 l.17), tirée de la colonne Production, n'est pas en vente ; le port garde sa mention Commerce pour la vente (l.55-84) (${CONSIGNE}).`,
+    'saturation-de-produits': `MDG 80 l.3 ne borne pas la saturation : elle dure jusqu'au départ du navire ; la mention Commerce n'est pas une marchandise et reste en Production (${CONSIGNE}).`,
+    'trop-beau-pour-etre-vrai': `MDG 79 l.176 : l'offre vaut jusqu'au départ du navire ; le Marchandage s'applique au prix remisé ; tant qu'il reste du lot, il tient la place de l'offre ordinaire de la même cargaison, une offre par cargaison à l'étal ; l'invitation à quitter le port n'est pas jouée (${CONSIGNE}).`,
     'port-desert': `Le butin : 1d10 jours de vivres (l.235) et 1d100 Enc de cargaison (l.209) (${CONSIGNE}).`,
     'passager-clandestin': `Mousse → mousse, Nautonier → navigateur, Médecin de bord → chirurgien ; Marin, Mercenaire expérimenté et Officier accroissent l'effectif anonyme ; le passager non repéré rejoint l'équipage tout de suite (${CONSIGNE}).`,
     'controle-a-quai': `Toute la cargaison est déclarée (aucune mécanique ne la cache, l.247) ; les droits de 10 % s'arrondissent à l'inférieur (${CONSIGNE}).`,

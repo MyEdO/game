@@ -41,14 +41,14 @@ export const OBJETS_DU_PROJET = {
 const idDObjetDonne = idDe('trapping', INSTANCIABLE_PAR_ID, { portee: OBJETS_DU_PROJET, nue: true });
 export const objetDonneSchema = ref(idDObjetDonne);
 /** L'objet que donne un `giveTrapping`, et la spécialisation qu'il reçoit (`ItemInstance.spec`), désignée dans le pool
- *  que son trapping déclare (`specsSource`). VDM 12 l.362 */
+ *  que son trapping déclare (`specsSource`). VDM 75 l.255 */
 export const objetDonneSpecialisableSchema = refOuSpec('trapping', undefined, 'specSeule', idDObjetDonne);
 
 export const familleDuSortTireSchema = enumNomme({ mineure: 'Magie Mineure', arcane: 'Arcane', chaos: 'Chaos' });
 const tableDuSortTire = ref('table', undefined, 'tiree');
 /** Le Sort qu'un objet donné porte par tirage (`tirerLeSort`, `engine/lecture.ts`) : de `famille` et de `domain`, un Sort
  *  d'Arcane commun sans `domain` ; `ni`, le Niveau d'Incantation au plus que sa rangée donne au second jet, tiré sur `table`.
- *  La `table` seule tire aussi le premier jet, sa rangée. ADE II 04 l.402-416, l.465 */
+ *  La `table` seule tire aussi le premier jet, sa rangée. ADE II 21 l.400-414, l.463 */
 export const sortTireSchema = z.union([nommerNoeud(nommerChamps(z.strictObject({ table: tableDuSortTire }), { table: { label: 'table tirée' } }), { label: 'Aux deux jets' }), nommerNoeud(nommerChamps(z.strictObject({
   famille: familleDuSortTireSchema,
   domain: ref('domain').optional(),

@@ -1,6 +1,6 @@
 /**
  * Chaque Test de Flow de scène (simple, de chacun, opposé) joue sa branche sous SA propre issue, jamais celle du Flow
- * parent, que la suite garde. LDB 12 l.92-94, l.127, l.164 ; LDB 14 l.15 ; EDOC 08 l.227 ; LDB 60 l.50 (#6204)
+ * parent, que la suite garde. LDB 12 l.92-94, l.127, l.164 ; LDB 14 l.15 ; EDOC 054 l.48 ; LDB 60 l.50 (#6204)
  *
  * L'issue d'un Test de scène traverse son Flow : la branche ouverte par le Test, l'étape de choix qu'elle ouvre et la
  * clôture qui porte la suite la gardent, sauvegarde relue comprise. LDB 12 l.127

@@ -3,14 +3,14 @@
  * `sea-navigation.json`, et le Constructeur de navires itinérant de `sea-events.json`.
  *
  *   cible                                         geste
- *   `sea-navigation` `reparation`                 `constructeurLocal` : Métier (Constructeur de navires) 50   MDG 13 l.643
+ *   `sea-navigation` `reparation`                 `constructeurLocal` : Métier (Constructeur de navires) 50   MDG 69 l.9
  *   `constructeur-de-navires-itinerant` (escale)  `do` → op navire `constructeurDEscale`, Constructeur de
- *                                                 navires 68, 1d10 jours                                      MDG 15 l.255
+ *                                                 navires 68, 1d10 jours                                      MDG 79 l.175
  *
  * Valeurs MAISON, sur la consigne de l'utilisateur du 2026-11-07 (fiche
  * `user-doctrine-regle-laissee-ouverte-tranchee-au-plus-juste`) : le constructeur local, que le livre ne chiffre
  * pas, teste à 50 ; le constructeur itinérant répare à son meilleur Métier, Constructeur de navires 68 contre
- * Charpentier 72 − 10 (MDG 13 l.639), et sa durée se tire à l'escale.
+ * Charpentier 72 − 10 (MDG 69 l.5), et sa durée se tire à l'escale.
  *
  * Entrées : src/data/sea-events.json, src/data/sea-navigation.json. Une rangée nommée absente, comme une
  * `reparation` absente, n'est pas une anomalie : la migration rejouée après sa suppression sort 0 sans écrire.
@@ -31,9 +31,9 @@ const NAV = join(ROOT, 'src/data/sea-navigation.json');
 const CONSIGNE = 'consigne utilisateur 2026-11-07';
 
 const CONSTRUCTEUR = { kind: 'effet', effet: { type: 'ops', on: 'navire', ops: [{ op: 'constructeurDEscale', value: 68, duration: { dice: { n: 1, sides: 10 } } }] } };
-const MAISON_DU_CONSTRUCTEUR = `Le constructeur répare à son meilleur Métier, Constructeur de navires 68 contre Charpentier 72 − 10 (MDG 13 l.639) ; les 1d10 jours de la réparation se tirent à l'escale, et l'installation d'une Amélioration reste immédiate (${CONSIGNE}).`;
+const MAISON_DU_CONSTRUCTEUR = `Le constructeur répare à son meilleur Métier, Constructeur de navires 68 contre Charpentier 72 − 10 (MDG 69 l.5) ; les 1d10 jours de la réparation se tirent à l'escale, et l'installation d'une Amélioration reste immédiate (${CONSIGNE}).`;
 const CONSTRUCTEUR_LOCAL = 50;
-const MAISON_DE_LA_REPARATION = `Le constructeur naval local (MDG 13 l.643) n'a pas de profil : il teste son Métier (Constructeur de navires) à 50 (${CONSIGNE}).`;
+const MAISON_DE_LA_REPARATION = `Le constructeur naval local (MDG 69 l.9) n'a pas de profil : il teste son Métier (Constructeur de navires) à 50 (${CONSIGNE}).`;
 
 const arrets = [];
 let gestes = 0;

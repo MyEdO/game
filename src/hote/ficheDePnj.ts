@@ -93,7 +93,7 @@ export const renvoiDe = (r: Renvoyable): JeuDeLHote | null => (r.renvoi ? { comp
 export const terme = (p: Puce, r: Renvoyable, cat: Catalogue): Puce =>
   ({ ...p, jeu: renvoiDe(r), apercu: apercuDuRenvoyable(r, cat, p.detail === r.libelle ? null : p.detail) });
 
-/** Ce que veut dire un nom du calendrier, au survol. EDO 12 l.17-46 */
+/** Ce que veut dire un nom du calendrier, au survol. EDO 84 l.9-38 */
 export const sensDuCalendrier = (categorie: 'calendarWeekdays' | 'calendarMonths' | 'calendarIntercalary', { id, nom }: { id: string; nom: string }, cat: Catalogue): { apercu: Apercu | undefined } =>
   ({ apercu: apercuDuRenvoyable(renvoyable(categorie, id, nom, cat), cat) });
 /** Ce que veut dire la date `d` : son mois, ou son jour intercalaire ; `semaine` : la date nomme aussi son jour de la semaine. */
@@ -187,7 +187,7 @@ function atoutsEtDefauts(f: FicheDuPorteur, c: Complements): Entree[] {
   }));
 }
 
-/** Ce que la charge de `f` ôte à son profil, qui le compte déjà ; rien s'il n'est pas Surchargé. LDB 61 l.35-44 ; VDM 13 l.505 */
+/** Ce que la charge de `f` ôte à son profil, qui le compte déjà ; rien s'il n'est pas Surchargé. LDB 61 l.35-44 ; VDM 83 l.146 */
 function surcharge(f: FicheDuPorteur): Entree[] {
   const agilite = f.caracteristiques.find((x) => x.cle === 'agilite');
   const ote = [[agilite?.libelle, f.chargeSurLAgilite], ['Mouvement', f.chargeSurLeMouvement]] as const;

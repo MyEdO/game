@@ -1,5 +1,5 @@
 /** Un porteur contagieux expose, à la cadence de sa maladie, tous ceux qui partagent son lieu, une fois par tranche entamée :
- *  groupe, bêtes et réserve, au pas ordinaire, à la nuit et en bataille. LDB 20 l.205-206 ; MSR 08 l.70-74 ; EDO 11 l.113 ;
+ *  groupe, bêtes et réserve, au pas ordinaire, à la nuit et en bataille. LDB 20 l.199-200 ; MSR 53 l.19-23 ; EDO 81 l.13 ;
  *  MyEdO/game#5315 ; #6326 */
 import { describe, expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -109,7 +109,7 @@ describe('la cadence de la contagion', () => {
   it.each([
     ['4e', 'poux', 24], ['4e', 'fievre-cerebrale-pourpre', 24], ['4e', 'fievre-bilieuse', 24], ['4e', 'fievre-du-crane-jaune', 24],
     ['4e', 'verole-urticante', 1], ['5e', 'verole-urticante', 24], ['4e', 'toux-du-charancon', 1], ['4e', 'peste-noire', undefined],
-  ] as const)('en %s, %s : %s heures par Test (LDB 20 l.121, l.206 ; MSR 08 l.72 ; EDO 11 l.113 ; Lustria 79 l.13, l.134 ; CRB 039 l.85)', (coeur, id, heures) => {
+  ] as const)('en %s, %s : %s heures par Test (LDB 20 l.117, l.200 ; MSR 53 l.21 ; EDO 81 l.13 ; Lustria 79 l.13, l.134 ; CRB 039 l.85)', (coeur, id, heures) => {
     const cat = coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc();
     expect(cadenceDeContagion(contractDisease(id, undefined, cat)!, cat)).toBe(heures && heures * H);
   });
@@ -132,7 +132,7 @@ describe('la fenêtre du contact', () => {
   };
 
   it.each([[[2 * J + 1]], [[30, 2 * J - 29]], [[J, J, 1]], [Array.from({ length: 49 }, (_, i) => (i ? H : 1))]])(
-    'deux jours et une minute de vie commune valent trois contacts, par pas %j (MSR 08 l.72)', (pas) => {
+    'deux jours et une minute de vie commune valent trois contacts, par pas %j (MSR 53 l.21)', (pas) => {
       expect(nombres(CONTACT, pas.map((m) => [m, true] as const)).reduce((a, b) => a + b, 0)).toBe(3);
     });
 
@@ -140,7 +140,7 @@ describe('la fenêtre du contact', () => {
     expect(nombres(CONTACT, [[H, true], [5 * H, false], [H, true], [20 * H, false], [H, true]])).toEqual([1, 0, 0, 0, 1]);
   });
 
-  it('la reprise d’une Toux ouvre une nouvelle heure (LDB 20 l.206)', () => {
+  it('la reprise d’une Toux ouvre une nouvelle heure (LDB 20 l.200)', () => {
     expect(nombres(TOUX, [[20, true], [5, false], [20, true]])).toEqual([1, 0, 1]);
   });
 
@@ -157,7 +157,7 @@ describe('la fenêtre du contact', () => {
 });
 
 describe('le groupe au pas ordinaire', () => {
-  it('90 min avec un tousseur : deux Tests ; trois pas de 20 min : un seul (LDB 20 l.206)', () => {
+  it('90 min avec un tousseur : deux Tests ; trois pas de 20 min : un seul (LDB 20 l.200)', () => {
     const joues = (pas: readonly number[]) => {
       const banc = monter([heros('tousseur', TOUX), heros('sain')]);
       return pas.map((minutes) => { banc.getState().avancerLeTemps(minutes); return exposes(banc); });
@@ -166,7 +166,7 @@ describe('le groupe au pas ordinaire', () => {
     expect(joues([20, 20, 20])).toEqual([['sain'], [], []]);
   });
 
-  it('les Poux d’un héros passent à la bête du groupe, et ceux de la bête au héros (MSR 08 l.70-74)', () => {
+  it('les Poux d’un héros passent à la bête du groupe, et ceux de la bête au héros (MSR 53 l.19-23)', () => {
     const chien = (diseases: string[]) => ({
       uid: 'chien', nature: 'bete' as const, ownerId: 'h', label: 'chien', location: { kind: 'avec-son-proprietaire' as const }, items: [],
       ref: { id: 'mule' }, ...(diseases.length ? { corps: { diseases: diseases.map(active) } } : {}),
@@ -183,7 +183,7 @@ describe('le groupe au pas ordinaire', () => {
     expect(contractees([], ['poux'])).toEqual([['h'], ['poux'], ['poux']]);
   });
 
-  it('en incubation, la maladie de contact se transmet déjà, voyage compris ; la Toux attend d’être déclarée (MSR 08 l.72 ; EDO 11 l.113 ; LDB 20 l.12, l.206)', () => {
+  it('en incubation, la maladie de contact se transmet déjà, voyage compris ; la Toux attend d’être déclarée (MSR 53 l.21 ; EDO 81 l.13 ; LDB 20 l.12, l.200)', () => {
     const joues = (id: string, minutesLeft: number, inclure?: () => boolean) => {
       const banc = monter([heros('source'), heros('sain')]);
       const [source, temoin] = banc.getState().party;
@@ -193,13 +193,13 @@ describe('le groupe au pas ordinaire', () => {
     expect([joues(CONTACT, 5 * J), joues(CONTACT, 5 * J, () => false), joues(TOUX, 5 * J)]).toEqual([['sain'], ['sain'], []]);
   });
 
-  it('une maladie de contact dont l’incubation attend encore son dé se transmet (MSR 08 l.72)', () => {
+  it('une maladie de contact dont l’incubation attend encore son dé se transmet (MSR 53 l.21)', () => {
     const banc = monter([heros('source'), heros('sain')]);
     banc.getState().party[0]!.diseases = [{ ...contractDisease(CONTACT, undefined, CATALOGUE)!, minutesLeft: 0, tempsDus: [{ sur: 'incubation', temps: structuredClone(long) }] }];
     expect(calculerLesTestsDExposition(banc.getState, banc.setState, H, [exposer(banc.getState(), banc.getState().party)]).map((d) => d.porteurId)).toEqual(['sain']);
   });
 
-  it('une source guérie à 20 min, une autre éclose à 40 : deux Tests dans le même pas (LDB 20 l.12-13, l.206)', () => {
+  it('une source guérie à 20 min, une autre éclose à 40 : deux Tests dans le même pas (LDB 20 l.12-13, l.200)', () => {
     const banc = monter([heros('guerit'), heros('sain'), heros('eclot')]);
     const [guerit, , eclot] = banc.getState().party;
     guerit!.diseases = [{ ...active(TOUX), minutesLeft: 20 }];
@@ -270,7 +270,7 @@ describe('l’équipage collectif', () => {
   };
   const deLEquipage = (banc: Banc) => (banc.getState().vessel!.porteurDeLEquipage?.diseases ?? []).map((d) => d.id);
 
-  it('quatre-vingt-dix jours en mer avec un pouilleux : l’autre héros se teste, l’équipage non ; la Toux l’expose (MDG 14 l.208)', () => {
+  it('quatre-vingt-dix jours en mer avec un pouilleux : l’autre héros se teste, l’équipage non ; la Toux l’expose (MDG 75 l.7)', () => {
     const jours = (id: string, n: number) => {
       const banc = enMer([heros('porteur', id), heros('sain')]);
       const testes = Array.from({ length: n }, () => { banc.getState().avancerLeTemps(J); return exposes(banc); }).flat();
@@ -281,7 +281,7 @@ describe('l’équipage collectif', () => {
     expect(new Set(jours(TOUX, 1)[1])).toEqual(new Set(['sain', WORLD_STEP_OWNER]));
   });
 
-  it('un équipage porteur d’une maladie de contact n’expose personne (MDG 14 l.208)', () => {
+  it('un équipage porteur d’une maladie de contact n’expose personne (MDG 75 l.7)', () => {
     const banc = enMer([heros('a'), heros('b')]);
     banc.setState((s) => ({ vessel: { ...s.vessel!, porteurDeLEquipage: { diseases: [active(CONTACT)] } } as never }));
     banc.getState().avancerLeTemps(J);
@@ -290,7 +290,7 @@ describe('l’équipage collectif', () => {
 });
 
 describe('la réserve', () => {
-  it('au même lieu, le tousseur expose l’autre membre, une fois par heure ; pas celui d’un autre lieu (LDB 20 l.205-206)', () => {
+  it('au même lieu, le tousseur expose l’autre membre, une fois par heure ; pas celui d’un autre lieu (LDB 20 l.199-200)', () => {
     const banc = monter([heros('temoin')], [heros('tousseur', TOUX), heros('voisin'), heros('lointain')]);
     loger(banc, ['tousseur', 'voisin'], RELAIS);
     loger(banc, ['lointain'], AILLEURS);
@@ -402,7 +402,7 @@ describe('la nuit réglée au lieu de la réserve', () => {
     expect(new Set(exposes(banc))).toEqual(new Set(['a']));
   });
 
-  it('le contact du jour couvre la nuit en chambres séparées : un seul Test par 24 heures (MSR 08 l.72)', () => {
+  it('le contact du jour couvre la nuit en chambres séparées : un seul Test par 24 heures (MSR 53 l.21)', () => {
     const banc = monter([heros('a', CONTACT), heros('b')]);
     banc.getState().avancerLeTemps(10 * H);
     expect(exposes(banc)).toEqual(['b']);

@@ -1,7 +1,7 @@
 /**
  * LES CHARS QUI VOLENT ET QUI COURENT SUR L'EAU, tirés par leur bête : le voyage, la bête perdue, la chute, la conduite en
  * bataille, le naufrage. Joués sur ceux du catalogue et sur un second char volant de fixture. SWC 05 l.143-149 ;
- * EER 014 l.7-45, l.109 ; MDG 13 l.672 ; #7491
+ * EER 014 l.7-45, l.109 ; MDG 70 l.23 ; #7491
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { idDeFixture } from '../data/idDeFixture.testkit';

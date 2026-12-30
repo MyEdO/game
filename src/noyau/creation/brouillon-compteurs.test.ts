@@ -1,7 +1,7 @@
 /**
- * Les valeurs et verdicts de l'assistant que lisent l'écran ET le geste (#3059) : compteurs d'allocation (LDB 05 l.341,
- * l.426, l.459, l.535), PX offerts (LDB 04 l.91, LDB 05 l.210-212, l.337-341), rang d'étape, sous-écran soldé, palier
- * d'espèce d'une Compétence désignée (LDB 05 l.484).
+ * Les valeurs et verdicts de l'assistant que lisent l'écran ET le geste (#3059) : compteurs d'allocation (LDB 06 l.25,
+ * LDB 06 l.110, l.143, l.219), PX offerts (LDB 04 l.91, LDB 05 l.210-212, LDB 06 l.21-25), rang d'étape, sous-écran soldé, palier
+ * d'espèce d'une Compétence désignée (LDB 06 l.168).
  */
 import { describe, it, expect } from 'vitest';
 import {

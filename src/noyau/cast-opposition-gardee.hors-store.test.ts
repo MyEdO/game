@@ -1,7 +1,7 @@
 /**
  * Résistance réservée aux cibles réticentes (#6035) : la garde `relation { who: 'target', is: 'adversaire' }`, posée
  * sur l'opposition de lancement (`SpellData.opposed.garde`) ou sur un nœud `si` des `effects`, sur le chemin produit du
- * lancer (`jetValider('incantation')` → `jouerLeLancer` → `applyCast`). VDM 06 l.296 ; LRCC 23 l.129
+ * lancer (`jetValider('incantation')` → `jouerLeLancer` → `applyCast`). VDM 39 l.55 ; LRCC 23 l.129
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -113,7 +113,7 @@ describe('Test de résistance sous garde `relation` des `effects`', () => {
 
   it('sur un adversaire : le Test de Calme s’ouvre pour la cible', () => {
     const { H, A, E } = setup();
-    // Sans Contre-sort : les sorciers ont déjà tenté leur Dissipation ce Round. LDB 46 l.156
+    // Sans Contre-sort : les sorciers ont déjà tenté leur Dissipation ce Round. LDB 46 l.159
     H.dispelledThisRound = true;
     A.dispelledThisRound = true;
     lancer(E, H, SORT_TEST_GARDE);

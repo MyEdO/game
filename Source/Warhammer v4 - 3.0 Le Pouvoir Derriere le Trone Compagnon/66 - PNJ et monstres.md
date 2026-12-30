@@ -64,9 +64,7 @@ Perception 40, Résistance 45, Savoir (Skaven) 38
 
 (Veste de cuir) 1
 
-**Possessions :** dague, gourdin, veste de cuir, 1d10 pistoles
-
-d'argent en pièces diverses
+**Possessions :** dague, gourdin, veste de cuir, 1d10 pistoles d'argent en pièces diverses
 
 #### CULTISTES DU CROC JAUNE
 

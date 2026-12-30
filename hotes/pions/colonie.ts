@@ -66,7 +66,7 @@ export function demarrerLaColonie(racine: HTMLElement, stockage: Stockage | null
   let depart = graine;
   /** Le cœur de règles de la partie neuve que le joueur fonde, celui de la partie ouverte tant qu'il n'en choisit pas
    *  d'autre. MyEdO/game#7000 */
-  let coeur: (typeof COEURS_DE_REGLES)[number];
+  let coeur: (typeof COEURS_DE_REGLES)[number] | undefined;
   /** Un réglage de l'écran titre a changé ce que prend la partie neuve, déjà ouverte derrière lui. MyEdO/game#8053 */
   let aRouvrir = false;
   let panneau: PanneauDeLHote = null;

@@ -80,7 +80,7 @@ function jouerLeSegment(get: Get, set: Set, c: Combatant, chemin: Pt[], traverse
 
 /** Joue le saut `saut` de l'actif `c` : sans Test, un segment de son Mouvement ; sinon il prend l'Action, sauf gratuit
  *  (`SautDuTour.prendLAction`), et le Test (`testDuCavalier`) dont l'échec le fait tomber ferme l'annulation du
- *  déplacement. LDB 15 l.76 ; LDB 14 l.179 ; CRB 032 l.21, l.39 ; CRB 034 l.17 ; CRB 036 l.239 */
+ *  déplacement. LDB 15 l.76 ; LDB 14 l.177 ; CRB 032 l.21, l.39 ; CRB 034 l.17 ; CRB 036 l.239 */
 function jouerLeSaut(get: Get, set: Set, c: Combatant, { arrivee, cases, plan, prendLAction }: SautDuTour): void {
   const depart = { ...garanti(c.pos, c.id, 'case du sauteur') };
   const chemin = [depart, { ...arrivee }];
@@ -151,7 +151,7 @@ export function gestesDuChamp(get: Get, set: Set) {
       if (!active || !adversairesEngages({ active, battle }, get().catalogue).length) return;
       startDisengage(get, set, active);
     },
-    // Règle `combat-longueur-arme`. LDB 62 l.176
+    // Règle `combat-longueur-arme`. LDB 62 l.174
     ouvrirLAuContact: (targetId: string) => {
       const barre = barreDuGeste(get());
       if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
@@ -164,7 +164,7 @@ export function gestesDuChamp(get: Get, set: Set) {
       const passe = franchirLaPorte(get, set, active, [agressionDe(foe)], { verbe: 'ouvrirLAuContact', args: [targetId] });
       if (passe) startAuContact(get, set, passe, active, foe);
     },
-    // LDB 14 l.161 ; LDB 85 l.405
+    // LDB 14 l.159 ; LDB 85 l.405
     ouvrirLEmpoignade: (targetId: string, membre?: string) => {
       const barre = barreDuGeste(get());
       if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
@@ -314,7 +314,7 @@ export function gestesDuChamp(get: Get, set: Set) {
       // d'un combattant). Source UNIQUE : targetingModes (réticule au survol = ce même mode).
       currentTargetingMode(get).commitCombatant?.(get, set, active, id, clickOpts);
     },
-    // LDB 15 l.41 ; ZI 13 l.193
+    // LDB 15 l.41 ; ZI 44 l.55
     ouvrirLaCourse: (dest: Pt, chemin?: readonly Pt[]) => {
       const barre = barreDuGeste(get());
       if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
@@ -365,7 +365,7 @@ export function gestesDuChamp(get: Get, set: Set) {
       const { battle: ouvert, scene, catalogue } = get();
       const active = ouvert && !ouvert.over ? activeCombatant(ouvert) : undefined;
       if (!ouvert || !active || refusDeQuitterLeCombat({ scene, battle: ouvert, active }, catalogue)) return;
-      if (isActionLocked(active, catalogue)) lacherLeBouclierDuBinome(get, set, active); // fuite forcée : ZI 13 l.193
+      if (isActionLocked(active, catalogue)) lacherLeBouclierDuBinome(get, set, active); // fuite forcée : ZI 44 l.55
       const battle = get().battle!;
       const sortants = [active.id, active.mountId, active.riderId].flatMap((id) => (id ? inBattleId(battle, id) ?? [] : []));
       const a: Applique = [];

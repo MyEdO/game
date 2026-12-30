@@ -89,13 +89,13 @@ describe('plan de l’Opéra — géométrie (relief unifié)', () => {
   });
 
   it('LOGE ROYALE (marbre) à l’étage : HORS de l’axe, contre l’antichambre ducale du coin nord-ouest', () => {
-    // NADJ 08 folio 39 : l'axe de la scène est le PUITS (cage de scène ouverte sur le parterre) ; 30 Loge
+    // NADJ 29 folio 39 : l'axe de la scène est le PUITS (cage de scène ouverte sur le parterre) ; 30 Loge
     // royale est au flanc GAUCHE, entre 32 Antichambre ducale et le puits.
     expect(tileAt(s, 8, 3, 1)).toBe('marbre');
   });
 
   it('AXE de la scène : du mur nord au bas du puits, l’étage n’y porte AUCUN terrain marchable', () => {
-    // NADJ 08 folio 39 : sous le mur nord, la cage de scène est fermée par le MUR DE FOND DE SCÈNE ('#'), puis
+    // NADJ 29 folio 39 : sous le mur nord, la cage de scène est fermée par le MUR DE FOND DE SCÈNE ('#'), puis
     // s'ouvre en PUITS sur le parterre — un seul point de l'axe suffirait à rendre les deux flancs
     // communicants par le haut. Le contrat court donc sur TOUTE la colonne, sans cardinal : il s'arrête au
     // premier plancher rencontré, et doit avoir dépassé la case témoin du puits.
@@ -109,7 +109,7 @@ describe('plan de l’Opéra — géométrie (relief unifié)', () => {
   });
 
   it('SALONS de l’étage : les deux refends de la façade courbe s’ouvrent à la MÊME rangée', () => {
-    // NADJ 08 folio 39 : deux portes blanches SYMÉTRIQUES, une par refend (38|37 et 37|39), au même
+    // NADJ 29 folio 39 : deux portes blanches SYMÉTRIQUES, une par refend (38|37 et 37|39), au même
     // niveau. Le contrat lit le refend de gauche et son MIROIR autour de l'axe — il ne nomme aucune
     // rangée, si bien que recaler la porte au plan la déplace des deux côtés ou rougit.
     const mir = (x: number) => W - 1 - x;
@@ -270,7 +270,7 @@ describe('plan de l’Opéra — apparence des murs (#1180)', () => {
 });
 
 /**
- * #1179 — le pourtour du PUITS n'est pas un mur : le plan (NADJ 08 folio 39) y montre un bord de balcon
+ * #1179 — le pourtour du PUITS n'est pas un mur : le plan (NADJ 29 folio 39) y montre un bord de balcon
  * OUVERT sur la salle, donc la seule frontière `plancher | vide`, sans arête. Les refends de loge qui
  * meurent sur ce bord ne sont pas des impasses — un quadrant infranchissable n'offre aucun bout à
  * contourner (`auditWallDeadEndsInside`, famille 11).

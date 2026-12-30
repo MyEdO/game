@@ -133,7 +133,7 @@ export function ligneDeRegle<R extends RegleChiffree>(
   return r && vise(r, opts.canal) ? ligne(id, r, opts.ajuste ? opts.ajuste(r.mod) : r.mod) : null;
 }
 
-/** `l` comptée au DR d'un Test joué au seul DR, que sa rangée soit de valeur ou de DR. CRB 116 l.19 ; MDG 14 l.128 */
+/** `l` comptée au DR d'un Test joué au seul DR, que sa rangée soit de valeur ou de DR. CRB 116 l.19 ; MDG 73 l.73 */
 export function ligneAuDR(l: LigneDeModificateur): LigneDeDR {
   if (!('value' in l)) return { ...l, dr: montantDe(l) };
   const { value, ...ligne } = l;

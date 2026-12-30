@@ -1,5 +1,5 @@
 /** La Motivation reconnue en jeu : l'acte de sa donnée rend la Détermination de la règle `motivation`, une fois par
- *  période et, s'il compte par lieu, dans chaque lieu. LDB 05 l.431-443 ; LDB 17 l.79-83 ; CRB 116 l.35 ; GMB 30 l.129-131 */
+ *  période et, s'il compte par lieu, dans chaque lieu. LDB 06 l.115-127 ; LDB 17 l.79-83 ; CRB 116 l.35 ; GMB 30 l.129-131 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

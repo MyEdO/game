@@ -1,7 +1,7 @@
 /**
  * Les Compétences que déclarent les suites du Test de compétence (`skills.ts`) : le minimum que lisent la
  * Caractéristique d'un Test, son accès, ses Spécialisations sœurs, le déplacement, la Caractéristique alternative
- * sous règle optionnelle, l'Avantage cumulé et la substitution sociale. LDB 09 l.17-30, l.294, l.305-308, l.358, l.571 ; DPG 21 l.31-33
+ * sous règle optionnelle, l'Avantage cumulé et la substitution sociale. LDB 09 l.17-30, l.294, l.303-306, l.356, l.569 ; DPG 21 l.31-33
  */
 import { REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -55,8 +55,8 @@ export const LIVRE_DES_COMPETENCES = {
   }],
   'reglesOptionnelles.json': [
     ...REGLES_DES_FLUX,
-    { id: REGLE_METIER_INT, type: 'reglesOptionnelles', label: 'Métier sur l’Intelligence', ref: 'LDB 09 l.358', group: 'Tests', kind: 'flag', default: false },
-    { id: REGLE_INTIMIDATION_CARAC, type: 'reglesOptionnelles', label: 'Caractéristique d’Intimidation', ref: 'LDB 09 l.294', group: 'Tests',
+    { id: REGLE_METIER_INT, type: 'reglesOptionnelles', label: 'Métier sur l’Intelligence', citation: 'LDB 09 l.356', group: 'Tests', kind: 'flag', default: false },
+    { id: REGLE_INTIMIDATION_CARAC, type: 'reglesOptionnelles', label: 'Caractéristique d’Intimidation', citation: 'LDB 09 l.294', group: 'Tests',
       kind: 'mode', default: 'F', options: ['F', 'max', 'FM', 'Int'] },
   ],
 } satisfies LivreDeTest;

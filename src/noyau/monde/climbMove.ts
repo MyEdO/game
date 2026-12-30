@@ -78,7 +78,7 @@ function chuteDEscalade(
   return appui && (fallerId ? { type: 'fall', target: 'heros', heroId: fallerId, ...appui } : { type: 'fall', target: 'groupe', ...appui });
 }
 
-/** #4188 · LDB 12 l.111-127 · LDB 18 l.251 · CRB 024 l.43-46 */
+/** #4188 · LDB 12 l.111-127 · LDB 18 l.249 · CRB 024 l.43-46 */
 export function chuteSurEchecDEscalade(escalade: EscaladeEnAttente, sl: number, roll: number, acteur: Combatant | undefined, cat: Catalogue): ChuteDEscalade | undefined {
   if (!escalade.chute) return undefined;
   if (sl <= SEUIL_CHUTE || (regleActive('test-critiques-doubles', cat) && isDoubleRoll(roll))) return escalade.chute;

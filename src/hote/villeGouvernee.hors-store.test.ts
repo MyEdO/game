@@ -1,6 +1,6 @@
 /**
  * GOUVERNER UNE VILLE EN SCÈNE (MyEdO/game#7769 ; MyEdO/game#7801) : ceux que chaque service montre debout, sa feuille et ses gestes
- * (`gouvernerEnScene`), au conseil d'une ville où un héros siège. EERC 100 l.63 ; MSR 04 l.327 ; EDOC 05 l.238-240
+ * (`gouvernerEnScene`), au conseil d'une ville où un héros siège. EERC 100 l.63 ; MSR 22 l.21 ; EDOC 027 l.5-7
  */
 import { describe, expect, it } from 'vitest';
 import type { Gouvernement } from '../data/schemas/grammaire/gouvernement';

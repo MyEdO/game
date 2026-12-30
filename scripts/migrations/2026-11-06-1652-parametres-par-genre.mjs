@@ -8,8 +8,8 @@
  *   climat imposé         `visibilite` / `precipitations` / `temperature` / `vents` à plat
  *                         → `weather: { visibilite?, precipitations?, temperature?, vent? }`
  *                         (et `escalation.vents` de la Tempête → `escalation.weather.vent`)
- *   Calme plat            `weather: { vent: "calme-plat" }` (MDG 15 l.189, la valeur que le flux portait)
- *   Rafale de Ghyran      `specs: { focalisation: "vie" }` : la Focalisation (Ghyran) de MDG 15 l.212
+ *   Calme plat            `weather: { vent: "calme-plat" }` (MDG 79 l.95, la valeur que le flux portait)
+ *   Rafale de Ghyran      `specs: { focalisation: "vie" }` : la Focalisation (Ghyran) de MDG 79 l.158
  *
  * Entrées : src/data/sea-events.json (seul document lu et écrit).
  * IDEMPOTENT : un paramètre déjà à sa forme n'a aucun geste ; rejouée, rien ne s'écrit.

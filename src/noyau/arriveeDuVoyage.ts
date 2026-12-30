@@ -1,4 +1,4 @@
-/** LA PHASE D'ARRIVÉE d'un voyage, par toute voie : la fin de voyage, les soins du relais, les maladies de la route et l'arrivée du profil. EDOC 09 l.19-23 */
+/** LA PHASE D'ARRIVÉE d'un voyage, par toute voie : la fin de voyage, les soins du relais, les maladies de la route et l'arrivée du profil. EDOC 055 l.11-15 */
 import { sansLOrdre } from './possessionsFlow';
 import { cleDeMaladieDeVoyage } from './expositionAMaladie';
 import { arriverAuLieu } from './lieuFlow';
@@ -35,7 +35,7 @@ export function arriverAuTerme(get: Get, set: Set, to: MapPlace, route: string):
 }
 
 /** La Phase d'arrivée des `voyageurs`, au lieu où mène la route `route` : leur fin de voyage s'émet, puis, sous la règle
- *  `voyage-etapes`, leur référent joue pour eux l'`arrivee` du profil de voyage de la route. EDOC 09 l.19, l.23 */
+ *  `voyage-etapes`, leur référent joue pour eux l'`arrivee` du profil de voyage de la route. EDOC 055 l.11, l.15 */
 export function jouerLArrivee(get: Get, set: Set, voyageurs: VoyageursDuTrajet, route: string): void {
   emettreLaFinDuVoyage(get, set, voyageurs);
   const { worldMap, catalogue } = get();
@@ -45,12 +45,12 @@ export function jouerLArrivee(get: Get, set: Set, voyageurs: VoyageursDuTrajet, 
 }
 
 /** Les soins de la Phase d'arrivée des `voyageurs`, par toute voie : le relais (`travelArrivalCare`), puis les maladies
- *  contractées en route (`declareArrivalDiseases`) depuis l'empreinte `atStart` du départ, sous la règle `voyage-etapes`, aucune sans elle. EDOC 09 l.21 */
+ *  contractées en route (`declareArrivalDiseases`) depuis l'empreinte `atStart` du départ, sous la règle `voyage-etapes`, aucune sans elle. EDOC 055 l.13 */
 export const soignerALArrivee = (get: Get, set: Set, voyageurs: VoyageursDuTrajet, atStart: readonly string[]): EntreeDuJournal[] =>
   [...travelArrivalCare(get, set, voyageurs), ...(regle('voyage-etapes', get().catalogue) ? declareArrivalDiseases(get, set, voyageurs, atStart) : [])];
 
 /**
- * PHASE D'ARRIVÉE, volet maladies — EDOC 09 l.21. Toute maladie encore en INCUBATION qui n'était pas
+ * PHASE D'ARRIVÉE, volet maladies — EDOC 055 l.13. Toute maladie encore en INCUBATION qui n'était pas
  * portée au départ (`plan.diseasesAtStart`) a été contractée sur la route : elle se déclare ici, par la
  * bascule unique `declareDisease`. Kind-agnostique — aucune maladie n'est nommée.
  */
@@ -69,10 +69,10 @@ function declareArrivalDiseases(get: Get, set: Set, voyageurs: VoyageursDuTrajet
 }
 
 /**
- * Soins de l'ARRIVÉE au relais : le maréchal-ferrant remplace le fer (EDOC 07 l.167), la sellerie est
- * réparée (l.174), la bête boiteuse est laissée aux bons soins de l'étape, chacune des séquelles d'une bête selon sa rangée. EDOC 07 l.167/174 — silence
+ * Soins de l'ARRIVÉE au relais : le maréchal-ferrant remplace le fer (EDOC 043 l.32), la sellerie est
+ * réparée (EDOC 043 l.39), la bête boiteuse est laissée aux bons soins de l'étape, chacune des séquelles d'une bête selon sa rangée. EDOC 043 l.32/39 — silence
  * sur coût/durée, valeur maison : on les résout gratuitement à l'arrivée (Patte brisée, elle, a coûté
- * la bête en route). L'arrivée finit l'Étape, et l'Étape de repos avec elle (EDOC 08 l.176).
+ * la bête en route). L'arrivée finit l'Étape, et l'Étape de repos avec elle (EDOC 053 l.50).
  */
 function travelArrivalCare(get: Get, set: Set, voyageurs: VoyageursDuTrajet): EntreeDuJournal[] {
   const lines: EntreeDuJournal[] = [];

@@ -386,7 +386,7 @@ catalogue (`src/data/tables.json`).
 
 ## Voir sous terre
 
-**Sources RAW :** `LSS 38 l.37-70` · `LDB 14 l.75-85` · `EDOC 08`
+**Sources RAW :** `LSS 38 l.37-70` · `LDB 14 l.75-85` · `EDOC 048-054`
 
 ### Règle
 

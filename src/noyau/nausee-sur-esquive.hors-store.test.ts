@@ -20,7 +20,7 @@ function bancDeLaNausee() {
   return ouvrirLeBanc({ catalogue: catalogueDeTest({ ...base, 'symptoms.json': [...(base['symptoms.json'] ?? []), symptome] }) });
 }
 
-describe('Nausée : l’Esquive ratée pose le Sonné, dit par son fait à la source du symptôme (LDB 20 l.194)', () => {
+describe('Nausée : l’Esquive ratée pose le Sonné, dit par son fait à la source du symptôme (LDB 20 l.188)', () => {
   it('le journal du coup dit EXACTEMENT un Sonné, à la source du symptôme', () => {
     const banc = bancDeLaNausee();
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });

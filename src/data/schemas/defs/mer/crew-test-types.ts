@@ -1,5 +1,5 @@
 import { nommerChamps } from '../../grammaire/meta';
-/** MDG 14. */
+/** MDG 71-77. */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { foyerDeRegleSchema } from '../../grammaire/valeurs/enjeu';
@@ -21,13 +21,13 @@ const doc = document(
       label: z.string(),
       roles: refs('crewRole'),
       essential: ref('crewRole'),
-      /** MDG 14. */
+      /** MDG 71-77. */
       rule: foyerDeRegleSchema.optional(),
-      /** MDG 14 l.110. */
+      /** MDG 73 l.55. */
       moraleOnNegativeDR: z.boolean().optional(),
-      /** MSRC 12 l.66/140. */
+      /** MSRC 39 l.65/135. */
       steering: z.boolean().optional(),
-      /** MDG 14 l.100. */
+      /** MDG 73 l.45. */
       heuresParTest: tirageSchema.optional(),
       source: sourceRefSchema,
     }), {

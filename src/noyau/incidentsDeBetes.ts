@@ -76,7 +76,7 @@ function ouvrirLIncidentDeBete(get: Get, set: Set, heros: Combatant, incident: I
 }
 
 /** La bête `p` porte la séquelle de l'Incident de monte `incident`, à la suite de celles qu'elle a ; rien quand elle la porte
- *  déjà. Une séquelle dont le forçage coûte fait tomber l'ordre de la forcer. EDOC 07 l.157-174 */
+ *  déjà. Une séquelle dont le forçage coûte fait tomber l'ordre de la forcer. EDOC 043 l.22-39 */
 export function poserLaSequelle(get: Get, set: Set, p: Bete, incident: MountInjury): EntreeDuJournal[] {
   if (p.mountInjuries?.includes(incident)) return [];
   const redemande = !!rangeeDeVoyage('monte', incident, get().catalogue)?.mount?.siForcee;
@@ -84,7 +84,7 @@ export function poserLaSequelle(get: Get, set: Set, p: Bete, incident: MountInju
   return [entreeDeDonnee({ category: 'effectTableRows', id: incident }, { nature: 'sequelleDeMonte', animal: dataLabel(possessionLabel(p, get().catalogue)) })];
 }
 
-/** La séquelle de monte `o` posée sur la bête liée `bete` quand son profil est celui d'une monture ; sinon rien. Sans bête liée, l'op n'a pas d'objet : elle crie. EDOC 07 l.157-174 */
+/** La séquelle de monte `o` posée sur la bête liée `bete` quand son profil est celui d'une monture ; sinon rien. Sans bête liée, l'op n'a pas d'objet : elle crie. EDOC 043 l.22-39 */
 function subirLaSequelle(get: Get, set: Set, o: SequelleDeMonte, bete: string | undefined): EntreeDuJournal[] {
   if (bete === undefined) throw new Error(t('bete.sequelleSansBete'));
   const cat = get().catalogue;
@@ -95,7 +95,7 @@ function subirLaSequelle(get: Get, set: Set, o: SequelleDeMonte, bete: string | 
 
 /** Joue l'op de la bête `o` pour les héros `heroIds`, sur la bête liée `bete` quand la liste en porte une : l'incident
  *  ouvre le Test de chaque héros sous la rangée `source`, la séquelle se pose sur la bête liée. LDB 22 l.24, l.103 ;
- *  EDOC 07 l.157-174 */
+ *  EDOC 043 l.22-39 */
 export function jouerLOpDeLaBete(get: Get, set: Set, o: OpDeLaBete, heroIds: readonly string[], source: string | undefined, bete: string | undefined): EntreeDuJournal[] {
   if (o.op === 'sequelleDeMonte') return subirLaSequelle(get, set, o, bete);
   const rangee = garanti(source, o.op, 'rangée de l’incident');
@@ -144,6 +144,6 @@ export const appliquerLeTestDeBete: CascadeApplier = (get, set, step, heros) => 
   const bete = betesVisees(get(), heros, incident, step.meta?.beteLiee)[0];
   if (!bete) return;
   if (step.result.success) return incident.convalescence && { applique: garderLaBeteMalade(get, set, bete, rangee) };
-  // LDB 22 l.24 ; EDOC 08 l.233
+  // LDB 22 l.24 ; EDOC 054 l.54
   return { applique: detruireLaPossession(get, set, bete.uid, { libelle: refLabel('effectTableRows', { id: rangee }, undefined, catalogueDu(get())) }, incident.deces && { genre: incident.deces }) };
 };

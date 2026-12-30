@@ -25,7 +25,7 @@ const GAIN_DES_REVENUS = 'gainDesRevenus';
 
 /** Prend les Revenus `r` de `h` : un gain certain se crédite, un gain à dé s'ouvre à la porte par `pousser`, deux dés jetés et
  *  le plus haut gardé quand la période le dit ; puis de même, sans doubler leur dé, ses gains illégaux. Rend ce qui s'écrit
- *  tout de suite. Salzenmund 71 l.95 ; LDB 10 l.291-298 */
+ *  tout de suite. Salzenmund 71 l.95 ; LDB 10 l.289-296 */
 export function prendreLeGain(
   get: Get, set: Set, h: Combatant, { gain, deuxFois, illegaux }: Pick<RevenusAPrendre, 'gain' | 'deuxFois' | 'illegaux'>, credit: GainATirer['credit'], pousser: (etape: BuiltCascadeStep) => void,
 ): Applique {

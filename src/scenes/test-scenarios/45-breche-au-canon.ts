@@ -10,14 +10,14 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 /**
  * BRÈCHE AU CANON — une BATTERIE assaillante abat une porte de ville. Carte courte (14×18, 2 couches), authorée
  * comme `siege-enceinte` (`buildScene` + recette `cells`) :
- *  - au NORD, la batterie : des CANONS servis chacun par une ÉQUIPE COMPLÈTE (AA 10 l.236-241), le chef de pièce
+ *  - au NORD, la batterie : des CANONS servis chacun par une ÉQUIPE COMPLÈTE (AA 79 l.11-16), le chef de pièce
  *    en `crewIds[0]`, les servants en FORMATION autour de l'affût (`crewFormationSlots`), tous qualifiés
- *    (`projForPiece`, AA 10 l.230) ; l'IA cible la structure (rencontre `siege`) ;
+ *    (`projForPiece`, AA 79 l.5) ; l'IA cible la structure (rencontre `siege`) ;
  *  - quatre fantassins sur les flancs, prêts à passer la brèche ;
  *  - l'ENCEINTE, bande `#` de 2 cases d'épaisseur (rangées 9-10) percée d'UNE case de porte `D` (x7) : une seule
  *    arête `porte-de-ville` (bouche N, côté champ), chemin de ronde auto sur z1 ; aucune rampe (le groupe ne monte pas) ;
  *  - au SUD, la cour pavée où démarre le groupe, derrière la porte.
- * Règle optionnelle pré-activée : `combat-aa-blessures: 'aa'` (AA 10 l.113-114, AA 10 l.127).
+ * Règle optionnelle pré-activée : `combat-aa-blessures: 'aa'` (AA 77 l.21-22, AA 77 l.35).
  *
  * Valeurs d'adaptation du scénario (leviers de la démonstration, aucune règle) : TROIS `canon-grand` (Équipe 4
  * chacun) tirant leur salve chargée au Round 1, affûts à 4-5 cases (8-10 m) de la porte, dans la bande Bout

@@ -38,7 +38,7 @@ const poser = (banc: Banc, n: number) => avanceEtapeCascade(banc.getState, poseS
 const domptee = (b: Bete) => profilDeLaBete(b).traits.some((t) => t.id === 'dresse-dompte');
 
 describe('Commande d’un animal doué (ADE3 69 l.13)', () => {
-  it('sans expert connu, la commande se refuse et rien ne se paie (LDB 23 l.184)', () => {
+  it('sans expert connu, la commande se refuse et rien ne se paie (LDB 23 l.182)', () => {
     const { banc, id } = interludeDe();
     const avant = bourse(banc);
     expect(refusDeCommande(banc.getState(), id, 'renard-doue')).toMatchObject({ motif: 'expertRequis' });
@@ -51,7 +51,7 @@ describe('Commande d’un animal doué (ADE3 69 l.13)', () => {
     { article: 'renard-doue', prix: 100, jeune: undefined },
   ])('$article : $prix CO payées à la commande, livré dompté à l’interlude suivant', ({ article, prix, jeune }) => {
     const { banc, id } = interludeDe();
-    banc.setState((s) => ({ party: s.party.map((x) => ({ ...x, expertConnu: expertDeTest() })) })); // LDB 23 l.184
+    banc.setState((s) => ({ party: s.party.map((x) => ({ ...x, expertConnu: expertDeTest() })) })); // LDB 23 l.182
     const avant = bourse(banc);
     banc.actions.commanderLObjet(id, article);
     expect(avant - bourse(banc)).toBe(prix * CO);

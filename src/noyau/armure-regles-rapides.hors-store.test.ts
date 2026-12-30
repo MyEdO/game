@@ -1,5 +1,5 @@
 /**
- * #4208 — option « Armure, règles rapides » (LDB 63 l.95-103) : les possessions se convertissent aux coutures du
+ * #4208 — option « Armure, règles rapides » (LDB 63 l.93-101) : les possessions se convertissent aux coutures du
  * noyau (`recevoirLObjet`, `ecrireLesPorteurs`, `patchDeLEquipement`, `fixerLeGroupe`, `assemblerLeHeros`, `recruterLeHeros`, spawn).
  */
 import { afterEach, describe, expect, it } from 'vitest';

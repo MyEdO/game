@@ -1,4 +1,4 @@
-/** EDOC 07 l.12-93. */
+/** EDOC 041 l.8-89. */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../../catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../../catalogue/references';

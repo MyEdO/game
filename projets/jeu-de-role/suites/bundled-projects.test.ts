@@ -356,7 +356,7 @@ function fautesDeDesignation(projet: ProjectDoc, fichier: string): string[] {
   return textesDeDesignation(projet).filter((t) => motif.test(t.texte)).map((t) => `${fichier}${t.chemin} : « ${t.texte} »`);
 }
 
-describe('identité d’un état `heros` dans les paquets livrés (EDO 02 l.112-127, #686)', () => {
+describe('identité d’un état `heros` dans les paquets livrés (EDO 16 l.37-52, #686)', () => {
   const projets = bundledFiles.map((f) => ({ f, p: parseProject(lireProjetLivre(f), catalogueDuPaquet(f)) }));
   const identites = projets.flatMap(({ f, p }) => p.narratif.etats.flatMap((e) => (e.forme.kind === 'membre' && e.forme.identite ? [{ f, p, etat: e.id, identite: e.forme.identite }] : [])));
 

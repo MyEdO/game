@@ -1,7 +1,7 @@
 /**
  * LES ACCORDS EN PARTIE (MyEdO/game#7712) : une faction que l'ordinateur mène et une autre, ou la compagnie d'un joueur, se proposent une trêve, un
  * tribut, un contrat d'épée, une alliance, un mariage ou la garde d'un lieu (`accords.json`), s'acquittent de leur dû, le dénoncent ou le trahissent ; une
- * Faveur promise décide qui avait refusé. LDB 54 l.84-86 ; LDB 23 l.139-151 ; AA 04 l.32 ; DSLF 100 l.9-11 ; MCLB 06 l.34 ; ACE 03 l.11
+ * Faveur promise décide qui avait refusé. LDB 54 l.84-86 ; LDB 23 l.137-149 ; AA 19 l.11 ; DSLF 100 l.9-11 ; MCLB 45 l.34 ; ACE 13 l.7
  */
 import type { Compagnie, Jeu } from './etat';
 import type { Get, Set as Ecrire } from './flowTypes';
@@ -118,7 +118,7 @@ export const forceDe = (s: EnJeu, p: PartieDAccord, sait?: SaitDeLaGarde): numbe
   (sait ? compagniesDe(s, p).reduce((n, c) => n + nombreDHommes(c.effectif), 0) + sesLieux(s, p).reduce((n, { lieu }) => n + (sait(lieu)?.hommes ?? 0), 0) : nombreDHommes(hommesEnNombre(s, p)))
   + compagniesDe(s, p).reduce((n, c) => n + membresDebout(s, c.id).length, 0);
 
-/** Une semaine de la solde des hommes de chaque partie de `parties`, la moindre, une couronne au moins. PUR. Valeur maison. ADE II 08 l.56 */
+/** Une semaine de la solde des hommes de chaque partie de `parties`, la moindre, une couronne au moins. PUR. Valeur maison. ADE II 27 l.42 */
 const semaineDeSolde = (s: EnJeu, parties: readonly PartieDAccord[], semaines = 1): Money =>
   fromBrass(semaines * Math.max(toBrass(enPieces('gold', 1)), Math.min(...parties.map((p) => toBrass(soldeDuJour({ effectif: hommesEnNombre(s, p) }, s.catalogue)) * joursParSemaine(s.catalogue)))));
 
@@ -157,7 +157,7 @@ export const propositionRecue = (s: Pick<Jeu, 'pourparlers' | 'accords'>, id: Id
 export const propositionRefusee = (s: Pick<Jeu, 'pourparlers'>, id: IdDeCompagnie, faction: Id<'faction'>): Pourparler | undefined =>
   s.pourparlers.find((x) => x.refuse === 'refuse' && memePartie(x.entre[x.de], deLaCompagnie(id)) && memePartie(x.entre[1 - x.de], deLaFaction(faction)));
 
-/** Le premier héros de la compagnie `id` à pouvoir se marier : vivant, de Statut Or, et pas déjà époux. PUR. MSR 10 l.243 */
+/** Le premier héros de la compagnie `id` à pouvoir se marier : vivant, de Statut Or, et pas déjà époux. PUR. MSR 80 l.73 */
 const aMarier = (s: EnJeu, id: IdDeCompagnie) =>
   effectifDeLaCompagnie(s, id).find((h) => !h.dead && actorStatus(h, s.catalogue).tier === 'or' && !s.accords.some((x) => x.epoux === h.id));
 
@@ -179,7 +179,7 @@ const ennemies = (s: EnJeu, p: PartieDAccord): Id<'faction'>[] => {
 
 /** Ce qui empêche la proposition `x`, d'où qu'elle vienne : ce qui ne se demande pas à ce rang ; une faction qui ne traite pas, ou pas de mariage ; la loi et qui la fuit ; deux parties déjà liées, ou du
  *  même camp ; une compagnie sans troupe, qui sert une autre maison ou tient déjà un lieu ; un créancier trop faible ; nul à marier ; un employeur sans ennemi ; un accord qui n'apporterait rien à qui le
- *  propose ; `null` : rien. PUR. LDB 54 l.84-86 ; AA 04 l.57 */
+ *  propose ; `null` : rien. PUR. LDB 54 l.84-86 ; AA 21 l.5 */
 function empechement(s: EnJeu, { nature, entre, de }: Proposition): RaisonDuRefus | null {
   const { dit, cran, troupes, redevable, loue, mariage, fief } = natureDe(s, { nature });
   const [debiteur, creancier] = entre;
@@ -258,7 +258,7 @@ function verser(get: Get, set: Ecrire, de: PartieDAccord, a: PartieDAccord, mont
   return refus;
 }
 
-/** Ce que coûte la dot de la proposition `x` ; `undefined` : elle n'en demande pas. PUR. MSR 10 l.243 */
+/** Ce que coûte la dot de la proposition `x` ; `undefined` : elle n'en demande pas. PUR. MSR 80 l.73 */
 export const dotDe = (s: EnJeu, x: Proposition): Money | undefined => {
   const { mariage } = natureDe(s, x);
   return mariage && semaineDeSolde(s, x.entre, mariage.dot);
@@ -408,7 +408,7 @@ function sertSonEmployeur(s: EnJeu, x: AccordConclu): boolean {
 }
 
 /** Ce que l'échéance de l'accord `x` fait de son dû : une faction s'acquitte toujours, sauf de qui elle loue sans qu'il ait servi ; un joueur l'a versé avant, ou y manque, et le deuxième manque de suite est une
- *  trahison. Valeurs maison. EDOC 05 l.240 */
+ *  trahison. Valeurs maison. EDOC 027 l.7 */
 function solderLeDu(get: Get, set: Ecrire, x: AccordConclu): void {
   const s = get();
   const du = x.du!;

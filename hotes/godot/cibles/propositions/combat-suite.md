@@ -23,17 +23,17 @@ coup », « Survivre hors du combat », « Accepter son sort », « Relancer »,
 {bp}/{max} »,
 « Engager le combat », « Résoudre », « Tirer un facteur (1d10) », « Test spectaculaire de Puissance », « Rassemblement
 »,
-« Round suivant », « Armée des Personnages », « le navire creuse l'écart ») ; « Rupture » verbatim de LDB 46 l.36-55 ;
+« Round suivant », « Armée des Personnages », « le navire creuse l'écart ») ; « Rupture » verbatim de LDB 46 l.38-57 ;
 « Oups ! » 61-70 verbatim de LDB 14 l.21-30 (`src/data/oups.json`) ; « Touché en fuyant » de
 `src/data/regles.json:2084` ; Dôme et Arme aethyrique de `src/data/spells.json` ; rôles et Compétences du Test
-d'équipage de MDG 14 l.23-27 ; « Tests de Puissance ce Round »
+d'équipage de MDG 72 l.19-23 ; « Tests de Puissance ce Round »
 (`ecran.bataille.bonus`) ; terrain et Puissances de `src/scenes/test-scenarios/13-bataille-de-masse.ts:99-104` ; Scènes de
 `src/data/activities.json` ; « Cogue pirate » de `src/data/tables.json` (`cogue-pirate`). « Lancer le dé » (`verbe.cascadeTirage.lancer`), « Tout lancer » (`verbe.lancerAll`), « Poursuite — manche {n} »,
 « Rattrapés — que fait le groupe ? », « Abandonner {who} », « S'arrêter et les affronter », « Abandonner la fuite »,
 « Prendre la fuite », « Combattre », « Se soumettre », « Un prisonnier à sacrifier à Stromfels », « Livrer un membre
 d'équipage », « Refuser », « Poster », « Retirer du poste », « {armee} l’emporte », les refus « Exige une Planification réussie au préalable. » et « Exige un Repérage réussi au
 préalable. » ; Activités de préparation et leurs enjeux de `src/data/activities.json` ; verbatim de LDB 46 l.28,
-LDB 14 l.19 et ADE II 08 l.124. Tout seuil, dé et total est un
+LDB 14 l.19 et ADE II 29 l.15. Tout seuil, dé et total est un
 exemple.
 
 ## surincantation
@@ -44,7 +44,7 @@ exemple.
   Fléchette, LDB 47 l.15-17) reste nommé, grisé, « sans objet » (libellé absent du jeu) ; la colonne des cibles
   remplace le bloc « Cible du sort » ; les gestes d'après le dé du socle, « Relancer » et « Résilience » fermées sur
   la réussite (LDB 17 l.23, l.68) ; l'axe « Dégâts » de la règle révisée
-  (VDM 02 l.194-205) n'est pas dessiné.
+  (VDM 10 l.194-205) n'est pas dessiné.
 
 ## incantation-critique
 - Le Critique au jet d'Incantation (LDB 46 l.26-32) arrête le bandeau après le dé : à gauche le lanceur, son jet et
@@ -58,26 +58,26 @@ exemple.
 - À valider : sous-titres des cartes (le jeu n'a que `incantation.puissanceTotale` et
   `incantation.critique.ineluctable`, en phrases de journal) ; le jet sur le Tableau des Incantations Imparfaites
   Mineures qu'un Critique impose sans Diction instinctive (l.28) n'est pas annoncé sur l'image ; le compteur « Jets
-  de table choisis » (`jetsDeTable`, EDOC 13 l.276) n'est pas dessiné.
+  de table choisis » (`jetsDeTable`, EDOC 103 l.15) n'est pas dessiné.
 
 ## contre-sort-declaration, contre-sort
 - Deux temps (fiche `user-doctrine-declaration-avant-jets`) : la déclaration avant les dés, puis le Test opposé de
-  Langue (Magick) tombé (LDB 46 l.156), le camp du joueur à gauche comme au jet de défense.
+  Langue (Magick) tombé (LDB 46 l.159), le camp du joueur à gauche comme au jet de défense.
 - La déclaration se choisit en trois cartes, comme le Désengagement et le Destin : « Contrer seul » porte les deux
-  seuils et la condition de portée (LDB 46 l.156 : la cible à une distance en mètres égale à la Force Mentale),
+  seuils et la condition de portée (LDB 46 l.159 : la cible à une distance en mètres égale à la Force Mentale),
   « S’unir » est fermée quand aucun autre lanceur n'est là, « Passer » rappelle qu'un seul Sort se dissipe par Round
-  (LDB 46 l.156). Chaque candidat tenu déclare à son tour, en étape de la séquence (`pousserLeContreSort`,
+  (LDB 46 l.159). Chaque candidat tenu déclare à son tour, en étape de la séquence (`pousserLeContreSort`,
   `src/noyau/combat/contreSort.ts`) ; « Déclarer » valide son choix, « Annuler » vaut « Passer ». Toutes les déclarations faites,
   la bande des jeteurs suit (seconde image), puis l'hôte d'incantation reprend au jet figé.
 - Le Test tombé : `apresLeDe` du socle, « Relancer » et « Résilience » fermées sur la réussite (LDB 17 l.23, l.68),
   « Chance : +1 DR » ouverte (LDB 17 l.24), les trois réserves à gauche des gestes.
 - À valider : sous-titres des cartes (libellés absents du jeu) ; phrase d'issue en bas de casse, quand le jeu écrit
-  « le Sort est DISSIPÉ » (`contreSort.dissipe`) ; « S’unir » hors des Sorts permanents (LDB 46 l.162) n'a pas
+  « le Sort est DISSIPÉ » (`contreSort.dissipe`) ; « S’unir » hors des Sorts permanents (LDB 46 l.165) n'a pas
   d'arbitrage retrouvé.
 
 ## dissipation
-- La Dissipation d'un sort qui dure, en Test étendu (LDB 46 l.160-162, `src/noyau/pendings/`) : à gauche le
-  lanceur, son jet et le coût de l'Action (LDB 46 l.160) ; au centre le sort visé, son Niveau d'incantation et le cumul
+- La Dissipation d'un sort qui dure, en Test étendu (LDB 46 l.163-165, `src/noyau/pendings/`) : à gauche le
+  lanceur, son jet et le coût de l'Action (LDB 46 l.163) ; au centre le sort visé, son Niveau d'incantation et le cumul
   des DR en losanges ; à droite son lanceur ; le sort se voit sur le champ. Gestes d'après le dé du socle, « Relancer »
   et « Résilience » fermées sur la réussite.
 - À valider : le cumul « 5 DR sur 7 » en losanges ; le Dôme (NI 7, `src/data/spells.json`) en exemple, alors que sa
@@ -88,37 +88,37 @@ exemple.
   le Sort reste en grande ligne.
 
 ## dissipation-avant-le-de
-- Le même Test étendu avant le dé (LDB 46 l.160-162) : le dissipeur, son seuil, les deux dés et le sceau vides ; au
+- Le même Test étendu avant le dé (LDB 46 l.163-165) : le dissipeur, son seuil, les deux dés et le sceau vides ; au
   centre le Dôme, son Niveau d'incantation et le cumul déjà acquis, « Encore 5 DR pour dissiper le Dôme. » ; à droite
   le lanceur du Sort ; au pied `avantLeDe` du socle : les trois réserves, « Lancer », « Résilience » (LDB 17 l.68),
   « Annuler ».
 - Verbes : l'étape `dissipation` de la cascade (`etapeDeDissipation`, `src/noyau/combat/incantation.ts`) :
   `jetLancer('cascade', etapeId)`, `jetForcerLaReussite('cascade', etapeId)`, `jetValider('cascade')`
   (`FLOW_VERBS.cascade`, `src/noyau/flowVerbs.ts`) ; un seul réglage, `jetRegler('cascade', 'participants', ids, etapeId)`,
-  les lanceurs du même Domaine qui s'ajoutent au Test (LDB 46 l.162). « Annuler » n'a pas de verbe sur l'étape.
+  les lanceurs du même Domaine qui s'ajoutent au Test (LDB 46 l.165). « Annuler » n'a pas de verbe sur l'étape.
 - À valider : la phrase « Encore 5 DR pour dissiper le Dôme. » (absente du jeu) ; un cumul de 2 DR en exemple, le
   Test étant repris d'un Round à l'autre.
 
 ## dissipation-entree
-- L'entrée de la Dissipation d'un Sort qui dure (LDB 46 l.158-160) : le mode armé, le clic sur un pion désigne le
+- L'entrée de la Dissipation d'un Sort qui dure (LDB 46 l.161-163) : le mode armé, le clic sur un pion désigne le
   porteur ; le bandeau montre alors, à gauche, le dissipeur, son seuil de Langue (Magick) et le prix, « Coûte
-  l'Action » (l.160) ; au centre une carte par Sort durable du porteur avec son Niveau d'incantation, le DR à cumuler
-  (l.160) ; à droite le porteur désigné ; « Dissiper » commet la carte choisie, « Annuler » rend le porteur.
+  l'Action » (l.163) ; au centre une carte par Sort durable du porteur avec son Niveau d'incantation, le DR à cumuler
+  (l.163) ; à droite le porteur désigné ; « Dissiper » commet la carte choisie, « Annuler » rend le porteur.
 - Verbes : `armerLeMode('dissipation')`, `designerLeSupport(porteurId)` au clic sur le pion,
   `dissiperLeSort(lanceurId, spellId, porteurId)` sur « Dissiper », `designerLeSupport(null)` sur « Annuler »
   (`src/noyau/combat/gestes/magie.ts`, `dissiperLeSort`). Le Test s'ouvre ensuite avant le dé, en étape de cascade
   (`jetLancer('cascade', etapeId)`).
 - À valider : la carte puis la plaque, quand le jeu ouvre le Test au clic sur le Sort (`ecran.offre.dissipation-sort`) ;
-  le Soutien d'un lanceur du même Domaine (l.162), retenu par le réglage `participants` puis fondu dans le seuil, n'est pas montré ; Arme
+  le Soutien d'un lanceur du même Domaine (l.165), retenu par le réglage `participants` puis fondu dans le seuil, n'est pas montré ; Arme
   aethyrique (NI 2) en second Sort d'exemple.
 
 ## focalisation
-- La Focalisation en Test étendu (LDB 46 l.128-136), étape `focalisation` de la cascade (`etapeDeFocalisation`,
+- La Focalisation en Test étendu (LDB 46 l.131-139), étape `focalisation` de la cascade (`etapeDeFocalisation`,
   `src/noyau/combat/incantation.ts`), dans le gabarit de la Dissipation :
   à gauche le lanceur et son jet de Focalisation ; au centre le Sort, son Niveau d'incantation et le cumul des DR en
   losanges, « Focalisation : 4/7 DR. » (`etendu.focalisation.avance`) ; à droite ce que la Focalisation ouvre : le NI ramené à
-  0 au Round suivant (l.132), le Critique qui rend le Sort lançable au Round suivant quel que soit le cumul (l.136),
-  la magie perdue si l'Incantation échoue (l.132). Gestes d'après le dé du socle.
+  0 au Round suivant (l.135), le Critique qui rend le Sort lançable au Round suivant quel que soit le cumul (l.139),
+  la magie perdue si l'Incantation échoue (l.135). Gestes d'après le dé du socle.
 - Verbes : `focaliserLeSort(lanceurId, spellId)` ouvre l'étape (pastille « Focaliser » de la barre), puis
   `jetLancer`, `jetRelancer`, `jetAjouterUnDR`, `jetPactiser`, `jetForcerLaReussite` sur `('cascade', etapeId)` et
   `jetValider('cascade')` ; `jetAnnuler('cascade')` avant le dé, l'étape étant `annulable` (`FLOW_VERBS.cascade`,
@@ -130,7 +130,7 @@ exemple.
   marque d'or (`combat.md`, « Bandeau du jet »).
 
 ## focalisation-avant-le-de
-- La Focalisation avant le dé (LDB 46 l.128-136), nouvel état de la page `focalisation` : le lanceur, son seuil et
+- La Focalisation avant le dé (LDB 46 l.131-139), nouvel état de la page `focalisation` : le lanceur, son seuil et
   les dés vides ; au centre le Sort et le cumul à zéro, « Focalisation : 0/7 DR. » ; à droite ce que la Focalisation
   ouvre ; au pied `avantLeDe` du socle avec « Annuler ».
 - Verbes : l'étape `focalisation` de la cascade : `jetLancer('cascade', etapeId)`, `jetForcerLaReussite('cascade',
@@ -146,8 +146,8 @@ exemple.
 - Les deux fins de la Focalisation. Atteinte : le cumul rejoint le Niveau d'incantation, tous les losanges pleins,
   « Focalisation complète — le NI du Sort est atteint. » (phrase de la maquette, sans clé au catalogue ; le journal
   dit `etendu.focalisation.atteint`), la ligne « 7 DR cumulés » de la colonne
-  de droite en cire (LDB 46 l.132). Critique : un double réussi, « Critique » sous le sceau, la ligne « Critique » en
-  cire, le Sort lançable au Round suivant quel que soit le cumul (LDB 46 l.136, `appliquerLaFocalisation`,
+  de droite en cire (LDB 46 l.135). Critique : un double réussi, « Critique » sous le sceau, la ligne « Critique » en
+  cire, le Sort lançable au Round suivant quel que soit le cumul (LDB 46 l.139, `appliquerLaFocalisation`,
   `src/noyau/combat/tourDeLIA.ts`).
   Gestes d'après le dé du socle, « Relancer » et « Résilience » fermées sur la réussite.
 - Verbes : `jetValider('cascade')` sur « Appliquer » ; `jetAjouterUnDR`, `jetPactiser` sur `('cascade', etapeId)` restent
@@ -157,7 +157,7 @@ exemple.
 
 ## incantation-imparfaite
 - Le gabarit du coup critique : à gauche le lanceur et les deux dés du jet, l'unité à 8 (Influences malfaisantes,
-  LDB 46 l.89) ; à droite le nom tiré, le d100 en sceau, le texte du livre ; un seul geste « Continuer ».
+  LDB 46 l.92) ; à droite le nom tiré, le d100 en sceau, le texte du livre ; un seul geste « Continuer ».
 - À valider : le brief dit « Malignité », terme absent de la VF, lu comme les Influences malfaisantes ; ruban
   « Incantation Imparfaite » ; le d100 de la table montré en sceau à côté du nom ; ni Chance ni Résilience offertes.
 
@@ -188,7 +188,7 @@ exemple.
   tombée en cire ; `apresLeDe` du socle sur un échec (« Relancer », « Chance : +1 DR », « Pacte », « Résilience »
   ouvertes), puis la plaque « Résistance » du flux, fermée ici : la raison se lit au survol (« Rien ne
   permet de décider l’issue de ce Test. », `refus.jetFerme.sansIssueOfferte`).
-- Verbes : `jetDeciderLIssue('cascadeEnBande', 'reussite')` (Talent Résistance, LDB 10 l.1016-1020 : le premier Test contre la menace
+- Verbes : `jetDeciderLIssue('cascadeEnBande', 'reussite')` (Talent Résistance, LDB 10 l.1012-1016 : le premier Test contre la menace
   réussit d'office, une fois par séance), `jetRelancer`, `jetAjouterUnDR`, `jetPactiser`, `jetForcerLaReussite`,
   `jetValider` sur `'cascade'` (`src/noyau/flowVerbs.ts`).
 - À valider : la ligne tombée marquée dans la table ; « Résistance » en sixième plaque, à droite de « Résilience » ;
@@ -199,7 +199,7 @@ exemple.
 
 ## test-de-corruption-resistance
 - Le même Test tombé pour un héros doté du Talent Résistance (Corruption) : le Talent nommé à côté du nom, la plaque
-  « Résistance » ouverte en sixième geste (LDB 10 l.1016-1020, `offreDeLIssue`).
+  « Résistance » ouverte en sixième geste (LDB 10 l.1012-1016, `offreDeLIssue`).
 - Verbes : `jetDeciderLIssue('cascadeEnBande', 'reussite')` ; les autres gestes sont ceux de `test-de-corruption-tombe`.
 - À valider : le Talent écrit en étiquette à droite du nom ; Berta dotée du Talent pour l'exemple.
 
@@ -282,27 +282,27 @@ exemple.
 
 ## bataille-de-masse
 - Le champ de bataille tient l'écran, au gabarit du kit (`hotes/kit/bataille.ts`) sur les zones que l'hôte projette
-  (`champDeBataille`, `src/hote/ecran/fenetreDeJet.ts`) : le Round en cartouche, le terrain écrit sur l'image (ADE II 08 l.112-114), les
-  Scènes du Round posées sur le champ avec leurs postés, leur effet et leur engagement (ADE II 08 l.116-118, l.137-177),
+  (`champDeBataille`, `src/hote/ecran/fenetreDeJet.ts`) : le Round en cartouche, le terrain écrit sur l'image (ADE II 29 l.3-5), les
+  Scènes du Round posées sur le champ avec leurs postés, leur effet et leur engagement (ADE II 29 l.7-9, l.28-68),
   un « + » sur celle qui prend encore un héros libre, l'aperçu de son Activité au survol ; les deux Puissances en jauges
-  à droite (ADE II 08 l.17-32), ce que le Round jouera, le facteur du Round tiré au dé ou choisi, le Test spectaculaire
+  à droite (ADE II 27 l.3-18), ce que le Round jouera, le facteur du Round tiré au dé ou choisi, le Test spectaculaire
   au pied ; les héros en bandeau, chacun à son poste ou « Libre · à poster ».
 - Au-delà de trois Scènes, le champ les tient sur deux rangées et le terrain passe au panneau.
 
 ## bataille-de-masse-poster
 - La tête d'une Scène ouvre la fenêtre du bas : chaque héros, le Test qu'il y ferait et son seuil (`testDuPoste`,
-  `src/noyau/massBattleFlow.ts`) ; un clic le poste ou l'en retire (ADE II 08 l.116-118), « Résoudre » engage la Scène,
+  `src/noyau/massBattleFlow.ts`) ; un clic le poste ou l'en retire (ADE II 29 l.7-9), « Résoudre » engage la Scène,
   « Revenir au champ » referme.
 - Verbes : `fenetreChoisir('batailleDeMasse', 'ajouterAuPoste', sceneId, heroId)` et
   `fenetreChoisir('batailleDeMasse', 'retirerDuPoste', sceneId, heroId)` (`src/noyau/batailleEnVue.ts`).
 
 ## bataille-de-masse-issue
-- L'issue de la bataille (ADE II 08 l.124), en carton : qui l'emporte (`mbf.issue`), les deux Puissances finales en
+- L'issue de la bataille (ADE II 29 l.15), en carton : qui l'emporte (`mbf.issue`), les deux Puissances finales en
   sceaux, « Victoire » et « En fuite », les Rounds joués ; un seul geste, « Terminer la bataille »
   (`fenetreFermer('batailleDeMasse')`).
 
 ## bataille-de-masse-preparation
-- La préparation, en interlude (ADE II 08 l.79-110) : la carte de la ville porte un lieu de plus, « Le camp de
+- La préparation, en interlude (ADE II 28 l.23-54) : la carte de la ville porte un lieu de plus, « Le camp de
   l'armée », hors les murs ; son panneau donne les deux Puissances de départ et les six Activités de préparation
   (`src/data/activities.json`, contexte `bataille`) avec leur Test ; la prise montre son enjeu ; Infiltration et
   Sabotage sont fermées, la raison au survol (« Exige un Repérage réussi au préalable. ») ; « Envoyer Mira au camp »
@@ -317,37 +317,37 @@ exemple.
   recouvre la ligne du dessus.
 
 ## bataille-de-masse-test-de-puissance
-- Le Test spectaculaire tombé (ADE II 08 l.120), en carton au-dessus du bandeau : chaque armée, son seuil et son bonus,
+- Le Test spectaculaire tombé (ADE II 29 l.11), en carton au-dessus du bandeau : chaque armée, son seuil et son bonus,
   son d100 en sceau, son verdict et ce qu'elle ôte à l'autre (`ChocDUneArmee`, `src/noyau/massBattleFlow.ts`), les
   Puissances qui restent entre les deux ; « Rassemblement : Bjorn », pour un héros à la fois, le premier qui ne l'a pas
-  tenté (ADE II 08 l.122), et « Round suivant ».
+  tenté (ADE II 29 l.13), et « Round suivant ».
 
 ## course-poursuite-en-mer
 - La traversée continue, sur l'écran du voyage en mer : la Cogue pirate dans le sillage, la Distance en frise de 0
-  « Rattrapés » à 100 « Semés » (MDG 13 l.353-402, `src/noyau/voyageEnMer/`), le panneau « La poursuite », le
-  billet du Test d'équipage où le Mousse compte double (MDG 14 l.67-71, `src/data/crew-test-types.json`), les rôles
+  « Rattrapés » à 100 « Semés » (MDG 65 l.3-52, `src/noyau/voyageEnMer/`), le panneau « La poursuite », le
+  billet du Test d'équipage où le Mousse compte double (MDG 73 l.13-17, `src/data/crew-test-types.json`), les rôles
   sur les cartes des héros. Le noyau joue une manche par jour de traversée (`src/noyau/voyageEnMer/`) et ne
   publie qu'un gain net (`:1861-1864`) : « Manche du jour · +1 ».
 - À valider : la frise de Distance à la place de la frise du trajet ; le repère « Départ · 50 » ; Bjorn en Mousse ;
   le billet montre le Test tombé, son lancer est `course-poursuite-en-mer-test` ; la décision qui ouvre la poursuite est
-  `course-poursuite-en-mer-sommation` ; l'abordage à Distance 0 (MDG 13 l.419) renvoie au combat naval
+  `course-poursuite-en-mer-sommation` ; l'abordage à Distance 0 (MDG 65 l.68) renvoie au combat naval
   (écran `combat-naval`) ; la pastille « Postes de bord » suit celle de l'écran `voyage-en-mer`.
 - À valider (#4585) : le panneau de la poursuite ne répète pas la Distance quand la frise la montre ; sinon, la Distance
   et sa jauge sur une ligne ; les issues en une rangée (« semés à 100 · collision et abordage à 0 »), la condition de
   chacune au survol. La sommation dit le navire hostile et ses forbans sur une ligne.
 
 ## course-poursuite-en-mer-test
-- Le Test d'équipage de Poursuite à lancer (MDG 14 l.67-71), rôle après rôle : le billet du Test donne une rangée par
-  rôle tenu, sa Compétence (MDG 14 l.23-27) et son seuil, le DR des rangées tombées, « à venir » pour les autres, la
-  somme ; la rangée qui joue est en cire, son héros éclairé au bandeau, le Mousse « compte double » (MDG 14 l.19,
-  l.69) ; au pied du billet `avantLeDe` du socle : les trois réserves du héros, « Lancer », « Résilience »
+- Le Test d'équipage de Poursuite à lancer (MDG 73 l.13-17), rôle après rôle : le billet du Test donne une rangée par
+  rôle tenu, sa Compétence (MDG 72 l.19-23) et son seuil, le DR des rangées tombées, « à venir » pour les autres, la
+  somme ; la rangée qui joue est en cire, son héros éclairé au bandeau, le Mousse « compte double » (MDG 72 l.15,
+  MDG 73 l.15) ; au pied du billet `avantLeDe` du socle : les trois réserves du héros, « Lancer », « Résilience »
   (LDB 17 l.68). La Distance reste à 50 tant que la manche n'est pas tombée.
 - Verbes : `jetLancer('cascade', pid)`, `jetForcerLaReussite('cascade', pid)` avant le dé ; après, `jetRelancer`,
   `jetAjouterUnDR`, `jetPactiser` par rangée, `jetValider('cascade')` clôt l'étape (`src/noyau/flowVerbs.ts:40`).
   Pas d'« Annuler » : la cascade n'en a pas.
 - À valider : les gestes au pied du billet plutôt que dans un bandeau du jet, les héros gardant leur bandeau ;
   l'ordre des rangées ; seuils d'exemple ; l'état après le dé d'une rangée est
-  `course-poursuite-en-mer-test-tombe` ; le Chansonnier (MDG 14 l.71) n'est pas tenu.
+  `course-poursuite-en-mer-test-tombe` ; le Chansonnier (MDG 73 l.17) n'est pas tenu.
 - À valider (#4585) : le Test d'équipage et le Test de Mouvement de la fenêtre rangent chaque lanceur dans une case
   fixe (cinq par rang) : son portrait, son seuil, son DR ou ce qu'il attend ; qui, son poste, son Test et le détail de
   l'issue au survol ; la règle et la somme sous la rangée.
@@ -361,13 +361,13 @@ exemple.
 - À valider : « Continuer » clôt toute l'étape, pas la seule rangée ; cinq plaques au pied d'un billet élargi.
 
 ## course-poursuite-en-mer-sommation
-- La sommation du navire hostile (MDG 15 l.147, `src/noyau/voyageEnMer/`) : la Cogue pirate bord
+- La sommation du navire hostile (MDG 79 l.68, `src/noyau/voyageEnMer/`) : la Cogue pirate bord
   à bord, le panneau « La sommation » (équipage, cargaison en cale, part pillée), et dans le bandeau celui qui décide
   pour le bord puis trois cartes : « Prendre la fuite », « Combattre », « Se soumettre », chacune avec ce qu'elle
   engage ; la plaque porte le nom de la carte choisie.
 - Verbes : `jetRegler('cascade', 'choix', clé, pid)` au clic sur une carte, `jetValider('cascade')` sur la plaque.
 - À valider : la part pillée, « 100 % · valeur maison » : `pirate-pillage-pct` (`src/data/reglesOptionnelles.json:1434`)
-  est une règle optionnelle, MDG 15 l.147 ne chiffrant pas l'extorsion ; Bjorn décide pour le bord, le noyau
+  est une règle optionnelle, MDG 79 l.68 ne chiffrant pas l'extorsion ; Bjorn décide pour le bord, le noyau
   prenant le meilleur à la barre (`seaDecider`) ; les décisions tiennent dans le bandeau du jet et ses cartes, le
   contenant d'événement du voyage vivant dans une page et non au socle.
 
@@ -376,7 +376,7 @@ exemple.
   bandeau « Un prisonnier à sacrifier à Stromfels » offre deux cartes, « Livrer un membre d'équipage » (Moral −2d10)
   et « Refuser » (les forbans passent à l'abordage).
 - Verbes : `jetRegler('cascade', 'choix', clé, pid)`, `jetValider('cascade')`.
-- À valider : le tribut est une mise en jeu du noyau, non chiffrée par le livre (MDG 15 l.147) ; « Livrer » en
+- À valider : le tribut est une mise en jeu du noyau, non chiffrée par le livre (MDG 79 l.68) ; « Livrer » en
   carte d'armée et non en cire, bien qu'elle coûte un marin.
 
 ## poursuite-terrestre

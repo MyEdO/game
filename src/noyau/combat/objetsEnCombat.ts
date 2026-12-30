@@ -2,18 +2,24 @@
  * L'USAGE d'une arme et d'une protection EN COMBAT (MyEdO/game#738) : la première attaque portée avec l'arme, le premier
  * coup encaissé sous l'armure ou le bouclier, une fois par combat et par exemplaire (`BattleState.objetsUtilises`) ;
  * chaque munition tirée est un exemplaire. L'ouverture du combat, la première attaque et le premier coup encaissé révèlent
- * aussi le défaut des runes de l'objet (`revelerLesDefauts`). ADE II 04 l.212 ; DPG 33 l.51
+ * aussi le défaut des runes de l'objet (`revelerLesDefauts`). ADE II 21 l.210 ; DPG 33 l.51 ; ZI 48 l.31
  */
 import type { Combatant, ItemInstance } from '../../engine/types';
 import { piecesPorteesA, qualitesQuiServent } from '../../engine/pieceDArmure';
 import { garanti } from '../../lib/garanti';
 import { isHeld } from '../../engine/weaponLoad';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { entreeDeFait, faitDObjet } from '../../engine/faits';
+import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
+import { objetTenu } from '../../engine/items/gabarit';
+import { detruireLArmeTenue } from '../../engine/items/lacher';
 import { revelerLesDefauts, reveillerDOffice } from '../defautsDeRune';
 import { aiDriven } from '../netOwnership';
 import { objetsPoses } from '../monde/auras';
 import { inBattleId } from '../monde/combatants';
 import type { CombatHook, CombatHookCtx } from '../combatHooks';
 import type { FragmentDeTables } from '../tablesPosees';
+import { deSansFenetre } from '../testSansFenetre';
 import { adverseAuGroupe } from '../../engine/relations';
 import { utiliserLObjetPorte } from '../triggeredEffects';
 
@@ -26,6 +32,25 @@ function utiliserEnCombat({ get, set, battle, sink }: CombatHookCtx, porteur: Co
     for (const entree of utiliserLObjetPorte(get, set, porteur, it)) sink(entree, porteur);
   }
 }
+
+/** L'attaque brise l'arme épuisée, sinon tire en secret le dé qui l'épuise. ZI 48 l.31 */
+const lArmeSEpuise: CombatHook = {
+  id: 'epuisement-de-l-arme',
+  phase: 'onAttackResolved',
+  run: ({ self, weapon, objet, get, sink }) => {
+    const cat = get().catalogue;
+    const epuisement = entreeDe('trappings', objet?.trappingId, cat)?.epuisement;
+    if (!self || !objet || !epuisement || !weapon) return;
+    if (objet.epuisee) {
+      detruireLArmeTenue(self, weapon, cat);
+      sink(entreeDeFait(self, faitDObjet(self, objetTenu(objet), 'brisee')), self);
+    } else if (deSansFenetre(epuisement.dice) <= epuisement.auPlus) {
+      objet.epuisee = true;
+      delete objet.onHitEffects;
+      recomputeLoadout(self, cat);
+    }
+  },
+};
 
 const lArmeAttaque: CombatHook = {
   id: 'usage-de-l-arme',
@@ -87,4 +112,4 @@ const lesRunesVeillent: CombatHook = {
 };
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
-export const TABLES = { crochetsDeCombat: [lArmeAttaque, laProtectionEncaisse, lesRunesSeReveillent, lesRunesVeillent] } satisfies FragmentDeTables;
+export const TABLES = { crochetsDeCombat: [lArmeAttaque, lArmeSEpuise, laProtectionEncaisse, lesRunesSeReveillent, lesRunesVeillent] } satisfies FragmentDeTables;

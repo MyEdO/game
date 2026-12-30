@@ -2,7 +2,7 @@
  * #3612 L2 — UN VERBE GÉNÉRAL PAR GESTE D'OBJET : `evaluerLObjet` évalue un objet porté comme une ligne d'un butin encore
  * en fenêtre (`butin`, `victoire`), et chaque refus se dit ; le dépeçage est le choix `victoire.depecer`, au siège du monde, parmi
  * les créatures que la victoire ouvre ; `approvisionnerLArme` refuse, et dit, une munition que le porteur de l'arme ne
- * porte pas, sans rien écrire. LDB 59 l.41, LDB 10 l.336, ZI 13.
+ * porte pas, sans rien écrire. LDB 59 l.41, LDB 10 l.334, ZI 41-50.
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -79,7 +79,7 @@ describe('evaluerLObjet : chaque refus est dit, aucune évaluation ne s’ouvre'
     expect([dernier(), etapeDEvaluation()]).toEqual([{ motif: 'objetSansPorteur' }, undefined]);
   });
 
-  it('la Détection d’une ligne déjà tentée par le seul détecteur (LDB 10 l.336)', () => {
+  it('la Détection d’une ligne déjà tentée par le seul détecteur (LDB 10 l.334)', () => {
     banc.setState({ party: [heros('a', DETECTEUR)], pendingLoot: { title: fixtureText('Coffre'), gear: [ligne('L0', { detectTriedBy: ['a'] })] } } as never);
     g().evaluerLObjet('L0', 'detection');
     expect([dernier(), etapeDEvaluation()]).toEqual([{ motif: 'detectionDejaTentee', objet: 'Épée' }, undefined]);
@@ -167,7 +167,7 @@ describe.each(['inventaire', 'butin', 'victoire'] as const)('relance d’une Év
   });
 });
 
-describe('victory.depecer : le dépeçage est un choix de la victoire, au siège du monde (ZI 13)', () => {
+describe('victory.depecer : le dépeçage est un choix de la victoire, au siège du monde (ZI 41-50)', () => {
   const ecran = () => victoire({ defeated: [{ nom: fixtureText('Griffon'), count: 1, creatureId: 'griffon', enVue: true }, { nom: fixtureText('Humain'), count: 1, creatureId: 'humain', enVue: true }] });
 
   it('le siège du monde dépèce une créature que la victoire ouvre', () => {
@@ -197,7 +197,7 @@ describe('victory.depecer : le dépeçage est un choix de la victoire, au siège
   });
 });
 
-describe('victory.depecer : la récolte suit le DR du jet, et chaque candidat jette sa meilleure Compétence admise (ZI 13 l.314)', () => {
+describe('victory.depecer : la récolte suit le DR du jet, et chaque candidat jette sa meilleure Compétence admise (ZI 46 l.64)', () => {
   /** Dépèce `creatureId`, puis valide le jet ouvert à `roll` contre `target` : les pièces que reçoit la fenêtre du butin. */
   function recolter(creatureId: string, roll: number, target: number, h: Combatant = heros('a', { skills: [{ id: 'savoir', spec: 'betes-sauvages', characteristic: 'intelligence', advances: 10 }] as never })) {
     banc.setState({ party: [h], pendingVictory: victoire({ defeated: [{ nom: fixtureText('X'), count: 1, creatureId, enVue: true }] }) } as never);

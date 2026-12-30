@@ -1,4 +1,4 @@
-/** L'Entraînement d'équipage, et les inscrits qui tiennent les rôles que les héros laissent libres. MDG 14 l.39-43 ; MDG 15 l.293-299 */
+/** L'Entraînement d'équipage, et les inscrits qui tiennent les rôles que les héros laissent libres. MDG 72 l.34-38 ; MDG 80 l.31-37 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toBrass } from '../engine/money';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -58,7 +58,7 @@ function entrainer(...args: [Record<string, { activityId: string }>, ...number[]
 
 const offre = () => reglageDuChoixDeFenetre(get(), 'activitesEnMer', 'activite', heros().id).valeurs?.find((o) => o.valeur === ACTIVITE);
 
-describe('Entraînement d’équipage (MDG 15 l.293-299)', () => {
+describe('Entraînement d’équipage (MDG 80 l.31-37)', () => {
   beforeEach(freshState);
 
   it('la Compétence, le Commandement Difficile, la Compétence Difficile : l’équipage gagne les DR du Commandement, 2 pa par marin', () => {
@@ -127,7 +127,7 @@ describe('Entraînement d’équipage (MDG 15 l.293-299)', () => {
   });
 });
 
-describe('Les inscrits aux rôles que les héros laissent libres (MDG 14 l.15, l.39-43)', () => {
+describe('Les inscrits aux rôles que les héros laissent libres (MDG 72 l.11, l.34-38)', () => {
   const SEUIL = 'mer-inscrits-aux-roles-libres';
   const regler = (seuil: number) => reglerUneRegleDeLaPartie(partieDuBanc(banc), SEUIL, seuil);
   const roles = () => titulairesDuTest(get, 'progression').map((a) => a.roleId);

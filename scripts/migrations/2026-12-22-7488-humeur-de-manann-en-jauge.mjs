@@ -2,11 +2,11 @@
  * Migration #7488 — l'Humeur de Manann passe au catalogue des jauges.
  *
  *   fichier             avant                                    après                                             source
- *   `jauges.json`       absent                                   la jauge `humeur-de-manann` et ses facteurs       MDG 15 l.85, l.97-124
- *   `sea-events.json`   `manann {base, portEventMod, factors}`   `humeur {jauge, modDePort, source}`               MDG 15 l.89, l.129
- *   tout document       `{op: 'manann', delta | facteur}`        `{op: 'jauge', jauge, delta | facteur}`           MDG 15 l.97-124
+ *   `jauges.json`       absent                                   la jauge `humeur-de-manann` et ses facteurs       MDG 79 l.7, l.19-46
+ *   `sea-events.json`   `manann {base, portEventMod, factors}`   `humeur {jauge, modDePort, source}`               MDG 79 l.11, l.50
+ *   tout document       `{op: 'manann', delta | facteur}`        `{op: 'jauge', jauge, delta | facteur}`           MDG 79 l.19-46
  *
- * Les trois facteurs de `SACRIFICES` reçoivent leur `groupe` (MDG 15 l.85).
+ * Les trois facteurs de `SACRIFICES` reçoivent leur `groupe` (MDG 79 l.7).
  *
  * Entrées : les jeux de données `src/data/*.json`, le paquet de test `src/scenes/fixtures/paquet-de-test.json` et tous les
  * projets livrés `<x>-projet.json` sous `projets/` (`cheminsDesProjetsLivres`).
@@ -51,7 +51,7 @@ if (manann) {
     base: manann.base,
     uneFois: true,
     facteurs: manann.factors.map(({ id, label, effect, source }) => ({ id, label, effect, ...(SACRIFICES.includes(id) ? { groupe: 'sacrifice' } : {}), source })),
-    maison: 'Les sacrifices ne sont pas cumulatifs (MDG 15 l.85) ; le livre ne dit pas lequel compte : le meilleur effet obtenu, seul.',
+    maison: 'Les sacrifices ne sont pas cumulatifs (MDG 79 l.7) ; le livre ne dit pas lequel compte : le meilleur effet obtenu, seul.',
     source: { book: 'mer-des-griffes', page: 130, note: 'ch.15 « Longs voyages » — ÉVÉNEMENTS EN MER, total cumulé par navire (l.85).' },
   };
   ecritures.push([CATALOGUE, serializeDataset([jauge])]);

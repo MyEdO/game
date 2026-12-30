@@ -48,30 +48,30 @@ const conseqDeScene = mecaniqueDe(REGIMES_DE_SCENE).flow;
 const conseqDuMonde = mecaniqueDe(REGIMES_DU_MONDE).flow;
 
 /** Ce que fait un vortex à la rangée tirée du Tableau de mouvements : un cap de la grille, sur place, ou sa disparition.
- *  VDM 02 l.84-97 */
+ *  VDM 10 l.84-97 */
 export const mouvementDeVortexSchema = z.union([dir8Schema, enumNomme({ immobile: 'Ne bouge pas', disparition: 'Disparaît' })]);
 
 /** Les champs propres aux tables de voyage, chacun ouvert par le moment qui le joue (`CHAMPS_DU_MOMENT`). */
 const champsDeVoyage = {
-  /** EDOC 07 l.157-174 */
+  /** EDOC 043 l.22-39 */
   mount: sequelleDeMonteSchema.optional(),
-  /** La rangée subie si l'attelage n'est pas maîtrisé, plus vite que la marche. EDOC 07 l.284 */
+  /** La rangée subie si l'attelage n'est pas maîtrisé, plus vite que la marche. EDOC 044 l.103 */
   nonMaitrise: z.string().optional(),
-  /** La même, au pas. EDOC 07 l.284 */
+  /** La même, au pas. EDOC 044 l.103 */
   nonMaitriseAuPas: z.string().optional(),
-  /** La rangée subie à la place de celle-ci, plus vite que la marche. EDOC 07 l.276 */
+  /** La rangée subie à la place de celle-ci, plus vite que la marche. EDOC 044 l.95 */
   plusViteQueLaMarche: z.string().optional(),
   /** SWC 05 l.171-174 */
   arrete: z.literal(true).optional(),
-  /** EDOC 07 l.255, l.274 ; SWC 05 l.95, l.165, l.171-174 */
+  /** EDOC 044 l.74, l.93 ; SWC 05 l.95, l.165, l.171-174 */
   victimes: z.array(shipCrewHitSchema).min(1).optional(),
-  /** MDG 15 l.158 */
+  /** MDG 79 l.79 */
   infligeUsure: z.literal(true).optional(),
-  /** MDG 15 l.244, l.258 */
+  /** MDG 79 l.164, l.178 */
   relache: z.literal(true).optional(),
-  /** MDG 15 l.248 */
+  /** MDG 79 l.168 */
   taillePortMax: z.number().int().min(1).optional(),
-  /** MDG 15 l.244 */
+  /** MDG 79 l.164 */
   liaisonEquipage: z.string().min(1).optional(),
   /** Son livre, quand ce n'est pas celui de sa table. SWC 05 l.95, l.171-174 */
   source: sourceRefSchema.optional(),
@@ -95,7 +95,7 @@ const metaDeVoyage = {
  *  MÉCANIQUE en grammaire (`Flow`, Test et choix compris) de la famille `conseq`, jouée par `runFlow` sous le porteur
  *  que nomme le site qui tire la rangée (`jouerLaRangee`, `jouerLaConsequence`),
  *  `pourTous`, une fois l'intermède pour chacun de ses participants (`finishInterludeEvent`, LSS 41 l.41) ;
- *  `gagne`, le feu qui prend à une autre partie de la coque (`noyau/incendieDeCoque.ts`, MDG 13 l.599) ;
+ *  `gagne`, le feu qui prend à une autre partie de la coque (`noyau/incendieDeCoque.ts`, MDG 68 l.37) ;
  *  `conscience`, ce que la rangée change au travail de l'employé qui la tire (`conscienceSchema`) ;
  *  `foisLeRevenu`, ce que multiplie du revenu, selon la gravité, le pot-de-vin de qui la tire ; une gravité absente se refuse. DSLF 096 l.13-18 ;
  *  `maison`, la raison des valeurs que ses ops et sa conséquence posent là où le livre laisse la main au MJ (AGENTS.md
@@ -137,7 +137,7 @@ const sansOpDuGroupeAuxTablesRegionales = (entree: z.ZodType<unknown>) => entree
 });
 
 /** Le moment du voyage qui tire une table de voyage (`kind: 'voyage'`), et joue ses rangées.
- *  EDOC 07 l.148-174, l.253-286 ; SWC 05 l.91-95, l.169-174 ; MDG 15 l.30-37, l.131-174, l.238-261 */
+ *  EDOC 043 l.13-39, EDOC 044 l.72-105 ; SWC 05 l.91-95, l.169-174 ; MDG 78 l.30-37, MDG 79 l.52-95, l.158-181 */
 const momentDuVoyageSchema = enumNomme({
   monte: 'Incident de monte', vehicule: 'Problème de véhicule', bord: 'Événement de bord', escale: 'Événement d’escale', rapide: 'Voyage rapide en mer',
 });
@@ -189,7 +189,7 @@ const formeDeLAccueil = (entree: z.ZodType<unknown>) => entree.superRefine((vale
 /** La nature d'une table (`nature`) : `rencontre`, une table de rencontre de voyage, ouvre son lieu (`lieu`) et sa catégorie
  *  (`categorie`), et la famille de scène de ses conséquences ; une table de mer, cette famille seule ; toute autre, ni l'un ni
  *  l'autre, et la famille du monde.
- *  EDOC 08 l.182-233 ; LDB 51 l.208 ; CRB 076 l.183 ; Lustria 83 l.108, l.131 */
+ *  EDOC 054 l.3-54 ; LDB 51 l.208 ; CRB 076 l.183 ; Lustria 83 l.108, l.131 */
 const formeDeLaNature = (entree: z.ZodType<unknown>) => entree.superRefine((valeur, ctx) => {
   const table = valeur as { nature?: string; moment?: string; lieu?: unknown; categorie?: unknown; entries: readonly { consequence?: unknown }[] };
   if (table.nature === 'rencontre') return;
@@ -209,7 +209,7 @@ type TableDeVoyage = {
 };
 
 /** Chaque rangée d'une table de voyage a son id, son nom et son texte ; une table de mer dit ce que la jauge du navire
- *  ajoute à son dé. MDG 15 l.28, l.89, l.128 */
+ *  ajoute à son dé. MDG 78 l.28, MDG 79 l.11, l.50 */
 const formeDuVoyage = (entree: z.ZodType<unknown>) => entree.superRefine((valeur, ctx) => {
   const table = valeur as TableDeVoyage;
   if (!table.moment) return;
@@ -227,7 +227,7 @@ const formeDuVoyage = (entree: z.ZodType<unknown>) => entree.superRefine((valeur
 const opsDuVehicule = executeesDe();
 
 /** Le renvoi d'une rangée de problème de véhicule nomme une autre rangée de sa table, qui n'en porte pas, et ses victimes ne
- *  demandent aucun dé : la table n'ouvre que le sien. EDOC 07 l.276, l.284 */
+ *  demandent aucun dé : la table n'ouvre que le sien. EDOC 044 l.95, l.103 */
 const formeDuVehicule = (entree: z.ZodType<unknown>) => entree.superRefine((valeur, ctx) => {
   const { moment, entries } = valeur as TableDeVoyage;
   if (moment !== 'vehicule') return;
@@ -244,7 +244,7 @@ const formeDuVehicule = (entree: z.ZodType<unknown>) => entree.superRefine((vale
   });
 });
 
-/** Une rangée d'Usure n'inflige que des Blessures au navire. MDG 15 l.158 */
+/** Une rangée d'Usure n'inflige que des Blessures au navire. MDG 79 l.79 */
 const formeDeLUsure = (entree: z.ZodType<unknown>) => entree.superRefine((valeur, ctx) => {
   (valeur as TableDeVoyage).entries.forEach((r, i) => {
     if (!r.infligeUsure) return;
@@ -277,21 +277,21 @@ const doc = document(
   // L'enjeu du tirage de la table (`stake`) : son texte et la règle dont la table est l'outil. LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5
   // La table qu'elle remplace (`remplace`), quand sa Condition est vraie au lieu du groupe (`tableDuHeros`). Lustria 87 l.7 ; Lustria 86 l.5
   // La table qu'un héros peut tirer à la place (`auChoix`), quand sa Condition est vraie pour lui (`tablesOffertes`). ADE3 09 l.5
-  // La nature `rencontre`, son lieu et sa catégorie (`formeDeLaNature`). EDOC 08 l.186 ; CRB 076 l.183 ; Lustria 83 l.131
+  // La nature `rencontre`, son lieu et sa catégorie (`formeDeLaNature`). EDOC 054 l.7 ; CRB 076 l.183 ; Lustria 83 l.131
   // La nature `accueil` (`formeDeLAccueil`). GMB 33 l.27-31
-  // La sorte `voyage` et son moment (`formeDuVoyage`). EDOC 07 l.148-174, l.253-286 ; MDG 15 l.30-37, l.131-174, l.238-261
+  // La sorte `voyage` et son moment (`formeDuVoyage`). EDOC 043 l.13-39, EDOC 044 l.72-105 ; MDG 78 l.30-37, MDG 79 l.52-95, l.158-181
   {
     kind: enumNomme({ tiree: 'Tirée au dé', parValeur: 'Lue par une valeur', voyage: 'Tirée au dé par son moment du voyage' }),
     borneHauteOuverte: z.boolean().optional(), borneBasseOuverte: z.boolean().optional(), stake: catalogStakeSchema.optional(),
     remplace: remplacementDeTableSchema(refs('table', { min: 1, sousListe: 'tiree' }), conditionCondCtxSchema).optional(),
     auChoix: remplacementDeTableSchema(refs('table', { min: 1, sousListe: 'tiree' }), conditionCondCtxSchema).optional(),
     /** Le trait du lieu du héros visé qui s'ajoute au dé du `tirageCommun` ou de l'`expertTrouve`, le total borné aux rangées.
-     *  DSLF 084 l.13-22 ; LDB 23 l.118 */
+     *  DSLF 084 l.13-22 ; LDB 23 l.116 */
     modDuLieu: enumNomme({ presenceDuGuet: 'La présence du Guet', taille: 'La taille du lieu' }).optional(),
     /** La table que le groupe tire une fois l'interlude, après les Événements de ses héros, quand `quand` est vrai au lieu du groupe ;
      *  son dé, au solde des Ambitions de `modDesAmbitions.sortes` depuis le dernier interlude, dans sa `borne`. LSS 48 l.39-48 */
     tirageDuGroupe: tirageDuGroupeSchema.optional(),
-    /** Ce que la jauge du navire ajoute au dé d'une table d'événement de mer. MDG 15 l.28, l.89, l.128 */
+    /** Ce que la jauge du navire ajoute au dé d'une table d'événement de mer. MDG 78 l.28, MDG 79 l.11, l.50 */
     modDeJauge: modDeJaugeSchema.optional(),
     moment: momentDuVoyageSchema.optional(),
     nature: enumNomme({ rencontre: 'Rencontre de voyage', accueil: 'Accueil selon le Statut' }).optional(),
@@ -323,7 +323,7 @@ const doc = document(
     deDeTirage: true,
     espaceDesRangees: {},
     espace: { discriminant: ['kind', 'nature'], marqueurs: ['moment'], champDeCharge: 'kind', chargeParDiscriminant: { tiree: ['die', 'stake'], parValeur: ['stake'], voyage: ['die', 'stake', 'moment', 'modDeJauge'] }, requisesParDiscriminant: { tiree: ['die'], parValeur: [], voyage: ['die', 'stake', 'moment'] } },
-    // VDM 12 l.433.
+    // VDM 75 l.326.
     affinerEntree: (entree) => formeDeLUsure(formeDuVehicule(formeDuVoyage(champsJoues(formeDeLAccueil(formeDeLaNature(sansOpDuGroupeAuxTablesRegionales(couvertureParValeur(couverture(entree))))))))),
   },
 );

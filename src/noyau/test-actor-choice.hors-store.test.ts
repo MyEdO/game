@@ -121,7 +121,7 @@ describe('Test de scène — les participants que les joueurs retiennent', () =>
     expect(testOuvert(banc.getState())).toMatchObject({ actorId: 'h1', skillValue: 35 });
   });
 
-  it('une feuille `participants` touche chaque participant, jeteur et aidant (LDB 12 l.189, l.199)', () => {
+  it('une feuille `participants` touche chaque participant, jeteur et aidant (LDB 12 l.189, l.200)', () => {
     const party = [mk('h1', { dex: 55 }), mk('h2', { dex: 35 }), mk('h3', { dex: 20 })];
     banc.setState({ party });
     const blesse: FlowDeScene = { kind: 'effet', effet: { type: 'ops', on: 'participants', ops: [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }] } };

@@ -14,18 +14,18 @@ import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/e
  * couvrent les valeurs extrêmes dans les appels du jeu.
  */
 describe('bandes ouvertes — la valeur extrême tombe dans la bande extrême', () => {
-  it('Moral d’équipage (MDG 14 l.188, l.199) : 150 → « Mené de main de maître ! », −1000 → « Des canailles… »', () => {
+  it('Moral d’équipage (MDG 74 l.57, l.68) : 150 → « Mené de main de maître ! », −1000 → « Des canailles… »', () => {
     const moral = jaugeDuMoral(catalogueDuProcessus());
     expect(palierDeLaJauge(moral, 150)!.label).toBe('Mené de main de maître !');
     expect(palierDeLaJauge(moral, -1000)!.id).toBe('canailles');
   });
 
-  it('Progression de navire (MDG 13 l.71, l.75) : DR −12 → moitié de M, DR 10 → M+2', () => {
+  it('Progression de navire (MDG 61 l.35, l.39) : DR −12 → moitié de M, DR 10 → M+2', () => {
     expect(progressionMovement(9, -12)).toBe(4);
     expect(progressionMovement(9, 10)).toBe(11);
   });
 
-  it('Navigation (MDG 13) : Repères, Poursuite et Vitesse maximum ouvertes aux deux bouts écrits', () => {
+  it('Navigation (MDG 59-70) : Repères, Poursuite et Vitesse maximum ouvertes aux deux bouts écrits', () => {
     expect(orientationOutcome(-1000, false).outcome).toBe('derive-majeure');
     expect(orientationOutcome(1000, false).outcome).toBe('exact');
     expect(pursuitDistanceGain(0, -1000, 2)).toBe(pursuitDistanceGain(0, -4, 2));
@@ -33,14 +33,14 @@ describe('bandes ouvertes — la valeur extrême tombe dans la bande extrême', 
     expect(overspeedRow(0, 1000)?.difficulty).toBe(overspeedRow(0, 9)?.difficulty);
   });
 
-  it('Événements de bord et Voyage rapide (MDG 15) : « –65 ou moins », « 150 ou plus », « 0 ou moins », « 10 ou plus »', () => {
+  it('Événements de bord et Voyage rapide (MDG 78-81) : « –65 ou moins », « 150 ou plus », « 0 ou moins », « 10 ou plus »', () => {
     expect(rangeeAuTotal('bord', -1000, catalogueDuProcessus())).toBe('triton');
     expect(rangeeAuTotal('bord', 1000, catalogueDuProcessus())).toBe('manne-de-manann');
     expect(rangeeAuTotal('rapide', -1000, catalogueDuProcessus())).toBe('desastreux');
     expect(rangeeAuTotal('rapide', 1000, catalogueDuProcessus())).toBe('parfait');
   });
 
-  it('Table d’effets (VDM 12 l.433) : dé déclaré et borne haute ouverte', () => {
+  it('Table d’effets (VDM 75 l.326) : dé déclaré et borne haute ouverte', () => {
     const id = 'catastrophes-de-test';
     const cat = catalogueDeTest({ 'tables.json': [{
       id, type: 'tables', kind: 'tiree', label: 'Catastrophes de test', die: { n: 2, sides: 10 }, borneHauteOuverte: true,
