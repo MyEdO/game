@@ -1,12 +1,12 @@
 
 import { type Duration, jusquALaFinDuTourDe, jusquAuDebutDuProchainTourDe } from '../duration';
-import { chargeDuTrait, durationFromCtx, durationFromOp, formuleDuCtx, poserUnPorteur, quantiteDuCtx, sansDuree } from './contexte';
+import { chargeDuTrait, dureeDeclaree, durationFromCtx, durationFromOp, formuleDuCtx, poserUnPorteur, quantiteDuCtx, sansDuree } from './contexte';
 import { type Applique, nomDeSource, sourceDuLot } from '../faits';
 import type { ActiveEffect } from '../types';
 import { caracHorsDuPool, effectPool, effectiveChar, modEntreBornes } from '../characteristics';
 import { EFFET_DU_RABAIS_D_INTERMEDE, applyActiveEffect } from '../effetsActifs';
 import { slBonus } from '../formule';
-import { POINTS_ACCORDES, ecrireLaReserve, varierLaReserve } from '../talentEffects';
+import { POINTS_ACCORDES, ecrireLaReserve, varierCeQueDitLaDonnee } from '../talentEffects';
 import { ciblesTombees, cleDeDe, desDeclaresDe, sousVueDesDes, viseLeGroupe } from '../faitsDOp';
 import { estOpAChoix, resoudreLeChoixDOp } from '../opAChoix';
 import { choixDuTrait, tablesDuTirage, traitsOctroyes } from '../traitOctroye';
@@ -50,17 +50,16 @@ export const OPS_DE_LA_FICHE = {
     const n = o.amount + slBonus(ctx, o.parDR);
     if ((o.jusquAuDebutDuProchainTour || o.finDeRencontre) && ctx.round === undefined) return;
     const accorde = n > 0 && (o.temporary || o.jusquAuDebutDuProchainTour || o.finDeRencontre) ? POINTS_ACCORDES[o.resource] : undefined;
-    const fait = accorde ? ecrireLaReserve(target, o.resource, n, cat) : varierLaReserve(target, o.resource, n, cat);
+    if (!accorde) return varierCeQueDitLaDonnee(target, o.resource, n, cat).forEach((fait) => emettre(target, fait));
+    const fait = ecrireLaReserve(target, o.resource, n, cat);
     if (!fait) return;
-    const duree: Duration | undefined = !accorde ? undefined : o.temporary ? durationFromCtx(ctx)
+    const duree: Duration = o.temporary ? durationFromCtx(ctx)
       : o.jusquAuDebutDuProchainTour ? jusquAuDebutDuProchainTourDe(target.id) : { scale: 'permanent' };
-    if (accorde && duree) {
-      target.activeEffects = target.activeEffects ?? [];
-      target.activeEffects.push({
-        label: nomDeSource(ctx), bonus: 0, duration: duree, [accorde]: n,
-        ...(o.finDeRencontre ? { finDeRencontre: true } : {}),
-      });
-    }
+    target.activeEffects = target.activeEffects ?? [];
+    target.activeEffects.push({
+      label: nomDeSource(ctx), bonus: 0, duration: duree, [accorde]: n,
+      ...(o.finDeRencontre ? { finDeRencontre: true } : {}),
+    });
     emettre(target, { ...fait, ...dureeDuFait(o.finDeRencontre ? undefined : duree) });
   },
   identiteDEmprunt: (o, { target, ctx, appliquer }) => {
@@ -83,7 +82,7 @@ export const OPS_DE_LA_FICHE = {
   grantTrait: (o, { target, ctx, cat, ref, sujets, source, appliquer, lecteurDe }, rang) => {
     if (!viseLeGroupe(o, target, cat)) return; // « les Mort-vivant/Démoniaque gagnent Instable » (Bannissement)
     if (estOpAChoix(o) && ctx.onChoixDOp?.(target, o, choixDuTrait(o.trait.id, target, cat), ctx)) return;
-    const duree = o.pourLaProchaineAventure ? { scale: 'adventure' as const } : durationFromOp(o, ctx, sujets);
+    const duree = o.pourLaProchaineAventure ? { scale: 'adventure' as const } : dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
     for (const inst of traitsOctroyes(o, { lanceur: ref, porteur: target, cibles: ciblesTombees(tablesDuTirage(o), lecteurDe(rang, desDeclaresDe(o, target, ctx)), cat), issue: ctx.issue, drDIncantation: ctx.drDIncantation, jetDeLAuteur: ctx.jetDeLAuteur, drDOption: ctx.drDOption, src: source }, cat)) {
       const accorde = grantTrait(target, inst, ctx.idNeuf, cat);
       target.activeEffects = target.activeEffects ?? [];

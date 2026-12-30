@@ -20,7 +20,7 @@ import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { engage } from '../noyau/creation/engagement.testkit';
 import { garanti } from '../lib/garanti';
 import { jeuBranche } from '../noyau/branchement';
-import { runFlow, relireLesConditionsDEtat } from '../noyau/effets/effets';
+import { relireLesConditionsDEtat } from '../noyau/effets/effets';
 import { draineCascade } from '../noyau/cascade.testkit';
 import { runDailyUpkeep } from '../noyau/upkeep';
 import { redigerLEntree } from './journal';
@@ -77,19 +77,12 @@ import {
   tenirAuSiege,
   tenue,
   tourDeTenue,
+  tuer,
 } from '../bandesEnLigne.testkit';
 
 poserLeBanc();
 
 const valider = (o: PartieAuGroupe) => o.partie.envoyer({ type: 'fenetreValider', args: ['finDeChapitre'] } as never);
-/** Tue les héros `ids`, où qu'ils se tiennent, leur Destin dépensé d'abord, par le Flow que chacun porte. */
-const tuer = (o: PartieAuGroupe, ...ids: string[]) => {
-  const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
-  for (const heroId of ids) runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'gainResource', resource: 'fate', amount: -10 }, { op: 'kill' }] } as Effect }, 'Mort', { heroId });
-  draineLeTour(o);
-  relireLesConditionsDEtat(get, set);
-};
-
 describe('les fins, une par bande (MyEdO/game#5325)', () => {
   const MIENNE = { factionDuGroupe: true } as const;
   const deux = 2 * REGLAGE.duree / MINUTES_PER_DAY;
@@ -580,6 +573,7 @@ describe('la partie d’une bande chez son joueur', () => {
     const { chez } = chezElle(o, bande);
     chez.partie.etat();
     aLaBande({ op: 'px', amount: 25 } as GameOp);
+    aLaBande({ op: 'jaugeDeCampagne', jauge: { id: 'allegeance' }, score: 4 } as GameOp);
     poser('secret-d-Anna');
     effet(objectif('but-d-Anna'));
     effet({ type: 'delayedEffect', afterMinutes: 60, flow: lever('minuterie-d-Anna') } as unknown as Effect);
@@ -590,7 +584,7 @@ describe('la partie d’une bande chez son joueur', () => {
     const s = o.partie.etat();
     expect([corps(o, bande).map((h) => [h.id, h.xp ?? 0]), corps(o, groupe), s.flags]).toEqual([siens.map((h) => [h.id, h.xp! + 25]), avant, { 'secret-de-Marc': true }]);
     const rentree = compagnieParId(s, bande)!;
-    expect([rentree.participant, rentree.sortie, rentree.memoire, drapeaux(o, bande)]).toEqual([1, undefined, { explored: {}, personnesVues: { [A]: { vu: 'Un passant' } }, meneurChoisi: 'garde', journal: chez.partie.etat().journal, reperesDuJournal: chez.partie.etat().reperesDuJournal, clues: {}, dialogueHistory: [], abattus: [], combatsRapportes: [], ambitionsSoldees: [] }, { 'secret-d-Anna': true }]);
+    expect([rentree.participant, rentree.sortie, rentree.memoire, drapeaux(o, bande)]).toEqual([1, undefined, { explored: {}, personnesVues: { [A]: { vu: 'Un passant' } }, meneurChoisi: 'garde', journal: chez.partie.etat().journal, reperesDuJournal: chez.partie.etat().reperesDuJournal, clues: {}, dialogueHistory: [], abattus: [], combatsRapportes: [], ambitionsSoldees: [], jauges: { allegeance: { score: 4 } } }, { 'secret-d-Anna': true }]);
     expect([s.objectives.map((x) => [x.id, x.porteur]), s.scheduledEffects.map((e) => e.participant), s.tourDeCampagne!.ordres[bande], siegesEnAttente(s)])
       .toEqual([[['but-d-Anna', { compagnie: bande }]], [1], TENIR, []]);
     tenirAuSiege(o, 0);

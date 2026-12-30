@@ -20,7 +20,7 @@ describe('effets actifs d’une bête possédée hors rencontre (#6159)', () => 
     const catalogue = catalogueDeLaBete();
     const banc = ouvrirLeBanc({ catalogue });
     const { getState: get, setState: set } = banc;
-    const w = combattantDeTest({ id: 'w', label: 'W', kind: 'heros' });
+    const w = combattantDeTest({ id: 'w', label: 'W', camp: 'groupe' });
     const p = beteDeTest(w.id);
     set({ party: [w] });
     get().lancerLaScene(testScene());

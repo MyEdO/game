@@ -49,7 +49,7 @@ import type { NomDeDonnee } from '../i18n/playerText';
 const DECOR_DE_L_OBJET_AU_SOL = 'bourse';
 
 /** Le nom d'un porteur. */
-export const nomDuPorteur = (c: Carrier, cat: Catalogue = catalogueDuProcessus()): NomDeDonnee => (c.kind === 'heros' ? nomDe(c.hero) : dataLabel(possessionLabel(c.possession, cat)));
+export const nomDuPorteur = (c: Carrier, cat: Catalogue = catalogueDuProcessus()): NomDeDonnee => (c.nature === 'heros' ? nomDe(c.hero) : dataLabel(possessionLabel(c.possession, cat)));
 
 /** Pourquoi l'objet `uid` ne se pose pas au sol hors combat, `null` s'il se pose : en combat, l'inventaire de la fiche
  *  est fermé (`refusDInventaire`) ; personne ne le porte ; aucune scène ; son porteur n'est pas en scène : ni un héros engagé au
@@ -65,11 +65,11 @@ export function refusDePoser(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'd
   const objet = objetsDuPorteur(porteur).find((i) => i.uid === uid)!;
   const cat = catalogueDu(s);
   if (!s.scene) return { motif: 'poserSansScene', objet: dataLabel(itemLabel(objet, cat)) };
-  const engage = s.party.some((h) => h.id === (porteur.kind === 'heros' ? porteur.hero.id : porteur.possession.ownerId));
+  const engage = s.party.some((h) => h.id === (porteur.nature === 'heros' ? porteur.hero.id : porteur.possession.ownerId));
   if (porteurLocalise(s, porteur).location?.kind !== 'avec' || !engage) return { motif: 'poserHorsDuGroupe', porteur: nomDuPorteur(porteur, cat), objet: dataLabel(itemLabel(objet, cat)) };
   if (objet.conjured) return { motif: 'poserConjure', objet: dataLabel(itemLabel(objet, cat)) };
-  if (porteur.kind === 'heros' && estIncessible(porteur.hero, objet, cat)) return { motif: 'objetIncessible', objet: dataLabel(itemLabel(objet, cat)) };
-  return (porteur.kind === 'heros' ? refusDePrendreALHomme(s, porteur.hero, lotDeLObjet(porteur.hero.items ?? [], uid)) : null) ?? refusDOter(objet, cat);
+  if (porteur.nature === 'heros' && estIncessible(porteur.hero, objet, cat)) return { motif: 'objetIncessible', objet: dataLabel(itemLabel(objet, cat)) };
+  return (porteur.nature === 'heros' ? refusDePrendreALHomme(s, porteur.hero, lotDeLObjet(porteur.hero.items ?? [], uid)) : null) ?? refusDOter(objet, cat);
 }
 
 /** Pourquoi l'objet `uid` ne se pose pas au sol en combat, la barre ouverte à l'actif `actif`, `null` s'il se pose : il
@@ -122,8 +122,8 @@ export function poserLObjet(get: Get, set: Set, uid: string, unites?: number): v
   const actif = barre.forme === 'ouverte' ? barre.active : undefined;
   const refus = s.battle ? refusDePoserEnCombat(s, actif!, uid) : refusDePoser(s, uid);
   if (refus) return void refuserGeste(get, set, refus);
-  const porteur: Carrier = actif ? { kind: 'heros', hero: actif } : resolveCarrier(s, porteurDeLObjet(s, uid)!)!;
-  const porteurId = porteur.kind === 'heros' ? porteur.hero.id : porteur.possession.uid;
+  const porteur: Carrier = actif ? { nature: 'heros', hero: actif } : resolveCarrier(s, porteurDeLObjet(s, uid)!)!;
+  const porteurId = porteur.nature === 'heros' ? porteur.hero.id : porteur.possession.uid;
   gacherLaVisee(s.battle, actif, 'autre', s.catalogue);
   const part = actif ? uid : mettreAPart(get, set, porteurId, uid, unites);
   const faits = deposerDuPorteur(get, set, porteurId, objetsDuPorteur(actif ? porteur : resolveCarrier(get(), porteurId)!), part, actif?.pos ?? s.partyPos, { entite: entiteDAction('depot')! });

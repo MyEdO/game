@@ -63,7 +63,7 @@ function sourcesACadence({ campaignNarratif, catalogue }: Pick<ReturnType<Get>, 
   return parCle;
 }
 
-/** La coque du trajet, et celle du navire de campagne qui porte des États ou tient une réserve (`VehicleData.reserve`), hors de la
+/** La coque du trajet, celle qu'elle a mise à l'eau (`TravelPlan.aLEau`), et celle du navire de campagne qui porte des États ou tient une réserve (`VehicleData.reserve`), hors de la
  *  bataille où l'une se bat. */
 export function coquesHorsBataille(s: Jeu & Partial<CatalogueDeLaPartie>): Combatant[] {
   const { vessel } = s;
@@ -71,7 +71,7 @@ export function coquesHorsBataille(s: Jeu & Partial<CatalogueDeLaPartie>): Comba
   const trajet = s.travelPlan?.vehicle;
   const suivi = !!vessel && !enBataille && (!!vessel.conditions?.length || !!entreeDe('vehicles', vessel.vehicleId, catalogueDu(s))?.reserve);
   const campagne = suivi ? navireVise(s)?.coque : undefined;
-  return [...new Set([trajet && !(enBataille && estLeNavireDeCampagne(trajet, vessel)) ? trajet : undefined, campagne])].flatMap((c) => c ?? []);
+  return [...new Set([trajet && !(enBataille && estLeNavireDeCampagne(trajet, vessel)) ? trajet : undefined, s.travelPlan?.aLEau, campagne])].flatMap((c) => c ?? []);
 }
 
 /** Le porteur `id` d'une échéance : `porteurParId`, sinon la coque hors bataille, que `coque` nomme. */

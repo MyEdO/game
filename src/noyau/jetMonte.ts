@@ -1,4 +1,7 @@
 /** La LIGNE d'un jet : ce qu'il demande, sa base et ses modificateurs montés, le Test qu'il rend. */
+import { contexteDuSujet } from '../engine/skills';
+import type { ContexteDuJet } from '../engine/tests';
+import type { PlayerText } from '../i18n/playerText';
 import type { Difficulty, ContexteDeTest, LigneDeDR } from '../engine/types';
 import type { PairedSense } from '../engine/ops/contexte';
 import type { CascadeStep, BatchParticipant, CascadeAggregate } from './pendings/cascade';
@@ -26,9 +29,9 @@ export interface RollRequest {
     | { participants: BatchParticipant[] };
   /** Le NOM DE L'ACTION SEUL (« Forcer le rythme », « Prière », « Désertion »…) — CHAMP STRUCTURÉ
    *  DISTINCT de `test` (#352 : un libellé texte-libre dans `test` se confondrait avec la
-   *  compétence). Rendu UNIQUEMENT en position de TITRE (`rollTitle`) — jamais recomposé avec
+   *  compétence). Rendu UNIQUEMENT en position de TITRE — jamais recomposé avec
    *  le nom de l'acteur/la compétence/la difficulté au call-site. */
-  actionLabel: string;
+  actionLabel: PlayerText;
   /** Le TEST déclaré — SEULE source des ids compétence/carac (réf structurée, passe telle quelle à
    *  `testValue`). AUCUN champ de texte ici : le libellé de compétence affiché est TOUJOURS DÉRIVÉ de
    *  `skill`/`spec`/`characteristic` par `testSkillLabel` (`data`) — insurchargeable,
@@ -45,11 +48,10 @@ export interface RollRequest {
 }
 export type StakeRef = NonNullable<CascadeStep['stake']>;
 
-
 /** Ligne de jet ÉTALÉE en champs d'étape — la forme que rend `rollStep`, et la seule par laquelle une
  *  ligne déjà montée entre dans un mint (`MonoSpec.montee`). Type STRUCTUREL : il dit la FORME, pas la
  *  provenance — ce qu'elle vaut est tenu par le cliquet, cf. le JSDoc de `MonoSpec`. */
-export type LigneMontee = { base: number; mods?: ModLine[]; modsDR?: LigneDeDR[]; refus?: RefusNonTentable; result?: EchecSansJet; contexte?: ContexteDeTest; psych?: string } & Partial<Pick<RollLineParts, 'difficulty' | 'difficultyCombined' | 'difficultyParts'>> & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
+export type LigneMontee = { base: number; mods?: ModLine[]; modsDR?: LigneDeDR[]; refus?: RefusNonTentable; result?: EchecSansJet} & ContexteDuJet & Partial<Pick<RollLineParts, 'difficulty' | 'difficultyCombined' | 'difficultyParts'>> & Omit<CibleMesuree, 'forcee' | 'drDAvantage'>;
 /** La Difficulté d'une ligne montée en mode plafonné, telle que ses circonstances la composent. LDB 14 l.89-94 */
 const difficulteComposee = ({ difficulty, difficultyCombined, difficultyParts }: Pick<RollLineParts, 'difficulty' | 'difficultyCombined' | 'difficultyParts'>) =>
   ({ difficulty, ...(difficultyCombined != null ? { difficultyCombined } : {}), ...(difficultyParts ? { difficultyParts } : {}) });
@@ -66,8 +68,7 @@ export function rollStep(spec: RollLineSpec, cat: Catalogue = catalogueDuProcess
     ...cibleMesuree(line),
     ...(spec.plafond ? difficulteComposee(line) : {}),
     ...(spec.refus != null ? ligneSansJet(spec.refus) : {}),
-    ...(spec.test?.contexte ? { contexte: spec.test.contexte } : {}),
-    ...(spec.test?.psych ? { psych: spec.test.psych } : {}),
+    ...(spec.test ? contexteDuSujet(spec.test, cat) : {}),
   };
 }
 

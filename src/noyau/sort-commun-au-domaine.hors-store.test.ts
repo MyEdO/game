@@ -65,8 +65,8 @@ function duel(...domaines: string[]) {
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const { combatants } = banc.getState().battle!;
-  const mage = combatants.find((c) => c.kind === 'heros')!;
-  const [cible, ...autres] = combatants.filter((c) => c.kind === 'ennemi');
+  const mage = combatants.find((c) => c.camp === 'groupe')!;
+  const [cible, ...autres] = combatants.filter((c) => c.camp === 'ennemis');
   autres.forEach((e) => { e.dead = true; });
   mage.talents = domaines.map((spec) => ({ talentId: 'magie-des-arcanes', spec, times: 1 }));
   mage.pos = { x: 10, y: 10 };

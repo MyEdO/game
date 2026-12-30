@@ -11,6 +11,7 @@ import { type Catalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { isUnarmed } from './items/arme';
 import { estMagique, isUnbreakable, qualiteRefusee, qualiteSuperflue } from './qualities/dispatch';
 import { MINUTES_PER_DAY } from './clock';
+import { TIME_COST } from './timeCost';
 import type { DesAuDR, Formula } from './ops/formules';
 import { catalogueDu } from './catalogueDu';
 import { findFallTable } from '../data/schemas/catalogue/shipCriticals';
@@ -149,8 +150,9 @@ export const JAMBES = ['jambeG', 'jambeD'] as const satisfies readonly HitLocati
 
 /** Les temps d'une op `delayed`, le délai puis la durée de ce qu'elle pose, chacun en minutes par unité. */
 export const TEMPS_DU_DIFFERE = [
-  { champ: 'afterMinutes', minutes: 1 }, { champ: 'afterHours', minutes: 60 }, { champ: 'afterDays', minutes: MINUTES_PER_DAY },
-  { champ: 'forMinutes', minutes: 1 }, { champ: 'forHours', minutes: 60 }, { champ: 'forDays', minutes: MINUTES_PER_DAY },
+  { champ: 'afterRounds', minutes: TIME_COST.combatRound, unite: 'Rounds' },
+  { champ: 'afterMinutes', minutes: 1, unite: 'minutes' }, { champ: 'afterHours', minutes: 60, unite: 'heures' }, { champ: 'afterDays', minutes: MINUTES_PER_DAY, unite: 'jours' },
+  { champ: 'forMinutes', minutes: 1, unite: 'minutes' }, { champ: 'forHours', minutes: 60, unite: 'heures' }, { champ: 'forDays', minutes: MINUTES_PER_DAY, unite: 'jours' },
 ] as const;
 
 /** Le temps `champ` d'une op `delayed` est-il son délai (sinon la durée de ce qu'elle pose) ? */
@@ -174,11 +176,12 @@ export interface DeDeclare<C extends string = string> {
  * tombant), MDG 70 l.33-37. Partagée par la DÉCLARATION (qui annonce le dé) et par le `case 'fall'`
  * (qui le consomme) : une seconde lecture ferait diverger ce qui est annoncé de ce qui est lu.
  *
- * Rend la `Formula` de hauteur ET la référence de la table. Table inconnue, coque absente, Taille non
+ * Rend la `Formula` de hauteur ET la référence de la table, 0 du haut d'un appui, que mesure `onPerteDAppui`. Table inconnue, coque absente, Taille non
  * couverte, station sans colonne : anomalie NOMMÉE (une chute sans hauteur n'est pas une chute).
  */
 export function hauteurDeChute(o: Extract<GameOp, { op: 'fall' }>, target: Combatant, ctx: OpsCtx): { hauteur: Formula; table?: { id: string } } {
   if ('metres' in o.hauteur) return { hauteur: o.hauteur.metres };
+  if ('appui' in o.hauteur) return { hauteur: 0 };
   const cat = catalogueDu(ctx);
   const table = findFallTable(o.hauteur.table.id, cat);
   if (!table) throw new Error(`op « fall » : table de hauteur inconnue « ${o.hauteur.table.id} » (tablesDeChute, tables-de-coque.json).`);
@@ -595,6 +598,7 @@ function habillageDuChamp(op: GameOp['op'], champ: string): HabillageDeDe {
     case 'provisions.jours': return { libelle: t('op.provisions.deVivres'), unite: 'jours' };
     case 'provisions.eauTonneaux': return { libelle: t('op.provisions.deEau'), unite: 'tonneaux' };
     case 'equipage.delta': return { libelle: t('op.equipage.de'), unite: 'marins' }; // MDG 79 l.164
+    case 'embuscadeDeRoute.bande': return { libelle: t('op.embuscadeDeRoute.deLaBande') }; // DSLF 113 l.27
     case 'summon.count': return { libelle: t('op.invocation.deNombre'), posee: true };
     case 'zone.durationRounds': return { libelle: t('op.zone.deDuree'), unite: 'Rounds', posee: true }; // #4202
     case 'augmentWeapon.durationRounds': return { libelle: t('op.armeAugmentee.deDuree'), unite: 'Rounds', posee: true }; // ZI 47 l.43
@@ -605,7 +609,7 @@ function habillageDuChamp(op: GameOp['op'], champ: string): HabillageDeDe {
   // MSRC 10 l.113 ; LDB 71 l.24
   const temps = op === 'delayed' ? TEMPS_DU_DIFFERE.find((x) => x.champ === champ) : undefined;
   if (temps) {
-    return { libelle: t(estUnDelai(temps.champ) ? 'op.differe.deDelai' : 'op.differe.deDuree'), unite: temps.minutes === 1 ? 'minutes' : temps.minutes === 60 ? 'heures' : 'jours' };
+    return { libelle: t(estUnDelai(temps.champ) ? 'op.differe.deDelai' : 'op.differe.deDuree'), unite: temps.unite };
   }
   const unite = UNITES_DE_TEMPS[champ];
   return unite ? { libelle: t('op.differe.deDuree'), unite } : { libelle: t('op.quantite.de') };

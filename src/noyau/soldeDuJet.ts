@@ -9,9 +9,8 @@ import { evalCondition } from '../engine/flowCore';
 import { castInfo, castInfoIsPrayer } from '../engine/magic';
 import { effectivelyHostile } from '../engine/relations';
 import { soldeDuTest, sourceDuPassif } from '../engine/reverseToken';
-import type { TestDesigne } from '../engine/skills';
+import { contexteDuTesteur, possesses, type TestDesigne } from '../engine/skills';
 import { prochainTestDOffice } from '../engine/issueDeSeance';
-import { possesses } from '../engine/skills';
 import type { JugeDesConditions } from '../engine/talentsPossedes';
 import { probabiliteDeReussite, seuilModule, type ModulationDuJet } from '../engine/probabilitesDeTest';
 import { type CadreDuTest, type Cible, type JetDeTest, type LectureDuPorteur } from '../engine/tests';
@@ -28,6 +27,7 @@ import { voileDuLieu } from './meteoDuLieu';
 import { drDuChefDeGuerreEnVue } from './monde/commandTeam';
 import { milieuxDuTest } from './milieuxDeLaCarte';
 import { porteurParId } from './monde/combatants';
+import { vuesDesAlliesAuContact } from './triggeredEffects';
 import { cibleDegagee, makeLosMemo, pointDeVueDe } from './monde/lineOfSight';
 import { requeteDuTesteur } from './voyageursDuTrajet';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
@@ -51,11 +51,13 @@ function eauxDuPorteur(s: EtatDuLieu, porteur: Combatant, cat: Catalogue): { voi
 }
 
 /** Les Conditions `when` de la ligne « Tests » d'un Talent, jugées sur la partie `s`, le cadre `cadre` du Test, les eaux
- *  (`eauxDuPorteur`) et le lieu (`faitsDuLieu`) de son porteur. LDB 10 l.19, l.304 */
+ *  (`eauxDuPorteur`), le lieu (`faitsDuLieu`) et les alliés au contact de son porteur, et l'interlocuteur du Test (`contexteDuTesteur`). LDB 10 l.19, l.304 */
 export function conditionsTenues(s: EtatDuLieu, cadre?: CadreDuTest): JugeDesConditions {
   const cat = catalogueDu(s);
   const lieu = faitsDuLieu(() => s);
-  return (cond, porteur) => evalCondition(cond, {
+  return (cond, porteur, q) => evalCondition(cond, {
+    ...contexteDuTesteur(porteur, q, cat),
+    get alliesAuContact() { return vuesDesAlliesAuContact(s.scene, s.battle?.combatants ?? [], porteur, cat); },
     eaux: () => eauxDuPorteur(s, porteur, cat),
     flags: s.flags, gameTime: s.gameTime, roundDeCombat: !!s.battle, activiteDuTest: cadre?.activite, actionDuTest: cadre?.action,
     faitsDuLieu: () => lieu.duCorps(porteur),

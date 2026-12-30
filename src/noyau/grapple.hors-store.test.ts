@@ -48,8 +48,8 @@ describe('Empoignade — store + funnel (LDB 14 l.157/159/167)', () => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     return { H, enemies };
   }
 
@@ -125,7 +125,7 @@ describe('le tour d’un Empoigné, en étapes de la cascade', () => {
 
   function combattant(p: Partial<Combatant> & { id: string }): Combatant {
     return blessuresSurLeProfil({
-      label: p.id, kind: 'heros', characteristics: CARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4,
+      label: p.id, camp: 'groupe', characteristics: CARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4,
       weapons: [], armour: NU, skills: [], talents: [], fortune: 0, resilience: 0, ...p,
     }) as Combatant;
   }
@@ -133,7 +133,7 @@ describe('le tour d’un Empoigné, en étapes de la cascade', () => {
   /** Le héros `h` Empoigné avec l'ennemi `e`, à son tour, son Action libre. */
   function lutte(h: Partial<Combatant> = {}, e: Partial<Combatant> = {}): void {
     const H = combattant({ id: 'h', pos: { x: 2, y: 2 }, ...h });
-    const E = combattant({ id: 'e', kind: 'ennemi', pos: { x: 3, y: 2 }, ...e });
+    const E = combattant({ id: 'e', camp: 'ennemis', pos: { x: 3, y: 2 }, ...e });
     setGrapple(H, E);
     const order = ['h', 'e'];
     banc.setState({

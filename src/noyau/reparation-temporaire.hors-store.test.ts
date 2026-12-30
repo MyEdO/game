@@ -18,7 +18,7 @@ import { ouvrirLeTestDEquipage } from './navireOps';
 import { manoeuvrerParLeBarreur } from './shipManeuver';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { buildRiverDayCascade } from './riverVoyageFlow';
+import { buildRiverDayCascade, reparationDeCommande } from './riverVoyageFlow';
 import { applierDe, poserLeDeDEtape, startCascade } from './cascade';
 import { garanti } from '../lib/garanti';
 import { appliquerEnChaine, draineCascade, membresHorsDifficulte, avanceEtapeCascade } from './cascade.testkit';
@@ -222,13 +222,13 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 69 l.15, 
 
 describe('combat naval — la Manœuvre du navire réparé est suivie du Test d’Endurance (MDG 69 l.15)', () => {
   const helm = (): Combatant =>
-    combattantDeTest({ id: 'helm', label: 'Timonier', kind: 'heros',
+    combattantDeTest({ id: 'helm', label: 'Timonier', camp: 'groupe',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
       wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], fortune: 2, resilience: 1,
       skills: [{ id: 'voile', spec: 'chaland', characteristic: 'agilite', advances: 40 }], talents: [], weapons: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 } });
   const ship = (): Combatant =>
-    combattantDeTest({ id: 'ship', label: 'Barge', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['helm'], pos: { x: 5, y: 5 }, conditions: [], weapons: [], wounds: blessuresDeBase(40, 30) });
+    combattantDeTest({ id: 'ship', label: 'Barge', camp: 'neutre', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['helm'], pos: { x: 5, y: 5 }, conditions: [], weapons: [], wounds: blessuresDeBase(40, 30) });
   const coqueDuCombat = () => get().battle!.combatants.find((c) => c.id === 'ship')!;
 
 
@@ -253,7 +253,7 @@ describe('combat naval — la Manœuvre du navire réparé est suivie du Test d�
   /** La Manœuvre d'un navire de l'IA : son barreur n'est tenu par aucun siège. */
   function manoeuvrerParLeBarreurDeLIA(): void {
     const { battle } = get();
-    set({ party: [], battle: { ...battle!, combatants: battle!.combatants.map((c) => (c.id === 'helm' ? { ...c, kind: 'pnj' } : c)) } } as never);
+    set({ party: [], battle: { ...battle!, combatants: battle!.combatants.map((c) => (c.id === 'helm' ? { ...c, camp: 'neutre' } : c)) } } as never);
     manoeuvrerParLeBarreur(get, set, 'ship', 0);
   }
   const testsJoues = () => (get().pendingCascade?.participants ?? [])
@@ -562,7 +562,7 @@ describe('fleuve — le Test de réparation temporaire du gréement (MSRC 30 l.1
     poserSurLaCoqueDuTrajet(banc, 'derive');
   });
 
-  const reparation = () => buildRiverDayCascade(get, set, routeDuReik).steps.find((s) => s.kind === 'fleuveReparationDeCommande')!;
+  const reparation = () => garanti(reparationDeCommande(get), 'fleuveReparationDeCommande', 'réparation');
   const cible = (d: Difficulty) => testValue(get().party[0], { skill: { id: 'metier', spec: 'charpentier' } }) + modificateurDeDifficulte(d, '4e');
 
   it('le meilleur des deux Métiers répare, Charpentier compris (MSRC 30 l.11)', () => {

@@ -41,10 +41,8 @@ beforeEach(() => {
 describe('acheterLeSort', () => {
   it('mémorise contre PX (Magie mineure) ; refuse sans PX suffisants', () => {
     const w = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'W', seed: 707, careerTalent: { id: 'magie-mineure' } }, banc.getState().catalogue);
-    // Prémisse CONTRÔLÉE (indépendante du BFM réel du pré-tiré, #421 — les pré-tirés suivent
-    // les règles de création, leur quota de sorts mineurs varie avec leur seed) : BFM 2,
-    // et 2 sorts mineurs déjà connus (Fléchette, Choc) = ses BFM inclus au Talent. Le suivant est
-    // PAYANT : « Jusqu'à BFM ×1 » (bande inclusive) = 50 PX (LDB 10 l.715).
+    // LDB 10 l.711-715
+    w.talents = w.talents.map((x) => (x.talentId === 'magie-mineure' ? { ...x, sortsOfferts: 2 } : x));
     w.spells = ['flechette', 'choc'];
     w.characteristics['force-mentale'] = 25;
     w.xp = 60;

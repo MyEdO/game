@@ -9,7 +9,7 @@ import type { Combatant, Weapon } from '../types';
 import { penaliteDeMainSecondaire } from '../combat';
 
 const mk = (talents: { name: string; times: number }[]): Combatant =>
-  ({ id: 'c', name: 'X', kind: 'heros', talents: talents.map((t) => ({ talentId: slugId(t.name), times: t.times })), skills: [] } as unknown as Combatant);
+  ({ id: 'c', name: 'X', camp: 'groupe', talents: talents.map((t) => ({ talentId: slugId(t.name), times: t.times })), skills: [] } as unknown as Combatant);
 
 const source = { book: 'livre-de-base', page: 145 } as const;
 const talent = { type: 'talents', max: 2, test: null, source } as const;

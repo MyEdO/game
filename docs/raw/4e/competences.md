@@ -341,6 +341,9 @@ MDG 94 l.30, MDG 95 l.23)
 Signes secrets (Soleil flamboyant) (AA 15 l.45) ; Signes secrets (Chevaliers Panthères) (AA 16 l.49)
 **Campagne :** Signes secrets (Main Pourpre) (MSR 17 l.118), profil de l'Adepte de la Main Pourpre ;
 Signes secrets (Espions) (EER 098 l.63), profil des agents du Spionwerber
+**Guildes au choix :** le Guide d'Altdorf, celui de Middenheim et les aventures nomment les leurs : Alchimistes ordinaires (ACE 55 l.105),
+Cartographes impériaux (ACE 59 l.7), Apothicaires (MCLB 24 l.37), Ingénieurs nains (MCLB 30 l.19), Législateurs (MCLB 09 l.106),
+Restaurateurs (MCLB 17 l.27), Bateliers (AU2 59 l.7), et celles de Bögenhafen (EDO 75 l.101-445)
 
 ### Voile (Ag) — Avancée, Groupée
 **LDB :** Caravelle, Chaland, Cogue, Drakkar, Frégate

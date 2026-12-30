@@ -57,7 +57,7 @@ export function bord(etat: Jeu & { readonly catalogue?: Catalogue }, semaine: bo
       b.reserve.bas ? t('ecran.reserve.auBas', { score: b.reserve.surete.min - 1, palier: b.reserve.bas }) : null,
       b.reserve.score < b.reserve.surete.min || b.reserve.score > b.reserve.surete.max ? 'alerte' : 'neutre')]),
     ...(b.plongee === null ? [] : [
-      puce('profondeur', t('ecran.bord.profondeur'), b.plongee.altitude < 0 ? t('plongee.profondeur', { pieds: -b.plongee.altitude }) : t('plongee.enSurface')),
+      puce('profondeur', b.plongee.coque ?? t('ecran.bord.profondeur'), b.plongee.altitude < 0 ? t('plongee.profondeur', { pieds: -b.plongee.altitude }) : t('plongee.enSurface')),
       bouton('plongee', t('ecran.bord.plongee'), { type: NOM_DE_VERBE.plongerEnMer, args: [] }, undefined, humanizeRefus(b.plongee.refus, cat)),
     ]),
     ...(b.eau == null ? [] : [puce('eau', t('ecran.bord.eau'), t('ecran.bord.litres', { n: b.eau.toLocaleString('fr') }))]),

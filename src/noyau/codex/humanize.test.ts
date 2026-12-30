@@ -209,7 +209,7 @@ describe('humanizeOp — grantTrait à Portée (LDB 85 l.209 ; LDB 79 l.143)', (
 describe('humanizeCondition — états de campagne (#2539) : libellés des états passés en argument, négation naturelle', () => {
   it('l’état, sa valeur et le héros désigné se disent par leur LIBELLÉ ; « n’est pas mort » sous négation', () => {
     const etatsDeCampagne: NarratifBlock['etats'] = [
-      { id: 'sosie', label: 'Le sosie', source: { book: 'ennemi-dans-l-ombre', page: 26, note: 'EDO 16 l.17' }, forme: { kind: 'heros' } },
+      { id: 'sosie', label: 'Le sosie', source: { book: 'ennemi-dans-l-ombre', page: 26, note: 'EDO 16 l.17' }, forme: { kind: 'membre' } },
       { id: 'issue', label: 'Issue du procès', source: { book: 'ennemi-dans-l-ombre', page: 17, note: 'EDO 09 l.163' }, forme: { kind: 'enum', valeurs: [{ id: 'condamne', label: 'Condamné' }] } },
     ];
     expect(humanizeCondition({ kind: 'etat', etat: 'issue', value: 'condamne' }, etatsDeCampagne, false, CAT)).toBe('l\'état de campagne « Issue du procès » vaut « Condamné »');

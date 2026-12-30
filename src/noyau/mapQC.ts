@@ -5,6 +5,7 @@
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { franchissementsDeLaScene } from './aretes';
 import { walkComponentAt, walkComponentsFrom, walkReachableFrom } from './monde/path';
 import { champsDuPlan, dansLaZoneJouable, isDescriptiveZone, isWalkable, porteAuteur, type Scene, type SceneEffectZone } from './monde/scene';
 import { setDoorOpen, setDoorRevealed } from './monde/gestesDePorte';
@@ -40,7 +41,7 @@ const sceneSelonAuteur = memoByRef((scene: Scene): Scene =>
   }, scene));
 
 /** Zones descriptives (pièces nommées, `isDescriptiveZone`) dont AUCUNE case marchable n'est atteignable
- *  depuis `start`, toute porte authorée comprise (`sceneSelonAuteur`) — vide = toutes les pièces nommées sont
+ *  depuis `start`, à pied ou d'un geste (`franchissementsDeLaScene`), toute porte authorée comprise (`sceneSelonAuteur`) — vide = toutes les pièces nommées sont
  *  accessibles. Une zone SANS aucune case marchable (posée sur du vide) est aussi « inatteignable » ; une zone
  *  entièrement hors de la zone jouable (`dansLaZoneJouable`) est du décor, jamais jugée. */
 export function unreachableDescriptiveZones(scene: Scene, start: { x: number; y: number; z?: number }, cat: Catalogue = catalogueDuProcessus()): readonly SceneEffectZone[] {
@@ -53,7 +54,12 @@ const zonesInatteignables = memoByRefDeps<Scene['layers'], readonly SceneEffectZ
 
 function zonesInatteignablesDepuis(scene: Scene, start: { x: number; y: number; z?: number }, cat: Catalogue): SceneEffectZone[] {
   const vue = sceneSelonAuteur(scene);
-  const composantes = walkComponentsFrom(vue, start, cat);
+  const composantes = new Set(walkComponentsFrom(vue, start, cat));
+  const montees = franchissementsDeLaScene(vue, cat).map(({ de, arrivee }) => [walkComponentAt(vue, de.x, de.y, de.z ?? 0, cat), walkComponentsFrom(vue, arrivee, cat)] as const);
+  for (let avant = -1; avant < composantes.size;) {
+    avant = composantes.size;
+    for (const [de, arrivee] of montees) if (de !== null && composantes.has(de)) for (const c of arrivee) composantes.add(c);
+  }
   const atteinte = (p: { x: number; y: number; z: number }) => {
     if (p.x === start.x && p.y === start.y && p.z === (start.z ?? 0)) return true;
     const c = walkComponentAt(vue, p.x, p.y, p.z, cat);

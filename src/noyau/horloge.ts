@@ -17,7 +17,7 @@ import {
 } from './clockHooks';
 import { persistHullWounds } from './voyageEnMer/coque';
 import { touchActors } from './combatOrParty';
-import { dissipationsEnAttente, purgerLHorlogeAuRound, purgeSurAvanceDHorloge, vieillirAuNouvelAn, vivreLesMaladiesDuPas } from './entretien/horloge';
+import { garderPourLeBilan, purgerLHorlogeAuRound, purgeSurAvanceDHorloge, vieillirAuNouvelAn, vivreLesMaladiesDuPas } from './entretien/horloge';
 import { enfilerLEntretien, type DeferredUpkeepTest } from './entretien/tests';
 import { prochaineAubeDuCamp } from './entretien/journee';
 import { runDailyUpkeep } from './upkeep';
@@ -35,12 +35,13 @@ import { compteurDeSequence, ouvertureAuSlotLibre } from './cascade';
 import { TIME_COST } from '../engine/timeCost';
 import { tempsSuspendu } from '../engine/suspension';
 import { jouerLEntretienDesRoundsEcoules, reprendreEntretienDesRounds } from './outOfCombatUpkeep';
-import { releaseSeatsOfDowned } from './combat/finDeCombat';
+import { ouvrirLesContagions, releaseSeatsOfDowned } from './combat/finDeCombat';
 import { nightBands } from './nightBands';
 import { etapesDeContagion, type ContagionSpec } from './contagion';
-import { calculerLesTestsDExposition, groupeAuMemeLieu, incubationPendantLeVoyage } from './expositionAMaladie';
+import { attendLaFinDuJour, calculerLesTestsDExposition, groupeAuMemeLieu, incubationPendantLeVoyage } from './expositionAMaladie';
 import * as restFlow from './restFlow';
 import { openSequence } from './rollSeam';
+import { revealToStep } from './revealStep';
 import type { BuiltCascadeStep } from './stepBrand';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { attendSonDestin } from './combat/hitModifiers';
@@ -101,7 +102,7 @@ function jouerLesEcheances(get: Get, set: Set, echeances: EcheanceDHorloge[], mi
   const ecrire = (): void => {
     if (!enCours) return;
     get().ecrireAuJournal([enCours.entree]);
-    dissipationsEnAttente(get).push(enCours);
+    garderPourLeBilan(set, [enCours]);
     enCours = undefined;
   };
   // Une échéance qui ne dit rien se montre avec la suivante qui parle.
@@ -140,6 +141,7 @@ function jouerLesEcheances(get: Get, set: Set, echeances: EcheanceDHorloge[], mi
     let dites = purge.length;
     if (!purgeSuspendue && !h.dead && !attendSonDestin(get(), h)) {
       const lignes = [...jouerLEcheance(get, set, h, echeance, retenues), ...(derniere ? exposer() : []), ...drainPendingLog(get, set).map((e) => e.entree)];
+      if (!get().battle) ouvrirLesContagions(get, set, [h.id]); // LRCC 23 l.399
       dites += lignes.length;
       for (const entree of lignes) {
         const suite = enCours && fondreLesJauges(enCours.entree, entree);
@@ -175,6 +177,13 @@ export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number,
   return { steps: [...nightBands([...restFlow.deferredUpkeepSteps(s, deferred, 0, s.catalogue), ...camps], get), ...etapesDeContagion(get, set, contagion)], log };
 }
 
+const bilanDuJour = (lines: EntreeDuJournal[]) => ({ kind: 'round', title: t('upkeep.quotidien'), lines }) as const;
+
+/** Le bilan de la journée écoulée (`preparerLEntretienQuotidien`), montré en tête de la séquence qui en joue les Tests ; rien
+ *  sans ligne, ni dans un jeu qui joue l'entretien d'office. MyEdO/game#5819 */
+export const etapesDuBilan = (get: Get, log: EntreeDuJournal[]): BuiltCascadeStep[] =>
+  (log.length && !get().reglageDuTour?.entretienDOffice ? [revealToStep(bilanDuJour(log), compteurDeSequence(get()), { icon: 'temps/nuit' })] : []);
+
 /** CRB 038 l.13+31, CRB 039 l.173-175. Une avance directe (chantier naval, par
  *  exemple) ne doit pas préparer deux clôtures sur la même fiche. Les Rounds,
  *  puis les effets programmés, peuvent rendre la main avant l'entretien du jour.
@@ -192,11 +201,11 @@ function* pasDHorloge(get: Get, set: Set, restantes: number, reprise?: Extract<C
     const entretien = compteurDeSequence(s, 'upkeep');
     const jour = dayIndex(s.gameTime);
     // Un remède encore actif à minuit peut expirer avant l’arrivée, même en une journée ; le camp d'une aube nourrit le
-    // minuit suivant (LDB 09 l.552 ; MyEdO/game#5859).
+    // minuit suivant (LDB 09 l.552 ; MyEdO/game#5859) ; la fin du jour éprouve ceux qu'une maladie y expose (LRCC 65 l.59).
     const minuit = (jour + 1) * MINUTES_PER_DAY;
     const aube = prochaineAubeDuCamp(s);
     const coupes = s.battle ? [] : [
-      ...(momentDeLaRecuperation(s.catalogue) === 'finDuJour' || s.party.some(tempsSuspendu) ? [minuit] : []), ...(aube === undefined ? [] : [aube]),
+      ...(momentDeLaRecuperation(s.catalogue) === 'finDuJour' || s.party.some(tempsSuspendu) || attendLaFinDuJour(get, set) ? [minuit] : []), ...(aube === undefined ? [] : [aube]),
     ];
     const minutes = reprise?.minutes ?? pasDeLaReserve(get, Math.min(restantes, ...coupes.map((coupe) => coupe - s.gameTime)));
     // LDB 20 l.200 ; MSR 53 l.21
@@ -232,12 +241,12 @@ function terminerLePasDHorloge(get: Get, set: Set, minutes: number, contagion: r
   const { steps, log } = preparerLEntretienQuotidien(get, set, minutes, contagion);
   if (get().battle) {
     // #253
-    if (log.length) pushReveal(get, set, { kind: 'round', title: 'Entretien quotidien', lines: log });
+    if (log.length) pushReveal(get, set, bilanDuJour(log));
     enfilerLEntretien(get, set, steps);
   } else {
-    if (steps.length) openSequence(get, set, { title: 'Entretien quotidien', icon: 'temps/nuit', purpose: 'upkeep', steps: [...steps, ...etapesDuTrainDeVie(get)] });
+    if (steps.length) openSequence(get, set, { title: t('upkeep.quotidien'), icon: 'temps/nuit', purpose: 'upkeep', steps: [...etapesDuBilan(get, log), ...steps, ...etapesDuTrainDeVie(get)] });
     else {
-      if (log.length && !get().reglageDuTour?.entretienDOffice) pushReveal(get, set, { kind: 'round', title: 'Entretien quotidien', lines: log }, { purpose: 'upkeep' });
+      if (log.length && !get().reglageDuTour?.entretienDOffice) pushReveal(get, set, bilanDuJour(log), { purpose: 'upkeep' });
       offrirLeTrainDeVie(get, set);
     }
   }

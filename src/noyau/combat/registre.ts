@@ -2,18 +2,17 @@
  * Flux de combat (tour par tour) — module à part du store.
  * Fonctions (get,set) : combat, magie, IA, desengagement, effets. RNG via ./battleRng.
  */
+import { libelleDeLEntite } from '../codex/mots/noms';
 import { bandeDeFinDeCombat } from '../combatEndBands';
 import { avecSigne } from '../../lib/avecSigne';
 import { traitsPortes } from '../../engine/talentsPossedes';
 import { nomDe } from '../../engine/nom';
 import { chainStep } from '../enchainerEtape';
 import type { Jeu } from '../etat';
-import type { Get, Set as SetFn } from '../flowTypes';
 import type { PendingDeviation } from '../pendings/critique';
 import type { BladeTrapFreeze } from '../pendings/gels';
 import type { PendingMiscastStep } from '../pendings/incident';
 import type { CascadeStep } from '../pendings/cascade';
-import type { PendingCasseDArme } from '../pendings/suiteDuCoup';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant } from '../../engine/types';
 import { journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
@@ -43,10 +42,11 @@ import { surmenageEncouru } from '../../engine/surmenage';
 import { choixDeRelance } from '../surmenage';
 import { rollMiscast, contrecoupALier, componentDowngrade, miscastTableRows, miscastDie, miscastTables } from '../../engine/miscast';
 import { hydrateTR, estJete } from '../../engine/tests';
-import { refLabel } from '../../data/schemas/catalogue/libelles';
+import { libelleDeLaCible } from '../../data/schemas/catalogue/libelles';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { isStructure } from '../../engine/structures';
 import { CATEGORIE_DES_CRITIQUES_DE_STRUCTURE } from '../../engine/structureCritical';
+import { appliquerLeCritiqueDeStructure, debrisDeStructure, STRUCTURE_CRIT_TABLE } from './critiqueDeStructure';
 import { structureCriticalsDie, tableDesCritiquesDeStructure } from '../../data/schemas/catalogue/structureCriticals';
 import { actorIn, entreesDesFaits, inBattleId, porteurParId, coqueParId } from '../monde/combatants';
 import { detruireLaPossession } from '../possessionsFlow';
@@ -59,7 +59,7 @@ import { attaqueDeCle } from '../../engine/creatureAttacks';
 import { relanceTenueDe } from '../../engine/relanceTenue';
 import { consommerLaRelance, relanceGratuite } from '../../engine/activeFlags';
 import { decorVise } from '../monde/decorVise';
-import { varierLaReserve } from '../../engine/talentEffects';
+import { varierLIndice } from '../../engine/talentEffects';
 import { applyContraction } from '../../engine/disease';
 import { resolveCritique, jeuDeCritique, critEntryCodexCategory, critTableRows } from '../../engine/critical';
 import { deDeLaTableTiree, findTableEntry } from '../../engine/tables';
@@ -92,7 +92,7 @@ import { pousserSauvegarde } from './hitModifiers';
 import { gratuiteDeLaPrise, payerLaGratuiteDeLaPrise, ciblesGagnees, resolveDistraire, resolveBattement } from '../combatManeuvers';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { pushStep, denouerLaRangee, oppositionDeLEtape, accueilDuMonde } from '../cascade';
-import type { TableStepDef, CascadeApplier } from '../cascade';
+import type { TableStepDef } from '../cascade';
 import { idDansLaSequence, choiceStep } from '../rollSeam';
 import { plusBas, tableStep } from '../etapesATable';
 import { pushDie } from '../etapesSansTest';
@@ -104,8 +104,9 @@ import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { entreeDeConsequencePerdue, entreeDEtapeDuSort, entreeDeGeste, entreeDeSansObjet } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { herosPlaces } from '../compagnies';
-import { armeDeLaCasse, demandesDeLaCasse, applyOups, CLE_INCIDENT_EVITE, INCIDENT_EVITE_KIND, faitsPrevusDeLOups } from './oups';
+import { INCIDENT_EVITE_KIND, faitsPrevusDeLOups } from './oups';
 import { applyBladeTrap } from './piege';
+import { appliquerLeDeDeLaCasse, appliquerLIncidentEvite } from './repriseDeLaCasse';
 import { jouerLApresCoup, tirerDeLaVolee } from './apresLeCoup';
 import { appliquerLaFocalisation } from './tourDeLIA';
 import { appliquerLaPerte } from './tirsPreventifs';
@@ -186,6 +187,7 @@ import { etapeDeDissipation } from './etapesDuMage';
 import { jouerLaManoeuvre, annulationDeMaladresse } from './passive';
 import { jouerLeSouffle, checkBattleOver, completeFlee, cloreLaReprise } from './finDeCombat';
 import { SUITES_DE_LA_LANGUE, jouerLaSuiteDeLaLangue, poursuivreLesFrappes, acheverLaTraction, jouerLApresToucheDeManoeuvre } from './gratuites';
+import { remplirLeChargeurTire } from './chargeur';
 import type { SuiteDeLaLangue } from './gratuites';
 import { coupEnCours } from './defense';
 import { refusDuDetourne } from './arme';
@@ -196,11 +198,9 @@ import {
   toucheLocalisee,
   reprendreLeCritiqueSuspendu,
   instantaneAvantLeCoup,
-  appliquerLeCritiqueDeStructure,
   recueillirLaReprise,
   previewCritEntry,
   tableDeSeverite,
-  STRUCTURE_CRIT_TABLE,
   finirLeCritique,
 } from './critique';
 import { METRES_PAR_UNITE, zoneAImpact, faitsDuGuidage, frappesParLImpact } from './zoneDuSort';
@@ -219,60 +219,11 @@ import { conclureLInscription } from './lancer';
 import type { CibleDeLaSerie } from './attaque';
 import { reglerLIncantation } from '../etapeDIncantation';
 
-/**
- * APPLIER d'une étape de la grappe d'une Maladresse ou d'une CASSE D'ARME (#1508 T3b-4) : le dé est tombé (lancé ou POSÉ),
- * qu'il soit lu en SEUIL (Sauvegarde Solide) ou en TABLE (Oups !, Incidents). Le dé rejoint les dés
- * de la grappe et le point d'application est RE-JOUÉ avec eux — c'est lui qui ouvre le dé suivant s'il
- * en reste un (patron de l'applier `operationsDe`), ou qui applique enfin la Maladresse / le Piège-lame.
- */
-const appliquerLeDeDeLaCasse: CascadeApplier = (get, set, step, porteur) => {
-  const casse = step.casse;
-  if (!casse) return;
-  const tirage = step.de?.result?.total ?? step.table?.result?.die;
-  if (tirage == null) return; // aucun résultat sur l'étape : elle est ouverte, le goulot repassera
-  // Porteur introuvable = conséquence PERDUE : elle se DIT (patron `sauvegarde`/`operationsDe`).
-  if (!porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-  if (!armeDeLaCasse(get, casse)) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-  const des = new Map(casse.des);
-  const [demande] = demandesDeLaCasse(get, casse);
-  if (!demande) return; // la grappe a changé sous le dé : rien n'est appliqué au hasard
-  des.set(demande.cle, tirage);
-  if (casse.reprise.mode === 'piegeALame') {
-    const defenseur = porteurParId(get(), casse.reprise.defenderId);
-    if (!defenseur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-    // Le seul dé du Piège-lame vient de tomber : l'application n'a plus rien à ouvrir — et si elle le
-    // faisait, le fail-fast le dirait plutôt que de laisser la conséquence jouer devant un dé.
-    nePeutPasDifferer(applyBladeTrap(get, set, defenseur, casse.reprise.bt, casse.reprise.net, des), 'reprise du dé de Sauvegarde Solide (Piège-lame)');
-    return;
-  }
-  return reprendreLesOups(get, set, step, casse.reprise, des);
-};
-
-/** Rejoue la Maladresse `reprise` avec les dés `des` de sa grappe, puis, appliquée, l'après-coup du coup. LDB 14 l.21-34 */
-function reprendreLesOups(get: Get, set: SetFn, step: CascadeStep, reprise: Extract<PendingCasseDArme['reprise'], { mode: 'oups' }>, des: Map<string, number>): ReturnType<CascadeApplier> {
-  const c = porteurParId(get(), reprise.actorId);
-  if (!c) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-  const issue = applyOups(get, set, c, reprise.weapon, reprise.maladresse, des, reprise.coup);
-  // Les faits se nomment avant l'après-coup : il clôt parfois la série, et son membre d'équipage avec elle.
-  const applique = issue === MAIN_RENDUE ? [] : entreesDesFaits(get(), issue.faits);
-  // La Maladresse appliquée, l'APRÈS-COUP du coup reprend au temps que le dé avait suspendu.
-  // Rien ne suit que la conclusion du dé de casse : un après-coup qui tient la main emporte sa queue.
-  if (issue !== MAIN_RENDUE && reprise.coup) jouerFlowEntier(jouerLApresCoup(get, set, reprise.coup) ? MAIN_RENDUE : undefined);
-  // La reprise a journalisé ces faits à son application (`applyOups`) : `dejaDites`.
-  return applique.length ? { applique, dejaDites: true } : undefined;
-}
-
-/** Le Test qui ignore un Incident de tir est jeté : la Maladresse se rejoue avec son issue. VDM 21 l.96 */
-const appliquerLIncidentEvite: CascadeApplier = (get, set, step) => {
-  if (step.casse?.reprise.mode !== 'oups' || !estJete(step.result)) return;
-  return reprendreLesOups(get, set, step, step.casse.reprise, new Map(step.casse.des).set(CLE_INCIDENT_EVITE, step.result.success ? 1 : 0));
-};
-
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'absorption', 'amortiDuCoup', 'cibleDuRenvoi', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse', INCIDENT_EVITE_KIND, 'deDuSort', 'sortAuHasard', 'epreuveDOption', 'deviation', 'tableDIncantationImparfaite', 'ventsDuLancement', 'maladieDeFinDeCombat',
   'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'nombreDeLaVolee', 'cibleDeLaVolee', 'recuperationDeMunition', 'jetDeSecondeFrappe', 'deDePiece', 'critiqueDeStructure',
+  'nombreDeLaVolee', 'tirsDuChargeur', 'cibleDeLaVolee', 'recuperationDeMunition', 'jetDeSecondeFrappe', 'deDePiece', 'critiqueDeStructure', 'debrisDeStructure',
   'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'souffleDeSort', 'localisationDeCritique', 'imparfaiteAIgnorer', 'imparfaiteARelancer', 'maladresseAAnnuler', 'dissipationAImposer', 'reductionDImparfaite', 'saisieEnLAir', 'arriveeDuDecor', 'ecartDeLEsquive', VISEE_KIND, RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, CHANSON_KIND, FOCALISATION_KIND, PERTE_DE_FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'guidageDeLImpact', 'pointDImpact', 'battement', 'protection', 'mainEnsanglantee', 'pointage', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', CORPS_A_FRAPPER_KIND, 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND, 'destinDeLaSurvivante',
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
@@ -877,6 +828,7 @@ export const TABLES = {
       ouvrirLaSerieSubie(get, set, cible, op, step.de.result.total, step.meta?.apresSuite);
       return { applique: [], suite: [] };
     },
+    tirsDuChargeur: (get, _set, step, tireur) => ({ applique: remplirLeChargeurTire(get, tireur, step) }),
     /** Le nombre de projectiles de la volée est tombé, le tir compris : les autres se résolvent. ADE II 21 l.285 */
     nombreDeLaVolee: (get, set, step) => {
       const q = step.meta?.volee;
@@ -903,11 +855,12 @@ export const TABLES = {
       const structure = inBattleId(get().battle, structureId);
       if (!structure) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const avantLeCoup = instantaneAvantLeCoup(structure);
-      const applique = appliquerLeCritiqueDeStructure(get, structure, garanti(step.table?.result, step.id, 'Critique tiré').die, auteurId ?? null);
+      const applique = appliquerLeCritiqueDeStructure(get, set, structure, garanti(step.table?.result, step.id, 'Critique tiré').die, auteurId ?? null);
       if (coup) apresLeCritiqueDe({ get, set, auteur: porteurParId(get(), auteurId ?? ''), cible: structure, lieu: coup.lieu, log: applique, ctx: coup.ctx, avantLeCoup })('subie', coup.origine);
       cloreLaReprise(get, set, structure, applique, auteurId ?? '');
       return { applique, dejaDites: true };
     },
+    debrisDeStructure,
     /** La cible du projectile suivant de la volée est désignée. ADE II 21 l.285 */
     cibleDeLaVolee: (get, set, step) => {
       const q = step.meta?.volee;
@@ -987,17 +940,17 @@ export const TABLES = {
         throw new Error(`Imparfaite : la ligne appliquée (« ${m.tirage.rangee.id} ») n'est pas celle affichée (« ${rolled.id} », dé ${rolled.roll}→${rolled.die}) — le modificateur a bougé entre le jet et sa validation.`);
       }
       const relance = ctx.tirageGarde ? undefined : choixDeRelance(caster, domaine, {
-        id: `${step.id}-relance`, kind: 'imparfaiteARelancer', tirage: refLabel(m.tirage.rangee.category, { id: m.tirage.rangee.id }, undefined, catalogue), incantationImparfaite: { ...ctx, jetImpose: rolled.roll, tirageGarde: true }, meta: step.meta,
+        id: `${step.id}-relance`, kind: 'imparfaiteARelancer', tirage: libelleDeLaCible(m.tirage.rangee, catalogue), incantationImparfaite: { ...ctx, jetImpose: rolled.roll, tirageGarde: true }, meta: step.meta,
       }, catalogue);
       if (relance) return { insert: [relance], suite: [] };
       const reduite = rangeeReduite(caster, ctx, table, catalogue);
       if (reduite === null) return { applique: [entreeDeSansObjet(nomDe(caster), { motif: 'imparfaiteAbsorbee', par: reductionDImparfaite(caster, catalogue)!.source })] };
       if (reduite && reduite !== rolled.id) {
         const { source, valeur } = reductionDImparfaite(caster, catalogue)!;
-        const ligne = (id: string) => refLabel(m.tirage.rangee.category, { id }, undefined, catalogue);
+        const ligne = (id: string) => libelleDeLaCible({ ...m.tirage.rangee, id }, catalogue);
         const choix = choiceStep({
           id: `${step.id}-reduction`, kind: 'reductionDImparfaite', actorId: caster.id, icon: 'feu/explosif',
-          label: tr('step.reductionDImparfaite', { talent: refLabel(CATEGORY_BY_SOURCE_KIND[source.kind], { id: source.id }, undefined, catalogue), reduction: avecSigne(valeur) }),
+          label: tr('step.reductionDImparfaite', { talent: libelleDeLEntite(source, catalogue), reduction: avecSigne(valeur) }),
           options: [{ key: 'reduire', label: tr('step.reductionDImparfaite.reduire', { ligne: ligne(reduite) }) }, { key: 'garder', label: tr('step.reductionDImparfaite.garder', { ligne: ligne(rolled.id) }) }],
           defaultChoice: 'reduire', incantationImparfaite: { ...ctx, jetImpose: rolled.roll, reductionTranchee: true }, meta: step.meta,
         });
@@ -1026,7 +979,7 @@ export const TABLES = {
         };
         return sortie(Array.from({ length: fois }, (_, k) => relance(over, fois === 1 ? gravite : `${gravite}-${k}`, k < fois - 1 ? { differeLaSuite: true } : step.meta)));
       }
-      const lie = lierLaSuite(get, set, { verbe: 'denouerLeContrecoup', contrecoup: ctx, resultat: contrecoupALier(m), label: refLabel(m.tirage.rangee.category, { id: m.tirage.rangee.id }, undefined, catalogue) });
+      const lie = lierLaSuite(get, set, { verbe: 'denouerLeContrecoup', contrecoup: ctx, resultat: contrecoupALier(m), label: libelleDeLaCible(m.tirage.rangee, catalogue) });
       if (lie === MAIN_RENDUE) return;
       const fin = denouerLeContrecoup(get, set, lie);
       // Le dénouement est au journal (`finishMiscast`) ; l'étape de révélation le montre quand elle est poussée.
@@ -1105,9 +1058,9 @@ export const TABLES = {
     /** ADE3 70 l.49 : la bête qui survit à son maître dépense un Point de Destin, sort de la rencontre et quitte le groupe. */
     destinDeLaSurvivante: (get, set, step, bete) => {
       if (!bete || bete.dead || step.chosen !== 'esprit') return;
-      const depense = varierLaReserve(bete, 'fate', -1);
-      if (!depense) return;
-      const applique: Applique = [entreeDeFait(bete, depense)];
+      const depense = varierLIndice(bete, 'fate', -1, get().catalogue);
+      if (!depense.length) return;
+      const applique: Applique = depense.map((fait) => entreeDeFait(bete, fait));
       if (inBattleId(get().battle, bete.id)) sortirDeLaRencontre(bete, 'destin', null, applique, get().catalogue);
       set(touchActors(get()));
       applique.push(...detruireLaPossession(get, set, bete.id, { libelle: tr('opt.espritDeLaNature') }));

@@ -59,8 +59,8 @@ const SPELL_ID = 'flechette';
 /** RNG qui ne rend que le dé COMMUN — les voies naturelles se mesurent sur le même d100 que les deux autres. */
 const RNG_DE = deFixe(DE);
 
-const mk = (id: string, kind: Combatant['kind'] = 'heros'): Combatant => (blessuresSurLeProfil({
-  id, name: id, label: id, kind,
+const mk = (id: string, camp: Combatant['camp'] = 'groupe'): Combatant => (blessuresSurLeProfil({
+  id, name: id, label: id, camp,
   characteristics: { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 40, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 },
   wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], traumas: [],
   resilience: 3, fortune: 2, weapons: [],
@@ -88,7 +88,7 @@ const openCast = (roll: number, target: number) => banc.setState({
 } as never);
 
 beforeEach(() => {
-  const A = mk('A'), E = mk('E', 'ennemi');
+  const A = mk('A'), E = mk('E', 'ennemis');
   banc.setState({
     party: [A],
     battle: { combatants: [A, E], log: [], order: ['A', 'E'], turn: 0, round: 1 } as never,
@@ -223,7 +223,7 @@ describe('castTestDRModsInconditionnels et castTestDRModsSurReussite — gates p
     const allie = { ...mk('B'), pos: { x: 1, y: 0 } } as Combatant;
     applyOps(allie, [{ op: 'aura', affects: 'allies', rangeChar: 'force-mentale', passive: [op] }],
       { auteurId: null, idNeuf: idsDeTest, label: 'Waaagh', source: { kind: 'sort', id: 'waaagh' } });
-    banc.setState({ scene: null, battle: { combatants: [sorcier, allie, mk('E', 'ennemi')], log: [], order: ['M', 'B', 'E'], turn: 0, round: 1 } } as never);
+    banc.setState({ scene: null, battle: { combatants: [sorcier, allie, mk('E', 'ennemis')], log: [], order: ['M', 'B', 'E'], turn: 0, round: 1 } } as never);
     const lu = (id: string) => garanti(actorIn(banc.getState(), id), id, 'combattant');
     const sort = garanti(findSpellById(SPELL_ID), SPELL_ID, 'sort');
     expect(previewCast(banc.getState(), { missile: false }, lu('M'), lu('E'), sort, null, banc.getState().catalogue).modsDR?.map((l) => [l.label, l.dr, l.ref])).toEqual([
@@ -272,7 +272,7 @@ const lanceur = (pa: number) => ({
 
 const poser = (hero: Combatant, extra: Record<string, unknown> = {}) => banc.setState({
   party: [hero],
-  battle: { combatants: [hero, mk('E', 'ennemi')], log: [], order: ['A', 'E'], turn: 0, round: 1 } as never,
+  battle: { combatants: [hero, mk('E', 'ennemis')], log: [], order: ['A', 'E'], turn: 0, round: 1 } as never,
   net: { mode: 'local', mySeat: 0, roomCode: null, seatNames: {}, presence: {}, ownership: {} } as never,
  pendingCascade: null,
   ...extra,

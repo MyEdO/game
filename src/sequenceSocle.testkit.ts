@@ -120,7 +120,7 @@ export function poserLeBanc(): void {
     apples++;
     const automate = g().party[1];
     // Un `purpose` autre que `test` : de même `purpose`, le Test ouvert rejoint la séquence en vol au lieu de s'ouvrir.
-    openSequence(g, s, { title: 'Imbriquée', purpose: 'seaExposure', steps: [
+    openSequence(g, s, { title: fixtureText('Imbriquée'), purpose: 'seaExposure', steps: [
       displayStep({ id: 'i1', kind: KIND_OUVRE_FLOW, actorId: automate.id, label: fixtureText('Imbriquée 1') })!,
       displayStep({ id: 'i2', kind: KIND_INERTE, actorId: automate.id, label: fixtureText('Imbriquée 2') })!,
     ] });

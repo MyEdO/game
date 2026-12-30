@@ -40,7 +40,7 @@ function fiche(catalogue = CAT_5E) {
   const longue = exemplaire('lame-longue-de-test');
   const courte = exemplaire('lame-courte-de-test');
   const h = combattantDeTest({
-    kind: 'heros', id: 'h', items: [bouclier, hast, longue, courte], activeLoadoutId: 'libre',
+    camp: 'groupe', id: 'h', items: [bouclier, hast, longue, courte], activeLoadoutId: 'libre',
     loadouts: [{ id: 'libre', secondaire: bouclier.uid }, { id: 'longue', main: longue.uid }, { id: 'hast', main: hast.uid }],
   });
   recomputeLoadout(h, catalogue);
@@ -93,9 +93,9 @@ describe('Bouclier sanglé et panoplies (CRB 087 l.38)', () => {
     const bouclier = itemFromTrappingById('bouclier-de-test', idsDeTest, undefined, undefined, CAT_5E)!;
     const courte = itemFromTrappingById('lame-courte-de-test', idsDeTest, undefined, undefined, CAT_5E)!;
     const tir = itemFromTrappingById('tir-de-test', idsDeTest, undefined, undefined, CAT_5E)!;
-    const h = combattantDeTest({ id: 'h', kind: 'heros', pos: { x: 8, y: 8 } });
+    const h = combattantDeTest({ id: 'h', camp: 'groupe', pos: { x: 8, y: 8 } });
     const e = combattantDeTest({
-      id: 'e', kind: 'ennemi', pos: { x: 2, y: 2 }, items: [{ ...bouclier, equipped: porte }, courte, tir],
+      id: 'e', camp: 'ennemis', pos: { x: 2, y: 2 }, items: [{ ...bouclier, equipped: porte }, courte, tir],
       activeLoadoutId: 'contact', loadouts: [{ id: 'contact', main: courte.uid }, { id: 'tir', main: tir.uid }],
     });
     recomputeLoadout(e, CAT_5E);

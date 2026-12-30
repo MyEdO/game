@@ -10,7 +10,6 @@ import {
   sousTitreDOffice,
   carrieresOuvertes,
   dEspece,
-  type Equipe,
   especesDeCreation,
   etapeFermee,
   faconPJ,
@@ -26,7 +25,7 @@ import {
 import { brouillonSuiviNeuf, suiviALaDivinite } from '../magie';
 import { type AidesChoisies } from '../gabarits';
 import { DESCRIPTIONS_D_OFFICE, type Descriptions } from '../../../src/hote/ficheDePnj';
-import type { Cadenas, PnjGarde, Lecture, RencontreGardee } from '../mesPnj';
+import type { CampDeLAtelier, Cadenas, PnjGarde, Lecture, RencontreGardee } from '../mesPnj';
 import { gestesDesRencontres } from '../gestesDesRencontres';
 
 /** Les modes de création d'un PNJ, ses bases : chacune son libellé et sa glose. MyEdO/game#6541 */
@@ -70,7 +69,7 @@ export interface Etat {
   /** Ce que dit le dernier combat de chaque rencontre, par son nom (MyEdO/game#5817, MyEdO/game#6541). */
   bilans: Map<string, BilanDeLaRencontre>;
   /** Les camps d'une rencontre jouée que dirige le joueur (MyEdO/game#6541). */
-  aLaMain: Record<Equipe, boolean>;
+  aLaMain: Record<CampDeLAtelier, boolean>;
   /** Les rangs choisis dans Mes personnages, absents hors de la sélection. */
   choisis?: Set<number>;
   message: string;

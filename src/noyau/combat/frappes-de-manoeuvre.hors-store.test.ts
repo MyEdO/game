@@ -72,9 +72,9 @@ let banc: Banc;
 const g = () => banc.getState();
 const EPEE: Weapon = { ...MELEE, uid: 'epee', hand: 'main' };
 
-const de = (id: string, kind: 'heros' | 'ennemi', x: number, y: number, plus: Partial<Combatant> = {}): Combatant => {
+const de = (id: string, camp: 'groupe' | 'ennemis', x: number, y: number, plus: Partial<Combatant> = {}): Combatant => {
   const c = combattantDeTest({
-    id, label: id, kind, pos: { x, y }, characteristics: { 'capacite-de-combat': 60, agilite: 50, initiative: 40, endurance: 30, force: 30 }, weapons: [], ...plus,
+    id, label: id, camp, pos: { x, y }, characteristics: { 'capacite-de-combat': 60, agilite: 50, initiative: 40, endurance: 30, force: 30 }, weapons: [], ...plus,
   });
   c.weapons = [{ ...EPEE, uid: `epee-${id}` }];
   poserLesBlessures(c, blessuresDeBase(200, 200, c));
@@ -83,13 +83,13 @@ const de = (id: string, kind: 'heros' | 'ennemi', x: number, y: number, plus: Pa
 
 /** Le combat des `combatants`, chacun dans l'ordre donné, le tour à `actif`, tous les adversaires de celui-ci Engagés avec lui. */
 function combattre(combatants: Combatant[], actif: Combatant, plus: Partial<BattleState> = {}): void {
-  for (const c of combatants) if (c.kind !== actif.kind && c.bodyShape !== 'vehicule') { c.engagedWith = [actif.id]; actif.engagedWith = [...(actif.engagedWith ?? []), c.id]; }
+  for (const c of combatants) if (c.camp !== actif.camp && c.bodyShape !== 'vehicule') { c.engagedWith = [actif.id]; actif.engagedWith = [...(actif.engagedWith ?? []), c.id]; }
   const order = combatants.filter((c) => c.bodyShape !== 'vehicule').map((c) => c.id);
   const battle: BattleState = {
     combatants, order, baseOrder: order, turn: order.indexOf(actif.id), round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, ...plus,
   };
-  banc.setState({ mode: 'battle', scene: { ...emptyScene('frappes', 16, 16), metresPerTile: 2 }, battle, party: combatants.filter((c) => c.kind === 'heros') });
+  banc.setState({ mode: 'battle', scene: { ...emptyScene('frappes', 16, 16), metresPerTile: 2 }, battle, party: combatants.filter((c) => c.camp === 'groupe') });
 }
 const ouvrir = (plus: Parameters<typeof ouvrirLeBanc>[0] = {}): void => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE), cadence: 'manuel', ...plus }); };
 beforeEach(() => ouvrir());
@@ -140,7 +140,7 @@ function frapper(frappeur: Combatant, n: number, d100 = 20): void {
 
 describe('une frappe contre chaque adversaire Engagé (HEPG 30)', () => {
   it('trois Engagés sont frappés l’un après l’autre, trois fois la Nuée ; l’Action se paie une fois', () => {
-    const [H, A, N, B] = [de('H', 'heros', 5, 5), de('A', 'ennemi', 6, 5), de('N', 'ennemi', 5, 6), de('B', 'ennemi', 4, 5)];
+    const [H, A, N, B] = [de('H', 'groupe', 5, 5), de('A', 'ennemis', 6, 5), de('N', 'ennemis', 5, 6), de('B', 'ennemis', 4, 5)];
     N.traits = [{ id: 'nuee' }]; N.swarm = true;
     combattre([H, A, N, B], H);
     figurer(H, M.cascade);
@@ -150,14 +150,14 @@ describe('une frappe contre chaque adversaire Engagé (HEPG 30)', () => {
     expect([g().battle!.acted, g().pendingCascade ?? null, reluDans(g, H).freeAttacksThisRound]).toEqual([true, null, { [`frappe:${M.cascade.id}`]: 5 }]);
   });
   it('hors de portée de l’arme tenue, un Engagé n’est pas frappé', () => {
-    const [H, A, B] = [de('H', 'heros', 5, 5), de('A', 'ennemi', 6, 5), de('B', 'ennemi', 9, 5)];
+    const [H, A, B] = [de('H', 'groupe', 5, 5), de('A', 'ennemis', 6, 5), de('B', 'ennemis', 9, 5)];
     combattre([H, A, B], H);
     figurer(H, M.cascade);
     frapper(H, 1);
     expect([passes(), reluDans(g, H).freeAttacksThisRound]).toEqual([[['H', 'A']], { [`frappe:${M.cascade.id}`]: 1 }]);
   });
   it('une défense au milieu de la file la suspend ; sauvegardée et reprise, elle va à son terme', () => {
-    const [E, X, Y, Z] = [de('E', 'ennemi', 5, 5), de('X', 'heros', 6, 5, { aiControlled: true }), de('Y', 'heros', 5, 6), de('Z', 'heros', 4, 5, { aiControlled: true })];
+    const [E, X, Y, Z] = [de('E', 'ennemis', 5, 5), de('X', 'groupe', 6, 5, { aiControlled: true }), de('Y', 'groupe', 5, 6), de('Z', 'groupe', 4, 5, { aiControlled: true })];
     combattre([E, X, Y, Z], E);
     lesDesA(5, 20, () => menerLaFigure(E, M.cascade));
     expect([passes(), aFaire()]).toEqual([[['E', 'X']], ['jetDeDefense', 'Y']]);
@@ -167,7 +167,7 @@ describe('une frappe contre chaque adversaire Engagé (HEPG 30)', () => {
     expect(g().battle!.acted).toBe(true);
   });
   it('ce qui suit les frappes attend la défense de la dernière', () => {
-    const [E, Y] = [de('E', 'ennemi', 5, 5), de('Y', 'heros', 6, 5)];
+    const [E, Y] = [de('E', 'ennemis', 5, 5), de('Y', 'groupe', 6, 5)];
     combattre([E, Y], E);
     lesDesA(5, 20, () => menerLaFigure(E, M.volte));
     expect([aFaire(), etats(E)]).toEqual([['jetDeDefense', 'Y'], []]);
@@ -175,7 +175,7 @@ describe('une frappe contre chaque adversaire Engagé (HEPG 30)', () => {
     expect([passes(), etats(E)]).toEqual([[['E', 'Y']], ['assourdi']]);
   });
   it('au DR exigé seulement, et ce qui suit les frappes se joue après la dernière', () => {
-    const [H, A, Y] = [de('H', 'heros', 5, 5), de('A', 'ennemi', 6, 5), de('B', 'ennemi', 4, 5)];
+    const [H, A, Y] = [de('H', 'groupe', 5, 5), de('A', 'ennemis', 6, 5), de('B', 'ennemis', 4, 5)];
     combattre([H, A, Y], H);
     figurer(H, M.jetee);
     jouerLEtape(32);
@@ -191,7 +191,7 @@ describe('une frappe contre chaque adversaire Engagé (HEPG 30)', () => {
 describe('le coup imparable de l’auteur (HEPG 30)', () => {
   /** H danse à `danse` sur E, qui esquive à `esquive` : les Blessures perdues. */
   const danser = (danse: number, esquive: number): number => {
-    const [H, E] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 6, 5)];
+    const [H, E] = [de('H', 'groupe', 5, 5), de('E', 'ennemis', 6, 5)];
     combattre([H, E], H);
     figurer(H, M.finale, E);
     expect(aFaire()).toEqual(['testDeclenche', 'H']);
@@ -210,7 +210,7 @@ describe('le coup imparable de l’auteur (HEPG 30)', () => {
 });
 
 it('l’arme du catalogue frappe à sa Compétence, une autre arme en main (TOS 29)', () => {
-  const [H, E] = [de('H', 'heros', 5, 5, { skills: [{ id: 'corps-a-corps', spec: 'base', characteristic: 'capacite-de-combat', advances: 7 }] } as never), de('E', 'ennemi', 6, 5)];
+  const [H, E] = [de('H', 'groupe', 5, 5, { skills: [{ id: 'corps-a-corps', spec: 'base', characteristic: 'capacite-de-combat', advances: 7 }] } as never), de('E', 'ennemis', 6, 5)];
   H.weapons = [{ ...EPEE, uid: 'espadon', subType: 'a-deux-mains' }];
   combattre([H, E], H);
   const armes: (string | undefined)[] = [];
@@ -225,7 +225,7 @@ it('l’arme du catalogue frappe à sa Compétence, une autre arme en main (TOS 
 });
 
 it('une technique gratuite, sans attaque à elle, accorde sa frappe une fois par tour et laisse l’Action (TOS 29)', () => {
-  const [H, E] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 6, 5)];
+  const [H, E] = [de('H', 'groupe', 5, 5), de('E', 'ennemis', 6, 5)];
   combattre([H, E], H);
   figurer(H, M.lame, E);
   frapper(H, 1);
@@ -235,10 +235,10 @@ it('une technique gratuite, sans attaque à elle, accorde sa frappe une fois par
 });
 
 describe('le choc d’un char et ceux qu’il porte (SWC 05)', () => {
-  const char = (x: number, y: number, crewIds: string[]): Combatant => combattantDeTest({ id: 'char', label: 'char', kind: 'heros', creatureId: 'diligence', bodyShape: 'vehicule', pos: { x, y }, weapons: [], crewIds } as never);
+  const char = (x: number, y: number, crewIds: string[]): Combatant => combattantDeTest({ id: 'char', label: 'char', camp: 'groupe', creatureId: 'diligence', bodyShape: 'vehicule', pos: { x, y }, weapons: [], crewIds } as never);
   /** H et P à bord du char, E Engagé avec H ; `ordre` et `tour` disent qui a déjà eu son tour. */
   function atteler(ordre: string[], initiatives: [number, number], figure: { id: string }, qualities: Weapon['qualities'] = [], d100 = 20) {
-    const [H, P, E] = [de('H', 'heros', 5, 5), de('P', 'heros', 5, 5), de('E', 'ennemi', 6, 5)];
+    const [H, P, E] = [de('H', 'groupe', 5, 5), de('P', 'groupe', 5, 5), de('E', 'ennemis', 6, 5)];
     for (const c of [H, P]) c.weapons = [{ ...c.weapons[0], qualities }];
     E.characteristics['capacite-de-combat'] = 30;
     H.initiative = initiatives[0]; E.initiative = initiatives[1];
@@ -273,8 +273,8 @@ describe('le choc d’un char et ceux qu’il porte (SWC 05)', () => {
     expect([unites(M.choc), unites(M.heurt)]).toEqual([10, 0]);
   });
   it('la bête qui tire le char n’y frappe pas ; la cible jouée choisit le corps qu’elle frappe, bête comprise, sauvegarde comprise', () => {
-    const [K, L, B, V] = [de('K', 'ennemi', 5, 5), de('L', 'ennemi', 5, 5), de('B', 'ennemi', 5, 5), de('V', 'heros', 6, 5)];
-    combattre([K, L, B, V, { ...char(5, 5, []), kind: 'ennemi' }], K);
+    const [K, L, B, V] = [de('K', 'ennemis', 5, 5), de('L', 'ennemis', 5, 5), de('B', 'ennemis', 5, 5), de('V', 'groupe', 6, 5)];
+    combattre([K, L, B, V, { ...char(5, 5, []), camp: 'ennemis' }], K);
     for (const c of [K, L]) prendreLaStation(c);
     prendreLaStation(B, 'attelage');
     lesDesA(5, 20, () => menerLaFigure(K, M.choc, V));
@@ -306,7 +306,7 @@ describe('le choc d’un char et ceux qu’il porte (SWC 05)', () => {
 });
 
 it.each([['du même effet', M.chocMele], ['d’un effet d’avant', M.chocSuivi]])('la frappe attend la Localisation tirée des Blessures %s, et ce qui la suit attend la frappe', (_nom, figure) => {
-  const [H, E] = [de('H', 'heros', 5, 5), de('E', 'ennemi', 6, 5)];
+  const [H, E] = [de('H', 'groupe', 5, 5), de('E', 'ennemis', 6, 5)];
   ouvrir({ desFixes: true });
   combattre([H, E], H);
   figurer(H, figure, E);
@@ -325,7 +325,7 @@ describe('le déplacement qu’accorde une figure (HEPG 30)', () => {
     banc.setState({ scene: { ...scene, layers } });
   };
   it('sept DR au plus loin, contourné par le terrain ; l’épreuve des Engagés d’abord ; l’Engagement rompu à la case posée', () => {
-    const [H, E] = [de('H', 'heros', 5, 5, { movement: 4 }), de('E', 'ennemi', 6, 5)];
+    const [H, E] = [de('H', 'groupe', 5, 5, { movement: 4 }), de('E', 'ennemis', 6, 5)];
     combattre([H, E], H);
     murer();
     figurer(H, M.ombres);
@@ -340,7 +340,7 @@ describe('le déplacement qu’accorde une figure (HEPG 30)', () => {
     expect([reluDans(g, H).pos, reluDans(g, H).engagedWith, reluDans(g, E).engagedWith]).toEqual([{ x: 5, y: 9 }, [], []]);
   });
   it('la téléportation d’un effet franchit le mur, et rompt aussi l’Engagement à la case posée', () => {
-    const [H, E] = [de('H', 'heros', 5, 5, { movement: 4 }), de('E', 'ennemi', 6, 5)];
+    const [H, E] = [de('H', 'groupe', 5, 5, { movement: 4 }), de('E', 'ennemis', 6, 5)];
     combattre([H, E], H);
     murer();
     figurer(H, M.bond);
@@ -352,8 +352,8 @@ describe('le déplacement qu’accorde une figure (HEPG 30)', () => {
 
 describe('l’IA', () => {
   const tour = (m: { id: string }, voisins: number, plus: Partial<Combatant> = {}): string[] => {
-    const E = de('E', 'ennemi', 5, 5, plus);
-    const heros = [[6, 5], [5, 6], [4, 5]].slice(0, voisins).map(([x, y], i) => de(`X${i}`, 'heros', x, y, { aiControlled: true }));
+    const E = de('E', 'ennemis', 5, 5, plus);
+    const heros = [[6, 5], [5, 6], [4, 5]].slice(0, voisins).map(([x, y], i) => de(`X${i}`, 'groupe', x, y, { aiControlled: true }));
     donner(E, m);
     combattre([heros[0], E, ...heros.slice(1)], E);
     lesDesA(5, 20, () => jouerLeTourDeLIA(banc, 'X0', 'E'));

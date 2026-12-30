@@ -1,4 +1,6 @@
 /** La pose d'un sort de zone : où elle se tient, qui elle touche, comment elle se déplace. */
+import { detruireLesHordes } from './vortex';
+import { spellIsOffensive, sortDansSaZone } from '../../engine/polariteDesOps';
 import { maxBy } from '../../engine/pick';
 import type { Jeu, BattleState } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -108,11 +110,13 @@ export function deplacerLesZones(get: Get, set: SetFn, deplacee: PendingZoneADep
   }) } });
   for (const { z, centre, tiles } of mues) bus.emit(EVT.ANIM_AOE, { de: deplacee.casterId, centre: { ...centre }, tiles, sort: deplacee.spellId, ...(z.rendu ? { rendu: z.rendu.id } : {}) });
   bus.emit(EVT.SCENE_DIRTY);
-  return mues.slice(0, 1).map(({ z, tiles }) => {
+  const sort = resolveSpell(deplacee.spellId, get().catalogue);
+  const hordes = sort && spellIsOffensive(sortDansSaZone(sort), get().catalogue) ? detruireLesHordes(get, set, mues.flatMap((m) => m.tiles)) : [];
+  return [...mues.slice(0, 1).map(({ z, tiles }) => {
     const [de, vers] = [z.tiles, tiles].map((cases) => ({ x: moyenne(cases.map((c) => c.x)), y: moyenne(cases.map((c) => c.y)) }));
     const [dx, dy] = [vers.x - de.x, vers.y - de.y];
     return entreeDeDeplacement(z, dx || dy ? secteurDe({ x: dx, y: dy }) : null, Math.round(Math.hypot(dx, dy) * sceneMetresPerTile(scene)));
-  });
+  }), ...hordes];
 }
 
 /** La case d'adversaire où les zones du Sort `deplacee` couvrent le plus d'adversaires de leur lanceur, ses alliés déduits, et ceux

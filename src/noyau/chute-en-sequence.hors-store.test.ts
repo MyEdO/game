@@ -1,4 +1,5 @@
 /** La chute dans une séquence : son dé s'insère, sa reprise garde cible et contexte. */
+import { fixtureText } from '../i18n/fixtureText';
 import { critiqueLu } from '../engine/shipCritical.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -33,7 +34,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
   // scène se racontait à l'envers. L'étape poussée pendant une application est la suite IMMÉDIATE de
   // celle qui l'a produite : elle s'insère derrière elle, et la séquence reprend après.
   const marinBlesse = (id: string): Combatant =>
-    marin(id, { kind: 'heros', wounds: { current: 190, max: 200 } } as Partial<Combatant>);
+    marin(id, { camp: 'groupe', wounds: { current: 190, max: 200 } } as Partial<Combatant>);
   const route = (perils: unknown[]): MapRoute => ({ id: 'r1', perils } as unknown as MapRoute);
 
   const monte = (perils: unknown[], interruptId: InterruptionDePeril): void => {
@@ -45,7 +46,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
       worldMap: { routes: [r] } as never, travelPlan: { routeId: 'r1' } as never,
     });
     openSequence(banc.getState, banc.setState, {
-      title: 'Périls', purpose: 'sequence', steps: buildAuthorPerilSteps(r, interruptId, banc.getState().scene?.id),
+      title: fixtureText('Périls'), purpose: 'sequence', steps: buildAuthorPerilSteps(banc.getState, r, interruptId),
     });
     banc.getState().ensemencerLeTirage(7);
   };
@@ -99,7 +100,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     });
     banc.getState().ensemencerLeTirage(7);
     const joues = runCascadeImmediate(banc.getState, banc.setState,
-      buildAuthorPerilSteps(r, cleDeFixture('terre'), banc.getState().scene?.id) as never, { title: 'Périls', purpose: 'sequence' })!;
+      buildAuthorPerilSteps(banc.getState, r, cleDeFixture('terre')) as never, { title: fixtureText('Périls'), purpose: 'sequence' })!;
     expect(joues.map((s) => s.kind)).toEqual(['perilDeScene', 'chuteDe', 'perilDeScene']);
     const j = banc.getState().journal;
     expect(j.findIndex((l) => texteRedige(l).includes('PERIL-2')))
@@ -140,7 +141,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     });
     banc.getState().ensemencerLeTirage(7);
     runCascadeImmediate(banc.getState, banc.setState,
-      buildAuthorPerilSteps(r, cleDeFixture('terre'), banc.getState().scene?.id) as never, { title: 'Périls', purpose: 'sequence' });
+      buildAuthorPerilSteps(banc.getState, r, cleDeFixture('terre')) as never, { title: fixtureText('Périls'), purpose: 'sequence' });
     const immediat = etatFinal();
 
     expect(interactif.pv, 'les deux chutes ont encaissé').toBeLessThan(190);
@@ -219,12 +220,12 @@ describe('(xii) ROUTE RÉELLE : la chute d’un Test RATÉ passe par la porte, d
   // mesuraient pas la route du `crewHit`. Ceux-ci partent du nœud `test` AUTHORÉ.
   const BE = 3; // Endurance 31 → Bonus d'Endurance 3
 
-  const marinPoste = (id: string, station: string, kind: Combatant['kind'] = 'heros'): Combatant =>
-    marin(id, { kind, station } as Partial<Combatant>);
+  const marinPoste = (id: string, station: string, camp: Combatant['camp'] = 'groupe'): Combatant =>
+    marin(id, { camp, station } as Partial<Combatant>);
   /** La coque, en COMBATTANT complet : une cogue (25 m → Taille MOYENNE) qui porte le nid-de-pie.
    *  Forme entière et non littéral mince — elle traverse le bus de triggers comme n'importe quel corps. */
   const coqueMoyenne = (): Combatant => ({
-    ...marin('hull'), id: 'hull', label: 'La cogue', kind: 'pnj',
+    ...marin('hull'), id: 'hull', label: 'La cogue', camp: 'neutre',
     bodyShape: 'vehicule', creatureId: 'cogue', upgrades: [{ id: 'nid-de-pie' }],
   } as unknown as Combatant);
 
@@ -330,7 +331,7 @@ describe('(xii) ROUTE RÉELLE : la chute d’un Test RATÉ passe par la porte, d
   });
 
   it('(c) MARIN SANS SIÈGE : le socle tire d’office — et la chute l’ATTEINT', () => {
-    const pnj = marinPoste('matelot', 'greement', 'pnj');
+    const pnj = marinPoste('matelot', 'greement', 'neutre');
     monteLeCombat([pnj], []); // enregistré au combat, tenu par PERSONNE
     banc.getState().ensemencerLeTirage(21);
     ouvrirLaBande([pnj], 'combat');
@@ -373,14 +374,14 @@ describe('(xiii) IDENTITÉ sous RÉENTRANCE : deux compteurs vivants, aucun id e
 
   beforeEach(() => { avecLesTables({ appliers: { ...tablesDuJeu().appliers, 'x-pere': (get, set) => {
     fab(set, 'avant');
-    runCascadeImmediate(get, set, [{ id: 'INT', kind: 'x-imm', label: 'i' }] as never, { title: 'in', purpose: 'combat' });
+    runCascadeImmediate(get, set, [{ id: 'INT', kind: 'x-imm', label: 'i' }] as never, { title: fixtureText('in'), purpose: 'combat' });
     fab(set, 'apres');
     return {};
   }, 'x-imm': (_g, set) => { fab(set, 'imm'); return {}; }, 'x-note': (_g, _s, step) => { marque.push(`${step.id}/${step.label}`); return {}; } } }); });
 
   const monte = (): void => {
     banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [] } as never);
-    startCascade(banc.getState, banc.setState, { title: 'T', purpose: 'combat', steps: [{ id: 'PERE', kind: 'x-pere', label: 'p' } as never] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('T'), purpose: 'combat', steps: [{ id: 'PERE', kind: 'x-pere', label: 'p' } as never] });
   };
 
   it('« Tout résoudre » : ids tous distincts, et la réentrance a bien joué son étape', () => {
@@ -447,7 +448,7 @@ describe('(xv) WALKER PUR : une op à DÉ y LÈVE — aucune magnitude tirée en
 describe('(xvi) #2689 — la suite d’une pile de COMBAT repart avec SA cible et SON contexte', () => {
   // Nid-de-pie : hauteur entière (25 m), un seul dé, celui des Dégâts (MDG 70 l.33-37, LDB 15 l.80).
   const vigie = (id: string, pv: number): Combatant =>
-    ({ ...marin(id, { kind: 'heros', wounds: { current: pv, max: 200 } } as Partial<Combatant>), station: 'nid-de-pie' }) as Combatant;
+    ({ ...marin(id, { camp: 'groupe', wounds: { current: pv, max: 200 } } as Partial<Combatant>), station: 'nid-de-pie' }) as Combatant;
   const chuteSur = (on: 'caster' | 'target'): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops: opsDeChute() } } as unknown as Flow);
   const opsSurCible = (ops: unknown[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } } as unknown as Flow);
   const poseLeDe = (v: number): void => { avanceEtapeCascade(banc.getState, () => v); };

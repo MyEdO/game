@@ -2,7 +2,7 @@
 /** Le carnet du kit monté sans affaire d'enquête, sur les objectifs et les Ambitions du groupe (`objectif/<id>`,
  *  `ambition/<id>`, `zonesDuCarnet` de `src/hote/ecran/carnet.ts`), à la forme des états `objectifs` et `ambition` de la maquette
  *  `carnet` (`hotes/godot/cibles/propositions/sources/maquettes/carnet.ts`) ; le choix d'une Ambition, à son emplacement ou
- *  dans celle qu'il change ; l'intrigue d'un objectif, à la forme de `intrigueEnElement`. MyEdO/game#7024 ;
+ *  dans celle qu'il change ; l'intrigue d'un objectif, à la forme de `intrigueEnElement` ; une jauge de campagne. MyEdO/game#7024 ;
  *  MyEdO/game#7025 ; MyEdO/game#7315 ; MyEdO/game#7489 */
 import { expect, it } from 'vitest';
 import type { Element, Entite } from '../../src/hote/elements';
@@ -137,6 +137,21 @@ it('une Ambition tenue qui se change ouvre son choix, le rail restant sur elle ;
   const page = monter('ambition/carte/a1', tenue(ligne('refus', 'Elle a avancé.'))).querySelector('#affaire')!;
   expect([page.querySelector('.plaque')!.classList.contains('fermee'), page.querySelector('.glose')!.textContent]).toEqual([true, 'Elle a avancé.']);
   expect(monter('ambition/carte/a1', tenue(puce('accomplie', 'Accomplie', null))).querySelector('#affaire .tete .etiquette')!.textContent).toBe('Accomplie');
+});
+
+it('une jauge de campagne se range sous « Compagnie » ; l’ouverte dit son palier en étiquette et ce qu’il change, une ligne par effet (MyEdO/game#7486)', () => {
+  const allegeance = entite('jauge/allegeance', 'Allégeance', [puce('palier', 'Neutres', null), ligne('effet/0', '−1 DR envers les Sigmarites militants'), ligne('effet/1', '−1 DR envers les Ulricains militants')]);
+  const corps = monter(undefined, seules(allegeance));
+  expect([...corps.querySelectorAll('#rail .rubrique-du-rail')].map((r) => [r.querySelector('.rub')!.textContent, r.querySelector('.plaque')!.textContent])).toEqual([['Compagnie', 'Allégeance']]);
+  const page = corps.querySelector('#affaire')!;
+  expect([page.querySelector('.titre')!.textContent, page.querySelector('.tete .etiquette')!.textContent, page.querySelector('.bloc .rub')!.textContent]).toEqual(['Allégeance', 'Neutres', 'Ce que cela change']);
+  expect(['−1 DR envers les Sigmarites militants', '−1 DR envers les Ulricains militants'].map((x) => page.querySelector('.bloc')!.textContent!.includes(x))).toEqual([true, true]);
+});
+
+it('l’objectif secret d’un héros dit à qui il est, et qu’il n’est connu que du joueur (MyEdO/game#5278)', () => {
+  const secret = entite('objectif/sceau/gotz', 'Voler le sceau', [ligne('recit', 'Voler le sceau.'), puce('porteur', 'Porteur', 'Gotz'), puce('secret', 'Secret', 'connu de vous seul'), puce('etat', 'En cours', null)]);
+  const contrat = monter(undefined, seules(secret)).querySelector('#affaire .bloc.contrat')!;
+  expect([...contrat.querySelectorAll('.libelle-valeur')].map((l) => [l.querySelector('.rub')!.textContent, l.querySelector('.valeur')!.textContent])).toEqual([['Porteur', 'Gotz'], ['Secret', 'connu de vous seul']]);
 });
 
 it('les rumeurs se rangent sous leur rubrique ; l’ouverte dit ce qu’on raconte, où et quand on l’a entendue, sans contrat (MyEdO/game#7128)', () => {

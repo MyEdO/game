@@ -43,14 +43,14 @@ export interface InanimateSpec {
   inert?: boolean;
 }
 
-/** Construit le `Combatant` transitoire d'un objet inanimé : `kind:'pnj'`, caractéristiques nulles sauf
+/** Construit le `Combatant` transitoire d'un objet inanimé : `camp: 'neutre'`, caractéristiques nulles sauf
  *  l'Endurance de coque, Blessures = pool de coque (0 si inerte), inerte (`psychImmune`, `movement:0`, pas
  *  d'arme). C'est la SOURCE UNIQUE du squelette — `structureCombatant`/`vehicleCombatant` le paramètrent. */
 export function inanimateCombatant(s: InanimateSpec, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const sansBlessures: Omit<Combatant, 'wounds'> = {
     id: s.id,
     label: s.label,
-    kind: 'pnj',
+    camp: 'neutre',
     creatureId: s.refId,
     characteristics: { ...ZERO_CHARS, [CARACTERISTIQUE_D_OBJET]: s.hull?.e ?? 0 },
     advantage: ELAN_NUL,

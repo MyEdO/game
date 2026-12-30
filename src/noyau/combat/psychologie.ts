@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import { nomDe } from '../../engine/nom';
 import type { IconId } from '../../data/schemas/icons';
@@ -382,7 +383,7 @@ export function openRoundStartPsych(get: Get, set: SetFn): void {
   for (const c of battle.combatants) if (!isOutOfAction(c, get().catalogue)) journaliserPsy(get, set, c, PSY.peur, enregistrerLesPeursNeuves(get, c));
   const dues = passeDePsy(get, set, collectRoundStartPsych, battle.round);
   if (!dues.length || roundCascadeBlocked(get)) return; // Maladresse = étape de pendingCascade (déjà couverte)
-  openSequence(get, set, { title: 'Sang-froid', icon: 'ressource/determination', purpose: 'combat', steps: combatPsychBands(get().catalogue)(dues) });
+  openSequence(get, set, { title: t('fenetre.sangFroid'), icon: 'ressource/determination', purpose: 'combat', steps: combatPsychBands(get().catalogue)(dues) });
 }
 
 /**

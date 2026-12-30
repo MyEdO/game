@@ -113,7 +113,7 @@ function ouvrirLeDuel(combined: Partial<TavernCombinedState>, coop = false): [Co
     party: [a, b],
     ...(coop ? { net: { ...initialNet(), mode: 'hote', slots: [0, 1, 0, 0], ownership: { [b.id]: 1 } } } : {}),
   });
-  get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { kind: 'heros', id: b.id } });
+  get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { nature: 'heros', id: b.id } });
   const seq = get().sequence as EtatDeFamille<typeof TAVERN_SEQUENCE>;
   banc.setState({ sequence: { ...seq, chargeUtile: {
     ...seq.chargeUtile,
@@ -177,7 +177,7 @@ describe('Le Cerevis — la donnée porte la règle, et dit ce qui est maison', 
 
   it('la partie s’ouvre sur le Test que la donnée déclare — Pari, à sa Difficulté propre', () => {
     const a = seul();
-    get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { nature: 'profil', id: 'elfe-haut-et-sylvain' } });
     const step = get().pendingCascade!.participants[0];
     expect(step.kind).toBe(TAVERN_ROUND_KIND);
     expect(step.participants!.map((r) => r.difficulty), '« Pari Accessible (+20) », pas le repli Intermédiaire du jeu rapide').toEqual(['accessible', 'accessible']);
@@ -191,7 +191,7 @@ describe('Le Cerevis — la donnée porte la règle, et dit ce qui est maison', 
    */
   it('la fenêtre porte la SECONDE LECTURE (Initiative) dès l’ouverture, sur la MÊME cible que la clôture', () => {
     const a = seul();
-    get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { nature: 'profil', id: 'elfe-haut-et-sylvain' } });
     const rangee = garanti(etapeCourante().participants?.find((r) => r.id === a.id), a.id, 'rangée du challenger');
     const attendue = effectiveTarget(get().party[0], { characteristic: 'initiative' }, 'accessible').target;
     expect(rangee.second, 'aucun second Test caché : la rangée le DIT').toEqual({
@@ -208,7 +208,7 @@ describe('Le Cerevis — la donnée porte la règle, et dit ce qui est maison', 
   it('héros CONTRE héros : CHAQUE rangée de la bande porte SA seconde lecture', () => {
     const [a, b] = tousLesHerosDeScenario(idsDeTest) as Combatant[];
     banc.setState({ battle: null, party: [a, b], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
-    get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { kind: 'heros', id: b.id } });
+    get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { nature: 'heros', id: b.id } });
     const bande = get().pendingCascade!.participants[0];
     expect(bande.participants).toHaveLength(2);
     for (const r of bande.participants!) {
@@ -377,7 +377,7 @@ describe('Le Cerevis — les deux lectures du MÊME dé', () => {
     { graine: 67, de: 99, crans: 1 },
   ])('l’habitué joue le $de d’office sur sa vraie Résistance et prend $crans cran', ({ graine, de, crans }) => {
     const a = seul();
-    get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { kind: 'profil', id: 'nain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { nature: 'profil', id: 'nain' } });
     const seq = get().sequence as EtatDeFamille<typeof TAVERN_SEQUENCE>;
     banc.setState({ sequence: { ...seq, chargeUtile: { ...seq.chargeUtile, combined: {
       echecs: { joueur: 0, adversaire: 2 }, effacements: { joueur: 0, adversaire: 0 }, tour: 1,
@@ -405,7 +405,7 @@ describe('Le Cerevis — les deux lectures du MÊME dé', () => {
 describe('Le Cerevis — les chouettes s’effacent au geste du joueur (NADJ 61 l.7)', () => {
   it('avec des chouettes au tableau, la fenêtre OFFRE l’effacement — et l’effacer en retire une', () => {
     const a = seul();
-    get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'cerevis', opponent: { nature: 'profil', id: 'elfe-haut-et-sylvain' } });
     // Un tour PERDU met une chouette au tableau ; le tour SUIVANT s'ouvre alors sur la question de
     // l'effacement — c'est le cycle du socle qui l'ouvre, aucune fenêtre n'est forgée ici.
     const seq = get().sequence as EtatDeFamille<typeof TAVERN_SEQUENCE>;
@@ -523,7 +523,7 @@ describe('C20 — un joueur SOUS LA TABLE arrête la partie avant terme : l’ar
 
   it('(a) l’État posé hors de la sanction : la clôture dit l’arrêt, une fois, et le compte des marques tranche', () => {
     banc = ouvrirLeBanc({ catalogue, desFixes: true });
-    const a = combattantDeTest({ id: 'a', label: 'A (fixture)', kind: 'heros' });
+    const a = combattantDeTest({ id: 'a', label: 'A (fixture)', camp: 'groupe' });
     poserLEtat(a, ARRET, 1, catalogue, { auteur: null });
     banc.setState({ party: [a], journal: [], tavernGames: null, pendingCascade: null, sequence: {
       definition: TAVERN_SEQUENCE, manche: 2, cumuls: { joueur: 0, adversaire: 1 },
@@ -554,9 +554,9 @@ describe('C20 — un joueur SOUS LA TABLE arrête la partie avant terme : l’ar
       'skills.json': [...collectionDuCatalogue('skills', catalogue), { type: 'skills', id: 'tenue-de-fixture', label: 'Tenue (fixture)', acces: 'base', characteristic: 'endurance', source }],
       'stakes.json': [{ id: 'taverne-partie', type: 'stakes', label: 'Partie (fixture)', cascade: 'combat', template: '{jeu} contre {adversaire}.', form: 'descripteur', source }],
     }), desFixes: true });
-    const a = combattantDeTest({ id: 'a', label: 'A (fixture)', kind: 'heros' });
+    const a = combattantDeTest({ id: 'a', label: 'A (fixture)', camp: 'groupe' });
     a.characteristics.initiative = 10;
-    const temoin = combattantDeTest({ id: 'temoin', label: 'Témoin (fixture)', kind: 'heros' });
+    const temoin = combattantDeTest({ id: 'temoin', label: 'Témoin (fixture)', camp: 'groupe' });
     banc.setState({ party: [a, temoin], journal: [], tavernGames: null, pendingCascade: null, sequence: {
       definition: TAVERN_SEQUENCE, manche: 2, cumuls: { joueur: 0, adversaire: 1 },
       parametres: { combined: structuredClone(collectionDuCatalogue('tavernGames', get().catalogue)[0].combined!) },

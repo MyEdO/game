@@ -93,7 +93,7 @@ describe('Soin aux animaux au noyau : le chien compagnon soigné en combat', () 
     return c;
   };
   function combat(allies: Combatant[]) {
-    const gob = { ...homme(), id: 'gob', kind: 'ennemi', pos: { x: 9, y: 9 } } as Combatant;
+    const gob = { ...homme(), id: 'gob', camp: 'ennemis', pos: { x: 9, y: 9 } } as Combatant;
     const combatants = [...allies, gob];
     const order = combatants.map((c) => c.id);
     banc.setState({ mode: 'battle', battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: 'soins', selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], over: null } as never });

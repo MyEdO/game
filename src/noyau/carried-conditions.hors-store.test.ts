@@ -56,9 +56,9 @@ const SRC = { category: 'spells', id: CHAMON } as const;
 /** BFM 3 (Force Mentale 35) : la Durée du Sort vaut 3 Rounds. */
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 };
 
-const mk = (kind: Combatant['kind'], id: string, over: Partial<Combatant> = {}): Combatant =>
+const mk = (camp: Combatant['camp'], id: string, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id, label: id, kind, characteristics: { ...CHARS },
+    id, label: id, camp, characteristics: { ...CHARS },
     wounds: blessuresDeBase(40), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, resolve: 3, engagedWith: [], size: 'moyenne', activeEffects: [],
@@ -112,8 +112,8 @@ let cible: Combatant;
 beforeEach(() => {
   banc = ouvrirLeBanc();
   seedBattleRng(1);
-  mage = mk('ennemi', 'mage', { pos: { x: 0, y: 0 } });
-  cible = mk('heros', 'victime', { pos: { x: 2, y: 0 } });
+  mage = mk('ennemis', 'mage', { pos: { x: 0, y: 0 } });
+  cible = mk('groupe', 'victime', { pos: { x: 2, y: 0 } });
   setBattle([mage, cible]);
 });
 
@@ -300,7 +300,7 @@ describe('Verrou d’État (LDB 18) et source d’un pion dérivé', () => {
   });
 
   it('un retrait NATIF reste INERTE sur un pion verrouillé (LDB 18) — le verrou ne protège que de LUI', () => {
-    const c = mk('heros', 'blesse');
+    const c = mk('groupe', 'blesse');
     poserLEtat(c, 'aveugle', 1, catalogueDuProcessus(), { pose: { unlockBy: 'medicalAid' } });
     retirerLEtat(c, 'aveugle', 1, catalogueDuProcessus());
     expect(stacks(c, 'aveugle'), 'le verrou d’acte de soin n’a pas tenu contre un retrait natif').toBe(1);
@@ -339,7 +339,7 @@ describe('op `condition { carried }` — refus NOMINATIFS (#1695)', () => {
   });
 
   it('« carried » sans DURÉE de contexte : erreur nommée, rien posé (#6723)', () => {
-    const c = mk('heros', 'seul');
+    const c = mk('groupe', 'seul');
     expect(() => applyOps(c, [{ op: 'condition', id: { id: 'sonne' }, carried: true }], { auteurId: null, idNeuf: idsDeTest })).toThrow(/durée de l’op.*condition/);
     expect(stacks(c, 'sonne'), 'un État PORTÉ a été posé sans source à durée — il serait permanent').toBe(0);
     expect(c.activeEffects ?? [], 'un effet porteur PERMANENT a été posé').toHaveLength(0);
@@ -360,7 +360,7 @@ describe('op `condition { carried }` — refus NOMINATIFS (#1695)', () => {
 
 describe('pose d’un État porté : la durée dite au journal (#4948)', () => {
   it('deux porteurs du même État : la re-pose dit le reste du porteur le PLUS LONG', () => {
-    const c = mk('heros', 'deux');
+    const c = mk('groupe', 'deux');
     for (const n of [2, 7]) applyOps(c, [{ op: 'condition', id: { id: 'inconscient' }, value: 1, carried: true, durationRounds: n }], { auteurId: null, idNeuf: idsDeTest, label: 'Purifier la chair' });
     projeterLesEtats(c, c.conditions.filter((x) => x.id !== 'inconscient'));
     expect(faitsDe(syncDerivedConditions(c))).toEqual([expect.objectContaining({ genre: 'etat', id: 'inconscient', valeur: 1, duree: { rounds: 7 } })]);

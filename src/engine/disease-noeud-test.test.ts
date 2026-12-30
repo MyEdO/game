@@ -24,6 +24,7 @@ const resistance = idDeFixtureSousCatalogue('skill', 'resistance', undefined, vi
 const toxine = idDeFixtureSousCatalogue('symptome', 'toxine-du-banc', undefined, vide);
 const fievre = idDeFixtureSousCatalogue('symptome', 'fievre-du-banc', undefined, vide);
 const maladieId = idDeFixtureSousCatalogue('maladie', 'pneumonie-du-banc', undefined, vide);
+const toxineAigueId = idDeFixtureSousCatalogue('maladie', 'toxine-aigue-du-banc', undefined, vide);
 const test = { skill: { id: resistance } };
 type OpDAuteur = z.output<typeof gameOpSchema>;
 const effet = (...ops: OpDAuteur[]) => ({ kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops } });
@@ -55,7 +56,7 @@ const cat = catalogueDeTest({
     source: { ...ldb, page: 129, note: 'LDB 09 l.465' },
   }],
   'symptoms.json': [symptome, { id: fievre, type: 'symptoms', label: 'Fièvre du banc', source: { ...ldb, page: 189 }, desc: 'Fixture.' }],
-  'maladies.json': [maladie],
+  'maladies.json': [maladie, { ...maladie, id: toxineAigueId, label: 'Toxine aiguë du banc', dailyTest: undefined }],
 });
 
 describe('schéma des nœuds de cycle de maladie', () => {
@@ -167,14 +168,14 @@ describe('le moteur diffère l’épreuve écrite dans le nœud', () => {
     expect(symptomOnTick(inst, cat)).toEqual({ difficulty, test, onFail: opsEchec });
 
     const c = combattantDeTest({ diseases: [{
-      id: 'toxine-aigue-du-banc', phase: 'active', symptoms: [inst],
+      id: toxineAigueId, phase: 'active', symptoms: [inst],
       minutesLeft: 3 * MINUTES_PER_DAY, durationMinutes: 3 * MINUTES_PER_DAY,
     }] });
     const { specs, defer } = porteEntretien();
     tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), defer, undefined, cat);
     expect(specs).toMatchObject([{
       kind: 'maladie-test-quotidien', difficulty, test,
-      meta: { source: { kind: 'maladie', id: 'toxine-aigue-du-banc' }, symptom: toxine, opsEchec },
+      meta: { source: { kind: 'maladie', id: toxineAigueId }, symptom: toxine, opsEchec },
     }]);
   });
 

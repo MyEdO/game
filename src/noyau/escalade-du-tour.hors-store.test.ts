@@ -39,8 +39,8 @@ function falaise(climb: WallClimb, metres: number): Scene {
 /** `h` à `pos`, son tour, face à `x` ; Escalade 30, Mouvement 4. */
 function monter({ climb = { kind: 'surface' }, metres = 6, pos = PIED, h = {}, x = {} }: { climb?: WallClimb; metres?: number; pos?: typeof PIED; h?: SurchargeDeCombattant; x?: SurchargeDeCombattant } = {}): void {
   poser(banc, [
-    combattantDeTest({ id: 'h', label: 'Hilda', kind: 'heros', pos: { ...pos }, ...h }),
-    combattantDeTest({ id: 'x', label: 'X', kind: 'ennemi', pos: { x: 5, y: 5 }, ...x }),
+    combattantDeTest({ id: 'h', label: 'Hilda', camp: 'groupe', pos: { ...pos }, ...h }),
+    combattantDeTest({ id: 'x', label: 'X', camp: 'ennemis', pos: { x: 5, y: 5 }, ...x }),
   ], 'h');
   const scene = falaise(climb, metres);
   banc.setState({ scene });

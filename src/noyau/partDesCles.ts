@@ -65,7 +65,7 @@ export const PART_DES_CLES = {
 
   party: 'bande', possessions: 'bande', detenus: 'bande', tourDeCampagne: 'bande',
   flags: 'bande', explored: 'bande', personnesVues: 'bande', meneurChoisi: 'bande', journal: 'bande', reperesDuJournal: 'bande', clues: 'bande', dialogueHistory: 'bande',
-  abattus: 'bande', combatsRapportes: 'bande', ambitionsSoldees: 'bande',
+  abattus: 'bande', combatsRapportes: 'bande', ambitionsSoldees: 'bande', jauges: 'bande',
   objectives: 'bande', objectifsSoldes: 'bande', etapesFranchies: 'bande', ambitionsPrises: 'bande', placesDAmbition: 'bande',
   bank: 'bande', favors: 'bande', pendingOrders: 'bande', rumeurs: 'bande', meteosDuCiel: 'bande',
   etatDeContagion: 'bande',
@@ -78,7 +78,7 @@ export const PART_DES_CLES = {
   etats: 'monde', identitesFigees: 'monde', tenants: 'monde', postesDesLieux: 'monde', ententes: 'monde', reputations: 'monde', accords: 'monde', pourparlers: 'monde', affiches: 'monde', candidats: 'monde', entreprises: 'monde', fretDesLieux: 'monde',
   ravitaillementEchange: 'monde', mecenes: 'monde', ruinesAnnoncees: 'monde', blocus: 'monde', guetRenforce: 'monde', jungle: 'monde', villes: 'monde', tresors: 'monde', etatsPosesDesLieux: 'monde',
   vessel: 'monde', remisesDeDocument: 'monde',
-  modificateursDuMarcheDIntermede: 'monde', alterationsDuMarche: 'monde',
+  modificateursDuMarcheDIntermede: 'monde', alterationsDuMarche: 'monde', niveau: 'monde',
 
   screen: 'partie', scene: 'partie', mode: 'partie', partyWiped: 'partie', facing: 'partie', localIntent: 'partie', dispelCarrierId: 'partie', refus: 'partie',
   creation: 'partie', partyPos: 'partie', lightLevel: 'partie', net: 'partie', battle: 'partie', site: 'partie',
@@ -86,7 +86,7 @@ export const PART_DES_CLES = {
   medic: 'partie', interlude: 'partie', massBattle: 'partie', serieSubie: 'partie', pnjsHeberges: 'partie', critiquesSuspendus: 'partie',
   cargoRaid: 'partie', document: 'partie', previousScene: 'partie', enSceneDepuis: 'partie',
   travelPlan: 'partie', billetEnMain: 'partie', marchandagesDeBillet: 'partie', travelRecap: 'partie', worldMapOpen: 'partie', cadreDeLaCarte: 'partie',
-  expositionsDesLies: 'partie', fateSaveQueue: 'partie', deferredUpkeepQueue: 'partie', suspendedCascades: 'partie', sequence: 'partie',
+  expositionsDesLies: 'partie', fateSaveQueue: 'partie', deferredUpkeepQueue: 'partie', dissipationsDHorloge: 'partie', suspendedCascades: 'partie', sequence: 'partie',
   actorAim: 'partie', actorMove: 'partie', actorAoe: 'partie', preemptAiming: 'partie',
   pendingOuverture: 'partie', pendingChapterRecap: 'partie',
   pendingSiegeAim: 'partie', pendingZoneADeplacer: 'partie', pendingInteract: 'partie',
@@ -140,8 +140,8 @@ type Destinee = Pick<EtatDeJeu, 'succession' | 'dossiersDeDestinee'>;
 type EtatDesPorteurs = EtatDesCompagniesEtPlaces & Destinee & Pick<EtatDeJeu, CleAPorteur | 'scheduledEffects' | 'etatDeContagion' | keyof MemoireDeCompagnie | 'flags'>;
 
 /** La mémoire de la partie `s` que la compagnie du groupe reprend à sa sortie (`Compagnie.memoire`). PUR. */
-export const memoireDuGroupe = ({ explored, personnesVues, meneurChoisi, journal, reperesDuJournal, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees }: MemoireDeCompagnie): MemoireDeCompagnie =>
-  ({ explored, personnesVues, meneurChoisi, journal, reperesDuJournal, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees });
+export const memoireDuGroupe = ({ explored, personnesVues, meneurChoisi, journal, reperesDuJournal, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees, jauges }: MemoireDeCompagnie): MemoireDeCompagnie =>
+  ({ explored, personnesVues, meneurChoisi, journal, reperesDuJournal, clues, dialogueHistory, abattus, combatsRapportes, ambitionsSoldees, jauges });
 
 /** La mémoire de la compagnie `id` de `s` (`Compagnie.memoire`), vide sans elle. PUR. */
 export const memoireDeLaCompagnie = (s: Pick<Jeu, 'compagnies' | 'gameTime'>, id: IdDeCompagnie): MemoireDeCompagnie =>
@@ -206,11 +206,17 @@ function seDit(fait: EtatDeJeu['faitsDuTour'][number]['fait'], connu: (id: strin
   return sujet !== undefined && connu(sujet.id);
 }
 
+/** Les rangs `requis` parmi les faits `faits`, avec ceux de leurs origines, de proche en proche. PUR. MyEdO/game#7008 */
+export function avecLeursOrigines(faits: EtatDeJeu['faitsDuTour'], requis: Iterable<number>): ReadonlySet<number> {
+  const tous = new Set(requis);
+  for (const { rang, fait } of [...faits].reverse()) if (tous.has(rang) && 'origine' in fait) tous.add(fait.origine);
+  return tous;
+}
+
 /** Les faits `faits` qu'une bande apprend sous `ReglageDuTour.vue` : ceux qui ne nomment aucune compagnie, ou l'une des siennes ; un fait
  *  né d'un autre suit son origine ; et ceux des rangs `requis`, leurs origines comprises. PUR. MyEdO/game#7875 */
 function faitsAppris(faits: EtatDeJeu['faitsDuTour'], sienne: (id: string) => boolean, requis: ReadonlySet<number>): EtatDeJeu['faitsDuTour'] {
-  const tous = new Set(requis);
-  for (const { rang, fait } of [...faits].reverse()) if (tous.has(rang) && 'origine' in fait) tous.add(fait.origine);
+  const tous = avecLeursOrigines(faits, requis);
   const appris = new Set<number>();
   for (const { rang, fait } of faits) {
     const bandes = bandesDuFait(fait);

@@ -65,8 +65,8 @@ const relu = (id: string): Combatant => get().battle!.combatants.find((c) => c.i
 
 /** Le Troll `traits` actif face à un héros, en combat sur la rive. */
 function combat(traits: Combatant['traits'], over: Partial<Combatant> = {}): Combatant {
-  const troll = combattantDeTest({ id: 't', kind: 'ennemi', label: 'Troll', traits, wounds: blessuresDeBase(30), pos: SOL, ...over });
-  const heros = combattantDeTest({ id: 'h', kind: 'heros', label: 'Héros', pos: { x: 2, y: 0 } });
+  const troll = combattantDeTest({ id: 't', camp: 'ennemis', label: 'Troll', traits, wounds: blessuresDeBase(30), pos: SOL, ...over });
+  const heros = combattantDeTest({ id: 'h', camp: 'groupe', label: 'Héros', pos: { x: 2, y: 0 } });
   banc.setState({
     scene: SCENE, party: [heros], pendingLogQueue: [],
     battle: { combatants: [troll, heros], order: ['t', 'h'], turn: 0, round: 1, log: [], over: null, movementUsed: 0, movedPreAction: false, acted: false } as never,
@@ -95,7 +95,7 @@ describe('Régénération pourrie — le dé du Trait divisé, ses seuils au dé
   /** Les Blessures que la Régénération rend au porteur sur le dé `n`, posé à la porte des jets (porteur tenu par un joueur,
    *  cadence manuelle), et ses Blessures critiques restantes. */
   const regenerer = (traits: Combatant['traits'], n: number, blessures = 5) => {
-    const troll = combat(traits, { kind: 'heros', wounds: blessuresDeBase(30, blessures), criticalWounds: 1, traumas: [{ uid: 'f', label: 'Fracture', traumaId: 'fracture-bras-mineure', location: 'brasG', kind: 'fracture' }] });
+    const troll = combat(traits, { camp: 'groupe', wounds: blessuresDeBase(30, blessures), criticalWounds: 1, traumas: [{ uid: 'f', label: 'Fracture', traumaId: 'fracture-bras-mineure', location: 'brasG', kind: 'fracture' }] });
     setCadence('manuel');
     fireTriggers(get, troll, 'onRoundStart', { set: banc.setState });
     draineEtapes(get, 50, poseSurDeNonTombe(n));

@@ -1,6 +1,5 @@
 /** Les LIBELLÉS d'un jet et de ses étapes : cible effective, intitulé, sujet, précision, manche. */
 import { nomDe } from '../engine/nom';
-import type { Get } from './flowTypes';
 import type { Combatant, Difficulty } from '../engine/types';
 import type { OpposedFreeze } from './pendings/gels';
 import type { PlayerText } from '../i18n/playerText';
@@ -72,7 +71,7 @@ export interface RollLabelRef {
  *  coordinateur) : plus un call-site n'assemble `${actor.name} — ${action} (${skill})` à la main.
  *  `action` = `req.actionLabel` (nom seul) ; le détail (compétence/carac) est omis si le Test ne porte
  *  ni compétence ni caractéristique. Position : `step.label` (sous-titre d'étape) — JAMAIS le titre de
- *  cascade (`rollTitle`, plus court, pas de duplication).
+ *  cascade (`RollRequest.actionLabel`, plus court, pas de duplication).
  *  La DIFFICULTÉ n'est PAS ici (#1072) : elle vit sur la LIGNE du jet (`CascadeStep.difficulty` →
  *  `RollLine`). L'écrire aussi dans ce sous-titre serait le double rendu de classe #352.
  *
@@ -106,13 +105,6 @@ export function stepManche(n: number | string, quoi: PlayerText): PlayerText {
   return t('step.manche', { n, quoi });
 }
 
-/** « {n}/{m} » : un RANG dans un total (phase courante, lancer d'une volée). Purement numérique — le
- *  gabarit ne porte AUCUN mot, il porte le séparateur, qui est ce qu'une 2ᵉ langue déplace. C'est la
- *  raison d'être d'une fabrique ici plutôt que d'un gabarit au flux : sans elle, chaque site qui
- *  compte « n sur m » écrirait sa propre barre oblique hors du catalogue. */
-export function stepFraction(n: number | string, m: number | string): PlayerText {
-  return t('step.fraction', { n, m });
-}
 
 /** « Prolonger {quoi} [?] » : reconduire un effet en cours — la variante interrogative est la DÉCISION,
  *  l'affirmative le Test qui la suit. */
@@ -128,16 +120,5 @@ export function stepPsych(kind: string, indice: number | string): PlayerText {
 /** « {compétence} · Sans Peur » : la RANGÉE dont le Test est allégé par Sans Peur (Ennemi). LDB 10 l.1047 */
 export function stepSansPeur(skill: PlayerText, cat: Catalogue = catalogueDuProcessus()): PlayerText {
   return t('step.sansPeur', { skill, talent: sansPeurLabel(cat) });
-}
 
-/**
- * TITRE d'un jet — SOURCE UNIQUE (#295 Lot 0, Décision 1a ; réduit au fix de classe #352). C'est
- * `req.actionLabel` SEUL — jamais recomposé avec acteur/compétence/difficulté : ce détail vit DÉJÀ
- * dans `step.label` (`buildMonoStep`, via `composeRollLabel`), rendu en SOUS-TITRE par la fenêtre.
- * Un titre composé comme `step.label` produirait un DOUBLE RENDU exact (#352 — bug rapporté : la même
- * ligne « Héros — Action (Compétence Difficulté) » deux fois dans la modale).
- */
-export function rollTitle(get: Get, req: RollRequest): string {
-  void get;
-  return req.actionLabel;
 }

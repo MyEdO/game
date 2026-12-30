@@ -224,7 +224,7 @@ export function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDePr
     const { plan, compte } = planifie;
     loc = compte.lieu;
     blessures = compte.compte.blessures;
-    const ctx: DeviationCtx = { attackerId: caster.id, attackerKind: caster.kind, weapon: spell.label, coup: suspendu, source: sortDuCoup(suspendu), woundsDealt: blessures };
+    const ctx: DeviationCtx = { attackerId: caster.id, attackerKind: caster.camp, weapon: spell.label, coup: suspendu, source: sortDuCoup(suspendu), woundsDealt: blessures };
     const nature = natureDuCoup(get(), ctx, cible);
     typesDesDegats = nature.typesDesDegats ?? [];
     lignes.push(...preEncaisser(cible, loc, blessures, suspendu, caster.id, nature, get().catalogue));

@@ -59,7 +59,7 @@ describe('Dose — une par période et par buveur', () => {
     const banc = avecDeuxDoses('potion-de-guerison', grandBlesse);
     const h = veteran(banc);
     const H = { ...entreeEnRencontre(h, []), pos: { x: 1, y: 1 } };
-    const E = { ...entreeEnRencontre(h, []), id: 'ennemi', kind: 'ennemi' as const, items: [], pos: { x: 3, y: 1 } };
+    const E = { ...entreeEnRencontre(h, []), id: 'ennemi', camp: 'ennemis' as const, items: [], pos: { x: 3, y: 1 } };
     banc.setState({ battle: { combatants: [H, E], order: [H.id, E.id], turn: 0, round: 1, acted: false, log: [], over: null } as never });
     banc.actions.utiliserLObjet('dose-1');
     banc.actions.utiliserLObjet('dose-2');

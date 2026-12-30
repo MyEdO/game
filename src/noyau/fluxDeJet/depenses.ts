@@ -2,7 +2,7 @@
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant, LigneDeSource } from '../../engine/types';
 import { RULE_REF } from '../../engine/ruleRefs';
-import { refLabel } from '../../data/schemas/catalogue/libelles';
+import { libelleDeLaCible } from '../../data/schemas/catalogue/libelles';
 import type { Commit, PendingBase } from './contrat';
 import {
   type JetLuParLaRelance,
@@ -30,7 +30,7 @@ import { cadenceAuto } from '../../engine/cadence';
 import { d100 } from '../../engine/dice';
 import { battleRng } from '../battleRng';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { type ReserveVariee, varierLaReserve } from '../../engine/talentEffects';
+import { type ReserveVariee, varierCeQueDitLaDonnee } from '../../engine/talentEffects';
 import { type FaitDeReserve, entreeDeFait } from '../../engine/faits';
 import { clampFixedRoll } from '../../engine/fixedDie';
 import type { FaveurDuPacte } from '../../engine/corruption';
@@ -39,7 +39,7 @@ import type { FaveurDuPacte } from '../../engine/corruption';
 /** La source d'Avantage qu'achète la Chance, une par Test (`avecSource`), nommée sous `cat`. CRB 025 l.9 ; CRB 024 l.54 */
 export const sourceDeLAvantageAchete = (cat: Catalogue): LigneDeSource => {
   const ref = RULE_REF.chance;
-  return { label: refLabel(ref.category, { id: ref.id }, undefined, cat), famille: 'jet', ref, sens: 'avantage', cause: `${ref.category}/${ref.id}` };
+  return { label: libelleDeLaCible(ref, cat), famille: 'jet', ref, sens: 'avantage', cause: `${ref.category}/${ref.id}` };
 };
 
 /** Lance un slot non encore lancé (pas de dépense de point, pas de re-rendu). */
@@ -131,10 +131,10 @@ export function opForceSuccess<P extends PendingBase>(
 ): boolean {
   const patch = resolveForced();
   if (!patch) return false; // `null` = rien à forcer sur ce dé → pas de dépense
-  let fait: FaitDeReserve | null = null;
-  const commis = commit(patch, { forced: true, touch: true, depense: () => { fait = varierLaReserve(actor, reserve, -1); } });
-  if (fait) journaliser(get, set, [entreeDeFait(actor, fait)], 'information', { actorId: actor.id });
-  corrompreParLaChance(get, set, actor, fait);
+  let faits: FaitDeReserve[] = [];
+  const commis = commit(patch, { forced: true, touch: true, depense: () => { faits = varierCeQueDitLaDonnee(actor, reserve, -1, get().catalogue); } });
+  if (faits.length) journaliser(get, set, faits.map((fait) => entreeDeFait(actor, fait)), 'information', { actorId: actor.id });
+  corrompreParLaChance(get, set, actor, faits[0] ?? null);
   return commis;
 }
 

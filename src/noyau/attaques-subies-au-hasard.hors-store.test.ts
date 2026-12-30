@@ -82,7 +82,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
 
   it('le membre tiré au registre prend le profil de son rôle, en camp `pnj`, nommé par son rôle ; la série le frappe, le groupe intact (MDG 79 l.65 ; MDG 77 l.22-97)', () => {
     const { banc, H, membre } = serieSurLeMembre({ crew: [{ role: 'timonier', count: 15 }] }, touches, 1);
-    expect(membre()).toMatchObject({ creatureId: 'marin', kind: 'pnj', label: 'Timonier' });
+    expect(membre()).toMatchObject({ creatureId: 'marin', camp: 'neutre', label: 'Timonier' });
     expect(membre().wounds.current).toBeLessThan(membre().wounds.max);
     const s = banc.getState();
     expect(s.serieSubie).toBeNull();
@@ -257,8 +257,8 @@ describe('la série d’attaques subies d’une victoire (#5663)', () => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const bataille = banc.getState().battle!;
-    const [heros] = bataille.combatants.filter((c) => c.kind === 'heros');
-    for (const c of bataille.combatants) if (c.kind === 'ennemi') { c.traits = (c.traits ?? []).filter((x) => x.id !== 'corruption'); c.dead = true; }
+    const [heros] = bataille.combatants.filter((c) => c.camp === 'groupe');
+    for (const c of bataille.combatants) if (c.camp === 'ennemis') { c.traits = (c.traits ?? []).filter((x) => x.id !== 'corruption'); c.dead = true; }
     heros.corruption = 0;
     banc.setState({ battle: { ...bataille, onVictory: flowFromEffects([attaques('heros', heros.id)]) }, pendingCascade: null, suspendedCascades: [], pendingLogQueue: [] });
     checkBattleOver(banc.getState, banc.setState);

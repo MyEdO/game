@@ -43,6 +43,12 @@ describe('le thème du kit aux options d’une page (#7617)', () => {
   it('une page sans choix gardé prend le sien', () => {
     installerLaPage('clair');
     expect(pose()).toBe('clair');
+    installerLaPage('empire');
+    expect(options().lu()).not.toContain('Bois');
+    localStorage.setItem('wfrp4.theme', 'bois');
+    installerLaPage('empire');
+    expect(pose(), 'le bois, choisi ailleurs, cède à celui de la page').toBe('empire');
+    localStorage.clear();
     installerLaPage();
     expect(pose()).toBeUndefined();
   });

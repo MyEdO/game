@@ -23,6 +23,7 @@ import type { NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { garanti } from '../lib/garanti';
 
 /** Fixtures : références d'avancement par id. */
@@ -32,7 +33,7 @@ const hero = (xp: number): Combatant =>
   (blessuresSurLeProfil({
     id: 'h',
     name: 'H',
-    kind: 'heros',
+    camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(10),
     advantage: elanFixe(0),
@@ -210,9 +211,14 @@ describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', (
       characteristics: ['agilite'],
     },
   ];
+  const source = { book: 'livre-de-base' as const, page: 1 };
+  const cat = catalogueAvec({
+    'skills.json': LEVELS.flatMap((l) => l.skills as { id: string }[]).map(({ id }) => ({ id, type: 'skills' as const, label: id, characteristic: 'agilite' as const, acces: 'base' as const, specs: [], source })),
+    'talents.json': LEVELS.flatMap((l) => l.talents as { id: string }[]).map(({ id }) => ({ id, type: 'talents' as const, label: id, max: 1, test: null, specs: [], source })),
+  });
   const completionOpts = (level: number) => ({
-    skillSlots: skillSlots(LEVELS, level),
-    talentSlots: talentSlots(LEVELS, level),
+    skillSlots: skillSlots(LEVELS, level, cat),
+    talentSlots: talentSlots(LEVELS, level, cat),
     careerChars: LEVELS.filter((l) => l.niveau <= level).flatMap((l) => l.characteristics),
     designations: {},
   });
@@ -236,49 +242,49 @@ describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', (
     expect(careerCompletionAdvances(4)).toBe(20);
   });
   it('isCareerLevelComplete : vrai avec les 3 caracs DE CARRIÈRE + 8 compétences + 1 talent', () => {
-    expect(isCareerLevelComplete(completedHero(0), 1, completionOpts(1))).toBe(true);
+    expect(isCareerLevelComplete(completedHero(0), 1, completionOpts(1), cat)).toBe(true);
   });
   it('isCareerLevelComplete : faux si une caractéristique DE CARRIÈRE sous le seuil', () => {
     const h = completedHero(0);
     h.charAdvances!.endurance = 4;
-    expect(isCareerLevelComplete(h, 1, completionOpts(1))).toBe(false);
+    expect(isCareerLevelComplete(h, 1, completionOpts(1), cat)).toBe(false);
   });
   it('isCareerLevelComplete : les caracs HORS carrière ne comptent pas', () => {
     const h = completedHero(0);
     h.charAdvances = { ...h.charAdvances, sociabilite: 0 }; // Soc hors carrière à 0 → sans effet
-    expect(isCareerLevelComplete(h, 1, completionOpts(1))).toBe(true);
+    expect(isCareerLevelComplete(h, 1, completionOpts(1), cat)).toBe(true);
   });
   it('isCareerLevelComplete : faux si moins de 8 compétences au seuil', () => {
     const h = completedHero(0);
     h.skills = h.skills.slice(0, 7);
-    expect(isCareerLevelComplete(h, 1, completionOpts(1))).toBe(false);
+    expect(isCareerLevelComplete(h, 1, completionOpts(1), cat)).toBe(false);
   });
   it('isCareerLevelComplete : faux sans aucun talent du Niveau', () => {
     const h = completedHero(0);
     h.talents = [];
-    expect(isCareerLevelComplete(h, 1, completionOpts(1))).toBe(false);
+    expect(isCareerLevelComplete(h, 1, completionOpts(1), cat)).toBe(false);
   });
   it('niveau 2 : seuil 10, compétences CUMULATIVES (l.78) mais talent du niveau COURANT (LDB 07 l.103)', () => {
     const h = completedHero(0);
     h.careerLevel = 2;
     h.charAdvances = { 'capacite-de-combat': 10, force: 10, endurance: 10, agilite: 10 };
     h.skills = h.skills.map((s) => ({ ...s, advances: 10 })); // 8 compétences du Niveau 1 à 10
-    expect(isCareerLevelComplete(h, 2, completionOpts(2))).toBe(false); // T1 n'est PAS du niveau 2
+    expect(isCareerLevelComplete(h, 2, completionOpts(2), cat)).toBe(false); // T1 n'est PAS du niveau 2
     h.talents = [{ talentId: 't3', times: 1 }];
-    expect(isCareerLevelComplete(h, 2, completionOpts(2))).toBe(true);
+    expect(isCareerLevelComplete(h, 2, completionOpts(2), cat)).toBe(true);
   });
   it('un emplacement « (Toutes) » est tenu par la mieux montée de ses spécialisations (CRB 018 l.107)', () => {
     const levels: EmplacementsDuNiveau[] = [{ niveau: 1, skills: [...A(['s1', 's2', 's3', 's4', 's5', 's6', 's7']), { id: 'savoir', choix: 'toutes' }], talents: A(['t1']) }];
-    const opts = { ...completionOpts(1), skillSlots: skillSlots(levels, 1), talentSlots: talentSlots(levels, 1) };
+    const opts = { ...completionOpts(1), skillSlots: skillSlots(levels, 1, cat), talentSlots: talentSlots(levels, 1, cat) };
     const h = completedHero(0);
     h.skills = [
       ...h.skills.slice(0, 7),
       { id: 'savoir', spec: 'reikland', characteristic: 'intelligence', advances: 3 },
       { id: 'savoir', spec: 'remedes', characteristic: 'intelligence', advances: 4 },
     ] as Combatant['skills'];
-    expect(isCareerLevelComplete(h, 1, opts)).toBe(false);
+    expect(isCareerLevelComplete(h, 1, opts, cat)).toBe(false);
     h.skills[8] = { ...h.skills[8], advances: 5 };
-    expect(isCareerLevelComplete(h, 1, opts)).toBe(true);
+    expect(isCareerLevelComplete(h, 1, opts, cat)).toBe(true);
   });
   it('coutDuChangement : 100 si complété, 200 sinon (l.120)', () => {
     expect(coutDuChangement(hero(0), true)).toBe(100);

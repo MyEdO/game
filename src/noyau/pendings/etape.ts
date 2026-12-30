@@ -3,6 +3,7 @@ import type { AttaqueDue } from './attaque';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { IdDeCompagnie, IdDeVoie } from '../designations';
 import type { IconId } from '../../data/schemas/icons';
+import type { PairedSense } from '../../engine/ops/contexte';
 import type { Difficulty, EchecDuTestDAgir, EffectSource, ContexteDeTest, Main, LigneDeDR } from '../../engine/types';
 import type { Status } from '../../engine/money';
 import type { LaissezPasser } from '../../engine/actesReconnus';
@@ -56,7 +57,7 @@ import type {
 } from './cloture';
 import type { ColonnesDeMutation, PendingMutationStep, PendingMiscastStep, PendingBladeTrap, PendingDeuxJets } from './incident';
 import type { CorruptionDue, CoupALocaliser, CritiqueSansTouche, IllusionDeCritique, RevealEntry, PendingDeviation, PendingCritSeverity } from './critique';
-import type { BordeeAJouer, CritiqueDeStructureDu, TirAuHasardDu, TirsDeBordee } from './coup';
+import type { BordeeAJouer, CritiqueDeStructureDu, DebrisDus, TirAuHasardDu, TirsDeBordee } from './coup';
 import type { EtapeDeVortex, PendingAmorti, QueueDuCoup, RenvoiDuCoup, PendingWardSave, PendingAbsorption, PendingCasseDArme } from './suiteDuCoup';
 import type { SoinDeclare, SoinJoue } from './soin';
 import type { DefenseDue } from './defense';
@@ -104,6 +105,7 @@ export interface CascadeStepMeta {
     | { compagnie: IdDeCompagnie; proie: IdDeCompagnie }
     | CritiqueSansTouche
     | CritiqueDeStructureDu
+    | DebrisDus
     | CoutChiffre
     | readonly DeclarationDeContreSort[]
     | DeDeNaissance
@@ -177,6 +179,7 @@ export interface CascadeStepMeta {
     | import('./test').TestDeScene
     | import('./testEtendu').TestEtendu
     | import('./testEtendu').PorteAEnfoncer
+    | import('./testEtendu').TestDeChacun
     | import('../effets/testDuFlux').TestSocialEnAttente
     | TirAuHasardDu
     | BordeeAJouer
@@ -244,6 +247,8 @@ export interface CascadeStepMeta {
   ambitionIds?: string[];
   /** LDB 14 l.140-149 ; CRB 021 l.195 */
   dispersion?: DispersionDifferee;
+  /** L'uid de l'arme dont le dé jette les tirs du chargeur. LRCC 21 l.288 */
+  armeDuChargeur?: string;
   /** VDM 10 l.78-97 */
   vortex?: EtapeDeVortex;
   /** La zone du tourbillon où est le navire `hullId`. MDG 67 l.55-78 */
@@ -268,6 +273,8 @@ export interface CascadeStepMeta {
   tirDeBatterie?: BordeeAJouer;
   /** Le Critique que l'étape tire sur la Structure. AA 77 l.20-35 */
   critiqueDeStructure?: CritiqueDeStructureDu;
+  /** Le coup de la rangée `rangee` que l'étape `debrisDeStructure` inflige à l'un des `candidats`. AA 77 l.28 */
+  debris?: DebrisDus;
   /** Le tir dont le dé `victimeDuTir` désigne la victime. LDB 14 l.104, l.114 ; CRB 036 l.203 */
   tirAuHasard?: TirAuHasardDu;
   /** La Charge que l'étape fait attendre : renverser ou écarter, la réponse d'une créature, la cible au bout. AA 68 l.23-27 */
@@ -398,6 +405,8 @@ export interface CascadeStepMeta {
   testDeScene?: import('./test').TestDeScene;
   /** Le Test étendu dont l'étape `testEtendu` joue un Round (`testsDeScene.ts`). LDB 12 l.170-185 */
   testEtendu?: import('./testEtendu').TestEtendu;
+  /** Le Test étendu de chacun dont l'issue `testDeChacun` joue la suite. LRC 093 l.61 */
+  testDeChacun?: import('./testEtendu').TestDeChacun;
   /** La porte dont l'étape `enfoncerLaPorte` joue un Round. EDO 80 l.11-17 */
   porte?: import('./testEtendu').PorteAEnfoncer;
   /** Ce que porte le Test d'une Activité (`openCatalogActivity`). LDB 23 l.5 */
@@ -741,6 +750,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Les Groupes de l'interlocuteur, et l'État que la réussite retire (`JetDeTest`). DPG 34 l.249 ; LDB 48 l.351 */
   vsGroups?: readonly string[];
   etat?: string;
+  /** Le sens que le Test sollicite, et les Groupes de la source du Trait Psychologique qu'il résiste (`JetDeTest`). LDB 10 l.1045, l.1073 */
+  sense?: PairedSense;
+  psychGroups?: readonly string[];
   /** Le Test de l'étape défend son porteur (`JetDeTest.enDefense`). CRB 036 l.175 */
   enDefense?: true;
   /** Le DR exigé du Test de l'étape (`FlowTest.requireSL`), lu par la suite (`auDRRequis`) ; le verdict du d100 reste

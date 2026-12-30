@@ -16,7 +16,7 @@ import { sinPointsSchema, formulaSchema, formuleNommee, formuleLieeSchema, formu
 import { ouReserve, drLuSchema, perSLSchema } from '../valeurs/plages';
 import type { TableDeCibles } from '../valeurs/enums';
 import { tenantDeFactionSchema } from '../faction';
-import { facteurDeLaJaugeSchema, refuserLeFacteurInconnu } from '../jauge';
+import { facteurDeLaJaugeSchema, controleDuFacteurDeJauge } from '../jauge';
 import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
 import { collectionDuCatalogue, entreeDe } from '../../catalogue/catalogue';
@@ -216,7 +216,7 @@ export const franchissementDeZoneSchema = enumNomme({ entree: 'en y entrant', so
  *  DSLF 018 l.49 */
 export const cibleObjetSchema = nommerChamps(z.strictObject({
   dans: enumNomme({ tenus: 'tenu ou porté', possessions: 'parmi ses possessions' }),
-  nature: enumNomme({ aliment: 'aliment', liquide: 'liquide', sauvage: 'aliment cueilli ou chassé' }).optional(),
+  nature: enumNomme({ aliment: 'aliment', liquide: 'liquide', sauvage: 'aliment cueilli ou chassé', alimentOuVetement: 'aliment ou vêtement' }).optional(),
   matiere: matiereViseeSchema.optional(),
   magique: z.boolean().optional(),
   deValeur: z.literal(true).optional(),
@@ -462,6 +462,16 @@ export function refuserLaCibleHorsCiblage(
     ctx.addIssue({ code: 'custom', path: ['target'], message: `« ${type} » ne vise pas un Groupe : voir ses « targets » (psychology.json).` });
   }
 }
+
+/** Le refus d'un `trait` sans Indice à changer (`indiceMod`). LDB 85 l.98 */
+export const controleDuTraitAIndice = raffinementDeCatalogue<Record<string, unknown>>((lire) => {
+  const cat = lire.catalogueLu('trait');
+  return (o, ctx) => {
+    const { id } = o.trait as { id: string };
+    const trait = entreeDe('traits', id, cat());
+    if (trait && !trait.indice) ctx.addIssue({ code: 'custom', path: ['trait'], message: `Trait « ${id} » : il ne déclare pas d’Indice à changer.` });
+  };
+});
 
 /** MDG 76 l.11-18 */
 export const controleDuVivreDeCale = raffinementDeCatalogue<{ vivre?: { id: string } }>((lire) => {
@@ -943,10 +953,7 @@ const variationDeJaugeSchema = nommerChamps(z.strictObject({
 export const opJaugeDe = <P extends 'personnage' | undefined = undefined>(porteur?: P) => z.union([
   marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), delta: z.union([variante('Dés signés', variationDeJaugeSchema), formuleNommee]) }), { op: { label: "opération"  }, jauge: { label: "jauge" }, delta: { label: "variation" } }), 'opJaugeDe', 'variation'),
   marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), score: z.number().int(), tenue: z.literal(true).optional() }), { op: { label: "opération"  }, jauge: { label: "jauge" }, score: { label: "score atteint" }, tenue: { label: "tenu le temps de la feuille" } }), 'opJaugeDe', 'score'),
-  marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), facteur: facteurDeLaJaugeSchema }).check(raffinementDeCatalogue((lire) => {
-    const cat = lire.catalogueLu('jauge');
-    return (o, ctx) => refuserLeFacteurInconnu(o.jauge.id, o.facteur.id, cat(), ctx, ['facteur', 'id']);
-  })), { op: { label: "opération"  }, jauge: { label: "jauge" }, facteur: { label: "facteur" , texte: { regime: "technique"} } }), 'opJaugeDe', 'facteur'),
+  marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), facteur: facteurDeLaJaugeSchema }).check(controleDuFacteurDeJauge), { op: { label: "opération"  }, jauge: { label: "jauge" }, facteur: { label: "facteur" , texte: { regime: "technique"} } }), 'opJaugeDe', 'facteur'),
 ], {
   error: (iss) => {
     const v = (iss.input ?? {}) as { delta?: unknown; facteur?: unknown; score?: unknown };

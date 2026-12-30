@@ -23,7 +23,7 @@ import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { CascadeApplier } from './cascade';
 import {
-  denouerLaPoursuite, DIFFICULTE_DE_LA_COURSE, drDePoursuite, enCourse, FIN_DE_POURSUITE, milieuxDeLaCourse, mouvementPar, porteurs, rangeeDeCourse,
+  CONTEXTE_DE_LA_COURSE, denouerLaPoursuite, DIFFICULTE_DE_LA_COURSE, drDePoursuite, enCourse, FIN_DE_POURSUITE, milieuxDeLaCourse, mouvementPar, porteurs, rangeeDeCourse,
   roleDansLaPoursuite, tenuParUnSiege, type CampsDePoursuite, type CoureurDePoursuite, type CoureurEnCourse, type JeuLu,
 } from './coureurs';
 import type { Get, Set } from './flowTypes';
@@ -203,16 +203,18 @@ function cloreLeDepart(s: JeuLu, p: CourseDObstacles, role: RoleDansLaPoursuite,
   };
 }
 
-/** Clôt le Test opposé, que le poursuivant initie. CRB 032 l.81-87 */
+/** Clôt le Test opposé, que le poursuivant initie ; qui ne peut tenter le sien le perd (`EchecSansJet`). CRB 032 l.81-87 ; LDB 09 l.30 */
 function cloreLeTestOppose(s: JeuLu, p: CourseDObstacles, role: RoleDansLaPoursuite, participants: readonly CascadeStep[]): SequenceVerdict<CourseDObstacles> {
   const cat = catalogueDu(s);
   const duel = duellistes(s, p);
   const rangees = participants.flatMap((e) => (e.kind === 'poursuiteOppose' ? e.participants ?? [] : []));
-  const jetDe = ({ id }: CoureurEnCourse): TestResult => {
+  const jetDe = ({ id }: CoureurEnCourse): TestResult | null => {
     const { result, base } = garanti(rangees.find((r) => r.id === id), id, 'rangée du Test opposé');
-    return hydrateTR({ ...garanti(estJete(result) ? result : undefined, id, 'Test opposé jeté'), base }, cat);
+    return estJete(result) ? hydrateTR({ ...result, base }, cat) : null;
   };
-  const { attackerWins, netSL } = resolveOpposed(jetDe(duel.pursuing), jetDe(duel.fleeing), getTestPolicy(cat), 'attaquant');
+  const poursuivant = jetDe(duel.pursuing), fuyard = jetDe(duel.fleeing);
+  if (!poursuivant || !fuyard) return { suite: 'fin', issue: poursuivant ? 'caught' : 'escaped' };
+  const { attackerWins, netSL } = resolveOpposed(poursuivant, fuyard, getTestPolicy(cat), 'attaquant');
   if (netSL >= DR_DECISIFS || (tenuParUnSiege(s, p, p.fuyards) && tenuParUnSiege(s, p, p.poursuivants))) return { suite: 'fin', issue: attackerWins ? 'caught' : 'escaped' };
   const suivante: CourseDObstacles = { ...p, phase: 'obstacles', facteurs: facteursDe(s, p, role, attackerWins === (role === 'pursuing')) };
   return { suite: 'poursuivre', chargeUtile: suivante, log: [entreeDeCompte({ flux: 'poursuite', quoi: 'facteurs', facteurs: suivante.facteurs, ...objectif(s, suivante) })] };
@@ -259,7 +261,7 @@ export const TABLES = {
       const franchis = ctx.steps.filter((e) => e.kind === 'poursuiteFranchir' && e.result?.success).length;
       const franchir = monoStep({
         id: `${step.id}-franchir`, kind: 'poursuiteFranchir', icon: 'voyage/a-pied', label: dataLabel(refLabel('effectTableRows', { id: tiree.id }, undefined, cat)),
-        groupe: groupeDUnSeul(h), test: voiesDe(s, h, p, tiree.id), difficulty: DIFFICULTE_DE_LA_COURSE,
+        groupe: groupeDUnSeul(h), test: voiesDe(s, h, p, tiree.id), difficulty: DIFFICULTE_DE_LA_COURSE, contexte: CONTEXTE_DE_LA_COURSE[roleDansLaPoursuite(s, p)],
         ligne: { surLeDR: () => surLeDR, sources: () => tempsDeReste(ctx) },
         stake: combatStakeRef('poursuite-franchir', { values: { franchis, ...objectif(s, p), sinon: t(`pursuit.sinon.${roleDansLaPoursuite(s, p)}`) } }, cat),
       }, cat);

@@ -46,7 +46,7 @@ import { butDeLIA } from '../objectifDeBataille';
 import { filtreDeCiblesDuSort } from '../reglagesDIncantation';
 import { garanti } from '../../lib/garanti';
 import { roundsDeFocalisationAttendus } from '../progresEtendu';
-import { campOf, effectivelyHostile } from '../../engine/relations';
+import { campOf, effectivelyHostile, seCombattent } from '../../engine/relations';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { etatDeLaJauge, jaugeDuCatalogue } from '../../engine/jauges';
 import { mouvementDeVol } from '../../engine/encumbrance';
@@ -69,7 +69,7 @@ import {
   servablePostes,
   equipeComplete,
   crewPosteOf,
-  bordQuiSepare,
+  bordQuiSepare, quiConduit,
   motifDeSeparation,
   isPosteManned,
 } from '../monde/shipPostes';
@@ -145,7 +145,8 @@ import { opDeChaine, centreDirectDeLaZone, prochainRebond, mesuresDuRebond } fro
 import { arriveeEsperee, estDisparu } from './crochets';
 import { valeurDuSouffleDuSort } from './contexteDuSort';
 import { atteintsDuCoup } from './critique';
-import { firedAttackBlock } from './environnement';
+import { attackEnv, firedAttackBlock } from './environnement';
+import type { ContexteDeLaFrappe } from '../monde/ai/frappe';
 
 /** L'IA enchaîne ses attaques gratuites de créature après l'attaque principale (chacune 1 Avantage,
  *  OPPOSÉE). File initialisée au 1er appel (Morsure/Attaque caudale des traits, PUIS Piétinement de
@@ -238,13 +239,15 @@ export function prendreUnePlaceUtile(get: Get, c: Combatant): void {
   if (prise) jouerSousLePiloteIA(get, c, (a) => a.prendreLaStation(prise.vehicule.id, prise.station.id));
 }
 
-/** `c` gagne-t-il à monter en `station` sur `vehicule` ? Sa meilleure arme de mêlée y attend, de l'engin que son conducteur ne défendra plus
- *  ou de l'un de ceux que la trappe ouverte lui livre, au moins ce que sa meilleure arme attend de l'engin. EW 19 l.13, l.116 */
+/** `c` gagne-t-il à monter en `station` sur `vehicule` ? Sa meilleure arme de mêlée y attend de l'engin ou de ses gens, trappe ouverte comprise,
+ *  plus que sa meilleure arme n'attend de ceux qu'elle atteint à pied, ou autant de l'engin que son conducteur ne défendra plus (`quiConduit`).
+ *  EW 19 l.13, l.116 */
 function abordageVoulu({ combatants }: BattleState, c: Combatant, vehicule: Combatant, station: string, cat: Catalogue): boolean {
   const monte = { ...c, station }, abordes = combatants.map((x) => (x === c ? monte : x === vehicule ? { ...x, crewIds: [...(x.crewIds ?? []), c.id] } : x));
-  const vises = abordes.filter((x) => (x.id === vehicule.id || vehicule.crewIds?.includes(x.id)) && effectivelyHostile(x, c) && !isOutOfAction(x, cat) && !bordQuiSepare(abordes, monte, x, cat));
-  const espere = Math.max(0, ...vises.flatMap((x) => c.weapons.filter((w) => w.type === 'melee').map((w) => expectedDamage(monte, x, w, { kind: 'melee' }, cat) || 0)));
-  return espere > 0 && espere >= bestAttackEV(c, vehicule, cat);
+  const vises = (corps: readonly Combatant[], de: Combatant) => corps.filter((x) => (x.id === vehicule.id || vehicule.crewIds?.includes(x.id)) && effectivelyHostile(x, c) && !isOutOfAction(x, cat) && !bordQuiSepare(corps, de, x, cat));
+  const espere = Math.max(0, ...vises(abordes, monte).flatMap((x) => c.weapons.filter((w) => w.type === 'melee').map((w) => expectedDamage(monte, x, w, { kind: 'melee' }, cat) || 0)));
+  const defendu = !!quiConduit(combatants, vehicule, cat);
+  return espere > 0 && vises(combatants, c).every((x) => { const aPied = bestAttackEV(c, x, cat); return espere > aPied || (defendu && x === vehicule && espere === aPied); });
 }
 
 /** Le prix que les pièces prêtes et servies de `coque` prendront à sa réserve `jauge` en tirant ce Round. EW 16 l.17-31 */
@@ -273,13 +276,19 @@ function zoneDuDesengagementAVenir(scene: Scene, battle: BattleState, enemy: Com
  *  VDM 51 l.310 */
 export function ciblesInterdites(get: Get, c: Combatant): ReadonlySet<string> {
   const { battle, gameTime, catalogue: cat } = get();
-  const campAdverse = campOf(c) === 'hostile' ? 'groupe' : 'hostile';
-  const adversaires = (battle?.combatants ?? []).filter((x) => campOf(x) === campAdverse && !isOutOfAction(x, cat));
+  const adversaires = (battle?.combatants ?? []).filter((x) => seCombattent(campOf(c), campOf(x)) && !isOutOfAction(x, cat));
   const imposee = cibleImposee(get(), () => voileDuLieu(get(), c), c, cat);
   const libres = adversaires.filter((x) => x.id !== imposee?.id);
   const reprouvees = libres.filter((x) => enfreint(c, [agressionDe(x)], gameTime, cat));
   return new Set([...(reprouvees.length < adversaires.length ? reprouvees : []), ...libres.filter((x) => refusDuPrudent(get, c, { cible: x }))].map((x) => x.id));
 }
+
+/** Ce que lit l'estimation d'un coup de la partie en cours : l'environnement que lirait sa résolution (`attackEnv`) sous les
+ *  `opts` du geste. */
+export const contexteDesCoups = (get: Get, opts?: Parameters<typeof attackEnv>[4]): Required<ContexteDeLaFrappe> => ({
+  combattants: get().battle?.combatants ?? [], scene: get().scene, resolveTrapping: objetDuNarratif(get().campaignNarratif, get().catalogue),
+  environ: (attaquant, cible, arme) => attackEnv(get, attaquant, cible, arme, opts),
+});
 
 export const buildAiInput = (enemy: Combatant, get: Get): EntreeDeLIA => surFichesFigees([enemy, ...get().battle!.combatants], () => entreeDeLIA(enemy, get));
 
@@ -289,8 +298,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   const resolveTrapping = objetDuNarratif(get().campaignNarratif, get().catalogue);
   const battle = get().battle!;
   const scene = get().scene!;
-  const campAdverse = campOf(enemy) === 'hostile' ? 'groupe' : 'hostile';
-  const heroes = battle.combatants.filter((c) => campOf(c) === campAdverse && !isOutOfAction(c, get().catalogue) && !motifDeSeparation(battle.combatants, enemy, c, get().catalogue, enemy.mannedPoste?.item.uid));
+  const heroes = battle.combatants.filter((c) => seCombattent(campOf(enemy), campOf(c)) && !isOutOfAction(c, get().catalogue) && !motifDeSeparation(battle.combatants, enemy, c, get().catalogue, enemy.mannedPoste?.item.uid));
   const squad = battle.combatants.filter((c) => campOf(c) === campOf(enemy) && !isOutOfAction(c, get().catalogue) && c.pos && c.id !== enemy.id);
   const pulsion = ciblesDePulsion(enemy, battle.combatants, get().catalogue); // #3045
   // Sans manœuvre sur soi ni geste offert, rien à demander à la barre.
@@ -442,6 +450,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
     // la décision sont fixées, et repassé tel quel aux ré-énumérations d'`aiApproachPlan`.
     losMemo: makeLosMemo(scene, voile, get().catalogue),
     memoDeLaDecision: nouveauMemoDeLaDecision(),
+    environDuCoup: contexteDesCoups(get).environ,
     // « Servir cette pièce » (MDG 54-58) : postes de siège adjacents à l'équipe incomplète (`equipeComplete`) — KIND-AGNOSTIQUE (l'appelant
     // impur a la liste complète des combattants). Vide en scène sans emplacement → aucun candidat (parité golden).
     servablePostes: servablePostes(get().scene, enemy, battle.combatants, get().catalogue).filter(({ hull, poste }) => !poste.station && !equipeComplete(poste, battle.combatants, get().catalogue)

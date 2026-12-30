@@ -28,12 +28,21 @@ export function autoStowNewItem(c: Combatant, it: ItemInstance, cat: Catalogue =
   if (uid) it.inside = uid;
 }
 
+/** Retire de `it` les enchantements passagers qu'aucun effet de `c`, qui le reçoit, ne tient. LRCC 23 l.449 */
+function quitterSesEnchantementsPassagers(c: Combatant, it: ItemInstance): void {
+  const restent = it.enchants?.filter((x) => !x.passager || c.activeEffects?.some((e) => e.enchantRef?.enchantId === x.id));
+  if (restent?.length === it.enchants?.length) return;
+  if (restent?.length) it.enchants = restent;
+  else delete it.enchants;
+}
+
 /** Range `objets` dans l'inventaire de `c`, sans fait (`poserLInventaire`) : chacun à sa place (`autoStowNewItem`), ses armures sous les règles
  *  en vigueur (`armuresSousLesRegles`), son équipement actif re-dérivé, et la case de carrière d'une dotation du niveau suivant cochée
  *  (`cocherLesDotationsRecues`). Rend, pour chacun, l'objet où il se trouve : lui-même, ou l'armure d'une pièce qui l'a fondu. Mute `c`.
  *  CRB 018 l.25 ; #4208 */
 export function rangerLesObjets(c: Combatant, objets: readonly ItemInstance[], cat: Catalogue = catalogueDuProcessus()): ItemInstance[] {
   for (const it of objets) {
+    quitterSesEnchantementsPassagers(c, it);
     poserLInventaire(c, [...(c.items ?? []), it]);
     autoStowNewItem(c, it, cat);
   }

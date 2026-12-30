@@ -36,17 +36,17 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 67 l.25)', (_coeur, cata
   let monture: Combatant;
   const cible = (d: Dir8) => banc.getState().battle!.combatants.find((c) => c.id === `cible-${d}`)!;
 
-  function selle(kind: 'heros' | 'ennemi', arme: Weapon, cap: Dir8 = 'N') {
-    cavalier = kind === 'heros' ? tousLesHerosDeScenario(idsDeTest)[0] : spawnEnemy({ ref: 'humain' }, 'cavalier', CENTRE, sourceDeLaGraine, undefined, cat);
+  function selle(camp: 'groupe' | 'ennemis', arme: Weapon, cap: Dir8 = 'N') {
+    cavalier = camp === 'groupe' ? tousLesHerosDeScenario(idsDeTest)[0] : spawnEnemy({ ref: 'humain' }, 'cavalier', CENTRE, sourceDeLaGraine, undefined, cat);
     cavalier.pos = { ...CENTRE };
     cavalier.weapons = [arme];
     cavalier.talents = [];
     monture = spawnEnemy({ ref: 'cheval' }, 'monture', CENTRE, sourceDeLaGraine, undefined, cat);
-    monture.kind = cavalier.kind;
+    monture.camp = cavalier.camp;
     monture.traits = [{ id: 'taille', arg: 'grande' }, { id: 'dresse-monture' }];
     const cibles = DIR8_ORDER.map((d) => {
       const c = spawnEnemy({ ref: 'humain' }, `cible-${d}`, { x: CENTRE.x + 5 * DIR8_DELTA[d].gx, y: CENTRE.y + 5 * DIR8_DELTA[d].gy }, sourceDeLaGraine, undefined, cat);
-      c.kind = kind === 'heros' ? 'ennemi' : 'heros';
+      c.camp = camp === 'groupe' ? 'ennemis' : 'groupe';
       return c;
     });
     mountUp(cavalier, monture, []);
@@ -55,7 +55,7 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 67 l.25)', (_coeur, cata
     const scene = testScene();
     banc.setState({
       scene: { ...scene, dimensions: { w: 20, h: 20 }, layers: [{ ...scene.layers[0], tiles: Array.from({ length: 400 }, () => 'herbe') }] } as never,
-      party: kind === 'heros' ? [cavalier] : [],
+      party: camp === 'groupe' ? [cavalier] : [],
       facing: { monture: cap },
       battle: {
         combatants, order, baseOrder: [...order], turn: 0, round: 1, action: null, selectedSpellId: null,
@@ -78,7 +78,7 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 67 l.25)', (_coeur, cata
     ['à une main, la main droite : l’avant et la droite', pistolet('main'), ['N', 'NE', 'E', 'SE', 'NO']],
     ['à une main, la main gauche : l’avant et la gauche', pistolet('secondaire'), ['N', 'NE', 'SO', 'O', 'NO']],
   ] as const)('monture qui ne bouge plus, arme %s', (_n, arme, attendus) => {
-    selle('heros', arme);
+    selle('groupe', arme);
     epuiser();
     expect(ouverts()).toEqual(attendus);
     const p = previewAttack(banc.getState, cavalier, cible('S'));
@@ -88,7 +88,7 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 67 l.25)', (_coeur, cata
   });
 
   it('la monture de deux cases a sa cible derrière elle sur ses deux colonnes', () => {
-    selle('heros', pistolet('main'));
+    selle('groupe', pistolet('main'));
     epuiser();
     const blocages = [0, 1, 2].map((dx) => {
       cible('S').pos = { x: CENTRE.x + dx, y: CENTRE.y + 5 };
@@ -98,20 +98,20 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 67 l.25)', (_coeur, cata
   });
 
   it('les côtés suivent le cap de la monture', () => {
-    selle('heros', arc, 'E');
+    selle('groupe', arc, 'E');
     epuiser();
     expect(ouverts()).toEqual(['NE', 'E', 'SE']);
   });
 
   it('Acrobaties équestres tire dans toutes les directions', () => {
-    selle('heros', arc);
+    selle('groupe', arc);
     cavalier.talents = [{ talentId: 'acrobaties-equestres', times: 1 }];
     epuiser();
     expect(ouverts()).toEqual(DIR8_ORDER);
   });
 
   it('à pied, le tir n’a pas de côté', () => {
-    selle('heros', arc);
+    selle('groupe', arc);
     cavalier.mountId = undefined;
     monture.riderId = undefined;
     epuiser();
@@ -119,7 +119,7 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 67 l.25)', (_coeur, cata
   });
 
   it('la monture qui peut se mouvoir se tourne : le tir part en mouvement, et la laisse face à la cible', () => {
-    selle('heros', arc);
+    selle('groupe', arc);
     const enMouvement = refDeRegle('tir-en-mouvement');
     expect(ouverts()).toEqual(DIR8_ORDER);
     expect(lignes('S')).toContainEqual(enMouvement);
@@ -131,20 +131,20 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 67 l.25)', (_coeur, cata
   });
 
   it('un tir du côté permis ne tourne pas la monture', () => {
-    selle('heros', pistolet('main'));
+    selle('groupe', pistolet('main'));
     const { res, weapon } = resolveAttack(banc.getState, cavalier, cible('E'), cavalier.weapons[0], jeterLeD100)!;
     applyAttackResult(banc.getState, banc.setState, cavalier, cible('E'), weapon, res, { suite: { passe: PASSE } });
     expect(banc.getState().facing).toMatchObject({ monture: 'N', [cavalier.id]: 'E' });
   });
 
   it('hors de son tour, la monture ne se tourne pas', () => {
-    selle('heros', arc);
+    selle('groupe', arc);
     banc.setState((s) => ({ battle: { ...s.battle!, turn: 2 } }));
     expect(ouverts()).toEqual(['N', 'NE', 'NO']);
   });
 
   it('l’adversaire monté n’envisage que les tirs permis, et tourne sa monture au prix du tir en mouvement', () => {
-    selle('ennemi', arc);
+    selle('ennemis', arc);
     const refuse = (d: Dir8) => buildAiInput(cavalier, banc.getState).attaqueRefusee!(arc, cible(d));
     expect([refuse('N'), refuse('S')]).toEqual([false, false]);
     expect(lignes('N')).not.toContainEqual(refDeRegle('tir-en-mouvement'));
@@ -155,8 +155,8 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 67 l.25)', (_coeur, cata
 
   describe('le Tir rapide, hors de son tour (AA 67 l.25)', () => {
     /** Le couple attend, et seuls restent les adversaires `restent`. */
-    const attendre = (kind: 'heros' | 'ennemi', restent: Dir8[]) => {
-      selle(kind, { ...arc, uid: 'arc', loaded: true } as Weapon);
+    const attendre = (camp: 'groupe' | 'ennemis', restent: Dir8[]) => {
+      selle(camp, { ...arc, uid: 'arc', loaded: true } as Weapon);
       cavalier.talents = [{ talentId: 'tir-rapide', times: 1 }];
       banc.setState((s) => {
         const combatants = s.battle!.combatants.filter((c) => c === cavalier || c === monture || restent.some((d) => c.id === `cible-${d}`));
@@ -167,10 +167,10 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 67 l.25)', (_coeur, cata
     const paye = () => banc.getState().battle!.combatants[0].loseNextAction;
 
     it('l’adversaire monté ne le paie pas quand personne n’est du côté permis, et vise sinon qui l’est', () => {
-      attendre('ennemi', ['S']);
+      attendre('ennemis', ['S']);
       runPreemptShots(banc.getState, banc.setState);
       expect(paye()).toBeUndefined();
-      attendre('ennemi', ['S', 'N']);
+      attendre('ennemis', ['S', 'N']);
       cible('N').pos = { x: CENTRE.x, y: CENTRE.y - 7 };
       runPreemptShots(banc.getState, banc.setState);
       expect(paye()).toBeTruthy();
@@ -179,7 +179,7 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 67 l.25)', (_coeur, cata
     });
 
     it('le joueur se voit refuser la cible hors des côtés permis', () => {
-      attendre('heros', ['S', 'N']);
+      attendre('groupe', ['S', 'N']);
       banc.setState({ pendingRoundStart: {} as never });
       banc.getState().declencherLeTirPreventif(cavalier.id, 'cible-S');
       expect(attaqueEnCours(banc.getState())).toBeNull();

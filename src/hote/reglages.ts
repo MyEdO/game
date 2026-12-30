@@ -18,7 +18,6 @@ import {
   regleOffertePour,
   reglesMaisonMutables,
   valeurConforme,
-  nommerLesRetraits,
   type Catalogue,
   type JeuDuNoyau,
   type Difficulty,
@@ -27,6 +26,7 @@ import {
   type PrefValue,
   type RuleValue,
 } from '../noyau/index';
+import { nommerLesRetraits } from './retraits';
 import { avecSigne } from '../lib/avecSigne';
 import { t, type MsgKey } from '../i18n';
 import { garanti } from '../lib/garanti';

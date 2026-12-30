@@ -10,7 +10,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { reposEnVue } from './reposEnVue';
-import { routeLieu } from './restFlow';
+import { routeLieu } from './lieuDuRepos';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';

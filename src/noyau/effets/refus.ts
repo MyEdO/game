@@ -9,7 +9,7 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import { attaqueSaCible } from '../../engine/magic';
 import { placeById } from '../worldMap';
 import type { IdDeLieu } from '../../lib/idDeLieu';
-import { refusDuRepos } from '../restFlow';
+import { ouvrirLeReposDuLieu, refusDuRepos } from '../restFlow';
 import { recueillirLesRumeurs, refusDesRumeurs } from '../innFlow';
 import { refusDuMarche } from '../landMarketFlow';
 import { refusDuPort } from '../portFlow';
@@ -21,6 +21,7 @@ import { groupePosable } from '../monde/exploreNav';
 import type { EffectOp } from '../../engine/flowCore';
 import { walkFlow } from '../../engine/flowCore';
 import { porteursDeLaCompagnie } from '../monde/combatants';
+import { batailleEnCours, membresAttendus } from '../objectifDeBataille';
 import { navireVise, referentDeScene } from '../navireOps';
 import { marinsDuRole } from '../../engine/shipCritical';
 import { effectiveTalents } from '../../engine/talentEffects';
@@ -38,7 +39,7 @@ import type { SpellData } from './contratDesEffets';
 /** Les écrans d'un établissement du lieu (`ouvrirLEtablissement`) : le refus de l'ouvrir pour la compagnie `compagnie` (par
  *  défaut celle du groupe ; seule l'échoppe la lit, #5477), et ce qui l'ouvre. */
 export const ECRANS_D_ETABLISSEMENT: Readonly<Record<Extract<Effect, { type: 'ouvrirLEtablissement' }>['ecran'], { refus(s: Jeu, etablissement: string, compagnie?: string): RaisonDuRefus | null; ouvrir(get: Get, set: SetFn, etablissement: string, effet: Extract<Effect, { type: 'ouvrirLEtablissement' }>): void }>> = {
-  repos: { refus: refusDuRepos, ouvrir: (get, _set, id) => get().ouvrirLeRepos(id) },
+  repos: { refus: refusDuRepos, ouvrir: (get, set, id) => ouvrirLeReposDuLieu(get, set, id) },
   rumeurs: { refus: refusDesRumeurs, ouvrir: (get, set, id, { difficulty }) => recueillirLesRumeurs(get, set, id, difficulty) },
   boutique: { refus: (s, id, compagnie) => refusDeLaBoutique(s, id, compagnie), ouvrir: (get, _set, id, { compagnie }) => get().ouvrirLaBoutique(id, compagnie?.id) },
   marche: { refus: (s) => refusDuMarche(s), ouvrir: (get) => get().ouvrirLeMarche() },
@@ -97,6 +98,11 @@ export function refusDesOps(s: Jeu & Partial<CatalogueDeLaPartie>, e: EffectOp, 
 /** La rencontre `encounterId` de la scène courante. */
 export const rencontreDeLaScene = (s: Pick<Jeu, 'scene'>, encounterId: string) => s.scene?.encounters.find((e) => e.id === encounterId);
 
+/** Pourquoi l'effet `startCombat` n'engage pas la rencontre `encounterId` : son combat ne se lance pas (`refusDeLancerLeCombat`), ou,
+ *  une bataille en cours, elle n'a plus personne à y faire entrer (`membresAttendus`). PUR. MyEdO/game#5211 */
+export const refusDEngagerLaRencontre = (s: Jeu, encounterId: string): RaisonDuRefus | null =>
+  refusDeLancerLeCombat(s, encounterId) ?? (batailleEnCours(s) && !membresAttendus(s.scene, batailleEnCours(s)!, encounterId).length ? { motif: 'rencontreEnLice', id: encounterId } : null);
+
 /** Pourquoi le combat de la rencontre `encounterId` ne se lance pas, sous les camps de compagnies `camps` : la scène n'a
  *  pas cette rencontre ; la rencontre à `adversaire` sans camps, ou l'inverse ; un camp sans compagnie ; un camp du groupe
  *  nommé avec un groupe engagé (`party`) sans la compagnie du groupe ; sans camp du groupe, un camp adverse de plus que `tailleDuGroupe` membres ; une
@@ -104,7 +110,7 @@ export const rencontreDeLaScene = (s: Pick<Jeu, 'scene'>, encounterId: string) =
  *  camp du groupe, une compagnie en route, ou qui ne se tient pas à son lieu ; avec, une compagnie qui ne se tient pas au
  *  lieu de la première nommée ; une compagnie qui n'engage aucun membre ; un membre hors de son effectif
  *  (`effectifDeLaCompagnie`, `party` compris pour la compagnie du groupe), en double ou mort.
- *  `null` sinon. Verdict de `lancerLeCombat` et de l'effet `startCombat`. PUR. #5252 ; MyEdO/game#5474 ; MyEdO/game#5753 ;
+ *  `null` sinon. Verdict de `lancerLeCombat`. PUR. #5252 ; MyEdO/game#5474 ; MyEdO/game#5753 ;
  *  MyEdO/game#5221 */
 export function refusDeLancerLeCombat(
   s: Pick<Jeu, 'scene' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tailleDuGroupe' | 'travelPlan' | 'net'>,
@@ -116,11 +122,11 @@ export function refusDeLancerLeCombat(
   if (!camps) return rencontre.adversaire ? { motif: 'adversaireAttendu', id: encounterId } : null;
   if (!rencontre.adversaire) return { motif: 'adversaireSansEmplacement', id: encounterId };
   const { groupe, adverses } = camps;
-  if (!adverses.length || groupe?.length === 0) return { motif: 'campSansCompagnie' };
+  if (!adverses.length || [groupe, ...adverses].some((camp) => camp?.length === 0)) return { motif: 'campSansCompagnie' };
   if (groupe && s.party.length && !groupe.some((e) => e.compagnie === s.compagnieDuGroupe)) return { motif: 'groupeEngage' };
-  const nombre = adverses.reduce((n, a) => n + a.membres.length, 0);
+  const nombre = Math.max(...adverses.map((camp) => camp.reduce((n, a) => n + a.membres.length, 0)));
   if (!groupe && nombre > s.tailleDuGroupe) return { motif: 'adversaireTropNombreux', engages: nombre, max: s.tailleDuGroupe };
-  const nommees = [...(groupe ?? []), ...adverses];
+  const nommees = [...(groupe ?? []), ...adverses.flat()];
   const vues = new Set<string>(groupe ? [] : [s.compagnieDuGroupe]);
   const vus = new Set<string>();
   for (const engagee of nommees) {

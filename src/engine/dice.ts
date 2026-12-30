@@ -1,4 +1,5 @@
 import { avecSigne } from '../lib/avecSigne';
+import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 
 /**
@@ -71,6 +72,8 @@ export interface DiceSpec {
   /** Multiplicateur du total des dés, avant `plus` (NADJ 51 l.112). */
   fois?: number;
   plus?: number;
+  /** Plancher du total. LRCC 65 l.70 */
+  minimum?: number;
   /** Un dé seul : sur sa plus haute face, un autre s'ajoute, et ainsi de suite. CRB 067 l.436 */
   relanceAuMax?: true;
 }
@@ -80,8 +83,8 @@ export function plageNaturelle(spec: DiceSpec): { min: number; max: number } {
   return { min: spec.n, max: spec.n * spec.sides };
 }
 
-/** Le résultat d'un `DiceSpec` pour un total NATUREL de ses dés : `naturel × fois + plus`. PUR. */
-export const totalDuDe = (dc: DiceSpec, naturel: number): number => naturel * (dc.fois ?? 1) + (dc.plus ?? 0);
+/** Le résultat d'un `DiceSpec` pour un total NATUREL de ses dés : `naturel × fois + plus`, jamais sous `minimum`. PUR. */
+export const totalDuDe = (dc: DiceSpec, naturel: number): number => Math.max(dc.minimum ?? -Infinity, naturel * (dc.fois ?? 1) + (dc.plus ?? 0));
 /** Le total moyen d'un `DiceSpec`. PUR. */
 export const moyenneDuDe = (dc: DiceSpec): number => totalDuDe(dc, dc.n * (dc.sides + 1) / 2) * (dc.relanceAuMax ? dc.sides / (dc.sides - 1) : 1);
 /** La valeur que l'exemplaire `cle` garde de `spec` : la même à chaque lecture, sans qu'un dé tombe. */
@@ -103,10 +106,12 @@ export function rollDice(dc: DiceSpec, rng: RNG): number {
 /** Le dé `dc` tombé sur `naturel` en appelle-t-il un autre (`relanceAuMax`) ? CRB 067 l.436 */
 export const appelleUnAutreDe = (dc: DiceSpec, naturel: number): boolean => !!dc.relanceAuMax && naturel === dc.sides;
 
-/** Écriture canonique d'un `DiceSpec` (« 1d10 », « 3d10+5 », « 1d10×2,5+100 ») — formateur
+/** Écriture canonique d'un `DiceSpec` (« 1d10 », « 3d10+5 », « 1d10×2,5+100 », « 1d10−5 (minimum de 1) ») — formateur
  *  d'affichage. */
-export const formatDice = (dc: DiceSpec): string =>
-  `${dc.n}d${dc.sides}${dc.fois !== undefined ? `×${String(dc.fois).replace('.', ',')}` : ''}${dc.plus ? avecSigne(dc.plus) : ''}`;
+export const formatDice = (dc: DiceSpec): string => {
+  const valeur = `${dc.n}d${dc.sides}${dc.fois !== undefined ? `×${String(dc.fois).replace('.', ',')}` : ''}${dc.plus ? avecSigne(dc.plus) : ''}`;
+  return dc.minimum === undefined ? valeur : t('codex.f.minimum', { valeur, min: dc.minimum });
+};
 
 /** Valeur authorée TIRÉE au dé (`tirageSchema`, `src/data/schemas/grammaire/valeurs/des.ts`). #1652 */
 export interface Tirage { dice: DiceSpec }

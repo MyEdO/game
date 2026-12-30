@@ -67,7 +67,7 @@ const CAT_5E = catalogueDeTest({ ...LIVRE, coeur: '5e' });
 
 function hero(E = 30): Combatant {
   return blessuresSurLeProfil({
-    id: 'h', name: 'Gunnar', kind: 'heros',
+    id: 'h', name: 'Gunnar', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endurance: E, initiative: 30, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], activeEffects: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -228,6 +228,14 @@ describe('cœur 5e — Carousing (CRB 028 l.212-214)', () => {
     boit(c, CAT_5E, deFixe(1), { issue: issueDeMarge(-1), now: 60 });
     echoirLesEffets(c, echuAHorloge(180), [], CAT_5E);
     expect([isDrunk(c), echeances(c)]).toEqual([true, [{ scale: 'clock', until: 900 }, { scale: 'clock', until: 900 }]]);
+  });
+
+  it('une ivresse à durée propre emporte à son terme l’Exténué et les effets, sans gueule de bois (DSLF 113 l.55)', () => {
+    const c = hero();
+    for (const now of [600, 600]) opsAuxDes(c, [{ op: 'intoxicate', durationMinutes: 10 }], ctxDe(CAT_5E, { issue: issueDeMarge(-5), now }), deFixe(1));
+    expect([stacks(c, 'extenue', CAT_5E) > 0, isDrunk(c), c.activeEffects?.some((e) => e.flowAtExpiry)]).toEqual([true, true, false]);
+    echoirLesEffets(c, echuAHorloge(610), [], CAT_5E);
+    expect([c.activeEffects, c.conditions.map((e) => e.pionsLies?.map((p) => p.jusquA))]).toEqual([[], [[610, 610]]]);
   });
 
   it('la porte annonce le dé que fait naître un verre plus tôt dans la même liste, et c’est lui qui tire la rangée', () => {

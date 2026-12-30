@@ -175,7 +175,8 @@ export const offreDeLIssue = <P extends PendingBase, Slot extends PendingBase>(s
   const rolled = spec.rolled(slot, s);
   const { extendedDrTarget = 0, extendedDrDone = 0, requireSL = 0 } = slot as Slot & { extendedDrTarget?: number; extendedDrDone?: number; requireSL?: number };
   let fermee: FermetureDuJet = 'sansIssueOfferte';
-  for (const { issue: offerte, de, avantLeJet, dr = Math.max(0, extendedDrTarget - extendedDrDone, requireSL) } of issuesOffertes(actor, { ...contexteDuSlot(spec, s, actor, slot, p), skill: competenceDuTest(jetDuDe(spec, s, slot, actor, p)?.teste) }, catalogueDu(s))) {
+  const { attaque, ...contexte } = contexteDuSlot(spec, s, actor, slot, p);
+  for (const { issue: offerte, de, avantLeJet, dr = Math.max(0, extendedDrTarget - extendedDrDone, requireSL) } of issuesOffertes(actor, { ...contexte, attaque: attaque?.mode, skill: competenceDuTest(jetDuDe(spec, s, slot, actor, p)?.teste) }, catalogueDu(s))) {
     if (offerte !== issue) continue;
     const sl = issue === 'reussite' ? dr : 0;
     if (!rolled || (!avantLeJet && changeLIssue({ issue, sl: sl + (issue === 'reussite' ? partsDuPorteur(spec, s, slot, actor, p) : 0) }, spec.outcome(slot, s)))) return { de, sl };

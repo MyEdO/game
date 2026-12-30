@@ -8,6 +8,7 @@ import type {
   Combatant,
   EffectSource,
   LigneDeDR,
+  LigneDeModificateur,
   LigneDeSource,
   RangeBandId,
   ReverseQuery,
@@ -19,8 +20,9 @@ import { contexteTenu } from '../tests';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../../lib/memoParIdentite';
-import { refLabel } from '../../data/schemas/catalogue/libelles';
+import { libelleDeLaCible, refLabel } from '../../data/schemas/catalogue/libelles';
 import { COVER_ORDER } from '../cover';
+import { ligneDeRegle } from '../reglesChiffrees';
 import { canStrikeFirst, coupsRestants, hasQuality, qualityIndice, resolveQualities } from '../qualities/dispatch';
 import { weaponLoaded } from '../weaponLoad';
 import { indiceDeRecharge } from '../crewedWeapon';
@@ -275,7 +277,7 @@ export function apportsDePoursuite(
     return [{ ...apport, ref: { category: 'talents' as const, id: t.talentId } }];
   });
   return {
-    drs: apports.flatMap(({ dr, ref }) => (dr ? [{ label: refLabel(ref.category, { id: ref.id }, undefined, cat), dr, famille: 'jet' as const, ref }] : [])),
+    drs: apports.flatMap(({ dr, ref }) => (dr ? [{ label: libelleDeLaCible(ref, cat), dr, famille: 'jet' as const, ref }] : [])),
     mouvement: apports.reduce((n, a) => n + (a.movement ?? 0), 0),
   };
 }
@@ -468,6 +470,16 @@ export function couvertSelonLesCapacites(cover: CoverClass, attaquant: Combatant
         ? classe : COVER_ORDER[Math.min(COVER_ORDER.length - 1, Math.max(0, COVER_ORDER.indexOf(classe) + m.crans))]
     ), c);
   return apres(apres(cover, cible, 'defense'), attaquant, 'attaque');
+}
+
+/** Les lignes que le couvert `couvert` de `cible` ajoute à l'attaque d'`attaquant` à l'arme `arme`, sur le canal de leur
+ *  rangée ; aucune à qui en ignore la règle. LDB 14 l.72, l.81, l.86 ; DPG 21 l.71, l.85 ; CRB 021 l.588 ; CRB 036 l.159 */
+export function lignesDuCouvert(couvert: CoverClass, attaquant: Combatant, cible: Combatant, arme: Weapon, cat: Catalogue): LigneDeModificateur[] {
+  const cover = couvertSelonLesCapacites(couvert, attaquant, cible, arme, cat);
+  if (cover === 'none' || reglesIgnorees(attaquant, arme, cat).has('cible-sous-couverture')) return [];
+  const canal = arme.type === 'distance' ? 'distance' : 'melee';
+  return ([cover, 'couvert-ou-a-terre'] as const).map((rangee) => ligneDeRegle('cible-sous-couverture', rangee, { canal }, cat))
+    .filter((l): l is LigneDeModificateur => l !== null);
 }
 
 /** Les PA de plus que `c` entame de `arme`, par niveau de la capacité (`degatsDArmureEnPlus`). DPG 21 l.71 */

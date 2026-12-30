@@ -31,7 +31,7 @@ const CAT = catalogueAvec({
 } as never, { regles: { 'jeux-de-taverne': true }, coeur: '5e' });
 
 const heros = (id: string, talents: readonly (readonly [string, number])[]) => combattantDeTest({
-  id, label: id, kind: 'heros', progression: '5e', characteristics: { intelligence: 50, force: 50 },
+  id, label: id, camp: 'groupe', progression: '5e', characteristics: { intelligence: 50, force: 50 },
   skills: [{ id: 'pari', characteristic: 'intelligence', advances: 10 }, { id: 'recherche', characteristic: 'intelligence', advances: 10 }],
   talents: talents.map(([talentId, times]) => ({ talentId, times })),
 } as never);
@@ -51,7 +51,7 @@ describe('relanceAdverseSurDouble', () => {
   const manche = (talents: readonly (readonly [string, number])[], jeu: string, de: number) => {
     attables(talents);
     imposerLesD100(5, ...Array<number>(20).fill(95));
-    get().jouerALaTaverne('a', { gameId: jeu, opponent: { kind: 'profil', id: 'humain' } });
+    get().jouerALaTaverne('a', { gameId: jeu, opponent: { nature: 'profil', id: 'humain' } });
     avanceEtapeCascade(get, () => de);
   };
   it('un double ouvre le choix : relancer renverse la manche, garder la laisse', () => {
@@ -69,7 +69,7 @@ describe('relanceAdverseSurDouble', () => {
       attables([[TRICHE, 1]]);
       setCadence(cadence);
       imposerLesD100(66, 5, ...Array<number>(20).fill(95));
-      get().jouerALaTaverne('a', { gameId: CARTES, opponent: { kind: 'profil', id: 'humain' } });
+      get().jouerALaTaverne('a', { gameId: CARTES, opponent: { nature: 'profil', id: 'humain' } });
       banc.jusquA((s) => !!s.pendingCascade && !willAutoResolve(s));
     };
     ouvrir('rapide');
@@ -86,7 +86,7 @@ describe('relanceAdverseSurDouble', () => {
   it('contre un compagnon, le jet relancé est celui de la rangée adverse', () => {
     attables([[TRICHE, 1]]);
     imposerLesD100(...Array<number>(20).fill(95));
-    get().jouerALaTaverne('a', { gameId: CARTES, opponent: { kind: 'heros', id: 'b' } });
+    get().jouerALaTaverne('a', { gameId: CARTES, opponent: { nature: 'heros', id: 'b' } });
     avanceEtapeCascade(get, (_etape, rangee) => (rangee?.id === 'a' ? 55 : 5));
     expect([courante()?.kind, courante()?.actorId]).toEqual([RELANCE, 'a']);
     avanceEtapeCascade(get, undefined, () => 'relancer');
@@ -98,7 +98,7 @@ describe('forceOpposee à la table', () => {
   it('s’annonce une fois sur la ligne du Test opposé, au total de la prise', () => {
     const drs = (prise: number, jeu: string, compagnon = false) => {
       attables(prise ? [[FORCE, prise]] : []);
-      get().jouerALaTaverne('a', { gameId: jeu, opponent: compagnon ? { kind: 'heros', id: 'b' } : { kind: 'profil', id: 'humain' } });
+      get().jouerALaTaverne('a', { gameId: jeu, opponent: compagnon ? { nature: 'heros', id: 'b' } : { nature: 'profil', id: 'humain' } });
       return jetsEnVue(get()).flatMap((j) => j.lignes).flatMap((l) => ('modsDR' in l && l.modsDR) || []).filter((m) => m.label === FORCE).map((m) => m.dr);
     };
     expect([drs(1, BRAS), drs(2, BRAS), drs(0, BRAS), drs(2, CARTES)]).toEqual([[1], [3], [], []]);

@@ -18,7 +18,7 @@ import { cleDuDonDeQualite } from '../../engine/passifsDObjet';
 import { donsRetenus, qualitesQuiServent } from '../../engine/pieceDArmure';
 import { estLieeAuMaitre, type Possession } from '../../engine/possession';
 import { itemFromTrappingById } from '../../engine/items/gabarit';
-import { passifsDeLaFiche, resolveQualities, type ResolvedQuality } from '../../engine/qualities/dispatch';
+import { passifsDeLaFiche, resolveQualities, sourceDeLaQualite, type ResolvedQuality } from '../../engine/qualities/dispatch';
 import { campOf } from '../../engine/relations';
 import { effetsAgissants, memeSource, traitSuspendu } from '../../engine/suspension';
 import { effectiveTalents } from '../../engine/talentsPossedes';
@@ -31,6 +31,7 @@ import type { Pt } from './path';
 import type { Scene } from './scene';
 import { type BattleZone, poseurDeLaZone, zoneCovers, zoneSansEffetSur, zoneTargets } from './zones';
 import { sceneMetresPerTile } from '../../geometry/grid';
+import { tuSi } from '../../engine/ruleRefs';
 
 type AuraPortee = NonNullable<NonNullable<Combatant['activeEffects']>[number]['aura']>;
 type AuraEmise = Pick<PassiveMod, 'src' | 'kind' | 'de' | 'gravure'> & { aura: AuraPortee; rangeM: number; servants?: readonly string[] };
@@ -92,14 +93,14 @@ const gravureDe = ({ rune }: QualityInstance): Pick<AuraEmise, 'gravure'> =>
 /** Les auras des Qualités `qualites` de l'objet `it`, chacune avec ce qui la distingue d'une autre rune (`cleDuDonDeQualite`). */
 const aurasDeLObjet = (it: ItemInstance, qualites: readonly ResolvedQuality[], porteur: Combatant | undefined, cat: Catalogue): (AuraEmise & { cle: unknown })[] =>
   qualites.flatMap((q) => q.passive.flatMap((op) => (op.op !== 'aura' ? [] : [{
-    aura: op, src: { category: 'qualities' as const, id: q.id }, kind: 'intrinseque' as const, ...(porteur ? { de: porteur.id } : {}), ...gravureDe(q.instance), cle: cleDuDonDeQualite(q, op),
+    aura: op, src: effectRef({ source: sourceDeLaQualite(q) }), kind: 'intrinseque' as const, ...(porteur ? { de: porteur.id } : {}), ...gravureDe(q.instance), cle: cleDuDonDeQualite(q, op),
     rangeM: op.rayonRunique ? op.rayonRunique * rayonDuGenre(q, it, cat) : porteur ? PORTEE_D_UN_ACTEUR(porteur, op, cat) : 0,
   }])));
 
 /** Les auras que la fiche de l'objet posé `it` émet à son rayon (`rangeM`). DPG 26 l.43 */
 const aurasDeLaFiche = (it: ItemInstance): (AuraEmise & { cle: unknown })[] =>
   passifsDeLaFiche(it).flatMap((op) => (op.op === 'aura' && typeof op.rangeM === 'number' && it.trappingId
-    ? [{ aura: op, src: { category: 'trappings' as const, id: it.trappingId }, kind: 'intrinseque' as const, cle: op, rangeM: op.rangeM }] : []));
+    ? [{ aura: op, src: tuSi(it.nomTu !== undefined, { category: 'trappings' as const, id: it.trappingId }), kind: 'intrinseque' as const, cle: op, rangeM: op.rangeM }] : []));
 
 /** Les auras de la pièce que `c` sert en chef, pour ceux qui la servent. DPG 34 l.407, l.413, l.419 */
 const aurasDeLaPiece = (c: Combatant, cat: Catalogue): (AuraEmise & { cle: unknown })[][] =>
@@ -115,7 +116,7 @@ export const aurasDuCombat = (scene: Scene | null, combatants: readonly Combatan
   surFichesFigees(combatants, () => projeterLesAuras(scene, combatants, possessions, poses, cat));
 
 /** Ce qui émet des auras : un corps ou un objet posé, à sa case, celles qu'il tient de lui-même et celles de chacun de ses objets. */
-interface SourceDAuras { de: Pick<Combatant, 'pos' | 'kind' | 'size' | 'footprint'>; porteur?: Combatant; auras: AuraEmise[]; objets: (AuraEmise & { cle: unknown })[][] }
+interface SourceDAuras { de: Pick<Combatant, 'pos' | 'camp' | 'size' | 'footprint'>; porteur?: Combatant; auras: AuraEmise[]; objets: (AuraEmise & { cle: unknown })[][] }
 
 /** Les sources d'auras de `combatants` et des objets `poses`. */
 export function sourcesDesAuras(combatants: readonly Combatant[], poses: readonly ObjetPose[], cat: Catalogue): SourceDAuras[] {
@@ -129,11 +130,11 @@ export function sourcesDesAuras(combatants: readonly Combatant[], poses: readonl
         },
         ...auras.flatMap((a) => {
           const pos = a.aura.objet === undefined ? undefined : caseDeLObjet(a.aura.objet, combatants, poses);
-          return pos ? [{ de: { pos, kind: c.kind, footprint: 1 as const }, porteur: c, auras: [a], objets: [] }] : [];
+          return pos ? [{ de: { pos, camp: c.camp, footprint: 1 as const }, porteur: c, auras: [a], objets: [] }] : [];
         }),
       ];
     }),
-    ...poses.filter(({ objet }) => !objet.destroyed).map(({ objet, pos }) => ({ de: { pos, kind: 'heros' as const, footprint: 1 }, auras: [], objets: [[...aurasDeLaFiche(objet), ...aurasDeLObjet(objet, resolveQualities(objet, cat), undefined, cat)]] })),
+    ...poses.filter(({ objet }) => !objet.destroyed).map(({ objet, pos }) => ({ de: { pos, camp: 'groupe' as const, footprint: 1 }, auras: [], objets: [[...aurasDeLaFiche(objet), ...aurasDeLObjet(objet, resolveQualities(objet, cat), undefined, cat)]] })),
   ].filter((s) => s.auras.length || s.objets.some((o) => o.length));
 }
 

@@ -540,7 +540,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 78 l.21-37, C
     it('en mer détaillée 5e, les Rounds de la fiche gardée précèdent la récupération à bord', () => {
       banc.recomposer(composer(livreDe(get().catalogue), { coeur: '5e', regles: { 'maladie-mode': 'off' } }));
       const fiche = combattantDeTest({
-        id: 'agonisant', kind: 'pnj', progression: '5e', fate: 0, wounds: blessuresDeBase(12, 5),
+        id: 'agonisant', camp: 'neutre', progression: '5e', fate: 0, wounds: blessuresDeBase(12, 5),
         criticalWounds: 4, roundsAvantMortParCritiques: 2, conditions: [{ id: COND.inconscient, value: 1 }],
       });
       const h = get().party[0];
@@ -694,7 +694,7 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
     ]);
     expect(get().journal.some((e) => e.sorte === 'donnee' && e.cible.category === 'seaFastVoyage')).toBe(false);
     // Combat gagné → reprise : la traversée s’achève en rapide (arrivée), sans rejouer l’embuscade.
-    set({ battle: null });
+    set({ battle: null, pendingRoundStart: null });
     get().reprendreLeVoyage();
     expect(get().pendingCascade?.purpose).toBe('seaHealth');
     expect(get().pendingShoreLeave).toBeNull();
@@ -709,7 +709,7 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
     const verole = maladieAuxDes('verole-urticante', rng, heuresAvantSymptomes === 0
       ? { incubation: 'instant', duration: enJours(1) }
       : { incubation: enJours(1), duration: enJours(121 / MINUTES_PER_DAY) })!;
-    const equipage = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), kind: 'heros' as const, diseases: [verole] };
+    const equipage = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), camp: 'groupe' as const, diseases: [verole] };
     ecouler(equipage, MINUTES_PER_DAY - (heuresAvantSymptomes * 60 || 121), auxDes(rng));
     delete verole.vecueJusqua;
     set({
@@ -732,7 +732,7 @@ describe('Traversée rapide × embuscade ANCRÉE (#212) : interruption puis repr
       expect(get().gameTime).toBe(avant);
       expect(contamines()).toEqual([]);
 
-      set({ battle: null });
+      set({ battle: null, pendingRoundStart: null });
       get().reprendreLeVoyage();
       const parPorteur = new Map<string, number>();
       const heuresDesBandes = new Map<string, number>();

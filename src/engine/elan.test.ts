@@ -68,7 +68,7 @@ describe('Plafond d’Avantage = Bonus d’Initiative (LDB 14 l.195, règle opti
 /** Les verbes d'Avantage du vocabulaire d'ops (`engine/ops.ts`), joués SANS couche state (aucun hook). */
 describe('ops d’Avantage — gain additif, complétion, perte totale', () => {
   afterEach(() => resetRule('combat-plafond-avantage'));
-  const heros = () => combattantDeTest({ id: 'h', label: 'Lutteur', kind: 'heros' });
+  const heros = () => combattantDeTest({ id: 'h', label: 'Lutteur', camp: 'groupe' });
 
   it('`gainAdvantage` S’ADDITIONNE (NADJ 57 l.7, LDB 14 l.202-207) et s’arrête au plafond (l.196)', () => {
     setRule('combat-plafond-avantage', 3);

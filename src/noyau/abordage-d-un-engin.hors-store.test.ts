@@ -23,7 +23,7 @@ afterEach(() => { vi.restoreAllMocks(); });
 
 /** `h0`, à pied au contact de l'engin ennemi, sans Peur, à son tour. */
 function auPied(mise: Mise = {}): Banc {
-  const banc = lancerLEngin({ camp: 'ennemi', heros: [undefined], gens: [homme('pilote', 5, 10, 'locomotion')], ...mise });
+  const banc = lancerLEngin({ camp: 'ennemis', heros: [undefined], gens: [homme('pilote', 5, 10, 'locomotion')], ...mise });
   draineCascade(banc.getState);
   apaiser(banc);
   for (const c of banc.getState().battle!.combatants) if (!c.station && c.id !== 'char') c.weapons = [MELEE];
@@ -32,8 +32,8 @@ function auPied(mise: Mise = {}): Banc {
   return banc;
 }
 /** `h0` monte au toit, tous les d100 à `de` ; les genres d'étape joués. */
-function grimper(banc: Banc, de: number): string[] {
-  banc.getState().prendreLaStation('char', 'toit');
+function grimper(banc: Banc, de: number, station = 'toit'): string[] {
+  banc.getState().prendreLaStation('char', station);
   const kinds: string[] = [];
   lesDesA(5, de, () => { kinds.push(...draineEtapes(banc.getState).map((e) => e.kind)); });
   return kinds;
@@ -75,16 +75,21 @@ describe('monter sur un engin ennemi (EW 19 l.13, l.116)', () => {
     expect(etat(banc).station).toBeUndefined();
   });
   it('un allié y monte sans Test', () => {
-    const banc = auPied({ camp: 'allie', heros: [undefined], gens: [] });
+    const banc = auPied({ camp: 'groupe', heros: [undefined], gens: [] });
     expect(offertes(banc)).toEqual(expect.arrayContaining(['toit', 'locomotion', 'trappe']));
     expect([grimper(banc, 95), etat(banc).station]).toEqual([[], 'toit']);
   });
-  it('un char ennemi : sauter en marche s’il roule, rien à l’arrêt ; une charrette n’offre pas de place', () => {
+  it('un char ennemi : sauter en marche s’il roule, rien à l’arrêt', () => {
     const roule = auPied({ type: 'char-ouvert-de-test', gens: [homme('cocher', 5, 10, 'conduite')] });
     expect(boutons(roule)).toEqual([['Toit', null]]);
     corpsDuBanc(roule, 'char').conduite = { allure: 4 };
     expect(boutons(roule)).toEqual([['Toit — en marche : Athlétisme Difficile (−20), sinon chute de 2 m', null]]);
-    expect(offertes(auPied({ type: 'charrette', gens: [] }))).toEqual([]);
+  });
+  it('une charrette ennemie, sans bord, s’aborde à sa place de passager, jamais aux rênes', () => {
+    const banc = auPied({ type: 'charrette', gens: [] });
+    expect(offertes(banc)).toEqual(['passager']);
+    grimper(banc, 5, 'passager');
+    expect(etat(banc).station).toBe('passager');
   });
 });
 
@@ -111,7 +116,7 @@ describe('frapper dedans par la trappe laissée ouverte (EW 19 l.13-15)', () => 
     expect(vus()).not.toContain('h0');
   });
   it('un autre la reprend et la garde ; rentré, il l’a refermée sur le mort', () => {
-    const banc = auPied({ camp: 'allie', heros: ['locomotion', 'trappe', 'tir'], gens: [homme('p1', 5, 10, 'toit')] });
+    const banc = auPied({ camp: 'groupe', heros: ['locomotion', 'trappe', 'tir'], gens: [homme('p1', 5, 10, 'toit')] });
     const ouverts = (): string[] => ['h0', 'h1', 'h2'].filter((id) => firedAttackBlock(banc.getState, corpsDuBanc(banc, 'p1'), corpsDuBanc(banc, id))?.motif !== 'bordFerme');
     corpsDuBanc(banc, 'h0').pos = { x: 5, y: 10 };
     corpsDuBanc(banc, 'p1').weapons = [MELEE];

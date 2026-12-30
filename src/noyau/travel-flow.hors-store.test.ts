@@ -113,7 +113,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 
 const ration = (uid: string): ItemInstance => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid, enc: 0 });
 const hero = (p: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id: 'h', label: 'Hilda', kind: 'heros',
+  id: 'h', label: 'Hilda', camp: 'groupe',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
   wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
   weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -460,7 +460,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
     verifierLeRepli();
     const h = hero({ wounds: blessuresDeBase(12, 5), conditions: [{ id: 'extenue', value: 1 }] });
     set({ party: [h], worldMap: map({ perilDie: 0 }), journal: [], pendingCascade: null, travelPlan: {
-      routeId: 'r1', fromPlaceId: lieuDeTest('pa'), toPlaceId: lieuDeTest('pb'), mode: 'pied', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false, etapes: 1,
+      routeId: 'r1', fromPlaceId: lieuDeTest('pa'), toPlaceId: lieuDeTest('pb'), mode: 'pied', hoursPerDay: 6, km: 12, kmDone: 0, diseasesAtStart: [], interrupted: false, etapes: 1,
       postes: { [h.id]: { activityId: 'plein-air' } },
     } });
     const steps = buildStageSteps(get, set, 'groupe', 'beau', 'ete', 0);
@@ -748,7 +748,7 @@ describe('#270 — allure forcée (attelage) : une seule chaîne d’étapes, te
 describe('#341 — épreuve de traversée d’un temps à l’ouverture de l’Étape', () => {
   /** Ouvre l'épreuve du temps `temps` et rend la bande de Tests qu'elle a poussée. */
   const ouvrirLEpreuve = (temps: Weather) => {
-    startCascade(get, set, { title: 'Traversée', purpose: 'travelDay', steps: etapeDeLEpreuve(get(), 'groupe', temps, 0) });
+    startCascade(get, set, { title: fixtureText('Traversée'), purpose: 'travelDay', steps: etapeDeLEpreuve(get(), 'groupe', temps, 0) });
     if (!get().pendingCascade?.participants.some((s) => s.kind === 'testDeChacun')) get().jetValider('cascade');
     return garanti(get().pendingCascade?.participants.find((s) => s.kind === 'testDeChacun'), temps, 'bande de l’épreuve');
   };
@@ -788,7 +788,7 @@ describe('#341 — breakdown de mods sur les rangées BATCH d’activité (sourc
     const hOut = hero({ id: 'hOut', travelRole: { activityId: 'plein-air' }, skills: [{ id: 'survie-en-exterieur', advances: 20 } as never] });
     const hCarto = hero({ id: 'hCarto', travelRole: { activityId: 'etablir-cartes' }, skills: [{ id: 'metier', spec: 'cartographe', advances: 20 } as never] });
     set({ party: [hOut, hCarto], travelPlan: {
-      routeId: 'r1', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'pied', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false, etapes: 1,
+      routeId: 'r1', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'pied', hoursPerDay: 6, km: 12, kmDone: 0, diseasesAtStart: [], interrupted: false, etapes: 1,
       postes: { hOut: { activityId: 'plein-air' }, hCarto: { activityId: 'etablir-cartes' } },
     } as never });
     const steps = buildStageSteps(get, set, 'groupe', 'pluie-diluvienne', 'ete', 0);
@@ -807,7 +807,7 @@ describe('#341 — breakdown de mods sur les rangées BATCH d’activité (sourc
     const hOut = hero({ id: 'hOut', travelRole: { activityId: 'plein-air' }, skills: [{ id: 'survie-en-exterieur', advances: 20 } as never] });
     const hCarto = hero({ id: 'hCarto', travelRole: { activityId: 'etablir-cartes' }, skills: [{ id: 'metier', spec: 'cartographe', advances: 20 } as never] });
     set({ party: [hOut, hCarto], travelPlan: {
-      routeId: 'r1', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'pied', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false, etapes: 1,
+      routeId: 'r1', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'pied', hoursPerDay: 6, km: 12, kmDone: 0, diseasesAtStart: [], interrupted: false, etapes: 1,
       postes: { hOut: { activityId: 'plein-air' }, hCarto: { activityId: 'etablir-cartes' } },
     } as never });
     const batch = buildStageSteps(get, set, 'groupe', 'pluie-diluvienne', 'ete', 0).find((s) => s.kind === 'etapePosteEnBande')!;
@@ -844,7 +844,7 @@ describe('Péripétie terrestre — base NUE + Soutien NOMMÉ, cible invariante 
     const aide2 = hero({ id: 'aide2', skills: [{ id: 'survie-en-exterieur', advances: 2 } as never] });
     setup(map({ perilDie: 8 }), [lead, aide, aide2]);
     poserLesTablesDuVoyage(PERIPETIE_EREINTANTE);
-    set({ travelPlan: { routeId: 'r1', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'pied', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false } as never });
+    set({ travelPlan: { routeId: 'r1', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'pied', hoursPerDay: 6, km: 12, kmDone: 0, diseasesAtStart: [], interrupted: false } as never });
 
     const nue = skillBaseValue(lead, { skill: { id: 'survie-en-exterieur' } });
     const jetee = testValue(lead, { skill: { id: 'survie-en-exterieur' } });
@@ -2117,7 +2117,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
       })))!;
       const peril = monoStep({ id: 'peril-survie', kind: 'etapePoste', actor: a, label: t('step.stagePostes'), difficulty: 'accessible',
         stake: stakeRef('voyage', 'route-peripetie-survie', undefined, get().catalogue), ligne: { test: { skill: { id: 'survie-en-exterieur' } } } })!;
-      jouerLaJournee(get, set, [bande, peril], { title: 'Jour', purpose: 'travelDay' }, commandee);
+      jouerLaJournee(get, set, [bande, peril], { title: fixtureText('Jour'), purpose: 'travelDay' }, commandee);
       const pc = get().pendingCascade;
       if (!commandee) {
         expect(pc?.participants[pc.cursor].kind, 'jour par jour : arrêt sur la bande').toBe('etapePosteEnBande');
@@ -2453,7 +2453,7 @@ describe('Embuscade à adversaire : une bande tirée des dangers de la route (#7
     for (let i = 0; i < 60 && get().pendingCascade; i++) avanceEtapeCascade(get, undefined, () => 'oui');
   };
   /** Les profils que le combat de l'embuscade oppose au groupe, un par ennemi. */
-  const ennemis = () => garanti(get().battle, 'r1', 'combat de l’embuscade').combatants.filter((c) => c.kind !== 'heros').map((c) => garanti(c.creatureId, c.id, 'profil de l’ennemi')).sort();
+  const ennemis = () => garanti(get().battle, 'r1', 'combat de l’embuscade').combatants.filter((c) => c.camp !== 'groupe').map((c) => garanti(c.creatureId, c.id, 'profil de l’ennemi')).sort();
   const candidats = () => garanti(dangersDeLaRoute(get().worldMap!, { id: 'r1' }, get().catalogue), 'r1', 'dangers').candidats;
   const candidat = (profil: string) => garanti(candidats().find((c) => c.profil === profil), profil, 'agresseur de la route');
 
@@ -2724,6 +2724,26 @@ describe('Rencontre du jour : la table de l’édition, au lieu de la route, jou
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
     draineEtJoueLeTest(pose);
     expect(tirees()).toEqual(['rangee-de-renvoi', 'rangee-des-compagnons']);
+  });
+
+  it.each([[15, ['rangee-de-renvoi', 'rangee-des-compagnons']], [16, ['rangee-de-renvoi']]])('un tirage à 15 % de chance a lieu au d100 %i : %j (LRC 093 l.55)', (d100, attendues) => {
+    setup(map({ km: 12, perilDie: 3 }), [voyageur()]);
+    banc.recomposer(avecLesTablesDuJour(get().catalogue, [
+      { id: 'peripeties', rangee: { ...rangee('rangee-de-renvoi'), ops: [{ op: 'tirageCommun', chance: 15, table: { id: 'compagnons-de-route' } }] } },
+      { id: 'compagnons-de-route', rangee: rangee('rangee-des-compagnons') },
+    ], '4e'));
+    get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
+    draineEtJoueLeTest((etape) => (etape.de ? d100 : pose(etape)));
+    expect(tirees()).toEqual(attendues);
+  });
+
+  it('le trajet prend quatre heures de retard, sans jour entier (MSRC 25 l.39)', () => {
+    const arrivee = (ops: RangeeDEtape['ops']) => {
+      partir([voyageur()], { ...rangee('rangee-des-peripeties'), ops });
+      draineEtJoueLeTest(pose);
+      return get().gameTime;
+    };
+    expect(arrivee([{ op: 'jourDeRetard', heures: 4 }]) - arrivee([])).toBe(4 * 60);
   });
 
   it('la conséquence de la rangée se joue une fois pour le groupe : un seul Test pour deux héros', () => {

@@ -339,8 +339,8 @@ describe('les rencontres de la scène éditée, par la table d’écriture de le
         { id: 'coque-b', kind: 'personnage', vehicule: { id: fiche.id }, pos: { x: 12, y: 12 } },
       ],
       encounters: [{ id: 'enc-quai', members: [
-        { entityId: { id: 'coque-a' }, side: 'allie', navireDeCampagne: true },
-        { entityId: { id: 'coque-b' }, side: 'allie' },
+        { entityId: { id: 'coque-a' }, camp: 'groupe', navireDeCampagne: true },
+        { entityId: { id: 'coque-b' }, camp: 'groupe' },
       ] }],
     };
     const designes = (s: SessionDEdition) => sceneEditee(s).encounters[0].members!.filter((m) => m.navireDeCampagne).map((m) => m.entityId.id);
@@ -390,7 +390,7 @@ describe('les rencontres de la scène éditée, par la table d’écriture de le
       const avant = coqueChoisie();
       const pilotee = jouer(avant, { geste: 'membre', patch: { rencontre: 'enc-quai', ia: true } });
       expect(sceneEditee(pilotee).encounters[0].members![0]).toMatchObject({ ai: true, navireDeCampagne: true });
-      const hostile = jouer(avant, { geste: 'membre', patch: { rencontre: 'enc-quai', camp: 'ennemi' } });
+      const hostile = jouer(avant, { geste: 'membre', patch: { rencontre: 'enc-quai', camp: 'ennemis' } });
       expect(sceneEditee(hostile).encounters[0].members![0]).toEqual({ entityId: { id: 'coque-a' } });
       const remplacerLaCoque = {
         geste: 'valeur', porteur: { sorte: 'entite', id: 'coque-a' }, chemin: ['vehicule', 'id'], valeur: routier.id,
@@ -454,7 +454,7 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
       [{ id: 'affaire-1', titre: 'Nouvelle affaire' }],
       [{ id: 'indice-1', affaireId: 'affaire-1', kind: 'indice', titre: 'Nouvel indice', stades: [{ id: 'stade-1', prose: '' }] }],
       [{ id: 'document-1', titre: 'Nouveau document', prose: '' }],
-      [{ id: 'etat-1', label: 'Nouvel état', forme: { kind: 'heros' } }],
+      [{ id: 'etat-1', label: 'Nouvel état', forme: { kind: 'membre' } }],
     ]);
     expect(n.presetsPnj).toEqual([{ id: 'pnj-1', base: { id: [...creatures].sort((a, b) => a.label.localeCompare(b.label))[0].id } }]);
     expect(n.objets).toEqual([{ id: 'objet-1', type: 'trappings', label: 'Nouvel objet', accord: 'masculin', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null }]);
@@ -549,8 +549,8 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
 
   it('la forme d’un état change par son geste, à la forme neuve de l’éditeur web, sur un cran ; refusée tant qu’une référence le désigne ou qu’il porte une identité, dite', () => {
     const s = choisir(ouvert(), 'etats', 'humeur');
-    const heros = jouer(s, { geste: 'forme', kind: 'heros' });
-    expect([narratif(heros).etats[0].forme, heros.sel, heros.historique.passe.length]).toEqual([{ kind: 'heros' }, s.sel, s.historique.passe.length + 1]);
+    const heros = jouer(s, { geste: 'forme', kind: 'membre' });
+    expect([narratif(heros).etats[0].forme, heros.sel, heros.historique.passe.length]).toEqual([{ kind: 'membre' }, s.sel, s.historique.passe.length + 1]);
     expect(narratif(jouer(heros, { geste: 'forme', kind: 'enum' })).etats[0].forme).toEqual({ kind: 'enum', valeurs: [{ id: 'valeur-1', label: 'Valeur 1' }] });
     expect(jouer(s, { geste: 'forme', kind: 'enum' }), 'sa forme').toBe(s);
     const avecIdentite = jouer(heros, valeur('etats', 'humeur', ['forme', 'identite'], identiteNeuve()));
@@ -558,11 +558,11 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
     const pose: Scene = { ...RELAIS, triggers: [{ ...RELAIS.triggers[0], id: 't1', flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'poserEtat', etat: 'humeur', value: 'calme' } }] } }] } as Scene;
     const designe = choisir(jouer(ouvrirLEdition({ scenes: [pose], narratif: NARRATIF } as ProjetDEdition, { duDepot: false }), { geste: 'document', document: 'narratif' }), 'etats', 'humeur');
     expect(refusDeForme(projetEdite(designe), 'humeur', designe.catalogue)).toMatch(/^Encore désigné par : scène « Le relais »/);
-    expect(jouer(designe, { geste: 'forme', kind: 'heros' })).toBe(designe);
+    expect(jouer(designe, { geste: 'forme', kind: 'membre' })).toBe(designe);
   });
 
   it('l’identité d’un état héros : neuve, celle de l’éditeur web ; une ligne neuve par espèce et sexe libres, couverte ; un repère s’ajoute couvert, se renomme et se retire dans chaque ligne ; saisi ou dernier, il ne se retire pas, dit', () => {
-    const s = jouer(choisir(ouvert(), 'etats', 'humeur'), { geste: 'forme', kind: 'heros' });
+    const s = jouer(choisir(ouvert(), 'etats', 'humeur'), { geste: 'forme', kind: 'membre' });
     const etat = (x: SessionDEdition) => narratif(x).etats[0];
     const identite = (x: SessionDEdition) => (etat(x).forme as { identite: ReturnType<typeof identiteNeuve> }).identite;
     const ici = (...chemin: Segment[]) => ['forme', 'identite', ...chemin];
@@ -589,7 +589,7 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
   });
 
   it('une ligne de l’identité se retire seule, puis l’identité entière, chacune sur un cran ; l’état change alors de forme', () => {
-    const s = jouer(choisir(ouvert(), 'etats', 'humeur'), { geste: 'forme', kind: 'heros' });
+    const s = jouer(choisir(ouvert(), 'etats', 'humeur'), { geste: 'forme', kind: 'membre' });
     const ici = (...chemin: Segment[]) => ['forme', 'identite', ...chemin];
     const forme = (x: SessionDEdition) => narratif(x).etats[0].forme as { kind: string; identite?: ReturnType<typeof identiteNeuve> };
     const pose = jouer(s, valeur('etats', 'humeur', ici(), identiteNeuve()), valeur('etats', 'humeur', ici('lignes', 0), { race: 'humain', sex: 'M', valeurs: [] }), valeur('etats', 'humeur', ici('lignes', 1), { race: 'humain', sex: 'F', valeurs: [] }));
@@ -597,7 +597,7 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
     expect([forme(sansLigne).identite?.lignes, sansLigne.historique.passe.length]).toEqual([[{ race: 'humain', sex: 'F', valeurs: [{ repere: 'repere-1', value: '' }] }], pose.historique.passe.length + 1]);
     expect(refusDeLaValeur(sansLigne, valeur('etats', 'humeur', ici('lignes', 0, 'valeurs', 0, 'repere'), 'autre'))).toBe('nonOffert');
     const sansIdentite = jouer(sansLigne, valeur('etats', 'humeur', ici()));
-    expect([forme(sansIdentite), refusDeForme(projetEdite(sansIdentite), 'humeur', sansIdentite.catalogue)]).toEqual([{ kind: 'heros' }, undefined]);
+    expect([forme(sansIdentite), refusDeForme(projetEdite(sansIdentite), 'humeur', sansIdentite.catalogue)]).toEqual([{ kind: 'membre' }, undefined]);
     expect(forme(jouer(sansIdentite, { geste: 'forme', kind: 'enum' }))).toEqual({ kind: 'enum', valeurs: [{ id: 'valeur-1', label: 'Valeur 1' }] });
   });
 
@@ -663,7 +663,7 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
       ...emptyNarratif(),
       objets: [OBJET],
       presetsPnj: [{ id: 'pnj-de-sonde', base: { id: 'gobelin' }, appearance: { apparencesObjets: apparencesVers(OBJET.id) } }],
-      etats: [{ id: 'etat-1', label: 'Nouvel état', forme: { kind: 'heros' } }],
+      etats: [{ id: 'etat-1', label: 'Nouvel état', forme: { kind: 'membre' } }],
     },
     scenes: [{ ...emptyScene('relais', 4, 4), label: 'Le relais', entities: [
       { id: 'coffre', kind: 'prop', decor: { id: 'coffre' }, pos: { x: 1, y: 1 }, usable: { actions: [

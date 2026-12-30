@@ -28,7 +28,7 @@ const catalogueB = catalogueDeTest({ 'maladies.json': [{ ...maladie, label: 'Mal
 const catalogueVide = catalogueDeTest({});
 
 const mkHero = (mut?: (c: Combatant) => void): Combatant => {
-  const c = combattantDeTest({ id: 'h', label: 'H', kind: 'heros', items: [] });
+  const c = combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', items: [] });
   mut?.(c);
   return c;
 };

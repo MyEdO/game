@@ -252,7 +252,7 @@ function enCombat(banc: Banc, onVictory?: Effect[]): void {
   banc.getState().lancerLeCombat('enc-mutants', onVictory ? flowFromEffects(onVictory) : undefined);
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
-  banc.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => (c.kind === 'ennemi' ? { ...c, dead: true, traits: (c.traits ?? []).filter((x) => x.id !== 'corruption') } : c)) }, pendingCascade: null, suspendedCascades: [], pendingLogQueue: [] }) as never);
+  banc.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => (c.camp === 'ennemis' ? { ...c, dead: true, traits: (c.traits ?? []).filter((x) => x.id !== 'corruption') } : c)) }, pendingCascade: null, suspendedCascades: [], pendingLogQueue: [] }) as never);
 }
 
 describe('la moitié des PX du patron (lot C)', () => {
@@ -314,7 +314,7 @@ describe('la moitié des PX du patron (lot C)', () => {
     const banc = lie();
     enCombat(banc);
     expect(gains(banc, () => { gagner(banc, pxA(25)); checkBattleOver(banc.getState, banc.setState); })).toEqual({ a: 25, b: 12, c: 25, r: 0 });
-    expect(banc.getState().battle?.over).toBe('victoire');
+    expect(banc.getState().battle?.over?.groupe).toBe('victoire');
   });
 
   it('à la victoire, l’écran compte la part de l’Homme de main en réserve', () => {
@@ -387,7 +387,7 @@ function apresLaVictoire(onVictory?: Effect[]): Banc {
   const banc = table();
   enCombat(banc, onVictory);
   checkBattleOver(banc.getState, banc.setState);
-  expect(banc.getState().battle?.over).toBe('victoire');
+  expect(banc.getState().battle?.over?.groupe).toBe('victoire');
   return banc;
 }
 
@@ -421,16 +421,16 @@ describe('#5649 — après le report, un Effet de scène vise le groupe engagé,
  *  victoire joue au groupe 15 PX par combattant `E` que le groupe engagé a mis hors de combat. CRB 076 l.127, l.132 */
 function victoireSurE(banc: Banc, coups: (E: Combatant) => void): Record<string, number> {
   enCombat(banc);
-  const ennemis = () => banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi');
+  const ennemis = () => banc.getState().battle!.combatants.filter((c) => c.camp === 'ennemis');
   const E = ennemis()[0]!;
-  banc.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => (c.kind === 'ennemi' && c.id !== E.id ? { ...c, dead: false } : c.id === E.id ? { ...c, dead: false, deces: undefined } : c)) } }) as never);
+  banc.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => (c.camp === 'ennemis' && c.id !== E.id ? { ...c, dead: false } : c.id === E.id ? { ...c, dead: false, deces: undefined } : c)) } }) as never);
   const quinze = flowFromEffects([pxA({ times: { of: 15, facteur: { misHorsDeCombat: true, victime: E.id } } })]);
   banc.setState((s) => ({ battle: { ...s.battle!, onVictory: quinze } }) as never);
   return gains(banc, () => {
     coups(ennemis()[0]!);
     for (const c of ennemis().slice(1)) c.dead = true;
     constater(banc);
-    expect(banc.getState().battle?.over).toBe('victoire');
+    expect(banc.getState().battle?.over?.groupe).toBe('victoire');
   });
 }
 /** Le balayage de la rencontre après la résolution, sa cascade drainée. */

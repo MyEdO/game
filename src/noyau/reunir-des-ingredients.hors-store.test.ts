@@ -72,7 +72,7 @@ const CARTE = carteEcrite({
 
 /** Le banc d'un interlude ouvert au Hameau, sous la règle `proximite`, et son herboriste, qui compose la Cueillette. */
 function cueillette(proximite: boolean): { banc: Banc; h: Combatant } {
-  const h = combattantDeTest({ id: 'herboriste', label: 'Herboriste', kind: 'heros', skills: [{ id: 'savoir', spec: 'herbes', characteristic: 'intelligence', advances: 10 }] });
+  const h = combattantDeTest({ id: 'herboriste', label: 'Herboriste', camp: 'groupe', skills: [{ id: 'savoir', spec: 'herbes', characteristic: 'intelligence', advances: 10 }] });
   const banc = ouvrirLeBanc({ catalogue: catalogue(proximite), etat: { party: [h], screen: 'interlude' } });
   banc.setState((s) => ({ worldMap: CARTE, ...avecLaPosition(s, { lieu: lieuDeTest('hameau') }) }));
   banc.actions.ouvrirLInterlude(1);

@@ -49,7 +49,7 @@ function jouerPassif(graine: number, fini: (p: Partie) => boolean): Partie {
         : { type: !etape ? 'fenetreFermer' : stepReady(etape, s) ? 'jetValider' : 'jetLancer', args: ['cascade'] }));
     }
     else if (s.pendingRoundStart) suivre(partie.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] }));
-    else if (activeCombatant(s.battle)?.kind === 'heros' && !activeCombatant(s.battle)?.aiControlled) suivre(partie.envoyer({ type: 'terminerLeTour', args: [] }));
+    else if (activeCombatant(s.battle)?.camp === 'groupe' && !activeCombatant(s.battle)?.aiControlled) suivre(partie.envoyer({ type: 'terminerLeTour', args: [] }));
     else throw new Error(`partie bloquée au Round ${s.battle.round} : tour de ${activeCombatant(s.battle)?.id}`);
   }
   throw new Error('plafond de gestes atteint');

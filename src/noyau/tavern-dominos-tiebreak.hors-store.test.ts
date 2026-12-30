@@ -79,7 +79,7 @@ describe('Les dominos — NADJ 63 l.7', () => {
     expect(findTavernGameById('dominos')?.difficulty, 'portée à la racine du jeu').toBe('accessible');
     const a = heros();
     banc.setState({ party: [a] });
-    get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'humain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { nature: 'profil', id: 'humain' } });
     const camps = get().pendingCascade!.participants[0].participants!;
     expect(camps.map((c) => [c.id, c.difficulty])).toEqual([[a.id, 'accessible'], [HABITUE, 'accessible']]);
     expect(camps[1].target - camps[1].base, 'l’habitué : +20 sur sa valeur nue').toBe(20);
@@ -89,7 +89,7 @@ describe('Les dominos — NADJ 63 l.7', () => {
     expect(findTavernGameById('dominos')?.tieBreak).toBe('units-lowest');
     const a = heros();
     banc.setState({ party: [a] });
-    get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
+    get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { nature: 'profil', id: 'elfe-haut-et-sylvain' } });
     expect(get().sequence?.parametres.tieBreak).toBe('units-lowest');
   });
 
@@ -164,7 +164,7 @@ describe('Les dominos — NADJ 63 l.7', () => {
       const borneCombinee = (jeu.combined?.tours ?? 0) * phasesParTourCombine * (1 + camps);
       banc.setState({ party: [a], sequence: null, pendingCascade: null, tavernGames: null });
       verserEnBourse(get, banc.setState, a.id, { gold: 0, silver: 0, brass: 1 });
-      get().jouerALaTaverne(a.id, { gameId: jeu.id, opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' }, stakeBrass: 1, ...(jeu.team ? { allyProfil: 'elfe-haut-et-sylvain' } : {}) });
+      get().jouerALaTaverne(a.id, { gameId: jeu.id, opponent: { nature: 'profil', id: 'elfe-haut-et-sylvain' }, stakeBrass: 1, ...(jeu.team ? { allyProfil: 'elfe-haut-et-sylvain' } : {}) });
       const seq = get().sequence;
       expect(seq?.definition, `${jeu.id} : même orchestrateur pour tous`).toBe(TAVERN_SEQUENCE);
       expect(seq?.parametres, jeu.id).toEqual({

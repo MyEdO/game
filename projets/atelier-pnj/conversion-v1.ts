@@ -100,6 +100,13 @@ const SORTS_V1: Readonly<Record<string, string>> = {
   'guide-leer': 'regard-lubrique',
   'guide-cursed-caress': 'caresse-maudite',
   'guide-chaos-spawn': 'engeance-du-chaos',
+  'guide-buoyant-passage': 'passage-flottant',
+  'guide-beast-tongue': 'langue-bestiale-de-tzeentch',
+  'guide-mantle-of-contagion': 'voile-de-contagion',
+  'guide-putrefy': 'putrefaction-skaven',
+  'guide-rat-thrall': 'servitude-du-rat',
+  'guide-toxic-rain': 'pluie-toxique',
+  'guide-warp-star-infusion': 'etoiles-impregnees-de-malepierre',
 };
 
 /** Les libellés que l'atelier d'origine montrait pour ses Traits et sorts du guide de Frenchy absents du catalogue
@@ -108,14 +115,7 @@ const LIBELLES_V1: Readonly<Record<string, string>> = {
   'guide-aura-de-dhar-nurgle': 'Aura de Dhar (Nurgle)',
   'guide-charnier': 'Charnier',
   'guide-aura-de-dhar-slaanesh': 'Aura de Dhar (Slaanesh)',
-  'guide-buoyant-passage': 'Poids Plume',
-  'guide-mantle-of-contagion': 'Contamination',
-  'guide-putrefy': 'Putréfaction',
-  'guide-rat-thrall': 'Rat Esclave',
-  'guide-toxic-rain': 'Brume Acide',
-  'guide-warp-star-infusion': 'Shurikens Enchantés',
   'guide-soporific-lull': 'Berceuse Soporifique',
-  'guide-beast-tongue': 'Langue des Gors',
   'guide-zone-of-sanctuary': 'Sanctuaire',
   'guide-rhya-s-abundance': 'Abondance de Rhya',
   'guide-rhya-s-taming': 'Dressage de Rhya',

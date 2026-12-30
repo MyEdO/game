@@ -26,10 +26,10 @@ import { axeDuCielSchema } from '../../../../data/schemas/grammaire/valeurs/mete
 import { exposureLevelSchema } from '../../../../data/schemas/grammaire/valeurs/enums';
 
 /** Ce dont son lanceur dirige une zone, à défaut du hasard (`ouHasard`) ou seul. HEPG 46 l.133, l.243 */
-function zoneDirigee({ metres, auxRoundsAjoutes, effects }: NonNullable<NonNullable<Extract<GameOp, { op: 'zone' }>['vortex']>['dirige']>, ouHasard: boolean, cat: Catalogue): string {
+function zoneDirigee({ metres, pendantRounds, auxRoundsAjoutes, balayage, effects }: NonNullable<NonNullable<Extract<GameOp, { op: 'zone' }>['vortex']>['dirige']>, ouHasard: boolean, cat: Catalogue): string {
   const n = humanizeFormula(typeof metres === 'object' && 'sides' in metres ? { dice: metres } : metres, cat);
   return metres === 0 ? t('codex.op.zone.dirigee.surPlace') : t(ouHasard ? 'codex.op.zone.dirigee.ouHasard' : auxRoundsAjoutes ? 'codex.op.zone.dirigee.auxRoundsAjoutes' : 'codex.op.zone.dirigee', { n })
-    + (effects ? t('codex.op.zone.dirigee.effets', { effet: humanizeFlow(effects, [], cat) }) : '');
+    + (pendantRounds === undefined ? '' : t('codex.op.zone.dirigee.pendant', { n: humanizeFormula(pendantRounds, cat) })) + (balayage ? t('codex.op.zone.dirigee.balayage') : '') + (effects ? t('codex.op.zone.dirigee.effets', { effet: humanizeFlow(effects, [], cat) }) : '');
 }
 
 /** Le temps qu'une zone change à la ronde. HEPG 46 l.135 */
@@ -140,17 +140,17 @@ export const MOTS_DE_LA_SCENE = {
   }),
   summon: (o, cat) => `${t('codex.op.invocation', { n: humanizeFormula(o.count, cat), nom: nomDeLInvoque(o, cat) })}${o.aDistance != null ? t('codex.op.invocation.aDistance', { n: humanizeFormula(o.aDistance, cat) }) : ''}${o.envers ? t('codex.op.invocation.envers', { psy: refLabel('psychologies', o.envers, undefined, cat) }) : ''}${o.countParDR ? ` (${humanizePerSL(o.countParDR, cat)})` : ''}${profilDInvocation(o, cat)}${o.camp && o.camp !== 'lanceur' ? t(`codex.op.invocation.${o.camp}`) : ''}${o.conduite === 'soi' ? t('codex.op.invocation.soi') : ''}${o.etats ? t('codex.op.invocation.etat', { etats: etatsNommes(o.etats, cat) }) : ''}${o.demeure ? t('codex.op.invocation.demeure') : ''}${o.traitsSuspendus ? t('codex.op.invocation.traitsSuspendus', { traits: o.traitsSuspendus.map((id) => refLabel('traits', { id }, undefined, cat)).join(', ') }) : ''}${o.empoigne ? t('codex.op.invocation.empoigne') : ''}${o.engage ? t('codex.op.invocation.engage') : ''}${o.poste ? t('codex.op.invocation.poste') : ''}${o.laisse ? laisseDite(o.laisse, cat) : ''}${o.ciblesDistinctes ? t('codex.op.invocation.ciblesDistinctes') : ''}`,
   zone: (o, cat) => {
-    const { mouvements, dirige, auPoint, count: nombre, petits, duration: duree } = o.vortex ?? {};
+    const { mouvements, dirige, auPoint, horde, evite, count: nombre, petits, duration: duree } = o.vortex ?? {};
     const dirigee = dirige ? zoneDirigee(dirige, !!mouvements, cat) : '';
     const ciel = o.cielAlentour ? cielAlentourDit(o.cielAlentour) : '';
     const deVue = o.quiLaVoit ? t('codex.op.zone.quiLaVoit', { effet: humanizeFlow(o.quiLaVoit, [], cat) }) : '';
       const deLoin = o.quiLEntend ? t('codex.op.zone.quiLEntend', { n: o.entendueAM!, effet: humanizeFlow(o.quiLEntend, [], cat) }) : '';
     if (mouvements) {
-      const { distance, test } = deplacementDuVortex(mouvements, cat);
+      const deplacement = deplacementDuVortex(mouvements, cat);
       return t(`codex.op.zone.vortex${auPoint ? '.auPoint' : ''}${nombre ? '.nombre' : ''}`, {
-        n: nombre ?? 1, des: formatDice(distance), test: `${testSkillLabel(test, cat) ?? t('codex.flow.unTest')}${difficulteDuJet(test, [], cat)}`,
+        n: nombre ?? 1, des: formatDice(deplacement.distance), test: deplacement.test ? t('codex.op.zone.vortex.test', { test: `${testSkillLabel(deplacement.test, cat) ?? t('codex.flow.unTest')}${difficulteDuJet(deplacement.test, [], cat)}` }) : '',
         petits: petits ? t('codex.op.zone.vortex.supplement', { n: quantiteParDRDite(petits.count, cat), max: petits.max, metres: petits.jusquA, degats: petits.damage }) : '',
-      }) + dirigee + (duree ? t('codex.op.zone.vortex.duree', { duree: formatSpellDuration(duree) }) : '') + deVue + ciel;
+      }) + dirigee + (duree ? t('codex.op.zone.vortex.duree', { duree: formatSpellDuration(duree) }) : '') + (horde ? t('codex.op.zone.vortex.horde') : '') + (evite ? t('codex.op.zone.vortex.evite', { etats: etatsNommes(evite, cat) }) : '') + deVue + ciel;
     }
     return t('codex.op.zone', { forme: libelleDeValeur(zoneShapeSchema, o.shape), taille: deFormule((o.shape === 'wall' ? o.longueurM : o.radiusM) ?? 2, cat), parDR: metresParDR(o.longueurParDR, cat) })
       + (o.largeurM === undefined ? '' : t('codex.op.zone.largeur', { n: humanizeFormula(o.largeurM, cat) })) + (o.hauteurM ? t('codex.op.zone.hauteur', { n: dimensionDite(o.hauteurM, cat) }) : '') + (o.dansLAxe ? t('codex.op.zone.dansLAxe') : '')
@@ -161,7 +161,7 @@ export const MOTS_DE_LA_SCENE = {
       + (o.count === undefined ? '' : t('codex.op.zone.nombre', { n: humanizeFormula(o.count, cat) })) + dirigee + (o.expulse ? t('codex.op.zone.expulse') : '')
       + (o.duLanceur ? t('codex.op.zone.duLanceur', { effet: humanizeFlow(o.duLanceur, [], cat) }) : '') + deVue + deLoin + (o.jumelle ? t('codex.op.zone.jumelle') : '')
       + (o.onCross ? t(o.franchit ? `codex.op.zone.traversee.${o.franchit}` : 'codex.op.zone.traversee', { effet: humanizeFlow(o.onCross, [], cat) }) : '') + (o.franchitAuDelaDe ? t(`codex.op.zone.franchitAuDelaDe.${o.franchitAuDelaDe}`) : '')
-      + (o.perRound ? t('codex.op.zone.parRound', { effet: humanizeFlow(o.perRound, [], cat) }) : '')
+      + (o.perRound ? t(o.parRoundDes ? `codex.op.zone.parRound.${o.parRoundDes}` : 'codex.op.zone.parRound', { effet: humanizeFlow(o.perRound, [], cat) }) : '')
       + (!o.lumiere ? '' : o.lumiere === 'tenebres' ? t('codex.op.zone.tenebres') : t('codex.op.zone.lumiere', { n: humanizeFormula(o.lumiere.radiusM, cat) }))
       + (o.tourbillon ? t('codex.op.zone.tourbillon', { tourbillon: garanti(findWhirlpool(o.tourbillon.id, cat), o.tourbillon.id, 'tourbillon').label }) : '')
       + (o.vueMaxM === undefined ? '' : t('codex.op.zone.vueMaxM', { n: humanizeFormula(o.vueMaxM, cat) }))

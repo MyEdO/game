@@ -25,7 +25,7 @@ describe('Batterie de scénarios de test', () => {
     (_id, s) => {
       const { party, scene } = s.construire(idsDeTest, CAT);
       expect(party.length).toBeGreaterThanOrEqual(1);
-      expect(party.every((h) => h.kind === 'heros')).toBe(true);
+      expect(party.every((h) => h.camp === 'groupe')).toBe(true);
       if (s.autoCombat) expect(scene.encounters.find((e) => e.id === s.autoCombat)).toBeTruthy();
     },
   );

@@ -31,16 +31,16 @@ const ouverts = () => {
 };
 
 function monte(opts: { heroAi: boolean; fate?: number; wounds?: number }) {
-  const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }): Combatant => {
+  const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }): Combatant => {
     const c = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: id, seed: 3 });
-    c.id = id; c.label = id; c.kind = kind; c.pos = pos; c.fortune = 0; c.fate = kind === 'heros' ? (opts.fate ?? 0) : 0;
+    c.id = id; c.label = id; c.camp = camp; c.pos = pos; c.fortune = 0; c.fate = camp === 'groupe' ? (opts.fate ?? 0) : 0;
     poserLesBlessures(c, blessuresDeBase(opts.wounds ?? 6, opts.wounds ?? 6, c));
-    if (kind === 'heros' && opts.heroAi) c.aiControlled = true;
+    if (camp === 'groupe' && opts.heroAi) c.aiControlled = true;
     c.weapons = [ARC()];
     return c;
   };
-  const H1 = mk('h1', 'heros', { x: 0, y: 0 }); const H2 = mk('h2', 'heros', { x: 0, y: 4 });
-  const E1 = mk('e1', 'ennemi', { x: 1, y: 0 }); const E2 = mk('e2', 'ennemi', { x: 1, y: 4 });
+  const H1 = mk('h1', 'groupe', { x: 0, y: 0 }); const H2 = mk('h2', 'groupe', { x: 0, y: 4 });
+  const E1 = mk('e1', 'ennemis', { x: 1, y: 0 }); const E2 = mk('e2', 'ennemis', { x: 1, y: 4 });
   E1.talents = [{ talentId: 'tir-rapide', times: 2 }]; E2.talents = [{ talentId: 'tir-rapide', times: 1 }];
   H1.talents = [{ talentId: 'tir-rapide', times: 1 }];
   const battle = { combatants: [H1, H2, E1, E2], order: ['e1', 'h1', 'e2', 'h2'], turn: 3, round: 1, action: null, selectedSpellId: null,
@@ -66,7 +66,7 @@ function deroule(main: boolean, pilote = main): Issue {
       if (surDef && pd?.result) { validerLaDefense(g); continue; }
       if (s.pendingFateSave) { g().fenetreChoisir('destin', 'issue', 'eviter'); if (g().pendingFateSave) g().fenetreChoisir('destin', 'issue', 'survivre'); continue; }
       const c = s.battle.combatants.find((x) => x.id === s.battle!.order[s.battle!.turn]);
-      if (c?.kind === 'heros' && !ouverts().length && s.battle.turn >= 0) { advanceTurn(banc.getState, banc.setState); banc.avancer(100); continue; }
+      if (c?.camp === 'groupe' && !ouverts().length && s.battle.turn >= 0) { advanceTurn(banc.getState, banc.setState); banc.avancer(100); continue; }
     }
     if (pilote && s.pendingCascade && s.pendingCascade.participants[s.pendingCascade.cursor]?.kind !== 'jetDeDefense') {
       const c = s.pendingCascade; const cur = c.participants[c.cursor];

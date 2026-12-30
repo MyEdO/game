@@ -193,7 +193,7 @@ describe('en combat', () => {
     ecarter('pos-a', maitre.id, 5);
     expect(octrois(maitre.id)).toEqual([]);
     finalizeBattle(banc.getState, banc.setState);
-    banc.setState({ battle: { ...g().battle!, over: 'victoire' } });
+    banc.setState({ battle: { ...g().battle!, over: { groupe: 'victoire' } } });
     expect(octrois(maitre.id), 'après le report').toEqual(DE_LA_BETE);
     banc.setState({ battle: null });
     expect(octrois(maitre.id)).toEqual(DE_LA_BETE);
@@ -206,7 +206,7 @@ describe('en combat', () => {
     lu('pos-a').dead = true;
     banc.setState(touchActors(g()));
     finalizeBattle(banc.getState, banc.setState);
-    banc.setState({ battle: { ...g().battle!, over: 'victoire' } });
+    banc.setState({ battle: { ...g().battle!, over: { groupe: 'victoire' } } });
     expect(octrois(maitre.id), 'après le report').toEqual([]);
     banc.setState({ battle: null });
     expect(octrois(maitre.id)).toEqual([]);

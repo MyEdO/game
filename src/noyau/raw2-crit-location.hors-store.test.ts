@@ -23,7 +23,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** LDB 17 l.68 ; LDB 18 l.53 ; #1595 c.6226467544. */
 const mk = (): Combatant =>
   (blessuresSurLeProfil({
-    id: 'T', name: 'Cible', kind: 'ennemi',
+    id: 'T', name: 'Cible', camp: 'ennemis',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], traumas: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -73,8 +73,8 @@ describe("réglage attack.localisationDuCritique — « Je ne faillirai pas ! »
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const E = b.combatants.find((c) => c.kind === 'ennemi')!;
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const E = b.combatants.find((c) => c.camp === 'ennemis')!;
     H.pos = { x: 10, y: 10 };
     H.resilience = 1;
     E.pos = { x: 11, y: 10 };
@@ -111,7 +111,7 @@ describe("réglage attack.localisationDuCritique — « Je ne faillirai pas ! »
     const coup = (pa: number) => {
       attaqueRatee(2, pa, 9);
       forcer(32);
-      const E = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi')!;
+      const E = banc.getState().battle!.combatants.find((c) => c.camp === 'ennemis')!;
       const res = attaqueEnCours(banc.getState())!.result!;
       expect(res.location, 'le jet inversé, 23, est le Bras gauche').toBe('brasG');
       banc.getState().jetRegler('cascade', 'localisationDuCritique', 'jambeG', idDeLAttaque(banc.getState()));

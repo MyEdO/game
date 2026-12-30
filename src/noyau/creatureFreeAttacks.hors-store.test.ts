@@ -37,8 +37,8 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
     enemies.slice(1).forEach((e) => (e.dead = true));
     const E = enemies[0];
     H.pos = { x: 10, y: 10 }; H.size = 'moyenne';
@@ -208,7 +208,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
       .toEqual([{ sorte: 'zone', zone: { libelle: 'Fumée' }, issue: 'dissipee' }]);
   });
 
-  it('C9d : le Souffle de fumée dit la pose de sa zone, BE Rounds, Lignes de vue bloquées (LDB 85 l.329)', () => {
+  it('C9d : le Souffle de fumée dit la pose de sa zone, nommée par son Type et sourcée à sa manœuvre, BE Rounds, Lignes de vue bloquées (LDB 85 l.329)', () => {
     const livre = livreDe(catalogueDuBanc(SANS_DEROUTE));
     const FUMEE = { id: 'fumee-de-la-fixture-6926', type: 'breath-types', label: 'Fumée (fixture)', source: { book: 'livre-de-base', page: 341 }, fumee: true, rendu: { id: idDeFixture('rendu', 'rendu-de-la-fixture-6926') } } satisfies NonNullable<LivreDeTest['breath-types.json']>[number];
     banc = ouvrirLeBanc({ catalogue: catalogueDeTest({ ...livre, 'breath-types.json': [...(livre['breath-types.json'] ?? []), FUMEE] }) });
@@ -217,8 +217,9 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     E.traits = [{ id: 'souffle', value: 0, arg: FUMEE.id }]; poserLElan(E, 2); E.characteristics['capacite-de-tir'] = 85; E.characteristics.endurance = 40;
     const l0 = banc.getState().battle!.log.length;
     aiCreatureFreeAttacks(banc.getState, E);
+    expect(banc.getState().battle!.zones!.map(({ source, label }) => ({ source, label }))).toEqual([{ source: { kind: 'manoeuvre', id: 'souffle' }, label: FUMEE.label }]);
     expect(banc.getState().battle!.log.slice(l0).map((e) => e.entree).filter((e) => e.sorte === 'zone'))
-      .toEqual([{ sorte: 'zone', zone: { libelle: 'Fumée' }, issue: 'posee', duree: { rounds: 4 }, bloqueLaVue: true }]);
+      .toEqual([{ sorte: 'zone', zone: { entite: { kind: 'manoeuvre', id: 'souffle' }, libelle: FUMEE.label }, issue: 'posee', duree: { rounds: 4 }, bloqueLaVue: true }]);
   });
 
   it('Regard pétrifiant, joué par l’IA par le geste du joueur : dépense tout l’Avantage, marge ≥ 6 DR → cible Pétrifiée', () => {
@@ -401,7 +402,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     E.traits = [{ id: 'morsure', value: 14 }]; poserLElan(E, 5); E.important = true;
     E.characteristics['capacite-de-combat'] = 30; poserLesBlessures(E, blessuresDeBase(40, 40, E));
     projeterLesEtats(H, []); H.aiControlled = true; // l'IA défend le héros, comme en rencontre jouée
-    const T = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi' && c.id !== E.id)!;
+    const T = banc.getState().battle!.combatants.find((c) => c.camp === 'ennemis' && c.id !== E.id)!;
     T.dead = false; T.pos = { x: 30, y: 30 }; // un allié debout : la mise hors de combat de E ne clôt pas le combat
     imposerLesD100(95, 11, 54, 95, 99, 99, 99, 99, 99, 99);
     const suspendu = aiCreatureFreeAttacks(banc.getState, E);

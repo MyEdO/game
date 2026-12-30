@@ -30,7 +30,7 @@ const g = (banc: Banc) => banc.getState();
 
 /** `h0`, à pied contre l'engin ennemi, l'arme `arme` en main, sans Peur ; le pilote au poste qui le conduit. */
 function faceALEngin(arme: Weapon = MELEE, mise: Mise = {}): Banc {
-  const banc = lancerLEngin({ camp: 'ennemi', heros: [undefined], gens: [homme('pilote', 5, 10, 'locomotion')], ...mise });
+  const banc = lancerLEngin({ camp: 'ennemis', heros: [undefined], gens: [homme('pilote', 5, 10, 'locomotion')], ...mise });
   draineCascade(banc.getState);
   apaiser(banc);
   const h = corpsDuBanc(banc, 'h0');

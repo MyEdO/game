@@ -87,6 +87,7 @@ describe('le catalogue de la partie', () => {
       'crew-roles.json': roles,
       'creatures.json': profils,
       'etats.json': collectionDuCatalogue('etats', base),
+      'reglesOptionnelles.json': collectionDuCatalogue('reglesOptionnelles', base),
       'sizes.json': base['sizes.json'],
       'sea-cargo.json': base['sea-cargo.json'],
     });

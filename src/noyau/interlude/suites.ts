@@ -1,3 +1,4 @@
+import { qualitesSues } from '../../engine/items/connaissance';
 import { touchActors } from '../combatOrParty';
 import type { Applique } from '../../engine/faits';
 import { garanti } from '../../lib/garanti';
@@ -65,12 +66,12 @@ export const etapesDesVisites = (participants: readonly Combatant[], cat: Catalo
     return etapeDeLaSuite(hero, garanti(table.entries[0]?.id, visite, 'première rangée de la visite'), dataLabel(table.label));
   });
 
-/** Les étapes où chaque participant renomme la Cible des Qualités `cibleRenommable` de ses objets, tous les exemplaires de
+/** Les étapes où chaque participant renomme la Cible des Qualités `cibleRenommable` qu'il connaît à ses objets, tous les exemplaires de
  *  l'une ensemble, parmi ses Rancunes de sang (`ciblesDeRancune`), quand il n'en tient plus contre elle ; la garder est le
  *  choix par défaut. DPG 34 l.53 */
 export const etapesDesCiblesARenommer = (get: Get, participants: readonly Combatant[], cat: Catalogue): CascadeStep[] =>
   participants.flatMap((h) => (h.items ?? []).flatMap((it) => {
-    const cibles = new Map((it.qualities ?? []).flatMap((q) => (q.arg !== undefined && entreeDe('qualities', q.id, cat)?.capabilities?.cibleRenommable ? [[refKey(q.id, q.arg), { id: q.id, arg: q.arg }] as const] : [])));
+    const cibles = new Map(qualitesSues(it).flatMap((q) => (q.arg !== undefined && entreeDe('qualities', q.id, cat)?.capabilities?.cibleRenommable ? [[refKey(q.id, q.arg), { id: q.id, arg: q.arg }] as const] : [])));
     return [...cibles].flatMap(([cle, { id, arg }]) => {
       const actuelle = garanti(ciblePsyLue(arg, cat), arg, 'Cible de la Qualité'), rancunes = ciblesDeRancune(h, cat);
       if (!rancunes.length || rancunes.includes(actuelle)) return [];

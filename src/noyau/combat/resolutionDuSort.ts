@@ -71,8 +71,16 @@ import { surprendreParLInvisible } from './arme';
 import { leverParLaTrahison } from './coup';
 import { magieDuLieu } from '../magieDuLieu';
 import { garanti } from '../../lib/garanti';
-import { autrePart, castRefused, domaineDe, objetEnJeu, objetsQueViseLeSort, optionsDePortee, porteeDuSort } from './incantation';
-import { ciblesDesignables, poserApresLeLancer, poserLaZoneDuSort, voisinsDeLaZone } from './apresLeLancer';
+import {
+  autrePart,
+  castRefused,
+  domaineDe,
+  objetEnJeu,
+  objetsQueViseLeSort,
+  optionsDePortee,
+  porteeDuSort,
+} from './incantation';
+import { ciblesDesignables, poserApresLeLancer, poserLaZoneDuSort, voisinsDeLaZone, detruireLesHordesVoisines } from './apresLeLancer';
 import { combatConditionCtx, projectileFrappe } from './flowEval';
 import { markAttacked } from '../../engine/engagement';
 import { auDomaineDuLancement, domaineDuLancement, partsDuSort } from '../../engine/grimoire';
@@ -104,7 +112,7 @@ import { isOutOfAction } from '../../engine/conditions';
 import { emitCombatEvent } from '../combatEvents';
 import type { RebondDeChaine } from '../pendings/critique';
 import { inBattleId } from '../monde/combatants';
-import { collapseStructure } from './critique';
+import { collapseStructure } from './critiqueDeStructure';
 import { EVT, bus } from '../bus';
 import { souffleDuSort } from './crochets';
 import { entiteDAction, journaliser } from '../combatLog';
@@ -122,6 +130,7 @@ import { risquerLeSurmenage } from '../surmenage';
 import { payerLesActions } from './etapes';
 import { noterLaMagieDuTour } from './tourPilote';
 import { MAIN_RENDUE } from '../effets/marche';
+import { minutesDePriere, rompreSesPrieres } from '../effets/soins';
 import { hebergerLesCibles } from '../combatPlacement';
 
 
@@ -160,6 +169,7 @@ type Lancement = ReturnType<typeof ouvrirLeLancement>;
 export function applyCast(
   get: Get, set: SetFn, passe: LaissezPasser, caster: Combatant, designees: readonly Combatant[], sort: SortJoue, res: ResultatDuJet, missile: boolean, critChoice?: CritChoice, reglages: ReglagesDuLancement = {},
 ): void {
+  rompreSesPrieres(get, set, caster.id); // LDB 43 l.97
   const ciblesDuLancer = hebergerLesCibles(get, set, designees);
   const suitesAvant = comptePorteursDeSuite(get());
   const l = ouvrirLeLancement(get, set, passe, caster, ciblesDuLancer, sort, res, missile, critChoice, reglages);
@@ -418,8 +428,9 @@ function frapperAuProjectile(l: Lancement, t: Combatant, touche: ToucheDeProject
 }
 
 /** Les autres cibles de la Zone jouent leur propre touche. LDB 48 l.250 ; CRB 071 l.207 */
-function toucherLesVoisins({ porte, spell, voisins }: Lancement, toucher: (t: Combatant, sort: SortJoue) => void): void {
+function toucherLesVoisins({ get, set, caster, porte, spell, voisins, centreDirect, reglages, lignes }: Lancement, toucher: (t: Combatant, sort: SortJoue) => void): void {
   if (!porte || !spell.voisins) return;
+  lignes.push(...detruireLesHordesVoisines(get, set, caster, spell, centreDirect ?? reglages.pose?.centre, reglages.overcastZoneSteps ?? 0));
   const sort = sortDesVoisins(spell, spell.voisins);
   for (const t of voisins) toucher(t, sort);
 }
@@ -591,4 +602,6 @@ function cloreLeLancement({ get, set, cat, caster, ciblesDuLancer, spell, res, b
   if (rituel && !porte) {
     cloturer(get, set, comptePorteursDeSuite(get()) > suitesAvant ? MAIN_RENDUE : undefined, [{ verbe: 'poursuivreLeRituel', rituel, etape: 'echec', issue: issueDeMarge(res.sl, res.isFumble) }]);
   }
+  const minutes = battle ? 0 : minutesDePriere(get(), caster.id); // LDB 43 l.97
+  if (minutes) cloturer(get, set, comptePorteursDeSuite(get()) > suitesAvant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes }]);
 }

@@ -5,7 +5,7 @@ import { draineCascade } from './cascade.testkit';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { emptyScene } from './monde/scene';
 import { marchandEnVue } from './marchandEnVue';
-import { ciblesDeDressage } from './dressageDInterlude';
+import { ciblesDeDressage } from './dressage';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';

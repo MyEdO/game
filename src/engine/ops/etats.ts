@@ -10,14 +10,16 @@ import {
   poserUnPorteur,
   sansDuree,
   sourceDuCtx,
+  type OpsCtx,
 } from './contexte';
+import { groupAdvantage } from '../advantagePool';
 import { completerLElan, gagnerLElan, perdreLElan } from '../elan';
 import { crediterLaReserve } from '../magic';
 import { viseLeGroupe } from '../faitsDOp';
 import { vapeursPercees } from '../perception';
 import { entreeSansObjet, etatARetirer, estDesSymptomes } from './sansObjet';
 import { clearGrapple, empoigner, peutEtreEmpoigne } from '../grapple';
-import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { typeAttenueA } from '../typesDeDegats';
 import {
   type PoseDEtat,
@@ -35,17 +37,20 @@ import { isVehicle } from '../coque';
 import { refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles';
 import { domaineDeLaSource } from './passifs';
 import { type Duration, jusquALaFinDuTourDe } from '../duration';
-import { nomDeSource, sourceDuLot, type Applique } from '../faits';
+import { nomDeSource, sourceDuLot, type Applique, type FaitDAvantage } from '../faits';
 import { garanti } from '../../lib/garanti';
 import { applyActiveEffect } from '../effetsActifs';
 import type { Combatant } from '../types';
 import type { JoueursDOps } from './application';
 
+/** `target` gagne `n` d'élan par la porte que le contexte branche, sinon sur lui-même ; le fait du gain réel, `null` sans gain. */
+const gagnerParLeContexte = (target: Combatant, n: number, ctx: OpsCtx, cat: Catalogue): FaitDAvantage | null =>
+  (ctx.onGainAdvantage ? ctx.onGainAdvantage(target, n) : gagnerLElan(target, n, 'contenu', cat));
+
 /** Les États, l'Avantage, le tour et l'Action. */
 export const OPS_DES_ETATS = {
   gainAdvantage: (o, { target, ctx, cat, sujets, emettre }) => {
-    const n = Math.max(0, formuleDuCtx(o.amount, sujets, ctx));
-    const gain = ctx.onGainAdvantage ? ctx.onGainAdvantage(target, n) : gagnerLElan(target, n, 'contenu', cat);
+    const gain = gagnerParLeContexte(target, Math.max(0, formuleDuCtx(o.amount, sujets, ctx)), ctx, cat);
     if (!gain) return;
     emettre(target, gain);
     if (o.tantQuAuPoste) target.elanDePoste = (target.elanDePoste ?? 0) + gain.valeur;
@@ -55,16 +60,11 @@ export const OPS_DES_ETATS = {
     if (!crediterLaReserve(target, n, ctx.sourceSpellId, cat)) return;
     appliquer({ ...o, amount: n });
   },
-  topUpAdvantage: (o, { target, ctx, cat, sujets, sortie, emettre }) => {
-    // MDG 82 l.11
+  topUpAdvantage: (o, { target, ctx, cat, sujets, emettre }) => {
+    // MDG 82 l.11 ; en Avantage de groupe, MDG 82 l.13
     const want = typeof o.amount === 'string' ? 0 : Math.max(0, formuleDuCtx(o.amount, sujets, ctx));
-    const gain = completerLElan(target, want, cat);
+    const gain = groupAdvantage(cat) ? gagnerParLeContexte(target, want, ctx, cat) : completerLElan(target, want, cat);
     if (gain) emettre(target, gain);
-    // Clause AA Redoutable (MDG 82 l.13) : l'op S'EXÉCUTE ⇒ le garde-fou de la donnée (empetre/
-    // inconscient/surpris, dans le nœud `if` englobant) est déjà franchi — l'Indice PLEIN part EN
-    // PLUS pour la réserve adverse, indépendamment de si l'élan de `target` avait déjà atteint `want`.
-    // Garde HÉRITÉE par le feed de groupe : arbitrage user 2026-07-16 (#536).
-    if (o.feedOpposingPool) sortie.push(...(ctx.onOpposingAdvantage?.(want) ?? []));
   },
   condition: (o, { target, ctx, cat, sujets, auteur, sortie, emettre, sur, subiDeMagie, blesseParMagie, absorber }) => {
     const id = o.id.id;

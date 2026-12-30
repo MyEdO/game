@@ -12,7 +12,7 @@ import type { CandidatDuTest, JetDuGroupe, LigneDuCran } from './pendings/test';
 import { designeDuSujet, type RollLineCombat, type RollLineSpec } from './ligneDeJet';
 import type { ModLine } from '../engine/combat';
 import { type RaisonDuRefus } from '../engine/journal';
-import { contexteDuJet, sansCibleMesuree, cibleDe, cibleMesuree, type CibleMesuree } from '../engine/tests';
+import { sansCibleMesuree, cibleDe, cibleMesuree, type CibleMesuree } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import type { IdDeVoie } from './designations';
 import {
@@ -26,6 +26,7 @@ import {
   type SujetContextualise,
   type SupportDetail,
   type VoieDuTest,
+  contexteDuSujet,
 } from '../engine/skills';
 import { candidatsDuGroupe } from '../engine/testDeGroupe';
 import { maxBy } from '../engine/pick';
@@ -73,6 +74,7 @@ export interface LigneDuGroupe {
   domaine?: SujetContextualise['domaine'];
   autrePartie?: SujetContextualise['autrePartie'];
   adversaire?: Combatant;
+  psychGroups?: SujetContextualise['psychGroups'];
   surLaCible?: ModLine[];
   pont?: string;
   temps?: (actor: Combatant) => Weather | undefined;
@@ -107,7 +109,7 @@ export function candidatsDuTest(
       garanti(jeu.candidats.find((c) => c.id === jeu.acteur.id), jeu.acteur.id, 'proposé du Test').chance;
     const reussiteDuPropose = ({ propose, acteur }: NonNullable<ReturnType<typeof candidatsDuTest>>): number => {
       const cible = cibleDe(propose);
-      const jet = { teste: garanti(propose.teste, 'voie', 'sujet de la voie du Test'), ...contexteDuJet(ligne) };
+      const jet = { teste: garanti(propose.teste, 'voie', 'sujet de la voie du Test'), ...contexteDuSujet(ligne, cat) };
       const modulation = modulationDeLaFiche(acteur, jet, cible, cat, { whenHolds: ligne.whenHolds });
       return modulation ? probabiliteDeReussite(cible, undefined, cat, modulation) : 0;
     };
@@ -133,7 +135,7 @@ export function candidatsDuTest(
     const surLeDR = surLeDRDe(actor);
     const fondues = lignes(actor);
     const { test } = voie;
-    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, vsGroups: ligne.vsGroups, vsCulte: ligne.vsCulte, vsStatus: ligne.vsStatus, etat: ligne.etat, domaine: ligne.domaine, autrePartie: ligne.autrePartie, adversaire: ligne.adversaire, monde: ligne.monde };
+    const sujet = { skill: test.skill, characteristic: test.characteristic, sense: ligne.sense, modificateurs: ligne.modificateurs, contexte: ligne.contexte, menace: ligne.menace, vsGroups: ligne.vsGroups, vsCulte: ligne.vsCulte, vsStatus: ligne.vsStatus, etat: ligne.etat, domaine: ligne.domaine, autrePartie: ligne.autrePartie, psychGroups: ligne.psychGroups, adversaire: ligne.adversaire, monde: ligne.monde };
     const surLaCible = [...(ligne.surLaCible ?? []), ...(voie.surLaCible ?? [])];
     const teste = designeDuSujet(test);
     const auCran = (s: SupportDetail | undefined): LigneDuCran => {
@@ -315,7 +317,6 @@ export function rangeesDuTestEtendu(jet: JetDuGroupe, cumul: Required<Pick<Batch
     ...(jet.aidants ?? []).map((a) => ({ ...a, ...commun })),
   ];
 }
-
 /** Les champs d'une rangée de Test étendu que son Round suivant reprend, son dé et ses influences rendus. */
 const CHAMPS_DU_ROUND = ['id', 'teste', 'difficulty', 'base', 'mods', 'modsDR', 'support', 'contexte', 'psych', 'extendedDrTarget', 'extendedDrPartage'] as const;
 

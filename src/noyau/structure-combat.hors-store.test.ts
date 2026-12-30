@@ -6,12 +6,13 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCast } from './combat/resolutionDuSort';
 import { resolveRoundBoundary } from './combat/passageDuTour';
-import { applyCriticalToTarget, STRUCTURE_CRIT_TABLE } from './combat/critique';
+import { applyCriticalToTarget } from './combat/critique';
+import { STRUCTURE_CRIT_TABLE } from './combat/critiqueDeStructure';
 import { weaponContextOf } from './combat/arme';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { findSpellById } from '../data';
 import { isOutOfAction, usesSuddenDeath, inDeathCondition, tickDeath, hasCondition } from '../engine/conditions';
-import { rederivePassiveAttack } from '../engine/combat';
+import { coupSansJet, rederivePassiveAttack } from '../engine/combat';
 import { critiquesDuCoup, relanceLaLocalisation } from '../engine/critical';
 import { setRule } from '../engine/policy';
 import type { TestResult } from '../engine/tests';
@@ -87,7 +88,7 @@ function start(structId: string, opts?: { down?: boolean; seed?: number }) {
   banc.abandonner();
   const b = banc.getState().battle!;
   const S = b.combatants.find((c) => c.bodyShape === 'structure');
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
   return { S, H, b };
 }
 
@@ -125,7 +126,7 @@ describe('Structures de siège — enrôlement au combat (AA 77 l.3-35)', () => 
     expect(S).toBeTruthy();
     expect(S!.id).toBe('structure-2-2-E-0');
     expect(S!.bodyShape).toBe('structure');
-    expect(S!.kind).toBe('pnj');
+    expect(S!.camp).toBe('neutre');
     expect(S!.pos).toEqual({ x: 2, y: 2 });
     expect(S!.structureEdge).toEqual({ x: 2, y: 2, side: 'E', z: 0 });
   });
@@ -203,7 +204,7 @@ describe('Structures de siège — à 0 Blessure, la Structure reste debout (AA 
       const nav = spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 9, y: 5 }, sourceDeLaGraine);
       expect(usesSuddenDeath(S!)).toBe(false);
       expect(usesSuddenDeath(nav)).toBe(false);
-      const pnj = b.combatants.find((c) => c.kind === 'ennemi' && !c.important);
+      const pnj = b.combatants.find((c) => c.camp === 'ennemis' && !c.important);
       expect(pnj, 'un PNJ non important').toBeTruthy();
       expect(usesSuddenDeath(pnj!), 'contrôle').toBe(true);
     });
@@ -387,7 +388,7 @@ describe('Structures de siège — le jet du Critique prend le modificateur du m
     regimeDesBlessures('aa');
     const { S, H } = start('porte');
     poserLesBlessures(S!, { ...S!.wounds, current: 0 });
-    applyCriticalToTarget(S!, 'corps', 3, [], banc.setState, { get: banc.getState, origine: 'a-zero', ctx: { attackerId: H.id, attackerKind: 'heros' } });
+    applyCriticalToTarget(S!, 'corps', 3, [], banc.setState, { get: banc.getState, origine: 'a-zero', ctx: { attackerId: H.id, attackerKind: 'groupe' } });
     expect(derniereEtape().mod).toBe(30);
   });
 
@@ -448,6 +449,16 @@ describe('Structures de siège — Projectile magique (AA 77 l.22 ; LDB 18 l.17 
     applyCast(banc.getState, banc.setState, PASSE, H, [S], spell, { ...evaluateMissile(H, S, spell, cr), hit: true, woundsLost: lost }, true);
     draineCascade(banc.getState, 200, (e) => (e.kind === 'critiqueDeStructure' ? 40 : undefined));
   };
+
+  it('un coup sur une Structure ne nomme aucune Localisation, Projectile comme arme ; contrôle sur un corps (AA 77 l.13)', () => {
+    const { S, H } = start('porte');
+    lancer(H, S!, 2);
+    const cat = banc.getState().catalogue;
+    const deLArme = (cible: Combatant) => coupSansJet(canon, H, cible, 'corps', 12, { roll: 44, critical: false }, cat).entree;
+    const coups = [...(banc.getState().battle?.log ?? []).flatMap((l) => (l.entree.sorte === 'coup' ? [l.entree] : [])), deLArme(S!)];
+    expect(coups.map((c) => ('chiffres' in c ? c.chiffres.lieu ?? 'sans lieu' : c.issue.genre))).toEqual(['sans lieu', 'sans lieu']);
+    expect(deLArme(H)).toMatchObject({ chiffres: { lieu: 'corps' } });
+  });
 
   for (const mode of ['ldb', 'aa'] as const) {
     it(`'${mode}' : un Projectile qui dépasse les Blessures d'une Structure au-dessus de 0, sans double → aucun Critique ; à 0 → Critique`, () => {

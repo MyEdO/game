@@ -32,7 +32,7 @@ function setup(pb: number, resolve: number, inst: Partial<ConditionInstance> = {
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
   H.engagedWith = [];
   H.resolve = resolve;
   poserLesBlessures(H, { ...H.wounds, current: pb });

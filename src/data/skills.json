@@ -1644,6 +1644,16 @@
         "pool": false
       },
       {
+        "id": "langue-bestiale",
+        "label": "Langue bestiale",
+        "source": {
+          "book": "mort-sur-le-reik-compagnon",
+          "page": 98,
+          "note": "MSRC 61 l.17"
+        },
+        "pool": false
+      },
+      {
         "id": "langue-sombre",
         "label": "Langue sombre",
         "source": {
@@ -2410,6 +2420,16 @@
           "book": "ennemi-dans-l-ombre-compagnon",
           "page": 122,
           "note": "EDOC 145 l.1040"
+        },
+        "pool": false
+      },
+      {
+        "id": "harpe",
+        "label": "Harpe",
+        "source": {
+          "book": "mort-sur-le-reik-compagnon",
+          "page": 55,
+          "note": "MSRC 37 l.171"
         },
         "pool": false
       }
@@ -3929,6 +3949,16 @@
           "page": 89,
           "note": "ADE I 40 l.116"
         }
+      },
+      {
+        "id": "skavens",
+        "label": "Skavens",
+        "source": {
+          "book": "pouvoir-derriere-le-trone-compagnon",
+          "page": 97,
+          "note": "PDTC 66 l.61"
+        },
+        "pool": false
       },
       {
         "id": "altdorf",

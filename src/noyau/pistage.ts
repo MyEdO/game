@@ -90,7 +90,7 @@ export function ouvrirLaPiste(get: Get, set: SetFn, id: IdDeCompagnie, proie: Id
     test: { skill }, groupe: { membres: membresDebout(s, id) }, meta: { pistage: { compagnie: id, proie }, differeLaSuite: true },
   }, cat);
   if (!etape) return false;
-  openSequence(get, set, { title: garanti(entreeDe('regles', REGLE, cat), REGLE, 'règle du pistage').label, purpose: 'test', steps: [etape] });
+  openSequence(get, set, { title: dataLabel(garanti(entreeDe('regles', REGLE, cat), REGLE, 'règle du pistage').label), purpose: 'test', steps: [etape] });
   return true;
 }
 

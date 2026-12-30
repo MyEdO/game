@@ -117,11 +117,11 @@ describe('Emprise sur les animaux en combat', () => {
       applyCast(banc.getState, banc.setState, PASSE, vif(H), [vif(bete)], spells.find((s) => s.id === 'bete-indomptee')!, SORT_REUSSI, false);
       draineCascade(banc.getState, 40);
       const enFuite = () => [(vif(bete).activeEffects ?? []).some((e) => e.effectId === 'bete-en-fuite'), hasCondition(vif(bete), 'brise'), campOf(vif(bete))];
-      expect(enFuite()).toEqual([true, true, 'hostile']);
+      expect(enFuite()).toEqual([true, true, 'ennemis']);
       jouerLInfluence(banc.getState, bataille(), vif(H), EMPRISE, [vif(bete)], 'gagne');
-      expect([enFuite(), estDetourne(bete, H), estDetourne(temoin, H)]).toEqual([[true, true, 'hostile'], true, false]);
+      expect([enFuite(), estDetourne(bete, H), estDetourne(temoin, H)]).toEqual([[true, true, 'ennemis'], true, false]);
       unRound(H);
-      expect([enFuite(), estDetourne(bete, H)]).toEqual([[true, true, 'hostile'], false]);
+      expect([enFuite(), estDetourne(bete, H)]).toEqual([[true, true, 'ennemis'], false]);
     });
   });
 
@@ -239,8 +239,8 @@ describe('Emprise sur les animaux en combat', () => {
       const { H, A, bete } = detourne();
       expect(firedAttackBlock(banc.getState, vif(bete), vif(H))).toMatchObject({ motif: 'detourneDeLaCible' });
       expect(firedAttackBlock(banc.getState, vif(bete), vif(A))).toBeNull();
-      vif(bete).kind = 'heros';
-      vif(H).kind = 'ennemi';
+      vif(bete).camp = 'groupe';
+      vif(H).camp = 'ennemis';
       vif(bete).pos = { x: 14, y: 10 };
       auTourDe(bete);
       banc.getState().cliquerLeCombattant(H.id, { confirm: true, intentionId: 'charge' });

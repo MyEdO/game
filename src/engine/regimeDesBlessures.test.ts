@@ -76,7 +76,7 @@ it.each([
   { coeur: '5e', mode: 'aa', exact: false, exces: false },
 ] as const)('Mort subite portée par le coup du figurant sous $coeur, choix $mode', ({ coeur, mode, exact, exces }) => {
   const cat = composer(complet, { coeur, regles: { [option]: mode } });
-  const figurant = combattantDeTest({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, important: false });
+  const figurant = combattantDeTest({ camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, important: false });
   const compte = (current: number, blessures: number) => critiquesDuCoup(figurant, {
     current, blessures, prise: true, touche: true, coupCritique: null, relance: false,
   }, undefined, cat);
@@ -100,7 +100,7 @@ const guerison = (coeur: Coeur, base: Moment, variante: Moment) => {
 
 /** Les Tests que la nuit d'un dormeur blessé et en proie aux cauchemars confie à sa cascade, dans leur ordre. */
 const testsDeLaNuit = (cat: ReturnType<typeof guerison>) => {
-  const dormeur = { ...blesseDeTest(1, { id: 'h', kind: 'heros' }), nightmares: true };
+  const dormeur = { ...blesseDeTest(1, { id: 'h', camp: 'groupe' }), nightmares: true };
   const kinds: string[] = [];
   nuitDuDormeur(dormeur, (spec) => { kinds.push(spec.kind); }, { jour: 0 }, cat);
   return { kinds, blessures: dormeur.wounds.current };

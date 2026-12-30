@@ -32,7 +32,7 @@ const CATALOGUE = catalogueDeTest({
 } satisfies LivreDeTest);
 
 /** Le héros du banc, ses PX et ses objets. */
-const heros = (over: Partial<Combatant> = {}) => combattantDeTest({ id: 'h1', label: 'Hardi', kind: 'heros', xp: 300, ...over });
+const heros = (over: Partial<Combatant> = {}) => combattantDeTest({ id: 'h1', label: 'Hardi', camp: 'groupe', xp: 300, ...over });
 const H = { cible: 'h1', camp: 'groupe' } as const;
 const prothese = (over: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(PROTHESE, idsDeTest, undefined, undefined, CATALOGUE)!, equipped: true, ...over });
 

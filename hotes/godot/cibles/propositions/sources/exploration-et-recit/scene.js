@@ -78,11 +78,11 @@
     return robe ? 84 : 74;
   }
   /* anneau : heros, pnj (aucun anneau au repos), mene (le héros mené), vise (survolé ou interlocuteur) */
-  function pion(g, [x, y], nom, { camp = 'heros', mene = false, vise = false, assis = false, torche = false } = {}) {
+  function pion(g, [x, y], nom, { camp = 'groupe', mene = false, vise = false, assis = false, torche = false } = {}) {
     if (mene) el(g, 'ellipse', { cx: x, cy: y, rx: 42, ry: 20, fill: '#ffe2a6', opacity: .5, filter: 'url(#f6)' });
     if (vise) { el(g, 'ellipse', { cx: x, cy: y, rx: 44, ry: 21, fill: '#ffd98a', opacity: .62, filter: 'url(#f6)' }); el(g, 'ellipse', { cx: x, cy: y - 40, rx: 30, ry: 46, fill: '#ffd98a', opacity: .4, filter: 'url(#f6)' }); }
     el(g, 'ellipse', { cx: x + 7, cy: y + 6, rx: 28, ry: 12, fill: '#000', opacity: .5, filter: 'url(#f2)' });
-    if (camp === 'heros') { el(g, 'ellipse', { cx: x, cy: y + 4, rx: 24, ry: 11, fill: '#0b0807' }); el(g, 'ellipse', { cx: x, cy: y, rx: 24, ry: 11, fill: '#201915', stroke: '#e9dcc0', 'stroke-width': mene ? 3 : 2 }); }
+    if (camp === 'groupe') { el(g, 'ellipse', { cx: x, cy: y + 4, rx: 24, ry: 11, fill: '#0b0807' }); el(g, 'ellipse', { cx: x, cy: y, rx: 24, ry: 11, fill: '#201915', stroke: '#e9dcc0', 'stroke-width': mene ? 3 : 2 }); }
     else if (vise) el(g, 'ellipse', { cx: x, cy: y, rx: 24, ry: 11, fill: 'rgba(32,25,21,.6)', stroke: '#f3dc93', 'stroke-width': 2.4, 'stroke-dasharray': '5 4' });
     figure(el(g, 'g', { transform: `translate(${x},${y - 1})` }), nom, { assis, torche });
   }
@@ -173,16 +173,16 @@
     SALLE.comptoir.slice(4).forEach(([i, j]) => objet(i, j, (g, [x, y]) => boite(g, x, y, A, B, 30, BOIS, 1, '#15100a')));
     objet(...c0, (g, [x, y]) => tonneau(g, x - 6, y)); objet(...c1, (g, [x, y]) => tonneau(g, x - 2, y + 2)); objet(...SALLE.tonneaux[2], (g, [x, y]) => tonneau(g, x, y + 2));
     objet(...t0, (g, p) => { table(g, ...p); chope(g, p[0] - 14, p[1] - 20); chope(g, p[0] + 12, p[1] - 14); bougie(g, p[0], p[1] - 20); });
-    objet(...client, (g, [x, y]) => pion(g, [x + 8, y + 2], 'client', { camp: 'pnj', assis: true }), -.1);
-    objet(...cliente, (g, [x, y]) => pion(g, [x - 6, y + 4], 'cliente', { camp: 'pnj', assis: true }), .1);
+    objet(...client, (g, [x, y]) => pion(g, [x + 8, y + 2], 'client', { camp: 'neutre', assis: true }), -.1);
+    objet(...cliente, (g, [x, y]) => pion(g, [x - 6, y + 4], 'cliente', { camp: 'neutre', assis: true }), .1);
     objet(...s0, (g, [x, y]) => tabouret(g, x - 2, y + 2));
     objet(...t1, (g, p) => { table(g, ...p); chope(g, p[0] + 8, p[1] - 22); bougie(g, p[0] - 10, p[1] - 17); });
-    objet(...cocher, (g, [x, y]) => pion(g, [x + 8, y + 2], 'cocher', { camp: 'pnj', assis: true }), -.1);
+    objet(...cocher, (g, [x, y]) => pion(g, [x + 8, y + 2], 'cocher', { camp: 'neutre', assis: true }), -.1);
     objet(...s1, (g, [x, y]) => tabouret(g, x, y)); objet(...s2, (g, [x, y]) => tabouret(g, x - 4, y));
     objet(...SALLE.coffre, (g, [x, y]) => { el(g, 'ellipse', { cx: x + 6, cy: y + 8, rx: 40, ry: 16, fill: '#000', opacity: .4, filter: 'url(#f2)' }); boite(g, x, y, 30, 15, 26, BOIS, 0, '#15100a'); el(g, 'path', { d: `M${x - 30},${y - 17}L${x},${y - 2}L${x + 30},${y - 17}M${x - 10},${y - 21}v18M${x + 10},${y - 21}v18`, fill: 'none', stroke: '#c39c44', 'stroke-width': 2, opacity: .85 }); });
     objet(...SALLE.tonneaux[3], (g, [x, y]) => { tonneau(g, x - 4, y); });
     if (auSol) objet(...auSol, laDague);
-    objet(...gustav, (g, [x, y]) => pion(g, [x - 22, y + 1], 'gustav', { camp: 'pnj', vise: survol === 'gustav' }), -.2);
+    objet(...gustav, (g, [x, y]) => pion(g, [x - 22, y + 1], 'gustav', { camp: 'neutre', vise: survol === 'gustav' }), -.2);
     if (groupe) Object.entries(groupe).forEach(([nom, c]) => objet(...c, (g, p) => pion(g, p, nom, { mene: nom === 'mira' })));
   }
   /* le fond se ferme sur la salle ; colonne : le bord gauche s'assombrit sous les gestes ; sombre : la scène recule */

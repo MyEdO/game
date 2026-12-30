@@ -11,7 +11,7 @@ import { poserLesBlessures } from './characteristics';
 
 const livre = { 'reglesOptionnelles.json': REGLES_DES_FLUX };
 const cat = composer(livre, { coeur: '5e', regles: {} });
-const patient = () => blesseDeTest(9, { kind: 'heros', soinRencontreUtilise: true });
+const patient = () => blesseDeTest(9, { camp: 'groupe', soinRencontreUtilise: true });
 
 it('CRB 038 l.17 — une scène et un combat sans perte ne rendent pas le jet', () => {
   const h = compteursDeRencontreRemis(patient(), cat);

@@ -51,6 +51,7 @@ import { aretesA } from './wallIndex';
  *  `LivingRef` (`engine/possession.ts`) porte la même dualité bestiaire|custom que ce type. */
 import type { CustomStatblock } from '../../engine/statblock';
 import { idDeLaStructure } from '../../engine/structures';
+import { COVER_ORDER } from '../../engine/cover';
 import type { SeatAssignments } from './seating';
 
 export type EntityKind = z.infer<typeof entityKindSchema>;
@@ -168,7 +169,7 @@ export interface SceneEntity {
    *  En son absence, `marketRule` (`noyau/merchantFlow`) lit la règle dans ce catalogue. */
   merchant?: z.input<typeof marchandDeSceneSchema>;
   /** JOUEUR de taverne (#1279 S4) : présent = ce personnage PROPOSE une partie, et il la joue de SA
-   *  fiche (`TavernOpponent` `kind:'pnj'` — ses Caractéristiques et ses Compétences avec avances,
+   *  fiche (`TavernOpponent` `nature: 'pnj'` — ses Caractéristiques et ses Compétences avec avances,
    *  jamais une valeur recopiée). RÔLE optionnel, au même titre que `dialogue`/`merchant`.
    *
    *  Le patron est AUTHORÉ dans la source, pas inventé : `NADJ 14 l.84` — « Elle jouera une partie de
@@ -217,7 +218,7 @@ export interface SceneEntity {
     gabarits?: import('../../data/schemas/grammaire/gabaritDeCreature').GabaritApplique[];
     /** Ses emplacements rapides au début du combat, recopiés sur son combattant (`Combatant.barre`). MyEdO/game#7796 */
     barre?: import('../../engine/types').DispositionConsole;
-    /** Invisible en EXPLORATION (embuscade) : n'apparaît qu'au combat. `false`/absent = PNJ visible
+    /** Invisible en EXPLORATION (embuscade, coulisses) : n'apparaît qu'au combat, ou quand `moveEntity` la déplace. `false`/absent = PNJ visible
      *  qui devient hostile au déclenchement. */
     hiddenUntilCombat?: boolean;
   };
@@ -474,9 +475,9 @@ export const CHAMPS_DU_PLAN = [
 ] as const satisfies readonly (keyof Scene)[];
 
 /** Les champs de la scène que lit son volume (`volumeDuMonde`, `src/noyau/monde/volume/volume.ts`) : ceux du plan, son
- *  déplacement, et l'architecture, les emprises, leurs bâtiments et la toiture d'où se posent le bâti et ses ornements (`ornementsDuBati`). Le type de sa vue
+ *  déplacement, l'origine de son relevé, et l'architecture, les emprises, leurs bâtiments et la toiture d'où se posent le bâti et ses ornements (`ornementsDuBati`). Le type de sa vue
  *  (`SceneDuVolume`), sa projection et les dépendances de son mémo en sont tirés. */
-export const CHAMPS_DU_VOLUME = [...CHAMPS_DU_PLAN, 'architecture', 'batiments', 'deplacement', 'emprises', 'roofDefaults'] as const;
+export const CHAMPS_DU_VOLUME = [...CHAMPS_DU_PLAN, 'architecture', 'batiments', 'deplacement', 'emprises', 'origineDuReleve', 'roofDefaults'] as const;
 
 /** Les champs de la scène que lisent ses nappes de toit (`resolveNappes`, `buildRoofs`), corps et emprises, et ses couronnes
  *  (`couronnesDuMonde`, `src/noyau/monde/volume/volume.ts`) : le type de leur vue (`SceneDesToits`,
@@ -683,6 +684,22 @@ export function poserLesFeux<S extends Pick<Scene, 'flags'>>(scene: S, ids: read
   return neufs.length ? { ...scene, flags: { ...scene.flags, ...Object.fromEntries(neufs.map((id) => [feuKey(id), allume])) } } : scene;
 }
 
+/** Clé de flag des volets d'une arête (`scene.flags`) : `true`, ouverts ; absent, clos comme au départ. */
+function voletsKey(x: number, y: number, side: WallSide, z = 0): string {
+  return `__volets_${x}_${y}_${side}_${z}`;
+}
+
+/** L'arête `seg` a-t-elle des volets, clos au départ (`shuttered`), qu'un geste ouvre et ferme ? MDG 56 l.168 */
+export const aDesVolets = (seg: WallSeg): boolean => !!seg.window && !!seg.shuttered;
+
+/** Croisée sans volets, ou aux volets ouverts (arbitrage #1712, 2026-09-08) ; aux volets clos, l'arête est son mur. */
+export const croiseeOuverte = ({ flags }: Pick<Scene, 'flags'>, seg: WallSeg): boolean =>
+  !!seg.window && (!seg.shuttered || flags?.[voletsKey(seg.x, seg.y, seg.side, seg.z)] === true);
+
+/** Ouvre ou ferme les volets de l'arête `seg` (`aDesVolets`). PUR (nouvelle Scène). MDG 56 l.168 */
+export const basculerLesVolets = <S extends Pick<Scene, 'flags'>>(scene: S, seg: WallSeg): S =>
+  ({ ...scene, flags: { ...scene.flags, [voletsKey(seg.x, seg.y, seg.side, seg.z)]: !croiseeOuverte(scene, seg) } });
+
 /** Clé de flag de RÉVÉLATION d'une porte secrète (`scene.flags`) — présent & `true` = révélée.
  *  Absent = masquée (défaut authored de `WallSeg.secret`). `EDO 58 l.241`. */
 export function secretKey(x: number, y: number, side: WallSide, z = 0): string {
@@ -766,10 +783,15 @@ export function structureDownKey(x: number, y: number, side: WallSide, z = 0): s
   return `${PREFIXE_STRUCTURE_ABATTUE}${x}_${y}_${side}_${z}`;
 }
 
-/** Les fabriques des clés de flag d'une arête (`scene.flags`) : porte, porte secrète révélée et tentée, structure abattue,
- *  verrous défaits et leur essai. */
+/** Les crans de couvert qu'une Structure d'arête peut perdre : autant de clés de flag. AA 77 l.30, l.34 */
+const CRANS_DE_COUVERT = COVER_ORDER.length - 1;
+const couvertPerduKey = (x: number, y: number, side: WallSide, z: number, rang: number): string => `__struct_couvert_${x}_${y}_${side}_${z}_${rang}`;
+
+/** Les fabriques des clés de flag d'une arête (`scene.flags`) : porte, volets, porte secrète révélée et tentée, structure abattue,
+ *  crans de couvert perdus, verrous défaits et leur essai. */
 export const FABRIQUES_DE_CLE_D_ARETE: readonly ((x: number, y: number, side: WallSide, z?: number) => string)[] = [
-  doorKey, secretKey, secretTenteKey, structureDownKey,
+  doorKey, voletsKey, secretKey, secretTenteKey, structureDownKey,
+  ...Array.from({ length: CRANS_DE_COUVERT }, (_, rang) => (x: number, y: number, side: WallSide, z = 0) => couvertPerduKey(x, y, side, z, rang)),
   (x, y, side, z) => verrouTenteKey(verrousDeLArete({ x, y, side, z }).cle),
   ...Array.from({ length: VERROUS_AU_PLUS }, (_, rang) => (x: number, y: number, side: WallSide, z?: number) => verrouKey(verrousDeLArete({ x, y, side, z }).cle, rang)),
 ];
@@ -778,6 +800,17 @@ export const FABRIQUES_DE_CLE_D_ARETE: readonly ((x: number, y: number, side: Wa
  *  arête abattue ne bloque plus ni la vue ni le passage (la brèche est ouverte). */
 export function structureIsDown(scene: Pick<Scene, 'flags'>, seg: WallSeg): boolean {
   return scene.flags?.[structureDownKey(seg.x, seg.y, seg.side, seg.z ?? 0)] === true;
+}
+
+/** Les crans de couvert que la Structure de l'arête `a` a perdus. AA 77 l.30, l.126. PUR. */
+export const cransDeCouvertPerdus = ({ flags }: Pick<Scene, 'flags'>, { x, y, side, z = 0 }: Pick<WallSeg, 'x' | 'y' | 'side' | 'z'>): number =>
+  Array.from({ length: CRANS_DE_COUVERT }, (_, rang) => flags?.[couvertPerduKey(x, y, side, z, rang)]).filter(Boolean).length;
+
+/** La scène où la Structure de l'arête `a` a perdu un cran de couvert de plus, ou tous. AA 77 l.30, l.126. PUR (nouvelle Scène). */
+export function perdreDuCouvert<S extends Pick<Scene, 'flags'>>(scene: S, a: Pick<WallSeg, 'x' | 'y' | 'side' | 'z'>, combien: 'unCran' | 'tout'): S {
+  const { x, y, side, z = 0 } = a;
+  const perdus = combien === 'tout' ? CRANS_DE_COUVERT : Math.min(CRANS_DE_COUVERT, cransDeCouvertPerdus(scene, a) + 1);
+  return { ...scene, flags: { ...scene.flags, ...Object.fromEntries(Array.from({ length: perdus }, (_, rang) => [couvertPerduKey(x, y, side, z, rang), true])) } };
 }
 
 export type VictoryCondition = z.infer<typeof victoryConditionSchema>;

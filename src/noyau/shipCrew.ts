@@ -76,12 +76,12 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { SHIP_SIZE_ORDER, estNavire, hullShipSize, voieEnVigueur, profilNavalDe } from '../engine/coque';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { espacesDEquipageOccupes, postesRecrutables, type CarrierStateSlice } from './carriers';
-import { exposedCrew, occupantsExposes, propulsionAvarieeDuNavire, tireLaCoque, type PropulsionEnVigueur } from '../engine/shipCritical';
+import { exposedCrew, occupantsExposes, propulsionAvarieeDuNavire, remorqueDuBord, tireLaCoque, type PropulsionEnVigueur } from '../engine/shipCritical';
 import { propulsionsDuNavire, type PropulsionDuNavire } from '../engine/shipBuild';
 import { autonomieDeLaCale, estUnAeronef } from '../engine/airNavigation';
 import { windAspect, windEffect, windForces, type WindAspect, type WindDirection, type WindEffectCell } from '../engine/seaWeather';
 import { brasDeLEquipage, knownShanties } from '../engine/combatFeatures/dispatch';
-import { peutTenter } from '../engine/skills';
+import { peutTenter, type SujetContextualise } from '../engine/skills';
 import { augmenterLaCompetence } from '../engine/character';
 import { maxBy } from '../engine/pick';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -105,7 +105,7 @@ import { drDuTypeDeTest, hullNavalTraits, navalPassiveOps, navalTestTypeDR, ship
 import { catalogueDu } from '../engine/catalogueDu';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { applyRecoveryDay } from '../engine/rest';
-import { finDEffet, removeActiveEffects, isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
+import { isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
 import { t } from '../i18n';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CorpsDesChoix } from './choixDesFenetres';
@@ -115,19 +115,20 @@ import { changerLaCompagnie, compagnieParId, navireAmarreAilleurs, reserveSoumis
 import { garanti } from '../lib/garanti';
 import type { SeaVoyageState } from './voyageEnMer/etat';
 import type { Dir8 } from '../geometry/dir8';
-import { capEnCombat } from './planDeNavire';
+import { capEnCombat, provenanceDesNavires } from './planDeNavire';
 import { choisirLaMunition } from '../engine/items/munitions';
+import { bandeDe } from '../engine/relations';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { Scene } from './monde/scene';
 import { pnjSansCase, spawnEnemy } from './monde/spawn';
 import { dechargerApresUsage, posteDeLaBataille, poserLAltitude } from './monde/shipPostes';
-import { freeTilesNear, inscrireEnBataille } from './summonFlow';
-import { faireEntrerLaReserve } from './entreeDesHeros';
-import { provenanceDesNavires } from './planDeNavire';
+import { freeTilesNear, prendrePart } from './summonFlow';
+import { aFuiLeCombat } from './objectifDeBataille';
+import type { RenfortsEntres } from './entreeDesHeros';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { avecLesDus } from './maladiesALaPorte';
-import { applyContraction, expositionSansObjet, type PorteurDeMaladies } from '../engine/disease';
-import type { SujetContextualise } from '../engine/skills';
+import { applyContraction, type PorteurDeMaladies } from '../engine/disease';
+import { expositionSansObjet } from '../engine/expositionDeMaladie';
 import { ligneDeContraction } from './contraction';
 import { inscritAuRole, WORLD_STEP_OWNER, type BatchParticipant, type CascadeStep } from './pendings/cascade';
 import type { BandPorteur } from './bandes';
@@ -250,7 +251,8 @@ type EtatDuVent = Pick<JeuDuNoyau, 'travelPlan' | 'catalogue'> & Partial<Pick<Je
 
 /** La propulsion en vigueur de la coque `ship` sur sa voie (`voieEnVigueur`), que le schéma de véhicule garantit à un
  *  navire. Le navire de campagne en mer garde celle du jour (`modeToday`), en vol celle qui marche (`AirVoyageState.propulsion`)
- *  tant que sa cale la nourrit ; encalminé (`ventSurLaCoque`) ou la soute vide, il passe à sa propulsion suivante. MSRC 27 l.5-11 ; MDG 60 l.7-14,
+ *  tant que sa cale la nourrit ; encalminé (`ventSurLaCoque`) ou la soute vide, il passe à sa propulsion suivante, et encalminé sans
+ *  autre qu'à voiles, à sa remorque (`remorqueDuBord`). MSRC 27 l.5-11 ; MDG 60 l.7-14,
  *  MDG 63 l.133-135, MDG 70 l.65-66, l.99-104 ; EER 014 l.43 */
 export function propulsionEnJeu(get: () => Pick<JeuDuNoyau, 'vessel'> & EtatDuVent, ship: Combatant): PropulsionEnVigueur {
   const { travelPlan, vessel, catalogue: cat } = get();
@@ -258,12 +260,14 @@ export function propulsionEnJeu(get: () => Pick<JeuDuNoyau, 'vessel'> & EtatDuVe
   const { sea, air } = enTrajet ?? {};
   const aSec = ({ carburant }: PropulsionDuNavire) => !!air && !!carburant?.cargo && autonomieDeLaCale(carburant, air.minutesDeMarche, vessel?.cargo) < 1;
   const enMarche = propulsionsDuNavire(ship.creatureId, ship.upgrades, voieEnVigueur(ship, travelPlan, cat), cat).find((p) => p.propulsion.id === air?.propulsion);
-  const encalmine = ventSurLaCoque(get(), ship)?.encalmine;
-  return garanti(
+  const vent = ventSurLaCoque(get(), ship);
+  const enVigueur = garanti(
     propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, voieEnVigueur(ship, travelPlan, cat), ship, sea?.modeToday ?? (enMarche && !aSec(enMarche) ? enMarche.propulsion.id : undefined), cat,
-      (p) => (!!encalmine && p.propulsion.vent === 'voiles') || aSec(p)),
+      (p) => (!!vent?.encalmine && p.propulsion.vent === 'voiles') || aSec(p)),
     ship.creatureId, 'propulsion du navire',
   );
+  const remorque = remorqueDuBord(ship, enVigueur, vent, cat);
+  return remorque ? { ...enVigueur, competence: remorque.competence, remorque } : enVigueur;
 }
 
 /** Compétence de Navigation de la coque `ship` (`propulsionEnJeu`). MSRC 27 l.5-11 ; MDG 60 l.8-9. */
@@ -358,7 +362,7 @@ export function shipMoraleScore(get: Get, ship: Combatant): number {
 export function drPlatsDEquipage(get: Get, ship: Combatant, testTypeId: string): number {
   const { vessel, catalogue } = get();
   const jauges = vessel && estLeNavireDeCampagne(ship, vessel) ? passifsDesJauges('navire', vessel.jauges, catalogue) : [];
-  return shipSaboteurDR(ship) + navalTestTypeDR(ship, testTypeId, catalogue) + drDuTypeDeTest(jauges, testTypeId);
+  return shipSaboteurDR(ship) + navalTestTypeDR(ship, testTypeId, catalogue) + drDuTypeDeTest(jauges, testTypeId, catalogue);
 }
 
 /** Les hommes en nombre de la compagnie du groupe (`Compagnie.effectif`), qui embarquent avec lui. MyEdO/game#7672 */
@@ -457,7 +461,7 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
   const pjs = s.party.map((h) => actorIn(s, h.id) ?? h).filter((h) => !h.dead).map((h) => porteurAFiche(h, ecrire(), s));
   const { crew, troupe } = shipboardSouls(s);
   if (!s.vessel || !(crew + troupe)) return pjs;
-  const equipage: PorteurDeMaladies = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), kind: 'heros', ...structuredClone(s.vessel.porteurDeLEquipage ?? {}) };
+  const equipage: PorteurDeMaladies = { id: WORLD_STEP_OWNER, label: t('crew.lEquipage'), camp: 'groupe', ...structuredClone(s.vessel.porteurDeLEquipage ?? {}) };
   const rangee: BandPorteur = { monde: t('crew.lEquipage'), ligne: { test: RESISTANCE, valeur: regle('mer-resistance-de-l-equipage', s.catalogue) } };
   return [...pjs, {
     id: WORLD_STEP_OWNER,
@@ -472,11 +476,11 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
  *  quand le porteur (`porteursDeMaladies`) ne la doit plus (`expositionSansObjet`), sinon il contracte sur échec ; puis
  *  son état s'écrit. Rend la contraction ; rien sans porteur ni dé. LDB 20 l.25 ; MDG 75 l.7-8 ; CRB 039 l.29, l.201 */
 export function contracterABord(
-  get: Get, set: SetFn, row: BatchParticipant, diseaseId: string, jour: number, opts?: { instant?: boolean },
+  get: Get, set: SetFn, row: BatchParticipant, diseaseId: string, jour: number, { retenue, ...opts }: { instant?: boolean; retenue?: boolean } = {},
 ): Applique {
   const aLui = porteursDeMaladies(get, set).find((p) => p.id === row.id);
   if (!aLui || !row.result) return [];
-  const sans = expositionSansObjet(aLui.porteur, diseaseId, jour, get().catalogue);
+  const sans = expositionSansObjet(aLui.porteur, diseaseId, jour, get().catalogue, retenue);
   if (sans) return [entreeDeSansObjet(nomDe(aLui.porteur), sans)];
   const { success } = row.result;
   return avecLesDus(get, set, (ouvrir) => {
@@ -555,9 +559,6 @@ export function chanteurDuNavire(ship: Combatant, battle: BattleState, cat: Cata
     .sort((a, b) => knownShanties(b, cat).length - knownShanties(a, cat).length)[0];
 }
 
-/** Préfixe d'identité des effets de chanson (retrait ciblé à l'interruption — MDG 39 l.38). */
-const SHANTY_LABEL = (label: string): string => t('crew.shantyLabel', { label });
-
 /** MDG 39 l.36. */
 export const TEST_DE_CHANSON = { skill: { id: 'divertissement', spec: 'chant' } } as const;
 
@@ -630,35 +631,18 @@ export function applyShantyToCrew(get: Get, ship: Combatant, singer: Combatant, 
   const { catalogue } = get();
   const shanty = entreeDe('seaShanties', shantyId, catalogue);
   if (!shanty) return [];
-  const label = SHANTY_LABEL(shanty.label);
+  const chant = { label: dataLabel(shanty.label), source: { kind: 'chansonDeMarin', id: shantyId } } as const;
   const minutes = dureeDeChanson(sl);
   const until = get().gameTime + minutes;
   const { equipage, officiers } = auditoireDuChant(get, ship);
   const lines: EntreeDuJournal[] = [entreeDeGeste({ id: singer.id, nom: nomDe(singer) }, { verbe: 'entonner', chanson: { category: 'seaShanties', id: shantyId } })];
-  for (const c of equipage) if (shanty.crewOps?.length) lines.push(...applyOps(c, shanty.crewOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, defaultUntilTime: until, catalogue }));
+  for (const c of equipage) if (shanty.crewOps?.length) lines.push(...applyOps(c, shanty.crewOps, { idNeuf: get().forgerUnId, auteurId: null, ...chant, effectId: shantyId, defaultUntilTime: until, catalogue }));
   if (shanty.captainOps?.length) {
-    for (const c of officiers) lines.push(...applyOps(c, shanty.captainOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, defaultUntilTime: until, catalogue }));
+    for (const c of officiers) lines.push(...applyOps(c, shanty.captainOps, { idNeuf: get().forgerUnId, auteurId: null, ...chant, effectId: shantyId, defaultUntilTime: until, catalogue }));
     if (!officiers.length) lines.push(entreeDeSansObjet(dataLabel(shanty.label), { motif: 'roleSansTitulaire', role: 'capitaine' }));
   }
-  singer.singingShanty = { shantyId, label };
+  singer.singingShanty = { shantyId };
   return lines;
-}
-
-/** FIN DE CHANT (MDG 39 l.38 : « Si le Personnage subit des Dégâts ou rate un Test opposé, sa Chanson de
- *  marin prend fin ») : retire l'effet de la chanson de TOUS les combattants (retrait par IDENTITÉ
- *  d'`effectId` = `shantyId` stable, ≠ libellé FR ; même chemin que l'expiration — `removeActiveEffects`).
- *  Rend, par porteur, la fin de chaque effet de chant puis ses États portés. */
-export function endShanty(get: Get, singer: Combatant): EntreeDuJournal[] {
-  const song = singer.singingShanty;
-  if (!song) return [];
-  delete singer.singingShanty;
-  const sortie: EntreeDuJournal[] = [];
-  for (const c of get().battle?.combatants ?? get().party) {
-    const local: Applique = [];
-    const echus = removeActiveEffects(c, (e) => e.effectId === song.shantyId, local, get().catalogue);
-    sortie.push(...echus.map((e) => finDEffet(c, e)), ...local);
-  }
-  return sortie;
 }
 
 /**
@@ -700,29 +684,26 @@ export function resolveShipUnits(combatants: Combatant[], cat: Catalogue = catal
   return lines;
 }
 
-/** Fait entrer les renforts de la bataille : les vagues d'abordage (`monterLesVagues`), puis la réserve du scénario
- *  (`faireEntrerLaReserve`), à partir de son Round. Appelé par `checkBattleOver`. */
-export const faireEntrerLesRenforts = (get: Get, battle: BattleState, scene: Scene): EntreeDuJournal[] =>
-  [...monterLesVagues(battle, scene, get().catalogue), ...(battle.round >= (battle.scenario?.reserve?.auRound ?? Infinity) ? faireEntrerLaReserve(get, battle) : [])];
-
 /**
  * VAGUES D'ABORDAGE : une coque dont tout l'équipage exposé (`crewIds`) est hors de combat et qui garde des
- * marins en RÉSERVE (`reserveDAbordage`) en fait monter une vague neuve, placée près d'elle (`freeTilesNear`), sur ses
- * ponts quand la scène les pose (`provenanceDesNavires`), inscrite à l'initiative après elle et rattachée à son
- * équipage. Passe AVANT `resolveShipUnits`, qui sinon déclarerait la coque prise. Mute EN PLACE, renvoie le journal.
+ * marins en RÉSERVE (`reserveDAbordage`) en fait monter une vague neuve, sauf si son camp a fui (`aFuiLeCombat`), placée
+ * près d'elle (`freeTilesNear`), sur ses ponts quand la scène les pose (`provenanceDesNavires`), inscrite à la bataille (`prendrePart`) et rattachée à son
+ * équipage. Passe AVANT `resolveShipUnits`, qui sinon déclarerait la coque prise. Mute EN PLACE, rend les marins montés et le journal.
  * MDG 79 l.62, l.68
  */
-function monterLesVagues(battle: BattleState, scene: Scene, cat: Catalogue): EntreeDuJournal[] {
+export function monterLesVagues(s: Jeu & CatalogueDeLaPartie, battle: BattleState, scene: Scene): RenfortsEntres {
+  const { catalogue: cat } = s;
   const lines: EntreeDuJournal[] = [];
+  const entrants: string[] = [];
   const { cases: ponts } = provenanceDesNavires(scene, cat);
   for (const hull of [...battle.combatants]) {
     const r = hull.reserveDAbordage;
-    if (!r?.restant || !hull.pos || !hull.crewIds?.length || isOutOfAction(hull)) continue;
+    if (!r?.restant || !hull.pos || !hull.crewIds?.length || isOutOfAction(hull) || aFuiLeCombat(s, battle, bandeDe(hull), cat)) continue;
     if (!hull.crewIds.every((id) => { const c = inBattleId(battle, id); return !c || isOutOfAction(c) || tireLaCoque(c, cat); })) continue;
     const base = battle.combatants.length;
     const marin = (i: number): Combatant => {
       const c = spawnEnemy({ ref: r.ref }, `${hull.id}-vague-${base}-${i}`, undefined, sourceSansDe, undefined, cat);
-      c.kind = hull.kind;
+      c.camp = hull.camp;
       return c;
     };
     const premier = marin(0);
@@ -733,17 +714,18 @@ function monterLesVagues(battle: BattleState, scene: Scene, cat: Catalogue): Ent
       return c;
     });
     if (!montes.length) continue;
-    for (const c of montes) inscrireEnBataille(battle, c, hull.id);
+    prendrePart(battle, montes);
+    entrants.push(...montes.map((c) => c.id));
     hull.crewIds = [...hull.crewIds, ...montes.map((c) => c.id)];
     poserLAltitude(battle.combatants, hull, hull.altitude ?? 0);
     hull.reserveDAbordage = { ...r, restant: r.restant - montes.length };
     const navire = nomDe(hull);
     lines.push(
-      ...montes.map((c) => entreeEnPresence(c, 'renfort', { libelle: navire })),
+      ...montes.map((c) => entreeEnPresence(c, 'abordage', { libelle: navire })),
       entreeDeCompte({ flux: 'combat', quoi: 'reserveDAbordage', navire: { id: hull.id, nom: navire }, restant: r.restant - montes.length }),
     );
   }
-  return lines;
+  return { entrants, journal: lines };
 }
 
 /** La jauge `jauge` du navire de campagne `ship` varie de `delta` : son fait `jauge`, et le palier atteint quand il change,

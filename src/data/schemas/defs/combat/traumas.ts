@@ -12,6 +12,7 @@ import { estObjet } from '../../../../lib/objet.mjs';
 /** LDB 18 l.245/249/271/275/279 */
 const cumulSchema = nommerChamps(z.strictObject({
   portee: z.enum(['localisation', 'porteur']),
+  max: z.number().int().positive().optional(),
   parPalier: nommerChamps(z.strictObject({ taille: z.number(), ops: passifsDe() }), { taille: { label: 'Taille' }, ops: { label: 'Opérations' } }).optional(),
   escalade: nommerChamps(z
     .strictObject({ atLeast: z.number(), versTraumaId: idDe('trauma', SANS_CONVALESCENCE), mode: z.enum(['remplace', 'ajoute']) }), {
@@ -22,6 +23,7 @@ const cumulSchema = nommerChamps(z.strictObject({
     .optional(),
 }), {
   portee: { label: 'Portée' },
+  max: { label: 'Maximum', hint: 'Le nombre d’organes qui se perdent' },
   parPalier: { label: 'Par palier' },
   escalade: { label: 'Escalade' },
 });

@@ -21,6 +21,7 @@ import { fenetreDAttaque } from './fenetreDAttaque';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { poserLInventaire } from '../engine/items/pose';
+import { fixtureText } from '../i18n/fixtureText';
 
 const jeu = (dpg: boolean) => composerLeJeu({ regles: { 'armement-nain-dpg': dpg } });
 const objet = (id: string, cat = jeu(true)) => itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!;
@@ -66,14 +67,14 @@ describe('Flèche Vif Frisson (ADE I 41 l.80)', () => {
   function tirer(choix: string | null) {
     const banc = ouvrirLeBanc();
     const { H, E } = heroFaceAUnEnnemi(banc, { ...testScene(), metresPerTile: 1 });
-    const autres = banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi' && c.id !== E.id);
+    const autres = banc.getState().battle!.combatants.filter((c) => c.camp === 'ennemis' && c.id !== E.id);
     E.pos = { x: 15, y: 10 }; E.engagedWith = [];
     const voisin = autres[0];
     voisin.dead = undefined; voisin.pos = { x: 16, y: 10 };
     const arc = arme('arc');
     H.weapons = [arc]; poserLInventaire(H, [objet('fleche-vif-frisson')]);
     H.characteristics = { ...H.characteristics, 'capacite-de-tir': 95 };
-    openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
     const options = fenetreDAttaque(banc.getState())?.choixDAtout?.options.map((o) => o.valeur);
     if (choix) banc.getState().jetRegler('cascade', 'atoutOptionnel', choix, idDeLAttaque(banc.getState()));
     seedBattleRng(3);

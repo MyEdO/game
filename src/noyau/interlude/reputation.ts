@@ -2,7 +2,7 @@ import type { EffetDurableId } from '../../data/schemas/grammaire/valeurs/enums'
 import { herosDeLInterlude } from '../compagnies';
 import { touchActors } from '../combatOrParty';
 import { garanti } from '../../lib/garanti';
-import { resoudreLeDressage } from '../dressageDInterlude';
+import { resoudreLeDressage } from '../dressage';
 import { depenserDesActivites, differerALaCloture } from '../opsDIntermede';
 import { fromBrass } from '../../engine/money';
 import { joursParSemaine } from '../../engine/clock';

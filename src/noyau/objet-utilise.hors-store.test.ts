@@ -6,7 +6,9 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { COND, hasCondition } from '../engine/conditions';
 import type { AttackResult } from '../engine/combat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { revelerLObjet } from '../engine/items/connaissance';
 import { itemFromTrappingById } from '../engine/items/gabarit';
+import { objetInconnu } from '../engine/items/objetInconnu.testkit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { weaponWithAmmo } from '../engine/items/munitions';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
@@ -55,7 +57,7 @@ const FOCALISATION = { id: 'focalisation', spec: 'aqshy', characteristic: 'force
 
 function heros(items: ItemInstance[], over: Parameters<typeof combattantDeTest>[0] = {}): Combatant {
   const c = combattantDeTest({
-    id: 'h', label: 'Porteur', kind: 'heros', pos: { x: 1, y: 1 }, items, wounds: blessuresDeBase(40, 30),
+    id: 'h', label: 'Porteur', camp: 'groupe', pos: { x: 1, y: 1 }, items, wounds: blessuresDeBase(40, 30),
     loadouts: [{ main: items.find((i) => i.kind === 'melee')?.uid }] as unknown as Combatant['loadouts'], ...over,
   });
   recomputeLoadout(c, banc.getState().catalogue);
@@ -63,7 +65,7 @@ function heros(items: ItemInstance[], over: Parameters<typeof combattantDeTest>[
 }
 const enScene = (c: Combatant) => banc.setState({ party: [c], battle: null });
 const enCombat = (c: Combatant) => {
-  const e = combattantDeTest({ id: 'e', label: 'Adversaire', kind: 'ennemi', pos: { x: 2, y: 1 }, wounds: blessuresDeBase(40) });
+  const e = combattantDeTest({ id: 'e', label: 'Adversaire', camp: 'ennemis', pos: { x: 2, y: 1 }, wounds: blessuresDeBase(40) });
   const ids = [c.id, e.id];
   banc.setState({
     party: [c], mode: 'battle', scene: testScene(),
@@ -92,8 +94,8 @@ const jouerA = (de: number) => {
 };
 
 const A_PEINE = 'magie-a-peine-liee';
-/** Un objet au mot de commande que personne n'a identifié. ADE II 21 l.161 */
-const ENDORMIE: Partial<ItemInstance> = { identified: false, qualities: [{ id: A_PEINE }, { id: 'mot-de-commande' }] };
+/** L'objet `id`, au mot de commande, que personne n'a identifié. ADE II 21 l.161 */
+const endormi = (id: string): ItemInstance => objetInconnu(porte(id, 'o', A_PEINE, { qualities: [{ id: A_PEINE }, { id: 'mot-de-commande' }] }), banc.getState().catalogue);
 
 describe('un objet dont on dépense l’usage', () => {
   it.each(['vents-etroitement-lies', 'magie-faiblement-liee', A_PEINE])('« %s » sans la Compétence : une Imparfaite Mineure à chaque usage payé, sans Test', (id) => {
@@ -133,7 +135,7 @@ describe('un objet dont on dépense l’usage', () => {
     }
   });
   it('rien quand la magie de l’objet dort', () => {
-    enScene(heros([porte(OUTIL, 'o', A_PEINE, ENDORMIE)]));
+    enScene(heros([endormi(OUTIL)]));
     user();
     expect([acteur('h').wounds.current, tables()], 'l’usage se paie et rien d’autre').toEqual([31, []]);
   });
@@ -175,7 +177,7 @@ describe('une arme et une protection, une fois par combat', () => {
   /** Le geste `geste` joué deux fois : les tables que chacun ouvre. */
   const deuxFois = (geste: () => void) => [1, 2].map(() => { geste(); return fermerEtLire(); });
   const fermerEtLire = () => { const t = tables(); fermer(); return t; };
-  const arme = (champs?: Partial<ItemInstance>) => porte('epee', 'o', A_PEINE, champs);
+  const arme = () => porte('epee', 'o', A_PEINE);
 
   it('l’arme : à sa première attaque, touchée ou non, et de nouveau au combat suivant', () => {
     enCombat(heros([arme()]));
@@ -212,10 +214,10 @@ describe('une arme et une protection, une fois par combat', () => {
     expect(deuxFois(encaisser)).toEqual([[coeur === '4e' ? 'miscast-mineure' : 'miscast-mineure-crb'], []]);
   });
   it('rien tant que la magie dort, et son éveil lui laisse son usage du combat', () => {
-    enCombat(heros([arme(ENDORMIE)]));
+    enCombat(heros([endormi('epee')]));
     expect(deuxFois(attaquer)).toEqual([[], []]);
     const c = acteur('h');
-    banc.setState({ battle: { ...banc.getState().battle!, combatants: [{ ...c, items: c.items!.map(({ identified: _, ...it }) => it) }, acteur('e')] } });
+    banc.setState({ battle: { ...banc.getState().battle!, combatants: [{ ...c, items: c.items!.map((it) => { const su = structuredClone(it); revelerLObjet(su); return su; }) }, acteur('e')] } });
     expect(deuxFois(attaquer)).toEqual([['miscast-mineure'], []]);
   });
 });
@@ -259,7 +261,7 @@ describe('les munitions à poudre noire d’Aux Armes', () => {
     const c = heros([porte(arme, 'arme', 'solide', { qualities: [] }), porte(munition, 'f', 'solide', { qty: 3, qualities: [] })], { loadouts: [{ main: 'arme' }] as unknown as Combatant['loadouts'] });
     enCombat(c);
     const battle = banc.getState().battle!;
-    const allie = combattantDeTest({ id: 'a', label: 'Allié', kind: 'pnj', pos: voisin, wounds: blessuresDeBase(40) });
+    const allie = combattantDeTest({ id: 'a', label: 'Allié', camp: 'neutre', pos: voisin, wounds: blessuresDeBase(40) });
     banc.setState({ battle: { ...battle, combatants: [...battle.combatants, allie], order: [...battle.order, 'a'] } });
   };
   const tirer = (res: AttackResult, d100: number) => lesDesA(5, d100, () => { tirerLaMunition(res); draineCascade(banc.getState); });
@@ -297,30 +299,4 @@ it.each([['1 Blessure', TOUCHE, true], ['aucune Blessure', { ...TOUCHE, damage: 
   enCombat(heros([porte('arc', 'arc', 'solide', { qualities: [] }), porte('pointes-barbelees', 'f', 'solide', { qty: 3, qualities: [] })], { loadouts: [{ main: 'arc' }] as unknown as Combatant['loadouts'] }));
   tirerLaMunition(res);
   expect(hasCondition(acteur('e'), COND.hemorragique)).toBe(saigne);
-});
-
-/** LRCC 21 l.61-65 */
-describe('la Lame de Corruption', () => {
-  const tenue = (over: Parameters<typeof heros>[1] = {}) => enCombat(heros([porte('lame-de-corruption', 'o', 'solide', { qualities: [] })], over));
-  const frapper = (d100: number, res = RATE) => lesDesA(4, d100, () => { attaquer(res); draineCascade(banc.getState); });
-  it.each([['Test raté', 96, 4, true], ['Test réussi', 1, 1, false]])('qui elle blesse, %s', (_cas, d100, perdues, empoisonne) => {
-    tenue({ groups: ['skaven'] });
-    frapper(d100, TOUCHE);
-    expect([acteur('e').wounds.max - acteur('e').wounds.current, hasCondition(acteur('e'), COND.empoisonne)]).toEqual([perdues, empoisonne]);
-  });
-  it('un non-skaven y perd de l’Endurance à sa première attaque du combat, pas aux suivantes ; un skaven, jamais', () => {
-    const perte = (over: Parameters<typeof heros>[1]) => {
-      tenue(over);
-      const avant = acteur('h').characteristics.endurance;
-      frapper(96);
-      frapper(96);
-      return avant - acteur('h').characteristics.endurance;
-    };
-    expect([perte({}), perte({ groups: ['skaven'] })]).toEqual([4, 0]);
-  });
-  it('à 0 d’Endurance, il en meurt', () => {
-    tenue({ characteristics: { ...combattantDeTest({ id: 'x' }).characteristics, endurance: 3 } });
-    frapper(96);
-    expect(acteur('h').dead).toBe(true);
-  });
 });

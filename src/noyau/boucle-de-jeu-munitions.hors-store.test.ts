@@ -42,7 +42,7 @@ describe('Utiliser un consommable en combat (store) — Action gratuite, LDB 13 
     combattantDeTest({
       id: 'h',
       label: 'H',
-      kind: 'heros',
+      camp: 'groupe',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 }, // BE = 3
       wounds: blessuresDeBase(12, 5),
       advantage: elanFixe(0),
@@ -145,7 +145,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     const E: Combatant = JSON.parse(JSON.stringify(H));
     E.id = 'enemy-0';
     E.label = 'Cible';
-    E.kind = 'ennemi';
+    E.camp = 'ennemis';
     E.pos = { x: 4, y: 0 };
     poserLInventaire(E, []);
     E.weapons = [{ label: 'Mains nues', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }];
@@ -316,6 +316,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
   // armeUid)` choisit la munition de celle-là, et l'autre ne bouge pas.
   it('deux armes à distance tenues : recharger/choisir vise l’arme DÉSIGNÉE, l’autre garde son état', () => {
     const { H } = archer();
+    H.skills = [...H.skills, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 5 }];
     poserLInventaire(H, [
       { uid: 'p1', label: 'Pistolet droit', kind: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true },
       { uid: 'p2', label: 'Pistolet gauche', kind: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true },

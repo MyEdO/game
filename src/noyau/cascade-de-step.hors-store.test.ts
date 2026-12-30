@@ -12,8 +12,8 @@ import {
   lireEnTable,
   tableSpec,
   rollTableStep,
-  tableStepNaturalRange,
 } from './cascade';
+import { tableStepNaturalRange } from './naturelsDeTable';
 import { stepInteraction } from './interactionDEtape';
 import { dieStep, pushDie } from './etapesSansTest';
 import { spyApplier } from './cascade.testkit';
@@ -56,7 +56,7 @@ describe('Étape à DÉ NU — le tirage dont le total est la conséquence (#150
     expect(stepInteraction(st)).toBe('de');
     expect(stepReady(st, banc.getState())).toBe(false);
     banc.getState().ensemencerLeTirage(4);
-    startCascade(banc.getState, banc.setState, { title: 'Chute', purpose: 'test', steps: [st] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Chute'), purpose: 'test', steps: [st] });
     banc.getState().jetValider('cascade'); // pas encore tiré → no-op : la fenêtre force d'abord le dé
     expect(tombes).toHaveLength(0);
     banc.getState().jetLancer('cascadeTirage', 'd1');
@@ -72,7 +72,7 @@ describe('Étape à DÉ NU — le tirage dont le total est la conséquence (#150
   });
 
   it('(ii) `jetImposerLeResultat(\'cascadeTirage\')` : total = n + mod, le dé posé n’est JAMAIS retiré', () => {
-    startCascade(banc.getState, banc.setState, { title: 'Chute', purpose: 'test', steps: [chute('d1', { mod: 3 })] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Chute'), purpose: 'test', steps: [chute('d1', { mod: 3 })] });
     banc.getState().jetImposerLeResultat('cascadeTirage', 14, 'd1');
     const etape = () => banc.getState().pendingCascade!.participants[0];
     expect(etape().de!.result).toEqual({ roll: 14, total: 17 });
@@ -86,7 +86,7 @@ describe('Étape à DÉ NU — le tirage dont le total est la conséquence (#150
   });
 
   it('(iii) hors plage : la saisie est RAMENÉE aux naturels que ces dés savent sortir (2d10 = 2..20)', () => {
-    startCascade(banc.getState, banc.setState, { title: 'Chute', purpose: 'test', steps: [chute('d1')] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Chute'), purpose: 'test', steps: [chute('d1')] });
     const etape = () => banc.getState().pendingCascade!.participants[0];
     banc.getState().jetImposerLeResultat('cascadeTirage', 99, 'd1');
     expect(etape().de!.result, 'un 2d10 ne sort pas 99').toEqual({ roll: 20, total: 20 });
@@ -106,7 +106,7 @@ describe('Étape à DÉ NU — le tirage dont le total est la conséquence (#150
   });
 
   it('un lot lu dé par dé se POSE en compte, de 0 au nombre de dés, aux premiers rangs', () => {
-    startCascade(banc.getState, banc.setState, { title: 'Lot', purpose: 'test', steps: [chute('d1', { spec: { n: 5, sides: 100 }, chacunSous: 20 })] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Lot'), purpose: 'test', steps: [chute('d1', { spec: { n: 5, sides: 100 }, chacunSous: 20 })] });
     const poser = (n: number) => {
       banc.getState().jetImposerLeResultat('cascadeTirage', n, 'd1');
       return banc.getState().pendingCascade!.participants[0].de!.result;
@@ -136,7 +136,7 @@ describe('Étape à DÉ NU — le tirage dont le total est la conséquence (#150
 
   it('(iv bis) « Tout lancer » résout les `de` restants par le MÊME résolveur', () => {
     banc.getState().ensemencerLeTirage(11);
-    startCascade(banc.getState, banc.setState, { title: 'Chute', purpose: 'test', steps: [chute('a'), chute('b')] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Chute'), purpose: 'test', steps: [chute('a'), chute('b')] });
     banc.getState().jetLancer('cascade');
     expect(tombes).toHaveLength(2);
     for (const t of tombes) { expect(t.roll).toBeGreaterThanOrEqual(2); expect(t.roll).toBeLessThanOrEqual(20); }
@@ -145,7 +145,7 @@ describe('Étape à DÉ NU — le tirage dont le total est la conséquence (#150
   it('le mint POSE la possession du monde, et `pushDie` APPEND à la séquence en cours (aucune fenêtre neuve)', () => {
     expect(chute('d1').worldOwner).toBe(true);
     expect(chute('d1', { worldOwner: false, actorId: 'h1' }).actorId).toBe('h1');
-    startCascade(banc.getState, banc.setState, { title: 'Chute', purpose: 'test', steps: [chute('premier')] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Chute'), purpose: 'test', steps: [chute('premier')] });
     pushDie(banc.setState, { id: 'suite', kind: cleDeFixture('deSpy'), label: fixtureText('Dégâts de la chute'), spec: { n: 1, sides: 10 }, worldOwner: true }, 'test');
     const p = banc.getState().pendingCascade!;
     expect(p.participants.map((s) => s.id), 'UNE séquence, deux étapes — l’index d’append rend l’id unique').toEqual(['premier', 'suite-1']);
@@ -153,7 +153,7 @@ describe('Étape à DÉ NU — le tirage dont le total est la conséquence (#150
   });
 
   it('un dé ouvert sous le pilote immédiat prend un rang au-dessus de la séquence de même `purpose` que tient le slot (MyEdO/game#7024)', () => {
-    startCascade(banc.getState, banc.setState, { title: 'Route', purpose: 'test', steps: [chute('a')] });
+    startCascade(banc.getState, banc.setState, { title: fixtureText('Route'), purpose: 'test', steps: [chute('a')] });
     pushDie(banc.setState, echeance, 'test');
     const [, ouvert] = runCascadeImmediate(banc.getState, banc.setState, [{ ...chute('b'), kind: cleDeFixture('ouvreUnDe') }])!;
     expect([banc.getState().pendingCascade!.participants.map((s) => s.id), ouvert.id]).toEqual([['a', 'echeance-1'], 'echeance-2']);

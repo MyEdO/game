@@ -25209,6 +25209,175 @@
     "matiere": "metal",
     "metauxEtGemmes": [
       "malepierre"
+    ],
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-du-rat-cornu",
+          "equals": "lrcc"
+        },
+        "source": {
+          "book": "rat-cornu-compagnon",
+          "page": 36,
+          "note": "LRCC 21 l.183-189, l.263"
+        },
+        "descRef": {
+          "book": "rat-cornu-compagnon",
+          "ch": "21",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "jezail-a-malepierre-skryre-et-clans-allies-uniquement",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "366f87388e77e589"
+            }
+          ]
+        },
+        "reserveeA": {
+          "id": "clan-skryre"
+        },
+        "enc": 4,
+        "range": 100,
+        "damage": {
+          "plusBF": false,
+          "flat": 12
+        },
+        "qualities": [
+          {
+            "id": "dangereuse"
+          },
+          {
+            "id": "malepierre"
+          },
+          {
+            "id": "perforante"
+          },
+          {
+            "id": "recharge",
+            "value": 3
+          }
+        ],
+        "munitionOrdinaire": {
+          "sans": {
+            "id": "malepierre"
+          },
+          "range": 72,
+          "damage": {
+            "plusBF": false,
+            "flat": 5
+          }
+        },
+        "onHitEffects": [],
+        "incidentDeTir": {
+          "jets": "maladresses",
+          "table": {
+            "die": {
+              "n": 1,
+              "sides": 10
+            },
+            "entries": [
+              {
+                "id": "jezail-qui-explose",
+                "min": 1,
+                "max": 1,
+                "label": "Le jezaïl explose dans les mains de son manieur, s'autodétruisant dans une Explosion 1 qui inflige les mêmes Dégâts qu'un tir réussi.",
+                "explosion": {
+                  "dr": "unites",
+                  "radiusM": 1
+                },
+                "source": {
+                  "book": "rat-cornu-compagnon",
+                  "page": 36,
+                  "note": "LRCC 21 l.189"
+                }
+              },
+              {
+                "id": "jezail-tableau-des-oups",
+                "min": 2,
+                "max": 10,
+                "label": "Lancez un dé selon le Tableau des Oups !",
+                "oups": true,
+                "source": {
+                  "book": "rat-cornu-compagnon",
+                  "page": 36,
+                  "note": "LRCC 21 l.189"
+                }
+              }
+            ]
+          }
+        },
+        "effects": [
+          {
+            "trigger": "onHorloge",
+            "tousLes": {
+              "jours": 1
+            },
+            "on": "soi",
+            "memeRange": true,
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "corruptionExposure",
+                    "niveau": "mineure",
+                    "nature": "physique"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "when": {
+          "rule": "profils-du-rat-cornu",
+          "equals": "lrc"
+        },
+        "source": {
+          "book": "rat-cornu",
+          "page": 8,
+          "note": "LRC 008 l.135"
+        },
+        "reserveeA": {
+          "id": "clan-skryre"
+        },
+        "enc": 4,
+        "range": 120,
+        "damage": {
+          "plusBF": false,
+          "flat": 11
+        },
+        "qualities": [
+          {
+            "id": "dangereuse"
+          },
+          {
+            "id": "empaleuse"
+          },
+          {
+            "id": "malepierre"
+          },
+          {
+            "id": "perforante"
+          },
+          {
+            "id": "pointue"
+          },
+          {
+            "id": "precise"
+          },
+          {
+            "id": "recharge",
+            "value": 4
+          }
+        ],
+        "onHitEffects": []
+      }
     ]
   },
   {
@@ -25247,6 +25416,73 @@
     },
     "shape": {
       "id": "rond"
+    },
+    "rangement": {
+      "id": "dos"
+    }
+  },
+  {
+    "id": "pavois-skaven",
+    "type": "trappings",
+    "label": "Pavois skaven",
+    "accord": "masculin",
+    "categorie": "melee",
+    "subType": {
+      "id": "base"
+    },
+    "shield": true,
+    "enc": 4,
+    "reserveeA": {
+      "id": "skaven"
+    },
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": {
+      "plusBF": true,
+      "flat": 2
+    },
+    "qualities": [],
+    "passive": [
+      {
+        "op": "aura",
+        "rangeM": 2,
+        "affects": "allies",
+        "porteurCompris": true,
+        "sourceUnique": true,
+        "passive": [
+          {
+            "op": "incomingAttackMod",
+            "mode": "distance",
+            "amount": -20
+          }
+        ]
+      }
+    ],
+    "maison": "LRCC 21 l.113 ne dit ni qui le pavois protège, ni ses Dégâts : son porteur et ses alliés au contact (2 m), les Dégâts du Pavois (AA 52). Valeur maison révisable.",
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pavois",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "bc8c279c971e52b3"
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 34,
+      "note": "LRCC 21 l.111-113"
+    },
+    "shape": {
+      "id": "pavois"
     },
     "rangement": {
       "id": "dos"
@@ -25355,7 +25591,84 @@
         }
       }
     ],
-    "matiere": "metal"
+    "matiere": "metal",
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-du-rat-cornu",
+          "equals": "lrcc"
+        },
+        "source": {
+          "book": "rat-cornu-compagnon",
+          "page": 36,
+          "note": "LRCC 21 l.205-207, l.254, l.267"
+        },
+        "descRef": {
+          "book": "rat-cornu-compagnon",
+          "ch": "21",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "mitrailleuse-ratling-skryre-et-clans-allies-uniquement",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "e8f98f0295c0434b"
+            }
+          ]
+        },
+        "reserveeA": {
+          "id": "clan-skryre"
+        },
+        "enc": 3,
+        "range": 20,
+        "damage": {
+          "plusBF": false,
+          "flat": 9
+        },
+        "qualities": [
+          {
+            "id": "dangereuse"
+          },
+          {
+            "id": "recharge",
+            "value": 4
+          },
+          {
+            "id": "arme-d-equipe",
+            "value": 2
+          }
+        ],
+        "onHitEffects": [],
+        "munitions": [
+          "cartouchiere-de-mitrailleuse-ratling"
+        ],
+        "effects": [
+          {
+            "trigger": "onHorloge",
+            "tousLes": {
+              "jours": 1
+            },
+            "on": "soi",
+            "memeRange": true,
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "corruptionExposure",
+                    "niveau": "mineure",
+                    "nature": "physique"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "lance-maleflamme",
@@ -25461,7 +25774,196 @@
         }
       }
     ],
-    "matiere": "metal"
+    "matiere": "metal",
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-du-rat-cornu",
+          "equals": "lrcc"
+        },
+        "source": {
+          "book": "rat-cornu-compagnon",
+          "page": 36,
+          "note": "LRCC 21 l.191-203, l.253, l.267"
+        },
+        "descRef": {
+          "book": "rat-cornu-compagnon",
+          "ch": "21",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "lance-maleflamme-skryre-et-clans-allies-uniquement",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "d46b2c9727b944be"
+            }
+          ]
+        },
+        "reserveeA": {
+          "id": "clan-skryre"
+        },
+        "enc": 2,
+        "range": 30,
+        "damage": {
+          "plusBF": false,
+          "flat": 12
+        },
+        "qualities": [
+          {
+            "id": "dangereuse"
+          },
+          {
+            "id": "malepierre"
+          },
+          {
+            "id": "arme-d-equipe",
+            "value": 2
+          }
+        ],
+        "onHitEffects": [],
+        "munitions": [
+          "cuve-de-combustible-a-maleflamme"
+        ],
+        "incidentDeTir": {
+          "jets": "maladresses",
+          "table": {
+            "die": {
+              "n": 1,
+              "sides": 10
+            },
+            "entries": [
+              {
+                "id": "lance-maleflamme-qui-explose",
+                "min": 1,
+                "max": 1,
+                "label": "Boom ! Le lance-feu explose, infligeant 2d10+5 Dégâts à toutes les créatures situées dans un rayon de 5 mètres autour de lui.",
+                "detruite": true,
+                "souffles": [
+                  {
+                    "metres": 5,
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": {
+                              "dice": {
+                                "n": 2,
+                                "sides": 10,
+                                "plus": 5
+                              }
+                            },
+                            "ignoreTB": false,
+                            "ignoreAP": false
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "source": {
+                  "book": "rat-cornu-compagnon",
+                  "page": 36,
+                  "note": "LRCC 21 l.201"
+                }
+              },
+              {
+                "id": "fuite-de-combustible",
+                "min": 2,
+                "max": 9,
+                "label": "Fuite de combustible : un combustible hautement ignifiable s'échappe de l'arme et s'enflamme. Toutes les créatures situées dans un rayon de 3 mètres autour du lance-feu, y compris son équipe, gagnent deux États En flammes ; celles situées dans un rayon de 3 à 6 mètres n'en gagnent qu'un seul.",
+                "souffles": [
+                  {
+                    "metres": 3,
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "en-flammes"
+                            },
+                            "value": 2
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "metres": 6,
+                    "auDelaDe": 3,
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "en-flammes"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "source": {
+                  "book": "rat-cornu-compagnon",
+                  "page": 36,
+                  "note": "LRCC 21 l.202"
+                }
+              },
+              {
+                "id": "lance-maleflamme-qui-ne-part-pas",
+                "min": 10,
+                "max": 10,
+                "label": "Pouf ! L'arme ne parvient pas à faire feu, mais pourra tirer au Round suivant.",
+                "resteChargee": true,
+                "source": {
+                  "book": "rat-cornu-compagnon",
+                  "page": 36,
+                  "note": "LRCC 21 l.203"
+                }
+              }
+            ]
+          }
+        },
+        "effects": [
+          {
+            "trigger": "onHorloge",
+            "tousLes": {
+              "jours": 1
+            },
+            "on": "soi",
+            "memeRange": true,
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "corruptionExposure",
+                    "niveau": "mineure",
+                    "nature": "physique"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "pistolet-a-malepierre",
@@ -25566,6 +26068,165 @@
     "matiere": "metal",
     "metauxEtGemmes": [
       "malepierre"
+    ],
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-du-rat-cornu",
+          "equals": "lrcc"
+        },
+        "source": {
+          "book": "rat-cornu-compagnon",
+          "page": 36,
+          "note": "LRCC 21 l.219-221, l.265"
+        },
+        "descRef": {
+          "book": "rat-cornu-compagnon",
+          "ch": "21",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "pistolet-a-malepierre",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "fc3ad43075462789"
+            }
+          ]
+        },
+        "reserveeA": {
+          "id": "clan-skryre"
+        },
+        "enc": 1,
+        "range": 30,
+        "damage": {
+          "plusBF": false,
+          "flat": 9
+        },
+        "qualities": [
+          {
+            "id": "dangereuse"
+          },
+          {
+            "id": "malepierre"
+          },
+          {
+            "id": "perforante"
+          },
+          {
+            "id": "pistolet"
+          },
+          {
+            "id": "recharge",
+            "value": 1
+          }
+        ],
+        "onHitEffects": [],
+        "incidentDeTir": {
+          "jets": "maladresses",
+          "table": {
+            "die": {
+              "n": 1,
+              "sides": 10
+            },
+            "entries": [
+              {
+                "id": "pistolet-a-malepierre-qui-explose",
+                "min": 1,
+                "max": 1,
+                "label": "Le pistolet explose dans les mains de son manieur, s'autodétruisant dans une Explosion 1 qui inflige les mêmes Dégâts qu'un tir réussi.",
+                "explosion": {
+                  "dr": "unites",
+                  "radiusM": 1
+                },
+                "source": {
+                  "book": "rat-cornu-compagnon",
+                  "page": 36,
+                  "note": "LRCC 21 l.221"
+                }
+              },
+              {
+                "id": "pistolet-a-malepierre-tableau-des-oups",
+                "min": 2,
+                "max": 10,
+                "label": "Lancez un dé selon le Tableau des Oups !",
+                "oups": true,
+                "source": {
+                  "book": "rat-cornu-compagnon",
+                  "page": 36,
+                  "note": "LRCC 21 l.221"
+                }
+              }
+            ]
+          }
+        },
+        "effects": [
+          {
+            "trigger": "onHorloge",
+            "tousLes": {
+              "jours": 1
+            },
+            "on": "soi",
+            "memeRange": true,
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "corruptionExposure",
+                    "niveau": "mineure",
+                    "nature": "physique"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "when": {
+          "rule": "profils-du-rat-cornu",
+          "equals": "lrc"
+        },
+        "source": {
+          "book": "rat-cornu",
+          "page": 8,
+          "note": "LRC 008 l.133"
+        },
+        "reserveeA": {
+          "id": "clan-skryre"
+        },
+        "enc": 1,
+        "range": 30,
+        "damage": {
+          "plusBF": false,
+          "flat": 8
+        },
+        "qualities": [
+          {
+            "id": "dangereuse"
+          },
+          {
+            "id": "devastatrice"
+          },
+          {
+            "id": "malepierre"
+          },
+          {
+            "id": "perforante"
+          },
+          {
+            "id": "pistolet"
+          },
+          {
+            "id": "recharge",
+            "value": 1
+          }
+        ],
+        "onHitEffects": []
+      }
     ]
   },
   {
@@ -25999,7 +26660,31 @@
       "id": "ceinture_g"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "jours": 1
+        },
+        "on": "soi",
+        "memeRange": true,
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "niveau": "mineure",
+                "nature": "physique"
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "mousquet-a-malepierre",
@@ -26035,8 +26720,8 @@
     ],
     "source": {
       "book": "rat-cornu-compagnon",
-      "page": 38,
-      "note": "LRCC 21 l.264"
+      "page": 36,
+      "note": "LRCC 21 l.213-217, l.264"
     },
     "shape": {
       "id": "arquebuse"
@@ -26047,6 +26732,119 @@
     "matiere": "metal",
     "metauxEtGemmes": [
       "malepierre"
+    ],
+    "incidentDeTir": {
+      "jets": "maladresses",
+      "table": {
+        "die": {
+          "n": 1,
+          "sides": 10
+        },
+        "entries": [
+          {
+            "id": "mousquet-a-malepierre-qui-explose",
+            "min": 1,
+            "max": 1,
+            "label": "Le mousquet explose dans les mains de son manieur, s'autodétruisant dans une Explosion 1 qui inflige les mêmes Dégâts qu'un tir réussi.",
+            "explosion": {
+              "dr": "unites",
+              "radiusM": 1
+            },
+            "source": {
+              "book": "rat-cornu-compagnon",
+              "page": 36,
+              "note": "LRCC 21 l.217"
+            }
+          },
+          {
+            "id": "mousquet-a-malepierre-tableau-des-oups",
+            "min": 2,
+            "max": 10,
+            "label": "Lancez un dé selon le Tableau des Oups !",
+            "oups": true,
+            "source": {
+              "book": "rat-cornu-compagnon",
+              "page": 36,
+              "note": "LRCC 21 l.217"
+            }
+          }
+        ]
+      }
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "mousquet-a-malepierre-skryre-et-clans-allies-uniquement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "68c193029ca2e229"
+        }
+      ]
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-du-rat-cornu",
+          "equals": "lrc"
+        },
+        "source": {
+          "book": "rat-cornu",
+          "page": 8,
+          "note": "LRC 008 l.134"
+        },
+        "enc": 2,
+        "damage": {
+          "plusBF": false,
+          "flat": 7
+        },
+        "qualities": [
+          {
+            "id": "dangereuse"
+          },
+          {
+            "id": "devastatrice"
+          },
+          {
+            "id": "malepierre"
+          },
+          {
+            "id": "perforante"
+          },
+          {
+            "id": "recharge",
+            "value": 2
+          }
+        ],
+        "incidentDeTir": null
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "jours": 1
+        },
+        "on": "soi",
+        "memeRange": true,
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "niveau": "mineure",
+                "nature": "physique"
+              }
+            ]
+          }
+        }
+      }
     ]
   },
   {
@@ -26093,7 +26891,31 @@
     "rangement": {
       "id": "ceinture_d"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "jours": 1
+        },
+        "on": "soi",
+        "memeRange": true,
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "niveau": "mineure",
+                "nature": "physique"
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "bombe-fumigene",
@@ -26322,6 +27144,28 @@
           "kind": "effet",
           "effet": {
             "type": "ops",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "niveau": "mineure",
+                "nature": "physique"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "jours": 1
+        },
+        "on": "soi",
+        "memeRange": true,
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
             "ops": [
               {
                 "op": "corruptionExposure",
@@ -29231,9 +30075,9 @@
         "ops": [
           {
             "op": "augmentWeapon",
-            "arme": {
-              "id": "bombe-incendiaire"
-            },
+            "armes": [
+              "bombe-incendiaire"
+            ],
             "addQualities": [
               "magique"
             ]
@@ -36489,6 +37333,20 @@
       ]
     },
     "valeurDeRevente": true,
+    "acheteursPreferes": [
+      {
+        "acheteur": "forgeron",
+        "facteur": 2
+      },
+      {
+        "acheteur": "alchimiste",
+        "facteur": 3
+      },
+      {
+        "acheteur": "guilde-d-ingenieurs",
+        "facteur": 3
+      }
+    ],
     "consequences": [
       "consequences-de-l-obsinite"
     ],
@@ -36537,6 +37395,16 @@
       ]
     },
     "valeurDeRevente": true,
+    "acheteursPreferes": [
+      {
+        "acheteur": "naturaliste",
+        "facteur": 2
+      },
+      {
+        "acheteur": "collectionneur",
+        "facteur": 2
+      }
+    ],
     "consequences": [
       "consequences-des-restes-de-monstres"
     ]
@@ -36582,6 +37450,16 @@
       ]
     },
     "valeurDeRevente": true,
+    "acheteursPreferes": [
+      {
+        "acheteur": "menagerie",
+        "facteur": 2
+      },
+      {
+        "acheteur": "maitre-des-betes",
+        "facteur": 2
+      }
+    ],
     "consequences": [
       "consequences-des-restes-de-monstres"
     ]
@@ -36627,6 +37505,12 @@
       ]
     },
     "valeurDeRevente": true,
+    "acheteursPreferes": [
+      {
+        "acheteur": "lanceur-de-sorts",
+        "facteur": 10
+      }
+    ],
     "consequences": [
       "consequences-des-tablettes-de-pierre"
     ]
@@ -36672,6 +37556,16 @@
       ]
     },
     "valeurDeRevente": true,
+    "acheteursPreferes": [
+      {
+        "acheteur": "sorcier-imperial",
+        "facteur": 8
+      },
+      {
+        "acheteur": "mage-elfe",
+        "facteur": 15
+      }
+    ],
     "consequences": [
       "consequences-des-tablettes-de-pierre"
     ]
@@ -36923,7 +37817,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 33,
-      "note": "LRCC 21 l.63 ; Arme simple, LDB 62"
+      "note": "LRCC 21 l.63-65 ; Arme simple, LDB 62"
     },
     "descRef": {
       "book": "rat-cornu-compagnon",
@@ -36961,7 +37855,9 @@
           "alors": {
             "kind": "test",
             "test": {
-              "characteristic": "endurance",
+              "skill": {
+                "id": "resistance"
+              },
               "difficulty": "complexe",
               "menace": "poison"
             },
@@ -36979,15 +37875,13 @@
                     "op": "wounds",
                     "amount": 3,
                     "ignoreTB": true,
-                    "ignoreAP": true,
-                    "enDegats": true
+                    "ignoreAP": true
                   },
                   {
                     "op": "condition",
                     "id": {
                       "id": "empoisonne"
-                    },
-                    "value": 1
+                    }
                   }
                 ]
               }
@@ -36998,7 +37892,7 @@
     ],
     "effects": [
       {
-        "trigger": "onObjetUtilise",
+        "trigger": "onAttackResolved",
         "on": "soi",
         "flow": {
           "kind": "si",
@@ -37016,7 +37910,9 @@
           "alors": {
             "kind": "test",
             "test": {
-              "characteristic": "endurance",
+              "skill": {
+                "id": "resistance"
+              },
               "difficulty": "complexe",
               "menace": "poison"
             },
@@ -37076,7 +37972,7 @@
         }
       }
     ],
-    "maison": "LRCC 21 l.65 : le porteur jette son Test à la première attaque du combat avec la lame, comme tout objet dont un effet suit l’usage."
+    "maison": "« Test d'Endurance » (LRCC 21 l.63-65) est la Compétence Résistance, que LRC 008 l.127 imprime au même Test du globe de vent toxique. Les 3 Dégâts supplémentaires s'ajoutent à un coup qui a déjà franchi l'armure et le Bonus d'Endurance : rien ne les réduit. Valeur maison révisable."
   },
   {
     "id": "lame-de-nurglitch",
@@ -37269,6 +38165,108 @@
     },
     "rangement": {
       "id": "ceinture_d"
+    },
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "jours": 1
+        },
+        "on": "soi",
+        "memeRange": true,
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "niveau": "mineure",
+                "nature": "physique"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "filet-eshin",
+    "type": "trappings",
+    "label": "Filet de coureur d'égouts",
+    "accord": "masculin",
+    "categorie": "distance",
+    "subType": {
+      "id": "entraves"
+    },
+    "enc": 0,
+    "reserveeA": {
+      "id": "clan-eshin"
+    },
+    "availability": null,
+    "price": null,
+    "reach": null,
+    "range": 4,
+    "localisation": null,
+    "pa": null,
+    "damage": {
+      "aucun": true
+    },
+    "qualities": [
+      {
+        "id": "immobilisante"
+      }
+    ],
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "empetre"
+                },
+                "value": 1,
+                "escapeStrength": {
+                  "charOf": "force"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "filet-eshin-et-clans-allies-uniquement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "93312eb6f0b75303"
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 35,
+      "note": "LRCC 21 l.141-145 ; table : LRCC 21 l.249"
+    },
+    "shape": {
+      "id": "filet_leste"
+    },
+    "rangement": {
+      "id": "ceinture_d"
     }
   },
   {
@@ -37335,7 +38333,218 @@
     "rangement": {
       "id": "dos"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "effects": [
+      {
+        "trigger": "onRoundStart",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "niveau": "majeure",
+                "nature": "physique"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "jours": 1
+        },
+        "on": "soi",
+        "memeRange": true,
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "niveau": "mineure",
+                "nature": "physique"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "maison": "Aucun livre ne chiffre le rayon de l'influence corruptrice majeure (LRCC 21 l.149 ; LRC 073 l.33) : elle atteint au début du Round qui la tient. « Ses utilisateurs » (LRC 073 l.49) vaut celui qui tient la pointe, son servant compte parmi les personnes à moins de 5 m. « Le tunnel est bloqué et impraticable » se dit au journal et ne change pas la carte. Valeur maison révisable.",
+    "incidentDeTir": {
+      "jets": "maladresses",
+      "table": {
+        "die": {
+          "n": 1,
+          "sides": 10
+        },
+        "entries": [
+          {
+            "id": "foreuse-tout-s-effondre",
+            "min": 1,
+            "max": 1,
+            "label": "Tout s'effondre ! Si le combat se déroule sous terre, le tunnel s'effondre, ensevelissant la foreuse à malepierre et ses utilisateurs. Ils subissent 1d10 Dégâts et gagnent un nombre d'États Empêtré égal au nombre obtenu sur le dé. Toutes les autres personnes se trouvant dans un rayon de 5 m subissent 1d10-3 Dégâts à cause de la chute de débris. Le tunnel est bloqué et impraticable. Si le combat se déroule à la surface, ignorez ce résultat.",
+            "souffles": [
+              {
+                "metres": 0.5,
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "milieu",
+                    "est": [
+                      "souterrain",
+                      "egouts",
+                      "ungdrin-ankor"
+                    ]
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": {
+                            "tire": "eboulement",
+                            "de": {
+                              "dice": {
+                                "n": 1,
+                                "sides": 10
+                              }
+                            }
+                          },
+                          "ignoreTB": false,
+                          "ignoreAP": false
+                        },
+                        {
+                          "op": "condition",
+                          "id": {
+                            "id": "empetre"
+                          },
+                          "value": {
+                            "tire": "eboulement"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "metres": 5,
+                "auDelaDe": 0.5,
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "milieu",
+                    "est": [
+                      "souterrain",
+                      "egouts",
+                      "ungdrin-ankor"
+                    ]
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10,
+                              "plus": -3
+                            }
+                          },
+                          "ignoreTB": false,
+                          "ignoreAP": false
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            "source": {
+              "book": "rat-cornu",
+              "page": 100,
+              "note": "LRC 073 l.49"
+            }
+          },
+          {
+            "id": "foreuse-detraquee",
+            "min": 2,
+            "max": 6,
+            "label": "Cric... Crac... Quelque chose s'est détaché à l'intérieur de la foreuse à malepierre, qui ne fonctionnera plus tant qu'elle n'aura pas été réparée, en réussissant un Test de Métier (Ingénierie) Très Difficile (-30).",
+            "detruite": true,
+            "source": {
+              "book": "rat-cornu",
+              "page": 100,
+              "note": "LRC 073 l.50"
+            }
+          },
+          {
+            "id": "foreuse-en-surchauffe",
+            "min": 7,
+            "max": 8,
+            "label": "Surchauffe. Le condensateur est anormalement brûlant. La foreuse à malepierre brise la roche deux fois plus vite que la normale, ou passe à +16 Dégâts si elle est utilisée comme une arme. Cependant, si elle est utilisée pendant deux Rounds supplémentaires, elle explose comme décrit ci-dessous.",
+            "surchauffe": {
+              "damage": 4,
+              "emplois": 2
+            },
+            "source": {
+              "book": "rat-cornu",
+              "page": 100,
+              "note": "LRC 073 l.51"
+            }
+          },
+          {
+            "id": "foreuse-qui-explose",
+            "min": 9,
+            "max": 10,
+            "label": "Explosion ! La foreuse à malepierre explose avec +12 Dégâts avec l'Atout Explosion 5.",
+            "explosion": {
+              "dr": "unites",
+              "radiusM": 5
+            },
+            "source": {
+              "book": "rat-cornu",
+              "page": 100,
+              "note": "LRC 073 l.52"
+            }
+          }
+        ]
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-du-rat-cornu",
+          "equals": "lrc"
+        },
+        "source": {
+          "book": "rat-cornu",
+          "page": 100,
+          "note": "LRC 073 l.31-52"
+        },
+        "categorie": "melee",
+        "subType": {
+          "id": "armes-d-hast"
+        },
+        "reach": "Longue",
+        "range": null,
+        "maison": "Aucun livre ne chiffre le rayon de l'influence corruptrice majeure (LRCC 21 l.149 ; LRC 073 l.33) : elle atteint au début du Round qui la tient. « Ses utilisateurs » (LRC 073 l.49) vaut celui qui tient la pointe, son servant compte parmi les personnes à moins de 5 m. « Le tunnel est bloqué et impraticable » se dit au journal et ne change pas la carte. Une « pique avec une pointe » d'Allonge Longue (LRC 073 l.37, l.45), sans Groupe imprimé : les Armes d'hast. Valeur maison révisable."
+      }
+    ]
   },
   {
     "id": "fusee-funeste",
@@ -37401,7 +38610,86 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "incidentDeTir": {
+      "jets": "maladresses",
+      "table": {
+        "die": {
+          "n": 1,
+          "sides": 100
+        },
+        "entries": [
+          {
+            "id": "petard-mouille",
+            "min": 1,
+            "max": 33,
+            "label": "Pétard mouillé : la fusée-funeste touche sa cible, mais n'explose pas. Ses Dégâts sont réduits à +6 et perdent l'Atout Explosion.",
+            "toucheAffaiblie": 6,
+            "source": {
+              "book": "rat-cornu-compagnon",
+              "page": 34,
+              "note": "LRCC 21 l.137"
+            }
+          },
+          {
+            "id": "fusee-hors-trajectoire",
+            "min": 34,
+            "max": 89,
+            "label": "Hors trajectoire : un élément s'est détaché et la fusée-funeste dévie de sa trajectoire. Elle frappe à 2d10 mètres de sa cible. Lancez 1d10 pour déterminer sa direction (1–5 à gauche, 6–10 à droite).",
+            "chute": {
+              "distance": {
+                "n": 2,
+                "sides": 10
+              },
+              "lateral": true
+            },
+            "source": {
+              "book": "rat-cornu-compagnon",
+              "page": 34,
+              "note": "LRCC 21 l.138"
+            }
+          },
+          {
+            "id": "fusee-qui-explose",
+            "min": 90,
+            "max": 100,
+            "label": "Explosion ! : la fusée-funeste explose prématurément, infligeant 2d10+5 Dégâts à toutes les Créatures situées dans un rayon de 5 mètres autour de l'utilisateur.",
+            "souffles": [
+              {
+                "metres": 5,
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "wounds",
+                        "amount": {
+                          "dice": {
+                            "n": 2,
+                            "sides": 10,
+                            "plus": 5
+                          }
+                        },
+                        "ignoreTB": false,
+                        "ignoreAP": false
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "source": {
+              "book": "rat-cornu-compagnon",
+              "page": 34,
+              "note": "LRCC 21 l.139"
+            }
+          }
+        ]
+      }
+    },
+    "maison": "Le pétard mouillé (LRCC 21 l.137) vient d'un tir raté, qui n'a pas de DR : sa touche vaut +6, et Percutante (l.252), que la fusée garde, y ajoute le dé des unités. Valeur maison révisable."
   },
   {
     "id": "mortier-a-globes-de-vent-toxique",
@@ -37424,7 +38712,9 @@
     },
     "indirect": true,
     "range": 100,
-    "damage": null,
+    "damage": {
+      "aucun": true
+    },
     "qualities": [
       {
         "id": "arme-d-equipe",
@@ -37455,7 +38745,12 @@
     },
     "rangement": {
       "id": "dos"
-    }
+    },
+    "minRangeM": 20,
+    "munitions": [
+      "globe-de-mortier",
+      "sphere-de-mortier"
+    ]
   },
   {
     "id": "bombe-infernale",
@@ -37547,12 +38842,14 @@
     "range": {
       "bf": 3
     },
-    "damage": null,
+    "damage": {
+      "aucun": true
+    },
     "qualities": [],
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 35,
-      "note": "LRCC 21 l.165 ; table : LRCC 21 l.260"
+      "note": "LRCC 21 l.165-181 ; table : LRCC 21 l.260"
     },
     "descRef": {
       "book": "rat-cornu-compagnon",
@@ -37578,7 +38875,211 @@
     },
     "capabilities": {
       "detruitAuLancer": true
-    }
+    },
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "zone",
+                "shape": "disc",
+                "radiusM": 1.5,
+                "durationRounds": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10,
+                    "plus": -1
+                  }
+                },
+                "perRound": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "intermediaire",
+                    "menace": "poison"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 4,
+                          "ignoreTB": false,
+                          "ignoreAP": true
+                        }
+                      ]
+                    }
+                  }
+                },
+                "parRoundDes": "pose",
+                "rendu": {
+                  "id": "souffle-empoisonne"
+                },
+                "vapeur": true
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "incidentDeTir": {
+      "jets": "rates",
+      "table": {
+        "die": {
+          "n": 1,
+          "sides": 10
+        },
+        "entries": [
+          {
+            "id": "globe-intact",
+            "min": 1,
+            "max": 1,
+            "label": "Vous faites tomber le globe de vent toxique à vos pieds, mais miraculeusement, il ne se brise pas.",
+            "chute": {
+              "intact": true
+            },
+            "source": {
+              "book": "rat-cornu-compagnon",
+              "page": 35,
+              "note": "LRCC 21 l.173"
+            }
+          },
+          {
+            "id": "globe-devie",
+            "min": 2,
+            "max": 9,
+            "label": "Le globe de vent toxique tombe à 1d10 mètres de la cible. En cas d'extrême incompétence, il peut même tomber derrière le lanceur.",
+            "chute": {
+              "distance": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "source": {
+              "book": "rat-cornu-compagnon",
+              "page": 35,
+              "note": "LRCC 21 l.174"
+            }
+          },
+          {
+            "id": "globe-brise",
+            "min": 10,
+            "max": 10,
+            "label": "Vous faites tomber le globe de vent toxique à vos pieds et il se brise.",
+            "chute": {},
+            "source": {
+              "book": "rat-cornu-compagnon",
+              "page": 35,
+              "note": "LRCC 21 l.175"
+            }
+          }
+        ]
+      }
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-du-rat-cornu",
+          "equals": "lrc"
+        },
+        "source": {
+          "book": "rat-cornu",
+          "page": 8,
+          "note": "LRC 008 l.117-127, l.136"
+        },
+        "descRef": {
+          "book": "rat-cornu",
+          "ch": "008",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "globe-de-vent-toxique",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 2,
+              "sum": "9cf0b3c6f5febfc9"
+            }
+          ]
+        },
+        "onHitEffects": [
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "radiusM": 1.5,
+                    "durationRounds": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10,
+                        "plus": -1
+                      }
+                    },
+                    "perRound": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "resistance"
+                        },
+                        "difficulty": "intermediaire",
+                        "menace": "poison"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "wounds",
+                              "amount": 4,
+                              "ignoreTB": true,
+                              "ignoreAP": true
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "parRoundDes": "pose",
+                    "rendu": {
+                      "id": "souffle-empoisonne"
+                    },
+                    "vapeur": true
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "maison": "« Test d'Endurance » (LRCC 21 l.177) est la Compétence Résistance, que LRC 008 l.127 imprime au même Test. « +4 Blessures qui ignorent l'Armure » (LRCC 21 l.179) : le Bonus d'Endurance les réduit, seul LRC 008 l.127 l'écarte. Valeur maison révisable."
   },
   {
     "id": "sphere-de-mort",
@@ -37601,7 +39102,9 @@
     "range": {
       "bf": 2
     },
-    "damage": null,
+    "damage": {
+      "aucun": true
+    },
     "qualities": [],
     "source": {
       "book": "rat-cornu-compagnon",
@@ -37630,6 +39133,126 @@
     },
     "capabilities": {
       "detruitAuLancer": true
+    },
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "zone",
+                "shape": "disc",
+                "radiusM": 3,
+                "durationRounds": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10,
+                    "plus": -1
+                  }
+                },
+                "perRound": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "difficile",
+                    "menace": "poison"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10
+                            }
+                          },
+                          "ignoreTB": false,
+                          "ignoreAP": false
+                        }
+                      ]
+                    }
+                  }
+                },
+                "parRoundDes": "pose",
+                "rendu": {
+                  "id": "souffle-empoisonne"
+                },
+                "vapeur": true
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "incidentDeTir": {
+      "jets": "rates",
+      "table": {
+        "die": {
+          "n": 1,
+          "sides": 10
+        },
+        "entries": [
+          {
+            "id": "sphere-intact",
+            "min": 1,
+            "max": 1,
+            "label": "Vous faites tomber le globe de vent toxique à vos pieds, mais miraculeusement, il ne se brise pas.",
+            "chute": {
+              "intact": true
+            },
+            "source": {
+              "book": "rat-cornu-compagnon",
+              "page": 35,
+              "note": "LRCC 21 l.173"
+            }
+          },
+          {
+            "id": "sphere-devie",
+            "min": 2,
+            "max": 9,
+            "label": "Le globe de vent toxique tombe à 1d10 mètres de la cible. En cas d'extrême incompétence, il peut même tomber derrière le lanceur.",
+            "chute": {
+              "distance": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "source": {
+              "book": "rat-cornu-compagnon",
+              "page": 35,
+              "note": "LRCC 21 l.174"
+            }
+          },
+          {
+            "id": "sphere-brise",
+            "min": 10,
+            "max": 10,
+            "label": "Vous faites tomber le globe de vent toxique à vos pieds et il se brise.",
+            "chute": {},
+            "source": {
+              "book": "rat-cornu-compagnon",
+              "page": 35,
+              "note": "LRCC 21 l.175"
+            }
+          }
+        ]
+      }
     }
   },
   {
@@ -37651,7 +39274,8 @@
     "enc": 2,
     "qualities": [
       {
-        "id": "a-repetition"
+        "id": "a-repetition",
+        "value": 10
       },
       {
         "id": "malepierre"
@@ -37661,6 +39285,10 @@
       "book": "rat-cornu-compagnon",
       "page": 38,
       "note": "LRCC 21 l.274 ; À répétition 1d10 : LRCC 21 l.288"
+    },
+    "chargeurTire": {
+      "n": 1,
+      "sides": 10
     }
   },
   {
@@ -37692,7 +39320,42 @@
       "book": "rat-cornu-compagnon",
       "page": 38,
       "note": "LRCC 21 l.275 ; Résistance ou En flammes : LRCC 21 l.282"
-    }
+    },
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "en-flammes"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "fusee-funeste-munition",
@@ -37720,6 +39383,363 @@
       "book": "rat-cornu-compagnon",
       "page": 38,
       "note": "LRCC 21 l.276"
+    }
+  },
+  {
+    "id": "globe-de-mortier",
+    "type": "trappings",
+    "label": "Globe de vent toxique (mortier)",
+    "accord": "masculin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "poudre-noire-et-ingenierie"
+    },
+    "availability": "exotique",
+    "price": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "enc": 1,
+    "qualities": [],
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "zone",
+                "shape": "disc",
+                "radiusM": 1.5,
+                "durationRounds": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10,
+                    "plus": -1
+                  }
+                },
+                "perRound": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "intermediaire",
+                    "menace": "poison"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 4,
+                          "ignoreTB": false,
+                          "ignoreAP": true
+                        }
+                      ]
+                    }
+                  }
+                },
+                "parRoundDes": "pose",
+                "rendu": {
+                  "id": "souffle-empoisonne"
+                },
+                "vapeur": true
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "incidentDeTir": {
+      "jets": "rates",
+      "table": {
+        "die": {
+          "n": 1,
+          "sides": 10
+        },
+        "entries": [
+          {
+            "id": "globe-de-mortier-intact",
+            "min": 1,
+            "max": 1,
+            "label": "Vous faites tomber le globe de vent toxique à vos pieds, mais miraculeusement, il ne se brise pas.",
+            "chute": {
+              "intact": true
+            },
+            "source": {
+              "book": "rat-cornu-compagnon",
+              "page": 35,
+              "note": "LRCC 21 l.173"
+            }
+          },
+          {
+            "id": "globe-de-mortier-devie",
+            "min": 2,
+            "max": 9,
+            "label": "Le globe de vent toxique tombe à 1d10 mètres de la cible. En cas d'extrême incompétence, il peut même tomber derrière le lanceur.",
+            "chute": {
+              "distance": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "source": {
+              "book": "rat-cornu-compagnon",
+              "page": 35,
+              "note": "LRCC 21 l.174"
+            }
+          },
+          {
+            "id": "globe-de-mortier-brise",
+            "min": 10,
+            "max": 10,
+            "label": "Vous faites tomber le globe de vent toxique à vos pieds et il se brise.",
+            "chute": {},
+            "source": {
+              "book": "rat-cornu-compagnon",
+              "page": 35,
+              "note": "LRCC 21 l.175"
+            }
+          }
+        ]
+      }
+    },
+    "maison": "Aucune table n'imprime les munitions du mortier (LRCC 21 l.211 : « des globes de vent toxiques plus lourds » ; l.255, l.286 : « Voir Globe de vent toxique et Sphère de mort ») : Encombrement et effets du globe qu'on lance à la main. Valeur maison révisable.",
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 36,
+      "note": "LRCC 21 l.209-211, l.255, l.286"
+    },
+    "variants": [
+      {
+        "when": {
+          "rule": "profils-du-rat-cornu",
+          "equals": "lrc"
+        },
+        "source": {
+          "book": "rat-cornu",
+          "page": 8,
+          "note": "LRC 008 l.117-127, l.136"
+        },
+        "onHitEffects": [
+          {
+            "trigger": "onHit",
+            "on": "victime",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "zone",
+                    "shape": "disc",
+                    "radiusM": 1.5,
+                    "durationRounds": {
+                      "dice": {
+                        "n": 1,
+                        "sides": 10,
+                        "plus": -1
+                      }
+                    },
+                    "perRound": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "resistance"
+                        },
+                        "difficulty": "intermediaire",
+                        "menace": "poison"
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "wounds",
+                              "amount": 4,
+                              "ignoreTB": true,
+                              "ignoreAP": true
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "parRoundDes": "pose",
+                    "rendu": {
+                      "id": "souffle-empoisonne"
+                    },
+                    "vapeur": true
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sphere-de-mortier",
+    "type": "trappings",
+    "label": "Sphère de mort (mortier)",
+    "accord": "feminin",
+    "categorie": "ammunition",
+    "subType": {
+      "id": "poudre-noire-et-ingenierie"
+    },
+    "availability": "exotique",
+    "price": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "enc": 1,
+    "qualities": [],
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "zone",
+                "shape": "disc",
+                "radiusM": 3,
+                "durationRounds": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10,
+                    "plus": -1
+                  }
+                },
+                "perRound": {
+                  "kind": "test",
+                  "test": {
+                    "skill": {
+                      "id": "resistance"
+                    },
+                    "difficulty": "difficile",
+                    "menace": "poison"
+                  },
+                  "reussite": {
+                    "kind": "sequence",
+                    "etapes": []
+                  },
+                  "echec": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10
+                            }
+                          },
+                          "ignoreTB": false,
+                          "ignoreAP": false
+                        }
+                      ]
+                    }
+                  }
+                },
+                "parRoundDes": "pose",
+                "rendu": {
+                  "id": "souffle-empoisonne"
+                },
+                "vapeur": true
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "incidentDeTir": {
+      "jets": "rates",
+      "table": {
+        "die": {
+          "n": 1,
+          "sides": 10
+        },
+        "entries": [
+          {
+            "id": "sphere-de-mortier-intact",
+            "min": 1,
+            "max": 1,
+            "label": "Vous faites tomber le globe de vent toxique à vos pieds, mais miraculeusement, il ne se brise pas.",
+            "chute": {
+              "intact": true
+            },
+            "source": {
+              "book": "rat-cornu-compagnon",
+              "page": 35,
+              "note": "LRCC 21 l.173"
+            }
+          },
+          {
+            "id": "sphere-de-mortier-devie",
+            "min": 2,
+            "max": 9,
+            "label": "Le globe de vent toxique tombe à 1d10 mètres de la cible. En cas d'extrême incompétence, il peut même tomber derrière le lanceur.",
+            "chute": {
+              "distance": {
+                "n": 1,
+                "sides": 10
+              }
+            },
+            "source": {
+              "book": "rat-cornu-compagnon",
+              "page": 35,
+              "note": "LRCC 21 l.174"
+            }
+          },
+          {
+            "id": "sphere-de-mortier-brise",
+            "min": 10,
+            "max": 10,
+            "label": "Vous faites tomber le globe de vent toxique à vos pieds et il se brise.",
+            "chute": {},
+            "source": {
+              "book": "rat-cornu-compagnon",
+              "page": 35,
+              "note": "LRCC 21 l.175"
+            }
+          }
+        ]
+      }
+    },
+    "maison": "Aucune table n'imprime les munitions du mortier (LRCC 21 l.211 : « des globes de vent toxiques plus lourds » ; l.255, l.286 : « Voir Globe de vent toxique et Sphère de mort ») : Encombrement et effets de la sphère qu'on lance à la main. Valeur maison révisable.",
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 36,
+      "note": "LRCC 21 l.209-211, l.255, l.286"
     }
   },
   {
@@ -47011,6 +49031,34 @@
       "book": "empire-en-ruine",
       "page": 39,
       "note": "EER 014 l.115"
+    }
+  },
+  {
+    "id": "roue-de-secours",
+    "type": "trappings",
+    "label": "Roue de secours",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "outils-et-necessaires"
+    },
+    "enc": 5,
+    "availability": "limitee",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "maison": "EDOC 044 l.74 dit qui la pose, sans prix, Encombrement ni Disponibilité : 1 CO, 5 Enc, limitée. #7491",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 28,
+      "note": "EDOC 044 l.74"
     }
   },
   {

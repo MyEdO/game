@@ -117,7 +117,7 @@ const su = (id: string, spec: string | undefined, advances: number): SkillInstan
 const FORGERON = su('metier', 'forgeron', 20);
 /** Le héros `id` aux Compétences `skills` et aux objets `items`, 200 CO en bourse. */
 const heros = (id: string, skills: SkillInstance[], items: Combatant['items'] = [], fiche: Partial<Combatant> = {}): Combatant =>
-  withBourseMoney(combattantDeTest({ id, label: id, kind: 'heros', skills, items, ...fiche }), { gold: 200, silver: 0, brass: 0 }, idsDeTest, CAT);
+  withBourseMoney(combattantDeTest({ id, label: id, camp: 'groupe', skills, items, ...fiche }), { gold: 200, silver: 0, brass: 0 }, idsDeTest, CAT);
 
 /** Un interlude de trois semaines ouvert sur `party`, ses Événements sans effet, au lieu `ICI` d'une ville de deux lieux,
  *  de Tailles `taille` et `quartier`, ce dernier fait de `services` ; `LOIN`, un village, est hors de la ville. */

@@ -13,6 +13,7 @@ import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
+import type { GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
 import type { RaisonDuRefus } from '../engine/journal';
 import {
   apresLesPertes,
@@ -34,6 +35,7 @@ import { passifsDesJauges } from '../engine/jauges';
 import { memeVille, tenantDe } from '../engine/factions';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { conditionCtxDe } from './bourseFlow';
+import { tenuParUnHumain } from './sieges';
 import { refuserGeste } from './refusVisible';
 import { catalogueDu } from '../engine/catalogueDu';
 import { currentSeason } from '../engine/travelStages';
@@ -219,11 +221,11 @@ export function mettreSurPied(get: Get, set: Set, lieu: IdDeLieu, camps: readonl
   }
 }
 
-/** Engage en fiche, au siège du monde, un combattant du profil `ref` dans la compagnie `id`, sous le nom `nom`, absent : le sien, et, dans sa réserve, d'où il vient (`homme`) ou le poste
+/** Engage en fiche, au siège du monde, un combattant du profil `ref`, sous les gabarits `gabarits`, dans la compagnie `id`, sous le nom `nom`, absent : le sien, et, dans sa réserve, d'où il vient (`homme`) ou le poste
  *  qu'il commande (`chef`) ; rend faux si le recrutement le refuse. */
-export function engagerEnFiche(get: Get, set: Set, id: IdDeCompagnie, ref: HommeDuLieu['id'], { nom, ...marque }: { nom?: string } & Pick<MembreDeLaReserve, 'homme' | 'chef'>): boolean {
+export function engagerEnFiche(get: Get, set: Set, id: IdDeCompagnie, ref: HommeDuLieu['id'], { nom, gabarits, ...marque }: { nom?: string; gabarits?: GabaritApplique[] } & Pick<MembreDeLaReserve, 'homme' | 'chef'>): boolean {
   const avant = new Set(effectifDeLaCompagnie(get(), id).map((h) => h.id));
-  const refus = jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => actions.recruterLeHeros({ fiche: { ref } }, id));
+  const refus = jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => actions.recruterLeHeros({ fiche: { ref, ...(gabarits && { gabarits }) } }, id));
   const recrue = effectifDeLaCompagnie(get(), id).find((h) => !avant.has(h.id));
   if (refus !== null || !recrue) return false;
   if (nom !== undefined) set((s: Jeu) => ecrireActeur(s, [recrue.id], (h) => ({ ...h, label: nom })));
@@ -235,12 +237,20 @@ export function engagerEnFiche(get: Get, set: Set, id: IdDeCompagnie, ref: Homme
 export const hommesEnNombre = (s: Pick<Jeu, 'compagnies'>, ids: readonly IdDeCompagnie[], cat: Catalogue): { homme: Combatant; nombre: number }[] =>
   ids.flatMap((id) => troupesDe(compagnieParId(s, id)?.effectif)).map(({ id: ref, nombre }) => ({ homme: spawnEnemy({ ref }, ref, undefined, sourceDeLaGraine, undefined, cat), nombre }));
 
-/** Engage en fiches, au siège du monde, les hommes en nombre de chaque compagnie de `camps`, si aucun des deux camps ne passe
- *  `HOMMES_AU_PLATEAU` ni n'est celui du groupe à la tête d'hommes en nombre, qui n'ont pas de place parmi ses héros ; un homme que le recrutement refuse y reste en nombre. */
+/** Le plateau tient-il chaque homme des camps `camps` : aucun ne passe `HOMMES_AU_PLATEAU` ni n'est celui du groupe à la tête
+ *  d'hommes en nombre, qui n'ont pas de place parmi ses héros. PUR. */
+const tiennentAuPlateau = (s: Jeu, camps: readonly (readonly Compagnie[])[]): boolean =>
+  camps.every((camp) => camp.reduce((n, c) => n + nombreDHommes(c.effectif) + membresDebout(s, c.id).length, 0) <= HOMMES_AU_PLATEAU)
+  && !camps.flat().some((c) => c.id === s.compagnieDuGroupe && nombreDHommes(c.effectif) > 0);
+
+/** Les camps `camps` se battent-ils en fiches : aucun n'a d'hommes en nombre, ou un joueur en est (`tenuParUnHumain`) et le plateau les
+ *  tient tous (`tiennentAuPlateau`). PUR. MyEdO/game#5210 */
+export const seBattentEnFiches = (s: Jeu, camps: readonly (readonly Compagnie[])[]): boolean =>
+  camps.flat().every((c) => nombreDHommes(c.effectif) === 0) || (camps.flat().some((c) => tenuParUnHumain(s, c.id)) && tiennentAuPlateau(s, camps));
+
+/** Engage en fiches, au siège du monde, les hommes en nombre de chaque compagnie de `camps`, si le plateau les tient (`tiennentAuPlateau`) ; un homme que le recrutement refuse y reste en nombre. */
 export function engagerAuPlateau(get: Get, set: Set, camps: readonly (readonly IdDeCompagnie[])[]): void {
-  if (camps.some((camp) => camp.reduce((n, id) => n + hommesDebout(get(), id), 0) > HOMMES_AU_PLATEAU)) return;
-  const groupe = get().compagnieDuGroupe;
-  if (camps.flat().includes(groupe) && nombreDHommes(compagnieParId(get(), groupe)?.effectif) > 0) return;
+  if (!tiennentAuPlateau(get(), camps.map((camp) => camp.flatMap((id) => compagnieParId(get(), id) ?? [])))) return;
   for (const id of camps.flat()) {
     for (const { nombre, ...homme } of troupesDe(compagnieParId(get(), id)?.effectif)) {
       for (let i = 0; i < nombre; i++) {

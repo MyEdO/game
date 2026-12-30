@@ -30,6 +30,7 @@ import { AUCUN_VOYAGE } from './meteoDuLieu.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque, offrePosee } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 /**
  * L'éclairage de la case (`eclairageDeLaCase`) : la primitive, sur le catalogue de fixture de l'ambiance, puis l'attaque
@@ -126,7 +127,7 @@ const CAT_5E = avecPorteurs({ regles: {}, coeur: '5e' });
 const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 100, qualities: [], uid: 'arc' } as Weapon;
 const EPEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], uid: 'epee', hand: 'main', hands: 1 } as Weapon;
 const mk = (id: string, x: number, over: Parameters<typeof combattantDeTest>[0] = {}): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x, y: 5 }, wounds: blessuresDeBase(12), characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40 }, ...over });
+  combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y: 5 }, wounds: blessuresDeBase(12), characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40 }, ...over });
 const scene = (ambientLight?: string): Scene =>
   ({ id: 's', name: 's', dimensions: { w: 60, h: 20 }, ambiance: 'exterieur', metresPerTile: 2, ambientLight,
      layers: [{ z: 0, tiles: new Array(60 * 20).fill('pelouse-du-banc') }], entities: [], dialogues: [], triggers: [], encounters: [] }) as unknown as Scene;
@@ -135,7 +136,7 @@ const etat = (cat: Catalogue, combattants: Combatant[], sc: Scene, gameTime = MI
 const montants = (l: LigneDeModificateur[]) => l.map((x) => ('value' in x ? x.value : 'dr' in x ? `DR ${x.dr}` : x.sens));
 
 describe('l’éclairage de la cible à l’attaque, par la production, aux deux cœurs', () => {
-  const tireur = mk('t', 5, { kind: 'heros', weapons: [ARC] });
+  const tireur = mk('t', 5, { camp: 'groupe', weapons: [ARC] });
   const cibleAuTir = mk('c', 25);
   const cibleAuContact = mk('m', 6);
   /** Les lignes de `cible-dissimulee` de l'attaque de `tireur` sur `cible`, de l'environnement au Test (`attackModifiers`). */
@@ -171,7 +172,7 @@ describe('l’éclairage de la cible à l’attaque, par la production, aux deux
 
   it('la lanterne en main éclaire la cible de son halo : plus aucune ligne dans les ténèbres (LDB 74 l.58)', () => {
     const lanterne = { uid: 'l', trappingId: 'lanterne-du-banc', equipped: true, passive: [{ op: 'light' as const, radiusM: 20 }] };
-    const porteur = mk('t', 5, { kind: 'heros', weapons: [ARC], items: [lanterne] as unknown as Combatant['items'] });
+    const porteur = mk('t', 5, { camp: 'groupe', weapons: [ARC], items: [lanterne] as unknown as Combatant['items'] });
     const { env } = attackEnv(etat(CAT_4E, [porteur, cibleAuContact], scene('tenebres')), porteur, cibleAuContact, EPEE);
     expect(env.filter((l) => l.ref?.id === 'cible-dissimulee')).toEqual([]);
   });
@@ -190,21 +191,21 @@ describe('l’éclairage de la cible à l’attaque, par la production, aux deux
   });
 
   it('l’attaquant à Vision nocturne voit clairement sa cible la nuit, pas dans les ténèbres (LDB 11 l.176 ; LDB 14 l.75, l.79 ; CRB 021 l.432 ; CRB 024 l.31 ; CRB 036 l.160)', () => {
-    const heros = mk('h', 12, { kind: 'heros' });
+    const heros = mk('h', 12, { camp: 'groupe' });
     const au = (cat: Catalogue, sc: Scene, tireurDe: Combatant, cible: Combatant, w: Weapon) =>
       montants(attackEnv(etat(cat, [tireurDe, cible], sc), tireurDe, cible, w, { tirImmobile: true }).env.filter((l) => l.ref?.id === 'cible-dissimulee'));
     const gobelin = mk('g', 5, { traits: [{ id: 'yeux-du-banc' }], weapons: [ARC] });
     const archer = mk('a', 5, { weapons: [ARC] });
     expect([au(CAT_4E, scene('nuit'), gobelin, heros, ARC), au(CAT_4E, scene('nuit'), archer, heros, ARC)]).toEqual([[], [-20]]);
     expect([au(CAT_5E, scene('nuit'), gobelin, heros, ARC), au(CAT_5E, scene('nuit'), archer, heros, ARC)]).toEqual([[], ['DR -1']]);
-    const auContact = mk('c', 6, { kind: 'heros' });
+    const auContact = mk('c', 6, { camp: 'groupe' });
     expect([au(CAT_4E, scene('tenebres'), gobelin, auContact, EPEE), au(CAT_5E, scene('tenebres'), gobelin, auContact, EPEE)]).toEqual([[-20], ['desavantage']]);
   });
 });
 
 describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', () => {
-  const assaillant = mk('a', 5, { kind: 'heros', weapons: [EPEE] });
-  const archer = mk('t', 5, { kind: 'heros', weapons: [ARC] });
+  const assaillant = mk('a', 5, { camp: 'groupe', weapons: [EPEE] });
+  const archer = mk('t', 5, { camp: 'groupe', weapons: [ARC] });
   /** Un pareur : son Corps à corps passe son Esquive, sa meilleure défense est la Parade. */
   const pareur = (over: Parameters<typeof combattantDeTest>[0] = {}) =>
     mk('d', 6, { weapons: [EPEE], characteristics: { 'capacite-de-combat': 50, agilite: 20 }, ...over });
@@ -263,7 +264,7 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
 
   it('la fenêtre de défense fige les lignes à son ouverture : la lumière revenue, le jet et la Résilience lisent encore le noir (LDB 14 l.79 ; LDB 17 l.68)', () => {
     const banc = ouvrirLeBanc({ catalogue: CAT_4E });
-    const heros = pareur({ kind: 'heros', resilience: 1 });
+    const heros = pareur({ camp: 'groupe', resilience: 1 });
     const orque = mk('o', 5, { weapons: [EPEE] });
     banc.setState({ party: [heros], mode: 'battle', scene: scene('tenebres'), gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
     seedBattleRng(4);
@@ -280,7 +281,7 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
 
   it('au 5e, la ligne du défenseur de la fenêtre porte la source de la Parade dans le noir, avant le jet (CRB 024 l.31, l.50-54)', () => {
     const banc = ouvrirLeBanc({ catalogue: CAT_5E });
-    const heros = pareur({ kind: 'heros' });
+    const heros = pareur({ camp: 'groupe' });
     const orque = mk('o', 5, { weapons: [EPEE] });
     banc.setState({ party: [heros], mode: 'battle', scene: scene('tenebres'), gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
     seedBattleRng(4);
@@ -293,7 +294,7 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
   it('la 2ᵉ frappe à deux armes fige les lignes de défense de son jet : après +1 DR, la Parade du défenseur reste Difficile dans le noir (LDB 10 l.769 ; LDB 14 l.79 ; LDB 12 l.40)', () => {
     const banc = ouvrirLeBanc({ catalogue: CAT_4E });
     const arme = (uid: string, hand: 'main' | 'secondaire'): Weapon => ({ ...EPEE, uid, label: uid, hand });
-    const heros = mk('h', 5, { kind: 'heros', weapons: [arme('m', 'main'), arme('o', 'secondaire')], fortune: 2, engagedWith: ['f'], characteristics: { 'capacite-de-combat': 50, agilite: 30 } });
+    const heros = mk('h', 5, { camp: 'groupe', weapons: [arme('m', 'main'), arme('o', 'secondaire')], fortune: 2, engagedWith: ['f'], characteristics: { 'capacite-de-combat': 50, agilite: 30 } });
     const pareurEngage = pareur({ id: 'f', engagedWith: ['h'], characteristics: { 'capacite-de-combat': 60, agilite: 10 } });
     seedBattleRng(1);
     banc.setState({ party: [heros], mode: 'battle', scene: scene('tenebres'), gameTime: MIDI,
@@ -309,12 +310,12 @@ describe('la défense dans le noir, de `defenseEnv` au jet, aux deux cœurs', ()
 
   it('l’attaque pilotée fige les lignes de défense de son jet, et la défense surfacée les reprend, la lumière revenue (LDB 14 l.79 ; LDB 13 l.123)', () => {
     const banc = ouvrirLeBanc({ catalogue: CAT_4E });
-    const heros = pareur({ kind: 'heros' });
+    const heros = pareur({ camp: 'groupe' });
     const orque = mk('o', 5, { weapons: [EPEE] });
     banc.setState({ party: [heros], mode: 'battle', scene: scene('tenebres'), gameTime: MIDI, net: { ...banc.getState().net, gmSeat: 0 },
       battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, log: [], acted: false, movementUsed: 0, movedPreAction: false, reachable: new Map() } as never });
     seedBattleRng(4);
-    openAttackCascade(banc.getState, banc.setState, { attackerId: orque.id, targetId: heros.id, location: null, result: null, weaponUid: EPEE.uid }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: orque.id, targetId: heros.id, location: null, result: null, weaponUid: EPEE.uid }, fixtureText('Attaque'), 'action/attaquer');
     lancerLAttaque(banc.getState());
     expect(montants(attaqueEnCours(banc.getState())!.defenseEnv!.parade), 'figées au jet').toEqual([-20]);
     banc.setState({ scene: scene('jour') });

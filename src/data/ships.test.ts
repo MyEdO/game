@@ -169,6 +169,7 @@ describe('Taille et Dégâts des véhicules (DPG 28 l.23)', () => {
       'gyrocoptere-de-bat': 'enorme', 'gyrocoptere-de-bat-arme': 'enorme', 'gyrobombardier-de-ravitaillement': 'enorme', 'ballon-de-guerre': 'enorme',
       'dirigeable-petit': 'monstrueuse', 'dirigeable-moyen': 'monstrueuse', 'dirigeable-grand': 'monstrueuse',
       'tank-a-vapeur-au-triple-canon': 'enorme', 'tank-a-vapeur-au-canon-a-vapeur': 'enorme',
+      'tank-deliverance': 'enorme', 'tank-implacable': 'enorme', 'tank-von-zeppel': 'enorme', 'tank-miragliano': 'enorme',
     });
     for (const v of vehicles.filter((w) => w.hull)) {
       const c = vehicleCombatant(v)!;

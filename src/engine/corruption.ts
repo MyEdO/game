@@ -44,7 +44,7 @@ import { possesses } from './skills';
 import { traitsPortes } from './talentsPossedes';
 import type { CeQueTeste } from './tests';
 import { groupesDe } from './groups';
-import { refLabel } from '../data/schemas/catalogue/libelles';
+import { libelleDeLaCible } from '../data/schemas/catalogue/libelles';
 import type { ParadeDeCorruption } from '../data/schemas/grammaire/mecanique/valeursDOp';
 
 export type ExposureLevel = 'mineure' | 'moderee' | 'majeure';
@@ -74,14 +74,12 @@ export function faveurDuPacte(c: Combatant, teste: CeQueTeste | undefined, cat: 
   for (const { id, faveurDuPacte: f } of collectionDuCatalogue('regles', cat)) {
     if (!f?.onlyGroups.some((g) => groupes.includes(g)) || !f.skills.some((x) => x === skill)) continue;
     const ref = { category: 'regles', id } as const;
-    return { regle: id, align: f.align, effet: f.effet, effects: f.effects, source: { label: refLabel(ref.category, { id }, undefined, cat), famille: 'jet', ref, sens: 'apport', apport: f.dr, cause: `regles/${id}` } };
+    return { regle: id, align: f.align, effet: f.effet, effects: f.effects, source: { label: libelleDeLaCible(ref, cat), famille: 'jet', ref, sens: 'apport', apport: f.dr, cause: `regles/${id}` } };
   }
   return undefined;
 }
 
-/** Atténue une Influence corruptrice de `steps` CRANS sur l'échelle (VDM 28-33 — Bouclier en acier doré :
- *  « réduit de 2 crans une Influence corruptrice (une Exposition Majeure en devient une Mineure par
- *  exemple) »). Sous le premier cran, l'Influence ne s'applique plus : `null`. `steps` ≤ 0 = inchangé. PUR. */
+/** L'Exposition `level` baissée de `steps` crans, `null` sous le premier (`maison` du Bouclier en acier doré). VDM 33 l.39 */
 export function easeExposure(level: ExposureLevel, steps: number): ExposureLevel | null {
   if (steps <= 0) return level;
   const i = EXPOSURE_LADDER.indexOf(level) - steps;

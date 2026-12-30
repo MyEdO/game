@@ -60,7 +60,7 @@ function rencontre(regles: Composition['regles'] = {}, heros = ['b1', 'b2', 'b3'
 }
 
 const combattant = (banc: Banc, id: string): Combatant => inBattleId(banc.getState().battle, id)!;
-const mutants = (banc: Banc): string[] => banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.id);
+const mutants = (banc: Banc): string[] => banc.getState().battle!.combatants.filter((c) => c.camp === 'ennemis').map((c) => c.id);
 const adversaireDebout = (banc: Banc, c: Combatant): Combatant =>
   banc.getState().battle!.combatants.find((x) => campOf(x) !== campOf(c) && !isOutOfAction(x))!;
 
@@ -111,9 +111,9 @@ describe('la déroute d’une bande adverse (MSRC 43 l.72-74 ; AU1 24 l.74)', ()
     abattre(banc, ids[0]!);
     jouerLaDeroute(banc, 100);
     expect(fuyards(banc)).toEqual(ids);
-    expect(retraits(banc).map((r) => r.fait), 'un retrait par fuyard').toEqual(ids.map((cible) => ({ genre: 'presence', cible, camp: 'hostile', raison: 'fuite', valeur: -1 })));
+    expect(retraits(banc).map((r) => r.fait), 'un retrait par fuyard').toEqual(ids.map((cible) => ({ genre: 'presence', cible, camp: 'ennemis', raison: 'fuite', valeur: -1 })));
     draineCascade(banc.getState);
-    expect(banc.getState().battle!.over).toBe('victoire');
+    expect(banc.getState().battle!.over?.groupe).toBe('victoire');
   });
 
   it('le Test dit d’avance ce que coûte son échec (MyEdO/game#7875)', () => {
@@ -140,9 +140,9 @@ describe('la déroute d’une bande adverse (MSRC 43 l.72-74 ; AU1 24 l.74)', ()
     abattre(banc, ids[1]!);
     expect(etapeDeDeroute(banc)).toBeUndefined();
     expect(fuyards(banc)).toEqual([ids[2]]);
-    expect(retraits(banc), 'le retrait du fuyard, au kind fuite').toEqual([{ kind: 'fuite', fait: { genre: 'presence', cible: ids[2], camp: 'hostile', raison: 'fuite', valeur: -1 } }]);
+    expect(retraits(banc), 'le retrait du fuyard, au kind fuite').toEqual([{ kind: 'fuite', fait: { genre: 'presence', cible: ids[2], camp: 'ennemis', raison: 'fuite', valeur: -1 } }]);
     draineCascade(banc.getState);
-    expect(banc.getState().battle!.over).toBe('victoire');
+    expect(banc.getState().battle!.over?.groupe).toBe('victoire');
   });
 
   it('le chef hors de combat est remplacé par le membre debout au meilleur Commandement', () => {
@@ -172,7 +172,7 @@ describe('la déroute d’une bande adverse (MSRC 43 l.72-74 ; AU1 24 l.74)', ()
     abattre(banc, ids[0]!);
     jouerLaDeroute(banc, 1);
     ensorceler(banc, ids[1]!);
-    expect(etapeDeDeroute(banc)).toMatchObject({ meta: { bande: 'hostile' } });
+    expect(etapeDeDeroute(banc)).toMatchObject({ meta: { bande: 'ennemis' } });
     jouerLaDeroute(banc, 100);
     expect(fuyards(banc)).toEqual(ids);
   });
@@ -345,6 +345,6 @@ describe('la bande du groupe', () => {
     jouerLaDeroute(banc, 100);
     expect(fuyards(banc)).toEqual(['b1', 'b2', 'b3', 'b4']);
     draineCascade(banc.getState);
-    expect(banc.getState().battle!.over).toBe('fuite');
+    expect(banc.getState().battle!.over?.groupe).toBe('fuite');
   });
 });

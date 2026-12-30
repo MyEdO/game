@@ -129,8 +129,8 @@ describe('zone jouable — navires et formation', () => {
     expect(poses.map((p) => p.x)).toEqual([2, 5, 6]);
   });
 
-  const coque = combattantDeTest({ id: 'coque', kind: 'pnj', pos: { x: 6, y: 3 }, conditions: [], weapons: [] });
-  const matelot = combattantDeTest({ id: 'm1', kind: 'pnj', pos: { x: 5, y: 3 }, conditions: [], weapons: [] });
+  const coque = combattantDeTest({ id: 'coque', camp: 'neutre', pos: { x: 6, y: 3 }, conditions: [], weapons: [] });
+  const matelot = combattantDeTest({ id: 'm1', camp: 'neutre', pos: { x: 5, y: 3 }, conditions: [], weapons: [] });
 
   it('une formation rigide qui sortirait de la zone est refusée entière, sans rien déplacer', () => {
     const c = { ...coque, pos: { ...coque.pos! } }, m = { ...matelot, pos: { ...matelot.pos! } };
@@ -163,8 +163,8 @@ describe('zone jouable — navires et formation', () => {
 
   it('une dispersion peut retomber hors zone, où elle ne touche personne', () => {
     const s = dehors();
-    const tireur = combattantDeTest({ id: 't', kind: 'heros', pos: { x: 2, y: 3 } });
-    const cible = combattantDeTest({ id: 'c', kind: 'ennemi', pos: { x: 3, y: 3 } });
+    const tireur = combattantDeTest({ id: 't', camp: 'groupe', pos: { x: 2, y: 3 } });
+    const cible = combattantDeTest({ id: 'c', camp: 'ennemis', pos: { x: 3, y: 3 } });
     const arrivees = Array.from({ length: 10 }, (_, i) => scatter(tireur.pos!, { x: 0, y: 3 }, i + 1, demiDistance(tireur.pos!, { x: 0, y: 3 }, 2), 2, s.dimensions));
     const dehorsZone = arrivees.find((p) => !dansLaZoneJouable(s, p.x, p.y));
     expect(dehorsZone).toBeDefined();

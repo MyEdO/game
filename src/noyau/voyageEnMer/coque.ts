@@ -1,5 +1,5 @@
 import { chargeDuNavireDeCampagne, nomDuNavire } from '../carriers';
-import { estLeNavireDeCampagne, lierLaCoqueDeCampagne } from '../monde/coqueDeCampagne';
+import { estLeNavireDeCampagne, garderLaCoque, lierLaCoqueDeCampagne, reserveDeLaCoque } from '../monde/coqueDeCampagne';
 import type { CombattantDeRencontreOuTrajet } from '../monde/coqueDeCampagne';
 import type { TravelPlan } from '../travelFlow';
 import { WORLD_STEP_OWNER } from '../pendings/cascade';
@@ -14,8 +14,7 @@ import { damageHull, healHull } from '../monde/shipDamage';
 import type { LotDeCoque } from '../monde/shipDamage';
 import { hasCondition, poserLEtat, retirerLEtat } from '../../engine/conditions';
 import { blessuresPosees, poserLesBlessures } from '../../engine/characteristics';
-import { etatDeLaJauge, facteurDeLaJauge, jaugesTenues, noterLeFacteur, oublierLesFacteurs } from '../../engine/jauges';
-import type { JaugesPortees } from '../../engine/jauges';
+import { etatDeLaJauge, facteurDeLaJauge, noterLeFacteur, oublierLesFacteurs } from '../../engine/jauges';
 import { facteursDuConstat, jaugeDuMoral } from '../../engine/crewMorale';
 import { mangerLaCale, noterLeRepas } from '../../engine/provisions';
 import { etatsDesCritiques, remettreLaPiece, synchroniserLesEtatsNavals } from '../../engine/shipCritical';
@@ -25,9 +24,7 @@ import type { CampaignVessel, EtatObserve, Jeu } from '../etat';
 import { fixerLUsureDuMateriel } from '../incendieDeCoque';
 import { t } from '../../i18n';
 import { touchActors } from '../combatOrParty';
-import { garanti } from '../../lib/garanti';
 import { faitsDesVivres, navireVise } from '../navireOps';
-import { entreeDeJalon } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Applique } from '../../engine/faits';
 import { navireIntact } from '../../engine/seaVoyage';
@@ -78,10 +75,6 @@ export function consumeCrewProvisions(get: Get, set: Set, days: number): EntreeD
 export function syncHullWoundsFromVessel(hull: Combatant, vessel: Pick<CampaignVessel, 'wounds'>, cat: Catalogue): void {
   if (vessel.wounds) poserLesBlessures(hull, blessuresPosees(hull, vessel.wounds.max, Math.min(vessel.wounds.current, vessel.wounds.max), cat));
 }
-
-/** La réserve (`VehicleData.reserve`) de la coque `hull`, à son état parmi les jauges `portees`. */
-const reserveDeLaCoque = (hull: Combatant, portees: JaugesPortees | undefined, cat: Catalogue): JaugesPortees =>
-  Object.fromEntries(jaugesTenues(hull, cat).filter((j) => j.porteur === 'vehicule').map((j) => [j.id, etatDeLaJauge(portees, j)]));
 
 /** MDG 69 l.15, MDG 70 l.41, l.58-66 ; MSRC 30 l.13 ; DPG 30 l.117 ; SYL 09 l.137 */
 export function synchroniserAvariesDuNavire(hull: Combatant, vessel: Pick<CampaignVessel, 'wounds' | 'criticals' | 'conditions' | 'jauges' | 'etatsJusquAuNettoyage'>, cat: Catalogue): void {
@@ -135,11 +128,15 @@ const ouvragesDesCritiques = (ouvrages: Combatant['reparationsEnCours'], critica
   return gardes.length ? Object.fromEntries(gardes) : undefined;
 };
 
-/** Ôte de `coque` les pions d'État que les Critiques `avant` posaient et que ceux d'`apres` ne posent plus. MDG 70 l.19-25, l.87-91 */
+/** Ôte de `coque` les pions d'État que les Critiques `avant` posaient et que ceux d'`apres` ne posent plus ; un État qui ne se cumule
+ *  pas reste tant qu'un d'eux le pose, ou qu'un autre État de `coque` l'emporte (`retireAvec`). MDG 70 l.19-25, l.87-91 ; EDOC 044 l.93, EDOC 047 l.34 */
 function leverLesEtatsRepares(coque: Combatant, avant: readonly string[] | undefined, apres: readonly string[], cat: Catalogue): Applique {
   const restants = etatsDesCritiques(apres, cat);
   return [...etatsDesCritiques(avant, cat)].flatMap(([id, pions]) => {
-    const n = pions - (restants.get(id) ?? 0);
+    const { nonCumulable, retireAvec } = entreeDe('etats', id, cat) ?? {};
+    if (retireAvec?.some((e) => hasCondition(coque, e, cat))) return [];
+    const restent = restants.get(id) ?? 0;
+    const n = nonCumulable && restent ? 0 : pions - restent;
     return n > 0 && hasCondition(coque, id, cat) ? retirerLEtat(coque, id, n, cat) : [];
   });
 }
@@ -174,7 +171,7 @@ export function voyageShip(get: Get<EtatObserve & Partial<CatalogueDeLaPartie>>,
   if (!v?.ship) return null;
   const hull = vehicleCombatant(v, vessel.uid, voie);
   if (!hull) return null;
-  hull.kind = 'heros';
+  hull.camp = 'groupe';
   lierLaCoqueDeCampagne(hull, vessel);
   hull.label = nomDuNavire(vessel, cat); // #230 — le rendu reste keyé par creatureId
   rechargerLesAvariesDuNavire(hull, vessel, cat);
@@ -205,10 +202,13 @@ function avecBlessuresDeCoque(vessel: CampaignVessel, current: number, max: numb
 /** Montre au jeu la coque de trajet mutée en place, puis PERSISTE les Blessures, les États persistants et la réserve de `coque`,
  *  celle du trajet par défaut, sur le navire de campagne (#30) — l'UNIQUE écriture `vessel.wounds` (#296), `vessel.conditions` et,
  *  pour une jauge de véhicule, `vessel.jauges`. La coque du trajet reçoit la réserve et les cadences d'une autre `coque`.
+ *  La coque mise à l'eau (`TravelPlan.aLEau`) s'écrit à sa possession.
  *  Rien à persister si `coque` n'est pas le navire de campagne (bateau de route fluviale sans navire de campagne). */
 export function persistHullWounds(get: Get, set: Set, coque: CombattantDeRencontreOuTrajet | undefined = get().travelPlan?.vehicle): void {
   const { travelPlan, vessel, catalogue } = get();
   const montre = { travelPlan: travelPlan && { ...travelPlan } };
+  if (coque && coque === travelPlan?.aLEau)
+    return set({ ...montre, possessions: get().possessions.map((p) => (p.uid === coque.id && p.nature === 'vehicule' ? garderLaCoque(p, coque, catalogue) : p)) });
   if (!vessel || !coque || !estLeNavireDeCampagne(coque, vessel)) return set(montre);
   const etats = { conditions: vessel.conditions ?? [] };
   synchroniserLesEtatsNavals(etats, coque, catalogue);
@@ -228,14 +228,6 @@ const NAUFRAGE = 'naufrage';
 
 /** La coque du trajet a coulé. MDG 70 l.23 ; MSRC 28 l.24, MSRC 29 l.59 */
 export const aCoule = (s: Pick<Jeu, 'travelPlan'> & Partial<CatalogueDeLaPartie>): boolean => !!s.travelPlan?.vehicle && hasCondition(s.travelPlan.vehicle, NAUFRAGE, catalogueDu(s));
-
-/** Le naufrage clôt le trajet, en mer comme au fleuve : voyage perdu. MDG 70 l.23 ; MSRC 28 l.24, MSRC 29 l.59 */
-export function cloreLeNaufrage(get: Get, set: Set): void {
-  retirerLEtat(garanti(get().travelPlan?.vehicle, NAUFRAGE, 'coque naufragée'), NAUFRAGE, 'tous', get().catalogue);
-  persistHullWounds(get, set);
-  set({ travelPlan: null });
-  get().ecrireAuJournal([entreeDeJalon({ flux: 'voyage', moment: 'naufrage' })]);
-}
 
 /** Écrit au navire de campagne, et à sa coque de trajet, les effets à l'horloge que porte la coque `coque`. HEPG 46 l.137 */
 export function ecrireLesEffetsDuNavire(get: Get, set: Set, coque: Combatant): void {

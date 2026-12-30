@@ -25,7 +25,7 @@ const hero = (over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     id: 'h',
     name: 'H',
-    kind: 'heros',
+    camp: 'groupe',
     species: 'humains-reiklander',
     career: 'agitateur',
     careerLevel: 1,

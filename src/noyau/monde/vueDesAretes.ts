@@ -7,6 +7,7 @@ import { chebyshev, pasDuTrajet } from '../../engine/grid';
 import {
   areteEntre,
   casesDeFace,
+  croiseeOuverte,
   estUneEchelle,
   plafondDe,
   porteAuteur,
@@ -20,13 +21,13 @@ import {
 
 /** Une arête coupe-t-elle la LIGNE DE VUE ? Frère de `wallIsOpen`, et SEUL prédicat d'opacité d'arête :
  *  une arête OUVERTE (porte ouverte, structure abattue) laisse voir, et parmi celles qui TIENNENT, seules
- *  les Structures déclarées `occulte: false` (herse à barreaux, clôture d'enclos), la croisée sans
- *  `shuttered` (arbitrage #1712, 2026-09-08) et l'arête qui ne porte qu'une échelle (`estUneEchelle`), sans porte, croisée ni Structure, à ciel ouvert sur ses cases (`casesDeFace`, `plafondDe`)
+ *  les Structures déclarées `occulte: false` (herse à barreaux, clôture d'enclos), la croisée ouverte
+ *  (`croiseeOuverte`, arbitrage #1712, 2026-09-08) et l'arête qui ne porte qu'une échelle (`estUneEchelle`), sans porte, croisée ni Structure, à ciel ouvert sur ses cases (`casesDeFace`, `plafondDe`)
  *  — sous un plancher, l'échelle de trappe reste un mur (#4106), et la paroi (`climb.kind` `surface`) en est un —, dont la falaise se voit par le relief (`lineOfSight.ts`, `footprint.ts` ; #6523), laissent voir.
  *  L’opacité n’est PAS la franchissabilité : une arête non occultante reste infranchissable
  *  (`wallBetween` ne lit jamais ce prédicat — on voit à travers une herse, on ne la traverse pas). */
 export function areteOcculte(scene: Pick<Scene, 'flags'> & SceneDuVolume, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !wallIsOpen(scene, seg) && !croiseeOuverte(seg) && !(estUneEchelle(seg) && !porteAuteur(seg) && !seg.window && !seg.structure && casesDeFace(seg, 'les-deux').every((c) => plafondDe(scene, { ...c, z: seg.z ?? 0 }, cat) === Infinity)) && entreeDe('structures', seg.structure, cat)?.occulte !== false;
+  return !wallIsOpen(scene, seg) && !croiseeOuverte(scene, seg) && !(estUneEchelle(seg) && !porteAuteur(seg) && !seg.window && !seg.structure && casesDeFace(seg, 'les-deux').every((c) => plafondDe(scene, { ...c, z: seg.z ?? 0 }, cat) === Infinity)) && entreeDe('structures', seg.structure, cat)?.occulte !== false;
 }
 
 /** Une arête sépare-t-elle deux combattants pour le CORPS À CORPS ? Celle qui coupe la vue (`areteOcculte`), ou celle
@@ -35,9 +36,6 @@ export function areteOcculte(scene: Pick<Scene, 'flags'> & SceneDuVolume, seg: W
 export function areteSepareLeCoup(scene: Pick<Scene, 'flags'> & SceneDuVolume, seg: WallSeg, cat: Catalogue = catalogueDuProcessus()): boolean {
   return areteOcculte(scene, seg, cat) || (!wallIsOpen(scene, seg) && entreeDe('structures', seg.structure, cat)?.arreteLeCoup === true);
 }
-
-/** Croisée sans `shuttered` (arbitrage #1712, 2026-09-08) ; aux volets clos, l'arête est son mur. */
-export const croiseeOuverte = (seg: WallSeg): boolean => !!seg.window && !seg.shuttered;
 
 /** Une arête coupe-t-elle la LIGNE DE VUE entre deux cases adjacentes du même étage ? Pendant exact de
  *  `wallBetween` pour la VUE — même arête, même géométrie, prédicat `areteOcculte`. Les deux verdicts

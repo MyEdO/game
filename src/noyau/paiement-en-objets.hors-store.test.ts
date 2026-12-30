@@ -77,7 +77,7 @@ describe('payer en objets : un coût en trapping prélevé sur les inventaires d
     });
     const a = catalogueDuPaiement('Insigne', 'Poings');
     const b = catalogueDuPaiement('Fanion', 'Paumes');
-    const heros = combattantDeTest({ kind: 'heros', items: [itemFromTrappingById(TROPHEE, idsDeTest, undefined, undefined, CAT)!] });
+    const heros = combattantDeTest({ camp: 'groupe', items: [itemFromTrappingById(TROPHEE, idsDeTest, undefined, undefined, CAT)!] });
     const cible = banc;
     const ambiant = ouvrirLeBanc({ catalogue: CAT });
     expect(catalogueDuProcessus()).toBe(ambiant.getState().catalogue);

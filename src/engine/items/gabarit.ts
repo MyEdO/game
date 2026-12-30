@@ -19,21 +19,17 @@ import { weaponIdentity, buildWeapon, copierIntrinseques, armeDeLaDonnee } from 
 import type { WeaponSpec } from './arme';
 import type { ContexteDeNaissanceDObjet } from './naissance';
 import { deciderALaNaissance } from './naissance';
+import { garanti } from '../../lib/garanti';
 
 /** Le Domaine de Magie auquel l'objet de sorcier `it` est lié (`ItemInstance.spec`), `undefined` sans lien. VDM 72 l.19, VDM 73 l.11 ; CRB 099 l.9 */
 export const domaineDeLObjet = (it: Pick<ItemInstance, 'trappingId' | 'spec'>, cat: Catalogue): string | undefined =>
   (estLieAUnDomaine(it, cat) ? it.spec : undefined);
 
 /** L'objet tenu d'un fait d'objet (`FaitDObjet`) : l'arme par son identité (`weaponIdentity`), l'objet d'inventaire par
- *  son trapping, sinon son uid ; chacun par son libellé à la naissance du fait. */
+ *  son trapping, sinon son uid, un artefact au nom tu (`nomTu`) par son uid ; chacun par son libellé à la naissance du fait. */
 export function objetTenu(x: Weapon | ItemInstance): ObjetTenu {
+  if (x.nomTu !== undefined) return { id: garanti(x.uid, x.trappingId, 'uid d’un artefact au nom tu'), nom: dataLabel(x.label) };
   return 'type' in x ? { id: weaponIdentity(x), nom: dataLabel(x.label) } : { id: x.trappingId ?? x.uid, nom: dataLabel(x.label) };
-}
-
-/** L'objet `o` révélé : identifié, ses Particularités soupçonnées tombent. #4880 */
-export function revelerLObjet(o: { identified?: false; suspectedQualities?: string[] }): void {
-  delete o.identified;
-  delete o.suspectedQualities;
 }
 
 /** Variante ItemInstance (objet d'inventaire) : RÉUTILISE `buildWeapon` pour le cœur (Dégâts, uid,
@@ -103,11 +99,12 @@ export const prixDeFicheDeLObjet = (i: Pick<ItemInstance, 'spec'>, t: Pick<Trapp
 
 /** Projection commune d’une fiche d’objet ou d’engin vers le gabarit du moteur. */
 export function gabaritDuCatalogue(fiche: TrappingData): GabaritDObjet {
-  const t = structuredClone(fiche); // #2097
+  const { categorie, localisation, id, label, damage, qualities, pa, enc, desc, subType, weaponGroup, munitions, derivedWeapon, hands, packSize } = fiche;
+  const t = structuredClone({ categorie, localisation, id, label, damage, qualities, pa, enc, desc, subType, weaponGroup, munitions, derivedWeapon, hands, packSize }); // #2097
   const kind = kindOf(t.categorie);
   const locs = t.localisation != null ? localisationsDeLoc(t.localisation) : undefined;
   return {
-    ...copierIntrinseques({ ...t, range: t.range ?? null }),
+    ...copierIntrinseques({ ...fiche, range: fiche.range ?? null }),
     trappingId: t.id,
     label: t.label,
     kind,

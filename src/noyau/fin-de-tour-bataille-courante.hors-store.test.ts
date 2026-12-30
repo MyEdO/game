@@ -16,14 +16,14 @@ function franchir(fin: 'round' | 'tour sauté') {
   const { getState, setState } = ouvrirLeBanc();
   const scene = emptyScene('traversee-de-test');
   scene.metresPerTile = 2;
-  const h = combattantDeTest({ id: 'h', kind: 'heros', pos: { x: 2, y: 2 } });
-  const suivant = combattantDeTest({ id: 'suivant', kind: 'heros', pos: { x: 3, y: 2 } });
+  const h = combattantDeTest({ id: 'h', camp: 'groupe', pos: { x: 2, y: 2 } });
+  const suivant = combattantDeTest({ id: 'suivant', camp: 'groupe', pos: { x: 3, y: 2 } });
   const absent = combattantDeTest({
-    id: 'absent', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, pos: { x: 8, y: 8 },
+    id: 'absent', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, pos: { x: 8, y: 8 },
     ...(fin === 'round' ? { summon: { byId: 'e', expiresAtRound: 2 } } : { dead: true }),
   });
   const e = combattantDeTest({
-    id: 'e', label: 'Poussé', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, pos: { x: 5, y: 5 },
+    id: 'e', label: 'Poussé', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, pos: { x: 5, y: 5 },
     activeEffects: [{
       label: EFFET, bonus: 0,
       duration: fin === 'round' ? { scale: 'rounds', left: 1 } : { scale: 'tours', par: absent.id, left: 1 },
@@ -55,7 +55,7 @@ function franchir(fin: 'round' | 'tour sauté') {
   const etats = lignes.filter((l) => l.kind === 'etat').map((l) => l.entree);
   expect(etats).toEqual([
     FIN(cible, EFFET),
-    { sorte: 'fait', fait: { genre: 'effet', cible: e.id, camp: 'hostile', op: { op: 'push', metres: 4 }, valeur: 1 }, nom: nomDe(cible), source: { libelle: EFFET } },
+    { sorte: 'fait', fait: { genre: 'effet', cible: e.id, camp: 'ennemis', op: { op: 'push', metres: 4 }, valeur: 1 }, nom: nomDe(cible), source: { libelle: EFFET } },
   ]);
   expect(getState().pendingLogQueue).toEqual([]);
   return bataille;

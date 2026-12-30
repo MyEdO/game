@@ -78,7 +78,7 @@ describe('une rangée de bande garde ses faits appliqués', () => {
     seedBattleRng(42);
     get().fixerLeGroupe([createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Artur', seed: 11, id: 'h-artur' })]);
     banc.setState({ travelPlan: { routeId: 'r', km: 24, etapes: 1, postes: { 'h-artur': { activityId: 'plein-air' } } } } as never);
-    startCascade(get, banc.setState, { title: 'Étape', purpose: 'travelDay', steps: buildStageSteps(get, banc.setState, 'groupe', 'beau', 'ete', 0).filter((s) => s.kind === 'etapePosteEnBande') });
+    startCascade(get, banc.setState, { title: fixtureText('Étape'), purpose: 'travelDay', steps: buildStageSteps(get, banc.setState, 'groupe', 'beau', 'ete', 0).filter((s) => s.kind === 'etapePosteEnBande') });
     imposerLesD100(100);
     get().jetLancer('cascade');
     const [rangee] = get().pendingCascade!.participants.find((s) => s.kind === 'etapePosteEnBande')!.participants!;

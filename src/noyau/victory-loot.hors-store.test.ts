@@ -11,14 +11,14 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const hero = (id = 'h'): Combatant =>
   (blessuresSurLeProfil({
-    id, name: id.toUpperCase(), kind: 'heros',
+    id, name: id.toUpperCase(), camp: 'groupe',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 35, endurance: 35, initiative: 30, agilite: 35, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], weapons: [], armour: {}, skills: [], talents: [], movement: 4, items: [],
   })) as unknown as Combatant;
 
 describe('sortie de la victoire — fermeture de l’écran de victoire', () => {
   it('ferme l’écran et revient à l’exploration', () => {
-    banc.setState({ party: [hero()], battle: { ...batailleDeTest([]), over: 'victoire' }, pendingVictory: { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, defeated: [], destinataires: {} } });
+    banc.setState({ party: [hero()], battle: { ...batailleDeTest([]), over: { groupe: 'victoire' } }, pendingVictory: { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, defeated: [], destinataires: {} } });
     banc.getState().fenetreFermer('victoire');
     const st = banc.getState();
     expect(st.pendingVictory).toBeNull();
@@ -33,14 +33,14 @@ describe('sortie de la victoire — fermeture de l’écran de victoire', () => 
  */
 describe('le butin de victoire (`victoire.ligne`) — destinataire reprenable, livré à la fermeture', () => {
   const lignes = (): LootGear[] => [
-    { uid: 'L1', label: 'Dague', magic: true, effect: { type: 'giveTrapping', custom: 'Dague', qualities: ['qualite-de-test'], identified: false } },
-    { uid: 'L2', label: 'Arc', magic: false, effect: { type: 'giveTrapping', custom: 'Arc' } },
+    { uid: 'L1', label: 'Dague', effect: { type: 'giveTrapping', custom: 'Dague', qualities: ['qualite-de-test'], identified: false } },
+    { uid: 'L2', label: 'Arc', effect: { type: 'giveTrapping', custom: 'Arc' } },
   ];
   const objets = () => banc.getState().party.map((h) => [h.id, (h.items ?? []).map((x) => [x.label, x.identified, (x.qualities ?? []).map((q) => q.id)])]);
   beforeEach(() => {
     banc.setState({
       party: [hero('h'), hero('k')],
-      battle: { ...batailleDeTest([]), over: 'victoire' },
+      battle: { ...batailleDeTest([]), over: { groupe: 'victoire' } },
       pendingVictory: { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, gear: lignes(), defeated: [], destinataires: {} },
     });
   });

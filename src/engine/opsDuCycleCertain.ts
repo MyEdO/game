@@ -40,3 +40,7 @@ export function estOpDuCycleCertain(op: GameOp): op is OpDuCycleCertain {
     default: return false;
   }
 }
+
+/** `op` tire-t-elle au dé, sur des rangées en ligne, une conséquence certaine de cycle ? LRCC 65 l.76-80 */
+export const estTirageDuCycle = (op: GameOp): boolean =>
+  op.op === 'rollTable' && !!op.entries?.every((rangee) => rangee.ops.every(estOpDuCycleCertain));

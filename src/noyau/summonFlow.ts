@@ -6,7 +6,7 @@
  * La créature est tirée du bestiaire (`spawnEnemy`), placée sur une case libre de la zone visée ou près du lanceur,
  * insérée dans l'initiative (juste après le lanceur) et marquée `Combatant.summon`. Elle combat
  * dans le camp du lanceur (`camp`, par défaut) — donc CONTRÔLÉE comme un membre du groupe
- * si le lanceur est un héros (`kind: 'heros'`), ou pilotée par l'IA s'il est un ennemi — ou bien
+ * si le lanceur est un héros (`camp: 'groupe'`), ou pilotée par l'IA s'il est un ennemi — ou bien
  * HOSTILE (`camp: 'adverse'` — démons « pas sous votre contrôle »). Elle se dissipe au
  * franchissement de Round une fois sa durée écoulée, ou si le lanceur tombe (`despawnIfCasterDown`,
  * minions morts-vivants liés au sorcier).
@@ -30,7 +30,8 @@ import { buildEncounter, idDeLEnnemi } from './monde/encounterAuthoring';
 import { corpsDuPorteur, ficheDuPnjDeScene, registreAvecLesFiches } from './monde/sceneNpc';
 import { sceneZonesToBattle } from './monde/zones';
 import { idDeLEtapeEnValidation } from './cascade';
-import { cloturer, gesteOuvert, sequenceEnAttente } from './effets/suites';
+import { gesteOuvert } from './effets/gesteHorsCascade';
+import { cloturer, sequenceEnAttente } from './effets/suites';
 import { MAIN_RENDUE } from './effets/marche';
 import { GRAPPLE_SOURCE } from './combat/deplacement';
 import { sortirDeLOrdre } from './combat/tour';
@@ -70,7 +71,8 @@ import {
 import { echelleDe, echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
 import { mirrorPools } from '../engine/advantagePool';
 import { distinguerLesHomonymes, nomDe } from '../engine/nom';
-import { campOf } from '../engine/relations';
+import { adverseAuGroupe, bandeDe, campOf, type Camp } from '../engine/relations';
+import { blocDuCamp, campsPresents, projeterLesBlocs } from './blocs';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal } from '../engine/journal';
@@ -88,8 +90,8 @@ import { sourdsALAppel } from './personnel';
  *  le discriminant `op` est superflu pour cette fonction dédiée → l'op complète s'assigne quand même. */
 export type Summon = Omit<Extract<GameOp, { op: 'summon' }>, 'op'>;
 /** Ce qu'`applySummon` invoque : l'op `summon` (réf. du bestiaire), ou la fiche d'un défunt qui se
- *  reconstitue (`ScheduledRespawn`, #1882), le premier à la place et sous l'id de ce défunt s'il est encore en bataille. */
-export type Invocation = Summon | (Omit<Summon, 'creature'> & { porteur: PorteurDeFiche; blessures?: number });
+ *  reconstitue (`ScheduledRespawn`, #1882), ou celle qui naît de lui (`naissance`), le premier à la place et sous l'id de ce défunt s'il est encore en bataille. */
+export type Invocation = Summon | (Omit<Summon, 'creature'> & { porteur: PorteurDeFiche; blessures?: number; naissance?: true });
 
 /** Cases d'ancrage LIBRES autour de `center`, en anneaux croissants (≤8), sur l'ÉTAGE de `center` (z-aware, #802) : chaque
  *  case de l'empreinte de `pose` (`footprintN`, LDB 15 l.12) y tient debout (`tientDebout` : marchable, joignable à pied
@@ -136,24 +138,31 @@ function pointADistance(scene: Scene, battle: Pick<BattleState, 'combatants' | '
   return retenu;
 }
 
-function insertAfter(order: string[], afterId: string | undefined, id: string): void {
-  const i = afterId === undefined ? -1 : order.indexOf(afterId);
+function insertAfter(order: string[], afterId: string, id: string): void {
+  const i = order.indexOf(afterId);
   if (i >= 0) order.splice(i + 1, 0, id);
   else order.push(id); // sans place nommée dans l'ordre → le combattant agit en fin de Round
 }
 
-/** Inscrit `c` en bataille : parmi les combattants, dans l'ordre du Round courant ET dans l'ordre canonique d'où repart
- *  chaque Round (`baseOrder`, `advanceTurn`), juste après `apresId` (en fin d'ordre sans lui), puis dans la réserve
- *  d'Avantage de son camp (AA 84 l.11-13). Mute la bataille. L'invocation et l'outillage de recette l'appellent. */
-export function inscrireEnBataille(battle: BattleState, c: Combatant, apresId?: string): void {
+/** Les `corps` prennent part à la bataille, sous un nom distinct (`distinguerLesHomonymes`), au bloc de leur camp (`projeterLesBlocs`) et dans la réserve d'Avantage de leur camp ;
+ *  leur Initiative les range dans l'ordre (`rangerLesRenforts`). Mute la bataille. AA 84 l.11-13 */
+export function prendrePart(battle: BattleState, corps: Combatant[]): void {
+  distinguerLesHomonymes(battle.combatants, corps);
+  projeterLesBlocs(battle, corps);
+  battle.combatants.push(...corps);
+  if (battle.advantagePools) mirrorPools(battle.advantagePools, corps);
+}
+
+/** Inscrit l'invoqué `c` en bataille (`prendrePart`), dans l'ordre du Round courant ET dans l'ordre canonique d'où repart
+ *  chaque Round (`baseOrder`, `advanceTurn`), juste après `apresId` (en fin d'ordre s'il n'y est pas). Mute la bataille.
+ *  L'invocation et l'outillage de recette l'appellent. */
+export function inscrireEnBataille(battle: BattleState, c: Combatant, apresId: string): void {
   // `baseOrder` peut être LE MÊME tableau que `order` en début de combat : dédoublé, sinon les deux insertions
   // frapperaient le même tableau et l'id y serait DEUX fois (doublon dans l'initiative → clés React en double).
   if (!battle.baseOrder || battle.baseOrder === battle.order) battle.baseOrder = [...battle.order];
-  distinguerLesHomonymes(battle.combatants, [c]);
-  battle.combatants.push(c);
+  prendrePart(battle, [c]);
   insertAfter(battle.baseOrder, apresId, c.id);
   insertAfter(battle.order, apresId, c.id);
-  if (battle.advantagePools) mirrorPools(battle.advantagePools, [c]);
 }
 
 export interface SummonOpts extends PorteeDInvocation {
@@ -163,12 +172,14 @@ export interface SummonOpts extends PorteeDInvocation {
   cibleId?: string;
 }
 
-/** Le `kind` de ce que `caster` invoque au camp `camp`, le sien sans lui. */
-export function kindDeLInvoque(caster: Pick<Combatant, 'kind' | 'activeEffects'>, camp: Invocation['camp']): Combatant['kind'] {
-  const sien = campOf(caster);
-  const adverse = camp === 'adverse';
-  if (camp === 'neutre' || (sien === 'neutre' && !adverse)) return 'pnj';
-  return (sien === 'groupe') === adverse ? 'ennemi' : 'heros';
+/** Le camp de ce que `caster` invoque au camp `camp` dans `battle`, le sien (`bandeDe`) sans lui ; `adverse`, le premier camp présent d'un
+ *  autre bloc, les ennemis à défaut. MyEdO/game#5210 */
+export function campDeLInvoque(battle: Pick<BattleState, 'camps' | 'combatants'> | null, caster: Pick<Combatant, 'camp' | 'bloc' | 'activeEffects'>, camp: Invocation['camp']): Camp {
+  if (camp === 'neutre') return 'neutre';
+  if (camp !== 'adverse') return bandeDe(caster);
+  const enCours = battle ?? { combatants: [] };
+  const sien = blocDuCamp(enCours, bandeDe(caster));
+  return campsPresents(enCours).find((c) => blocDuCamp(enCours, c) !== sien) ?? 'ennemis';
 }
 
 /** La Compétence qu'un invoqué tient de son lanceur (`summon.perceptionDe`). */
@@ -254,7 +265,7 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
   const borne = summon.laisse;
   const [feu] = borne?.autour === 'feu' ? feuxAuContact(scene, lieu.centre, cat) : [];
   if (borne?.autour === 'feu' && !feu) return personne(entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase', ...echelleDuFait(scene) }));
-  const kind = kindDeLInvoque(caster, summon.camp);
+  const camp = campDeLInvoque(get().battle, caster, summon.camp);
   const caracteristiquesFixees = Object.fromEntries(Object.entries(summon.characteristics ?? {}).map(([k, f]) => [k, valeurSansTirage(f, caster, cat)]));
   const ajoutes = traitsAjoutes(get, caster, summon, opts);
   const invoquer = (i: number): Combatant => {
@@ -262,7 +273,7 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
     const id = revient?.id ?? nes.ids[i];
     const { c, traits } = naitreAuxTraits(porteur, ajoutes, id, nes.des, { caracteristiquesFixees }, cat);
     if (revient) c.label = revient.label;
-    c.kind = kind;
+    c.camp = camp;
     if (summon.conduite === 'soi') c.aiControlled = true;
     if (summon.size) c.size = summon.size;
     if (summon.movement) c.movement = effectiveMovement(caster, cat);
@@ -301,7 +312,7 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
   });
   if (!venus.length) return personne(entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase', ...echelleDuFait(scene) }));
   const atteints = venus.map((c) => ({ c, etats: (summon.etats ?? []).flatMap((etat) => poserLEtat(c, etat, 1, cat, { auteur: caster.id, source })) }));
-  return { venus, dire: () => atteints.flatMap(({ c, etats }) => [entreeEnPresence(c, 'porteur' in summon ? 'reconstitution' : 'invocation', source), ...etats]) };
+  return { venus, dire: () => atteints.flatMap(({ c, etats }) => [entreeEnPresence(c, 'porteur' in summon && !summon.naissance ? 'reconstitution' : 'invocation', source), ...etats]) };
 }
 
 /**
@@ -321,7 +332,7 @@ export function applySummon(get: Get, set: SetFn, caster: Combatant, summon: Inv
 /** L'appel qu'un héros garde sur lui tant que la créature hostile de `summon` n'a pas de place ; `null` de toute autre invocation,
  *  dont celle qui surgit à une case de la rencontre (`centre`). LDB 40 l.73, l.84 ; ZI 47 l.159 */
 const appelDe = (get: Get, caster: Combatant, summon: Invocation, { centre, cibleId: _cible, ...opts }: SummonOpts): Appel | null =>
-  ('porteur' in summon || summon.camp !== 'adverse' || caster.kind !== 'heros' || (centre && estEnRencontre(get().battle, caster.id)) ? null : { op: summon, opts });
+  ('porteur' in summon || summon.camp !== 'adverse' || caster.camp !== 'groupe' || (centre && estEnRencontre(get().battle, caster.id)) ? null : { op: summon, opts });
 
 /** Pose les créatures de `summon` là où se tient `caster` : dans la rencontre en cours, sinon dans la scène ; rend ce qui s'en dit. */
 const poserLInvocation = (get: Get, set: SetFn, caster: Combatant, summon: Invocation, opts: SummonOpts, nes?: Nes): EntreeDuJournal[] =>
@@ -389,7 +400,7 @@ const avecLAppel = (h: Combatant, appel: Appel): Appel[] => [...(h.appelsEnAtten
 /** L'entrée de l'appel `appel` que `casterId` garde sur lui jusqu'à la prochaine scène. */
 const entreeDeLAttente = (casterId: string, { op, opts }: Appel, cat: Catalogue): EntreeDuJournal => ({
   sorte: 'differe', echeance: 'prochaineScene', nom: nomDeLInvoque(op, cat), source: sourceDeLInvocation(opts),
-  fait: { genre: 'presence', cible: casterId, camp: 'hostile', raison: 'invocation', valeur: 1 },
+  fait: { genre: 'presence', cible: casterId, camp: 'ennemis', raison: 'invocation', valeur: 1 },
 });
 
 /** La clôture `ouvrirLInvocation` : l'appel que `casterId` vient de subir se joue, ou reste sur lui (`jouerLAppel`). */
@@ -424,16 +435,17 @@ const sansRienEnCours = (s: Jeu): boolean => detientLAutoriteDuJeu(s) && !s.batt
 export const attendLeGroupe = ({ battle, scene }: Pick<Jeu, 'battle' | 'scene'>, { sceneId }: ScheduledRespawn): boolean => !battle || !!battle.over || scene?.id !== sceneId;
 
 /** Joue les reconstitutions échues de la scène où le groupe se tient, à la place du défunt : l'hostile ouvre son combat, tout autre
- *  se pose dans la scène ; celle que son `cancelFlag` désamorce s'éteint. Middenheim 38 p.115 */
+ *  se pose dans la scène ; celle que son `cancelFlag` désamorce s'éteint. Middenheim 38 p.115 ; LRCC 65 l.84 */
 function jouerLesRetours(get: Get, set: SetFn): void {
   const s = get();
-  const du = s.scheduledEffects.find(({ respawn, executeAt }) => respawn && executeAt <= s.gameTime && sceneDuLieu(s)?.id === respawn.sceneId);
+  const scene = sceneDuLieu(s);
+  const du = scene && s.scheduledEffects.find(({ respawn, executeAt }) => respawn && executeAt <= s.gameTime && (respawn.sceneId ?? scene.id) === scene.id);
   if (!du?.respawn || !sansRienEnCours(s)) return;
   set({ scheduledEffects: s.scheduledEffects.filter((e) => e !== du) });
   if (!du.cancelFlag || !s.flags[du.cancelFlag]) {
     const { caster, summon } = du.respawn;
     const defunt = caster as Combatant;
-    const jouer = kindDeLInvoque(defunt, summon.camp) === 'ennemi' ? ouvrirLeCombatDesInvoques : poserPresDuGroupe;
+    const jouer = adverseAuGroupe(campDeLInvoque(null, defunt, summon.camp)) ? ouvrirLeCombatDesInvoques : poserPresDuGroupe;
     journaliser(get, set, jouer(get, set, defunt, summon, { centre: caster.pos }) ?? [], 'information', {});
   }
   jouerLesRetours(get, set);

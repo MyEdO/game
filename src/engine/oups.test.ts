@@ -55,7 +55,7 @@ describe('isFumble — escalade Doigts amputés (LDB 18 l.249, #144)', () => {
 const DU_D8 = Array.from({ length: 8 }, (_, i) => i + 1);
 describe('lireLesOups (Tableau des Oups !, LDB 14 l.21-30)', () => {
   it('chaque face du dé rend sa bande', () => {
-    expect(DU_D8.map((die) => lireLesOups(die, 'oups', CAT))).toEqual(DU_D8.map((die) => {
+    expect(DU_D8.map((die) => lireLesOups(die, { tableau: 'oups', jetDuTest: 33 }, CAT))).toEqual(DU_D8.map((die) => {
       const { id, kind, label, mod } = oupsTable(CAT).find((e) => die >= e.min && die <= e.max)!;
       return { id, roll: die, kind, label, ...(mod !== undefined ? { mod } : {}) };
     }));
@@ -114,7 +114,7 @@ describe('incidentDeTir au cœur 5e (CRB 036 l.102-113)', () => {
   });
   it('la table rend le raté (1-8) sans explosion, l’explosion (9-10) à son DR', () => {
     for (let die = 1; die <= 10; die++) {
-      expect(lireLesOups(die, 'incidentDeTir', CAT5)).toEqual(die >= 9
+      expect(lireLesOups(die, { tableau: 'incidentDeTir', jetDuTest: 33 }, CAT5)).toEqual(die >= 9
         ? { id: 'explosion-de-test', roll: die, kind: 'misfire', label: EXPLOSION_DE_TEST, explosion: { dr: 0 } }
         : { id: 'rate-de-test', roll: die, kind: 'misfire', label: RATE_DE_TEST });
     }
@@ -122,14 +122,14 @@ describe('incidentDeTir au cœur 5e (CRB 036 l.102-113)', () => {
 });
 
 describe('desDOups — la grappe d’une Maladresse, dans l’ordre', () => {
-  const porteur = { id: 'p', label: 'p', kind: 'heros', items: [], weapons: [] } as unknown as Combatant;
+  const porteur = { id: 'p', label: 'p', camp: 'groupe', items: [], weapons: [] } as unknown as Combatant;
 
   it('la table se tire d’abord, seule ; tirée, la Maladresse est sa rangée', () => {
     const d = desDOups(porteur, sword, { tableau: 'oups', jetDuTest: 33 }, new Map(), CAT);
     expect(d.map(({ cle, lecture }) => ({ cle, lecture }))).toEqual([{ cle: CLE_TIRAGE, lecture: { kind: 'table', tableId: 'oups' } }]);
     expect(oupsTire({ tableau: 'oups', jetDuTest: 33 }, new Map(), CAT)).toBeNull();
     const des = new Map([[CLE_TIRAGE, 5]]);
-    expect(oupsTire({ tableau: 'oups', jetDuTest: 33 }, des, CAT)).toEqual({ ...lireLesOups(5, 'oups', CAT), jetDuTest: 33 });
+    expect(oupsTire({ tableau: 'oups', jetDuTest: 33 }, des, CAT)).toEqual({ ...lireLesOups(5, { tableau: 'oups', jetDuTest: 33 }, CAT), jetDuTest: 33 });
     expect(desDOups(porteur, sword, { tableau: 'oups', jetDuTest: 33 }, des, CAT), 'arme ni Bâclée ni Solide : plus aucun dé').toEqual([]);
   });
 

@@ -72,7 +72,7 @@ function survivreAuDestin(o: PartieAuGroupe): void {
 }
 
 /** Rend au monde le rapport de la rencontre jouée dans `derivee`, puis joue ce que le tour ouvre encore, une mort due survécue. */
-export function rendreEtFinirLeTour(o: PartieAuGroupe, derivee: PartieAuGroupe, issue: RencontreJouee['rapport']['issue']): RencontreJouee['rapport'] {
+export function rendreEtFinirLeTour(o: PartieAuGroupe, derivee: PartieAuGroupe, issue: RencontreJouee['rapport']['issues'][number]): RencontreJouee['rapport'] {
   const { rapport } = rendreLeRapport(o, derivee, issue);
   draineLeTour(o);
   survivreAuDestin(o);
@@ -155,8 +155,8 @@ export function session(adversaire: string = E, clotures: ClotureBlock[] = [], a
   return { ...c, anna: rejoindre(c.o, 1) };
 }
 /** La campagne à trois joueurs, la bande de Carl (« carl ») créée avant la session de Marc, Anna et Carl. */
-export function sessionDeTrois(adversaire: string = E) {
-  const { o, bande, groupe } = campagne(adversaire);
+export function sessionDeTrois(adversaire: string = E, jeu = JEU_A_RESERVE) {
+  const { o, bande, groupe } = campagne(adversaire, [], jeu);
   o.partie.etat().creerLaCompagnie('Bande de Carl', undefined);
   const carl = o.partie.etat().compagnies.slice(-1)[0].id;
   o.partie.etat().recruterLeHeros(engage('carl'), carl);
@@ -196,3 +196,11 @@ export function poserLeBanc(): void {
   afterAll(() => remplacerLaBibliotheque(bibliotheque));
   afterEach(() => { for (const o of ouvertes.splice(0)) o.partie.fermer(); });
 }
+
+/** Tue les héros `ids`, où qu'ils se tiennent, leur Destin dépensé d'abord, par le Flow que chacun porte. */
+export const tuer = (o: PartieAuGroupe, ...ids: string[]) => {
+  const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+  for (const heroId of ids) runFlow(get, set, { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'gainResource', resource: 'fate', amount: -10 }, { op: 'kill' }] } as Effect }, 'Mort', { heroId });
+  draineLeTour(o);
+  relireLesConditionsDEtat(get, set);
+};

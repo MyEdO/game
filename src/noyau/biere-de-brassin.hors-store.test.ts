@@ -29,7 +29,7 @@ const buveur = (): Combatant => banc.getState().party[0];
 /** Un héros au Bonus d'Endurance de 4, blessé, qui boit la bière de force `spec` aux Qualités `qualites`, son Test
  *  au DR `dr` : la Difficulté du Test, et les Blessures rendues ou perdues. */
 function boire(spec: string, qualites: string[], dr: number): { difficulte: string | undefined; blessures: number } {
-  const h = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros', fate: 0, pos: { x: 1, y: 0 }, wounds: { ...blessuresDeBase(30), current: 10 } });
+  const h = combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe', fate: 0, pos: { x: 1, y: 0 }, wounds: { ...blessuresDeBase(30), current: 10 } });
   h.characteristics = { ...h.characteristics, endurance: 40 };
   const it = itemFromTrappingById('biere-de-brassin', idsDeTest)!;
   poserLInventaire(h, [{ ...it, uid: 'chope', spec, qualities: qualites.map((id) => ({ id })) as ItemInstance['qualities'] }]);
@@ -79,7 +79,7 @@ describe('Fortifiante : le premier coup compte deux fois le Bonus d’Endurance 
     const h = structuredClone(buveur());
     h.activeEffects = Array.from({ length: chopes }, () => structuredClone(h.activeEffects![0]));
     poserLesBlessures(h, { ...h.wounds, current: 30 });
-    const ennemi = combattantDeTest({ id: 'e', label: 'Orque', kind: 'ennemi', fate: 0, pos: { x: 0, y: 0 } });
+    const ennemi = combattantDeTest({ id: 'e', label: 'Orque', camp: 'ennemis', fate: 0, pos: { x: 0, y: 0 } });
     const order = ['h', 'e'];
     const battle = {
       combatants: [h, ennemi], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),

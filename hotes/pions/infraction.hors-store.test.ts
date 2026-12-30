@@ -51,7 +51,7 @@ it('sur une scène à cases, chaque case où la zone se pose se clique, un comba
   const cles = Array.from({ length: w * h }, (_, i) => ({ x: i % w, y: Math.floor(i / w) }));
   const [plateau, chrome, main] = [0, 1, 2].map(() => document.createElement('div'));
   const combattants = jeu().battle!.combatants;
-  plateau.innerHTML = `<svg class="plateau-sol">${cles.map(({ x, y }) => `<path class="case" data-cle="${cleDeLaCase(x, y, 0)}" d="M0 0"/>`).join('')}</svg>` + combattants.map((c) => `<i class="pion camp-${c.kind === 'heros' ? 'heros' : 'ennemis'}" data-id="${c.id}"></i>`).join('');
+  plateau.innerHTML = `<svg class="plateau-sol">${cles.map(({ x, y }) => `<path class="case" data-cle="${cleDeLaCase(x, y, 0)}" d="M0 0"/>`).join('')}</svg>` + combattants.map((c) => `<i class="pion camp-${c.camp === 'groupe' ? 'groupe' : 'ennemis'}" data-id="${c.id}"></i>`).join('');
   const poser = () => poserLaMain(plateau, chrome, main, { partie: { etat: jeu }, lignes: 0 } as never, null as never, null, DESSINS, null);
   const jouables = () => [...plateau.querySelectorAll<HTMLElement>('.case[data-jeu]')];
   poser();

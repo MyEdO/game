@@ -24,7 +24,7 @@ import { blessuresDeBase, blessuresSurLeProfil, blesseDeTest, FICHE_DE_TEST } fr
 const mk = (over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
     name: 'C',
-    kind: 'heros',
+    camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 }, // BE=3
     wounds: blessuresDeBase(12, 10),
     conditions: [],
@@ -39,7 +39,7 @@ describe('Modèle de mort (LDB 18-Traumatisme)', () => {
   });
   describe('figurant à 0 PB exact : la Mort Subite suit le déclencheur du mode', () => {
     afterEach(() => resetRule('combat-aa-blessures'));
-    const e = () => mk({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, wounds: blessuresDeBase(12, 0) });
+    const e = () => mk({ camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, wounds: blessuresDeBase(12, 0) });
     it("'ldb' : à 0 exact, ni dépassement ni sortie (LDB 18 l.46) — À Terre, horloge de LDB 18 l.15", () => {
       const f = e();
       expect(usesSuddenDeath(f)).toBe(true);
@@ -55,24 +55,30 @@ describe('Modèle de mort (LDB 18-Traumatisme)', () => {
     });
     it("'aa' : un PNJ à Talent Chanceux n'est pas un figurant (AA 45 l.45)", () => {
       setRule('combat-aa-blessures', 'aa');
-      const chanceux = mk({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, important: false, talents: [{ talentId: 'chanceux', times: 1 }], wounds: { current: 0, max: 12 } } as Partial<Combatant>);
+      const chanceux = mk({ camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, important: false, talents: [{ talentId: 'chanceux', times: 1 }], wounds: { current: 0, max: 12 } } as Partial<Combatant>);
       expect(usesSuddenDeath(chanceux)).toBe(false);
       expect(isOutOfAction(chanceux)).toBe(false);
-      const important = mk({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, important: true, wounds: { current: 0, max: 12 } } as Partial<Combatant>);
+      const important = mk({ camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, important: true, wounds: { current: 0, max: 12 } } as Partial<Combatant>);
       expect(usesSuddenDeath(important)).toBe(true);
     });
   });
   it('Mort subite : les Blessures restantes perdues, puis l’Inconscient du figurant, chacun par son fait (LDB 18 l.44, l.46)', () => {
-    const f = blesseDeTest(2, { id: 'f', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST });
+    const f = blesseDeTest(2, { id: 'f', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST });
     const log: Applique = [];
     appliquerMortSubite(f, null, log);
-    expect(log.map(donneeDe)).toEqual([{ genre: 'blessures', cible: 'f', camp: 'hostile', valeur: -2 }, faitDEtat('f', 'inconscient')]);
+    expect(log.map(donneeDe)).toEqual([{ genre: 'blessures', cible: 'f', camp: 'ennemis', valeur: -2 }, faitDEtat('f', 'inconscient')]);
   });
   describe('Mort Subite — portée réglable (LDB 18 l.42) ; jamais les PJ', () => {
     afterEach(() => resetRule('combat-mort-subite'));
-    const fig = mk({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST });
-    const vip = mk({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, important: true } as Partial<Combatant>);
-    const hero = mk({ kind: 'heros' });
+    const fig = mk({ camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST });
+    const vip = mk({ camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, important: true } as Partial<Combatant>);
+    const hero = mk({ camp: 'groupe' });
+    it.each(['groupe', 'ennemis'] as const)('un héros né de la création, au camp %s : figurant quand son engagement le dit, jamais important ni joueur, quel que soit le mode (LDB 18 l.46 ; MyEdO/game#5979)', (camp) => {
+      for (const mode of ['figurants', 'tous', 'off'] as const) {
+        setRule('combat-mort-subite', mode);
+        expect([false, true, undefined].map((important) => usesSuddenDeath(mk({ camp, important }))), mode).toEqual([mode !== 'off', false, false]);
+      }
+    });
     it("'figurants' (défaut) : figurants oui, PNJ important non, PJ non", () => {
       expect(usesSuddenDeath(fig)).toBe(true);
       expect(usesSuddenDeath(vip)).toBe(false);
@@ -216,18 +222,18 @@ describe("OBJET INERTE (affût d'artillerie) — immune à la cascade de Blessur
   const engin = (over: Partial<Combatant> = {}): Combatant =>
     mk(blessuresSurLeProfil({ inert: true, bodyShape: 'engin', wounds: blessuresDeBase(0),
       characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 }, ...over }) as unknown as Partial<Combatant>);
-  it("inert allié (kind:'heros') à 0 PB : applyZeroWounds ne pose PAS À Terre", () => {
-    const e = engin({ kind: 'heros' });
+  it("inert allié (camp: 'groupe') à 0 PB : applyZeroWounds ne pose PAS À Terre", () => {
+    const e = engin({ camp: 'groupe' });
     applyZeroWounds(e, null, []);
     expect(hasCondition(e, 'a-terre')).toBe(false);
   });
   it("inert allié : tickDeath ne pose PAS Inconscient même après plusieurs rounds (BE=0)", () => {
-    const e = engin({ kind: 'heros', roundsAtZero: 5 } as Partial<Combatant>);
+    const e = engin({ camp: 'groupe', roundsAtZero: 5 } as Partial<Combatant>);
     tickDeath(e, []);
     expect(hasCondition(e, 'inconscient')).toBe(false);
   });
-  it("inert ennemi (kind:'ennemi') : ni À Terre ni Inconscient", () => {
-    const e = engin({ kind: 'ennemi', roundsAtZero: 5 } as Partial<Combatant>);
+  it("inert ennemi (camp: 'ennemis') : ni À Terre ni Inconscient", () => {
+    const e = engin({ camp: 'ennemis', roundsAtZero: 5 } as Partial<Combatant>);
     applyZeroWounds(e, null, []); tickDeath(e, []);
     expect(hasCondition(e, 'a-terre')).toBe(false);
     expect(hasCondition(e, 'inconscient')).toBe(false);

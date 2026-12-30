@@ -46,7 +46,7 @@ export const rangeeDe = (etape: CascadeStep | undefined, id: string): BatchParti
 export const totalDEquipage = (etape: CascadeStep, cat: Catalogue = catalogueDuProcessus()): number => aggregateBatchStep(etape, cat).sl;
 
 /** Une cogue sans Critique ni équipage. */
-const COGUE = combattantDeTest({ id: 'cogue', label: 'Cogue', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'cogue' });
+const COGUE = combattantDeTest({ id: 'cogue', label: 'Cogue', camp: 'neutre', bodyShape: 'vehicule', creatureId: 'cogue' });
 
 /** La rangée du rôle `roleId` que tient `marin` à la manœuvre de `coque` ; `cumul` : il est engagé dans un autre Test d'équipage
  *  du Round. MDG 72 l.9, l.48 */

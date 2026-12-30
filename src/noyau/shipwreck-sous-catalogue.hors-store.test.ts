@@ -49,11 +49,11 @@ const catB = catalogue(b);
 const allerRetour = [{ temoin: a, cat: catA }, { temoin: b, cat: catB }, { temoin: a, cat: catA }];
 
 function nageur(id: string, aiControlled = false) {
-  return combattantDeTest({ id, label: id, kind: 'heros', aiControlled, characteristics: { force: 52 } });
+  return combattantDeTest({ id, label: id, camp: 'groupe', aiControlled, characteristics: { force: 52 } });
 }
 
 function inconscient() {
-  return combattantDeTest({ id: 'Marin', label: 'Marin', kind: 'heros', conditions: [{ id: 'inconscient', value: 1 }] });
+  return combattantDeTest({ id: 'Marin', label: 'Marin', camp: 'groupe', conditions: [{ id: 'inconscient', value: 1 }] });
 }
 
 let banc: Banc;
@@ -79,7 +79,7 @@ function embarquer(cat: typeof catA, party: Combatant[]) {
       uid: 'mule', nature: 'bete', ref: { custom: { type: 'statblock', label: 'Mule', char: {} } }, ownerId: party[0].id, location: { kind: 'avec-son-proprietaire' },
       label: 'Mule du banc', items: [],
     }],
-    travelPlan: { routeId: 'route', fromPlaceId: lieuDeTest('port'), toPlaceId: lieuDeTest('rive'), mode: 'mer', km: 10, kmDone: 2, hoursPerDay: 8, interrupted: false },
+    travelPlan: { routeId: 'route', fromPlaceId: lieuDeTest('port'), toPlaceId: lieuDeTest('rive'), mode: 'mer', km: 10, kmDone: 2, hoursPerDay: 8, diseasesAtStart: [], interrupted: false },
     battle: null, scene: null, worldMap: null, worldMapOpen: true, partyWiped: false,
     pendingCascade: null, suspendedCascades: [], document: null, journal: [],
   });

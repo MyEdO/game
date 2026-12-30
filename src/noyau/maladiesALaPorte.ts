@@ -13,7 +13,7 @@ import {
 } from '../engine/disease';
 import type { Applique } from '../engine/faits';
 import type { OpsCtx } from '../engine/ops/contexte';
-import { poserLeTempsDeLaFiche } from '../engine/rest';
+import { poserLeTempsDeLaFiche, repondreAuDestinDeLaFiche } from '../engine/rest';
 import type { SujetContextualise } from '../engine/skills';
 import { deDeLaTableTiree } from '../engine/tables';
 import { easeDifficulty } from '../engine/tests';
@@ -28,6 +28,7 @@ import type { ContractionEntry } from './combat/finDeCombat';
 import { hebergerLePnjGarde } from './combatPlacement';
 import { touchActors } from './combatOrParty';
 import { ligneDeContraction } from './contraction';
+import { etapeDuDestin, payerLeDestin } from './integrite';
 import { tempsSubiPar } from './meteoDuLieu';
 import type { Weather } from '../engine/travelStages';
 import { incubationPendantLeVoyage } from './expositionAMaladie';
@@ -46,9 +47,10 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { differe, enfilerLEntretien, type DeferredUpkeepTest } from './entretien/tests';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['temps-de-maladie', 'epreuve-de-maladie', 'risque-de-maladie'] as const;
+export const GENRES_D_ETAPE = ['temps-de-maladie', 'destin-de-maladie', 'epreuve-de-maladie', 'risque-de-maladie'] as const;
 
 type DeDuTemps = Extract<Parameters<UpkeepDeferTest>[0], { kind: 'temps-de-maladie' }>;
+type OffreDuDestin = Extract<Parameters<UpkeepDeferTest>[0], { kind: 'destin-de-maladie' }>;
 
 const porteurDeLEtape = (porteurId: string) => (porteurId === WORLD_STEP_OWNER ? { worldOwner: true } : { actorId: porteurId });
 
@@ -58,6 +60,18 @@ export const etapeDuTemps = (id: string, porteurId: string, temps: Pick<DeDuTemp
     id, kind: 'temps-de-maladie', ...porteurDeLEtape(porteurId), icon: 'medical/infection', label: dataLabel(temps.label),
     spec: temps.de.spec, unite: temps.de.unite, meta: { ...temps.meta, ...meta },
   });
+
+/** L'offre faite à `porteurId` d'un Point de Destin contre sa maladie, que nul ordre de traversée ne tranche. LRCC 65 l.84 */
+export const etapeDuDestinDeMaladie = (id: string, porteurId: string, offre: Pick<OffreDuDestin, 'label' | 'meta'>, meta: { day?: number; differeLaSuite?: true }, cat: Catalogue): BuiltCascadeStep | undefined =>
+  etapeDuDestin({
+    id, kind: 'destin-de-maladie', actorId: porteurId, icon: 'medical/infection', label: dataLabel(offre.label),
+    stakeRule: { category: 'maladies', id: String(offre.meta?.diseaseName) }, meta: { ...offre.meta, ...meta, horsOrdres: true },
+  }, cat);
+
+/** L'étape de ce que la maladie de `porteurId` attend (`OuvreurDeTemps`). */
+const etapeDuDu = (rang: number, porteurId: string, du: DeDuTemps | OffreDuDestin, cat: Catalogue): BuiltCascadeStep | undefined => (du.kind === 'temps-de-maladie'
+  ? etapeDuTemps(`${du.kind}-${porteurId}-${rang}`, porteurId, du, { differeLaSuite: true })
+  : etapeDuDestinDeMaladie(`${du.kind}-${porteurId}-${rang}`, porteurId, du, { differeLaSuite: true }, cat));
 
 /** L'étape du d100 `risque`, qui dit si `porteurId` contracte la maladie qu'il nomme. SYL 16 l.72 */
 export const etapeDuRisque = (id: string, porteurId: string, risque: Pick<Extract<DeferredUpkeepTest, { kind: 'risque-de-maladie' }>, 'label' | 'pourcent' | 'meta' | 'day'>, cat: Catalogue): BuiltCascadeStep =>
@@ -75,17 +89,15 @@ export function avecLesDus<T>(
   get: Get, set: Set, geste: (ouvrir: OuvreurDeTemps, defer: (porteur: Combatant, sceneId?: string) => UpkeepDeferTest) => T,
 ): T {
   const { catalogue } = get();
-  const temps: { porteurId: string; temps: DeDuTemps }[] = [];
+  const temps: { porteurId: string; du: DeDuTemps | OffreDuDestin }[] = [];
   const dus: { porteur: Combatant; sceneId?: string; du: Parameters<UpkeepDeferTest> }[] = [];
   const rendu = geste(
-    (p, maladieId, du) => tempsALEntretien((spec) => temps.push({ porteurId: p.id, temps: spec as DeDuTemps }), catalogue)(p, maladieId, du),
+    (p, maladieId, du) => tempsALEntretien((spec) => temps.push({ porteurId: p.id, du: spec as DeDuTemps | OffreDuDestin }), catalogue)(p, maladieId, du),
     (porteur, sceneId) => (...du) => { dus.push({ porteur, sceneId, du }); },
   );
   if (temps.length) {
     ouvrirAuSlotLibre(get, set, () => {
-      for (const { porteurId, temps: du } of temps) {
-        pushStep(set, (index) => etapeDuTemps(`temps-de-maladie-${porteurId}-${index}`, porteurId, du, { differeLaSuite: true }), accueilDuMonde);
-      }
+      for (const { porteurId, du } of temps) pushStep(set, (index) => etapeDuDu(index, porteurId, du, catalogue), accueilDuMonde);
     });
   }
   const tests: DeferredUpkeepTest[] = [];
@@ -212,6 +224,19 @@ export const TABLES = {
       let applique: Applique = [];
       const insert = testsDus(get, set, step, hero, ctx.steps.length, (defer) => {
         applique = poserLeTempsDeLaFiche(hero, maladieId, sur, total, tempsALEntretien(defer, cat), defer, incubation && ((id) => incubation(hero.id, id)), cat, crochetsDeBlessure(get, set).onPerteHorsCoup);
+      });
+      set(touchActors(get()));
+      return { applique, insert };
+    },
+    // LRCC 65 l.84
+    'destin-de-maladie': (get, set, step, hero, ctx) => {
+      if (!hero || hero.dead) return;
+      const { catalogue: cat } = get();
+      const applique: Applique = [];
+      const paye = payerLeDestin(get, step, hero, null, applique);
+      const incubation = incubationPendantLeVoyage(get);
+      const insert = testsDus(get, set, step, hero, ctx.steps.length, (defer) => {
+        applique.push(...repondreAuDestinDeLaFiche(hero, String(step.meta?.diseaseName), paye, tempsALEntretien(defer, cat), defer, incubation && ((id) => incubation(hero.id, id)), cat, crochetsDeBlessure(get, set).onPerteHorsCoup));
       });
       set(touchActors(get()));
       return { applique, insert };

@@ -74,9 +74,9 @@ const carteDe = (banc: Banc, route: string, jour = 0): ItemInstance =>
 function monter(): Banc {
   const fond = ouvrirLeBanc().getState().catalogue;
   const cat = catalogueDeTest({ ...bibliothequeDe(fond), 'trappings.json': [...fond['trappings.json'], LIVRE_DE_LA_CARTE.carte] });
-  const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [combattantDeTest({ id: 'h1', label: 'H1', kind: 'heros' })] } });
+  const banc = ouvrirLeBanc({ catalogue: cat, etat: { party: [combattantDeTest({ id: 'h1', label: 'H1', camp: 'groupe' })] } });
   banc.setState((s) => {
-    const avecRivale = [...s.compagnies, { id: RIVALE, label: 'Rivale', reserve: [{ heros: combattantDeTest({ id: 'r1', label: 'R1', kind: 'heros' }), lieu: null }], position: { lieu: ICI } }];
+    const avecRivale = [...s.compagnies, { id: RIVALE, label: 'Rivale', reserve: [{ heros: combattantDeTest({ id: 'r1', label: 'R1', camp: 'groupe' }), lieu: null }], position: { lieu: ICI } }];
     return { worldMap: CARTE, flags: { [CONNAIT_CONNU]: true }, ...avecLaPosition({ ...s, compagnies: avecRivale }, { lieu: ICI }) };
   });
   return banc;

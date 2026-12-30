@@ -2,13 +2,21 @@
  *  MDG 56 l.115 ; MDG 59 l.9, MDG 61 l.58-68 ; MSRC 32 l.21-31 ; MSRC 39 l.248 */
 import { z } from 'zod';
 import { COUCHES_DE_PAYSAGE } from '../paysages';
-import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
+import { executeesDe, mecaniqueDe, passifsDe } from './mecanique/opsRecursives';
 import { REGIMES_DES_EFFETS_DECLENCHES } from './mecanique/regimes';
 import { coutEnReserveSchema, encParRoundSchema, lotDeCargaisonSchema, objetEnNombreSchema } from './mecanique/valeursDOp';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
-import { idDe, type PorteeLocale, recordDIds, ref, refOuSpec } from './ref';
+import {
+  idDe,
+  type PorteeLocale,
+  recordDIds,
+  ref,
+  refOuSpec,
+  refs,
+} from './ref';
 import { raffinementDeCatalogue } from './raffinement';
 import { consequenceDeManiementSchema } from './reference';
+import { reachSchema } from './valeurs/armes';
 import { difficultySchema } from './valeurs/difficulte';
 import { enumNomme } from './valeurs/enums';
 import { maisonSchema, sourceRefSchema } from './valeurs/source';
@@ -44,7 +52,13 @@ export const marcheDuVehiculeSchema = nommerChamps(z.strictObject({
   avant: z.number().positive(),
   arriere: z.number().positive(),
   virage: z.union([z.literal(45), z.literal(90), z.literal(180)]),
-}), { avant: { label: 'mètres en avant par point' }, arriere: { label: 'mètres en arrière par point' }, virage: { label: 'virage après chaque pas (degrés au plus)' } });
+  /** EW 18 l.35 */
+  renverse: refs('structure', { min: 1 }).optional(),
+  /** EW 18 l.35 */
+  abat: refs('prop', { min: 1 }).optional(),
+  /** EW 16 l.41 */
+  foule: refs('terrain', { min: 1 }).optional(),
+}), { avant: { label: 'mètres en avant par point' }, arriere: { label: 'mètres en arrière par point' }, virage: { label: 'virage après chaque pas (degrés au plus)' }, renverse: { label: 'renverse', hint: 'Les Structures qu’il abat en passant, sans ralentir' }, abat: { label: 'abat', hint: 'Les décors qu’il abat en passant, sans ralentir' }, foule: { label: 'foule', hint: 'Les terrains difficiles qui ne le ralentissent pas' } });
 
 /** La défense d'un véhicule en mêlée : la Compétence de qui tient la station qui le conduit. Sans conducteur : le DR de sa table
  *  de coque (`drDuDefenseurImmobile`). EW 19 l.116 */
@@ -279,14 +293,26 @@ export const remorquageSchema = nommerChamps(z.strictObject({
 }), {
   kmh: { label: 'Vitesse (km/h)' }, heuresParJour: { label: 'Heures par jour' }, maison: { label: 'Arbitrage maison' },
 });
+
+/** Ce que demande à une attaque de Corps à corps le bord couvert d'où elle part, contre un adversaire à pied. EW 20 l.54 */
+export const frappeDuBordSchema = nommerChamps(z.strictObject({ reach: reachSchema, rule: ref('regle') }), {
+  reach: { label: 'Allonge minimale' }, rule: { label: 'Règle de l’attaque' },
+});
+
+/** Ce qu'une Amélioration donne à qui tient une station. EW 20 l.76 */
+export const servantsDAmeliorationSchema = nommerChamps(z.strictObject({ station: ref('station'), passive: passifsDe() }), {
+  station: { label: 'Station' }, passive: { label: 'Effets' },
+});
+
 /** Ce qu'une Amélioration change à l'arme de choc du véhicule (`armeDeChoc`), au vocabulaire de `ConsequenceDeManiement` ;
- *  `drDuConducteur` : ce que gagne le jet gardé du conducteur (`drBonusDeLAttaquant`). SWC 05 l.81-83 */
+ *  `drDuConducteur` : ce que gagne le jet gardé du conducteur (`drBonusDeLAttaquant`). SWC 05 l.81-83 ; EW 20 l.11 */
 export const chocAmelioreSchema = nommerChamps(z.strictObject({
-  ...consequenceDeManiementSchema.pick({ qualities: true, removeQualities: true }).shape,
+  ...consequenceDeManiementSchema.pick({ qualities: true, removeQualities: true, damageBonus: true }).shape,
   drDuConducteur: z.number().int().optional(),
 }), {
   qualities: { label: 'Atouts et Défauts', hint: 'Remplacent ceux de même id du choc' },
   removeQualities: { label: 'Atouts et Défauts ôtés' },
+  damageBonus: { label: 'Dégâts', hint: 'Ajoutés à ceux du choc' },
   drDuConducteur: { label: 'DR du conducteur', hint: 'Ajoutés au jet gardé du conducteur qui piétine' },
 });
 

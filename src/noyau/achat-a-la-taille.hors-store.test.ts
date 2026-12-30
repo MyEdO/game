@@ -39,7 +39,7 @@ function catalogueDeLaTaille(): Catalogue {
 }
 
 const heros = (id: string, size: SizeCategory, sous: number) =>
-  withBourseMoney(combattantDeTest({ id, label: id, kind: 'heros', size, items: [] }), fromBrass(sous), idsDeTest);
+  withBourseMoney(combattantDeTest({ id, label: id, camp: 'groupe', size, items: [] }), fromBrass(sous), idsDeTest);
 const marchand = (): MerchantState => ({
   entityId: 'vendeur', compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, archetype: 'armurier', settlement: 'ville', stock: [{ id: EPEE, qty: 3 }],
   buyMarkup: 1, resaleRate: 0.5, cart: [{ id: EPEE, qty: 1 }],

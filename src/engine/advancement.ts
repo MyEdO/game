@@ -31,6 +31,7 @@ import {
   premierNiveau,
   type NiveauDeCarriere,
 } from '../data/schemas/catalogue/porteurs';
+import { planTitre } from '../data/schemas/catalogue/libelles';
 import { findTableEntryIndex, tableOuverte } from './tables';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { prixRemise } from './talentEffects';
@@ -38,7 +39,8 @@ import type { RaisonDuRefus } from './journal';
 import { prixFixeDUneAugmentation } from './combatFeatures/dispatch';
 import { retenirLeSort } from './grimoire';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
-import { cleDeProgression, especeDuModele, modeleDe, type CleDeProgression } from './modeleDeProgression';
+import { caracteristiqueInexistante } from './caracteristiqueInexistante';
+import { cleDeProgression, modeleDe, type CleDeProgression } from './modeleDeProgression';
 import { casesDuNiveau, cocherUnAchat } from './casesDeCarriere';
 import { recomputeLoadout, talentAltereLesArmes } from './items/armesDuPorteur';
 import { prixDuTalentOuvert } from './talentEffects';
@@ -60,12 +62,6 @@ const tablesDeCout = memoParIdentite((cat: Catalogue) => {
   for (const b of tableOuverte(collectionDuCatalogue('advancementCosts', cat))) tables[b.progression ?? '4e'].push(b);
   return tables;
 });
-
-/** `hero` n'a-t-il pas la Caractéristique `char` : `null` à la base de son espèce sous son modèle (`especeDuModele`) ?
- *  LDB 77 l.107 */
-export function caracteristiqueInexistante(hero: Pick<Combatant, 'species' | 'progression'>, char: CharKey, cat: Catalogue): boolean {
-  return !!hero.species && especeDuModele(cleDeProgression(hero), hero.species, cat)?.baseChar[char] === null;
-}
 
 /** Ce qu'une Augmentation augmente : une Caractéristique, ou une Compétence par sa référence (LDB 09 l.44). */
 export type CibleDAugmentation = { kind: 'caracteristique'; char: CharKey } | { kind: 'competence'; competence: RefDesignee };
@@ -369,6 +365,8 @@ export interface CareerChangeContext {
   /** La donnée de la Carrière cible ne l'ouvre pas à l'Espèce du héros (`races`) : valeur maison de l'accord du MJ.
    *  CRB 048 l.72 */
   especeFermee?: boolean;
+  /** La Carrière cible est réservée à d'autres factions que celle du héros (`carriereDeLaFaction`). MyEdO/game#5215 */
+  factionFermee?: boolean;
   /** Le premier Niveau de la Carrière cible ; absent : 1. */
   premierNiveau?: number;
   /** Le Talent que le parcours de la Carrière cible devrait donner au héros pour qu'il y entre (`parcoursManquant`).
@@ -408,6 +406,7 @@ export function validateCareerChange(
     return { ok: false, cost: base, reason: { motif: 'jumpNeedsGm' } };
   }
   if (ctx.especeFermee) return { ok: false, cost: base, reason: { motif: 'especeFermee' } };
+  if (ctx.factionFermee) return { ok: false, cost: base, reason: { motif: 'factionFermee' } };
   if (ctx.parcours) return { ok: false, cost: base, reason: { motif: 'parcoursSansTalent', talent: ctx.parcours } };
   if (ctx.prolongement) return { ok: false, cost: base, reason: { motif: 'carriereAProlonger', ...ctx.prolongement } };
   if (newLevel === (ctx.premierNiveau ?? 1)) return { ok: true, cost: coutDuChangement(hero, ctx.completed, ctx.sameClass) };
@@ -426,9 +425,14 @@ export function carrieresAtteintes(hero: Pick<Combatant, 'career' | 'careerLevel
   return hero.careerHistory ?? (hero.career ? { [hero.career]: hero.careerLevel ?? 1 } : {});
 }
 
-/** La Carrière, présente ou passée, qui interdit à `hero` toute armure et tout bouclier, sous sa règle. DPG 20 l.231-237 */
-export const carriereSansProtection = (hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory'>, cat: Catalogue): string | undefined =>
-  Object.keys(carrieresAtteintes(hero)).find((id) => { const r = entreeDe('careers', id, cat)?.sansProtection; return !!r && regleActive(r.id, cat); });
+/** Ce qui interdit à `hero` toute armure et tout bouclier : une Carrière présente ou passée, sous sa règle, ou le plan titré sous
+ *  lequel il s'est engagé (`planTitre`). DPG 20 l.231-237 ; MyEdO/game#5215 */
+export function voieSansProtection(hero: Pick<Combatant, 'career' | 'careerLevel' | 'careerHistory' | 'planDeCarriere'>, cat: Catalogue): { category: 'careers' | 'plansDeCarriere'; id: string } | undefined {
+  const carriere = Object.keys(carrieresAtteintes(hero)).find((id) => { const r = entreeDe('careers', id, cat)?.sansProtection; return !!r && regleActive(r.id, cat); });
+  if (carriere) return { category: 'careers', id: carriere };
+  const plan = planTitre(hero, cat);
+  return plan?.sansProtection && { category: 'plansDeCarriere', id: plan.id };
+}
 
 /** La Compétence ou le Talent `id` est-il un secret du métier (`secretDuMetier`) fermé à `hero` : aucun emplacement, à aucun Niveau, d'une
  *  Carrière qu'il a un jour portée (`carrieresAtteintes`) ne l'ouvre, quelle qu'en soit la spécialisation ? DPG 32 l.17 */

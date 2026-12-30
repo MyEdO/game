@@ -43,6 +43,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 import { poserLesBlessures } from '../engine/characteristics';
 import { poserLInventaire } from '../engine/items/pose';
 
@@ -118,7 +119,7 @@ function lancer({ cat, H, v }: Duel, roll: number, second?: HitLocation) {
 }
 /** Le prêtre dont le Martyr garde `d.v`, à 60 Blessures. LDB 43 l.107 */
 function garderParMartyr(d: Duel): void {
-  const pretre = combattantDeTest({ id: 'pretre', kind: 'ennemi', pos: { x: 14, y: 10 } });
+  const pretre = combattantDeTest({ id: 'pretre', camp: 'ennemis', pos: { x: 14, y: 10 } });
   poserLesBlessures(pretre, blessuresDeBase(60, 60, pretre));
   const b = banc.getState().battle!;
   banc.setState({ battle: { ...b, combatants: [...b.combatants, pretre] } });
@@ -131,7 +132,7 @@ function ouvrirLaFenetre(d: Duel): void {
   d.H.loadouts = [{ id: 'l', main: simple.uid }] as never;
   d.H.activeLoadoutId = 'l';
   recomputeLoadout(d.H, d.cat);
-  openAttackCascade(banc.getState, banc.setState, { attackerId: d.H.id, targetId: d.v.id, location: null, result: null }, 'Attaque', 'action/attaquer');
+  openAttackCascade(banc.getState, banc.setState, { attackerId: d.H.id, targetId: d.v.id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
 }
 const RATE = (lieu: string) => new RegExp(`touche .+ \\(${lieu}\\), mais cette Localisation est absente : le coup rate\\.`);
 const ECARTEE = 'la Blessure critique est écartée.';
@@ -196,7 +197,7 @@ describe.each(COEURS)('la carcasse de porc, %s (EERC 030 l.39)', (coeur) => {
 
   it('le tir réussi à la Tête du porc engagé avec un allié ne touche jamais l’allié (LDB 14 l.114 ; CRB 036 l.203)', () => {
     const d = ouvrirSur(coeur, 'carcasse-de-porc');
-    const allie = combattantDeTest({ id: 'allie', kind: 'heros', pos: { x: 12, y: 10 }, engagedWith: [d.v.id] });
+    const allie = combattantDeTest({ id: 'allie', camp: 'groupe', pos: { x: 12, y: 10 }, engagedWith: [d.v.id] });
     d.v.engagedWith = ['allie'];
     d.H.pos = { x: 6, y: 10 };
     d.H.characteristics['capacite-de-tir'] = 95;

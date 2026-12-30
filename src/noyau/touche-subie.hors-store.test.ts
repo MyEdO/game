@@ -38,8 +38,8 @@ function combat(ajouts: Parameters<typeof catalogueAvec>[0] = {}): { H: Combatan
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const E = b.combatants.find((c) => c.kind === 'ennemi')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const E = b.combatants.find((c) => c.camp === 'ennemis')!;
   H.armour = { ...SANS_PA };
   return { H, E };
 }

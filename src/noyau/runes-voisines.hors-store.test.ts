@@ -7,6 +7,7 @@ import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { hydratePoste } from '../engine/items/postes';
 import { itemFromTrappingById } from '../engine/items/gabarit';
+import { objetInconnu } from '../engine/items/objetInconnu.testkit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import type { Combatant, ItemInstance, QualityInstance } from '../engine/types';
@@ -25,7 +26,7 @@ const datee = (le: number, ...ids: string[]): QualityInstance[] => ids.map((id) 
 const objet = (uid: string, qualities: QualityInstance[], id = 'epee', reste: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid, equipped: true, qualities, ...reste });
 const corps = (id: string, x: number, items: ItemInstance[] = [], reste: Partial<Combatant> = {}): Combatant => {
   const c = combattantDeTest({
-    id, label: id, kind: id.startsWith('e') ? 'ennemi' : 'heros', pos: { x, y: 0 }, items, groups: ['nain'], wounds: blessuresDeBase(30),
+    id, label: id, camp: id.startsWith('e') ? 'ennemis' : 'groupe', pos: { x, y: 0 }, items, groups: ['nain'], wounds: blessuresDeBase(30),
     characteristics: { 'capacite-de-combat': 40, endurance: 30, 'force-mentale': 40 }, ...reste,
   });
   recomputeLoadout(c);
@@ -36,7 +37,7 @@ function auCombat(combatants: Combatant[], sol: { x: number; objet: ItemInstance
   const order = combatants.map((c) => c.id);
   const scene: Scene = { ...emptyScene('forge', 320, 4), metresPerTile: 1, entities: sol.map(({ x }, i) => ({ id: `sol-${i}`, kind: 'prop', pos: { x, y: 0 } }) as unknown as Scene['entities'][number]) };
   banc.setState({
-    mode: 'battle', scene, party: combatants.filter((c) => c.kind === 'heros'), journal: [], pendingCascade: null, suspendedCascades: [],
+    mode: 'battle', scene, party: combatants.filter((c) => c.camp === 'groupe'), journal: [], pendingCascade: null, suspendedCascades: [],
     objetsAuSol: Object.fromEntries(sol.map((p, i) => [`sol-${i}`, [{ ...p.objet, equipped: false }]])),
     battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState,
   });
@@ -129,7 +130,7 @@ describe('les gestes et les porteurs jugés', () => {
     const piece = (x: number) => {
       const poste = hydratePoste({ engin: { id: 'baliste' }, side: 'tribord', crewIds: ['h'] }, 'piece', catalogueDuProcessus());
       poste.item = { ...poste.item, qualities: [...poste.item.qualities, ...datee(9, PRECISION)] };
-      const affut = combattantDeTest({ id: 'affut', kind: 'pnj', pos: { x, y: 0 }, inert: true, wounds: blessuresDeBase(0), postes: [poste] });
+      const affut = combattantDeTest({ id: 'affut', camp: 'neutre', pos: { x, y: 0 }, inert: true, wounds: blessuresDeBase(0), postes: [poste] });
       const banc = auCombat([corps('h', x + 1, [], { mannedPoste: poste }), affut, corps('e', 0, [objet('e', runes(PRECISION))])]);
       return [endormies(enJeu(banc, 'affut').postes![0].item), resolveQualities(enJeu(banc, 'h').weapons.find((w) => w.uid === 'piece')!, catalogueDuProcessus()).some((q) => q.id === PRECISION)];
     };
@@ -169,7 +170,7 @@ describe('les gestes et les porteurs jugés', () => {
     expect(phrases(banc)).toHaveLength(3);
   });
   it('un objet non identifié dort sans que le journal ni la fiche en disent la cause', () => {
-    const banc = auCombat([corps('a', 0, [objet('a', runes(FRAPPE))]), corps('b', 9, [objet('b', runes(FRAPPE), 'epee', { identified: false })])]);
+    const banc = auCombat([corps('a', 0, [objet('a', runes(FRAPPE))]), corps('b', 9, [objetInconnu(objet('b', runes(FRAPPE)))])]);
     expect([dorment(banc, 'b')[0].length, phrases(banc)]).toEqual([1, []]);
     expect(ficheDuPorteur(banc.getState(), 'b')!.possessions[0].dort?.cause ?? null).toBeNull();
   });

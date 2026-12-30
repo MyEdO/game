@@ -39,7 +39,7 @@ function table(): { lanceur: Combatant; heros: Combatant; ennemi: Combatant } {
   banc.abandonner();
   const b = get().battle!;
   const [lanceur, heros] = ['W', 'H'].map((l) => b.combatants.find((c) => c.label === l)!);
-  const [ennemi, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+  const [ennemi, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
   autres.forEach((e) => { e.dead = true; });
   for (const c of [lanceur, heros, ennemi]) {
     c.talents = [];

@@ -48,10 +48,10 @@ function monterMarche({ licence = LICENCE, actif = true, coop = false, gmSeat, s
     merchant: { merchantArchetype: { id: 'medecin' }, settlement, restockDays },
   });
   const hote = withBourseMoney(combattantDeTest({
-    id: 'hote', label: 'Marchand', kind: 'heros', career: 'marchand', characteristics: { sociabilite: 90 },
+    id: 'hote', label: 'Marchand', camp: 'groupe', career: 'marchand', characteristics: { sociabilite: 90 },
   }), { gold: 100, silver: 0, brass: 0 }, idsDeTest);
   const porteur = combattantDeTest({
-    id: PORTEUR, label: 'Médecin', kind: 'heros', skills: [{ id: 'ragot', characteristic: 'sociabilite', advances: 20 }],
+    id: PORTEUR, label: 'Médecin', camp: 'groupe', skills: [{ id: 'ragot', characteristic: 'sociabilite', advances: 20 }],
   });
   const net = coop ? {
     ...initialNet(), mode: 'hote' as const, seatNames: { 0: 'Hôte', 1: 'Invité', 2: 'Meneur' },

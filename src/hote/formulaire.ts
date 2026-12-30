@@ -6,7 +6,7 @@
  * (`GesteDuFormulaire`) que l'écrivain du porteur emballe (`EcrivainDuFormulaire`).
  */
 import {
-  ariteDuNoeud, bornesAuPoint, catalogueDu, champDeLElement, champsDeclares, champsDuRecord, champsOfferts, choixDuNoeud, clesPosees, cleDeLElement, designeDesEntrees, elementDuNoeud,
+  ariteDuNoeud, bornesAuPoint, catalogueDu, champDeLElement, champsDeclares, champsDuRecord, champsOfferts, choixDuNoeud, clesPosees, cleDeLElement, designeDesEntrees, elementDuNoeud, elementsACleLibre,
   estChampDAdresse, etatDeLAdresse, formeAuPoint, identiteFigee, identiteTenue, PHRASE_REFUS, recordDuNoeud, unionDuNoeud, valeurNeuveDe, varianteCourante, variantesAChoisir,
   type CheminsOfferts, type FieldDesc, type RefusDeValeur, type Segment, type SourceDeLEdition,
 } from '../noyau/index';
@@ -396,16 +396,17 @@ function ajoutDeLObjet(ecrivain: EcrivainDuFormulaire, f: FieldDesc, ici: Segmen
 
 /** « Ajouter » à la liste `liste` du champ `f`, au chemin `ici`, d'élément `element`, d'id `valeur/<chemin>/ajouter`,
  *  écrit au rang qui suit le dernier : le choix de l'élément, parmi ceux que son contexte y pose (`FieldDesc.contexte`),
- *  sinon, d'un élément à choix (`choixDuNoeud`), parmi ses valeurs ; sinon, le bouton qui écrit sa valeur neuve
+ *  sinon, d'un élément à choix (`choixDuNoeud`), parmi ses valeurs ; sinon, d'une liste dont le code fige la clé, un élément par
+ *  clé libre (`elementsACleLibre`) ; sinon, le bouton qui écrit sa valeur neuve
  *  (`valeurNeuveDe`) ; `undefined` sans elle. */
 function ajoutALaListe(ecrivain: EcrivainDuFormulaire, f: FieldDesc, liste: readonly unknown[], ici: Segment[], element: unknown): Bouton | Choix | Formulaire | undefined {
   const cat = catalogueDu(f.contexte ?? {});
   const id = `valeur/${ici.join('/')}/ajouter`;
   const libelle = t('ecran.formulaire.valeur.ajouter', { libelle: f.label });
   const rangNeuf = [...ici, liste.length];
-  const valeurs = f.contexte?.choix(rangNeuf) ?? choixDuNoeud(element, cat)?.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: null }));
+  const neuve = valeurNeuveDe(element, cat);
+  const valeurs = f.contexte?.choix(rangNeuf) ?? (choixDuNoeud(element, cat) ?? elementsACleLibre(f.noeud, liste, neuve, cat))?.map((o) => ({ valeur: o.valeur, libelle: o.libelle, refus: null }));
   if (!valeurs) {
-    const neuve = valeurNeuveDe(element, cat);
     return neuve === undefined ? undefined : bouton(id, libelle, ecrire(ecrivain, rangNeuf, neuve));
   }
   const a: ArgumentDuGeste = { nom: 'valeur', optionnel: false, saisie: 'choix', libelle, valeur: null, valeurs: [...valeurs], bornes: null, note: null, champs: null };

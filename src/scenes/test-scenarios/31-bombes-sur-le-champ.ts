@@ -48,7 +48,7 @@ function champ(cat: Catalogue): Scene {
     id: ENC, enemies: [
       { vehicule: { id: 'gyrobombardier' }, label: 'Gyrobombardier volé', pos: BOMBARDIER, facing: 'E', altitude: 90, crewIds: [`enemy-${ENC}-1`] },
       { creature: { id: 'soldat' }, label: 'Pilote', pos: BOMBARDIER, station: { id: 'pont' }, skills: DU_PILOTE.map(([id, spec]) => ({ id, spec, value: 50 })) } as AuthoredEnemy,
-      { vehicule: { id: 'gyrocoptere' }, label: 'Gyrocoptère', pos: GYROCOPTERE, facing: 'O', altitude: 75, side: 'allie', crewIds: [PILOTE] },
+      { vehicule: { id: 'gyrocoptere' }, label: 'Gyrocoptère', pos: GYROCOPTERE, facing: 'O', altitude: 75, camp: 'groupe', crewIds: [PILOTE] },
       { creature: { id: 'soldat' }, label: 'Pillard', pos: { x: 26, y: 22 } } as AuthoredEnemy,
       { creature: { id: 'soldat' }, label: 'Pillard', pos: { x: 27, y: 22 } } as AuthoredEnemy,
     ],

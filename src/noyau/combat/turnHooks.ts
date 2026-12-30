@@ -24,8 +24,6 @@ import {
   sourceDeLEtat,
 } from '../../engine/conditions';
 import type { TestDesigne } from '../../engine/skills';
-import { CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
-import { reconcileAdvantageToPool, creditOpposingAdvantage } from './advantagePool';
 import { combatGeomOf, crochetDuTourPerdu, mouvementDonne } from '../mount';
 import {
   corpsDe,
@@ -60,7 +58,7 @@ import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { pireExposition } from '../../engine/corruption';
 import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
-import { combatStakeRef as enjeuDeCombatSousCatalogue } from '../../data/schemas/catalogue/enjeuDeCascade';
+import { combatStakeRef as enjeuDeCombatSousCatalogue, enjeuDAgirMalgre } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { touchActors } from '../combatOrParty';
 import { drainPendingLog } from '../effets/journal';
 import { fireTriggers } from '../triggeredEffects';
@@ -97,9 +95,6 @@ export function fireTurnStartTriggers(get: Get, set: SetFn, c: Combatant): void 
     c.corruptionContenue = nue === c.corruptionExposure ? undefined : contenants[0]?.difficulty ?? c.corruptionContenue;
   }
   fireTurnEdgeTriggers(get, set, c, 'onTurnStart');
-  // Mode « Avantage de groupe » : l'op `topUpAdvantage` (Redoutable) écrit sur la projection, la réserve du camp
-  // se relève d'elle. AA 84 l.29-37
-  reconcileAdvantageToPool(get, c);
 }
 
 /** Effets « fin de tour » authorés du combattant qui CESSE d'être actif — appelé par `advanceTurn` au passage au
@@ -161,15 +156,12 @@ function tombeSurDesCadavresRecents(etat: ReturnType<Get>, c: Combatant): boolea
 
 /** Point UNIQUE de déclenchement des effets de bord de tour (début/fin, cadavre rencontré) — kind agnostique, journalisé
  *  en `detail`, suivi des entrées que ses Flows ont mises en file différée (`drainPendingLog`), no-op hors d'action.
- *  Inerte tant qu'aucune donnée ne porte l'effet correspondant.
- *  `onTurnStart` seul fournit `onOpposingAdvantage` (Redoutable AA, `MDG 82 l.13`) : l'op `topUpAdvantage`
- *  du porteur y appelle `creditOpposingAdvantage`, self-gardée `groupAdvantage()`. */
+ *  Inerte tant qu'aucune donnée ne porte l'effet correspondant. */
 function fireTurnEdgeTriggers(get: Get, set: SetFn, c: Combatant | undefined, trigger: 'onTurnStart' | 'onCorpseFound' | 'onTurnEnd'): void {
   const etat = get();
   if (!c || isOutOfAction(c, catalogueDu(etat))) return;
   if (!etat.battle) return;
-  const onOpposingAdvantage = trigger === 'onTurnStart' ? (n: number) => creditOpposingAdvantage(get, c, n) : undefined;
-  const entrees = fireTriggers(get, c, trigger, { set, onOpposingAdvantage });
+  const entrees = fireTriggers(get, c, trigger, { set });
   const suite = drainPendingLog(get, set);
   const b = get().battle;
   if (b) b.log = prolonger(get(), b.log, [...entrees.map((entree) => ev('detail', entree, c.id)), ...suite]);
@@ -260,7 +252,7 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): void {
       groupe: groupeDUnSeul(c), test: tests.map(({ difficulty, ...test }) => ({ test, difficulty })),
       difficulty: tests[0].difficulty, ligne: { combat: { kind: 'test' } },
       // #1117
-      stake: enjeuDeCombatSousCatalogue('agir-malgre-effet', src ? { entryId: src.id, entryCategory: CATEGORY_BY_SOURCE_KIND[src.kind] } : undefined, cat),
+      stake: enjeuDAgirMalgre(src, cat),
       ...(echec ? { meta: { echec: { ops: echec, ...(src ? { source: src } : {}) } } } : {}),
     }, cat)),
   ].flatMap((etape) => etape ?? []);
@@ -332,7 +324,7 @@ function etapeDesTenebres(get: Get, c: Combatant, lanceur: Combatant): BuiltCasc
 /** Dit au siège du héros `c` le Sort de chaque illusion qu'il perce et a sous les yeux, une fois (op `demasquerLeFaux`, `procede`). DPG 34 l.189 */
 function direLesProcedes(get: Get, set: SetFn, c: Combatant): void {
   const etat = get(), cat = catalogueDu(etat);
-  if (c.kind !== 'heros' || !opsDuPorteur(c, 'demasquerLeFaux', cat).some((o) => o.procede)) return;
+  if (c.camp !== 'groupe' || !opsDuPorteur(c, 'demasquerLeFaux', cat).some((o) => o.procede)) return;
   for (const cible of etat.battle?.combatants ?? []) {
     const percees = enVueDe(etat, c, cible) ? illusionsPercees(c, cible, cat) : [];
     const ids = [...new Set(percees.flatMap((e) => lancerDe(e)?.spellId ?? []))];

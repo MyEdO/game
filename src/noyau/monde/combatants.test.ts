@@ -25,7 +25,7 @@ function hero(
   return blessuresSurLeProfil({
     id,
     label: id,
-    kind: 'heros',
+    camp: 'groupe',
     wounds: blessuresDeBase(10, opts.wounds ?? 10),
     dead: opts.dead ?? false,
     conditions: opts.conditions ?? [],

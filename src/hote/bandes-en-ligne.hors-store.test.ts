@@ -26,7 +26,7 @@ import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { engage } from '../noyau/creation/engagement.testkit';
 import { garanti } from '../lib/garanti';
 import { jeuBranche } from '../noyau/branchement';
-import { runFlow } from '../noyau/effets/effets';
+import { runFlow, relireLesConditionsDEtat } from '../noyau/effets/effets';
 import { avanceEtapeCascade, draineCascade, jeteursDe } from '../noyau/cascade.testkit';
 import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
 import type { Combatant } from '../engine/types';
@@ -41,7 +41,7 @@ import { bandesDesJoueurs, fermerLeSiege, siegeDe } from '../noyau/sieges';
 import { lireSave, snapshotSave, type SaveGame } from '../noyau/persistance/save';
 import { sceneAuteurDuRegistre } from '../noyau/monde/registreDesScenes';
 import { PLAGE_D_IDS } from '../noyau/idsDuMonde';
-import { fenetreDeLaBande, partieDeLAffaire } from '../noyau/partieDeLaBande';
+import { fenetreDeLaBande, partieDeLAffaire, partieDeLaBande as partieDeLaBandeDuMonde } from '../noyau/partieDeLaBande';
 import { jusquAuBout } from '../lib/jusquAuBout';
 import { ordresDuSiege, siegesEnAttente } from '../noyau/tourDeCampagne/sieges';
 import { rapportDeLaRencontre, refusDeLaRencontreDistante } from '../noyau/tourDeCampagne/rencontre';
@@ -79,6 +79,7 @@ import {
   tenirAuSiege,
   tenue,
   tourDeTenue,
+  tuer,
 } from '../bandesEnLigne.testkit';
 
 poserLeBanc();
@@ -138,6 +139,49 @@ describe('les bandes d’une session', () => {
     const { o, bande } = session();
     expect(geste(o, 'affecterLaCompagnieAuSiege', bande, null)).toBeNull();
     expect([compagnieParId(o.partie.etat(), bande)!.participant, bandesDesJoueurs(o.partie.etat())]).toMatchObject([undefined, [{ participant: 0 }]]);
+  });
+});
+
+describe('l’objectif secret d’une bande (MyEdO/game#5278)', () => {
+  it('ne part que chez elle, son solde compris ; sa révélation atteint une bande qui ne la voit pas', () => {
+    const TITRE = 'Voler le sceau de fixture';
+    const { o, bande, carl } = sessionDeTrois(E, { ...JEU_A_RESERVE, reglageDuTour: { ...REGLAGE, vue: 'voisins' } } as never);
+    expect(geste(o, 'affecterLaCompagnieAuSiege', carl, 2)).toBeNull();
+    const chez = (compagnie: string) => (JSON.parse(JSON.stringify(partieDeLaBandeDuMonde(o.partie.etat(), compagnie, 1))) as SaveGame).data;
+    const pose = { type: 'setObjective', id: 'sceau', titre: TITRE, desc: TITRE, secret: true, when: { kind: 'flag', expr: 'sceau-vole' } } as Effect;
+    effet(pose, 'anna');
+    expect(chez(bande).objectives).toMatchObject([{ id: 'sceau', secret: true, porteur: { heros: 'anna' } }]);
+    expect(JSON.stringify(chez(carl))).not.toContain(TITRE);
+    poser('sceau-vole', 'anna');
+    expect(chez(bande).objectifsSoldes.map((x) => x.id)).toEqual(['sceau']);
+    expect([JSON.stringify(chez(carl)).includes(TITRE), JSON.stringify(o.partie.etat().journal).includes(TITRE)]).toEqual([false, false]);
+    effet({ type: 'revelerLesObjectifs' }, 'anna');
+    const revele = { genre: 'objectif-revele', objectif: { nom: TITRE }, porteur: { id: 'anna' } };
+    expect([bande, carl].map((c) => chez(c).faitsDuTour.map((f) => f.fait).filter((f) => f.genre === 'objectif-revele'))).toMatchObject([[revele], [revele]]);
+  });
+
+  it('révélé dans la partie de sa bande, il se dit au monde à son retour, une fois', () => {
+    const { o, bande } = session();
+    effet({ type: 'setObjective', id: 'sceau', titre: 'Voler le sceau de fixture', desc: 'Voler le sceau de fixture', secret: true } as Effect, 'anna');
+    const { chez } = chezElle(o, bande);
+    const reveles = (p: PartieAuGroupe) => p.partie.etat().faitsDuTour.filter((f) => f.fait.genre === 'objectif-revele').length;
+    effet({ type: 'revelerLesObjectifs' }, 'anna');
+    expect([reveles(chez), reveles(o)]).toEqual([1, 0]);
+    expect(o.partie.rendreLaBande(renvoyee(chez)).refus).toBeUndefined();
+    expect(reveles(o)).toBe(1);
+    expect(o.partie.etat().objectives.find((x) => x.id === 'sceau')).not.toHaveProperty('secret');
+  });
+});
+
+describe('l’objectif secret d’une bande anéantie (MyEdO/game#5278)', () => {
+  it('se révèle seul : celui d’une bande qui joue encore reste tu', () => {
+    const { o, carl } = sessionDeTrois();
+    geste(o, 'affecterLaCompagnieAuSiege', carl, 2);
+    for (const id of ['anna', 'carl']) effet({ type: 'setObjective', id: `secret-${id}`, titre: id, desc: id, secret: true } as Effect, id);
+    tuer(o, 'anna', 'garde');
+    const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+    relireLesConditionsDEtat(get, set);
+    expect([get().partyWiped, get().objectives.filter((x) => x.secret).map((x) => x.id)]).toEqual([true, ['secret-carl']]);
   });
 });
 
@@ -587,7 +631,7 @@ describe('les minuteries d’une session', () => {
     const [camps, tests] = [true, false].map((camp) => dUnTrait.etapes.map((e) => String(e)).filter((e) => e.startsWith('campement') === camp));
     expect(camps, 'le camp de chaque bande').toEqual(expect.arrayContaining(['campement,anna', 'campement,meneur']));
     expect(new Set(tests), 'chaque Test du tour, aux deux bandes').toEqual(new Set([
-      'testDeScene,meneur', ...['anna', 'garde', 'meneur'].flatMap((id) => [`cauchemar,${id}`, `dessoulage,${id}`]),
+      'round,', 'testDeScene,meneur', ...['anna', 'garde', 'meneur'].flatMap((id) => [`cauchemar,${id}`, `dessoulage,${id}`]),
     ]));
     expect(jouer(true)).toEqual(dUnTrait);
   });
@@ -824,7 +868,7 @@ describe('ce que le monde refuse d’une bande', () => {
     aLaBande({ op: 'money', montant: { brass: 240 } } as GameOp);
     expect(o.partie.rendreLaBande(renvoyee(chez)).refus).toEqual({ motif: 'mainTenue' });
     const auCombat = chezElle(o, bande).chez;
-    auCombat.partie.entrer({ scene: sceneAuteurDuRegistre(`scene-${C}`)!, combat: { rencontre: REGLAGE.rencontre, camps: { groupe: [{ compagnie: bande, membres: ['anna', 'garde'] }], adverses: [{ compagnie: auCombat.partie.etat().compagnies.find((c) => c.pilotage)!.id, membres: ['g1'] }] } } });
+    auCombat.partie.entrer({ scene: sceneAuteurDuRegistre(`scene-${C}`)!, combat: { rencontre: REGLAGE.rencontre, camps: { groupe: [{ compagnie: bande, membres: ['anna', 'garde'] }], adverses: [[{ compagnie: auCombat.partie.etat().compagnies.find((c) => c.pilotage)!.id, membres: ['g1'] }]] } } });
     expect(auCombat.partie.etat().battle, 'prémisse').not.toBeNull();
     expect(o.partie.rendreLaBande(renvoyee(auCombat)).refus).toEqual({ motif: 'tourApresLeCombat' });
   });

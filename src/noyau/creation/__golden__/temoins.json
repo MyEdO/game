@@ -500,7 +500,8 @@
    },
    {
     "talentId": "magie-mineure",
-    "times": 1
+    "times": 1,
+    "sortsOfferts": 3
    }
   ],
   "skills": [

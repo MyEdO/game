@@ -160,7 +160,7 @@ describe('#1479 — le mono qu’AUCUN humain ne tient ne bloque plus la cascade
   it('héros conduit par l’IA : le socle TIRE son étape et la séquence la FRANCHIT (jamais une validation fermée pour toujours)', () => {
     const party = get().party.map((h, i) => (i === 0 ? { ...h, aiControlled: true } : h));
     set({ party } as never);
-    startCascade(get, set, { title: 'Sonde', purpose: 'test', steps: [jet(party[0], 'ia'), jet(party[1], 'joueur')] });
+    startCascade(get, set, { title: fixtureText('Sonde'), purpose: 'test', steps: [jet(party[0], 'ia'), jet(party[1], 'joueur')] });
     const casc = get().pendingCascade!;
     expect(casc.participants[0].result, 'personne ne la tient : le dé tombe à la pose du curseur').toBeTruthy();
     expect(casc.cursor, 'et la fenêtre s’ouvre bien SUR elle — c’est « Suivant » qui la franchit').toBe(0);
@@ -174,7 +174,7 @@ describe('#1479 — le mono qu’AUCUN humain ne tient ne bloque plus la cascade
 
   it('un porteur INCONNU (aucun combattant) ne bloque pas davantage : son étape se résout d’office', () => {
     const fantome = { ...get().party[0], id: 'FANTOME' } as Combatant;
-    startCascade(get, set, { title: 'Sonde', purpose: 'test', steps: [jet(fantome, 'inconnu')] });
+    startCascade(get, set, { title: fixtureText('Sonde'), purpose: 'test', steps: [jet(fantome, 'inconnu')] });
     expect(get().pendingCascade!.participants[0].result).toBeTruthy();
     draineCascade(get);
     expect(get().pendingCascade).toBeNull();
@@ -201,7 +201,7 @@ describe('mono non tentable = cas N=0 de la bande (LDB 09 l.30 ; #2588 Q1)', () 
     expect(step.result).toEqual(ECHEC_SANS_JET);
     expect(step.refus).toBe(refus);
     seedBattleRng(9);
-    startCascade(get, set, { title: 'Sonde', purpose: 'test', steps: [step] });
+    startCascade(get, set, { title: fixtureText('Sonde'), purpose: 'test', steps: [step] });
     get().jetLancer('cascade', 'muet');
     expect(get().pendingCascade!.participants[0].result).toEqual(ECHEC_SANS_JET);
     expect(battleRng().int(1, 1_000_000)).toBe(makeRNG(9).int(1, 1_000_000));

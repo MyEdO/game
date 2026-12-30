@@ -57,7 +57,7 @@ const INDICE = 12;
 const BE = 3;
 const BE_DU_PRETRE = 4;
 const corps = (id: string, x: number, over: Parameters<typeof combattantDeTest>[0] = { id }): Combatant => combattantDeTest({
-  kind: 'heros', label: id, pos: { x, y: 5 }, wounds: blessuresDeBase(PB), fate: 0, items: [], important: true,
+  camp: 'groupe', label: id, pos: { x, y: 5 }, wounds: blessuresDeBase(PB), fate: 0, items: [], important: true,
   characteristics: { endurance: BE * 10, force: 30, agilite: 1, 'capacite-de-tir': 60, initiative: 60 }, ...over, id,
 });
 const amorti = (c: Combatant): Combatant => {
@@ -80,7 +80,7 @@ function monter(combatants: Combatant[], catalogue: Catalogue = CAT): Banc {
   const banc = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
   const order = combatants.map((c) => c.id);
   banc.setState({
-    mode: 'battle', scene: emptyScene('s', 30, 12), party: combatants.filter((c) => c.kind === 'heros'), facing: {}, pendingCascade: null, suspendedCascades: [], pendingLogQueue: [], gameTime: 720,
+    mode: 'battle', scene: emptyScene('s', 30, 12), party: combatants.filter((c) => c.camp === 'groupe'), facing: {}, pendingCascade: null, suspendedCascades: [], pendingLogQueue: [], gameTime: 720,
     battle: { combatants, order, baseOrder: order, turn: 0, round: 1, acted: false, action: null, movementUsed: 0, movedPreAction: false, reachable: new Map(), selectedSpellId: null, log: [], zones: [], over: null } as never,
   });
   return banc;
@@ -92,7 +92,7 @@ const servie = (b: Banc, id: string): boolean => relu(b, id).items![0].usagesDeP
 const sonne = (b: Banc, id: string): boolean => relu(b, id).conditions.some((c) => c.id === 'sonne');
 
 const JET = { roll: 10, target: 90, base: 90, success: true, sl: drFixe(5), isDouble: false, isCritical: false, isFumble: false } as never;
-const cracheur = (arg?: string, over: Partial<Combatant> = {}): Combatant => corps('l', 5, { id: 'l', kind: 'ennemi', ...over, traits: [{ id: 'souffle', value: INDICE, ...(arg ? { arg } : {}) }] });
+const cracheur = (arg?: string, over: Partial<Combatant> = {}): Combatant => corps('l', 5, { id: 'l', camp: 'ennemis', ...over, traits: [{ id: 'souffle', value: INDICE, ...(arg ? { arg } : {}) }] });
 /** `l` souffle sur `v` ; chaque dé d'objet tombe à `objet`, chaque sauvegarde à `sauvegarde`, tout Test est raté ; rend le genre des étapes jouées. */
 function souffler(b: Banc, { objet = 4, sauvegarde = 1 } = {}): string[] {
   const { catalogue } = b.getState();
@@ -134,7 +134,7 @@ describe('le premier coup amorti (LSS 42 l.65)', () => {
 
   it('ne retranche rien d’une attaque qui ignore le Bonus d’Endurance, et se consomme', () => {
     const etreindre = (v: Combatant): [number, boolean] => {
-      const b = monter([corps('l', 5, { id: 'l', kind: 'ennemi' }), v]);
+      const b = monter([corps('l', 5, { id: 'l', camp: 'ennemis' }), v]);
       b.getState().ensemencerLeTirage(7);
       manoeuvrer(b, 'etreinte-glaciale', JET);
       return [perdues(b, 'v'), amortiReste(b, 'v')];
@@ -165,7 +165,7 @@ describe('l’objet qui absorbe (ADE II 21 l.479)', () => {
   });
 
   it('un ennemi : le même dé, tiré sans fenêtre, une seule fois', () => {
-    const b = monter([cracheur('electrique', { kind: 'heros' }), opale(corps('v', 8, { id: 'v', kind: 'ennemi' }))]);
+    const b = monter([cracheur('electrique', { camp: 'groupe' }), opale(corps('v', 8, { id: 'v', camp: 'ennemis' }))]);
     expect(souffler(b)).not.toContain('absorption');
     const absorbees = INDICE - BE - perdues(b, 'v');
     expect(absorbees).toBeGreaterThanOrEqual(1);
@@ -201,13 +201,13 @@ describe('le Martyr (LDB 43 l.107)', () => {
   });
 
   it('la perte de Blessures d’une manœuvre reste à la cible, avec ses défenses (LDB 85 l.138)', () => {
-    const b = monter([corps('l', 5, { id: 'l', kind: 'ennemi' }), garde(amorti(opale(corps('v', 6)))), pretre()]);
+    const b = monter([corps('l', 5, { id: 'l', camp: 'ennemis' }), garde(amorti(opale(corps('v', 6)))), pretre()]);
     expect(manoeuvrer(b, 'etreinte-glaciale', JET)).toContain('absorption');
     expect([perdues(b, 'pretre'), perdues(b, 'v') >= 6, amortiReste(b, 'v'), servie(b, 'v')]).toEqual([0, true, false, true]);
   });
 
   it('le prêtre reçoit aussi les Dégâts d’une manœuvre qui n’est pas une attaque ; la cible garde son amorti et son objet', () => {
-    const b = monter([corps('l', 5, { id: 'l', kind: 'ennemi', characteristics: { initiative: 10 } }), garde(amorti(opale(corps('v', 7)))), pretre()]);
+    const b = monter([corps('l', 5, { id: 'l', camp: 'ennemis', characteristics: { initiative: 10 } }), garde(amorti(opale(corps('v', 7)))), pretre()]);
     expect(manoeuvrer(b, 'hurlement-fantomatique', null)).not.toContain('absorption');
     expect([perdues(b, 'pretre'), perdues(b, 'v'), amortiReste(b, 'v'), servie(b, 'v')]).toEqual([10, 0, true, false]);
   });
@@ -229,7 +229,7 @@ describe('hors d’un coup reçu, rien ne se consomme', () => {
   });
 
   it('la manœuvre qui n’est pas une attaque blesse sa cible (LDB 85 l.170)', () => {
-    const b = monter([corps('l', 5, { id: 'l', kind: 'ennemi' }), amorti(opale(corps('v', 7)))]);
+    const b = monter([corps('l', 5, { id: 'l', camp: 'ennemis' }), amorti(opale(corps('v', 7)))]);
     expect(manoeuvrer(b, 'hurlement-fantomatique', null)).not.toContain('absorption');
     expect([perdues(b, 'v'), amortiReste(b, 'v'), servie(b, 'v')]).toEqual([10, true, false]);
   });
@@ -253,7 +253,7 @@ describe('un coup qui ignore le Bonus d’Endurance (ACE 33 l.89 ; LDB 46 l.104)
     manœuvre: (b) => { souffler(b); },
   };
   const subir = (nom: string, ignoreBE: boolean, v: Combatant, cat: Catalogue = CAT, sociabilite: number | undefined = undefined): Banc => {
-    const b = monter([nom === 'manœuvre' ? cracheur(undefined, { kind: 'heros' }) : corps('l', 7, { id: 'l', kind: 'ennemi' }), v, pretre(sociabilite)], cat);
+    const b = monter([nom === 'manœuvre' ? cracheur(undefined, { camp: 'groupe' }) : corps('l', 7, { id: 'l', camp: 'ennemis' }), v, pretre(sociabilite)], cat);
     coups[nom]!(b, ignoreBE);
     drainer(b);
     return b;
@@ -277,7 +277,7 @@ describe('un coup qui ignore le Bonus d’Endurance (ACE 33 l.89 ; LDB 46 l.104)
     ['5e', 'arme', 20, 2], ['5e', 'Projectile', 20, 2], ['5e', 'manœuvre', 20, 2], ['5e', 'manœuvre', 0, 0],
   ] as const)('%s, %s, Sociabilité du prêtre %i : son Bonus d’Endurance gagne %i (LDB 43 l.107 ; CRB 067 l.288)', (coeur, nom, sociabilite, ajout) => {
     const cat = coeur === '4e' ? CAT : CAT_5E;
-    const v = (): Combatant => corps('v', 8, { id: 'v', kind: 'ennemi' });
+    const v = (): Combatant => corps('v', 8, { id: 'v', camp: 'ennemis' });
     const nu = perdues(subir(nom, false, v(), cat), 'v');
     const b = subir(nom, false, garde(v(), cat), cat, sociabilite);
     expect(nu + BE).toBeGreaterThan(BE_DU_PRETRE + ajout);
@@ -302,7 +302,7 @@ describe('un coup qui ignore le Bonus d’Endurance (ACE 33 l.89 ; LDB 46 l.104)
     ['Résistance du prêtre', undefined, nu, resistant, DEGATS],
   ] as const)('Martyr, %s : les Dégâts de la cible, réduits par le prêtre selon le Projectile (LDB 43 l.107 ; LDB 48 l.106, l.397)', (_, domaine, surLaCible, surLePretre, degats) => {
     const sort = { ...trait(false), domain: domaine && { id: domaine } } as SpellData;
-    const b = monter([corps('l', 7, { id: 'l', kind: 'ennemi', characteristics: { 'force-mentale': 30 } }), garde(surLaCible(corps('v', 8))), surLePretre(pretre())]);
+    const b = monter([corps('l', 7, { id: 'l', camp: 'ennemis', characteristics: { 'force-mentale': 30 } }), garde(surLaCible(corps('v', 8))), surLePretre(pretre())]);
     applyCast(b.getState, b.setState, PASSE, relu(b, 'l'), [relu(b, 'v')], sort, evaluateMissile(relu(b, 'l'), relu(b, 'v'), sort, INCANTATION, undefined, 0, CAT), true, undefined, undefined);
     drainer(b);
     expect([perdues(b, 'pretre'), perdues(b, 'v')]).toEqual([degats - 2 * BE_DU_PRETRE, 0]);
@@ -313,7 +313,7 @@ describe('le Martyr, pour tout Dégât (LDB 43 l.107 ; CRB 067 l.288)', () => {
   const DEGATS = 20;
   const degats = (over: object = {}): GameOp => ({ op: 'wounds', amount: DEGATS, ignoreTB: false, ignoreAP: true, ...over }) as GameOp;
   const CHUTE: GameOp = { op: 'fall', hauteur: { metres: 4 } } as GameOp;
-  const ennemi = (): Combatant => corps('l', 5, { id: 'l', kind: 'ennemi' });
+  const ennemi = (): Combatant => corps('l', 5, { id: 'l', camp: 'ennemis' });
   const appliquer = (b: Banc, ops: GameOp[]) => applyLeafOps(b.getState, b.setState, relu(b, 'v'), { type: 'ops', on: 'target', ops }, { idNeuf: idsDeTest, auteurId: null });
   const incanter = (b: Banc, id: string): string[] => {
     applyCast(b.getState, b.setState, PASSE, relu(b, 'l'), [relu(b, 'v')], entreeDe('spells', id, b.getState().catalogue)!, INCANTATION, false);
@@ -337,7 +337,7 @@ describe('le Martyr, pour tout Dégât (LDB 43 l.107 ; CRB 067 l.288)', () => {
     ['poing-de-la-vengeance', '5e', CAT_5E, recu(10 + 3, 2)],
     ['comete-a-deux-queues', '4e', CAT, 10 + 4],
   ] as const)('le Miracle %s, %s', (id, _coeur, cat, attendu) => {
-    const l = corps('l', 5, { id: 'l', kind: 'ennemi', characteristics: { 'force-mentale': 30 } });
+    const l = corps('l', 5, { id: 'l', camp: 'ennemis', characteristics: { 'force-mentale': 30 } });
     const b = monter([l, garde(corps('v', 8), cat), pretre()], cat);
     incanter(b, id);
     expect([perdues(b, 'pretre'), perdues(b, 'v')]).toEqual([attendu, 0]);
@@ -488,7 +488,7 @@ describe('le Martyr, pour tout Dégât (LDB 43 l.107 ; CRB 067 l.288)', () => {
 
   it('l’effet qui suit lit les Blessures de la cible : aucune', () => {
     const boire = (v: Combatant): number => {
-      const b = monter([corps('l', 5, { id: 'l', kind: 'ennemi', wounds: { ...blessuresDeBase(PB), current: 5 } }), v, pretre()]);
+      const b = monter([corps('l', 5, { id: 'l', camp: 'ennemis', wounds: { ...blessuresDeBase(PB), current: 5 } }), v, pretre()]);
       applyLeafOps(b.getState, b.setState, relu(b, 'v'), { type: 'ops', on: 'target', ops: [degats(), { op: 'lifeSteal', num: 1, den: 1 } as GameOp] }, { idNeuf: idsDeTest, auteurId: 'l', caster: relu(b, 'l') });
       return relu(b, 'l').wounds.current - 5;
     };

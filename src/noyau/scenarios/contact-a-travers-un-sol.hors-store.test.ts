@@ -15,7 +15,7 @@ import { aiAvailableFreeAttack } from '../combat/attaque';
 import { attackEnv } from '../combat/environnement';
 import { attackPlan } from '../combat/resolution';
 import { buildAiInput } from '../combat/vueIA';
-import { collapseStructure } from '../combat/critique';
+import { collapseStructure } from '../combat/critiqueDeStructure';
 import { cliquerSurLeCombattant } from '../combatOrParty';
 import { hoverTargeting } from '../targeting';
 import { effectifAuContactParmi } from '../combat/surnombre';
@@ -36,7 +36,7 @@ import { poserLesBlessures } from '../../engine/characteristics';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
-const duel = (scenarioId: string, encId: string, tiers?: 'heros' | 'ennemi') =>
+const duel = (scenarioId: string, encId: string, tiers?: 'groupe' | 'ennemis') =>
   ouvrirLeDuel(banc, testScenarios.find((s) => s.id === scenarioId)!.construire(idsDeTest, banc.getState().catalogue), encId, tiers);
 
 /** Une mêlée offerte à `A` contre `B` qui se joue à travers un sol : l'attaque directe, ou une arrivée (Charge,
@@ -97,7 +97,7 @@ describe('#4090 — la barge d’embuscade-fluviale : sa cale sous son pont', ()
   });
 
   it('l’attaque gratuite de la Frénésie va au héros légitime, pas à celui que le sol sépare et que la liste nomme d’abord', () => {
-    const { H, E, T, poser } = duel('embuscade-fluviale', 'enc-fluvial', 'heros');
+    const { H, E, T, poser } = duel('embuscade-fluviale', 'enc-fluvial', 'groupe');
     const H2 = T!;
     const b = banc.getState().battle!;
     b.combatants = [H, ...b.combatants.filter((c) => c !== H)];
@@ -114,7 +114,7 @@ describe('#4090 — la barge d’embuscade-fluviale : sa cale sous son pont', ()
   });
 
   it('la Charge réelle du joueur vers la cale pose sa position d’arrivée : sous le pont, hors de contact du pont, et aucun Engagement à travers lui', () => {
-    const { H, E, T, poser } = duel('embuscade-fluviale', 'enc-fluvial', 'ennemi');
+    const { H, E, T, poser } = duel('embuscade-fluviale', 'enc-fluvial', 'ennemis');
     const D = T!;
     poser(E, { x: 4, y: 9, z: 0 });
     poser(D, { x: 5, y: 9, z: 1 });
@@ -144,7 +144,7 @@ describe('#4090 — la barge d’embuscade-fluviale : sa cale sous son pont', ()
   });
 
   it('le soin de combat ne s’offre pas à l’allié blessé en cale sous le soigneur du pont, il s’offre à l’allié du même pont', () => {
-    const { H, T, poser } = duel('embuscade-fluviale', 'enc-fluvial', 'heros');
+    const { H, T, poser } = duel('embuscade-fluviale', 'enc-fluvial', 'groupe');
     const H2 = T!;
     poserLesBlessures(H2, { ...H2.wounds, current: 1 });
     banc.setState({ battle: { ...banc.getState().battle!, action: 'soins' } });
@@ -182,12 +182,12 @@ describe('#4090 — embuscade-fluviale : le Surnombre ne compte que des Personna
    *  grappins, un héros H au contact de la barge des pirates et d’un Pirate E, déjà sous la Peur de E, qui n'a donc rien à
    *  gagner à l'intimider, et, sur demande, un second Pirate D au contact de H ; c'est au tour de E, piloté par l'IA. La morale est celle du banc (`SANS_DEROUTE`), pas celle de la
    *  rencontre, que les pirates écartés du duel feraient tester. */
-  function abordage(second?: 'ennemi') {
+  function abordage(second?: 'ennemis') {
     const { H, E, T: D, poser } = duel('embuscade-fluviale', 'enc-fluvial', second);
     const coques = banc.getState().battle!.combatants.filter((c) => isVehicle(c));
     for (const c of coques) delete c.dead;
     for (const a of banc.getState().battle!.amarrages ?? []) a.reunies = true;
-    const B = coques.find((c) => c.kind === 'ennemi')!;
+    const B = coques.find((c) => c.camp === 'ennemis')!;
     poser(H, { x: 4, y: 1, z: 0 });
     poser(E, { x: 3, y: 1, z: 0 });
     if (D) poser(D, { x: 5, y: 1, z: 0 });
@@ -211,7 +211,7 @@ describe('#4090 — embuscade-fluviale : le Surnombre ne compte que des Personna
     engage(B, H);
     expect(distanceDeContact(banc.getState().scene, B, H), 'la barge des pirates touche le héros').toBe(1);
     expect(distanceDeContact(banc.getState().scene, E, H)).toBe(1);
-    expect(effectifAuContactParmi(banc.getState().scene, banc.getState().battle!.combatants, H, 'hostile')).toBe(1);
+    expect(effectifAuContactParmi(banc.getState().scene, banc.getState().battle!.combatants, H, 'ennemis')).toBe(1);
     expect(attaqueDeE(H, E)).toBeUndefined();
   });
 
@@ -219,8 +219,8 @@ describe('#4090 — embuscade-fluviale : le Surnombre ne compte que des Personna
     { lie: false, ligne: undefined },
     { lie: true, ligne: ligneDeRegle('superiorite-numerique', 'deux-contre-un') },
   ])('la mêlée réelle du Pirate lit le lien du second Pirate : Engagé = $lie', ({ lie, ligne }) => {
-    const { H, E, D } = abordage('ennemi');
-    expect(effectifAuContactParmi(banc.getState().scene, banc.getState().battle!.combatants, H, 'hostile')).toBe(2);
+    const { H, E, D } = abordage('ennemis');
+    expect(effectifAuContactParmi(banc.getState().scene, banc.getState().battle!.combatants, H, 'ennemis')).toBe(2);
     if (lie) engage(D!, H);
     expect(attaqueDeE(H, E)).toEqual(ligne);
   });

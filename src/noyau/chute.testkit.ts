@@ -23,7 +23,7 @@ export let banc: Banc;
 /** Marin minimal — BE 3, PA 0, assez de PB pour encaisser 3×20 m. */
 export const marin = (id: string, over: Partial<Combatant> = {}): Combatant =>
   combattantDeTest({
-    id, label: id, kind: 'pnj',
+    id, label: id, camp: 'neutre',
     characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 42, agilite: 36, dexterite: 36, intelligence: 31, 'force-mentale': 31, sociabilite: 36 },
     skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, wounds: blessuresDeBase(200), advantage: elanFixe(0), ...over,

@@ -43,14 +43,14 @@ const grave = (id: string, rune?: string, n = 1, arg?: string): ItemInstance => 
 };
 const porteur = (it: ItemInstance, reste: Partial<Combatant> = {}, autres: ItemInstance[] = []): Combatant => {
   const c = combattantDeTest({
-    id: 'h', characteristics: { 'capacite-de-combat': 60 }, kind: 'heros', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(20), items: [it, ...autres],
+    id: 'h', characteristics: { 'capacite-de-combat': 60 }, camp: 'groupe', pos: { x: 0, y: 0 }, wounds: blessuresDeBase(20), items: [it, ...autres],
     loadouts: [{ id: 'main', main: it.kind === 'melee' ? it.uid : undefined }] as Combatant['loadouts'], activeLoadoutId: 'main', ...reste,
   });
   recomputeLoadout(c);
   return c;
 };
 const cible = (reste: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id: 'e', kind: 'ennemi', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60), ...reste });
+  combattantDeTest({ id: 'e', camp: 'ennemis', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60), ...reste });
 
 /** L'attaque de `a` sur `c` au jet `jet`, sans défense. */
 const attaquer = (a: Combatant, c: Combatant, jet: number, location: HitLocation = 'corps'): AttackResult =>
@@ -236,7 +236,7 @@ describe.each(['4e', '5e'] as const)('le geste de mêlée sous une rune, cœur %
     resolveMelee(a, c, a.weapons[0], desDe(desEnSuite(jets, { ensuite: 50 })), { defense, location }, sous);
   const arme = (id: string, rune?: string, n = 1, reste: Partial<Combatant> = {}): Combatant => porteur(grave(id, rune, n), reste);
   const enArmure = (rune: string | undefined, n = 1, reste: Partial<Combatant> = {}, ...autres: ItemInstance[]): Combatant =>
-    porteur(grave('epee'), { id: 'e', kind: 'ennemi', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60), ...reste }, [grave('plastron-en-gromril', rune, n), ...autres]);
+    porteur(grave('epee'), { id: 'e', camp: 'ennemis', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60), ...reste }, [grave('plastron-en-gromril', rune, n), ...autres]);
 
   it('Célérité : -30 à la parade de Corps à corps, l’arme de parade fût-elle Rapide ; rien à l’Esquive (DPG 34 l.115)', () => {
     const cibleDe = (attaquante: Combatant, mode: 'parade' | 'esquive', parade = 'epee') => coup(attaquante, arme(parade, undefined, 1, { id: 'e' }), [12, 50], mode).defenderDetail!.target;

@@ -596,8 +596,8 @@ describe('Tirs déviés (LDB 14 l.104, l.114) : la ligne chiffrée de la victime
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const [cible, voisin, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const [cible, voisin, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
     H.pos = { x: 10, y: 10 };
     cible.pos = { x: 13, y: 10 };
     voisin.pos = { x: 13, y: 11 };
@@ -626,8 +626,8 @@ describe('Tirs déviés (LDB 14 l.104, l.114) : la ligne chiffrée de la victime
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const [tireur, voisin, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const [tireur, voisin, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
     H.pos = { x: 10, y: 10 };
     voisin.pos = { x: 11, y: 10 };
     tireur.pos = { x: 14, y: 10 };

@@ -53,19 +53,21 @@ export const equipeDeLaPiece = (piece: QualityCarrier, cat: Catalogue): number =
 export interface ServiceDeLaPiece {
   aptes: number;
   qualifies: number;
+  /** La nacelle qui porte la pièce est instable (`ShipPoste.instable`). DPG 29 l.38 */
+  instable?: true;
 }
 
 /** Le service de `poste`, que `chef` commande, parmi `combatants` ; une pièce sans Groupe n'exige aucune Compétence. PUR. */
 export function serviceDeLaPiece(poste: ShipPoste, chef: Combatant, combatants: readonly Combatant[], cat: Catalogue): ServiceDeLaPiece {
   const aptes = exposedCrew((poste.crewIds ?? []).flatMap((id) => combatants.find((c) => c.id === id) ?? []));
   const engin = poste.item.weaponGroup ? mannedPosteWeapon(chef, poste, cat) : undefined;
-  return { aptes: aptes.length, qualifies: engin ? aptes.filter((c) => hasWeaponGroupSkill(c, engin, 'distance')).length : aptes.length };
+  return { aptes: aptes.length, qualifies: engin ? aptes.filter((c) => hasWeaponGroupSkill(c, engin, 'distance')).length : aptes.length, ...(poste.instable ? { instable: true } : {}) };
 }
 
-/** `weapon` telle que la tire ce service : l'Arme d'équipe, la machine de guerre et les servants manquants. Partagé par le
- *  tir d'une pièce et la bordée. MDG 58 l.13-25 ; ADE II 29 l.124 ; DPG 27 l.7 */
-export function armeServie(weapon: Weapon, { aptes, qualifies }: ServiceDeLaPiece, cat: Catalogue): Weapon {
+/** `weapon` telle que la tire ce service : l'Arme d'équipe, la machine de guerre, les servants manquants et la nacelle instable. Partagé par le
+ *  tir d'une pièce et la bordée. MDG 58 l.13-25 ; ADE II 29 l.124 ; DPG 27 l.7 ; DPG 29 l.38 */
+export function armeServie(weapon: Weapon, { aptes, qualifies, instable }: ServiceDeLaPiece, cat: Catalogue): Weapon {
   const manquants = entreeDe('siegeEngines', weapon.trappingId, cat)?.malusParServant ? equipeDeLaPiece(weapon, cat) - qualifies : 0;
   const servie = warMachineFireWeapon(crewedFireWeapon(weapon, qualifies, cat), aptes, cat);
-  return manquants > 0 ? { ...servie, servantsManquants: manquants } : servie;
+  return { ...servie, ...(manquants > 0 ? { servantsManquants: manquants } : {}), ...(instable ? { nacelleInstable: true } : {}) };
 }

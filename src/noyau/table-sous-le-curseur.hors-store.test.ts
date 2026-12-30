@@ -235,7 +235,7 @@ describe('#1426 — les portes du curseur', () => {
     seedBattleRng(11);
     set({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 1), pendingCascade: null, suspendedCascades: [], battle: null });
     startCascade(get, set, {
-      title: 'Portes', purpose: 'test',
+      title: fixtureText('Portes'), purpose: 'test',
       steps: [etapeAffichage('p0'), etapeTableMonde('p1')],
     });
     const casc = get().pendingCascade!;
@@ -277,7 +277,7 @@ describe('#1426 — les portes du curseur', () => {
     set({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 1), pendingCascade: null, suspendedCascades: [], battle: null });
     profondeurs.length = 0;
     const steps = [...Array(PAS_DE_CHARGE)].map((_, i) => etapeTableMonde(`charge-${i}`, cleDeFixture('sonde-charge')));
-    startCascade(get, set, { title: 'Charge', purpose: 'test', steps });
+    startCascade(get, set, { title: fixtureText('Charge'), purpose: 'test', steps });
     expect(get().pendingCascade!.participants[0].table!.result, 'la 1ʳᵉ est tirée à l’ouverture').toBeTruthy();
     get().jetValider('cascade'); // UN geste : le socle franchit toutes les suivantes
     expect(get().pendingCascade, 'la séquence est allée jusqu’à son dénouement').toBeNull();
@@ -357,7 +357,7 @@ describe('#1426 LOT 1 — table sous le curseur : la fenêtre la joue quand un s
     seedBattleRng(3);
     set({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 1), pendingCascade: null, suspendedCascades: [], battle: null });
     startCascade(get, set, {
-      title: 'Franchissement', purpose: 'test',
+      title: fixtureText('Franchissement'), purpose: 'test',
       steps: [etapeAffichage('av'), etapeTableMonde('t'), etapeAffichage('ap')],
     });
     expect(get().pendingCascade!.cursor).toBe(0);
@@ -372,7 +372,7 @@ describe('#1426 LOT 1 — table sous le curseur : la fenêtre la joue quand un s
     seedBattleRng(5);
     set({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 1), pendingCascade: null, suspendedCascades: [], battle: null });
     startCascade(get, set, {
-      title: 'Reprise', purpose: 'test',
+      title: fixtureText('Reprise'), purpose: 'test',
       steps: [etapeAffichage('sus', cleDeFixture('sonde-suspend')), etapeTableMonde('t2'), etapeAffichage('fin')],
     });
     // L'applier SUSPEND la séquence en plein vol ; la couture de CLÔTURE (`dispatchCascadeDone`,
@@ -406,7 +406,7 @@ describe('#1426 LOT 1 — table sous le curseur : la fenêtre la joue quand un s
       label: fixtureText('Table d’acteur'), table: { tableId: TABLE_SONDE },
       stake: { key: { dataset: 'combat', kind: 'mutation' } },
     })!;
-    startCascade(get, set, { title: 'Contrôle', purpose: 'test', steps: [etape] });
+    startCascade(get, set, { title: fixtureText('Contrôle'), purpose: 'test', steps: [etape] });
     expect(etapeCourante()!.table!.result, 'une table d’ACTEUR reste à la main de son porteur').toBeUndefined();
     const avant = get().pendingCascade;
     get().jetValider('cascade');

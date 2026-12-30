@@ -138,13 +138,12 @@ const ouverteSelon = (c: CareerData, sp: SpeciesData, table: ReadonlySet<string>
 export const carriereOuverteA = (c: CareerData, sp: SpeciesData, cat: Catalogue): boolean => ouverteSelon(c, sp, surLaTable(sp, cat).table, cat);
 
 /** Les carrières ouvertes au choix de `sp` (`carriereOuverteA`), aucune sans espèce ; toutes les carrières offertes
- *  (`carriereOfferte`) si `ignoreRestrictions`, espèce ou non, sauf celles que leurs `races` réservent à des espèces
- *  `horsDeLaCreation`. Une espèce `horsDeLaCreation` garde ses restrictions. LDB 05 l.208, l.310-316 ; CRB 013 l.7 ; ADE3 72 */
+ *  (`carriereOfferte`) si `ignoreRestrictions`, espèce ou non, sauf celles que leurs `races` réservent à des races
+ *  sans espèce ou aux espèces `horsDeLaCreation`. Une espèce `horsDeLaCreation` garde ses restrictions. LDB 05 l.208, l.310-316 ; CRB 013 l.7 ; ADE3 72 */
 export function careersForSpecies(sp: SpeciesData | undefined, ignoreRestrictions: boolean, cat: Catalogue): CareerData[] {
   if (ignoreRestrictions && !sp?.horsDeLaCreation) {
-    const especes = collectionDuCatalogue('species', cat);
-    const [connues, deLaCreation] = [especes, especes.filter((e) => !e.horsDeLaCreation)].map((x) => new Set<string | undefined>(x.map((e) => e.refChar.id)));
-    return collectionDuCatalogue('careers', cat).filter((c) => carriereOfferte(c, cat) && (!c.races?.some((race) => connues.has(race)) || c.races.some((race) => deLaCreation.has(race))));
+    const deLaCreation = new Set<string | undefined>(collectionDuCatalogue('species', cat).flatMap((e) => (e.horsDeLaCreation ? [] : [e.refChar.id])));
+    return collectionDuCatalogue('careers', cat).filter((c) => carriereOfferte(c, cat) && (c.races?.some((race) => deLaCreation.has(race)) ?? true));
   }
   return sp ? [...surLaTable(sp, cat).ouvertes] : [];
 }

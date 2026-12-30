@@ -23,8 +23,6 @@ export const SUJETS = Object.freeze({
   'src/compendium-field-editability-guard.test.ts': [...FORMULAIRE, 'src/hote/compendium', 'src/compendiumJoue'],
   'src/scene-field-editability-guard.test.ts': [...EDITEUR, 'src/scene-field'],
   'src/scene-field-credit-guard.test.ts': [...EDITEUR, 'src/scene-field'],
-  'src/carte-field-editability-guard.test.ts': [...EDITEUR, 'src/carte-field'],
-  'src/narratif-field-editability-guard.test.ts': [...EDITEUR, 'src/narratif-field'],
   'src/eslint-ordre-total-et-purete.test.ts': ['scripts/guards/', 'oxlint', 'src/eslint-ordre'],
   'src/hote/signalement.hors-store.test.ts': ['src/hote/signalement', 'scripts/recette/'],
   'hotes/godot/asset/element.hors-store.test.ts': ['hotes/godot/asset/', 'scripts/personnage-3d/'],
@@ -35,6 +33,10 @@ export const SUJETS = Object.freeze({
   'src/scenes/villes/interieurs-2.test.ts': VILLES,
   'src/scenes/villes/interieurs-3.test.ts': VILLES,
   'src/scenes/villes/interieurs-4.test.ts': VILLES,
+  'src/scenes/villes/interieurs-5.test.ts': VILLES,
+  'src/scenes/villes/interieurs-6.test.ts': VILLES,
+  'src/scenes/villes/interieurs-7.test.ts': VILLES,
+  'src/scenes/villes/interieurs-8.test.ts': VILLES,
   'projets/ubersreik/suites/visite.test.ts': ['projets/ubersreik/', 'hotes/immersion/', 'hotes/pions/immersion'],
 })
 

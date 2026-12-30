@@ -17,11 +17,14 @@ import {
   plafondDe,
   plancherPresent,
   edgeOf,
+  cransDeCouvertPerdus,
   structureIsDown,
   wallBetween,
+  aDesVolets,
+  croiseeOuverte,
   type WallSeg,
 } from './scene';
-import { areteOcculte, wallOnSight, croiseeOuverte } from './vueDesAretes';
+import { areteOcculte, wallOnSight } from './vueDesAretes';
 import {
   echelleDe,
   type Echelle,
@@ -47,7 +50,7 @@ import {
   ecartDesCorps,
   footprintChebyshev,
 } from './footprint';
-import { coteDuPied, espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
+import { coteDuPied, coteDuSol, espaceDeLaScene, type PiedPose } from './espaceDeLaScene';
 import { ancreDePart, casesCouvrent, partsOpaquesA, voilesDe, type PartDeZone } from './zones';
 import { pointDeCase, type Pt } from './path';
 import { METRES_PER_LEVEL, RAYON_DE_L_OEIL_M, verticalTiles } from './relief';
@@ -62,7 +65,7 @@ import {
 } from '../../engine/grid';
 import { isStructure, structureAimCell } from '../../engine/structures';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 const worst = couvertLePlusProtecteur;
 
@@ -72,7 +75,7 @@ const PIEDS_VISES_M = 0.05;
 /** Les hauteurs (m) visées en `to` : son œil (`oeilDeLaCase`), leur milieu, ses pieds (`PIEDS_VISES_M`), au-dessus de son
  *  sol. Le regard ne perd la case que s'il les perd toutes (`regardSurLaGrille`). */
 export function hauteursVisees(scene: Scene, to: PiedPose, cat: Catalogue = catalogueDuProcessus()): readonly [oeil: number, milieu: number, pieds: number] {
-  const sol = scene.deplacement === 'libre' ? coteDuPied(scene, to, cat) : hauteurDe(scene, to);
+  const sol = coteDuSol(scene, to, cat);
   const oeil = sol + oeilDeLaCase(scene, to, cat), pieds = sol + PIEDS_VISES_M;
   return [oeil, (oeil + pieds) / 2, pieds];
 }
@@ -217,8 +220,27 @@ function aretesAbritantes(from: Pt, to: Pt): { x: number; y: number; side: 'N' |
  * l'emporte, comme entre les deux arêtes d'une diagonale ; arbitrage #4105 du 2026-11-13.
  */
 export function couvertDArete(scene: Scene, de: Corps, vers: Corps, croisee: (mur: CoverClass) => CoverClass, cat: Catalogue = catalogueDuProcessus()): CoverClass {
-  return couvertDesAretes(scene, de, vers, (seg, mur) => (croiseeOuverte(seg) ? croisee(mur) : mur), cat);
+  return couvertDesAretes(scene, de, vers, (seg, mur) => (croiseeOuverte(scene, seg) ? croisee(mur) : mur), cat);
 }
+
+/** Le couvert de la Structure de l'arête `seg`, moins les crans que ses Critiques lui ont pris (`cransDeCouvertPerdus`) ; `none` sans
+ *  Structure. AA 76 l.15 ; AA 77 l.30 ; AA 77 l.34 */
+function couvertDeLaStructure(scene: Scene, seg: WallSeg, cat: Catalogue): CoverClass {
+  const pen = entreeDe('structures', seg.structure, cat)?.couvertPenalty;
+  let couvert: CoverClass = pen ? couvertDepuisDifficulte(pen) : 'none';
+  for (let n = cransDeCouvertPerdus(scene, seg); n > 0; n--) couvert = cranDeCouvertEnMoins(couvert);
+  return couvert;
+}
+
+/** La Structure de l'arête `seg`, qui donne encore un couvert, abrite-t-elle `vers` de `de` (`aretesAbritantes`, même étage) ? AA 76 l.15 */
+export const structureAbrite = (scene: Scene, seg: WallSeg, de: Corps, vers: Corps, cat: Catalogue): boolean =>
+  (de.pos.z ?? 0) === (vers.pos.z ?? 0) && (seg.z ?? 0) === (vers.pos.z ?? 0) && couvertDeLaStructure(scene, seg, cat) !== 'none'
+  && pairesEnRegard(de, vers, cat).some(([a, b]) => aretesAbritantes(a, b).some((e) => e.x === seg.x && e.y === seg.y && e.side === seg.side));
+
+/** `vers` se tient-il derrière des volets ouverts (`aDesVolets`) par où l'atteint un tir de `de` (`aretesAbritantes`) ? MDG 56 l.168 */
+export const derriereDesVolets = (scene: Scene, de: Corps, vers: Corps, cat: Catalogue): boolean =>
+  pairesEnRegard(de, vers, cat).some(([a, b]) => aretesAbritantes(a, b).some((e) =>
+    aretesA(scene, e.x, e.y, e.side, vers.pos.z ?? 0).some((seg) => aDesVolets(seg) && croiseeOuverte(scene, seg))));
 
 /** Le plus protecteur des couverts `valeur` des arêtes debout qui abritent `vers` de `de` (`aretesAbritantes` de chaque
  *  paire en regard, même étage) ; `mur` est le couvert de la Structure de l'arête. */
@@ -228,20 +250,21 @@ function couvertDesAretes(scene: Scene, de: Corps, vers: Corps, valeur: (seg: Wa
   let cover: CoverClass = 'none';
   for (const [a, b] of pairesEnRegard(de, vers, cat)) for (const e of aretesAbritantes(a, b)) for (const seg of aretesA(scene, e.x, e.y, e.side, z)) {
     if (structureIsDown(scene, seg)) continue;
-    const pen = entreeDe('structures', seg.structure, cat)?.couvertPenalty;
-    cover = worst(cover, valeur(seg, pen ? couvertDepuisDifficulte(pen) : 'none'));
+    cover = worst(cover, valeur(seg, couvertDeLaStructure(scene, seg, cat)));
   }
   return cover;
 }
 
 /** Couvert de la cible d'un coup de corps à corps : celui des arêtes qui l'abritent (`couvertDArete`), et celui de
- *  toute croisée ouverte par laquelle passe le coup, du côté de l'attaquant compris (arbitrage #4291 du 2026-11-15). Au
- *  déplacement libre, celui du regard d'un corps à l'autre. */
-export function couvertDuCoup(scene: Scene, attaquant: Corps, cible: Corps, croisee: (mur: CoverClass) => CoverClass, cat: Catalogue = catalogueDuProcessus()): CoverClass {
+ *  toute croisée ouverte par laquelle passe le coup, du côté de l'attaquant compris, au cran de la règle
+ *  `combat-croisee-melee-difficulte` (arbitrages #4105 du 2026-11-13 et #4291 du 2026-11-15). Au déplacement libre, celui
+ *  du regard d'un corps à l'autre. */
+export function couvertDuCoup(scene: Scene, attaquant: Corps, cible: Corps, cat: Catalogue = catalogueDuProcessus()): CoverClass {
   if (scene.deplacement === 'libre') return lineOfSightCover(scene, attaquant.pos, pointDeVueDe(cible, cible.pos), [], SANS_VOILE, cat).cover;
+  const croisee = () => couvertDepuisDifficulte(regle('combat-croisee-melee-difficulte', cat));
   return worst(
     couvertDArete(scene, attaquant, cible, croisee, cat),
-    couvertDesAretes(scene, cible, attaquant, (seg, mur) => (croiseeOuverte(seg) ? croisee(mur) : 'none'), cat),
+    couvertDesAretes(scene, cible, attaquant, (seg) => (croiseeOuverte(scene, seg) ? croisee() : 'none'), cat),
   );
 }
 

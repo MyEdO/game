@@ -10,7 +10,6 @@ import type { PlayerText } from '../i18n/playerText';
 import { designeDuSujet, designeGaranti, type RollLineSpec } from './ligneDeJet';
 import { type GenreDeCascade } from './tablesPosees';
 import {
-  contexteDuJet,
   type CadreDuTest,
   cibleBrute,
   evaluateTest,
@@ -23,7 +22,7 @@ import {
 } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import type { IdDeVoie } from './designations';
-import { peutTenter, refusNePeutTenter, type VoieDuTest } from '../engine/skills';
+import { peutTenter, refusNePeutTenter, type VoieDuTest, contexteDuSujet } from '../engine/skills';
 import { porteurParId } from './monde/combatants';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -315,14 +314,14 @@ function ligneAVoies({ actor, voies, ligne = {}, groupe = { sansSoutien: true } 
     const propre = typeof premiere.difficulty === 'function' ? premiere.difficulty(actor) : premiere.difficulty ?? difficulty;
     const teste = designeGaranti(premiere.test, actor.id);
     return {
-      teste, difficulty: propre, ...contexteDuJet(ligne),
+      teste, difficulty: propre, ...contexteDuSujet(ligne, cat),
       ...rollStep({ actor, test: { ...premiere.test, contexte: ligne.contexte }, difficulty: propre, refus: refusNePeutTenter(actor, teste) }, cat),
     };
   }
   const jeu = garanti(candidatsDuTest({ ...groupe, membres: [actor], impose: actor }, voies, { ...ligne, difficulty }, cat), actor.id, 'jet de la rangée');
   const { propose } = jeu;
   return {
-    teste: garanti(propose.teste, actor.id, 'sujet de la rangée'), difficulty: propose.difficulty, ...contexteDuJet(ligne),
+    teste: garanti(propose.teste, actor.id, 'sujet de la rangée'), difficulty: propose.difficulty, ...contexteDuSujet(ligne, cat),
     ...ligneReportee(propose), ...(propose.support ? { support: propose.support } : {}), ...(jeu.voies ? { voie: jeu.voie, voies: jeu.voies } : {}),
   };
 }
@@ -383,7 +382,7 @@ export type BandRowsSpec = BandSpec & (
 );
 
 /** La même déclaration, plus la fenêtre qu'elle ouvre (titre + finalisation). */
-export type BandOpenSpec = BandRowsSpec & { title: string; purpose: PendingCascade['purpose'] };
+export type BandOpenSpec = BandRowsSpec & { title: PlayerText; purpose: PendingCascade['purpose'] };
 
 /**
  * ÉTAT d'une rangée DÉJÀ montée. L'entrée `rows` sert des rangées NEUVES (dé non tombé) ou

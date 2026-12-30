@@ -49,7 +49,7 @@ function champ(cat: Catalogue): Scene {
       { vehicule: { id: 'dirigeable-moyen' }, label: 'Dirigeable volé', pos: APPAREIL, facing: 'E', altitude: 90, crewIds: [1, 2, 3].map((i) => `enemy-${ENC}-${i}`) },
       aBord('Pilote', { skills: [{ id: 'voile', spec: 'aeronef', value: 50 }, { id: 'savoir', spec: 'ingenierie', value: 40 }] }),
       aBord('Tireur'), aBord('Tireur'),
-      { engin: { id: 'baliste' }, pos: BALISTE, facing: 'N', side: 'allie', postes: [{ engin: { id: 'baliste' }, crewIds: SERVANTS, munitions: { 'carreau-de-baliste': 6 } }] },
+      { engin: { id: 'baliste' }, pos: BALISTE, facing: 'N', camp: 'groupe', postes: [{ engin: { id: 'baliste' }, crewIds: SERVANTS, munitions: { 'carreau-de-baliste': 6 } }] },
     ],
   }]);
 }

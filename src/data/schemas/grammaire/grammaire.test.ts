@@ -715,6 +715,7 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
   const EXIGENCES_GELEES = [
     'actions.json · icon',
     'activities.json · icon',
+    'artefacts.json · accord',
     'astrology.json · desc',
     'axes.json · maison',
     'buildings.json · maison',

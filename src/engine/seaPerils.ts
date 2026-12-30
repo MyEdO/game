@@ -3,7 +3,7 @@ import { entreeDeLaCollection, type Catalogue } from '../data/schemas/catalogue/
 import { shipSizeSchema } from '../data/schemas/grammaire/valeurs/plan';
 import type { Difficulty } from './types';
 import type { ModLine } from './combat';
-import type { CodexTarget } from './ruleRefs';
+import type { CibleEnVue } from './ruleRefs';
 import { t } from '../i18n';
 
 type ShipSize = (typeof shipSizeSchema.options)[number];
@@ -46,7 +46,7 @@ export function strandingPenalty(shipEnc: number, cargoEnc: number): number {
 }
 
 /** MDG 67 l.9 ; MSRC 29 l.55 */
-export function strandingPenaltyLine(shipEnc: number, cargoEnc: number, ref: CodexTarget): ModLine | null {
+export function strandingPenaltyLine(shipEnc: number, cargoEnc: number, ref: CibleEnVue): ModLine | null {
   const value = strandingPenalty(shipEnc, cargoEnc);
   return value ? { label: t('tp.modStranding'), value, famille: 'circonstance', ref } : null;
 }

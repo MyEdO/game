@@ -18,7 +18,7 @@ function ajouter(c: Combatant, id: string, valeur = 1): void {
 
 /** Combattant nu (le bonus dépend UNIQUEMENT des États portés, lus en données via passiveMods). */
 const mk = (): Combatant => (blessuresSurLeProfil({
-  id: 'x', name: 'X', kind: 'ennemi', characteristics: {}, skills: [], talents: [], traits: [],
+  id: 'x', name: 'X', camp: 'ennemis', characteristics: {}, skills: [], talents: [], traits: [],
   conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: [],
   wounds: blessuresDeBase(10), advantage: elanFixe(0),
 })) as unknown as Combatant;

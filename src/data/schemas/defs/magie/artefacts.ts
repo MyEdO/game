@@ -17,6 +17,8 @@ const doc = document(
   'artefacts',
   famille,
   {
+    /** Ce que voit d'un artefact du genre qui ne l'a pas identifié. ADE II 21 l.41 */
+    nomInconnu: z.string().min(1).optional(),
     cout: coutDArtefactSchema.optional(),
     semaines: z.number().int().positive().optional(),
     unites: z.number().int().min(2).optional(),
@@ -29,6 +31,7 @@ const doc = document(
     runique: formeRuniqueSchema.optional(),
   },
   {
+    nomInconnu: { label: 'Nom avant identification', hint: 'Le nom de l’objet tant que le groupe ne l’a pas identifié, sans rien dire de sa magie' },
     cout: { label: 'Coût de fabrication', hint: 'Le prix de l’objet ou le NI du Sort, multiplié ; absent, aucun tarif' },
     semaines: { label: 'Temps de création (semaines)', hint: 'Absent, aucun délai imprimé' },
     unites: { label: 'Unités', hint: 'Les unités que produit une création ; absent, une seule' },
@@ -42,11 +45,12 @@ const doc = document(
     edit: { dataset: 'artefacts' },
   },
   {
-    exiges: ['source'],
+    exiges: ['source', 'accord'],
     affinerEntree: (entree) => entree.superRefine((genre, ctx) => {
       const { runique, ...tarif } = genre;
       for (const champ of ['cout', 'semaines', 'unites', 'availability', 'categories', 'shield'] as const)
         if (runique && tarif[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: 'Un genre runique se grave sur les supports de sa forme : ni coût, ni délai, ni catégories.' });
+      if (!runique === (genre.nomInconnu === undefined)) ctx.addIssue({ code: 'custom', path: ['nomInconnu'], message: 'Le nom avant identification est celui d’un objet : un genre runique n’en porte pas, tout autre genre en porte un.' });
       if ((!genre.categories && !genre.shield) || (coutDArtefactSchema.safeParse(genre.cout).data?.base === 'prix' && genre.semaines !== undefined)) return;
       ctx.addIssue({ code: 'custom', path: [genre.shield ? 'shield' : 'categories'], message: 'Un genre qui couvre des Possessions se paie sur leur prix et porte son temps de création.' });
     }),

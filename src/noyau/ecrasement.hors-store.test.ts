@@ -48,7 +48,7 @@ function lancer(altitude: number, { allie = false, avant = () => {}, membre = {}
   banc.setState({ party: [hero] });
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [60, 16], terrain: 'herbe', heroStart: { x: 20, y: 8 }, entities: [...entites, corps('adversaire', 50, 12)],
-    encounters: [{ id: 'e', members: [...entites.map((e) => ({ entityId: { id: e.id }, ...(allie ? { side: 'allie' } : {}), ...(e.id === 'ballon' ? membre : {}) })), { entityId: { id: 'adversaire' } }] }],
+    encounters: [{ id: 'e', members: [...entites.map((e) => ({ entityId: { id: e.id }, ...(allie ? { camp: 'groupe' } : {}), ...(e.id === 'ballon' ? membre : {}) })), { entityId: { id: 'adversaire' } }] }],
   } as never, cat()));
   avant();
   g().lancerLeCombat('e');

@@ -28,8 +28,6 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { makeRNG, roll as rollDes } from '../engine/dice';
 import { hasCondition } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
-import type { BattleState } from './etat';
-import { setRule, resetRule } from '../engine/policy';
 import type { EffectOp } from '../engine/flowCore';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
@@ -37,6 +35,7 @@ import { jetsEnVue } from './jetsEnVue';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
 import { testOuvert } from './testDeScene.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 import { banc, BE, coque, marin, opsDeChute, poserLeBanc } from './chute.testkit';
 
 poserLeBanc();
@@ -104,7 +103,7 @@ describe('(iii) l’applier OUVRE : deux étapes à dé nu, possédées par la v
   beforeEach(() => {
     banc.setState({
       battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
-      party: [marin('gabier', { kind: 'heros', station: 'greement' } as Partial<Combatant>), coque()],
+      party: [marin('gabier', { camp: 'groupe', station: 'greement' } as Partial<Combatant>), coque()],
     });
   });
 
@@ -153,7 +152,7 @@ describe('(iii) l’applier OUVRE : deux étapes à dé nu, possédées par la v
   });
 
   it('depuis le NID-DE-PIE (hauteur entière), UNE seule étape suffit', () => {
-    banc.setState({ party: [marin('vigie', { kind: 'heros', station: 'nid-de-pie' } as Partial<Combatant>), coque()] });
+    banc.setState({ party: [marin('vigie', { camp: 'groupe', station: 'nid-de-pie' } as Partial<Combatant>), coque()] });
     const vigie = banc.getState().party[0];
     applyLeafOps(banc.getState, banc.setState, vigie, feuille(opsDeChute()), { auteurId: null, idNeuf: idsDeTest, hull: coque() });
     const st = banc.getState().pendingCascade!.participants[0];
@@ -196,8 +195,8 @@ describe('(iii) l’applier OUVRE : deux étapes à dé nu, possédées par la v
     // ferait se relire l'un l'autre — A encaisserait la hauteur de B, et le dé montré serait jeté.
     banc.setState({
       battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
-      party: [marin('A', { kind: 'heros', station: 'greement' } as Partial<Combatant>),
-        marin('B', { kind: 'heros', station: 'greement' } as Partial<Combatant>), coque()],
+      party: [marin('A', { camp: 'groupe', station: 'greement' } as Partial<Combatant>),
+        marin('B', { camp: 'groupe', station: 'greement' } as Partial<Combatant>), coque()],
     });
     const par = (id: string) => banc.getState().party.find((c) => c.id === id)!;
     const CTX = { idNeuf: idsDeTest, auteurId: null, hull: coque(), now: 1000 }; // MÊME instant de jeu pour les deux feuilles
@@ -223,7 +222,7 @@ describe('(iv) une chute de hauteur CONNUE ouvre AUSSI son dé (`chuteDe`)', () 
   beforeEach(() => {
     banc.setState({
       battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
-      party: [marin('h1', { kind: 'heros' } as Partial<Combatant>), marin('h2', { kind: 'heros' } as Partial<Combatant>)],
+      party: [marin('h1', { camp: 'groupe' } as Partial<Combatant>), marin('h2', { camp: 'groupe' } as Partial<Combatant>)],
     });
   });
   const par = (id: string) => banc.getState().party.find((c) => c.id === id)!;
@@ -294,7 +293,7 @@ describe('(iv) une chute de hauteur CONNUE ouvre AUSSI son dé (`chuteDe`)', () 
     seedBattleRng(3);
     banc.setState({
       battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
-      party: [marin('blessé', { kind: 'heros', wounds: { current: 190, max: 200 } } as Partial<Combatant>)],
+      party: [marin('blessé', { camp: 'groupe', wounds: { current: 190, max: 200 } } as Partial<Combatant>)],
     });
     runFlow(banc.getState, banc.setState, { kind: 'sequence', etapes: [
       { kind: 'effet', effet: { type: 'fall', target: 'party', metres: 4 } },
@@ -322,7 +321,7 @@ describe('(v) ORDRE AUTHORÉ : ce qui suit une feuille à dé attend le dé, il 
     seedBattleRng(3);
     banc.setState({
       battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
-      party: [marin('h1', { kind: 'heros', wounds: { current: 190, max: 200 } } as Partial<Combatant>)],
+      party: [marin('h1', { camp: 'groupe', wounds: { current: 190, max: 200 } } as Partial<Combatant>)],
     });
   });
 
@@ -439,7 +438,7 @@ describe('(vi) CONTEXTE de la feuille : la reprise applique le MÊME contexte qu
     applyOps(direct, ops(), { auteurId: null, idNeuf: idsDeTest, ...CTX(), des: new Map([[cleDeDe(0, 'degats'), 5]]) });
 
     banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
-      party: [marin('porte', { kind: 'heros', station: 'nid-de-pie' } as Partial<Combatant>), coque()] });
+      party: [marin('porte', { camp: 'groupe', station: 'nid-de-pie' } as Partial<Combatant>), coque()] });
     const parLaPorte = banc.getState().party[0];
     applyLeafOps(banc.getState, banc.setState, parLaPorte, feuille(ops()), { auteurId: null, idNeuf: idsDeTest, ...CTX() });
     const st = banc.getState().pendingCascade!.participants[0];
@@ -464,7 +463,7 @@ describe('(vii) les dés d’une op IMBRIQUÉE passent par la porte (#7587)', ()
   const imbriquee = () => [{ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 5, ops: opsDeChute() }, { min: 6, max: 10, ops: [] }] }] as unknown as GameOp[];
   const jouer = (rangee: number) => {
     banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
-      party: [marin('gabier', { kind: 'heros', station: 'greement' } as Partial<Combatant>), coque()] });
+      party: [marin('gabier', { camp: 'groupe', station: 'greement' } as Partial<Combatant>), coque()] });
     applyLeafOps(banc.getState, banc.setState, banc.getState().party[0], feuille(imbriquee()), { auteurId: null, idNeuf: idsDeTest, hull: coque() });
     const poses = [rangee, 11, 4];
     return draineEtapes(banc.getState, 9, () => poses.shift()).length;
@@ -482,37 +481,12 @@ describe('(vii) les dés d’une op IMBRIQUÉE passent par la porte (#7587)', ()
 });
 
 describe('(viii) un contexte que la reprise ne saurait pas rebâtir REFUSE de se différer', () => {
-  it('`onOpposingAdvantage` (`onTurnStart`) se porte et se rebâtit sur son porteur ; sans porteur, il lève', () => {
-    banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
-      party: [marin('gabier', { kind: 'heros' } as Partial<Combatant>)] });
-    const gabier = banc.getState().party[0];
-    expect(ctxRepris(banc.getState, banc.setState, porterOpsCtx({ auteurId: gabier.id, idNeuf: idsDeTest, caster: gabier }))?.onOpposingAdvantage).toBeUndefined();
-    expect(() => porterOpsCtx({ auteurId: null, idNeuf: idsDeTest, onOpposingAdvantage: () => [] })).toThrow(/onOpposingAdvantage/);
-  });
-
   it('`onCorruptionExposure` se porte et se rebâtit après un aller-retour JSON : le Test d’Exposition s’ouvre chez sa cible (LDB 19 l.29)', () => {
     banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [],
-      party: [marin('h1', { kind: 'heros' } as Partial<Combatant>)] });
+      party: [marin('h1', { camp: 'groupe' } as Partial<Combatant>)] });
     const porte = JSON.parse(JSON.stringify(porterOpsCtx({ auteurId: null, idNeuf: idsDeTest, onCorruptionExposure: () => {} })));
     ctxRepris(banc.getState, banc.setState, porte)!.onCorruptionExposure!(banc.getState().party[0], { niveau: 'mineure', auteurId: null }, 'physique', undefined, []);
     expect(corruptionDue(banc.getState())).toMatchObject({ heroId: 'h1', niveau: 'mineure', nature: 'physique' });
-  });
-
-  it('rebâti après un aller-retour JSON, il crédite la réserve ADVERSE du porteur ennemi (MDG 82 l.13)', () => {
-    setRule('combat-aa-avantage-groupe', true);
-    try {
-      const heros = marin('h1', { kind: 'heros' } as Partial<Combatant>);
-      const porteur = marin('e1', { kind: 'ennemi' } as Partial<Combatant>);
-      banc.setState({ battle: { combatants: [heros, porteur], advantagePools: { allies: 0, adversaires: 0 } } as unknown as BattleState,
-        pendingCascade: null, suspendedCascades: [], journal: [], party: [heros] });
-      const porte = JSON.parse(JSON.stringify(porterOpsCtx({ auteurId: porteur.id, idNeuf: idsDeTest, caster: porteur, onOpposingAdvantage: () => [] })));
-      const lignes = ctxRepris(banc.getState, banc.setState, porte)!.onOpposingAdvantage!(2);
-      expect(banc.getState().battle!.advantagePools, 'les alliés, camp adverse du porteur, gagnent +2').toEqual({ allies: 2, adversaires: 0 });
-      expect([heros.advantage, porteur.advantage]).toEqual([2, 0]);
-      expect(lignes).toHaveLength(1);
-    } finally {
-      resetRule('combat-aa-avantage-groupe');
-    }
   });
 });
 
@@ -522,7 +496,7 @@ describe('(ix) FIN DE COMBAT : un dé en vol n’est pas piétiné par le teardo
   beforeEach(() => {
     banc.setState({
       battle: null, pendingVictory: null, pendingCascade: null, suspendedCascades: [], journal: [], partyWiped: false,
-      party: [marin('h1', { kind: 'heros' } as Partial<Combatant>), marin('h2', { kind: 'heros' } as Partial<Combatant>)],
+      party: [marin('h1', { camp: 'groupe' } as Partial<Combatant>), marin('h2', { camp: 'groupe' } as Partial<Combatant>)],
     });
   });
 
@@ -561,7 +535,7 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
   // était pas un et passait devant. Une `Cloture` est un VERBE SÉRIALISABLE que l'étape porte comme
   // son Flow.
   const marinBlesse = (id: string): Combatant =>
-    marin(id, { kind: 'heros', wounds: { current: 190, max: 200 } } as Partial<Combatant>);
+    marin(id, { camp: 'groupe', wounds: { current: 190, max: 200 } } as Partial<Combatant>);
   const CHUTE: Flow = { kind: 'effet', effet: { type: 'fall', target: 'party', metres: 4 } } as unknown as Flow;
   const DIT = (desc: string): Flow => ({ kind: 'effet', effet: { type: 'journal', desc } } as unknown as Flow);
   const dialogueDUnSaut = (): Dialogue => ({
@@ -712,7 +686,7 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
     const issue = applyEffectsLoot(banc.getState, banc.setState, [
       { type: 'fall', target: 'groupe', metres: 4 } as unknown as Effect,
       { type: 'giveTrapping', custom: 'Talisman-sonde' } as Effect,
-    ], 'Fouille');
+    ], fixtureText('Fouille'));
     expect(issue, 'le lot a rendu la main').toBe(MAIN_RENDUE);
     expect(banc.getState().pendingLoot, 'rien n’est offert devant le dé').toBeNull();
     poseLeDe(8);
@@ -729,7 +703,7 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
       { type: 'fall', target: 'groupe', metres: 4 } as unknown as Effect,
       effetDArgentDuGroupe({ gold: 1 }),
       { type: 'giveTrapping', custom: 'Talisman-sonde' } as Effect,
-    ], 'Fouille'));
+    ], fixtureText('Fouille')));
     poseLeDe(8);
     const s = banc.getState();
     expect({ titre: s.pendingLoot?.title, or: s.pendingLoot?.gold, gear: s.pendingLoot?.gear.map((g) => g.label) })

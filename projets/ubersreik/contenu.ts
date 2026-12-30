@@ -161,11 +161,11 @@ const EQUIPES: NonNullable<ReglageDuTour['equipes']> = {
 
 /** Le tour d'un jour, la rencontre `rencontre` de chaque scène de lieu (le plateau de son quartier), les levées
  *  (`LEVEES`) et les équipes des repaires (`EQUIPES`) ; une rencontre de rue se joue au combat de sa rue (`MapRoute.ambush`). Valeur d'adaptation
- *  MyEdO/game#5994, MyEdO/game#6081, MyEdO/game#6082 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES, equipes: EQUIPES, deserteurs: DESERTEURS, rencontres: 'jouees' };
+ *  MyEdO/game#5994, MyEdO/game#6081, MyEdO/game#6082 ; le groupe n'y sait d'une autre bande que ce qu'il voit, éclaire ou file, MyEdO/game#7801 */
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: 24 * 60, rencontre: 'rencontre', levees: LEVEES, equipes: EQUIPES, deserteurs: DESERTEURS, rencontres: 'jouees', vue: 'sur-place', eclaireurs: true, pistage: true };
 
 /** Les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, aucune réserve, aucune richesse
- *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition où la guerre coûte (ADE II 27 l.41-42) ; sa
+ *  de départ de compagnie, les profils de ses compagnies et le réglage du tour, sa composition où la guerre coûte (ADE II 27 l.41-42) et où le terrain compte (DSLF 113) ; sa
  *  seule campagne, ni scénario de test ni fiche de dossier. */
 export const contenu: ContenuDUnJeu = {
   id: 'ubersreik',
@@ -174,7 +174,7 @@ export const contenu: ContenuDUnJeu = {
   offreLesPretires: true,
   richesseDeDepartDeCompagnie: null,
   profilsDeCompagnie: PROFILS, reglageDuTour: REGLAGE_DU_TOUR,
-  composition: { regles: { 'cout-de-la-guerre': true } },
+  composition: { regles: { 'cout-de-la-guerre': true, 'voyage-en-pleine-nature': true } },
   tailleDuGroupe: 4,
   campagnes: [ubersreik],
   scenarios: [],

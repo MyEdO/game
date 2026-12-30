@@ -119,6 +119,8 @@ export interface Portee {
 /** Ce que porte un corps, et ce corps : son sexe, sa corpulence (absente, le corps neutre), sa palette et les formes de
  *  sa tête. */
 export interface PorteeDeComposition extends Pick<Composition, 'sex' | 'build'> {
+  /** Sa taille rapportée à celle de son peuple ; absente, l'hôte la varie. */
+  stature?: number;
   /** La couleur `#rrggbb` de chaque emplacement que colorent ses couleurs (`paletteDesCouleurs`) ; absente sans couleur. */
   palette?: Palette;
   /** Par forme de la tête (`NOMS_DES_FORMES_DE_TETE`, #4413), son poids ; absente, 0. */
@@ -184,6 +186,13 @@ export function porteeDeLaCoiffure(coiffure: Composition['coiffure'], cat: Catal
   };
 }
 
+/** Ce que la tenue `tenue` met à la tête d'un membre de `race` de sexe `sex` : sa coiffure, ou `choisie` à sa place, et sa
+ *  barbe ; rien au visage d'une femme ni d'une race `imberbe`. */
+export const coiffuresDeLaTenue = (tenue: Pick<LigneDeGardeRobe<'tenue'>, 'coiffure' | 'barbe'> | undefined, race: { imberbe?: boolean }, sex: Composition['sex'], cat: Catalogue, choisie?: Composition['coiffure']): Portee[] =>
+  [choisie ?? tenue?.coiffure, tenue?.barbe]
+    .filter((x) => x === choisie || !((race.imberbe || sex === 'F') && ligneDeGardeRobe('coiffure', x?.id, cat)?.auVisage))
+    .flatMap((x) => porteeDeLaCoiffure(x, cat) ?? []);
+
 export function porteesDeCoiffureEtPieces(choix: CoiffureEtPieces, cat: Catalogue): Portee[] {
   const coiffure = porteeDeLaCoiffure(choix.coiffure, cat);
   const pieces = portees(choix.pieces ?? [], choix.variantesPieces, undefined, undefined, cat);
@@ -243,15 +252,14 @@ export function porteesDesObjets(objets: readonly ObjetPorte[], variantes: Varia
  *  rangement choisi (`rangementsObjets`) s'il n'est pas tenu ; chaque pièce sous sa variante (`variantesPieces`), celle de la
  *  composition, à défaut celle de sa tenue (#6434), hors les
  *  pièces que masque sa tenue (`sansLesPiecesMasquees`) ; les facteurs de son gabarit et les formes de sa tête (#4413).
- *  Sa coiffure vient de la composition ou de sa tenue, sa palette superpose la race de rendu, la tenue et la composition
+ *  Sa coiffure vient de la composition ou de sa tenue, sa barbe de sa tenue (`coiffuresDeLaTenue`), sa palette superpose la race de rendu, la tenue et la composition
  *  (`paletteDesCouleurs`). */
 export function porteeDeComposition(composition: Composition, cat: Catalogue = catalogueDuProcessus()): PorteeDeComposition {
   const race = entreeDe('raceAppearance', composition.race.id, cat);
   if (!race) throw new Error(`porteeDeComposition : « ${composition.race.id} » n'est aucune race de \`raceAppearance.json\`.`);
   const liste: Portee[] = [{ cle: { champ: 'tete', id: composition.tete.id }, label: libelleDe('gardeRobe', composition.tete.id, cat) }];
   const tenue = ligneDeGardeRobe('tenue', composition.tenue?.id, cat);
-  const coiffure = porteeDeLaCoiffure(composition.coiffure ?? tenue?.coiffure, cat);
-  if (coiffure) liste.push(coiffure);
+  liste.push(...coiffuresDeLaTenue(tenue, race, composition.sex, cat, composition.coiffure));
   const variantesPieces = { ...tenue?.variantesPieces, ...composition.variantesPieces };
   if (tenue) liste.push(...porteesDeLaTenue(tenue.id, variantesPieces, cat));
   liste.push(...portees(composition.pieces ?? [], variantesPieces, undefined, undefined, cat));

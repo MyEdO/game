@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { applyCriticalToTarget, ouvrirLeCritiqueDeStructure } from '../noyau/combat/critique';
+import { applyCriticalToTarget } from '../noyau/combat/critique';
+import { ouvrirLeCritiqueDeStructure } from '../noyau/combat/critiqueDeStructure';
 import { ouvrirLesCritiques } from '../noyau/critiqueDeNavire';
 import { subirLesCritiques } from '../noyau/critiqueDeNavire.testkit';
 import { findVehicleById } from '../data';
@@ -64,7 +65,7 @@ describe('la prose d’une rangée de Critique : l’hôte la lit dans la donné
     ['combattant (LDB 18)', PROSE.combattant, (log) => {
       const { H, E } = enPlace();
       const crit = resolveCritique('ldb', H, 'tete', { forcedRoll: 63 }, banc.getState().catalogue);
-      applyCriticalToTarget(H, 'tete', 0, log, banc.setState, { get: banc.getState, prerolled: crit, ctx: { attackerId: E.id, attackerKind: 'ennemi' } });
+      applyCriticalToTarget(H, 'tete', 0, log, banc.setState, { get: banc.getState, prerolled: crit, ctx: { attackerId: E.id, attackerKind: 'ennemis' } });
     }],
   ];
   it.each(cas)('fenêtre : %s', (_, prose, appliquer) => {

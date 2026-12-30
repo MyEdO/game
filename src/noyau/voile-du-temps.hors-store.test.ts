@@ -57,26 +57,26 @@ beforeEach(() => {
 /** Un tireur du camp `camp` en (0, 0), l'arme `arme` chargée en main, sous le temps `temps` à l'heure `heure`, à deux
  *  mètres par case ; `pres` à six mètres, `loin` à dix, `geant` à six de son empreinte (quatre cases), et le combat ouvert
  *  sous ce temps, que porte la scène ou, `enVoyage`, le jour de voyage. */
-function combatSous(temps: string, { heure = 6, arme = CORDE, camp = 'heros', geant = false, enVoyage = false, etat }: { etat?: string; heure?: number; arme?: string; camp?: 'heros' | 'ennemi'; geant?: boolean; enVoyage?: boolean } = {}) {
-  const adverse = camp === 'heros' ? 'ennemi' : 'heros';
+function combatSous(temps: string, { heure = 6, arme = CORDE, camp = 'groupe', geant = false, enVoyage = false, etat }: { etat?: string; heure?: number; arme?: string; camp?: 'groupe' | 'ennemis'; geant?: boolean; enVoyage?: boolean } = {}) {
+  const adverse = camp === 'groupe' ? 'ennemis' : 'groupe';
   const [main, munition] = [arme, CHARGE].map((id) => itemFromTrappingById(id, idsDeTest)!);
   if (etat) main.etat = { id: etat };
   const tireur = combattantDeTest({
-    id: 'tireur', kind: camp, pos: { x: 0, y: 0 }, items: [main, munition], loadouts: [{ id: 'tir', main: main.uid }], activeLoadoutId: 'tir', ...(camp === 'ennemi' ? { porteurDeFiche: FICHE_DE_TEST } : {}),
+    id: 'tireur', camp, pos: { x: 0, y: 0 }, items: [main, munition], loadouts: [{ id: 'tir', main: main.uid }], activeLoadoutId: 'tir', ...(camp === 'ennemis' ? { porteurDeFiche: FICHE_DE_TEST } : {}),
   });
   recomputeLoadout(tireur);
   loadWeapon(findTrappingById, tireur, tireur.weapons.find((w) => w.uid === main.uid)!);
-  const [pres, loin] = [['pres', 3], ['loin', 5]].map(([id, x]) => combattantDeTest({ id: id as string, kind: adverse, pos: { x: x as number, y: 0 } }));
-  const combatants = geant ? [tireur, combattantDeTest({ id: 'geant', kind: adverse, size: 'monstrueuse', pos: { x: 3, y: 0 } })] : [tireur, pres, loin];
+  const [pres, loin] = [['pres', 3], ['loin', 5]].map(([id, x]) => combattantDeTest({ id: id as string, camp: adverse, pos: { x: x as number, y: 0 } }));
+  const combatants = geant ? [tireur, combattantDeTest({ id: 'geant', camp: adverse, size: 'monstrueuse', pos: { x: 3, y: 0 } })] : [tireur, pres, loin];
   const battle: BattleState = {
     combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   };
   const scene = { ...emptyScene('voile-du-temps'), ambiance: 'exterieur', metresPerTile: 2, ...(enVoyage ? {} : { weather: { id: temps } }) } as Scene;
-  const banc = ouvrirLeBanc({ etat: { battle, mode: 'battle', party: combatants.filter((x) => x.kind === 'heros'), scene, gameTime: heure * 60, lightLevel: 1, ...(enVoyage ? { travelPlan: voyageSous(temps as never) as unknown as Jeu['travelPlan'] } : {}) } });
+  const banc = ouvrirLeBanc({ etat: { battle, mode: 'battle', party: combatants.filter((x) => x.camp === 'groupe'), scene, gameTime: heure * 60, lightLevel: 1, ...(enVoyage ? { travelPlan: voyageSous(temps as never) as unknown as Jeu['travelPlan'] } : {}) } });
   banc.recomposer(catalogueSousLesTempsDeTest(banc.getState().catalogue));
-  stampEnvWeatherAtCombatStart(banc.getState, banc.setState);
-  gaterLaPoudreAuDebutDuCombat(banc.getState, banc.setState);
+  stampEnvWeatherAtCombatStart(banc.getState, banc.setState, battle.order);
+  gaterLaPoudreAuDebutDuCombat(banc.getState, banc.setState, battle.order);
   const c = (id: string) => banc.getState().battle!.combatants.find((x) => x.id === id)!;
   return { banc, c, qte: () => c('tireur').items!.find((i) => i.uid === munition.uid)?.qty, chargee: () => weaponLoaded(c('tireur'), c('tireur').weapons.find((w) => w.uid === main.uid)!) };
 }
@@ -102,13 +102,13 @@ describe('un temps qui réduit la visibilité borne la vue du combat', () => {
   });
   it('le temps que porte le jour de voyage borne aussi le regard de l’ennemi piloté', () => {
     for (const enVoyage of [false, true]) {
-      const { banc, c } = combatSous('brume-du-matin', { camp: 'ennemi', enVoyage });
+      const { banc, c } = combatSous('brume-du-matin', { camp: 'ennemis', enVoyage });
       const { perceived } = buildAiInput(c('tireur'), banc.getState);
       expect([enVoyage, perceived!().has('3,0,0'), perceived!().has('5,0,0')]).toEqual([enVoyage, true, false]);
     }
   });
   it('l’ennemi piloté tire sur un grand corps dont il voit le bord, l’ancre hors de vue', () => {
-    const { banc, c } = combatSous('brume-du-matin', { camp: 'ennemi', geant: true });
+    const { banc, c } = combatSous('brume-du-matin', { camp: 'ennemis', geant: true });
     const [tireur, corps] = [c('tireur'), c('geant')];
     tireur.pos = { x: corps.pos!.x + footprintN(corps) + 2, y: 0 };
     const vue = buildAiInput(tireur, banc.getState);
@@ -131,14 +131,14 @@ describe('un temps qui réduit la visibilité borne la vue du combat', () => {
     }
   });
   it('à l’ouverture réelle, la carte ne se découvre pas au-delà de sa portée', () => {
-    const banc = ouvrirLeBanc({ etat: { party: [combattantDeTest({ id: 'h', kind: 'heros' })] } });
+    const banc = ouvrirLeBanc({ etat: { party: [combattantDeTest({ id: 'h', camp: 'groupe' })] } });
     banc.recomposer(catalogueSousLesTempsDeTest(banc.getState().catalogue));
     banc.setState({ gameTime: 6 * 60, lightLevel: 1 });
     banc.getState().lancerLaScene({ ...testScene(), ambiance: 'exterieur', metresPerTile: 2, weather: { id: 'brume-du-matin' as string } } as Scene);
     const scene = banc.getState().scene!.id;
     const avant = new Set(banc.getState().explored[scene]);
     banc.getState().lancerLeCombat('enc-mutants');
-    const postes = banc.getState().battle!.combatants.filter((c) => c.kind === 'heros').map((c) => c.pos!);
+    const postes = banc.getState().battle!.combatants.filter((c) => c.camp === 'groupe').map((c) => c.pos!);
     const neuves = [...banc.getState().explored[scene]].filter((k) => !avant.has(k)).map((k) => { const [x, y] = k.split(',').map(Number); return { x, y }; });
     expect(postes.length).toBeGreaterThan(0);
     expect(neuves.filter((c) => postes.every((p) => footprintChebyshev(p, 1, c, 1) > 3))).toEqual([]);
@@ -156,13 +156,13 @@ describe('la bordée subit le temps du lieu', () => {
   /** Deux coques à `cases` cases de dix mètres, une pièce de poudre à tribord de `tireuse`, du camp `camp`, au cap
    *  `cap`, `baliste` à bâbord, `fumee` entre elles, le chef de pièce au bord de la cible en `vigie`,
    *  `mort` ou non, une seconde pièce de tribord sans chef si `aveugle`, sous le temps `temps`. */
-  function coquesSous(temps: string, cases: number, { camp = 'heros', baliste = false, fumee = false, cap = 'N', vigie = false, mort = false, aveugle = false }: { camp?: 'heros' | 'ennemi'; baliste?: boolean; fumee?: boolean; cap?: 'N' | 'E'; vigie?: boolean; mort?: boolean; aveugle?: boolean } = {}) {
-    const coque = (id: string, kind: 'heros' | 'ennemi', x: number, reste: object = {}) => combattantDeTest({ id, kind, bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', pos: { x, y: 5 }, weapons: [], ...reste });
+  function coquesSous(temps: string, cases: number, { camp = 'groupe', baliste = false, fumee = false, cap = 'N', vigie = false, mort = false, aveugle = false }: { camp?: 'groupe' | 'ennemis'; baliste?: boolean; fumee?: boolean; cap?: 'N' | 'E'; vigie?: boolean; mort?: boolean; aveugle?: boolean } = {}) {
+    const coque = (id: string, camp: 'groupe' | 'ennemis', x: number, reste: object = {}) => combattantDeTest({ id, camp, bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', pos: { x, y: 5 }, weapons: [], ...reste });
     const piece = (uid: string, side: string, arme: string) => ({ side, crewIds: ['canonnier'], item: { ...itemFromTrappingById(arme, idsDeTest)!, uid } });
     const postes = [piece('piece', 'tribord', POUDRE), ...(baliste ? [piece('baliste', 'babord', CORDE)] : []), ...(aveugle ? [{ ...piece('aveugle', 'tribord', POUDRE), crewIds: [] }] : [])];
     const tireuse = coque('tireuse', camp, 2, { crewIds: ['canonnier'], postes });
-    const cible = coque('cible', camp === 'heros' ? 'ennemi' : 'heros', 2 + footprintN(tireuse) + cases - 1);
-    const combatants = [tireuse, combattantDeTest({ id: 'canonnier', kind: camp, pos: { x: vigie ? cible.pos!.x - 1 : 2, y: 5 }, skills: [{ id: 'voile', characteristic: 'agilite', advances: 60 }, { id: 'ramer', characteristic: 'force', advances: 60 }], ...(mort ? { dead: true } : {}) }), cible];
+    const cible = coque('cible', camp === 'groupe' ? 'ennemis' : 'groupe', 2 + footprintN(tireuse) + cases - 1);
+    const combatants = [tireuse, combattantDeTest({ id: 'canonnier', camp, pos: { x: vigie ? cible.pos!.x - 1 : 2, y: 5 }, skills: [{ id: 'voile', characteristic: 'agilite', advances: 60 }, { id: 'ramer', characteristic: 'force', advances: 60 }], ...(mort ? { dead: true } : {}) }), cible];
     applyShipPostes(combatants);
     const battle = { combatants, order: ['tireuse', 'cible'], turn: 0, round: 1, action: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, selectedSpellId: null,
       ...(fumee ? { zones: [{ id: 'fumee', kind: 'fumee', label: 'Fumée', tiles: Array.from({ length: 20 }, (_, y) => ({ x: cible.pos!.x - 1, y })), blocksLoS: true, rounds: 9 }] } : {}) } as unknown as BattleState;
@@ -197,7 +197,7 @@ describe('la bordée subit le temps du lieu', () => {
   });
   it('la coque pilotée présente le bord dont les pièces tirent encore', () => {
     seedBattleRng(7);
-    const { banc, c } = coquesSous('pluie-diluvienne', 5, { camp: 'ennemi', baliste: true, cap: 'E' });
+    const { banc, c } = coquesSous('pluie-diluvienne', 5, { camp: 'ennemis', baliste: true, cap: 'E' });
     const chargees = () => c('tireuse').postes!.map((p) => p.loaded !== false);
     for (let round = 1; round <= 12 && chargees()[1]; round++) {
       banc.setState((s) => ({ battle: { ...s.battle!, round, turn: 0, acted: false, movementUsed: 0, tourEnCours: undefined } }));
@@ -225,7 +225,7 @@ describe('la poudre exposée est perdue à l’ouverture du combat', () => {
     }
   });
   it('un adversaire perd la sienne comme un héros', () => {
-    const { qte, chargee } = combatSous('pluie-diluvienne', { arme: POUDRE, camp: 'ennemi' });
+    const { qte, chargee } = combatSous('pluie-diluvienne', { arme: POUDRE, camp: 'ennemis' });
     expect([chargee(), qte()]).toEqual([false, 2]);
   });
 });

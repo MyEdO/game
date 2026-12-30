@@ -243,7 +243,7 @@ describe('Améliorations MSRC 39 (Personnalisation) — MÊME canal que MDG, ent
       success: false,
       error: { issues: [{
         path: [0, 'install', 'installation', 'bands', 1, 'vehicules', 0],
-        message: 'Type de bateau « barque-fluviale » répété dans ce barème',
+        message: 'Type de véhicule « barque-fluviale » répété dans ce barème',
       }] },
     });
   });
@@ -425,5 +425,18 @@ describe('navalTraitsDe — foyer UNIQUE de la concaténation type + instance', 
     // Porteur inconnu / absent : liste vide, jamais une exception.
     expect(navalTraitsDe(undefined, undefined, undefined)).toEqual([]);
     expect(vesselNavalTraits(null)).toEqual([]);
+  });
+});
+
+describe('une quantité de coque écrite en formule se compte, ou lève : aucun 0 muet (#5460)', () => {
+  const LIVRE = { book: 'livre-de-coque', page: 1 };
+  const amelioration = (id: string, passive: object[]) => ({ id, type: 'naval-traits' as const, label: id, kind: 'amelioration' as const, passive, source: LIVRE, desc: 'Amélioration de test.' });
+  const CAT = catalogueAvec({ 'naval-traits.json': [
+    amelioration('composee', [{ op: 'ap', localisation: 'corps', amount: { sum: [1, 2] } }, { op: 'skillDRBonus', skill: { id: 'voile' }, bonus: { sum: [1, 1] } }]),
+    amelioration('d-un-acteur', [{ op: 'skillDRBonus', skill: { id: 'voile' }, bonus: { bonusOf: 'agilite' } }]),
+  ] } as never);
+  it('la somme donne ses PA et son DR ; un Bonus de Caractéristique, qu’aucune coque n’a, lève', () => {
+    expect([hullArmourBonus([{ id: 'composee' }], CAT), navalSkillTestDR([{ id: 'composee' }], 'voile', CAT)]).toEqual([3, 2]);
+    expect(() => navalSkillTestDR([{ id: 'd-un-acteur' }], 'voile', CAT)).toThrow('sans acteur');
   });
 });

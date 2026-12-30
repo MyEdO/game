@@ -45,8 +45,8 @@ const arme: Weapon = { label: 'Lame', type: 'melee', damage: { plusBF: false, fl
 function duel() {
   const cat = composer({ ...bibliothequeDe(catalogueDuJeu5e()), 'criticals.json': tables }, { coeur: '5e', regles: {} });
   const banc = ouvrirLeBanc({ catalogue: cat, desFixes: true, cadence: 'manuel' });
-  const cible = blesseDeTest(3, { id: 'c', kind: 'heros', pos: { x: 2, y: 1 }, weapons: [arme] });
-  const attaquant = combattantDeTest({ id: 'a', kind: 'ennemi', important: true, porteurDeFiche: FICHE_DE_TEST, pos: { x: 1, y: 1 }, weapons: [arme] });
+  const cible = blesseDeTest(3, { id: 'c', camp: 'groupe', pos: { x: 2, y: 1 }, weapons: [arme] });
+  const attaquant = combattantDeTest({ id: 'a', camp: 'ennemis', important: true, porteurDeFiche: FICHE_DE_TEST, pos: { x: 1, y: 1 }, weapons: [arme] });
   const combatants = [attaquant, cible];
   banc.setState({ scene: emptyScene('duel'), party: [cible], mode: 'battle', battle: {
     combatants, order: ['a', 'c'], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
@@ -87,7 +87,7 @@ function tomber(lieu: 'combat' | 'exploration', metres: number, jet: number, { b
   const cat = composer({ ...biblio, ...remplacerLesEntrees(biblio, 'regles', [CHUTE_DE_TEST]), 'criticals.json': tables.map((t) => ({ ...t, entries: [{ ...t.entries[0], max: null }] })) }, { coeur: '5e', regles: {} });
   const banc = ouvrirLeBanc({ catalogue: cat, desFixes: true, cadence: 'manuel' });
   const get = banc.getState;
-  const groupe = Array.from({ length: n }, (_, i) => blesseDeTest(blessures, { id: `c${i}`, kind: 'heros', characteristics: { endurance: 30 }, pos: { x: 2 + i, y: 1 } }));
+  const groupe = Array.from({ length: n }, (_, i) => blesseDeTest(blessures, { id: `c${i}`, camp: 'groupe', characteristics: { endurance: 30 }, pos: { x: 2 + i, y: 1 } }));
   banc.setState({ scene: emptyScene('chute'), party: groupe, ...(lieu === 'combat' ? { mode: 'battle', battle: {
     combatants: groupe, order: groupe.map((c) => c.id), turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
     movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
@@ -313,7 +313,7 @@ it.each([1, 99])('l’orteil garde son critique jusque dans le Test de plaie apr
   const id = cible.critiquesEnCours![0].id;
   retirerLEtat(cible, 'hemorragique', 1, cat);
   expect(cible.criticalWounds).toBe(1);
-  openCombatEndCascade(get, banc.setState, 'victoire');
+  openCombatEndCascade(get, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
   expect(get().pendingCascade?.participants[0]?.meta?.opsDeCtx?.gele).toMatchObject({
     critiqueId: id, location: 'jambeG', origineDuCoup: 'critique',
   });

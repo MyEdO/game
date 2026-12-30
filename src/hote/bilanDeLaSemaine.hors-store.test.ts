@@ -2,13 +2,14 @@
 import { describe, expect, it } from 'vitest';
 import { toBrass } from '../engine/money';
 import { faitDArgent, faitDePossession, objetPossede } from '../engine/faits';
+import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { heros } from '../noyau/herosDeRencontre.testkit';
 import type { EntreeDuJournal } from '../noyau/index';
 import { fermer, partie, sousLesFactionsDeTest } from '../bancDeLaGarde.testkit';
-import { bilanDeLaSemaine } from './bilanDeLaSemaine';
+import { bilanDeLaSemaine, semaineQuiPasse, tempsDuTour } from './bilanDeLaSemaine';
 import { batailleLivree, momentsDeLaSemaine } from './momentsDeLaSemaine';
 
 type FaitDuTour = Extract<EntreeDuJournal, { sorte: 'tour' }>['fait'];
@@ -32,10 +33,22 @@ function semaine<T>(lire: (s: Parameters<typeof bilanDeLaSemaine>[0], vecue: { e
 }
 const bilan = (entrees: EntreeDuJournal[], tours?: Parameters<typeof semaine>[2]) => semaine(bilanDeLaSemaine, entrees, tours);
 
+describe('le temps que l’écran nomme', () => {
+  it('le tour d’une journée se dit « journée », celui d’une semaine et la semaine de repos « semaine » (MyEdO/game#7801)', () => {
+    const sous = (duree: unknown, reste: object = {}) => semaine((s) => {
+      const la = { ...s, reglageDuTour: { ...s.reglageDuTour, duree }, ...reste } as unknown as typeof s;
+      return [tempsDuTour(la), semaineQuiPasse(la).titre];
+    }, []);
+    const [jour, sept] = [480, { semaines: 1 }].map((duree) => sous(duree));
+    expect([jour[0], sept[0]]).toEqual(['journée', 'semaine']);
+    expect([jour[1], sept[1], sous(480, { interlude: {} })[1]]).toEqual(['journée', 'semaine', 'semaine'].map((temps) => t('ecran.cite.passe', { temps })));
+  });
+});
+
 describe('le bilan de la semaine', () => {
   it('la carte d’un membre ne redit pas son nom, et ne compte reçu que ce qu’il porte encore', () => {
     const { meneurs, hommes } = bilan([
-      fait({ genre: 'corruption', cible: 'mira', camp: 'heros', valeur: 2, total: 2 }),
+      fait({ genre: 'corruption', cible: 'mira', camp: 'groupe', valeur: 2, total: 2 }),
       fait(faitDePossession(MIRA, objetPossede(GRIMOIRE as never), 1)), fait(faitDePossession(MIRA, objetPossede(PAIN as never), 1)),
     ]);
     const lignes = [...meneurs, ...hommes].flatMap((c) => c.lignes);
@@ -49,24 +62,34 @@ describe('le bilan de la semaine', () => {
     expect(comptes.lignes.map((l) => l.nom)).toEqual(['Achat']);
   });
 
-  it('un lieu désert puis fouillé tient en une phrase, un objectif atteint en une autre, sans nommer le groupe', () => {
+  it('un lieu désert puis fouillé tient en une pastille, un objectif atteint en une autre, sans nommer le groupe', () => {
     const { bande } = bilan([], (nous) => [
       { genre: 'croisement', lieu: TOUR, compagnies: [nous], fouilles: [nous] },
       { genre: 'fouille', compagnie: nous, lieu: TOUR, rangee: { id: 'cave', nom: 'Cave murée' } },
       { genre: 'objectif-rempli', objectif: { id: 'engager', nom: 'Engager une compagnie' }, paye: 0, enEntier: true },
       { genre: 'objectif-echoue', porteur: nous, objectif: { id: 'tenir', nom: 'Tenir la place' } },
     ]);
-    expect(bande).toEqual(['Vos gens fouillent la tour de l’Horloge : Cave murée.', 'Objectif atteint : Engager une compagnie', 'Objectif manqué : Tenir la place']);
+    expect(bande).toEqual([
+      { icone: 'action/ramasser', nom: 'La tour de l’Horloge', valeur: 'fouillé : Cave murée' },
+      { icone: 'interface/etoile', nom: 'Engager une compagnie', valeur: 'objectif atteint' },
+      { icone: 'interface/etoile', nom: 'Tenir la place', valeur: 'objectif échoué', mal: true },
+    ]);
+  });
+
+  it('un objectif secret révélé est aux nouvelles de la bande de son héros, sinon à celles des autres (MyEdO/game#5278)', () => {
+    const revele = (porteur: { id: string; nom: string }, nom: string) => ({ genre: 'objectif-revele', porteur, objectif: { id: nom, nom } }) as const;
+    const { bande, ailleurs } = bilan([], () => [revele({ id: 'mira', nom: 'Mira' }, 'Voler le sceau'), revele({ id: 'odo', nom: 'Odo' }, 'Brûler le pont')]);
+    expect([bande, ailleurs]).toEqual([[{ nom: 'Objectif secret de Mira : Voler le sceau' }], [{ nom: 'Objectif secret d’Odo : Brûler le pont' }]]);
   });
 
   it('la Corruption gagnée en plusieurs fois tient en une ligne', () => {
-    const { meneurs, hommes } = bilan([[3, 3], [-2, 1], [2, 3]].map(([valeur, total]) => fait({ genre: 'corruption', cible: 'mira', camp: 'heros', valeur, total })));
+    const { meneurs, hommes } = bilan([[3, 3], [-2, 1], [2, 3]].map(([valeur, total]) => fait({ genre: 'corruption', cible: 'mira', camp: 'groupe', valeur, total })));
     expect([...meneurs, ...hommes].flatMap((c) => c.lignes)).toEqual([expect.stringMatching(/^\+3 Points de Corruption \(total 3\)/)]);
   });
 
   it('qui est parti faute de gages se dit pour toute la bande', () => {
     const { bande } = bilan([{ ...fait({ genre: 'gages', cible: 'parti', camp: 'groupe', valeur: 0, depart: 'impaye' }), nom: fixtureText('Odo') } as EntreeDuJournal]);
-    expect(bande).toEqual(['Odo, impayé, quitte sa compagnie.']);
+    expect(bande).toEqual([{ nom: 'Odo, impayé, quitte sa compagnie.', mal: true }]);
   });
 
   it('un quartier perdu nomme qui le prend, un quartier repris qui le perd', () => {
@@ -76,8 +99,11 @@ describe('le bilan de la semaine', () => {
       { genre: 'prise', lieu: { id: 'le-pont', nom: 'Le pont Neuf' }, tenant: nous, ancien: adverse },
       { genre: 'prise', lieu: { id: 'le-puits', nom: 'Le puits' }, tenant: adverse },
     ]);
-    expect(bande).toEqual(['La tour de l’Horloge échappe à vos gens et passe à Guilde des marchands.', 'Le pont Neuf échappe à Guilde des marchands et passe à vos gens.']);
-    expect(ailleurs).toHaveLength(1);
+    expect(bande).toEqual([
+      expect.objectContaining({ nom: 'La tour de l’Horloge', valeur: 'nouveau tenant : Guilde des marchands', mal: true }),
+      expect.objectContaining({ nom: 'Le pont Neuf', valeur: 'à vous, repris à Guilde des marchands' }),
+    ]);
+    expect(ailleurs).toEqual([expect.not.objectContaining({ mal: true })]);
   });
 
   it('chaque ligne des comptes nomme sa cause', () => {
@@ -102,7 +128,7 @@ describe('le bilan de la semaine', () => {
   it('l’entente de deux bandes se dit d’un verbe, au camp de qui la tient', () => {
     const entente = (id: string, nomDuPalier: string) => ({ genre: 'entente', faction: { id: 'la-guilde', nom: 'Guilde des marchands' }, envers: { id: 'les-forcats', nom: 'Les forçats' }, palier: { id, nom: nomDuPalier } });
     const { ailleurs } = bilan([], () => [entente('guerre', 'En guerre'), entente('hostile', 'Hostile'), entente('alliee', 'Alliée')]);
-    expect(ailleurs).toEqual([expect.stringMatching(/entre en guerre contre les forçats/), expect.stringMatching(/cherche querelle aux forçats/), expect.stringMatching(/s’allie aux forçats/)]);
+    expect(ailleurs.map((x) => x.nom)).toEqual([expect.stringMatching(/entre en guerre contre les forçats/), expect.stringMatching(/cherche querelle aux forçats/), expect.stringMatching(/s’allie aux forçats/)]);
   });
 });
 
@@ -111,7 +137,7 @@ describe('les moments de la semaine', () => {
   const moments = (entrees: EntreeDuJournal[], tours?: Parameters<typeof semaine>[2]) => semaine(momentsDeLaSemaine, entrees, tours).map((m) => [m.genre, m.titre, m.membres]);
 
   it('une semaine sans rien de grave n’en a aucun', () => {
-    expect(moments([fait({ genre: 'corruption', cible: 'mira', camp: 'heros', valeur: 1, total: 1 })], (nous) => [{ genre: 'fouille', compagnie: nous, lieu: TOUR, rangee: { id: 'cave', nom: 'Cave murée' } }])).toEqual([]);
+    expect(moments([fait({ genre: 'corruption', cible: 'mira', camp: 'groupe', valeur: 1, total: 1 })], (nous) => [{ genre: 'fouille', compagnie: nous, lieu: TOUR, rangee: { id: 'cave', nom: 'Cave murée' } }])).toEqual([]);
   });
 
   it('les morts en font un seul, un quartier perdu et un quartier pris chacun le sien ; ce qui arrive aux autres bandes, aucun', () => {
@@ -136,7 +162,7 @@ describe('les moments de la semaine', () => {
   });
 
   it('les mutations d’un même combattant tiennent en un moment, qui le montre', () => {
-    const mutation = (mutationId: string) => fait({ genre: 'mutation', cible: 'mira', camp: 'heros', valeur: 1, id: mutationId });
+    const mutation = (mutationId: string) => fait({ genre: 'mutation', cible: 'mira', camp: 'groupe', valeur: 1, id: mutationId });
     const deux = collectionDuCatalogue('mutations', catalogueDuBanc()).slice(0, 2).map((m) => mutation(m.id));
     expect(moments(deux)).toEqual([['mutation', expect.stringMatching(/mira/i), ['mira']]]);
   });
@@ -144,7 +170,7 @@ describe('les moments de la semaine', () => {
   it('la bataille livrée est la sienne, et son issue celle de sa propre rencontre, quand d’autres se battent la même semaine', () => {
     const nousLisons = (vainqueurs: 'nous' | 'eux') => semaine((s, vecue) => {
       const nous = { id: s.compagnieDuGroupe, nom: 'Le groupe' }, tiers = { id: 'les-forcats', nom: 'Les forçats' };
-      const rencontre = (rang: number, ...camps: object[]) => ({ rang, fait: { genre: 'rencontre', numero: 1, lieu: TOUR, camps: camps.map((c) => [c]) } });
+      const rencontre = (rang: number, ...camps: object[]) => ({ rang, fait: { genre: 'rencontre', numero: 1, minute: 0, lieu: TOUR, camps: camps.map((c) => [c]) } });
       const issue = (origine: number, lieu: object, vainqueur: object) => ({ sorte: 'tour', fait: { genre: 'issue', numero: 1, lieu, vainqueurs: [vainqueur], origine } }) as unknown as EntreeDuJournal;
       const etat = { ...s, faitsDuTour: [rencontre(3, nous, ADVERSE), rencontre(4, ADVERSE, tiers)] } as unknown as typeof s;
       return batailleLivree(etat, { ...vecue, entrees: [issue(3, TOUR, vainqueurs === 'nous' ? nous : ADVERSE), issue(4, PONT, tiers)] });

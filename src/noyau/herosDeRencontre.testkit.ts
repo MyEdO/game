@@ -14,7 +14,7 @@ import { poserLInventaire } from '../engine/items/pose';
 
 /** Un héros du groupe au profil `cc` en Capacité de Combat et de Tir, qui porte les objets `trappings`. */
 export function heros(id: string, cc: number, trappings: readonly string[], over: Partial<Combatant> = {}): Combatant {
-  const h = combattantDeTest({ id, label: id, kind: 'heros', characteristics: { 'capacite-de-combat': cc, 'capacite-de-tir': cc, endurance: 40, force: 40 }, fate: 2, ...over });
+  const h = combattantDeTest({ id, label: id, camp: 'groupe', characteristics: { 'capacite-de-combat': cc, 'capacite-de-tir': cc, endurance: 40, force: 40 }, fate: 2, ...over });
   poserLInventaire(h, trappings.map((t) => itemFromTrappingById(t, idsDeTest)!));
   recomputeLoadout(h);
   return h;
@@ -23,7 +23,7 @@ export function heros(id: string, cc: number, trappings: readonly string[], over
 /** L'id de l'horreur de fixture que `poserLHorreurDeTest` pose. */
 export const HORREUR_DE_TEST = 'horreur-de-test';
 
-/** Pose pour chaque test du fichier une horreur qui expose à la Corruption mineure (LDB 17), que deux héros d'épée
+/** Pose pour les tests du fichier une horreur qui expose à la Corruption mineure (LDB 17), que deux héros d'épée
  *  abattent. */
 export function poserLHorreurDeTest(): void {
   poserLeDataset('creatures', (livre) => [...livre, {

@@ -45,7 +45,8 @@ import {
   type JeuLu,
 } from './coureurs';
 import { jouerLesClotures } from './effets/suites';
-import { ouvrirLaPoursuiteComplexe, regleDeLaCourse, type DepartDuPlateau } from './poursuiteComplexe';
+import type { DepartDuPlateau } from './courseEnPoints';
+import { ouvrirLaPoursuiteComplexe, regleDeLaCourse } from './poursuiteComplexe';
 import { ouvrirLaCourseDObstacles } from './poursuiteParObstacles';
 import { nomDe } from '../engine/nom';
 import type { Get, Set } from './flowTypes';

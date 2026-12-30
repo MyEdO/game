@@ -15,7 +15,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX, type LivreD
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
 
 const mk = (id: string, o: SurchargeDeCombattant = {}) => combattantDeTest({
-  id, label: id, kind: 'ennemi', psychState: [], psychTraits: [], groups: [], ...o,
+  id, label: id, camp: 'ennemis', psychState: [], psychTraits: [], groups: [], ...o,
 });
 
 const source = { book: 'livre-de-base', page: 190 };

@@ -70,13 +70,13 @@ const vif = (id: string) => garanti(g().battle!.combatants.find((c) => c.id === 
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT5 }); });
 
 const combattant = (over: Partial<Combatant> & { id: string }): Combatant => combattantDeTest({
-  kind: 'heros', label: over.id, wounds: blessuresDeBase(20), engagedWith: [], ...(over.kind === 'ennemi' ? { porteurDeFiche: FICHE_DE_TEST } : {}), ...over,
+  camp: 'groupe', label: over.id, wounds: blessuresDeBase(20), engagedWith: [], ...(over.camp === 'ennemis' ? { porteurDeFiche: FICHE_DE_TEST } : {}), ...over,
 } as never);
 /** Le combat posé, au tour du premier. */
 function poser(...combatants: Combatant[]): void {
   const order = combatants.map((c) => c.id);
   banc.setState({
-    mode: 'battle', party: combatants.filter((c) => c.kind === 'heros'), scene: emptyScene('bestiaire'), pendingCascade: null,
+    mode: 'battle', party: combatants.filter((c) => c.camp === 'groupe'), scene: emptyScene('bestiaire'), pendingCascade: null,
     battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as never,
   });
 }
@@ -87,8 +87,8 @@ describe('zone engagée, au prix de l’Action et du Mouvement, à délai (CRB 1
   const mele = (engage = true) => {
     poser(
       combattant({ id: 'h', pos: { x: 2, y: 2 }, traits: [{ id: 'gerbe-trait' }], engagedWith: engage ? ['e'] : [], characteristics: { 'capacite-de-tir': 60 } as never }),
-      combattant({ id: 'e', kind: 'ennemi', pos: { x: 3, y: 2 }, engagedWith: engage ? ['h'] : [] }),
-      combattant({ id: 'loin', kind: 'ennemi', pos: { x: 8, y: 2 } }),
+      combattant({ id: 'e', camp: 'ennemis', pos: { x: 3, y: 2 }, engagedWith: engage ? ['h'] : [] }),
+      combattant({ id: 'loin', camp: 'ennemis', pos: { x: 8, y: 2 } }),
     );
     if (engage) banc.setState({ battle: { ...g().battle!, engageAuDebutDuTour: 'h' } });
   };
@@ -145,7 +145,7 @@ describe('zone engagée, au prix de l’Action et du Mouvement, à délai (CRB 1
 it('le critique d’une manœuvre va à la Localisation qu’elle nomme, au corps sinon (CRB 115 l.118)', () => {
   const localisation = (id: string, cri: Manoeuvre) => {
     poser(combattant({ id: 'h', pos: { x: 2, y: 2 }, advantage: elanFixe(1), traits: [{ id }] }),
-      combattant({ id: 'e', kind: 'ennemi', important: true, pos: { x: 4, y: 2 }, wounds: { ...blessuresDeBase(20), current: 2 } }));
+      combattant({ id: 'e', camp: 'ennemis', important: true, pos: { x: 4, y: 2 }, wounds: { ...blessuresDeBase(20), current: 2 } }));
     g().lancerLAttaqueDeZone(cri.id);
     draineCascade(g, 20);
     const subis = garanti(vif('e').critEntriesSuffered, 'e', 'critiques subis');
@@ -155,7 +155,7 @@ it('le critique d’une manœuvre va à la Localisation qu’elle nomme, au corp
 });
 
 it('le Momentum que la manœuvre dépense ne vaut plus Avantage à son Test, celui d’un geste gratuit oui (CRB 115 l.58 ; CRB 037 l.13)', () => {
-  poser(combattant({ id: 'h', pos: { x: 2, y: 2 }, advantage: elanFixe(1), traits: [{ id: 'glace-trait' }] }), combattant({ id: 'e', kind: 'ennemi', pos: { x: 3, y: 2 } }));
+  poser(combattant({ id: 'h', pos: { x: 2, y: 2 }, advantage: elanFixe(1), traits: [{ id: 'glace-trait' }] }), combattant({ id: 'e', camp: 'ennemis', pos: { x: 3, y: 2 } }));
   const solde = (avantage: number) => {
     const etape = garanti(etapeDeManoeuvre(banc.getState, vif('h'), { passe: PASSE, attaque: GLACE.id, cible: 'e', avantage }), 'glace', 'étape') as CascadeTestStep;
     return soldeAttendu(g(), { ...jetDeLEtape(etape), teste: etape.teste as TestDesigne }, cibleDuTest(etape.target ?? 0, 'intermediaire'));
@@ -168,8 +168,8 @@ describe('aura en DR sur les seuls vivants (CRB 115 l.96)', () => {
   it('deux porteurs ne cumulent pas, un Mort-vivant n’y est pas soumis, hors de portée non plus', () => {
     poser(
       combattant({ id: 'h', pos: { x: 5, y: 5 } }),
-      combattant({ id: 'p1', kind: 'ennemi', pos: { x: 6, y: 5 }, traits: [{ id: TROUBLANT.id }] }),
-      combattant({ id: 'p2', kind: 'ennemi', pos: { x: 5, y: 6 }, traits: [{ id: TROUBLANT.id }] }),
+      combattant({ id: 'p1', camp: 'ennemis', pos: { x: 6, y: 5 }, traits: [{ id: TROUBLANT.id }] }),
+      combattant({ id: 'p2', camp: 'ennemis', pos: { x: 5, y: 6 }, traits: [{ id: TROUBLANT.id }] }),
       combattant({ id: 'm', pos: { x: 6, y: 6 }, traits: [{ id: MORT.id }] }),
       combattant({ id: 'loin', pos: { x: 15, y: 15 } }),
     );
@@ -180,7 +180,7 @@ describe('aura en DR sur les seuls vivants (CRB 115 l.96)', () => {
 
 it('une valeur liée d’un effet à plusieurs cibles se tire une fois pour toutes (CRB 115 l.74)', () => {
   poser(
-    combattant({ id: 'a', kind: 'ennemi', pos: { x: 5, y: 5 }, traits: [{ id: ACIDE.id }], engagedWith: ['h1', 'h2'] }),
+    combattant({ id: 'a', camp: 'ennemis', pos: { x: 5, y: 5 }, traits: [{ id: ACIDE.id }], engagedWith: ['h1', 'h2'] }),
     combattant({ id: 'h1', pos: { x: 6, y: 5 }, engagedWith: ['a'] }), combattant({ id: 'h2', pos: { x: 4, y: 5 }, engagedWith: ['a'] }), combattant({ id: 'h3', pos: { x: 9, y: 5 } }),
   );
   const pertes = [4, 9].map((face) => {
@@ -196,7 +196,7 @@ it('une valeur liée d’un effet à plusieurs cibles se tire une fois pour tout
 
 describe('la Condition sur la victime de l’événement (CRB 115 l.134)', () => {
   const abattre = (traits: Combatant['traits']) => {
-    poser(combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 }, traits: [{ id: GOULU.id }] }), combattant({ id: 'h', pos: { x: 6, y: 5 }, traits }), combattant({ id: 'h2', pos: { x: 12, y: 12 } }));
+    poser(combattant({ id: 'e', camp: 'ennemis', pos: { x: 5, y: 5 }, traits: [{ id: GOULU.id }] }), combattant({ id: 'h', pos: { x: 6, y: 5 }, traits }), combattant({ id: 'h2', pos: { x: 12, y: 12 } }));
     Object.assign(vif('h'), { misHorsDeCombatPar: 'e', dead: true });
     poserLesBlessures(vif('h'), { ...vif('h').wounds, current: 0 });
     checkBattleOver(banc.getState, banc.setState);
@@ -211,7 +211,7 @@ describe.each([['4e', CAT4], ['5e', CAT5]] as const)('Empoignade déjà tenue, a
   const toucher = () => { applyTriggeredEffects(banc.getState, vif('h'), garanti(SERRANT.effects, 'serrant', 'effets') as Effets, 'onHit', { victim: vif('e'), set: banc.setState }); };
   it('la touche suivante ne repropose pas de l’entamer et pose encore l’État', () => {
     banc = ouvrirLeBanc({ catalogue: cat });
-    poser(combattant({ id: 'h', pos: { x: 5, y: 5 }, traits: [{ id: SERRANT.id }] }), combattant({ id: 'e', kind: 'ennemi', pos: { x: 6, y: 5 } }));
+    poser(combattant({ id: 'h', pos: { x: 5, y: 5 }, traits: [{ id: SERRANT.id }] }), combattant({ id: 'e', camp: 'ennemis', pos: { x: 6, y: 5 } }));
     const empetre = () => vif('e').conditions.find((c) => c.id === 'empetre')?.value ?? 0;
     toucher();
     expect(g().pendingCascade?.participants[0]?.kind, 'première touche : le choix s’offre').toBe('choixDeclenche');

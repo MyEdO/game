@@ -46,9 +46,9 @@ const combattant = (p: Partial<Combatant>): Combatant =>
   }) as unknown as Combatant);
 
 /** « Hardi », héros sans État. */
-const hardi = (avantage = 0) => combattant({ id: 'h1', label: 'Hardi', kind: 'heros', advantage: elanFixe(avantage)});
+const hardi = (avantage = 0) => combattant({ id: 'h1', label: 'Hardi', camp: 'groupe', advantage: elanFixe(avantage)});
 /** « Gobelin saignant », ennemi important (hors Mort subite, LDB 18 l.46) à 3 PB, 1 Hémorragique. */
-const gobelinSaignant = () => combattant({ id: 'e1', label: 'Gobelin', kind: 'ennemi', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(12, 3), conditions: [{ id: 'hemorragique', value: 1 }], important: true } as Partial<Combatant>);
+const gobelinSaignant = () => combattant({ id: 'e1', label: 'Gobelin', camp: 'ennemis', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(12, 3), conditions: [{ id: 'hemorragique', value: 1 }], important: true } as Partial<Combatant>);
 
 function combat(combatants: Combatant[]): void {
   const battle = {
@@ -96,7 +96,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     const des = new Map([[cleDeDe(0, 'hauteur'), 6], [cleDeDe(0, 'degats'), 9]]);
     expect(applyOps(g, [{ op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } } as never], { auteurId: null, idNeuf: idsDeTest, hull: coque, des }).map(donneeDe))
       .toEqual([
-        { genre: 'chute', cible: g.id, camp: 'hostile', valeur: 6, table: { id: 'tomberDuGreement' } },
+        { genre: 'chute', cible: g.id, camp: 'ennemis', valeur: 6, table: { id: 'tomberDuGreement' } },
         faitDePerte(g.id, 3, { pa: 'ignores', be: 'deduit' }),
         faitDEtat(g.id, 'a-terre'),
         faitDEtat(g.id, 'inconscient'),
@@ -134,8 +134,8 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
 
   it('Incident de Tir sur un tireur à 2 PB : le fait dit la perte réelle, aucune ligne de l’Oups n’en porte le nombre (LDB 14 l.34)', () => {
     seedBattleRng(1);
-    const h = combattant({ id: 'h1', label: 'Hardi', kind: 'heros', wounds: blessuresDeBase(15, 2), advantage: elanFixe(2), weapons: [PISTOLET] });
-    combat([h, combattant({ id: 'e1', label: 'Brigand', kind: 'ennemi', pos: { x: 5, y: 0 } } as Partial<Combatant>)]);
+    const h = combattant({ id: 'h1', label: 'Hardi', camp: 'groupe', wounds: blessuresDeBase(15, 2), advantage: elanFixe(2), weapons: [PISTOLET] });
+    combat([h, combattant({ id: 'e1', label: 'Brigand', camp: 'ennemis', pos: { x: 5, y: 0 } } as Partial<Combatant>)]);
     applyOups(banc.getState, banc.setState, h, PISTOLET, { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 88, kind: 'misfire', label: 'Incident de Tir', explosion: { dr: 8 } }, new Map([['sauvegarde', 1], ['casse', 1]]));
     draineCascade(banc.getState);
     const journal = banc.getState().battle!.log.map((l) => l.entree);
@@ -159,8 +159,8 @@ describe('#4911 — la passe de Chirurgie dit son Hémorragique une fois, par so
   afterEach(() => seedBattleRng(1));
   it('patient à 1 PB porteur d’1 Hémorragique : la passe manquée le met à 0, Hémorragique nommé une fois, À Terre et Inconscient une fois chacun, puis la Blessure critique de l’excédent', () => {
     poserBattleRng(deDeLaPartie(deSelonLaPlage((min, max) => (max === 10 ? 6 : max === 100 ? 50 : min))));
-    const docteur = combattant({ id: 'doc', label: 'Doc', kind: 'heros', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ talentId: 'chirurgie', times: 1 }] } as Partial<Combatant>);
-    const patient = combattant({ id: 'p', label: 'Patient', kind: 'heros', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(12, 1), conditions: [{ id: 'hemorragique', value: 1, unlockBy: 'surgery' }] } as Partial<Combatant>);
+    const docteur = combattant({ id: 'doc', label: 'Doc', camp: 'groupe', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }], talents: [{ talentId: 'chirurgie', times: 1 }] } as Partial<Combatant>);
+    const patient = combattant({ id: 'p', label: 'Patient', camp: 'groupe', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(12, 1), conditions: [{ id: 'hemorragique', value: 1, unlockBy: 'surgery' }] } as Partial<Combatant>);
     banc.setState({ mode: 'exploration', battle: null, party: [docteur, patient], medic: null, journal: [] });
     banc.getState().ouvrirLeMedecin('p');
     reglerLeSoin(banc, 'acte', 'chirurgie');

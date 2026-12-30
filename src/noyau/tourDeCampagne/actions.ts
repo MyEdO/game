@@ -51,7 +51,7 @@ import {
   hommesParCamp,
   ouvrirLeRound,
   suivreLIssue,
-  ISSUE_DE_LA_BATAILLE,
+  ISSUES_DE_LA_BATAILLE,
   REGLE_DE_L_ESCARMOUCHE,
   cloreApresLesRixes,
   reprendreApresLeLieu,
@@ -142,7 +142,7 @@ export const TABLES = {
       if (round < roundsDeLaRencontre(get(), rencontre) && allie > 0 && ennemi > 0 && hommesParCamp(get(), rencontre).every((n) => n > 0)) {
         journaliserLesMorts(get, avant.morts);
         ouvrirLeRound(get, set, rencontre, round + 1, [allie, ennemi]);
-      } else suivreLIssue(get, set, rencontre, ISSUE_DE_LA_BATAILLE[battleOutcome(allie, ennemi)], avant, [], REGLE_DE_L_ESCARMOUCHE);
+      } else suivreLIssue(get, set, rencontre, ISSUES_DE_LA_BATAILLE[battleOutcome(allie, ennemi)], avant, [], REGLE_DE_L_ESCARMOUCHE);
       return applique;
     },
     /** Le Test d'un camp d'un bras de fer (`cloreApresLesBrasDeFer`) : à l'étape du second camp, avec sa paire, l'étape
@@ -275,7 +275,7 @@ export const TABLES = {
       if ('visite' in rencontre) return;
       if (retour !== undefined) get().quitterLaScene(retour);
       subirLesPertes(get, set, rencontre, [{ ...puissances.allie, detruit: aTenu }, puissances.ennemi], generalAbattu ? chefAdverse(get(), rencontre)?.heros : undefined);
-      suivreLIssue(get, set, rencontre, ISSUE_DE_LA_BATAILLE[issue], { morts: new Set(morts), valeurs, debout, idsDebout, chefs }, []);
+      suivreLIssue(get, set, rencontre, ISSUES_DE_LA_BATAILLE[issue], { morts: new Set(morts), valeurs, debout, idsDebout, chefs }, []);
     },
     /** La fin d'un trajet du tour après la fin de sa dernière Étape — verbe de CLÔTURE (#1508) : tant qu'une séquence
      *  attend, elle s'y confie, comme `reprendreLeTour`. MyEdO/game#7127 */

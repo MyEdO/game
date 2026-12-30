@@ -18,6 +18,7 @@ import { idDeLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { fixtureText } from '../i18n/fixtureText';
 
 // LDB 21 l.33 — la Frénésie avec un Coup Critique dévié au jet 1, puis le balayage (Frappe mortelle).
 const H = 'soldat-de-test';
@@ -51,7 +52,7 @@ function monte() {
   if (g().pendingRoundStart) g().fenetreValider('debutDuRound');
   nePeutPasDifferer(applyEffects(g, banc.setState, [{ type: 'ops', on: 'heros', heroId: H, ops: [opPsy.pose('frenesie')] }]), 'frenesie-critique-devie');
   banc.setState({ battle: { ...g().battle!, ...etatDeTourNeuf(), turn: g().battle!.order.indexOf(H) } });
-  const foes = g().battle!.combatants.filter((c) => c.kind !== 'heros');
+  const foes = g().battle!.combatants.filter((c) => c.camp !== 'groupe');
   const gob = foes.find((f) => f.id === 'enemy-enc-entrainement-3')!;
   const man = foes.find((f) => f.id === 'enemy-enc-entrainement-0')!;
   const hero = relu(H);
@@ -66,7 +67,7 @@ function monte() {
   expect(g().battle!.acted).toBe(false);
 
   g().ensemencerLeTirage(seedDuCritique());
-  openAttackCascade(g, banc.setState, { attackerId: H, targetId: gob.id, location: null, result: null }, 'Attaque', 'action/attaquer');
+  openAttackCascade(g, banc.setState, { attackerId: H, targetId: gob.id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
   lancerLAttaque(g());
   expect(attaqueEnCours(g())?.result?.critical, 'le jet 1 doit être un Coup Critique').toBe(true);
   g().jetValider('cascade');

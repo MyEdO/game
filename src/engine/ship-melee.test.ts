@@ -1,3 +1,4 @@
+import { CORPS_A_CORPS } from './armesDeTest.testkit';
 import { elanFixe } from './elan.testkit';
 import { BLESSURES_DU_BANC, sousLesTaillesDuCoup } from './tailles.testkit';
 import { describe, it, expect } from 'vitest';
@@ -25,6 +26,7 @@ const neutre = { minuscule: 0, tresPetite: 0, petite: 0, moyenne: 0, grande: 0, 
  *  long comme `navire-temoin`, sur une voie sans table de coque. */
 const cat = catalogueDeTest({
   ...NAVIGATION_DE_TEST,
+  'skills.json': [CORPS_A_CORPS, { ...CORPS_A_CORPS, id: 'projectiles', label: 'Projectiles', characteristic: 'capacite-de-tir', specsSource: 'weaponGroupsRanged' }],
   'sizes.json': { id: 'sizes', type: 'sizes', value: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Tailles du tir', blessures: BLESSURES_DU_BANC, cranCRB: neutre, compteAuSurnombre: { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 1, enorme: 1, monstrueuse: 1 }, shipboardEnc: neutre, vehicleEnc: neutre, footprintSide: { ...neutre, moyenne: 1 } },
   'regles.json': [{
     id: 'taille-cible-au-tir', type: 'regles', label: 'Taille de la cible au tir', desc: '', source: { book: 'livre-de-base', page: 162 },
@@ -86,12 +88,12 @@ describe('meleeVsHullBE — Tableau de comparaison des Tailles (MDG 68 l.53-72)'
 });
 
 const hull = (creatureId: string, E = 40): Combatant =>
-  (blessuresSurLeProfil({ id: 'hull', name: 'Coque', kind: 'ennemi', bodyShape: 'vehicule', creatureId, pos: { x: 6, y: 5 },
+  (blessuresSurLeProfil({ id: 'hull', name: 'Coque', camp: 'ennemis', bodyShape: 'vehicule', creatureId, pos: { x: 6, y: 5 },
     characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: E, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 },
     wounds: blessuresDeBase(60), advantage: elanFixe(0), conditions: [], weapons: [], skills: [], talents: [],
     armour: { corps: 0 } })) as unknown as Combatant;
 const bruiser = (size?: SizeCategory): Combatant =>
-  (blessuresSurLeProfil({ id: 'atk', name: 'Cogneur', kind: 'heros', size,
+  (blessuresSurLeProfil({ id: 'atk', name: 'Cogneur', camp: 'groupe', size,
     characteristics: { 'capacite-de-combat': 60, 'capacite-de-tir': 60, force: 40, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [], skills: [], talents: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, movement: 4, pos: { x: 5, y: 5 } })) as unknown as Combatant;

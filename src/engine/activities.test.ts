@@ -145,7 +145,7 @@ function seq(values: number[]): RNG {
 
 /** Héros au modèle de progression par défaut (`'4e'`), dans la carrière déclarée. */
 const heros = (over: SurchargeDeCombattant = {}): Combatant =>
-  combattantDeTest({ id: 'h', kind: 'heros', career: CARRIERE, careerLevel: 1, ...over });
+  combattantDeTest({ id: 'h', camp: 'groupe', career: CARRIERE, careerLevel: 1, ...over });
 
 describe('qualitesDArtisanat — Atouts de Fabrication et Défauts d’Objet (LDB 60 l.9-62)', () => {
   it('écarte l’Atout d’objet magique', () => {
@@ -373,11 +373,12 @@ describe('rôle de marche persistant (travelRole) — « les mêmes au même pos
 
   // EDOC 053 l.5 ; LDB 09 l.30 ; #2588.
   it('defaultTravelRole : un héros qui ne peut tenter aucun poste n’en reçoit aucun d’office', () => {
+    const auxEtats = catalogueDeTest({ ...livreDe(cat), 'etats.json': [{ id: 'inconscient', type: 'etats', label: 'Inconscient', desc: 'Inconscient.', marqueCouleur: '#606060', source }] });
     const ko = mk('K');
     ko.skills.push({ id: 'perception', characteristic: 'initiative', advances: 80 });
     projeterLesEtats(ko, [...ko.conditions, { id: 'inconscient', value: 1 }]);
-    expect(defaultTravelRole(ko, activitiesFor('voyage', cat), cat)).toBeNull();
-    expect(stageAssignmentFromRoles([ko], activitiesFor('voyage', cat), cat)).toEqual({});
+    expect(defaultTravelRole(ko, activitiesFor('voyage', auxEtats), auxEtats)).toBeNull();
+    expect(stageAssignmentFromRoles([ko], activitiesFor('voyage', auxEtats), auxEtats)).toEqual({});
   });
 
   // Lustria 83 l.66-68 ; MyEdO/game#7616

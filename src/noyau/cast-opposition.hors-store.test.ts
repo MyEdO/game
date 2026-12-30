@@ -30,7 +30,7 @@ function auCombat() {
   banc.getState().fenetreValider('debutDuRound');
   const b = banc.getState().battle!;
   const lu = (id: string) => garanti(b.combatants.find((c) => c.id === id), id, 'combattant');
-  const [E, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+  const [E, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
   autres.forEach((e) => { e.dead = true; });
   E.groups = ['demon'];
   const H = lu(caster.id);

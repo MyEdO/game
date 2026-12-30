@@ -169,6 +169,20 @@ export function coursesCi({ cwd = process.cwd(), limit = 30, workflow = null, co
   }
 }
 
+/** Les jobs REST de l'essai `attempt` de la course `id`, EXHAUSTIFS. */
+export function lireJobsRest({ depot = DEPOT, id, attempt, appel }) {
+  const vu = appel(['api', `repos/${depot}/actions/runs/${id}/attempts/${attempt}/jobs?per_page=${PAR_PAGE}`])
+  if (!vu.ok) return { ok: false, raison: vu.raison }
+  try {
+    const lu = JSON.parse(vu.stdout)
+    if (!Array.isArray(lu?.jobs) || lu.total_count !== lu.jobs.length)
+      throw new Error(`jobs non exhaustifs : ${lu?.jobs?.length ?? 0} lus pour ${lu?.total_count} annoncés`)
+    return { ok: true, jobs: lu.jobs }
+  } catch (e) {
+    return { ok: false, raison: e.message }
+  }
+}
+
 /** Les noms des jobs ROUGES (`ROUGES`) et ANNULÉS (`ANNULEE`) d'une liste de jobs (forme `gh run view --json jobs`). PUR. */
 export function jobsJuges(jobs) {
   const noms = (garde) => (jobs ?? []).filter((j) => garde(String(j?.conclusion ?? ''))).map((j) => String(j.name))

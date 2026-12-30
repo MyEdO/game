@@ -169,7 +169,7 @@ describe('l’Action perdue et le geste averti reprennent le Test de Conscience 
         champ(false, 95, {
           talents: [talent('assaut-feroce')] as never, advantage: elanFixe(3), spells: [SORT_A.id], focus: { spell: SORT_A.id, dr: 2 }, weapons: [arme('epee'), batterie],
           skills: [{ id: 'focalisation', spec: DOMAINE_A.id, characteristic: 'force-mentale', advances: 8 }] as never,
-        }, cible(false, true, AU_CONTACT), combattant({ id: 'touche', kind: 'ennemi', pos: { x: 2, y: 3 }, wounds: blessuresDeBase(90) }));
+        }, cible(false, true, AU_CONTACT), combattant({ id: 'touche', camp: 'ennemis', pos: { x: 2, y: 3 }, wounds: blessuresDeBase(90) }));
         for (const id of ['nain', 'touche']) engage(vif(), vif(id));
         aSonTour();
         expect([jouer(), g().battle!.acted, !!vif().focus]).toEqual([1, true, true]);
@@ -182,8 +182,8 @@ describe('l’Action perdue et le geste averti reprennent le Test de Conscience 
       const canon = { side: 'tribord', item: { uid: 'canon', label: 'Canon moyen', kind: 'distance', subType: 'armes-de-siege', damage: { flat: 14, plusBF: false }, range: 75, qualities: [{ id: 'recharge', value: 6 }] }, crewIds: ['h'] };
       const bordee = () => tirerLaBordeeDeLIA(banc.getState, banc.setState, vif('ship'), vif('ship'), 'nain');
       beforeEach(() => {
-        const navire = combattant({ id: 'ship', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['h'], postes: [canon], pos: { x: 5, y: 5 }, weapons: [], wounds: blessuresDeBase(900) } as never);
-        bataille(navire, tenuPar('sigmar', 'garde', { kind: 'pnj', pos: { x: 5, y: 5 }, shipRole: 'artilleur', skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }] }), cible(false, true, { pos: { x: 9, y: 5 }, weapons: [], movement: 0, wounds: blessuresDeBase(900) }), combattant({ id: 'pj', pos: { x: 1, y: 30 } }));
+        const navire = combattant({ id: 'ship', camp: 'neutre', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['h'], postes: [canon], pos: { x: 5, y: 5 }, weapons: [], wounds: blessuresDeBase(900) } as never);
+        bataille(navire, tenuPar('sigmar', 'garde', { camp: 'neutre', pos: { x: 5, y: 5 }, shipRole: 'artilleur', skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }] }), cible(false, true, { pos: { x: 9, y: 5 }, weapons: [], movement: 0, wounds: blessuresDeBase(900) }), combattant({ id: 'pj', pos: { x: 1, y: 30 } }));
         banc.setState({ facing: { ship: 'N' }, battle: { ...g().battle!, order: ['ship', 'nain', 'pj'], baseOrder: ['ship', 'nain', 'pj'], turn: 0 } });
         deDeCombat(95);
       });
@@ -317,7 +317,7 @@ describe('l’Action perdue et le geste averti reprennent le Test de Conscience 
     it.each(CAS)('l’arme que le coup fait lâcher : %o', ({ ia, protege, de }) => {
       const lame = { ...itemFromTrappingById('arme-simple', idsDeTest, undefined, undefined, CAT)!, uid: 'lame' };
       const n = cible(ia, false, { weapons: [], items: [lame], loadouts: [{ id: 'n', main: 'lame' }], activeLoadoutId: 'n' } as never);
-      const h = tenuPar(protege ? 'shallya' : 'sigmar', 'garde', { kind: camps(ia).h, weapons: [], items: [], loadouts: [{ id: 'h' }], activeLoadoutId: 'h', advantage: elanFixe(3), talents: [talent('desarmer')] } as never);
+      const h = tenuPar(protege ? 'shallya' : 'sigmar', 'garde', { camp: camps(ia).h, weapons: [], items: [], loadouts: [{ id: 'h' }], activeLoadoutId: 'h', advantage: elanFixe(3), talents: [talent('desarmer')] } as never);
       for (const c of [h, n]) recomputeLoadout(c, CAT);
       engage(h, n);
       bataille(h, n, loin());
@@ -328,7 +328,7 @@ describe('l’Action perdue et le geste averti reprennent le Test de Conscience 
 
     it.each(CAS)('le balayage d’une gratuite : %o', ({ ia, protege, de }) => {
       const n = cible(ia, protege);
-      const touche = combattant({ id: 'touche', kind: camps(ia).autre, pos: { x: 2, y: 3 }, wounds: blessuresDeBase(90) });
+      const touche = combattant({ id: 'touche', camp: camps(ia).autre, pos: { x: 2, y: 3 }, wounds: blessuresDeBase(90) });
       champ(ia, de, {}, n, touche);
       for (const c of ['nain', 'touche']) engage(vif(), vif(c));
       aSonTour();
@@ -345,7 +345,7 @@ describe('l’Action perdue et le geste averti reprennent le Test de Conscience 
   });
 
   it.each(DE_LA_MACHINE)('l’attaque déclarée, la main ensanglantée : le tour s’achève : %o', ({ protege, de }) => {
-    const [h, n] = [tenuPar('sigmar', 'garde', { kind: 'ennemi', handGates: ['main'], conditions: [{ id: 'hemorragique', value: 1 }] } as never), cible(true, protege)];
+    const [h, n] = [tenuPar('sigmar', 'garde', { camp: 'ennemis', handGates: ['main'], conditions: [{ id: 'hemorragique', value: 1 }] } as never), cible(true, protege)];
     engage(h, n);
     bataille(h, n);
     glacis();
@@ -356,7 +356,7 @@ describe('l’Action perdue et le geste averti reprennent le Test de Conscience 
   });
 
   describe('le geste du joueur, averti avant tout dé et tout coût (LDB 40 l.25-31)', () => {
-    const autre = (p: Partial<Combatant> = {}) => combattant({ id: 'autre', kind: 'ennemi', pos: { x: 2, y: 3 }, wounds: blessuresDeBase(90), ...p });
+    const autre = (p: Partial<Combatant> = {}) => combattant({ id: 'autre', camp: 'ennemis', pos: { x: 2, y: 3 }, wounds: blessuresDeBase(90), ...p });
     const lames = (id: string) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, uid: id });
     /** Ce que le geste coûte ou fait. */
     const etat = () => {
@@ -396,7 +396,7 @@ describe('l’Action perdue et le geste averti reprennent le Test de Conscience 
     }
     /** Le cavalier `c` et sa monture de guerre Nerveuse, au contact d'une protégée et d'un autre. */
     function enSelle(c: Combatant, ...presents: Combatant[]): void {
-      const monture = combattant({ id: 'monture', kind: c.kind, pos: { ...c.pos! }, riderId: 'h', characteristics: { ...CARS, 'capacite-de-combat': 90 }, traits: [{ id: 'dresse-guerre' }, { id: 'nerveux' }] as never });
+      const monture = combattant({ id: 'monture', camp: c.camp, pos: { ...c.pos! }, riderId: 'h', characteristics: { ...CARS, 'capacite-de-combat': 90 }, traits: [{ id: 'dresse-guerre' }, { id: 'nerveux' }] as never });
       bataille(c, monture, ...(presents.length ? presents : [cible(false, true)]), loin());
     }
     /** Mène à son terme ce que la porte a laissé partir ; rend les portes rouvertes. */
@@ -439,16 +439,16 @@ describe('l’Action perdue et le geste averti reprennent le Test de Conscience 
     });
 
     it.each([[true, 'autre'], [false, undefined]])('la machine ne fait pas attaquer une protégée par la monture de son prêtre (AA 67 l.15) ; un autre au contact : %s', (avec, vise) => {
-      enSelle(tenuPar('sigmar', 'pretre', { kind: 'ennemi', mountId: 'monture', talents: [talent('cavalier-emerite')] as never, skills: [{ id: 'chevaucher', spec: 'cheval', characteristic: 'agilite', advances: 30 }] as never }),
-        cible(true, true), ...(avec ? [autre({ kind: 'heros' })] : []));
+      enSelle(tenuPar('sigmar', 'pretre', { camp: 'ennemis', mountId: 'monture', talents: [talent('cavalier-emerite')] as never, skills: [{ id: 'chevaucher', spec: 'cheval', characteristic: 'agilite', advances: 30 }] as never }),
+        cible(true, true), ...(avec ? [autre({ camp: 'groupe' })] : []));
       deDeCombat(20);
       drainerLesGratuites(banc.getState, vif());
       expect([defenseEnCours(g())?.defenderId ?? (vif('autre')?.wounds.current < 90 ? 'autre' : undefined), vif('nain').wounds.current, vif().sinPoints ?? 0]).toEqual([vise, 90, 0]);
     });
 
     it('la machine ne balaie pas non plus une protégée de la monture dirigée (AA 67 l.13 ; LDB 85 l.362)', () => {
-      enSelle(tenuPar('sigmar', 'pretre', { kind: 'ennemi', mountId: 'monture', talents: [talent('cavalier-emerite')] as never, skills: [{ id: 'chevaucher', spec: 'cheval', characteristic: 'agilite', advances: 30 }] as never }),
-        autre({ kind: 'heros', pos: { x: 3, y: 2 }, wounds: blessuresDeBase(1), conditions: [{ id: 'surpris', value: 1 }] as never }), cible(true, true, { pos: { x: 3, y: 3 }, conditions: [{ id: 'surpris', value: 1 }] as never }));
+      enSelle(tenuPar('sigmar', 'pretre', { camp: 'ennemis', mountId: 'monture', talents: [talent('cavalier-emerite')] as never, skills: [{ id: 'chevaucher', spec: 'cheval', characteristic: 'agilite', advances: 30 }] as never }),
+        autre({ camp: 'groupe', pos: { x: 3, y: 2 }, wounds: blessuresDeBase(1), conditions: [{ id: 'surpris', value: 1 }] as never }), cible(true, true, { pos: { x: 3, y: 3 }, conditions: [{ id: 'surpris', value: 1 }] as never }));
       vif('monture').size = 'grande';
       deDeCombat(20);
       drainerLesGratuites(banc.getState, vif());
@@ -531,7 +531,7 @@ describe('l’Action perdue et le geste averti reprennent le Test de Conscience 
 
       it.each([[95, 0], [5, 1]])('la zone que la machine lance sous la garde : la Conscience au dé %i, un Test, et son tour s’achève', (de, tombe) => {
         rouvrirSous(FACILE);
-        bataille(tenuPar('sigmar', 'garde', { ...mage(POUSSEE), kind: 'ennemi' }), cible(true, true, { pos: { x: 13, y: 12 } }));
+        bataille(tenuPar('sigmar', 'garde', { ...mage(POUSSEE), camp: 'ennemis' }), cible(true, true, { pos: { x: 13, y: 12 } }));
         glacis();
         deDeCombat(de);
         armerLaSuite(banc.getState, banc.setState, vif(), { kind: 'zone', spellId: POUSSEE, centre: { x: 12, y: 12 } }, 0);
@@ -542,7 +542,7 @@ describe('l’Action perdue et le geste averti reprennent le Test de Conscience 
 
     it('la Conscience ratée de la machine, qui ne lui coûte pas l’Action, passe son tour au lieu de le rouvrir (CRB 066 l.77)', () => {
       rouvrirSous(catalogueFacile5e());
-      const h = { ...tenuPar('sigmar', 'garde', mage(POUSSEE)), kind: 'ennemi' } as Combatant;
+      const h = { ...tenuPar('sigmar', 'garde', mage(POUSSEE)), camp: 'ennemis' } as Combatant;
       const effet = h.activeEffects![0] as { gardeDesCommandements: { flow: object } };
       effet.gardeDesCommandements.flow = { ...effet.gardeDesCommandements.flow, echec: { kind: 'sequence', etapes: [] } };
       bataille(h, cible(true, true, { pos: { x: 13, y: 12 } }));
@@ -775,7 +775,7 @@ describe('l’Action perdue et le geste averti reprennent le Test de Conscience 
     });
 
     it('le groupe d’une protégée n’est pas à la machine (VDM 45 l.230)', () => {
-      bataille(tenuPar('sigmar', 'pretre', { ...mage(VENTS), kind: 'ennemi' }), cible(true, true, { pos: { x: 12, y: 9 } }), autre({ kind: 'heros', pos: { x: 9, y: 12 } }));
+      bataille(tenuPar('sigmar', 'pretre', { ...mage(VENTS), camp: 'ennemis' }), cible(true, true, { pos: { x: 12, y: 9 } }), autre({ camp: 'groupe', pos: { x: 9, y: 12 } }));
       deDeCombat(20);
       applyCast(banc.getState, banc.setState, PASSE, vif(), [], { ...entreeDe('spells', VENTS, CAT)!, effects: choixDuLancement(entreeDe('spells', VENTS, CAT)!.effects)!.sous(choixDuLancement(entreeDe('spells', VENTS, CAT)!.effects)!.noeud.options.find((o) => o.id === 'groupes')!.flow) } as never, { cast: true, dispelled: false, roll: 13, target: 90, sl: 9, niRequired: 9 } as never, false);
       expect([aTerre(), vif().sinPoints ?? 0]).toEqual([['autre'], 0]);
@@ -825,10 +825,10 @@ describe('l’Action perdue et le geste averti reprennent le Test de Conscience 
       /** La Comète de `h` posée en (16,12), `presents` sur le champ, menée au choix de son point, ou au bout sous la machine ; `entre` gagne le point visé avant sa chute. */
       function auPoint(h: Combatant, presents: Combatant[], entre?: string): CascadeStep | undefined {
         rouvrirSous(FACILE);
-        bataille(h, ...presents, combattant({ ...loin(), kind: h.kind === 'heros' ? 'ennemi' : 'heros' }));
+        bataille(h, ...presents, combattant({ ...loin(), camp: h.camp === 'groupe' ? 'ennemis' : 'groupe' }));
         glacis();
         deDeCombat(20);
-        if (h.kind === 'heros') {
+        if (h.camp === 'groupe') {
           incanter(COMETE);
           castCommitZone(banc.getState, banc.setState, { x: 16, y: 12 });
           mener({ infraction: 'persister' });
@@ -876,7 +876,7 @@ describe('l’Action perdue et le geste averti reprennent le Test de Conscience 
       });
 
       it.each([[true, ['autre']], [false, []]])('la machine le porte à un point permis, sinon ne le guide pas ; un autre à portée : %s', (reste, frappes) => {
-        auPoint(tenuPar('sigmar', 'pretre', { ...mage(COMETE), kind: 'ennemi' }), [proche('nain', { kind: 'heros' }), ...(reste ? [autre({ kind: 'heros', pos: { x: 16, y: 10 } })] : [])]);
+        auPoint(tenuPar('sigmar', 'pretre', { ...mage(COMETE), camp: 'ennemis' }), [proche('nain', { camp: 'groupe' }), ...(reste ? [autre({ camp: 'groupe', pos: { x: 16, y: 10 } })] : [])]);
         mener({});
         expect([['nain', 'autre'].filter((id) => g().battle!.combatants.some((c) => c.id === id) && touche(id)), vif().sinPoints ?? 0, g().battle!.zones]).toEqual([frappes, 0, []]);
       });
@@ -911,7 +911,7 @@ describe('l’Action perdue et le geste averti reprennent le Test de Conscience 
 
       it('la machine ne le lance pas sur une protégée', () => {
         rouvrirSous(FACILE);
-        bataille(tenuPar('sigmar', 'pretre', { ...mage(CENDRE), kind: 'ennemi' }), aLEst(true));
+        bataille(tenuPar('sigmar', 'pretre', { ...mage(CENDRE), camp: 'ennemis' }), aLEst(true));
         deDeCombat(20);
         applyCast(banc.getState, banc.setState, PASSE, vif(), [], entreeDe('spells', CENDRE, FACILE)!, { cast: true, roll: 13, target: 90, sl: 9, niRequired: 2 } as never, false);
         mener({});

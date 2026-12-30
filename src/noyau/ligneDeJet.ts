@@ -166,7 +166,7 @@ type RollLineValeur =
     /** Détail du Soutien (LDB 12) DÉJÀ fondu dans `valeur` — il ressort en ligne NOMMÉE. */
     soutien?: SupportDetail;
     /** Parts que l'appelant a lui-même fondues dans `valeur` et qu'il NOMME (−10 du réparateur de
-     *  substitution `MSRC 17 l.8-12`) : elles SORTENT de la base pour prendre leur place de ligne.
+     *  substitution `MSRC 30 l.5`) : elles SORTENT de la base pour prendre leur place de ligne.
      *  Les déclarer sans les avoir fondues fausse la base — la garde d'exactitude le refuse. */
     dansLaValeur?: ModLine[];
     /** La valeur vient d'une AUTRE formule que `testValue` (soigneur PNJ sans fiche, seuil de table) :

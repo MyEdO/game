@@ -16,7 +16,7 @@ import {
   type PageDeCreation,
   type RubriqueDeCreation,
   careerLabelFor,
-  refLabel,
+  libelleDeLaCible,
   type PorteurDeSexe,
   type RefDesignee,
   buildHero,
@@ -215,8 +215,8 @@ export function especeDeLaRecrue(partie: Pick<Partie, 'leverLeBrouillon' | 'etat
   return leve.speciesId;
 }
 
-/** Valeur courante d'une Caractéristique, Augmentations et effets compris. */
-export const carac = (c: Combatant, k: CharKey): number => ficheDuCombattant(c, () => undefined)!.caracteristiques.find((x) => x.cle === k)!.valeur;
+/** Valeur courante d'une Caractéristique, Augmentations et effets compris ; `null` sans elle. */
+export const carac = (c: Combatant, k: CharKey): number | null => ficheDuCombattant(c, () => undefined)!.caracteristiques.find((x) => x.cle === k)!.valeur;
 
 
 /** Libellé de la carrière d'un porteur (`careers.json`), à la forme de son sexe. */
@@ -231,7 +231,7 @@ export function causesDEtat(c: Combatant, e: ConditionInstance): string[] {
   const verrou = humanizeRefus(raisonVerrouEtat(e, c) ?? null);
   const rounds = [e, ...(e.pionsLies ?? [])].flatMap((x) => (x.roundsLeft != null ? [x.roundsLeft] : []));
   return [
-    ...(src ? [`Porté par : ${refLabel(src.category, { id: src.id })}.`] : []),
+    ...(src ? [`Porté par : ${libelleDeLaCible(src)}.`] : []),
     ...(verrou ? [verrou] : []),
     ...[...new Set(rounds)].map((r) => {
       const n = e.roundsLeft != null ? e.value : rounds.filter((x) => x === r).length;

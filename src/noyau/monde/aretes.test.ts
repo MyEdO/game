@@ -131,7 +131,9 @@ describe('areteDessinee — la pièce', () => {
     const echelle: WallSeg = { x: 1, y: 2, side: 'N', climb: { kind: 'ladder' } };
     const s = paintHeight(scene([echelle]), { x: 1, y: 1 }, 3, 1);
     expect(areteDessinee(s, echelle, CAT)).toMatchObject({ piece: 'echelle', hauteurM: 3, pied: 0 });
-    expect(piece(s, { ...echelle, climb: { kind: 'surface' } }), 'une paroi à escalader reste un mur').toBe('mur');
+    const paroi: WallSeg = { ...echelle, climb: { kind: 'surface' } };
+    expect(areteDessinee(paintHeight(scene([paroi]), { x: 1, y: 1 }, 3, 1), paroi, CAT), 'une paroi à escalader reste un mur, de la même étendue').toMatchObject({ piece: 'mur', hauteurM: 3, pied: 0, escaladee: true });
+    expect(areteDessinee(scene([paroi]), paroi, CAT), 'sans pas qui monte, rien ne s’y escalade').not.toHaveProperty('escaladee');
   });
   it('une échelle qui monte à l’étage au-dessus d’une case du rez où l’on ne se tient pas (#6633), haute de la cote de la case de l’étage où elle mène moins son pied', () => {
     const echelle: WallSeg = { x: 1, y: 2, side: 'N', climb: { kind: 'ladder' } };

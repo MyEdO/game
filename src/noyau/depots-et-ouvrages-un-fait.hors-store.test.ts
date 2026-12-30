@@ -66,7 +66,7 @@ const sur = (h: Combatant) => ({ cible: h.id, camp: 'groupe' } as const);
  *  en bourse, et les `compagnons` engagés avec lui, ses Activités et ses modificateurs de période remis à zéro. */
 function interlude(compagnons: Combatant[] = []): { banc: Banc; h: Combatant } {
   const h0 = withBourseMoney(combattantDeTest({
-    id: 'h1', label: 'Hardi', kind: 'heros', career: CARRIERE, careerLevel: 1, skills: [{ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 10 }, { id: 'ragot', characteristic: 'sociabilite', advances: 0 }],
+    id: 'h1', label: 'Hardi', camp: 'groupe', career: CARRIERE, careerLevel: 1, skills: [{ id: 'metier', spec: 'forgeron', characteristic: 'dexterite', advances: 10 }, { id: 'ragot', characteristic: 'sociabilite', advances: 0 }],
   }), { gold: 10, silver: 0, brass: 0 }, idsDeTest);
   const banc = ouvrirLeBanc({ catalogue: CATALOGUE, graine: 7, desFixes: false, etat: { party: [outiller(h0), ...compagnons], screen: 'interlude' } });
   banc.actions.ouvrirLInterlude(1);
@@ -89,7 +89,7 @@ describe('C10 — l’Événement tiré pour un héros se désigne par sa rangé
         entries: [{ id: VIEIL_AMI, min: 1, max: 1, label: 'Vieil ami de fixture', ops: [] }],
       }],
     } as never);
-    const h0 = combattantDeTest({ id: 'h1', label: 'Hardi', kind: 'heros', career: CARRIERE, careerLevel: 1 });
+    const h0 = combattantDeTest({ id: 'h1', label: 'Hardi', camp: 'groupe', career: CARRIERE, careerLevel: 1 });
     const banc = ouvrirLeBanc({ catalogue, graine: 7, desFixes: false, etat: { party: [h0], screen: 'interlude' } });
     banc.actions.ouvrirLInterlude(1);
     const journal = capterLesEntrees(banc);
@@ -121,7 +121,7 @@ describe('C16 — un dépôt posé : l’argent débité, puis le dépôt du mon
 describe('#7101 — le dépôt d’un héros passé en réserve lui revient (LDB 23 l.166-170)', () => {
   /** Hardi planque 1000 sous, puis passe à la réserve, son compagnon resté engagé. */
   function planqueDUnReserviste(): Banc {
-    const { banc, h } = interlude([combattantDeTest({ id: 'h2', label: 'Compagnon', kind: 'heros' })]);
+    const { banc, h } = interlude([combattantDeTest({ id: 'h2', label: 'Compagnon', camp: 'groupe' })]);
     banc.actions.deposerALaBanque(h.id, 'planque', 1000);
     banc.getState().mettreEnReserve(h.id);
     return banc;

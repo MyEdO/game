@@ -27,7 +27,8 @@ import { payeurDeLEtape } from './relanceImposee';
 import { siegeDe, tenuParUnHumain } from './sieges';
 import type { FermetureDuJet } from '../engine/journal';
 import type { VerdictDuJet } from '../engine/paliersDeTest';
-import type { IssueDuGroupe } from '../engine/combat';
+import type { IssueDuCamp } from '../engine/combat';
+import { issueEnVue } from './blocs';
 import { offreDeFrappe } from './etapeDAttaque';
 
 /** État partiel accepté par l'arbitre (les tests passent des objets minces). */
@@ -291,8 +292,11 @@ export interface SurfaceHorsPendingDef<K extends string = string> {
   drive?: IssueDeFenetre;
 }
 
-/** Un combat fini en `issue` tient l'écran. */
-const combatFini = (s: ArbiterState, ...issues: IssueDuGroupe[]): boolean => s.mode === 'battle' && !!s.battle?.over && issues.includes(s.battle.over);
+/** Un combat fini en l'une de `issues` (`issueEnVue`) tient l'écran. */
+const combatFini = (s: ArbiterState, ...issues: IssueDuCamp[]): boolean => {
+  const issue = s.mode === 'battle' ? issueEnVue({ battle: s.battle ?? null, party: s.party ?? [] }) : null;
+  return !!issue && issues.includes(issue);
+};
 
 /** Qui ferme l'écran d'une issue sans victoire : son joueur dans une bataille entre joueurs (`BattleState.sortie`), sinon le siège
  *  du monde. MyEdO/game#6358 */

@@ -6,7 +6,13 @@ import { nommerChamps } from '../../grammaire/meta';
  */
 import { z } from 'zod';
 import { marqueDeListe, marquerCollection } from '../../grammaire/collection-cle';
-import { exclusSchema, qualitesMinimalesSchema, tarifsSchema } from '../../grammaire/offreDuMarchand';
+import {
+  acheteurSchema,
+  exclusSchema,
+  qualitesMinimalesSchema,
+  tarifsSchema,
+  uniteAchetableSchema,
+} from '../../grammaire/offreDuMarchand';
 import { ref, refs } from '../../grammaire/ref';
 import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { INSTANCIABLE_PAR_ID } from '../../grammaire/sousListes';
@@ -55,6 +61,7 @@ const doc = document(
     qualitesMinimales: qualitesMinimalesSchema.optional(),
     tarifs: tarifsSchema.optional(),
     exclus: exclusSchema.optional(),
+    acheteur: acheteurSchema.optional(),
     bargainSkill: z.number(),
     restockDays: joursDeReassortSchema.optional(),
     licencesDeGuilde: licencesDeGuildeSchema.optional(),
@@ -62,7 +69,7 @@ const doc = document(
      *  (`grammaire/sousListes.ts`) ; `curated` ignore la Disponibilité. */
     curated: refs('trapping', { sousListe: INSTANCIABLE_PAR_ID }).optional(),
     rayon: refs('trapping', { sousListe: INSTANCIABLE_PAR_ID }).optional(),
-    unitKinds: z.array(z.enum(['bete', 'vehicule-terrestre', 'engin'])).optional(), // 'navire' non géré à l'achat (marchand.payer) -> #748
+    unitKinds: z.array(uniteAchetableSchema).optional(),
   },
   {
     categorie: { label: 'Familles vendues', hint: 'Filtre le catalogue vendu par type/sous-type de possession' },
@@ -71,6 +78,7 @@ const doc = document(
     qualitesMinimales: { label: 'Qualités minimales', hint: 'Atouts de Fabrication que porte au moins tout objet vendu : ils entrent au prix, jamais à la Disponibilité' },
     tarifs: { label: 'Tarifs propres', hint: 'Prix et Disponibilité de ce marchand, à la place de ceux de la fiche' },
     exclus: { label: 'Objets exclus', hint: 'Possessions que ce marchand ne vend jamais' },
+    acheteur: { label: 'Ce qu’il recherche', hint: 'Les métiers dont il paie les prises plus cher que le premier venu' },
     bargainSkill: { label: 'Valeur de Marchandage', hint: 'Valeur opposée au Test de Marchandage du client' },
     restockDays: { label: 'Délai de réassort', hint: 'Jours écoulés avant que le stock ne soit re-tiré' },
     licencesDeGuilde: { label: 'Licences de Guilde appropriées', hint: 'Licences dont les contacts peuvent renseigner le client sur les articles de ce négoce' },
@@ -78,7 +86,7 @@ const doc = document(
     rayon: { label: 'Rayon', hint: 'Les seuls objets vendus, toujours en stock, à la place du catalogue par famille' },
     unitKinds: {
       label: 'Catégories d’unités vendues',
-      hint: 'Types d’unités (bêtes, véhicules terrestres, engins de siège) proposées à l’achat',
+      hint: 'Types d’unités (bêtes, véhicules terrestres, navires que le lieu reçoit, engins de siège) proposées à l’achat et reprises',
     },
   },
   {

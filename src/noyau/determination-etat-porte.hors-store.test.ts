@@ -39,7 +39,7 @@ function preparer(): Combatant {
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
   poserLesBlessures(H, blessuresDeBase(200, 200, H));
   H.resolve = 1;
   applyOps(H, [{ op: 'condition', id: { id: 'inconscient' }, value: 1, carried: true, durationRounds: DUREE }], { auteurId: null, idNeuf: idsDeTest, source: { kind: 'sort', id: 'effet-de-fixture' } });

@@ -766,19 +766,22 @@ export function auditDoorsOnRelief(scene: Scene, z: number, cat: Catalogue = cat
  *  intérieure de la famille 9 — même graphe, même critère de degré 1 —, avec la même forme d'exemption :
  *  un coin dont l'un des 4 QUADRANTS (les quatre cases qui le touchent) n'est pas CONTOURNABLE n'est pas
  *  une extrémité. Hors grille, c'est le bord, l'amorce du dehors ; sinon c'est le terrain qui tranche,
- *  par le seul critère du pas (`terrainWalkable`) : vide, eau, masse de maçonnerie, fosse, lave. Une
+ *  par le seul critère du pas (`terrainWalkable`, et l'à-pic `gradeBetween` entre deux quadrants voisins) : vide, eau, masse
+ *  de maçonnerie, fosse, lave, flanc d'un étage. Une
  *  cloison qui meurt là ne laisse aucun bout à contourner — garde-corps de galerie sur un puits interne
  *  (`exteriorVoidCells`), refend qui meurt au bord d'un balcon, cloison qui bute sur un rocher. Quand
  *  les DEUX coins d'un segment sont libres, le message le dit isolé. Un coin de degré 3 (jonction en T)
  *  n'est pas une extrémité. */
 export function auditWallDeadEndsInside(scene: Scene, z: number, cat: Catalogue = catalogueDuProcessus()): PlanDefect[] {
   const { segs, degree } = wallGraph(scene, z);
-  /** Le bout du mur se CONTOURNE-t-il ? Vrai quand les 4 quadrants du coin se foulent au pas. */
+  /** Le bout du mur se CONTOURNE-t-il ? Vrai quand les 4 quadrants du coin se foulent au pas, sans à-pic de l'un à l'autre. */
   const contournable = (v: string) => {
     if (vertexOnBorder(scene, v)) return false;
     const [vx, vy] = v.split(',').map(Number);
-    return [[vx - 1, vy - 1], [vx, vy - 1], [vx - 1, vy], [vx, vy]]
-      .every(([cx, cy]) => terrainWalkable(terrainAt(scene, cx, cy, z, cat), cat));
+    const quadrants = [[vx - 1, vy - 1], [vx, vy - 1], [vx, vy], [vx - 1, vy]];
+    const hauteurs = quadrants.map(([cx, cy]) => heightAt(scene, cx, cy, z));
+    return quadrants.every(([cx, cy]) => terrainWalkable(terrainAt(scene, cx, cy, z, cat), cat))
+      && hauteurs.every((h, i) => gradeBetween(h, hauteurs[(i + 1) % hauteurs.length]!) !== 'cliff');
   };
   const out: PlanDefect[] = [];
   for (const seg of segs) {

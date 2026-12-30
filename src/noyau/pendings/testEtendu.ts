@@ -1,3 +1,4 @@
+import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Difficulty } from '../../engine/types';
 import type { PlayerText } from '../../i18n/playerText';
 import type { LigneMontee } from '../jetMonte';
@@ -45,6 +46,8 @@ export interface TestEtendu {
   flag?: string;
   /** L'issue de domaine (table `issuesDeTestEtendu`) jouée à la clôture du Test, réussi ou non ; ses paramètres sérialisables. */
   outcome?: { kind: IssueDeTestEtendu; meta?: CascadeStepMeta };
+  /** Ce que subit le meneur sur une Maladresse, qui remet son cumul à zéro ; il ne renonce pas. DSLF 113 l.54 */
+  maladresse?: readonly GameOp[];
   /** Le temps que prend chaque Round, en minutes, compté à la clôture ; l'arrêt en joue alors l'issue et le temps. ADE3 24 l.17 */
   minutesParRound?: number;
   /** Le DR de chaque jet raté des Rounds clos. DSLF 095 l.15-19 */
@@ -53,6 +56,15 @@ export interface TestEtendu {
   impliques: readonly string[];
   /** Le meneur y ignore ses pénalités de Critique (`testEtenduSansCritiques`). HEPG 45 l.73 */
   critiquesIgnorees?: true;
+}
+
+/** Le Test étendu que chacun jette à son tour, au `meta` de son issue (`testDeChacun`) : celui de `heros`, qu'attendent les héros
+ *  `reste`, après l'échec d'`echoue`. LRC 093 l.61 */
+export interface TestDeChacun {
+  op: Extract<GameOp, { op: 'testEtenduDeChacun' }>;
+  heros: string;
+  reste: string[];
+  echoue?: string;
 }
 
 /** Un Test étendu clos, tel que son issue de domaine le lit : son dernier Round compris. */

@@ -68,9 +68,9 @@ const equiper = (c: Combatant, ...ids: string[]): Combatant => {
   return c;
 };
 const heros = (over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros', fate: 0, pos: { x: 1, y: 0 }, characteristics: CARACTERISTIQUES, ...over });
+  combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe', fate: 0, pos: { x: 1, y: 0 }, characteristics: CARACTERISTIQUES, ...over });
 const ennemi = (over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id: 'e', label: 'Rôdeur', kind: 'ennemi', fate: 0, pos: { x: 6, y: 0 }, groups: ['humain'], characteristics: CARACTERISTIQUES, ...over });
+  combattantDeTest({ id: 'e', label: 'Rôdeur', camp: 'ennemis', fate: 0, pos: { x: 6, y: 0 }, groups: ['humain'], characteristics: CARACTERISTIQUES, ...over });
 
 function combat(h: Combatant, e: Combatant, environment?: EnvironnementDeScene, autres: Combatant[] = []): Banc {
   const order = ['h', 'e', ...autres.map((c) => c.id)];

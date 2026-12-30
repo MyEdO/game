@@ -27,11 +27,11 @@ import { isOutOfAction } from '../engine/conditions';
 import { campOf } from '../engine/relations';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById, objetTenu } from '../engine/items/gabarit';
+import { trappingDuCatalogue } from '../engine/items/naissance';
 import { laisserTomber } from '../engine/items/lacher';
 import { recevoirEnMainLibre } from '../engine/items/reception';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { BOURSE_TRAPPING_ID } from '../engine/bourse';
-import { trappingDuCatalogue } from '../engine/items/naissance';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { poserLeCombat } from '../noyau/combatOrParty.testkit';
 import { checkBattleOver } from '../noyau/combat/finDeCombat';
@@ -90,7 +90,7 @@ interface VictoireOuverte { lignes: LootGear[]; destinataires: Readonly<Record<s
 function jouer(o: PartieOuverte & { candidats: string }, rencontre: string, pendant: (v: VictoireOuverte) => void = () => {}): VictoireOuverte {
   const { partie } = o;
   let ouverte: VictoireOuverte | null = null;
-  const entree = partie.entrer({ scene: lisiere(), combat: { rencontre, camps: { adverses: [{ compagnie: o.candidats, membres: ADVERSES }] } } });
+  const entree = partie.entrer({ scene: lisiere(), combat: { rencontre, camps: { adverses: [[{ compagnie: o.candidats, membres: ADVERSES }]] } } });
   const issue = jouerLaRencontre(o, [o.lancement, entree], { surVidage: () => {
     const e = partie.etat();
     if (ouverte || !e.pendingVictory) return;
@@ -112,7 +112,7 @@ describe('#5204 — le butin des vaincus', () => {
         attribuee = lignes[0];
         partie.envoyer({ type: 'fenetreChoisir', args: ['victoire', 'ligne', attribuee.uid, 'b2'] });
       });
-      const restes = v.vaincus.filter((c) => campOf(c) === 'hostile' && !c.exitReason && isOutOfAction(c) && !v.rentres.includes(c.id));
+      const restes = v.vaincus.filter((c) => campOf(c) === 'ennemis' && !c.exitReason && isOutOfAction(c) && !v.rentres.includes(c.id));
       expect(restes.length, 'aucun vaincu resté sur le terrain : la graine ne prouve rien').toBeGreaterThan(0);
       const tetes = (items: readonly ItemInstance[]) => items.filter((i) => i.trappingId !== BOURSE_TRAPPING_ID && (!i.inside || !items.some((j) => j.uid === i.inside))).map((i) => i.uid);
       expect(v.lignes.map((g) => [g.transfert?.porteur, g.transfert?.lot[0].uid]), 'une ligne par objet hors contenant de chaque vaincu resté sur le terrain')
@@ -125,7 +125,7 @@ describe('#5204 — le butin des vaincus', () => {
       const laitonDesVaincus = laitonDuGroupe + v.gagne;
       expect(e.party.reduce((n, h) => n + laitonDe(h), 0), 'les bourses des vaincus dans celles du groupe').toBe(laitonDesVaincus);
       for (const id of restes.map((c) => c.id)) expect((effectifDeLaCompagnie(e, o.candidats).find((h) => h.id === id)?.items ?? []).filter((i) => i.trappingId !== BOURSE_TRAPPING_ID || laitonDe({ items: [i] } as never)), `${id} garde ses possessions`).toEqual([]);
-      const partis = v.vaincus.filter((c) => campOf(c) === 'hostile' && v.rentres.includes(c.id)).map((c) => c.id);
+      const partis = v.vaincus.filter((c) => campOf(c) === 'ennemis' && v.rentres.includes(c.id)).map((c) => c.id);
       expect(partis.length, 'aucun vaincu en vie : la graine ne prouve pas qu’il garde ses possessions').toBeGreaterThan(0);
       for (const id of partis) expect(effectifDeLaCompagnie(e, o.candidats).find((h) => h.id === id)?.items, `${id}, en vie, perd ses possessions`).toEqual(v.vaincus.find((c) => c.id === id)?.items);
     } finally {
@@ -182,17 +182,17 @@ describe('#5204 — le butin des vaincus', () => {
     const sac = objet('dague', { container: { capacity: 1 } });
     const dague = objet('dague', { inside: sac.uid });
     const epee = objet('epee-batarde');
-    const tombe = combattantDeTest({ id: 'tombe', kind: 'ennemi', dead: true });
+    const tombe = combattantDeTest({ id: 'tombe', camp: 'ennemis', dead: true });
     poserLInventaire(tombe, [sac, dague, epee]);
-    const blesse = combattantDeTest({ id: 'blesse', kind: 'ennemi', dead: true });
+    const blesse = combattantDeTest({ id: 'blesse', camp: 'ennemis', dead: true });
     poserLInventaire(blesse, [objet('dague')]);
-    const enFuite = combattantDeTest({ id: 'enFuite', kind: 'ennemi', outOfRencontre: true, exitReason: 'fuite' });
+    const enFuite = combattantDeTest({ id: 'enFuite', camp: 'ennemis', outOfRencontre: true, exitReason: 'fuite' });
     poserLInventaire(enFuite, [objet('dague')]);
-    const debout = combattantDeTest({ id: 'debout', kind: 'ennemi' });
+    const debout = combattantDeTest({ id: 'debout', camp: 'ennemis' });
     poserLInventaire(debout, [objet('dague')]);
-    const allie = combattantDeTest({ id: 'allie', kind: 'heros', dead: true });
+    const allie = combattantDeTest({ id: 'allie', camp: 'groupe', dead: true });
     poserLInventaire(allie, [objet('dague')]);
-    const lignes = butinDesVaincus(vaincusADepouiller([tombe, blesse, enFuite, debout, allie], 'hostile', new Set(['blesse']), catalogueDuBanc()), idsDeTest, catalogueDuBanc());
+    const lignes = butinDesVaincus(vaincusADepouiller([tombe, blesse, enFuite, debout, allie], ['ennemis'], new Set(['blesse']), catalogueDuBanc()), idsDeTest, catalogueDuBanc());
     expect(lignes.map((g) => [g.transfert?.porteur, g.transfert?.lot.map((i) => i.uid)])).toEqual([['tombe', [sac.uid, dague.uid]], ['tombe', [epee.uid]]]);
   });
 
@@ -221,7 +221,7 @@ describe('#5204 — le butin des vaincus', () => {
     const banc = ouvrirLeBanc();
     const compagnie = banc.getState().compagnieDuGroupe;
     const [vide, garni] = [0, 40].map((laiton, i) => {
-      const c = combattantDeTest({ id: `vaincu-${i}`, kind: 'ennemi', dead: true });
+      const c = combattantDeTest({ id: `vaincu-${i}`, camp: 'ennemis', dead: true });
       return { ...c, items: [{ ...itemFromTrappingById(BOURSE_TRAPPING_ID, idsDeTest)!, money: fromBrass(laiton) }] };
     });
     banc.setState({ party: [heros('b1', 40, [])] });
@@ -231,10 +231,10 @@ describe('#5204 — le butin des vaincus', () => {
     expect(deLaCompagnie() - avant).toBe(40);
   });
 
-  it('une ligne de don dit l’aura par le prédicat de l’objet porté (`porteUneAura`) : magie connue, non identifié', () => {
-    const don = (over: { magicKnown?: boolean; identified?: false }) => ({ type: 'giveTrapping', objet: { id: 'dague' }, ...over }) as const;
-    const { gear } = gearFromEffects([don({}), don({ magicKnown: true }), don({ identified: false })], trappingDuCatalogue(catalogueDuBanc()), idsDeTest);
-    expect(gear.map((g) => g.magic)).toEqual([false, true, true]);
+  it('la ligne d’un artefact non identifié ne dit que son genre, celle d’un objet ordinaire son nom', () => {
+    const don = (id: string, over: { identified?: false } = {}) => ({ type: 'giveTrapping', objet: { id }, ...over }) as const;
+    const { gear } = gearFromEffects([don('dague', { identified: false }), don('silence', { identified: false }), don('silence')], trappingDuCatalogue(catalogueDuBanc()), idsDeTest);
+    expect(gear.map((g) => g.label)).toEqual(['Dague', 'Arme', 'Silence']);
   });
 });
 
@@ -300,7 +300,7 @@ describe('#5204 — le Soutien d’un Test de scène : le camp en bataille, le g
   }, 60_000);
 
   it('après le report, le même PNJ adjacent, hors du groupe engagé, ne soutient ni l’un ni l’autre', () => {
-    expect(aCote('victoire', (s) => [soutiensDuTest(s), soutiensDuTestEtendu(s)])).toEqual([[], []]);
+    expect(aCote({ groupe: 'victoire', ennemis: 'defaite' }, (s) => [soutiensDuTest(s), soutiensDuTestEtendu(s)])).toEqual([[], []]);
   }, 60_000);
 });
 
@@ -331,7 +331,7 @@ describe('#5204 — la Détection d’artefact d’une ligne de butin des vaincu
   }
 
   it('un objet à la magie connue : la ligne du vaincu dit le même savoir que l’objet porté, identifié et magique (LDB 10 l.334)', () => {
-    const dague: ItemInstance = { ...itemFromTrappingById(DAGUE, idsDeTest, undefined, undefined, catalogue)!, magicKnown: true };
+    const dague: ItemInstance = { ...itemFromTrappingById(DAGUE, idsDeTest, undefined, undefined, catalogue)!, qualities: [{ id: 'magique' }], magicKnown: true };
     const { banc, detecteur } = victoire(dague);
     const ligne = banc.getState().pendingVictory!.gear!.find((g) => g.transfert?.lot[0].uid === dague.uid)!;
     const surLaLigne = detecter(banc, ligne.uid);

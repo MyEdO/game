@@ -71,7 +71,7 @@ describe('#3981 — la clôture d’un Test de scène hors combat rend le slot �
 
   it('une séquence [hôte test, note] arrive à `note` après `jetValider(\'test\')`', () => {
     runFlow(get, set, testDeForce);
-    startCascade(get, set, { title: 'Suite', purpose: 'test', steps: [note()] });
+    startCascade(get, set, { title: fixtureText('Suite'), purpose: 'test', steps: [note()] });
     expect(get().pendingCascade?.participants.map((s) => nom(s)), 'prémisse : la séquence porte le Test puis la note').toEqual(['test', 'note']);
     get().jetLancer('cascade', idDuTest(get()));
     get().jetValider('cascade');
@@ -82,7 +82,7 @@ describe('#3981 — la clôture d’un Test de scène hors combat rend le slot �
   });
 
   it('une cascade « Autre » suspendue par `openSkillTest` revient au slot après la clôture du Test', () => {
-    startCascade(get, set, { title: 'Autre', purpose: 'affichage', steps: [note()] });
+    startCascade(get, set, { title: fixtureText('Autre'), purpose: 'affichage', steps: [note()] });
     runFlow(get, set, testDeForce);
     expect(get().suspendedCascades.map((c) => c.title), 'prémisse : « Autre » est suspendue sous le Test').toEqual(['Autre']);
     get().jetLancer('cascade', idDuTest(get()));
@@ -101,7 +101,7 @@ describe('#3981 — la clôture d’un Test de scène hors combat rend le slot �
   it('la branche du Test se joue AVANT l’étape suivante, même jouée d’office', () => {
     runFlow(get, set, { ...testDeForce, reussite: posee('x'), echec: posee('x') });
     const jet = monoStep({ id: 'jet-auto', kind: KIND_VOIT_LES_FLAGS, actor: get().party[1], label: fixtureText('Jet auto'), difficulty: 'intermediaire', stake: voyageStakeRef('equipage-progression'), ligne: { valeur: 50 }, teste: TESTE_DE_TEST })!;
-    startCascade(get, set, { title: 'Suite', purpose: 'test', steps: [jet] });
+    startCascade(get, set, { title: fixtureText('Suite'), purpose: 'test', steps: [jet] });
     get().jetLancer('cascade', idDuTest(get()));
     get().jetValider('cascade');
     expect(flagsVus, 'le jet d’office s’applique une fois, sur l’état que la branche a produit').toEqual([{ x: true }]);
@@ -111,7 +111,7 @@ describe('#3981 — la clôture d’un Test de scène hors combat rend le slot �
   it('un Test ouvert par la branche est la suite IMMÉDIATE de l’hôte, et se valide à son tour', () => {
     const testB: Flow = { ...testDeForce, reussite: posee('B'), echec: posee('B') };
     runFlow(get, set, { ...testDeForce, reussite: testB, echec: testB });
-    startCascade(get, set, { title: 'Suite', purpose: 'test', steps: [note()] });
+    startCascade(get, set, { title: fixtureText('Suite'), purpose: 'test', steps: [note()] });
     get().jetLancer('cascade', idDuTest(get()));
     get().jetValider('cascade');
     const slot = get().pendingCascade!;
@@ -145,7 +145,7 @@ describe('#3981 — la clôture d’un Test de scène hors combat rend le slot �
 
   it('#4429 — aucun état publié ne pose le curseur sur un Test orphelin : sortie d’hôte suivie d’étapes (#1852 cond. 3)', () => {
     runFlow(get, set, testDeForce);
-    startCascade(get, set, { title: 'Suite', purpose: 'test', steps: [note()] });
+    startCascade(get, set, { title: fixtureText('Suite'), purpose: 'test', steps: [note()] });
     get().jetLancer('cascade', idDuTest(get()));
     expect(orphelinsPublies(banc.subscribe, () => get().jetValider('cascade')), 'le slot se vide et le Test se valide dans le MÊME état').toEqual([]);
     expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.id, 'prémisse : la sortie a mené à la note').toBe('note');
@@ -154,7 +154,7 @@ describe('#3981 — la clôture d’un Test de scène hors combat rend le slot �
   /** Le Test appendu hors du curseur n'a pas la main (#6586) : ses verbes sont refusés et l'étape au curseur n'est pas
    *  appliquée à sa place ; elle jouée, l'hôte prend le curseur et sa branche se joue. */
   const hoteHorsDuCurseur = (auCurseur: BuiltCascadeStep) => {
-    startCascade(get, set, { title: 'Avant', purpose: 'test', steps: [auCurseur] });
+    startCascade(get, set, { title: fixtureText('Avant'), purpose: 'test', steps: [auCurseur] });
     runFlow(get, set, { ...testDeForce, reussite: posee('x'), echec: posee('x') });
     expect(get().pendingCascade?.participants.map((s) => nom(s)), 'prémisse : le Test est appendu derrière le curseur').toEqual([auCurseur.id, 'test']);
     const sequence = get().pendingCascade!.participants.map((s) => s.id);
@@ -177,14 +177,14 @@ describe('#3981 — la clôture d’un Test de scène hors combat rend le slot �
   ));
 
   it('une sortie imbriquée qui dénoue sa séquence ne reprend pas la pile : la sortie externe la reprend après sa suite', () => {
-    startCascade(get, set, { title: 'Autre', purpose: 'affichage', steps: [note()] });
+    startCascade(get, set, { title: fixtureText('Autre'), purpose: 'affichage', steps: [note()] });
     suspendActiveCascade(get, set);
     const pendantLaSuite: string[][] = [];
-    startCascade(get, set, { title: 'Hôte', purpose: 'affichage', steps: [note()] });
+    startCascade(get, set, { title: fixtureText('Hôte'), purpose: 'affichage', steps: [note()] });
     passerLEtapeCourante(get, set, () => {
       runFlow(get, set, testDeForce);
       const jet = monoStep({ id: 'jet-auto', kind: KIND_VOIT_LES_FLAGS, actor: get().party[1], label: fixtureText('Jet auto'), difficulty: 'intermediaire', stake: voyageStakeRef('equipage-progression'), ligne: { valeur: 50 }, teste: TESTE_DE_TEST })!;
-      startCascade(get, set, { title: 'Interne', purpose: 'test', steps: [jet] });
+      startCascade(get, set, { title: fixtureText('Interne'), purpose: 'test', steps: [jet] });
       get().jetLancer('cascade', idDuTest(get()));
       get().jetValider('cascade');
       expect(flagsVus, 'prémisse : la séquence interne est allée au bout').toHaveLength(1);
@@ -210,8 +210,8 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const [E, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const [E, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
     autres.forEach((e) => (e.dead = true));
     E.spells = [sort];
     H.pos = { x: 10, y: 10 }; E.pos = { x: 14, y: 10 };
@@ -376,8 +376,8 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const [E, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const [E, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
     autres.forEach((e) => (e.dead = true));
     H.pos = { x: 10, y: 10 }; E.pos = { x: 11, y: 10 };
     poserLesBlessures(H, blessuresDeBase(40, 40, H)); poserLesBlessures(E, blessuresDeBase(40, 40, E));
@@ -551,7 +551,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
 
     it('attaque annulée avant le jet : l’hôte est validé, l’étape qui le suit reste au curseur', () => {
       const { heros, ennemi } = duel();
-      openAttackCascade(banc.getState, banc.setState, { attackerId: heros.id, targetId: ennemi.id, location: null, result: null }, 'Attaque', 'action/attaquer');
+      openAttackCascade(banc.getState, banc.setState, { attackerId: heros.id, targetId: ennemi.id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
       suiteDejaAppendue(heros);
       banc.getState().jetAnnuler('cascade');
       expect(attaqueEnCours(banc.getState())).toBeNull();
@@ -562,7 +562,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
       const { heros, ennemi } = duel();
       const chargeUndo = { pos: { [heros.id]: { x: 6, y: 10 } }, facing: {}, movedPreAction: false, movementUsed: 0, advGained: 1, gainedAdvBefore: false, chargedBefore: false, avecAvantageBefore: false, visee: undefined };
       poserLElan(heros, 1);
-      openAttackCascade(banc.getState, banc.setState, { attackerId: heros.id, targetId: ennemi.id, location: null, result: null, fromCharge: true, chargeUndo }, 'Charge', 'action/attaquer');
+      openAttackCascade(banc.getState, banc.setState, { attackerId: heros.id, targetId: ennemi.id, location: null, result: null, fromCharge: true, chargeUndo }, fixtureText('Charge'), 'action/attaquer');
       suiteDejaAppendue(heros);
       banc.getState().jetAnnuler('cascade');
       expect(attaqueEnCours(banc.getState())).toBeNull();
@@ -578,7 +578,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
       const H = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 3 });
       H.fortune = 0; H.pos = { x: 0, y: 0 };
       const E: Combatant = JSON.parse(JSON.stringify(H));
-      E.id = 'ennemi-tir'; E.label = 'Gobelin'; E.kind = 'ennemi';
+      E.id = 'ennemi-tir'; E.label = 'Gobelin'; E.camp = 'ennemis';
       E.pos = defendu ? { x: 1, y: 0 } : { x: 3, y: 0 };
       poserLesBlessures(E, blessuresDeBase(99, 99, E));
       if (suspendu) E.traits = [{ id: 'demoniaque', value: 8 }] as never;

@@ -498,7 +498,7 @@ describe('spawnEnemy — le PNJ créé façon PJ (`heros`) et les mutations choi
     let n = 0;
     const fiche = heroDeFiche({ ...partDeLaFiche(ent.heros!), id: c.id, label: c.label, xp: 0 }, () => `temoin-${n++}`, cat);
     expect(estUnHeros(c)).toBe(false);
-    expect(c.kind).toBe('ennemi');
+    expect(c.camp).toBe('ennemis');
     expect(c.characteristics).toEqual(fiche.characteristics);
     expect(c.skills).toEqual(fiche.skills);
     expect(c.talents).toEqual(fiche.talents);

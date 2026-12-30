@@ -883,16 +883,6 @@
     },
     {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": 54,
-      "motif": "encarts de conseil au MJ (« OÙ EST MON TABLEAU DE RENCONTRES ALÉATOIRES ? »)"
-    },
-    {
-      "book": "ennemi-dans-l-ombre-compagnon",
-      "ch": 55,
-      "motif": "encarts de conseil au MJ (« OÙ EST MON TABLEAU DE RENCONTRES ALÉATOIRES ? »)"
-    },
-    {
-      "book": "ennemi-dans-l-ombre-compagnon",
       "ch": 56,
       "motif": "encarts de conseil au MJ (« OÙ EST MON TABLEAU DE RENCONTRES ALÉATOIRES ? »)"
     },
@@ -5784,6 +5774,13 @@
       "catalogue": "equipement"
     },
     {
+      "book": "nuit-de-sang",
+      "ch": 4,
+      "catalogue": "creatures",
+      "from": "folio:4",
+      "title": "Mutants du Chaos"
+    },
+    {
       "book": "ennemi-dans-l-ombre",
       "ch": 78,
       "catalogue": "creatures"
@@ -5951,6 +5948,16 @@
     {
       "book": "pouvoir-derriere-le-trone",
       "ch": 72,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "rat-cornu",
+      "ch": 8,
+      "catalogue": "creatures"
+    },
+    {
+      "book": "rat-cornu",
+      "ch": 42,
       "catalogue": "creatures"
     },
     {

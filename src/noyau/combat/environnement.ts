@@ -1,21 +1,22 @@
+import { cibleEnVue } from '../../data/schemas/catalogue/libelles';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { Jeu } from '../etat';
 import type { Get } from '../flowTypes';
 import type { Combatant, Weapon, CoverClass, LigneDeDR, LigneDeModificateur } from '../../engine/types';
-import { CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
+import { effectRef } from '../../engine/types';
+import { libelleDeLEntite } from '../codex/mots/noms';
 import { visibilityTestDRMods } from '../../engine/seaWeather';
-import { assertAttackWeapon, rangeBandName, belowMinRangeBand, crowdMod } from '../../engine/combat';
+import { rangeBandName, belowMinRangeBand, crowdMod } from '../../engine/combat';
 import type { LignesDeDefense } from '../../engine/combat';
 import { ligneDeRegle, ligneParSeuil } from '../../engine/reglesChiffrees';
-import { isEngaged, meleeReachTiles, meleeReachRank } from '../../engine/engagement';
+import { isEngaged, meleeReachRank } from '../../engine/engagement';
 import { grappleEnvMod } from '../../engine/grapple';
 import { sizeGap } from '../../engine/size';
 import { assiseFerme, surnombreDeLAttaque } from './surnombre';
 import { ancreDeLaScene, corpsDe, distanceDeContact, directionDesCorps } from '../monde/footprint';
 import { resolveQualities, lignesDuTestALObjet } from '../../engine/qualities/dispatch';
-import { reglesIgnorees, couvertSelonLesCapacites, surprisesDEnDessous } from '../../engine/combatFeatures/dispatch';
+import { reglesIgnorees, lignesDuCouvert, surprisesDEnDessous } from '../../engine/combatFeatures/dispatch';
 import { incomingAttackLines } from '../../engine/ops/passifs';
-import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { isInanimate } from '../../engine/structures';
 import { inBattleId, tientLeTour } from '../monde/combatants';
@@ -28,11 +29,11 @@ import { porteeDeTir } from '../../engine/items/munitions';
 import { REACH_IDS } from '../../engine/items/arme';
 import { mouvementDeVol } from '../../engine/encumbrance';
 import { lignesDeLaVisee } from './tirIndirect';
-import { isOutOfAction, hasCondition, sansCouvertDeStructure } from '../../engine/conditions';
+import { isOutOfAction, hasCondition } from '../../engine/conditions';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
-import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { STEP_MAX_M } from '../monde/relief';
@@ -47,13 +48,27 @@ import {
   combatGeomOf,
   attackGeomOf,
   pickAttackWeaponList,
+  tropCourteDuBord,
 } from '../mount';
-import { distanceDeCombat, couvertDuCoup, couvertDuTir, lineOfSightCover, pointVise, corpsInterposes, makeLosMemo, pointDeVueDe } from '../monde/lineOfSight';
+import {
+  distanceDeCombat,
+  lineOfSightCover,
+  pointVise,
+  corpsInterposes,
+  makeLosMemo,
+  pointDeVueDe,
+} from '../monde/lineOfSight';
 import type { PointDeVue } from '../monde/lineOfSight';
-import { couvertDepuisDifficulte, couvertLePlusProtecteur } from '../../engine/cover';
-import { couvertDuPoste } from '../../engine/navalTraits';
-import { shipOfCrew, stationTenue, vehiculeDeBord, mountedWeaponBears, crewPosteOf, pieceInvisible, motifDeSeparation } from '../monde/shipPostes';
-import { capEnCombat, provenanceDesNavires } from '../planDeNavire';
+import {
+  couvertContreLeCoup,
+  couvertContreLeTir,
+  shipOfCrew,
+  vehiculeDeBord,
+  mountedWeaponBears,
+  pieceInvisible,
+  motifDeSeparation,
+} from '../monde/shipPostes';
+import { capEnCombat } from '../planDeNavire';
 import { cielAlentour, meteoDuLieu, voileDuLieu } from '../meteoDuLieu';
 import { weatherAttackLine } from '../../engine/travelStages';
 import { seLargue } from '../../engine/weaponGroup';
@@ -83,18 +98,17 @@ import { attaqueEnCours } from './attaqueEnCours';
  *  (la Recharge ne concerne que l'arme effectivement tirée, `firedWeapon`). */
 export function firedAttackBlock(get: Get, active: Combatant, target: Combatant, weaponUid?: string): Extract<RaisonDuRefus, { motif: 'equipeTropReduite'
   | 'attaqueInterdite' | 'armeQuiEntrave' | 'armeHorsDeSaTaille' | 'sansSpecialisationDeTir' | 'engageSansPistolet' | 'armeARecharger'
-  | 'armesADistanceBannies' | 'sansMunition' | 'tirTropProche' | 'tirHorsArc' | 'detourneDeLaCible' | 'pieceDejaTiree' | 'pieceHorsService' | 'vehiculeEpave' | 'reserveDuVehicule' | 'bordFerme' | 'enPlongee' | 'cibleHorsDeLEau' | 'pieceCoincee' }> | { motif: 'ligneDeVueMasquee' } | null {
+  | 'armesADistanceBannies' | 'sansMunition' | 'tirTropProche' | 'tirHorsArc' | 'detourneDeLaCible' | 'pieceDejaTiree' | 'pieceHorsService' | 'vehiculeEpave' | 'reserveDuVehicule' | 'bordFerme' | 'enPlongee' | 'cibleHorsDeLEau' | 'pieceCoincee' | 'allongeDuBord' }> | { motif: 'ligneDeVueMasquee' } | null {
   const b = get().battle;
   const detourne = refusDuDetourne(get, active, target);
   if (detourne) return detourne;
   // Arme effectivement testée + distance PAR CETTE ARME (#BUG-A, poule-et-œuf) : choix EXPLICITE (poste
   // servi → `weaponUid`) sinon chaque candidate de mêlée évaluée avec SA PROPRE géométrie (`pickAttackWeapon`,
   // MÊME arbitrage que `firedWeapon`) — le gate ne doit pas mentir sur une AUTRE arme que celle qui tirera.
-  const w = b
-    ? pickAttackWeaponList(get().scene, b.combatants, active, target, weaponUid)
-    : (weaponUid ? active.weapons.find((x) => x.uid === weaponUid) : undefined) ?? assertAttackWeapon(active.weapons, distanceDeContact(get().scene, active, target, get().catalogue) <= meleeReachTiles(active.weapons, echelleDe(get().scene)), get().catalogue);
+  const w = pickAttackWeaponList(get().scene, b?.combatants, active, target, weaponUid);
   const separation = b && motifDeSeparation(b.combatants, active, target, get().catalogue, w.uid);
   if (separation) return { motif: separation };
+  if (b && tropCourteDuBord(b.combatants, active, target, w, get().catalogue)) return { motif: 'allongeDuBord', arme: dataLabel(w.label) };
   const refus = refusDeLArmeSansCible(get, active, w);
   if (refus) return refus;
   if (campOf(target) !== campOf(active) && pieceInvisible(target, get().catalogue)) return { motif: 'ligneDeVueMasquee' };
@@ -102,12 +116,14 @@ export function firedAttackBlock(get: Get, active: Combatant, target: Combatant,
   const resolveTrapping = objetDuNarratif(get().campaignNarratif, get().catalogue);
   // PORTÉE MINIMALE d'une machine de siège (ADE II 29 l.142/144) : REFUS (pas un malus) si la cible est
   // plus PROCHE que la bande minimale de l'arme — machines à distance : pas de Bout Portant (ADE II 29 l.144) ;
-  // trébuchet/mortier : rien sous la Portée Courte (ADE II 29 l.142). DONNÉE générique `w.minRangeBand` (pas un flag par-machine).
-  if (w.minRangeBand) {
+  // trébuchet/mortier : rien sous la Portée Courte (ADE II 29 l.142) ; le mortier à globes compte en mètres (LRCC 21 l.255).
+  if (w.minRangeBand || w.minRangeM) {
     const distanceTiles = distanceDeLAttaque(get(), active, target, w, get().catalogue);
     const rangeM = porteeDeTir(resolveTrapping, active, w, get().catalogue);
-    if (rangeM != null && belowMinRangeBand(distanceTiles, rangeM, w.minRangeBand, sceneMetresPerTile(get().scene), active, target, get().catalogue))
-      return { motif: 'tirTropProche', arme: dataLabel(w.label), bande: dataLabel(garanti(rangeBandName(distanceTiles, rangeM, sceneMetresPerTile(get().scene), active, target, get().catalogue), w.uid, 'bande de portée du tir trop proche')) };
+    const metresPerTile = sceneMetresPerTile(get().scene);
+    const bande = rangeM == null ? null : rangeBandName(distanceTiles, rangeM, metresPerTile, active, target, get().catalogue);
+    if (rangeM != null && bande && ((w.minRangeBand && belowMinRangeBand(distanceTiles, rangeM, w.minRangeBand, metresPerTile, active, target, get().catalogue)) || distanceTiles * metresPerTile < (w.minRangeM ?? 0)))
+      return { motif: 'tirTropProche', arme: dataLabel(w.label), bande: dataLabel(bande) };
   }
   // Pièce d'artillerie à ARC (poste) : ne porte que dans son arc. NAVAL = relatif au cap de la coque support
   // (`shipOfCrew` → `capEnCombat`, `ship.pos`). EMPLACEMENT AU SOL (siège) : pas de coque (`shipOfCrew`
@@ -142,8 +158,9 @@ export function visibiliteDeLAttaque(get: Get<JeuAvecCatalogue>, attacker: Comba
  *  des modificateurs positionnels/scéniques, partagée par la RÉSOLUTION (`resolveAttack`) ET l'APERÇU
  *  (`previewAttack`), pour que l'aperçu affiche EXACTEMENT ce que le jet appliquera (R4). Pur (lit l'état).
  *  `blocked` = la cause qui empêche le coup (la cible hors d'atteinte de tout coup, pas de Ligne de Vue, un bord fermé, l'eau, le temps, ou le côté que la monture ne laisse pas), `null` s'il part.
- *  `flankRear` : l'attaque de flanc ou de dos, que lit le jet. */
-export interface AttackEnv { env: LigneDeModificateur[]; blocked: null | 'ligneDeVue' | 'temps' | 'horsDuTirEnSelle' | 'bordFerme' | 'enPlongee' | 'cibleHorsDeLEau' | 'cibleInattaquable'; flankRear?: boolean; }
+ *  `flankRear` : l'attaque de flanc ou de dos, que lit le jet ; `tirDansLaMelee` : la ligne qu'y porte le tir, et ceux qu'il
+ *  expose en la perdant, le tireur excepté (`tirAuHasard`). LDB 14 l.110-114 ; CRB 036 l.203 */
+export interface AttackEnv { tirDansLaMelee?: { ligne: LigneDeModificateur; exposes: readonly Combatant[] }; env: LigneDeModificateur[]; blocked: null | 'ligneDeVue' | 'temps' | 'horsDuTirEnSelle' | 'bordFerme' | 'enPlongee' | 'cibleHorsDeLEau' | 'cibleInattaquable' | 'allongeDuBord'; flankRear?: boolean; }
 export function attackEnv(
   get: Get<JeuAvecCatalogue>,
   attacker: Combatant,
@@ -161,6 +178,7 @@ export function attackEnv(
   const enBataille = s.battle && withAttackerAt(s.battle, attacker);
   const separation = enBataille && motifDeSeparation(enBataille.combatants, attacker, target, cat, weapon.uid);
   if (separation) return { env: [], blocked: separation };
+  if (enBataille && tropCourteDuBord(enBataille.combatants, attacker, target, weapon, cat)) return { env: [], blocked: 'allongeDuBord' };
   const { temps, subi } = meteoDuLieu(s);
   const canal = weapon.type === 'distance' ? 'distance' : 'melee';
   const env: LigneDeModificateur[] = [];
@@ -170,8 +188,7 @@ export function attackEnv(
   // L'attaque d'en dessous qui surprend : DPG 21 l.195.
   if (denivele > STEP_MAX_M) for (const { etat, mod, source } of surprisesDEnDessous(attacker, cat)) {
     if (!hasCondition(target, etat.id, cat)) continue;
-    const ref = { category: CATEGORY_BY_SOURCE_KIND[source.kind], id: source.id };
-    poser({ label: refLabel(ref.category, ref, undefined, cat), value: mod, famille: 'circonstance', ref });
+    poser({ label: libelleDeLEntite(source, cat), value: mod, famille: 'circonstance', ref: cibleEnVue(effectRef({ source })) });
   }
   env.push(...lignesDuTestALObjet(weapon, () => groupesDesPresents(s, attacker), cat)); // ADE II 21 l.168
   // L'éclairage de la case de la cible pour l'attaquant, chaque rangée de son état sur son canal : LDB 14 l.75, l.79,
@@ -197,14 +214,7 @@ export function attackEnv(
   if (scene.environment) env.push(...incomingAttackLines(target, canal, { attaquant: attacker, milieu: scene.environment }, cat)); // ADE II 21 l.502
   // Empoignade (LDB 14 l.167) : un attaquant NON partie à l'Empoignade, mêlée comme tir.
   poser(grappleEnvMod(attacker, target, enBataille?.combatants ?? [], cat));
-  // Couvert de la cible (LDB 14 l.72, l.81, l.86 ; CRB 036 l.159) sur le canal de sa rangée.
-  // Le tireur qui en ignore la règle n'en subit rien. CRB 021 l.588
-  const couvrir = (couvert: CoverClass) => {
-    const cover = couvertSelonLesCapacites(couvert, attacker, target, weapon, cat); // DPG 21 l.71, l.85
-    if (cover === 'none' || reglesIgnorees(attacker, weapon, cat).has('cible-sous-couverture')) return;
-    poser(ligneDeRegle('cible-sous-couverture', cover, { canal }, cat));
-    poser(ligneDeRegle('cible-sous-couverture', 'couvert-ou-a-terre', { canal }, cat));
-  };
+  const couvrir = (couvert: CoverClass) => env.push(...lignesDuCouvert(couvert, attacker, target, weapon, cat));
   const voile = voileDuLieu(s, attacker);
   // Le point visé de la cible (`pointVise`) : la face exposée d'une structure, le pont d'un navire sur ses ponts.
   const voit = makeLosMemo(scene, voile, cat).clear;
@@ -232,18 +242,7 @@ export function attackEnv(
     // Commandant d'équipe (AA 86 l.29-35) : un chef de pièce dirigé tire au score de Projectiles de son
     // commandant — re-validé ICI (vivant + à portée de voix) → un delta sur la base du chef (aperçu ET résolution).
     poser(teamCommandMod(scene, attacker, weapon, battle.combatants));
-    // Couvert de PONT du défenseur (#248) : le servant d'un poste (`crewPosteOf`, chef ET support) ou qui se tient sur
-    // une case des ponts d'une coque posée (`provenanceDesNavires`), ou à bord d'un véhicule sans ponts (`vehiculeDeBord`), reçoit le couvert de la coque (`couvertDuPoste`),
-    // le plus protecteur avec celui du terrain et celui de sa station (`stationTenue`). Une cible au statut `sansCouvertDeStructure` perd le couvert de Structure
-    // (arêtes et coque), une cible inanimée celui de la coque. MDG 56 l.170 ; MSRC 39 l.83 ; AA 76 l.15 ; MSRC 39 l.107.
-    const exposee = sansCouvertDeStructure(target, cat);
-    const abord = vehiculeDeBord(battle.combatants, target, cat);
-    const servi = crewPosteOf(target.id, battle.combatants);
-    const bord = target.pos && provenanceDesNavires(scene, cat).cases.get(`${target.pos.x},${target.pos.y},${target.pos.z ?? 0}`);
-    const coque = exposee || isInanimate(target) ? undefined : servi?.hull ?? abord ?? (bord === undefined ? undefined : inBattleId(battle, bord));
-    const station = exposee ? undefined : stationTenue(battle.combatants, target, cat)?.cover;
-    const cover = los.blocked ? 'none' : exposee ? los.cover : couvertDuTir(scene, los.cover, corpsA!, corpsC!, cat);
-    couvrir(couvertLePlusProtecteur(cover, couvertLePlusProtecteur(coque ? couvertDuPoste(coque, servi?.poste, cat) : 'none', station ?? 'none')));
+    couvrir(couvertContreLeTir(scene, los, attacker, corpsA!, corpsC!, target, battle.combatants, cat));
     obscurite.forEach(poser); // sommée sous le plafond de `combineMods` (LDB 14 l.93)
     // Tir en bougeant (LDB 14 l.70 ; CRB 036 l.161) : sous `avantLeTir`, le seul déplacement déjà parcouru avant l'Action de
     // qui tient le tour ; sinon si l'on bouge ET tire au même Round. Le Mouvement étant
@@ -259,12 +258,14 @@ export function attackEnv(
     if (mobileShot) poser(ligneDeRegle('tir-en-mouvement', 'tir-en-mouvement', undefined, cat));
     if ((attacker.altitude ?? 0) > 0 || (mobileShot && mouvementDeVol(attacker, cat) != null)) poser(enVol());
     // Tir dans la mêlée : sa ligne, quand la cible a des engagés qui la font ; sans eux, ni pénalité NI tir dévié.
-    // LDB 14 l.110-114 ; CRB 036 l.203
-    if (!opts?.dansLeTas && engagesDuTirDansLaMelee(battle, attacker, target, cat).length) poser(ligneDeRegle('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee', { canal }, cat)); // « Tirer dans le tas » la REMPLACE (LDB 14 l.114 ; CRB 036 l.205)
+    // LDB 14 l.110-114 ; CRB 036 l.203 ; « Tirer dans le tas » la REMPLACE (LDB 14 l.114 ; CRB 036 l.205)
+    const engages = opts?.dansLeTas ? [] : engagesDuTirDansLaMelee(battle, attacker, target, cat);
+    const ligne = engages.length ? ligneDeRegle('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee', { canal }, cat) : null;
+    poser(ligne);
     env.push(...mountedAttackMods(battle, attacker, target, weapon, cat)); // LDB 14 l.178 ; CRB 036 l.240 ; SWC 05 l.157
     // « Tirer dans le tas » (LDB 14 l.104) : selon la taille du groupe serré.
     if (opts?.dansLeTas) poser(crowdMod(crowdEligible(scene, battle, attacker, target, cat).length, cat));
-    return { env, blocked: null };
+    return { env, blocked: null, ...(ligne ? { tirDansLaMelee: { ligne, exposes: engages.filter((c) => c.id !== attacker.id) } } : {}) };
   }
   if (subi) poser(weatherAttackLine(subi, canal, cat)); // LDB 14 l.76
   obscurite.forEach(poser);
@@ -273,11 +274,7 @@ export function attackEnv(
   const moyenne = REACH_IDS.indexOf('moyenne');
   if (rang !== null && rang >= moyenne && !reglesIgnorees(attacker, weapon, cat).has('espace-clos') && estUnEspaceClos(scene, caseAttaquant, cat))
     poser(ligneDeRegle('espace-clos', rang > moyenne ? 'allonge-superieure' : 'allonge-moyenne', { canal }, cat));
-  // Le coup par-dessus une arête : arbitrages #4105 du 2026-11-13 et #4291 du 2026-11-15 ; croisée, règle `combat-croisee-melee-difficulte`.
-  if (corpsA && corpsC) {
-    const croisee = couvertDepuisDifficulte(regle('combat-croisee-melee-difficulte', cat));
-    couvrir(couvertDuCoup(scene, corpsA, corpsC, () => croisee, cat));
-  }
+  if (corpsA && corpsC) couvrir(couvertContreLeCoup(scene, attacker, corpsA, corpsC, target, enBataille?.combatants ?? [], cat));
   // Météo « Tests physiques » (EDOC 052 l.35) : canal unique `weatherTestMods` (attackModifiers, `attacker.envWeather`),
   // pour l'attaque, la défense et les activités (#341).
   // Flanc/dos (LDB 14 l.62) : attaquer un adversaire ENGAGÉ dans le dos ou sur les côtés —
@@ -355,7 +352,7 @@ export function feinteDuCoupEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): Re
   return arme.type === 'melee' ? feinteOfferte(battle, attaquant, cible, cat) : undefined;
 }
 
-/** Le dé que l'arme de l'attaque en cours (`attaqueEnCours`) peut imposer au tir, chargé, `undefined` sans lui. DPG 34 l.437 */
+/** Le dé que l'arme de l'attaque en cours (`attaqueEnCours`) peut, au su du groupe, imposer au tir, chargé, `undefined` sans lui. DPG 34 l.437 */
 export function tirImposeEnAttente(s: Jeu & Partial<CatalogueDeLaPartie>): OpChargee<'imposeLeDe'> | undefined {
   const { battle } = s;
   const pa = attaqueEnCours(s);

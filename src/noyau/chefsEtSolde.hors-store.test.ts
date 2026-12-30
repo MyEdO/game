@@ -324,7 +324,7 @@ describe('le duel contre le chef adverse (ADE II 29 l.116)', () => {
             return { type: 'fenetreChoisir', args: ['batailleDeMasse', 'scene', 'duel'] } as never;
           },
         }, (e) => {
-          const adverses = e.battle?.combatants.filter((c) => c.kind === 'ennemi') ?? [];
+          const adverses = e.battle?.combatants.filter((c) => c.camp === 'ennemis') ?? [];
           if (e.battle) expect(adverses.map((c) => [c.creatureId, c.weapons[0]?.qualities?.map((q) => q.id).filter((q) => q.startsWith('rune-'))])).toEqual([[chef, runes]]);
           general ||= !!e.massBattle?.generalAbattu;
           return null;

@@ -22,6 +22,7 @@ import {
   libelleDuStatut,
   lieuDuGroupe,
   membresDeLaCompagnieDuGroupe,
+  metierDeLaRecrue,
   meteoDuLieu,
   MINUTES_PER_DAY,
   PARTICIPANT_LOCAL,
@@ -35,6 +36,9 @@ import {
   type Combatant,
   type FxDuLieu,
   type HerosEngage,
+  type HommePrete,
+  type Livre,
+  type RecrueDuProfil,
   type Jeu as Partie,
   type SaveGame,
   type MeteoDuLieu,
@@ -67,6 +71,7 @@ import {
   type CreatorDraft,
 } from '../noyau/index';
 import type { IdDeLieu } from '../lib/idDeLieu';
+import { metierDe } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { bouton, type Jeu, type PanneauDeLHote } from './elements';
@@ -83,16 +88,26 @@ import {
   type CoupJoue,
   type PartieDeLHote,
 } from './jouerLeJeu';
-import { accroche, apresLeChoix, brouillonAuxChoix, choixDuPersonnage, leverLeHeros, type ChoixDuPersonnage, type HerosPret } from './herosPrets';
+import {
+  accroche,
+  apresLeChoix,
+  brouillonAuxChoix,
+  choixDuPersonnage,
+  individuDeLEspece,
+  leverLeHeros,
+  type ChoixDuPersonnage,
+  type HerosPret,
+} from './herosPrets';
 import type { OffreDuRepaire, PartieDeCampagne } from './partieDeCampagne';
-import { choisirSansJoueur, jouerLesGestesAttendus, rencontreParReprise, enjeuDuTest, type IssueDeRencontre, type RencontreClose } from './rencontre';
+import { choisirSansJoueur, jouerLesGestesAttendus, enjeuDuTest, type IssueDeRencontre, type RencontreClose } from './rencontre';
 import { mettreAJourLeRoster, type RosterDuJeu } from './roster';
 import { sauvegardable } from './sauvegardes';
 import { departEnScene } from './enScene';
 import { redigerLEntree } from './journal';
 import { projeter, PROJECTION_SANS_BORNE } from './projection';
 import { NOM_DE_VERBE } from './verbes.generated';
-import { affaireEnAttente, ouvrirLaRencontre, rencontreDuMonde, rendreLeRapport } from './tour';
+import type { BataillesEnFond, TravailCede } from './bataillesEnFond';
+import { affaireEnAttente, bataillesAuLoin, jouerAuLoin, ouvrirLaRencontre, remettreLeRapport, rendreLeRapport } from './tour';
 
 /** Une affaire du tour ouverte dans sa partie dérivée, et les résultats de son ouverture : une rencontre, et les
  *  sièges présents qui s'y battent (`joueurs`), ou la visite du site `visite`. MyEdO/game#7024 ; MyEdO/game#6358 */
@@ -178,7 +193,7 @@ function chefsPrets(o: PartieDeLHote, recrues: OffreDuRepaire): ChefPret[] {
   const flow = lieuDuGroupe(s)?.services?.find((x) => x.id === recrues.etablissement)?.offres?.find((x) => x.id === recrues.offre)?.flow;
   const profil = flow?.kind === 'effet' && flow.effet.type === 'offrirDesRecrues' ? s.profilsDeCompagnie[flow.effet.profil] : undefined;
   const liste = profil?.recrues ?? [];
-  const metier = (r: (typeof liste)[number]) => ('fiche' in r ? r.fiche.ref : r.carriere);
+  const metier = (r: (typeof liste)[number]) => metierDeLaRecrue(r, s.catalogue);
   const premier = (r: (typeof liste)[number], i: number) => liste.findIndex((x) => metier(x) === metier(r)) === i;
   const prets: ChefPret[] = [];
   for (const r of [...liste.filter(premier), ...liste.filter((r, i) => !premier(r, i))]) {
@@ -194,18 +209,22 @@ function chefsPrets(o: PartieDeLHote, recrues: OffreDuRepaire): ChefPret[] {
 /** Les verbes qui changent l'effectif de la compagnie qui se fonde : engager, recruter, renvoyer. #6048 */
 const VERBES_DE_L_EFFECTIF: ReadonlySet<string> = new Set([NOM_DE_VERBE.renvoyerLeHeros, NOM_DE_VERBE.changerDeCompagnie, NOM_DE_VERBE.recruterLeHeros]);
 
-/** Le lancement d'une partie joueur : le lieu d'où elle part (`depart`, absent : celui de la compagnie de sa faction), et la
+/** Le lancement d'une partie joueur : le lieu d'où elle part (`depart`, absent : celui de la compagnie de sa faction), le niveau de
+ *  difficulté où elle s'ouvre (`niveau`, absent : celui de la sauvegarde, sinon le jeu tel quel), et la
  *  sauvegarde qu'elle reprend, ou la graine, le cœur de règles et les factions à des joueurs d'une partie neuve, la sienne
- *  en tête. */
-export type LancementDePartie = { depart?: string } & (
+ *  en tête, et les hommes que sa semaine 0 lui a prêtés, qui se présentent parmi ses premières recrues. */
+export type LancementDePartie = { depart?: string; niveau?: string } & (
   | { reprise: ReturnType<PartieDeCampagne['sauver']> }
-  | { reprise?: undefined; graine: number; coeur?: Coeur; factions?: readonly string[] }
+  | { reprise?: undefined; graine: number; coeur?: Coeur; factions?: readonly string[]; pretes?: readonly HommePrete[] }
 );
 
-/** La partie joueur de `campagne` au `lancement`, ses héros gardés au roster `roster` de son jeu, s'il en garde. */
-export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: LancementDePartie, roster?: RosterDuJeu) {
+/** La partie joueur de `campagne` au `lancement`, ses héros gardés au roster `roster` de son jeu, s'il en garde, les batailles que
+ *  personne ne voit jouées en fond par `fond`, s'il y en a un. */
+export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: LancementDePartie, roster?: RosterDuJeu, fond?: BataillesEnFond) {
   const persister = roster && ((heros: Combatant, cat: Catalogue) => mettreAJourLeRoster(roster, cat, heros));
-  const ouverte = lancement.reprise ? campagne.recharger(lancement.reprise, persister) : campagne.ouvrir(lancement.graine, lancement.coeur, lancement.factions, persister);
+  const { niveau } = lancement;
+  const ouverte = lancement.reprise ? campagne.recharger(niveau === undefined ? lancement.reprise : { ...lancement.reprise, data: { ...lancement.reprise.data, niveau } }, persister)
+    : campagne.ouvrir(lancement.graine, lancement.coeur, lancement.factions, niveau, persister);
   const o: PartieDeLHote = { ...ouverte, lignes: 0, jour: null, ...(roster ? { roster: { de: roster, avis: null } } : {}) };
   // Comme au premier tour de la carte, solder les jets des compagnies initiales avant tout recrutement.
   if (!lancement.reprise) jouerLesGestesAttendus(o, [], {}, () => null);
@@ -253,17 +272,23 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
   const jouerLeFlow = (flow: Parameters<typeof o.partie.jouerLeFlowDeScene>[0]['flow'], panneau: PanneauDeLHote) =>
     jouerLeResultat(o, o.partie.jouerLeFlowDeScene({ flow }), panneau);
   const jouer = (effets: Parameters<typeof flowFromEffects>[0], panneau: PanneauDeLHote) => jouerLeFlow(flowFromEffects(effets), panneau);
-  /** La rencontre en attente, aux dés du monde, que personne ne voit : ses pas non relevés, elle cède à chaque reprise
-   *  (`rencontreParReprise`), puis rend le coup du monde. MyEdO/game#7689 */
-  function* rencontreSansJoueur(panneau: PanneauDeLHote): Generator<void, CoupJoue> {
-    const { resultat } = yield* rencontreDuMonde(o, campagne.contenu, (derivee, recus) => rencontreParReprise(derivee, recus, { choisir: choisirSansJoueur }));
-    return yield* resultatParReprise(o, resultat, panneau);
+  /** La rencontre en attente, aux dés du monde, que personne ne voit : jouée dans un fil de fond de `fond`, avec celles qui la suivent, elle
+   *  cède la promesse de son rapport ; sans lui, jouée ici, elle cède à chaque reprise (`jouerAuLoin`). Puis rend le coup du monde.
+   *  MyEdO/game#7689 ; MyEdO/game#7989 */
+  function* rencontreSansJoueur(panneau: PanneauDeLHote): Generator<TravailCede, CoupJoue> {
+    const [bataille] = bataillesAuLoin(etat());
+    let rapport: Awaited<ReturnType<BataillesEnFond['rapportDe']>> = null;
+    if (fond) yield fond.rapportDe(bataille).then((r) => { rapport = r; });
+    return yield* resultatParReprise(o, remettreLeRapport(o, rapport ?? (yield* jouerAuLoin(campagne.contenu, bataille))), panneau);
   }
-  /** Un individu de l'Espèce `id` : sa race au singulier, et sa lignée. */
-  const nomDeLEspece = (id: string) => {
-    const sp = garanti(entreeDe('species', id, etat().catalogue), id, 'espèce d’un personnage');
-    const { individu } = garanti(entreeDe('races', sp.refChar.id, etat().catalogue), sp.refChar.id, 'race d’une espèce');
-    return sp.variant ? `${individu} (${sp.variant})` : individu;
+  /** Joue ce qui se présente sans décision du joueur : sur la route, ses dés du monde, ses Tests, leur clôture
+   *  (`decisionEnRoute`) ; dans un lieu, les dés nus et les objets
+   *  remis (`sansDecisionDansUnLieu`), et les secours au groupe à terre (`secoursDu`). MyEdO/game#7827 ; MyEdO/game#7967 */
+  const sansDecision = (panneau: PanneauDeLHote): CoupJoue => {
+    const resultats: CoupJoue['resultats'] = [];
+    jouerLesGestesAttendus(o, [], { ecouter: (r) => { resultats.push(r); }, choisir: (f, s) => (!f.etape && sansDecisionDansUnLieu(s) ? choisirSansJoueur(f, s) : null) }, (s) => ((lieuDuGroupe(s) ? !sansDecisionDansUnLieu(s) : decisionEnRoute(s)) ? true : null));
+    if (secoursDu(etat())) resultats.push(...jouerLeJeu(o, { type: NOM_DE_VERBE.releverLeGroupe, args: [] }, panneau).resultats);
+    return { panneau, journal: lignesSuivantes(o, resultats.flatMap((r) => r.journal)), resultats };
   };
   /** Met à la tête du groupe le héros du brouillon `d`, à la place de qui s'y tenait. */
   const menerPar = (d: CreatorDraft, panneau: PanneauDeLHote): CoupJoue => {
@@ -334,21 +359,36 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       const compagnie = etat().compagnieDuGroupe;
       return aUnPatron() && !creationDuSiege(etat()) ? [jouerLeJeu(o, { type: NOM_DE_VERBE.ouvrirLaCreation, args: [{ compagnie, options: optionsDuMembre(etat(), compagnie) }] }, panneau)] : [];
     },
-    /** Ce qui suit le geste `jeu` : dans une compagnie à chef, chaque membre lié à son chef (`lierAuChef`), et le candidat
+    /** Ce qui suit le geste `jeu` : les dés d'un héros engagé joués (`sansDecision`) dans un jeu qui jette d'office ceux du monde (`ReglageDuTour.desDuMondeDOffice`), dans une compagnie à chef, chaque membre lié à son chef (`lierAuChef`), et le candidat
      *  engagé à gages, au groupe (`engagerLeHeros`) ; avant le départ, les recrues de la faction présentées au chef
      *  (`PartieDeCampagne.recrues`) dès que l'offre se prend. Rend la phrase du journal sur le candidat engagé qui part
      *  aussitôt, `null` sans. AA 74 l.201 ; MyEdO/game#5215 */
     suivre(jeu: Jeu, panneau: PanneauDeLHote, poser: (coup: CoupJoue) => void): string | null {
       const { recrues } = campagne, compagnie = etat().compagnieDuGroupe;
       const engage = 'type' in jeu && jeu.type === NOM_DE_VERBE.changerDeCompagnie && jeu.args[1] === compagnie;
-      if (aUnPatron() && (engage || ('type' in jeu && jeu.type === NOM_DE_VERBE.recruterLeHeros) || ('creation' in jeu && jeu.creation?.geste === 'engager'))) lierAuChef(o, compagnie, panneau).forEach(poser);
+      const recrute = 'type' in jeu && jeu.type === NOM_DE_VERBE.recruterLeHeros;
+      if (recrute && etat().reglageDuTour?.desDuMondeDOffice) poser(sansDecision(panneau));
+      if (aUnPatron() && (engage || recrute || ('creation' in jeu && jeu.creation?.geste === 'engager'))) lierAuChef(o, compagnie, panneau).forEach(poser);
       const venu = engage && membresDeLaCompagnieDuGroupe(etat()).some((h) => h.id === jeu.args[0]);
       const parti = engage && !venu ? etat().journal.filter((e) => e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.cible === jeu.args[0]).pop() : undefined;
       if (aUnPatron() && venu) poser(jouerLeJeu(o, { type: NOM_DE_VERBE.engagerLeHeros, args: [jeu.args[0]] }, panneau));
       if (recrues && !partieEnCours(etat()) && !refusDePrendreLOffre(etat(), recrues.etablissement, recrues.offre)) {
         poser(jouerLeJeu(o, { type: NOM_DE_VERBE.prendreLOffre, args: [recrues.etablissement, recrues.offre] }, panneau));
+        if (!lancement.reprise && lancement.pretes) poser(jouerLeResultat(o, o.partie.rappelerLesPretes(lancement.pretes), panneau));
       }
       return parti ? redigerLEntree(parti) : null;
+    },
+    /** Lève dans le groupe la troupe `troupe` qu'on lui prête, ses dés joués d'office ; rend ce qu'il en reste quand on le lui demande : chacun, son
+     *  engagement tant qu'il vit. MyEdO/game#5215 */
+    preter(troupe: readonly RecrueDuProfil<Livre>[]): () => HommePrete[] {
+      const { faction } = garanti(compagnieParId(etat(), etat().compagnieDuGroupe), 'groupe', 'compagnie du groupe');
+      const leves = troupe.map((recrue, i) => {
+        const engagement = garanti(o.partie.leverUneRecrue(() => engagementDeLaRecrue(o.partie, etat(), recrue, hashSeed(`prete/${etat().suiteDesBrouillons.graine}/${i}`), faction)), `${i}`, 'homme prêté');
+        jouerLeJeu(o, { type: NOM_DE_VERBE.recruterLeHeros, args: [engagement] }, null);
+        jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
+        return { recrue, engagement, id: etat().party.slice(-1)[0].id };
+      });
+      return () => leves.map(({ recrue, engagement, id }) => ({ recrue, engagement: etat().party.some((h) => h.id === id && !h.dead) ? engagement : null }));
     },
     sauvegardable: () => sauvegardable(etat()),
     entrer,
@@ -373,14 +413,14 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       const cat = etat().catalogue;
       const fiche = garanti(ficheDuPorteur(etat(), h.id), h.id, 'fiche du héros composé');
       return {
-        peuple: { nom: nomDeLEspece(h.species!), texte: accroche(entreeDe('species', h.species!, cat)?.desc ?? '') },
-        metier: { nom: careerLabelFor(h), texte: accroche(entreeDe('careers', h.career!, cat)?.desc ?? '') },
+        peuple: { nom: individuDeLEspece(h.species!, etat().catalogue), texte: accroche(entreeDe('species', h.species!, cat)?.desc ?? '') },
+        metier: { nom: metierDe(h, cat)!, texte: accroche(entreeDe('careers', h.career!, cat)?.desc ?? '') },
         forts: fiche.competences.filter((c) => c.avances > 0).sort((a, b) => b.avances - a.avances || b.valeur - a.valeur).slice(0, 5).map((c) => c.libelle),
         porte: fiche.possessions.map((x) => x.libelle),
       };
     },
     /** Ce qu'est le héros prêt `p` en une ligne : son Espèce et sa Carrière. */
-    quiEstPret: (p: HerosPret) => [nomDeLEspece(p.espece), careerLabelFor({ career: p.carriere, appearance: { sex: p.sexe } })].join(' · '),
+    quiEstPret: (p: HerosPret) => [individuDeLEspece(p.espece, etat().catalogue), careerLabelFor({ career: p.carriere, appearance: { sex: p.sexe } })].join(' · '),
     origines(): OrigineAChoisir[] {
       const s = etat();
       const devant = campagne.prets.map((p) => ({ nom: p.nom, origines: originesDuGroupe(s, { species: p.espece, career: p.carriere }) }));
@@ -404,13 +444,13 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       const lieu = lieuDuDepart(origine?.lieu?.id);
       const entree = entrer(poser, lieu);
       campagne.jouerLOuverture(o);
-      const arrivee = depart !== undefined || origine?.lieu ? [flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: lieu.id } } }] }])] : [];
+      const arrivee = lieuDuGroupe(etat())?.id !== lieu.id ? [flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: lieu.id } } }] }])] : [];
       const etapes = [...arrivee, ...(origine?.flow ? [origine.flow] : [])];
       if (etapes.length) poser(jouerLeFlow({ kind: 'sequence', etapes }, entree.panneau));
       poser(jouerLeResultat(o, o.partie.poserLeGroupe(etat().partyPos), entree.panneau));
     },
-    /** Ce qu'est le héros en une ligne : son Espèce, sa Carrière, son Statut. MyEdO/game#7827 */
-    quiEst: (h: Combatant) => [h.species && nomDeLEspece(h.species), careerLabelFor(h), libelleDuStatut(actorStatus(h, etat().catalogue))].filter(Boolean).join(' · '),
+    /** Ce qu'est le héros en une ligne : son Espèce, son métier (`metierDe`), son Statut. MyEdO/game#7827 */
+    quiEst: (h: Combatant) => [h.species && individuDeLEspece(h.species, etat().catalogue), metierDe(h, etat().catalogue), libelleDuStatut(actorStatus(h, etat().catalogue))].filter(Boolean).join(' · '),
     /** Mène le groupe vers le lieu `lieu` (`departVers`) jusqu'à y être dans sa ville, ou ordonne son départ ; vers le sien,
      *  il sort de l'établissement où il est. MyEdO/game#7827 */
     partir(lieu: string, panneau: PanneauDeLHote): CoupJoue {
@@ -478,23 +518,16 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
       const cloture = f && (finDUnAutre(f) !== null ? type === fermerLaFin(f)!.type : type === NOM_DE_VERBE.fenetreFermer && !f.etape);
       return jouerLeResultat(o, o.partie.envoyer({ type, args, ...(cloture ? {} : { siege }) } as Parameters<typeof o.partie.envoyer>[0]), panneau);
     },
-    /** Joue ce qui se présente sans décision du joueur : sur la route, ses dés du monde, ses Tests, leur clôture
-     *  (`decisionEnRoute`) ; dans un lieu, les dés nus et les objets
-     *  remis (`sansDecisionDansUnLieu`), et les secours au groupe à terre (`secoursDu`). MyEdO/game#7827 ; MyEdO/game#7967 */
-    sansDecision(panneau: PanneauDeLHote): CoupJoue {
-      const resultats: CoupJoue['resultats'] = [];
-      jouerLesGestesAttendus(o, [], { ecouter: (r) => { resultats.push(r); }, choisir: (f, s) => (!f.etape && sansDecisionDansUnLieu(s) ? choisirSansJoueur(f, s) : null) }, (s) => ((lieuDuGroupe(s) ? !sansDecisionDansUnLieu(s) : decisionEnRoute(s)) ? true : null));
-      if (secoursDu(etat())) resultats.push(...jouerLeJeu(o, { type: NOM_DE_VERBE.releverLeGroupe, args: [] }, panneau).resultats);
-      return { panneau, journal: lignesSuivantes(o, resultats.flatMap((r) => r.journal)), resultats };
-    },
+    sansDecision,
     /** Joue la première affaire du tour en attente (`affaireEnAttente`) : une rencontre aux dés du monde
      *  (`rencontreAuxDesDuMonde`), le travail qui la joue sans joueur et rend le coup du monde ; sinon ouverte dans sa partie dérivée, que
      *  `rendre` clôt : une rencontre, sur l'issue de son combat, la visite d'un site, sans issue. Celle d'un autre joueur
      *  (`refusDeLaRencontreDistante`) se joue chez lui : son `siege`. `null` : aucune n'attend. MyEdO/game#7024 ;
      *  MyEdO/game#6359 */
-    affaire(panneau: PanneauDeLHote): { siege: number } | { sansJoueur: Generator<void, CoupJoue> } | AffaireOuverte | null {
+    affaire(panneau: PanneauDeLHote): { siege: number } | { sansJoueur: Generator<TravailCede, CoupJoue> } | AffaireOuverte | null {
       const affaire = affaireEnAttente(etat());
       if (!affaire) return null;
+      fond?.jouer(bataillesAuLoin(etat()));
       if (refusDeLaRencontreDistante(etat())) return { siege: siegesDeLaRencontre(etat(), compagniesDe(affaire)).find((siege) => siege !== 0)! };
       if ('visite' in affaire) {
         const { lancement, ...derivee } = ouvrirLaRencontre(o, campagne.contenu);

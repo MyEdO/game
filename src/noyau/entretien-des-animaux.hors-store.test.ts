@@ -30,7 +30,7 @@ type Bete = Possession & { nature: 'bete' };
 const SOIN_AUX_ANIMAUX = { id: 'soin-aux-animaux', characteristic: 'intelligence', advances: 10 } as const;
 
 const heros = (id: string, soigneur = false): Combatant =>
-  combattantDeTest({ id, kind: 'heros', label: id, ...(soigneur ? { skills: [{ ...SOIN_AUX_ANIMAUX }] } : {}) });
+  combattantDeTest({ id, camp: 'groupe', label: id, ...(soigneur ? { skills: [{ ...SOIN_AUX_ANIMAUX }] } : {}) });
 
 /** Une bête de statbloc, animal par son Trait Dressé (Dompté) sauf `animal: false`. */
 const bete = (uid: string, ownerId: string, extra: Partial<Bete> & { animal?: boolean } = {}): Bete => {

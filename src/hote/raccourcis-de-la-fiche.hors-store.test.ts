@@ -25,7 +25,7 @@ function presser(b: Bouton): void {
 const choisir = (libelle: string) => presser(listes().flatMap((l) => l.valeurs).find((v) => v.libelle === libelle)!);
 const noms = () => cases().map((c) => (c.icone ? c.libelle : null));
 
-const heros = (id: string) => combattantDeTest({ id, label: id, kind: 'heros', pos: { x: 1, y: 1 }, spells: ['flechette', 'choc'] });
+const heros = (id: string) => combattantDeTest({ id, label: id, camp: 'groupe', pos: { x: 1, y: 1 }, spells: ['flechette', 'choc'] });
 
 beforeEach(() => {
   banc = ouvrirLeBanc();

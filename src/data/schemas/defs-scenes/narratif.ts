@@ -108,7 +108,7 @@ export const valeurDEtatSchema = nommerChamps(z.strictObject({
 
 /** Le schéma de chaque forme d'état (`./formes-d-etat.ts`) — table TOTALE : une forme sans schéma ne compile pas. */
 const SCHEMA_DE_FORME = {
-  heros: nommerChamps(z.strictObject({ kind: z.literal('heros'), identite: identiteSchema.optional() }), { kind: { label: "type"  }, identite: { label: "identité" } }),
+  membre: nommerChamps(z.strictObject({ kind: z.literal('membre'), identite: identiteSchema.optional() }), { kind: { label: "type"  }, identite: { label: "identité" } }),
   enum: nommerChamps(z.strictObject({
     kind: z.literal('enum'),
     valeurs: listeCle(valeurDEtatSchema, 'id', { min: { taille: 1, message: 'aucune valeur : un état énuméré en déclare au moins une.' } }),

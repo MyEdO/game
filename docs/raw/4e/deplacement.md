@@ -39,6 +39,7 @@
 - [Vent sur un fleuve (MSRC)](#vent-sur-un-fleuve-msrc)
 - [Dégâts et Coups Critiques d'un bateau fluvial (MSRC)](#dégâts-et-coups-critiques-dun-bateau-fluvial-msrc)
 - [Dangers et accidents du fleuve (MSRC)](#dangers-et-accidents-du-fleuve-msrc)
+- [Rencontres sur le Reik, de Kemperbad à Grissenwald (MSR)](#rencontres-sur-le-reik-de-kemperbad-à-grissenwald-msr)
 - [Écluses et péages (MSRC)](#écluses-et-péages-msrc)
 - [Voir aussi](#voir-aussi)
 - [Implémente](#implémente)
@@ -179,6 +180,10 @@ Ces règles s'appliquent en et hors combat.
   `extenueSupplementaire` d'`encumbranceTiers.json`).
 - Plafond journalier de marche forcée : **non défini par le canon** (paramétrable en jeu : 10 h/j
   par défaut).
+- **Qui la subit** : tout voyageur, « un groupe peut voyager l'équivalent de 6 heures par jour sans avoir besoin de
+  Tests de Résistance » (LDB 51 l.195), sans exception pour qui va en selle ou en voiture ; LDB 10 l.927 nomme
+  les Tests de Résistance d'une longue chevauchée. À bord d'un bateau, dont les voyages sont « souvent faciles et peut-être
+  même relaxants » (LDB 51 l.168), ou d'un aéronef, personne : valeur `maison`. MyEdO/game#6409
 
 ### Barges et courant
 
@@ -687,6 +692,12 @@ Endommagé (pas) ou Accident (plus vite). EDOC 044 l.101-105.
 **Endommagé** : ne peut rouler qu'au pas jusqu'à réparation (Métier Charpentier/Charron). Si forcé
 plus vite : Cassé après 1d10 rounds. EDOC 044 l.97-99.
 
+**Lecture du jeu**, maison et révisable (#6882). En combat et en poursuite, le conducteur choisit de forcer l'allure ; le
+dé des 1d10 rounds se lance au premier départ au-delà du pas (`vehicule-force`, `src/data/etats.json`), et le véhicule casse
+à l'échéance, en route comprise. En voyage, il tient le pas jusqu'à la réparation (`vehiculeAuPas`,
+`src/noyau/problemeDeVehicule.ts`) : dix rounds à pleine allure ne couvrent pas un kilomètre, l'offre n'y ferait que briser
+le véhicule.
+
 **Cassé** : harnais/roue/essieu brisé. Véhicule immobilisé. Conducteur : Test **Athlétisme
 Intermédiaire (+0)** pour ne pas être arraché ; échec = chute, « et peut-être d'être *Traîné au sol*, selon le
 problème rencontré ». Le jeu tranche : il n’est pas traîné, le véhicule s’arrête (maison, champ `maison` de
@@ -838,7 +849,8 @@ de Chevaucher, ni d’une égalité entre les deux cavaliers : autant de valeurs
 `maison` du palier 3 d'`encumbranceTiers.json`.
 
 **Fatigue du Voyage** : États *Exténué* accumulés à la **fin d'une journée de voyage**, annulés
-uniquement par un long repos. LDB 61 l.47-48.
+uniquement par un long repos. LDB 61 l.47-48. Elle frappe dans les mêmes modes que la
+[marche forcée](#marche-forcée-au-delà-de-6-hj). MyEdO/game#6409
 
 **Cumul avec marche forcée** : LDB 61 l.33
 
@@ -956,6 +968,9 @@ symbole à 8 pointes du Chaos). Certains MJ préfèrent 1 événement par voyage
 | 8 | **Mauvaise influence !** : compagnon de route aux intentions sinistres. |
 | 9 | **Même la nature vous déteste !** : danger naturel (animaux, orages, maladies, insectes). |
 | 10 | **Attaqués !** : attaque pendant le voyage. Test **Perception Accessible (+20)** raté → embuscade. |
+
+Le livre laisse au MJ ce que valent les rangées 3 et 5 à 9 (LDB 51 l.214, l.216-220) **[au MJ]**. Arbitrage : la suite
+de chaque rangée, valeur `maison` de `src/data/tables.json › peripeties` ; la rangée 2 (LDB 51 l.213) reste une ambiance.
 
 **Implémente :** [État calculé](../implemente.generated.md#4edeplacementperipeties-ldb)
 
@@ -1227,6 +1242,9 @@ EDOC 054 l.26-37, l.44-54) ; EDOC 054 l.56-58 (usage facultatif, nombre par Éta
 | 81–90 | **Conditions répugnantes !** | EDOC 054 l.53 | Tous les Personnages exposés à la Vérole du Tanneur (contraction : LDB 20 l.103-108). |
 | 91–00 | **Monture en fuite** | EDOC 054 l.54 | Une monture s'enfuit ; chaque Personnage qui le souhaite part la récupérer, prend un État *Exténué* et fait un Test d'Exposition s'il cherche de nuit, sous la pluie, la neige ou le blizzard. Jouée : une bête en selle d'un héros vivant tirée au dé du monde (op du trajet `montureEnFuite`) ; chaque volontaire prend un Exténué et fait le Test d'Exposition (`testDExposition`, Difficulté sans tente, EDOC 052 l.43 ; aucun sous une Météo clémente ni après un Plein air réussi, EDOC 053 l.15) et retrouve la bête (`montureRetrouvee`) ; sans volontaire, elle est perdue (`monturePerdue`) ; sans monture, la rangée est sans effet. |
 
+Ce que le livre laisse au MJ dans ces trois tables **[au MJ]** a son arbitrage : la suite de chaque rangée, valeur `maison`
+de `src/data/tables.json › rencontres-positives`, `rencontres-fortuites` et `rencontres-dangereuses`.
+
 **Implémente :** [État calculé](../implemente.generated.md#4edeplacementrencontres-d-etape)
 
 ### Phase d'arrivée
@@ -1237,7 +1255,8 @@ EDOC 054 l.26-37, l.44-54) ; EDOC 054 l.56-58 (usage facultatif, nombre par Éta
   Étape (EDOC 048 l.9, EDOC 049 l.11).
 - **Exténué à l'arrivée :** un Personnage arrivé avec un État *Exténué* doit « se rendre présentable » ou
   subir une pénalité aux Tests de Sociabilité selon son Échelon : Or −20, Argent −10, Bronze aucune
-  (EDOC 055 l.11). Le texte ne dit ni comment se rendre présentable, ni combien de temps dure la pénalité.
+  (EDOC 055 l.11). Le texte ne dit ni comment se rendre présentable, ni combien de temps dure la pénalité
+  **[au MJ]**. Arbitrage : règle optionnelle `voyage-etapes` (valeur `maison`).
 - **Maladies en incubation :** toute maladie contractée sur la route avec une période d'Incubation se
   déclare pendant la Phase d'arrivée (EDOC 055 l.13) ; le Rhume commun de l'option « Attraper Froid » y
   renvoie (EDOC 052 l.45).
@@ -1245,6 +1264,7 @@ EDOC 054 l.26-37, l.44-54) ; EDOC 054 l.56-58 (usage facultatif, nombre par Éta
   pour les trouver est identifié ; sinon, demander autour de soi, sans Test ni effet chiffré (EDOC 055 l.15).
 - **Rumeurs :** Test de **Ragot Intermédiaire (+0)** réussi → le Personnage en apprend plus sur les bruits
   qui courent ; le contenu (rumeurs de L'Ennemi dans l'Ombre p.15 et p.57) est renvoyé au MJ (EDOC 055 l.15).
+  Arbitrage de ce que valent ces deux Tests : `src/data/profils-de-voyage.json`, champ `arrivee` (valeur `maison`).
 - **Au MJ :** description de l'arrivée, rumeurs qui précèdent le groupe, opinions des habitants,
   retournements ou accueil à la destination (EDOC 055 l.5-9, l.17-21) — conseil de narration, aucun effet
   chiffré. La phrase de EDOC 055 l.5 s'arrête sans point dans le Source.
@@ -1528,7 +1548,7 @@ saison), [Voyage à pied](#voyage-à-pied) (durée en jours), [`catalogue-divers
 |---|---|---|---|
 | Budget d'heures PAR JOUR CALENDAIRE | « 6 heures **par jour** sans Test » (l.224) — PAR JOUR, pas par trajet | `store.travelDayHours` (accumulateur UNIQUE keyé sur `dayIndex`, remis à zéro au franchissement de jour) : les heures faites à pied, en selle et en véhicule le même jour se cumulent (#4827) → budget commun, marche forcée dès que le cumul dépasse 6 h à pied (un seul Test/jour, drapeau `marched`), plafond dur au-delà de `forcedMaxHours` (halte forcée) ; endurance de monture comptée sur le jour (`heuresDeSurEndurance`) | **Corrigé #340** (avant : `partirEnVoyage` repartait à neuf par trajet — 3×4 h ne déclenchaient jamais la marche forcée). |
 | Heure de départ (terre & fleuve) | Canon muet (le budget/jour ne dit pas quand la journée commence) | Porte maison `voyage-heure-de-depart` (défaut ON) : départ à pied/en selle/fluvial JOUÉ de l'aube au crépuscule ; de nuit → « Attendre l'aube » (nuit jouée) ou annuler (`pendingDeparture`). Mer exemptée. | Valeur maison éditable (#340). |
-| Navigation fluviale de nuit (halte au crépuscule) | Canon muet (MSRC 17) | La descente JOUÉE s'arrête au crépuscule (`finishRiverDay`) et reprend à l'aube — même cadence maison que la porte de départ | Re-tag sincérité #340 : valeur maison (ne se croit plus RAW). |
+| Navigation fluviale de nuit (halte au crépuscule) | Canon muet (MSRC 27) | La descente JOUÉE s'arrête au crépuscule (`finishRiverDay`) et reprend à l'aube — même cadence maison que la porte de départ | Re-tag sincérité #340 : valeur maison (ne se croit plus RAW). |
 | Privation de sommeil | Canon muet (LDB 18 : Exténué non lié au sommeil manqué) | Règle maison `voyage-privation-de-sommeil` : chaque jour calendaire franchi sans nuit jouée (`lastNightDay`) → +1 Exténué « privation de sommeil » (via `applyOps` condition, retiré au prochain vrai repos) ; sous un tour de campagne, le groupe au monde dort à chaque aube hors combat (`runDailyUpkeep`, #7163) et seule l'aube passée en combat compte | Valeur maison éditable, activée par défaut (`src/data/reglesOptionnelles.json`, décision du 11 juillet 2026) (#340). |
 | Voguer de nuit en mer (÷2) | « La distance parcourue par jour suppose que le vaisseau en question est doté d'un équipage assez nombreux et des installations nécessaires pour pouvoir voguer de nuit. Dans le cas contraire, divisez par deux la distance couverte en un jour. » (MDG 78 l.75) | `voguerDeNuit` (`voyageEnMer/`) lit la règle maison `mer-voguer-de-nuit` (équipage abstrait, MDG 72 l.34) : ON (défaut) = distance pleine ; OFF = ÷2. Lu par la journée détaillée (`applySeaProgress`) et par `millesDeCroisiere`/`joursDeMer`/`dureeDeTraversee` : durée du voyage rapide, jours restants, estimation de la carte du monde | **Câblé #340, #3059** |
 | Plafond marche forcée | Canon muet | 10 h/j par défaut (paramétrable) | Choix documenté dans `TRAVEL_DEFAULTS.forcedMaxHours`. |
@@ -2333,6 +2353,11 @@ Réparation permanente : **Test de Métier (Constructeur de navires)** (ou **Mé
 
 Tableau des vents : `MSRC 28 l.9-17`.
 
+**Lecture du jeu**, maison et révisable (#6880, #6881). « Dériver » vaut partout la note 2 : un quart de la vitesse et −10,
+gréement ou rames brisés compris (MSRC 29 l.35, l.39). Hors de contrôle, le −20 de la note 5 remplace ce −10 ; le pourcentage
+du vent au tableau s'ajoute aux 25 %, sans descendre sous 0, et celui d'un vent de côté, qui demande de louvoyer, ne compte
+pas (`navPenaltyMods`, `riverDriftKm`, `src/engine/riverNavigation.ts`).
+
 ---
 
 ## Dégâts et Coups Critiques d'un bateau fluvial (MSRC)
@@ -2508,6 +2533,57 @@ Localisation des coups au bateau : `MSRC 29 l.11-17`.
 > « Chaque fois qu'un de leurs membres est tué ou gravement blessé (réduit à zéro Point de Blessure) et chaque fois que la magie est utilisée contre eux, le chef des pirates doit effectuer un Test de **Commandement Accessible (+20)**, interrompant l'attaque si le Test est raté. » — `MSRC 43 l.72`
 
 > « Si les Personnages ne parviennent pas à repousser l'attaque ou à couper les lignes de grappin avant que les deux bateaux ne soient rapprochés, les pirates survivants tentent d'aborder et d'attaquer les Personnages. Pour continuer à se battre, le chef des pirates doit effectuer un Test de **Commandement Intermédiaire (+0)** chaque fois qu'un des leurs est tué ou gravement blessé et chaque fois que la magie est utilisée contre eux. Les pirates s'enfuient automatiquement si plus de la moitié de ceux qui sont montés à bord du bateau victime sont tués. » — `MSRC 43 l.74`
+
+---
+
+## Rencontres sur le Reik, de Kemperbad à Grissenwald (MSR)
+
+**Source :** MSR 25 l.7 ; MSR 19 l.32-42
+
+Un trajet de *L'Ennemi Intérieur*, dont le livre laisse les rencontres facultatives. Ses rangées sont au catalogue
+(`src/data/tables.json`).
+
+> « Quelques rencontres aléatoires peuvent venir pimenter le voyage de Kemperbad jusqu'à Grissenwald, si vous le souhaitez. Les aventuriers peuvent à tout moment croiser la route des fidèles de la secte de la Couronne Rouge (voir *La Chronologie*, p. 26), mais les risques d'affrontement sont minimes. Après plusieurs jours de voyage, le bateau des aventuriers arrive à Grissenwald. » — `MSR 25 l.7`
+
+> « Il est possible qu'un aventurier à l'œil aiguisé reconnaisse Heidlemann le long de la berge. » — `MSR 19 l.34`
+
+> « Quand Heidlemann se rend compte qu'il a été reconnu, lui et son « amie », qui n'est autre que Herzen, partent au galop avant que les aventuriers aient le temps d'atteindre la rive et de poser le pied à terre. » — `MSR 19 l.36`
+
+> « Elle paye deux loubards qui traînent sur les quais pour trouver le bateau des aventuriers et y mettre le feu à la nuit tombée. » — `MSR 19 l.40`
+
+**Implémente :** [État calculé](../implemente.generated.md#4edeplacementrencontres-sur-le-reik-de-kemperbad-a-grissenwald-msr)
+
+---
+
+## La Maria Borger, rencontre sur le fleuve (MSRC)
+
+**Source :** MSRC 15 l.25 ; MSRC 16 l.5-11 ; MSRC 17 l.47 ; MSRC 18 l.5-9
+
+> « Un Test de **Savoir (Mort-vivant) Accessible (+20)** est nécessaire pour que les Personnages puissent associer les marques rouges à une morsure de vampire » — `MSRC 15 l.25`
+
+> « Un Test de **Savoir (Héraldique) Difficile (–20)** permet de reconnaître les armoiries des Orlok, une petite famille de nobles d'Ostland » — `MSRC 16 l.5`
+
+> « Bernhardt préférerait garder le corps intact si possible. Il explique qu'il est responsable de la cargaison, et qu'il pourra s'épargner pas mal d'ennuis s'il peut prouver que c'est un vampire. » — `MSRC 16 l.11`
+
+> « Karl et Hans ont tous les deux été réduits à zéro Points de Blessure. » — `MSRC 17 l.47`
+
+> « Les temples de Morr sont toujours prêts à offrir 25 CO en échange d'informations qui mènent à l'exécution de morts-vivants et de nécromanciens. » — `MSRC 18 l.5`
+
+> « Cette rencontre vaut entre 20 et 50 Points d'Expérience par Personnage, en plus des bonus habituels pour les bonnes idées et l'interprétation. » — `MSRC 18 l.9`
+
+**Implémente :** [État calculé](../implemente.generated.md#4edeplacementla-maria-borger-rencontre-sur-le-fleuve-msrc)
+
+---
+
+## Remonter le Stir (MSR)
+
+**Source :** MSR 40 l.5-9
+
+> « Le péage de l'écluse est de 2 CO. » — `MSR 40 l.5`
+
+> « Le fort courant du cours d'eau et les nombreux remous traîtres réduisent de 25 % la vitesse d'un bateau lorsqu'il remonte le courant. Si vous utilisez les règles de navigation avancées de **Mort sur le Reik - Compagnon**, même les Personnages possédant la Compétence Voile doivent faire un Test de **Voile Intermédiaire (+0)** au début de chaque jour de trajet, comme le font d'ordinaire les Personnages sans la Compétence Voile, et tous les Personnages ont une pénalité de -10 % à leurs Tests de **Navigation** sur cette partie de la rivière. En naviguant dans le sens du courant, la vitesse du bateau peut augmenter jusqu'à 25 % (au choix des joueurs), mais la pénalité aux Tests doit augmenter d'un pourcentage égal à celui de l'augmentation de la vitesse. » — `MSR 40 l.9`
+
+**Implémente :** [État calculé](../implemente.generated.md#4edeplacementremonter-le-stir-msr)
 
 ---
 

@@ -95,7 +95,7 @@ let banc: Banc;
 let maitre: Combatant;
 beforeEach(() => {
   banc = ouvrirLeBanc({ catalogue: cat });
-  maitre = combattantDeTest({ id: 'maitre-de-la-fixture', kind: 'heros', label: 'Maître' });
+  maitre = combattantDeTest({ id: 'maitre-de-la-fixture', camp: 'groupe', label: 'Maître' });
   banc.setState({ party: [maitre] });
   banc.getState().lancerLaScene(testScene());
 });
@@ -123,8 +123,8 @@ describe('les objets d’une bête possédée (#6267)', () => {
     expect(ids(bete(uid).items)).toEqual([BARDE, LAME, TRAITS_DE_JET]);
     expect(bete(uid).items.every((i) => i.possessionDeDepart === uid)).toBe(true);
     const deLaFiche = spawnEnemy({ ref: DOTEE }, uid, undefined, sourceDeLaGraine, {}, cat);
-    const { label: _l, kind: _k, ...c } = projeterLaBete(bete(uid), undefined, cat);
-    const { label: _m, kind: _n, ...attendu } = deLaFiche;
+    const { label: _l, camp: _k, ...c } = projeterLaBete(bete(uid), undefined, cat);
+    const { label: _m, camp: _n, ...attendu } = deLaFiche;
     expect(c).toEqual(attendu);
     expect(ecrireLeCorpsDeLaBete(bete(uid), projeterLaBete(bete(uid), undefined, cat), cat)).toBe(bete(uid));
   });

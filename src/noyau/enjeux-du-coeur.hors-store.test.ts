@@ -37,7 +37,7 @@ function cleDe(stake: StakeRef | undefined): StakeKey {
   if (!stake || !('key' in stake)) throw new Error('enjeu de catalogue absent');
   return stake.key;
 }
-const heros = () => blesseDeTest(4, { id: 'h', kind: 'heros', fate: 0, characteristics: { endurance: 30 } });
+const heros = () => blesseDeTest(4, { id: 'h', camp: 'groupe', fate: 0, characteristics: { endurance: 30 } });
 
 /** Le texte de l'enjeu que porte la première ligne de la bande d'Exposition jouée sous `coeur` pour l'enjeu `id`. */
 function texteDeLExposition(coeur: Coeur, cascade: 'nuit' | 'voyage', id: string): string | undefined {

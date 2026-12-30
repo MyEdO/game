@@ -1,6 +1,6 @@
 /**
  * GABARIT DE CRÉATURE (MyEdO/game#6005) — les nœuds de `creatureTemplates.json` et du gabarit qu'une entité de scène
- * applique (`SceneEntity.combat.gabarits`). Les emplacements de Compétence et de Talent sont ceux de l'avancement
+ * (`SceneEntity.combat.gabarits`) ou une bande (op `embuscadeDeRoute`) applique. Les emplacements de Compétence et de Talent sont ceux de l'avancement
  * (`avancement.ts`), les dotations celles d'une créature et l'objet magique au choix (`dotationDeGabaritSchema`), le retrait de Traits celui
  * de la note « swap » (`traitsRetiresSchema`). CRB 113 ; TT 03 l.365-487
  */
@@ -98,7 +98,7 @@ export const choixDeGabaritSchema = nommerChamps(z.strictObject({
 }), { skills: { label: 'Compétences retenues' }, talents: { label: 'Talents retenus' }, dotations: { label: 'dotations retenues' }, options: { label: 'options prises', texte: { regime: 'technique' } } });
 export type ChoixDeGabarit = z.output<typeof choixDeGabaritSchema>;
 
-/** Un gabarit qu'une entité de scène applique, et ses choix. */
+/** Un gabarit qu'une entité de scène ou une bande applique, et ses choix. */
 export const gabaritAppliqueSchema = nommerNoeud(nommerChamps(z.strictObject({
   id: idDe('gabaritDeCreature'),
   choix: choixDeGabaritSchema.optional(),

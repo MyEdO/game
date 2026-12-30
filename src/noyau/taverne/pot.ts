@@ -1,5 +1,4 @@
 /** Les jeux à pot : la mise, le pli, la manche, le règlement. */
-import { avecSigne } from '../../lib/avecSigne';
 import { type Combatant } from '../../engine/types';
 import { nomDe } from '../../engine/nom';
 import type { Get, Set } from '../flowTypes';
@@ -19,10 +18,9 @@ import type { CascadeStep, CascadeTableDecl } from '../pendings/cascade';
 import { rangeeJetee, pushStep, tirageDeTable, type TableStepDef } from '../cascade';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../../lib/memoParIdentite';
-import { resolveSequencePotTurn, texteDeLIssueDuPot, activeSequence, setSequenceChargeUtile } from '../sequenceCore';
+import { resolveSequencePotTurn, activeSequence, setSequenceChargeUtile } from '../sequenceCore';
 import {
   SEQUENCE_PURPOSE,
-  type SequenceBoard,
   type SequenceCloseCtx,
   type SequenceParams,
   type SequenceRound,
@@ -68,17 +66,12 @@ export const tablesDePot = memoParIdentite((cat: Catalogue) => {
       label: jeu.label,
       die: deDeLaTableTiree(regles),
       rows: regles.rows.map((r) => ({ min: r.min, max: r.max, id: r.potEffectId, label: r.label })),
-      // L'ENCART de résultat (ce que le joueur lit juste après « Lancer ») dit l'ISSUE du lancer, pas
-      // la fourchette où il tombe : la cible est celle du TOUR, lue à la RÉSOLUTION via le contexte du
-      // tirage — jamais figée ici, à la déclaration. Même fonction que le journal (`texteDeLIssueDuPot`),
-      // donc une seule vérité ; sans contexte ni séquence, la fourchette reste le libellé.
-      lines: (total, ctx) => {
-        const plage = findTableEntry([...regles.rows], total);
-        const seq = ctx ? activeSequence<TavernPayload>(ctx.get) : null;
-        if (!seq || seq.chargeUtile.gameId !== jeu.id) return [plage.label];
-        const cible = seq.chargeUtile.target ?? regles.targetRange?.min ?? 0;
-        const { outcome } = resolveSequencePotTurn(seq.parametres, potTurnOf(seq.chargeUtile, total, cible));
-        return [texteDeLIssueDuPot(outcome) ?? plage.label];
+      lines: (total) => [findTableEntry([...regles.rows], total).label],
+      // La cible est celle du TOUR, lue à la RÉSOLUTION via le contexte du tirage, jamais figée à la déclaration.
+      issueDuPot: (total, ctx) => {
+        const seq = activeSequence<TavernPayload>(ctx.get);
+        if (!seq || seq.chargeUtile.gameId !== jeu.id) return undefined;
+        return resolveSequencePotTurn(seq.parametres, potTurnOf(seq.chargeUtile, total, seq.chargeUtile.target ?? regles.targetRange?.min ?? 0)).outcome;
       },
     });
   }
@@ -211,7 +204,7 @@ export const miseEngagee = (p: TavernPayload): number => p.mises?.[p.challengerI
 export function enjeuDeLaPartie(game: TavernGame, p: TavernPayload, cat: Catalogue) {
   const mise = game.pot ? p.stakeBrass : miseEngagee(p);
   return combatStakeRef('taverne-partie', {
-    values: { jeu: game.label, adversaire: p.opponentName, mise: mise > 0 ? formatMoney(fromBrass(mise)) : 'aucune' },
+    values: { jeu: game.label, adversaire: p.opponentName, mise: mise > 0 ? formatMoney(fromBrass(mise)) : t('tavern.sansMise') },
   }, cat);
 }
 
@@ -523,30 +516,6 @@ export function potSettle(
   const manches = Math.max(abandon ? 0 : 1, (p.manche ?? 1) - 1);
   finalizeTavernGame(get, set, game, p, challenger, { winner, dr: { joueur: p.gains?.[p.challengerId] ?? 0, adversaire: 0 }, rounds: manches },
     { partie: { forme: 'pot', mise: p.stakeBrass }, abandon, verse: rendu });
-}
-
-/** TABLEAU DE MARQUE d'un jeu de MISE : le POT en jeu, et une ligne par joueur — manches remportées,
- *  bourse engagée pour les héros, et la marque de ceux qui ont quitté la manche. */
-export function potBoard(game: TavernGame, p: TavernPayload): SequenceBoard {
-  const out = p.out ?? [];
-  return {
-    title: dataLabel(game.label),
-    pot: t('tavern.potEnJeu', { montant: formatMoney(fromBrass(p.pot ?? 0)) }),
-    camps: (p.seats ?? []).map((s) => {
-      const mouvement = p.net?.[s.id];
-      return {
-        id: s.id,
-        label: dataLabel(s.label),
-        score: p.gains?.[s.id] ?? 0,
-        ...(out.includes(s.id) ? { note: t('tavern.potSorti') } : {}),
-        ...(mouvement != null && !out.includes(s.id)
-          ? { note: t('tavern.potSolde', { montant: avecSigne(mouvement, (v) => formatMoney(fromBrass(v))) }) }
-          : {}),
-      };
-    }),
-    manche: p.manche ?? 1,
-    manches: potManches(game, p),
-  };
 }
 
 /** L'ÉGALITÉ QUI SE REMISE : chaque joueur remet sa mise ou abandonne (`potRemet`), puis la manche se rejoue. Un abandon

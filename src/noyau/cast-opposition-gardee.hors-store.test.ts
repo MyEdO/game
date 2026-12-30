@@ -63,8 +63,8 @@ function setup() {
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const [H, A] = b.combatants.filter((c) => c.kind === 'heros');
-  const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+  const [H, A] = b.combatants.filter((c) => c.camp === 'groupe');
+  const enemies = b.combatants.filter((c) => c.camp === 'ennemis');
   enemies.slice(1).forEach((e) => (e.dead = true));
   const E = enemies[0];
   banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });

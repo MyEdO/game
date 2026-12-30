@@ -81,7 +81,8 @@
       "flamme-verdatre",
       "immuno-deficience",
       "faveur-du-rat-cornu",
-      "marque-du-rat-cornu"
+      "marque-du-rat-cornu",
+      "servitude-du-rat"
     ],
     "sansRecolte": "Personne n’a le courage de s’intéresser à ses organes (ZI 46 l.30)."
   },
@@ -296,6 +297,26 @@
     "id": "ulricain",
     "type": "groups",
     "label": "Ulricain"
+  },
+  {
+    "id": "sigmarite-militant",
+    "type": "groups",
+    "label": "Sigmarite militant"
+  },
+  {
+    "id": "sigmarite-modere",
+    "type": "groups",
+    "label": "Sigmarite modéré"
+  },
+  {
+    "id": "ulricain-modere",
+    "type": "groups",
+    "label": "Ulricain modéré"
+  },
+  {
+    "id": "ulricain-militant",
+    "type": "groups",
+    "label": "Ulricain militant"
   },
   {
     "id": "manannite",

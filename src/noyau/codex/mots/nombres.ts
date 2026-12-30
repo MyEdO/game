@@ -77,6 +77,7 @@ function formuleEnMots(f: Formula, regles: string[] | null, cat: Catalogue): str
   if ('woundsDealt' in f) return t('codex.f.woundsDealt');
   if ('degatsDuCoup' in f) return t('codex.f.degatsDuCoup');
   if ('blessuresMax' in f) return t('codex.f.blessuresMax');
+  if ('blessuresRestantes' in f) return t('codex.f.blessuresRestantes');
   if ('corruption' in f) return t('codex.f.corruption');
   if ('mutations' in f) return t('codex.f.mutations');
   if ('dosesDuJour' in f) return t('codex.f.dosesDuJour', { objet: refLabel('trappings', f.dosesDuJour, undefined, cat) });
@@ -142,10 +143,12 @@ export function sansSigne(f: Formula): Formula {
   return { times: { of: sansSigne(of), facteur: sansSigne(factor) } };
 }
 
+/** Le pas d'une échelle par DR : tous les `every` DR. */
+const pasEnDR = (every: number): string => (every > 1 ? t('jet.compteDR', { n: every }) : t('jet.uniteDR'));
+
 /** Libellé joueur de l'échelle `PerSL` avant la résolution du jet. LDB 21 l.54 */
 export function humanizePerSL(p: Omit<PerSL, 'amount'> & { amount: Formula }, cat: Catalogue = catalogueDuProcessus()): string {
-  const pas = p.every > 1 ? `${p.every} DR` : 'DR';
-  const echelle = t(p.enCasDEchec ? 'codex.parDR.echec' : p.de ? `codex.parDR.${p.de}` : 'codex.parDR', { n: formuleSignee(p.amount, cat), pas });
+  const echelle = t(p.enCasDEchec ? 'codex.parDR.echec' : p.de ? `codex.parDR.${p.de}` : 'codex.parDR', { n: formuleSignee(p.amount, cat), pas: pasEnDR(p.every) });
   return p.max === undefined ? echelle : t('codex.parDR.max', { echelle, max: p.max });
 }
 
@@ -157,7 +160,7 @@ export function quantiteRemise(o: Extract<GameOp, { op: 'giveTrapping' }>, cat: 
 
 /** Une quantité par DR (`quantiteParDR`) après sa base : `n` met la formule signée à son unité. LDB 47 l.17 */
 export function quantiteParDRDite(q: FormuleParDR, cat: Catalogue, n: (signee: string) => string = (signee) => signee): string {
-  return t(q.de ? `codex.parDR.${q.de}` : 'codex.parDR', { n: n(formuleSignee(q.formule, cat)), pas: q.every > 1 ? `${q.every} DR` : 'DR' });
+  return t(q.de ? `codex.parDR.${q.de}` : 'codex.parDR', { n: n(formuleSignee(q.formule, cat)), pas: pasEnDR(q.every) });
 }
 
 /** Les mètres que l'op gagne par DR, en suffixe entre parenthèses ; vide sans eux. */

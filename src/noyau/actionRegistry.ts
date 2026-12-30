@@ -46,7 +46,7 @@ import type {
 } from './designations';
 import { refuserGesteDuSiege } from './refusVisible';
 import { appareilAuxCommandes } from './airVoyageFlow';
-import { altitudeDuMouvement, appareilAManoeuvre } from './shipManeuver';
+import { altitudeDuMouvement, appareilAManoeuvre, navireServi } from './shipManeuver';
 import { coqueQuiPlonge, refusDePlonger } from './plongee';
 import { estUnAeronef } from '../engine/airNavigation';
 import { fermetureDuReveil, runesDormantesDe } from './defautsDeRune';
@@ -60,7 +60,7 @@ import { currentTargetingMode, teleporteDe } from './targetingModes';
 import { armeTientUnPion, isOutOfAction, refusDeDetermination, raisonVerrouDe, raisonVerrouEtat, refusVerrouDAction } from '../engine/conditions';
 import { engagesDe } from '../engine/engagement';
 import { sizeGap } from '../engine/size';
-import { armeDeMainPrincipale } from '../engine/combat';
+import { armeDeMainPrincipale, tirInterdit } from '../engine/combat';
 import { passageARamper } from './monde/passages';
 import { desengagementSansAction, refusDEsquiveDeDesengagement } from './combat/desengagement';
 import { adversairesEngages } from './combat/surnombre';
@@ -74,7 +74,8 @@ import { gestesDExtinction } from '../engine/feuDeCoque';
 import { compatibleAmmo, munitionQuiManque } from '../engine/items/munitions';
 import { aRecharger } from '../engine/weaponLoad';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { activeLoadout, bouclierUtilisable, loadoutLabel } from '../engine/items/lots';
+import { nomDeLaPanoplie } from './libelles';
+import { activeLoadout, bouclierUtilisable } from '../engine/items/lots';
 import { casqueAVisiere } from '../engine/items/mecanisme';
 import { itemLabel } from '../engine/items/don';
 import { isUnarmed } from '../engine/items/arme';
@@ -568,8 +569,9 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     const cat = catalogueDu(ctx);
     const objetDe = objetDuNarratif(ctx.campaignNarratif, cat);
     const uid = ctx.args?.weaponUid;
-    if (rechargeDuTour(objetDe, ctx.active, ctx.battle, uid, cat)) return ok;
+    if (rechargeDuTour(objetDe, ctx.active, ctx.battle, ctx.scene, uid, cat)) return ok;
     for (const arme of ctx.active.weapons.filter((w) => (uid == null || w.uid === uid) && aRecharger(ctx.active, w))) {
+      if (tirInterdit(ctx.active, arme, cat)) return no({ motif: 'sansSpecialisationDeTir', qui: nomDe(ctx.active), arme: dataLabel(arme.label) });
       const munition = munitionQuiManque(objetDe, ctx.active, arme, cat);
       if (munition !== undefined) return no({ motif: 'sansMunition', arme: dataLabel(arme.label), munition });
     }
@@ -682,10 +684,11 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     const place = placeVisee(ctx);
     return place && 'refus' in place ? no(place.refus) : ok;
   },
-  /** La barre d'un navire, non d'un aéronef (`appareilAuxCommandes`) : le BARREUR la tient (`shipOfCrew`), et la COQUE elle-même (`manoeuvrerLeNavire` accepte l'un ou l'autre). */
+  /** La barre d'un navire, non d'un aéronef (`appareilAuxCommandes`), au tour du BARREUR ou de la COQUE, que quelqu'un à bord
+   *  peut tenir (`navireServi`). MDG 62 l.9 */
   'a-la-barre': (ctx) => {
     const { active, battle } = ctx;
-    const navire = [active, shipOfCrew(battle.combatants, active.id)].some((c) => c && estNavire(c, catalogueDu(ctx)) && !estUnAeronef(c.creatureId, catalogueDu(ctx)));
+    const navire = [active, shipOfCrew(battle.combatants, active.id)].some((c) => c && navireServi(ctx, c) && !estUnAeronef(c.creatureId, catalogueDu(ctx)));
     return navire ? ok : no({ motif: 'notAtHelm' });
   },
   /** L'aéronef que mène l'actif est au sol. DPG 29 l.58 */
@@ -725,7 +728,8 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     const coque = shipOfCrew(ctx.battle.combatants, ctx.active.id);
     return coque && gestesDExtinction(coque, ctx.active, catalogueDu(ctx)).length ? ok : no({ motif: 'offreAbsente', action: ctx.def ? { id: ctx.def.id } : null });
   },
-  navire: (ctx) => (estNavire(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'notAVessel' })),
+  /** Un navire que quelqu'un sert : ses Tests d'équipage se jettent. MDG 72 l.32 ; MDG 73 l.3 ; MDG 73 l.73 */
+  navire: (ctx) => (navireServi(ctx, ctx.active) ? ok : no({ motif: 'notAVessel' })),
   vehicule: ({ active }) => (isVehicle(active) ? ok : no({ motif: 'notAVehicle' })),
   /** La pause de début de Round (`LDB 17 l.25`) : personne n'agit encore (`turn: -1`, `enterRoundStartPause`). */
   'pause-de-round': ({ battle }) => (battle.turn < 0 ? ok : no({ motif: 'notRoundStart' })),
@@ -968,9 +972,9 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
    *  `activation` fixe la part du tour qu'elles prennent. */
   'manoeuvres-sur-soi': (ctx) => manoeuvresSurSoiJouables(ctx, 'action'),
   'manoeuvres-sur-soi-gratuites': (ctx) => manoeuvresSurSoiJouables(ctx, 'free'),
-  /** Les sets d'armes du porteur, chacun nommé par son contenu (`loadoutLabel`). */
+  /** Les sets d'armes du porteur, chacun nommé par ses armes (`nomDeLaPanoplie`). */
   'sets-d-armes': (ctx) =>
-    (ctx.active.loadouts ?? []).map((set) => ({ set, label: loadoutLabel(set, ctx.active, catalogueDuSelecteur(ctx)) })),
+    (ctx.active.loadouts ?? []).map((set) => ({ set, label: nomDeLaPanoplie(ctx.active, set, catalogueDuSelecteur(ctx)) })),
   'objets-au-sol': (ctx) => {
     const { active, state } = ctx;
     if (!state || !active.pos) return [];
@@ -1308,7 +1312,7 @@ const ARGUMENTS_DE_LA_BARRE: { readonly [V in keyof VerbesDeLaBarre]: LectureDuV
   armerLAttaque: { args: [{ cle: 'attackId', defaut: () => 'arme' }] },
   lancerLAttaqueDeZone: { args: [{ cle: 'attackId' }], requis: ['attackId'] },
   prendreLaVisee: {},
-  rechargerLArme: { args: [{ cle: 'weaponUid', defaut: (ctx) => rechargeDuTour(objetDuNarratif(ctx.state?.campaignNarratif, catalogueDuSelecteur(ctx)), ctx.active, ctx.battle, undefined, catalogueDuSelecteur(ctx))?.arme.uid, omissible: true }] },
+  rechargerLArme: { args: [{ cle: 'weaponUid', defaut: (ctx) => rechargeDuTour(objetDuNarratif(ctx.state?.campaignNarratif, catalogueDuSelecteur(ctx)), ctx.active, ctx.battle, ctx.scene, undefined, catalogueDuSelecteur(ctx))?.arme.uid, omissible: true }] },
   mettreFinALEntrave: { args: [{ cle: 'weaponUid' }], requis: ['weaponUid'] },
   approvisionnerLArme: {
     args: [{ cle: 'ammoUid' }, { cle: 'weaponUid', defaut: ({ active }) => armeADistanceParDefaut(active)?.uid, omissible: true }],

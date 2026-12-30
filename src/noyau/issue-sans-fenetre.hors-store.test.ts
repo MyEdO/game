@@ -31,7 +31,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
 
 const COLIQUE = { id: 'colique', phase: 'active' as const, symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 };
-const malade = (p: SurchargeDeCombattant = {}): Combatant => combattantDeTest({ id: 'm', label: 'M', kind: 'heros', diseases: [COLIQUE], ...p });
+const malade = (p: SurchargeDeCombattant = {}): Combatant => combattantDeTest({ id: 'm', label: 'M', camp: 'groupe', diseases: [COLIQUE], ...p });
 const sonnes = (a: readonly EntreeDuJournal[]) => a.filter((e) => e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.id === 'sonne');
 
 const jetsDe = (a: readonly EntreeDuJournal[], skill: string) => a.filter((e) => e.sorte === 'jet' && 'teste' in e.camp.sujet && (e.camp.sujet.teste as TestDesigne).skill?.id === skill);
@@ -56,7 +56,7 @@ describe('sans pilote', () => {
   });
 
   it('un ennemi sans symptôme n’a pas d’issue', () => {
-    expect(sonnes(testEnLigne(malade({ kind: 'ennemi', diseases: [] }), 90))).toEqual([]);
+    expect(sonnes(testEnLigne(malade({ camp: 'ennemis', diseases: [] }), 90))).toEqual([]);
   });
 
   it('la conséquence du Test se joue avant son issue', () => {
@@ -96,13 +96,13 @@ describe('sans pilote', () => {
 
 describe('manœuvre', () => {
   it('la défense silencieuse perdue de la cible joue l’issue une fois', () => {
-    banc.setState({ party: [combattantDeTest({ id: 'h', label: 'H', kind: 'heros' })] });
+    banc.setState({ party: [combattantDeTest({ id: 'h', label: 'H', camp: 'groupe' })] });
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     const b = banc.getState().battle!;
-    const h = b.combatants.find((c) => c.kind === 'heros')!;
-    const [e, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+    const h = b.combatants.find((c) => c.camp === 'groupe')!;
+    const [e, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
     for (const a of autres) a.dead = true;
     h.traits = [{ id: 'souffle', value: 14, arg: 'feu' }]; poserLElan(h, 2);
     h.pos = { x: 5, y: 5 }; e.pos = { x: 5, y: 8 };

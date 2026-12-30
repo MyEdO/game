@@ -120,7 +120,7 @@ const UNIR = sortQui('unir', {
 } as unknown as SpellData['effects'], 2, HEURES);
 poserLesSorts(FERTILISER, POURRIR, STERILISER, SOURCIER, UNIR);
 
-const heros = (id: string, reste: Partial<Combatant> = {}): Combatant => combattantDeTest({ id, label: id, kind: 'heros', species: 'humains-reiklander', wounds: blessuresDeBase(20), ...reste });
+const heros = (id: string, reste: Partial<Combatant> = {}): Combatant => combattantDeTest({ id, label: id, camp: 'groupe', species: 'humains-reiklander', wounds: blessuresDeBase(20), ...reste });
 const membre = (banc: Banc, id: string): Combatant => banc.getState().party.find((h) => h.id === id)!;
 const JET: CastResult = { cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0 };
 /** `mage` lance `sort` sur `cibles`, hors combat ; ses étapes restent ouvertes. */

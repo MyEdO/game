@@ -15,11 +15,13 @@
  *    `activiteDeVoyageSupplementaire` : un choix par héros, puis sa bande et son bilan).
  *    EDOC 052 l.43, EDOC 053 l.5, l.7, EDOC 054 l.16
  */
+import { maxBy } from '../engine/pick';
 import {
   abriTrouve,
   specsAuTest,
   travelActivitySpec,
   travelActivitySpecs,
+  type TravelActivitySpec,
   activitesDeVoyage,
   activitiesFor,
   aggregateActivityOutcomes,
@@ -40,7 +42,6 @@ import {
   type TravelActivityResult,
   type StageOutcome,
 } from '../engine/activities';
-import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { stageEncounterCategory } from '../engine/travelEncounter';
@@ -66,9 +67,12 @@ import { extendedTestSteps } from '../engine/paliersDeTest';
 import { isDoubleRoll } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { appliquerIssueActivite, applyOpsDeLActivite, voiesDeLActivite } from './activityIssue';
-import { rangeeDuPorteur, bandStep, pousseSi } from './bandes';
+import { rangeeDuPorteur, bandStep, pousseSi, type PorteurAVoies } from './bandes';
 import { coutureStep, displayStep } from './etapesSansTest';
-import { choiceStep, idDansLaSequence } from './rollSeam';
+import {
+  choiceStep,
+  idDansLaSequence,
+} from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
 import {
@@ -88,7 +92,6 @@ import {
 } from '../engine/travelStages';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { weatherTestMods } from '../engine/weatherTestMod';
-import { procedureDeLaVoie } from '../engine/coque';
 import { abriterDeLExposition, exposureFirstFailChars, partyHasTent, quitterLAbriDeLEtape } from '../engine/exposure';
 import { aCourtDeVivres, donnerLesRations, estNourriParLeFourrage, isStarving, nourrirParLeFourrage } from '../engine/provisions';
 import { dayIndex } from '../engine/clock';
@@ -105,7 +108,7 @@ import { weatherRef } from '../engine/travelStages';
 import { partyWalkSpeed, vehicleTravel, type TravelMode } from '../engine/travel';
 import { partyMounts } from '../engine/mountTravel';
 import type { Possession } from '../engine/possession';
-import type { CascadeStepMeta } from './pendings/etape';
+import { metaDuPoste, posteDuMeta } from './metaDuPoste';
 import type { BatchParticipant } from './pendings/cascade';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -139,7 +142,7 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { IntegriteDuLieu } from '../data/schemas/grammaire/integrite';
 import { nomDe } from '../engine/nom';
-import { etapeResumee, ouSeTient, profilDeVoyageDeLaRoute, routeSansEtape, type OuSurLaCarte } from './worldMap';
+import { etapeResumee, ouSeTient, profilDeVoyageDeLaRoute, routeEnMer, routeSansEtape, type OuSurLaCarte } from './worldMap';
 import { entendreUneRumeur } from './rumeursFlow';
 import { deDeRencontreDeLEtape, etapeDeRencontre, referentDesVoyageurs, tablesDEtape } from './rencontresDeVoyage';
 import { lieuDeLaRoute } from '../engine/modeleDeProgression';
@@ -177,26 +180,6 @@ export const dispenseParLePleinAir = (stage: StageContext): boolean => aggregate
 
 /** EDOC 053 l.31. */
 export const groupeAuxAguets = (stage: StageContext | undefined): boolean => !!stage && guetVeille(stage.results);
-
-/** Reconstruit une réf de compétence libre depuis le meta sérialisé d'une étape. */
-function freeSkillFromMeta(meta?: CascadeStepMeta): RefDesignee | undefined {
-  const id = meta?.freeSkillId;
-  return typeof id === 'string' ? { id, spec: typeof meta?.freeSkillSpec === 'string' ? meta.freeSkillSpec : undefined } : undefined;
-}
-
-/** Le meta d'une étape ou d'une rangée qui tient le poste `posting` : son Activité, sa compétence libre et son gibier. */
-function metaDuPoste(posting: StagePosting): CascadeStepMeta {
-  const meta: CascadeStepMeta = { activityId: posting.activityId };
-  if (posting.freeSkill?.id) { meta.freeSkillId = posting.freeSkill.id; if (posting.freeSkill.spec) meta.freeSkillSpec = posting.freeSkill.spec; }
-  if (posting.gibier !== undefined) meta.gibier = posting.gibier;
-  return meta;
-}
-
-/** Le poste que tient l'étape ou la rangée de meta `meta` (`metaDuPoste`). */
-function posteDuMeta(meta?: CascadeStepMeta): StagePosting | undefined {
-  const freeSkill = freeSkillFromMeta(meta);
-  return typeof meta?.activityId === 'string' ? { activityId: meta.activityId, ...(freeSkill ? { freeSkill } : {}), ...(typeof meta.gibier === 'string' ? { gibier: meta.gibier } : {}) } : undefined;
-}
 
 /** Modificateur météo au Test d'une Activité — DONNÉE (`ActivityDef.weatherMod`, plus d'`id` en dur) :
  *  Plein air (EDOC 053 l.15) / Approvisionnement (EDOC 053 l.19) portent leur table météo ; les autres n'en ont pas. */
@@ -336,6 +319,9 @@ function soutienDesBetes(s: Jeu & { catalogue: Catalogue }, voyageurs: Voyageurs
   return soutiens;
 }
 
+/** La spec d'un poste à Test, tentable ou non. */
+type SpecPosee = Exclude<TravelActivitySpec, { target: null }>;
+
 /** Les étapes d'une BANDE de postes des `voyageurs` (`postes` : chaque héros et le poste qu'il tient), ids suffixés de
  *  `suffixe` : un jet par poste TESTÉ, un pas d'AFFICHAGE par poste sans Test (Récupérer) ou achevé. Chaque étape et chaque
  *  rangée porte son poste en meta (`metaDuPoste`), chaque étape ses voyageurs (`metaDesVoyageurs`). Ne consomme AUCUN RNG. */
@@ -364,7 +350,29 @@ function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: readonly 
   });
   const soutiens = soutienDesBetes(get(), voyageurs, tenus.flatMap(({ hero, posting, def, spec }) =>
     (spec.test && !spec.refus && chasseAvecDesBetes(def, posting.gibier, cat) ? [{ hero, test: spec.test }] : [])));
-  for (const { hero, posting, def, spec, specs } of tenus) {
+  // Test ÉTENDU (Établir des cartes) : la rangée porte sa progression cumulée (drDone AVANT ce jet, `spec.drTarget`),
+  // que `etapeBilan` accumule. EDOC 053 l.35
+  const rangeeDe = ({ hero, posting, def, specs }: (typeof tenus)[number], spec: SpecPosee, groupe?: PorteurAVoies['groupe']): BatchParticipant => ({
+    ...garanti(rangeeDuPorteur({
+      actor: hero, voies: voiesDeLActivite(spec.refus ? [spec] : specsAuTest(specs)), ...(groupe ? { groupe } : {}),
+      meta: metaDuPoste(posting), cadreDuTest: { activite: { id: def.id, gibier: posting.gibier, milieux } },
+    }, spec.difficulty, cat), hero.id, 'rangée du poste'),
+    ...(spec.drTarget != null ? { extendedDrDone: Math.min(plan?.extendedProgress ?? 0, spec.drTarget), extendedDrTarget: spec.drTarget, extendedDrPartage: true } : {}),
+  });
+  // Ceux d'une même Activité à Test étendu : le plus sûr jette, soutenu de ceux qui le peuvent ; qui ne soutient personne
+  // jette le sien. LDB 12 l.189, l.195-198 ; CRB 076 l.115
+  const etendues = new Map<string, BatchParticipant>();
+  const soutiensDUnAutre = new Set<string>();
+  for (let reste = tenus.flatMap((tenu) => (tenu.spec.drTarget != null && tenu.spec.target != null && !tenu.spec.refus ? [{ tenu, spec: tenu.spec }] : [])); reste.length;) {
+    const meneur = garanti(maxBy(reste, ({ spec }) => spec.target), 'postes', 'meneur d’un Test étendu').item;
+    const autres = reste.filter((t) => t !== meneur && t.tenu.def === meneur.tenu.def).map((t) => t.tenu.hero);
+    const rangee = rangeeDe(meneur.tenu, meneur.spec, { soutiens: () => autres, etendu: true });
+    etendues.set(meneur.tenu.hero.id, rangee);
+    for (const id of rangee.support?.ids ?? []) soutiensDUnAutre.add(id);
+    reste = reste.filter((t) => t !== meneur && !soutiensDUnAutre.has(t.tenu.hero.id));
+  }
+  for (const tenu of tenus) {
+    const { hero, posting, def, spec } = tenu;
     // LDB 12 l.170-186
     const cumul = plan?.extendedProgress ?? 0;
     if (spec.drTarget != null && cumul >= spec.drTarget) {
@@ -375,17 +383,9 @@ function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: readonly 
     if (spec.target == null) {
       // Activité SANS Test (Récupérer) : pas de rangée de jet — un pas d'affichage dont l'applier applique l'issue.
       steps.push(displayStep({ id: `poste-${hero.id}${suffixe}`, kind: 'etapePoste', actorId: hero.id, icon: def.icon, label: dataLabel(def.label), meta: { ...metaDuPoste(posting), ...metaDesVoyageurs(voyageurs) } }));
-    } else {
-      // Test ÉTENDU (Établir des cartes, EDOC 053 l.35) : la rangée porte sa progression cumulée (drDone AVANT ce jet,
-      // `spec.drTarget`), que `etapeBilan` accumule.
+    } else if (!soutiensDUnAutre.has(hero.id)) {
       const betes = soutiens.get(hero.id);
-      batchParts.push({
-        ...garanti(rangeeDuPorteur({
-          actor: hero, voies: voiesDeLActivite(spec.refus ? [spec] : specsAuTest(specs)), ...(betes ? { groupe: { dresses: betes.ids } } : {}),
-          meta: metaDuPoste(posting), cadreDuTest: { activite: { id: def.id, gibier: posting.gibier, milieux } },
-        }, spec.difficulty, cat), hero.id, 'rangée du poste'),
-        ...(spec.drTarget != null ? { extendedDrDone: Math.min(plan?.extendedProgress ?? 0, spec.drTarget), extendedDrTarget: spec.drTarget, extendedDrPartage: true } : {}),
-      });
+      batchParts.push(etendues.get(hero.id) ?? rangeeDe(tenu, spec, betes && { dresses: betes.ids }));
     }
   }
   // Une bande par le mint (`bandStep`) : jets INDÉPENDANTS (#351, cf. l'applier) et POSSESSION posée —
@@ -443,7 +443,7 @@ export interface MarcheurEnVue { id: IdDeHeros; nom: string; roles: (GesteFermab
 function routesAuDepart(s: Jeu & Partial<CatalogueDeLaPartie>): { route: IdDeRoute }[] {
   const ou = ouSeTient(s);
   if (!ou || !('lieu' in ou)) return [];
-  return (s.worldMap?.routes ?? []).filter((r) => procedureDeLaVoie(r.voie?.id, catalogueDu(s)) !== 'mer' && (r.a.id === ou.lieu || r.b.id === ou.lieu)).map((r) => ({ route: r.id }));
+  return (s.worldMap?.routes ?? []).filter((r) => !routeEnMer(r, catalogueDu(s)) && (r.a.id === ou.lieu || r.b.id === ou.lieu)).map((r) => ({ route: r.id }));
 }
 
 /** Les Activités de voyage des routes `ou` que le groupe peut prendre (`activitesDeVoyage`), dans l'ordre du catalogue ;

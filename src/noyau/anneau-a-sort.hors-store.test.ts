@@ -68,7 +68,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CAT }); banc.getState().ense
 
 const objet = (id: string, spec?: string): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, equipped: true, ...(spec ? { spec } : {}) });
 /** Un héros sans Talent ni Compétence, porteur de `item`. */
-const porteur = (item: ItemInstance) => combattantDeTest({ id: 'porteur', kind: 'heros', items: [item] });
+const porteur = (item: ItemInstance) => combattantDeTest({ id: 'porteur', camp: 'groupe', items: [item] });
 const etat = () => banc.getState();
 const heros = (h: Combatant) => etat().party.find((x) => x.id === h.id)!;
 const vise = (h: Combatant, item: ItemInstance, sortId: string) => etat().incanterLeSort(h.id, sortId, h.id, item.uid);

@@ -2,6 +2,7 @@ import type { IconId } from '../../data/schemas/icons';
 import type { EtatDeJeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Get, Set as SetFn } from '../flowTypes';
+import type { CascadeStep } from '../pendings/cascade';
 import type { CascadeStepMeta } from '../pendings/etape';
 import type { PorteurDuFlow } from '../pendings/dialogue';
 import type { Combatant } from '../../engine/types';
@@ -55,6 +56,9 @@ export function ccDuHeros(s: EtatDeJeu & Partial<CatalogueDeLaPartie>, place: Pl
   return geole === undefined || !cc.monde ? cc : { ...cc, monde: { ...cc.monde, lieuEvalue: geole } };
 }
 
+/** La série à laquelle vote l'étape `volontaireDeFlux` `step` : son id sans celui de son votant. PUR. */
+export const serieDuVote = (step: Pick<CascadeStep, 'id' | 'actorId'>): string => step.id.slice(0, step.id.length - (step.actorId ?? '').length);
+
 /**
  * Pose la question `question` à chacun des `votants`, en série, à son siège (étapes `volontaireDeFlux`, la dernière des
  * `options` par défaut : l'auto-pilote renonce) ; l'applier de la dernière, porteuse de la suite (`differeLaSuite`) et de
@@ -78,6 +82,6 @@ export function demanderLesVolontaires(
     defaultChoice: optionDOffice(options).id,
     ...(i === votants.length - 1 ? { meta } : {}),
   }));
-  openSequence(get, set, { title: label, purpose: 'test', icon: 'interface/reflexion', steps: etapes.filter((x): x is BuiltCascadeStep => !!x) });
+  openSequence(get, set, { title: dataLabel(label), purpose: 'test', icon: 'interface/reflexion', steps: etapes.filter((x): x is BuiltCascadeStep => !!x) });
   return true;
 }

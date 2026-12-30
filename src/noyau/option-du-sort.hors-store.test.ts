@@ -64,14 +64,14 @@ const AU_CHOIX = sort('option-au-choix', {
 const SORTS = [AU_CHOIX, AVEUGLANT, AVEUGLANT_DURABLE, AVEUGLANT_NI_6, MIRACLE, SANS_OPTION, PROJECTILE, PROJECTILE_AVEUGLANT, MUR, DANS_L_ECHEC, TEST_DURCI];
 
 /** Un lanceur (Langue et Prière 85), une cible à 6 m, en combat. */
-function ouvrirLeCombat(genreDeLaCible: 'heros' | 'ennemi' = 'ennemi', regles: Readonly<Record<string, RuleValue>> = {}) {
+function ouvrirLeCombat(genreDeLaCible: 'groupe' | 'ennemis' = 'ennemis', regles: Readonly<Record<string, RuleValue>> = {}) {
   const lanceur = combattantDeTest({
-    id: 'lanceur', label: 'Lanceur', kind: 'heros', pos: { x: 2, y: 4 },
+    id: 'lanceur', label: 'Lanceur', camp: 'groupe', pos: { x: 2, y: 4 },
     characteristics: { intelligence: 50, sociabilite: 50, 'force-mentale': 40 },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }, { id: 'priere', characteristic: 'sociabilite', advances: 35 }],
     talents: [{ talentId: 'invocation', spec: 'sigmar', times: 1 }], spells: SORTS.map((s) => s.id),
   });
-  const cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: genreDeLaCible, pos: { x: 5, y: 4 }, wounds: blessuresDeBase(60) });
+  const cible = combattantDeTest({ id: 'cible', label: 'Cible', camp: genreDeLaCible, pos: { x: 5, y: 4 }, wounds: blessuresDeBase(60) });
   const order = [lanceur.id, cible.id];
   const battle: BattleState = {
     combatants: [lanceur, cible], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,
@@ -80,7 +80,7 @@ function ouvrirLeCombat(genreDeLaCible: 'heros' | 'ennemi' = 'ennemi', regles: R
   const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue: composerLeJeu({ regles }) });
   banc.setState({
     mode: 'battle', scene: { ...emptyScene('option'), metresPerTile: 2 }, battle,
-    party: [lanceur, ...(genreDeLaCible === 'heros' ? [cible] : [])], net: { ...banc.getState().net, gmSeat: 0 },
+    party: [lanceur, ...(genreDeLaCible === 'groupe' ? [cible] : [])], net: { ...banc.getState().net, gmSeat: 0 },
   });
   return { banc, cible: () => banc.getState().battle!.combatants.find((c) => c.id === cible.id)! };
 }
@@ -169,7 +169,7 @@ describe('Le joueur alloue des DR du surplus à l’option du Sort', () => {
   });
 
   it('sous VDM, un pas général coûte 1 DR et l’option garde ses crans (VDM 10 l.196)', () => {
-    const { banc } = ouvrirLeCombat('ennemi', { 'magie-vdm-incantation': true });
+    const { banc } = ouvrirLeCombat('ennemis', { 'magie-vdm-incantation': true });
     jeter(banc, AVEUGLANT_DURABLE);
     banc.getState().jetRegler('cascade', 'surincantationDuree', 3, idDeLIncantation(banc.getState()));
     allouer(banc, 4);
@@ -182,7 +182,7 @@ describe('Le joueur alloue des DR du surplus à l’option du Sort', () => {
 describe('Les DR alloués suivent le lancer jusqu’à l’effet', () => {
   poserLesSorts(...SORTS);
 
-  it.each(['ennemi', 'heros'] as const)('dans la branche d’un Test de la cible (%s)', (genre) => {
+  it.each(['ennemis', 'groupe'] as const)('dans la branche d’un Test de la cible (%s)', (genre) => {
     const { banc, cible } = ouvrirLeCombat(genre);
     jeter(banc, DANS_L_ECHEC);
     allouer(banc, 4);
@@ -192,7 +192,7 @@ describe('Les DR alloués suivent le lancer jusqu’à l’effet', () => {
   });
 
   it.each([[0, 'intermediaire'], [2, 'complexe'], [4, 'difficile']])('à la Difficulté du Test de la cible : %i DR, %s (LDB 47 l.388)', (dr, difficulty) => {
-    const { banc } = ouvrirLeCombat('heros');
+    const { banc } = ouvrirLeCombat('groupe');
     jeter(banc, TEST_DURCI);
     if (dr) allouer(banc, dr);
     banc.getState().jetValider('cascade');
@@ -208,7 +208,7 @@ describe('Les DR alloués suivent le lancer jusqu’à l’effet', () => {
   });
 
   it('dans la branche d’un Test subi hors combat, repris par acteur', () => {
-    const { banc } = ouvrirLeCombat('heros');
+    const { banc } = ouvrirLeCombat('groupe');
     const { getState: jeu, setState } = banc;
     setState({ mode: 'exploration', battle: null });
     const [lanceur, cible] = jeu().party;
@@ -253,8 +253,8 @@ describe('Les DR alloués suivent le lancer jusqu’à l’effet', () => {
 describe('Le moteur alloue le reliquat à l’option (aiOvercastPlan)', () => {
   poserLesSorts(...SORTS);
   const jet = (sl: number): CastResult => ({ cast: true, sl: drFixe(sl), niRequired: 2, roll: 10, target: 85, isCritical: false, isFumble: false });
-  const lanceur = combattantDeTest({ id: 'ia', label: 'IA', kind: 'ennemi', pos: { x: 0, y: 0 }, characteristics: { 'force-mentale': 40 } });
-  const heros = (id: string, x: number) => combattantDeTest({ id, label: id, kind: 'heros', pos: { x, y: 0 }, weapons: [armeDeTest('dague')] });
+  const lanceur = combattantDeTest({ id: 'ia', label: 'IA', camp: 'ennemis', pos: { x: 0, y: 0 }, characteristics: { 'force-mentale': 40 } });
+  const heros = (id: string, x: number) => combattantDeTest({ id, label: id, camp: 'groupe', pos: { x, y: 0 }, weapons: [armeDeTest('dague')] });
   const plan = (s: EntreeVivante<SpellData>, sl: number, ...cibles: ReturnType<typeof heros>[]) =>
     aiOvercastPlan(null, lanceur, { targetId: 'h1' }, s as SpellData, jet(sl), [lanceur, ...cibles]);
 

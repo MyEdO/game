@@ -19,6 +19,7 @@ const cat = catalogueDeTest({
     etat('extenue', { op: 'testMod', amount: -10 }),
     etat('brise', { op: 'testMod', amount: -10, exceptSkills: [{ id: 'athletisme' }, { id: 'discretion' }] }),
   ],
+  'regles.json': [...LIVRE_DES_COMPETENCES['regles.json'], { id: 'encombrement', type: 'regles', label: 'Encombrement', desc: '', source: { book: 'livre-de-base', page: 293 } }],
   /** Les paliers 0 et 1 d'Encombrement (LDB 61 l.37-38). */
   'encumbranceTiers.json': [
     { id: 'palier-0', type: 'encumbranceTiers', label: 'Palier 0', tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, agilityFloor: null, travelFatigue: 0, extenueSupplementaire: 0, immobile: false, source: PAGE_DES_PALIERS },
@@ -28,7 +29,7 @@ const cat = catalogueDeTest({
 
 function mk(opts: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id: 'c', label: 'c', kind: 'heros',
+    id: 'c', label: 'c', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 35, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 35, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } as never,
     conditions: [], skills: [], talents: [], items: [], activeEffects: [],
     advantage: elanFixe(0), armour: {} as never, weapons: [], movement: 4, wounds: blessuresDeBase(10),

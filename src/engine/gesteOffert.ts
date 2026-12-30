@@ -17,7 +17,7 @@ import type { PassiveMod } from './ops/passifs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { passifsAvecLesTraits, passiveMods } from './trauma';
-import { refLabel } from '../data/schemas/catalogue/libelles';
+import { libelleDeLaCible } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { effectRef, sourceDuCodex, type ActiveEffect, type Combatant } from './types';
 
@@ -44,7 +44,7 @@ const passifsDesGestes = (c: Combatant, cat: Catalogue): PassiveMod[] => [...pas
 /** Le geste du passif `m`, d'un objet porté, d'une zone ou d'une aura, porté comme par un effet de sa source, au nom de qui la tient. VDM 39 l.150 ; ADE I 23 l.48 */
 function gesteRecu({ op, src, de, label: ecrit, duration = { scale: 'permanent' } }: PassiveMod, cat: Catalogue): GesteOffertPorte[] {
   if (op.op !== 'gesteOffert' || !src) return [];
-  const label = ecrit ?? refLabel(src.category, src, undefined, cat);
+  const label = ecrit ?? libelleDeLaCible(src, cat);
   const { op: _op, cumul: _cumul, sansEcheance: _sansEcheance, ...geste } = op, source = sourceDuCodex(src);
   return [{ id: `${src.category}/${src.id}`, ref: src, ...(de === undefined ? {} : { de }), effet: {
     label, bonus: 0, duration, gesteOffert: geste, ...(source ? { source } : {}),
@@ -67,8 +67,8 @@ const gestesDuSensDeLaMagie = (c: Combatant, cat: Catalogue): GesteOffertPorte[]
   const { champs: [premier, ...suite], ventsDeMagie: vents, test: { contre: _contre, talent: _talent, ...test }, seuil = 0, cout } = op, source = sourceDuCodex(src);
   const dire = (champs: typeof op.champs): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'reveler', quoi: 'personne', champs, sensMagique: true, ...(vents ? { ventsDeMagie: vents } : {}) } satisfies GameOp] } });
   return [{ id: `${src.category}/${src.id}`, ref: src, effet: {
-    label: refLabel(src.category, src, undefined, cat), bonus: 0, duration: { scale: 'permanent' }, ...(source ? { source } : {}),
-    gesteOffert: { viseUnEtre: true, ...(cout ? { cout } : {}), flow: { kind: 'test', test, echec: EMPTY_FLOW, reussite: suite.length
+    label: libelleDeLaCible(src, cat), bonus: 0, duration: { scale: 'permanent' }, ...(source ? { source } : {}),
+    gesteOffert: { viseUnEtre: true, ...(cout ? { cout } : {}), flow: { kind: 'test', test: op.champs.includes('sorcier') ? { ...test, contexte: 'sorcier' } : test, echec: EMPTY_FLOW, reussite: suite.length
       ? { kind: 'sequence', etapes: [dire([premier]), { kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: seuil }, alors: dire(suite) }] } : dire([premier]) } },
   } }];
 });

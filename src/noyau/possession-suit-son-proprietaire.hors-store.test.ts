@@ -71,7 +71,7 @@ describe('une possession suit la compagnie de son propriétaire (MyEdO/game#5474
     expect(refusDAcces(s, possession(banc, cheval))).toBeNull();
     expect(refusDAcces(s, laMule)).toEqual({ motif: 'possessionAilleurs', chose: dataLabel(possessionLabel(laMule)) });
     const poney = s.possessions.find((p) => p.items.some((i) => i.uid === objetDuPoney.uid))!.uid;
-    const cibles = gestesDeLObjet(s, poney, objetDuPoney.uid)!.donner!.choix.map(({ cible }) => (cible.kind === 'heros' ? cible.hero.id : cible.possession.uid));
+    const cibles = gestesDeLObjet(s, poney, objetDuPoney.uid)!.donner!.choix.map(({ cible }) => (cible.nature === 'heros' ? cible.hero.id : cible.possession.uid));
     expect(cibles).toEqual(['g', cheval]);
     expect(betesHorsRencontre(s).map((c) => c.id).sort()).toEqual([cheval, poney].sort());
     const bagage = laMule.items[0];
@@ -90,7 +90,7 @@ describe('une possession suit la compagnie de son propriétaire (MyEdO/game#5474
     const s = banc.getState();
     const laMule = possession(banc, mule);
     expect(laMule.ownerId).toBe('r');
-    expect(porteurLocalise(s, { kind: 'possession', possession: laMule }).location).toBeNull();
+    expect(porteurLocalise(s, { nature: 'possession', possession: laMule }).location).toBeNull();
     expect(refusDAcces(s, laMule)).toEqual({ motif: 'possessionAilleurs', chose: dataLabel(possessionLabel(laMule)) });
   });
 
@@ -100,7 +100,7 @@ describe('une possession suit la compagnie de son propriétaire (MyEdO/game#5474
     banc.getState().changerDeCompagnie('r', banc.getState().compagnieDuGroupe);
     const s = banc.getState();
     expect(s.possessions).toBe(avant);
-    expect(porteurLocalise(s, { kind: 'possession', possession: possession(banc, mule) }).location).toEqual({ kind: 'avec', compagnie: s.compagnieDuGroupe });
+    expect(porteurLocalise(s, { nature: 'possession', possession: possession(banc, mule) }).location).toEqual({ kind: 'avec', compagnie: s.compagnieDuGroupe });
     expect(refusDAcces(s, possession(banc, mule))).toBeNull();
   });
 });

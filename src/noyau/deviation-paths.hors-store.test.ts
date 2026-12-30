@@ -45,9 +45,9 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 
-const mk = (kind: Combatant['kind'], id: string, over: Partial<Combatant> = {}): Combatant =>
+const mk = (camp: Combatant['camp'], id: string, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id, name: id, kind, important: true /* LDB 18 l.44 : hors Mort subite */, characteristics: { ...CHARS },
+    id, name: id, camp, important: true /* LDB 18 l.44 : hors Mort subite */, characteristics: { ...CHARS },
     wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, engagedWith: [], size: 'moyenne',
@@ -60,8 +60,8 @@ const armourSum = (c: Combatant) => Object.values(c.armour as Record<string, num
 
 // Mage avec Diction instinctive → un double d'Incantation ne déclenche pas d'Imparfaite Mineure parasite
 // (on isole l'étape de Déviation dans la cascade).
-const mage = (kind: Combatant['kind'], id: string): Combatant =>
-  mk(kind, id, { wounds: blessuresDeBase(12), talents: [{ talentId: 'diction-instinctive', times: 1 }] as never });
+const mage = (camp: Combatant['camp'], id: string): Combatant =>
+  mk(camp, id, { wounds: blessuresDeBase(12), talents: [{ talentId: 'diction-instinctive', times: 1 }] as never });
 
 // Sort Projectile arcane MINIMAL (curé=non → pas de Flow d'effet) ; `damage` ADDITIF (+ DR + BFM).
 const missileSpell = (over: Record<string, unknown> = {}): never =>
@@ -99,13 +99,13 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
   });
   /** Les voies de la fenêtre ouverte par l'Incantation critique du Projectile `spell` sur le héros `t`. */
   const voies = (t: Combatant, spell: never) => {
-    setBattle([mage('ennemi', 'e-mage'), t]);
+    setBattle([mage('ennemis', 'e-mage'), t]);
     castMissile(live('e-mage'), t, spell, { critical: true });
     return devSteps()[0]?.options?.map((o) => o.key);
   };
   /** Les PB du héros `t` après « Dévier », et les Blessures du coup à PA pleins. */
   const devie = (t: Combatant, spell: never) => {
-    const caster = mage('ennemi', 'e-mage');
+    const caster = mage('ennemis', 'e-mage');
     const aPleinesPA = evaluateMissile(caster, t, spell, cr).woundsLost ?? 0;
     setBattle([caster, t]);
     castMissile(caster, t, spell, { critical: true });
@@ -115,17 +115,17 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
   };
 
   it('D1 sort `bypass`, pièce sacrifiable : la fenêtre offre la Déviation', () => {
-    expect(voies(mk('heros', 'T', { armour: uniformArmour(4) }), missileSpell({ bypass: 'all' }))).toEqual(['devier', 'subir']);
+    expect(voies(mk('groupe', 'T', { armour: uniformArmour(4) }), missileSpell({ bypass: 'all' }))).toEqual(['devier', 'subir']);
   });
 
   it('D2 Domaine des Ombres, pièce non magique : la fenêtre offre la Déviation', () => {
-    expect(voies(mk('heros', 'T', { armour: uniformArmour(4) }), missileSpell({ domain: { id: 'ombres' } }))).toEqual(['devier', 'subir']);
+    expect(voies(mk('groupe', 'T', { armour: uniformArmour(4) }), missileSpell({ domain: { id: 'ombres' } }))).toEqual(['devier', 'subir']);
   });
 
   it('un dormeur réveillé par le Projectile : l’incident survit à la fenêtre de Déviation jusqu’à la ligne appliquée (LDB 47 l.275)', () => {
-    const t = mk('heros', 'T', { armour: uniformArmour(4), conditions: [{ id: COND.inconscient, value: 1, roundsLeft: 6 }] as never,
+    const t = mk('groupe', 'T', { armour: uniformArmour(4), conditions: [{ id: COND.inconscient, value: 1, roundsLeft: 6 }] as never,
       activeEffects: [{ label: 'Sommeil', bonus: 0, duration: { scale: 'rounds', left: 6 }, effects: [{ trigger: 'onStartled', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'removeCondition', id: { id: COND.inconscient }, value: 1 }] } } }] }] as never });
-    setBattle([mage('ennemi', 'e-mage'), t]);
+    setBattle([mage('ennemis', 'e-mage'), t]);
     castMissile(live('e-mage'), t, missileSpell({ bypass: 'all' }), { critical: true });
     const tiree = tirerLaSeverite(banc.getState);
     expect(banc.getState().battle!.log.filter((l) => l.entree.sorte === 'coup'), 'rien n’est dit avant la reprise').toEqual([]);
@@ -135,11 +135,11 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
   });
 
   it('D3 aucune pièce à la Localisation : la fenêtre ne porte que le dé', () => {
-    expect(voies(mk('heros', 'T'), missileSpell())).toBeUndefined();
+    expect(voies(mk('groupe', 'T'), missileSpell())).toBeUndefined();
   });
 
   it('F5 sort `bypass` dévié : la pièce perd 1 PA, Blessure supplémentaire 0', () => {
-    const { aPleinesPA, cible } = devie(mk('heros', 'T', { armour: uniformArmour(4) }), missileSpell({ bypass: 'all' }));
+    const { aPleinesPA, cible } = devie(mk('groupe', 'T', { armour: uniformArmour(4) }), missileSpell({ bypass: 'all' }));
     expect(aPleinesPA).toBeGreaterThan(0);
     expect(armourSum(cible)).toBe(23);
     expect(cible.wounds.current).toBe(30 - aPleinesPA);
@@ -147,9 +147,9 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
   });
 
   it("F5' Métal contre mailles, dévié : les Blessures du coup restent celles de la frappe (LDB 48 l.397)", () => {
-    const caster = mage('ennemi', 'e-mage');
-    const sansDomaine = evaluateMissile(caster, mk('heros', 'T', mailles()), missileSpell(), cr).woundsLost ?? 0;
-    const { aPleinesPA, cible } = devie(mk('heros', 'T', mailles()), missileSpell({ domain: { id: 'metal' } }));
+    const caster = mage('ennemis', 'e-mage');
+    const sansDomaine = evaluateMissile(caster, mk('groupe', 'T', mailles()), missileSpell(), cr).woundsLost ?? 0;
+    const { aPleinesPA, cible } = devie(mk('groupe', 'T', mailles()), missileSpell({ domain: { id: 'metal' } }));
     expect(aPleinesPA, 'le Métal ignore les mailles et ajoute leurs PA').toBeGreaterThan(sansDomaine);
     expect(cible.wounds.current).toBe(30 - aPleinesPA);
     expect(cible.criticalWounds ?? 0).toBe(0);
@@ -159,8 +159,8 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
   it('F6 Critique dévié : la ligne de table ne retire aucun PB, seules les Blessures du coup tombent', () => {
     const spell = missileSpell({ bypass: 'all' });
     const tranche = (devier: boolean) => {
-      const caster = mage('ennemi', 'e-mage');
-      const t = mk('heros', 'T', { armour: uniformArmour(4) });
+      const caster = mage('ennemis', 'e-mage');
+      const t = mk('groupe', 'T', { armour: uniformArmour(4) });
       const aPleinesPA = evaluateMissile(caster, t, spell, cr).woundsLost ?? 0;
       setBattle([caster, t]);
       castMissile(caster, t, spell, { critical: true });
@@ -187,15 +187,15 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
 
 // ── Recompte à PA−n : les pas de Dégâts ne changent pas l'écart ────────────────
 describe('Projectile magique — recompte à PA−n (LDB 63 l.32 ; VDM 10 l.198)', () => {
-  const caster = mage('ennemi', 'C');
+  const caster = mage('ennemis', 'C');
   const cr: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: true, isFumble: false };
 
   // Les Blessures d'une touche Déviée se relisent à PA−n avec les MÊMES pas de Dégâts (`VDM 10 l.198`) :
   // l'écart PA−1 ne dépend pas des pas alloués.
   it('avec des pas de Dégâts alloués (Surincantation VDM) → même écart PA−1 qu\'à 0 pas', () => {
     setRule('magie-vdm-incantation', true);
-    const ecart = (pas: number) => (evaluateMissile(caster, mk('heros', 'T', { armour: uniformArmour(3) }), missileSpell(), cr, 'corps', pas).woundsLost ?? 0)
-      - (evaluateMissile(caster, mk('heros', 'T', { armour: uniformArmour(4) }), missileSpell(), cr, 'corps', pas).woundsLost ?? 0);
+    const ecart = (pas: number) => (evaluateMissile(caster, mk('groupe', 'T', { armour: uniformArmour(3) }), missileSpell(), cr, 'corps', pas).woundsLost ?? 0)
+      - (evaluateMissile(caster, mk('groupe', 'T', { armour: uniformArmour(4) }), missileSpell(), cr, 'corps', pas).woundsLost ?? 0);
     expect(ecart(3)).toBe(ecart(0));
     expect(ecart(3)).toBe(1);
   });
@@ -206,7 +206,7 @@ describe('Test opposé — HÉROS blindé : étape de déviation `self` (LDB 14 
   beforeEach(() => seedBattleRng(7));
 
   it('héros victime AVEC armure → pousse une étape `self` (Critique « sec », overkill 0)', () => {
-    const v = mk('heros', 'V', { armour: uniformArmour(3) });
+    const v = mk('groupe', 'V', { armour: uniformArmour(3) });
     setBattle([v]);
     applyCoupCritiqueSec(banc.getState, banc.setState, v, 11, 'double', {}, [], undefined, instantaneAvantLeCoup(v));
     tirerLesLocalisations(banc.getState);
@@ -220,7 +220,7 @@ describe('Test opposé — HÉROS blindé : étape de déviation `self` (LDB 14 
   });
 
   it('« Dévier » → −1 PA, Critique ignoré (criticalWounds inchangé)', () => {
-    const v = mk('heros', 'V', { armour: uniformArmour(3) });
+    const v = mk('groupe', 'V', { armour: uniformArmour(3) });
     setBattle([v]);
     applyCoupCritiqueSec(banc.getState, banc.setState, v, 11, 'double', {}, [], undefined, instantaneAvantLeCoup(v));
     tirerLesLocalisations(banc.getState);
@@ -231,7 +231,7 @@ describe('Test opposé — HÉROS blindé : étape de déviation `self` (LDB 14 
   });
 
   it('« Subir » → Critique appliqué (criticalWounds +1, PA intacte)', () => {
-    const v = mk('heros', 'V', { armour: uniformArmour(3) });
+    const v = mk('groupe', 'V', { armour: uniformArmour(3) });
     setBattle([v]);
     applyCoupCritiqueSec(banc.getState, banc.setState, v, 11, 'double', {}, [], undefined, instantaneAvantLeCoup(v));
     tirerLesLocalisations(banc.getState);
@@ -249,8 +249,8 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
   beforeEach(() => seedBattleRng(99));
 
   it('HÉROS blindé : Incantation Critique → UNE fenêtre (sévérité + Dévier/Subir), aucune mutation avant la décision', () => {
-    const caster = mage('ennemi', 'e-mage');
-    const t = mk('heros', 'h-cible', { armour: uniformArmour(4) });
+    const caster = mage('ennemis', 'e-mage');
+    const t = mk('groupe', 'h-cible', { armour: uniformArmour(4) });
     setBattle([caster, t]);
     castMissile(caster, t, missileSpell(), { critical: true });
     expect(devSteps()).toHaveLength(1);
@@ -265,8 +265,8 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
   });
 
   it('HÉROS « Dévier » → −1 PA + Blessures recalculées, Critique ignoré', () => {
-    const caster = mage('ennemi', 'e-mage');
-    const t = mk('heros', 'h-cible', { armour: uniformArmour(4) });
+    const caster = mage('ennemis', 'e-mage');
+    const t = mk('groupe', 'h-cible', { armour: uniformArmour(4) });
     setBattle([caster, t]);
     castMissile(caster, t, missileSpell(), { critical: true });
     const tiree = tirerLaSeverite(banc.getState);
@@ -278,8 +278,8 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
   });
 
   it('HÉROS « Subir » → Critique appliqué (criticalWounds +1)', () => {
-    const caster = mage('ennemi', 'e-mage');
-    const t = mk('heros', 'h-cible', { armour: uniformArmour(4) });
+    const caster = mage('ennemis', 'e-mage');
+    const t = mk('groupe', 'h-cible', { armour: uniformArmour(4) });
     setBattle([caster, t]);
     castMissile(caster, t, missileSpell(), { critical: true });
     const tiree = tirerLaSeverite(banc.getState);
@@ -288,8 +288,8 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
   });
 
   it('ENNEMI blindé : Incantation Critique → dévie AUTO (−1 PA, Critique ignoré, AUCUNE étape)', () => {
-    const caster = mage('heros', 'h-mage');
-    const t = mk('ennemi', 'e-cible', { armour: uniformArmour(4) });
+    const caster = mage('groupe', 'h-mage');
+    const t = mk('ennemis', 'e-cible', { armour: uniformArmour(4) });
     setBattle([caster, t]);
     castMissile(caster, t, missileSpell(), { critical: true });
     expect(devSteps().length).toBe(0);          // pas de choix : auto
@@ -299,8 +299,8 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
 
   it('ENNEMI : règle OFF → ne dévie PLUS, subit le Critique (criticalWounds +1, PA intacte)', () => {
     reglerLaPartie('combat-deviation-critique', false);
-    const caster = mage('heros', 'h-mage');
-    const t = mk('ennemi', 'e-cible', { armour: uniformArmour(4) });
+    const caster = mage('groupe', 'h-mage');
+    const t = mk('ennemis', 'e-cible', { armour: uniformArmour(4) });
     setBattle([caster, t]);
     castMissile(caster, t, missileSpell(), { critical: true });
     expect(devSteps()[0]?.options, 'la fenêtre ne porte que le dé').toBeUndefined();
@@ -310,9 +310,9 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
   });
 
   it('multi-cibles (Surincantation) : 2 héros blindés → 2 fenêtres INDÉPENDANTES', () => {
-    const caster = mage('ennemi', 'e-mage');
-    const t1 = mk('heros', 'h1', { armour: uniformArmour(4) });
-    const t2 = mk('heros', 'h2', { armour: uniformArmour(4) });
+    const caster = mage('ennemis', 'e-mage');
+    const t1 = mk('groupe', 'h1', { armour: uniformArmour(4) });
+    const t2 = mk('groupe', 'h2', { armour: uniformArmour(4) });
     setBattle([caster, t1, t2]);
     castMissile(caster, t1, missileSpell(), { critical: true, extraTargets: [t2] });
     const fenetres = [avanceJusquAuGenre(banc.getState, 'deviation')];
@@ -322,8 +322,8 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
   });
 
   it('OVERKILL (dépassement) héros blindé, sans double → fenêtre (origine dépassement, overkill>0)', () => {
-    const caster = mage('ennemi', 'e-mage');
-    const t = mk('heros', 'h-cible', { armour: uniformArmour(4), wounds: blessuresDeBase(30, 5) });
+    const caster = mage('ennemis', 'e-mage');
+    const t = mk('groupe', 'h-cible', { armour: uniformArmour(4), wounds: blessuresDeBase(30, 5) });
     setBattle([caster, t]);
     castMissile(caster, t, missileSpell(), { critical: false }); // non-double → dépassement seul (5 PB < 6 dégâts)
     const sev = devSteps()[0]?.critSeverity;
@@ -335,8 +335,8 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
   });
 
   it('OVERKILL héros « Subir » → Blessure Critique de dépassement appliquée (criticalWounds +1)', () => {
-    const caster = mage('ennemi', 'e-mage');
-    const t = mk('heros', 'h-cible', { armour: uniformArmour(4), wounds: blessuresDeBase(30, 5) });
+    const caster = mage('ennemis', 'e-mage');
+    const t = mk('groupe', 'h-cible', { armour: uniformArmour(4), wounds: blessuresDeBase(30, 5) });
     setBattle([caster, t]);
     castMissile(caster, t, missileSpell(), { critical: false });
     const tiree = tirerLaSeverite(banc.getState);
@@ -345,8 +345,8 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
   });
 
   it('OVERKILL héros « Dévier » → −1 PA, Critique de dépassement ignoré', () => {
-    const caster = mage('ennemi', 'e-mage');
-    const t = mk('heros', 'h-cible', { armour: uniformArmour(4), wounds: blessuresDeBase(30, 5) });
+    const caster = mage('ennemis', 'e-mage');
+    const t = mk('groupe', 'h-cible', { armour: uniformArmour(4), wounds: blessuresDeBase(30, 5) });
     setBattle([caster, t]);
     castMissile(caster, t, missileSpell(), { critical: false });
     const tiree = tirerLaSeverite(banc.getState);
@@ -356,8 +356,8 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
   });
 
   it('OVERKILL ennemi blindé, sans double → dévie AUTO (−1 PA, Critique ignoré, AUCUNE étape)', () => {
-    const caster = mage('heros', 'h-mage');
-    const t = mk('ennemi', 'e-cible', { armour: uniformArmour(4), wounds: blessuresDeBase(30, 5) });
+    const caster = mage('groupe', 'h-mage');
+    const t = mk('ennemis', 'e-cible', { armour: uniformArmour(4), wounds: blessuresDeBase(30, 5) });
     setBattle([caster, t]);
     castMissile(caster, t, missileSpell(), { critical: false });
     expect(devSteps().length).toBe(0);
@@ -366,8 +366,8 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
   });
 
   it("'ldb' : Incantation critique qui DÉPASSE → deux Blessures critiques, à la même Localisation (LDB 46 l.30 ; LDB 18 l.17, l.53)", () => {
-    const caster = mage('heros', 'h-mage');
-    const t = mk('ennemi', 'e-cible', { wounds: blessuresDeBase(30, 5) });
+    const caster = mage('groupe', 'h-mage');
+    const t = mk('ennemis', 'e-cible', { wounds: blessuresDeBase(30, 5) });
     setBattle([caster, t]);
     castMissile(caster, t, missileSpell(), { critical: true });
     const fenetres = new Set<string>();
@@ -380,8 +380,8 @@ describe('Projectile magique — Déviation Critique (LDB 46 l.30 + 63 l.30)', (
 
   it('HÉROS blindé, règle `combat-deviation-critique` OFF → la fenêtre ne porte que le dé, Critique subi', () => {
     reglerLaPartie('combat-deviation-critique', false);
-    const caster = mage('ennemi', 'e-mage');
-    const t = mk('heros', 'h-cible', { armour: uniformArmour(4) });
+    const caster = mage('ennemis', 'e-mage');
+    const t = mk('groupe', 'h-cible', { armour: uniformArmour(4) });
     setBattle([caster, t]);
     castMissile(caster, t, missileSpell(), { critical: true });
     expect(devSteps()[0]?.options).toBeUndefined();
@@ -400,8 +400,8 @@ describe('Mêlée — Déviation sur dépassement (overkill, LDB 18 l.53 + 63 l.
     ({ hit: true, attackerRoll: 30, netSL: 2, location: 'corps', damage: 12, woundsLost: 8, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST });
 
   it('héros blindé subissant un dépassement → SUSPEND (étape `melee`)', () => {
-    const e = mk('ennemi', 'e1', { weapons: [weapon], pos: { x: 1, y: 0 } });
-    const h = mk('heros', 'h1', { armour: { ...uniformArmour(0), corps: 3 }, wounds: blessuresDeBase(15, 3) });
+    const e = mk('ennemis', 'e1', { weapons: [weapon], pos: { x: 1, y: 0 } });
+    const h = mk('groupe', 'h1', { armour: { ...uniformArmour(0), corps: 3 }, wounds: blessuresDeBase(15, 3) });
     setBattle([e, h]);
     const suspended = applyAttackResult(banc.getState, banc.setState, e, h, weapon, overkillRes(), { suite: { passe: PASSE } });
     expect(suspended).toBe(MAIN_RENDUE);
@@ -414,8 +414,8 @@ describe('Mêlée — Déviation sur dépassement (overkill, LDB 18 l.53 + 63 l.
   });
 
   it('« Dévier » sur dépassement → −1 PA, pas de Blessure Critique (À Terre à 0 PB quand même)', () => {
-    const e = mk('ennemi', 'e1', { weapons: [weapon], pos: { x: 1, y: 0 } });
-    const h = mk('heros', 'h1', { armour: { ...uniformArmour(0), corps: 3 }, wounds: blessuresDeBase(15, 3) });
+    const e = mk('ennemis', 'e1', { weapons: [weapon], pos: { x: 1, y: 0 } });
+    const h = mk('groupe', 'h1', { armour: { ...uniformArmour(0), corps: 3 }, wounds: blessuresDeBase(15, 3) });
     setBattle([e, h]);
     applyAttackResult(banc.getState, banc.setState, e, h, weapon, overkillRes(), { suite: { passe: PASSE } });
     const tiree = tirerLaSeverite(banc.getState);
@@ -426,8 +426,8 @@ describe('Mêlée — Déviation sur dépassement (overkill, LDB 18 l.53 + 63 l.
   });
 
   it('« Subir » sur dépassement → Blessure Critique appliquée (criticalWounds +1)', () => {
-    const e = mk('ennemi', 'e1', { weapons: [weapon], pos: { x: 1, y: 0 } });
-    const h = mk('heros', 'h1', { armour: { ...uniformArmour(0), corps: 3 }, wounds: blessuresDeBase(15, 3) });
+    const e = mk('ennemis', 'e1', { weapons: [weapon], pos: { x: 1, y: 0 } });
+    const h = mk('groupe', 'h1', { armour: { ...uniformArmour(0), corps: 3 }, wounds: blessuresDeBase(15, 3) });
     setBattle([e, h]);
     applyAttackResult(banc.getState, banc.setState, e, h, weapon, overkillRes(), { suite: { passe: PASSE } });
     const tiree = tirerLaSeverite(banc.getState);
@@ -445,9 +445,9 @@ describe("Projectile — relance de la Localisation par le Coup Critique (LDB 18
 
   /** Le Projectile sur une cible hors Mort subite (AA 45 l.45), un témoin garde le combat ouvert. */
   function projectile(over: Partial<Combatant>, critique: boolean): { touche: HitLocation; journal: CritiqueDuCombattant[] } {
-    const caster = mage('heros', 'h-mage');
-    const t = mk('ennemi', 'e-cible', { talents: [{ talentId: 'chanceux', times: 1 }] as never, ...over });
-    setBattle([caster, t, mk('ennemi', 'e-temoin')]);
+    const caster = mage('groupe', 'h-mage');
+    const t = mk('ennemis', 'e-cible', { talents: [{ talentId: 'chanceux', times: 1 }] as never, ...over });
+    setBattle([caster, t, mk('ennemis', 'e-temoin')]);
     const touche = evaluateMissile(caster, t, missileSpell(), jet).location!;
     castMissile(caster, t, missileSpell(), { critical: critique });
     draineCascade(banc.getState);
@@ -495,9 +495,9 @@ describe("Projectile — relance de la Localisation par le Coup Critique (LDB 18
   it('Déviation subie : la nouvelle Localisation tirée une fois est relue au recompte', () => {
     banc.recomposer(catalogueDuBanc());
     const relancee: HitLocation = 'jambeD';
-    const caster = mage('ennemi', 'e-mage');
-    const t = mk('heros', 'h-cible', { armour: uniformArmour(4) });
-    setBattle([caster, t, mk('ennemi', 'e-temoin')]);
+    const caster = mage('ennemis', 'e-mage');
+    const t = mk('groupe', 'h-cible', { armour: uniformArmour(4) });
+    setBattle([caster, t, mk('ennemis', 'e-temoin')]);
     const touche = evaluateMissile(caster, t, missileSpell(), jet).location!;
     castMissile(caster, t, missileSpell(), { critical: true, aTirer: true });
     expect(relancee, 'la graine sépare les deux Localisations').not.toBe(touche);
@@ -528,8 +528,8 @@ describe('Après la Blessure critique infligée (LDB 10 ; LDB 18 l.15 ; #1595 c.
   /** Le Critique d'un Test opposé (LDB 14 l.3) d'un auteur à `fb` niveaux de Frappe blessante, sur une cible à `pb` PB. */
   const critiqueOppose = (fb: number, pb: number): Combatant => {
     seedBattleRng(7);
-    const a = mk('ennemi', 'a', { talents: fb ? [{ talentId: 'frappe-blessante', times: fb }] : [] } as never);
-    const v = mk('ennemi', 'v', { wounds: blessuresDeBase(30, pb) });
+    const a = mk('ennemis', 'a', { talents: fb ? [{ talentId: 'frappe-blessante', times: fb }] : [] } as never);
+    const v = mk('ennemis', 'v', { wounds: blessuresDeBase(30, pb) });
     setBattle([a, v]);
     applyCoupCritiqueSec(banc.getState, banc.setState, v, 44, 'double', { attackerId: a.id }, [], a, instantaneAvantLeCoup(v));
     tirerLesLocalisations(banc.getState);
@@ -549,8 +549,8 @@ describe('Après la Blessure critique infligée (LDB 10 ; LDB 18 l.15 ; #1595 c.
   });
 
   it("le Critique d'un Projectile émet `onCrit` pour le lanceur, sans `attackType`", () => {
-    const caster = mage('ennemi', 'e-mage');
-    const t = mk('ennemi', 'e-cible');
+    const caster = mage('ennemis', 'e-mage');
+    const t = mk('ennemis', 'e-cible');
     setBattle([caster, t]);
     castMissile(caster, t, missileSpell(), { critical: true });
     draineCascade(banc.getState, 200, () => 1);
@@ -563,8 +563,8 @@ describe('Après la Blessure critique infligée (LDB 10 ; LDB 18 l.15 ; #1595 c.
 
   it("l'automate qui dévie le Critique d'un héros sans siège le révèle, l'auteur fût-il un ennemi", () => {
     const gourdin: Weapon = { label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] };
-    const e = mk('ennemi', 'e1', { weapons: [gourdin], pos: { x: 1, y: 0 } });
-    const h = mk('heros', 'h1', { aiControlled: true, armour: uniformArmour(3) });
+    const e = mk('ennemis', 'e1', { weapons: [gourdin], pos: { x: 1, y: 0 } });
+    const h = mk('groupe', 'h1', { aiControlled: true, armour: uniformArmour(3) });
     setBattle([e, h]);
     applyAttackResult(banc.getState, banc.setState, e, h, gourdin,
       { hit: true, attackerRoll: 44, netSL: 2, location: 'corps', critLocation: 'corps', damage: 5, woundsLost: 1, critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, { suite: { passe: PASSE } });

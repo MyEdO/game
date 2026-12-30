@@ -102,9 +102,9 @@ describe('États récurrents (« un par Round »)', () => {
 });
 
 /** Combattant minimal posé en (x,0) pour les listes de cibles. */
-function stub(id: string, kind: 'heros' | 'ennemi', x: number, wounds = 12): Combatant {
+function stub(id: string, camp: 'groupe' | 'ennemis', x: number, wounds = 12): Combatant {
   return blessuresSurLeProfil({
-    id, label: id, kind,
+    id, label: id, camp,
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12, wounds),
     advantage: elanFixe(0), conditions: [], weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -114,27 +114,27 @@ function stub(id: string, kind: 'heros' | 'ennemi', x: number, wounds = 12): Com
 
 describe('overcastTargetCandidates — cibles supplémentaires proposables (modale, LDB 47 l.28-31)', () => {
   it('Projectile : exclut la cible principale, le figurant tombé à 0 PB (hors de combat) et le mort', () => {
-    const caster = stub('w', 'heros', 0);
-    const downed = { ...stub('e3', 'ennemi', 3, 0), conditions: [{ id: 'inconscient', value: 1 }] }; // Mort Subite au dépassement : LDB 18 l.46
-    const dead = { ...stub('e4', 'ennemi', 4), dead: true };
-    const pool = [caster, stub('e1', 'ennemi', 1), stub('e2', 'ennemi', 2), downed, dead];
+    const caster = stub('w', 'groupe', 0);
+    const downed = { ...stub('e3', 'ennemis', 3, 0), conditions: [{ id: 'inconscient', value: 1 }] }; // Mort Subite au dépassement : LDB 18 l.46
+    const dead = { ...stub('e4', 'ennemis', 4), dead: true };
+    const pool = [caster, stub('e1', 'ennemis', 1), stub('e2', 'ennemis', 2), downed, dead];
     const ids = overcastTargetCandidates(null, pool, caster, 'e1', findSpellById('carreau')!, 0).map((c) => c.id);
     expect(ids).toEqual(['e2']);
   });
 
   it('Projectile : les cibles supplémentaires doivent être À PORTÉE du Sort', () => {
-    const caster = stub('w', 'heros', 0); // Carreau : Portée FM mètres → FM 30 = 15 cases
-    const far = stub('e3', 'ennemi', 90);
-    const ids = overcastTargetCandidates(null, [caster, stub('e1', 'ennemi', 1), stub('e2', 'ennemi', 2), far], caster, 'e1', findSpellById('carreau')!, 0).map((c) => c.id);
+    const caster = stub('w', 'groupe', 0); // Carreau : Portée FM mètres → FM 30 = 15 cases
+    const far = stub('e3', 'ennemis', 90);
+    const ids = overcastTargetCandidates(null, [caster, stub('e1', 'ennemis', 1), stub('e2', 'ennemis', 2), far], caster, 'e1', findSpellById('carreau')!, 0).map((c) => c.id);
     expect(ids).toEqual(['e2']);
   });
 
   it('bénéfique : le lanceur et un allié Inconscient restent proposables (un soin le réveille), un mort non', () => {
-    const caster = stub('w', 'heros', 0);
-    const ko = stub('h2', 'heros', 1, 0);
+    const caster = stub('w', 'groupe', 0);
+    const ko = stub('h2', 'groupe', 1, 0);
     poserLEtat(ko, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
-    const dead = { ...stub('h3', 'heros', 2), dead: true };
-    const ids = overcastTargetCandidates(null, [caster, stub('h1', 'heros', 3), ko, dead], caster, 'h1', findSpellById('benediction-de-guerison')!, 0).map((c) => c.id);
+    const dead = { ...stub('h3', 'groupe', 2), dead: true };
+    const ids = overcastTargetCandidates(null, [caster, stub('h1', 'groupe', 3), ko, dead], caster, 'h1', findSpellById('benediction-de-guerison')!, 0).map((c) => c.id);
     expect(ids).toEqual(['w', 'h2']);
   });
 });

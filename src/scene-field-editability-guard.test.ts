@@ -20,7 +20,7 @@ import {
 } from '../scripts/guards/lib/editabiliteDesChamps.mjs';
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 import { repoProgram, virtualProgram, VIRTUAL_ROOT } from '../scripts/guards/lib/tsProgram.mjs';
-import { ecrituresJouees, garderLaRacine } from './ecrituresJouees.testkit';
+import { ecrituresDeLaCarte, ecrituresDuNarratif, ecrituresJouees, garderLesRacines } from './ecrituresJouees.testkit';
 import { auChemin, estObjet } from './lib/objet.mjs';
 import { ids, sessionQuiEdite } from './sceneFieldEditability.testkit';
 
@@ -94,7 +94,13 @@ describe('#841 — chaque champ du document de scène a un chemin d’écriture 
   // pour `Scene.emprises` et les champs d'`Emprise`.
   // 2 189 = mesure du 2026-12-17 (#7142) : 5 lignes pour `Emprise.label`, `Emprise.lieu` et `Emprise.pansOuverts`.
   // #2349 : 243 s en file à main le 2026-12-07, 254 s avec l'Effet de récolte de #5491.
-  const { perimetre, ecritures, audit: auditReel } = garderLaRacine('scene', ecrituresJouees, { plancher: 2_189, delai: 320_000 });
+  // Carte : MyEdO/game#5490, 1 442 champs, les régions de la carte, leur contour et le lieu de départ joués à l’éditeur.
+  // Narratif : 1 209 = mesure #1468 avec Condition, Flow et GameOp, leurs déclarations récursives partagées.
+  const { perimetre, ecritures, audit: auditReel } = garderLesRacines(
+    { scene: ecrituresJouees, carte: ecrituresDeLaCarte, narratif: ecrituresDuNarratif },
+    { scene: 2_189, carte: 1_442, narratif: 1_209 },
+    400_000,
+  );
 
   it('crédite une écriture qui traverse `Array.map` — sonde réelle : `SceneEffectZone.tiles` ← `mapSpec.ts`', { timeout: 120_000 }, () => {
     // Un littéral rendu par un callback de `map` perd sa freshness : `getContextualType` ne le
@@ -111,11 +117,11 @@ describe('#841 — chaque champ du document de scène a un chemin d’écriture 
   });
 
   it('crédite ce que l’éditeur écrit en jouant `editer` — sonde réelle : le Test de traversée d’une zone d’effet', { timeout: 120_000 }, () => {
-    expect(auditReel().find((r) => r.id === 'SceneEffectZone.crossTest')?.authors).toContain(ALLER_RETOUR);
+    expect(auditReel('scene').find((r) => r.id === 'SceneEffectZone.crossTest')?.authors).toContain(ALLER_RETOUR);
   });
 
   it('retirer un poste réel ne crédite pas les munitions du poste décalé', { timeout: 120_000 }, () => {
-    const retrait = ecritures().find((e) => {
+    const retrait = ecritures('scene').find((e) => {
       if (e.mouvement?.geste !== 'retirer' || e.chemin[e.chemin.length - 1] !== 'postes') return false;
       const rang = e.mouvement.chemin[e.chemin.length];
       const avant = auChemin(e.avant, e.chemin);
@@ -126,6 +132,29 @@ describe('#841 — chaque champ du document de scène a un chemin d’écriture 
     })!;
     expect(retrait, 'le retrait décale un poste dont les munitions diffèrent à ce rang').toBeDefined();
     expect(cheminsCreditesJoues([retrait]).map((e) => e.chemin)).toEqual([retrait.chemin]);
+  });
+
+  it('carte : prouve la saisie des entrées de vitesse, de couverture et de Scène de Round, et le seul ordre d’une montée', { timeout: 120_000 }, () => {
+    const credites = [...auditReel('scene'), ...auditReel('carte')].filter((ligne) => ligne.authors.includes(ALLER_RETOUR)).map((ligne) => ligne.id);
+    expect(credites).toEqual(expect.arrayContaining(['Omit.speed{}', 'MapPlace.couvre[]', 'MassBattleSpec.scenes[]']));
+    const montee = ecritures('carte').find((e) => e.mouvement?.geste === 'monter' && e.chemin[e.chemin.length - 1] === 'modes')!;
+    expect(montee, 'un mode est monté à son contrôle').toBeDefined();
+    expect(cheminsCreditesJoues([montee]).map((e) => e.chemin)).toEqual([montee.chemin]);
+  });
+
+  it('carte : joue le Test dans l’union du flux d’un effet programmé', { timeout: 120_000 }, () => {
+    const dansLeFlux = ecritures('carte').filter((e) => e.variante === 'kind' && e.valeur === 'test' &&
+      e.chemin[e.chemin.length - 2] === 'flow' && e.chemin.includes('effects'));
+    expect(cheminsCreditesJoues(dansLeFlux)).not.toEqual([]);
+  });
+
+  it('narratif : prouve le changement du repère sur la même valeur par un renommage offert', { timeout: 190_000 }, () => {
+    const renommes = ecritures('narratif').filter((e) => e.renommage && e.chemin[e.chemin.length - 3] === 'reperes');
+    const preuves = renommes.flatMap((e) => cheminsCreditesJoues([e]).filter(({ apres, chemin, temoin }) =>
+      chemin[chemin.length - 1] === 'repere' && temoin &&
+      auChemin(temoin.avant, temoin.chemin) === e.renommage?.avant &&
+      auChemin(apres, chemin) === e.renommage?.apres));
+    expect(preuves.length).toBeGreaterThan(0);
   });
 
   it('une racine est un argument : le programme partagé porte la carte du monde et le narratif, une racine introuvable lève en se nommant (#4234)', { timeout: 120_000 }, () => {

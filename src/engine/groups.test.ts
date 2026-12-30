@@ -123,10 +123,10 @@ describe('Groupes — dérivation par id canonique & matching strict (LDB 21, P3
 
   it('Trait DISSIMULÉ : le Groupe qu’il déclare n’est PAS exposé au ciblage psy tant que la dissimulation tient (#1357)', () => {
     const chasseur = combattantDeTest({ id: 'chasseur', psychTraits: [{ type: 'haine', cible: ciblePsy.groupe('mort-vivant') }] });
-    const dissimule = combattantDeTest({ id: 'v-1', kind: 'ennemi', traits: [{ id: 'trait-a-groupe', hidden: true }] });
+    const dissimule = combattantDeTest({ id: 'v-1', camp: 'ennemis', traits: [{ id: 'trait-a-groupe', hidden: true }] });
     expect(groupesDe(dissimule, cat)).toEqual(['mort-vivant']);
     expect(hiddenGroupsOf(dissimule, cat)).toEqual(['mort-vivant']);
-    const revele = combattantDeTest({ id: 'v-1', kind: 'ennemi', traits: [{ id: 'trait-a-groupe' }] });
+    const revele = combattantDeTest({ id: 'v-1', camp: 'ennemis', traits: [{ id: 'trait-a-groupe' }] });
     expect(hiddenGroupsOf(revele, cat)).toEqual([]);
     sousLeCatalogue(cat, () => {
       expect(targetedTrigger(chasseur, [sourceCombattant(dissimule)])).toBeNull();
@@ -248,7 +248,7 @@ describe('`exceptGroups` retranche ses porteurs de tout Groupe-cible, joker ou c
     const effraye = combattantDeTest({ id: 'effraye', psychTraits: [{ type: 'phobie', cible, indice: 0 }] });
     const haineux = combattantDeTest({ id: 'haineux', psychTraits: [{ type: 'haine', cible }] });
     const bete = (id: string, grantGroups: string[], porte: { id: string }[] = []) =>
-      sourceCombattant(combattantDeTest({ id, kind: 'ennemi', groups: groupsFor({ creature: { grantGroups: groupes(...grantGroups) } }, cat), traits: porte }));
+      sourceCombattant(combattantDeTest({ id, camp: 'ennemis', groups: groupsFor({ creature: { grantGroups: groupes(...grantGroups) } }, cat), traits: porte }));
     const sauvage = bete('sauvage', ['bete']);
     sousLeCatalogue(cat, () => {
       expect(targetCausedTrigger(effraye, [sauvage])?.sourceId).toBe('sauvage');
@@ -341,7 +341,7 @@ describe('Groupes d’un fait de fiche, lus par `groupesDe` (EDOC 084 l.119-141 
     const groupeDeLEtat = 'groupe-de-l-etat';
     const effraye = combattantDeTest({ id: 'effraye', psychTraits: [{ type: 'phobie', cible: ciblePsy.groupe(groupeDeLEtat), indice: 0 }] });
     const vise = combattantDeTest({ id: 'vise', psychTraits: [{ type: 'haine', cible: ciblePsy.groupe(groupeDeLEtat) }] });
-    const source = combattantDeTest({ id: 'source', kind: 'ennemi' });
+    const source = combattantDeTest({ id: 'source', camp: 'ennemis' });
     sousLeCatalogue(cat, () => {
       expect(targetCausedSourcesFor(effraye, sourceCombattant(source))).toEqual([]);
       expect(targetedTrigger(vise, [sourceCombattant(source)])).toBeNull();
@@ -404,10 +404,10 @@ describe('un membre porte les Groupes de sa faction, lus au catalogue de la part
 
   it('la Haine du Groupe de la confrérie se déclenche face à un membre, pas face au passant', () => {
     const chasseur = combattantDeTest({ id: 'chasseur', psychTraits: [{ type: 'haine', cible: ciblePsy.groupe(GROUPE_DE_LA_CONFRERIE) }] });
-    const membre = combattantDeTest({ id: 'frere', kind: 'ennemi', faction: CONFRERIE });
+    const membre = combattantDeTest({ id: 'frere', camp: 'ennemis', faction: CONFRERIE });
     sousLeCatalogue(cat, () => {
       expect(targetedTrigger(chasseur, [sourceCombattant(membre)])).toEqual({ type: 'haine', cible: ciblePsy.groupe(GROUPE_DE_LA_CONFRERIE), sourceId: 'frere', indice: undefined });
-      expect(targetedTrigger(chasseur, [sourceCombattant(combattantDeTest({ id: 'passant', kind: 'ennemi' }))])).toBeNull();
+      expect(targetedTrigger(chasseur, [sourceCombattant(combattantDeTest({ id: 'passant', camp: 'ennemis' }))])).toBeNull();
     });
   });
 });

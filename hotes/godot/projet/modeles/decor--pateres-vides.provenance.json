@@ -1,0 +1,13 @@
+{
+  "model": "decor--pateres-vides.glb",
+  "model_sha256": "e389164f74653181f42b37829f943a88d9811449a76a0390c6a8dda26c854d3a",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

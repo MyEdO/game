@@ -6,7 +6,7 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { finalizeBattle } from './combat/finDeCombat';
 import { buildScene } from './mapSpec';
 import { unitIdsOfKind, catalogEntryOf } from '../engine/articles';
-import { livrerLUnite } from './merchantFlow';
+import { livrerLUnite } from './commerceDesUnites';
 import { inBattleId } from './monde/combatants';
 
 /** Le groupe de quatre héros devant une porte, son premier propriétaire d'un bélier, dans une rencontre où `siege` donne l'assaut. */
@@ -29,7 +29,7 @@ function devantLaPorte(siege: 'groupe' | 'ennemis' | undefined) {
 describe('une machine de siège possédée entre en bataille (MyEdO/game#7632)', () => {
   it('le camp qui donne l’assaut amène son bélier sous l’uid de sa possession, son propriétaire pour chef, son équipe avec lui', () => {
     const { battle, party, machine } = devantLaPorte('groupe');
-    expect(machine).toMatchObject({ kind: 'heros', pos: { x: 6, y: 10 } });
+    expect(machine).toMatchObject({ camp: 'groupe', pos: { x: 6, y: 10 } });
     expect(machine!.postes![0].crewIds).toEqual(party.map((h) => h.id));
     const servants = party.map((h) => garanti(inBattleId(battle, h.id), h.id, 'servant'));
     expect(servants.map((h) => h.mannedPoste?.item.uid)).toEqual(party.map(() => machine!.postes![0].item.uid));

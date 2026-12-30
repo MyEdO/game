@@ -45,7 +45,7 @@ describe('le contexte `etat` (DPG 19 l.103)', () => {
   });
 
   it('le +10 pèse sous ce contexte, et sous celui de l’État Brisé ou d’un poison à éliminer, rien ailleurs', () => {
-    const c = combattantDeTest({ id: 'h', kind: 'heros' });
+    const c = combattantDeTest({ id: 'h', camp: 'groupe' });
     applyOps(c, [{ op: 'grantTrait', trait: { id: 'garde-d-etat' } }], { auteurId: null, idNeuf: idsDeTest, catalogue: cat });
     expect([{ contexte: 'etat' as const }, {}, { contexte: 'poison' as const }, { contexte: 'etatBrise' as const }, { contexte: 'tenirSaPlace' as const }].map((q) => combatTestPenalty(c, { skill: { id: 'resistance' }, ...q }, cat))).toEqual([10, 0, 10, 10, 0]);
   });

@@ -119,7 +119,7 @@ const CAT = catalogueDeTest({
     roseDesVents: { die: DE, entries: [{ min: 1, max: 1, direction: 'dominant', source }] },
     effetDuVentGreementDelta: { arriere: 0, lateral: 0, face: 0 },
     affaler: { difficulty: 'intermediaire', failCritLocation: { id: 'coque' }, driftPctOfSpeed: 0 },
-    encalmine: { currentM: 0, towM: 0, towManDR: 0 },
+    encalmine: { currentM: 0, towEmbarcation: { id: 'embarcation-de-bord' }, towPropulsion: { id: 'avirons' }, towM: 0, towManDR: 0 },
   },
   'sea-perils.json': {
     id: 'perils-de-l-atelier', type: 'sea-perils', label: 'Périls de l’atelier',
@@ -231,7 +231,7 @@ describe('valeurs neuves de l’atelier au noyau (#3059) : toute valeur neuve pa
   });
 
   it('formulaForShape : chaque forme rend une formule de cette forme, conforme à `formulaSinSchema`', () => {
-    const formes: FormulaShape[] = ['lit', 'bonus', 'char', 'dice', 'times', 'rolled', 'indice', 'pions', 'ecartAvantage', 'blessuresInfligees', 'degatsDuCoup', 'blessuresMax', 'bareme', 'dr', 'regle', 'minimum', 'tranches', 'somme', 'peche'];
+    const formes: FormulaShape[] = ['lit', 'bonus', 'char', 'dice', 'times', 'rolled', 'indice', 'pions', 'ecartAvantage', 'blessuresInfligees', 'degatsDuCoup', 'blessuresMax', 'blessuresRestantes', 'bareme', 'dr', 'regle', 'minimum', 'tranches', 'somme', 'peche'];
     expect(paramsDeRegle(CAT).length, 'aucune règle optionnelle numérique : `{rule}` sans défaut').toBeGreaterThan(0);
     for (const s of formes) {
       const f = formulaForShape(s, undefined, CAT);

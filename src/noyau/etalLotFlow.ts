@@ -61,7 +61,7 @@ export interface ContextesDeLot {
   achatAuPort: AchatAuPort;
   venteAuPort: { lotId: IdDeCargaison; sellEnc: number };
   offreDuLieu: IdentiteDeLaPrise;
-  dotations: object;
+  dotations: { heros: readonly string[] };
   marchandage: { contrepartie: ContrepartieDeMarchandage; opposant: OpposantDeMarchandage; negociateurs: string[] };
 }
 export type CibleDEtal = keyof ContextesDeLot;

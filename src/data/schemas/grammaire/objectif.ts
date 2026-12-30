@@ -3,15 +3,27 @@
  * zones que deux camps se disputent (`tenirLesZones`). Lus par `noyau/objectifDeBataille.ts`. MyEdO/game#5215
  */
 import { z } from 'zod';
+import { moraleDeRencontreSchema } from './abordage';
+import { conditionDeRencontreSchema, ZONES_DE_LA_SCENE } from './mecanique/conditions';
 import { nommerChamps, variante } from './meta';
-import { refs, type PorteeLocale } from './ref';
+import { refs } from './ref';
+import { campSchema } from './valeurs/enums';
 import { rectDeCasesSchema } from './valeurs/plan';
 
-/** Les zones d'effet de la scène, que désigne l'objectif d'une rencontre. MyEdO/game#5215 */
-export const ZONES_DE_LA_SCENE = { collection: 'effectZones', catalogue: 'zones d’effet de la scène' } as const satisfies PorteeLocale;
-
-/** Camp d'un membre/d'une circonstance de rencontre. */
-export const campSchema = z.enum(['groupe', 'ennemis']);
+/** Ce qu'un camp d'une rencontre a en propre : son nom, son allié à l'ouverture (`avec`), et les Conditions qui lui donnent la
+ *  victoire (`victoire`) ou le mettent en fuite (`fuite`), et sa morale (`deroute`). MyEdO/game#5210 ; MyEdO/game#5275 */
+export const campDeRencontreSchema = nommerChamps(z.strictObject({
+  camp: campSchema,
+  label: z.string().min(1).optional(),
+  avec: campSchema.optional(),
+  victoire: conditionDeRencontreSchema.optional(),
+  fuite: conditionDeRencontreSchema.optional(),
+  deroute: moraleDeRencontreSchema.optional(),
+}).superRefine((c, ctx) => {
+  if (c.avec === c.camp) ctx.addIssue({ code: 'custom', path: ['avec'], message: 'un camp ne s’allie pas à lui-même' });
+}), {
+  camp: { label: 'camp' }, label: { label: 'nom du camp', texte: { regime: 'designation' } }, avec: { label: 'allié à l’ouverture' }, victoire: { label: 'gagne quand' }, fuite: { label: 'fuit quand' }, deroute: { label: 'morale du camp' },
+});
 
 /** Une arrivée de `reachZone` : le camp qui gagne quand `count` de ses combattants tiennent `rect`, porteurs chacun d'un
  *  objet du scénario sous `avecLObjet`. MyEdO/game#5215 */

@@ -27,7 +27,9 @@ import { EMPTY_FLOW, evalCondition, opsRetenues, reecrireFlow, type EffectTrigge
 import { distanceEntre, porteeEnCases } from '../engine/grid';
 import { domainesPratiques } from '../engine/grimoire';
 import { ficheDObjetPorte } from '../engine/items/naissance';
-import { itemFromTrappingById, objetTenu, revelerLObjet } from '../engine/items/gabarit';
+import { itemFromTrappingById, objetTenu } from '../engine/items/gabarit';
+import { resteAApprendre, toutApprendre } from '../engine/items/connaissance';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { itemLabel } from '../engine/items/don';
 import { metauxEtGemmesDe, objetsVisables } from '../engine/items/usure';
 import { sePorteAReception } from '../engine/items/port';
@@ -44,7 +46,7 @@ import { effetsAgissants } from '../engine/suspension';
 import { effectiveTalents, traitsPortes } from '../engine/talentsPossedes';
 import { semble } from '../engine/trauma';
 import type { SpellData } from '../data';
-import { CATEGORY_BY_SOURCE_KIND, type CharKey, type Combatant, type ItemInstance } from '../engine/types';
+import { effectRef, type CharKey, type Combatant, type ItemInstance } from '../engine/types';
 import { facingToward, rotateDir8 } from '../geometry/dir8';
 import { echelleDe } from '../geometry/grid';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -220,7 +222,7 @@ function mortDe(s: EtatLu, c: Combatant, champs: RevelationAuLanceur['champs'] =
   const auteurId = auteurDeLaCause(deces), entite = entiteDeLaCause(deces), auteur = auteurId ? acteursEnJeu(s).find((x) => x.id === auteurId) : undefined;
   const espece = champs.includes('espece') ? planDeLEspece(c.species, s.catalogue)?.label : undefined;
   return {
-    ...(champs.includes('cause') ? { cause: { genre: deces.genre, ...(auteur ? { auteur: nomDe(auteur) } : {}), ...(entite ? { source: { category: CATEGORY_BY_SOURCE_KIND[entite.kind], id: entite.id } } : {}) } } : {}),
+    ...(champs.includes('cause') ? { cause: { genre: deces.genre, ...(auteur ? { auteur: nomDe(auteur) } : {}), ...(entite ? { source: effectRef({ source: entite }) } : {}) } } : {}),
     ...(champs.includes('date') ? { a: deces.a ?? s.gameTime } : {}),
     ...(espece === undefined ? {} : { espece: dataLabel(espece) }),
   };
@@ -335,7 +337,7 @@ export function presencesRevelees(s: EtatLu): PresenceRevelee[] {
     for (const effet of porteur.activeEffects ?? []) {
       const lanceurId = lancerDe(effet)?.casterId ?? porteur.id;
       const lanceur = acteursEnJeu(s).find((c) => c.id === lanceurId) ?? porteur;
-      if (lanceur.kind !== 'heros' || !ownsLocal(s, lanceurId)) continue;
+      if (lanceur.camp !== 'groupe' || !ownsLocal(s, lanceurId)) continue;
       for (const op of effet.passive ?? []) {
         if (op.op !== 'reveler' || typeof op.radiusM !== 'number') continue;
         const trouves = op.quoi === 'presences' ? [...presencesAutour(s, porteur, lanceur, op.radiusM, op), ...(op.champs ? [] : objetsHabitesAutour(s, porteur, op.radiusM, op.parmi))] : op.cibleObjet ? objetsAutour(s, porteur, op.radiusM, objetsDuFiltre(s, op.cibleObjet)) : [];
@@ -381,7 +383,7 @@ function faireParler(get: Get, set: Set, lanceur: Combatant, cible: Combatant, c
   const s = get(), loin = connu === undefined ? undefined : [...personnesRencontrees(s, {}, lanceur), ...personnesRencontrees(s, { morts: true }, lanceur)].find((p) => p.id === connu);
   const scene = loin?.scene ?? s.scene, id = loin?.entite.id ?? cible.id, nom = loin?.label ?? (connu === undefined ? nomEnVue(s, cible.id) ?? nomDe(cible) : nomDe(garanti(placeDuHeros(s, connu), connu, 'recherché du monde').heros));
   const dialogue = connu !== undefined && !loin ? undefined : dialogueDe({ scene }, id);
-  if (dialogue && !s.dialogue && (!s.battle || s.battle.over) && lanceur.kind === 'heros') {
+  if (dialogue && !s.dialogue && (!s.battle || s.battle.over) && lanceur.camp === 'groupe') {
     set({ dialogue: ouvrirDialogue(s, dialogue, id, loin && loin.scene.id !== s.scene?.id ? loin.scene.id : undefined) });
     return { quoi: 'parole', nom };
   }
@@ -417,7 +419,7 @@ export function crochetDeRevelation(get: Get, set: Set): Required<Pick<OpsCtx, '
     onRevelation: (cible, op, quantite, ctx) => {
       const lanceur = ctx.caster ?? cible;
       const lecteur = op.a === 'cible' ? cible : lanceur;
-      const auSiege = op.a === 'groupe' ? {} : lecteur.kind === 'heros' ? { auSiegeDe: lecteur.id } : { auMJ: true as const };
+      const auSiege = op.a === 'groupe' ? {} : lecteur.camp === 'groupe' ? { auSiegeDe: lecteur.id } : { auMJ: true as const };
       const dire = (revele: FaitRevele): EntreeDuJournal => ({ sorte: 'revelation', revele, ...auSiege });
       const s: EtatLu = get(), nombre = op.count === undefined ? undefined : Number(op.count);
       if (nombre === 0) return [];
@@ -436,13 +438,11 @@ export function crochetDeRevelation(get: Get, set: Set): Required<Pick<OpsCtx, '
               : (cible.items ?? []).filter((it) => uids.includes(it.uid)).map((it) => ({ objet: dataLabel(itemLabel(it, s.catalogue)), dangers: dangersDeLObjet(s, it).slice(0, nombre) }));
             return dits.map((d) => dire({ quoi: 'danger', ...d }));
           }
-          const caches = (cible.items ?? []).filter((it) => uids.includes(it.uid) && it.identified === false);
+          const caches = (cible.items ?? []).filter((it) => uids.includes(it.uid) && resteAApprendre(it));
           if (!caches.length) return [dire({ quoi: 'objetSansSecret' })];
-          return caches.map((it) => {
-            revelerLObjet(it);
-            it.magicKnown = true;
-            return { ...entreeDeFait(lanceur, faitDeConnaissance(lanceur, objetTenu(it), { issue: 'identifiee', valeur: 1, magie: true })), ...auSiege };
-          });
+          const appris = caches.map((it) => ({ it, x: toutApprendre(it, s.catalogue) }));
+          recomputeLoadout(cible, s.catalogue);
+          return appris.map(({ it, x }) => ({ ...entreeDeFait(lanceur, faitDeConnaissance(lanceur, objetTenu(it), x)), ...auSiege }));
         }
         case 'indice': {
           for (let n = 0; n < quantite; n += 1) {

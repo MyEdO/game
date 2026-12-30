@@ -35,7 +35,7 @@ describe('la galerie des pions', () => {
       apparence: { id, portee: null, forme: { echelle } },
     });
     const page = document.createElement('main');
-    page.innerHTML = galerie([{ id: 'especes', titre: 'Espèces', camp: 'ennemi', groupes: [{ titre: 'Tailles', pions: [pionA('grand', 2.5), pionA('commun', 1)] }] }]);
+    page.innerHTML = galerie([{ id: 'especes', titre: 'Espèces', camp: 'ennemis', groupes: [{ titre: 'Tailles', pions: [pionA('grand', 2.5), pionA('commun', 1)] }] }]);
     const cases = (id: string) => [...page.querySelectorAll<HTMLElement>(`[data-cherche="${id} ${id}"] .pose`)]
       .map((pose) => ({ s: Number(pose.style.getPropertyValue('--s')), l: Number(pose.style.getPropertyValue('--l')), h: Number(pose.style.getPropertyValue('--h')) }));
     const [grand, commun] = [cases('grand'), cases('commun')];

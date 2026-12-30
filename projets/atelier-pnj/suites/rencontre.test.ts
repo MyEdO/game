@@ -44,7 +44,7 @@ async function jouer(racine: HTMLElement): Promise<void> {
   presser(racine, 'jouerLaRencontre');
   await vi.dynamicImportSettled();
 }
-const duel = () => rencontreComposee('Duel', [[CARRIERE, 'allie'], [PROFIL, 'ennemi']]);
+const duel = () => rencontreComposee('Duel', [[CARRIERE, 'groupe'], [PROFIL, 'ennemis']]);
 const bouton = (racine: HTMLElement, a: string) => racine.querySelector<HTMLButtonElement>(`button[data-a="${a}"]`);
 const texte = (racine: HTMLElement, sel: string) => texteDe(racine.querySelector(sel));
 /** Le dialogue ouvert, et ce qu'il dit sous son corps. */
@@ -56,13 +56,13 @@ const mesure = (racine: HTMLElement) => texteDe([...racine.querySelectorAll('.gs
 /** L'issue du dernier combat au pied de la page, et qui y reste debout. */
 const bilan = (racine: HTMLElement) => texteDe([...racine.querySelectorAll('.gs-reglage')].find((r) => /camp allié/.test(r.querySelector('b')!.textContent!)) ?? null);
 /** Les lignes du camp `camp` de la rencontre ouverte : le nom et le nombre. */
-const lignes = (racine: HTMLElement, camp: 'ennemi' | 'allie') =>
+const lignes = (racine: HTMLElement, camp: 'ennemis' | 'groupe') =>
   [...racine.querySelectorAll(`[data-camp="${camp}"] .gs-effectif`)].map((l) => [l.querySelector('.gs-elu > b')!.textContent, Number(l.querySelector('input')!.value)]);
 /** Les membres de la rencontre qu'on lance de la rencontre gardée `nom` : leur libellé et leur camp. */
 function membres(nom: string): [string | undefined, string][] {
   const r = rencontresGardees().find((x) => x.nom === nom)!;
   const enc = r.scene.encounters.find((x) => x.id === r.combat);
-  return (enc?.members ?? []).map((m) => [r.scene.entities.find((x) => x.id === m.entityId.id)?.label, m.side === 'allie' ? 'allie' : 'ennemi']);
+  return (enc?.members ?? []).map((m) => [r.scene.entities.find((x) => x.id === m.entityId.id)?.label, m.camp ?? 'ennemis']);
 }
 /** Appuie le premier personnage posé de la rencontre gardée `nom` sur le terrain, le glisse par `trajet` et le relâche à sa
  *  dernière case, la sienne d'office. */
@@ -121,18 +121,18 @@ describe('la page Rencontres', () => {
   it('un gardé et un profil entrent à leur camp, le champ reprend le focus ; le nombre se règle, la fiche passe en face', () => {
     const racine = ouverte([{ entite: CARRIERE }], [rencontreNeuve('Pont'), rencontreNeuve('Autre')], 'Pont');
     expect([ferme(racine, 'Jouer le combat'), bouton(racine, 'mesurerLaRencontre')]).toEqual([true, null]);
-    choisir(racine, 'ajouterALaRencontre', cles(racine, 'ajouterALaRencontre', 'allie')[0], { sorte: 'allie' });
-    expect(document.activeElement!.closest('[data-camp]')!.getAttribute('data-camp')).toBe('allie');
-    choisir(racine, 'ajouterALaRencontre', 'profil|loup', { sorte: 'ennemi' });
+    choisir(racine, 'ajouterALaRencontre', cles(racine, 'ajouterALaRencontre', 'groupe')[0], { sorte: 'groupe' });
+    expect(document.activeElement!.closest('[data-camp]')!.getAttribute('data-camp')).toBe('groupe');
+    choisir(racine, 'ajouterALaRencontre', 'profil|loup', { sorte: 'ennemis' });
     expect(ferme(racine, 'Jouer le combat')).toBe(false);
-    const ennemis = () => racine.querySelector<HTMLElement>('[data-camp="ennemi"]')!;
+    const ennemis = () => racine.querySelector<HTMLElement>('[data-camp="ennemis"]')!;
     presser(ennemis(), 'plusDUn');
     presser(ennemis(), 'plusDUn');
     presser(ennemis(), 'moinsDUn');
-    expect([lignes(racine, 'ennemi'), lignes(racine, 'allie')]).toEqual([[['Loup', 2]], [['Carrière de test', 1]]]);
+    expect([lignes(racine, 'ennemis'), lignes(racine, 'groupe')]).toEqual([[['Loup', 2]], [['Carrière de test', 1]]]);
     presser(ennemis(), 'ficheDeLaRencontre');
     presser(racine, 'passerEnFace');
-    expect([lignes(racine, 'ennemi'), lignes(racine, 'allie'), dialogue(racine)]).toEqual([[], [['Carrière de test', 1], ['Loup', 2]], null]);
+    expect([lignes(racine, 'ennemis'), lignes(racine, 'groupe'), dialogue(racine)]).toEqual([[], [['Carrière de test', 1], ['Loup', 2]], null]);
     expect(membres('Autre')).toEqual([]);
   });
 
@@ -176,7 +176,7 @@ describe('la page Rencontres', () => {
   });
 
   it('tirer au hasard, puis à nouveau : la bande remplace la précédente, l’adversaire du MJ reste', () => {
-    const racine = ouverte([], [duel(), rencontreComposee('Sans allié', [[PROFIL, 'ennemi']])], 'Duel');
+    const racine = ouverte([], [duel(), rencontreComposee('Sans allié', [[PROFIL, 'ennemis']])], 'Duel');
     presser(racine, 'tirerUneBande');
     presser(racine, 'dangerDuTirage', 'facile');
     expect(texte(racine, '.dialogues .corps')).toContain('ajuste leur nombre à vos alliés');
@@ -186,9 +186,9 @@ describe('la page Rencontres', () => {
     presser(racine, 'tirerUneBande');
     presser(racine, 'dangerDuTirage', 'mortelle');
     presser(racine, 'tirerLaBande');
-    expect(lignes(racine, 'ennemi').length).toBeGreaterThan(1);
+    expect(lignes(racine, 'ennemis').length).toBeGreaterThan(1);
     presser(racine, 'tirerANouveau');
-    expect(lignes(racine, 'ennemi')[0]).toEqual(['Profil de test', 1]);
+    expect(lignes(racine, 'ennemis')[0]).toEqual(['Profil de test', 1]);
   });
 
   it('mesure un combat par tâche ; arrêtée puis relancée, une seule boucle ; un changement ou un autre lieu l’efface et l’arrête', () => {
@@ -224,7 +224,7 @@ describe('la page Rencontres', () => {
     const ecran = racine.querySelector<HTMLElement>('.combat')!;
     const scene = racine.querySelector<HTMLElement>('.rencontres-en-scene')!;
     expect([combatOuvert(), scene.hidden]).toEqual([true, true]);
-    expect([ecran.querySelectorAll('.plateau .pion.camp-heros').length, ecran.querySelectorAll('.plateau .pion.camp-ennemi').length]).toEqual([1, 1]);
+    expect([ecran.querySelectorAll('.plateau .pion.camp-groupe').length, ecran.querySelectorAll('.plateau .pion.camp-ennemis').length]).toEqual([1, 1]);
     jouerAuClic(ecran, () => !combatOuvert());
     expect([combatOuvert(), scene.hidden, document.activeElement]).toEqual([false, false, bouton(racine, 'jouerLaRencontre')]);
     expect(bilan(racine)).toMatch(/^Le camp allié (l’emporte|est vaincu)Lire le récitAlliés debout : .+ Adversaires debout : /);
@@ -235,15 +235,15 @@ describe('la page Rencontres', () => {
 
     it('les raccourcis rangés pendant un combat reviennent au suivant, à la rencontre et au personnage gardé (MyEdO/game#7796)', async () => {
       const racine = ouverte([{ entite: CARRIERE }], [duel()], 'Duel');
-      const cases = () => [...racine.querySelectorAll('.combat .main #rapides .case-r > .rubrique')].map((c) => c.textContent);
+      const cases = () => [...racine.querySelectorAll('.combat .main .case-r > button')].map((c) => c.getAttribute('aria-label'));
       const jouerJusquALaMain = async () => {
         await jouer(racine);
         vi.runAllTimers();
         jouerAuClic(ecran, () => !!ecran.querySelector('.main [data-a="garnir"]'));
       };
       const ranger = (rang: number, action: string) => {
-        cliquer(ecran.querySelector(`.main #rapides .case-r:nth-child(${rang}) [data-a="garnir"]`)!);
-        cliquer([...ecran.querySelectorAll('.main #liste [data-jeu]')].find((b) => b.textContent === action)!);
+        cliquer(ecran.querySelector(`.main .case-r:nth-child(${rang}) [data-a="garnir"]`)!);
+        cliquer([...ecran.querySelectorAll('.main [data-piece="liste"] [data-jeu]')].find((b) => b.textContent === action)!);
       };
       const ecran = racine.querySelector<HTMLElement>('.combat')!;
       await jouerJusquALaMain();
@@ -253,7 +253,7 @@ describe('la page Rencontres', () => {
       const barreDe = (x?: SceneEntity) => x?.combat?.barre?.rangs[5];
       const rangee = { actionId: 'defensive', cle: 'defensive' };
       expect([barreDe(rencontresGardees()[0].scene.entities.find((x) => x.label === CARRIERE.label)), barreDe(gardes()[0].entite)]).toEqual([rangee, rangee]);
-      expect(lignes(racine, 'allie')).toEqual([['Carrière de test', 1]]);
+      expect(lignes(racine, 'groupe')).toEqual([['Carrière de test', 1]]);
       await jouerJusquALaMain();
       expect(cases()[5]).toBe('Défensive');
       ranger(5, 'Course');
@@ -302,14 +302,14 @@ describe('la page Rencontres', () => {
       const arene = duel();
       const decor = [{ id: 'depart', kind: 'heroStart' as const, pos: { x: 3, y: 3 } }];
       const { racine, pions } = surLeTerrain({ ...arene, scene: { ...arene.scene, entities: [...arene.scene.entities, ...decor], entryPoints: { porte: { x: 5, y: 5 } } } });
-      expect(pions().map((p) => [p.dataset.bulle, p.classList.contains('camp-heros'), p.classList.contains('camp-ennemi'), p.querySelectorAll('svg.figurine').length]))
+      expect(pions().map((p) => [p.dataset.bulle, p.classList.contains('camp-groupe'), p.classList.contains('camp-ennemis'), p.querySelectorAll('svg.figurine').length]))
         .toEqual([['Carrière de test', true, false, 1], ['Profil de test', false, true, 1]]);
       expect(racine.querySelectorAll('[data-repere], .plateau text, .plateau circle[data-id]').length).toBe(0);
     });
 
     it('les figurines, leurs camps et leurs places sont ceux du combat', async () => {
       const { racine, pions } = surLeTerrain();
-      const lire = (ps: HTMLElement[]) => ps.map((p) => [p.dataset.id, p.style.left, p.style.top, p.classList.contains('camp-ennemi'), p.querySelector('svg.figurine')!.outerHTML]).sort();
+      const lire = (ps: HTMLElement[]) => ps.map((p) => [p.dataset.id, p.style.left, p.style.top, p.classList.contains('camp-ennemis'), p.querySelector('svg.figurine')!.outerHTML]).sort();
       const avant = lire(pions());
       await jouer(racine);
       expect(lire([...racine.querySelectorAll<HTMLElement>('.combat .plateau .pion')])).toEqual(avant);
@@ -359,9 +359,9 @@ describe('la page Rencontres', () => {
     expect(bouton(racine, 'dansUneRencontre'), 'un personnage neuf').toBeNull();
     ouvrir(racine);
     presser(racine, 'dansUneRencontre', 'fiche');
-    presser(racine, 'campDansLaRencontre', 'allie');
+    presser(racine, 'campDansLaRencontre', 'groupe');
     presser(racine, 'poserDansLaRencontre');
-    expect([dialogue(racine), racine.querySelector<HTMLInputElement>('[data-a="nomDeLaRencontre"]')!.value, lignes(racine, 'allie')]).toEqual([null, 'Rencontre 1', [['Carrière de test', 1]]]);
+    expect([dialogue(racine), racine.querySelector<HTMLInputElement>('[data-a="nomDeLaRencontre"]')!.value, lignes(racine, 'groupe')]).toEqual([null, 'Rencontre 1', [['Carrière de test', 1]]]);
     presser(racine, 'quitterLaRencontre');
     presser(racine, 'lieu', 'personnages');
     presser(racine, 'choisirPlusieurs');
@@ -369,7 +369,7 @@ describe('la page Rencontres', () => {
     presser(racine, 'toutChoisir');
     presser(racine, 'dansUneRencontre', 'selection');
     presser(racine, 'poserDansLaRencontre');
-    expect([dialogue(racine), lignes(racine, 'ennemi').map(([, n]) => n), lignes(racine, 'allie')]).toEqual([null, [1, 1], [['Carrière de test', 1]]]);
+    expect([dialogue(racine), lignes(racine, 'ennemis').map(([, n]) => n), lignes(racine, 'groupe')]).toEqual([null, [1, 1], [['Carrière de test', 1]]]);
     presser(racine, 'quitterLaRencontre');
     presser(racine, 'lieu', 'personnages');
     expect(bouton(racine, 'toutChoisir'), 'la sélection est rendue').toBeNull();
@@ -389,8 +389,8 @@ describe('la page Rencontres', () => {
 /** Joue « Duel », le PNJ de carrière allié contre `adversaire`, les adversaires dirigés par le joueur si
  *  `lesDeuxCamps` ; rend l'écran de combat. */
 async function jouerLeDuel(adversaire: SceneEntity, lesDeuxCamps = false): Promise<HTMLElement> {
-  const racine = ouverte([], [rencontreComposee('Duel', [[CARRIERE, 'allie'], [adversaire, 'ennemi']])], 'Duel');
-  if (lesDeuxCamps) racine.querySelector<HTMLElement>('[data-a="quiDirige"][data-sorte="ennemi"][data-k="joueur"]')!.click();
+  const racine = ouverte([], [rencontreComposee('Duel', [[CARRIERE, 'groupe'], [adversaire, 'ennemis']])], 'Duel');
+  if (lesDeuxCamps) racine.querySelector<HTMLElement>('[data-a="quiDirige"][data-sorte="ennemis"][data-k="joueur"]')!.click();
   await jouer(racine);
   return racine.querySelector<HTMLElement>('.combat')!;
 }
@@ -415,7 +415,7 @@ describe('« Jouer » en cadence manuelle', () => {
     }
     const fin = offerte();
     expect(fin, 'le tour du PNJ allié n’attend pas le MJ').toBeTruthy();
-    expect([ecran.querySelector('.pion.actif')!.classList.contains('camp-heros'), !!ecran.querySelector('.main #gestes [data-id="attaque"]:not([disabled])')],
+    expect([ecran.querySelector('.pion.actif')!.classList.contains('camp-groupe'), !!ecran.querySelector('.main .gs-attaque [data-id="attaque"]:not([aria-disabled="true"])')],
       'la main ne montre pas l’attaque du PNJ allié actif').toEqual([true, true]);
     const tour = () => `${ecran.querySelector('#round')!.textContent}/${ecran.querySelector('.pion.actif')?.getAttribute('data-id')}`;
     const avant = tour();
@@ -434,7 +434,7 @@ describe('« Jouer » en cadence manuelle', () => {
     const combat = await jouerLeDuel({ ...CARRIERE, id: 'pnj-carriere-adverse' }, true);
     const ecran = combat.firstElementChild as HTMLElement;
     vi.runAllTimers();
-    const auTourDeLEnnemi = () => !!ecran.querySelector('.pion.actif.camp-ennemi') && !!ecran.querySelector('.main [data-id="fin-de-tour"]:not([disabled])');
+    const auTourDeLEnnemi = () => !!ecran.querySelector('.pion.actif.camp-ennemis') && !!ecran.querySelector('.main [data-id="fin-de-tour"]:not([disabled])');
     for (let n = 0; n < 40 && !auTourDeLEnnemi(); n++) {
       const fin = ecran.querySelector<HTMLElement>('.main [data-id="fin-de-tour"]:not([disabled])');
       if (fin) {
@@ -445,7 +445,7 @@ describe('« Jouer » en cadence manuelle', () => {
       } else presserLaFenetre(ecran);
       vi.runAllTimers();
     }
-    expect([auTourDeLEnnemi(), !!ecran.querySelector('.main #gestes [data-id="attaque"]:not([disabled])')], 'le tour de l’ennemi n’attend pas le MJ').toEqual([true, true]);
+    expect([auTourDeLEnnemi(), !!ecran.querySelector('.main .gs-attaque [data-id="attaque"]:not([aria-disabled="true"])')], 'le tour de l’ennemi n’attend pas le MJ').toEqual([true, true]);
     const tour = () => `${ecran.querySelector('#round')!.textContent}/${ecran.querySelector('.pion.actif')?.getAttribute('data-id')}`;
     const avant = tour();
     vi.runAllTimers();
@@ -455,7 +455,7 @@ describe('« Jouer » en cadence manuelle', () => {
 
 describe('la cadence du joueur', () => {
   sousLaCadence();
-  const deQui = (aLaMain: { allie: boolean; ennemi: boolean }) => {
+  const deQui = (aLaMain: { groupe: boolean; ennemis: boolean }) => {
     const r = duel();
     const { partie } = ouvrirLaRencontre(r.scene, r.combat!, 1, aLaMain);
     try {
@@ -469,13 +469,13 @@ describe('la cadence du joueur', () => {
   it.each((['manuel', 'rapide', 'auto'] as const).flatMap((cadence) => [true, false].flatMap((allie) => [true, false].map((ennemi) => ({ cadence, allie, ennemi })))))(
     'en cadence $cadence, chaque camp va à qui le dirige : les alliés au joueur ($allie), les adversaires au joueur ($ennemi)', ({ cadence, allie, ennemi }) => {
       reglerUnePreference(null, 'combat-cadence', cadence);
-      expect(deQui({ allie, ennemi })).toEqual([[CARRIERE.label, allie ? 'joueur' : 'IA'], [PROFIL.label, ennemi ? 'joueur' : 'IA']]);
+      expect(deQui({ groupe: allie, ennemis: ennemi })).toEqual([[CARRIERE.label, allie ? 'joueur' : 'IA'], [PROFIL.label, ennemi ? 'joueur' : 'IA']]);
       expect(preferenceDef('combat-cadence')!.get(), 'le réglage du joueur reste le sien').toBe(cadence);
     });
 
   it('chaque combattant change d’arme, héros du groupe ou non', () => {
     const r = duel();
-    const { partie } = ouvrirLaRencontre(r.scene, r.combat!, 1, { allie: true, ennemi: false });
+    const { partie } = ouvrirLaRencontre(r.scene, r.combat!, 1, { groupe: true, ennemis: false });
     try {
       const jeu = partie.partie.etat();
       const panoplies = jeu.battle!.combatants.flatMap((c) => (c.loadouts ?? []).map((l) => [c.id, l.id]));
@@ -490,7 +490,7 @@ describe('la cadence du joueur', () => {
     localStorage.clear();
     reglerUnePreference(null, 'combat-cadence', 'auto');
     const racine = ouverte([], [duel()], 'Duel');
-    const dirige = (k: string) => racine.querySelector<HTMLElement>(`[data-a="quiDirige"][data-sorte="allie"][data-k="${k}"]`)!;
+    const dirige = (k: string) => racine.querySelector<HTMLElement>(`[data-a="quiDirige"][data-sorte="groupe"][data-k="${k}"]`)!;
     const lue = () => [...racine.querySelectorAll<HTMLElement>('[data-a="cadenceDuCombat"]')].map((b) => `${b.dataset.k}${b.matches('.tenu') ? ' tenue' : ''}`).concat(dirige('joueur').matches('.tenu') ? 'vous' : 'ordinateur');
     expect(lue(), 'une cadence Auto gardée laisse les alliés au joueur').toEqual(['manuel tenue', 'rapide', 'auto', 'vous']);
     presser(racine, 'cadenceDuCombat', 'rapide');
@@ -519,14 +519,14 @@ describe('la cadence du joueur', () => {
     tirageDuHasard(1, {});
     expect(lues(), 'après « Au hasard »').toEqual(['manuel', true]);
     reglerUnePreference(null, 'des-fixes', false);
-    expect(deQui({ allie: true, ennemi: false })).toEqual([[CARRIERE.label, 'joueur'], [PROFIL.label, 'IA']]);
+    expect(deQui({ groupe: true, ennemis: false })).toEqual([[CARRIERE.label, 'joueur'], [PROFIL.label, 'IA']]);
   });
 });
 
 describe('le document gardé', () => {
   beforeEach(() => localStorage.clear());
   it('la rencontre composée revient au rechargement, sa scène et sa rencontre à lancer', () => {
-    const r = rencontreComposee('Duel', [[CARRIERE, 'allie'], [PROFIL, 'ennemi']]);
+    const r = rencontreComposee('Duel', [[CARRIERE, 'groupe'], [PROFIL, 'ennemis']]);
     page(ecrireLeDocument([{ entite: CARRIERE }], [r]));
     garder(recharger());
     expect(rencontresGardees()).toEqual([JSON.parse(JSON.stringify(r))]);

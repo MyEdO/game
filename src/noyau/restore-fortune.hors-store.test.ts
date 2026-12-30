@@ -22,7 +22,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: cat }); });
 
 const hero = (p: Partial<Combatant>): Combatant =>
-  combattantDeTest({ id: 'h', label: 'H', kind: 'heros', fate: 3, fortune: 0, ...p });
+  combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', fate: 3, fortune: 0, ...p });
 
 describe('Effet restoreFortune — Chance regagnée en début de session (LDB 17 l.41)', () => {
   beforeEach(() => { banc.setState({ battle: null, mode: 'exploration' }); });
@@ -49,7 +49,7 @@ describe('Effet restoreFortune — Chance regagnée en début de session (LDB 17
   });
 
   it('n’affecte pas un combattant sans Destin (ennemi)', () => {
-    const enemy = hero({ id: 'e', kind: 'ennemi', fate: undefined, fortune: 0 });
+    const enemy = hero({ id: 'e', camp: 'ennemis', fate: undefined, fortune: 0 });
     banc.setState({ party: [enemy] });
     applyEffects(banc.getState, banc.setState, [{ type: 'restoreFortune' }]);
     expect(banc.getState().party[0].fortune).toBe(0); // inchangé
@@ -60,7 +60,7 @@ describe('engine/fortune.restoreFortune — helper PUR partagé (LDB 17 l.41)', 
   it('ramène la Chance d’un héros à son Destin, rend un non-héros tel quel', () => {
     const a = hero({ id: 'a', fate: 3, fortune: 0 });
     const b = hero({ id: 'b', fate: 2, fortune: 1 });
-    const enemy = hero({ id: 'e', kind: 'ennemi', fate: undefined, fortune: 0 });
+    const enemy = hero({ id: 'e', camp: 'ennemis', fate: undefined, fortune: 0 });
     expect(restoreFortune(a, cat).heros.fortune).toBe(3);
     expect(restoreFortune(b, cat).heros.fortune).toBe(2);
     expect(restoreFortune(enemy, cat)).toEqual({ heros: enemy, fait: null }); // pas de Destin → inchangé

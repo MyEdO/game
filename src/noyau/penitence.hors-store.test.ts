@@ -56,7 +56,7 @@ const g = () => banc.getState();
 
 function combattant(p: Partial<Combatant> & { id: string }): Combatant {
   return blessuresSurLeProfil({
-    label: p.id, kind: 'heros', characteristics: CARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4,
+    label: p.id, camp: 'groupe', characteristics: CARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: ARME, armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], fortune: 0, resilience: 0, ...structuredClone(p),
   }) as Combatant;
@@ -64,7 +64,7 @@ function combattant(p: Partial<Combatant> & { id: string }): Combatant {
 const pretre = (dieu: string, p: Partial<Combatant> = {}) => combattant({
   id: 'h', pos: { x: 2, y: 2 }, talents: ['beni', 'invocation'].map((talentId) => ({ talentId, spec: dieu, times: 1 })) as Combatant['talents'], ...p,
 });
-const ennemi = (id: string, x: number, groupe = 'cultiste') => combattant({ id, kind: 'ennemi', pos: { x, y: 3 }, groups: [groupe] } as never);
+const ennemi = (id: string, x: number, groupe = 'cultiste') => combattant({ id, camp: 'ennemis', pos: { x, y: 3 }, groups: [groupe] } as never);
 
 /** `h` au combat contre deux serviteurs du Chaos et un humain. */
 function bataille(h: Combatant): void {

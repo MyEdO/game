@@ -17,7 +17,7 @@ const ATOUTS = 'atouts-d-armure-magique';
 /** L'objet `id`, portant déjà `deja`, après le tirage de `table` sur les dés `des`. */
 function tirer(table: IdDeTable, id: string, des: number[], ...deja: string[]): ItemInstance {
   const objet = { ...itemFromTrappingById(id, idsDeTest)!, qualities: deja.map((q) => ({ id: q })) };
-  const c = combattantDeTest({ id: 'trouveur', kind: 'heros', items: [objet] });
+  const c = combattantDeTest({ id: 'trouveur', camp: 'groupe', items: [objet] });
   const op: GameOp = { op: 'rollTable', table: { id: table } };
   opsAuxDes(c, [op], { auteurId: null, idNeuf: idsDeTest, objet: objet.uid }, desEnSuite(des));
   return c.items![0];

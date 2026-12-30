@@ -11,12 +11,14 @@ import { effectiveArmourAt, forceDuPorteur } from '../engine/characteristics';
 import { chargeLArme } from '../engine/items/munitions';
 import { isShieldItem, isUnarmed } from '../engine/items/arme';
 import { itemLabel } from '../engine/items/don';
+import { ficheDObjetPorte } from '../engine/items/naissance';
 import { unitesDeLObjet } from '../engine/items/inventaire';
 import { weaponFromItem } from '../engine/items/lots';
 import { profilDArme } from '../engine/weaponStats';
 import { testValue } from '../engine/skills';
 import { objetsAuMonde } from '../engine/capabilities';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { AcheteurPrefere } from '../data/schemas/grammaire/offreDuMarchand';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import type { PlayerText } from '../i18n/playerText';
@@ -24,8 +26,17 @@ import { essaiDe } from './affairesDesMorts';
 import { armesDuCombattant } from './equipementDessine';
 import { refusDEquiperLHomme } from './lieutenants';
 import { echoppesDuLieu } from './lieuFlow';
-import { destinatairesDesAchats, lignesDAchat, objetDeLArticle, porteursDeLaVisite, RAGOT_AU_MARCHE, sellRefusal, type MerchantState } from './merchantFlow';
+import {
+  destinatairesDesAchats,
+  lignesDAchat,
+  objetDeLArticle,
+  porteursDeLaVisite,
+  RAGOT_AU_MARCHE,
+  sellRefusal,
+  type MerchantState,
+} from './merchantFlow';
 import { marchandeurPrevu } from './negoceDeCargaison';
+import { facteurDePreference } from './preneurDeLEtal';
 import { effectifDeLaCompagnie } from './compagnies';
 import { testeurPrevu } from './jetDeGroupe';
 import { lieuDuGroupe, placeServiceMerchantId } from './worldMap';
@@ -173,13 +184,20 @@ export function marchandeurAuComptoir(s: Jeu, m: MerchantState, sens: SensDuPrix
 /** Qui cherche au mieux ce qui manque à l'étal. LDB 59 l.50 */
 export const chercheurAuComptoir = (s: Jeu, cat: Catalogue): MeilleurAuTest | null => meilleurAuTest(s, s.party, testeurPrevu({ membres: s.party }, RAGOT_AU_MARCHE, cat));
 
+/** Combien de fois sa valeur l'échoppe `m` paie l'objet `it` (`facteurDePreference`), et les métiers qui le paieraient davantage. Lustria 85 l.7 */
+export function preferencesDuBien(s: Jeu, m: MerchantState, it: ItemInstance, cat: Catalogue): { ici: number; ailleurs: AcheteurPrefere[] } {
+  const t = ficheDObjetPorte(it, objetDuNarratif(s.campaignNarratif, cat));
+  const ici = facteurDePreference(s, m, t, cat);
+  return { ici, ailleurs: (t?.acheteursPreferes ?? []).filter((p) => p.facteur > ici) };
+}
+
 /** Ce que la bande porte à l'échoppe `m` : chaque objet dont l'échoppe parlerait, hors la bourse, son porteur, et s'il lui est de trop — une arme, un bouclier ou une armure
  *  que ses panoplies et son corps laissent au sac, ou une prise à revendre. */
 export function biensALaVente(s: Jeu, m: MerchantState, cat: Catalogue): { porteur: Combatant; objet: ItemInstance; surSoi: boolean; deTrop: boolean }[] {
   const resoudre = objetDuNarratif(s.campaignNarratif, cat);
   return effectifDeLaCompagnie(s, m.compagnie).flatMap((h) => (h.items ?? []).filter((it) => !it.money).flatMap((it) => {
     const refus = sellRefusal(it, resoudre, { s, m }, cat);
-    if (refus && (refus.motif === 'bienDeLHomme' || refus.motif === 'objetIncessible')) return [];
+    if (refus && (refus.motif === 'bienDeLHomme' || refus.motif === 'objetIncessible' || refus.motif === 'preneurSansInteret')) return [];
     const surSoi = !!it.equipped || !!h.loadouts?.some((l) => l.main === it.uid || l.secondaire === it.uid);
     const sorte = sorteDeLObjet(it);
     return [{ porteur: h, objet: it, surSoi, deTrop: !surSoi && !refus && ((sorte !== 'munition' && sorte !== 'autre') || !!entreeDe('trappings', it.trappingId, cat)?.valeurDeRevente) }];

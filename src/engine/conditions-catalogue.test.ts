@@ -100,7 +100,7 @@ it('évalue indépendamment le verrou déclaré par le type d’État', () => {
 
 it('plafonne le soin de Détermination en lisant la munition logée sous le même catalogue', () => {
   const soin = (cat: Catalogue) => {
-    const porteur = combattantDeTest({ kind: 'heros' });
+    const porteur = combattantDeTest({ camp: 'groupe' });
     poserLesBlessures(porteur, { ...porteur.wounds, current: 8 });
     expect(porteur.wounds.max).toBe(12);
     poserLEtat(porteur, 'munition-logee', 1, cat);

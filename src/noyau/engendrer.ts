@@ -145,7 +145,7 @@ export function engendrer(get: Get, set: Set, ecrit: Engendrer, porteurId: strin
   const effet: Engendrer = relance ? { ...ecrit, des: { ...desGardes(relance.des, ecrit.relance!), ...ecrit.des } } : ecrit;
   const suite = tirerLaSuite(get, set, gen, effet.des ?? {}, effet, porteurId === undefined ? {} : { flowPorteur: { heroId: porteurId } });
   if ('des' in suite) return journaliser(get, set, ecrireLaSortie(get, set, gen, suite.des, effet, porteurId));
-  openSequence(get, set, { title: gen.label, icon: 'navigation/des', purpose: sequenceDAccueil(get()), steps: [suite.etape] });
+  openSequence(get, set, { title: dataLabel(gen.label), icon: 'navigation/des', purpose: sequenceDAccueil(get()), steps: [suite.etape] });
 }
 
 /** La rangée que l'étape `etape` a tirée parmi `rangees` : sa cible au Codex et son libellé. */

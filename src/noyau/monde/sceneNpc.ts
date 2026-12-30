@@ -5,13 +5,13 @@
  * fiche, quelle que soit la porte par laquelle la partie le rencontre (#1882), et ce que la partie écrit sur elle se garde
  * (`ficheDuPnjDeScene`, #2333).
  */
+import { liveMorphRef } from '../../engine/formeDEmprunt';
 import { nomDe, nomDuCorps } from '../../engine/nom';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { porteLesDetails } from '../../data/schemas/catalogue/creation';
 import type { Combatant } from '../../engine/types';
-import { liveMorphRef } from '../../engine/polymorph';
 import { memoParIdentiteEtDeps } from '../../lib/memoParIdentite';
 import { memoByRef } from './sceneMemo';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
@@ -211,6 +211,10 @@ export function pnjAuPreset(
   const preset = resolvePresetCreature(presetId, presetDe, cat);
   return preset && spawnEnemy({ presetCreature: preset.creature, presetId }, id, { x: 0, y: 0 }, des, { appearance: preset.apparence, resolveTrapping }, cat);
 }
+
+/** Le vendeur de billets du preset `presetId` du narratif, sur sa fiche. EDO 09 l.67 */
+export const vendeurAuPreset = (s: Pick<Jeu, 'campaignNarratif'> & CatalogueDeLaPartie, presetId: string): Combatant | undefined =>
+  pnjAuPreset(presetId, `vendeur-${presetId}`, presetDuNarratif(s.campaignNarratif), sourceSansDe, objetDuNarratif(s.campaignNarratif, s.catalogue), s.catalogue);
 
 /** La fiche que le DOCUMENT de `scene` donne au personnage `id` (`ficheDuPersonnage`), sans ce que la partie a écrit
  *  sur lui : l'éditeur, la validation et les lectures de libellé. `undefined` quand l'id ne désigne aucun `personnage`, ou

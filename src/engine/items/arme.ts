@@ -6,6 +6,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { ArmeDerivee, ConsequenceDeManiement, TrappingData, TrappingResolver } from '../../data/schemas/trappings.types';
 import { slugId } from '../../data/schemas/slug';
 import { trappingDuCatalogue } from './naissance';
+import { tuSi } from '../ruleRefs';
 
 /** Convention d'AFFICHAGE des Dégâts (spec → chaîne) : la SEULE fonction qui décide « +BF » vs « +N »
  *  vs « +BF+N ». DÉRIVE l'affichage de la donnée structurée (`WeaponDamageSpec`, dans `types.ts`). */
@@ -54,6 +55,8 @@ export const CLES_INTRINSEQUES_D_OBJET = {
   passifDArme: true,
   removedQualities: true,
   minRangeBand: true,
+  minRangeM: true,
+  munitionOrdinaire: true,
   sizeFor: true,
   requiresMastery: true,
   manieAussi: true,
@@ -86,9 +89,9 @@ export function copierIntrinseques(source: ProprietesIntrinsequesDObjet, arme = 
   const copie: ProprietesIntrinsequesDObjet = {};
   for (const cle of Object.keys(CLES_INTRINSEQUES_D_OBJET) as (keyof typeof CLES_INTRINSEQUES_D_OBJET)[]) {
     const valeur = source[cle];
-    if (valeur !== undefined && (!arme || CLES_INTRINSEQUES_D_OBJET[cle])) Object.assign(copie, { [cle]: structuredClone(valeur) });
+    if (valeur !== undefined && (!arme || CLES_INTRINSEQUES_D_OBJET[cle])) Object.assign(copie, { [cle]: valeur });
   }
-  return copie;
+  return structuredClone(copie);
 }
 
 /** La `Weapon` du moteur d'un profil d'arme de DONNÉE (`ArmeDerivee`) : ses Groupes par leur id. */
@@ -217,7 +220,7 @@ export const weaponIdentity = (w: Weapon): string => w.trappingId ?? w.builtinId
 /** L'arme `w`, source d'un effet, quand le catalogue porte sa fiche ; une arme du récit ou née d'un sort n'en a pas. */
 export function sourceDeLArme(w: Weapon): EffectSource | undefined {
   const id = w.trappingId ?? w.builtinId;
-  return id === undefined ? undefined : { kind: 'objet', id };
+  return id === undefined ? undefined : tuSi(w.nomTu !== undefined, { kind: 'objet' as const, id });
 }
 
 /** Score de dégâts approximatif pour le tri (composante fixe ; « Spécial » → 0). */

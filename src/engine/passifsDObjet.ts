@@ -11,10 +11,12 @@ import { donsRetenus, lecteurDeQualites, qualitesQuiServent, type PorteurDObjets
 import {
   passifsDeLaFiche,
   passifsDeLInstance,
+  sourceDeLaQualite,
   type ResolvedQuality,
 } from './qualities/dispatch';
 import type { EffectSource, ItemInstance } from './types';
 import { isHeld } from './weaponLoad';
+import { tuSi } from './ruleRefs';
 
 /** `it` agit-il sur son porteur : porté ou tenu, ou tenu en main principale quand sa fiche l'exige (`enMainPrincipale`).
  *  ADE II 21 l.440 */
@@ -38,7 +40,7 @@ const lecteurDesFiches = (retient: (op: OpPassive) => boolean) => (c: PorteurDOb
   (c.items ?? []).flatMap((objet) => {
     if (!objet.trappingId || !passifsDeLaFiche(objet).some(retient) || !objetAgissant(c, objet)) return [];
     const ops = passifsDeLaFiche(objet).filter(retient);
-    return [{ objet, src: { kind: 'objet' as const, id: objet.trappingId }, ops: objet.spec === undefined ? ops : passifsDeLInstance(ops, { arg: objet.spec }) }];
+    return [{ objet, src: tuSi(objet.nomTu !== undefined, { kind: 'objet' as const, id: objet.trappingId }), ops: objet.spec === undefined ? ops : passifsDeLInstance(ops, { arg: objet.spec }) }];
   });
 
 /** Ce qui fait d'un don `don` de la Qualité `q` le même don qu'un autre : son écriture en donnée, et l'argument de l'instance. */
@@ -55,7 +57,7 @@ function lecteurDesQualites(retient: (op: OpPassive) => boolean): (c: PorteurDOb
   return (c, cat) => {
     const dons = (c.items ?? []).filter((objet) => sertSonPorteur(objet, cat)).map((objet) => qualitesQuiServent(c, objet, cat).flatMap((q) => q.passive.filter(sert).map((op) => ({ objet, q, op }))));
     return donsRetenus(dons, ({ q, op }) => cleDuDonDeQualite(q, op)).flat()
-      .map(({ objet, q, op }) => ({ objet, src: { kind: 'qualite', id: q.id }, ops: [op] }));
+      .map(({ objet, q, op }) => ({ objet, src: sourceDeLaQualite(q), ops: [op] }));
   };
 }
 

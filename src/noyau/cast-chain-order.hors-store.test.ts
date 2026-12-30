@@ -37,7 +37,7 @@ describe('Sort de zone opposé : la pose d’abord', () => {
       naitreDOffice(jeu);
       jeu().lancerLeCombat('enc-mutants');
       jeu().fenetreValider('debutDuRound');
-      const H = jeu().battle!.combatants.find((c) => c.kind === 'heros')!;
+      const H = jeu().battle!.combatants.find((c) => c.camp === 'groupe')!;
       H.spells = [sortDeZone.id];
       H.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }];
       expect(castZoneSpell(jeu, banc.setState, H, sortDeZone.id, null)).toBe(true);

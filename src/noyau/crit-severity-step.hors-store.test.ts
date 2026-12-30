@@ -2,7 +2,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
-import { critSeverityDecl, CRIT_TABLE_IDS, STRUCTURE_CRIT_TABLE } from './combat/critique';
+import { critSeverityDecl, CRIT_TABLE_IDS } from './combat/critique';
+import { STRUCTURE_CRIT_TABLE } from './combat/critiqueDeStructure';
 import { rollTableStep, tableSpec, tableStepDef } from './cascade';
 import { stepInteraction } from './interactionDEtape';
 import { draineCascade, draineEtapes } from './cascade.testkit';
@@ -62,8 +63,8 @@ function startFight() {
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const E = b.combatants.find((c) => c.kind === 'ennemi')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const E = b.combatants.find((c) => c.camp === 'ennemis')!;
   poserLInventaire(H, (H.items ?? []).filter((i) => i.kind !== 'armor')); H.armour = { ...SANS_PA }; // aucune PA → la Déviation Critique (LDB 63) ne s'offre pas : on isole la fenêtre de sévérité
   return { H, E };
 }

@@ -109,7 +109,7 @@ describe('#1595 — le pilote immédiat s’arrête sur un groupe anéanti EN VO
       return undefined;
     } } });
     const steps: CascadeStep[] = [{ id: 'a', kind: cleDeFixture('sondeWipe'), label: fixtureText('A') }, { id: 'b', kind: cleDeFixture('sondeWipe'), label: fixtureText('B') }];
-    const r = runCascadeImmediate(get, set, steps, { title: 'T', purpose: 'test' });
+    const r = runCascadeImmediate(get, set, steps, { title: fixtureText('T'), purpose: 'test' });
     expect(get().partyWiped).toBe(true);
     expect(r).toBeUndefined();
     expect(vus).toEqual(['a']);

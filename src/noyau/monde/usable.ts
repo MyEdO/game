@@ -91,8 +91,8 @@ export function actionNeuve(actions: readonly ActionAuthoree[]): ActionAuthoree 
 }
 
 /** Le préfixe de chaque marque d'épuisement du monde : un déclencheur `once` joué (`marqueDuDeclencheur`), une action
- *  `unique` jouée (`cleActionJouee`), une feuille ramassée (`cleFeuilleRamassee`). */
-export const MARQUES_DU_MONDE = { declencheur: '__trigger_', action: '__action_', feuille: '__ramasse_' } as const;
+ *  `unique` jouée (`cleActionJouee`), une feuille ramassée (`cleFeuilleRamassee`), une rencontre ouverte (`marqueDeRencontre`). */
+export const MARQUES_DU_MONDE = { declencheur: '__trigger_', action: '__action_', feuille: '__ramasse_', rencontre: '__rencontre_' } as const;
 
 /** Les marques d'épuisement du monde (`MARQUES_DU_MONDE`) des drapeaux `flags` : communes à toutes les bandes. PUR.
  *  MyEdO/game#5325 */
@@ -102,6 +102,9 @@ export const marquesDuMonde = (flags: Record<string, boolean>): Record<string, b
 /** Clé du drapeau qui ÉPUISE une action authorée `unique` sur une entité donnée. SOURCE UNIQUE :
  *  l'exécuteur la pose, le dériveur et les halos la lisent. */
 export const cleActionJouee = (entId: string, actionId: string): string => `${MARQUES_DU_MONDE.action}${entId}_${actionId}`;
+
+/** Le drapeau de la rencontre `id` dont les membres ont subi leur ouverture (`EncounterMember.ops`) : rouverte, elle ne la rejoue pas. */
+export const marqueDeRencontre = (id: string): string => `${MARQUES_DU_MONDE.rencontre}${id}`;
 
 /**
  * Clé du drapeau qui ferme UNE feuille donneuse d'une action authorée : en combat, on ramasse un objet

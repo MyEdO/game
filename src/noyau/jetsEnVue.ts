@@ -7,6 +7,7 @@
  * Une ligne sépare la cible annoncée, le résultat du dé et son état de présentation. Le calendrier de révélation
  * `netOwnership.jetFigeRevele` sur `JET_FIGE` gouverne les faits du dé figé et de l'opposition (#990).
  */
+import type { PlayerText } from '../i18n/playerText';
 import { categorieDeLEntreeDeLEnjeu, interpolerLEnjeu, type IssuesDuJet } from '../data/schemas/catalogue/enjeux';
 import type { Jeu } from './etat';
 import { marchandageEnVue, type MarchandageEnVue } from './marchandageEnVue';
@@ -40,7 +41,7 @@ import type {
   RaisonDuRetrait,
   Weapon,
 } from '../engine/types';
-import { CHAR_LABELS, locationLabel, sommeDesModificateursDR } from '../engine/types';
+import { locationLabel, sommeDesModificateursDR } from '../engine/types';
 import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { garanti } from '../lib/garanti';
 import type { Status } from '../engine/money';
@@ -108,6 +109,7 @@ import { defenseDeLEtape, parryWeaponOf } from './combat/oppositionDuCoup';
 import { JET_FIGE, jetFigeRevele, ownsLocal } from './netOwnership';
 import { estLeMJ } from './sieges';
 import { tonDuFait } from './recapLine';
+import type { SequencePotOutcome } from '../engine/sequenceVocab';
 import type { Designe, RecapTone, SourceDuFait } from '../engine/journal';
 import {
   type ChampDeReserve,
@@ -121,6 +123,7 @@ import {
   type FaitDeNiveauDeCarriere,
   type IssueDeMaladie,
   type IssueDObjet,
+  type QualitesApprises,
   type MitigationDesBlessures,
   type ObjetTenu,
   type OpAppliquee,
@@ -184,7 +187,7 @@ export interface CompositionDeJet {
 
 type DonneesDeLigne =
   | { genre: 'test'; qui: string | null; poste?: { nom: string; enjeux?: Readonly<IssuesDuJet> }; test: string; cible: number | null; jet: DeDuTest | null; sort?: ReferenceDeSort; mods?: ModLine[]; modsDR?: LigneDeDR[]; composition?: CompositionDeJet; seuil?: RollBreakdown['seuil']; /** Les sources d'Avantage et de Désavantage que porte la cible. CRB 024 l.50-54 */ sources?: readonly LigneDeSource[] }
-  | { genre: 'table'; qui: string | null; table: string; jet: { d100: number; effectif: number; /** Ce que dit la rangée, ou la fiche de Codex qui porte sa prose (`ditDeLaRangee`). */ ligne: string | CodexTarget } | null }
+  | { genre: 'table'; qui: string | null; table: string; jet: { d100: number; effectif: number; /** Ce que dit la rangée, ou la fiche de Codex qui porte sa prose (`ditDeLaRangee`). */ ligne: string | CodexTarget; issueDuPot?: SequencePotOutcome } | null }
   | { genre: 'de'; qui: string | null; de: string; jet: { naturel: number; total: number; lecture: string } | null };
 
 /**
@@ -294,6 +297,10 @@ export interface DetailDObjet {
   estimation?: { min: number; max: number };
   /** `meprise` : les Particularités soupçonnées à tort. ADE II 21 l.51-52 */
   soupcons?: readonly { id: string }[];
+  /** `identifiee`, `reconnues`, `magique` : les Qualités découvertes. ADE II 21 l.47-52 ; LDB 10 l.334 */
+  apprises?: QualitesApprises;
+  /** `evaluee` : l'objet reste non identifié. LDB 59 l.41 */
+  inconnu?: true;
 }
 
 /**
@@ -460,7 +467,7 @@ export interface DetailDeMort {
  * Le détail d'une conséquence de genre `presence`. LDB 17 l.31 ; LDB 47 l.29 ; #215 ; #237
  */
 export interface DetailDePresence {
-  /** La raison de l'entrée dans la rencontre (`valeur` +1) : `invocation`, `reconstitution`, `renfort`, `assailli` ou `rejoint` ; de la
+  /** La raison de l'entrée dans la rencontre (`valeur` +1) : `invocation`, `reconstitution`, `abordage`, `renfort`, `assailli` ou `rejoint` ; de la
    *  sortie (`valeur` −1) : `reddition`, `prise`, `destin`, `naufrage`, `firstBlood`, `repousse`, `fuite`,
    *  `finDInvocation`, `damnation`, `retourABord`, `poursuite` ou `perche`. */
   raison: RaisonDeLEntree | RaisonDuRetrait;
@@ -735,18 +742,18 @@ export interface JetEnVue {
 
 type JetLuEnVue = Omit<JetEnVue, 'lignes'> & { lignes: LigneLue[] };
 
-const LIBELLES_DU_SOIN: Record<TestDeSoin, (cat: Catalogue) => string> = {
+const LIBELLES_DU_SOIN: Record<TestDeSoin, (cat: Catalogue) => PlayerText> = {
   guerison: (cat) => refLabel('skills', { id: 'guerison' }, undefined, cat),
   'soin-aux-animaux': (cat) => refLabel('skills', { id: 'soin-aux-animaux' }, undefined, cat),
   'metier-empoisonneur': (cat) => refLabel('skills', { id: 'metier', spec: 'empoisonneur' }, undefined, cat),
-  dexterite: () => CHAR_LABELS.dexterite,
+  dexterite: (cat) => refLabel('characteristics', { id: 'dexterite' }, undefined, cat),
 };
 
 /** Le libellé de ligne du Test d'un soin. */
-export const libelleDeTest = (test: TestDeSoin, cat: Catalogue = catalogueDuProcessus()): string => LIBELLES_DU_SOIN[test](cat);
+export const libelleDeTest = (test: TestDeSoin, cat: Catalogue = catalogueDuProcessus()): PlayerText => LIBELLES_DU_SOIN[test](cat);
 
 /** CRB 042 l.57 ; MSRC 07 l.11 */
-export const libelleDuSoin = (test: TestDeSoin, cat: Catalogue, mode?: HealMode): string =>
+export const libelleDuSoin = (test: TestDeSoin, cat: Catalogue, mode?: HealMode): PlayerText =>
   (soinSansTest(test, cat, null, mode) ? t(mode === 'remede' ? 'heal.remedeSansTest' : 'heal.bandageSeul') : libelleDeTest(test, cat));
 
 /** Ce que nomme la ligne du Test d'incantation du `sort` d'id `spellId` : la Compétence testée (`castInfo`), et le sort. LDB 40 l.13 ; LDB 46 l.22-24 */
@@ -1161,7 +1168,7 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
     const r = step.table.auMJ && !estLeMJ(s) ? null : step.table.result;
     const reference = { genre: 'table', id: step.table.tableId } as const;
     return [vue('cascadeTirage', [{ genre: 'table', qui: step.actorId ?? null, table: rencontreTiree(step, cat) ?? libelleDeTable(step, cat) ?? step.label ?? step.id,
-      reference, jet: r ? { d100: r.roll, effectif: r.die, ligne: ditDeLaRangee(tableStepDef(step.table.tableId, cat), r.id, r.lines) } : null, ...faitsPublies(s, step, faitsDeLEtape(s, step)) }])];
+      reference, jet: r ? { d100: r.roll, effectif: r.die, ligne: ditDeLaRangee(tableStepDef(step.table.tableId, cat), r.id, r.lines), ...(r.issueDuPot ? { issueDuPot: r.issueDuPot } : {}) } : null, ...faitsPublies(s, step, faitsDeLEtape(s, step)) }])];
   }
   if (step.lot) return [vueDuLot(s, step.lot)];
   if (step.de) {

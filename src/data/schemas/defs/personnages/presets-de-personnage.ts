@@ -34,7 +34,7 @@ import { recordDIds, ref, refs } from '../../grammaire/ref';
 import { affinerAvecCatalogues, type LecturesDuRaffinement } from '../../grammaire/raffinement';
 import { INSTANCIABLE_PAR_ID } from '../../grammaire/sousListes';
 import { apparencesDObjetsSchema, emblemeSchema, formesDeTeteSchema, mainSchema } from '../../grammaire/valeurs/objets';
-import { couleursSchema, sexeSchema } from '../../grammaire/valeurs/apparence';
+import { corpulenceSchema, couleursSchema, sexeSchema } from '../../grammaire/valeurs/apparence';
 import { ensembleDe, piecesDeLObjet, varianteDePiece } from '../../catalogue/garde-robe';
 import type { Catalogue } from '../../catalogue/catalogue';
 import { variantesPiecesSchema, varierSesPieces, type HabilleDEnsemble } from '../apparence/garde-robe';
@@ -46,7 +46,7 @@ const champs = {
   race: ref('raceAppearance'),
   gabarit: ref('gabarit').optional(),
   sex: sexeSchema,
-  build: z.number().min(0).max(1).optional(),
+  build: corpulenceSchema.optional(),
   tete: ref('gardeRobe', undefined, 'tete'),
   coiffure: ref('gardeRobe', undefined, 'coiffure').optional(),
   tenue: ref('gardeRobe', undefined, 'tenue').optional(),

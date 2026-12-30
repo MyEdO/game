@@ -25,6 +25,7 @@
 - [Antidotes — ZI 47](#antidotes--zi-47)
 - [Concoctions de monstre — ZI 41-50](#concoctions-de-monstre--zi-41-50)
 - [Breuvage, skataplasme et maletabac — LRCC 10, 21](#breuvage-skataplasme-et-maletabac--lrcc-10-21)
+- [Armes du clan Skryre et des autres clans — LRC 008, 073 ; LRCC 21](#armes-du-clan-skryre-et-des-autres-clans--lrc-008-073--lrcc-21)
 - [Dépecer un monstre et vendre les morceaux — ZI 41-50](#dépecer-un-monstre-et-vendre-les-morceaux--zi-41-50)
 - [Marché et armurerie d'Ulthuan (HEPG 09)](#marché-et-armurerie-dulthuan-hepg-09)
 - [Prothèses](#prothèses)
@@ -750,6 +751,94 @@ Prix et formes : `ZI 47 l.294-310`.
 > « Les utilisateurs de magie skavens portent souvent sur eux des préparations à base de poudre de malepierre leur permettant d'acquérir plus de pouvoir magique au moment où ils en ont besoin. Tout utilisateur de magie skaven peut absorber une dose de maletabac à priser lorsqu'il effectue un Test de Focalisation. Le tabac à priser fournit +1 DR au Test, mais en cas d'Incantation Imparfaite, il faudra ajouter +1d10 à tous les lancers du tableau d'Incantation Imparfaite. » — `LRCC 10 l.162`
 
 Table BREUVAGE SKAVEN : `LRCC 21 l.316-322`.
+
+---
+
+## Armes du clan Skryre et des autres clans — LRC 008, 073 ; LRCC 21
+
+**Source :** LRC 008 l.115-136, LRC 073 l.31-52, LRCC 21 l.133-225, LRCC 21 l.247-288
+
+### Règle
+
+#### Armes skavens › Tirer à la malepierre
+
+*Le Rat Cornu Compagnon* redonne ces armes avec d'autres valeurs : une règle optionnelle choisit le livre. (LRCC 21 l.260-264)
+
+| Arme, d'après *Le Rat Cornu* | Dégâts | Portée | Recharge |
+|---|---|---|---|
+| Pistolet à malepierre | +8 | 30 | 1 |
+| Mousquet à malepierre | +7 | 40 | 2 |
+| Jezaïl à malepierre | +11 | 120 | 4 |
+
+(LRC 008 l.133-135)
+
+| Arme, d'après son *Compagnon* | Dégâts | Portée | Recharge |
+|---|---|---|---|
+| Pistolet à malepierre | +9 | 30 | 1 |
+| Mousquet à malepierre | = | = | 2 |
+| Jezaïl à malepierre | +12 | 100 | 3 |
+
+(LRCC 21 l.262-264)
+
+- **L'Atout Malepierre** : l'attaque est magique, et chaque coup qui blesse donne une Exposition mineure à la Corruption. (LRC 008 l.115)
+- **Maladresse avec le pistolet, le mousquet ou le jezaïl** : lance 1d10. Sur 1, l'arme explose (Explosion 1) et se détruit. Sinon, lance sur le Tableau des Oups ! (LRCC 21 l.189, LRCC 21 l.217, LRCC 21 l.221)
+- **Jezaïl et munitions ordinaires** : Portée 72 et Dégâts +5. (LRCC 21 l.185)
+
+#### Armes skavens › Globes et gaz
+
+- **Globe de vent toxique qui se brise** : un nuage de 3 mètres de diamètre, pendant 1d10 − 1 Rounds. (LRC 008 l.127)
+- **Dans le nuage** : Test de Résistance Intermédiaire (+0) à chaque Round. Raté, 4 Blessures, sans compter l'armure ni l'Endurance. (LRC 008 l.127)
+- **Lancer raté** : lance 1d10. Sur 1, le globe tombe à tes pieds, intact. De 2 à 9, il tombe à 1d10 mètres de la cible. Sur 10, il se brise à tes pieds. (LRC 008 l.121-125)
+- **Sphère de mort** : un nuage deux fois plus grand. Test de Résistance Difficile (−20), ou 1d10 Blessures, réduites par l'Endurance et l'armure. (LRCC 21 l.225)
+
+#### Armes skavens › Armes à deux
+
+- **Le lance-maleflamme, la mitrailleuse et le mortier demandent deux skavens.** L'un vise, l'autre porte la munition. (LRCC 21 l.267)
+- **La foreuse à malepierre aussi.** L'un tient la pointe, l'autre porte le condensateur. (LRC 073 l.37)
+
+| 1d10 | Maladresse avec le lance-maleflamme |
+|---|---|
+| 1 | Il explose : 2d10 + 5 Dégâts à 5 mètres |
+| 2–9 | Fuite : 2 États *En flammes* à 3 mètres, 1 de 3 à 6 mètres |
+| 10 | Rien ne part ; tu peux tirer au Round suivant |
+
+(LRCC 21 l.199-203)
+
+| 1d10 | Maladresse avec la foreuse à malepierre |
+|---|---|
+| 1 | Sous terre, le tunnel s'effondre : 1d10 Dégâts et autant d'États *Empêtré* à qui la tient, 1d10 − 3 Dégâts à 5 mètres |
+| 2–6 | Elle casse, jusqu'à un Test de Métier (Ingénierie) Très Difficile (−30) |
+| 7–8 | Surchauffe : +16 Dégâts, puis elle explose après deux Rounds d'emploi de plus |
+| 9–0 | Elle explose : +12 Dégâts, Explosion 5 |
+
+(LRC 073 l.47-52)
+
+- **Mitrailleuse ratling** : lance 1d10 au premier tir qui suit la recharge. C'est l'Indice d'À répétition de la cartouchière. (LRCC 21 l.274, LRCC 21 l.288)
+- **Fusée-funeste, sur une Maladresse** : lance 1d100. Pétard mouillé, tir dévié de 2d10 mètres, ou explosion sur le tireur. (LRCC 21 l.133-139)
+
+### Preuves
+
+> « Les attaques des armes possédant l'Atout Malepierre sont considérées comme magiques. En plus des dégâts normaux, chaque coup causant des blessures provoque une Exposition mineure à la Corruption. » — `LRC 008 l.115`
+
+> « Lorsque le globe se brise, il libère un nuage de gaz toxique de 3 mètres de diamètre sur 3 mètres de haut. Le nuage persiste pendant 1d10–1 Round (un lancer de 1 indique qu'un courant d'air ou une brise assez forte permet de le disperser instantanément). Chaque Personnage se trouvant à l'intérieur du nuage doit effectuer un Test de **Résistance Intermédiaire (+0)**, modifié par le Talent Résistance (Poison) et tout autre facteur que le MJ juge pertinent. En cas d'échec, le Personnage en question subit 4 Blessures, sans tenir compte de l'armure et du Bonus d'Endurance. Ce Test doit être répété chaque fois qu'un Personnage termine son tour dans le nuage. » — `LRC 008 l.127`
+
+> « La foreuse à malepierre est un dispositif expérimental skaven qui permet une excavation rapide. Elle peut traverser les formations rocheuses les plus résistantes en seulement quelques secondes. Elle est alimentée par de la malepierre, ce qui la rend potentiellement très instable. La foreuse à malepierre exerce une influence corruptrice majeure. » — `LRC 073 l.33`
+
+> « La foreuse à malepierre se compose d'une pique avec une pointe de malepierre reliée à un condensateur à malepierre enveloppé de laiton par un enchevêtrement de tuyaux et de fils. Elle doit être manipulée par deux skavens : le premier doit porter le condensateur et le deuxième doit faire fonctionner la pointe. » — `LRC 073 l.37`
+
+> « Comme la plupart des inventions de la technomancie du clan Skryre, la foreuse à malepierre est dangereuse et peu fiable. En cas de Maladresse lors de son utilisation, effectuez un lancer selon le tableau suivant : » — `LRC 073 l.45`
+
+> « Semblable en certains points au jezaïl d'Arabie, le jezaïl à malepierre contient une petite quantité de malepierre incorporée dans l'arme lors de sa fabrication ; il en va de même pour ses munitions. Ce fusil peut utiliser de la poudre noire et des balles ordinaires, mais cela réduit sa Portée à 72 et ses Dégâts à +5. » — `LRCC 21 l.185`
+
+> « Si une attaque au jezaïl à malepierre résulte en une Maladresse, lancez 1d10. Si vous obtenez un 1, le jezaïl explose dans les mains de son manieur, s'autodétruisant dans une *Explosion 1* qui inflige les mêmes Dégâts qu'un tir réussi. Si vous obtenez un résultat entre 2 et 10, lancez un dé selon le *Tableau des Oups !* p. 160 de **WFJDR**. » — `LRCC 21 l.189`
+
+> « Il s'agit d'un globe de vent toxique encore plus puissant que la normale, capable de diffuser de grandes quantités de gaz mortel. La sphère de mort est donc identique à un globe de vent toxique ordinaire, mais libère un nuage de fumée deux fois plus important et force ses victimes à réussir un Test de **Résistance Difficile (–20)** pour résister à ses effets ; celles qui y échouent perdent perdent 1d10 Blessures, modifiées par leur Bonus d'Endurance et l'Armure. » — `LRCC 21 l.225`
+
+> « \*Ces armes nécessitent de grosses munitions ou d'autres composants séparés et requièrent donc une équipe d'au moins deux personnes pour être utilisées correctement. Le nombre figurant ici est l'Encombrement supporté par l'artilleur principal (le skaven qui vise avec l'arme et appuie sur la détente). Le *Tableau des munitions* ci-dessous indique la charge supplémentaire que doit porter le second skaven de l'équipe. » — `LRCC 21 l.267`
+
+> « \*\* Générez ce nombre la première fois que vous tirez avec une Mitrailleuse ratling après l'avoir rechargée. » — `LRCC 21 l.288`
+
+Tables : armes à distance `LRC 008 l.131-136` et `LRCC 21 l.245-264`, foreuse `LRC 073 l.41-52`, munitions `LRCC 21 l.271-282`.
 
 ---
 

@@ -104,6 +104,24 @@ describe('remplacerLesChamps — un texte demandé à la lecture ne se lit pas �
   });
 });
 
+describe('composer — la prose d’un livre en VO se dit à sa lecture (#7977)', () => {
+  it('la composition ne lit ni la prose ni son adresse au livre ; la lecture dit la VO une fois et rend le français tel quel', () => {
+    const lus: string[] = [];
+    const aLaDemande = (cle: string, valeur: unknown) => ({ enumerable: true, configurable: true, get: () => { lus.push(cle); return valeur; } });
+    const entree = (id: string, book: string) =>
+      Object.defineProperties({ id }, { desc: aLaDemande(`${id}.desc`, `prose de ${id}`), descRef: aLaDemande(`${id}.descRef`, { book }) });
+    const cat = composer({
+      'books.json': [{ id: 'livre-vo', langue: 'VO' }, { id: 'livre-vf', langue: 'VF' }],
+      'regles.json': [entree('vo', 'livre-vo'), entree('vf', 'livre-vf'), { id: 'muette', etapes: Object.defineProperty([], 0, aLaDemande('liste', 'un long texte')) }],
+    }, { regles: {}, proseVO: 'enClair' }, () => 'effet en clair');
+    expect(lus).toEqual([]);
+    const lire = () => ['vo', 'vf', 'muette'].map((id) => (cat['regles.json'] as unknown as { id: string; desc?: string }[]).find((e) => e.id === id)?.desc);
+    expect(lire()).toEqual(['effet en clair', 'prose de vf', undefined]);
+    const unFois = lus.length;
+    expect([lire(), lus.length]).toEqual([['effet en clair', 'prose de vf', undefined], unFois]);
+  });
+});
+
 describe('composerLaComposition — une composition incohérente est refusée, la chaîne cassée nommée', () => {
   it('une modification sans entrée est `modification-orpheline`', () => {
     expect(composerLaComposition(BIB, { regles: {}, modifications: { weaponGroups: { 'groupe-absent': { label: 'Absent' } } } }))

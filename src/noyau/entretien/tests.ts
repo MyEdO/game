@@ -16,7 +16,7 @@ import { finitHorsDeSaRegion } from '../maladiesDeRegion';
 import { ecrireLesLignes, lignesDEntretien } from './lignes';
 import { cureDiseases } from '../../engine/rest';
 import { touchActors } from '../combatOrParty';
-import { dissipationsEnAttente } from './horloge';
+import { garderPourLeBilan } from './horloge';
 import { dayIndex } from '../../engine/clock';
 import { estMembreHorsGroupe } from '../monde/combatants';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -31,7 +31,7 @@ import { plaiesOuvertesActives } from '../../engine/plaiesOuvertes';
 /** Un Test d'entretien, à l'id de son enjeu de nuit (#1117 point 5) : un `kind` inventé ne compile pas. */
 type TestDeNuit = Extract<Parameters<UpkeepDeferTest>[0], { difficulty: Difficulty }>;
 
-/** Un dé d'entretien qui n'est pas un Test : table ou dé nu. */
+/** Un dû d'entretien qui n'est pas un Test : table, dé nu ou choix. */
 type DeDEntretien<S = Exclude<Parameters<UpkeepDeferTest>[0], TestDeNuit>> = S extends { kind: unknown } ? Pick<S, Extract<keyof S, 'kind' | 'tirage' | 'de' | 'pourcent'>> : never;
 
 /** Un Test de Résistance d'entretien DIFFÉRÉ, prêt à devenir une étape de cascade de nuit, ou un tirage de Localisation
@@ -68,6 +68,7 @@ const tempsDuVoyageur = (s: Jeu, heroId: string): Weather | undefined => (trajet
 export function testDEntretien(h: Combatant, d: number, spec: Parameters<UpkeepDeferTest>[0], temps: Weather | undefined, cat: Catalogue): DeferredUpkeepTest {
   const commun = { heroId: h.id, label: spec.label, day: d, meta: spec.meta };
   if (spec.kind === 'temps-de-maladie') return { ...commun, kind: spec.kind, de: spec.de };
+  if (spec.kind === 'destin-de-maladie') return { ...commun, kind: spec.kind };
   if (spec.kind === 'echeance-de-jauge') return { ...commun, kind: spec.kind, de: spec.de };
   if (spec.kind === 'epreuve-de-maladie') return { ...commun, kind: spec.kind, tirage: spec.tirage };
   if (spec.kind === 'risque-de-maladie') return { ...commun, kind: spec.kind, pourcent: spec.pourcent };
@@ -113,7 +114,7 @@ export function differe(get: Get, set: Set, h: Combatant, d: number, onDeferTest
       const lignes = lignesDEntretien(cureDiseases(h, 1, String(spec.meta?.diseaseName), undefined, cat), h.id);
       set(touchActors(get()));
       ecrireLesLignes(get, lignes);
-      dissipationsEnAttente(get).push(...lignes);
+      garderPourLeBilan(set, lignes);
       return;
     }
     const test = testDEntretien(h, minute === undefined ? d : dayIndex(minute), spec, tempsDuVoyageur(get(), h.id), cat);

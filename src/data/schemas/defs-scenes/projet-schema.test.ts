@@ -233,7 +233,7 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
   });
 
   it.each([
-    ['un état sans `source`', (doc: Doc): void => void doc.narratif.etats.push({ id: 'etat-neuf', label: 'État neuf', forme: { kind: 'heros' } })],
+    ['un état sans `source`', (doc: Doc): void => void doc.narratif.etats.push({ id: 'etat-neuf', label: 'État neuf', forme: { kind: 'membre' } })],
     ['une clé en trop dans l’Effet porteur', (doc: Doc): void => void (doc.scenes[0].entities[0].usable.actions[0].flow.effet.bidon = 1)],
     ['l’objet visé sans `source`', (doc: Doc): void => void delete doc.narratif.objets[0].source],
   ] as const)('projet fautif (%s) : `sitesDeLaPortee` rend les mêmes sites, sans parse', (_cas, fauter) => {

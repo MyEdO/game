@@ -73,7 +73,7 @@ function volleyRow(v: SequenceVolleyRules, st: TavernVolleyState): { row?: Seque
 
 /** SCORE VIVANT d'un camp : ce que ses passages CLOS lui ont acquis (l'ACCUMULATEUR du socle), plus
  *  la formule DÉCLARÉE (famille 3) appliquée aux gains du passage EN COURS. La MÊME grandeur décide le
- *  dépassement de la cible exacte, le tableau de marque et le vainqueur — il n'y a pas deux comptes. */
+ *  dépassement de la cible exacte et le vainqueur — il n'y a pas deux comptes. */
 export function volleyScore(seq: SequenceState<TavernPayload>, camp: string): number {
   const p = seq.chargeUtile;
   return (seq.cumuls[camp] ?? 0) + sequenceScoreOf(seq.parametres.score?.[camp], p.volley?.gains?.[camp] ?? []);

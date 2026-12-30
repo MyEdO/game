@@ -123,8 +123,11 @@ export const fiche = {
   'eff.membreAuHasard.de': 'Membre du bord touché, au hasard',
   // ── Exposition hydrique (MSRC 53-56 — Maladies transmises par l'eau). ──
   'eff.maladieDeLEau': 'Maladie transmise par l’eau',
+  'eff.defaut.vision': 'Une vision terrifiante',
+  'eff.defaut.recrues': 'Candidats',
+  'eff.defaut.porte': 'Porte',
   'eff.titreDeLEau': 'Eau souillée',
-  'eff.expositionHydrique': 'Exposition hydrique ({mode}){detail}',
+  'eff.expositionHydrique': 'Exposition hydrique ({mode})',
   'eff.eauContamine': '{name} contracte quelque chose dans l’eau souillée…',
   // ── Phase C : narration des effets de scène/campagne au journal (noyau/effets/). ──
   'eff.groupe': 'Le groupe',
@@ -133,6 +136,9 @@ export const fiche = {
   'eff.commissionSansPort': '{label} : aucun autre port sur la carte, la commission tombe.',
   'eff.objectifPose': 'Objectif : {text}',
   'eff.objectifPoseAuPorteur': 'Objectif de {porteur} : {text}',
+  'eff.objectifRevele': 'Objectif secret révélé : {text}',
+  'eff.objectifReveleDuPorteur': 'Objectif secret {de}{porteur} : {text}',
+  'eff.affairePrivee': 'Affaire privée',
   'eff.objectifAccompli': 'Objectif atteint : {text}',
   'eff.objectifEchoue': 'Objectif manqué : {text}',
   // ── Carnet d'enquête (#670, mécanique maison) ──
@@ -302,6 +308,7 @@ export const fiche = {
   // Liants des faces d'affichage de la donnée (#1988) — lus AUSSI par les parseurs de saisie « format
   // livre » (`data/refFormatLivre.ts`) : l'affichage et la saisie partagent la même clé.
   'ref.ou': 'ou',
+  'ref.inconnue': 'Propriété inconnue',
   // Un objet que la campagne définit, hors du catalogue.
   'ref.objetDeCampagne': 'un objet de la campagne',
   // Ce que l'argument de l'instance désigne, dit sur la fiche qui le porte. ADE II 21 l.118-133
@@ -336,6 +343,7 @@ export const fiche = {
   'plan.nom': 'Le plan conseillé',
   'plan.suivre': 'Suivre le plan',
   'plan.dAbord': 'D’abord : {etapes}',
+  'plan.etapeRefusee': '{etape} ({refus})',
   'plan.dOffice': 'Suit son plan seul : {valeur}',
   'plan.objets': '{n} objet{s} · {prix}',
   'plan.etapes': '{n} étape{s} · {px} PX',

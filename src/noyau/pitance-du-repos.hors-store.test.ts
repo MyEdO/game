@@ -20,7 +20,7 @@ const VIVRE = 'ration-nourriture-preservee';
 const [ANNA, BERT] = ['anna', 'bert'];
 
 const heros = (id: string, rations: number) => combattantDeTest({
-  id, label: id, kind: 'heros', items: Array.from({ length: rations }, () => itemFromTrappingById('ration', idsDeTest)!),
+  id, label: id, camp: 'groupe', items: Array.from({ length: rations }, () => itemFromTrappingById('ration', idsDeTest)!),
 });
 
 /** Le banc au soir du premier jour, `rations` au sac de chacun ; en mer sur `cale` rations si elle est donnée. */

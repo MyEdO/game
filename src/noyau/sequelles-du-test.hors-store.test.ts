@@ -1,5 +1,6 @@
 /** LDB 18 l.271, l.275 ; CRB 038 l.218-246+254-302. La fiche du banc porte des séquelles de test.
  * Le d100 passe par le même modulateur que celui de la table. */
+import { poserLInventaire } from '../engine/items/pose';
 import { expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
@@ -24,7 +25,7 @@ const lesion = (traumaId: string, location: HitLocation = 'tete', complement: Pa
   ({ traumaId, location, crb: true, atteinte: entreeDe('traumas', traumaId, cat)?.effetCrb?.atteinte, label: 'Séquelle témoin', ...complement });
 
 function bancDe(...traumas: SequelleNeuve[]) {
-  const h = combattantDeTest({ id: 'temoin', kind: 'heros', traumas: avecSequelles([], traumas) });
+  const h = combattantDeTest({ id: 'temoin', camp: 'groupe', traumas: avecSequelles([], traumas) });
   const banc = ouvrirLeBanc({ catalogue: cat });
   banc.setState({ battle: null, party: [h] });
   const jet = (teste: CeQueTeste, de = 42, seuil = cible) => jeterLeDe({ porteur: h.id, teste }, de, seuil, undefined, policy, cat);
@@ -80,6 +81,12 @@ it('les deux oreilles, les deux yeux et le nez portent chacun sur leur sens', ()
   expect(atteinteDuSens(h, perception, 'vue', cat)).toHaveLength(0);
 });
 
+it('un cache-œil porté ne rend pas la vue à qui a perdu les deux yeux (CRB 098 l.18)', () => {
+  const { h } = bancDe(lesion('oeil-perdu', 'tete', { count: 2, prosthesis: [{ id: 'cache-oeil', cancels: 'all' }] }));
+  poserLInventaire(h, [{ uid: 'cache', trappingId: 'cache-oeil', label: 'Cache-œil', equipped: true } as never]);
+  expect([atteinteDuSens(h, perception, 'vue', cat).length, cibleSansVue(h).length]).toEqual([1, 1]);
+});
+
 it('le nez l’emporte sur le bonus de cicatrice, sans double compte', () => {
   const { jet } = bancDe(lesion('nez-ampute'), lesion('cicatrice-spectaculaire'));
   expect([jet({ skill: { id: 'intimidation' } }).sl, jet({ skill: { id: 'charme' } }).sl]).toEqual([3, -1]);
@@ -110,7 +117,7 @@ it.each([['oeil-perdu', 1, -5], ['oeil-perdu', 2, -10], ['oreille-perdue', 1, -5
   '%s ×%i : %i à tout Test de Sociabilité sous le LDB, la règle du CRB sous la 5e', (id, nombre, malus) => {
     const ecartDeLaCible = (catalogue: typeof cat, test: CeQueTeste) => {
       const cibleDe = (perdus: number) => {
-        const h = combattantDeTest({ id: 'temoin', kind: 'heros', traumas: avecSequelles([], Array.from({ length: perdus }, () => permanentAmputations([id], 'tete', 1, catalogue)).flat()) });
+        const h = combattantDeTest({ id: 'temoin', camp: 'groupe', traumas: avecSequelles([], Array.from({ length: perdus }, () => permanentAmputations([id], 'tete', 1, catalogue)).flat()) });
         consolidateAmputations(h, catalogue);
         return rollLine({ actor: h, test, difficulty: 'intermediaire' }, catalogue).target;
       };

@@ -3,9 +3,10 @@ import { nommerChamps } from '../../grammaire/meta';
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { flowDuSymptomeSchema } from '../../grammaire/mecanique/usages';
-import { hasConditionSchema } from '../../grammaire/mecanique/conditions';
+import { conditionSchema, hasConditionSchema } from '../../grammaire/mecanique/conditions';
 import { noeudTestFixe } from '../../grammaire/mecanique/tests';
-import { passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/mecanique/regimes';
 import { sujetDuJetSchema, type SujetDuJet } from '../../grammaire/mecanique/valeursDOp';
 import { idDe, ref } from '../../grammaire/ref';
 import { raffinementDeCatalogue } from '../../grammaire/raffinement';
@@ -14,12 +15,14 @@ import { delaiDeMaladieSchema } from '../../grammaire/valeurs/des';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import {
+  destinDeMaladieSchema,
   diseaseSymptomSchema,
   dureeDeMaladieSchema,
   epreuveTireeSchema,
   phaseDeMaladieSchema,
   prolongationSchema,
   selonLePorteurSchema,
+  sourceDExpositionSchema,
 } from '../../grammaire/maladie';
 
 export const file = 'maladies.json';
@@ -77,6 +80,12 @@ const champs = {
   testDeContraction: sujetDuJetSchema.optional(),
   incubation: delaiDeMaladieSchema,
   duration: dureeDeMaladieSchema,
+  /** LRCC 65 l.72, l.84 */
+  jusquALaMort: z.literal(true).optional(),
+  /** LRCC 65 l.84 */
+  destin: destinDeMaladieSchema.optional(),
+  /** LRCC 65 l.84 */
+  aLaMort: mecaniqueDe(REGIMES_DES_EFFETS_DECLENCHES).flow.optional(),
   symptoms: z.array(diseaseSymptomSchema),
   /** FOH 48 l.7, l.15 */
   selonLePorteur: z.array(selonLePorteurSchema).min(1).optional(),
@@ -90,6 +99,8 @@ const champs = {
   contaminatesWaterBarrel: z.boolean().optional(),
   /** MSR 53 l.21 ; EDO 81 l.13 ; Lustria 79 l.13, l.134 ; CRB 039 l.85. */
   contagionParContact: z.boolean().optional(),
+  /** LRCC 65 l.59-66 */
+  expositionQuotidienne: z.array(sourceDExpositionSchema).min(1).optional(),
   /** EDOC 052 l.57-61. */
   dailyTest: nommerChamps(z.strictObject({ test: noeudTestFixe(flowDuSymptomeSchema, { echecSeulServi: 'plat' }), symptom: idDe('symptome') }), { test: { label: 'Test' }, symptom: { label: 'symptôme' } }).optional(),
   /** EDOC 052 l.75. */
@@ -100,8 +111,8 @@ const champs = {
   reExposition: nommerChamps(z.strictObject({ prolonge: delaiDeMaladieSchema }), { prolonge: { label: 'prolongation' } }).optional(),
   /** Lustria 79 l.134. */
   neToucheQue: hasConditionSchema.optional(),
-  /** Lustria 79 l.101, l.111. */
-  epargne: hasConditionSchema.optional(),
+  /** Lustria 79 l.101, l.111 ; DSLF 113 l.33. */
+  epargne: conditionSchema.optional(),
   /** Lustria 79 l.17-19. */
   suite: z.array(phaseDeMaladieSchema).min(1).optional(),
   /** MDG 75 l.19. */
@@ -121,6 +132,9 @@ const doc = document(
     testDeContraction: { label: 'Sujet du Test de Contraction', hint: 'Résistance quand aucun autre Test n’est déclaré' },
     incubation: { label: 'Incubation', hint: 'Délai avant apparition des symptômes' },
     duration: { label: 'Durée', hint: 'Durée de la maladie' },
+    jusquALaMort: { label: 'Jusqu’à la mort', hint: 'Rien n’en guérit : réussi, le Test de fin de Durée ne fait que la prolonger ; raté, elle se prolonge avec ses suites, la dernière à chaque échec de plus' },
+    destin: { label: 'Point de Destin', hint: 'Un héros peut en dépenser un pour ne pas la contracter, puis un à chaque fin de Durée pour repousser son Test' },
+    aLaMort: { label: 'À la mort du malade', hint: 'Joué sur celui que la maladie tue' },
     symptoms: { label: 'Symptômes' },
     selonLePorteur: { label: 'Selon le porteur', hint: 'La première rangée dont le porteur répond à la Condition remplace la Difficulté de contraction et les symptômes' },
     prolongations: { label: 'Prolongations', hint: 'Ce qui frappe le porteur quand la maladie dure au-delà de sa Durée pour la Nᵉ fois' },
@@ -128,6 +142,7 @@ const doc = document(
     infectionPassive: { label: 'Effets passifs (infection)', hint: 'Effets actifs en continu tant que l’infection dure' },
     contaminatesWaterBarrel: { label: 'Contamine un baril d’eau' },
     contagionParContact: { label: 'Contagion par contact', hint: 'Dès l’infection, incubation comprise, le porteur expose les Personnages et les bêtes qui partagent sa vie, à la cadence de la règle « Contagion par contact »' },
+    expositionQuotidienne: { label: 'Exposition quotidienne', hint: 'Un seul Test de Contraction à la fin de chaque jour d’exposition, à la source la plus dure du jour ; une source absente d’ici garde la Difficulté de contraction' },
     dailyTest: { label: 'Test quotidien', hint: 'Jet porté par la maladie elle-même, roulé à chaque jour d’entretien (écart à EDOC 052 l.57, #674) ; sa branche d’échec porte la conséquence' },
     mutation: { label: 'Mue', hint: 'Au-delà de N jours de symptômes actifs, la maladie se transforme en une autre' },
     dureeAuFrais: { label: 'Durée décomptée aux vivres frais', hint: 'La Durée ne décroît que les jours où le porteur mange des vivres frais (MDG 75 l.31)' },
@@ -157,6 +172,15 @@ const doc = document(
     ).refine(
       (m: { epreuveTiree?: unknown; selonLePorteur?: unknown }) => !m.epreuveTiree || !m.selonLePorteur,
       { path: ['selonLePorteur'], message: 'Une Épreuve tirée ne varie pas selon le porteur.' },
+    ).refine(
+      (m: { jusquALaMort?: true; endTestDifficulty?: unknown; duration?: unknown }) => !m.jusquALaMort || (m.endTestDifficulty !== undefined && m.duration !== 'jusquAuTraitement'),
+      { path: ['jusquALaMort'], message: 'Une maladie jusqu’à la mort a une Durée chiffrée et un Test à sa fin.' },
+    ).refine(
+      (m: { destin?: unknown; jusquALaMort?: true }) => !m.destin || !!m.jusquALaMort,
+      { path: ['destin'], message: 'Le Point de Destin repousse le Test de fin de Durée d’une maladie jusqu’à la mort.' },
+    ).refine(
+      (m: { expositionQuotidienne?: unknown; contagionParContact?: unknown; epreuveTiree?: unknown }) => !m.expositionQuotidienne || (!m.contagionParContact && !m.epreuveTiree),
+      { path: ['expositionQuotidienne'], message: 'Une exposition quotidienne a sa propre cadence et décale une Difficulté de contraction déclarée.' },
     ).check(declarantsDesTests).check(voieDeContagion),
   },
 );

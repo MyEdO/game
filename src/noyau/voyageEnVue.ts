@@ -13,7 +13,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IconId } from '../data/schemas/icons/index';
 import type { IdDeCouche } from '../data/schemas/paysages/index';
 import { premiereVoie, voieSansVehicule } from '../engine/coque';
-import { cadreDe, placeById, profilDeVoyageDeLaRoute } from './worldMap';
+import { cadreDe, placeById, profilDeVoyageDeLaRoute, routeEnMer } from './worldMap';
 import { ECRAN_DE_LA_CARTE_DU_VOYAGE, planDepuis, type PlanMisEnPage } from './carteEnVue';
 import { activeDayWeather } from './meteoDuLieu';
 import { distanceDeRoute, type Distance } from '../engine/travel';
@@ -88,12 +88,13 @@ export function voyageEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, cat = catalog
   const meteo = activeDayWeather(s);
   const voie = plan.vehicle?.voie ?? premiereVoie(plan.mode, cat) ?? voieSansVehicule(cat)?.id;
   const temps = meteo && weatherCondition(meteo, cat);
+  const route = garanti(map.routes.find((r) => r.id === plan.routeId), plan.routeId, 'route du trajet');
   return {
     de: lieu(plan.fromPlaceId).label, vers: lieu(plan.toPlaceId).label,
     depart: plan.fromPlaceId, arrivee: plan.toPlaceId, route: plan.routeId, carte: planDepuis(s, map, lieu(plan.fromPlaceId), ECRAN_DE_LA_CARTE_DU_VOYAGE, cadreDe(map, { route: plan.routeId }), [plan.fromPlaceId, plan.toPlaceId]),
     mode: modeEnVue(plan.mode),
     voie: garanti(voie, plan.routeId, 'voie du trajet'),
-    unite: distanceDeRoute(plan.km, !!plan.sea).unite, km: plan.km, fait: plan.kmDone,
+    unite: distanceDeRoute(plan.km, routeEnMer(route, cat)).unite, km: plan.km, fait: plan.kmDone,
     relief: (plan.sea || plan.river ? undefined : profilDeVoyageDeLaRoute(map, plan.routeId, cat).relief) ?? null,
     meteo: meteo && temps ? { id: meteo, nom: temps.label, icone: temps.icon, couche: temps.couche ?? null } : null,
     evenements: (plan.evenements ?? []).map((e) => evenementEnVue(e, cat)),

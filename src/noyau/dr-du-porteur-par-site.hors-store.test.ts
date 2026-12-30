@@ -57,11 +57,11 @@ const DESORIENTE: Partial<Combatant> = { diseases: [{ id: 'thought-fog', phase: 
 const SEQUELLE: Partial<Combatant> = { traumas: [{ uid: 't', label: fixtureText('Déchirure'), kind: 'dechirure', severity: 'majeur', location: 'jambeG', crb: true, recoveryDays: 30, recoveryTotal: 30 }] as never };
 
 const heros = (over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => combattantDeTest({
-  id: 'h', label: 'H', kind: 'heros', pos: { x: 1, y: 1 }, weapons: [ARME], fate: 3, fortune: 3, resilience: 3, wounds: blessuresDeBase(80),
+  id: 'h', label: 'H', camp: 'groupe', pos: { x: 1, y: 1 }, weapons: [ARME], fate: 3, fortune: 3, resilience: 3, wounds: blessuresDeBase(80),
   characteristics: { 'capacite-de-combat': 45, agilite: 45, initiative: 45, intelligence: 45, sociabilite: 45 }, ...over,
 });
 const ennemi = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
-  id: 'e', label: 'E', kind: 'ennemi', pos: { x: 2, y: 1 }, weapons: [ARME], characteristics: { 'capacite-de-combat': 45 }, wounds: blessuresDeBase(80), ...over,
+  id: 'e', label: 'E', camp: 'ennemis', pos: { x: 2, y: 1 }, weapons: [ARME], characteristics: { 'capacite-de-combat': 45 }, wounds: blessuresDeBase(80), ...over,
 });
 function enCombat(h: Combatant, e: Combatant, cat: Catalogue): Banc {
   const banc = ouvrirLeBanc({ catalogue: cat, desFixes: true, cadence: 'manuel' });

@@ -64,7 +64,7 @@ describe('acheter un Sort commun sous chacun de ses Domaines (HEPG 35 l.27)', ()
 });
 
 /** Un combat entre le mage `w` des Domaines A et B et `cible`, au contact. */
-function combat(sorts: string[], champs: Parameters<typeof mageDeDeuxDomaines>[0] = {}, cible = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'ennemi', pos: { x: 4, y: 3 }, porteurDeFiche: FICHE_DE_TEST })) {
+function combat(sorts: string[], champs: Parameters<typeof mageDeDeuxDomaines>[0] = {}, cible = combattantDeTest({ id: 'cible', label: 'Cible', camp: 'ennemis', pos: { x: 4, y: 3 }, porteurDeFiche: FICHE_DE_TEST })) {
   poser(banc, [mageDeDeuxDomaines({ pos: { x: 3, y: 3 }, spells: sorts, ...champs }), cible], 'w');
   return g().battle!.combatants.find((c) => c.id === 'cible')!;
 }
@@ -94,7 +94,7 @@ describe('le réglage `domaine` de l’Incantation (HEPG 35 l.29 ; HEPG 37 l.11)
   it('le moteur retient le premier Domaine auquel sa cible n’est pas immunisée (VDM 80 l.16)', () => {
     const lancer = (traits: { id: string }[]) => {
       const heros = mageDeDeuxDomaines({ id: 'cible', traits, pos: { x: 4, y: 3 } });
-      const mage = mageDeDeuxDomaines({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, spells: [SORT_COMMUN.id], pos: { x: 3, y: 3 } });
+      const mage = mageDeDeuxDomaines({ camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, spells: [SORT_COMMUN.id], pos: { x: 3, y: 3 } });
       poser(banc, [mage, heros], 'w');
       banc.setState({ pendingCascade: null });
       castSpell(banc.getState, banc.setState, w(), g().battle!.combatants.find((c) => c.id === 'cible')!, SORT_COMMUN.id, null);

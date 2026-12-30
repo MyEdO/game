@@ -418,6 +418,10 @@ Formule : `max(1, 1d10 + (pions - 1) - BE - PA_min)`
 
 **Retrait** : **repos** (durée laissée au MJ selon le style de partie), sort ou effet divin ; dans certains cas (Encombrement), modifier la charge peut suffire.
 
+> « C'est le MJ qui va décider du temps nécessaire pour retirer un État _Exténué_, et ce, bien souvent en fonction du type de partie que vous jouez. » — `LDB 16 l.101`
+
+Valeur `maison`, règle optionnelle `extenue-recuperation` : une nuit de repos les retire tous (défaut) ; au choix de la table s'y ajoute, hors combat, un État retiré toutes les deux heures (« une heure ou deux »), ou par Round. MyEdO/game#6866
+
 > « C'est le MJ qui va décider du temps nécessaire pour retirer un État _Exténué_. » — `LDB 16 l.101`
 
 **Cumul** : oui (chaque pion ajoute -10 ; pas de plafond RAW précisé).

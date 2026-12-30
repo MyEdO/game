@@ -92,10 +92,10 @@ const FAMILLES: Famille[] = [
 /** Joue `f` sur un héros à `restantes` Blessures. */
 function apres(f: Famille, catalogue: ReturnType<typeof catalogueDuBanc>, restantes: number): Combatant {
   const banc = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
-  const h = { ...heroDuDuel(), ...combattantDeTest({ id: 'h', label: 'H', kind: 'heros', fate: 0, wounds: blessuresDeBase(40, 40), ...structuredClone(f.porteur) }) } as Combatant;
+  const h = { ...heroDuDuel(), ...combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', fate: 0, wounds: blessuresDeBase(40, 40), ...structuredClone(f.porteur) }) } as Combatant;
   if (f.combat) combatReduit(banc, testScene(), [h], 1);
   else {
-    banc.setState({ party: [h, combattantDeTest({ id: 'a', label: 'A', kind: 'heros', wounds: blessuresDeBase(40, 40) })] });
+    banc.setState({ party: [h, combattantDeTest({ id: 'a', label: 'A', camp: 'groupe', wounds: blessuresDeBase(40, 40) })] });
     banc.getState().lancerLaScene(testScene());
   }
   f.avant?.(banc);
@@ -145,7 +145,7 @@ describe('la séquence qu’ouvre la Blessure critique hors combat (LDB 18 l.17)
   const SOUFFLE_COUPE = 53;
   it.each([[false, 'attend sa main'], [true, 'se joue d’office']] as const)('porteur conduit par l’IA %s : elle %s', (aiControlled, _attendu) => {
     const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(), cadence: 'manuel', desFixes: true });
-    banc.setState({ party: [heroDuDuel(), { ...blesseDeTest(0, { id: 'h', kind: 'heros', fate: 0 }), aiControlled }] });
+    banc.setState({ party: [heroDuDuel(), { ...blesseDeTest(0, { id: 'h', camp: 'groupe', fate: 0 }), aiControlled }] });
     banc.getState().lancerLaScene(testScene());
     naitreDOffice(banc.getState);
     imposerLesD100(SOUFFLE_COUPE, 99);
@@ -159,7 +159,7 @@ describe('au cœur 5e, l’op `wounds` (CRB 038 l.9)', () => {
   it.each([[true, 1], [false, 0]] as const)('crochets du noyau %s : %i Blessure critique sur un excédent', (crochets, attendu) => {
     const catalogue = catalogueDuJeu5e();
     const banc = ouvrirLeBanc({ catalogue });
-    const h = blesseDeTest(2, { id: 'h', kind: 'heros', fate: 0 });
+    const h = blesseDeTest(2, { id: 'h', camp: 'groupe', fate: 0 });
     banc.setState({ scene: testScene(), party: [h] });
     applyOps(h, [BLESSE], { idNeuf: idsDeTest, auteurId: null, catalogue, ...(crochets ? crochetsDeBlessure(banc.getState, banc.setState) : {}) });
     draineCascade(banc.getState);

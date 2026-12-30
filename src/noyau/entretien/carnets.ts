@@ -39,11 +39,11 @@ const noter = (ent: Entretien, carnet: Carnet, h: Pick<Combatant, 'id'>, prix: n
   return true;
 };
 /** Le jour `jour` de `h` payé par sa compagnie (`cotisationDeLaCompagnie`), au coût d'un jour de son Statut tenu, daté de
- *  ce jour. LDB 57 l.36 ; LDB 66 ; MyEdO/game#7129 */
-export const payeParSaCompagnie = (ent: Entretien, h: Combatant, jour: number): boolean => {
+ *  ce jour ; `surLesSacs` : la table le tient, la bourse n'en paie rien. LDB 57 l.36 ; LDB 66 ; MyEdO/game#7129 ; MyEdO/game#5215 */
+export const payeParSaCompagnie = (ent: Entretien, h: Combatant, jour: number, surLesSacs = false): boolean => {
   const compagnie = garanti(ent.compagnieParHeros.get(h.id), h.id, 'compagnie du héros');
   const cout = coutDUnJour(h, ent.cat);
-  if (!noter(ent, ent.couverts, h, cout, compagnie, cotisationDeLaCompagnie(ent.get(), compagnie))) return false;
+  if (!surLesSacs && !noter(ent, ent.couverts, h, cout, compagnie, cotisationDeLaCompagnie(ent.get(), compagnie))) return false;
   dater(ent, h.id, jour, cout);
   h.gitePaye = jour;
   return true;

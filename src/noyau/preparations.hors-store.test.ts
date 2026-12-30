@@ -75,7 +75,7 @@ const CAT = catalogueDe('4e');
 const porte = (id: string, uid: string): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, uid });
 /** Le porteur, à `pb` Blessures sur 20, dont `froid` perdues par Exposition au froid. */
 const heros = (items: ItemInstance[], { pb = 20, froid, ...reste }: SurchargeDeCombattant & { pb?: number; froid?: number } = {}): Combatant => combattantDeTest({
-  id: 'h', label: 'H', kind: 'heros', items, wounds: blessuresDeBase(20, pb), ...(froid === undefined ? {} : { blessuresDExposition: { froid } }),
+  id: 'h', label: 'H', camp: 'groupe', items, wounds: blessuresDeBase(20, pb), ...(froid === undefined ? {} : { blessuresDExposition: { froid } }),
   skills: [{ ...HERBORISTE, characteristic: 'dexterite', advances: 10 }] as Combatant['skills'], ...reste,
 });
 const bancDe = (h: Combatant, catalogue = CAT): Banc => ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true, etat: { party: [h] } });

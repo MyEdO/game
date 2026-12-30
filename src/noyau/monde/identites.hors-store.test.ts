@@ -33,7 +33,7 @@ const narratif = (): NarratifBlock => ({
   etats: [{
     id: 'sosie', label: 'Le sosie', source: { book: 'ennemi-dans-l-ombre', page: 26, note: 'EDO 16 l.17' },
     forme: {
-      kind: 'heros',
+      kind: 'membre',
       identite: {
         ancres: ['Kastor', 'Lieberung'],
         reperes: [{ id: 'nom', fragment: 'Lieberung' }, { id: 'salutation', fragment: 'Cher Herr Lieberung' }, { id: 'complet', fragment: 'Kastor Lieberung' }],

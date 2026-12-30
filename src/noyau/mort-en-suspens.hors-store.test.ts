@@ -23,8 +23,8 @@ import { poserLesBlessures } from '../engine/characteristics';
 const { regles: _regles, ...base } = livreDe(catalogueDuBanc());
 const catalogue5e = (docs: Record<string, unknown> = {}) => composer({ ...base, ...docs } as never, { coeur: '5e', regles: {} });
 
-const mourant = (p: Partial<Combatant> = {}): Combatant => blesseDeTest(0, { id: 'h', label: 'Hilda', kind: 'heros', fate: 2, ...p });
-const compagnon = () => combattantDeTest({ id: 'a', label: 'Bruno', kind: 'heros' });
+const mourant = (p: Partial<Combatant> = {}): Combatant => blesseDeTest(0, { id: 'h', label: 'Hilda', camp: 'groupe', fate: 2, ...p });
+const compagnon = () => combattantDeTest({ id: 'a', label: 'Bruno', camp: 'groupe' });
 const etouffe = { label: 'Privé d’air', bonus: 0, duration: { scale: 'rounds', left: 99 }, suffocates: true } as const;
 
 function installer(party: Combatant[], entrees: EntreesDuBanc = {}): Banc {

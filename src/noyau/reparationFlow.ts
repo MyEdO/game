@@ -38,7 +38,7 @@ export function objetPorte(s: EtatDeReparation, uid: string): { porteurId: strin
   const porteurId = porteurDeLObjet(s, uid);
   const porteur = porteurId === undefined ? undefined : resolveCarrier(s, porteurId);
   const item = porteur && objetsDuPorteur(porteur).find((i) => i.uid === uid);
-  return item && porteurId !== undefined ? { porteurId, ...(porteur.kind === 'heros' ? { heros: porteur.hero } : {}), item } : undefined;
+  return item && porteurId !== undefined ? { porteurId, ...(porteur.nature === 'heros' ? { heros: porteur.hero } : {}), item } : undefined;
 }
 
 /** Le travail d'un héros sur l'objet porté `porte` : le réparer, ou (`ajuster`) l'ajuster au héros qui le porte, `pour` ;

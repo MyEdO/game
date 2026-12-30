@@ -107,7 +107,7 @@ describe('Étape hôte hors bataille : tenue, elle parque ; non tenue, ses verbe
       const c = m.porteur(true);
       banc.setState({ party: [autre, c] });
       startCascade(banc.getState, banc.setState, {
-        title: 'Autre', purpose: 'upkeep',
+        title: fixtureText('Autre'), purpose: 'upkeep',
         steps: [{ id: 'autre-1', kind: cleDeFixture('note'), actorId: autre.id, options: [{ key: 'a', label: fixtureText('A') }, { key: 'b', label: fixtureText('B') }] }],
       });
       m.ouvrir(c);
@@ -128,7 +128,7 @@ describe('Étape hôte en bataille : le héros IA qui incante (#3892)', () => {
     c.spells = [findSpellById('flechette')!.id]; c.pos = { x: 5, y: 5 }; poserLElan(c, 0);
     const ennemi = (id: string, x: number): Combatant => {
       const e = spawnEnemy({ ref: 'humain' }, id, { x, y: 5 }, sourceDeLaGraine);
-      e.kind = 'ennemi'; e.skills = []; e.spells = []; e.talents = []; poserLesBlessures(e, blessuresDeBase(30, 30, e));
+      e.camp = 'ennemis'; e.skills = []; e.spells = []; e.talents = []; poserLesBlessures(e, blessuresDeBase(30, 30, e));
       return e;
     };
     const battle = {

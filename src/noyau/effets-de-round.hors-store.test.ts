@@ -73,12 +73,12 @@ const SORTS = [ZONE, AU_TOUR, TANT_QUE, A_CHAQUE_ROUND, MUR, DES_CIEUX, FOUET];
 /** Un lanceur (Langue 85, Force Mentale 40), une cible à 6 m et son voisin à 2 m d'elle, en combat. */
 function ouvrirLeCombat(cible: Partial<Combatant> = {}, regles: Record<string, boolean> = {}): Banc {
   const lanceur = combattantDeTest({
-    id: 'lanceur', label: 'Lanceur', kind: 'heros', pos: { x: 2, y: 4 }, characteristics: { intelligence: 50, 'force-mentale': 10 * BFM },
+    id: 'lanceur', label: 'Lanceur', camp: 'groupe', pos: { x: 2, y: 4 }, characteristics: { intelligence: 50, 'force-mentale': 10 * BFM },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }], spells: SORTS.map((s) => s.id),
   });
-  const visee = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'ennemi', pos: { x: 5, y: 4 }, wounds: blessuresDeBase(200), ...cible });
+  const visee = combattantDeTest({ id: 'cible', label: 'Cible', camp: 'ennemis', pos: { x: 5, y: 4 }, wounds: blessuresDeBase(200), ...cible });
   const voisin = combattantDeTest({
-    id: 'voisin', label: 'Voisin', kind: 'ennemi', pos: { x: 6, y: 4 }, wounds: blessuresDeBase(200), characteristics: { endurance: 10 * BE },
+    id: 'voisin', label: 'Voisin', camp: 'ennemis', pos: { x: 6, y: 4 }, wounds: blessuresDeBase(200), characteristics: { endurance: 10 * BE },
     armour: { tete: 0, corps: 0, brasG: PA_DU_BRAS, brasD: PA_DU_BRAS, jambeG: 0, jambeD: 0 },
   });
   const order = [lanceur.id, visee.id, voisin.id];
@@ -87,7 +87,7 @@ function ouvrirLeCombat(cible: Partial<Combatant> = {}, regles: Record<string, b
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   };
   const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue: composerLeJeu({ regles }) });
-  banc.setState({ mode: 'battle', scene: { ...emptyScene('effets-de-round'), metresPerTile: 2 }, battle, party: [lanceur, ...(visee.kind === 'heros' ? [visee] : [])] });
+  banc.setState({ mode: 'battle', scene: { ...emptyScene('effets-de-round'), metresPerTile: 2 }, battle, party: [lanceur, ...(visee.camp === 'groupe' ? [visee] : [])] });
   return banc;
 }
 /** Lance `s` sur la cible à 7 DR (13 sous 85), ses étapes à jouer. */
@@ -126,7 +126,7 @@ describe('Les effets de Round d’un Sort', () => {
   });
 
   it('un héros tenu par un siège subit les Dégâts, puis son Test s’ouvre en étape influençable', () => {
-    const banc = ouvrirLeCombat({ kind: 'heros' });
+    const banc = ouvrirLeCombat({ camp: 'groupe' });
     incanter(banc, ZONE);
     expect(perte(banc, 'cible', () => finDeRound(banc))).toBe(8 + DR);
     expect(banc.getState().pendingCascade?.participants.map((s) => [s.kind, s.actorId])).toEqual([['testDeclenche', 'cible']]);
@@ -186,7 +186,7 @@ describe('Les Dégâts nés du DR du lancer', () => {
   });
 
   it('le fouet : 5 Dégâts sans DR, et un Test durci d’un cran par DR jusqu’à −30', () => {
-    const banc = ouvrirLeCombat({ kind: 'heros', characteristics: { ...profilDeTest(), 'force-mentale': 50 } });
+    const banc = ouvrirLeCombat({ camp: 'groupe', characteristics: { ...profilDeTest(), 'force-mentale': 50 } });
     let etapes: CascadeStep[] = [];
     expect(perte(banc, 'cible', () => {
       lancerLeSort(banc, FOUET);

@@ -66,12 +66,12 @@ describe('une fenêtre ouverte n’offre que ce que son verbe accepte', () => {
   it('Début du round (dome) : promouvoir et préempter n’offrent que des héros, chacun nommé', { timeout: 120_000 }, () => {
     auDebutDuRound((etat) => {
       const b = etat.battle!;
-      expect(b.combatants.some((c) => c.kind !== 'heros'), 'témoin : le dome a des ennemis').toBe(true);
-      const camp = (id: unknown) => b.combatants.find((c) => c.id === id)?.kind;
+      expect(b.combatants.some((c) => c.camp !== 'groupe'), 'témoin : le dome a des ennemis').toBe(true);
+      const camp = (id: unknown) => b.combatants.find((c) => c.id === id)?.camp;
       const promouvoir = argumentDe(etat, 'fenetreChoisir@debutDuRound#promouvoir', 'valeur');
       expect(promouvoir.saisie).toBe('choix');
       expect(promouvoir.valeurs!.length, 'témoin : un héros peut agir en premier').toBeGreaterThan(0);
-      expect(promouvoir.valeurs!.map((v) => camp(v.valeur)), 'promouvoir offre un non-héros').toEqual(promouvoir.valeurs!.map(() => 'heros'));
+      expect(promouvoir.valeurs!.map((v) => camp(v.valeur)), 'promouvoir offre un non-héros').toEqual(promouvoir.valeurs!.map(() => 'groupe'));
       expect(promouvoir.valeurs!.every((v) => v.libelle === b.combatants.find((c) => c.id === v.valeur)!.label)).toBe(true);
       expect(argumentDe(etat, 'fenetreChoisir@debutDuRound#viser', 'valeur').valeurs, 'sans tireur, aucune visée ne s’offre').toEqual([]);
       expect(fenetreADessiner(etat)!.gestes.find((g) => g.verbe === 'fenetreValider')!.rendu).toBe('bouton');
@@ -83,7 +83,7 @@ describe('une fenêtre ouverte n’offre que ce que son verbe accepte', () => {
       const victoire: Jeu = {
         ...etat,
         pendingRoundStart: null,
-        battle: { ...etat.battle!, over: 'victoire' },
+        battle: { ...etat.battle!, over: { groupe: 'victoire' } },
         pendingVictory: { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, gear: [], defeated: [{ nom: fixtureText('Griffon'), count: 1, creatureId: 'griffon', enVue: true }, { nom: fixtureText('Humain'), count: 1, creatureId: 'humain', enVue: true }, { nom: fixtureText('Pillard'), count: 2, enVue: true }], harvested: [], destinataires: {} },
       };
       const depecer = argumentDe(victoire, 'fenetreChoisir@victoire#depecer', 'valeur');
@@ -110,7 +110,7 @@ describe('une fenêtre de combat ne désigne que les combattants que son verbe a
 
   it('le combat monté vise le cavalier ou sa monture, rien d’autre', { timeout: 120_000 }, () => {
     const { E, etat } = leDuel();
-    const monture = etat.battle!.combatants.find((c) => c.kind === 'ennemi' && c.id !== E.id)!;
+    const monture = etat.battle!.combatants.find((c) => c.camp === 'ennemis' && c.id !== E.id)!;
     const couple: Jeu = { ...etat, pendingMountTarget: { ids: [E.id, monture.id] } };
     expect(valeurs(argumentDe(couple, 'fenetreChoisir', 'valeur'))).toEqual(['choix', [[E.id, E.label], [monture.id, monture.label]]]);
   });
@@ -118,12 +118,12 @@ describe('une fenêtre de combat ne désigne que les combattants que son verbe a
 
 describe('un argument qui désigne une ligne se choisit parmi les lignes que sa fenêtre nomme', () => {
   const lignes = (a: ArgumentDuGeste) => [a.saisie, a.valeurs?.map((v) => [v.valeur, v.libelle])];
-  const gear = [{ uid: 'L0', label: 'Épée', magic: false, effect: { type: 'giveTrapping', objet: { id: 'epee' } } }, { uid: 'L1', label: 'Bouclier', magic: false, effect: { type: 'giveTrapping', objet: { id: 'bouclier' } } }] as never;
+  const gear = [{ uid: 'L0', label: 'Épée', effect: { type: 'giveTrapping', objet: { id: 'epee' } } }, { uid: 'L1', label: 'Bouclier', effect: { type: 'giveTrapping', objet: { id: 'bouclier' } } }] as never;
   const nommees = ['choix', [['L0', 'Épée'], ['L1', 'Bouclier']]];
 
   it('Victoire : attribuer et évaluer désignent une ligne du butin, l’évaluation porte sur la victoire', { timeout: 120_000 }, () => {
     auDebutDuRound((etat) => {
-      const victoire: Jeu = { ...etat, pendingRoundStart: null, battle: { ...etat.battle!, over: 'victoire' }, pendingVictory: { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, gear, defeated: [], harvested: [], destinataires: {} } };
+      const victoire: Jeu = { ...etat, pendingRoundStart: null, battle: { ...etat.battle!, over: { groupe: 'victoire' } }, pendingVictory: { xp: {}, gold: { gold: 0, silver: 0, brass: 0 }, gear, defeated: [], harvested: [], destinataires: {} } };
       expect(lignes(argumentDe(victoire, 'fenetreChoisir@victoire#ligne', 'valeur'))).toEqual(nommees);
       expect(lignes(argumentDe(victoire, 'evaluerLObjet', 'aEvaluer'))).toEqual(nommees);
       const sansLigne: Jeu = { ...victoire, pendingVictory: { ...victoire.pendingVictory!, gear: [] } };
@@ -133,7 +133,7 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
 
   it('Butin hors combat : attribuer désigne une ligne du butin, l’évaluation porte sur le butin', { timeout: 120_000 }, () => {
     auDebutDuRound((etat) => {
-      const butin: Jeu = { ...etat, pendingRoundStart: null, battle: null, pendingLoot: { title: 'Coffre', gear } };
+      const butin: Jeu = { ...etat, pendingRoundStart: null, battle: null, pendingLoot: { title: fixtureText('Coffre'), gear } };
       expect(lignes(argumentDe(butin, 'fenetreChoisir@butin#ligne', 'valeur'))).toEqual(nommees);
       expect(lignes(argumentDe(butin, 'evaluerLObjet', 'aEvaluer'))).toEqual(nommees);
     });
@@ -142,8 +142,8 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
   it('Butin : evaluerLObjet offre chaque ligne, fermée par le refus de l’Évaluation quand aucun mode ne l’évalue', { timeout: 120_000 }, () => {
     auDebutDuRound((etat) => {
       const jour = dayIndex(etat.gameTime);
-      const manquee = [{ uid: 'L0', label: 'Épée', magic: false, effect: { type: 'giveTrapping', objet: { id: 'epee' }, identified: false, appraiseTriedDay: jour } }, { uid: 'L1', label: 'Bouclier', magic: false, effect: { type: 'giveTrapping', objet: { id: 'bouclier' }, identified: false } }] as never;
-      const butin: Jeu = { ...etat, pendingRoundStart: null, battle: null, pendingLoot: { title: 'Coffre', gear: manquee } };
+      const manquee = [{ uid: 'L0', label: 'Épée', effect: { type: 'giveTrapping', objet: { id: 'epee' }, identified: false, appraiseTriedDay: jour } }, { uid: 'L1', label: 'Bouclier', effect: { type: 'giveTrapping', objet: { id: 'bouclier' }, identified: false } }] as never;
+      const butin: Jeu = { ...etat, pendingRoundStart: null, battle: null, pendingLoot: { title: fixtureText('Coffre'), gear: manquee } };
       expect(butin.party.some((h) => (h.talents ?? []).some((x) => x.talentId === 'detection-d-artefact')), 'témoin : aucun détecteur').toBe(false);
       expect(argumentDe(butin, 'evaluerLObjet', 'aEvaluer').valeurs!.map((v) => [v.valeur, v.refus])).toEqual([['L0', t('refus.evaluationARetenter', { objet: 'Épée', jours: 1 })], ['L1', null]]);
     });

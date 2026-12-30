@@ -20,7 +20,7 @@ const etal = (stock: MerchantState['stock']): MerchantState => ({
   entityId: 'forgeron', compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, archetype: 'armurier', settlement: 'ville', stock, buyMarkup: 1, resaleRate: 0.5, cart: [],
   pendingDistribution: null, bargainBuy: null, bargainSell: null, bargainLocked: false,
 });
-const membre = (id: string) => withBourseMoney(combattantDeTest({ id, label: id, kind: 'heros', items: [], loadouts: [{ id: 'mains' }] }), fromBrass(100000), idsDeTest);
+const membre = (id: string) => withBourseMoney(combattantDeTest({ id, label: id, camp: 'groupe', items: [], loadouts: [{ id: 'mains' }] }), fromBrass(100000), idsDeTest);
 function comptoir(stock: MerchantState['stock'], commande = true): Banc {
   const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'commande-au-comptoir': commande }) });
   banc.setState({ party: [membre('anna'), membre('bern')], merchant: etal(stock) });

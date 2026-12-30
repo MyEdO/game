@@ -62,8 +62,8 @@ function auJet({ seed, roll, paTouche = 0, pieces, tenue, current = 20 }: Jet, l
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const cible = b.combatants.find((c) => c.kind === 'ennemi')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const cible = b.combatants.find((c) => c.camp === 'ennemis')!;
   poserLInventaire(cible, [...(cible.items ?? []).filter((i) => i.kind !== 'armor'), ...(lieu && pieces ? pieces(lieu) : [])]);
   cible.armour = { tete: 0, corps: paTouche, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 };
   recomputeLoadout(cible);
@@ -135,7 +135,7 @@ describe('aperçu au jet, puis application au lieu tiré, par `compteDuCoup`', (
     ['empoignade', (r: AttackResult, c: Combatant) => coupAApplique(r, true, c)],
     ['sauvegarde', (r: AttackResult) => toucheSauvee(r)],
     ['bouclier-anti-fleches', (r: AttackResult, c: Combatant) => {
-      const H = banc.getState().battle!.combatants.find((x) => x.kind === 'heros')!;
+      const H = banc.getState().battle!.combatants.find((x) => x.camp === 'groupe')!;
       H.pos = { x: 0, y: 0 };
       c.pos = { x: 12, y: 12 };
       c.activeEffects = [{ label: 'Bouclier', bonus: 0, arrowWard: { radiusM: 4 } }] as unknown as Combatant['activeEffects'];
@@ -181,8 +181,8 @@ describe('le verdict de relance naît sur la cible au compte', () => {
       banc.getState().fenetreValider('debutDuRound');
       banc.abandonner();
       const b = banc.getState().battle!;
-      const H = b.combatants.find((c) => c.kind === 'heros')!;
-      const cible = b.combatants.find((c) => c.kind === 'ennemi')!;
+      const H = b.combatants.find((c) => c.camp === 'groupe')!;
+      const cible = b.combatants.find((c) => c.camp === 'ennemis')!;
       H.spells = ['flechette'];
       H.skills.push({ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 });
       poserLesBlessures(cible, blessuresDeBase(20, current, cible));
@@ -231,8 +231,8 @@ function devieePuisApplication(cas: 'tas' | 'melee') {
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const [H, A] = b.combatants.filter((c) => c.kind === 'heros');
-  const [e1, e2] = b.combatants.filter((c) => c.kind === 'ennemi');
+  const [H, A] = b.combatants.filter((c) => c.camp === 'groupe');
+  const [e1, e2] = b.combatants.filter((c) => c.camp === 'ennemis');
   for (const c of [A, e1, e2]) poserLesBlessures(c, blessuresDeBase(20, 20, c));
   e2.important = true;
   const [cible, victime] = cas === 'tas' ? [e1, e2] : [e1, A];

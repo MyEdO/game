@@ -43,7 +43,7 @@ function espionneEffets(c: Combatant, effets: unknown[]): { lectures: number } {
 
 function mk(opts: { id?: string; current?: number; conditions?: Combatant['conditions']; fate?: number; advantage?: number; endurance?: number } = {}): Combatant {
   return combattantDeTest({
-    id: opts.id ?? 'h1', label: opts.id ?? 'Héroïne', kind: 'heros',
+    id: opts.id ?? 'h1', label: opts.id ?? 'Héroïne', camp: 'groupe',
     characteristics: opts.endurance === undefined ? undefined : { endurance: opts.endurance },
     wounds: blessuresDeBase(10, opts.current ?? 10),
     advantage: elanFixe(opts.advantage ?? 0),
@@ -464,7 +464,7 @@ describe.each([
   });
 
   it.runIf(regime !== 'aa')('un PNJ gardé à 0 Blessure, hébergé puis libéré (#5350)', () => {
-    const pnj = combattantDeTest({ id: 'pnj', label: 'PNJ', kind: 'pnj', characteristics: { endurance: 30 }, wounds: blessuresDeBase(10, 0) });
+    const pnj = combattantDeTest({ id: 'pnj', label: 'PNJ', camp: 'neutre', characteristics: { endurance: 30 }, wounds: blessuresDeBase(10, 0) });
     const r = oracle(() => ({ party: [], gardees: [structuredClone(pnj)] }), 20);
     expect(r.pnjsHeberges).toEqual([]);
     expect(r.fichesDesPnj.map((g) => g.fiche.roundsAtZero)).toEqual([regime === 'crb' ? undefined : 20]);

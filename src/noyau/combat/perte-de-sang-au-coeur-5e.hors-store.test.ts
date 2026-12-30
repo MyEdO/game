@@ -50,13 +50,13 @@ function duel(pb: number, choix: { aa?: boolean; deux?: boolean; ennemi?: boolea
   const { getState, setState } = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
   const saigne = () => [{ id: 'hemorragique', value: 2, sourceId: 'source' }];
   const h = blesseDeTest(pb, {
-    id: 'h', kind: 'heros', pos: { x: 2, y: 2 }, fate: 1, conditions: choix.ennemi ? [] : saigne(),
+    id: 'h', camp: 'groupe', pos: { x: 2, y: 2 }, fate: 1, conditions: choix.ennemi ? [] : saigne(),
   });
   if (choix.inconscient) projeterLesEtats(h, [...h.conditions, { id: 'inconscient', value: 1 }, ...(choix.autrePerte ? [{ id: 'autre-perte', value: 1 }] : [])]);
-  const autre = combattantDeTest({ id: 'autre', kind: 'heros', pos: { x: 4, y: 3 } });
+  const autre = combattantDeTest({ id: 'autre', camp: 'groupe', pos: { x: 4, y: 3 } });
   if (choix.deux) { poserLesBlessures(autre, { ...autre.wounds, current: 0 }); projeterLesEtats(autre, saigne()); }
   const e = blesseDeTest(choix.ennemi ? pb : 10, {
-    id: 'e', kind: 'ennemi', pos: { x: 7, y: 7 }, porteurDeFiche: FICHE_DE_TEST, conditions: choix.ennemi ? saigne() : [],
+    id: 'e', camp: 'ennemis', pos: { x: 7, y: 7 }, porteurDeFiche: FICHE_DE_TEST, conditions: choix.ennemi ? saigne() : [],
   });
   const order = [e.id, h.id, autre.id];
   setState({

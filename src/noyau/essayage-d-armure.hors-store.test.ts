@@ -44,7 +44,7 @@ const objet = (id: string, plus: Partial<ItemInstance> = {}, cat = CAT): ItemIns
 function groupe(items: ItemInstance[] = [], { catalogue = CAT, b = {} as Partial<Combatant> } = {}) {
   const banc = ouvrirLeBanc({ graine: 7, desFixes: true, catalogue });
   const heros = (id: string, porte: ItemInstance[] = [], plus: Partial<Combatant> = {}) => {
-    const h = combattantDeTest({ id, kind: 'heros', items: porte, ...plus });
+    const h = combattantDeTest({ id, camp: 'groupe', items: porte, ...plus });
     recomputeLoadout(h, catalogue);
     return h;
   };
@@ -66,7 +66,7 @@ function groupe(items: ItemInstance[] = [], { catalogue = CAT, b = {} as Partial
 /** `a` reçoit le butin d'un vaincu de Taille `size` qui portait `piece`. */
 function duVaincu(piece: ItemInstance, { size = undefined as Combatant['size'], catalogue = CAT } = {}) {
   const g = groupe([], { catalogue });
-  const vaincu = combattantDeTest({ id: 'vaincu', kind: 'ennemi', items: [{ ...piece, equipped: true }], dead: true, ...(size ? { size } : {}) });
+  const vaincu = combattantDeTest({ id: 'vaincu', camp: 'ennemis', items: [{ ...piece, equipped: true }], dead: true, ...(size ? { size } : {}) });
   g.banc.setState({ battle: { ...batailleDeTest([...g.s().party, vaincu]), order: [...g.s().party.map((h) => h.id), 'vaincu'], turn: 0, log: [], butinDesVaincus: true } });
   expect(checkBattleOver(g.s, g.banc.setState)).toBe(true);
   g.s().fenetreFermer('victoire');

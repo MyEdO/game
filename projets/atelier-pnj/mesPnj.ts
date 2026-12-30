@@ -10,7 +10,7 @@ import { areneDuCombat, RENCONTRE_DE_L_ARENE } from '../../src/hote/combat';
 import { brouillonALaForme } from '../../src/hote/brouillonEcrit';
 import { stockageWeb } from '../../src/hote/stockageWeb';
 import { ecrireLeTexte, lireLeTexte, retirerLaCle } from '../../src/lib/stockage';
-import { entreeDe, etatCivilDuBrouillon, refusDeLEdition, humanizeRefus, refusDuBrouillon, toBrass } from '../../src/noyau';
+import { entreeDe, etatCivilDuBrouillon, refusDeLEdition, humanizeRefus, refusDuBrouillon, toBrass, type CampDeLaRencontre } from '../../src/noyau';
 import { aLaBourse, bourseDuPersonnage } from './possessions';
 import {
   auNomFixe,
@@ -36,6 +36,9 @@ import { CLE_DU_PNJ_EN_COURS_V4, CLE_DU_STOCKAGE_V4, convertirLeDocumentV4 } fro
 import { CLE_DU_PNJ_EN_COURS_V5, CLE_DU_STOCKAGE_V5, convertirLeDocumentV5 } from './conversion-v5';
 import { auxNomsDuJour, CLE_DU_PNJ_EN_COURS_V6, CLE_DU_STOCKAGE_V6, convertirLeDocumentV6 } from './conversion-v6';
 import { LONGUEURS, SORTES_DE_DESCRIPTIONS, type Descriptions } from '../../src/hote/ficheDePnj';
+
+/** Les deux camps d'une rencontre de l'atelier. */
+export type CampDeLAtelier = Extract<CampDeLaRencontre, 'groupe' | 'ennemis'>;
 
 /** La marque du document de l'atelier. */
 export const FORMAT = 'atelier-des-pnj';

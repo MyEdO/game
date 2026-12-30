@@ -7,7 +7,7 @@
  */
 import {
   auDRRequis, catalogueDu, cleDuGeste, fenetreDuJeu, fermeturesDeLaFenetre, horlogeVirtuelle, isActionLocked, isOutOfAction, stepInteraction, VERBE_DE_CHOIX, VERBE_DE_REGLAGE, verbeDeJetDe,
-  type CatalogueDeLaPartie, type Combatant, type FenetreDuJeu, type GesteDuJeu, type IdDEntiteDeScene, type IdDeHeros, type Intention, type ItemInstance, type IssueDuGroupe, type Jeu, type ResultatDeLAppel,
+  type CatalogueDeLaPartie, type Combatant, type FenetreDuJeu, type GesteDuJeu, type IdDEntiteDeScene, type IdDeHeros, type Intention, type ItemInstance, type IssueDuCamp, type IssuesDesCamps, type Jeu, type ResultatDeLAppel,
 } from '../noyau/index';
 import { appelDuGeste } from './elements';
 import { envoyerLIntention } from './geste';
@@ -30,12 +30,13 @@ export interface LotAuSol {
   objets: ItemInstance[];
 }
 
-/** L'issue d'une rencontre close : son vainqueur, le groupe qu'elle rend (`Jeu.party`, ce qui ne vit que le temps de la
+/** L'issue d'une rencontre close : celle du groupe, celle de chaque camp, le groupe qu'elle rend (`Jeu.party`, ce qui ne vit que le temps de la
  *  rencontre levé), les lots que ses héros ont laissés au sol, le Destin que chacun de ses héros engagés (`herosEngages`) a
  *  perdu pendant elle (son `fate` d'avant moins celui d'après), ceux qu'elle a tués, et les héros qu'elle a mis hors
  *  d'elle vivants, par leur raison (`exitReason`, que la levée efface), relevés à sa fin. */
 export interface RencontreClose {
-  issue: IssueDuGroupe;
+  issue: IssueDuCamp;
+  issues: IssuesDesCamps;
   groupe: Combatant[];
   auSol: LotAuSol[];
   destinDepense: Record<IdDeHeros, number>;
@@ -134,19 +135,20 @@ function bilanDesEngages(avant: readonly Combatant[], apres: readonly Combatant[
   };
 }
 
-/** Le témoin de la rencontre ouverte dans `avant` : nourri de chaque état qu'elle traverse, il retient son issue et les
+/** Le témoin de la rencontre ouverte dans `avant` : nourri de chaque état qu'elle traverse, il retient ses issues et les
  *  héros qu'elle a mis hors d'elle dès que le combat est fini (`battle.over`), et rend la rencontre close
  *  (`RencontreClose`) à la sortie de l'écran de fin, `null` avant. */
 export function temoinDeLaRencontre(avant: Jeu): (e: Jeu) => RencontreClose | null {
   const groupe = structuredClone(avant.party);
   const engages = structuredClone(herosEngages(avant));
   const solAvant = { ...avant.objetsAuSol };
-  let issue: RencontreClose['issue'] | null = null;
+  let issues: IssuesDesCamps | null = null;
   let sorties: RencontreClose['sorties'] = {};
   return (e) => {
-    if (issue && !e.battle?.over) {
+    if (issues && !e.battle?.over) {
       return {
-        issue,
+        issue: issues.groupe,
+        issues,
         groupe: structuredClone(e.party),
         auSol: lotsAuSol(solAvant, e.objetsAuSol, groupe),
         ...bilanDesEngages(engages, herosEngages(e)),
@@ -154,7 +156,7 @@ export function temoinDeLaRencontre(avant: Jeu): (e: Jeu) => RencontreClose | nu
       };
     }
     if (!e.battle?.over) return null;
-    issue = e.battle.over;
+    issues = e.battle.over;
     sorties = Object.fromEntries(e.battle.combatants.flatMap((c) => (c.exitReason && engages.some((h) => h.id === c.id) ? [[c.id, c.exitReason]] : [])));
     return null;
   };

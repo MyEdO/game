@@ -137,7 +137,7 @@ describe("Projectile magique : l'animation de la touche porte son compte de Bles
   function lance(prepare: (cible: Combatant, autre: Combatant) => void = () => {}, opts: { surincante?: boolean; sort?: SpellData } = {}) {
     banc.setState({ net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined } });
     const { mage, cible } = carreauEnCombat();
-    const autre = banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi')[1];
+    const autre = banc.getState().battle!.combatants.filter((c) => c.camp === 'ennemis')[1];
     autre.pos = { x: 12, y: 11 };
     debout(cible); debout(autre);
     prepare(cible, autre);

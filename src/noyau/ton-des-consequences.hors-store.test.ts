@@ -21,7 +21,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** Valide l'étape d'affichage `kind`, suivie d'une étape qui garde la séquence ouverte, et rend l'étape validée. */
 function validee(kind: string): CascadeStep {
   const g = banc.getState;
-  startCascade(g, banc.setState, { title: 'T', purpose: 'test', steps: [
+  startCascade(g, banc.setState, { title: fixtureText('T'), purpose: 'test', steps: [
     { id: 'e', kind: cleDeFixture(kind), label: fixtureText('e') },
     { id: 'suite', kind: cleDeFixture('garde'), label: fixtureText('suite') },
   ] });

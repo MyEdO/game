@@ -395,13 +395,12 @@ export function auContactDeLaSerie(s: Pick<Jeu, 'serieSubie'>, a: Combatant, b: 
  * COQUE par id — un navire vit dans la file de COMBAT quand il se bat (2026-07-16, verbatim
  * utilisateur : « Les navires sont des combattants oui, c’est déjà le cas non ? », fiche
  * `.claude/memory/user-arbitrage-navires-combattants.md`), et dans le PLAN DE TRAJET pendant un voyage
- * (`travelPlan.vehicle`, la coque transitoire qui encaisse les incidents). Ces deux hôtes sont les
- * seuls : `actorIn` couvre le premier, le second est hors du groupe. Sert la reconstitution du
+ * (`travelPlan.vehicle`, la coque transitoire qui encaisse les incidents, et `travelPlan.aLEau`, celle qu'elle a mise à l'eau).
+ * Ces hôtes sont les seuls : `actorIn` couvre le premier, le second est hors du groupe. Sert la reconstitution du
  * contexte d'une étape de cascade née d'un Critique de coque (`meta.hullId` → `OpsCtx.hull`).
  */
 export function coqueParId(state: Jeu, id: string): Combatant | undefined {
-  const vehicule = state.travelPlan?.vehicle;
-  return actorIn(state, id) ?? (vehicule?.id === id ? vehicule : undefined);
+  return actorIn(state, id) ?? [state.travelPlan?.vehicle, state.travelPlan?.aLEau].find((c) => c?.id === id);
 }
 
 /**
@@ -493,7 +492,7 @@ export function capDuGroupe(monde: Pick<Jeu, 'facing'>): Dir8 | null {
 /** Les cases où se tient le groupe, couche comprise : chaque héros posé en combat, sinon la case du groupe. PUR. */
 export function casesDuGroupe(monde: Pick<Jeu, 'battle' | 'partyPos'>): Pt[] {
   if (!monde.battle) return [{ ...monde.partyPos }];
-  return monde.battle.combatants.flatMap((c) => (c.kind === 'heros' && c.pos ? [{ x: c.pos.x, y: c.pos.y, z: c.pos.z ?? 0 }] : []));
+  return monde.battle.combatants.flatMap((c) => (c.camp === 'groupe' && c.pos ? [{ x: c.pos.x, y: c.pos.y, z: c.pos.z ?? 0 }] : []));
 }
 
 /**

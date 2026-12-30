@@ -52,7 +52,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
       id: 'enc-fluvial',
       members: [
         { entityId: { id: 'barge-pirate' } },
-        { entityId: { id: 'barge-du-groupe' }, side: 'allie' },
+        { entityId: { id: 'barge-du-groupe' }, camp: 'groupe' },
         ...[...LANCEURS, ...TIREURS].map((id) => ({ entityId: { id } })),
       ],
       grappins: [{ coque: { id: 'barge-pirate' }, target: { id: 'barge-du-groupe' }, lanceurs: LANCEURS.map((id) => ({ id })), BE: 3, B: 8 }],

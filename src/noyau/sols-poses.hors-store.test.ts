@@ -38,7 +38,7 @@ describe('`solsPoses`', () => {
     const nue: Scene = { ...vide, layers: [{ ...vide.layers[0], tiles: vide.layers[0].tiles.map((t, i) => (i % 20 === 5 ? 'eau' : t)) }] };
     const sol = vide.layers[0].tiles[0];
     const gelee = poserLesSols(nue, [{ cases: colonne(5), terrain: sol }]);
-    const passe = (s: Scene) => reachable(s, { x: 4, y: 5 }, 3, moveEnv(s, SANS_COMBATTANT, combattantDeTest({ id: 'h', label: 'h', kind: 'heros', pos: { x: 4, y: 5 } }), cat)).has('6,5');
+    const passe = (s: Scene) => reachable(s, { x: 4, y: 5 }, 3, moveEnv(s, SANS_COMBATTANT, combattantDeTest({ id: 'h', label: 'h', camp: 'groupe', pos: { x: 4, y: 5 } }), cat)).has('6,5');
     expect([isWalkable(nue, 5, 5, 0, undefined, cat), isWalkable(gelee, 5, 5, 0, undefined, cat), passe(nue), passe(gelee)]).toEqual([false, true, false, true]);
     expect(poserLesSols(gelee, []).layers).toBe(nue.layers);
     expect(gelee.layers).not.toBe(nue.layers);
@@ -74,8 +74,8 @@ function jouer(banc: Banc, id: string, mage: Combatant): void {
 }
 function lancer(id: string, x = 6): Banc {
   const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE), desFixes: true });
-  const pion = (nom: string, kind: 'heros' | 'ennemi', px: number): Combatant => combattantDeTest({ id: nom, label: nom, kind, pos: { x: px, y: 5 }, fate: 0, wounds: blessuresDeBase(40), ...(kind === 'ennemi' ? { porteurDeFiche: FICHE_DE_TEST } : {}) });
-  const combatants = [pion('mage', 'heros', x), pion('e', 'ennemi', 15)], order = combatants.map((c) => c.id);
+  const pion = (nom: string, camp: 'groupe' | 'ennemis', px: number): Combatant => combattantDeTest({ id: nom, label: nom, camp, pos: { x: px, y: 5 }, fate: 0, wounds: blessuresDeBase(40), ...(camp === 'ennemis' ? { porteurDeFiche: FICHE_DE_TEST } : {}) });
+  const combatants = [pion('mage', 'groupe', x), pion('e', 'ennemis', 15)], order = combatants.map((c) => c.id);
   banc.setState({ mode: 'battle', scene: plaine(), party: [combatants[0]], battle: { ...etatDeTourNeuf(), combatants, order, baseOrder: order, turn: 1, round: 1, log: [], over: null } });
   jouer(banc, id, banc.getState().battle!.combatants[0]);
   return banc;

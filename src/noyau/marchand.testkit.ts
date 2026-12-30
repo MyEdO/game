@@ -82,6 +82,6 @@ export function sceneDuColporteur(): Scene {
 /** Le groupe du colporteur : `a` (250 sous de cuivre, une dague à vendre), `b` (600 sous), `c` (10 sous). */
 export function groupeDuColporteur(idNeuf: FabriqueDId): Combatant[] {
   const heros = (id: string, sous: number, items = [] as NonNullable<Combatant['items']>) =>
-    withBourseMoney(combattantDeTest({ id, label: id.toUpperCase(), kind: 'heros', items }), fromBrass(sous), idNeuf);
+    withBourseMoney(combattantDeTest({ id, label: id.toUpperCase(), camp: 'groupe', items }), fromBrass(sous), idNeuf);
   return [heros('a', 250, [garanti(itemFromTrappingById('dague', idNeuf), 'dague', 'dague à vendre')]), heros('b', 600), heros('c', 10)];
 }

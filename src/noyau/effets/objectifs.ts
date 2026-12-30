@@ -1,3 +1,6 @@
+import { dataLabel } from '../../data/schemas/dataLabel';
+import { t } from '../../i18n';
+import type { PlayerText } from '../../i18n/playerText';
 import { coeurDeLaPartie, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
@@ -73,17 +76,43 @@ export function montantAuSoldeDeLObjectif(s: Jeu & Partial<CatalogueDeLaPartie>,
 export const idDuPorteur = (p: PorteurDObjectif | undefined): string | undefined => p && ('heros' in p ? p.heros : p.compagnie);
 
 /** ÉCRIVAIN UNIQUE de la pile des objectifs : pose `objectif` à sa clé (`memeCleDObjectif`), qu'il remplace et remonte en
- *  fin de pile, son épingle gardée, et le dit au journal, son porteur désigné (`designeLePorteur`) hors de la partie. Effets `setObjective`,
+ *  fin de pile, son épingle gardée, et le dit au journal, son porteur désigné (`designeLePorteur`) hors de la partie, un secret jamais (`Objective.secret`). Effets `setObjective`,
  *  `poserAmbition` et `engendrer`, prime d'un mandat rempli. #238 ; MyEdO/game#7017 ; MyEdO/game#7019 ; MyEdO/game#7020 */
 export function poserLObjectif(get: Get, set: SetFn, objectif: Objective): void {
   set((s: Jeu) => ({
     objectives: [...s.objectives.filter((o) => !memeCleDObjectif(o, objectif)), s.objectives.some((o) => o.epingle && memeCleDObjectif(o, objectif)) ? { ...objectif, epingle: true } : objectif],
   }));
+  if (objectif.secret) return;
   const s = get();
   s.ecrireAuJournal(entreeDePiste({
     genre: 'objectif', issue: 'pose', objectif: { id: objectif.id, nom: objectif.titre ?? objectif.texte },
     ...(objectif.porteur ? { porteur: designeLePorteur(s, objectif.porteur) } : {}),
   }), idDuPorteur(objectif.porteur));
+}
+
+/** Le titre d'un objectif dit à toute la table : tu tant qu'il est secret. */
+export const titrePublic = ({ secret, titre, texte }: Objective): PlayerText => (secret ? t('eff.affairePrivee') : dataLabel(titre ?? texte));
+
+/** Lève le secret des objectifs que `vise` retient, à la pile et à l'archive (`Objective.secret`), et les dit à tous, chacun à son
+ *  porteur (`designeLePorteur`) : sous un tour de campagne ouvert, en fait du tour public (`objectif-revele`) ; sinon, en
+ *  piste. Sans secret, l'état ne change pas. L'Effet `revelerLesObjectifs` et la fin de la partie (`armChapterRecapIfDue`). MyEdO/game#5278 */
+export function revelerLesObjectifs(get: Get, set: SetFn, vise: (o: Objective) => boolean): void {
+  const s = get();
+  const leve = (o: Objective): boolean => !!o.secret && vise(o);
+  const reveles = [...s.objectives, ...s.objectifsSoldes].filter(leve);
+  if (!reveles.length) return;
+  const ouvert = <O extends Objective>(o: O): O => {
+    if (!leve(o)) return o;
+    const { secret: _leve, ...reste } = o;
+    return reste as O;
+  };
+  set({ objectives: s.objectives.map(ouvert), objectifsSoldes: s.objectifsSoldes.map(ouvert) });
+  const tour = s.tourDeCampagne;
+  for (const o of reveles) {
+    const revele = { objectif: { id: o.id, nom: o.titre }, ...(o.porteur ? { porteur: designeLePorteur(s, o.porteur) } : {}) };
+    if (tour) s.ecrireAuJournal({ sorte: 'tour', fait: { genre: 'objectif-revele', numero: tour.numero, ...revele } });
+    else s.ecrireAuJournal(entreeDePiste({ genre: 'objectif', issue: 'revele', ...revele }), idDuPorteur(o.porteur));
+  }
 }
 
 /** Pose à `porteur` (absent : la partie) les étapes de l'Ambition `ambition` qu'il n'a pas franchies
@@ -219,7 +248,7 @@ export function tenirLesTraitsDesAmbitions(get: Get, set: SetFn): void {
   const s = get();
   const cat = s.catalogue;
   const entrees = membresDeLaCompagnieDuGroupe(s).flatMap((heros): EntreeDuJournal[] => {
-    if (heros.kind !== 'heros' || heros.dead) return [];
+    if (heros.camp !== 'groupe' || heros.dead) return [];
     const dus = traitsDesAmbitions(s, heros);
     const tenus: TraitDAmbition[] = [
       ...traitsPsyPossedes(heros).flatMap((pt) => (pt.src?.kind === 'ambition' && pt.cible !== undefined ? [{ psy: { ...pt, cible: pt.cible } }] : [])),
@@ -251,7 +280,7 @@ export function tenirLesTraitsDesAmbitions(get: Get, set: SetFn): void {
 export function consignerLesAbattus(get: Get, set: SetFn): void {
   const { battle, abattus, combatsRapportes, catalogue, tourDeCampagne } = get();
   if (!battle) return;
-  const duCombat = abattusParLeGroupe(battle.combatants, battle.over === 'victoire', catalogue);
+  const duCombat = abattusParLeGroupe(battle.combatants, battle.over?.groupe === 'victoire', catalogue);
   const ids = new Set(duCombat.map(({ id }) => id));
   const neufs = [...ids].filter((id) => !abattus.includes(id));
   if (neufs.length) set({ abattus: [...abattus, ...neufs] });

@@ -42,10 +42,10 @@ const MAGE: Pick<Combatant, 'skills' | 'talents'> = {
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const pion = (id: string, kind: 'heros' | 'ennemi', x: number, y: number, over: SurchargeDeCombattant = {}): Combatant => combattantDeTest({
-  id, label: id, kind, ...(kind === 'ennemi' ? { porteurDeFiche: FICHE_DE_TEST } : {}), characteristics: PROFIL, wounds: blessuresDeBase(14), weapons: [MELEE], pos: { x, y }, ...over,
+const pion = (id: string, camp: 'groupe' | 'ennemis', x: number, y: number, over: SurchargeDeCombattant = {}): Combatant => combattantDeTest({
+  id, label: id, camp, ...(camp === 'ennemis' ? { porteurDeFiche: FICHE_DE_TEST } : {}), characteristics: PROFIL, wounds: blessuresDeBase(14), weapons: [MELEE], pos: { x, y }, ...over,
 });
-const mage = (sorts: readonly { id: string }[], over: SurchargeDeCombattant = {}): Combatant => pion('mage', 'ennemi', 3, 5, { ...MAGE, spells: sorts.map((s) => s.id), weapons: [], ...over });
+const mage = (sorts: readonly { id: string }[], over: SurchargeDeCombattant = {}): Combatant => pion('mage', 'ennemis', 3, 5, { ...MAGE, spells: sorts.map((s) => s.id), weapons: [], ...over });
 /** L'entrée de l'IA pour le mage parmi `combattants`, et sa décision. */
 const entree = (...combattants: Combatant[]) => {
   poser(banc, combattants, 'mage');
@@ -55,31 +55,31 @@ const decider = (...combattants: Combatant[]): DecisionDeLIA => decisionNotee(en
 
 describe('une zone ancrée au lanceur', () => {
   it('se lance de sa case, quand elle y couvre un adversaire', () => {
-    expect(decider(mage([COURONNE]), pion('h', 'heros', 4, 5)).action).toEqual({ kind: 'incantationDeZone', spell: COURONNE.id, center: { x: 3, y: 5 } });
+    expect(decider(mage([COURONNE]), pion('h', 'groupe', 4, 5)).action).toEqual({ kind: 'incantationDeZone', spell: COURONNE.id, center: { x: 3, y: 5 } });
   });
   it('ne se lance pas quand elle n’en couvre aucun', () => {
-    expect(decider(mage([COURONNE]), pion('h', 'heros', 10, 5)).action.kind).not.toBe('incantationDeZone');
+    expect(decider(mage([COURONNE]), pion('h', 'groupe', 10, 5)).action.kind).not.toBe('incantationDeZone');
   });
 });
 
 describe('la Focalisation se pèse comme le lancer qu’elle prépare', () => {
   it('d’un renfort sur soi que nul jet ne lance', () => {
-    expect(decider(mage([VIGUEUR_ARDUE], { weapons: [MELEE] }), pion('h', 'heros', 11, 11)).action).toEqual({ kind: 'focalisation', spell: VIGUEUR_ARDUE.id });
+    expect(decider(mage([VIGUEUR_ARDUE], { weapons: [MELEE] }), pion('h', 'groupe', 11, 11)).action).toEqual({ kind: 'focalisation', spell: VIGUEUR_ARDUE.id });
   });
   it('d’une zone, seulement là où sa pose vaut quelque chose', () => {
-    expect(decider(mage([COURONNE_ARDUE]), pion('h', 'heros', 5, 5)).action.kind).toBe('focalisation');
-    expect(decider(mage([COURONNE_ARDUE]), pion('h', 'heros', 5, 5), pion('a1', 'ennemi', 4, 5), pion('a2', 'ennemi', 3, 6)).action.kind).not.toBe('focalisation');
+    expect(decider(mage([COURONNE_ARDUE]), pion('h', 'groupe', 5, 5)).action.kind).toBe('focalisation');
+    expect(decider(mage([COURONNE_ARDUE]), pion('h', 'groupe', 5, 5), pion('a1', 'ennemis', 4, 5), pion('a2', 'ennemis', 3, 6)).action.kind).not.toBe('focalisation');
   });
   it('une réserve aboutie se lance ; sans cible utile, elle attend sans qu’une autre la remplace', () => {
     const pret = mage([COURONNE_ARDUE, VIGUEUR_ARDUE], { focus: { spell: COURONNE_ARDUE.id, dr: 14 } });
-    expect(decider(pret, pion('h', 'heros', 4, 5)).action).toMatchObject({ kind: 'incantationDeZone', spell: COURONNE_ARDUE.id });
-    expect(decider(pret, pion('h', 'heros', 11, 11)).action.kind).not.toBe('focalisation');
+    expect(decider(pret, pion('h', 'groupe', 4, 5)).action).toMatchObject({ kind: 'incantationDeZone', spell: COURONNE_ARDUE.id });
+    expect(decider(pret, pion('h', 'groupe', 11, 11)).action.kind).not.toBe('focalisation');
   });
 });
 
 describe('une seule échelle', () => {
   it('le même mal sur la même cible vaut autant d’une zone que d’un trait', () => {
-    const face = () => pion('h', 'heros', 9, 5);
+    const face = () => pion('h', 'groupe', 9, 5);
     const [zone, trait] = [ZONE, TRAIT].map((s) => decider(mage([s]), face()));
     expect([zone.action.kind, trait.action.kind]).toEqual(['incantationDeZone', 'incantation']);
     expect(zone.utilite).toBeCloseTo(trait.utilite);
@@ -88,26 +88,26 @@ describe('une seule échelle', () => {
 
 describe('un sort sur soi contre la frappe qu’il remplace', () => {
   const MASSE = { ...MELEE, uid: 'masse', damage: { plusBF: true, flat: 40 } };
-  it.each([['seul', []], ['un colosse hors d’atteinte', [pion('loin', 'heros', 11, 11, { weapons: [MASSE] })]]] as const)('l’adversaire au contact, %s : il frappe', (_cas, loin) => {
-    const [moi, lui] = [mage([VIGUEUR], { weapons: [EPEE_LOURDE] }), pion('h', 'heros', 4, 5)];
+  it.each([['seul', []], ['un colosse hors d’atteinte', [pion('loin', 'groupe', 11, 11, { weapons: [MASSE] })]]] as const)('l’adversaire au contact, %s : il frappe', (_cas, loin) => {
+    const [moi, lui] = [mage([VIGUEUR], { weapons: [EPEE_LOURDE] }), pion('h', 'groupe', 4, 5)];
     engage(moi, lui);
     expect(decider(moi, lui, ...loin).action).toMatchObject({ kind: 'melee', targetId: 'h' });
   });
 });
 
 describe('un allié hors de combat', () => {
-  const combat = (allie: Combatant) => decider(mage([RELEVER]), allie, pion('h', 'heros', 11, 11)).action;
+  const combat = (allie: Combatant) => decider(mage([RELEVER]), allie, pion('h', 'groupe', 11, 11)).action;
   it('est visé par le sort qui le relève', () => {
-    expect(combat(tombeDeTest(pion('a', 'ennemi', 3, 7)))).toEqual({ kind: 'incantation', targetId: 'a', spell: RELEVER.id });
+    expect(combat(tombeDeTest(pion('a', 'ennemis', 3, 7)))).toEqual({ kind: 'incantation', targetId: 'a', spell: RELEVER.id });
   });
   it('mort, il ne l’est pas', () => {
-    expect(combat(pion('a', 'ennemi', 3, 7, { dead: true })).kind).not.toBe('incantation');
+    expect(combat(pion('a', 'ennemis', 3, 7, { dead: true })).kind).not.toBe('incantation');
   });
 });
 
 describe('le Contre-sort attendu', () => {
   const chance = (adversaire: SurchargeDeCombattant) => {
-    const input = entree(mage([TRAIT]), pion('h', 'heros', 9, 5, adversaire));
+    const input = entree(mage([TRAIT]), pion('h', 'groupe', 9, 5, adversaire));
     return input.spells[0].landProb(input.heroes[0]);
   };
   it('baisse la chance d’aboutir face à qui sait dissiper, d’autant qu’il s’y entend, et plus du tout après son essai du Round', () => {
@@ -123,7 +123,7 @@ describe('le Contre-sort attendu', () => {
 
 describe('le dernier adversaire, à terre et Brisé', () => {
   const vaincu = (): Combatant => {
-    const h = pion('h', 'heros', 4, 5);
+    const h = pion('h', 'groupe', 4, 5);
     for (const etat of [COND.aTerre, COND.brise]) poserLEtat(h, etat, 1, banc.getState().catalogue);
     return h;
   };
@@ -134,7 +134,7 @@ describe('le dernier adversaire, à terre et Brisé', () => {
     expect(decider(moi, lui).action).toMatchObject({ kind: 'melee', targetId: 'h' });
   });
   it('se délaisse tant qu’un autre tient debout au contact', () => {
-    const [moi, lui, debout] = [mage([], { weapons: [MELEE] }), vaincu(), pion('debout', 'heros', 3, 4)];
+    const [moi, lui, debout] = [mage([], { weapons: [MELEE] }), vaincu(), pion('debout', 'groupe', 3, 4)];
     engage(moi, lui);
     engage(moi, debout);
     expect(decider(moi, lui, debout).action).toMatchObject({ kind: 'melee', targetId: 'debout' });

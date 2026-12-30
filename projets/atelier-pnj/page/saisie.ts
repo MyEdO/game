@@ -192,9 +192,9 @@ function grille(e: Atelier): DonneesDuCatalogue<'grille'> | undefined {
   if (!g) return undefined;
   const sb = e.ent.statblock;
   return [[
-    { cle: 'M', libelle: 'Mouvement', total: g.mouvement, ...(sb ? { saisie: 'profil', profil: sb.char.M } : {}) },
-    ...g.caracteristiques.map((x) => sb ? { ...x, saisie: 'profil' as const, profil: sb.char[x.cle] } : { ...x, saisie: 'augm' as const }),
-    { cle: 'B', libelle: 'Blessures', total: g.blessures, ...(sb && sb.char.B !== undefined ? { saisie: 'profil', profil: sb.char.B } : {}) },
+    { cle: 'M', libelle: 'Mouvement', total: g.mouvement, ...(sb ? { saisie: 'profil', profil: sb.char.M ?? undefined } : {}) },
+    ...g.caracteristiques.map((x) => sb ? { ...x, saisie: 'profil' as const, profil: sb.char[x.cle] ?? undefined } : { ...x, saisie: 'augm' as const }),
+    { cle: 'B', libelle: 'Blessures', total: g.blessures, ...(typeof sb?.char.B === 'number' ? { saisie: 'profil', profil: sb.char.B } : {}) },
   ], sourcesDesModificateurs(e.ent), sb ? sb.char.B === undefined : undefined];
 }
 

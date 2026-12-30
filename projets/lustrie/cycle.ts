@@ -13,6 +13,7 @@ import {
   hasCondition,
   refusDeSoins,
   domainesEnVue,
+  echoppesAchetables,
   echoppesDuLieu,
   fenetreDuJeu,
   formatMoney,
@@ -111,9 +112,11 @@ function commandes(o: PartieDeLHote, s: Etat, comptoir?: ReturnType<typeof domai
       });
     }
   }
+  const rayons = new Map(echoppesAchetables(s).map(({ echoppe, offre }) => [echoppe.id, offre.label]));
   for (const e of echoppesDuLieu(s)) {
+    const rayon = rayons.get(e.id);
     offres.push({
-      id: 'boutique/' + e.id, titre: ici.id === COLONIE ? e.label : 'Vendre le butin · ' + e.label,
+      id: 'boutique/' + e.id, titre: rayon ? `${e.label} · ${rayon}` : ici.id === COLONIE ? e.label : 'Vendre le butin · ' + e.label,
       refus: humanizeRefus(refusDeLaBoutique(s, e.id)), jouer: () => ({ type: NOM_DE_VERBE.ouvrirLaBoutique, args: [e.id] }),
     });
   }
@@ -123,7 +126,7 @@ function commandes(o: PartieDeLHote, s: Etat, comptoir?: ReturnType<typeof domai
   for (const trajet of trajetsDepuis(s, s.worldMap, ici)) {
     for (const m of trajet.modes) {
       offres.push({
-        id: 'depart/' + trajet.route + '/' + m.mode.id, destination: trajet.destination,
+        id: 'depart/' + trajet.route + '/' + m.mode.id + (m.allure ? '/' + m.allure : '') + (m.rythme ? '/' + m.rythme : ''), destination: trajet.destination,
         titre: trajet.vers + ' · ' + libelleDuMode(m, s.catalogue),
         refus: humanizeRefus(m.refus, s.catalogue), jouer: () => ({ type: m.geste.verbe, args: m.geste.args }),
       });

@@ -57,7 +57,7 @@ import { faitsDesVivres, navireVise } from './navireOps';
 import type { fichesGardees } from './monde/sceneNpc';
 import type { Applique } from '../engine/faits';
 import { toBrass } from '../engine/money';
-import { dissipationsDHorloge, garderSousLeursScenes, purgeClockEffects } from './entretien/horloge';
+import { garderSousLeursScenes, purgeClockEffects, reprendreLesDissipations } from './entretien/horloge';
 import { reposerLesBlesses, tickCampaignVesselWeek } from './shipCrew';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { reglerLesGages } from './gages';
@@ -66,7 +66,7 @@ import { noterLesExploitations } from './exploitations';
 import { payerLeTravail } from './travailDesCompagnies';
 import { jugerLesTrainsDeVie } from './trainDeVie';
 import { attablerLeJour, jourFranchi, journeeDesAbsents, journeeDesEngages, journeeDesReservistes, journeesDesGardes } from './entretien/jours';
-import { harmoniserLesBetes } from './dressageDInterlude';
+import { harmoniserLesBetes } from './dressage';
 import type { Get, Set } from './flowTypes';
 import { soignerLesCompagnies } from './medicFlow';
 import { compteOuvert, compterLaDepense, trainDeVieCompte } from '../engine/trainDeVie';
@@ -124,7 +124,7 @@ const camper = (ent: Entretien, d: number, aube: number): void => {
       if (campeurs.length && !ent.aBord) ent.opts.onCamp(campeurs, d);
     } else if (campeurs.length) {
       openSequence(ent.get, ent.set, { title: t('step.campement'), icon: 'repos/campement', purpose: 'upkeep',
-        steps: nightBands(etapesDuCamp(campeurs, { day: d, difficulte: regle('campement-difficulte', ent.cat) }, ent.cat)) });
+        steps: nightBands(etapesDuCamp(campeurs, { day: d, difficulte: regle('campement-difficulte', ent.cat) }, ent.get(), ent.cat)) });
     }
   }
 };
@@ -206,7 +206,7 @@ export function runDailyUpkeep(get: Get, set: Set, opts: OptionsDeLEntretien): L
   // Celles déjà dissipées par la COUTURE du temps depuis le dernier entretien (voyage terrestre,
   // journée de mer : ces chemins avancent l'horloge sans entretien) y sont REPRISES, sans quoi elles
   // ne vivraient que dans le journal.
-  const purged = [...(dissipationsDHorloge.get(get)?.splice(0) ?? []), ...purgeClockEffects(get, set)];
+  const purged = [...reprendreLesDissipations(get, set), ...purgeClockEffects(get, set)];
   if (dayIndex(get().gameTime) > get().lastUpkeepDay) soignerLesCompagnies(get, set);
   const etat = get();
   const bornes = bornesDeLEntretien(etat, opts);
@@ -235,6 +235,6 @@ export function runDailyUpkeep(get: Get, set: Set, opts: OptionsDeLEntretien): L
   if (entretienDu) for (const id of ent.compagniesAuMonde) eprouverLaRegion(get, set, id);
   if (lines.length) bus.emit(EVT.SCENE_DIRTY);
   // les dissipations du jour font partie du bilan affiché ; MyEdO/game#5585
-  return [...(entretienDu ? [...purged, ...(dissipationsDHorloge.get(get)?.splice(0) ?? [])] : []), ...lines].filter(({ actorId }) => actorId === undefined
+  return [...(entretienDu ? [...purged, ...reprendreLesDissipations(get, set)] : []), ...lines].filter(({ actorId }) => actorId === undefined
     || !(compagnieParId(etat, actorId) ? actorId !== etat.compagnieDuGroupe : estMembreHorsGroupe(etat, actorId)));
 }

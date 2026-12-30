@@ -749,7 +749,7 @@
       {
         "genre": "etendu",
         "titre": "Test étendu",
-        "effet": "2 DR par Étape de l’expédition à cumuler, un lancer par Activité, les DR de tous les cartographes s’additionnant."
+        "effet": "2 DR par Étape de l’expédition à cumuler, un lancer par Activité ; plusieurs cartographes s’entraident selon la règle du Soutien."
       },
       {
         "genre": "reussite",
@@ -1756,7 +1756,7 @@
       {
         "genre": "etendu",
         "titre": "Test étendu",
-        "effet": "2 DR par Étape du voyage à cumuler, un lancer par Activité, les DR de tous les cartographes s'additionnant."
+        "effet": "2 DR par Étape du voyage à cumuler, un lancer par Activité ; plusieurs cartographes s'entraident selon la règle du Soutien."
       },
       {
         "genre": "echec",
@@ -2532,6 +2532,7 @@
       "page": 52,
       "note": "ADE II 21 l.41"
     },
+    "maison": "Au Succès Impressionnant, le livre laisse au MJ de taire les détails d’une Particularité (ADE II 21 l.46) : ils sont tous donnés. Le livre ne dit pas quelles Particularités se voient (l.47-52) : est évidente celle dont la description montre un signe à tous ou à qui a le Talent qu’elle nomme, cachée toute autre. Valeurs maison révisables.",
     "tests": [
       {
         "skill": {
@@ -2546,13 +2547,8 @@
     "stake": [
       {
         "genre": "palier",
-        "titre": "+6 DR",
+        "titre": "+4 DR ou plus",
         "effet": "l'objet et TOUTES ses Particularités."
-      },
-      {
-        "genre": "palier",
-        "titre": "+4/+5",
-        "effet": "l'objet, et tu sais s'il en a."
       },
       {
         "genre": "palier",
@@ -2567,22 +2563,22 @@
       {
         "genre": "palier",
         "titre": "0/−1",
-        "effet": "rien, mais tu le sais."
+        "effet": "rien de plus que ses Particularités évidentes, et tu le sais."
       },
       {
         "genre": "palier",
         "titre": "−2/−3",
-        "effet": "tu le confonds avec un objet du même genre."
+        "effet": "ses Particularités évidentes, et tu le confonds avec un objet du même genre."
       },
       {
         "genre": "palier",
         "titre": "−4/−5",
-        "effet": "une fausse Particularité tenue pour vraie."
+        "effet": "ses Particularités évidentes, et une fausse tenue pour vraie."
       },
       {
         "genre": "palier",
         "titre": "−6 ou pire",
-        "effet": "au moins deux."
+        "effet": "ses Particularités évidentes, et au moins deux fausses tenues pour vraies."
       }
     ],
     "stakeForm": "descripteur"

@@ -7,6 +7,7 @@
  * complète lui est due ou qu'aucune ne lui a été payée (`retenueAuTravail`). Aucun entre-deux ne s'y ouvre ni ne s'y clôt.
  * LDB 08 l.107-118 ; CRB 021 l.236, l.736 ; CRB 048 l.143-153 ; Lustria 83 l.100 ; MyEdO/game#7009 ; MyEdO/game#7129
  */
+import { dataLabel } from '../data/schemas/dataLabel';
 import { issueDeTest } from '../engine/issueDeTest';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
@@ -119,10 +120,10 @@ function payerLaSemaineDue(get: Get, set: Set, id: IdDeCompagnie): void {
       ligne: { surLaCible: gain.mods }, ...contexteDuJet(gain),
       meta: source ? { activite: gain.revenus.id, sourceDeRevenu: source.id } : { activite: gain.revenus.id },
     }, cat);
-    return step ? [{ step, titre: gain.revenus.label }] : [];
+    return step ? [{ step, titre: dataLabel(gain.revenus.label) }] : [];
   });
   const avant = comptePorteursDeSuite(get());
-  openSequence(get, set, { title: etapes[0]?.titre ?? '', purpose: 'test', steps: etapes.map((e) => e.step) });
+  if (etapes.length) openSequence(get, set, { title: etapes[0].titre, purpose: 'test', steps: etapes.map((e) => e.step) });
   cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'poursuivreLaPaie', compagnie: id }]);
 }
 

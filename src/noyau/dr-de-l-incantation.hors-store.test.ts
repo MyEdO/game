@@ -69,7 +69,7 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
   const cat = catalogue(coeur);
   const mage = (talents: string[], domaines: string[] = ['feu']): Combatant => {
     const c = combattantDeTest({
-      id: 'A', kind: 'heros', wounds: blessuresDeBase(30), advantage: elanFixe(0),
+      id: 'A', camp: 'groupe', wounds: blessuresDeBase(30), advantage: elanFixe(0),
       skills: [
         { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 },
         ...['feu', 'ombres'].map((spec) => ({ id: 'focalisation' as const, spec, characteristic: 'force-mentale' as const, advances: 30 })),
@@ -84,7 +84,7 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
   const poser = (c: Combatant): Combatant => {
     banc = ouvrirLeBanc({ catalogue: cat });
     banc.setState({
-      party: [c], battle: { combatants: [c, combattantDeTest({ id: 'E', kind: 'ennemi' })], log: [], order: ['A', 'E'], turn: 0, round: 1 },
+      party: [c], battle: { combatants: [c, combattantDeTest({ id: 'E', camp: 'ennemis' })], log: [], order: ['A', 'E'], turn: 0, round: 1 },
     } as never);
     return garanti(banc.getState().party[0], 'A', 'mage du banc');
   };
@@ -228,12 +228,12 @@ it('l’inversion garde le DR du porteur (cœur 4e)', () => {
   const lire = (talents: string[]) => {
     const jeton = { label: 'Jeton', bonus: 0, duration: { scale: 'adventure' }, reverseToken: {} };
     const c = combattantDeTest({
-      id: 'A', kind: 'heros', wounds: blessuresDeBase(30), advantage: elanFixe(0), activeEffects: [jeton],
+      id: 'A', camp: 'groupe', wounds: blessuresDeBase(30), advantage: elanFixe(0), activeEffects: [jeton],
       skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 }],
       talents: ['magie-des-arcanes', ...talents].map((talentId) => ({ talentId, times: 1, ...(talentId === 'magie-des-arcanes' ? { spec: 'feu' } : {}) })),
     } as never);
     banc = ouvrirLeBanc({ catalogue: cat });
-    banc.setState({ party: [c], battle: { combatants: [c, combattantDeTest({ id: 'E', kind: 'ennemi' })], log: [], order: ['A', 'E'], turn: 0, round: 1 } } as never);
+    banc.setState({ party: [c], battle: { combatants: [c, combattantDeTest({ id: 'E', camp: 'ennemis' })], log: [], order: ['A', 'E'], turn: 0, round: 1 } } as never);
     const jeter = (de: number) => resolveCasting(c, garanti(entreeDe('spells', FEU, cat), FEU, 'sort'), d100(deFixe(de)), 'intermediaire', 0, {}, {}, {}, [], cat);
     banc.setState({ ...incantationPosee({ casterId: 'A', targetId: 'E', spellId: FEU, missile: false, result: jeter(71) }) } as never);
     FLOWS.cascade.inverser(banc.getState, banc.setState, idDeLIncantation(banc.getState()));

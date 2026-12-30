@@ -22,7 +22,7 @@ import {
 } from './clock';
 import { garanti } from '../lib/garanti';
 import { ligneDeRegle } from './reglesChiffrees';
-import { estRegleAUneRangee, RANGEES_DE_REGLE, type CodexTarget } from './ruleRefs';
+import { estRegleAUneRangee, RANGEES_DE_REGLE, type CibleEnVue } from './ruleRefs';
 import { evalCondition, type ConditionCtx } from './flowCore';
 import { slBonus, valeurSansActeur } from './formule';
 import { issueDeMarge } from './issueDeTest';
@@ -66,7 +66,7 @@ export function saisonDuProfil(gameTime: number, profil: ProfilDeVoyage, auLieu:
 /** EDOC 052 l.5-14 */
 export type Weather = Id<'weatherCondition'>;
 
-export function weatherRef(w: Weather): CodexTarget {
+export function weatherRef(w: Weather): CibleEnVue {
   return { category: 'weatherConditions', id: w };
 }
 

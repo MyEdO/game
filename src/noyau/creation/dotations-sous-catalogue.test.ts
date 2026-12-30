@@ -9,7 +9,8 @@ import { porterAuParcours } from '../../engine/pnjDeCarriere';
 import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { ouvrirLeBanc } from '../banc.testkit';
 import { refusDeLInterlude } from '../interlude/ouverture';
-import { enjeuDuTirage, evenementDuJet } from '../verdictsDInterlude/tirage';
+import { enjeuDuTirage } from '../rangeesDeTable';
+import { evenementDuJet } from '../verdictsDInterlude/tirage';
 import { voiesDeGain } from '../verdictsDInterlude/voiesDuTest';
 import { buildAdvancementView } from '../monde/advancement';
 import { equiperDuPlan, HORS_COMBAT, simulerUnPas } from '../monde/planDuNiveau';
@@ -79,7 +80,7 @@ it('compose la dotation de classe et celle du niveau suivant choisi dans le cata
 });
 
 it('coche seulement le niveau suivant du catalogue reçu quand le même héros reçoit le même objet', () => {
-  const heros = combattantDeTest({ kind: 'heros', career: CARRIERE, careerLevel: 1, progression: '5e' });
+  const heros = combattantDeTest({ camp: 'groupe', career: CARRIERE, careerLevel: 1, progression: '5e' });
   for (const [cat, cases] of [[a, 1], [b, 0], [a, 1]] as const) {
     const dote = remettreEtPorter(heros, [{ ref: { id: CUIRASSE } }], fabriqueLocale('dotation'), cat);
     expect(dote.items).toEqual([expect.objectContaining({ trappingId: CUIRASSE, equipped: true })]);
@@ -103,7 +104,7 @@ it('résout le conflit de port avec les qualités du catalogue qui remet les dot
   const sansRenfort = catalogueDeTest({ ...livre, 'trappings.json': [mainsNues, armure(MANTEAU, 1), cuirasse], 'qualities.json': [flexible] });
   const id = fabriqueLocale('dotation');
   const manteau = itemFromTrappingById(MANTEAU, id, undefined, undefined, avecRenfort)!;
-  const heros = combattantDeTest({ kind: 'heros', items: [{ ...manteau, equipped: true }] });
+  const heros = combattantDeTest({ camp: 'groupe', items: [{ ...manteau, equipped: true }] });
   for (const [cat, gardeLeManteau] of [[avecRenfort, false], [sansRenfort, true], [avecRenfort, false]] as const) {
     const dote = remettreEtPorter(heros, [{ ref: { id: CUIRASSE } }], id, cat);
     expect(dote.items?.map((objet) => [objet.trappingId, objet.equipped]))
@@ -121,7 +122,7 @@ it('remet et porte l’équipement d’un plan que seul le catalogue de la parti
       equipement: { 2: [{ id: CUIRASSE }] },
     }],
   });
-  const heros = combattantDeTest({ kind: 'heros', career: CARRIERE, careerLevel: 2, planDeCarriere: id });
+  const heros = combattantDeTest({ camp: 'groupe', career: CARRIERE, careerLevel: 2, planDeCarriere: id });
   for (const [cat, dote] of [[avecPlan, true], [b, false], [avecPlan, true]] as const) {
     const resultat = equiperDuPlan(heros, fabriqueLocale('plan'), cat);
     expect(resultat.remise).toEqual(dote ? [{ ref: { id: CUIRASSE } }] : []);
@@ -134,7 +135,7 @@ it('coche une possession acquise si elle figure au niveau suivant dans le catalo
   const source: LivreDeTest = { ...livre, ...LIVRE_DE_LA_BETE };
   const avecBete = catalogueDeTest({ ...source, 'careerLevels.json': [niveau(1, []), niveau(2, [{ id, type: 'creature' }])] });
   const sansCase = catalogueDeTest({ ...source, 'careerLevels.json': [niveau(1, [])] });
-  const heros = combattantDeTest({ id: 'membre', kind: 'heros', career: CARRIERE, careerLevel: 1, progression: '5e' });
+  const heros = combattantDeTest({ id: 'membre', camp: 'groupe', career: CARRIERE, careerLevel: 1, progression: '5e' });
   const banc = ouvrirLeBanc({ catalogue: avecBete, etat: { party: [heros] } });
   for (const [cat, cases] of [[avecBete, 1], [sansCase, 0], [avecBete, 1]] as const) {
     banc.recomposer(cat);
@@ -151,7 +152,7 @@ it('coche une possession acquise si elle figure au niveau suivant dans le catalo
 it('la case d’une possession gagnée en combat se coche au groupe sans y reporter la rencontre', () => {
   const id = BETE_DE_FIXTURE;
   const catalogue = catalogueDeTest({ ...livre, ...LIVRE_DE_LA_BETE, 'careerLevels.json': [niveau(1, []), niveau(2, [{ id, type: 'creature' }])] });
-  const heros = combattantDeTest({ id: 'membre', kind: 'heros', career: CARRIERE, careerLevel: 1, progression: '5e' });
+  const heros = combattantDeTest({ id: 'membre', camp: 'groupe', career: CARRIERE, careerLevel: 1, progression: '5e' });
   const enCombat = { ...structuredClone(heros), pos: { x: 3, y: 3 }, effortRounds: 2 };
   const banc = ouvrirLeBanc({ catalogue, etat: { party: [heros], battle: battle([enCombat]) } });
   banc.actions.ajouterLaPossession({ nature: 'bete', ownerId: heros.id, location: { kind: 'avec-son-proprietaire' }, ref: { id }, items: [] });
@@ -248,7 +249,7 @@ it('affiche, simule et débite la même augmentation sous le catalogue d’avanc
   });
   const a = catalogueDAchat(true, 17);
   const b = catalogueDAchat(false, 23);
-  const heros = combattantDeTest({ id: 'membre', kind: 'heros', career: CARRIERE, careerLevel: 1, xp: 100 });
+  const heros = combattantDeTest({ id: 'membre', camp: 'groupe', career: CARRIERE, careerLevel: 1, xp: 100 });
   const force = heros.characteristics.force;
   const banc = ouvrirLeBanc({ catalogue: a, etat: { party: [heros] } });
   for (const [cat, inCareer, cout] of [[a, true, 17], [b, false, 46], [a, true, 17]] as const) {
@@ -285,7 +286,7 @@ it('juge l’ouverture de l’interlude et lit sa rangée et sa compétence de g
   });
   const a = catalogueDInterlude(true, 'rang-a');
   const b = catalogueDInterlude(false, 'rang-b');
-  const heros = combattantDeTest({ id: 'membre', kind: 'heros', career: CARRIERE, careerLevel: 1 });
+  const heros = combattantDeTest({ id: 'membre', camp: 'groupe', career: CARRIERE, careerLevel: 1 });
   const banc = ouvrirLeBanc({ catalogue: a, etat: { party: [heros] } });
   for (const [cat, ouvert, rang] of [[a, true, 'rang-a'], [b, false, 'rang-b'], [a, true, 'rang-a']] as const) {
     banc.recomposer(cat);

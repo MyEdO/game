@@ -33,7 +33,7 @@ import { presencesRevelees } from './revelation';
 import { fireTriggers, type TriggerCtx } from './triggeredEffects';
 import { yeuxDe } from './visionState';
 import { carteEcrite } from './worldMap';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { effectiveChar } from '../engine/characteristics';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { gestesDesEffets } from '../engine/gesteOffert';
@@ -51,6 +51,8 @@ import { incomingTestLines } from '../engine/ops/passifs';
 import { apercoit } from '../engine/perception';
 import { psychImmuneToFrom } from '../engine/psychology';
 import { testValue } from '../engine/skills';
+import { sortsConnus } from '../engine/sortsDuPnj';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
@@ -58,18 +60,19 @@ import { texteAuJournal } from '../hote/journal';
 import { expositionsDues } from './corruptionFlow';
 import { PASSE } from './laissezPasser.testkit';
 
+const cat4 = catalogueDuBanc();
 type Coeur = '4e' | '5e';
 const COEURS: Coeur[] = ['4e', '5e'];
 const FM = 40;
 const RATE = 99;
 const REUSSIT = 1;
 const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 });
-const pion = (id: string, kind: Combatant['kind'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
-  id, label: id, kind, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), characteristics: { 'force-mentale': FM, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40 }, ...plus,
+const pion = (id: string, camp: Combatant['camp'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id, label: id, camp, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), characteristics: { 'force-mentale': FM, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40 }, ...plus,
 } as Partial<Combatant>);
-const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'heros', 5, plus);
+const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'groupe', 5, plus);
 /** Un adversaire hors de cause : le combat ne finit pas sans lui. */
-const loin = () => pion('loin', 'ennemi', 29);
+const loin = () => pion('loin', 'ennemis', 29);
 const prop = (id: string, props: string, x: number, plus: object = {}): SceneEntity => ({ id, kind: 'prop', decor: { id: props }, pos: { x, y: 5 }, ...plus }) as SceneEntity;
 
 function ouvrir(coeur: Coeur, tous: Combatant[], scene: Partial<Scene> = {}, enCombat = true): Banc {
@@ -78,7 +81,7 @@ function ouvrir(coeur: Coeur, tous: Combatant[], scene: Partial<Scene> = {}, enC
   const order = tous.map((c) => c.id);
   banc.setState({
     mode: enCombat ? 'battle' : 'exploration', scene: { ...emptyScene('scene-test', 30, 11), metresPerTile: 1, ...scene }, gameTime: 720, journal: [], partyPos: { x: 5, y: 5 },
-    party: tous.filter((c) => c.kind === 'heros'),
+    party: tous.filter((c) => c.camp === 'groupe'),
     battle: enCombat ? { ...etatDeTourNeuf(), combatants: tous, order, baseOrder: order, turn: 0, round: 1, log: [], over: null } : null,
   });
   return banc;
@@ -123,7 +126,7 @@ const talents = (id: string, spec: string) => ({ talents: [{ talentId: id, spec,
 
 describe('Shyish, le Domaine de la Mort', () => {
   it.each(COEURS)('Parent sauvage de Zandox : deux chiens que nul n’attaque, qu’une Perception Difficile entrevoit (%s, VDM 57 l.197)', (c) => {
-    const b = ouvrir(c, [mage(), pion('e', 'ennemi', 9)]);
+    const b = ouvrir(c, [mage(), pion('e', 'ennemis', 9)]);
     lancer(b, 'parent-sauvage-de-zandox');
     const chiens = invoques(b);
     expect(chiens).toHaveLength(2);
@@ -131,21 +134,21 @@ describe('Shyish, le Domaine de la Mort', () => {
   });
   it('Shyish à découvert : les morts du mois à la moitié du Bonus de Force Mentale, sans leur nom (VDM 57 l.228)', () => {
     const MOIS = 40 * 24 * 60;
-    const defunt = (id: string, x: number, a: number) => pion(id, 'ennemi', x, { dead: true, deces: { genre: 'coup', assaillantId: 'mage', a }, species: 'nain' } as Partial<Combatant>);
+    const defunt = (id: string, x: number, a: number) => pion(id, 'ennemis', x, { dead: true, deces: { genre: 'coup', assaillantId: 'mage', a }, species: 'nain' } as Partial<Combatant>);
     const b = ouvrir('4e', [mage(), defunt('proche', 7, 10 * MOIS), defunt('ancien', 6, 7 * MOIS), defunt('loin', 9, 10 * MOIS), loin()]);
     b.setState({ gameTime: 10 * MOIS + 60 });
     lancer(b, 'shyish-a-decouvert');
     expect([/\((\d)\)/.exec(dites(b))?.[1], dites(b).includes('proche')]).toEqual(['1', false]);
   });
   it.each([[RATE, true], [REUSSIT, false]] as const)('Télépathie : l’esprit lu au dé %i livre son intention %s, et celui d’un profane jamais (VDM 57 l.242)', (de, livree) => {
-    const b = ouvrir('4e', [mage({ characteristics: { 'force-mentale': 1 } as never }), pion('e', 'ennemi', 9, talents('magie-des-arcanes', 'mort')), pion('p', 'ennemi', 12)]);
+    const b = ouvrir('4e', [mage({ characteristics: { 'force-mentale': 1 } as never }), pion('e', 'ennemis', 9, talents('magie-des-arcanes', 'mort')), pion('p', 'ennemis', 12)]);
     lancer(b, 'telepathie', { sur: ['p'], choix: 'lire', de });
     expect(dites(b)).not.toMatch(/votre perte/);
     lancer(b, 'telepathie', { sur: ['e'], choix: 'lire', de });
     expect(/votre perte/.test(dites(b))).toBe(livree);
   });
   it('Vitesse de Lykos : 100 mètres de Mouvement au prochain tour (VDM 57 l.264)', () => {
-    const b = ouvrir('4e', [mage(), pion('h', 'heros', 8), loin()]);
+    const b = ouvrir('4e', [mage(), pion('h', 'groupe', 8), loin()]);
     const metres = () => mountMovement(b.getState().battle!, lu(b, 'h'), echelleDe(b.getState().scene), cat(b));
     lancer(b, 'vitesse-de-lykos', { sur: ['h'] });
     ouvrirLeTour(b, 'h');
@@ -165,7 +168,7 @@ describe('Aqshy, le Domaine du Feu', () => {
   });
   it('Allumer le feu embrase, au choix, le sol, l’eau et la pierre : qui reste dans la zone ou la traverse brûle (VDM 63 l.19)', () => {
     const brule = (choix: string) => {
-      const b = ouvrir('4e', [mage(), pion('dedans', 'ennemi', 12), pion('passant', 'ennemi', 16), loin()]);
+      const b = ouvrir('4e', [mage(), pion('dedans', 'ennemis', 12), pion('passant', 'ennemis', 16), loin()]);
       lancer(b, 'allumer-le-feu', { sur: [], centre: { x: 12, y: 5 }, choix });
       const chemin = [16, 15, 14, 13].map((x) => ({ x, y: 5 }));
       menerLeCouple(b.getState, b.setState, lu(b, 'passant'), chemin, chemin.slice(1));
@@ -183,7 +186,7 @@ describe('Aqshy, le Domaine du Feu', () => {
     expect(brulent(b, 'a', 'hors')).toEqual([pris, false]);
   });
   it('Cognat de l’âtre : il se bat comme l’esprit du lanceur, rien ne le blesse, et il se fige quand le lanceur incante encore (VDM 63 l.65)', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9)], { entities: [prop('camp', 'feu-camp', 6)] });
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 9)], { entities: [prop('camp', 'feu-camp', 6)] });
     lancer(b, 'cognat-de-l-atre');
     const [cognat] = invoques(b);
     expect([effectiveChar(cognat, 'capacite-de-combat', cat(b)), cognat.traits!.find((t) => t.id === 'arme')?.value, perdues(b, 'mage')]).toEqual([FM, 6, 3]);
@@ -200,7 +203,7 @@ describe('Aqshy, le Domaine du Feu', () => {
     expect(agit()).toBe(false);
   });
   it('Corps de feu brûle qui le tient à chaque Round, et son sang qui le blesse au corps à corps (VDM 63 l.93)', () => {
-    const b = ouvrir('4e', [mage({ grapplingWith: ['e'] }), pion('e', 'ennemi', 6, { grapplingWith: ['mage'] }), pion('h', 'ennemi', 4)]);
+    const b = ouvrir('4e', [mage({ grapplingWith: ['e'] }), pion('e', 'ennemis', 6, { grapplingWith: ['mage'] }), pion('h', 'ennemis', 4)]);
     lancer(b, 'corps-de-feu', { dr: 2 });
     evenement(b, 'mage', 'onRoundStart');
     expect([perdues(b, 'e'), stacks(lu(b, 'e'), 'en-flammes'), perdues(b, 'h')]).toEqual([8 + 2 - 3, 1, 0]);
@@ -210,7 +213,7 @@ describe('Aqshy, le Domaine du Feu', () => {
   });
   it.each([['réussie', true], ['manquée', false]] as const)('Corps de feu : la tentative d’empoigner, %s, coûte 8 + DR Dégâts de feu ; un coup ordinaire, rien (VDM 63 l.93)', (_, hit) => {
     const coute = (grapple: boolean) => {
-      const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6), loin()]);
+      const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 6), loin()]);
       lancer(b, 'corps-de-feu', { dr: 2 });
       applyAttackResult(b.getState, b.setState, lu(b, 'e'), lu(b, 'mage'), unarmedWeapon(), {
         hit, attackerRoll: 40, netSL: hit ? 2 : -2, location: 'corps', damage: 0, woundsLost: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: hit ? TOUCHE_DE_TEST : MANQUE_DE_TEST,
@@ -221,7 +224,7 @@ describe('Aqshy, le Domaine du Feu', () => {
     expect([coute(true), coute(false)]).toEqual([8 + 2 - 3, 0]);
   });
   it('Épées sanguines : elles n’agissent que si le lanceur dépense son Action à les guider (VDM 63 l.151)', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9)]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 9)]);
     lancer(b, 'epees-sanguines');
     const [lame] = invoques(b);
     const agit = () => { ouvrirLeTour(b, lame.id); return !b.getState().battle!.acted; };
@@ -237,14 +240,14 @@ describe('Aqshy, le Domaine du Feu', () => {
     expect(agit()).toBe(false);
   });
   it('Flamme fascinante : attaquer l’hypnotisé le délivre (VDM 63 l.164)', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9)], { entities: [prop('t', 'torche-plantee', 12)] });
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 9)], { entities: [prop('t', 'torche-plantee', 12)] });
     lancer(b, 'flamme-fascinante', { sur: ['e'], de: RATE });
     expect(stacks(lu(b, 'e'), 'sonne')).toBe(3);
     evenement(b, 'e', 'onAttacked', { victim: lu(b, 'mage') });
     expect(stacks(lu(b, 'e'), 'sonne')).toBe(0);
   });
   const fascine = (feu: string | undefined, plus: Partial<Combatant> = {}, facing: Record<string, Dir8> = {}) => {
-    const b = ouvrir('4e', [mage(plus), pion('e', 'ennemi', 9)], feu ? { entities: [prop('f', feu, 12)] } : {});
+    const b = ouvrir('4e', [mage(plus), pion('e', 'ennemis', 9)], feu ? { entities: [prop('f', feu, 12)] } : {});
     b.setState({ facing });
     const admis = refus(b, 'flamme-fascinante', 'e') === undefined;
     lancer(b, 'flamme-fascinante', { sur: ['e'], de: RATE });
@@ -299,13 +302,13 @@ const deplacer = (b: Banc, id: string, x: number): void => b.setState((s) => ({ 
 
 describe('Aqshy, la forge, la fournaise et la tête', () => {
   it('La Forge de Tarnus : +1 DR au Métier du forgeron et de l’armurier, près de la forge seule (VDM 63 l.192)', () => {
-    const b = ouvrir('4e', [mage(), pion('h', 'heros', 7), pion('hors', 'heros', 15), loin()]);
+    const b = ouvrir('4e', [mage(), pion('h', 'groupe', 7), pion('hors', 'groupe', 15), loin()]);
     lancer(b, 'la-forge-de-tarnus');
     const metier = (id: string, spec: string) => skillDRBonus(lu(b, id), { id: 'metier', spec }, {}, cat(b));
     expect([metier('h', 'forgeron'), metier('h', 'armurier'), metier('h', 'cuisinier'), metier('hors', 'forgeron')]).toEqual([1, 1, 0, 0]);
   });
   it('Fournaise flétrissante : qui entre après le lancer reçoit le feu et le geste de se dévêtir, une fois, jusqu’à la fin du Sort (VDM 63 l.200-202)', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 7), pion('tard', 'ennemi', 14)]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 7), pion('tard', 'ennemis', 14)]);
     lancer(b, 'fournaise-fletrissante', { sur: ['e'], centre: { x: 5, y: 5 }, rayon: 4, dr: 4 });
     const gestes = () => gestesDesEffets(lu(b, 'tard')).map((g) => g.id);
     const vers = (x: number) => { const de = lu(b, 'tard').pos!; const path = [{ x, y: 5 }]; deplacer(b, 'tard', x); applyZoneCrossings(b.getState, b.setState, lu(b, 'tard'), de, path); draineCascade(b.getState, 40); };
@@ -324,7 +327,7 @@ describe('Aqshy, la forge, la fournaise et la tête', () => {
     expect(gestes()).toEqual([]);
   });
   it('Fournaise flétrissante : l’ennemi s’Exténue à chaque Round, et le feu qui le blesse l’enflamme et le brûle du DR (VDM 63 l.202)', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 7), pion('h', 'heros', 6)]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 7), pion('h', 'groupe', 6)]);
     lancer(b, 'fournaise-fletrissante', { sur: ['e'], centre: { x: 5, y: 5 }, rayon: 20, dr: 4 });
     const blesse = (type?: string) => evenement(b, 'e', 'onWoundLoss', { woundsDealt: 1, ...(type ? { typesDesDegats: [type] } : {}) } as Partial<TriggerCtx>);
     const duDomaine = stacks(lu(b, 'e'), 'en-flammes');
@@ -343,7 +346,7 @@ describe('Aqshy, la forge, la fournaise et la tête', () => {
   });
   it('Tête enflammée : 4 Dégâts, 0 à qui esquive, le feu à tous en plus de celui du Domaine, et la Peur du lanceur à qui saigne (VDM 63 l.301)', () => {
     const sous = (de: number) => {
-      const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9, { characteristics: { 'force-mentale': FM, endurance: 90 } as never })]);
+      const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 9, { characteristics: { 'force-mentale': FM, endurance: 90 } as never })]);
       lancer(b, 'tete-enflammee', { sur: ['e'], de, dr: 6 });
       const e = lu(b, 'e');
       return [perdues(b, 'e'), stacks(e, 'en-flammes'), e.psychState?.map((p) => [p.type, p.indice, p.sourceId])];
@@ -360,7 +363,7 @@ describe('Ghur, le Domaine de la Bête', () => {
     expect([invoques(b).map((c) => c.creatureId), testValue(lu(b, 'mage'), { skill: { id: 'chevaucher', spec: 'sanglier' } } as never, undefined, cat(b))]).toEqual([['sanglier'], 70]);
   });
   it('Malédiction d’Anraheir : −2 et −20 dans la zone, −1 et −10 à qui la quitte, et la monture s’enfuit (VDM 69 l.136)', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 12, { movement: 4 } as never), pion('cheval', 'ennemi', 13, traits('dresse-monture')), pion('h', 'heros', 11)]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 12, { movement: 4 } as never), pion('cheval', 'ennemis', 13, traits('dresse-monture')), pion('h', 'groupe', 11)]);
     const lus = (id: string) => [effectiveMovement(lu(b, id), cat(b)), effectiveChar(lu(b, id), 'capacite-de-combat', cat(b)), effectiveChar(lu(b, id), 'agilite', cat(b))];
     const avant = lus('e'), allie = lus('h');
     lancer(b, 'malediction-d-anraheir', { sur: ['e', 'cheval', 'h'], centre: { x: 12, y: 5 }, de: RATE });
@@ -371,7 +374,7 @@ describe('Ghur, le Domaine de la Bête', () => {
     expect(ecart()).toEqual([-1, -10, -10]);
   });
   it('Obstination du bœuf : ni Peur ni Terreur (VDM 69 l.148)', () => {
-    const b = ouvrir('4e', [mage(), pion('h', 'heros', 7, { conditions: [{ id: 'brise', value: 3 }] as never }), loin()]);
+    const b = ouvrir('4e', [mage(), pion('h', 'groupe', 7, { conditions: [{ id: 'brise', value: 3 }] as never }), loin()]);
     lancer(b, 'obstination-du-boeuf', { sur: ['h'], dr: 1 });
     const immunise = (p: string) => psychImmuneToFrom(lu(b, 'h'), { id: 'loin' } as never, p as never, cat(b));
     expect([stacks(lu(b, 'h'), 'brise'), immunise('peur'), immunise('terreur'), immunise('haine')]).toEqual([1, true, true, false]);
@@ -382,7 +385,7 @@ describe('Ghur, le Domaine de la Bête', () => {
     expect(severiteDuPorteur('ldb', lu(b, 'mage'), 0, cat(b))).toBe(-10);
   });
   it('Régiment monstrueux : +30 en Force et en Endurance, 100 au plus (VDM 69 l.182)', () => {
-    const b = ouvrir('4e', [mage(), pion('h', 'heros', 7, { characteristics: { force: 85, endurance: 30, 'force-mentale': 30 } as never }), loin()]);
+    const b = ouvrir('4e', [mage(), pion('h', 'groupe', 7, { characteristics: { force: 85, endurance: 30, 'force-mentale': 30 } as never }), loin()]);
     lancer(b, 'regiment-monstrueux-de-merciw', { sur: ['h'] });
     expect(['force', 'endurance'].map((c) => effectiveChar(lu(b, 'h'), c as never, cat(b)))).toEqual([100, 60]);
   });
@@ -393,7 +396,7 @@ describe('Ghur, le Domaine de la Bête', () => {
     expect([bonus('perception', { sense: 'odorat' }), bonus('pistage', { sense: 'odorat' }), bonus('perception', { sense: 'vue' }), bonus('perception', { contexte: 'secondeVue' })]).toEqual([20, 20, 0, 20]);
   });
   it.each([[RATE, true], [REUSSIT, false]] as const)('Transe ambrée, le Calme au dé %i : statue %s, que le premier coup ne blesse pas mais délivre (VDM 69 l.208)', (de, prise) => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9), pion('h', 'heros', 8)]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 9), pion('h', 'groupe', 8)]);
     lancer(b, 'transe-ambree', { sur: ['e'], de });
     const coup = () => { jouer(b, 'e', [{ op: 'wounds', amount: 10, ignoreTB: true, ignoreAP: true }]); return perdues(b, 'e'); };
     expect([effectiveMovement(lu(b, 'e'), cat(b)) === 0, coup()]).toEqual([prise, prise ? 0 : 10]);
@@ -402,14 +405,14 @@ describe('Ghur, le Domaine de la Bête', () => {
     expect([effectiveMovement(lu(b, 'e'), cat(b)) > 0, coup()]).toEqual([true, 10]);
   });
   it('Vaporisation de musc : +2 DR pour localiser la cible, un jour et un de plus par prise (VDM 69 l.251)', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 8)]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 8)]);
     lancer(b, 'vaporisation-de-musc', { sur: ['e'], choix: 'asperger' });
     const lignes = (contexte?: string) => incomingTestLines(lu(b, 'e'), { skill: { id: 'perception' }, ...(contexte ? { contexte } : {}) } as never, undefined, cat(b));
     expect([JSON.stringify(lignes('localiser')).includes('2'), JSON.stringify(lignes()) === JSON.stringify(lignes('influence'))]).toEqual([true, true]);
     expect(sort(b, 'vaporisation-de-musc', 'asperger').surincantation![0].options).toMatchObject([{ dr: 2, chaque: true, ajoute: { duration: 1 } }]);
   });
   it('Vaporisation de musc : le territoire tient l’animal sauvage au prix d’un Calme, jamais le monstre ni l’animal domestique (VDM 69 l.252)', () => {
-    const b = ouvrir('4e', [mage(), pion('loup', 'ennemi', 12, { groups: ['bete'] as never }), pion('monstre', 'ennemi', 12, { groups: ['bete', 'monstres'] as never }), pion('chien', 'ennemi', 12, { groups: ['bete', 'animaux-domestiques'] as never })]);
+    const b = ouvrir('4e', [mage(), pion('loup', 'ennemis', 12, { groups: ['bete'] as never }), pion('monstre', 'ennemis', 12, { groups: ['bete', 'monstres'] as never }), pion('chien', 'ennemis', 12, { groups: ['bete', 'animaux-domestiques'] as never })]);
     lancer(b, 'vaporisation-de-musc', { choix: 'territoire' });
     const entre = (id: string) => reachable(b.getState().scene!, lu(b, id).pos!, 12, moveEnv(b.getState().scene, b.getState().battle!, lu(b, id), cat(b))).has('6,5');
     expect(zonesEnJeu(b.getState())).toHaveLength(1);
@@ -417,7 +420,7 @@ describe('Ghur, le Domaine de la Bête', () => {
     expect(['monstre', 'chien'].map(entre)).toEqual([true, true]);
   });
   it('Ver frétillant : il tient sa proie, Force 50, invulnérable, et ne sait qu’Empêtrer ou dissoudre (VDM 69 l.266)', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9)]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 9)]);
     lancer(b, 'ver-fretillant', { sur: ['e'] });
     const [ver] = invoques(b);
     expect([effectiveChar(ver, 'force', cat(b)), ver.summon!.empoigne, stacks(lu(b, 'e'), 'empetre'), ver.grapplingWith]).toEqual([50, 'e', 1, ['e']]);
@@ -425,7 +428,7 @@ describe('Ghur, le Domaine de la Bête', () => {
     expect([ver.wounds.current === ver.wounds.max, entreeDe('traits', 'etreinte-gluante', cat(b))?.capabilities]).toEqual([true, { issuesDEmpoignade: ['empetrer', 'dissoudre'] }]);
   });
   it('Yeux de la meute : la cible voit par les yeux du lanceur et par les siens (VDM 69 l.295)', () => {
-    const b = ouvrir('4e', [mage(), pion('h', 'heros', 6), loin()]);
+    const b = ouvrir('4e', [mage(), pion('h', 'groupe', 6), loin()]);
     lancer(b, 'yeux-de-la-meute', { sur: ['h'] });
     expect(yeuxDe(b.getState(), lu(b, 'h'), cat(b)).map((c) => c.id).sort()).toEqual(['h', 'mage']);
   });
@@ -433,20 +436,20 @@ describe('Ghur, le Domaine de la Bête', () => {
 
 describe('Les Sorts d’Arcane des Fabriqués et des objets', () => {
   it('Argile fertile : tout soin double, à la bête des marais seule (VDM 11 l.27)', () => {
-    const b = ouvrir('4e', [mage(), pion('bete', 'heros', 7, { ...traits('fabrique', 'limicole'), wounds: { ...blessuresDeBase(60), current: 20 } }), pion('h', 'heros', 6), loin()]);
+    const b = ouvrir('4e', [mage(), pion('bete', 'groupe', 7, { ...traits('fabrique', 'limicole'), wounds: { ...blessuresDeBase(60), current: 20 } }), pion('h', 'groupe', 6), loin()]);
     expect([refus(b, 'argile-fertile', 'h'), refus(b, 'argile-fertile', 'bete')]).toEqual(['conditionDeLancement', undefined]);
     lancer(b, 'argile-fertile', { sur: ['bete'] });
     jouer(b, 'bete', [{ op: 'heal', amount: 5 }]);
     expect(lu(b, 'bete').wounds.current).toBe(30);
   });
   it('Décrypter une malédiction dit le secret de l’objet visé (VDM 11 l.41)', () => {
-    const b = ouvrir('4e', [mage(), pion('h', 'heros', 6, { items: [{ ...itemFromTrappingById('epee-de-retenue', idsDeTest)!, uid: 'epee', identified: false }] }), loin()], {}, false);
+    const b = ouvrir('4e', [mage(), pion('h', 'groupe', 6, { items: [{ ...itemFromTrappingById('epee-de-retenue', idsDeTest)!, uid: 'epee', identified: false }] }), loin()], {}, false);
     applyCast(b.getState, b.setState, PASSE, lu(b, 'mage'), [lu(b, 'h')], sort(b, 'decrypter-une-malediction'), jet(0), false, undefined, { objetsVises: { h: 'epee' } });
     lesDesA(REUSSIT, REUSSIT, () => draineCascade(b.getState, 40));
     expect(lu(b, 'h').items!.find((i) => i.uid === 'epee')!.identified).not.toBe(false);
   });
   it.each([['epee-de-retenue', true], ['corde', false]] as const)('Décrypter une malédiction n’expose à la Corruption que devant un objet maudit : %s, %s (VDM 11 l.37)', (id, expose) => {
-    const b = ouvrir('4e', [mage(), pion('h', 'heros', 6, { items: [{ ...itemFromTrappingById(id, idsDeTest)!, uid: 'objet' }] }), loin()]);
+    const b = ouvrir('4e', [mage(), pion('h', 'groupe', 6, { items: [{ ...itemFromTrappingById(id, idsDeTest)!, uid: 'objet' }] }), loin()]);
     lancer(b, 'decrypter-une-malediction', { sur: ['h'], de: 95 });
     expect(!!lu(b, 'mage').corruption || expositionsDues(b.getState()).length > 0).toBe(expose);
   });
@@ -454,7 +457,7 @@ describe('Les Sorts d’Arcane des Fabriqués et des objets', () => {
 
 describe('La Magie du marais de Mòna', () => {
   it('Brume mystique : qui s’y déplace sans Perception tombe, comme sous Miasme mystifiant (VDM 97 l.96)', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9)]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 9)]);
     lancer(b, 'brume-mystique-magie-du-marais', { sur: ['e'], centre: { x: 9, y: 5 } });
     expect(hasCondition(lu(b, 'e'), 'aveugle')).toBe(true);
     evenement(b, 'e', 'onDeplacement', {}, REUSSIT);
@@ -472,13 +475,13 @@ describe('La Magie du marais de Mòna', () => {
     expect(zonesEnJeu(b.getState())[0]).toMatchObject({ sol: { terrain: { id: 'boue' } } });
   });
   it('Empreint de bruine : le fimir ne s’Exténue pas ; −2 DR à la poudre et à la Frénésie (VDM 97 l.116)', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9), pion('f', 'ennemi', 10, { groups: ['fimir'] as never })]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 9), pion('f', 'ennemis', 10, { groups: ['fimir'] as never })]);
     lancer(b, 'empreint-de-bruine', { sur: ['e', 'f'], de: RATE });
     expect(['e', 'f'].map((x) => stacks(lu(b, x), 'extenue'))).toEqual([1, 0]);
     expect([...['poudre-noire', 'ingenierie', 'arc'].map((spec) => skillDRBonus(lu(b, 'e'), { id: 'projectiles', spec }, {}, cat(b))), dr(b, 'e', { characteristic: 'force-mentale', contexte: 'frenesie' }), dr(b, 'e', { characteristic: 'force-mentale' })]).toEqual([-2, -2, 0, -2, 0]);
   });
   it.each([[RATE, 1], [REUSSIT, 0]] as const)('Piqûres de moustiques, la Résistance au dé %i : 2 Dégâts de Projectile par Round au sang chaud seul (VDM 97 l.126)', (de, etats) => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9), pion('froid', 'ennemi', 10, traits('a-sang-froid')), pion('golem', 'ennemi', 8, traits('fabrique')), pion('plante', 'ennemi', 9, { groups: ['vegetal'] as never, pos: { x: 9, y: 6 } })]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 9), pion('froid', 'ennemis', 10, traits('a-sang-froid')), pion('golem', 'ennemis', 8, traits('fabrique')), pion('plante', 'ennemis', 9, { groups: ['vegetal'] as never, pos: { x: 9, y: 6 } })]);
     lancer(b, 'piqures-de-moustiques', { sur: ['e', 'froid', 'golem', 'plante'], centre: { x: 9, y: 5 }, dr: 3 });
     expect(['aveugle', 'extenue'].map((x) => stacks(lu(b, 'e'), x))).toEqual([0, 0]);
     finDuRound(b, de);
@@ -486,7 +489,7 @@ describe('La Magie du marais de Mòna', () => {
     expect(stacks(lu(b, 'e'), 'extenue')).toBe(etats);
   });
   it('Tourner en rond : −3 DR à l’Orientation au marais seul, sur qui ne regarde pas le lanceur (VDM 97 l.136)', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 8), pion('voit', 'ennemi', 9)]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 8), pion('voit', 'ennemis', 9)]);
     b.setState({ facing: { e: 'E', voit: 'O' } } as never);
     expect([refus(b, 'tourner-en-rond', 'e'), refus(b, 'tourner-en-rond', 'voit')]).toEqual([undefined, 'conditionDeLancement']);
     lancer(b, 'tourner-en-rond', { sur: ['e'] });
@@ -498,13 +501,13 @@ describe('La Magie du marais de Mòna', () => {
 describe('ce que le livre borne', () => {
   it('Suivre le fumet : la mutation se sent chez la bête et la plante, pas chez l’homme, ni chez qui n’en a pas (VDM 69 l.196)', () => {
     const mutations = [{ id: 'jambes-animales', kind: 'physique' }] as never, bete = { groups: ['bete'] as never };
-    const b = ouvrir('4e', [mage(), pion('loup', 'ennemi', 8, { ...bete, mutations }), pion('plante', 'ennemi', 9, { groups: ['vegetal'] as never, mutations }), pion('homme', 'ennemi', 10, { groups: ['humain'] as never, mutations }), pion('sain', 'ennemi', 11, bete)]);
+    const b = ouvrir('4e', [mage(), pion('loup', 'ennemis', 8, { ...bete, mutations }), pion('plante', 'ennemis', 9, { groups: ['vegetal'] as never, mutations }), pion('homme', 'ennemis', 10, { groups: ['humain'] as never, mutations }), pion('sain', 'ennemis', 11, bete)]);
     lancer(b, 'suivre-le-fumet');
     expect(presencesRevelees(b.getState()).map((p) => p.id).sort()).toEqual(['loup', 'plante']);
   });
   it('Sang bouillant : le mort de ce Sort explose à 2 mètres, pas au-delà ; un mort d’autre chose, non (VDM 63 l.267)', () => {
     const explose = (parLeSort: boolean) => {
-      const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 6, { wounds: blessuresDeBase(60, 1) }), pion('pres', 'ennemi', 8), pion('hors', 'ennemi', 9), loin()]);
+      const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 6, { wounds: blessuresDeBase(60, 1) }), pion('pres', 'ennemis', 8), pion('hors', 'ennemis', 9), loin()]);
       lancer(b, 'sang-bouillant', { sur: ['e'], de: RATE });
       expect(stacks(lu(b, 'e'), 'aveugle')).toBe(2);
       if (parLeSort) lesDesA(100, 100, () => ouvrirLeTour(b, 'e', 100)); else jouer(b, 'e', [{ op: 'kill' }]);
@@ -516,7 +519,7 @@ describe('ce que le livre borne', () => {
     expect([explose(true), explose(false)]).toEqual([[true, false], [false, false]]);
   });
   it('Bourbier d’abattement : le Calme Accessible à chaque fin de Round épuise qui y tient, et le Sort finit avec ses États Empêtré (VDM 97 l.80-82)', () => {
-    const b = ouvrir('4e', [mage(), pion('e', 'ennemi', 9), loin()]);
+    const b = ouvrir('4e', [mage(), pion('e', 'ennemis', 9), loin()]);
     lancer(b, 'bourbier-d-abattement', { sur: ['e'], option: 2, dr: 2 });
     expect(stacks(lu(b, 'e'), 'empetre')).toBe(2);
     finDuRound(b, 60); // Calme 40 + 20
@@ -527,5 +530,66 @@ describe('ce que le livre borne', () => {
     jouer(b, 'e', [{ op: 'removeCondition', id: { id: 'empetre' }, all: true }]);
     finDuRound(b, 61);
     expect(tenu()[1]).toBe(false);
+  });
+});
+
+describe('Incantateur hasardeux (VDM 96 l.75-95)', () => {
+  const scribe = () => pion('scribe', 'ennemis', 9, { traits: [{ id: 'incantateur-hasardeux' }] } as Partial<Combatant>);
+  const domaines = (b: Banc) => (lu(b, 'scribe').traits ?? []).flatMap((t) => (t.id === 'lanceur-de-sorts' ? [t.arg] : []));
+  const sortsDe = (b: Banc) => sortsConnus(lu(b, 'scribe'), cat(b)).map((id) => entreeDe('spells', id, cat(b))!);
+  const attaquer = (b: Banc, de: number) => evenement(b, 'scribe', 'onAttacked', { victim: lu(b, 'mage') }, de);
+
+  it('ne connaît aucun Sort tant que nul ne l’attaque, puis ceux du type tiré', () => {
+    const b = ouvrir('4e', [mage(), scribe()]);
+    finDuRound(b);
+    expect([domaines(b), sortsDe(b)]).toEqual([[], []]);
+    attaquer(b, 23);
+    expect(domaines(b)).toEqual(['feu']);
+    expect(sortsDe(b).length).toBeGreaterThan(0);
+    expect(sortsDe(b).filter((s) => s.domain?.id !== 'feu' && !entreeDe('domains', 'feu', cat(b))!.extraSpells?.includes(s.id)).map((s) => s.id)).toEqual([]);
+  });
+  it('tire une fois par Round, et le type tiré au suivant prend la place du premier', () => {
+    const b = ouvrir('4e', [mage(), scribe()]);
+    attaquer(b, 23);
+    attaquer(b, 75);
+    expect(domaines(b)).toEqual(['feu']);
+    finDuRound(b);
+    attaquer(b, 75);
+    expect(domaines(b)).toEqual(['slaanesh']);
+  });
+  it('perd le type tiré à la fin de son prochain Tour', () => {
+    const b = ouvrir('4e', [mage(), scribe()]);
+    attaquer(b, 23);
+    ouvrirLeTour(b, 'scribe');
+    expect(domaines(b)).toEqual(['feu']);
+    ouvrirLeTourSuivant(b, 'scribe', 'mage');
+    expect(domaines(b)).toEqual([]);
+  });
+  it.each([[3, (s: EntreeDuDataset<'spells'>) => s.famille === 'mineure'], [8, (s: EntreeDuDataset<'spells'>) => s.famille === 'arcane' && s.commun === true]] as const)('un %i ouvre toute une liste hors des Domaines', (de, admis) => {
+    const b = ouvrir('4e', [mage(), scribe()]);
+    attaquer(b, de);
+    expect(sortsDe(b).length).toBeGreaterThan(5);
+    expect(sortsDe(b).filter((s) => !admis(s)).map((s) => s.id)).toEqual([]);
+  });
+});
+
+describe('L’Épée ardente de Rhuin (LDB 48 l.272 ; VDM 63 l.137)', () => {
+  const armee = (id: string): Combatant => {
+    const c = mage({ items: [{ ...itemFromTrappingById(id, idsDeTest)!, equipped: true }] });
+    recomputeLoadout(c, cat4);
+    return c;
+  };
+  const enchantee = (b: Banc) => lu(b, 'mage').weapons.filter((w) => w.qualities.some((q) => q.id === 'magique')).map((w) => ({ damage: w.damage, percutante: w.qualities.some((q) => q.id === 'percutante') }));
+  it.each(COEURS)('l’épée tenue frappe à Dégâts 6, Percutante, le temps du Sort (%s)', (c) => {
+    const b = ouvrir(c, [armee('epee'), loin()]);
+    lancer(b, 'l-epee-ardente-de-rhuin');
+    expect(enchantee(b)).toEqual([{ damage: { plusBF: true, flat: 6 }, percutante: true }]);
+    for (let round = 0; round < FM / 10; round++) finDuRound(b);
+    expect(enchantee(b)).toEqual([]);
+  });
+  it('sans épée en main, il n’enchante rien', () => {
+    const b = ouvrir('4e', [armee('hache-naine'), loin()]);
+    lancer(b, 'l-epee-ardente-de-rhuin');
+    expect(enchantee(b)).toEqual([]);
   });
 });

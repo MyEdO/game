@@ -517,7 +517,7 @@ describe('l’équipement de la bande ne va pas aux hommes de main', () => {
   it.each([['un plan', {}], ['aucun plan', { career: 'herboriste', planDeCarriere: undefined }]])('une ligne de butin se refuse à l’homme de main que guide %s, et celle qu’on lui destine va au pot', (_quoi, carriere) => {
     const lu = bande();
     lu.banc.setState((s) => ecrireActeur(s, ['a3', 'a4'], (h) => ({ ...h, ...carriere })));
-    const ligne = (uid: string) => ({ uid, label: 'Dague', magic: false, effect: { type: 'giveTrapping', objet: { id: 'dague' } } }) as never;
+    const ligne = (uid: string) => ({ uid, label: 'Dague', effect: { type: 'giveTrapping', objet: { id: 'dague' } } }) as never;
     lu.banc.setState({ pendingLoot: { title: 'Butin', gear: [ligne('l1')] } } as never);
     const verdict = (id: string) => refusDuChoixNomme(lu.banc.getState(), 'butin', 'ligne', 'l1', id as never);
     expect(TOUS.map((id) => verdict(id)?.motif)).toEqual([undefined, undefined, 'hommeDeMainSEquipe', 'hommeDeMainSEquipe']);

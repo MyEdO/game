@@ -63,8 +63,8 @@ function combat(lance = true, paDeLaRiposte = true): { H: Combatant; E: Combatan
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const E = b.combatants.find((c) => c.kind === 'ennemi')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const E = b.combatants.find((c) => c.camp === 'ennemis')!;
   E.armour = { tete: 0, brasG: 0, brasD: PA_DU_BRAS_D, corps: 1, jambeG: 0, jambeD: 0 };
   E.traits = [];
   E.characteristics = { ...E.characteristics, endurance: 10 };

@@ -12,6 +12,7 @@ import {
   WORKFLOW_DE_SUITE,
   jobsJuges,
   lireCoursesRest,
+  lireJobsRest,
   motifDAnnulation,
   phraseDesJobs,
   projeterCourseRest,
@@ -49,16 +50,13 @@ function motifDuJob(id, appel) {
   } catch (e) { return `motif illisible : ${e.message}` }
 }
 
-/** Les jobs de l'essai `attempt` de la course `id`, EXHAUSTIFS, jugés (`jobsJuges`) avec le motif du premier
+/** Les jobs de l'essai `attempt` de la course `id` (`lireJobsRest`), jugés (`jobsJuges`) avec le motif du premier
  *  job annulé : une union de la forme de `jobsEnEchecDe`. */
 function jobsDeLEssai(id, attempt, appel) {
-  try {
-    const lu = lire(route(`actions/runs/${id}/attempts/${attempt}/jobs?per_page=100`), appel)
-    if (!Array.isArray(lu.jobs) || lu.total_count !== lu.jobs.length)
-      throw new Error(`jobs non exhaustifs : ${lu.jobs?.length ?? 0} lus pour ${lu.total_count} annoncés`)
-    const annule = lu.jobs.find((j) => j?.conclusion === ANNULEE)
-    return { disponible: true, valeur: { ...jobsJuges(lu.jobs), motif: annule ? motifDuJob(annule.id, appel) : null } }
-  } catch (e) { return { disponible: false, raison: e.message } }
+  const lu = lireJobsRest({ id, attempt, appel })
+  if (!lu.ok) return { disponible: false, raison: lu.raison }
+  const annule = lu.jobs.find((j) => j?.conclusion === ANNULEE)
+  return { disponible: true, valeur: { ...jobsJuges(lu.jobs), motif: annule ? motifDuJob(annule.id, appel) : null } }
 }
 
 /**

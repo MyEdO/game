@@ -5691,7 +5691,7 @@
       },
       {
         "id": "lanceur-de-sorts",
-        "arg": "Magie mineure"
+        "arg": "mineure"
       }
     ],
     "sortsConnus": [
@@ -9610,5 +9610,155 @@
       "oint-druchii"
     ],
     "maison": "Armure légère, moyenne ou lourde : cuir, cuir et mailles, cuir, mailles et plates, sur toutes les Localisations (CRB 087 l.89-95)."
+  },
+  {
+    "id": "bete-territoriale",
+    "type": "creatureTemplates",
+    "label": "Bête qui défend son antre",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.36, l.46"
+    },
+    "characteristics": {},
+    "ajouteTraits": [
+      {
+        "id": "territorial"
+      }
+    ]
+  },
+  {
+    "id": "bete-affamee",
+    "type": "creatureTemplates",
+    "label": "Bête affamée",
+    "source": {
+      "book": "deft-steps-light-fingers",
+      "page": 117,
+      "note": "DSLF 113 l.36"
+    },
+    "characteristics": {
+      "capacite-de-combat": -10,
+      "capacite-de-tir": -10,
+      "force": -20,
+      "endurance": -20,
+      "initiative": -10,
+      "agilite": -10,
+      "dexterite": -10,
+      "intelligence": -10,
+      "force-mentale": -10,
+      "sociabilite": -10
+    },
+    "maison": "Les Blessures suivent les Caractéristiques baissées, au lieu de perdre 3d10"
+  },
+  {
+    "id": "globes-de-vent-toxique",
+    "type": "creatureTemplates",
+    "label": "Globes de vent toxique",
+    "source": {
+      "book": "rat-cornu",
+      "page": 8,
+      "note": "LRC 008 l.97-99"
+    },
+    "descRef": {
+      "book": "rat-cornu",
+      "ch": "008",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "armement-du-clan-skryre",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "90e625487e80b8a7"
+        }
+      ]
+    },
+    "characteristics": {},
+    "dotations": [
+      {
+        "id": "globe-de-vent-toxique",
+        "count": {
+          "fixed": 3
+        }
+      }
+    ],
+    "seulement": [
+      "vermine-de-choc"
+    ],
+    "maison": "Trois globes par porteur, le nombre des groupes armés du clan (LRC 008 l.99), pour les gardes de Karak Skygg (LRC 093 l.29)."
+  },
+  {
+    "id": "technomage-en-armure-legere",
+    "type": "creatureTemplates",
+    "label": "Technomage en armure légère",
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.33"
+    },
+    "descRef": {
+      "book": "rat-cornu",
+      "ch": "093",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "rencontres",
+          "secOcc": 1,
+          "row": "66–75",
+          "col": "Rencontre",
+          "sum": "468c78f8e842b0d7"
+        }
+      ]
+    },
+    "characteristics": {},
+    "ajouteTraits": [
+      {
+        "id": "armure",
+        "value": 1
+      }
+    ],
+    "retireTraits": [
+      "armure"
+    ],
+    "seulement": [
+      "technomage-lrc"
+    ]
+  },
+  {
+    "id": "technomage-au-pistolet-a-malepierre",
+    "type": "creatureTemplates",
+    "label": "Technomage au pistolet à malepierre",
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.33"
+    },
+    "descRef": {
+      "book": "rat-cornu",
+      "ch": "093",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "rencontres",
+          "secOcc": 1,
+          "row": "66–75",
+          "col": "Rencontre",
+          "sum": "468c78f8e842b0d7"
+        }
+      ]
+    },
+    "characteristics": {},
+    "ajouteTraits": [
+      {
+        "id": "a-distance",
+        "value": 8,
+        "arg": "pistolet-a-malepierre",
+        "range": 30
+      }
+    ],
+    "seulement": [
+      "technomage-lrc"
+    ],
+    "maison": "Le pistolet prend le profil de celui des chefs du clan (LRC 008 l.69)."
   }
 ]

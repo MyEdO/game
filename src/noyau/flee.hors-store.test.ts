@@ -58,7 +58,7 @@ describe('La Fuite, jouée par la cascade (LDB 15 l.63-68)', () => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const { combatants } = banc.getState().battle!;
-    return { heros: combatants.filter((c) => c.kind === 'heros'), ennemis: combatants.filter((c) => c.kind === 'ennemi') };
+    return { heros: combatants.filter((c) => c.camp === 'groupe'), ennemis: combatants.filter((c) => c.camp === 'ennemis') };
   }
 
   /** `fuyard` et `frappeur` au contact l'un de l'autre, seuls Engagés, au tour du fuyard dont l'Action est `acted`. */

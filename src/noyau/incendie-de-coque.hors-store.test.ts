@@ -74,7 +74,7 @@ function lancer(vehicleId: string, cargo: CampaignVessel['cargo'] = [], { heros 
   banc.setState({ party: heros });
   g().lancerLaScene(buildScene({
     id: 's', label: 'S', size: [60, 20], terrain: 'herbe', heroStart: { x: 30, y: 8 }, entities: [...entites, corps('adversaire', 50, 12)],
-    encounters: [{ id: 'e', members: [...entites.map((e) => ({ entityId: { id: e.id }, ...(duGroupe ? { side: 'allie' } : {}), ...(duGroupe && e.id === 'coque' ? { navireDeCampagne: true } : {}) })), { entityId: { id: 'adversaire' } }] }],
+    encounters: [{ id: 'e', members: [...entites.map((e) => ({ entityId: { id: e.id }, ...(duGroupe ? { camp: 'groupe' } : {}), ...(duGroupe && e.id === 'coque' ? { navireDeCampagne: true } : {}) })), { entityId: { id: 'adversaire' } }] }],
   } as never, cat()));
   banc.setState({ vessel, travelPlan: { vehicle } as never });
   g().lancerLeCombat('e');
@@ -201,7 +201,7 @@ describe('la bataille finie', () => {
     finir();
     expect(g().battle?.over ?? null).toBeNull();
     jouerLeFeu(2, 1, 3, 1, 8);
-    expect(g().battle?.over).toBe('victoire');
+    expect(g().battle?.over?.groupe).toBe('victoire');
     expect(g().vessel?.wounds?.current).toBe(avant - 5 - 5 - 2);
     expect(foyers(g().travelPlan!.vehicle!)).toEqual({});
   });
@@ -212,7 +212,7 @@ describe('la bataille finie', () => {
     poserLesBlessures(coque(), { ...coque().wounds, current: 7 });
     finir();
     jouerLeFeu(5, 4, 5, 4);
-    expect([g().battle?.over, g().vessel?.wounds?.current, foyers()]).toEqual(['victoire', 0, {}]);
+    expect([g().battle?.over?.groupe, g().vessel?.wounds?.current, foyers()]).toEqual(['victoire', 0, {}]);
   });
 
   it('le marin descendu à terre : il s’éteint aussitôt', () => {
@@ -224,7 +224,7 @@ describe('la bataille finie', () => {
     emporterHorsDuBord(g().battle!, lu('m'), ctx);
     finir();
     draineCascade(banc.getState);
-    expect([g().battle?.over, g().vessel?.wounds?.current, foyers()]).toEqual(['victoire', avant, {}]);
+    expect([g().battle?.over?.groupe, g().vessel?.wounds?.current, foyers()]).toEqual(['victoire', avant, {}]);
   });
 
   it('la scène quittée en plein combat : la coque de trajet ne brûle pas', () => {
@@ -241,7 +241,7 @@ describe('la bataille finie', () => {
     expect(foyers()).toEqual({ cargaison: 3 });
     finir();
     jouerLeFeu(1, 9);
-    expect(g().battle?.over).toBe('victoire');
+    expect(g().battle?.over?.groupe).toBe('victoire');
     banc.setState({ battle: null, travelPlan: null });
     expect(stacks(voyageShip(banc.getState)!.hull, FEU)).toBe(0);
   });
@@ -448,7 +448,7 @@ describe('éteindre hors du Round de bataille : le même geste, avant que la coq
     lu('adversaire').dead = true;
     checkBattleOver(banc.getState, banc.setState);
     expect(jouer(['renoncer', `pont/${BIDON}`], 3, 5, 12)).toEqual(['choixDExtinction', 'evolutionDuFeu', 'choixDExtinction', 'extinctionDuFeu', 'deDExtinction']);
-    expect(g().battle?.over).toBe('victoire');
+    expect(g().battle?.over?.groupe).toBe('victoire');
     expect([g().vessel?.wounds?.current, g().vessel?.materielUse, g().travelPlan!.vehicle!.materielUse]).toEqual([avant - 12, { [BIDON]: 1 }, { [BIDON]: 1 }]);
     expect(foyers(g().travelPlan!.vehicle!)).toEqual({});
   });

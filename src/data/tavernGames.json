@@ -361,7 +361,8 @@
       "book": "nuits-agitees-et-dures-journees",
       "page": 93
     },
-    "esprit": true
+    "esprit": true,
+    "cartes": true
   },
   {
     "id": "flechettes",
@@ -737,7 +738,8 @@
       "book": "nuits-agitees-et-dures-journees",
       "page": 95
     },
-    "esprit": true
+    "esprit": true,
+    "cartes": true
   },
   {
     "id": "pierres",

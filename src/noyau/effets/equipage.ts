@@ -13,7 +13,8 @@ import { noterLaBlessure, perdreUnMembreDuBord, porteursABord, blessureDuMembre,
 import type { PorteurABord } from '../shipCrew';
 import { suffocationTick } from '../../engine/suffocation';
 import { avecLesDus, bandeDeContraction, ouvrirLesEpreuves } from '../maladiesALaPorte';
-import { contractDiseaseOnce, exposerALaMaladie } from '../../engine/disease';
+import { contractDiseaseOnce } from '../../engine/disease';
+import { exposerALaMaladie } from '../../engine/expositionDeMaladie';
 import { contagionsDues } from '../combat/finDeCombat';
 import { dayIndex } from '../../engine/clock';
 import type { EffectOp, CibleDeRole } from '../../engine/flowCore';

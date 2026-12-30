@@ -606,11 +606,11 @@ describe('Rencontre sous le catalogue de la partie', () => {
       const ouvertures = [a, b, a].map((cat) => {
         banc.recomposer(cat);
         const phobique = combattantDeTest({
-          id: 'phobique', kind: 'heros',
+          id: 'phobique', camp: 'groupe',
           psychTraits: [{ type: 'phobie', cible }],
           talents: [{ talentId: 'sans-peur', spec: groupe, times: 1 }],
         });
-        const hostile = combattantDeTest({ id: 'hostile', kind: 'heros', psychTraits: [{ type: 'animosite', cible }] });
+        const hostile = combattantDeTest({ id: 'hostile', camp: 'groupe', psychTraits: [{ type: 'animosite', cible }] });
         banc.setState({ party: [phobique, hostile] });
         banc.getState().lancerLaScene(scene([
           ent({ id: 'source-a', statblock: ELFE }),
@@ -643,7 +643,7 @@ describe('Rencontre sous le catalogue de la partie', () => {
 
   it('une Terreur annoncée sous A applique la branche sous B après recomposition', () => {
     banc.recomposer(a);
-    const h = combattantDeTest({ id: 'effraye', kind: 'heros', characteristics: { 'force-mentale': 1 } });
+    const h = combattantDeTest({ id: 'effraye', camp: 'groupe', characteristics: { 'force-mentale': 1 } });
     banc.setState({ party: [h] });
     banc.getState().ensemencerLeTirage(2);
     brancherLeCatalogue(() => c);

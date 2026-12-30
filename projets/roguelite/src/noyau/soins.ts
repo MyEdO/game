@@ -5,6 +5,7 @@
 import {
   clockLabel,
   diseaseLabel,
+  dureJusquALaMort,
   formatDiseaseTime,
   sansEcheance,
   skills,
@@ -40,6 +41,7 @@ import type { Visee } from './epreuve';
 import type { PartieAuGroupe } from '../../../../src/hote/partie';
 import { NOM_DE_VERBE } from '../../../../src/hote/verbes.generated';
 import { entrerEnAuto, lignesDuJournal, piloterLaPartie, type PartieEnAuto } from './partie';
+import { t } from '../../../../src/i18n';
 import { gesteSur, sceneDeLaPlace, type Place } from './hameau';
 
 export type { QualiteDeRepos };
@@ -47,11 +49,11 @@ export type { QualiteDeRepos };
 /** Le nom d'une maladie de `maladies.json`. */
 export const nomDeMaladie = (id: string): string => diseaseLabel(id);
 
-/** Les maladies portées : libellé, phase, reste de la phase, ou jusqu'au traitement (aucun pour une séquelle, qui dure jusqu'à la perte de
+/** Les maladies portées : libellé, phase, reste de la phase, jusqu'au traitement ou jusqu'à la mort (aucun pour une séquelle, qui dure jusqu'à la perte de
  *  sa Localisation, ni pour un temps que la porte n'a pas tiré), symptômes. LDB 20 l.13, l.170 ; MSR 53 l.23 */
 export const maladies = (c: Combatant): { id: string; label: string; phase: NonNullable<Combatant['diseases']>[number]['phase']; reste?: string; symptomes: string[] }[] =>
   (c.diseases ?? []).map((d) => ({
-    id: d.id, label: diseaseLabel(d.id), phase: d.phase, ...(d.phase === 'sequelle' || d.tempsDus ? {} : { reste: d.phase === 'active' && sansEcheance(d) ? formatDiseaseTime('jusquAuTraitement') : clockLabel(d.minutesLeft) }),
+    id: d.id, label: diseaseLabel(d.id), phase: d.phase, ...(d.phase === 'sequelle' || d.tempsDus ? {} : { reste: dureJusquALaMort(d.id) ? t('dz.jusquALaMort') : d.phase === 'active' && sansEcheance(d) ? formatDiseaseTime('jusquAuTraitement') : clockLabel(d.minutesLeft) }),
     symptomes: d.symptoms.map((s) => symptomLabel(s.symptom)),
   }));
 

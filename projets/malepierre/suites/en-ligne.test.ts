@@ -6,20 +6,19 @@ import { GRACE_MS } from '../../../src/hote/coop/salon';
 import { relaisFactice } from '../../../src/hote/coop/relay.testkit';
 import { zonesDeLaTable, type TableVue } from '../../../src/hote/table';
 import { t } from '../../../src/i18n';
-import { entreeDeLAccueil } from '../../../hotes/pions/accueil.testkit';
-import { partie } from '../partie';
 import { neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
+import { entreeDeLAccueil } from '../../../hotes/pions/accueil.testkit';
 import { ecoutes, lire, livrer, pagesEnLigne, recusAJouer } from '../../../hotes/pions/enLigne.testkit';
 import { AUX_ORDRES } from '../../../hotes/pions/joueurDeCampagne.testkit';
-import { demarrer } from '../page';
-import { ESHIN, IA_EN_LIGNE, MORDHEIM, SIGMAR, nomDe } from './bandes.testkit';
+import { ESHIN, IA_EN_LIGNE, MORDHEIM, SIGMAR, nomDe, ouvrirLaCampagne } from './bandes.testkit';
+import { RESUMEE } from './resumee.testkit';
 
 const { aDeux, auxFondations, enCite, fermerLesPages, joueur, tenirLesPages } = pagesEnLigne({
-  demarrer, partie, deMarc: MORDHEIM, dAnna: SIGMAR, reduire: (monde, factions) => neGarderQue(monde, { factions, ...IA_EN_LIGNE }),
+  ...RESUMEE, deMarc: MORDHEIM, dAnna: SIGMAR, reduire: (monde, factions) => neGarderQue(monde, { factions, ...IA_EN_LIGNE }),
 });
 
 describe('la table vue d’un siège (MyEdO/game#5325)', () => {
-  const etat = partie.ouvrir(1, undefined, []).partie.etat();
+  const etat = ouvrirLaCampagne(1, []).partie.etat();
   const vue: TableVue = {
     places: [{ siege: 0, nom: 'Marc', faction: MORDHEIM, etat: 'pret' }, { siege: 1, nom: 'Anna', faction: SIGMAR, etat: 'joue' }],
     coeur: '5e', moment: 1, siege: 0, code: 'ABC234', chezLui: true, aConfier: [], lien: null,
@@ -186,6 +185,7 @@ describe('la partie en ligne de Malepierre (MyEdO/game#5325)', () => {
     entreeDeLAccueil(j.page(), 'jouer')!.click();
     await j.clic(`.rang-des-ecus [data-id="faction/${MORDHEIM}"]`);
     await j.clic(`.fonder [data-id="choisir/${MORDHEIM}"]:enabled`);
+    await j.clic('[data-geste="jouer-au-niveau"]');
     await j.fonder();
     await j.clic('[data-geste="commencer"]:enabled');
     expect([ecoutes().length > avant.length, await auTitre()], 'une partie ouverte en prend').toEqual([true, avant]);

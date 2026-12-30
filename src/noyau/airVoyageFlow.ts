@@ -52,7 +52,8 @@ import { checkPartyWiped } from './partyWipe';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
 import type { Suite } from './pendings/cloture';
-import { ouvrirLeRepos, placesOfKind, routeLieu } from './restFlow';
+import { ouvrirLeRepos, placesOfKind } from './restFlow';
+import { routeLieu } from './lieuDuRepos';
 import { accosterLeTrajet, lignesDuJour, trajetDuPlan } from './riverVoyageFlow';
 import { etapeDuChoixDeReparation } from './reparationEnRoute';
 import { choiceStep, idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
@@ -65,6 +66,7 @@ import { nombreDInscrits, propulsionEnJeu } from './shipCrew';
 import { cloreLeTrajetPerdu } from './shipwreck';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
+import { maladiesAuDepart } from './voyageursDuTrajet';
 import { avancerLeTrajet, type TravelPlan, type TravelRecapDay } from './travelFlow';
 import { DEFAULT_VOYAGE_ORDERS, traverseeCommandee, type VoyageCadence } from './voyageCadence';
 import type { MapRoute } from './worldMap';
@@ -261,7 +263,7 @@ export function buildAirPlan(get: Get, routeId: string, fromPlaceId: IdDeLieu, t
   if (!devis) return null;
   const { windForces, windDirections } = navigationFluviale(etat.catalogue);
   return {
-    routeId, fromPlaceId, toPlaceId, mode, hoursPerDay: devis.heures, km: route.km, kmDone: 0, interrupted: false,
+    routeId, fromPlaceId, toPlaceId, mode, hoursPerDay: devis.heures, km: route.km, kmDone: 0, interrupted: false, diseasesAtStart: maladiesAuDepart(etat, 'groupe'),
     orders: { cadence: opts.cadence ?? DEFAULT_VOYAGE_ORDERS.cadence },
     vehicle: devis.coque,
     air: { windForce: windForces.entries[0].id, windDir: windDirections.entries[0].id, altitude: 0, minutesDeMarche: 0 },

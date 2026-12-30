@@ -106,7 +106,7 @@ describe('unarmedWeapon (Mains nues canoniques, LDB 62 l.28)', () => {
 
 describe('machine de guerre (Qualité `equipe` — ADE II 29 l.124) : jamais en loadout SOLO', () => {
   const heroWith = (items: ItemInstance[], lo?: { loadouts: any[]; activeLoadoutId: string }): Combatant =>
-    (blessuresSurLeProfil({ id: 'h', label: 'H', kind: 'heros', characteristics: { force: 30, endurance: 30 } as any, items,
+    (blessuresSurLeProfil({ id: 'h', label: 'H', camp: 'groupe', characteristics: { force: 30, endurance: 30 } as any, items,
        talents: [], skills: [], conditions: [], wounds: blessuresDeBase(10), advantage: elanFixe(0), ...lo }) as unknown as Combatant);
 
   it('le catalogue expose les deux balistes du catalogue des engins de siège', () => {
@@ -149,7 +149,7 @@ describe('ensureDefaultLoadout', () => {
   const w = (uid: string, name: string, p: Partial<ItemInstance> = {}): ItemInstance =>
     ({ uid, label: name, kind: 'melee', qualities: [], enc: 1, equipped: true, damage: { plusBF: true, flat: 4 }, ...p } as ItemInstance);
   const hero = (items: ItemInstance[]): Combatant =>
-    ({ id: 'h', label: 'H', kind: 'heros', items } as unknown as Combatant);
+    ({ id: 'h', label: 'H', camp: 'groupe', items } as unknown as Combatant);
 
   it('le 2nd set tient une 2e arme à distance éligible en secondaire sous une principale éligible à 1 main, au porteur du Maniement de deux armes (LDB 14 l.136)', () => {
     const pistolet = (uid: string) => ({ ...itemFromTrappingById('pistolet', idsDeTest, undefined, undefined, catalogueDuProcessus())!, uid, equipped: true });
@@ -352,7 +352,7 @@ describe('isWearable — objet PORTABLE sur le corps (#640, LDB 61 l.21 / LDB 73
 /** LDB 85 l.325, l.447 ; LDB 63 l.19 ; LDB 62 l.133 */
 describe('endommagerLEquipementPorte — toutes les Armures et Armes portées subissent 1 Dégât', () => {
   const porteur = (items: ItemInstance[], main?: string, off?: string): Combatant => {
-    const c = (blessuresSurLeProfil({ id: 'h', label: 'H', kind: 'heros', characteristics: { force: 30, endurance: 30 } as any, items, armour: emptyArmour(),
+    const c = (blessuresSurLeProfil({ id: 'h', label: 'H', camp: 'groupe', characteristics: { force: 30, endurance: 30 } as any, items, armour: emptyArmour(),
       talents: [], skills: [], conditions: [], wounds: blessuresDeBase(10), advantage: elanFixe(0),
       loadouts: [{ id: 'l1', name: 'set', main, secondaire: off }], activeLoadoutId: 'l1' }) as unknown as Combatant);
     recomputeLoadout(c, catalogueDuProcessus());
@@ -635,7 +635,7 @@ describe('isUnarmed — la marque intrinsèque naît avec l’arme', () => {
 describe('arme dérivée (Crochet) — objet source et destruction', () => {
   it('l’arme porte `derivedFromItem`, et un Crochet détruit n’est plus dérivé', () => {
     const crochet = { ...itemFromTrappingById('crochet', idsDeTest, undefined, undefined, catalogueDuProcessus())!, uid: 'crochet-1', equipped: true };
-    const c = { id: 'h', kind: 'heros', items: [crochet], weapons: [], traits: [], activeEffects: [] } as unknown as Combatant;
+    const c = { id: 'h', camp: 'groupe', items: [crochet], weapons: [], traits: [], activeEffects: [] } as unknown as Combatant;
     recomputeLoadout(c, catalogueDuProcessus());
     expect(c.weapons.find((w) => w.label === 'Crochet')?.derivedFromItem).toBe('crochet-1');
     crochet.destroyed = true;
@@ -647,7 +647,7 @@ describe('arme dérivée (Crochet) — objet source et destruction', () => {
 // LDB 62 l.141
 describe('Cavalerie (2M) tenue par un cavalier MONTÉ', () => {
   const cavalier = (monte: boolean): Combatant => {
-    const c = { id: 'h', kind: 'heros', label: 'Cavalier', characteristics: {}, conditions: [], traits: [], activeEffects: [], weapons: [], items: [{ ...itemFromTrappingById('marteau-a-bec-de-corbin', idsDeTest, undefined, undefined, catalogueDuProcessus())!, uid: 'm1', equipped: true }, { ...itemFromTrappingById('bouclier', idsDeTest, undefined, undefined, catalogueDuProcessus())!, uid: 'b1', equipped: true }], loadouts: [{ id: 'lo', secondaire: 'b1' }], activeLoadoutId: 'lo' } as unknown as Combatant;
+    const c = { id: 'h', camp: 'groupe', label: 'Cavalier', characteristics: {}, conditions: [], traits: [], activeEffects: [], weapons: [], items: [{ ...itemFromTrappingById('marteau-a-bec-de-corbin', idsDeTest, undefined, undefined, catalogueDuProcessus())!, uid: 'm1', equipped: true }, { ...itemFromTrappingById('bouclier', idsDeTest, undefined, undefined, catalogueDuProcessus())!, uid: 'b1', equipped: true }], loadouts: [{ id: 'lo', secondaire: 'b1' }], activeLoadoutId: 'lo' } as unknown as Combatant;
     if (monte) c.mountId = 'cheval';
     return c;
   };
@@ -672,7 +672,7 @@ describe('Cavalerie (2M) tenue par un cavalier MONTÉ', () => {
 /** LDB 62 l.84-89, l.113-114, l.120 */
 describe('porteeDeTir — la Portée de l’arme aux mains de SON tireur', () => {
   const tireur = (items: Combatant['items']): Combatant => blessuresSurLeProfil({
-    id: 'h', label: 'T', kind: 'heros',
+    id: 'h', label: 'T', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 40, sociabilite: 40 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: emptyArmour(), skills: [], talents: [], movement: 4, items,

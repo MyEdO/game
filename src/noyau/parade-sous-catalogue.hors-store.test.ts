@@ -21,6 +21,7 @@ import { armeDefensiveAUneMain, gabaritDObjet, profilDArmeDuGabarit } from './in
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
 import { lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const regle = refDeRegle('main-secondaire');
 const ligneDeMainSecondaire = (lignes: ModLine[]) =>
@@ -65,7 +66,7 @@ function avecLeRepli<T>(repli: Catalogue, jouer: () => T, lireLeCatalogueActuel?
 function ouvrirLaDefense(banc: Banc, arme: Weapon, skills = competences): void {
   seedBattleRng(7);
   const ennemi = combattantDeTest({
-    id: 'e', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, pos: { x: 1, y: 0 },
+    id: 'e', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, pos: { x: 1, y: 0 },
     engagedWith: [], weapons: [{ ...MELEE, uid: 'attaque', hand: 'main' }],
   });
   const armes: Weapon[] = [
@@ -73,7 +74,7 @@ function ouvrirLaDefense(banc: Banc, arme: Weapon, skills = competences): void {
     { ...arme, uid: 'secondaire', hand: 'secondaire' },
   ];
   const heros = combattantDeTest({
-    id: 'h', kind: 'heros', pos: { x: 0, y: 0 }, engagedWith: [], weapons: armes,
+    id: 'h', camp: 'groupe', pos: { x: 0, y: 0 }, engagedWith: [], weapons: armes,
     characteristics: { 'capacite-de-combat': 45 }, skills,
   });
   const battle: BattleState = {
@@ -89,7 +90,7 @@ function ouvrirLaDefense(banc: Banc, arme: Weapon, skills = competences): void {
   const g = banc.getState;
   openAttackCascade(g, banc.setState, {
     attackerId: ennemi.id, targetId: heros.id, location: null, result: null, weaponUid: 'attaque',
-  }, 'Attaque', 'action/attaquer');
+  }, fixtureText('Attaque'), 'action/attaquer');
   lancerLAttaque(g());
   g().jetValider('cascade');
   expect(defenseEnCours(g())?.defenderId).toBe(heros.id);

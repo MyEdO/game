@@ -51,7 +51,7 @@ const jet = (roll: number, valeur: number, d: Parameters<typeof cibleDuTest>[1] 
   evaluateTest(roll, cibleDuTest(valeur, d, 0, p5()), undefined, p5());
 
 const heros = (id: string, talents: Combatant['talents'] = []): Combatant => blessuresSurLeProfil({
-  id, name: id, label: id, kind: 'heros', characteristics: { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 40, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 },
+  id, name: id, label: id, camp: 'groupe', characteristics: { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 40, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 },
   wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], traumas: [], resilience: 0, fortune: 0, weapons: [unarmedWeapon()], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents, movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
 }) as unknown as Combatant;
@@ -174,7 +174,7 @@ describe('Test étendu au 5e (CRB 076 l.111-113)', () => {
     const banc = ouvrirLeBanc({ catalogue: CAT_5E });
     const effet = { label: 'Maléfice', characteristic: 'agilite', bonus: -10, duration: { scale: 'rounds', left: 9 }, spell: { spellId: 'malefice', ni: 5, casterId: 'ennemi', label: 'Maléfice' } };
     const mage = { ...heros('mage'), dispel: { spellId: 'malefice', spellCasterId: 'ennemi', total: 1 } };
-    const cible = { ...heros('cible'), kind: 'ennemi', pos: { x: 5, y: 5 }, activeEffects: [effet] } as unknown as Combatant;
+    const cible = { ...heros('cible'), camp: 'ennemis', pos: { x: 5, y: 5 }, activeEffects: [effet] } as unknown as Combatant;
     banc.setState({ battle: { combatants: [mage, cible], order: ['mage', 'cible'], turn: 0, round: 1, acted: false, over: false, log: [] } as never });
     const step = { id: 'dissipation', kind: 'dissipation', label: 'Maléfice', actorId: 'mage', result: jetPose(jet(70, 50)), extendedDrTarget: 5,
       meta: { lanceur: 'mage', sort: 'malefice', lanceurDuSort: 'ennemi', libelle: 'Maléfice' } };

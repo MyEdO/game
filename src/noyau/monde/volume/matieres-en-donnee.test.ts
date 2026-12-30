@@ -223,7 +223,8 @@ const blanchitLesMots = (code: string, mots: Set<string>) =>
  *    même fabrique que le bras des matières) — `key` (clé de récap / d'IU), `kind` (type de
  *    SÉLECTION d'un éditeur, `route`) :
  *    chacun a un homonyme au registre des terrains, et chacun rougit SEUL quand son site meurt ;
- *  - la lecture d'une liste `quoi`, le décor que vise un Sort (`porte`).
+ *  - la lecture d'une liste `quoi`, le décor que vise un Sort (`porte`) ;
+ *  - le premier argument d'un `hash32`, la graine d'un tirage (`porte`, `plancher`).
  */
 const NEUTRALISEURS_TERRAIN: readonly {
   nom: string;
@@ -242,6 +243,7 @@ const NEUTRALISEURS_TERRAIN: readonly {
     de: 'd’où se prend un objet',
   }),
   { nom: 'liste `quoi` (décor que vise un Sort)', applique: (code) => code.replace(/\bquoi\.includes\((['"`])[^'"`]*\1\)/g, '_') },
+  { nom: 'graine d’un tirage (`hash32`)', applique: (code) => code.replace(/\bhash32\((['"`])[^'"`]*\1/g, 'hash32(_') },
 ];
 
 /** Le code d'une couche SANS ses commentaires ni ses homonymes de terrain, lignes préservées. `sauf` en

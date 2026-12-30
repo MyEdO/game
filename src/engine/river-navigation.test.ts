@@ -20,6 +20,7 @@ const tirage = { dice: de };
 const effet = { arriere: {}, cote: {}, contraire: {} };
 const catVent = catalogueDeTest({
   'books.json': [{ id: source.book, type: 'books', label: 'Navigation de test', abbr: 'TEST', langue: 'VF', folder: null }],
+  'skills.json': [{ id: 'savoir', type: 'skills', label: 'Savoir', characteristic: 'intelligence', acces: 'avancee', source, specs: [{ id: 'voies-fluviales', label: 'Voies fluviales' }] }],
   'river-navigation.json': {
     type: 'river-navigation', id: 'fleuve-de-test', label: 'Navigation de test', source,
     windForces: { die: de, entries: ['calme', 'leger', 'modere', 'fort', 'tres-fort'].map((id, i) => ({
@@ -75,6 +76,9 @@ describe('Navigation & rame (MSRC 27 l.5-11)', () => {
     expect(riverDayKm(48, -25, 1)).toBe(36); // vent contraire −25 %
     expect(riverDayKm(48, 0, 0.8)).toBeCloseTo(38.4); // Agilité ratée
     expect(riverDriftKm(48, catVent)).toBe(12);
+    expect(riverDriftKm(100, catVent, 20)).toBe(45); // hors de contrôle, vent arrière +20 % (note 5)
+    expect(riverDriftKm(100, catVent, -25)).toBe(0); // hors de contrôle, vent contraire −25 %
+    expect(riverDriftKm(100, catVent, -40)).toBe(0);
   });
 
   it('les malus de Navigation sont des MODIFICATEURS NOMMÉS, pas des Difficultés (MSRC 28 l.22 dérive −10, MSRC 28 l.25 hors de contrôle −20)', () => {
@@ -82,7 +86,8 @@ describe('Navigation & rame (MSRC 27 l.5-11)', () => {
     // Chaque malus PORTE sa fiche de règle (#1117 L5b) : la chip s'ouvre sur la note du Tableau des Vents.
     expect(navPenaltyMods({ derive: true }, catVent)).toEqual([{ label: t('fleuve.modificateurDeDerive'), value: -10, famille: 'circonstance', ref: RULE_REF['navigation-derive'] }]);
     expect(navPenaltyMods({ horsDeControle: true }, catVent)).toEqual([{ label: t('fleuve.modificateurHorsDeControle'), value: -20, famille: 'circonstance', ref: RULE_REF['navigation-greement'] }]);
-    expect(navPenaltyMods({ derive: true, horsDeControle: true }, catVent).reduce((s, m) => s + m.value, 0)).toBe(-30);
+    // Le −20 de la note 5 remplace le −10 de la note 2 (#6880).
+    expect(navPenaltyMods({ derive: true, horsDeControle: true }, catVent)).toEqual(navPenaltyMods({ horsDeControle: true }, catVent));
   });
 
   it('renflouage à l\'échouage (MSRC 29 l.55) : le malus = −(Enc du bateau + Enc de la cargaison), point par point', () => {

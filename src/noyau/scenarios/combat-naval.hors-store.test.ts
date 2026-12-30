@@ -66,7 +66,7 @@ describe('Scène compilée par buildScene', () => {
     const members = scene.encounters.find((e) => e.id === 'enc-naval')!.members ?? [];
     expect(members).toEqual([
       { entityId: { id: COGUE } },
-      { entityId: { id: BARGE }, side: 'allie' },
+      { entityId: { id: BARGE }, camp: 'groupe' },
       ...EQUIPAGE.map((id) => ({ entityId: { id } })),
     ]);
     const byId = (id: string) => scene.entities.find((e) => e.id === id)!;
@@ -104,7 +104,7 @@ describe('Scénario Bataille navale — chaîne navale jouable', () => {
   it('la cogue spawn comme COQUE (vehicule, enemy, B50) liée à son ÉQUIPAGE (crewIds → vrais marins)', () => {
     const ship = spawnRoster().find((c) => c.id === COGUE)!;
     expect(ship.bodyShape).toBe('vehicule');
-    expect(ship.kind).toBe('ennemi');
+    expect(ship.camp).toBe('ennemis');
     expect(ship.creatureId).toBe('cogue');
     expect(ship.wounds.max).toBe(50);
     expect(ship.crewIds).toEqual(EQUIPAGE);

@@ -6,7 +6,7 @@ import { entreeDeDonnee } from '../engine/journal';
 import { campOf, estPersonnageJoueur } from '../engine/relations';
 import { fortuneMax, reserveEstFermee } from '../engine/talentEffects';
 import {
-  CATEGORY_BY_SOURCE_KIND,
+  effectRef,
   type CauseDuDeces,
   type Combatant,
   type Destinee,
@@ -62,7 +62,7 @@ function alliesDuDefunt(s: Jeu, defunt: Combatant, compagnie: ReturnType<typeof 
 
 /** Les personnages joueurs morts pour de bon, à leur copie en jeu : le mort d'une bataille de masse attend sa victoire. */
 export function defuntsDesJoueurs(s: Jeu): Combatant[] {
-  const combatDeMasseProvisoire = !!s.massBattle?.combatScene && s.battle?.over !== 'victoire';
+  const combatDeMasseProvisoire = !!s.massBattle?.combatScene && s.battle?.over?.groupe !== 'victoire';
   const enJeu = acteursEnJeu(s);
   return herosPlaces(s).flatMap((h) => {
     if (!estPersonnageJoueur(h) || (combatDeMasseProvisoire && inBattleId(s.battle, h.id))) return [];
@@ -109,7 +109,7 @@ function entreeDeLaCause(s: Jeu, d: DossierDeDestinee) {
   const genre = cause.genre;
   const auteur = genre === 'coup' && cause.assaillantId && nomEnVue(s, cause.assaillantId);
   const entite = entiteDeLaCause(cause);
-  const source = entite && { category: CATEGORY_BY_SOURCE_KIND[entite.kind], id: entite.id };
+  const source = effectRef({ source: entite });
   return entreeDeDonnee(talentDuDossier(d), { nature: 'causeDeDestinee', genre, ...(auteur ? { auteur } : {}), ...(source ? { source } : {}) });
 }
 

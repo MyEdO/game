@@ -7,7 +7,6 @@ import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { specLabel } from '../data/schemas/catalogue/libelles';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
-import { matiereDuGroupe } from '../data/schemas/catalogue/objets';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { garanti } from '../lib/garanti';
@@ -20,8 +19,9 @@ import { itemLabel } from './items/don';
 import { weaponFromItem } from './items/lots';
 import { deLaNatureVisee } from './items/usure';
 import { estMagique, hasQuality, isUnbreakable } from './qualities/dispatch';
-import type { Combatant, ItemInstance } from './types';
+import type { Combatant } from './types';
 import { groupeAPoudre } from './weaponGroup';
+import { enMetal } from './items/inventaire';
 
 /** Une entrée proposée. */
 export interface Entree { id: string; label: string }
@@ -35,9 +35,6 @@ function defautsPortes(cible: Combatant | undefined, { matiere }: Pick<Extract<S
   const arme = weaponFromItem(objet, undefined, undefined, undefined, cat);
   return new Set((arme.qualities ?? []).map((q) => q.id).filter((id) => !arme.removedQualities?.includes(id)));
 }
-
-/** L'objet est-il en métal : sa fiche, sinon la matière de son Groupe d'armure ? */
-const enMetal = (i: ItemInstance, cat: Catalogue): boolean => (entreeDe('trappings', i.trappingId, cat)?.matiere ?? matiereDuGroupe(i.subType, cat)) === 'metal';
 
 /** `cible` peut-elle tenter un Test de la Compétence `id` ? */
 const pratique = (cible: Combatant | undefined, id: string, cat: Catalogue): boolean => entreeDe('skills', id, cat)?.acces === 'base' || !!cible?.skills?.some((k) => k.id === id);

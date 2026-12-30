@@ -99,7 +99,8 @@ import { entreeDEtapeDuSort, entreeDeGeste, entreeDeSansObjet } from '../../engi
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { JeuAvecCatalogue, SpellData } from './arme';
 import { accorderLesSols, SANS_DECISION } from './coup';
-import { sourceDuLancer, collapseStructure } from './critique';
+import { sourceDuLancer } from './critique';
+import { collapseStructure } from './critiqueDeStructure';
 import { refusDuDetourne } from './arme';
 import { zoneDuLancer, zoneDeLOp } from './zoneDuSort';
 
@@ -628,6 +629,7 @@ export function poserLesVortex(get: Get, set: SetFn, caster: Combatant, lancer: 
   const zone = zoneDeLOp(get, caster, pz, spell.label, { tiles, altitude: depart.altitude }, depart, dureeDeLaZone(spell, lancer.duree), { drDIncantation: res.sl, drDOption: lancer.drDOption }, sourceDuLancer(caster.id, spell, res.sl), spell.domain?.id);
   logLines.push(...invoquerLesVortex(get, set, caster, zone, {
     centre: { ...depart }, rayon: forme.rayon, deplaceAu: battle.round - (pz.vortex.auPoint ? 1 : 0), mouvement: pz.vortex,
+    ...(pz.vortex.dirige?.pendantRounds === undefined ? {} : { libreAu: battle.round + valeurSansTirage(pz.vortex.dirige.pendantRounds, caster, get().catalogue) }),
     lancer: structuredClone(pz.vortex.duration ? { ...lancer, duree: dureeDuLancer(get, caster, { ...spell, duration: pz.vortex.duration }, res.sl) } : lancer), // #2097
     ...(spell.duration?.kind === 'instant' ? { ephemere: true } : {}),
   }));

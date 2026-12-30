@@ -270,7 +270,7 @@ const PORTES: Record<string, (porteur: Porteur) => Conduite> = {
     seedBattleRng(17);
     const heroId = montage();
     const trace = traceDesTirages();
-    startCascade(get, set, { title: 'Parité', purpose: 'test', steps: [etapeTable(porteur, heroId)] });
+    startCascade(get, set, { title: fixtureText('Parité'), purpose: 'test', steps: [etapeTable(porteur, heroId)] });
     return conduite(trace);
   },
   append: (porteur) => {
@@ -285,7 +285,7 @@ const PORTES: Record<string, (porteur: Porteur) => Conduite> = {
     const heroId = montage();
     const trace = traceDesTirages();
     startCascade(get, set, {
-      title: 'Parité', purpose: 'test',
+      title: fixtureText('Parité'), purpose: 'test',
       steps: [etapeMuette(porteur, heroId, 'parite-sus', cleDeFixture('parite-suspend')), etapeTable(porteur, heroId)],
     });
     get().jetValider('cascade');

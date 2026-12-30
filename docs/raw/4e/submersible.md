@@ -1,4 +1,4 @@
-# Atlas RAW — Submersible (Dwarf Player's Guide)
+# Atlas RAW — Submersible et cloche de plongée (Dwarf Player's Guide, La Mer des Griffes)
 
 > Référentiel **autosuffisant** des règles du cœur **4e** (RAW), consolidé sur les livres autorisés, à usage
 > d'agent (répondre + auditer le code sans rouvrir les livres). Chaque règle cite `LIVRE NN l.X-Y`
@@ -11,6 +11,7 @@
 - [Plonger et remonter](#plonger-et-remonter)
 - [Air d'un submersible](#air-dun-submersible)
 - [Pression sur la coque](#pression-sur-la-coque)
+- [Cloche de plongée](#cloche-de-plongée)
 
 ---
 
@@ -72,3 +73,30 @@
 **Implémente :** [État calculé](../implemente.generated.md#4esubmersiblepression-sur-la-coque)
 
 **Voir aussi :** [Air d'un submersible](#air-dun-submersible)
+
+---
+
+## Cloche de plongée
+
+**Sources RAW :** `MDG 21 l.31` · `MDG 21 l.35-37` (table) · `MDG 21 l.39`
+
+### Règle
+
+#### La cloche de plongée
+
+**Où respirer.** L'air vient de tonneaux lestés ; un robinet en règle le débit et la pression. Une trappe donne sur l'eau. (MDG 21 l.31)
+
+**Elle finit par casser.** Pour chaque heure d'utilisation, Test de Métier (Ingénierie) à (+0). Un échec sur un double casse quelque chose. Après autant de casses que l'Indice de son Trait *Expérimental*, elle ne marche plus. (MDG 21 l.39)
+
+### Preuves
+
+- Une capsule de métal, trois hublots, une trappe vers l'eau ; l'air vient de tonneaux lestés, un robinet en règle le flux et la pression (l.142).
+- Quatre places, BE 6, 35 Blessures, 112,5 m de profondeur, Trait *Expérimental (5)* (l.146-148).
+- *Expérimental* : chaque heure d'utilisation, Test de **Métier (Ingénierie) Intermédiaire (+0)** ; un échec sur un double casse quelque chose ;
+  autant de casses que l'Indice, et la cloche cesse de fonctionner (l.150).
+
+> **Verbatim** (`MDG 21 l.39`) : « En cas d'échec, pour chaque double obtenu, quelque chose se casse. »
+
+**Implémente :** [État calculé](../implemente.generated.md#4esubmersiblecloche-de-plongee)
+
+**Voir aussi :** [Pression sur la coque](#pression-sur-la-coque), [Suffocation](traumatisme.md#14-noyade-et-suffocation)

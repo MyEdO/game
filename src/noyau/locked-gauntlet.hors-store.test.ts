@@ -26,6 +26,7 @@ import { deDeCombat } from './ouvertureDuTour.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { poserLInventaire } from '../engine/items/pose';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -161,7 +162,7 @@ describe('Main ensanglantée : le gantelet porté retient l’arme et l’Action
 
   it('joueur : Test raté, l’arme reste en main et l’attaque déclarée s’ouvre, à −20', () => {
     const { H, E, arme } = gate();
-    openAttackCascade(banc.getState, banc.setState, { attackerId: H().id, targetId: E.id, location: null, result: null, weaponUid: arme }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: H().id, targetId: E.id, location: null, result: null, weaponUid: arme }, fixtureText('Attaque'), 'action/attaquer');
     expect(avanceEtapeCascade(banc.getState, () => 99)).toBe('mainEnsanglantee');
     banc.jusquA((st) => !!attaqueEnCours(st));
     expect(tient(H(), arme)).toBe(true);
@@ -177,7 +178,7 @@ describe('Main ensanglantée : le gantelet porté retient l’arme et l’Action
     ennemi().handGates = ['main'];
     const armes = ennemi().weapons.map((w) => w.uid);
     deDeCombat(99);
-    openAttackCascade(banc.getState, banc.setState, { attackerId: E.id, targetId: H().id, location: null, result: null }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: E.id, targetId: H().id, location: null, result: null }, fixtureText('Attaque'), 'action/attaquer');
     expect(banc.getState().battle!.log.map((e) => e.entree)).toContainEqual(expect.objectContaining({ sorte: 'jet', reussi: false }));
     expect(ennemi().weapons.map((w) => w.uid)).toEqual(armes);
     expect(defenseEnCours(banc.getState())).toMatchObject({ attackerId: E.id, defenderId: H().id });
@@ -324,7 +325,7 @@ describe('La retenue dure tant que dure la circonstance du lâcher, un Round au 
     const { H, E } = auCombat();
     H().handGates = ['main'];
     const arme = armeEn(H(), 'main').uid!;
-    openAttackCascade(banc.getState, banc.setState, { attackerId: H().id, targetId: E.id, location: null, result: null, weaponUid: arme }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: H().id, targetId: E.id, location: null, result: null, weaponUid: arme }, fixtureText('Attaque'), 'action/attaquer');
     expect(avanceEtapeCascade(banc.getState, () => 99)).toBe('mainEnsanglantee');
     for (let i = 0; i < 5; i++) tickDurations(H());
     expect(malusCC(H(), 'main')).toBe(-20);

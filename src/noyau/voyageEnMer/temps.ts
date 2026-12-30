@@ -1,5 +1,6 @@
+import type { PlayerText } from '../../i18n/playerText';
 import { bandeDeLaMinuterie } from '../bandesDeJoueurs';
-import { preparerLEntretienQuotidien } from '../horloge';
+import { etapesDuBilan, preparerLEntretienQuotidien } from '../horloge';
 import { jouerLEntretienDesRoundsEcoules } from '../outOfCombatUpkeep';
 import type { GroupeExpose } from '../expositionAMaladie';
 import type { TravelPlan } from '../travelFlow';
@@ -13,7 +14,8 @@ import { traverseeCommandee } from '../voyageCadence';
 import { comptePorteursDeSuite, confierLaSuite } from '../effets/suites';
 import { MAIN_RENDUE } from '../effets/marche';
 import { fireScheduledEffects } from '../effets/effets';
-import { cadenceDeContagion, diseaseDefs, diseaseHasCapability, maladieDeclaree } from '../../engine/disease';
+import { diseaseDefs, diseaseHasCapability, maladieDeclaree } from '../../engine/disease';
+import { cadenceDeContagion } from '../../engine/expositionDeMaladie';
 import type { CascadeStep } from '../pendings/cascade';
 import type { Get, Set } from '../flowTypes';
 import type { Jeu } from '../etat';
@@ -60,16 +62,18 @@ export function bornerParLeCycleDeLEquipage(porteurs: ReturnType<typeof porteurs
   return maximum;
 }
 
+/** Joue les étapes d'une phase d'entretien du jour de mer : sous ordres, d'office, les rangées de ses bandes au compte rendu
+ *  du jour (`noterAuProcesVerbal`), au journal en traversée rapide, qui n'en a pas ; sinon par sa fenêtre (`openSequence`). #4172 */
 export function jouerLesBandesDeSanteEnMer(
   get: Get,
   set: Set,
   steps: BuiltCascadeStep[],
-  purpose: 'seaExposure' | 'seaHealth',
-  title: string,
+  purpose: 'seaScorbut' | 'seaExposure' | 'seaExhaustion' | 'seaHealth',
+  title: PlayerText,
 ): CascadeStep[] | undefined {
   const sequence = { title, purpose };
   return traverseeCommandee(get())
-    ? runCascadeImmediate(get, set, steps, sequence)
+    ? runCascadeImmediate(get, set, steps, { ...sequence, ...(get().travelPlan?.sea?.fast ? {} : { rowSurface: 'pv' as const }) })
     : openSequence(get, set, { ...sequence, icon: purpose === 'seaExposure' ? 'repos/froid' : 'medical/infection', steps });
 }
 
@@ -115,7 +119,7 @@ function terminerLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes: num
     const entretien = preparerLEntretienQuotidien(get, set, minutes);
     const steps = [...entretien.steps, ...(jourFranchi ? buildScurvySteps(get, set) : [])];
     if (steps.length
-      && !jouerLesBandesDeSanteEnMer(get, set, steps, 'seaHealth', t('sv.fastTitle'))) return false;
+      && !jouerLesBandesDeSanteEnMer(get, set, [...etapesDuBilan(get, entretien.log), ...steps], 'seaHealth', t('sv.fastTitle'))) return false;
   } else if (plan && sea?.tempsEnMer && (finDuJour
     ? jourFranchi
     : borneDuPas >= sea.tempsEnMer.fin && accosteAujourdhui(plan))) {
@@ -124,7 +128,7 @@ function terminerLePasEnMer(get: Get, set: Set, borneDuPas: number, minutes: num
     noteSeaLine(get, set, entretien.log);
     const steps = [...entretien.steps, ...buildScurvySteps(get, set, avant)];
     if (steps.length
-      && !jouerLesBandesDeSanteEnMer(get, set, steps, 'seaHealth', 'Entretien quotidien')) return false;
+      && !jouerLesBandesDeSanteEnMer(get, set, steps, 'seaHealth', t('upkeep.quotidien'))) return false;
   }
   return !checkPartyWiped(get, set);
 }

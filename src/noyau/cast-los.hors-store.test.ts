@@ -186,7 +186,7 @@ describe('ciblesHorsDeVue — le grisage que lit le survol', () => {
     poser({});
     banc.setState({ mode: 'exploration' });
     expect(ids()).toEqual([]);
-    poser({ over: 'victoire' });
+    poser({ over: { groupe: 'victoire' } });
     expect(ids()).toEqual([]);
   });
 

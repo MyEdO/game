@@ -3,7 +3,7 @@ primitives de sa recette (`gabarit.py`), dans son repère (x à l'est, le front 
 
 Ce que les textes nomment ou supposent, salle par salle :
 
-- la chambre du caporal Vielfrass et la Tour de Magnus (« Aventures à Ubersreik », ch. 10 ; BIU 17) :
+- la chambre du caporal Vielfrass et la Tour de Magnus (AU1 22 ; BIU 17) :
   `buffet-a-la-carafe`, `table-du-caporal`, `tapis-au-verre-brise`, `vitre-percee`, `caque-de-brochets`, `treuil-a-contrepoids`,
   `piece-en-revision`, `pile-de-boulets`, `barils-de-poudre`, `ratelier-d-arbaletes`, `ratelier-de-hallebardes`,
   `harnais-de-la-reiksgard`, `table-aux-soldats-de-plomb`, `table-a-dessin`, `corne-a-soufflet` ;
@@ -19,7 +19,7 @@ Ce que les textes nomment ou supposent, salle par salle :
 Illustrations directrices : la baie percée au soleil et le corps du caporal, l'écu fendu au cerf blanc, les bancs à la comète de la chapelle, le clavecin, le lit aux montants de dragon, le globe et la lunette des mages."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("BIU 10 : forteresse de Roche Noire", "BIU 17 : Tour de Magnus", "Aventures à Ubersreik, ch. 10")
+REFERENCES = ("BIU 10 : forteresse de Roche Noire", "BIU 17 : Tour de Magnus", "AU1 22")
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

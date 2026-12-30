@@ -30,8 +30,8 @@ const finirLeRound = () => {
 function enCombat(coeur: Coeur, id: 'heros' | 'adverse', ...etats: string[]): Catalogue {
   const cat = catalogueAvec({}, { regles: {}, coeur });
   banc.recomposer(cat);
-  const [h, a, e, f] = [['heros', 'heros'], ['compagnon', 'heros'], ['adverse', 'ennemi'], ['second', 'ennemi']]
-    .map(([nom, kind]) => combattantDeTest({ id: nom, kind: kind as Combatant['kind'], wounds: blessuresDeBase(30) }));
+  const [h, a, e, f] = [['heros', 'groupe'], ['compagnon', 'groupe'], ['adverse', 'ennemis'], ['second', 'ennemis']]
+    .map(([nom, camp]) => combattantDeTest({ id: nom, camp: camp as Combatant['camp'], wounds: blessuresDeBase(30) }));
   for (const etat of etats) poserLEtat(id === 'heros' ? h : e, etat, 1, cat, { auteur: null });
   const order = [e.id, f.id, a.id, h.id];
   banc.setState({

@@ -56,7 +56,7 @@ function chaqueRangeeSeJoue(v: unknown, ctx: z.RefinementCtx): void {
   (v as { entries: z.output<typeof rangee>[] }).entries.forEach((r, i) => {
     if ((r.min === undefined) !== (r.max === undefined)) ctx.addIssue({ code: 'custom', path: ['entries', i, r.min === undefined ? 'min' : 'max'], message: `la rangée « ${r.id} » porte ses deux bornes, ou aucune.` });
     r.victimes?.forEach(({ crewTarget }, j) => {
-      if ('poste' in crewTarget || ('occupants' in crewTarget && crewTarget.occupants === 'un')) ctx.addIssue({ code: 'custom', path: ['entries', i, 'victimes', j, 'crewTarget'], message: `la rangée « ${r.id} » ne tire pas sa victime au dé.` });
+      if ('poste' in crewTarget || ('occupants' in crewTarget && (crewTarget.occupants === 'un' || crewTarget.occupants === 'unOuChargement'))) ctx.addIssue({ code: 'custom', path: ['entries', i, 'victimes', j, 'crewTarget'], message: `la rangée « ${r.id} » ne tire pas sa victime au dé.` });
     });
   });
 }

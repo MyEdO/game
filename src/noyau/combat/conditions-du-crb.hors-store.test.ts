@@ -162,7 +162,7 @@ const CRB = sous('5e');
 const LDB = sous('4e');
 
 function porteur(cat: Catalogue, etats: [string, number][], over: Parameters<typeof combattantDeTest>[0] = {}): Combatant {
-  const c = combattantDeTest({ id: 'porteur', kind: 'heros', wounds: blessuresDeBase(30), ...over });
+  const c = combattantDeTest({ id: 'porteur', camp: 'groupe', wounds: blessuresDeBase(30), ...over });
   for (const [id, n] of etats) poserLEtat(c, id, n, cat, { auteur: null });
   return c;
 }
@@ -245,7 +245,7 @@ describe('onGainCondition et aLaSortie (CRB 042 l.115-119, l.131-133)', () => {
   let banc: Banc;
   beforeEach(() => { banc = ouvrirLeBanc({ catalogue: CRB }); });
   const endurci = () => {
-    const c = combattantDeTest({ id: 'porteur', kind: 'heros', wounds: blessuresDeBase(30), characteristics: { endurance: 20 } });
+    const c = combattantDeTest({ id: 'porteur', camp: 'groupe', wounds: blessuresDeBase(30), characteristics: { endurance: 20 } });
     banc.setState({ party: [c], battle: null });
     return c;
   };
@@ -378,7 +378,7 @@ describe('la munition logée selon l’arme du coup (CRB 086 l.232-234 ; lecture
   const loge = (coeur: Coeur, groupeDeLArme: string): [number, boolean] => {
     const cat = avecLArme(coeur);
     const banc = ouvrirLeBanc({ catalogue: cat });
-    const tireur = combattantDeTest({ id: 'tireur', kind: 'heros' });
+    const tireur = combattantDeTest({ id: 'tireur', camp: 'groupe' });
     const cible = porteur(cat, []);
     banc.setState({ party: [tireur, cible], battle: null });
     const arme = { label: 'Arme', type: 'distance', damage: { plusBF: false, flat: 8 }, qualities: [{ id: 'empaleuse' }], subType: groupeDeLArme } as unknown as Weapon;
@@ -455,8 +455,8 @@ describe('la cible sans défense (CRB 036 l.183-187)', () => {
    *  puis l'issue de l'attaque quand le joueur pose 21 (réussite sans double, hors du meilleur dé). */
   const poseLeDe = (cat: Catalogue): [FermetureDuJet | null, number, AttackResult] => {
     const banc = ouvrirLeBanc({ catalogue: cat, desFixes: false, cadence: 'manuel' });
-    const a = combattantDeTest({ id: 'a', kind: 'heros', pos: { x: 1, y: 1 }, weapons: [epee], characteristics: { 'capacite-de-combat': 40 } });
-    const c = porteur(cat, [['inconscient', 1]], { id: 'c', kind: 'ennemi', pos: { x: 2, y: 1 }, weapons: [epee] });
+    const a = combattantDeTest({ id: 'a', camp: 'groupe', pos: { x: 1, y: 1 }, weapons: [epee], characteristics: { 'capacite-de-combat': 40 } });
+    const c = porteur(cat, [['inconscient', 1]], { id: 'c', camp: 'ennemis', pos: { x: 2, y: 1 }, weapons: [epee] });
     banc.setState({ scene: emptyScene('duel'), party: [a], mode: 'battle', battle: {
       combatants: [a, c], order: ['a', 'c'], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),
       movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,

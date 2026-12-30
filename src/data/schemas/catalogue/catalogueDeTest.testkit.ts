@@ -112,6 +112,8 @@ export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']
     group: 'Combat', kind: 'param', default: 0.5, min: 0, max: 1 },
   { type: 'reglesOptionnelles', id: 'espace-clos-seuil', label: 'Seuil de l’espace clos', citation: 'LDB 14 l.74',
     group: 'Combat', kind: 'param', default: 6, min: 1, max: 8 },
+  { type: 'reglesOptionnelles', id: 'voyage-en-pleine-nature', label: 'Voyage en pleine nature', citation: 'DSLF 108 l.11',
+    group: 'Voyage', kind: 'flag', default: false },
 ];
 
 /** La Guérison des Blessures que tout repos, toute avance d'horloge et tout soin lisent (`momentDeLaRecuperation`,

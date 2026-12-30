@@ -17,7 +17,7 @@ import type { Coeur } from './modeleDeProgression';
 import { POLITIQUES_DU_COEUR, drDuPourcentage } from './politiqueDuCoeur';
 import { findTierEntry } from './tables';
 import {
-  type CodexTarget, type RegleChiffree, type RangeeDe, type RegleATest, type TestDe,
+  type CibleEnVue, type RegleChiffree, type RangeeDe, type RegleATest, type TestDe,
 } from './ruleRefs';
 
 type RegleData = EntreeDuDataset<'regles'>;
@@ -152,7 +152,7 @@ export function ligneDeValeur<R extends RegleChiffree>(
 
 /** Le renvoi Codex d'une règle chiffrée, pour une ligne dont la valeur est CALCULÉE hors de ses rangées
  *  (le résidu d'un tir dévié). Une valeur littérale à côté de lui est refusée (`rule-refs.test.ts`). */
-export const refDeRegle = (id: RegleChiffree): CodexTarget => ({ category: 'regles', id });
+export const refDeRegle = (id: RegleChiffree): CibleEnVue => ({ category: 'regles', id });
 
 /** La ligne du palier (`findTierEntry`) atteint par `n` parmi les rangées en vigueur à `seuil` ; `null` sous le plus bas. */
 export function ligneParSeuil(id: RegleChiffree, n: number, cat: Catalogue = catalogueDuProcessus()): LigneDeModificateur | null {

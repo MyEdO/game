@@ -39,8 +39,8 @@ describe('Actions de combat au banc : incanter, attaquer, défendre, charger', (
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     let st = banc.getState();
-    const heroC = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const enemy = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const heroC = st.battle!.combatants.find((c) => c.camp === 'groupe')!;
+    const enemy = st.battle!.combatants.find((c) => c.camp === 'ennemis')!;
     const turn = st.battle!.order.indexOf(heroC.id);
     banc.setState({ battle: { ...st.battle!, turn, action: 'incantation', selectedSpellId: 'flechette', acted: false } });
     // Flux par modale : cliquer la cible OUVRE l'incantation (jet différé), n'applique rien.
@@ -72,7 +72,7 @@ describe('Actions de combat au banc : incanter, attaquer, défendre, charger', (
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     let st = banc.getState();
-    const heroC = st.battle!.combatants.find((c) => c.kind === 'heros')!;
+    const heroC = st.battle!.combatants.find((c) => c.camp === 'groupe')!;
     const turn = st.battle!.order.indexOf(heroC.id);
     banc.setState({ battle: { ...st.battle!, turn, action: 'incantation', selectedSpellId: 'benediction-de-bataille', acted: false } });
     cliquerSurLeCombattant(banc.getState, heroC.id); // se cibler soi-même → ouvre la modale
@@ -96,8 +96,8 @@ describe('Actions de combat au banc : incanter, attaquer, défendre, charger', (
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     let st = banc.getState();
-    const heroC = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const enemy = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const heroC = st.battle!.combatants.find((c) => c.camp === 'groupe')!;
+    const enemy = st.battle!.combatants.find((c) => c.camp === 'ennemis')!;
     // Forcer l'adjacence et le tour du héros.
     heroC.pos = { x: enemy.pos!.x - 1, y: enemy.pos!.y };
     const order = st.battle!.order;
@@ -157,8 +157,8 @@ describe('Actions de combat au banc : incanter, attaquer, défendre, charger', (
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     let st = banc.getState();
-    const heroC = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const enemy = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const heroC = st.battle!.combatants.find((c) => c.camp === 'groupe')!;
+    const enemy = st.battle!.combatants.find((c) => c.camp === 'ennemis')!;
     projeterLesEtats(enemy, [...enemy.conditions, { id: 'sonne', value: 1 }]);
     poserLElan(heroC, 0);
     heroC.pos = { x: enemy.pos!.x - 1, y: enemy.pos!.y }; // adjacent
@@ -179,8 +179,8 @@ describe('Actions de combat au banc : incanter, attaquer, défendre, charger', (
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     const st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const H = st.battle!.combatants.find((c) => c.camp === 'groupe')!;
+    const E = st.battle!.combatants.find((c) => c.camp === 'ennemis')!;
     H.fortune = 2;
     monterLaDefense(banc.getState, banc.setState, {
       attackerId: E.id, defenderId: H.id, weapon: E.weapons[0], location: null,
@@ -211,10 +211,10 @@ describe('Actions de combat au banc : incanter, attaquer, défendre, charger', (
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner(); // purge le timer d'IA armé par lancerLeCombat → on pilote nous-mêmes l'ordre du tour
     let st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const H = st.battle!.combatants.find((c) => c.camp === 'groupe')!;
+    const E = st.battle!.combatants.find((c) => c.camp === 'ennemis')!;
     E.pos = { x: H.pos!.x + 1, y: H.pos!.y }; // adjacent au héros
-    for (const c of st.battle!.combatants) if (c.kind === 'ennemi' && c.id !== E.id) c.dead = true; // un seul ennemi vivant
+    for (const c of st.battle!.combatants) if (c.camp === 'ennemis' && c.id !== E.id) c.dead = true; // un seul ennemi vivant
     banc.setState({
       battle: { ...st.battle!, order: [H.id, E.id], turn: 0, action: null, movementUsed: 0, movedPreAction: false, acted: false },
       pendingRoundStart: null, // on pilote le combat → la pause d'ouverture est levée (sinon l'IA est gelée)
@@ -237,13 +237,13 @@ describe('Actions de combat au banc : incanter, attaquer, défendre, charger', (
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     let st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const H = st.battle!.combatants.find((c) => c.camp === 'groupe')!;
+    const E = st.battle!.combatants.find((c) => c.camp === 'ennemis')!;
     E.pos = { x: H.pos!.x + 1, y: H.pos!.y };
-    for (const c of st.battle!.combatants) if (c.kind === 'ennemi' && c.id !== E.id) c.dead = true;
+    for (const c of st.battle!.combatants) if (c.camp === 'ennemis' && c.id !== E.id) c.dead = true;
     // Monture GRANDE sous l'ennemi (Moyenne) : le cavalier frappe le héros (Moyenne < Grande) à +20.
     const horse = combattantDeTest({
-      id: 'horse-test', label: 'Cheval (test)', kind: 'ennemi', size: 'grande', movement: 8,
+      id: 'horse-test', label: 'Cheval (test)', camp: 'ennemis', size: 'grande', movement: 8,
       characteristics: { ...E.characteristics }, talents: [], items: [], weapons: [],
       wounds: blessuresDeBase(10), conditions: [], pos: { ...E.pos! },
     });
@@ -268,9 +268,9 @@ describe('Actions de combat au banc : incanter, attaquer, défendre, charger', (
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     const st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
+    const H = st.battle!.combatants.find((c) => c.camp === 'groupe')!;
     projeterLesEtats(H, [...H.conditions, { id: 'sonne', value: 1 }]);
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const E = st.battle!.combatants.find((c) => c.camp === 'ennemis')!;
     E.pos = { x: H.pos!.x + 1, y: H.pos!.y }; // adjacent : seul le Sonné bloque l'attaque
     const turn = st.battle!.order.indexOf(H.id);
     banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false } });
@@ -288,11 +288,11 @@ describe('Actions de combat au banc : incanter, attaquer, défendre, charger', (
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner(); // purge le timer d'IA armé par lancerLeCombat → on pilote nous-mêmes l'ordre du tour
     let st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const H = st.battle!.combatants.find((c) => c.camp === 'groupe')!;
+    const E = st.battle!.combatants.find((c) => c.camp === 'ennemis')!;
     E.pos = { x: H.pos!.x + 1, y: H.pos!.y }; // adjacent
     projeterLesEtats(E, [...E.conditions, { id: 'sonne', value: 1 }]); // l'ennemi est Sonné
-    for (const c of st.battle!.combatants) if (c.kind === 'ennemi' && c.id !== E.id) c.dead = true;
+    for (const c of st.battle!.combatants) if (c.camp === 'ennemis' && c.id !== E.id) c.dead = true;
     const woundsBefore = H.wounds.current;
     banc.setState({
       battle: { ...st.battle!, order: [H.id, E.id], turn: 0, action: null, movementUsed: 0, movedPreAction: false, acted: false },
@@ -316,8 +316,8 @@ describe('Actions de combat au banc : incanter, attaquer, défendre, charger', (
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     let st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const H = st.battle!.combatants.find((c) => c.camp === 'groupe')!;
+    const E = st.battle!.combatants.find((c) => c.camp === 'ennemis')!;
     poserLesBlessures(E, blessuresDeBase(99, 99, E)); // survit à la touche → le lien d'engagement reste observable
     H.pos = { x: E.pos!.x - 1, y: E.pos!.y };
     const turn = st.battle!.order.indexOf(H.id);
@@ -339,12 +339,12 @@ describe('Actions de combat au banc : incanter, attaquer, défendre, charger', (
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     let st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const H = st.battle!.combatants.find((c) => c.camp === 'groupe')!;
+    const E = st.battle!.combatants.find((c) => c.camp === 'ennemis')!;
     H.pos = { x: 6, y: 10 };
     poserLElan(H, 0);
     E.pos = { x: 8, y: 10 }; // 2 cases à l'est, couloir libre
-    for (const c of st.battle!.combatants) if (c.kind === 'ennemi' && c.id !== E.id) c.dead = true;
+    for (const c of st.battle!.combatants) if (c.camp === 'ennemis' && c.id !== E.id) c.dead = true;
     const turn = st.battle!.order.indexOf(H.id);
     banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false } });
     banc.abandonner();
@@ -365,8 +365,8 @@ describe('Actions de combat au banc : incanter, attaquer, défendre, charger', (
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     let st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const H = st.battle!.combatants.find((c) => c.camp === 'groupe')!;
+    const E = st.battle!.combatants.find((c) => c.camp === 'ennemis')!;
     H.pos = { x: 6, y: 10 };
     poserLElan(H, 0);
     H.engagedWith = [E.id];
@@ -388,8 +388,8 @@ describe('Actions de combat au banc : incanter, attaquer, défendre, charger', (
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     const st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const H = st.battle!.combatants.find((c) => c.camp === 'groupe')!;
+    const E = st.battle!.combatants.find((c) => c.camp === 'ennemis')!;
     banc.setState({ ...attaquePosee({ attackerId: H.id, targetId: E.id, location: null, result: { hit: false } as never, fromCharge: true }) });
     banc.getState().jetAnnuler('cascade');
     expect(attaqueEnCours(banc.getState())).not.toBeNull(); // dé lancé → engagé
@@ -403,8 +403,8 @@ describe('Actions de combat au banc : incanter, attaquer, défendre, charger', (
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     let st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const enemies = st.battle!.combatants.filter((c) => c.kind === 'ennemi');
+    const H = st.battle!.combatants.find((c) => c.camp === 'groupe')!;
+    const enemies = st.battle!.combatants.filter((c) => c.camp === 'ennemis');
     const mount = enemies[0];
     const rider = enemies[1];
     H.pos = { x: 6, y: 10 };

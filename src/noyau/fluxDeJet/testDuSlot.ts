@@ -18,6 +18,7 @@ import {
   contexteDuJet,
   forcerSansDe,
   relancer,
+  type ContexteDuJet,
 } from '../../engine/tests';
 import { malusDeLaLigne } from '../ligneDeJet';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -130,8 +131,8 @@ export const jetDuSlot = <P extends PendingBase, Slot extends PendingBase>(spec:
   };
 };
 export const contexteDuSlot = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, s2: Jeu, a: Combatant | undefined, slot: Slot, p2: P): ReturnType<typeof contexteDuJet> => {
-  const { contexte, psych, domaine, chaosMagic, menace, vsStatus, competenceAdverse, autrePartie, enDefense } = slot as Slot & Pick<JetDeTest, 'contexte' | 'psych' | 'domaine' | 'chaosMagic' | 'vsStatus' | 'competenceAdverse' | 'autrePartie' | 'enDefense'>;
-  return contexteDuJet({ contexte, psych, domaine, chaosMagic, menace: menace ?? p2.menace, vsStatus, competenceAdverse, autrePartie, enDefense, ...spec.die?.contexte?.(s2, slot, a, p2) });
+  const { contexte, psych, domaine, chaosMagic, menace, vsStatus, competenceAdverse, autrePartie, enDefense, sense, vsGroups, psychGroups, etat, arme } = slot as Slot & Omit<ContexteDuJet, 'menace' | 'relanceOfferte' | 'attaque' | 'etendu'>;
+  return contexteDuJet({ contexte, psych, domaine, chaosMagic, menace: menace ?? p2.menace, vsStatus, competenceAdverse, autrePartie, enDefense, sense, vsGroups, psychGroups, etat, arme, ...spec.die?.contexte?.(s2, slot, a, p2) });
 };
 /** Le jet du dé choisi ou fixé : ce qu'il teste vient de la source de l'écrivain (`die.teste`, sinon `lens.teste`).
  *  `null` : le dé n'est pas un Test. */

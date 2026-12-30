@@ -22,7 +22,7 @@ import { espaceLibre } from '../batiment/espaceLibre';
 import { poserOuvragesFluviaux } from './ouvragesFluviaux';
 import { creuserUnParement } from './creux';
 import { creerEmprise } from './tracerEmprise';
-import { type Ajout, batir, cat, enCases, m, maison, type Maison, rectangle, rep, sceneDe } from '../../../batiDEssai.testkit';
+import { type Ajout, batir, cat, enCases, m, maison, type Maison, rectangle, rep, sceneDe } from '../../../bati.testkit';
 
 describe('une tour sur un toit', () => {
   const coiffee = (coiffe: 'poivriere' | 'cheminee') => {
@@ -177,10 +177,10 @@ describe('les morceaux du bâti', () => {
       const p = lots.filter((l) => l.portee === 'loin').flatMap((l) => Array.from(l.positions)), axe = (n: number) => p.filter((_, i) => i % 3 === n);
       return [0, 1, 2].flatMap((n) => [Math.min(...axe(n)), Math.max(...axe(n))]);
     };
-    const detail = atelierDuMorceau([scene, decors]), ebauche = ebaucheDuMorceau([scene, decors], detail.portes);
+    const detail = atelierDuMorceau([scene, decors]), ebauche = ebaucheDuMorceau([scene, decors], detail.portes, detail.feux);
     expect(ebauche.every((l) => l.portee === 'loin' && l.mat !== 'baie')).toBe(true);
     etendue(ebauche).forEach((v, i) => expect(Math.abs(v - etendue(detail.lots)[i])).toBeLessThan(1));
-    const seule = ebaucheDuMorceau([scene, decors, [], new Set(['m1', 'm2'])], detail.portes);
+    const seule = ebaucheDuMorceau([scene, decors, [], new Set(['m1', 'm2'])], detail.portes, detail.feux);
     expect(etendue(seule)[1]).toBeLessThan(etendue(ebauche)[1] - 5);
   });
 
@@ -225,7 +225,7 @@ describe('les morceaux du bâti', () => {
       const logis = maison('logis', rectangle(10, 10, 20, 18), [3, 5, 7].map((x, graine) => ({ type: 'fenetre', cote: 0, x: x - 5, y: 1.5, z: 0.1, w: 0.9, h: 1.2, couleur: '#584333', graine, volets })));
       Object.assign(logis.batisseur!, { fenetresManuelles: true });
       const scene = sceneDe(40, [logis]);
-      return new Set(ebaucheDuMorceau([scene, decorsDuBati(scene, cat)], []).map((l) => l.mat).filter((mat) => ['flat', 'glow', 'worn'].includes(mat)));
+      return new Set(ebaucheDuMorceau([scene, decorsDuBati(scene, cat)], [], []).map((l) => l.mat).filter((mat) => ['flat', 'glow', 'worn'].includes(mat)));
     };
     expect(matieres().has('worn')).toBe(false);
     expect([...matieres('clos')]).toEqual(['worn']);
@@ -301,7 +301,7 @@ describe('les courtines d’une tour', () => {
     const scene = sceneDe(60, [{ ...tour('seule', 20, 20, undefined, { genre: 'bastion' }), ajouts: [porte] }]), decors = decorsDuBati(scene, cat);
     const peintes = (lots: ReturnType<typeof ebaucheDuMorceau>) => new Set(lots.filter((l) => l.mat === 'door').flatMap(({ positions: p }) => Array.from({ length: p.length / 3 }, (_, i) => Math.round(p[3 * i + 2]))));
     expect(peintes(atelierDuMorceau([scene, decors]).lots)).toEqual(new Set());
-    expect(peintes(ebaucheDuMorceau([scene, decors], []))).toEqual(new Set([27]));
+    expect(peintes(ebaucheDuMorceau([scene, decors], [], []))).toEqual(new Set([27]));
   });
 
   it('dressent au-dessus d’un haut passage deux tourelles sous leurs flèches, et rien sur une arche basse', () => {
@@ -541,6 +541,11 @@ describe('la terrasse d’une tour', () => {
     return { ...e, batisseur: { ...(e.batisseur as Maison), genre: 'bastion' as const, floors: 3, story: 3, h: 9.3, rise: 0, escalier: 'vis' as const, couronne: 'parapet' as const, fenetresManuelles: true,
       tourelles: [{ x: enCases([[18, 18]])[0].x, y: enCases([[18, 18]])[0].y, radiusM: 1.25, futM: 5.2, flecheM: 6.4 }], ...plus } };
   };
+  it('a son plan, et laisse le sien au bâtiment d’un autre morceau', () => {
+    const { batiments, plans } = batir(100, [rampart(), maison('loin', rectangle(60, 60, 72, 70))]);
+    expect(plans).toHaveLength(2);
+    expect(batiments.map((b) => [b.id, Math.min(...b.plan.planchers[0].contour.map((p) => p.x))])).toEqual([['loin', 60]]);
+  });
   it('se gagne par la vis, qui en perce la dalle, et mène de plain-pied dans sa tourelle', () => {
     const { plans, escaliers, lots } = batir(30, [rampart()]), vis = escaliers.find((v) => v.emprise === 'tour')!, terrasse = plans[0].planchers.find((c) => c.aCiel)!;
     expect([terrasse.sol, coteDuPalier(vis, vis.niveaux - 1)]).toEqual([9.3, 9.3]);

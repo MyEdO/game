@@ -115,7 +115,7 @@ export interface TavernPayload {
   /** MISE : mouvement de bourse de chaque HÉROS depuis le début de la partie (sous, signé) — versé
    *  aux bourses au dénouement. */
   net?: Record<string, number>;
-  /** MISE : manches remportées par joueur (tableau de marque). */
+  /** MISE : manches remportées par joueur. */
   gains?: Record<string, number>;
   /** VOLÉE : le passage en cours — qui lance, son rang de lancer, sa réserve, sa ligne, la manche. */
   volley?: TavernVolleyState;
@@ -332,7 +332,7 @@ export function campsSansFiche(ctx: SequenceCloseCtx<TavernPayload>, manche: Tav
  * tienne, parce que la Difficulté du lancer suivant dépend de ce que celui-ci a produit (NADJ 58 l.9) et
  * qu'un dépassement coupe le passage en cours de route (NADJ 62 l.7).
  *
- * CE QUI VIT ICI : les deux lanceurs, l'ordre, les passages, le tableau de marque. CE QUI VIT AU
+ * CE QUI VIT ICI : les deux lanceurs, l'ordre, les passages. CE QUI VIT AU
  * SOCLE : ce que RAPPORTE un lancer (effets DÉCLARÉS, `resolveSequenceThrow`), ce qu'un gain
  * DEVIENT face à une cible exacte (`sequenceThrowGain`), la ligne que désigne la réserve
  * (`sequenceThrowRow`), et la formule de score d'un camp (famille 3, `sequenceScoreOf`).

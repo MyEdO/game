@@ -39,7 +39,7 @@ const ARMURE = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
 
 const heros = (trappingId: string): Combatant => {
   const h = blessuresSurLeProfil({
-    id: 'h1', name: 'Lanceur', kind: 'heros', characteristics: CHARS, wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [],
+    id: 'h1', name: 'Lanceur', camp: 'groupe', characteristics: CHARS, wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [],
     movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 2, y: 7 }, size: 'moyenne', weapons: [], items: [itemFromTrappingById(trappingId, idsDeTest)!], fate: 0, armour: ARMURE,
   }) as unknown as Combatant;
   recomputeLoadout(h);
@@ -47,7 +47,7 @@ const heros = (trappingId: string): Combatant => {
 };
 
 const cible = (): Combatant => (blessuresSurLeProfil({
-  id: 'e1', name: 'Cible', kind: 'ennemi', characteristics: CHARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [],
+  id: 'e1', name: 'Cible', camp: 'ennemis', characteristics: CHARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [],
   movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 8, y: 7 }, size: 'moyenne', weapons: [], items: [], armour: ARMURE,
 }) as unknown as Combatant);
 
@@ -220,7 +220,7 @@ poserLesSorts(ARME_CONJUREE);
 
 describe('l’arme conjurée lancée met fin à son Sort sur chaque porteur, chaque fin attribuée à son porteur (LRCC 23 l.69 ; #6926)', () => {
   it('C4c : le lanceur et l’allié qui porte le même Sort disent chacun sa fin', () => {
-    const allie = { ...cible(), id: 'b1', kind: 'heros', pos: { x: 2, y: 9 } } as Combatant;
+    const allie = { ...cible(), id: 'b1', camp: 'groupe', pos: { x: 2, y: 9 } } as Combatant;
     poserLaBataille([mage(), cible(), allie]);
     const [a, e, b] = banc.getState().battle!.combatants;
     applyCast(banc.getState, banc.setState, PASSE, a, [e], ARME_CONJUREE as SpellData, incantee, false);

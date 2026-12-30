@@ -39,13 +39,13 @@ const etapes = (kind: string) => g().pendingCascade?.participants.filter((s) => 
 
 function combattant(p: Partial<Combatant> & { id: string }): Combatant {
   return blessuresSurLeProfil({
-    label: p.id, kind: 'heros', characteristics: CARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4,
+    label: p.id, camp: 'groupe', characteristics: CARS, wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: ARME, armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], fortune: 0, resilience: 0, ...structuredClone(p),
   }) as Combatant;
 }
 const heros = (p: Partial<Combatant> = {}) => combattant({ id: 'h', pos: { x: 2, y: 2 }, groups: ['humain'], ...p } as never);
-const brigand = (p: Partial<Combatant> = {}) => combattant({ id: 'e', kind: 'ennemi', pos: { x: 3, y: 2 }, groups: ['humain'], ...p } as never);
+const brigand = (p: Partial<Combatant> = {}) => combattant({ id: 'e', camp: 'ennemis', pos: { x: 3, y: 2 }, groups: ['humain'], ...p } as never);
 /** La Bénédiction de Conscience, lancée sur `cibleId` par une prêtresse de `dieu` qui n'est pas du combat. */
 function benir(cibleId: string, dieu: string): void {
   const { battle, party } = g();
@@ -63,7 +63,7 @@ function bataille(acteur: Combatant, cible: Combatant, dieu: string): void {
   engage(acteur, cible);
   const order = [acteur.id, cible.id];
   banc.setState({
-    mode: 'battle', party: [acteur, cible].filter((c) => c.kind === 'heros'), scene: emptyScene('conscience'), pendingCascade: null,
+    mode: 'battle', party: [acteur, cible].filter((c) => c.camp === 'groupe'), scene: emptyScene('conscience'), pendingCascade: null,
     battle: { combatants: [acteur, cible], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], over: null } as never,
   });
   benir(acteur.id, dieu);
@@ -96,7 +96,7 @@ describe('l’ennemi béni que conduit l’IA', () => {
     const bombe = [{ label: 'Bombe', type: 'distance', range: 60, damage: { flat: 6, plusBF: false }, qualities: [{ id: 'a-explosion', value: 5 }], uid: 'b' }] as never;
     bataille(brigand({ weapons: bombe, pos: { x: 3, y: 2 } }), heros({ pos: { x: 9, y: 2 } }), 'sigmar');
     for (const id of ['e', 'h']) vif(id).engagedWith = undefined;
-    const passant = combattant({ id: 'n', kind: 'pnj', pos: { x: 9, y: 3 }, groups: ['nain'] } as never);
+    const passant = combattant({ id: 'n', camp: 'neutre', pos: { x: 9, y: 3 }, groups: ['nain'] } as never);
     banc.setState((s) => ({ battle: { ...s.battle!, combatants: [...s.battle!.combatants, passant], order: [...s.battle!.order, 'n'] } }));
     deDeCombat(de);
     runEnemyAI(banc.getState, banc.setState, 'e');

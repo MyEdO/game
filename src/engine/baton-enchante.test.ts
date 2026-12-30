@@ -29,7 +29,7 @@ const DHAR = collectionDuCatalogue('domains', CAT).find((d) => d.famille === 'ch
 
 const lanceur = (talentId: string, domaine: string, spec?: string, tenu = true): Combatant => {
   const baton = { uid: 'b', trappingId: BATON, label: 'Bâton', kind: 'melee', hands: 2, enc: 2, qualities: [], damage: { plusBF: true, flat: 4 }, subType: 'base', passive, ...(spec ? { spec } : {}) } as unknown as ItemInstance;
-  const c = combattantDeTest({ id: 'l', kind: 'heros', talents: [{ talentId, spec: domaine, times: 1 }], items: [baton], loadouts: [tenu ? { main: 'b' } : {}] as Combatant['loadouts'] });
+  const c = combattantDeTest({ id: 'l', camp: 'groupe', talents: [{ talentId, spec: domaine, times: 1 }], items: [baton], loadouts: [tenu ? { main: 'b' } : {}] as Combatant['loadouts'] });
   recomputeLoadout(c, CAT);
   return c;
 };

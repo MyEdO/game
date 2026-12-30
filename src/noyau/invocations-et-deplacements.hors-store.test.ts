@@ -144,7 +144,7 @@ describe('L’ordre donné à ce qu’un sort invoque', () => {
 
   it('le lanceur que tient le moteur envoie sa nuée sur le plus blessé (LDB 49 l.85)', () => {
     const c = nuee();
-    c.banc.setState((s) => ({ net: { ...s.net, gmSeat: undefined }, battle: { ...s.battle!, combatants: s.battle!.combatants.map((x) => ({ ...x, kind: x.id === 'l' || x.summon ? 'ennemi' : 'heros' })) } }));
+    c.banc.setState((s) => ({ net: { ...s.net, gmSeat: undefined }, battle: { ...s.battle!, combatants: s.battle!.combatants.map((x) => ({ ...x, camp: x.id === 'l' || x.summon ? 'ennemis' : 'groupe' })) } }));
     poserLesBlessures(c.qui('f'), { ...c.qui('f').wounds, current: 5 });
     applyOps(c.qui('l'), [{ op: 'donnerUnOrdre' }], { idNeuf: idsDeTest, caster: c.qui('l'), sourceSpellId: 'menace-rampante', catalogue: CAT, ...crochetsDInvocation(c.banc.getState, c.banc.setState) } as never);
     expect(visee(c, invoque(c))).toBe('f');
@@ -181,8 +181,8 @@ describe('L’ordre donné à ce qu’un sort invoque', () => {
 
 describe('Le déplacement magique en combat', () => {
   const MUR = (material: string) => ({ walls: Array.from({ length: 12 }, (_x, y) => ({ x: 6, y, side: 'E', material: { id: material } })) as never });
-  const bond = (de: number, kind: Combatant['kind'] = 'ennemi', gmSeat: number | null = 0) => {
-    const c = auCombat(E('c', 3, { characteristics: { 'force-mentale': 50 } } as Partial<Combatant>, kind), E('loin', 14));
+  const bond = (de: number, camp: Combatant['camp'] = 'ennemis', gmSeat: number | null = 0) => {
+    const c = auCombat(E('c', 3, { characteristics: { 'force-mentale': 50 } } as Partial<Combatant>, camp), E('loin', 14));
     c.banc.setState((s) => ({ net: { ...s.net, gmSeat: gmSeat ?? undefined } }));
     lancer(c, 'bond-sournois', { cible: 'c' });
     c.banc.getState().cliquerLaCase({ x: 8, y: 4 });
@@ -191,12 +191,12 @@ describe('Le déplacement magique en combat', () => {
   };
 
   it('la victime du Bond sournois, son Calme réussi, change sa destination de DR mètres ; un allié ne teste rien (LRCC 23 l.117)', () => {
-    expect([bond(2), bond(96), bond(2, 'heros')]).toEqual([[10, 4, true], [8, 4, true], [8, 4, false]]);
+    expect([bond(2), bond(96), bond(2, 'groupe')]).toEqual([[10, 4, true], [8, 4, true], [8, 4, false]]);
     expect(narrees('bond-sournois')).toBe(0);
   });
 
   it('sous le moteur, la victime prend le cap qui l’éloigne de ses ennemis (LRCC 23 l.117)', () => {
-    const c = auCombat(E('c', 3, { characteristics: { 'force-mentale': 50 } } as Partial<Combatant>), E('h', 9, {}, 'heros'));
+    const c = auCombat(E('c', 3, { characteristics: { 'force-mentale': 50 } } as Partial<Combatant>), E('h', 9, {}, 'groupe'));
     c.banc.setState((s) => ({ net: { ...s.net, gmSeat: undefined } }));
     lancer(c, 'bond-sournois', { cible: 'c' });
     lesDesA(2, 2, () => { c.banc.getState().cliquerLaCase({ x: 8, y: 4 }); draineCascade(c.banc.getState, 20); });

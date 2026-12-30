@@ -30,6 +30,7 @@ import { composerLeJeu } from './catalogue';
 import { envoyerLIntention, jouerLAppel } from './geste';
 import type { RaisonDuRefus } from '../engine/journal';
 import { lancerLAttaque } from '../noyau/attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -37,7 +38,7 @@ const objet = (o: Partial<ItemInstance> & Pick<ItemInstance, 'uid' | 'label'>): 
   ({ kind: 'misc', qualities: [], enc: 0, equipped: false, ...o }) as ItemInstance;
 /** Un héros qui porte un sac d'1 Enc de contenance et une enclume de 5 Enc. */
 const porteur = () => combattantDeTest({
-  id: 'h', label: 'Hilda', kind: 'heros',
+  id: 'h', label: 'Hilda', camp: 'groupe',
   items: [objet({ uid: 'sac', label: 'Sac', enc: 1, container: { capacity: 1 } } as Partial<ItemInstance> & Pick<ItemInstance, 'uid' | 'label'>), objet({ uid: 'enclume', label: 'Enclume', enc: 5 })],
 });
 const TROP_GRAND: RaisonDuRefus = { motif: 'stowTooBig', qui: nomDe(porteur()), objet: dataLabel(porteur().items![1].label) };
@@ -73,8 +74,8 @@ describe('hors combat, le refus d’un geste local se dit à l’écran, hors du
  *  à distance bannies de la rencontre, ou, sous `blizzard`, permises sous un temps qui les rend inutiles (EDOC 052 l.80). */
 function combat({ blizzard = false }: { blizzard?: boolean } = {}) {
   const arbalete: Weapon = { label: 'Arbalète', type: 'distance', damage: { plusBF: false, flat: 9 }, qualities: [], uid: 'arb' } as unknown as Weapon;
-  const h = combattantDeTest({ id: 'h', label: 'Hilda', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [arbalete] });
-  const e = combattantDeTest({ id: 'e', label: 'Gobelin', kind: 'ennemi', pos: { x: 3, y: 0 } });
+  const h = combattantDeTest({ id: 'h', label: 'Hilda', camp: 'groupe', pos: { x: 0, y: 0 }, weapons: [arbalete] });
+  const e = combattantDeTest({ id: 'e', label: 'Gobelin', camp: 'ennemis', pos: { x: 3, y: 0 } });
   const battle = {
     combatants: [h, e], order: [h.id, e.id], baseOrder: [h.id, e.id], turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, banRanged: !blizzard,
@@ -88,7 +89,7 @@ function combat({ blizzard = false }: { blizzard?: boolean } = {}) {
 describe('en combat, le refus se dit au siège qui contrôle l’acteur, à lui seul', () => {
   it('attaquant contrôlé localement, le tir que la rencontre interdit au jet : le refus posé, journal et `battle.log` inchangés', () => {
     const { banc, h, e, arbalete } = combat();
-    openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'arb' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'arb' }, fixtureText('Attaque'), 'action/attaquer');
     const avant = banc.getState();
     lancerLAttaque(banc.getState());
     const apres = banc.getState();
@@ -99,7 +100,7 @@ describe('en combat, le refus se dit au siège qui contrôle l’acteur, à lui 
     const { banc, h, e, arbalete } = combat({ blizzard: true });
     const raison = { motif: 'tirEmpecheParLeTemps', arme: dataLabel(arbalete.label) };
     const plan = attackPlan(banc.getState, h, e);
-    openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'arb' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'arb' }, fixtureText('Attaque'), 'action/attaquer');
     lancerLAttaque(banc.getState());
     expect([plan, banc.getState().refus?.raison]).toEqual([{ kind: 'bloque', reason: raison }, raison]);
   });
@@ -107,7 +108,7 @@ describe('en combat, le refus se dit au siège qui contrôle l’acteur, à lui 
   it('sous ce temps, la fenêtre d’attaque et le survol disent le temps, pas la Ligne de Vue (É6, EDOC 052 l.80)', () => {
     const { banc, h, e, arbalete } = combat({ blizzard: true });
     const survol = hoverTargeting(banc.getState, h, e);
-    openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'arb' }, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: h.id, targetId: e.id, location: null, result: null, weaponUid: 'arb' }, fixtureText('Attaque'), 'action/attaquer');
     expect([survol, fenetreDAttaque(banc.getState())?.bloque]).toEqual([{ kind: 'invalid', reason: 'tirEmpecheParLeTemps' }, { motif: 'tirEmpecheParLeTemps', arme: dataLabel(arbalete.label) }]);
   });
 
@@ -149,7 +150,7 @@ describe('la vente d’un panier dont une ligne est refusée ne dit au journal q
     const cat = catalogueDuBanc();
     const lame = objetDeCampagne({ id: 'lame-du-relais', label: 'Lame du relais', availability: 'commune', price: fromBrass(480) }, cat);
     const relique = objetDeCampagne({ ...lame, id: 'relique-du-relais', label: 'Relique du relais', availability: null }, cat);
-    const hero = combattantDeTest({ id: 'h', label: 'H', kind: 'heros', items: [] });
+    const hero = combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', items: [] });
     const { get, set, ouvrir } = armurierDuRelais(hero, { ...emptyNarratif(), objets: [lame, relique] });
     applyEffects(get, set, [lame, relique].map(({ id }) => ({ type: 'giveTrapping', objet: { id }, heroId: hero.id })));
     ouvrir();

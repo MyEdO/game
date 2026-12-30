@@ -465,6 +465,10 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
     who: z.union([
       variante('Tous les Engagés', enumNomme({ engages: 'adversaires Engagés avec l’auteur' })),
       variante('Au choix de l’auteur', marquerProduit(nommerChamps(z.strictObject({ auChoix: auChoixDeLAuteurSchema }), { auChoix: { label: 'au choix' } }), 'arbreDeFlow', 'flow.each.auChoix')),
+      // EW 20 l.66, l.76
+      variante('Autour du véhicule', marquerProduit(nommerChamps(z.strictObject({ near: enumNomme({ sonVehicule: 'le véhicule de l’auteur' }), radiusM: z.number().positive(), horsDuBord: z.literal(true).optional() }), {
+        near: { label: 'près de' }, radiusM: { label: 'rayon en mètres' }, horsDuBord: { label: 'sauf qui est à bord', hint: 'Absent : ne sont épargnés que ceux du bord de l’auteur' },
+      }), 'arbreDeFlow', 'flow.each.near')),
     ]),
     aPortee: z.literal(true).optional(),
     faire: renvoi,

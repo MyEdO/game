@@ -158,18 +158,21 @@ export function degatSansRempart(items: readonly ItemInstance[], it: ItemInstanc
   return it.destroyed ? 'brisee' : 'usee';
 }
 
-/** Le premier Dégât du jour de `it` s'ignore-t-il ? L'use alors (`premierDegatDuJour`). ADE II 21 l.347, l.374 */
-function ignorerLePremierDegat(it: ItemInstance, cat: Catalogue): boolean {
-  if (it.premierDegatDuJour || !resolveQualities(it, cat).some((q) => q.caps?.premierDegatDuJourIgnore)) return false;
+/** L'issue du premier Dégât du jour qu'ignore `it`, `intacte` d'une magie que le groupe ne connaît pas ; l'use alors
+ *  (`premierDegatDuJour`), `null` s'il porte. ADE II 21 l.347, l.374 */
+function ignorerLePremierDegat(it: ItemInstance, cat: Catalogue): 'epargnee' | 'intacte' | null {
+  const magies = it.premierDegatDuJour ? [] : resolveQualities(it, cat).filter((q) => q.caps?.premierDegatDuJourIgnore);
+  if (!magies.length) return null;
   it.premierDegatDuJour = true;
-  return true;
+  return magies.some((q) => !q.instance.tue) ? 'epargnee' : 'intacte';
 }
 
 /** 1 Dégât qui menace la pièce d'armure `it` de `c` à `loc` : `userLaPieceA`, sauf le premier du jour qu'elle ignore
  *  (`ignorerLePremierDegat`), et une pièce dont le modèle tire son usure (`avantagesDuModele`), que son fait `menacee` laisse
  *  intacte ; le noyau en ouvre le dé. ADE3 27 l.21 ; ADE II 21 l.347 */
 function endommagerLaPieceA(c: Combatant, it: ItemInstance, loc: HitLocation, cat: Catalogue): FaitDObjet {
-  if (ignorerLePremierDegat(it, cat)) return faitDObjet(c, { armure: loc }, 'epargnee');
+  const ignore = ignorerLePremierDegat(it, cat);
+  if (ignore) return faitDObjet(c, { armure: loc }, ignore);
   return avantagesDuModele(it, cat)?.usure ? faitDePieceMenacee(c, { ...objetTenu(it), uid: it.uid }, loc) : userLaPieceA(c, it, loc, cat);
 }
 
@@ -317,8 +320,7 @@ export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalo
 /** 1 Dégât à l'objet d'arme `it` (LDB 62 l.133, l.260). L'appelant re-dérive les armes tenues. */
 function endommagerLObjetArme(it: ItemInstance, cat: Catalogue): 'intacte' | 'epargnee' | 'usee' | 'brisee' {
   if (isUnbreakable(it, cat)) return 'intacte';
-  if (ignorerLePremierDegat(it, cat)) return 'epargnee';
-  return degatALArme(it, cat);
+  return ignorerLePremierDegat(it, cat) ?? degatALArme(it, cat);
 }
 
 /** 1 Dégât à l'arme `it`, qui se brise en dessous d'une arme improvisée. LDB 62 l.133, l.260 */
@@ -378,9 +380,12 @@ export interface ObjetVise {
 }
 type FiltreDObjet = NonNullable<EntreeDuDataset<'spells'>['cibleObjet']>;
 
-/** L'objet `it` est-il de la nature `visee` : ce que dit sa fiche, ou, `sauvage`, un aliment cueilli ou chassé (`ItemInstance.sauvage`) ? DSLF 079 l.25 */
-export const deLaNatureVisee = (it: Pick<ItemInstance, 'trappingId' | 'sauvage'>, visee: NonNullable<FiltreDObjet['nature']>, cat: Catalogue): boolean =>
-  !!entreeDe('trappings', it.trappingId, cat)?.[visee === 'sauvage' ? 'aliment' : visee] && (visee !== 'sauvage' || !!it.sauvage);
+/** L'objet `it` est-il de la nature `visee` : ce que dit sa fiche, un vêtement, ou, `sauvage`, un aliment cueilli ou chassé (`ItemInstance.sauvage`) ?
+ *  DSLF 079 l.25 ; LRCC 23 l.399 */
+export function deLaNatureVisee(it: Pick<ItemInstance, 'trappingId' | 'sauvage' | 'subType'>, visee: NonNullable<FiltreDObjet['nature']>, cat: Catalogue): boolean {
+  if (visee === 'alimentOuVetement' && it.subType === 'vetements-et-accessoires') return true;
+  return !!entreeDe('trappings', it.trappingId, cat)?.[visee === 'liquide' ? visee : 'aliment'] && (visee !== 'sauvage' || !!it.sauvage);
+}
 
 /** L'objet ou l'arme `it` est-il de la matière que vise un sort, `undefined` les admettant toutes ? Le cuir et la peau sont organiques.
  *  LDB 47 l.236 ; VDM 33 l.96, l.177 */

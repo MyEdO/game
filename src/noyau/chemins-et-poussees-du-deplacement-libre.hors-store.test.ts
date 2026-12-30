@@ -59,7 +59,7 @@ const longueur = (chemin: readonly Pt[]) => chemin.slice(1).reduce((s, p, i) => 
 function duel(p: Pt, face: Pt) {
   const banc = ouvrirLeBanc({ catalogue: cat, cadence: 'manuel' }), H = heroDuDuel();
   H.pos = positionPosee(rue, p, cat);
-  poser(banc, [H, corps('garde', face, { kind: 'ennemi', camp: 'adversaires' } as Partial<Combatant>)], H.id);
+  poser(banc, [H, corps('garde', face, { camp: 'ennemis' } as Partial<Combatant>)], H.id);
   banc.setState({ scene: rue, party: [H] });
   const relu = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
   return { banc, g: banc.getState, heros: () => relu(H.id), garde: () => relu('garde') };

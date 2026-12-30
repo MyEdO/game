@@ -92,7 +92,7 @@ describe('Contre-sort de l’Élémentaire de mer (LDB 46 l.159)', () => {
   /** L'incantation figée d'un héros (dé 50 sur 50, DR 0) que l'Élémentaire contre d'un dé `de`. */
   function contrer(de: number): { dissipe: boolean; teste: JetDeTest['teste'][] } {
     const g = () => banc.getState();
-    const mage: Combatant = combattantDeTest({ id: 'mage', label: 'mage', kind: 'heros', characteristics: { intelligence: 50, 'force-mentale': 40 },
+    const mage: Combatant = combattantDeTest({ id: 'mage', label: 'mage', camp: 'groupe', characteristics: { intelligence: 50, 'force-mentale': 40 },
       skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 0 }] });
     const mer = spawnEnemy({ ref: 'elementaire-de-mer' }, 'mer', undefined, sourceDeLaGraine, {}, CATALOGUES['4e']);
     const ids = ['mage', 'mer'];

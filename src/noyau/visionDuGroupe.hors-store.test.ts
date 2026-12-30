@@ -41,8 +41,8 @@ beforeEach(() => {
 const etat = (): Jeu => banc.getState() as unknown as Jeu;
 const combattants = (): Combatant[] => etat().battle!.combatants;
 const parId = (id: string): Combatant => combattants().find((c) => c.id === id)!;
-const ennemis = (): Combatant[] => combattants().filter((c) => c.kind === 'ennemi');
-const heros = (): Combatant[] => combattants().filter((c) => c.kind === 'heros');
+const ennemis = (): Combatant[] => combattants().filter((c) => c.camp === 'ennemis');
+const heros = (): Combatant[] => combattants().filter((c) => c.camp === 'groupe');
 
 const SOLDAT = 'soldat-de-test';
 const SORCIER = 'sorcier-de-test';
@@ -107,7 +107,7 @@ describe('siege-enceinte — le rempart vu de la cour (#6527)', () => {
   });
 
   it('aucun combattant en vue ne se tient sur une case inconnue : la case d’un allié du groupe est vue', () => {
-    const archer = combattants().find((c) => c.kind === 'heros' && c.aiControlled)!;
+    const archer = combattants().find((c) => c.camp === 'groupe' && c.aiControlled)!;
     expect(connaissanceDuGroupe(etat())(cle(NON_VUE)), 'témoin : la case que masque la courtine').toBe('unknown');
     poserLesCombattants({ [archer.id]: { pos: { x: NON_VUE.x, y: NON_VUE.y } } });
     const connue = connaissanceDuGroupe(etat());

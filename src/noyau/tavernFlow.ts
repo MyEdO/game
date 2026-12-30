@@ -50,7 +50,6 @@ import {
   startSequence,
   departageLu,
   sequenceCumulsDeLaManche,
-  sequencePhaseOf,
   resolveSequencePotTurn,
   sequenceVolleyRounds,
   activeSequence,
@@ -59,7 +58,6 @@ import {
 import {
   SEQUENCE_PURPOSE,
   SEQUENCE_BORNE,
-  type SequenceBoard,
   type SequenceCloseCtx,
   type SequenceParams,
   type SequenceRound,
@@ -68,7 +66,6 @@ import {
 } from './sequenceContract';
 import { actorIn } from './monde/combatants';
 import { garanti } from '../lib/garanti';
-import { nomEnVue } from './visionDuGroupe';
 import { ficheDuPnjDeScene, pnjAuProfil, sceneNpc } from './monde/sceneNpc';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import { objetDuNarratif, presetDuNarratif, type ResolveurDePreset } from './monde/resolveursDuNarratif';
@@ -77,9 +74,9 @@ import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
-import { stepDetail, stepFraction, stepPrecision } from './libellesDeJet';
 import { idDansLaSequence } from './rollSeam';
 import type { PlayerText } from '../i18n/playerText';
+import { stepDetail } from './libellesDeJet';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -142,7 +139,6 @@ import {
   enjeuDeLaPartie,
   offrirLaRemise,
   offrirLePli,
-  potBoard,
   potClose,
   potRound,
   potSettle,
@@ -152,8 +148,8 @@ import {
   relancerLesAdverses,
   tablesDePot,
 } from './taverne/pot';
-import { volleyClose, volleyPolitique, volleyPolitiqueLibre, volleyRound, volleyScore, volleyTurnOf } from './taverne/volee';
-import { sideRound, sidesClose, sidesOf } from './taverne/camps';
+import { volleyClose, volleyPolitique, volleyPolitiqueLibre, volleyRound, volleyTurnOf } from './taverne/volee';
+import { sideRound, sidesClose } from './taverne/camps';
 
 /**
  * Adversaire d'une partie — TROIS formes, chacune JOUE une fiche (`tavernGameValue`) :
@@ -162,9 +158,9 @@ import { sideRound, sidesClose, sidesOf } from './taverne/camps';
  *  · `profil` : un habitué sans entité de scène, au profil standard choisi (`pnjAuProfil`, `LDB 77 l.7`).
  */
 export type TavernOpponent =
-  | { kind: 'heros'; id: IdDeHeros }
-  | { kind: 'pnj'; id: IdDEntiteDeScene }
-  | { kind: 'profil'; id: IdDeProfilStandard };
+  | { nature: 'heros'; id: IdDeHeros }
+  | { nature: 'pnj'; id: IdDEntiteDeScene }
+  | { nature: 'profil'; id: IdDeProfilStandard };
 
 /** État de la modale de jeux de taverne (ouverte quand non-null ; `result` = la clôture de la dernière partie, le jalon
  *  que le journal écrit). */
@@ -324,14 +320,14 @@ interface PartiePrete {
   game: TavernGame; challenger: Combatant; opponentActor: Combatant; allie: Combatant | undefined; stakeBrass: number;
 }
 
-/** Pourquoi le vis-à-vis de genre `kind` n'est pas offert pour `gameId` au challenger : un jeu d'ÉQUIPE
+/** Pourquoi le vis-à-vis de nature `nature` n'est pas offert pour `gameId` au challenger : un jeu d'ÉQUIPE
  *  oppose la salle au groupe entier, aucun compagnon d'en face, aucun PNJ de la scène qui joue ; `null` s'il
  *  l'est. Lu par `preparerLaPartie` et par le choix d'adversaire de la modale. Un PNJ `designe` (le geste)
  *  se juge à sa présence dans la scène (`adversaireAbsent`), pas aux offres de la salle. */
-export function refusDAdversaire(s: Jeu, gameId: string, challengerId: string, kind: TavernOpponent['kind'], designe?: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  if (kind === 'profil') return null;
+export function refusDAdversaire(s: Jeu, gameId: string, challengerId: string, nature: TavernOpponent['nature'], designe?: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+  if (nature === 'profil') return null;
   if (findTavernGameById(gameId, cat)?.team) return { motif: 'equipeContreLaSalle' };
-  if (kind === 'heros') return s.party.some((h) => !h.dead && h.id !== challengerId) ? null : { motif: 'aucunCompagnon' };
+  if (nature === 'heros') return s.party.some((h) => !h.dead && h.id !== challengerId) ? null : { motif: 'aucunCompagnon' };
   if (designe !== undefined) return null;
   return tavernNpcOffers(s.scene, presetDuNarratif(s.campaignNarratif), objetDuNarratif(s.campaignNarratif, cat), cat).length ? null : { motif: 'personneDansLaSalle' };
 }
@@ -353,10 +349,10 @@ function preparerLaPartie(s: Jeu, heroId: string, opts: ReglageDePartie, cat: Ca
   if (!challenger) return { refus: { motif: 'challengerAbsent', jeu: { id: game.id } } };
   if (!peutTenter(challenger, undefined, cat)) return { refus: refusNePeutTenter(challenger, { action: dataLabel(game.label) }) };
   const opp = opts.opponent;
-  const refusDuVisAVis = refusDAdversaire(s, game.id, challenger.id, opp.kind, opp.id, cat);
+  const refusDuVisAVis = refusDAdversaire(s, game.id, challenger.id, opp.nature, opp.id, cat);
   if (refusDuVisAVis) return { refus: refusDuVisAVis };
-  const opponentActor = opp.kind === 'heros' ? s.party.find((h) => h.id === opp.id && h.id !== challenger.id)
-    : opp.kind === 'pnj' ? ficheDuPnjDeScene(s, opp.id, accueilDuGroupe(s))
+  const opponentActor = opp.nature === 'heros' ? s.party.find((h) => h.id === opp.id && h.id !== challenger.id)
+    : opp.nature === 'pnj' ? ficheDuPnjDeScene(s, opp.id, accueilDuGroupe(s))
       : pnjAuProfil(opp.id, HABITUE, cat);
   if (!!game.team !== (opts.allyProfil !== undefined)) {
     return { refus: { motif: game.team ? 'equipeSansCoequipier' : 'coequipierHorsEquipe', jeu: { id: game.id } } };
@@ -366,7 +362,7 @@ function preparerLaPartie(s: Jeu, heroId: string, opts: ReglageDePartie, cat: Ca
   if (!peutTenter(opponentActor, undefined, cat)) return { refus: refusNePeutTenter(opponentActor, { action: dataLabel(game.label) }) };
   if (opts.allyProfil !== undefined && !allie) return { refus: { motif: 'coequipierSansProfil', jeu: { id: game.id }, profil: { id: opts.allyProfil } } };
   // TAV 24 l.7 ; « on ne mise que ce qu'on a » (arbitrage en tête du bloc AL-ZAHR).
-  const miseurs = [challenger, ...(opp.kind === 'heros' ? [opponentActor] : [])];
+  const miseurs = [challenger, ...(opp.nature === 'heros' ? [opponentActor] : [])];
   const stakeBrass = Math.min(Math.max(0, Math.floor(opts.stakeBrass ?? 0)), ...miseurs.map((h) => toBrass(bourseOf(h))));
   if (stakeBrass < miseMinimale(game)) {
     return { refus: { motif: 'potSansMise', qui: nomDe(miseurs.find((h) => toBrass(bourseOf(h)) <= 0) ?? challenger) } };
@@ -396,9 +392,9 @@ export function jouerALaTaverne(get: Get, set: Set, heroId: string, opts: Reglag
   const opponentValue = tavernGameValue(opponentActor, game, cat);
   const opponentName = nomDe(opponentActor);
   // L'habitué n'a aucun banc (`tavernActor`) : ses lectures passent par `opponentValue`.
-  const opponentId = opp.kind === 'profil' ? undefined : opponentActor.id;
+  const opponentId = opp.nature === 'profil' ? undefined : opponentActor.id;
 
-  const seats = miseMinimale(game) ? potSeats(challenger, opp.kind === 'heros' ? opponentActor : undefined, opponentName, game.pot ? opts.tablePlayers ?? 2 : 2) : [];
+  const seats = miseMinimale(game) ? potSeats(challenger, opp.nature === 'heros' ? opponentActor : undefined, opponentName, game.pot ? opts.tablePlayers ?? 2 : 2) : [];
   // LES SIÈGES À FICHE : le challenger, son vis-à-vis, et les héros d'un jeu d'équipe.
   const specials = Object.fromEntries(
     [challenger, opponentActor, ...(game.team ? equipiers(get) : [])]
@@ -412,7 +408,7 @@ export function jouerALaTaverne(get: Get, set: Set, heroId: string, opts: Reglag
     chargeUtile: {
       gameId: game.id, challengerId: challenger.id, opponentValue, opponentName,
       ...(opponentId ? { opponentId } : {}), stakeBrass,
-      ...(game.combined && opp.kind === 'profil' ? { ficheAdverseDeLaPartie: opponentActor } : {}),
+      ...(game.combined && opp.nature === 'profil' ? { ficheAdverseDeLaPartie: opponentActor } : {}),
       ...(allie ? { allyValue: tavernGameValue(allie, game, cat) } : {}),
       ...(Object.keys(specials).length ? { specials } : {}),
       ...(seats.length ? { seats } : {}),
@@ -452,7 +448,7 @@ function tavernRow(get: Get, p: TavernPayload, h: Combatant, game: TavernGame, c
   const second = combinedSecondRead(game, h, difficulty, 0, cat);
   const porteur = porteurDAvantage(get, p, h, h.id === p.challengerId ? CAMP_PLAYER : CAMP_OPPONENT);
   const surLaCible = avantageSurLaCible(opt, porteur, cat);
-  const enJeu = game.esprit ? { contexte: 'jeuDEsprit' as const } : seJoueEnOpposition(game) ? { contexte: 'oppose' as const } : {};
+  const enJeu = game.cartes ? { contexte: 'jeuDeCartes' as const } : game.esprit ? { contexte: 'jeuDEsprit' as const } : seJoueEnOpposition(game) ? { contexte: 'oppose' as const } : {};
   return surfaceRow(get, h.id, {
     id: h.id,
     label: testSkillLabel(test, cat) ?? game.label,
@@ -693,7 +689,7 @@ function tavernSettle(get: Get, set: Set, seq: SequenceState<TavernPayload>, out
     return;
   }
   if (game.roundShape === 'volley' || game.sides?.length) {
-    // MANCHES ANNONCÉES = celles que le tableau de marque a montrées (« Manche 1/1 »), jamais les
+    // MANCHES ANNONCÉES = celles du passage de lancers, jamais les
     // tours internes de séquence : un lancer n'est pas une manche, et deux unités de narration pour
     // une seule partie, c'est une de trop.
     const manches = Math.max(plancher, (p.volley?.manche ?? 1) - (game.roundShape === 'volley' ? 1 : 0));
@@ -703,107 +699,12 @@ function tavernSettle(get: Get, set: Set, seq: SequenceState<TavernPayload>, out
     return;
   }
   const departage = p.last?.departage;
-  // TEST ÉTENDU : le total est le cumul de la séquence, celui du tableau de marque (LDB 12 l.174).
+  // TEST ÉTENDU : le total est le cumul de la séquence (LDB 12 l.174).
   const etendu = seq.parametres.target != null;
   const mien = etendu ? seq.cumuls[CAMP_PLAYER] ?? 0 : drJoueur;
   const sien = etendu ? seq.cumuls[CAMP_OPPONENT] ?? 0 : drAdversaire;
   finalizeTavernGame(get, set, game, p, challenger, { winner, dr: { joueur: mien, adversaire: sien }, rounds },
     { partie: etendu ? { forme: 'etendu' } : { forme: 'oppose', ...(departage ? { departage } : {}) }, abandon, verse });
-}
-
-/** TABLEAU DE MARQUE d'une partie EN COURS (affichage) : score par camp, cible, manche, phase. Une
- *  partie à manche UNIQUE sans cible n'a rien à montrer avant son verdict — pas de tableau.
- *  JEU D'ÉQUIPE : le score d'un camp est son compte de BUTS (NADJ 65 l.9), et la note porte la SOMME de DR
- *  du dernier tour — c'est elle qui décide le but, elle se lit donc à côté. */
-function tavernBoard(get: Get, seq: SequenceState<TavernPayload>): SequenceBoard | undefined {
-  const p = seq.chargeUtile;
-  const { game, challenger } = partieEnCours(get, p, 'tableau de taverne');
-  const joueur = dataLabel(garanti(nomEnVue(get(), challenger.id), challenger.id, 'joueur de taverne'));
-  const ph = sequencePhaseOf(seq.parametres, seq.manche);
-  const phase = ph.total > 0 ? { manches: ph.total, phase: stepFraction(ph.phase, ph.count) } : {};
-  if (game.roundShape === 'pot') return potBoard(game, p);
-  // VOLÉE : le score d'un camp est ce que ses lancers lui ont acquis — la note dit où en est le
-  // passage (quel lancer, et ce qu'il reste à prendre quand la règle en tient une réserve).
-  if (game.roundShape === 'volley' && game.volley) {
-    const v = game.volley;
-    const st = p.volley;
-    const jauge = v.exact != null ? { target: v.exact } : {};
-    const note = st ? t('tavern.volleyNote', { n: st.jet, total: v.throws }) : undefined;
-    return {
-      title: dataLabel(game.label),
-      camps: [
-        { id: CAMP_PLAYER, label: joueur, score: volleyScore(seq, CAMP_PLAYER), ...jauge, ...(st?.seat === 0 && note ? { note } : {}) },
-        { id: CAMP_OPPONENT, label: dataLabel(p.opponentName), score: volleyScore(seq, CAMP_OPPONENT), ...jauge, ...(st?.seat === 1 && note ? { note } : {}) },
-      ],
-      manche: st?.manche ?? 1,
-      ...(v.manches != null ? { manches: v.manches } : {}),
-      ...(game.scoreUnit ? { unit: dataLabel(game.scoreUnit) } : {}),
-    };
-  }
-  // TEST COMBINÉ : le score d'un camp est son compte de MARQUES (NADJ 61 l.9) — le PLUS BAS l'emporte, la
-  // jauge n'a donc pas de cible.
-  if (game.combined) {
-    const etat = p.combined;
-    const tourAvecEcheance = etat?.echeances?.length && !etat.efface;
-    return {
-      title: dataLabel(game.label),
-      camps: [
-        { id: CAMP_PLAYER, label: joueur, score: seq.cumuls[CAMP_PLAYER] ?? 0, note: t('tavern.cerevisNote') },
-        { id: CAMP_OPPONENT, label: dataLabel(p.opponentName), score: seq.cumuls[CAMP_OPPONENT] ?? 0 },
-      ],
-      manche: (etat?.tour ?? 1) - (tourAvecEcheance ? 1 : 0),
-      ...(game.combined.tours != null ? { manches: nombreDeToursCombines(game.combined) } : {}),
-      ...(game.scoreUnit ? { unit: dataLabel(game.scoreUnit) } : {}),
-    };
-  }
-  // CAMPS ASYMÉTRIQUES : le score d'un camp est ce qu'il a PRIS à l'autre, et sa cible la moitié des
-  // pièces d'en face (NADJ 56 l.10) — « plus de la moitié », donc le premier entier au-dessus.
-  const camps = game.sides?.length ? sidesOf(game, p) : undefined;
-  if (camps) {
-    return {
-      title: dataLabel(game.label),
-      camps: [
-        { id: CAMP_PLAYER, label: stepPrecision(joueur, dataLabel(camps.mien.label)), score: seq.cumuls[CAMP_PLAYER] ?? 0, target: Math.floor(camps.sien.pieces / 2) + 1 },
-        { id: CAMP_OPPONENT, label: stepPrecision(dataLabel(p.opponentName), dataLabel(camps.sien.label)), score: seq.cumuls[CAMP_OPPONENT] ?? 0, target: Math.floor(camps.mien.pieces / 2) + 1 },
-      ],
-      manche: seq.manche,
-      ...(game.scoreUnit ? { unit: dataLabel(game.scoreUnit) } : {}),
-    };
-  }
-  // TORCHON : le score d'un camp EST son total de points (NADJ 64 l.7) — aucun cumul, aucune cible.
-  if (game.roundShape === 'thrower') {
-    return {
-      title: dataLabel(game.label),
-      camps: [
-        { id: CAMP_PLAYER, label: t('tavern.campMien'), score: seq.cumuls[CAMP_PLAYER] ?? 0 },
-        { id: CAMP_OPPONENT, label: dataLabel(p.opponentName), score: seq.cumuls[CAMP_OPPONENT] ?? 0 },
-      ],
-      manche: seq.manche,
-      ...(p.throwers?.length ? { manches: p.throwers.length } : {}),
-    };
-  }
-  if (game.roundShape === 'team') {
-    const somme = (n: number | undefined): PlayerText => t('tavern.sommeTour', { n: n ?? 0 });
-    return {
-      title: dataLabel(game.label),
-      camps: [
-        { id: CAMP_PLAYER, label: t('tavern.campMien'), score: seq.cumuls[CAMP_PLAYER] ?? 0, note: somme(p.last?.dr.joueur) },
-        { id: CAMP_OPPONENT, label: dataLabel(p.opponentName), score: seq.cumuls[CAMP_OPPONENT] ?? 0, note: somme(p.last?.dr.adversaire) },
-      ],
-      manche: seq.manche,
-      ...phase,
-    };
-  }
-  if (seq.parametres.target == null && ph.total === 0) return undefined;
-  return {
-    title: dataLabel(game.label),
-    camps: [
-      { id: CAMP_PLAYER, label: joueur, score: seq.cumuls[CAMP_PLAYER] ?? 0, ...(seq.parametres.target != null ? { target: seq.parametres.target } : {}) },
-      { id: CAMP_OPPONENT, label: dataLabel(p.opponentName), score: seq.cumuls[CAMP_OPPONENT] ?? 0, ...(seq.parametres.target != null ? { target: seq.parametres.target } : {}) },
-    ],
-    manche: seq.manche,
-    ...phase,
-  };
 }
 
 /** Les tables du catalogue, ou la seule que la salle offre (`TavernGamesState.jeu`), les offres de la salle et le réglage jouable de chaque héros.
@@ -823,10 +724,10 @@ export function taverneEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()) {
     const miseMin = miseMinimale(game);
     const propositions = offres.filter((o) => o.gameId === game.id && !game.team);
     const joueurs = heros.map((h) => {
-      const adversaires: { nom: string; valeur: TavernOpponent }[] = invite && invite.gameId === game.id && !game.team ? [{ nom: invite.label, valeur: { kind: 'pnj', id: invite.id } }] : [
-        ...propositions.map((o) => ({ nom: o.label, valeur: { kind: 'pnj' as const, id: o.id } })),
-        ...profils.map((p) => ({ nom: p.nom, valeur: { kind: 'profil' as const, id: p.id } })),
-        ...heros.filter((a) => !game.team && a !== h).map((a) => ({ nom: nomDe(a), valeur: { kind: 'heros' as const, id: a.id } })),
+      const adversaires: { nom: string; valeur: TavernOpponent }[] = invite && invite.gameId === game.id && !game.team ? [{ nom: invite.label, valeur: { nature: 'pnj', id: invite.id } }] : [
+        ...propositions.map((o) => ({ nom: o.label, valeur: { nature: 'pnj' as const, id: o.id } })),
+        ...profils.map((p) => ({ nom: p.nom, valeur: { nature: 'profil' as const, id: p.id } })),
+        ...heros.filter((a) => !game.team && a !== h).map((a) => ({ nom: nomDe(a), valeur: { nature: 'heros' as const, id: a.id } })),
       ];
       const bourse = toBrass(bourseOf(h));
       const mise = Math.min(Math.max(miseMin, bourse), Math.max(miseMin, propositions[0]?.stakeBrass ?? salle.jeu?.stakeBrass ?? 0));
@@ -981,7 +882,7 @@ export const TABLES = {
   ],
   sequences: {
     [TAVERN_SEQUENCE]: {
-      manche: tavernRound, clore: tavernClose, denouer: tavernSettle, tableau: tavernBoard,
+      manche: tavernRound, clore: tavernClose, denouer: tavernSettle,
       abandon: (seq, manche) => {
         const p = seq.chargeUtile;
         const abandon = { label: t('tavern.abandon'), title: t('tavern.abandonTitre'), issue: TAVERN_ABANDON };

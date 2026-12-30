@@ -20,6 +20,7 @@
  * Le `test.label` d'un `FlowTest` (« Intuition — quelque chose cloche chez Kramer ») est hors masque
  * PAR CONSTRUCTION : il n'est pas un `choix[].label`, et il nomme légitimement la fenêtre de jet.
  */
+import { t } from '../i18n';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -40,7 +41,7 @@ import { catalogueDuBanc } from '../noyau/banc.testkit';
 const CAT = catalogueDuBanc();
 
 /** Le vocabulaire que la garde ne redéclare pas : il vient de SA source. */
-const VOC = { carac: CHAR_LABELS, difficultes: libellesDesDifficultes('4e'), monnaie: { formater: formatMoney, epeler: spellMoney } };
+const VOC = { carac: CHAR_LABELS, difficultes: libellesDesDifficultes('4e'), drCumule: (n: number) => t('jet.compteDR', { n }), monnaie: { formater: formatMoney, epeler: spellMoney } };
 
 /** Flux à Test d'un choix jouet : Crochetage, Difficile. */
 const fluxDeTest = (over: Record<string, unknown> = {}) => ({

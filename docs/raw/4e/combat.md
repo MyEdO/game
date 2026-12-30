@@ -166,6 +166,12 @@ Le MJ note ces résultats **par ordre décroissant** et les utilise pour défini
 - **Réutiliser le même ordre à chaque Round** — l'option la plus rapide.
 - **Relancer à chaque Round** — apporte plus de diversité ; les Personnages les plus lents ne sont alors **pas toujours** les derniers.
 
+### Renforts en cours de combat
+
+Une rencontre peut faire entrer ses combattants un Round après l'autre : dans l'observatoire de Dagmar, un zombie de plus à chaque Round dès le deuxième (`MSR 21 l.39`).
+
+> « Un zombie arrive en renfort dès le deuxième Round de combat, un autre arrive au troisième Round, et ainsi de suite jusqu'à ce que les cinq aient rejoint la bataille. » — `MSR 21 l.39`
+
 ### Rounds en dehors du combat
 
 Hors Combat, la mesure du temps des actions est **bien plus flexible**. Mais il est parfois utile d'employer quand même les Rounds pour organiser la contribution de chacun. Exemple type : les **Tests étendus** se déroulent sur plusieurs Rounds, **avec un Test effectué à chaque Round** (`LDB 13 l.46-47`, renvoi aux Tests étendus, p.154).
@@ -179,6 +185,7 @@ Hors Combat, la mesure du temps des actions est **bien plus flexible**. Mais il 
 - `LDB 13 l.29` — re-formulation de l'ordre statique (valeur la plus forte en premier) ; astuce de table (s'asseoir dans l'ordre d'Initiative).
 - `LDB 13 l.37-42` — les trois méthodes de détermination aléatoire (Test d'Initiative → DR ; 1d10 + Initiative ; 1d10 + BAg + BInit).
 - `LDB 13 l.43` — usage des résultats par ordre décroissant ; choix « même ordre chaque Round » (rapide) vs « relancer chaque Round » (diversité).
+- `MSR 21 l.39` — des combattants entrent en renfort, un par Round dès le deuxième.
 - `LDB 13 l.46-47` — Rounds hors combat : temps flexible, mais utiles pour les Tests étendus (un Test par Round).
 
 > « Un Round correspond au temps nécessaire pour que les Personnages puissent effectuer un Test et se mettre en place. En général, un Round correspond à quelques secondes, mais c'est le MJ qui décide, si nécessaire, du temps qu'il représente. » — `LDB 13 l.13`
@@ -3868,7 +3875,7 @@ Chaque entrée de créature suit ce gabarit (`LDB 76 l.38-45`) :
 
 - **Nom :** le nom de la créature.
 - **Description :** texte de présentation.
-- **Attributs :** les 12 Attributs (caractéristiques) de la créature, plus **B** (Blessures). Une caractéristique notée **–** (tiret) est **inexistante** chez cette créature (ex. l'Amibe n'a ni CT, ni I, ni Int, ni FM, ni Soc) ; un Test requis sur une caractéristique absente est traité selon le Trait qui régit la créature (cf. *Décérébré*, *Fabriqué*).
+- **Attributs :** les 12 Attributs (caractéristiques) de la créature, plus **B** (Blessures). Une caractéristique notée **–** (tiret) est **inexistante** chez cette créature (ex. l'Amibe n'a ni CT, ni I, ni Int, ni FM, ni Soc) ; le livre ne dit pas ce que devient un Test requis sur elle, hors des Traits qui le règlent (*Fabriqué*, *Décérébré*) : règle maison `test-caracteristique-inexistante`, il échoue d'office.
 - **Traits :** les Traits de créature que la créature **possède presque toujours** (ses Traits fixes).
 - **Facultatif :** Traits de créature courants que l'on **peut ajouter** si l'on crée sa propre version.
 
@@ -7715,10 +7722,24 @@ Le siège de Diesdorf (*L'Empire en Ruine — Compagnon*) fait décider un conse
 
 > « Les émeutes commencent toujours faiblement, mais si les problèmes ne sont pas résolus ou si trop peu de troupes sont postées dans les rues, elles empirent de plus en plus et se répandent. » — `EERC 108 l.17`
 
+**Le piège des cavaliers** : une sortie attire l'ennemi sous les canons cachés [EERC 106 l.13-15]. Un Test étendu de Commandement Complexe (–10), sur quatre Rounds, que le MJ ajuste selon les actions des héros [EERC 106 l.17]. Le total de DR donne les Points de Victoire [EERC 106 l.21-28] :
+
+| Total de DR | Points de Victoire |
+|---|---|
+| 4 ou moins | 10 à la Couronne Rouge |
+| 5 à 7 | 4 à la Couronne Rouge |
+| 8 ou 9 | 1 à la Couronne Rouge |
+| 10 ou 11 | 2 à Diesdorf |
+| 12 ou 13 | 4 à Diesdorf |
+| 14 et plus | 6 à Diesdorf |
+
+**Les Points de Victoire** décident du siège : on ôte ceux de Diesdorf [EERC 109 l.36-54] de ceux de la Couronne Rouge [EERC 109 l.13-34], qui part de 50 [EERC 109 l.17], et la différence se lit au résultat du siège [EERC 109 l.56-64]. De 40 à 49 points, la ville tient si une seule porte n'a pas été scellée, et tombe si deux ou plus ne l'ont pas été [EERC 109 l.62]. La différence est la jauge `siege-de-diesdorf` (`src/data/jauges.json`), chaque évènement chiffré un de ses facteurs ; Ghal-Maraz et les autres actions des Personnages, au nombre variable [EERC 109 l.52-53], la déplacent d'un `delta`. Les deux dénouements de 40 à 49 points se départagent par un drapeau de la campagne. « Une seule porte » s'y compte parmi celles que la ville peut bloquer, les portes Nord et Sud [EERC 103 l.11-13] : la ville tient si l'une des deux est scellée (valeur maison, révisable, #7486).
+
 **Sources RAW** :
 - `EERC 102 l.9-15` — les effectifs de la ville et ce que chacun vaut au travail.
 - `EERC 103 l.9-15, l.37-41` — portes à bloquer, Basse-Ville à démolir.
 - `EERC 104 l.5-9, l.23-27` — la milice qui refuse, le barrage et les douves.
+- `EERC 106 l.13-28` — le piège des cavaliers et ses Points de Victoire.
 - `EERC 108 l.5-39` — l'humeur des habitants, l'indemnisation, le confinement.
 - `EERC 109 l.13-64` — les Points de Victoire des deux camps et le résultat du siège.
 - `EERC 128 l.9-27` — les troupes mobilisées et leur encadrement.

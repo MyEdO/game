@@ -22,7 +22,7 @@ import { avanceEtapeCascade, draineCascade, poseSansEffet, naitreDOffice } from 
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { applyLeafOps } from './effets/ops';
 import { avecLaPosition } from './compagnies';
-import { harmoniserLesBetes } from './dressageDInterlude';
+import { harmoniserLesBetes } from './dressage';
 import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { pratiquer } from './interlude.testkit';

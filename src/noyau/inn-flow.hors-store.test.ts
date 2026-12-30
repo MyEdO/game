@@ -30,7 +30,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 
 function hero(advances: number): Combatant {
   return combattantDeTest({
-    id: 'h-artur', label: 'Artur', kind: 'heros',
+    id: 'h-artur', label: 'Artur', camp: 'groupe',
     characteristics: { sociabilite: 20 },
     skills: [{ id: 'ragot', characteristic: 'sociabilite', advances }],
   });
@@ -173,8 +173,8 @@ describe('Recueillir des informations sous le Catalogue du jeu', () => {
     const avant = dayIndex(get().gameTime) * MINUTES_PER_DAY + 8 * 60;
     for (const { offre, cat, porteurId, base, target } of [a, b, a]) {
       const party = [
-        combattantDeTest({ id: 'h-artur', label: 'Artur', kind: 'heros', characteristics: { sociabilite: 34, intelligence: 15 } }),
-        combattantDeTest({ id: 'h-lise', label: 'Lise', kind: 'heros', characteristics: { sociabilite: 24, intelligence: 66 } }),
+        combattantDeTest({ id: 'h-artur', label: 'Artur', camp: 'groupe', characteristics: { sociabilite: 34, intelligence: 15 } }),
+        combattantDeTest({ id: 'h-lise', label: 'Lise', camp: 'groupe', characteristics: { sociabilite: 24, intelligence: 66 } }),
       ];
       const porteur = party.find((c) => c.id === porteurId)!;
       set({ party, pendingCascade: null, gameTime: avant, worldMap: null, ...avecLaPosition(get(), null) });

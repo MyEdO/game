@@ -51,6 +51,8 @@ const COUVERT_AILLEURS = new Map<string, string>([
   ['conduite-d-engin', 'manœuvre du conducteur d’un engin à réserve (grantsManeuvers, `conduiteDeCoque.ts`) ; EW 18 l.31-41'],
   ['bete-d-attelage', 'Test de Conduite d’attelage à la mort d’une bête, le véhicule lancé : `effects` AUTHORÉ (onSlain, ciblage `{ station }`, op `subirUnProbleme`) ; SWC 05 l.161-174'],
   ['chaudiere', 'manœuvres de qui sert la chaudière d’un véhicule (grantsManeuvers) et réserve choisie au début du combat (`effects`) ; EW 18 l.9, l.17-27'],
+  ['autodestruction', 'manœuvre de qui sert la chaudière d’un véhicule équipé (grantsManeuvers) ; EW 20 l.74-76'],
+  ['event-d-urgence', 'Trait que la coque reçoit de son Amélioration, lu par la condition `has` de la manœuvre `purger` (`maneuvers.json`) ; EW 20 l.64-66'],
   ['declencheur-de-frenesie', 'attaque-Action de mêlée sans Dégâts, Test de Force Mentale de la cible → Frénésie (creatureAttacks.ts) ; restent en desc la première cible choisie et la fin à 1 Blessure (EERC 024 l.21)'],
   ['venin', 'Empoisonné sur PB infligés — `effects` AUTHORÉ du trait (Test de Résistance paramétré par l’arg, fireTriggers onHit)'],
   ['morsure-du-crane-pourpre', 'Calme ou 1 point de Corruption, Focalisation et Langue (Magick) accrues au chaman — `effects` AUTHORÉ du trait (fireTriggers onHit)'],
@@ -209,11 +211,7 @@ const DISPATCH = new Set<string>([
   // Redoutable (ZI) : Avantage min = Indice au début du tour — effet `onTurnStart` en donnée (op
   // topUpAdvantage, indice baké via withArg, gardé Empêtré/Surpris). Dispatché comme tout `effects`.
   'redoutable',
-  // Incantateur hasardeux (VDM 96 folio 214) : `effects` onRoundStart → op `rollTable` sur la table
-  // référencée `vdm-incantateur-hasardeux-domaine` (tables.json). Dispatché comme tout `effects`. Le
-  // gate RAW « lorsqu'il est attaqué » n'a pas de Trigger (aucun `onAttacked`) : la cadence retenue est
-  // « une fois par Round », l'autre moitié de la phrase reste en desc. Aucun op ne LANCE un sort du
-  // Domaine tiré → les rangées de la table sont narratives.
+  // Incantateur hasardeux : VDM 96 l.75
   'incantateur-hasardeux',
   // Mauvais œil (VDM 97 folio 217) : `passive` = `grantTalent` (Seconde vue) + `skillDRBonus` ×5
   // (Pistage/Orientation/Perception +2 DR, Langue (Magick)/Focalisation +1 DR). Dispatché (passive en

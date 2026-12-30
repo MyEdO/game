@@ -49,7 +49,7 @@ describe('runFlow — séquence + branche if (état vivant)', () => {
 });
 
 describe('runFlow — nœud test (suspension + continuation)', () => {
-  const hero = () => combattantDeTest({ id: 'h', label: 'H', kind: 'heros' });
+  const hero = () => combattantDeTest({ id: 'h', label: 'H', camp: 'groupe' });
 
   it('ouvre le Test de scène ; jetValider@cascade joue la branche RÉUSSITE puis la continuation', () => {
     banc.setState({ party: [hero()] });

@@ -7,7 +7,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AttackResult, RollBreakdown } from '../engine/combat';
 import { bouclierDeFixture, qualiteDeFixture, TALENT_SHIELDSMAN_FX } from '../engine/bouclierDuCrb.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { advantageCampOf, emptyPools } from '../engine/advantagePool';
 import { poserLElan } from '../engine/elan';
 import { isEngagedWith, setEngaged } from '../engine/engagement';
 import { hasCondition, poserLEtat } from '../engine/conditions';
@@ -281,7 +280,7 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
     porteBouclier(H);
     poserLesBlessures(relu(H), blessuresDeBase(40, 40, relu(H)));
     relu(E).modeDeTouche = 'repousse';
-    banc.setState((s) => ({ battle: { ...s.battle!, advantagePools: { ...emptyPools(), [advantageCampOf(H)]: 4 } } }));
+    banc.setState((s) => ({ battle: { ...s.battle!, advantagePools: { groupe: 4, ennemis: 0 } } }));
     const reserve = () => spendableAdvantage(banc.getState().battle, relu(H));
     const elan = reserve(), anims: string[] = [], cesser = bus.on(EVT.ANIM_MOVE, ({ id }) => anims.push(id));
     sousLesDes(() => applyAttackResult(banc.getState, banc.setState, relu(E), relu(H), { ...MELEE, qualities: [{ id: PERTURBANTE as never }] }, { ...coup(true, 6), parryWeapon: bouclierDeFixture(2) }, { suite: { passe: PASSE, reaction: 'repousser' } }));
@@ -326,7 +325,7 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
     sousLesDes(() => geste(H, E), 100);
     finir(100);
     expect(relu(E).pos, 'tombé du bord').toMatchObject({ x: BORD + 1, y: 10 });
-    expect(banc.getState().battle!.over).toBe('victoire');
+    expect(banc.getState().battle!.over?.groupe).toBe('victoire');
   });
 
   it('le lancement du Sort : le bord d’une eau retient la cible, sans Dégât d’impact', () => {

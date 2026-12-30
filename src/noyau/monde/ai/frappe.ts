@@ -9,16 +9,22 @@ import { echelleDe, sceneMetresPerTile, type Echelle } from '../../../geometry/g
 import { positionPosee } from '../spawn';
 import { franchissementsDeLaScene } from '../../aretes';
 import { distancesDeMarcheVers, manhattan, Pt, tileKey, tileFromKey, type DistancesDeMarche, type MoveEnv } from '../path';
-import { distanceEntre } from '../../../engine/grid';
-import { corpsDe, distanceAuSol, distanceDeContact } from '../footprint';
+import { distanceDeContact } from '../footprint';
+import { distanceDeCombat } from '../lineOfSight';
 import { occupants } from '../combatGeometry';
-import { sourcesDeMonture } from '../../mount';
+import {
+  combatGeomOfList,
+  corpsQuiPorte,
+  sourcesDeMonture,
+  mountedAttackMods,
+} from '../../mount';
 import { surnombreDeLAttaque } from '../../combat/surnombre';
 import { foyersDeLaCoque, gestesDExtinction, intensiteDuFoyer } from '../../../engine/feuDeCoque';
 import { shipOfCrew } from '../shipPostes';
 import type { TrappingResolver } from '../../../data/schemas/trappings.types';
-import { expectedDamage } from '../aiSpellValue';
-import { finite, type OptionsDeLaFrappe } from '../chanceDeToucher';
+import { expectedDamage, tirEgareAttendu } from '../aiSpellValue';
+import type { AttackEnv } from '../../combat/environnement';
+import { blessuresDeLIncident, finite, type OptionsDeLaFrappe } from '../chanceDeToucher';
 import { findTrappingById } from '../../../data';
 import { inattaquable } from '../../../engine/conditions';
 import { detourneDe, reachTiles } from '../../../engine/engagement';
@@ -40,7 +46,7 @@ import type { Approche, EnemyTurnInput, EnemyAction, CastableSpell } from './con
  */
 export function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant, hero: Combatant, scene: Scene, combattants: readonly Combatant[], cat: Catalogue): number {
   const monture = sourcesDeMonture(combattants, hero);
-  const mpt = sceneMetresPerTile(scene), dist = distanceEntre(echelleDe(scene), enemy.pos!, hero.pos!);
+  const mpt = sceneMetresPerTile(scene), dist = distanceDesCorps(scene, combattants, enemy, hero, cat);
   const reachability = 1 / (1 + 0.15 * dist); // 1 au contact, décroissance douce
   const maxW = Math.max(1, hero.wounds.max);
   const fragility = 1 + Math.max(0, maxW - hero.wounds.current) / maxW; // 1 (intact) → 2 (presque mort)
@@ -53,6 +59,9 @@ export function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant
   const danger = cand.length ? Math.max(...cand) : 1; // pas de Caractéristiques chiffrables → danger neutre (1)
   return Math.max(1, danger) * reachability * fragility;
 }
+/** La distance de combat (`distanceDeCombat`) de `acteur`, où il est posé, à `cible`, entre les corps qui les portent. LDB 14 l.173-185 */
+const distanceDesCorps = (scene: Scene, combattants: readonly Combatant[], acteur: Combatant, cible: Combatant, cat: Catalogue): number =>
+  distanceDeCombat(scene, { ...corpsQuiPorte(combattants, acteur), pos: acteur.pos }, combatGeomOfList([...combattants], cible), cat);
 /** Le centre d'une ZdE visée sur le corps `c`, à son altitude. LDB 85 l.437 */
 export const centreSur = (c: Combatant): PoseDeZone['centre'] => ({ ...c.pos!, ...(c.altitude ? { altitude: c.altitude } : {}) });
 /** Ceux de `pool` que couvre la ZdE `forme` visée en `centre` par un lanceur en `origine` (`occupants`, comme `castCommitZone`). */
@@ -71,33 +80,34 @@ export const autourDesZones = (scene: Scene, env: MoveEnv, zones: readonly Battl
 /** Celle qui contourne `portes` : qui en traverse une n'est plus là où il allait. TOS 28 l.31 */
 export const autourDesPortes = (scene: Scene, env: MoveEnv, portes: readonly PorteMagique[]): MoveEnv => autourDesZones(scene, env, portes.map(({ entree }) => entree));
 /** Distances de marche aux `buts` (`distancesDeMarcheVers`) d'un combattant qui franchit aussi une arête par son geste
- *  (`franchissementsDeLaScene`) ou un gouffre d'un saut (`sauts`), au plus un, compté du Mouvement qu'il coûte, et autant de
- *  `portes` magiques que sa route en demande ; `auSortir` : ce qui lui reste, une porte traversée. */
+ *  (`franchissementsDeLaScene`) ou un gouffre d'un saut (`sauts`), chacun compté du Mouvement qu'il coûte, et passe des
+ *  `portes` magiques, autant que sa route en demande ; `auSortir` : ce qui lui reste, une porte traversée. */
 export function routeAvecFranchissements(scene: Scene, buts: readonly Pt[], env: MoveEnv, sauts: readonly SautDeLaScene[], portes: readonly PorteMagique[], cat?: Catalogue, echelle?: Echelle): DistancesDeMarche & Required<Pick<Approche, 'auSortir'>> {
   const abords = new Map(portes.map(({ entree }) => [entree, abordsDeLaPorte(scene, entree, env.rayonM)]));
   let restes = new Map<BattleZone, number>();
-  /** La marche de qui se tient dans les portes `dedans` : elles ne l'emportent qu'une fois quittées. */
-  const marcheDans = (dedans: (porte: PorteMagique) => boolean): DistancesDeMarche => distancesDeMarcheVers(scene,
-    [...buts, ...[...restes].flatMap(([entree, reste]) => abords.get(entree)!.map((p) => ({ ...p, distance: reste + 1 })))],
+  /** La marche de qui se tient dans les portes `dedans` : elles ne l'emportent qu'une fois quittées ; `relais` : les départs de franchissements déjà mesurés. */
+  const marcheDans = (dedans: (porte: PorteMagique) => boolean, relais: readonly (Pt & { distance: number })[] = []): DistancesDeMarche => distancesDeMarcheVers(scene,
+    [...buts, ...relais, ...[...restes].flatMap(([entree, reste]) => abords.get(entree)!.map((p) => ({ ...p, distance: reste + 1 })))],
     autourDesPortes(scene, env, portes.filter((porte) => !dedans(porte))), cat);
   // Une route optimale ne traverse pas deux fois la même porte.
   for (let i = 0; i < portes.length; i++) restes = new Map(portes.flatMap(({ entree, sortie, arrivee }): [BattleZone, number][] => {
     const reste = marcheDans((porte) => porte.entree === sortie).vers(cleCase(arrivee));
     return reste === undefined ? [] : [[entree, reste]];
   }));
-  const marche = marcheDans(({ dedans }) => dedans);
-  const relais = [...franchissementsDeLaScene(scene, cat, echelle), ...sauts.map(({ de, arrivee, cases }) => ({ de, arrivee, mouvement: cases }))].flatMap((f) => {
-    const apres = marche.vers(cleCase(f.arrivee));
-    return apres === undefined ? [] : [{ ...f.de, distance: f.mouvement + apres }];
-  });
-  const parUnFranchissement = distancesDeMarcheVers(scene, relais, autourDesPortes(scene, env, portes.filter(({ dedans }) => !dedans)), cat);
-  return {
-    auSortir: ({ entree }) => restes.get(entree),
-    vers(k) {
-      const longueurs = [marche.vers(k), parUnFranchissement.vers(k)].filter((n) => n !== undefined);
-      return longueurs.length ? Math.min(...longueurs) : undefined;
-    },
-  };
+  const franchissements = [...franchissementsDeLaScene(scene, cat, echelle), ...sauts.map(({ de, arrivee, cases }) => ({ de, arrivee, mouvement: cases }))];
+  const parFranchissement = new Map<(typeof franchissements)[number], number>();
+  let route = marcheDans(({ dedans }) => dedans);
+  for (let raccourcie = true; raccourcie;) {
+    raccourcie = false;
+    for (const f of franchissements) {
+      const apres = route.vers(cleCase(f.arrivee));
+      if (apres === undefined || f.mouvement + apres >= (parFranchissement.get(f) ?? Infinity)) continue;
+      parFranchissement.set(f, f.mouvement + apres);
+      raccourcie = true;
+    }
+    if (raccourcie) route = marcheDans(({ dedans }) => dedans, [...parFranchissement].map(([{ de }, distance]) => ({ ...de, distance })));
+  }
+  return { auSortir: ({ entree }) => restes.get(entree), vers: route.vers };
 }
 /** Le vivier de cibles de l'ennemi, sans ceux qu'aucune attaque ne peut viser (`inattaquable`) ni ceux qu'il n'aperçoit pas (`apercoit`) : les héros, puis les combattants que vise sa pulsion (`ciblesDePulsion`), sans
  *  doublon ni combattant dont il est détourné (`detourneDe`). SEULE lecture du vivier : tout choix ou jugement
@@ -121,39 +131,59 @@ export function coqueQuiSePerd(combattants: Combatant[], c: Combatant, cat: Cata
   return foyersDeLaCoque(coque).reduce((n, lieu) => n + intensiteDuFoyer(coque, lieu), 0) * ROUNDS_DE_FEU_TENUS >= coque.wounds.current;
 }
 /** Ce que lit l'estimation d'une frappe : les combattants et la scène de la supériorité numérique, dont l'échelle, la
- *  résolution des objets. */
-interface ContexteDeLaFrappe {
+ *  résolution des objets, et l'environnement du coup que lirait la résolution (`EnemyTurnInput.environDuCoup`) ; sans lui, le
+ *  seul Surnombre. */
+export interface ContexteDeLaFrappe {
   combattants: readonly Combatant[];
   scene: Scene | null;
   resolveTrapping: TrappingResolver;
+  environ?: (attaquant: Combatant, cible: Combatant, arme: Weapon) => AttackEnv;
 }
-/** Les modificateurs que lit l'estimation de la frappe de `attaquant` sur `cible` : au tir à `tir.dist` cases, sinon
- *  en mêlée, Surnombre compris (LDB 14 l.108) ; ce que sa monture donne à l'attaquant (CRB 032 l.55). */
-export function optionsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, tir?: { dist: number }, cat: Catalogue = catalogueDuProcessus()): OptionsDeLaFrappe {
+/** Les modificateurs que lit l'estimation de la frappe d'`arme` de `attaquant` sur `cible` : au tir à `tir.dist` cases, sinon
+ *  en mêlée, Surnombre compris (LDB 14 l.108) ; ce que sa monture donne à l'attaquant (CRB 032 l.55), et d'attaquer porté ou
+ *  de viser qui l'est (`mountedAttackMods`). */
+export function optionsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, arme: Weapon, tir?: { dist: number }, cat: Catalogue = catalogueDuProcessus()): OptionsDeLaFrappe {
+  return optionsSous(ctx, ctx.environ?.(attaquant, cible, arme), attaquant, cible, arme, tir, cat);
+}
+function optionsSous(ctx: ContexteDeLaFrappe, environ: AttackEnv | undefined, attaquant: Combatant, cible: Combatant, arme: Weapon, tir: { dist: number } | undefined, cat: Catalogue): OptionsDeLaFrappe {
   const monture = sourcesDeMonture(ctx.combattants, attaquant);
-  if (tir) return { kind: 'distance', monture, distanceTiles: tir.dist, metresPerTile: sceneMetresPerTile(ctx.scene), resolveTrapping: ctx.resolveTrapping };
+  const porte = environ ? [] : mountedAttackMods({ combatants: [...ctx.combattants] }, attaquant, cible, arme, cat);
+  if (tir) return { kind: 'distance', monture, env: environ?.env ?? porte, distanceTiles: tir.dist, metresPerTile: sceneMetresPerTile(ctx.scene), resolveTrapping: ctx.resolveTrapping };
+  if (environ) return { kind: 'melee', monture, env: environ.env, flankRear: environ.flankRear };
   const mod = surnombreDeLAttaque(ctx.scene, ctx.combattants, attaquant, cible, cat);
-  return { kind: 'melee', monture, env: mod ? [mod] : undefined };
+  return { kind: 'melee', monture, env: mod ? [mod, ...porte] : porte };
 }
-/** Les Blessures espérées de la frappe d'`arme` de `attaquant` sur `cible` (`expectedDamage`, `optionsDeLaFrappe`).
+/** Les Blessures espérées de la frappe d'`arme` de `attaquant` sur `cible` (`expectedDamage`, `optionsDeLaFrappe`), le tir égaré
+ *  dans la mêlée compté (`tirEgareAttendu`) ; aucune si le coup ne part pas (`AttackEnv.blocked`).
  *  L'estimation de la frappe que porte l'IA, à sa décision, à sa Frénésie et à la 2ᵉ frappe que joue la machine ;
- *  `gratuite` : celle d'une attaque gratuite ou supplémentaire ; `nue` : sans ses effets à la touche. */
+ *  `gratuite` : celle d'une attaque gratuite ou supplémentaire ; `nue` : celles de la cible seule, sans les effets à la touche.
+ *  Un tir en retranche ce que ses Incidents coûtent au tireur (`blessuresDeLIncident`). LDB 14 l.34 */
 export function degatsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant, cible: Combatant, arme: Weapon, tir?: { dist: number }, cat: Catalogue = catalogueDuProcessus(), gratuite?: true, nue?: true): number {
-  return finite(expectedDamage(attaquant, cible, arme, { ...optionsDeLaFrappe(ctx, attaquant, cible, tir, cat), gratuite, nue }, cat), 0);
+  const environ = ctx.environ?.(attaquant, cible, arme);
+  if (environ?.blocked) return 0;
+  const options = { ...optionsSous(ctx, environ, attaquant, cible, arme, tir, cat), gratuite, nue };
+  const blessures = finite(expectedDamage(attaquant, cible, arme, options, cat), 0);
+  if (nue) return blessures;
+  const egare = environ?.tirDansLaMelee ? tirEgareAttendu(attaquant, cible, arme, options, environ.tirDansLaMelee, cat) : 0;
+  return blessures + finite(egare, 0) - blessuresDeLIncident(attaquant, cible, arme, options, cat);
 }
+/** Le tir d'`arme` sur `cible` à `dist` cases coûte-t-il aux siens, lui compris, plus qu'il ne promet ? Choix d'IA, aucune règle ne l'interdit.
+ *  MyEdO/game#4906 */
+export const tirRetenu = (ctx: ContexteDeLaFrappe, tireur: Combatant, cible: Combatant, arme: Weapon, dist: number, cat: Catalogue): boolean =>
+  degatsDeLaFrappe(ctx, tireur, cible, arme, { dist }, cat) < 0;
 /** Les Blessures espérées de la frappe que porte `action` (mêlée, tir), l'attaquant posé en `depuis` (sa case à
  *  défaut), à l'arme de la décision (`weaponUid`, sinon la première de mêlée ou de tir) ; 0 pour une action sans
  *  frappe ; `gratuite` : portée par une attaque gratuite. */
 export function frappeEsperee(input: EnemyTurnInput, action: EnemyAction, depuis?: Pt, gratuite?: true): number {
   if (action.kind !== 'melee' && action.kind !== 'tir') return 0;
   const cat = input.catalogue ?? catalogueDuProcessus();
-  const attaquant = depuis ? { ...input.enemy, pos: depuis } : input.enemy;
+  const attaquant = depuis ? { ...input.enemy, pos: positionPosee(input.scene, depuis, cat, input.enemy.altitude) } : input.enemy;
   const cible = [...adversairesDe(input), ...(input.meleeDeStructure?.cibles ?? input.structures ?? [])].find((c) => c.id === action.targetId);
   const type = action.kind === 'tir' ? 'distance' : 'melee';
   const arme = attaquant.weapons.find((w) => (action.weaponUid ? w.uid === action.weaponUid : w.type === type)) ?? (type === 'melee' ? attaquant.weapons[0] : undefined);
   if (!cible?.pos || !attaquant.pos || !arme) return 0;
-  const ctx = { combattants: combattantsDeLaDecision(input), scene: input.scene, resolveTrapping: input.resolveTrapping ?? findTrappingById };
-  const tir = type === 'distance' ? { dist: distanceAuSol(input.scene, corpsDe(attaquant)!, corpsDe(cible)!, cat) } : undefined;
+  const ctx = { combattants: combattantsDeLaDecision(input), scene: input.scene, resolveTrapping: input.resolveTrapping ?? findTrappingById, environ: input.environDuCoup };
+  const tir = type === 'distance' ? { dist: distanceDesCorps(input.scene, ctx.combattants, attaquant, cible, cat) } : undefined;
   return degatsDeLaFrappe(ctx, attaquant, cible, arme, tir, cat, gratuite);
 }
 /** Le sort de `spells` que lance `a`, lu sur le même objet. */

@@ -64,8 +64,8 @@ describe('#4227 — identité du navire de campagne en combat', () => {
     ],
     dialogues: [], triggers: [], flags: {},
     encounters: [{ id: 'enc-naval', members: [
-      { entityId: { id: 'coque-ennemie' }, side: 'ennemi' },
-      { entityId: { id: 'coque-campagne' }, side: 'allie', navireDeCampagne: true },
+      { entityId: { id: 'coque-ennemie' }, camp: 'ennemis' },
+      { entityId: { id: 'coque-campagne' }, camp: 'groupe', navireDeCampagne: true },
     ] }],
   });
 
@@ -96,7 +96,7 @@ describe('#4227 — identité du navire de campagne en combat', () => {
 
   it('une désignation ambiguë entre deux alliés de même type ne transfère aucun état', () => {
     const s = scene();
-    Object.assign(s.encounters[0].members![0], { side: 'allie', navireDeCampagne: true });
+    Object.assign(s.encounters[0].members![0], { camp: 'groupe', navireDeCampagne: true });
     const { mine, foe } = combat(s);
     expect([mine, foe].map((c) => c.label).sort()).toEqual([1, 2].map((n) => `${findVehicleById('cogue')!.label} ${n}`));
     expect(seaMagicContext(banc.getState()).atSea).toBe(false);

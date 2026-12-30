@@ -28,7 +28,7 @@ import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
 import { designeDuSujet, rollLine, type RollLineSpec } from './ligneDeJet';
 import type { RecapLine } from './recapLine';
-import type { IssueDuGroupe } from '../engine/combat';
+import type { IssuesDesCamps } from '../engine/combat';
 import { startCascade, runCascadeImmediate, attendUnVraiChoix, pushStep, clampStepAmount, porteursDeLEtape, compteurDeSequence } from './cascade';
 import { type GenreDEtape } from './tablesPosees';
 import { type RaisonDuRefus } from '../engine/journal';
@@ -44,11 +44,12 @@ import {
   type Jeteur,
 } from '../engine/tests';
 import { garanti } from '../lib/garanti';
-import { type TestDesigne, type VoieDuTest } from '../engine/skills';
+import { type TestDesigne, type VoieDuTest, contexteDuSujet } from '../engine/skills';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { porteurParId } from './monde/combatants';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
+import { traverseeCommandee } from './voyageCadence';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -74,7 +75,7 @@ import {
   rollStep,
   type StakeRef,
 } from './jetMonte';
-import { composeRollLabel, rollTitle } from './libellesDeJet';
+import { composeRollLabel } from './libellesDeJet';
 import { surfaceDeLEtape, surfaceDesEtapes, surfaceOf } from './surfaceDesJets';
 import { candidatsDuTest, champsDuJeuDeGroupe, type GroupeDuTest, type LigneDuGroupe, ligneReportee, outilDuCandidat, soutienDuCandidat } from './jetDeGroupe';
 import { type DisplaySpec, displayStep, worldStep } from './etapesSansTest';
@@ -153,7 +154,7 @@ export function openRoll(get: Get, set: Set, req: RollRequest, kind: GenreDEtape
   // BANDE ou MONO : le NOMBRE de porteurs déclarés, jamais une classe (#1479) — le mono EST la bande à
   // N=1, et une requête qui déclare ses contributeurs monte ses rangées.
   const step = 'participants' in req.side ? buildBatchStep(get, req, kind, meta) : buildMonoStep(get, req, kind, meta);
-  return step && ouvrirLEtape(get, set, step, rollTitle(get, req));
+  return step && ouvrirLEtape(get, set, step, req.actionLabel);
 }
 
 /** LA QUEUE UNIQUE d'une étape ouverte SEULE : sa surface se dérive des porteurs de l'ÉTAPE
@@ -161,7 +162,7 @@ export function openRoll(get: Get, set: Set, req: RollRequest, kind: GenreDEtape
  *  `runCascadeImmediate`), arrêté au vrai choix qu'un applier offre à un siège (`cascade.attendUnVraiChoix`), sauf de
  *  l'étape tenue que les ordres d'une traversée commandent ; M/V : la fenêtre, `undefined`. Cette surface porte
  *  la cadence ; celle d'un choix (`openChoice`) passe par `openSequence`, qui ne la subit pas. */
-export function ouvrirLEtape(get: Get, set: Set, step: CascadeStep, title: string): CascadeStep[] | undefined {
+export function ouvrirLEtape(get: Get, set: Set, step: CascadeStep, title: PlayerText): CascadeStep[] | undefined {
   if (!step.aLaMain && surfaceDeLEtape(get, step) === 'I') {
     const commandee = porteursDeLEtape(step).some((id) => surfaceOf(get, id));
     return runCascadeImmediate(get, set, [step], commandee ? undefined : { title, purpose: 'test', arret: 'vraisChoix' });
@@ -174,7 +175,7 @@ export function ouvrirLEtape(get: Get, set: Set, step: CascadeStep, title: strin
  *  (réglage `participants`). `sansSoutien` : LDB 12 l.197. `membres` : ceux de la compagnie qui le passe, le groupe par défaut. */
 export function openPartyTest(
   get: Get, set: Set,
-  spec: { skill: RefDesignee; characteristic?: CharKey; sansSoutien?: boolean; sense?: PairedSense; menace?: MenaceId; contexte?: ContexteDeTest; membres?: readonly Combatant[]; actionLabel: string; difficulty: LigneDuGroupe['difficulty']; stake: StakeRef },
+  spec: { skill: RefDesignee; characteristic?: CharKey; sansSoutien?: boolean; sense?: PairedSense; menace?: MenaceId; contexte?: ContexteDeTest; membres?: readonly Combatant[]; actionLabel: PlayerText; difficulty: LigneDuGroupe['difficulty']; stake: StakeRef },
   kind: GenreDEtape,
   meta?: CascadeStepMeta,
 ): void {
@@ -199,7 +200,7 @@ export function openPartyTest(
  */
 export function openWorldTest(
   get: Get, set: Set,
-  spec: { actionLabel: string; cible: number; verdict: SeuilVerdict; stake?: StakeRef },
+  spec: { actionLabel: PlayerText; cible: number; verdict: SeuilVerdict; stake?: StakeRef },
   kind: GenreDEtape,
   meta?: CascadeStepMeta,
 ): CascadeStep[] | undefined {
@@ -332,7 +333,7 @@ export function choiceStep(spec: ChoiceSpec): BuiltCascadeStep | undefined {
 
 /** PORTE DE CHOIX (#1262) — `choiceStep` ouvert par `openSequence`, dont la surface se dérive de son porteur, hors
  *  cadence : la fenêtre au siège qui le tient, sinon la décision sur place à son `defaultChoice`. MyEdO/game#7060 */
-export function openChoice(get: Get, set: Set, spec: ChoiceSpec & { title: string; purpose: PendingCascade['purpose'] }): void {
+export function openChoice(get: Get, set: Set, spec: ChoiceSpec & { title: PlayerText; purpose: PendingCascade['purpose'] }): void {
   const step = choiceStep(spec);
   if (!step) return;
   openSequence(get, set, {
@@ -508,8 +509,9 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
   if (!teste) return refusSansSujet(`mono « ${spec.id} » (${spec.kind})`);
   const menace = spec.menace ?? (sujet && 'menace' in sujet ? sujet.menace : undefined);
   const contexte = spec.contexte ?? (sujet && 'contexte' in sujet ? sujet.contexte : undefined) ?? (spec.meta?.opposed ? 'oppose' : undefined);
+  const duJet = { ...(sujet ? contexteDuJet(sujet) : {}), ...contexteDuJet({ ...spec, contexte, menace }) };
   const parts = spec.montee
-    ?? rollStep({ ...(spec.ligne ?? {}), test: { ...sujet, ...contexteDuJet({ ...spec, contexte, menace }) }, actor, difficulty: spec.difficulty } as RollLineSpec, cat);
+    ?? rollStep({ ...(spec.ligne ?? {}), test: { ...sujet, ...duJet }, actor, difficulty: spec.difficulty } as RollLineSpec, cat);
   if (!Number.isFinite(parts.target)) {
     refusePorte(`mono « ${spec.id} » (${spec.kind}) : cible non calculable pour « ${actor?.label ?? WORLD_STEP_OWNER} » `
       + '— l\'étape serait un pur affichage, validé sans qu\'aucun dé ne tombe. Aucun jet ouvert.');
@@ -526,8 +528,7 @@ export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()
     teste,
     ...parts,
     result: parts.result ?? null,
-    ...contexteDuJet({ ...spec, contexte, menace }),
-    ...(sujet && 'competenceAdverse' in sujet ? { competenceAdverse: sujet.competenceAdverse, vsStatus: sujet.vsStatus } : {}),
+    ...duJet,
     ...(spec.requireSL ? { requireSL: spec.requireSL } : {}),
     ...(spec.cadreDuTest ? { cadreDuTest: spec.cadreDuTest } : {}),
     ...(spec.extendedDrTarget != null ? { extendedDrTarget: spec.extendedDrTarget } : {}),
@@ -552,8 +553,9 @@ export const libelleDuTeste = (teste: CeQueTeste, cat: Catalogue): string =>
 /** L'étape d'un Test de groupe : le proposé jette, par la porte mono (`monoStep`), et les candidats suivent l'étape.
  *  `undefined` : personne ne peut tenter. */
 function etapeDuGroupe(spec: Extract<MonoSpec, { groupe: GroupeDuTest }>, cat: Catalogue): BuiltCascadeStep | undefined {
-  const { groupe, test, ligne, ...base } = spec;
-  const jeu = candidatsDuTest(groupe, test, { ...ligne, ...contexteDuJet(spec), difficulty: spec.difficulty }, cat);
+  const { groupe, test, ligne, ...reste } = spec;
+  const base = { ...reste, ...contexteDuSujet({ ...reste, adversaire: ligne?.adversaire }, cat) };
+  const jeu = candidatsDuTest(groupe, test, { ...ligne, ...contexteDuJet(base), difficulty: spec.difficulty }, cat);
   return jeu ? etapeDuJeuDeGroupe(base, jeu, cat) : undefined;
 }
 
@@ -598,7 +600,7 @@ export function idDansLaSequence(get: Get, base: string, purpose?: PendingCascad
  * INTERROMPUE (combat ouvert en vol, choix sans défaut, groupe anéanti — contrat de
  * `runCascadeImmediate`) : un préfixe n'est pas une séquence résolue.
  *
- * L'entretien (`purpose: 'upkeep'`) d'un jeu qui le joue d'office (`ReglageDuTour.entretienDOffice`) se résout sur place, quel que
+ * L'entretien (`purpose: 'upkeep'`) d'un jeu qui le joue d'office (`ReglageDuTour.entretienDOffice`) ou d'une traversée sous ordres (`traverseeCommandee`) se résout sur place, quel que
  * soit le siège qui tient ses porteurs ; seul un choix sans défaut y rend la main. Un dé qui n'est à aucun personnage n'ouvre pas de fenêtre (`deDuMondeDOffice`). MyEdO/game#7875
  *
  * Une borne de fin de Tour, de Round ou de combat exige un slot pour son dénouement. Seule une séquence
@@ -609,11 +611,11 @@ export function idDansLaSequence(get: Get, base: string, purpose?: PendingCascad
  * c'est la divergence 2 assumée de la famille de bandes ci-dessus, pas un oubli.
  */
 export function openSequence(get: Get, set: Set, opts: {
-  title: string;
+  title: PlayerText;
   icon?: IconId;
   purpose: PendingCascade['purpose'];
   steps: readonly BuiltCascadeStep[];
-  borne?: 'turnBoundary' | 'roundBoundary' | { combatEndBoundary: IssueDuGroupe }
+  borne?: 'turnBoundary' | 'roundBoundary' | { combatEndBoundary: IssuesDesCamps }
     | { ouvertureDuCombat: NonNullable<PendingCascade['ouvertureDuCombat']> };
   repriseDuRound?: never;
   ouvertureDuCombat?: never;
@@ -626,7 +628,7 @@ export function openSequence(get: Get, set: Set, opts: {
   const { borne, ...sequence } = opts;
   const steps = [...sequence.steps];
   if (!steps.length) return undefined;
-  const dOffice = sequence.purpose === 'upkeep' && !!get().reglageDuTour?.entretienDOffice;
+  const dOffice = sequence.purpose === 'upkeep' && (!!get().reglageDuTour?.entretienDOffice || traverseeCommandee(get()));
   if (borne === undefined && (dOffice || surfaceDesEtapes(get, steps) === 'I')) {
     return runCascadeImmediate(get, set, steps, { title: sequence.title, purpose: sequence.purpose, arret: dOffice ? 'horsOrdres' : 'tenues' });
   }

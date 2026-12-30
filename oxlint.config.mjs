@@ -153,6 +153,11 @@ const VERROU_SUJET_SPEC = [
   `:matches(TSTypeLiteral, TSInterfaceBody):has(> ${CHAMP_SKILL}):has(> ${CHAMP_SPEC})`,
 ].map((selector) => ({ selector, message: MSG_SUJET_SPEC }));
 
+const VERROU_CIBLE_TUE = [{
+  selector: 'CallExpression[callee.name=/^refLabel/][arguments.0.type="MemberExpression"][arguments.0.property.name="category"]',
+  message: 'Cible du Codex nommée brute (#7305) : une `CodexTarget` peut être tue au groupe ; son nom se lit par `libelleDeLaCible`, sa fiche par `cibleEnVue`.',
+}];
+
 const PROPRIETAIRE_DATALIST = 'src/ui/compendium/refField/**';
 const MSG_DATALIST = 'Datalist (#286, #2724) : le motif `<input list>`/`<datalist>` appartient à `RefField` (`src/ui/compendium/refField/`) — composer `RefField` (modes `freeText`, `vocab`) ou sa saisie libre à suggestions `SaisieSuggeree`.';
 const VERROU_DATALIST = [
@@ -626,6 +631,12 @@ const BLOCS_LINT = [
     // #3012
     files: ['src/**'],
     rules: { 'murs/sujet-char': ['error', ...VERROU_SUJET_CHAR], 'murs/sujet-spec': ['error', ...VERROU_SUJET_SPEC] },
+  },
+  {
+    // #7305
+    files: ['src/**', 'projets/**', 'hotes/**'],
+    excludeFiles: ['src/data/schemas/catalogue/libelles.ts', '**/*.test.*'],
+    rules: { 'murs/cible-tue': ['error', ...VERROU_CIBLE_TUE] },
   },
   {
     // #286, #2724

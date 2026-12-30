@@ -155,7 +155,7 @@ it('5e : l’échec imposé par la langue amputée l’emporte (CRB 038 l.302)',
 });
 
 it('5e : Résistance (Magie) ne se dépense pas sur un Test réussi d’office, et emporte toujours un Test d’Endurance (CRB 021 l.514)', () => {
-  const c = combattantDeTest({ id: 'p', kind: 'pnj', traits: [{ id: 'fabrique' }], talents: [{ talentId: 'resistance', spec: 'magie', times: 1 }] });
+  const c = combattantDeTest({ id: 'p', camp: 'neutre', traits: [{ id: 'fabrique' }], talents: [{ talentId: 'resistance', spec: 'magie', times: 1 }] });
   const banc = ouvrir('5e', c);
   const usages = () => banc.getState().party[0].usagesDeSeance;
   const soc = jeter('5e', c, { characteristic: 'sociabilite' }, 99, 'magie');
@@ -180,7 +180,7 @@ describe.each(COEURS)('Ce qu’annonce le jet, %s', (coeur) => {
 
   it('le d100 qui suit un Test réussi d’office est celui qui suivrait un Test jeté', () => {
     const suite = (traits: Combatant['traits']) => {
-      const c = combattantDeTest({ id: 'p', kind: 'pnj', traits });
+      const c = combattantDeTest({ id: 'p', camp: 'neutre', traits });
       ouvrir(coeur, c).getState().ensemencerLeTirage(7);
       const premier = jeterLeTest({ porteur: c.id, teste: { characteristic: 'intelligence' } }, cible, battleRng(), undefined, undefined, cat);
       return { forcee: premier.forcee, suivant: battleRng().int(1, 100) };
@@ -195,12 +195,12 @@ it('4e : une incantation figée à DR +3 l’emporte de 2 sur un Fabriqué, qui 
   const banc = ouvrirLeBanc({ catalogue: CATALOGUES['4e'] });
   ouvrirLeCombat(banc, testScene(), [heroDuDuel()], 'enc-mutants');
   const b = banc.getState().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const E = b.combatants.find((c) => c.kind === 'ennemi')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const E = b.combatants.find((c) => c.camp === 'ennemis')!;
   const zombie = { ...spawnEnemy({ ref: 'zombie' }, E.id, { x: 12, y: 10 }, sourceDeLaGraine, {}, CATALOGUES['4e']) };
   H.pos = { x: 10, y: 10 };
   banc.setState({
-    battle: { ...b, combatants: b.combatants.map((c) => (c.id === E.id ? zombie : c.kind === 'ennemi' ? { ...c, dead: true } : c)) },
+    battle: { ...b, combatants: b.combatants.map((c) => (c.id === E.id ? zombie : c.camp === 'ennemis' ? { ...c, dead: true } : c)) },
     ...incantationPosee({ casterId: H.id, targetId: E.id, spellId: 'chair-de-pierre', missile: false,
       result: { cast: true, roll: 40, target: 70, base: 70, sl: drFixe(3), isCritical: false, isFumble: false } } as never),
   });
@@ -225,9 +225,9 @@ describe('La Bête des marais seule, au début du Round (LDB 85 l.335 ; CRB 106 
     banc.getState().ensemencerLeTirage(11);
     ouvrirLeCombat(banc, testScene(), [heroDuDuel()], 'enc-mutants');
     const b = banc.getState().battle!;
-    const E = b.combatants.find((c) => c.kind === 'ennemi')!;
+    const E = b.combatants.find((c) => c.camp === 'ennemis')!;
     const bete = spawnEnemy({ ref: 'bete-des-marais' }, E.id, { x: 18, y: 4 }, sourceDeLaGraine, {}, CATALOGUES[coeur]);
-    banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.id === E.id ? bete : c.kind === 'ennemi' ? { ...c, dead: true } : { ...c, pos: { x: 4, y: 14 } })) } });
+    banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.id === E.id ? bete : c.camp === 'ennemis' ? { ...c, dead: true } : { ...c, pos: { x: 4, y: 14 } })) } });
     deDeCombat(de);
     franchirLeRound(banc, [E.id]);
     lancerLeRoundDu(banc);

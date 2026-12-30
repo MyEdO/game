@@ -48,9 +48,9 @@ export function coup({ seed = 1199730150, roll = 44, double = true, current = 2,
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
   if (frappeBlessante) H.talents = [...(H.talents ?? []), { talentId: 'frappe-blessante', times: 1 }];
-  const ennemis = b.combatants.filter((c) => c.kind === 'ennemi');
+  const ennemis = b.combatants.filter((c) => c.camp === 'ennemis');
   if (vehicule) b.combatants[b.combatants.indexOf(ennemis[0])] = ennemis[0] = spawnEnemy({ vehicule }, ennemis[0].id, ennemis[0].pos!, sourceDeLaGraine);
   const [cible, pretre] = ennemis;
   if (coque != null) poserLesBlessures(cible, { ...cible.wounds, current: coque });
@@ -114,7 +114,7 @@ export function carreauEnCombat(): { mage: Combatant; cible: Combatant } {
   banc.getState().ensemencerLeTirage(7);
   const b = banc.getState().battle!;
   const mage = b.combatants.find((c) => c.label === 'W')!;
-  const cible = b.combatants.find((c) => c.kind === 'ennemi')!;
+  const cible = b.combatants.find((c) => c.camp === 'ennemis')!;
   mage.pos = { x: 10, y: 10 };
   cible.pos = { x: 12, y: 10 };
   poserLInventaire(cible, (cible.items ?? []).filter((i) => i.kind !== 'armor'));

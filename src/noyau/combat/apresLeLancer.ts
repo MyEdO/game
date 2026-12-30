@@ -1,4 +1,6 @@
 /** Ce qui suit un lancer : la touche rendue, la zone posée, les groupes désignés. */
+import { detruireLesHordes } from './vortex';
+import { spellIsOffensive } from '../../engine/polariteDesOps';
 import { drainPendingLog } from '../effets/journal';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CascadeStep } from '../pendings/cascade';
@@ -17,7 +19,7 @@ import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps'
 import { reverseRoll } from '../../engine/tests';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { acteursEnJeu } from '../monde/combatants';
-import { casesDeLaZdE } from '../monde/zones';
+import { casesDeLaZdE, type PartDeZone } from '../monde/zones';
 import type { PoseCouverte, PoseDeZone, VortexDeZone } from '../monde/zones';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { echelleDe } from '../../geometry/grid';
@@ -87,16 +89,24 @@ function occupantsDeLaPose(get: Get, pose: PoseCouverte, sauf: readonly Combatan
   return places.filter(({ acteur, place }) => couverts.includes(place) && !sauf.includes(acteur)).map((p) => p.acteur);
 }
 
+/** Les cases de la Zone de `spell` centrée en `centre`, ou de celle de ses `voisins.metres`. LDB 48 l.250 */
+function casesDesVoisins(get: Get, caster: Combatant, spell: SortJoue, centre: PoseDeZone['centre'] | undefined, paliers: number): PartDeZone[] | undefined {
+  const { target, voisins } = spell;
+  return poseDirecte(get, caster, target?.kind === 'area' && voisins?.metres !== undefined ? { ...spell, target: { ...target, metres: voisins.metres } } : spell, centre, paliers)?.cases;
+}
+
+/** Dissipe les hordes que couvre la Zone, centrée sur sa cible, d'un Sort offensif (`detruireLesHordes`). LRCC 23 l.175 */
+export const detruireLesHordesVoisines = (get: Get, set: SetFn, caster: Combatant, spell: SortJoue, centre: PoseDeZone['centre'] | undefined, paliers: number): EntreeDuJournal[] =>
+  (spellIsOffensive(spell, get().catalogue) ? detruireLesHordes(get, set, casesDesVoisins(get, caster, spell, centre, paliers) ?? []) : []);
+
 /** Les autres cibles de la Zone centrée en `centre`, ou de celle de `voisins.metres`, tout camp, que ses `voisins` admettent (`parmi`),
  *  hors du lanceur que le Sort exclut. LDB 48 l.250 ; CRB 071 l.207 ; HEPG 45 l.135 */
 export function voisinsDeLaZone(get: Get, caster: Combatant, spell: SortJoue, centre: PoseDeZone['centre'] | undefined, frappees: readonly Combatant[], paliers: number): Combatant[] {
   const { target, voisins } = spell;
-  const aire = target?.kind === 'area' ? target : undefined;
-  const large = aire && voisins?.metres !== undefined ? { ...spell, target: { ...aire, metres: voisins.metres } } : spell;
-  const { cases } = poseDirecte(get, caster, large, centre, paliers) ?? {};
+  const cases = casesDesVoisins(get, caster, spell, centre, paliers);
   if (!centre || !cases) return [];
   const { catalogue, gameTime: now } = get(), parmi = voisins?.parmi;
-  return occupantsDeLaPose(get, { centre, cases }, aire?.excludesCaster ? [...frappees, caster] : frappees)
+  return occupantsDeLaPose(get, { centre, cases }, target?.kind === 'area' && target.excludesCaster ? [...frappees, caster] : frappees)
     .filter((c) => !bordQuiSepare(get().battle?.combatants ?? [], caster, c, catalogue) && (!parmi || evalCondition(parmi, combatConditionCtx(c, { caster, now, catalogue, centreDeZone: centre }, faitsDuLieu(get)), catalogue)));
 }
 

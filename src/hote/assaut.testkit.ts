@@ -26,7 +26,11 @@ export function jouerUnAssaut({ contenu, ouvrir, sauver, recharger }: PartieDeCa
   const ici = { lieu };
   const [assaillants, defenseurs] = enPresence.map((camp) => camp.map((c) => c.id));
   save.data.compagnies = save.data.compagnies!.map((c) => ([...assaillants, ...defenseurs].includes(c.id) ? { ...c, position: ici } : c));
-  save.data.tourDeCampagne = { ...save.data.tourDeCampagne!, graine, rencontres: [{ lieu: ici, camps: [assaillants, defenseurs], fait: 0 }] };
+  const { tourDeCampagne, lignesAuJournal: rang } = save.data;
+  const [attaque, defense] = enPresence.map((camp) => camp.map((c) => ({ id: c.id, nom: c.label })));
+  save.data.faitsDuTour = [...save.data.faitsDuTour, { rang, fait: { genre: 'rencontre', numero: tourDeCampagne!.numero, minute: save.data.gameTime, lieu: { id: lieu, nom: lieu }, camps: [attaque, defense] } }];
+  save.data.lignesAuJournal = rang + 1;
+  save.data.tourDeCampagne = { ...tourDeCampagne!, graine, rencontres: [{ lieu: ici, camps: [assaillants, defenseurs], fait: rang }] };
   const o = recharger(save);
   const derivee = ouvrirLaRencontre(o, contenu);
   try {
@@ -37,7 +41,7 @@ export function jouerUnAssaut({ contenu, ouvrir, sauver, recharger }: PartieDeCa
       if (e.battle && portes(e).some((c) => c.wounds.current <= 0)) porteAZero ??= e.battle.round;
       return !!e.battle && !e.battle.over && portes(e).length < intactes;
     };
-    const finie = (e: Jeu) => (forcee(e) ? 'porteForcee' : e.battle?.over ? e.battle.over : e.battle && prouve({ round: e.battle.round, porteAZero }) ? 'prouvee' : null);
+    const finie = (e: Jeu) => (forcee(e) ? 'porteForcee' : e.battle?.over ? e.battle.over.groupe : e.battle && prouve({ round: e.battle.round, porteAZero }) ? 'prouvee' : null);
     const arret = jouerLesGestesAttendus(derivee, [derivee.lancement], {}, (e) => { const issue = finie(e); return issue && { issue }; }, (e) => finie(e) !== null);
     const { battle, scene } = derivee.partie.etat();
     return { round: battle?.round, porteAZero, scene: scene!.id, effectifs: enPresence.map((camp) => camp.reduce((n, c) => n + c.reserve.length, 0)), issue: 'fin' in arret ? arret.fin.issue : arret };

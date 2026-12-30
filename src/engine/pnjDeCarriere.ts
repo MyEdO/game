@@ -48,6 +48,7 @@ import { totalDuDe, type FluxDeDes, type SourceDeDes } from './dice';
 import { actorStatus } from './social';
 import { bourseOf, doterLePorteur, ensureBourseInstance } from './bourse';
 import { toBrass } from './money';
+import { caracteristiqueInexistante } from './caracteristiqueInexistante';
 import { statusIncome } from './activities';
 import type { FauteDeDonnee } from './fauteDeDonnee';
 import { nomAuDeDeLaDotation, refLabel, trappingRefLabel } from '../data/schemas/catalogue/libelles';
@@ -197,7 +198,7 @@ export function parcoursRetouche(p: ParcoursDeCarriere, porteur: PorteurDArme, c
 
 
 /** Le PNJ `c`, profil de base en main, porté au parcours `p` (EDO 79 l.15) : pour chaque Niveau atteint de chaque
- *  carrière, +5 à chaque Caractéristique (gardé à `charAdvances`) et Compétence disponible (R1, R2), celles que la carrière prolonge comprises, au moins un Talent du Niveau ; puis la
+ *  carrière, +5 à chaque Caractéristique qu'il a (`caracteristiqueInexistante` ; gardé à `charAdvances`) et Compétence disponible (R1, R2), celles que la carrière prolonge comprises, au moins un Talent du Niveau ; puis la
  *  carrière actuelle et son Niveau (Statut, LDB 08 l.9), les dotations de ses Niveaux atteints ajoutées à ce qu'il porte (R3,
  *  R4, `doterLePorteur`), et ses Blessures recalées sur le profil (`blessuresReconciliees`). Rien de ce que
  *  s'interdit l'espèce de naissance de sa fiche (`interditALEspece`, VDM 83 l.81, l.173 ; VDM 13 l.24), aucune Compétence
@@ -212,6 +213,7 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, des: Sourc
     const levels = levelsForCareer(id, cat);
     for (const { niveau: n } of levels.filter((l) => l.niveau <= niveau)) {
       for (const k of new Set(availableChars(levels, n))) {
+        if (caracteristiqueInexistante(c, k, cat)) continue;
         c.characteristics[k] += 5;
         c.charAdvances = { ...c.charAdvances, [k]: (c.charAdvances?.[k] ?? 0) + 5 };
       }

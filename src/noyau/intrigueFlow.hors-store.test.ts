@@ -3,6 +3,7 @@
  * seconde méthode, avec ses contrecoups, son chantage et ses rivaux. HEPG 51 ; HEPG 52 ; SWC 07 l.165-189 ; MyEdO/game#7489
  */
 import { beforeEach, describe, expect, it } from 'vitest';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
@@ -18,7 +19,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, parLaVoie } from './cascade.testkit';
 import { carnetEnVue } from './campagne';
 import { refusDuChoix } from './choixDeFenetre';
-import { applyEffects, relireLesConditionsDEtat } from './effets/effets';
+import { applyEffects, relireLesConditionsDEtat, runFlow } from './effets/effets';
 import { reponsesDuNoeud } from './dialogue';
 import { clore, confirmerLeTestDuFlow, pratiquer, tirerSansEffet, activiteOuverte } from './interlude.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -39,7 +40,7 @@ const HEURE = 60;
 const [INTRIGANT, COMPAGNON] = ['intrigant', 'compagnon'];
 
 const competence = (id: string, characteristic: CharKey, spec?: string) => ({ id, characteristic, advances: 30, ...(spec ? { spec } : {}) });
-const heros = (id: string, savoirs: Combatant['skills'] = [], plus: Partial<Combatant> = {}): Combatant => withBourseMoney(combattantDeTest({ ...plus, id, label: id, kind: 'heros', skills: savoirs, characteristics: { sociabilite: 50, initiative: 50, force: 50, intelligence: 50 } }), fromBrass(5000), idsDeTest);
+const heros = (id: string, savoirs: Combatant['skills'] = [], plus: Partial<Combatant> = {}): Combatant => withBourseMoney(combattantDeTest({ ...plus, id, label: id, camp: 'groupe', skills: savoirs, characteristics: { sociabilite: 50, initiative: 50, force: 50, intelligence: 50 } }), fromBrass(5000), idsDeTest);
 const HABILE = [
   competence('charme', 'sociabilite'), competence('subornation', 'sociabilite'), competence('intimidation', 'force'), competence('ragot', 'sociabilite'),
   competence('intuition', 'initiative'), competence('perception', 'initiative'), competence('discretion', 'force', 'urbaine'),
@@ -115,6 +116,39 @@ const denouement = (des: Partie['des'] = {}, choix: Partie['choix'] = {}): strin
 };
 
 describe('en cours de jeu', () => {
+  it.each([[true, 'Affaire privée'], [undefined, 'pacte']] as const)('secret %s, son objectif titre la fenêtre « %s »', (secret, titre) => {
+    runFlow(banc.getState, banc.setState, flowFromEffects([{ type: 'setObjective', id: 'pacte', titre: 'pacte', desc: 'pacte', ...(secret ? { secret } : {}),
+      intrigue: { methode: { id: 'intrigue' }, target: { presetId: 'dame' }, complexite: { id: 'mineure' }, leviers: [{ id: 'cherche-un-ami' }] } } as Pose]), 'Pose', { heroId: INTRIGANT });
+    applyEffects(banc.getState, banc.setState, [{ type: 'startDialogue', dialogue: { id: 'dlg' } }]);
+    s().fenetreChoisir('dialogue', 'reponse', 'observer');
+    expect(s().pendingCascade?.title).toBe(titre);
+  });
+
+  it('le choix entre deux intrigues tait le titre du secret', () => {
+    poser('pacte');
+    poser('autre', {}, { secret: true });
+    applyEffects(banc.getState, banc.setState, [{ type: 'startDialogue', dialogue: { id: 'dlg' } }]);
+    s().fenetreChoisir('dialogue', 'reponse', 'observer');
+    expect(s().pendingCascade?.participants[0].options?.map((o) => o.label)).toEqual(['pacte', 'Affaire privée']);
+  });
+
+  it('persuader se joue face à la cible, ses Groupes au jet ; observer, non', () => {
+    const humain = garanti(catalogueDuProcessus('bibliotheque')['creatures.json']?.find((c) => c.id === 'humain'), 'humain', 'profil');
+    const adepte = { ...humain, id: 'adepte-de-fixture', grantGroups: ['humain', 'ulricain-militant'] };
+    ouvrir(catalogueAvec({ 'methodes-d-intrigue.json': [RUMEUR], 'creatures.json': [adepte] } as never, { coeur: '4e', regles: {} }), undefined, 'adepte-de-fixture');
+    const enFace = (acte: string) => {
+      applyEffects(banc.getState, banc.setState, [{ type: 'startDialogue', dialogue: { id: 'dlg' } }]);
+      s().fenetreChoisir('dialogue', 'reponse', acte);
+      while (s().pendingCascade && testDeLActe() === undefined) draineEtapes(banc.getState, 1, undefined, () => INTRIGANT);
+      return testDeLActe()?.vsGroups;
+    };
+    const testDeLActe = () => s().pendingCascade?.participants.find((e) => e.kind === 'acteDIntrigue');
+    poser('pacte');
+    expect(enFace('observer')).toBeUndefined();
+    jouerLaSuite({ dr: { acteDIntrigue: 4 } });
+    expect(enFace('persuader')).toContain('ulricain-militant');
+  });
+
   it('observer révèle, persuader attend quarante-huit heures, puis la complication ; reprise, l’idée est adoptée et l’objectif se solde', () => {
     observer(4);
     expect(intrigue()?.connus).toEqual({ 'cherche-un-ami': { precision: 'degre', contrecoup: 5 } });

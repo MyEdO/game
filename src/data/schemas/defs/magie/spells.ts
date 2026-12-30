@@ -375,6 +375,13 @@ const doc = document(
           }
         }
         const formes = [{ ...e, chemin: [] as (string | number)[] }, ...(e.variants ?? []).map((variante, i) => ({ duration: e.duration, effects: e.effects, ...variante, chemin: ['variants', i] }))];
+        // LDB 46 l.106 ; #4995
+        const projectile = e as { missile?: boolean; damage?: unknown; breathAttack?: unknown };
+        for (const { chemin, ...forme } of formes as ({ chemin: (string | number)[] } & typeof projectile)[]) {
+          if (forme.missile && (forme.damage ?? projectile.damage) === undefined && !(forme.breathAttack ?? projectile.breathAttack)) {
+            ctx.addIssue({ code: 'custom', path: [...chemin, 'damage'], message: 'un Projectile magique (« missile ») écrit ses Dégâts, « 0 » compris, hors Souffle.' });
+          }
+        }
         const sousOption = formes.flatMap((forme) => options.map(({ valeursDuSort: sort, remplace, effects, chemin }) => ({
           duration: sort?.duration ?? forme.duration, effects: [sort?.duration && !remplace ? forme.effects : undefined, effects], chemin,
         })));

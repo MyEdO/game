@@ -16,10 +16,12 @@
  * et les Dégâts (`degatsDuProjectile`) sont réduits
  * normalement par le Bonus d'Endurance et les PA (p.238).
  */
+import { cibleEnVue } from '../data/schemas/catalogue/libelles';
 import type { ContexteDeTest } from './types';
 import { groupesDe, groupMatch, GROUPE_DES_MUTANTS } from './groups';
 import {
   blessuresInfligeesPar,
+  bonusDeMiracle,
   incomingDamageNullified,
   degatsReduits,
   vientDUnSort,
@@ -883,7 +885,7 @@ export function castTestTalentDR(c: Combatant, teste: TestDesigne, part: 'porteu
   if (drDesEffetsDansLaCible(cat)) return [];
   const surReussite = part === 'reussite';
   const bonus = [...(teste.skill ? skillDRBonusLines(c, teste.skill, { domaine, chaosMagic, contexte, surReussite }, cat) : []), ...charDRBonusOf(c, effectiveSkillCharKey(c, teste, undefined, cat), cat, surReussite)];
-  return surReussite ? [...niveauxAuDR(c, teste, () => false, cat), ...bonus] : [...bonus, ...offTerrainTestDRLines(c, cat)];
+  return surReussite ? [...niveauxAuDR(c, { ...teste, contexte }, () => false, cat), ...bonus] : [...bonus, ...offTerrainTestDRLines(c, cat)];
 }
 
 /** Les mètres que nomme la Cible de zone `target` après `pas` pas de Surincantation de Zone. LDB 47 l.15 ; VDM 10 l.203 */
@@ -1486,7 +1488,7 @@ export function lignesDuTestDeMagie(
     ...(spell && kind !== 'dissipation' ? sansSaMalepierre(caster, spell, cat) : []),
     ...(kind === 'incantation' ? ctx.env.resistance ?? [] : []),
     ...(kind !== 'dissipation' && ctx.env.foule ? ctx.env.foule : []),
-    ...(objet ? [{ label: itemLabel(objet.objet, cat), dr: objet.dr, famille: 'jet' as const, ref: { category: 'qualities', id: objet.qualite } }] : []),
+    ...(objet ? [{ label: itemLabel(objet.objet, cat), dr: objet.dr, famille: 'jet' as const, ref: objet.qualite.ref }] : []),
     ...(ctx.vise ? drContreLeSortQuiVise(caster, cat) : []),
     ...circonstances,
   ];
@@ -1730,7 +1732,7 @@ export function lignesDeResistance(cibles: readonly Combatant[], sort: SpellLike
   const au = (test: NonNullable<OpDeResistance['auTest']>): LigneDeDR[] => cibles.flatMap((c) => [...passifsAvecLesTraits(c, cat), ...(c.passifsProjetes ?? [])].flatMap((m) => {
     if (m.op.op !== 'incomingSpellDRMod' || m.op.auTest !== test || !viseLeSort(m.op, sort)) return [];
     const dr = valeurSansTirage(m.op.amount, c, cat);
-    return dr ? [{ label: test === 'plusForte' ? t('incantation.dr.resistance') : passivePartLine(m, dr, cat).label, dr, famille: 'circonstance' as const, ref: m.src }] : [];
+    return dr ? [{ label: test === 'plusForte' ? t('incantation.dr.resistance') : passivePartLine(m, dr, cat).label, dr, famille: 'circonstance' as const, ref: cibleEnVue(m.src) }] : [];
   }));
   const plusForte = maxBy(au('plusForte'), (l) => -l.dr)?.item;
   return [...(plusForte ? [plusForte] : []), ...au('chacune'), ...(spellIsOffensive(sort, cat) ? au('nuisible') : [])];
@@ -1979,12 +1981,13 @@ export function resolveMagicMissile(
 }
 
 /** Dégâts d'un Projectile magique contre une cible qui en subit `sl` DR (`spellSLFor`), Bonus de Force Mentale du lanceur
- *  compris — SITE UNIQUE. Le DR s'y ajoute (LDB 46 l.104), ou sous une table les seuls DR versés à sa colonne Dégâts
- *  (`missileOvercastDamageBonus` ; VDM 10 l.68, l.198 ; CRB 070 l.31, l.77). */
+ *  et ce que ses Talents ajoutent à un Miracle (`bonusDeMiracle`) compris — SITE UNIQUE. Le DR s'y ajoute (LDB 46 l.104),
+ *  ou sous une table les seuls DR versés à sa colonne Dégâts (`missileOvercastDamageBonus` ; VDM 10 l.68, l.198 ; CRB 070 l.31, l.77). */
 export function degatsDuProjectile(
   caster: Combatant, degatsDuSort: number, sl: number, overcastDamageSteps: number, source: OvercastSource, cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  return degatsDuSort + (missileOvercastDamageBonus(source, overcastDamageSteps, cat) ?? Math.max(0, sl)) + bonus(effectiveChar(caster, 'force-mentale', cat));
+  return degatsDuSort + (missileOvercastDamageBonus(source, overcastDamageSteps, cat) ?? Math.max(0, sl)) + bonus(effectiveChar(caster, 'force-mentale', cat))
+    + (source === 'miracle' ? bonusDeMiracle(caster, 'degatsDeMiracle', cat) : 0);
 }
 
 /** L'Incantation que délivre une attaque de Souffle (LDB 47 l.505 ; LDB 51 l.17 ; CRB 070 l.443), sérialisable : le Sort, son

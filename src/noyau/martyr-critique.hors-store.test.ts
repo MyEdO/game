@@ -37,8 +37,8 @@ function touche({ sl, critical, martyr = true, arme = epee, endurance, endurance
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const H = b.combatants.find((c) => c.kind === 'heros')!;
-  const [cible, pretre] = b.combatants.filter((c) => c.kind === 'ennemi');
+  const H = b.combatants.find((c) => c.camp === 'groupe')!;
+  const [cible, pretre] = b.combatants.filter((c) => c.camp === 'ennemis');
   for (const c of [cible, pretre]) { poserLInventaire(c, (c.items ?? []).filter((i) => i.kind !== 'armor')); c.armour = { ...SANS_PA }; poserLesBlessures(c, blessuresDeBase(20, 20, c)); }
   cible.important = pretre.important = true; // LDB 18 l.44 : hors Mort subite
   cible.armour = { tete: pa, corps: pa, brasG: pa, brasD: pa, jambeG: pa, jambeD: pa };

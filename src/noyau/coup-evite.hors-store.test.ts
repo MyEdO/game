@@ -30,7 +30,7 @@ const vivant = (banc: Banc, id: string): Combatant => banc.getState().battle!.co
 /** Le héros H, à 1 Blessure et `fate` Points de Destin, et son allié T, Engagés à E. */
 function duel(regles: Parameters<typeof catalogueDuBanc>[0] = {}, fate = 1) {
   const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ ...SANS_DEROUTE, 'combat-deviation-critique': false, ...regles }) });
-  const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 2 })] }, 'enc-mutants', 'heros');
+  const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 2 })] }, 'enc-mutants', 'groupe');
   poserLesBlessures(H, { ...H.wounds, current: 1 });
   H.fate = fate;
   setEngaged(E, H);
@@ -62,8 +62,8 @@ const EFFETS: Record<string, { regles?: Parameters<typeof catalogueDuBanc>[0]; p
   },
   'l’Avantage de groupe du Renversement (AA 86 l.87-93)': {
     regles: { 'combat-aa-avantage-groupe': true },
-    poser: ({ banc, E }) => { E.talents = [...E.talents, { talentId: 'renversement', times: 1 }]; banc.getState().battle!.advantagePools = { allies: 3, adversaires: 1 }; },
-    lire: ({ banc }) => banc.getState().battle!.advantagePools, porte: { allies: 2, adversaires: 2 }, evite: { allies: 3, adversaires: 1 },
+    poser: ({ banc, E }) => { E.talents = [...E.talents, { talentId: 'renversement', times: 1 }]; banc.getState().battle!.advantagePools = { groupe: 3, ennemis: 1 }; },
+    lire: ({ banc }) => banc.getState().battle!.advantagePools, porte: { groupe: 2, ennemis: 2 }, evite: { groupe: 3, ennemis: 1 },
   },
   'le Critique non létal qui précède le Critique létal (`onCrit`)': {
     arme: { ...MELEE, qualities: [{ id: 'ramure-prise-de-force' }] },
@@ -97,7 +97,7 @@ describe('« Comment ça a pu rater ? » : le coup évité ne laisse rien aux au
       const { banc, H, E } = duel({ 'combat-aa-avantage-groupe': groupe });
       for (const c of [H, E]) c.characteristics['capacite-de-combat'] = 60;
       poserLElan(E, 3);
-      if (groupe) banc.getState().battle!.advantagePools = { allies: 0, adversaires: 3 };
+      if (groupe) banc.getState().battle!.advantagePools = { groupe: 0, ennemis: 3 };
       const res = frapper(banc, E, H, [22, 5, 1, 100, 100, 100], MELEE);
       expect(res, 'chemin : E perd l’échange, son double reste un Critique').toMatchObject({ hit: false, advantageTo: 'defenseur' });
       const reserves = () => ({ ...banc.getState().battle!.advantagePools! });
@@ -105,7 +105,7 @@ describe('« Comment ça a pu rater ? » : le coup évité ne laisse rien aux au
       tirerLesLocalisations(banc.getState);
       while (!banc.getState().pendingFateSave) expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100), () => 'subir'), 'chemin : une étape du coup').toBeDefined();
       trancher(banc, H, issue);
-      if (gagnees) expect([reserves(), elanDe(vivant(banc, H.id))], 'l’issue de l’échange reste').toEqual([gagnees, gagnees.allies]);
+      if (gagnees) expect([reserves(), elanDe(vivant(banc, H.id))], 'l’issue de l’échange reste').toEqual([gagnees, gagnees.groupe]);
       else expect([elanDe(vivant(banc, E.id)), elanDe(vivant(banc, H.id))]).toEqual([0, deH]);
       if (issue === 'eviter') expect(vivant(banc, H.id).gainedAdvThisRound, 'il a gagné un Avantage ce Round (LDB 14 l.217)').toBe(true);
     });

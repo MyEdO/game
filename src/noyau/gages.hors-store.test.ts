@@ -810,7 +810,7 @@ describe('le travail bâclé en rencontre (AA 74 l.203-206)', () => {
       banc.getState().lancerLaScene(clairiere());
       // Les trois premiers d100 départagent l'Initiative, les suivants tombent à 100.
       imposerLesD100(10, 50, 90, ...Array<number>(40).fill(100));
-      banc.getState().lancerLeCombat('duel', undefined, { camps: { adverses: [{ compagnie: pillards, membres }] } });
+      banc.getState().lancerLeCombat('duel', undefined, { camps: { adverses: [[{ compagnie: pillards, membres }]] } });
       jouerLInitiative(banc.getState);
       vi.restoreAllMocks();
       return banc;

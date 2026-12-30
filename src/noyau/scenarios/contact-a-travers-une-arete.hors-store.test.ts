@@ -31,7 +31,7 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const contact = (A: Combatant, B: Combatant) => distanceDeContact(banc.getState().scene, A, B);
-const duel = (scenarioId: string, encId: string, tiers?: 'heros' | 'ennemi') =>
+const duel = (scenarioId: string, encId: string, tiers?: 'groupe' | 'ennemis') =>
   ouvrirLeDuel(banc, testScenarios.find((s) => s.id === scenarioId)!.construire(idsDeTest, banc.getState().catalogue), encId, tiers);
 const duelALaCour = () => ouvrirLeDuel(banc, { scene: courDeFerme(banc.getState().catalogue), party: [heroDuDuel()] }, COUR.rencontre);
 
@@ -80,7 +80,7 @@ describe('#4105 — la coque de la barge d’embuscade-fluviale', () => {
   });
 
   it('l’entrée du soin refuse l’allié que la coque sépare du soigneur, et s’ouvre sur le même allié au contact', () => {
-    const { H, T, poser } = duel('embuscade-fluviale', 'enc-fluvial', 'heros');
+    const { H, T, poser } = duel('embuscade-fluviale', 'enc-fluvial', 'groupe');
     const H2 = T!;
     H.skills = [...H.skills, { id: 'guerison', characteristic: 'intelligence', advances: 5 }];
     poserLesBlessures(H, { ...H.wounds, current: 1 });

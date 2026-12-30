@@ -67,6 +67,7 @@ export const cat = catalogueDeTest({
     arme(provision, 'Provision de test', { categorie: 'trapping', damage: null }),
     arme('fleche', 'Flèche de test', { categorie: 'ammunition', packSize: 12, damage: null }),
     arme('mains-nues', 'Mains nues de test', { unarmed: true, damage: { flat: 0, plusBF: true } }),
+    arme('fleche', 'Flèche de test', { categorie: 'ammunition', packSize: 12, damage: null }),
   ],
   'qualities.json': [{
     id: 'perforante', type: 'qualities', label: 'Atout de perforation', polarite: 'atout', subType: 'arme', source,
@@ -81,7 +82,7 @@ export const cat = catalogueDeTest({
 
 export function hero(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id: 'h', label: 'Cobaye', kind: 'heros',
+    id: 'h', label: 'Cobaye', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 45, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 38, sociabilite: 30 },
     wounds: blessuresDeBase(12, 10), advantage: elanFixe(0), conditions: [], movement: 4,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },

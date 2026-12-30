@@ -39,13 +39,13 @@ import { PASSE } from './laissezPasser.testkit';
 const BE = 3;
 const ARC = { label: 'Arc', type: 'distance', range: 60, damage: { flat: 6, plusBF: false }, qualities: [], uid: 'arc' } as unknown as Weapon;
 const aPlat = (over: Parameters<typeof combattantDeTest>[0]): Combatant => combattantDeTest({
-  kind: 'heros', fate: 0, items: [], characteristics: { endurance: 30, force: 30 }, wounds: blessuresDeBase(40), ...over,
+  camp: 'groupe', fate: 0, items: [], characteristics: { endurance: 30, force: 30 }, wounds: blessuresDeBase(40), ...over,
 });
 
 function monter(catalogue: Catalogue, combatants: Combatant[], des = true): Banc {
   const banc = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: des });
   banc.setState({
-    mode: 'battle', scene: testScene(), party: combatants.filter((c) => c.kind === 'heros'), facing: {}, pendingCascade: null, suspendedCascades: [],
+    mode: 'battle', scene: testScene(), party: combatants.filter((c) => c.camp === 'groupe'), facing: {}, pendingCascade: null, suspendedCascades: [],
     battle: { combatants, order: combatants.map((c) => c.id), baseOrder: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, action: null, movementUsed: 0, movedPreAction: false, reachable: new Map(), selectedSpellId: null, log: [], zones: [], over: null } as never,
   });
   return banc;
@@ -89,8 +89,8 @@ const FAMILLES: { nom: string; jouer: (b: Banc) => EntreeDuJournal[] }[] = [
 function jouer(f: (typeof FAMILLES)[number], catalogue: Catalogue, restantes: number, over: Parameters<typeof combattantDeTest>[0] = {}): Banc {
   const v = aPlat({ id: 'v', label: 'v', pos: { x: 11, y: 5 }, ...over });
   poserLesBlessures(v, { ...v.wounds, current: restantes });
-  const cibleDeLAire = aPlat({ id: 'cible', label: 'cible', kind: over.kind === 'ennemi' ? 'heros' : 'ennemi', important: true, pos: { x: 10, y: 5 } });
-  const b = monter(catalogue, [aPlat({ id: 'auteur', label: 'auteur', pos: { x: 9, y: 5 }, important: true, ...(over.kind ? { kind: over.kind } : {}) }), cibleDeLAire, v]);
+  const cibleDeLAire = aPlat({ id: 'cible', label: 'cible', camp: over.camp === 'ennemis' ? 'groupe' : 'ennemis', important: true, pos: { x: 10, y: 5 } });
+  const b = monter(catalogue, [aPlat({ id: 'auteur', label: 'auteur', pos: { x: 9, y: 5 }, important: true, ...(over.camp ? { camp: over.camp } : {}) }), cibleDeLAire, v]);
   journaliser(b.getState, b.setState, f.jouer(b));
   return b;
 }
@@ -149,7 +149,7 @@ describe('la victime tenue peut dévier (LDB 63 l.30)', () => {
   });
 
   it('un porteur que personne ne tient dévie d’office', () => {
-    const b = jouer(FAMILLES[0]!, catalogueDuBanc(), 2, { ...blinde(), kind: 'ennemi', important: true });
+    const b = jouer(FAMILLES[0]!, catalogueDuBanc(), 2, { ...blinde(), camp: 'ennemis', important: true });
     drainer(b);
     expect([critiques(relu(b, 'v')), relu(b, 'v').items![0]!.usure]).toEqual([0, { corps: 1 }]);
   });
@@ -159,7 +159,7 @@ describe('le figurant et l’auteur', () => {
   it.each(FAMILLES)('$nom : Mort subite au-delà de 0, au crédit de l’auteur (LDB 18 l.46)', (f) => {
     const cat = catalogueDuBanc();
     const perte = perteDe(f, cat);
-    const figurant = { kind: 'ennemi' as const, porteurDeFiche: FICHE_DE_TEST };
+    const figurant = { camp: 'ennemis' as const, porteurDeFiche: FICHE_DE_TEST };
     const etats = [perte, perte - 1].map((pb) => { const b = jouer(f, cat, pb, figurant); drainer(b); const v = relu(b, 'v'); return [isOutOfAction(v, cat), critiques(v), v.misHorsDeCombatPar]; });
     expect(etats).toEqual([[false, 0, 'auteur'], [true, 0, 'auteur']]);
   });
@@ -191,7 +191,7 @@ describe('Tir de zone : la bande du tir ajuste les Dégâts de l’arme (AA 49 l
   const TROMBLON = { ...ARC, label: 'Tromblon', uid: 'tromblon', qualities: [{ id: 'tir-de-zone', value: 3 }] } as Weapon;
   const face = (x: number, regles: Parameters<typeof catalogueDuBanc>[0] = {}): Banc => {
     const tireur = aPlat({ id: 'auteur', label: 'auteur', pos: { x: 5, y: 5 }, weapons: [TROMBLON] });
-    return monter(catalogueDuBanc(regles), [tireur, aPlat({ id: 'v', kind: 'ennemi', important: true, pos: { x, y: 5 } })]);
+    return monter(catalogueDuBanc(regles), [tireur, aPlat({ id: 'v', camp: 'ennemis', important: true, pos: { x, y: 5 } })]);
   };
   it.each([[6, 9], [12, 6], [80, 3]] as const)('cible en x = %i : Dégâts d’arme %i, à l’aperçu comme à l’arme tirée', (x, attendu) => {
     const b = face(x);
@@ -218,8 +218,8 @@ describe('Tir de zone : la bande du tir ajuste les Dégâts de l’arme (AA 49 l
   const bordee = (x: number, weapon: Weapon, cible: Parameters<typeof combattantDeTest>[0] = {}): { b: Banc; perdues: number[] } => {
     const b = monter(catalogueDuBanc(), [
       aPlat({ id: 'auteur', label: 'auteur', pos: { x: 5, y: 5 }, weapons: [weapon] }),
-      aPlat({ id: 'v', kind: 'ennemi', important: true, pos: { x, y: 5 }, ...cible }),
-      aPlat({ id: 'w', kind: 'ennemi', important: true, pos: { x, y: 6 } }),
+      aPlat({ id: 'v', camp: 'ennemis', important: true, pos: { x, y: 5 }, ...cible }),
+      aPlat({ id: 'w', camp: 'ennemis', important: true, pos: { x, y: 6 } }),
     ]);
     const avant = ['v', 'w'].map((id) => relu(b, id).wounds.current);
     jouerLesTirsDeBordee(b.getState, b.setState, { passe: PASSE, targetId: 'v', actedAvant: false, tirs: [{ tireurId: 'auteur', weapon, ...JET }] });

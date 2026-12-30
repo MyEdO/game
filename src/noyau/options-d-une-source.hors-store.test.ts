@@ -41,15 +41,15 @@ const sort = (id: string) => entreeDe('spells', id, CAT)!;
 
 /** Un lanceur et sa cible en combat ; `lancer` ouvre l'incantation, `jouer` joue les effets du Sort sous l'option retenue. */
 function auCombat(cibleEn: Partial<Combatant> = {}) {
-  const lanceur = combattantDeTest({ id: 'l', label: 'L', kind: 'heros', pos: { x: 1, y: 1, z: 0 }, characteristics: { 'force-mentale': 60, intelligence: 40 }, spells: CAT['spells.json'].map((s) => s.id) });
-  const cible = combattantDeTest({ id: 'c', label: 'C', kind: 'heros', pos: { x: 2, y: 1, z: 0 }, ...cibleEn });
+  const lanceur = combattantDeTest({ id: 'l', label: 'L', camp: 'groupe', pos: { x: 1, y: 1, z: 0 }, characteristics: { 'force-mentale': 60, intelligence: 40 }, spells: CAT['spells.json'].map((s) => s.id) });
+  const cible = combattantDeTest({ id: 'c', label: 'C', camp: 'groupe', pos: { x: 2, y: 1, z: 0 }, ...cibleEn });
   const order = ['l', 'c'];
   const battle: BattleState = {
     combatants: [lanceur, cible], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   };
   const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true });
-  banc.setState({ mode: 'battle', scene: { ...emptyScene('source'), metresPerTile: 2 }, battle, party: [lanceur, cible].filter((c) => c.kind === 'heros'), net: { ...banc.getState().net, gmSeat: 0 } });
+  banc.setState({ mode: 'battle', scene: { ...emptyScene('source'), metresPerTile: 2 }, battle, party: [lanceur, cible].filter((c) => c.camp === 'groupe'), net: { ...banc.getState().net, gmSeat: 0 } });
   const qui = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
   const etape = () => { const c = banc.getState().pendingCascade; return c?.participants[c.cursor]; };
   const jouer = (id: string, sur: string, option?: string, drDOption = 0, formeChoisie?: string) => {

@@ -25,7 +25,7 @@ import { type IntentionDObjet } from '../../engine/items/rangement';
 import { type GesteDeTirage } from '../generateur';
 import type { Dir4, Dir8 } from '../../geometry/dir8';
 import type { FireArc } from '../../engine/types';
-import type { Equipe } from '../../engine/relations';
+import type { CampDeLaRencontre } from '../../engine/relations';
 import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
 import type { SeatOccupant } from '../monde/seating';
 import { type ScalairesDeScene } from '../sceneEdit/racine';
@@ -235,7 +235,7 @@ export interface PatchDePoste {
 export interface PatchDeMembre {
   rencontre: string | null;
   enrole?: boolean;
-  camp?: Equipe;
+  camp?: CampDeLaRencontre;
   ia?: boolean;
 }
 

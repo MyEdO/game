@@ -19,7 +19,7 @@ import { opSansObjet } from './ops/sansObjet';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from './ops/contexte';
 import { brancherLeCatalogue, catalogueBranche } from './policy';
-import { liveMorphRef } from './polymorph';
+import { liveMorphRef } from './formeDEmprunt';
 import type { EffectSource } from './types';
 import { opsAuxDes } from './opsAuxDes.testkit';
 import { deFixe } from './dice.testkit';

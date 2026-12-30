@@ -30,10 +30,10 @@ const rngAvant = battleRng();
 afterEach(() => poserBattleRng(rngAvant));
 
 /** Le combattant `id`, l'objet `objet` porté ou en main, à la case `x`. */
-function porteur(id: string, kind: Combatant['kind'], x: number, objet?: string, reste: Partial<Combatant> = {}): Combatant {
+function porteur(id: string, camp: Combatant['camp'], x: number, objet?: string, reste: Partial<Combatant> = {}): Combatant {
   const it = objet === undefined ? undefined : { ...itemFromTrappingById(objet, idsDeTest)!, uid: objet, equipped: true };
   const c = combattantDeTest({
-    id, kind, pos: { x, y: 0 }, groups: ['humain', 'vivant'], wounds: blessuresDeBase(20), items: it ? [it] : [],
+    id, camp, pos: { x, y: 0 }, groups: ['humain', 'vivant'], wounds: blessuresDeBase(20), items: it ? [it] : [],
     loadouts: [{ id: 'main', main: it?.kind === 'melee' ? objet : undefined }] as Combatant['loadouts'], activeLoadoutId: 'main', ...reste,
   });
   recomputeLoadout(c);
@@ -43,7 +43,7 @@ function combat(...combatants: Combatant[]): Banc {
   const banc = ouvrirLeBanc();
   const order = combatants.map((c) => c.id);
   banc.setState({
-    mode: 'battle', scene: emptyScene('scene-du-zoo', 40, 3), party: combatants.filter((c) => c.kind === 'heros'), gameTime: 720, journal: [],
+    mode: 'battle', scene: emptyScene('scene-du-zoo', 40, 3), party: combatants.filter((c) => c.camp === 'groupe'), gameTime: 720, journal: [],
     battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState,
   });
   return banc;
@@ -53,9 +53,9 @@ const lu = (banc: Banc, id: string): Combatant => banc.getState().battle!.combat
 describe('Broyeur d’os (ZI 49 l.24-32)', () => {
   /** Ce que laisse la mort de `victime` à chacun, tout d100 au `jet`, tout autre dé au maximum. */
   function tuer(jet: number) {
-    const h = porteur('h', 'heros', 0, 'broyeur-d-os');
-    const banc = combat(h, porteur('victime', 'ennemi', 1, undefined, { wounds: { current: 0, max: 10 } as never }), porteur('proche', 'ennemi', 3),
-      porteur('ami', 'heros', 4), porteur('squelette', 'ennemi', 5, undefined, { groups: ['mort-vivant'] }), porteur('loin', 'ennemi', 30));
+    const h = porteur('h', 'groupe', 0, 'broyeur-d-os');
+    const banc = combat(h, porteur('victime', 'ennemis', 1, undefined, { wounds: { current: 0, max: 10 } as never }), porteur('proche', 'ennemis', 3),
+      porteur('ami', 'groupe', 4), porteur('squelette', 'ennemis', 5, undefined, { groups: ['mort-vivant'] }), porteur('loin', 'ennemis', 30));
     poserBattleRng(deDeLaPartie(deFixe(jet)));
     fireTriggers(banc.getState, lu(banc, 'h'), 'onKill', { victim: lu(banc, 'victime'), set: banc.setState });
     draineEtapes(banc.getState, 200, () => jet);
@@ -72,9 +72,9 @@ describe('Broyeur d’os (ZI 49 l.24-32)', () => {
 describe('Silence (ZI 49 l.34-46)', () => {
   const muet = (c: Combatant) => [castBlockedBy(c, 'langue', cat) !== null, castBlockedBy(c, 'priere', cat) !== null];
   it('qui la manie ne peut ni incanter, ni prier, ni donner d’ordre ; rangée, il parle', () => {
-    const manie = porteur('h', 'heros', 0, 'silence');
-    const ami = porteur('ami', 'heros', 1);
-    const range = { ...porteur('r', 'heros', 0, 'silence'), loadouts: [{ id: 'main' }] as Combatant['loadouts'] };
+    const manie = porteur('h', 'groupe', 0, 'silence');
+    const ami = porteur('ami', 'groupe', 1);
+    const range = { ...porteur('r', 'groupe', 0, 'silence'), loadouts: [{ id: 'main' }] as Combatant['loadouts'] };
     poserLInventaire(range, range.items!.map((i) => ({ ...i, equipped: false })));
     recomputeLoadout(range);
     expect([muet(manie), alliesAPorteeDeVoix(null, manie, [manie, ami]).length]).toEqual([[true, true], 0]);
@@ -82,8 +82,8 @@ describe('Silence (ZI 49 l.34-46)', () => {
   });
   it('la victime blessée se tait jusqu’à la fin de la rencontre, celle qui ne l’est pas parle', () => {
     for (const [blessures, attendu] of [[3, true], [0, false]] as const) {
-      const h = porteur('h', 'heros', 0, 'silence');
-      const banc = combat(h, porteur('e', 'ennemi', 1));
+      const h = porteur('h', 'groupe', 0, 'silence');
+      const banc = combat(h, porteur('e', 'ennemis', 1));
       const arme = lu(banc, 'h').weapons.find((w) => w.uid === 'silence')!;
       fireTriggers(banc.getState, lu(banc, 'h'), 'onHit', { victim: lu(banc, 'e'), weapon: arme, woundsDealt: blessures, set: banc.setState } as never);
       expect(muet(lu(banc, 'e'))[0]).toBe(attendu);
@@ -92,7 +92,7 @@ describe('Silence (ZI 49 l.34-46)', () => {
   it('la mèche prise de force suspend le Talent Chanceux de qui la porte, au fourreau compris', () => {
     const talents = [{ talentId: 'chanceux', times: 1 }] as Combatant['talents'];
     const lame = (qualites: string[]) => {
-      const c = porteur('h', 'heros', 0, 'silence', { talents });
+      const c = porteur('h', 'groupe', 0, 'silence', { talents });
       poserLInventaire(c, [{ ...c.items![0], qualities: [...c.items![0].qualities, ...qualites.map((id) => ({ id }))], equipped: false }]);
       c.loadouts = [{ id: 'main' }, { id: 'autre', main: 'silence' }] as Combatant['loadouts'];
       recomputeLoadout(c);
@@ -104,26 +104,26 @@ describe('Silence (ZI 49 l.34-46)', () => {
 
 describe('Vision de Vie (ZI 49 l.46-54)', () => {
   it('ignore la Peur qu’inspire un mort-vivant, pas celle d’une autre créature', () => {
-    const h = porteur('h', 'heros', 0, 'vision-de-vie');
-    const source = (groupe: string) => ({ genre: 'combattant' as const, c: porteur('e', 'ennemi', 1, undefined, { groups: [groupe] }) });
+    const h = porteur('h', 'groupe', 0, 'vision-de-vie');
+    const source = (groupe: string) => ({ genre: 'combattant' as const, c: porteur('e', 'ennemis', 1, undefined, { groups: [groupe] }) });
     expect([psychImmuneToFrom(h, source('mort-vivant'), 'peur', cat), psychImmuneToFrom(h, source('humain'), 'peur', cat)]).toEqual([true, false]);
   });
 });
 
 describe('Cape du Loup (ZI 49 l.62-72)', () => {
   it.each([['loup', 2], ['loup-geant', 2], ['chimere', 2], ['griffon', 0]])('le porteur inspire à %s une Peur de %i', (creatureId, indice) => {
-    const h = porteur('h', 'heros', 0, 'cape-du-loup');
-    const bete = porteur('e', 'ennemi', 1, undefined, { creatureId });
+    const h = porteur('h', 'groupe', 0, 'cape-du-loup');
+    const bete = porteur('e', 'ennemis', 1, undefined, { creatureId });
     expect(fearSourceFor(bete, { genre: 'combattant', c: h }, undefined, cat)?.indice ?? 0).toBe(indice);
   });
 });
 
 describe('Gants de l’Étrangleur (ZI 49 l.74-82) : la Taille au Test opposé de Force (LDB 85 l.378)', () => {
-  const ganté = porteur('h', 'heros', 0, 'gants-de-l-etrangleur', { size: 'grande' });
-  const nu = porteur('n', 'heros', 0, undefined, { size: 'grande' });
-  const adverse = porteur('e', 'ennemi', 1);
+  const ganté = porteur('h', 'groupe', 0, 'gants-de-l-etrangleur', { size: 'grande' });
+  const nu = porteur('n', 'groupe', 0, undefined, { size: 'grande' });
+  const adverse = porteur('e', 'ennemis', 1);
   it('comptent une catégorie de plus', () => {
-    expect([issuesSelonLaTaille(ganté, adverse, cat), issuesSelonLaTaille(nu, adverse, cat), issuesSelonLaTaille(nu, porteur('x', 'ennemi', 1, undefined, { size: 'grande' }), cat)])
+    expect([issuesSelonLaTaille(ganté, adverse, cat), issuesSelonLaTaille(nu, adverse, cat), issuesSelonLaTaille(nu, porteur('x', 'ennemis', 1, undefined, { size: 'grande' }), cat)])
       .toEqual([{ attaquant: 'autoWin', defenseur: 'needCrit' }, { attaquant: 'normal', defenseur: 'needCrit' }, undefined]);
   });
   it('l’issue l’emporte sur les dés', () => {
@@ -137,7 +137,7 @@ describe('Gants de l’Étrangleur (ZI 49 l.74-82) : la Taille au Test opposé d
 
 describe('Dernière Gorgée (ZI 49 l.86-98)', () => {
   it('chaque gorgée fait percevoir les esprits une minute, la suivante prolonge', () => {
-    const h = porteur('h', 'heros', 0, 'derniere-gorgee');
+    const h = porteur('h', 'groupe', 0, 'derniere-gorgee');
     const banc = ouvrirLeBanc({ etat: { party: [h], gameTime: 720 } });
     const boire = () => banc.actions.utiliserLObjet('derniere-gorgee');
     const fin = () => banc.getState().party[0].activeEffects!.filter((e) => e.effectId === 'parmi-les-esprits').map((e) => (e.duration.scale === 'clock' ? e.duration.until : null));
@@ -151,8 +151,8 @@ describe('Dernière Gorgée (ZI 49 l.86-98)', () => {
 
 describe('Pierre Assoiffée (ZI 49 l.100-108)', () => {
   function saigner(jet: number): Banc {
-    const h = porteur('h', 'heros', 0, 'pierre-assoiffee');
-    const banc = combat(h, porteur('e', 'ennemi', 9));
+    const h = porteur('h', 'groupe', 0, 'pierre-assoiffee');
+    const banc = combat(h, porteur('e', 'ennemis', 9));
     poserBattleRng(deDeLaPartie(deFixe(jet)));
     applyOps(lu(banc, 'h'), [{ op: 'condition', id: { id: 'hemorragique' } }], { get: banc.getState, set: banc.setState, catalogue: cat } as never);
     fireTriggers(banc.getState, lu(banc, 'h'), 'onGainCondition', { condition: 'hemorragique', set: banc.setState } as never);
@@ -171,8 +171,8 @@ describe('Pierre Assoiffée (ZI 49 l.100-108)', () => {
   });
   it('réussie, l’État se soigne comme un autre', () => expect(verrou(lu(saigner(1), 'h'))).toBeUndefined());
   it('le sang versé coûte une Blessure et protège à 9+ pendant 1d10 Rounds', () => {
-    const h = porteur('h', 'heros', 0, 'pierre-assoiffee');
-    const banc = combat(h, porteur('e', 'ennemi', 9));
+    const h = porteur('h', 'groupe', 0, 'pierre-assoiffee');
+    const banc = combat(h, porteur('e', 'ennemis', 9));
     poserBattleRng(deDeLaPartie(desEnSuite([7])));
     banc.actions.utiliserLObjet('pierre-assoiffee');
     draineEtapes(banc.getState, 200);

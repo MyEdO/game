@@ -16,14 +16,6 @@ import { garanti } from '../lib/garanti';
 import { facultatifsOfferts } from './statEntry';
 import type { TraitPose } from '../data/schemas/grammaire/reference';
 
-/** id de créature de la forme actuelle (op `polymorph` ou `transform` en cours), sinon `undefined`
- *  (forme de base). Le DERNIER effet `morphRef` actif l'emporte ; restitué seul à l'expiration de l'effet. */
-export function liveMorphRef(c: Combatant): string | undefined {
-  let ref: string | undefined;
-  for (const e of c.activeEffects ?? []) if (e.morphRef) ref = e.morphRef;
-  return ref;
-}
-
 type OpDeMetamorphose = Extract<GameOp, { op: 'polymorph' }>;
 
 /** Les Compétences que la créature `cr` imprime, leurs Augmentations comptées sur ses propres Caractéristiques. VDM 69 l.221 */

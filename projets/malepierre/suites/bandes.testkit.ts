@@ -12,6 +12,7 @@ import {
   type ResultatDeLAppel,
   type SaveGame,
 } from '../../../src/noyau';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { auSiege } from '../../../src/hote/geste.testkit';
 import { lierAuChef } from '../../../src/hote/joueurDeCampagne';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
@@ -41,7 +42,7 @@ const tenue = (o: Pick<PartieDeLHote, 'partie' | 'jetons'>): PartieDeLHote => ({
 /** La campagne neuve de la graine `graine`, chaque bande de `humaines` à un joueur, son ouverture jouée, le groupe sans
  *  membre dans la scène de son lieu. */
 export function ouvrirLaCampagne(graine: number, humaines: readonly Bande[]): PartieDeLHote {
-  const o = partie.ouvrir(graine, undefined, humaines);
+  const o = ouvrirAuDepartRetenu(partie)(graine, undefined, humaines);
   partie.jouerLOuverture(o);
   return tenue(o);
 }

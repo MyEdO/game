@@ -4227,6 +4227,39 @@
     ]
   },
   {
+    "id": "nacelle-instable",
+    "type": "regles",
+    "label": "Nacelle instable",
+    "descRef": {
+      "book": "guide-des-nains",
+      "ch": "29",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "airship",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "8ebc77fcc00d4a37"
+        }
+      ]
+    },
+    "source": {
+      "book": "guide-des-nains",
+      "page": 109,
+      "note": "DPG 29 l.38"
+    },
+    "maison": "DPG 29 l.38 dit qu’une arme trop grosse rend la nacelle instable, sans chiffre. Le jeu retient −10 à chaque tir d’une pièce du bord, dès qu’une pièce échangée est plus lourde que celle de série dont elle tient le poste. #7899",
+    "rangees": [
+      {
+        "id": "tir",
+        "label": "Nacelle instable",
+        "value": -10,
+        "famille": "jet"
+      }
+    ]
+  },
+  {
     "id": "configuration-du-terrain-de-bataille",
     "type": "regles",
     "label": "Configuration du terrain",
@@ -14270,7 +14303,7 @@
         {
           "kind": "relation",
           "who": "target",
-          "is": "hostile"
+          "is": "ennemis"
         },
         {
           "kind": "not",
@@ -15500,6 +15533,39 @@
         "id": "cible-plus-petite",
         "label": "Plate-forme de combat (cible plus petite)",
         "dr": 2,
+        "famille": "circonstance",
+        "canal": "melee"
+      }
+    ]
+  },
+  {
+    "id": "plate-forme-d-un-tank",
+    "type": "regles",
+    "label": "Plate-forme de combat d’un tank",
+    "source": {
+      "book": "emperors-wrath",
+      "page": 29,
+      "note": "EW 20 l.54"
+    },
+    "descRef": {
+      "book": "emperors-wrath",
+      "ch": "20",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fighting-platform",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "52b7eaadd644a34a"
+        }
+      ]
+    },
+    "rangees": [
+      {
+        "id": "arme-longue",
+        "label": "Du haut de la plate-forme",
+        "value": 20,
         "famille": "circonstance",
         "canal": "melee"
       }

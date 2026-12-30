@@ -85,13 +85,13 @@ function catalogue(coeur: '4e' | '5e' = '4e'): Catalogue {
 
 const SCENE = { id: 's', label: 'Plaine', dimensions: { w: 60, h: 3 }, layers: [{ z: 0, tiles: Array(180).fill('sol') }], entities: [], dialogues: [], triggers: [] } as unknown as Scene;
 const pion = (id: string, x: number, groups: string[] = [], over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id, kind: 'ennemi', label: id, pos: { x, y: 1 }, wounds: blessuresDeBase(40), groups, ...over } as never);
+  combattantDeTest({ id, camp: 'ennemis', label: id, pos: { x, y: 1 }, wounds: blessuresDeBase(40), groups, ...over } as never);
 const orc = (id: string, x = 3, over: Partial<Combatant> = {}) => pion(id, x, ['orcs'], over);
 const gobelin = (id: string, x = 4, over: Partial<Combatant> = {}) => pion(id, x, ['gobelins-et-snotlings'], over);
 const snotling = (id: string, x = 5) => pion(id, x, ['gobelins-et-snotlings', 'snotlings']);
 const porteur = (c: Combatant, id: ConditionInstance['id'], value: number) => { projeterLesEtats(c, [{ id, value }]); return c; };
 const chaman = (domaine = DOMAINE_A.id, over: Partial<Combatant> = {}) => pion('w', 2, ['orcs'], {
-  kind: 'heros', characteristics: { 'force-mentale': 40, intelligence: 60 } as never,
+  camp: 'groupe', characteristics: { 'force-mentale': 40, intelligence: 60 } as never,
   skills: [{ id: 'focalisation', spec: domaine, characteristic: 'force-mentale', advances: 20 }, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 20 }] as never,
   talents: [{ talentId: 'magie-des-arcanes', spec: domaine, times: 1 }, { talentId: 'magie-mineure', times: 1 }] as never,
   spells: [SORT_A.id, SORT_B.id, SORT_COMMUN.id, PETIT.id, GRAND.id, TRAIT.id, ZONE.id], ...over,
@@ -101,7 +101,7 @@ function poser(autres: Combatant[] = [], c = chaman(), enCombat = true) {
   const tous = [c, ...autres];
   banc.setState({
     mode: enCombat ? 'battle' : 'exploration', enSceneDepuis: 0, scene: SCENE as never, partyPos: { x: 2, y: 1 } as never,
-    party: tous.filter((x) => x.kind === 'heros'), pendingCascade: null, suspendedCascades: [], pendingLogQueue: [], journal: [], flags: {},
+    party: tous.filter((x) => x.camp === 'groupe'), pendingCascade: null, suspendedCascades: [], pendingLogQueue: [], journal: [], flags: {},
     battle: enCombat ? { combatants: tous, order: tous.map((x) => x.id), turn: 0, round: 1, log: [], over: null, movementUsed: 0, movedPreAction: false, acted: false } as never : null,
   });
   return g().battle?.combatants[0] ?? g().party[0];
@@ -159,7 +159,7 @@ describe('ce que la foule donne à la Focalisation (TT 11 l.21-22)', () => {
   });
 
   it('hors combat, le groupe compte à ses côtés', () => {
-    const c = poser([orc('o1', 3, { kind: 'heros' })], undefined, false);
+    const c = poser([orc('o1', 3, { camp: 'groupe' })], undefined, false);
     expect(auxTests(c).focalisation).toEqual([['1 × Orcs', 1]]);
   });
 

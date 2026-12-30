@@ -1,3 +1,4 @@
+import type { PlayerText } from '../../i18n/playerText';
 import type { HitLocation, Weapon, Combatant, EffectSource } from '../../engine/types';
 import type { Condition } from '../../engine/flowCore';
 import type { EntreeDuJournal, SourceDuFait } from '../../engine/journal';
@@ -20,7 +21,7 @@ import type { SuiteDeCoup, ToucheDeProjectile } from './coup';
  *  acquitte (pas de Chance). Le `kind` route le RENDU. */
 export interface RevealEntry {
   kind: 'incantationImparfaite' | 'critique' | 'round' | 'mutation' | 'effet' | 'entreeEnScene';
-  title: string;
+  title: PlayerText;
   dice?: number; // d100/d10 à afficher (le jet), si pertinent
   lines: EntreeDuJournal[]; // détail (résultat, effets)
   /** Entrée de zone : la scène dont `lines` porte le `startMessage` (#2206). */
@@ -67,7 +68,7 @@ export interface GardeDeSeverite { mode: 'auChoix' | 'auPlusBas' | 'inversible';
  *  Forme identique au `ctx` d'`applyCriticalToTarget` : source UNIQUE du type. */
 export interface DeviationCtx {
   attackerId?: string;
-  attackerKind?: Combatant['kind'];
+  attackerKind?: Combatant['camp'];
   weapon?: string;
   /** Arme RÉELLE de l'attaquant (≠ `weapon`, son libellé d'affichage) — permet au bus d'émettre `onCrit`
    *  d'un Critique OPPOSÉ / dévié avec les Atouts d'arme du porteur (Taillade → Hémorragique, #316). */

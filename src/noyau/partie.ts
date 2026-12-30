@@ -29,6 +29,7 @@ import { premiereCompagnieTenante, refusDeLaTenue, sujetsDuTransfert } from './c
 import { installerLeReserviste, refusDInstallerLeReserviste } from './lieuDeLaReserve';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { envoyerLaBande, rendreLaBande } from './partieDeLaBande';
+import { rappelerLesPretes, type HommePrete } from './piloteDesCompagnies';
 import type { SaveGame } from './persistance/save';
 import { rendreLaRencontre } from './tourDeCampagne/rendu';
 import { type RapportDeRencontre } from './tourDeCampagne/rencontre';
@@ -94,6 +95,8 @@ export interface Partie {
   /** Passe le réserviste `id` à la réserve de la compagnie `compagnie` au même lieu (`transfererLeReserviste`). */
   transfererLeReservisteSurPlace: (id: string, compagnie: string) => ResultatDeLAppel;
   renvoyerLesHeros: (ids: readonly string[], portee: PorteeDeSuccession) => ResultatDeLAppel;
+  /** Présente au groupe, parmi ses candidats, les hommes qu'on lui avait prêtés (`rappelerLesPretes`), sous l'autorité du jeu. MyEdO/game#5215 */
+  rappelerLesPretes: (pretes: readonly HommePrete[]) => ResultatDeLAppel;
   remettreLesDotations: (remises: Readonly<Record<string, readonly DemandeDeDotation[]>>) => ResultatDeLAppel;
   /** Rend au monde le rapport d'une rencontre du tour jouée dans sa partie dérivée (`rendreLaRencontre`), sous
    *  l'autorité du jeu ; refusé par `refusDeRendreLaRencontre`. MyEdO/game#5753 */
@@ -226,6 +229,10 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       return partie === undefined ? resultat : { ...resultat, partie };
     },
     rendreLaBande: (save) => demander(appels, 'rendreLaBande', () => sousLAutorite(get, () => rendreLaBande(get, set, save))),
+    rappelerLesPretes: (pretes) => demander(appels, 'rappelerLesPretes', () => sousLAutorite(get, () => {
+      rappelerLesPretes(get, set, pretes);
+      return null;
+    })),
     remettreLesDotations: (remises) => demander(appels, 'remettreLesDotations', () => remettreLesDotations(get, set, remises)),
     reprendre: (jeton) => appeler(appels, 'reprendre', () => (proprietaire.reprendre(jeton) ? 'appliquee' : 'jeton-inconnu')),
     abonner: proprietaire.abonner,

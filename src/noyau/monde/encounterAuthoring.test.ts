@@ -46,11 +46,11 @@ describe('buildEncounter — authoring terse → entités + members canoniques',
 
   it('camp/monture préservés ; rides (index) → ridesEntityId (réf stable)', () => {
     const { encounter } = buildEncounter({ id: 'e', enemies: [
-      { creature: { id: 'cheval' }, pos: { x: 0, y: 0 }, mount: true, side: 'allie' },
+      { creature: { id: 'cheval' }, pos: { x: 0, y: 0 }, mount: true, camp: 'groupe' },
       { creature: { id: 'humain' }, pos: { x: 0, y: 0 }, rides: 0 },
     ] });
     const [cheval, bandit] = encounter.members!;
-    expect(cheval).toEqual({ entityId: { id: 'enemy-e-0' }, side: 'allie', mount: true });
+    expect(cheval).toEqual({ entityId: { id: 'enemy-e-0' }, camp: 'groupe', mount: true });
     expect(bandit).toEqual({ entityId: { id: 'enemy-e-1' }, ridesEntityId: { id: 'enemy-e-0' } });
   });
 
@@ -142,7 +142,7 @@ describe('MyEdO/game#5786 — `buildEncounter` recopie chaque champ partagé de 
     dotationsDeCarriere: { 'adresse-de-la-fixture': 1 }, mutations: ['mutation-de-la-fixture'],
     optionals: [{ id: 'optionnel-de-la-fixture', value: 1 }], spells: ['sort-de-la-fixture'], randomChars: true, graineDuTirage: 7,
     skills: [{ id: 'competence-d-auteur-de-la-fixture', value: 40 }], talents: [{ id: 'talent-d-auteur-de-la-fixture', times: 2 }],
-    charAdvances: { force: 5 }, hidden: true,
+    charAdvances: { force: 5 }, gabarits: [{ id: 'enseigne-animee' }], hidden: true,
   };
 
   it('la fixture porte chaque champ des deux listes', () => {

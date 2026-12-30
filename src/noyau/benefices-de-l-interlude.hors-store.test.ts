@@ -332,7 +332,7 @@ describe('Coude-à-coude au cœur 4e : les Avantages gardés au contact du rang 
     const rang2: Combatant['talents'] = [{ talentId: 'coude-a-coude', times: 2 }];
     const banc = auBourg([heros('a', '4e', 'soldat', rang2), heros('b', '4e', 'soldat', rang2)], '4e');
     const [a, b] = banc.getState().party;
-    const combattants = [{ ...a, pos: { x: 0, y: 0 }, advantage: elanFixe(5) }, { ...b, pos: { ...pos } }, { ...b, id: 'e', kind: 'ennemi', pos: { x: 0, y: 1 }, talents: [] }] as Combatant[];
+    const combattants = [{ ...a, pos: { x: 0, y: 0 }, advantage: elanFixe(5) }, { ...b, pos: { ...pos } }, { ...b, id: 'e', camp: 'ennemis', pos: { x: 0, y: 1 }, talents: [] }] as Combatant[];
     banc.setState({ battle: { combatants: combattants, log: [] } as never });
     perdreLElan(combattants[0], 'tout', 'degats', banc.getState().catalogue, auteur);
     expect(combattants[0].advantage).toBe(garde);

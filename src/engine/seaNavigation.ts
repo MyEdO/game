@@ -32,7 +32,7 @@
  *    parcourue = mètres ÷ 10 (min 1) ±1/−2 selon la bande de DR ; M 3/2/1 → −1/−2/−3 DR.
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from './tables';
@@ -110,6 +110,10 @@ export function foulingEffects(level: number, cat: Catalogue = catalogueDuProces
   const capped = Math.min(level, niveaux.length);
   return niveaux.find((l) => l.niveau === capped)!;
 }
+
+/** Prix en couronnes du carénage du navire `vehicleId` au niveau `niveau` de Salissures. MDG 62 l.40-49. PUR. */
+export const prixDuCarenage = (vehicleId: string, niveau: number, cat: Catalogue = catalogueDuProcessus()): number =>
+  Math.ceil((entreeDe('vehicles', vehicleId, cat)?.purchase?.price?.gold ?? 0) * (foulingEffects(niveau, cat).repairPctOfBase / 100));
 
 /** Niveau de Salissures après le Test HEBDOMADAIRE (MDG 62 l.38), plafonné au dernier niveau du
  *  tableau. PUR. */

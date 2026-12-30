@@ -27,7 +27,7 @@ const seq = (...vals: number[]): RNG => desEnSuite(vals, { boucle: true, borne: 
 
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const mk = (over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({ id: 't', name: 'Cible', kind: 'ennemi', characteristics: CHARS, wounds: blessuresDeBase(10), conditions: [], skills: [], talents: [], bodyShape: 'humanoide', size: 'moyenne', weapons: [], items: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over }) as unknown as Combatant);
+  (blessuresSurLeProfil({ id: 't', name: 'Cible', camp: 'ennemis', characteristics: CHARS, wounds: blessuresDeBase(10), conditions: [], skills: [], talents: [], bodyShape: 'humanoide', size: 'moyenne', weapons: [], items: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, ...over }) as unknown as Combatant);
 
 const noop = () => {};
 /** Lecture d'état minimale : hors bataille, horloge à 0 (les tests qui la sollicitent fournissent la leur). */
@@ -80,7 +80,7 @@ describe('#38 — branchements AA au site de résolution (applyCriticalToTarget)
   it("#125 — « Choc au bras » (AA 46 l.45) appliqué de bout en bout : main inutilisable N Rounds → cannotWieldTwoHanded VRAI, PAS permanent", () => {
     seedBattleRng(3);
     setRule('combat-aa-blessures', 'aa');
-    const target = mk({ kind: 'heros' });
+    const target = mk({ camp: 'groupe' });
     const crit = resolveCritique('aa', target, 'brasG', { forcedRoll: lancerDuTableau('aa', 'brasG', seq(15)), overkill: 0 }); // 11-20 → Choc au bras
     expect(target.activeEffects ?? []).toHaveLength(0); // rien avant application (l'ops n'est encore que DONNÉE)
     const blessee = subirEnPartie(target, 'brasG', crit);
@@ -103,7 +103,7 @@ describe('#38 — branchements AA au site de résolution (applyCriticalToTarget)
   it("#153 — Critique posant un effet d'HORLOGE (« Commotion cérébrale », Exténué 1d10 jours) : l'échéance est calculée depuis la VRAIE horloge de jeu, pas 0", () => {
     seedBattleRng(1);
     setRule('combat-aa-blessures', 'aa');
-    const target = mk({ kind: 'heros' });
+    const target = mk({ camp: 'groupe' });
     const crit = resolveCritique('aa', target, 'tete', { forcedRoll: lancerDuTableau('aa', 'tete', seq(78)), overkill: 0 }); // 76-80 → Commotion cérébrale
     expect(crit.label).toBe('Commotion cérébrale');
     const NOW = 5000; // horloge de jeu à un instant NON NUL (mid-partie) — le bug : ctx.now absent → 0

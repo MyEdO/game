@@ -44,7 +44,7 @@ import { groupAdvantage } from '../engine/advantagePool';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';
 import type {
-  SequenceAbandon, SequenceBoard, SequenceRoundActors,
+  SequenceAbandon, SequenceRoundActors,
 } from './sequenceContract';
 import type {
   SequenceTableRow,
@@ -59,7 +59,6 @@ import type {
 import { actorIn } from './monde/combatants';
 import { acteurOuPnjDeScene } from './monde/sceneNpc';
 import { garderLesFichesDesPnj } from './combatPlacement';
-import { t } from '../i18n';
 
 import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
 import type { DEPARTAGES, EFFETS_DE_POT, LANCERS, SCORES_DE_SEQUENCE } from '../engine/sequenceVocab';
@@ -141,22 +140,6 @@ export function resolveSequencePotTurn(
   const row = sequencePotRow(params, turn.roll);
   const fn = row ? tablesPosees().effetsDePot[row.potEffectId] : undefined;
   return { ...(row ? { row } : {}), outcome: fn ? fn({ ...turn, mises: row?.mises ?? 1 }) : {} };
-}
-
-/**
- * L'ISSUE d'un tour, en une phrase — ce que le lancer vient de PRODUIRE, pas la plage où il tombe.
- * La distinction est nécessaire : une même plage peut porter deux issues (atteindre la cible, ou la
- * passer au suivant), et une fenêtre qui n'annonce que la plage laisse le joueur découvrir sa
- * victoire à l'écran d'après. La seule rédaction de l'issue, lue par l'encart du lancer et par le journal
- * (`texteDuCompte`) ; `undefined` = aucune conséquence nommable, l'appelant garde le libellé de sa plage.
- */
-export function texteDeLIssueDuPot(outcome: SequencePotOutcome): string | undefined {
-  if (outcome.wins) return t('seqPot.issueRafle');
-  if (outcome.out) return t('seqPot.issueSort');
-  if (outcome.takes) return t('seqPot.issueReprend');
-  if (outcome.choose) return t('seqPot.issueRemise');
-  if (outcome.target != null) return t('seqPot.issueCible', { cible: outcome.target });
-  return undefined;
 }
 
 /* ── FAMILLE (7) : VOLÉE — CE QUE RAPPORTE UN LANCER ─────────────────────────────────────────────
@@ -349,14 +332,6 @@ export function sequencePhaseOf(params: SequenceParams, round: number): {
     total,
     last: round >= total,
   };
-}
-
-/** TABLEAU DE MARQUE de la séquence en cours (affichage) — rendu par la définition du système, jamais
- *  dérivé par l'UI. `null` sans séquence, ou quand le système n'en déclare pas. */
-export function sequenceBoardOf(get: Get): SequenceBoard | null {
-  const seq = activeSequence(get);
-  if (!seq) return null;
-  return sequenceDefOf(seq)?.tableau?.(get, seq) ?? null;
 }
 
 /* ── LE CYCLE : ouvrir → clore → rouvrir/dénouer ─────────────────────────────────────────────────*/

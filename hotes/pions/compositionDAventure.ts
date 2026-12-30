@@ -38,7 +38,7 @@ export function sequellesDe(c: Parameters<typeof apparenceDuCombattant>[0]): Seq
   }));
 }
 
-export const busteDuMembre = configurer((c: Parameters<typeof apparenceDuCombattant>[0]) => buste(apparenceDuCombattant(c), 'heros'));
+export const busteDuMembre = configurer((c: Parameters<typeof apparenceDuCombattant>[0]) => buste(apparenceDuCombattant(c), 'groupe'));
 export const icone = configurer(dessinDeLIcone);
 type Icone = ReturnType<typeof icone>;
 export const signeDeVoie = configurer(marques.signeDeVoie);

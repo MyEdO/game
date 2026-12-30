@@ -48,8 +48,8 @@ const RATE_BLESSE = { kind: 'test', test: AGILITE, reussite: { kind: 'sequence',
 const MALUS: GameOp = { op: 'charMod', characteristic: 'sociabilite', mod: -20 };
 const PASSIF = [MALUS] as NonNullable<BattleZone['passive']>;
 
-const pion = (id: string, kind: 'heros' | 'ennemi', x: number, plus: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id, label: id, kind, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(40), ...(kind === 'ennemi' ? { porteurDeFiche: FICHE_DE_TEST } : {}), ...plus });
+const pion = (id: string, camp: 'groupe' | 'ennemis', x: number, plus: Partial<Combatant> = {}): Combatant =>
+  combattantDeTest({ id, label: id, camp, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(40), ...(camp === 'ennemis' ? { porteurDeFiche: FICHE_DE_TEST } : {}), ...plus });
 const agile = (c: Combatant, agilite: number): Combatant => ({ ...c, characteristics: { ...c.characteristics, agilite } });
 const zone = (plus: Partial<BattleZone>, tiles: BattleZone['tiles'] = discTiles({ x: 6, y: 5 }, 1)): BattleZone =>
   ({ label: 'Zone (fixture)', tiles, duration: { scale: 'permanent' }, casterId: 'mage', source: { kind: 'sort', id: 'foret-d-epines' }, ...plus });
@@ -58,9 +58,9 @@ const SCENE = (): Scene => ({ ...emptyScene('scene-test', 20, 11), metresPerTile
 
 function combat(zones: BattleZone[], ...tous: Combatant[]): Banc {
   const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE), desFixes: true });
-  const combatants = [pion('mage', 'heros', 1), ...tous], order = combatants.map((c) => c.id);
+  const combatants = [pion('mage', 'groupe', 1), ...tous], order = combatants.map((c) => c.id);
   banc.setState({
-    mode: 'battle', scene: SCENE(), party: combatants.filter((c) => c.kind === 'heros'),
+    mode: 'battle', scene: SCENE(), party: combatants.filter((c) => c.camp === 'groupe'),
     battle: { ...etatDeTourNeuf(), combatants, order, baseOrder: order, turn: order.length - 1, round: 1, log: [], over: null, zones: structuredClone(zones) },
   });
   return banc;
@@ -68,7 +68,7 @@ function combat(zones: BattleZone[], ...tous: Combatant[]): Banc {
 /** Le groupe en exploration, le mage à sa tête, en x = `x`. */
 function promenade(x: number, plus: { scene?: Partial<SceneDeLaPartie>; party?: Combatant[] } = {}): Banc {
   const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE), desFixes: true });
-  banc.setState({ mode: 'exploration', scene: { ...SCENE(), ...plus.scene }, party: plus.party ?? [pion('mage', 'heros', x), pion('h', 'heros', x)], partyPos: { x, y: 5 }, battle: null, journal: [] });
+  banc.setState({ mode: 'exploration', scene: { ...SCENE(), ...plus.scene }, party: plus.party ?? [pion('mage', 'groupe', x), pion('h', 'groupe', x)], partyPos: { x, y: 5 }, battle: null, journal: [] });
   return banc;
 }
 const qui = (banc: Banc, id: string): Combatant => (banc.getState().battle?.combatants ?? banc.getState().party).find((c) => c.id === id)!;
@@ -106,7 +106,7 @@ poserLesSorts(SOUFFLE);
 describe('ceux qu’une zone a pris', () => {
   const horreur = zone({ id: 'horreur', onCross: RATE_BLESSE, franchit: 'entree', passiveDesPris: PASSIF });
   it.each([['raté', 99, [3, -20]], ['réussi', 2, [0, 0]]] as const)('%s : le passif ne pèse que sur qui a raté son Test, jusqu’à sa sortie', (_cas, de, [perte, malus]) => {
-    const banc = combat([horreur], agile(pion('h', 'heros', 3), 40), pion('dedans', 'heros', 7));
+    const banc = combat([horreur], agile(pion('h', 'groupe', 3), 40), pion('dedans', 'groupe', 7));
     const nu = sociabilite(banc, 'h');
     suivre(banc, 'h', 3, 4, 5);
     draineCascade(banc.getState, 10, () => de);
@@ -121,12 +121,12 @@ describe('ceux qu’une zone a pris', () => {
 
 describe('`franchitAuDelaDe` : la moitié du Mouvement', () => {
   it.each([[[4, 5], 0], [[1, 2, 3, 4, 5, 6, 7], 3]] as const)('le chemin %j coûte %i', (xs, perte) => {
-    const banc = combat([zone({ onCross: BLESSE, franchitAuDelaDe: 'moitieDuMouvement' })], pion('h', 'heros', xs[0]));
+    const banc = combat([zone({ onCross: BLESSE, franchitAuDelaDe: 'moitieDuMouvement' })], pion('h', 'groupe', xs[0]));
     suivre(banc, 'h', ...xs);
     expect(40 - pv(banc, 'h')).toBe(perte);
   });
   it('hors de son tour, poussé, il ne presse pas le pas', () => {
-    const banc = combat([zone({ onCross: BLESSE, franchitAuDelaDe: 'moitieDuMouvement' })], pion('h', 'heros', 1));
+    const banc = combat([zone({ onCross: BLESSE, franchitAuDelaDe: 'moitieDuMouvement' })], pion('h', 'groupe', 1));
     banc.setState((s) => ({ battle: { ...s.battle!, turn: 0 } }));
     suivre(banc, 'h', 1, 2, 3, 4, 5, 6, 7);
     expect(40 - pv(banc, 'h')).toBe(0);
@@ -136,11 +136,11 @@ describe('`franchitAuDelaDe` : la moitié du Mouvement', () => {
 describe('une Charge arrêtée au bord d’une barrière', () => {
   const garde = zone({ id: 'garde', barriere: { test: AGILITE } });
   const charger = (agilite: number): Banc => {
-    const banc = combat([garde], agile(pion('e', 'heros', 3), agilite), pion('cible', 'ennemi', 9));
+    const banc = combat([garde], agile(pion('e', 'groupe', 3), agilite), pion('cible', 'ennemis', 9));
     armer(qui(banc, 'e'));
     banc.setState((s) => ({ battle: { ...s.battle!, turn: 1 } }));
     const e = qui(banc, 'e'), chemin = [3, 4, 5, 6, 7, 8].map((x) => ({ x, y: 5 }));
-    const glisses = menerAuBout(banc.getState, banc.setState, e, chemin[5], chemin, 'charge');
+    const { glisses } = menerAuBout(banc.getState, banc.setState, e, chemin[5], chemin, 'charge');
     draineCascade(banc.getState, 10, () => 50);
     qui(banc, 'e').chargedThisTurn = true;
     frapperAuBout(banc.getState, banc.setState, qui(banc, 'e'), qui(banc, 'cible'), { attackerId: 'e', targetId: 'cible', location: null, result: null }, undefined, glisses);
@@ -159,7 +159,7 @@ describe('l’IA devant une barrière à Test', () => {
   const garde = (ys: number[]) => zone({ id: 'garde', barriere: { test: AGILITE } }, ys.map((y) => ({ x: 10, y })));
   /** Le tour de l'IA qui mène `e`, parti de l'est de la barrière, vers sa cible à l'ouest : a-t-il éprouvé la barrière, et l'a-t-il passée ? */
   const tour = (agilite: number, ys: number[]): { eprouvee: boolean; passee: boolean } => {
-    const banc = combat([garde(ys)], agile(pion('e', 'ennemi', 12), agilite));
+    const banc = combat([garde(ys)], agile(pion('e', 'ennemis', 12), agilite));
     armer(qui(banc, 'e'));
     deplacer(banc, 'mage', 7);
     banc.setState((s) => ({ battle: { ...s.battle!, turn: 1 } }));
@@ -176,7 +176,7 @@ describe('l’IA devant une barrière à Test', () => {
 describe('les zones de scène', () => {
   it('portent le sens de leur traversée et leur barrière à Test, comme une zone de sort', () => {
     const [z] = sceneZonesToBattle([{ id: 'seuil', label: 'Seuil', area: { kind: 'rect', x: 5, y: 4, w: 3, h: 3 }, onCross: [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }], franchit: 'sortie', barriere: { test: { ...AGILITE, stake: { authored: 'Franchir le seuil.' } }, reussite: [{ op: 'condition', id: { id: 'sonne' } }] } } as unknown as SceneEffectZone]);
-    const banc = combat([z], agile(pion('h', 'heros', 3), 40));
+    const banc = combat([z], agile(pion('h', 'groupe', 3), 40));
     suivre(banc, 'h', 3, 4, 5, 6);
     draineCascade(banc.getState, 10, () => 2);
     expect([qui(banc, 'h').pos, hasCondition(qui(banc, 'h'), 'sonne'), 40 - pv(banc, 'h')]).toEqual([{ x: 6, y: 5 }, true, 0]);
@@ -194,7 +194,7 @@ describe('les tirs dans un vent qui gêne l’adversaire du poseur', () => {
     zone({ source, qui: { kind: 'not', of: adverse }, passive: [{ op: 'incomingAttackMod', mode: 'distance', amount: -10, vs: 'adverseDuDehors' }] as never }),
   ];
   const malus = (tireur: string, cible: string): number => {
-    const banc = combat(vents, pion('allie', 'heros', 6), pion('ailleurs', 'heros', 15), pion('dedans', 'ennemi', 7), pion('dehors', 'ennemi', 14));
+    const banc = combat(vents, pion('allie', 'groupe', 6), pion('ailleurs', 'groupe', 15), pion('dedans', 'ennemis', 7), pion('dehors', 'ennemis', 14));
     publier(banc);
     return attackModifiers(qui(banc, tireur), qui(banc, cible), ARC, { kind: 'distance' }, banc.getState().catalogue).mods
       .filter((m) => m.ref?.id === SILENCE.id).reduce((n, m) => n + m.value, 0);
@@ -204,7 +204,7 @@ describe('les tirs dans un vent qui gêne l’adversaire du poseur', () => {
     expect([malus('allie', 'dedans'), malus('mage', 'allie')]).toEqual([0, 0]);
   });
   it('un passif projeté sur la cible ne pèse qu’une fois', () => {
-    const banc = combat([zone({ source, passive: [{ op: 'incomingAttackMod', mode: 'distance', amount: -10 }] as never })], pion('allie', 'heros', 6), pion('dehors', 'ennemi', 14));
+    const banc = combat([zone({ source, passive: [{ op: 'incomingAttackMod', mode: 'distance', amount: -10 }] as never })], pion('allie', 'groupe', 6), pion('dehors', 'ennemis', 14));
     publier(banc);
     const { mods } = attackModifiers(qui(banc, 'dehors'), qui(banc, 'allie'), ARC, { kind: 'distance' }, banc.getState().catalogue);
     expect(mods.filter((m) => m.ref?.id === SILENCE.id).map((m) => m.value)).toEqual([-10]);
@@ -228,19 +228,19 @@ describe('au passage de l’exploration au combat et retour', () => {
     expect(JSON.stringify(banc.getState().journal)).toContain('"issue":"dissipee"');
   });
   it('le combat fini laisse sa zone en scène, sans l’id des zones que la scène pose déjà, et la sauvegarde la garde', () => {
-    const banc = combat([zone({ duration: { scale: 'rounds', left: 7 }, passive: PASSIF }), zone({ id: 'seuil' })], pion('h', 'heros', 6));
+    const banc = combat([zone({ duration: { scale: 'rounds', left: 7 }, passive: PASSIF }), zone({ id: 'seuil' })], pion('h', 'groupe', 6));
     const now = banc.getState().gameTime;
     banc.setState((s) => ({ scene: { ...s.scene!, effectZones: [{ id: 'seuil', label: 'Seuil', area: { kind: 'rect', x: 1, y: 1, w: 1, h: 1 } }] } }));
     banc.setState({ battle: null, mode: 'exploration', partyPos: { x: 6, y: 5 } });
     const gardees = [{ scale: 'clock', until: now + 7 }];
     expect(enJeu(banc).map((z) => z.duration)).toEqual(gardees);
-    expect(sociabilite(banc, 'h')).toBe(effectiveChar(pion('nu', 'heros', 1), 'sociabilite', banc.getState().catalogue) - 20);
+    expect(sociabilite(banc, 'h')).toBe(effectiveChar(pion('nu', 'groupe', 1), 'sociabilite', banc.getState().catalogue) - 20);
     chargerSurLeBanc(banc, sauverLeBanc(banc));
     expect(enJeu(banc).map((z) => z.duration)).toEqual(gardees);
   });
   it('l’inscription des pris passe du combat à l’exploration', () => {
-    const banc = combat([zone({ id: 'horreur', onCross: RATE_BLESSE, passiveDesPris: PASSIF, pris: ['h'], duration: { scale: 'clock', until: 1e9 } })], pion('h', 'heros', 6));
-    const nu = effectiveChar(pion('nu', 'heros', 1), 'sociabilite', banc.getState().catalogue);
+    const banc = combat([zone({ id: 'horreur', onCross: RATE_BLESSE, passiveDesPris: PASSIF, pris: ['h'], duration: { scale: 'clock', until: 1e9 } })], pion('h', 'groupe', 6));
+    const nu = effectiveChar(pion('nu', 'groupe', 1), 'sociabilite', banc.getState().catalogue);
     banc.setState({ battle: null, mode: 'exploration', partyPos: { x: 6, y: 5 } });
     expect([enJeu(banc)[0].pris, sociabilite(banc, 'h'), sociabilite(banc, 'mage')]).toEqual([['h'], nu - 20, nu]);
   });
@@ -249,7 +249,7 @@ describe('au passage de l’exploration au combat et retour', () => {
 describe('le groupe marche dans une zone posée', () => {
   const posee = (plus: Partial<BattleZone>) => ({ scene: { zonesPosees: [zone(plus)] } });
   it('chaque héros est pris à l’entrée, à chacun son Test, et l’effet de Round le prend tant qu’il y reste', () => {
-    const banc = promenade(4, { ...posee({ id: 'horreur', onCross: RATE_BLESSE, franchit: 'entree', passiveDesPris: PASSIF }), party: ['mage', 'h'].map((id) => agile(pion(id, 'heros', 4), 1)) });
+    const banc = promenade(4, { ...posee({ id: 'horreur', onCross: RATE_BLESSE, franchit: 'entree', passiveDesPris: PASSIF }), party: ['mage', 'h'].map((id) => agile(pion(id, 'groupe', 4), 1)) });
     const nu = sociabilite(banc, 'h');
     banc.getState().deplacerLeGroupe({ x: 5, y: 5 });
     draineCascade(banc.getState, 20, () => 99);
@@ -267,7 +267,7 @@ describe('le groupe marche dans une zone posée', () => {
     franche.getState().deplacerLeGroupe({ x: 5, y: 5 });
     expect(franche.getState().partyPos).toEqual({ x: 4, y: 5 });
     for (const [agilite, x] of [[1, 4], [99, 5]]) {
-      const banc = promenade(4, { ...posee({ id: 'garde', barriere: { test: AGILITE } }), party: [agile(pion('mage', 'heros', 4), agilite)] });
+      const banc = promenade(4, { ...posee({ id: 'garde', barriere: { test: AGILITE } }), party: [agile(pion('mage', 'groupe', 4), agilite)] });
       banc.getState().deplacerLeGroupe({ x: 5, y: 5 });
       draineCascade(banc.getState, 20);
       expect(banc.getState().partyPos).toEqual({ x, y: 5 });
@@ -282,7 +282,7 @@ describe('l’altitude', () => {
     publier(banc);
   };
   it('met le porteur hors du corps à corps, l’éloigne du tireur, et le redescend à l’échéance', () => {
-    const banc = combat([], pion('h', 'heros', 6), pion('e', 'ennemi', 7));
+    const banc = combat([], pion('h', 'groupe', 6), pion('e', 'ennemis', 7));
     const d = () => distanceDeCombat(banc.getState().scene, qui(banc, 'e'), qui(banc, 'h'));
     const auSol = d();
     elever(banc);
@@ -317,7 +317,7 @@ describe('la fin d’une altitude (VDM 27 l.65)', () => {
     ['à la dissipation', (banc) => { leverLeSort(banc.getState, banc.setState, banc.getState().battle!.combatants, { spellId: COLLET.id, casterId: 'mage' }, true); draineCascade(banc.getState, 40); }],
   ];
   it.each(fins)('%s, le porteur redescend et tombe', (_cas, finir) => {
-    const banc = combat([], pion('e', 'ennemi', 15));
+    const banc = combat([], pion('e', 'ennemis', 15));
     lancer(banc, COLLET);
     expect([qui(banc, 'mage').pos?.h, pv(banc, 'mage')]).toEqual([8, 40]);
     finir(banc);
@@ -328,7 +328,7 @@ describe('la fin d’une altitude (VDM 27 l.65)', () => {
 
 describe('une brume qui laisse voir de près', () => {
   it('la vue la perce jusqu’à `vueMaxM`, pas au-delà', () => {
-    const banc = combat([zone({ vueMaxM: 4 }, discTiles({ x: 8, y: 5 }, 3))], pion('h', 'heros', 6));
+    const banc = combat([zone({ vueMaxM: 4 }, discTiles({ x: 8, y: 5 }, 3))], pion('h', 'groupe', 6));
     const s = banc.getState(), voit = (x: number) => losClear(s.scene!, { x: 6, y: 5 }, { x, y: 5 }, voileDuLieu(s, null), s.catalogue);
     expect([voit(8), voit(10), voit(12)]).toEqual([true, true, false]);
   });
@@ -338,7 +338,7 @@ describe('la lumière qui perce les ténèbres', () => {
   it('éclaire son rayon dans une zone de ténèbres, une autre lumière non', () => {
     const noir = zone({ lumiere: 'tenebres' }, discTiles({ x: 8, y: 5 }, 2));
     const vu = (light: object) => {
-      const h = pion('h', 'heros', 5, { activeEffects: [{ label: 'lueur', bonus: 0, duration: { scale: 'permanent' }, light }] } as unknown as Partial<Combatant>);
+      const h = pion('h', 'groupe', 5, { activeEffects: [{ label: 'lueur', bonus: 0, duration: { scale: 'permanent' }, light }] } as unknown as Partial<Combatant>);
       const banc = combat([noir], h);
       return perceivedTiles(banc.getState(), qui(banc, 'h')).has('8,5,0');
     };
@@ -349,7 +349,7 @@ describe('la lumière qui perce les ténèbres', () => {
 describe('les flammes que l’on porte', () => {
   it('une flamme nue s’éteint, une lumière sans flamme reste', () => {
     const effet = (feu?: true) => ({ label: 'lueur', bonus: 0, duration: { scale: 'permanent' }, light: { radiusM: 5, ...(feu ? { feu } : {}) } });
-    const banc = combat([], pion('h', 'heros', 1, { activeEffects: [effet(true), effet()] } as unknown as Partial<Combatant>));
+    const banc = combat([], pion('h', 'groupe', 1, { activeEffects: [effet(true), effet()] } as unknown as Partial<Combatant>));
     lancer(banc, SOUFFLE, 'h');
     expect(qui(banc, 'h').activeEffects!.map((e) => !!e.light)).toEqual([false, true]);
   });

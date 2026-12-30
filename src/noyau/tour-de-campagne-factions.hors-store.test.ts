@@ -14,6 +14,8 @@ import type { DureeEnJours } from '../data/schemas/grammaire/valeurs/durees';
 import { nomDe } from '../engine/nom';
 import { tenantDe } from '../engine/factions';
 import { t } from '../i18n';
+import { bourseOf } from '../engine/bourse';
+import { toBrass } from '../engine/money';
 import type { Combatant } from '../engine/types';
 import type { WorldMap } from './worldMap';
 import type { Scene } from './monde/scene';
@@ -309,6 +311,21 @@ describe('le repli, le recrutement au lieu de la faction et la dissolution (MyEd
     }
   });
 
+  it('à un lieu, la compagnie de l’IA laisse ses morts, leur bourse prise ; un recherché mort reste (MyEdO/game#7825)', () => {
+    const mandat = { lieu: N, vivant: 240, poseur: GUILDE };
+    for (const [casier, restent] of [[undefined, ['debout']], [{ mandats: [mandat] }, ['debout', 'tombe']]] as const) {
+      const { r, ligue } = ligueAuxVivres(N, (h) => ({ ...h, dead: true, ...(casier && { casier: casier as never }) }), 500);
+      try {
+        resoudreAuSiege(r);
+        const membres = effectifDeLaCompagnie(r.partie.etat(), ligue as never);
+        expect(membres.map((h) => h.id).sort()).toEqual(restent);
+        expect(toBrass(bourseOf(membres.find((h) => h.id === 'debout')!)), 'la bourse du mort avec la sienne').toBeGreaterThan(500);
+      } finally {
+        r.partie.fermer();
+      }
+    }
+  });
+
   it('au-dessus de son seuil, la compagnie sans le sou dont un membre hors de combat est privé travaille sur l’agglomération où elle se tient, motif replier (MyEdO/game#6112, MyEdO/game#7147)', () => {
     const { r, ligue } = ligueAuxVivres(N, (h) => affame(aTerre(h)));
     try {
@@ -465,7 +482,7 @@ describe('les levées (MyEdO/game#5959)', () => {
     const semaine = leveesAuxTours((J) => J, 100);
     expect(semaine.compagnies, 'un tour d’une semaine au rythme d’un jour : une levée par jour franchi').toBe(semaine.J);
     expect(semaine.faits, 'chacune son fait `levee`').toBe(semaine.J);
-    expect(leveesAuxTours(() => 1, 100).compagnies, 'autant que ses tours d’un jour').toBe(semaine.compagnies);
+    expect(leveesAuxTours(() => 1, 100).faits, 'autant que ses tours d’un jour').toBe(semaine.compagnies);
     expect(leveesAuxTours((J) => J, 3).compagnies, 'sous un plafond de 3 : trois, puis rien').toBe(3);
   });
 

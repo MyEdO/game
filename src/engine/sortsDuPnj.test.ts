@@ -105,7 +105,7 @@ describe('Magie des Arcanes et Traits de lanceur : rien d’office, l’auteur c
   });
 
   it('Lanceur de Sorts ouvre les Sorts ; Miracles (Taal), les Miracles de Taal', () => {
-    expect(refusDesSortsChoisis(pnj([], [{ id: 'lanceur-de-sorts', arg: 'chaos' }]), ['flechette', 'cauteriser', 'aspect-sublime'], CAT)).toBeUndefined();
+    expect(refusDesSortsChoisis(pnj([], [{ id: 'lanceur-de-sorts', arg: 'tzeentch' }]), ['flechette', 'cauteriser', 'aspect-sublime'], CAT)).toBeUndefined();
     expect(refusDesSortsChoisis(pnj([], [{ id: 'miracles', arg: 'taal' }]), ['bondissant-comme-un-cerf'], CAT)).toBeUndefined();
   });
 });

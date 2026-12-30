@@ -13,20 +13,22 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import {
   oupsTable,
   oupsMisfire,
-  incidentDeLaMunition,
+  ratesPropresDe,
   incidentDeTirDuCoeur,
   tablesDIncidentDeTir,
   type OupsKind,
   type TableDIncident,
 } from '../data/schemas/catalogue/oups';
 import type { QualityCapabilities } from '../data/schemas/defs/objets/qualities';
-import { resolveQualities, isUnbreakable, qualiteACapacite } from './qualities/dispatch';
+import { dangerousNine, resolveQualities, isUnbreakable, qualiteACapacite } from './qualities/dispatch';
+import { maxFingersLostForWeapon } from './trauma';
 import { solideSaveThreshold, sauvegardeImperdable } from './weaponDamage';
 import { lireSalveMisfire, TABLE_SALVE_MISFIRE } from './artilleryMisfire';
 import type { DemandeDe } from './faitsDOp';
 import type { SourceDeSauvegarde } from './traits/dispatch';
 import { t } from '../i18n';
-import { objetSourceDeLArme } from './weaponLoad';
+import { objetSourceDeLArme, type WeaponLoadState } from './weaponLoad';
+import { weaponIdentity } from './items/arme';
 
 export interface OupsResolved {
   /** Sa rangée, dans la catégorie Codex `oups`, ou `issuesDIncidentDeTir` sous une table de l'Incident de Tir. */
@@ -40,14 +42,17 @@ export interface OupsResolved {
   jetDuTest?: number;
   /** L'arme de cet Incident de Tir explose, touchant à ce DR ; absent, elle ne part pas ; `parSalve` : une touche par
    *  tir de Salve restant (`touchesDeLExplosion`). LDB 14 l.34 ; CRB 036 l.108-113 ; DPG 24 l.19 */
-  explosion?: { dr: number; parSalve?: true };
+  explosion?: { dr: number; parSalve?: true; radiusM?: number };
   /** Les Actions, à jeter, qui dégagent et rechargent l'arme à la place de sa Recharge. DPG 27 l.16 */
   degagement?: DiceSpec;
   /** Les Rounds, à jeter, où le coup reste coincé dans sa pièce : à leur terme il repart, ou y éclate à ce DR. DPG 30 l.165-167 */
   minuterie?: { rounds: DiceSpec; explosion?: { dr: number } };
   /** La chance sur 100 que l'arme reste chargée et tire au Round suivant. DPG 27 l.17 */
   longFeu?: number;
+  /** Ce que la rangée des ratés propres fait de l'arme, de son projectile et de ceux qui l'entourent. LRCC 21 l.137-203 */
+  rate?: Pick<IssueDeRate, 'detruite' | 'resteChargee' | 'toucheAffaiblie' | 'souffles' | 'chute' | 'surchauffe'>;
 }
+type IssueDeRate = NonNullable<ReturnType<typeof ratesPropresDe>>['table']['entries'][number];
 
 /** La table que tire une Maladresse : le Tableau des Oups !, ou une de l'Incident de Tir. CRB 036 l.102 ; DPG 30 l.159 */
 export type TableauDeMaladresse = 'oups' | TableDIncident;
@@ -69,6 +74,12 @@ export function isFumble(roll: number, success: boolean, fingersLost = 0): boole
   return unit >= 1 && unit <= fingersLost;
 }
 
+/** Le jet naturel `jet` d'un Test de Corps à corps fait `arme` en main est-il une Maladresse de `porteur` ? LDB 14 l.19 ;
+ *  LDB 62 l.313 ; LDB 18 l.249 */
+export function testMaladroit({ roll, success }: { roll: number; success: boolean }, arme: Weapon | undefined, porteur: Combatant | undefined, cat: Catalogue): boolean {
+  return isFumble(roll, success, porteur && arme ? maxFingersLostForWeapon(porteur, arme, cat) : 0) || dangerousNine(arme, roll, success, cat);
+}
+
 /** LDB 14 l.34 ; LDB 85 l.249 ; LDB 62 l.176 ; AA 78 l.17, l.31 ; #4345 */
 export function armeAPoudre(w: Weapon, cat: Catalogue = catalogueDuProcessus()): boolean {
   const groupe = groupeDeLArme(w, cat);
@@ -88,13 +99,19 @@ export const incidentAChaqueTir = (arme: Weapon, cat: Catalogue): boolean => cau
 const exploseDeSaSalve = (arme: Weapon, cat: Catalogue): boolean =>
   !!incidentDeTirDuCoeur(cat).table && resolveQualities(arme, cat).some((r) => r.caps?.explosionDeSalve);
 
+/** Les ratés propres au tir de `arme` : ceux de la munition qu'elle tire, sinon les siens. DPG 30 l.159 ; LRCC 21 l.137-203 */
+const ratesPropresDeLArme = (arme: Weapon, cat: Catalogue) => ratesPropresDe(arme.munition, cat) ?? ratesPropresDe(weaponIdentity(arme), cat);
+
+/** Tout tir manqué de `arme` tire-t-il ses ratés, sa Maladresse ou non. LRCC 21 l.167 */
+export const rateATousSesEchecs = (arme: Weapon, cat: Catalogue): boolean => ratesPropresDeLArme(arme, cat)?.jets === 'rates';
+
 /** L'Incident de Tir que cause ce jet de Maladresse sous le cœur de `cat` : résolu par le jet même, ou à tirer sur sa
- *  table (`desDOups`) ; `null` hors incident, dont les jets sont ceux de la munition fusionnée à l'arme, sinon de la qualité
+ *  table (`desDOups`) ; `null` hors incident, dont les jets sont ceux des ratés propres (`ratesPropresDeLArme`), sinon de la qualité
  *  `incidentDeTir` de l'arme, sinon ceux du cœur ; `auLoin` : le coup vise au-delà de la Portée moyenne. LDB 14 l.19, l.34 ; CRB 036 l.102 ; DPG 24 l.19 ; DPG 25 l.64 ;
  *  DPG 27 l.42, l.58 ; DPG 30 l.159 ; ADE I 41 l.99 */
 export function incidentDeTir(arme: Weapon, jetDeMaladresse: number, cat: Catalogue = catalogueDuProcessus(), auLoin = false): Maladresse | null {
-  const deLaMunition = incidentDeLaMunition(arme.munition, cat);
-  if (deLaMunition) return isDoubleRoll(jetDeMaladresse) ? { tableau: deLaMunition.tableau, jetDuTest: jetDeMaladresse } : null;
+  const propres = ratesPropresDeLArme(arme, cat);
+  if (propres) return propres.jets !== 'doubles' || isDoubleRoll(jetDeMaladresse) ? { tableau: propres.tableau, jetDuTest: jetDeMaladresse } : null;
   if (!armeAPoudre(arme, cat)) return null;
   const { jets, table } = incidentDeTirDuCoeur(cat);
   const pair = jetDeMaladresse % 2 === 0;
@@ -111,12 +128,32 @@ export function incidentDeTir(arme: Weapon, jetDeMaladresse: number, cat: Catalo
   return { id, roll: jetDeMaladresse, kind: 'misfire', label, explosion: { dr: jetDeMaladresse % 10 } };
 }
 
-/** Ce que lit le dé `die` tombé sur `tableau`. LDB 14 l.21-30 ; CRB 036 l.108-113 */
-export function lireLesOups(die: number, tableau: TableauDeMaladresse, cat: Catalogue): OupsResolved {
+/** L'explosion de `arme` au bout de sa surchauffe, au jet `jet` de sa dernière attaque : la rangée de sa table qui explose. LRC 073 l.51-52 */
+export function explosionDeSurchauffe(arme: Weapon, jet: number, cat: Catalogue): OupsResolved {
+  const propres = garanti(ratesPropresDeLArme(arme, cat), weaponIdentity(arme), 'table des ratés de l’arme en surchauffe');
+  const rangee = garanti(propres.table.entries.find((e) => e.explosion), weaponIdentity(arme), 'rangée qui explose');
+  return { ...lireLesOups(rangee.min, { tableau: propres.tableau, jetDuTest: jet }, cat), jetDuTest: jet };
+}
+
+/** L'Oups `r` d'une arme en `surchauffe` : son explosion garde les Dégâts de l'arme froide. LRC 073 l.52 */
+export const sansLaSurchauffe = (r: OupsResolved, surchauffe: WeaponLoadState['surchauffe']): OupsResolved =>
+  (r.explosion && surchauffe ? { ...r, explosion: { ...r.explosion, dr: r.explosion.dr - surchauffe.damage } } : r);
+
+/** La rangée de la table `tableau` de l'Incident de Tir où tombe le dé `die`. CRB 036 l.108-113 */
+const rangeeDeLIncident = (die: number, tableau: TableDIncident, cat: Catalogue): IssueDeRate =>
+  findTableEntry(garanti(tablesDIncidentDeTir(cat).get(tableau), tableau, 'table de l’Incident de Tir').entries, die);
+
+/** Le DR de l'explosion d'une rangée : le sien, ou le dé des unités du jet `jet` du Test de tir. LDB 14 l.34 ; LRCC 21 l.189 */
+export const drDeLExplosion = ({ dr }: NonNullable<IssueDeRate['explosion']>, jet: number): number => (dr === 'unites' ? jet % 10 : dr);
+
+/** Ce que lit le dé `die` tombé sur le tableau de `m`. LDB 14 l.21-30 ; CRB 036 l.108-113 ; LRCC 21 l.137-203 */
+export function lireLesOups(die: number, { tableau, jetDuTest: jet }: MaladresseATirer, cat: Catalogue): OupsResolved {
   if (tableau !== 'oups') {
-    const rangee = findTableEntry(garanti(tablesDIncidentDeTir(cat).get(tableau), tableau, 'table de l’Incident de Tir').entries, die);
-    const { id, label, explosion, degagement, longFeu, minuterie } = rangee;
-    return { id, roll: die, kind: 'misfire', label, ...(degagement ? { degagement } : {}), ...(longFeu ? { longFeu } : {}),
+    const { id, label, explosion: touche, degagement, longFeu, minuterie, detruite, resteChargee, toucheAffaiblie, souffles, chute, surchauffe } = rangeeDeLIncident(die, tableau, cat);
+    const explosion = touche && { ...touche, dr: drDeLExplosion(touche, jet) };
+    const rate = [detruite, resteChargee, toucheAffaiblie, souffles, chute, surchauffe].some((x) => x !== undefined)
+      ? { detruite, resteChargee, toucheAffaiblie, souffles, chute, surchauffe } : undefined;
+    return { id, roll: die, kind: 'misfire', label, ...(degagement ? { degagement } : {}), ...(longFeu ? { longFeu } : {}), ...(rate ? { rate } : {}),
       ...(minuterie ? { minuterie: { rounds: minuterie, ...(explosion ? { explosion } : {}) } } : explosion ? { explosion } : {}) };
   }
   const entry = findTableEntry(oupsTable(cat), die);
@@ -132,13 +169,23 @@ export const CLE_DE_LA_TABLE_DE_SALVE = 'salve-table';
 
 /** La clé du dé de la table de la Maladresse, le premier de sa grappe (`desDOups`). */
 export const CLE_TIRAGE = 'tirage';
+/** La clé du dé du Tableau des Oups !, où la rangée tirée renvoie. LRCC 21 l.189 */
+export const CLE_RENVOI = 'tirage-oups';
+
+/** La table dont la Maladresse `m` attend le dé, et la clé de ce dé ; `null` une fois tirée. LRCC 21 l.189 */
+function tirageAttendu(m: MaladresseATirer, des: ReadonlyMap<string, number>, cat: Catalogue): { cle: string; tirage: MaladresseATirer } | null {
+  const die = des.get(CLE_TIRAGE);
+  if (die === undefined) return { cle: CLE_TIRAGE, tirage: m };
+  if (m.tableau === 'oups' || !rangeeDeLIncident(die, m.tableau, cat).oups || des.has(CLE_RENVOI)) return null;
+  return { cle: CLE_RENVOI, tirage: { ...m, tableau: 'oups' } };
+}
 
 /** Ce que la Maladresse `m` a tiré, `null` tant que son dé n'est pas tombé (`des`). */
 export function oupsTire(m: Maladresse, des: ReadonlyMap<string, number>, cat: Catalogue): OupsResolved | null {
   if (!estATirer(m)) return m;
-  const die = des.get(CLE_TIRAGE);
-  if (die === undefined) return null;
-  return { ...lireLesOups(die, m.tableau, cat), jetDuTest: m.jetDuTest };
+  if (tirageAttendu(m, des, cat)) return null;
+  const renvoi = des.get(CLE_RENVOI);
+  return { ...lireLesOups(renvoi ?? garanti(des.get(CLE_TIRAGE), CLE_TIRAGE, 'dé de la Maladresse'), renvoi === undefined ? m : { ...m, tableau: 'oups' }, cat), jetDuTest: m.jetDuTest };
 }
 
 /** LA LECTURE que la porte fera du dé demandé par la grappe (#1508 T3b-4) : un SEUIL « 1d10 ≥ Indice »
@@ -180,7 +227,9 @@ const deSolide = (cle: string, indice: number, arme: string): DemandeDeCasse =>
 /**
  * LES DÉS QUE CETTE MALADRESSE DEMANDE ENCORE À LA PORTE (#1508 T3b-4) — PURE et ORDONNÉE, `des` les dés déjà tombés.
  *
- *  - `tirage`      : la table de la Maladresse (LDB 14 l.21-30 ; CRB 036 l.102) ; les suivants dépendent de sa rangée ;
+ *  - `tirage`      : la table de la Maladresse (LDB 14 l.21-30 ; CRB 036 l.102), puis celle où sa rangée renvoie
+ *                    (LRCC 21 l.189) ; les suivants dépendent de la rangée ;
+ *  - `cote`        : le côté où dévie le projectile d'un raté latéral (LRCC 21 l.138) ;
  *  - `solide`      : la Sauvegarde Solide (`LDB 60 l.30`), dès qu'une cause au moins casse l'arme —
  *                    Bâclé (`LDB 60 l.50`), Incident de tir (`LDB 14 l.34`) ;
  *  - `salve-table` : une arme à Atout *Salve* tire EN PLUS sur sa table (`AA 79 l.38`), hors `exploseDeSaSalve` (`DPG 24 l.19`) ;
@@ -194,7 +243,8 @@ const deSolide = (cle: string, indice: number, arme: string): DemandeDeCasse =>
  * L'applier sert la PREMIÈRE ; aucune, la Maladresse s'applique.
  */
 export function desDOups(c: Combatant, weapon: Weapon, m: Maladresse, des: ReadonlyMap<string, number>, cat: Catalogue): DemandeDeCasse[] {
-  if (estATirer(m) && !des.has(CLE_TIRAGE)) return [{ cle: CLE_TIRAGE, libelle: t('step.maladresse'), lecture: { kind: 'table', tableId: m.tableau } }];
+  const attendu = estATirer(m) && tirageAttendu(m, des, cat);
+  if (attendu) return [{ cle: attendu.cle, libelle: t('step.maladresse'), lecture: { kind: 'table', tableId: attendu.tirage.tableau } }];
   const r = garanti(oupsTire(m, des, cat), c.id, 'tirage de la Maladresse');
   const out: DemandeDeCasse[] = [];
   const indice = casseSurMaladresse(weapon, r, cat, des) ? seuilSolide(c, weapon, cat) : null;
@@ -202,6 +252,7 @@ export function desDOups(c: Combatant, weapon: Weapon, m: Maladresse, des: Reado
   if (r.kind === 'misfire' && qualiteACapacite(weapon, 'salvo', cat) && !exploseDeSaSalve(weapon, cat)) out.push({ cle: CLE_DE_LA_TABLE_DE_SALVE, libelle: t('step.salveMisfire', { weapon: weapon.label }), lecture: { kind: 'table', tableId: TABLE_SALVE_MISFIRE } });
   if (r.longFeu) out.push({ cle: CLE_LONG_FEU, spec: { n: 1, sides: 100 }, libelle: t('step.longFeu', { weapon: weapon.label, chance: r.longFeu }), lecture: { kind: 'rang' } });
   if (r.degagement && !(r.longFeu && (des.get(CLE_LONG_FEU) ?? 0) <= r.longFeu)) out.push({ cle: CLE_DEGAGEMENT, spec: r.degagement, libelle: t('step.degagement', { weapon: weapon.label }), lecture: { kind: 'rang' } });
+  if (r.rate?.chute?.lateral) out.push({ cle: CLE_COTE, spec: { n: 1, sides: 10 }, libelle: t('step.coteDeLaDeviation', { weapon: weapon.label }), lecture: { kind: 'rang' } });
   if (r.minuterie) out.push({ cle: CLE_MINUTERIE, spec: r.minuterie.rounds, libelle: t('step.minuterie', { weapon: weapon.label }), lecture: { kind: 'rang' } });
   return out.filter((d) => !des.has(d.cle));
 }
@@ -210,12 +261,14 @@ export function desDOups(c: Combatant, weapon: Weapon, m: Maladresse, des: Reado
 const CLE_LONG_FEU = 'long-feu';
 const CLE_DEGAGEMENT = 'degagement';
 const CLE_MINUTERIE = 'minuterie';
+/** La clé du dé du côté où dévie un projectile. LRCC 21 l.138 */
+export const CLE_COTE = 'cote';
 
 /** Ce que l'Incident de Tir `r` laisse de la charge de l'arme, ses dés tombés : le coup encore en chambre, coincé sous sa
- *  `minuterie`, ou l'arme à recharger, en ces Actions quand il les fixe. CRB 036 l.112 ; DPG 27 l.16-17 ; DPG 30 l.165-167 */
+ *  `minuterie`, ou l'arme à recharger, en ces Actions quand il les fixe. CRB 036 l.112 ; DPG 27 l.16-17 ; DPG 30 l.165-167 ; LRCC 21 l.203 */
 export function chargeApresIncident(r: OupsResolved, des: ReadonlyMap<string, number>): 'chargee' | { minuterie: MinuterieDePiece } | { degagement: number | undefined } {
   if (r.minuterie) return { minuterie: { rounds: garanti(des.get(CLE_MINUTERIE), CLE_MINUTERIE, 'dé de la minuterie'), ...(r.minuterie.explosion ? { explosion: { ...r.minuterie.explosion } } : {}) } };
-  return r.longFeu && (des.get(CLE_LONG_FEU) ?? 0) <= r.longFeu ? 'chargee' : { degagement: des.get(CLE_DEGAGEMENT) };
+  return r.rate?.resteChargee || (r.longFeu && (des.get(CLE_LONG_FEU) ?? 0) <= r.longFeu) ? 'chargee' : { degagement: des.get(CLE_DEGAGEMENT) };
 }
 
 /** Les touches de l'explosion `r` : une, ou une par tir de Salve restant dans l'arme, une au moins. DPG 24 l.19 */
@@ -228,10 +281,10 @@ export const exploseAuHasard = (arme: Weapon, r: OupsResolved, cat: Catalogue): 
 /** La clé de LA Sauvegarde Solide d'une Maladresse — celle que chaque cause de cassure lit. */
 export const CLE_SOLIDE = 'solide';
 
-/** LDB 60 l.50 ; LDB 14 l.34 ; CRB 036 l.113 ; AA 79 l.48-50 ; EW 19 l.99-101 */
+/** LDB 60 l.50 ; LDB 14 l.34 ; CRB 036 l.113 ; AA 79 l.48-50 ; EW 19 l.99-101 ; LRCC 21 l.201 */
 export function casseSurMaladresse(weapon: Weapon, r: OupsResolved, cat: Catalogue = catalogueDuProcessus(), des?: ReadonlyMap<string, number>): boolean {
   const salve = des?.get(CLE_DE_LA_TABLE_DE_SALVE);
-  return !!qualiteACapacite(weapon, 'casseSurMaladresse', cat) || !!r.explosion || (salve !== undefined && lireSalveMisfire(salve, 0, cat).destroyed);
+  return !!qualiteACapacite(weapon, 'casseSurMaladresse', cat) || !!r.explosion || !!r.rate?.detruite || (salve !== undefined && lireSalveMisfire(salve, 0, cat).destroyed);
 }
 
 /** LDB 60 l.30 ; LDB 62 l.278 */

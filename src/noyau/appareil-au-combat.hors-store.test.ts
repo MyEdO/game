@@ -61,18 +61,18 @@ const offertes = () => offresDe(['decollage', 'atterrissage']);
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
 /** Le soldat du groupe face à `vehicule` authoré à `altitude`, un pilote et un arbalétrier à bord, un voisin au sol. */
-function lancer({ vehicule = 'dirigeable-moyen', altitude, side = 'ennemi', x = 20 }: { vehicule?: string; altitude?: number; side?: AuthoredEnemy['side']; x?: number } = {}): void {
+function lancer({ vehicule = 'dirigeable-moyen', altitude, camp = 'ennemis', x = 20 }: { vehicule?: string; altitude?: number; camp?: AuthoredEnemy['camp']; x?: number } = {}): void {
   const marin = (skills: object[], pos: { x: number; y: number }, plus: object = {}) => ({
     statblock: { type: 'statblock', label: 'Aérostier', char: { initiative: 30, endurance: 30, force: 30, agilite: 30, 'capacite-de-tir': 40, 'capacite-de-combat': 40 }, skills, traits: [{ id: 'a-distance', arg: 'arbalete', value: 8, range: 60 }] },
-    pos, side, ...plus,
+    pos, camp, ...plus,
   });
   const scene = avecRencontres(arena({ id: 'champ', label: 'Champ', w: 60, h: 20, heroStart: { x: 40, y: 8 } }), [{
     id: 'e', enemies: [
-      { vehicule: { id: vehicule }, label: 'Appareil', pos: { x, y: 8 }, facing: 'E', side, crewIds: [PILOTE, SERVANT], ...(altitude ? { altitude } : {}) },
+      { vehicule: { id: vehicule }, label: 'Appareil', pos: { x, y: 8 }, facing: 'E', camp, crewIds: [PILOTE, SERVANT], ...(altitude ? { altitude } : {}) },
       marin([{ id: 'voile', spec: 'aeronef', value: PILOTAGE }, { id: 'savoir', spec: 'ingenierie', value: 40 }], { x, y: 8 }, { station: { id: 'pont' } }),
       marin([], { x, y: 8 }, { station: { id: 'pont' } }),
       marin([], { x: 34, y: 14 }),
-      marin([], { x: 58, y: 18 }, { side: 'ennemi' }),
+      marin([], { x: 58, y: 18 }, { camp: 'ennemis' }),
     ] as never,
   }]);
   banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat') });
@@ -87,7 +87,7 @@ const jouer = (d100: number, geste: () => void): void => lesDesA(1, d100, () => 
 
 describe('décoller et se poser', () => {
   it('le pilote décolle à l’altitude de croisière, au Test réussi, de son Mouvement', () => {
-    lancer({ side: 'allie' });
+    lancer({ camp: 'groupe' });
     aLui(PILOTE);
     expect(offertes()).toEqual(['decollage']);
     jouer(DECOLLAGE - 10, () => g().decoller());
@@ -99,7 +99,7 @@ describe('décoller et se poser', () => {
   });
 
   it('raté, il reste au sol, le Mouvement pris', () => {
-    lancer({ side: 'allie' });
+    lancer({ camp: 'groupe' });
     aLui(PILOTE);
     jouer(DECOLLAGE + 1, () => g().decoller());
     expect(altitudes()).toEqual([undefined, undefined, undefined]);
@@ -107,7 +107,7 @@ describe('décoller et se poser', () => {
   });
 
   it('se pose au Test réussi, reste en vol au Test raté', () => {
-    lancer({ side: 'allie', altitude: 60 });
+    lancer({ camp: 'groupe', altitude: 60 });
     expect(altitudes(), 'posé en vol par son auteur').toEqual([60, 60, 60]);
     aLui(PILOTE);
     expect(offertes()).toEqual(['atterrissage']);
@@ -119,7 +119,7 @@ describe('décoller et se poser', () => {
   });
 
   it('une case tenue au sol refuse l’atterrissage, rien n’est dépensé', () => {
-    lancer({ side: 'allie', altitude: 60 });
+    lancer({ camp: 'groupe', altitude: 60 });
     lu(VOISIN).pos = { ...lu(COQUE).pos! };
     aLui(PILOTE);
     jouer(1, () => g().sePoser());
@@ -128,16 +128,16 @@ describe('décoller et se poser', () => {
   });
 
   it('ni qui ne sait pas piloter, ni l’équipage d’un navire', () => {
-    lancer({ side: 'allie' });
+    lancer({ camp: 'groupe' });
     aLui(SERVANT);
     expect(offertes()).toEqual([]);
-    lancer({ side: 'allie', vehicule: 'cogue' });
+    lancer({ camp: 'groupe', vehicule: 'cogue' });
     aLui(PILOTE);
     expect(offertes()).toEqual([]);
   });
 
   it('au sol, il ne manœuvre ni n’avance, et le dit ; en vol, il manœuvre', () => {
-    lancer({ side: 'allie' });
+    lancer({ camp: 'groupe' });
     aLui(PILOTE);
     g().manoeuvrerLeNavire(PILOTE);
     const raison = { motif: 'auSol', qui: 'Appareil' } as const;
@@ -158,7 +158,7 @@ describe('prendre et perdre de l’altitude (DPG 28 l.19 ; EER 014 l.45, l.109)'
   const GESTES = ['prendre-de-l-altitude', 'perdre-de-l-altitude'];
   const M_EN_PIEDS = 18;
   const aBord = (altitude: number, critiques = 0) => {
-    lancer({ side: 'allie', altitude });
+    lancer({ camp: 'groupe', altitude });
     lu(COQUE).critEntriesSuffered = Array.from({ length: critiques }, () => 'ballon-aerien');
     aLui(PILOTE);
   };
@@ -205,10 +205,10 @@ describe('prendre et perdre de l’altitude (DPG 28 l.19 ; EER 014 l.45, l.109)'
   });
 
   it('ni au sol, ni à qui ne pilote pas', () => {
-    lancer({ side: 'allie' });
+    lancer({ camp: 'groupe' });
     aLui(PILOTE);
     expect(offresDe(GESTES)).toEqual([]);
-    lancer({ side: 'allie', altitude: 100 });
+    lancer({ camp: 'groupe', altitude: 100 });
     aLui(SERVANT);
     expect(offresDe(GESTES)).toEqual([]);
   });
@@ -221,8 +221,8 @@ function pilote(vehicule = 'gyrocoptere'): string {
   const champ = arena({ id: 'champ', label: 'Champ', w: 60, h: 20, heroStart: { x: 20, y: 8 } });
   banc.setState({ party: [chasseur, ...groupeDeScenario(idsDeTest, 'soldat')] });
   g().lancerLaScene(avecRencontres(champ, [{ id: 'e', enemies: [
-    { vehicule: { id: vehicule }, label: 'Appareil', pos: { x: 22, y: 8 }, facing: 'E', side: 'allie' },
-    { creature: { id: 'soldat' }, pos: { x: 45, y: 8 }, side: 'ennemi' },
+    { vehicule: { id: vehicule }, label: 'Appareil', pos: { x: 22, y: 8 }, facing: 'E', camp: 'groupe' },
+    { creature: { id: 'soldat' }, pos: { x: 45, y: 8 }, camp: 'ennemis' },
   ] as never }]));
   g().lancerLeCombat('e');
   lancerLeRoundDu(banc);
@@ -355,14 +355,14 @@ describe('mener un appareil au combat', () => {
 
   it('l’offre va au pilote en vol, ni au passager, ni à l’équipage d’un bateau, qui garde la sienne', () => {
     const offre = () => offresDe(['manoeuvre-du-navire', 'manoeuvre-de-l-appareil']);
-    lancer({ side: 'allie', altitude: 60 });
+    lancer({ camp: 'groupe', altitude: 60 });
     aLui(PILOTE);
     expect(offre()).toEqual(['manoeuvre-de-l-appareil']);
     aLui(SERVANT);
     expect(offre()).toEqual([]);
     g().manoeuvrerLeNavire(SERVANT);
     expect(manoeuvreEnCours(g())).toBeUndefined();
-    lancer({ side: 'allie', vehicule: 'cogue' });
+    lancer({ camp: 'groupe', vehicule: 'cogue' });
     expect(g().battle!.order).toContain(COQUE);
     aLui(PILOTE);
     expect(offre()).toEqual(['manoeuvre-du-navire']);
@@ -415,7 +415,7 @@ describe('mener un appareil au combat', () => {
 describe('en vol, l’appareil ne rencontre que ce qui est à son altitude', () => {
   /** La coque à x = 20, taille 3, cap E ; une cogue du large à x = 26, à `altitude` pieds. */
   const face = (altitude?: number) => {
-    lancer({ side: 'allie', altitude: 60 });
+    lancer({ camp: 'groupe', altitude: 60 });
     g().battle!.combatants.push({ ...spawnEnemy({ vehicule: 'cogue' }, 'autre', { x: 26, y: 8 }, sourceDeLaGraine), ...(altitude ? { altitude } : {}) });
     lu(VOISIN).pos = { x: 24, y: 8 };
   };
@@ -455,7 +455,7 @@ describe('en vol, l’appareil ne rencontre que ce qui est à son altitude', () 
 
 describe('les distances d’une grande coque se prennent de bord à bord', () => {
   it('chacun se tourne vers la coque dont le bord est le plus proche, non vers le corps dont l’ancre l’est', () => {
-    lancer({ side: 'allie' });
+    lancer({ camp: 'groupe' });
     const soi = heros();
     const loin = { ...spawnEnemy({ ref: 'humain' }, 'loin', { x: 30, y: 13 }, sourceDeLaGraine) };
     const coque = spawnEnemy({ vehicule: 'dirigeable-grand' }, 'coque', { x: 23, y: 8 }, sourceDeLaGraine);
@@ -466,8 +466,8 @@ describe('les distances d’une grande coque se prennent de bord à bord', () =>
   });
 
   it('l’embuscade en mer arrête l’assaillant à 75 m du bord de sa cible (MDG 57 l.37)', () => {
-    const coque = (x: number, side: AuthoredEnemy['side']) => ({ vehicule: { id: 'dirigeable-grand' }, label: 'Coque', pos: { x, y: 8 }, facing: 'N', side });
-    const scene = avecRencontres(arena({ id: 'mer', label: 'Mer', w: 60, h: 20, heroStart: { x: 50, y: 18 } }), [{ id: 'e', surprise: 'groupe', enemies: [coque(40, 'ennemi'), coque(5, 'allie')] as never }]);
+    const coque = (x: number, camp: AuthoredEnemy['camp']) => ({ vehicule: { id: 'dirigeable-grand' }, label: 'Coque', pos: { x, y: 8 }, facing: 'N', camp });
+    const scene = avecRencontres(arena({ id: 'mer', label: 'Mer', w: 60, h: 20, heroStart: { x: 50, y: 18 } }), [{ id: 'e', surprise: 'groupe', enemies: [coque(40, 'ennemis'), coque(5, 'groupe')] as never }]);
     scene.metresPerTile = 10;
     banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat') });
     recomputeLoadout(g().party[0]);
@@ -478,9 +478,9 @@ describe('les distances d’une grande coque se prennent de bord à bord', () =>
   });
 
   it('l’embuscade en mer emmène l’équipage de l’assaillant avec sa coque', () => {
-    const coque = (x: number, side: AuthoredEnemy['side'], plus: object = {}) => ({ vehicule: { id: 'cogue' }, label: 'Coque', pos: { x, y: 8 }, facing: 'N', side, ...plus });
-    const marin = { statblock: { type: 'statblock', label: 'Marin', char: { initiative: 30 } }, pos: { x: 41, y: 9 }, side: 'ennemi' };
-    const scene = avecRencontres(arena({ id: 'mer', label: 'Mer', w: 60, h: 20, heroStart: { x: 50, y: 18 } }), [{ id: 'e', surprise: 'groupe', enemies: [coque(40, 'ennemi', { crewIds: [PILOTE] }), marin, coque(5, 'allie')] as never }]);
+    const coque = (x: number, camp: AuthoredEnemy['camp'], plus: object = {}) => ({ vehicule: { id: 'cogue' }, label: 'Coque', pos: { x, y: 8 }, facing: 'N', camp, ...plus });
+    const marin = { statblock: { type: 'statblock', label: 'Marin', char: { initiative: 30 } }, pos: { x: 41, y: 9 }, camp: 'ennemis' };
+    const scene = avecRencontres(arena({ id: 'mer', label: 'Mer', w: 60, h: 20, heroStart: { x: 50, y: 18 } }), [{ id: 'e', surprise: 'groupe', enemies: [coque(40, 'ennemis', { crewIds: [PILOTE] }), marin, coque(5, 'groupe')] as never }]);
     scene.metresPerTile = 10;
     banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat') });
     recomputeLoadout(g().party[0]);
@@ -522,7 +522,7 @@ describe('la mêlée contre un appareil', () => {
   });
 
   it('un ennemi monté à bord frappe la coque en vol ; un occupant du même camp non', () => {
-    lancer({ altitude: 60, side: 'allie' });
+    lancer({ altitude: 60, camp: 'groupe' });
     const intrus = lu(PILOTE);
     aLui(PILOTE);
     cliquerSurLeCombattant(banc.getState, COQUE, { confirm: true });
@@ -567,7 +567,7 @@ describe('le tour d’un appareil ennemi', () => {
   it('accolé à un appareil adverse, il garde son altitude', () => {
     const bord = (altitude: number) => {
       lancer({ altitude: 60, x: 24 });
-      g().battle!.combatants.push({ ...spawnEnemy({ vehicule: 'dirigeable-moyen' }, 'autre', { x: 27, y: 8 }, sourceDeLaGraine), kind: 'heros', altitude });
+      g().battle!.combatants.push({ ...spawnEnemy({ vehicule: 'dirigeable-moyen' }, 'autre', { x: 27, y: 8 }, sourceDeLaGraine), camp: 'groupe', altitude });
       tour();
       return etat().altitude;
     };
@@ -578,7 +578,7 @@ describe('le tour d’un appareil ennemi', () => {
     const face = (x: number) => {
       lancer({ vehicule: 'dirigeable-grand', altitude: 60, x: 2 });
       heros().pos = { x: 58, y: 2 };
-      g().battle!.combatants.push({ ...spawnEnemy({ vehicule: 'dirigeable-grand' }, 'autre', { x, y: 8 }, sourceDeLaGraine), kind: 'heros', altitude: 60 });
+      g().battle!.combatants.push({ ...spawnEnemy({ vehicule: 'dirigeable-grand' }, 'autre', { x, y: 8 }, sourceDeLaGraine), camp: 'groupe', altitude: 60 });
       tour();
       return etat().x;
     };
@@ -725,7 +725,7 @@ describe('la pointe de vitesse. DPG 29 l.58', () => {
   });
 
   it('un dirigeable ne se règle pas au-delà de son Mouvement', () => {
-    lancer({ side: 'allie', altitude: 60 });
+    lancer({ camp: 'groupe', altitude: 60 });
     aLui(PILOTE);
     g().manoeuvrerLeNavire(PILOTE);
     reglerLaDistance(8);
@@ -791,7 +791,7 @@ describe('les variantes du gyrocoptère. DPG 29 l.54-60', () => {
     ['gyrocoptere-rapide', [], 25, 5, 10], ['gyrocoptere-de-bat', [], 15, 40, 300],
     ['gyrocoptere-de-bat-arme', ['canon-a-vapeur-nain'], 15, 40, 250], ['gyrobombardier-de-ravitaillement', ['crepiteuse'], 15, 45, 60],
   ] as const)('%s entre en bataille avec ses pièces %j, son Mouvement de %i, son Endurance de %i, sa Contenance de %i', (vehicule, pieces, m, endurance, contenance) => {
-    lancer({ vehicule, side: 'allie', altitude: 200 });
+    lancer({ vehicule, camp: 'groupe', altitude: 200 });
     const coque = lu(COQUE);
     expect([(coque.postes ?? []).map((p) => p.item.trappingId), coque.characteristics.endurance, entreeDe('vehicles', vehicule, g().catalogue)!.ship!.capacity]).toEqual([pieces, endurance, contenance]);
     aLui(PILOTE);

@@ -39,6 +39,8 @@ import { porteurParId } from './monde/combatants';
 import { deEnSilence, dieStep } from './etapesSansTest';
 import { idDansLaSequence, ouvrirLEtape } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { telQueSu } from '../engine/items/connaissance';
+import { sourceDeSaQualite } from '../engine/qualities/dispatch';
 
 /** Re-dérive de `c` ce qu'il tient de `it`, sa pièce servie comprise. */
 function rederiver(c: Combatant, it: ItemInstance, get: Get): void {
@@ -83,7 +85,7 @@ function ecrireLeDefaut(get: Get, porteur: Combatant, it: ItemInstance, items: r
   const { catalogue, forgerUnId, gameTime, battle } = get();
   const sujet = porteur.items === items ? porteur : { ...porteur, items: [...items] };
   const ops: GameOp[] = [{ op: 'rollTable', table: { id: tableDesDefauts(catalogue) } }];
-  const ctx: OpsCtx = { catalogue, idNeuf: forgerUnId, auteurId: null, now: gameTime, objet: it.uid, source: { kind: 'qualite', id: rune } };
+  const ctx: OpsCtx = { catalogue, idNeuf: forgerUnId, auteurId: null, now: gameTime, objet: it.uid, source: sourceDeSaQualite(it, rune, catalogue) };
   const caprices = () => it.qualities.filter((q) => q.id === rune && estCapricieusePassive(q, catalogue)).length;
   const avant = caprices();
   const dites = applyOps(sujet, ops, { ...ctx, des: new Map(demandesDeDes(ops, sujet, ctx).map(({ cle }) => [cle, jet])) });
@@ -111,7 +113,7 @@ export const objetsEnMain = (c: Combatant): ItemInstance[] => [...(c.items ?? []
 /** Les runes capricieuses qui dorment sur ce que porte ou sert `c` (`runesAReveiller`) et que le groupe connaît, une par rune et par
  *  objet. DPG 33 l.60 */
 export const runesDormantesDe = (c: Combatant): { item: ItemInstance; rune: string }[] =>
-  objetsEnMain(c).flatMap((item) => (item.identified === false ? [] : [...new Set(runesAReveiller(item))].map((rune) => ({ item, rune }))));
+  objetsEnMain(c).flatMap((item) => [...new Set(runesAReveiller(telQueSu(item)))].map((rune) => ({ item, rune })));
 
 /** Ce qui ferme à `c` la dépense d'un point de Chance hors d'un Test. LDB 17 l.23 ; Lustria 83 l.126 */
 export const fermetureDuReveil = (c: Combatant, cat: Catalogue): Extract<FermetureDuJet, 'sansChance' | 'chanceInterdite'> | null =>

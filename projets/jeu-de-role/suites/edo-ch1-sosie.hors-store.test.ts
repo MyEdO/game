@@ -28,6 +28,7 @@ beforeEach(() => {
   get().fenetreValider('ouverture');
   get().quitterLaScene('route-principale-virage');
   poserLeGroupe(get, banc.setState, { x: 36, y: 3 });
+  banc.setState({ dialogue: null });
   get().jouerAction('cadavre-kastor-lieberung', 'fouiller');
 });
 
@@ -83,6 +84,7 @@ describe('EDO 16 l.19-52 — les Documents 3 et 4 nomment le sosie, l’indice l
     get().fenetreValider('ouverture');
     get().quitterLaScene('route-principale-virage');
     poserLeGroupe(get, banc.setState, { x: 36, y: 3 });
+    banc.setState({ dialogue: null });
     get().jouerAction('cadavre-kastor-lieberung', 'fouiller');
     get().fenetreChoisir('designationHeros', 'heros', 'h-9');
   });

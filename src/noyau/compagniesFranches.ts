@@ -156,7 +156,7 @@ export function chancesDuDefi(s: EnJeu, id: IdDeCompagnie): number {
 /** Retire de la partie une compagnie que ses vivants ont quittée. */
 type Retirer = (c: Compagnie) => void;
 
-/** Le groupe prend la tête de la compagnie franche `id`, qui l'employait : ses membres, ses hommes et son nom passent à la compagnie du groupe, son contrat avec une faction devient celui du
+/** Le groupe prend la tête de la compagnie franche `id`, qui l'employait : ses membres, ses hommes et son nom passent à la compagnie du groupe, où nul n'est plus un figurant (`Combatant.important`, MyEdO/game#5979), son contrat avec une faction devient celui du
  *  groupe (`conclure`), sauf entre deux déjà liés, et l'ancienne sort de la partie. */
 function prendreLaTete(get: Get, set: Set, id: IdDeCompagnie, retirer: Retirer): void {
   const { compagnieDuGroupe: groupe } = get();
@@ -166,7 +166,7 @@ function prendreLaTete(get: Get, set: Set, id: IdDeCompagnie, retirer: Retirer):
   const c = garanti(compagnieParId(get(), id), id, 'compagnie prise');
   const vivants = c.reserve.filter((m) => !m.heros.dead);
   set((s: Jeu) => ({ compagnies: avecLaCompagnie(avecLaCompagnie(s.compagnies, id, ({ effectif: _hommes, ...x }) => ({ ...x, reserve: x.reserve.filter((m) => m.heros.dead) })), groupe, (g) => ({
-    ...g, label: c.label, reserve: [...g.reserve, ...vivants.map(({ heros }) => ({ heros, lieu: null }))], ...(c.effectif ? { effectif: reunis(g.effectif ?? {}, c.effectif) } : {}),
+    ...g, label: c.label, reserve: [...g.reserve, ...vivants.map(({ heros }) => ({ heros: { ...heros, important: heros.important || undefined }, lieu: null }))], ...(c.effectif ? { effectif: reunis(g.effectif ?? {}, c.effectif) } : {}),
   })) }));
   const e = employeurDe(c);
   if (e && 'faction' in e && !accordEntre(get(), deLaFaction(e.faction), deLaCompagnie(groupe))) {
@@ -205,7 +205,7 @@ export function traiterAvecUneFranche(get: Get, set: Set, id: IdDeCompagnie, fra
   const refus = refusEnversUneFranche(s, id, franche, geste);
   if (refus) return void refuserGeste(get, set, refus);
   const c = compagnieParId(s, franche)!;
-  const { label: title } = garanti(entreeDe('regles', REGLE_DES_FRANCHES.id, s.catalogue), REGLE_DES_FRANCHES.id, 'règle des compagnies franches');
+  const title = dataLabel(garanti(entreeDe('regles', REGLE_DES_FRANCHES.id, s.catalogue), REGLE_DES_FRANCHES.id, 'règle des compagnies franches').label);
   switch (geste) {
     case 'engager':
       payerLesGages(get, set, prixDeLEngagement(s, id, c), { libelle: t('bourse.source.franche') }, { compagnie: id });

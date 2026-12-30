@@ -7,6 +7,7 @@ import {
   formatImperial,
   jourImperial,
   libelleDeTalent,
+  libelleDeLaCible,
   refLabel,
   toDate,
   type FaitRevele,
@@ -34,7 +35,7 @@ function texteDeLIntention(nom: string, i: IntentionRevelee): string {
 
 /** La cause d'une mort. */
 export function texteDeLaCause({ genre, auteur, source }: NonNullable<MortRevelee['cause']>): string {
-  const nom = source && refLabel(source.category, { id: source.id });
+  const nom = source && libelleDeLaCible(source);
   if (genre === 'coup' && auteur) return t('instructionDestinee.coupAuteur', { auteur });
   if (genre === 'maladie') return t('instructionDestinee.maladie', { nom: nom ?? '' });
   return genre === 'effet' && nom ? t('instructionDestinee.effetSource', { nom }) : t(`instructionDestinee.${genre}`);

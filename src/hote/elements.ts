@@ -333,7 +333,7 @@ export interface Bouton {
   sur?: string;
   /** le lieu de la ville où l'interlude le joue (`LieuDuGeste`). */
   lieu?: LieuDuGeste;
-  /** le dessin de l'Activité ou de l'acte de soin qu'il joue. */
+  /** le dessin de l'Activité, de l'acte de soin ou du sort (`dessinDuSort`) qu'il joue. */
   dessin?: string;
   /** le Test ou le Talent que demande l'acte ou la voie qu'il choisit. */
   exige?: string;

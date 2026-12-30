@@ -304,7 +304,7 @@ function malusDePrivation(etat: HungerState | ThirstState, cat: Catalogue) {
 
 /** Le Test de privation au malus `m`, tel que le remet l'entretien. LDB 18 l.336 ; CRB 037 l.63 */
 const testDePrivation = (besoin: Besoin, base: number, { suivant, value, dr }: ReturnType<typeof malusDePrivation>): Parameters<UpkeepDeferTest>[0] => ({
-  kind: besoin, label: t(besoin === 'faim' ? 'prov.faim' : 'prov.soif'), base, test: RESISTANCE_TEST, difficulty: 'intermediaire',
+  kind: besoin, label: t(besoin === 'faim' ? 'prov.faim' : 'prov.soif'), base, test: { ...RESISTANCE_TEST, contexte: besoin }, difficulty: 'intermediaire',
   ...('value' in suivant ? { mods: [{ ...suivant, value }] } : { modsDR: estLigneDeDR(suivant) && dr ? [suivant] : [] }),
 });
 
@@ -527,9 +527,23 @@ export const LITRES_PAR_TONNEAU = 145;
 export const tonneauxDuBord = ({ waterLitres = 0, tonneauxDEau = 0 }: { waterLitres?: number; tonneauxDEau?: number }): number =>
   Math.max(tonneauxDEau, Math.ceil(waterLitres / LITRES_PAR_TONNEAU));
 
-/** L'eau du bord une fois `litres` bus : les tonneaux vidés restent. MDG 76 l.9 */
-export const boireLEauDuBord = (bord: { waterLitres: number; tonneauxDEau?: number }, litres: number): { waterLitres: number; tonneauxDEau: number } =>
-  ({ waterLitres: Math.max(0, bord.waterLitres - litres), tonneauxDEau: tonneauxDuBord(bord) });
+/** Le tonneau contaminé d'un bord : la maladie qu'il transmet et les litres qu'il lui reste. MDG 75 l.8 */
+export interface TonneauContamine { maladie: string; litres: number }
+
+/** L'eau du bord, le tonneau contaminé compris. */
+interface EauDuBord { waterLitres: number; tonneauxDEau?: number; tonneauContamine?: TonneauContamine }
+
+/** L'eau du bord une fois `litres` bus : les tonneaux vidés restent, et le contaminé, bu le premier, ne contamine plus une
+ *  fois vide (valeur maison, MyEdO/game#4172). MDG 75 l.8 ; MDG 76 l.9 */
+export const boireLEauDuBord = (bord: EauDuBord, litres: number): Required<Pick<EauDuBord, 'waterLitres' | 'tonneauxDEau'>> & Pick<EauDuBord, 'tonneauContamine'> => {
+  const { tonneauContamine: tonneau } = bord;
+  const reste = (tonneau?.litres ?? 0) - litres;
+  return { waterLitres: Math.max(0, bord.waterLitres - litres), tonneauxDEau: tonneauxDuBord(bord), tonneauContamine: tonneau && reste > 0 ? { ...tonneau, litres: reste } : undefined };
+};
+
+/** Le tonneau en perce de `litres` d'eau à bord, que contamine `maladie` ; aucun à sec. MDG 75 l.8 ; MDG 76 l.9 */
+export const contaminerLeTonneau = (litres: number, maladie: TonneauContamine['maladie']): TonneauContamine | undefined =>
+  (litres > 0 ? { maladie, litres: litres % LITRES_PAR_TONNEAU || LITRES_PAR_TONNEAU } : undefined);
 
 /** Un lot de la cale : `rations` jours-homme d'un vivre (`sea-navigation.json` `longsVoyages.vivresDeCale`)
  *  embarqués à la minute `entre` (`gameTime`). MDG 76 l.5, l.11-18, l.29 */

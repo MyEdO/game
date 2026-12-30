@@ -16,7 +16,6 @@ import type { OptionalDeScene } from '../../data/schemas/defs-scenes/scene';
 import type { AuthoredShipPoste, NavalTraitRef } from '../../engine/types';
 import type { SkillRefDesignee } from '../../data';
 import type { Dir8 } from '../../geometry/dir8';
-import type { ThreatTier } from '../../engine/advantagePool';
 
 /** Un ennemi authoré NOMME sa fiche (`AuMoinsUnPorteurDeFiche`, #1882) : son corps (`creature`, `vehicule`, `engin`),
  *  `statblock`, `presetId` (`narratif.presetsPnj`, #671) ou `heros` (#5704), recopiés tels quels sur la `SceneEntity`, avec
@@ -31,15 +30,17 @@ export type AuthoredEnemy = AuMoinsUnPorteurDeFiche & Pick<SceneEntity, 'carrier
   facing?: Dir8;
   label?: string;
   anim?: SceneEntity['anim'];
-  /** Camp au spawn (défaut 'ennemi'). */
-  side?: 'ennemi' | 'allie';
+  /** Camp où il se bat (défaut `ennemis`). */
+  camp?: EncounterMember['camp'];
   navireDeCampagne?: boolean;
-  /** PNJ allié piloté par l'IA (avec `side:'allie'`) : agit seul, le joueur ne le micro-gère pas. */
+  /** PNJ allié piloté par l'IA (avec `camp: 'groupe'`) : agit seul, le joueur ne le micro-gère pas. */
   ai?: boolean;
   /** Monture rideable. */
   mount?: boolean;
   /** Index (dans `enemies`) de la monture chevauchée au spawn. */
   rides?: number;
+  /** Cf. `EncounterMember.ops`. */
+  ops?: EncounterMember['ops'];
   optionals?: OptionalDeScene[];
   spells?: string[];
   randomChars?: boolean;
@@ -51,6 +52,8 @@ export type AuthoredEnemy = AuMoinsUnPorteurDeFiche & Pick<SceneEntity, 'carrier
   talents?: NonNullable<SceneEntity['combat']>['talents'];
   /** Augmentations d'AUTEUR de Caractéristiques (LDB 06 l.147). MyEdO/game#5815 */
   charAdvances?: NonNullable<SceneEntity['combat']>['charAdvances'];
+  /** Gabarits de créature appliqués (`SceneEntity.combat.gabarits`). DSLF 113 l.36 */
+  gabarits?: NonNullable<SceneEntity['combat']>['gabarits'];
   /** La station tenue à bord (`SceneEntity.station`). */
   station?: SceneEntity['station'];
   altitude?: SceneEntity['altitude'];
@@ -71,16 +74,18 @@ export interface AuthoredEncounter {
   id: string;
   enemies: AuthoredEnemy[];
   /** Camp pris en embuscade (Test de Surprise opposé, LDB 13). */
-  surprise?: 'groupe' | 'ennemis';
+  surprise?: EncounterDef['surprise'];
   onVictory?: FlowDeScene;
+  /** Cf. `EncounterDef.auRound`. */
+  auRound?: EncounterDef['auRound'];
   /** Invisibles en exploration jusqu'au combat (embuscade visuelle). Défaut : false (visibles). */
   hidden?: boolean;
   /** Avantage initial — Manœuvrabilité (AA 84 l.51-63), cf. `EncounterDef.maneuverability`. */
-  maneuverability?: 'groupe' | 'ennemis';
+  maneuverability?: EncounterDef['maneuverability'];
   /** Avantage initial — Menace (AA 84 l.51-63), cf. `EncounterDef.threat`. */
-  threat?: { camp: 'groupe' | 'ennemis'; tier: ThreatTier };
+  threat?: EncounterDef['threat'];
   /** Avantage initial — Terrain (AA 84 l.51-63), cf. `EncounterDef.terrain`. */
-  terrain?: { camp: 'groupe' | 'ennemis'; heavy?: boolean };
+  terrain?: EncounterDef['terrain'];
   /** Objectif de victoire (#197), cf. `EncounterDef.victoryCondition`. Absent = `allEnemiesDead`. */
   victoryCondition?: VictoryCondition;
   /** Cf. `EncounterDef.siege`. */
@@ -108,7 +113,7 @@ export const CHAMPS_DE_L_ENTITE = [
  *  clé. MyEdO/game#5786 */
 export const CHAMPS_DU_COMBAT = {
   hidden: 'hiddenUntilCombat', optionals: 'optionals', spells: 'spells', randomChars: 'randomChars', graineDuTirage: 'graineDuTirage', skills: 'skills', talents: 'talents',
-  charAdvances: 'charAdvances',
+  charAdvances: 'charAdvances', gabarits: 'gabarits',
 } as const satisfies { [K in keyof AuthoredEnemy]?: keyof NonNullable<SceneEntity['combat']> };
 
 /** Un ennemi authoré sans sa position, variante par variante de `AuMoinsUnPorteurDeFiche`. */
@@ -140,16 +145,18 @@ export function buildEncounter(a: AuthoredEncounter): BuiltEncounter {
   });
   const members: EncounterMember[] = a.enemies.map((e, i) => {
     const m: EncounterMember = { entityId: { id: ids[i] } };
-    if (e.side) m.side = e.side;
+    if (e.camp) m.camp = e.camp;
     if (e.navireDeCampagne) m.navireDeCampagne = true;
     if (e.ai) m.ai = e.ai;
     if (e.mount) m.mount = e.mount;
     if (e.rides != null && ids[e.rides]) m.ridesEntityId = { id: ids[e.rides] };
+    if (e.ops) m.ops = e.ops;
     return m;
   });
   const encounter: EncounterDef = { id: a.id, members };
   if (a.surprise) encounter.surprise = a.surprise;
   if (a.onVictory) encounter.onVictory = a.onVictory;
+  if (a.auRound) encounter.auRound = a.auRound;
   if (a.maneuverability) encounter.maneuverability = a.maneuverability;
   if (a.threat) encounter.threat = a.threat;
   if (a.terrain) encounter.terrain = a.terrain;

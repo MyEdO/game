@@ -105,7 +105,7 @@ const cat = catalogueDeTest({
   ],
 });
 
-const C = (over: Partial<Combatant> = {}) => combattantDeTest({ kind: 'heros', wounds: blessuresDeBase(10), ...over });
+const C = (over: Partial<Combatant> = {}) => combattantDeTest({ camp: 'groupe', wounds: blessuresDeBase(10), ...over });
 const plaie = (loc: HitLocation, extra: Partial<Trauma> = {}): Trauma => ({ ...plaieDAmputation(loc, cat), uid: `plaie-${loc}`, ...extra });
 const seq = (vals: number[]): RNG => desEnSuite(vals, { boucle: true });
 

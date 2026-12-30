@@ -22,7 +22,7 @@ import { cloreLesPlaiesDuJour } from './entretien/tests';
 import { poserLesBlessures } from '../engine/characteristics';
 
 const cat = catalogueDuJeu5e();
-const heros = () => blesseDeTest(7, { id: 'h', kind: 'heros', progression: '5e', fate: 0, characteristics: { endurance: 20 } });
+const heros = () => blesseDeTest(7, { id: 'h', camp: 'groupe', progression: '5e', fate: 0, characteristics: { endurance: 20 } });
 const perdre = (h: Combatant) => loseWounds(h, 1, null, [], 'sans', cat);
 function clore(h: Combatant) {
   const tests: Parameters<UpkeepDeferTest>[0][] = [];

@@ -6,7 +6,7 @@ import { catalogueBranche } from '../engine/policy';
 import { type CascadeApplier } from './cascade';
 import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
 import { openRoll, openSequence, monoStep } from './rollSeam';
-import { rollTitle, composeRollLabel, effectiveTarget } from './libellesDeJet';
+import { composeRollLabel, effectiveTarget } from './libellesDeJet';
 import { type RollRequest } from './jetMonte';
 import type { Applique } from '../engine/faits';
 import { entreeDeNarration } from '../engine/journal';
@@ -70,7 +70,7 @@ describe('rollSeam — openRoll (#275 Ronde 0)', () => {
 
   const hero = (over: Partial<Combatant> = {}): Combatant =>
     combattantDeTest({
-      id: 'H', label: 'Héros', kind: 'heros',
+      id: 'H', label: 'Héros', camp: 'groupe',
       characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 40, sociabilite: 40 },
       skills: [{ id: 'resistance', characteristic: 'endurance', advances: 20 }],
       conditions: [], talents: [], fortune: 1, resilience: 1,
@@ -79,7 +79,7 @@ describe('rollSeam — openRoll (#275 Ronde 0)', () => {
 
   const enemy = (over: Partial<Combatant> = {}): Combatant =>
     combattantDeTest({
-      id: 'E', label: 'Ennemi', kind: 'ennemi',
+      id: 'E', label: 'Ennemi', camp: 'ennemis',
       characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 40, agilite: 40, dexterite: 40, intelligence: 40, 'force-mentale': 40, sociabilite: 40 },
       skills: [{ id: 'perception', characteristic: 'initiative', advances: 20 }],
       conditions: [], talents: [], wounds: blessuresDeBase(10),
@@ -88,7 +88,7 @@ describe('rollSeam — openRoll (#275 Ronde 0)', () => {
 
   /** Un dé de MONDE (`monoStep`, porteur `monde`) ouvert par la porte des séquences. */
   const ouvreDeMonde = () => openSequence(banc.getState, banc.setState, {
-    title: 'Désertion', purpose: 'test',
+    title: fixtureText('Désertion'), purpose: 'test',
     steps: [monoStep({
       id: 'seam-subi', kind: cleDeFixture('seam-subi'), monde: 'L’équipage', label: composeRollLabel(undefined, 'Désertion', {}, CATALOGUE), difficulty: 'intermediaire',
       ligne: { test: { skill: { id: 'resistance' } }, valeur: 40 }, stake: { key: { dataset: 'combat', kind: 'mutation' } },
@@ -97,7 +97,7 @@ describe('rollSeam — openRoll (#275 Ronde 0)', () => {
 
   it('héros tenu par son joueur, cadence MANUELLE → M (modale influençable)', () => {
     banc.setState({ party: [hero()] });
-    const req: RollRequest = { stake: { authored: 'Le Test.' }, side: { actorId: 'H' }, actionLabel: 'Résistance', test: { skill: { id: 'resistance' }, characteristic: 'endurance' }, difficulty: 'intermediaire' };
+    const req: RollRequest = { stake: { authored: 'Le Test.' }, side: { actorId: 'H' }, actionLabel: fixtureText('Résistance'), test: { skill: { id: 'resistance' }, characteristic: 'endurance' }, difficulty: 'intermediaire' };
     openRoll(banc.getState, banc.setState, req, cleDeFixture('seam-hero'));
     expect(banc.getState().pendingCascade).toBeTruthy(); // surfacé, pas résolu d'office
     expect(applied).toHaveLength(0);
@@ -105,7 +105,7 @@ describe('rollSeam — openRoll (#275 Ronde 0)', () => {
 
   it('porteur ENNEMI — personne ne le tient → I (inline-PV, résolu d’office ; surfacé dès qu’un MJ siège)', () => {
     banc.setState({ party: [enemy()] });
-    const req: RollRequest = { stake: { authored: 'Le Test.' }, side: { actorId: 'E' }, actionLabel: 'Perception', test: { skill: { id: 'perception' }, characteristic: 'initiative' }, difficulty: 'intermediaire' };
+    const req: RollRequest = { stake: { authored: 'Le Test.' }, side: { actorId: 'E' }, actionLabel: fixtureText('Perception'), test: { skill: { id: 'perception' }, characteristic: 'initiative' }, difficulty: 'intermediaire' };
     openRoll(banc.getState, banc.setState, req, cleDeFixture('seam-enemy'));
     expect(banc.getState().pendingCascade).toBeNull();
     expect(applied).toHaveLength(1);
@@ -128,7 +128,7 @@ describe('rollSeam — openRoll (#275 Ronde 0)', () => {
    */
   it('un Test SUBI par un héros que son joueur TIENT → M : il apparaît, comme tout autre jet', () => {
     banc.setState({ party: [hero()] });
-    const req: RollRequest = { stake: { authored: 'Le Test.' }, side: { actorId: 'H' }, actionLabel: 'Scorbut', test: { skill: { id: 'resistance' }, characteristic: 'endurance' }, difficulty: 'intermediaire' };
+    const req: RollRequest = { stake: { authored: 'Le Test.' }, side: { actorId: 'H' }, actionLabel: fixtureText('Scorbut'), test: { skill: { id: 'resistance' }, characteristic: 'endurance' }, difficulty: 'intermediaire' };
     openRoll(banc.getState, banc.setState, req, cleDeFixture('seam-subi'));
     expect(banc.getState().pendingCascade, 'un jet que je dois faire APPARAÎT').toBeTruthy();
     expect(applied, 'et rien ne s’applique tant qu’il n’est pas joué').toHaveLength(0);
@@ -136,7 +136,7 @@ describe('rollSeam — openRoll (#275 Ronde 0)', () => {
 
   it('le MÊME Test subi, porteur conduit par l’IA (personne ne le tient) → I, résolu d’office', () => {
     banc.setState({ party: [hero({ aiControlled: true } as Partial<Combatant>)] });
-    const req: RollRequest = { stake: { authored: 'Le Test.' }, side: { actorId: 'H' }, actionLabel: 'Scorbut', test: { skill: { id: 'resistance' }, characteristic: 'endurance' }, difficulty: 'intermediaire' };
+    const req: RollRequest = { stake: { authored: 'Le Test.' }, side: { actorId: 'H' }, actionLabel: fixtureText('Scorbut'), test: { skill: { id: 'resistance' }, characteristic: 'endurance' }, difficulty: 'intermediaire' };
     openRoll(banc.getState, banc.setState, req, cleDeFixture('seam-subi'));
     expect(banc.getState().pendingCascade).toBeNull();
     expect(applied).toHaveLength(1);
@@ -161,12 +161,12 @@ describe('rollSeam — openRoll (#275 Ronde 0)', () => {
   });
 
   it('batch, voyage COMMANDÉE + kind de ROUTINE → I (immédiat, `runCascadeImmediate`)', () => {
-    const crew: Combatant = combattantDeTest({ id: 'timonier1', label: 'Timonier', kind: 'heros', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 }, skills: [{ id: 'navigation-fluviale', characteristic: 'intelligence', advances: 30 }], conditions: [], talents: [] });
+    const crew: Combatant = combattantDeTest({ id: 'timonier1', label: 'Timonier', camp: 'groupe', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 }, skills: [{ id: 'navigation-fluviale', characteristic: 'intelligence', advances: 30 }], conditions: [], talents: [] });
     banc.setState({ party: [crew], travelPlan: { routeId: 'r', fromPlaceId: 'a', toPlaceId: 'b', mode: 'sea', hoursPerDay: 8, km: 0, kmDone: 0, interrupted: false, orders: { cadence: 'commande' } } as never });
     const req: RollRequest = {
       stake: { authored: 'Le Test.' },
       side: { participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'timonier1', essential: true, base: 30, target: 30, result: null }] },
-      actionLabel: 'Progression', test: {}, difficulty: 'intermediaire',
+      actionLabel: fixtureText('Progression'), test: {}, difficulty: 'intermediaire',
     };
     // `equipage-progression` est doublé par le `beforeEach` du bloc (#275 Décision 4 cran 2).
     openRoll(banc.getState, banc.setState, req, 'equipage-progression');
@@ -177,12 +177,12 @@ describe('rollSeam — openRoll (#275 Ronde 0)', () => {
   });
 
   it('batch, cadence jour-par-jour, sans MJ → M (multi surfacé, étape À PARTICIPANTS non résolue — #275 Décision 4 cran 2)', () => {
-    const crew: Combatant = combattantDeTest({ id: 'timonier1', label: 'Timonier', kind: 'heros', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 }, skills: [{ id: 'navigation-fluviale', characteristic: 'intelligence', advances: 30 }], conditions: [], talents: [] });
+    const crew: Combatant = combattantDeTest({ id: 'timonier1', label: 'Timonier', camp: 'groupe', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 }, skills: [{ id: 'navigation-fluviale', characteristic: 'intelligence', advances: 30 }], conditions: [], talents: [] });
     banc.setState({ party: [crew] });
     const req: RollRequest = {
       stake: { authored: 'Le Test.' },
       side: { participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'timonier1', essential: true, base: 30, target: 30, result: null }] },
-      actionLabel: 'Progression', test: {}, difficulty: 'intermediaire',
+      actionLabel: fixtureText('Progression'), test: {}, difficulty: 'intermediaire',
     };
     openRoll(banc.getState, banc.setState, req, cleDeFixture('seam-batch'));
     expect(banc.getState().pendingCascade).toBeTruthy();
@@ -193,19 +193,12 @@ describe('rollSeam — openRoll (#275 Ronde 0)', () => {
     expect(applied).toHaveLength(0); // rien appliqué tant que l'étape n'est pas validée
   });
 
-  it('rollTitle : le NOM DE L\'ACTION seul — jamais recomposé avec acteur/compétence/difficulté (#352)', () => {
+  it('mono : startCascade pose pending.title = actionLabel — DISTINCT de step.label composé (#352, régression double-rendu)', () => {
     banc.setState({ party: [hero()] });
-    const req: RollRequest = { stake: { authored: 'Le Test.' }, side: { actorId: 'H' }, actionLabel: 'Résistance', test: { skill: { id: 'resistance' }, characteristic: 'endurance' }, difficulty: 'intermediaire' };
-    expect(rollTitle(banc.getState, req)).toBe('Résistance');
-  });
-
-  it('mono : startCascade pose pending.title = rollTitle(...) = actionLabel — DISTINCT de step.label composé (#352, régression double-rendu)', () => {
-    banc.setState({ party: [hero()] });
-    const req: RollRequest = { stake: { authored: 'Le Test.' }, side: { actorId: 'H' }, actionLabel: 'Recueillir des informations', test: { skill: { id: 'ragot' } }, difficulty: 'intermediaire' };
+    const req: RollRequest = { stake: { authored: 'Le Test.' }, side: { actorId: 'H' }, actionLabel: fixtureText('Recueillir des informations'), test: { skill: { id: 'ragot' } }, difficulty: 'intermediaire' };
     openRoll(banc.getState, banc.setState, req, cleDeFixture('seam-hero'));
     const p = banc.getState().pendingCascade!;
     expect(p.title).toBe('Recueillir des informations');
-    expect(p.title).toBe(rollTitle(banc.getState, req));
     const step = p.participants[0];
     // step.label (sous-titre) porte le détail COMPOSÉ — ne duplique PAS le titre (#352 : la modale
     // montrait la MÊME ligne « Berta Kaufmann — Recueillir des informations (Ragot Intermédiaire) » deux fois).
@@ -218,7 +211,7 @@ describe('rollSeam — openRoll (#275 Ronde 0)', () => {
 
   it('compétence de rangée : DÉRIVÉE du catalogue skills (id→label) — insurchargeable par la spec (#352 extension)', () => {
     banc.setState({ party: [hero()] });
-    const req: RollRequest = { stake: { authored: 'Le Test.' }, side: { actorId: 'H' }, actionLabel: 'Recueillir des informations', test: { skill: { id: 'ragot' } }, difficulty: 'intermediaire' };
+    const req: RollRequest = { stake: { authored: 'Le Test.' }, side: { actorId: 'H' }, actionLabel: fixtureText('Recueillir des informations'), test: { skill: { id: 'ragot' } }, difficulty: 'intermediaire' };
     openRoll(banc.getState, banc.setState, req, cleDeFixture('seam-hero'));
     const step = banc.getState().pendingCascade!.participants[0];
     // La compétence affichée en position de rangée est « Ragot » (catalogue), JAMAIS l'action

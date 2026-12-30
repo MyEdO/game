@@ -56,7 +56,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 
 const objet = (id: string, uid?: string): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, ...(uid ? { uid } : {}), equipped: false });
 const heros = (id: string, label: string, items: ItemInstance[] = [], brass?: number): Combatant => {
-  const h = combattantDeTest({ kind: 'heros', id, label, items });
+  const h = combattantDeTest({ camp: 'groupe', id, label, items });
   return brass === undefined ? h : withBourseMoney(h, { gold: 0, silver: 0, brass }, idsDeTest, CAT);
 };
 /** Un objet hors catalogue au prix de `gold` couronnes : le plus précieux de son porteur. */
@@ -139,8 +139,8 @@ describe('le butin des vaincus (P1)', () => {
     set({ party: [heros('b', 'Bruno', [], 12)] });
     const bourse = { ...heros('gob', 'Gob', [], 7).items!.find((i) => i.trappingId === BOURSE_TRAPPING_ID)!, uid: 'bourse-gob' };
     const entrees = ajoutees(() => livrerLeButin(get, set, [
-      { uid: 'l1', label: 'Bourse', magic: false, transfert: { porteur: 'gob', lot: [bourse] } },
-      { uid: 'l2', label: 'Objet', magic: false, transfert: { porteur: 'gob', lot: [objet(OBJET, 'objet-gob')] } },
+      { uid: 'l1', label: 'Bourse', transfert: { porteur: 'gob', lot: [bourse] } },
+      { uid: 'l2', label: 'Objet', transfert: { porteur: 'gob', lot: [objet(OBJET, 'objet-gob')] } },
     ] as never, { l1: 'b', l2: 'b' }));
     expect(faits(entrees)).toEqual([['possession', 'b', 1], ['argent', 'b', 7]]);
     expect(possessions(entrees)[0].objet).toEqual({ trapping: OBJET, nom: nomDe(OBJET) });
@@ -150,7 +150,7 @@ describe('le butin des vaincus (P1)', () => {
     set({ party: [heros('b', 'Bruno', [], 12)] });
     const bourse = { ...heros('gob', 'Gob', [], 7).items!.find((i) => i.trappingId === BOURSE_TRAPPING_ID)!, uid: 'bourse-gob' };
     const entrees = ajoutees(() => livrerLeButin(get, set, [
-      { uid: 'l1', label: 'Bourse', magic: false, transfert: { porteur: 'gob', lot: [bourse, { ...objet(BAGUE, 'bague-gob'), inside: bourse.uid }] } },
+      { uid: 'l1', label: 'Bourse', transfert: { porteur: 'gob', lot: [bourse, { ...objet(BAGUE, 'bague-gob'), inside: bourse.uid }] } },
     ] as never, { l1: 'b' }));
     expect(faits(entrees)).toEqual([['possession', 'b', 1], ['argent', 'b', 7]]);
     expect(possessions(entrees)[0].objet).toEqual({ trapping: BAGUE, nom: nomDe(BAGUE) });

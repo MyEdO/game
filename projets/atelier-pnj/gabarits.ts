@@ -44,7 +44,7 @@ import {
 /** Le profil `char` où chaque Caractéristique chiffrée gagne ce que `plus` lui donne. */
 function augmente(char: Statbloc['char'], plus: Readonly<Partial<Record<CharKey, number>>>): Statbloc['char'] {
   const neuf = { ...char };
-  for (const k of CHAR_KEYS) if (neuf[k] !== undefined) neuf[k] += plus[k] ?? 0;
+  for (const k of CHAR_KEYS) if (typeof neuf[k] === 'number') neuf[k] += plus[k] ?? 0;
   return neuf;
 }
 

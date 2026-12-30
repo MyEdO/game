@@ -20,6 +20,7 @@
  */
 import type { IconId } from '../data/schemas/icons';
 import { Combatant } from './types';
+import { MINUTES_PER_DAY } from './clock';
 import type { Possession } from './possession';
 import { poserLEtat } from './conditions';
 import type { Applique } from './faits';
@@ -156,6 +157,16 @@ export function travelPlanCalc(km: number, kmh: number, hoursPerDay: number, fir
   return { days, hoursLastDay, travelMinutes: Math.round(totalHours * 60) };
 }
 
+/** Heures marchées au bout de `tau` minutes de marche à `H` heures de route par jour, plan § 3.13 : la loi de
+ *  `travelPlanCalc`, `H` heures au début de chaque tranche de 24 h. PUR. */
+export const heuresMarchees = (tau: number, H: number): number =>
+  Math.floor(tau / MINUTES_PER_DAY) * H + Math.min(tau % MINUTES_PER_DAY, 60 * H) / 60;
+
+/** La part de sa route qu'a faite à la minute `t` une marche partie à `depart`, de `heures` heures à `H` par jour, qui
+ *  finit à `arrivee`. PUR. */
+export const partFaite = ({ depart, arrivee, heures, H }: { depart: number; arrivee: number; heures: number; H: number }, t: number): number =>
+  1 - (heuresMarchees(arrivee - depart, H) - heuresMarchees(t - depart, H)) / heures;
+
 /** Palier de prix d'un billet marchandé : il s'applique à partir de `seuil` de DR net gagné. */
 export interface PalierDeBillet {
   seuil: number;
@@ -213,7 +224,7 @@ export function applyForcedMarch(c: Combatant, success: boolean, cat: Catalogue 
   return success ? [] : poserLEtat(c, 'extenue', 1, cat);
 }
 
-/** Fatigue d'Encombrement d'une journée de voyage à pied (`travelFatigue`) : États Exténué selon le palier de
+/** Fatigue d'Encombrement d'une journée de route (`travelFatigue`) : États Exténué selon le palier de
  *  surcharge, doublés quand une pièce portée le dit (`fatigueDuVoyageDoublee`). Mute `c`, rend la pose (`poserLEtat`).
  *  LDB 61 l.35-48 ; LDB 60 l.62 ; CRB 085 l.38-43, l.51 */
 export function applyTravelFatigue(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Applique {

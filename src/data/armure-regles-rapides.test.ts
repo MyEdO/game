@@ -279,7 +279,7 @@ describe('dotations de carrière couvertes (CRB 018 l.25 ; #4208)', () => {
       'careerLevels.json': [niveau(1, []), niveau(2, [{ id: CALOTTE }, { id: COIFFE }, { id: PLASTRON }])],
     } as LivreDeTest);
     const [legere, moyenne, calotte] = porte(cat, LEGERE, MOYENNE, CALOTTE);
-    const heros = combattantDeTest({ kind: 'heros', career: CARRIERE, careerLevel: 1, progression: '5e', items: [legere, moyenne] });
+    const heros = combattantDeTest({ camp: 'groupe', career: CARRIERE, careerLevel: 1, progression: '5e', items: [legere, moyenne] });
     cocherLesDotationsRecues(heros, [calotte], cat);
     expect(heros.casesDeCarriere?.[CARRIERE]?.[1]?.dotations).toEqual([CALOTTE, COIFFE]);
   });

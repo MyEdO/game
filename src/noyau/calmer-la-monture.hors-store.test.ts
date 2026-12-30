@@ -36,23 +36,23 @@ describe.each(COEURS)('La monture Brisée, au cœur %s (AA 67 l.46-48)', (coeur,
   let adversaire: Combatant;
   const bris = () => stacks(monture, COND.brise, cat);
 
-  function selle(kind: 'heros' | 'ennemi', brise: number, { ecart = 6, libre = false } = {}) {
-    cavalier = kind === 'heros' ? tousLesHerosDeScenario(idsDeTest)[0] : spawnEnemy({ ref: 'humain' }, 'cavalier', CENTRE, sourceDeLaGraine, undefined, cat);
+  function selle(camp: 'groupe' | 'ennemis', brise: number, { ecart = 6, libre = false } = {}) {
+    cavalier = camp === 'groupe' ? tousLesHerosDeScenario(idsDeTest)[0] : spawnEnemy({ ref: 'humain' }, 'cavalier', CENTRE, sourceDeLaGraine, undefined, cat);
     cavalier.pos = { ...CENTRE };
     cavalier.weapons = [EPEE];
     cavalier.talents = [];
     cavalier.skills = [...cavalier.skills.filter((s) => s.id !== 'chevaucher'), { id: 'chevaucher', spec: 'cheval', advances: 30 }] as never;
     monture = spawnEnemy({ ref: 'destrier-cheval-de-guerre-lourd' }, 'monture', CENTRE, sourceDeLaGraine, undefined, cat);
-    monture.kind = cavalier.kind;
+    monture.camp = cavalier.camp;
     monture.traits = [{ id: 'taille', arg: 'grande' }, { id: 'dresse-monture' }, { id: 'nerveux' }];
-    adversaire = kind === 'heros' ? spawnEnemy({ ref: 'humain' }, 'adversaire', CENTRE, sourceDeLaGraine, undefined, cat) : tousLesHerosDeScenario(idsDeTest)[0];
+    adversaire = camp === 'groupe' ? spawnEnemy({ ref: 'humain' }, 'adversaire', CENTRE, sourceDeLaGraine, undefined, cat) : tousLesHerosDeScenario(idsDeTest)[0];
     adversaire.pos = { x: CENTRE.x + ecart, y: CENTRE.y };
     const combatants = [cavalier, monture, adversaire];
     const order = [cavalier.id, adversaire.id];
     const scene = testScene();
     banc.setState({
       scene: { ...scene, ...(libre ? { deplacement: 'libre' } : {}), dimensions: { w: 24, h: 24 }, layers: [{ ...scene.layers[0], tiles: Array.from({ length: 576 }, () => 'herbe') }] } as never,
-      party: kind === 'heros' ? [cavalier] : [adversaire],
+      party: camp === 'groupe' ? [cavalier] : [adversaire],
       battle: {
         combatants, order, baseOrder: [...order], turn: 0, round: 1, action: null, selectedSpellId: null,
         reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
@@ -83,14 +83,14 @@ describe.each(COEURS)('La monture Brisée, au cœur %s (AA 67 l.46-48)', (coeur,
   });
 
   it('s’offre au cavalier de la seule monture Brisée', () => {
-    selle('heros', 0);
+    selle('groupe', 0);
     expect(offre()).toBeUndefined();
     poserLEtat(monture, COND.brise, 1, cat);
     expect(offre()?.gate.ok).toBe(true);
   });
 
   it('réussi : un État Brisé de moins, plus un par DR supplémentaire, pour l’Action et par le Test de Chevaucher Intermédiaire', () => {
-    selle('heros', 6);
+    selle('groupe', 6);
     banc.getState().calmerLaMonture(COND.brise);
     const { sujet, difficulty } = testOuvert(banc.getState())!;
     expect(sujet.skill).toEqual({ id: 'chevaucher', spec: 'cheval' });
@@ -102,7 +102,7 @@ describe.each(COEURS)('La monture Brisée, au cœur %s (AA 67 l.46-48)', (coeur,
   });
 
   it('raté : la monture reste Brisée, et l’Action est dépensée', () => {
-    selle('heros', 2);
+    selle('groupe', 2);
     banc.getState().calmerLaMonture(COND.brise);
     jeter(99);
     expect(bris()).toBe(2);
@@ -112,13 +112,13 @@ describe.each(COEURS)('La monture Brisée, au cœur %s (AA 67 l.46-48)', (coeur,
   });
 
   it('le cavalier Brisé lui-même ne la calme pas (LDB 16 l.52)', () => {
-    selle('heros', 1);
+    selle('groupe', 1);
     poserLEtat(cavalier, COND.brise, 1, cat);
     expect(offre()?.gate.ok).toBe(false);
   });
 
   it('la monture Brisée ne mène le couple qu’à la fuite : ni pas vers l’adversaire, ni Charge', () => {
-    selle('heros', 0);
+    selle('groupe', 0);
     const { scene, battle } = banc.getState();
     const echelle = echelleDe(scene);
     const depart = distanceEntre(echelle, cavalier.pos!, adversaire.pos!);
@@ -138,18 +138,18 @@ describe.each(COEURS)('La monture Brisée, au cœur %s (AA 67 l.46-48)', (coeur,
   };
 
   it('l’adversaire monté calme la monture qu’un Test peut ramener', () => {
-    selle('ennemi', 1);
+    selle('ennemis', 1);
     expect(jouerLeTourDeLIA()).toBe(true);
   });
 
   it('l’adversaire monté quitte la monture qu’aucun Test ne ramènera ce tour', () => {
-    selle('ennemi', 9);
+    selle('ennemis', 9);
     expect(jouerLeTourDeLIA()).toBe(false);
     if (coeur === '4e') expect(cavalier.mountId).toBeUndefined();
   });
 
   if (coeur === '4e') it('au sol libre, la zone offerte est celle de la fuite (AA 67 l.48)', () => {
-    selle('heros', 1, { libre: true });
+    selle('groupe', 1, { libre: true });
     const contours = [...solDuTour(banc.getState, true)!.portees({ ...CENTRE, z: 0 })].map((p) => p.contour);
     const dessines = Array.from({ length: 48 * 48 }, (_, i) => ({ x: (i % 48) / 2, y: Math.floor(i / 48) / 2 })).filter((p) => contours.some((c) => dansLeContour(p, c)));
     const ecart = (p: { x: number; y: number }) => Math.hypot(p.x - adversaire.pos!.x, p.y - adversaire.pos!.y);
@@ -159,7 +159,7 @@ describe.each(COEURS)('La monture Brisée, au cœur %s (AA 67 l.46-48)', (coeur,
 
   if (coeur === '4e') describe('le joueur finit son tour en selle d’une monture Brisée (AA 67 l.48)', () => {
     it.each([0, 1])('elle emporte le couple loin de l’adversaire, avant que le tour ne passe (cavalier Brisé : %i)', (briseDuCavalier) => {
-      selle('heros', 3);
+      selle('groupe', 3);
       if (briseDuCavalier) poserLEtat(cavalier, COND.brise, briseDuCavalier, cat);
       const { scene } = banc.getState();
       const depart = distanceEntre(echelleDe(scene), cavalier.pos!, adversaire.pos!);
@@ -171,7 +171,7 @@ describe.each(COEURS)('La monture Brisée, au cœur %s (AA 67 l.46-48)', (coeur,
     });
 
     it('Engagée avec bien plus petit qu’elle, elle part sans Désengagement (LDB 85 l.374)', () => {
-      selle('heros', 3, { ecart: 2 });
+      selle('groupe', 3, { ecart: 2 });
       adversaire.size = 'minuscule';
       adversaire.traits = [{ id: 'taille', arg: 'minuscule' }];
       setEngaged(cavalier, adversaire);
@@ -183,7 +183,7 @@ describe.each(COEURS)('La monture Brisée, au cœur %s (AA 67 l.46-48)', (coeur,
     });
 
     it('Engagée, elle ouvre d’abord le Désengagement', () => {
-      selle('heros', 3, { ecart: 2 });
+      selle('groupe', 3, { ecart: 2 });
       setEngaged(cavalier, adversaire);
       banc.getState().terminerLeTour();
       expect(etapeTenue(banc.getState(), 'desengagement')).toBeDefined();

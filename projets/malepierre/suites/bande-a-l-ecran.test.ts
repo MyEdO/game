@@ -11,12 +11,11 @@ import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde } from '../../../src/ho
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { AUX_ORDRES, EN_SCENE, menerALaScene, pageDeLaFaction } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
-import { demarrer } from '../page';
-import { JEU, partie } from '../partie';
 import { poserLInventaire } from '../../../src/engine/items/pose';
+import { RESUMEE } from './resumee.testkit';
 
-const JOUEUR = { ...JEU, id: `${JEU.id}-joueur` };
-const ouvrirLaPage = (stockage?: Stockage) => pageDeLaFaction({ demarrer, jeu: JEU, partie }, stockage);
+const JOUEUR = { ...RESUMEE.jeu, id: `${RESUMEE.jeu.id}-joueur` };
+const ouvrirLaPage = (stockage?: Stockage) => pageDeLaFaction(RESUMEE, stockage);
 type Page = ReturnType<typeof ouvrirLaPage>;
 
 /** Une bande de la faction `faction`, aux recrues du métier `metier`, entrée dans la cité dès que son effectif le permet. */

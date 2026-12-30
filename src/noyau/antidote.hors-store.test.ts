@@ -78,7 +78,7 @@ const antidoteDe = (spec: string, uid = 'antidote'): ItemInstance => ({ ...itemF
 
 /** Un héros qui porte `items`, également versé en Soin et en Métier (Empoisonneur). */
 const heros = (...items: ItemInstance[]): Combatant => combattantDeTest({
-  id: 'h', label: 'H', kind: 'heros', items,
+  id: 'h', label: 'H', camp: 'groupe', items,
   skills: [{ id: 'guerison', characteristic: 'intelligence', advances: 10 }, { ...POISONNEUR, characteristic: 'dexterite', advances: 10 }] as Combatant['skills'],
 });
 const bancDe = (h: Combatant): Banc => ouvrirLeBanc({ catalogue: CAT, etat: { party: [h] } });
@@ -256,14 +256,14 @@ describe('les voies du Test de l’antidote, chacune à sa Difficulté (CRB 040 
 describe('leverLEffetDurable par l’origine', () => {
   const lever = (id: string): GameOp => ({ op: 'leverLEffetDurable', origine: { id } });
   it('laisse l’enduit de l’arme du porteur, posé par le même poison', () => {
-    const c = combattantDeTest({ id: 'h', kind: 'heros', activeEffects: [
+    const c = combattantDeTest({ id: 'h', camp: 'groupe', activeEffects: [
       { label: 'Lame', bonus: 0, duration: { scale: 'permanent' }, source: { kind: 'objet', id: POISON }, enchantRef: { itemUid: 'x', enchantId: 'y' } },
     ] });
     expect(opSansObjet(c, lever(POISON), { catalogue: CAT })).toEqual({ op: 'leverLEffetDurable', origine: POISON });
     applyOps(c, [lever(POISON)], { idNeuf: idsDeTest, auteurId: null, catalogue: CAT });
     expect(c.activeEffects).toHaveLength(1);
   });
-  const nu = () => combattantDeTest({ id: 'h', kind: 'heros' });
+  const nu = () => combattantDeTest({ id: 'h', camp: 'groupe' });
   it('retire les pions du poison par la sortie de leur État : le dernier Empoisonné laisse son Exténué', () => {
     const c = nu();
     applyOps(c, [etat('empoisonne', 2)], ctxDe(VENIN));
@@ -307,7 +307,7 @@ describe('leverLEffetDurable par l’origine', () => {
     expect(avecSource).toEqual(sansSource);
   });
   it('dit la fin de l’effet levé, et le mode nommé son absence', () => {
-    const c = combattantDeTest({ id: 'h', kind: 'heros', activeEffects: [
+    const c = combattantDeTest({ id: 'h', camp: 'groupe', activeEffects: [
       { label: POISON, bonus: -10, characteristic: 'agilite', duration: { scale: 'permanent' }, source: { kind: 'objet', id: POISON } },
     ] });
     const dit = applyOps(c, [lever(POISON)], { idNeuf: idsDeTest, auteurId: null, catalogue: CAT });

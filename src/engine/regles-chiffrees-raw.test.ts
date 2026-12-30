@@ -95,6 +95,7 @@ const LIVRE: Required<TableDuCoeur> = {
   },
   'esquive-montee': { 'esquive-montee': { mod: -20, ref: 'LDB 14 l.182' } },
   'plate-forme-de-combat': { 'cible-plus-petite': { mod: 2, echelle: 'dr', ref: 'SWC 05 l.157' } },
+  'plate-forme-d-un-tank': { 'arme-longue': { mod: 20, ref: 'EW 20 l.54' } },
   'possession-pas-a-sa-taille': { 'possession-pas-a-sa-taille': { mod: -20, ref: 'ADE II 12 l.108' } },
   'cible-dissimulee': {
     penombre: { mod: -20, ref: 'LDB 14 l.75' },
@@ -140,6 +141,7 @@ const LIVRE: Required<TableDuCoeur> = {
   },
   'allonge-longueur-d-arme': { 'arme-plus-longue': { mod: -10, ref: 'LDB 62 l.170' } },
   'equipe-incomplete-machine-de-guerre': { 'equipe-incomplete': { mod: -20, ref: 'ADE II 29 l.124' } },
+  'nacelle-instable': { tir: { mod: -10, ref: 'DPG 29 l.38' } },
   'servants-manquants': { 'par-servant': { mod: -10, ref: 'DPG 27 l.7' } },
   avantage: { 'par-point': { mod: 10, ref: 'LDB 14 l.213' } },
   'allure-forcee-attelage': { 'par-km': { mod: -10, ref: 'EDOC 044 l.48' } },

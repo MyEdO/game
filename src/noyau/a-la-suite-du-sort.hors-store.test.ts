@@ -84,12 +84,12 @@ const lancePar = (parId: string, s: EntreeVivante<SpellData>): EffectSource => (
 /** Un lanceur ennemi (Langue 85, Force Mentale 40), une cible à 6 m et son voisin à 2 m d'elle, en combat. */
 function ouvrirLeCombat(cible: Partial<Combatant> = {}, composition: Parameters<typeof composerLeJeu>[0] = { regles: {} }): Banc {
   const lanceur = combattantDeTest({
-    id: 'lanceur', label: 'Lanceur', kind: 'heros', pos: { x: 2, y: 4 }, characteristics: { intelligence: 50, 'force-mentale': 10 * BFM },
+    id: 'lanceur', label: 'Lanceur', camp: 'groupe', pos: { x: 2, y: 4 }, characteristics: { intelligence: 50, 'force-mentale': 10 * BFM },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }], spells: SORTS.map((s) => s.id),
   });
-  const visee = combattantDeTest({ id: 'cible', label: 'Cible', kind: 'ennemi', pos: { x: 5, y: 4 }, wounds: blessuresDeBase(5), species: 'humains-reiklander', ...cible });
+  const visee = combattantDeTest({ id: 'cible', label: 'Cible', camp: 'ennemis', pos: { x: 5, y: 4 }, wounds: blessuresDeBase(5), species: 'humains-reiklander', ...cible });
   const voisin = combattantDeTest({
-    id: 'voisin', label: 'Voisin', kind: 'ennemi', pos: { x: 6, y: 4 }, wounds: blessuresDeBase(200), characteristics: { endurance: 10 * BE },
+    id: 'voisin', label: 'Voisin', camp: 'ennemis', pos: { x: 6, y: 4 }, wounds: blessuresDeBase(200), characteristics: { endurance: 10 * BE },
     armour: { tete: 0, corps: 0, brasG: PA_DU_BRAS, brasD: PA_DU_BRAS, jambeG: 0, jambeD: 0 },
   });
   const order = [lanceur.id, visee.id, voisin.id];
@@ -98,7 +98,7 @@ function ouvrirLeCombat(cible: Partial<Combatant> = {}, composition: Parameters<
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   };
   const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue: composerLeJeu(composition) });
-  banc.setState({ mode: 'battle', scene: { ...emptyScene('a-la-suite-du-sort'), metresPerTile: 2 }, battle, party: [lanceur, ...(visee.kind === 'heros' ? [visee] : [])] });
+  banc.setState({ mode: 'battle', scene: { ...emptyScene('a-la-suite-du-sort'), metresPerTile: 2 }, battle, party: [lanceur, ...(visee.camp === 'groupe' ? [visee] : [])] });
   return banc;
 }
 function armer({ getState: jeu }: Banc, s: EntreeVivante<SpellData>): void {
@@ -126,7 +126,7 @@ describe('Réduit à 0 Blessure par le Sort, sous l’État dû à ce Sort', () 
   it('le Projectile du Sort fait tirer la table : sur 9, deux créatures du camp du lanceur, à l’IA, sortent de la victime qui meurt', () => {
     const banc = ouvrirLeCombat();
     lesDesA(9, 50, () => { lancer(banc, FEU); draineCascade(banc.getState); });
-    expect(horreurs(banc).map((c) => [c.kind, c.aiControlled])).toEqual([['heros', true], ['heros', true]]);
+    expect(horreurs(banc).map((c) => [c.camp, c.aiControlled])).toEqual([['groupe', true], ['groupe', true]]);
     for (const h of horreurs(banc)) expect(chebyshev(h.pos!, { x: 5, y: 4 })).toBeLessThanOrEqual(2);
     expect(vivant(banc, 'cible').dead).toBe(true);
   });
@@ -159,7 +159,7 @@ describe('Réduit à 0 Blessure par le Sort, sous l’État dû à ce Sort', () 
   });
 
   it('le Destin sauve la victime, les créatures sortent quand même', () => {
-    const banc = ouvrirLeCombat({ kind: 'heros', fate: 1, fortune: 0 });
+    const banc = ouvrirLeCombat({ camp: 'groupe', fate: 1, fortune: 0 });
     poserLEtat(vivant(banc, 'cible'), 'en-flammes', 1, banc.getState().catalogue, { auteur: null, source: { entite: lancePar('lanceur', FEU) } });
     lesDesA(9, 50, () => {
       tomberSous(banc, lancePar('lanceur', FEU));
@@ -191,7 +191,7 @@ describe('Une Mutation à la suite du Sort', () => {
   };
 
   it('saute le jet corps ou esprit, tire au tableau mental, et enflamme', () => {
-    const banc = ouvrirLeCombat({ kind: 'heros', corruption: 40, wounds: blessuresDeBase(20) });
+    const banc = ouvrirLeCombat({ camp: 'groupe', corruption: 40, wounds: blessuresDeBase(20) });
     lancer(banc, ESPRIT);
     draineJusquALaCorruption(banc.getState);
     const etapes = jouerLeSeuil(banc);
@@ -200,10 +200,10 @@ describe('Une Mutation à la suite du Sort', () => {
   });
 
   it('la partie sauvée après la rencontre, au Test de seuil, reprend avec la suite du Sort', () => {
-    const banc = ouvrirLeCombat({ kind: 'heros', corruption: 40, wounds: blessuresDeBase(20) });
+    const banc = ouvrirLeCombat({ camp: 'groupe', corruption: 40, wounds: blessuresDeBase(20) });
     lancer(banc, ESPRIT);
     draineJusquALaCorruption(banc.getState);
-    banc.setState({ battle: null, party: banc.getState().battle!.combatants.filter((c) => c.kind === 'heros') });
+    banc.setState({ battle: null, party: banc.getState().battle!.combatants.filter((c) => c.camp === 'groupe') });
     const save = lireSave(JSON.stringify(snapshotSave(banc.getState(), '2026-12-23T00:00:00.000Z')), null, banc.getState().catalogue);
     if (typeof save === 'string') throw new Error(`save refusée : ${save}`);
     const reprise = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue: banc.getState().catalogue });
@@ -213,7 +213,7 @@ describe('Une Mutation à la suite du Sort', () => {
   });
 
   it('le Test de seuil d’un autre attend son rang derrière celui du Sort, qui garde sa suite', () => {
-    const banc = ouvrirLeCombat({ kind: 'heros', corruption: 40, wounds: blessuresDeBase(20) });
+    const banc = ouvrirLeCombat({ camp: 'groupe', corruption: 40, wounds: blessuresDeBase(20) });
     vivant(banc, 'lanceur').corruption = 40;
     vivant(banc, 'lanceur').species = 'humains-reiklander';
     armer(banc, ESPRIT);
@@ -235,7 +235,7 @@ describe('Une Mutation à la suite du Sort', () => {
   });
 
   it('la mutation reçue en bataille se lit aussi au journal de la partie, une fois (MyEdO/game#7875)', () => {
-    const banc = ouvrirLeCombat({ kind: 'heros', corruption: 40, wounds: blessuresDeBase(20) });
+    const banc = ouvrirLeCombat({ camp: 'groupe', corruption: 40, wounds: blessuresDeBase(20) });
     lancer(banc, ESPRIT);
     draineJusquALaCorruption(banc.getState);
     banc.getState().jetLancer('cascadeEnBande', 'cible');
@@ -249,7 +249,7 @@ describe('Une Mutation à la suite du Sort', () => {
   });
 
   it('le siège distant qui tient la victime voit et joue son seuil, puis sa table mentale', () => {
-    const banc = ouvrirLeCombat({ kind: 'heros', corruption: 40, wounds: blessuresDeBase(20) });
+    const banc = ouvrirLeCombat({ camp: 'groupe', corruption: 40, wounds: blessuresDeBase(20) });
     lancer(banc, ESPRIT);
     draineJusquALaCorruption(banc.getState);
     banc.setState({ net: netDuTest('hote', 0, 'cible') });

@@ -42,13 +42,18 @@ export function pontsDeLaFiche(id: string, cat: Catalogue): { plan: MapSpec; app
   };
   const aretesDe = (mot: string): WallSpec[] => grille.aretes.filter((e) => e.glyphe === mot).map(areteDuPlan);
   const hauteurDe = (glyphe: string): number => garanti(hauteurs[glyphe], glyphe, 'hauteur du glyphe');
-  /** Le POURTOUR du pont principal (MSRC 39 l.107) : chaque côté sans arête du plan d'une de ses cases ou de ses sols
-   *  qui borde une colonne sans case ni sol à son étage ni à ceux du dessous, le dehors de la coque ; une trappe a sa
-   *  case au pont du dessous, le toit d'une cabine est au-dessus. */
+  /** La case `c` est-elle une trappe : l'étage du dessus y est vide, et une voisine de cet étage est à sa hauteur ? */
+  const estUneTrappe = ({ x, y, z, glyphe }: CaseDePont): boolean => !caseDuPont(x, y, z + 1) && COTES.some(([, dx, dy]) => {
+    const voisine = caseDuPont(x + dx, y + dy, z + 1);
+    return !!voisine && hauteurDe(voisine.glyphe) === hauteurDe(glyphe);
+  });
+  /** Le POURTOUR du pont principal (MSRC 39 l.107) : chaque côté sans arête du plan d'une de ses cases, de ses sols ou de
+   *  ses trappes (`estUneTrappe`) qui borde une colonne sans case ni sol à son étage ni à ceux du dessous, le dehors de la
+   *  coque ; le toit d'une cabine est au-dessus. */
   const pourtourDuPont = (): WallSpec[] => {
     const colonnes = new Set(grille.cases.filter((c) => c.z <= PONT_PRINCIPAL).map((c) => `${c.x},${c.y}`));
     const pont = [
-      ...grille.cases.filter((c) => c.z === PONT_PRINCIPAL),
+      ...grille.cases.filter((c) => c.z === PONT_PRINCIPAL || (c.z === PONT_PRINCIPAL - 1 && estUneTrappe(c))),
       ...(sols ?? []).filter((s) => s.z === PONT_PRINCIPAL).flatMap(({ rect: { x, y, w, h } }) => Array.from({ length: w * h }, (_, i) => ({ x: x + (i % w), y: y + Math.floor(i / w) }))),
     ];
     for (const c of pont) colonnes.add(`${c.x},${c.y}`);

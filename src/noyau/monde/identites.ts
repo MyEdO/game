@@ -41,7 +41,7 @@ export interface SourceDIdentites {
 export function identitesResolues(s: SourceDIdentites): Identites {
   const table = new Map<string, string>();
   for (const etat of s.campaignNarratif?.etats ?? []) {
-    if (etat.forme.kind !== 'heros' || !etat.forme.identite) continue;
+    if (etat.forme.kind !== 'membre' || !etat.forme.identite) continue;
     const couple = s.identitesFigees[etat.id];
     if (!couple) continue;
     const ligne = etat.forme.identite.lignes.find((l) => l.race === couple.espece && l.sex === couple.sexe);

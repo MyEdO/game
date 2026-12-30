@@ -211,8 +211,8 @@ export function seuilsDeSauvegarde(
   }
   return [
     ...[...meilleur.values()].map(({ thr, trait, dome }) => ({ ...D10_AU_MOINS, indice: thr, source: { kind: 'trait' as const, id: trait.id }, dome })),
-    ...sauvegardesDesObjets(target, lieu, coup, cat).map(({ id, sauvegarde: { faces, sens, indice } }) =>
-      ({ faces, sens, indice, source: { kind: 'qualite' as const, id }, dome: false })),
+    ...sauvegardesDesObjets(target, lieu, coup, cat).map(({ source, sauvegarde: { faces, sens, indice } }) =>
+      ({ faces, sens, indice, source, dome: false })),
     ...sauvegardesDeCoque(target, coup, cat).map(({ id, sauvegarde: { faces, sens, indice } }) =>
       ({ faces, sens, indice, source: { kind: 'naval' as const, id }, dome: false })),
   ];

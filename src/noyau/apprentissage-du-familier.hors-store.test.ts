@@ -267,7 +267,7 @@ it('le familier de sorts lance en combat, à son tour, le sort qu’il a acheté
   g().lancerLeCombat('enc-mutants');
   g().fenetreValider('debutDuRound');
   const battle = g().battle!;
-  const cible = battle.combatants.find((c) => c.kind === 'ennemi')!;
+  const cible = battle.combatants.find((c) => c.camp === 'ennemis')!;
   inBattleId(battle, UID)!.pos = { x: 10, y: 10 };
   cible.pos = { x: 12, y: 10 };
   b.setState({ battle: { ...battle, turn: battle.order.indexOf(UID) } });

@@ -1,7 +1,7 @@
 /** Kit de TEST du Critique de Structure : son dé posé à la porte, sa rangée appliquée. */
 import type { Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { ouvrirLeCritiqueDeStructure } from './combat/critique';
+import { ouvrirLeCritiqueDeStructure } from './combat/critiqueDeStructure';
 import type { CascadeStep } from './pendings/cascade';
 import type { EntreeDuJournal } from '../engine/journal';
 import { critiquesDeStructureDe } from '../engine/journal.testkit';

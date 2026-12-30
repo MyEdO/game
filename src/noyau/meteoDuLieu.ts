@@ -38,6 +38,7 @@ import { echelleDe } from '../geometry/grid';
 import type { IdDeCompagnie } from './designations';
 import { aleaQuiPese } from './aleaDeBataille';
 import { compagnieDeLaPlace, placeDuPorteur, type EtatDesPlaces } from './compagnies';
+import { voyageursDuHeros } from './voyageursDuTrajet';
 
 /** Le temps (`weather.json › conditions`), celui dont le groupe subit les pénalités aux Tests (`subi` : le même, à son
  *  créneau, `tempsPenalise`, sinon à toute heure de l'Étape, et sans son abri, `abriTrouve`), et la visibilité
@@ -162,7 +163,9 @@ function valeursDeLAxe(axe: AxeDuCiel, cat: Catalogue): ChoixDOp[] {
  *  qui n'est tenu par personne ; composée, elle recouvre le temps du lieu jusqu'à son échéance. TOS 28 l.164 */
 export function crochetDuCiel(get: Get, set: Set): Required<Pick<OpsCtx, 'onMeteo'>> {
   const onMeteo: NonNullable<OpsCtx['onMeteo']> = (cible, o, minutes, ctx) => {
-    const { travelPlan, catalogue: cat, gameTime, meteosDuCiel, compagnieDuGroupe: compagnie } = get();
+    const { travelPlan, catalogue: cat, gameTime, meteosDuCiel, compagnieDuGroupe } = get();
+    const voyageurs = voyageursDuHeros(get(), cible.id);
+    const compagnie = voyageurs === 'groupe' ? compagnieDuGroupe : voyageurs.compagnie;
     const sea = travelPlan?.sea;
     const [axe, ...suivants] = (o.auChoix ?? []).filter((a) => (sea ? AXES_EN_MER : AXES_A_TERRE).includes(a));
     if (axe) {

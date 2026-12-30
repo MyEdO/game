@@ -10,6 +10,8 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Possession, PossessionLocation, PossessionInput } from '../engine/possession';
+import type { TrappingRef } from '../data/schemas/grammaire/reference';
+import { profilDuPorteur } from '../engine/statblock';
 import { findTraitById } from '../data';
 import type { CauseDuDeces, Combatant } from '../engine/types';
 import { estLieeAuMaitre, estVivante, idDuCatalogue, refusDEmbarquer, possessionLabel, possessionRideable, profilDeLaBete } from '../engine/possession';
@@ -19,11 +21,11 @@ import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { possessionGrantsFromRefs } from '../engine/possessionGrants';
 import { dotationsDeLaClasse, resolveTrappingChoices } from '../engine/trappingChoices';
 import type { Get, Set } from './flowTypes';
-import { betesAttelees, betesDemandees, vehiculesDeRoute } from './attelage';
-import { coquesAQuai, faitsDeCargaison, nomDuNavire } from './carriers';
+import { betesAdmises, betesAttelees, resteSurPlace, vehiculesDeRoute, type VehiculePossede } from './attelage';
+import { coquesAQuai, faitsDeCargaison, nomDuNavire, partyLandPossessions } from './carriers';
 import { catalogueDu } from '../engine/catalogueDu';
 import { cleDeDe, type DemandeDe } from '../engine/faitsDOp';
-import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
+import { entreeDeDonnee, entreeDeGeste, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { entreeDeFait, faitDePossession, type Applique } from '../engine/faits';
 import { hydratePoste } from '../engine/items/postes';
 import { garanti } from '../lib/garanti';
@@ -36,24 +38,31 @@ import { refuserGeste } from './refusVisible';
 import { ouvrirLaNaissanceDeLaBete } from './naissances';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
-import { ouvrirLeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
+import { ouvrirLeLot, type ContextesDeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
 import type { FragmentDeTables } from './tablesPosees';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 
 
-/** Sème les Possessions de dotation (`{id, type}` des dotations de Classe et de Carrière) de chaque héros du groupe, à la
- *  scène lancée (`entreeEnScene.lancerLaScene`) ; celui qui en a déjà une au registre n'en reçoit pas. #617, #618 */
-export function seedStartingPossessions(get: Get, set: Set): void {
-  ouvrirLeLot(get, set, { cible: 'dotations' }, t('possession.dotationsDeDepart'));
+/** Sème les Possessions de dotation (`{id, type}` des dotations de Classe et de Carrière, ou de la fiche dont il est né) des héros `heros` : la recrue à son entrée (`recruterLeHeros`, MyEdO/game#6407), le
+ *  groupe à la scène lancée (`entreeEnScene.lancerLaScene`) ; celui qui en a déjà une au registre n'en reçoit pas. #617, #618 */
+export function seedStartingPossessions(get: Get, set: Set, heros: readonly Combatant[]): void {
+  ouvrirLeLot(get, set, { cible: 'dotations', heros: heros.map((h) => h.id) }, t('possession.dotationsDeDepart'));
+}
+
+/** Les dotations de Classe et des niveaux atteints de la Carrière du héros `hero`, ses choix résolus ; aucune sans Carrière. #2089 */
+function dotationsDeCarriere(hero: Combatant, cat: Catalogue): TrappingRef[] {
+  if (!hero.career) return [];
+  const niveaux = ligneDuHeros(hero, hero.career, cat).filter((l) => l.niveau <= (hero.careerLevel ?? 1));
+  return resolveTrappingChoices(dotationsEchangeables([...dotationsDeLaClasse(hero.career, cat), ...niveaux.flatMap((l) => l.trappings)], hero, cat), hero.choixDeDotation ?? {}, cat).map(({ ref }) => ref);
 }
 
 /** Le GÉNÉRATEUR des Possessions de dotation : un dé par dotation dont la Carrière tire le nombre. #663 */
-function genererLesDotations({ party, possessions, gameTime, catalogue }: EtatDeLEtal, _lot: object, tirer: TirerAuLot): RenduDuLot {
-  const dotees = party.flatMap((hero) => {
-    if (!hero.career || possessions.some((p) => p.ownerId === hero.id)) return [];
-    // #2089 « Semis des Possessions : les choix de dotation du créateur sont ignorés »
-    const niveaux = ligneDuHeros(hero, hero.career, catalogue).filter((l) => l.niveau <= (hero.careerLevel ?? 1));
-    const refs = resolveTrappingChoices(dotationsEchangeables([...dotationsDeLaClasse(hero.career, catalogue), ...niveaux.flatMap((l) => l.trappings)], hero, catalogue), hero.choixDeDotation ?? {}, catalogue).map(({ ref }) => ref);
+function genererLesDotations(s: EtatDeLEtal, lot: ContextesDeLot['dotations'], tirer: TirerAuLot): RenduDuLot {
+  const { possessions, gameTime, catalogue } = s;
+  const dotees = lot.heros.flatMap((id) => {
+    const hero = membreParId(s, id);
+    if (!hero || possessions.some((p) => p.ownerId === hero.id)) return [];
+    const refs = hero.porteurDeFiche ? profilDuPorteur(hero.porteurDeFiche, catalogue)?.trappings ?? [] : dotationsDeCarriere(hero, catalogue);
     return possessionGrantsFromRefs(refs, hero.id, (spec, dotee) => tirer({
       id: `${hero.id}:${idDuCatalogue(dotee)}`, label: t('possession.deDeDotation', { dotation: possessionLabel(dotee, catalogue), name: nomDe(hero) }), spec,
     }), gameTime, catalogue);
@@ -186,7 +195,7 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
       if (refus) return refus;
       const vehicule = s.possessions.find((v) => v.uid === vehiculeUid && !v.destroyed);
       if (!vehicule) return { motif: 'possessionIntrouvable' };
-      const demandees = vehicule.nature === 'vehicule' ? betesDemandees(vehicule.vehicleId, cat) : undefined;
+      const demandees = vehicule.nature === 'vehicule' ? betesAdmises(s, vehicule, cat) : undefined;
       const nom = dataLabel(possessionLabel(vehicule, cat));
       if (!demandees) return { motif: 'vehiculeSansAttelage', vehicule: nom };
       if (!vehiculesDeRoute(s, cat).some((v) => v.uid === vehiculeUid)) return { motif: 'possessionAilleurs', chose: nom };
@@ -252,7 +261,7 @@ export function refusGestePossession(s: EtatDesPossessions, uid: string, geste: 
 }
 
 /** Refus commun à tout geste : la possession existe, n'est pas abandonnée, et appartient au groupe. */
-function refusDeDetention(s: EtatDesPossessions, p: Possession | undefined): RaisonDuRefus | null {
+export function refusDeDetention(s: EtatDesPossessions, p: Possession | undefined): RaisonDuRefus | null {
   if (!p) return { motif: 'possessionIntrouvable' };
   if (p.destroyed) return { motif: p.nature === 'bete' && p.corps?.dead ? 'beteMorte' : 'dejaAbandonnee' };
   return s.party.some((h) => h.id === p.ownerId) ? null : { motif: 'possessionHorsDuGroupe' };
@@ -273,7 +282,7 @@ export function ciblesDEmbarquement(s: EtatDesPossessions, uid: string): { cible
 /** Les véhicules du groupe où la bête `uid` s'attelle MAINTENANT, et la raison quand il n'y en a aucun. */
 export function ciblesDAttelage(s: EtatDesPossessions, uid: string): { cibles: Possession[]; refus: RaisonDuRefus | null } {
   const cat = catalogueDu(s);
-  const atteles = vehiculesDeRoute(s, cat).filter((v) => betesDemandees(v.vehicleId, cat));
+  const atteles = vehiculesDeRoute(s, cat).filter((v) => betesAdmises(s, v, cat));
   const refus = atteles.map((v) => refusGestePossession(s, uid, { kind: 'atteler', vehiculeUid: v.uid }));
   const cibles = atteles.filter((_, i) => refus[i] === null);
   if (cibles.length) return { cibles, refus: null };
@@ -316,6 +325,15 @@ const deplacer = (uid: string, location: (s: EtatDesPossessions) => PossessionLo
 /** Dépose la possession au lieu courant du groupe (auberge, écurie…). */
 export function remiserLaPossession(get: Get, set: Set, uid: string): void {
   gesteDePossession(get, set, uid, { kind: 'laisser' }, deplacer(uid, (s) => ({ kind: 'au-lieu', ref: { lieu: positionDuGroupe(s)!.lieu } })));
+}
+
+/** Le groupe part par la route : ses véhicules cassés que rien ne remorque restent au lieu qu'il quitte. EDOC 044 l.93, EDOC 047 l.34 ; EW 19 l.139 */
+export function laisserLesVehiculesCasses(get: Get, set: Set): void {
+  const casses = partyLandPossessions(get()).filter((p): p is VehiculePossede => p.nature === 'vehicule' && resteSurPlace(get(), p, get().catalogue));
+  for (const p of casses) {
+    remiserLaPossession(get, set, p.uid);
+    get().ecrireAuJournal([entreeDeGeste(null, { verbe: 'laisserLeVehicule', vehicule: { id: p.uid, nom: dataLabel(possessionLabel(p, get().catalogue)) } })]);
+  }
 }
 
 /** Reprend une possession déposée — elle suit de nouveau son propriétaire. */

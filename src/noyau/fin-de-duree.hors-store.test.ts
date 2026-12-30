@@ -59,9 +59,9 @@ function ouvrirLeCombat(): { heros: Combatant; ennemi: Combatant } {
   banc.getState().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = banc.getState().battle!;
-  const [ennemi, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
+  const [ennemi, ...autres] = b.combatants.filter((c) => c.camp === 'ennemis');
   autres.forEach((e) => (e.dead = true));
-  return { heros: b.combatants.find((c) => c.kind === 'heros')!, ennemi };
+  return { heros: b.combatants.find((c) => c.camp === 'groupe')!, ennemi };
 }
 
 /** Franchit UN Round par le chemin de fin de tour du jeu. */

@@ -85,7 +85,7 @@ function armer(c: Combatant): void {
 }
 /** Fait prendre à `c`, l'actif, la station du char de fixture. */
 const embarquer = (c: Combatant): void => {
-  g().battle!.combatants.push(combattantDeTest({ id: 'char', kind: 'heros', creatureId: 'diligence', bodyShape: 'vehicule', pos: { ...c.pos! } }));
+  g().battle!.combatants.push(combattantDeTest({ id: 'char', camp: 'groupe', creatureId: 'diligence', bodyShape: 'vehicule', pos: { ...c.pos! } }));
   poser();
   g().prendreLaStation('char', 'banc-de-test');
 };

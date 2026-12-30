@@ -32,7 +32,7 @@ import {
   localisationsAbsentes,
   rateSurLocalisationAbsente,
   toucheAvecPrise,
-  attackTestOf,
+  jetDAttaque,
   jeterLAttaque,
   tueDOffice,
   seDefend,
@@ -113,7 +113,7 @@ export function refusDuJetNul(get: Get<JeuAvecCatalogue>, attacker: Combatant, t
   const detourne = refusDuDetourne(get, attacker, target);
   if (detourne) return detourne;
   const { blocked } = attackEnv(get, attacker, target, arme, { tirImmobile });
-  if (blocked === 'cibleInattaquable') return refusDuTir(blocked, arme, target);
+  if (blocked === 'cibleInattaquable' || blocked === 'allongeDuBord') return refusDuTir(blocked, arme, target);
   if (arme.type !== 'distance') return { motif: 'meleeOutOfRange' };
   if (banRangedActive(get().battle)) return { motif: 'armesADistanceBannies', arme: dataLabel(arme.label) };
   return refusDuTir(blocked ?? 'ligneDeVue', arme, target);
@@ -342,7 +342,7 @@ export function localisationAuPalierEnAttente(s: JeuAvecCatalogue): boolean {
 /** Défense RAW contre le tir (Protectrice 2+ / Bout Portant / tireur Engagé) : un défenseur dont la
  *  défense n'est PAS surfacée oppose AUTOMATIQUEMENT sa meilleure défense (la Ligne de Vue est acquise).
  *  Un défenseur SURFACÉ (`defenseSurfaced` : héros manuel, ennemi conduit par le siège MJ) la joue dans SA
- *  fenêtre réactive → `undefined`, comme une cible sans défense. Le `kind` ne décide de rien : un héros `aiControlled` n'est pas surfacé.
+ *  fenêtre réactive → `undefined`, comme une cible sans défense. Le camp ne décide de rien : un héros `aiControlled` n'est pas surfacé.
  *  Les lignes de contexte de la défense (`defenseEnv`) pèsent aussi sur la défense contre un tir. LDB 14 l.40-44 ;
  *  LDB 14 l.79, l.182 ; CRB 024 l.31 */
 function defenseAutoDuTir(get: Get, target: Combatant, best: ReturnType<typeof bestRangedDefense>, lignesDeDefense: LignesDeDefense): Parameters<typeof resolveRanged>[8] {
@@ -397,7 +397,7 @@ export function resolveDualSecond(
     surLaCible: m.mods, plafond: 'difficultes',
   }, cat).target;
   const atk = attaqueDeMeleeDOffice(attacker, arme, cat, jet, tenu ? undefined : rejeter, (de) =>
-    jeterLAttaque({ porteur: attacker.id, teste: attackTestOf(attacker, arme, 'melee', { cat }) }, de, cibleDuJetDeCombat(toHit), valeur, target, 'melee', m.sources, cat));
+    jeterLAttaque(jetDAttaque(attacker, arme, 'melee', cat), de, cibleDuJetDeCombat(toHit), valeur, target, 'melee', m.sources, cat, opts?.location));
   // MÊME composition que la cible montée ci-dessus (`mods`, plafond compris) : les deux branches la
   // reçoivent FIGÉE — la 2ᵉ frappe annonce la Difficulté qui a fait sa cible.
   const compo = composeAttack(attackModifiers(attacker, target, arme, { ...avantLeJet, solde: atk.soldeDAvantage }, cat), cat);

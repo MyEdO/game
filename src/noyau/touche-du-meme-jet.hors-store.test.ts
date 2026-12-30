@@ -31,7 +31,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: QUATRE }); });
 
 /** Un combattant coiffé de `casque`, BE 3, 40 Blessures. */
 function coiffe(id: string, x: number, casque: 'calotte-de-cuir' | 'coiffe-de-mailles' | 'heaume' | null, cat: Catalogue): Combatant {
-  const c = combattantDeTest({ id, label: id, kind: 'heros', pos: { x, y: 5 }, wounds: blessuresDeBase(40), items: [] });
+  const c = combattantDeTest({ id, label: id, camp: 'groupe', pos: { x, y: 5 }, wounds: blessuresDeBase(40), items: [] });
   c.characteristics.endurance = 30;
   if (casque) poserLInventaire(c, [{ ...itemFromTrappingById(casque, idsDeTest, undefined, undefined, cat)!, equipped: true }]);
   recomputeLoadout(c, cat);
@@ -133,7 +133,7 @@ describe('les autres touches du même jet', () => {
   it('Martyr (LDB 43 l.107) : la pièce Partielle du prêtre est ignorée au jet pair', () => {
     const pris = (casque: 'coiffe-de-mailles' | null): number => {
       const [frappeur, garde, pretre] = [coiffe('frappeur', 4, null, QUATRE), coiffe('garde', 5, null, QUATRE), coiffe('pretre', 9, casque, QUATRE)];
-      frappeur.kind = 'ennemi';
+      frappeur.camp = 'ennemis';
       frappeur.characteristics['capacite-de-combat'] = 60;
       garde.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: { pretre: 'pretre', ajoutAuBE: { bonusOf: 'endurance' } } }] as never;
       monter(frappeur, garde, pretre);

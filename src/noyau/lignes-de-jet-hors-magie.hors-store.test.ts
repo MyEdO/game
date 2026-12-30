@@ -36,6 +36,7 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import type { Jeu } from './etat';
 import { poserFicheDeTest, restaurerFiche } from '../engine/ficheDeTest.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 afterEach(() => { restaurerFiche(); });
 
@@ -43,7 +44,7 @@ const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 35, endu
 
 /** Héros d'épreuve : chaque Test du lot sur une valeur distincte ; l'Évaluation dépasse la borne haute (Int 60 + 50). */
 const heros = (id = 'h', over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id, label: id, kind: 'heros', pos: { x: 1, y: 1 }, size: 'moyenne', characteristics: { ...CHARS },
+  id, label: id, camp: 'groupe', pos: { x: 1, y: 1 }, size: 'moyenne', characteristics: { ...CHARS },
   skills: [
     { id: 'athletisme', advances: 12 }, { id: 'calme', advances: 7 }, { id: 'resistance', advances: 4 },
     { id: 'guerison', advances: 21 }, { id: 'evaluation', advances: 50 },
@@ -101,7 +102,7 @@ describe('flux sur l’acteur vivant : la cible annoncée par le lecteur est cel
   it('Approche d’une source de Peur : l’étape annonce la cible du Test de la fiche, et la jette', () => {
     poserFicheDeTest();
     const banc = ouvrirLeBanc();
-    const source = heros('e', { kind: 'ennemi', pos: { x: 5, y: 1 } });
+    const source = heros('e', { camp: 'ennemis', pos: { x: 5, y: 1 } });
     enCombat(banc, heros('h', { psychState: [{ type: 'peur', sourceId: 'e', indice: 1, calmeDR: 0 }] }), source);
     const annoncee = cibleDuTestDeRegle(banc, 'h', 'calme-d-approche', 'se-rapprocher');
     retenuParLaPeur(banc.getState, banc.setState, acteur(banc.getState(), 'h'), { x: 2, y: 1 }, { kind: 'tile', pt: { x: 2, y: 1 } });
@@ -131,7 +132,7 @@ describe('flux sur l’acteur vivant : la cible annoncée par le lecteur est cel
     // Le frappeur (non joué) porte son coup dans le dos à l'ouverture et blesse : le Test du fuyard est dû (LDB 15 l.66).
     const epee = { uid: 'e', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4, bare: true }, qualities: [], hand: 'main', hands: 1 };
     const brute = heros('x', {
-      kind: 'ennemi', pos: { x: 2, y: 1 }, engagedWith: ['h'], weapons: [epee], items: [{ uid: 'e', label: 'Épée', kind: 'melee', qualities: [] }],
+      camp: 'ennemis', pos: { x: 2, y: 1 }, engagedWith: ['h'], weapons: [epee], items: [{ uid: 'e', label: 'Épée', kind: 'melee', qualities: [] }],
       loadouts: [{ id: 'lo', main: 'e' }], activeLoadoutId: 'lo',
       characteristics: { ...CHARS, 'capacite-de-combat': 90, force: 30 },
     } as unknown as Partial<Combatant>);
@@ -164,7 +165,7 @@ describe('flux figés : la ligne posée à l’ouverture est celle que le résol
     const banc = ouvrirLeBanc();
     const h = heros('h', { handGates: ['main'] } as Partial<Combatant>);
     enCombat(banc, h);
-    openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'h', location: null, result: null } as never, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: 'h', targetId: 'h', location: null, result: null } as never, fixtureText('Attaque'), 'action/attaquer');
     const ligne = structuredClone(etapeCourante(banc.getState));
     expect(ligne.difficulty).toBe('accessible');
     exterue(banc, 'h');

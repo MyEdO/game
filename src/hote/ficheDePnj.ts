@@ -14,7 +14,8 @@ import {
 } from '../noyau';
 import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { avecSigne } from '../lib/avecSigne';
-import type { Apercu } from './elements';
+import { valeurOuTiret } from '../lib/valeurOuTiret';
+import type { Apercu, Jeu as JeuDeLHote, Puce } from './elements';
 import { tableDuLivre, type TableDuLivre } from './texteDuLivre';
 
 /** Le renvoi d'un terme de la fiche au catalogue : sa catégorie et son id. */
@@ -81,6 +82,15 @@ export function apercuDuRenvoyable(r: Renvoyable, cat: Catalogue, tete: string |
   const a = apercuDuTerme(r.libelle, termeDuCodex(r.renvoi, cat));
   return a && tete ? { ...a, texte: a.texte ? `${tete}\n\n${a.texte}` : tete } : a;
 }
+
+/** Le geste qui ouvre le Compendium sur l'entrée que désigne le terme `r` de la fiche (`{ compendium }`, le renvoi
+ *  suivi), `null` sans entrée au Codex. */
+export const renvoiDe = (r: Renvoyable): JeuDeLHote | null => (r.renvoi ? { compendium: { geste: 'suivre', ...r.renvoi } } : null);
+
+/** La puce `p` d'un terme `r` sous le catalogue `cat`, hors de la fiche : pressée, elle ouvre le Compendium sur
+ *  l'entrée qu'il désigne (`renvoiDe`) ; survolée, elle en montre l'aperçu (`apercuDuTerme`). */
+export const terme = (p: Puce, r: Renvoyable, cat: Catalogue): Puce =>
+  ({ ...p, jeu: renvoiDe(r), apercu: apercuDuRenvoyable(r, cat, p.detail === r.libelle ? null : p.detail) });
 
 /** Ce que veut dire un nom du calendrier, au survol. EDO 84 l.9-38 */
 export const sensDuCalendrier = (categorie: 'calendarWeekdays' | 'calendarMonths' | 'calendarIntercalary', { id, nom }: { id: string; nom: string }, cat: Catalogue): { apercu: Apercu | undefined } =>
@@ -218,8 +228,8 @@ const descriptionDe = (e: Entree, c: Complements, d: Descriptions): string | und
 
 /** Les colonnes du profil de `f` : le Mouvement, chaque Caractéristique par son abréviation, les Blessures à leur
  *  maximum. */
-export const colonnes = (f: FicheDuPorteur): [string, number][] =>
-  [[t('ecran.statbloc.m'), f.mouvement], ...f.caracteristiques.map((c): [string, number] => [c.abrege, c.valeur]), [t('ecran.statbloc.b'), f.blessures[1]]];
+export const colonnes = (f: FicheDuPorteur): [string, string][] =>
+  [[t('ecran.statbloc.m'), String(f.mouvement)], ...f.caracteristiques.map((c): [string, string] => [c.abrege, valeurOuTiret(c.valeur)]), [t('ecran.statbloc.b'), String(f.blessures[1])]];
 
 /** Les sections non vides de `f`, avec leur bandeau et leurs entrées. */
 export const sections = (f: FicheDuPorteur, c: Complements, d: Descriptions) => SECTIONS_DE_LA_FICHE.flatMap(([cle, bandeau, entrees]) => {
@@ -279,7 +289,7 @@ export interface EncadreImprime {
   nom: string;
   sousTitres: string[];
   accroche?: string;
-  colonnes: [string, number][];
+  colonnes: [string, string | number][];
   rubriques: { titre: string; lignes: LigneImprimee[] }[];
   source?: string;
 }

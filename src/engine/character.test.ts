@@ -116,9 +116,10 @@ describe('Talent d’espèce tiré — Tableau des Talents aléatoires (LDB 06 l
     expect(t.doublon).toBe(false);
   });
 
-  it('LDB 06 l.168 « vous pouvez relancer » : le Talent déjà possédé est RENDU, marqué doublon, jamais relancé d\'office', () => {
-    const first = tirage(1);
-    expect(tirage(1, [first.ref])).toEqual({ ref: first.ref, doublon: true });
+  it('LDB 06 l.168 « vous pouvez relancer » : le Talent sans spécialisation déjà possédé est RENDU, marqué doublon, jamais relancé d\'office', () => {
+    const graine = Array.from({ length: 500 }, (_, i) => i + 1).find((s) => tirage(s).ref.spec === undefined)!;
+    const first = tirage(graine);
+    expect(tirage(graine, [first.ref])).toEqual({ ref: first.ref, doublon: true });
   });
 
   it('déterministe à seed égal', () => {

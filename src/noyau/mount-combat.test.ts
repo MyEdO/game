@@ -39,7 +39,7 @@ const CAT_4E: Catalogue = catalogueAvec(PORTEURS, { regles: {} });
 const CAT_5E: Catalogue = catalogueAvec(PORTEURS, JEU_DE_TEST_5E.composition);
 
 const mk = (id: string, size: SizeCategory, extra: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, kind: 'heros', size, movement: 4, characteristics: { force: 30, endurance: 30, agilite: 40 }, talents: [], traits: [], items: [], weapons: [], wounds: blessuresDeBase(10), conditions: [], ...extra })) as unknown as Combatant;
+  (blessuresSurLeProfil({ id, name: id, label: id, camp: 'groupe', size, movement: 4, characteristics: { force: 30, endurance: 30, agilite: 40 }, talents: [], traits: [], items: [], weapons: [], wounds: blessuresDeBase(10), conditions: [], ...extra })) as unknown as Combatant;
 const battle = (cs: Combatant[]): BattleState => ({ combatants: cs }) as unknown as BattleState;
 const arme = (label: string, over: Partial<Weapon>): Weapon => ({ label, type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hand: 'main', hands: 1, ...over }) as Weapon;
 const LANCE_DE_CAVALERIE = arme('Lance du banc', { subType: 'cavalerie', reach: 'Longue' });
@@ -146,7 +146,18 @@ describe('monture sans Dressé (Guerre) : Désavantage aux Tests du couple (CRB 
     const cible = mk('cible', 'moyenne', { armour: {} as never, skills: [] });
     const estime = (sources: LigneDeSource[]) => expectedDamage(cavalier, cible, EPEE, { kind: 'melee', monture: sources }, CAT_5E);
     expect(estime(sourcesDeMonture(combattants, cavalier, CAT_5E))).toBeLessThan(estime([]));
-    expect(optionsDeLaFrappe({ combattants, scene: null, resolveTrapping: () => undefined }, cavalier, cible).monture).toEqual(sourcesDeMonture(combattants, cavalier));
+    expect(optionsDeLaFrappe({ combattants, scene: null, resolveTrapping: () => undefined }, cavalier, cible, EPEE).monture).toEqual(sourcesDeMonture(combattants, cavalier));
+  });
+
+  it('l’estimation compte aussi les lignes de l’attaque d’un cavalier et de qui le vise (LDB 14 l.178-179)', () => {
+    const [cible, assaillant] = [mk('cible', 'moyenne'), mk('assaillant', 'petite')];
+    const { cavalier, b } = couple([cible, assaillant]);
+    const env = (attaquant: Combatant, vise: Combatant) => optionsDeLaFrappe({ combattants: b.combatants, scene: null, resolveTrapping: () => undefined }, attaquant, vise, EPEE, undefined, CAT_4E).env;
+    for (const [a, v] of [[cavalier, cible], [assaillant, cavalier]] as const) {
+      const lignes = mountedAttackMods(b, a, v, EPEE, CAT_4E);
+      expect(lignes).toHaveLength(1);
+      expect(env(a, v)).toEqual(expect.arrayContaining(lignes));
+    }
   });
 
   it('rien sous une monture de guerre, hors bataille, ni au 4e', () => {

@@ -31,7 +31,7 @@ import { classGatedDifficulty, specsAuTest, testsDeLActivite, travelActivitySpec
 import type { ActivityDef, VoieDActivite } from '../../engine/activities';
 import { coteDeLaRune, fabriqueDuCatalogue, difficulteDeLOuvrage, optionsRetenues, ouvrageFixeDe, ouvrageDeRuneDe } from '../../engine/ouvrages';
 import type { OuvrageFixe } from '../../data/schemas/grammaire/ouvrage';
-import { animauxDuHeros, ciblesDeDressage } from '../dressageDInterlude';
+import { animauxDuHeros, ciblesDeDressage } from '../dressage';
 import { garanti } from '../../lib/garanti';
 import { conditionsTenues } from '../soldeDuJet';
 import type { EtatDInterlude } from './etat';

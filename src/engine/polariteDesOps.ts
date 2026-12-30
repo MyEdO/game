@@ -34,7 +34,7 @@ type SpellData = EntreeDuDataset<'spells'>;
  *  montant ici, le coup donné et le coup reçu que l'IA mesure. */
 export const GENERIC_DUMMY = memoParIdentite((cat: Catalogue): Combatant => {
   const sansBlessures: Omit<Combatant, 'wounds'> = {
-    id: '__ai-dummy__', label: 'cible', kind: 'ennemi',
+    id: '__ai-dummy__', label: 'cible', camp: 'ennemis',
     characteristics: tableTotale(CHAR_KEYS, () => 30),
     advantage: ELAN_NUL, conditions: [], weapons: [{ label: 'arme', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }], armour: {} as ArmourPoints,
     skills: [], talents: [], movement: 4,
@@ -87,7 +87,7 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   grantTalent: 'benefique', fuiteSansRiposte: 'benefique', reduceDiseaseDays: 'benefique', suppressSymptom: 'benefique', remedeDeMaladie: 'benefique', giveTrapping: 'benefique',
   castWard: 'benefique', gesteOffert: 'benefique', grantWeapon: 'benefique',
   manoeuvreOfferte: 'benefique', prolongerLEffet: 'benefique', donnerUnOrdre: 'benefique', localisationAbsente: 'benefique', localisationVisee: 'benefique', sensDeLaMagie: 'benefique', penitenceAchevee: 'benefique',
-  ouvrageEnCours: 'benefique', magieSure: 'benefique', decalageDeMeteo: 'benefique', determinationAuTestEtendu: 'benefique', drDeFocalisationDouble: 'benefique', relanceTenue: 'benefique',
+  ouvrageEnCours: 'benefique', magieSure: 'benefique', decalageDeMeteo: 'benefique', decalageDeSite: 'benefique', determinationAuTestEtendu: 'benefique', drDeFocalisationDouble: 'benefique', relanceTenue: 'benefique',
   breakBlade: 'hostile', detruireLObjet: 'hostile', interruptFocus: 'hostile', quitterLaRencontre: 'hostile', incantationImparfaite: 'hostile', oups: 'hostile', desarconner: 'hostile',
   critiqueFatal: 'hostile', soulever: 'hostile', sansDefense: 'hostile', damageArmour: 'hostile', senseLoss: 'hostile', fracturer: 'hostile', blessureCritique: 'hostile',
   empriseDeLOccupant: 'hostile', sortDeLOccupant: 'hostile', revele: 'hostile', fall: 'hostile', push: 'hostile', armourPierce: 'hostile', condition: 'hostile', objetPerdu: 'hostile',

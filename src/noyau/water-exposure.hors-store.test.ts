@@ -15,10 +15,11 @@ import { t } from '../i18n';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applierDe } from './cascade';
 import { appliquerEnChaine } from './cascade.testkit';
-import type { CascadeStep } from './pendings/cascade';
+import type { BatchParticipant, CascadeStep } from './pendings/cascade';
 import { applyEffects } from './effets/effets';
 import { etapesDExpositionHydrique, type WaterExposureKind } from './effets/exposition';
 import { worldStep } from './etapesSansTest';
+import { nightBands } from './nightBands';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 
 const immersion = { mode: 'immersion', source: 'eau-du-banc' } as const;
@@ -84,8 +85,8 @@ const allerRetour = [temoins[0], temoins[1], temoins[0]];
 
 function groupe() {
   return [
-    blesseDeTest(1, { id: 'blesse', kind: 'heros', characteristics: { endurance: 48, intelligence: 67 } }),
-    combattantDeTest({ id: 'sain', kind: 'heros', characteristics: { endurance: 56, intelligence: 71 } }),
+    blesseDeTest(1, { id: 'blesse', camp: 'groupe', characteristics: { endurance: 48, intelligence: 67 } }),
+    combattantDeTest({ id: 'sain', camp: 'groupe', characteristics: { endurance: 56, intelligence: 71 } }),
   ];
 }
 
@@ -120,10 +121,14 @@ function etapes(kind: WaterExposureKind, get: Banc['getState']) {
   return banc.getState().pendingCascade!.participants;
 }
 
-/** Joue le Test raté d'exposition `step` de `hero`, puis ses tirages de maladie aux dés `des` ; rend les tirages
- *  `[naturel, retenu, maladie]` et ce que l'exposition a dit. */
-function contracter(get: Banc['getState'], step: CascadeStep, hero: Combatant, des: readonly number[]) {
-  const { etapes: jouees, applique } = appliquerEnChaine(get, banc.setState, step, desEnSuite([...des]), { hero });
+/** La bande `step`, réduite à la rangée `id` jouée à `result`. */
+const jouee = (step: CascadeStep, id: string, result: BatchParticipant['result']): CascadeStep =>
+  ({ ...step, participants: step.participants!.filter((r) => r.id === id).map((r) => ({ ...r, result })) });
+
+/** Joue la bande d'exposition `step`, la rangée de `hero` tombée à `result`, puis ses tirages de maladie aux dés `des` ; rend les
+ *  tirages `[naturel, retenu, maladie]` et ce que l'exposition a dit. */
+function contracter(get: Banc['getState'], step: CascadeStep, hero: Combatant, result: BatchParticipant['result'], des: readonly number[]) {
+  const { etapes: jouees, applique } = appliquerEnChaine(get, banc.setState, jouee(step, hero.id, result), desEnSuite([...des]), { hero });
   return { tirages: jouees.flatMap(({ table }) => (table?.result ? [[table.result.roll, table.result.die, table.result.id]] : [])), applique };
 }
 
@@ -163,8 +168,8 @@ describe('exposition hydrique', () => {
       const tirages = (rang: 0 | 1, sl: number, ...des: number[]) => {
         banc.setState({ party: groupe() });
         const get = sousCatalogue(cat);
-        const step = etapes('expositionHydrique', get)[rang];
-        return contracter(get, { ...step, result: { ...echec, sl: drFixe(sl) } }, banc.getState().party[rang], des).tirages;
+        const [step] = etapes('expositionHydrique', get);
+        return contracter(get, step, banc.getState().party[rang], { ...echec, sl: drFixe(sl) }, des).tirages;
       };
       expect(tirages(0, -1, 2)).toEqual(version === 'A' ? [[2, 4, basse]] : [[2, 5, haute]]);
       expect(tirages(0, -3, 2)).toEqual([[2, version === 'A' ? 8 : 11, haute]]);
@@ -175,8 +180,8 @@ describe('exposition hydrique', () => {
 
   it('un porteur sain retire autant de fois qu’il faut : vingt rangées refusées, puis la première admissible (MSRC 54 l.55, #5432)', () => {
     const get = sousCatalogue(catA);
-    const step = { ...etapes('expositionHydrique', get)[1], result: { ...echec, sl: drFixe(0) } };
-    const { tirages } = contracter(get, step, banc.getState().party[1], [...Array.from({ length: 20 }, () => 3), 5]);
+    const [step] = etapes('expositionHydrique', get);
+    const { tirages } = contracter(get, step, banc.getState().party[1], { ...echec, sl: drFixe(0) }, [...Array.from({ length: 20 }, () => 3), 5]);
     expect(tirages.map(([, , maladie]) => maladie)).toEqual([...Array.from({ length: 20 }, () => 'maladie-basse-a'), 'maladie-haute-a']);
     expect(banc.getState().party[1].diseases).toMatchObject([{ id: 'maladie-haute-a' }]);
   });
@@ -185,25 +190,24 @@ describe('exposition hydrique', () => {
     for (const { cat, version, source, penalites, paires, incubation, duree } of allerRetour) {
       banc.setState({ party: groupe() });
       const get = sousCatalogue(cat);
-      const steps = etapes(kind, get);
-      expect(steps.map((s) => [s.base, s.target])).toEqual(paires);
-      expect(steps.map((s) => s.actorId)).toEqual(['blesse', 'sain']);
-      expect(steps.map((s) => s.clamped)).toEqual([version === 'A' ? 5 : undefined, undefined]);
+      const [bande, ...autres] = etapes(kind, get);
+      expect([bande.kind, autres]).toEqual([kind, []]);
+      const rangees = bande.participants!;
+      expect(rangees.map((s) => [s.base, s.target])).toEqual(paires);
+      expect(rangees.map((s) => s.id)).toEqual(['blesse', 'sain']);
+      expect(rangees.map((s) => s.clamped)).toEqual([version === 'A' ? 5 : undefined, undefined]);
       const skill = waterExposureDe(cat).test.skill;
-      for (const s of steps) {
-        expect(s).toMatchObject({ kind, teste: { skill }, rollLabel: `Aptitude ${version}` });
-        expect(s.teste?.skill).not.toBe(skill);
-      }
+      for (const s of rangees) expect(s).toMatchObject({ teste: { skill }, label: `Aptitude ${version}` });
       const ref = RULE_REF['exposition-hydrique'];
       const sourceAttendue = [`Source ${version}`, source, 'jet', ref];
-      expect(steps.map((s) => s.mods?.map((m) => [m.label, m.value, m.famille, m.ref]))).toEqual([
+      expect(rangees.map((s) => s.mods?.map((m) => [m.label, m.value, m.famille, m.ref]))).toEqual([
         [sourceAttendue, ['Blessures restantes', penalites[0], 'jet', ref], ['Blessures perdues', penalites[1], 'jet', ref]],
         [sourceAttendue],
       ]);
       const hero = banc.getState().party[0];
       const id = `maladie-haute-${version.toLowerCase()}`;
       expect(entreeDe('maladies', id, banc.getState().catalogue)).toBeUndefined();
-      const out = contracter(get, { ...steps[0], result: echec }, hero, [1]);
+      const out = contracter(get, bande, hero, echec, [1]);
       expect(banc.getState().party[0].diseases).toMatchObject([
         { id, phase: 'incubation', minutesLeft: incubation, durationMinutes: duree },
       ]);
@@ -213,46 +217,53 @@ describe('exposition hydrique', () => {
     }
   });
 
+  it('la fabrique des bandes de nuit laisse chaque bande d’exposition à l’eau telle quelle (#4172)', () => {
+    const bandes = (['expositionHydrique', 'fleuveExposition'] as const).flatMap((kind) => etapesDExpositionHydrique(sousCatalogue(catA), groupe(), immersion, kind));
+    expect(nightBands(bandes)).toEqual(bandes);
+  });
+
   /** MUTATION : faire rendre `'porteur'` en dur par `contractionSansObjet` (`engine/disease.ts`) — la cause ment. */
   it('un immunisé tire sa maladie et ne la contracte pas : l’exposition le dit, sa cause nommée ; la réussite ne dit rien', () => {
     const immunise = { ...groupe()[0], maladiesSurvecues: ['maladie-basse-a', 'maladie-haute-a'] };
     banc.setState({ party: [immunise] });
     const get = sousCatalogue(catA);
     const [step] = etapes('expositionHydrique', get);
-    const out = contracter(get, { ...step, result: echec }, immunise, [1]);
+    const out = contracter(get, step, immunise, echec, [1]);
     expect(banc.getState().party[0].diseases ?? []).toEqual([]);
     expect(out.applique).toEqual([
       { sorte: 'sansObjet', nom: nomDe(immunise), raison: { op: 'contractDisease', maladie: 'maladie-haute-a', cause: 'immunise' } },
     ]);
-    expect(applierDe('expositionHydrique')!(get, banc.setState, { ...step, result: reussite }, immunise, contexte)?.applique).toEqual([]);
+    const reussie = jouee(step, immunise.id, reussite);
+    expect(applierDe('expositionHydrique')!(get, banc.setState, reussie, undefined, contexte)?.insert).toEqual([]);
+    expect(reussie.participants![0].outcome).toEqual([]);
   });
 
   it('omet les modificateurs en ingestion sans source et refuse un enjeu absent', () => {
     const e = { mode: 'ingestion' } as const;
     const heroes = groupe();
-    const [step] = etapesDExpositionHydrique(heroes, e, 'expositionHydrique', catA);
-    expect(step).not.toHaveProperty('mods');
-    expect(() => etapesDExpositionHydrique(heroes, e, 'expositionHydrique', catalogueHydrique('A', false)))
+    const [step] = etapesDExpositionHydrique(sousCatalogue(catA), heroes, e, 'expositionHydrique');
+    for (const r of step.participants!) expect(r).not.toHaveProperty('mods');
+    expect(() => etapesDExpositionHydrique(sousCatalogue(catalogueHydrique('A', false)), heroes, e, 'expositionHydrique'))
       .toThrow("stakeRef('combat/exposition-a-l-eau')");
   });
 
   it('nomme le document manquant uniquement quand il faut résoudre une exposition', () => {
     const absent = catalogueDeTest({});
     const [hero] = groupe();
-    const [step] = etapesDExpositionHydrique([hero], immersion, 'expositionHydrique', catA);
+    const [step] = etapesDExpositionHydrique(sousCatalogue(catA), [hero], immersion, 'expositionHydrique');
     const get = sousCatalogue(absent);
     const diagnostic = /\[exposition hydrique\].*water-exposure\.json/;
     expect(() => autoExposureMods(hero, 'immersion', absent)).toThrow(diagnostic);
     expect(() => sourceExposureMod(immersion.source, absent)).toThrow(diagnostic);
-    expect(etapesDExpositionHydrique([], immersion, 'expositionHydrique', absent)).toEqual([]);
-    expect(() => etapesDExpositionHydrique([hero], immersion, 'expositionHydrique', absent)).toThrow(diagnostic);
+    expect(etapesDExpositionHydrique(get, [], immersion, 'expositionHydrique')).toEqual([]);
+    expect(() => etapesDExpositionHydrique(get, [hero], immersion, 'expositionHydrique')).toThrow(diagnostic);
     expect(tirageFluvial(get, echec)?.insert).toBeUndefined();
     expect(() => tirageFluvial(get)).toThrow(diagnostic);
     const appliquer = applierDe('expositionHydrique')!;
-    expect(appliquer(get, banc.setState, step, hero, contexte)).toBeUndefined();
-    expect(appliquer(get, banc.setState, { ...step, result: echec }, undefined, contexte)).toBeUndefined();
-    expect(appliquer(get, banc.setState, { ...step, result: reussite }, hero, contexte)?.applique).toEqual([]);
+    expect(appliquer(get, banc.setState, jouee(step, hero.id, null), undefined, contexte)?.insert).toEqual([]);
+    expect(appliquer(get, banc.setState, jouee(step, 'absent', echec), undefined, contexte)?.insert).toEqual([]);
+    expect(appliquer(get, banc.setState, jouee(step, hero.id, reussite), undefined, contexte)?.insert).toEqual([]);
     expect(hero.diseases ?? []).toEqual([]);
-    expect(() => appliquer(get, banc.setState, { ...step, result: echec }, hero, contexte)).toThrow(diagnostic);
+    expect(() => appliquer(get, banc.setState, jouee(step, hero.id, echec), undefined, contexte)).toThrow(diagnostic);
   });
 });

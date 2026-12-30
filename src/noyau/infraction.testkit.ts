@@ -31,7 +31,7 @@ export const vif = (id = 'h') => g().battle!.combatants.find((c) => c.id === id)
 export const kinds = () => g().pendingCascade?.participants.slice(g().pendingCascade!.cursor).map((e) => e.kind) ?? [];
 
 export const combattant = (p: Partial<Combatant> & { id: string }): Combatant => blessuresSurLeProfil({
-  label: p.id, kind: 'heros', characteristics: CARS, wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], movement: 4, size: 'moyenne',
+  label: p.id, camp: 'groupe', characteristics: CARS, wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], movement: 4, size: 'moyenne',
   weapons: [arme('epee')], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], fortune: 0, resilience: 0, ...structuredClone(p),
 }) as Combatant;
 /** Ce que porte `h` : la foi de `dieu`, qui l'avertit, ou la garde de Conscience de `dieu`, qui le teste. */
@@ -58,11 +58,11 @@ export function garde(): { flow: never } {
 export function bataille(...tous: Combatant[]): void {
   const order = tous.map((c) => c.id);
   banc.setState({
-    mode: 'battle', party: tous.filter((c) => c.kind === 'heros'), scene: emptyScene('fenetres', 40, 40), pendingCascade: null, gameTime: 10 * MINUTES_PER_DAY,
+    mode: 'battle', party: tous.filter((c) => c.camp === 'groupe'), scene: emptyScene('fenetres', 40, 40), pendingCascade: null, gameTime: 10 * MINUTES_PER_DAY,
     battle: { combatants: tous, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, acted: false, log: [], crewActed: {}, zones: [], over: null } as never,
   });
 }
-export const loin = () => combattant({ id: 'loin', kind: 'ennemi', pos: { x: 30, y: 30 } });
+export const loin = () => combattant({ id: 'loin', camp: 'ennemis', pos: { x: 30, y: 30 } });
 /** Mène la séquence : `choix` tranche les étapes à choix, `de` les Tests de Conscience ; rend les étapes jouées. */
 export function mener(choix: Record<string, string>, de = 5, arret: () => boolean = () => false): CascadeStep[] {
   const vues: CascadeStep[] = [];
@@ -87,11 +87,11 @@ export const DE_LA_MACHINE = CAS.filter(({ ia }) => ia);
 export const ARC = { ...arme('arc'), type: 'distance', subType: 'arc', range: 60, damage: { plusBF: false, flat: 4 } } as never as Weapon;
 export const TOUCHE = { hit: true, attackerRoll: 21, netSL: 1, location: 'corps', damage: 6, woundsLost: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
   attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 21, success: true, sl: drFixe(3), mods: [] } } as unknown as AttackResult;
-export const camps = (ia: boolean) => (ia ? { h: 'ennemi', autre: 'heros' } : { h: 'heros', autre: 'ennemi' }) as { h: Combatant['kind']; autre: Combatant['kind'] };
-export const cible = (ia: boolean, protege: boolean, p: Partial<Combatant> = {}) => combattant({ id: 'nain', kind: camps(ia).autre, pos: { x: 3, y: 2 }, groups: [protege ? 'nain' : 'humain'], wounds: blessuresDeBase(90), ...p } as never);
+export const camps = (ia: boolean) => (ia ? { h: 'ennemis', autre: 'groupe' } : { h: 'groupe', autre: 'ennemis' }) as { h: Combatant['camp']; autre: Combatant['camp'] };
+export const cible = (ia: boolean, protege: boolean, p: Partial<Combatant> = {}) => combattant({ id: 'nain', camp: camps(ia).autre, pos: { x: 3, y: 2 }, groups: [protege ? 'nain' : 'humain'], wounds: blessuresDeBase(90), ...p } as never);
 /** `h`, gardé par Sigmar, au tour de `autres[0]`, son Action prise. */
 export function champ(ia: boolean, de: number, garde: Partial<Combatant>, ...autres: Combatant[]): void {
-  const h = tenuPar('sigmar', 'garde', { kind: camps(ia).h, ...garde });
+  const h = tenuPar('sigmar', 'garde', { camp: camps(ia).h, ...garde });
   bataille(h, ...autres);
   banc.setState({ battle: { ...g().battle!, turn: 1, acted: true } });
   deDeCombat(de);

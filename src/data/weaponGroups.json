@@ -645,9 +645,9 @@
     "combat": "distance",
     "maison": "« Les Compétences Métier appropriées » (LDB 23 l.74) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
-      "book": "livre-de-base",
-      "page": 297,
-      "note": "Groupes d'Armes à distance, LDB 62 l.176."
+      "book": "aux-armes",
+      "page": 122,
+      "note": "Projectiles (Catapulte), AA 78 l.11."
     },
     "metiers": [
       "ingenieur",
@@ -1687,7 +1687,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 88,
-      "note": "Confirmé par l'item `baliste-ade2` (weaponGroup:machine-de-guerre, source ADE II 29 l.129)."
+      "note": "MACHINES DE GUERRE, ADE II 29 l.129."
     },
     "metiers": [
       "ingenieur",

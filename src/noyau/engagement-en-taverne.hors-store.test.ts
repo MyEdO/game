@@ -134,7 +134,7 @@ describe('l’engagé est un membre du groupe', () => {
     const { s, prendre, recrue } = ouvrir({ cat });
     prendre('engager-conteur');
     expect(s().party).toHaveLength(2);
-    expect([recrue().kind, nomDe(recrue()), sexeDuPorteur(recrue(), cat), recrue().career, recrue().careerLevel]).toEqual(['heros', NOM_TIRE, 'M', carriere, 1]);
+    expect([recrue().camp, nomDe(recrue()), sexeDuPorteur(recrue(), cat), recrue().career, recrue().careerLevel]).toEqual(['groupe', NOM_TIRE, 'M', carriere, 1]);
     expect(s().net.ownership[recrue().id]).toBe(decidingSeat(s()));
     expect(estUnHeros(recrue()), 'une fiche, pas un Personnage').toBe(false);
   });

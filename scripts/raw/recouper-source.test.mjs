@@ -7,6 +7,9 @@
 // REFUS quand elle est rompue, l'IDEMPOTENCE, et le recalage d'une entrée de stock AVEC sa `preuve`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import {
   aUneCleDeSection,
   carteDesSlugs,
@@ -22,7 +25,6 @@ import {
 } from './recouper-source.mjs'
 import { carteDeLignes } from './lib/carte-lignes.mjs'
 import { hunksDe } from '../guards/lib/hunks.mjs'
-import { livreExtraitDe } from './_lib.mjs'
 import { INDEX } from './check-source-format.mjs'
 
 const CH1 = [
@@ -221,8 +223,10 @@ test('#1739 : --suivre-diff ne porte que les clés de SECTION — une clé de fi
   assert.deepEqual(r, { entrees, recalees: [], orphelines: [] })
 })
 
-test('#5377 : --suivre-diff suit l’index hors flux — une entrée de stock y garde sa section porteuse', () => {
-  const { dir } = livreExtraitDe('mer-des-griffes')
+test('#5377 : --suivre-diff suit l’index hors flux — une entrée de stock y garde sa section porteuse', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'recouper-source-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  for (const nom of [INDEX, '01 - X.md']) writeFileSync(join(dir, nom), '')
   assert.ok(fichiersSuivis(dir).includes(INDEX))
   assert.equal(chapitresEnService(dir).includes(INDEX), false)
   const texte = '# Index\n\n## Sommaire\n\n| a | b |\n|---|---|\n'

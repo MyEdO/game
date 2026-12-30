@@ -16,16 +16,16 @@ const cat = catalogueDuProcessus();
 const S = { possessions: [], objetsAuSol: {}, battle: null } as Pick<Jeu, 'possessions' | 'objetsAuSol' | 'battle'>;
 const lieu = (id: string, x: number) => ({ id, label: `Le ${id}`, area: { kind: 'rect' as const, x, y: 5, w: 2, h: 2 } });
 const scene: Scene = { ...emptyScene('lieux', 20, 12), effectZones: [lieu('puits', 4), lieu('etal', 9), lieu('porche', 14)] };
-const mk = (id: string, kind: 'heros' | 'ennemi', x: number, y: number, o: Partial<Combatant> = {}): Combatant => blessuresSurLeProfil({
-  id, label: id, kind, pos: { x, y }, wounds: blessuresDeBase(10), weapons: [], characteristics: {}, advantage: elanFixe(0), conditions: [], armour: {}, skills: [], talents: [], movement: 4, ...o,
+const mk = (id: string, camp: 'groupe' | 'ennemis', x: number, y: number, o: Partial<Combatant> = {}): Combatant => blessuresSurLeProfil({
+  id, label: id, camp, pos: { x, y }, wounds: blessuresDeBase(10), weapons: [], characteristics: {}, advantage: elanFixe(0), conditions: [], armour: {}, skills: [], talents: [], movement: 4, ...o,
 } as never) as Combatant;
 const TENIR: VictoryCondition = { type: 'tenirLesZones', zones: ['puits', 'etal', 'porche'], auRound: 6, egalite: 'ennemis' };
 const bataille = (combatants: Combatant[], round = 7, victoryCondition: VictoryCondition = TENIR): BattleState => ({ ...batailleDeTest(combatants), round, victoryCondition });
-const issue = (b: BattleState, ennemis = true, groupe = true) => issueDeLObjectif(S, b.victoryCondition, b, scene, { sortieDuGroupe: groupe ? null : 'defaite', ennemis }, cat)?.issue ?? null;
+const issue = (b: BattleState, ennemis = true, groupe = true) => issueDeLObjectif(S, b.victoryCondition, b, scene, { sortieDuGroupe: groupe ? null : 'defaite', adverses: ennemis }, cat)?.issue ?? null;
 
 describe('tenirLesZones (MyEdO/game#5215)', () => {
-  const [h1, h2, h3] = [mk('h1', 'heros', 4, 5), mk('h2', 'heros', 5, 6), mk('h3', 'heros', 9, 5)];
-  const [e1, e2, e3] = [mk('e1', 'ennemi', 5, 5), mk('e2', 'ennemi', 14, 5), mk('e3', 'ennemi', 10, 6)];
+  const [h1, h2, h3] = [mk('h1', 'groupe', 4, 5), mk('h2', 'groupe', 5, 6), mk('h3', 'groupe', 9, 5)];
+  const [e1, e2, e3] = [mk('e1', 'ennemis', 5, 5), mk('e2', 'ennemis', 14, 5), mk('e3', 'ennemis', 10, 6)];
 
   it('au plus de lieux tenus à la fin du dernier Round, jamais avant', () => {
     expect(issue(bataille([h1, h2, h3, e1], 6))).toBeNull();
@@ -59,7 +59,7 @@ describe('tenirLesZones (MyEdO/game#5215)', () => {
 
 describe('firstBlood', () => {
   const saigne = (c: Combatant): Combatant => ({ ...c, outOfRencontre: true, exitReason: 'firstBlood' });
-  const [h, allie, e] = [mk('h', 'heros', 4, 5), mk('allie', 'heros', 5, 5), mk('e', 'ennemi', 6, 5)];
+  const [h, allie, e] = [mk('h', 'groupe', 4, 5), mk('allie', 'groupe', 5, 5), mk('e', 'ennemis', 6, 5)];
   const duel = (...c: Combatant[]) => issue(bataille(c, 1, { type: 'firstBlood' }));
 
   it('le camp qui saigne perd, un allié encore debout ou non ; l’adversaire d’abord quand les deux saignent. NADJ 21 l.125-127', () => {
@@ -71,23 +71,23 @@ describe('le but que l’IA donne à chacun (`butDeLIA`, MyEdO/game#5215)', () =
   const qui = (b: BattleState) => Object.fromEntries(b.combatants.map((c) => [c.id, butDeLIA(S, b, scene, c, cat)?.cases[0].x ?? null]));
 
   it('à chaque lieu, les plus proches, un de plus que l’adversaire n’y en a ; les autres se battent', () => {
-    const b = bataille([mk('a', 'ennemi', 4, 8), mk('b', 'ennemi', 4, 9), mk('c', 'ennemi', 4, 10), mk('d', 'ennemi', 9, 8), mk('e', 'ennemi', 14, 8), mk('f', 'ennemi', 19, 11), mk('h', 'heros', 4, 5)], 2);
+    const b = bataille([mk('a', 'ennemis', 4, 8), mk('b', 'ennemis', 4, 9), mk('c', 'ennemis', 4, 10), mk('d', 'ennemis', 9, 8), mk('e', 'ennemis', 14, 8), mk('f', 'ennemis', 19, 11), mk('h', 'groupe', 4, 5)], 2);
     expect(qui(b)).toEqual({ a: 4, b: 4, c: null, d: 9, e: 14, f: null, h: 4 });
   });
 
   it('à une arrivée, le nombre borné du seul camp qui la gagne', () => {
     const arrivees = [{ camp: 'ennemis' as const, rect: { x: 0, y: 0, w: 2, h: 12 }, count: 2 }];
-    const b = bataille([mk('a', 'ennemi', 9, 5), mk('b', 'ennemi', 10, 5), mk('c', 'ennemi', 11, 5), mk('h', 'heros', 4, 5)], 2, { type: 'reachZone', arrivees });
+    const b = bataille([mk('a', 'ennemis', 9, 5), mk('b', 'ennemis', 10, 5), mk('c', 'ennemis', 11, 5), mk('h', 'groupe', 4, 5)], 2, { type: 'reachZone', arrivees });
     expect(qui(b)).toEqual({ a: 0, b: 0, c: null, h: null });
   });
 
-  const porteur = (id: string, kind: 'heros' | 'ennemi', x: number) => mk(id, kind, x, 5, { items: [{ uid: 'u1', trappingId: 'coffre' }] } as never);
+  const porteur = (id: string, camp: 'groupe' | 'ennemis', x: number) => mk(id, camp, x, 5, { items: [{ uid: 'u1', trappingId: 'coffre' }] } as never);
   const scenario = (o: object = {}) => ({ label: 'S', annonce: { groupe: 'c', ennemis: 'd' }, objets: ['u1'], exposes: [], ...o });
 
   it('un objet du scénario au sol prend le plus proche de chaque camp, à une case de lui ; les autres se battent', () => {
     const decor = { ...scene, entities: [{ id: 'sac', kind: 'prop' as const, pos: { x: 9, y: 2 } }] };
     const s = { possessions: [], battle: null, objetsAuSol: { sac: [{ uid: 'u1', trappingId: 'coffre' }], autre: [{ uid: 'u2' }] } } as unknown as typeof S;
-    const b = { ...bataille([mk('a', 'ennemi', 12, 5), mk('b', 'ennemi', 14, 5), mk('h', 'heros', 5, 5)], 2, undefined), victoryCondition: undefined, scenario: scenario() } as BattleState;
+    const b = { ...bataille([mk('a', 'ennemis', 12, 5), mk('b', 'ennemis', 14, 5), mk('h', 'groupe', 5, 5)], 2, undefined), victoryCondition: undefined, scenario: scenario() } as BattleState;
     const [a, bb, h] = b.combatants.map((c) => butDeLIA(s, b, decor as Scene, c, cat));
     expect(a).toMatchObject({ ramasser: { entityId: 'sac', key: 'u1' } });
     expect([a!.cases.length, a!.cases.every((p) => Math.abs(p.x - 9) <= 1 && Math.abs(p.y - 2) <= 1)]).toEqual([9, true]);
@@ -95,19 +95,19 @@ describe('le but que l’IA donne à chacun (`butDeLIA`, MyEdO/game#5215)', () =
   });
 
   it('les lieux à fouiller prennent un membre chacun, l’adversaire y serait-il ; aucun ne dit lequel cache l’objet', () => {
-    const b = { ...bataille([mk('a', 'ennemi', 4, 8), mk('b', 'ennemi', 4, 9), mk('c', 'ennemi', 9, 8), mk('h', 'heros', 4, 5)], 2), victoryCondition: undefined, scenario: scenario({ cache: { lots: [{ lieu: 'etal', lot: [] }], aFouiller: ['puits', 'etal'] } }) } as BattleState;
+    const b = { ...bataille([mk('a', 'ennemis', 4, 8), mk('b', 'ennemis', 4, 9), mk('c', 'ennemis', 9, 8), mk('h', 'groupe', 4, 5)], 2), victoryCondition: undefined, scenario: scenario({ cache: { lots: [{ lieu: 'etal', lot: [] }], aFouiller: ['puits', 'etal'] } }) } as BattleState;
     expect(qui(b)).toEqual({ a: 4, b: null, c: 9, h: 4 });
     expect(JSON.stringify(butsAuSol(S, undefined, b, scene, cat))).toBe(JSON.stringify(butsAuSol(S, undefined, { ...b, scenario: scenario({ cache: { lots: [{ lieu: 'puits', lot: [] }], aFouiller: ['puits', 'etal'] } }) } as BattleState, scene, cat)));
   });
 
   it('le retour au bord ne prend que le porteur, et n’est atteint que par lui', () => {
     const vc: VictoryCondition = { type: 'reachZone', arrivees: [{ camp: 'ennemis', rect: { x: 18, y: 0, w: 2, h: 12 }, count: 1, avecLObjet: true }] };
-    const b = (x: number) => ({ ...bataille([porteur('p', 'ennemi', x), mk('q', 'ennemi', 18, 5), mk('h', 'heros', 4, 5)], 2, vc), scenario: scenario() } as BattleState);
+    const b = (x: number) => ({ ...bataille([porteur('p', 'ennemis', x), mk('q', 'ennemis', 18, 5), mk('h', 'groupe', 4, 5)], 2, vc), scenario: scenario() } as BattleState);
     expect(qui(b(9))).toEqual({ p: 18, q: null, h: null });
     expect([issue(b(9)), issue(b(18))]).toEqual([null, 'defaite']);
   });
 
   it('sans but au sol, aucun', () => {
-    expect(qui(bataille([mk('a', 'ennemi', 9, 5)], 2, { type: 'surviveRounds', rounds: 3 }))).toEqual({ a: null });
+    expect(qui(bataille([mk('a', 'ennemis', 9, 5)], 2, { type: 'surviveRounds', rounds: 3 }))).toEqual({ a: null });
   });
 });

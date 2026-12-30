@@ -37,9 +37,9 @@ const g = () => banc.getState();
 
 const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 
-function mk(id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, opts: Partial<Combatant> = {}): Combatant {
+function mk(id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }, opts: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id, label: id, kind, pos,
+    id, label: id, camp, pos,
     wounds: blessuresDeBase(10),
     weapons: [MELEE],
     characteristics: {} as never,
@@ -56,18 +56,18 @@ function input(enemy: Combatant, heroes: Combatant[], extra: Partial<EnemyTurnIn
 
 describe('Frénésie IA — la cible imposée par la porte du joueur (chooseEnemyAction, pur, LDB 21 l.33)', () => {
   it('frenzied : vise la cible imposée (`cibleImposee`), pas le plus faible distant', () => {
-    const e = mk('e', 'ennemi', { x: 5, y: 5 }, { psychState: [{ type: 'frenesie' }], movement: 4 });
-    const near = mk('near', 'heros', { x: 5, y: 6 }, { wounds: blessuresDeBase(10) }); // proche, costaud
-    const far = mk('far', 'heros', { x: 5, y: 9 }, { wounds: blessuresDeBase(10, 2) }); // faible, atteignable MAIS plus loin
+    const e = mk('e', 'ennemis', { x: 5, y: 5 }, { psychState: [{ type: 'frenesie' }], movement: 4 });
+    const near = mk('near', 'groupe', { x: 5, y: 6 }, { wounds: blessuresDeBase(10) }); // proche, costaud
+    const far = mk('far', 'groupe', { x: 5, y: 9 }, { wounds: blessuresDeBase(10, 2) }); // faible, atteignable MAIS plus loin
     const action = chooseEnemyAction(input(e, [near, far], { cibleImposee: near }));
     const tid = (action as { targetId?: string; thenTargetId?: string }).targetId ?? (action as { thenTargetId?: string }).thenTargetId;
     expect(tid).toBe('near');
   });
 
   it('non frenzied : conserve le ciblage du plus faible (régression)', () => {
-    const e = mk('e', 'ennemi', { x: 5, y: 5 });
-    const near = mk('near', 'heros', { x: 5, y: 6 }, { wounds: blessuresDeBase(10) });
-    const far = mk('far', 'heros', { x: 5, y: 7 }, { wounds: blessuresDeBase(10, 2) }); // faible, atteignable
+    const e = mk('e', 'ennemis', { x: 5, y: 5 });
+    const near = mk('near', 'groupe', { x: 5, y: 6 }, { wounds: blessuresDeBase(10) });
+    const far = mk('far', 'groupe', { x: 5, y: 7 }, { wounds: blessuresDeBase(10, 2) }); // faible, atteignable
     const action = chooseEnemyAction(input(e, [near, far]));
     const tid = (action as { targetId?: string; thenTargetId?: string }).targetId ?? (action as { thenTargetId?: string }).thenTargetId;
     expect(tid).toBe('far');
@@ -185,7 +185,7 @@ describe('Frénésie IA — entrée par le geste du joueur, puis le tour continu
 
   it('la Haine d’un allié hors d’atteinte, aucun adversaire en Ligne de Vue : pas de Test (LDB 21 l.33)', () => {
     const { H, E } = heroFaceAUnEnnemi(banc, murPlein(testScene(), 8));
-    const allie = g().battle!.combatants.find((c) => c.kind === 'ennemi' && c.id !== E.id)!;
+    const allie = g().battle!.combatants.find((c) => c.camp === 'ennemis' && c.id !== E.id)!;
     allie.dead = false;
     H.pos = { x: 4, y: 8 };
     E.pos = { x: 9, y: 8 };
@@ -251,9 +251,9 @@ describe('Frénésie IA — attaque libre', () => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
-    const E = b.combatants.find((c) => c.kind === 'ennemi')!;
-    b.combatants.filter((c) => c.kind === 'ennemi' && c.id !== E.id).forEach((e) => (e.dead = true));
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
+    const E = b.combatants.find((c) => c.camp === 'ennemis')!;
+    b.combatants.filter((c) => c.camp === 'ennemis' && c.id !== E.id).forEach((e) => (e.dead = true));
     H.pos = { x: 10, y: 10 };
     E.pos = { x: 11, y: 10 }; // adjacent + Ligne de Vue dégagée
     banc.setState({ battle: { ...b } });

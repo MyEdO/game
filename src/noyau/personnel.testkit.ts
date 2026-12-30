@@ -54,7 +54,7 @@ interface Monte { periode?: object[]; catalogue?: typeof CATALOGUE; sorte?: stri
 /** Le banc : l'Entreprise de la sorte `sorte` au niveau `niveau`, ses gens `marques`, où investissent `investisseurs`, le
  *  groupe au lieu `ici` ; le MJ siège, ses dés tombent en étapes. */
 export function monter({ catalogue = CATALOGUE, sorte = FORGE, niveau: n = 1, marques = [], investisseurs = [PATRON], ici = VILLE, dette, periode }: Monte = {}): Banc {
-  const heros = (id: string) => combattantDeTest({ id, label: id, kind: 'heros', skills: [{ id: 'ragot', advances: 5, characteristic: 'sociabilite' }] });
+  const heros = (id: string) => combattantDeTest({ id, label: id, camp: 'groupe', skills: [{ id: 'ragot', advances: 5, characteristic: 'sociabilite' }] });
   const banc = ouvrirLeBanc({ catalogue, graine: 3, desFixes: true, etat: { party: [PATRON, ASSOCIE].map(heros) } });
   const lieu = (id: typeof VILLE) => ({ id, label: id, pos: { x: 0, y: 0 }, scene: { id } });
   banc.setState((s) => ({

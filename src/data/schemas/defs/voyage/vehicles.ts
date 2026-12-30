@@ -29,6 +29,7 @@ import { ref } from '../../grammaire/ref';
 import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { entreeDe } from '../../catalogue/catalogue';
 import { munitionsRefusees } from '../../../../engine/items/munitions';
+import { reparationsDeCoqueSchema } from '../../grammaire/localisation';
 import { tractionSchema } from '../../grammaire/route';
 import { navalTraitRefSchema, traitDeVehiculeSchema } from '../../grammaire/reference';
 import { coqueDesPonts, defautsDesPonts, grilleDesPonts } from '../../grammaire/carte-ascii';
@@ -95,7 +96,7 @@ const vehicleTravelClassSchema = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string(),
   brassPerKm: z.number(),
-}), { id: { label: "identifiant" }, label: { label: "nom" }, brassPerKm: { label: "sous par kilomètre" } });
+}), { id: { label: "identifiant" }, label: { label: "nom" }, brassPerKm: { label: "sous par kilomètre, ou par mille en mer" } });
 
 const doc = document(
   'vehicles',
@@ -114,8 +115,10 @@ const doc = document(
       /** Absent : le livre n'en imprime aucun, le marché ne le vend pas. TOS 24 l.27-30 */
       price: moneySchema.optional(),
       availability: availabilitySchema.optional(),
-    }), { price: { label: "prix" }, availability: { label: "disponibilité" } }).optional(),
-    /** Passage payant (LDB 51 l.178-189). */
+      /** Ni vendu, ni repris, ni commandé, quel que soit son prix. DPG 29 l.50 */
+      horsCommerce: z.literal(true).optional(),
+    }), { price: { label: "prix" }, availability: { label: "disponibilité" }, horsCommerce: { label: "hors du commerce" } }).optional(),
+    /** Passage payant (LDB 51 l.178-189) ; d'un navire de mer, `movement` est son M (MDG 78 l.56-69). */
     travel: nommerChamps(z.strictObject({
       movement: z.number(),
       draft: nommerChamps(z.strictObject({ montureId: z.string(), count: z.number() }), { montureId: { label: "monture" }, count: { label: "nombre" } }).optional(),
@@ -131,6 +134,10 @@ const doc = document(
     postes: z.array(posteDeSerieSchema).min(1).optional(),
     /** MDG 68 l.4-18, MDG 70 l.5-102 ; MSRC 29 l.7-51 */
     tableDeCoque: ref('tableDeCoque').optional(),
+    /** MDG 21 l.39 ; #7491 */
+    reparations: reparationsDeCoqueSchema.optional(),
+    /** EW 04 l.13-30 */
+    upgrades: z.array(navalTraitRefSchema).min(1).optional(),
     /** EER 014 l.45 ; DPG 29 l.27 */
     plafond: z.number().int().min(1).optional(),
     /** DPG 30 l.115 */
@@ -211,7 +218,9 @@ const doc = document(
     travel: { label: 'Facette Voyage', hint: 'Passage payant : vitesse du trajet, classes de passage' },
     voies: { label: 'Voies', hint: 'Ce que le véhicule parcourt, la première hors d’un trajet et pour son quai ; Mouvement et longueur là où le livre les fixe', inverseCodex: true },
     propulsions: { label: 'Propulsions', hint: 'Ce qui le meut, de la préférée à la dernière : Mouvement et équipage minimum, ou nombre de bêtes, et Spécialisation', inverseCodex: true },
+    reparations: { label: 'Réparations', hint: 'Ce que le groupe répare en route, et ce que rend le chantier d’une ville ; vide : ce que dit sa table de coque' },
     tableDeCoque: { label: 'Table de coque', hint: 'Où porte un coup sur sa coque, et ses Blessures critiques ; vide : celle de sa voie' },
+    upgrades: { label: 'Améliorations de série', hint: 'Celles qu’il porte dès sa conception, et dont ses valeurs ne tiennent pas compte', inverseCodex: true },
     plafond: { label: 'Altitude maximum', hint: 'En pieds, sans aucun Critique ; vide : le véhicule ne vole pas' },
     profondeurSure: { label: 'Profondeur sûre', hint: 'En pieds sous la surface ; plus bas, la coque subit la pression de sa voie ; vide : le véhicule ne plonge pas' },
     materiel: { label: 'Matériel de bord', hint: 'Ce que le véhicule garde à bord contre le feu et pour ses réparations, à l’état neuf', inverseCodex: true },

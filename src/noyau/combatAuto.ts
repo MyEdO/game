@@ -393,8 +393,10 @@ function autoResolveCascade(get: Get, set: Set, siege: number): void {
     programmer(() => tickCombatAuto(get, set), beatHold(get, 'autoResolve'));
     return;
   }
-  jouerPourLeSiege(get(), siege, () => get().jetLancer('cascade'));
-  programmer(() => tickCombatAuto(get, set), beatHold(get, 'autoResolve')); // gérer le bilan / l'étape suivante
+  const avant = get();
+  jouerPourLeSiege(avant, siege, () => get().jetLancer('cascade'));
+  // Le bilan ou l'étape suivante ; un jet qu'un autre siège doit encore se réveille à son écriture (`planifierLeTickAuto`).
+  if (get() !== avant) programmer(() => tickCombatAuto(get, set), beatHold(get, 'autoResolve'));
 }
 
 /** Une étape de cascade sera-t-elle auto-résolue ? (sert à MASQUER la modale, cf. `willAutoResolve`). */

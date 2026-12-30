@@ -33,13 +33,13 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
 import { ecrireLeCorpsDeLaBete, encDePortage, idDuCatalogue, possessionLabel, type Possession } from '../engine/possession';
 import { SIZE_LABEL, sizeFromTraits, type SizeCategory } from '../engine/size';
-import { valeurDeLaReserve, varierLaReserve } from '../engine/talentEffects';
+import { valeurDeLaReserve, varierLIndice } from '../engine/talentEffects';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { CascadeApplier } from './cascade';
 import { revealPurpose } from './effets/journal';
-import { devoirLaSemaine } from './dressageDInterlude';
+import { devoirLaSemaine } from './dressage';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { bulkCarriers, persistCarriersCargo } from './carriers';
@@ -192,7 +192,7 @@ function cederUnPoint(get: Get, set: Set, bete: Bete, naissance: NaissanceEnCour
   });
   set((s) => ecrireActeur(s, maitre.id, (c) => {
     const cedant = structuredClone(c);
-    varierLaReserve(cedant, don.de, -1, catalogue);
+    varierLIndice(cedant, don.de, -1, catalogue);
     return cedant;
   }));
   proposerUnPoint(get, set, bete, { ...naissance, recus: { ...naissance.recus, [don.vers]: (naissance.recus?.[don.vers] ?? 0) + 1 } });

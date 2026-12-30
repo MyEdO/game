@@ -39,7 +39,7 @@ const CHARS = {
 
 function hero(id: string, agilite: number, over: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
-    id, name: id, label: id, kind: 'heros',
+    id, name: id, label: id, camp: 'groupe',
     characteristics: { ...CHARS, agilite },
     wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4,
     skills: [{ id: 'athletisme', characteristic: 'agilite', advances: 5 }], talents: [], items: [], weapons: [], psychState: [], engagedWith: [],
@@ -74,7 +74,7 @@ describe('previsualiserLeTest — la voie visée ; LDB 12 l.195 ; EDOC 050 l.9',
 });
 
 describe('Test « de X ou de Y » imposé à son porteur — seules ses voies tentables s’offrent ; LDB 12 l.195 ; EDOC 050 l.9', () => {
-  const porteur = (id: string, skills: unknown[]): Combatant => combattantDeTest({ id, label: id, kind: 'heros', skills: skills as never });
+  const porteur = (id: string, skills: unknown[]): Combatant => combattantDeTest({ id, label: id, camp: 'groupe', skills: skills as never });
   const ORIENTATION = { skill: { id: 'orientation' } };
   const SAVOIR = { skill: { id: 'savoir', spec: 'reikland' } };
   const ouvrir = (guide: Combatant, [premiere, ...ou] = [ORIENTATION, SAVOIR]) => {

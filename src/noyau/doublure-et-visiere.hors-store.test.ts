@@ -30,9 +30,9 @@ function fiche(...items: ItemInstance[]) {
   const scene = emptyScene('place', 4, 4);
   scene.entities.push({ id: 'armurier', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 2, y: 1 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } });
   const banc = ouvrirLeBanc({ catalogue: ADE3 });
-  const h = combattantDeTest({ id: 'h', kind: 'heros', items });
+  const h = combattantDeTest({ id: 'h', camp: 'groupe', items });
   recomputeLoadout(h, ADE3);
-  banc.setState({ party: [h, combattantDeTest({ id: 'b', kind: 'heros', items: [] })], scene, partyPos: { x: 1, y: 1 } });
+  banc.setState({ party: [h, combattantDeTest({ id: 'b', camp: 'groupe', items: [] })], scene, partyPos: { x: 1, y: 1 } });
   const { getState: s } = banc;
   const lu = () => s().party[0];
   const portees = () => lu().items!.filter((i) => i.equipped).map((i) => i.uid);
@@ -96,7 +96,7 @@ describe('la doublure qui sort du port emporte les pièces qui l’exigent (ADE3
   });
 
   it('perdue par une op du moteur', () => {
-    const h = combattantDeTest({ id: 'h', kind: 'heros', items: [porte('brassards'), porte('doublure')] });
+    const h = combattantDeTest({ id: 'h', camp: 'groupe', items: [porte('brassards'), porte('doublure')] });
     retirerLesUnites(h, { doublure: 1 }, [], undefined, ADE3);
     expect(h.items!.map((i) => [i.uid, i.equipped])).toEqual([['brassards', false]]);
   });

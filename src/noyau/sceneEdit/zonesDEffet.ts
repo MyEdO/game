@@ -3,7 +3,7 @@ import type { Scene, SceneEffectZone, ZoneArea } from '../monde/scene';
 import { reposDeScene } from '../monde/sceneDeLaPartie';
 import { nextEntityId } from '../../lib/entityId';
 import { PIECES_DE_LA_SCENE, sceneSchema } from '../../data/schemas/defs-scenes/scene';
-import { ZONES_DE_LA_SCENE } from '../../data/schemas/grammaire/objectif';
+import { ZONES_DE_LA_SCENE } from '../../data/schemas/grammaire/mecanique/conditions';
 import { champ } from '../edition/formulaire';
 import { sceneZoneTiles, zoneAreaTiles } from '../monde/zones';
 import { tileKey } from '../monde/path';

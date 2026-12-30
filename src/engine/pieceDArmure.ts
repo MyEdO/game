@@ -7,7 +7,7 @@ import { memoParIdentite } from '../lib/memoParIdentite';
 import type { QualityCapabilities } from '../data/schemas/defs/objets/qualities';
 import { refKey } from './careerSlots';
 import { LOCALISATIONS_DE_COUP } from './localisations';
-import { sauveDe, type CoupASauver } from './traits/dispatch';
+import { sauveDe, type CoupASauver, type SourceDeSauvegarde } from './traits/dispatch';
 import { armureOtee } from './suspension';
 import { resolveQualities, type QualityCarrier, type ResolvedQuality } from './qualities/dispatch';
 import {
@@ -130,18 +130,18 @@ export const capacitesDeLArmureA = (c: Porteur, loc: HitLocation, cat: Catalogue
 const objetsTenus = (c: Porteur): ItemInstance[] => (c.items ?? []).filter((i) => isHeld(c, i) && !i.destroyed && i.kind !== 'armor');
 
 /** Le DR que `c` gagne à dissiper un Projectile magique : celui du meilleur des objets qu'il tient, et la Qualité qui le donne. ADE II 21 l.393 */
-export const drContreLesProjectilesMagiques = (c: Porteur, cat: Catalogue = catalogueDuProcessus()): { objet: ItemInstance; qualite: string; dr: number } | undefined =>
+export const drContreLesProjectilesMagiques = (c: Porteur, cat: Catalogue = catalogueDuProcessus()): { objet: ItemInstance; qualite: ResolvedQuality; dr: number } | undefined =>
   objetsTenus(c)
     .flatMap((objet) => qualitesEnVigueur(c, objet, cat).flatMap((q) => (q.caps?.drContreLesProjectilesMagiques
-      ? [{ objet, qualite: q.id, dr: q.caps.drContreLesProjectilesMagiques }] : [])))
+      ? [{ objet, qualite: q, dr: q.caps.drContreLesProjectilesMagiques }] : [])))
     .sort((a, b) => b.dr - a.dr)[0];
 
 /** Les sauvegardes qu'offrent à `c` les objets qu'il porte contre un coup à `loc` : une pièce d'armure là où elle est
  *  portée, un autre objet partout ; chacune une fois par Qualité. ADE II 21 l.351, l.366, l.368, l.393 */
 export function sauvegardesDesObjets(
   c: Porteur, loc: HitLocation, coup: CoupASauver, cat: Catalogue = catalogueDuProcessus(),
-): { id: string; sauvegarde: NonNullable<QualityCapabilities['sauvegarde']> }[] {
-  const offertes = new Map([...piecesPorteesA(c, loc, cat), ...objetsTenus(c)].flatMap((i) => qualitesEnVigueur(c, i, cat).flatMap(({ id, caps }) =>
-    (caps?.sauvegarde && sauveDe(caps.sauvegarde, coup) ? [[id, caps.sauvegarde] as const] : []))));
-  return [...offertes].map(([id, sauvegarde]) => ({ id, sauvegarde }));
+): { source: SourceDeSauvegarde; sauvegarde: NonNullable<QualityCapabilities['sauvegarde']> }[] {
+  const offertes = new Map([...piecesPorteesA(c, loc, cat), ...objetsTenus(c)].flatMap((i) => qualitesEnVigueur(c, i, cat).flatMap((q) =>
+    (q.caps?.sauvegarde && sauveDe(q.caps.sauvegarde, coup) ? [[q.id, { source: { kind: 'qualite', id: q.id, ...(q.instance.tue ? { tue: true as const } : {}) }, sauvegarde: q.caps.sauvegarde }] as const] : []))));
+  return [...offertes.values()];
 }

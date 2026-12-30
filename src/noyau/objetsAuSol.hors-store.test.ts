@@ -176,7 +176,7 @@ describe('en combat', () => {
 
   it('l’arme qu’un Coup Critique fait lâcher tombe au sol, à la case de son porteur', () => {
     const actif = bataille();
-    const adversaire: Combatant = { ...structuredClone(banc.getState().party[1]), kind: 'ennemi', pos: { x: 5, y: 5 } };
+    const adversaire: Combatant = { ...structuredClone(banc.getState().party[1]), camp: 'ennemis', pos: { x: 5, y: 5 } };
     banc.setState((s) => ({ battle: { ...s.battle!, combatants: [...s.battle!.combatants, adversaire], order: [actif.id, adversaire.id] } }));
     const tenue = objetSourceDeLArme(actif, actif.weapons.find((w) => estUneVraieArme(w) && w.derivedFromItem == null && (w.hands === 2 || w.hand !== 'secondaire'))!)!;
     const crit = resolveCritique('ldb', combattant(), 'brasD', { forcedRoll: 5 });

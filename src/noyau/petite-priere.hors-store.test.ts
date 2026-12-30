@@ -74,7 +74,7 @@ describe('Petites Prières (LDB 25) — effet de scène', () => {
 
   it('un Béni est renvoyé à la prière normale : le refus `priantBeni` au journal, sans récompense', () => {
     reglerLaPartie('priere-petites', true);
-    const beni = combattantDeTest({ id: 'beni', label: 'Ulrike', kind: 'heros', xp: 0, talents: [{ talentId: 'beni', spec: 'sigmar', times: 1 }] });
+    const beni = combattantDeTest({ id: 'beni', label: 'Ulrike', camp: 'groupe', xp: 0, talents: [{ talentId: 'beni', spec: 'sigmar', times: 1 }] });
     banc.setState({ party: [beni], journal: [] });
     applyEffects(banc.getState, banc.setState, [{ type: 'petitePriere', heroId: beni.id, reward }]);
     expect(banc.getState().party[0].xp).toBe(0);

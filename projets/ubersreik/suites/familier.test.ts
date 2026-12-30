@@ -3,7 +3,7 @@
  *  maître, ses PX s'y dépensent et s'y reçoivent ; elle joue son tour à la rencontre d'un quartier. #7465 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cliquer, PLAQUE_DE_LA_FENETRE } from '../../../hotes/pions/ecranDeCombat.testkit';
-import { recruterUnPretire } from '../../../hotes/pions/joueurDeCampagne.testkit';
+import { EN_SCENE, recruterUnPretire } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { joueurDeCampagne } from '../../../hotes/pions/joueurDeCampagne';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
@@ -11,12 +11,15 @@ import type { PartieDeCampagne } from '../../../src/hote/partieDeCampagne';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { newDraft, withCareer, withSpecies } from '../../../src/noyau/creation/brouillon';
 import { brouillonAuxJets } from '../../../src/noyau/creation/remplir.testkit';
+import { jeuBranche } from '../../../src/noyau/branchement';
 import { flowFromEffects, porteurParId } from '../../../src/noyau/index';
+import { ecrireActeur } from '../../../src/noyau/monde/combatants';
 import { contenu } from '../contenu';
 import { VIE_DE_LA_PAGE } from '../../../hotes/pions/page';
 import { partie } from '../partie';
 
-const SECTIONS = '[data-piece="sections-du-heros"]';
+/** La fiche ouverte, ses onglets et la chose qu'elle montre à droite. */
+const FICHE = '.gs-fiche', CHOSE = `${FICHE} .gs-a-droite .gs-panneau`;
 const MAITRE = 'mage';
 const PX = 300;
 const DON = 100;
@@ -34,13 +37,13 @@ function partieDuSorcier() {
   const clic = (sel: string) => {
     expect($(sel), sel).toBeTruthy();
     cliquer($(sel)!);
-    expect($('.refus[role="alert"]')?.textContent ?? null, `refus après ${sel}`).toBeNull();
+    expect($(':is(.refus, .gs-refus)')?.textContent ?? null, `refus après ${sel}`).toBeNull();
   };
   recruterUnPretire(section);
   const etat = () => o.partie.etat();
   const brouillon = brouillonAuxJets(withCareer(withSpecies(newDraft(1, etat().catalogue), 'humains-reiklander'), 'sorcier'), 'presentation', etat().catalogue);
   etat().recruterLeHeros({ brouillon, id: MAITRE });
-  clic('[data-geste=commencer]:enabled');
+  clic('[data-geste=commencer]');
   /** Joue les `effets` de l'histoire hors de l'écran du lieu, qui tient la main, jusqu'à leur dernière fenêtre. */
   const conter = (...effets: NonNullable<Parameters<typeof flowFromEffects>[0]>) => {
     o.partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] });
@@ -64,45 +67,45 @@ describe('le familier d’un sorcier à la page joueur d’Ubersreik (#7465)', (
     const { $, clic, etat, familier, chien } = partieDuSorcier();
     const bete = () => porteurParId(etat(), familier)!;
     const maitre = () => etat().party.find((h) => h.id === MAITRE)!;
-    const ouvrirLesPossessions = () => clic(`${SECTIONS} [data-a="onglet"][data-k="section/possessions"]`);
-    clic(`[data-id="fiche/${MAITRE}"]`);
-    ouvrirLesPossessions();
-    expect([...document.querySelectorAll('[data-groupe="biens"] .n')].map((n) => (n as HTMLElement).dataset.texte)).toEqual(['Chien', 'Familier de combat']);
-    clic(`[data-groupe="biens"] [data-id="dossier/${chien}"]`);
-    expect($('[data-zone="fiche.objet"]')?.dataset.id, 'le dossier du chien').toBe(`dossier/${chien}`);
-    clic('[data-piece="fermer"]');
-    expect($('[data-groupe="biens"]'), 'les possessions du maître, au retour').toBeTruthy();
+    const onglet = (id: string) => clic(`${FICHE} [data-onglet-de-fiche="${id}"]`);
+    const titre = () => $(`${FICHE} h1`)?.textContent;
+    clic(`${EN_SCENE} .gs-equipe [data-jeu*='"${MAITRE}"']`);
+    onglet('possessions');
+    const biens = [...document.querySelectorAll<HTMLElement>(`${FICHE} .gs-rangee`)].filter((e) => e.querySelector('[data-id^="dossier/"]'));
+    expect(biens.map((e) => e.querySelector('b')?.textContent)).toEqual(['Chien', 'Familier de combat']);
+    clic(`${FICHE} [data-id="dossier/${chien}"]`);
+    expect($(`${CHOSE} h2`)?.textContent, 'le dossier du chien').toBe('Chien');
+    clic(`${CHOSE} [data-id="retour"]`);
+    expect($(`${FICHE} [data-id="dossier/${chien}"]`), 'les possessions du maître, au retour').toBeTruthy();
 
-    clic(`[data-groupe="biens"] [data-id="fiche/${familier}"]`);
-    const FAMILIER = 'Familier de combat';
-    const ecrit = [...$('[data-place="identite-du-heros/nom"]')!.children].map((e) => e.textContent);
-    expect(ecrit, 'le nom, dit une fois').toEqual([FAMILIER]);
-    clic('[data-piece="identite-du-heros"] [data-id="carriere"]');
-    expect($('.chose-ouverte')?.textContent, 'la carrière, ouverte par le nom').toContain('Nouvellement créé');
+    clic(`${FICHE} [data-id="fiche/${familier}"]`);
+    expect(titre()).toBe('Familier de combat');
+    onglet('progression');
+    expect($(`${FICHE} .gs-carriere`)?.textContent, 'sa carrière').toContain('Nouvellement créé');
 
     const px = maitre().xp!;
-    $('[data-id="donner-des-px"] input')!.setAttribute('value', String(DON));
-    clic('[data-id="donner-des-px"] [data-a="formulaire"]');
+    $(`${FICHE} [data-id="donner-des-px"] input`)!.setAttribute('value', String(DON));
+    clic(`${FICHE} [data-id="donner-des-px"] [data-a="formulaire"]`);
     expect([maitre().xp, bete().xp]).toEqual([px - DON, DON]);
 
-    clic(`${SECTIONS} [data-a="onglet"][data-k="section/competences"]`);
-    const avances = () => bete().skills.reduce((n, s) => n + s.advances, 0);
+    const avances = () => bete().skills.reduce((n, sk) => n + sk.advances, 0);
     const avant = avances();
-    clic(`${SECTIONS} .termes [data-id="acheter"]:enabled`);
+    clic(`${FICHE} .gs-entrees .bon[data-jeu*="competence/"]`);
+
+    clic(`${CHOSE} [data-id="augmenter"]`);
     expect(avances(), 'une Augmentation').toBe(avant + 1);
     expect(bete().xp, 'payée de ses PX').toBeLessThan(DON);
-    expect($('[data-id="experience"]')?.textContent).toContain(String(bete().xp));
+    expect($(`${FICHE} .gs-carriere .gs-scores`)?.textContent).toContain(String(bete().xp));
 
-    clic('[data-id="proprietaire"]');
-    expect($('[data-texte="nom"]')?.textContent, 'la fiche du maître').toBe(maitre().label);
+    clic(`${FICHE} [data-id="proprietaire"]`);
+    expect(titre(), 'la fiche du maître').toBe(maitre().label);
 
-    ouvrirLesPossessions();
-    clic(`[data-groupe="biens"] [data-id="dossier/${familier}"]`);
-    const traits = [...document.querySelectorAll<HTMLElement>('.arme.trait')];
-    expect(traits.filter((e) => !e.querySelector('.vignette svg')?.innerHTML.trim()).map((e) => e.textContent), 'aucune vignette vide').toEqual([]);
-    const cree = traits.find((e) => e.querySelector('.nom-propre')?.textContent === 'Familier créé')!;
-    expect(cree.querySelectorAll('.prose').length, 'ses paragraphes').toBeGreaterThan(1);
-    expect([cree.querySelector('.prose i')?.textContent, cree.textContent!.includes('*')]).toEqual(['Empoisonné, Exténué, Hémorragique :', false]);
+    onglet('possessions');
+    clic(`${FICHE} [data-id="dossier/${familier}"]`);
+    const traits = $(`${FICHE} .gs-page`)!;
+    const cree = [...traits.querySelectorAll('h3')].find((e) => e.textContent === 'Familier créé')!;
+    expect([cree.nextElementSibling?.querySelector('b, i')?.textContent?.replace(/\u00a0/g, ' '), traits.textContent!.includes('**')], 'la prose du livre, mise en forme').toEqual(['Empoisonné, Exténué, Hémorragique :', false]);
+    expect(traits.querySelector('table')?.textContent, 'sa table des Tailles').toContain('Papillon');
   }, 120000);
 
   it('à la rencontre de la Marktplatz, le familier est au plateau et joue son tour par les boutons de la page', () => {
@@ -112,10 +115,13 @@ describe('le familier d’un sorcier à la page joueur d’Ubersreik (#7465)', (
       { op: 'changerDeFaction', faction: { id: 'gangs-du-baron' } },
       { op: 'poserAttitude', faction: { id: 'gangs-du-baron' }, relation: { faction: { id: 'chasseurs-de-primes' }, attitude: 'guerre' } },
     ] });
-    clic('[data-tour]:enabled');
+    // Il vit jusqu'à son tour : les autres bandes ne savent plus viser.
+    jeuBranche()!.set((s) => ecrireActeur(s, s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe).flatMap((c) => c.reserve.map((m) => m.heros.id)),
+      (c) => ({ ...c, characteristics: { ...c.characteristics, 'capacite-de-combat': 1, 'capacite-de-tir': 1 } })));
+    clic(`${EN_SCENE} [data-tour]`);
     vi.runAllTimers();
     for (let n = 0; n < 60 && $('.combat')!.hidden; n++) {
-      clic(['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]:enabled`).find($)!);
+      clic(['jetValider', 'jetLancer', 'fenetreValider', 'fenetreFermer'].map((v) => `.vue [data-jeu*="${v}"]:enabled`).find($)!);
       vi.runAllTimers();
     }
     const pion = () => $(`.combat .pion[data-id="${familier}"]`);

@@ -146,7 +146,7 @@ describe('effets de temps sous le catalogue de la partie', () => {
     const atDate = { jour: { mois: 1, jour: 2 }, heure: 9, minute: 15 };
     banc.setState({
       battle: null, gameTime: 200, objectives: [], scheduledEffects: [],
-      party: [combattantDeTest({ id: 'voyageur', kind: 'heros' })],
+      party: [combattantDeTest({ id: 'voyageur', camp: 'groupe' })],
     });
 
     applyEffects(get, banc.setState, [

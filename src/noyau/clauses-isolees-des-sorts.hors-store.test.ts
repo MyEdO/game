@@ -44,7 +44,7 @@ const poser = (c: Combatant, ...ops: GameOp[]) => applyOps(c, ops, { ...CONTEXTE
 describe('`rollMutation` selon l’espèce (LDB 19 l.76-83)', () => {
   /** Les tables jetées et la nature attachée, le dé de nature à `nature` et celui de la table à sa première rangée. */
   const tirer = (species: string | undefined, nature: number) => {
-    const c = combattantDeTest({ id: 'h', kind: 'heros', species });
+    const c = combattantDeTest({ id: 'h', camp: 'groupe', species });
     const des: number[] = [];
     opsAuxFaces(c, [{ op: 'rollMutation' }], CONTEXTE, (spec) => { des.push(spec.sides); return des.length === 1 ? nature : 1; });
     return [des[0], c.mutations?.[0]?.kind];
@@ -55,7 +55,7 @@ describe('`rollMutation` selon l’espèce (LDB 19 l.76-83)', () => {
   });
 
   it('la mutation vient de la table de cette nature', () => {
-    const c = combattantDeTest({ id: 'h', kind: 'heros', species: 'nains' });
+    const c = combattantDeTest({ id: 'h', camp: 'groupe', species: 'nains' });
     const nature = natureDeMutationDe('nains', CAT).entries.find((e) => e.id === 'physique')!.min;
     const premiere = mutationTableRows(mutationTableIdFor('physique', undefined, CAT), CAT)[0]!;
     opsAuxFaces(c, [{ op: 'rollMutation' }], CONTEXTE, () => (c.mutations?.length ? 1 : nature === 1 ? 1 : premiere.min));
@@ -145,8 +145,8 @@ describe('`fuiteSansRiposte` (AA 40 l.45)', () => {
 describe('`aura` aux `engages` (LDB 48 l.528)', () => {
   it('ne touche que l’adversaire Engagé du porteur', () => {
     const banc = ouvrirLeBanc();
-    const a = (id: string, kind: 'heros' | 'ennemi', x: number, engagedWith: string[] = []) => combattantDeTest({ id, kind, pos: { x, y: 5 }, engagedWith });
-    const [p, engage, libre, allie] = [a('p', 'heros', 5, ['e', 'a']), a('e', 'ennemi', 6, ['p']), a('l', 'ennemi', 4), a('a', 'heros', 5, ['p'])];
+    const a = (id: string, camp: 'groupe' | 'ennemis', x: number, engagedWith: string[] = []) => combattantDeTest({ id, camp, pos: { x, y: 5 }, engagedWith });
+    const [p, engage, libre, allie] = [a('p', 'groupe', 5, ['e', 'a']), a('e', 'ennemis', 6, ['p']), a('l', 'ennemis', 4), a('a', 'groupe', 5, ['p'])];
     poser(p, { op: 'aura', rangeM: 10, affects: 'engages', passive: [{ op: 'testMod', amount: -10 }] });
     banc.setState({ scene: null, battle: { combatants: [p, engage, libre, allie], order: ['p', 'e', 'l', 'a'], turn: 0, round: 1, log: [], over: null } as never });
     expect(banc.getState().battle!.combatants.map((c) => c.passifsProjetes?.length ?? 0)).toEqual([0, 1, 0, 0]);
@@ -192,7 +192,7 @@ describe('`gainMultiplie` sur le soin (VDM 11 l.27)', () => {
 
 describe('`grantCareerTalent` par un Sort instantané (LDB 42 l.86)', () => {
   it('ouvre à demeure le Talent aux Carrières de la cible', () => {
-    const c = combattantDeTest({ kind: 'heros' });
+    const c = combattantDeTest({ camp: 'groupe' });
     applyOps(c, [{ op: 'grantCareerTalent', talent: { id: 'destinee' } }], { ...CONTEXTE, label: 'Miracle' });
     expect(careerTalentAdditions(c, CAT)).toEqual([{ id: 'destinee' }]);
     expect(c.activeEffects![0]!.duration).toEqual({ scale: 'permanent' });
@@ -201,9 +201,9 @@ describe('`grantCareerTalent` par un Sort instantané (LDB 42 l.86)', () => {
 
 describe('`copierCaracteristique.contre` (DSLF 022 l.37)', () => {
   const [moi, cible, tiers] = [
-    combattantDeTest({ id: 'moi', kind: 'heros', characteristics: { intelligence: 30, 'capacite-de-combat': 25 } as never }),
-    combattantDeTest({ id: 'cible', kind: 'ennemi', characteristics: { intelligence: 55, 'capacite-de-combat': 60 } as never }),
-    combattantDeTest({ id: 'tiers', kind: 'ennemi' }),
+    combattantDeTest({ id: 'moi', camp: 'groupe', characteristics: { intelligence: 30, 'capacite-de-combat': 25 } as never }),
+    combattantDeTest({ id: 'cible', camp: 'ennemis', characteristics: { intelligence: 55, 'capacite-de-combat': 60 } as never }),
+    combattantDeTest({ id: 'tiers', camp: 'ennemis' }),
   ];
   const face = (c: Combatant, characteristic: 'intelligence' | 'capacite-de-combat', adversaire: Combatant) => testValue(c, { characteristic, adversaire }, undefined, CAT);
   it('prend la valeur de la cible du Sort face à elle seule, le temps du Sort, sans toucher au profil', () => {

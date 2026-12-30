@@ -87,7 +87,7 @@ const catMeteo = catalogueDeTest({
     ] },
     effetDuVentGreementDelta: { arriere: 10, lateral: 10, face: 5 },
     affaler: { difficulty: 'intermediaire', failCritLocation: { id: 'coque' }, driftPctOfSpeed: 0 },
-    encalmine: { currentM: 0, towM: 0, towManDR: 0 },
+    encalmine: { currentM: 0, towEmbarcation: { id: 'embarcation-de-bord' }, towPropulsion: { id: 'avirons' }, towM: 0, towManDR: 0 },
   },
 });
 
@@ -251,7 +251,7 @@ describe('effets d’ambiance — Précipitations / Température / Visibilité (
 
 describe('`baseTestModLines` — les Précipitations lisent la Compétence que l’appelant déclare (MDG 63 l.26, #1936)', () => {
   const surLePont = (): Combatant => (blessuresSurLeProfil({
-    id: 'x', label: 'X', kind: 'heros', characteristics: {}, skills: [], talents: [], traits: [],
+    id: 'x', label: 'X', camp: 'groupe', characteristics: {}, skills: [], talents: [], traits: [],
     conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: [],
     wounds: blessuresDeBase(10), advantage: elanFixe(0), envPrecipitation: 'tres-abondantes',
   })) as unknown as Combatant;

@@ -4,23 +4,40 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { combatOuvert } from '../../../hotes/pions/combatALEcran';
 import { jouerAuClic } from '../../../hotes/pions/ecranDeCombat.testkit';
-import { AUX_ORDRES, EN_SCENE, pageDeLaFaction } from '../../../hotes/pions/joueurDeCampagne.testkit';
+import { AUX_ORDRES, EN_SCENE, pageDeLaFaction, REVENIR } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
+import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
+import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde } from '../../../src/hote/sauvegardes';
+import { changer } from '../../../src/noyau/bandesDeJoueurs.testkit';
+import { BOURSE_TRAPPING_ID } from '../../../src/engine/bourse';
 import { bourseDeLaCompagnie, toBrass, type Jeu as Partie } from '../../../src/noyau';
 import type { Bande } from '../livre';
-import { demarrer } from '../page';
-import { JEU, partie } from '../partie';
+import { RESUMEE } from './resumee.testkit';
 
+const { jeu: JEU, partie } = RESUMEE;
 type Page = ReturnType<typeof enBande>;
 /** La bande de la faction `faction`, entrée dans la cité avec `hommes` recrues, ou toutes celles que sa bourse paie, les moins chères d'abord ou du seul métier `metier`. */
-function enBande(faction: Bande, hommes: number | 'tout', metier?: string) {
-  const p = pageDeLaFaction({ demarrer, jeu: JEU, partie });
+function enBande(faction: Bande, hommes: number | 'tout', metier?: string, stockage = stockageEnMemoire()) {
+  const p = pageDeLaFaction(RESUMEE, stockage);
   p.choisir(faction);
   p.prendreUnChef();
   p.engager(hommes, metier);
   p.clic('[data-geste="commencer"]:enabled');
   return p;
+}
+/** La bande de trois de la faction `faction`, sa partie reprise la bourse à ce que rend `reste` de ce que sa semaine coûte, en sous. */
+function sansLeSou(faction: Bande, reste: (cout: number) => number): Page {
+  const stockage = stockageEnMemoire(), duGroupe = { ...JEU, id: `${JEU.id}-joueur` };
+  const neuve = enBande(faction, 2, undefined, stockage);
+  presser('r');
+  const cout = ceQueLaSemaineCoute(neuve);
+  presser('Escape');
+  const o = partie.recharger(lireLaSauvegarde(stockage, duGroupe, AUTO_SLOT)!);
+  changer(o.partie, ({ party }) => ({ party: party.map((h, i) => ({ ...h, items: h.items!.map((o) => (o.trappingId === BOURSE_TRAPPING_ID ? { ...o, money: { gold: 0, silver: 0, brass: i ? 0 : reste(cout) } } : o)) })) }));
+  ecrireLaSauvegarde(stockage, duGroupe, AUTO_SLOT, partie.sauver(o, '2026-01-01T00:00:00.000Z'));
+  o.partie.fermer();
+  return pageDeLaFaction(RESUMEE, stockage);
 }
 const dans = (sel: string) => `${EN_SCENE} ${sel}`;
 const presser = (key: string) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
@@ -31,6 +48,8 @@ const sousDuTexte = (texte: string): number => {
   const [, co, p, s] = /(?:(\d+)\sCO\s?)?(?:(\d+)\/(\d+|–))?$/.exec(texte.trim())!;
   return (Number(co ?? 0) * 20 + Number(p ?? 0)) * 12 + (s && s !== '–' ? Number(s) : 0);
 };
+/** Ce que la page préremplie de la semaine, ouverte sur `p`, annonce qu'elle coûte, en sous. */
+const ceQueLaSemaineCoute = (p: Page): number => sousDuTexte(p.$(dans('.gs-bourse small'))!.textContent!.split(' · ')[0]);
 /** Les comptes du bilan : ce que la bourse tenait, ses mouvements, ce qu'il en reste, en sous. */
 const comptes = (p: Page) => p.tous(dans('.gs-comptes tr')).map((tr) => ({ nom: tr.querySelector('th')!.textContent!, sous: (tr.classList.contains('depense') ? -1 : 1) * sousDuTexte(tr.querySelector('td')!.textContent!) }));
 /** Joue ce qui demande le joueur jusqu'au bilan ; rend ce que ces fenêtres ont montré. */
@@ -40,6 +59,7 @@ function jusquAuBilan(p: Page): string[] {
     if (combatOuvert()) { jouerAuClic(p.$('.joueur-de-campagne .combat')!, () => !combatOuvert()); continue; }
     if (p.$(dans('[data-fouille-lue]'))) { p.clic(dans('[data-fouille-lue]')); continue; }
     if (p.$(dans('[data-moment-lu]'))) { vues.push(p.$(dans('.gs-panneau h2'))!.textContent!); p.clic(dans('[data-moment-lu]')); continue; }
+    if (p.$(dans(REVENIR))) { p.clic(dans(REVENIR)); continue; }
     vues.push(p.$('.joueur-de-campagne .vue')!.textContent!.trim());
     p.clic(['.vue .plaque.armee[data-jeu*="jetValider"]', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]', ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]`)]
       .map((sel) => `.joueur-de-campagne ${sel}:enabled`).find((sel) => p.$(sel))!);
@@ -70,7 +90,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     p.clic(dans('.gs-panneau [data-semaine-membres]'));
     const tenue = p.$(dans('.gs-panneau .tenu b'))!.textContent;
     p.cliquer(mission('Apprentissage particulier'));
-    expect([mission('Apprentissage particulier').getAttribute('aria-disabled'), mission('Apprentissage particulier').querySelector('small')!.textContent]).toEqual(['true', expect.stringMatching(/PX insuffisants/)]);
+    expect([mission('Apprentissage particulier').getAttribute('aria-disabled'), mission('Apprentissage particulier').dataset.bulle]).toEqual(['true', expect.stringMatching(/^Il faut \d+ PX$/)]);
     expect([p.$(dans('.gs-panneau .tenu b'))!.textContent, groupes().length], 'sa mission lui reste').toEqual([tenue, 1]);
     p.cliquer(mission('Dernières nouvelles'));
     expect(groupes().map((g) => g.querySelectorAll('.gs-rond').length).sort(), 'il quitte le groupe').toEqual([1, combien - 1]);
@@ -87,7 +107,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     const avant = p.gardee()!;
     presser('r');
     expect(missions(p), 'nul sans mission').not.toContain('Se reposer');
-    const annonce = p.$(dans('.gs-bourse small'))!.textContent!;
+    const annonce = ceQueLaSemaineCoute(p);
     presser('Enter');
     const vues = jusquAuBilan(p);
     expect(vues.filter((x) => /Entretien|Événement|Activité/.test(x)), 'nulle fenêtre d’entretien, d’événement ni d’Activité').toEqual([]);
@@ -95,7 +115,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     const lignes = comptes(p), [lundi, ...suite] = lignes, reste = suite.pop()!;
     expect([lundi, reste.nom]).toEqual([{ nom: 'En bourse lundi', sous: bourse(avant) }, 'Il vous reste']);
     expect(suite.some((l) => l.nom.startsWith('Gages d')), 'la solde des hommes').toBe(true);
-    expect(-suite.filter((l) => /^(Gages d|Repas et coucher$)/.test(l.nom)).reduce((n, l) => n + l.sous, 0), 'ce que la page annonçait').toBe(sousDuTexte(annonce.split(' · ')[0]));
+    expect(-suite.filter((l) => /^(Gages d|Repas et coucher$)/.test(l.nom)).reduce((n, l) => n + l.sous, 0), 'ce que la page annonçait').toBe(annonce);
     expect(suite.reduce((n, l) => n + l.sous, lundi.sous)).toBe(reste.sous);
     expect(p.tous(dans('.gs-vecu :is(.gs-essai, .gs-ligne)')).length, 'ce que chacun a vécu').toBeGreaterThan(0);
     p.clic(dans('[data-bilan-lu]'));
@@ -111,13 +131,21 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
   }, 240_000);
 
   it('qui la bourse ne paie pas s’annonce avant la semaine, hors du compte des prêts, et le bilan dit son départ', () => {
-    const p = enBande('mercenaires-de-marienburg', 'tout', 'arquebusier');
+    const p = sansLeSou('bande-de-mordheim', () => 0);
     presser('r');
     const annonces = p.tous(dans('.gs-pret p')).map((e) => e.textContent!);
     const noms = /^(.+) quitte(?:nt)? la bande cette semaine\.$/.exec(annonces.find((x) => /la bande cette semaine/.test(x)) ?? '')?.[1];
     expect([noms?.split(/, | et /).length, annonces.some((x) => x.startsWith('Il manque ')), annonces.some((x) => x.includes('se battre'))], 'le chef reste seul : nul autre à compter').toEqual([2, true, false]);
     presser('Enter');
     jusquAuBilan(p);
-    expect(p.tous(dans('.gs-suivi .gs-ligne')).map((e) => e.textContent!).filter((x) => x.includes('impayé')).length).toBe(noms!.split(/, | et /).length);
+    expect(p.tous(dans('.gs-suivi .gs-puces > *')).map((e) => e.textContent!).filter((x) => x.includes('impayé')).length).toBe(noms!.split(/, | et /).length);
+  }, 120_000);
+
+  it('un seul s’en va impayé : les prêts se comptent parmi ceux qui restent', () => {
+    sansLeSou('mercenaires-de-marienburg', (cout) => Math.floor(cout / 2));
+    presser('r');
+    const annonces = [...document.querySelectorAll(dans('.gs-pret p'))].map((e) => e.textContent);
+    expect(annonces, 'prémisse : l’un part').toContainEqual(expect.stringMatching(/ quitte la bande cette semaine\.$/));
+    expect(annonces.filter((x) => x?.includes('se battre')), 'tous le sont : rien à dire').toEqual([]);
   }, 120_000);
 });

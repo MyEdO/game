@@ -34,12 +34,12 @@ describe('Entretien de Round en révélation (store)', () => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const H = b.combatants.find((c) => c.kind === 'heros')!;
+    const H = b.combatants.find((c) => c.camp === 'groupe')!;
     poserLesBlessures(H, blessuresDeBase(20, 20, H)); // survit à l'hémorragie
-    const enemyIds = b.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.id);
+    const enemyIds = b.combatants.filter((c) => c.camp === 'ennemis').map((c) => c.id);
     const order = [...enemyIds, H.id]; // H dernier → terminerLeTour franchit le Round
     // Ennemis neutralisés : le franchissement de Round se joue sans qu'un tour d'IA ne suspende la séquence.
-    b.combatants.filter((c) => c.kind === 'ennemi').forEach((e) => (e.dead = true));
+    b.combatants.filter((c) => c.camp === 'ennemis').forEach((e) => (e.dead = true));
     banc.setState({ battle: { ...b, order, turn: order.length - 1 } });
 
     advanceTurn(banc.getState, banc.setState); // franchit le Round → entretien

@@ -22,6 +22,7 @@ import type { BuiltCascadeStep } from '../stepBrand';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { entreeDeDonnee, entreeDeJalon } from '../../engine/journal';
+import { maladiesAuDepart } from '../voyageursDuTrajet';
 import { voyageShip } from './coque';
 import { refusDAppareiller } from './croisiere';
 import { zoneDuTrajet } from './meteo';
@@ -45,7 +46,7 @@ export function buildSeaPlan(
   const orders: VoyageOrders = { cadence: opts.cadence ?? DEFAULT_VOYAGE_ORDERS.cadence };
   const zone = zoneDuTrajet(get, fromPlaceId, toPlaceId, route.km);
   return {
-    routeId, fromPlaceId, toPlaceId, mode: 'mer', hoursPerDay: 24, km: route.km, kmDone: 0, interrupted: false,
+    routeId, fromPlaceId, toPlaceId, mode: 'mer', hoursPerDay: 24, km: route.km, kmDone: 0, interrupted: false, diseasesAtStart: maladiesAuDepart(get(), 'groupe'),
     orders,
     vehicle: ship.hull,
     sea: {

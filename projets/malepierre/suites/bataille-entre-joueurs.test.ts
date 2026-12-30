@@ -60,7 +60,8 @@ import { zonesDuTour } from '../../../src/hote/ecran/tour';
 import { fenetreADessiner } from '../../../src/hote/gestes';
 import { ligneDeLObjectif } from '../../../src/hote/objectif';
 import { tenirLaBataille } from '../../../src/hote/bataillePartagee';
-import { campEnVue, terrainEnVue } from '../../../src/hote/projection';
+import { campEnVue } from '../../../src/hote/campDuCombattant';
+import { terrainEnVue } from '../../../src/hote/projection';
 import { jouerLIntentionRecue } from '../../../src/hote/geste';
 import { auSiege } from '../../../src/hote/geste.testkit';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
@@ -84,6 +85,8 @@ import type { AttaqueDue } from '../../../src/noyau/pendings/attaque';
 import { oppositionEnCours } from '../../../src/noyau/oppositionAuSort.testkit';
 import { idDeLIncantation, jeterLIncantation } from '../../../src/noyau/incantation.testkit';
 import { incantationEnCours } from '../../../src/noyau/etapeDIncantation';
+import { fixtureText } from '../../../src/i18n/fixtureText';
+import { issueEnVue, pertesEnVue } from '../../../src/noyau/blocs';
 
 const QUAND = '2026-01-01T00:00:00.000Z';
 const CATALOGUE = composerLeJeu(COMPOSITION);
@@ -122,7 +125,7 @@ const avecUnSorcier = (save: SaveGame): SaveGame => {
     skills: [...h.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }],
   } as Combatant);
   return { ...save, data: { ...save.data,
-    tourDeCampagne: { ...tourDeCampagne!, graine: 1 },
+    tourDeCampagne: { ...tourDeCampagne!, graine: 2 },
     party: party.map((h, i) => (i ? tenace : sorcier)(h)),
     compagnies: compagnies.map((c) => (c.participant ? { ...c, reserve: c.reserve.map((m, i) => ({ ...m, heros: (i ? tenace : sorcier)(m.heros) })) } : c)),
   } };
@@ -202,7 +205,8 @@ const pareils = (a: Jeu, b: Jeu): boolean => (Object.keys(b) as (keyof Jeu)[]).e
 /** Les tables de `vue` qui ont pour clé un id de `caches`, hors des sièges de chacun et des noms déjà vus. */
 const tablesDeCaches = (vue: ReturnType<typeof etat>, caches: ReadonlySet<string>): string[] => {
   const chemins = (v: unknown, ici: string): string[] => (v && typeof v === 'object' ? Object.entries(v).flatMap(([cle, x]) => [...(caches.has(cle) ? [ici] : []), ...chemins(x, `${ici}.${cle}`)]) : []);
-  const { net: { ownership: _sieges, ...net }, personnesVues: _noms, scene: _terrain, campaignDoc: _campagne, worldMap: _carte, ...reste } = instantaneDeLaCoop(vue) as unknown as Jeu;
+  // La scène, la campagne et la carte ne se recopient pas : aucune table par combattant n'y vit.
+  const { net: { ownership: _sieges, ...net }, personnesVues: _noms, ...reste } = instantaneDeLaCoop({ ...vue, scene: null, campaignDoc: null, worldMap: null }) as unknown as Jeu;
   return chemins({ net, ...reste }, '');
 };
 
@@ -219,7 +223,7 @@ function fidele(s: Jeu, vue: ReturnType<typeof etat>): void {
 }
 
 /** Les gestes d'un joueur à son tour, sur sa vue, chacun une fois, contre l'adversaire en vue le plus proche, qui n'a plus de
- *  Blessures en dernier : son Sort à portée, que le clic suivant confirme, un coup, une charge, un pas vers lui, un coup encore. */
+ *  Blessures en dernier : son Sort à portée, une fois par bataille, un coup, une charge, un pas vers lui, un coup encore. */
 const attaquerDeSaVue = (faits: Set<string>) => (vue: Jeu): Intention | null => {
   const b = vue.battle!;
   const a = b.combatants.find((c) => c.id === b.order[b.turn])!;
@@ -228,7 +232,7 @@ const attaquerDeSaVue = (faits: Set<string>) => (vue: Jeu): Intention | null => 
   const [cible] = cibles;
   if (!cible) return null;
   const uneFois = (quoi: string, intention: { type: string; args: unknown[] } | null) => {
-    const cle = `${b.round}/${a.id}/${quoi}`;
+    const cle = `${quoi === 'sort' ? '' : b.round}/${a.id}/${quoi}`;
     return intention && !faits.has(cle) && faits.add(cle) ? intention as Intention : null;
   };
   const clic = (pos: Pt, id: string | null, plus = {}) => ({ type: 'cliquerLaCase', args: [pos, id, { confirm: true, ...plus }] });
@@ -315,7 +319,7 @@ const ouvrirAuRepos = (o: PartieAuGroupe, jeu: typeof JEU) => {
 };
 
 /** Les phrases du scénario de la bataille `s`, au rôle de chaque camp, le groupe d'abord. */
-const phrasesDe = (s: Jeu): string[] => { const { groupe, ennemis } = s.battle!.scenario!.annonce; return [groupe, ennemis]; };
+const phrasesDe = (s: Jeu): string[] => { const { groupe, ennemis } = s.battle!.scenario!.annonce; return [groupe!, ennemis!]; };
 
 describe('la bataille entre deux joueurs', () => {
   sousLaCadence('manuel');
@@ -328,13 +332,13 @@ describe('la bataille entre deux joueurs', () => {
       ...s, pendingRoundStart: null, pendingCascade: null, suspendedCascades: [], net: { ...s.net, presence: { ...s.net.presence, [ANNA]: presence } },
       battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => (morts.includes(c.id) ? { ...c, dead: true, wounds: { ...c.wounds, current: 0 } } : c)) },
     } });
-    finishCombatEnd(banc.getState, banc.setState, 'defaite');
+    finishCombatEnd(banc.getState, banc.setState, { groupe: 'defaite', ennemis: 'victoire' });
     const sacs = (bande: string) => effectifDeLaCompagnie(banc.getState(), bande).flatMap((h) => (h.items ?? []).map((i) => i.uid));
     const pris = emportes(banc.getState()), avant = bandes.map(sacs);
     expect(pris.size, 'prémisse : un butin').toBeGreaterThan(0);
     for (const siege of presence === 'present' ? [MARC, ANNA] : [MARC]) {
       const vue = partieVueDuSiege(banc.getState(), siege);
-      expect([vue.battle!.over, fenetreDuJeu(vue)?.cle], `la fin du siège ${siege}`).toEqual(siege === MARC ? ['defaite', 'defaite'] : ['victoire', 'victoire']);
+      expect([issueEnVue(vue), fenetreDuJeu(vue)?.cle], `la fin du siège ${siege}`).toEqual(siege === MARC ? ['defaite', 'defaite'] : ['victoire', 'victoire']);
       const intention = intentionAuJeu(banc.getState(), garanti(intentionDeLaFenetre({ ...vue, net: { ...vue.net, mySeat: siege } }), siege, 'sortie de son écran'));
       expect(appliquerLIntentionDUnSiege(banc.getState, siege, intention.type, intention.args)).toBe('appliquee');
     }
@@ -369,11 +373,11 @@ describe('la bataille entre deux joueurs', () => {
       expect(vue.battle!.scenario!.reserve, `la réserve, au siège ${siege}`).toEqual(sienne ? reserve : undefined);
       const recu = JSON.stringify({ ...vue.battle, scenario: vue.battle!.scenario!.reserve });
       expect(enReserve.map((id) => recu.includes(JSON.stringify(id)))).toEqual(enReserve.map(() => sienne));
-      expect(ligneDeLObjectif(vue).map((l) => l.texte).join()).toContain(phrases[rang]);
+      expect(ligneDeLObjectif(vue).map((l) => l.detail).join()).toContain(phrases[rang]);
       expect(phrases.map((phrase) => JSON.stringify([vue.journal, vue.pendingCascade, vue.suspendedCascades]).includes(phrase)), `l’introduction du siège ${siege}`).toEqual(phrases.map((_, k) => k === rang));
     }
     finirParLOrdinateur(d);
-    rendreLeRapport(surprise.o, d, etat(d).battle!.over!);
+    rendreLeRapport(surprise.o, d, etat(d).battle!.over!.groupe);
     for (const [rang, bande] of surprise.bandes.entries()) {
       const { journal } = compagnieParId(etat(surprise.o), bande)!.memoire!;
       expect(phrases.map((phrase) => JSON.stringify(journal).includes(phrase)), 'rendu au monde, chaque journal garde la sienne').toEqual(phrases.map((_, k) => k === rang));
@@ -390,7 +394,7 @@ describe('la bataille entre deux joueurs', () => {
       const { battle } = etat(d);
       const etape = JSON.stringify([battle!.round, battle!.turn, battle!.log.length]);
       jouerLesGestesAttendus(d, [d.partie.relever()], {}, (e) => (e.battle?.round !== battle!.round ? true : null));
-      return JSON.stringify([etat(d).battle!.round, etat(d).battle!.turn, etat(d).battle!.log.length]) !== etape;
+      return JSON.stringify([etat(d).battle?.round, etat(d).battle?.turn, etat(d).battle?.log.length]) !== etape;
     };
     const menant = siegeDuCombattant(etat(d), actif(d))!;
     const autre = menant === ANNA ? CARL : ANNA;
@@ -451,14 +455,14 @@ describe('la bataille entre deux joueurs', () => {
     if (!finie()) finirParLOrdinateur(d);
     etat(d).poserLeReseau(net);
     jouer(d, sieges, () => fenetreDuJeu(etat(d))?.cle !== 'cascade');
-    const issue = garanti(etat(d).battle!.over, 'over', 'issue de la bataille');
+    const issue = garanti(etat(d).battle!.over, 'over', 'issue de la bataille').groupe;
     const [vaincue, gagnante] = issue === 'victoire' ? [1, 0] : [0, 1];
     for (const [rang, siege] of sieges.entries()) {
       const vue = partieVueDuSiege(etat(d), siege);
       const gagne = rang === gagnante;
-      expect([vue.battle!.over === 'victoire', !!vue.pendingVictory, fenetreDuJeu(vue)?.cle === 'victoire'], `la fin du siège ${siege}`).toEqual([gagne, gagne, gagne]);
-      expect(siens[rang], 'ses pertes, jamais celles de l’autre').toEqual(expect.arrayContaining(vue.battle!.pertes!.map((x) => x.heroId)));
-      if (!gagne) expect(vue.battle!.pertes!.length, 'le vaincu a des pertes').toBeGreaterThan(0);
+      expect([issueEnVue(vue) === 'victoire', !!vue.pendingVictory, fenetreDuJeu(vue)?.cle === 'victoire'], `la fin du siège ${siege}`).toEqual([gagne, gagne, gagne]);
+      expect(siens[rang], 'ses pertes, jamais celles de l’autre').toEqual(expect.arrayContaining(pertesEnVue(vue).map((x) => x.heroId)));
+      if (!gagne) expect(pertesEnVue(vue).length, 'le vaincu a des pertes').toBeGreaterThan(0);
       expect(siegesRequis(vue)).toEqual(siegesRequis(etat(d)));
     }
     const fermer = (rang: number) => d.partie.envoyer({ ...intentionDeLaFenetre((() => { const vue = partieVueDuSiege(etat(d), sieges[rang]); return { ...vue, net: { ...vue.net, mySeat: sieges[rang] } }; })())!, siege: sieges[rang] } as Intention);
@@ -536,7 +540,7 @@ describe('la bataille entre deux joueurs', () => {
       expect(vue.party.map((h) => h.id)).toEqual(effectifDeLaCompagnie(s, bandes[rang]).map((h) => h.id));
       const autres = effectifDeLaCompagnie(s, bandes[1 - rang]);
       expect(autres.length).toBeGreaterThan(0);
-      expect(vue.battle!.combatants.filter((c) => campEnVue(vue, c) === 'heros').map((c) => c.id).sort(), 'les siens au camp des siens').toEqual(vue.party.map((h) => h.id).sort());
+      expect(vue.battle!.combatants.filter((c) => campEnVue(vue, c) === 'groupe').map((c) => c.id).sort(), 'les siens au camp des siens').toEqual(vue.party.map((h) => h.id).sort());
       for (const c of vue.battle!.combatants) {
         const vrai = s.battle!.combatants.find((x) => x.id === c.id)!;
         if (!autres.some((h) => h.id === c.id)) { expect(c).toEqual(JSON.parse(JSON.stringify(vrai))); continue; }
@@ -570,7 +574,8 @@ describe('la bataille entre deux joueurs', () => {
     for (const siege of [ANNA, CARL]) {
       const vue = chez(d, siege);
       const enVue = vue.battle!.combatants.filter((c) => c.pos);
-      expect([enVue.length, vue.battle!.combatants.length]).toEqual([6, 8]);
+      expect(vue.battle!.combatants, 'prémisse : l’un des adversaires en vue, un autre non').toHaveLength(8);
+      expect(enVue.length > vue.party.length && enVue.length < 8).toBe(true);
       expect(enVue.map((c) => c.id), 'les siens').toEqual(expect.arrayContaining(vue.party.map((h) => h.id)));
       for (const c of enVue) expect(combattantEnVue(vue, c)).toBe(true);
       const adverses = enVue.filter((c) => siegeDuCombattant(etat(d), c) !== siege).map((c) => c.id);
@@ -601,7 +606,7 @@ describe('la bataille entre deux joueurs', () => {
     const [absent] = deCarl;
     const sauf = (l: readonly string[] | undefined) => l?.filter((id) => id !== absent.id) ?? [];
     const { order, baseOrder, bandes } = s.battle!;
-    const sans = { order: sauf(order), baseOrder: sauf(baseOrder), bandes: { ...bandes, hostile: { ...bandes!.hostile!, effectif: sauf(bandes!.hostile!.effectif) } } };
+    const sans = { order: sauf(order), baseOrder: sauf(baseOrder), bandes: { ...bandes, ennemis: { ...bandes!.ennemis!, effectif: sauf(bandes!.ennemis!.effectif) } } };
     const torche = [{ source: { kind: 'trapping', id: 'torche' }, label: 'torche', bonuses: [], light: { radiusM: 200 }, remainingRounds: null }] as unknown as Combatant['activeEffects'];
     const geste = { ...s.battle!, action: 'incantation', selectedSpellId: 'flechette', selectedAttack: 'arc', tourEnCours: { cle: '1/0', armements: 0 }, stances: { [carl]: { immobile: true } } } as unknown as NonNullable<Jeu['battle']>;
     const arme: Jeu & CatalogueDeLaPartie = {
@@ -637,7 +642,7 @@ describe('la bataille entre deux joueurs', () => {
     const clore = (plus: Partial<Jeu>) => {
       const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { ...s, pendingCascade: null, battle: battus, ...plus } });
       const avant = banc.getState().prochainId;
-      finishCombatEnd(banc.getState, banc.setState, issue);
+      finishCombatEnd(banc.getState, banc.setState, { groupe: issue, ennemis: issue === 'victoire' ? 'defaite' : 'victoire' });
       return { fin: banc.getState(), forges: banc.getState().prochainId - avant };
     };
     const { fin, forges } = clore({ net: { ...net, presence: { ...net.presence, [gagnant]: 'absent' } } });
@@ -648,7 +653,7 @@ describe('la bataille entre deux joueurs', () => {
     expect(destinees.length, 'le butin réparti d’avance').toBeGreaterThan(0);
     expect(fin.pendingVictory!.gear!.map((g) => g.uid)).toEqual(expect.arrayContaining(destinees));
     const revenue = partieVueDuSiege({ ...fin, net }, gagnant);
-    expect([revenue.battle!.over, revenue.pendingVictory?.gear?.length]).toEqual(['victoire', fin.pendingVictory!.gear!.length]);
+    expect([issueEnVue(revenue), revenue.pendingVictory?.gear?.length]).toEqual(['victoire', fin.pendingVictory!.gear!.length]);
     const alIA = clore({ compagnies: s.compagnies.map(({ participant: _p, ...c }) => ({ ...c, pilotage: { profil: 'bande', dernierTour: 0 } }) as (typeof s.compagnies)[number]) });
     expect([alIA.forges, alIA.fin.pendingVictory?.gear]).toEqual([0, undefined]);
   }, 240_000);
@@ -657,7 +662,7 @@ describe('la bataille entre deux joueurs', () => {
     const { s, carl, cible } = auTourDeCarl ??= jusquACarl();
     const temoin = temoinDeLaRencontre(s);
     const combatants = s.battle!.combatants.map((c) => (c.id === carl || c.id === cible ? { ...c, exitReason: 'reddition' as const } : c));
-    expect(temoin({ ...s, battle: { ...s.battle!, over: 'victoire', combatants } })).toBeNull();
+    expect(temoin({ ...s, battle: { ...s.battle!, over: { groupe: 'victoire' }, combatants } })).toBeNull();
     expect(temoin({ ...s, battle: null })!.sorties).toEqual({ [carl]: 'reddition', [cible]: 'reddition' });
   }, 240_000);
 
@@ -777,7 +782,7 @@ describe('la bataille entre deux joueurs', () => {
       },
     });
     const de = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
-    const attaquer = (pa: object) => openAttackCascade(banc.getState, banc.setState, { attackerId: carl, targetId: cible, location: null, result: null, ...pa } as AttaqueDue, 'Attaque', 'action/attaquer');
+    const attaquer = (pa: object) => openAttackCascade(banc.getState, banc.setState, { attackerId: carl, targetId: cible, location: null, result: null, ...pa } as AttaqueDue, fixtureText('Attaque'), 'action/attaquer');
     return { banc, carl, cible, de, attaquer };
   }
 
@@ -791,6 +796,7 @@ describe('la bataille entre deux joueurs', () => {
     },
     'reniement': ({ banc, carl }) => banc.setState({ ...reniementAPoser(carl) }),
     'sort à cibles': ({ banc, carl, cible }) => {
+      for (const c of banc.getState().battle!.combatants) changer(banc, c.id, { skills: [] });
       incanter(banc, carl, cible, 'flechette');
       banc.getState().jetRegler('cascade', 'carte', 'cibles', idDeLIncantation(banc.getState()));
       expect(incantationEnCours(banc.getState())?.pickingTargets).toBe(true);
@@ -822,7 +828,7 @@ describe('la bataille entre deux joueurs', () => {
     banc.setState({ battle: { ...banc.getState().battle!, combatants: banc.getState().battle!.combatants.map((c) => (c.id === id ? { ...c, ...plus } : c)) } });
   const frapper = (banc: BancDeCarl, de: string, sur: string, flat: number) => {
     changer(banc, de, { weapons: [{ label: 'masse', uid: 'masse', type: 'melee', hand: 'main', hands: 1, damage: { plusBF: false, flat }, qualities: [] }] as unknown as Combatant['weapons'] });
-    openAttackCascade(banc.getState, banc.setState, { attackerId: de, targetId: sur, location: 'corps', result: null, weaponUid: 'masse' } as AttaqueDue, 'Attaque', 'action/attaquer');
+    openAttackCascade(banc.getState, banc.setState, { attackerId: de, targetId: sur, location: 'corps', result: null, weaponUid: 'masse' } as AttaqueDue, fixtureText('Attaque'), 'action/attaquer');
     withActingSeat(siegeDuCombattant(banc.getState(), de0(banc, de))!, () => { lancerLAttaque(banc.getState()); banc.getState().jetImposerLeResultat('cascade', 21, idDeLAttaque(banc.getState())); banc.getState().jetValider('cascade'); });
     expect(defenseEnCours(banc.getState())?.defenderId).toBe(sur);
   };

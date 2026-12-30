@@ -33,7 +33,7 @@ import { chefDe } from './deroute';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { heros } from './herosDeRencontre.testkit';
 import { lancementDuProjet } from './lancementDeScenario';
-import { optionsDeTroc, sellRefusal } from './merchantFlow';
+import { optionsDeTroc, sellRefusal, type MerchantState } from './merchantFlow';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { lireSave, snapshotSave } from './persistance/save';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
@@ -101,6 +101,7 @@ function engager(o: PartieAuGroupe, profil = 'francs'): string {
 }
 const bourse = (h: Combatant) => toBrass(bourseOf(h));
 const objet = (h: Combatant, id: string) => h.items!.find((i) => i.trappingId === id)!;
+const etalGeneral = (compagnie: MerchantState['compagnie']): MerchantState => ({ entityId: 'etal', compagnie, archetype: 'general', settlement: 'ville', resaleRate: 0.5, stock: [], cart: [], bargainLocked: false });
 
 describe('l’engagement d’un franc-tireur', () => {
   it('se montre à sa prime et à sa semaine, et les paie ensemble, une fois', () => {
@@ -236,9 +237,9 @@ describe('les biens d’un franc-tireur', () => {
     expect(francTireur(franc(), cat)).toBeDefined();
     const lance = objet(franc(), 'lance-de-cavalerie');
     const REFUS = { motif: 'objetIncessible' };
-    const visite = { s: s(), m: { compagnie: s().compagnieDuGroupe, archetype: 'general' } };
+    const visite = { s: s(), m: etalGeneral(s().compagnieDuGroupe) };
     expect(sellRefusal(lance, objetDuNarratif(s().campaignNarratif, cat), visite, cat)).toMatchObject(REFUS);
-    expect(optionsDeTroc(s(), visite.m as never, objetDuNarratif(s().campaignNarratif, cat), cat).filter((x) => x.heroId === id && x.article.startsWith('lance'))).toEqual([]);
+    expect(optionsDeTroc(s(), visite.m, objetDuNarratif(s().campaignNarratif, cat), cat).filter((x) => x.heroId === id && x.article.startsWith('lance'))).toEqual([]);
     expect(gestesDeLObjet(s(), id, lance.uid)).toMatchObject({ donner: { refus: REFUS }, poser: { refus: REFUS } });
     s().transmettreLObjet(lance.uid, EMPLOYEUR);
     expect([refusDuJeu(o), objet(franc(), 'lance-de-cavalerie').uid]).toMatchObject([REFUS, lance.uid]);
@@ -255,14 +256,14 @@ describe('les biens d’un franc-tireur', () => {
     const cat = s().catalogue;
     const de = (heros: string) => placeDuHeros(s(), heros)!.heros.items!;
     const donner = (heros: string, it: ItemInstance) => poserLInventaire(placeDuHeros(s(), heros)!.heros, [...de(heros), it]);
-    const visite = { s: s(), m: { compagnie: s().compagnieDuGroupe, archetype: 'general' } };
+    const visite = { s: s(), m: etalGeneral(s().compagnieDuGroupe) };
     const vente = (uid: string, heros: string) => sellRefusal(de(heros).find((i) => i.uid === uid)!, objetDuNarratif(s().campaignNarratif, cat), { ...visite, s: s() }, cat);
     const sienne = de(id).find((i) => i.trappingId === 'lance-de-cavalerie')!;
     const confiee = itemFromTrappingById('lance-de-cavalerie', idsDeTest, undefined, undefined, cat)!;
     donner(EMPLOYEUR, confiee);
     s().transmettreLObjet(confiee.uid, id);
     expect([vente(confiee.uid, id), vente(sienne.uid, id)]).toMatchObject([null, { motif: 'objetIncessible' }]);
-    expect(optionsDeTroc(s(), visite.m as never, objetDuNarratif(s().campaignNarratif, cat), cat).filter((x) => x.heroId === id && x.article.startsWith('lance')).map((x) => x.count)).toEqual([1]);
+    expect(optionsDeTroc(s(), visite.m, objetDuNarratif(s().campaignNarratif, cat), cat).filter((x) => x.heroId === id && x.article.startsWith('lance')).map((x) => x.count)).toEqual([1]);
     s().transmettreLObjet(confiee.uid, EMPLOYEUR);
     expect(de(EMPLOYEUR).map((i) => i.uid)).toContain(confiee.uid);
     poserLInventaire(placeDuHeros(s(), id)!.heros, de(id).filter((i) => i !== sienne));

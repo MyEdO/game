@@ -37,7 +37,7 @@ type Programme = Jeu['scheduledEffects'];
 /** Le banc à 8 h, le héros `h` et le batelier du groupe au lieu A d'une route `trace` qui mène au lieu B, sous `programme`. */
 function auDepart(h: Combatant, trace: Partial<MapRouteTrace>, programme: Programme): Banc {
   const banc = ouvrirLeBanc({ desFixes: true });
-  const batelier = combattantDeTest({ id: 'batelier', kind: 'heros', fate: 0, skills: [
+  const batelier = combattantDeTest({ id: 'batelier', camp: 'groupe', fate: 0, skills: [
     { id: 'ramer', characteristic: 'force', advances: 50 },
     { id: 'voile', spec: 'chaland', characteristic: 'agilite', advances: 50 },
   ] });
@@ -120,7 +120,7 @@ const CHEMINS: Chemin[] = [
   },
 ];
 
-const enRoute = (over: SurchargeDeCombattant): SurchargeDeCombattant => ({ id: 'h', label: fixtureText('Porteur'), kind: 'heros', fate: 0, ...over });
+const enRoute = (over: SurchargeDeCombattant): SurchargeDeCombattant => ({ id: 'h', label: fixtureText('Porteur'), camp: 'groupe', fate: 0, ...over });
 const porteur = (banc: Banc) => banc.getState().party.find((c) => c.id === 'h')!;
 const etapeCourante = (banc: Banc) => {
   const p = banc.getState().pendingCascade;

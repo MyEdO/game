@@ -38,9 +38,9 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 
-const mk = (kind: Combatant['kind'], id: string, over: Partial<Combatant> = {}): Combatant =>
+const mk = (camp: Combatant['camp'], id: string, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id, name: id, label: id, kind, important: true, characteristics: { ...CHARS },
+    id, name: id, label: id, camp, important: true, characteristics: { ...CHARS },
     wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, engagedWith: [], size: 'moyenne',
@@ -94,7 +94,7 @@ function poserLaLigne(fenetre: CascadeStep, entryId: string): CascadeStep {
 function deuxCritiquesSurHilda(lieu: HitLocation): CascadeStep {
   seedBattleRng(31);
   const armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0, [lieu]: 3 };
-  setBattle([mk('ennemi', 'ulrich', { weapons: [gourdin], pos: { x: 1, y: 0 } }), mk('heros', 'hilda', { armour, wounds: blessuresDeBase(15, 3) })]);
+  setBattle([mk('ennemis', 'ulrich', { weapons: [gourdin], pos: { x: 1, y: 0 } }), mk('groupe', 'hilda', { armour, wounds: blessuresDeBase(15, 3) })]);
   const g = banc.getState;
   applyAttackResult(g, banc.setState, g().battle!.combatants[0], g().battle!.combatants[1], gourdin, { ...depassement(), attackerRoll: 22, location: lieu, critical: true }, { suite: { passe: PASSE } });
   return etapes().find((s) => s.kind === 'deviation')!;
@@ -112,7 +112,7 @@ const quiRetireLePlus = (lignes: readonly CritEntry[]): CritEntry => lignes.redu
  *  `choisir` désigne : par défaut celle qui retire le plus de PB, dont la prévision sans les Blessures du coup diffère. */
 function fenetreDeHilda(choisir: (lignes: readonly CritEntry[]) => CritEntry = quiRetireLePlus): CascadeStep {
   seedBattleRng(31);
-  setBattle([mk('ennemi', 'ulrich', { weapons: [gourdin], pos: { x: 1, y: 0 } }), mk('heros', 'hilda', { armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 }, wounds: blessuresDeBase(15, 3) })]);
+  setBattle([mk('ennemis', 'ulrich', { weapons: [gourdin], pos: { x: 1, y: 0 } }), mk('groupe', 'hilda', { armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 }, wounds: blessuresDeBase(15, 3) })]);
   const g = banc.getState;
   applyAttackResult(g, banc.setState, g().battle!.combatants[0], g().battle!.combatants[1], gourdin, depassement(), { suite: { passe: PASSE } });
   const [fenetre] = etapes().filter((s) => s.kind === 'deviation');
@@ -197,7 +197,7 @@ const critiqueSur = (heros: Combatant, lieu: HitLocation, choisir: (e: CritEntry
 // LDB 18 l.231-283
 describe('les séquelles d’une Blessure critique sont des faits', () => {
   it('une séquelle de fiche : son fait dans la révélation et au journal, rattaché', () => {
-    setBattle([mk('heros', 'hilda')]);
+    setBattle([mk('groupe', 'hilda')]);
     const hilda = banc.getState().battle!.combatants[0];
     const crit = critiqueSur(hilda, 'brasD', (e) => !!e.traumas?.length && !e.test && !e.amputation && !e.lethal);
     const fiche = crit.traumas[0].traumaId!;
@@ -212,7 +212,7 @@ describe('les séquelles d’une Blessure critique sont des faits', () => {
 
   // LDB 18 l.171
   it('Coupure à l’orteil : l’amputation en attente n’est pas une séquelle posée, aucun fait de séquelle', () => {
-    setBattle([mk('heros', 'hilda')]);
+    setBattle([mk('groupe', 'hilda')]);
     const hilda = banc.getState().battle!.combatants[0];
     const crit = critiqueSur(hilda, 'jambeG', (e) => e.amputation?.timing === 'postEncounter');
     expect(crit.traumas.map((t) => !!t.pendingAmputation)).toEqual([true]);
@@ -243,7 +243,7 @@ describe('la révélation d’une Incantation Imparfaite porte ses faits, sans r
 
 describe('l’étape de reprise d’une Fuite prévoit puis applique ses États Brisés (LDB 15 l.66)', () => {
   it('Brisé +2 : prévu à la lecture, appliqué à la validation', () => {
-    setBattle([mk('heros', 'fuyard'), mk('ennemi', 'poursuivant', { pos: { x: 1, y: 0 } })]);
+    setBattle([mk('groupe', 'fuyard'), mk('ennemis', 'poursuivant', { pos: { x: 1, y: 0 } })]);
     pushDisplay(banc.setState, { id: 'flee-move-fuyard', kind: 'mouvementDeFuite', actorId: 'fuyard', icon: 'melee/fuir', label: fixtureText('Fuite'), fuite: { moverId: 'fuyard', foeId: 'poursuivant', broken: 2 } });
     const reprise = etape('flee-move-fuyard');
     const brise = { genre: 'etat', cible: 'fuyard', camp: 'groupe', id: 'brise', valeur: 2 };

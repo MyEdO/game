@@ -1,7 +1,8 @@
-import { fortuneMax, valeurDeLaReserve, varierLaReserve } from './talentEffects';
+import { fortuneMax, valeurDeLaReserve, varierLaReserve, varierLIndice } from './talentEffects';
 import { chanceInterdite } from './skills';
 import { effetsAgissants } from './suspension';
 import { hasActiveFlag } from './activeFlags';
+import { retarderParLeDestin } from './passifsDeMaladie';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { momentDuDestinSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
@@ -10,7 +11,7 @@ import type { CauseDuDeces, Combatant, EffectSource } from './types';
 import { passifsDesObjetsPortes } from './passifsDObjet';
 import { valeurSansTirage } from './formule';
 import { entreeDeFait, type Applique, type FaitDeReserve } from './faits';
-import { campOf } from './relations';
+import { campOf, estUnHeros } from './relations';
 import {
   applyZeroWounds,
   basculerHorsDeCombat,
@@ -38,7 +39,7 @@ function chanceDesObjets(c: Combatant, cat: Catalogue): Map<string, number> {
  *  (`ItemInstance.chanceDonnee`), et les reprend quand il l'ôte, plancher 0. Écrit EN PLACE ; vrai s'il a changé.
  *  DPG 34 l.207 */
 export function synchroniserLaChanceDesObjets(c: Combatant, cat: Catalogue): boolean {
-  if (c.kind !== 'heros' || c.fate == null) return false;
+  if (!estUnHeros(c) || c.fate == null) return false;
   const portes = chanceDesObjets(c, cat);
   const prets = c.chancePretee ?? {};
   const mis = [...portes].filter(([uid]) => prets[uid] === undefined);
@@ -66,13 +67,13 @@ export function synchroniserLaChanceDesObjets(c: Combatant, cat: Catalogue): boo
  *  Un regain plafonné (`ActiveEffect.regainDeFortune` au `prochainRegain`) ne rend que son plafond et s'y consomme. CRB 065 l.67
  */
 export function restoreFortune(h: Combatant, cat: Catalogue = catalogueDuProcessus()): { heros: Combatant; fait: FaitDeReserve | null } {
-  const portes = h.kind === 'heros' ? chanceDesObjets(h, cat) : new Map<string, number>();
+  const portes = estUnHeros(h) ? chanceDesObjets(h, cat) : new Map<string, number>();
   const heros: Combatant = {
     ...h, usagesDeSeance: undefined,
     ...(h.items?.some((it) => it.chanceDonnee) || portes.size
       ? { items: h.items?.map((it) => ({ ...it, chanceDonnee: portes.has(it.uid) || undefined })), chancePretee: portes.size ? Object.fromEntries(portes) : undefined } : {}),
   };
-  if (h.kind !== 'heros' || h.fate == null) return { heros, fait: null };
+  if (!estUnHeros(h) || h.fate == null) return { heros, fait: null };
   const manque = fortuneMax(h, cat) - (h.fortune ?? 0);
   const plafonds = manque <= 0 ? [] : effetsAgissants(h).flatMap((e) => (e.regainDeFortune?.jusqua === 'prochainRegain' ? [e.regainDeFortune.plafond] : []));
   if (plafonds.length) heros.activeEffects = h.activeEffects!.filter((e) => e.regainDeFortune?.jusqua !== 'prochainRegain');
@@ -153,18 +154,20 @@ export const sortDeLaCause = (cause: CauseDuDeces | undefined): EffectSource | u
 /** `survivre` : LDB 17 l.31 ; LDB 16 l.74, l.105, l.109 ; LDB 18 l.34-36 ; arbitrage #5693. `enRencontre` : résolu par
  *  l'appelant ; `auteur` : celui de l'Inconscient et de la sortie ; émis dans `a`, dans l'ordre : le Point de Destin
  *  sacrifié, la sortie des États, les Blessures rendues, l'Inconscient posé, le retrait de la rencontre. `survie` : ce que
- *  le Destin laisse à la place, sans sortie de la rencontre. LRCC 23 l.301 */
+ *  le Destin laisse à la place, sans sortie de la rencontre ; la maladie qui en est la `cause` en est retardée. LRCC 23 l.301 ;
+ *  LRCC 65 l.84 */
 export function survivreParLeDestin(
-  c: Combatant, auteur: string | null, enRencontre: boolean, a: Applique, cat: Catalogue = catalogueDuProcessus(), survie?: NonNullable<Combatant['mortEnSuspens']>['survie'],
+  c: Combatant, cause: CauseDuDeces, auteur: string | null, enRencontre: boolean, a: Applique, cat: Catalogue = catalogueDuProcessus(), survie?: NonNullable<Combatant['mortEnSuspens']>['survie'],
 ): boolean {
   if (c.dead) return false;
-  const sacrifice = varierLaReserve(c, 'fate', -1);
-  if (!sacrifice) return false;
+  const sacrifice = varierLIndice(c, 'fate', -1, cat);
+  if (!sacrifice.length) return false;
   delete c.mortEnSuspens;
   delete c.roundsAvantMortParCritiques;
   delete c.suffocationCountdown;
   delete c.thirst?.joursAvantMort;
-  a.push(entreeDeFait(c, sacrifice));
+  a.push(...sacrifice.map((fait) => entreeDeFait(c, fait)));
+  if (cause.genre === 'maladie' && cause.maladieId) retarderParLeDestin(c, cause.maladieId, cat);
   if (survie) {
     const rendu = survie.value - caracDeProfil(c, survie.characteristic, cat);
     c.characteristics[survie.characteristic] += rendu;
@@ -196,11 +199,11 @@ export function fateSaveOrDie(
     a.push(entreeDeFait(c, { genre: 'mortSuspendue', cible: c.id, camp: campOf(c), cause: cause.genre, valeur: 0 }, entite && { entite }));
     return true;
   }
-  if (!c.dead && c.kind === 'heros' && (c.fate ?? 0) > 0) {
+  if (!c.dead && c.camp === 'groupe' && (c.fate ?? 0) > 0) {
     basculerHorsDeCombat(c, auteur, () => { c.mortEnSuspens ??= { cause, auteur, ...(survie ? { survie } : {}) }; }, cat);
     return true;
   }
-  if (survivreParLeDestin(c, auteur, enRencontre, a, cat, survie)) return true;
+  if (survivreParLeDestin(c, cause, auteur, enRencontre, a, cat, survie)) return true;
   constaterDeces(c, cause, auteur, a, cat);
   return false;
 }

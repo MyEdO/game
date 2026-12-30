@@ -88,6 +88,10 @@ export function tableDeLaCoque(coque: CoqueEnVoie, cat: Catalogue = catalogueDuP
   return (lisible ? enVoie : undefined) ?? deLaVoie(premiereVoie(coque.creatureId, cat));
 }
 
+/** Ce que la coque `coque` laisse réparer en route et au chantier : ce que dit sa fiche, sinon sa table. EER 014 l.115 ; EDOC 047 l.42-46 ; #7491. PUR. */
+export const reparationsDeLaCoque = (coque: CoqueEnVoie, cat: Catalogue) =>
+  entreeDe('vehicles', coque.creatureId, cat)?.reparations ?? tableDeLaCoque(coque, cat)?.reparations;
+
 /** Le DR que compte sans jeter un véhicule attaqué au corps à corps, et sa table (`tables-de-coque.json › drDuDefenseurImmobile`). DPG 28 l.23 ; EW 19 l.116. PUR. */
 export function defenseurImmobile(defender: Pick<Combatant, 'bodyShape'> & CoqueEnVoie, cat: Catalogue): { dr: number; table: string } | undefined {
   const table = isVehicle(defender) ? tableDeLaCoque(defender, cat) : undefined;
@@ -209,20 +213,22 @@ export function buildShip(spec: ShipBuildSpec, cat: Catalogue = catalogueDuProce
 
 // ── Installation d'Améliorations (MDG 56 l.3-170, `NavalInstall`) ───────────────────────────
 
-type CoqueAEquiper = { id: string; voies: VehicleData['voies']; ship: Pick<NonNullable<VehicleData['ship']>, 'longueurM'> };
+type CoqueAEquiper = { id: string; voies: VehicleData['voies']; ship?: Pick<NonNullable<VehicleData['ship']>, 'longueurM'> };
 
-/** MDG 56 l.3-170 ; MSRC 39 l.53-131 */
-function bandValue(bands: InstallBand[], longueurM: number, vehicleId: string | undefined, cat: Catalogue): number {
+/** La valeur de la bande qui nomme le véhicule `vehicleId`, sinon de celle de sa longueur ; `null` d'un véhicule sans longueur, ou d'un barème qui n'en dit aucune.
+ *  MDG 56 l.3-170 ; MSRC 39 l.53-131 ; EW 20 */
+function bandValue(bands: InstallBand[], longueurM: number | undefined, vehicleId: string | undefined, cat: Catalogue): number | null {
+  const parLongueur = longueurM === undefined ? [] : bands.filter((b) => b.maxLengthM !== undefined);
   const bande = bands.find((b) => b.vehicules?.some((id) => id === vehicleId))
-    ?? bands.find((b) => b.maxLengthM != null && longueurM <= b.maxLengthM)
-    ?? bands[bands.length - 1];
-  return dureeEnJours(bande?.value ?? 0, cat);
+    ?? parLongueur.find((b) => b.maxLengthM != null && longueurM! <= b.maxLengthM)
+    ?? parLongueur[parLongueur.length - 1];
+  return bande ? dureeEnJours(bande.value, cat) : null;
 }
 
 /** Coût (CO), poids (Enc) ou durée de pose (jours) : bande du type ou de la longueur, × multiplicateur
  *  `per:'5m'` (« par tranche de 5 mètres de Taille », MDG 56 l.33/93 — tranches ENTAMÉES comptées) ou
  *  `per:'unite'` (× `units`). `'modele'` (Embarcation de bord) → `null` : le prix est celui du modèle
- *  embarqué, résolu par l'appelant ; sur la durée, l'appelant lit `joursDePose` sous son catalogue. PUR. */
+ *  embarqué, résolu par l'appelant ; `null` aussi d'un barème muet sur cette coque ; sur la durée, l'appelant lit `joursDePose` sous son catalogue. PUR. */
 export function installAmount(
   part: InstallBareme,
   coque: CoqueAEquiper | number,
@@ -232,10 +238,11 @@ export function installAmount(
   if (part === 'modele') return null;
   const { id, longueurM } = typeof coque === 'number'
     ? { id: undefined, longueurM: coque }
-    : { id: coque.id, longueurM: coque.voies.find((v) => v.voie.id === voie)?.longueurM ?? coque.ship.longueurM };
+    : { id: coque.id, longueurM: coque.voies.find((v) => v.voie.id === voie)?.longueurM ?? coque.ship?.longueurM };
   const base = bandValue(part.bands, longueurM, id, cat);
-  if (part.per === '5m') return base * Math.max(1, Math.ceil(longueurM / 5));
-  if (part.per === '10m') return base * Math.max(1, Math.ceil(longueurM / 10)); // MSRC 39 « pour 10 mètres » (Coque de course MSRC 39 l.23)
+  if (base === null) return null;
+  if (part.per === '5m') return base * Math.max(1, Math.ceil((longueurM ?? 0) / 5));
+  if (part.per === '10m') return base * Math.max(1, Math.ceil((longueurM ?? 0) / 10)); // MSRC 39 « pour 10 mètres » (Coque de course MSRC 39 l.23)
   if (part.per === 'unite') return base * Math.max(1, units);
   return base;
 }

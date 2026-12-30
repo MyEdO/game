@@ -1,10 +1,10 @@
+import { libelleDeLEntite } from '../codex/mots/noms';
 import { groupesDe, groupMatch } from '../../engine/groups';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { PendingMiscastStep } from '../pendings/incident';
 import type { CascadeStep } from '../pendings/cascade';
 import type { LancerDuSort, SortJoue } from '../pendings/coup';
 import type { Combatant, EffectSource, AireDEffet } from '../../engine/types';
-import { CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { t as tr } from '../../i18n';
 import type { Applique } from '../../engine/faits';
 import { campAdvantageHooks } from './advantagePool';
@@ -26,7 +26,6 @@ import { domaineDuLancement } from '../../engine/grimoire';
 import { politiqueDIncantation } from '../../engine/politiqueDIncantation';
 import { rollMiscast, miscastTableId, LIBELLE_DE_GRAVITE } from '../../engine/miscast';
 import { isDoubleRoll } from '../../engine/tests';
-import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { isInanimate } from '../../engine/structures';
 import { campOf, effectivelyHostile } from '../../engine/relations';
 import { isRation } from '../../engine/items/inventaire';
@@ -103,7 +102,7 @@ export const sujetsDuTirage = (get: Get, caster: Combatant, zone: ZoneDuContreco
 export function jouerLesOpsDuDe(get: Get, set: SetFn, caster: Combatant, suites: ReturnType<typeof suitesDuDe>['ops'], epargne = 0): number {
   let reste = epargne;
   for (const { ops, zone, source } of suites) {
-    const label = refLabel(CATEGORY_BY_SOURCE_KIND[source.kind], { id: source.id }, undefined, get().catalogue);
+    const label = libelleDeLEntite(source, get().catalogue);
     for (const cible of zone ? dansLaZoneDuContrecoup(get, caster, zone) : [caster]) {
       const dus = cible.id === caster.id ? epargnerLaCorruption(ops, reste) : undefined;
       if (dus) reste = dus.reste;

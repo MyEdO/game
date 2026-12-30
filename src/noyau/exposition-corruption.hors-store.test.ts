@@ -43,7 +43,7 @@ function setup(): { H: Combatant; E: Combatant } {
   get().fenetreValider('debutDuRound');
   banc.abandonner();
   const b = get().battle!;
-  return { H: b.combatants.find((c) => c.kind === 'heros')!, E: b.combatants.find((c) => c.kind === 'ennemi')! };
+  return { H: b.combatants.find((c) => c.camp === 'groupe')!, E: b.combatants.find((c) => c.camp === 'ennemis')! };
 }
 
 /** La touche (ou le Critique) telle que `combat/` l'émet : porteur, victime, arme, Blessures infligées. */

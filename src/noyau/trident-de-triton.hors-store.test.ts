@@ -42,13 +42,13 @@ const cogue = (): Combatant => {
 };
 const humain = (id: string, label: string): Combatant => {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label, seed: 2 });
-  h.id = id; h.kind = 'ennemi'; h.pos = { x: 6, y: 6 };
+  h.id = id; h.camp = 'ennemis'; h.pos = { x: 6, y: 6 };
   return h;
 };
 const poser = (combatants: Combatant[]): void => {
   banc.setState({
     battle: { combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, log: [] } as never,
-    party: combatants.filter((c) => c.kind === 'heros'), scene: emptyScene('scene-test', 20, 20), travelPlan: null, facing: {}, vessel: null,
+    party: combatants.filter((c) => c.camp === 'groupe'), scene: emptyScene('scene-test', 20, 20), travelPlan: null, facing: {}, vessel: null,
     journal: [], pendingCascade: null, suspendedCascades: [], pendingFateSave: null,
   } as never);
 };
@@ -118,7 +118,7 @@ describe('Naufrageuse (MDG 91 l.50) — coque ennemie, jets résolus', () => {
 describe('Naufrageuse — coque du groupe, cadence manuelle', () => {
   it('chaque Test est une étape `testDeclenche` de la coque, à sa difficulté', () => {
     const coque = cogue();
-    coque.kind = 'heros';
+    coque.camp = 'groupe';
     frapper(coque, 44, COQUE);
     const etapes = banc.getState().pendingCascade!.participants.filter((p) => p.kind === 'testDeclenche');
     expect(etapes.map((p) => [p.actorId, p.difficulty])).toEqual([['nav', 'difficile'], ['nav', 'complexe']]);

@@ -12,6 +12,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from './ops/contexte';
 import { slBonus } from './formule';
 import type { Combatant } from './types';
+import { estUnHeros } from './relations';
 
 type Perte = Extract<GameOp, { op: 'perdreUnAcquis' }>;
 export interface Acquis { sorte: Perte['parmi'][number]; id: string; spec?: string }
@@ -89,7 +90,7 @@ export function oterLAcquis(c: Combatant, a: Acquis, aNu: boolean): number {
  *  aussitôt. TOS 28 l.117 */
 export function recevoirLAcquis(voleur: Combatant, a: Acquis, augmentations: number, label: string, cat: Catalogue): void {
   const ref = refDe(a);
-  if (voleur.kind === 'heros') {
+  if (estUnHeros(voleur)) {
     voleur.activeEffects = [...(voleur.activeEffects ?? []), {
       label, bonus: 0, duration: { scale: 'permanent' }, passive: [a.sorte === 'talent' ? { op: 'grantCareerTalent', talent: ref } : { op: 'grantCareerSkill', skill: ref }],
     }];

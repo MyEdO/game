@@ -23,7 +23,7 @@ import { visibilityDRPenalty } from '../engine/seaWeather';
 import { tableSpec, tableStepDef } from './cascade';
 import { draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { verserEnBourse } from './bourse.testkit';
-import { sceneLieu } from './restFlow';
+import { sceneLieu } from './lieuDuRepos';
 import { reposEnVue } from './reposEnVue';
 import { deDeLaTableTiree } from '../engine/tables';
 import { MODELES_DE_PROGRESSION } from '../engine/modeleDeProgression';
@@ -47,7 +47,7 @@ const get = () => banc.getState();
 const set = (e: Ecrit) => banc.setState(e);
 
 const hero = (p: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
-  id: 'h', label: 'Hilda', kind: 'heros',
+  id: 'h', label: 'Hilda', camp: 'groupe',
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
   wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
   weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -184,7 +184,7 @@ describe('#2533 — interruption puis reprise à budget nul : le jour interrompu
     expect(get().battle!.combatants.every((c) => c.envWeather === 'pluie-diluvienne'), 'l’embuscade lit la météo du jour').toBe(true);
 
     // Victoire simulée, puis reprise le MÊME jour : les 6 h sont marchées (LDB 51 l.195).
-    set({ battle: null, mode: 'exploration' });
+    set({ battle: null, mode: 'exploration', pendingRoundStart: null });
     neutraliseLaRoute();
     get().reprendreLeVoyage();
     expect(get().pendingCascade, 'aucun jour de 0 h : ni météo ni péripétie').toBeNull();
@@ -236,18 +236,22 @@ describe('#2533 — la reprise clôt le jour interrompu au log, avant toute halt
     const jour = structuredClone(jours[jours.length - 1]);
     get().fenetreFermer('recitDeVoyage');
     draineCascade(get);
-    set({ battle: null, mode: 'exploration' });
+    set({ battle: null, mode: 'exploration', pendingRoundStart: null });
     neutraliseLaRoute();
     return jour;
   }
 
-  it('un repos déjà ouvert refuse la halte : le jour interrompu reste au log quand même', () => {
+  it('un repos ouvert fait attendre la reprise : le jour interrompu reste au récit, puis entre au log, une fois', () => {
     const jour = jourInterrompu();
     get().offrirLeRepos({ lieu: sceneLieu(get), places: { camp: true } });
     get().reprendreLeVoyage();
-    const plan = get().travelPlan!;
-    expect(plan.log, 'le jour interrompu est perdu si sa clôture attend `ouvrirLeRepos`').toEqual([jour]);
-    expect(plan.recap).toBeUndefined();
+    expect(get().refus?.raison).toEqual({ motif: 'mainTenue' });
+    expect(get().travelPlan!.log).toBeUndefined();
+    expect(get().travelPlan!.recap!.days.slice(-1)).toEqual([jour]);
+    get().fenetreFermer('repos');
+    get().reprendreLeVoyage();
+    expect(get().travelPlan!.log).toEqual([jour]);
+    expect(get().travelPlan!.recap).toBeUndefined();
   });
 });
 
@@ -267,7 +271,7 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
     expect(get().travelPlan?.interrupted).toBe(true);
     get().fenetreFermer('recitDeVoyage');
     draineCascade(get);
-    set({ battle: null, mode: 'exploration' });
+    set({ battle: null, mode: 'exploration', pendingRoundStart: null });
     neutraliseLaRoute();
   }
 

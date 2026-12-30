@@ -332,9 +332,9 @@ describe('session d’édition', () => {
     const enrole = jouer(pose, { geste: 'membre', patch: { rencontre: null, enrole: true } });
     const enc = sceneEditee(enrole).encounters[0].id;
     expect(membre(enrole)).toEqual({ entityId: { id: id } });
-    const allie = jouer(enrole, { geste: 'membre', patch: { rencontre: enc, camp: 'allie' } }, { geste: 'membre', patch: { rencontre: enc, ia: true } });
-    expect(membre(allie)).toMatchObject({ side: 'allie', ai: true });
-    expect(membre(jouer(allie, { geste: 'membre', patch: { rencontre: enc, camp: 'ennemi' } })), 'un ennemi n’est pas piloté').toMatchObject({ side: undefined, ai: undefined });
+    const allie = jouer(enrole, { geste: 'membre', patch: { rencontre: enc, camp: 'groupe' } }, { geste: 'membre', patch: { rencontre: enc, ia: true } });
+    expect(membre(allie)).toMatchObject({ camp: 'groupe', ai: true });
+    expect(membre(jouer(allie, { geste: 'membre', patch: { rencontre: enc, camp: 'ennemis' } })), 'un ennemi n’est pas piloté').toMatchObject({ camp: undefined, ai: undefined });
     expect(membre(jouer(allie, { geste: 'membre', patch: { rencontre: enc, enrole: false } }))).toBeUndefined();
     expect(jouer(enrole, { geste: 'membre', patch: { rencontre: enc, enrole: true } }), 'déjà membre : aucun cran').toBe(enrole);
   });
@@ -498,7 +498,7 @@ describe('session d’édition', () => {
     const original = entiteDeLaSelection(sceneEditee(decor), decor.sel)!;
     const avant = jouer(decor, { geste: 'entite', patch: { objet: { ajouter: 'arme-simple' } } }, { geste: 'entite', patch: { objet: { porter: 'arme-simple' } } }, { geste: 'membre', patch: { rencontre: null, enrole: true } });
     const enc = sceneEditee(avant).encounters[0].id;
-    const allie = jouer(avant, { geste: 'membre', patch: { rencontre: enc, camp: 'allie' } });
+    const allie = jouer(avant, { geste: 'membre', patch: { rencontre: enc, camp: 'groupe' } });
     const troupe = jouer(allie, { geste: 'troupe', nombre: 5 });
     const scene = sceneEditee(troupe);
     const copies = scene.entities.filter((e) => !sceneEditee(allie).entities.some((a) => a.id === e.id));
@@ -507,7 +507,7 @@ describe('session d’édition', () => {
     expect(copies.every((c) => c.creature?.id === 'humain' && c.inventaire?.['arme-simple'] && c.combat?.randomChars)).toBe(true);
     const profils = [original, ...copies].map((c) => JSON.stringify(ficheDEntite(c, () => undefined, sourceDeLaGraine).characteristics));
     expect(new Set(profils).size, 'chaque copie tire son profil sur son id').toBe(6);
-    expect(scene.encounters[0].members?.filter((m) => copies.some((c) => c.id === m.entityId.id)).map((m) => m.side)).toEqual(Array(5).fill('allie'));
+    expect(scene.encounters[0].members?.filter((m) => copies.some((c) => c.id === m.entityId.id)).map((m) => m.camp)).toEqual(Array(5).fill('groupe'));
     expect(troupe.sel, 'l’original reste sélectionné').toEqual(allie.sel);
     expect(sceneEditee(jouer(troupe, { geste: 'annuler' })), 'une annulation défait la troupe entière').toBe(sceneEditee(allie));
     const serree = jouer(ouverte(), ...poser({ mode: 'entite', kind: 'personnage', ref: 'humain' }, 1, 1), { geste: 'troupe', nombre: 30 });

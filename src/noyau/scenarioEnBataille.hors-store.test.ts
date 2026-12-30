@@ -14,7 +14,7 @@ import { engage } from './creation/engagement.testkit';
 import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { franchirLeTour } from './combat/passageDuTour';
 import { runEnemyAI } from './combat/tourDeLIA';
-import { membresDe } from './deroute';
+import { membresDe } from './blocs';
 import { buildScene } from './mapSpec';
 import { pursuitOf } from './pursuitFlow';
 import type { Scene, VictoryCondition } from './monde/scene';
@@ -40,7 +40,7 @@ function ouverte(pose: Partial<PoseDuScenario>, victoryCondition?: VictoryCondit
   for (const id of GROUPE) get().recruterLeHeros(engage(id));
   for (const id of ADVERSES) get().recruterLeHeros(engage(id), candidats);
   get().lancerLaScene(plateau(victoryCondition));
-  get().lancerLeCombat('duel', undefined, { camps: { groupe: [{ compagnie: get().compagnieDuGroupe, membres: GROUPE }], adverses: [{ compagnie: candidats, membres: ADVERSES }] }, scenario: { label: 'Fixture', annonce: { groupe: 'Faites.', ennemis: 'Faites.' }, objets: [], aFouiller: [], ...pose } });
+  get().lancerLeCombat('duel', undefined, { camps: { groupe: [{ compagnie: get().compagnieDuGroupe, membres: GROUPE }], adverses: [[{ compagnie: candidats, membres: ADVERSES }]] }, scenario: { label: 'Fixture', annonce: { groupe: 'Faites.', ennemis: 'Faites.' }, objets: [], aFouiller: [], ...pose } });
   draineCascade(get);
   const de = (id: string) => get().battle!.combatants.find((c) => c.id === id)!;
   return {
@@ -55,12 +55,12 @@ function ouverte(pose: Partial<PoseDuScenario>, victoryCondition?: VictoryCondit
       const [entityId, [objet]] = Object.entries(get().objetsAuSol)[0];
       const b = get().battle!;
       banc.setState({ battle: { ...b, turn: b.order.indexOf(id), acted: false, movementUsed: 0 } });
-      if (de(id).kind === 'heros') get().ramasserLObjet(entityId, objet.uid);
+      if (de(id).camp === 'groupe') get().ramasserLObjet(entityId, objet.uid);
       else runEnemyAI(get, banc.setState, id);
     },
     /** Ces combattants sortis en fuyant, leurs poursuivants semés. */
     semer: (...ids: string[]) => { for (const id of ids) sortirDeLaRencontre(de(id), 'fuite', null, [], cat); banc.setState({ battle: { ...get().battle!, semes: ids } }); },
-    juger: () => { checkBattleOver(get, banc.setState); draineCascade(get); return get().battle!.over; },
+    juger: () => { checkBattleOver(get, banc.setState); draineCascade(get); return get().battle!.over?.groupe ?? null; },
   };
 }
 const eclat = (ou: ObjetTire['ou']): ObjetTire => ({ objet: ECLAT, contenu: [], ou });
@@ -143,16 +143,18 @@ describe('la réserve d’un camp (MyEdO/game#5215)', () => {
   const RESERVE: Partial<PoseDuScenario> = { reserve: { camp: 'ennemis', membres: ['c3', 'c4'], auRound: 2 } };
   const enBataille = (get: ReturnType<typeof ouverte>['get'], ids: string[]) => ids.map((id) => get().battle!.combatants.some((c) => c.id === id));
 
-  it('hors du plateau au Round 1, elle tient son camp ; au Round 2 elle entre par son départ, à la suite de l’ordre, sans l’État Surpris', () => {
+  it('hors du plateau au Round 1, elle tient son camp ; au Round 2 elle entre par son départ, à son rang d’Initiative, sans l’État Surpris', () => {
     const { get, tomber, juger, de } = ouverte(RESERVE);
     expect(enBataille(get, ADVERSES)).toEqual([true, true, false, false]);
     tomber('c1', 'c2');
     expect(juger(), 'la réserve attendue, la bataille continue').toBeNull();
     get().battle!.round = 2;
     expect(juger()).toBeNull();
-    expect([enBataille(get, ADVERSES), get().battle!.order.slice(-2), get().battle!.scenario!.reserve]).toEqual([[true, true, true, true], ['c3', 'c4'], undefined]);
+    expect([enBataille(get, ADVERSES), get().battle!.scenario!.reserve]).toEqual([[true, true, true, true], undefined]);
+    const rangs = get().battle!.order.map((id) => de(id).initiative!);
+    expect([rangs.length, rangs]).toEqual([get().battle!.combatants.length, [...rangs].sort((a, b) => b - a)]);
     for (const id of ['c3', 'c4']) {
-      expect(de(id).kind).toBe('ennemi');
+      expect(de(id).camp).toBe('ennemis');
       expect(Math.abs(de(id).pos!.x - 21)).toBeLessThanOrEqual(3);
       expect(de(id).conditions.map((c) => c.id)).not.toContain('surpris');
       expect(de(id).weapons.length).toBeGreaterThan(0);
@@ -169,13 +171,13 @@ describe('la réserve d’un camp (MyEdO/game#5215)', () => {
     expect(juger()).toBeNull();
     get().battle!.round = 2;
     expect(juger()).toBeNull();
-    expect([enBataille(get, GROUPE), de('b3').kind]).toEqual([[true, true, true, true], 'heros']);
+    expect([enBataille(get, GROUPE), de('b3').camp]).toEqual([[true, true, true, true], 'groupe']);
   });
 
   it('elle compte à l’effectif de la déroute ; la bande en fuite ne l’attend plus', () => {
     const { get, de, juger, banc } = ouverte(RESERVE);
-    expect(get().battle!.bandes!.hostile!.effectif).toEqual(ADVERSES);
-    expect(membresDe(get().battle!, 'hostile').map((c) => c.id)).toEqual(['c1', 'c2']);
+    expect(get().battle!.bandes!.ennemis!.effectif).toEqual(ADVERSES);
+    expect(membresDe(get().battle!, 'ennemis').map((c) => c.id)).toEqual(['c1', 'c2']);
     for (const id of ['c1', 'c2']) sortirDeLaRencontre(de(id), 'fuite', null, [], cat);
     banc.setState({ battle: { ...get().battle! } });
     expect(juger()).toBe('victoire');
@@ -198,7 +200,7 @@ describe('un camp anéanti ne gagne rien (MyEdO/game#5215)', () => {
       banc.setState({ battle: { ...b, round: 6, turn: b.order.length - 1 } });
       franchirLeTour(get, banc.setState);
       draineCascade(get);
-      expect([de('b1').dead, get().battle!.round, get().battle!.over, get().battle!.raison]).toEqual([true, 7, 'defaite', { genre: 'elimination' }]);
+      expect([de('b1').dead, get().battle!.round, get().battle!.over?.groupe, get().battle!.raison]).toEqual([true, 7, 'defaite', { genre: 'elimination' }]);
     }
   });
 

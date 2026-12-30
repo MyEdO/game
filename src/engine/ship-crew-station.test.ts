@@ -37,7 +37,7 @@ import { combattantDeTest, blessuresSurLeProfil, blessuresDeBase } from './comba
 /** Marin minimal — `applyOps` (BE 3, PA 0) et `exposedCrew` (vivant, PB > 0) ont ce qu'il leur faut. */
 const marin = (id: string, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id, name: id, label: id, kind: 'pnj',
+    id, name: id, label: id, camp: 'neutre',
     characteristics: { 'capacite-de-combat': 31, 'capacite-de-tir': 31, force: 31, endurance: 31, initiative: 42, agilite: 36, dexterite: 36, intelligence: 31, 'force-mentale': 31, sociabilite: 36 },
     skills: [], talents: [], traits: [], conditions: [], activeEffects: [], liveTraits: [], weapons: [],
     armour: { corps: 0 }, wounds: blessuresDeBase(20), advantage: elanFixe(0), ...over,
@@ -55,7 +55,7 @@ const victimes = (hull: Combatant, crew: Combatant[], loc: string, min: number |
 describe('coup à l’équipage — la STATION est ÉPINGLÉE, jamais déduite (#1657 B3-2b-a)', () => {
   it('1. « Bancs fracassés » (MDG 70 l.102) vise qui se TROUVE aux avirons — pas qui SAIT ramer', () => {
     const rameurPnj = marin('rameur-pnj', { station: 'avirons' });
-    const rameurHeros = marin('rameur-heros', { kind: 'heros', station: 'avirons' } as Partial<Combatant>);
+    const rameurHeros = marin('rameur-heros', { camp: 'groupe', station: 'avirons' } as Partial<Combatant>);
     // Le cuisinier POSSÈDE Ramer 70 (une inférence par compétence le désignerait) et se tient sur le pont.
     const cuisinier = marin('cuisinier', { station: 'pont', skills: [{ id: 'ramer', value: 70 }] } as unknown as Partial<Combatant>);
     const sansStation = marin('sans-station');
