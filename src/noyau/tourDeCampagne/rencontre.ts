@@ -205,10 +205,10 @@ export function plateauDeLaRencontre(s: Jeu, r: RencontreDuTour): { scene: strin
   return { scene: combat.scene.id, rencontre: combat.encounter };
 }
 
-/** Ce qui distingue la rencontre `r` aux tirages d'un tour (`partieDeLaRencontre`, `scenarioDeLaRencontre`) : son lieu et le rang de son fait, ou sa route et sa
- *  minute. PUR. MyEdO/game#6316 */
+/** Ce qui distingue la rencontre `r` aux tirages d'un tour (`partieDeLaRencontre`, `scenarioDeLaRencontre`) : son lieu et les
+ *  compagnies de ses camps, ou sa route et sa minute ; rien de ce que le monde fait ailleurs. PUR. MyEdO/game#6316 ; MyEdO/game#7989 */
 export const clesDeLaRencontre = (r: Extract<RencontreDuTour, { camps: unknown }>): (string | number)[] =>
-  ('lieu' in r ? [cleDuNoeud(r.lieu), r.fait] : ['en-chemin', r.route, r.minute]);
+  ('lieu' in r ? [cleDuNoeud(r.lieu), ...compagniesDe(r)] : ['en-chemin', r.route, r.minute]);
 
 /** La partie dérivée de la première affaire en attente de `monde`, la partie d'une bande du monde
  *  (`partieDeLAffaire`) : sans détenu, ses seules compagnies de l'affaire, celle du groupe, et les équipes des repaires,

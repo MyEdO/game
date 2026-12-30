@@ -11,7 +11,6 @@ import {
   flowFromEffects,
   lireSave,
   MINUTES_PER_DAY,
-  toBrass,
   toDate,
   totalDesBourses,
 } from '../../../src/noyau';
@@ -24,8 +23,8 @@ import { garanti } from '../../../src/lib/garanti';
 import { rapportDeLaRencontre } from '../../../src/noyau/tourDeCampagne/rencontre';
 import { ordresDuSiege } from '../../../src/noyau/tourDeCampagne/sieges';
 import { refusDOrdonner } from '../../../src/noyau/tourDeCampagne/ordres';
+import { estUnBien } from '../../../src/engine/faits';
 import { withBourseMoney } from '../../../src/engine/bourse';
-import type { Combatant } from '../../../src/engine/types';
 import { makeRNG } from '../../../src/engine/dice';
 import { attitudeEnvers, relationsDe } from '../../../src/engine/factions';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
@@ -270,19 +269,22 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     const compagnies = rapport.compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m, i) => ({
       ...m, heros: { ...m.heros, ...(i === 1 ? { dead: true as const } : {}), ...(gagnante === 'clan-eshin' && m.heros.id === avant[0][0].id ? { misHorsDeCombat: [chefDeLaBande] } : {}) },
     })) }));
-    const rendue = avecSesReprises(o, o.partie.rendreLaRencontre({ ...rapport, compagnies }));
+    // Relevées à chaque écriture : le journal ne garde que ses dernières lignes.
+    const dites = new Set<Donnees['journal'][number]>();
+    o.partie.abonner(() => o.partie.etat().journal.forEach((e) => dites.add(e)));
+    const rendue = o.partie.rendreLaRencontre({ ...rapport, compagnies });
     expect(rendue.issue).toBe('appliquee');
     jouerLesGestesAttendus(o, [rendue], { choisir: choisirSansJoueur }, () => null);
     const apres = reserves();
-    const biens = (membres: readonly Combatant[]) => [toBrass(totalDesBourses(membres)), membres.flatMap((h) => h.items ?? []).length];
+    /** Les biens que les Activités de la fouille ont mis dans les sacs, à leur porteur. */
+    const trouves = [...dites].flatMap((e) => (e.sorte === 'fait' && estUnBien(e.fait) && e.fait.valeur > 0 && e.source && 'entite' in e.source && e.source.entite?.kind === 'activite' ? [e.fait.cible] : []));
     // Un mort quitte la réserve à la clôture du tour (MyEdO/game#7825).
     const gains = avant.map((membres, i) => membres.map((h) => {
       const reste = apres[i].find((x) => x.id === h.id);
       return [reste?.dead ?? !reste, reste ? (reste.xp ?? 0) - (h.xp ?? 0) : 0, h.patron !== undefined] as const;
     }));
     const dus = bandes.map((id, i) => {
-      const [[sous, objets], [encore, desormais]] = [biens(avant[i]), biens(apres[i])];
-      const prix = [...(encore > sous || desormais > objets ? [10] : []), ...(id === compagnie(o, gagnante).id ? prixDuVainqueur : [])];
+      const prix = [...(avant[i].some((h) => trouves.includes(h.id)) ? [10] : []), ...(id === compagnie(o, gagnante).id ? prixDuVainqueur : [])];
       return gains[i].map(([mort, , hommeDeMain]) => [mort, mort ? 0 : prix.reduce((n, px) => n + (hommeDeMain ? Math.floor(px / 2) : px), 0), hommeDeMain]);
     });
     expect(gains[1].some(([mort, , hommeDeMain]) => !mort && hommeDeMain), 'prémisse : un Homme de main vivant, à demi-PX (LDB 75 l.11 ; CRB 101 l.17)').toBe(true);

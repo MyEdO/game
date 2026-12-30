@@ -816,7 +816,7 @@ describe('le scénario d’une rencontre, à l’ouverture de sa partie dérivé
     id: 'percee', label: 'Percée de fixture', annonce: { attaque: 'Vous passez.', defense: 'Vous barrez.' }, situations: ['tenu', 'libre'], poids: 1, fin: { genre: 'bords', pour: 'attaquant', nombre: 2 },
   };
   /** Une graine où la bataille s'achève à l'arrivée, sans déroute. */
-  const GRAINE_DE_LA_PERCEE = 8;
+  const GRAINE_DE_LA_PERCEE = 2;
   /** La première rencontre du monde du tour à la graine `graine`, ouverte sous les scénarios `scenarios` : `voir` lit sa partie dérivée ;
    *  `revenu`, le monde une fois la partie dérivée fermée. */
   const ouverte = (scenarios: ReglageDuTour['scenarios'], voir: (derivee: PartieOuverte) => void, revenu: (scene: string) => void = () => {}, graine: number = ENTREES.graine) => {
