@@ -279,7 +279,7 @@ export const porteUneFlamme = (c: Combatant, cat: Catalogue): boolean => Object.
 export function combatantLights(c: {
   id?: string;
   pos?: Pt;
-  items?: ({ uid?: string; trappingId?: string; equipped?: boolean; etat?: ItemInstance['etat'] } & Partial<QualityCarrier> & Parameters<typeof passifsDeLaFiche>[0])[];
+  items?: readonly ({ uid?: string; trappingId?: string; equipped?: boolean; etat?: ItemInstance['etat'] } & Partial<QualityCarrier> & Parameters<typeof passifsDeLaFiche>[0])[];
   weapons?: { uid?: string }[];
   activeEffects?: readonly (EffetSuspendable & { light?: ActiveEffect['light'] })[];
 }, mpt: number, cat: Catalogue = catalogueDuProcessus()): LightSource[] {

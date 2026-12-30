@@ -19,6 +19,7 @@ import { enJours } from '../../../../src/engine/maladie.testkit';
 import { t } from '../../../../src/i18n';
 import { COND, DESIGNATIONS, hasCondition, limiteDeCritiques, reserveDuHeros } from '../../../../src/noyau';
 import { humanizeRefus } from '../noyau';
+import { poserLInventaire } from '../../../../src/engine/items/pose';
 
 /** Une partie riche, sous le cœur `coeur` (absent : celui du jeu), dont le quatrième héros est blessé. */
 function avecUnBlesse(graine: number, coeur?: Coeur): { e: PartieDuRoguelite; id: string } {
@@ -33,7 +34,7 @@ const lieu = (e: PartieDuRoguelite, id: string) => reserveDuHeros(e.etat, id)?.m
 /** Le repos du relais, lu sur son établissement résolu dans la carte de la partie (`placeServices`). */
 const reposDuRelais = (e: PartieDuRoguelite) => etablissementResolu(e, 'relais').rest;
 const sansVivres = (e: PartieDuRoguelite) => {
-  for (const { c } of e.roster) c.items = (c.items ?? []).filter((i) => i.trappingId !== 'ration');
+  for (const { c } of e.roster) poserLInventaire(c, (c.items ?? []).filter((i) => i.trappingId !== 'ration'));
 };
 
 /** Le héros `id`, d'une plaie qui exige la Chirurgie, opéré à l'hospice puis laissé jusqu'à la veille de la dernière aube
@@ -115,7 +116,7 @@ describe('l’Auberge relais', () => {
     try {
       const candidats = e.candidats.slice(0, 2).map(({ c }) => {
         c.hunger = { days: 1, tests: 0, failures: 0 };
-        c.items = (c.items ?? []).filter((i) => i.trappingId !== 'ration');
+        poserLInventaire(c, (c.items ?? []).filter((i) => i.trappingId !== 'ration'));
         poserLesBlessures(c, { ...c.wounds, current: 1 });
         c.soinRencontreUtilise = true;
         return c.id;

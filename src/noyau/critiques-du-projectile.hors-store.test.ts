@@ -16,6 +16,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { PASSE } from './laissezPasser.testkit';
 import { banc, carreauEnCombat, coup, incantationCritique, journal, objetsAuJournal, piece, poserLeBanc, totalPA } from '../critiquesDuCoup.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 poserLeBanc();
 
@@ -126,7 +127,7 @@ describe("Projectile magique : l'animation de la touche porte son compte de Bles
 
   /** Une cible de la rencontre debout Ã  20 PB, PA 0, que personne ne tient. */
   function debout(c: Combatant) {
-    c.items = (c.items ?? []).filter((i) => i.kind !== 'armor');
+    poserLInventaire(c, (c.items ?? []).filter((i) => i.kind !== 'armor'));
     c.armour = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 };
     c.important = true;
     poserLesBlessures(c, blessuresDeBase(20, 20, c));
@@ -218,7 +219,7 @@ describe('Projectile magique : une seule ligne de touche, celle du coup APPLIQUÃ
     banc.setState({ net: { ...banc.getState().net, mode: 'hote', mySeat: 0, gmSeat: 1 } });
     const { mage, cible } = carreauEnCombat();
     cible.important = true;
-    cible.items = [...(cible.items ?? []), piece([], 2)];
+    poserLInventaire(cible, [...(cible.items ?? []), piece([], 2)]);
     recomputeLoadout(cible);
     poserLesBlessures(cible, blessuresDeBase(20, 20, cible));
     if (o.demoniaque != null) cible.traits = [...(cible.traits ?? []), { id: 'demoniaque', value: o.demoniaque }] as never;

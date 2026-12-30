@@ -38,6 +38,7 @@ import { offerPricePct } from '../engine/seaVoyage';
 import type { Jeu } from './etat';
 import type { Combatant, ItemInstance, SkillInstance } from '../engine/types';
 import { corruptionDue, poserLeDeDeCorruption } from './corruptionDue.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -138,7 +139,7 @@ describe('la fenêtre du Marchandage prévoit le prix que sa validation fige (LD
     sc.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'armurier' }, settlement: 'ville' } } as never);
     const h = negociateur();
     const objet = { uid: 'piece-pre-valuee', label: 'Pièce pré-valuée', qualities: [], kind: 'misc', enc: 0, equipped: false, valeurDeMarche: { gold: 1, silver: 0, brass: 0 } } satisfies ItemInstance;
-    h.items = [...(h.items ?? []), objet];
+    poserLInventaire(h, [...(h.items ?? []), objet]);
     set({ party: [h], scene: sc, merchant: null, merchantStocks: {}, journal: [], pendingCascade: null } as never);
     get().ouvrirLeMarchand('pnj');
     const gain = () => toBrass(sellGain(objet, get().merchant!, objetDuNarratif(get().campaignNarratif)));

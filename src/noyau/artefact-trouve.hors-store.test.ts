@@ -26,7 +26,7 @@ function salle() {
   banc.setState({ party: [combattantDeTest({ id: 'a', label: 'Aldric', kind: 'heros', wounds: blessuresDeBase(12), items: [] })] });
   return { banc, scene };
 }
-const embrasee = (objets: ItemInstance[] | undefined) => {
+const embrasee = (objets: readonly ItemInstance[] | undefined) => {
   expect(objets?.map((o) => [o.trappingId, o.identified])).toEqual([['dague', false]]);
   expect(objets![0].qualities.map((q) => q.id)).toContain('embrasee');
 };

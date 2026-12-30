@@ -19,6 +19,7 @@ import type { TestScenario } from './_shared';
 import { t } from '../../i18n';
 import type { Scene } from '../../noyau/monde/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { poserLInventaire } from '../../engine/items/pose';
 
 const FICHES = {
   negociant: {
@@ -63,7 +64,7 @@ function negociant(idNeuf: FabriqueDId): Combatant {
   maille.equipped = true;
   const dague = itemFromTrappingById('dague', idNeuf, undefined, contexteDeNaissanceDObjet(h))!; // un objet à vendre
   const selle = itemFromTrappingById('selle-et-harnais', idNeuf, undefined, contexteDeNaissanceDObjet(h))!;
-  h.items = [epee, maille, dague, selle];
+  poserLInventaire(h, [epee, maille, dague, selle]);
   h.loadouts = undefined;
   h.activeLoadoutId = undefined;
   recomputeLoadout(h);
@@ -79,7 +80,7 @@ function maitreArmes(idNeuf: FabriqueDId): Combatant {
     it.equipped = equipped;
     return it;
   };
-  h.items = [
+  poserLInventaire(h, [
     take('justaucorps-de-cuir', true), // la Veste (même couche) doit l'ÉCHANGER à l'équipement
     take('veste-de-cuir'),
     take('chemise-de-mailles'), // Flexible : se superpose au cuir souple ET à la plate
@@ -92,7 +93,7 @@ function maitreArmes(idNeuf: FabriqueDId): Combatant {
     take('epee-batarde'), // 2M au sac → grisage du slot secondaire
     take('arc'), // Set II distance
     take('fleche'),
-  ];
+  ]);
   h.loadouts = undefined; // inventaire de carrière REMPLACÉ → régénérer les sets par défaut
   h.activeLoadoutId = undefined;
   recomputeLoadout(h);

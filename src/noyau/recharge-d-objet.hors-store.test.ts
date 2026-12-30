@@ -9,6 +9,7 @@ import { contractDisease } from '../engine/disease';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 type ObjetDuBanc = Extract<NonNullable<LivreDeTest['trappings.json']>[number], { categorie: 'trapping' }>;
 const source = { book: 'livre-du-banc', page: 1 };
@@ -33,7 +34,7 @@ const catalogue = catalogueDeTest({
 /** Un banc dont le héros, plein de poux, a l'objet `trappingId` (uid `objet`), porté ou non. */
 function avecLObjet(trappingId: string, equipped = false): Banc {
   const h = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros' });
-  h.items = [{ ...itemFromTrappingById(trappingId, idsDeTest, undefined, undefined, catalogue)!, uid: 'objet', equipped }];
+  poserLInventaire(h, [{ ...itemFromTrappingById(trappingId, idsDeTest, undefined, undefined, catalogue)!, uid: 'objet', equipped }]);
   return ouvrirLeBanc({ catalogue, etat: { party: [h] } });
 }
 /** Le héros reprend des poux et use de l'objet ; rend le motif du refus, `null` s'il s'est joué. */

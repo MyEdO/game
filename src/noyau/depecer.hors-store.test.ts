@@ -17,6 +17,7 @@ import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { sellGain, sellRefusal } from './merchantFlow';
+import { poserLInventaire } from '../engine/items/pose';
 
 type ObjetDuBanc = Extract<NonNullable<LivreDeTest['trappings.json']>[number], { categorie: 'trapping' }>;
 const objet = (id: string, champs: Partial<ObjetDuBanc> = {}): ObjetDuBanc => ({
@@ -41,7 +42,7 @@ const instance = (id: string, uid: string) => ({ ...itemFromTrappingById(id, ids
 
 function avecLaBete(id: string): Banc {
   const h = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros' });
-  h.items = [instance(id, 'bete')];
+  poserLInventaire(h, [instance(id, 'bete')]);
   return ouvrirLeBanc({ catalogue, etat: { party: [h] } });
 }
 const heros = (banc: Banc) => banc.getState().party[0];

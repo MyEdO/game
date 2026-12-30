@@ -7,6 +7,7 @@ import { toBrass } from '../engine/money';
 import { partyMoneyTotal } from './bourseFlow';
 import type { MerchantState } from './merchantFlow';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -17,7 +18,7 @@ describe('Panier de vente (#22b)', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
     const a = itemFromTrappingById('hallebarde', idsDeTest)!;
     const b = itemFromTrappingById('dague', idsDeTest)!;
-    hero.items = [a, b];
+    poserLInventaire(hero, [a, b]);
     const merchant: MerchantState = {
       entityId: 'm', compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, archetype: 'armurier', settlement: 'ville', resaleRate: 0.5, stock: [], cart: [], bargainLocked: false,
     };

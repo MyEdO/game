@@ -33,6 +33,7 @@ import { augmenterLaCompetence } from './character';
 import { blessuresReconciliees, poserLesBlessures } from './characteristics';
 import { contexteDeNaissanceDObjet } from './items/naissance';
 import { resoudreLesDotations } from './items/dotations';
+import { poserLInventaire } from './items/pose';
 import {
   dotationsDuPnj,
   emplacementsDeDotation,
@@ -281,7 +282,7 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, des: Sourc
   const choix = choixCompletes(dotations, p.dotationsDeCarriere ?? {}, c, fluxDesDotations, cat);
   const resolues = resoudreLesDotations(resolveTrappingChoices(dotations, choix, cat).map(({ ref }) => ref), (de, ref) => totalDuDe(de, fluxDesDotations(de, nomAuDeDeLaDotation(ref, cat))));
   const dote = doterLePorteur(resolues, () => `${c.id}-dotation-${n++}`, contexteDeNaissanceDObjet(c, cat), undefined, cat);
-  c.items = [...(c.items ?? []), ...dote.items];
+  poserLInventaire(c, [...(c.items ?? []), ...dote.items]);
   if (dote.mentions) c.mentions = [...(c.mentions ?? []), ...dote.mentions];
   poserLesBlessures(c, blessuresReconciliees(c, cat));
 }

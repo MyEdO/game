@@ -2211,8 +2211,9 @@ export interface Combatant {
   weapons: Weapon[];
   /** PA des pièces, mutations et du blindage. Les PA du Trait se lisent sur son instance via `armourPhysiqueAt`. */
   armour: ArmourPoints;
-  /** Inventaire complet à stats (porté, équipé ou non) — héros. */
-  items?: ItemInstance[];
+  /** Inventaire complet à stats (porté, équipé ou non) — héros. Le champ est fermé : `recevoirLesObjets` et `retirerLesUnites` disent leur
+   *  fait, `poserLInventaire` écrit le reste. MyEdO/game#6783 */
+  readonly items?: readonly ItemInstance[];
   /** Encombrement total porté (dérivé). */
   encumbrance?: number;
   skills: SkillInstance[];

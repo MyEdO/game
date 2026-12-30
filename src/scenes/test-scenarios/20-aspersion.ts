@@ -6,6 +6,7 @@ import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
 import { itemFromTrappingById } from '../../engine/items/gabarit';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import { poserLInventaire } from '../../engine/items/pose';
 
 /**
  * ASPERSION (MDG 82 l.19, #497) : « Asperger d'eau » (`aspergerDEau`) gate ses cibles
@@ -29,7 +30,7 @@ import type { Scene } from '../../noyau/monde/scene';
 function porteurDOutre(idNeuf: FabriqueDId) {
   const h = herosDeScenario(idNeuf, 'soldat');
   const outre = itemFromTrappingById('outre-a-eau', idNeuf, undefined, contexteDeNaissanceDObjet(h))!;
-  h.items = [...(h.items ?? []), outre];
+  poserLInventaire(h, [...(h.items ?? []), outre]);
   return h;
 }
 

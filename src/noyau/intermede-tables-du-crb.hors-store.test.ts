@@ -38,6 +38,7 @@ import { pctDuTuteur } from './verdictsDInterlude/tuteur';
 import { devisDeDepot } from './verdictsDInterlude/banque';
 import { applyOps } from '../engine/ops';
 import { testOuvert } from './testDeScene.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 const REGIONAUX = 'evenements-regionaux';
 const PERSONNAGE = 'evenements-de-personnage';
@@ -404,7 +405,7 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
     const r = rangee(LDB, (x) => x.ops.some((o) => o.op === 'planquePillee' && o.objetSousLeButin !== undefined));
     const q = heros('Q', '4e');
     const precieux = { ...customTrapping('Possession valuée de fixture', idsDeTest), valeurDeMarche: { gold: 1000, silver: 0, brass: 0 } };
-    q.items = [...(q.items ?? []), precieux];
+    poserLInventaire(q, [...(q.items ?? []), precieux]);
     expect(objetLePlusPrecieux(q)).toBe(precieux);
     const { h } = intermede([q], { [ev('Q')]: jetDe(r) });
     expect((h('Q').items ?? []).some((i) => i.uid === precieux.uid)).toBe(false);

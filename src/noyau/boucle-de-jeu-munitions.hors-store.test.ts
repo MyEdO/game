@@ -30,6 +30,7 @@ import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
 import { banc, rangedOf, poserLeBancDeJeu } from './boucleDeJeu.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 poserLeBancDeJeu();
 
@@ -132,10 +133,10 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
 
   function archer() {
     const H = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-    H.items = [
+    poserLInventaire(H, [
       { uid: 'w-arb', label: 'Arbalète', kind: 'distance', subType: 'arbalete', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true },
       { uid: 'am1', label: 'Carreau', kind: 'ammo', qualities: [{ id: 'empaleuse' }], enc: 0, equipped: false, subType: 'arbalete', qty: 2 },
-    ] as ItemInstance[];
+    ] as ItemInstance[]);
     H.loadouts = [{ id: 'arb', main: 'w-arb' }] as never;
     H.activeLoadoutId = 'arb';
     recomputeLoadout(H);
@@ -146,7 +147,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     E.label = 'Cible';
     E.kind = 'ennemi';
     E.pos = { x: 4, y: 0 };
-    E.items = [];
+    poserLInventaire(E, []);
     E.weapons = [{ label: 'Mains nues', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }];
     const battle: BattleState = {
       combatants: [H, E], order: [H.id, E.id], turn: 0, round: 1, action: null, selectedSpellId: null,
@@ -272,12 +273,12 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
   // de set ne téléporte ni n'efface un coup chargé — l'arme retrouvée est dans l'état où on l'a laissée.
   it('changement de set : chaque arme garde SON état de charge (arbalète en cours de recharge ⇄ pistolet chargé)', () => {
     const { H, E } = archer();
-    H.items = [
+    poserLInventaire(H, [
       { uid: 'w-arb', label: 'Arbalète', kind: 'distance', subType: 'arbalete', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true },
       { uid: 'w-pist', label: 'Pistolet', kind: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true },
       { uid: 'am1', label: 'Carreau', kind: 'ammo', subType: 'arbalete', qty: 5, qualities: [], enc: 0, equipped: false },
       { uid: 'am-balles', label: 'Balles et poudre', kind: 'ammo', subType: 'poudre-noire', qty: 5, qualities: [], enc: 0, equipped: false },
-    ] as ItemInstance[];
+    ] as ItemInstance[]);
     H.skills = [...H.skills, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 0 }];
     H.loadouts = [{ id: 'arb', main: 'w-arb' }, { id: 'pist', main: 'w-pist' }] as never;
     H.activeLoadoutId = 'arb';
@@ -315,12 +316,12 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
   // armeUid)` choisit la munition de celle-là, et l'autre ne bouge pas.
   it('deux armes à distance tenues : recharger/choisir vise l’arme DÉSIGNÉE, l’autre garde son état', () => {
     const { H } = archer();
-    H.items = [
+    poserLInventaire(H, [
       { uid: 'p1', label: 'Pistolet droit', kind: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true },
       { uid: 'p2', label: 'Pistolet gauche', kind: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true },
       { uid: 'balles', label: 'Balles et poudre', kind: 'ammo', subType: 'poudre-noire', qty: 9, qualities: [], enc: 0, equipped: false },
       { uid: 'balles-fines', label: 'Balles fines', kind: 'ammo', subType: 'poudre-noire', qty: 4, qualities: [], enc: 0, equipped: false },
-    ] as ItemInstance[];
+    ] as ItemInstance[]);
     H.loadouts = [{ id: 'duo', main: 'p1', secondaire: 'p2' }] as never;
     H.activeLoadoutId = 'duo';
     recomputeLoadout(H);
@@ -347,7 +348,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
 
   it('approvisionnerLArme sur arme NON chargée : libre, et le Test étendu en cours garde son progrès', () => {
     const { H } = archer();
-    H.items!.push(am2());
+    poserLInventaire(H, [...H.items!, am2()]);
     chargeDe(H).loaded = false;
     chargeDe(H).reloadProgress = 1;
     banc.getState().approvisionnerLArme('am2');
@@ -359,7 +360,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
 
   it('approvisionnerLArme sur arme CHARGÉE : décharge (rechargement complet exigé), aucune munition détruite', () => {
     const { H } = archer();
-    H.items!.push(am2());
+    poserLInventaire(H, [...H.items!, am2()]);
     chargeDe(H).loaded = true;
     chargeDe(H).loadedAmmoUid = 'am1';
     banc.getState().approvisionnerLArme('am2');
@@ -385,7 +386,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
 
   it('la recharge validée CAPTURE la munition choisie sur le coup chargé', () => {
     const { H } = archer();
-    H.items!.push(am2());
+    poserLInventaire(H, [...H.items!, am2()]);
     chargeDe(H).loaded = false;
     chargeDe(H).reloadProgress = 0;
     chargeDe(H).ammoUid = 'am2';
@@ -399,7 +400,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
   // munition, on tire, et c'est CETTE pile qui baisse.
   it('recharger avec la 2ᵉ munition puis tirer : c’est SA pile qui baisse (qty)', () => {
     const { H, E } = archer();
-    H.items!.push(am2());
+    poserLInventaire(H, [...H.items!, am2()]);
     chargeDe(H).loaded = false;
     chargeDe(H).reloadProgress = 0;
     chargeDe(H).ammoUid = 'am2';
@@ -418,7 +419,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
 
   it('le tir consomme la munition CAPTURÉE, jamais la sélection courante', () => {
     const { H, E } = archer();
-    H.items!.push(am2());
+    poserLInventaire(H, [...H.items!, am2()]);
     chargeDe(H).loaded = true;
     chargeDe(H).loadedAmmoUid = 'am1';
     chargeDe(H).ammoUid = 'am2';
@@ -436,10 +437,10 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     const { H, E } = archer();
     H.skills = [...H.skills, { id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 0 }];
     H.weapons = [{ uid: 'w-arc', label: 'Arc', type: 'distance', damage: { plusBF: true, flat: 3 }, range: 60, qualities: [], subType: 'arc', reload: 0 }];
-    H.items = [
+    poserLInventaire(H, [
       { uid: 'fl1', label: 'Flèche', kind: 'ammo', qualities: [{ id: 'empaleuse' }], enc: 0, equipped: false, subType: 'arc', qty: 5 } as ItemInstance,
       { uid: 'fl2', label: 'Flèche barbelée', kind: 'ammo', qualities: [], enc: 0, equipped: false, subType: 'arc', qty: 5 } as ItemInstance,
-    ];
+    ]);
     chargeDe(H).loaded = true;
     banc.getState().approvisionnerLArme('fl2');
     expect(chargeDe(banc.getState().battle!.combatants.find((c) => c.id === H.id)!).loaded).toBe(true);
@@ -459,7 +460,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
       { label: 'Arc', type: 'distance', damage: { plusBF: true, flat: 3 }, range: 60, qualities: [], subType: 'arc', reload: 0 },
     ];
     H.skills = [...H.skills, { id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 0 }];
-    H.items = [{ uid: 'fl1', label: 'Flèche', kind: 'ammo', qualities: [{ id: 'empaleuse' }], enc: 0, equipped: false, subType: 'arc', qty: 5 } as ItemInstance];
+    poserLInventaire(H, [{ uid: 'fl1', label: 'Flèche', kind: 'ammo', qualities: [{ id: 'empaleuse' }], enc: 0, equipped: false, subType: 'arc', qty: 5 } as ItemInstance]);
     chargeDe(H).loaded = true;
     chargeDe(H).ammoUid = 'fl1';
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true }); // E à (4,0) → l'Arc (weapons[1]) doit s'employer, pas « hors de portée de mêlée »
@@ -534,10 +535,10 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
   // sur la copie laisserait ce test rouge.
   it('interruption : un héros touché en plein rechargement repart de zéro, DANS le registre de son arme (LDB 62 l.333)', () => {
     const { H, E } = archer();
-    H.items = [
+    poserLInventaire(H, [
       { uid: 'w-arb', label: 'Arbalète', kind: 'distance', subType: 'arbalete', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], enc: 1, equipped: true },
       { uid: 'am1', label: 'Carreau', kind: 'ammo', subType: 'arbalete', qty: 5, qualities: [], enc: 0, equipped: false },
-    ] as ItemInstance[];
+    ] as ItemInstance[]);
     H.loadouts = [{ id: 'arb', main: 'w-arb' }] as never;
     H.activeLoadoutId = 'arb';
     recomputeLoadout(H);

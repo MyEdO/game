@@ -69,7 +69,7 @@ function armureDeLaFonte(id: string, fondues: readonly [ItemInstance, ...ItemIns
  *  première armure d'une pièce de chaque id, portée d'abord, qui reste la reprise de sa fonte et peut fondre dans une plus
  *  grande ; les autres restent à part. Même référence sans pièce à fondre. LDB 63 l.93-101 ; CRB 087 l.89 ;
  *  CRB 087 l.56 ; #4208 ; #4091 */
-export function fondreLesArmures(items: ItemInstance[], cat: Catalogue): ItemInstance[] {
+export function fondreLesArmures(items: readonly ItemInstance[], cat: Catalogue): readonly ItemInstance[] {
   const premiere = (l: readonly ItemInstance[]): ItemInstance => l.find((i) => i.equipped) ?? l[0];
   const estUneBande = (i: ItemInstance): boolean => !!i.trappingId && !!entreeDe('trappings', i.trappingId, cat)?.remplace;
   // Seules des pièces d'une même Taille et des mêmes mesures fondent ensemble. ADE II 12 l.106 ; CRB 087 l.56 ; #4091 ;

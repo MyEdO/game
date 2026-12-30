@@ -70,6 +70,7 @@ import { trappingDuCatalogue } from '../engine/items/naissance';
 import type { FaitsDuLieu, TriggeredEffect } from '../engine/flowCore';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant, type HitLocation, type ItemInstance } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 const catalogueNaval = catalogueDuBanc();
 const evenementsMaritimes = catalogueNaval['sea-events.json'];
@@ -430,7 +431,7 @@ describe('#1262 V2 L6d — l’enjeu nomme l’entité qui EXIGE le jet, jamais 
 
   const porteur = (): Combatant => {
     const c = hero();
-    (c as unknown as { items: ItemInstance[] }).items = [arme()];
+    poserLInventaire(c as unknown as { items: ItemInstance[] }, [arme()]);
     (c as unknown as { loadouts: unknown[] }).loadouts = [{ id: 'lo', main: 'w' }];
     (c as unknown as { activeLoadoutId: string }).activeLoadoutId = 'lo';
     recomputeLoadout(c);

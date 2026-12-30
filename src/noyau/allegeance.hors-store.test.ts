@@ -38,6 +38,7 @@ import { jouerLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 const effet = (...ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } }) as Flow;
 const sort = (id: string, rounds: number, ...ops: GameOp[]): SpellData =>
@@ -224,7 +225,7 @@ describe('la fin du combat', () => {
   });
 
   it('le butin et les pertes lisent le camp de nature', () => {
-    lu(e1).items = [{ uid: 'it-butin', trappingId: 'dague', qualities: [] }] as never;
+    poserLInventaire(lu(e1), [{ uid: 'it-butin', trappingId: 'dague', qualities: [] }] as never);
     const butin = () => { let n = 0; return butinDesVaincus(vaincusADepouiller(s().battle!.combatants, 'hostile', new Set(), CAT), ((p: string) => `${p}-${n++}`) as never, CAT); };
     const pertes = () => pertesDuCombat(avantLesPertes([]), [{ ...lu('h2'), dead: true }], s().battle!.combatants, 'groupe', CAT);
     lu(e1).dead = true;

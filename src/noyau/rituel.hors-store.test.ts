@@ -32,6 +32,7 @@ import { refusDeLaValidation } from './validationDeFenetre';
 import { PASSE } from './laissezPasser.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLInventaire } from '../engine/items/pose';
 
 const RITUEL = 'impregner-un-baton';
 const ACTIVITE = 'accomplir-un-rituel';
@@ -57,7 +58,7 @@ function ouvrir(o: { vdm?: boolean; interlude?: boolean; domaines?: string[]; so
   ];
   h.talents = [...h.talents, ...(o.domaines ?? ['feu']).map((spec) => ({ talentId: 'magie-des-arcanes', spec, times: 1 }))];
   h.spells = o.sorts ?? [RITUEL];
-  h.items = [...h.items ?? [], ...(o.objets ?? ['baton-de-combat']).map((x) => ({ ...garanti(itemFromTrappingById(x, idsDeTest), x, 'objet'), ...(x === 'grimoire' ? { sortsEcrits: [RITUEL] } : {}) }))];
+  poserLInventaire(h, [...h.items ?? [], ...(o.objets ?? ['baton-de-combat']).map((x) => ({ ...garanti(itemFromTrappingById(x, idsDeTest), x, 'objet'), ...(x === 'grimoire' ? { sortsEcrits: [RITUEL] } : {}) }))]);
   const banc = ouvrirLeBanc({ graine: 13, desFixes: true, etat: { party: [h] } });
   reglerLaPartie(REGLE, o.vdm === true);
   banc.actions.lancerLaScene(testScene());
@@ -231,7 +232,7 @@ describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 10
     pratiquer(banc.getState, id, ACTIVITE, { spellId: RITUEL });
     payer(banc);
     focaliser(banc);
-    heros(banc).items = heros(banc).items!.filter((i) => i.trappingId !== 'grimoire');
+    poserLInventaire(heros(banc), heros(banc).items!.filter((i) => i.trappingId !== 'grimoire'));
     expect(offre(banc, 'incanter').refus).toBeUndefined();
     jouer(banc, 'incanter');
     surLeTour(banc);

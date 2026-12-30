@@ -18,6 +18,7 @@ import { testScene } from '../scenes/test-fixture';
 import { chebyshev } from '../engine/grid';
 import { refusDeCharge } from './refusDuTour';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { poserLInventaire } from '../engine/items/pose';
 
 const FORME = 'forme-de-test';
 const MANOEUVRE = {
@@ -65,7 +66,7 @@ describe('IA — la suite du tour sur son budget vivant (#5179, #5185)', () => {
     H.pos = { x: 4, y: 8 };
     E.pos = { x: 5, y: 8 };
     E.traits = [{ id: 'trait-de-forme-de-test' }];
-    E.items = [{ uid: 'lame', label: 'lame', kind: 'melee', qualities: qualites.map((id) => ({ id })), enc: 1, damage: { plusBF: true, flat: 4 }, hands: 1, subType: 'base' }] as unknown as ItemInstance[];
+    poserLInventaire(E, [{ uid: 'lame', label: 'lame', kind: 'melee', qualities: qualites.map((id) => ({ id })), enc: 1, damage: { plusBF: true, flat: 4 }, hands: 1, subType: 'base' }] as unknown as ItemInstance[]);
     E.loadouts = [{ id: 'main', main: 'lame' }] as Combatant['loadouts'];
     E.activeLoadoutId = 'main';
     recomputeLoadout(E, g().catalogue);

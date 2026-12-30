@@ -368,29 +368,33 @@ describe('la puce de ce qu’un héros apprend d’un objet (#6859)', () => {
   });
 });
 
-/** La fin et la prolongation d'un effet actif (#6926). LDB 47 l.309 */
-describe('l’hôte rédige la fin et la prolongation d’un effet actif (#6926)', () => {
+/** La pose hors de toute op, la fin et la prolongation d'un effet actif (#6926, #6708). LDB 17 l.59-61 ; LDB 47 l.309 */
+describe('l’hôte rédige la pose, la fin et la prolongation d’un effet actif (#6926, #6708)', () => {
   const effetActif = { entite: { kind: 'sort', id: 'sort-de-la-fixture-6926' }, libelle: fixtureText('Bénédiction (fixture)') } as const;
   it('C11 : chaque fait, sa phrase et son ton', () => {
     const entrees: EntreeDuJournal[] = [
       fait({ genre: 'effet', ...sur, effetActif, valeur: -1 }),
       fait({ genre: 'effet', ...sur, effetActif, valeur: -1, demeure: true }),
       fait({ genre: 'effet', ...sur, effetActif: { libelle: fixtureText('Arme (fixture)') }, valeur: 0, duree: { rounds: 1 } }),
+      fait({ genre: 'effet', ...sur, effetActif: { libelle: fixtureText('Arme (fixture)') }, valeur: 1, duree: { rounds: 2 } }),
     ];
     expect(entrees.map((e) => [redigerLEntree(e), tonDeLEntree(e)])).toEqual([
       ['Cobaye : Bénédiction (fixture) se dissipe.', 'neutre'],
       ['Cobaye : Bénédiction (fixture) agit encore, l’un de ses effets prend fin.', 'neutre'],
       ['Cobaye : Arme (fixture) est prolongé pendant 1 Round.', 'neutre'],
+      ['Cobaye : Arme (fixture) pendant 2 Rounds.', 'neutre'],
     ]);
   });
 
-  it('C12 : la puce d’une fin dit son effet et −1, celle d’une prolongation sa durée', () => {
+  it('C12 : la puce d’une fin dit son effet et −1, celle d’une pose ou d’une prolongation sa durée', () => {
     expect(pucesDesFaits((lui) => [
       { genre: 'effet', ...lui, effetActif, valeur: -1 },
       { genre: 'effet', ...lui, effetActif: { libelle: fixtureText('Arme (fixture)') }, valeur: 0, duree: { rounds: 1 } },
+      { genre: 'effet', ...lui, effetActif: { libelle: fixtureText('Arme (fixture)') }, valeur: 1, duree: { rounds: 2 } },
     ])).toEqual([
       ['Bénédiction (fixture)', '−1', null, 'neutre'],
       ['Arme (fixture)', '1 Round', null, 'neutre'],
+      ['Arme (fixture)', '2 Rounds', null, 'neutre'],
     ]);
   });
 });

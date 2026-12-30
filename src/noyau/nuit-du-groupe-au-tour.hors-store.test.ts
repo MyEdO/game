@@ -25,6 +25,7 @@ import { draineCascade } from './cascade.testkit';
 import { compagnieAuMonde, compagnieParId } from './compagnies';
 import { REGLAGE, jeu } from './tourDeCampagne.testkit';
 import { lancer, resoudreLeTour } from '../bancDeLExpedition.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 const HALTE = lieuDeTest('nuit-halte');
 const JOURS = 3;
@@ -76,7 +77,7 @@ describe('la nuit du groupe au monde sous le tour de campagne (MyEdO/game#7163 ;
     const o = groupePose({ ...REGLAGE, duree: MINUTES_PER_DAY }, haltePar(site));
     try {
       poserLEtat(m1(o), 'extenue', 2, o.partie.etat().catalogue);
-      m1(o).items = [{ ...itemFromTrappingById('ration', idsDeTest)!, uid: 'r1' }];
+      poserLInventaire(m1(o), [{ ...itemFromTrappingById('ration', idsDeTest)!, uid: 'r1' }]);
       o.partie.etat().ouvrirLeLieu();
       lesDesA(5, 1, () => resoudreLeTour(o));
       expect(stacks(m1(o), 'extenue')).toBe(reste);

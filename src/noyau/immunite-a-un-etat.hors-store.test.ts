@@ -20,10 +20,11 @@ import { applyOps } from '../engine/ops';
 import { opSansObjet } from '../engine/ops/sansObjet';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { drFixe } from '../engine/tests.testkit';
-import type { Combatant } from '../engine/types';
+import type { Combatant, ItemInstance } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { PASSE } from './laissezPasser.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 const source = { book: 'livre-de-test', page: 1 };
 const objet = { type: 'trappings', accord: 'masculin', categorie: 'trapping', subType: { id: 'possessions-diverses' }, availability: null, price: null, qualities: [], source };
@@ -62,12 +63,12 @@ const PROTEGER: GameOp = { op: 'conditionWard', etats: ['en-flammes'] };
 const REFUS = { op: 'condition', etat: 'en-flammes' };
 const ctx = () => ({ auteurId: null, idNeuf: idsDeTest, catalogue: CAT });
 const porte = (id: string) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, uid: `${id}-1`, equipped: false });
-const porteur = (items: Combatant['items'] = []) => combattantDeTest({ id: 'p', items });
+const porteur = (items: readonly ItemInstance[] = []) => combattantDeTest({ id: 'p', items });
 const sousProtection = () => { const c = porteur(); applyOps(c, [PROTEGER], { ...ctx(), defaultDurationRounds: 3 }); return c; };
 
 describe('un objet possédé immunise son porteur à l’État qu’il nomme (EERC 008 l.41)', () => {
   /** Le Projectile de feu, par le chemin du jeu, sur un ennemi qui possède `items`. */
-  function projeterSur(items: Combatant['items']): Combatant {
+  function projeterSur(items: readonly ItemInstance[]): Combatant {
     const heros = combattantDeTest({ id: 'h', kind: 'heros', wounds: blessuresDeBase(20) });
     const banc = ouvrirLeBanc({ catalogue: CAT, graine: 2, etat: { party: [heros] } });
     banc.getState().lancerLaScene(testScene());
@@ -78,7 +79,7 @@ describe('un objet possédé immunise son porteur à l’État qu’il nomme (EE
     const lanceur = combatants.find((c) => c.kind === 'heros')!;
     const cible = combatants.find((c) => c.kind === 'ennemi')!;
     poserLesBlessures(cible, blessuresDeBase(40, 40, cible));
-    cible.items = items;
+    poserLInventaire(cible, items);
     const lance: CastResult = { cast: true, roll: 21, target: 70, sl: drFixe(2), isCritical: false, isFumble: false };
     const sort = entreeDe('spells', TRAIT_DE_FEU.id, CAT)!;
     applyCast(banc.getState, banc.setState, PASSE, lanceur, [cible], sort, evaluateMissile(lanceur, cible, sort, lance), true);

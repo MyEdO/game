@@ -49,6 +49,7 @@ import { garanti } from '../lib/garanti';
 import { PASSE } from './laissezPasser.testkit';
 import { elanDe } from '../engine/elan';
 import { porteurParId } from './monde/combatants';
+import { poserLInventaire } from '../engine/items/pose';
 
 const ADE3 = catalogueDuBanc({ 'armures-ade3': true, 'combat-deviation-critique': true });
 const ETEINTE = catalogueDuBanc();
@@ -231,7 +232,7 @@ describe('le dé de l’armet (ADE3 27 l.21-28)', () => {
 
   it('la Déviation annule le Critique même quand le dé épargne le casque (LDB 63 l.30)', () => {
     const f = bataille([]);
-    f.e.items = [porte('armet')];
+    poserLInventaire(f.e, [porte('armet')]);
     recomputeLoadout(f.e, ADE3);
     poserLesBlessures(f.e, blessuresDeBase(10));
     const res = {
@@ -249,7 +250,7 @@ describe('le dé de l’armet (ADE3 27 l.21-28)', () => {
     const f = bataille(cible === 'h' ? [casque] : []);
     const de_ = (id: string) => f.s().battle!.combatants.find((c) => c.id === id)!;
     const c = de_(cible);
-    c.items = [casque];
+    poserLInventaire(c, [casque]);
     recomputeLoadout(c, ADE3);
     poserLesBlessures(c, blessuresDeBase(pb));
     const res = {

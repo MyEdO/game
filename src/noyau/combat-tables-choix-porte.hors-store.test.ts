@@ -34,6 +34,7 @@ import { fuirSousLeCoup, prendreLaVoie } from './rompreLeContact.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -162,7 +163,7 @@ describe('#1262 lot 5b — TABLES : le dé reste À POSER, la charge dit de quoi
     // est donc tenue par l'HÔTE, et le second héros par l'invité — la possession se mesure des deux côtés.
     const { H, E } = combat(2, 7, [1]);
     const hero = H[0];
-    hero.items = (hero.items ?? []).filter((i) => i.kind !== 'armor'); hero.armour = { ...SANS_PA }; // aucune PA → aucune voie de Déviation : on isole le seul tirage
+    poserLInventaire(hero, (hero.items ?? []).filter((i) => i.kind !== 'armor')); hero.armour = { ...SANS_PA }; // aucune PA → aucune voie de Déviation : on isole le seul tirage
     setDesFixes(true);
     const suspendu = applyAttackResult(banc.getState, banc.setState, E[0], hero, hache, critHit('corps'), { suite: { passe: PASSE } });
     expect(suspendu).toBe(MAIN_RENDUE);

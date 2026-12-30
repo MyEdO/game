@@ -77,6 +77,7 @@ export const journal = {
   'journal.effet.envers': ' envers {envers}',
   'journal.effet.lieu': ' — {lieu}',
   'journal.effet.garde': '{name} est sous {src}{duree} : {effet}.',
+  'journal.effet.debut': '{name} : {effet}{duree}.',
   'journal.effet.fin': '{name} : {effet} se dissipe.',
   'journal.effet.finPartielle': '{name} : {effet} agit encore, l’un de ses effets prend fin.',
   'journal.effet.prolonge': '{name} : {effet} est prolongé{duree}.',

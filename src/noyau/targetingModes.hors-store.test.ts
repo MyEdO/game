@@ -27,6 +27,7 @@ import { attaqueEnCours } from './combat/attaqueEnCours';
 import { incantationEnCours } from './etapeDIncantation';
 import { incantationPosee } from './incantation.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const TAILLES = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 2, monstrueuse: 3 };
@@ -177,7 +178,7 @@ describe('candidates des modes à liste', () => {
     const { hero, ally } = combat({ action: 'soins' });
     poserLesBlessures(ally, { ...ally.wounds, current: Math.max(0, ally.wounds.max - 4) });
     hero.skills = hero.skills.filter((sk) => sk.id !== 'guerison');
-    hero.items = hero.items?.filter((it) => it.trappingId !== 'bandages');
+    poserLInventaire(hero, hero.items!.filter((it) => it.trappingId !== 'bandages'));
     banc.setState({ battle: { ...banc.getState().battle! } });
     expect(currentTargetingMode(banc.getState).candidates!(banc.getState, hero)).toEqual([]);
   });

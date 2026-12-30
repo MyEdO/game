@@ -41,10 +41,10 @@ function poserDepart(base: Scene): Scene {
 /** Le Chasseur l'arc EN MAIN et son carquois — le pré-tiré ne porte qu'une fronde rangée, et
  *  le set d'armes par défaut (`ensureDefaultLoadout`) tient sa mêlée : on rend ACTIF un set à l'arc. */
 function chasseurArme(idNeuf: FabriqueDId): Combatant {
-  const h = herosDeScenario(idNeuf, 'chasseur');
-  const arc = itemFromTrappingById('arc', idNeuf, undefined, contexteDeNaissanceDObjet(h))!;
-  const fleches = itemFromTrappingById('fleche', idNeuf, undefined, contexteDeNaissanceDObjet(h))!;
-  h.items = [...(h.items ?? []), arc, fleches];
+  const chasseur = herosDeScenario(idNeuf, 'chasseur');
+  const arc = itemFromTrappingById('arc', idNeuf, undefined, contexteDeNaissanceDObjet(chasseur))!;
+  const fleches = itemFromTrappingById('fleche', idNeuf, undefined, contexteDeNaissanceDObjet(chasseur))!;
+  const h: Combatant = { ...chasseur, items: [...(chasseur.items ?? []), arc, fleches] };
   loadoutSetSlot(h, loadoutCreate(h), 'main', arc.uid);
   recomputeLoadout(h);
   return h;

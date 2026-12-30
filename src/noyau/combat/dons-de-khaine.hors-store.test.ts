@@ -36,6 +36,7 @@ import { sortDeTest } from '../sortDeTest.testkit';
 import { PASSE } from '../laissezPasser.testkit';
 import { lancerLAttaque } from '../attaque.testkit';
 import { poserLesBlessures } from '../../engine/characteristics';
+import { poserLInventaire } from '../../engine/items/pose';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 /** Le Don d'un autre dieu, à une autre ouverture : l'Avantage tenu. */
@@ -58,7 +59,7 @@ const cat = () => g().catalogue;
 
 function de(id: string, kind: 'heros' | 'ennemi', x: number, y: number): Combatant {
   const c = combattantDeTest({ id, label: id, kind, pos: { x, y }, movement: 4, characteristics: { 'capacite-de-combat': 60, agilite: 50, initiative: 40, endurance: 30, force: 30, 'force-mentale': 30, sociabilite: 30 }, weapons: [], groups: ['elfe', 'elfe-noir'], fortune: 2 } as never);
-  c.items = [{ ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: `arme-${id}`, equipped: true, hand: 'main' } as never];
+  poserLInventaire(c, [{ ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: `arme-${id}`, equipped: true, hand: 'main' } as never]);
   recomputeLoadout(c, cat());
   poserLesBlessures(c, blessuresDeBase(200, 200, c));
   return c;
@@ -165,7 +166,7 @@ describe('la mise à mort ouvre par la seule Compétence de Corps à corps', () 
       } else {
         donnerUnTourNeuf(banc, 'H');
         h.engagedWith = []; e.engagedWith = [];
-        h.items = [{ ...itemFromTrappingById('arc-court', idsDeTest)!, uid: 'arc-H', equipped: true, hand: 'main' }, { ...itemFromTrappingById('fleche', idsDeTest)!, uid: 'fleches-H', qty: 5 }] as never;
+        poserLInventaire(h, [{ ...itemFromTrappingById('arc-court', idsDeTest)!, uid: 'arc-H', equipped: true, hand: 'main' }, { ...itemFromTrappingById('fleche', idsDeTest)!, uid: 'fleches-H', qty: 5 }] as never);
         h.skills = [{ id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 60 }] as never;
         h.loadouts = undefined; h.activeLoadoutId = undefined;
         recomputeLoadout(h, cat());

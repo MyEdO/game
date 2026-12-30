@@ -51,6 +51,7 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { texteAuJournal } from '../hote/journal';
 import { PASSE } from './laissezPasser.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 type Coeur = '4e' | '5e';
 const FM = 40;
@@ -304,7 +305,7 @@ describe('Taal (DSLF 079)', () => {
     b.getState().utiliserLObjet(riches()[0].uid);
     draineCascade(b.getState, 20);
     expect(riches()).toHaveLength(5);
-    lu(b, 'h').items = [];
+    poserLInventaire(lu(b, 'h'), []);
     const jours = Array.from({ length: 5 }, () => { const repu = dailyFoodUpkeep(h(), () => null, 30, () => {}, cat(b)).ate; b.getState().avancerLHorloge(1440); return repu; });
     expect(jours).toEqual([true, true, true, true, false]);
   });

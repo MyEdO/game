@@ -409,7 +409,7 @@ describe('Ce que la cible subit ou charge', () => {
   });
 
   it('Plume de plomb : deux paliers de Surcharge de plus, ou aucun (LDB 48)', () => {
-    const lourd = { characteristics: { force: 20, endurance: 20 }, items: [objet('hallebarde', { enc: 9 })] } as Partial<Combatant>;
+    const lourd = { characteristics: { force: 20, endurance: 20 }, items: [objet('hallebarde', { enc: 9 })] } as unknown as Partial<Combatant>;
     const sous = (o: string, plus: Partial<Combatant>) => encumbrancePenalties(choisir(auCombat({ id: 'c', x: 3, plus }), 'plume-de-plomb', 'c', o).qui('c'), CAT).tier;
     expect(sous('surcharger', { items: [] })).toBe(2);
     expect(sous('alleger', lourd)).toBe(0);

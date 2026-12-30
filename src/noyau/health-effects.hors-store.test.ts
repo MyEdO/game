@@ -23,6 +23,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { drFixe, verdictFixe, issue } from '../engine/tests.testkit';
 import { t } from '../i18n';
 import { moralDe, moralDeTest } from '../engine/moralDeTest.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -114,7 +115,7 @@ describe('Effet exposureNight (LDB 18 l.324-332) — BANDE influençable par VAG
   it('chaleur → bande taguée kind "chaleur" ; SANS Possession lourde, la CONSÉQUENCE d’un échec pose Exténué + journal chaleur (l.328)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party, pendingCascade: null, journal: [] });
-    banc.getState().party[0].items = []; // aucune Possession lourde → conséquence IMMÉDIATE
+    poserLInventaire(banc.getState().party[0], []); // aucune Possession lourde → conséquence IMMÉDIATE
     applyEffects(banc.getState, banc.setState, [{ type: 'exposureNight', kind: 'chaleur', count: 1, target: 'groupe' }]);
     const band = current();
     expect(band.kind).toBe('exposition-nocturne');
@@ -133,7 +134,7 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
   it('avec une Possession lourde : AUCUNE conséquence immédiate ni ligne au journal, un CHOIX qui nomme l’objet est inséré', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party, pendingCascade: null, journal: [] });
-    banc.getState().party[0].items = [heavyItem];
+    poserLInventaire(banc.getState().party[0], [heavyItem]);
     applyEffects(banc.getState, banc.setState, [{ type: 'exposureNight', kind: 'chaleur', count: 1, target: 'groupe' }]);
     const band = current();
     const row = band.participants![0];
@@ -153,7 +154,7 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party, pendingCascade: null, journal: [] });
     const h = banc.getState().party[0];
-    h.items = [heavyItem];
+    poserLInventaire(h, [heavyItem]);
     const choice = { id: 'e0-drop', kind: 'exposition-delestage', actorId: h.id, chosen: 'jeter' } as unknown as import('./pendings/cascade').CascadeStep;
     const out = applierDe('exposition-delestage')!(banc.getState, banc.setState, choice, h, { steps: [choice], index: 0 });
     expect(h.items).toHaveLength(0); // délestée
@@ -166,7 +167,7 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party, pendingCascade: null, journal: [] });
     const h = banc.getState().party[0];
-    h.items = [heavyItem];
+    poserLInventaire(h, [heavyItem]);
     const choice = { id: 'e0-drop', kind: 'exposition-delestage', actorId: h.id, chosen: 'garder' } as unknown as import('./pendings/cascade').CascadeStep;
     const out = applierDe('exposition-delestage')!(banc.getState, banc.setState, choice, h, { steps: [choice], index: 0 });
     expect(h.items).toHaveLength(1); // conservé
@@ -177,7 +178,7 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
   it('escalade : la vague SUIVANTE se construit APRÈS le délestage — l’échec annulé ne compte pas dans son rang', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party, pendingCascade: null, journal: [] });
-    banc.getState().party[0].items = [heavyItem];
+    poserLInventaire(banc.getState().party[0], [heavyItem]);
     applyEffects(banc.getState, banc.setState, [{ type: 'exposureNight', kind: 'chaleur', count: 2, target: 'groupe' }]);
     const wave0 = current();
     commitRows([{ roll: 99, target: wave0.participants![0].target, sl: drFixe(-5), success: verdictFixe(false) }]);

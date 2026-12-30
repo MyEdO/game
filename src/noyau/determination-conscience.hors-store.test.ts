@@ -224,7 +224,7 @@ describe('la fenêtre ne déborde jamais du symptôme dépensé (LDB 20 l.182)',
   it('la Détermination de LDB 17 l.60 (Critique) ne lève AUCUN passif de maladie', () => {
     const h = doubleMalade();
     const avant = diseasePassiveOps(h).length;
-    poseDeterminationCanceller(h, { scale: 'rounds', left: 1 }, 'Détermination (Critique)', []);
+    poseDeterminationCanceller(h, []);
     syncDerivedConditions(h);
     expect(diseasePassiveOps(h).length, 'les passifs de maladie ont sauté').toBe(avant);
     expect(passiveMods(h).some((m) => m.kind === 'maladie'), 'le canal maladie a été annulé').toBe(true);

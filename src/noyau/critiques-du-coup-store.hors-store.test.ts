@@ -43,6 +43,7 @@ import {
   totalPA,
 } from '../critiquesDuCoup.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 poserLeBanc();
 
@@ -359,7 +360,7 @@ describe("Impénétrable et Bâclée au Projectile et au Critique opposé (LDB 6
     const sort = findSpellById('carreau')!;
     const touche = evaluateMissile(mage, cible, sort, { ...incantationCritique, roll });
     cible.important = true;
-    cible.items = [...(cible.items ?? []), ...structuredClone(pieces(touche.location!))];
+    poserLInventaire(cible, [...(cible.items ?? []), ...structuredClone(pieces(touche.location!))]);
     recomputeLoadout(cible);
     poserLesBlessures(cible, blessuresDeBase(20, 1, cible));
     const finales: MissileResult[] = [];
@@ -506,7 +507,7 @@ describe('`critiques` compte les Blessures critiques INFLIGÉES, jamais les dév
     banc.setState({ net: { ...banc.getState().net, mode: 'hote', mySeat: 0, gmSeat: 1 } });
     const { mage, cible } = carreauEnCombat();
     cible.important = true;
-    cible.items = [...(cible.items ?? []), piece([], 2)];
+    poserLInventaire(cible, [...(cible.items ?? []), piece([], 2)]);
     recomputeLoadout(cible);
     poserLesBlessures(cible, blessuresDeBase(20, 20, cible));
     const emis: (number | undefined)[] = [];

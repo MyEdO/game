@@ -10,15 +10,13 @@ import type { LootGear } from '../pendings/butin';
 import type { Perte, PertesDuMembre } from '../pendings/echeances';
 import type { Combatant, ItemInstance } from '../../engine/types';
 import { estOpDeLaBourseDuGroupe } from '../../engine/famillesDOps';
-import { entreeDeFait, faitDePossession, objetPossede, sourceDuLot } from '../../engine/faits';
+import { sourceDuLot } from '../../engine/faits';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { ecrireLeGrimoire, jetsDeLIdentite } from '../../engine/grimoire';
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
 import { itemFromGive, giveTrappingLabel, itemLabel } from '../../engine/items/don';
-import { avecObjet } from '../../engine/items/reception';
 import { quitterSonPorteur } from '../../engine/items/charge';
-import { unitesDeLObjet } from '../../engine/items/inventaire';
 import { kindOf } from '../../engine/items/gabarit';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import type { IdDeCompagnie, IdDeLigneDeButin } from '../designations';
@@ -35,7 +33,7 @@ import { flowEffects } from '../../engine/flowCore';
 import { isOutOfAction, hasCondition, COND } from '../../engine/conditions';
 import { campDeNature } from '../../engine/relations';
 import type { Camp } from '../../engine/relations';
-import { ecrireLesPorteurs, lotDeLObjet, patchDuTransfert } from '../monde/carrier';
+import { ecrireLesPorteurs, lotDeLObjet, patchDeLaRemise, patchDuTransfert } from '../monde/carrier';
 import { garanti } from '../../lib/garanti';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { t } from '../../i18n';
@@ -123,7 +121,7 @@ export function verserLesBourses(get: Get, set: SetFn, vaincus: readonly Combata
   const sommes = new Map(vaincus.map((c) => [c.id, (c.items ?? []).reduce((n, i) => n + (i.money ? toBrass(i.money) : 0), 0)]));
   const total = [...sommes.values()].reduce((n, x) => n + x, 0);
   if (!total) return 0;
-  const vider = (items: ItemInstance[]) => items.map((i) => (i.money ? { ...i, money: fromBrass(0) } : i));
+  const vider = (items: readonly ItemInstance[]) => items.map((i) => (i.money ? { ...i, money: fromBrass(0) } : i));
   const vides = [...sommes].filter(([, x]) => x).map(([id]) => id);
   set(ecrireLesPorteurs(get(), tableTotale(vides, () => vider), get().catalogue));
   const source = { libelle: t('fenetre.butin') };
@@ -288,8 +286,7 @@ export function donnerLObjet(e: Extract<Effect, { type: 'giveTrapping' }>, env: 
     const recolte = { le: etat.gameTime, ...(e.recolte === 'conservee' ? { conservee: true as const } : {}) };
     it.recolte = { ...recolte, etat: etatDeLaRecolte(recolte, etat.gameTime, cat) };
   }
-  const who = env.mutateHero(heroId, (h) => avecObjet(h, it, cat)); // arrive NON équipé
-  env.get().ecrireAuJournal(who
-    ? entreeDeFait(who, faitDePossession(who, objetPossede(it, cat), unitesDeLObjet(it)), sourceDuLot(env))
-    : entreeDeConsequencePerdue({ libelle: libelleEffet('giveTrapping') }, 'cible'), env.porteurId);
+  const { patch, faits } = patchDeLaRemise(etat, destinataire ? { [destinataire.id]: [it] } : {}, sourceDuLot(env), cat); // arrive NON équipé
+  env.set(patch);
+  env.get().ecrireAuJournal(destinataire ? faits : entreeDeConsequencePerdue({ libelle: libelleEffet('giveTrapping') }, 'cible'), env.porteurId);
 }

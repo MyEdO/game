@@ -171,7 +171,7 @@ describe('l’éclairage de la cible à l’attaque, par la production, aux deux
 
   it('la lanterne en main éclaire la cible de son halo : plus aucune ligne dans les ténèbres (LDB 74 l.58)', () => {
     const lanterne = { uid: 'l', trappingId: 'lanterne-du-banc', equipped: true, passive: [{ op: 'light' as const, radiusM: 20 }] };
-    const porteur = mk('t', 5, { kind: 'heros', weapons: [ARC], items: [lanterne] as Combatant['items'] });
+    const porteur = mk('t', 5, { kind: 'heros', weapons: [ARC], items: [lanterne] as unknown as Combatant['items'] });
     const { env } = attackEnv(etat(CAT_4E, [porteur, cibleAuContact], scene('tenebres')), porteur, cibleAuContact, EPEE);
     expect(env.filter((l) => l.ref?.id === 'cible-dissimulee')).toEqual([]);
   });

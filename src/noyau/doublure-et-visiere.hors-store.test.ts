@@ -144,7 +144,7 @@ describe('une doublure renforcée comble les Points faibles de la plate (ADE3 25
 
 describe('la visière (ADE3 25 l.34)', () => {
   /** PA ignorés à la tête : Localisation 32 (jet 23), puis 23 (jet 32). */
-  const ignores = (items: ItemInstance[]) => [23, 32].map((roll) => ignoredArmourAP(combattantDeTest({ items }), 'tete', { roll, critical: false, empaleuse: false }, ADE3));
+  const ignores = (items: readonly ItemInstance[]) => [23, 32].map((roll) => ignoredArmourAP(combattantDeTest({ items }), 'tete', { roll, critical: false, empaleuse: false }, ADE3));
 
   it('ouverte, le casque est Partiel ; fermée, il ne l’est plus', () => {
     const f = fiche(porte('bassinet'));

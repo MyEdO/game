@@ -26,6 +26,7 @@ import type { Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';
 import { testOuvert } from './testDeScene.testkit';
 import { incantationPosee } from './incantation.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => {
@@ -225,7 +226,7 @@ describe('bonnet de fou, consommé par le joueur (LDB 71 l.20)', () => {
   function macher(over: Partial<Combatant> = {}): string {
     const h = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }), ...over } as Combatant;
     const bonnet = itemFromTrappingById('bonnet-de-fou', idsDeTest)!;
-    h.items = [...(h.items ?? []), bonnet];
+    poserLInventaire(h, [...(h.items ?? []), bonnet]);
     banc.setState({ party: [h], gameTime: 8 * 60 });
     banc.getState().utiliserLObjet(bonnet.uid);
     tomberLesDes(banc.getState, poseLeMaximum);

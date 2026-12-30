@@ -178,7 +178,7 @@ describe('portées en combat, à la place de celles de la fiche (VDM 83 l.138-14
   it('fondue en une armure d’une pièce, son armure reste de départ ; mêlée d’une pièce acquise, non (LDB 63 l.93-101)', () => {
     const regle = composerLeJeu({ regles: { 'armure-regles-rapides': true } });
     const pieces = nee(COMBAT, []).items;
-    const fonte = (items: ItemInstance[]) => armuresSousLesRegles(items, regle).map((i) => [i.trappingId, i.possessionDeDepart]);
+    const fonte = (items: readonly ItemInstance[]) => armuresSousLesRegles(items, regle).map((i) => [i.trappingId, i.possessionDeDepart]);
     expect(fonte(pieces)).toEqual([['armure-lourde', 'pos-7']]);
     expect(fonte([...pieces.slice(1), objet(pieces[0].trappingId!)])).toEqual([['armure-lourde', undefined]]);
   });
@@ -306,7 +306,7 @@ describe('ses objets n’ont qu’une maison, son sac', () => {
     const banc = enCombat();
     applyOps(copie(banc), [{ op: 'damageWornGear' }], { idNeuf: idsDeTest, auteurId: null, catalogue: cat });
     const usee = Object.values(copie(banc).armour).reduce((n, pa) => n + pa, 0);
-    const abimes = (items: ItemInstance[]) => items.filter((i) => i.usure || i.damageTaken).map((i) => [i.uid, i.usure, i.damageTaken]);
+    const abimes = (items: readonly ItemInstance[]) => items.filter((i) => i.usure || i.damageTaken).map((i) => [i.uid, i.usure, i.damageTaken]);
     const attendus = structuredClone(abimes(copie(banc).items!));
     expect(attendus.some(([, usure]) => usure)).toBe(true);
     finir(banc);

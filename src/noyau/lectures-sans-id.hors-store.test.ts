@@ -20,6 +20,7 @@ import { nouvelEntete } from '../hote/partieDeTest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 import { catalogueDeLaPartie } from '../hote/contenu';
+import { poserLInventaire } from '../engine/items/pose';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -83,7 +84,7 @@ describe('l’arme re-dérivée garde son uid (#2907)', () => {
   it('l’arme dérivée d’un objet porté (Crochet, LDB 73) a un uid propre, stable, retrouvé après `recomputeLoadout`', () => {
     const c = herosDeScenario(idsDeTest, 'soldat');
     const crochet = { ...itemFromTrappingById('crochet', idsDeTest)!, equipped: true };
-    c.items = [...(c.items ?? []), crochet];
+    poserLInventaire(c, [...(c.items ?? []), crochet]);
     recomputeLoadout(c);
     const derivee = c.weapons.find((w) => w.derivedFromItem === crochet.uid)!;
     expect(derivee.uid).toBeDefined();

@@ -47,6 +47,7 @@ import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -306,7 +307,7 @@ describe('l’objet prévu (CRB 021 l.740 ; LDB 10)', () => {
   const prevoyance = (coeur: Coeur) => catAvec({ objetPrevu: { encMax: 0, parSeance: 1, ...(coeur === '5e' ? { puisChance: 1 } : {}), disponibilites: ['commune'], maison: 'Fixture.' } }, coeur, {}, OBJETS);
   const riche = (sous: number, over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => {
     const h = heros(over);
-    h.items = [{ ...garanti(itemFromTrappingById('bourse', idsDeTest, undefined, undefined, catalogueDuBanc()), 'bourse', 'Bourse'), money: fromBrass(sous) }];
+    poserLInventaire(h, [{ ...garanti(itemFromTrappingById('bourse', idsDeTest, undefined, undefined, catalogueDuBanc()), 'bourse', 'Bourse'), money: fromBrass(sous) }]);
     return h;
   };
   const tirer = (b: Banc, id = FLASQUE): RaisonDuRefus | null => ditParLeGeste(b, () => b.getState().prendreDansSesPoches('H', id)).refus;

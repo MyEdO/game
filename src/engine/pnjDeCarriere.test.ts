@@ -36,6 +36,7 @@ import { itemFromTrappingById } from './items/gabarit';
 import { unitesDeLObjet } from './items/inventaire';
 import { wornArmourPoints } from './items/armure';
 import { sourceDeLaGraine } from '../noyau/rollSeam';
+import { poserLInventaire } from './items/pose';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 const findCreatureById = (id: string) => entreeDe('creatures', id, cat);
@@ -305,7 +306,7 @@ describe('porterAuParcours — les dotations s\'ajoutent à ce que le porteur ti
   it('l\'objet tenu avant le parcours reste, et sa panoplie ne pointe aucun uid absent', () => {
     const c = combattantDeTest({ id: 'pnj' });
     const dague = itemFromTrappingById('dague', idsDeTest, undefined, undefined, cat)!;
-    c.items = [dague];
+    poserLInventaire(c, [dague]);
     c.loadouts = [{ id: 'lo-0', main: dague.uid }];
     porterAuParcours(c, { carrieres: { repurgateur: 2 } }, sourceDeLaGraine, cat);
     const uids = new Set(c.items!.map((i) => i.uid));

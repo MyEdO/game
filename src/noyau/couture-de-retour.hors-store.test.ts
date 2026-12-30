@@ -38,6 +38,7 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { sourceDeLaGraine } from './rollSeam';
 import { choixParDefaut, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import type { Possession } from '../engine/possession';
+import { poserLInventaire } from '../engine/items/pose';
 
 // Coutures d'entrée et de retour d'un héros dans le combat (#2312).
 
@@ -317,7 +318,7 @@ describe('dépenses de PX refusées en combat (LDB 06 l.589)', () => {
     h.talents.push({ talentId: 'magie-mineure', times: 1 });
     h.spells = [];
     h.spells = learnableSpells(h).slice(0, 10).map((x) => x.spell.id); // au-delà des sorts inclus au Talent
-    h.items = [...(h.items ?? []), { ...itemFromTrappingById('fausse-jambe', idsDeTest)!, equipped: true }];
+    poserLInventaire(h, [...(h.items ?? []), { ...itemFromTrappingById('fausse-jambe', idsDeTest)!, equipped: true }]);
     h.xp = 5000;
     return h;
   };
@@ -489,7 +490,7 @@ describe('markActed relit l’état vivant (ramasserLObjet, #2312)', () => {
   for (const eff of [{ type: 'giveTrapping', objet: { id: 'tromblon' } }, effetDArgentDuGroupe({ gold: 1 })]) {
     it(`${eff.type} : l’approche en attente est scellée sur l’objet vivant`, () => {
       const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-      hero.items = hero.items ?? [];
+      poserLInventaire(hero, hero.items ?? []);
       hero.pos = { x: 0, y: 0 };
       const scene = emptyScene('scene-test', 8, 8);
       scene.id = 'pickup-scene';

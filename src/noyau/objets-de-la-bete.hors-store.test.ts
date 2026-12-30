@@ -31,6 +31,7 @@ import { ecrireLePorteur, inBattleId, laBeteEnJeu, porteurParId } from './monde/
 import { projeterLaBete, spawnEnemy } from './monde/spawn';
 import { possessionsEnVue } from './possessionsEnVue';
 import { sourceDeLaGraine } from './rollSeam';
+import { poserLInventaire } from '../engine/items/pose';
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -134,7 +135,7 @@ describe('les objets d’une bête possédée (#6267)', () => {
     const c = rencontrer(uid);
     expect(pa(c), 'prémisse : sa barde la protège').toBe(3);
     appliquer(c, [{ op: 'damageWornGear' }]);
-    c.items = c.items!.filter((i) => i.trappingId !== LAME);
+    poserLInventaire(c, c.items!.filter((i) => i.trappingId !== LAME));
     finir();
     expect([pa(auRepos(uid)), ids(auRepos(uid).items)]).toEqual([2, [BARDE, TRAITS_DE_JET]]);
     const suivante = rencontrer(uid);

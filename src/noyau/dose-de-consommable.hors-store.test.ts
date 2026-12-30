@@ -20,12 +20,13 @@ import type { Combatant } from '../engine/types';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { applyCriticalToTarget } from './combat/critique';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 /** Un banc dont le Vétéran porte deux doses du produit `trappingId` (uids `dose-1`, `dose-2`), sa fiche ajustée par
  *  `fiche`. */
 function avecDeuxDoses(trappingId: string, fiche: (h: Combatant) => void = () => {}): Banc {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Vétéran', seed: 1601 });
-  h.items = [...(h.items ?? []), ...['dose-1', 'dose-2'].map((uid) => ({ ...itemFromTrappingById(trappingId, idsDeTest)!, uid }))];
+  poserLInventaire(h, [...(h.items ?? []), ...['dose-1', 'dose-2'].map((uid) => ({ ...itemFromTrappingById(trappingId, idsDeTest)!, uid }))]);
   fiche(h);
   return ouvrirLeBanc({ graine: 7, etat: { party: [h] } });
 }

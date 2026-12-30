@@ -34,6 +34,7 @@ import { idDEtiquetteDObjet } from '../lib/entityId';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { faitsDe } from '../engine/faits';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 const CAT = catalogueDuBanc();
 
@@ -539,13 +540,13 @@ describe('encounterPsychFlow — l’objet porté comme source de rencontre (#30
       const compagnon = timoreux('Compagnon');
       const item = itemFromTrappingById(symbole.id, idsDeTest, objetDuNarratif(narratif, CAT), undefined, CAT)!;
       if (cas !== 'absent') {
-        (cas === 'à soi' ? h : compagnon).items = [{
+        poserLInventaire(cas === 'à soi' ? h : compagnon, [{
           ...item,
           equipped: cas !== 'non équipé',
           ...(cas === 'dans un sac' ? { inside: 'sac-de-test' } : {}),
           ...(cas === 'détruit' ? { destroyed: true } : {}),
           ...(cas === 'sans fiche' ? { trappingId: 'symbole-inconnu' } : {}),
-        }];
+        }]);
       }
       banc.setState({ party: [h, compagnon] });
       banc.getState().lancerLaScene(scene([]), narratif);
@@ -556,7 +557,7 @@ describe('encounterPsychFlow — l’objet porté comme source de rencontre (#30
   it('un compagnon qui montre son propre symbole déclenche le Test de l’autre héros', () => {
     const h = adversite();
     const compagnon = adversite();
-    compagnon.items = [{ ...itemFromTrappingById(symbole.id, idsDeTest, objetDuNarratif(narratif, CAT), undefined, CAT)!, equipped: true }];
+    poserLInventaire(compagnon, [{ ...itemFromTrappingById(symbole.id, idsDeTest, objetDuNarratif(narratif, CAT), undefined, CAT)!, equipped: true }]);
     banc.setState({ party: [h, compagnon] });
     banc.getState().lancerLaScene(scene([]), narratif);
     const bande = banc.getState().pendingCascade?.participants[0];

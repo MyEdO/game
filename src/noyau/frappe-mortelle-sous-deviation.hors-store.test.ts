@@ -18,6 +18,7 @@ import { draineCascade, type ChoisitCle, tirerLesLocalisations, draineEtapes } f
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -48,7 +49,7 @@ function monte(seed: number) {
   [H1, H2, H3].forEach((H, i) => {
     H.pos = cases[i]; H.size = 'moyenne';
     poserLesBlessures(H, blessuresDeBase(60, 1, H));
-    H.items = [harnois()];
+    poserLInventaire(H, [harnois()]);
     H.armour = { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 };
     projeterLesEtats(H, [{ id: 'surpris', value: 1 }]);
     H.fate = 0;

@@ -41,6 +41,7 @@ import { t } from '../i18n';
 import { PASSE } from './laissezPasser.testkit';
 import { corruptionDue, corruptionsDues } from './corruptionDue.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -282,7 +283,7 @@ describe('« Comment ça a pu rater ? » emporte les Tests que le coup a posés 
   const casque = (pb: number, catalogue = catalogueDuBanc(REGLES)) => {
     const banc = ouvrirLeBanc({ catalogue });
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
-    H.items = [{ ...itemFromTrappingById('heaume', idsDeTest, findTrappingById)!, equipped: true }];
+    poserLInventaire(H, [{ ...itemFromTrappingById('heaume', idsDeTest, findTrappingById)!, equipped: true }]);
     recomputeLoadout(H, catalogue);
     poserLesBlessures(H, { ...H.wounds, current: pb });
     return { banc, H, E };

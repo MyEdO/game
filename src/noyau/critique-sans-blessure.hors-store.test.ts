@@ -19,6 +19,7 @@ import type { AttackResult } from '../engine/combat';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -90,7 +91,7 @@ function combat(seed = 7) {
   const b = banc.getState().battle!;
   const H = b.combatants.find((c) => c.kind === 'heros')!;
   const E = b.combatants.find((c) => c.kind === 'ennemi')!;
-  for (const c of [H, E]) { c.items = (c.items ?? []).filter((i) => i.kind !== 'armor'); c.armour = { ...SANS_PA }; c.characteristics = { ...c.characteristics, endurance: 60 }; }
+  for (const c of [H, E]) { poserLInventaire(c, (c.items ?? []).filter((i) => i.kind !== 'armor')); c.armour = { ...SANS_PA }; c.characteristics = { ...c.characteristics, endurance: 60 }; }
   return { H, E };
 }
 

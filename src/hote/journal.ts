@@ -1573,6 +1573,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
       const duree = fragmentPendant(f.duree);
       if ('effetActif' in f) {
         const effet = libelleDeLaSource(f.effetActif);
+        if (f.valeur === 1) return t('journal.effet.debut', { name, effet, duree });
         return f.valeur === 0 ? t('journal.effet.prolonge', { name, effet, duree }) : t(f.demeure ? 'journal.effet.finPartielle' : 'journal.effet.fin', { name, effet });
       }
       if (f.arme && f.op.op === 'poserDesQualites' && f.op.qualities?.length)

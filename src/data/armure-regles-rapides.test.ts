@@ -96,7 +96,7 @@ const porte = (cat: Catalogue, ...ids: string[]): ItemInstance[] => {
   return ids.map((id) => ({ ...itemFromTrappingById(id, uid, undefined, undefined, cat)!, equipped: true }));
 };
 const partout = (pa: number) => tableTotale(LOCALISATIONS_DE_COUP, () => pa);
-const armures = (items: ItemInstance[]) => items.map((i) => [i.trappingId, i.equipped]);
+const armures = (items: readonly ItemInstance[]) => items.map((i) => [i.trappingId, i.equipped]);
 const idsDe = (l: readonly { id: string }[]) => l.map((b) => b.id);
 const enConflit = (cat: Catalogue, portee: string, essayee: string): boolean => {
   const [a, b] = porte(cat, portee, essayee);

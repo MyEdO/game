@@ -25,6 +25,7 @@ import { cat, finDuRound, lancer as lancerEn, loin, lu, mage, mener, ouvrir, pio
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 const objet = (id: string, uid: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid, ...plus });
 /** Le lanceur au Bonus de Force Mentale `bfm`. */
@@ -38,8 +39,8 @@ const rounds = (c: Combat, n: number): void => { for (let i = 0; i < n; i++) pas
 describe('Purification (LDB 48 l.294)', () => {
   const allumer = () => {
     const c = auBonus(8, E('e', 9), E('loin', 20));
-    c.qui('e').items = [objet('corde', 'saine'), objet('corde', 'mineure', { qualities: [{ id: 'malepierre' }] }), objet('corde', 'moderee', { qualities: [{ id: 'morceau-de-malepierre' }] })] as Combatant['items'];
-    c.qui('loin').items = [objet('corde', 'hors', { qualities: [{ id: 'malepierre' }] })];
+    poserLInventaire(c.qui('e'), [objet('corde', 'saine'), objet('corde', 'mineure', { qualities: [{ id: 'malepierre' }] }), objet('corde', 'moderee', { qualities: [{ id: 'morceau-de-malepierre' }] })]);
+    poserLInventaire(c.qui('loin'), [objet('corde', 'hors', { qualities: [{ id: 'malepierre' }] })]);
     const trigger = (id: string, x: number, niveau: string) => ({ id, rect: { x, y: 4, w: 1, h: 1 }, flow: { kind: 'effet', effet: { type: 'corruptionExposure', niveau, nature: 'physique' } } });
     scene(c, { triggers: [trigger('autel', 9, 'mineure'), trigger('puits', 20, 'mineure')] } as unknown as Partial<Scene>);
     poserUnDecor(c.banc, 'lot', 'tonneau');

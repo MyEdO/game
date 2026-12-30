@@ -150,6 +150,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/items/munitions.ts', "Objets : munitions, chargement et déchargement d'une arme"],
   ['src/engine/items/naissance.ts', "Objets : naissance d'un objet et ce qui s'y décide"],
   ['src/engine/items/port.ts', "Objets : couches et superposition des armures portées"],
+  ['src/engine/items/pose.ts', "Objets : écriture d'un inventaire sans fait"],
   ['src/engine/items/postes.ts', "Objets : pièces servies (postes d'artillerie)"],
   ['src/engine/items/profilEffectif.ts', "Objets : profil effectif d'un objet, rang d'un Trait compris"],
   ['src/engine/items/rangement.ts', "Objets : rangement dans un contenant"],

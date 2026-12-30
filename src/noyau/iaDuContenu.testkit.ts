@@ -72,6 +72,7 @@ import { mountUp } from './mount';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 /** Le catalogue du cœur `coeur`, ses règles optionnelles à leur défaut. */
 export const catalogueDeLaPasse = (coeur: Coeur): Catalogue => composer(BIBLIOTHEQUE, { regles: {}, coeur });
@@ -122,8 +123,8 @@ function situationsSous(cat: Catalogue) {
   const armeDeForme = (formes: readonly string[]): string => garanti(arsenal.find((t) => t.shape && formes.includes(t.shape.id)), formes.join(), 'arme de cette forme').id;
   const pion = (id: string, kind: 'heros' | 'ennemi', x: number, y: number, formes: readonly string[], over: SurchargeDeCombattant = {}): Combatant => {
     const c = combattantDeTest({ id, label: id, kind, ...(kind === 'ennemi' ? { porteurDeFiche: FICHE_DE_TEST } : {}), characteristics: PROFIL, wounds: blessuresDeBase(14), pos: { x, y }, ...over });
-    c.items = [{ ...garanti(itemFromTrappingById(armeDeForme(formes), idsDeTest, undefined, undefined, cat), formes.join(), 'arme'), equipped: true }];
-    c.loadouts = [{ id: 'set', main: c.items[0].uid }];
+    poserLInventaire(c, [{ ...garanti(itemFromTrappingById(armeDeForme(formes), idsDeTest, undefined, undefined, cat), formes.join(), 'arme'), equipped: true }]);
+    c.loadouts = [{ id: 'set', main: c.items![0].uid }];
     c.activeLoadoutId = 'set';
     recomputeLoadout(c, cat);
     return c;
@@ -132,7 +133,7 @@ function situationsSous(cat: Catalogue) {
   const ARC = ['arc'];
   const porteur = (e: Exigences, over: SurchargeDeCombattant = {}, formes = EPEE) => {
     const c = pion(PORTEUR, 'ennemi', 3, 5, e.formes.length ? e.formes : formes, { talents: e.talents, skills: [...competences, ...e.skills!], ...over });
-    c.items = [...c.items!, ...e.outils.map((id) => garanti(itemFromTrappingById(id, idsDeTest, undefined, undefined, cat), id, 'outil'))];
+    poserLInventaire(c, [...c.items!, ...e.outils.map((id) => garanti(itemFromTrappingById(id, idsDeTest, undefined, undefined, cat), id, 'outil'))]);
     return c;
   };
   const allie = (x: number, y: number, over?: SurchargeDeCombattant) => pion('allie', 'ennemi', x, y, EPEE, over);
@@ -145,7 +146,7 @@ function situationsSous(cat: Catalogue) {
   /** `c` en lanceur vêtu de cuir, qui focalise un Sort de Nécromancie. */
   const lanceur = (c: Combatant, acquises = aguerris): Combatant => {
     const sort = garanti(sortsDuCombat(cat).find((s) => s.domain?.id === 'necromancie'), 'necromancie', 'sort de Domaine');
-    c.items = [...c.items!, { ...garanti(itemFromTrappingById('veste-de-cuir', idsDeTest, undefined, undefined, cat), 'veste-de-cuir', 'armure'), equipped: true }];
+    poserLInventaire(c, [...c.items!, { ...garanti(itemFromTrappingById('veste-de-cuir', idsDeTest, undefined, undefined, cat), 'veste-de-cuir', 'armure'), equipped: true }]);
     c.skills = acquises;
     c.spells = [sort.id];
     c.focus = { spell: sort.id, dr: 1 };
@@ -154,13 +155,13 @@ function situationsSous(cat: Catalogue) {
   };
   /** `c` en prêtre vêtu de métal, qui connaît une Bénédiction. */
   const pretre = (c: Combatant): Combatant => {
-    c.items = [...c.items!, { ...garanti(itemFromTrappingById('plastron', idsDeTest, undefined, undefined, cat), 'plastron', 'armure'), equipped: true }];
+    poserLInventaire(c, [...c.items!, { ...garanti(itemFromTrappingById('plastron', idsDeTest, undefined, undefined, cat), 'plastron', 'armure'), equipped: true }]);
     c.skills = aguerris;
     c.spells = ['benediction-de-bataille'];
     recomputeLoadout(c, cat);
     return c;
   };
-  const desarme = (c: Combatant): Combatant => { c.items = []; recomputeLoadout(c, cat); return c; };
+  const desarme = (c: Combatant): Combatant => { poserLInventaire(c, []); recomputeLoadout(c, cat); return c; };
   /** `c` porte les Groupes et les Traits que lisent les Conditions du sort. */
   const nomme = (e: Exigences, c: Combatant): Combatant => ({ ...c, groups: [...c.groups ?? [], ...e.groupes], traits: [...c.traits ?? [], ...e.traits.map((id) => ({ id }))] });
   /** La coque d'un navire qui prend l'eau, que son équipage monte. */
@@ -573,7 +574,7 @@ export function manoeuvresNonServies(banc: Banc, manoeuvres: readonly EntreeDuDa
   const FORT = { ...PROFIL, force: 80, 'capacite-de-combat': 70 };
   /** Les adversaires qu'une manœuvre vise au défaut de leur cuirasse ou de leurs coups, et le meneur dont la voix porte les siens. */
   const faceA: Record<string, Situation> = {
-    unBlinde: (e) => { const c = adversaire(1, 4, 5); c.items = [...c.items!, { ...garanti(itemFromTrappingById('plastron', idsDeTest, undefined, undefined, cat), 'plastron', 'armure'), equipped: true }]; recomputeLoadout(c, cat); return auContact(porteur(e), c, allie(1, 7)); },
+    unBlinde: (e) => { const c = adversaire(1, 4, 5); poserLInventaire(c, [...c.items!, { ...garanti(itemFromTrappingById('plastron', idsDeTest, undefined, undefined, cat), 'plastron', 'armure'), equipped: true }]); recomputeLoadout(c, cat); return auContact(porteur(e), c, allie(1, 7)); },
     unMeneur: (e) => auContact(porteur(e, { skills: [...competences, ...e.skills!, { id: 'commandement', characteristic: 'sociabilite', advances: 40 }] }), adversaire(1, 4, 5), allie(1, 7)),
     unFort: (e) => auContact(blesse(porteur(e, { characteristics: { ...PROFIL, agilite: 90, 'capacite-de-combat': 40 } }), 10), adversaire(1, 4, 5, { characteristics: FORT, wounds: blessuresDeBase(40) }), allie(1, 7)),
   };
@@ -593,8 +594,8 @@ export function manoeuvresNonServies(banc: Banc, manoeuvres: readonly EntreeDuDa
       if (m.ecartDeTailleMin) moi.size = 'enorme';
       moi.fortune = 2;
       if (armes.length) {
-        moi.items = armes.map((id) => ({ ...garanti(itemFromTrappingById(id, idsDeTest, undefined, undefined, cat), id, 'arme'), equipped: true }));
-        moi.loadouts = [{ id: 'set', main: moi.items[0].uid }];
+        poserLInventaire(moi, armes.map((id) => ({ ...garanti(itemFromTrappingById(id, idsDeTest, undefined, undefined, cat), id, 'arme'), equipped: true })));
+        moi.loadouts = [{ id: 'set', main: moi.items![0].uid }];
         recomputeLoadout(moi, cat);
       }
       poserLElan(moi, elan);
@@ -639,7 +640,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
   /** La première arme de mêlée du catalogue à la Qualité `qualite`. */
   const arsenalDe = (qualite: string): string => garanti(objets.find((o) => o.categorie === 'melee' && o.qualities?.some((q) => q.id === qualite)), qualite, 'arme').id;
   const equiper = (c: Combatant, ids: readonly (string | undefined)[], loadout?: { main: string; secondaire?: string }): Combatant => {
-    c.items = [...(c.items ?? []), ...ids.filter((id) => id !== undefined).map((id) => ({ ...garanti(itemFromTrappingById(id, idsDeTest, undefined, undefined, cat), id, 'objet'), uid: id, equipped: true }))];
+    poserLInventaire(c, [...(c.items ?? []), ...ids.filter((id) => id !== undefined).map((id) => ({ ...garanti(itemFromTrappingById(id, idsDeTest, undefined, undefined, cat), id, 'objet'), uid: id, equipped: true }))]);
     if (loadout) { c.loadouts = [{ id: 'set', ...loadout }]; c.activeLoadoutId = 'set'; }
     recomputeLoadout(c, cat);
     return c;
@@ -669,13 +670,13 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     engage(cheval, foe);
     return [cavalier, cheval, foe];
   };
-  const armer = (c: Combatant, id: string): Combatant => { c.items = []; return equiper(c, [id], { main: id }); };
+  const armer = (c: Combatant, id: string): Combatant => { poserLInventaire(c, []); return equiper(c, [id], { main: id }); };
   const perturbante = arsenalDe('perturbante');
   const enEntrave = (c: Combatant): Combatant => armer(c, arsenalDe('immobilisante'));
   const blinde = (c: Combatant): Combatant => equiper(c, ['plastron']);
   const chasseur = (): Combatant => {
     const c = ordinaire({}, ['arc']);
-    c.items = [...c.items!, ...collectionDuCatalogue('trappings', cat).filter((o) => o.categorie === 'ammunition' && o.id.startsWith('fleche')).slice(0, 4).map((o) => ({ ...garanti(itemFromTrappingById(o.id, idsDeTest, undefined, undefined, cat), o.id, 'munition'), uid: o.id }))];
+    poserLInventaire(c, [...c.items!, ...collectionDuCatalogue('trappings', cat).filter((o) => o.categorie === 'ammunition' && o.id.startsWith('fleche')).slice(0, 4).map((o) => ({ ...garanti(itemFromTrappingById(o.id, idsDeTest, undefined, undefined, cat), o.id, 'munition'), uid: o.id }))]);
     recomputeLoadout(c, cat);
     return c;
   };
@@ -698,7 +699,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
   };
   const lisant = (c: Combatant): Combatant => {
     c.talents = [...c.talents, { talentId: 'lire-ecrire', times: 1 }];
-    c.items = [...c.items!, { ...garanti(itemFromTrappingById('parchemin-de-sort', idsDeTest, undefined, undefined, cat), 'parchemin-de-sort', 'objet'), uid: 'parchemin', spec: garanti(projectiles.find((x) => x.target?.kind === 'count'), 'projectile', 'sort').id }];
+    poserLInventaire(c, [...c.items!, { ...garanti(itemFromTrappingById('parchemin-de-sort', idsDeTest, undefined, undefined, cat), 'parchemin-de-sort', 'objet'), uid: 'parchemin', spec: garanti(projectiles.find((x) => x.target?.kind === 'count'), 'projectile', 'sort').id }]);
     return c;
   };
   const accelerateur = entreeDe('spells', 'distorsion-temporelle', cat);
@@ -736,8 +737,8 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
       preparer: () => lancer(banc, durable, enJeu(banc, 'adversaire-1'), enJeu(banc, 'allie')),
     },
     auContact: { combattants: () => auContact(auBouclier(), adversaire(1, 4, 5), allie(3, 6)) },
-    aMainsNues: { combattants: () => { const c = expert(); c.items = []; recomputeLoadout(c, cat); return auContact(c, adversaire(1, 4, 5)); } },
-    aMainsNuesFaceAuFort: { combattants: () => { const c = expert(); c.items = []; recomputeLoadout(c, cat); return auContact(c, blesse(adversaire(1, 4, 5, FORT), 14)); } },
+    aMainsNues: { combattants: () => { const c = expert(); poserLInventaire(c, []); recomputeLoadout(c, cat); return auContact(c, adversaire(1, 4, 5)); } },
+    aMainsNuesFaceAuFort: { combattants: () => { const c = expert(); poserLInventaire(c, []); recomputeLoadout(c, cat); return auContact(c, blesse(adversaire(1, 4, 5, FORT), 14)); } },
     encercle: { combattants: () => auContact(blesse(expert(), 3), adversaire(1, 4, 5), adversaire(2, 4, 4), adversaire(3, 4, 6)) },
     aDistance: { combattants: () => [expert(), allie(2, 7), adversaire(1, 9, 5)] },
     archer: { combattants: () => [expert({}, ['arc']), adversaire(1, 9, 5)] },
@@ -749,7 +750,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     animal: { combattants: () => auContact(expert(), adversaire(1, 4, 5, animal)) },
     enSelle: { combattants: enSelle() }, enSelleEffrayee: { combattants: enSelle(undefined, COND.brise) }, enSelleAuBoyau: { combattants: () => enSelle()().map((c) => (c.id === PORTEUR ? { ...c, size: 'petite' as const } : c)), scene: { layers: plaine(12, (x) => (x === 4 || x === 5 ? 'boyau' : 'herbe')).layers } },
     // Un porteur que l'adversaire blesse : sans talent, sans Avantage.
-    malArme: { combattants: () => { const c = ordinaire(); c.items = []; recomputeLoadout(c, cat); return auContact(c, adversaire(1, 4, 5)); } },
+    malArme: { combattants: () => { const c = ordinaire(); poserLInventaire(c, []); recomputeLoadout(c, cat); return auContact(c, adversaire(1, 4, 5)); } },
     faceAuFort: { combattants: () => auContact(ordinaire(), adversaire(1, 4, 5, { characteristics: { ...PROFIL, force: 80, 'capacite-de-combat': 80 } })) },
     auBordDeTomber: { combattants: () => auContact(blesse(ordinaire(), 4), adversaire(1, 4, 5, FORT), allie(3, 6)) },
     faceAuCloue: {
@@ -774,7 +775,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     aLEcurie: { combattants: () => [ordinaire(), { ...monture(), mountable: true, pos: { x: 3, y: 6 } }, adversaire(1, 10, 5)] },
     cavalierAuContact: { combattants: enSelleAuContact(ordinaire) },
     cavalierEmerite: { combattants: enSelleAuContact(() => ordinaire({ talents: [{ talentId: 'cavalier-emerite', times: 1 }], skills: [{ id: 'chevaucher', characteristic: 'agilite', advances: 40 }] }), NERVEUX) },
-    cavalierDesarme: { combattants: enSelleAuContact(() => { const c = ordinaire(); c.items = []; recomputeLoadout(c, cat); return c; }, NERVEUX) },
+    cavalierDesarme: { combattants: enSelleAuContact(() => { const c = ordinaire(); poserLInventaire(c, []); recomputeLoadout(c, cat); return c; }, NERVEUX) },
     auLoin: { combattants: () => [ordinaire(), adversaire(1, 28, 5)], scene: plaine(30) },
     auBordDuGouffre: {
       combattants: () => [ordinaire({ pos: { x: 3, y: 5, z: 1 } }), adversaire(1, 10, 5, { pos: { x: 10, y: 5, z: 1 } })],
@@ -816,7 +817,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     arbaletrierDemuni: {
       combattants: () => {
         const c = ordinaire({}, ['arbalete']);
-        c.items = [...c.items!, ...objets.filter((o) => o.categorie === 'ammunition' && o.id.startsWith('carreau')).map((o) => ({ ...garanti(itemFromTrappingById(o.id, idsDeTest, undefined, undefined, cat), o.id, 'munition'), uid: o.id }))];
+        poserLInventaire(c, [...c.items!, ...objets.filter((o) => o.categorie === 'ammunition' && o.id.startsWith('carreau')).map((o) => ({ ...garanti(itemFromTrappingById(o.id, idsDeTest, undefined, undefined, cat), o.id, 'munition'), uid: o.id }))]);
         recomputeLoadout(c, cat);
         unloadWeapon(c, c.weapons[0]);
         return [c, adversaire(1, 9, 5)];
@@ -838,7 +839,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
         return auContact(equiper(c, [bouclier], { main: perturbante, secondaire: bouclier }), adversaire(1, 4, 5, FORT));
       },
     },
-    gardeDesSiens: { combattants: () => { const c = ordinaire(); c.items = []; recomputeLoadout(c, cat); return auContact(c, adversaire(1, 4, 5, FORT), allie(5, 5)); } },
+    gardeDesSiens: { combattants: () => { const c = ordinaire(); poserLInventaire(c, []); recomputeLoadout(c, cat); return auContact(c, adversaire(1, 4, 5, FORT), allie(5, 5)); } },
     montureEnDeroute: {
       combattants: () => {
         const [cavalier, cheval] = [ordinaire(), monture()];
@@ -930,7 +931,7 @@ export const sourcesDeGeste = (cat: Catalogue): SourceDeGeste[] => [
 export function gestesOffertsNonServis(banc: Banc, sources: readonly SourceDeGeste[]): NonServie[] {
   const cat = banc.getState().catalogue;
   const { situations: toutes, porteur, adversaire, allie } = situationsSous(cat);
-  const cuirasse = (c: Combatant): Combatant => { c.items = [...c.items!, { ...garanti(itemFromTrappingById('plastron', idsDeTest, undefined, undefined, cat), 'plastron', 'armure'), equipped: true }]; recomputeLoadout(c, cat); return c; };
+  const cuirasse = (c: Combatant): Combatant => { poserLInventaire(c, [...c.items!, { ...garanti(itemFromTrappingById('plastron', idsDeTest, undefined, undefined, cat), 'plastron', 'armure'), equipped: true }]); recomputeLoadout(c, cat); return c; };
   const situations: Situation[] = [...Object.values(toutes).slice(0, 8), toutes.petitNomme, (e) => [porteur(e), adversaire(1, 9, 5, REDOUTABLE), allie(1, 7)]];
   /** Rien d'autre à faire : l'adversaire au-delà du vide. */
   const isole: Situation = (e) => { const c = cuirasse(porteur(e, { skills: [] })); poserLElan(c, 10); return [c, adversaire(1, 11, 5)]; };
@@ -945,7 +946,7 @@ export function gestesOffertsNonServis(banc: Banc, sources: readonly SourceDeGes
   };
   const parLObjet = (objet: EntreeDuDataset<'trappings'>): NonServie[] => chercher(objet.id, `gestes/trappings/${objet.id}`, poses.map(({ situation, mise }) => () => {
     const [moi, ...autres] = situation(SANS_EXIGENCE);
-    moi.items = [...moi.items!, { ...garanti(itemFromTrappingById(objet.id, idsDeTest, undefined, undefined, cat), objet.id, 'objet'), uid: objet.id, equipped: true }];
+    poserLInventaire(moi, [...moi.items!, { ...garanti(itemFromTrappingById(objet.id, idsDeTest, undefined, undefined, cat), objet.id, 'objet'), uid: objet.id, equipped: true }]);
     return releverLeTour(banc, [moi, ...autres], { ...mise, preparer: () => {
       const { int } = battleRng();
       const elan = elanDe(enJeu(banc, PORTEUR));

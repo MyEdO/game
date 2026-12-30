@@ -55,6 +55,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLInventaire } from '../engine/items/pose';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -412,7 +413,7 @@ describe('un héros hors d’état d’agir n’accomplit aucun geste hors comba
     const p = { ...herosDeScenario(idsDeTest, 'pretre'), id: 'p' };
     p.talents = [...p.talents.filter((x) => x.talentId !== 'beni'), { talentId: 'beni', spec: 'sigmar', times: 1 }];
     const objet = (id: string, uid: string) => ({ ...itemFromTrappingById(id, idsDeTest)!, uid });
-    p.items = [objet('potion-de-guerison', 'potion'), { ...objet('dague', 'hantee'), qualities: [{ id: 'farfadet-captif' }] }];
+    poserLInventaire(p, [objet('potion-de-guerison', 'potion'), { ...objet('dague', 'hantee'), qualities: [{ id: 'farfadet-captif' }] }]);
     return [{ ...p, spells: [SORT, ARCANE], wounds: { ...p.wounds, current: 1 }, focus: { spell: ARCANE, dr: 2 }, ...etat }, { ...heros('soldat'), id: 'c' }];
   };
   it.each<[string, Partial<Combatant>]>([['mort', { dead: true }], ['Inconscient', { conditions: [{ id: 'inconscient', value: 1 }] }]])('%s', (_etat, hors) => {

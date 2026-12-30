@@ -21,6 +21,7 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 import { isOutOfAction, projeterLesEtats, stacks } from '../engine/conditions';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -173,7 +174,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     // Corrosion = op `damageArmour {matiere:'cuir'}` (GameOp authoré) : endommage une pièce de CUIR portée
     // (RAW « toute matière » non modélisée → cuir seul). On en équipe une pour l'observer : la pièce
     // PORTÉE encaisse, jamais un décrément direct du champ plat `armour.corps`.
-    H.items = [{ uid: 'jaque', name: 'Jaque de cuir', subType: 'cuir-bouilli', kind: 'armor', equipped: true, locs: ['corps'], pa: 2, enc: 1, qualities: [] } as never];
+    poserLInventaire(H, [{ uid: 'jaque', name: 'Jaque de cuir', subType: 'cuir-bouilli', kind: 'armor', equipped: true, locs: ['corps'], pa: 2, enc: 1, qualities: [] } as never]);
     const before = H.wounds.current;
     aiCreatureFreeAttacks(banc.getState, E);
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;

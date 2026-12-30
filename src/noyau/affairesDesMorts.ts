@@ -36,11 +36,8 @@ export interface PriseSurUnMort { uid: string; vers: string; main?: { set: strin
 export interface Essai { apres: Combatant; gain: number; main?: PriseSurUnMort['main'] }
 
 /** Le vivant `h`, `it` ajouté à son sac. */
-const avec = (h: Combatant, it: ItemInstance): Combatant => {
-  const apres = structuredClone(h);
-  (apres.items ??= []).push({ ...structuredClone(it), equipped: false, inside: undefined });
-  return apres;
-};
+const avec = (h: Combatant, it: ItemInstance): Combatant =>
+  ({ ...structuredClone(h), items: [...structuredClone(h.items ?? []), { ...structuredClone(it), equipped: false, inside: undefined }] });
 
 /** L'essai de l'armure `it` sur `h` : ses Points d'Armure de plus, toutes localisations comprises. */
 function essaiDArmure(h: Combatant, it: ItemInstance, cat: Catalogue): Essai | null {

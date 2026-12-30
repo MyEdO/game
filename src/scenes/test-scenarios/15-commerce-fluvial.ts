@@ -26,6 +26,7 @@ import { renforcerCompetence, type TestScenario } from './_shared';
 import { REIK_INDEX, hasTradeGoods, reikMarket, type ReikEntry } from './_reik-index';
 import { especeDApparence } from '../../engine/authoringAppearance';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { poserLInventaire } from '../../engine/items/pose';
 
 const FICHES = {
   berta: {
@@ -98,7 +99,7 @@ function traders(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   renforcerCompetence(berta, 'resistance-a-l-alcool', 45, undefined, cat);
   // #327
   const convoi: ItemInstance = { uid: 'com-convoi', label: 'Chariot de convoi', trappingId: 'diligence', kind: 'misc', qualities: [], enc: 0, equipped: false };
-  berta.items = [...(berta.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(berta))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(berta))!, convoi];
+  poserLInventaire(berta, [...(berta.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(berta))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(berta))!, convoi]);
   berta.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
 
   const gunnar = heroDeFiche(FICHES.gunnar, idNeuf);

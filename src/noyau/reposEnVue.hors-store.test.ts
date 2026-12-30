@@ -22,11 +22,12 @@ import { fixtureText } from '../i18n/fixtureText';
 import type { Combatant } from '../engine/types';
 import type { EtatDeJeu } from './etat';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 /** Un héros sans ration, nommé `label`. */
 function heros(label: string, seed: number): Combatant {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label, seed });
-  h.items = (h.items ?? []).filter((i) => !isRation(i));
+  poserLInventaire(h, (h.items ?? []).filter((i) => !isRation(i)));
   return h;
 }
 
@@ -102,7 +103,7 @@ describe('le repos en vue', () => {
 
   it('le temps de la nuit : mauvais, sous la tente', () => {
     const campeur = heros('Anna', 11);
-    campeur.items = [...(campeur.items ?? []), itemFromTrappingById('tente', idsDeTest)!];
+    poserLInventaire(campeur, [...(campeur.items ?? []), itemFromTrappingById('tente', idsDeTest)!]);
     setRule('exposition-tente-annule', true);
     const { vue } = campement([campeur], { scene: { ...emptyScene('pluie', 4, 4), weather: { id: 'pluie' } } });
     expect(vue().temps, 'la pluie, et la tente qui abrite').toEqual({ severite: 'difficile', pleinAir: false, abrite: true });

@@ -41,6 +41,7 @@ import { jouerLaPriseDeZone } from './combat/triggeredTest';
 import { chargerLaSave, snapshotSave } from './persistance/save';
 import type { SpellData } from '../data';
 import { sortDeTest } from './sortDeTest.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 const AJOUTS: Parameters<typeof catalogueAvec>[0] = {
   'trappings.json': [{
@@ -64,7 +65,7 @@ const amorti = (c: Combatant): Combatant => {
   return c;
 };
 const opale = (c: Combatant): Combatant => {
-  c.items = [{ ...itemFromTrappingById('opale-de-test', idsDeTest, undefined, undefined, CAT)!, uid: 'opale', equipped: true }];
+  poserLInventaire(c, [{ ...itemFromTrappingById('opale-de-test', idsDeTest, undefined, undefined, CAT)!, uid: 'opale', equipped: true }]);
   recomputeLoadout(c, CAT);
   return c;
 };
@@ -285,7 +286,7 @@ describe('un coup qui ignore le Bonus d’Endurance (ACE 33 l.89 ; LDB 46 l.104)
 
   const PLATES = 2;
   const enPlates = (c: Combatant): Combatant => {
-    c.items = ['plastron', 'brassards', 'jambieres-d-acier', 'heaume'].map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, equipped: true }));
+    poserLInventaire(c, ['plastron', 'brassards', 'jambieres-d-acier', 'heaume'].map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, equipped: true })));
     recomputeLoadout(c, CAT);
     return c;
   };

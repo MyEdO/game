@@ -77,6 +77,7 @@ describe('Détermination contre un Inconscient porté (LDB 16 l.117, LDB 17 l.61
       { sorte: 'fait', fait: { genre: 'reserve', cible: h.id, camp: 'groupe', champ: 'resolve', valeur: -1, total: 0 }, nom: 'H', source: { entite: { kind: 'action', id: 'determination-etat' } } },
       { sorte: 'fait', fait: { genre: 'etat', cible: h.id, camp: 'groupe', id: 'inconscient', porte, valeur: -1 }, nom: 'H' },
       expect.objectContaining({ sorte: 'fait', fait: { genre: 'etat', cible: h.id, camp: 'groupe', id: 'assourdi', valeur: 1 } }),
+      { sorte: 'fait', fait: { genre: 'effet', cible: h.id, camp: 'groupe', effetActif: { libelle: 'Détermination (conscience)' }, valeur: 1, duree: { rounds: 1 } }, nom: 'H' },
     ]);
 
     const lignes = finDeRound();

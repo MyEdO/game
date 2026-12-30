@@ -9,6 +9,7 @@ import { fireTurnStartTriggers } from './turnHooks';
 import { poserDansBarre, RANGS_RAPIDES } from '../dispositionConsole';
 import type { Combatant, ItemInstance } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { poserLInventaire } from '../../engine/items/pose';
 
 const lanceur = (spells: string[]): Combatant =>
   (blessuresSurLeProfil({
@@ -39,13 +40,13 @@ describe('la barre matérialisée à l’ouverture du tour', () => {
       3: { actionId: 'incantation', cle: 'sort-choc' },
     });
 
-    c.items = [objet('it-1', 'potion-de-guerison'), objet('it-2', 'potion-de-guerison'), objet('it-3', undefined)];
+    poserLInventaire(c, [objet('it-1', 'potion-de-guerison'), objet('it-2', 'potion-de-guerison'), objet('it-3', undefined)]);
     ouvrirSonTour(c);
     expect(c.barre?.rangs[4], 'la potion au rang 4, une case par modèle').toEqual({ actionId: 'usage-objet', cle: 'q-objet-potion-de-guerison' });
     expect(rangs(c)[5], 'rien d’autre ne s’écrit').toBe('libre');
     const avant = rangs(c);
 
-    c.items = [];
+    poserLInventaire(c, []);
     ouvrirSonTour(c);
     expect(rangs(c), 'la potion bue, sa case reste à son rang, rien ne bouge').toEqual(avant);
 

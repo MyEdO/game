@@ -20,6 +20,7 @@ import { drFixe } from './engine/tests.testkit';
 import { PASSE } from './noyau/laissezPasser.testkit';
 import { sourceDeLaGraine } from './noyau/rollSeam';
 import { poserLesBlessures } from './engine/characteristics';
+import { poserLInventaire } from './engine/items/pose';
 
 export let banc: Banc;
 
@@ -53,13 +54,13 @@ export function coup({ seed = 1199730150, roll = 44, double = true, current = 2,
   if (vehicule) b.combatants[b.combatants.indexOf(ennemis[0])] = ennemis[0] = spawnEnemy({ vehicule }, ennemis[0].id, ennemis[0].pos!, sourceDeLaGraine);
   const [cible, pretre] = ennemis;
   if (coque != null) poserLesBlessures(cible, { ...cible.wounds, current: coque });
-  pretre.items = (pretre.items ?? []).filter((i) => i.kind !== 'armor');
+  poserLInventaire(pretre, (pretre.items ?? []).filter((i) => i.kind !== 'armor'));
   pretre.armour = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 };
   poserLesBlessures(pretre, blessuresDeBase(20, 20, pretre));
   if (martyr) cible.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: { pretre: pretre.id, ajoutAuBE: { bonusOf: 'endurance' } } }] as never;
   if (demoniaque != null) cible.traits = [...(cible.traits ?? []), { id: 'demoniaque', value: demoniaque }] as never;
   if (!vehicule) {
-    cible.items = [...(cible.items ?? []).filter((i) => i.kind !== 'armor'), ...structuredClone(pieces)];
+    poserLInventaire(cible, [...(cible.items ?? []).filter((i) => i.kind !== 'armor'), ...structuredClone(pieces)]);
     cible.armour = { tete: pa, corps: pa, brasG: pa, brasD: pa, jambeG: pa, jambeD: pa };
     if (pieces.length) recomputeLoadout(cible);
     if (endurance != null) cible.characteristics = { ...cible.characteristics, endurance };
@@ -116,7 +117,7 @@ export function carreauEnCombat(): { mage: Combatant; cible: Combatant } {
   const cible = b.combatants.find((c) => c.kind === 'ennemi')!;
   mage.pos = { x: 10, y: 10 };
   cible.pos = { x: 12, y: 10 };
-  cible.items = (cible.items ?? []).filter((i) => i.kind !== 'armor');
+  poserLInventaire(cible, (cible.items ?? []).filter((i) => i.kind !== 'armor'));
   return { mage, cible };
 }
 export const incantationCritique: CastResult = { cast: true, roll: 20, target: 90, sl: drFixe(4), isCritical: true, isFumble: false };

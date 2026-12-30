@@ -28,6 +28,7 @@ import { avecLaPosition } from './compagnies';
 import type { RaisonDuRefus } from '../engine/journal';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { naitreDOffice } from './cascade.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -79,7 +80,7 @@ describe('garnirLaPanoplie — le verdict de main (`refusEmplacementDeMain`) est
   it('hors combat, une arme inéligible n’entre pas en seconde main (LDB 14 l.136)', () => {
     const heros = heroDuDuel();
     const arc = { ...itemFromTrappingById('arc-long', idsDeTest)!, uid: 'arc-du-test' };
-    heros.items = [...(heros.items ?? []), arc];
+    poserLInventaire(heros, [...(heros.items ?? []), arc]);
     avecPartie({ ...etatInitialDuJeu(), party: [heros] }, (partie) => {
       const lu = () => partie.etat().party[0];
       const set = activeLoadout(lu())!;
@@ -177,7 +178,7 @@ describe('gestes d’objet et de fiche en combat — un verdict par famille, cel
   it('evaluerLObjet : refusé en combat (`refusDInventaire`), rien ne change', () => {
     const H0 = heroDuDuel();
     const inconnu = { ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: 'inconnu-1', identified: false as const };
-    H0.items = [...(H0.items ?? []), inconnu];
+    poserLInventaire(H0, [...(H0.items ?? []), inconnu]);
     H0.skills = [...H0.skills, { id: 'evaluation', characteristic: 'intelligence', advances: 10 }, { id: 'intuition', characteristic: 'initiative', advances: 10 }];
     enCombat((partie, H) => {
       const lu = () => partie.etat().battle!.combatants.find((c) => c.id === H.id)!;

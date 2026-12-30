@@ -35,6 +35,7 @@ import { draineCascade } from './cascade.testkit';
 import type { CascadeRoll, CascadeStep } from './pendings/cascade';
 import { cibleDe, evaluateTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
+import { poserLInventaire } from '../engine/items/pose';
 
 const TALENT = 'desarmer-de-la-fixture';
 const LAME = 'lame-de-la-fixture';
@@ -208,7 +209,7 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.304)', () => {
       const lame = garanti(entreeDe('trappings', LAME, CAT), LAME, 'lame de la fixture');
       banc.setState({ campaignNarratif: { ...emptyNarratif(), objets: [{ ...lame, id: GANTELET, capabilities: { disarmImmune: true } }] } });
       const e = vif('e');
-      e.items = [];
+      poserLInventaire(e, []);
       e.weapons = e.weapons.map((w) => (w.uid === uid ? { ...w, trappingId: GANTELET } : w));
       return uid;
     }

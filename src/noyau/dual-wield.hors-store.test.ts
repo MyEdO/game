@@ -40,6 +40,7 @@ import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -399,7 +400,7 @@ describe('Maniement de deux armes au tir (LDB 10 l.763-769 ; LDB 14 l.136)', () 
   function tireur(main: ItemInstance, secondaire: ItemInstance, munitions: ItemInstance[]) {
     seedBattleRng(1);
     const h = mkHero({ ...DEUX_ARMES, characteristics: { ...CHARS(50), 'capacite-de-tir': 60 }, skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 0 }] });
-    h.items = [main, secondaire, ...munitions];
+    poserLInventaire(h, [main, secondaire, ...munitions]);
     h.loadouts = [{ id: 'lo', main: main.uid, secondaire: secondaire.uid }];
     h.activeLoadoutId = 'lo';
     recomputeLoadout(h);
@@ -546,7 +547,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.763-769 ; LDB 14 l.136
     porteur.talents = [{ talentId: 'maniement-de-deux-armes', times: 1 }] as Combatant['talents'];
     porteur.characteristics = { ...CHARS(95), 'capacite-de-tir': 95 } as Combatant['characteristics'];
     porteur.skills = [...porteur.skills, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 0 }];
-    porteur.items = [main, secondaire, ...munitions];
+    poserLInventaire(porteur, [main, secondaire, ...munitions]);
     porteur.loadouts = [{ id: 'lo', main: main.uid, secondaire: secondaire.uid }];
     porteur.activeLoadoutId = 'lo';
     recomputeLoadout(porteur);

@@ -29,6 +29,7 @@ import type { AttackResult } from '../engine/combat';
 import { MAIN_RENDUE } from './effets/marche';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -71,7 +72,7 @@ function startFight(seed: number, opts: { pa?: ArmourPoints; gmSeat?: number } =
   const E = b.combatants.find((c) => c.kind === 'ennemi')!;
   E.important = true; // LDB 18 l.44 : hors Mort subite
   const pa = opts.pa ?? SANS_PA;
-  H.items = []; // aucune pièce portée à départager : le PA du héros se dérive de sa mutation, celui de l'ennemi est son profil
+  poserLInventaire(H, []); // aucune pièce portée à départager : le PA du héros se dérive de sa mutation, celui de l'ennemi est son profil
   H.mutations = [mutationDePA(pa)];
   recomputeLoadout(H);
   E.armour = { ...pa };

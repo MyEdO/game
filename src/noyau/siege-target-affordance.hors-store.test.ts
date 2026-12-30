@@ -8,6 +8,7 @@ import { hoverTargeting } from './targeting';
 import type { Scene } from './monde/scene';
 import { testScene } from '../scenes/test-fixture';
 import type { Weapon } from '../engine/types';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -49,7 +50,7 @@ describe('Affordance — structures réservées aux armes de siège', () => {
     const { S, H } = start('mur-en-pierre');
     // Arme simple (épée, mêlée, SANS Atout Siège), au contact de la face de la structure.
     const sword = itemFromTrappingById('arme-simple', idsDeTest)!; sword.equipped = true;
-    H.items = [sword]; H.loadouts = undefined; H.activeLoadoutId = undefined; recomputeLoadout(H);
+    poserLInventaire(H, [sword]); H.loadouts = undefined; H.activeLoadoutId = undefined; recomputeLoadout(H);
     H.pos = { x: 1, y: 2 }; // adjacent à la face (2,2) de l'arête E
     expect(H.weapons.length).toBeGreaterThan(0); // sanity : une option d'arme existe
     expect(hoverTargeting(banc.getState, H, S).kind).toBe('none'); // mur imparable à l'épée → pas de cible

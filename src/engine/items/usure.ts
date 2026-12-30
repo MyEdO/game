@@ -33,7 +33,7 @@ import type { Applique, DureeDuFait, FaitDObjet } from '../faits';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { campOf } from '../relations';
 import { recomputeLoadout, ajouterLesArmesSansObjet, armesAlterees, mainsNuesDe, estUneVraieArme } from './armesDuPorteur';
-import { unitesDeLObjet, retirerLesUnites, valeurDeLObjet } from './inventaire';
+import { prisesEntieres, unitesDeLObjet, retirerLesUnites, valeurDeLObjet } from './inventaire';
 import { avantagesDuModele } from './mecanisme';
 import { objetTenu, gabaritDObjet } from './gabarit';
 import { wornArmourPoints } from './armure';
@@ -475,14 +475,13 @@ export function detruireLObjetVise(c: Combatant, uid: string, cat: Catalogue = c
 export const objetsDissous = (c: Combatant, vise: FiltreDObjet, cat: Catalogue): string[] =>
   objetsVisables(c, vise, cat).flatMap((o) => (o.lieu === 'surLui' ? [] : [o.uid]));
 
-/** Vide les contenants `uids` de `c` de ce qui n'est pas détruit : il tombe (`tombe`), quitte `c` et se rend, ou reste à `c`, en vrac.
- *  VDM 69 l.269 */
-export function viderLesContenants(c: Combatant, uids: readonly string[], tombe: boolean, cat: Catalogue): ItemInstance[] {
+/** Vide les contenants `uids` de `c` de ce qui n'est pas détruit : il tombe (`tombe`), quitte `c` (`retirerLesUnites`, dit dans `a`, sous `source`) et se
+ *  rend, ou reste à `c`, en vrac. VDM 69 l.269 */
+export function viderLesContenants(c: Combatant, uids: readonly string[], tombe: boolean, a: Applique, source: SourceDuFait | undefined, cat: Catalogue): ItemInstance[] {
   const contenu = (c.items ?? []).filter((it) => it.inside !== undefined && uids.includes(it.inside) && !uids.includes(it.uid));
   for (const it of contenu) it.inside = undefined;
   if (!tombe || !contenu.length) return [];
-  c.items = c.items!.filter((it) => !contenu.includes(it));
-  recomputeLoadout(c, cat);
+  retirerLesUnites(c, prisesEntieres(c, contenu), a, source, cat);
   return contenu;
 }
 

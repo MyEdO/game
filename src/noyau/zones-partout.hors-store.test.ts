@@ -40,6 +40,7 @@ import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { perceivedTiles } from './visionState';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { poserLInventaire } from '../engine/items/pose';
 
 const AGILITE = { characteristic: 'agilite', difficulty: 'intermediaire' } as const satisfies FlowTest;
 const BLESSE = surLOccupant({ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true });
@@ -355,7 +356,7 @@ describe('les flammes que l’on porte', () => {
   it('la torche tenue s’éteint et se range, la lanterne reste en main (ISS 12 l.19 ; LDB 74 l.56)', () => {
     const tenir = (id: string): boolean => {
       const banc = promenade(6), h = structuredClone(qui(banc, 'h')), objet = { ...itemFromTrappingById(id, idsDeTest)!, uid: id, equipped: true };
-      h.items = [objet];
+      poserLInventaire(h, [objet]);
       recomputeLoadout(h, banc.getState().catalogue);
       banc.setState((s) => ({ party: s.party.map((x) => (x.id === 'h' ? h : x)) }));
       lancer(banc, SOUFFLE, 'h');

@@ -30,6 +30,7 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 // LDB 21 l.33
 /** Le jet de l'attaquant, réussi de 2 DR. */
@@ -61,7 +62,7 @@ const scene = (): Scene =>
 
 const armeDe = (c: Combatant, id: string): Weapon => {
   const it: ItemInstance = { ...garanti(itemFromTrappingById(id, idsDeTest, objetDeTest, undefined, CAT), id, 'trapping'), uid: id, equipped: true };
-  c.items = [it];
+  poserLInventaire(c, [it]);
   recomputeLoadout(c, CAT);
   return garanti(c.weapons.find((w) => w.uid === id), id, 'arme dérivée');
 };

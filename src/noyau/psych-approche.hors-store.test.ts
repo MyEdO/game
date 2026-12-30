@@ -16,6 +16,7 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { nomDe } from '../engine/nom';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { poserLInventaire } from '../engine/items/pose';
 
 const CAT = catalogueDuBanc();
 
@@ -58,7 +59,7 @@ describe('Approche sous Peur (store)', () => {
     }, CAT);
     const narratif = { ...emptyNarratif(), objets: [sceau] };
     const item = { ...itemFromTrappingById(sceau.id, idsDeTest, objetDuNarratif(narratif))!, equipped: true };
-    E.items = [item];
+    poserLInventaire(E, [item]);
     H.psychState = [];
     H.psychTraits = parsePsychTraits([{ id: 'effraye', arg: groupe }]).psychTraits;
     banc.setState({ campaignNarratif: narratif, pendingCascade: null });
@@ -108,7 +109,7 @@ describe('Approche sous Peur (store)', () => {
     expect(pdv().conditions.some((etat) => etat.id === 'brise')).toBe(true);
 
     const porteur = banc.getState().battle!.combatants.find((c) => c.id === E.id)!;
-    porteur.items = [{ ...item, equipped: false }];
+    poserLInventaire(porteur, [{ ...item, equipped: false }]);
     approachFearTrigger(banc.getState, banc.setState, porteur, { x: 15, y: 10 }, { x: 12, y: 10 });
     expect(banc.getState().pendingCascade).toBeNull();
   });

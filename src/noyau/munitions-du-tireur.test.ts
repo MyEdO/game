@@ -12,6 +12,7 @@ import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { TrappingData } from '../data';
 import type { Combatant, Weapon } from '../engine/types';
+import { poserLInventaire } from '../engine/items/pose';
 
 const ARME = 'arme-de-fixture';
 const MUNITION = 'munition-de-fixture';
@@ -34,7 +35,7 @@ const resoudre: TrappingResolver = (id) => FIXTURES[id];
 /** Un tireur à l'arme de fixture chargée de sa munition ; rend le tireur et son arme. */
 function tireur(over: SurchargeDeCombattant): { c: Combatant; arme: Weapon } {
   const c = combattantDeTest({ id: 'tireur', label: 'Tireur', ...over });
-  c.items = [itemFromTrappingById(ARME, idsDeTest, resoudre)!, { ...itemFromTrappingById(MUNITION, idsDeTest, resoudre)!, qty: 10 }];
+  poserLInventaire(c, [itemFromTrappingById(ARME, idsDeTest, resoudre)!, { ...itemFromTrappingById(MUNITION, idsDeTest, resoudre)!, qty: 10 }]);
   recomputeLoadout(c);
   const arme = c.weapons.find((w) => w.type === 'distance')!;
   loadWeapon(resoudre, c, arme);
@@ -59,7 +60,7 @@ describe('#5252 — qui tire sa munition', () => {
 
   it('la créature sans munition tire son arme nue', () => {
     const { c, arme } = tireur({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST });
-    c.items = c.items!.filter((i) => i.kind !== 'ammo');
+    poserLInventaire(c, c.items!.filter((i) => i.kind !== 'ammo'));
     expect(tir(c, arme)).toEqual({ degats: { plusBF: false, flat: 4 }, atouts: [] });
   });
 });

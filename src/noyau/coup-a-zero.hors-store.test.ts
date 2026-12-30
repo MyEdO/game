@@ -22,6 +22,7 @@ import { issue } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -130,7 +131,7 @@ describe('Personnage : Critique par les Blessures et Mort subite selon combat-aa
   const figurant = (current: number): Combatant => {
     const f = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Figurant', seed: 2 });
     f.id = 'fig'; f.kind = 'ennemi'; f.porteurDeFiche = FICHE_DE_TEST; f.important = false; f.pos = { x: 6, y: 5 };
-    f.items = []; f.loadouts = undefined; f.activeLoadoutId = undefined; recomputeLoadout(f); // sans armure : aucune Déviation (LDB 63 l.30)
+    poserLInventaire(f, []); f.loadouts = undefined; f.activeLoadoutId = undefined; recomputeLoadout(f); // sans armure : aucune Déviation (LDB 63 l.30)
     poserLesBlessures(f, { ...f.wounds, current });
     return f;
   };

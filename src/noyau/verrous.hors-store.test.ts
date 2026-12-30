@@ -43,6 +43,7 @@ import {
 } from './monde/scene';
 import { jeterAuRound, jouerLeRound, testEtendu } from './testEtendu.testkit';
 import { frapperLaPorte, porteFrappee } from './porteAEnfoncer.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 const SERRURE: Verrou = { genre: 'serrure', qualite: 'securisee', cle: { id: 'clef' } };
 const PORTE = (verrous: Verrou[]): WallSeg => ({ x: 1, y: 1, side: 'N', door: true, closed: true, verrous });
@@ -59,7 +60,7 @@ const objet = (id: string): ItemInstance => garanti(itemFromTrappingById(id, ids
 function heros(items: string[] = [], crocheteur = false): Combatant {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
   h.skills = [...h.skills.filter((s) => s.id !== 'crochetage'), ...(crocheteur ? [{ id: 'crochetage', characteristic: 'dexterite' as const, advances: 20 }] : [])];
-  h.items = items.map(objet);
+  poserLInventaire(h, items.map(objet));
   h.characteristics = { ...h.characteristics, dexterite: 60, force: 45 };
   return h;
 }

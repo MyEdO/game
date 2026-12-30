@@ -28,6 +28,7 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { ItemInstance } from '../engine/types';
 import type { SizeCategory } from '../engine/size';
 import { refusDeConsommer } from './verdictDeConsommation';
+import { poserLInventaire } from '../engine/items/pose';
 
 /** Verse le Vétéran en Métier (Herboriste). MSRC 09 l.11 */
 const herboriste = (h: Combatant): void => { h.skills = [...h.skills, { id: 'metier', spec: 'herboriste', characteristic: 'dexterite', advances: 1 }]; };
@@ -35,7 +36,7 @@ const herboriste = (h: Combatant): void => { h.skills = [...h.skills, { id: 'met
 /** Un banc dont le Vétéran porte le produit `trappingId` (uid `produit`), sa fiche ajustée par `fiche`. */
 function avecLeProduit(trappingId: string, fiche: (h: Combatant) => void = () => {}): { banc: Banc } {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Vétéran', seed: 1601 });
-  h.items = [...(h.items ?? []), { ...itemFromTrappingById(trappingId, idsDeTest)!, uid: 'produit' }];
+  poserLInventaire(h, [...(h.items ?? []), { ...itemFromTrappingById(trappingId, idsDeTest)!, uid: 'produit' }]);
   fiche(h);
   return { banc: ouvrirLeBanc({ graine: 7, etat: { party: [h] } }) };
 }

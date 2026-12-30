@@ -6,10 +6,12 @@
  * combattant. Aucune lecture du corpus de données, hors les États que pose `tombeDeTest`.
  */
 import { ELAN_NUL } from './elan';
-import { CHAR_KEYS, LOCALISATIONS_DE_COUP, type ActiveEffect, type Characteristics, type Combatant } from './types';
+import { CHAR_KEYS, LOCALISATIONS_DE_COUP, type ActiveEffect, type Characteristics, type Combatant, type ItemInstance } from './types';
 import { EFFET_DISTRAIT } from './effetsActifs';
 import { blessuresPosees, poserLesBlessures } from './characteristics';
 import { applyZeroWounds } from './conditions';
+import { rangerLesObjets } from './items/reception';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { tableTotale } from '../lib/tableTotale';
 import type { PorteurDeFiche } from './statblock';
 
@@ -77,3 +79,10 @@ export function tombeDeTest(c: Combatant): Combatant {
 /** L'effet distrait que pose un Distraire du LDB gagné (`effetDurable` des `effects` du Talent `distraire`), `left` Rounds à
  *  courir, borné à la rencontre. LDB 10 l.362 */
 export const distraitDeTest = (left = 2): ActiveEffect => ({ label: 'Distrait', effectId: EFFET_DISTRAIT, bonus: 0, duration: { scale: 'rounds', left }, finDeRencontre: true });
+
+/** Un clone de `c`, l'objet `it` rangé dans son inventaire (`rangerLesObjets`). */
+export function avecObjet(c: Combatant, it: ItemInstance, cat?: Catalogue): Combatant {
+  const clone: Combatant = structuredClone(c);
+  rangerLesObjets(clone, [structuredClone(it)], cat);
+  return clone;
+}

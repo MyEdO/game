@@ -13,6 +13,7 @@ import { AUX_ORDRES, EN_SCENE, menerALaScene, pageDeLaFaction } from '../../../h
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { demarrer } from '../page';
 import { JEU, partie } from '../partie';
+import { poserLInventaire } from '../../../src/engine/items/pose';
 
 const JOUEUR = { ...JEU, id: `${JEU.id}-joueur` };
 const ouvrirLaPage = (stockage?: Stockage) => pageDeLaFaction({ demarrer, jeu: JEU, partie }, stockage);
@@ -118,7 +119,7 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
   const chargee = (p: Page, sac: Record<string, number>): Page => {
     const save = lireLaSauvegarde(p.stockage, JOUEUR, AUTO_SLOT)!;
     const [chef] = save.data.party;
-    chef.items = [...chef.items ?? [], ...Object.entries(sac).flatMap(([id, n]) => Array.from({ length: n }, (_, i) => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: `${id}-${i}` })))];
+    poserLInventaire(chef, [...chef.items ?? [], ...Object.entries(sac).flatMap(([id, n]) => Array.from({ length: n }, (_, i) => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: `${id}-${i}` })))]);
     const stockage = stockageEnMemoire();
     ecrireLaSauvegarde(stockage, JOUEUR, AUTO_SLOT, save);
     return ouvrirLaPage(stockage);

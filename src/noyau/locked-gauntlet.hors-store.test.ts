@@ -25,6 +25,7 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -34,8 +35,8 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 function auGroupe(n: number): void {
   const h = heroDuDuel();
   const gantelets = Array.from({ length: n }, (_, i) => ({ ...itemFromTrappingById('gantelet-verrouille', idsDeTest)!, uid: `g${i + 1}` }));
-  h.items = [...(h.items ?? []), ...gantelets];
-  loadoutSetSlot(h, h.activeLoadoutId!, 'secondaire', h.items.find((i) => i.trappingId === 'dague')!.uid, banc.getState().catalogue);
+  poserLInventaire(h, [...(h.items ?? []), ...gantelets]);
+  loadoutSetSlot(h, h.activeLoadoutId!, 'secondaire', h.items!.find((i) => i.trappingId === 'dague')!.uid, banc.getState().catalogue);
   recomputeLoadout(h, banc.getState().catalogue);
   banc.setState({ screen: 'campaign', party: [h] });
 }
@@ -172,7 +173,7 @@ describe('Main ensanglantée : le gantelet porté retient l’arme et l’Action
     auGroupe(0);
     const { H, E } = auCombat();
     const ennemi = (): Combatant => reluDans(banc.getState, E);
-    ennemi().items = [...(ennemi().items ?? []), { ...itemFromTrappingById('gantelet-verrouille', idsDeTest)!, uid: 'g1', equipped: true }];
+    poserLInventaire(ennemi(), [...(ennemi().items ?? []), { ...itemFromTrappingById('gantelet-verrouille', idsDeTest)!, uid: 'g1', equipped: true }]);
     ennemi().handGates = ['main'];
     const armes = ennemi().weapons.map((w) => w.uid);
     deDeCombat(99);

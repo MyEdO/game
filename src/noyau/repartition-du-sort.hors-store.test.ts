@@ -27,6 +27,7 @@ import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { harmOfOps, spellActionValue } from './monde/aiSpellValue';
 import { emptyScene } from './monde/scene';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 const CAT = catalogueDuProcessus();
 const CIBLES = ['c1', 'c2', 'c3'];
@@ -36,7 +37,7 @@ function auCombat({ lanceurEn = 'heros', ciblesEn = 'ennemi', groupes = [], sieg
   const lanceur = combattantDeTest({ id: 'l', label: 'L', kind: lanceurEn, pos: { x: 4, y: 4, z: 0 }, characteristics: { 'force-mentale': 80, intelligence: 40, sociabilite: 40 }, wounds: blessuresDeBase(60) });
   const cibles = CIBLES.map((id, i) => combattantDeTest({ id, label: id.toUpperCase(), kind: ciblesEn, groups: groupes, pos: { x: 3 + i, y: 5, z: 0 }, wounds: blessuresDeBase(60) } as Partial<Combatant>));
   const tous = [lanceur, ...cibles];
-  for (const c of tous) { c.items = [{ ...itemFromTrappingById('epee', idsDeTest, undefined, undefined, CAT)!, equipped: true }]; recomputeLoadout(c, CAT); }
+  for (const c of tous) { poserLInventaire(c, [{ ...itemFromTrappingById('epee', idsDeTest, undefined, undefined, CAT)!, equipped: true }]); recomputeLoadout(c, CAT); }
   const order = tous.map((c) => c.id);
   const battle: BattleState = {
     combatants: tous, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,

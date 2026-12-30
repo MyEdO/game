@@ -24,6 +24,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { desDe } from '../engine/dice.testkit';
 import { attaquePosee } from './attaque.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -69,7 +70,7 @@ function premiereFrappe({ roll, cible: over = {}, pieces = [], arme = epee, rete
   applyOps(heros, opsDuHeros, { auteurId: null, idNeuf: idsDeTest });
   const cible = mk('ennemi', 'cible', { pos: { x: 1, y: 0 }, conditions: [{ id: 'surpris' }], ...over } as never); // LDB 16 l.135
   const voisin = mk('ennemi', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.769
-  if (pieces.length) { cible.items = structuredClone(pieces); recomputeLoadout(cible); }
+  if (pieces.length) { poserLInventaire(cible, structuredClone(pieces)); recomputeLoadout(cible); }
   const battle = {
     combatants: [heros, cible, voisin], order: ['bretteur', 'cible', 'voisin'], baseOrder: ['bretteur', 'cible', 'voisin'],
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),

@@ -4,6 +4,7 @@ import { recomputeLoadout } from './items/armesDuPorteur';
 import { emptyArmour } from './items/charge';
 import type { Combatant, ItemInstance } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { poserLInventaire } from './items/pose';
 
 /**
  * Un poste d'artillerie monte une arme sur un servant via le chemin d'équipement NORMAL : l'`ItemInstance`
@@ -36,7 +37,7 @@ describe('recomputeLoadout — propage mountSide de l’ItemInstance à l’arme
 
   it('une arme NON montée n’a pas de mountSide (régression : champ optionnel)', () => {
     const c = gunner();
-    c.items = [{ ...gunItem, uid: 'gun2', mountSide: undefined }];
+    poserLInventaire(c, [{ ...gunItem, uid: 'gun2', mountSide: undefined }]);
     recomputeLoadout(c);
     expect(c.weapons.find((w) => w.uid === 'gun2')?.mountSide).toBeUndefined();
   });
@@ -45,7 +46,7 @@ describe('recomputeLoadout — propage mountSide de l’ItemInstance à l’arme
 describe('recomputeLoadout — SERVIR un poste (mannedPoste) : canon dérivé, taguée mountSide, HORS inventaire', () => {
   it('le chef de pièce qui sert un poste reçoit le canon en arme active (côté du POSTE), pas dans ses items', () => {
     const c = gunner();
-    c.items = []; // aucune arme en inventaire — le canon vient du poste, pas du sac
+    poserLInventaire(c, []); // aucune arme en inventaire — le canon vient du poste, pas du sac
     // Le CHEF est `crewIds[0]` (RAW AA 79 l.5 : « ils nomment l'un d'entre eux pour effectuer le Test ») — seul lui
     // dérive l'arme de tir (les membres SUPPORT occupent la pièce sans la tirer).
     c.mannedPoste = { item: { ...gunItem, uid: 'cannon', mountSide: undefined }, side: 'babord', crewIds: ['cap'] };

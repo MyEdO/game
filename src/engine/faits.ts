@@ -13,6 +13,7 @@ import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import type { GenreDeDepot } from './activities';
 import type { SensDuPrix } from './bargain';
+import { refKey } from './careerSlots';
 import type { UniteDElan } from './elan';
 import type { ChampsDesReserves } from './modeleDeProgression';
 import type { Designe, EntreeDuJournal, SourceDuFait } from './journal';
@@ -328,7 +329,8 @@ export type OpAppliquee = GameOp extends infer O ? (O extends unknown ? Applique
 export type OpLevable = Extract<OpAppliquee, { op: 'grantTrait' | 'effetDurable' | 'maladresseIgnoree' | 'premierCoupAmorti' | 'reportDesBlessures' | 'loseTurn' | 'commission' }>;
 
 /** Une op posée sur la cible (`valeur` 1) ou un effet consommé, levé (`valeur` −1), dont l'entrée dit l'origine par la
- *  source de son lot (`sourceDuLot`) ; ou un effet actif qui prend fin (−1) ou est prolongé (0), nommé dans le fait. */
+ *  source de son lot (`sourceDuLot`) ; ou un effet actif posé hors de toute op (1), qui prend fin (−1) ou est prolongé (0),
+ *  nommé dans le fait. */
 export type FaitDEffet = FaitSurUneCible & {
   genre: 'effet';
   /** Durée de la pose, quand elle est bornée. */
@@ -346,6 +348,8 @@ export type FaitDEffet = FaitSurUneCible & {
    *  comme sa pastille : son libellé et l'entité qui l'a posé (`sourceDuLot`) ; `demeure` quand un autre effet de la
    *  même entité tient encore. */
   | { effetActif: SourceDuFait; valeur: -1; demeure?: true; duree?: never }
+  /** Le même, posé hors de toute op (`debutDEffet`). LDB 17 l.59-61 */
+  | { effetActif: SourceDuFait; valeur: 1; duree: Exclude<DureeDuFait, { parRound: number }> }
   /** Le même, prolongé de `duree`. LDB 47 l.309 ; LRCC 23 l.107 */
   | { effetActif: SourceDuFait; valeur: 0; duree: { rounds: number } }
 );
@@ -690,6 +694,16 @@ export const objetPossede = (it: Pick<ItemInstance, 'trappingId' | 'label' | 'sp
   (it.trappingId
     ? { trapping: it.trappingId, nom: it.spec ? refLabel('trappings', { id: it.trappingId, spec: it.spec }, it.label, cat) : dataLabel(it.label) }
     : { custom: dataLabel(it.label) });
+
+/** Les faits `possession` des mouvements `biens` de `cible`, sous `source` : un par bien, son trapping et sa spécialisation, sinon son libellé, ses unités signées sommées. */
+export function faitsParBien(cible: Combatant, biens: readonly { it: ItemInstance; n: number }[], source: SourceDuFait | undefined, cat: Catalogue): EntreeDuJournal[] {
+  const parBien = new Map<string, { it: ItemInstance; n: number }>();
+  for (const { it, n } of biens) {
+    const cle = it.trappingId ? refKey(it.trappingId, it.spec) : it.label;
+    parBien.set(cle, { it: parBien.get(cle)?.it ?? it, n: (parBien.get(cle)?.n ?? 0) + n });
+  }
+  return [...parBien.values()].map(({ it, n }) => entreeDeFait(cible, faitDePossession(cible, objetPossede(it, cat), n), source));
+}
 
 /** Le fait d'argent de `valeur` sous de cuivre (signée) sur `cible`. */
 export const faitDArgent = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number): FaitDArgent =>

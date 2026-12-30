@@ -31,6 +31,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -128,7 +129,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
   // ── Tester des objets magiques (voie ACE — coexiste avec l'identification ADE II) ────────────────
   function armArtefact() {
     const h = hero();
-    h.items = [...(h.items ?? []), { uid: 'art1', name: 'Amulette étrange', kind: 'trapping', qualities: [], enc: 0, equipped: false, identified: false } as never];
+    poserLInventaire(h, [...(h.items ?? []), { uid: 'art1', name: 'Amulette étrange', kind: 'trapping', qualities: [], enc: 0, equipped: false, identified: false } as never]);
     banc.setState({ party: [...banc.getState().party] });
   }
   const artefact = () => hero().items!.find((i) => i.uid === 'art1')!;
@@ -146,10 +147,10 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
   // ── Entraînement avec une arme inhabituelle ────────────────────────────────────────────────────
   function armUnusualWeapon() {
     const h = hero();
-    h.items = [...(h.items ?? []), {
+    poserLInventaire(h, [...(h.items ?? []), {
       uid: 'wm1', trappingId: 'couteau-de-harald', name: 'Couteau de Harald', kind: 'melee',
       qualities: [], enc: 0, equipped: false, requiresMastery: true,
-    } as never];
+    } as never]);
     banc.setState({ party: [...banc.getState().party] });
   }
 

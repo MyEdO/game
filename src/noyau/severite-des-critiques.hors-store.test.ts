@@ -21,6 +21,7 @@ import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { PASSE } from './laissezPasser.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 let H: Combatant;
@@ -28,7 +29,7 @@ let E: Combatant;
 beforeEach(() => {
   banc = ouvrirLeBanc({ cadence: 'manuel' });
   [H, E] = (['heros', 'ennemi'] as const).map((kind, x) => combattantDeTest({ id: kind, label: kind, kind, pos: { x, y: 0 }, weapons: [] }));
-  E.items = [{ ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: 'arme', equipped: true, hand: 'main' } as never];
+  poserLInventaire(E, [{ ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: 'arme', equipped: true, hand: 'main' } as never]);
   recomputeLoadout(E, banc.getState().catalogue);
   poserLesBlessures(H, { ...blessuresDeBase(12, 12, H), current: 1 });
   const battle: BattleState = { combatants: [H, E], order: [E.id, H.id], baseOrder: [E.id, H.id], turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null };

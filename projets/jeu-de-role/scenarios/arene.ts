@@ -10,13 +10,11 @@ import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
  * voyage (#T2). Point d'entrée Playwright de la recette navigateur.
  */
 function groupe(idNeuf: FabriqueDId) {
-  const party = groupeVitrineDeScenario(idNeuf);
   // De quoi tester voyage (rations) et marchands sans grinder la zone 1.
-  for (const h of party) {
+  return groupeVitrineDeScenario(idNeuf).map((h) => {
     const ration = itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(h));
-    if (ration) h.items = [...(h.items ?? []), ration];
-  }
-  return party;
+    return ration ? { ...h, items: [...(h.items ?? []), ration] } : h;
+  });
 }
 
 export const scenario: TestScenario = {

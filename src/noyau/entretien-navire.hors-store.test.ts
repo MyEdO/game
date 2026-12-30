@@ -33,6 +33,7 @@ import { poser } from './combatDeTest.testkit';
 import { surfaceTientLaMain } from './modalArbiter';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 const ACTIVITE = 'entretien-de-test';
 const REGLE_DU_LIEU = 'lieu-de-l-entretien-du-navire';
@@ -76,7 +77,7 @@ function heros(index: number, spec?: string, pieces = 0) {
   const piecesDetachees = Array.from({ length: pieces }, () => ({
     ...customTrapping('Pièces de test', idsDeTest), enc: 1, capabilities: { shipParts: true },
   }));
-  h.items = [...(h.items ?? []), ...piecesDetachees];
+  poserLInventaire(h, [...(h.items ?? []), ...piecesDetachees]);
   return h;
 }
 
@@ -252,8 +253,9 @@ describe('Entretien du navire (MDG 80 l.39-43)', () => {
     const avant = get().journal.length;
     saisir(get, 6);
     const faits = get().journal.slice(avant).filter((e) => e.sorte === 'fait');
-    expect(faits.map((e) => e.sorte === 'fait' && e.fait.genre)).toEqual(['possession', 'possession', 'possession', 'blessures']);
-    expect(faits[3]).toEqual({
+    expect(faits.map((e) => e.sorte === 'fait' && e.fait.genre)).toEqual(['possession', 'blessures']);
+    expect(faits[0]).toMatchObject({ fait: { genre: 'possession', valeur: -3 } });
+    expect(faits[1]).toEqual({
       sorte: 'fait', nom: nomDe(coque), source: { entite: { kind: 'activite', id: ACTIVITE } },
       fait: { genre: 'blessures', cible: 'navire-essai', camp: 'groupe', valeur: 6 },
     });

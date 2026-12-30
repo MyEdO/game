@@ -44,6 +44,7 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import type { MenaceId } from '../engine/menace';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -296,7 +297,7 @@ describe('une bande par MALADIE', () => {
 describe('Exposition (chaleur) : la vague suivante se rebâtit sur l’état courant', () => {
   it('l’Exténué du premier échec gardé pèse sur la cible de la vague 1, comme sur un Test monté à neuf', () => {
     const h1 = h('h1');
-    h1.items = [{ uid: 'sac', trappingId: 'grand-sac', label: 'Grand sac à dos', kind: 'misc', qualities: [], equipped: true, enc: 3 } as never];
+    poserLInventaire(h1, [{ uid: 'sac', trappingId: 'grand-sac', label: 'Grand sac à dos', kind: 'misc', qualities: [], equipped: true, enc: 3 } as never]);
     set({ party: [h1], pendingCascade: null, journal: [] } as never);
     applyEffects(get, set, [{ type: 'exposureNight', kind: 'chaleur', count: 2, target: 'groupe' }]);
     const cur = () => { const c = get().pendingCascade!; return c.participants[c.cursor]; };
@@ -425,8 +426,8 @@ describe('SONDE B — ids de bande UNIQUES dans la séquence', () => {
 describe('SONDE D — Exposition (chaleur) de bout en bout : délestage → vague N+1', () => {
   it('h1, délesté, rate la vague 1 au rang 1 ; h2 la rate au rang 2', () => {
     const heavy = { uid: 'sac', trappingId: 'grand-sac', label: 'Grand sac à dos', kind: 'misc', qualities: [], equipped: true, enc: 3 } as never;
-    const h1 = h('h1'); h1.items = [heavy];
-    const h2 = h('h2'); h2.items = [];
+    const h1 = h('h1'); poserLInventaire(h1, [heavy]);
+    const h2 = h('h2'); poserLInventaire(h2, []);
     set({ party: [h1, h2], pendingCascade: null, journal: [] } as never);
     applyEffects(get, set, [{ type: 'exposureNight', kind: 'chaleur', count: 2, target: 'groupe' }]);
     const cur = () => { const c = get().pendingCascade!; return c.participants[c.cursor]; };

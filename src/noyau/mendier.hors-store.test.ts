@@ -51,6 +51,7 @@ import { issueDeMarge } from '../engine/issueDeTest';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { desDuTest } from '../engine/dice.testkit';
 import { testOuvert } from './testDeScene.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -101,7 +102,7 @@ describe('Formula `{dr}` — le DR du Test courant (LDB 09 l.97 « Bonus de Soci
 describe('op `money` — la bourse PERSONNELLE de la cible (bourse = trapping, LDB 61 l.29)', () => {
   it('crédite un héros qui n’a PAS de bourse : l’instance est créée', () => {
     const h = heros(45);
-    h.items = (h.items ?? []).filter((i) => i.trappingId !== 'bourse');
+    poserLInventaire(h, (h.items ?? []).filter((i) => i.trappingId !== 'bourse'));
     expect(bourseOf(h)).toEqual({ gold: 0, silver: 0, brass: 0 });
     const lignes = applyOps(h, [{ op: 'money', montant: { brass: 37 } }], { auteurId: null, idNeuf: idsDeTest, label: 'Mendier' });
     expect(bourseBrass(h)).toBe(37);
@@ -111,7 +112,7 @@ describe('op `money` — la bourse PERSONNELLE de la cible (bourse = trapping, L
 
   it('débit BORNÉ à 0 : la bourse tombe à zéro ET le fait dit ce qui a RÉELLEMENT été perdu', () => {
     const h = heros(45);
-    h.items = (h.items ?? []).filter((i) => i.trappingId !== 'bourse');
+    poserLInventaire(h, (h.items ?? []).filter((i) => i.trappingId !== 'bourse'));
     applyOps(h, [{ op: 'money', montant: { brass: 10 } }], { auteurId: null, idNeuf: idsDeTest });
     const lignes = applyOps(h, [{ op: 'money', montant: { brass: -50 } }], { auteurId: null, idNeuf: idsDeTest });
     expect(bourseBrass(h)).toBe(0);
@@ -121,7 +122,7 @@ describe('op `money` — la bourse PERSONNELLE de la cible (bourse = trapping, L
 
   it('le montant est une `Formula` : `{dr}` y entre par `ctx.issue`', () => {
     const h = heros(45);
-    h.items = (h.items ?? []).filter((i) => i.trappingId !== 'bourse');
+    poserLInventaire(h, (h.items ?? []).filter((i) => i.trappingId !== 'bourse'));
     reglerLaPartie('mendier-heures-par-jour', 4);
     applyOps(h, [{ op: 'money', montant: { brass: GAIN } }], { auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(3) });
     expect(bourseBrass(h)).toBe(48);
@@ -251,7 +252,7 @@ describe('Échec Stupéfiant (LDB 09 l.97 : « des ennuis ») — la bande RENVO
     reglerLaPartie('mendier-amende-sous', 30);
     const bourseNue = (soc: number, sous: number): Combatant => {
       const h = heros(soc);
-      h.items = (h.items ?? []).filter((i) => i.trappingId !== 'bourse');
+      poserLInventaire(h, (h.items ?? []).filter((i) => i.trappingId !== 'bourse'));
       if (sous) applyOps(h, [{ op: 'money', montant: { brass: sous } }], { auteurId: null, idNeuf: idsDeTest });
       return h;
     };

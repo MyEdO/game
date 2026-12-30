@@ -41,6 +41,7 @@ import { bouclierDeFixture, qualiteDeFixture, SHIELDSMAN_FX } from '../engine/bo
 import { d100 } from '../engine/dice';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { poserLInventaire } from '../engine/items/pose';
 
 const BOUCLIER = bouclierDeFixture(2);
 
@@ -406,10 +407,10 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       placerLAllie(H, A);
       if (port === 'sanglé') {
         const porteur = vif(H);
-        porteur.items = [...(porteur.items ?? []), {
+        poserLInventaire(porteur, [...(porteur.items ?? []), {
           uid: 'bouclier-sangle', kind: 'melee', label: BOUCLIER.label, shield: true, equipped: true, enc: 2,
           qualities: BOUCLIER.qualities, damage: BOUCLIER.damage,
-        }];
+        }]);
         recomputeLoadout(porteur, DUEL_5E);
       }
       const pa = () => LOCALISATIONS_DE_COUP.map((loc) => effectiveArmourAt(vif(A), loc, DUEL_5E));

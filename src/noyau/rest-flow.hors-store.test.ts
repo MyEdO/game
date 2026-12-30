@@ -59,6 +59,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -264,7 +265,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
 
   it('cascade : une MARCHE FORCÉE ratée par un porteur Surchargé verse exactement le fait de +2 Exténué ; réussie, aucun (LDB 51 l.195)', () => {
     const h = banc.getState().party[0];
-    h.items!.push({ uid: 'charge', label: fixtureText('Charge'), kind: 'misc', qualities: [], enc: 100, equipped: false });
+    poserLInventaire(h, [...h.items!, { uid: 'charge', label: fixtureText('Charge'), kind: 'misc', qualities: [], enc: 100, equipped: false }]);
     expect(bandeValidee('marche-forcee', h, true), 'réussie').toEqual([]);
     expect(bandeValidee('marche-forcee', h, false), 'ratée, Surchargé').toMatchObject([{ sorte: 'fait', fait: { genre: 'etat', cible: h.id, id: 'extenue', valeur: 2 } }]);
   });
@@ -279,7 +280,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
     sc.weather = { id: 'pluie' };
     banc.setState({ scene: sc });
     const { party, catalogue } = banc.getState();
-    party[1].items!.push({ ...itemFromTrappingById('tente', idsDeTest, undefined, undefined, catalogue)!, uid: 't', enc: 2, equipped: false });
+    poserLInventaire(party[1], [...party[1].items!, { ...itemFromTrappingById('tente', idsDeTest, undefined, undefined, catalogue)!, uid: 't', enc: 2, equipped: false }]);
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
     banc.getState().fenetreValider('repos');
     const cas = banc.getState().pendingCascade!;

@@ -34,6 +34,7 @@ import { FLOWS } from './rollFlowSpecs';
 import { d100 } from '../engine/dice';
 import { idDeLIncantation, incantationPosee } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLInventaire } from '../engine/items/pose';
 
 const MALUS = 2;
 const AILLEURS = 1;
@@ -193,7 +194,7 @@ describe.each(['4e', '5e'] as const)('DR du porteur à l’Incantation, cœur %s
   it('la fenêtre et la vue des jets nomment chaque DR une fois, armure comprise', () => {
     const c = mage(['malus-du-feu', 'malus-hors-incantation']);
     applyOps(c, [{ ...duFeu, amount: -1, durationRounds: 3 } as GameOp], { auteurId: null, idNeuf: idsDeTest, label: 'Voile', catalogue: cat });
-    c.items = [{ id: 'a1', kind: 'armor', label: 'Plastron', qualities: [], equipped: true, pa: 2, locs: ['corps'] }] as never;
+    poserLInventaire(c, [{ id: 'a1', kind: 'armor', label: 'Plastron', qualities: [], equipped: true, pa: 2, locs: ['corps'] }] as never);
     poser(c);
     banc.setState({
       battle: null,

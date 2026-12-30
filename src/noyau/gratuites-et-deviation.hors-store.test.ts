@@ -18,6 +18,7 @@ import { reluDans } from './combatDeTest.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { jouerLaDefense } from './defenseReactive.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -40,7 +41,7 @@ function monte() {
   const E = enemies[0];
   H.pos = { x: 10, y: 10 }; H.size = 'moyenne';
   poserLesBlessures(H, blessuresDeBase(60, 60, H));
-  H.items = [harnois()];
+  poserLInventaire(H, [harnois()]);
   H.armour = { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 };
   projeterLesEtats(H, [{ id: 'surpris', value: 1 }]);
   E.pos = { x: 11, y: 10 }; E.size = 'enorme';

@@ -24,6 +24,7 @@ import { exposureWaveBand, nextExposureWave } from './nightBands';
 import { applyEffects } from './effets/effets';
 import { faitsDe } from '../engine/faits';
 import { nomDe } from '../engine/nom';
+import { poserLInventaire } from '../engine/items/pose';
 
 const { regles: _regles, ...base } = livreDe(catalogueDuBanc());
 const documents = {
@@ -88,7 +89,7 @@ describe('Exposition et privations au cœur 5e', () => {
   for (const volet of ['froid', 'chaleur'] as const) {
     it(`${volet} — le second échec élargit la portée du premier, le troisième ignore les PA`, () => {
       const h = heros();
-      h.items = [armure(true)];
+      poserLInventaire(h, [armure(true)]);
       const echec = () => applyExposureFailure(h, exposureFailureRank(h, volet), d10(deMin), volet, 0, catalogue, perteSansCritique(catalogue));
       echec();
       expect(solde(h, 'dexterite')).toBe(volet === 'froid' ? -1 : 0);
@@ -107,7 +108,7 @@ describe('Exposition et privations au cœur 5e', () => {
     it(`${volet} — zéro PB, Inconscient sans critique puis mort après BE heures malgré les soins`, () => {
       const h = heros();
       const { get, porteur } = installer(h);
-      h.items = [armure(true)];
+      poserLInventaire(h, [armure(true)]);
       const t = get().gameTime;
       const r = applyExposureFailure(h, 3, d10(deMax), volet, t, catalogue, perteSansCritique(catalogue));
       expect(r.wounds).toBe(7);
@@ -171,7 +172,7 @@ describe('Exposition et privations au cœur 5e', () => {
       uid: 's', kind: 'misc', label: 'Duvet de test', equipped: false, enc: 1, qualities: [], capabilities: { couchage: true },
     };
     const manteau = { ...sac, uid: 'm', label: 'Manteau de test', equipped: true, capabilities: { weatherProtection: true } };
-    h.items = [manteau, sac, { ...sac, uid: 'bis' }];
+    poserLInventaire(h, [manteau, sac, { ...sac, uid: 'bis' }]);
     expect(drDExposition(h, 'froid', catalogueDuJeu5e(), true)).toMatchObject([{ label: sac.label, dr: 2 }]);
     expect(drDExposition(h, 'chaleur', catalogueDuJeu5e())).toMatchObject([{ dr: 1 }]);
     const bande = (auRepos?: boolean) => exposureWaveBand([h], {
@@ -190,15 +191,15 @@ describe('Exposition et privations au cœur 5e', () => {
     }
     expect(drDExposition(h, 'chaleur', catalogue, true)).toMatchObject([{ dr: 1 }]);
     expect(drDExposition(h, 'froid', composer(documents, { coeur: '4e', regles: {} }), true)).toEqual([]);
-    h.items = [{ ...sac, capabilities: { isShelter: true } }];
+    poserLInventaire(h, [{ ...sac, capabilities: { isShelter: true } }]);
     expect(drDExposition(h, 'froid', catalogue, true)).toEqual([]);
   });
 
   it('la chaleur accorde 1 DR sans armure portée et laisse le paquetage après un échec', () => {
     const h = heros();
-    h.items = [armure(true)];
+    poserLInventaire(h, [armure(true)]);
     expect(drDExposition(h, 'chaleur', catalogue)).toEqual([]);
-    h.items = [armure(false)];
+    poserLInventaire(h, [armure(false)]);
     expect(drDExposition(h, 'chaleur', catalogue)).toMatchObject([{ dr: 1 }]);
     expect(drDExposition(h, 'froid', catalogue)).toEqual([]);
     const { get, set, porteur } = installer(h);
@@ -223,7 +224,7 @@ describe('Exposition à la chaleur d’un porteur Surchargé (CRB 085 l.34 ; CRB
   const sous = (coeur: '4e' | '5e') => composer(livre, { coeur, regles: {} });
   const surcharge = (): Combatant => {
     const h = heros();
-    h.items = [{ uid: 'lest', label: 'Lest de test', kind: 'misc', enc: 40, qualities: [], equipped: false }];
+    poserLInventaire(h, [{ uid: 'lest', label: 'Lest de test', kind: 'misc', enc: 40, qualities: [], equipped: false }]);
     return h;
   };
   const sources = (h: Combatant, volet: 'froid' | 'chaleur', coeur: '4e' | '5e') => exposureWaveBand([h], {

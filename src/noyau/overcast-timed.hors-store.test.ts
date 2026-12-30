@@ -26,6 +26,7 @@ import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { desDuTest } from '../engine/dice.testkit';
 import { idDeLIncantation, incantationPosee } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -87,7 +88,7 @@ describe('États récurrents (« un par Round »)', () => {
 
   it('op perRound : Récolte de Rhya produit 1 Ration par Round actif (durée étendue par Surincantation)', () => {
     const c = pair().ally;
-    c.items = [];
+    poserLInventaire(c, []);
     // Durée 1 Round portée à 3 par Surincantation de Durée → 3 Rations (1 par Round actif).
     applyOps(c, [{ op: 'perRound', ops: [{ op: 'giveTrapping', objet: { id: 'ration' } }] }],
       { auteurId: null, idNeuf: idsDeTest, label: 'Récolte de Rhya', defaultDurationRounds: 3 });

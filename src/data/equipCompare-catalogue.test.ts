@@ -7,6 +7,7 @@ import { weaponFromItem } from '../engine/items/lots';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
+import { poserLInventaire } from '../engine/items/pose';
 
 const hero = (p: { weapons?: Partial<Weapon>[]; items?: Partial<ItemInstance>[] }): Combatant =>
   ({ id: 'h', name: 'H', weapons: (p.weapons ?? []) as Weapon[], items: (p.items ?? []) as ItemInstance[] } as unknown as Combatant);
@@ -36,7 +37,7 @@ describe('compareEquip sous le corpus', () => {
   it('l’arme DÉRIVÉE d’un objet porté (Crochet, LDB 73) est l’arme actuelle comparée à un objet d’étal (#2907)', () => {
     const cat = catalogueDuProcessus();
     const h = herosDeScenario(idsDeTest, 'soldat');
-    h.items = [...(h.items ?? []), { ...itemFromTrappingById('crochet', idsDeTest, undefined, undefined, cat)!, equipped: true }];
+    poserLInventaire(h, [...(h.items ?? []), { ...itemFromTrappingById('crochet', idsDeTest, undefined, undefined, cat)!, equipped: true }]);
     for (const lo of h.loadouts ?? []) { lo.main = undefined; lo.secondaire = undefined; }
     recomputeLoadout(h, cat);
     const c = compareEquip(gabaritDObjet('arme-simple', undefined, undefined, cat)!, h, cat);

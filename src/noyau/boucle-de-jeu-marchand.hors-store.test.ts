@@ -15,6 +15,7 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import { catalogueDuBanc } from './banc.testkit';
 import { etapeDuGenre, marchanderChezLeMarchand, validerLeMarchandage } from './cargaison.testkit';
 import { banc, jeterLEvaluation, reset, poserLeBancDeJeu } from './boucleDeJeu.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 poserLeBancDeJeu();
 
@@ -201,7 +202,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
   });
 
   it('vente (panier) : crédite resaleRate × prix et retire l’objet du héros', () => {
-    const h = hero(); h.items = [{ uid: 'x', trappingId: 'hallebarde', label: 'Hallebarde', kind: 'melee', qualities: [], enc: 3, equipped: false }] as any;
+    const h = hero(); poserLInventaire(h, [{ uid: 'x', trappingId: 'hallebarde', label: 'Hallebarde', kind: 'melee', qualities: [], enc: 3, equipped: false }] as any);
     banc.setState({ party: [h], scene: merchantScene() });
     banc.getState().ouvrirLeMarchand('pnj');
     banc.getState().fenetreChoisir('marchand', 'ajouterALaVente', 'x');
@@ -212,7 +213,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
   });
 
   it('marchand.reparer : remet en état contre 10 %/PA, débite la Bourse (#2d)', () => {
-    const h = hero(); h.items = [{ uid: 'a', trappingId: 'chemise-de-mailles', label: 'Chemise de mailles', kind: 'armor', pa: 3, locs: ['corps'], usure: { corps: 2 }, qualities: [], enc: 1, equipped: true } as any];
+    const h = hero(); poserLInventaire(h, [{ uid: 'a', trappingId: 'chemise-de-mailles', label: 'Chemise de mailles', kind: 'armor', pa: 3, locs: ['corps'], usure: { corps: 2 }, qualities: [], enc: 1, equipped: true } as any]);
     banc.setState({ party: [h], scene: merchantScene() }); seedBourse({ gold: 5, silver: 0, brass: 0 });
     banc.getState().ouvrirLeMarchand('pnj');
     const before = toBrass(partyMoneyTotal(banc.getState));
@@ -223,7 +224,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
   });
 
   it('marchand.reparer : refuse une armure intacte — pas de débit', () => {
-    const h = hero(); h.items = [{ uid: 'b', label: 'Chemise de mailles', kind: 'armor', pa: 3, qualities: [], enc: 1, equipped: true } as any];
+    const h = hero(); poserLInventaire(h, [{ uid: 'b', label: 'Chemise de mailles', kind: 'armor', pa: 3, qualities: [], enc: 1, equipped: true } as any]);
     banc.setState({ party: [h], scene: merchantScene() }); seedBourse({ gold: 5, silver: 0, brass: 0 });
     banc.getState().ouvrirLeMarchand('pnj');
     const before = toBrass(partyMoneyTotal(banc.getState));
@@ -232,7 +233,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
   });
 
   it('marchand.reparer : répare une ARME endommagée à 10 %/point (LDB 62 l.133)', () => {
-    const h = hero(); h.items = [{ uid: 'w', trappingId: 'dague', label: 'Dague', kind: 'melee', damage: { plusBF: true, flat: 2 }, damageTaken: 1, qualities: [], enc: 0, equipped: true } as any];
+    const h = hero(); poserLInventaire(h, [{ uid: 'w', trappingId: 'dague', label: 'Dague', kind: 'melee', damage: { plusBF: true, flat: 2 }, damageTaken: 1, qualities: [], enc: 0, equipped: true } as any]);
     banc.setState({ party: [h], scene: merchantScene() }); seedBourse({ gold: 5, silver: 0, brass: 0 });
     banc.getState().ouvrirLeMarchand('pnj');
     const before = toBrass(partyMoneyTotal(banc.getState));
@@ -295,7 +296,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
 
   it('vente (panier), LDB 59 l.54 + arbitrage #2547 : défaut/perdu = ¼, GAGNÉ = ½, gagné + Négociateur = ½ × 1,1', () => {
     const sellWith = (bargainSell: { won: boolean; drNet: number; negotiator: boolean } | null): number => {
-      const h = hero(); h.items = [{ uid: 'x', trappingId: 'hallebarde', label: 'Hallebarde', kind: 'melee', qualities: [], enc: 3, equipped: false }] as any;
+      const h = hero(); poserLInventaire(h, [{ uid: 'x', trappingId: 'hallebarde', label: 'Hallebarde', kind: 'melee', qualities: [], enc: 3, equipped: false }] as any);
       reset();
       banc.setState({ party: [h], scene: merchantScene() });
       banc.getState().ouvrirLeMarchand('pnj');

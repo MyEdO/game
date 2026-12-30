@@ -41,6 +41,7 @@ import {
   sol,
   REUSSIT,
 } from './sortJoue.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -78,7 +79,7 @@ describe('Ce que la donnée seule joue', () => {
 
   it('Chevaucher l’Obscurité : le corps reste, l’esprit va, invisible et sans Action ; le corps tué, il se perd (LDB 48 l.816-826)', () => {
     const combat = auCombat(E('e', 9));
-    combat.qui('l').items = [objetDeTest('composant-d-incantation', { uid: 'comp', sortLie: 'chevaucher-l-obscurite' } as never)];
+    poserLInventaire(combat.qui('l'), [objetDeTest('composant-d-incantation', { uid: 'comp', sortLie: 'chevaucher-l-obscurite' } as never)]);
     const c = lancer(combat, 'chevaucher-l-obscurite');
     const esprit = invoque(c);
     expect([tenuSansDefense(c.qui('l'), CAT), effectiveMovement(c.qui('l'), CAT), effectiveMovement(esprit, CAT) > 0, apercoit(c.qui('e'), esprit, CAT), hasTrait(esprit.traits, 'ethere', CAT)]).toEqual([true, 0, true, false, true]);

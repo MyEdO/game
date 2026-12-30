@@ -5,7 +5,7 @@ import { poserLApparence, transmettreLObjet, equiperLObjet, rangerLObjet, garnir
 import { itemFromTrappingById, weaponItem } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { totalEncumbrance } from '../engine/items/charge';
-import { avecObjet } from '../engine/items/reception';
+import { avecObjet } from '../engine/combattantDeTest.testkit';
 import { activeLoadout } from '../engine/items/lots';
 import { formeResolue, choisirApparenceDObjet } from '../engine/items/apparence';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -23,6 +23,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { catalogueDuBanc } from './banc.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { etatInitialDuJeu } from './etat';
+import { poserLInventaire } from '../engine/items/pose';
 
 const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 
@@ -94,7 +95,7 @@ describe('poserLApparence — apparence d’un objet', () => {
     const hero = heroWithArmeSimple();
     const objet = objetDeCampagne({ id: 'hache-de-campagne', shape: { id: 'hache' }, formChoices: ['hache'] }, CAT);
     const narratif = { ...emptyNarratif(), objets: [objet] };
-    hero.items = [{ ...itemFromTrappingById(objet.id, idsDeTest, objetDuNarratif(narratif, CAT), undefined, CAT)!, uid: hero.items![0].uid, equipped: true }];
+    poserLInventaire(hero, [{ ...itemFromTrappingById(objet.id, idsDeTest, objetDuNarratif(narratif, CAT), undefined, CAT)!, uid: hero.items![0].uid, equipped: true }]);
     recomputeLoadout(hero, CAT);
     const { get, set } = makeHarness([hero]);
     set({ campaignNarratif: narratif });
@@ -395,7 +396,7 @@ describe('rangerLObjet — ranger l’arme TENUE dans un sac', () => {
     const hero = heroWithArmeSimple();
     const epee = hero.items![0];
     const sac = { ...itemFromTrappingById('sac', idsDeTest, undefined, undefined, CAT)!, uid: 'sac-1', equipped: true };
-    hero.items!.push(sac);
+    poserLInventaire(hero, [...hero.items!, sac]);
     recomputeLoadout(hero, CAT);
     expect(activeWeapon(hero, epee.uid)).toBeDefined();
     const { get, set } = makeHarness([hero]);

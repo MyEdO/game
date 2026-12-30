@@ -94,6 +94,7 @@ import { planEnMer } from '../noyau/aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { prendreLaVoie } from '../noyau/rompreLeContact.testkit';
 import { lancerLAttaque } from '../noyau/attaque.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -754,7 +755,7 @@ describe('la nuit à régler à l’écran (`Projection.repos`, #4574)', () => {
    *  scène, le temps, la note, et les alertes de sa carte. */
   const nuit = (o: { places?: Record<string, boolean>; weather?: Weather; tente?: boolean; jours?: number; quality?: QualiteDeRepos; hemorragique?: boolean; rien?: boolean }) => {
     const anna = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Anna', seed: 11 }), { gold: 0, silver: 2, brass: 0 }, idsDeTest);
-    anna.items = [...(anna.items ?? []).filter((i) => !isRation(i)), ...(o.tente ? [itemFromTrappingById('tente', idsDeTest)!] : [])];
+    poserLInventaire(anna, [...(anna.items ?? []).filter((i) => !isRation(i)), ...(o.tente ? [itemFromTrappingById('tente', idsDeTest)!] : [])]);
     if (o.hemorragique) poserLEtat(anna, 'hemorragique', 1, catalogueDuProcessus(), { auteur: null });
     if (o.tente) setRule('exposition-tente-annule', true);
     try {
@@ -922,7 +923,7 @@ describe('la fiche à l’écran compose ses données (`fiche.porteur`, `fiche.o
       const bourse = { ...itemFromTrappingById('bourse', fab)!, money: { gold: 1, silver: 2, brass: 3 } };
       const besace = itemFromTrappingById('besace', fab)!;
       const dague = { ...itemFromTrappingById('dague', fab)!, inside: besace.uid };
-      for (const c of [heros, ...etat.party.filter((h) => h.id === heros.id)]) c.items = [bourse, besace, dague];
+      for (const c of [heros, ...etat.party.filter((h) => h.id === heros.id)]) poserLInventaire(c, [bourse, besace, dague]);
       const zones = (objet: string) => zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), { fiche: { porteur: heros.id, objet } }, null, []);
       const enMonnaie = formatMoney({ gold: 1, silver: 2, brass: 3 });
       const z = zones(bourse.uid);

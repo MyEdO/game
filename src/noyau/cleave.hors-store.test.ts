@@ -34,6 +34,7 @@ import { attaqueEnCours } from './combat/attaqueEnCours';
 import { pickActiveModalKey } from './modalArbiter';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -118,7 +119,7 @@ describe('Balayage en combat (store)', () => {
       battle.combatants.push(monture);
     }
     hero.characteristics['capacite-de-combat'] = 85;
-    hero.items = [{ ...itemFromTrappingById(arme, idsDeTest)!, equipped: true }];
+    poserLInventaire(hero, [{ ...itemFromTrappingById(arme, idsDeTest)!, equipped: true }]);
     hero.loadouts = [];
     recomputeLoadout(hero);
     primaire.pos = { x: 9, y: 10 };
@@ -226,7 +227,7 @@ describe('Balayage en combat (store)', () => {
     hero.characteristics['capacite-de-tir'] = 85;
     const hache = itemFromTrappingById('hache-de-lancer', idsDeTest)!;
     const dague = itemFromTrappingById('dague', idsDeTest)!;
-    hero.items = [hache, dague];
+    poserLInventaire(hero, [hache, dague]);
     hero.loadouts = [{ id: 'armes-en-main', main: hache.uid, secondaire: dague.uid }];
     hero.activeLoadoutId = 'armes-en-main';
     recomputeLoadout(hero);

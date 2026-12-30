@@ -12,6 +12,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -38,7 +39,7 @@ function touche({ sl, critical, martyr = true, arme = epee, endurance, endurance
   const b = banc.getState().battle!;
   const H = b.combatants.find((c) => c.kind === 'heros')!;
   const [cible, pretre] = b.combatants.filter((c) => c.kind === 'ennemi');
-  for (const c of [cible, pretre]) { c.items = (c.items ?? []).filter((i) => i.kind !== 'armor'); c.armour = { ...SANS_PA }; poserLesBlessures(c, blessuresDeBase(20, 20, c)); }
+  for (const c of [cible, pretre]) { poserLInventaire(c, (c.items ?? []).filter((i) => i.kind !== 'armor')); c.armour = { ...SANS_PA }; poserLesBlessures(c, blessuresDeBase(20, 20, c)); }
   cible.important = pretre.important = true; // LDB 18 l.44 : hors Mort subite
   cible.armour = { tete: pa, corps: pa, brasG: pa, brasD: pa, jambeG: pa, jambeD: pa };
   if (endurance != null) cible.characteristics = { ...cible.characteristics, endurance };

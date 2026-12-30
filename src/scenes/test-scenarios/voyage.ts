@@ -18,6 +18,7 @@ import { renforcerCompetence, type TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { poserLesBlessures } from '../../engine/characteristics';
+import { poserLInventaire } from '../../engine/items/pose';
 
 const FICHES = {
   bjorn: {
@@ -86,7 +87,7 @@ function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const bjorn = heroDeFiche(FICHES.bjorn, idNeuf);
   bjorn.travelRole = { activityId: 'plein-air' };
   renforcerCompetence(bjorn, 'survie-en-exterieur', 60, undefined, cat);
-  bjorn.items = [...(bjorn.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn))!];
+  poserLInventaire(bjorn, [...(bjorn.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn))!]);
   bjorn.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
   // Éclaireuse — Rester aux aguets (Perception) : le groupe ne peut être surpris cette Étape.

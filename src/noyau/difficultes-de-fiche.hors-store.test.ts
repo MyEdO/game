@@ -39,6 +39,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { startDisengage } from './rompreLeContact';
 import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 /**
  * CÂBLAGE des Tests nommés (#2779, #1173) : la compétence et la Difficulté d'un Test que nomme une règle
@@ -244,7 +245,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
 
   it('Exposition d’une Activité d’interlude : le même Test de `influences-corruptrices`', () => {
     const hero = heros();
-    hero.items = [...(hero.items ?? []), { uid: 'art1', name: 'Amulette étrange', kind: 'trapping', qualities: [], enc: 0, equipped: false, identified: false } as never];
+    poserLInventaire(hero, [...(hero.items ?? []), { uid: 'art1', name: 'Amulette étrange', kind: 'trapping', qualities: [], enc: 0, equipped: false, identified: false } as never]);
     hero.skills.push({ id: 'recherche', characteristic: 'intelligence', advances: 5 }); // le Test de Recherche se tente (LDB 09 l.30)
     banc.setState({ party: [hero], interlude: null, bank: [], pendingOrders: [], pendingCascade: null });
     g().lancerLaScene(testScene());

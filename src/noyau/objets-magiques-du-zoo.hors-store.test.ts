@@ -23,6 +23,7 @@ import type { BattleState } from './etat';
 import { alliesAPorteeDeVoix } from './monde/commandTeam';
 import { emptyScene } from './monde/scene';
 import { fireTriggers } from './triggeredEffects';
+import { poserLInventaire } from '../engine/items/pose';
 
 const cat = catalogueDuProcessus();
 const rngAvant = battleRng();
@@ -74,7 +75,7 @@ describe('Silence (ZI 49 l.34-46)', () => {
     const manie = porteur('h', 'heros', 0, 'silence');
     const ami = porteur('ami', 'heros', 1);
     const range = { ...porteur('r', 'heros', 0, 'silence'), loadouts: [{ id: 'main' }] as Combatant['loadouts'] };
-    range.items = range.items!.map((i) => ({ ...i, equipped: false }));
+    poserLInventaire(range, range.items!.map((i) => ({ ...i, equipped: false })));
     recomputeLoadout(range);
     expect([muet(manie), alliesAPorteeDeVoix(null, manie, [manie, ami]).length]).toEqual([[true, true], 0]);
     expect(muet(range)).toEqual([false, false]);
@@ -92,7 +93,7 @@ describe('Silence (ZI 49 l.34-46)', () => {
     const talents = [{ talentId: 'chanceux', times: 1 }] as Combatant['talents'];
     const lame = (qualites: string[]) => {
       const c = porteur('h', 'heros', 0, 'silence', { talents });
-      c.items = [{ ...c.items![0], qualities: [...c.items![0].qualities, ...qualites.map((id) => ({ id }))], equipped: false }];
+      poserLInventaire(c, [{ ...c.items![0], qualities: [...c.items![0].qualities, ...qualites.map((id) => ({ id }))], equipped: false }]);
       c.loadouts = [{ id: 'main' }, { id: 'autre', main: 'silence' }] as Combatant['loadouts'];
       recomputeLoadout(c);
       return effectiveTalents(c, cat).some((x) => x.talentId === 'chanceux');

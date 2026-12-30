@@ -40,6 +40,7 @@ import { texteRedige } from '../../hote/journal.testkit';
 import { draineEtapes } from '../cascade.testkit';
 import { attaqueEnCours } from '../combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from '../attaque.testkit';
+import { poserLInventaire } from '../../engine/items/pose';
 
 const CAT = catalogueDuBanc();
 
@@ -69,7 +70,7 @@ it.each(GATE_COLS)('Siège, colonne %i : le joueur tire une flèche de la cour s
   const arc = objetDeTest('arc');
   const fleches = objetDeTest('fleche');
   const stock = fleches.qty!;
-  H.items = [arc, fleches];
+  poserLInventaire(H, [arc, fleches]);
   H.weapons = [weaponFromItem(arc)];
   H.skills = [...H.skills, { id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 0 }];
   poser(H, { x, y: INNER_ROW + 1, z: 0 });

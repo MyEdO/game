@@ -1,6 +1,11 @@
 import type { TextesDe } from './domaines';
 
 export const combat = {
+  // Les effets d'un Point de Détermination dépensé. LDB 17 l.59-61 ; LDB 09 l.485
+  'effet.determination.psychologie': 'Détermination (immunité psy)',
+  'effet.determination.critique': 'Détermination (Critique)',
+  'effet.determination.ivresse': 'Détermination (ivresse)',
+  'effet.determination.conscience': 'Détermination (conscience)',
   // Localisations d'impact (LDB) — lu par `HIT_LOCATION_LABELS` (`engine/types.ts`) et par la table de classement d'un Trait (`engine/classementDeTrait.ts`).
   'hitloc.tete': 'Tête',
   'hitloc.brasG': 'Bras gauche',

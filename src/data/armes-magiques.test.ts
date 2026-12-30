@@ -12,7 +12,7 @@ import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 type IdDeTable = NonNullable<Extract<GameOp, { op: 'rollTable' }>['table']>['id'];
 const ATOUTS = 'atouts-d-arme-magique';
 /** Les objets du trouveur de `id` après le tirage de `table` sur les dés `des` : l'objet en jeu, puis les neufs. */
-function tirer(table: IdDeTable, id: string, des: number[]): ItemInstance[] {
+function tirer(table: IdDeTable, id: string, des: number[]): readonly ItemInstance[] {
   const objet = { ...itemFromTrappingById(id, idsDeTest)!, qualities: [] };
   const c = combattantDeTest({ id: 'trouveur', kind: 'heros', items: [objet] });
   opsAuxDes(c, [{ op: 'rollTable', table: { id: table } }], { auteurId: null, idNeuf: idsDeTest, objet: objet.uid }, desEnSuite(des));

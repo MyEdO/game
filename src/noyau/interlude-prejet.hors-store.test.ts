@@ -30,6 +30,7 @@ import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { testOuvert } from './testDeScene.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -43,7 +44,7 @@ const SORTS_DE_FEU = spells.filter((sp) => sp.famille === 'arcane' && sp.subType
  *  une Peur et un Péché : chaque Activité du catalogue trouve sa cible. */
 function vétéran(seed = 1601, instruit = false): Combatant {
   const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', careerTalent: { id: 'guerrier-ne' }, speciesSkillAdvances: speciesSkillDefaults(findSpeciesById('humains-reiklander')!), label: 'Vétéran', seed }), { gold: 20, silver: 0, brass: 0 }, idsDeTest);
-  h.items = [...(h.items ?? []), COUTEAU_DE_HARALD, AMULETTE];
+  poserLInventaire(h, [...(h.items ?? []), COUTEAU_DE_HARALD, AMULETTE]);
   h.psychTraits = [{ type: 'peur' }];
   h.sinPoints = 1;
   h.talents.push({ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 } as never);

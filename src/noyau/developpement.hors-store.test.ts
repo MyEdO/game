@@ -24,7 +24,7 @@ import { ecrireActeur } from './monde/combatants';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { prixHorsChoix, refusDuPrix } from './bourseFlow';
 import { toBrass } from '../engine/money';
-import { avecObjet } from '../engine/items/reception';
+import { avecObjet } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { unitesDuTrapping } from '../engine/items/inventaire';
 import { catalogueDu } from '../engine/catalogueDu';

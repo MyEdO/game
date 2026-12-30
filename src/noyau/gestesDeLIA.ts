@@ -44,7 +44,7 @@ import { recevoirEnMainLibre } from '../engine/items/reception';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { opSansObjet } from '../engine/ops/sansObjet';
 import { paDuBouclier } from '../engine/armourBypass';
-import { SOURCE_DE_L_IVRESSE } from '../engine/passifsDIvresse';
+import { ignorerLIvresse } from '../engine/drunkenness';
 import { opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
 import { maxBy } from '../engine/pick';
 import { PSY } from '../engine/psych/registry';
@@ -53,7 +53,7 @@ import { campOf, effectivelyHostile } from '../engine/relations';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { testValue, type TestDesigne } from '../engine/skills';
 import { suffocationTick } from '../engine/suffocation';
-import { effetsAgissants, suspendSource } from '../engine/suspension';
+import { effetsAgissants } from '../engine/suspension';
 import { reserveALIA } from '../engine/talentEffects';
 import { traitsPortes } from '../engine/talentsPossedes';
 import { cibleDe, reverseRoll } from '../engine/tests';
@@ -732,7 +732,10 @@ function coupsALaTete(x: Plateau, foe: Combatant, c: Combatant): number {
 
 /** ADE3 25 l.34 */
 const basculerLaVisiere: ValeurDuGeste = (x, { geste }) => {
-  const bascule = (c: Combatant): void => { c.items = c.items?.map((i) => (i.uid === geste?.args[0] ? { ...i, visiereOuverte: i.visiereOuverte ? undefined : true } : i)); };
+  const bascule = (c: Combatant): void => {
+    const casque = c.items?.find((i) => i.uid === geste?.args[0]);
+    if (casque) casque.visiereOuverte = casque.visiereOuverte ? undefined : true;
+  };
   const apres = structuredClone(x.moi);
   bascule(apres);
   const engages = adversairesEngages({ active: x.moi, battle: x.battle }, x.cat);
@@ -759,7 +762,7 @@ const approvisionner: ValeurDuGeste = (x, { args: { weaponUid, ammoUid } }) => {
 };
 
 /** Ce que gagne l'acteur à tenir l'objet `objet`. */
-const enMain = (x: Plateau, objet: ItemInstance): number => gainDuClone(x, x.moi, HORIZON_DE_BENEFICE, (c) => recevoirEnMainLibre(c, structuredClone(objet), x.cat));
+const enMain = (x: Plateau, objet: ItemInstance): number => gainDuClone(x, x.moi, HORIZON_DE_BENEFICE, (c) => recevoirEnMainLibre(c, structuredClone(objet), [], undefined, x.cat));
 
 /** L'arme au sol que l'acteur reprend en main. CRB 036 l.80 */
 const reprendreLArme: ValeurDuGeste = (x, { args: { entityId, pickKey } }) => {
@@ -933,8 +936,8 @@ export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
   'attaque-trait': attaquerDuTrait,
   'attaque-zone': attaquerEnZone,
   'determination-psychologie': depenserLaDetermination((c) => !!c.psychState?.length, (c, cat) => { spendResolveForPsychImmunity(c, [], cat); }),
-  'determination-critique': depenserLaDetermination((c) => !!c.criticalWounds, (c, cat) => poseDeterminationCanceller(c, { scale: 'rounds', left: 1 }, '', [], cat)),
-  'determination-ivresse': depenserLaDetermination(() => true, (c) => suspendSource(c, SOURCE_DE_L_IVRESSE, { scale: 'rounds', left: 2 }, '')),
+  'determination-critique': depenserLaDetermination((c) => !!c.criticalWounds, (c, cat) => poseDeterminationCanceller(c, [], cat)),
+  'determination-ivresse': depenserLaDetermination(() => true, (c) => ignorerLIvresse(c, [])),
   'determination-etat': LECTURE,
   'mise-en-selle': DE_L_ENTREE,
   'pied-a-terre': mettrePiedATerre,

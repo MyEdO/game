@@ -20,6 +20,7 @@ import { psychImmuneToFrom, sourceCombattant } from './psychology';
 import { drFixe } from './tests.testkit';
 import type { Combatant } from './types';
 import { woundsFromHit } from './woundsCalc';
+import { poserLInventaire } from './items/pose';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const source = { book: 'livre-du-banc', page: 1 };
@@ -46,7 +47,7 @@ const cat = catalogueAvec({
 /** Un héros d'Endurance 30 qui porte les objets `ids`, chacun d'uid son id. */
 function porteur(...ids: string[]): Combatant {
   const c = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros' });
-  c.items = ids.map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: id, equipped: true }));
+  poserLInventaire(c, ids.map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: id, equipped: true })));
   recomputeLoadout(c, cat);
   return c;
 }

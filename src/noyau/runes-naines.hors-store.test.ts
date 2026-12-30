@@ -33,6 +33,7 @@ import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { effectSourcesOf } from './triggeredEffects';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 const cat = catalogueDuProcessus();
 /** L'objet `id` du catalogue, gravé de `n` exemplaires de `rune`, l'argument `arg` à chacun. */
@@ -186,7 +187,7 @@ describe('les runes d’une armure en gromril', () => {
   it.each([1, 3])('Fer : +2 Blessures par rune (%i), perdues quand l’armure est ôtée (DPG 34 l.137)', (n) => {
     const c = porteur({ ...grave(PLASTRON, 'rune-de-fer', n), equipped: false });
     const equiper = (equipped: boolean) => {
-      c.items = c.items!.map((i) => ({ ...i, equipped }));
+      poserLInventaire(c, c.items!.map((i) => ({ ...i, equipped })));
       recomputeLoadout(c);
       poserLesBlessures(c, blessuresReconciliees(c, cat));
       return [c.wounds.current, c.wounds.max];

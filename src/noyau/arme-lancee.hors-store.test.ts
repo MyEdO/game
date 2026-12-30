@@ -29,6 +29,7 @@ import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); seedBattleRng(20261116); });
@@ -198,7 +199,7 @@ describe("l'arme lancée quitte la main et tombe au sol (#4330)", () => {
 const FLAMME = 'flamme-verdatre';
 const mage = (): Combatant => {
   const h = heros('javelot');
-  h.items = [];
+  poserLInventaire(h, []);
   h.characteristics = { ...CHARS, force: 35, 'force-mentale': 45 };
   recomputeLoadout(h);
   return h;

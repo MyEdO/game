@@ -3,7 +3,7 @@ import type { ModLine } from '../../engine/combat';
 import { touchActors } from '../combatOrParty';
 import { ecrireActeur, porteurParId } from '../monde/combatants';
 import type { Jeu } from '../etat';
-import { entreeDeFait, faitDePossession, objetPossede } from '../../engine/faits';
+import { entreeDeFait } from '../../engine/faits';
 import type { Applique } from '../../engine/faits';
 import { garanti } from '../../lib/garanti';
 import type { SourceDeDes } from '../../engine/dice';
@@ -30,7 +30,7 @@ import type { CascadeApplier } from '../cascade';
 import { fromBrass } from '../../engine/money';
 import { lieuDuHeros } from '../worldMap';
 import { reecrireFlow } from '../../engine/flowCore';
-import { recevoirLObjet } from '../../engine/items/reception';
+import { recevoirLesObjets } from '../../engine/items/reception';
 import { isolerDuLot, retirerLesUnites, unitesDeLObjet } from '../../engine/items/inventaire';
 import type { IdDeTalent } from '../designations';
 import { progresDeLEtape } from '../progresEtendu';
@@ -293,8 +293,9 @@ export function construireLInvention(get: Get, set: Set, heroId: string, def: Ac
 
 /** Le héros `h` reçoit l'ouvrage `objet`, sous l'Activité `activite` ; rend la ligne qui le dit. */
 export function recevoirLOuvrage(h: Combatant, objet: ItemInstance, activite: EffectSource | undefined, cat: Catalogue): EntreeDuJournal {
-  recevoirLObjet(h, objet, cat);
-  return entreeDeFait(h, faitDePossession(h, objetPossede(objet, cat), unitesDeLObjet(objet)), activite ? { entite: activite } : undefined);
+  const dits: EntreeDuJournal[] = [];
+  recevoirLesObjets(h, [objet], dits, activite ? { entite: activite } : undefined, cat);
+  return dits[0];
 }
 
 /** L'artefact `uid` que `h` a commandé quitte l'attente (`pendingOrders`) et lui est remis, sous l'Activité `activite` ; rend

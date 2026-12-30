@@ -15,6 +15,7 @@ import { mainsNuesDe, recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
+import { poserLInventaire } from '../engine/items/pose';
 
 const TALENT = 'arts-martiaux';
 
@@ -22,7 +23,7 @@ const TALENT = 'arts-martiaux';
 function lutteur(...specs: (string | undefined)[]): Combatant {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'hauts-elfes', careerId: 'soldat', label: 'L', seed: 1 });
   h.characteristics['capacite-de-combat'] = 45;
-  h.items = [];
+  poserLInventaire(h, []);
   h.xp = 10_000;
   recomputeLoadout(h);
   for (const spec of specs) expect(buyTalent(h, TALENT, spec).ok).toBe(true);

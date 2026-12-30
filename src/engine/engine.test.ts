@@ -64,7 +64,7 @@ describe("Atouts d'arme (LDB Les armes)", () => {
     const target = (armourCorps: number, items: ItemInstance[] = []): Combatant => {
       const t = fighter(30);
       t.armour.corps = armourCorps;
-      t.items = items;
+      poserLInventaire(t, items);
       return t;
     };
 
@@ -309,6 +309,7 @@ import { miscastTableId, miscastTableRows } from './miscast';
 import { tirerAuDe } from './miscast.testkit';
 import { deFixe, desDe } from './dice.testkit';
 import { drFixe, verdictFixe } from './tests.testkit';
+import { poserLInventaire } from './items/pose';
 
 describe('Tests & DR', () => {
   it('réussite si jet ≤ cible, DR = différence des dizaines', () => {

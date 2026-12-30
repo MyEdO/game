@@ -11,7 +11,7 @@ import { clore, confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { createHero } from '../../../src/engine/character';
 import { withBourseMoney } from '../../../src/engine/bourse';
-import { avecObjet } from '../../../src/engine/items/reception';
+import { avecObjet } from '../../../src/engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../../../src/engine/items/gabarit';
 import { fromBrass } from '../../../src/engine/money';
 import { etablissementDeTest, lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';

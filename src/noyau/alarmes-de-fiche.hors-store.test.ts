@@ -5,6 +5,7 @@ import type { Combatant, Trauma, ItemInstance } from '../engine/types';
 import type { Disease } from '../engine/disease';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 const MALADIE = 'maladie-de-fiche';
 const PSY = 'affliction-de-fiche';
@@ -54,7 +55,7 @@ describe('sheetAlarms', () => {
     const hero = mkHero((c) => {
       c.corruption = 3;
       c.diseases = [mkDisease(MALADIE)];
-      c.items = [mkItem('x', 999)];
+      poserLInventaire(c, [mkItem('x', 999)]);
     });
     const byKey = Object.fromEntries(sheetAlarms(hero, undefined, catalogueA).map((a) => [a.key, a.label]));
     expect(byKey['corruption']).toBe('Corruption 3');

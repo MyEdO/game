@@ -30,6 +30,7 @@ import { MAIN_RENDUE } from './effets/marche';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -63,7 +64,7 @@ function startFight() {
   const b = banc.getState().battle!;
   const H = b.combatants.find((c) => c.kind === 'heros')!;
   const E = b.combatants.find((c) => c.kind === 'ennemi')!;
-  H.items = (H.items ?? []).filter((i) => i.kind !== 'armor'); H.armour = { ...SANS_PA }; // aucune PA → la Déviation Critique (LDB 63) ne s'offre pas : on isole la fenêtre de sévérité
+  poserLInventaire(H, (H.items ?? []).filter((i) => i.kind !== 'armor')); H.armour = { ...SANS_PA }; // aucune PA → la Déviation Critique (LDB 63) ne s'offre pas : on isole la fenêtre de sévérité
   return { H, E };
 }
 

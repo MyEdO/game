@@ -1103,7 +1103,7 @@ const fenetreDuRetrait = (c: Combatant, conditionId: string, cat: Catalogue): Re
  * SOURCE UNIQUE, PURE (`now` injecté), lue par le noyau (`depenserLaDetermination`) et par la raison
  * ci-dessous (`fenetreDuRetrait`).
  */
-export function fenetreDetermination(c: Combatant, conditionId: string, now: number, cat: Catalogue = catalogueDuProcessus()): Duration | undefined {
+export function fenetreDetermination(c: Combatant, conditionId: string, now: number, cat: Catalogue = catalogueDuProcessus()): ReturnType<typeof resolveWindowDuration> {
   return resolveWindowDuration(fenetreDuRetrait(c, conditionId, cat), c, now, cat);
 }
 
@@ -2089,9 +2089,12 @@ export function reposerLesEffetsActifs(c: Combatant, effets: readonly ActiveEffe
 }
 
 /** LDB 17 l.60 */
-export function poseDeterminationCanceller(c: Combatant, duration: Duration, label: string, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
+export function poseDeterminationCanceller(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): void {
   removeActiveEffects(c, annulateurDeSequelles.designe, a, cat);
-  applyActiveEffect(c, { label, effectId: annulateurDeSequelles.id, bonus: 0, duration, ignoreCritMods: true }, a, cat);
+  const rounds = 1;
+  const effet: ActiveEffect = { label: t('effet.determination.critique'), effectId: annulateurDeSequelles.id, bonus: 0, duration: { scale: 'rounds', left: rounds }, ignoreCritMods: true };
+  applyActiveEffect(c, effet, a, cat);
+  a.push(debutDEffet(c, effet, { rounds }));
 }
 
 /** Le SORT source d'un effet actif porte-t-il le marqueur « + » de fin de Durée (LDB 47 l.309) ? Lookup
@@ -2145,6 +2148,10 @@ export interface RetraitDEffets {
   journal: EntreeDuJournal[];
   echus: ActiveEffect[];
 }
+
+/** La pose sur `c`, hors de toute op, de l'effet actif `e`, pour `duree`. LDB 17 l.59-61 */
+export const debutDEffet = (c: Combatant, e: Pick<ActiveEffect, 'label' | 'source'>, duree: Exclude<DureeDuFait, { parRound: number }>): EntreeDuJournal =>
+  entreeDeFait(c, { genre: 'effet', cible: c.id, camp: campOf(c), effetActif: sourceDuLot(e), valeur: 1, duree });
 
 /** La fin de l'effet `e` que `c` ne porte plus : un effet actif ou un contrecoup d'incantation, et si la source de `e`
  *  tient encore `c` par un autre effet. MSRC 10 l.113 */

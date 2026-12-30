@@ -14,6 +14,7 @@ import { applyOps } from './ops';
 import { passifsDesQualitesPortees } from './passifsDObjet';
 import type { TraitInstance } from './statEntry';
 import type { Combatant } from './types';
+import { poserLInventaire } from './items/pose';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const source = { book: 'livre-du-banc', page: 1 };
@@ -45,7 +46,7 @@ const cat = sousArmement(false);
 /** Un porteur des objets `ids`, tous portés, chacun d'uid son id. */
 function porteur(ids: string[], traits: TraitInstance[] = []): Combatant {
   const c = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros', traits });
-  c.items = ids.map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: id, equipped: true }));
+  poserLInventaire(c, ids.map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: id, equipped: true })));
   recomputeLoadout(c, cat);
   return c;
 }
@@ -90,7 +91,7 @@ describe('Traits conférés par un objet porté', () => {
 
   it('une règle d’équipement qui bascule reprend puis rend le Trait de l’arme qui quitte la main', () => {
     const c = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros', skills: [{ id: 'corps-a-corps', spec: 'base', characteristic: 'capacite-de-combat', advances: 10 }] });
-    c.items = ['batarde', 'lame'].map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, sousArmement(true))!, uid: id }));
+    poserLInventaire(c, ['batarde', 'lame'].map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, sousArmement(true))!, uid: id })));
     c.loadouts = [{ id: 'set', main: 'batarde', secondaire: 'lame' }];
     c.activeLoadoutId = 'set';
     recomputeLoadout(c, sousArmement(true));
@@ -118,7 +119,7 @@ describe('Traits conférés par un objet porté', () => {
     const c = porteur([]);
     const src = { kind: 'sort' as const, id: 'sort-du-banc' };
     grantTrait(c, { id: 'regeneration', src }, undefined, cat);
-    c.items = [{ ...itemFromTrappingById('graine', idsDeTest, undefined, undefined, cat)!, uid: 'graine', equipped: true }];
+    poserLInventaire(c, [{ ...itemFromTrappingById('graine', idsDeTest, undefined, undefined, cat)!, uid: 'graine', equipped: true }]);
     recomputeLoadout(c, cat);
     retirer(c, 'graine');
     expect(c.traits).toEqual([{ id: 'regeneration', src }]);

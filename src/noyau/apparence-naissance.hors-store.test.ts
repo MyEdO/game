@@ -9,13 +9,14 @@ import { herosDeNaissance, poserVariantesDeNaissance, restaurerApparencesDeNaiss
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 
 const porteur = (id: string, espece = 'nains', carriere = 'soldat') => {
   const h = herosDeNaissance(espece, carriere);
   h.id = id;
-  h.items = [];
+  poserLInventaire(h, []);
   return withBourseMoney(h, { gold: 100, silver: 0, brass: 0 }, idsDeTest);
 };
 const marchand = (): MerchantState => ({

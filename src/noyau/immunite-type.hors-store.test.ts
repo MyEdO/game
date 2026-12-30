@@ -73,6 +73,7 @@ import {
 } from './monde/zones.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 type Sort = EntreeDuDataset<'spells'>;
 const SOURCE = { book: 'livre-de-test', page: 1 };
@@ -360,7 +361,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.id === E.id ? vache : c)) } });
     const simple = objet('arme-simple', cat, forme);
-    H.items = [simple];
+    poserLInventaire(H, [simple]);
     H.loadouts = [{ id: 'l', main: simple.uid }] as never;
     H.activeLoadoutId = 'l';
     recomputeLoadout(H, cat);

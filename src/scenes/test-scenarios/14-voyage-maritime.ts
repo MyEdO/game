@@ -17,6 +17,7 @@ import { renforcerCompetence, type TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
 import { especeDApparence } from '../../engine/authoringAppearance';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { poserLInventaire } from '../../engine/items/pose';
 
 const FICHES = {
   capitaine: {
@@ -85,7 +86,7 @@ function crew(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   cap.shipRole = 'capitaine';
   renforcerCompetence(cap, 'commandement', 50, undefined, cat);
   renforcerCompetence(cap, 'voile', 40, 'cogue', cat);
-  cap.items = [...(cap.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(cap))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(cap))!];
+  poserLInventaire(cap, [...(cap.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(cap))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(cap))!]);
   cap.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
   const timo = heroDeFiche(FICHES.timoniere, idNeuf);

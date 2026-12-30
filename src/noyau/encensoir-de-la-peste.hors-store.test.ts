@@ -17,6 +17,7 @@ import type { Combatant } from '../engine/types';
 import type { TriggeredEffect } from '../engine/flowCore';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { corruptionsDues, type CorruptionAttendue } from './corruptionDue.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -30,7 +31,7 @@ const heros = (id: string, x: number): Combatant => ({
 function frontiereDeRound(equipe: boolean): Map<string, CorruptionAttendue['niveau'][]> {
   const porteur = heros('porteur', 5);
   const encensoir = itemFromTrappingById('encensoir-de-la-peste', idsDeTest)!;
-  porteur.items = [...(porteur.items ?? []), { ...encensoir, equipped: equipe }];
+  poserLInventaire(porteur, [...(porteur.items ?? []), { ...encensoir, equipped: equipe }]);
   const autres = [heros('adjacent', 6), heros('a4m', 7), heros('a6m', 8), heros('a10m', 10)];
   const combatants = [porteur, ...autres];
   banc.setState({ party: combatants, battle: { combatants, zones: [], round: 1 } as never, pendingCascade: null, suspendedCascades: [] });

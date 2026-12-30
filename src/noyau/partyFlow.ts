@@ -24,7 +24,6 @@ import { essaiDArmureSchema } from '../data/schemas/grammaire/valeurs/armure';
 import { findTableEntry } from '../engine/tables';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
 import {
-  armuresSousLesRegles,
   inventaireDesDotations,
   porteurALEquipementEffectif,
   recomputeLoadout,
@@ -33,12 +32,11 @@ import {
   setCompatibleAvecSangle,
   protectionInterdite,
 } from '../engine/items/armesDuPorteur';
-import { avecObjet } from '../engine/items/reception';
 import { choisirApparenceDObjet } from '../engine/items/apparence';
 import { contexteDeNaissanceDObjet, ficheDObjetPorte } from '../engine/items/naissance';
 import { itemFromTrappingById, itemFromTrappingRef, objetTenu, domaineDeLObjet, estLieAUnDomaine } from '../engine/items/gabarit';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
-import { retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
+import { changerLesUnites } from '../engine/items/inventaire';
 import { refusHorsDuMonde, refusDOter, refusDuMecanisme } from '../engine/items/mecanisme';
 import { resoudreLesDotations } from '../engine/items/dotations';
 import { loadoutCreate, loadoutDelete, loadoutSetSlot, casesDeMain } from '../engine/items/lots';
@@ -73,6 +71,7 @@ import {
   mettreAPart,
   objetsDuPorteur,
   ecrireLesPorteurs,
+  patchDeLaRemise,
   patchDuTransfert,
 } from './monde/carrier';
 import { faitsDesGriefs } from './griefs';
@@ -220,9 +219,7 @@ import {
   entreeDeFait,
   faitDAcquis,
   faitDeGages,
-  faitDePossession,
   faitDePx,
-  objetPossede,
   type CauseDuDepart,
   type FaitDAcquis,
   faitDeConnaissance,
@@ -336,7 +333,7 @@ export function creneauxDuHeros(hero: Combatant, cat: Catalogue = catalogueDuPro
  *  du porteur `acteur` est le retour ; l'armure qui y perd la doublure qu'elle exige s'ôte (`armuresSansLeurDoublure`). `items`
  *  est muté EN PLACE (référence du porteur clone). ADE3 25 l.46 */
 export function applyEquip(
-  porteur: { items: ItemInstance[] } & Partial<Pick<Combatant, 'loadouts'>>,
+  porteur: { items: readonly ItemInstance[] } & Partial<Pick<Combatant, 'loadouts'>>,
   uid: string, porte: boolean, acteur: Designe, cat: Catalogue = catalogueDuProcessus(),
 ): EntreeDuJournal | null {
   let msg: EntreeDuJournal | null = null;
@@ -356,7 +353,7 @@ export function applyEquip(
 
 /** Ôte en place, et rend, les armures de `items` qui perdent la doublure qu'elles avaient dans `avant`
  *  (`armuresSansLeurDoublure`). ADE3 25 l.46 */
-function oterSansDoublure(avant: readonly ItemInstance[], items: ItemInstance[], cat: Catalogue): ItemInstance[] {
+function oterSansDoublure(avant: readonly ItemInstance[], items: readonly ItemInstance[], cat: Catalogue): ItemInstance[] {
   const otees = armuresSansLeurDoublure(avant, items, cat);
   for (const i of otees) i.equipped = false;
   return otees;
@@ -496,7 +493,7 @@ function basculerLUsage(get: Get, set: Set, carrierId: string, uid: string, port
     if (carrier.kind === 'heros') {
       return ecrireActeur(s, carrierId, (h) => {
         const clone: Combatant = structuredClone(h);
-        msg = applyEquip({ items: clone.items ??= [], loadouts: clone.loadouts }, uid, porte, { id: clone.id, nom: nomDe(clone) }, cat);
+        msg = applyEquip({ items: clone.items ?? [], loadouts: clone.loadouts }, uid, porte, { id: clone.id, nom: nomDe(clone) }, cat);
         recomputeLoadout(clone, cat);
         return clone;
       });
@@ -518,7 +515,7 @@ function basculerLUsage(get: Get, set: Set, carrierId: string, uid: string, port
  *  en vrac. Renvoie le geste `ranger` ou `sortir` du porteur `acteur`, ou le refus de capacité (`refus`, que l'appelant dit par
  *  `refuserGeste`) ; `items` muté EN PLACE. */
 function applyStow(
-  items: ItemInstance[], uid: string, containerUid: string | null, acteur: Designe, cat: Catalogue,
+  items: readonly ItemInstance[], uid: string, containerUid: string | null, acteur: Designe, cat: Catalogue,
 ): { moved: true; msg: EntreeDuJournal } | { moved: false; refus: RaisonDuRefus | null } {
   const it = items.find((i) => i.uid === uid);
   if (!it) return { moved: false, refus: null };
@@ -584,8 +581,7 @@ export function rangerLObjet(get: Get, set: Set, uid: string, containerUid: stri
     if (carrier.kind === 'heros') {
       return ecrireActeur(s, carrierId, (h) => {
         const clone: Combatant = structuredClone(h);
-        clone.items ??= [];
-        r = applyStow(clone.items, uid, containerUid, { id: clone.id, nom: nomDe(clone) }, cat);
+        r = applyStow(clone.items ?? [], uid, containerUid, { id: clone.id, nom: nomDe(clone) }, cat);
         if (!r.moved) return h; // capacité insuffisante ou item introuvable : aucune mutation, pas de recompute
         recomputeLoadout(clone, cat);
         return clone;
@@ -1167,8 +1163,9 @@ export function acheterLaComposante(get: Get, set: Set, heroId: string, spellId:
   );
   const source = { entite: { kind: 'sort', id: spellId } } as const;
   const paye = debitBourse(get, set, heroId, cost, { motif: 'composant', source }) ?? [];
-  set((s) => ecrireActeur(s, heroId, (h) => avecObjet(h, { ...objet, sortLie: spellId }, cat)));
-  get().ecrireAuJournal([...paye, entreeDeFait(hero, faitDePossession(hero, objetPossede(objet, cat), unitesDeLObjet(objet)), source)]);
+  const { patch, faits } = patchDeLaRemise(get(), { [heroId]: [{ ...objet, sortLie: spellId }] }, source, cat);
+  set(patch);
+  get().ecrireAuJournal([...paye, ...faits]);
 }
 
 /** L'entrée de catalogue que crée l'achat d'un composant. LDB 46 l.116 */
@@ -1280,10 +1277,7 @@ export function verserLaDose(get: Get, set: Set, uid: string, doseUid: string): 
   const dose = hero.items!.find((i) => i.uid === doseUid)!;
   const spec = garanti(dose.trappingId, doseUid, 'poison du catalogue');
   const antidote = garanti(itemFromTrappingRef({ id: garanti(idDObjet(solvant.trappingId, cat), uid, 'solvant du catalogue'), spec }, etat.forgerUnId, resoudre, contexteDeNaissanceDObjet(hero, cat), cat), uid, 'antidote');
-  mutLoadout(set, heroId, (c) => {
-    retirerLesUnites(c, { [uid]: 1, [doseUid]: 1 }, [], undefined, cat);
-    c.items!.push({ ...antidote, ...(solvant.inside !== undefined ? { inside: solvant.inside } : {}) });
-  });
+  mutLoadout(set, heroId, (c) => changerLesUnites(c, { [uid]: 1, [doseUid]: 1 }, { ...antidote, inside: solvant.inside }, cat));
   get().ecrireAuJournal(entreeDeGeste({ id: hero.id, nom: nomDe(hero) }, { verbe: 'verser', objet: objetTenu(dose), dans: objetTenu(solvant) }));
 }
 
@@ -1840,20 +1834,17 @@ function jetsDeLaDotation(ref: TrappingRef): DiceSpec[] {
   return des.flatMap(({ n, sides }) => (estDotationDArgent(ref) ? Array.from({ length: n }, () => ({ n: 1, sides })) : [{ n, sides }]));
 }
 
-/** Donne à `heros` la dotation `ref`, ses jets tombés à `faces` (`jetsDeLaDotation`) : ses objets, nés pour lui, ses
- *  armures fondues (`armuresSousLesRegles`), ou sa somme versée (`verserLaRichesse`), dont il rend le fait. LDB 06 l.236, l.258 */
+/** Donne à `heros` la dotation `ref`, ses jets tombés à `faces` (`jetsDeLaDotation`) : ses objets, nés pour lui
+ *  (`patchDeLaRemise`), ou sa somme versée (`verserLaRichesse`), dont il rend les faits. LDB 06 l.236, l.258 */
 function donnerLaDotation(get: Get, set: Set, heros: Combatant, ref: TrappingRef, faces: readonly number[]): EntreeDuJournal[] {
   const { catalogue: cat, forgerUnId } = get();
   const restantes = [...faces];
   const { objets, sommes } = resoudreLesDotations([ref], (de) =>
     totalDuDe(de, restantes.splice(0, estDotationDArgent(ref) ? de.n : 1).reduce((a, f) => a + f, 0)));
-  if (objets.length) set((etat) => ecrireActeur(etat, heros.id, (h) => {
-    const porteur = structuredClone(h);
-    porteur.items = armuresSousLesRegles([...(porteur.items ?? []), ...inventaireDesDotations(objets, forgerUnId, contexteDeNaissanceDObjet(porteur, cat), undefined, cat)], cat);
-    recomputeLoadout(porteur, cat);
-    return porteur;
-  }));
-  return sommes.flatMap((montant) => verserLaRichesse(get, set, heros, montant));
+  const { patch, faits } = patchDeLaRemise(get(), objets.length
+    ? { [heros.id]: inventaireDesDotations(objets, forgerUnId, contexteDeNaissanceDObjet(heros, cat), undefined, cat) } : {}, undefined, cat);
+  set(patch);
+  return [...faits, ...sommes.flatMap((montant) => verserLaRichesse(get, set, heros, montant))];
 }
 
 /** Ouvre à `heros`, entré, une étape par jet de ses `dotations` (`jetsDeLaDotation`), dans leur ordre ; une dotation sans

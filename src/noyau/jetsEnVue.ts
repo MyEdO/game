@@ -313,12 +313,13 @@ export type DetailDEffet =
     /** L'individu envers qui le Trait psychologique accordé est tenu. ADE II 31 l.5, ADE II 32 l.5 ; VDM 63 l.78 */
     envers?: Designe;
   }
-  /** Un effet actif qui prend fin (valeur −1) ou est prolongé (valeur 0, `duree`). LDB 47 l.309 */
+  /** Un effet actif posé hors de toute op (valeur 1, `duree`), qui prend fin (−1) ou est prolongé (0, `duree`).
+   *  LDB 17 l.59-61 ; LDB 47 l.309 */
   | {
     /** L'effet, nommé comme sa pastille : son libellé et l'entité qui l'a posé. */
     effetActif: SourceDuFait;
-    /** La prolongation. */
-    duree?: { rounds: number };
+    /** La durée de la pose, ou de la prolongation. */
+    duree?: Exclude<DureeDuFait, { parRound: number }>;
   };
 
 /**

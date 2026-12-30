@@ -54,7 +54,7 @@ function partie() {
   return { a, sac, range };
 }
 
-const objetsDe = (id: string): ItemInstance[] => banc.getState().party.find((h) => h.id === id)!.items ?? [];
+const objetsDe = (id: string): readonly ItemInstance[] => banc.getState().party.find((h) => h.id === id)!.items ?? [];
 const decorsAuSol = () => banc.getState().scene!.entities.filter((e) => e.id in banc.getState().objetsAuSol);
 
 describe('poser un objet au sol et le ramasser', () => {

@@ -36,6 +36,7 @@ import { nomDe } from '../engine/nom';
 import { drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => {
@@ -66,7 +67,7 @@ const reussite: CastResult = { cast: true, roll: 20, target: 60, sl: drFixe(4), 
 describe('composant d’incantation au point d’incantation (LDB 46 l.114)', () => {
   it('Imparfaite Majeure → Mineure, le composant est consumé', () => {
     const hero = mageInBattle();
-    hero.items = [...(hero.items ?? []), lie(SPELL)];
+    poserLInventaire(hero, [...(hero.items ?? []), lie(SPELL)]);
     banc.setState({ pendingCascade: null });
     const consumes: EntreeDuJournal[] = [];
     const used = useSpellComponent(hero, SPELL, consumes, banc.getState().catalogue);
@@ -83,7 +84,7 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.114)', ()
 
   it('Imparfaite Mineure annulée : aucune table ouverte', () => {
     const hero = mageInBattle();
-    hero.items = [...(hero.items ?? []), lie(SPELL)];
+    poserLInventaire(hero, [...(hero.items ?? []), lie(SPELL)]);
     banc.setState({ pendingCascade: null });
     const used = useSpellComponent(hero, SPELL, [], banc.getState().catalogue);
     const out = applyMiscast(banc.getState, banc.setState, hero, 'mineure', { componentDowngrade: used });
@@ -93,7 +94,7 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.114)', ()
 
   it('consumé à l’incantation même sans Imparfaite (applyCast)', () => {
     const hero = mage();
-    hero.items = [...(hero.items ?? []), lie('armure-aethyrique')];
+    poserLInventaire(hero, [...(hero.items ?? []), lie('armure-aethyrique')]);
     banc.setState({ party: [hero] });
     applyCast(banc.getState, banc.setState, PASSE, hero, [hero], findSpellById('armure-aethyrique')!, reussite, false);
     expect(composants(hero)).toEqual([]);
@@ -101,7 +102,7 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.114)', ()
 
   it('le composant d’un autre Sort reste intact et ne dégrade rien', () => {
     const hero = mageInBattle();
-    hero.items = [...(hero.items ?? []), lie('un-autre-sort')];
+    poserLInventaire(hero, [...(hero.items ?? []), lie('un-autre-sort')]);
     banc.setState({ pendingCascade: null });
     const used = useSpellComponent(hero, SPELL, [], banc.getState().catalogue);
     expect(used).toBe(false);
@@ -112,14 +113,14 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.114)', ()
 
   it('un composant à lier n’est jamais consumé', () => {
     const hero = mage();
-    hero.items = [...(hero.items ?? []), objetDeTest('composant-d-incantation', { uid: 'libre' })];
+    poserLInventaire(hero, [...(hero.items ?? []), objetDeTest('composant-d-incantation', { uid: 'libre' })]);
     expect(useSpellComponent(hero, SPELL, [], banc.getState().catalogue)).toBe(false);
     expect(composants(hero).map((it) => it.uid)).toEqual(['libre']);
   });
 
   it('tout lanceur : une créature du bestiaire consume son composant lié', () => {
     const orc = creatureToCombatant(findCreatureById('orc')!, 'e1', sourceDeLaGraine, { x: 0, y: 0 });
-    orc.items = [...(orc.items ?? []), lie(SPELL)];
+    poserLInventaire(orc, [...(orc.items ?? []), lie(SPELL)]);
     expect(useSpellComponent(orc, SPELL, [], banc.getState().catalogue)).toBe(true);
     expect(composants(orc)).toEqual([]);
   });
@@ -262,7 +263,7 @@ describe('liaison d’un PNJ au spawn : ses Sorts connus dans l’ordre, en cycl
 describe('lanceur ogre sans ingrédient (ADE II 13 l.13)', () => {
   function ogre(...items: ReturnType<typeof objetDeTest>[]): Combatant {
     const o = createHero({ idNeuf: idsDeTest, speciesId: 'ogres', careerId: 'boucher-ogre', label: 'Ogre', seed: 5 });
-    o.items = [...(o.items ?? []).filter((it) => !itemCapability(it, 'isRations') && !itemCapability(it, 'isSpellComponent')), ...items];
+    poserLInventaire(o, [...(o.items ?? []).filter((it) => !itemCapability(it, 'isRations') && !itemCapability(it, 'isSpellComponent')), ...items]);
     banc.setState({ party: [o] });
     return o;
   }

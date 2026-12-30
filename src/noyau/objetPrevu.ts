@@ -9,13 +9,12 @@ import { findTrappingEnVente, trappingsEnVente } from '../data/schemas/catalogue
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { featuresOf } from '../engine/combatFeatures/talents';
-import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
+import { entreeDeFait } from '../engine/faits';
 import { ecrireLeGrimoire, jetsDeLIdentite } from '../engine/grimoire';
 import { peutDepenserLaChance } from '../engine/fortune';
-import { avecObjet } from '../engine/items/reception';
+import { recevoirLesObjets } from '../engine/items/reception';
 import { contexteDeNaissanceDObjet } from '../engine/items/naissance';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import { unitesDeLObjet } from '../engine/items/inventaire';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { toBrass, type Money } from '../engine/money';
 import { nomDe } from '../engine/nom';
@@ -114,17 +113,18 @@ function prendreDansSesPoches(get: Get, set: Set, membreId: string, trappingId: 
   const objet = ecrireLeGrimoire(ne, jetsDeLIdentite(ne.uid), cat);
   const source = { entite: { kind: 'talent', id: de.id } } as const;
   const paye = debitBourse(get, set, membreId, prix, { motif: 'achat', source }) ?? [];
-  const dits: EntreeDuJournal[] = [];
+  let dits: EntreeDuJournal[] = [];
   set((s) => ecrireActeur(s, membreId, (h) => {
-    const suivant = avecObjet(h, objet, cat);
+    const suivant: Combatant = structuredClone(h);
+    const recus: EntreeDuJournal[] = [];
+    recevoirLesObjets(suivant, [structuredClone(objet)], recus, source, cat);
     prendreLUsageDeSeance(suivant, de);
     const depense = chance ? varierLaReserve(suivant, 'fortune', -chance) : null;
-    dits.splice(0, dits.length, ...(depense ? [entreeDeFait(suivant, depense)] : []));
+    dits = [...(depense ? [entreeDeFait(suivant, depense)] : []), ...paye, ...recus];
     return suivant;
   }));
   get().ecrireAuJournal([
     { sorte: 'usageDeSeance', nom: nomDe(hero), source: { category: 'talents', ...de } }, ...dits,
-    ...paye, entreeDeFait(hero, faitDePossession(hero, objetPossede(objet), unitesDeLObjet(objet)), source),
   ]);
 }
 

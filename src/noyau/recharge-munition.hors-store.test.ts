@@ -24,6 +24,7 @@ import { t } from '../i18n';
 import { chebyshev } from '../engine/grid';
 import { actionGate } from './actionRegistry';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 const ARME = 'arme-de-banc';
 const BALLE = 'balle-de-banc';
@@ -81,7 +82,7 @@ describe('Recharge sans munition : rien à encocher (LDB 62 l.99, l.333 ; #5042)
   const viderLeCarquois = () => {
     const uids = tireur();
     const H = banc.getState().battle!.combatants[0];
-    H.items = H.items!.filter((i) => i.uid === uids.arme);
+    poserLInventaire(H, H.items!.filter((i) => i.uid === uids.arme));
     return { uids, H };
   };
 

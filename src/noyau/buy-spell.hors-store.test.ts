@@ -26,6 +26,7 @@ import { donneeDe } from '../engine/journal.testkit';
 import { entreeDeRefus } from '../engine/journal';
 import { faitDAcquis } from '../engine/faits';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLInventaire } from '../engine/items/pose';
 
 type Sort = NonNullable<LivreDeTest['spells.json']>[number];
 
@@ -236,7 +237,7 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     const rituel = entreeDe('spells', RITUEL_REDUIT.id, cat)!;
     const w = herosDeScenario(idsDeTest, 'sorcier');
     w.talents.push({ talentId: 'magie-des-arcanes', spec: 'necromancie', times: 1 });
-    w.items = [...(w.items ?? []), GRIMOIRE];
+    poserLInventaire(w, [...(w.items ?? []), GRIMOIRE]);
     const lu = effectiveSpellOf({ spellId: rituel.id, support: { uid: 'g1', grimoire: true } }, w, cat)!;
     expect(castingNumberOf(lu, {}, [], w, cat)).toBe(100);
     expect(niSansFocalisation(rituel, w, {}, cat)).toBe(100);
@@ -255,7 +256,7 @@ describe('lecture au grimoire — NI doublé dans le flux', () => {
     const w = herosDeScenario(idsDeTest, 'sorcier');
     w.talents.push({ talentId: 'magie-des-arcanes', spec: 'necromancie', times: 1 });
     w.skills.push({ id: 'focalisation', spec: 'dhar', characteristic: 'force-mentale', advances: 8 } as never);
-    w.items = [...(w.items ?? []), GRIMOIRE];
+    poserLInventaire(w, [...(w.items ?? []), GRIMOIRE]);
     const appris = w.spells ?? [];
     for (const spells of [appris, [...appris, RITUEL_SANS_NI.id]]) for (const verbe of ['incanterLeSort', 'focaliserLeSort'] as const) {
       banc.setState({ party: [{ ...w, spells }] as Combatant[], refus: null });

@@ -16,6 +16,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { gaterLesVivres, marcheursEnVue } from './travelPostes';
 import { etatInitialDEtape, postesDeLaRoute } from './voyageursDuTrajet';
 import type { Combatant } from '../engine/types';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => {
@@ -39,7 +40,7 @@ function heros(id: string, jours = 0, over: Partial<Combatant> = {}): Combatant 
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [], movement: 4, ...over,
   } as Combatant) as Combatant;
   let n = 0;
-  h.items = Array.from({ length: jours }, () => itemFromTrappingById('ration', () => `${id}-ration-${n++}`, undefined, contexteDeNaissanceDObjet(h))!);
+  poserLInventaire(h, Array.from({ length: jours }, () => itemFromTrappingById('ration', () => `${id}-ration-${n++}`, undefined, contexteDeNaissanceDObjet(h))!));
   return h;
 }
 

@@ -41,6 +41,7 @@ import { sourceDeLaGraine } from './rollSeam';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -512,7 +513,7 @@ describe('Structures de siège — CHEMIN DE CLIC joueur (overlay d’arête →
     const seg = { x: 2, y: 2, side: 'E' as const, structure: 'porte' };
     // Héros au CONTACT de l'ancrage (2,2), arme de mêlée, Combat/Force élevés → traverse les 8 Bl (BE 2).
     const sword = itemFromTrappingById('arme-simple', idsDeTest)!; sword.equipped = true;
-    H.items = [sword]; H.loadouts = undefined; H.activeLoadoutId = undefined; recomputeLoadout(H);
+    poserLInventaire(H, [sword]); H.loadouts = undefined; H.activeLoadoutId = undefined; recomputeLoadout(H);
     H.characteristics['capacite-de-combat'] = 80; H.characteristics.force = 60;
     H.pos = { x: 1, y: 2 };
     expect(wallBetween(banc.getState().scene!, 2, 2, 3, 2)).toBe(true); // porte intacte : bloque

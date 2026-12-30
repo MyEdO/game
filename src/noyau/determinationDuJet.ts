@@ -87,7 +87,7 @@ export function testEtenduSansCritiques(s: Jeu & Partial<CatalogueDeLaPartie>, p
   if (!teste || 'puissance' in teste || target === undefined) return null;
   const cat = catalogueDu(s);
   const libre = structuredClone(porteur);
-  poseDeterminationCanceller(libre, { scale: 'rounds', left: 1 }, porteur.label, [], cat);
+  poseDeterminationCanceller(libre, [], cat);
   const cible = cibleDe({ ...ligne, target });
   const jet: JetDUneFiche = { teste, ...contexteDuJet(ligne) };
   const lue = (c: Combatant) => ({ valeur: testValue(c, teste, undefined, cat), dr: apportsDuPorteur(s, jet, c, cible).dr });

@@ -47,9 +47,9 @@ import { passiveMods, porteLOp } from './trauma';
 import { contexteDeNaissanceDObjet } from './items/naissance';
 import { isRation, retirerLesUnites, unitesDeLObjet, unitesDuTrapping } from './items/inventaire';
 import { itemFromGive } from './items/don';
-import { recevoirLObjet } from './items/reception';
+import { recevoirLesObjets } from './items/reception';
 import type { FabriqueDId } from './fabriqueDId';
-import { entreeDeFait, faitDeMartyr, faitDePossession, faitDePrivation, objetPossede, type Applique } from './faits';
+import { entreeDeFait, faitDeMartyr, faitDePrivation, type Applique } from './faits';
 
 export { hungerCharPenalties, thirstCharPenalties } from './passifsDePrivation';
 
@@ -128,14 +128,16 @@ export function rationCount(c: Combatant, cat: Catalogue = catalogueDuProcessus(
  *  sous `source`, ce qui les donne. Mute les sacs. LDB 09 l.552, l.556-558 */
 export function donnerLesRations(membres: readonly Combatant[], n: number, idNeuf: FabriqueDId, cat: Catalogue, source: SourceDuFait): Applique {
   const recues = new Map<Combatant, ItemInstance[]>();
+  const portees = (m: Combatant): number => rationCount(m, cat) + (recues.get(m) ?? []).reduce((u, r) => u + unitesDeLObjet(r), 0);
   for (let i = 0; i < n && membres.length; i++) {
-    const h = membres.reduce((moins, m) => (rationCount(m, cat) < rationCount(moins, cat) ? m : moins));
+    const h = membres.reduce((moins, m) => (portees(m) < portees(moins) ? m : moins));
     const ration = itemFromGive({ trappingId: 'ration' }, idNeuf, undefined, undefined, contexteDeNaissanceDObjet(h, cat), cat);
     ration.sauvage = true;
-    recevoirLObjet(h, ration, cat);
     recues.set(h, [...(recues.get(h) ?? []), ration]);
   }
-  return [...recues].map(([h, rations]) => entreeDeFait(h, faitDePossession(h, objetPossede(rations[0], cat), rations.reduce((u, r) => u + unitesDeLObjet(r), 0)), source));
+  const a: Applique = [];
+  for (const [h, rations] of recues) recevoirLesObjets(h, rations, a, source, cat);
+  return a;
 }
 
 /** Sans provisions depuis ≥ 1 jour → pas de récupération naturelle (PB/Exténué), LDB 18 l.336. */

@@ -9,6 +9,7 @@ import { faitDObjet } from '../faits';
 import type { Applique, FaitDObjet } from '../faits';
 import { objetTenu, itemFromTrappingById } from './gabarit';
 import { recomputeLoadout, mainsNuesSiDesarme } from './armesDuPorteur';
+import { poserLInventaire } from './pose';
 import { mannedPosteWeapon } from './postes';
 import { contexteDeNaissanceDObjet, trappingDuCatalogue } from './naissance';
 import { apparencesObjetsDe, choisirApparenceDObjet } from './apparence';
@@ -101,7 +102,7 @@ export function laisserTomber(c: Combatant, weapon: Weapon, idNeuf: FabriqueDId,
   const it = objetSourceDeLArme(c, weapon);
   if (it && (c.items ?? []).includes(it)) {
     lacherLArme(c, weapon, cat);
-    c.items = c.items!.filter((i) => i !== it);
+    poserLInventaire(c, c.items!.filter((i) => i !== it));
     recomputeLoadout(c, cat);
     return { provenance: c.id, ...it, lachePar: c.id };
   }

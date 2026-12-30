@@ -32,6 +32,7 @@ import { garanti } from '../lib/garanti';
 import type { Possession } from '../engine/possession';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { jetSeul, jouerLeRound, poserLeDR, testEtendu } from './testEtendu.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 const HEURE = 60;
 const SOIR = 3 * MINUTES_PER_DAY + 10 * HEURE;
@@ -43,7 +44,7 @@ const objet = (id: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({
 function heros(label: string, items: ItemInstance[], metier?: string): Combatant {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label, seed: 1 });
   h.skills = [...h.skills.filter((s) => s.id !== 'metier'), ...(metier ? [{ id: 'metier', spec: metier, characteristic: 'dexterite' as const, advances: 20 }] : [])];
-  h.items = items;
+  poserLInventaire(h, items);
   return h;
 }
 

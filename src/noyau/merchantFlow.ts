@@ -11,7 +11,7 @@ import { Combatant, ItemInstance, type TestIds } from '../engine/types';
 import { essaiPour } from '../engine/items/charge';
 import { contexteDeNaissanceDObjet, trappingDuCatalogue, ficheDObjetPorte, objetDuDestinataire } from '../engine/items/naissance';
 import { itemFromTrappingRef, prixDeFicheDeLObjet, objetTenu, revelerLObjet, objetDuTrapping, kindOf } from '../engine/items/gabarit';
-import { avecObjet } from '../engine/items/reception';
+import { recevoirLesObjets } from '../engine/items/reception';
 import { prixListeDeLObjet, partRestante, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { refusDOter } from '../engine/items/mecanisme';
@@ -33,10 +33,8 @@ import {
   faitDObjet,
   faitDePossession,
   faitDePrix,
-  objetPossede,
   type Applique,
   type ConnaissanceDObjet,
-  type ObjetPossede,
   type ObjetTenu,
 } from '../engine/faits';
 import { matieresEmployees, prixDeLaFiche, saitForger, shiftAvailability } from '../engine/qualities/craftEconomy';
@@ -181,7 +179,15 @@ import type { SelectionDuJeu } from './monde/planDuNiveau';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { refusDInventaire, refuseSi } from './verrousDeFiche';
-import { ecrireLesPorteurs, ecrireLExemplaire, exemplairesDuHeros, patchDuTransfert, porteurDeLObjet, refusDuHerosPorteur } from './monde/carrier';
+import {
+  ecrireLesPorteurs,
+  ecrireLExemplaire,
+  exemplairesDuHeros,
+  patchDeLaRemise,
+  patchDuTransfert,
+  porteurDeLObjet,
+  refusDuHerosPorteur,
+} from './monde/carrier';
 import {
   avecLaPosition,
   compagnieDeLaPlace,
@@ -1369,33 +1375,23 @@ function repartirLesAchats(get: Get, set: Set): boolean {
   if (!remettreAQuiPeut(get, set)) return false;
   const dist = garanti(get().merchant?.pendingDistribution, m.entityId, 'achats à répartir');
   const resoudre = trappingDuCatalogue(cat);
-  set((s) => {
-    const mm = s.merchant; if (!mm) return {};
-    const byHero: Record<string, ItemInstance[]> = {};
-    for (const d of dist) { if ('item' in d) (byHero[d.heroId] ??= []).push(objetDuDestinataire(d.item, contexteDeNaissanceDObjet(garanti(membreParId(s, d.heroId), d.heroId, 'destinataire de l’achat'), cat), resoudre, cat)); }
-    const ecrit = ecrireActeur(s, Object.keys(byHero), (h) =>
-      byHero[h.id]!.reduce((porteur, it) => avecObjet(porteur, { ...it, equipped: false }, cat), h)); // #204 : rangement par défaut
-    return { ...ecrit, merchant: { ...mm, pendingDistribution: null } };
-  });
-  const recus = new Map<string, { heroId: string; objet: ObjetPossede; n: number }>();
+  const source = { libelle: t('mf.achat') };
+  const receveur = (id: string) => garanti(membreParId(get(), id), id, 'receveur d’un achat');
+  const parHeros: Record<string, ItemInstance[]> = {};
+  for (const d of dist) {
+    if ('item' in d) (parHeros[d.heroId] ??= []).push({ ...objetDuDestinataire(d.item, contexteDeNaissanceDObjet(receveur(d.heroId), cat), resoudre, cat), equipped: false });
+  }
+  const { patch, faits } = patchDeLaRemise(get(), parHeros, source, cat); // #204 : rangement par défaut
+  set((s) => ({ ...patch, merchant: s.merchant && { ...s.merchant, pendingDistribution: null } }));
   const lecons: EntreeDuJournal[] = [];
   for (const d of dist) {
-    if ('item' in d) {
-      const cle = JSON.stringify([d.heroId, d.item.trappingId ?? d.item.label, d.item.spec]);
-      const recu = recus.get(cle);
-      if (recu) recu.n += unitesDeLObjet(d.item);
-      else recus.set(cle, { heroId: d.heroId, objet: objetPossede(d.item, cat), n: unitesDeLObjet(d.item) });
-      continue;
-    }
+    if ('item' in d) continue;
     const { uid, appris } = livrerLUnite(get, set, d.unit, d.heroId, 'sequence');
     lecons.push(...appris);
-    recus.set(uid, { heroId: d.heroId, objet: { possession: { id: uid, nom: libelleDeLaRepartition(d, cat) } }, n: 1 });
+    const heros = receveur(d.heroId);
+    faits.push(entreeDeFait(heros, faitDePossession(heros, { possession: { id: uid, nom: libelleDeLaRepartition(d, cat) } }, 1), source));
   }
-  for (const { heroId, objet, n } of recus.values()) {
-    const heros = garanti(membreParId(get(), heroId), heroId, 'receveur d’un achat');
-    get().ecrireAuJournal(entreeDeFait(heros, faitDePossession(heros, objet, n), { libelle: t('mf.achat') }));
-  }
-  for (const e of lecons) get().ecrireAuJournal(e);
+  get().ecrireAuJournal([...faits, ...lecons]);
   return true;
 }
 
@@ -1730,15 +1726,14 @@ function troquerLesObjets(get: Get, set: Set): void {
   if (transfert) { set(transfert.patch); faits.push(...transfert.faits); }
   const cedant: Combatant = structuredClone(garanti(membreParId(get(), hero.id), hero.id, 'troc — héros cédant'));
   if (!transfert) retirerLesUnites(cedant, Object.fromEntries(cedes.map((i) => [i.uid, unitesDeLObjet(i)])), faits, source, cat); // biens cédés
-  const preneur = acquis.reduce((porteur, objet) => avecObjet(porteur, objet, cat), cedant); // biens acquis
-  if (acquis.length) faits.push(entreeDeFait(preneur, faitDePossession(preneur, objetPossede(acquis[0], cat), acquis.reduce((u, i) => u + unitesDeLObjet(i), 0)), source));
+  recevoirLesObjets(cedant, acquis, faits, source, cat); // biens acquis
   for (const { effet, article } of effetsDuTroc(get(), m, opts)) effet.disponibiliteAuTroc.article = article;
   set(touchActors(get()));
   set((s) => {
     const eid = s.merchant!.entityId;
     const persisted = s.merchantStocks[eid];
     return {
-      ...ecrireLesPorteurs(s, { [opts.giveHeroId]: () => structuredClone(preneur.items ?? []) }, cat),
+      ...ecrireLesPorteurs(s, { [opts.giveHeroId]: () => structuredClone([...cedant.items ?? []]) }, cat),
       merchant: { ...s.merchant!, stock: newStock, troc: null },
       merchantStocks: { ...s.merchantStocks, [eid]: { ...persisted, stock: newStock, rolledAt: persisted?.rolledAt ?? s.gameTime } },
     };

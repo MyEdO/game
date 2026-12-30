@@ -16,6 +16,7 @@ import type { Scene } from '../../noyau/monde/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { groupeDeScenario } from './_heros';
 import type { TestScenario } from './_shared';
+import { poserLInventaire } from '../../engine/items/pose';
 
 /** La durée de l'enchantement temporaire. ADE II 21 l.291 */
 const JOURS_DE_L_ENCHANTEMENT = 2;
@@ -81,7 +82,7 @@ function doter(h: Combatant, trappingId: string, qualities: QualityInstance[], i
   const objet = garanti(itemFromTrappingById(trappingId, idNeuf, undefined, contexteDeNaissanceDObjet(h), cat), trappingId, 'objet du scénario');
   objet.qualities = [...objet.qualities, ...qualities];
   objet.equipped = true;
-  h.items = [...(h.items ?? []), objet];
+  poserLInventaire(h, [...(h.items ?? []), objet]);
   return objet;
 }
 
@@ -96,7 +97,7 @@ function armer(h: Combatant, qualities: QualityInstance[], idNeuf: FabriqueDId, 
 
 function construireLeGroupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const [astre, mot, sang, dieu] = groupeDeScenario(idNeuf, 'soldat', 'tueur', 'sorcier', 'chasseur');
-  for (const h of [astre, mot, sang, dieu]) h.items = (h.items ?? []).filter((i) => i.kind !== 'melee' && i.kind !== 'distance');
+  for (const h of [astre, mot, sang, dieu]) poserLInventaire(h, (h.items ?? []).filter((i) => i.kind !== 'melee' && i.kind !== 'distance'));
   armer(astre, [{ id: 'puissance-d-un-astre', arg: 'mannslieb' }], idNeuf, cat);
   armer(mot, [{ id: 'mot-de-commande' }], idNeuf, cat).identified = false;
   armer(sang, [{ id: 'objet-vampirique' }], idNeuf, cat).aNourrir = true;

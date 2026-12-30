@@ -38,6 +38,7 @@ import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
 import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -52,7 +53,7 @@ interface Fiche { items?: ItemInstance[]; psychTraits?: PsychTrait[]; magie?: { 
 /** Un banc au lieu `lieu` (Altdorf par défaut), dés d'Événement posés, dont le Vétéran porte `fiche` et doit `favors`. */
 function auLieu(fiche: Fiche = {}, favors: (heroId: string) => Favor[] = () => [], lieu = 'altdorf'): { banc: Banc; heroId: string } {
   const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Vétéran', seed: 1601 }), { gold: 20, silver: 0, brass: 0 }, idsDeTest);
-  h.items = [...(h.items ?? []), ...(fiche.items ?? [])];
+  poserLInventaire(h, [...(h.items ?? []), ...(fiche.items ?? [])]);
   if (fiche.psychTraits) h.psychTraits = fiche.psychTraits;
   h.skills.push(...(fiche.competences ?? []));
   if (fiche.magie) {

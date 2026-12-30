@@ -7,7 +7,7 @@ import { sceneZoneTiles } from './monde/zones';
 import type { IssueDuGroupe } from '../engine/combat';
 import { pireExposition } from '../engine/corruption';
 import { itemFromTrappingById, objetTenu } from '../engine/items/gabarit';
-import { recevoirLObjet } from '../engine/items/reception';
+import { rangerLesObjets } from '../engine/items/reception';
 import { entreeDeGeste } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import type { ItemInstance } from '../engine/types';
@@ -39,7 +39,7 @@ export function poserLeScenario(get: Get, set: Set, pose: PoseDuScenario, reserv
   } } }));
   for (const { ou, lot } of lots) {
     if ('case' in ou) deposerAuSol(get, set, lot, ou.case);
-    if ('porteur' in ou) for (const objet of lot) recevoirLObjet(garanti(inBattleId(get().battle!, ou.porteur), ou.porteur, 'porteur du scénario'), objet, cat);
+    if ('porteur' in ou) rangerLesObjets(garanti(inBattleId(get().battle!, ou.porteur), ou.porteur, 'porteur du scénario'), lot, cat);
   }
 }
 

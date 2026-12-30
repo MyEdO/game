@@ -31,6 +31,7 @@ import { isDrunk } from '../engine/drunkenness';
 import type { Combatant } from '../engine/types';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 type Rangee = NonNullable<LivreDeTest['drunkenness.json']>['entries'][number];
 
@@ -275,7 +276,7 @@ describe('un passif borné au contexte psych (−2 DR, CRB 039 l.163-165) : au T
   it('le jet de Peur de la rencontre le porte ; ni l’Athlétisme ni l’attaque', () => {
     banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() });
     const h = buveur();
-    h.items = [{ uid: 'fievre', trappingId: 'fievre-de-test', label: 'Fièvre', kind: 'misc', qualities: [], enc: 0, qty: 1, equipped: true, passive: [{ op: 'testMod', amount: -2, unite: 'dr', contexte: 'psych' }] }];
+    poserLInventaire(h, [{ uid: 'fievre', trappingId: 'fievre-de-test', label: 'Fièvre', kind: 'misc', qualities: [], enc: 0, qty: 1, equipped: true, passive: [{ op: 'testMod', amount: -2, unite: 'dr', contexte: 'psych' }] }]);
     banc.setState({ battle: null, pendingCascade: null, party: [h] });
     openScriptedPsych(g, banc.setState, 'peur', 1, 'Une vision', [g().party[0]]);
     const rangee = g().pendingCascade!.participants[0].participants![0];

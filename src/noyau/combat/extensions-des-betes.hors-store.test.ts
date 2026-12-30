@@ -25,6 +25,7 @@ import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { combatConditionCtx } from './flowEval';
 import { lignesDuJeteur } from './triggeredTest';
 import { poserLesBlessures } from '../../engine/characteristics';
+import { poserLInventaire } from '../../engine/items/pose';
 
 const source = { book: 'LDB', page: 0 };
 const REVENANT = { id: 'revenant-de-test', type: 'traits', label: 'Revenant de test', source, effects: [{ trigger: 'onDeath', on: 'soi', flow: { kind: 'effet', effet: {
@@ -75,7 +76,7 @@ it('la valeur imprimée d’une arme de Trait se lit à l’attaque, à l’aper
 
 it('l’équipement du jeteur pèse au Test d’Exposition de son volet seul', () => {
   const test = (contexte?: FlowTest['contexte']): FlowTest => ({ skill: { id: 'resistance' }, ...(contexte ? { contexte } : {}) });
-  H.items = [{ uid: 'fourrure', trappingId: 'peau-de-phoque', label: 'Fourrure', kind: 'misc', qualities: [], equipped: true, enc: 1, capabilities: { drContreLeFroid: 2 } }] as never;
+  poserLInventaire(H, [{ uid: 'fourrure', trappingId: 'peau-de-phoque', label: 'Fourrure', kind: 'misc', qualities: [], equipped: true, enc: 1, capabilities: { drContreLeFroid: 2 } }] as never);
   const dr = (contexte?: FlowTest['contexte']) => lignesDuJeteur(test(contexte), H, combatConditionCtx(H, { caster: H, catalogue: g().catalogue }), g().catalogue).surLeDR.map((l) => l.dr);
   expect([dr('froid'), dr('chaleur').includes(2), dr()]).toEqual([[2], false, []]);
 });

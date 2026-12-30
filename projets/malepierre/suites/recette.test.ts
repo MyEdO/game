@@ -28,6 +28,7 @@ import { deuxBandes, ouvrirLInterlude, recharger, renvoyerLaBandeAdverse, sauver
 import { sceneDuPaquet } from '../contenu';
 import { entrerDansLesRuines, livrerBataille } from '../bataille';
 import { poserLesBlessures } from '../../../src/engine/characteristics';
+import { poserLInventaire } from '../../../src/engine/items/pose';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 
@@ -100,8 +101,8 @@ function lendemainDeVictoire(cas: ApresLaBataille) {
   if (cas.destinDepense) chef.fate = chef.fate! - 1;
   if (cas.sequelle) chef.criticalWounds = 1;
   const butin = vaincus.flatMap((h) => h.items!.filter((i) => i.trappingId !== BOURSE_TRAPPING_ID));
-  for (const h of vaincus) h.items = h.items!.filter((i) => !butin.includes(i));
-  chef.items!.push(...butin);
+  for (const h of vaincus) poserLInventaire(h, h.items!.filter((i) => !butin.includes(i)));
+  poserLInventaire(chef, [...chef.items!, ...butin]);
   const relu = recharger(relue(save));
   relu.partie.entrer({ scene: sceneDuPaquet('ruines') });
   return { o: relu, butin: butin.map((i) => i.uid), destinDeLaBataille: new Map(party.map((h) => [h.id, h.fate ?? 0])) };

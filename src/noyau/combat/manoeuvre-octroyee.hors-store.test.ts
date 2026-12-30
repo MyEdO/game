@@ -22,6 +22,7 @@ import { cliquerSurLeCombattant } from '../combatOrParty';
 import { humanizeRefus } from '../codex/refus';
 import { attaqueEnCours } from './attaqueEnCours';
 import { lancerLAttaque } from '../attaque.testkit';
+import { poserLInventaire } from '../../engine/items/pose';
 
 const SOURCE = { book: 'LDB', page: 0 };
 const ARME = 'lame-de-test';
@@ -77,7 +78,7 @@ beforeEach(() => {
 /** Donne à `c` la lame et le bâton de fixture, chacun dans son set, la lame en main. */
 function armer(c: Combatant): void {
   const [lame, baton] = [ARME, 'baton-de-test'].map((id) => itemFromTrappingById(id, idsDeTest)!);
-  c.items = [lame, baton];
+  poserLInventaire(c, [lame, baton]);
   c.loadouts = [{ id: 'lame', main: lame.uid }, { id: 'baton', main: baton.uid }] as never;
   c.activeLoadoutId = 'lame';
   recomputeLoadout(c);

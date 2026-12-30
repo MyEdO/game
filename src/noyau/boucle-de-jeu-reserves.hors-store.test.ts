@@ -25,6 +25,7 @@ import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
 import { banc, rangedOf, poserLeBancDeJeu } from './boucleDeJeu.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 poserLeBancDeJeu();
 
@@ -339,7 +340,7 @@ describe('Blessures critiques & mort en combat (LDB 18-Traumatisme)', () => {
 
   it('overkill sur un HÉROS → Blessure critique (compteur++), tombe à 0 PB', () => {
     const { H, E } = combat({ wounds: blessuresDeBase(12, 2), armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } });
-    H.items = (H.items ?? []).filter((i) => i.kind !== 'armor'); // sans armure portée : aucune Déviation (LDB 63 l.30)
+    poserLInventaire(H, (H.items ?? []).filter((i) => i.kind !== 'armor')); // sans armure portée : aucune Déviation (LDB 63 l.30)
     banc.getState().ensemencerLeTirage(2);
     // L'IA (E) frappe H en mêlée SANS défense opposable (cible sans réaction, cas imposé RAW) :
     // résolution non opposée, DR d'attaque plein → overkill car 2 PB < dégâts.

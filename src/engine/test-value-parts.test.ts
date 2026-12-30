@@ -76,7 +76,7 @@ function withEffetSansSource(): Combatant {
 
 function withLaid(): Combatant {
   // Objet ÉQUIPÉ portant la qualité `laid` (`qualities.json` : testMod −10 Sociabilité, LDB 60 l.54).
-  return hero({ items: [{ uid: 'i1', trappingId: 'chemise', kind: 'armor', equipped: true, qualities: [{ id: 'laid' }] }] as Combatant['items'] });
+  return hero({ items: [{ uid: 'i1', trappingId: 'chemise', kind: 'armor', equipped: true, qualities: [{ id: 'laid' }] }] as unknown as Combatant['items'] });
 }
 
 function withArmureLourde(): Combatant {

@@ -56,6 +56,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { poserLInventaire } from '../engine/items/pose';
 
 type OpDInvocation = Extract<GameOp, { op: 'summon' }>;
 const source = sourceDuCoeur('4e');
@@ -585,10 +586,10 @@ describe('la prise à l’arrivée (VDM 69 l.266-274 ; VDM 27 l.228-230)', () =>
   it('dissoudre : 1 PA de cuir à chaque Localisation, le métal intact ; bourse et sac dissous, leur contenu à terre (VDM 69 l.269)', () => {
     const ver = lancer(), cible = lu('cible');
     const objet = (id: string, over: object = {}) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, uid: id, ...over });
-    cible.items = [
+    poserLInventaire(cible, [
       objet('justaucorps-de-cuir', { equipped: true }), objet('jambieres-en-cuir', { equipped: true }), objet('heaume', { equipped: true }),
       objet('sac-a-dos'), objet('bourse'), objet('grand-sac'), objet('corde', { inside: 'sac-a-dos' }), objet('pelle', { inside: 'grand-sac' }),
-    ];
+    ]);
     recomputeLoadout(cible, CAT);
     const avant = { ...cible.armour };
     expect([avant.corps, avant.jambeG, avant.jambeD, avant.tete > 0]).toEqual([1, 1, 1, true]);

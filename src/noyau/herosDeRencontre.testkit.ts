@@ -10,11 +10,12 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 /** Un héros du groupe au profil `cc` en Capacité de Combat et de Tir, qui porte les objets `trappings`. */
 export function heros(id: string, cc: number, trappings: readonly string[], over: Partial<Combatant> = {}): Combatant {
   const h = combattantDeTest({ id, label: id, kind: 'heros', characteristics: { 'capacite-de-combat': cc, 'capacite-de-tir': cc, endurance: 40, force: 40 }, fate: 2, ...over });
-  h.items = trappings.map((t) => itemFromTrappingById(t, idsDeTest)!);
+  poserLInventaire(h, trappings.map((t) => itemFromTrappingById(t, idsDeTest)!));
   recomputeLoadout(h);
   return h;
 }

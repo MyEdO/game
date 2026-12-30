@@ -47,6 +47,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { validerLeLotDeDes } from './cargaison.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 const catalogueDuChantier = catalogueDuBanc();
 const COGUE = entreeDe('vehicles', 'cogue', catalogueDuChantier)!;
@@ -454,7 +455,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 69 l.5
       ...h.skills.filter((s) => s.id !== 'metier'),
       ...Object.entries(metiers).map(([spec, advances]) => ({ id: 'metier', spec, characteristic: 'dexterite' as const, advances })),
     ];
-    h.items = [...(h.items ?? []), ...Array.from({ length: pieces }, () => itemFromTrappingById(PIECES, idNeuf)!)];
+    poserLInventaire(h, [...(h.items ?? []), ...Array.from({ length: pieces }, () => itemFromTrappingById(PIECES, idNeuf)!)]);
     return h;
   }
   /** Un lot de cale de `enc` Enc de la marchandise `cargoId`. */

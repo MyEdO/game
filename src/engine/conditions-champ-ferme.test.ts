@@ -1,5 +1,5 @@
 /**
- * Les champs `Combatant.conditions` et `Combatant.wounds` sont fermés (#6842, lot C ; #6884) : hors de leurs portes, ni l'assignation, ni
+ * Les champs `Combatant.conditions`, `Combatant.wounds` et `Combatant.items` sont fermés (#6842, lot C ; #6884 ; #6783) : hors de leurs portes, ni l'assignation, ni
  * `push`/`splice`, ni la mutation d'un champ d'instance ne compilent. Les contrats sont les `@ts-expect-error`, jugés
  * par le typecheck ; la reconstruction par décomposition reste licite.
  */
@@ -20,9 +20,15 @@ function ecrituresDirectes(c: Combatant): void {
   c.wounds.current -= 1;
   // @ts-expect-error — le champ est en lecture seule
   c.wounds = { ...c.wounds, current: 1 };
+  // @ts-expect-error — `push` n'existe pas sur l'inventaire en lecture seule
+  c.items!.push(c.items![0]);
+  // @ts-expect-error — `splice` n'existe pas sur l'inventaire en lecture seule
+  c.items!.splice(0, 1);
+  // @ts-expect-error — le champ est en lecture seule
+  c.items = [];
 }
 
-describe('Combatant.conditions et Combatant.wounds, champs fermés', () => {
+describe('Combatant.conditions, Combatant.wounds et Combatant.items, champs fermés', () => {
   it('refuse toute écriture directe hors du socle (contrats jugés au typecheck)', () => {
     expect(ecrituresDirectes).toBeTypeOf('function');
   });

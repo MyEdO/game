@@ -19,6 +19,7 @@ import { gestesDeLObjet } from './gestesDeLObjet';
 import { jeterAuRound, testEtendu } from './testEtendu.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLInventaire } from '../engine/items/pose';
 
 const LIVRE = { book: 'livre-de-base', page: 1 } as const;
 const [ECRIT, VIERGE, PLUME, LIT] = ['parchemin-ecrit-de-test', 'parchemin-vierge-de-test', 'plume-de-test', 'talent-d-ecriture-de-test'];
@@ -149,7 +150,7 @@ describe('lancer le Sort sur l’écrit à achever (VDM 74 l.27)', () => {
   });
   it.each<[string, string, boolean]>([['ignorée, l’inscrit', 'ignorer', false], ['subie, le détruit', 'subir', true]])('sous une Imparfaite que sa baguette offre d’ignorer : %s', (_cas, choix, detruit) => {
     const h = banc.getState().party[0];
-    h.items!.push({ ...neuf(TELLURIQUE), uid: TELLURIQUE });
+    poserLInventaire(h, [...h.items!, { ...neuf(TELLURIQUE), uid: TELLURIQUE }]);
     h.loadouts = [{ main: TELLURIQUE }] as unknown as Combatant['loadouts'];
     recomputeLoadout(h, CAT);
     inscrire(44);
@@ -158,7 +159,7 @@ describe('lancer le Sort sur l’écrit à achever (VDM 74 l.27)', () => {
     expect([ebauche() === undefined, ebauche()?.ebauche]).toEqual([detruit, undefined]);
   });
   it('sous une Imparfaite qu’un composant absorbe, l’inscrit (LDB 46 l.114)', () => {
-    items().push(objetDeTest('composant-d-incantation', { uid: 'composant', sortLie: CONNU }));
+    poserLInventaire(banc.getState().party[0], [...items(), objetDeTest('composant-d-incantation', { uid: 'composant', sortLie: CONNU })]);
     inscrire(44);
     expect(items().some((i) => i.uid === 'composant')).toBe(false);
     expect([ebauche()?.spec, ebauche()?.ebauche]).toEqual([CONNU, undefined]);

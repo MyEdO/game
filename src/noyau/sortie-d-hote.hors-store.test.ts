@@ -45,6 +45,7 @@ import { incantationEnCours, incantationOrpheline } from './etapeDIncantation';
 import { attaqueOrpheline } from './etapeDAttaque';
 import { apples, banc, flagsVus, get, groupe, KIND_INERTE, KIND_VOIT_LES_FLAGS, NET0, note, posee, poserLeBanc, set } from '../sequenceSocle.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 poserLesSorts(PROJECTILE_DE_ZONE);
 poserLeBanc();
@@ -477,7 +478,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
 
     it('ZdE posée dans une zone vide : le composant est consumé (LDB 46 l.114), l’Action consommée, personne n’est touché', () => {
       const { heros, ennemi } = duel();
-      heros.items = [...(heros.items ?? []), objetDeTest('composant-d-incantation', { uid: 'comp-projectile', sortLie: PROJECTILE_DE_ZONE.id })];
+      poserLInventaire(heros, [...(heros.items ?? []), objetDeTest('composant-d-incantation', { uid: 'comp-projectile', sortLie: PROJECTILE_DE_ZONE.id })]);
       const avant = { h: heros.wounds.current, e: ennemi.wounds.current };
       incanteZone(heros, { cast: true, roll: 21, target: 60, sl: drFixe(2), isCritical: false, isFumble: false });
       banc.getState().jetValider('cascade');

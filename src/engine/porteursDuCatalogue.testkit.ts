@@ -8,6 +8,7 @@ import { projeterLesEtats } from './conditions';
 import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from './types';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { poserLInventaire } from './items/pose';
 
 /** Id de l'entrée de catalogue et de l'instance qui la porte. */
 export const ID_DE_PORTEUR = 'porteur-de-test';
@@ -29,7 +30,7 @@ export type Porteur = readonly [nom: string, champ: keyof Combatant, poser: (c: 
 /** Chaque porteur du collecteur ; un porteur à entrée de catalogue pose l'instance, sa liste vit dans l'entrée. */
 export const PORTEURS_DU_CATALOGUE: readonly Porteur[] = [
   ['mutation', 'mutations', (c, passive) => { c.mutations = [{ id: ID_DE_PORTEUR, label: 'Mutation de test', passive } as never]; }],
-  ['objet porté', 'items', (c, passive) => { c.items = [{ uid: 'o1', trappingId: ID_DE_PORTEUR, label: 'Objet de test', equipped: true, qualities: [], passive } as never]; }],
+  ['objet porté', 'items', (c, passive) => { poserLInventaire(c, [{ uid: 'o1', trappingId: ID_DE_PORTEUR, label: 'Objet de test', equipped: true, qualities: [], passive } as never]); }],
   ['séquelle', 'traumas', (c, passive) => { c.traumas = [{ label: 'Séquelle de test', location: 'corps', ops: passive } as never]; }],
   ['effet actif', 'activeEffects', (c, passive) => { c.activeEffects = [{ label: 'Effet de test', bonus: 0, duration: { scale: 'permanent' }, passive }]; }],
   ['Trait appliqué', 'liveTraits', (c) => { c.liveTraits = [{ id: ID_DE_PORTEUR } as never]; }],

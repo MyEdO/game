@@ -73,6 +73,7 @@ import { distanceDeCourse, METRES_PAR_POINT } from '../engine/movement';
 import { hasCapability, itemCapability } from '../engine/capabilities';
 import { equipConflicts, recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { reachRankOf } from '../engine/items/arme';
+import { poserLInventaire } from '../engine/items/pose';
 import { nomDe } from '../engine/nom';
 import { profilDeLaBete, type Possession } from '../engine/possession';
 import { profilDuPorteur } from '../engine/statblock';
@@ -358,10 +359,10 @@ export function mountUp(rider: Combatant, mount: Combatant, a: Applique, cat: Ca
 export function harnacher(rider: Combatant, mount: Combatant): void {
   const bardes = (rider.items ?? []).filter((it) => itemCapability(it, 'armureDeMonture'));
   if (!bardes.length) return;
-  rider.items = (rider.items ?? []).filter((it) => !bardes.includes(it));
+  poserLInventaire(rider, (rider.items ?? []).filter((it) => !bardes.includes(it)));
   const items = [...mount.items ?? []];
   for (const it of bardes) items.push({ ...it, equipped: !equipConflicts({ items }, it).length });
-  mount.items = items;
+  poserLInventaire(mount, items);
   recomputeLoadout(rider);
   recomputeLoadout(mount);
 }

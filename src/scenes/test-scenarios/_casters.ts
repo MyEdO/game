@@ -19,6 +19,7 @@ import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { CHAR_KEYS, type Combatant, type CharKey, type SkillInstance, type ItemInstance } from '../../engine/types';
 import { blessuresPosees, poserLesBlessures } from '../../engine/characteristics';
+import { poserLInventaire } from '../../engine/items/pose';
 
 /** La référence `ref` à une entrée de `def` (`quoi` la nomme), vérifiée sous `cat` : l'id désigne une entrée, la
  *  spécialisation est admise par la porte des spécialisations (`refusDeSpec`). Un scénario s'écrit en ids : une faute de
@@ -107,7 +108,7 @@ export function makeFlagellant(idNeuf: FabriqueDId, id: string, name: string, cu
   boostSkill(f, { id: 'corps-a-corps', spec: 'armes-d-hast' }, 'capacite-de-combat', 45, cat);
   const axe = itemFromTrappingById('hache-d-armes', idNeuf, undefined, contexteDeNaissanceDObjet(f));
   if (axe) {
-    f.items = [...(f.items ?? []), axe] as ItemInstance[];
+    poserLInventaire(f, [...(f.items ?? []), axe] as ItemInstance[]);
     recomputeLoadout(f);
   }
   f.pos = { ...pos };

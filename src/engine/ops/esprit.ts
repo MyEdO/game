@@ -11,12 +11,11 @@ import { estOpAChoix, resoudreLeChoixDOp } from '../opAChoix';
 import { traitOctroye, traitsPsyAuChoix } from '../psych/opsPsy';
 import { garanti } from '../../lib/garanti';
 import { dernierIndex, grantPsychTrait, memeTraitPsy, remplacerParLeTraitPsy } from '../grantedTraits';
-import { faitDePossession, nomDeSource, objetPossede } from '../faits';
+import { nomDeSource, sourceDuLot } from '../faits';
 import { slBonus } from '../formule';
 import { recoitLaCorruption, tableDeMutationTiree, tablesDeCiblesDe } from '../corruption';
 import { MINUTES_PER_DAY, dayIndex } from '../clock';
-import { recevoirLObjet } from '../items/reception';
-import { unitesDeLObjet } from '../items/inventaire';
+import { recevoirLesObjets } from '../items/reception';
 import { deitySkills, priestCult } from '../magic';
 import { refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles';
 import { applyExposureFailure, exposureFailureRank, retirerUnEchecDExposition } from '../exposure';
@@ -178,13 +177,13 @@ export const OPS_DE_L_ESPRIT = {
     garanti(ctx.onCorruptionExposure, 'corruptionExposure', 'porte du Test d’Exposition')(target, { niveau, ...(o.surEchec === undefined ? {} : { surEchec: o.surEchec }), ...(o.mutation && { mutation: o.mutation.id }), entite: ctx.source, auteurId: ctx.auteurId, sort: ctx.sortDuContrecoup ?? ctx.sourceSpellId, ...(o.align ? { align: o.align } : {}), ...(ctx.label !== undefined && { origine: ctx.label }) }, garanti(o.nature, 'corruptionExposure', 'nature de l’Influence'), o.difficulty, sortie);
   },
   // LDB 40 l.75-85
-  penitenceAchevee: (o, { target, cat, emettre, appliquer, absorber }) => {
+  penitenceAchevee: (o, { target, ctx, cat, sortie, appliquer, absorber }) => {
     if (!effetsAPenitence(target).length) return;
     const rendus = effetsAPenitence(target).flatMap((e) => e.objetsRetenus?.splice(0, 1) ?? []);
     appliquer(o);
     const { journal } = acheverUnePenitence(target, cat);
     absorber(journal);
-    for (const it of rendus) emettre(target, faitDePossession(target, objetPossede(recevoirLObjet(target, it, cat), cat), unitesDeLObjet(it)));
+    recevoirLesObjets(target, rendus, sortie, sourceDuLot(ctx), cat);
   },
   deityBan: (o, { target, ctx, cat, ref, sujets, sortie, appliquer }) => {
     const dieu = ctx.divinite ?? priestCult(ref, cat);

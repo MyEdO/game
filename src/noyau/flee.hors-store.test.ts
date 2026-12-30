@@ -18,6 +18,7 @@ import { etapeTenue, fuirSousLeCoup } from './rompreLeContact.testkit';
 import { startDisengage } from './rompreLeContact';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -88,7 +89,7 @@ describe('La Fuite, jouée par la cascade (LDB 15 l.63-68)', () => {
   /** Deux héros Engagés l'un contre l'autre (allié sous Frénésie, charme), l'un fuyant l'autre, sans armure. */
   function duelHeros(seed: number) {
     const { heros: [frappeur, fuyard] } = ouvrir(2, seed);
-    fuyard.items = (fuyard.items ?? []).filter((i) => i.kind !== 'armor');
+    poserLInventaire(fuyard, (fuyard.items ?? []).filter((i) => i.kind !== 'armor'));
     fuyard.armour = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 };
     poserLesBlessures(fuyard, blessuresDeBase(60, 60, fuyard));
     auContact(fuyard, frappeur);

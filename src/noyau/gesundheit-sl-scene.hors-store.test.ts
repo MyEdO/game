@@ -15,6 +15,7 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { testAvec, testOuvert } from './testDeScene.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -27,7 +28,7 @@ function hero(name: string, over: Partial<Combatant> = {}): Combatant {
 function giveItem(h: Combatant, trappingId: string, uid: string): void {
   const it = itemFromTrappingById(trappingId, idsDeTest)!;
   it.uid = uid;
-  h.items = [...(h.items ?? []), it];
+  poserLInventaire(h, [...(h.items ?? []), it]);
 }
 
 function sickHero(): Combatant {

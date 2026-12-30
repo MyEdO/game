@@ -26,6 +26,7 @@ import { totalDesBourses } from './bourseFlow';
 import { verserEnBourse } from './bourse.testkit';
 import { purgeAdventureEffects } from './entretien/horloge';
 import type { WorldMap } from './worldMap';
+import { poserLInventaire } from '../engine/items/pose';
 
 const [A, B] = ['A', 'B'].map(lieuDeTest);
 const LOT = 'lot-de-materiaux-d-aeronef' as Id<'trapping'>;
@@ -46,7 +47,7 @@ function heros(i: number, outils: boolean): Combatant {
   const apprend = (id: string, spec: string) => h.skills.push({ id, spec, characteristic: skillCharacteristicById(id), advances: 60 } as SkillInstance);
   if (i < 2) { apprend('voile', 'aeronef'); apprend('savoir', 'ingenierie'); }
   if (i === 0) apprend('metier', 'ingenieur');
-  if (outils && i === 0) h.items = [...(h.items ?? []), garanti(itemFromTrappingById(OUTILS, idsDeTest), OUTILS, 'outils')];
+  if (outils && i === 0) poserLInventaire(h, [...(h.items ?? []), garanti(itemFromTrappingById(OUTILS, idsDeTest), OUTILS, 'outils')]);
   return h;
 }
 

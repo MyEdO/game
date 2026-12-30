@@ -5,7 +5,7 @@
  * docs/superpowers/specs/2026-06-07-psychologie-design.md
  */
 import type { IconId } from '../data/schemas/icons';
-import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type EffectSource } from './types';
+import { type ActiveEffect, Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type EffectSource } from './types';
 import { refCouvre, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { extendedTestStep } from './paliersDeTest';
 import { getTestPolicy } from './testPolicy';
@@ -27,12 +27,13 @@ import { estUneDesCreatures } from '../data/schemas/catalogue/porteurs';
 import type { Relatif } from '../data/schemas/defs/creatures/groups';
 import { isEngagedWith } from './engagement';
 import { isVehicle } from './coque';
+import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { ciblePsy, ciblePsyLue, estCibleType, identiteDeCiblage, selonCible, type CiblePsy } from './psych/ciblage';
 import { opPsy, traitsPsyProjetes } from './psych/opsPsy';
 import { SizeCategory, sizeGap } from './size';
 import { isInanimate } from './structures';
-import { attaqueImposee, COND, hasCondition, isOutOfAction, removeActiveEffects } from './conditions';
+import { attaqueImposee, COND, debutDEffet, hasCondition, isOutOfAction, removeActiveEffects } from './conditions';
 import { groupMatch, groupesDe, groupesPercus, racesDe } from './groups';
 import { campOf, relationBetween } from './relations';
 import { bellicosePsychImmune, immunitesPsyAvecElan, traitCapability } from './traits/dispatch';
@@ -586,7 +587,10 @@ export function spendResolveForPsychImmunity(c: Combatant, a: Applique, cat: Cat
   const depense = varierLaReserve(c, 'determination', -1);
   if (!depense) return null;
   removeActiveEffects(c, (e) => e.effectId === EFFET_IMMUNITE_PSY, a, cat);
-  applyActiveEffect(c, { label: 'Détermination (immunité psy)', effectId: EFFET_IMMUNITE_PSY, bonus: 0, duration: { scale: 'rounds', left: 2 }, psychImmune: true }, a, cat);
+  const rounds = 2;
+  const effet: ActiveEffect = { label: t('effet.determination.psychologie'), effectId: EFFET_IMMUNITE_PSY, bonus: 0, duration: { scale: 'rounds', left: rounds }, psychImmune: true };
+  applyActiveEffect(c, effet, a, cat);
+  a.push(debutDEffet(c, effet, { rounds }));
   return depense;
 }
 

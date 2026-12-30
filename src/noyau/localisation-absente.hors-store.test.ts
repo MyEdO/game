@@ -44,6 +44,7 @@ import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 const COEURS = ['4e', '5e'] as const;
 type Coeur = (typeof COEURS)[number];
@@ -126,7 +127,7 @@ function garderParMartyr(d: Duel): void {
 /** La fenêtre d'attaque du héros à l'épée sur la cible. */
 function ouvrirLaFenetre(d: Duel): void {
   const simple = d.objet('arme-simple', 'epee');
-  d.H.items = [simple];
+  poserLInventaire(d.H, [simple]);
   d.H.loadouts = [{ id: 'l', main: simple.uid }] as never;
   d.H.activeLoadoutId = 'l';
   recomputeLoadout(d.H, d.cat);

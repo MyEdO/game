@@ -29,6 +29,7 @@ import { voileDuLieu } from './meteoDuLieu';
 import { detourneDe, engage, markAttacked } from '../engine/engagement';
 import { auCombat, CAT } from './optionsDeSurincantation.testkit';
 import { atteint, E, invoque, jouerLeGeste, lancer, narrees, perdues, scene, type Combat } from './sortJoue.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -251,7 +252,7 @@ describe('Les cibles du voisinage', () => {
   it('Fournaise flétrissante : ôter l’armure lève un Exténué et ses PA, une seule fois (VDM 63 l.202)', () => {
     const c = lancer(auCombat(E('e', 3)), 'fournaise-fletrissante');
     const e = c.qui('e');
-    e.items = [{ ...itemFromTrappingById('chemise-de-mailles', idsDeTest)!, equipped: true }];
+    poserLInventaire(e, [{ ...itemFromTrappingById('chemise-de-mailles', idsDeTest)!, equipped: true }]);
     recomputeLoadout(e, CAT);
     applyOps(e, [{ op: 'condition', id: { id: 'extenue' } }], { idNeuf: idsDeTest, auteurId: null });
     const etat = () => [stacks(c.qui('e'), 'extenue'), effectiveArmourAt(c.qui('e'), 'corps', CAT)];

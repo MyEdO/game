@@ -29,6 +29,7 @@ import { emptyScene } from './monde/scene';
 import { seedBattleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
 import { critiqueAuDe } from '../engine/critical.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const source = { book: 'livre-du-banc', page: 1 };
@@ -62,7 +63,7 @@ const catalogue = catalogueAvec({
 });
 const CARACTERISTIQUES = tableTotale(CHAR_KEYS, () => 40);
 const equiper = (c: Combatant, ...ids: string[]): Combatant => {
-  c.items = ids.map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, catalogue)!, uid: id, equipped: true }));
+  poserLInventaire(c, ids.map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, catalogue)!, uid: id, equipped: true })));
   recomputeLoadout(c, catalogue);
   return c;
 };

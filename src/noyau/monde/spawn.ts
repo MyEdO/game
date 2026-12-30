@@ -80,6 +80,7 @@ import {
 } from '../../engine/items/armesDuPorteur';
 import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
 import { emptyArmour } from '../../engine/items/charge';
+import { poserLInventaire } from '../../engine/items/pose';
 import { hydraterLesPostes } from '../../engine/items/postes';
 import { loadoutSetActive, newLoadoutId } from '../../engine/items/lots';
 import { resoudreLesDotations } from '../../engine/items/dotations';
@@ -837,10 +838,11 @@ function equiperDeLInventaire(
   for (const o of [...auteurSeul, ...redefinis]) {
     if (o.equipped) for (const x of equipConflicts({ items: dotations }, o, cat)) x.equipped = false;
   }
-  c.items = armuresSousLesRegles([...dotations, ...auteurSeul], cat);
+  poserLInventaire(c, armuresSousLesRegles([...dotations, ...auteurSeul], cat));
   reunirLesBourses(c);
+  const portes = c.items ?? [];
   const deLaFiche = new Set(duProfil.map((o) => o.uid));
-  ajusterTraitsDuProfil(c, c.items.filter((o) => deLaFiche.has(o.uid)), c.items.filter((o) => !deLaFiche.has(o.uid)), { armureDecriteParLeTrait: armureDecriteParLeTrait.size > 0, traitsImprimes, retires: fiche.items.filter(retire) }, cat);
+  ajusterTraitsDuProfil(c, portes.filter((o) => deLaFiche.has(o.uid)), portes.filter((o) => !deLaFiche.has(o.uid)), { armureDecriteParLeTrait: armureDecriteParLeTrait.size > 0, traitsImprimes, retires: fiche.items.filter(retire) }, cat);
   const armeDEquipe = duProfil.find((o) => o.bouclierDEquipe && objetDeSlot(c, o.uid, cat));
   if (armeDEquipe) {
     ensureDefaultLoadout(c, cat);
@@ -930,7 +932,7 @@ export function spawnEnemy(
   const portes = opts?.portes;
   if (portes) {
     const { items, loadouts, activeLoadoutId } = structuredClone(portes);
-    c.items = items;
+    poserLInventaire(c, items);
     if (loadouts?.some((set) => items.some(({ uid }) => uid === set.main || uid === set.secondaire))) Object.assign(c, { loadouts, activeLoadoutId });
     c.traits = c.traits?.filter((x) => {
       const arme = weaponFromTrait(x, undefined, resolveTrapping, cat);
@@ -949,12 +951,12 @@ export function spawnEnemy(
   if (opts?.gardes) {
     const { items, ...sets } = structuredClone(opts.gardes);
     if (items.length || c.items?.length || sets.loadouts) {
-      c.items = items;
+      poserLInventaire(c, items);
       if (sets.loadouts) Object.assign(c, sets);
       recomputeLoadout(c, cat);
     }
   }
-  if (opts?.objetsLibres?.length) c.items = [...(c.items ?? []), ...objetsLibresDe(opts.objetsLibres, id)];
+  if (opts?.objetsLibres?.length) poserLInventaire(c, [...(c.items ?? []), ...objetsLibresDe(opts.objetsLibres, id)]);
   if ((porteur.parcours || porteur.heros) && !opts?.sansBourse) argentDuPnj(c, des, cat);
   lierLesComposants(c, cat);
   ecrireLesGrimoires(c, cat);

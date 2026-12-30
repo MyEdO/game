@@ -15,6 +15,7 @@ import { entreeEnRencontre, sortieDeRencontre } from './persistence';
 import type { Combatant } from './types';
 import { loadRegister, weaponLoaded } from './weaponLoad';
 import { sourceDeLaGraine } from '../noyau/rollSeam';
+import { poserLInventaire } from './items/pose';
 
 const contexte = () => ({ idNeuf: idsDeTest, auteurId: null, location: 'brasD' as const });
 const relire = (c: Combatant): Combatant => JSON.parse(JSON.stringify(c)) as Combatant;
@@ -49,7 +50,7 @@ describe('état des armes de Trait', () => {
     }, 'combattant', sourceDeLaGraine);
     const epee = itemFromTrappingById('arme-simple', idsDeTest)!;
     epee.equipped = true;
-    h.items = [epee];
+    poserLInventaire(h, [epee]);
     recomputeLoadout(h);
 
     const c = entreeEnRencontre(h, []);
@@ -67,7 +68,7 @@ describe('état des armes de Trait', () => {
     const sb = { type: 'statblock' as const, label: 'Ogre', char: { force: 50, endurance: 50 } };
     const parTrait = statblockToCombatant({ ...sb, traits: [{ id: 'arme', arg: 'poing-de-fer', value: 8 }] }, 'trait', sourceDeLaGraine);
     const parObjet = statblockToCombatant(sb, 'objet', sourceDeLaGraine);
-    parObjet.items = [{ ...itemFromTrappingById('poing-de-fer', idsDeTest)!, equipped: true }];
+    poserLInventaire(parObjet, [{ ...itemFromTrappingById('poing-de-fer', idsDeTest)!, equipped: true }]);
     recomputeLoadout(parObjet);
 
     for (const c of [parTrait, parObjet]) {
@@ -84,7 +85,7 @@ describe('état des armes de Trait', () => {
       traits: [{ id: 'a-distance', arg: 'arbalete', value: 9 }, { id: 'a-distance', arg: 'arbalete', value: 9 }],
     }, 'tireur', sourceDeLaGraine);
     const carreaux = itemFromTrappingById('carreau', idsDeTest)!;
-    c.items = [carreaux];
+    poserLInventaire(c, [carreaux]);
     recomputeLoadout(c);
     const [premiere, seconde] = c.weapons.filter((w) => w.trappingId === 'arbalete');
 
@@ -153,7 +154,7 @@ describe('état des armes de Trait', () => {
     const uid = porte()[0]?.uid;
     const tentacules = { uid, natural: true, damage: { plusBF: false, flat: 9, bfInclus: true } };
     expect(porte()).toEqual([expect.objectContaining(tentacules)]);
-    c.items = [itemFromTrappingById('chemise-de-mailles', idsDeTest)!];
+    poserLInventaire(c, [itemFromTrappingById('chemise-de-mailles', idsDeTest)!]);
     recomputeLoadout(c);
     expect(porte()).toEqual([expect.objectContaining(tentacules)]);
     expect(c.traits?.find((t) => t.id === 'tentacules')?.count).toBe(8);

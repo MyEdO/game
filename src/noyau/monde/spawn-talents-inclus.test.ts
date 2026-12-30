@@ -19,6 +19,7 @@ import { drFixe, verdictFixe } from '../../engine/tests.testkit';
 import { CHAR_KEYS, type Combatant, type Weapon } from '../../engine/types';
 import { tableTotale } from '../../lib/tableTotale';
 import { sourceDeLaGraine } from '../rollSeam';
+import { poserLInventaire } from '../../engine/items/pose';
 
 const COGNEUR = 'cogneur-de-test';
 const TIREUR = 'tireur-de-test';
@@ -111,14 +112,14 @@ it('l’arme de la dotation que le Trait décrit compte de même', () => {
 it('la flèche d’un tireur allié garde la part comprise', () => {
   const c = engage(profil(40, [tireur(2)], tir(10, 'arc-de-test')));
   c.kind = 'heros';
-  c.items = [...(c.items ?? []), { ...itemFromTrappingById('fleche', idsDeTest, undefined, undefined, cat)!, qty: 12 }];
+  poserLInventaire(c, [...(c.items ?? []), { ...itemFromTrappingById('fleche', idsDeTest, undefined, undefined, cat)!, qty: 12 }]);
   const tiree = firedWeapon((id) => entreeDe('trappings', id, cat), null, c, cible, c.weapons[0].uid, undefined, undefined, undefined, cat);
   expect([tiree.qualities.map((q) => q.id), coup(c, tiree)]).toEqual([['empaleuse'], 10]);
 });
 
 it('un héros à l’épée ajoute tout son bonus', () => {
   const h = combattantDeTest({ id: 'h', kind: 'heros', characteristics: { force: 40 }, talents: [{ talentId: COGNEUR, times: 2 }] });
-  h.items = [itemFromTrappingById('epee-de-test', idsDeTest, undefined, undefined, cat)!];
+  poserLInventaire(h, [itemFromTrappingById('epee-de-test', idsDeTest, undefined, undefined, cat)!]);
   recomputeLoadout(h, cat);
   expect(coup(h)).toBe(10);
 });

@@ -947,7 +947,7 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
     });
   },
   /** Les objets que l'actif porte : chacun se pose au sol (`poserLObjet`). */
-  'objets-portes': ({ active }) => active.items ?? [],
+  'objets-portes': ({ active }) => [...active.items ?? []],
   'armes-a-distance': ({ active }) => armesADistance(active),
   /** Les armes à distance qui ont un cycle de charge (`reload`) : c'est l'arme que `rechargerLArme` recharge. */
   'armes-a-recharge': (ctx) => armesARecharge(ctx.active, catalogueDuSelecteur(ctx)),

@@ -4,7 +4,7 @@ import type { FabriqueDId } from '../engine/fabriqueDId';
 import { inventaireDesDotations, recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { contexteDeNaissanceDObjet } from '../engine/items/naissance';
 import { sePorteAReception } from '../engine/items/port';
-import { recevoirLObjet } from '../engine/items/reception';
+import { rangerLesObjets } from '../engine/items/reception';
 import { type DotationResolue } from '../engine/items/dotations';
 import { ecrireLesGrimoires } from '../engine/grimoire';
 import { nomDe } from '../engine/nom';
@@ -23,7 +23,7 @@ export function recevoirLesObjetsDuCatalogue(
   if (!acquis.length) return { heros, objets: [] };
 
   const porteur = structuredClone(heros);
-  for (const objet of acquis) recevoirLObjet(porteur, { ...objet, equipped: false }, cat);
+  rangerLesObjets(porteur, acquis.map((objet) => ({ ...objet, equipped: false })), cat);
   ecrireLesGrimoires(porteur, cat);
   const uids = new Set(acquis.map((objet) => objet.uid));
   return { heros: porteur, objets: (porteur.items ?? []).filter((objet) => uids.has(objet.uid)) };

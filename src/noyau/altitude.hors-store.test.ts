@@ -75,6 +75,7 @@ import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 const BLESSE: SpellData['effects'] = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }] } };
 const AIRE = { kind: 'area', span: 'diameter', metres: 12 } as SpellData['target'];
@@ -707,7 +708,7 @@ describe('ce qui se compte à une altitude', () => {
 
   it('un objet qui attire les Vents n’atteint que les lanceurs de son altitude (ADE II 21 l.179)', () => {
     lancer(90);
-    lu('s').items = [{ uid: 'autel', label: 'Bâton', kind: 'divers', qualities: [{ id: 'vents-tourbillonnants' }] }] as never;
+    poserLInventaire(lu('s'), [{ uid: 'autel', label: 'Bâton', kind: 'divers', qualities: [{ id: 'vents-tourbillonnants' }] }] as never);
     lu('s').pos = { x: 6, y: 5 };
     const expose = () => [exposeAuxVents(g(), lu('p'), cat()), exposeAuxVents(g(), lu('s'), cat())];
     expect(expose()).toEqual([false, true]);

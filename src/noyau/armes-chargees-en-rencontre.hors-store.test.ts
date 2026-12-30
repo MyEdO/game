@@ -7,6 +7,7 @@ import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { weaponFromItem } from '../engine/items/lots';
 import { loadRegister, weaponLoaded } from '../engine/weaponLoad';
 import type { Combatant, ItemInstance } from '../engine/types';
+import { poserLInventaire } from '../engine/items/pose';
 
 /** #6095 : à l'ouverture d'une rencontre, toute arme à distance d'un combattant, tenue ou rangée dans un de ses
  *  sets, entre chargée, quel que soit son camp. */
@@ -54,7 +55,7 @@ describe('armes chargées en rencontre (#6095)', () => {
     const ent = banc.getState().scene!.entities.find((e) => e.kind === 'personnage')!;
     const fiche = structuredClone(ficheDuPnjDeScene(banc.getState(), ent.id, null)!);
     // Ses deux armes ont tiré à la rencontre précédente : la fiche gardée les porte vides.
-    fiche.items = [...(fiche.items ?? []), { ...arme('w-arb', 'Arbalète', 'Arbalète', 1), loaded: false }, { ...arme('w-pist', 'Pistolet', 'Poudre noire', 1), loaded: false }, CARREAUX, BALLES];
+    poserLInventaire(fiche, [...(fiche.items ?? []), { ...arme('w-arb', 'Arbalète', 'Arbalète', 1), loaded: false }, { ...arme('w-pist', 'Pistolet', 'Poudre noire', 1), loaded: false }, CARREAUX, BALLES]);
     fiche.loadouts = [{ id: 'arb', main: 'w-arb' }, { id: 'pist', main: 'w-pist' }] as never;
     fiche.activeLoadoutId = 'arb';
     recomputeLoadout(fiche);

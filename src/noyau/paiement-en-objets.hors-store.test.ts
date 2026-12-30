@@ -9,7 +9,7 @@ import { emptyScene } from './monde/scene';
 import { applyEffects } from './effets/effets';
 import { condCtx } from './bourseFlow';
 import { evalCondition } from '../engine/flowCore';
-import { avecObjet } from '../engine/items/reception';
+import { avecObjet } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { unitesDuTrapping } from '../engine/items/inventaire';
 import { applyOps } from '../engine/ops';

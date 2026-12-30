@@ -27,6 +27,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant, Weapon } from '../engine/types';
+import { poserLInventaire } from '../engine/items/pose';
 
 type Coeur = '4e' | '5e';
 const PV = 60;
@@ -88,7 +89,7 @@ describe('Chute de feuilles (VDM 39 l.74)', () => {
   it('un gourdin du catalogue porte son Type jusqu’à la main', () => {
     const b = ouvrir();
     const e = lu(b, 'e');
-    e.items = [{ ...itemFromTrappingById('massue', idsDeTest, undefined, undefined, cat(b))!, uid: 'massue', equipped: true }];
+    poserLInventaire(e, [{ ...itemFromTrappingById('massue', idsDeTest, undefined, undefined, cat(b))!, uid: 'massue', equipped: true }]);
     e.loadouts = [{ id: 'l', label: 'l', main: 'massue', secondaire: null }] as never;
     e.activeLoadoutId = 'l';
     recomputeLoadout(e, cat(b));

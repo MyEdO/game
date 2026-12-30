@@ -37,6 +37,7 @@ import { roundsDeFocalisationAttendus } from './progresEtendu';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 /** Un Sort d'Arcane commun qui pose une zone à demeure sur sa cible. */
 const BRASIER_COMMUN = sortDeTest('brasier-commun', {
@@ -72,7 +73,7 @@ function duel(...domaines: string[]) {
   cible.pos = { x: 11, y: 10 };
   poserLesBlessures(cible, blessuresDeBase(40, 40, cible));
   cible.traits = [];
-  cible.items = [{ ...itemFromTrappingById('cotte-de-mailles', idsDeTest)!, equipped: true }];
+  poserLInventaire(cible, [{ ...itemFromTrappingById('cotte-de-mailles', idsDeTest)!, equipped: true }]);
   recomputeLoadout(cible);
   return { mage, cible };
 }
@@ -108,7 +109,7 @@ describe('Tests d’un sort commun : les modificateurs du Domaine de son lanceur
   const dr = (id: string, kind: 'incantation' | 'focalisation', sea: { atSea?: boolean; wind?: string }, ...domaines: string[]) => {
     const { mage } = duel(...domaines);
     mage.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
-    mage.items = [];
+    poserLInventaire(mage, []);
     return castTestDRModsInconditionnels(mage, kind, { spell: sort(id), sea, env: {} });
   };
 
@@ -204,7 +205,7 @@ describe('l’application d’un sort commun lit le Domaine de son lanceur', () 
     expect(contrecoups()).toEqual([expect.objectContaining({ severity: 'mineure', domaine: 'sorcellerie', corruptionParTirage: 1 })]);
     banc.abandonner();
     const muni = duel('sorcellerie');
-    muni.mage.items = [objetDeTest('composant-d-incantation', { sortLie: 'carreau' })];
+    poserLInventaire(muni.mage, [objetDeTest('composant-d-incantation', { sortLie: 'carreau' })]);
     lancer(muni, 'carreau');
     expect(contrecoups()).toEqual([]);
     lancer(duel('feu'), 'carreau');

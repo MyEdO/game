@@ -39,6 +39,7 @@ import { garanti } from '../lib/garanti';
 import { rollLine } from './ligneDeJet';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -171,14 +172,14 @@ describe('l’ingrédient (LDB 48 l.790 ; CRB 072 l.9, l.81)', () => {
     const [w] = auCombat(mage({ talents: [arcanes('magie-naturelle')], spells: ['nepenthes'] } as Fiche), pion('o'));
     const refus = () => refusDuLancer(g(), w, w, sort('nepenthes'));
     expect(refus()).toMatchObject({ motif: 'composantRequis', sort: { id: 'nepenthes' } });
-    w.items = [composant('separer-les-branches')];
+    poserLInventaire(w, [composant('separer-les-branches')]);
     expect(refus()).toMatchObject({ motif: 'composantRequis' });
-    w.items = [composant('nepenthes')];
+    poserLInventaire(w, [composant('nepenthes')]);
     expect(refus()).toBeNull();
     const pnj = pion('w', { talents: [arcanes('magie-naturelle')], spells: ['nepenthes'], skills: [langue] } as Fiche);
     expect(refusDuLancer(g(), pnj, pnj, sort('nepenthes'))).toBeNull();
     banc.recomposer(catalogueDuBanc());
-    w.items = [];
+    poserLInventaire(w, []);
     expect(refus(), '4e').toMatchObject({ motif: 'composantRequis' });
   });
 

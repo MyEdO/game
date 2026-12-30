@@ -49,6 +49,7 @@ import type { ActionId, EtatData } from '../data';
 import { collectionDuCatalogue, composer, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
 const BATON = { uid: 'baton', label: 'Bâton', type: 'melee', damage: { plusBF: false, flat: 1 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
@@ -308,7 +309,7 @@ describe('Les gestes de l’IA (#5042)', () => {
 
   it.each([['à sa dernière Blessure, il l’asperge', 1, true], ['encore vaillante, il frappe', undefined, false]] as const)('la Créature marine hors de l’eau, %s (MDG 82 l.19 ; LDB 18 l.344)', (_cas, blessures, asperge) => {
     const porteur = fiche('porteur', 'ennemi', ICI.x);
-    porteur.items = [{ ...itemFromTrappingById('outre-a-eau', idsDeTest, undefined, undefined, cat)!, uid: 'outre' }];
+    poserLInventaire(porteur, [{ ...itemFromTrappingById('outre-a-eau', idsDeTest, undefined, undefined, cat)!, uid: 'outre' }]);
     bataille(porteur, fiche('anguille', 'ennemi', ICI.x - 1, {}, blessures, 'anguille-macheprise'), fiche('heros', 'heros', ICI.x + 1, { psychState: [{ type: 'peur', sourceId: 'porteur', indice: 1 }] as never }));
     placeCombatant(vif('anguille'), banc.getState().scene!, { x: ICI.x - 1, y: ICI.y }, cat);
     setEngaged(vif('porteur'), vif('heros'));
@@ -350,7 +351,7 @@ describe('Les gestes de l’IA (#5042)', () => {
 
   it('un geste gratuit refusé ne perd pas le tour : il frappe', () => {
     const buveur = fiche('buveur', 'ennemi', ICI.x, {}, 3);
-    buveur.items = [{ ...itemFromTrappingById(POTION, idsDeTest, undefined, undefined, cat)!, uid: 'potion' }];
+    poserLInventaire(buveur, [{ ...itemFromTrappingById(POTION, idsDeTest, undefined, undefined, cat)!, uid: 'potion' }]);
     bataille(buveur, fiche('heros', 'heros', ICI.x + 1, { psychState: [{ type: 'peur', sourceId: 'buveur', indice: 1 }] as never }));
     setEngaged(vif('buveur'), vif('heros'));
     let refus = 0;
@@ -449,7 +450,7 @@ describe('Les gestes de l’IA (#5042)', () => {
   it.each([['ouverte, elle se ferme', true], ['fermée, elle le reste', false]])('la visière %s devant l’épée (ADE3 25 l.34)', (_cas, ouverte) => {
     const casque = collectionDuCatalogue('trappings', cat).find((o) => o.categorie === 'armor' && o.qualities?.some((q) => q.id === 'visiere'))!;
     const porteur = soigneur({ weapons: [EPEE] });
-    porteur.items = [{ ...itemFromTrappingById(casque.id, idsDeTest, undefined, undefined, cat)!, equipped: true, ...(ouverte ? { visiereOuverte: true as const } : {}) }];
+    poserLInventaire(porteur, [{ ...itemFromTrappingById(casque.id, idsDeTest, undefined, undefined, cat)!, equipped: true, ...(ouverte ? { visiereOuverte: true as const } : {}) }]);
     recomputeLoadout(porteur, cat);
     bataille(porteur, fiche('heros', 'heros', ICI.x + 1));
     setEngaged(vif('soigneur'), vif('heros'));
@@ -580,7 +581,7 @@ describe('Les gestes de l’IA (#5042)', () => {
   it('l’archer prend la meilleure flèche, et ne décharge pas l’arbalète prête (LDB 62 l.333)', () => {
     const tireur = (arme: string, traits: readonly string[]): void => {
       const c = fiche('tireur', 'heros', ICI.x, { aiControlled: true });
-      c.items = [arme, ...traits].map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: id, equipped: true }));
+      poserLInventaire(c, [arme, ...traits].map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: id, equipped: true })));
       c.loadouts = [{ id: 'set', main: arme }];
       c.activeLoadoutId = 'set';
       recomputeLoadout(c, cat);
@@ -589,7 +590,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     tireur('arc', ['fleche', 'fleche-elfique']);
     expect(gestesNotes('tireur')).toContain('munition');
     tireur('arbalete', ['carreau']);
-    vif('tireur').items!.push({ ...vif('tireur').items!.find((o) => o.uid === 'carreau')!, uid: 'carreau-lourd', damage: { plusBF: false, flat: 4 } });
+    poserLInventaire(vif('tireur'), [...vif('tireur').items!, { ...vif('tireur').items!.find((o) => o.uid === 'carreau')!, uid: 'carreau-lourd', damage: { plusBF: false, flat: 4 } }]);
     expect(gestesNotes('tireur'), 'prémisse : vide, elle prend un meilleur carreau').toContain('munition');
     loadWeapon((id) => entreeDe('trappings', id, cat), vif('tireur'), vif('tireur').weapons[0], undefined, cat);
     expect(gestesNotes('tireur')).not.toContain('munition');
@@ -632,7 +633,7 @@ describe('Les gestes de l’IA (#5042)', () => {
   it('désarmé, au contact ou avant d’approcher, il reprend l’arme tombée à ses pieds et la tient ; armé d’aussi bien, il l’y laisse (CRB 036 l.80)', () => {
     const lachee = (reste: readonly string[], ecart = 1): void => {
       const c = fiche('desarme', 'ennemi', ICI.x, { traits: [] });
-      c.items = ['epee', ...reste].map((id, i) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: `arme-${i}`, equipped: true }));
+      poserLInventaire(c, ['epee', ...reste].map((id, i) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: `arme-${i}`, equipped: true })));
       c.loadouts = [{ id: 'set', main: 'arme-0' }];
       c.activeLoadoutId = 'set';
       recomputeLoadout(c, cat);
@@ -657,7 +658,7 @@ describe('Les gestes de l’IA (#5042)', () => {
   it('l’arme projetée hors de portée, il va la reprendre et la tient ; le choix d’aussi bien en main, il approche (LDB 10 l.304)', () => {
     const projetee = (reste: readonly string[]): void => {
       const c = fiche('desarme', 'ennemi', ICI.x, { traits: [] });
-      c.items = ['epee', ...reste].map((id, i) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: `arme-${i}`, equipped: true }));
+      poserLInventaire(c, ['epee', ...reste].map((id, i) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: `arme-${i}`, equipped: true })));
       c.loadouts = [{ id: 'set', main: 'arme-0' }];
       c.activeLoadoutId = 'set';
       recomputeLoadout(c, cat);

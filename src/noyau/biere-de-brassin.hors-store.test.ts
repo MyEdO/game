@@ -18,6 +18,7 @@ import { emptyScene } from './monde/scene';
 import { PASSE } from './laissezPasser.testkit';
 import { testAvec, testOuvert } from './testDeScene.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 const BUE_A = 8 * 60;
 let banc: Banc;
@@ -31,7 +32,7 @@ function boire(spec: string, qualites: string[], dr: number): { difficulte: stri
   const h = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros', fate: 0, pos: { x: 1, y: 0 }, wounds: { ...blessuresDeBase(30), current: 10 } });
   h.characteristics = { ...h.characteristics, endurance: 40 };
   const it = itemFromTrappingById('biere-de-brassin', idsDeTest)!;
-  h.items = [{ ...it, uid: 'chope', spec, qualities: qualites.map((id) => ({ id })) as ItemInstance['qualities'] }];
+  poserLInventaire(h, [{ ...it, uid: 'chope', spec, qualities: qualites.map((id) => ({ id })) as ItemInstance['qualities'] }]);
   banc.setState({ party: [h], gameTime: BUE_A, lastUpkeepDay: 0, journal: [] });
   const avant = buveur().wounds.current;
   banc.getState().utiliserLObjet('chope');

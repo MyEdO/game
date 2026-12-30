@@ -24,6 +24,7 @@ import type { BattleState } from '../etat';
 import { emptyScene } from '../monde/scene';
 import { sortDeTest } from '../sortDeTest.testkit';
 import { PASSE } from '../laissezPasser.testkit';
+import { poserLInventaire } from '../../engine/items/pose';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const source = { book: 'livre-du-banc', page: 1 };
@@ -51,7 +52,7 @@ const touche = (woundsLost: number): AttackResult => ({
 /** Un héros à 30 Blessures porteur de `trappingId`, face à un ennemi, en combat. */
 function combat(trappingId: string): { banc: Banc; ennemi: Combatant; porteur: () => Combatant } {
   const h = combattantDeTest({ id: 'h', label: 'Hans', kind: 'heros', fate: 0, pos: { x: 1, y: 0 }, wounds: { max: 30, current: 30 } as Combatant['wounds'] });
-  h.items = [{ ...itemFromTrappingById(trappingId, idsDeTest, undefined, undefined, catalogue)!, uid: trappingId, equipped: true }];
+  poserLInventaire(h, [{ ...itemFromTrappingById(trappingId, idsDeTest, undefined, undefined, catalogue)!, uid: trappingId, equipped: true }]);
   recomputeLoadout(h, catalogue);
   const ennemi = combattantDeTest({ id: 'e', label: 'Orque', kind: 'ennemi', fate: 0, pos: { x: 0, y: 0 } });
   const order = ['h', 'e'];

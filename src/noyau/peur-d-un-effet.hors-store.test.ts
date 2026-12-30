@@ -37,6 +37,7 @@ import { garanti } from '../lib/garanti';
 import { idDEtiquetteDeSort } from '../lib/entityId';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant, EffectSource } from '../engine/types';
+import { poserLInventaire } from '../engine/items/pose';
 
 const peur = (indice: number) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [opPsy.pose('peur', { indice })] } });
 /** VDM 51 l.136 */
@@ -383,7 +384,7 @@ describe('la cible ne se garde que d’un Sort qui joue quelque chose sur elle a
   const couvrir = (coeur: Coeur, id: string, porte: Partial<Combatant>): [string | undefined, string[]] => {
     combat(coeur, { important: true, ...porte });
     const obsidienne = porte.fate ? [] : [{ ...itemFromTrappingById('pierre-d-obsidienne', idsDeTest, undefined, undefined, g().catalogue)!, equipped: true }];
-    relu('cible').items = obsidienne;
+    poserLInventaire(relu('cible'), obsidienne);
     recomputeLoadout(relu('cible'), g().catalogue);
     const sort = garanti(effectiveSpellOf({ spellId: id }, relu('auteur'), g().catalogue), id, 'sort');
     applyCast(banc.getState, banc.setState, PASSE, relu('auteur'), [relu('cible')], sort, { cast: true, roll: 10, target: 90, sl: drFixe(4), isCritical: false, isFumble: false }, false, undefined,

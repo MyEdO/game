@@ -3,7 +3,7 @@ import type { EtatDesParticipants } from '../compagnies';
 import { touchActors } from '../combatOrParty';
 import { ecrireActeur } from '../monde/combatants';
 import type { Jeu } from '../etat';
-import { entreeDeFait, faitDePossession, objetPossede } from '../../engine/faits';
+import { entreeDeFait, faitDePossession } from '../../engine/faits';
 import { garanti } from '../../lib/garanti';
 import { startCascade } from '../cascade';
 import { jouerLaRangee } from '../rangeesDeTable';
@@ -16,8 +16,7 @@ import { ecrireLesEntreprises, etablissementsDEntreprise, entreprisesPurgees } f
 import { evalCondition } from '../../engine/flowCore';
 import { apportAtteint, avecLaBenediction, etablissementsBatis, niveauEnVue, structuresVacantes } from '../../engine/croissances';
 import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
-import { recevoirLObjet } from '../../engine/items/reception';
-import { unitesDeLObjet } from '../../engine/items/inventaire';
+import { recevoirLesObjets } from '../../engine/items/reception';
 import { reglerLesGages } from '../gages';
 import { dayIndex } from '../../engine/clock';
 import { etapeDuRecalcul } from '../jaugesALaPorte';
@@ -164,8 +163,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
     const ne = objetDeLArticle(o.articleId, get().forgerUnId, contexteDeNaissanceDObjet(hero, cat), undefined, cat);
     if (ne) {
       const it = ecrireLeGrimoire(ne, jetsDeLIdentite(ne.uid), cat);
-      recevoirLObjet(hero, it, cat);
-      lines.push(entreeDeFait(hero, faitDePossession(hero, objetPossede(it, cat), unitesDeLObjet(it)), source));
+      recevoirLesObjets(hero, [it], lines, source, cat);
     }
   }
   const perHero: Record<string, InterludeHeroState> = {};

@@ -33,6 +33,7 @@ import { carteDeMer } from './carteDeMer.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { freshState, get, set, banc, stepCascade, cataloguesDuJour, etatDuPeril, equipage, mjAuSiege1, poserLeBancDeMer } from '../voyageEnMer.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 poserLeBancDeMer();
 
@@ -189,7 +190,7 @@ describe('Entretien-survie maritime — #272 résiduel (Scorbut/Épuisement : la
     soignant.skills = [...(soignant.skills ?? []).filter((s) => s.id !== 'guerison'), { id: 'guerison', advances: 10, characteristic: 'intelligence' }];
     const avant = aLAuberge.diseases![0].minutesLeft;
     feedFromMeal(aLAuberge);
-    enMer.items = [...(enMer.items ?? []), itemFromTrappingById(BISCUITS, idsDeTest)!];
+    poserLInventaire(enMer, [...(enMer.items ?? []), itemFromTrappingById(BISCUITS, idsDeTest)!]);
     get().avancerLeTemps(MINUTES_PER_DAY);
     // LDB 09 l.265 ; MDG 75 l.31
     expect(aLAuberge.diseases![0].minutesLeft).toBe(avant - MINUTES_PER_DAY - (get().gameTime % MINUTES_PER_DAY));
@@ -214,7 +215,7 @@ describe('Entretien-survie maritime — #272 résiduel (Scorbut/Épuisement : la
     const [mangeur, porteur] = get().party;
     repasSansFrais(mangeur, 30, 15);
     repasSansFrais(porteur, 30, 14);
-    porteur.items = [...(porteur.items ?? []), itemFromTrappingById(SOUPE, idsDeTest)!];
+    poserLInventaire(porteur, [...(porteur.items ?? []), itemFromTrappingById(SOUPE, idsDeTest)!]);
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, daysAtSea: 5, milesToday: 50, weather: { ...plan.sea!.weather, vent: 'calme-plat' } } } });
     continueSeaDayAfterCascade(get, set);

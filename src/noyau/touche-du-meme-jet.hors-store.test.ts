@@ -21,6 +21,7 @@ import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { testScene } from '../scenes/test-fixture';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 const ARC = { label: 'Arc', type: 'distance', range: 60, damage: { flat: 6, plusBF: false }, qualities: [] } as unknown as Weapon;
 const QUATRE = catalogueDuBanc(SANS_DEROUTE);
@@ -32,7 +33,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: QUATRE }); });
 function coiffe(id: string, x: number, casque: 'calotte-de-cuir' | 'coiffe-de-mailles' | 'heaume' | null, cat: Catalogue): Combatant {
   const c = combattantDeTest({ id, label: id, kind: 'heros', pos: { x, y: 5 }, wounds: blessuresDeBase(40), items: [] });
   c.characteristics.endurance = 30;
-  if (casque) c.items = [{ ...itemFromTrappingById(casque, idsDeTest, undefined, undefined, cat)!, equipped: true }];
+  if (casque) poserLInventaire(c, [{ ...itemFromTrappingById(casque, idsDeTest, undefined, undefined, cat)!, equipped: true }]);
   recomputeLoadout(c, cat);
   return c;
 }

@@ -6,7 +6,7 @@ import { createHero } from '../engine/character';
 import { makeRNG, rollDice } from '../engine/dice';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import { recevoirLObjet } from '../engine/items/reception';
+import { rangerLesObjets } from '../engine/items/reception';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { actorStatus } from '../engine/social';
 import type { Combatant } from '../engine/types';
@@ -25,7 +25,7 @@ describe('Le Tueur ne porte ni armure ni bouclier (DPG 20 l.231-237)', () => {
   const fiche = (regle: boolean, ...carrieres: string[]) => {
     const catalogue = catalogueDuBanc({ 'tueur-sans-protection': regle });
     const h = heros('soldat');
-    for (const id of ['plastron', 'bouclier']) recevoirLObjet(h, itemFromTrappingById(id, idsDeTest, undefined, undefined, catalogue)!, catalogue);
+    rangerLesObjets(h, ['plastron', 'bouclier'].map((id) => itemFromTrappingById(id, idsDeTest, undefined, undefined, catalogue)!), catalogue);
     for (const c of carrieres) poserLaCarriere(h, c, 1, catalogue);
     const banc = ouvrirLeBanc({ catalogue });
     banc.setState({ party: [h], battle: null });

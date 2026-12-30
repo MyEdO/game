@@ -47,6 +47,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { objetsDuSort } from '../engine/objetsDuSort';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
+import { poserLInventaire } from '../engine/items/pose';
 
 const jet = (over: Partial<CastResult> = {}): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0, ...over });
 const objet = (id: string, over: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...over });
@@ -72,7 +73,7 @@ const lu = (banc: Banc, id: string): Combatant => {
   const s = banc.getState();
   return (s.battle?.combatants ?? s.party).find((c) => c.id === id)!;
 };
-const biens = (banc: Banc, id: string): ItemInstance[] => lu(banc, id).items ?? [];
+const biens = (banc: Banc, id: string): readonly ItemInstance[] => lu(banc, id).items ?? [];
 /** Le Sort `id` du mage, son effet au choix `option` retenu. */
 const sort = (banc: Banc, id: string, option?: string) => effectiveSpellOf({ spellId: id, effetAuChoix: option } as Parameters<typeof effectiveSpellOf>[0], lu(banc, 'mage'), banc.getState().catalogue)!;
 /** `id` lancé par le mage sur `cible`, son effet `option`, l'objet `vise` ; l'étape de choix ouverte prend `choix`. */
@@ -488,8 +489,9 @@ describe('la magie des objets éteinte, le Contre-sort armé', () => {
       const banc = ouvrir([pion('mage', 'heros', 0, [objet('ration')]), pion('ami', 'heros', 20), pion('e', 'ennemi', 9), pion('loup', 'ennemi', 5, [], { traits: [{ id: 'bestial' }] })], true);
       lancer(banc, 'mage', 'appat', { vise: 'ration' });
       if (passe) {
-        const [ration] = lu(banc, 'mage').items!.splice(0, 1);
-        lu(banc, 'ami').items = [ration];
+        const [ration, ...reste] = lu(banc, 'mage').items!;
+        poserLInventaire(lu(banc, 'mage'), reste);
+        poserLInventaire(lu(banc, 'ami'), [ration]);
       }
       deDeCombat(de);
       franchirLeRound(banc, ['e', 'mage', 'ami', 'loup']);

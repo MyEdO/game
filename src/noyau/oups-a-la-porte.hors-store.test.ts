@@ -64,6 +64,7 @@ import {
   poserLeBanc,
   setBattle,
 } from './maladresse.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 poserLeBanc();
 
@@ -452,7 +453,7 @@ describe('Bâclé — le joueur applique sa Maladresse par le STORE (étape à t
   it('arme dont l’objet SOURCE est DÉJÀ détruit (Bâclé + Solide) : aucun dé ne s’ouvre', () => {
     const arme = { ...epeeBacleeSolide(), uid: 'epee-1' } as Weapon;
     const hero = monteHote(arme);
-    hero.items = [{ uid: 'epee-1', label: arme.label, kind: 'melee', qualities: arme.qualities, destroyed: true }] as never;
+    poserLInventaire(hero, [{ uid: 'epee-1', label: arme.label, kind: 'melee', qualities: arme.qualities, destroyed: true }] as never);
     jouerLaMaladresse(banc.getState);
     expect(etapesDeCasse(), 'la cassure a eu lieu : rien à sauver (`LDB 60 l.30`)').toEqual([]);
   });

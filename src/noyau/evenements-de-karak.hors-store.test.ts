@@ -32,6 +32,7 @@ import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
 import { coutDesMateriaux } from './opsDIntermede';
 import { refusGestePossession } from './possessionsFlow';
 import type { Combatant } from '../engine/types';
+import { poserLInventaire } from '../engine/items/pose';
 
 type Rangee = ReturnType<typeof evenementDuJet>;
 type OpDeRangee = Rangee['ops'][number];
@@ -190,7 +191,7 @@ describe('l’objet repris par un ancien (LSS 41 l.113)', () => {
     for (const degats of [0, 1]) {
       const nain = heros('Nain');
       const dague = arme(degats);
-      nain.items = [...(nain.items ?? []), dague];
+      poserLInventaire(nain, [...(nain.items ?? []), dague]);
       expect(degatsSubis(dague)).toBe(degats);
       const banc = auKarak(r(), [nain], (e) => (e.kind === 'choixDUnObjet' ? dague.uid : undefined));
       const it = h(banc, 'Nain').items!.find((i) => i.uid === dague.uid)!;
