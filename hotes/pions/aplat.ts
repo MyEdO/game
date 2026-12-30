@@ -108,3 +108,28 @@ export function aplati(svg: string, finesse = 2): string {
 export const pointsDe = (d: string): Point[] => [...d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map(([, x, y]) => [+x, +y]);
 const etendue = (v: number[]) => [Math.min(...v), Math.max(...v)] as const;
 export const boite = (points: Point[]) => { const [g, d] = etendue(points.map(([x]) => x)), [h, b] = etendue(points.map(([, y]) => y)); return { g, d, h, haut: b - h }; };
+
+/** Le tracé à plat `d` coupé où il est `dehors` : son `plein`, ramené au bord par `ramene`, et son `trait`, qui s'y arrête. */
+export function coupe(d: string, dehors: (p: Point) => boolean, ramene: (p: Point) => Point): { plein: string; trait: string } {
+  let plein = '', trait = '', leve = true, ici: Point = [0, 0], debut: Point = [0, 0];
+  const mis = (points: readonly Point[]) => points.map((p) => p.map(n).join(',')).join(' '), milieu = (p: Point, q: Point): Point => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  const cubique = ([p, q, r, z]: readonly Point[], coupes: number) => {
+    const [dp, dz] = [dehors(p), dehors(z)];
+    if (dp !== dz && coupes) {
+      const pq = milieu(p, q), qr = milieu(q, r), rz = milieu(r, z), pqr = milieu(pq, qr), qrz = milieu(qr, rz), m = milieu(pqr, qrz);
+      cubique([p, pq, pqr, m], coupes - 1);
+      cubique([m, qrz, rz, z], coupes - 1);
+      return;
+    }
+    plein += `C${mis([q, r, z].map(ramene))}`;
+    if (dp || dz) leve = true;
+    else { trait += `${leve ? `M${mis([p])}` : ''}C${mis([q, r, z])}`; leve = false; }
+  };
+  for (const [, de, points] of d.matchAll(/([MCZ])([^MCZ]*)/g)) {
+    if (de === 'Z') { cubique([ici, ici, debut, debut], 5); plein += 'Z'; ici = debut; continue; }
+    const suite = pointsDe(points!), p = ici;
+    ici = suite[suite.length - 1]!;
+    if (de === 'M') { debut = ici; plein += `M${mis([ramene(ici)])}`; leve = true; } else cubique([p, ...suite], 5);
+  }
+  return { plein, trait };
+}

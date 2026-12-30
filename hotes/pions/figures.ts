@@ -301,11 +301,11 @@ function teteDessinee({ tete, id, deFace: campe, corps, corpulence }: Gabarit): 
 }
 
 /** Les parties du corps qu'une pièce de garde-robe habille. */
-const PARTIES = ['tete', 'torse', 'dos', 'jambes', 'epaules'] as const;
+const PARTIES = ['tete', 'torse', 'dos', 'jambes', 'monture', 'epaules'] as const;
 type Partie = (typeof PARTIES)[number];
 
 /** La partie du tronc dont chaque partie du corps prend la pose (`pose`) ; la tête n'en prend aucune. */
-const TRONC_DE_LA_PARTIE = { tete: undefined, dos: 'torse', torse: 'torse', jambes: 'jambes', epaules: 'epaule' } as const satisfies Record<Partie, Tronc | undefined>;
+const TRONC_DE_LA_PARTIE = { tete: undefined, dos: 'torse', torse: 'torse', jambes: 'jambes', monture: 'jambes', epaules: 'epaule' } as const satisfies Record<Partie, Tronc | undefined>;
 
 /** La coupe de `piece` sur le corps de `g`, partie par partie : sa coupe de l'allure de `g` pour une partie qu'elle
  *  dessine, sinon sa coupe debout, chacune avec la pose qui la porte sur ce corps (`pose`), la tête sans pose ; ses
@@ -318,7 +318,7 @@ function coupeSurLeCorps(g: Gabarit, piece: DessinDeLaPiece) {
     return tronc ? pose(g, allure, tronc) : IDENTITE;
   };
   const dessin = (nom: Partie): [string, Pose] | undefined => {
-    const coupe = nom === 'tete' ? undefined : deLAllure?.dessins[nom];
+    const coupe = nom === 'tete' || nom === 'monture' ? undefined : deLAllure?.dessins[nom];
     if (coupe !== undefined) return [coupe, poseDe(nom, g.corps)];
     const debout = piece.dessins?.[nom];
     return debout === undefined ? undefined : [debout, poseDe(nom, 'debout')];
@@ -350,7 +350,7 @@ function partie(g: Gabarit, nom: Partie): string {
     if (dessin === undefined) continue;
     const point = piece.pose && pointOffert(g, piece.pose);
     if (piece.pose && !point) continue;
-    const trace = nom === 'tete' ? (g.deFace ? dessinDroit : deTroisQuarts)(dessin[0]) : posee(g, dessin[1], dessin[0], nom !== 'jambes');
+    const trace = nom === 'tete' ? (g.deFace ? dessinDroit : deTroisQuarts)(dessin[0]) : posee(g, dessin[1], dessin[0], TRONC_DE_LA_PARTIE[nom] !== 'jambes');
     s += point ? `<g transform="translate(${n(point.x)},${n(point.y)})">${trace}</g>` : trace;
     const embleme = coupe.points.embleme;
     if (embleme && coupe.taille && g.embleme && coupe.partieDesPoints === nom) s += emblemeEn(g.embleme, embleme.x, embleme.y, coupe.taille);
@@ -446,7 +446,7 @@ const CARRURES: Readonly<Record<Corps, Carrure>> = {
 
 /** Les pièces articulées d'une figurine campée de face, chacune sous celle qui la porte : `gauche` et `droite` à l'écran. */
 const PIECES = {
-  jambes: null, 'jambe-gauche': null, 'jambe-droite': null, bassin: null, buste: null, dos: 'buste', tete: 'buste', epaules: 'buste',
+  jambes: null, 'jambe-gauche': null, 'jambe-droite': null, bassin: null, monture: null, buste: null, dos: 'buste', tete: 'buste', epaules: 'buste',
   'bras-gauche': 'buste', 'avant-bras-gauche': 'bras-gauche', 'main-gauche': 'avant-bras-gauche', 'arme-gauche': 'main-gauche', bouclier: 'avant-bras-gauche',
   'bras-droite': 'buste', 'avant-bras-droite': 'bras-droite', 'main-droite': 'avant-bras-droite', 'arme-droite': 'main-droite',
 } as const satisfies Record<string, string | null>;
@@ -800,17 +800,17 @@ function humanoide(g: Gabarit): string {
   const [dessin, coiffures] = teteDessinee(g);
   const figure = `<g transform="translate(${n(hx)},${n(hy)}) rotate(${g.deFace ? 0 : g.prise ? 5 : 2}) scale(${n(g.chef * selonLaCorpulence(g, 'joues'))},${n(g.chef)})">${dessin}${coiffures}${partie(g, 'tete')}</g>`;
   const large = (s: string) => (c === 1 || s === '' ? s : `<g transform="scale(${c},1)">${s}</g>`);
-  const bas = (s: string) => (c === 1 && g.jambes === 1 ? s : `<g transform="scale(${c},${g.jambes})">${s}</g>`);
-  const epaules = large(partie(g, 'epaules'));
+  const bas = (s: string) => (s === '' || (c === 1 && g.jambes === 1) ? s : `<g transform="scale(${c},${g.jambes})">${s}</g>`);
+  const epaules = large(partie(g, 'epaules')), monture = bas(partie(g, 'monture'));
   const [[mancheG, gauche], [mancheD, droit]] = enArmes(g);
   if (g.deFace) {
     const taille = [0, hanche] as const, ecart = { jambes: 0, bassin: 0, 'jambe-gauche': 0.13, 'jambe-droite': -0.13 };
     const membres = jambesSeparees(jambes, hanche).map(({ nom, dessin }) => enPiece(g, nom, [ecart[nom] * hanche * c, hanche * g.jambes], bas(dessin))).join('');
-    return enPieceDuHaut(g, 'dos', taille, large(dos)) + membres + enPieceDuHaut(g, 'buste', taille, large(tenue)) + mancheG + mancheD
+    return enPieceDuHaut(g, 'dos', taille, large(dos)) + membres + enPiece(g, 'monture', [0, hanche * g.jambes], monture) + enPieceDuHaut(g, 'buste', taille, large(tenue)) + mancheG + mancheD
       + enPieceDuHaut(g, 'epaules', [0, epaule[1]], epaules) + enPiece(g, 'tete', [hx, hy + 8 * g.chef], figure) + gauche
       + (g.bouclier ? enPieceDuHaut(g, 'bouclier', [-13 * c, -37], bouclier(g)) : '') + droit;
   }
-  return sur(large(dos)) + bas(jambes) + sur(mancheD + large(tenue)) + figure
+  return sur(large(dos)) + bas(jambes) + monture + sur(mancheD + large(tenue)) + figure
     + sur(mancheG + epaules + gauche + (g.bouclier ? bouclier(g) : '') + droit);
 }
 

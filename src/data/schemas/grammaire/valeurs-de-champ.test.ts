@@ -253,7 +253,7 @@ const NOMMES = [
   // `partieDuTroncSchema` (#6485) : la partie du tronc que redessine la coupe d'une pièce de la garde-robe à une allure (`allures{}.dessins`).
   'dos|torse|jambes|epaules',
   // `partieDuCorpsSchema` (#6455) : la partie du corps que couvre chaque dessin d'une pièce de la garde-robe (`dessins`).
-  'dos|torse|jambes|epaules|tete|main',
+  'dos|torse|jambes|epaules|tete|main|monture',
   // `coupeDesManchesSchema`, `gesteEnMainSchema`, `priseEnMainSchema` (#6425) : la coupe des manches d'une pièce, le geste du bras et la prise de la main qui en tient une.
   'bouffantes|crevees|amples|retroussees|courtes',
   'leve|bas|hampe|appui',
