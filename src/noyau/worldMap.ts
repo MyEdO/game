@@ -545,8 +545,13 @@ export function lieuDuHeros(s: EtatDuLieuDuGroupe & Pick<EtatDeJeu, 'party' | 'd
   return place && lieuDuGroupe(s, compagnieDeLaPlace(s, place));
 }
 
-/** Où se tient la carte d'une lecture régionale : un lieu, ou une route (la halte d'un trajet). MyEdO/game#5490 */
-export type OuSurLaCarte = { lieu: IdDeLieu } | { route: string };
+/** Où se tient la carte d'une lecture régionale : un lieu, ou une route (la halte d'un trajet), entière ou à la portion
+ *  `part` de son tracé, de 0 à son bout `a` à 1 à son bout `b` ; `horsPiste` : prise à travers champs. MyEdO/game#5490 ;
+ *  MyEdO/game#5701 */
+export type OuSurLaCarte = { lieu: IdDeLieu } | { route: string; part?: PartDeRoute; horsPiste?: true };
+
+/** Une portion de route, de sa plus petite borne à sa plus grande ; un point, les deux égales. */
+export type PartDeRoute = readonly [number, number];
 
 /** Où se tient la compagnie `compagnie`, par défaut celle du groupe : son lieu (`Compagnie.position`), sinon la route de
  *  son trajet, au tour de campagne (`TourDeCampagne.trajets`) ou celui du groupe hors tour (`travelPlan`). MyEdO/game#5490, MyEdO/game#6501 */

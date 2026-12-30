@@ -11,7 +11,7 @@ import { estDesGensDuLieu } from '../monde/accueil';
 import { resolvePresetCreature } from '../monde/resolveursDuNarratif';
 import { startOf, type Scene } from '../monde/scene';
 import { refusDuFigurant } from '../monde/spawn';
-import { perilDuJour, tableDuJourDuProfil } from '../rencontresDeVoyage';
+import { perilDuJour, rencontresEnPleineNature, tableDuJourDuProfil } from '../rencontresDeVoyage';
 import {
   colonneDeDisponibiliteDuMarchand, estUnHebergement, nomDuPoi, placeServices, profilDeVoyageDeLaRoute, sceneAubergeOffer, type MapPlace, type WorldMap,
   routeEnMer,
@@ -26,12 +26,14 @@ type Signaler = (refId: string, message: string) => void;
 const sceneDe = (p: ProjetValide, id: string | undefined): Scene | undefined => p.scenes.find((s) => s.id === id);
 
 /** Un tirage de la route `route` de la carte `carte` peut-il tendre une embuscade : une rangée de ses tables d'Étape, ou de
- *  celles de son jour, de son profil (`tableDuJourDuProfil`) ou du modèle (`perilDuJour`). MyEdO/game#7502 */
+ *  celles de son jour, de son profil (`tableDuJourDuProfil`), de la pleine nature (`rencontresEnPleineNature`) ou du modèle
+ *  (`perilDuJour`). MyEdO/game#7502 */
 function peutTomberDansUneEmbuscade(carte: WorldMap, route: Route, cat: Catalogue): boolean {
   const { tablesDEtape = [], tablesDuJour } = profilDeVoyageDeLaRoute(carte, route.id, cat);
   const dEtape = tablesDEtape.flatMap((id) => entreeDe('effectTables', id, cat) ?? []);
   const duJour = tablesDuJour ? [tableDuJourDuProfil(carte, route, cat)?.table].filter((table) => table !== undefined) : perilDuJour(MODELES_DE_PROGRESSION[coeurDeLaPartie(cat)].voyage, carte, route, cat)?.tables ?? [];
-  return [...dEtape, ...duJour].some((table) => table.entries.some((e) => e.consequence && flowPorteUneOp(e.consequence, (o) => o.op === 'embuscadeDeRoute')));
+  const enPleineNature = (rencontresEnPleineNature(carte, route, true, cat)?.tables ?? []).flatMap((id) => entreeDe('effectTables', id, cat) ?? []);
+  return [...dEtape, ...duJour, ...enPleineNature].some((table) => table.entries.some((e) => e.consequence && flowPorteUneOp(e.consequence, (o) => o.op === 'embuscadeDeRoute')));
 }
 
 /** Le service `svc` du lieu `lieu` : sa scène, et qui y accueille à son Échelon. GMB 33 l.23 */
