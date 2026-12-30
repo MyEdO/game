@@ -56,6 +56,13 @@ export const MOTS_DES_ETATS = {
   loseTurn: (o) => t(o.ceRound ? 'codex.op.perdDuRound' : 'codex.op.perd', { quoi: quoiDuTourPerdu(o) }) + (o.count === undefined ? '' : t('codex.op.perd.tours', { n: o.count, s: pluriel(o.count) })),
   testDAgir: (o, cat) => {
     const tests = o.tests.map((x) => `${garanti(testSkillLabel(x, cat), o.op, 'Test pour agir')} ${libelleDeDifficulte(x.difficulty, coeurDeLaPartie(cat))}`).join(t('codex.ou'));
+    if (o.avantUnTest) {
+      const { sauf, difficulty, contexte } = o.avantUnTest;
+      return t('codex.op.testDAgir.avantUnTest', { tests })
+        + (sauf ? t('codex.op.testDAgir.sauf', { noms: sauf.map((id) => refLabel('skills', { id }, undefined, cat)).join(', ') }) : '')
+        + (difficulty ? t('codex.op.testDAgir.difficulte', { difficulte: libelleDeDifficulte(difficulty, coeurDeLaPartie(cat)) }) : '')
+        + (contexte ? ` ${libelleDeValeur(contexteDeTestSchema, contexte)}` : '');
+    }
     return t(o.contre === 'auteur' ? 'codex.op.testDAgir.auteur' : o.contre ? 'codex.op.testDAgir.chacun' : 'codex.op.testDAgir', { tests })
       + (o.echec ? t('codex.op.testDAgir.echec', { ops: o.echec.map((op) => humanizeOp(op, cat)).join(', ') }) : o.contre ? '' : t('codex.op.testDAgir.choix'));
   },

@@ -33081,8 +33081,10 @@
             },
             "ops": [
               {
-                "op": "narrative",
-                "texte": "Le buveur réussit automatiquement n’importe quel Test de Résistance à l’alcool."
+                "op": "reussiteDOffice",
+                "skills": [
+                  "resistance-a-l-alcool"
+                ]
               }
             ]
           }
@@ -33148,8 +33150,34 @@
         "type": "ops",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Le buveur réduit de moitié, arrondi au supérieur, le NI des Sorts et des Rituels."
+            "op": "delayed",
+            "afterRounds": 1,
+            "forRounds": {
+              "dice": {
+                "n": 2,
+                "sides": 10
+              }
+            },
+            "ops": [
+              {
+                "op": "effetDurable",
+                "effet": "pouvoir-concentre",
+                "passive": [
+                  {
+                    "op": "castingNumberMod",
+                    "modificateur": {
+                      "divide": 2,
+                      "round": "superieur",
+                      "source": {
+                        "book": "vents-de-la-magie",
+                        "page": 162,
+                        "note": "VDM 12 l.449"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           }
         ]
       }
@@ -33213,13 +33241,63 @@
         "type": "ops",
         "ops": [
           {
-            "op": "charDRBonus",
-            "characteristic": "sociabilite",
-            "bonus": -2
+            "op": "delayed",
+            "afterMinutes": 15,
+            "ops": [
+              {
+                "op": "leverLEffetDurable",
+                "effet": "alopecie"
+              },
+              {
+                "op": "leverLEffetDurable",
+                "effet": "zones-degarnies"
+              },
+              {
+                "op": "effetDurable",
+                "effet": "chevelure-abondante",
+                "sansEcheance": true
+              }
+            ]
           }
         ]
       }
     },
+    "preparation": "onguent",
+    "preparations": [
+      {
+        "id": "potion",
+        "consumable": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "delayed",
+                "afterMinutes": 15,
+                "forDays": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "cheveux-dans-la-bouche"
+                  },
+                  {
+                    "op": "charDRBonus",
+                    "characteristic": "sociabilite",
+                    "bonus": -2
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "maison": "Avalée, la lotion fait pousser des cheveux dans la bouche jusqu’à ce qu’ils tombent : le livre ne dit pas quand, ici 1d10 jours. Les raser n’est pas offert.",
     "milieux": [
       "regions-cotieres"
     ],
@@ -33456,8 +33534,18 @@
             },
             "ops": [
               {
-                "op": "narrative",
-                "texte": "Le buveur ressent un besoin irrépressible de dire la vérité. S’il veut mentir, il doit d’abord réussir un Test de **Calme Difficile (−20)**."
+                "op": "testDAgir",
+                "tests": [
+                  {
+                    "skill": {
+                      "id": "calme"
+                    },
+                    "difficulty": "difficile"
+                  }
+                ],
+                "avantUnTest": {
+                  "contexte": "mensonge"
+                }
               }
             ]
           }
@@ -33597,72 +33685,578 @@
       "page": 162
     },
     "consumable": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "ops": [
-              {
-                "op": "heal",
-                "amount": {
-                  "times": {
-                    "of": {
-                      "bonusOf": "endurance"
-                    },
-                    "facteur": 3
-                  }
-                }
-              },
-              {
-                "op": "removeCondition",
-                "id": {
-                  "id": "hemorragique"
-                },
-                "all": true
-              },
-              {
-                "op": "removeCondition",
-                "id": {
-                  "id": "extenue"
-                },
-                "all": true
-              },
-              {
-                "op": "narrative",
-                "texte": "Les Blessures critiques peuvent également être soignées ; reportez-vous au tableau ci-dessous :"
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "ops": [
+          {
+            "op": "atExpiry",
+            "durationMinutes": {
+              "dice": {
+                "n": 1,
+                "sides": 10
               }
-            ]
-          }
-        },
-        {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "resistance"
             },
-            "difficulty": "accessible",
-            "label": "Panacea Universalis"
-          },
-          "reussite": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "ops": [
+            "flow": {
+              "kind": "sequence",
+              "etapes": [
                 {
-                  "op": "cureDisease",
-                  "count": 1
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "heal",
+                        "amount": {
+                          "times": {
+                            "of": {
+                              "bonusOf": "endurance"
+                            },
+                            "facteur": 3
+                          }
+                        }
+                      },
+                      {
+                        "op": "removeCondition",
+                        "id": {
+                          "id": "hemorragique"
+                        },
+                        "all": true
+                      },
+                      {
+                        "op": "removeCondition",
+                        "id": {
+                          "id": "extenue"
+                        },
+                        "all": true
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sequelle",
+                    "ref": {
+                      "id": "fracture-tete-mineure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "intermediaire",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "sequelle": {
+                              "id": "fracture-tete-mineure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sequelle",
+                    "ref": {
+                      "id": "fracture-torse-mineure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "intermediaire",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "sequelle": {
+                              "id": "fracture-torse-mineure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sequelle",
+                    "ref": {
+                      "id": "fracture-bras-mineure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "intermediaire",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "sequelle": {
+                              "id": "fracture-bras-mineure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sequelle",
+                    "ref": {
+                      "id": "fracture-jambe-mineure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "intermediaire",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "sequelle": {
+                              "id": "fracture-jambe-mineure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sequelle",
+                    "ref": {
+                      "id": "fracture-tete-majeure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "complexe",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "sequelle": {
+                              "id": "fracture-tete-majeure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sequelle",
+                    "ref": {
+                      "id": "fracture-torse-majeure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "complexe",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "sequelle": {
+                              "id": "fracture-torse-majeure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sequelle",
+                    "ref": {
+                      "id": "fracture-bras-majeure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "complexe",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "sequelle": {
+                              "id": "fracture-bras-majeure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sequelle",
+                    "ref": {
+                      "id": "fracture-jambe-majeure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "complexe",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "sequelle": {
+                              "id": "fracture-jambe-majeure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sequelle",
+                    "ref": {
+                      "id": "dechirure-jambe-mineure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "facile",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "sequelle": {
+                              "id": "dechirure-jambe-mineure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sequelle",
+                    "ref": {
+                      "id": "dechirure-autre-mineure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "facile",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "sequelle": {
+                              "id": "dechirure-autre-mineure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sequelle",
+                    "ref": {
+                      "id": "dechirure-jambe-majeure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "sequelle": {
+                              "id": "dechirure-jambe-majeure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "sequelle",
+                    "ref": {
+                      "id": "dechirure-autre-majeure"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureCriticalWound",
+                            "sequelle": {
+                              "id": "dechirure-autre-majeure"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "maladie"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "count": 1
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
                 }
               ]
             }
-          },
-          "echec": {
-            "kind": "sequence",
-            "etapes": []
           }
-        }
-      ]
+        ]
+      }
     },
     "milieux": [
       "foret-temperee"
@@ -33738,14 +34332,24 @@
             },
             "ops": [
               {
-                "op": "narrative",
-                "texte": "La potion rend le buveur invisible et il ne peut pas être perçu avec les sens ordinaires."
+                "op": "inapercu",
+                "forme": "invisible",
+                "reperage": {
+                  "skill": {
+                    "id": "perception"
+                  },
+                  "difficulty": "difficile",
+                  "talent": {
+                    "id": "seconde-vue"
+                  }
+                }
               }
             ]
           }
         ]
       }
     },
+    "maison": "Le livre donne −2 DR au Test de Perception qui cherche à voir le buveur : ici un Test Difficile (−20), qui revient au même.",
     "shape": {
       "id": "fiole"
     },
@@ -33805,8 +34409,479 @@
         "type": "ops",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Le buveur peut faire un Test d’**Augure Facile (+40)**, en utilisant son Intelligence s’il ne possède pas cette Compétence."
+            "op": "atExpiry",
+            "durationMinutes": 1,
+            "flow": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "augure"
+                },
+                "difficulty": "facile",
+                "ou": [
+                  {
+                    "characteristic": "intelligence"
+                  }
+                ]
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": ">=",
+                      "value": 6
+                    },
+                    "alors": {
+                      "kind": "sequence",
+                      "etapes": [
+                        {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "journal",
+                            "desc": "Ta vision est d’une clarté rare : deux symboles se révèlent à toi.",
+                            "adapteDe": {
+                              "book": "vents-de-la-magie",
+                              "page": 44
+                            }
+                          }
+                        },
+                        {
+                          "kind": "choix",
+                          "invite": "Quel symbole choisis-tu ?",
+                          "options": [
+                            {
+                              "id": "symbole",
+                              "label": "Symbole",
+                              "parmi": {
+                                "de": "rangees",
+                                "table": {
+                                  "id": "vdm-symboles-augure"
+                                }
+                              },
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "rollTable",
+                                      "table": {
+                                        "id": "vdm-symboles-augure"
+                                      },
+                                      "rangee": "$arg"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "kind": "choix",
+                          "invite": "Quel symbole choisis-tu ?",
+                          "options": [
+                            {
+                              "id": "symbole",
+                              "label": "Symbole",
+                              "parmi": {
+                                "de": "rangees",
+                                "table": {
+                                  "id": "vdm-symboles-augure"
+                                }
+                              },
+                              "flow": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "rollTable",
+                                      "table": {
+                                        "id": "vdm-symboles-augure"
+                                      },
+                                      "rangee": "$arg"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "sinon": {
+                      "kind": "si",
+                      "condition": {
+                        "kind": "slThreshold",
+                        "op": ">=",
+                        "value": 4
+                      },
+                      "alors": {
+                        "kind": "sequence",
+                        "etapes": [
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "journal",
+                              "desc": "Ta vision est nette : deux symboles se révèlent à toi.",
+                              "adapteDe": {
+                                "book": "vents-de-la-magie",
+                                "page": 44
+                              }
+                            }
+                          },
+                          {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "rollTable",
+                                  "table": {
+                                    "id": "vdm-symboles-augure"
+                                  }
+                                },
+                                {
+                                  "op": "rollTable",
+                                  "table": {
+                                    "id": "vdm-symboles-augure"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "sinon": {
+                        "kind": "si",
+                        "condition": {
+                          "kind": "slThreshold",
+                          "op": ">=",
+                          "value": 2
+                        },
+                        "alors": {
+                          "kind": "sequence",
+                          "etapes": [
+                            {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "journal",
+                                "desc": "Un symbole se révèle clairement à toi.",
+                                "adapteDe": {
+                                  "book": "vents-de-la-magie",
+                                  "page": 44
+                                }
+                              }
+                            },
+                            {
+                              "kind": "choix",
+                              "invite": "Quel symbole choisis-tu ?",
+                              "options": [
+                                {
+                                  "id": "symbole",
+                                  "label": "Symbole",
+                                  "parmi": {
+                                    "de": "rangees",
+                                    "table": {
+                                      "id": "vdm-symboles-augure"
+                                    }
+                                  },
+                                  "flow": {
+                                    "kind": "effet",
+                                    "effet": {
+                                      "type": "ops",
+                                      "on": "target",
+                                      "ops": [
+                                        {
+                                          "op": "rollTable",
+                                          "table": {
+                                            "id": "vdm-symboles-augure"
+                                          },
+                                          "rangee": "$arg"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "sinon": {
+                          "kind": "sequence",
+                          "etapes": [
+                            {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "journal",
+                                "desc": "Un symbole se révèle à toi, à peine esquissé.",
+                                "adapteDe": {
+                                  "book": "vents-de-la-magie",
+                                  "page": 44
+                                }
+                              }
+                            },
+                            {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "rollTable",
+                                    "table": {
+                                      "id": "vdm-symboles-augure"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "kind": "choix",
+                    "invite": "Que vaut ton présage au premier Test ?",
+                    "auJoueur": true,
+                    "options": [
+                      {
+                        "id": "contraire",
+                        "label": "−1 DR",
+                        "parmi": {
+                          "de": "rangees",
+                          "table": {
+                            "id": "vdm-symboles-augure"
+                          },
+                          "portees": true
+                        },
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "rollTable",
+                                "table": {
+                                  "id": "vdm-symboles-augure"
+                                },
+                                "rangee": "$arg",
+                                "inverse": true
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "id": "garder",
+                        "label": "+1 DR"
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": ">=",
+                      "value": 4
+                    },
+                    "alors": {
+                      "kind": "choix",
+                      "invite": "Que vaut ton présage au premier Test ?",
+                      "auJoueur": true,
+                      "options": [
+                        {
+                          "id": "contraire",
+                          "label": "−1 DR",
+                          "parmi": {
+                            "de": "rangees",
+                            "table": {
+                              "id": "vdm-symboles-augure"
+                            },
+                            "portees": true
+                          },
+                          "flow": {
+                            "kind": "effet",
+                            "effet": {
+                              "type": "ops",
+                              "on": "target",
+                              "ops": [
+                                {
+                                  "op": "rollTable",
+                                  "table": {
+                                    "id": "vdm-symboles-augure"
+                                  },
+                                  "rangee": "$arg",
+                                  "inverse": true
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "id": "garder",
+                          "label": "+1 DR"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "echec": {
+                "kind": "si",
+                "condition": {
+                  "kind": "slThreshold",
+                  "op": "<=",
+                  "value": "stupefiant"
+                },
+                "alors": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "journal",
+                        "desc": "Ta vision te trompe du tout au tout : trois symboles se révèlent, inversés.",
+                        "adapteDe": {
+                          "book": "vents-de-la-magie",
+                          "page": 44
+                        }
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "rollTable",
+                            "table": {
+                              "id": "vdm-symboles-augure-inverses"
+                            }
+                          },
+                          {
+                            "op": "rollTable",
+                            "table": {
+                              "id": "vdm-symboles-augure-inverses"
+                            }
+                          },
+                          {
+                            "op": "rollTable",
+                            "table": {
+                              "id": "vdm-symboles-augure-inverses"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "sinon": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "slThreshold",
+                    "op": "<=",
+                    "value": -4
+                  },
+                  "alors": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "journal",
+                          "desc": "Ta vision t’égare : deux symboles se révèlent, inversés.",
+                          "adapteDe": {
+                            "book": "vents-de-la-magie",
+                            "page": 44
+                          }
+                        }
+                      },
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "target",
+                          "ops": [
+                            {
+                              "op": "rollTable",
+                              "table": {
+                                "id": "vdm-symboles-augure-inverses"
+                              }
+                            },
+                            {
+                              "op": "rollTable",
+                              "table": {
+                                "id": "vdm-symboles-augure-inverses"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "sinon": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "slThreshold",
+                      "op": "<=",
+                      "value": -2
+                    },
+                    "alors": {
+                      "kind": "sequence",
+                      "etapes": [
+                        {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "journal",
+                            "desc": "Ta vision t’égare : un symbole se révèle, inversé.",
+                            "adapteDe": {
+                              "book": "vents-de-la-magie",
+                              "page": 44
+                            }
+                          }
+                        },
+                        {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "rollTable",
+                                "table": {
+                                  "id": "vdm-symboles-augure-inverses"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    "sinon": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "journal",
+                        "desc": "Aucune vision ne te vient.",
+                        "adapteDe": {
+                          "book": "vents-de-la-magie",
+                          "page": 44
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         ]
       }
@@ -33974,8 +35049,13 @@
                 "bonus": 2
               },
               {
-                "op": "narrative",
-                "texte": "Ses Bonus de Force et d’Endurance augmentent de 2"
+                "op": "sbBonus",
+                "amount": 2
+              },
+              {
+                "op": "mitigateIncoming",
+                "mode": "degats",
+                "amount": 2
               }
             ]
           }
@@ -34132,48 +35212,52 @@
         "type": "ops",
         "ops": [
           {
-            "op": "charDRBonus",
-            "characteristic": "intelligence",
-            "bonus": 1
-          },
-          {
-            "op": "charDRBonus",
-            "characteristic": "force-mentale",
-            "bonus": 1
-          },
-          {
-            "op": "conditionWard",
-            "etats": [
-              "extenue"
-            ]
-          },
-          {
-            "op": "atExpiry",
-            "flow": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "ops": [
-                  {
-                    "op": "condition",
-                    "id": {
-                      "id": "extenue"
-                    },
-                    "value": 3
-                  }
-                ]
+            "op": "delayed",
+            "afterHours": 1,
+            "forHours": {
+              "dice": {
+                "n": 3,
+                "sides": 10
               }
-            }
+            },
+            "ops": [
+              {
+                "op": "charDRBonus",
+                "characteristic": "intelligence",
+                "bonus": 1
+              },
+              {
+                "op": "charDRBonus",
+                "characteristic": "force-mentale",
+                "bonus": 1
+              },
+              {
+                "op": "conditionWard",
+                "etats": [
+                  "extenue"
+                ]
+              },
+              {
+                "op": "atExpiry",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "extenue"
+                        },
+                        "value": 3
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           }
         ]
-      }
-    },
-    "consumableDuration": {
-      "heures": {
-        "dice": {
-          "n": 3,
-          "sides": 10
-        }
       }
     },
     "milieux": [

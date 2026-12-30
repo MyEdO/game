@@ -132,6 +132,8 @@ const NOMMES = [
   'mineur|majeur',
   'navigation|obstacle|perception|certain|ecluse',
   // `rollTable.drAjoute`. RM 48 l.437
+  // `tirageCommun.drAjoute` : l’ampleur d’un DR négatif
+  'negatif',
   'negatif|signe',
   // `ouvrageSchema`. HEPG 42 l.229
   'structure|engin|vehicule',
@@ -170,7 +172,7 @@ const NOMMES = [
   'aRejoindre|enDette|membre',
   'accelerer|changer',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'malediction-decryptee|ennemis-ligues|bravoure-usurpee|lame-coincee|lame-arrachee|vacarme-maudit|puanteur-maudite|acide-sur-l-armure|brulure-acide|fievre-dessechante|blessee-au-service|accuse-de-sorcellerie|apparence-embellie|cri-bestial|bande-du-recherche|bourse-pleine|offrande-a-la-nature|bourse-vide|bete-en-fuite|battue|cape-enduite|bourbier-d-abattement|camp-menace|debout-sur-sa-pierre-de-serment|chasseur-aux-trousses|demangeaison-attenuee|distrait|cecite-divine|devotion-a-prouver|endolori|marque-du-mutin|travail-bacle|sang-frais|gros-bras|receleur-indique|venin-qui-endort|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|nuits-hantees|poison-persistant|membres-geles|paumes-violettes|paleur-cadaverique|poudre-de-veine|reputation-entachee|reputation-redoree|souille|membre-de-guilde|sang-bouillant|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits|parle-aux-betes|ordre-a-vue|parle-aux-oiseaux|parle-aux-morts|parle-a-la-nature|toutes-les-langues|bonne-impression|souvenir-efface|style-de-combat|ferveur-rituelle|fureur-rituelle|songes-corrupteurs|purulence|sens-exacerbes|voile-d-ombre|masque-enchante|sceptre-qui-se-recharge|test-compromis|vie-de-crime|art-de-la-troupe|depart-ivre-mort|marchandage-d-office|lettre-de-l-edition|tente-par-un-appat|obsession-1|obsession-2|obsession-3|obsession-4|sans-ambition-courte|hors-de-son-corps|sans-trace|foule-acquise|oreille-d-une-foule|haine-redoublee|coup-furieux|localisation-frappee|frenesie-tenace|pieges-reperes|chair-de-troll|nuage-embrase|penitence-due|excommunie|chasse-par-son-dieu|hurlement-de-la-bete-surmonte|bave-gluante|champichaman|morsure-du-crane-pourpre|pris-de-panique|objets-magiques-reveles|releve-des-morts|egare-dans-un-mirage|mene-dans-un-mirage|offrande-de-vaul|meditation-des-cadai|esprit-domine-le-corps|sanctuaire-ouvert|veille-des-flammes|oeil-de-la-tempete|sanctuaire-de-l-esprit|etude-de-hoeth|etude-recente|envoute|sourd-au-chant|sagesse-de-hoeth|brumes-tournoyantes|brume-effrayante|cadence-ecoutee|cadence-remarquee|augure-morrslieb|augure-morrslieb-inverse|augure-morr|augure-morr-inverse|augure-ulric|augure-ulric-inverse|augure-la-tour|augure-la-tour-inverse|augure-sigmar|augure-sigmar-inverse|augure-le-marteau-legendaire|augure-le-marteau-legendaire-inverse|augure-verena|augure-verena-inverse|augure-blitzbeil|augure-blitzbeil-inverse|augure-le-donjon|augure-le-donjon-inverse|augure-le-demon|augure-le-demon-inverse|exposition-froid|exposition-chaleur|grosses-gouttes|alopecie|zones-degarnies|changement-de-voix|changement-haut-en-couleur|goitre|mycose|voix-rauque|hallucinations',
+  'malediction-decryptee|ennemis-ligues|bravoure-usurpee|lame-coincee|lame-arrachee|vacarme-maudit|puanteur-maudite|acide-sur-l-armure|brulure-acide|fievre-dessechante|blessee-au-service|accuse-de-sorcellerie|apparence-embellie|cri-bestial|bande-du-recherche|bourse-pleine|offrande-a-la-nature|bourse-vide|bete-en-fuite|battue|cape-enduite|bourbier-d-abattement|camp-menace|debout-sur-sa-pierre-de-serment|chasseur-aux-trousses|demangeaison-attenuee|distrait|cecite-divine|devotion-a-prouver|endolori|marque-du-mutin|travail-bacle|sang-frais|gros-bras|receleur-indique|venin-qui-endort|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|nuits-hantees|poison-persistant|membres-geles|paumes-violettes|paleur-cadaverique|poudre-de-veine|reputation-entachee|reputation-redoree|souille|membre-de-guilde|sang-bouillant|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits|parle-aux-betes|ordre-a-vue|parle-aux-oiseaux|parle-aux-morts|parle-a-la-nature|toutes-les-langues|bonne-impression|souvenir-efface|style-de-combat|ferveur-rituelle|fureur-rituelle|songes-corrupteurs|purulence|sens-exacerbes|voile-d-ombre|masque-enchante|sceptre-qui-se-recharge|test-compromis|vie-de-crime|art-de-la-troupe|depart-ivre-mort|marchandage-d-office|lettre-de-l-edition|tente-par-un-appat|obsession-1|obsession-2|obsession-3|obsession-4|sans-ambition-courte|hors-de-son-corps|sans-trace|foule-acquise|oreille-d-une-foule|haine-redoublee|coup-furieux|localisation-frappee|frenesie-tenace|pieges-reperes|chair-de-troll|nuage-embrase|penitence-due|excommunie|chasse-par-son-dieu|hurlement-de-la-bete-surmonte|bave-gluante|champichaman|morsure-du-crane-pourpre|pris-de-panique|objets-magiques-reveles|releve-des-morts|egare-dans-un-mirage|mene-dans-un-mirage|offrande-de-vaul|meditation-des-cadai|esprit-domine-le-corps|sanctuaire-ouvert|veille-des-flammes|oeil-de-la-tempete|sanctuaire-de-l-esprit|etude-de-hoeth|etude-recente|envoute|sourd-au-chant|sagesse-de-hoeth|brumes-tournoyantes|brume-effrayante|cadence-ecoutee|cadence-remarquee|augure-morrslieb|augure-morrslieb-inverse|augure-morr|augure-morr-inverse|augure-ulric|augure-ulric-inverse|augure-la-tour|augure-la-tour-inverse|augure-sigmar|augure-sigmar-inverse|augure-le-marteau-legendaire|augure-le-marteau-legendaire-inverse|augure-verena|augure-verena-inverse|augure-blitzbeil|augure-blitzbeil-inverse|augure-le-donjon|augure-le-donjon-inverse|augure-le-demon|augure-le-demon-inverse|exposition-froid|exposition-chaleur|grosses-gouttes|alopecie|zones-degarnies|changement-de-voix|changement-haut-en-couleur|goitre|mycose|voix-rauque|hallucinations|odeur-de-soufre|chevelure-abondante|cheveux-dans-la-bouche|pouvoir-concentre',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'accords|mariages',
   'achat|vente',
@@ -196,6 +198,8 @@ const NOMMES = [
   'election|nomination|fonction|rotation',
   // `incidentDeBete.issue` (#6281) : ce que devient la bête sur un Échec, LDB 22 l.24, l.103.
   'perdue|morte',
+  // `effetVoulu` d'une rangée de détérioration. VDM 12 l.187
+  'perdu|garde',
   // `grantPsychTrait.envers` : qui le Trait vise. VDM 10 l.320 ; ADE II 04 l.256
   'personneChoisie|porteur',
   // `detournerLeSort.par`. VDM 15 l.224-227
@@ -273,6 +277,8 @@ const NOMMES = [
   'immobile|disparition',
   'poste|prison|maitre',
   'mineure|moderee|majeure',
+  // `instabiliteSchema`. VDM 12 l.157-183
+  'mineure|moderee|majeure|extreme',
   // `palierDuJetSchema` (#5274, #6255) : le palier du jet qui ouvre une bande d'issue d'Activité (`activities.outcomes[].palier`), ou que l'op `issueDuTest` donne.
   'minime|normal|impressionnant|stupefiant',
   'minuscule|tres-petite|petite|moyenne|grande|enorme|monstrueuse',

@@ -1,4 +1,5 @@
-import type { Difficulty, EffectSource, LigneDeDR } from '../../engine/types';
+import type { Difficulty, EffectSource, LigneDeDR, TestDAgir } from '../../engine/types';
+import type { IssueDeTest } from '../../engine/issueDeTest';
 import type { EscaladeEnAttente } from '../monde/climbMove';
 import type { ModeDeMarche } from '../merchantFlow';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
@@ -66,7 +67,11 @@ export interface TestDeScene {
    *  l'Action est consommée, réussi ou non. LDB 09 l.305-308 */
   combatAdvantage?: { combatantId: string; cap: number };
   escalade?: EscaladeEnAttente;
+  /** Le Test réussi que des gardes (`testDAgir.avantUnTest`) retiennent : son issue, et les gardes qui restent à passer. VDM 12 l.318 */
+  retenu?: { issue: IssueDeTest; gardes: GardeDeTest[] };
 }
+/** Une garde qu'un effet met devant les Tests de son porteur, l'effet qui l'exige. VDM 12 l.189, l.318, l.487 */
+export type GardeDeTest = Pick<TestDAgir, 'tests'> & { label: string; source?: EffectSource };
 /** La réaction de Porte-bouclier, `AA 13 l.84`. */
 export type ReactionDeBouclier = 'degats' | 'repousser';
 

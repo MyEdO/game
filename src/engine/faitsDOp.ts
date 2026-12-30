@@ -152,7 +152,7 @@ export const JAMBES = ['jambeG', 'jambeD'] as const satisfies readonly HitLocati
 export const TEMPS_DU_DIFFERE = [
   { champ: 'afterRounds', minutes: TIME_COST.combatRound, unite: 'Rounds' },
   { champ: 'afterMinutes', minutes: 1, unite: 'minutes' }, { champ: 'afterHours', minutes: 60, unite: 'heures' }, { champ: 'afterDays', minutes: MINUTES_PER_DAY, unite: 'jours' },
-  { champ: 'forMinutes', minutes: 1, unite: 'minutes' }, { champ: 'forHours', minutes: 60, unite: 'heures' }, { champ: 'forDays', minutes: MINUTES_PER_DAY, unite: 'jours' },
+  { champ: 'forRounds', minutes: TIME_COST.combatRound, unite: 'Rounds' }, { champ: 'forMinutes', minutes: 1, unite: 'minutes' }, { champ: 'forHours', minutes: 60, unite: 'heures' }, { champ: 'forDays', minutes: MINUTES_PER_DAY, unite: 'jours' },
 ] as const;
 
 /** Le temps `champ` d'une op `delayed` est-il son délai (sinon la durée de ce qu'elle pose) ? */

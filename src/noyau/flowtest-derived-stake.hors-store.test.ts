@@ -64,6 +64,7 @@ import { resolveCritique } from '../engine/critical';
 import { miscastRowSource } from '../engine/miscast';
 import { coupALaMontee, coupDeRangee, lireCritiqueDeNavire } from '../engine/shipCritical';
 import { applyOps } from '../engine/ops';
+import { regleDuBrassage } from '../engine/brassage';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { flowDUsage } from '../engine/consumables';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -75,6 +76,17 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 
 const catalogueNaval = catalogueDuBanc();
 const evenementsMaritimes = catalogueNaval['sea-events.json'];
+
+/** Chaque table que tire une potion bue qui a tourné, celles de ses rangées comprises, et une potion qui la tire. VDM 12 l.185-328 */
+const TABLES_DE_LA_BOISSON = new Map<string, string>();
+for (const { id, fabrication } of trappings) {
+  if (!fabrication?.brassage) continue;
+  const aVoir = [regleDuBrassage(catalogueDuProcessus()).deterioration[fabrication.brassage.instabilite].id as string];
+  for (const table of aVoir) if (!TABLES_DE_LA_BOISSON.has(table)) {
+    TABLES_DE_LA_BOISSON.set(table, id);
+    aVoir.push(...tablesTireesPar(findEffectTableById(table)?.entries));
+  }
+}
 
 /**
  * Familles dont l'ENJEU est POSÉ PAR LE PRODUCTEUR moteur (patron `miscast.mkTest`) — ni une exemption
@@ -108,11 +120,14 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // la rangée d'une table tirée par un Sort s'enjeue au Sort, source de l'effet armé (PDTC 27 l.171) ; celui d'une Marque
   // arcanique, à sa rangée, que son porteur garde (VDM 02 l.238).
   'tables.json': () => [
-    ...rangeesNommees().flatMap(({ rangee }) => noeudsTestDe(consequenceDeLaRangee(rangee)).map((n) => ({ entryId: rangee.id, stake: n.test.stake }))),
+    ...rangeesNommees().filter(({ table }) => !TABLES_DE_LA_BOISSON.has(table.id)).flatMap(({ rangee }) => noeudsTestDe(consequenceDeLaRangee(rangee)).map((n) => ({ entryId: rangee.id, stake: n.test.stake }))),
     ...spells.flatMap((sort) => tablesTireesPar(sort.effects).flatMap((id) => findEffectTableById(id)?.entries ?? []).flatMap((r) => testsDesOps((r.ops ?? []) as GameOp[]))
       .map((n) => ({ entryId: sort.id, stake: withDerivedStake(n.test, { kind: 'sort', id: sort.id }).stake }))),
     ...collectionDuCatalogue('domains', catalogueDuProcessus()).flatMap((d) => (d.tables?.arcaneMark ? findEffectTableById(d.tables.arcaneMark)?.entries ?? [] : [])).flatMap((r) => testsDesOps((r.ops ?? []) as GameOp[])
       .map((n) => ({ entryId: r.id!, stake: withDerivedStake(n.test, { kind: 'rangee', id: r.id! }).stake }))),
+    // Une rangée de détérioration se joue à la potion bue, source de ses suites (`runConsumable`). VDM 12 l.185-328
+    ...[...TABLES_DE_LA_BOISSON].flatMap(([table, potion]) => testsSous(findEffectTableById(table)?.entries)
+      .map((test) => ({ entryId: potion, stake: withDerivedStake(test, { kind: 'objet', id: potion }).stake }))),
   ],
   // `orientation` d'un profil de voyage (EDOC 08 l.27) : même raison — le foyer est le PROFIL, que l'enjeu authoré nomme ;
   // `etapeOrientation` (`travelPostes.ts`) le passe tel quel à `runFlow`.
@@ -171,6 +186,14 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
     [t, ...(t.variants ?? [])].flatMap((v) => (v.entries ?? []).flatMap((r) => (r.ops ?? []).flatMap((o) => (o.op === 'effetsDeclenches' ? o.effects!.flatMap((e) => noeudsTestDe(e.flow)) : []))
       .map((n) => ({ entryId: r.id, stake: withDerivedStake(n.test, miscastRowSource(r.id)).stake }))))),
 };
+
+/** Le Test de chaque nœud `test` sous `o`, à toute profondeur. */
+function testsSous(o: unknown): Extract<Flow, { kind: 'test' }>['test'][] {
+  if (Array.isArray(o)) return o.flatMap(testsSous);
+  if (!o || typeof o !== 'object') return [];
+  const n = o as Extract<Flow, { kind: 'test' }>;
+  return [...(n.kind === 'test' ? [n.test] : []), ...Object.values(o).flatMap(testsSous)];
+}
 
 /** Un Type de Souffle tel que son fichier l'écrit : ses Flows, à l'ancre et à chaque variante. */
 interface TypeDeSouffleLu {

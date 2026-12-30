@@ -584,7 +584,11 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 69,
       "note": "EDOC 12 l.181"
-    }
+    },
+    "passePour": [
+      "changement-haut-en-couleur",
+      "goitre"
+    ]
   },
   {
     "id": "animaux-sauvages",
