@@ -17,7 +17,7 @@ export function riverPropulsion(hull: CombatantEnVoie | undefined, cat: Catalogu
 export function etatsAReparer(coque: Combatant, cat: Catalogue): string[] {
   const { propulsion } = riverPropulsion(coque, cat);
   const tientAuxBetes = ({ id }: { id: string }): boolean => propulsion.station !== undefined && propulsion.localisations.some((l) => l === entreeDe('etats', id, cat)?.localisation?.id);
-  return coque.conditions.filter((etat) => !tientAuxBetes(etat) && etat.roundsLeft === undefined && etat.untilTime === undefined && !entreeDe('etats', etat.id, cat)?.recover 
+  return coque.conditions.filter((etat) => !tientAuxBetes(etat) && etat.roundsLeft === undefined && etat.untilTime === undefined && !entreeDe('etats', etat.id, cat)?.recover
     && (avarieDeLaPropulsion(propulsion, { conditions: [etat] }, cat).bloque || malusDeBarreDesEtats({ conditions: [etat] }, cat).length > 0)).map(({ id }) => id);
 }
 
