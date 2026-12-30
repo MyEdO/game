@@ -30,18 +30,18 @@ const cat = catalogueDuProcessus();
 /** L'étendard porté (rayon 12 m) ou la relique tenue (6 m) du catalogue, gravé des runes `runes`. */
 const grave = (id: string, ...runes: string[]): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: `${id}-${runes.join('-')}`, equipped: true, qualities: runes.map((rune) => ({ id: rune })) });
 const corps = (id: string, x: number, group = 'nain', reste: Partial<Combatant> = {}): Combatant => {
-  const c = combattantDeTest({ id, kind: 'heros', pos: { x, y: 0 }, groups: [group], characteristics: { 'capacite-de-combat': 40, 'force-mentale': 40, endurance: 30 }, wounds: blessuresDeBase(30), ...reste });
+  const c = combattantDeTest({ id, camp: 'groupe', pos: { x, y: 0 }, groups: [group], characteristics: { 'capacite-de-combat': 40, 'force-mentale': 40, endurance: 30 }, wounds: blessuresDeBase(30), ...reste });
   recomputeLoadout(c);
   return c;
 };
-const adverse = (id: string, x: number, group: string, reste: Partial<Combatant> = {}) => corps(id, x, group, { kind: 'ennemi', ...reste });
+const adverse = (id: string, x: number, group: string, reste: Partial<Combatant> = {}) => corps(id, x, group, { camp: 'ennemis', ...reste });
 
 function auCombat(combatants: Combatant[], auSol?: { objet: ItemInstance; x: number }, catalogue = cat): Banc {
   const banc = ouvrirLeBanc({ catalogue });
   const order = combatants.map((c) => c.id);
   const scene: Scene = { ...emptyScene('forge', 20, 4), entities: auSol ? [{ id: 'sol-1', kind: 'prop', pos: { x: auSol.x, y: 0 } } as unknown as Scene['entities'][number]] : [] };
   banc.setState({
-    mode: 'battle', scene, party: combatants.filter((c) => c.kind === 'heros'), journal: [], pendingCascade: null, suspendedCascades: [], objetsAuSol: auSol ? { 'sol-1': [{ ...auSol.objet, equipped: false }] } : {},
+    mode: 'battle', scene, party: combatants.filter((c) => c.camp === 'groupe'), journal: [], pendingCascade: null, suspendedCascades: [], objetsAuSol: auSol ? { 'sol-1': [{ ...auSol.objet, equipped: false }] } : {},
     battle: { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as BattleState,
   });
   poserBattleRng(deDeLaPartie(deFixe(5)));

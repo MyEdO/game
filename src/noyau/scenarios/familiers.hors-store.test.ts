@@ -93,7 +93,7 @@ describe('scénario « Les familiers »', () => {
     repondreAGriet(b, 'combat');
     draineCascade(b.getState);
     b.abandonner();
-    expect(inBattleId(b.getState().battle, ne.uid)).toMatchObject({ kind: 'heros', id: ne.uid });
+    expect(inBattleId(b.getState().battle, ne.uid)).toMatchObject({ camp: 'groupe', id: ne.uid });
   });
 
   it('Hedda dresse le chat, s’harmonise à lui pendant l’intermède, puis se le lie', () => {

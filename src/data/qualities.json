@@ -316,7 +316,8 @@
                 "id": "resistance"
               },
               "opposed": {
-                "attacker": "force"
+                "attacker": "force",
+                "attackerContexte": "assommer"
               }
             },
             "reussite": {

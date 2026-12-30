@@ -20,6 +20,7 @@ import type { SourceRef } from '../grammaire/valeurs/source';
 import type { SpecsSource } from '../grammaire/valeurs/sources';
 import { VOCABULAIRES } from '../grammaire/vocabulaires';
 import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
+import { carriereSousLEdition } from './carrieresAleatoires';
 import { findArcanePhenomenonById } from './arcanePhenomena';
 import { cibleCodex } from './references';
 import { rangeeDeSite } from './sites';
@@ -92,13 +93,39 @@ export function careerLabelFor(c: { career?: string } & PorteurDeSexe, cat: Cata
   return displayLabelForSex(sexeDuPorteur(c, cat), career.label, career.labelF);
 }
 
-/** Ce qu'est la personne `c` à côté de son nom : sa Carrière, sinon la créature du Bestiaire qu'elle est ; `null` quand son nom le dit
+type PorteurDePlan = { readonly career?: string; readonly planDeCarriere?: string };
+
+/** Le plan que désigne `c.planDeCarriere`, s'il vise sa carrière sous l'édition de la partie (`carriereSousLEdition`). #1816 */
+export function planDesigne(c: PorteurDePlan, cat: Catalogue): EntreeDuDataset<'plansDeCarriere'> | undefined {
+  const plan = entreeDe('plansDeCarriere', c.planDeCarriere, cat);
+  return plan && carriereSousLEdition(plan.carriere.id, cat) === c.career ? plan : undefined;
+}
+
+/** Le plan de `c` (`planDesigne`) s'il porte un titre (`titre`, `plans-de-carriere.json`). MyEdO/game#5215 */
+export const planTitre = (c: PorteurDePlan, cat: Catalogue): EntreeDuDataset<'plansDeCarriere'> | undefined => {
+  const plan = planDesigne(c, cat);
+  return plan?.titre ? plan : undefined;
+};
+
+/** Ce qu'est la personne `c` à côté de son nom : le titre de son plan (`planTitre`), sa Carrière, sinon la créature du Bestiaire qu'elle est ; `null` quand son nom le dit
  *  déjà, ou que rien ne le dit. MyEdO/game#7875 */
-export function metierDe(c: { readonly career?: string; readonly label: string } & PorteurDeSexe, cat: Catalogue): PlayerText | null {
+export function metierDe(c: { readonly career?: string; readonly planDeCarriere?: string; readonly label: string } & PorteurDeSexe, cat: Catalogue): PlayerText | null {
+  const titre = planTitre(c, cat)?.titre;
+  if (titre) return dataLabel(titre);
   if (c.career) return careerLabelFor(c, cat);
   const creature = entreeDe('creatures', c.creatureId, cat)?.label;
   return creature && creature !== c.label ? dataLabel(creature) : null;
 }
+
+/** L'id de ce métier (`metierDe`) : son plan titré, sa Carrière, sinon sa créature. */
+export const idDuMetier = (c: PorteurDePlan & { readonly creatureId?: string }, cat: Catalogue): string | undefined =>
+  planTitre(c, cat)?.id ?? c.career ?? c.creatureId;
+
+/** Le nom du métier d'id `id` (`idDuMetier`), quand la personne n'est pas là pour le dire (`metierDe`). */
+export const nomDuMetier = (id: string, cat: Catalogue): PlayerText => {
+  const nom = entreeDe('plansDeCarriere', id, cat)?.titre ?? entreeDe('creatures', id, cat)?.label;
+  return nom ? dataLabel(nom) : careerLabelFor({ career: id }, cat);
+};
 
 /** Le libellé d'authoring qui distingue deux entrées homonymes par le sigle de leur livre. */
 export function libelleDAuteur(entree: { readonly label: string; readonly source?: { readonly book: string } | undefined }, cat: Catalogue): PlayerText {

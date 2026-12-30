@@ -88,7 +88,7 @@ const scene = ({ altitude, piece, adverse: a = {} }: Mise): Scene => {
       { id: 'corsaire', kind: 'personnage', creature: { id: 'gobelin' }, pos: a.pos ?? { x: 10, y: 13 } },
     ],
     encounters: [{ id: 'enc', members: [
-      { entityId: { id: 'adverse' }, side: 'ennemi' }, { entityId: { id: 'corsaire' }, side: 'ennemi' }, { entityId: { id: 'coque' }, side: 'allie', navireDeCampagne: true },
+      { entityId: { id: 'adverse' }, camp: 'ennemis' }, { entityId: { id: 'corsaire' }, camp: 'ennemis' }, { entityId: { id: 'coque' }, camp: 'groupe', navireDeCampagne: true },
     ] }],
   };
 };

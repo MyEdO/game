@@ -6,10 +6,10 @@ it('le portrait garde le signe sous son cadre, le nom et les attributs sont éch
   const nom = 'Feu <clair> & "or"';
   const signe = signeDeVoie('feu', nom);
   expect(signe).toContain('aria-label="Feu &lt;clair&gt; &amp; &quot;or&quot;"');
-  expect(portrait('buste', 'heros', { voie: { signe, nom } })).toContain(
+  expect(portrait('buste', 'groupe', { voie: { signe, nom } })).toContain(
     `<div>buste</div><span class="voie-au-portrait">${signe}<b>Feu &lt;clair&gt; &amp; &quot;or&quot;</b></span></div>`,
   );
-  expect(portrait('buste', 'heros')).not.toContain('voie-au-portrait');
+  expect(portrait('buste', 'groupe')).not.toContain('voie-au-portrait');
   expect(signeDeVoie('constructor', nom)).toBe('');
   expect(sejourDuMembre('a" b', '')).toContain('data-id="a&quot; b"');
 });

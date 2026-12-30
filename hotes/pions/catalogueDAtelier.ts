@@ -1,6 +1,7 @@
 /** La saisie du profil, les choix du catalogue et les listes à régler de l'Atelier. MyEdO/game#5236, #5815, #5816 */
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { avecSigne } from '../../src/lib/avecSigne';
+import { valeurOuTiret } from '../../src/lib/valeurOuTiret';
 import { monnaie } from '../kit/figures';
 import { esc, plaque } from '../kit/kit';
 import { listeARegler, nombreARegler, type AReglerEnScene } from '../kit/personnageDeScene';
@@ -17,7 +18,7 @@ const DESSINS = { icone: dessinDeLIcone };
 
 interface Colonne {
   cle: string; libelle: string; deCarriere?: boolean;
-  profil?: number; augm?: number; modif?: number; total: number;
+  profil?: number; augm?: number; modif?: number; total: number | null;
   saisie?: 'profil' | 'augm';
 }
 /** Ce qui règle un nombre au bout d'une ligne, et le pas des Augmentations. */
@@ -35,7 +36,7 @@ export function grille(colonnes: Colonne[], sources: { source: string; abrege: s
       precision: precisions(x.saisie === 'augm' && `au départ ${x.profil}`, x.modif ? `modificateurs ${avecSigne(x.modif)}` : '', x.deCarriere && 'de sa carrière'),
       reglage: profil ? compteur('car', x.cle, x.libelle, x.profil, { pas: x.cle === 'M' || x.cle === 'B' ? 1 : PAS_DES_AUGMENTATIONS })
         : x.saisie ? compteur('augmCar', x.cle, `Augmentations ${x.libelle}`, x.augm, { pas: PAS_DES_AUGMENTATIONS }) : '',
-      total: String(x.total),
+      total: valeurOuTiret(x.total),
     };
   });
   const modif = sources.map((x) => `${x.source} (${x.abrege} ${avecSigne(x.valeur)})`);

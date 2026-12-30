@@ -15,7 +15,7 @@ import {
   defaultParryWeapon,
   defenseTestOf,
   advantageModLine,
-  attackTestOf,
+  jetDAttaque,
   rangeBandId,
 } from '../../engine/combat';
 import { reachTiles } from '../../engine/engagement';
@@ -124,7 +124,7 @@ export function previewAttack(
       surLaCible: m.mods, plafond: 'difficultes', sources: m.sources,
     }, catalogueDu(get())) };
   };
-  const solde = soldeAttendu(s, { porteur: attacker.id, teste: attackTestOf(attacker, weapon, kind, { cat: catalogueDu(get()) }) }, cibleDe(cibleMesuree(monter().line)));
+  const solde = soldeAttendu(s, { ...jetDAttaque(attacker, weapon, kind, catalogueDu(get())), attaque: { mode: kind, contre: target.id, ...(location ? { visee: location } : {}) } }, cibleDe(cibleMesuree(monter().line)));
   const { m, line } = monter({ location, emplacement: opts?.emplacement }, solde);
   const modsDR = [...m.modsDR, ...visibiliteDeLAttaque(get, attacker, weapon, dist * mpt, opts?.tirIndirect)];
   return {

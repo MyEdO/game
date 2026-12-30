@@ -39,6 +39,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { jeterLeD100 } from './battleRng.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -54,7 +55,7 @@ const BENEDICTION_REF = { category: 'spells', id: BENEDICTION.source.id };
  */
 const combatant = (over: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
-    id: 'A', label: 'A', kind: 'heros',
+    id: 'A', label: 'A', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 50, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 35, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(14), advantage: elanFixe(0), conditions: [],
     weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', qualities: [] }],
@@ -74,7 +75,7 @@ const mkGet = (combatants: Combatant[]): (() => JeuDuNoyau) =>
 describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
   it('la valeur de toucher prévue == la cible du jet réellement résolu', () => {
     const a = combatant({ id: 'A', advantage: elanFixe(1)});
-    const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
+    const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 } });
     const get = mkGet([a, b]);
     const preview = previewAttack(get, a, b);
     expect(preview.inRange).toBe(true);
@@ -86,13 +87,13 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
 
   it('estimation de dégâts : dmg = arme + Force', () => {
     const a = combatant({ id: 'A' }); // F 35 → BF 3 ; Épée +BF+4 → 7
-    const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
+    const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 } });
     expect(previewAttack(mkGet([a, b]), a, b, 'corps').dmg).toBe(7);
   });
 
   it('mêlée hors de portée (au-delà de l’Allonge) → inRange false', () => {
     const a = combatant({ id: 'A', pos: { x: 0, y: 0 } });
-    const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 5, y: 0 } });
+    const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 5, y: 0 } });
     expect(previewAttack(mkGet([a, b]), a, b).inRange).toBe(false);
   });
 
@@ -102,7 +103,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     { situation: 'engagé à deux cases avec une Lance', distance: 2, engageAvecLaCible: true, cibleDuJet: 70 },
   ])('Surnombre à l’aperçu et au jet : $situation (LDB 14 l.110)', ({ distance, engageAvecLaCible, cibleDuJet }) => {
     const a = combatant({ id: 'A', pos: { x: 0, y: 0 } });
-    const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
+    const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 } });
     const lance = weaponFromItem(itemFromTrappingById('lance', idsDeTest)!);
     const allie = combatant({ id: 'A2', pos: { x: 1, y: distance }, weapons: [lance] });
     const get = mkGet([a, b, allie]);
@@ -118,7 +119,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
 
   it('la Maîtrise du combat augmente seulement l’effectif du camp surpassé (LDB 10 l.765)', () => {
     const a = combatant({ id: 'A' });
-    const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
+    const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 } });
     const allie = combatant({ id: 'A2', pos: { x: 1, y: 1 } });
     const maitrise = [{ talentId: 'maitrise-du-combat', times: 1 }] as const;
     engage(allie, b);
@@ -132,9 +133,9 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
 
   it('un défenseur Engagé avec l’attaquant décompte aussi dans le Surnombre (LDB 14 l.110)', () => {
     const a = combatant({ id: 'A' });
-    const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
+    const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 } });
     const allie = combatant({ id: 'A2', pos: { x: 1, y: 1 } });
-    const autreDefenseur = combatant({ id: 'B2', kind: 'ennemi', pos: { x: 0, y: 1 } });
+    const autreDefenseur = combatant({ id: 'B2', camp: 'ennemis', pos: { x: 0, y: 1 } });
     engage(allie, b);
     engage(autreDefenseur, a);
     expect(previewAttack(mkGet([a, b, allie, autreDefenseur]), a, b).target).toBe(50);
@@ -144,8 +145,8 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     const a1 = combatant({ id: 'A1' });
     const a2 = combatant({ id: 'A2', pos: { x: 1, y: 1 } });
     const a3 = combatant({ id: 'A3', pos: { x: 0, y: 2 } });
-    const b1 = combatant({ id: 'B1', kind: 'ennemi', pos: { x: 1, y: 0 } });
-    const b2 = combatant({ id: 'B2', kind: 'ennemi', pos: { x: 0, y: 1 } });
+    const b1 = combatant({ id: 'B1', camp: 'ennemis', pos: { x: 1, y: 0 } });
+    const b2 = combatant({ id: 'B2', camp: 'ennemis', pos: { x: 0, y: 1 } });
     engage(a2, b1);
     engage(a2, b2);
     engage(a3, b2);
@@ -163,7 +164,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
   it('le destrier et son cavalier forment un attaquant même si le destrier frappe (LDB 14 l.182, #4202)', () => {
     const cavalier = combatant({ id: 'C' });
     const destrier = combatant({ id: 'D', bodyShape: 'quadrupede' });
-    const cible = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
+    const cible = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 } });
     const allie = combatant({ id: 'A2', pos: { x: 1, y: 1 } });
     mountUp(cavalier, destrier, []);
     engage(cavalier, cible);
@@ -178,8 +179,8 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
 
   it('viser le destrier reprend l’Engagement du couple sans compter deux défenseurs (LDB 14 l.181, #4202)', () => {
     const a = combatant({ id: 'A' });
-    const cavalier = combatant({ id: 'C', kind: 'ennemi', pos: { x: 1, y: 0 } });
-    const destrier = combatant({ id: 'D', kind: 'ennemi', bodyShape: 'quadrupede', pos: { x: 1, y: 0 } });
+    const cavalier = combatant({ id: 'C', camp: 'ennemis', pos: { x: 1, y: 0 } });
+    const destrier = combatant({ id: 'D', camp: 'ennemis', bodyShape: 'quadrupede', pos: { x: 1, y: 0 } });
     const allie = combatant({ id: 'A2', pos: { x: 1, y: 1 } });
     mountUp(cavalier, destrier, []);
     engage(a, cavalier);
@@ -194,7 +195,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
 
   it('le lien d’un destrier suffit pour son couple et deux liens comptent une fois (#4202)', () => {
     const a = combatant({ id: 'A' });
-    const cible = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
+    const cible = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 } });
     const cavalier = combatant({ id: 'C', pos: { x: 1, y: 1 } });
     const destrier = combatant({ id: 'D', bodyShape: 'quadrupede', pos: { x: 1, y: 1 } });
     mountUp(cavalier, destrier, []);
@@ -214,7 +215,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
       { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', qualities: [], hand: 'main', hands: 1, uid: 'm' },
       { label: 'Dague', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, reach: 'Très courte', qualities: [], hand: 'secondaire', hands: 1, uid: 'o' },
     ] as never });
-    const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
+    const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 } });
     const get = mkGet([a, b]);
     const main = previewAttack(get, a, b); // auto → Épée (main), aucune pénalité
     expect(main.weapon.label).toBe('Épée');
@@ -235,7 +236,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
 
   it('tir sans Ligne de Vue → blocked', () => {
     const a = combatant({ id: 'A', pos: { x: 0, y: 0 }, weapons: [{ label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [] }] as never });
-    const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 6, y: 0 } });
+    const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 6, y: 0 } });
     const s = scene();
     (s.layers[0].tiles as string[])[3] = 'mur'; // mur intercalé sur la ligne (x=3,y=0)
     const get = (() => ({ suspendedCascades: [], scene: s, battle: { combatants: [a, b], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
@@ -246,9 +247,9 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     const s = scene();
     (s.layers[0].tiles as string[])[3] = 'mur'; // mur sur la ligne y=0 entre x=0 et x=6
     const archer = combatant({ id: 'A', pos: { x: 0, y: 0 }, weapons: [{ label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [] }] as never });
-    const hidden = combatant({ id: 'E1', kind: 'ennemi', pos: { x: 6, y: 0 } }); // derrière le mur
-    const seen = combatant({ id: 'E2', kind: 'ennemi', pos: { x: 0, y: 5 } }); // ligne dégagée
-    const deadHidden = combatant({ id: 'E3', kind: 'ennemi', pos: { x: 6, y: 1 }, dead: true });
+    const hidden = combatant({ id: 'E1', camp: 'ennemis', pos: { x: 6, y: 0 } }); // derrière le mur
+    const seen = combatant({ id: 'E2', camp: 'ennemis', pos: { x: 0, y: 5 } }); // ligne dégagée
+    const deadHidden = combatant({ id: 'E3', camp: 'ennemis', pos: { x: 6, y: 1 }, dead: true });
     const mk = (cs: Combatant[], order: string[]) =>
       (() => ({ suspendedCascades: [], scene: s, battle: { combatants: cs, order, turn: 0, movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {}, net: NET_LOCAL, party: [], compagnies: [], detenus: [], possessions: [] })) as unknown as () => JeuDuNoyau;
     const ids = outOfSightTargetIds(mk([archer, hidden, seen, deadHidden], ['A', 'E1', 'E2', 'E3']));
@@ -262,7 +263,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
 
   it('décomposition : target = base NUE + Σ mods (somme BRUTE — le plafond a sa propre ligne)', () => {
     const a = combatant({ id: 'A', advantage: elanFixe(1)});
-    const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
+    const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 } });
     const p = previewAttack(mkGet([a, b]), a, b);
     // La somme est BRUTE depuis #1153 L3a : re-combiner (`combineMods`) amputerait la ligne de plafond
     // que l'aperçu vient d'émettre. C'est `inexplique === 0` qui juge, comme partout ailleurs.
@@ -273,7 +274,7 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
 
   it('issue #202 — buff de Caractéristique (Bénédiction de Bataille +10 CC) : target INCHANGÉ, base amputé, ligne étiquetée `famille: \'jet\'`', () => {
     const a = combatant({ id: 'A', activeEffects: [{ ...BENEDICTION, characteristic: 'capacite-de-combat', bonus: 10 }] as never });
-    const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
+    const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 } });
     const withoutBuff = previewAttack(mkGet([combatant({ id: 'A' }), b]), combatant({ id: 'A' }), b);
     const withBuff = previewAttack(mkGet([a, b]), a, b);
     expect(withBuff.target).toBe(withoutBuff.target + 10); // le buff reste bien PORTÉ au jet (byte-identique à l'avant-split)
@@ -293,7 +294,7 @@ const cibleNonEcretee = (a: Combatant, kind: 'melee' | 'distance', w: Combatant[
   combatValue(a, kind, w) + combineMods(mods);
 
 describe('previewAttack — plafond des Difficultés NOMMÉ et cible écrêtée (#1153 L3a)', () => {
-  const foe = () => combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
+  const foe = () => combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 } });
   const hors = (p: { mods: ModLine[] }) => p.mods.filter((m) => !renvoieA(PLAFOND)(m));
 
   it('NOMINAL (aucun plafond, aucune borne) : la cible rendue EST la cible non écrêtée', () => {
@@ -410,7 +411,7 @@ describe('resolveDualSecond — la 2ᵉ frappe vise la cible que le moteur jette
       { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', qualities: [], hand: 'main', hands: 1, uid: 'm' },
       { label: 'Dague', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, reach: 'Très courte', qualities: [], hand: 'secondaire', hands: 1, uid: 'o' },
     ] as never });
-    const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 }, weapons: [] as never });
+    const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 }, weapons: [] as never });
     const off = a.weapons[1];
     seedBattleRng(7);
     const res = resolveDualSecond(mkGet([a, b]), a, b, off, 30).res;
@@ -426,7 +427,7 @@ describe('resolveDualSecond — la 2ᵉ frappe vise la cible que le moteur jette
       { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', qualities: [], hand: 'main', hands: 1, uid: 'm' },
       { label: 'Dague', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, reach: 'Très courte', qualities: [], hand: 'secondaire', hands: 1, uid: 'o' },
     ] as never } as never);
-    const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 }, weapons: [] as never });
+    const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 }, weapons: [] as never });
     const off = a.weapons[1];
     const lignes = attackModifiers(a, b, off, { kind: 'melee' }).mods;
     expect(ligneDe(lignes, MAIN_SECONDAIRE)?.value, 'LDB 14 l.139').toBe(-20);
@@ -449,7 +450,7 @@ describe('attackPlan — gate PRÉ-clic du tir (parité avec le refus de sort)',
 
   it('cible sans Ligne de Vue → blocked (la modale ne s’ouvre jamais)', () => {
     const a = archer();
-    const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 6, y: 0 } });
+    const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 6, y: 0 } });
     const s = scene();
     (s.layers[0].tiles as string[])[3] = 'mur';
     const get = (() => ({ suspendedCascades: [], scene: s, battle: { combatants: [a, b], movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {} })) as unknown as () => JeuDuNoyau;
@@ -458,8 +459,8 @@ describe('attackPlan — gate PRÉ-clic du tir (parité avec le refus de sort)',
 
   it('au-delà de Portée ×3 → blocked « hors de portée » ; à exactement ×3 → attack', () => {
     const a = archer();
-    const far = combatant({ id: 'B', kind: 'ennemi', pos: { x: 7, y: 0 } }); // 14 m > 12 m
-    const edge = combatant({ id: 'C', kind: 'ennemi', pos: { x: 6, y: 0 } }); // 12 m = Extrême
+    const far = combatant({ id: 'B', camp: 'ennemis', pos: { x: 7, y: 0 } }); // 14 m > 12 m
+    const edge = combatant({ id: 'C', camp: 'ennemis', pos: { x: 6, y: 0 } }); // 12 m = Extrême
     const get = mkGet([a, far, edge]);
     expect(attackPlan(get, a, far)).toEqual({ kind: 'bloque', reason: { motif: 'cibleHorsDePortee' } });
     expect(attackPlan(get, a, edge).kind).toBe('attaque');
@@ -485,7 +486,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
 
   it('tir mobile à courte portée : le résultat annonce la MÊME Difficulté combinée que l’aperçu', () => {
     const a = archer();
-    const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 3, y: 0 } });
+    const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 3, y: 0 } });
     const get = getMobile([a, b]);
     const p = previewAttack(get, a, b);
     expect(p.difficultyCombined, 'la fixture doit VRAIMENT tomber hors des crans — sinon elle ne juge pas le régime').toEqual(expect.any(Number));
@@ -502,7 +503,7 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
 
   it('mêlée à la Localisation visée : le résultat annonce le MÊME cran (−20) que l’aperçu', () => {
     const a = combatant({ id: 'A' });
-    const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
+    const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 } });
     const get = mkGet([a, b]);
     const p = previewAttack(get, a, b, 'tete');
     expect(p.difficulty, 'entrée de la table `LDB 14 l.73`').toBe('difficile');
@@ -526,10 +527,10 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
     // Défenseur SANS arme et bien plus Agile que combattant : sa meilleure défense est l'Esquive —
     // la seule que la monte pénalise (`LDB 14 l.184`).
     const b = combatant({
-      id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 }, weapons: [] as never,
+      id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 }, weapons: [] as never,
       characteristics: { 'capacite-de-combat': 25, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 70, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     });
-    const destrier = combatant({ id: 'D', kind: 'ennemi', bodyShape: 'quadrupede', pos: { x: 1, y: 0 } });
+    const destrier = combatant({ id: 'D', camp: 'ennemis', bodyShape: 'quadrupede', pos: { x: 1, y: 0 } });
     mountUp(b, destrier, []);
     const monte = mkGet([a, b, destrier]);
     const lignes = defenseEnv(monte(), b, a, b.weapons[0]);
@@ -558,10 +559,10 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
     });
     // Défenseur AGILE (Esquive = meilleure défense) et au CONTACT : à bout portant, le tir s'oppose (LDB 14 l.40).
     const b = combatant({
-      id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 }, weapons: [] as never,
+      id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 }, weapons: [] as never,
       characteristics: { 'capacite-de-combat': 25, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 70, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     });
-    const destrier = combatant({ id: 'D', kind: 'ennemi', bodyShape: 'quadrupede', pos: { x: 1, y: 0 } });
+    const destrier = combatant({ id: 'D', camp: 'ennemis', bodyShape: 'quadrupede', pos: { x: 1, y: 0 } });
     mountUp(b, destrier, []);
     const monte = mkGet([archer, b, destrier]);
     const lignes = defenseEnv(monte(), b, archer, b.weapons[0]);
@@ -586,8 +587,8 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
    * Chance relève le DR — jamais la Difficulté ni ses chips.
    */
   it('la CHANCE re-dérive sans changer la Difficulté annoncée (action réelle du flux)', () => {
-    const a = combatant({ id: 'A', kind: 'heros', fortune: 2 } as never);
-    const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
+    const a = combatant({ id: 'A', camp: 'groupe', fortune: 2 } as never);
+    const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 } });
     banc.setState({
       // Blizzard : le temps du lieu pose sa règle d'attaque (LDB 14 l.76) dans l'`env` — c'est
       // EXACTEMENT ce que la re-dérivation ne reçoit plus. Sans elle, la fixture ne discrimine rien.
@@ -621,8 +622,8 @@ describe('Difficulté — parité PRÉ-jet ↔ ligne RÉSOLUE (#1153 L4)', () =>
   it('CHANCE sur un TIR à bout portant : rien ne bouge que le DR (l’arme ne se re-choisit pas)', () => {
     const arc = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [], uid: 'bow' };
     const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', qualities: [], uid: 'sw' };
-    const a = combatant({ id: 'A', kind: 'heros', fortune: 2, pos: { x: 0, y: 0 }, weapons: [arc, epee] } as never);
-    const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } }); // AU CONTACT : la mêlée est à portée
+    const a = combatant({ id: 'A', camp: 'groupe', fortune: 2, pos: { x: 0, y: 0 }, weapons: [arc, epee] } as never);
+    const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 } }); // AU CONTACT : la mêlée est à portée
     banc.setState({
       mode: 'battle', scene: scene(), party: [a], gameTime: 12 * 60,
       battle: { combatants: [a, b], order: [a.id, b.id], baseOrder: [a.id, b.id], turn: 0, round: 1, movementUsed: 0, acted: false, log: [], over: null, action: null, selectedSpellId: null, reachable: new Map() },
@@ -659,8 +660,8 @@ describe('BOUTON « +1 DR » sur la ligne résolue — le chemin du store fige l
 
   /** Fixture du recetteur : Tireur ADJACENT au Gobelin (les mains nues sont à portée). */
   const ouvrir = (weaponUid?: string) => {
-    const a = combatant({ id: 'A', kind: 'heros', fortune: 4, pos: { x: 0, y: 0 }, weapons: [arbalete] } as never);
-    const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 }, weapons: [] as never });
+    const a = combatant({ id: 'A', camp: 'groupe', fortune: 4, pos: { x: 0, y: 0 }, weapons: [arbalete] } as never);
+    const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 }, weapons: [] as never });
     banc.setState({
       mode: 'battle', scene: scene(), party: [a], gameTime: 12 * 60,
       battle: { combatants: [a, b], order: [a.id, b.id], baseOrder: [a.id, b.id], turn: 0, round: 1, movementUsed: 0, acted: false, log: [], over: null, action: null, selectedSpellId: null, reachable: new Map() },
@@ -726,8 +727,8 @@ describe('BOUTON « +1 DR » sur la ligne résolue — le chemin du store fige l
    */
   it('uid HORS loadout actif : le jet fige l’arme tirée, les influences ne re-choisissent pas', () => {
     const arc = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [], uid: 'w-arc' };
-    const a = combatant({ id: 'A', kind: 'heros', fortune: 4, pos: { x: 0, y: 0 }, weapons: [arc] } as never);
-    const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 }, weapons: [] as never });
+    const a = combatant({ id: 'A', camp: 'groupe', fortune: 4, pos: { x: 0, y: 0 }, weapons: [arc] } as never);
+    const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 }, weapons: [] as never });
     banc.setState({
       mode: 'battle', scene: scene(), party: [a], gameTime: 12 * 60,
       battle: { combatants: [a, b], order: [a.id, b.id], baseOrder: [a.id, b.id], turn: 0, round: 1, movementUsed: 0, acted: false, log: [], over: null, action: null, selectedSpellId: null, reachable: new Map() },
@@ -765,10 +766,10 @@ describe('TIR DÉFENDU : les influences ne transforment pas le tir en frappe (#1
   const arbalete = { label: 'Arbalète', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [], uid: 'it-99' };
 
   const ouvrir = () => {
-    const a = combatant({ id: 'A', kind: 'heros', fortune: 4, resilience: 2, pos: { x: 0, y: 0 }, weapons: [arbalete] } as never);
+    const a = combatant({ id: 'A', camp: 'groupe', fortune: 4, resilience: 2, pos: { x: 0, y: 0 }, weapons: [arbalete] } as never);
     // Cible ADJACENTE et AGILE : à bout portant elle oppose son Esquive → `defenderDetail` posé.
     const b = combatant({
-      id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 }, weapons: [] as never,
+      id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 }, weapons: [] as never,
       characteristics: { 'capacite-de-combat': 25, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 70, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     });
     banc.setState({
@@ -821,10 +822,10 @@ describe('ATTAQUE NATURELLE : le gel du jet ne la transforme pas en arme tenue (
   it('freeManeuverId morsure + fléchettes tenues : l’arme reste la morsure (mêlée)', () => {
     const flechettes = { label: 'Fléchettes', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 20, qualities: [], uid: 'it-fl' };
     const a = combatant({
-      id: 'A', kind: 'heros', pos: { x: 0, y: 0 }, weapons: [flechettes],
+      id: 'A', camp: 'groupe', pos: { x: 0, y: 0 }, weapons: [flechettes],
       traits: [{ id: 'morsure', label: 'Morsure', indice: 4 }],
     } as never);
-    const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1, y: 0 } });
+    const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 } });
     const battle = { combatants: [a, b] } as never;
     const pa = { attackerId: a.id, targetId: b.id, location: null, result: null, freeManeuverId: 'morsure' } as unknown as AttaqueDue;
     expect(attackWeaponOf(findTrappingById, banc.getState().scene, battle, a, b, pa).type, 'la morsure est une attaque de MÊLÉE').toBe('melee');
@@ -845,7 +846,7 @@ describe('Visibilité maritime du tir joué (MDG 13 l.233-242)', () => {
       id: 'A', fortune: 2, resilience: 1, pos: { x: 1, y: 1 },
       ...(geste === 'melee' ? {} : { weapons: [{ ...arc, ...(geste === 'pilonnage' ? { indirect: true } : {}) }] }),
     } as never);
-    const b = combatant({ id: 'B', kind: 'ennemi', pos: { x: 1 + distance, y: 1 }, weapons: [] });
+    const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1 + distance, y: 1 }, weapons: [] });
     const pont = { ...scene(), metresPerTile: metresParCase, dimensions: { w: 30, h: 8 }, layers: [{ z: 0, tiles: new Array(240).fill('herbe') }] };
     banc.setState({
       ...etatInitialDuJeu(), screen: 'campaign', mode: 'battle', scene: pont, party: [a], gameTime: 0, travelPlan,
@@ -860,7 +861,7 @@ describe('Visibilité maritime du tir joué (MDG 13 l.233-242)', () => {
         attackerId: a.id, targetId: b.id, location: null, result: null,
         ...(geste === 'melee' ? {} : { weaponUid: arc.uid }),
       };
-      openAttackCascade(banc.getState, banc.setState, pending, 'Attaque', 'action/attaquer');
+      openAttackCascade(banc.getState, banc.setState, pending, fixtureText('Attaque'), 'action/attaquer');
     }
     const vue = fenetreDAttaque(banc.getState())?.jet;
     expect(vue && 'pending' in vue, 'la vraie fenêtre propose son jet').toBe(true);

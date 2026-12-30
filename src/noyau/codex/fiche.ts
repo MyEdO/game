@@ -135,8 +135,29 @@ export interface CodexItem {
 export const src = (s: { book?: string; page?: number } | null | undefined, cat: Catalogue): CodexSource | null =>
   s && s.book ? { book: bookAbr(s.book, cat), ...(s.page === undefined ? {} : { page: s.page }) } : null;
 
+/** Une fiche que `build` d'une spec projette : ses sections et ses onglets se bâtissent à leur première lecture (`aLaLecture`). */
+export type FicheDeSpec = Omit<CodexItem, 'sections' | 'tabs'> & { sections?: () => CodexSection[]; tabs?: () => CodexTab[] };
+
+/** La fiche `fiche` d'une spec, chacun de ses champs différés bâti à sa première lecture. */
+export function aLaLecture(fiche: FicheDeSpec): CodexItem {
+  const lue = { ...fiche } as CodexItem;
+  for (const champ of ['sections', 'tabs'] as const) {
+    const batir = fiche[champ];
+    if (!batir) continue;
+    const poser = (forme: PropertyDescriptor) => Object.defineProperty(lue, champ, { enumerable: true, configurable: true, ...forme });
+    poser({
+      get() {
+        const value = batir();
+        poser({ value, writable: true });
+        return value;
+      },
+    });
+  }
+  return lue;
+}
+
 /**
- * DÉFAUT D'ENVELOPPE : l'entrée d'un document (`EnveloppeDocument`) projetée en `CodexItem`.
+ * DÉFAUT D'ENVELOPPE : l'entrée d'un document (`EnveloppeDocument`) projetée en fiche de spec.
  * Prend UNE entrée, jamais un dataset — la spec garde son `.map`/`.filter`/tri.
  *
  * `source` passe TOUJOURS par `src()` : `d.source` brut porte l'**id** du livre, et l'imprimer
@@ -145,17 +166,17 @@ export const src = (s: { book?: string; page?: number } | null | undefined, cat:
  * (ni `undefined`, ni `null`) — la clé même est l'observable, gelée par `registry-enveloppe.test.ts`.
  * `extras` est fusionné APRÈS le défaut — un `label`/`desc` fourni par la spec l'emporte.
  */
-export function depuisEnveloppe<E extends Partial<CodexItem>>(
+export function depuisEnveloppe<E extends Partial<FicheDeSpec>>(
   d: Pick<EnveloppeDocument, 'id' | 'label' | 'desc' | 'source' | 'maison'>,
   extras: E | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
-): CodexItem & E {
-  const base: CodexItem = { id: d.id, label: d.label };
+): FicheDeSpec & E {
+  const base: FicheDeSpec = { id: d.id, label: d.label };
   const s = src(d.source, cat);
   if (s) base.source = s;
   if (d.desc !== undefined) base.desc = d.desc;
   if (d.maison !== undefined) base.maison = d.maison;
-  return { ...base, ...extras } as CodexItem & E;
+  return { ...base, ...extras } as FicheDeSpec & E;
 }
 
 export const fact = (label: string, value: unknown): CodexFact | null =>
@@ -254,6 +275,17 @@ export const trappingChips = (title: string, items: TrappingRef[] | null | undef
 export const sections = (...xs: (CodexSection | null | undefined | false)[]): CodexSection[] =>
   xs.filter((s): s is CodexSection => !!s && s.rows.length > 0);
 
+/** Ce qu'une section dit de l'une de ses parties : le nom qui la sous-titre (vide, sans sous-titre), et ses rangées. */
+export interface Rubrique { readonly label: string; readonly de: readonly (CodexSection | null)[] }
+/** Une section aux rubriques nommées ; une rubrique sans rangée se tait. */
+export const sectionARubriques = (title: string, rubriques: readonly Rubrique[]): CodexSection => ({
+  title, layout: 'list',
+  rows: rubriques.flatMap(({ label, de }): CodexRow[] => {
+    const rows = sections(...de).flatMap((s) => s.rows);
+    return rows.length && label ? [{ t: 'sub', label }, ...rows] : rows;
+  }),
+});
+
 /** Sections INVERSES d'une entité (« Créatures ayant ce trait », « Carrières par rang », « Talents le
  *  conférant »…) dérivées de la brique relationnelle id-based (`relations.ts`). Chaque groupe = une
  *  section de chips cross-réf cliquables ; le détail (rang/facultatif/Bénédiction) = badge non cliquable.
@@ -282,7 +314,7 @@ export const testDeTemperature = (t: EntreeDuDataset<'weatherTemperatures'>, cat
     : null;
 
 /** Fiche d'un Trait, projetée par DEUX catégories (`traits` et le filtre `psychologie`). */
-export const traitItem = (t: EntreeDuDataset<'traits'>, bibliotheque: BibliothequeDuCodex, cat: Catalogue): CodexItem => {
+export const traitItem = (t: EntreeDuDataset<'traits'>, bibliotheque: BibliothequeDuCodex, cat: Catalogue): FicheDeSpec => {
   const cap = t.capabilities;
   const chasse = t.disciplineDeChasse;
   return depuisEnveloppe(t, {
@@ -294,7 +326,7 @@ export const traitItem = (t: EntreeDuDataset<'traits'>, bibliotheque: Bibliotheq
       // DSLF 126 l.61 ; DSLF 127 l.43
       chasse ? fact(tr('codex.fiche.aideALaChasse'), tr('codex.fiche.aideALaChasse.texte')) : null,
     ),
-    sections: sections(
+    sections: () => sections(
       chips(tr('codex.fiche.competence'), (chasse?.specialisations ?? []).map((spec) => idRefRow('skills', 'dressage', spec, undefined, cat))),
       chips(tr('codex.fiche.manoeuvresConferees'), (t.grantsManeuvers ?? []).map((r) => idRefRow('maneuvers', r.id, undefined, undefined, cat))),
       chips(tr('codex.fiche.especes'), (t.species ?? []).map((id) => idRefRow('especes', id, undefined, undefined, cat))),
@@ -323,7 +355,7 @@ export interface CodexCategorySpec {
    *  lettres (`entreesListees`). */
   ordre?: 'livre';
   /** `libelleDe` : le libellé de la catégorie de cette clé. */
-  build: (bibliotheque: BibliothequeDuCodex, cat: Catalogue, libelleDe: (cle: string) => string) => CodexItem[];
+  build: (bibliotheque: BibliothequeDuCodex, cat: Catalogue, libelleDe: (cle: string) => string) => FicheDeSpec[];
 }
 
 /** Un Test en clair : ce qu'il teste, puis sa Difficulté. */
@@ -395,7 +427,7 @@ export function ficheDeTableDeRefs(
 ) {
   return depuisEnveloppe(t, {
     sub: tr('codex.fiche.plages', { length: t.entries.length, die: formatDice(porteurDuDe.die) }),
-    sections: sections({
+    sections: () => sections({
       title: tr('codex.fiche.tirages'), layout: 'list',
       rows: t.entries.map((r) => {
         const label = refLabelAuCatalogue(category, { id: r.id }, undefined, cat);

@@ -38,7 +38,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDeLaSuite }); });
 
 const hero = (p: Partial<Combatant>): Combatant =>
   (blessuresSurLeProfil({
-    id: 'h', label: 'H', kind: 'heros',
+    id: 'h', label: 'H', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 },
     wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], skills: [], talents: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -52,7 +52,7 @@ describe('Cauchemar de la nuit (LDB 21 l.95)', () => {
       { id: 'bande-cauchemar', kind: 'cauchemar', label: fixtureText('Cauchemars'), aggregate: 'none',
         participants: [{ difficulty: 'facile', teste: { skill: { id: 'calme' } }, id: h.id, interactive: true, label: 'Calme', base: 35, target: 75,
           result: { roll: reussi ? 20 : 90, target: 75, sl: drFixe(reussi ? 5 : -2), success: verdictFixe(reussi) } }] },
-    ], { title: 'Nuit', purpose: 'night' }) });
+    ], { title: fixtureText('Nuit'), purpose: 'night' }) });
     banc.getState().jetValider('cascade');
     return faitsDExtenue(banc.getState().journal);
   };

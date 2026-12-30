@@ -29,7 +29,7 @@ import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import type { Jeu } from './etat';
 import { herosPlaces, membreParId } from './compagnies';
-import { disciplinesLibres } from './dressageDInterlude';
+import { disciplinesLibres } from './dressage';
 import {
   apportsEffectifs, avecLEntreprise, coutDeReference, ecrireLesEntreprises, entrepriseAvecReleve, entrepriseDe, sourcesDeLEntreprise,
   type EtatDesEntreprises,

@@ -194,6 +194,8 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
   it('elle suit une bande où elle sort, même hors de sa portée, et rentre', () => {
     const g = groupe();
     const x = poserSous(ouverte!, 'Proie', ['p1', 'p2'], B, GUILDE, 'conquerants');
+    // La proie ne sait plus se battre : vaincu, le groupe pourrait être anéanti.
+    jeuBranche()!.set((s) => ecrireActeur(s, ['p1', 'p2'], (h) => ({ ...h, wounds: { ...h.wounds, current: 1 }, characteristics: { ...h.characteristics, 'capacite-de-combat': 5, 'capacite-de-tir': 5, agilite: 5 } })));
     jeuBranche()!.set((s) => ({ tenants: { ...s.tenants, [B]: { faction: { id: GUILDE } } } }));
     expect(vers('sortir')).toEqual([B]);
     tour({ verbe: 'pister', proie: x });
@@ -289,7 +291,10 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
     expect(tenant(D)).toBe(GUILDE);
     expect(etat().faitsDuTour.flatMap(({ fait }) => (fait.genre === 'prise' ? [[fait.lieu.id, fait.tenant.id, fait.ancien?.id]] : []))).toEqual([[D, GUILDE, LIGUE]]);
     const bilan = () => bilanDeLaSemaine(etat(), { entrees: etat().journal, depart: 0 }).bande;
-    expect(bilan()).toEqual([expect.stringMatching(/^Lieu 3 échappe à vos gens et passe à /), 'À Lieu 3, on ne vous reçoit plus : le recruteur. Reprenez le quartier pour y retourner.']);
+    expect(bilan()).toEqual([
+      { icone: 'creature/cornes', nom: 'Lieu 3', valeur: 'nouveau tenant : La guilde', mal: true },
+      { icone: 'interface/verrou', nom: 'Lieu 3', valeur: 'fermé pour vous : Le recruteur', mal: true },
+    ]);
     jeuBranche()!.set((s) => ({ tenants: { ...s.tenants, [D]: { faction: { id: LIGUE } } } }));
     expect(bilan()).toHaveLength(1);
   }, 60_000);

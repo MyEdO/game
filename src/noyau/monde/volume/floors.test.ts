@@ -146,6 +146,17 @@ describe('buildFloors — parois de relief auto-dérivées du dénivelé métriq
       expect(etendue(f)).toBeLessThanOrEqual(CONTREMARCHE_M + 1e-9);
   });
 
+  it('la dernière marche d’une volée monte jusqu’au tablier qu’elle rejoint à l’étage, sauf mur entre eux', () => {
+    const s = emptyScene('scene-test', 5, 1, CAT);
+    s.layers[0].tiles = new Array(5).fill('pave');
+    s.layers[0].height = [0, 1, 2, 3, 0]; // la volée (1..3), et le tablier de 4 m au-dessus de (4, 0)
+    s.layers.push({ z: 1, tiles: ['vide', 'vide', 'vide', 'vide', 'planches'], height: [0, 0, 0, 0, 4] });
+    const bord = (scene: typeof s) => hauteurDuDessus(dessusDe(scene, 3, 0, 0, CAT), 0.45, 0);
+    expect(4 - bord(s)).toBeLessThanOrEqual(CONTREMARCHE_M + 1e-9);
+    expect(dessusDe(s, 4, 0, 1, CAT).pente, 'le tablier reste plat').toBe(false);
+    expect(bord({ ...s, walls: [{ x: 3, y: 0, side: 'E', z: 1 }] })).toBeCloseTo(3);
+  });
+
   it('un mur sur l’arête commune sépare deux cases : le sol ne se raccorde pas sous lui', () => {
     const s = withHeight();
     s.layers[0].tiles.fill('herbe');

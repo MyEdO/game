@@ -63,14 +63,25 @@ export interface Dessus {
   divisions: number;
 }
 
+/** La hauteur du sol d'une couche plus haute que la case (x,y,z) rejoint à pied, d'un pas qui monte, dans la colonne
+ *  voisine (x+dx, y+dy), aucun segment posé sur leur côté commun à cette couche ; `null` sans lui. */
+function tablierRejoint(scene: SceneDuVolume, x: number, y: number, z: number, dx: number, dy: number, cat: Catalogue): number | null {
+  const h = displayHeightAt(scene, x, y, z, cat);
+  const cote = edgeOf(x, y, x + dx, y + dy)!;
+  const tablier = scene.layers.find((l) => l.z > z && presenteDansLaGrille(scene, x + dx, y + dy, l.z, cat)
+    && aretesA(scene, cote.x, cote.y, cote.side, l.z).length === 0 && terrainSolidHeightM(tileAt(scene, x + dx, y + dy, l.z, cat), cat) === 0
+    && displayHeightAt(scene, x + dx, y + dy, l.z, cat) > h && gradeBetween(h, displayHeightAt(scene, x + dx, y + dy, l.z, cat)) !== 'cliff');
+  return tablier ? displayHeightAt(scene, x + dx, y + dy, tablier.z, cat) : null;
+}
+
 const indiceDuQuart = (u: number, v: number): number => (u >= 0 ? 1 : 0) + (v >= 0 ? 2 : 0);
 
 /** La case (x,y,z) est-elle une marche de volée le long de l'axe (ax, ay) : rejoint à pied ses deux voisines sur cet axe,
- *  l'une plus basse, l'autre plus haute qu'elle ? */
+ *  l'une plus basse, l'autre plus haute qu'elle, tablier compris (`tablierRejoint`) ? */
 function traverseeLeLongDe(scene: SceneDuVolume, x: number, y: number, z: number, ax: number, ay: number, cat: Catalogue): boolean {
-  if (!rejointAPied(scene, x, y, x - ax, y - ay, z, cat) || !rejointAPied(scene, x, y, x + ax, y + ay, z, cat)) return false;
   const h = displayHeightAt(scene, x, y, z, cat);
-  return Math.sign(displayHeightAt(scene, x - ax, y - ay, z, cat) - h) * Math.sign(displayHeightAt(scene, x + ax, y + ay, z, cat) - h) < 0;
+  const cote = (dx: number, dy: number) => Math.sign((rejointAPied(scene, x, y, x + dx, y + dy, z, cat) ? displayHeightAt(scene, x + dx, y + dy, z, cat) : tablierRejoint(scene, x, y, z, dx, dy, cat) ?? h) - h);
+  return cote(-ax, -ay) * cote(ax, ay) < 0;
 }
 
 /** Sur un sol bâti, la case (x,y,z) se raccorde-t-elle à sa voisine (x+dx, y+dy), sur un axe : le long d'une volée
@@ -83,7 +94,7 @@ function raccordeLeLongDeLaVolee(scene: SceneDuVolume, x: number, y: number, z: 
   return traverseeLeLongDe(scene, x, y, z, ax, ay, cat) || traverseeLeLongDe(scene, x + dx, y + dy, z, ax, ay, cat);
 }
 
-/** Le dessus de la case (x,y,z) présente. */
+/** Le dessus de la case (x,y,z) présente. Au pied d'un tablier (`tablierRejoint`), qui reste plat, il monte jusqu'à lui. */
 export function dessusDe(scene: SceneDuVolume, x: number, y: number, z: number, cat: Catalogue = catalogueDuProcessus()): Dessus {
   const h = displayHeightAt(scene, x, y, z, cat);
   const relief = [-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => displayHeightAt(scene, x + dx, y + dy, z, cat) !== h));
@@ -91,12 +102,17 @@ export function dessusDe(scene: SceneDuVolume, x: number, y: number, z: number, 
   const bati = terrainBuilt(tileAt(scene, x, y, z, cat), cat);
   const raccorde = (dx: number, dy: number): boolean =>
     rejointAPied(scene, x, y, x + dx, y + dy, z, cat) && (!bati || raccordeLeLongDeLaVolee(scene, x, y, z, dx, dy, cat));
+  /** Le centre voisin qui porte le bord de la case à la hauteur du tablier qu'elle rejoint, la sienne sans lui. */
+  const auTablier = (dx: number, dy: number): number => {
+    const tablier = rejointAPied(scene, x, y, x + dx, y + dy, z, cat) || (bati && !raccordeLeLongDeLaVolee(scene, x, y, z, dx, dy, cat)) ? null : tablierRejoint(scene, x, y, z, dx, dy, cat);
+    return tablier === null ? h : 2 * tablier - h;
+  };
   const quarts: Quart[] = [];
   for (const sy of [-1, 1]) for (const sx of [-1, 1]) {
     const l1 = raccorde(sx, 0);
     const l2 = raccorde(0, sy);
-    const ex = l1 ? displayHeightAt(scene, x + sx, y, z, cat) : h;
-    const ny = l2 ? displayHeightAt(scene, x, y + sy, z, cat) : h;
+    const ex = l1 ? displayHeightAt(scene, x + sx, y, z, cat) : auTablier(sx, 0);
+    const ny = l2 ? displayHeightAt(scene, x, y + sy, z, cat) : auTablier(0, sy);
     const enCarre = l1 && l2 && rejointAPied(scene, x + sx, y, x + sx, y + sy, z, cat) && rejointAPied(scene, x, y + sy, x + sx, y + sy, z, cat);
     quarts.push({ ex, ny, diag: enCarre ? displayHeightAt(scene, x + sx, y + sy, z, cat) : ex + ny - h });
   }

@@ -20,7 +20,7 @@ permissions:
   id-token: write
 
 jobs:
-  pages:
+  publication:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     environment:

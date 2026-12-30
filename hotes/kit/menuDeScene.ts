@@ -17,7 +17,7 @@ export interface VueDuMenuDeScene {
   sous: string;
   bourse: Parameters<typeof bourseDeScene>[0] | null;
   /** Le geste qui reprend, et de quand date la sauvegarde que la partie tient. */
-  reprendre: GesteDeScene & { precision?: string };
+  reprendre: GesteDeScene;
   entrees: readonly (GesteDeScene & { precision?: string | null })[];
   /** `null` : la partie ne se garde pas d'ici ; `images` : l'image de chaque lieu, par emplacement. */
   sauvegardes: { toutes: readonly SauvegardeEnScene[]; choisie: SauvegardeEnScene['slot'] | null; images: ReadonlyMap<SauvegardeEnScene['slot'], string> } | null;
@@ -50,6 +50,6 @@ function panneauDesSauvegardes({ toutes, choisie, images }: NonNullable<VueDuMen
 }
 
 export const menuDeScene = (v: VueDuMenuDeScene, d: DessinsDeLHote): string => pageDeScene({
-  classe: 'gs-menu', titre: MOTS.titre, sous: `<p>${esc(v.sous)}</p>${v.bourse ? bourseDeScene(v.bourse, d) : ''}`, outils: [{ nom: v.reprendre.nom, touche: v.reprendre.touche, attrs: v.reprendre.attrs }], refus: v.refus,
+  classe: 'gs-menu', titre: MOTS.titre, sous: `<p>${esc(v.sous)}</p>${v.bourse ? bourseDeScene(v.bourse, d) : ''}`, refus: v.refus,
   corps: `<nav class="gs-au-menu">${appelDeScene(v.reprendre)}${v.entrees.map(entreeDeScene).join('')}</nav>${v.sauvegardes ? panneauDesSauvegardes(v.sauvegardes, v.demande, d) : ''}`,
 });

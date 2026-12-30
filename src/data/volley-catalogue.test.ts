@@ -10,15 +10,15 @@ import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 const gunner = (id: string, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({ id, label: id, kind: 'pnj', characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 }, conditions: [], wounds: blessuresDeBase(10), items: [], ...over })) as unknown as Combatant;
+  (blessuresSurLeProfil({ id, label: id, camp: 'neutre', characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: 0, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 }, conditions: [], wounds: blessuresDeBase(10), items: [], ...over })) as unknown as Combatant;
 
 const poste = (crewIds: string[], flat = 14, qualities: { id: string; value?: number }[] = [], trappingId = 'canon-moyen'): ShipPoste =>
   ({ side: 'tribord', item: { uid: 'gun-' + crewIds.join('') + flat, trappingId, label: 'Canon', kind: 'distance', subType: 'armes-de-siege', damage: { flat, plusBF: false }, range: 75, qualities }, crewIds }) as unknown as ShipPoste;
 
-const ship = (): Combatant => ({ id: 'ship', label: 'Navire', kind: 'pnj', bodyShape: 'vehicule', conditions: [], weapons: [] }) as unknown as Combatant;
+const ship = (): Combatant => ({ id: 'ship', label: 'Navire', camp: 'neutre', bodyShape: 'vehicule', conditions: [], weapons: [] }) as unknown as Combatant;
 
 const hull = (E: number, armourCorps = 0, wounds = 90): Combatant =>
-  (blessuresSurLeProfil({ id: 'target', label: 'Coque', kind: 'ennemi', bodyShape: 'vehicule', characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: E, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 }, armour: { corps: armourCorps }, conditions: [], wounds: blessuresDeBase(90, wounds) })) as unknown as Combatant;
+  (blessuresSurLeProfil({ id: 'target', label: 'Coque', camp: 'ennemis', bodyShape: 'vehicule', characteristics: { 'capacite-de-combat': 0, 'capacite-de-tir': 0, force: 0, endurance: E, initiative: 0, agilite: 0, dexterite: 0, intelligence: 0, 'force-mentale': 0, sociabilite: 0 }, armour: { corps: armourCorps }, conditions: [], wounds: blessuresDeBase(90, wounds) })) as unknown as Combatant;
 
 const navire = (wounds: number, blindage = 0): Combatant => ({ ...hull(40, blindage, wounds), creatureId: 'cogue' }) as Combatant;
 
@@ -154,7 +154,7 @@ describe('crewTestSuccess — seuil de succès du Test d’équipage (MDG 14 l.1
 describe('resolveVolley — une CRÉATURE ciblée encaisse comme sous un tir ordinaire', () => {
   const PA = 2;
   const pirate = (): Combatant =>
-    (blessuresSurLeProfil({ ...gunner('pirate', { kind: 'ennemi' }), characteristics: { ...gunner('x').characteristics, endurance: 30 },
+    (blessuresSurLeProfil({ ...gunner('pirate', { camp: 'ennemis' }), characteristics: { ...gunner('x').characteristics, endurance: 30 },
       armour: { tete: PA, brasG: PA, brasD: PA, corps: PA, jambeG: PA, jambeD: PA }, wounds: blessuresDeBase(30) })) as Combatant;
   const PERCUTANTE = [{ id: 'percutante' }];
 

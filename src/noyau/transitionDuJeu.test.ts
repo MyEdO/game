@@ -55,7 +55,7 @@ describe('transitionDuJeu — occupation des sièges', () => {
 describe('transitionDuJeu — le maximum des Blessures suit ses porteurs', () => {
   const plus3 = () => [{ op: 'attrMod' as const, attr: 'wounds' as const, mod: 3 }];
   /** Profil à 30 partout : B = 12 ; blessé de 2. */
-  const blesse = (id = 'c'): Combatant => blesseDeTest(10, { id, kind: 'heros' });
+  const blesse = (id = 'c'): Combatant => blesseDeTest(10, { id, camp: 'groupe' });
 
   afterEach(() => resetData());
 

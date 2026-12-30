@@ -558,7 +558,7 @@ export function creerActionsDesAccords(get: Get, set: Ecrire) {
       const refus = refusDeProposerUnAccord(s, compagnie, x);
       if (refus) return void refuserGeste(get, set, refus);
       set({ pourparlers: [...s.pourparlers, { ...x, le: s.gameTime }] });
-      openSequence(get, set, { title: garanti(entreeDe('regles', REGLE_DE_LA_DIPLOMATIE.id, s.catalogue), REGLE_DE_LA_DIPLOMATIE.id, 'règle de la diplomatie').label, purpose: 'test', steps: [epreuveDeNegociation(s, compagnie, faction as Id<'faction'>, accord as Id<'accord'>, doit)] });
+      openSequence(get, set, { title: dataLabel(garanti(entreeDe('regles', REGLE_DE_LA_DIPLOMATIE.id, s.catalogue), REGLE_DE_LA_DIPLOMATIE.id, 'règle de la diplomatie').label), purpose: 'test', steps: [epreuveDeNegociation(s, compagnie, faction as Id<'faction'>, accord as Id<'accord'>, doit)] });
     },
     traiterAvecUneFaction: (compagnie: IdDeCompagnie, faction: IdDeFaction, geste: GesteEnversUneFaction) => {
       const s = get();

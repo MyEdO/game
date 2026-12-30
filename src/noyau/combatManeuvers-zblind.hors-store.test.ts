@@ -23,9 +23,9 @@ import { PASSE } from './laissezPasser.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDeTest(livreDe(catalogueDuBanc())) }); });
 
-const mk = (id: string, kind: 'heros' | 'ennemi', x: number, y: number, z: number): Combatant =>
+const mk = (id: string, camp: 'groupe' | 'ennemis', x: number, y: number, z: number): Combatant =>
   (blessuresSurLeProfil({
-    id, label: id, kind, pos: { x, y, z },
+    id, label: id, camp, pos: { x, y, z },
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(20), advantage: elanFixe(3), conditions: [], traits: [], talents: [], skills: [], weapons: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
@@ -49,8 +49,8 @@ function mountBattle(combatants: Combatant[]) {
 
 describe('resolveManeuver — zone (Souffle Fumée, z-blindness #798)', () => {
   it("la zone se pose à l'étage du centre — ne couvre PAS la même case (x,y) à un autre étage", () => {
-    const attacker = mk('atk', 'heros', 3, 5, 1);
-    const target = mk('tgt', 'ennemi', 5, 5, 1); // centre = chosenTarget, étage 1
+    const attacker = mk('atk', 'groupe', 3, 5, 1);
+    const target = mk('tgt', 'ennemis', 5, 5, 1); // centre = chosenTarget, étage 1
     const { get, set } = mountBattle([attacker, target]);
     const cat = get().catalogue;
     resolveManeuver(get, set, PASSE, attacker, souffleDuType(entreeDe('maneuvers', 'souffle', cat)!, 'fumee', undefined, cat), 0, null, 0, target);
@@ -62,8 +62,8 @@ describe('resolveManeuver — zone (Souffle Fumée, z-blindness #798)', () => {
     expect(zoneCovers(zone, { pos: { x: 5, y: 5, z: 1 } })).toBe(true); // étage 1 (celui du centre) : couvert
   });
   it('BE 0 : la Fumée dure 0 Round — aucune zone posée (LDB 85 l.329, #1817)', () => {
-    const attacker = { ...mk('atk', 'heros', 3, 5, 0), characteristics: { ...mk('x', 'heros', 0, 0, 0).characteristics, endurance: 9 } } as Combatant;
-    const target = mk('tgt', 'ennemi', 5, 5, 0);
+    const attacker = { ...mk('atk', 'groupe', 3, 5, 0), characteristics: { ...mk('x', 'groupe', 0, 0, 0).characteristics, endurance: 9 } } as Combatant;
+    const target = mk('tgt', 'ennemis', 5, 5, 0);
     const { get, set } = mountBattle([attacker, target]);
     const cat = get().catalogue;
     resolveManeuver(get, set, PASSE, attacker, souffleDuType(entreeDe('maneuvers', 'souffle', cat)!, 'fumee', undefined, cat), 0, null, 0, target);

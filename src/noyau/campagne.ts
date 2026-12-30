@@ -5,17 +5,30 @@ import type { GesteDuNoyau } from './actionsDuNoyau';
 import { decidingSeat } from './netOwnership';
 import { coupleDIdentite } from './monde/identites';
 import { contexteDuPorteur, designeLePorteur, poserLesEtapes, quitterLesEtapes } from './effets/objectifs';
-import { jouerLesClotures, refuserUnSecondGeste } from './effets/suites';
+import { refuserUnSecondGeste } from './effets/gesteHorsCascade';
+import { jouerLesClotures } from './effets/suites';
 import { solderLesObjectifs } from './effets/effets';
 import { fenetreDuJeu, type FenetreDuJeu } from './combatAuto';
 import type { Get, Set } from './flowTypes';
 import { memeCleDObjectif, objectifEnTete, objectifsDeLaPartie, type Jeu, type Objective, type PorteurDObjectif } from './etat';
-import { ambitionsDuPorteur, duPorteur, placeDe, placesExclusives, recoitEnPropre, sorteDe, sorteOuverte } from './partyFlow';
+import {
+  ambitionsDuPorteur,
+  duPorteur,
+  objectifsDesHeros,
+  objectifsHorsEtape,
+  placeDe,
+  placesExclusives,
+  recoitEnPropre,
+  sorteDe,
+  sorteOuverte,
+} from './partyFlow';
+import { objectifsEnVue } from './objectifsSecrets';
 import { recompensesDeLAmbition } from './paieDesAmbitions';
 import { compagnieTenante, designeLaCompagnie, membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
 import { refusDuBackground, refuseSi } from './verrousDeFiche';
 import { dayIndex } from '../engine/clock';
 import { evalCondition } from '../engine/flowCore';
+import { jaugesDeCampagneDites } from '../engine/jauges';
 import { conditionGating } from '../engine/conditions';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant } from '../engine/types';
@@ -153,7 +166,7 @@ export function emplacementsDAmbition(s: Jeu & Partial<CatalogueDeLaPartie>): Em
       return [...tenues.map((tenue) => emplacement([tenue])), ...(reste && tenues.some(({ enPile }) => enPile.length > 0) ? [emplacement([], reste)] : [])];
     });
   };
-  const heros = membresDeLaCompagnieDuGroupe(s).filter((h) => h.kind === 'heros' && recoitEnPropre(h));
+  const heros = membresDeLaCompagnieDuGroupe(s).filter((h) => h.camp === 'groupe' && recoitEnPropre(h));
   return [
     ...heros.filter((h) => !compagnieTenante(s, h.id)).flatMap((h) => emplacements('heros', { heros: h.id }, h)),
     ...(compagnieTenante(s, s.compagnieDuGroupe) ? [] : emplacements('groupe', undefined).filter((e) => heros.length > 1 || e.tenues.length > 0)),
@@ -309,20 +322,24 @@ const texteDeLaRumeur = (r: NonNullable<ReturnType<typeof rangeeDeRumeur>>) => (
  * poseur distingue, ou objectif de scène), à la pile (`en-cours`, celui qu'on suit et le geste qui suit chacun dès qu'il y en a deux) ou à l'archive (`rempli`, `echoue` sous `issue`), désigné
  * par son titre, son récit (`texte`), son poseur désigné, son échéance au jour et, en cours, les jours qui restent avant
  * elle (`restant`), son montant au solde, le lieu que sa condition de solde vise (`position`), et son intrigue en cours
- * (`intrigueEnVue`). Une Ambition de la partie ou d'un membre de la compagnie du groupe (`ambitionsDuPorteur`), son porteur
+ * (`intrigueEnVue`) ; et, sous les mêmes traits et son porteur désigné, celui d'un membre de la compagnie du groupe que voit ce
+ * siège (`objectifsEnVue`). Une Ambition de la partie ou d'un membre de la compagnie du groupe (`ambitionsDuPorteur`), son porteur
  * désigné (`designeLePorteur`), accomplie ou non, ce qu'elle rapporte (`recompensesDeLAmbition`), chaque étape franchie
  * hors de la pile, toutes posées d'un coup (`poserLesEtapes`), le geste qui déclare celle qui se déclare, et la sorte sous laquelle elle a été prise (`comme`). Les emplacements d'Ambition (`choix`,
  * `emplacementsDAmbition`) qui en tiennent ou en offrent, chacun à sa place, `seule` pour son porteur ou non : l'Ambition tenue, la raison qui la garde (`refus`), et chaque
  * offerte avec ce qu'elle rapporte, son récit, ses étapes et le geste qui la choisit, à sa sorte ou comme une autre (`comme`).
+ * Les jauges de campagne de la compagnie du groupe qui se disent (`jaugesDeCampagneDites`), leur palier et ses effets.
  * MSRC 13 l.180 ; MyEdO/game#7023 ; MyEdO/game#7231 ; MyEdO/game#7315 ; MyEdO/game#7128
  */
 export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
   const cat = catalogueDu(s);
-  const etapes = new Set([...ambitionsDeLaPartie(s.campaignNarratif, cat).values()].flatMap((a) => a.etapes.map((e) => e.id)));
+  const membres = membresDeLaCompagnieDuGroupe(s);
   const objectif = (o: Objective & { issue?: 'echoue' }, etat: 'en-cours' | 'rempli' | 'echoue', suivi?: boolean) => ({
     nature: 'objectif' as const,
     objectif: { id: o.id, nom: o.titre } satisfies Designe,
     texte: o.texte,
+    ...(o.porteur ? { porteur: designeLePorteur(s, o.porteur) } : {}),
+    ...(o.secret && o.porteur ? { secret: true as const } : {}),
     ...(o.poseur === undefined ? {} : { poseur: designeLaCompagnie(s, o.poseur) }),
     ...(o.deadline === undefined ? {} : { echeance: dayIndex(o.deadline) }),
     ...(o.deadline === undefined || etat !== 'en-cours' ? {} : { restant: dayIndex(o.deadline) - dayIndex(s.gameTime) }),
@@ -332,13 +349,14 @@ export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
     ...(suivi === undefined ? {} : { suivi, suivre: { verbe: 'epinglerLObjectif', args: [o.id, !o.epingle] } satisfies GesteDuNoyau }),
     etat,
   });
-  const enCours = objectifsDeLaPartie(s.objectives).filter((o) => !etapes.has(o.id));
+  const enCours = objectifsHorsEtape(s, objectifsDeLaPartie(s.objectives));
+  const desHeros = <O extends Objective>(objectifs: readonly O[]): O[] => objectifsDesHeros(s, membres, objectifsEnVue(s, s.net.mySeat, objectifs));
   const suivi = enCours.length > 1 ? objectifEnTete(enCours) : undefined;
   const objectifs = [
     ...enCours.map((o) => objectif(o, 'en-cours', suivi && o === suivi)),
-    ...objectifsDeLaPartie(s.objectifsSoldes).filter((o) => !etapes.has(o.id)).map((o) => objectif(o, o.issue === 'echoue' ? 'echoue' : 'rempli')),
+    ...desHeros(s.objectives).map((o) => objectif(o, 'en-cours')),
+    ...[...objectifsHorsEtape(s, objectifsDeLaPartie(s.objectifsSoldes)), ...desHeros(s.objectifsSoldes)].map((o) => objectif(o, o.issue === 'echoue' ? 'echoue' : 'rempli')),
   ];
-  const membres = membresDeLaCompagnieDuGroupe(s);
   const porteurs: (PorteurDObjectif | undefined)[] = [undefined, ...membres.map((h) => ({ heros: h.id }))];
   const duGroupe: Pick<Combatant, 'progression'> = coeurDeLaPartie(cat) === '5e' ? { progression: '5e' } : {};
   const ambitions = porteurs.flatMap((porteur) => ambitionsDuPorteur(s, porteur).map(({ ambition, sorte, enPile, accomplie }) => ({
@@ -396,7 +414,12 @@ export function carnetEnVue(s: Jeu & Partial<CatalogueDeLaPartie>) {
     texte: texteDeLaRumeur(garanti(rangeeDeRumeur(r.rangee, r.table, cat), r.rangee, 'rangée de la table des rumeurs')),
     jour: r.jour,
   }));
-  return { affaires: affairesDuCarnet(s), rumeurs, objectifs: [...objectifs, ...ambitions], choix };
+  const jauges = jaugesDeCampagneDites(s.jauges, cat).map(({ jauge, palier, effets }) => ({
+    jauge: { id: jauge.id, nom: jauge.label } satisfies Designe,
+    palier: { id: palier.id, nom: palier.label } satisfies Designe,
+    effets,
+  }));
+  return { affaires: affairesDuCarnet(s), rumeurs, objectifs: [...objectifs, ...ambitions], choix, jauges };
 }
 
 /**

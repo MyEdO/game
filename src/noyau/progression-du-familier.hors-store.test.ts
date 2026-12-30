@@ -413,7 +413,7 @@ describe.each(['4e', '5e'] as const)('le Trait Invisibilité (ADE3 71 l.81-83), 
     donnerUnTourNeuf(b, UID, { combatants: g().battle!.combatants.map((c) => (c.id === UID ? { ...c, conditions: [] } : c)) });
     b.actions.jouerLeGesteOffert(UID, GESTE);
     expect([g().refus, g().battle!.acted]).toEqual([null, true]);
-    const adverse = g().battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const adverse = g().battle!.combatants.find((c) => c.camp === 'ennemis')!;
     expect(apercoit(adverse, combattant(g, UID), cat, 'adversaire')).toBe(false);
     expect(reperagesOuverts(adverse, combattant(g, UID), cat).flatMap((r) => r.tests)).toEqual([{ skill: { id: 'perception' }, difficulty: 'tresDifficile' }]);
   });
@@ -423,7 +423,7 @@ describe.each(['4e', '5e'] as const)('le Trait Invisibilité (ADE3 71 l.81-83), 
     j.devenir();
     engager(j);
     const { b, g, cat } = j;
-    const garde = g().battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const garde = g().battle!.combatants.find((c) => c.camp === 'ennemis')!;
     garde.talents = talent ? [{ talentId: TALENT, times: 1 }] : [];
     b.setState({ battle: { ...g().battle!, combatants: [combattant(g, UID), garde] } });
     imposerLesD100(99, 1, 99);

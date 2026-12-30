@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { coursesCi } from '../guards/lib/coursesCi.mjs'
-import { blocsDeJobs, stepsCi } from './gatesDeCi.mjs'
+import { blocsDeJobs, contextesDuJob, contextesRequis, stepsCi } from './gatesDeCi.mjs'
 import {
   DOSSIER,
   DOSSIER_ACTIONS,
@@ -337,6 +337,26 @@ test('MORSURE PIPEFAIL — `defaults:` retiré de canari.yml : la garde rougit e
     const fautes = pipesDuDepot(racine)
     assert.ok(fautes.length > 0 && fautes.every((f) => f.startsWith(`${DOSSIER}/canari.yml : `)), fautes.join('\n'))
     assert.ok(fautes.some((f) => f.includes("« Stock d'audit (racine + server) »")), fautes.join('\n'))
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
+})
+
+/** `<workflow> : <check>` de chaque workflow joué au push de `main` dont un job porte le nom d'un check requis de `ci.yml` :
+ *  `refusDesChecks` (scripts/ops/checks-requis.mjs) lit les checks de ce sha par leur nom. */
+function homonymesDesRequis(racine) {
+  const requis = new Set(contextesRequis({ cwd: racine }))
+  return lireWorkflows({ cwd: racine })
+    .filter(({ fichier, texte }) => fichier !== PORTE && (branchesDePush(texte, fichier) ?? ['main']).includes('main'))
+    .flatMap(({ fichier, texte }) => blocsDeJobs({ texte }).flatMap(contextesDuJob).filter((nom) => requis.has(nom)).map((nom) => `${fichier} : ${nom}`))
+}
+
+test('aucun workflow joué au push de `main` ne porte le nom d’un check requis (#8030)', () => {
+  assert.deepEqual(homonymesDesRequis(RACINE), [])
+  const racine = depotJetable()
+  try {
+    ecrire(racine, 'pages.yml', lire(racine, 'pages.yml').replace('\n  publication:\n', '\n  pages:\n'))
+    assert.deepEqual(homonymesDesRequis(racine), ['pages.yml : pages'])
   } finally {
     rmSync(racine, { recursive: true, force: true })
   }

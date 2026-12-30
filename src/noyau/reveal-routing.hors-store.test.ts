@@ -23,7 +23,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const mkEnemy = (id: string): Combatant =>
   (blessuresSurLeProfil({
-    id, name: id, kind: 'ennemi', size: 'moyenne',
+    id, name: id, camp: 'ennemis', size: 'moyenne',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), conditions: [], skills: [], talents: [], items: [],
     weapons: [], armour: {}, advantage: elanFixe(0), traits: [], bodyShape: 'humanoide',
@@ -38,7 +38,7 @@ describe('routage des révélations (spec coop §4bis)', () => {
   it('Critique ennemi↔ennemi → AUCUNE modale (journal seul)', () => {
     const log: EntreeDuJournal[] = [];
     applyCriticalToTarget(mkEnemy('e1'), 'corps', 0, log, banc.setState,
-      { prerolled: critiqueAuDe(mkEnemy('e1'), 'corps', 20), ctx: { attackerId: 'e2', attackerKind: 'ennemi' }, get: banc.getState });
+      { prerolled: critiqueAuDe(mkEnemy('e1'), 'corps', 20), ctx: { attackerId: 'e2', attackerKind: 'ennemis' }, get: banc.getState });
     expect(banc.getState().pendingCascade).toBeNull();
     expect(log.length).toBeGreaterThan(0); // le détail vit dans le journal
   });
@@ -46,7 +46,7 @@ describe('routage des révélations (spec coop §4bis)', () => {
   it('un HÉROS inflige le Critique à un ennemi → séquence inline', () => {
     const log: EntreeDuJournal[] = [];
     applyCriticalToTarget(mkEnemy('e1'), 'corps', 0, log, banc.setState,
-      { prerolled: critiqueAuDe(mkEnemy('e1'), 'corps', 20), ctx: { attackerId: 'h1', attackerKind: 'heros' }, get: banc.getState });
+      { prerolled: critiqueAuDe(mkEnemy('e1'), 'corps', 20), ctx: { attackerId: 'h1', attackerKind: 'groupe' }, get: banc.getState });
     const crit = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'critique');
     expect(crit).toBeTruthy();
   });
@@ -55,7 +55,7 @@ describe('routage des révélations (spec coop §4bis)', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 3 });
     const log: EntreeDuJournal[] = [];
     applyCriticalToTarget(hero, 'corps', 0, log, banc.setState,
-      { prerolled: critiqueAuDe(hero, 'corps', 20), ctx: { attackerId: 'e1', attackerKind: 'ennemi' }, get: banc.getState });
+      { prerolled: critiqueAuDe(hero, 'corps', 20), ctx: { attackerId: 'e1', attackerKind: 'ennemis' }, get: banc.getState });
     const crit = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'critique');
     expect(crit).toBeTruthy();
   });
@@ -74,7 +74,7 @@ describe('entretien de fin de Round — partition héros/ennemis (spec coop §4b
 
   const crossRound = () => {
     const st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.id.startsWith('hero') || c.kind === 'heros')!;
+    const H = st.battle!.combatants.find((c) => c.id.startsWith('hero') || c.camp === 'groupe')!;
     banc.setState({
       battle: { ...st.battle!, order: [H.id], turn: 0, action: null, movementUsed: 0, movedPreAction: false, acted: false },
       pendingRoundStart: null,
@@ -85,7 +85,7 @@ describe('entretien de fin de Round — partition héros/ennemis (spec coop §4b
 
   it('États récurrents ENNEMIS seuls → pas de modale, mais le journal de combat les porte', () => {
     const st = banc.getState();
-    for (const c of st.battle!.combatants) if (c.kind === 'ennemi') projeterLesEtats(c, [...c.conditions, { id: 'hemorragique', value: 1 }]);
+    for (const c of st.battle!.combatants) if (c.camp === 'ennemis') projeterLesEtats(c, [...c.conditions, { id: 'hemorragique', value: 1 }]);
     crossRound();
     const steps = (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'round');
     expect(steps).toHaveLength(0);
@@ -95,9 +95,9 @@ describe('entretien de fin de Round — partition héros/ennemis (spec coop §4b
 
   it('État récurrent sur un HÉROS → modale de Round avec SA ligne, sans les lignes ennemies', () => {
     const st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
+    const H = st.battle!.combatants.find((c) => c.camp === 'groupe')!;
     projeterLesEtats(H, [...H.conditions, { id: 'hemorragique', value: 1 }]);
-    for (const c of st.battle!.combatants) if (c.kind === 'ennemi') projeterLesEtats(c, [...c.conditions, { id: 'hemorragique', value: 1 }]);
+    for (const c of st.battle!.combatants) if (c.camp === 'ennemis') projeterLesEtats(c, [...c.conditions, { id: 'hemorragique', value: 1 }]);
     crossRound();
     const reveal = banc.getState().pendingCascade?.participants.find((s) => s.kind === 'round')?.reveal;
     expect(reveal).toBeTruthy();

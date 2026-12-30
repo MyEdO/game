@@ -27,7 +27,7 @@ const CAT = catalogueDeTest({
 });
 
 const porteur = (id: string, x: number, over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'ennemi', wounds: blessuresDeBase(8), pos: { x, y: 5 }, engagedWith: [], ...over });
+  combattantDeTest({ id, label: id, camp: 'ennemis', wounds: blessuresDeBase(8), pos: { x, y: 5 }, engagedWith: [], ...over });
 /** Le combat écrit : la transition du jeu y projette les auras. */
 const auCombat = (combattants: Combatant[]) => {
   const banc = ouvrirLeBanc({ catalogue: CAT });
@@ -44,7 +44,7 @@ describe('Vigor Mortis (TNP 23 l.25)', () => {
     const { banc, lu } = auCombat([
       porteur('charrette', 5, { traits: [{ id: 'vigueur-de-test' }, { id: 'instable' }] as never, groups: ['mort-vivant'] as never, engagedWith: ['h'] as never }),
       porteur('z', x, { traits: [{ id: 'instable' }] as never, groups: groups as never, engagedWith: ['h'] as never }),
-      porteur('h', x + 1, { kind: 'heros', advantage: elanFixe(2), engagedWith: ['z', 'charrette'] as never }),
+      porteur('h', x + 1, { camp: 'groupe', advantage: elanFixe(2), engagedWith: ['z', 'charrette'] as never }),
     ]);
     for (const id of ['z', 'charrette']) fireTriggers(banc.getState as never, lu(id), 'onRoundEnd', {});
     return { z: lu('z').wounds.current, charrette: lu('charrette').wounds.current };

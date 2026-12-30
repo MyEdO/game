@@ -48,6 +48,7 @@ import { regle } from '../../data/schemas/catalogue/catalogue';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import type { QueueDuCoup } from '../pendings/suiteDuCoup';
 import { degatsDeLaFrappe } from '../monde/ai/frappe';
+import { contexteDesCoups } from './vueIA';
 import { posteDeLaBataille } from '../monde/shipPostes';
 import { distanceDeLAttaque } from './environnement';
 import { garanti } from '../../lib/garanti';
@@ -209,8 +210,7 @@ export function autoCleave(get: Get, set: SetFn, attacker: Combatant, primaryTar
  *  Rend `true` quand la frappe suspend (fenêtre, ou suspension de son propre coup). LDB 10 l.767-773 */
 export function frapperDeLaSecondeParLaMachine(get: Get, set: SetFn, attacker: Combatant, off: Weapon, cibles: Combatant[], jet: number, premiere: QueueDuCoup): boolean {
   const s = get();
-  const resolveTrapping = objetDuNarratif(s.campaignNarratif, get().catalogue);
-  const ctx = { combattants: s.battle?.combatants ?? [], scene: s.scene, resolveTrapping };
+  const ctx = contexteDesCoups(get);
   const esperance = (t: Combatant): number => degatsDeLaFrappe(ctx, attacker, t, off, off.type === 'distance' ? { dist: distanceDeLAttaque(s, attacker, t, off, get().catalogue) } : undefined, get().catalogue, true);
   const cible = cibles.reduce((m, t) => (esperance(t) > esperance(m) ? t : m));
   const offWeaponUid = garanti(off.uid, attacker.id, 'arme de la main secondaire');

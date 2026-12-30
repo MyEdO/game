@@ -36,18 +36,18 @@ const cur = (id: string): Combatant => G().battle!.combatants.find((c) => c.id =
 function ouvreParadeAuBouclier(seed: number, foi?: { dieu: string; groupe: string }): void {
   seedBattleRng(seed);
   const hero = blessuresSurLeProfil({
-    id: 'd1', name: 'Héros', label: 'Héros', kind: 'heros', important: true, characteristics: chars, wounds: blessuresDeBase(30),
+    id: 'd1', name: 'Héros', label: 'Héros', camp: 'groupe', important: true, characteristics: chars, wounds: blessuresDeBase(30),
     advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [{ talentId: 'porte-bouclier', times: 1 }, ...(foi ? [{ talentId: 'beni', spec: foi.dieu, times: 1 }] : [])], traits: [], engagedWith: ['a1'], pos: { x: 5, y: 5 },
     size: 'moyenne', weapons: [SWORD, SHIELD], armour: ARM0, items: [], fate: 0, resilience: 2, criticalWounds: 0, traumas: [],
   }) as unknown as Combatant;
   const orque = blessuresSurLeProfil({
-    id: 'a1', name: 'Orque', label: 'Orque', kind: 'ennemi', important: true, characteristics: chars, wounds: blessuresDeBase(PB_ORQUE),
+    id: 'a1', name: 'Orque', label: 'Orque', camp: 'ennemis', important: true, characteristics: chars, wounds: blessuresDeBase(PB_ORQUE),
     advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], traits: [], engagedWith: ['d1'], pos: { x: 4, y: 5 },
     size: 'moyenne', weapons: [SWORD], items: [], criticalWounds: 0, traumas: [], armour: ARM0, ...(foi ? { groups: [foi.groupe] } : {}),
   }) as unknown as Combatant;
   const battle = {
     combatants: [hero, orque], order: ['a1', 'd1'], baseOrder: ['a1', 'd1'], turn: 0, round: 1, action: null, selectedSpellId: null,
-    reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, advantagePools: { allies: RESERVE, adversaires: 0 },
+    reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, advantagePools: { groupe: RESERVE, ennemis: 0 },
   } as unknown as BattleState;
   S({
     battle, mode: 'battle', scene: testScene(), party: [hero], pendingCascade: null,
@@ -81,7 +81,7 @@ function attendFrappe(): void {
   const tirages = confirme();
   expect(tirages.filter((t) => t === '1..100'), 'aucun d100 neuf : la frappe EST le Test opposé').toEqual([]);
   expect(cur('a1').wounds.current).toBe(PB_ORQUE - (4 + 2 + netSL - 4));
-  expect(G().battle!.advantagePools!.allies, '−2 de la réaction ; la défense gagnée n’en rapporte pas (AA 11 l.24)').toBe(RESERVE - 2);
+  expect(G().battle!.advantagePools!.groupe, '−2 de la réaction ; la défense gagnée n’en rapporte pas (AA 11 l.24)').toBe(RESERVE - 2);
   expect(cur('d1').usedShieldReactionRound).toBe(true);
 }
 

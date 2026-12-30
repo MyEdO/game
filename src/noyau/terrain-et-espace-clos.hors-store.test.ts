@@ -53,7 +53,7 @@ const EPEE = arme('epee', 'Moyenne');
 const LANCE = arme('lance', 'Longue');
 const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 100, qualities: [], uid: 'arc' } as Weapon;
 const mk = (id: string, x: number, y: number, over: Parameters<typeof combattantDeTest>[0] = {}): Combatant =>
-  combattantDeTest({ id, label: id, kind: 'ennemi', pos: { x, y }, wounds: blessuresDeBase(12), characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40 }, ...over });
+  combattantDeTest({ id, label: id, camp: 'ennemis', pos: { x, y }, wounds: blessuresDeBase(12), characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 40 }, ...over });
 /** Une scène tracée par lignes : `#` mur, `.` dalle, `b` sol de boue, `n` sol profond. */
 const plan = (...lignes: string[]): Scene => {
   const sol: Record<string, string> = { '#': 'muraille-du-banc', '.': 'dalle-du-banc', b: 'bourbier-du-banc', n: 'fondriere-du-banc' };
@@ -87,13 +87,13 @@ describe('le sol sous le combattant, aux deux cœurs', () => {
   const cible = mk('c', 1, 0, { weapons: [EPEE] });
 
   it('l’attaquant dans la boue : rien au 4e (Intermédiaire), −1 DR au 5e en mêlée seulement (LDB 14 l.68 ; CRB 036 l.167)', () => {
-    const embourbe = mk('a', 1, 1, { kind: 'heros', weapons: [EPEE] });
+    const embourbe = mk('a', 1, 1, { camp: 'groupe', weapons: [EPEE] });
     expect([montants(lignes(TERRAIN, CAT_4E, PLAINE, embourbe, cible, EPEE)), montants(lignes(TERRAIN, CAT_5E, PLAINE, embourbe, cible, EPEE))]).toEqual([[], ['DR -1']]);
     expect(montants(lignes(TERRAIN, CAT_5E, PLAINE, embourbe, mk('c', 4, 0), ARC)), 'au tir').toEqual([]);
   });
 
   it('l’attaquant dans la neige : Très Difficile au 4e, en mêlée comme au tir ; −1 DR au 5e en mêlée (LDB 14 l.82 ; CRB 036 l.167)', () => {
-    const enneige = mk('a', 2, 1, { kind: 'heros', weapons: [EPEE] });
+    const enneige = mk('a', 2, 1, { camp: 'groupe', weapons: [EPEE] });
     const auContact = mk('c', 2, 0);
     expect([montants(lignes(TERRAIN, CAT_4E, PLAINE, enneige, auContact, EPEE)), montants(lignes(TERRAIN, CAT_4E, PLAINE, enneige, mk('c', 4, 0), ARC))]).toEqual([[-30], [-30]]);
     expect([montants(lignes(TERRAIN, CAT_5E, PLAINE, enneige, auContact, EPEE)), montants(lignes(TERRAIN, CAT_5E, PLAINE, enneige, mk('c', 4, 0), ARC))]).toEqual([['DR -1'], []]);
@@ -114,7 +114,7 @@ describe('le sol sous le combattant, aux deux cœurs', () => {
   });
 
   it('le jet : au 4e, l’attaquant dans la neige vise 30 de moins, et l’Esquive dans la neige aussi ; l’aperçu annonce la même Difficulté (LDB 14 l.82)', () => {
-    const sur = (x: number) => mk('a', x, 1, { kind: 'heros', weapons: [EPEE] });
+    const sur = (x: number) => mk('a', x, 1, { camp: 'groupe', weapons: [EPEE] });
     const [pierre, neige] = [resoudre(CAT_4E, PLAINE, sur(3), mk('c', 3, 0), EPEE, [50, 50]), resoudre(CAT_4E, PLAINE, sur(2), mk('c', 2, 0), EPEE, [50, 50])];
     expect(pierre.a.target - neige.a.target).toBe(30);
     const apercu = previewAttack(etat(CAT_4E, [sur(2), mk('c', 2, 0)], PLAINE), sur(2), mk('c', 2, 0), undefined, { weapon: EPEE });
@@ -130,7 +130,7 @@ describe('le sol sous le combattant, aux deux cœurs', () => {
   });
 
   it('le jet : au 5e, l’attaquant dans la boue porte −1 DR à son détail, comme son aperçu (CRB 036 l.167)', () => {
-    const embourbe = mk('a', 1, 1, { kind: 'heros', weapons: [EPEE] });
+    const embourbe = mk('a', 1, 1, { camp: 'groupe', weapons: [EPEE] });
     const { a } = resoudre(CAT_5E, PLAINE, embourbe, cible, EPEE, [50, 50]);
     expect(montants((a.modsDR ?? []).filter((l) => l.ref?.id === TERRAIN))).toEqual(['DR -1']);
     const apercu = previewAttack(etat(CAT_5E, [embourbe, cible], PLAINE), embourbe, cible, undefined, { weapon: EPEE });
@@ -146,7 +146,7 @@ describe('l’espace clos de l’attaquant, aux deux cœurs', () => {
 
   it('dans un couloir et sur un seuil de porte : Allonge Moyenne rien au 4e, −1 DR au 5e ; Longue −20 au 4e, −2 DR au 5e (LDB 14 l.74 ; CRB 036 l.168)', () => {
     for (const [nom, sc, a, c] of [['couloir', COULOIR, [3, 1], [4, 1]], ['seuil', SEUIL, [3, 2], [4, 2]]] as const) {
-      const attaquant = (w: Weapon) => mk('a', a[0], a[1], { kind: 'heros', weapons: [w] });
+      const attaquant = (w: Weapon) => mk('a', a[0], a[1], { camp: 'groupe', weapons: [w] });
       const cible = mk('c', c[0], c[1]);
       const au = (cat: Catalogue, w: Weapon) => montants(lignes(CLOS, cat, sc, attaquant(w), cible, w));
       expect([au(CAT_4E, EPEE), au(CAT_4E, LANCE), au(CAT_5E, EPEE), au(CAT_5E, LANCE)], nom).toEqual([[], [-20], ['DR -1'], ['DR -2']]);
@@ -154,13 +154,13 @@ describe('l’espace clos de l’attaquant, aux deux cœurs', () => {
   });
 
   it('dans un coin de salle, la case n’est pas close, même à la lance (LDB 14 l.74)', () => {
-    const attaquant = mk('a', 1, 1, { kind: 'heros', weapons: [LANCE] });
+    const attaquant = mk('a', 1, 1, { camp: 'groupe', weapons: [LANCE] });
     expect([montants(lignes(CLOS, CAT_4E, SALLE, attaquant, mk('c', 2, 2), LANCE)), montants(lignes(CLOS, CAT_5E, SALLE, attaquant, mk('c', 2, 2), LANCE))]).toEqual([[], []]);
   });
 
   it('le jet : au 4e, la lance dans le couloir vise 20 de moins ; au 5e, son détail porte −2 DR (LDB 14 l.74 ; CRB 036 l.168)', () => {
     const [ouvert, couloir] = [plan('.......', '.......', '.......'), COULOIR];
-    const a = mk('a', 3, 1, { kind: 'heros', weapons: [LANCE] });
+    const a = mk('a', 3, 1, { camp: 'groupe', weapons: [LANCE] });
     const c = mk('c', 4, 1);
     expect(resoudre(CAT_4E, ouvert, a, c, LANCE, [50, 50]).a.target - resoudre(CAT_4E, couloir, a, c, LANCE, [50, 50]).a.target).toBe(20);
     expect(montants((resoudre(CAT_5E, couloir, a, c, LANCE, [50, 50]).a.modsDR ?? []).filter((l) => l.ref?.id === CLOS))).toEqual(['DR -2']);
@@ -168,11 +168,11 @@ describe('l’espace clos de l’attaquant, aux deux cœurs', () => {
 
   it('le Talent Combattant en espace clos ignore la pénalité ; Tireur d’élite garde son effet sur la Taille au tir (LDB 10)', () => {
     const talent = (talentId: string) => [{ talentId, times: 1 }];
-    const aguerri = mk('a', 3, 1, { kind: 'heros', weapons: [LANCE], talents: talent('aguerri-du-banc') });
+    const aguerri = mk('a', 3, 1, { camp: 'groupe', weapons: [LANCE], talents: talent('aguerri-du-banc') });
     expect([montants(lignes(CLOS, CAT_4E, COULOIR, aguerri, mk('c', 4, 1), LANCE)), montants(lignes(CLOS, CAT_5E, COULOIR, aguerri, mk('c', 4, 1), LANCE))]).toEqual([[], []]);
     const PLAINE = plan('..........', '..........');
     const souris = mk('s', 8, 0, { size: 'minuscule' });
-    const archer = (talents: Combatant['talents'] = []) => mk('t', 0, 0, { kind: 'heros', weapons: [ARC], talents });
+    const archer = (talents: Combatant['talents'] = []) => mk('t', 0, 0, { camp: 'groupe', weapons: [ARC], talents });
     expect([montants(lignes('taille-cible-au-tir', CAT_4E, PLAINE, archer(), souris, ARC)), montants(lignes('taille-cible-au-tir', CAT_4E, PLAINE, archer(talent('tireur-du-banc')), souris, ARC))]).toEqual([[-30], []]);
   });
 });
@@ -210,7 +210,7 @@ describe('la Parade en espace clos, à l’arme de parade en vigueur', () => {
   it('la fenêtre de défense : la hallebarde porte −20 à l’attente ; déclarée la dague, la ligne quitte l’attente et le jet (LDB 14 l.74)', () => {
     const ouvrir = () => {
       const banc = ouvrirLeBanc({ catalogue: CAT_4E });
-      const heros = pareur({ kind: 'heros', weapons: [HALLEBARDE, DAGUE] });
+      const heros = pareur({ camp: 'groupe', weapons: [HALLEBARDE, DAGUE] });
       const orque = mk('o', 3, 1, { weapons: [EPEE] });
       banc.setState({ party: [heros], mode: 'battle', scene: COULOIR, gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
       seedBattleRng(4);
@@ -236,7 +236,7 @@ describe('la Parade contre un tir en espace clos, l’Esquive fût-elle la meill
    *  fenêtre ouverte (`maybeOpenDefense`), le héros passe en Parade, déclare au besoin son arme, puis jette. */
   const parerLeTir = (sc: Scene, declarer: boolean) => {
     const banc = ouvrirLeBanc({ catalogue: CAT_4E });
-    const heros = mk('d', 4, 1, { kind: 'heros', weapons: [HALLEBARDE], characteristics: { 'capacite-de-combat': 30, agilite: 60 }, engagedWith: ['o'] });
+    const heros = mk('d', 4, 1, { camp: 'groupe', weapons: [HALLEBARDE], characteristics: { 'capacite-de-combat': 30, agilite: 60 }, engagedWith: ['o'] });
     const orque = mk('o', 3, 1, { weapons: [ARC, EPEE], engagedWith: ['d'] });
     banc.setState({ party: [heros], mode: 'battle', scene: sc, gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
     seedBattleRng(4);
@@ -263,7 +263,7 @@ describe('la Parade contre un tir en espace clos, l’Esquive fût-elle la meill
 describe('la fenêtre de défense lit le sol sous le défenseur', () => {
   it('au 4e, l’Esquive d’un héros dans la neige porte −30 à l’ouverture de sa fenêtre (LDB 14 l.82)', () => {
     const banc = ouvrirLeBanc({ catalogue: CAT_4E });
-    const heros = mk('h', 2, 1, { kind: 'heros', characteristics: { 'capacite-de-combat': 10, agilite: 50 } });
+    const heros = mk('h', 2, 1, { camp: 'groupe', characteristics: { 'capacite-de-combat': 10, agilite: 50 } });
     const orque = mk('o', 2, 0, { weapons: [EPEE] });
     banc.setState({ party: [heros], mode: 'battle', scene: plan('.....', '.bn..', '.....'), gameTime: MIDI, battle: { combatants: [orque, heros], order: [orque.id, heros.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never });
     expect(ouvrirLaDefense(banc.getState, banc.setState, orque, heros, EPEE, { passe: PASSE })).toBe(true);
@@ -285,7 +285,7 @@ describe('l’Esquive réussie du Talent Combattant en espace clos (LDB 10 l.19 
 
   it('le Test joué : +1 DR par niveau à sa réussite sur une case close, rien à son échec ni ailleurs', () => {
     const joue = (cat: Catalogue, scene: Scene, de: number) => {
-      const c = agile({ kind: 'heros', pos: undefined, characteristics: { agilite: 40 } });
+      const c = agile({ camp: 'groupe', pos: undefined, characteristics: { agilite: 40 } });
       const banc = ouvrirLeBanc({ catalogue: cat, cadence: 'manuel', desFixes: true, etat: { scene, partyPos: { x: 3, y: 1 }, party: [c] } });
       runFlow(banc.getState, banc.setState, { kind: 'test', test: { ...ESQUIVE, difficulty: 'intermediaire' }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW });
       banc.getState().jetLancer('cascade', idDuTest(banc.getState()));
@@ -303,7 +303,7 @@ describe('l’Esquive réussie du Talent Combattant en espace clos (LDB 10 l.19 
 
   it('l’Esquive opposée à un coup : +1 DR par niveau à sa réussite sur une case close, rien à son échec ni ailleurs', () => {
     const esquive = (cat: Catalogue, scene: Scene, de: number) => {
-      const [a, d] = [mk('a', 3, 1), agile({ kind: 'heros', characteristics: { agilite: 50 } })];
+      const [a, d] = [mk('a', 3, 1), agile({ camp: 'groupe', characteristics: { agilite: 50 } })];
       ouvrirLeBanc({ catalogue: cat, etat: { scene, party: [d], mode: 'battle', battle: { combatants: [a, d], order: [a.id, d.id], turn: 0, round: 1, movementUsed: 0, log: [] } as never } });
       return resolveMelee(a, d, EPEE, desDe(deFixe(de)), { defense: 'esquive' }, cat).defenderDetail!.sl;
     };

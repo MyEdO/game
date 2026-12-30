@@ -29,7 +29,7 @@ import { objetDuNarratif, presetDuNarratif } from '../monde/resolveursDuNarratif
 import { PARTS_RELIEF } from '../../data/schemas/materials.types';
 import type { Dir4, Dir8 } from '../../geometry/dir8';
 import type { FireArc } from '../../engine/types';
-import type { Equipe } from '../../engine/relations';
+import type { CampDeLaRencontre } from '../../engine/relations';
 import type { ParcoursDeCarriere } from '../../engine/pnjDeCarriere';
 import type { SeatOccupant } from '../monde/seating';
 import { documentDeProjet, parseProject, ProjetRefuse, texteDuDepot, type ProjectDoc } from '../worldMap';
@@ -501,7 +501,7 @@ export interface PatchDePoste {
 export interface PatchDeMembre {
   rencontre: string | null;
   enrole?: boolean;
-  camp?: Equipe;
+  camp?: CampDeLaRencontre;
   ia?: boolean;
 }
 
@@ -1161,16 +1161,16 @@ function posteePatche(scene: Scene, id: string, patch: PatchDePoste, cat: Catalo
 }
 
 /** L'appartenance du personnage `id` de `scene` patchée de `patch` : enrôlé dans la rencontre (neuve si `null`) ou
- *  retiré ; allié, avec son pilotage par l'IA, ou ennemi. */
+ *  retiré ; à son camp, allié avec son pilotage par l'IA. */
 function membrePatche(scene: Scene, id: string, patch: PatchDeMembre, cat: Catalogue): Scene {
   if (patch.enrole === false) return patch.rencontre === null ? scene : removeMember(scene, patch.rencontre, id);
   const enrole = patch.enrole ? addMember(scene, patch.rencontre ?? '', id) : { scene, encId: patch.rencontre };
   if (enrole.encId === null) return scene;
   const m = enrole.scene.encounters.find((e) => e.id === enrole.encId)?.members?.find((mm) => mm.entityId.id === id);
   if (!m) return scene;
-  const allie = patch.camp === undefined ? m.side === 'allie' : patch.camp === 'allie';
-  const ia = allie && (patch.ia ?? m.ai);
-  return patch.camp === undefined && patch.ia === undefined ? enrole.scene : patchMember(enrole.scene, enrole.encId, id, { side: allie ? 'allie' : undefined, ai: ia || undefined }, cat);
+  const camp = patch.camp ?? m.camp;
+  const ia = camp === 'groupe' && (patch.ia ?? m.ai);
+  return patch.camp === undefined && patch.ia === undefined ? enrole.scene : patchMember(enrole.scene, enrole.encId, id, { camp: camp === 'ennemis' ? undefined : camp, ai: ia || undefined }, cat);
 }
 
 /** Le patch `patch` de l'inspecteur en patch de segment : chaque `null` retire son champ. */

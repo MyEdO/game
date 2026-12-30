@@ -33,7 +33,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
   ],
   encounters: [{
     id: 'enc-pnj-facon-pj',
-    members: [{ entityId: { id: 'sorciere-facon-pj' }, side: 'ennemi' }, { entityId: { id: 'chien-mutant' }, side: 'ennemi' }],
+    members: [{ entityId: { id: 'sorciere-facon-pj' }, camp: 'ennemis' }, { entityId: { id: 'chien-mutant' }, camp: 'ennemis' }],
   }],
 }, cat);
 

@@ -24,7 +24,7 @@ const AUTRE_MODE = MODE.options.find((o) => o !== MODE.default)!;
 
 type Verrou = Pick<Jeu, 'battle' | 'net'>;
 const EN_COMBAT = { battle: { over: null }, net: initialNet() } as unknown as Verrou;
-const COMBAT_FINI = { battle: { over: 'victoire' }, net: initialNet() } as unknown as Verrou;
+const COMBAT_FINI = { battle: { over: { groupe: 'victoire' } }, net: initialNet() } as unknown as Verrou;
 const HORS_COMBAT: Verrou = { battle: null, net: initialNet() };
 const CHEZ_L_HOTE: Verrou = { battle: null, net: { ...initialNet(), mode: 'hote', roomCode: 'ABCDEF' } };
 const CHEZ_L_INVITE: Verrou = { battle: null, net: { ...initialNet(), mode: 'invite', mySeat: 1, roomCode: 'ABCDEF' } };

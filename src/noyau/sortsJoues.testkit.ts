@@ -17,16 +17,16 @@ import type { Combatant } from '../engine/types';
 
 export type Coeur = '4e' | '5e';
 export const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 });
-export const pion = (id: string, kind: Combatant['kind'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
-  id, label: id, kind, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), characteristics: { 'force-mentale': 40, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40 }, ...plus,
+export const pion = (id: string, camp: Combatant['camp'], x: number, plus: Partial<Combatant> = {}): Combatant => combattantDeTest({
+  id, label: id, camp, pos: { x, y: 5 }, fate: 0, wounds: blessuresDeBase(60), characteristics: { 'force-mentale': 40, intelligence: 40, endurance: 30, initiative: 40, sociabilite: 40 }, ...plus,
 } as Partial<Combatant>);
-export const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'heros', 5, plus);
+export const mage = (plus: Partial<Combatant> = {}) => pion('mage', 'groupe', 5, plus);
 /** Le mage que `yenlui` et l'étude récente de `sort` ouvrent aux options de la Haute Magie. HEPG 45 */
 export const erudit = (sort: string, plus: Partial<Combatant> = {}) => mage({
   jauges: { yenlui: { score: 1 } }, activeEffects: ['etude-de-hoeth', 'etude-recente'].map((effectId) => ({ label: effectId, bonus: 0, duration: { scale: 'permanent' }, effectId, surLeSort: sort })), ...plus,
 } as unknown as Partial<Combatant>);
 /** Un adversaire hors de cause : le combat ne finit pas sans lui. */
-export const loin = () => pion('loin', 'ennemi', 29);
+export const loin = () => pion('loin', 'ennemis', 29);
 
 export function ouvrir(coeur: Coeur, tous: Combatant[], enCombat = true, scene: Partial<Scene> = {}): Banc {
   const catalogue = coeur === '5e' ? catalogueDuJeu5e() : catalogueDuBanc(SANS_DEROUTE);
@@ -34,7 +34,7 @@ export function ouvrir(coeur: Coeur, tous: Combatant[], enCombat = true, scene: 
   const order = tous.map((c) => c.id);
   banc.setState({
     mode: enCombat ? 'battle' : 'exploration', scene: { ...emptyScene('scene-test', 30, 11), metresPerTile: 1, ...scene }, gameTime: 720, journal: [], partyPos: { x: 5, y: 5 },
-    party: tous.filter((c) => c.kind === 'heros'),
+    party: tous.filter((c) => c.camp === 'groupe'),
     battle: enCombat ? { ...etatDeTourNeuf(), combatants: tous, order, baseOrder: order, turn: 0, round: 1, log: [], over: null } : null,
   });
   return banc;

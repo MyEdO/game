@@ -11,8 +11,8 @@
  * EDO 02 l.91 ; EDO 01 l.241 ; EDO 02 l.27.
  */
 
-/** Forme d'un état : `heros` (référence à un héros du groupe), `enum` (issue exclusive nommée). */
-export type FormeDEtatKind = 'heros' | 'enum';
+/** Forme d'un état : `membre` (référence à un héros du groupe), `enum` (issue exclusive nommée). */
+export type FormeDEtatKind = 'membre' | 'enum';
 
 /** USAGE d'une référence `etat` : désigner un héros (`designerHeros`), poser une valeur (`poserEtat`),
  *  comparer à une valeur (Condition `etat` avec `value`), sélectionner le héros désigné (`who: {etat}`).
@@ -28,7 +28,7 @@ export const LIBELLE_D_USAGE: { readonly [U in UsageDEtat]: string } = {
 
 /** Ce que chaque forme admet, et si ses valeurs sont DÉCLARÉES (`valeurs`, contrôlées au chargement). */
 export const FORMES_D_ETAT: { readonly [K in FormeDEtatKind]: { readonly label: string; readonly usages: readonly UsageDEtat[]; readonly valeursDeclarees: boolean } } = {
-  heros: { label: 'Héros du groupe', usages: ['designer', 'selectionner'], valeursDeclarees: false },
+  membre: { label: 'Héros du groupe', usages: ['designer', 'selectionner'], valeursDeclarees: false },
   enum: { label: 'Issue énumérée', usages: ['poser', 'comparer'], valeursDeclarees: true },
 };
 

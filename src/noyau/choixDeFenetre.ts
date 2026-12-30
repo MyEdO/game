@@ -14,7 +14,7 @@ import { walkFlow } from '../engine/flowCore';
 import { coutDesMateriaux } from './opsDIntermede';
 import type { RaisonDuRefus } from '../engine/journal';
 import { cibleCodex } from '../data/schemas/catalogue/references';
-import { refLabel, specLabel } from '../data/schemas/catalogue/libelles';
+import { libelleDeLaCible, refLabel, specLabel } from '../data/schemas/catalogue/libelles';
 import { nomEtNombre, t, type MsgKey } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
@@ -61,7 +61,7 @@ import { matieresDeLObjet, qualitesDArtisanat } from '../data/schemas/catalogue/
 import { ciblePsyLue, libelleDeCible, libelleDePsy } from '../engine/psych/ciblage';
 import { possessionLabel, type Possession } from '../engine/possession';
 import type { SpellData } from '../data';
-import { animauxDuHeros, ciblesDeDressage } from './dressageDInterlude';
+import { animauxDuHeros, ciblesDeDressage } from './dressage';
 import { betesDuRituel, cibleDuRituel } from './rituelFlow';
 import {
   formatMoney,
@@ -164,7 +164,7 @@ import { deDAleaDeBataille } from '../engine/massBattle';
 import { actFirstIds } from './turnEconomy';
 import { preemptShooterIds } from './targeting';
 import { libelleDeDifficulte, type Combatant, type ItemInstance, type OuvrageEnCours } from '../engine/types';
-import { campOf } from '../engine/relations';
+import type { Camp } from '../engine/relations';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { litLaBenediction } from '../engine/croissances';
 import { creaturesDeLaRecolte, refusDeDepecer } from './effets/butin';
@@ -296,10 +296,11 @@ const payeursDuPanier = (s: Jeu, m: MerchantState): Combatant[] => [
   ...porteursDeLaCotisation(s, { compagnie: m.compagnie }),
   ...effectifDeLaCompagnie(s, m.compagnie).filter((h) => piloteIAAgit(h.id) && tientSaBourse(s, h)),
 ];
-/** Le héros `pid` est-il du camp que la bataille finie donne vainqueur : du groupe à sa victoire, ou l'un de ses combattants. */
+/** Le héros `pid` est-il d'un camp que la bataille finie donne vainqueur : du groupe à sa victoire, ou l'un de ses combattants. */
 function estDesVainqueurs(s: Jeu, pid: IdDeHeros | undefined): boolean {
-  const vainqueur = !s.battle?.over || s.battle.over === 'victoire' ? 'groupe' : 'hostile';
-  return (vainqueur === 'groupe' && duGroupe(s, pid)) || !!s.battle?.combatants.some((c) => c.id === pid && campOf(c) === vainqueur);
+  const { over, combatants = [] } = s.battle ?? {};
+  const gagne = (camp: Camp): boolean => camp !== 'neutre' && (over ? over[camp] === 'victoire' : camp === 'groupe');
+  return (gagne('groupe') && duGroupe(s, pid)) || combatants.some((c) => c.id === pid && gagne(c.camp));
 }
 /** La nuit à régler, au dormeur `pid` (hors de toute rangée, la troupe). */
 const nuitDuDormeur = (s: Jeu, pid: IdDeHeros | undefined) => {
@@ -499,7 +500,7 @@ const ETABLISSEMENT: CibleDeLaComposition<EtablissementVise> = {
 /** Les possessions au choix de l'Activité (`possessionAuChoix`). Lustria 88 l.33 ; ADE3 69 l.7-11 */
 const POSSESSION: CibleDeLaComposition<{ id: string; type: 'creature' | 'vehicle' }> = {
   lue: (d) => possessionAuChoix(d) !== undefined, liste: (_h, def) => [...possessionAuChoix(def)?.parmi ?? []], valeur: ({ id }) => id,
-  libelle: (ref, cat) => refLabel(cibleCodex(ref).category, { id: ref.id }, undefined, cat),
+  libelle: (ref, cat) => libelleDeLaCible(cibleCodex(ref), cat),
 };
 /** Les bornes du montant de l'Activité que compose le héros `pid` (`bornesDuMontant`). Lustria 88 l.33, l.76 */
 const bornesDeLaComposee = (s: Jeu, pid: IdDeHeros, cat: Catalogue) => {
@@ -736,8 +737,7 @@ export const OUVERTS_DU_CHOIX = {
     destinataire: aLEchoppe('destinataire', (s, m, cat) => [ouverte(null, t('valeur.destinataire.plusTard')), ...destinatairesDesAchats(s, m, cat).map((h) => ouverte(h.id, nomDuMembre(s, h)))], (s) => s.merchant?.destinataire ?? null),
     payeur: aLEchoppe('payeur', (s, m, cat) => {
       const contexte = contexteDAchat(s, m, cat);
-      const { total } = devisDuPanier(m, contexte, cat);
-      return [ouverte(null, t(contexte.cotisation === undefined ? 'valeur.payeur.groupe' : 'valeur.payeur.compagnie')), ...payeursDuPanier(s, m).map((h) => ouverte(h.id, nomDuMembre(s, h), refusDuPayeur(h, total)))];
+      return [ouverte(null, t(contexte.cotisation === undefined ? 'valeur.payeur.groupe' : 'valeur.payeur.compagnie')), ...payeursDuPanier(s, m).map((h) => ouverte(h.id, nomDuMembre(s, h), refusDuPayeur(h, devisDuPanier(m, { ...contexte, payeur: h }, cat).total)))];
     }, (s) => s.merchant?.payeur ?? null),
     beneficiaireDuRabais: aLEchoppe('beneficiaireDuRabais', (s, m) => {
       const titulaires = titulairesDuRabaisDIntermede(s, m);

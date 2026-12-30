@@ -307,7 +307,7 @@ describe('le total imprimé d’une arme de fiche comprend ce que ses Qualités 
     hache.qualities = [...hache.qualities, ...gagnees];
     hache.magieEndormie = sommeil === undefined ? undefined : { category: 'qualities', id: sommeil };
     recomputeLoadout(kazgar);
-    const cible = combattantDeTest({ id: 'cible', kind: 'ennemi', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60) });
+    const cible = combattantDeTest({ id: 'cible', camp: 'ennemis', pos: { x: 1, y: 0 }, wounds: blessuresDeBase(60) });
     const coup = resolveMelee(kazgar, cible, kazgar.weapons.find((w) => w.uid === hache.uid)!, desDe(desEnSuite([12], { ensuite: 50 })), { defense: 'aucune', location: 'corps' });
     return coup.damage! - coup.netSL;
   };

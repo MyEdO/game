@@ -22,7 +22,7 @@ const BALLES = { uid: 'am-balles', label: 'Balles et poudre', kind: 'ammo', subT
 /** Un héros à l'épée en main, une arbalète et un pistolet rangés dans son second set, tous deux vides. */
 function herosAuxArmesRangees(): Combatant {
   return combattantDeTest({
-    id: 'h', label: 'Tireur', kind: 'heros',
+    id: 'h', label: 'Tireur', camp: 'groupe',
     items: [EPEE, arme('w-arb', 'Arbalète', 'Arbalète', 1), arme('w-pist', 'Pistolet', 'Poudre noire', 1), CARREAUX, BALLES],
     loadouts: [{ id: 'lame', main: 'w-epee' }, { id: 'tir', main: 'w-arb', secondaire: 'w-pist' }] as never,
     activeLoadoutId: 'lame',
@@ -49,7 +49,7 @@ describe('armes chargées en rencontre (#6095)', () => {
   });
 
   it('un adversaire de la scène à la fiche gardée entre avec son arme tenue et son arme rangée chargées', () => {
-    banc.setState({ party: [combattantDeTest({ id: 'h', kind: 'heros' })] });
+    banc.setState({ party: [combattantDeTest({ id: 'h', camp: 'groupe' })] });
     banc.getState().lancerLaScene(testScene());
     const ent = banc.getState().scene!.entities.find((e) => e.kind === 'personnage')!;
     const fiche = structuredClone(ficheDuPnjDeScene(banc.getState(), ent.id, null)!);

@@ -38,7 +38,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
       combat: { gabarits: [gabaritDeScenario(m.gabarit, m.creature, cat, 'options' in m ? m.options : [])] },
     })),
   ],
-  encounters: [{ id: 'enc-equipage-corsaire', members: EQUIPAGE.map((m) => ({ entityId: { id: m.id }, side: 'ennemi' as const })) }],
+  encounters: [{ id: 'enc-equipage-corsaire', members: EQUIPAGE.map((m) => ({ entityId: { id: m.id }, camp: 'ennemis' as const })) }],
 }, cat);
 
 export const scenario: TestScenario = {

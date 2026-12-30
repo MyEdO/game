@@ -221,7 +221,7 @@ export function refusDePlongerEnMer(s: EtatDePlongee & Pick<Jeu, 'battle' | 'pen
 /** Met à l'eau le véhicule embarqué `p` : ceux du groupe qui sont en état y montent, à ses places. MDG 04 l.142-150 */
 function mettreALEau(get: Get, set: SetFn, p: VehiculePossede): Combatant {
   const { catalogue, party } = get(), plan = garanti(get().travelPlan, p.uid, 'traversée de la plongée');
-  const aLEau: Combatant = { ...garanti(coqueDuVehicule(p, catalogue), p.uid, 'coque à mettre à l’eau'), kind: 'heros', crewIds: equipageApte(party).slice(0, placesDe(p.vehicleId, catalogue)).map((h) => h.id) };
+  const aLEau: Combatant = { ...garanti(coqueDuVehicule(p, catalogue), p.uid, 'coque à mettre à l’eau'), camp: 'groupe', crewIds: equipageApte(party).slice(0, placesDe(p.vehicleId, catalogue)).map((h) => h.id) };
   set({ travelPlan: { ...plan, aLEau } });
   return aLEau;
 }

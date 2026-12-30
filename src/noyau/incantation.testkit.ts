@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { cascadeDeTest } from './cascade.testkit';
 import { etapeEnAttente } from './cascade';
@@ -16,7 +17,7 @@ export const etapeDIncantation = (pc: IncantationEnCours, id = 'incantation-etap
 
 /** La séquence de l'incantation `pc` au curseur (`etapeDIncantation`). */
 export const incantationPosee = (pc: IncantationEnCours): { pendingCascade: PendingCascade } =>
-  ({ pendingCascade: cascadeDeTest([etapeDIncantation(pc)], { title: 'Incantation', icon: 'action/incanter', purpose: 'combat' }) });
+  ({ pendingCascade: cascadeDeTest([etapeDIncantation(pc)], { title: t('step.incantation'), icon: 'action/incanter', purpose: 'combat' }) });
 
 /** Jette l'incantation qui tient la main dans `s`. */
 export const jeterLIncantation = (s: Jeu): void => s.jetLancer('cascade', idDeLIncantation(s));

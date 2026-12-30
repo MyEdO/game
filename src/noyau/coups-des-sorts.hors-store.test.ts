@@ -62,11 +62,11 @@ type Pose = { id: string; x: number; y?: number; plus?: Partial<Combatant> };
 /** Un lanceur (Langue 85, Force Mentale 40) en (2, 4) face aux combattants `poses`, cases de 2 m. */
 function auCombat(...poses: Pose[]) {
   const lanceur = combattantDeTest({
-    id: 'lanceur', label: 'Lanceur', kind: 'heros', pos: { x: 2, y: 4 }, characteristics: { intelligence: 50, 'force-mentale': 10 * BFM },
+    id: 'lanceur', label: 'Lanceur', camp: 'groupe', pos: { x: 2, y: 4 }, characteristics: { intelligence: 50, 'force-mentale': 10 * BFM },
     skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 35 }], spells: SORTS.map((s) => s.id),
   });
   const combatants = [lanceur, ...poses.map(({ id, x, y = 4, plus }) => combattantDeTest({
-    id, label: id, kind: 'ennemi', pos: { x, y }, wounds: blessuresDeBase(200), characteristics: { endurance: 10 * BE },
+    id, label: id, camp: 'ennemis', pos: { x, y }, wounds: blessuresDeBase(200), characteristics: { endurance: 10 * BE },
     armour: { tete: 0, corps: 0, brasG: PA_DES_BRAS, brasD: PA_DES_BRAS, jambeG: 0, jambeD: 0 }, ...plus,
   }))];
   const order = combatants.map((c) => c.id);
@@ -75,7 +75,7 @@ function auCombat(...poses: Pose[]) {
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
   };
   const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true, catalogue: composerLeJeu({ regles: {} }) });
-  banc.setState({ mode: 'battle', scene: { ...emptyScene('coups-des-sorts'), metresPerTile: 2 }, battle, party: combatants.filter((c) => c.kind === 'heros') });
+  banc.setState({ mode: 'battle', scene: { ...emptyScene('coups-des-sorts'), metresPerTile: 2 }, battle, party: combatants.filter((c) => c.camp === 'groupe') });
   const qui = (id: string) => actorIn(banc.getState(), id)!;
   const perdues = (id: string) => 200 - qui(id).wounds.current;
   return { banc, qui, perdues };
@@ -121,7 +121,7 @@ describe('Les Dégâts d’un Projectile magique', () => {
 
   it('un Projectile émis par le Flow ouvre la Blessure critique de sa touche', () => {
     const [auLancer, parLeFlow] = [FIXE, EMIS].map((s) => {
-      const combat = auCombat({ id: 'cible', x: 5, plus: { kind: 'heros', fate: 0, wounds: blessuresDeBase(9), armour: { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 } } });
+      const combat = auCombat({ id: 'cible', x: 5, plus: { camp: 'groupe', fate: 0, wounds: blessuresDeBase(9), armour: { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 } } });
       lancer(combat, s);
       const c = combat.qui('cible');
       return { blessures: c.wounds.current, critiques: c.critEntriesSuffered };
@@ -133,7 +133,7 @@ describe('Les Dégâts d’un Projectile magique', () => {
 
   it.each<[string, Partial<Combatant>, boolean]>([
     ['sans fenêtre', {}, true],
-    ['après la Déviation d’un Critique', { kind: 'heros', fate: 0, wounds: blessuresDeBase(9) }, true],
+    ['après la Déviation d’un Critique', { camp: 'groupe', fate: 0, wounds: blessuresDeBase(9) }, true],
     ['après la sauvegarde qui rate', { traits: [{ id: 'demoniaque', value: 11 }] }, true],
     ['après la sauvegarde qui ignore le coup', { traits: [{ id: 'demoniaque', value: 1 }] }, false],
   ])('la suite du Flow lit les Blessures de la touche, %s', (_nom, plus, attendu) => {
@@ -236,8 +236,8 @@ describe('Mourir d’une Caractéristique à 0 (LRCC 23 l.301)', () => {
 
   it.each<[string, Partial<Combatant>, unknown[]]>([
     ['un PNJ meurt', {}, [true, 0]],
-    ['un héros sans Destin meurt', { kind: 'heros', fate: 0 }, [true, 0]],
-    ['le Destin laisse 1 d’Endurance et 0 Blessure, dans la rencontre', { kind: 'heros', fate: 1 }, [false, 1]],
+    ['un héros sans Destin meurt', { camp: 'groupe', fate: 0 }, [true, 0]],
+    ['le Destin laisse 1 d’Endurance et 0 Blessure, dans la rencontre', { camp: 'groupe', fate: 1 }, [false, 1]],
   ])('%s', (_nom, plus, attendu) => {
     const { banc, qui } = auCombat({ id: 'cible', x: 5, plus });
     jouer(banc, qui('cible'), ...FLETRIR);

@@ -65,13 +65,13 @@ describe('Scène, Coup Critique et Test au banc', () => {
     const b = banc.getState().battle!;
     // Héros blessé + 1 État persistant + 1 transitoire + 1 critique ; tous les ennemis hors de combat.
     const combatants = b.combatants.map((c) =>
-      c.kind === 'heros'
+      c.camp === 'groupe'
         ? blessuresSurLeProfil({ ...c, wounds: { ...c.wounds, current: 4 }, criticalWounds: 1,
             conditions: [{ id: 'hemorragique', value: 2 }, { id: 'surpris', value: 1 }] })
         : { ...c, dead: true },
     );
-    const heroId = combatants.find((c) => c.kind === 'heros')!.id;
-    const enemyIds = combatants.filter((c) => c.kind === 'ennemi').map((c) => c.id);
+    const heroId = combatants.find((c) => c.camp === 'groupe')!.id;
+    const enemyIds = combatants.filter((c) => c.camp === 'ennemis').map((c) => c.id);
     // Ordre = ennemis puis héros ; on se place juste AVANT le héros pour que le prochain tour soit le sien
     // (évite un franchissement de Round, donc pas de tick Hémorragique pendant le test).
     const order = [...enemyIds, heroId];
@@ -81,7 +81,7 @@ describe('Scène, Coup Critique et Test au banc', () => {
     drainCombatEndCascade(); // mutants Corrompus → Test `influences-corruptrices` influençable AVANT victoire → on le résout
 
     const st = banc.getState();
-    expect(st.battle?.over).toBe('victoire');
+    expect(st.battle?.over?.groupe).toBe('victoire');
     const h = st.party[0];
     expect(h.wounds.current).toBe(4);                                              // Blessures persistées
     expect(h.criticalWounds).toBe(1);                                             // critiques persistés
@@ -96,13 +96,13 @@ describe('Scène, Coup Critique et Test au banc', () => {
     seedBattleRng(424242); // table des Critiques déterministe (branche « Subir »)
     const chars = { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
     const enemy = combattantDeTest({
-      id: 'e1', label: 'Brute', kind: 'ennemi', characteristics: chars, wounds: blessuresDeBase(20),
+      id: 'e1', label: 'Brute', camp: 'ennemis', characteristics: chars, wounds: blessuresDeBase(20),
       advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 1, y: 0 },
       size: 'moyenne', weapons: [{ label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
     });
     const hero = combattantDeTest({
-      id: 'h1', label: 'Hardi', kind: 'heros', characteristics: chars, wounds: blessuresDeBase(15),
+      id: 'h1', label: 'Hardi', camp: 'groupe', characteristics: chars, wounds: blessuresDeBase(15),
       advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 0, y: 0 },
       size: 'moyenne', weapons: [], items: [], criticalWounds: 0, fate: 0,
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 3, jambeG: 0, jambeD: 0 },
@@ -179,12 +179,12 @@ describe('Scène, Coup Critique et Test au banc', () => {
     seedBattleRng(20260615);
     const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 30, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
     const hero = combattantDeTest({
-      id: 'h1', label: 'Hardi', kind: 'heros', characteristics: chars, wounds: blessuresDeBase(15),
+      id: 'h1', label: 'Hardi', camp: 'groupe', characteristics: chars, wounds: blessuresDeBase(15),
       advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 0, y: 0 },
       size: 'moyenne', weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }], items: [], fate: 0,
     });
     const enemy = combattantDeTest({
-      id: 'e1', label: 'Brute', kind: 'ennemi', important: true, characteristics: chars, wounds: blessuresDeBase(40),
+      id: 'e1', label: 'Brute', camp: 'ennemis', important: true, characteristics: chars, wounds: blessuresDeBase(40),
       advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [], engagedWith: [], pos: { x: 1, y: 0 },
       size: 'moyenne', weapons: [{ label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] }],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [], criticalWounds: 0,
@@ -221,7 +221,7 @@ describe('Scène, Coup Critique et Test au banc', () => {
   it('Effect.test : outil résolu par trappingId (id catalogue) vers l’`itemUid` de l’étape', () => {
     const chars = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 55, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
     const hero = combattantDeTest(blessuresSurLeProfil({
-      id: 'h1', label: 'Lest', kind: 'heros', characteristics: chars, wounds: blessuresDeBase(10),
+      id: 'h1', label: 'Lest', camp: 'groupe', characteristics: chars, wounds: blessuresDeBase(10),
       advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
       // tool = 'marteau' (id catalogue) ; l'item porte trappingId: 'marteau' → match par id
@@ -236,7 +236,7 @@ describe('Scène, Coup Critique et Test au banc', () => {
   it('Effect.test : outil résolu par trappingId (2e objet catalogue, id ≠ label)', () => {
     const chars = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 55, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
     const hero = combattantDeTest(blessuresSurLeProfil({
-      id: 'h1', label: 'Lest', kind: 'heros', characteristics: chars, wounds: blessuresDeBase(10),
+      id: 'h1', label: 'Lest', camp: 'groupe', characteristics: chars, wounds: blessuresDeBase(10),
       advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
       // tool = 'outils-de-crochetage' (id catalogue) ; l'item porte trappingId → match par id, ≠ label 'Rossignols'
@@ -250,7 +250,7 @@ describe('Scène, Coup Critique et Test au banc', () => {
   // LDB 60 l.50
   it('jetValider@cascade : l’outil Bâclé d’un Test raté sur un double se brise, et le journal le dit par son seul fait', () => {
     const outil = { uid: 't2', label: 'Rossignols', trappingId: 'outils-de-crochetage', kind: 'trapping', qualities: [{ id: 'bacle' }], enc: 0, equipped: false } as unknown as ItemInstance;
-    const hero = combattantDeTest({ id: 'h1', label: 'Lest', kind: 'heros', items: [outil] });
+    const hero = combattantDeTest({ id: 'h1', label: 'Lest', camp: 'groupe', items: [outil] });
     banc.setState({
       party: [hero], flags: {}, journal: [],
       pendingCascade: cascadeDuTest({
@@ -266,7 +266,7 @@ describe('Scène, Coup Critique et Test au banc', () => {
 
   it('jetValider@cascade : un Test raté suit sa branche d’échec', () => {
     const hero = combattantDeTest({
-      id: 'h1', label: 'Lest', kind: 'heros',
+      id: 'h1', label: 'Lest', camp: 'groupe',
       characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 50, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
       wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
@@ -294,7 +294,7 @@ describe('Maladresse, Déviation et États au banc', () => {
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
-    const h = banc.getState().battle!.combatants.find((c) => c.kind === 'heros')!;
+    const h = banc.getState().battle!.combatants.find((c) => c.camp === 'groupe')!;
     expect(h.conditions.find((x) => x.id === 'hemorragique')?.value).toBe(1); // persistant ré-importé
     expect(h.conditions.some((x) => x.id === 'a-terre')).toBe(false);          // transitoire ignoré
   });
@@ -307,7 +307,7 @@ describe('Maladresse, Déviation et États au banc', () => {
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
-    const heroes = banc.getState().battle!.combatants.filter((c) => c.kind === 'heros');
+    const heroes = banc.getState().battle!.combatants.filter((c) => c.camp === 'groupe');
     expect(heroes.length).toBe(1);
     expect(heroes[0].label).toBe('A');
   });
@@ -320,7 +320,7 @@ describe('Maladresse, Déviation et États au banc', () => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const h = b.combatants.find((c) => c.kind === 'heros')!;
+    const h = b.combatants.find((c) => c.camp === 'groupe')!;
     h.wounds.current = 10;
     applyOups(banc.getState, banc.setState, h, h.weapons[0], { tableau: 'oups', jetDuTest: 33 });
     jouerLaMaladresse(banc.getState, 11);
@@ -337,7 +337,7 @@ describe('Maladresse, Déviation et États au banc', () => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const h = b.combatants.find((c) => c.kind === 'heros')!;
+    const h = b.combatants.find((c) => c.camp === 'groupe')!;
     applyOups(banc.getState, banc.setState, h, h.weapons[0], { tableau: 'oups', jetDuTest: 33 });
     jouerLaMaladresse(banc.getState, 85);
     draineCascade(banc.getState);
@@ -354,9 +354,9 @@ describe('Maladresse, Déviation et États au banc', () => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const h = b.combatants.find((c) => c.kind === 'heros')!;
+    const h = b.combatants.find((c) => c.camp === 'groupe')!;
     h.loseNextAction = { kind: 'regle', id: 'maladresse-tableau-des-oups', cause: 'perdue' };
-    const enemyIds = b.combatants.filter((c) => c.kind === 'ennemi').map((c) => c.id);
+    const enemyIds = b.combatants.filter((c) => c.camp === 'ennemis').map((c) => c.id);
     const order = [...enemyIds, h.id]; // héros en dernier
     banc.setState({ battle: { ...b, order, turn: order.length - 2 } }); // tour juste avant le héros
     advanceTurn(banc.getState, banc.setState); // → advanceTurn → héros : Action perdue consommée
@@ -374,8 +374,8 @@ describe('Maladresse, Déviation et États au banc', () => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const h = b.combatants.find((c) => c.kind === 'heros')!;
-    const e = b.combatants.find((c) => c.kind === 'ennemi')!;
+    const h = b.combatants.find((c) => c.camp === 'groupe')!;
+    const e = b.combatants.find((c) => c.camp === 'ennemis')!;
     // Attaque manquée, défense ratée sur un double (33 contre 30).
     banc.setState(defensePosee({
       attackerId: e.id, defenderId: h.id, weapon: e.weapons[0], location: null,
@@ -404,8 +404,8 @@ describe('Maladresse, Déviation et États au banc', () => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     const b = banc.getState().battle!;
-    const h = b.combatants.find((c) => c.kind === 'heros')!;
-    const e = b.combatants.find((c) => c.kind === 'ennemi')!;
+    const h = b.combatants.find((c) => c.camp === 'groupe')!;
+    const e = b.combatants.find((c) => c.camp === 'ennemis')!;
     // Localisation du Critique figée sur la zone armée (LDB 18 l.55, #80) : la Déviation y est offerte.
     banc.setState(defensePosee({
       attackerId: e.id, defenderId: h.id, weapon: e.weapons[0], location: 'corps', critLocation: 'corps',
@@ -428,7 +428,7 @@ describe('Maladresse, Déviation et États au banc', () => {
     banc.abandonner();
     const b = banc.getState().battle!;
     b.combatants.forEach((c) => { c.fortune = 0; }); // neutralise la pré-emption Chance
-    const h = b.combatants.find((c) => c.kind === 'heros')!;
+    const h = b.combatants.find((c) => c.camp === 'groupe')!;
     h.actLastNextRound = true;
     const base = [...(b.baseOrder ?? b.order)];
     banc.setState({ battle: { ...b, turn: b.order.length - 1 } }); // au dernier tour → prochain endTurn franchit le Round
@@ -454,7 +454,7 @@ describe('Maladresse, Déviation et États au banc', () => {
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
     let b = banc.getState().battle!;
-    const h = b.combatants.find((c) => c.kind === 'heros')!;
+    const h = b.combatants.find((c) => c.camp === 'groupe')!;
     // L'arme tenue = l'ItemInstance source d'un Weapon actif (loadout).
     const witem = h.items!.find((i) => (i.kind === 'melee' || i.kind === 'distance') && h.weapons.some((w) => w.uid === i.uid))!;
     const weapon = h.weapons.find((w) => w.uid === witem.uid) ?? h.weapons[0];
@@ -465,18 +465,18 @@ describe('Maladresse, Déviation et États au banc', () => {
     expect(hMid.items!.find((i) => i.label === witem.label)!.damageTaken).toBe(1);
     // (2) Fin de combat (victoire) → writeback vers le groupe.
     b = banc.getState().battle!;
-    const combatants = b.combatants.map((c) => (c.kind === 'heros' ? c : { ...c, dead: true }));
-    const order = [...combatants.filter((c) => c.kind === 'ennemi').map((c) => c.id), h.id];
+    const combatants = b.combatants.map((c) => (c.camp === 'groupe' ? c : { ...c, dead: true }));
+    const order = [...combatants.filter((c) => c.camp === 'ennemis').map((c) => c.id), h.id];
     banc.setState({ battle: { ...b, combatants, order, turn: order.length - 2 } });
     advanceTurn(banc.getState, banc.setState);
     drainCombatEndCascade(); // mutants Corrompus → cascade de fin de combat AVANT victoire
-    expect(banc.getState().battle?.over).toBe('victoire');
+    expect(banc.getState().battle?.over?.groupe).toBe('victoire');
     expect(banc.getState().party[0].items!.find((i) => i.label === witem.label)!.damageTaken).toBe(1);
     // (3) Combat suivant : l'usure est ré-importée (carry-in + recomputeLoadout).
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();
-    const h2 = banc.getState().battle!.combatants.find((c) => c.kind === 'heros')!;
+    const h2 = banc.getState().battle!.combatants.find((c) => c.camp === 'groupe')!;
     expect(h2.items!.find((i) => i.label === witem.label)!.damageTaken).toBe(1);
   });
 });
@@ -490,8 +490,8 @@ describe('Désengagement et contact au banc (LDB 15 l.35-68)', () => {
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     const { combatants } = banc.getState().battle!;
-    const H = combatants.find((c) => c.kind === 'heros')!;
-    const foes = combatants.filter((c) => c.kind === 'ennemi').slice(0, n);
+    const H = combatants.find((c) => c.camp === 'groupe')!;
+    const foes = combatants.filter((c) => c.camp === 'ennemis').slice(0, n);
     H.engagedWith = foes.map((e) => e.id);
     for (const e of foes) e.engagedWith = [H.id];
     donnerUnTourNeuf(banc, H.id, { movedPreAction: false, acted });
@@ -601,8 +601,8 @@ describe('Désengagement et contact au banc (LDB 15 l.35-68)', () => {
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     let st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
-    const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
+    const H = st.battle!.combatants.find((c) => c.camp === 'groupe')!;
+    const E = st.battle!.combatants.find((c) => c.camp === 'ennemis')!;
     H.pos = { x: E.pos!.x - 1, y: E.pos!.y - 1 }; // DIAGONALE : Chebyshev 1, mais manhattan 2
     const turn = st.battle!.order.indexOf(H.id);
     banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 99, movedPreAction: false, acted: false } });
@@ -621,7 +621,7 @@ describe('annulerLeDeplacement — annuler un déplacement décomposé tant qu�
     banc.getState().lancerLeCombat('enc-mutants');
     banc.getState().fenetreValider('debutDuRound');
     const st = banc.getState();
-    const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
+    const H = st.battle!.combatants.find((c) => c.camp === 'groupe')!;
     const turn = st.battle!.order.indexOf(H.id);
     banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 0, movedPreAction: false, acted: false } });
     return H;

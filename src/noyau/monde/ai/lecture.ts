@@ -1,6 +1,6 @@
 /** Ce que l'IA lit du champ : portées, vues, routes et dangers. */
 import { campOf, effectivelyHostile } from '../../../engine/relations';
-import { Combatant, Weapon } from '../../../engine/types';
+import { Combatant, Weapon, type CoverClass } from '../../../engine/types';
 import type { Scene } from '../scene';
 import { echelleDe } from '../../../geometry/grid';
 import { parUnitesDeCode } from '../../../lib/ordre.mjs';
@@ -8,13 +8,14 @@ import { positionPosee } from '../spawn';
 import { franchissementsDeLaScene, type Franchissement } from '../../aretes';
 import { approcheUtile, distancesDeTirVers, manhattan, placesAPortee, pointDeCase, Pt, tileKey, tileFromKey, type MoveEnv } from '../path';
 import { casesDansLaPortee, distanceEntre } from '../../../engine/grid';
-import { corpsDe, distanceAuSol, distanceDeContact, rayonDuCorps, pointsDuCorps } from '../footprint';
+import { type Corps, corpsDe, distanceDeContact, rayonDuCorps, pointsDuCorps } from '../footprint';
 import { casesTenues } from '../combatGeometry';
 import type { CorpsEnPlace } from '../espaceDeLaScene';
 import { portesAOuvrir, sceneAuxPortesOuvertes } from '../roomPortals';
 import { combatGeomOfList } from '../../mount';
 import { plateauAQuitter, surUneIssue } from '../../combat/sortieDuCombat';
-import { cibleDegagee, pointDeVueDe, pointVise } from '../lineOfSight';
+import { couvertContreLeCoup, couvertContreLeTir } from '../shipPostes';
+import { cibleDegagee, distanceDeCombat, pointDeVueDe, pointVise } from '../lineOfSight';
 import { rangeBandId } from '../../../engine/combat';
 import { porteeDeTir } from '../../../engine/items/munitions';
 import { expectedDamage, HORIZON_DE_BENEFICE, isNeutralized, valeurDeLaManoeuvre, valeurDeLaVictoire } from '../aiSpellValue';
@@ -27,12 +28,13 @@ import { restrictingConditions } from '../../../engine/conditions';
 import { effectiveMovement } from '../../../engine/encumbrance';
 import { cibleDeMeleeOuverte, isEngaged } from '../../../engine/engagement';
 import { hasAutoClimb } from '../../../engine/traits/dispatch';
-import { reglesIgnorees } from '../../../engine/combatFeatures/dispatch';
+import { lignesDuCouvert, reglesIgnorees } from '../../../engine/combatFeatures/dispatch';
+import type { AttackEnv } from '../../combat/environnement';
 import type { PoseDeZone } from '../zones';
 import { determinationDe, reserveALIA } from '../../../engine/talentEffects';
 import type { Tour, Situation, Arsenal, Marche } from './etapes';
-import { targetThreat, degatsDeLaFrappe, cleCase, routeAvecFranchissements, autourDesPortes, autourDesZones } from './frappe';
-import type { EnemyAction, DecisionDeLIA, CauseDeLaDecision, CastableSpell, Approche } from './contrat';
+import { targetThreat, degatsDeLaFrappe, type ContexteDeLaFrappe, cleCase, routeAvecFranchissements, autourDesPortes, autourDesZones } from './frappe';
+import type { GesteDArete, EnemyAction, DecisionDeLIA, CauseDeLaDecision, CastableSpell, Approche } from './contrat';
 import { tracerLeClassement } from './candidats';
 
 /** Le Flow d'un geste offert tel que le subit une cible du Sort qui l'offre : ses feuilles `ciblesDuSort` la visent, ses Tests
@@ -63,13 +65,30 @@ export const threatOf = (ia: Tour, target: Combatant): number => {
 /** Ce que vaut à l'acteur de mettre `target` hors de combat, l'Avantage de sa victoire compris (`valeurDeLaVictoire`). */
 const miseHorsDeCombat = (ia: Situation, target: Combatant): number =>
   ia.Weff.killSecure + ia.Weff.damageDealt * valeurDeLaVictoire(ia.enemy, target, ia.cat);
+/** Ce que la résolution lirait du coup d'`arme` de l'acteur posé en `place` sur `cible`. Mémoïsé par décision
+ *  (`MemoDeLaDecision.environs`). */
+const environDe = (ia: Tour, lire: NonNullable<Tour['input']['environDuCoup']>, cible: Combatant, arme: Weapon, place: Pt): AttackEnv => {
+  const deLArme = ia.memo.environs.get(arme) ?? new Map<string, AttackEnv>();
+  ia.memo.environs.set(arme, deLArme);
+  const k = `${cible.id}|${cleCase(place)}`;
+  const vu = deLArme.get(k);
+  if (vu !== undefined) return vu;
+  const v = lire(place === ia.enemy.pos ? ia.enemy : { ...ia.enemy, pos: positionPosee(ia.scene, place, ia.cat, ia.enemy.altitude) }, cible, arme);
+  deLArme.set(k, v);
+  return v;
+};
+/** Ce que lit l'estimation d'un coup que l'acteur porte de `place` ; sans elle, celle d'un coup encore à mener. */
+export const contexteDuCoup = (ia: Tour, place?: Pt): ContexteDeLaFrappe => {
+  const lire = ia.input.environDuCoup;
+  return { combattants: ia.combattants, scene: ia.scene, resolveTrapping: ia.resolveTrapping, ...(lire && place ? { environ: (_, cible, arme) => environDe(ia, lire, cible, arme, place) } : {}) };
+};
 export const attackUtility = (
   ia: Situation,
   target: Combatant,
-  src: { kind: 'melee'; weapon: Weapon } | { kind: 'distance'; weapon: Weapon; dist: number } | { kind: 'spell'; value: number; blessures?: () => number; chance?: number },
+  src: { kind: 'melee'; weapon: Weapon; place?: Pt } | { kind: 'distance'; weapon: Weapon; dist: number; place: Pt } | { kind: 'spell'; value: number; blessures?: () => number; chance?: number },
 ): number => {
   const frappe = (weapon: Weapon, nue?: true): number =>
-    degatsDeLaFrappe({ combattants: ia.combattants, scene: ia.scene, resolveTrapping: ia.resolveTrapping }, ia.enemy, target, weapon, src.kind === 'distance' ? { dist: src.dist } : undefined, ia.cat, undefined, nue);
+    degatsDeLaFrappe(contexteDuCoup(ia, src.kind === 'spell' ? undefined : src.place), ia.enemy, target, weapon, src.kind === 'distance' ? { dist: src.dist } : undefined, ia.cat, undefined, nue);
   const dmg = src.kind === 'spell' ? src.value : frappe(src.weapon);
   const threat = threatOf(ia, target);
   const blessures = (): number => (src.kind === 'spell' ? src.blessures?.() ?? 0 : frappe(src.weapon, true));
@@ -122,17 +141,20 @@ export const visible = (ia: Arsenal, h: Combatant): boolean => cibleDegagee(ia.s
 // PORTÉE (parité avec le gate pré-clic du héros) : un tireur ne vise pas au-delà de la bande
 // Extrême (Portée ×3 — rangeBandId null), un lanceur pas au-delà de la portée du sort.
 // Sans portée chiffrée (arme sans `range`, sort spécial) : pas de gate (stubs/exotiques).
-export const fpDist = (ia: Arsenal, h: Combatant) => distanceAuSol(ia.scene, { pos: ia.pos, size: ia.corps.size, footprint: ia.corps.footprint }, corpsDe(h)!, ia.cat);
-// La portée du sort : au contact, celle que mesure le lancer (`castTargetBlock`). LDB 47 ; LDB 85 l.437
+export const fpDist = (ia: Arsenal, h: Combatant) => distanceDe(ia, ia.pos, h);
+/** La distance de combat (`distanceDeCombat`) de l'acteur posé en `place` au corps qui porte `h`. LDB 15 l.12 */
+export const distanceDe = (ia: Arsenal, place: Pt, h: Combatant): number =>
+  distanceDeCombat(ia.scene, place === ia.pos ? ia.corps : { ...ia.corps, pos: positionPosee(ia.scene, place, ia.cat, ia.corps.altitude) }, corpsVise(ia, h), ia.cat, ia.voile);
+// La portée du sort, à la distance que mesure le lancer (`castTargetBlock`). LDB 47 ; LDB 85 l.437
 export const aPorteeDuSort = (ia: Arsenal, sp: CastableSpell, h: Combatant): boolean =>
-  sp.range == null || (sp.data.range?.kind === 'touch' ? distanceDeContact(ia.scene, ia.enemy, h, ia.cat) : fpDist(ia, h)) <= sp.range;
-// `cible` à la distance `d` dans une bande de portée de l'arme `w` (sans portée chiffrée : pas de gate). LDB 62 l.101 ; CRB 086 l.198
-const dansUneBandeDe = (ia: Arsenal, w: Weapon, d: number, cible: Combatant): boolean => {
-  const portee = porteeDeTir(ia.resolveTrapping, ia.enemy, w, ia.cat);
-  return portee == null || portee <= 0 || rangeBandId(d, portee, ia.mpt, ia.enemy, cible, ia.cat, reglesIgnorees(ia.enemy, w, ia.cat)) != null;
+  sp.range == null || (sp.data.range?.kind === 'touch' ? distanceDeContact : distanceDeCombat)(ia.scene, ia.enemy, h, ia.cat) <= sp.range;
+// `cible` à la distance `d` dans une bande de portée de l'arme `w` de `tireur` (sans portée chiffrée : pas de gate). LDB 62 l.101 ; CRB 086 l.198
+const dansUneBandeDe = (ia: Arsenal, tireur: Combatant, w: Weapon, d: number, cible: Combatant): boolean => {
+  const portee = porteeDeTir(ia.resolveTrapping, tireur, w, ia.cat);
+  return portee == null || portee <= 0 || rangeBandId(d, portee, ia.mpt, tireur, cible, ia.cat, reglesIgnorees(tireur, w, ia.cat)) != null;
 };
-export const aPorteeDeTir = (ia: Arsenal, d: number, cible: Combatant): boolean => !ia.armesAPortee.length || ia.armesAPortee.some((w) => dansUneBandeDe(ia, w, d, cible));
-export const aPorteeDe = (ia: Arsenal, w: Weapon, cible: Combatant): boolean => dansUneBandeDe(ia, w, fpDist(ia, cible), cible);
+export const aPorteeDeTir = (ia: Arsenal, d: number, cible: Combatant): boolean => !ia.armesAPortee.length || ia.armesAPortee.some((w) => dansUneBandeDe(ia, ia.enemy, w, d, cible));
+export const aPorteeDe = (ia: Arsenal, w: Weapon, cible: Combatant): boolean => dansUneBandeDe(ia, ia.enemy, w, fpDist(ia, cible), cible);
 // Au contact et frappable de là : la porte du geste du joueur (`refusDAttaque`), la Frénésie imposant sa cible.
 export const frappableAuContact = (ia: Arsenal, h: Combatant) => inMelee(ia, h) && (ia.frenzied || cibleDeMeleeOuverte(ia.enemy, h, ia.input.combatants ?? ia.input.heroes, ia.input.catalogue));
 // LDB 62 l.258 ; CRB 086 l.238
@@ -208,6 +230,13 @@ const grimpable = (ia: Tour, f: Franchissement): boolean => {
   if (f.geste !== 'escalade' || hasAutoClimb(ia.enemy.traits, ia.input.catalogue)) return f.mouvement <= ia.input.movement;
   return !ia.input.sansAction || (!f.parAction && ia.input.movement > 0);
 };
+/** Les gestes d'arête (`franchissementsDeLaScene`) et les sauts ouverts que son Tour lui laisse depuis sa case. */
+export const gestesDArete = (ia: Marche): { action: GesteDArete; arrivee: Pt; mouvement: number }[] => [
+  ...franchissementsDeLaScene(ia.scene, ia.input.catalogue, ia.input.echelleDeMarche).filter((f) => cleCase(f.de) === ia.hereKey && grimpable(ia, f))
+    .map(({ vers, geste, arrivee, mouvement }) => ({ action: { kind: 'franchir' as const, vers, geste }, arrivee, mouvement })),
+  ...(ia.movement > 0 ? ia.input.sauts ?? [] : []).filter(({ de, arrivee }) => cleCase(de) === ia.hereKey && ia.input.sautOuvert?.(arrivee))
+    .map(({ arrivee, cases }) => ({ action: { kind: 'saut' as const, arrivee }, arrivee, mouvement: cases })),
+];
 /** Les pas d'approche de `target` depuis sa case, sa route restante mesurée par son approche : chaque case atteignable qui vaut
  *  son pas (`approcheUtile`), chaque porte magique, d'où il va au contact si son Mouvement y suffit, et chaque geste d'arête (`franchissementsDeLaScene`) qui la raccourcit, Mouvement couvert, et
  *  chaque saut ouvert qui la raccourcit plus que toute case où il marche. Un combattant de mêlée ne retient jamais une case
@@ -234,26 +263,37 @@ export const pasVers = (ia: Marche, target: Combatant, { vers: mesure, contourne
       ...(contact ? { arrivee: contact, reste: 0, mouvement: mouvement + reste } : { arrivee, reste, mouvement }),
     });
   }
-  for (const f of franchissementsDeLaScene(ia.scene, ia.input.catalogue, ia.input.echelleDeMarche)) {
-    if (tileKey(f.de.x, f.de.y, f.de.z ?? 0) !== ia.hereKey || !grimpable(ia, f)) continue;
-    const reste = mesure(tileKey(f.arrivee.x, f.arrivee.y, f.arrivee.z ?? 0));
-    if (reste === undefined || (ici !== undefined && reste >= ici)) continue;
-    pas.push({ action: { kind: 'franchir', vers: f.vers, geste: f.geste, thenTargetId: target.id }, arrivee: f.arrivee, reste, mouvement: f.mouvement });
-  }
-  const ouverts = ia.movement > 0 ? (ia.input.sauts ?? []).filter(({ de, arrivee }) => tileKey(de.x, de.y, de.z ?? 0) === ia.hereKey && ia.input.sautOuvert?.(arrivee)) : [];
-  const auMieux = ouverts.length ? Math.min(...[...ia.reach.keys()].map((k) => mesure(k) ?? Infinity)) : 0;
-  for (const { arrivee, cases } of ouverts) {
-    const reste = mesure(tileKey(arrivee.x, arrivee.y, arrivee.z ?? 0));
-    if (reste !== undefined && reste < auMieux) pas.push({ action: { kind: 'saut', arrivee, thenTargetId: target.id }, arrivee, reste, mouvement: cases });
+  const gestes = gestesDArete(ia);
+  const auMieux = gestes.some(({ action }) => action.kind === 'saut') ? Math.min(...[...ia.reach.keys()].map((k) => mesure(k) ?? Infinity)) : 0;
+  for (const { action, arrivee, mouvement } of gestes) {
+    const reste = mesure(cleCase(arrivee));
+    if (reste === undefined || (action.kind === 'saut' ? reste >= auMieux : ici !== undefined && reste >= ici)) continue;
+    pas.push({ action: { ...action, thenTargetId: target.id }, arrivee, reste, mouvement });
   }
   return pas;
 };
-// Le coup d'un héros ne dépend de la case d'arrivée que par sa distance de tir : `expectedDamage` ne lit pas la
-// position de sa cible. Mémoïsé par décision (`MemoDeLaDecision.degatsSubis`).
-export const degatsSubis = (ia: Tour, cle: string, coup: () => number): number => {
+/** Le couvert de l'acteur posé en `to` contre le tir de `h`. */
+export const couvertDuTireur = (ia: Marche, h: Combatant, to: Pt): CoverClass => {
+  const k = `${h.id}|${cleCase(to)}`;
+  const vu = ia.memo.couverts.get(k);
+  if (vu !== undefined) return vu;
+  const los = ia.los.cover(pointDeVueDe(h, h.pos!), pointDeVueDe(ia.enemy, to));
+  const v = los.blocked ? los.cover : couvertContreLeTir(ia.scene, los, h, corpsDe(h)!, corpsEn(ia, to), { ...ia.enemy, pos: to }, ia.combattants, ia.cat);
+  ia.memo.couverts.set(k, v);
+  return v;
+};
+const corpsEn = (ia: Marche, to: Pt): Corps => ({ pos: to, size: ia.corps.size, footprint: ia.corps.footprint });
+// Les Blessures espérées du coup d'`arme` d'un héros sur l'acteur posé en `to`, au couvert qu'il y trouve : contre un tir, ou
+// contre qui l'y frappe sans bouger. Il ne dépend de la case que par ce couvert et la distance de tir `dist`. Mémoïsé par
+// décision (`MemoDeLaDecision.degatsSubis`).
+export const coupSubi = (ia: Marche, { h, monture }: Marche['heroThreatWeapons'][number], arme: Weapon, to: Pt, dist: number, nue?: true): number => {
+  const auTir = arme.type === 'distance';
+  const couvert = auTir ? couvertDuTireur(ia, h, to) : withinMelee(ia, to, h) ? couvertContreLeCoup(ia.scene, h, corpsDe(corpsVise(ia, h))!, corpsEn(ia, to), ia.enemy, ia.combattants, ia.cat) : 'none';
+  const cle = `${h.id}|${auTir ? `distance|${dist}` : 'melee'}|${couvert}${nue ? '|nue' : ''}`;
   const vu = ia.memo.degatsSubis.get(cle);
   if (vu !== undefined) return vu;
-  const v = finite(coup(), 0);
+  const env = lignesDuCouvert(couvert, h, ia.enemy, arme, ia.cat);
+  const v = auTir && !dansUneBandeDe(ia, h, arme, dist, ia.enemy) ? 0 : finite(expectedDamage(h, ia.enemy, arme, auTir ? { kind: 'distance', monture, env, distanceTiles: dist, metresPerTile: ia.mpt, resolveTrapping: ia.resolveTrapping, nue } : { kind: 'melee', monture, env, nue }, ia.cat), 0);
   ia.memo.degatsSubis.set(cle, v);
   return v;
 };
@@ -261,13 +301,12 @@ export const degatsSubis = (ia: Tour, cle: string, coup: () => number): number =
 const routeAuBut = (ia: Marche): Approche | null => (ia.memo.but === undefined ? (ia.memo.but = ia.flying ? enVol(ia, ia.input.but!.cases) : aPied(ia, ia.scene, ia.input.but!.cases)) : ia.memo.but);
 // Blessures espérées des adversaires qui atteindraient `to` à leur prochain tour : au contact au bout de leur Marche
 // (LDB 15 l.12), ou d'une bande de portée de leur arme.
-const dangerProche = (ia: Marche, to: Pt): number => ia.heroThreatWeapons.reduce((total, { h, monture, melee, ranged }) => {
+const dangerProche = (ia: Marche, to: Pt): number => ia.heroThreatWeapons.reduce((total, menace) => {
+  const { h, melee, ranged } = menace;
   if (!h.pos) return total;
-  const dist = distanceEntre(echelleDe(ia.scene), to, h.pos);
-  const dm = melee && dist <= ia.mr + casesDansLaPortee(2 * effectiveMovement(h, ia.cat), echelleDe(ia.scene)) ? degatsSubis(ia, `${h.id}|melee`, () => expectedDamage(h, ia.enemy, melee, { kind: 'melee', monture }, ia.cat)) : 0;
-  const portee = ranged ? porteeDeTir(ia.resolveTrapping, h, ranged, ia.cat) : null;
-  const dr = ranged && portee && rangeBandId(dist, portee, ia.mpt, h, ia.enemy, ia.cat, reglesIgnorees(h, ranged, ia.cat))
-    ? degatsSubis(ia, `${h.id}|distance|${dist}`, () => expectedDamage(h, ia.enemy, ranged, { kind: 'distance', monture, distanceTiles: dist, metresPerTile: ia.mpt, resolveTrapping: ia.resolveTrapping }, ia.cat)) : 0;
+  const dist = distanceDe(ia, to, h);
+  const dm = melee && dist <= ia.mr + casesDansLaPortee(2 * effectiveMovement(h, ia.cat), echelleDe(ia.scene)) ? coupSubi(ia, menace, melee, to, dist) : 0;
+  const dr = ranged ? coupSubi(ia, menace, ranged, to, dist) : 0;
   return total + Math.max(dm, dr);
 }, 0);
 // Ce que vaut la case `k` pour le but : le poids de la doctrine par case de route gagnée, celles qu'un départ coûterait

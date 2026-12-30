@@ -20,7 +20,7 @@ import type { Combatant, SkillInstance } from './types';
  */
 function hero(over: Partial<Combatant> = {}): Combatant {
   return {
-    id: 'h', label: 'Cobaye', kind: 'heros', speciesId: 'humains-reiklander',
+    id: 'h', label: 'Cobaye', camp: 'groupe', speciesId: 'humains-reiklander',
     characteristics: { sociabilite: 40, intelligence: 40, agilite: 40, dexterite: 40 } as Combatant['characteristics'],
     skills: [{ id: 'marchandage', advances: 15 }] as SkillInstance[],
     talents: [], items: [], conditions: [], advantage: elanFixe(0),

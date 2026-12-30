@@ -79,6 +79,6 @@ describe('entrainement — Scene produite par buildScene', () => {
     expect(ent(5)).toMatchObject({ creature: { id: 'cheval-de-monte' }, pos: { x: 5, y: 10 } });
     const chevalMember = enc.members!.find((m) => m.entityId.id === 'enemy-enc-entrainement-5');
     expect(chevalMember?.mount).toBe(true);
-    expect(chevalMember?.side).toBe('allie');
+    expect(chevalMember?.camp).toBe('groupe');
   });
 });

@@ -306,7 +306,7 @@ export function armeDeLaFrappeAccordee(get: Get, actor: Combatant, target: Comba
   const arme = sousSonContexte ? effectiveWeapon(sousSonContexte, weaponContextOf(actor, sousSonContexte, target, undefined, cat), cat)
     : firedWeapon(resolveTrapping, scene, actor, target, uid, battle?.combatants, undefined, undefined, cat, false, voileDuLieu(get(), actor));
   const servie = armeSousLaConsequence(arme, supplementDeLaFrappe(op, actor, cat));
-  return op.nue ? { ...servie, resolveChar: servie.resolveChar ?? combatCharKey(servie.type === 'melee' ? 'melee' : 'distance') } : servie;
+  return { ...servie, horsDeLAction: 'attaqueSupplementaire', ...(op.nue ? { resolveChar: servie.resolveChar ?? combatCharKey(servie.type === 'melee' ? 'melee' : 'distance') } : {}) };
 }
 
 /** Pose `mover` à la case la moins chère d'où il est au contact de `target`, sans borne de Mouvement ; déjà au contact, ou sans

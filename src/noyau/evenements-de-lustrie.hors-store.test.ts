@@ -162,7 +162,7 @@ const lieu = (id: typeof ICI, services: PlaceService[] = [], colonie = true): Ma
 /** Le banc sous le choix des destructions `choix`, les héros `party` (un colon par défaut), la colonie faite de
  *  `services` et de `poi`, le groupe posé à `ou`, et les `regions` de la carte avec la région de chaque lieu. */
 function monter({ services = [], ou = ICI, choix = 'derniere-batie', party, poi, regions }: { services?: PlaceService[]; ou?: typeof ICI; choix?: Choix; party?: Combatant[]; poi?: MapPlace['poi']; regions?: Pick<WorldMap, 'regions'> & { de: Partial<Record<typeof ICI, IdDeRegion>> } } = {}): Banc {
-  const banc = ouvrirLeBanc({ catalogue: catalogue(choix), graine: 3, desFixes: true, etat: { party: party ?? [combattantDeTest({ id: 'colon', label: 'Colon', kind: 'heros' })] } });
+  const banc = ouvrirLeBanc({ catalogue: catalogue(choix), graine: 3, desFixes: true, etat: { party: party ?? [combattantDeTest({ id: 'colon', label: 'Colon', camp: 'groupe' })] } });
   const region = (id: typeof ICI) => (regions?.de[id] ? { region: { id: regions.de[id]! } } : {});
   banc.setState((s) => ({
     worldMap: { id: 'w', label: 'W', routes: [], ...(regions ? { regions: regions.regions } : {}), places: [{ ...lieu(ICI, services), ...region(ICI), ...(poi ? { poi } : {}) }, { ...lieu(AILLEURS, [], false), ...region(AILLEURS) }] },
@@ -185,7 +185,7 @@ function ouvrir(banc: Banc): Banc {
 const etapes = (banc: Banc) => banc.getState().pendingCascade?.participants ?? [];
 
 describe('la table qui remplace (Lustria 87 l.7 ; Lustria 86 l.5)', () => {
-  const cinquieme = () => [{ ...combattantDeTest({ id: 'colon', label: 'Colon', kind: 'heros' }), progression: '5e' as const }];
+  const cinquieme = () => [{ ...combattantDeTest({ id: 'colon', label: 'Colon', camp: 'groupe' }), progression: '5e' as const }];
   const tables = (banc: Banc) => etapes(ouvrir(banc)).flatMap((e) => (e.table ? [[e.kind, e.table.tableId]] : []));
 
   it('dans une colonie, le héros tire la table qui remplace, sans table régionale ; ailleurs, celles de son modèle', () => {
@@ -280,7 +280,7 @@ describe('la ruine annoncée (Lustria 87 l.15)', () => {
   it('un détaché de la compagnie chassée rentre, son contrat fini, à la réserve de la compagnie d’où il est détaché, sans logement (MyEdO/game#7018)', () => {
     const banc = monter({ services: etablissements(FERME, 1) });
     const groupe = banc.getState().compagnieDuGroupe;
-    const rentre = combattantDeTest({ id: 'detache', label: 'Détaché', kind: 'heros' });
+    const rentre = combattantDeTest({ id: 'detache', label: 'Détaché', camp: 'groupe' });
     banc.setState((s) => ({ compagnies: [...s.compagnies, { id: 'bande', label: 'La bande', reserve: [{ heros: { ...rentre, gages: { payeeJusqua: 0, detacheDe: groupe } }, lieu: null }], position: { lieu: ICI } }] }));
     jouer(banc, auGroupe({ op: 'annoncerLaRuine' }));
     banc.setState((s) => avecLaPosition(s, { lieu: AILLEURS }));
@@ -366,7 +366,7 @@ describe('un tirage commun de maladie (Lustria 87 l.51)', () => {
       maladiesDe('chien'), maladiesDe('valet'),
     ];
   };
-  const heros = (id: string, traits: string[] = []) => combattantDeTest({ id, label: id, kind: 'heros', traits: traits.map((t) => ({ id: t })) });
+  const heros = (id: string, traits: string[] = []) => combattantDeTest({ id, label: id, camp: 'groupe', traits: traits.map((t) => ({ id: t })) });
 
   it('un seul dé de table, la maladie tirée exposée à chaque héros, à la bête et au serviteur qui suivent le groupe, à aucun PNJ de la colonie (Lustria 87 l.51)', () => {
     const fievre = idDeFixtureSousCatalogue('maladie', MALADIE, undefined, DES_IDS);
@@ -465,7 +465,7 @@ describe('le Capitole que tient la compagnie du groupe (Lustria 86 l.13, l.98, l
 
   it('le tribut : 5 couronnes d’or à chaque héros du groupe sous le Capitole ; rien sans Capitole ni sous une faction neutre', () => {
     const gains = [(b: Banc) => batir(b), () => undefined, (b: Banc) => { batir(b); tenirPar(b, { faction: { id: PIRATES } }); }].map((poser) => {
-      const banc = monter({ party: ['a', 'b'].map((id) => combattantDeTest({ id, label: id, kind: 'heros' })) });
+      const banc = monter({ party: ['a', 'b'].map((id) => combattantDeTest({ id, label: id, camp: 'groupe' })) });
       poser(banc);
       const avant = bourses(banc);
       jouer(banc, tribut);
@@ -475,7 +475,7 @@ describe('le Capitole que tient la compagnie du groupe (Lustria 86 l.13, l.98, l
   });
 
   it('un héros par interlude inverse son jet sur la table qui le déclare, sous le Capitole du groupe ; le jet gardé est l’inversé', () => {
-    const party = ['a', 'b'].map((id) => combattantDeTest({ id, label: id, kind: 'heros' }));
+    const party = ['a', 'b'].map((id) => combattantDeTest({ id, label: id, camp: 'groupe' }));
     const banc = monter({ party });
     batir(banc);
     const offerts = draineEtapes(ouvrir(banc).getState, 50, poser(52), (e) => (e.kind === 'inversionDEvenement' ? 'inverser' : undefined))
@@ -498,7 +498,7 @@ describe('le Capitole que tient la compagnie du groupe (Lustria 86 l.13, l.98, l
 
   it('le séjour sous le Capitole lève la rétrogradation de chaque participant ; sans Réputation, elle reste (Lustria 86 l.100)', () => {
     const retrogrades = [false, true].map((sansReputation) => {
-      const banc = monter({ party: [combattantDeTest({ id: 'colon', label: 'Colon', kind: 'heros', career: lignesDeTest().autre, careerLevel: 3 })] });
+      const banc = monter({ party: [combattantDeTest({ id: 'colon', label: 'Colon', camp: 'groupe', career: lignesDeTest().autre, careerLevel: 3 })] });
       batir(banc);
       if (sansReputation) banc.setState({ jungle: { [ICI]: 1 } });
       draineCascade(ouvrir(banc).getState, 50, poser());

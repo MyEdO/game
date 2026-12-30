@@ -174,7 +174,7 @@ describe('Surincantation — budget sur le NI effectif du jet', () => {
     lancer(FIXTURES.critique, (p) => {
       const pc = incantationEnCours(p.etat())!;
       const L = p.etat().party.find((c) => c.id === pc.casterId)!;
-      const ennemi = { ...L, id: 'E', label: 'E', kind: 'ennemi' as const, pos: { x: 1, y: 0 } };
+      const ennemi = { ...L, id: 'E', label: 'E', camp: 'ennemis' as const, pos: { x: 1, y: 0 } };
       const lanceurPose = { ...L, pos: { x: 0, y: 0 } };
       const plan = (r: typeof pc.result & object) => aiOvercastPlan(p.etat().scene, lanceurPose, { targetId: 'X' }, findSpellById(FIXTURES.critique.id)!, r, [lanceurPose, ennemi]);
       expect(plan(pc.result!).overcast?.duration, 'témoin : le jet lancé a un plan').toBeGreaterThan(0);

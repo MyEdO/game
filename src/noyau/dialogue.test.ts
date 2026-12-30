@@ -40,7 +40,7 @@ const contexte = { cc, catalogue };
 
 /** Héros porteur d'une bourse — la solvabilité d'une réponse payante se lit sur le GROUPE. */
 const hero = (brass: number): Combatant =>
-  withBourseMoney(combattantDeTest({ id: 'h1', kind: 'heros' }), { gold: 0, silver: 0, brass }, idsDeTest, catalogue);
+  withBourseMoney(combattantDeTest({ id: 'h1', camp: 'groupe' }), { gold: 0, silver: 0, brass }, idsDeTest, catalogue);
 
 const noeud = (choices: DialogueNode['choix']): Dialogue => ({ id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: '…', choix: choices }] } as Dialogue);
 
@@ -234,7 +234,7 @@ describe('Dialogue sous le catalogue de la partie', () => {
   const c = sousLeLivre(classeDeVeille, 'Copie', 'Camille');
   const catalogues = [a, b, a];
   const condition = { kind: 'classeDeCarriere', classes: [classeDeLecture] } satisfies NonNullable<DialogueNode['choix'][number]['when']>;
-  const porteur = combattantDeTest({ kind: 'heros', career: carriere });
+  const porteur = combattantDeTest({ camp: 'groupe', career: carriere });
   type FluxDeReponse = NonNullable<DialogueNode['choix'][number]['flow']>;
   const jet = (
     characteristic: CharKey,

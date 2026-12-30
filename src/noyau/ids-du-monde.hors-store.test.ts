@@ -30,7 +30,7 @@ import { composerLeJeu } from '../hote/catalogue';
 const CATALOGUE = catalogueDeLaPartie([]);
 
 const ENTREES = { graine: 3, cadence: 'manuel' as const, desFixes: true, persisterLeHeros: () => {}, get catalogue() { return composerLeJeu({ regles: {} }); } };
-const HEROS = { id: 'h', label: 'H', kind: 'heros', conditions: [], items: [] } as unknown as Combatant;
+const HEROS = { id: 'h', label: 'H', camp: 'groupe', conditions: [], items: [] } as unknown as Combatant;
 /** Les ids du monde que porte `texte` (`<genre>-<n>`, préfixés ou non d'une dérivation). */
 const idsDuMonde = (texte: string): Set<string> => new Set(texte.match(/(?:it|hero|pos|favor)-\d+/g) ?? []);
 
@@ -103,7 +103,7 @@ function porteursDesUids(etat: object): Map<string, Set<string>> {
     if (!v || typeof v !== 'object') return;
     const o = v as Record<string, unknown>;
     if ('damage' in o && !('kind' in o)) return;
-    const p = typeof o.kind === 'string' && typeof o.id === 'string' && Array.isArray(o.items) ? `combattant:${o.id}` : porteur;
+    const p = typeof o.camp === 'string' && typeof o.id === 'string' && Array.isArray(o.items) ? `combattant:${o.id}` : porteur;
     for (const [k, x] of Object.entries(o)) {
       if (k === 'uid' && typeof x === 'string' && /^(?:it|hero|pos|favor)-\d+$/.test(x)) (porteurs.get(x) ?? porteurs.set(x, new Set()).get(x)!).add(p);
       else parcourir(x, p);
