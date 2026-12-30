@@ -16,6 +16,10 @@
     "renforcee": {
       "id": "porte-blindee"
     },
+    "metier": {
+      "id": "metier",
+      "spec": "charpentier"
+    },
     "size": "grande",
     "source": {
       "book": "archives-de-l-empire-2",
@@ -41,6 +45,10 @@
     "renforcee": {
       "id": "porte-de-ville"
     },
+    "metier": {
+      "id": "metier",
+      "spec": "charpentier"
+    },
     "size": "grande",
     "source": {
       "book": "archives-de-l-empire-2",
@@ -64,6 +72,10 @@
         "id": "impenetrable-structure"
       }
     ],
+    "metier": {
+      "id": "metier",
+      "spec": "charpentier"
+    },
     "size": "enorme",
     "source": {
       "book": "archives-de-l-empire-2",
@@ -86,6 +98,10 @@
         "id": "resistant"
       }
     ],
+    "metier": {
+      "id": "metier",
+      "spec": "charpentier"
+    },
     "size": "grande",
     "source": {
       "book": "archives-de-l-empire-2",
@@ -109,6 +125,10 @@
         "id": "impenetrable-structure"
       }
     ],
+    "metier": {
+      "id": "metier",
+      "spec": "macon"
+    },
     "size": "enorme",
     "source": {
       "book": "archives-de-l-empire-2",
@@ -129,6 +149,10 @@
     "traits": [],
     "couvertPenalty": "intermediaire",
     "occulte": false,
+    "metier": {
+      "id": "metier",
+      "spec": "charpentier"
+    },
     "size": "grande",
     "source": {
       "book": "aux-armes",
@@ -163,12 +187,16 @@
     "traits": [],
     "occulte": false,
     "arreteLeCoup": true,
+    "metier": {
+      "id": "metier",
+      "spec": "forgeron"
+    },
     "size": "enorme",
     "source": {
       "book": "aux-armes",
       "page": 120
     },
-    "maison": "opacité maison : aucun folio ne déclare une Structure transparente (LDB 14 l.86, LDB 85 l.329). Décision maison déduite d’AA 76 l.60 : on voit à travers une grille. Elle n’a aucune Pénalité de Couvert (N/A, AA 76 l.33) et reste INFRANCHISSABLE une fois baissée. Corps à corps maison (LDB 13 l.114, décision de Clément du 2026-11-13, #4105) : « Non, pas de coup » — baissée, la herse sépare comme la meurtrière, ni mêlée ni Engagement à travers elle ; le tir passe toujours entre les barreaux. Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : grille de fer qui ferme l’entrée principale d’une forteresse, à l’échelle de la porte de ville et du rempart qu’elle défend — Énorme.",
+    "maison": "opacité maison : aucun folio ne déclare une Structure transparente (LDB 14 l.86, LDB 85 l.329). Décision maison déduite d’AA 76 l.60 : on voit à travers une grille. Elle n’a aucune Pénalité de Couvert (N/A, AA 76 l.33) et reste INFRANCHISSABLE une fois baissée. Corps à corps maison (LDB 13 l.114, décision de Clément du 2026-11-13, #4105) : « Non, pas de coup » — baissée, la herse sépare comme la meurtrière, ni mêlée ni Engagement à travers elle ; le tir passe toujours entre les barreaux. Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : grille de fer qui ferme l’entrée principale d’une forteresse, à l’échelle de la porte de ville et du rempart qu’elle défend — Énorme. Métier maison : « une grille de fer » (AA 76 l.60), quand AA 77 l.39 ne nomme que le bois et la pierre ; le fer revient au Forgeron.",
     "descRef": {
       "book": "aux-armes",
       "ch": "76",
@@ -196,6 +224,10 @@
     "traits": [],
     "enc": 5,
     "couvertPenalty": "complexe",
+    "metier": {
+      "id": "metier",
+      "spec": "charpentier"
+    },
     "size": "grande",
     "source": {
       "book": "aux-armes",
@@ -229,6 +261,10 @@
     "traits": [],
     "encLimit": 30,
     "couvertPenalty": "complexe",
+    "metier": {
+      "id": "metier",
+      "spec": "charpentier"
+    },
     "size": "grande",
     "source": {
       "book": "aux-armes",
@@ -262,6 +298,10 @@
     "traits": [],
     "encLimit": 150,
     "couvertPenalty": "tresDifficile",
+    "metier": {
+      "id": "metier",
+      "spec": "macon"
+    },
     "size": "enorme",
     "source": {
       "book": "aux-armes",
@@ -295,6 +335,10 @@
     "traits": [],
     "encLimit": 200,
     "couvertPenalty": "tresDifficile",
+    "metier": {
+      "id": "metier",
+      "spec": "macon"
+    },
     "size": "enorme",
     "source": {
       "book": "aux-armes",
@@ -328,6 +372,10 @@
     "traits": [],
     "encLimit": 100,
     "couvertPenalty": "difficile",
+    "metier": {
+      "id": "metier",
+      "spec": "macon"
+    },
     "size": "enorme",
     "source": {
       "book": "aux-armes",
@@ -362,6 +410,10 @@
     "encLimit": 30,
     "couvertPenalty": "complexe",
     "occulte": false,
+    "metier": {
+      "id": "metier",
+      "spec": "macon"
+    },
     "size": "grande",
     "source": {
       "book": "aux-armes",
@@ -395,6 +447,10 @@
     "traits": [],
     "encLimit": 60,
     "couvertPenalty": "difficile",
+    "metier": {
+      "id": "metier",
+      "spec": "charpentier"
+    },
     "size": "grande",
     "source": {
       "book": "aux-armes",
@@ -430,6 +486,10 @@
     "renforcee": {
       "id": "porte-de-ville"
     },
+    "metier": {
+      "id": "metier",
+      "spec": "charpentier"
+    },
     "size": "grande",
     "source": {
       "book": "aux-armes",
@@ -463,12 +523,16 @@
     "traits": [],
     "encLimit": 60,
     "couvertPenalty": "complexe",
+    "metier": {
+      "id": "metier",
+      "spec": "macon"
+    },
     "size": "enorme",
     "source": {
       "book": "aux-armes",
       "page": 120
     },
-    "maison": "Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : contrefort de terre empilée sur toute une ligne de défense — une masse à l’échelle du rempart de l’exemple RAW, Énorme.",
+    "maison": "Taille maison (AA 77 l.7 : « Le MJ doit déterminer la Taille de la Structure attaquée ») : contrefort de terre empilée sur toute une ligne de défense — une masse à l’échelle du rempart de l’exemple RAW, Énorme. Métier maison : la terre empilée (AA 76 l.82), que AA 77 l.39 ne nomme pas, revient au Maçon, avec la pierre.",
     "descRef": {
       "book": "aux-armes",
       "ch": "76",
@@ -496,6 +560,10 @@
     "traits": [],
     "couvertPenalty": "difficile",
     "occulte": false,
+    "metier": {
+      "id": "metier",
+      "spec": "charpentier"
+    },
     "size": "moyenne",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
@@ -515,6 +583,10 @@
     },
     "traits": [],
     "couvertPenalty": "tresDifficile",
+    "metier": {
+      "id": "metier",
+      "spec": "charpentier"
+    },
     "size": "moyenne",
     "source": {
       "book": "mer-des-griffes",
@@ -538,6 +610,10 @@
       }
     ],
     "couvertPenalty": "tresDifficile",
+    "metier": {
+      "id": "metier",
+      "spec": "charpentier"
+    },
     "size": "grande",
     "source": {
       "book": "mort-sur-le-reik-compagnon",

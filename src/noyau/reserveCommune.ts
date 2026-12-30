@@ -7,6 +7,9 @@ import { effetsAgissants } from '../engine/suspension';
 import { varierLaReserve } from '../engine/talentEffects';
 import type { ActiveEffect, Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { RaisonDuRefus } from '../engine/journal';
+import { chanceInterdite } from '../engine/skills';
+import { acteursEnJeu } from './monde/combatants';
 
 /** La réserve que nomme l'effet `e` : le Sort qui la forme et son lanceur ; `null` pour tout autre effet. */
 function reserveDe(e: ActiveEffect): string | null {
@@ -24,6 +27,11 @@ function partenaires(c: Combatant, tous: readonly Combatant[]): Combatant[] {
 
 /** Les Points de Chance que `c` peut dépenser, ceux de sa réserve commune compris. LDB 48 l.157 */
 export const chanceDisponible = (c: Combatant, tous: readonly Combatant[]): number => partenaires(c, tous).reduce((n, x) => n + (x.fortune ?? 0), 0);
+
+/** Ce qui refuse à `c` de dépenser `points` de Chance, `null` s'il le peut. LDB 17 l.23-25 */
+export const refusDeLaChance = (s: Parameters<typeof acteursEnJeu>[0], c: Combatant, points: number, cat: Catalogue): RaisonDuRefus | null =>
+  (chanceInterdite(c, undefined, cat) ? { motif: 'jetFerme', fermeture: 'chanceInterdite' }
+    : chanceDisponible(c, acteursEnJeu(s)) < points ? { motif: 'jetFerme', fermeture: 'sansChance' } : null);
 
 /** `points` de Chance que `c` dépense : les siens, puis ceux des mieux pourvus de sa réserve commune ; un fait par
  *  réserve entamée. LDB 48 l.157 */

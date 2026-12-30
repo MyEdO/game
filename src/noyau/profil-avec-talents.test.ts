@@ -88,7 +88,7 @@ describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) =
     });
 
     it('la fiche : l’initiale compte le Talent, que les modificateurs ne redisent pas', () => {
-      const vues = ficheDuCombattant(porteur(), () => undefined, cat)!.caracteristiques.filter((x) => (PORTEES as readonly CharKey[]).includes(x.cle));
+      const vues = ficheDuCombattant(porteur(), () => undefined, cat).caracteristiques.filter((x) => (PORTEES as readonly CharKey[]).includes(x.cle));
       expect(vues.map((x) => [x.valeur, x.initiale, x.augmentations, x.modificateurs])).toEqual(PORTEES.map(() => [30, 30, 0, []]));
     });
 

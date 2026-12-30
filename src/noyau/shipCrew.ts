@@ -490,7 +490,7 @@ export function contracterABord(
  *  héros aptes, lus dans leur état en jeu (`actorIn`), ses inscrits et la troupe du groupe, moins ceux à 0 Blessure en bataille et,
  *  valeur maison, tout blessé en route, au repos jusqu'à sa guérison, une autre coque sa Caractéristique Équipage
  *  moins ses `crewIds` hors d'état (`exposedCrew`, #2853 lecture 4). MDG 54 l.43 ; MDG 61 l.41 ; MDG 72 l.34, l.50 */
-function effectifDuNavire(get: Get, ship: Combatant, combatants: Combatant[]): { minimum: number; presents: number } {
+export function effectifDuNavire(get: Get, ship: Combatant, combatants: Combatant[]): { minimum: number; presents: number } {
   const etat = get();
   const { vessel, party, catalogue } = etat;
   const campagne = vessel && estLeNavireDeCampagne(ship, vessel) ? vessel : undefined;

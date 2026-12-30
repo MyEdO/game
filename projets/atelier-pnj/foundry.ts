@@ -110,7 +110,7 @@ export function acteurFoundry(ent: SceneEntity, { biographie, notes }: { biograp
   const c = ficheEditee(ent, emptyNarratif(), cat);
   const grille = grilleDuPersonnage(ent);
   if (!c || !grille) return undefined;
-  const f: FicheDuPorteur = ficheDuCombattant(c, () => undefined, cat)!;
+  const f: FicheDuPorteur = ficheDuCombattant(c, () => undefined, cat);
   const items: ObjetFoundry[] = [];
   const poser = (name: string, type: string, system: Systeme): string => {
     const _id = `atelierpnj${String(items.length + 1).padStart(6, '0')}`;

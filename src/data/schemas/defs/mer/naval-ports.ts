@@ -31,7 +31,7 @@ const doc = document(
     /** Grand port cosmopolite (Marienburg/Lothern, MDG 81 l.37-43). */
     cosmopolite: z.boolean().optional(),
     signal: signalDuPortSchema.optional(),
-    /** Colonne Dirigeant, verbatim. */
+    /** Colonne Dirigeant de l'Index. MDG 81 l.132-195 ; Lustria 86 l.56-62 */
     dirigeant: z.string().optional(),
     /** Valeur d'ADAPTATION : présent, le port a un chantier où le Blindage se pose ; cite son passage. MDG 56 l.37 */
     chantierNavalSpecialise: sourceRefSchema.optional(),
@@ -60,7 +60,7 @@ const doc = document(
       label: 'Signal du port',
       hint: 'Phare ou clocher guidant les navires : repérage à l’atterrage et bonus d’Orientation (MDG 64 l.29-47)',
     },
-    dirigeant: { label: 'Dirigeant', hint: 'Colonne Dirigeant de l’Index, verbatim' },
+    dirigeant: { label: 'Dirigeant', hint: 'Colonne Dirigeant de l’Index : telle quelle d’un livre français, traduite d’un livre qui n’existe qu’en anglais' },
     chantierNavalSpecialise: {
       label: 'Chantier naval spécialisé',
       hint: 'Présent : le port a un chantier où le Blindage se pose, cité à son passage (MDG 56 l.37)',

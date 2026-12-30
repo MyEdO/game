@@ -137,9 +137,9 @@ export interface SeaRecapChrome {
   panne?: { minutes: number; perdus: number };
 }
 
-/** Ce qui a fait la Progression d'un jour de mer : `derive` en milles, `vent` le sens de la dérive le long du trajet.
- *  MDG 63 l.124-136, MDG 67 l.9 ; MDG 72 l.50, MDG 73 l.7-11 */
+/** Ce qui a fait la Progression d'un jour de mer : `deJour`, sa distance divisée faute de bras pour voguer de nuit (`vogueDeNuit`) ; `derive` en milles, `vent` le sens de la dérive le long du trajet.
+ *  MDG 63 l.124-136, MDG 67 l.9 ; MDG 72 l.50, MDG 73 l.7-11 ; MDG 78 l.75 */
 type CauseDuJourEnMer =
-  | { cause: 'test' | 'remorque' | 'manqueDeBras' | 'avaries' | 'echoue' }
+  | { cause: 'test' | 'remorque' | 'manqueDeBras'; deJour?: true } | { cause: 'avaries' | 'echoue' }
   | { cause: 'encalmine'; ancre: true } | { cause: 'encalmine'; derive: number }
   | { cause: 'affale'; ancre: true } | { cause: 'affale'; derive: number; vent: 1 | 0 | -1 };

@@ -1,4 +1,5 @@
 import { traitsPortes } from '../../engine/talentsPossedes';
+import { voileDuLieu } from '../meteoDuLieu';
 import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { TempsDApresCoup, QueueDuCoup } from '../pendings/suiteDuCoup';
@@ -125,7 +126,7 @@ export function incidentDuCoup(s: ReturnType<Get>, attacker: Combatant, target: 
   const maladroit = attackerDetail ? attackerFumbled(res, weapon, attacker, cat) : !!jet && testMaladroit(jet, weapon, undefined, cat);
   if (!jet || !((maladroit && !hasActiveFlag(attacker, 'maladresseIgnoree')) || (!res.hit && rateATousSesEchecs(weapon, cat)))) return null;
   const portee = weapon.type === 'distance' ? porteeDeTir(objetDuNarratif(s.campaignNarratif, cat), attacker, weapon, cat) : null;
-  const auLoin = portee != null && !!attacker.pos && !!target.pos && !belowMinRangeBand(distanceDeCombat(s.scene, attacker, target, cat), portee, 'longue', sceneMetresPerTile(s.scene), attacker, target, cat);
+  const auLoin = portee != null && !!attacker.pos && !!target.pos && !belowMinRangeBand(distanceDeCombat(s.scene, attacker, target, cat, voileDuLieu(s, attacker)), portee, 'longue', sceneMetresPerTile(s.scene), attacker, target, cat);
   return incidentDeTir(weapon, jet.roll, cat, auLoin);
 }
 

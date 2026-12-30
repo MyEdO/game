@@ -186,6 +186,7 @@ import {
 } from './tests';
 import { porteUneOpSansMaladie } from './regimes';
 import { conditionSurLaVue, conditionSchema } from './conditions';
+import { DECLARATIONS_DU_CORPS } from './declarationsDuCorps';
 import type { TirageDeCible } from './valeursDOp';
 import { opDeBlessuresSchema } from './opDeBlessures';
 import type { ConditionDuTest } from './tests';
@@ -198,6 +199,7 @@ import type { ConditionDuTest } from './tests';
  * porteur lisent ses régimes (`mecaniqueDe`).
  */
 export const DECLARATIONS_D_OPS = {
+  ...DECLARATIONS_DU_CORPS,
   /** `saufGroupes` : elle arrête tout tir, hors de ceux des armes de ces Groupes ; sans eux, les seuls projectiles organiques. DSLF 079 l.61 */
   arrowWard: nommerChamps(z.strictObject({ op: z.literal('arrowWard'), saufGroupes: refs('weaponGroup', { min: 1 }).optional() }), { op: { label: "opération" }, saufGroupes: { label: 'tout tir, sauf ceux des Groupes', hint: 'Vide : les seuls projectiles organiques', texte: { regime: 'technique' } } }),
   /** `trait` : la garde ne vaut que contre un attaquant qui le porte. LDB 41 l.142 ; ADE II 21 l.238 */
@@ -256,8 +258,6 @@ export const DECLARATIONS_D_OPS = {
   /** La première des `familles` que la coque porte, tirée parmi ses postes. MDG 70 l.111 */
   removeShipPoste: nommerChamps(z.strictObject({ op: z.literal('removeShipPoste'), familles: famillesDEnginSchema }), { op: { label: "opération" }, familles: FAMILLES_DENGIN }),
   suppressPsych: nommerChamps(z.strictObject({ op: z.literal('suppressPsych') }), { op: { label: "opération" } }),
-  /** DPG 34 l.201 */
-  weatherWard: nommerChamps(z.strictObject({ op: z.literal('weatherWard'), volet: genreDExpositionSchema.optional() }), { op: { label: "opération" }, volet: { label: 'exposition', hint: 'Absente : au froid comme à la chaleur' } }),
   /** Le cavalier visé quitte sa selle, à la case libre la plus proche (`dismount`). VDM 69 l.25 */
   desarconner: nommerChamps(z.strictObject({ op: z.literal('desarconner') }), { op: { label: "opération" } }),
   /** Ni le Surnombre ni l'attaque de flanc ou de dos ne modifient les attaques que reçoit le porteur. DPG 26 l.34 */
@@ -277,10 +277,6 @@ export const DECLARATIONS_D_OPS = {
   soulever: nommerChamps(z.strictObject({ op: z.literal('soulever'), metres: z.number().positive(), max: z.number().positive().optional(), tantQueEtat: ref('etat').optional(), attireA: z.number().positive().optional() }), { op: { label: "opération" }, metres: { label: "mètres" }, max: { label: "hauteur maximale (m)" }, tantQueEtat: { label: "tant qu’elle a l’État" }, attireA: { label: "tenue au-dessus du lanceur (m)", hint: "Au début du Round suivant ; elle se déplace avec lui" } }),
   /** CRB 036 l.183 ; CRB 074 l.83 ; EDOC 104 l.183 */
   sansDefense: nommerChamps(z.strictObject({ op: z.literal('sansDefense') }), { op: { label: "opération" } }),
-  /** Les États que le porteur ne reçoit pas (`immuniseALEtat`). EERC 008 l.41 ; ZI 47 l.137, l.247 ; AA 40 l.57 */
-  conditionWard: nommerChamps(z.strictObject({ op: z.literal('conditionWard'), etats: refs('etat', { min: 1 }) }), { op: { label: "opération" }, etats: { label: "États refusés", texte: { regime: "technique" } } }),
-  /** Les Localisations que le porteur n'a pas : le coup d'arme qui y tombe rate (`localisationsAbsentes`). EERC 030 l.39 ; EDOC 084 l.51 */
-  localisationAbsente: nommerChamps(z.strictObject({ op: z.literal('localisationAbsente'), localisations: listeSansCle(z.array(hitLocationSchema).min(1)) }), { op: { label: "opération" }, localisations: { label: "Localisations absentes" } }),
 
   attackKeyword: nommerChamps(z.strictObject({
     op: z.literal('attackKeyword'),
@@ -607,11 +603,13 @@ export const DECLARATIONS_D_OPS = {
   /** Lu par `yeuxDe` et, pour la zone du Sort, par `zonesVues` (`noyau/visionState.ts`). VDM 69 l.285-295 ; LDB 42 l.148-155, l.215-226 ; HEPG 45 l.149-155 */
   regardDepuis: nommerChamps(z.strictObject({
     op: z.literal('regardDepuis'),
-    corps: enumNomme({ lanceur: 'le lanceur', invocation: 'ce que le sort a invoqué', cibles: 'ceux que le sort atteint', zone: 'la zone du sort' }),
+    corps: enumNomme({ lanceur: 'le lanceur', invocation: 'ce que le sort a invoqué', cibles: 'ceux que le sort atteint', zone: 'la zone du sort', alentour: 'ce qui l’entoure' }),
+    metres: z.number().positive().optional(),
     exclusif: z.literal(true).optional(),
     viser: z.literal(true).optional(),
     durationRounds: formulaSchema.optional(),
-  }).refine((o) => !o.viser || o.corps === 'zone', { path: ['viser'], message: '« viser » ouvre aux Sorts la zone du sort : écrire « corps: zone ».' }), { op: { label: "opération" }, corps: { label: "par les yeux de" }, exclusif: { label: "et plus par les siens" }, viser: { label: 'ses Sorts y visent', hint: 'Sans Ligne de Vue, dans la zone du sort' }, durationRounds: META_D_ECHEANCE.durationRounds }),
+  }).refine((o) => !o.viser || o.corps === 'zone', { path: ['viser'], message: '« viser » ouvre aux Sorts la zone du sort : écrire « corps: zone ».' })
+    .refine((o) => (o.metres !== undefined) === (o.corps === 'alentour'), { path: ['metres'], message: '« metres » est la distance du regard porté alentour.' }), { op: { label: "opération" }, corps: { label: "par les yeux de" }, exclusif: { label: "et plus par les siens" }, metres: { label: 'à cette distance (m)' }, viser: { label: 'ses Sorts y visent', hint: 'Sans Ligne de Vue, dans la zone du sort' }, durationRounds: META_D_ECHEANCE.durationRounds }),
   /** Lu par `tempsSuspendu` (`engine/suspension.ts`). LDB 42 l.94 ; ADE3 47 l.57 */
   tempsSuspendu: nommerChamps(z.strictObject({ op: z.literal('tempsSuspendu') }), { op: { label: "opération" } }),
   /** VDM 51 l.21-34 */
@@ -835,8 +833,8 @@ export const DECLARATIONS_D_OPS = {
     hauteur: hauteurDeChuteSchema,
   }), { op: { label: "opération" }, hauteur: { label: "hauteur" } }),
   /** `perdues` : les seules Blessures que l'Exposition de ce genre a coûtées (`blessuresDExposition`). MSRC 10 l.115. `saufLeFeu` : aucune de
-   *  celles que le feu a prises (`blessuresDeFeu`). LDB 85 l.298 ; CRB 115 l.202 */
-  heal: nommerChamps(z.strictObject({ op: z.literal('heal'), amount: formulaSchema, parDR: perSLSchema.optional(), perdues: genreDExpositionSchema.optional(), saufLeFeu: z.literal(true).optional() }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, parDR: { label: "par DR" }, perdues: { label: "Blessures perdues par Exposition" }, saufLeFeu: { label: "sauf celles du feu" } }),
+   *  celles que le feu a prises (`blessuresDeFeu`). LDB 85 l.298 ; CRB 115 l.202. `ouvrage` : le travail d'un Métier, qui répare une Structure. AA 77 l.38-41 */
+  heal: nommerChamps(z.strictObject({ op: z.literal('heal'), amount: formulaSchema, parDR: perSLSchema.optional(), perdues: genreDExpositionSchema.optional(), saufLeFeu: z.literal(true).optional(), ouvrage: z.literal(true).optional() }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, parDR: { label: "par DR" }, perdues: { label: "Blessures perdues par Exposition" }, saufLeFeu: { label: "sauf celles du feu" }, ouvrage: { label: "réparation d’une Structure" } }),
   /** Le héros visé guérit toutes ses Blessures par soin naturel (`applyHealWounds`). LDB 22 l.95 ; LDB 51 l.212 ;
    *  EDOC 054 l.19. `releve` : relève aussi un mort, qui porte cet effet durable le temps de la source. HEPG 42 l.19 */
   guerisonComplete: nommerChamps(z.strictObject({ op: z.literal('guerisonComplete'), releve: effetDurableSchema.optional(), ...champDuDebutDAventure }), { op: { label: "opération" }, releve: { label: "effet porté par le mort relevé" }, ...metaDuDebutDAventure }),
@@ -1034,8 +1032,9 @@ export const DECLARATIONS_D_OPS = {
     /** LDB 22 l.95 */
     ...champDuDebutDAventure,
   }), { op: { label: "opération"  }, ...metaDuDebutDAventure, id: { label: "État" }, value: { label: "pions" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, valueParDR: { label: "pions par DR" }, all: { label: "tous les pions" }, devient: { label: "devient l’État" }, sauf: { label: 'États épargnés', texte: { regime: 'technique' } }, desSymptomes: { label: 'États de ces symptômes', texte: { regime: 'technique' } }, verrouCompris: { label: "verrou compris" }, grapple: { label: "lâche prise" } }),
-  /** Sans `table`, la nature se tire d'abord au tableau de l'espèce de la cible (`tableDeMutationTiree`). LDB 19 l.76-83 ; EDOC 104 l.39 */
-  rollMutation: nommerChamps(z.strictObject({ op: z.literal('rollMutation'), table: ref('mutationTable').optional(), duration: z.literal('permanent').optional(), horsCompte: z.literal(true).optional() }), { horsCompte: { label: 'hors compte', hint: 'Ses effets jouent, sans être une Mutation pour aucune règle' }, op: { label: "opération"  }, table: { label: "table de Corruption", hint: 'Absente : corps ou esprit, tiré selon l’espèce', texte: { regime: "technique"} }, duration: { label: "permanente" } }),
+  /** Sans `table`, la nature se tire d'abord au tableau de l'espèce de la cible (`tableDeMutationTiree`) ; `tantQuePsych` : elle
+   *  tombe quand cet état psychologique le quitte. LDB 19 l.76-83 ; EDOC 104 l.39 ; EDOC 084 l.84 */
+  rollMutation: nommerChamps(z.strictObject({ op: z.literal('rollMutation'), table: ref('mutationTable').optional(), duration: z.literal('permanent').optional(), tantQuePsych: ref('psychology').optional(), horsCompte: z.literal(true).optional() }).refine((o) => !(o.duration && o.tantQuePsych), { message: "« duration » et « tantQuePsych » s’excluent." }), { tantQuePsych: { label: 'tant que l’emporte' }, horsCompte: { label: 'hors compte', hint: 'Ses effets jouent, sans être une Mutation pour aucune règle' }, op: { label: "opération"  }, table: { label: "table de Corruption", hint: 'Absente : corps ou esprit, tiré selon l’espèce', texte: { regime: "technique"} }, duration: { label: "permanente" } }),
   /** `money` — mouvement de la bourse PERSONNELLE de la cible. La charge porte son NOM (`montant`),
    *  comme toute autre action du vocabulaire (`px.amount`, `givePossession.possession`) : elle n'est jamais
    *  étalée parmi les clés de l'op (garde `src/data/monnaie-forme-unique.test.ts`, sonde A). La seule
@@ -1908,18 +1907,10 @@ export const DECLARATIONS_D_OPS = {
   aideMedicale: nommerChamps(z.strictObject({ op: z.literal('aideMedicale') }), { op: { label: "opération"  } }),
   /** LDB 18 l.340 ; TAV 16 l.89 */
   nourrir: nommerChamps(z.strictObject({ op: z.literal('nourrir'), enCas: z.literal(true).optional() }), { op: { label: "opération"  }, enCas: { label: "en-cas" } }),
-  /** `retire` : le dernier échec posé se retranche. LDB 18 l.328, l.332 ; SWC 06 l.109 ; TOS 21 l.7 */
-  echecDExposition: nommerChamps(z.strictObject({ op: z.literal('echecDExposition'), volet: genreDExpositionSchema, remove: z.literal(true).optional() }), { op: { label: "opération"  }, volet: { label: "volet" }, remove: { label: "retranché", hint: "Le dernier Test d’Exposition raté ne compte plus" } }),
   /** LDB 85 l.325, l.447 */
   damageWornGear: nommerChamps(z.strictObject({ op: z.literal('damageWornGear') }), { op: { label: "opération"  } }),
   /** `ceRound` : ce Round seul, l'actif perdant ce qui lui reste de son tour ; absent, le prochain tour. EERC 022 l.59 */
   loseTurn: nommerChamps(z.strictObject({ op: z.literal('loseTurn'), what: loseTurnWhatSchema.optional(), cause: loseTurnCauseSchema.optional(), ceRound: z.literal(true).optional(), count: z.number().int().positive().optional() }), { op: { label: "opération"  }, what: { label: "objet"  }, cause: { label: "cause"  }, ceRound: { label: "ce Round seulement" }, count: { label: "tours", hint: "S’ajoutent à ceux que le porteur perd déjà ; vide : son prochain tour" } }),
-  noBreath: nommerChamps(z.strictObject({ op: z.literal('noBreath') }), { op: { label: "opération"  } }),
-  noHunger: nommerChamps(z.strictObject({ op: z.literal('noHunger') }), { op: { label: "opération"  } }),
-  /** LDB 10 l.137 */
-  subsisterAvecPeu: nommerChamps(z.strictObject({ op: z.literal('subsisterAvecPeu') }), { op: { label: "opération"  } }),
-  /** CRB 021 l.618-620 */
-  nourriParLeFourrage: nommerChamps(z.strictObject({ op: z.literal('nourriParLeFourrage') }), { op: { label: "opération"  } }),
   /** Passif d'une aura : l'émetteur soutient qui la reçoit sur chacun de ces Tests (`assiste`, `engine/skills.ts`) ; une
    *  Compétence sans Spécialisation vaut pour toutes (`refCouvre`) ; `bonus` : son Soutien, au lieu de celui de tout aidant
    *  (`assistBonus`). ADE3 71 l.11 ; VDM 83 l.134 */
@@ -2209,12 +2200,6 @@ export const DECLARATIONS_D_OPS = {
     de: { label: 'Trait psychologique', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } },
     vers: { label: 'devient', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } },
   }),
-  /** `gainMultiplie` — passif : chaque gain de l'État `etat` en pose `facteur` fois les pions (`pionsDuGain`), ou, sous `soin`, chaque
-   *  regain de Blessures en rend `facteur` fois autant (`applyHealWounds`). RM 48 l.380 ; VDM 11 l.27 */
-  gainMultiplie: nommerChamps(z.strictObject({ op: z.literal('gainMultiplie'), etat: ref('etat').optional(), soin: z.literal(true).optional(), facteur: z.number().int().min(2) })
-    .refine((o) => (o.etat === undefined) !== (o.soin === undefined), { path: ['etat'], message: 'gainMultiplie : un État ou le soin, l’un des deux.' }), {
-    op: { label: 'opération' }, soin: { label: 'Blessures regagnées' }, etat: { label: 'État gagné', texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, facteur: { label: 'gain multiplié par' },
-  }),
   /** `jaugeSurete` — passif : le maximum de la plage sûre de `jauge` varie de `amount`, chaque pion compté d'un État `perStack` (`sureteDe`). EW 17 l.28 */
   jaugeSurete: nommerChamps(z.strictObject({ op: z.literal('jaugeSurete'), jauge: ref('jauge', undefined, 'vehicule'), amount: z.number().int() }), {
     op: { label: 'opération' }, jauge: { label: 'jauge' }, amount: { label: 'variation du maximum sûr' },
@@ -2346,8 +2331,9 @@ export const DECLARATIONS_D_OPS = {
    *  à ses Tests de lancement quand il le connaît hors de cet effet (`castPenaltyMod`), prié sous la divinité `dieu`
    *  (`diviniteDeLaPriere`) ; sans `spell`, la Bénédiction de l'établissement dont le séjour ou l'avantage le pose et sa divinité
    *  (`jouerLesSejours`, `avantagesDe`), ou son Miracle sous `duMiracle`, ou, `auChoix`, un Sort de n'importe quel Domaine. `canal` : un Vent de plus par lequel il le focalise, à son choix (`canauxOuverts`).
-   *  Lustria 86 l.82 ; ADE3 13 l.25-27 ; #6733 ; EDOC 104 l.25 */
-  sortOuvert: nommerChamps(z.strictObject({ op: z.literal('sortOuvert'), spell: ref('spell').optional(), mod: z.number().int().optional(), dieu: ref('god').optional(), duMiracle: z.literal(true).optional(), auChoix: z.literal(true).optional(), canal: ref('domain').optional(), ...champsDuModExecute }).refine((o) => [o.duMiracle, o.spell, o.auChoix].filter((v) => v !== undefined).length <= 1, { path: ['duMiracle'], message: 'sortOuvert : le Miracle de l’établissement, `spell`, ou le choix du porteur, un seul des trois.' }), { op: { label: "opération" }, duMiracle: { label: 'le Miracle de l’établissement' }, auChoix: { label: 'au choix du porteur', hint: 'Un Sort de n’importe quel Domaine' }, spell: { label: "sort" }, mod: { label: "modificateur s’il est connu" }, dieu: { label: "divinité" }, canal: { label: "Vent admis", hint: "Le porteur peut aussi focaliser ce sort par la Focalisation de ce Vent" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+   *  `sansTest` : qui ne le connaît pas autrement le lance sans Test, contre `fortune` Points de Chance et l'Incantation Imparfaite `imparfaite` (`sortSansTest`).
+   *  Lustria 86 l.82 ; ADE3 13 l.25-27 ; #6733 ; EDOC 104 l.25 ; EDOC 084 l.36 */
+  sortOuvert: nommerChamps(z.strictObject({ op: z.literal('sortOuvert'), spell: ref('spell').optional(), mod: z.number().int().optional(), dieu: ref('god').optional(), duMiracle: z.literal(true).optional(), auChoix: z.literal(true).optional(), canal: ref('domain').optional(), sansTest: nommerChamps(z.strictObject({ fortune: z.number().int().positive(), imparfaite: z.literal('mineure') }), { fortune: { label: 'Points de Chance dépensés' }, imparfaite: { label: 'Incantation Imparfaite subie' } }).optional(), ...champsDuModExecute }).refine((o) => [o.duMiracle, o.spell, o.auChoix].filter((v) => v !== undefined).length <= 1, { path: ['duMiracle'], message: 'sortOuvert : le Miracle de l’établissement, `spell`, ou le choix du porteur, un seul des trois.' }).refine((o) => !o.sansTest || !!o.spell, { path: ['sansTest'], message: 'sortOuvert : le lancement sans Test nomme son `spell`.' }), { op: { label: "opération" }, sansTest: { label: 'sans Test', hint: 'Au lieu du Test, une dépense de Chance et une Incantation Imparfaite' }, duMiracle: { label: 'le Miracle de l’établissement' }, auChoix: { label: 'au choix du porteur', hint: 'Un Sort de n’importe quel Domaine' }, spell: { label: "sort" }, mod: { label: "modificateur s’il est connu" }, dieu: { label: "divinité" }, canal: { label: "Vent admis", hint: "Le porteur peut aussi focaliser ce sort par la Focalisation de ce Vent" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   /** Le point de Détermination dépensé à retirer l'État `etat` en retire tous les pions (`retireEtatParDetermination`).
    *  Lustria 86 l.90 */
   retraitParDetermination: nommerChamps(z.strictObject({ op: z.literal('retraitParDetermination'), etat: ref('etat'), ...champsDuModExecute }), { op: { label: "opération" }, etat: { label: "État" }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
@@ -2592,7 +2578,9 @@ export const DECLARATIONS_D_OPS = {
   prayerForAction: nommerChamps(z.strictObject({ op: z.literal('prayerForAction'), durationRounds: formulaSchema }), { op: { label: "opération" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   /** Passif : la Fuite du porteur ne donne ni Avantage ni attaque gratuite à ses adversaires (`fuirDevant`). AA 40 l.45 */
   fuiteSansRiposte: nommerChamps(z.strictObject({ op: z.literal('fuiteSansRiposte') }), { op: { label: "opération" } }),
-  forbidFlee: nommerChamps(z.strictObject({ op: z.literal('forbidFlee') }), { op: { label: "opération" } }),
+  /** `forbidFlee` — passif : le porteur ne fuit ni ne quitte le combat (`refusDeFuirSousEffet`) ; `volontaire`, de lui-même seul, la fuite
+   *  qu'un État lui impose restant ouverte. VDM 57 l.117 ; EDOC 084 l.171 */
+  forbidFlee: nommerChamps(z.strictObject({ op: z.literal('forbidFlee'), volontaire: z.literal(true).optional() }), { op: { label: "opération" }, volontaire: { label: "fuite volontaire seule", hint: "Coché : la fuite qu’un État impose reste ouverte" } }),
   /** CRB 070 l.448 ; CRB 115 l.46 */
   frappeEnDernier: nommerChamps(z.strictObject({ op: z.literal('frappeEnDernier'), tantQue: ref('etat'), drAdverse: z.number().int() }), { op: { label: "opération" }, tantQue: { label: "tant que porte", hint: "L’État dont le retrait lève l’effet" }, drAdverse: { label: "DR des défenseurs", hint: "Ce que gagne l’adversaire qui se défend contre les attaques de la cible" } }),
   /** Sans `sens`, une inversion offerte au joueur (LDB 23 l.207/216) ; avec `sens`, une source d'Avantage ou de

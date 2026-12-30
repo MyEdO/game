@@ -33,7 +33,7 @@ import {
   sceneMetresPerTile,
 } from '../../geometry/grid';
 import { aretesA } from './wallIndex';
-import { terrainHorsGrille, terrainOpaque } from './terrain';
+import { terrainEntree, terrainHorsGrille, terrainOpaque } from './terrain';
 import { caseDansGrille, grilleDesMasses, grilleDesPlanchers, regardSurLaGrille, type Occ } from './opacite';
 import { etendueDeLArete } from './aretes';
 import { memoByRefDeps } from './sceneMemo';
@@ -152,6 +152,16 @@ function sommetDeLArete(scene: Scene, seg: WallSeg, { pied, hauteurM }: ReturnTy
   return sommet;
 }
 
+/** Le sol plein (m) de la colonne (`Occ.sols`). */
+function solPlein(scene: Scene, x: number, y: number, cat: Catalogue): number {
+  const enCoque = (z: number) => !!terrainEntree(tileAt(scene, x, y, z, cat), cat)?.coqueDeNavire;
+  const [bas, ...dessus] = scene.layers.map(({ z }) => z).sort((a, b) => a - b);
+  if (!plancherPresent(scene, x, y, bas, cat)) return -Infinity;
+  if (!enCoque(bas)) return heightAt(scene, x, y, bas);
+  const pont = dessus.find((z) => plancherPresent(scene, x, y, z, cat) && !enCoque(z));
+  return heightAt(scene, x, y, pont ?? bas);
+}
+
 function compilerLOpacite(scene: Scene, cat: Catalogue): Occ {
   const walls = new Set<string>();
   const aretes: Occ['aretes'] = new Map();
@@ -163,12 +173,7 @@ function compilerLOpacite(scene: Scene, cat: Catalogue): Occ {
     walls.add(`${cle},${seg.z ?? 0}`);
   }
   const masses = grilleDesMasses(scene, cat);
-  const plusBasse = Math.min(...scene.layers.map((l) => l.z));
-  const sols = new Float64Array(masses.w * masses.h);
-  for (let i = 0; i < sols.length; i++) {
-    const x = i % masses.w, y = Math.floor(i / masses.w);
-    sols[i] = plancherPresent(scene, x, y, plusBasse, cat) ? heightAt(scene, x, y, plusBasse) : -Infinity;
-  }
+  const sols = Float64Array.from({ length: masses.w * masses.h }, (_, i) => solPlein(scene, i % masses.w, Math.floor(i / masses.w), cat));
   return { ...masses, walls, aretes, planchers: grilleDesPlanchers(scene, cat), sols };
 }
 
@@ -453,14 +458,14 @@ export function pointVise(scene: Scene, depuis: PointDeVue, cible: CibleVisee, v
 /**
  * Distance de COMBAT, dans l'unité du plan, entre deux corps, combattants ou objets posés : `ecartDesCorps` au déplacement libre, sinon Chebyshev d'empreinte et séparation verticale
  * (`verticalTiles` sur la hauteur du point que chacun vise de l'autre, `pointVise`, à l'échelle `sceneMetresPerTile` de
- * `scene`) ; `Infinity` si l'un n'est pas posé. Mesure de la PORTÉE. LDB 15 l.12.
+ * `scene`), sous le voile de la vue `voile` ; `Infinity` si l'un n'est pas posé. Mesure de la PORTÉE. LDB 15 l.12.
  */
-export function distanceDeCombat(scene: Scene | null, a: CibleVisee, b: CibleVisee, cat: Catalogue = catalogueDuProcessus()): number {
+export function distanceDeCombat(scene: Scene | null, a: CibleVisee, b: CibleVisee, cat: Catalogue = catalogueDuProcessus(), voile: VoileDeVue = SANS_VOILE): number {
   if (!a.pos || !b.pos) return Infinity;
   if (scene?.deplacement === 'libre') return ecartDesCorps(scene, { ...a, pos: a.pos }, { ...b, pos: b.pos }, cat);
   const horizontal = footprintChebyshev(a.pos, footprintN(a, cat), b.pos, footprintN(b, cat));
   const hauteurVisee = (de: CibleVisee, cible: CibleVisee) =>
-    (scene ? pointVise(scene, pointDeVueDe(de, de.pos!), cible, (depuis, vers) => losClear(scene, depuis, vers, undefined, cat), cat) : cible.pos!).h ?? 0;
+    (scene ? pointVise(scene, pointDeVueDe(de, de.pos!), cible, (depuis, vers) => losClear(scene, depuis, vers, voile, cat), cat) : cible.pos!).h ?? 0;
   const vertical = verticalTiles(hauteurVisee(b, a), hauteurVisee(a, b), sceneMetresPerTile(scene));
   return Math.max(horizontal, vertical);
 }

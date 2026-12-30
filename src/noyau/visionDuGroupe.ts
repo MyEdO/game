@@ -55,7 +55,8 @@ const connaissanceDeLaScene = memoByRefDeps<Scene, Connaissance>();
 
 /** Le lecteur de ce que le groupe connaît de la scène de `etat` : chaque case vue, explorée ou inconnue
  *  (`visibilityOf`), retenu sur l'identité de l'ensemble vu et de la liste explorée de la scène. Une case de la grille
- *  hors de la zone jouable (`dansLaZoneJouable`) est un paysage connu : au moins explorée, vue quand la vue l'atteint.
+ *  hors de la zone jouable (`dansLaZoneJouable`), comme toute case d'un champ où deux bandes s'affrontent
+ *  (`Rencontre.adversaire`), est un paysage connu : au moins explorée, vue quand la vue l'atteint.
  *  Une case sous un décor opaque a l'état du pied de ce décor (`etatDuPied`). Au déplacement libre, tout lieu est connu : seuls les corps se cachent. */
 export function connaissanceDuGroupe(etat: EntreesDeLaConnaissance): Connaissance {
   const { scene } = etat;
@@ -65,12 +66,12 @@ export function connaissanceDuGroupe(etat: EntreesDeLaConnaissance): Connaissanc
   const explorees = etat.explored[scene.id];
   const cat = etat.catalogue ?? catalogueDuProcessus();
   return connaissanceDeLaScene(scene, [vu, explorees, cat], () => {
-    const memoire = new Set(explorees);
+    const memoire = new Set(explorees), champDeBataille = scene.encounters.some((e) => e.adversaire);
     const parLaVue: Connaissance = (cle) => {
       const v = visibilityOf(cle, vu, memoire);
       if (v !== 'unknown') return v;
       const [x, y] = cle.split(',').map(Number);
-      return caseDansGrille(scene.dimensions, x, y) && !dansLaZoneJouable(scene, x, y) ? 'explored' : v;
+      return caseDansGrille(scene.dimensions, x, y) && (champDeBataille || !dansLaZoneJouable(scene, x, y)) ? 'explored' : v;
     };
     return (cle) => {
       const v = parLaVue(cle);

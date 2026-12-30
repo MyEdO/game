@@ -3,7 +3,8 @@
 // (`accueil/accueil.ts`) à script (`construire`), construite par lui sous `dist/<dossier>/`, sous `<dossier>/`. Les sons du registre vont une fois sous
 // `sons/`, que le lecteur du kit lit à côté de chaque page (`hotes/kit/sons.ts`, `deposerLesSons`), et l'image de chaque
 // plateau de combat une fois sous `images-des-plateaux/` (`deposerLesPlateaux`, par le navigateur épinglé) ; la ville
-// d'Ubersreik y reçoit le relevé de son bâti (`releves-du-bati.mjs`). #5804 #5971 #5792 #7374
+// d'Ubersreik y reçoit le relevé de son bâti (`releves-du-bati.mjs`) ; ce que plusieurs pages portent va une fois sous `communs/`
+// (`communs.mjs`), et le poids du site se dit à la fin, dossier par dossier. #5804 #5971 #5792 #7374 #8044
 // Usage : node scripts/web/construire-le-site.mjs
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, rmSync } from 'node:fs';
@@ -14,11 +15,14 @@ import { PAGES } from './accueil/accueil.ts';
 import { chargerAssets } from '../../hotes/godot/asset/charger.mjs';
 import { lancerSousLesPolices } from '../recette/navigateur.mjs';
 import { lireLesPaquets } from '../source/projetLivre.mjs';
+import { peserLeSite, rangerLesCommuns } from './communs.mjs';
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const DEPOT = join(ICI, '../..');
 /** Le dossier du site. */
 const SORTIE = join(DEPOT, 'dist/site');
+/** Ce que pèse au plus (Mo) un site de GitHub Pages, selon sa documentation. */
+const POIDS_PERMIS_MO = 1000;
 
 /**
  * Dépose sous `sortie` chaque fichier des sons du registre (`SOUND_DEFS`), musiques comprises, pris au dossier
@@ -53,8 +57,8 @@ export async function deposerLesPlateaux(site) {
   try {
     await Promise.all(Array.from({ length: PAGES_DE_FRONT }, async () => {
       const page = await navigateur.newPage({ deviceScaleFactor: 2 });
-      for (const { fichier, svg } of images) {
-        await page.setContent(`<body style="margin:0">${svg}`);
+      for (const { fichier, dessiner } of images) {
+        await page.setContent(`<body style="margin:0">${dessiner()}`);
         const { width, height } = await page.locator('svg.plateau-sol').boundingBox();
         await page.screenshot({ path: join(sortie, fichier), type: 'jpeg', quality: 82, clip: { x: 0, y: 0, width: Math.floor(width), height: Math.floor(height) } });
       }
@@ -75,4 +79,8 @@ if (import.meta.main) {
     cpSync(join(DEPOT, 'dist', dossier), join(SORTIE, dossier), { recursive: true });
   }
   execFileSync(process.execPath, [join(ICI, 'releves-du-bati.mjs'), join(SORTIE, 'ubersreik'), join(DEPOT, 'projets/ubersreik')], { stdio: 'inherit' });
+  rangerLesCommuns(SORTIE);
+  const enMo = (octets) => Math.round(octets / 1e6), poids = peserLeSite(SORTIE), total = enMo(poids.reduce((somme, [, octets]) => somme + octets, 0));
+  console.log(poids.map(([dossier, octets]) => `${String(enMo(octets)).padStart(6)} Mo  ${dossier}`).join('\n'));
+  console.log(`${total > POIDS_PERMIS_MO ? '::warning title=Site trop lourd::' : ''}Le site pèse ${total} Mo, ${POIDS_PERMIS_MO} au plus sur GitHub Pages.`);
 }

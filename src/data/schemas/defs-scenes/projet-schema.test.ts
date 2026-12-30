@@ -643,7 +643,7 @@ describe('références de campagne dans la scène, les dotations et les objets e
   });
 });
 
-describe('références des bâtiments et des ancres de bataille', () => {
+describe('références des bâtiments', () => {
   const salle = { id: 'salle', label: 'Salle', area: { kind: 'rect', x: 0, y: 0, w: 2, h: 2 } };
   const avecUnePiece = (roomZoneIds: string[]) => projet({
     scenes: [sceneMinimale({
@@ -691,15 +691,6 @@ describe('références des bâtiments et des ancres de bataille', () => {
     expect(r.error?.issues.map((issue) => issue.path.slice(-3).join('.'))).toEqual(
       expect.arrayContaining(['battle.scenes.0', 'situations.0.0', 'battle.sceneEncounters.planification']),
     );
-  });
-
-  it('une ancre résout une Scène de Round, pas une autre activité', () => {
-    const avecAncre = (sceneId: string) => projet({ scenes: [sceneMinimale({ stations: [{ sceneId, pos: { x: 0, y: 0 } }] })] });
-    expect(parserSousCatalogue(projetSchema, avecAncre('charge'), catalogueDuProcessus()).success).toBe(true);
-    const r = parserSousCatalogue(projetSchema, avecAncre('planification'), catalogueDuProcessus());
-    expect(r.error?.issues).toEqual([
-      expect.objectContaining({ path: ['scenes', 0, 'stations', 0, 'sceneId'], message: expect.stringContaining('activities.json?sceneKind') }),
-    ]);
   });
 });
 
