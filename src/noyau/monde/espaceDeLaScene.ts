@@ -602,6 +602,9 @@ function espaceDuSocle(socle: Socle, portesOuvertes: ReadonlySet<string>): Espac
 /** La cote (m) où se pose un pied en `p`, sur une scène sans cases. */
 export const coteDuPied = (scene: Scene, p: PiedPose, cat: Catalogue = catalogueDuProcessus()): number => p.h ?? espaceDeLaScene(scene, cat).coteDe(p) ?? 0;
 
+/** La cote (m) du sol sous le pied `p`, sur une scène à cases ou sans. */
+export const coteDuSol = (scene: Scene, p: PiedPose, cat: Catalogue = catalogueDuProcessus()): number => (scene.deplacement === 'libre' ? coteDuPied(scene, p, cat) : hauteurDe(scene, p));
+
 /** Où tombe en `p` ce qui vole de la cote de `depuis` : l'étage de cette cote s'il va jusque-là, sinon le sol dessous. */
 export function pointDeChute(scene: Scene | null, p: Point, depuis: PiedPose, cat: Catalogue = catalogueDuProcessus()): Pt {
   if (!scene) return p;
