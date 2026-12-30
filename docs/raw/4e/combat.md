@@ -6216,7 +6216,7 @@ Le demigriffon décrit dans le Livre de base (p.318) est un **jeune** spécimen 
 - **Canon à répétition :** à chaque tir, Test de Résistance Accessible (+20), ou 1 Blessure par DR négatif. Sur un Échec Stupéfiant, un Coup Critique à l'épaule, tiré sur la table du bras. (AA 10 l.163)
 - **Un boulet de canon** rebondit : si les cibles sont en ligne, le MJ peut lui en faire toucher plusieurs. (AA 10 l.156)
 
-**Briser une pièce posée au sol** (`maison`, #1595) : aucun livre ne donne d'Endurance ni de Blessures à une arme de siège. Chacune prend celles du véhicule de bois de son Encombrement (`AA 10 l.31-34`), que nomme sa fiche ; les plus petites, celles d'une Charrette à bras (`EDOC 07 l.238`). On la frappe comme un véhicule à l'arrêt, sans Blessure Critique. À 0 Blessure, elle est détruite et ses servants la lâchent ; abîmée sans être détruite, elle se remet en état après le combat.
+- **Briser une pièce posée au sol** (règle maison) : aucun livre ne donne d'Endurance ni de Blessures à une arme de siège. Chacune prend celles du véhicule de bois de son Encombrement, que nomme sa fiche ; les plus petites, celles d'une Charrette à bras. On la frappe comme un véhicule à l'arrêt, sans Blessure Critique. À 0 Blessure, elle est détruite et ses servants la lâchent ; abîmée sans être détruite, elle se remet en état après le combat. (AA 10 l.31-34)
 
 #### Armes de siège › Munitions de siège
 
@@ -6410,7 +6410,7 @@ Infliger un Critique à une Structure est bien plus difficile que contre un Pers
 - **Hors combat (permanent)** : Test de **Métier (Charpentier) Accessible (+20)** (bois) ou **Métier (Maçon) Accessible (+20)** (pierre). Chaque Test réussi prend **1d10 heures** et restaure **1d10 Blessures**. `AA 10 l.132`
 - **En plein combat (réparation de fortune)** : Test **étendu** de **Métier (Charpentier) Très Difficile (−30)** (bois) ou **Métier (Maçon) Très Difficile (−30)** (pierre), requérant **20 DR** ; restaure **1d10 Blessures** à l'achèvement. `AA 10 l.133-134`
 - La Compétence **Guérison n'a aucun effet** sur une Structure ; le MJ peut autoriser l'usage créatif de certains Sorts/Miracles à effet bénéfique. `AA 10 l.134`
-- **Lectures maison** (révisables, #1595) : un échec au calme prend les mêmes heures, sans rien rendre ; la herse, « une grille de fer » (`AA 10 l.70`), revient au Métier (Forgeron), le terrassement (`AA 10 l.92`) au Métier (Maçon). Une Structure effondrée ne se répare pas : elle n'est plus là (`AA 10 l.127`). Au combat, chacun de ceux qui se tiennent à son pied ajoute son DR au même total.
+- **Lectures maison** (révisables, #1595) : un échec au calme prend les mêmes heures, sans rien rendre ; la herse, une grille de fer (`AA 10 l.70`), revient au Métier (Forgeron), le terrassement (`AA 10 l.92`) au Métier (Maçon). Une Structure effondrée ne se répare pas : elle n'est plus là (`AA 10 l.127`). Au combat, chacun de ceux qui se tiennent à son pied ajoute son DR au même total.
 
 ### 2. Les Armes de Siège
 

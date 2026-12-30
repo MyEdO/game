@@ -410,30 +410,6 @@ function arcDir8(side: FireArc, heading: Dir8): Dir8 {
   }
 }
 
-/**
- * Position d'une pièce dans l'espace de la SCÈNE (index/rendu top-down uniquement, AUCUN effet combat — RAW :
- * placement libre, pas de slot fixe). Ordre de résolution :
- *   1. `poste.anchor` authoré (fait foi).
- *   2. sinon la position de la coque, décalée vers le BORD par l'arc quand l'empreinte > 1 et que `side`+`heading`
- *      sont connus (FireArc → Dir8-monde via le cap, pas × ~empreinte/2 depuis le centre). Plusieurs pièces d'un
- *      même bord peuvent partager une case (le composant les regroupe). Sinon la position de coque telle quelle.
- * `undefined` si la coque n'a pas de position. PUR.
- */
-export function posteAnchor(
-  hull: Combatant,
-  poste: ShipPoste,
-  opts?: { heading?: Dir8 },
-): { x: number; y: number; z?: number } | undefined {
-  if (poste.anchor) return poste.anchor;
-  if (!hull.pos) return undefined;
-  if (hull.footprint && hull.footprint > 1 && poste.side && opts?.heading) {
-    const d = DIR8_DELTA[arcDir8(poste.side, opts.heading)];
-    const step = Math.floor(hull.footprint / 2);
-    return { x: hull.pos.x + d.gx * step, y: hull.pos.y + d.gy * step, ...(hull.pos.z !== undefined ? { z: hull.pos.z } : {}) };
-  }
-  return { x: hull.pos.x, y: hull.pos.y, ...(hull.pos.z !== undefined ? { z: hull.pos.z } : {}) };
-}
-
 /** Ordre de priorité RELATIF au cap `heading` (pas de Dir8.indexOf, mais l'ÉCART de crans) pour peupler la
  *  formation d'un poste terrestre CREWÉ — droite, gauche, puis les 2 angles arrière, puis l'arrière : jamais
  *  l'avant (crans 0/±1, exclus), l'engin y frappe : formation d'interface (#210). */
@@ -444,8 +420,7 @@ const CREW_FORMATION_STEPS = [2, 6, 3, 5, 4] as const;
  * formation d'interface (#210). Anneau de cases adjacentes à l'empreinte de `hull` (Chebyshev 1), ORDONNÉ (`CREW_FORMATION_STEPS`) :
  * flanc droit, flanc gauche, angle arrière-droit, angle arrière-gauche, arrière — jamais l'avant, où l'engin
  * frappe. `opts.heading` = cap vers lequel l'engin frappe (le SENS de poussée, pas un cap de coque) ; combiné à
- * `poste.side` via `arcDir8` si le poste porte un côté (généralise `posteAnchor`, qui gère déjà `hull.footprint
- * > 1`). GÉOMÉTRIE PURE : ne connaît pas l'occupation de la scène — `assignCrewFormation` filtre/retombe sur
+ * `poste.side` via `arcDir8` si le poste porte un côté. GÉOMÉTRIE PURE : ne connaît pas l'occupation de la scène — `assignCrewFormation` filtre/retombe sur
  * `findFreeTile` pour un poste à l'empreinte enclavée. PUR.
  */
 export function crewFormationSlots(

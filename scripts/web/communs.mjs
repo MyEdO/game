@@ -10,11 +10,11 @@ const DOSSIERS = ['complements', 'polices', 'textures', 'modeles'];
 /** Ce qu'une page y choisit pour elle : les seuls modèles de ses villes. */
 const PROPRE = join('modeles', 'listage.json');
 
-const fichiersDe = (dossier) => readdirSync(dossier, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name));
+const fichiersDe = (dossier) => readdirSync(dossier, { recursive: true }).map((nom) => join(dossier, nom)).filter((f) => statSync(f).isFile());
 
 /** Range les communs des pages du dossier `site`, chaque document portant un `index.html`. */
 export function rangerLesCommuns(site) {
-  const pages = fichiersDe(site).filter((f) => f.endsWith(`${sep}index.html`)).map(dirname);
+  const pages = fichiersDe(site).filter((f) => f.endsWith(`${sep}index.html`)).map((f) => dirname(f));
   for (const page of pages) {
     const vers = `${relative(page, join(site, COMMUNS)).split(sep).join('/')}/`;
     for (const dossier of DOSSIERS) {

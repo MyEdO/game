@@ -114,7 +114,7 @@ describe('la bordée du Nautilus sous l’eau (DPG 30 l.107, l.149-157)', () => 
     expect(plan.kind === 'bloque' ? plan.reason : undefined).toEqual(refus);
   });
 
-  it('l’Action du bord dépensée à la manœuvre, la bordée part encore (MDG 14 l.36, l.128)', () => {
+  it('l’Action du bord dépensée à la manœuvre, la bordée part encore (MDG 14 l.37, l.128)', () => {
     ouvrir();
     banc.setState({ battle: { ...get().battle!, acted: true } });
     const { battle, scene, gameTime } = get();
