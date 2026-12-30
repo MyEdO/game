@@ -1477,5 +1477,184 @@
         "aucunTestSocialEnvers": null
       }
     ]
+  },
+  {
+    "id": "vice",
+    "type": "psychology",
+    "label": "Vice",
+    "icon": "drapeau/hostilite",
+    "targets": [
+      "groupe"
+    ],
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-trait-psychologique-vice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "df7b6ed1a066240c"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 20,
+      "note": "ADE II 02 l.267-269"
+    },
+    "maison": "L’abandon satisfait le porteur dès l’échec. Hors combat, il va à son terme sur-le-champ : le porteur est Exténué. En combat, il renonce à son Action jusqu’à ce qu’un Test réussi en fin de Round, une perte de connaissance ou la fin du combat y mette un terme, les deux dernières l’exténuant. Les témoins sont ceux de la scène, tant qu’il y reste. Un objet qui relève du Vice le confronte à qui s’en sert, à chaque usage ; les vivres pris d’office chaque jour, non.",
+    "gating": {
+      "action": "none"
+    },
+    "retestAt": "roundEnd",
+    "resolution": "simple",
+    "test": {
+      "skill": {
+        "id": "calme"
+      },
+      "difficulty": "intermediaire"
+    },
+    "stake": [
+      {
+        "genre": "echec",
+        "titre": "Échec",
+        "effet": "vous vous abandonnez à votre Vice et renoncez à toute autre action, jusqu’à perdre connaissance et gagner 1 État Exténué ; les témoins vous valent -20 à vos Tests de Sociabilité."
+      }
+    ],
+    "stakeForm": "descripteur",
+    "effects": [
+      {
+        "trigger": "onEtatPsychologique",
+        "psychType": "vice",
+        "on": "soi",
+        "flow": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "vice-au-grand-jour",
+                    "sansEcheance": true,
+                    "finDeScene": true,
+                    "passive": [
+                      {
+                        "op": "testMod",
+                        "amount": -20,
+                        "characteristic": "sociabilite"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "leverLEffetDurable",
+                    "effet": "en-manque",
+                    "groupe": {
+                      "id": "$arg"
+                    }
+                  },
+                  {
+                    "op": "effetDurable",
+                    "effet": "vice-assouvi",
+                    "groupe": {
+                      "id": "$arg"
+                    },
+                    "durationHours": 24
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "roundDeCombat"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "endPsych",
+                      "instance": "courante"
+                    },
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "extenue"
+                      },
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "trigger": "onGainCondition",
+        "etat": "inconscient",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "endPsych",
+                "instance": "courante"
+              },
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "trigger": "onCombatEnd",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "endPsych",
+                "instance": "courante"
+              },
+              {
+                "op": "condition",
+                "id": {
+                  "id": "extenue"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "rendu": {
+      "id": "fureur"
+    },
+    "marqueCouleur": "#7a3f8c"
   }
 ]

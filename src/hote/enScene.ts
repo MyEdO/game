@@ -99,7 +99,8 @@ import type { Jeu as JeuDeLHote } from './elements';
 import { recruesParMetier } from './fondation';
 import type { CoupJoue } from './jouerLeJeu';
 import { repliqueDite } from './nouvelles';
-import { quandDuMonde, texteDeLaGeole } from './projection';
+import { texteDeLaGeole } from './geole';
+import { quandDuMonde } from './projection';
 import { NOM_DE_VERBE } from './verbes.generated';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };

@@ -16,8 +16,8 @@ import { dessinerLeSol, type MondeAMontrer } from './carte';
 const VUE = { largeur: 2917, cran: 1.25, pres: 2 };
 /** Où le camp se tient dans l'écran, en parts : au large du panneau à droite, ou au-dessus du sien sur un écran debout. */
 const CENTRE = { couche: { x: 0.47, y: 0.53 }, debout: { x: 0.5, y: 0.34 } };
-/** Vu du camp, un lieu offert se tient à `bord` au moins du bord de l'écran, en part de ses côtés, au large de ce qui s'y lit : la vue recule pour cela jusqu'à `recul` au plus,
- *  et ne s'approche pas au-delà. */
+/** Vu du camp, un lieu offert se tient à `bord` au moins du bord de l'écran, en part de ses côtés, au large de ce qui s'y lit : la vue recule pour cela jusqu'à `recul`,
+ *  au-delà pour le plus proche seul, et ne s'approche pas plus. */
 const TIENT = { bord: { couche: { gauche: 0.06, droite: 0.36, haut: 0.15, bas: 0.22 }, debout: { gauche: 0.13, droite: 0.13, haut: 0.14, bas: 0.5 } }, recul: 0.62 };
 /** L'ombre : son rayon au moins, en part de la largeur du plan, et ce dont elle dépasse le lieu offert le plus loin. */
 const OMBRE = { rayon: 0.257, dela: 1.9 };
@@ -57,10 +57,10 @@ export function monterLeFondDeLaCite(racine: HTMLElement, pose: HTMLElement, dev
     if (!camp) return VUE.pres;
     const { l, h } = ecran(), { cadre } = monde!, large = ouverture(), { x, y } = centre(), { gauche, droite, haut, bas } = TIENT.bord[debout()];
     const tient = (ecart: number, avant: number, apres: number, cote: number, plan: number) => ((ecart < 0 ? avant : apres) * cote) / (Math.abs(ecart) * plan);
-    const parts = vue!.lieux.filter((p) => p.etat === 'offert').flatMap((p) => [
+    const vues = vue!.lieux.filter((p) => p.etat === 'offert').map((p) => Math.min(
       tient(p.x - camp.x, x - gauche, 1 - droite - x, l, large), tient(p.y - camp.y, y - haut, 1 - bas - y, h, (large * cadre.h) / cadre.w),
-    ]);
-    return Math.max(TIENT.recul, Math.min(VUE.pres, ...parts));
+    ));
+    return Math.max(Math.min(TIENT.recul, Math.max(...vues)), Math.min(VUE.pres, ...vues));
   };
   /** La plus petite et la plus grande vue : toute la cité, puis `auPlusPres`. */
   const bornes = (): [number, number] => {
@@ -121,7 +121,7 @@ export function monterLeFondDeLaCite(racine: HTMLElement, pose: HTMLElement, dev
       return { el, id: el.dataset.quartier!, l: plaque.offsetWidth, h: plaque.offsetHeight, rayon: el.querySelector<HTMLElement>('.gs-point')!.offsetWidth / 2 };
     }).sort((a, b) => rang(a.el) - rang(b.el));
     const bord = racine.getBoundingClientRect();
-    pris = [...pose.querySelectorAll(devant)].map((el) => el.getBoundingClientRect()).filter((c) => c.width && c.height).map((c) => ({ x: c.left - bord.left, y: c.top - bord.top, l: c.width, h: c.height }));
+    pris = [...pose.querySelectorAll(devant)].filter((el) => !el.closest('.gs-tiroir:not([open])')).map((el) => el.getBoundingClientRect()).filter((c) => c.width && c.height).map((c) => ({ x: c.left - bord.left, y: c.top - bord.top, l: c.width, h: c.height }));
     placer();
   };
   reconnaitreLesGestes(fond, {

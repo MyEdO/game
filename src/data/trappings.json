@@ -10215,7 +10215,10 @@
         }
       }
     },
-    "liquide": true
+    "liquide": true,
+    "groupes": [
+      "alcool"
+    ]
   },
   {
     "id": "biere-de-brassin",
@@ -10287,7 +10290,10 @@
         }
       }
     },
-    "liquide": true
+    "liquide": true,
+    "groupes": [
+      "alcool"
+    ]
   },
   {
     "id": "biere-tonnelet",
@@ -10328,7 +10334,10 @@
       "book": "livre-de-base",
       "page": 302
     },
-    "liquide": true
+    "liquide": true,
+    "groupes": [
+      "alcool"
+    ]
   },
   {
     "id": "biere-de-bugman-xxxxxx-pinte",
@@ -10369,7 +10378,10 @@
       "book": "livre-de-base",
       "page": 302
     },
-    "liquide": true
+    "liquide": true,
+    "groupes": [
+      "alcool"
+    ]
   },
   {
     "id": "chambre-commune-nuit",
@@ -10519,7 +10531,10 @@
         ]
       }
     },
-    "matiere": "organique"
+    "matiere": "organique",
+    "groupes": [
+      "nourriture"
+    ]
   },
   {
     "id": "repas-auberge",
@@ -10558,7 +10573,10 @@
           }
         ]
       }
-    }
+    },
+    "groupes": [
+      "nourriture"
+    ]
   },
   {
     "id": "spiritueux-pinte",
@@ -10586,7 +10604,10 @@
       "page": 302,
       "note": "LDB 66 l.17"
     },
-    "liquide": true
+    "liquide": true,
+    "groupes": [
+      "alcool"
+    ]
   },
   {
     "id": "vin-bouteille",
@@ -10614,7 +10635,10 @@
       "page": 302,
       "note": "LDB 66 l.18"
     },
-    "liquide": true
+    "liquide": true,
+    "groupes": [
+      "alcool"
+    ]
   },
   {
     "id": "vin-spiritueux-verre",
@@ -10683,7 +10707,10 @@
         }
       }
     },
-    "liquide": true
+    "liquide": true,
+    "groupes": [
+      "alcool"
+    ]
   },
   {
     "id": "ration",
@@ -10726,7 +10753,10 @@
           }
         ]
       }
-    }
+    },
+    "groupes": [
+      "nourriture"
+    ]
   },
   {
     "id": "gros-morceau-de-viande",
@@ -10763,7 +10793,10 @@
         ]
       }
     },
-    "matiere": "organique"
+    "matiere": "organique",
+    "groupes": [
+      "nourriture"
+    ]
   },
   {
     "id": "fromage",
@@ -10804,7 +10837,10 @@
         ]
       }
     },
-    "matiere": "organique"
+    "matiere": "organique",
+    "groupes": [
+      "nourriture"
+    ]
   },
   {
     "id": "alcool",
@@ -10829,7 +10865,10 @@
       "page": 86,
       "note": "LDB 08 l.2084"
     },
-    "liquide": true
+    "liquide": true,
+    "groupes": [
+      "alcool"
+    ]
   },
   {
     "id": "rhum-tord-boyaux",
@@ -10938,7 +10977,10 @@
         }
       }
     },
-    "liquide": true
+    "liquide": true,
+    "groupes": [
+      "alcool"
+    ]
   },
   {
     "id": "dejeuner",
@@ -10974,7 +11016,10 @@
           }
         ]
       }
-    }
+    },
+    "groupes": [
+      "nourriture"
+    ]
   },
   {
     "id": "eau",
@@ -15587,7 +15632,10 @@
         }
       }
     },
-    "editionExclusive": true
+    "editionExclusive": true,
+    "groupes": [
+      "stupefiants"
+    ]
   },
   {
     "id": "bonnet-de-fou",
@@ -15719,7 +15767,10 @@
         }
       }
     },
-    "editionExclusive": true
+    "editionExclusive": true,
+    "groupes": [
+      "stupefiants"
+    ]
   },
   {
     "id": "brise-coeur",
@@ -15910,7 +15961,10 @@
     "consumableDuration": {
       "heures": 3
     },
-    "editionExclusive": true
+    "editionExclusive": true,
+    "groupes": [
+      "stupefiants"
+    ]
   },
   {
     "id": "fleur-de-lune",
@@ -16073,6 +16127,9 @@
         "page": 33,
         "quote": "Moonflower"
       }
+    ],
+    "groupes": [
+      "stupefiants"
     ]
   },
   {
@@ -16634,6 +16691,9 @@
           }
         }
       }
+    ],
+    "groupes": [
+      "stupefiants"
     ]
   },
   {
@@ -16717,7 +16777,10 @@
         }
       }
     },
-    "editionExclusive": true
+    "editionExclusive": true,
+    "groupes": [
+      "stupefiants"
+    ]
   },
   {
     "id": "belladone",
@@ -32684,7 +32747,10 @@
       "book": "mer-des-griffes",
       "page": 126
     },
-    "liquide": true
+    "liquide": true,
+    "groupes": [
+      "alcool"
+    ]
   },
   {
     "id": "ration-biscuits-de-mer",
@@ -32740,7 +32806,10 @@
           }
         ]
       }
-    }
+    },
+    "groupes": [
+      "nourriture"
+    ]
   },
   {
     "id": "ration-nourriture-preservee",
@@ -32796,7 +32865,10 @@
           }
         ]
       }
-    }
+    },
+    "groupes": [
+      "nourriture"
+    ]
   },
   {
     "id": "ration-soupe-chou-fermente",
@@ -32853,7 +32925,10 @@
           }
         ]
       }
-    }
+    },
+    "groupes": [
+      "nourriture"
+    ]
   },
   {
     "id": "boussole",
@@ -41557,7 +41632,10 @@
       "page": 131,
       "note": "DSLF 124 l.10"
     },
-    "matiere": "organique"
+    "matiere": "organique",
+    "groupes": [
+      "nourriture"
+    ]
   },
   {
     "id": "gibier-rat",
@@ -41602,6 +41680,9 @@
         "page": 132,
         "quote": "Badger, Chicken, Grouse, Rabbit, Rat"
       }
+    ],
+    "groupes": [
+      "nourriture"
     ]
   },
   {
@@ -41650,6 +41731,9 @@
         "page": 132,
         "quote": "Badger, Chicken, Grouse, Rabbit, Rat"
       }
+    ],
+    "groupes": [
+      "nourriture"
     ]
   },
   {
@@ -41698,6 +41782,9 @@
         "page": 132,
         "quote": "Badger, Chicken, Grouse, Rabbit, Rat"
       }
+    ],
+    "groupes": [
+      "nourriture"
     ]
   },
   {
@@ -41746,6 +41833,9 @@
         "page": 132,
         "quote": "Badger, Chicken, Grouse, Rabbit, Rat"
       }
+    ],
+    "groupes": [
+      "nourriture"
     ]
   },
   {
@@ -41793,6 +41883,9 @@
         "page": 132,
         "quote": "Beaver"
       }
+    ],
+    "groupes": [
+      "nourriture"
     ]
   },
   {
@@ -41841,6 +41934,9 @@
         "page": 132,
         "quote": "Badger, Chicken, Grouse, Rabbit, Rat"
       }
+    ],
+    "groupes": [
+      "nourriture"
     ]
   },
   {
@@ -41888,6 +41984,9 @@
         "page": 132,
         "quote": "Mountain Goat"
       }
+    ],
+    "groupes": [
+      "nourriture"
     ]
   },
   {
@@ -41935,6 +42034,9 @@
         "page": 132,
         "quote": "Wild Boar"
       }
+    ],
+    "groupes": [
+      "nourriture"
     ]
   },
   {
@@ -41983,6 +42085,9 @@
         "page": 132,
         "quote": "Wolf"
       }
+    ],
+    "groupes": [
+      "nourriture"
     ]
   },
   {
@@ -42035,6 +42140,9 @@
         "page": 132,
         "quote": "Bear"
       }
+    ],
+    "groupes": [
+      "nourriture"
     ]
   },
   {
@@ -42084,6 +42192,9 @@
         "page": 132,
         "quote": "Small Deer"
       }
+    ],
+    "groupes": [
+      "nourriture"
     ]
   },
   {
@@ -42133,6 +42244,9 @@
         "page": 132,
         "quote": "Large Deer"
       }
+    ],
+    "groupes": [
+      "nourriture"
     ]
   },
   {
@@ -42523,7 +42637,10 @@
           }
         ]
       }
-    }
+    },
+    "groupes": [
+      "nourriture"
+    ]
   },
   {
     "id": "ghal-maraz",
@@ -44660,7 +44777,10 @@
       "book": "empire-en-ruine-compagnon",
       "page": 31,
       "note": "EERC 033 l.15"
-    }
+    },
+    "groupes": [
+      "stupefiants"
+    ]
   },
   {
     "id": "feu-dragon",
@@ -46505,7 +46625,10 @@
         }
       }
     },
-    "liquide": true
+    "liquide": true,
+    "groupes": [
+      "alcool"
+    ]
   },
   {
     "id": "biere-forte-pinte",
@@ -46580,7 +46703,10 @@
         }
       }
     },
-    "liquide": true
+    "liquide": true,
+    "groupes": [
+      "alcool"
+    ]
   },
   {
     "id": "biere-naine-pinte",
@@ -46726,7 +46852,10 @@
         }
       ]
     },
-    "liquide": true
+    "liquide": true,
+    "groupes": [
+      "alcool"
+    ]
   },
   {
     "id": "alcool-rude-verre",
@@ -46801,7 +46930,10 @@
         }
       }
     },
-    "liquide": true
+    "liquide": true,
+    "groupes": [
+      "alcool"
+    ]
   },
   {
     "id": "alcool-d-excellence-verre",
@@ -46876,7 +47008,10 @@
         }
       }
     },
-    "liquide": true
+    "liquide": true,
+    "groupes": [
+      "alcool"
+    ]
   },
   {
     "id": "vin-fin-verre",
@@ -46951,7 +47086,10 @@
         }
       }
     },
-    "liquide": true
+    "liquide": true,
+    "groupes": [
+      "alcool"
+    ]
   },
   {
     "id": "vin-legendaire-verre",
@@ -47026,7 +47164,10 @@
         }
       }
     },
-    "liquide": true
+    "liquide": true,
+    "groupes": [
+      "alcool"
+    ]
   },
   {
     "id": "petite-biere-mauvaise",
@@ -47148,7 +47289,10 @@
         }
       ]
     },
-    "liquide": true
+    "liquide": true,
+    "groupes": [
+      "alcool"
+    ]
   },
   {
     "id": "biere-mauvaise",
@@ -47270,7 +47414,10 @@
         }
       ]
     },
-    "liquide": true
+    "liquide": true,
+    "groupes": [
+      "alcool"
+    ]
   },
   {
     "id": "en-cas",
@@ -47324,7 +47471,10 @@
           }
         ]
       }
-    }
+    },
+    "groupes": [
+      "nourriture"
+    ]
   },
   {
     "id": "ragout-de-taverne",
@@ -47377,7 +47527,10 @@
           }
         ]
       }
-    }
+    },
+    "groupes": [
+      "nourriture"
+    ]
   },
   {
     "id": "plat-simple",
@@ -47430,7 +47583,10 @@
           }
         ]
       }
-    }
+    },
+    "groupes": [
+      "nourriture"
+    ]
   },
   {
     "id": "en-cas-fin",
@@ -47485,7 +47641,10 @@
           }
         ]
       }
-    }
+    },
+    "groupes": [
+      "nourriture"
+    ]
   },
   {
     "id": "ragout-fin",
@@ -47539,7 +47698,10 @@
           }
         ]
       }
-    }
+    },
+    "groupes": [
+      "nourriture"
+    ]
   },
   {
     "id": "repas-fin",
@@ -47592,7 +47754,10 @@
           }
         ]
       }
-    }
+    },
+    "groupes": [
+      "nourriture"
+    ]
   },
   {
     "id": "repas-somptueux",
@@ -47645,7 +47810,10 @@
           }
         ]
       }
-    }
+    },
+    "groupes": [
+      "nourriture"
+    ]
   },
   {
     "id": "en-cas-mauvais",
@@ -47725,7 +47893,10 @@
         ]
       }
     },
-    "aliment": true
+    "aliment": true,
+    "groupes": [
+      "nourriture"
+    ]
   },
   {
     "id": "ragout-mauvais",
@@ -47804,7 +47975,10 @@
           }
         ]
       }
-    }
+    },
+    "groupes": [
+      "nourriture"
+    ]
   },
   {
     "id": "plat-simple-mauvais",
@@ -47883,7 +48057,10 @@
           }
         ]
       }
-    }
+    },
+    "groupes": [
+      "nourriture"
+    ]
   },
   {
     "id": "repas-mauvais",
@@ -47962,7 +48139,10 @@
           }
         ]
       }
-    }
+    },
+    "groupes": [
+      "nourriture"
+    ]
   },
   {
     "id": "egorgeuse",
@@ -49366,7 +49546,10 @@
           }
         }
       ]
-    }
+    },
+    "groupes": [
+      "stupefiants"
+    ]
   },
   {
     "id": "fleau-encensoir",
@@ -52291,7 +52474,10 @@
           }
         ]
       }
-    }
+    },
+    "groupes": [
+      "nourriture"
+    ]
   },
   {
     "id": "arbalete-lourde-de-catechiste",
@@ -52443,7 +52629,10 @@
       "book": "sylvania",
       "page": 68,
       "note": "SYL 35 l.97"
-    }
+    },
+    "groupes": [
+      "nourriture"
+    ]
   },
   {
     "id": "pendule-de-cristal",
@@ -53425,7 +53614,10 @@
         }
       }
     },
-    "liquide": true
+    "liquide": true,
+    "groupes": [
+      "alcool"
+    ]
   },
   {
     "id": "extrait-de-racine-soleil",
@@ -55673,7 +55865,10 @@
           "sum": "390e1208348ce76d"
         }
       ]
-    }
+    },
+    "groupes": [
+      "stupefiants"
+    ]
   },
   {
     "id": "demi-kilo-d-argent",

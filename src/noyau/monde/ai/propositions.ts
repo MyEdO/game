@@ -3,7 +3,7 @@ import { Combatant, Weapon } from '../../../engine/types';
 import { Pt, tileFromKey } from '../path';
 import { chebyshev } from '../../../engine/grid';
 import { structureImmune } from '../../../engine/structures';
-import { harmOfOps, valeurDeLaManoeuvre, cloneSousLesOps } from '../aiSpellValue';
+import { harmOfOps, opValue, valeurDeLaManoeuvre, cloneSousLesOps } from '../aiSpellValue';
 import { finite, hitProbability } from '../chanceDeToucher';
 import { opIsDamage, spellIsOffensive } from '../../../engine/polariteDesOps';
 import { type Flow, spellOps, spellOpsVisees } from '../../../engine/flowCore';
@@ -37,6 +37,7 @@ import {
   approcheDe,
   targetUtility,
   positionValue,
+  survieSurPlace,
 } from './valeurs';
 import { CASES_AU_DELA_DU_SURVOL, type Candidate, QUITTENT_LA_CASE } from './candidats';
 import { focalisable } from './contrat';
@@ -108,13 +109,27 @@ export function proposerLesAttaquesDeZone(ia: Choix): void {
     if (meilleure) ia.candidates.push({ action: { kind: 'survol', to: meilleure.to }, kind: 'survol', utility: utiliteSur(meilleure.valeur, cibles(meilleure.to)), targetId: '', coord: meilleure.to });
   }
 }
-/** Les meilleurs lancers de chaque sort, et sa Focalisation (LDB 46 l.128-132) : l'utilité de son meilleur lancer au NI 0,
- *  répartie sur ses Rounds et celui de l'incantation, escomptée par la survie du lanceur (danger entrant contre Blessures). */
+/** `c`, dont l'issue ne vient qu'à la `part` des siens. */
+const aLaPart = (c: Candidate, part: number): Candidate => ({ ...c, utility: c.utility * part, appui: (c.appui ?? 0) * part });
+/** Tenir la prière commencée, hors du contact : ce qu'elle rendra, partagé entre les Actions qui lui restent. LDB 43 l.97 */
+export function proposerSaPriere(ia: Choix): void {
+  if (ia.frenzied || ia.adjacentFoes.length) return;
+  const valeur = (ia.input.prieresTenues ?? []).reduce((n, { cibleId, ops, rounds }) => {
+    const cible = ia.combattants.find((c) => c.id === cibleId);
+    return cible ? n + ops.reduce((m, op) => m + opValue(op, ia.enemy, cible, ia.evaluationDuGeste), 0) / Math.max(1, rounds) : n;
+  }, 0);
+  if (valeur > 0) ia.candidates.push(aLaPart({ action: { kind: 'prier' }, kind: 'prier', utility: ia.Weff.damageDealt * valeur, appui: 1, targetId: '', coord: null }, survieSurPlace(ia)));
+}
+/** Les meilleurs lancers de chaque sort, une prière de plusieurs Rounds hors du contact seulement, et sa Focalisation (LDB 46 l.128-132) :
+ *  l'utilité de son meilleur lancer au NI 0, répartie sur ses Rounds et celui de l'incantation. L'une et l'autre s'escomptent par la
+ *  survie du lanceur (`survieSurPlace`). */
 export function proposerLesSorts(ia: Choix): void {
   if (ia.frenzied) return;
   for (const sp of ia.spells) {
+    const enPriere = spellOps(sp.data.effects, 'target').some((o) => o.op === 'delayed' && o.interruptible === 'priere');
+    if (enPriere && ia.adjacentFoes.length) continue;
     const placements = placementsDe(ia, sp);
-    const lancers = meilleursLancers(placements, sp.landProb);
+    const lancers = meilleursLancers(placements, sp.landProb).map((c) => (enPriere ? aLaPart(c, survieSurPlace(ia)) : c));
     const offensif = spellIsOffensive(sp.data, ia.cat);
     ia.candidates.push(...lancers);
     if (lancers.length && offensif && !sp.pose) {
@@ -124,9 +139,8 @@ export function proposerLesSorts(ia: Choix): void {
     if (!focalisable(sp) || !ia.focaliseEnPaix) continue;
     const focalises = meilleursLancers(placements, sp.focusState.landProbNI0).filter((c) => c.utility > 0);
     if (!focalises.length) continue;
-    const survie = Math.max(0.1, Math.min(1, 1 - dangerAt(ia, ia.pos, true) / Math.max(1, ia.enemy.wounds.current)));
-    const part = survie / (sp.focusState.rounds + 1);
-    ia.candidates.push(...focalises.map(({ utility, appui = 0 }): Candidate => ({ action: { kind: 'focalisation', spell: sp.id }, kind: 'focalisation', utility: utility * part, appui: appui * part, targetId: '', coord: null })));
+    const part = survieSurPlace(ia) / (sp.focusState.rounds + 1);
+    ia.candidates.push(...focalises.map((c) => aLaPart({ ...c, action: { kind: 'focalisation', spell: sp.id }, kind: 'focalisation', targetId: '', coord: null }, part)));
     ia.committingPrep ||= offensif;
   }
 }

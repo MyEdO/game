@@ -12,6 +12,7 @@ import { emptyScene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import type { CascadeStep } from './pendings/cascade';
 import { navigationDuNavire } from './shipCrew';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { applierDe } from './cascade';
 import { membresHorsDifficulte, avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { runFlow } from './effets/effets';
@@ -92,6 +93,20 @@ describe('Tourbillon — l’Évasion se joue à la Difficulté du gabarit (MDG 
     const st = evasion(whirlpoolId);
     expect(membresHorsDifficulte(st, difficulte)).toEqual([]);
     expect(Number(st.meta?.aggregateFlatDR ?? 0)).toBe(reference);
+  });
+
+  it('l’Évasion d’un tourbillon compte la Man du navire, ses Salissures et ses crabes (MDG 13 l.115-119, l.150-159 ; MDG 15 l.151)', () => {
+    const plat = (vessel: object) => {
+      freshState();
+      set({ vessel: { ...get().vessel!, ...vessel } });
+      return Number(evasion('tourbillon').meta?.aggregateFlatDR ?? 0);
+    };
+    const propre = plat({});
+    expect(plat({ modificateurs: [{ label: 'Crabes', m: -1, manDR: -1, jusqua: 'carenage' }] }) - propre).toBe(-1);
+    expect(plat({ fouling: { niveau: 1 } }) - propre).toBe(-1);
+    expect(plat({ fouling: { niveau: 5 } }) - propre).toBe(-4);
+    const man = (id: string) => entreeDe('vehicles', id, get().catalogue)?.manoeuvre ?? 0;
+    expect([man('navire-epervier'), plat({ vehicleId: 'navire-epervier' }) - plat({ vehicleId: 'bateau-de-patrouille' })]).toEqual([3, 3 - man('bateau-de-patrouille')]);
   });
 
   // MSRC 12 l.66/140 ; Test de Navigation = Compétence de propulsion (MDG 13 l.17-19), Manœuvre comprise (l.119).

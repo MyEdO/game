@@ -5,7 +5,12 @@ import { garanti } from '../../src/lib/garanti';
 import { habitantDuPaquet, PRETES, type NIVEAUX } from './contenu';
 import { prologue } from './prologue';
 
-const hedda = habitantDuPaquet('bourg', 'hedda');
+/** Hedda, lue de sa scène quand elle parle : l'écran titre n'attend pas la campagne. MyEdO/game#7977 */
+let hedda: Guide['qui'] | undefined;
+function lireHedda(): Guide['qui'] {
+  const habitante = habitantDuPaquet('bourg', 'hedda');
+  return { ...habitante, label: garanti(habitante.label, 'hedda', 'nom de la recruteuse') };
+}
 
 /** Une fenêtre de jet où le joueur se défend. */
 const DEFENSE = '[data-id*="#reaction/"]';
@@ -55,4 +60,4 @@ function conseiller(issue: IssueDeLaSemaineZero | null): ReturnType<Guide['conse
   return { niveau: 'aventure', dit: 'Le quartier est pris et tout le monde est rentré. Vous êtes de taille pour l’Aventure ; si c’est votre première bande, Découverte pardonne davantage.' };
 }
 
-export const GUIDE: Guide = { qui: { ...hedda, label: garanti(hedda.label, 'hedda', 'nom de la recruteuse') }, bulles: BULLES, niveaux: LES_NIVEAUX, conseiller, prologue };
+export const GUIDE: Guide = { get qui() { return (hedda ??= lireHedda()); }, bulles: BULLES, niveaux: LES_NIVEAUX, conseiller, prologue };

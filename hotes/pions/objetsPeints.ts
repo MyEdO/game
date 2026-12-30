@@ -6,26 +6,11 @@
 import { melange } from '../kit/peinture';
 import { garanti } from '../../src/lib/garanti';
 import { dessinDArme } from './armes';
-import { assombrir, BRONZE, ENCRE, rond, trait } from './trace';
+import { OUTILS } from './outilsPeints';
+import { a, BOIS, c, CUIR, EAU, en, FER, LIN, lueur, nu, OR, OS, PEAU, r, SANG, tourne, type Matiere } from './pinceaux';
+import { BRONZE, ENCRE, rond, trait } from './trace';
 
 const CADRE = '-32 -32 64 64';
-const FER = { clair: '#dfe4ea', moyen: '#9aa3b0', sombre: '#5c6470' }, OR = { clair: '#ffe08a', moyen: '#e0ac3f', sombre: '#97661f' };
-const CUIR = { clair: '#b57d48', moyen: '#7f4f2a', sombre: '#4c2d17' }, BOIS = { clair: '#b98b56', moyen: '#8a5d34', sombre: '#553618' };
-const OS = { clair: '#f6efd8', moyen: '#dccfa9', sombre: '#a18f66' }, SANG = { clair: '#f0705a', moyen: '#c2362b', sombre: '#7c1b18' };
-const LIN = { clair: '#fbf5e4', moyen: '#e3d7b8', sombre: '#ad9d78' }, EAU = { clair: '#c6ecff', moyen: '#57a9d8', sombre: '#2b648c' }, PEAU = { clair: '#f0c39c', moyen: '#d39b70', sombre: '#94603f' };
-type Matiere = Readonly<Record<'clair' | 'moyen' | 'sombre', string>>;
-/** Une lueur de magie à la couleur `c`. */
-const lueur = (c: string): Matiere => ({ clair: melange(c, '#ffffff', 0.62), moyen: c, sombre: assombrir(c, 0.5) });
-
-/** Un aplat cerné d'encre. */
-const a = (d: string, fill: string, e = 2.4) => `<path d="${d}" fill="${fill}" stroke="${ENCRE}" stroke-width="${e}" stroke-linejoin="round" stroke-linecap="round"/>`;
-/** Un aplat nu, posé dans une forme cernée. */
-const nu = (d: string, fill: string, extra = '') => `<path d="${d}" fill="${fill}"${extra ? ` ${extra}` : ''}/>`;
-/** Un trait cerné d'encre. */
-const c = (d: string, couleur: string, e: number) => trait(d, ENCRE, e + 4) + trait(d, couleur, e);
-const r = (x: number, y: number, rayon: number, fill: string, e = 2.4) => rond(x, y, rayon, fill, `stroke="${ENCRE}" stroke-width="${e}"`);
-const en = (dessin: string, x: number, y: number, angle = 0, k = 1, ky = k) => `<g transform="translate(${x},${y}) rotate(${angle}) scale(${k},${ky})">${dessin}</g>`;
-const tourne = (n: number, dessin: string, depart = 0) => Array.from({ length: n }, (_, i) => en(dessin, 0, 0, depart + (360 * i) / n)).join('');
 
 /* ce qui revient d'un objet à l'autre */
 const epee = (k = 1.4) => en(dessinDArme('epee', {}), 0, 0, 0, k);
@@ -44,10 +29,12 @@ const barre = () => tourne(8, c('M0,-8V-25', BOIS.clair, 3) + r(0, -26, 3, BOIS.
 const main = (m: Matiere) => a('M-13,25L-14,8L-24,-3C-26,-7 -21,-10 -18,-7L-12,-1L-14,-19C-14,-24 -8,-24.6 -7,-20L-5,-8L-4,-24C-3.4,-29 3,-29 3,-24L3.4,-8L7,-22C8.4,-26.6 14,-25 13,-20L10.6,-5L15,-13C17.6,-17 22.6,-14 20.6,-10L13,8L11,25Z', m.moyen) + nu('M-11.6,23.6L-12.6,8L-21,-2C-22,-6 -20,-6.6 -18.4,-5L-10.6,3L-8,23.6Z', m.clair) + trait('M-5,-7L-4,-1M3.6,-7L3.4,0M10,-4L8,2', m.sombre, 1.8);
 
 const badaud = (m: Matiere) => a('M-10,13C-11,0 11,0 10,13Z', m.moyen) + r(0, -5, 6.4, PEAU.moyen);
+const epees = () => en(epee(), -20, 20, 45) + en(epee(), 20, 20, -45);
 
 /** Les objets, chacun à l'id de l'icône qu'il remplace. */
 const OBJETS: readonly { id: string; dessin: string }[] = [
-  { id: 'action/attaquer', dessin: en(epee(), -20, 20, 45) + en(epee(), 20, 20, -45) },
+  { id: 'action/attaquer', dessin: epees() },
+  { id: 'navigation/nouvelle-partie', dessin: epees() },
   { id: 'action/attaque-gratuite', dessin: en(epee(), -20, 20, 45) + fleche('M15,4V24M5,14H25', '') },
   { id: 'objet/arme', dessin: en(epee(), -19, 20, 42) + en(dessinDArme('hache', {}), 17, 20, -38, 1.35) },
   { id: 'action/tirer', dessin: en(en(dessinDArme('arc', {}), 0, 0, 0, 0.95) + trait('M-14,0H22', ENCRE, 4.4) + trait('M-14,0H22', BOIS.clair, 2) + a('M20,-5L31,0L20,5Z', FER.clair, 2) + a('M-18,-4L-10,0L-18,4Z', SANG.moyen, 1.6), 0, 1, -38) },
@@ -111,7 +98,7 @@ const OBJETS: readonly { id: string; dessin: string }[] = [
   { id: 'action/distraire', dessin: a('M-17,14C-15,0 -20,-8 -29,-4C-27,-20 -13,-23 -5,-12C-4,-21 0,-26 0,-30C0,-26 4,-21 5,-12C13,-23 27,-20 29,-4C20,-8 15,0 17,14Z', SANG.moyen) + nu('M0,-24C2,-18 4,-14 5,-9C12,-18 22,-16 26,-7.6C18,-7 14,2 15.4,12.8H0Z', '#5f3f9a') + trait('M0,-26V14', ENCRE, 2) + a('M-19,13H19V22H-19Z', OR.moyen) + [[-29, -2], [0, -29], [29, -2]].map(([x, y]) => r(x * 0.94, y * 0.92, 4, OR.clair, 2)).join('') + trait('M-13,17.5H13', OR.sombre, 2) },
   { id: 'action/tester', dessin: a('M0,-28L25,-8L15,26H-15L-25,-8Z', SANG.moyen) + nu('M0,-26L-13,2L-23,-7Z', SANG.clair) + nu('M13,2L23,-7L14,24.4L0,17Z', SANG.sombre) + a('M0,-27L13,3L0,17L-13,3Z', SANG.moyen, 1.8) + trait('M-25,-8L-13,3M25,-8L13,3M0,17V26', ENCRE, 1.8) + trait('M-4,-3L0,-7V7', LIN.clair, 3) },
 ];
-const DESSIN_DE_L_ICONE: ReadonlyMap<string, string> = new Map(OBJETS.map((o) => [o.id, o.dessin]));
+const DESSIN_DE_L_ICONE: ReadonlyMap<string, string> = new Map([...OBJETS, ...OUTILS].map((o) => [o.id, o.dessin]));
 
 /** L'objet de l'icône `id`, tel qu'un sort le reprend. */
 const objet = (id: string): string => garanti(DESSIN_DE_L_ICONE.get(id), id, 'objet peint');
