@@ -1,6 +1,12 @@
 /** CRB 038 l.218+260+272+280. Une main absente peut encore laisser un bras pour un bouclier sanglé. */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { Combatant, ItemInstance, Main, Trauma } from './types';
+import type {
+  Combatant,
+  ItemInstance,
+  Main,
+  Trauma,
+  HitLocation,
+} from './types';
 import { brasDeLaMain } from './localisations';
 import { effetsAgissants } from './suspension';
 
@@ -53,6 +59,10 @@ export function drSousProthese(c: Porteur, t: Trauma): number | undefined {
 /** Ce que la séquelle `t` a fait perdre : son `atteinte`, celle de sa fiche à défaut. LDB 18 l.243-281 ; CRB 038 l.254-302 */
 export const partiePerdue = (t: Trauma, cat: Catalogue): Trauma['atteinte'] =>
   t.atteinte ?? entreeDe('traumas', t.traumaId, cat)?.effetCrb?.atteinte;
+
+/** `c` a-t-il perdu le membre de la Localisation `lieu`, plus haut que le pied ou la main quand sa perte le dit ? LRCC 23 l.173 */
+export const membrePerdu = (c: Porteur, lieu: HitLocation, cat: Catalogue): boolean =>
+  !!c.traumas?.some((t) => t.location === lieu && ['pied', 'main'].includes(partiePerdue(t, cat) ?? '') && t.partieDeJambe !== 'pied' && t.partieDuBras !== 'main');
 
 /** LDB 18 l.243, l.263 ; CRB 038 l.260+272+280. Une main immobilisée ou privée de quatre doigts existe
  * encore. La prothèse compense l'usage sans effacer la perte ni les PX investis. */

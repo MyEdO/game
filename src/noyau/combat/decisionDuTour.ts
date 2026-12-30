@@ -281,6 +281,7 @@ const siLAction = <A extends EnemyAction>(jouer: (d: DecisionDuTour, action: A) 
  *  d'autre action légale. */
 const ACTIONS_DU_TOUR: { readonly [K in GenreDAction]: (d: DecisionDuTour, action: ActionDe<K>) => void } = {
   fin: (d, action) => (d.input.env.enElan ? jouerLeDeplacement(d, action) : passer(d)),
+  prier: passer,
   poussee: passer,
   servirLePoste: passer,
   depenseDeRessource: passer,

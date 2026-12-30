@@ -18,9 +18,11 @@ import {
   plafondDe,
   plancherPresent,
   edgeOf,
+  cransDeCouvertPerdus,
   structureIsDown,
   wallBetween,
   wallOnSight,
+  aDesVolets,
   croiseeOuverte,
   type WallSeg,
 } from './scene';
@@ -35,7 +37,7 @@ import { terrainHorsGrille, terrainOpaque } from './terrain';
 import { caseDansGrille, grilleDesMasses, grilleDesPlanchers, regardSurLaGrille, type Occ } from './opacite';
 import { etendueDeLArete } from './aretes';
 import { memoByRefDeps } from './sceneMemo';
-import { aCouvert, LARGEURS_VISEES } from './regard';
+import { aCouvert, LARGEURS_VISEES, type VueDUnPoint } from './regard';
 import { oeilDeLaCase } from './iso';
 import { decorsEnCase } from './decorIndex';
 import {
@@ -204,8 +206,27 @@ function aretesAbritantes(from: Pt, to: Pt): { x: number; y: number; side: 'N' |
  * l'emporte, comme entre les deux arêtes d'une diagonale ; arbitrage #4105 du 2026-11-13.
  */
 export function couvertDArete(scene: Scene, de: Corps, vers: Corps, croisee: (mur: CoverClass) => CoverClass, cat: Catalogue = catalogueDuProcessus()): CoverClass {
-  return couvertDesAretes(scene, de, vers, (seg, mur) => (croiseeOuverte(seg) ? croisee(mur) : mur), cat);
+  return couvertDesAretes(scene, de, vers, (seg, mur) => (croiseeOuverte(scene, seg) ? croisee(mur) : mur), cat);
 }
+
+/** Le couvert de la Structure de l'arête `seg`, moins les crans que ses Critiques lui ont pris (`cransDeCouvertPerdus`) ; `none` sans
+ *  Structure. AA 10 l.23, l.122, l.126 */
+function couvertDeLaStructure(scene: Scene, seg: WallSeg, cat: Catalogue): CoverClass {
+  const pen = entreeDe('structures', seg.structure, cat)?.couvertPenalty;
+  let couvert: CoverClass = pen ? couvertDepuisDifficulte(pen) : 'none';
+  for (let n = cransDeCouvertPerdus(scene, seg); n > 0; n--) couvert = cranDeCouvertEnMoins(couvert);
+  return couvert;
+}
+
+/** La Structure de l'arête `seg`, qui donne encore un couvert, abrite-t-elle `vers` de `de` (`aretesAbritantes`, même étage) ? AA 10 l.23 */
+export const structureAbrite = (scene: Scene, seg: WallSeg, de: Corps, vers: Corps, cat: Catalogue): boolean =>
+  (de.pos.z ?? 0) === (vers.pos.z ?? 0) && (seg.z ?? 0) === (vers.pos.z ?? 0) && couvertDeLaStructure(scene, seg, cat) !== 'none'
+  && pairesEnRegard(de, vers, cat).some(([a, b]) => aretesAbritantes(a, b).some((e) => e.x === seg.x && e.y === seg.y && e.side === seg.side));
+
+/** `vers` se tient-il derrière des volets ouverts (`aDesVolets`) par où l'atteint un tir de `de` (`aretesAbritantes`) ? MDG 12 l.364 */
+export const derriereDesVolets = (scene: Scene, de: Corps, vers: Corps, cat: Catalogue): boolean =>
+  pairesEnRegard(de, vers, cat).some(([a, b]) => aretesAbritantes(a, b).some((e) =>
+    aretesA(scene, e.x, e.y, e.side, vers.pos.z ?? 0).some((seg) => aDesVolets(seg) && croiseeOuverte(scene, seg))));
 
 /** Le plus protecteur des couverts `valeur` des arêtes debout qui abritent `vers` de `de` (`aretesAbritantes` de chaque
  *  paire en regard, même étage) ; `mur` est le couvert de la Structure de l'arête. */
@@ -215,8 +236,7 @@ function couvertDesAretes(scene: Scene, de: Corps, vers: Corps, valeur: (seg: Wa
   let cover: CoverClass = 'none';
   for (const [a, b] of pairesEnRegard(de, vers, cat)) for (const e of aretesAbritantes(a, b)) for (const seg of aretesA(scene, e.x, e.y, e.side, z)) {
     if (structureIsDown(scene, seg)) continue;
-    const pen = entreeDe('structures', seg.structure, cat)?.couvertPenalty;
-    cover = worst(cover, valeur(seg, pen ? couvertDepuisDifficulte(pen) : 'none'));
+    cover = worst(cover, valeur(seg, couvertDeLaStructure(scene, seg, cat)));
   }
   return cover;
 }
@@ -224,13 +244,14 @@ function couvertDesAretes(scene: Scene, de: Corps, vers: Corps, valeur: (seg: Wa
 /** Couvert de la cible d'un coup de corps à corps : celui des arêtes qui l'abritent (`couvertDArete`), et celui de
  *  toute croisée ouverte par laquelle passe le coup, du côté de l'attaquant compris, au cran de la règle
  *  `combat-croisee-melee-difficulte` (arbitrages #4105 du 2026-11-13 et #4291 du 2026-11-15). Au déplacement libre, celui
- *  du regard d'un corps à l'autre. */
-export function couvertDuCoup(scene: Scene, attaquant: Corps, cible: Corps, cat: Catalogue = catalogueDuProcessus()): CoverClass {
-  if (scene.deplacement === 'libre') return lineOfSightCover(scene, attaquant.pos, pointDeVueDe(cible, cible.pos), [], SANS_VOILE, cat).cover;
+ *  du regard d'un corps à l'autre. `sansStructure` : la cible ne se sert d'aucune Structure, et seule compte la croisée, que
+ *  le coup traverse. AA 10 l.23 */
+export function couvertDuCoup(scene: Scene, attaquant: Corps, cible: Corps, sansStructure: boolean, cat: Catalogue = catalogueDuProcessus()): CoverClass {
+  if (scene.deplacement === 'libre') return lineOfSightCover(scene, attaquant.pos, pointDeVueDe(cible, cible.pos), [], SANS_VOILE, cat, sansStructure).cover;
   const croisee = () => couvertDepuisDifficulte(regle('combat-croisee-melee-difficulte', cat));
   return worst(
-    couvertDArete(scene, attaquant, cible, croisee, cat),
-    couvertDesAretes(scene, cible, attaquant, (seg) => (croiseeOuverte(seg) ? croisee() : 'none'), cat),
+    couvertDesAretes(scene, attaquant, cible, (seg, mur) => (croiseeOuverte(scene, seg) ? croisee() : sansStructure ? 'none' : mur), cat),
+    couvertDesAretes(scene, cible, attaquant, (seg) => (croiseeOuverte(scene, seg) ? croisee() : 'none'), cat),
   );
 }
 
@@ -290,6 +311,9 @@ export const corpsInterposes = (combattants: readonly Combatant[]): PointVu[] =>
  * totale. LDB 14 l.86
  *
  * Au déplacement libre, le regard de l'œil du tireur à la silhouette de la cible (`Espace.regard`).
+ *
+ * `sansStructure` : le couvert d'une cible qui ne se sert d'aucune Structure ; murs et planchers arrêtent le tir sans la couvrir.
+ * AA 10 l.23
  */
 export function lineOfSightCover(
   scene: Scene,
@@ -298,7 +322,8 @@ export function lineOfSightCover(
   interposes: readonly PointVu[],
   voile: VoileDeVue = SANS_VOILE,
   cat: Catalogue = catalogueDuProcessus(),
-): { blocked: boolean; cover: CoverClass } {
+  sansStructure = false,
+): VueDUnPoint {
   if (voile.porteeM !== undefined && distanceDeVue(scene, from, to, cat) > porteeDuVoile(voile, echelleDe(scene))) return { blocked: true, cover: 'totale' };
   const bouts = [from, to], a = (p: Pick<PointVu, 'altitude'>, q: Pick<PointVu, 'altitude'>) => (p.altitude ?? 0) === (q.altitude ?? 0);
   const occupants = interposes.filter((c) => bouts.every((p) => a(p, c)));
@@ -306,7 +331,7 @@ export function lineOfSightCover(
   const fumee = opaques.filter((s) => bouts.every((p) => a(p, s)) || bouts.some((p) => a(p, s) && casesCouvrent([s], { pos: p }, scene, cat)));
   if (scene.deplacement === 'libre') {
     return espaceDeLaScene(scene, cat).regard({ ...from, h: coteDuPied(scene, from, cat) + oeilDeLaCase(scene, from, cat) }, { ...to, rayonM: rayonDuPoint(scene, to, cat), cotes: hauteursVisees(scene, to, cat) }, {
-      corps: occupants.map((p) => ({ p, rayonM: rayonDuPoint(scene, p, cat) ?? RAYON_DE_L_OEIL_M })), voiles: voilesDe(scene, fumee, cat),
+      corps: occupants.map((p) => ({ p, rayonM: rayonDuPoint(scene, p, cat) ?? RAYON_DE_L_OEIL_M })), voiles: voilesDe(scene, fumee, cat), sansStructure,
     });
   }
   // Fumée : bloque la vue sur tout le segment, extrémités INCLUSES (être DANS la fumée aveugle aussi).
@@ -328,10 +353,10 @@ export function lineOfSightCover(
     const horizM = chebyshev(from, to) * sceneMetresPerTile(scene);
     if (dzM > horizM) return { blocked: true, cover: 'totale' };
   }
-  const { arrete, couvertes } = regardSurLaGrille(scene, cat, buildOpaque(scene, cat), from, to, shooterH + oeilDeLaCase(scene, from, cat), hauteursVisees(scene, to, cat));
+  const { arrete, couvertes, horsStructure } = regardSurLaGrille(scene, cat, buildOpaque(scene, cat), from, to, shooterH + oeilDeLaCase(scene, from, cat), hauteursVisees(scene, to, cat));
   if (arrete) return { blocked: true, cover: 'totale' };
 
-  let cover: CoverClass = aCouvert(couvertes * LARGEURS_VISEES.length, cat) ? 'totale' : 'none';
+  let cover: CoverClass = aCouvert((sansStructure ? horsStructure : couvertes) * LARGEURS_VISEES.length, cat) ? 'totale' : 'none';
   for (const t of tilesBetween(from, to)) {
     if (masseHorsGrille(scene, t.x, t.y, cat)) return { blocked: chebyshev(t, to) > 1, cover: 'totale' };
     const terr = tileAt(scene, t.x, t.y, 0, cat);
@@ -451,18 +476,18 @@ export function tileSeenByFoe(scene: Scene, foes: Combatant[], pos: PointDeVue, 
  * niveau du module : aucune fuite entre deux tours, aucune dépendance à l'ordre des tests.
  */
 export interface LosMemo {
-  /** `lineOfSightCover(scène, from, to, [], voile)` mémoïsé. */
-  cover(from: PointVu, to: PointVu): { blocked: boolean; cover: CoverClass };
+  /** `lineOfSightCover(scène, from, to, [], voile, cat, sansStructure)` mémoïsé. */
+  cover(from: PointVu, to: PointVu, sansStructure?: boolean): VueDUnPoint;
   /** `losClear(scène, from, to, voile)` mémoïsé (même entrée de mémo que `cover`). */
   clear(from: PointVu, to: PointVu): boolean;
 }
 
 export function makeLosMemo(scene: Scene, voile: VoileDeVue = SANS_VOILE, cat: Catalogue = catalogueDuProcessus()): LosMemo {
-  const cache = new Map<string, { blocked: boolean; cover: CoverClass }>();
-  const cover = (from: PointVu, to: PointVu): { blocked: boolean; cover: CoverClass } => {
-    const k = `${from.x},${from.y},${from.z ?? 0},${from.size ?? ''},${from.footprint ?? ''},${from.altitude ?? 0}|${to.x},${to.y},${to.z ?? 0},${to.size ?? ''},${to.footprint ?? ''},${to.altitude ?? 0}`;
+  const cache = new Map<string, VueDUnPoint>();
+  const cover = (from: PointVu, to: PointVu, sansStructure = false): VueDUnPoint => {
+    const k = `${from.x},${from.y},${from.z ?? 0},${from.size ?? ''},${from.footprint ?? ''},${from.altitude ?? 0}|${to.x},${to.y},${to.z ?? 0},${to.size ?? ''},${to.footprint ?? ''},${to.altitude ?? 0}${sansStructure ? '|nu' : ''}`;
     let v = cache.get(k);
-    if (v === undefined) { v = lineOfSightCover(scene, from, to, [], voile, cat); cache.set(k, v); }
+    if (v === undefined) { v = lineOfSightCover(scene, from, to, [], voile, cat, sansStructure); cache.set(k, v); }
     return v;
   };
   return { cover, clear: (from, to) => !cover(from, to).blocked };

@@ -13,6 +13,7 @@ import {
   compagnieParId,
   conditionLabel,
   campDe,
+  choixDExploration,
   catalogueDu,
   CLIC_DU_CHAMP,
   conversationEnVue,
@@ -40,6 +41,7 @@ import {
   marcheursEnVue,
   membresDebout,
   meneurDuMonde,
+  estUnePersonneEnScene,
   metierEnVue,
   MINUTES_PER_DAY,
   nomEnVue,
@@ -97,7 +99,8 @@ import type { Jeu as JeuDeLHote } from './elements';
 import { recruesParMetier } from './fondation';
 import type { CoupJoue } from './jouerLeJeu';
 import { repliqueDite } from './nouvelles';
-import { quandDuMonde, texteDeLaGeole } from './projection';
+import { texteDeLaGeole } from './geole';
+import { quandDuMonde } from './projection';
 import { NOM_DE_VERBE } from './verbes.generated';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
@@ -453,6 +456,23 @@ function siteEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
   };
 }
 
+/** Le choix qu'offre l'entité abordée, à portée du groupe (`choixDExploration`) ; `null` sans choix. */
+export const choixAborde = (s: Partie, aborde: string | null) => (aborde === null ? null : choixDExploration(s, aborde));
+
+/** La question du choix que l'entité abordée offre (`choixAborde`) ; `null` sans choix. */
+function choixEnScene(s: Partie, aborde: string | null, cat: Catalogue): EnScene['conversation'] {
+  const choix = choixAborde(s, aborde);
+  if (!choix) return null;
+  return {
+    orateur: { id: choix.porteurId, nom: choix.porteurLabel ?? '', visage: estUnePersonneEnScene(s, choix.porteurId) },
+    replique: t('ecran.enScene.queFaire'),
+    reponses: [
+      ...choix.offres.map((o): ReponseEnScene => ({ id: o.id, texte: o.label, marques: marquesDuCout(s, { prix: o.prix?.montant }), note: null, refus: o.gate.ok ? null : humanizeRefus(garanti(o.gate.reason, o.id, 'raison du refus de l’offre'), cat), jeu: { type: NOM_DE_VERBE.jouerAction, args: [choix.porteurId, o.id] } })),
+      { id: 'laisser', texte: t('ecran.enScene.laisser'), marques: [], note: null, refus: null, jeu: { suite: [] } },
+    ],
+  };
+}
+
 /** Le héros `h` au pied de l'écran : ses Blessures, ses États et ses maux, ou sa mort, et son rang. */
 const membreEnScene = (h: Combatant, rangs: ReturnType<typeof rangsDeLaBande>, cat: Catalogue): EnScene['equipe'][number] => ({ rang: rangs(h.id), id: h.id, nom: h.label, vie: [h.wounds.current, h.wounds.max], etats: h.dead ? [t('ecran.mort')] : [
   ...h.conditions.map((e) => (e.value > 1 ? `${conditionLabel(e.id)} ×${e.value}` : conditionLabel(e.id))),
@@ -645,7 +665,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
   const geole = libres.some((h) => !h.dead) ? undefined : retenusDuGroupe(s).find((d) => !d.heros.dead);
   const vers = but?.vers?.who !== undefined && but.vers.lieu.id === ici?.id ? versLaPersonne(s, but.vers.who) : null;
   const porteurs = geole ? [] : porteursEnVue(s).flatMap(({ id, genre, nom, pos }): PorteurEnScene[] => (nom === undefined ? [] : [{
-    id, nom, role: genre === 'personnage' ? metierEnVue(s, id) : roleDeLaChose(s, id), pos: { ...pos, z: pos.z ?? 0 }, personne: genre === 'personnage',
+    id, nom, role: genre === 'personnage' ? metierEnVue(s, id) : roleDeLaChose(s, id), pos: { ...pos, z: pos.z ?? 0 }, personne: estUnePersonneEnScene(s, id),
     cle: vers !== null && vers !== 'sortir' && vers.entite === id,
     jeu: { type: CLIC_DU_CHAMP, args: [pos, id] },
   }]));
@@ -656,7 +676,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
   // Qui l'objectif demande et que la scène cache encore se rejoint du même geste. MyEdO/game#7967
   const cachee = vers !== null && vers !== 'sortir' ? s.scene.entities.find((e) => e.id === vers.entite && e.kind === 'personnage') : undefined;
   const cle: Pick<PorteurEnScene, 'personne' | 'nom' | 'jeu'> | undefined = porteurs.find((p) => p.cle)
-    ?? (cachee?.label ? { personne: true, nom: cachee.label, jeu: { type: CLIC_DU_CHAMP, args: [{ ...cachee.pos, z: cachee.z ?? 0 }, cachee.id] } } : undefined);
+    ?? (cachee?.label ? { personne: estUnePersonneEnScene(s, cachee.id), nom: cachee.label, jeu: { type: CLIC_DU_CHAMP, args: [{ ...cachee.pos, z: cachee.z ?? 0 }, cachee.id] } } : undefined);
   const suspendue = surfaceTientLaMain(s);
   const conversation = suspendue ? null : conversationEnVue(s);
   const entree = s.site ? null : siteDuLieuEnVue(s);
@@ -679,7 +699,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
     equipe: (geole ? retenusDuGroupe(s).map((d) => d.heros) : libres).map((h) => membreEnScene(h, rangs, catalogueDu(s))),
     porteurs: [...porteurs, ...passage],
     sorties: geole || s.site ? [] : sortiesEnScene(s),
-    conversation: suspendue ? abordeEnScene(s, aborde, cat) ?? tableEnScene(s, cat) ?? soinEnScene(s, cat) ?? nuitEnScene(s, cat) : !conversation ? siteEnScene(s, cat) : { orateur: conversation.orateur && { ...conversation.orateur, visage: !!s.scene?.entities.every((e) => e.id !== conversation.orateur!.id || e.kind === 'personnage') }, replique: repliqueDite(conversation), reponses: conversation.reponses.filter((r) => r.refus?.motif !== 'sansIntrigue').map((r) => reponseEnScene(s, r, cat)) },
+    conversation: suspendue ? abordeEnScene(s, aborde, cat) ?? tableEnScene(s, cat) ?? soinEnScene(s, cat) ?? nuitEnScene(s, cat) : !conversation ? siteEnScene(s, cat) ?? choixEnScene(s, aborde, cat) : { orateur: conversation.orateur && { ...conversation.orateur, visage: !!s.scene?.entities.every((e) => e.id !== conversation.orateur!.id || e.kind === 'personnage') }, replique: repliqueDite(conversation), reponses: conversation.reponses.filter((r) => r.refus?.motif !== 'sansIntrigue').map((r) => reponseEnScene(s, r, cat)) },
     captif: geole !== undefined,
     commande: commandeIci(s),
   };

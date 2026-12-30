@@ -264,7 +264,8 @@ export { libelleDeCouleur, tableDeTalents } from '../data/schemas/catalogue/crea
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export { HORS_DE_LA_FICHE_DE_HEROS } from '../data/schemas/defs-scenes/scene';
 export { estLigneDeTable, parseTable } from '../data/schemas/source/decoupe';
-export { arena, buildScene } from './mapSpec';
+export type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
+export { arena, buildScene, type MapSpec } from './mapSpec';
 export { avecRencontres, type AuthoredEnemy, type EnnemiSansPosition } from './monde/encounterAuthoring';
 export {
   advancementLabel,
@@ -391,11 +392,13 @@ export {
   dessinDuCorps,
   dessinDeLaTete,
   dessinDeLaCoiffure,
+  humeurDeLaTenue,
   dessinDeLaPiece,
   silhouetteDeLaRace,
   type DessinDuCorps,
   type DessinDeLaTete,
   type DessinDeLaCoiffure,
+  type Humeur,
   type DessinDeLaPiece,
   type SilhouetteDeLaRace,
   type EmblemeResolu,
@@ -457,7 +460,7 @@ export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue, type T
 export type { Nouvelle } from '../engine/journal';
 export type { IntrigueEnVue } from './intrigueFlow';
 export { carnetEnVue, chapitreEnVue, documentEnVue, type DocumentEnVue } from './campagne';
-export { intentionDuClicDExploration, porteursEnVue } from './interactionsDExploration';
+export { choixDExploration, intentionDuClicDExploration, porteursEnVue } from './interactionsDExploration';
 export { admisParLOrigine, originesDuGroupe } from './origines';
 export { interlocuteursEnScene, type InterlocuteurEnScene } from './interlocuteursEnScene';
 export { aLInterieur, sortiesDeLaScene, versLaPersonne } from './sortiesDeLaScene';
@@ -586,7 +589,7 @@ export type { PorteDuBati } from './monde/bati/portesDuBati';
 export { cotesDeMarchesDeLaCouche } from './monde/cotesDeMarches';
 export type { Dialogue, DialogueChoice, DialogueNode, Scene, SceneEntity } from './monde/scene';
 export { emptyNarratif } from './monde/campaignNarratif';
-export { effetDArgentDuGroupe, flowFromEffects } from './monde/flow';
+export { effetDArgentDuGroupe, flowFromEffects, testFlow } from './monde/flow';
 export type { RectDeCases } from '../data/schemas/grammaire/valeurs/plan';
 export {
   couronnesDuMonde,
@@ -971,7 +974,7 @@ export {
 } from './carteEnVue';
 export { etatsPosesDuLieu } from './etatsPosesDesLieux';
 export { DECOR_DU_PLAN_VIDE, decorDuPlan, surligneDeLaRegion, surligneDuDecor, type DecorDuPlan } from './decorDeCarte';
-export { visiteursEnVue, type VisiteurEnVue } from './accueil';
+export { ficheDeLInterlocuteur, visiteursEnVue, type VisiteurEnVue } from './accueil';
 export { accueilDeLArrivee, lieuEnVue, type EngagementDeLOffre, type GesteDuService } from './lieuEnVue';
 export { porteParoleAuLieu, type PorteParole } from './porteParole';
 export { marchandEnVue, renvoiDeLArticle, type MarchandEnVue } from './marchandEnVue';
@@ -1214,7 +1217,7 @@ export { metierDeLaRecrue } from './besoinsDeCompagnie';
 export { engagementDeLaRecrue, type HommePrete } from './piloteDesCompagnies';
 export type { Livre } from '../data/schemas/catalogue/composition';
 export { campDe } from './camps';
-export { etablissementTenu, metierEnVue } from './metiers';
+export { estUnePersonneEnScene, etablissementTenu, metierEnVue } from './metiers';
 export { campEnVue, eclaireursEnVue, ouverturesAuGroupe, type CampEnVue, type EclaireurAuLieu, type LieuVuDuCamp } from './campEnVue';
 export { departVers } from './tourDeCampagne/gestes';
 export { gesteDeResoudreLeTour, ordresDuSiege, siegesEnAttente, tourADerouler } from './tourDeCampagne/sieges';
@@ -1271,6 +1274,7 @@ export {
 } from './persistance/bibliotheque';
 export {
   CADRE,
+  carteEcrite,
   dansLaRegion,
   enVille,
   LARGEUR_DU_SYMBOLE,

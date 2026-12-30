@@ -114,9 +114,11 @@ describe('`null` dans une variante partielle', () => {
     expect(talents({ max: null })).not.toBe('');
   });
 
-  it('une fiche ne déclare pas retirable un champ que l’entrée exige', () => {
-    const entree = nommerChamps(z.strictObject({ duree: z.number().nullable(), note: z.string().optional() }), { duree: { label: 'Durée' }, note: { label: 'Note' } });
-    expect(() => variantOf(entree, ['duree', 'note'], [], ['duree'])).toThrow('duree');
-    expect(() => variantOf(entree, ['duree', 'note'], [], ['note'])).not.toThrow();
+  it('une fiche ne déclare retirable un champ que l’entrée exige que s’il a un état nul', () => {
+    const entree = nommerChamps(z.strictObject({ duree: z.number(), titre: z.string().nullable(), note: z.string().optional() }), { duree: { label: 'Durée' }, titre: { label: 'Titre' }, note: { label: 'Note' } });
+    expect(() => variantOf(entree, ['duree', 'titre', 'note'], [], ['duree'])).toThrow('duree');
+    const variante = variantOf(entree, ['duree', 'titre', 'note'], [], ['titre']);
+    expect(variante.safeParse({ when: { coeur: '5e' }, titre: null }).success).toBe(true);
+    expect(variantOf(entree, ['duree', 'titre', 'note']).safeParse({ when: { coeur: '5e' }, titre: null }).success, 'sans être nommé').toBe(false);
   });
 });

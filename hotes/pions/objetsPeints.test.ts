@@ -1,10 +1,12 @@
 // MyEdO/game#7801
 import { describe, expect, it } from 'vitest';
-import { ACTIONS } from '../../src/noyau/index';
+import { ACTIONS, iconeDeLObjet } from '../../src/noyau/index';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../../src/data/schemas/catalogue/catalogue';
 import type { Combatant } from '../../src/engine/types';
 import { dessinDuSort } from '../../src/noyau/dessinDuSort';
+import { COMMANDES } from '../kit/commandes';
+import { ICONES_DE_L_ACCUEIL } from '../../src/hote/accueil';
 import { objetPeint } from './objetsPeints';
 
 const CAT = catalogueDuProcessus();
@@ -15,6 +17,12 @@ const lanceur = (...talents: { talentId: string; spec: string; times: number }[]
 describe('les objets peints', () => {
   it('chaque action du combat a le sien', () => {
     expect([...new Set(ACTIONS.map((a) => a.icon))].filter((id) => !objetPeint(id))).toEqual([]);
+  });
+
+  it('chaque commande du jeu, chaque entrée de l’écran titre et chaque bien a le sien', () => {
+    const icones = Object.values(COMMANDES).flatMap((c) => ('icone' in c ? c.icone : []));
+    const biens = collectionDuCatalogue('trappings', CAT).map((x) => iconeDeLObjet({ trappingId: x.id }, CAT));
+    expect([...new Set([...icones, ...Object.values(ICONES_DE_L_ACCUEIL), ...biens])].filter((id) => !objetPeint(id))).toEqual([]);
   });
 
   it('chaque sort a le sien, à la couleur de sa magie', () => {

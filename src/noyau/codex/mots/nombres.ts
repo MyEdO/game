@@ -77,6 +77,7 @@ function formuleEnMots(f: Formula, regles: string[] | null, cat: Catalogue): str
   if ('woundsDealt' in f) return t('codex.f.woundsDealt');
   if ('degatsDuCoup' in f) return t('codex.f.degatsDuCoup');
   if ('blessuresMax' in f) return t('codex.f.blessuresMax');
+  if ('blessuresRestantes' in f) return t('codex.f.blessuresRestantes');
   if ('corruption' in f) return t('codex.f.corruption');
   if ('mutations' in f) return t('codex.f.mutations');
   if ('dosesDuJour' in f) return t('codex.f.dosesDuJour', { objet: refLabel('trappings', f.dosesDuJour, undefined, cat) });

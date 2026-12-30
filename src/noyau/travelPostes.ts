@@ -15,11 +15,13 @@
  *    `activiteDeVoyageSupplementaire` : un choix par héros, puis sa bande et son bilan).
  *    EDOC 08 l.90, l.131, l.133, l.195
  */
+import { maxBy } from '../engine/pick';
 import {
   abriTrouve,
   specsAuTest,
   travelActivitySpec,
   travelActivitySpecs,
+  type TravelActivitySpec,
   activitesDeVoyage,
   activitiesFor,
   aggregateActivityOutcomes,
@@ -65,7 +67,7 @@ import type { Applique } from '../engine/faits';
 import { extendedTestSteps, isDoubleRoll } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { appliquerIssueActivite, applyOpsDeLActivite, voiesDeLActivite } from './activityIssue';
-import { rangeeDuPorteur, coutureStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi } from './rollSeam';
+import { rangeeDuPorteur, coutureStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi, type PorteurAVoies } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
 import {
@@ -334,6 +336,9 @@ function soutienDesBetes(s: Jeu & { catalogue: Catalogue }, voyageurs: Voyageurs
   return soutiens;
 }
 
+/** La spec d'un poste à Test, tentable ou non. */
+type SpecPosee = Exclude<TravelActivitySpec, { target: null }>;
+
 /** Les étapes d'une BANDE de postes des `voyageurs` (`postes` : chaque héros et le poste qu'il tient), ids suffixés de
  *  `suffixe` : un jet par poste TESTÉ, un pas d'AFFICHAGE par poste sans Test (Récupérer) ou achevé. Chaque étape et chaque
  *  rangée porte son poste en meta (`metaDuPoste`), chaque étape ses voyageurs (`metaDesVoyageurs`). Ne consomme AUCUN RNG. */
@@ -362,7 +367,29 @@ function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: readonly 
   });
   const soutiens = soutienDesBetes(get(), voyageurs, tenus.flatMap(({ hero, posting, def, spec }) =>
     (spec.test && !spec.refus && chasseAvecDesBetes(def, posting.gibier, cat) ? [{ hero, test: spec.test }] : [])));
-  for (const { hero, posting, def, spec, specs } of tenus) {
+  // Test ÉTENDU (Établir des cartes) : la rangée porte sa progression cumulée (drDone AVANT ce jet, `spec.drTarget`),
+  // que `etapeBilan` accumule. EDOC 08 l.161
+  const rangeeDe = ({ hero, posting, def, specs }: (typeof tenus)[number], spec: SpecPosee, groupe?: PorteurAVoies['groupe']): BatchParticipant => ({
+    ...garanti(rangeeDuPorteur({
+      actor: hero, voies: voiesDeLActivite(spec.refus ? [spec] : specsAuTest(specs)), ...(groupe ? { groupe } : {}),
+      meta: metaDuPoste(posting), cadreDuTest: { activite: { id: def.id, gibier: posting.gibier, milieux } },
+    }, spec.difficulty, cat), hero.id, 'rangée du poste'),
+    ...(spec.drTarget != null ? { extendedDrDone: Math.min(plan?.extendedProgress ?? 0, spec.drTarget), extendedDrTarget: spec.drTarget, extendedDrPartage: true } : {}),
+  });
+  // Ceux d'une même Activité à Test étendu : le plus sûr jette, soutenu de ceux qui le peuvent ; qui ne soutient personne
+  // jette le sien. LDB 12 l.189, l.195-198 ; CRB 076 l.115
+  const etendues = new Map<string, BatchParticipant>();
+  const soutiensDUnAutre = new Set<string>();
+  for (let reste = tenus.flatMap((tenu) => (tenu.spec.drTarget != null && tenu.spec.target != null && !tenu.spec.refus ? [{ tenu, spec: tenu.spec }] : [])); reste.length;) {
+    const meneur = garanti(maxBy(reste, ({ spec }) => spec.target), 'postes', 'meneur d’un Test étendu').item;
+    const autres = reste.filter((t) => t !== meneur && t.tenu.def === meneur.tenu.def).map((t) => t.tenu.hero);
+    const rangee = rangeeDe(meneur.tenu, meneur.spec, { soutiens: () => autres, etendu: true });
+    etendues.set(meneur.tenu.hero.id, rangee);
+    for (const id of rangee.support?.ids ?? []) soutiensDUnAutre.add(id);
+    reste = reste.filter((t) => t !== meneur && !soutiensDUnAutre.has(t.tenu.hero.id));
+  }
+  for (const tenu of tenus) {
+    const { hero, posting, def, spec } = tenu;
     // LDB 12 l.170-186
     const cumul = plan?.extendedProgress ?? 0;
     if (spec.drTarget != null && cumul >= spec.drTarget) {
@@ -373,17 +400,9 @@ function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: readonly 
     if (spec.target == null) {
       // Activité SANS Test (Récupérer) : pas de rangée de jet — un pas d'affichage dont l'applier applique l'issue.
       steps.push(displayStep({ id: `poste-${hero.id}${suffixe}`, kind: 'etapePoste', actorId: hero.id, icon: def.icon, label: dataLabel(def.label), meta: { ...metaDuPoste(posting), ...metaDesVoyageurs(voyageurs) } }));
-    } else {
-      // Test ÉTENDU (Établir des cartes, EDOC 8 l.161) : la rangée porte sa progression cumulée (drDone AVANT ce jet,
-      // `spec.drTarget`), que `etapeBilan` accumule.
+    } else if (!soutiensDUnAutre.has(hero.id)) {
       const betes = soutiens.get(hero.id);
-      batchParts.push({
-        ...garanti(rangeeDuPorteur({
-          actor: hero, voies: voiesDeLActivite(spec.refus ? [spec] : specsAuTest(specs)), ...(betes ? { groupe: { dresses: betes.ids } } : {}),
-          meta: metaDuPoste(posting), cadreDuTest: { activite: { id: def.id, gibier: posting.gibier, milieux } },
-        }, spec.difficulty, cat), hero.id, 'rangée du poste'),
-        ...(spec.drTarget != null ? { extendedDrDone: Math.min(plan?.extendedProgress ?? 0, spec.drTarget), extendedDrTarget: spec.drTarget, extendedDrPartage: true } : {}),
-      });
+      batchParts.push(etendues.get(hero.id) ?? rangeeDe(tenu, spec, betes && { dresses: betes.ids }));
     }
   }
   // Une bande par le mint (`bandStep`) : jets INDÉPENDANTS (#351, cf. l'applier) et POSSESSION posée —

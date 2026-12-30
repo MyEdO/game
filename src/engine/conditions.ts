@@ -157,7 +157,7 @@ import { dropExpiredGrantedMutations } from './corruption';
 import { effetChangeLesArmes, recomputeLoadout } from './items/armesDuPorteur';
 import { rapprocherDesMutations } from './items/usure';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
-import { afflictionsDe, changerLesAfflictions, isFrenzied, isFrenzyCapable, restoreSuppressedPsych } from './psychology';
+import { afflictionsDe, changerLesAfflictions, isFrenzied, isFrenzyCapable, isPsychAfflictionActive, restoreSuppressedPsych } from './psychology';
 import { etatsQuiAgissent, hasActiveFlag } from './activeFlags';
 import { applyActiveEffect } from './effetsActifs';
 import { isFromSpell, lancerDe } from './dispel';
@@ -1786,9 +1786,9 @@ export function incomingAdvantage(target: Combatant, attaque: Weapon['type'], ca
 }
 
 /** Ce que les STATUTS portés (États, Psychologie) et les effets portés ou projetés (op `restriction`) ôtent à `c` — lu
- *  en DONNÉES (`gatingDeStatutSchema`), jamais par-nom. Seule lecture. Agrégation : `sansCouvertDeStructure`, `rampe`,
+ *  en DONNÉES (`gatingDeStatutSchema`), jamais par-nom, une affliction seulement active (`isPsychAfflictionActive`). Seule lecture. Agrégation : `sansCouvertDeStructure`, `rampe`,
  *  `augmentations`, `vol`, `gratuites`, les `ambitions` et les portées `interdit` sont des OU ; `cannotDefend` : `true` d'un seul l'emporte, sinon les
- *  Compétences de chacun s'ajoutent ; `noAction`, `interdit`, `competences`, `elan` et `determination` nomment qui les
+ *  Compétences de chacun s'ajoutent ; `noAction`, `interdit`, `competences`, `elan`, `armure` et `determination` nomment qui les
  *  impose ; le Mouvement prend le PIRE
  *  (`none` > `crawl` > `half` > normal). `crawl` (LDB 16 l.35) est une moitié de Mouvement (`effectiveMovement`)
  *  qui ferme en plus la Course (`refusDeCourse`). `sauf` : les États que le lecteur écarte. */
@@ -1798,13 +1798,13 @@ export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: Cond
   noAction: NomDeDonnee | undefined; cannotDefend: boolean | readonly RefDesignee[]; sansCouvertDeStructure: boolean; movement: MouvementDuStatut; rampe: boolean;
   interdit: ReadonlyMap<Exclude<PorteeDAssaut, 'all'>, NomDeDonnee>; competences: readonly { skill: RefDesignee; source: NomDeDonnee }[];
   augmentationsIgnorees: boolean; determination: NomDeDonnee | undefined; volInterdit: boolean; ambitions: ReadonlySet<string>;
-  elanIntransmissible: NomDeDonnee | undefined; gratuitesPerdues: boolean;
+  elanIntransmissible: NomDeDonnee | undefined; gratuitesPerdues: boolean; armureInterdite: NomDeDonnee | undefined;
 } {
   let noAction: NomDeDonnee | undefined; let rampe = false; let cannotDefend: boolean | readonly RefDesignee[] = false; let sansCouvertDeStructure = false; let movement: MouvementDuStatut = 'normal';
   const interdit = new Map<Exclude<PorteeDAssaut, 'all'>, NomDeDonnee>();
   const competences: { skill: RefDesignee; source: NomDeDonnee }[] = [];
   let augmentationsIgnorees = false; let determination: NomDeDonnee | undefined; let volInterdit = false;
-  const ambitions = new Set<string>(); let elanIntransmissible: NomDeDonnee | undefined; let gratuitesPerdues = false;
+  const ambitions = new Set<string>(); let elanIntransmissible: NomDeDonnee | undefined; let gratuitesPerdues = false; let armureInterdite: NomDeDonnee | undefined;
   const apply = (g: GatingDeStatut | undefined, nom: string): void => {
     if (!g) return;
     const source = dataLabel(nom);
@@ -1821,11 +1821,12 @@ export function conditionGating(c: Combatant, cat: Catalogue, sauf?: (etat: Cond
     for (const id of g.ambitions ?? []) ambitions.add(id);
     if (g.elan) elanIntransmissible ??= source;
     if (g.gratuites) gratuitesPerdues = true;
+    if (g.armure) armureInterdite ??= source;
   };
   for (const cond of etatsQuiAgissent(c)) if (!sauf?.(cond)) apply(entreeDe('etats', cond.id, cat)?.gating, libelleDeRef('etats', { id: cond.id }, undefined, cat));
-  for (const p of afflictionsDe(c, cat)) apply(entreeDe('psychologies', p.type, cat)?.gating, libelleDeRef('psychologies', { id: p.type }, undefined, cat));
+  for (const p of afflictionsDe(c, cat)) if (isPsychAfflictionActive(p, cat)) apply(entreeDe('psychologies', p.type, cat)?.gating, libelleDeRef('psychologies', { id: p.type }, undefined, cat));
   for (const m of passifsSubis(c, cat)) if (m.op.op === 'restriction') apply(m.op.gating, passivePartLine(m, 0, cat).label);
-  return { noAction, cannotDefend, sansCouvertDeStructure, movement, rampe, interdit, competences, augmentationsIgnorees, determination, volInterdit, ambitions, elanIntransmissible, gratuitesPerdues };
+  return { noAction, cannotDefend, sansCouvertDeStructure, movement, rampe, interdit, competences, augmentationsIgnorees, determination, volInterdit, ambitions, elanIntransmissible, gratuitesPerdues, armureInterdite };
 }
 
 /** Ce que les effets portés ou projetés imposent au tour de `c` (op `tourImpose`), chacun nommé, avec le lanceur et le Sort qui
@@ -1860,7 +1861,7 @@ export function cannotDefend(c: Combatant, cat: Catalogue, competence?: RefDesig
   return typeof interdit === 'boolean' ? interdit : !!competence && interdit.some((r) => refCouvre(r, competence));
 }
 
-/** Le porteur perd le couvert de Structure au tir : lu du `gating.sansCouvertDeStructure` des statuts portés. AA 10 l.23 */
+/** Le porteur perd le couvert de Structure, au tir comme au corps à corps : lu du `gating.sansCouvertDeStructure` des statuts portés. AA 10 l.23 */
 export function sansCouvertDeStructure(c: Combatant, cat: Catalogue): boolean {
   return conditionGating(c, cat).sansCouvertDeStructure;
 }

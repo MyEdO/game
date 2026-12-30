@@ -18,7 +18,9 @@ import { etatDeLaJauge, facteurDeLaJauge, noterLeFacteur, oublierLesFacteurs } f
 import { facteursDuConstat, jaugeDuMoral } from '../../engine/crewMorale';
 import { mangerLaCale, noterLeRepas } from '../../engine/provisions';
 import { etatsDesCritiques, remettreLaPiece, synchroniserLesEtatsNavals } from '../../engine/shipCritical';
-import type { Combatant, NavalTraitRef } from '../../engine/types';
+import type { Combatant, LigneDeDR, NavalTraitRef } from '../../engine/types';
+import { RULE_REF } from '../../engine/ruleRefs';
+import { refLabel } from '../../data/schemas/catalogue/libelles';
 import type { Get, Set } from '../flowTypes';
 import type { CampaignVessel, EtatObserve, Jeu } from '../etat';
 import { fixerLUsureDuMateriel } from '../incendieDeCoque';
@@ -27,7 +29,8 @@ import { touchActors } from '../combatOrParty';
 import { faitsDesVivres, navireVise } from '../navireOps';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Applique } from '../../engine/faits';
-import { navireIntact } from '../../engine/seaVoyage';
+import { foulingEffects } from '../../engine/seaNavigation';
+import { navireIntact, sommeDesModificateurs } from '../../engine/seaVoyage';
 
 /** Notifie les abonnés d'une mutation IN-PLACE d'un membre de `party` (héros/`diseases`) — les
  *  appliers de maladie de mer (Scorbut, Mal de mer, Tonneau d'eau) mutent `hero` par référence
@@ -179,6 +182,21 @@ export function voyageShip(get: Get<EtatObserve & Partial<CatalogueDeLaPartie>>,
   hull.cargoEnc = chargeDuNavireDeCampagne(s, cat); // #243 — surcharge (cargoOverload) sur la manœuvre de trajet
   return { vessel, hull };
 }
+
+/** Ce que la carène du navire `vessel` retire à la minute `now` à son M, à sa Manœuvre et à ses Tests de Navigation : ses Salissures,
+ *  et les modificateurs que ses événements de bord y ont posés. MDG 13 l.150-159 ; MDG 15 l.151, l.153, l.170. PUR. */
+export function careneDuNavire(vessel: Pick<CampaignVessel, 'fouling' | 'modificateurs'> | null | undefined, now: number, cat: Catalogue): NonNullable<Combatant['carene']> {
+  const { mMod, manDR, navDR } = foulingEffects(vessel?.fouling?.niveau ?? 0, cat);
+  const pose = (axe: 'm' | 'manDR') => sommeDesModificateurs(vessel?.modificateurs, now, axe);
+  return { m: mMod + pose('m'), manDR: manDR + pose('manDR'), navDR };
+}
+
+/** Ce que la carène du navire de campagne retire à un Test de Navigation. MDG 13 l.159 */
+export const drDeLaCarene = (get: Get): LigneDeDR[] => {
+  const { vessel, gameTime, catalogue } = get();
+  const { navDR } = careneDuNavire(vessel, gameTime, catalogue);
+  return navDR ? [{ label: refLabel('regles', { id: 'salissures-navire' }, undefined, catalogue), famille: 'jet', dr: navDR, ref: RULE_REF['salissures-navire'] }] : [];
+};
 
 /** La coque de trajet quand le voyage porte cette instance du navire de campagne. */
 export function coqueDuNavireDeCampagne(plan: TravelPlan | null | undefined, vessel: CampaignVessel | null | undefined): Combatant | undefined {

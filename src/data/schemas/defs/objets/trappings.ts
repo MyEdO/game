@@ -13,11 +13,19 @@ import { entreeDe } from '../../catalogue/catalogue';
 import { document } from '../../grammaire/document';
 import { listeCle, restreindreSousPortee } from '../../grammaire/collection-cle';
 import { listeSansCle } from '../../grammaire/liste-sans-cle';
-import { ammoRangeModSchema, itemCapabilitiesSchema, reachSchema, weaponDamageSpecSchema, weaponRangeSpecSchema } from '../../grammaire/valeurs/armes';
+import {
+  ammoRangeModSchema,
+  itemCapabilitiesSchema,
+  munitionOrdinaireSchema,
+  reachSchema,
+  weaponDamageSpecSchema,
+  weaponRangeSpecSchema,
+} from '../../grammaire/valeurs/armes';
 import { availabilitySchema, rechargeSchema, preparationSchema, type PreparationId } from '../../grammaire/valeurs/enums';
 import { consumableDurationSchema, periodeDeDoseSchema } from '../../grammaire/valeurs/durees';
 import { contenantSchema, entrainementDeProtheseSchema, OBJETS_DU_PROJET } from '../../grammaire/valeurs/objets';
 import { issueDUsureSchema, matiereDObjetSchema, metalOuGemmeSchema } from '../../grammaire/valeurs/armure';
+import { diceSpecSchema } from '../../grammaire/valeurs/des';
 import { moneySchema } from '../../grammaire/valeurs/monnaie';
 import { saisonSchema } from '../../grammaire/valeurs/meteo';
 import { sizeCategorySchema } from '../../grammaire/valeurs/profil';
@@ -68,7 +76,7 @@ import {
   fabricationSchema,
   modDOuvrageSchema,
 } from '../../grammaire/fabrication';
-import { incidentDeMunitionSchema } from '../../grammaire/incidentDeTir';
+import { ratesPropresSchema } from '../../grammaire/incidentDeTir';
 import { extinctionSchema } from '../../grammaire/localisation';
 import { acheteursPreferesSchema } from '../../grammaire/offreDuMarchand';
 import { outillageSchema } from '../../grammaire/outillage';
@@ -76,7 +84,7 @@ import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } fr
 
 export const file = 'trappings.json';
 export const famille = 'entite';
-export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'preparation', 'preparations', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa', 'penalitesDePort', 'reglesIgnorees', 'onHitEffects', 'remplace', 'maison', 'passive', 'prosthesisTraining', 'derivedWeapon', 'capabilities', 'effects'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'alsoIn', 'descRef', 'qualities', 'availability', 'damage', 'price', 'reach', 'manieAussi', 'qualitesAuChoix', 'dose', 'consumableDuration', 'consumable', 'preparation', 'preparations', 'enc', 'range', 'ammoRangeMod', 'hands', 'subType', 'categorie', 'pa', 'penalitesDePort', 'reglesIgnorees', 'onHitEffects', 'remplace', 'maison', 'passive', 'prosthesisTraining', 'derivedWeapon', 'capabilities', 'effects', 'incidentDeTir', 'reserveeA', 'munitions', 'munitionOrdinaire'] as const;
 
 export const apparenceDObjetSchema = nommerChamps(z.strictObject({
   shape: ref('apparence', undefined, RACINE_D_APPARENCE).optional(),
@@ -151,6 +159,10 @@ export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   indirect: z.boolean().optional(),
   /** ADE II 08 l.251-253. */
   minRangeBand: z.enum(RANGEES_DE_REGLE['portee-d-une-arme']).optional(),
+  /** LRCC 21 l.255 */
+  minRangeM: z.number().positive().optional(),
+  /** LRCC 21 l.185 */
+  munitionOrdinaire: munitionOrdinaireSchema.optional(),
   perteSansEquipe: consequenceDeManiementSchema.optional(),
   onHitEffects: z.array(triggeredEffectSchema).optional(),
   /** AA 08 l.482, l.517 ; AA 10 l.150, l.198-221 ; MDG 12 l.412-426 ; ADE II 02 l.709 */
@@ -168,6 +180,8 @@ export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   rendu: { label: 'Rendu du coup', hint: 'Rendu visuel et sonore de l’arme à la place de celui de son Groupe' },
   indirect: { label: 'Tir indirect', hint: 'Tir en arc qui vise une case' },
   minRangeBand: { label: 'Portée minimale de tir', hint: 'Bande sous laquelle l’arme ne peut pas tirer' },
+  minRangeM: { label: 'Portée minimale de tir (m)', hint: 'Distance en mètres sous laquelle l’arme ne peut pas tirer' },
+  munitionOrdinaire: { label: 'Munition ordinaire', hint: 'Portée et Dégâts de l’arme quand sa munition n’a pas l’Atout nommé' },
   perteSansEquipe: {
     label: 'Perte sans équipe',
     hint: 'Qualités que l’arme perd quand son tireur n’a ni servant ni allié adjacent',
@@ -214,7 +228,7 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   preparations?: readonly { id: PreparationId; consumable?: unknown; consumableDuration?: unknown }[];
   lecture?: object;
   ecriture?: object;
-  variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace' | 'consumable' | 'consumableDuration' | 'preparation' | 'preparations'>>)[];
+  variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace' | 'consumable' | 'consumableDuration' | 'preparation' | 'preparations' | 'incidentDeTir'>>)[];
 };
 
 /** Les Atouts au choix du profil `id` figurent parmi ses Qualités, chacun une fois. AA 08 l.67-77 */
@@ -331,7 +345,9 @@ const doc = document(
     /** DPG 30 l.151 */
     sousLaFlottaison: ref('localisationDeCoque').optional(),
     /** DPG 30 l.159-167 */
-    incidentDeTir: incidentDeMunitionSchema.optional(),
+    incidentDeTir: ratesPropresSchema.nullable().optional(),
+    /** LRCC 21 l.288 */
+    chargeurTire: diceSpecSchema.optional(),
     localisation: z.string().nullable().optional(),
     pa: z.number().nullable().optional(),
     penalitesDePort: z.array(penaliteDePortSchema).optional(),
@@ -501,7 +517,8 @@ const doc = document(
       hint: 'Fraction, ou mètres ajoutés ou retranchés à la Portée de l’arme',
     },
     sousLaFlottaison: { label: 'Frappe sous la flottaison', hint: 'La munition de siège n’atteint que ce qui est dans l’eau, et touche une coque à cette Localisation sans la tirer' },
-    incidentDeTir: { label: 'Ratés de la munition', hint: 'Remplacent l’Incident de Tir de l’arme de siège qui la tire' },
+    incidentDeTir: { label: 'Ratés propres', hint: 'Remplacent l’Incident de Tir du cœur ; ceux de la munition passent avant ceux de l’arme ; vide dans une variante : ceux du cœur' },
+    chargeurTire: { label: 'Chargeur tiré', hint: 'Les tirs que contient la munition se jettent au premier tir qui suit la recharge, à la place de l’Indice d’À répétition' },
     localisation: { label: 'Localisation protégée', hint: 'Zone du corps couverte par l’armure' },
     pa: { label: 'Points d’armure' },
     penalitesDePort: { label: 'Pénalités de port', hint: 'Pénalités propres à la pièce portée, en plus de celles de son type d’armure' },
@@ -626,8 +643,10 @@ const doc = document(
             ctx.addIssue({ code: 'custom', path: ['lecture'], message: `${e.id} : l'objet qui lance un Sort le tient de sa fiche (\`lecture.spell\`) ou de sa spécialisation (\`specsSource\` « sorts »), jamais des deux` });
           if (e.ecriture && !e.lecture)
             ctx.addIssue({ code: 'custom', path: ['ecriture'], message: `${e.id} : un objet s’écrit quand il se lit (\`lecture\`)` });
-          for (const champ of ['sousLaFlottaison', 'incidentDeTir'] as const) if (e[champ] !== undefined && e.categorie !== 'ammunition')
-            ctx.addIssue({ code: 'custom', path: [champ], message: `${e.id} : seule une munition porte ce champ` });
+          if (e.sousLaFlottaison !== undefined && e.categorie !== 'ammunition')
+            ctx.addIssue({ code: 'custom', path: ['sousLaFlottaison'], message: `${e.id} : seule une munition porte ce champ` });
+          if ([e, ...(e.variants ?? [])].some((v) => v.incidentDeTir) && e.categorie !== 'ammunition' && e.categorie !== 'distance')
+            ctx.addIssue({ code: 'custom', path: ['incidentDeTir'], message: `${e.id} : seule une arme à distance ou une munition porte ce champ` });
           affinerLesQualites(e, e, ctx);
           e.variants?.forEach((variante, i) => affinerLesQualites({ ...e, categorie: variante.categorie ?? e.categorie }, {
             qualities: variante.qualities ?? e.qualities,

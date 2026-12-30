@@ -2,8 +2,8 @@ import { nommerChamps, nommerNoeud, metaDesChamps } from '../meta';
 import { tableTotale } from '../../../../lib/tableTotale';
 import { z } from 'zod';
 import { REACH_LABELS, REACH_VARIABLE } from '../../../../engine/types';
-import { enumNomme } from './enums';
 import { ref } from '../ref';
+import { enumNomme } from './enums';
 
 /** `ReachValue` (`src/engine/types.ts`) : les SEPT longueurs de l'axe d'Allonge (LDB 62 l.156-164) ou
  *  « Variable » (Arme improvisée, l.31). Vocabulaire FERMÉ, validé au CHARGEMENT (fail-fast) : hors de
@@ -25,6 +25,11 @@ export const weaponDamageSpecSchema = z.union([
 
 /** `WeaponRangeSpec` : mètres fixes, ou Bonus de Force × bf (armes de jet). */
 export const weaponRangeSpecSchema = z.union([nommerNoeud(z.number(), { label: 'mètres' }), nommerChamps(z.strictObject({ bf: z.number() }), { bf: { label: 'Bonus de Force' } })]);
+
+/** La Portée et les Dégâts d'une arme quand sa munition n'a pas l'Atout `sans`. */
+export const munitionOrdinaireSchema = nommerChamps(z.strictObject({ sans: ref('quality'), range: weaponRangeSpecSchema, damage: weaponDamageSpecSchema }), {
+  sans: { label: 'sans l’Atout' }, range: { label: 'Portée' }, damage: { label: 'Dégâts' },
+});
 
 /** `AmmoRangeMod` : fraction de la Portée de l'arme, ou ± mètres. */
 export const ammoRangeModSchema = z.union([nommerChamps(z.strictObject({ facteur: z.number() }), { facteur: { label: 'Multiplicateur' } }), nommerChamps(z.strictObject({ add: z.number() }), { add: { label: 'Ajout' } })]);

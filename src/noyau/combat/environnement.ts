@@ -50,7 +50,14 @@ import {
   pickAttackWeaponList,
   tropCourteDuBord,
 } from '../mount';
-import { distanceDeCombat, lineOfSightCover, pointVise, corpsInterposes, makeLosMemo, pointDeVueDe } from '../monde/lineOfSight';
+import {
+  distanceDeCombat,
+  lineOfSightCover,
+  pointVise,
+  corpsInterposes,
+  makeLosMemo,
+  pointDeVueDe,
+} from '../monde/lineOfSight';
 import type { PointDeVue } from '../monde/lineOfSight';
 import {
   couvertContreLeCoup,
@@ -109,12 +116,14 @@ export function firedAttackBlock(get: Get, active: Combatant, target: Combatant,
   const resolveTrapping = objetDuNarratif(get().campaignNarratif, get().catalogue);
   // PORTÉE MINIMALE d'une machine de siège (ADE II 8 l.251/253) : REFUS (pas un malus) si la cible est
   // plus PROCHE que la bande minimale de l'arme — machines à distance : pas de Bout Portant (l.253) ;
-  // trébuchet/mortier : rien sous la Portée Courte (l.251). DONNÉE générique `w.minRangeBand` (pas un flag par-machine).
-  if (w.minRangeBand) {
+  // trébuchet/mortier : rien sous la Portée Courte (l.251) ; le mortier à globes compte en mètres (LRCC 21 l.255).
+  if (w.minRangeBand || w.minRangeM) {
     const distanceTiles = distanceDeLAttaque(get(), active, target, w, get().catalogue);
     const rangeM = porteeDeTir(resolveTrapping, active, w, get().catalogue);
-    if (rangeM != null && belowMinRangeBand(distanceTiles, rangeM, w.minRangeBand, sceneMetresPerTile(get().scene), active, target, get().catalogue))
-      return { motif: 'tirTropProche', arme: dataLabel(w.label), bande: dataLabel(garanti(rangeBandName(distanceTiles, rangeM, sceneMetresPerTile(get().scene), active, target, get().catalogue), w.uid, 'bande de portée du tir trop proche')) };
+    const metresPerTile = sceneMetresPerTile(get().scene);
+    const bande = rangeM == null ? null : rangeBandName(distanceTiles, rangeM, metresPerTile, active, target, get().catalogue);
+    if (rangeM != null && bande && ((w.minRangeBand && belowMinRangeBand(distanceTiles, rangeM, w.minRangeBand, metresPerTile, active, target, get().catalogue)) || distanceTiles * metresPerTile < (w.minRangeM ?? 0)))
+      return { motif: 'tirTropProche', arme: dataLabel(w.label), bande: dataLabel(bande) };
   }
   // Pièce d'artillerie à ARC (poste) : ne porte que dans son arc. NAVAL = relatif au cap de la coque support
   // (`shipOfCrew` → `capEnCombat`, `ship.pos`). EMPLACEMENT AU SOL (siège) : pas de coque (`shipOfCrew`
@@ -221,7 +230,8 @@ export function attackEnv(
     const occupants = battle.combatants
       .filter((c) => c.id !== attacker.id && c.id !== target.id && !isOutOfAction(c, cat) && !isInanimate(c));
     const depuis = pointDeVueDe(attacker, attacker.pos!);
-    const los = lineOfSightCover(scene, depuis, viseeDe(depuis), corpsInterposes(occupants), voile, cat);
+    const regard = (sansStructure: boolean) => lineOfSightCover(scene, depuis, viseeDe(depuis), corpsInterposes(occupants), voile, cat, sansStructure);
+    const los = regard(false);
     // Temps du lieu (`meteoDuLieu`) : EDOC 8 l.76, l.82, l.127.
     if (tirEmpecheParLeTemps(temps, weapon, objetSourceDeLArme(attacker, weapon), cat)) return { env, blocked: 'temps' };
     if (los.blocked && !weapon.indirect) return { env, blocked: 'ligneDeVue' }; // LDB 13 l.114 ; DPG 27 l.38
@@ -233,7 +243,7 @@ export function attackEnv(
     // Commandant d'équipe (AA 13 l.29-35) : un chef de pièce dirigé tire au score de Projectiles de son
     // commandant — re-validé ICI (vivant + à portée de voix) → un delta sur la base du chef (aperçu ET résolution).
     poser(teamCommandMod(scene, attacker, weapon, battle.combatants));
-    couvrir(couvertContreLeTir(scene, los, attacker, corpsA!, corpsC!, target, battle.combatants, cat));
+    couvrir(couvertContreLeTir(scene, (sansStructure) => (sansStructure ? regard(true) : los), attacker, corpsA!, corpsC!, target, battle.combatants, cat));
     obscurite.forEach(poser); // sommée sous le plafond de `combineMods` (LDB 14 l.95)
     // Tir en bougeant (LDB 14 l.70 ; CRB 036 l.161) : sous `avantLeTir`, le seul déplacement déjà parcouru avant l'Action de
     // qui tient le tour ; sinon si l'on bouge ET tire au même Round. Le Mouvement étant

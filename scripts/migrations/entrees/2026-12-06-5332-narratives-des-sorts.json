@@ -2571,24 +2571,15 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "grantWeapon",
-                  "label": "Épée ardente de Rhuin",
-                  "damage": 6,
-                  "subType": {
-                    "id": "base"
-                  },
-                  "reach": "Moyenne",
-                  "hands": 1,
-                  "qualities": [
+                  "op": "augmentWeapon",
+                  "requiresWeapon": [
+                    "epee"
+                  ],
+                  "addQualities": [
                     "magique",
                     "percutante"
                   ],
-                  "objet": {
-                    "id": "arme-simple"
-                  },
-                  "teinte": {
-                    "id": "ardente-de-rhuin"
-                  },
+                  "damage": 6,
                   "onHitEffects": [
                     {
                       "trigger": "onHit",

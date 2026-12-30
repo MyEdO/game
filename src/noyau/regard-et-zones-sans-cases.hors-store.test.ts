@@ -95,6 +95,10 @@ describe('le regard', () => {
     const ronde = en(26, 12.4, 2), pres = en(26, 4), rue = en(26, 1), derriere = en(26, 20);
     expect(vues(scene, ronde, rue, pres, derriere)).toEqual(['none', 'moyenne', 'cachée']);
     expect(vue(scene, rue, ronde)).toEqual({ blocked: false, cover: 'totale' });
+    // Qui ne se sert pas de la Structure n'en a pas le couvert, et elle arrête toujours le tir. AA 10 l.23
+    const nu = (de: Lieu, vers: Lieu) => lineOfSightCover(scene, de, vers, [], SANS_VOILE, cat, true);
+    expect(nu(rue, ronde)).toEqual({ blocked: false, cover: 'none' });
+    expect(nu(rue, derriere).blocked).toBe(true);
     // La courtine porte la ronde : au sol, on ne voit pas au travers.
     expect(vues(scene, rue, derriere)).toEqual(['cachée']);
   });
@@ -103,6 +107,7 @@ describe('le regard', () => {
     const nue = bati([]), avec = (id: string) => ({ ...nue, entities: [...nue.entities, decor(id, en(20, 20))] });
     const [de, vers] = [en(16, 20), en(22, 20)];
     expect(['tonneau', 'haie-vive', 'statue', 'four-a-pain'].map((id) => vues(avec(id), de, vers)[0])).toEqual(['none', 'imparfaite', 'totale', 'cachée']);
+    expect(lineOfSightCover(avec('statue'), de, vers, [], SANS_VOILE, cat, true), 'un décor n’est pas une Structure').toEqual({ blocked: false, cover: 'totale' });
     // La caisse a 0,92 m : de loin, elle cache la taille de qui est derrière ; de près, l'œil passe au-dessus.
     expect([en(8, 20), en(16, 20)].map((oeil) => vues(avec('caisse'), oeil, en(20.8, 20))[0])).toEqual(['moyenne', 'none']);
     // Un décor posé en route, qu'un corps traverse, couvre aussitôt.
@@ -123,8 +128,8 @@ describe('le regard', () => {
     const voit = () => true;
     expect(pointVise(scene, { ...en(5, 5), size: 'moyenne' }, geant, voit, cat)).toMatchObject({ size: 'monstrueuse' });
     const homme = pose(scene, en(9.4, 9.4)), derriere = pose(scene, en(10.7, 9.6));
-    expect(couvertDuCoup(scene, { pos: homme.pos! }, { pos: derriere.pos! }, cat)).toBe('none');
-    expect(couvertDuCoup(scene, { pos: pose(scene, en(9.6, 11)).pos! }, { pos: pose(scene, en(10.5, 9.6)).pos! }, cat)).toBe('totale');
+    expect(couvertDuCoup(scene, { pos: homme.pos! }, { pos: derriere.pos! }, false, cat)).toBe('none');
+    expect(couvertDuCoup(scene, { pos: pose(scene, en(9.6, 11)).pos! }, { pos: pose(scene, en(10.5, 9.6)).pos! }, false, cat)).toBe('totale');
   });
 
   it('s’arrête à la fumée, traversée, dedans ou devant', () => {

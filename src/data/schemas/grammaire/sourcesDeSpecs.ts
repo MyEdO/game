@@ -46,6 +46,7 @@ export const LIBELLE_AU_LABEL = { champs: ['label'] } as const satisfies Libelle
  *  Corruption : `LDB 85 l.85`, `LDB 19 l.33-56` ; Venin : `LDB 85 l.423`, `LDB 12 l.143-151` ;
  *  Cibles psy : `LDB 21 l.19`, `l.75` ; Groupes d'appartenance (`CIBLE_D_APPARTENANCE`) : `LDB 10 l.1051`, #3045 ; Potions : `VDM 12 l.362` ; Remèdes : `CRB 097 l.37`, `CRB 039 l.211-215` ;
  *  Poisons : `ZI 13 l.547` ; Métiers : `LDB 69 l.5-30`, `LDB 08 l.1130` ; Créatures visées : `ADE II 04 l.118-133` ; Créatures à dépecer : `ZI 13 l.317-383` ; Astres : `ADE II 04 l.167` ; Sorts : `VDM 12 l.57` ;
+ *  Vices : `ADE II 02 l.257` ;
  *  Runes : `DPG 33 l.41`, `34 l.5-15`, `l.77` ;
  *  Métaux et gemmes : `DPG 34 l.289` ;
  *  Terrains d'élection : `LDB 10 l.117`, `CRB 115 l.292` ;
@@ -61,6 +62,7 @@ export const SOURCES_DE_SPECS = {
   seaShanties: { univers: 'sea-shanties.json', libelle: LIBELLE_AU_LABEL },
   careers: { univers: 'careers.json', libelle: LIBELLE_AU_LABEL },
   ciblesPsy: { univers: 'groups.json', libelle: LIBELLE_AU_LABEL },
+  vices: { univers: 'groups.json?vice', libelle: LIBELLE_AU_LABEL },
   diseases: { univers: 'maladies.json', libelle: LIBELLE_AU_LABEL },
   sizes: { univers: 'sizes.json#cranCRB', libelle: { vocabulaire: 'tailles' } },
   mutations: { univers: 'mutations.json', libelle: LIBELLE_AU_LABEL },

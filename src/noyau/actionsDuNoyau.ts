@@ -486,7 +486,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  l'offre, rejoindre, marcher, refuser, annuler) ; la marche se joue en une passe, pas à pas, sauts compris
    *  (`marcherLeChemin`), et s'arrête au premier pas qui ne se joue plus. */
   cliquerLaCase: (pt: Pt, entite?: IdDuClic, opts?: OptionsDuClic) => void;
-  /** Ouvre ou ferme la porte d'un accès que le mobile du monde emprunte (`portesDuMobile`) : en combat toute porte,
+  /** Ouvre ou ferme la porte d'un accès que le mobile du monde emprunte, ou les volets qu'il touche, d'une Action (`portesDuMobile`) : en combat toute porte,
    *  en exploration une porte fermée, ou toute porte du bâti d'une scène au déplacement libre ; tenue par un verrou,
    *  elle ne cède qu'au `moyen` offert (`moyensDeLaPorte`). Rend `true` si la porte a bougé ou si le moyen se joue. */
   actionnerLaPorte: (porte: IdDePorte, moyen?: MoyenDOuverture) => boolean;

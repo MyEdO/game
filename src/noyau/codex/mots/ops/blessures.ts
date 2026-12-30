@@ -39,7 +39,7 @@ export const MOTS_DES_BLESSURES = {
     const pa = o.ignoreAP ? t('codex.fiche.ignorePa') : o.bypassArmour === undefined ? '' : t('codex.fiche.ignorePaDe', { pa: libelleDesPAIgnores(o.bypassArmour) });
     return t('codex.op.blessures.projectile', { n: humanizeFormula(o.amount, cat), pa, be: o.ignoreTB ? t('codex.fiche.ignoreBe') : '', lieu: o.localisation ? t('codex.op.blessures.aLaLocalisation', { loc: HIT_LOCATION_LABELS[o.localisation] }) : o.localisationAuHasard ? t('codex.op.blessures.localisationAuHasard') : '' });
   }
-    return `${t('codex.op.blessures', { n: humanizeFormula(o.amount, cat), s: plural(o.amount, '', 's') })}${o.parDR ? t('codex.op.blessures.parDR', { echelle: humanizePerSL(o.parDR) }) : ''}${o.ignoreTB === false ? t('codex.op.blessures.reduit') : ''}${o.localisationAuHasard ? t('codex.op.blessures.localisationAuHasard') : o.apFrom === 'jambe' ? t('codex.op.blessures.uneJambe') : ''}${o.ignoreAP === false ? '' : t('codex.op.blessures.ignorerLesPA')}${o.bypassArmour === 'metal' ? t('codex.op.blessures.metal') : o.bypassArmour === 'nonMagic' ? t('codex.op.blessures.nonMagique') : ''}`;
+    return `${t('codex.op.blessures', { n: humanizeFormula(o.amount, cat), s: plural(o.amount, '', 's') })}${o.parDR ? t('codex.op.blessures.parDR', { echelle: humanizePerSL(o.parDR) }) : ''}${o.ignoreTB === false ? t('codex.op.blessures.reduit') : ''}${o.localisationAuHasard ? t('codex.op.blessures.localisationAuHasard') : o.apFrom === 'jambe' ? t('codex.op.blessures.uneJambe') : o.epargneLeMembrePerdu ? t('codex.op.blessures.aLaLocalisation', { loc: HIT_LOCATION_LABELS[o.localisation!] }) + t('codex.op.blessures.membrePerdu') : ''}${o.ignoreAP === false ? '' : t('codex.op.blessures.ignorerLesPA')}${o.bypassArmour === 'metal' ? t('codex.op.blessures.metal') : o.bypassArmour === 'nonMagic' ? t('codex.op.blessures.nonMagique') : ''}`;
   },
   heal: (o, cat) => {
     const n = humanizeFormula(o.amount, cat);
@@ -89,7 +89,7 @@ export const MOTS_DES_BLESSURES = {
   critiqueFatal: () => t('codex.op.critiqueFatal'),
   premierCoupAmorti: (o, cat) => t('codex.op.premierCoupAmorti') + pendant(o, cat),
   lifeSteal: (o) => t('codex.op.volDeVie', { num: o.num, den: o.den }) + (o.maximum ? t('codex.op.volDeVie.max') : ''),
-  fall: (o, cat) => 'table' in o.hauteur ? humanizeFall(o.hauteur.table.id, cat) : t('codex.chute.metres', { m: humanizeFormula(o.hauteur.metres, cat) }) + metresParDR(o.hauteur.parDR, cat) + (o.hauteur.max === undefined ? '' : t('codex.op.modificateurDeTrait.max', { max: humanizeFormula(o.hauteur.max, cat) })),
+  fall: (o, cat) => 'appui' in o.hauteur ? t('codex.chute.appui') : 'table' in o.hauteur ? humanizeFall(o.hauteur.table.id, cat) : t('codex.chute.metres', { m: humanizeFormula(o.hauteur.metres, cat) }) + metresParDR(o.hauteur.parDR, cat) + (o.hauteur.max === undefined ? '' : t('codex.op.modificateurDeTrait.max', { max: humanizeFormula(o.hauteur.max, cat) })),
   premierEvite: (o, cat) => {
     const periode = libelleDeValeur(periodeDuPremierEviteSchema, o.periode);
     if (o.quoi === 'etat') return t(o.periode === 'toujours' ? 'codex.op.premierEvite.etat.toujours' : 'codex.op.premierEvite.etat', { etat: refLabel('etats', o.etat, undefined, cat), periode });

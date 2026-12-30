@@ -11,6 +11,12 @@ export const campEnVue = (etat: Parameters<typeof blocDuGroupe>[0], c: Parameter
   return camp === 'neutre' ? camp : camp === blocDuGroupe(etat) ? 'groupe' : 'ennemis';
 };
 
+/** Le camp du personnage `c` de la scène en vue, l'entité `id` : `neutre` s'il n'est l'adversaire d'aucune de ses rencontres. MyEdO/game#7827 */
+export const campDuPersonnage = (etat: Parameters<typeof campEnVue>[0] & Pick<Jeu, 'scene'>, c: Parameters<typeof campEnVue>[1], id: string): CampEnVue => {
+  const camp = campEnVue(etat, c);
+  return camp === 'ennemis' && !etat.scene?.encounters.some((r) => r.members?.some((m) => m.camp !== 'groupe' && m.entityId.id === id)) ? 'neutre' : camp;
+};
+
 /** Un camp et le nom qui le dit à l'écran (`nomDuCamp`). */
 export interface Banniere { camp: CampDeLaRencontre; nom: string }
 /** La bannière du camp `camp` dans la bataille de `etat` : quand elle oppose plus de deux camps, un seul adversaire ne se dit que

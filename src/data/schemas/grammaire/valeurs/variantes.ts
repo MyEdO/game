@@ -38,7 +38,7 @@ export const variantWhenSchema = nommerChamps(z.strictObject({
  * l'ancre ; `folioIntegrity.mjs` les découvre à toute profondeur (#563).
  *
  * `null` retire de l'entrée effective un champ FACULTATIF ; un champ que l'entrée exige le refuse, nullable ou non : sa
- * valeur de base ne disparaît pas sous une édition (#7362).
+ * valeur de base ne disparaît pas sous une édition (#7362), sauf un nullable que `nullables` nomme (`titre`, SWC 06).
  *
  * `exigees` : les champs qu'une variante COMPLÈTE déclare tous, `null` disant le champ absent de l'entrée effective ;
  * une variante qui en omet un ne se charge pas (#6165). `nullables` : les champs qu'elle PEUT déclarer `null` sans les
@@ -50,7 +50,7 @@ export function variantOf<T extends z.ZodRawShape, K extends Extract<keyof T, st
   exigees: readonly K[] = [],
   nullables: readonly K[] = [],
 ) {
-  const obliges = nullables.filter((cle) => !((entrySchema.shape[cle] as unknown) instanceof z.ZodOptional));
+  const obliges = nullables.filter((cle) => ![z.ZodOptional, z.ZodNullable].some((facultatif) => (entrySchema.shape[cle] as unknown) instanceof facultatif));
   if (obliges.length) throw new Error(`variantOf : ${obliges.join(', ')} ne se retire pas, l'entrée l'exige.`);
   const retirables = new Set<string>([...exigees, ...nullables]);
   const mask = tableTotale(resolved, () => true);
@@ -59,7 +59,7 @@ export function variantOf<T extends z.ZodRawShape, K extends Extract<keyof T, st
     (entrySchema.pick(mask as Parameters<typeof entrySchema.pick>[0]) as unknown as z.ZodObject<Pick<T, K>>).partial()
       .extend(tableTotale(resolved, (cle) => {
         const champ = entrySchema.shape[cle] as unknown as z.ZodType;
-        if (!(champ instanceof z.ZodOptional)) return (champ instanceof z.ZodNullable ? champ.unwrap() as z.ZodType : champ).optional();
+        if (!(champ instanceof z.ZodOptional)) return (champ instanceof z.ZodNullable && !nullables.includes(cle) ? champ.unwrap() as z.ZodType : champ).optional();
         const valeur = champ.unwrap() as z.ZodType;
         return (retirables.has(cle) ? valeur.nullable() : valeur).optional();
       }))

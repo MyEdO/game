@@ -342,6 +342,8 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
 export const routePerilSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.strictObject({
   label: z.string(),
   chance: z.number(),
+  /** Sous quelle condition le péril se tire ; absente, chaque jour. */
+  when: conditionCondCtxSchema.optional(),
   effects: listeSansCle(z.array(effectSchema)),
 }), (lire) => {
   const cat = lire.catalogueLu('trait', 'groupe');
@@ -349,7 +351,7 @@ export const routePerilSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues
     refuserLesIndividus(peril.effects, ctx, 'une péripétie de route', cat());
     refuserLesParticipantsHorsDuTest(peril.effects, ctx, 'effects');
   };
-}), PORTEES_DE_LA_SCENE, 'vide'), { label: { label: "libellé" , texte: { regime: "designation"} }, chance: { label: "probabilité" }, effects: { label: "effets" } });
+}), PORTEES_DE_LA_SCENE, 'vide'), { label: { label: "libellé" , texte: { regime: "designation"} }, chance: { label: "probabilité" }, when: { label: "condition" }, effects: { label: "effets" } });
 
 /** Une référence à un lieu de la carte, extrémité de route ou départ de billet. */
 type RefDuLieu = NonNullable<z.output<typeof routeBilletSchema>['depuis']>;
@@ -392,6 +394,8 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
   speed: z.partialRecord(travelModeSchema, z.number(), { error: (iss) => (iss as { issues?: readonly { message: string }[] }).issues?.[0]?.message }).optional(),
   /** Seuil du d10 quotidien de péripétie (`LDB 51 l.208`) ; 0 = désactivé. */
   perilDie: z.number().optional(),
+  /** La table de rencontre que tire son dé du jour, à la place de toute autre. MSRC 10 l.5 */
+  rencontres: ref('table', undefined, 'tiree').optional(),
   perils: z.array(routePerilSchema).optional(),
   /** Cible du « Attaqués ! » ; `at` = ancrage DÉTERMINISTE en mer (fraction 0-1, défaut 0.5, #212). */
   ambush: nommerChamps(z
@@ -403,6 +407,8 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
   region: ref(REGIONS_DE_LA_CARTE).optional(),
   /** La voie de la route ; sans elle, la route se voyage à la procédure `route`. MSRC 07 l.11-17 ; MDG 13 l.9 */
   voie: ref('voieDeDeplacement').optional(),
+  /** Le malus des Tests de Navigation sur ses eaux fluviales. MSR 06 l.46 */
+  navPenalty: z.number().int().max(-1).optional(),
   seaHeading: windDirectionSchema.optional(),
   /** Le Détroit que traverse la route de mer, et où va son courant. MDG 13 l.499-509 */
   detroit: ref('detroit').optional(),
@@ -411,6 +417,8 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
   peage: ref('reseauRoutier').optional(),
   /** Le nombre d'écluses de la route fluviale, chacune un poste de péage. MSRC 06 l.42-44 */
   ecluses: z.number().int().min(1).optional(),
+  /** La table de rencontre tirée à l'approche de chacune. MSRC 06 l.87-89 */
+  rencontresALEcluse: ref('table', undefined, 'tiree').optional(),
   /** L'extrémité où descend le cours d'une route de procédure `fleuve`, ou son eau sans courant (canal, lac) : l'un des deux y est exigé, et aucun ailleurs. LDB 51 l.197 ; CRB 032 l.69 ; CRB 076 l.175 */
   aval: ref(LIEUX_DE_LA_CARTE).optional(),
   /** Le courant ne change la vitesse dans aucun sens. LDB 52 l.106 ; CRB 078 l.137 */
@@ -455,7 +463,7 @@ export const mapRouteSchema = nommerChamps(affinerAvecCatalogues(z.strictObject(
     for (const [mode, billet] of Object.entries(route.billets ?? {}))
       for (const message of fautesDuBillet(route, mode, billet, cat())) ctx.addIssue({ code: 'custom', path: ['billets', mode], message });
   };
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, a: { label: "extrémité de départ" , texte: { regime: "technique"} }, b: { label: "extrémité d’arrivée" , texte: { regime: "technique"} }, from: { label: "provenance" , texte: { regime: "technique"} }, km: { label: "kilomètres" }, etapes: { label: "étapes" }, modes: { label: "modes" , texte: { regime: "technique"} }, billets: { label: "billets" , texte: { regime: "technique"} }, speed: { label: "vitesse" , texte: { regime: "technique"} }, perilDie: { label: "dé de péril" }, perils: { label: "périls" }, ambush: { label: "embuscade" }, inns: { label: "auberges" }, region: { label: "région", texte: { regime: "technique" } }, voie: { label: "voie" }, seaHeading: { label: "cap en mer"  }, detroit: { label: "Détroit" }, courantDuDetroit: { label: "courant du Détroit", hint: "Où il va" }, peage: { label: "péage", texte: { regime: "technique" } }, ecluses: { label: "écluses" }, aval: { label: "aval", hint: "L’extrémité où l’eau descend", texte: { regime: "technique" } }, courantNegligeable: { label: "courant négligeable", hint: "L’eau descend vers l’aval sans changer la vitesse d’un bateau" }, sansCourant: { label: "sans courant", hint: "Un canal, un lac" }, horsPiste: { label: "hors-piste" }, riverPerils: { label: "périls fluviaux" }, ...META_DE_L_ACCES, riverExposure: { label: "exposition fluviale" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, provenances: { label: "provenances" } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, a: { label: "extrémité de départ" , texte: { regime: "technique"} }, b: { label: "extrémité d’arrivée" , texte: { regime: "technique"} }, from: { label: "provenance" , texte: { regime: "technique"} }, km: { label: "kilomètres" }, etapes: { label: "étapes" }, modes: { label: "modes" , texte: { regime: "technique"} }, billets: { label: "billets" , texte: { regime: "technique"} }, speed: { label: "vitesse" , texte: { regime: "technique"} }, perilDie: { label: "dé de péril" }, rencontres: { label: "table des rencontres du jour", hint: "Vide : celles du profil de voyage ou du Cœur" }, perils: { label: "périls" }, ambush: { label: "embuscade" }, inns: { label: "auberges" }, region: { label: "région", texte: { regime: "technique" } }, voie: { label: "voie" }, navPenalty: { label: "malus de Navigation", hint: "Aux Tests de Navigation du bateau sur ce fleuve" }, seaHeading: { label: "cap en mer"  }, detroit: { label: "Détroit" }, courantDuDetroit: { label: "courant du Détroit", hint: "Où il va" }, peage: { label: "péage", texte: { regime: "technique" } }, ecluses: { label: "écluses" }, rencontresALEcluse: { label: "table des rencontres à l’écluse" }, aval: { label: "aval", hint: "L’extrémité où l’eau descend", texte: { regime: "technique" } }, courantNegligeable: { label: "courant négligeable", hint: "L’eau descend vers l’aval sans changer la vitesse d’un bateau" }, sansCourant: { label: "sans courant", hint: "Un canal, un lac" }, horsPiste: { label: "hors-piste" }, riverPerils: { label: "périls fluviaux" }, ...META_DE_L_ACCES, riverExposure: { label: "exposition fluviale" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, provenances: { label: "provenances" } });
 
 /** `WorldMapParams` — réglages RAW de voyage au niveau CARTE, tous paramétrables. */
 export const worldMapParamsSchema = nommerChamps(z.strictObject({

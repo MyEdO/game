@@ -121,7 +121,7 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
     const munition = (uid: string): ItemInstance => ({ uid, kind: 'ammo', label: uid, subType: 'groupe-de-test', qty: 5, qualities: [], enc: 0, equipped: false });
     const chargee = () => arme(1, { subType: 'groupe-de-test', loaded: true, ammoUid: 'am1', loadedAmmoUid: 'am1' });
     const bascule = (talents: Combatant['talents']) => {
-      const banc = auTour(CAT_5E, tireur('h', 'groupe', [chargee()], { talents, items: [munition('am1'), munition('am2')] }), tireur('e', 'ennemis', [EPEE]));
+      const banc = auTour(CAT_5E, tireur('h', 'groupe', [chargee()], { talents, skills: [{ id: 'projectiles', spec: 'groupe-de-test', characteristic: 'capacite-de-tir', advances: 0 }], items: [munition('am1'), munition('am2')] }), tireur('e', 'ennemis', [EPEE]));
       banc.getState().approvisionnerLArme('am2', 'w-arb');
       const h = enJeu(banc, 'h');
       return { charge: weaponLoaded(h, h.weapons[0]), coup: loadRegister(h, h.weapons[0]).loadedAmmoUid, offerte: rechargeDuTour(objetDuNarratif(null, CAT_5E), h, banc.getState().battle!, null, undefined, CAT_5E)?.arme.uid };

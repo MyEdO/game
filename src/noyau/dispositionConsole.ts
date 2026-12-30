@@ -8,7 +8,8 @@
  * compile pas, et une save qui en porterait un autre est d'un autre `FORMAT_SAVE`, refusée au chargement (#2404).
  */
 import { isConsumable } from '../engine/consumables';
-import { parcheminsDe } from '../engine/lecture';
+import { modeleSu } from '../engine/items/connaissance';
+import { parcheminsSus } from '../engine/lecture';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import type { Combatant, DispositionConsole, EntreeBarre, RangRapide } from '../engine/types';
 
@@ -57,11 +58,12 @@ export function parcheminDuModele(modele: string): { trappingId: string; sort: s
 }
 
 /** Ce que le porteur POSSÈDE de quoi garnir ses emplacements rapides, dans l'ordre : ses sorts (`Combatant.spells`),
- *  puis un modèle de consommable par `trappingId`, puis un modèle de parchemin, dans l'ordre de ses `items`. */
+ *  puis un modèle de consommable par objet du catalogue que le groupe y reconnaît (`modeleSu`), puis un modèle de parchemin,
+ *  dans l'ordre de ses `items`. */
 export function entreesPossedees(c: Combatant, resolveTrapping: TrappingResolver): EntreeBarre[] {
   const sorts = (c.spells ?? []).map((id): EntreeBarre => ({ actionId: 'incantation', cle: `${CLE_DE_SORT}${id}` }));
-  const modeles = [...new Set((c.items ?? []).filter((item) => isConsumable(item, resolveTrapping)).flatMap((i) => (i.trappingId ? [i.trappingId] : [])))];
-  const parchemins = [...new Set(parcheminsDe(c, resolveTrapping).flatMap(({ item, sort }) => (item.trappingId ? [modeleDeParchemin(item.trappingId, sort)] : [])))];
+  const modeles = [...new Set((c.items ?? []).filter((item) => isConsumable(item, resolveTrapping)).flatMap((i) => modeleSu(i) ?? []))];
+  const parchemins = [...new Set(parcheminsSus(c, resolveTrapping).flatMap(({ item, sort }) => (item.trappingId ? [modeleDeParchemin(item.trappingId, sort)] : [])))];
   return [
     ...sorts,
     ...modeles.map((id): EntreeBarre => ({ actionId: 'usage-objet', cle: `${CLE_D_OBJET}${id}` })),

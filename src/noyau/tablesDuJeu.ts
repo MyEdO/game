@@ -271,6 +271,7 @@ function assembler() {
     clotureDeLaCascade.clotures,
     conduiteDeCoque.clotures,
     consumableFlow.clotures,
+    encounterPsychFlow.clotures,
     enfants.clotures,
     controleDeCargaison.clotures,
     critiqueDeNavire.clotures,

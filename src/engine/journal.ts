@@ -888,7 +888,7 @@ export type RaisonDuRefus =
   | { motif: 'budgetDeLaRecrue'; carriere: { id: string }; raison: RaisonDuRefus }
   | { motif: 'modeNonDesservi' | 'groupeNonMonte' | 'passageSansTarif' | 'groupeTropCharge' | 'sansMembreDebout' | 'prixDesAlimentsRegionInconnue' }
   | { motif: 'adversairesPlusGrands' | 'alreadyAiming' | 'aucuneArmeADesarmer' | 'frenzyOnly' | 'localGame' | 'noBattement'
-      | 'noBattementTarget' | 'noCoupBas' | 'noDesarmement' | 'noDistraireTarget' | 'noEntanglingWeapon' | 'runeEveillee' | 'noFreeWeaponAttack' | 'noLoadedPostes'
+      | 'noBattementTarget' | 'noCoupBas' | 'noDesarmement' | 'noDistraireTarget' | 'noEntanglingWeapon' | 'runeEveillee' | 'noLoadedPostes'
       | 'pasAMainsNues' | 'noMeleeSet' | 'noVisor' | 'sansObturateurs' | 'noMoveToUndo' | 'noPushbackWeapon' | 'noRangedWeapon' | 'noShantySinger' | 'nothingToReload' | 'noTrample'
       | 'pushUndercrew' | 'shantyQuartSung' | 'singleLoadout' | 'sousLEtat' | 'spellNotFocusable' | 'stateNoRecoverTest'
       | 'unableToAct' | 'actionSpent' | 'noExtraAction' | 'actionIntacte' | 'actionDejaAchetee' | 'avantageIndividuel' | 'aucunEngageABattre' | 'movementStarted' | 'noDistraire' | 'noDressageEnCombat' | 'noDresserTarget' | 'noEmpriseTarget' | 'noCharmerTarget' | 'aucunEffraye' | 'influencePerdue' | 'noFrenzy'
@@ -911,7 +911,7 @@ export type RaisonDuRefus =
       | 'approcheToiPourFrapper' | 'chargeHorsPortee' | 'desengageAvantDeRejoindre' | 'cibleHorsDePortee' | 'meleeOutOfRange'
       | 'sansJeteur' | 'sansParticipant' | 'sansPartenaire' | 'ligneDeVueMasquee' }
   | { motif: 'attaqueInterdite'; qui: NomDeDonnee; portee: PorteeDAssaut; source: NomDeDonnee }
-  | { motif: 'determinationInterdite' | 'actionInterdite' | 'mouvementImpose' | 'elanIntransmissible'; qui: NomDeDonnee; source: NomDeDonnee }
+  | { motif: 'determinationInterdite' | 'actionInterdite' | 'mouvementImpose' | 'elanIntransmissible' | 'armureInterdite'; qui: NomDeDonnee; source: NomDeDonnee }
   | { motif: 'attaqueImposee'; qui: NomDeDonnee; cible: NomDeDonnee; source: NomDeDonnee }
   | { motif: 'equipeTropReduite' | 'armeQuiEntrave' | 'armeHorsDeSaTaille' | 'sansSpecialisationDeTir'
       | 'engageSansPistolet' | 'armeARecharger'; qui: NomDeDonnee; arme: NomDeDonnee }
@@ -1182,9 +1182,9 @@ type CumulDeLEtendu = { objet: PlayerText; cumul: number; cible: number };
  *  fait. `incantation`, `focalisation` : l'issue d'un jet de magie, `sort` désigné par son id. `fiasco` : un tirage
  *  d'Incantation Imparfaite ou de Colère des dieux. `critique` : la Blessure critique d'un combattant. `critiqueDeNavire` : un Critique de coque.
  *  `critiqueDeStructure` : un Critique de Structure. `effondrementDeStructure` : l'Effondrement d'une Structure, `structure`
- *  son nom tel que le groupe le connaît (`nomDe`). `chuteDeLaPasserelle` : la chute d'un occupant de la passerelle effondrée,
+ *  son nom tel que le groupe le connaît (`nomDe`). `chuteDeLaPasserelle` : un occupant perd l'appui de la passerelle effondrée,
  *  `nom` le sien (`nomDe`), `sansSurface` quand rien de praticable n'est dessous, `enVol` quand il la quitte en volant, sans
- *  chute (LDB 85 l.433-435). `tour` : un fait du tour de campagne.
+ *  chute (LDB 85 l.433-435). `pieceTombee` : une pièce tombe de sa Structure, hors service (AA 10 l.125, l.127). `tour` : un fait du tour de campagne.
  *  `etendu` : le Round d'un Test étendu `test`, son `cumul` après le Round vers sa `cible`, atteint à `cumul >= cible`,
  *  rompu sous `echoue` ; `objet` ce qu'il vise et `porteur` qui le mène, tels que le groupe les connaît à sa naissance.
  *  LDB 12 l.174 ; CRB 076 l.111-113 ; `mefiance` : le marchand qui se méfie de la monnaie du groupe, `marchand` son nom tel que
@@ -1222,6 +1222,7 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'grappin'; fait: FaitDuGrappin }
   | { sorte: 'effondrementDeStructure'; structure: PlayerText }
   | { sorte: 'chuteDeLaPasserelle'; nom: PlayerText; sansSurface: boolean; enVol: boolean }
+  | { sorte: 'pieceTombee'; nom: PlayerText }
   | ({ sorte: 'etendu'; test: EtenduMene; porteur: PlayerText; echoue?: never } & CumulDeLEtendu)
   | ({ sorte: 'etendu'; test: EtenduCollectif; echoue?: never } & CumulDeLEtendu)
   | ({ sorte: 'etendu'; test: Extract<EtenduRompu, EtenduMene>; porteur: PlayerText; echoue: true } & CumulDeLEtendu)

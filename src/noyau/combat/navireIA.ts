@@ -33,6 +33,7 @@ import { capEnCombat } from '../planDeNavire';
 import { mostArmedSide } from '../monde/shipBattery';
 import { batteryBlock } from '../targetingModes';
 import {
+  coqueServie,
   casesDeLargage,
   casesSousLAppareil,
   distanceMaximaleEnVol,
@@ -190,6 +191,7 @@ export function menerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Comb
 function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combatant): ArretDeLaCoque | null {
   const battle = get().battle!;
   const scene = get().scene!;
+  if (!coqueServie(get(), ship)) return null; // MDG 13 l.119 ; MDG 14 l.128
   // 0) Chaque État qui presse occupe un marin, engagé pour le Round (`crewActed`). MDG 13 l.586, l.670-674 ; MDG 14 l.53
   for (let s = secoursVoulu(get, ship), n = 0; s && n < ship.conditions.length; s = secoursVoulu(get, ship), n++) {
     const { marin, etat, coque } = s;
@@ -266,7 +268,7 @@ function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combat
     return null;
   }
   const { net, gameTime } = get();
-  if (!actionGate(entreeDeManoeuvre(ship, cat), { active: meneur, battle, scene, netMode: net.mode, gameTime, catalogue: cat }).ok) return null;
+  if (!actionGate(entreeDeManoeuvre(ship, cat), { active: meneur, battle, scene, netMode: net.mode, gameTime, catalogue: cat, state: get() }).ok) return null;
   const ecart = passage ? passage.cases * mpt : distMetres - (largueur ? 0 : Math.max(portee, porteeDeLEquipage));
   const voulue = ecart > 0 ? porteeEnCases(ecart, mpt) * mpt : 0;
   if (!virage && !voulue) return null;
@@ -279,7 +281,7 @@ function manoeuvrerLaCoque(get: Get, set: SetFn, ship: Combatant, meneur: Combat
  *  vaut quelque chose. MDG 09 l.32-40 */
 function entonnerLaChanson(get: Get, set: SetFn, ship: Combatant): void {
   const { battle, scene, catalogue, net, gameTime } = get();
-  if (!battle || !actionGate('chanson-de-marin', { active: ship, battle, scene, netMode: net.mode, gameTime, catalogue }).ok) return;
+  if (!battle || !actionGate('chanson-de-marin', { active: ship, battle, scene, netMode: net.mode, gameTime, catalogue, state: get() }).ok) return;
   const chanteur = garanti(chanteurDuNavire(ship, battle, catalogue), ship.id, 'chanteur du navire');
   const { equipage, officiers } = auditoireDuChant(get, ship);
   const refEnemy = battle.combatants.find((c) => effectivelyHostile(ship, c) && !isVehicle(c) && !isOutOfAction(c, catalogue)) ?? null;

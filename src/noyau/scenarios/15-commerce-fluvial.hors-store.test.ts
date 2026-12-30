@@ -390,7 +390,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
 describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#2545)', () => {
   beforeEach(launch);
 
-  /** Descend jusqu'à l'arrivée en dormant aux haltes et en FORÇANT chaque barrage (MSRC 7 l.128) :
+  /** Descend jusqu'à l'arrivée en dormant aux haltes et en FORÇANT chaque barrage que le bélier entame (MSRC 7 l.128) :
    *  rend chaque fenêtre de JET rencontrée ; les décisions tranchées s'accumulent dans `decisions`. */
   function descendre(cadence: VoyageCadence, decisions: string[] = []): string[] {
     drainCascade(); // l'entrée de scène du lanceur (affichage, aucun jet)
@@ -401,7 +401,7 @@ describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#254
       const cur = p?.participants[p.cursor];
       if (p && cur?.options && cur.chosen == null) {
         decisions.push(cur.kind);
-        avanceEtapeCascade(get, undefined, () => 'forcer');
+        avanceEtapeCascade(get, undefined, ({ options }) => options?.find((o) => o.key === 'forcer' && !o.refus)?.key ?? 'deblayer'); // EDO 11 l.95
         continue;
       }
       if (p) { fenetres.push(p.purpose); break; }

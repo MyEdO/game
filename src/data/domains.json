@@ -2699,7 +2699,10 @@
     "extraSpells": [
       "rage-meurtriere-hcvm",
       "avatar-du-rat-cornu",
-      "bond-sournois"
+      "bond-sournois",
+      "malediction-du-rat-cornu",
+      "musc-terrifiant",
+      "vermintide"
     ],
     "descRef": {
       "book": "rat-cornu-compagnon",
@@ -2780,7 +2783,10 @@
     "extraSpells": [
       "rage-meurtriere-hcvm",
       "avatar-du-rat-cornu",
-      "bond-sournois"
+      "bond-sournois",
+      "malediction-du-rat-cornu",
+      "musc-terrifiant",
+      "vermintide"
     ],
     "descRef": {
       "book": "rat-cornu-compagnon",
@@ -2851,7 +2857,10 @@
     "extraSpells": [
       "rage-meurtriere-hcvm",
       "avatar-du-rat-cornu",
-      "bond-sournois"
+      "bond-sournois",
+      "malediction-du-rat-cornu",
+      "musc-terrifiant",
+      "vermintide"
     ],
     "descRef": {
       "book": "rat-cornu-compagnon",

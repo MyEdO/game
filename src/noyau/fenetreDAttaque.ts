@@ -68,6 +68,7 @@ import { isVehicle } from '../engine/coque';
 import { postesVises } from '../engine/shipCritical';
 import { rigDuNavire, tableDeLaCoque } from '../engine/shipBuild';
 import { critiquesDeLaTable, documentsDeCritiques, type ShipCritEntry } from '../data/schemas/catalogue/shipCriticals';
+import { localisationsDeLaForme } from '../engine/localisationDuCoup';
 import { coteDeCoqueSchema } from '../data/schemas/grammaire/localisation';
 import { tableDeLocalisationDeNavire, tablesDeLocalisationDeNavire } from './tablesDeLocalisation';
 import { peutEtreEmpoigne } from '../engine/grapple';
@@ -111,10 +112,10 @@ function rangeeDejaSubie(coque: Combatant, rangee: ShipCritEntry, cat: Catalogue
     && ops.every((op) => op.op === 'condition' && etatNonCumulable(op.id.id, cat) && hasCondition(coque, op.id.id, cat));
 }
 
-/** Les Localisations que `c` a, dans l'ordre de l'écran. EERC 030 l.39 ; EDOC 12 l.102 */
+/** Les Localisations que `c` a, dans l'ordre de l'écran. LDB 76 l.15-29 ; EERC 030 l.39 ; EDOC 12 l.102 */
 const localisationsDe = (c: Combatant, cat: Catalogue): HitLocation[] => {
-  const absentes = localisationsAbsentes(c, cat);
-  return LOCALISATIONS_A_L_ECRAN.filter((l) => !absentes.has(l));
+  const absentes = localisationsAbsentes(c, cat), forme = localisationsDeLaForme(c, cat);
+  return LOCALISATIONS_A_L_ECRAN.filter((l) => forme.includes(l) && !absentes.has(l));
 };
 
 /** Les lieux qu'une attaque peut viser sur `cible` : les Localisations d'un corps, ou les emplacements dont la table de la

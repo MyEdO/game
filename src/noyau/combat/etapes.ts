@@ -9,7 +9,7 @@ import { entiteDAction, evDuGeste, journaliser, prolonger } from '../combatLog';
 import { t as tr } from '../../i18n';
 import type { Applique } from '../../engine/faits';
 import type { ModLine } from '../../engine/combat';
-import { attackTestOf } from '../../engine/combat';
+import { attackTestOf, tirInterdit } from '../../engine/combat';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import { campGain } from './advantagePool';
 import { courseGratuite, coutDeLAction } from '../refusDuTour';
@@ -167,7 +167,7 @@ function etapeDeRecharge(get: Get, porteur: Combatant, arme: Weapon, { chargee, 
   const w = present != null ? crewedFireWeapon(chargee, present, cat) : chargee;
   const equipage = (piece?.crewIds ?? []).flatMap((id) => {
     const c = inBattleId(battle, id);
-    return c && c.id !== porteur.id && aUneActionADonner(battle, c) ? [c] : [];
+    return c && c.id !== porteur.id && aUneActionADonner(battle, c) && !tirInterdit(c, w, cat) ? [c] : [];
   });
   return monoStep({
     id: idDansLaSequence(get, RECHARGE_KIND), kind: RECHARGE_KIND, label: dataLabel(w.label), difficulty: 'intermediaire',

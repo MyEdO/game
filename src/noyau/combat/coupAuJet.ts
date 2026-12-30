@@ -7,7 +7,7 @@ import { attackWeaponOf, paireDeLaDoubleFrappe } from './arme';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { openSurfacedDefense } from './defense';
 import { avecSesAcquis } from '../../engine/suspension';
-import { coupDeFrenesie, coupPrincipal, victimeDuCoup } from './resolution';
+import { coupDeLaGratuiteDArme, coupPrincipal, victimeDuCoup } from './resolution';
 import { armeAuPalier } from '../../engine/manoeuvreDuCoup';
 import { applyAttackResult, pilonner } from './toucheDuCoup';
 import { payerLeTirRapide } from './oups';
@@ -18,7 +18,7 @@ import { dualStrikeDefensePenalty } from '../../engine/combatFeatures/dispatch';
 import { poserLeDelai } from '../combatManeuvers';
 import { garanti } from '../../lib/garanti';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
-import { sourcesDesGratuitesDArme } from '../refusDuTour';
+import { gratuitesDArmeRestantes } from '../refusDuTour';
 import { evDuGeste, journaliser } from '../combatLog';
 import { nomDe } from '../../engine/nom';
 import { agitEnHeros } from '../sieges';
@@ -83,7 +83,7 @@ export function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee, victimeId?:
     pilonner(get, set, pa.passe, attacker, target, weapon, lance, pa.center);
     return undefined;
   }
-  const prevActed = battle.acted; // restitution de la Frénésie (LDB 21 l.33)
+  const prevActed = battle.acted; // restitution d'une gratuite (LDB 85 l.43)
   const isDualMain = !!pa.dualMode && !pa.dualSecond; // main directrice d'un dual
   const isDualSecond = !!pa.dualSecond; // 2ᵉ frappe (off-hand)
   // Maladresse de l'attaquant (LDB 14 l.19) : ÉCRITE par le temps `oupsAttaquant` de l'après-coup ;
@@ -91,9 +91,9 @@ export function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee, victimeId?:
   const fumbled = attackerFumbled(lance, weapon, attacker, get().catalogue);
   const off = isDualMain ? paireDeLaDoubleFrappe(get, attacker)?.secondaire : undefined;
   const principal = coupPrincipal(get(), attacker, pa);
-  // Frénésie (LDB 21 l.33), `grantFreeAttack{available}` : la suite rend l'Action (`restitution`) ;
+  // LDB 21 l.33 ; EDOC 12 l.110 — `grantFreeAttack{available}` : la suite rend l'Action (`restitution`) ;
   // plafond /Round via `freeAttacksThisTurn['arme']`.
-  const frenesie = coupDeFrenesie(get(), attacker, pa);
+  const gratuiteDArme = coupDeLaGratuiteDArme(get(), attacker, pa);
   // LES PRIX DE LA DÉCLARATION, dus quelle que soit l'issue du coup : payés AVANT lui.
   if (fumbled) set(refermer('pendingCleave')); // la Maladresse interrompt le balayage
   // Maniement de deux armes, pénalité de défense (LDB 10 l.773) : `dualStrikeDefensePenalty`.
@@ -108,10 +108,10 @@ export function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee, victimeId?:
     poserLeDelai(get, attacker, garanti(entreeDe('maneuvers', pa.freeManeuverId, get().catalogue), pa.freeManeuverId, 'manœuvre de l’attaque gratuite'));
     set({ battle: { ...get().battle! } });
   }
-  if (frenesie) {
+  if (gratuiteDArme) {
+    const entite = garanti(gratuitesDArmeRestantes(attacker, get().catalogue)[0], attacker.id, 'source de l’attaque gratuite');
     attacker.freeAttacksThisTurn = { ...attacker.freeAttacksThisTurn, arme: (attacker.freeAttacksThisTurn?.['arme'] ?? 0) + 1 };
-    const entite = garanti(sourcesDesGratuitesDArme(attacker, get().catalogue)[0], attacker.id, 'source de l’attaque gratuite');
-    journaliser(get, set, [], 'information', { extra: [evDuGeste('frenesie', { id: attacker.id, nom: nomDe(attacker) }, { verbe: 'joue', entite })] });
+    journaliser(get, set, [], 'information', { extra: [evDuGeste('attaque', { id: attacker.id, nom: nomDe(attacker) }, { verbe: 'joue', entite })] });
   }
   // Tir IMMOBILE (LDB 14 l.70) : le héros a renoncé à bouger pour annuler le −10 → on consomme son
   // Mouvement du Tour. Seule CETTE posture tombe : elle a un PRIX (le Mouvement). « Dans le tas » ne
@@ -138,7 +138,7 @@ export function resoudreLeCoup(get: Get, set: Set, pa: AttaqueJetee, victimeId?:
     passe: pa.passe,
     deferAttackerAdvantage: avantageDiffere(pa),
     grapple: pa.grapple,
-    ...(pa.freeManeuverId || frenesie ? { restitution: { prevActed } } : restitutionDeChaine ? { restitution: restitutionDeChaine } : {}),
+    ...(pa.freeManeuverId || gratuiteDArme ? { restitution: { prevActed } } : restitutionDeChaine ? { restitution: restitutionDeChaine } : {}),
     ...(pa.freeManeuverId ?? pa.manoeuvre ? { manoeuvre: { id: (pa.freeManeuverId ?? pa.manoeuvre)! } } : {}),
     // Talents d'attaque DÉCLENCHÉE (Assaut féroce, LDB 10 l.72) : `grantFreeAttack{onHit, immediate}`.
     ...(principal ? { gratuitesALaTouche: true } : {}),

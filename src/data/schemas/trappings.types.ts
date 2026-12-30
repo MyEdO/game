@@ -145,6 +145,12 @@ export interface TrappingData extends Pick<EntreeDe<typeof trappingsDef>, 'varia
    *  `'moyenne'` (« distance inférieure à leur Portée Courte » interdite, l.251). Propagé jusqu'à `Weapon`,
    *  lu par `firedAttackBlock` (`belowMinRangeBand`). Absent = pas de minimale. */
   minRangeBand?: import('../../engine/types').RangeBandId;
+  /** La distance (m) sous laquelle l'arme ne tire pas. LRCC 21 l.255 */
+  minRangeM?: number;
+  /** La Portée et les Dégâts de l'arme sous une munition sans l'Atout `sans`. LRCC 21 l.185 */
+  munitionOrdinaire?: { sans: { id: string }; range: import('../../engine/types').WeaponRangeSpec; damage: import('../../engine/types').WeaponDamageSpec };
+  /** Le dé des tirs que contient la munition, jeté au premier tir. LRCC 21 l.288 */
+  chargeurTire?: import('../../engine/dice').DiceSpec;
   /** Les munitions (`categorie:'ammunition'`) de l'arme, la représentative en tête : les seules qu'elle charge
    *  (`chargeLArme`). LDB 62 l.131 ; AA 08 l.517 ; AA 10 l.150 ; MDG 12 l.412-426 */
   munitions?: string[];

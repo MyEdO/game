@@ -42,6 +42,7 @@ import {
   type ProjetDEdition,
   type Sel,
   type SorteDePorteur,
+  formeDuPorteur,
 } from '../sceneEditLecture';
 import { emptyWorldMap, type MapPlace, type WorldMap } from '../worldMap';
 import { NATURE_DES_MOTIFS, estDeNature, type IdDeMotif, type IdDeMotifDe } from '../../data/schemas/motifs';
@@ -704,12 +705,20 @@ const CADRE_DE_LA_RENCONTRE: CadreDuPorteur = {
 };
 
 describe('le formulaire d’une rencontre (#3606 M4b)', () => {
-  it('offre ses circonstances, sa fin, les entrées qu’elle couvre, et de chaque membre seulement sa monture (#3606)', () => {
+  it('offre ses circonstances, sa fin, les entrées qu’elle couvre, et de chaque membre seulement sa monture et ce qu’il subit à l’ouverture (#3606)', () => {
     const champs = formulaireDe('rencontre', RENCONTRE, CADRE_DE_LA_RENCONTRE);
     expect(champs.map((c) => c.key)).toEqual(['victoryCondition', 'onVictory', 'auRound', 'camps', 'surprise', 'embuscade', 'maneuverability', 'threat', 'terrain', 'banRanged', 'siege', 'dangereuse', 'butinDesVaincus', 'couvre', 'adversaire', 'depart', 'grappins', 'deroute', 'members']);
     const offert = champs.find((c) => c.key === 'members')!.contexte!.offert;
-    const sousLeMembre = (rang: number) => ['entityId', 'camp', 'ai', 'mount', 'ridesEntityId'].filter((cle) => offert(['members', rang, cle]));
-    expect([sousLeMembre(0), sousLeMembre(2)]).toEqual([['mount', 'ridesEntityId'], ['mount', 'ridesEntityId']]);
+    const sousLeMembre = (rang: number) => ['entityId', 'camp', 'ai', 'mount', 'ridesEntityId', 'ops'].filter((cle) => offert(['members', rang, cle]));
+    expect([sousLeMembre(0), sousLeMembre(2)]).toEqual([['mount', 'ridesEntityId', 'ops'], ['mount', 'ridesEntityId', 'ops']]);
+  });
+
+  it('ce qu’un membre subit à l’ouverture s’écrit et se retire (#8007)', () => {
+    const forme = formeDuPorteur('rencontre', RENCONTRE, CADRE_DE_LA_RENCONTRE);
+    const ecrire = (enc: EncounterDef, ops: unknown) => ecritureAuFormulaire(forme, enc, ['members', 2, 'ops'], ops, (chemin) => choixDuChamp('rencontre', enc, chemin, CADRE_DE_LA_RENCONTRE), CADRE_DE_LA_RENCONTRE.source, CADRE_DE_LA_RENCONTRE.catalogue);
+    const blesse = ecrire(RENCONTRE, [{ op: 'wounds', amount: 3 }]);
+    expect(blesse).toMatchObject({ ok: true, valeur: { members: [{}, {}, { ops: [{ op: 'wounds', amount: 3 }] }] } });
+    expect(blesse.ok && ecrire(blesse.valeur, undefined)).toEqual({ ok: true, valeur: RENCONTRE });
   });
 
   it('la cible de la victoire se choisit parmi les membres, la monture chevauchée parmi les montures, posées `{ id }` ; le parse refuse les autres (#3606)', () => {
@@ -1125,7 +1134,7 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
   });
 
   it('la route offre chaque champ de son schéma hors de son identifiant, de ses extrémités et de son sens, sa région parmi celles de la carte ; la carte, son libellé, ses réglages, son lieu de départ et l’enceinte qu’on y bâtit', () => {
-    expect(cles(formulaireDe('route', CARTE.routes[0], cadre))).toEqual(['km', 'etapes', 'modes', 'billets', 'speed', 'perilDie', 'perils', 'ambush', 'inns', 'region', 'voie', 'seaHeading', 'detroit', 'courantDuDetroit', 'peage', 'ecluses', 'aval', 'courantNegligeable', 'sansCourant', 'horsPiste', 'riverPerils', 'when', 'refus', 'riverExposure', 'couvre', 'provenances']);
+    expect(cles(formulaireDe('route', CARTE.routes[0], cadre))).toEqual(['km', 'etapes', 'modes', 'billets', 'speed', 'perilDie', 'rencontres', 'perils', 'ambush', 'inns', 'region', 'voie', 'navPenalty', 'seaHeading', 'detroit', 'courantDuDetroit', 'peage', 'ecluses', 'rencontresALEcluse', 'aval', 'courantNegligeable', 'sansCourant', 'horsPiste', 'riverPerils', 'when', 'refus', 'riverExposure', 'couvre', 'provenances']);
     expect(cles(formulaireDe('carte', CARTE, cadre))).toEqual(['label', 'params', 'depart', 'enceinteBatie']);
 
     const route = CARTE.routes[0];

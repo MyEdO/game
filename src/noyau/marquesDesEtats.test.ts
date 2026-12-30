@@ -15,7 +15,7 @@ const CATALOGUE = catalogueDeTest({
   ],
   'psychology.json': [
     { id: 'frenesie', type: 'psychology', label: 'Frénésie', marqueCouleur: '#c0301e', marqueVisuel: 'rage', rendu: null, source: SOURCE },
-    { id: 'peur', type: 'psychology', label: 'Peur', marqueCouleur: '#8a70c0', marqueVisuel: 'effroi', rendu: null, source: SOURCE },
+    { id: 'peur', type: 'psychology', label: 'Peur', resolution: 'etendu', marqueCouleur: '#8a70c0', marqueVisuel: 'effroi', rendu: null, source: SOURCE },
     { id: 'haine', type: 'psychology', label: 'Haine', marqueCouleur: '#a02020', targets: ['groupe'], rendu: null, source: SOURCE },
   ],
   'actions.json': [

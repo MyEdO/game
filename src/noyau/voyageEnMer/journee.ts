@@ -81,7 +81,7 @@ import type { PendingCascade, CascadeStep } from '../pendings/cascade';
 import type { CascadeStepMeta } from '../pendings/etape';
 import type { Get, Set } from '../flowTypes';
 import type { CampaignVessel, Jeu } from '../etat';
-import { openSequence, ouvrirLEtape, coutureStep, tableStep, displayStep, buildBand, choiceStep, pousseSi, dieStep, participantsDuJet } from '../rollSeam';
+import { ouvrirLEtape, coutureStep, tableStep, displayStep, buildBand, choiceStep, pousseSi, dieStep, participantsDuJet } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { startCascade, jouerLaJournee } from '../cascade';
 import { checkPartyWiped } from '../partyWipe';
@@ -156,8 +156,12 @@ function buildSeaDayCascade(get: Get, set: Set): BuiltCascadeStep[] {
   // du jour — leurs dés tombent donc avant tout autre dé de la journée, comme dans la boucle qu'elles
   // remplacent. Un péril qui interrompt TRONQUE la séquence (`stopSequence`) : les suivants ne tirent pas.
   const routeDuJour = (get().worldMap as WorldMap | undefined)?.routes.find((r) => r.id === get().travelPlan!.routeId);
-  if (routeDuJour) steps.push(...buildAuthorPerilSteps(routeDuJour, SEA_PERIL_INTERRUPT, get().scene?.id));
-  // Événement de bord (l.89) : APRÈS les périls d'auteur — les dés d'auteur du jour tombent devant lui.
+  if (routeDuJour) steps.push(...buildAuthorPerilSteps(get, routeDuJour, SEA_PERIL_INTERRUPT));
+  return etapesApresLesPerils(get, set, steps);
+}
+
+/** Les étapes du jour à la suite de `steps`, ses périls d'auteur : l'événement de bord, puis la Progression. MDG 15 l.89 */
+function etapesApresLesPerils(get: Get, set: Set, steps: BuiltCascadeStep[]): BuiltCascadeStep[] {
   pousseSi(steps, buildSeaBoardEventStep(get));
   if (!steps.length) return construireLaProgressionDuJour(get, set);
   steps.push(phaseDeProgressionDuJour());
@@ -445,7 +449,7 @@ export function runSeaDay(get: Get, set: Set): void {
     if (sea.fast.pendingFinalize) finalizeFastVoyage(get, set);
     return;
   }
-  jouerLesEtapesDuJour(get, set, !sea.weather || sea.meteoDue ? etapesDeLaMeteo(get) : ouvrirLaJournee(get, set));
+  jouerLesEtapesDuJour(get, set, sea.jourSuspendu ? reprendreLaJourneeDeMer(get, set) : !sea.weather || sea.meteoDue ? etapesDeLaMeteo(get) : ouvrirLaJournee(get, set));
 }
 
 /** La journée s'ouvre sous sa météo : rend les étapes de son bord. MDG 13 l.164 */
@@ -456,6 +460,19 @@ export function ouvrirLaJournee(get: Get, set: Set): BuiltCascadeStep[] {
   patchSea(get, set, { debutDuJour: get().gameTime });
   decompterLEvenementDeBord(get, set);
   return etapesDuBord(get, set);
+}
+
+/** Le jour qu'un péril a mené hors de sa scène s'arrête là, sans journée comptée, entretien ni halte : le voyage, interrompu,
+ *  le finira (`runSeaDay`). Valeur maison, celle de la terre (`continueTravelDayAfterCascade`). MDG 15 l.85-89 ; MyEdO/game#6189 */
+export function suspendreLaJourneeDeMer(get: Get, set: Set): void {
+  patchSea(get, set, { jourSuspendu: true });
+  finishRecap(get, set, segmentDuVoyage(garanti(get().travelPlan, 'travelDay', 'traversée interrompue'), []), 'interrupted');
+}
+
+/** Le jour suspendu (`suspendreLaJourneeDeMer`) reprend à cette minute, ses périls derrière lui. */
+function reprendreLaJourneeDeMer(get: Get, set: Set): BuiltCascadeStep[] {
+  patchSea(get, set, { debutDuJour: get().gameTime });
+  return etapesApresLesPerils(get, set, []);
 }
 
 /** Les étapes du bord : le dé d'un facteur que ses occupants remplissent, sinon la journée. SWC 03 l.418 ; HEPG 46 l.83 */
@@ -513,15 +530,17 @@ function lignesResolues(steps: readonly CascadeStep[]): EntreeDuJournal[] {
  * Clôture de la CASCADE du jour (#275 Ronde 2 cran 3, appelée par le store — `dispatchCascadeDone`
  * `purpose:'travelDay'`) — PHASE 1/3 de l'entretien-survie (#272 résiduel) : eau & rats, puis les
  * maladies embarquées (MDG 14 l.209-230 — Tonneau d'eau contaminé, Mal de mer, Scorbut).
- * Les Tests des maladies sont POUSSÉS INCONDITIONNELLEMENT par la porte (`openSequence`, #1479) : c'est
+ * Les Tests des maladies sont POUSSÉS INCONDITIONNELLEMENT par `jouerLesBandesDeSanteEnMer` : hors des ordres, c'est
  * le socle qui dérive leur surface des PORTEURS déclarés (les héros qui les subissent) — fenêtre quand
  * un siège humain en tient un, résolution d'office sinon (ordres commandés, personne à la barre). Toute
  * ligne générée ICI passe par `tell()` (journal + `sea.lines`, durable) plutôt qu'un tableau local — une
  * cascade surfacée PAUSE l'exécution (reprise asynchrone par un clic), un accumulateur JS ne survivrait
- * pas la pause.
+ * pas la pause. L'abordage ou l'embuscade gagnés, le voyage n'est plus interrompu.
  */
 export function continueSeaDayAfterCascade(get: Get, set: Set): void {
-  if (!get().travelPlan?.sea) return;
+  const { travelPlan } = get();
+  if (!travelPlan?.sea) return;
+  if (travelPlan.interrupted) set({ travelPlan: { ...travelPlan, interrupted: false } });
   if (aCoule(get())) return beginShipwreck(get, set);
 
   // MDG 15 l.144, l.148
@@ -559,9 +578,9 @@ export function passerLaNuitEnMer(get: Get, set: Set): void {
   // mer (l.211-222, `buildSeasicknessSteps`) + Scorbut (l.230, `buildScurvySteps`). Chaque règle porte
   // son `kind` VÉRIDIQUE — la surface de la journée se dérive des étapes elles-mêmes, plus d'un `kind`
   // de convenance qui en clé trois (#1479).
-  const diseaseSteps: BuiltCascadeStep[] = [...buildBarrelSteps(get, set, sea, vessel0), ...buildSeasicknessSteps(get, set, sea), ...buildScurvySteps(get, set)];
+  const diseaseSteps: BuiltCascadeStep[] = [...buildBarrelSteps(get, set, vessel0), ...buildSeasicknessSteps(get, set, sea), ...buildScurvySteps(get, set)];
   if (diseaseSteps.length) {
-    const resolues = openSequence(get, set, { title: t('upkeep.maladies'), icon: 'medical/infection', purpose: 'seaScorbut', steps: diseaseSteps });
+    const resolues = jouerLesBandesDeSanteEnMer(get, set, diseaseSteps, 'seaScorbut', t('upkeep.maladies'));
     if (!resolues) return; // fenêtre ouverte : clôture reprise par `dispatchCascadeDone` (`combat/clotureDeLaCascade.ts`) → `continueSeaDayAfterScorbut`
     noteSeaLine(get, set, lignesResolues(resolues));
   }
@@ -638,7 +657,7 @@ export function continueSeaDayAfterExposure(get: Get, set: Set, doneSteps?: Casc
     porteurs: patients.map((h) => ({ actor: h, ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance', contexte: 'etat' }, pont: activeSeaPrecipitation(get) } })), // MDG 13 l.111, l.185, l.200
   });
   if (bande) {
-    const resolues = openSequence(get, set, { title: t('sv.exhaustionTitle'), icon: 'medical/infection', purpose: 'seaExhaustion', steps: [bande] });
+    const resolues = jouerLesBandesDeSanteEnMer(get, set, [bande], 'seaExhaustion', t('sv.exhaustionTitle'));
     if (!resolues) return; // fenêtre ouverte : clôture reprise par `dispatchCascadeDone` (`combat/clotureDeLaCascade.ts`) → `continueSeaDayAfterExhaustion`
     noteSeaLine(get, set, lignesResolues(resolues));
   }
@@ -684,7 +703,7 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
     ...(arret && miles !== sea.milesToday ? { panne: { minutes: Math.round(arret.minutes), perdus: sea.milesToday - miles } } : {}),
   };
   patchSea(get, set, {
-    daysAtSea, lines: [],
+    daysAtSea, lines: [], jourSuspendu: undefined,
     meteoDue: true,
     milesToday: 0, effMToday: undefined, modeToday: undefined, sailsDown: false, signalPercu: undefined, paceToday: undefined, manieursToday: undefined, detroitDuJour: undefined,
     causeDuJour: undefined,
@@ -695,7 +714,8 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
 
   const worldMap = get().worldMap as WorldMap;
   const to = placeById(worldMap, plan.toPlaceId);
-  const recapDay: TravelRecapDay = { kmFrom: plan.kmDone, kmTo: kmDone, hours: 24, lines: recapDe(todayLines), entries: dayEntries, sea: chrome };
+  const { log: chronique = [] } = plan;
+  const recapDay: TravelRecapDay = { kmFrom: chronique[chronique.length - 1]?.kmTo ?? 0, kmTo: kmDone, hours: 24, lines: recapDe(todayLines), entries: dayEntries, sea: chrome };
   rangerLesEvenements(get, set, recapDay);
 
   if (plan.km - kmDone < 1e-9 && to) {

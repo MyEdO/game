@@ -1590,7 +1590,7 @@ function issuesDeLEtape(get: Get, step: CascadeStep): Cloture[] {
   const issueDe = (actorId: string, result: CascadeStep['result'], jet: JetDeTest, tue: boolean): Cloture[] =>
     (!result ? [] : [{
       verbe: 'issueDuTest', actorId, issue: issueDeTest(result, step.requireSL && !step.meta?.opposed ? { requis: step.requireSL } : { gagne: result.success, net: result.sl }, catalogue), de: estJete(result) ? result.roll : null, jet, peche: pecheDe(actorId),
-      ...(tue ? { tue } : {}), ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : {}),
+      ...(tue ? { tue } : {}), ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : step.meta?.opposed ? { oppose: result.success ? 'gagne' as const : 'perdu' as const } : {}),
     }, ...(coqueId !== undefined && jet.teste.skill && !tue && estJete(result) && !result.statuQuo
       ? [{ verbe: 'eprouverLeMoteur' as const, coqueId, teste: structuredClone(jet.teste.skill), reussi: result.success, sl: result.sl, roll: result.roll }] : [])]);
   if (stepInteraction(step) === 'batch') return (step.participants ?? []).flatMap((p) => issueDe(p.id, issueEntiere(p), jetDeLaRangee(p), (step.meta?.issueTue ?? p.meta?.issueTue) === true));
@@ -1601,7 +1601,7 @@ function issuesDeLEtape(get: Get, step: CascadeStep): Cloture[] {
     ...issueDe(step.actorId, issueEntiere(step), jetDeLEtape(step), meta?.issueTue === true),
     ...(attackerId && test && aT && result ? [{
       verbe: 'issueDuTest' as const, actorId: attackerId, issue: issueDeTest(aT, { gagne: !result.success, net: aT.sl }, catalogue), de: aT.roll, jet: { porteur: attackerId, teste: test }, peche: pecheDe(attackerId),
-      ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : {}),
+      ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : { oppose: result.success ? 'perdu' as const : 'gagne' as const }),
     }] : []),
   ];
 }
@@ -1788,7 +1788,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   // derrière elle (#1508 : le dé qu'elle vient d'ouvrir EST sa conséquence, pas le « reste » qu'elle
   // annule ; le tronquer le ferait tomber en silence). Une étape dont le groupe a quitté la scène tronque de même. #4115
   if (out?.stopSequence || horsDeSaScene(get(), step)) next = [...next.slice(0, i + 1 + inseres.length), ...next.slice(i + 1 + inseres.length).filter((x) => x.attendLaFin && !x.committed)];
-  next = enFinDeSequence(next, i + 1);
+  next = enFinDeSequence(sansLesEtapesDUneAutreScene(get(), next), i + 1);
   if (rowSurface === 'tirages' && i === next.length - 1) ecrireLesTirages(get, next);
   // NOTRE cascade a été PARQUÉE pendant l'exécution de l'applier — `suspendActiveCascade` (couture
   // universelle `lancerLeCombat`/`quitterLaScene`, qui vide le slot ; ou `startCascade` d'un AUTRE `purpose`,
@@ -1868,7 +1868,8 @@ export function resumeSuspendedCascade(get: Get, set: Set): boolean {
   if (!stack.length) return false;
   const parquee = stack[stack.length - 1];
   // Parquée derrière une étape dont le groupe a quitté la scène : ses étapes restantes tombent, elle se dénoue au curseur. #4115
-  const top = parqueeHorsDeSaScene(get(), parquee) ? { ...parquee, participants: parquee.participants.slice(0, parquee.cursor) } : parquee;
+  const restantes = parqueeHorsDeSaScene(get(), parquee) ? parquee.participants.slice(0, parquee.cursor) : sansLesEtapesDUneAutreScene(get(), parquee.participants);
+  const top = restantes === parquee.participants ? parquee : { ...parquee, participants: restantes };
   // Parquée par le pilote IMMÉDIAT (combat ou séquence ouverts par un applier) : CE pilote la reprend
   // depuis son curseur, et son dénouement passe par la clôture de cascade (`dispatchCascadeDone`, injectée par `combat/clotureDeLaCascade`).
   if (top.piloteImmediat) {
@@ -1885,6 +1886,11 @@ export function resumeSuspendedCascade(get: Get, set: Set): boolean {
 /** Le groupe a-t-il quitté la scène de l'étape (`CascadeStep.sceneDeLEtape`) ? #4115 */
 function horsDeSaScene(s: Pick<Jeu, 'scene'>, st: CascadeStep | undefined): boolean {
   return st?.sceneDeLEtape !== undefined && st.sceneDeLEtape !== s.scene?.id;
+}
+
+/** `etapes` sans celles, à jouer, dont le groupe a quitté la scène (`horsDeSaScene`). MyEdO/game#6190 */
+function sansLesEtapesDUneAutreScene(s: Pick<Jeu, 'scene'>, etapes: CascadeStep[]): CascadeStep[] {
+  return etapes.some((x) => !x.committed && horsDeSaScene(s, x)) ? etapes.filter((x) => x.committed || !horsDeSaScene(s, x)) : etapes;
 }
 
 /** La séquence est-elle parquée derrière une étape hors de sa scène (`horsDeSaScene`) ? Lu à sa reprise et à son

@@ -42,7 +42,7 @@ import { applierDe } from './cascade';
 import { navireVise } from './navireOps';
 import { buildStageSteps } from './travelPostes';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { CARTE_DE_FIXTURE, LIVRE_DE_LA_CARTE } from '../engine/profilsDeVoyageDeTest.testkit';
 import { documentDeCritiques } from '../engine/shipCritical.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
@@ -487,12 +487,12 @@ describe('C3-c — le dégagement dit son cumul et sa rupture, son achèvement p
 describe('C3-d — le bilan de carte dit son cumul, son achèvement sauf quand un fait le dit (EDOC 08 l.161 ; LDB 12 l.174)', () => {
   const CARTES = 'cartes-de-la-fixture-6921';
   const activite = { sorte: 'etendu', test: 'activite', objet: 'Cartes de test', cible: 4 } as const;
-  /** Deux cartographes postés à l'Activité de fixture, qui déclare `acheve` ou non, sur un trajet de deux Étapes. */
+  /** Deux cartographes postés à l'Activité de fixture, qui déclare `acheve` ou non, sur un trajet de deux Étapes, chacun à son Test. CRB 076 l.115 */
   function cartographes(acheve: boolean): void {
     banc = ouvrirLeBanc();
-    const fond = g().catalogue;
+    const fond = catalogueDuJeu5e();
     banc.recomposer(catalogueDeTest({
-      ...bibliothequeDe(fond),
+      ...livreDe(fond),
       'trappings.json': [...fond['trappings.json'], LIVRE_DE_LA_CARTE.carte],
       'activities.json': [...fond['activities.json'], {
         id: CARTES, type: 'activities', label: 'Cartes de test', icon: 'navigation/campagne', contexts: ['voyage'], source: LIVRE_DE_LA_CARTE.carte.source,

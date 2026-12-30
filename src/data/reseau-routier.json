@@ -311,6 +311,32 @@
     "maison": "MyEdO/game#7624 : 45 sous de cuivre par mètre de coque, entre les bornes du livre : d’une poignée de pistoles à une couronne pour une petite barge, jusqu’à 6 ou 7 couronnes pour les plus grands bateaux (MSRC 06 l.48)."
   },
   {
+    "id": "peage-de-l-ecluse-du-stir",
+    "type": "reseau-routier",
+    "label": "Péage de l’écluse du Stir",
+    "kind": "peage",
+    "tarifBrassParBateau": 480,
+    "source": {
+      "book": "mort-sur-le-reik",
+      "page": 55,
+      "note": "MSR 06 l.42"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "en-remontant-le-stir",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "64e310ee70594981"
+        }
+      ]
+    }
+  },
+  {
     "id": "droit-d-entree",
     "type": "reseau-routier",
     "label": "Droit d’entrée",

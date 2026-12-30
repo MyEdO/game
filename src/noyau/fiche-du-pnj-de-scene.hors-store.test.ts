@@ -9,7 +9,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { avanceEtapeCascade } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
 import { applyEffects, EFFECT_HANDLERS } from './effets/effets';
 import { finalizeBattle } from './combat/finDeCombat';
@@ -226,6 +226,7 @@ describe('la prêtresse que sa Colère laisse Inconsciente', () => {
     expect(s().fichesDesPnj.map((g) => g.fiche.id)).toEqual(['soeur']);
     imposerLesD100(1);
     s().avancerLeTemps(MINUTES_PER_DAY);
+    draineCascade(s, 50, () => 1);
     expect(soeur().wounds.current).toBeGreaterThan(0);
     expect(etats(soeur())).not.toContain('inconscient');
   });
@@ -338,6 +339,7 @@ describe('le registre et le temps', () => {
     const avant = soeur().wounds.current;
     imposerLesD100(1);
     s().avancerLeTemps(MINUTES_PER_DAY);
+    draineCascade(s, 50, () => 1);
     expect(soeur().wounds.current).toBeGreaterThan(avant);
   });
 

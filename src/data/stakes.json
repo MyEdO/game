@@ -4542,13 +4542,27 @@
     "type": "stakes",
     "label": "Critique de Structure",
     "cascade": "combat",
-    "template": "Un d100 sur les Coups Critiques contre une Structure : la ligne tirée dit les Blessures encaissées par la Structure et ce que l’impact fait subir à qui s’y trouve ; un Effondrement la met à 0 Blessure.",
+    "template": "Un d100 sur les Coups Critiques contre une Structure : la ligne tirée dit les Blessures encaissées par la Structure et ce que l’impact fait subir à qui s’y trouve ou s’y abrite ; à l’Effondrement, elle s’écroule, et ses Blessures restantes font les Dégâts de qui était dessus.",
     "form": "descripteur",
     "entryCategory": "structureCriticals",
     "source": {
       "book": "aux-armes",
       "page": 121,
       "note": "AA 10 l.114"
+    }
+  },
+  {
+    "id": "structure-coup-aux-siens",
+    "type": "stakes",
+    "label": "Critique de Structure — coup à qui s’y tient",
+    "cascade": "combat",
+    "template": "Échec : ce que la ligne tirée fait subir à qui se tient sur la Structure.",
+    "form": "descripteur",
+    "entryCategory": "structureCriticals",
+    "source": {
+      "book": "aux-armes",
+      "page": 121,
+      "note": "AA 10 l.116-127"
     }
   },
   {
@@ -7062,6 +7076,635 @@
       "book": "deft-steps-light-fingers",
       "page": 121,
       "note": "DSLF 114 l.63-76"
+    }
+  },
+  {
+    "id": "etape-rencontre-reik-fete-sur-l-eau",
+    "type": "stakes",
+    "label": "Une fête sur l’eau — éviter le bateau des nobles",
+    "cascade": "voyage",
+    "template": "Réussi : le bateau des nobles passe au large. Échec : il percute le vôtre.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 53,
+      "note": "MSRC 10 l.94-98"
+    }
+  },
+  {
+    "id": "etape-rencontre-reik-bagarre-des-nobles",
+    "type": "stakes",
+    "label": "Une fête sur l’eau — la bagarre",
+    "cascade": "voyage",
+    "template": "Réussi : les deux nobles regagnent leur bateau les mains vides. Échec : ils emportent un de vos objets.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 53,
+      "note": "MSRC 10 l.94-98"
+    }
+  },
+  {
+    "id": "etape-rencontre-reik-personne-d-importance",
+    "type": "stakes",
+    "label": "Personne d’importance — nier",
+    "cascade": "voyage",
+    "template": "Réussi : le héraut passe au bateau suivant. Échec : les gardes viennent se servir.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 54,
+      "note": "MSRC 10 l.143-149"
+    }
+  },
+  {
+    "id": "etape-rencontre-reik-fugueuse-verite",
+    "type": "stakes",
+    "label": "Bateau-théâtre arrêté — la vérité d’Hanna",
+    "cascade": "voyage",
+    "template": "Réussi : Hanna avoue sa fugue, et les saltimbanques repartent libres. Échec : elle accuse les saltimbanques de l’avoir enlevée.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 55,
+      "note": "MSRC 10 l.158-162"
+    }
+  },
+  {
+    "id": "etape-rencontre-reik-fugueuse",
+    "type": "stakes",
+    "label": "Bateau-théâtre arrêté — l’ombre dans l’eau",
+    "cascade": "voyage",
+    "template": "Réussi : quelqu’un nage jusqu’à votre bord, et vous le voyez. Échec : vous ne remarquez rien.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 55,
+      "note": "MSRC 10 l.158-162"
+    }
+  },
+  {
+    "id": "etape-rencontre-reik-prototype-nain",
+    "type": "stakes",
+    "label": "Prototype des ingénieurs — s’écarter",
+    "cascade": "voyage",
+    "template": "Réussi : le bateau à vapeur vous frôle. Échec : il vous percute.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 57,
+      "note": "MSRC 10 l.214-220"
+    }
+  },
+  {
+    "id": "etape-rencontre-reik-nains-en-colere",
+    "type": "stakes",
+    "label": "Prototype des ingénieurs — les nains en colère",
+    "cascade": "voyage",
+    "template": "Réussi : les nains grommellent et repartent. Échec : il faut leur payer les réparations.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 57,
+      "note": "MSRC 10 l.214-220"
+    }
+  },
+  {
+    "id": "etape-rencontre-reik-expedition",
+    "type": "stakes",
+    "label": "Expédition de retour — soigner les blessés",
+    "cascade": "voyage",
+    "template": "Réussi : Bella Siffletdecorne vous paie avec ce qui reste de la bourse. Échec : les blessés restent au plus mal.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 58,
+      "note": "MSRC 10 l.255-263"
+    }
+  },
+  {
+    "id": "etape-rencontre-reik-pelerins",
+    "type": "stakes",
+    "label": "Pèlerins — refuser sans les offenser",
+    "cascade": "voyage",
+    "template": "Réussi : la procession s’éloigne en chantant. Échec : les pèlerins vous suivent toute la nuit, et chacun reçoit un État Exténué.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 59,
+      "note": "MSRC 10 l.282-290"
+    }
+  },
+  {
+    "id": "etape-rencontre-reik-navire-a-la-derive",
+    "type": "stakes",
+    "label": "Navire à la dérive — le remorquer",
+    "cascade": "voyage",
+    "template": "Réussi : le navire arrive à bon port, et la récompense est versée. Échec : l’amarre cède, et le navire repart dans le courant.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 60,
+      "note": "MSRC 10 l.317"
+    }
+  },
+  {
+    "id": "etape-rencontre-ecluse-l-imposteur",
+    "type": "stakes",
+    "label": "Un éclusier emprunté — ses gestes",
+    "cascade": "voyage",
+    "template": "Réussi : cet homme n’a jamais manœuvré une écluse. Échec : vous passez sans rien remarquer.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 26,
+      "note": "MSRC 06 l.91-95"
+    }
+  },
+  {
+    "id": "etape-rencontre-ecluse-un-accident",
+    "type": "stakes",
+    "label": "Un accident — dégager le bateau",
+    "cascade": "voyage",
+    "template": "Réussi : le bateau se dégage, son capitaine paie à boire et l’éclusier vous rend le péage. Échec : le bateau reste coincé contre le barrage.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 26,
+      "note": "MSRC 06 l.103-107"
+    }
+  },
+  {
+    "id": "etape-rencontre-ecluse-une-attaque",
+    "type": "stakes",
+    "label": "Une attaque — la Patrouille fluviale",
+    "cascade": "voyage",
+    "template": "Réussi : les patrouilleurs vous croient et vous laissent partir. Échec : ils vous prennent pour les pillards, et l’affaire se règle contre 5 CO.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 27,
+      "note": "MSRC 06 l.110-114"
+    }
+  },
+  {
+    "id": "etape-rencontre-ecluse-un-petit-supplement",
+    "type": "stakes",
+    "label": "Un péage élevé — le tarif normal",
+    "cascade": "voyage",
+    "template": "Réussi : vous remarquez que cette écluse est plus chère que les autres. Échec : vous payez le supplément sans le savoir.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 27,
+      "note": "MSRC 06 l.116-118"
+    }
+  },
+  {
+    "id": "etape-rencontre-ecluse-un-controle",
+    "type": "stakes",
+    "label": "Un contrôle — les questions du bailli",
+    "cascade": "voyage",
+    "template": "Réussi : le bailli vous laisse passer. Échec : il fait tout vider, et vous perdez encore 2 heures.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 27,
+      "note": "MSRC 06 l.120-130"
+    }
+  },
+  {
+    "id": "etape-rencontre-egouts-cultiste-seul",
+    "type": "stakes",
+    "label": "Un cultiste seul — le rattraper",
+    "cascade": "voyage",
+    "template": "Réussi : vous barrez la route au cultiste avant qu’il donne l’alarme. Échec : il court prévenir une patrouille.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 92,
+      "note": "PDTC 63 l.55"
+    }
+  },
+  {
+    "id": "etape-rencontre-egouts-guerrier-des-clans-seul",
+    "type": "stakes",
+    "label": "Un guerrier des clans seul — le rattraper",
+    "cascade": "voyage",
+    "template": "Réussi : le rat acculé fait face. Échec : il disparaît dans un conduit.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 92,
+      "note": "PDTC 63 l.57"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-tue-a-la-tache-bluff",
+    "type": "stakes",
+    "label": "Tué à la tâche — bluffer",
+    "cascade": "voyage",
+    "template": "Réussi : ils vous laissent passer. Échec : ils attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.26"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-tue-a-la-tache",
+    "type": "stakes",
+    "label": "Tué à la tâche — passer inaperçu",
+    "cascade": "voyage",
+    "template": "Réussi : les skavens passent sans vous accorder un regard. Échec : ils vous interpellent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.26"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-colonie-de-rats",
+    "type": "stakes",
+    "label": "Colonie de rats — garder l’équilibre",
+    "cascade": "voyage",
+    "template": "Réussi : le Personnage reste debout. Échec : il trébuche et reçoit l’État À terre.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.27"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-tonneau",
+    "type": "stakes",
+    "label": "Chaud devant ! — ne pas les surprendre",
+    "cascade": "voyage",
+    "template": "Réussi : les deux porteurs s’éloignent, leur tonneau intact. Échec : surpris, ils le lâchent, et il explose.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.28"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-gardes-bluff",
+    "type": "stakes",
+    "label": "Gardes — bluffer",
+    "cascade": "voyage",
+    "template": "Réussi : ils vous laissent passer. Échec : ils attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.29"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-gardes",
+    "type": "stakes",
+    "label": "Gardes — passer inaperçu",
+    "cascade": "voyage",
+    "template": "Réussi : les skavens passent sans vous accorder un regard. Échec : ils vous interpellent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.29"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-esclaves-skavens-bluff",
+    "type": "stakes",
+    "label": "Esclaves skavens — bluffer",
+    "cascade": "voyage",
+    "template": "Réussi : ils vous laissent passer. Échec : ils attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.30"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-esclaves-skavens",
+    "type": "stakes",
+    "label": "Esclaves skavens — passer inaperçu",
+    "cascade": "voyage",
+    "template": "Réussi : les skavens passent sans vous accorder un regard. Échec : ils vous interpellent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.30"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-esclaves-bluff",
+    "type": "stakes",
+    "label": "Esclaves — bluffer",
+    "cascade": "voyage",
+    "template": "Réussi : ils vous laissent passer. Échec : ils attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.32"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-esclaves",
+    "type": "stakes",
+    "label": "Esclaves — passer inaperçu",
+    "cascade": "voyage",
+    "template": "Réussi : les skavens passent sans vous accorder un regard. Échec : ils vous interpellent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.32"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-technomage-bluff",
+    "type": "stakes",
+    "label": "Technomages — bluffer",
+    "cascade": "voyage",
+    "template": "Réussi : ils vous laissent passer. Échec : ils attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.33"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-technomage",
+    "type": "stakes",
+    "label": "Technomages — passer inaperçu",
+    "cascade": "voyage",
+    "template": "Réussi : les skavens passent sans vous accorder un regard. Échec : ils vous interpellent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.33"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-esclaves-du-clan-galeux-bluff",
+    "type": "stakes",
+    "label": "Esclaves du clan Galeux — bluffer",
+    "cascade": "voyage",
+    "template": "Réussi : ils vous laissent passer. Échec : ils attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.35"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-esclaves-du-clan-galeux",
+    "type": "stakes",
+    "label": "Esclaves du clan Galeux — passer inaperçu",
+    "cascade": "voyage",
+    "template": "Réussi : les skavens passent sans vous accorder un regard. Échec : ils vous interpellent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.35"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-poussez-vous-bluff",
+    "type": "stakes",
+    "label": "Poussez-vous ! — bluffer",
+    "cascade": "voyage",
+    "template": "Réussi : ils vous laissent passer. Échec : ils attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.36"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-poussez-vous",
+    "type": "stakes",
+    "label": "Poussez-vous ! — passer inaperçu",
+    "cascade": "voyage",
+    "template": "Réussi : les skavens passent sans vous accorder un regard. Échec : ils vous interpellent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.36"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-cultistes-bluff",
+    "type": "stakes",
+    "label": "Cultistes — bluffer",
+    "cascade": "voyage",
+    "template": "Réussi : ils vous laissent passer. Échec : ils attaquent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.37"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-cultistes",
+    "type": "stakes",
+    "label": "Cultistes — passer inaperçu",
+    "cascade": "voyage",
+    "template": "Réussi : les skavens passent sans vous accorder un regard. Échec : ils vous interpellent.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.37"
+    }
+  },
+  {
+    "id": "etape-rencontre-skygg-fuite",
+    "type": "stakes",
+    "label": "Karak Skygg — se fondre dans la foule",
+    "cascade": "voyage",
+    "template": "À 5 DR en 5 Rounds : le Personnage se fond dans la foule. Trop tard pour l’un d’eux : la bande vous rattrape. Maladresse : il s’épuise, reçoit un État Exténué et recommence.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "rat-cornu",
+      "page": 141,
+      "note": "LRC 093 l.61"
+    }
+  },
+  {
+    "id": "etape-rencontre-ecluse-fouille-du-bailli",
+    "type": "stakes",
+    "label": "Un contrôle — la fouille",
+    "cascade": "voyage",
+    "template": "Réussi : la cargaison interdite échappe au bailli. Échec : il la saisit, et l’amende tombe.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 27,
+      "note": "MSRC 06 l.120-130"
     }
   }
 ]

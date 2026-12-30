@@ -53,7 +53,9 @@ const devantLaScene: Dessin = (g, { v, tenues }, c) => {
 const unJetDevantLaScene: Dessin = (g, lu, c) => !!lu.v.duJet && devantLaScene(g, lu, c);
 
 const auCarnet: Dessin = (g, { v }, c) => {
-  if (g.carnet.ouvert) c.poser(monterLeGabarit('carnet', v.zones, g.dessins, { dessus: c.message, fermer: true, pressee: g.carnet.pressee }));
+  const { pressee } = g.carnet;
+  if (g.carnet.ouvert && v.auCarnet) c.poser(monterLeGabarit('carnetDeScene', { zones: v.zones, pressee, refus: v.refus }, g.dessins), undefined, { sansCoin: true });
+  else if (g.carnet.ouvert) c.poser(monterLeGabarit('carnet', v.zones, g.dessins, { dessus: c.message, fermer: true, pressee }));
   return g.carnet.ouvert;
 };
 
