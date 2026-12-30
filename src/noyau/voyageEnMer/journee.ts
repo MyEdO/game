@@ -450,7 +450,7 @@ export function runSeaDay(get: Get, set: Set): void {
 export function ouvrirLaJournee(get: Get, set: Set): BuiltCascadeStep[] {
   const sea = garanti(get().travelPlan?.sea, METEO_EN_MER, 'traversée en cours');
   const { weather, windFrom } = meteoDuJour(sea);
-  log(get, set, [entreeDeDonnee({ category: 'seaWeather', id: 'seaWeather' }, { nature: 'meteoEnMer', meteo: weather, ventDe: windFrom, cap: sea.heading })]);
+  log(get, set, [entreeDeDonnee({ category: 'seaWeather', id: 'sea-weather' }, { nature: 'meteoEnMer', meteo: weather, ventDe: windFrom, cap: sea.heading })]);
   patchSea(get, set, { debutDuJour: get().gameTime });
   decompterLEvenementDeBord(get, set);
   return etapesDuBord(get, set);

@@ -495,7 +495,7 @@ describe('Signal du port d’arrivée — phare (MDG 64 l.33) et clocher (MDG 64
     expect(reperes.outcome).toBe('derive-majeure');
     const quartDeTour = findTableEntry(rangeesDuChangementDeCap(cat), 8 + reperes.courseChangeBonus);
     expect(quartDeTour.issue).toBe('quart-de-tour');
-    const navigation = { category: 'seaNavigation', id: 'seaNavigation' } as const;
+    const navigation = { category: 'seaNavigation', id: 'sea-navigation' } as const;
     expect(sortie.applique).toEqual([
       entreeDeDonnee(navigation, { nature: 'reperes', dr: -10, repere: dataLabel(reperes.desc) }),
       entreeDeDonnee(navigation, { nature: 'changementDeCap', cote, rangee: dataLabel(quartDeTour.desc) }),
@@ -514,7 +514,7 @@ describe('Signal du port d’arrivée — phare (MDG 64 l.33) et clocher (MDG 64
     const sortie = appliquerEnChaine(get, set, derive, desEnSuite([10]));
     const demiTour = findTableEntry(rangeesDuChangementDeCap(get().catalogue), 12);
     expect(demiTour.issue).toBe('demi-tour');
-    expect(sortie.applique).toContainEqual(entreeDeDonnee({ category: 'seaNavigation', id: 'seaNavigation' }, { nature: 'changementDeCap', rangee: dataLabel(demiTour.desc) }));
+    expect(sortie.applique).toContainEqual(entreeDeDonnee({ category: 'seaNavigation', id: 'sea-navigation' }, { nature: 'changementDeCap', rangee: dataLabel(demiTour.desc) }));
     const journees: TravelRecapDay[] = [];
     banc.subscribe((s, p) => {
       const apres = s.travelPlan?.log ?? [];
@@ -535,7 +535,7 @@ describe('Signal du port d’arrivée — phare (MDG 64 l.33) et clocher (MDG 64
     const sortie = appliquerEnChaine(get, set, derive, desEnSuite([10]));
     const demiTour = findTableEntry(rangeesDuChangementDeCap(get().catalogue), 12);
     expect(demiTour.issue).toBe('demi-tour');
-    expect(sortie.applique).toContainEqual(entreeDeDonnee({ category: 'seaNavigation', id: 'seaNavigation' }, { nature: 'changementDeCap', rangee: dataLabel(demiTour.desc) }));
+    expect(sortie.applique).toContainEqual(entreeDeDonnee({ category: 'seaNavigation', id: 'sea-navigation' }, { nature: 'changementDeCap', rangee: dataLabel(demiTour.desc) }));
     expect(get().travelPlan!.sea!.milesToday).toBe(-30);
   });
 });

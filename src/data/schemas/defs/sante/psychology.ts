@@ -143,7 +143,7 @@ const doc = document(
     exiges: ['desc', 'source'],
     variantes: 'completes',
     // `psychImmune` : sous-liste marquée de `traits.json › capabilities.psychType`.
-    espace: { marqueurs: ['psychImmune'] },
+    espace: { marqueurs: ['psychImmune', 'targets'] },
     // `sourcesDesGratuitesDArme` (`noyau/refusDuTour.ts`) ne joue que l'attaque gratuite « proposée ». #5676
     affinerEntree: (entree) => entree.superRefine((valeur, ctx) => {
       (valeur as { passive?: readonly { op: string; when?: string }[] }).passive?.forEach((o, i) => {

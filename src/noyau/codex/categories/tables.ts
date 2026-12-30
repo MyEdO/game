@@ -221,7 +221,7 @@ export const CATEGORIES_TABLES = {
       const d = cat[fichierDisponibilite];
       if (!d) return [];
       return [{
-        id: 'disponibilite', label: tr('codex.fiche.disponibiliteTrocFaireSonMarche'),
+        id: d.id, label: tr('codex.fiche.disponibiliteTrocFaireSonMarche'),
         source: src(d.dispoPct[0]?.source, cat),
         sections: sections(dispoPctSection(d.dispoPct), barterRatiosSection(d.barterRatios)),
       }];
@@ -238,7 +238,7 @@ export const CATEGORIES_TABLES = {
         rows: cats.map((c) => ({ t: 'kv', k: SIZE_LABEL[c], v: fmt(t[c]) }) as CodexRow),
       });
       return [{
-        id: 'sizes', label: tr('codex.fiche.taillesBarresParCategorie'),
+        id: s.id, label: tr('codex.fiche.taillesBarresParCategorie'),
         sections: sections(
           table(tr('codex.fiche.cranDeTailleCRB'), s.cranCRB, (n) => String(n)),
           table(tr('codex.fiche.encombrementOccupeABordSelonLa'), s.shipboardEnc, (n) => tr('codex.fiche.enc', { n: n })),
@@ -344,7 +344,7 @@ export const CATEGORIES_TABLES = {
       const g = cat[fichierEmpoignade];
       if (!g) return [];
       return [{
-        id: 'grapple', label: tr('codex.fiche.empoignadeMecaniqueGameop'),
+        id: g.id, label: tr('codex.fiche.empoignadeMecaniqueGameop'),
         source: src(g.source, cat),
         sections: sections(
           passiveSection(g.init, tr('codex.fiche.aLaToucheEmpetre'), cat),
@@ -490,7 +490,7 @@ export const CATEGORIES_TABLES = {
       const details = cat[fichierDetails];
       if (!details) return [];
       return [{
-        id: 'details', label: tr('codex.fiche.detailsDeCreation'),
+        id: details.id, label: tr('codex.fiche.detailsDeCreation'),
         sections: sections({
           title: tr('codex.fiche.jetsDAgeDeTaille'), layout: 'list',
           rows: collectionDuCatalogue('races', cat).map((race) => ({

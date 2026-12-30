@@ -24430,6 +24430,45 @@
         "page": 102,
         "quote": "Balle de gros calibre et poudre (12)"
       }
+    ],
+    "onHitEffects": [
+      {
+        "trigger": "onAttackResolved",
+        "on": {
+          "near": "soi",
+          "radiusM": 2,
+          "centreCompris": true
+        },
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire",
+            "label": "Balle de gros calibre et poudre"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "assourdi"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      }
     ]
   },
   {
@@ -24630,6 +24669,13 @@
         "page": 102,
         "quote": "Cartouche en papier (12)"
       }
+    ],
+    "passifDArme": [
+      {
+        "op": "weaponRollMod",
+        "phase": "rechargement",
+        "flatMod": 10
+      }
     ]
   },
   {
@@ -24818,7 +24864,29 @@
         "quote": "Grappin"
       }
     ],
-    "matiere": "metal"
+    "matiere": "metal",
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "condition",
+                "id": {
+                  "id": "empetre"
+                },
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   {
     "id": "poudre-impregnee-d-aqshy",
@@ -29494,7 +29562,74 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "not",
+              "of": {
+                "kind": "has",
+                "who": "target",
+                "what": "immunity",
+                "ref": {
+                  "id": "poison"
+                }
+              }
+            },
+            "alors": {
+              "kind": "test",
+              "test": {
+                "characteristic": "endurance",
+                "skill": {
+                  "id": "resistance"
+                },
+                "difficulty": "complexe",
+                "menace": "poison"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "empoisonne"
+                      },
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "epuisement": {
+      "dice": {
+        "n": 1,
+        "sides": 10
+      },
+      "auPlus": 1
+    },
+    "maison": "« Chaque fois que la lame est utilisée » (ZI 48 l.31) : chaque attaque portée avec elle, qu’elle touche ou non."
   },
   {
     "id": "lame-a-poignee-en-bois-de-cerf",
@@ -29794,7 +29929,37 @@
         ],
         "unites": 1
       }
-    }
+    },
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "hemorragique"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
   },
   {
     "id": "broyeur-d-os",
@@ -36727,7 +36892,137 @@
       "id": "ceinture_g"
     },
     "bladed": true,
-    "matiere": "metal"
+    "matiere": "metal",
+    "onHitEffects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "characteristic": "endurance",
+              "difficulty": "complexe",
+              "menace": "poison"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": 3,
+                    "ignoreTB": true,
+                    "ignoreAP": true,
+                    "enDegats": true
+                  },
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "empoisonne"
+                    },
+                    "value": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "effects": [
+      {
+        "trigger": "onObjetUtilise",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "skaven"
+              }
+            }
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "characteristic": "endurance",
+              "difficulty": "complexe",
+              "menace": "poison"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "charDamage",
+                        "characteristic": "endurance",
+                        "amount": {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "compare",
+                    "subject": {
+                      "who": "target",
+                      "characteristic": "endurance"
+                    },
+                    "op": "<=",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "kill"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "LRCC 21 l.65 : le porteur jette son Test à la première attaque du combat avec la lame, comme tout objet dont un effet suit l’usage."
   },
   {
     "id": "lame-de-nurglitch",

@@ -59,7 +59,7 @@ it('le départ, son annonce et les crans du lendemain lisent le catalogue du voy
       expect(get().travelPlan!.sea).toMatchObject({ weather, windFrom, heading: 'est' });
       des.mockClear().mockImplementation(aucunDe.int);
       expect(get().travelPlan!.sea!.lines, 'la météo ne s’inscrit qu’au journal').toEqual([]);
-      expect(get().journal.filter(estLaMeteo)).toEqual([entreeDeDonnee({ category: 'seaWeather', id: 'seaWeather' }, { nature: 'meteoEnMer', meteo: weather, ventDe: windFrom, cap: 'est' })]);
+      expect(get().journal.filter(estLaMeteo)).toEqual([entreeDeDonnee({ category: 'seaWeather', id: 'sea-weather' }, { nature: 'meteoEnMer', meteo: weather, ventDe: windFrom, cap: 'est' })]);
       const cascade = get().pendingCascade!;
       const choix = cascade.participants[cascade.cursor];
       expect(choix).toMatchObject({ id: 'merProgressionChoix', kind: 'merProgressionChoix' });

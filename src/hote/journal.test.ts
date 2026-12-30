@@ -1686,12 +1686,12 @@ describe('le journal rédige une piste (#7082)', () => {
 
 describe('C15 — l’hôte rédige chaque rapport de calcul ou de tirage, nature par nature et forme par forme (#7079)', () => {
   const cat = catalogueDuProcessus();
-  const navigation = { category: 'seaNavigation', id: 'seaNavigation' } as const;
+  const navigation = { category: 'seaNavigation', id: 'sea-navigation' } as const;
   const meteo = { precipitations: 'aucune', temperature: 'froide', visibilite: 'degage', vent: 'legere-brise' } as const;
   it.each<[string, NonNullable<Parameters<typeof entreeDeDonnee>[1]>, CodexTarget, string]>([
-    ['météo en mer (MDG 63 l.5)', { nature: 'meteoEnMer', meteo, ventDe: 'nord', cap: 'est' }, { category: 'seaWeather', id: 'seaWeather' },
+    ['météo en mer (MDG 63 l.5)', { nature: 'meteoEnMer', meteo, ventDe: 'nord', cap: 'est' }, { category: 'seaWeather', id: 'sea-weather' },
       t('sv.weatherOfDay', { weather: seaWeatherLabel(meteo, cat), from: 'nord', heading: 'est' })],
-    ['vent du fleuve (MSRC 28 l.5-17)', { nature: 'ventDuFleuve', force: 'modere', direction: 'contraire' }, { category: 'riverNavigation', id: 'riverNavigation' },
+    ['vent du fleuve (MSRC 28 l.5-17)', { nature: 'ventDuFleuve', force: 'modere', direction: 'contraire' }, { category: 'riverNavigation', id: 'river-navigation' },
       t('fleuve.ventDuJour', { force: riverForceLabel('modere', cat), dir: t('fleuve.ventContraire') })],
     ['repères au signal (MDG 64 l.31, l.47)', { nature: 'reperes', dr: 3, phare: { signal: 'clocher', dr: 2 }, repere: fixtureText('Le cap tient.') }, navigation,
       'Orientation (DR +3, Clocher +2) : Le cap tient.'],

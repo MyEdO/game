@@ -5,6 +5,7 @@ import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas
 import type { IconId } from '../data/schemas/icons';
 import type { DureeEnJours, PeriodeDHorloge } from '../data/schemas/grammaire/valeurs/durees';
 import type { JourDuCalendrier } from '../data/schemas/grammaire/valeurs/plages';
+import type { Id } from '../data/schemas/grammaire/ref';
 import type { creneauHoraireSchema } from '../data/schemas/grammaire/mecanique/conditions';
 import { findTierEntry } from './tables';
 import { garanti } from '../lib/garanti';
@@ -171,7 +172,7 @@ export function campaignStart(cat: Catalogue = catalogueDuProcessus()): number {
 }
 
 // ─── Phases du jour (#T1c) ─── affichage riche, découplé de l'obscurité mécanique ───
-export type DayPhaseId = 'aube' | 'matin' | 'midi' | 'apresmidi' | 'crepuscule' | 'soir' | 'nuit';
+export type DayPhaseId = Id<'phaseDuJour'>;
 export interface DayPhase { id: DayPhaseId; label: string; icon: IconId; isNight: boolean; }
 
 /** Heure de début d'une phase ancre, résolue par son id. */

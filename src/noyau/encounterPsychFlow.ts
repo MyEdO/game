@@ -14,6 +14,7 @@
  * LDB 17 l.59) est offerte dans la fenêtre de la bande (`fenetreDeDetermination`), jouée par `depenserLaDetermination`.
  */
 import type { IconId } from '../data/schemas/icons';
+import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { PlayerText } from '../i18n/playerText';
 import type { Get, Set } from './flowTypes';
 import { Combatant } from '../engine/types';
@@ -227,7 +228,7 @@ export const exposesALaPsychologie = (heroes: readonly Combatant[], cat: Catalog
  *  réservés aux PNJ de la scène (Peur/Terreur EXCLUES hors combat par design, cf. `engine/encounterPsych` :
  *  cet Effet est le seul déclencheur volontaire de l'auteur, pas une ré-activation automatique). No-op en
  *  combat ou si une cascade est déjà ouverte. */
-export function openScriptedPsych(get: Get, set: Set, kind: 'peur' | 'terreur', indice: number, label: string, heroes: Combatant[]): void {
+export function openScriptedPsych(get: Get, set: Set, kind: Extract<Effect, { type: 'inflictPsychology' }>['kind'], indice: number, label: string, heroes: Combatant[]): void {
   const s = get();
   if (s.battle || s.pendingCascade) return;
   const sourceId = `scripted:${label}`;

@@ -238,6 +238,7 @@ const NOMMES = [
   // `kitDeToitSchema` (#4471) : la famille du kit 3D de toit d'une couverture (`materials.json`).
   'ardoise|tuile|chaume',
   'armeVisee|objetUtilise',
+  'arme|armure|objet|particularite|boisson',
   'colonne|portion|variante',
   // `temperatureSchema.exposure` (#6498) : l'Exposition d'une température (`weather.json › temperatures[]`).
   'chaleur|froid',
@@ -545,7 +546,7 @@ const NOMMES = [
   'coup|distanceOuSort|autre',
   'jetImpair|avantZeroBlessure',
   ...hasWhatSchema.options,
-  'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate|initiative|caracteristiqueDInitiative|toutTest|critique',
+  'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate|initiative|caracteristiqueDInitiative|toutTest|critique|rechargement',
   'attaque|defense',
   // `jetRelanceSchema` (#7695) : les jets que relance l'op `relanceTenue`.
   'attaque|defense|incantation|imparfaite',

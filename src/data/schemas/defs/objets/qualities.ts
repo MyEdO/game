@@ -7,7 +7,7 @@ import { document } from '../../grammaire/document';
 import { conditionDeMagieSchema } from '../../grammaire/mecanique/conditions';
 import { litLArgumentDeLInstance } from '../../../../engine/flowCore';
 import { contreSchema } from '../../grammaire/reference';
-import { enumNomme, polariteSchema, rechargeSchema } from '../../grammaire/valeurs/enums';
+import { enumNomme, polariteSchema, rechargeSchema, sousTypeDeQualiteSchema } from '../../grammaire/valeurs/enums';
 import { pointageDeLArmeSchema, sangleDeBouclierSchema } from '../../grammaire/valeurs/combat';
 import { coucheDArmureSchema, metalOuGemmeSchema } from '../../grammaire/valeurs/armure';
 import { specsSourceSchema } from '../../grammaire/valeurs/sources';
@@ -302,8 +302,7 @@ const doc = document(
     polarite: polariteSchema,
     /** #7946 */
     foundry: z.string().min(1).optional(),
-    /** Id de `qualitySubtypes.json` ; `null` = aucun sous-type. */
-    subType: z.enum(['arme', 'armure', 'objet', 'particularite', 'boisson']).nullable(),
+    subType: sousTypeDeQualiteSchema.nullable(),
     /** ADE II 21 l.214, l.237, l.264-268 */
     ...donsDeLaQualite(),
     /** Ce que la Qualité ajoute à un objet de ce type, de ces Groupes ou de ce nombre d'exemplaires, déplié par

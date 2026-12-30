@@ -61,6 +61,9 @@ export const coeurSchema = enumNomme({ '4e': '4e édition', '5e': '5e édition' 
 /** La polarité d'une Qualité (`qualities.json`), et celle qu'une op fait choisir (`poserDesQualites`). LDB 60 l.9, l.42 */
 export const polariteSchema = enumNomme({ atout: 'Atout', defaut: 'Défaut' });
 
+/** Ce qu'une Qualité qualifie. LDB 60 l.9 ; LDB 62 l.215, l.307 ; LDB 63 l.66 */
+export const sousTypeDeQualiteSchema = enumNomme({ arme: 'Arme', armure: 'Armure', objet: 'Objet', particularite: 'Particularité', boisson: 'Boisson' });
+
 /** La classification écologique d'une scène. LDB 48 l.686 ; CRB 028 l.80 */
 export const environnementDeSceneSchema = enumNomme({ rural: 'Rural', urbain: 'Urbain', sauvage: 'Sauvage' });
 export type EnvironnementDeScene = z.output<typeof environnementDeSceneSchema>;

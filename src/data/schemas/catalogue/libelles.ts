@@ -189,10 +189,8 @@ function entreeDeLaCategorie(category: string, id: string, cat: Catalogue): Entr
 /** L’entrée nommable d’une catégorie Codex, lue par id sous `cat`. */
 export function entreeDuCodex(category: string, id: string, cat: Catalogue): { id: string; label: string } | undefined {
   switch (category) {
-    case 'qualitySubtypes': return entreeDe('qualitySubtypes', id, cat);
     case 'breathTypes': return entreeDe('breathTypes', id, cat);
     case 'damageTypes': return entreeDe('damageTypes', id, cat);
-    case 'qualityTypes': return entreeDe('qualityTypes', id, cat);
     case 'arcanePhenomena': return findArcanePhenomenonById(id, cat);
     case 'effectTableRows': {
       const rangee = rangeesNommees(cat).find((r) => r.rangee.id === id)?.rangee;

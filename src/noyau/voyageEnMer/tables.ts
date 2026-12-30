@@ -459,7 +459,7 @@ export const TABLES = {
       const drDuSignal = signal ? lighthouseOrientationDR(navigateur && porteurParId(get(), navigateur.id), signal === 'clocher', cat) : 0;
       const dr = step.result.sl + drDuSignal;
       const out = orientationOutcome(dr, !!sea.minorDrift, cat);
-      const navigation = { category: 'seaNavigation', id: 'seaNavigation' } as const;
+      const navigation = { category: 'seaNavigation', id: 'sea-navigation' } as const;
       const j = [entreeDeDonnee(navigation, { nature: 'reperes', dr, ...(drDuSignal && signal ? { phare: { signal, dr: drDuSignal } } : {}), repere: dataLabel(out.desc) })];
       if (out.outcome === 'derive-mineure') patchSea(get, set, { minorDrift: true });
       noteSeaLine(get, set, j);
@@ -484,7 +484,7 @@ export const TABLES = {
       const zone = zoneDeMer(bande.id, get().catalogue);
       const issue = issueDeCrise(step);
       const repere = repereDeLaZone(zone, issue);
-      const j = [entreeDeDonnee({ category: 'seaNavigation', id: 'seaNavigation' }, { nature: 'zoneDeMer', dr: issue.sl, zone: dataLabel(zone.label), repere: dataLabel(repere.label) })];
+      const j = [entreeDeDonnee({ category: 'seaNavigation', id: 'sea-navigation' }, { nature: 'zoneDeMer', dr: issue.sl, zone: dataLabel(zone.label), repere: dataLabel(repere.label) })];
       noteSeaLine(get, set, j);
       switch (repere.issue.kind) {
         case 'avance': {
@@ -547,7 +547,7 @@ export const TABLES = {
         }
       }
       if (outcome === 'demi-tour' && (plan.sea.causeDuJour?.cause === 'test' || plan.sea.causeDuJour?.cause === 'manqueDeBras')) patchSea(get, set, { milesToday: Math.max(-plan.kmDone, -plan.sea.milesToday) }); // MDG 63 l.130, MDG 64 l.27
-      const j = [entreeDeDonnee({ category: 'seaNavigation', id: 'seaNavigation' }, { nature: 'changementDeCap', ...(dejaCompte ? { dejaCompte: true as const } : {}), rangee: dataLabel(desc) })];
+      const j = [entreeDeDonnee({ category: 'seaNavigation', id: 'sea-navigation' }, { nature: 'changementDeCap', ...(dejaCompte ? { dejaCompte: true as const } : {}), rangee: dataLabel(desc) })];
       noteSeaLine(get, set, j);
       return { applique: j };
     },
@@ -557,7 +557,7 @@ export const TABLES = {
       const cote = coteDeLaDerive(step.de.result.total, get().catalogue);
       const turn: Record<WindDirection, WindDirection> = { nord: cote === 'tribord' ? 'est' : 'ouest', sud: cote === 'tribord' ? 'ouest' : 'est', est: cote === 'tribord' ? 'sud' : 'nord', ouest: cote === 'tribord' ? 'nord' : 'sud' };
       patchSea(get, set, { heading: turn[sea.heading] });
-      const j = [entreeDeDonnee({ category: 'seaNavigation', id: 'seaNavigation' }, { nature: 'changementDeCap', cote, rangee: dataLabel(String(step.meta?.rangee)) })];
+      const j = [entreeDeDonnee({ category: 'seaNavigation', id: 'sea-navigation' }, { nature: 'changementDeCap', cote, rangee: dataLabel(String(step.meta?.rangee)) })];
       noteSeaLine(get, set, j);
       return { applique: j };
     },

@@ -188,9 +188,7 @@ import type * as buildingsDef from './schemas/defs/lieux/buildings';
 import type * as modelesDeBatimentDef from './schemas/defs/scene/modeles-de-batiment';
 import type * as structuresDef from './schemas/defs/combat/structures';
 import type * as calendarWeekdaysDef from './schemas/defs/voyage/calendarWeekdays';
-import type * as qualitySubtypesDef from './schemas/defs/objets/qualitySubtypes';
 import type * as etatsDObjetDef from './schemas/defs/objets/etats-d-objet';
-import type * as qualityTypesDef from './schemas/defs/objets/qualityTypes';
 import type * as weatherDef from './schemas/defs/voyage/weather';
 import type * as planDeBestiaireDef from './schemas/defs/apparence/planDeBestiaire';
 import type * as booksDef from './schemas/defs/regles/books';
@@ -253,9 +251,7 @@ import crewRolesJson from './crew-roles.json';
 import crewTestTypesJson from './crew-test-types.json';
 import stationsJson from './stations.json';
 import weaponGroupsJson from './weaponGroups.json';
-import qualitySubtypesJson from './qualitySubtypes.json';
 import etatsDObjetJson from './etats-d-objet.json';
-import qualityTypesJson from './qualityTypes.json';
 import groupsJson from './groups.json';
 import breathTypesJson from './breath-types.json';
 import damageTypesJson from './damage-types.json';
@@ -1410,24 +1406,8 @@ export function findTalentById(id: string): TalentData | undefined {
 export function talentRefLabel(ref: TalentRef): PlayerText {
   return talentRefLabelSousCatalogue(ref, catalogueDuProcessus());
 }
-/** Sous-type d'une QUALITÉ (classification RAW : qualités d'Arme LDB 62, d'Armure LDB 63, d'Objet). */
-export type QualitySubtypeData = EntreeDe<typeof qualitySubtypesDef>;
-export const qualitySubtypes = datasetDe<typeof qualitySubtypesDef>(qualitySubtypesJson);
-const sousTypeQualiteParId = indexParId('qualitySubtypes', qualitySubtypes);
-/** Résout un sous-type de Qualité par son `id` STABLE (= `QualityData.subType`). */
-export function findQualitySubtypeById(id: string | null | undefined): QualitySubtypeData | undefined {
-  return sousTypeQualiteParId(id);
-}
 /** Les états d'un vivre ou d'un objet (`etats-d-objet.json`). LDB 47 l.97 ; RM 48 l.179 */
 export const etatsDObjet = datasetDe<typeof etatsDObjetDef>(etatsDObjetJson);
-/** Type d'une QUALITÉ : Atout (bénéfique) / Défaut (handicap) — classification RAW (LDB 62/63). */
-export type QualityTypeData = EntreeDe<typeof qualityTypesDef>;
-export const qualityTypes = datasetDe<typeof qualityTypesDef>(qualityTypesJson);
-const typeQualiteParId = indexParId('qualityTypes', qualityTypes);
-/** Résout un type de Qualité par son `id` STABLE (= `QualityData.polarite`). */
-export function findQualityTypeById(id: string | null | undefined): QualityTypeData | undefined {
-  return typeQualiteParId(id);
-}
 /** Résout un Groupe d'objet par son `id` STABLE (`subType` d'un Weapon/ItemInstance, `subType.id` d'un trapping). */
 export function findWeaponGroupById(id: string | null | undefined): WeaponGroupData | undefined {
   return entreeDe('weaponGroups', id, catalogueDuProcessus());
@@ -1563,10 +1543,8 @@ export function entreeDeCategorie(category: string, id: string): { id: string; l
  *  sans `case` se lit par la porte générique `entreeDeCategorie`. */
 export function findById(category: string, id: string): { label: string } | undefined {
   switch (category) {
-    case 'qualitySubtypes': return findQualitySubtypeById(id);
     case 'breathTypes': return findBreathTypeById(id);
     case 'damageTypes': return findDamageTypeById(id);
-    case 'qualityTypes': return findQualityTypeById(id);
     case 'spells': return findSpellById(id);
     default: return entreeDeCategorie(category, id);
   }

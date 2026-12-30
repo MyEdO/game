@@ -682,10 +682,10 @@ export function objetsUtilisables(c: Combatant, combatants: Combatant[]): ItemIn
  *  le geste sans Test et `dechargerApresUsage`. LDB 62 l.333 ; AA 62 l.65 ; MDG 58 l.13-25 */
 export function armeDeLaRecharge(
   resolveTrapping: TrappingResolver, porteur: Combatant, arme: Weapon, combatants: Combatant[] | undefined, cat: Catalogue,
-): { chargee: Weapon; piece: ShipPoste | undefined; present: number | undefined } {
+): { chargee: Weapon; munition: ItemInstance | undefined; piece: ShipPoste | undefined; present: number | undefined } {
   const piece = porteur.mannedPoste?.item.uid === arme.uid ? porteur.mannedPoste : undefined;
   const munition = selectedAmmo(resolveTrapping, porteur, arme, cat);
-  return { chargee: munition ? weaponWithAmmo(arme, munition, cat) : arme, piece, present: piece && combatants ? servingCrewPresent(porteur, combatants, cat) : undefined };
+  return { chargee: munition ? weaponWithAmmo(arme, munition, cat) : arme, munition, piece, present: piece && combatants ? servingCrewPresent(porteur, combatants, cat) : undefined };
 }
 
 /** Le seuil vers lequel `porteur` recharge `vers` (`armeDeLaRecharge`) sous la règle `rechargement` : l'indice du Test

@@ -1655,6 +1655,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   /** L'objet a déjà ignoré son premier Dégât du jour (`premierDegatDuJourIgnore`) ; effacé au jour suivant
    *  (`purgeClockEffects`). ADE II 21 l.347 */
   premierDegatDuJour?: true;
+  /** L'arme a perdu ses effets à la touche : sa prochaine attaque la brise (`epuisement` de sa fiche). ZI 48 l.31 */
+  epuisee?: true;
   /** Arme détruite (Incident de Tir) : non équipable. */
   destroyed?: boolean;
   /** Réserve de NI d'énergie magique RESTANTE sur CET objet (`VDM 10 l.165` : « garder une trace du

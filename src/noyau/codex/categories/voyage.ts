@@ -132,7 +132,7 @@ export const CATEGORIES_VOYAGE = {
         return parts.join(' · ') || '—';
       };
       return [{
-        id: 'riverNavigation', label: tr('codex.fiche.navigationFluviale'), source: src(n.source, cat),
+        id: n.id, label: tr('codex.fiche.navigationFluviale'), source: src(n.source, cat),
         meta: facts(
           fact(tr('codex.fiche.savoirVoiesFluviales'), montantAffiche({ dr: n.savoirVoiesFluvialesDR })),
           fact(tr('codex.fiche.difficulteDeBase'), libelleDeDifficulte(n.navBaseDifficulty, coeurDeLaPartie(cat))),
@@ -187,7 +187,7 @@ export const CATEGORIES_VOYAGE = {
       ].join(' · ') || '—';
       const difficulte = (d: Difficulty) => libelleDeDifficulte(d, coeurDeLaPartie(cat));
       return [{
-        id: 'airNavigation', label: tr('codex.fiche.navigationAerienne'), source: src(n.source, cat),
+        id: n.id, label: tr('codex.fiche.navigationAerienne'), source: src(n.source, cat),
         meta: facts(
           fact(tr('codex.fiche.difficulteDeLouvoyer'), difficulte(n.louvoyage.difficulty)),
           fact(tr('codex.air.decollageEtAtterrissage'), difficulte(n.decollageEtAtterrissage.difficulty)),
@@ -355,7 +355,7 @@ export const CATEGORIES_VOYAGE = {
       const w = cat[fichierExposition];
       if (!w) return [];
       return [{
-        id: 'waterExposure', label: w.label, desc: w.desc, source: src(w.source, cat),
+        id: w.id, label: w.label, desc: w.desc, source: src(w.source, cat),
         meta: facts(
           fact(tr('codex.fiche.test'), `${refLabelAuCatalogue('skills', w.test.skill, undefined, cat)} ${libelleDeDifficulte(w.test.difficulty, coeurDeLaPartie(cat))}`),
           fact(tr('codex.fiche.malusParDrNegatifJetDe'), `+${w.modDuJetParDRNegatif}`),
@@ -387,7 +387,7 @@ export const CATEGORIES_VOYAGE = {
       if (!n) return [];
       const derive = n.orientation.reperes.find((r) => r.tenueDuCap === 'derive-majeure'); // MDG 64 l.16
       return [{
-        id: 'seaNavigation', label: tr('codex.fiche.navigationMaritime'), source: src(n.epuisement.source, cat),
+        id: n.id, label: tr('codex.fiche.navigationMaritime'), source: src(n.epuisement.source, cat),
         sections: sections(
           {
             title: tr('codex.fiche.epuisementDeLEquipage'), layout: 'list',
@@ -457,7 +457,7 @@ export const CATEGORIES_VOYAGE = {
       const p = cat[fichierPerilsMaritimes];
       if (!p) return [];
       return [{
-        id: 'seaPerils', label: tr('codex.fiche.perilsEnMer'), desc: p.echouer.desc, source: src(p.echouer.source, cat),
+        id: p.id, label: tr('codex.fiche.perilsEnMer'), desc: p.echouer.desc, source: src(p.echouer.source, cat),
         sections: sections(
           {
             title: tr('codex.fiche.dangersFlottants'), layout: 'list',
@@ -494,7 +494,7 @@ export const CATEGORIES_VOYAGE = {
       const visLabel = new Map(w.visibilites.map((v) => [v.id, v.label]));
       const windLabel = new Map(w.vents.map((v) => [v.id, v.label]));
       return [{
-        id: 'seaWeather', label: tr('codex.fiche.meteoDeLaMerDesGriffes'), source: src(w.table.entries[0]?.source, cat),
+        id: w.id, label: tr('codex.fiche.meteoDeLaMerDesGriffes'), source: src(w.table.entries[0]?.source, cat),
         meta: facts(fact(tr('codex.fiche.modificateurMerChaude'), w.warmSeaMod)),
         sections: sections(
           {
@@ -538,7 +538,7 @@ export const CATEGORIES_VOYAGE = {
       if (!c) return [];
       const { achat, vente, surcharge, opportunite } = c;
       return [{
-        id: 'seaCargo', label: c.label, source: src(c.source, cat),
+        id: c.id, label: c.label, source: src(c.source, cat),
         sections: sections(
           {
             title: tr('codex.fiche.achat'), layout: 'list',
@@ -595,7 +595,7 @@ export const CATEGORIES_VOYAGE = {
       if (!c) return [];
       const { achat, vente, ragot } = c;
       return [{
-        id: 'landCargo', label: c.label, source: src(achat.source, cat),
+        id: c.id, label: c.label, source: src(achat.source, cat),
         meta: facts(fact(tr('codex.fiche.ragot'), libelleDeDifficulte(ragot.difficulty, coeurDeLaPartie(cat)))),
         sections: sections(
           {
@@ -705,7 +705,7 @@ export const CATEGORIES_VOYAGE = {
       if (!c) return [];
       const facteur = (id: string): string => entreeDe('jauges', c.jauge.id, cat)?.facteurs.find((f) => f.id === id)?.label ?? id;
       return [{
-        id: 'crewMorale', label: c.label, source: src(c.source, cat),
+        id: c.id, label: c.label, source: src(c.source, cat),
         sections: sections(
           { title: tr('codex.fiche.jauge'), layout: 'chips', rows: [idRefRow('jauges', c.jauge.id, undefined, undefined, cat)] },
           { title: tr('codex.fiche.paies'), layout: 'list', rows: c.paies.map((p): CodexRow => ({ t: 'kv', k: facteur(p.facteur.id), v: `×${p.foisLaSolde}${p.recommandee ? tr('codex.fiche.paieRecommandee') : ''}` })) },

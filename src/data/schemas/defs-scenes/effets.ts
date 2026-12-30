@@ -99,8 +99,6 @@ import type { PlayerText } from '../../../i18n/playerText';
 
 // ── Vocabulaire des effets ──────────────────────────────────────────────────────────────────────
 
-/** `DayPhaseId` (`engine/clock.ts`) — phases d'AFFICHAGE de la journée. */
-export const dayPhaseIdSchema = z.enum(['aube', 'matin', 'midi', 'apresmidi', 'crepuscule', 'soir', 'nuit']);
 /** Cible d'un effet de scène : tout le groupe, ou UN héros (`heroId`, défaut le premier). */
 export const effectTargetSchema = z.enum(['groupe', 'heros']);
 /** Statbloc custom d'éditeur d'un vivant : le snapshot EST son identité. */
@@ -305,7 +303,7 @@ export const forceDoorSchema = nommerChamps(z.strictObject({
 export const setTimeSchema = nommerChamps(z
   .strictObject({
     type: z.literal('setTime'),
-    phase: dayPhaseIdSchema.optional(),
+    phase: idDe('phaseDuJour').optional(),
     heure: z.number().optional(),
     minute: z.number().optional(),
   })
@@ -322,7 +320,7 @@ export const setTimeSchema = nommerChamps(z
     if (v.minute !== undefined && !parHeure) {
       ctx.addIssue({ code: 'custom', message: 'setTime : `minute` ne se pose qu\'avec `hour`', path: ['minute'] });
     }
-  }), { type: { label: "type"  }, phase: { label: "phase"  }, heure: { label: "heure" }, minute: { label: "minute" } });
+  }), { type: { label: "type"  }, phase: { label: "phase", texte: { regime: "technique" } }, heure: { label: "heure" }, minute: { label: "minute" } });
 
 /** Ouvre la boutique d'un marchand de la scène (`MARCHANDS_DE_LA_SCENE`) — permet d'inclure le Marchand dans un
  *  dialogue (ex. choix « Montrez-moi vos marchandises »). #2 */
@@ -469,12 +467,12 @@ export const ambitionLostSchema = nommerChamps(z.strictObject({ type: z.literal(
 /** LDB 21 l.25-27, l.54-56 */
 export const inflictPsychologySchema = nommerChamps(z.strictObject({
   type: z.literal('inflictPsychology'),
-  kind: z.enum(['peur', 'terreur']),
+  kind: idDe('psychology', { horsMarqueurs: ['targets', 'psychImmune'] }),
   indice: z.number(),
   label: z.string(),
   target: effectTargetSchema.optional(),
   heroId: z.string().optional(),
-}), { type: { label: "type"  }, kind: { label: "type"  }, indice: { label: "indice" }, label: { label: "libellé" , texte: { regime: "designation"} }, target: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+}), { type: { label: "type"  }, kind: { label: "type", texte: { regime: "technique" } }, indice: { label: "indice" }, label: { label: "libellé" , texte: { regime: "designation"} }, target: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
 /** Inflige une Maladie à un héros (défaut : le premier) — nourriture avariée, contact infecté,
  *  morsure… L'auteur choisit la maladie (diseaseDefs()) ; incubation/durée sont tirées à la contraction. LDB 20 */

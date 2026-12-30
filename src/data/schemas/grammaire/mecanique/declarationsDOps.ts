@@ -685,6 +685,8 @@ export const DECLARATIONS_D_OPS = {
       toutTest: 'tout Test fait avec l’objet',
       /** ADE II 21 l.246 ; DPG 34 l.103 ; LSS 05 l.61 */
       critique: 'Blessure critique infligée',
+      /** AA 64 l.15 */
+      rechargement: 'Test de recharge',
     }),
     /** DPG 34 l.103 ; LSS 10 l.55 */
     inversion: z.literal(true).optional(),
@@ -704,6 +706,7 @@ export const DECLARATIONS_D_OPS = {
     envers: enversDuPassifDArmeSchema.optional(),
   }).refine((o) => !o.presence || o.phase === 'toutTest', { message: '`presence` borne la seule phase `toutTest`', path: ['presence'] })
     .refine((o) => o.phase !== 'toutTest' || o.flatMod === undefined, { message: 'la phase `toutTest` se compte en DR', path: ['flatMod'] })
+    .refine((o) => o.phase !== 'rechargement' || (o.flatMod !== undefined && o.drMod === undefined), { message: 'la phase `rechargement` se compte sur la cible du Test', path: ['flatMod'] })
     .refine((o) => o.envers === undefined || ((o.phase === 'attaque' || o.phase === 'critique') && o.drMod === undefined), { message: '`envers` borne le jet des seules phases `attaque` et `critique`', path: ['envers'] })
     .refine((o) => !o.inversion || (['attaque', 'paradeDuDefenseur', 'critique'].includes(o.phase) && o.drMod === undefined && o.flatMod === undefined), { message: '`inversion` vaut seule, sur le jet d’attaque, de parade ou de Blessure critique', path: ['inversion'] })
     .refine((o) => !o.reussiteANul || (o.phase === 'testRate' && o.drMod === undefined && o.flatMod === undefined), { message: '`reussiteANul` vaut seul, à la phase `testRate`', path: ['reussiteANul'] })

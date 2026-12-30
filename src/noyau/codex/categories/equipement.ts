@@ -36,7 +36,7 @@ import { encDeLObjet, resolveQualities } from '../../../engine/qualities/dispatc
 import { trappingCategorieSchema } from '../../../data/schemas/grammaire/valeurs/recolte';
 import { groupeDeLArme, groupeLuSous } from '../../../data/schemas/catalogue/objets';
 import { prixDeLaFiche } from '../../../engine/qualities/craftEconomy';
-import { availabilitySchema, genreDArmeSchema } from '../../../data/schemas/grammaire/valeurs/enums';
+import { availabilitySchema, genreDArmeSchema, polariteSchema, sousTypeDeQualiteSchema } from '../../../data/schemas/grammaire/valeurs/enums';
 import { difficultySchema } from '../../../data/schemas/grammaire/valeurs/difficulte';
 import { effectsSection, passiveSection, spellFlowSection } from '../describe';
 import { libelleDUnEnginAuCodex } from '../relations';
@@ -46,6 +46,7 @@ import { baseDeCoutSchema } from '../../../data/schemas/grammaire/creationDArtef
 import { traitArgSkeleton } from '../../../engine/traits/dispatch';
 import { porteeDeLaQualiteSchema } from '../../../data/schemas/grammaire/objetMagique';
 import { humanizeCondition } from '../mots/conditions';
+import { formatDice } from '../../../engine/dice';
 import { formatMoney, priceToMoney } from '../../../engine/money';
 import { shipSizeSchema } from '../../../data/schemas/grammaire/valeurs/plan';
 import { fourchette } from '../../../engine/tables';
@@ -144,6 +145,7 @@ export const CATEGORIES_EQUIPEMENT = {
         caps?.isRations ? tr('codex.fiche.rationDeVoyage') : null,
         caps?.isGrimoire ? tr('codex.fiche.grimoireLectureDeSorts') : null,
         t.traverse ? tr('codex.fiche.traverseUneFile') : null, // EW 19 l.58
+        t.epuisement ? tr('codex.fiche.epuisement', { de: formatDice(t.epuisement.dice), n: t.epuisement.auPlus }) : null, // ZI 48 l.31
         caps?.preventForcedDrop ? tr('codex.fiche.empecheLeLacherForceGanteletVerrouille') : null,
         t.derivedWeapon ? tr('codex.fiche.armeDerivee', { label: t.derivedWeapon.label, v: damageString(t.derivedWeapon.damage) }) : null,
       ].filter(Boolean) as string[];
@@ -251,8 +253,8 @@ export const CATEGORIES_EQUIPEMENT = {
       const degats = conditionalDamageNote({ qualities: [{ id: q.id }] }, cat);
       return depuisEnveloppe(q, {
         sub: join(
-          refLabelAuCatalogue('qualityTypes', { id: q.polarite }, undefined, cat),
-          q.subType ? refLabelAuCatalogue('qualitySubtypes', { id: q.subType }, undefined, cat) : '',
+          libelleDeValeur(polariteSchema, q.polarite),
+          q.subType ? libelleDeValeur(sousTypeDeQualiteSchema, q.subType) : '',
           traitArgSkeleton({ specsSource: q.specsSource }) ?? '',
         ),
         meta: facts(

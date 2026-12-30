@@ -191,7 +191,6 @@ export const journal = {
   'journal.zone.deplacee': '{zone} : la zone se déplace de {metres} m, {cap}.',
   'journal.zone.surPlace': '{zone} : la zone ne bouge pas.',
   'journal.mutation': '{name} mute : {mutation}{duree}.',
-  'journal.mutation.note': '{name} mute : {mutation}{duree}. {note}',
   'journal.maladresse': '{name} — Maladresse ! {jet} : {effet}',
   'journal.maladie.contractee': '{name} contracte : {disease}.',
   'journal.maladie.declaree': '{name} : les symptômes de « {disease} » se déclarent.',

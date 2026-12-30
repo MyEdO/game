@@ -403,7 +403,7 @@ const choixDuGuetteur = (get: Get): BuiltCascadeStep => garanti(choiceStep({
 }), 'volTempeteAvant', 'choix du guetteur');
 
 const direLeVent = (get: Get): Applique =>
-  [entreeDeDonnee({ category: 'airNavigation', id: 'airNavigation' }, { nature: 'ventDuFleuve', force: leVol(get).windForce, direction: leVol(get).windDir })];
+  [entreeDeDonnee({ category: 'airNavigation', id: 'air-navigation' }, { nature: 'ventDuFleuve', force: leVol(get).windForce, direction: leVol(get).windDir })];
 
 // ── Le jour, tranche à tranche ───────────────────────────────────────────────────────────────────
 

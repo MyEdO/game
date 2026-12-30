@@ -133,7 +133,7 @@ export function lignesDeDRDuPilote(
   const lignes: LigneDeDR[] = [];
   if (savoir && !possesses(pilote, savoir.skill, cat))
     lignes.push({ label: t('air.sansLaCompetence', { competence: refLabel('skills', savoir.skill, undefined, cat) }), dr: savoir.dr, famille: 'circonstance', ref: { category: 'skills', id: savoir.skill.id } });
-  lignes.push(...ligneDeSurcharge(surcharge, { category: 'airNavigation', id: 'airNavigation' }));
+  lignes.push(...ligneDeSurcharge(surcharge, { category: 'airNavigation', id: 'air-navigation' }));
   for (const cle of coque.critEntriesSuffered ?? []) {
     const dr = drDuCritiqueDeNavire({ critEntriesSuffered: [cle], conditions: [] }, { id: competence }, cat);
     const { id, label } = entreeDuCritiqueDeNavire(cle, cat).entree;

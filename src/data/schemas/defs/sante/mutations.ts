@@ -20,7 +20,6 @@ const doc = document(
     kind: mutationKindSchema,
     passive: passifsDe(mecaniqueDe({ 'charMod.min': 'admis' }).gameOp).optional(),
     effects: z.array(triggeredEffectSchema).optional(),
-    note: z.string().optional(),
     /** Elle échappe au regard sous une tenue portée au corps. VDM 27 l.278 */
     sousLaTenue: z.literal(true).optional(),
     /** Les formes de la tête que la Mutation donne à son porteur dessiné (#4413). */
@@ -33,7 +32,6 @@ const doc = document(
     },
     passive: { label: 'Effets passifs', inverseCodex: { operations: { grantTrait: 'trait', grantTalent: 'talent' } } },
     effects: { label: 'Effets déclenchés' },
-    note: { label: 'Note', hint: 'Note mécanique de l’entrée — ex. bonus de Perception' },
     sousLaTenue: { label: 'Tient sous une tenue', hint: 'Une tenue portée la cache au regard ; exige un arbitrage maison' },
     formesDeTete: { label: 'Formes de la tête', hint: 'Poids de 0 à 1 par forme de la tête du porteur dessiné' },
   },

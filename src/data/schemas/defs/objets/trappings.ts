@@ -72,6 +72,7 @@ import {
   modDOuvrageSchema,
 } from '../../grammaire/fabrication';
 import { incidentDeMunitionSchema } from '../../grammaire/incidentDeTir';
+import { diceSpecSchema } from '../../grammaire/valeurs/des';
 import { extinctionSchema } from '../../grammaire/localisation';
 import { outillageSchema } from '../../grammaire/outillage';
 import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } from '../../grammaire/sousListes';
@@ -144,6 +145,11 @@ const effetsDObjetPorte = restreindreSousPortee(z.array(triggeredEffectSchema), 
 /** #2967 */
 const effetDeConsommation = restreindreSousPortee(z.lazy(() => flowDeConsommableSchema), OBJETS_DU_PROJET, (branche) =>
   refusDeLObjetHorsInventaire(branche.parent?.valeur));
+
+/** Le dé que tire chaque attaque de l'arme, et la valeur sous laquelle ou à laquelle elle s'épuise. ZI 48 l.31 */
+const epuisementDArmeSchema = nommerChamps(z.strictObject({ dice: diceSpecSchema, auPlus: z.number().int().positive() }), {
+  dice: { label: 'dé' }, auPlus: { label: 'au plus' },
+});
 
 export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   ...CHAMPS_DE_L_ARME,
@@ -369,6 +375,8 @@ const doc = document(
     liquide: z.literal(true).optional(),
     /** SYL 16 l.72 */
     lassitude: lassitudeDuVivreSchema.optional(),
+    /** ZI 48 l.31 */
+    epuisement: epuisementDArmeSchema.optional(),
     /** LDB 68 l.25, l.48 */
     licenceDeGuilde: z.literal(true).optional(),
     /** ADE II 21 l.34-36 */
@@ -517,6 +525,7 @@ const doc = document(
     aliment: { label: 'Aliment vendu au marché' },
     liquide: { label: 'Liquide', hint: 'Une boisson, une potion, un poison ou une huile : ce que vise un sort sur un liquide' },
     lassitude: { label: 'Lassitude', hint: 'Mangé seul trop de jours de suite, ce vivre peut rendre malade' },
+    epuisement: { label: 'Épuisement à l’usage', hint: 'Le dé jeté en secret après chaque attaque : dès qu’il échoit, l’arme perd ses effets à la touche et se brise à l’attaque suivante' },
     licenceDeGuilde: {
       label: 'Licence de Guilde identifiée',
       hint: 'Licence dont la Guilde émettrice est identifiée',

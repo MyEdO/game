@@ -157,7 +157,6 @@
       ]
     },
     "kind": "physique",
-    "note": "+10 aux Tests de Perception impliquant la vue.",
     "source": {
       "book": "livre-de-base",
       "page": 184
@@ -215,7 +214,6 @@
       ]
     },
     "kind": "physique",
-    "note": "Lancer sur le Tableau des Localisations pour déterminer où cette bouche apparaît.",
     "source": {
       "book": "livre-de-base",
       "page": 184
@@ -240,7 +238,6 @@
       ]
     },
     "kind": "physique",
-    "note": "Trait de créature Tentacule.",
     "passive": [
       {
         "op": "grantTrait",
@@ -273,7 +270,6 @@
       ]
     },
     "kind": "physique",
-    "note": "Produit une lumière équivalente à celle d’une bougie.",
     "source": {
       "book": "livre-de-base",
       "page": 184
@@ -298,7 +294,6 @@
       ]
     },
     "kind": "physique",
-    "note": "Ne garde jamais de cicatrice.",
     "passive": [
       {
         "op": "charMod",
@@ -432,7 +427,6 @@
       ]
     },
     "kind": "physique",
-    "note": "Deux lancers de Localisation pour déterminer où ces plumes apparaissent.",
     "source": {
       "book": "livre-de-base",
       "page": 184
@@ -520,7 +514,6 @@
       ]
     },
     "kind": "physique",
-    "note": "Compte comme une Arme de Créature (Dégâts = Bonus de Force).",
     "passive": [
       {
         "op": "ap",
@@ -560,7 +553,6 @@
       ]
     },
     "kind": "physique",
-    "note": "Lancer de Localisation pour déterminer l’origine du suintement.",
     "source": {
       "book": "livre-de-base",
       "page": 184
@@ -618,11 +610,11 @@
       ]
     },
     "kind": "physique",
-    "note": "Le MJ choisit une mutation ou un Trait de Créature. Maison : elle se tire au tableau des mutations physiques de L’Ennemi dans l’Ombre, Compagnon.",
     "source": {
       "book": "livre-de-base",
       "page": 184
-    }
+    },
+    "maison": "LDB 19 : elle se tire au tableau des mutations physiques de L’Ennemi dans l’Ombre, Compagnon."
   },
   {
     "id": "atroces-desirs",
@@ -720,7 +712,6 @@
       ]
     },
     "kind": "mentale",
-    "note": "État Exténué pendant les deux premières heures de chaque journée.",
     "source": {
       "book": "livre-de-base",
       "page": 185
@@ -848,7 +839,6 @@
       ]
     },
     "kind": "mentale",
-    "note": "Sujet à l’Hostilité envers tous ceux qui ne sont pas de votre race.",
     "passive": [
       {
         "op": "grantPsychTrait",
@@ -951,7 +941,6 @@
       ]
     },
     "kind": "mentale",
-    "note": "-10 aux Tests lorsque vous êtes seul.",
     "source": {
       "book": "livre-de-base",
       "page": 185
@@ -1043,7 +1032,6 @@
       ]
     },
     "kind": "mentale",
-    "note": "1 État Brisé sur tout échec à un Test dérivé de la Force Mentale.",
     "source": {
       "book": "livre-de-base",
       "page": 185
@@ -1207,7 +1195,6 @@
       ]
     },
     "kind": "mentale",
-    "note": "-10 aux Tests non destinés à blesser autrui ; +10 aux Tests destinés à blesser autrui.",
     "source": {
       "book": "livre-de-base",
       "page": 185
@@ -1232,7 +1219,6 @@
       ]
     },
     "kind": "mentale",
-    "note": "Sujet à Frénésie.",
     "passive": [
       {
         "op": "charMod",
@@ -1525,7 +1511,6 @@
         "mod": -5
       }
     ],
-    "note": "Gagne le Talent Sorcier ! ; -5 en Sociabilité, -5 en Intelligence",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
@@ -1550,7 +1535,6 @@
       ]
     },
     "kind": "mentale",
-    "note": "Gagne le Trait de créature Bestial pendant 1d10 heures après un échec à un Test lié à la Force Mentale",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
@@ -1582,7 +1566,6 @@
         "mod": -10
       }
     ],
-    "note": "Si soumis à Psychologie (voir Livre de Règles, page 190), gagne le Trait de créature Corruption (Mineure) ; -10 Sociabilité",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
@@ -1625,7 +1608,6 @@
         "mod": -20
       }
     ],
-    "note": "Gagne le Trait de créature Insensible à la douleur ; -20 Initiative, -20 Intelligence",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
@@ -1664,7 +1646,6 @@
         "mod": 10
       }
     ],
-    "note": "Gagne le Trait de créature Haine (Religion) ; +10 Force Mentale",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
@@ -1689,7 +1670,6 @@
       ]
     },
     "kind": "mentale",
-    "note": "Gagne le Trait de créature Immunité Psychologique durant 1d10 Rounds lorsque vous prenez un État Brisé, ensuite subissez 1d10 États Brisé",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
@@ -1788,7 +1768,6 @@
       ]
     },
     "kind": "mentale",
-    "note": "Gagne l’État Exténué chaque semaine durant laquelle aucun Point de Corruption n’est gagné, ou que vous n’avez pas provoqué le gain d’un Point de Corruption chez un autre Personnage ; perte de tous les États Exténué si l’une ou l’autre situation se produit",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
@@ -1813,7 +1792,6 @@
       ]
     },
     "kind": "mentale",
-    "note": "Gagne le symptôme Malaise durant 1d10 heures en cas d’échec à un Test lié à la Force Mentale",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
@@ -1846,7 +1824,6 @@
         }
       }
     ],
-    "note": "Gagne le Trait de créature Belliqueux : impossibilité de Fuir volontairement (voir page 165 du Livre de Règles)",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
@@ -1871,7 +1848,6 @@
       ]
     },
     "kind": "mentale",
-    "note": "Gagne le Symptôme Nausée durant 1d10 heures après avoir été confronté à de la saleté",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 70
@@ -1908,7 +1884,6 @@
         "mod": 10
       }
     ],
-    "note": "-10 Intelligence, +10 Force Mentale. Gagne le Trait de créature Stupide si seul",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 71
@@ -1946,7 +1921,6 @@
         "mod": 10
       }
     ],
-    "note": "Gagne le Trait de créature Nerveux, +10 Initiative",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 71
@@ -1983,7 +1957,6 @@
         "mod": 10
       }
     ],
-    "note": "-10 Force Mentale, +10 Agilité",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 71
@@ -2016,7 +1989,6 @@
         }
       }
     ],
-    "note": "Gagne le Trait de créature Affamé",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 71
@@ -2041,7 +2013,6 @@
       ]
     },
     "kind": "mentale",
-    "note": "Gagne le Symptôme Convulsions durant 1d10 heures en cas d’échec à un Test lié à la Force Mentale",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 71
@@ -2080,7 +2051,6 @@
         }
       }
     ],
-    "note": "Gagne le Trait de créature Effrayé (Cible), déterminer la Cible avec un jet sur le Tableau des Obsessions",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 71
@@ -2146,7 +2116,6 @@
         }
       }
     ],
-    "note": "Note 3 : cette mutation ne peut pas être dissimulée.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
@@ -2171,7 +2140,6 @@
       ]
     },
     "kind": "physique",
-    "note": "Voir page 69 : sous-table Tête bestiale (jet 1d100 → Ours / Sanglier / Taureau / Chien / Aigle / Rat / Araignée géante / Chèvre / Loup / Serpent) déterminant les Traits et PA octroyés. Note 3 : ne peut pas être dissimulée. (La variante tete-bestiale-chien existe déjà en données.)",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
@@ -2196,7 +2164,6 @@
       ]
     },
     "kind": "physique",
-    "note": "Réduit la Dextérité à 0 de façon permanente (réglage absolu de carac, pas un modificateur — non exprimable par charMod) ; vous ne pouvez pas être désarmé. Note 3 : ne peut pas être dissimulée.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
@@ -2230,7 +2197,6 @@
         }
       }
     ],
-    "note": "Note 1 : peut être dissimulée seulement par des vêtements.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
@@ -2263,7 +2229,6 @@
         }
       }
     ],
-    "note": "Note 3 : ne peut pas être dissimulée.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
@@ -2299,7 +2264,6 @@
         }
       }
     ],
-    "note": "Note 1 : peut être dissimulée seulement par des vêtements.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
@@ -2365,7 +2329,6 @@
         "mod": 10
       }
     ],
-    "note": "Note 1 : peut être dissimulée seulement par des vêtements.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
@@ -2390,7 +2353,6 @@
       ]
     },
     "kind": "physique",
-    "note": "Note 3 : ne peut pas être dissimulée.",
     "effects": [
       {
         "trigger": "onHitTaken",
@@ -2453,7 +2415,6 @@
       ]
     },
     "kind": "physique",
-    "note": "+1 Point d'Armure sur DEUX Localisations tirées au hasard (jet de Localisation à la création de la mutation, pas toutes les Localisations) — non exprimable par un op:ap fixe. Note 1 : peut être dissimulée seulement par des vêtements.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
@@ -2488,7 +2449,6 @@
         "qualities": []
       }
     ],
-    "note": "Note 3 : ne peut pas être dissimulée.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
@@ -2508,7 +2468,6 @@
         }
       }
     ],
-    "note": "Note 3 : ne peut pas être dissimulée.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66,
@@ -2543,7 +2502,6 @@
         }
       }
     ],
-    "note": "Note 3 : ne peut pas être dissimulée. Talent Attirant restreint aux mutants et hommes-bêtes (la spec porte la restriction).",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66,
@@ -2589,7 +2547,6 @@
       ]
     },
     "kind": "physique",
-    "note": "Allonge +2 pas sur toute arme de corps à corps tenue — règle d'Allonge contextuelle, non exprimable par un GameOp passif (dépend de l'arme équipée).",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
@@ -2614,7 +2571,6 @@
       ]
     },
     "kind": "physique",
-    "note": "Effet déclenché/actif : permet de lancer le Sort Mauvais œil en dépensant un Point de Chance, sans Test, puis subir une Incantation imparfaite mineure — dette #459 (action optionnelle payée en Chance). Note 3 : ne peut pas être dissimulée.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
@@ -2639,7 +2595,6 @@
       ]
     },
     "kind": "physique",
-    "note": "Avantage perceptif (voir par-dessus/autour des obstacles) — situationnel, non exprimable par un GameOp passif. Note 3 : ne peut pas être dissimulée.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
@@ -2684,7 +2639,6 @@
       ]
     },
     "kind": "physique",
-    "note": "Immunité à l'Exposition aux climats froids ; effets de l'Exposition aux climats chauds doublés. Règle d'environnement (Exposition) hors moteur de combat — laissée en note. Note 3 : ne peut pas être dissimulée.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66
@@ -2709,7 +2663,6 @@
       ]
     },
     "kind": "physique",
-    "note": "Vous pouvez respirer sous l'eau",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
@@ -2785,7 +2738,6 @@
         }
       }
     ],
-    "note": "Le Mouvement ne peut être augmenté.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
@@ -2810,7 +2762,6 @@
       ]
     },
     "kind": "physique",
-    "note": "Si vous et votre opposant avez des armes de même Allonge, votre arme est considérée comme plus longue (Livre de Règles p 297)",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
@@ -2865,7 +2816,6 @@
       ]
     },
     "kind": "physique",
-    "note": "La moitié des coups au corps sont des coups à la tête.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
@@ -2890,7 +2840,6 @@
       ]
     },
     "kind": "physique",
-    "note": "Gagne une Attaque gratuite (octroi conditionnel d'une attaque supplémentaire — à modéliser via grantFreeAttack).",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
@@ -2985,7 +2934,6 @@
         }
       }
     ],
-    "note": "Les Personnages, qui tentent de déterminer si vous mentez, subissent une pénalité de -20 à leur Intuition.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
@@ -3081,7 +3029,6 @@
         "amount": 1
       }
     ],
-    "note": "Ne peut pas porter d'armure. Gagne une attaque gratuite (Trait de créature Arme +4) en faisant une Charge (effet conditionnel à la Charge — à modéliser via grantFreeAttack / effects onCharge).",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
@@ -3238,7 +3185,6 @@
       ]
     },
     "kind": "physique",
-    "note": "Couleur, ou texture, inhabituelle : orange, rayée, tachetée, à pustules, etc (purement esthétique, aucun effet de jeu chiffré).",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 68
@@ -3271,7 +3217,6 @@
         }
       }
     ],
-    "note": "Quand vous êtes en Frénésie, gagnez temporairement une autre mutation aléatoire — dette #459 (déclencheur d'entrée en Frénésie + mutation TEMPORISÉE).",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 68

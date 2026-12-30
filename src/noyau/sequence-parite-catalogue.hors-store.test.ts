@@ -322,7 +322,7 @@ const V8C3: Site[] = [
     // CORRIGÉ (micro-passe) : la clé rendait « babord » ; MDG 64 l.18 écrit « bâbord ».
     site: 'hote/journal.ts — changement de cap (CÔTÉ de dérive lu au catalogue, MDG 64 l.18)',
     avant: `Changement de cap (dérive ${'bâbord'}) : ${RANGEE_DE_CAP}`,
-    apres: redigerLEntree(entreeDeDonnee({ category: 'seaNavigation', id: 'seaNavigation' }, { nature: 'changementDeCap', cote: 'babord', rangee: dataLabel(RANGEE_DE_CAP) }))!,
+    apres: redigerLEntree(entreeDeDonnee({ category: 'seaNavigation', id: 'sea-navigation' }, { nature: 'changementDeCap', cote: 'babord', rangee: dataLabel(RANGEE_DE_CAP) }))!,
   },
 ];
 

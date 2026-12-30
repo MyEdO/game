@@ -352,15 +352,15 @@ describe('Mutation — les trois tirages en étapes à table (#942 L5)', () => {
   });
 });
 
-describe('la mutation tombée se dit par son fait, la note lue à l’entrée (#7082)', () => {
-  const OEIL = { id: 'oeil-fixture', type: 'mutations', label: 'Œil (fixture)', kind: 'physique', desc: '', note: 'Note (fixture).' } as const;
+describe('la mutation tombée se dit par son fait, du même texte par la Corruption et par l’op (#7082, #6707)', () => {
+  const OEIL = { id: 'oeil-fixture', type: 'mutations', label: 'Œil (fixture)', kind: 'physique', desc: '' } as const;
   const catalogueDeLOeil = () => catalogueDeCorruption({
     'mutation-nature.json': [{ ...natureDeMutationDe(HUMAIN, catalogueDeCorruption()), entries: [{ id: 'physique', min: 1, max: 100 }] }],
     'mutationTables.json': [{ id: 'physique', type: 'mutationTables', label: 'Table (fixture)', die: { n: 1, sides: 100 }, entries: [{ id: OEIL.id as 'corpulent', min: 1, max: 100 }] }],
     'mutations.json': [OEIL as unknown as Omit<typeof OEIL, 'id'> & { id: 'corpulent' }],
   });
   const fait = (h: Combatant) => entreeDeFait(h, { genre: 'mutation', cible: h.id, camp: campOf(h), id: OEIL.id, valeur: 1 });
-  const TEXTE = 'Siège zéro mute : Œil (fixture). Note (fixture).';
+  const TEXTE = 'Siège zéro mute : Œil (fixture).';
 
   it('au dernier dé de la séquence de Corruption', () => {
     const h = combattantDeTest({ id: 's0', kind: 'heros', species: HUMAIN, label: 'Siège zéro' });

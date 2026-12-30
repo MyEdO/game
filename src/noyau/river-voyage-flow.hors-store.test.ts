@@ -300,7 +300,7 @@ it('le vent annoncé, inscrit au jour clos et tiré pour le lendemain suit le ca
       expect(get().travelPlan!.river).toMatchObject({ windForce: vent.force, windDir: vent.direction, daysAfloat: 0 });
       expect(des.mock.calls).toEqual([[1, 10], [1, 10]]);
       des.mockClear().mockImplementation(aucunDe.int);
-      expect(get().journal).toEqual([entreeDeDonnee({ category: 'riverNavigation', id: 'riverNavigation' }, { nature: 'ventDuFleuve', force: vent.force, direction: vent.direction })]);
+      expect(get().journal).toEqual([entreeDeDonnee({ category: 'riverNavigation', id: 'river-navigation' }, { nature: 'ventDuFleuve', force: vent.force, direction: vent.direction })]);
       const cascade = get().pendingCascade!;
       expect(cascade.purpose).toBe('travelDay');
       const nav = cascade.participants[cascade.cursor];
@@ -667,7 +667,7 @@ describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose
     };
     const contenance = garanti(profilNavalDe({ bodyShape: 'vehicule', creatureId: 'barge-fluviale' }, get().catalogue)?.capacity, 'barge-fluviale', 'contenance');
     expect(navigation(contenance * 0.5)).toBeUndefined();
-    expect(navigation(contenance * 1.25)).toEqual([expect.objectContaining({ dr: -2, famille: 'circonstance', ref: { category: 'riverNavigation', id: 'riverNavigation' } })]);
+    expect(navigation(contenance * 1.25)).toEqual([expect.objectContaining({ dr: -2, famille: 'circonstance', ref: { category: 'riverNavigation', id: 'river-navigation' } })]);
     expect(navigation()).toBeUndefined();
   });
 });

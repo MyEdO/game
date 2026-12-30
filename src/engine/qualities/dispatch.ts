@@ -302,11 +302,11 @@ export function qualityArmourBypasses(w: QualityCarrier | undefined, cat: Catalo
     .map((op) => op.bypass!);
 }
 
-/** Les modificateurs au jet d'attaque que l'arme `w` donne sur le coup `coup` (`weaponRollMod` de phase `attaque`), une ligne par
- *  Qualité, ses exemplaires sommés, puis celle de l'arme pour ses propres passifs. LDB 62 l.290 ; DPG 34 l.53, l.71 */
-export function lignesDAttaqueDeLObjet(w: ObjetALignes, coup: CoupPorte, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
+/** Les modificateurs que l'objet `w` donne à la cible d'un jet par ses `weaponRollMod` de phase `phase`, une ligne par
+ *  Qualité, ses exemplaires sommés, puis celle de l'objet pour ses propres passifs. */
+function lignesDeCibleDeLObjet(w: ObjetALignes, phase: 'attaque' | 'rechargement', coup: CoupPorte, cat: Catalogue): ModLine[] {
   const ligne = (label: string, ref: ModLine['ref'], ops: readonly GameOp[]): ModLine[] => {
-    const value = ops.reduce((n, op) => (op.op === 'weaponRollMod' && op.phase === 'attaque' && joueSurLeCoup(op, coup, cat) ? n + (op.flatMod ?? 0) : n), 0);
+    const value = ops.reduce((n, op) => (op.op === 'weaponRollMod' && op.phase === phase && joueSurLeCoup(op, coup, cat) ? n + (op.flatMod ?? 0) : n), 0);
     return value ? [{ label, famille: 'jet', value, ref }] : [];
   };
   const qualites = resolveQualities(w, cat);
@@ -318,6 +318,14 @@ export function lignesDAttaqueDeLObjet(w: ObjetALignes, coup: CoupPorte, cat: Ca
     ...ligne(w.label, w.trappingId ? { category: 'trappings', id: w.trappingId } : undefined, [...(w.passive ?? []), ...(w.passifDArme ?? [])]),
   ];
 }
+
+/** Les modificateurs au jet d'attaque que l'arme `w` donne sur le coup `coup`. LDB 62 l.290 ; DPG 34 l.53, l.71 */
+export const lignesDAttaqueDeLObjet = (w: ObjetALignes, coup: CoupPorte, cat: Catalogue = catalogueDuProcessus()): ModLine[] =>
+  lignesDeCibleDeLObjet(w, 'attaque', coup, cat);
+
+/** Les modificateurs au Test de recharge que donne l'objet `w`, l'arme ou la munition qu'elle charge. AA 64 l.15 */
+export const lignesDeRechargeDeLObjet = (w: ObjetALignes, cat: Catalogue): ModLine[] =>
+  lignesDeCibleDeLObjet(w, 'rechargement', HORS_DU_COUP, cat);
 
 /** Une qualité de l'arme déclenche-t-elle un Critique pour ce jet ? (Empaleuse `critOnRoll` multiple de 10). */
 export function qualityCritTriggered(w: QualityCarrier | undefined, roll: number, cat: Catalogue = catalogueDuProcessus()): boolean {

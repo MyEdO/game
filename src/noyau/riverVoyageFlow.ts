@@ -431,7 +431,7 @@ function surchargeDuBateau(get: Get): LigneDeDR[] {
   const { vessel, travelPlan, catalogue } = s;
   if (!vessel || !travelPlan?.vehicle || !estLeNavireDeCampagne(travelPlan.vehicle, vessel)) return [];
   const contenance = contenanceDuNavire(vessel.vehicleId, vessel.upgrades, catalogue);
-  return ligneDeSurcharge(cargoOverload(chargeDuNavireDeCampagne(s, catalogue), contenance, 'fleuve', catalogue), { category: 'riverNavigation', id: 'riverNavigation' });
+  return ligneDeSurcharge(cargoOverload(chargeDuNavireDeCampagne(s, catalogue), contenance, 'fleuve', catalogue), { category: 'riverNavigation', id: 'river-navigation' });
 }
 
 /** Une étape du Test de Navigation (`barreDuJour`), à la Difficulté `difficulty` et aux modificateurs `surLaCible` :
@@ -490,7 +490,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   // MSRC 28 l.5-17 ; MSRC 39 l.248
   const { propulsion, avarie } = riverPropulsion(coque, catalogue);
   const eff: RiverWindEffect = propulsion.vent ? riverWindEffect(vent.force, vent.direction, catalogue) : {};
-  logs.push(entreeDeDonnee({ category: 'riverNavigation', id: 'riverNavigation' }, { nature: 'ventDuFleuve', ...vent }));
+  logs.push(entreeDeDonnee({ category: 'riverNavigation', id: 'river-navigation' }, { nature: 'ventDuFleuve', ...vent }));
 
   const baseKm = vitesseDeDescente(route, plan.mode, coque, catalogue) * baseHoursPerDay(worldMap);
   const competence = barreDuJour(get).test.skill;

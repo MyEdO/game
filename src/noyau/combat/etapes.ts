@@ -10,6 +10,7 @@ import { t as tr } from '../../i18n';
 import type { Applique } from '../../engine/faits';
 import type { ModLine } from '../../engine/combat';
 import { attackTestOf } from '../../engine/combat';
+import { lignesDeRechargeDeLObjet } from '../../engine/qualities/dispatch';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import { campGain } from './advantagePool';
 import { courseGratuite, coutDeLAction } from '../refusDuTour';
@@ -161,7 +162,7 @@ export function payerLesActions(get: Get, set: SetFn, aPayer: readonly string[],
 
 /** L'étape du Test de la recharge de `arme` par `porteur` (`armeDeLaRecharge`), tentée par le porteur et l'équipage de la
  *  pièce qui a encore son Action, un seul aidant adjacent au jeteur. LDB 62 l.333 ; MDG 58 l.13-27 ; LDB 12 l.187-200 */
-function etapeDeRecharge(get: Get, porteur: Combatant, arme: Weapon, { chargee, piece, present }: ReturnType<typeof armeDeLaRecharge>, indice: number): BuiltCascadeStep | undefined {
+function etapeDeRecharge(get: Get, porteur: Combatant, arme: Weapon, { chargee, munition, piece, present }: ReturnType<typeof armeDeLaRecharge>, indice: number): BuiltCascadeStep | undefined {
   const s = get();
   const cat = s.catalogue;
   const battle = garanti(s.battle, porteur.id, 'combat de la recharge');
@@ -179,6 +180,7 @@ function etapeDeRecharge(get: Get, porteur: Combatant, arme: Weapon, { chargee, 
       const projectiles = attackTestOf(c, w, 'distance', { cat });
       return projectiles.skill ? [{ test: projectiles }, { test: { characteristic: 'capacite-de-tir' } }] : [{ test: projectiles }];
     },
+    ligne: { surLaCible: [arme, ...(munition ? [munition] : [])].flatMap((objet) => lignesDeRechargeDeLObjet(objet, cat)) },
     extendedDrTarget: indice,
     meta: { porteur: porteur.id, arme: arme.uid ?? '', source: entiteDAction(piece ? 'rechargement-piece' : 'rechargement') },
     annulable: {},
