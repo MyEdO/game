@@ -29,6 +29,7 @@ import {
 import { exposureShelterFromTent, exposureTestCount } from '../../engine/exposure';
 import type { ExposureKind, ExposureSeverity } from '../../engine/exposure';
 import { groupeAPoudre } from '../../engine/weaponGroup';
+import { inBattleId } from '../monde/combatants';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { effrayerDuBruit } from './entreeDansLAura';
 import type { EntreeDuJournal } from '../../engine/journal';
@@ -140,7 +141,7 @@ export function startleOnStormAtCombatStart(get: Get, set: SetFn): void {
  * partage sa case, l'y suit. LDB 14 l.179
  */
 export function withAttackerAt(battle: BattleState, attacker: Combatant): BattleState {
-  const actuel = battle.combatants.find((c) => c.id === attacker.id);
+  const actuel = inBattleId(battle, attacker.id);
   if (!actuel || actuel === attacker) return battle;
   const deplace = (c: Combatant): Combatant => (c.id === attacker.id ? attacker : c.id === attacker.mountId ? { ...c, pos: attacker.pos } : c);
   return { ...battle, combatants: battle.combatants.map(deplace) };

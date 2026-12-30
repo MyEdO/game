@@ -1,0 +1,23 @@
+/** LE CAMP D'UN COMBATTANT À L'ÉCRAN : sa relation à qui regarde la bataille, et le nom qui le dit quand elle en oppose plus de deux. */
+import { bandeDe, blocDuGroupe, campDesigne, campOf, campsPresents, type Camp, type CampDeLaRencontre, type Jeu } from '../noyau';
+import { nomDuCamp } from './nomDuCamp';
+
+/** Un camp par les yeux de qui la bataille se voit : le sien et ses alliés (`groupe`), tout camp qui s'y bat contre lui (`ennemis`), ou `neutre`. */
+export type CampEnVue = 'groupe' | 'ennemis' | 'neutre';
+
+/** Le camp courant du combattant `c` (`campOf`) par les yeux de qui la bataille se voit (`blocDuGroupe`) : `groupe` s'il en est. MyEdO/game#6358 */
+export const campEnVue = (etat: Parameters<typeof blocDuGroupe>[0], c: Parameters<typeof campOf>[0]): CampEnVue => {
+  const camp = campOf(c);
+  return camp === 'neutre' ? camp : camp === blocDuGroupe(etat) ? 'groupe' : 'ennemis';
+};
+
+/** Un camp et le nom qui le dit à l'écran (`nomDuCamp`). */
+export interface Banniere { camp: CampDeLaRencontre; nom: string }
+/** La bannière du camp `camp` dans la bataille de `etat` : quand elle oppose plus de deux camps, un seul adversaire ne se dit que
+ *  par sa relation. MyEdO/game#5210 */
+export function banniereDe({ battle }: Pick<Jeu, 'battle'>, camp: Camp): Banniere | null {
+  return battle && camp !== 'neutre' && campsPresents(battle).length > 2 ? { camp, nom: nomDuCamp(campDesigne(battle, camp)) } : null;
+}
+
+/** La bannière du camp nommé où compte le combattant `c` (`bandeDe`, `banniereDe`). MyEdO/game#5210 */
+export const banniereDuCombattant = (etat: Pick<Jeu, 'battle'>, c: Parameters<typeof bandeDe>[0]): Banniere | null => banniereDe(etat, bandeDe(c));

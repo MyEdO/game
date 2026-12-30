@@ -7,11 +7,11 @@ import {
   piecesDessineesPortees,
   svgDeLEmblemePorte,
   teteDessineePortee,
-  type CampEnVue,
   type CombattantProjete,
   type TeteDessinee,
   type VueDuVehicule,
 } from '../../src/hote/projection';
+import type { CampEnVue } from '../../src/hote/campDuCombattant';
 import { armePeinte } from './objetsPeints';
 import { cadreDuDessin } from './plateau';
 import { SLOTS, type Slot } from '../../src/lib/palette';

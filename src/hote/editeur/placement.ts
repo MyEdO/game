@@ -15,7 +15,8 @@ import {
 } from '../../noyau/index';
 import type { CampDeLaRencontre, Scene, SessionDEdition } from '../../noyau/index';
 import { memoParIdentiteEtDeps } from '../../lib/memoParIdentite';
-import { apparenceDuCombattant, cleDeLaCase, type CampEnVue } from '../projection';
+import type { CampEnVue } from '../campDuCombattant';
+import { apparenceDuCombattant, cleDeLaCase } from '../projection';
 import { nomALEcran } from './selection';
 
 /** Un personnage de la rencontre à placer, tel que le combat le montre. */

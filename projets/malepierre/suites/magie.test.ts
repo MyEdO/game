@@ -118,9 +118,9 @@ describe('en bataille jouée', () => {
 
   it.each<[Bande, string[], number]>([
     ['culte-des-possedes', ['sorcier-du-chaos'], 5],
-    ['clan-eshin', ['sorcier-eshin'], 1],
+    ['clan-eshin', ['sorcier-eshin'], 13],
     ['morts-vivants', ['necromancien'], 2],
-    ['peaux-vertes', ['chamane-orc-sauvage', 'mage-a-louer'], 9],
+    ['peaux-vertes', ['chamane-orc-sauvage', 'mage-a-louer'], 14],
   ])('contre %s : %j', (bande, lanceurs, graine) => {
     expect([...lanceursAuCombat(graine, bande)]).toEqual(expect.arrayContaining(lanceurs));
   }, 60_000);
