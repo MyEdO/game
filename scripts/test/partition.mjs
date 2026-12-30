@@ -148,7 +148,7 @@ export const TAS_WORKER_MO = 3072
  *  processeur au défaut de V8, 612 s à 64 Mo, 610 s à 128 Mo. */
 export const JEUNE_ESPACE_MO = 64
 
-/** Délai d'un test Vitest, en ms (`testTimeout` de `vitest.config.ts`) : paramètre de
+/** Délai d'un test Vitest et de ses préparations, en ms (`testTimeout` et `hookTimeout` de `vitest.config.ts`) : paramètre de
  *  BANC, le test au délai commun le plus lourd (21,7 s le 2026-12-27) sur la machine la plus lente admise
  *  (`LENTEUR_MAX`), et la moitié de marge (#5041 ; #1619) ; le contrat des tests ne change pas. */
 export const DELAI_DE_TEST_MS = 60_000
