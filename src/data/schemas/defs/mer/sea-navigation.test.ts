@@ -1,6 +1,7 @@
 /** MDG 13 l.125, l.140, l.315, l.319, l.325, l.342, l.344, l.379, l.393. */
+import { navigationDeTest } from '../../catalogue/navigationDeTest.testkit';
 import { describe, expect, it } from 'vitest';
-import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../../catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, NAVIGATION_DE_TEST, idDeFixtureSousCatalogue, type LivreDeTest } from '../../catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../../catalogue/references';
 import { schema } from './sea-navigation';
 
@@ -14,7 +15,11 @@ const vivres = {
   subType: null, availability: null, qualities: [], price: null, source,
 } satisfies NonNullable<LivreDeTest['trappings.json']>[number];
 const tonneau = { ...vivres, id: 'tonneau-de-cale-de-test', label: 'Tonneau de cale de test' };
-const cat = catalogueDeTest({ 'books.json': [livre], 'trappings.json': [vivres, tonneau] });
+const cat = catalogueDeTest({
+  ...NAVIGATION_DE_TEST, 'books.json': [livre], 'trappings.json': [vivres, tonneau],
+  'localisations-de-coque.json': [{ id: 'greement', type: 'localisations-de-coque', label: 'Gréement de test', source }],
+  'naval-traits.json': [{ id: 'embarcation-de-bord', type: 'naval-traits', label: 'Embarcation de test', kind: 'amelioration', source }],
+});
 
 const doc: NonNullable<LivreDeTest['sea-navigation.json']> = {
   id: 'navigation-maritime-de-test', type: 'sea-navigation', label: 'Navigation maritime de test', source,
@@ -45,6 +50,7 @@ const doc: NonNullable<LivreDeTest['sea-navigation.json']> = {
     },
   },
   zones: [],
+  vent: navigationDeTest(source).vent,
   phares: {
     perilSpotBonus: 0, clocher: { orientationDR: 0, distanceDiviseur: 1, source }, source,
     voirLaLumiere: [

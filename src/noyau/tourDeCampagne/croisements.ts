@@ -1,5 +1,5 @@
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { tempsSubiPar } from '../meteoDuLieu';
+import { cielSubiPar } from '../meteoDuLieu';
 import type { Get, Set } from '../flowTypes';
 import type { Compagnie, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
@@ -24,7 +24,7 @@ import {
 } from '../worldMap';
 import { seNavigue } from '../bateauDuVoyage';
 import { baseHoursPerDay, etapesDuJour } from '../travelFlow';
-import { marcheursDe, minuteDeMarche, seuilDEtape, seuilPasse, trajetDEtape, tranchesFinissantEntre } from '../voyageursDuTrajet';
+import { fatigueSesVoyageurs, marcheursDe, minuteDeMarche, seuilDEtape, seuilPasse, trajetDEtape, tranchesFinissantEntre } from '../voyageursDuTrajet';
 import type { TrancheDeMarche } from '../voyageursDuTrajet';
 import { garanti } from '../../lib/garanti';
 import { applyTravelFatigue, heuresMarchees, partFaite } from '../../engine/travel';
@@ -278,11 +278,11 @@ function routeEnPleineNature(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeComp
   return route && (!compagnieParId(s, id)?.pilotage || tenuParUnHumain(s, id)) && rencontresEnPleineNature(s.worldMap, route, tr.contourne, catalogueDu(s)) ? route : undefined;
 }
 
-/** Les tranches non jugées (rang au moins `tranchesJugees`) du trajet de la compagnie `id` au tour de `s`, à pied
- *  (`TrajetDuTour.mode`) ou en pleine nature (`routeEnPleineNature`), qui finissent dans ]`debut`, `fin`] ; aucune sans trajet. PUR. */
-function tranchesAJuger(s: Jeu, id: IdDeCompagnie, debut: number, fin: number): TrancheDeMarche[] {
+/** Les tranches non jugées (rang au moins `tranchesJugees`) du trajet de la compagnie `id` au tour de `s`, dans un
+ *  mode qui fatigue (`fatigueSesVoyageurs`) ou en pleine nature (`routeEnPleineNature`), qui finissent dans ]`debut`, `fin`] ; aucune sans trajet. PUR. */
+function tranchesAJuger(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie, debut: number, fin: number): TrancheDeMarche[] {
   const tr = s.tourDeCampagne!.trajets[id];
-  if (!tr || (tr.mode !== 'pied' && !routeEnPleineNature(s, id, tr))) return [];
+  if (!tr || (!fatigueSesVoyageurs(tr.mode, catalogueDu(s)) && !routeEnPleineNature(s, id, tr))) return [];
   return tranchesFinissantEntre(tr, debut, fin).filter((x) => x.rang >= tr.tranchesJugees);
 }
 
@@ -290,7 +290,7 @@ function tranchesAJuger(s: Jeu, id: IdDeCompagnie, debut: number, fin: number): 
  *  plus tard à `gameTime` (`tranchesAJuger`) se juge dans l'ordre, aux seuils du groupe (`travelFlow.ts`) : des heures qui
  *  atteignent la base (`baseHoursPerDay`) donnent à chaque membre qui marche (`marcheursDe`), la Fatigue d'Encombrement
  *  (`applyTravelFatigue`), écrite en faits d'État ; des heures qui la passent lui font passer le Test de marche forcée,
- *  étape `marche-forcee` jouée par la porte des jets (`openSequence`), au cœur de sa règle ; en pleine nature (`routeEnPleineNature`), chaque tranche, à pied ou non, ouvre son dé de rencontre (`deEnPleineNature`, DSLF 113 l.5). Le trajet porte ensuite `tranchesJugees` au rang
+ *  étape `marche-forcee` jouée par la porte des jets (`openSequence`), au cœur de sa règle ; en pleine nature (`routeEnPleineNature`), chaque tranche, quel que soit le mode, ouvre son dé de rencontre (`deEnPleineNature`, DSLF 113 l.5). Le trajet porte ensuite `tranchesJugees` au rang
  *  suivant la dernière jugée : idempotent. LDB 61 l.35-48 ; LDB 51 l.195 ; CRB 085 l.51 ; plan § 3.17 */
 export function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie): void {
   const s = get();
@@ -302,8 +302,8 @@ export function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie): void {
   for (const { heures } of tranches) {
     const peril = sauvage && deEnPleineNature(get, { compagnie: id }, sauvage, idDansLaSequence(get, 'route-peripetie', 'test'));
     if (peril) openSequence(get, set, { title: t('tf.titreDuJour'), purpose: 'test', steps: [peril] });
-    if (trajet.mode !== 'pied') continue;
     const { catalogue } = get();
+    if (!fatigueSesVoyageurs(trajet.mode, catalogue)) continue;
     const membres = marcheursDe(get(), { compagnie: id });
     if (heures >= base - 1e-9) {
       const fatigue = membres.flatMap((h) => applyTravelFatigue(h, catalogue));
@@ -311,7 +311,7 @@ export function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie): void {
       if (fatigue.length) get().ecrireAuJournal(fatigue);
     }
     if (heures <= base + 1e-9 || !entreeOfferteDe('regles', 'temps-de-voyage', catalogue)) continue;
-    const etapes = membres.flatMap((h) => etapeDeMarcheForcee(h, tempsSubiPar(get(), h.id), catalogue) ?? []);
+    const etapes = membres.flatMap((h) => etapeDeMarcheForcee(h, cielSubiPar(get(), h.id), catalogue) ?? []);
     openSequence(get, set, { title: dataLabel(testDeRegle('temps-de-voyage', 'marche-forcee', catalogue).label), purpose: 'test', steps: nightBands(etapes) });
   }
   const tranchesJugees = tranches[tranches.length - 1].rang + 1;

@@ -8,6 +8,7 @@ import { avecSigne } from '../lib/avecSigne';
 import type { EntreeDe } from '../data/schemas/datasets';
 import type * as structuresDef from '../data/schemas/defs/combat/structures';
 import type * as vehiclesDef from '../data/schemas/defs/voyage/vehicles';
+import type { WeaponLoadState } from './weaponLoad';
 import type { NonAffichable, PlayerText } from '../i18n/playerText';
 import type { DiceSpec } from './dice';
 import type { Duration } from './duration';
@@ -124,9 +125,10 @@ export const HIT_LOCATION_LABELS: Record<HitLocation, PlayerText> = {
  * Forme du corps d'une créature, pour la LOCALISATION d'impact (LDB « Point d'Impact des Créatures »
  * p.312). Humanoïde/quadrupède/oiseau partagent le Tableau humanoïde (p.159) — seules les ÉTIQUETTES
  * changent (quadrupède : membres antérieurs/postérieurs ; oiseau : ailes) et les Tableaux de Critiques
- * sont les mêmes. Serpent & araignée utilisent les « Localisations Alternatives » (p.312).
+ * sont les mêmes. Serpent & araignée utilisent les « Localisations Alternatives » (p.312) ; centaure et tentacules, les
+ * tables de BNO p.8. `bipede` : deux jambes, aucun bras ; `apode` : deux bras, aucune jambe. #6450
  */
-export const FORMES_DE_PERSONNAGE = ['humanoide', 'quadrupede', 'oiseau', 'serpent', 'araignee'] as const;
+export const FORMES_DE_PERSONNAGE = ['humanoide', 'quadrupede', 'oiseau', 'serpent', 'araignee', 'centaure', 'tentacules', 'bipede', 'apode'] as const;
 /** La table de Localisation d'une espèce, que son plan de bestiaire déclare (`planDeBestiaire.localisations`). LDB 76 l.15-29 */
 export type FormeDePersonnage = (typeof FORMES_DE_PERSONNAGE)[number];
 export type BodyShape = FormeDePersonnage | 'vehicule' | 'structure' | 'engin' | 'objet' | 'army';
@@ -147,6 +149,10 @@ export const BODY_SHAPE_LOC_LABELS: Record<BodyShape, Partial<Record<HitLocation
   oiseau: { brasG: t('hitloc.oiseau.brasG'), brasD: t('hitloc.oiseau.brasD'), jambeG: t('hitloc.oiseau.jambeG'), jambeD: t('hitloc.oiseau.jambeD') },
   serpent: {}, // n'expose que Tête / Corps
   araignee: { jambeD: t('hitloc.araignee.jambeD'), corps: t('hitloc.araignee.corps') }, // n'expose que Tête / Pattes / Abdomen
+  centaure: {},
+  tentacules: { tete: t('hitloc.tentacules.tete'), brasD: t('hitloc.tentacules.brasD') }, // LDB 76 l.21
+  bipede: {}, // n'expose que Tête / Corps / Jambes
+  apode: {}, // n'expose que Tête / Bras / Corps
   vehicule: {}, // localisations data-driven (coque/gréement/…)
   structure: {}, // structure de siège (porte/mur/tour, ADE II 8) — pas de Tableau de Localisation propre
   engin: {}, // engin de siège (affût servi, AA 10 l.136-193) — INERTE, jamais de Localisation (isInanimate)
@@ -373,7 +379,7 @@ export const MAINS = ['main', 'secondaire'] as const;
 /** Une main du porteur : la directrice ou la secondaire. */
 export type Main = (typeof MAINS)[number];
 
-export interface Weapon extends ProprietesIntrinsequesDArme {
+export interface Weapon extends ProprietesIntrinsequesDArme, Omit<WeaponLoadState, 'minuterie'> {
   label: string;
   /** Celui de l'artefact dont elle se projette (`ItemInstance.nomTu`). */
   nomTu?: string;
@@ -521,27 +527,6 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
    *  la pastille s'affiche alors nue (cf. `chipCodex`), régime RÉSIDUEL gardé par
    *  `src/engine/effect-rule-anchor.test.ts`. */
   source?: EffectSource;
-  // ── ÉTAT DE CHARGE (par ARME) ─────────────────────────────────────────────────────────────────────
-  // Chaque arme choisit sa munition à son propre chargement ; chaque arme à distance possédée gère
-  // son propre rechargement et sa propre munition (`docs/plans/2026-08-16-hud-combat.md`, §1).
-  // L'état vit donc sur l'INSTANCE d'arme (`Combatant.weapons[i]`), jamais sur le combattant ; une pièce
-  // d'artillerie SERVIE porte le sien sur `ShipPoste`. Source unique de lecture/écriture :
-  // `loadRegister`/`loadWeapon`/`unloadWeapon` (engine/items/munitions.ts). Préservé au re-dérivage du set
-  // (`recomputeLoadout`, par uid).
-  /** Munition CHOISIE pour le prochain chargement de CETTE arme (uid d'un ItemInstance `kind 'ammo'`). */
-  ammoUid?: string;
-  /** Munition CAPTURÉE dans le coup chargé de CETTE arme : posée au chargement, consommée au tir. */
-  loadedAmmoUid?: string;
-  /** CETTE arme est-elle chargée ? (Recharge 0 : toujours ; Recharge N : faux après un tir.) */
-  loaded?: boolean;
-  /** DR cumulés du Test étendu de Projectiles de CETTE arme vers son Indice `reload` (pas des Actions). */
-  reloadProgress?: number;
-  /** Les Actions qui dégagent et rechargent CETTE arme après un Incident de Tir, à la place de sa Recharge. DPG 27 l.16 */
-  degagement?: number;
-  /** À répétition (Indice) (LDB 62 l.229/231) : munitions restantes dans le chargeur de CETTE arme. */
-  chambered?: number;
-  /** L'Atout au choix du chargeur entamé (`WeaponLoadState`). */
-  atoutEntame?: string;
 }
 
 /** Enchantement d'ARME (op `augmentWeapon` — B. de Droiture, Marteau ardent, Épée de justice ;
@@ -573,6 +558,8 @@ export interface WeaponEnchant {
   suppressEnchants?: boolean;
   /** Son premier Dégât détruit l'objet. VDM 05 l.411 */
   fragile?: true;
+  /** Il ne dure que l'effet qui le tient (`ActiveEffect.enchantRef`) : l'arme passée à un autre le perd (`recevoirLObjet`). LRCC 23 l.449 */
+  passager?: true;
   /** Passifs d'ARME conférés — MÊME vocabulaire que le `passive` d'un Atout/Défaut du registre, lu au MÊME
    *  point (`weaponPassiveOps`). VDM 05 Défaut : « −1 DR à tous les Tests pour attaquer avec elle ». */
   passive?: import('../data/schemas/grammaire/mecanique/typesDesOps').OpPassive[];
@@ -611,7 +598,7 @@ export interface ConditionInstance {
   critiquesLies?: string[];
   /** Rangs des seuls pions natifs qui ont leur propre suite. CRB 038 l.111+114+117+132 */
   pionsLies?: (ConditionLocks & {
-    rang: number; jusquA?: number; roundsLeft?: number; main?: Main; critiqueId?: string; deverrouillerSeulement?: true;
+    rang: number; jusquA?: number; minutesADater?: number; roundsLeft?: number; main?: Main; critiqueId?: string; deverrouillerSeulement?: true;
     /** L'occurrence de la Blessure critique qui l'a posé (`OpsCtx.regenerable`) ; sans suite propre. */
     regenerable?: string;
     /** Uid de l'arme qui tient ce pion : elle ne frappe pas tant qu'il dure (`refusDeLArmeSansCible`). LDB 62 l.258 ; CRB 086 l.238 ; CRB 042 l.79 */
@@ -653,10 +640,11 @@ export interface ConditionInstance {
   /** Le prochain retrait de cet État ne joue pas : posé au gain chez un porteur dont un Trait le diffère
    *  (op `retraitDiffere`), consommé par la porte de retrait (`retirerLEtat`). CRB 115 l.62 */
   retraitDiffere?: true;
-  /** Échéance d'HORLOGE (minute `gameTime`) d'un État non cumulable à durée en heures/minutes (Belladone : sommeil
-   *  « 1d10 + 4 heures », LDB 72 l.18) — posée par `poserLEtat` à durée `{ depuis, minutes }` (op `condition.durationHours`),
-   *  purgée par `purgeClockEffects` (upkeep, à chaque avance d'horloge). Exclusif de `roundsLeft`. */
+  /** Échéance d'HORLOGE (minute `gameTime`) d'un État non cumulable à durée en heures/minutes, posée par `poserLEtat` (op
+   *  `condition.durationHours`), purgée par `purgeClockEffects`. Exclusif de `roundsLeft`. LDB 72 l.18 */
   untilTime?: number;
+  /** Minutes d'horloge posées sans l'heure, comme sur un pion lié ; `daterLesDurees` les date. CRB 042 l.95 */
+  minutesADater?: number;
   /** Durée de RENCONTRE : l'État tombe à la clôture du combat (`carryOverState`) ou à l'Aide médicale
    *  (`releaseConditionLocks`), et ne se retire pas autrement ; une pose sans durée l'efface. Exclusif de `roundsLeft`
    *  et `untilTime`. LDB 18 l.53 ; arbitrage #4948 */
@@ -938,6 +926,8 @@ export interface ActiveEffect {
   surLeSort?: string;
   /** La Localisation que l'effet durable désigne (op `effetDurable.localisation`). CRB 072 l.114-120 */
   localisation?: HitLocation;
+  /** Le Groupe que l'effet durable désigne (op `effetDurable.groupe`). ADE II 02 l.269 */
+  groupe?: string;
   /** La cible contre qui vaut l'effet durable `effectId`. LDB 23 l.244 ; CRB 048 l.133 */
   cible?: CibleNommee;
   /** L'effet échu en Rounds reste porté, Round après Round, tant que dure l'une de ces causes (`causeDure`) : une séquelle
@@ -1549,30 +1539,10 @@ export interface GriefDeLObjet {
 }
 
 /** Instance d'objet portée par un personnage (dérivée d'un trapping à stats). */
-export interface ItemInstance extends ProprietesIntrinsequesDObjet {
+export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponLoadState, 'minuterie'> {
   uid: string;
   /** L'Entreprise dont cet objet est le bien. ADE3 06 l.42 */
   bien?: import('./possession').BienDEntreprise;
-  // ── ÉTAT DE CHARGE de CET objet-arme : chaque arme à distance possédée gère son propre
-  // rechargement et sa propre munition (`docs/plans/2026-08-16-hud-combat.md`, §1) —
-  // l'OBJET possédé est le porteur qui SURVIT au re-dérivage du set actif (`recomputeLoadout`
-  // reconstruit les `Weapon`, jamais les items) — changer de set ne téléporte donc aucun coup
-  // chargé. Registre résolu par `loadRegister` (engine/weaponLoad) ; seuls
-  // `loadWeapon`/`unloadWeapon` (engine/items) posent et effacent.
-  /** Munition CHOISIE pour le prochain chargement de CETTE arme (uid d'un ItemInstance `kind 'ammo'`). */
-  ammoUid?: string;
-  /** Munition CAPTURÉE dans le coup chargé de CETTE arme : posée au chargement, consommée au tir. */
-  loadedAmmoUid?: string;
-  /** CETTE arme est-elle chargée ? (Recharge 0 : toujours ; Recharge N : faux après un tir.) */
-  loaded?: boolean;
-  /** DR cumulés du Test étendu de Projectiles de CETTE arme vers son Indice `reload` (LDB 62 l.335). */
-  reloadProgress?: number;
-  /** Les Actions qui dégagent et rechargent CETTE arme après un Incident de Tir, à la place de sa Recharge. DPG 27 l.16 */
-  degagement?: number;
-  /** À répétition (Indice) (LDB 62 l.229/231) : munitions restantes dans le chargeur de CETTE arme. */
-  chambered?: number;
-  /** L'Atout au choix du chargeur entamé (`WeaponLoadState`). */
-  atoutEntame?: string;
   /** `id` du trapping de catalogue dont l'objet dérive (`TrappingData.id`) — réf STABLE posée par
    *  `itemFromTrappingById`. ABSENT = objet CUSTOM (hors-base : `customTrapping`).
    *  Source de re-dérivation (arme dérivée de prothèse, prix de revente, réparation) — ≠ name-match. */
@@ -2017,6 +1987,9 @@ export interface Combatant {
    *  sur la coque de trajet/combat, source de la SURCHARGE (−M/−DR Manœuvre par palier, `cargoOverload`).
    *  Absent = cale vide (aucune surcharge). #243. */
   cargoEnc?: number;
+  /** Coque du navire de campagne en bataille : ce que son état de carène retire à son M, à sa Manœuvre et à ses Tests de Navigation
+   *  (`careneDuNavire`). MDG 13 l.150-159 ; MDG 15 l.151 */
+  carene?: { m: number; manDR: number; navDR: number };
   /** Coque : QUART du dernier chant de marin (index `gameTime ÷ 4 h`) — « Une seule chanson de marin peut
    *  être chantée lors de chaque quart » (MDG 09 l.40). Posé par `chanterLaChanson`. */
   lastShantyQuart?: number;
@@ -2091,13 +2064,14 @@ export interface Combatant {
   footprint?: number;
   /** Forme du corps (LDB 76 l.17-29) : choisit le Tableau de Localisation. Défaut `humanoide` au point de lecture. */
   bodyShape?: BodyShape;
-  /** Structure de siège (`bodyShape:'structure'`) : l'ARÊTE de mur que cette structure occupe (`scene.walls`).
-   *  Sert à poser la BRÈCHE (`setStructureDown`) à sa destruction. `side` redéclare `noyau/monde/scene` WallSide ici
-   *  (même union) pour ne pas faire dépendre le moteur PUR de l'état. */
+  /** Structure de siège (`bodyShape:'structure'`) : l'ARÊTE de mur (`scene.walls`) qu'elle occupe, où sa destruction pose la BRÈCHE
+   *  (`setStructureDown`). */
   structureEdge?: { x: number; y: number; side: WallEdgeSide; z?: number };
   /** Structure tirée sur la ligne Effondrement (AA 10 l.127), posé par l'applier `critiqueDeStructure`, ou détruite par l'op `kill` ; la
    *  brèche et le retrait suivent au balayage de `checkBattleOver`. */
   effondree?: boolean;
+  /** La Limite d'Encombrement qu'un Effondrement partiel laisse à la Structure. AA 10 l.125 */
+  limiteDEncombrement?: number;
   /** La Structure que vaut la zone de même id (`structuresDesZones`). VDM 04 l.363 ; VDM 06 l.335 */
   zoneTenue?: true;
   /** Objet INERTE explicite (ni structure de siège, ni véhicule-coque) : une pièce SERVIE inanimée — affût
@@ -2649,14 +2623,9 @@ export interface Combatant {
   tache?: { etat: string; rounds: number };
   /** Le pointage raté de l'arme `arme` (`uid`) : ce qu'il retire à son prochain tir. DPG 27 l.133 */
   pointage?: { arme: string; mod: number };
-  /** Temps du lieu sous lequel ce combattant agit (EDOC 8 l.82, #341) : posé à l'ouverture du combat
-   *  (`meteoDuLieu`, `stampEnvWeatherAtCombatStart`). SEULE source du canal « Tests physiques » (`weatherTestMods`,
-   *  lu par attack/defenseModifiers) — jamais recâblée par surface. Transitoire (non persistée hors combat). */
-  envWeather?: import('./travelStages').Weather;
-  /** Précipitations du jour de mer sous lesquelles ce combattant agit (MDG 13 l.185, #1936) : posées à
-   *  l'ouverture d'un combat survenant pendant un voyage maritime. SEULE source du canal
-   *  `precipitationTestMods` en combat. Transitoire (non persistée hors combat). */
-  envPrecipitation?: string;
+  /** Le ciel que subit ce combattant (`meteoDuLieu`), posé à l'ouverture du combat (`estamperLeCiel`) : la source des lignes de météo
+   *  de ses Tests (`lignesDuCiel`). EDOC 08 l.82 ; MDG 13 l.185 */
+  ciel?: import('./ciel').Ciel;
   /** Adversaires avec qui ce combattant est Engagé en mêlée (LDB 13 l.169-171).
    *  Relationnel et symétrique ; purgé par paire en fin de Round si aucune attaque échangée. */
   engagedWith?: string[];

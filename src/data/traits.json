@@ -1430,6 +1430,48 @@
     ]
   },
   {
+    "id": "pointes",
+    "type": "traits",
+    "label": "Pointes",
+    "indice": {
+      "label": "Indice"
+    },
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "mutations-physiques",
+          "secOcc": 1,
+          "row": "Peau hérissée de pointes¹",
+          "col": "Effets",
+          "sum": "f7781a5fd272b176"
+        }
+      ]
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 67,
+      "note": "EDOC 12 l.121"
+    },
+    "grantsManeuvers": [
+      {
+        "id": "pointes"
+      }
+    ],
+    "attaque": true,
+    "bfInclus": true,
+    "value": {
+      "base": 0,
+      "parPoint": 100
+    },
+    "provenanceDeLaValeur": {
+      "maison": "équivalence : Coup puissant, +1 Dégât par prise, première prise (LDB 07 l.105), par point d’Indice au-delà du BF ; valeur maison par équivalence, MyEdO/game#6609"
+    },
+    "horsDeLaCreation": true
+  },
+  {
     "id": "corruption",
     "type": "traits",
     "label": "Corruption",
@@ -4297,7 +4339,20 @@
     "type": "traits",
     "label": "Nerveux",
     "icon": "voyage/nerveux",
-    "desc": "La créature est facilement effrayée par la magie ou les bruits forts. Si cela se produit, elle gagne +3 État Brisé.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nerveux",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8c4fa4e1caf1bbba"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 340,
@@ -6249,6 +6304,85 @@
         }
       }
     ]
+  },
+  {
+    "id": "vice",
+    "type": "traits",
+    "label": "Vice",
+    "specsSource": "ciblesPsy",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "02",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveau-trait-psychologique-vice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "df7b6ed1a066240c"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 20,
+      "note": "ADE II 02 l.267-269"
+    },
+    "capabilities": {
+      "psychType": "vice"
+    },
+    "effects": [
+      {
+        "trigger": "onHorloge",
+        "tousLes": {
+          "jours": 1
+        },
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "has",
+              "who": "target",
+              "what": "effet",
+              "effet": "vice-assouvi",
+              "groupe": {
+                "id": "$arg"
+              }
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "en-manque",
+                  "groupe": {
+                    "id": "$arg"
+                  },
+                  "cumul": true,
+                  "sansEcheance": true,
+                  "passive": [
+                    {
+                      "op": "testMod",
+                      "amount": -20,
+                      "contexte": "psych"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "maison": "Le jour complet se compte de minuit à minuit, et aucun ne compte dans les 24 heures qui suivent un abandon au Vice.",
+    "rendu": null
   },
   {
     "id": "vision-nocturne",
@@ -8318,21 +8452,42 @@
     },
     "effects": [
       {
-        "trigger": "onRoundStart",
+        "trigger": "onAttacked",
         "on": "soi",
         "flow": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "caster",
-            "ops": [
-              {
-                "op": "rollTable",
-                "table": {
-                  "id": "vdm-incantateur-hasardeux-domaine"
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "effetDurable",
+              "id": "domaine-tire"
+            }
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "domaine-tire",
+                  "durationRounds": 1
+                },
+                {
+                  "op": "removeTrait",
+                  "trait": {
+                    "id": "lanceur-de-sorts"
+                  }
+                },
+                {
+                  "op": "rollTable",
+                  "table": {
+                    "id": "vdm-incantateur-hasardeux-domaine"
+                  }
                 }
-              }
-            ]
+              ]
+            }
           }
         }
       }

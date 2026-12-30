@@ -68,16 +68,16 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { marcheursDe, postesDeLaRoute } from './voyageursDuTrajet';
 import {
   lieuDuGroupe,
-  lignee,
   otherEnd,
   placeById,
   profilDeVoyageDeLaRoute,
-  regionDe,
   routesCliquables,
-  saisonDeLaRoute,
-  savoirsDesRegions,
   type MapRoute,
+  lignee,
+  regionDe,
+  savoirsDesRegions,
 } from './worldMap';
+import { saisonDeLaRoute } from './meteoDeLaRoute';
 
 /** Le départ que le groupe prépare : sa première route, son mode de voyage, et le lieu où il mène au-delà d'elle ; absent :
  *  l'autre bout de la route ; `poste` : le poste à pourvoir qu'il y cherche, `gages` : ce que son affiche en offre, en sous de

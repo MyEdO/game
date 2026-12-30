@@ -285,6 +285,13 @@ describe('ensureDefaultLoadout', () => {
     expect(c.activeLoadoutId).toBe(lo.id);
   });
 
+  it('un bouclier n’est à la main principale que faute de toute autre arme de mêlée', () => {
+    const bouclier = w('b', 'Bouclier', { hands: 1, damage: { plusBF: true, flat: 5 }, shield: true });
+    const mains = (items: ItemInstance[]) => { const c = hero(items); ensureDefaultLoadout(c, CAT); return [c.loadouts![0].main, c.loadouts![0].secondaire]; };
+    expect(mains([bouclier, w('d', 'Dague', { hands: 1, damage: { plusBF: true, flat: 2 } })])).toEqual(['d', 'b']);
+    expect(mains([bouclier])).toEqual(['b', undefined]);
+  });
+
   it('sa main secondaire ne prend une arme que Défensive, ou s’il attaque de ses deux armes (LDB 14 l.136-140 ; LDB 10 l.767-773)', () => {
     const pistolet = (uid: string) => w(uid, uid, { kind: 'distance', subType: 'poudre-noire', hands: 1, qualities: [{ id: 'pistolet' }] });
     const armes = () => [w('e', 'Epee', { hands: 1 }), w('d', 'Dague', { hands: 1, damage: { plusBF: true, flat: 2 } }), pistolet('p1'), pistolet('p2')];

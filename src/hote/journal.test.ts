@@ -1,3 +1,4 @@
+import { libelleDuCiel } from '../engine/ciel';
 import { critiqueLu, critiquesDe } from '../engine/shipCritical.testkit';
 import { findFallTable, rangeesDeCritiqueDeCoque } from '../data/schemas/catalogue/shipCriticals';
 import { describe, it, expect } from 'vitest';
@@ -54,7 +55,7 @@ import { effetDurableSchema } from '../data/schemas/grammaire/valeurs/enums';
 import { careers, mutations, regles, refLabel, species, talents } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
-import { humanizeRefus, jourImperial, libelleDeLEntite, riverForceLabel, seaWeatherLabel, testSkillLabel, toDate } from '../noyau/index';
+import { humanizeRefus, jourImperial, libelleDeLEntite, riverForceLabel, testSkillLabel, toDate } from '../noyau/index';
 import { coeurDeLaPartie, collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import type {
   CampDuJet,
@@ -764,14 +765,14 @@ describe('le journal rédige un Critique de Structure (#4574)', () => {
 });
 
 describe('le journal rédige l’Effondrement d’une Structure et la chute de sa passerelle (#4574)', () => {
-  it('chaque forme se dit comme le noyau la rédigeait, sur le nom gelé de l’entrée (AA 10 l.125-127)', () => {
+  it('chaque forme se dit sur le nom gelé de l’entrée (AA 10 l.125-127)', () => {
     const effondrement: EntreeDuJournal = { sorte: 'effondrementDeStructure', structure: fixtureText('La palissade') };
     const chute: EntreeDuJournal = { sorte: 'chuteDeLaPasserelle', nom: fixtureText('Gustav'), sansSurface: false, enVol: false };
     const chuteSansSurface: EntreeDuJournal = { sorte: 'chuteDeLaPasserelle', nom: fixtureText('Gustav'), sansSurface: true, enVol: false };
     const pose: EntreeDuJournal = { sorte: 'chuteDeLaPasserelle', nom: fixtureText('Gustav'), sansSurface: false, enVol: true };
     expect(redigerLEntree(effondrement)).toBe("La palissade s'effondre — une brèche s'ouvre.");
-    expect(redigerLEntree(chute)).toBe("Gustav chute de la passerelle qui s'effondre.");
-    expect(redigerLEntree(chuteSansSurface)).toBe("Gustav chute de la passerelle qui s'effondre : rien de praticable dessous où se recevoir.");
+    expect(redigerLEntree(chute)).toBe("La passerelle s'effondre sous Gustav.");
+    expect(redigerLEntree(chuteSansSurface)).toBe("La passerelle s'effondre sous Gustav : rien de praticable dessous où se recevoir.");
     expect(redigerLEntree(pose)).toBe("La passerelle s'effondre sous Gustav, qui la quitte en volant.");
     expect([effondrement, chute, chuteSansSurface, pose].map(tonDeLEntree)).toEqual(['neutre', 'neutre', 'neutre', 'neutre']);
   });
@@ -1688,8 +1689,8 @@ describe('C15 — l’hôte rédige chaque rapport de calcul ou de tirage, natur
   const navigation = { category: 'seaNavigation', id: 'seaNavigation' } as const;
   const meteo = { precipitations: 'aucune', temperature: 'froide', visibilite: 'degage', vent: 'legere-brise' } as const;
   it.each<[string, NonNullable<Parameters<typeof entreeDeDonnee>[1]>, CodexTarget, string]>([
-    ['météo en mer (MDG 13 l.164)', { nature: 'meteoEnMer', meteo, ventDe: 'nord', cap: 'est' }, { category: 'seaWeather', id: 'seaWeather' },
-      t('sv.weatherOfDay', { weather: seaWeatherLabel(meteo, cat), from: 'nord', heading: 'est' })],
+    ['météo en mer (MDG 13 l.164)', { nature: 'meteoEnMer', meteo, ventDe: 'nord', cap: 'est' }, { category: 'weather', id: 'mer-des-griffes' },
+      t('sv.weatherOfDay', { weather: libelleDuCiel(meteo, cat), from: 'nord', heading: 'est' })],
     ['vent du fleuve (MSRC 07 l.21-33)', { nature: 'ventDuFleuve', force: 'modere', direction: 'contraire' }, { category: 'riverNavigation', id: 'riverNavigation' },
       t('fleuve.ventDuJour', { force: riverForceLabel('modere', cat), dir: t('fleuve.ventContraire') })],
     ['repères au signal (MDG 13 l.334, l.350)', { nature: 'reperes', dr: 3, phare: { signal: 'clocher', dr: 2 }, repere: fixtureText('Le cap tient.') }, navigation,

@@ -751,7 +751,7 @@
       {
         "genre": "etendu",
         "titre": "Test étendu",
-        "effet": "2 DR par Étape de l’expédition à cumuler, un lancer par Activité, les DR de tous les cartographes s’additionnant."
+        "effet": "2 DR par Étape de l’expédition à cumuler, un lancer par Activité ; plusieurs cartographes s’entraident selon la règle du Soutien."
       },
       {
         "genre": "reussite",
@@ -1970,7 +1970,7 @@
       {
         "genre": "etendu",
         "titre": "Test étendu",
-        "effet": "2 DR par Étape du voyage à cumuler, un lancer par Activité, les DR de tous les cartographes s'additionnant."
+        "effet": "2 DR par Étape du voyage à cumuler, un lancer par Activité ; plusieurs cartographes s'entraident selon la règle du Soutien."
       },
       {
         "genre": "echec",

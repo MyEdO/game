@@ -1,5 +1,5 @@
 /** Les Orcs sauvages de la région de Skeggi (MyEdO/game#7820) : leur camp lève une bande toutes les huit semaines, qui s'en
- *  prend aux compagnies à sa portée ; vidé de ses hommes, il n'en lève plus. Lustria 78 l.9-19, l.169 */
+ *  prend aux compagnies à sa portée ; vidé de ses hommes à la veille de l'échéance, il n'en lève pas. Lustria 78 l.9-19, l.169 */
 import { describe, expect, it } from 'vitest';
 import { effectifDeLaCompagnie } from '../../../src/noyau/compagnies';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
@@ -16,13 +16,26 @@ const RYTHME = 8;
 
 /** Un tour de `x`, la séquence qui l'arrête drainée (`drainerCeQuiArrete`). MyEdO/game#7221 */
 const jouerUnTour = (x: Ouverte): void => drainerCeQuiArrete(x, () => partie.jouerLeTour(x));
+/** La partie sauvée à la veille de l'échéance, sept tours joués une seule fois. MyEdO/game#5041 */
+let veille: ReturnType<typeof partie.sauver> | undefined;
+function aLaVeille(): Ouverte {
+  if (!veille) {
+    const x = ouvrirAuDepartRetenu(partie)(1);
+    try {
+      for (let i = 1; i < RYTHME; i++) jouerUnTour(x);
+      veille = partie.sauver(x, '2026-01-01T00:00:00.000Z');
+    } finally {
+      x.partie.fermer();
+    }
+  }
+  return partie.recharger(structuredClone(veille));
+}
 const bandes = (x: Ouverte) => x.partie.etat().compagnies.filter((c) => c.faction === ORCS);
 
 describe('les Orcs sauvages (MyEdO/game#7820)', () => {
   it('au huitième tour, le camp lève une bande de quatre Orcs et d’un chamane, qui croise une autre faction avant la bande suivante', () => {
-    const x = ouvrirAuDepartRetenu(partie)(1);
+    const x = aLaVeille();
     try {
-      for (let i = 1; i < RYTHME; i++) jouerUnTour(x);
       expect(bandes(x), 'aucune avant l’échéance').toEqual([]);
       jouerUnTour(x);
       const [bande, ...autres] = bandes(x);
@@ -38,11 +51,11 @@ describe('les Orcs sauvages (MyEdO/game#7820)', () => {
   }, 180_000);
 
   it('le camp sans un homme ne lève rien', () => {
-    const x = rechargerAvec(ouvrirAuDepartRetenu(partie)(1), (data) => ({
+    const x = rechargerAvec(aLaVeille(), (data) => ({
       ...data, worldMap: { ...data.worldMap!, places: data.worldMap!.places.map((p) => (p.id === CAMP ? { ...p, effectif: { garnison: [] } } : p)) },
     }));
     try {
-      for (let i = 0; i < RYTHME; i++) jouerUnTour(x);
+      jouerUnTour(x);
       expect(bandes(x)).toEqual([]);
     } finally {
       x.partie.fermer();

@@ -69,6 +69,10 @@ describe('une autre fenêtre', () => {
     const nue = (...gestes: Bouton[]) => { poser({ zones: zones({ 'fenetre.titre': [ligne('titre', 'Round 1')], 'fenetre.etape': [ligne('sous', 'le round débute')], 'fenetre.reglages': [], 'fenetre.gestes': gestes }) }); return document.querySelector('.gs-fenetre.nue') !== null; };
     expect([nue(VALIDER), nue(VALIDER, bouton('c', 'Chance', 'jetRelancer', ['x']))]).toEqual([true, false]);
   });
+  it('le texte d’un document se lit à ses paragraphes, son italique rendu', () => {
+    poser({ zones: { 'fenetre.titre': [ligne('titre', 'Une lettre')], 'fenetre.corps': [ligne('lecture', '*Mon ami,*\n\nVenez **vite**.')], 'fenetre.gestes': [VALIDER] } as VueDeLaFenetre['zones'] });
+    expect([...document.querySelectorAll('.gs-corps p')].map((p) => p.innerHTML)).toEqual(['<i>Mon ami,</i>', 'Venez <b>vite</b>.']);
+  });
   it('à deux choix, chacun se règle, et le geste les valide à Entrée', () => {
     poser({ zones: zones({ 'fenetre.reglages': [choix(attaquer), { ...choix(passer), id: 'autre' }] }) });
     lignes()[0].click();

@@ -25,8 +25,10 @@ import { sizeGap } from '../../engine/size';
 import { refusDAttaquer } from '../refusDuTour';
 import { adversaireDeReference, peutFuir } from './desengagement';
 import { adversairesEngages } from './surnombre';
+import { jeterLeChargeur } from './chargeur';
 import { distanceDeContact, auContact } from '../monde/footprint';
-import { estUnObjetMagique, resolveQualities } from '../../engine/qualities/dispatch';
+import { estUnObjetMagique, magazineSize, resolveQualities } from '../../engine/qualities/dispatch';
+import { loadRegister } from '../../engine/weaponLoad';
 import { applyTriggeredEffects, maneuverEffects, freeAttackSourcesOf, ciblesDeLEffet, figerLEvenement, flowOffert } from '../triggeredEffects';
 import type { TriggerCtx } from '../triggeredEffects';
 import { agressionDe, enfreint, refuseParSonDieu } from '../infraction';
@@ -51,7 +53,7 @@ import { gabaritDObjet } from '../../engine/items/gabarit';
 import { profilDArmeDuGabarit } from '../../engine/items/lots';
 import { lacherLeBouclierDuBinome } from '../objetsAuSol';
 import { isOutOfAction, peutPrendrePourCible, retirerLEtat, stacks, COND, isActionLocked, removeActiveEffects } from '../../engine/conditions';
-import { attaquesNaturelles, attaqueNaturelle } from '../../engine/creatureAttacks';
+import { attaquesNaturelles, attaqueNaturelle, chargeOuvre } from '../../engine/creatureAttacks';
 import type { AttackKind } from '../../engine/creatureAttacks';
 import { peutDepenserLaChance } from '../../engine/fortune';
 import { effectiveWeapon, armeSousLaConsequence, supplementDeLaFrappe } from '../../engine/weaponDamage';
@@ -534,6 +536,12 @@ export function lacherLaCible(get: Get, set: SetFn, porteur: Combatant, cible: C
   return [entreeDeGeste({ id: porteur.id, nom: nomDe(porteur) }, { verbe: 'lacherPrise', cible: { id: cible.id, nom: nomDe(cible) } }), ...retrait];
 }
 
+/** L'arme en surchauffe de `c` sert au Round `round` : un de ses Rounds d'emploi passe, compté une fois. LRC 073 l.51 */
+export function compterLaSurchauffe(c: Combatant, weapon: Weapon, round: number | undefined): void {
+  const { surchauffe } = loadRegister(c, weapon);
+  if (surchauffe && surchauffe.round !== round) loadRegister(c, weapon, 'ecriture').surchauffe = { ...surchauffe, emplois: surchauffe.emplois - 1, round };
+}
+
 /** Le tir de `weapon` parti des mains de `tireur`, touché ou non, ses entrées à `log` : la pièce servie comptée pour ce Round
  *  (`unParRound`) et son prix pris à la réserve de son porteur, l'arme déchargée, la munition dépensée et
  *  notée sur le jet `coup.res` ; magique et manquant `coup.cible`, elle s'offre à la récupération. Écriture unique du coup, de la
@@ -552,19 +560,27 @@ export function servirLeTir(get: Get, set: SetFn, tireur: Combatant, weapon: Wea
   // ADE I 08 l.80
   const atoutPaye = coup && firedAmmo && battle && resolveQualities(weapon, cat).find((r) => r.id === atoutPayeDuCoup(weapon));
   const ciblesPayees = atoutPaye ? Math.min((firedAmmo.qty ?? 1) - 1, battleAreaTargets(get)(atoutPaye)({ primaryTarget: coup.cible }, cat).length) : undefined;
-  if ((weapon.reload ?? 0) > 0 && !spendChamberedRound(tireur, weapon, cat)) {
+  compterLaSurchauffe(tireur, weapon, battle?.round);
+  const chargeurTire = entreeDe('trappings', weapon.munition, cat)?.chargeurTire;
+  const premierTir = chargeurTire && (loadRegister(tireur, weapon).chambered ?? 0) >= (magazineSize(weapon, cat) ?? Infinity);
+  const videe = (weapon.reload ?? 0) > 0 && !spendChamberedRound(tireur, weapon, cat);
+  if (videe) {
     const propre = tireur.weapons.find((w) => weapon.uid != null && w.uid === weapon.uid) ?? weapon;
     dechargerApresUsage(resoudre, tireur, propre, poste, get().battle?.combatants, cat);
   }
   if (poste && battle) revelerLaPiece(poste.item.uid, battle.combatants);
   log.push(...tirerALaVapeur(get, set, weapon)); // DPG 29 l.52
   tireur.shotsThisTurn = (tireur.shotsThisTurn ?? 0) + 1; // Salve : compteur de tirs du tour (−10 cumulatif)
-  if (!firedAmmo) return {};
+  if (!firedAmmo) {
+    if (premierTir) jeterLeChargeur(set, tireur, weapon, chargeurTire);
+    return {};
+  }
   if (coup && !coup.res.hit && coup.cible.pos && estUnObjetMagique(firedAmmo, cat)) {
     ouvrirLaRecuperationDeMunition(get, set, tireur, { objet: { ...structuredClone(firedAmmo), uid: get().forgerUnId('it'), qty: 1 }, pos: { ...coup.cible.pos } });
   }
   if (coup) coup.res.munition = { ...firedAmmo, qty: 1 };
-  consumeAmmo(tireur, firedAmmo, log, { libelle: dataLabel(weapon.label) }, cat, 1 + (ciblesPayees ?? 0));
+  if (!chargeurTire || videe) consumeAmmo(tireur, firedAmmo, log, { libelle: dataLabel(weapon.label) }, cat, 1 + (ciblesPayees ?? 0)); // LRCC 21 l.274, l.288
+  if (premierTir) jeterLeChargeur(set, tireur, weapon, chargeurTire);
   return { firedAmmo, ...(ciblesPayees !== undefined ? { ciblesPayees } : {}) };
 }
 
@@ -580,18 +596,18 @@ export function suivreLaManoeuvreOfferte(get: Get, set: SetFn, attaquant: Combat
 /** La file des attaques gratuites ouvertes (`refusDeLaManoeuvre`) d'une créature, par l'id de leur manœuvre, telle que son tour la pose (`aiCreatureFreeAttacks`) :
  *  - `zone` : ses attaques de ZONE/spéciales, dans l'ordre Souffle → Vomi → Langue → Hurlement, jouées d'abord ; une
  *    manœuvre de zone qui touche des HÉROS ouvre une cascade de défense INFLUENÇABLE (elle SUSPEND) ;
- *  - `melee` : Cornes quand sa Charge de ce tour lui a rapporté l'Avantage (LDB 85 l.83), puis une entrée par gratuite de MÊLÉE RESTANTE de ses
- *    traits (`gratuitesRestantes`, même plafond que le héros), dans l'ordre de `attaquesNaturelles`.
+ *  - `melee` : une entrée par gratuite de MÊLÉE RESTANTE de ses traits (`gratuitesRestantes`, même plafond que le héros),
+ *    celles qu'ouvre sa Charge de ce tour (`chargeOuvre`) d'abord, dans l'ordre de `attaquesNaturelles`.
  *  LDB 85 l.237 ; LDB 85 l.47 ; LDB 85 l.405 */
 export function fileDesGratuites({ scene, battle }: { scene: Scene | null; battle: BattleState }, enemy: Combatant, cat: Catalogue = catalogueDuProcessus()): { zone: string[]; melee: string[] } {
   const atks = attaquesNaturelles(traitsPortes(enemy, cat), cat).filter((a) => a.trigger !== 'action' && !refusDeLaManoeuvre(scene, battle, enemy, a.def, cat));
   const idsDe = (k: AttackKind): string[] => [...new Set(atks.filter((a) => a.kind === k).map((a) => a.def.id))];
-  const traits = atks
-    .filter((a) => a.trigger === 'free' && MELEE_MANEUVER_KINDS.includes(a.kind))
+  const melee = (ouvre: true | null) => atks
+    .filter((a) => chargeOuvre(enemy, a.trigger) === ouvre && MELEE_MANEUVER_KINDS.includes(a.kind))
     .flatMap((a) => Array.from({ length: gratuitesRestantes(enemy, a, cat) }, () => a.def.id));
   return {
     zone: (['souffle', 'vomi', 'langue', 'hurlement'] as const).flatMap(idsDe),
-    melee: [...(enemy.chargeAvecAvantage ? idsDe('cornes') : []), ...traits],
+    melee: [...melee(true), ...melee(null)],
   };
 }
 
@@ -599,7 +615,6 @@ export function fileDesGratuites({ scene, battle }: { scene: Scene | null; battl
  *  `aiCreatureFreeAttacks`, qui saute son initialisation et enchaîne l'unité suivante. */
 export function poserLaFileDesGratuites(get: Get, moi: Combatant): void {
   const file = fileDesGratuites({ scene: get().scene, battle: get().battle! }, moi, get().catalogue);
-  moi.chargedThisTurn = false; // consommée
   moi.pendingFreeAttacks = [...file.zone, ...file.melee];
 }
 

@@ -4,6 +4,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { TriggeredEffect } from '../engine/flowCore';
 import { flowHasTest, flowLitLaCondition, flowPorteUneOp, spellOps, seJoueAuxRoundsDeCombat } from '../engine/flowCore';
 import {
+  daterLesDurees,
   endOfRound,
   tickDeath,
   hemorragieImmediate,
@@ -55,7 +56,7 @@ import { aCouvertDuPoint } from './monde/lineOfSight';
 import { prisesDuRound, zonesEnJeu, type PriseDeZone } from './monde/zones';
 import { jouerLaPriseDeZone, jouerLesFinsDEffet } from './combat/triggeredTest';
 import { jouerLEscaladeDesTraumas, offrirLesProlongations } from './combat/roundHooks';
-import { purgeDHorlogeDue, purgerLHorlogeAuRound } from './entretien/horloge';
+import { daterLesPosesSansHeure, purgeDHorlogeDue, purgerLHorlogeAuRound } from './entretien/horloge';
 import { reserveSoumiseALEntretien } from './compagnies';
 import { persistHullWounds } from './voyageEnMer/coque';
 import { finirAPied } from './problemeDeVehicule';
@@ -218,6 +219,7 @@ function roundsMuetsDevant(c: Readonly<Combatant>, fin: number, catalogue: Catal
 export function jouerLEntretienDesRoundsEcoules(get: Get, set: Set, minutes: number, fin: number): SignalDeSuite {
   const rounds = Math.floor(minutes / TIME_COST.combatRound);
   if (get().battle || rounds <= 0) return undefined;
+  daterLesPosesSansHeure(get, set);
   const coque = get().travelPlan?.vehicle;
   const suivis = [...get().party, ...reserveSoumiseALEntretien(get()).map(({ heros }) => heros), ...get().detenus.map(({ heros }) => heros), ...betesEntretenues(get()).map(({ heros }) => heros)];
   const porteurs = [
@@ -271,7 +273,8 @@ function rendreLaMain(get: Get, set: Set, mutes: Iterable<string>, reprise: Repr
 /** Les étapes reprennent après la dernière conséquence jouée, avec le lot d'effets du porteur déjà entamé. Les porteurs,
  *  mutés en place, se publient (`touchActors`) une fois, à la suite confiée ou à la fin des Rounds. Chaque porteur vit
  *  son Round dans l'ordre du combat : l'Action qui retire l'État qui le blesse (`etatQueSonActionRetire`), purge d'horloge à
- *  l'instant du Round, `endOfRound`, États, agonie, puis offres de prolongation dues ; qui attend le choix de son Destin
+ *  l'instant du Round, `endOfRound`, États, agonie, puis offres de prolongation dues ; ce que le Round a posé sans l'heure se
+ *  date à son instant (`daterLesDurees`) ; qui attend le choix de son Destin
  *  (`attendSonDestin`) n'en vit plus aucun. LDB 47 l.311 ; LRCC 23 l.107 */
 export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: RepriseEntretienDesRounds): SignalDeSuite {
   const { porteurs, fin: finDesRounds } = reprise;
@@ -415,6 +418,10 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
       const avantLesOffres = comptePorteursDeSuite(get());
       direLEntretien(get, set, c, offrirLesProlongations(get, set, c, pendingPlusExtensions(c).filter((o) => prolongationDue(o, instant))));
       if (comptePorteursDeSuite(get()) > avantLesOffres) return rendreLaMain(get, set, mutes, enCours({ index: index + 1, entretien: undefined }));
+    }
+    for (const p of porteurs) {
+      const c = porteurDesRounds(get, p);
+      if (c && daterLesDurees(c as Combatant, instant)) mutes.add(c.id);
     }
     if (!roundActif) break;
     rounds--;

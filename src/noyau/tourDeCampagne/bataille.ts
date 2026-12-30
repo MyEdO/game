@@ -436,7 +436,7 @@ function plateauDeLaBataille(s: Jeu & CatalogueDeLaPartie, r: Extract<RencontreD
   });
   if (!adversaires.length) return undefined;
   const chef = chefAdverse(s, r);
-  return sceneAuxAdversaires({ ...auteur, id, triggers: [], dialogues: [], startMessage: undefined }, place, [
+  return sceneAuxAdversaires({ ...auteur, id, encounters: [], triggers: [], dialogues: [], startMessage: undefined }, place, [
     { id: RENCONTRE_CONTRE.troupe, adversaires },
     ...(chef ? [{ id: RENCONTRE_CONTRE.chef, adversaires: [{ id: chef.profil, count: 1 }] }] : []),
   ], s.catalogue);

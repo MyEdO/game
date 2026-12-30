@@ -15,7 +15,7 @@
  * `portFlow`, `voyageEnMer/`, `tavernFlow` ; les autres flux montent leurs étapes par les mints de ce module. Aucun
  * dé ne se tire hors de la porte (`murs/porte-du-jet`, `oxlint.config.mjs`) ; chemins : `docs/registre-jets.md`.
  */
-import type { Weather } from '../engine/travelStages';
+import type { Ciel } from '../engine/ciel';
 import { difficulteEnversLesFideles } from '../engine/magic';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { IconId } from '../data/schemas/icons';
@@ -113,7 +113,7 @@ import { tirageVisible } from './netOwnership';
 import { porteurParId } from './monde/combatants';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { cadenceAuto, cadenceAutoCombat } from '../engine/cadence';
-import { resoluSousOrdres } from './voyageCadence';
+import { resoluSousOrdres, traverseeCommandee } from './voyageCadence';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -716,8 +716,7 @@ export interface LigneDuGroupe {
   adversaire?: Combatant;
   psychGroups?: SujetContextualise['psychGroups'];
   surLaCible?: ModLine[];
-  pont?: string;
-  temps?: (actor: Combatant) => Weather | undefined;
+  ciel?: (actor: Combatant) => Ciel | undefined;
   whenHolds?: RollLineSpec['whenHolds'];
   /** Le canal de combat du Test d'un jeteur SEUL : sa valeur suit le canal, qu'aucun Soutien ne fond. */
   combat?: Extract<RollLineCombat, { kind: 'test' }>;
@@ -794,8 +793,7 @@ export function candidatsDuTest(
         ...(surLaCible.length ? { surLaCible } : {}),
         ...(sources.length ? { sources } : {}),
         ...(surLeDR.length ? { surLeDR } : {}),
-        ...(ligne.pont !== undefined ? { pont: ligne.pont } : {}),
-        temps: ligne.temps?.(actor),
+        ciel: ligne.ciel?.(actor),
         whenHolds: ligne.whenHolds,
       }, cat);
       return { value, base: montee.base, ...(montee.mods ? { mods: montee.mods } : {}), ...(montee.modsDR ? { modsDR: montee.modsDR } : {}), ...cibleMesuree(montee), ...(soutien && (soutien.count > 0 || soutien.avantage) ? { support: soutien } : {}) };
@@ -1079,16 +1077,16 @@ export function ouvrirLEtape(get: Get, set: Set, step: CascadeStep, title: Playe
  *  (réglage `participants`). `sansSoutien` : LDB 12 l.197. `membres` : ceux de la compagnie qui le passe, le groupe par défaut. */
 export function openPartyTest(
   get: Get, set: Set,
-  spec: { skill: RefDesignee; characteristic?: CharKey; sansSoutien?: boolean; sense?: PairedSense; menace?: MenaceId; contexte?: ContexteDeTest; membres?: readonly Combatant[]; actionLabel: PlayerText; difficulty: LigneDuGroupe['difficulty']; stake: StakeRef },
+  spec: { skill: RefDesignee; characteristic?: CharKey; sansSoutien?: boolean; sense?: PairedSense; menace?: MenaceId; contexte?: ContexteDeTest; membres?: readonly Combatant[]; actionLabel: PlayerText; difficulty: LigneDuGroupe['difficulty']; stake: StakeRef; surLaCible?: ModLine[] },
   kind: GenreDEtape,
   meta?: CascadeStepMeta,
 ): void {
-  const { skill, characteristic, sansSoutien, sense, menace, contexte, actionLabel, difficulty, stake } = spec;
+  const { skill, characteristic, sansSoutien, sense, menace, contexte, actionLabel, difficulty, stake, surLaCible } = spec;
   const cat = catalogueDu(get());
   const step = monoStep({
     id: idDansLaSequence(get, kind, 'test'), kind, label: composeRollLabel(undefined, actionLabel, { skill, characteristic }, cat), difficulty, stake,
     ...(menace ? { menace } : {}), ...(contexte ? { contexte } : {}), ...(meta ? { meta } : {}),
-    groupe: { membres: spec.membres ?? get().party, ...(sansSoutien ? { sansSoutien } : {}) }, test: { skill, characteristic }, ligne: { sense, whenHolds: conditionsTenues(get()) },
+    groupe: { membres: spec.membres ?? get().party, ...(sansSoutien ? { sansSoutien } : {}) }, test: { skill, characteristic }, ligne: { sense, surLaCible, whenHolds: conditionsTenues(get()) },
   }, cat);
   if (step) ouvrirLEtape(get, set, step, actionLabel);
 }
@@ -2164,7 +2162,7 @@ export function incantationStep(spec: IncantationSpec): BuiltCascadeStep {
  * INTERROMPUE (combat ouvert en vol, choix sans défaut, groupe anéanti — contrat de
  * `runCascadeImmediate`) : un préfixe n'est pas une séquence résolue.
  *
- * L'entretien (`purpose: 'upkeep'`) d'un jeu qui le joue d'office (`ReglageDuTour.entretienDOffice`) se résout sur place, quel que
+ * L'entretien (`purpose: 'upkeep'`) d'un jeu qui le joue d'office (`ReglageDuTour.entretienDOffice`) ou d'une traversée sous ordres (`traverseeCommandee`) se résout sur place, quel que
  * soit le siège qui tient ses porteurs ; seul un choix sans défaut y rend la main. Un dé qui n'est à aucun personnage n'ouvre pas de fenêtre (`deDuMondeDOffice`). MyEdO/game#7875
  *
  * Une borne de fin de Tour, de Round ou de combat exige un slot pour son dénouement. Seule une séquence
@@ -2192,7 +2190,7 @@ export function openSequence(get: Get, set: Set, opts: {
   const { borne, ...sequence } = opts;
   const steps = [...sequence.steps];
   if (!steps.length) return undefined;
-  const dOffice = sequence.purpose === 'upkeep' && !!get().reglageDuTour?.entretienDOffice;
+  const dOffice = sequence.purpose === 'upkeep' && (!!get().reglageDuTour?.entretienDOffice || traverseeCommandee(get()));
   if (borne === undefined && (dOffice || surfaceDesEtapes(get, steps) === 'I')) {
     return runCascadeImmediate(get, set, steps, { title: sequence.title, purpose: sequence.purpose, arret: dOffice ? 'horsOrdres' : 'tenues' });
   }

@@ -190,10 +190,10 @@ export function frappeEsperee(input: EnemyTurnInput, action: EnemyAction, depuis
 export const sortDeLAction = (spells: readonly CastableSpell[], a: { spell: string; supportUid?: string }): CastableSpell | undefined =>
   spells.find((s) => s.id === a.spell && s.supportUid === a.supportUid);
 /** Le candidat reste-t-il permis quand l'Action est due à une Prière (`prayerForActionBy`) ? L'incantation
- *  d'une Prière (`castInfoIsPrayer`), le Mouvement (l'attaque d'après est gardée à l'exécution), dont le
+ *  d'une Prière (`castInfoIsPrayer`), celle qu'il tient, le Mouvement (l'attaque d'après est gardée à l'exécution), dont le
  *  franchissement sans Test, et la Détermination, qui ne sont pas l'Action. LDB 40 l.71 */
 export function permisSousPriereImposee(a: EnemyAction, spells: readonly CastableSpell[], sansTestDeGrimpe: boolean): boolean {
-  if (a.kind === 'deplacement' || a.kind === 'saut' || a.kind === 'poussee' || a.kind === 'depenseDeRessource') return true;
+  if (a.kind === 'deplacement' || a.kind === 'saut' || a.kind === 'poussee' || a.kind === 'depenseDeRessource' || a.kind === 'prier') return true;
   if (a.kind === 'franchir') return a.geste === 'enjamber' || sansTestDeGrimpe;
   if (a.kind !== 'incantation' && a.kind !== 'incantationDeZone') return false;
   const sp = sortDeLAction(spells, a);

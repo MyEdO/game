@@ -454,7 +454,7 @@ describe('l’éditeur de carte au poste, la rencontre (#3606 M4c)', () => {
   const idsSous = (e: Edition, prefixe: string) => e.vue.zones['editeur.inspecteur']
     .flatMap((el) => (el.type === 'choix' || el.type === 'liste' ? [el.id, ...el.valeurs.map((v) => v.id)] : [el.id])).filter((id) => id.startsWith(prefixe));
 
-  it('« Ajouter une rencontre » la crée sélectionnée, son inspecteur à son formulaire ; un personnage s’y enrôle à son inspecteur, et la liste des membres n’écrit que leur monture', () => {
+  it('« Ajouter une rencontre » la crée sélectionnée, son inspecteur à son formulaire ; un personnage s’y enrôle à son inspecteur, et la liste des membres n’écrit que leur monture et leurs effets à l’ouverture', () => {
     const { jouer, presser, e } = ouverte();
     const ajoutee = presser(boutonDe(e, 'logique/rencontre/ajouter'));
     const choisi = (ajoutee.vue.zones['editeur.logique'].find((el) => el.id === 'logique/rencontre/liste') as Choix).valeurs.filter((b) => b.presse);
@@ -470,7 +470,7 @@ describe('l’éditeur de carte au poste, la rencontre (#3606 M4c)', () => {
     const inspectee = presser(boutonDe(enrole, `logique/rencontre/${id}`));
     const membres = inspectee.vue.zones['editeur.inspecteur'].filter((el): el is Ligne => el.id.startsWith('rencontre/membre'));
     expect(membres.map((l) => l.texte)).toEqual(['Membres (1) — un personnage s’enrôle à son inspecteur', expect.stringMatching(/ — Ennemi$/)]);
-    expect(idsSous(inspectee, 'valeur/members')).toEqual(['valeur/members', 'valeur/members/0', 'valeur/members/0/mount', 'valeur/members/0/mount/false', 'valeur/members/0/mount/true', 'valeur/members/0/mount/aucune']);
+    expect(idsSous(inspectee, 'valeur/members')).toEqual(['valeur/members', 'valeur/members/0', 'valeur/members/0/mount', 'valeur/members/0/mount/false', 'valeur/members/0/mount/true', 'valeur/members/0/mount/aucune', 'valeur/members/0/ops/ajouter']);
   });
 
   it('une rencontre renommée l’est dans le « Démarrer un combat » du déclencheur qui la lance', () => {
@@ -961,8 +961,9 @@ describe('l’éditeur de carte au poste, la scène', () => {
     expect(texte(tourne, 'scene/nord')).toBe('Nord : 15° dans le sens horaire');
     expect(boutonDe(presser(boutonDe(tourne, 'scene/nord/defaut')), 'scene/nord/defaut').presse).toBe(true);
 
-    const meteo = valeursDeLInspecteur(tourne, 'scene/meteo').find((b) => !b.presse && b.id !== 'scene/meteo/aucune')!;
-    expect(boutonDe(presser(meteo), meteo.id).presse).toBe(true);
+    const degre = (e: Edition, axe: string) => valeursDeLInspecteur(e, `scene/meteo/${axe}`).find((b) => !b.presse)!;
+    const temps = degre(tourne, 'temps'), sousLeTemps = presser(temps), vent = degre(sousLeTemps, 'vent'), sousLeVent = presser(vent);
+    expect([temps, vent].map(({ id }) => boutonDe(sousLeVent, id).presse), 'chaque axe du ciel se pose sans défaire l’autre').toEqual([true, true]);
     const falaise = valeursDeLInspecteur(tourne, 'scene/relief/cliff').find((b) => !b.presse)!;
     expect(boutonDe(presser(falaise), falaise.id).presse).toBe(true);
     const pente = presser(boutonDe(tourne, 'scene/toiture/pente/plus'));

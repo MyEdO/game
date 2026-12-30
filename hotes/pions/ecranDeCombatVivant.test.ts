@@ -30,6 +30,8 @@ import {
   presserLaFenetre,
   reglerLaReglette,
 } from './ecranDeCombat.testkit';
+import { entreeDe } from '../../src/data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import { t } from '../../src/i18n';
 import { apercuSurLaCible, chancesDeLaLigne } from '../../src/noyau';
 import { motsDuCombattant } from '../../src/hote/projection';
@@ -606,6 +608,35 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter' }));
       vi.runAllTimers();
       expect([v.close()?.issue, v.ecran.hidden]).toEqual(['victoire', true]);
+    } finally {
+      v.fermer();
+    }
+  });
+
+  it('en scène, un clic sur le rang d’un adversaire ouvre sa fiche, ce que le livre dit de lui compris ; Échap rend la main (MyEdO/game#2206)', () => {
+    installerLaPage();
+    const v = ouvrir('manuel', 3, { adverses: ['gobelin'] });
+    v.ecran.classList.add('en-scene');
+    const fiche = () => v.racine.querySelector<HTMLElement>('.main .gs-fiche');
+    try {
+      for (let n = 0; n < 5 && !v.racine.querySelector('.main [data-piece="socle"]'); n++) {
+        avancerJusquALaMain(v.ecran, v.racine);
+        if (!v.racine.querySelector('.main [data-piece="socle"]')) presserLaFenetre(v.racine);
+      }
+      const adverse = v.etat().battle!.combatants.find((c) => c.camp !== 'groupe')!;
+      cliquer(v.racine.querySelector<HTMLElement>(`.chrome-du-combat [data-id="ordre/${adverse.id}"]`)!);
+      vi.runAllTimers();
+      expect(fiche()!.querySelector('h1')!.textContent).toBe(adverse.label);
+      const texte = entreeDe('creatures', 'gobelin', catalogueDuProcessus())!.desc!.replace(/[*_]/g, '').slice(0, 40);
+      const onglets = [...fiche()!.querySelectorAll<HTMLElement>('[data-onglet-de-fiche]')].map((o) => o.dataset.ongletDeFiche!);
+      const lus = onglets.map((o) => { cliquer(fiche()!.querySelector<HTMLElement>(`[data-onglet-de-fiche="${o}"]`)!); return fiche()!.textContent!.includes(texte); });
+      expect([lus.filter(Boolean).length, onglets.length > 1], 'un seul onglet porte le texte du livre').toEqual([1, true]);
+      dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape' }));
+      vi.runAllTimers();
+      expect([fiche(), mainPosee(v.racine)]).toEqual([null, true]);
+      v.racine.querySelector(`.pion[data-id="${adverse.id}"]`)!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+      vi.runAllTimers();
+      expect(fiche()?.querySelector('h1')?.textContent, 'son pion l’ouvre au clic droit').toBe(adverse.label);
     } finally {
       v.fermer();
     }

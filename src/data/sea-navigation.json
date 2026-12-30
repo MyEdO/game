@@ -911,6 +911,92 @@
     },
     "maison": "Le constructeur naval local (MDG 13 l.641) n'a pas de profil : il teste son Métier (Constructeur de navires) à 50 (consigne utilisateur 2026-11-07). Une Amélioration dont le livre ne chiffre pas la pose (MDG 12 l.197-366) prend 1d10 jours, la durée d’un travail du Constructeur de navires itinérant (MDG 15 l.253). La réparation par le groupe au chantier (MDG 13 l.639) a ses outils fournis par le chantier ; ses matériaux sont des pièces détachées de navire (MDG 14 l.283) au barème de l’Entretien du navire (MDG 15 l.305), +50 % sur une coque lissée (MDG 12 l.295). Un Test raté prend aussi 1d10 heures de travail, la durée d’un Test réussi (MDG 13 l.641). La durée d’une réparation temporaire (MDG 13 l.647) s’écoule dans la journée de voyage : l’horloge du jour court jusqu’au crépuscule, ou de 24 h à l’arrivée."
   },
+  "vent": {
+    "windTickThreshold": 1,
+    "windTicksPerDay": 4,
+    "roseDesVents": {
+      "die": {
+        "n": 1,
+        "sides": 10
+      },
+      "entries": [
+        {
+          "min": 1,
+          "max": 6,
+          "direction": "dominant",
+          "source": {
+            "book": "mer-des-griffes",
+            "page": 107,
+            "note": "MDG 13 l.249-259, « Navigation maritime » — ROSE DES VENTS"
+          }
+        },
+        {
+          "min": 7,
+          "max": 7,
+          "direction": "nord",
+          "source": {
+            "book": "mer-des-griffes",
+            "page": 107,
+            "note": "MDG 13 l.249-259, « Navigation maritime » — ROSE DES VENTS"
+          }
+        },
+        {
+          "min": 8,
+          "max": 8,
+          "direction": "sud",
+          "source": {
+            "book": "mer-des-griffes",
+            "page": 107,
+            "note": "MDG 13 l.249-259, « Navigation maritime » — ROSE DES VENTS"
+          }
+        },
+        {
+          "min": 9,
+          "max": 9,
+          "direction": "ouest",
+          "source": {
+            "book": "mer-des-griffes",
+            "page": 107,
+            "note": "MDG 13 l.249-259, « Navigation maritime » — ROSE DES VENTS"
+          }
+        },
+        {
+          "min": 10,
+          "max": 10,
+          "direction": "est",
+          "source": {
+            "book": "mer-des-griffes",
+            "page": 107,
+            "note": "MDG 13 l.249-259, « Navigation maritime » — ROSE DES VENTS"
+          }
+        }
+      ]
+    },
+    "effetDuVentGreementDelta": {
+      "arriere": 10,
+      "lateral": 10,
+      "face": 5
+    },
+    "affaler": {
+      "difficulty": "intermediaire",
+      "failCritLocation": {
+        "id": "greement"
+      },
+      "driftPctOfSpeed": 25
+    },
+    "encalmine": {
+      "currentM": 1,
+      "towEmbarcation": {
+        "id": "embarcation-de-bord"
+      },
+      "towPropulsion": {
+        "id": "avirons"
+      },
+      "towM": 1,
+      "towManDR": -4,
+      "maison": "MDG 13 l.297 (« soit le navire reste en place, soit il est tiré dans la direction du courant ») ne dit pas où porte le courant par rapport à la route. MDG 13 l.293 (voisine) : « sinon il se déplace à 25 % de sa vitesse normale dans la direction dans laquelle le vent le pousse » ; la projection sur la route est celle du code. Sans direction du courant modélisée, défaut maison = le navire encalminé sans ancre dérive au Mouvement du courant (`currentM`) sans gagner ni perdre de milles sur la route (#6869)."
+    }
+  },
   "source": {
     "book": "mer-des-griffes",
     "page": 103,

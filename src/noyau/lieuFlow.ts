@@ -11,6 +11,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Get, Set } from './flowTypes';
 import { memeCleDObjectif, type Compagnie, type Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { poserLeGroupe } from './marcheDuGroupe';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import {
@@ -749,6 +750,8 @@ export function sortiesDuLieu(get: Get, set: Set) {
       const logis = c && campDe(get(), c) === ici.id ? logisDuCamp(get(), c)?.scene : undefined;
       if (logis) return get().quitterLaScene(logis.id);
       get().quitterLaScene(ici.scene.id, ici.entry, ici.entry === undefined ? entreeAuLieu(get(), ici.scene.id) : undefined);
+      // Le groupe qui arrive se pose dans la scène du lieu et joue les déclencheurs de sa case, comme au départ de la partie.
+      poserLeGroupe(get, set, get().partyPos);
     },
   } satisfies Partial<SortiesDeFenetre>;
 }

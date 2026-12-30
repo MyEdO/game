@@ -303,6 +303,19 @@ export type RaisonSansObjet =
   | { motif: 'evenementDePortEcarte'; cause: 'relacheRefusee' }
   | { motif: 'evenementDePortEcarte'; cause: 'portTropGrand'; tailleMax: number };
 
+/** Les armes que l'enchantement `o` prend à `c` : celle d'`armeAEnchanter`, puis, jusqu'à `exemplaires`, les autres que `c` a sur lui, les mêmes
+ *  formes et la même matière admises. LRCC 23 l.449 */
+export function armesAEnchanter(c: Combatant, o: Extract<GameOp, { op: 'augmentWeapon' }>, source: EffectSource | undefined, exemplaires: number, cat: Catalogue): ItemInstance[] {
+  const tenue = armeAEnchanter(c, o, source, cat);
+  if (o.exemplaires === undefined) return tenue ? [tenue] : [];
+  const autres = (c.items ?? []).filter((i) => i.uid !== tenue?.uid && !i.destroyed && !i.horsDuMonde && (i.kind === 'melee' || i.kind === 'distance') && admetLArme(i, o, cat));
+  return [...(tenue ? [tenue] : []), ...autres].slice(0, exemplaires);
+}
+
+/** L'enchantement `o` admet-il l'arme `i`, à sa fiche, sa matière et sa forme ? LDB 42 l.145 */
+const admetLArme = (i: ItemInstance, o: Extract<GameOp, { op: 'augmentWeapon' }>, cat: Catalogue): boolean =>
+  (!o.armes || o.armes.some((id) => id === i.trappingId)) && deLaMatiereVisee(i, o.matiere, cat) && (!o.requiresWeapon || o.requiresWeapon.some((id) => id === i.shape?.id));
+
 /** L'arme tenue du set actif de `c` que l'enchantement `o` admet (`requiresWeapon`, `matiere`) : celle qui porte la Qualité dont
  *  l'enchantement naît (`source`), sinon la première ; `undefined` sans elle, ou si `magie` la refuse. LDB 42 l.145 ; LDB 43 l.252, l.281 ; ADE II 04 l.249 ; RM 48 l.103 */
 export function armeAEnchanter(c: Combatant, o: Extract<GameOp, { op: 'augmentWeapon' }>, source: EffectSource | undefined, cat: Catalogue): ItemInstance | undefined {
@@ -310,7 +323,7 @@ export function armeAEnchanter(c: Combatant, o: Extract<GameOp, { op: 'augmentWe
   const lo = activeLoadout(c);
   const admises = [lo?.main, lo?.secondaire]
     .map((u) => objetDeSlot(c, u, cat))
-    .filter((i): i is ItemInstance => !!i && isWeaponActive(c, i.uid) && (!o.arme || o.arme.id === i.trappingId) && deLaMatiereVisee(i, o.matiere, cat) && (!o.requiresWeapon || o.requiresWeapon.some((id) => id === i.shape?.id)));
+    .filter((i): i is ItemInstance => !!i && isWeaponActive(c, i.uid) && admetLArme(i, o, cat));
   const arme = (source?.kind === 'qualite' ? admises.find((i) => resolveQualities(i, cat).some((q) => q.id === source.id)) : undefined) ?? admises[0];
   return arme && (o.magie === undefined || estMagique(arme, cat) === (o.magie === 'requise')) ? arme : undefined;
 }
@@ -351,7 +364,7 @@ export const lanceurLeve = (id: string, { sourceSpell, caster, weapon }: Pick<Op
 /** Les effets actifs que lève l'op `o` : l'effet durable qu'elle nomme, ou tout effet que son objet d'origine
  *  (`vientDeLObjet`) ou son Sort a posé sur le porteur ; l'enduit d'une arme (`enchantRef`) vise qui elle touche et reste. CRB 047 l.89 ; ZI 13 l.518 */
 export function effetVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, ctx: Parameters<typeof lanceurLeve>[1], cat: Catalogue): (e: ActiveEffect) => boolean {
-  if (o.effet) return (e) => estLEffet(e, o.effet, o.target) && (!o.surLeSort || e.surLeSort === o.surLeSort.id);
+  if (o.effet) return (e) => estLEffet(e, o.effet, o.target) && (!o.surLeSort || e.surLeSort === o.surLeSort.id) && (!o.groupe || e.groupe === o.groupe.id);
   if (o.spell) return (e) => isFromSpell(e, o.spell.id, lanceurLeve(o.spell.id, ctx));
   const deLui = vientDeLObjet(o.origine.id, cat);
   return (e) => !e.enchantRef && deLui(e);
@@ -471,7 +484,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
       if ((c.activeEffects ?? []).some(effetVise(o, ctx, cat)) || (c.castPenalties ?? []).some(contrecoupVise(o, cat)) || c.conditions.some((inst) => inst.pionsLies?.some((p) => pionVise(o, c, ctx, cat)(p, inst)))) return null;
       return o.effet ? { op: 'leverLEffetDurable', effet: o.effet } : o.spell ? { op: 'leverLEffetDurable', sort: o.spell.id } : { op: 'leverLEffetDurable', origine: o.origine.id };
     case 'augmentWeapon': {
-      const arme = armeAEnchanter(c, o, ctx.source, cat);
+      const [arme] = armesAEnchanter(c, o, ctx.source, 1, cat);
       return arme && (!o.auChoix || choixDeLaQualite(arme, o, cat).length) ? null : { op: 'augmentWeapon' };
     }
     case 'effetDurable': return !o.objet || exemplaireSansEffet(c, o.objet.id, o.effet) ? null : { op: 'effetDurable', objet: o.objet.id };

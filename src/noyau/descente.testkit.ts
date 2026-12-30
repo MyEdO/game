@@ -34,7 +34,7 @@ const route = (km: number, extra: Partial<MapRouteTrace> = {}): MapRoute => ({
   id: 'r-reik', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km, modes: ['barge-fluviale', 'pied'], voie: { id: 'fluvial' }, inns: true, perilDie: 0, ...extra,
 });
 
-function riverMap(km: number, extra: Partial<MapRouteTrace> = {}): WorldMap {
+export function riverMap(km: number, extra: Partial<MapRouteTrace> = {}): WorldMap {
   return {
     id: 'm', label: 'Le Reik',
     places: [
@@ -45,7 +45,7 @@ function riverMap(km: number, extra: Partial<MapRouteTrace> = {}): WorldMap {
   };
 }
 
-const quai = (id: string, label: string) => buildScene({ id, label, desc: '.', size: [8, 6], terrain: 'planches', heroStart: [2, 3] });
+export const quai = (id: string, label: string) => buildScene({ id, label, desc: '.', size: [8, 6], terrain: 'planches', heroStart: [2, 3] });
 
 /** Le péril `eaux-peu-profondes` du catalogue `cat`, réécrit pour échouer le bateau à coup sûr, sans Dégâts propres. */
 export const perilsAEchouageCertain = (cat: Catalogue): Catalogue['river-perils.json'] => {

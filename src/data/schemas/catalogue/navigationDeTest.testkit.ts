@@ -35,5 +35,12 @@ export function navigationDeTest(source: { book: string; page: number }): NonNul
       temporaire: { woundsPerRepair: tirage, failDamage: tirage }, entretienCrewTestDR: 0, constructeurLocal: 1,
       joursDePose: tirage, maison: 'Témoin du catalogue',
     },
+    vent: {
+      windTickThreshold: 1, windTicksPerDay: 1,
+      roseDesVents: { die: { n: 1, sides: 1 }, entries: [{ min: 1, max: 1, direction: 'dominant', source }] },
+      effetDuVentGreementDelta: { arriere: 0, lateral: 0, face: 0 },
+      affaler: { difficulty: 'intermediaire', failCritLocation: { id: 'greement' }, driftPctOfSpeed: 0 },
+      encalmine: { currentM: 1, towEmbarcation: { id: 'embarcation-de-bord' }, towPropulsion: { id: 'avirons' }, towM: 1, towManDR: 0 },
+    },
   };
 }

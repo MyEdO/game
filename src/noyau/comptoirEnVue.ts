@@ -29,6 +29,7 @@ import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import type { PlayerText } from '../i18n/playerText';
 import { essaiDe } from './affairesDesMorts';
 import { armesDuCombattant } from './equipementDessine';
+import { accordDeLObjet } from './ficheDuPorteur';
 import { refusDEquiperLHomme } from './lieutenants';
 import { echoppesDuLieu } from './lieuFlow';
 import {
@@ -63,7 +64,7 @@ export type UniteAuComptoir =
   | { nature: 'navire' | 'vehicule'; vehicule: VehicleData; coque: NonNullable<VehicleData['hull']>['char'] | undefined; navire: VehicleData['ship']; capacite: number | undefined };
 
 /** Une chose que porte un membre : son nom et l'accord de son article. */
-export interface ChosePortee { nom: string; accord: NonNullable<ReturnType<typeof accordDe>> }
+export interface ChosePortee { nom: string; accord: ReturnType<typeof accordDeLObjet> }
 
 /** Ce qu'un membre ferait d'un objet : ce qu'il a déjà de cette sorte ; son Test avant (`null` : il n'a rien de tel en main) et après, et s'il en a la
  *  Spécialisation ; ses Dégâts et ses Points d'Armure avant et après ; `charge` : lui, l'objet et `pris` sur lui ; ses munitions restantes ; `gain` : ce que
@@ -85,8 +86,7 @@ export interface EssaiDUnMembre {
 /** L'essai de qui peut se voir offrir un article : son prix à sa Taille, ce qui l'empêche de le prendre, et combien le panier lui en tient. */
 export interface EssaiDeLArticle extends EssaiDUnMembre { prix: Money | null; refus: RaisonDuRefus | null; auPanier: number }
 
-const accordDe = (it: Pick<ItemInstance, 'trappingId'>, cat: Catalogue) => entreeDe('trappings', it.trappingId, cat)?.accord;
-const chose = (it: ItemInstance, cat: Catalogue): ChosePortee => ({ nom: itemLabel(it, cat), accord: accordDe(it, cat) ?? 'masculin' });
+const chose = (it: ItemInstance, cat: Catalogue): ChosePortee => ({ nom: itemLabel(it, cat), accord: accordDeLObjet(it, cat) });
 
 export const sorteDeLObjet = (it: ItemInstance): SorteDObjet => {
   if (isShieldItem(it)) return 'bouclier';

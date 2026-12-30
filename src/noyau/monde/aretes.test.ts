@@ -555,13 +555,13 @@ describe('plateauDeLaScene — ce que chaque regard retire (#3476)', () => {
       plateauDeLaScene(s, meteoDuLieu({ scene: s, travelPlan, gameTime: 0 } as Pick<Jeu, 'scene' | 'travelPlan' | 'gameTime'>), [{ x: 1, y: 1 }], r, CAT).cleDuMonde;
     const sec = cle(maison(), 'tactique');
     expect(REGARDS.map((r) => cle(maison(), r)), 'sans météo, le regard ne la change pas').toEqual(REGARDS.map(() => sec));
-    const enInterieur: Scene = { ...maison(), ambiance: 'interieur', weather: { id: 'pluie' }, visibilite: { id: 'brouillard' } };
+    const enInterieur: Scene = { ...maison(), ambiance: 'interieur', meteo: { temps: { id: 'pluie' }, visibilite: { id: 'brouillard' } } };
     expect(REGARDS.map((r) => cle(enInterieur, r)), 'temps et visibilité en intérieur').toEqual(REGARDS.map(() => sec));
-    const pluie: Scene = { ...maison(), weather: { id: 'pluie' } };
+    const pluie: Scene = { ...maison(), meteo: { temps: { id: 'pluie' } } };
     expect(cle(pluie, 'tactique'), 'la pluie montrée').not.toBe(sec);
     expect(cle(pluie, 'plateau'), 'au plateau, la pluie ne tombe pas').not.toBe(cle(pluie, 'tactique'));
     expect(cle(pluie, 'immersion'), 'la même pluie montrée, la même clé').toBe(cle(pluie, 'tactique'));
-    expect(cle({ ...maison(), visibilite: { id: 'brouillard' } }, 'tactique'), 'une visibilité montrée').not.toBe(sec);
+    expect(cle({ ...maison(), meteo: { visibilite: { id: 'brouillard' } } }, 'tactique'), 'une visibilité montrée').not.toBe(sec);
     expect(cle(pluie, 'tactique', voyageSous('neige')), 'la MÊME scène sous un autre jour de voyage').not.toBe(cle(pluie, 'tactique'));
   });
   it('la clé du même plateau garde la météo du catalogue de la partie', () => {

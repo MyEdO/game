@@ -16198,6 +16198,10 @@
      "side": "E",
      "appearance": "mur-en-bois"
     }
+   ],
+   "groupes": [
+    "alcool",
+    "nourriture"
    ]
   },
   {
@@ -29667,6 +29671,10 @@
      "side": "E",
      "appearance": "mur-en-bois"
     }
+   ],
+   "groupes": [
+    "alcool",
+    "nourriture"
    ]
   },
   {
@@ -67771,6 +67779,10 @@
      "side": "E",
      "appearance": "mur-en-bois"
     }
+   ],
+   "groupes": [
+    "alcool",
+    "nourriture"
    ]
   },
   {
@@ -97235,6 +97247,9 @@
      "side": "E",
      "appearance": "mur-en-bois"
     }
+   ],
+   "groupes": [
+    "plaisir"
    ]
   },
   {
@@ -122729,6 +122744,10 @@
      "side": "E",
      "appearance": "mur-en-bois"
     }
+   ],
+   "groupes": [
+    "alcool",
+    "nourriture"
    ]
   },
   {
@@ -125180,6 +125199,10 @@
      "side": "E",
      "appearance": "mur-en-bois"
     }
+   ],
+   "groupes": [
+    "alcool",
+    "nourriture"
    ]
   }
  ],

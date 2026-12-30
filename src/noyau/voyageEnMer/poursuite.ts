@@ -12,7 +12,7 @@ import { getTestPolicy } from '../../engine/testPolicy';
 import { refusPersonneNePeutTenter } from '../../engine/skills';
 import type { TestDesigne } from '../../engine/skills';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
-import { affalerDe } from '../../engine/seaWeather';
+import { sectionDuVent } from '../../engine/navigationAuVent';
 import { ecartDeLaManche, voileSansProfil } from '../../engine/seaNavigation';
 import { pursuitOutcome } from '../../engine/pursuit';
 import { findWhirlpool } from '../../engine/seaPerils';
@@ -75,7 +75,7 @@ export function openSeaHalt(get: Get, set: Set, travelDay: TravelRecapDay): void
 /** MDG 13 l.287-293 ; MDG 14 l.13/92-96 */
 export function affalerConsequence(get: Get, set: Set, step: CascadeStep): { applique: Applique } | undefined {
   if (!step.result || step.result.success || navireIntact(get().vessel?.modificateurs, get().gameTime)) return;
-  return { applique: ouvrirLesCritiques(get, set, { file: [affalerDe(get().catalogue).failCritLocation] }) };
+  return { applique: ouvrirLesCritiques(get, set, { file: [sectionDuVent(get().catalogue).affaler.failCritLocation] }) };
 }
 
 /** Ce que le Test d'équipage de l'étape `step`, manqué, brise à bord (`rompreAuTestManque`). MDG 13 l.725 */

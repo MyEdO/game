@@ -125,12 +125,48 @@ describe('ce que le groupe voit et peut aborder', () => {
     expect([porteursEnVue(partie(banc)), enScene(partie(banc))]).toEqual([[], null]);
   });
 
+  it('une chose à plusieurs gestes, abordée à portée, les offre au choix ; un seul se joue sans demander ; hors de portée, rien', () => {
+    const MALLE = (y: number, ids: readonly string[]) => (port: Scene) => {
+      port.entities.push({ id: 'malle', kind: 'prop', pos: { x: 2, y }, label: 'La malle', usable: { actions: ids.map((id) => ({
+        id, label: `Geste ${id}`, ...(id === 'forcer' ? { when: { kind: 'flag', expr: 'jamais' }, refus: { texte: 'Le bois tient bon.' } } : {}), flow: effet(drapeau(id)),
+      })) } } as unknown as SceneEntity);
+    };
+    const abordee = (y: number, ids: readonly string[]) => enScene(partie(auPort(['h1'], MALLE(y, ids))), 'malle')!.conversation;
+    expect(abordee(3, ['ouvrir', 'forcer'])).toEqual({
+      orateur: { id: 'malle', nom: 'La malle', visage: false }, replique: t('ecran.enScene.queFaire'),
+      reponses: [
+        { id: 'ouvrir', texte: 'Geste ouvrir', marques: [], note: null, refus: null, jeu: { type: 'jouerAction', args: ['malle', 'ouvrir'] } },
+        { id: 'forcer', texte: 'Geste forcer', marques: [], note: null, refus: 'Le bois tient bon.', jeu: { type: 'jouerAction', args: ['malle', 'forcer'] } },
+        { id: 'laisser', texte: t('ecran.enScene.laisser'), marques: [], note: null, refus: null, jeu: { suite: [] } },
+      ],
+    });
+    expect([abordee(3, ['ouvrir']), abordee(7, ['ouvrir', 'forcer']), enScene(partie(auPort(['h1'], MALLE(3, ['ouvrir', 'forcer']))))!.conversation]).toEqual([null, null, null]);
+  });
+
+  it('on parle à quelqu’un ; une voiture et une bête s’approchent', () => {
+    const gesteVers = (qui: object) => {
+      const banc = auPort(['h1'], (port) => { port.entities[1] = { id: 'ada', kind: 'personnage', pos: { x: 4, y: 2 }, label: 'Ada', dialogueId: { id: 'causer' }, ...qui } as unknown as SceneEntity; });
+      jouer(banc, { type: 'setObjective', id: 'la-voir', titre: 'Voir Ada', desc: 'Elle attend.', vers: { lieu: { id: PORT }, who: 'ada' } } as Effect);
+      return enScene(partie(banc))!.but!.aborder!.geste;
+    };
+    for (const vue of [{}, { combat: { hiddenUntilCombat: true } }]) {
+      expect([{ creature: { id: 'humain' } }, { vehicule: { id: 'diligence' } }, { creature: { id: 'cheval-de-trait' } }].map((qui) => gesteVers({ ...qui, ...vue })))
+        .toEqual([t('ecran.enScene.parler', { nom: 'Ada' }), t('ecran.enScene.approcher', { nom: 'Ada' }), t('ecran.enScene.approcher', { nom: 'Ada' })]);
+    }
+  });
+
   it('le plateau pose le meneur à la case du groupe et chaque compagnon à une case libre voisine', () => {
     const banc = auPort(['h1', 'h2', 'h3']);
     const places = plateauEnVue(partie(banc) as never).map((c) => [c.id, c.pos]);
     expect(places.map(([id]) => id)).toEqual(['h1', 'ada', 'h2', 'h3']);
     expect(places[0][1]).toEqual([2, 2, 0]);
     expect(new Set(places.map(([, pos]) => String(pos))).size, 'une case chacun').toBe(4);
+  });
+
+  it('un habitant n’est l’ennemi de personne ; seul l’adversaire d’une rencontre de la scène l’est', () => {
+    const campDAda = (members: { entityId: { id: string }; camp?: 'groupe' }[]) =>
+      plateauEnVue(partie(auPort(['h1'], (port) => { port.encounters = [{ id: 'rixe', members }] as never; })) as never).find((c) => c.id === 'ada')!.camp;
+    expect([campDAda([]), campDAda([{ entityId: { id: 'ada' }, camp: 'groupe' }]), campDAda([{ entityId: { id: 'ada' } }])]).toEqual(['neutre', 'neutre', 'ennemis']);
   });
 });
 

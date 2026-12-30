@@ -5,7 +5,7 @@ import { espaceDe, type FeuilleDeSpec, type FeuilleDId, type TypeEntite } from '
 import { LIBELLE_AU_LABEL } from '../grammaire/sourcesDeSpecs';
 import { VOCABULAIRES, type NomDeVocabulaire } from '../grammaire/vocabulaires';
 import { collectionDuCatalogue, type Catalogue } from './catalogue';
-import { catalogueSpecs, idsDe, idsDeLaSousListe, listesHorsDesArcanes } from './ids';
+import { catalogueSpecs, idsDe, idsDeLaSousListe, listesHorsDesDomaines } from './ids';
 import { libelleDAuteur, specLabel } from './libelles';
 
 interface ChoixDeCatalogue { id: string; label: string }
@@ -54,6 +54,6 @@ export function choixDeLaSpec({ type, id }: FeuilleDeSpec, cat: Catalogue): Choi
   const categorie = datasetDeLEspaceDuType(type) ?? '';
   return [
     ...catalogueSpecs(type, id, cat).map((spec) => ({ id: spec, label: specLabel(categorie, id, spec, cat) })),
-    ...(type === 'trait' ? listesHorsDesArcanes(id, cat) : []),
+    ...(type === 'trait' ? listesHorsDesDomaines(id, cat) : []),
   ];
 }

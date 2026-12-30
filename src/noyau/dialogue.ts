@@ -22,7 +22,7 @@ import { evalCondition, opsRetenues, type ConditionCtx, type FlowTest } from '..
 import { resoudreFlowTest, type ContexteDuTest } from '../engine/decisionDuTest';
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { speakerEntity, type Dialogue, type DialogueChoice, type DialogueNode, type SceneEntity } from './monde/scene';
+import { speakerEntity, type Scene, type Dialogue, type DialogueChoice, type DialogueNode, type SceneEntity } from './monde/scene';
 import { nomDEntite } from './monde/sceneNpc';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
@@ -317,13 +317,16 @@ export interface ConversationEnVue {
   reponses: ReponseEnVue[];
 }
 
+/** La scène où se tient l'interlocuteur : celle en jeu, ou celle d'où il répond à distance (`absent`). */
+export const sceneDeLInterlocuteur = (s: Pick<Jeu, 'dialogue' | 'scene'>): Scene | null | undefined =>
+  (s.dialogue?.absent === undefined ? s.scene : sceneAuteurDuRegistre(s.dialogue.absent));
+
 /** L'entité qui parle au nœud courant : celle du nœud, à défaut celle de la conversation (`speakerEntity`) ;
  *  `undefined` hors dialogue ou sans interlocuteur. */
 export function entiteInterlocutrice(s: Pick<Jeu, 'dialogue' | 'scene'>): SceneEntity | undefined {
   const etat = s.dialogue;
   const node = etat?.dialogue.nodes.find((n) => n.id === etat.nodeId);
-  const scene = etat?.absent === undefined ? s.scene : sceneAuteurDuRegistre(etat.absent);
-  return etat && node ? speakerEntity(scene?.entities ?? [], node, etat) : undefined;
+  return etat && node ? speakerEntity(sceneDeLInterlocuteur(s)?.entities ?? [], node, etat) : undefined;
 }
 
 /** L'interlocuteur du nœud courant (`entiteInterlocutrice`), son id et son nom (`nomDEntite`), ou le héros du groupe que la

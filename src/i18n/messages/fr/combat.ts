@@ -97,6 +97,8 @@ export const combat = {
   'hitloc.oiseau.jambeD': 'Patte droite',
   'hitloc.araignee.jambeD': 'Patte',
   'hitloc.araignee.corps': 'Abdomen',
+  'hitloc.tentacules.tete': 'Œil ou bec',
+  'hitloc.tentacules.brasD': 'Tentacule',
   'cf.sauvegardeDuDome': ' du Dôme',
   'cf.reveilDuDormeur': '{name} réveille {foe} en l’attaquant.',
   'cf.bouclierAntiFlechesDesagrege': 'Le projectile se désagrège en entrant dans la zone — {name} est indemne (Bouclier anti-flèches).',
@@ -394,13 +396,15 @@ export const combat = {
   // d'un Critique de Structure (entrée `critiqueDeStructure`, `redigerLEntree`, `hote/journal.ts`) dit sa rangée.
   'structCrit.line': 'Critique de Structure : {label}',
   'structCrit.triviale': '{phrase} (Triviale)',
+  'structCrit.debris': '{label} : qui reçoit les débris ({candidats}) ?',
   'structCrit.effondree': '{phrase} — Effondrement !',
   // L'Effondrement et la chute de passerelle (entrées `effondrementDeStructure`, `chuteDeLaPasserelle`, `redigerLEntree`,
   // `hote/journal.ts`). AA 10 l.125-127
   'structCrit.collapse': "{name} s'effondre — une brèche s'ouvre.",
-  'cf.effondrementDeLaPasserelle': "{name} chute de la passerelle qui s'effondre.",
+  'cf.pieceTombee': '{name} tombe de la Structure et ne sert plus.',
+  'cf.effondrementDeLaPasserelle': "La passerelle s'effondre sous {name}.",
   'cf.effondrementDeLaPasserelleEnVol': "La passerelle s'effondre sous {name}, qui la quitte en volant.",
-  'cf.effondrementDeLaPasserelleSansSurface': "{name} chute de la passerelle qui s'effondre : rien de praticable dessous où se recevoir.",
+  'cf.effondrementDeLaPasserelleSansSurface': "La passerelle s'effondre sous {name} : rien de praticable dessous où se recevoir.",
   // NADJ 16 l.105 — la clause d'égalité d'un jeu, dite au résultat et au journal.
   'sequence.departageUnites': 'À DR égal, dé d’unités {mien} contre {sien} : le plus bas l’emporte',
   'elan.cout.avantage': '{cout} Av.',

@@ -1,6 +1,6 @@
 import { groupeVitrineDeScenario } from '../../../src/scenes/test-scenarios/_heros';
-import { diligenceCampaign } from '../campagnes';
-import { assoirALaPlace, paquetDuJeu, seatSlotsOf, type Scene, type SceneEntity } from '../../../src/noyau';
+import { batimentDeLaDiligence } from './_batiment';
+import { assoirALaPlace, seatSlotsOf, type Scene, type SceneEntity } from '../../../src/noyau';
 import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
 import type { Sexe } from '../../../src/data/schemas/grammaire/valeurs/apparence';
 
@@ -99,5 +99,5 @@ export const scenario: TestScenario = {
   title: 'La Diligence — salle pleine',
   tests: 'La salle meublée VUE HABITÉE : 16 convives authorés assis, un par place des 3 tables rondes et des 2 tables murales, chacun posé sur l’abord effectif de sa place.',
   partyNote: 'Groupe vitrine (Soldat / Tueur / Sorcier / Chasseur) — départ au milieu de la salle, aucun combat.',
-  construire: (idNeuf) => ({ party: groupeVitrineDeScenario(idNeuf), scene: meublerDeGens(poserDepart(paquetDuJeu(diligenceCampaign).scenes[0])) }),
+  construire: (idNeuf) => ({ party: groupeVitrineDeScenario(idNeuf), scene: meublerDeGens(poserDepart(batimentDeLaDiligence())) }),
 };

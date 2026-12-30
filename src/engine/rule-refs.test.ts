@@ -136,8 +136,8 @@ function refLessProducers(): string[] {
  *  - lignes AGRÉGÉES qui doivent d'abord se DÉPLIER par source, comme les pools de L4 : « Contrecoup »
  *    (somme de `castPenalties`) et le modificateur d'Activité
  *    (`activityModLines`, porté par la donnée de flux — SOURCE UNIQUE depuis #1153 : le calcul de
- *    cible et son rendu lisent la MÊME ligne). Les lignes d'un Test de scène — météo maritime
- *    (`RULE_REF['meteo-maritime']`), malus psy DÉPLIÉ par source (`socialPsychLines`, fiche
+ *    cible et son rendu lisent la MÊME ligne). Les lignes d'un Test de scène — météo
+ *    (`refDuDegre`), malus psy DÉPLIÉ par source (`socialPsychLines`, fiche
  *    `psychologies/<id>`), Statut (`modificateursDeStatut`) — sont émises AVEC leur fiche et transportées
  *    par l'étape (`CascadeStep.mods`), donc hors de ce stock : l'affichage n'en produit plus.
  */

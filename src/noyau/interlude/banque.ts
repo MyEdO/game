@@ -25,6 +25,7 @@ import { idDansLaSequence, pushDie, worldStep } from '../rollSeam';
 import type { DieStepSpec } from '../rollSeam';
 import { nomDe, nomOuAbsence } from '../../engine/nom';
 import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
+import { porteurDeLObjet } from '../monde/carrier';
 import { heroState } from './activite';
 import { INTERLUDE_PURPOSE } from './budget';
 import { INTERET_BANCAIRE, DE_BANCAIRE } from './tables';
@@ -95,8 +96,8 @@ export function appliquerLIndiceBancaire(get: Get, set: Set, step: CascadeStep):
 }
 
 /** Retrait d'un dépôt, refusé par `refusDeRetrait` (investissement : une Activité, LDB 23 l.168 ; planque : aucune,
- *  l.170). Le d100 du retrait passe par la porte des jets (`etapeDuDeBancaire`) ; une planque liée à une Carte marine que
- *  le dépositaire garde se récupère sans dé (MDG 15 l.291). LDB 23 l.168-172 ; CRB 048 l.59, l.64 */
+ *  l.170). Le d100 du retrait passe par la porte des jets (`etapeDuDeBancaire`) ; une planque dont le
+ *  groupe garde la carte (`BankDeposit.carte`) se récupère sans dé (MDG 15 l.291). LDB 23 l.168-172 ; CRB 048 l.59, l.64 */
 export function bankWithdraw(get: Get, set: Set, depotId: IdDeDepot): void {
   if (refuseSi(get, set, (s) => refusDeRetrait(s, depotId))) return;
   const dep = (get().bank ?? []).find((d) => d.uid === depotId);
@@ -109,8 +110,7 @@ export function bankWithdraw(get: Get, set: Set, depotId: IdDeDepot): void {
     return;
   }
   if (dep.kind === 'investir') depenserDesActivites(get, set, dep.heroId, 1, { aBanque: true });
-  const h = membreParId(get(), dep.heroId);
-  if (dep.chartSecured && h?.items?.some((it) => it.trappingId === 'carte-marine')) {
+  if (dep.carte && porteurDeLObjet(get(), dep.carte)) {
     for (const l of solderLeDepot(get, set, dep, null)) get().ecrireAuJournal(l);
     return;
   }

@@ -10,10 +10,10 @@ import type { Bouton, Choix, Element, Entite, Formulaire, Icone, Jauge, Portrait
 import { COMMANDES } from './commandes';
 import { designe, elementDe, gesteDeLaPuce, joue, presse, saisie, saisieALaPlace, type DessinsDeLHote } from './elements';
 import { issuesDeLaCourse, type Course } from './epreuve';
-import { esc, picto } from './kit';
+import { esc } from './kit';
 import { prose, type LecteurDeTable } from './pages';
 import {
-  appelDeScene, bourseDeScene, chargeDeScene, familleDeScene, insigneDeScene, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, ongletsDeScene, outilsDeScene, pageDeScene, panneauDeScene, piedDeScene, pucesDeScene,
+  appelDeScene, bourseDeScene, chargeDeScene, familleDeScene, insigneDeScene, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, ongletsDeScene, outilsDeScene, pageDeScene, panneauDeScene, peinture, piedDeScene, pucesDeScene,
   rondDeScene, scoresDeScene, tuileDeScene, vieDeScene, type GesteDeScene, type PuceDeScene, type ScoreDeScene,
 } from './piecesDeScene';
 
@@ -207,8 +207,8 @@ function auxSorts({ section }: Lue): Page {
   return { tete: '', corps: partie(MOTS.sorts, section('sorts')) + partie('Foi et prières', section('prieres')) };
 }
 
-function enProgression({ zones, scene, objet, porteur, section, ouvrir }: Lue): Page {
-  const parcours = section('parcours');
+function enProgression({ zones, scene, objet, porteur, section, ouvrir }: Lue, d: DessinsDeLHote): Page {
+  const parcours = section('parcours'), desc = elementDe(section('desc'), 'ligne', 'desc');
   const etre = puces(porteur.elements).filter((p) => ['espece', 'carriere', 'conscience'].includes(p.id));
   const carriere = etre.some((p) => p.id === 'carriere') ? elementDe(parcours, 'entite', 'carriere') : undefined;
   const passage = carriere && elementDe(carriere.elements, 'entite', 'passage');
@@ -227,7 +227,7 @@ function enProgression({ zones, scene, objet, porteur, section, ouvrir }: Lue): 
   return {
     tete: carriere || etre.length ? `<div class="gs-carriere">${niveau ? `<p>${esc(niveau.texte)}</p>` : ''}${passage ? `${h3(passage.nom)}${scoresDeScene([...(px ? [{ valeur: px.valeur ?? '0', nom: MOTS.px }] : []), ...puces(passage.elements).map((c) => ({ valeur: c.valeur ?? '', nom: c.libelle }))], 1 + passage.elements.length)}` : ''}
       <div>${pucesDeScene(etre.map(puceDe))}${office ? outilsDeScene([gesteDe(office)]) : ''}</div></div>` : px ? `<p>${esc(px.valeur ?? '0')} ${MOTS.aDepenser}</p>` : '',
-    corps: achats.map(([titre, entrees]) => (entrees.length ? h3(titre) + liste(entrees) : '')).join('')
+    corps: (desc ? prose([desc.texte], 'description', { table: d.table }) : '') + achats.map(([titre, entrees]) => (entrees.length ? h3(titre) + liste(entrees) : '')).join('')
       + aLaSuite(partage) + aLaSuite(parcours.filter((e) => e.id !== 'carriere'))
       + ['caractere', 'enfants', 'notes'].map((id) => { const s = elementDe(zones['fiche.sections'], 'entite', `section/${id}`); return s ? aLaSuite([s]) : ''; }).join('') + aLaSuite(zones['fiche.source']),
   };
@@ -330,7 +330,7 @@ function dossierDeScene(bien: Entite, deroule: string, d: DessinsDeLHote): strin
   const cle = `${bien.id}/${contenu?.id}/${contenu?.nom}`;
   return auxPlaces({
     cle, replier: '', appel: '',
-    pied: porteur ? piedDeScene(porteur, undefined, d) : `<span class="gs-pied gs-dessin">${dessin ? picto(d.icone(dessin.icone)) : ''}</span>`,
+    pied: porteur ? piedDeScene(porteur, undefined, d) : `<span class="gs-pied gs-dessin">${dessin ? peinture(dessin.icone, d) : ''}</span>`,
     mesures: jauges.map((j) => (j.id === 'blessures' ? mesureDeScene({ nom: j.libelle, valeur: j.texte, barre: vieDeScene([j.courant, j.max]) }) : mesure(j.libelle, j.courant, j.max, j.texte))).join('')
       + scoresDeScene(puces(partie('profil')?.elements ?? []).map((p) => ({ valeur: p.valeur ?? '–', nom: p.libelle })), 7),
     onglets: ongletsDeScene(boutons(partie('volets')?.elements ?? []).map((b) => ({ nom: b.libelle, attrs: `${designe('bouton', b.id)} ${joue(b.jeu)}`, tenue: b.presse }))),

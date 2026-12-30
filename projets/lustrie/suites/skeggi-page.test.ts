@@ -63,13 +63,13 @@ describe('la page de Skeggi, à la tour d’Eriksson', () => {
     expect(annonce(), 'l’annonce prise quitte le tableau').toBeNull();
     if ($('.gs-conversation')) clic('.gs-conversation [data-reponse="laisser"]');
     clic('[data-ouvrir="carnet"]');
-    expect($('.joueur-de-campagne [data-piece="cartouche"]')?.textContent).toContain(t('pont.carnet'));
+    expect(texteDe($('.joueur-de-campagne .gs-carnet h1'))).toContain(t('pont.carnet'));
     clic('[data-id="objectif/chasse-au-butin"]');
-    const carnet = $('.joueur-de-campagne .vue')!;
+    const carnet = $('.joueur-de-campagne .gs-carnet')!;
     expect(carnet.textContent).toContain(formatJourImperial((Math.floor(gameTime / MINUTES_PER_DAY) + 64) * MINUTES_PER_DAY, cat));
     expect(carnet.textContent).toContain(t('carnet.etat.en-cours'));
     clic('[data-a="fermer-panneau"]');
-    expect($('.joueur-de-campagne [data-piece="cartouche"]'), 'la croix referme le carnet').toBeNull();
+    expect($('.joueur-de-campagne .gs-carnet'), 'la croix referme le carnet').toBeNull();
   }), 120000);
 
   it('de la carte, les rues du village se marchent sur-le-champ ; la route se joue jour après jour, chaque fenêtre au clic, jusqu’à la scène de l’arrivée (MyEdO/game#7024)', () => aLaTour(({ page, $, clic }) => {

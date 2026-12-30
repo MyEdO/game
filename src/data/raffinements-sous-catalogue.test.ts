@@ -312,7 +312,7 @@ describe('l’enjeu d’un dataset (`catalogStakeSchema`) se lit dans le catalog
   const METEO = 'sec';
   const catAvecLaMeteo = (enjeu?: string) => catalogueDeTest({
     'weather.json': {
-      id: 'weather', type: 'weather', label: 'Météo du livre', saisons: [], physicalTestChars: [],
+      id: 'weather', type: 'weather', label: 'Météo du livre', saisons: [], physicalTestChars: [], precipitations: [], visibilites: [], vents: [],
       conditions: [{ id: METEO, label: 'Météo du livre', icon: 'meteo/beau', ...(enjeu ? { stake: enjeu } : {}) }],
       temperatures: [],
     },
