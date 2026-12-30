@@ -3,7 +3,7 @@
  * bords restent en place ; un objet rangé (`data-rigide`) s'y déplace d'un bloc ; le bras du fond passe derrière le corps, celui de devant avance. MyEdO/game#6425
  */
 import { aplati, attributs, boite, coupe, nombres, pointsDe, type Point } from './aplat';
-import type { DessinDuCorps } from '../../src/noyau/index';
+import type { dessinDuCorpsPorte } from '../../src/hote/projection';
 import { rene } from './enSelle';
 import type { Deformation } from './posture';
 import { n } from './trace';
@@ -130,7 +130,7 @@ function lire(dessin: string): Contenu {
 /** Une figure d'un dessin : ses pièces, leur nom sans le numéro qu'elle leur donne, et son axe. */
 interface Figure { pieces: Piece[]; axe: number }
 /** Les couches d'une monture vue de biais (`DessinDuCorps.montee`). */
-type Couches = NonNullable<DessinDuCorps['montee']>['tournee'];
+type Couches = NonNullable<NonNullable<ReturnType<typeof dessinDuCorpsPorte>>['montee']>['tournee'];
 const COUCHES = { 'monture-fond': 'fond', monture: 'tronc', 'monture-devant': 'devant' } as const;
 /** Ce qui passe sous le cavalier vu de biais, de dessous à dessus : la croupe de sa monture, sa jambe du fond, le corps de la bête, puis ce que porte son dos. */
 const SOUS_LE_CAVALIER = { 'monture-fond': -4, 'jambe-droite': -3, monture: -2, dos: -1 } as const;
