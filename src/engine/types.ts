@@ -794,7 +794,7 @@ export interface LigneDeDR extends Omit<ModLine, 'value'> {
 }
 
 /** Ce que l'op `issueDuTest` fait de l'issue d'un dé. */
-export type IssueImposee = Pick<Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'issueDuTest' }>, 'plancher' | 'reussite' | 'echec'>;
+export type IssueImposee = Pick<Extract<import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp, { op: 'issueDuTest' }>, 'plancher' | 'reussite' | 'echec' | 'rate'>;
 
 /** UNE source d'Avantage ou de Désavantage d'un Test, sans montant : le pendant de `ModLine` que la porte des jets
  *  compte (`avantageDuTest`). `cause` dit qui la pose, la règle et sa rangée (`regles/<règle>/<rangée>`) ou l'entrée
@@ -1631,7 +1631,7 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   chanceDonnee?: boolean;
   /** Les doses prises sur l'unité entamée de CET exemplaire (`TrappingData.doses`). HEPG 09 l.152 */
   dosesPrises?: number;
-  /** Les effets durables que porte CET exemplaire (`effetDurable.objet`). TOS 20 l.9 */
+  /** Les effets durables que porte CET exemplaire (`effetDurable.objet`, `objetVise`). TOS 20 l.9 ; VDM 02 l.708 */
   effetsDurables?: EffetDurableId[];
   /** Le grief que porte CET objet pris à un site (`GriefDeLObjet`) : posé à la fouille (`resoudreLaFouille`), effacé par le
    *  transfert qui le rend à sa puissance lésée (`patchDuTransfert`). Lustria 85 l.23-51 ; MyEdO/game#6501 */
@@ -1747,6 +1747,10 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
   inapercu?: { jusquA?: number };
   /** L'état d'un vivre ou d'un objet (`etats-d-objet.json`), jusqu'à la minute `jusquA` ou à demeure (`poserLEtatDeLObjet`). `esprit` : la créature qui y est liée. LDB 47 l.97 ; RM 48 l.179 ; VDM 10 l.464 ; HEPG 37 l.13 */
   etat?: { id: string; jusquA?: number; esprit?: string };
+  /** Qui a lié à l'objet l'esprit de son `etat`. VDM 12 l.746 */
+  lieurDeLEsprit?: string;
+  /** Le Sort que retient l'esprit de l'objet, jusqu'à ce qu'il se libère. VDM 12 l.745 */
+  sortRetenu?: string;
   /** Le combattant (`Combatant.id`) de qui vient l'objet : pris à son corps, volé, reçu de lui (`patchDuTransfert`), lâché par lui (`laisserTomber`). EDOC 13 l.363, l.493 */
   provenance?: string;
   /** Un vivre cueilli ou chassé dans la nature. DSLF 079 l.25 */

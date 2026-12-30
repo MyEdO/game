@@ -11,7 +11,8 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { dawnMinute, dayIndex } from './clock';
+import { dawnMinute, dayIndex, daysPerYear, MINUTES_PER_DAY } from './clock';
+import type { DiceSpec } from './dice';
 import { evalCondition, type Condition, type MagieEnLecture } from './flowCore';
 import { castBlockedBy, priestCult } from './magic';
 import { qualitesDeLObjet, sourceDeSaQualite } from './qualities/dispatch';
@@ -41,6 +42,14 @@ const qualitesQuiEndorment = (it: ItemInstance, cat: Catalogue): Qualite[] =>
     const data = entreeDe('qualities', instance.id, cat);
     return data && (data.magieSi || data.entretien || instance.jusquA !== undefined) ? [{ instance, data }] : [];
   });
+
+/** Donne son terme à chaque Qualité de `it` qui en a un (`dureeEnAnnees`) et ne l'a pas encore, `lancer` tirant ses années depuis la minute
+ *  `maintenant`. VDM 12 l.741 */
+export function daterLesQualites(it: ItemInstance, maintenant: number, lancer: (de: DiceSpec) => number, cat: Catalogue): void {
+  const duree = (q: QualityInstance) => (q.jusquA === undefined ? entreeDe('qualities', q.id, cat)?.dureeEnAnnees : undefined);
+  if (!it.qualities.some(duree)) return;
+  it.qualities = it.qualities.map((q) => { const de = duree(q); return de ? Object.assign({ ...q }, { jusquA: maintenant + lancer(de) * daysPerYear(cat) * MINUTES_PER_DAY }) : q; });
+}
 
 /** La Qualité posée `q` est-elle échue à la minute `a` ? ADE II 04 l.163, l.293 */
 const echue = ({ jusquA }: QualityInstance, a: number): boolean => jusquA !== undefined && jusquA <= a;
@@ -186,9 +195,19 @@ function endormie(q: QualityInstance, sommeil: SommeilDeRune | undefined): Quali
 export const entretienDeLObjet = (it: Pick<ItemInstance, 'qualities'>, cat: Catalogue): { qualite: string; du: NonNullable<Qualite['data']['entretien']> } | undefined =>
   it.qualities.flatMap(({ id }) => { const du = entreeDe('qualities', id, cat)?.entretien; return du ? [{ qualite: id, du }] : []; })[0];
 
-/** La Qualité de `it` qui retient un occupant et la table que tire sa libération, ou `undefined`. ADE II 04 l.179 */
-export const occupantDeLObjet = (it: Pick<ItemInstance, 'qualities'>, cat: Catalogue): { qualite: string; table: NonNullable<Qualite['data']['liberation']> } | undefined =>
-  it.qualities.flatMap(({ id }) => { const table = entreeDe('qualities', id, cat)?.liberation; return table ? [{ qualite: id, table }] : []; })[0];
+type Liberation = NonNullable<Qualite['data']['liberation']>;
+type LiberationDeLEsprit = Extract<Liberation, { auLieur: unknown }>;
+type Occupant = { qualite: string; table: Exclude<Liberation, LiberationDeLEsprit> } | { qualite: string; esprit: string; issues: LiberationDeLEsprit };
+
+/** La Qualité de `it` qui retient un occupant et la table que tire sa libération, ou l'esprit lié à l'objet et ce qu'il fait, l'objet
+ *  brisé ; ou `undefined`. ADE II 04 l.179 ; VDM 12 l.746 */
+export const occupantDeLObjet = (it: Pick<ItemInstance, 'qualities' | 'etat' | 'destroyed'>, cat: Catalogue): Occupant | undefined =>
+  it.qualities.flatMap(({ id }): Occupant[] => {
+    const liberation = entreeDe('qualities', id, cat)?.liberation;
+    if (!liberation) return [];
+    if (!('auLieur' in liberation)) return [{ qualite: id, table: liberation }];
+    return it.etat?.esprit && !it.destroyed ? [{ qualite: id, esprit: it.etat.esprit, issues: liberation }] : [];
+  })[0];
 
 /** Chaque matin passé de la minute `depuis` à la minute `a`, `c` nourrit ses objets à nourrir (`aNourrir`) : la veille
  *  servie, l'entretien ; sinon la reprise ; rien s'il ne lui restait aucune Blessure. Rend si un objet l'a été. ADE II 04 l.172 */

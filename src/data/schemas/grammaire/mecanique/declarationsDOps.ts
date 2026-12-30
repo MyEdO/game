@@ -2202,7 +2202,7 @@ export const DECLARATIONS_D_OPS = {
     { op: { label: 'opération' }, amount: { label: 'ajout au Tableau des Critiques' } }),
   /** `issueDuTest` — passif : ce que devient l'issue du Test de sa portée, son dé inchangé (`issuesDuTest`,
    *  `engine/conditions.ts`) : une réussite au DR `plancher` au moins, ou le palier que prennent sa réussite et son échec.
-   *  LDB 43 l.162, l.204 ; VDM 09 l.361 ; DSLF 019 l.53 ; `diseases` : ses seuls Tests de Contraction de ces maladies, dont une
+   *  LDB 43 l.162, l.204 ; VDM 09 l.361 ; DSLF 019 l.53 ; `rate` : il échoue d'office, VDM 12 l.808 ; `diseases` : ses seuls Tests de Contraction de ces maladies, dont une
    *  réussite d'office laisse le porteur indemne (`contractionSansObjet`, `engine/disease.ts`). CRB 070 l.475 */
   issueDuTest: nommerChamps(z.strictObject({
     op: z.literal('issueDuTest'),
@@ -2213,14 +2213,16 @@ export const DECLARATIONS_D_OPS = {
     plancher: z.number().int().optional(),
     reussite: palierDuJetSchema.optional(),
     echec: palierDuJetSchema.optional(),
+    rate: z.literal(true).optional(),
     usage: z.literal('auChoix').optional(),
     ...CHAMPS_D_ECHEANCE, durationHours: formulaSchema.optional(),
   }).refine((o) => o.plancher !== undefined || o.reussite !== undefined || o.echec !== undefined, { message: 'issueDuTest VIDE : nommer « plancher », « reussite » ou « echec ».' })
     .refine((o) => !(o.contexte && o.saufContexte), { path: ['saufContexte'], message: 'issueDuTest : `contexte` et `saufContexte` s’excluent.' })
+    .refine((o) => !o.rate || (o.echec !== undefined && o.reussite === undefined), { path: ['rate'], message: 'issueDuTest : l’échec d’office nomme son palier « echec », et n’a pas de « reussite ».' })
     .refine((o) => o.plancher === undefined || o.echec === undefined, { path: ['echec'], message: 'issueDuTest : sous un `plancher`, le Test ne rate plus.' })
     .refine(uneSeuleEcheance, ECHEANCE_UNIQUE), {
     op: { label: 'opération' }, ...META_DE_PORTEE_DU_TEST, saufContexte: { label: 'sauf dans ce contexte' }, attaque: { label: 'Tests d’attaque seuls' }, plancher: { label: 'réussite d’office, au DR minimal' }, reussite: { label: 'palier d’une réussite' },
-    echec: { label: 'palier d’un échec' }, diseases: { label: 'maladies visées', texte: { regime: 'technique', usage: 'références mécaniques résolues au catalogue' } }, ...META_D_ECHEANCE, durationHours: { label: 'durée en heures', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, usage: { label: 'au choix du porteur', hint: 'Absent : à chaque Test de sa portée' },
+    echec: { label: 'palier d’un échec' }, rate: { label: 'échec d’office' }, diseases: { label: 'maladies visées', texte: { regime: 'technique', usage: 'références mécaniques résolues au catalogue' } }, ...META_D_ECHEANCE, durationHours: { label: 'durée en heures', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, usage: { label: 'au choix du porteur', hint: 'Absent : à chaque Test de sa portée' },
   }),
   /** `deuxJets` — passif : le Test de sa portée se jette deux fois, le moins bon dé gardé (`jeterLeD100`,
    *  `engine/tests.ts`). VDM 07 l.422 */
@@ -2425,10 +2427,10 @@ export const DECLARATIONS_D_OPS = {
   /** Op du MONDE (`noyau/pretDeTalent.ts`) : le héros visé prête un rang du Talent `talent` pour la prochaine aventure à un
    *  Personnage par DR, que multiplie son auditoire (`combat.auditoire`). AA 12 l.41 ; LDB 10 l.421 */
   preterUnTalent: declarerPayload({ op: z.literal('preterUnTalent'), talent: ref('talent') }, { op: { label: "opération" }, talent: { label: 'Talent prêté' } }),
-  /** Lève du porteur l'effet durable `effet`, le seul qui désigne `surLeSort` quand il est dit, celui de sa `cible` quand elle en nomme une, ou tout effet et tout État que l'objet `origine` lui a posés, hors les États
+  /** Lève du porteur, ou de l'objet en jeu (`objetVise`), l'effet durable `effet`, le seul qui désigne `surLeSort` quand il est dit, celui de sa `cible` quand elle en nomme une, ou tout effet et tout État que l'objet `origine` lui a posés, hors les États
    *  `sauf`, ou tout effet que le Sort `sort` lui a posé. CRB 047 l.89 ; ZI 13 l.518 ; CRB 042 l.95 ; RM 48 l.261, l.273 */
   leverLEffetDurable: z.union([
-    nommerChamps(z.strictObject({ ...nomDOpLeverLEffetDurable, effet: effetDurableSchema, surLeSort: ref('spell').optional(), ...champsDeCible }).refine(cibleUnique, CIBLE_UNIQUE), { op: { label: "opération" }, effet: { label: "effet durable" }, surLeSort: { label: 'Sort que l’effet désigne', texte: { regime: 'technique' } }, ...META_DE_CIBLE }),
+    nommerChamps(z.strictObject({ ...nomDOpLeverLEffetDurable, effet: effetDurableSchema, surLeSort: ref('spell').optional(), objetVise: z.literal(true).optional(), ...champsDeCible }).refine(cibleUnique, CIBLE_UNIQUE), { op: { label: "opération" }, effet: { label: "effet durable" }, surLeSort: { label: 'Sort que l’effet désigne', texte: { regime: 'technique' } }, objetVise: { label: 'de l’objet que vise l’effet' }, ...META_DE_CIBLE }),
     nommerChamps(z.strictObject({ ...nomDOpLeverLEffetDurable, origine: ref(ouReserve(idDe('trapping', undefined, { nue: true }), ARG_TEMPLATE)), sauf: listeSansCle(z.array(ref('etat')).min(1)).optional() }), { op: { label: "opération" }, origine: { label: "objet d’origine", texte: { regime: "technique" } }, sauf: { label: "États qui restent", texte: { regime: "technique" } } }),
     nommerChamps(z.strictObject({ ...nomDOpLeverLEffetDurable, spell: ref('spell'), unSeul: z.literal(true).optional() }), { op: { label: "opération" }, spell: { label: "Sort d’origine", texte: { regime: "technique" } }, unSeul: { label: "un seul exemplaire, le plus ancien" } }),
   ], {
@@ -2733,6 +2735,8 @@ export const DECLARATIONS_D_OPS = {
     jusquAuTerme: z.literal(true).optional(),
     /** Une copie, que refuse le marchand dont c'est la marchandise (`refusDeLaReplique`). VDM 05 l.502-508 */
     replique: z.literal(true).optional(),
+    /** VDM 12 l.744 */
+    etat: ref('etatDObjet').optional(),
   }).refine((o) => !o.aChoisir || (!o.objet && o.custom === undefined && !o.aComposer), { path: ['aChoisir'], message: 'giveTrapping : l’objet à choisir se retient sous une option « parmi », la donnée n’en nomme aucun.' }).refine((o) => !o.aComposer || (!o.objet && o.custom === undefined && !o.qualities), { path: ['aComposer'], message: 'giveTrapping : l’objet à composer se choisit avec l’Activité, la donnée n’en nomme aucun.' }), (lire) => {
     const { specAuCatalogue } = lire.specialisations('trapping');
     const cat = lire.catalogueLu('trapping', 'obsessions.json', 'tables.json');
@@ -2745,7 +2749,7 @@ export const DECLARATIONS_D_OPS = {
       const refuse = groupeTirableRefuse(cible.id, objet.id, specAuCatalogue, cat());
       if (refuse) ctx.addIssue({ code: 'custom', path: ['target'], message: `Objet « ${objet.id} » : la table de Cibles « ${cible.id} » tire un Groupe absent de ses spécialisations (« ${refuse} »…).` });
     };
-  })), { op: { label: "opération"  }, appearance: { label: "apparence" }, objet: { label: "objet" }, identified: { label: "identifié", hint: "Ne se pose qu’à « faux » : l’objet arrive non identifié" }, sortTire: { label: "Sort tiré que porte l’objet" }, target: { label: "Cible tirée que porte l’objet" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, parDR: { label: "par DR" }, aLUnite: { label: 'compté à l’unité' }, provenance: { label: "vient de" }, parTranche: { label: "un objet par tranche de" }, price: { label: "prix" }, qualities: { label: "Atouts ajoutés" , texte: { regime: "technique"} }, aComposer: { label: "à composer avec l’Activité" }, aChoisir: { label: 'objet choisi sous une option' }, jusquAuTerme: { label: 'repris au terme de la Durée' }, replique: { label: 'une réplique qu’un artisan reconnaît' } }),
+  })), { op: { label: "opération"  }, appearance: { label: "apparence" }, objet: { label: "objet" }, identified: { label: "identifié", hint: "Ne se pose qu’à « faux » : l’objet arrive non identifié" }, sortTire: { label: "Sort tiré que porte l’objet" }, target: { label: "Cible tirée que porte l’objet" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, count: { label: "nombre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, parDR: { label: "par DR" }, aLUnite: { label: 'compté à l’unité' }, provenance: { label: "vient de" }, parTranche: { label: "un objet par tranche de" }, price: { label: "prix" }, qualities: { label: "Atouts ajoutés" , texte: { regime: "technique"} }, aComposer: { label: "à composer avec l’Activité" }, aChoisir: { label: 'objet choisi sous une option' }, jusquAuTerme: { label: 'repris au terme de la Durée' }, replique: { label: 'une réplique qu’un artisan reconnaît' }, etat: { label: 'dans l’état' } }),
   /** L'auteur choisit un adversaire en vue, puis lesquels de ses invoqués de ce Sort l'attaquent (`crochetsDInvocation`) : `nombre` au
    *  plus, tous sans lui ; sur un autre que l'auteur, il est la cible. `uneFois` : l'attaque donnée, l'invoqué disparaît. LDB 49 l.85 ;
    *  LDB 50 l.43 ; ADE3 64 l.29 ; CRB 073 l.31 */

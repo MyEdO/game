@@ -11,7 +11,7 @@ import { qualityRefSchema } from './reference';
 import { charKeySchema } from './valeurs/profil';
 import { critTableSchema } from './valeurs/plages';
 import { diceSpecSchema } from './valeurs/des';
-import { enumNomme } from './valeurs/enums';
+import { campDeLInvocationSchema, enumNomme } from './valeurs/enums';
 import { trappingCategorieSchema } from './valeurs/recolte';
 import { weaponRangeSpecSchema } from './valeurs/armes';
 
@@ -127,15 +127,21 @@ export const clauseDObjetDe = <C,>(capacites: z.ZodType<C>) => structureDuDomain
   groupes: refs('weaponGroup', { min: 1 }).optional(),
   exemplaires: z.number().int().positive().optional(),
   exemplairesMax: z.number().int().positive().optional(),
+  /** VDM 12 l.744-745 */
+  etat: ref('etatDObjet').optional(),
+  /** Celui de l'argument de l'instance. VDM 12 l.744 */
+  domaine: ref('domain').optional(),
   capabilities: capacites.optional(),
   ...donsDeLaQualite(),
   remove: refs('quality', { min: 1 }).optional(),
-}).refine((c) => c.type !== undefined || c.groupes !== undefined || c.exemplaires !== undefined, { message: 'Une clause nomme le type ou les Groupes de son objet, ou les exemplaires qu’elle demande.' })
+}).refine((c) => c.type !== undefined || c.groupes !== undefined || c.exemplaires !== undefined || c.etat !== undefined, { message: 'Une clause nomme le type, les Groupes ou l’état de son objet, ou les exemplaires qu’elle demande.' })
   .refine((c) => c.exemplairesMax === undefined || (c.exemplaires !== undefined && c.exemplaires <= c.exemplairesMax), { path: ['exemplairesMax'], message: 'Une clause bornée en exemplaires nomme aussi son minimum, qui ne la dépasse pas.' }), {
   type: { label: 'Type d’objet' },
   groupes: { label: 'Groupes de l’objet' },
   exemplaires: { label: 'Exemplaires au moins', hint: 'La clause joue une seule fois, dès que l’objet a ce nombre d’exemplaires de la Qualité' },
   exemplairesMax: { label: 'Exemplaires au plus', hint: 'Au-delà de ce nombre d’exemplaires, la clause ne joue plus' },
+  etat: { label: 'État de l’objet' },
+  domaine: { label: 'Domaine de la Qualité' },
   capabilities: { label: 'Capacités mécaniques' },
   ...LIBELLES_DES_DONS,
   remove: { label: 'Qualités retirées' },
@@ -164,3 +170,14 @@ export const griefDeQualiteSchema = structureDuDomaine(nommerChamps(z.strictObje
   visite: { label: 'Visite', hint: 'La table dont la première rangée se joue à l’ouverture de chaque interlude' },
   sauf: { label: 'Sauf avec', hint: 'Un objet qui a l’une de ces Qualités n’est pas réclamé' },
 }), admission('le grief d’un peuple contre le porteur d’un objet : seule une Qualité le déclare', 738));
+
+/** Ce que fait l'esprit libéré loin de qui l'a lié : le camp qu'il prend, ou son retour dans l'Aethyr. VDM 02 l.456 ; VDM 12 l.746 */
+const issueDeLEspritSchema = enumNomme({ lanceur: 'il obéit', adverse: 'il attaque', disparait: 'il disparaît' });
+
+/** Ce que fait l'esprit d'un objet brisé. VDM 12 l.746 */
+export const espritLibereSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  auLieur: campDeLInvocationSchema,
+  sinon: listeSansCle(z.array(issueDeLEspritSchema).min(1)),
+}), {
+  auLieur: { label: 'Son camp, près de qui l’a lié' }, sinon: { label: 'Sinon, une issue au hasard' },
+}), { raison: 'ce que fait l’esprit d’un objet brisé : seule la libération d’une Qualité le déclare', ticket: 6925 });

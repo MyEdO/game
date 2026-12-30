@@ -5469,20 +5469,14 @@
         "type": "trapping",
         "passive": [
           {
-            "op": "skillMod",
-            "skill": {
-              "id": "discretion"
-            },
-            "mod": -100
-          },
-          {
             "op": "issueDuTest",
             "skills": [
               {
                 "id": "discretion"
               }
             ],
-            "echec": "stupefiant"
+            "echec": "stupefiant",
+            "rate": true
           }
         ]
       }
@@ -5819,31 +5813,43 @@
                       }
                     },
                     "sinon": {
-                      "kind": "test",
-                      "test": {
-                        "skill": {
-                          "id": "resistance"
+                      "kind": "si",
+                      "condition": {
+                        "kind": "compare",
+                        "subject": {
+                          "who": "target",
+                          "field": "armureDeLaTete"
                         },
-                        "difficulty": "complexe"
+                        "op": "<=",
+                        "value": 0
                       },
-                      "reussite": {
-                        "kind": "sequence",
-                        "etapes": []
-                      },
-                      "echec": {
-                        "kind": "effet",
-                        "effet": {
-                          "type": "ops",
-                          "on": "target",
-                          "ops": [
-                            {
-                              "op": "condition",
-                              "id": {
-                                "id": "assourdi"
-                              },
-                              "value": 1
-                            }
-                          ]
+                      "alors": {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "resistance"
+                          },
+                          "difficulty": "complexe"
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "condition",
+                                "id": {
+                                  "id": "assourdi"
+                                },
+                                "value": 1
+                              }
+                            ]
+                          }
                         }
                       }
                     }
@@ -5911,7 +5917,7 @@
       "page": 171,
       "note": "VDM 12 l.853-856"
     },
-    "maison": "« Extrêmement vulnérable » : +20 aux attaques contre le porteur pendant l’Action. L’armure se lit au corps de la cible. Valeurs maison.",
+    "maison": "« Extrêmement vulnérable » : +20 aux attaques contre le porteur pendant l’Action. Valeurs maison.",
     "artefacts": [
       "arme"
     ],
@@ -5938,7 +5944,7 @@
                       "kind": "compare",
                       "subject": {
                         "who": "victime",
-                        "field": "armureDuCorps"
+                        "field": "armureTouchee"
                       },
                       "op": "<=",
                       "value": 0
@@ -6030,7 +6036,7 @@
                 "kind": "compare",
                 "subject": {
                   "who": "victime",
-                  "field": "armureDuCorps"
+                  "field": "armureTouchee"
                 },
                 "op": "<=",
                 "value": 0
@@ -6188,19 +6194,50 @@
                 "id": "maitrise-du-combat"
               }
             ]
-          },
+          }
+        ],
+        "effects": [
           {
-            "op": "aura",
-            "rangeM": 100,
-            "affects": "ennemis",
-            "siEngage": true,
-            "passive": [
-              {
-                "op": "tourImpose",
-                "geste": "attaquer",
-                "parmi": "designee"
+            "trigger": "onAttackResolved",
+            "on": "soi",
+            "flow": {
+              "kind": "si",
+              "condition": {
+                "kind": "not",
+                "of": {
+                  "kind": "effetDurable",
+                  "id": "ennemis-ligues"
+                }
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "effetDurable",
+                      "effet": "ennemis-ligues",
+                      "finDeRencontre": true,
+                      "passive": [
+                        {
+                          "op": "aura",
+                          "rangeM": 100,
+                          "affects": "ennemis",
+                          "passive": [
+                            {
+                              "op": "tourImpose",
+                              "geste": "attaquer",
+                              "parmi": "designee"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
               }
-            ]
+            }
           }
         ]
       }
@@ -6278,7 +6315,12 @@
                     "op": "testMod",
                     "amount": -10,
                     "contexte": "malediction",
-                    "characteristic": "force-mentale"
+                    "characteristic": "force-mentale",
+                    "exceptSkills": [
+                      {
+                        "id": "calme"
+                      }
+                    ]
                   }
                 ]
               }
@@ -6293,7 +6335,12 @@
                     "op": "testMod",
                     "amount": -10,
                     "contexte": "malediction",
-                    "characteristic": "force-mentale"
+                    "characteristic": "force-mentale",
+                    "exceptSkills": [
+                      {
+                        "id": "calme"
+                      }
+                    ]
                   },
                   {
                     "op": "beginPsych",
@@ -6354,16 +6401,29 @@
         "on": "soi",
         "etat": "sonne",
         "flow": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "leverLEffetDurable",
-                "effet": "frenesie-tenace"
-              }
-            ]
+          "kind": "si",
+          "condition": {
+            "kind": "effetDurable",
+            "id": "frenesie-tenace"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "leverLEffetDurable",
+                  "effet": "frenesie-tenace"
+                },
+                {
+                  "op": "endPsych",
+                  "psychType": {
+                    "id": "frenesie"
+                  }
+                }
+              ]
+            }
           }
         }
       },
@@ -6372,16 +6432,29 @@
         "on": "soi",
         "etat": "inconscient",
         "flow": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "leverLEffetDurable",
-                "effet": "frenesie-tenace"
-              }
-            ]
+          "kind": "si",
+          "condition": {
+            "kind": "effetDurable",
+            "id": "frenesie-tenace"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "leverLEffetDurable",
+                  "effet": "frenesie-tenace"
+                },
+                {
+                  "op": "endPsych",
+                  "psychType": {
+                    "id": "frenesie"
+                  }
+                }
+              ]
+            }
           }
         }
       },
@@ -14837,6 +14910,204 @@
     },
     "capabilities": {
       "incidentDeTirEvitable": "intermediaire"
+    }
+  },
+  {
+    "id": "pierre-de-pouvoir",
+    "type": "qualities",
+    "label": "Pierre de pouvoir",
+    "polarite": "atout",
+    "subType": "objet",
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "12",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pierres-de-pouvoir",
+          "secOcc": 1,
+          "b0": 3,
+          "finSec": "proprietes-des-pierres-de-pouvoir",
+          "finSecOcc": 1,
+          "b1": 1,
+          "sum": "abdbdb00c55e9b67"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 167,
+      "note": "VDM 12 l.739-746"
+    },
+    "maison": "Le livre ne donne ni dé à la durée, « un an ou deux » (VDM 12 l.741) : 1d2 années ; ni conduite à l’esprit libéré loin de qui l’a lié (VDM 12 l.746) : les trois de l’élémentaire incontrôlé (VDM 02 l.456), à parts égales. Une pierre mise en usage est tenue en main. Valeurs maison révisables (#6925).",
+    "specsSource": "arcaneDomains",
+    "capabilities": {
+      "objetMagique": true,
+      "identifieeParLeTalent": {
+        "id": "seconde-vue"
+      }
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 3,
+        "unite": "dr",
+        "contexte": "incantation",
+        "domains": [
+          "$arg"
+        ],
+        "usage": "auChoix"
+      }
+    ],
+    "selonLObjet": [
+      {
+        "etat": {
+          "id": "habite"
+        },
+        "capabilities": {
+          "memoireDeSort": true
+        }
+      },
+      {
+        "etat": {
+          "id": "habite"
+        },
+        "domaine": {
+          "id": "cieux"
+        },
+        "passive": [
+          {
+            "op": "grantTalent",
+            "talent": {
+              "id": "empreint-d-azyr"
+            }
+          }
+        ]
+      },
+      {
+        "etat": {
+          "id": "habite"
+        },
+        "domaine": {
+          "id": "mort"
+        },
+        "passive": [
+          {
+            "op": "grantTalent",
+            "talent": {
+              "id": "empreint-de-shyish"
+            }
+          }
+        ]
+      },
+      {
+        "etat": {
+          "id": "habite"
+        },
+        "domaine": {
+          "id": "bete"
+        },
+        "passive": [
+          {
+            "op": "grantTalent",
+            "talent": {
+              "id": "empreint-de-ghur"
+            }
+          }
+        ]
+      },
+      {
+        "etat": {
+          "id": "habite"
+        },
+        "domaine": {
+          "id": "lumiere"
+        },
+        "passive": [
+          {
+            "op": "grantTalent",
+            "talent": {
+              "id": "empreint-de-hysh"
+            }
+          }
+        ]
+      },
+      {
+        "etat": {
+          "id": "habite"
+        },
+        "domaine": {
+          "id": "feu"
+        },
+        "passive": [
+          {
+            "op": "grantTalent",
+            "talent": {
+              "id": "empreint-d-aqshy"
+            }
+          }
+        ]
+      },
+      {
+        "etat": {
+          "id": "habite"
+        },
+        "domaine": {
+          "id": "metal"
+        },
+        "passive": [
+          {
+            "op": "grantTalent",
+            "talent": {
+              "id": "empreint-de-chamon"
+            }
+          }
+        ]
+      },
+      {
+        "etat": {
+          "id": "habite"
+        },
+        "domaine": {
+          "id": "ombres"
+        },
+        "passive": [
+          {
+            "op": "grantTalent",
+            "talent": {
+              "id": "empreint-d-ulgu"
+            }
+          }
+        ]
+      },
+      {
+        "etat": {
+          "id": "habite"
+        },
+        "domaine": {
+          "id": "vie"
+        },
+        "passive": [
+          {
+            "op": "grantTalent",
+            "talent": {
+              "id": "empreint-de-ghyran"
+            }
+          }
+        ]
+      }
+    ],
+    "liberation": {
+      "auLieur": "lanceur",
+      "sinon": [
+        "disparait",
+        "adverse",
+        "lanceur"
+      ]
+    },
+    "dureeEnAnnees": {
+      "n": 1,
+      "sides": 2
     }
   }
 ]

@@ -52,6 +52,8 @@ export type QualityCarrier = { qualities: QualityInstance[]; weaponGroup?: strin
   magieEndormie?: ItemInstance['magieEndormie']
   /** Le type d'arme de l'objet : `type` d'une `Weapon`, `kind` d'un `ItemInstance`, lus par `selonLObjet`. */
   type?: string; kind?: string;
+  /** L'état de l'objet (`ItemInstance.etat`), lu par `selonLObjet`. */
+  etat?: { id: string };
   /** L'id du catalogue de l'objet, dont se lit la forme d'une rune. */
   trappingId?: string };
 
@@ -199,7 +201,7 @@ export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue =
     if (removedIds?.has(q.id) || (data?.polarite != null && removedTypes?.has(data.polarite))) return;
     const cle = refKey(q.id, q.arg);
     if (lues.has(cle) && !data?.capabilities?.repetable) return; // LDB 60 l.26 ; ADE II 04 l.216
-    const clauses = clausesALObjet(data, w, cat, lues.has(cle) ? 0 : exemplairesDe(q, merged));
+    const clauses = clausesALObjet(data, w, cat, lues.has(cle) ? 0 : exemplairesDe(q, merged), q.arg);
     lues.add(cle);
     const caps = clauses.reduce<QualityCapabilities | undefined>((m, c) => (c.capabilities ? { ...m, ...c.capabilities } : m), data?.capabilities);
     const passive = [...(data?.passive ?? []), ...clauses.flatMap((c) => c.passive ?? [])];
@@ -246,13 +248,14 @@ const qualitesConferees = (q: QualityData | undefined, clauses: readonly ClauseD
 /** La catégorie de catalogue de chaque genre d'instance (`ItemKind`), l'inverse de `kindOf`. */
 const CATEGORIES: Readonly<Record<ItemInstance['kind'], TrappingTypeId>> = { melee: 'melee', distance: 'distance', armor: 'armor', ammo: 'ammunition', misc: 'trapping' };
 
-/** Les clauses de `q` que l'objet `w` remplit, à son `exemplaires`-ième exemplaire ; 0, celui d'un exemplaire déjà lu. */
-function clausesALObjet(q: QualityData | undefined, w: QualityCarrier, cat: Catalogue, exemplaires: number): ClauseDObjet[] {
+/** Les clauses de `q`, d'argument `arg`, que l'objet `w` remplit, à son `exemplaires`-ième exemplaire ; 0, celui d'un exemplaire déjà lu. */
+function clausesALObjet(q: QualityData | undefined, w: QualityCarrier, cat: Catalogue, exemplaires: number, arg?: string): ClauseDObjet[] {
   if (!q?.selonLObjet) return [];
   const genre = w.kind ?? w.type;
   const type = genre && CATEGORIES[genre as ItemInstance['kind']];
   const groupe = groupeDeLArme(w, cat);
-  return q.selonLObjet.filter((c) => (c.exemplaires === undefined || exemplaires >= c.exemplaires) && (c.exemplairesMax === undefined || exemplaires <= c.exemplairesMax) && (c.type === undefined || c.type === type) && (c.groupes === undefined || c.groupes.some((g) => g === groupe)));
+  return q.selonLObjet.filter((c) => (c.exemplaires === undefined || exemplaires >= c.exemplaires) && (c.exemplairesMax === undefined || exemplaires <= c.exemplairesMax) && (c.type === undefined || c.type === type) && (c.groupes === undefined || c.groupes.some((g) => g === groupe))
+    && (c.etat === undefined || c.etat.id === w.etat?.id) && (c.domaine === undefined || c.domaine.id === arg));
 }
 
 /** Ce qui empêche l'objet `w` de recevoir la Qualité `id`, ou `null` : son Groupe l'exclut, ou une de ses Qualités, ou les
@@ -285,7 +288,7 @@ const estCapacite = (q: QualityData | undefined): boolean => !!q?.capabilities?.
  *  ADE II 04 l.216, l.251, l.371 */
 export function capacitesDeLObjet(w: QualityCarrier, cat: Catalogue): QualityInstance[] {
   const propres = w.qualities ?? [];
-  const conferees = new Set(propres.flatMap((q) => { const data = entreeDe('qualities', q.id, cat); return qualitesConferees(data, clausesALObjet(data, w, cat, exemplairesDe(q, propres))).map((x) => refKey(x.id, x.arg)); }));
+  const conferees = new Set(propres.flatMap((q) => { const data = entreeDe('qualities', q.id, cat); return qualitesConferees(data, clausesALObjet(data, w, cat, exemplairesDe(q, propres), q.arg)).map((x) => refKey(x.id, x.arg)); }));
   return propres.filter((q) => estCapacite(entreeDe('qualities', q.id, cat)) && !conferees.has(refKey(q.id, q.arg)));
 }
 

@@ -190,6 +190,7 @@ export const OPS_DES_OBJETS = {
     const jusquA = duree && minuteDeFin(duree, ctx);
     const nombre = o.count === undefined ? Infinity : Math.round(formuleDuCtx(o.count, sujets, ctx));
     for (const objet of poserLEtatDeLObjet(target, uidsRetenus(o), { id: o.etat.id, ...(o.esprit ? { esprit: o.esprit.id } : {}), ...(jusquA === undefined ? {} : { jusquA }) }, nombre, ctx.idNeuf, cat)) {
+      if (o.esprit) objet.lieurDeLEsprit = ctx.caster?.id ?? target.id;
       appliquer({ op: o.op, etat: o.etat }, jusquA === undefined ? undefined : { scale: 'clock', until: jusquA }, objetTenu(objet));
     }
   },
@@ -449,6 +450,7 @@ export const OPS_DES_OBJETS = {
       ), tombe, cat);
       if (o.aLUnite) objet.qty = n;
       if (o.replique) objet.replique = true;
+      if (o.etat) objet.etat = { id: o.etat.id };
       if (o.provenance === 'nature') objet.sauvage = true;
       else if (o.provenance) objet.provenance = garanti(ctx.victime, o.op, 'celui de qui vient l’objet (`OpsCtx.victime`)').id; // EDOC 13 l.493
       const recu = recevoirLObjet(target, objet, cat).uid;

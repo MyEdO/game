@@ -64,7 +64,8 @@ export const MOTS_DES_OBJETS = {
   damageWornGear: () => t('codex.op.equipementEndommage'),
   disponibiliteAuTroc: (o) => t(o.crans < 0 ? 'codex.op.disponibiliteAuTroc.acquis' : 'codex.op.disponibiliteAuTroc.cede'),
   giveTrapping: (o, cat) => {
-    const terme = (o.jusquAuTerme ? t('codex.op.jusquAuTerme') : '') + (o.replique ? t('codex.op.replique') : '');
+    const terme = (o.jusquAuTerme ? t('codex.op.jusquAuTerme') : '') + (o.replique ? t('codex.op.replique') : '')
+      + (o.etat ? t('codex.op.remiseDObjet.etat', { etat: refLabel('etatsDObjet', o.etat, undefined, cat) }) : '');
     if (o.aChoisir) return t('codex.op.objetAComposer') + terme;
     if (o.aComposer) return 'plafond' in o.aComposer ? t('codex.op.objetAComposer') : t('codex.op.objetAComposer.introuvable', { fois: o.aComposer.foisSonPrix });
     const { compte, echelle } = quantiteRemise(o, cat);

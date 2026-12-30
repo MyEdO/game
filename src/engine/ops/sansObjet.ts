@@ -469,6 +469,7 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'preventInfection':
       return c.plaieOuverte || plaieAPanser(c) ? null : { op: 'preventInfection' };
     case 'leverLEffetDurable':
+      if (o.effet && o.objetVise) return c.items?.some((i) => [ctx.objet ?? []].flat().includes(i.uid) && i.effetsDurables?.includes(o.effet)) ? null : { op: 'leverLEffetDurable', effet: o.effet };
       if ((c.activeEffects ?? []).some(effetVise(o, ctx, cat)) || (c.castPenalties ?? []).some(contrecoupVise(o, cat)) || c.conditions.some((inst) => inst.pionsLies?.some((p) => pionVise(o, c, ctx, cat)(p, inst)))) return null;
       return o.effet ? { op: 'leverLEffetDurable', effet: o.effet } : o.spell ? { op: 'leverLEffetDurable', sort: o.spell.id } : { op: 'leverLEffetDurable', origine: o.origine.id };
     case 'augmentWeapon': {

@@ -18,7 +18,10 @@ import { qualitesQuiServent } from '../engine/pieceDArmure';
 import { testValue } from '../engine/skills';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { effetAgit } from '../engine/suspension';
-import { attaqueImposee } from '../engine/conditions';
+import { attaqueImposee, cibleDuTesteur, combatTestPenalty, issuesDuTest } from '../engine/conditions';
+import { applyOps } from '../engine/ops';
+import { evaluateTest } from '../engine/tests';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { bonusDe } from '../engine/characteristics';
 import type { Combatant, ItemInstance, QualityInstance } from '../engine/types';
@@ -88,7 +91,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     const { H, E } = setup(hache);
     frapper(H, E, hache, {}, 1);
     frapper(acteur(H.id), acteur(E.id), hache, {}, 1);
-    expect((acteur(H.id).activeEffects ?? []).filter((e) => e.testModContexte === 'malediction').map((e) => e.testMod)).toEqual([-10, -10]);
+    expect(combatTestPenalty(acteur(H.id), { characteristic: 'force-mentale', contexte: 'malediction' }, cat())).toBe(-20);
   });
 
   it('la dague vole un Point de Chance à +2 DR ou moins, rien au-delà', () => {
@@ -125,6 +128,45 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     expect(effetAgit(acteur(H.id), 'lame-coincee')).toBe(false);
   });
 
+  it.each(['corps', 'jambeG'] as const)('l’épée lit l’armure de la Localisation touchée : %s (l.853)', (location) => {
+    const epee = objet('epee-de-retenue');
+    const { H, E } = setup(epee);
+    E.items = [objet('cotte-de-mailles-de-bravoure-usurpee', [])];
+    frapper(H, E, epee, { netSL: 2, location });
+    expect(effetAgit(acteur(H.id), 'lame-coincee')).toBe(location === 'corps');
+  });
+
+  it('le vacarme n’assourdit pas qui porte un casque, mais le blesse (l.837)', () => {
+    const marteau = objet('dechireur-de-sociabilite');
+    const { H, E } = setup(marteau);
+    E.items = [objet('heaume')];
+    recomputeLoadout(E);
+    const avant = [H, E].map((c) => c.wounds.current);
+    frapper(H, E, marteau, { netSL: 3, woundsLost: 0 });
+    expect([H, E].map((c) => !!acteur(c.id).conditions.some((x) => x.id === 'assourdi'))).toEqual([true, false]);
+    expect([H, E].map((c, i) => avant[i]! - acteur(c.id).wounds.current)).toEqual([1, 1]);
+  });
+
+  it.each(['sonne', 'inconscient'])('la fureur finit quand son porteur est %s (l.891)', (etat) => {
+    const hache = objet('hache-de-fureur-incessante');
+    const { H, E } = setup(hache);
+    frapper(H, E, hache, {});
+    expect(isFrenzied(acteur(H.id))).toBe(true);
+    applyOps(acteur(H.id), [{ op: 'condition', id: { id: etat }, value: 1 }] as GameOp[], { catalogue: cat(), auteurId: null, idNeuf: idsDeTest });
+    draineCascade(banc.getState);
+    expect([isFrenzied(acteur(H.id)), effetAgit(acteur(H.id), 'frenesie-tenace')]).toEqual([false, false]);
+  });
+
+  it('la cotte et la hache portées ensemble comptent chacune ses essais (l.818, l.891)', () => {
+    const hache = objet('hache-de-fureur-incessante');
+    const { H, E } = setup(hache);
+    const calme = () => testValue(acteur(H.id), { skill: { id: 'calme' } }, undefined, cat()) + combatTestPenalty(acteur(H.id), { skill: { id: 'calme' }, contexte: 'malediction' }, cat());
+    const avant = calme();
+    frapper(H, E, hache, {}, 1);
+    expect(combatTestPenalty(acteur(H.id), { characteristic: 'force-mentale', contexte: 'malediction' }, cat())).toBe(-10);
+    expect(calme()).toBe(avant);
+  });
+
   it('le second vacarme du déchireur fait saigner qui l’entend', () => {
     const marteau = objet('dechireur-de-sociabilite');
     const { H, E } = setup(marteau);
@@ -135,22 +177,25 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     expect(saigne()).toEqual([true, true]);
   });
 
-  it('le fléau désigne son porteur à tous ses adversaires dès qu’il est Engagé', () => {
+  it('le fléau désigne son porteur à tous ses adversaires dès sa première attaque, pas avant (l.873)', () => {
     const fleau = objet('fleau-d-attention-non-sollicitee');
     const { H, E } = setup(fleau);
-    expect(attaqueImposee(E, cat())).toBeUndefined();
-    frapper(H, E, fleau, {});
+    frapper(E, H, objet('epee'), {});
+    banc.setState((x) => ({ battle: x.battle && { ...x.battle } }));
+    expect(attaqueImposee(acteur(E.id), cat()), 'Engagé sans avoir attaqué').toBeUndefined();
+    frapper(acteur(H.id), acteur(E.id), fleau, {});
     banc.setState((x) => ({ battle: x.battle && { ...x.battle } }));
     expect(attaqueImposee(acteur(E.id), cat())).toMatchObject({ parmi: 'designee', designee: H.id });
   });
 
-  it('les bottes ne laissent pas de trace aux pieds, et trahissent la Discrétion jusque dans le sac', () => {
+  it('les bottes ne laissent pas de trace aux pieds, et ratent toute Discrétion, 01 compris, jusque dans le sac (l.808)', () => {
     for (const equipped of [true, false]) {
       const { H } = setup({ ...objet('bottes-du-remords-soudain'), equipped });
       const servent = qualitesQuiServent(H, H.items![0], cat());
       expect(servent.some(({ caps }) => caps?.sansTrace)).toBe(equipped);
-      const nu = { ...H, items: [] };
-      expect(testValue(H, { skill: { id: 'discretion' } }, undefined, cat()) - testValue(nu, { skill: { id: 'discretion' } }, undefined, cat())).toBe(-100);
+      const jet = { teste: { skill: { id: 'discretion' } } } as Parameters<typeof issuesDuTest>[1];
+      for (const de of [1, 5, 40]) expect(evaluateTest(de, { ...cibleDuTesteur(H, { skill: { id: 'discretion' } }, 'tresFacile', cat()), sources: issuesDuTest(H, jet, cat()) })).toMatchObject({ success: false, sl: -6 });
+      expect(issuesDuTest({ ...H, items: [] }, jet, cat())).toEqual([]);
     }
   });
 

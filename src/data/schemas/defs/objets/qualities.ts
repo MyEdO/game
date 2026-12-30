@@ -1,6 +1,6 @@
 import { ARG_TEMPLATE, INDICE_TEMPLATE, litLIndiceDeLInstance } from '../../../../engine/indiceDeLInstance';
 import { matiereDOuvrageSchema } from '../../grammaire/fabrication';
-import { nommerChamps } from '../../grammaire/meta';
+import { nommerChamps, variante } from '../../grammaire/meta';
 /** LDB 62-63 ; AA ; MDG */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
@@ -21,6 +21,7 @@ import {
   protectriceMajoreeSchema,
   porteeDeLaQualiteSchema,
   projectionSchema,
+  espritLibereSchema,
   sauvegardeSchema,
   clauseDObjetDe,
   donsDeLaQualite,
@@ -33,6 +34,7 @@ import { runeSchema } from '../../grammaire/fabrication';
 import { particulariteDeBoissonSchema } from '../../grammaire/boisson';
 import { affinerAvecCatalogues, ref, refs } from '../../grammaire/ref';
 import { visiereSchema } from '../../grammaire/casque';
+import { diceSpecSchema } from '../../grammaire/valeurs/des';
 import { salveSchema } from '../../grammaire/salve';
 import { entreeDe } from '../../catalogue/catalogue';
 
@@ -149,6 +151,10 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   consumptionFactor: z.number().int().min(2).optional(),
   /** ADE II 04 l.171 */
   vuParLeTalent: ref('talent').optional(),
+  /** Lu par `reconnueParLeTalent`. VDM 12 l.741 */
+  identifieeParLeTalent: ref('talent').optional(),
+  /** L'esprit de l'objet retient un Sort du Domaine de la Qualité (`retientLeSort`). VDM 12 l.745 */
+  memoireDeSort: z.literal(true).optional(),
   /** Lu par `avancerLaPiste`. VDM 12 l.808 */
   sansTrace: z.literal(true).optional(),
   /** Lu par `rattraperLeCoup`. VDM 12 l.866 */
@@ -265,6 +271,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   sansTrace: { label: 'Sans trace', hint: 'Son porteur ne peut pas être pisté' },
   coupManqueRattrape: { label: 'Rattrape le coup manqué', hint: 'Sur 1d10, dès ce résultat, le coup qui a raté le porteur le touche à +1 DR, et +1 par point au-dessus' },
   vuParLeTalent: { label: 'Vu par le Talent', hint: 'Qui a ce Talent voit le porteur : ni sa Discrétion contre lui, ni surprise de sa part' },
+  identifieeParLeTalent: { label: 'Identifiée par le Talent', hint: 'Qui a ce Talent identifie l’objet sans Test' },
+  memoireDeSort: { label: 'Retient un Sort', hint: 'L’objet garde un Sort du Domaine de la Qualité, qui se libère sans Test' },
   encPorteeUn: { label: 'Encombrement 1 même portée' },
   encTransporteMin: { label: 'Encombrement transporté minimal', hint: 'Encombrement au moins compté quand la pièce n’est pas portée' },
   facteurDePrix: { label: 'Facteur de prix', hint: 'Multiplie le prix de l’objet, en plus de ses Atouts et Défauts de Fabrication' },
@@ -346,8 +354,13 @@ const doc = document(
     entretien: entretienDObjetSchema.optional(),
     /** Lu par `griefsDeLObjet`. ADE II 04 l.160, l.361 */
     grief: griefDeQualiteSchema.optional(),
-    /** Lu par `libererLOccupant`. ADE II 04 l.179 */
-    liberation: ref('table', undefined, 'tiree').optional(),
+    /** Lu par `libererLOccupant`. ADE II 04 l.179 ; VDM 12 l.746 */
+    liberation: z.union([
+      variante('Une table', ref('table', undefined, 'tiree')),
+      variante('L’esprit de l’objet, brisé', espritLibereSchema),
+    ]).optional(),
+    /** Le terme de la Qualité, tiré par `daterLesQualites`. VDM 12 l.741 */
+    dureeEnAnnees: diceSpecSchema.optional(),
     matiere: matiereDOuvrageSchema.optional(),
     /** DPG 33, 34 */
     rune: runeSchema.optional(),
@@ -379,7 +392,8 @@ const doc = document(
     forgeeParGroupes: { label: 'Forgée par les groupes', hint: 'Les seuls groupes dont un artisan sait forger la Qualité' },
     entretien: { label: 'Entretien', hint: 'Ce que l’objet prend chaque matin pour que sa magie persiste' },
     grief: { label: 'Grief', hint: 'Le peuple qui tient le porteur de l’objet pour un voleur, et sa visite' },
-    liberation: { label: 'Libération', hint: 'La table tirée quand le porteur libère ce que l’objet retient ; la Qualité quitte l’objet' },
+    liberation: { label: 'Libération', hint: 'La table tirée quand le porteur libère ce que l’objet retient, la Qualité quittant l’objet ; ou ce que fait l’esprit de l’objet brisé' },
+    dureeEnAnnees: { label: 'Durée en années', hint: 'Au terme, la Qualité quitte l’objet' },
     matiere: { label: 'Matière d’ouvrage', hint: 'L’artisan peut l’employer à l’objet qu’il engage : elle ne compte pas parmi ses Atouts' },
     rune: { label: 'Rune naine', hint: 'La capacité se grave sur un support de sa forme' },
     boisson: { label: 'Particularité de boisson' },

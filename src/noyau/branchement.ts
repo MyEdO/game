@@ -27,6 +27,7 @@ import type {
   Combatant,
   LigneDeSource,
 } from '../engine/types';
+import { retirerLesUnites } from '../engine/items/inventaire';
 import { poserLeNommeur } from '../engine/nom';
 import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
 import { nomDuSujetDeCarte } from './worldMap';
@@ -174,7 +175,18 @@ function eteindreLesEffets(get: Get, set: Set, id: string, choisir: (porteur: Co
   get().ecrireAuJournal(dit);
 }
 
-/** Le bonus laissé au choix de son porteur (`modificateurAuChoix`) que joue le jet neuf `jet`, son effet éteint : celui que
+/** Une unité de l'objet `uid` quitte `id`, dite au journal. VDM 12 l.743 */
+function consommerLObjet(get: Get, set: Set, id: string, uid: string): void {
+  const dit: Applique = [];
+  set(ecrireActeur(get(), id, (x) => {
+    const porteur = structuredClone(x);
+    retirerLesUnites(porteur, { [uid]: 1 }, dit, undefined, get().catalogue);
+    return porteur;
+  }));
+  get().ecrireAuJournal(dit);
+}
+
+/** Le bonus laissé au choix de son porteur (`modificateurAuChoix`) que joue le jet neuf `jet`, son effet éteint ou son objet consommé (VDM 12 l.743) : celui que
  *  porte déjà sa cible (`jouerLeModificateur`), ou, d'un porteur qu'aucun siège humain ne tient, celui de tout jet de sa
  *  portée, politique maison. PDTC 27 l.363 */
 function bonusAuChoix(get: Get, set: Set, jet: JetDeTest, cible: Cible, { forcee }: OrigineDuJet): LigneDeSource | null {
@@ -183,7 +195,8 @@ function bonusAuChoix(get: Get, set: Set, jet: JetDeTest, cible: Cible, { forcee
   const offert = c && modificateurAuChoix(c, jet, s.catalogue);
   const dejaJoue = !!offert && cible.sources.some((x) => x.cause === offert.source.cause);
   if (!offert || !(dejaJoue || (!forcee && !tenuParUnHumain(s, c.id)))) return null;
-  eteindreLesEffets(get, set, c.id, (porteur) => { const a = modificateurAuChoix(porteur, jet, s.catalogue); return a ? [a.effet] : []; });
+  if ('objet' in offert) consommerLObjet(get, set, c.id, offert.objet);
+  else eteindreLesEffets(get, set, c.id, (porteur) => { const a = modificateurAuChoix(porteur, jet, s.catalogue); return a && 'effet' in a ? [a.effet] : []; });
   return dejaJoue ? null : offert.source;
 }
 

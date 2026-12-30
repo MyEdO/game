@@ -34157,7 +34157,8 @@
     "availability": null,
     "qualities": [
       {
-        "id": "magique"
+        "id": "pierre-de-pouvoir",
+        "arg": "cieux"
       }
     ],
     "descRef": {
@@ -34198,7 +34199,8 @@
     "availability": null,
     "qualities": [
       {
-        "id": "magique"
+        "id": "pierre-de-pouvoir",
+        "arg": "mort"
       }
     ],
     "descRef": {
@@ -34236,7 +34238,8 @@
     "availability": null,
     "qualities": [
       {
-        "id": "magique"
+        "id": "pierre-de-pouvoir",
+        "arg": "bete"
       }
     ],
     "descRef": {
@@ -34274,7 +34277,8 @@
     "availability": null,
     "qualities": [
       {
-        "id": "magique"
+        "id": "pierre-de-pouvoir",
+        "arg": "lumiere"
       }
     ],
     "descRef": {
@@ -34312,7 +34316,8 @@
     "availability": null,
     "qualities": [
       {
-        "id": "magique"
+        "id": "pierre-de-pouvoir",
+        "arg": "feu"
       }
     ],
     "descRef": {
@@ -34353,7 +34358,8 @@
     "availability": null,
     "qualities": [
       {
-        "id": "magique"
+        "id": "pierre-de-pouvoir",
+        "arg": "metal"
       }
     ],
     "descRef": {
@@ -34394,7 +34400,8 @@
     "availability": null,
     "qualities": [
       {
-        "id": "magique"
+        "id": "pierre-de-pouvoir",
+        "arg": "ombres"
       }
     ],
     "descRef": {
@@ -34432,7 +34439,8 @@
     "availability": null,
     "qualities": [
       {
-        "id": "magique"
+        "id": "pierre-de-pouvoir",
+        "arg": "vie"
       }
     ],
     "descRef": {

@@ -112,7 +112,14 @@ import {
   domainesDuLancement,
 } from '../../engine/grimoire';
 import { politiqueDIncantation } from '../../engine/politiqueDIncantation';
-import { frappeDe, lectureDe, refusDeLier, runesAFrapper } from '../../engine/lecture';
+import {
+  frappeDe,
+  lectureDe,
+  refusDeLier,
+  runesAFrapper,
+  refusDeTenir,
+  retientLeSort,
+} from '../../engine/lecture';
 import type { ParcheminPorte } from '../../engine/lecture';
 import { refusDInventaire } from '../verrousDeFiche';
 import { sortsDisponibles } from '../../engine/sortsDuPnj';
@@ -527,7 +534,7 @@ export const runesAPortee = (s: Pick<Jeu, 'scene' | 'objetsAuSol'> & Partial<Cat
   posesAPortee(s, c).flatMap(({ objet, pos }) => runesAFrapper(c, objet, catalogueDu(s)).map((sort) => ({ item: objet, sort, pos })));
 
 /** L'objet `uid` où `lanceur` lit `spell`, ou ce qui l'en empêche : l'objet posé où il frappe une rune (`frappeDe`,
- *  DPG 34 l.441-443), un parchemin (`lectureDe`, ADE II 04 l.420), ou l'écrit à achever où il l'inscrit (VDM 12 l.75-79). */
+ *  DPG 34 l.441-443), un parchemin (`lectureDe`, ADE II 04 l.420), l'écrit à achever où il l'inscrit (VDM 12 l.75-79), ou l'objet dont l'esprit le retiendra (VDM 12 l.745). */
 export function supportDuSort(s: JeuAvecCatalogue & Pick<Jeu, 'campaignNarratif' | 'gameTime' | 'scene' | 'objetsAuSol'>, lanceur: Combatant, spell: SpellData, uid: string): { support: SupportDuSort } | { refus: RaisonDuRefus } {
   const cat = catalogueDu(s);
   const pose = estUneRune(spell) ? posesAPortee(s, lanceur).find((p) => p.objet.uid === uid) : undefined;
@@ -539,6 +546,10 @@ export function supportDuSort(s: JeuAvecCatalogue & Pick<Jeu, 'campaignNarratif'
   if (!item) return { refus: { motif: 'supportSansCeSort', qui: nomDe(lanceur), sort: { id: spell.id } } };
   if (item.ebauche && item.spec === spell.id) {
     const refus = refusDInventaire(s) ?? refusDeLier(lanceur, spell.id, cat);
+    return refus ? { refus } : { support: { uid, grimoire: canCastFromGrimoire(lanceur, spell, cat), inscription: true } };
+  }
+  if (retientLeSort(item, spell, cat)) {
+    const refus = refusDeTenir(lanceur, item) ?? refusDeLier(lanceur, spell.id, cat);
     return refus ? { refus } : { support: { uid, grimoire: canCastFromGrimoire(lanceur, spell, cat), inscription: true } };
   }
   const tient = (condition: Condition): boolean => sousSaMagie(condition, lanceur, item, circonstancesDuGroupe(s), cat);

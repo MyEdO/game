@@ -38,6 +38,8 @@ import type { Get, Set as SetFn } from './flowTypes';
 import { porteurParId } from './monde/combatants';
 import { deEnSilence, dieStep, idDansLaSequence, ouvrirLEtape } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { daterLesQualites } from '../engine/magieDesObjets';
+import { deSansFenetre } from './testSansFenetre';
 import { telQueSu } from '../engine/items/connaissance';
 import { sourceDeSaQualite } from '../engine/qualities/dispatch';
 
@@ -167,9 +169,14 @@ function surLesObjets(get: Get, set: SetFn, f: (it: ItemInstance, items: readonl
   return [...dites.values()].flat();
 }
 
-/** À la minute `a`, l'horloge arrête les runes dont le défaut ne laissait qu'une minute ; le dit au journal. DPG 33 l.57-58 */
+/** Vers la minute `a`, l'horloge date les Qualités qui s'éteignent (`daterLesQualites`), puis arrête les runes dont le défaut ne laissait
+ *  qu'une minute ; le dit au journal. DPG 33 l.57-58 ; VDM 12 l.741 */
 export function arreterLesDefautsEchus(get: Get, set: SetFn, a: number): void {
-  const lignes = surLesObjets(get, set, (it) => finirLesDefauts(it, a, get().catalogue));
+  const { gameTime, catalogue } = get();
+  const lignes = surLesObjets(get, set, (it) => {
+    daterLesQualites(it, gameTime, deSansFenetre, catalogue);
+    return finirLesDefauts(it, a, catalogue);
+  });
   if (lignes.length) get().ecrireAuJournal(lignes);
 }
 
