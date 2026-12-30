@@ -114,7 +114,8 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     const POSTE = { lieu: o.partie.etat().worldMap!.places.find((p) => p.services?.some((sv) => sv.id === 'caserne-du-guet'))!.id, etablissement: 'caserne-du-guet' as never };
     const bandes = lue.data.compagnies!.filter((c) => c.faction === 'gangs-du-baron');
     const pris = bandes.flatMap((c) => c.reserve.filter(({ heros }) => !heros.dead && !heros.conditions.length).map(({ heros }) => ({ heros: { ...heros, casier: { gravite: 'modere' as const, flagrant: true as const } }, compagnie: c.id })));
-    // Le procès des bandes seul : la ville sans les tours des autres compagnies, ni leurs détenus.
+    // Le procès des bandes seul : la ville sans les tours des autres compagnies, ni leurs détenus, ni leurs primes.
+    lue.data.objectives = [];
     lue.data.compagnies = [...lue.data.compagnies!.filter((c) => !c.pilotage), ...bandes.map((c) => ({ ...c, reserve: [] }))];
     lue.data.detenus = pris.map((d) => ({ ...d, lieu: POSTE, geole: 'poste' as const, gravite: 'modere' as const, depuis: gameTime, terme: gameTime + 1 }));
     lue.data.scheduledEffects = [...(scheduledEffects ?? []).filter((e) => e.detenu === undefined), ...pris.map(({ heros }): ScheduledEffect => ({ executeAt: gameTime + 1, detenu: heros.id, flow: { kind: 'effet', effet: {

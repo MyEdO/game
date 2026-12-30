@@ -465,7 +465,7 @@ describe('les levées (MyEdO/game#5959)', () => {
     const semaine = leveesAuxTours((J) => J, 100);
     expect(semaine.compagnies, 'un tour d’une semaine au rythme d’un jour : une levée par jour franchi').toBe(semaine.J);
     expect(semaine.faits, 'chacune son fait `levee`').toBe(semaine.J);
-    expect(leveesAuxTours(() => 1, 100).compagnies, 'autant que ses tours d’un jour').toBe(semaine.compagnies);
+    expect(leveesAuxTours(() => 1, 100).faits, 'autant que ses tours d’un jour').toBe(semaine.compagnies);
     expect(leveesAuxTours((J) => J, 3).compagnies, 'sous un plafond de 3 : trois, puis rien').toBe(3);
   });
 
