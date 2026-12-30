@@ -861,11 +861,11 @@ function renvoiAuDessin(svg: string, dessins: Dessins, teint: (svg: string) => s
 
 /** Le décor d'id `id` (`TerrainEnVue.decors`) au dessin `dessin` posé en (cx, cy), l'ancre de sa recette, à son échelle
  *  (`echelleDuDecor`), retourné s'il le demande, sur son ombre portée à la largeur de son repère : un renvoi au dessin
- *  (`renvoiAuDessin`). */
-const dessinDuDecor = (id: string, { svg, miroir }: { svg: string; miroir: boolean }, cx: number, cy: number, dessins: Dessins) => {
+ *  (`renvoiAuDessin`), ses couleurs en retrait (`enRetrait`) s'il n'est pas `vif`. */
+const dessinDuDecor = (id: string, { svg, miroir }: { svg: string; miroir: boolean }, vif: boolean, cx: number, cy: number, dessins: Dessins) => {
   const largeur = cadreDuDessin(svg)[2];
   const k = +echelleDuDecor(id).toFixed(4);
-  return `<g transform="translate(${+cx.toFixed(2)},${+cy.toFixed(2)}) scale(${miroir ? -k : k},${k})">${ombrePortee(6, 3, 24 * largeur / 180, 9 * largeur / 180)}${renvoiAuDessin(svg, dessins, enRetrait)}</g>`;
+  return `<g transform="translate(${+cx.toFixed(2)},${+cy.toFixed(2)}) scale(${miroir ? -k : k},${k})">${ombrePortee(6, 3, 24 * largeur / 180, 9 * largeur / 180)}${renvoiAuDessin(svg, dessins, vif ? undefined : enRetrait)}</g>`;
 };
 
 /** La coque `c` (`TerrainEnVue.coques`) posée à sa hauteur sous le centre de ses ponts ou de son empreinte, à
@@ -1175,14 +1175,20 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     while (v && v.hauteurM > hM) v = v.sous;
     return v?.hauteurM === hM;
   };
-  /** Les lèvres claires du dessus de (x, y), le long des côtés d'où l'on tombe. */
+  /** Les lèvres claires du dessus de (x, y), le long des côtés d'où l'on tombe, arrêtées au bout de ses lames `rompu`es. */
   const levres = (c: CaseEnVue, x: number, y: number): string => {
     const d = COTES_DE_CASE.filter((cote) => {
       const [vx, vy] = [x + cote[0], y + cote[1]];
       let v = vx < 0 || vy < 0 || vx >= w || vy >= h ? null : terrain.cases[vy * w + vx];
       while (v && v.hauteurM > c.hauteurM + DOMINATION_M) v = v.sous;
       return v && c.hauteurM - v.hauteurM > DOMINATION_M && !rompu(c, x, y, cote);
-    }).map(([, , [ax, ay], [bx, by]]) => `M${pt(point(x + ax, y + ay))}L${pt(point(x + bx, y + by))}`).join('');
+    }).map((cote) => {
+      const [, , [ax, ay], [bx, by]] = cote;
+      const k = COTES_DE_CASE.indexOf(cote);
+      const [debut, fin] = [(k + 3) % 4, (k + 1) % 4].map((voisin) => (rompu(c, x, y, COTES_DE_CASE[voisin]) ? RETRAIT_DU_BOUT[1] : 0));
+      const au = (t: number) => pt(point(x + ax + (bx - ax) * t, y + ay + (by - ay) * t));
+      return `M${au(debut)}L${au(1 - fin)}`;
+    }).join('');
     return d && `<path class="levre" d="${d}" fill="none" stroke="#ffe9c0" stroke-width="1.8" stroke-opacity="${+Math.min(0.9, 0.2 + c.hauteurM * 0.08).toFixed(2)}" stroke-linecap="round" pointer-events="none"/>`;
   };
   /** Le plancher en surplomb `c` de (x, y) est-il rompu de son côté `cote` (`COTES_DE_CASE`), au bord d'un vide d'une case qu'un autre plancher borde à la même hauteur ? */
@@ -1335,7 +1341,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     }),
     ...terrain.decors.flatMap((e): Debout[] => {
       const [ax, ay] = e.dessin?.ancre ?? e.pos;
-      const dessin = e.dessin ? dessinDuDecor(e.id, e.dessin, ...point(ax, ay), dessins) : e.faces ? volumeDesFaces(e.faces, projete, terrain.metresParCase) : volume(...point(ax, ay));
+      const dessin = e.dessin ? dessinDuDecor(e.id, e.dessin, !!e.vif, ...point(ax, ay), dessins) : e.faces ? volumeDesFaces(e.faces, projete, terrain.metresParCase) : volume(...point(ax, ay));
       const [x, y] = e.pos;
       const profondeur = (e.piedM > 0 ? depth(2 * ax - x, 2 * ay - y, dims) : depth(ax, ay, dims)) + RANG_DU_PORTE;
       if (e.faces?.length && terrain.toits.length) dresses.push({ ...encombrement(e.faces), profondeur });
@@ -1345,12 +1351,13 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
       if (!e.dessin || (largeur === 1) === (rangees === 1)) return [{ profondeur, cadre, dessin: aBord(e.navire, `<g ${pose}>${dessin}</g>`) }];
       const [px, dx, dy] = [point(ax, ay)[0], largeur > 1 ? 1 : 0, rangees > 1 ? 1 : 0];
       const travees = Math.max(largeur, rangees);
+      const dessus = e.piedM > 0 ? depth(Math.max(x, 2 * ax - x), Math.max(y, 2 * ay - y), dims) : -Infinity;
       return Array.from({ length: travees }, (_, i): Debout => {
         const [tx, ty] = [Math.min(x, 2 * ax - x) + dx * i, Math.min(y, 2 * ay - y) + dy * i];
         const rang = dx ? i : travees - 1 - i;
         const [g, d] = [rang === 0 ? cadre[0] - TW : px + (rang - travees / 2) * TW / 2, rang === travees - 1 ? cadre[0] + cadre[2] + TW : px + (rang + 1 - travees / 2) * TW / 2];
         const [idDeLaTravee, travee] = definition('travee', 'clipPath', `><rect x="${+g.toFixed(2)}" y="${boite.y}" width="${+(d - g + 0.3).toFixed(2)}" height="${2 * boite.hauteur}"/>`);
-        return { profondeur: depth(tx, ty, dims) + RANG_DU_PORTE, cadre: [Math.max(g, cadre[0]), cadre[1], Math.min(d, cadre[0] + cadre[2]) - Math.max(g, cadre[0]), cadre[3]], dessin: aBord(e.navire, `<g ${pose}>${travee}<g clip-path="url(#${idDeLaTravee})">${dessin}</g></g>`) };
+        return { profondeur: Math.max(depth(tx, ty, dims), dessus) + RANG_DU_PORTE, cadre: [Math.max(g, cadre[0]), cadre[1], Math.min(d, cadre[0] + cadre[2]) - Math.max(g, cadre[0]), cadre[3]], dessin: aBord(e.navire, `<g ${pose}>${travee}<g clip-path="url(#${idDeLaTravee})">${dessin}</g></g>`) };
       });
     }),
     ...toitsDuPlateau(terrain.toits, dresses, projete, terrain.metresParCase, (x, y) => depth(x, y, dims), motifs.couverture, voileDuDresse, pans, dessins),

@@ -2,7 +2,7 @@
 /**
  * La pierre bâtie du plateau des pions (MyEdO/game#6518) : la projection sert les crêtes des façades couronnées de la
  * scène (`cretesDesFacades`, MyEdO/game#6529) et l'appareil des flancs de chaque case, celui de l'apparence de la crête
- * qu'elle maçonne ou celui que nomme son terrain ; le plateau dresse les merlons sur les arêtes couronnées d'un bloc, en
+ * qu'elle maçonne, celui que nomme son terrain ou celui du bloc plein qu'elle coiffe ; le plateau dresse les merlons sur les arêtes couronnées d'un bloc, en
  * volumes fermés (MyEdO/game#6528),
  * couvre ses flancs des assises de sa pierre et son dessus de son dallage, garde la maçonnerie au-dessus d'un passage
  * et assombrit sans transparence ce qui se dresse hors de la zone jouable.
@@ -151,6 +151,24 @@ describe('l’appareil d’un flanc de pierre (#6518)', () => {
     expect(vue.cases[0]!.appareil).toBeNull();
     expect(vue.appareils[apparence.id]).toEqual({ ...apparence.detail!.courses, face: apparence.face });
     expect(terrainDeLaScene(scene(null)).cases[3 * 6 + 4]!.appareil).toBeNull();
+  });
+
+  it('sert à toute case d’un ouvrage couronné l’appareil de sa crête, bordée par elle ou non', () => {
+    const apparence = crenelable();
+    const nord = pourtour(BLOC, 0).filter((e) => e.side === 'N' && e.y === 1);
+    const vue = terrainDeLaScene(ouvrage(scene(null), apparence.id, nord, [{ z: 0, cases: BLOC }]));
+    expect(BLOC.map(([x, y]) => vue.cases[y * 6 + x]!.appareil)).toEqual(BLOC.map(() => apparence.id));
+    expect(vue.cases[3 * 6 + 4]!.appareil, 'hors de l’ouvrage').toBe(terrainDeLaScene(scene(null)).cases[3 * 6 + 4]!.appareil);
+  });
+
+  it('sert au plancher qui coiffe un bloc plein l’appareil du terrain de ce bloc', () => {
+    const mur = catalogueDuProcessus()['terrains.json'].find((x) => x.solidHeightM !== undefined && x.appareil)!;
+    const vide = emptyScene('plancher-sur-un-mur', 2, 1);
+    const [sol] = vide.layers;
+    const coiffee = (dessous: string): Scene => ({ ...vide, layers: [{ ...sol, tiles: [dessous, sol.tiles[1]] }, { ...sol, z: 1, tiles: ['plancher', 'vide'], height: [mur.solidHeightM!, 0] }] });
+    expect(capsSolid(coiffee(mur.id), 0, 0, 1), 'prémisse').toBe(true);
+    expect(terrainDeLaScene(coiffee(mur.id)).cases[0]).toMatchObject({ terrain: 'plancher', appareil: mur.appareil!.id });
+    expect(terrainDeLaScene(coiffee(sol.tiles[0])).cases[0]!.appareil, 'sur un sol nu').toBeNull();
   });
 
   const appareil: AppareilEnVue = { hauteurM: 0.5, joint: '#101010', jointW: 0.04, stagger: 0.5, blockWM: [0.5, 1], face: '#808080' };

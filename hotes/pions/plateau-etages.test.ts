@@ -111,14 +111,19 @@ describe('les prises et les appuis d’un étage', () => {
 
 describe('le décor en retrait de ce qui se joue', () => {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-90 -200 180 220"><path fill="#ff0000" d="M0,0L0,-80"/></svg>';
+  const teinte = (p: ReturnType<typeof plateau>) => /fill="#(......)"/.exec([...p.vue.querySelectorAll('defs [id] path')].find((e) => e.getAttribute('d') === 'M0,0L0,-80')!.outerHTML)![1];
   const decor = (ancre: [number, number]) => ({ id: 'epreuve', genre: 'prop', pos: [0, 0, 0], faces: null, piedM: 0, dessin: { svg, miroir: false, ancre } }) as unknown as TerrainEnVue['decors'][number];
 
   it('ternit et assombrit ses couleurs', () => {
-    const [, r, v, b] = /fill="#(..)(..)(..)"/.exec([...plateau(1, [sol()], { decors: [decor([0, 0])] }).vue.querySelectorAll('defs [id] path')].find((p) => p.getAttribute('d') === 'M0,0L0,-80')!.outerHTML)!.map((c) => parseInt(c, 16));
+    const [r, v, b] = teinte(plateau(1, [sol()], { decors: [decor([0, 0])] })).match(/../g)!.map((c) => parseInt(c, 16));
     expect(r).toBeLessThan(255);
     expect(v).toBe(b);
     expect(v).toBeGreaterThan(0);
     expect(r).toBeGreaterThan(v);
+  });
+
+  it('garde les siennes à un décor vif', () => {
+    expect(teinte(plateau(1, [sol()], { decors: [{ ...decor([0, 0]), vif: true }] }))).toBe('ff0000');
   });
 
   it('laisse un but au sol, sous ce qui s’y dresse', () => {
@@ -130,6 +135,13 @@ describe('le décor en retrait de ce qui se joue', () => {
   it('long de plusieurs cases, se découpe en une travée par case : un pion passe devant l’une et derrière l’autre', () => {
     const { vue } = plateau(3, [sol(), sol(), sol()], { decors: [decor([1, 0])] });
     expect(vue.querySelectorAll('.decor[data-cle="epreuve"]')).toHaveLength(3);
+  });
+
+  it('posé en long sur un étage, se dessine par-dessus chaque plancher qu’il couvre', () => {
+    const { vue } = plateau(1, [sol(4), sol(4)], { decors: [{ ...decor([0, 0.5]), piedM: 4 }] });
+    const [travees, cases] = [[...vue.querySelectorAll('.decor')], [...vue.querySelectorAll('.case')]];
+    expect(travees).toHaveLength(2);
+    expect(cases.every((c) => travees.every((t) => c.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   });
 
   it('noie dans la brume les cases inconnues de la zone jouable, et elles seules', () => {
