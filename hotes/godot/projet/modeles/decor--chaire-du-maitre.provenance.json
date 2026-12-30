@@ -1,0 +1,13 @@
+{
+  "model": "decor--chaire-du-maitre.glb",
+  "model_sha256": "7a2743ad860014ba00c7170b9c73e802a5cf3d9d1f514b520e56d3d5965eefd1",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

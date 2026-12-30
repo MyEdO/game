@@ -23,8 +23,8 @@ import {
   type MapPlace,
   type PlaceService,
   type ResolvedPlaceService,
+  routeEnMer,
 } from './worldMap';
-import { procedureDeLaVoie } from '../engine/coque';
 import { bibliothequeDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { distanceDeRoute } from '../engine/travel';
 import { formatMoney, fromBrass, toBrass, type Money } from '../engine/money';
@@ -132,7 +132,7 @@ export function accueilDeLArrivee(s: Jeu & Partial<CatalogueDeLaPartie>, r: Reci
   }));
   const routes = routesCliquables(map, ici.id, condCtx(() => s)).flatMap(({ route, ouverte }) => {
     const destination = ouverte && placeById(map, otherEnd(route, ici.id));
-    return destination ? [{ id: route.id, vers: destination.label, distance: distanceDeRoute(route.km, procedureDeLaVoie(route.voie?.id, cat) === 'mer') }] : [];
+    return destination ? [{ id: route.id, vers: destination.label, distance: distanceDeRoute(route.km, routeEnMer(route, cat)) }] : [];
   });
   return {
     enceinte, services, routes, prose: descriptionDuLieu(s, ici, cat),
@@ -149,7 +149,7 @@ function engagementDuFlow(s: Jeu & Partial<CatalogueDeLaPartie>, flow: Flow): En
   walkFlow(flow, (n) => {
     if (engage || n.kind !== 'effet') return;
     const e = n.effet;
-    if (e.type === 'engagerAGages' && e.personne !== 'expert' && 'profil' in e.personne) engage = { gages: toBrass(gagesDeLaPersonne(e.personne, catalogueDu(s))) };
+    if (e.type === 'engagerAGages' && e.personne !== 'expert' && 'profil' in e.personne && !e.personne.sansGages) engage = { gages: toBrass(gagesDeLaPersonne(e.personne, catalogueDu(s))) };
     if (e.type === 'setObjective') {
       const montantAuSolde = referentDeScene(s) && montantAuSoldeDeLObjectif(s, e, undefined);
       engage = {

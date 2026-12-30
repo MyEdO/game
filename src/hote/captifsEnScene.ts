@@ -1,10 +1,11 @@
 /** LES CAPTIFS EN SCÈNE (MyEdO/game#5215) : ceux que garde la bande et les siens aux mains d'une autre, debout sur un rang, puis ce qui se dit du choisi et ce
  *  qu'on décide de lui. Le noyau juge (`captifsEnVue`). Lecteur PUR. */
 import { argentEnMots, captifsEnVue, catalogueDu, fromBrass, joursParSemaine, type Catalogue, type Jeu } from '../noyau/index';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { enPhrase, pluriel, t } from '../i18n';
 import type { Bouton } from './elements';
 import type { Pastille } from './pastille';
-import { nomDit, recoursPourLeSien, seul, sortDuCaptif } from './prisonniers';
+import { iconeDeLaVoie, nomDit, recoursPourLeSien, seul, sortDuCaptif } from './prisonniers';
 import { sansArticle } from './lieuTenu';
 
 type EnVue = NonNullable<ReturnType<typeof captifsEnVue>>;
@@ -37,8 +38,10 @@ export function captifsEnScene(jeu: Jeu & { readonly catalogue?: Catalogue }, { 
   const choix = auxSiens ? recoursPourLeSien(auxSiens, cat, enMots) : sortDuCaptif(gardes!, cat, enMots);
   const faits = (): Pastille[] => {
     if (auxSiens) {
-      const { renvoi, fatal } = auxSiens.recours;
-      return renvoi === null ? [] : [{ icone: fatal ? 'journal/mort' : 'interface/revenir', nom: t(fatal ? 'ecran.prisonniers.misAMort' : 'ecran.prisonniers.rendu'), valeur: semaines(renvoi), mal: fatal }];
+      const { renvoi, fin } = auxSiens.recours;
+      return renvoi === null ? [] : [fin
+        ? { icone: iconeDeLaVoie(fin), nom: t('ecran.prisonniers.perdu', { voie: dataLabel(fin.label) }), valeur: semaines(renvoi), mal: true }
+        : { icone: 'interface/revenir', nom: t('ecran.prisonniers.rendu'), valeur: semaines(renvoi), mal: false }];
     }
     const { tenus, places, vivres } = gardes!.garde;
     return [

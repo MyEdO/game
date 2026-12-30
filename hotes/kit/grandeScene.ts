@@ -104,9 +104,20 @@ const finDeChapitre = ({ ambition, but }: EnScene, { titre, faites, suite }: Non
   corps: `${but ? `<div class="gs-replique">${replique(but.texte)}</div>` : ''}<ul>${faites.map((f) => `<li>${enLigne(f)}</li>`).join('')}</ul>`,
 }, d)}</div>`;
 
+/** Les points d'une face de dé, sur une grille de trois. */
+const POINTS: Readonly<Record<number, readonly (readonly [number, number])[]>> = {
+  1: [[1, 1]], 2: [[0, 0], [2, 2]], 3: [[0, 0], [1, 1], [2, 2]], 4: [[0, 0], [2, 0], [0, 2], [2, 2]], 5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]], 6: [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]],
+};
+const de = (face: number): string =>
+  `<svg viewBox="0 0 40 40" role="img" aria-label="${face}"><rect x="2" y="2" width="36" height="36" rx="7"/>${POINTS[face].map(([x, y]) => `<circle cx="${11 + 9 * x}" cy="${11 + 9 * y}" r="3.6"/>`).join('')}</svg>`;
+
+/** La main de dés de la fouille : chaque dé sous qui l'a jeté, les égaux en avant, et ce que vaut leur somme. */
+const laMain = ({ des, gain }: NonNullable<NonNullable<VueDeLaGrandeScene['fouille']>['main']>, d: DessinsDeLHote): string =>
+  `<div class="gs-main"><ul>${des.map(({ face, par, egal }) => `<li${egal ? ' class="egal"' : ''}>${par ? rondDeScene(par, undefined, d) : '<i class="gs-de-plus" data-bulle="Un dé de plus">+1</i>'}${de(face)}</li>`).join('')}</ul>${gainsDeScene([gain], d)}</div>`;
+
 /** Ce que la fouille de la semaine a donné. */
-const laFouille = ({ titre, lieu, apres, dits, gravure, trouvaille, suite }: NonNullable<VueDeLaGrandeScene['fouille']>, d: DessinsDeLHote): string => momentDeScene({
-  gravure, titre, sousTitre: `La fouille · ${lieu}`, suite, dits: [...(apres ? [apres] : []), ...dits], corps: trouvaille ? trouve(trouvaille, d) : '',
+const laFouille = ({ titre, lieu, apres, dits, gravure, main, trouvaille, suite }: NonNullable<VueDeLaGrandeScene['fouille']>, d: DessinsDeLHote): string => momentDeScene({
+  gravure, titre, sousTitre: `La fouille · ${lieu}`, suite, dits: [...(apres ? [apres] : []), ...dits], corps: (main ? laMain(main, d) : '') + (trouvaille ? trouve(trouvaille, d) : ''),
 }, d);
 
 export function grandeScene(v: VueDeLaGrandeScene, d: DessinsDeLHote): string {

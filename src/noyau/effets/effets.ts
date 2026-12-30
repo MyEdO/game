@@ -57,7 +57,8 @@ import { pratiqueLActe } from '../acteDeSoin';
 import { refusDuLancer } from '../combat/incantation';
 import { openPortAt } from '../voyageEnMer/journee';
 import { setVesselHull } from '../voyageEnMer/coque';
-import { placeById, quaiDuGroupe, ecrireLaCarte } from '../worldMap';
+import { placeById, ecrireLaCarte } from '../worldMap';
+import { prendreLaMer } from '../navireDeCampagne';
 import { LIEU_NEUF, refDeLieuDe } from '../../data/schemas/grammaire/lieu';
 import { batir, developper, refusDeBatir, refusDeDevelopper } from '../developpement';
 import { mettreEnAttente } from '../opsDIntermede';
@@ -83,7 +84,6 @@ import { embarquerDesVivres, rationsDuVivre, retirerDuVivre } from '../../engine
 import { bourseOf } from '../../engine/bourse';
 import { toBrass, fromBrass } from '../../engine/money';
 import {
-  conditionCtxDe,
   totalDesBourses,
   membresDeLaCotisation,
   cotisationDeLaCompagnie,
@@ -98,7 +98,7 @@ import { placerLeCouple } from '../monde/spawn';
 import { refuserGeste } from '../refusVisible';
 import { flowFromEffects } from '../monde/flow';
 import type { FlowTest, ConditionCtx, ArretDeFlow, ResteDuFlow } from '../../engine/flowCore';
-import { flowEffects, evalCondition, executerFlow, repartitionHorsDuLancer, EMPTY_FLOW, optionDOffice, testFlow } from '../../engine/flowCore';
+import { evalCondition, executerFlow, repartitionHorsDuLancer, EMPTY_FLOW, optionDOffice, testFlow } from '../../engine/flowCore';
 import { hebergerLePnjGarde, removeEntity } from '../combatPlacement';
 import { engendrer, refusDEngendrer } from '../engendrer';
 import { denouerLesReponsesEchues, intriguer, refusDIntriguer } from '../intrigueFlow';
@@ -116,6 +116,7 @@ import { premierOffert, sorteSemee } from '../../data/schemas/catalogue/semences
 import { designeGaranti } from '../ligneDeJet';
 import { campOf } from '../../engine/relations';
 import { touchActors } from '../combatOrParty';
+import { batailleEnCours } from '../objectifDeBataille';
 import { actorIn, apresLeReport, ecrireActeur, meneurDuMonde, rencontreEngagee } from '../monde/combatants';
 import { appliquerAuNavire, faitsDesVivres, navireVise, ouvrirLeTestDEquipage } from '../navireOps';
 import { espacesDEquipageOccupes } from '../carriers';
@@ -143,8 +144,9 @@ import type { RaisonDuRefus } from '../../engine/journal';
 import type { SignalDeSuite } from './marche';
 import { gearFromEffects, donnerLObjet } from './butin';
 import { confierLaSuite, jouerLesClotures, comptePorteursDeSuite } from './suites';
-import { jouerFlowEntier, soinRompu, MAIN_RENDUE } from './marche';
+import { jouerFlowEntier, MAIN_RENDUE } from './marche';
 import { eteindreLeFoyer } from './echeances';
+import { direLeSoinPerdu, soinRompu } from './soins';
 import { lierLaSuite, tirageDuDon, pousserUnDeDuMonde, ouvrirChute, ouvrirLesEcheances, jouerDesOps } from './ops';
 import type { EffectEnv } from './environnement';
 import { priantDeLaPetitePriere, soigneurDuSoinPayant } from './soinPayant';
@@ -171,7 +173,7 @@ import {
   refusDesOps,
   refusDeLaChute,
   refusDeDifferer,
-  refusDeLancerLeCombat,
+  refusDEngagerLaRencontre,
   ECRANS_D_ETABLISSEMENT,
   lieuDuPort,
   refusDuMissileHorsCombat,
@@ -211,6 +213,7 @@ import {
 import { porteurDeLEnv, cibleJouable, messageCibleHorsScene } from './equipage';
 import { effectTargets, estCibleDeScene } from './cibles';
 import { resoudreLesOpsDuMonde } from './opsDuMonde';
+import { changerLeCoffre, direLeCoffre, refusDePuiserAuCoffre } from '../coffre';
 import { infligerLeTrauma } from './chute';
 import { openWaterExposure } from './exposition';
 import { ouvrirLaRecolte, openMedicalAidEffect } from './appliquer';
@@ -340,8 +343,7 @@ export function jouerEffetsProgrammes(get: Get, set: SetFn, entrees: ScheduledEf
     const commune = s.participant === undefined;
     if (drapeaux.some(({ participant, flags }) => (commune || participant === s.participant) && s.cancelFlag && flags[s.cancelFlag])) continue;
     if (soinRompu(get(), s)) {
-      const [feuille] = s.flow ? flowEffects(s.flow) : [];
-      get().ecrireAuJournal(entreeDeConsequencePerdue({ libelle: dataLabel((feuille?.type === 'ops' && feuille.label) || t('eff.titreDEvenement')) }, 'repos'));
+      direLeSoinPerdu(get, s);
       continue;
     }
     // Reconstitution DIFFÉRÉE (Gardien éternel) : ré-invoque la créature programmée à la mort, près de sa
@@ -425,7 +427,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
   if (lie === MAIN_RENDUE) return MAIN_RENDUE;
   /** `heros` a-t-il la Compétence d'une voie du Test, ou en est-il une sans Compétence ? LDB 09 l.30 ; CRB 020 l.17 */
   const saitTenter = (heros: Combatant, test: FlowTest, cc: ConditionCtx): boolean =>
-    voiesDuTestDeFlux(test, cc.monde?.trajet?.savoirs ?? []).some((v) => !v.skill || possesses(heros, v.skill, get().catalogue));
+    voiesDuTestDeFlux(test, cc.monde?.savoirs() ?? []).some((v) => !v.skill || possesses(heros, v.skill, get().catalogue));
   /** Le groupe du Flow (`EffectEnv.targets`) : celui de la compagnie de son porteur. MyEdO/game#7105 */
   const groupeDuFlow = () => makeEffectEnv(get, set, issue, label, porteur).targets('groupe');
   return executerFlow<Effect, SignalDeSuite>(lie.flow, {
@@ -554,6 +556,13 @@ export function jouerLeFlowDeLaCompagnie(get: Get, set: SetFn, referent: Combata
   return { applique: refus ? [entreeDeRefus(refus)] : [] };
 }
 
+/** La compagnie où entre qui l'Effet `e` engage : la sienne, sinon celle du porteur `porteurId` du Flow ; `undefined` : celle du groupe. */
+const compagnieDeLEngage = (s: Jeu, e: Extract<Effect, { type: 'engagerAGages' }>, porteurId: string | undefined): IdDeCompagnie | undefined =>
+  e.compagnie?.id ?? porteurDuFlow(s, porteurId)?.compagnie;
+
+/** La compagnie du porteur `porteurId` du Flow, sinon celle du groupe. */
+const compagnieDuPorteur = (s: Jeu, porteurId: string | undefined): IdDeCompagnie => porteurDuFlow(s, porteurId)?.compagnie ?? s.compagnieDuGroupe;
+
 /**
  * REGISTRE des effets — source unique des fabriques, de leur application et de la validation des références.
  */
@@ -618,9 +627,11 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   startDialogue: {
     group: 'Narration', label: libelleEffet('startDialogue'), icon: 'journal/dialogue',
     make: () => ({ type: 'startDialogue', dialogue: { id: '' } }),
-    refusDOuverture: (e, s) => (e.speakerId ? refusDInteragir(s, e.speakerId.id) : null),
+    horsDuCombat: true,
+    refusDOuverture: (e, s) => (s.battle ? { motif: 'enCombat', effet: e.type } : e.speakerId ? refusDInteragir(s, e.speakerId.id) : null),
     apply: (e, env) => {
-      const scene = env.get().scene;
+      const { scene, battle } = env.get();
+      if (battle) return;
       const dlg = scene && dialoguesDeLaScene(scene).get(e.dialogue.id);
       if (dlg) env.set({ dialogue: ouvrirDialogue(env.get(), dlg, e.speakerId?.id) });
     },
@@ -752,28 +763,28 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     tientLeFlow: true,
     refusDOuverture: (e, s, porteurId) => {
       const cat = catalogueDu(s);
-      const { personne } = e;
+      const { personne } = e, compagnie = compagnieDeLEngage(s, e, porteurId);
       if (personne !== 'expert' && 'entite' in personne) {
         const ent = s.scene?.entities.find((x) => x.id === personne.entite.id);
         const engagement = ent && engagementDuPersonnage(ent, cat);
-        return engagement ? refusDeRecruter(s, engagement, e.compagnie?.id, auxConditionsDe(personne)) : { motif: 'entiteAbsente', id: personne.entite.id };
+        return engagement ? refusDeRecruter(s, engagement, compagnie, auxConditionsDe(personne)) : { motif: 'entiteAbsente', id: personne.entite.id };
       }
-      if (personne !== 'expert') return refusDeRecruter(s, engagementDeLaPersonne(personne, cat), e.compagnie?.id, A_GAGES);
+      if (personne !== 'expert') return refusDeRecruter(s, engagementDeLaPersonne(personne, cat), compagnie, auxConditionsDe(personne));
       const preneur = porteurId === undefined ? undefined : membreParId(s, porteurId);
       if (!preneur) return { motif: 'aucuneCible' };
-      return preneur.expertConnu ? refusDeRecruter(s, engagementDeLExpert(preneur.expertConnu, cat), e.compagnie?.id, A_GAGES) : { motif: 'sansExpert', qui: nomDe(preneur) };
+      return preneur.expertConnu ? refusDeRecruter(s, engagementDeLExpert(preneur.expertConnu, cat), compagnie, A_GAGES) : { motif: 'sansExpert', qui: nomDe(preneur) };
     },
     apply: (e, env) => {
       const refus = EFFECT_HANDLERS.engagerAGages.refusDOuverture(e, env.get(), env.porteurId);
       if (refus) return void env.get().ecrireAuJournal(entreeDeRefus(refus));
-      const { catalogue } = env.get();
-      if (e.personne === 'expert') return engagerLExpert(env.get, env.set, garanti(env.porteurId, e.type, 'preneur'), e.compagnie?.id);
+      const { catalogue } = env.get(), compagnie = compagnieDeLEngage(env.get(), e, env.porteurId);
+      if (e.personne === 'expert') return engagerLExpert(env.get, env.set, garanti(env.porteurId, e.type, 'preneur'), compagnie);
       const { personne } = e;
       if ('entite' in personne) {
         const { id } = personne.entite;
         const engagement = engagementDuPersonnage(garanti(env.get().scene?.entities.find((x) => x.id === id), id, e.type), catalogue, personne.nom);
         const connus = new Set(env.get().party.map((h) => h.id));
-        if (!engagement || !recruterLeHeros(env.get, env.set, engagement, e.compagnie?.id, auxConditionsDe(personne))) return;
+        if (!engagement || !recruterLeHeros(env.get, env.set, engagement, compagnie, auxConditionsDe(personne))) return;
         removeEntity(env.get, env.set, id);
         // La personne engagée finit sa conversation sous l'identité du héros qu'elle est devenue.
         const [heros] = env.get().party.filter((h) => !connus.has(h.id));
@@ -781,7 +792,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         if (heros && dialogue?.speakerId === id) env.set({ dialogue: { ...dialogue, speakerId: heros.id } });
         return;
       }
-      if (!recruterLeHeros(env.get, env.set, engagementDeLaPersonne(personne, catalogue), e.compagnie?.id, A_GAGES) || !e.lieu) return;
+      if (!recruterLeHeros(env.get, env.set, engagementDeLaPersonne(personne, catalogue), compagnie, auxConditionsDe(personne)) || !e.lieu) return;
       const { lieu, etablissement } = refDeLieuDe(e.lieu);
       ecrireLaCarte(env.get, env.set, (carte) => {
         const place = placeById(carte, lieu);
@@ -948,6 +959,19 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     make: () => ({ type: 'leverLeBlocus', lieu: { id: LIEU_NEUF } }),
     refusDOuverture: sansRefus,
     apply: (e, env) => { env.get().ecrireAuJournal(leverAuLieu(env.get, env.set, 'blocus', e.lieu.id), env.porteurId); },
+  },
+
+  changerLeCoffre: {
+    group: 'Récompenses', label: libelleEffet('changerLeCoffre'), icon: 'ressource/bourse',
+    make: (cat) => ({ type: 'changerLeCoffre', objet: { id: premierOffert(collectionDuCatalogue('trappings', cat), 'Objet semé par un effet neuf') }, nombre: 1 }),
+    refusDOuverture: (e, s, porteurId) => (e.nombre < 0 ? refusDePuiserAuCoffre(s, compagnieDuPorteur(s, porteurId), e.objet.id, -e.nombre) : null),
+    apply: (e, env) => {
+      const refus = EFFECT_HANDLERS.changerLeCoffre.refusDOuverture(e, env.get(), env.porteurId);
+      if (refus) return void env.get().ecrireAuJournal(entreeDeRefus(refus));
+      const compagnie = compagnieDuPorteur(env.get(), env.porteurId);
+      changerLeCoffre(env.set, compagnie, e.objet.id, e.nombre);
+      direLeCoffre(env.get, compagnie, e.objet.id, e.nombre);
+    },
   },
 
   franchirLaGarde: {
@@ -1186,6 +1210,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   rest: {
     group: 'Temps & repos', label: libelleEffet('rest'), icon: 'repos/lit',
     make: () => ({ type: 'rest', jours: 1 }),
+    horsDuCombat: true,
     refusDOuverture: (_e, s) => refusDuReposClos(s),
     apply: (e, env) => {
       // Repos déclenché par l'éditeur (trigger/dialogue) : ouvre la MODALE DE NUIT (couchage +
@@ -1197,6 +1222,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   interlude: {
     group: 'Temps & repos', label: libelleEffet('interlude'), icon: 'temps/calendrier',
     make: () => ({ type: 'interlude', semaines: 1 }),
+    horsDuCombat: true,
     refusDOuverture: (_e, s) => refusDeLInterlude(s),
     apply: (e, env) => {
       // « Entre deux aventures » (LDB 22-23) — via l'action store (pas d'import direct : cycle).
@@ -1265,6 +1291,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   transition: {
     group: 'Navigation', label: libelleEffet('transition'), icon: 'navigation/point-d-entree',
     make: () => ({ type: 'transition', scene: { id: '' }, entry: '' }),
+    horsDuCombat: true,
     refusDOuverture: (e) => refusDeQuitterLaScene(e.scene.id),
     apply: (e, env) => {
       const cur = env.get();
@@ -1276,6 +1303,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   transitionBack: {
     group: 'Navigation', label: libelleEffet('transitionBack'), icon: 'interface/revenir',
     make: () => ({ type: 'transitionBack' }),
+    horsDuCombat: true,
     refusDOuverture: (_e, s) => (s.previousScene ? null : { motif: 'aucuneSceneDOrigine' }),
     apply: (_e, env) => {
       const prev = env.get().previousScene;
@@ -1288,6 +1316,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   openWorldMap: {
     group: 'Navigation', label: libelleEffet('openWorldMap'), icon: 'voyage/cosmopolite',
     make: () => ({ type: 'openWorldMap' }),
+    horsDuCombat: true,
     refusDOuverture: (_e, s) => refusDOuvrirLaCarte(s),
     apply: (_e, env) => { env.get().ouvrirLaCarte(); }, // « Partir en voyage » depuis une porte/route de la scène (#T2)
   },
@@ -1308,19 +1337,16 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const jauges = jaugesNeuves('navire', env.get().gameTime, cat);
       const moral = jaugeDuMoral(cat);
       const uid = env.get().forgerUnId('navire');
-      env.set({
-        vessel: {
-          uid,
-          vehicleId: e.navire.id,
-          ...(e.label?.trim() ? { label: e.label.trim() } : {}), // #230 — nom d'instance (affichage)
-          jauges: e.morale == null ? jauges : { ...jauges, [moral.id]: { ...jauges[moral.id], score: e.morale } },
-          ...(e.hullMax != null ? { wounds: { current: e.hullCurrent ?? e.hullMax, max: e.hullMax } } : {}),
-          ...(e.saboteurDR != null ? { saboteurDR: e.saboteurDR } : {}),
-          ...(e.waterLitres != null ? { waterLitres: Math.max(0, e.waterLitres) } : {}),
-          ...(e.vivre && e.provisions != null ? { provisions: embarquerDesVivres([], e.vivre.id, e.provisions, env.get().gameTime) } : {}),
-          ...(e.crew && e.crew.length ? { crew: e.crew.filter((h) => h.role && h.count > 0) } : {}),
-          ...quaiDuGroupe(env.get(), { vehicleId: e.navire.id }, conditionCtxDe(env.get()), cat),
-        },
+      prendreLaMer(env.get, env.set, {
+        uid,
+        vehicleId: e.navire.id,
+        ...(e.label?.trim() ? { label: e.label.trim() } : {}), // #230 — nom d'instance (affichage)
+        jauges: e.morale == null ? jauges : { ...jauges, [moral.id]: { ...jauges[moral.id], score: e.morale } },
+        ...(e.hullMax != null ? { wounds: { current: e.hullCurrent ?? e.hullMax, max: e.hullMax } } : {}),
+        ...(e.saboteurDR != null ? { saboteurDR: e.saboteurDR } : {}),
+        ...(e.waterLitres != null ? { waterLitres: Math.max(0, e.waterLitres) } : {}),
+        ...(e.vivre && e.provisions != null ? { provisions: embarquerDesVivres([], e.vivre.id, e.provisions, env.get().gameTime) } : {}),
+        ...(e.crew && e.crew.length ? { crew: e.crew.filter((h) => h.role && h.count > 0) } : {}),
       });
       env.get().ecrireAuJournal(entreeDeGeste(null, { verbe: 'prendreLeNavire', navire: { id: uid, nom: dataLabel(e.label?.trim() || v.label) } }), env.porteurId);
     },
@@ -1383,8 +1409,8 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   startCombat: {
     group: 'Combat & social', label: libelleEffet('startCombat'), icon: 'action/attaquer',
     make: () => ({ type: 'startCombat', encounter: { id: '' } }),
-    refusDOuverture: (e, s) => refusDeLancerLeCombat(s, e.encounter.id),
-    apply: (e, env) => { env.get().lancerLeCombat(e.encounter.id); },
+    refusDOuverture: (e, s) => refusDEngagerLaRencontre(s, e.encounter.id),
+    apply: (e, env) => { env.get()[batailleEnCours(env.get()) ? 'faireEntrerLaRencontre' : 'lancerLeCombat'](e.encounter.id); },
   },
   startPursuit: {
     group: 'Combat & social', label: libelleEffet('startPursuit'), icon: 'voyage/a-pied',
@@ -1408,6 +1434,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   startMassBattle: {
     group: 'Combat & social', label: libelleEffet('startMassBattle'), icon: 'outil-de-carte/depart',
     make: () => ({ type: 'startMassBattle', battle: { puissanceAlliee: 50, puissanceEnnemie: 50, plannedRounds: 3 } }),
+    horsDuCombat: true,
     refusDOuverture: (_e, s) => refusDAmorcerLaBataille(s),
     apply: (e, env) => { env.get().amorcerLaBataille(e.battle); }, // ouvre l'écran de bataille sur le spec authoré (ADE II 08)
   },
@@ -1705,10 +1732,10 @@ export function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Object
   }
 }
 
-/** Avant que la compagnie `compagnie` et ses membres `membres` sortent de l'état : ce que ses défunts laissent
- *  (`transmettreDesDefunts`), puis les objectifs qu'elle ou eux portent, échoués (`solderLesObjectifs`), tant que l'état sait encore
+/** Avant que les héros `membres`, et leur compagnie `compagnie` si elle en sort aussi, sortent de l'état : ce que les défunts laissent
+ *  (`transmettreDesDefunts`), puis les objectifs qu'eux ou elle portent, échoués (`solderLesObjectifs`), tant que l'état sait encore
  *  les nommer. DPG 22 l.73 ; MyEdO/game#7128 */
-export function solderCeQuiSEnVa(get: Get, set: SetFn, compagnie: IdDeCompagnie, membres: ReadonlySet<string>): void {
+export function solderCeQuiSEnVa(get: Get, set: SetFn, membres: ReadonlySet<string>, compagnie?: IdDeCompagnie): void {
   transmettreDesDefunts(get, set);
   solderLesObjectifs(get, set, get().objectives.filter(({ porteur }) => porteur && ('compagnie' in porteur ? porteur.compagnie === compagnie : membres.has(porteur.heros))), true);
 }

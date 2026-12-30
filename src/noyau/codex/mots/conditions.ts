@@ -233,6 +233,8 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'horsDeSonTerrain': return t(neg ? 'codex.c.horsDeSonTerrain.non' : 'codex.c.horsDeSonTerrain');
     case 'legitimeDefense': return t(neg ? 'codex.c.legitimeDefense.non' : 'codex.c.legitimeDefense');
     case 'etapeEnSaisonFroide': return t(neg ? 'codex.c.etapeEnSaisonFroide.non' : 'codex.c.etapeEnSaisonFroide');
+    case 'derniereEtape': return t(neg ? 'codex.c.derniereEtape.non' : 'codex.c.derniereEtape');
+    case 'activiteDEtape': return t(neg ? 'codex.c.activiteDEtape.non' : 'codex.c.activiteDEtape', { activite: refLabel('activities', c.activite, undefined, cat) });
     case 'issueDEtape': return t(neg ? 'codex.c.issueDEtape.non' : 'codex.c.issueDEtape', { issue: libelleDeValeur(stageOutcomeSchema, c.issue) });
     case 'allieAuContact': return t(neg ? 'codex.c.allieAuContact.non' : 'codex.c.allieAuContact', { tel: humanizeCondition(c.tel, etats, false, cat, auteur) });
     case 'testDAction': return t(neg ? 'codex.c.testDAction.non' : 'codex.c.testDAction', { action: refLabel('actions', c.action, undefined, cat) });
@@ -388,6 +390,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       ? t(neg ? 'codex.c.lieuxTenus.enTete.non' : 'codex.c.lieuxTenus.enTete', { faction: factionEcrite(c.faction, cat) })
       : t(neg ? 'codex.c.lieuxTenus.non' : 'codex.c.lieuxTenus', { faction: factionEcrite(c.faction, cat), min: c.min });
     case 'membresVivants': return t(neg ? 'codex.c.membresVivants.non' : 'codex.c.membresVivants', { faction: c.rivales ? t('codex.factionsRivales') : factionEcrite(c.faction, cat), min: c.min });
+    case 'coffre': return t(neg ? 'codex.c.coffre.non' : 'codex.c.coffre', { objet: refLabel('trappings', c.objet, undefined, cat), faction: factionEcrite(c.faction, cat), min: c.min });
     case 'regle': return t(neg ? 'codex.c.regle.non' : 'codex.c.regle', { regle: refLabel('reglesOptionnelles', c.rule, undefined, cat), valeur: String(c.value) });
     // De Morgan : NON(A ET B) = (NON A) OU (NON B) ; NON(A OU B) = (NON A) ET (NON B).
     case 'all': return c.of.length ? dedupSubjects(c.of.map((x) => humanizeCondition(x, etats, neg, cat, auteur)), auteur).join(t(neg ? 'codex.ou' : 'codex.et')) : t(neg ? 'codex.c.jamais' : 'codex.c.toujours');

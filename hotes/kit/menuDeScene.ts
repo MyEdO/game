@@ -28,7 +28,7 @@ export interface VueDuMenuDeScene {
 
 export const MENU_DE_SCENE = { cadres: [], socle: [], classe: 'grande-scene' } as const;
 
-const MOTS = { titre: 'La partie attend', sauvegardes: 'Vos sauvegardes', aucune: 'Rien n’est gardé pour le moment.', automatique: 'gardée toute seule', effacer: 'Effacer', fichier: 'Enregistrer un fichier', ouvrir: 'Ouvrir un fichier', dIci: 'Reprendre d’ici' };
+const MOTS = { titre: 'La partie attend', sauvegardes: 'Vos sauvegardes', aucune: 'Aucune sauvegarde pour le moment.', automatique: 'automatique', effacer: 'Effacer', fichier: 'Enregistrer un fichier', ouvrir: 'Ouvrir un fichier', dIci: 'Charger cette sauvegarde' };
 
 /** Ce qui se dit d'une sauvegarde sous son lieu. */
 function faitsDe({ semaine, date, membres, quand, automatique }: SauvegardeEnScene): string[] {

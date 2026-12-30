@@ -1237,12 +1237,12 @@ function collecterSousFenetre(f: NonNullable<typeof fenetreInsertion>, steps: re
 }
 
 /**
- * LA BORNE QUI ATTEND LA SÉQUENCE QUI TIENT LA MAIN (#5167, #7587) : une halte de voyage (`travelHalt`) ou la reprise du
- * Round (`repriseDuRound`) ou de la phase d'Initiative (`ouvertureDuCombat`, `relanceDInitiative`) rejoint la séquence en cours de validation (la fenêtre d'insertion), sinon celle du slot, et se
+ * LA BORNE QUI ATTEND LA SÉQUENCE QUI TIENT LA MAIN (#5167, #7587) : une halte de voyage (`travelHalt`), une borne de combat ou
+ * la suite de l'appelant (`apresSequence`) rejoint la séquence en cours de validation (la fenêtre d'insertion), sinon celle du slot, et se
  * joue à sa clôture (`dispatchCascadeDone`). Rend `false` quand aucune séquence ne tient la main : l'appelant poursuit sur
  * place.
  */
-export function confierLaBorne(get: Get, set: Set, borne: Pick<BornesDuFragment, 'travelHalt' | 'repriseDuRound' | 'ouvertureDuCombat' | 'relanceDInitiative'>): boolean {
+export function confierLaBorne(get: Get, set: Set, borne: Omit<BornesDuFragment, 'restNights'>): boolean {
   if (fenetreInsertion) {
     fenetreInsertion.bornes = fusionnerLesBornes(fenetreInsertion.bornes ?? {}, borne);
     return true;
@@ -1929,11 +1929,18 @@ export function* ouvertureAuSlotLibre(get: Get, set: Set, travail: Iterable<void
  *  revient (`resumeSuspendedCascade`), puis les PNJ hébergés que plus rien ne porte sortent (`libererLesPnjsHeberges`). Une
  *  séquence parquée par `lancerLeCombat` reste au teardown du combat (`sortiesDIssueDeCombat`), celle que l'infirmerie
  *  d'un Round a mise de côté, à sa fermeture (`infirmerieDuRound`). Lue par la clôture de
- *  cascade (`dispatchCascadeDone`), par le passage de l'étape courante (`passerLEtapeCourante`) et par le pilote immédiat qui vient de
+ *  cascade (`dispatchCascadeDone`), par l'arrivée dans une scène (`reprendreLaPileALArrivee`), par le passage de l'étape courante (`passerLEtapeCourante`) et par le pilote immédiat qui vient de
  *  parquer sa séquence sous ce qu'un applier a ouvert (`piloteImmediat`). */
 export function reprendreLaPile(get: Get, set: Set): void {
   if (!get().battle && !get().pendingCascade && !infirmerieDuRound(get())) resumeSuspendedCascade(get, set);
   libererLesPnjsHeberges(get, set);
+}
+
+/** L'arrivée dans une scène rend au joueur la séquence que la sortie de la précédente a parquée (`changerDeScene`), par la
+ *  reprise partagée ; celle dont une étape est en cours de validation revient par son commit (`commitStep`). #4115 #4123 */
+export function reprendreLaPileALArrivee(get: Get, set: Set): void {
+  const pile = get().suspendedCascades;
+  if (pile.length && !enValidation(pile[pile.length - 1])) reprendreLaPile(get, set);
 }
 
 /** LA SORTIE UNIQUE des PNJ hébergés (`pnjsHeberges`) : chacun quitte les acteurs en jeu quand plus rien ne le porte —
@@ -2538,12 +2545,14 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
       steps = steps.map((x, k) => (k === i ? deStepResolved(x, de, deNuJete(de)) : x));
     }
     if (stepInteraction(steps[i]) === 'batch') {
-      steps = steps.map((x, k) => (k === i ? { ...x, participants: rollBatchParticipants(steps[i], false, (id) => resoutLaRangeeIci(get(), id)) } : x));
+      const attendues = steps[i].participants!;
+      const jetees = rollBatchParticipants(steps[i], false, (id) => resoutLaRangeeIci(get(), id));
+      if (jetees.some((r, k) => r !== attendues[k])) steps = steps.map((x, k) => (k === i ? { ...x, participants: jetees } : x));
     }
     if (!stepReady(steps[i], get())) {
       // « Tout résoudre » ne TRANCHE pas un CHOIX du joueur (dévier/subir, piéger…) et ne joue pas une
-      // jet que son geste seul joue (#1765) : on s'arrête dessus.
-      set({ pendingCascade: { ...fondu, participants: steps, seq, cursor: i } });
+      // jet que son geste seul joue (#1765) : on s'arrête dessus, sans rien écrire quand rien n'a changé.
+      if (steps !== p.participants || i !== p.cursor) set({ pendingCascade: { ...fondu, participants: steps, seq, cursor: i } });
       return null;
     }
     // Le slot EN PHASE avec ce pilote, curseur sur l'étape validée : une suite ou une étape que l'applier confie à la

@@ -7,7 +7,7 @@ import { lancer, leFait, poserLeBancDeLExpedition, resoudreLeTour } from '../../
 import type { CaractereDeChef } from '../../data/schemas/grammaire/jauge';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { tenantDe } from '../../engine/factions';
-import { GUILDE, LIGUE } from '../../engine/factionsDeTest.testkit';
+import { GUILDE, LIGUE, factionDeTest } from '../../engine/factionsDeTest.testkit';
 import { redigerLEntree } from '../../hote/journal';
 import type { JeuOuvert, PartieAuGroupe } from '../../hote/partie';
 import { rencontreEnScene } from '../../hote/rencontreEnScene';
@@ -18,12 +18,21 @@ import { engage } from '../creation/engagement.testkit';
 import type { TemperamentsAuCroisement } from '../croisement';
 import { preferenceDef } from '../preferences';
 import { COMPTOIR, RUINES, carteAuSite } from '../sites.testkit';
+import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 import { CONQUERANTS, REGLAGE, jeu, jouerLesOps, poserSous } from '../tourDeCampagne.testkit';
 import { ecrireLaVie } from '../viesDesChefs';
 import { type ReglageDuTour } from './etat';
 import { ordresDuSiege, siegesEnAttente } from './sieges';
 
-poserLeBancDeLExpedition({}, { gardes: false });
+const EN_GUERRE = [GUILDE, LIGUE].map((id) => ({ faction: { id }, attitude: 'guerre' }));
+const TIERCE = factionDeTest('tierce-de-fixture'), QUARTE = factionDeTest('quarte-de-fixture');
+const SOURCE = { book: 'livre-de-base', page: 1 };
+const LA_TIERCE = { type: 'factions', id: TIERCE, label: 'La tierce', source: SOURCE, relations: EN_GUERRE };
+const LA_QUARTE = { type: 'factions', id: QUARTE, label: 'La quarte', source: SOURCE, relations: [...EN_GUERRE, { faction: { id: TIERCE }, attitude: 'guerre' }] };
+poserLeBancDeLExpedition({}, { gardes: false, factions: [LA_TIERCE, LA_QUARTE] });
+/** Un troisième lieu, que tient la tierce. */
+const MOULIN = lieuDeTest('defense-moulin');
+const CARTE_A_TROIS = ((carte) => ({ ...carte, places: [...carte.places, { id: MOULIN, label: 'Moulin', pos: { x: 5, y: 5 }, scene: { id: `scene-${MOULIN}` }, tenant: { faction: { id: TIERCE } } }] }))(carteAuSite());
 
 const TEMPERAMENTS: TemperamentsAuCroisement = {
   orgueil: { rapport: 0.5 }, ambition: { rapport: 1, lieuAPrendre: true }, interet: { rapport: 1.5 }, devoir: { guerre: true, sien: true },
@@ -32,8 +41,8 @@ const DEFENDU = { ...REGLAGE, croisement: TEMPERAMENTS, defense: true } satisfie
 const { defense: _, ...SANS_DEFENSE } = DEFENDU;
 const TENEURS = { ...CONQUERANTS, ordres: { buts: {}, portee: 10 } };
 
-function lancee(reglage: ReglageDuTour = DEFENDU): PartieAuGroupe {
-  const o = lancer(carteAuSite(), { ...jeu(reglage), profilsDeCompagnie: { teneurs: TENEURS } } as unknown as JeuOuvert);
+function lancee(reglage: ReglageDuTour = DEFENDU, carte = carteAuSite()): PartieAuGroupe {
+  const o = lancer(carte, { ...jeu(reglage), profilsDeCompagnie: { teneurs: TENEURS } } as unknown as JeuOuvert);
   preferenceDef('combat-cadence')!.set('manuel');
   onTestFinished(() => { preferenceDef('combat-cadence')!.set('auto'); o.partie.fermer(); });
   return o;
@@ -130,5 +139,28 @@ describe('la bande de l’ordinateur rentre selon le caractère de son chef (MyE
     for (const id of [g, l]) deCaractere(id, 'devoir');
     resoudreLeTour(o);
     expect([leFait(o, 'defense').length, batailles(o)]).toEqual([1, [[COMPTOIR, [g, l].sort()]]]);
+  }, 60_000);
+
+  it('deux bandes parties l’une chez l’autre, chacune son lieu envahi par une troisième : chacune rentre, et se bat contre celle qui y est restée', () => {
+    const o = lancee();
+    const [g, l] = [bande(o, GUILDE, 'Guilde', RUINES), bande(o, LIGUE, 'Ligue', COMPTOIR)];
+    const [d, c] = [bande(o, TIERCE, 'Tierce', RUINES), bande(o, QUARTE, 'Quarte', COMPTOIR)];
+    jouerLesOps(o, { op: 'changerDeTenant', lieu: { lieu: { id: RUINES } }, tenant: { faction: { id: LIGUE } } } as GameOp);
+    for (const id of [g, l, c, d]) deCaractere(id, 'devoir');
+    resoudreLeTour(o);
+    expect(batailles(o).sort()).toEqual([[COMPTOIR, [g, c].sort()], [RUINES, [l, d].sort()]].sort());
+  }, 60_000);
+
+  it('trois bandes parties en rond l’une chez l’autre, une quatrième chez la première : nul lieu envahi dont la bande soit restée ailleurs, chacune en une seule bataille', () => {
+    const o = lancee(DEFENDU, CARTE_A_TROIS);
+    jouerLesOps(o, { op: 'changerDeTenant', lieu: { lieu: { id: RUINES } }, tenant: { faction: { id: LIGUE } } } as GameOp);
+    const tenues = [[bande(o, GUILDE, 'Guilde', RUINES), COMPTOIR], [bande(o, LIGUE, 'Ligue', MOULIN), RUINES], [bande(o, TIERCE, 'Tierce', COMPTOIR), MOULIN]];
+    const quarte = bande(o, QUARTE, 'Quarte', COMPTOIR);
+    for (const id of [...tenues.map(([b]) => b), quarte]) deCaractere(id, 'devoir');
+    resoudreLeTour(o);
+    const rentrees = leFait(o, 'defense').map(({ fait }) => (fait as { compagnie: { id: string } }).compagnie.id);
+    expect(rentrees).toContain(tenues[0][0]);
+    for (const [b, lieu] of tenues) expect([rentrees.includes(b), batailles(o).some(([l, camps]) => l === lieu && camps.includes(b))], b).toEqual(Array(2).fill(rentrees.includes(b)));
+    expect(new Set(batailles(o).flatMap(([, camps]) => camps)).size).toBe(batailles(o).flatMap(([, camps]) => camps).length);
   }, 60_000);
 });

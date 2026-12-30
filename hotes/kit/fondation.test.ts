@@ -23,7 +23,7 @@ const blason: Blason = { champ: '#aa0000' };
 
 const faction = (id: string, nom: string, { refus = null, presse = false }: { refus?: string | null; presse?: boolean } = {}): Entite => ({
   ...entite(`faction/${id}`, nom, [
-    ligne('court', `${nom}, en court`), ligne('texte', `Ce que sont ${nom}`), puce('depart', 'Départ', `Chez ${nom}`), puce('especes', 'Qui entre', 'Nains'), puce('effectif', 'Effectif', '12 au plus'),
+    ligne('court', `${nom}, en court`), ligne('texte', `Ce que sont ${nom}`), puce('depart', 'Départ', `Chez ${nom}`), puce('especes', 'Recrues', 'Nains'), puce('effectif', 'Effectif', '12 au plus'),
     puce(`ennemi/${id === 'a' ? 'b' : 'a'}`, 'Ennemis', 'Un rival'), portraitDe(`${id}-1`), portraitDe(`${id}-2`), bouton(`choisir/${id}`, 'Fonder', { faction: id }, presse, refus),
   ]), blason,
 });

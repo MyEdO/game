@@ -422,6 +422,7 @@ export const jets = {
   'instructionDestinee.suffocation': 'Suffocation',
   'instructionDestinee.bannissement': 'Bannissement',
   'instructionDestinee.dissolution': 'Dissolution',
+  'instructionDestinee.captivite': 'Mort en captivité',
   // ── #2389 — VERDICTS des dés de monde lus en seuil (`noyau/pendings.SeuilVerdict`).
   'seuil.acheteurTrouve': 'acheteur trouvé',
   'seuil.aucunAcheteur': 'aucun acheteur',
@@ -537,6 +538,8 @@ export const jets = {
   'opt.poursuite.nePasGener': 'Ne gêner personne',
   'opt.poursuite.avanceDuCoup': 'S’il quitte le combat, un Test dit son avance ; le coup y ajoute {dr} DR.',
   'opt.poursuite.avanceTestee': 'S’il quitte le combat, un Test dit son avance.',
+  'opt.course.resterAuPas': 'Rester au pas',
+  'opt.course.forcer': 'Rouler à pleine vitesse',
   'opt.course.negocier': 'Le négocier',
   'opt.course.contourner': 'Le contourner',
   'opt.course.contournerDetail': 'Le détour coûte le reste du Round.',

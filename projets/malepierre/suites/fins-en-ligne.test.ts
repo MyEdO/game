@@ -7,12 +7,11 @@ import { t } from '../../../src/i18n';
 import { aneantir, aneantirLeGroupe, changer, neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { lire, livrer, pagesEnLigne, RESTER } from '../../../hotes/pions/enLigne.testkit';
 import { AUX_ORDRES } from '../../../hotes/pions/joueurDeCampagne.testkit';
-import { demarrer } from '../page';
-import { partie } from '../partie';
 import { ESHIN, IA_EN_LIGNE, MORDHEIM, SIGMAR, nomDe } from './bandes.testkit';
+import { RESUMEE } from './resumee.testkit';
 
 const { enCite, fermerLesPages, joueur, monde, recue, tenirLesPages } = pagesEnLigne({
-  demarrer, partie, deMarc: MORDHEIM, dAnna: SIGMAR, reduire: (monde, factions) => neGarderQue(monde, { factions, ...IA_EN_LIGNE }),
+  ...RESUMEE, deMarc: MORDHEIM, dAnna: SIGMAR, reduire: (monde, factions) => neGarderQue(monde, { factions, ...IA_EN_LIGNE }),
 });
 
 type Joueur = ReturnType<typeof joueur>;

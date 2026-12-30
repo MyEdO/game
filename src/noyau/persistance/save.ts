@@ -77,6 +77,7 @@ import { coeurSchema, etatPoseAuLieuSchema } from '../../data/schemas/grammaire/
 import { essaiDArmureSchema } from '../../data/schemas/grammaire/valeurs/armure';
 import { sizeCategorySchema } from '../../data/schemas/grammaire/valeurs/profil';
 import { statutSchema } from '../../data/schemas/grammaire/valeurs/recolte';
+import { gabaritAppliqueSchema } from '../../data/schemas/grammaire/gabaritDeCreature';
 import { meteoImposeeSchema, meteoMarineSchema } from '../../data/schemas/grammaire/valeurs/meteo';
 import { champsDeSourceNeuve } from '../../data/schemas/grammaire/mecanique/tests';
 import { expertConnuSchema } from '../../data/schemas/grammaire/mecanique/valeursDOp';
@@ -253,7 +254,7 @@ function successionValide(valeur: unknown, nombreParticipants: number): boolean 
 }
 
 const sourceDeLaCauseSchema = z.strictObject({
-  kind: z.enum(Object.keys(CATEGORY_BY_SOURCE_KIND)), id: z.string().min(1),
+  kind: z.enum(Object.keys(CATEGORY_BY_SOURCE_KIND)), id: z.string().min(1), tue: z.literal(true).optional(),
   lancer: z.strictObject({ parId: z.string().min(1), dr: z.number(), drDOption: z.number().optional() }).optional(),
 });
 const causeDuDecesSchema = z.discriminatedUnion('genre', [
@@ -266,6 +267,7 @@ const causeDuDecesSchema = z.discriminatedUnion('genre', [
   z.strictObject({ genre: z.literal('suffocation') }),
   z.strictObject({ genre: z.literal('bannissement'), source: sourceDeLaCauseSchema.optional() }),
   z.strictObject({ genre: z.literal('dissolution') }),
+  z.strictObject({ genre: z.literal('captivite'), source: sourceDeLaCauseSchema }),
 ]);
 
 const dossiersDeDestineeSchema = z.record(idHerosDeSuccession, z.strictObject({
@@ -392,6 +394,7 @@ const captifsAReglerSchema = z.array(z.union([
   z.strictObject({ captif: z.string().min(1), sort: z.literal('rachat'), montant: z.int().positive() }),
   z.strictObject({ captif: z.string().min(1), sort: z.literal('enrolement'), hommes: z.int().nonnegative(), essai: z.number() }),
   z.strictObject({ captif: z.string().min(1), sort: z.literal('echange'), contre: z.string().min(1) }),
+  z.strictObject({ captif: z.string().min(1), sort: z.literal('voie'), activite: idDe('activity') }),
   z.strictObject({ verse: z.int().positive(), lieu: idDeLieuSchema, gardien: z.string().min(1).optional() }),
 ])).optional();
 
@@ -762,7 +765,7 @@ const champsDeLEtatDEtape = {
     ravitailles: z.record(z.string(), z.array(z.string())), integrite: integriteDuLieuSchema.optional(), close: z.literal(true).optional(),
   }).optional(),
   extendedProgress: z.number().nonnegative().optional(),
-  diseasesAtStart: z.array(z.string()).optional(),
+  diseasesAtStart: z.array(z.string()),
   vivresGates: z.literal(true).optional(),
   etapeDesBetes: z.literal(true).optional(),
   montureEnFuite: z.strictObject({ possessionUid: z.string(), cause: z.looseObject({ category: z.string(), id: z.string() }) }).optional(),
@@ -821,7 +824,9 @@ const tourDeCampagneSchema = z.strictObject({
   trajets: z.record(z.string(), z.strictObject({
     route: z.string(), mode: z.string(), depuis: refDeLieuEtatSchema, vers: refDeLieuEtatSchema, depart: z.number(), heures: z.number().positive(), H: z.number().positive(), arrivee: z.number(),
     aConfronterDepuis: z.number(), tranchesJugees: z.int().nonnegative(), faitDuDepart: z.int().nonnegative(), ...champsDeLEtatDEtape,
+    contourne: z.literal(true).optional(),
     piste: z.strictObject({ routes: z.array(z.string()).min(1), apres: z.number() }).optional(),
+    assaillants: z.array(z.strictObject({ profil: ref('creature'), effectif: z.int().positive(), gabarits: z.array(gabaritAppliqueSchema).min(1).optional() })).min(1).optional(),
   }).refine(({ depart, arrivee, aConfronterDepuis }) => depart < arrivee && depart <= aConfronterDepuis)),
   rencontres: z.array(z.union([
     z.strictObject({ lieu: refDeLieuEtatSchema, rixe: z.literal(true).optional(), rase: z.literal(true).optional(), ...champsDeLaRencontre } satisfies ChampsDe<Extract<RencontreDuTour, { camps: unknown; lieu: unknown }>>),
@@ -883,7 +888,7 @@ const expertsRefuses = (data: DonneesDeSave, cat: Catalogue): boolean =>
 const faitsDuTourSchema = z.array(z.strictObject({
   rang: z.int().nonnegative(),
   fait: z.looseObject({
-    genre: z.enum({ construction: 'construction', 'solde-du-lieu': 'solde-du-lieu', ordre: 'ordre', approche: 'approche', 'siege-d-une-place': 'siege-d-une-place', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', croisement: 'croisement', defense: 'defense', eclaireur: 'eclaireur', fouille: 'fouille', piste: 'piste', repli: 'repli', 'plans-suivis': 'plans-suivis', 'hommes-equipes': 'hommes-equipes', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', rumeur: 'rumeur', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer', delit: 'delit', chasse: 'chasse', embuscade: 'embuscade', rapport: 'rapport', pertes: 'pertes', 'garnison-repliee': 'garnison-repliee', 'garnison-rejointe': 'garnison-rejointe', 'equipe-rentree': 'equipe-rentree', 'poste-vacant': 'poste-vacant', 'poste-pris': 'poste-pris', releve: 'releve', aguerris: 'aguerris', 'recrues-formees': 'recrues-formees', 'travail-fini': 'travail-fini', 'humeur-du-lieu': 'humeur-du-lieu', entente: 'entente', 'loyaute-d-un-chef': 'loyaute-d-un-chef', defection: 'defection', accord: 'accord', franche: 'franche', 'affaire-tranchee': 'affaire-tranchee', 'siege-de-ville': 'siege-de-ville', prisonniers: 'prisonniers', solde: 'solde', 'troupe-partie': 'troupe-partie', 'pays-du-lieu': 'pays-du-lieu', refugies: 'refugies', deserteurs: 'deserteurs', 'bande-partie': 'bande-partie' } satisfies { [G in FaitDuTour['genre']]: G }),
+    genre: z.enum({ construction: 'construction', 'solde-du-lieu': 'solde-du-lieu', ordre: 'ordre', approche: 'approche', 'siege-d-une-place': 'siege-d-une-place', depart: 'depart', arrivee: 'arrivee', rencontre: 'rencontre', issue: 'issue', croisement: 'croisement', defense: 'defense', coffre: 'coffre', eclaireur: 'eclaireur', fouille: 'fouille', piste: 'piste', repli: 'repli', 'plans-suivis': 'plans-suivis', 'hommes-equipes': 'hommes-equipes', prise: 'prise', mort: 'mort', dissolution: 'dissolution', levee: 'levee', rumeur: 'rumeur', cloture: 'cloture', 'objectif-rempli': 'objectif-rempli', 'objectif-echoue': 'objectif-echoue', 'expedition-partie': 'expedition-partie', 'expedition-rentree': 'expedition-rentree', 'expedition-perdue': 'expedition-perdue', 'grief-deplace': 'grief-deplace', 'grief-eteint': 'grief-eteint', 'contrat-offert': 'contrat-offert', oubli: 'oubli', 'reponse-rentree': 'reponse-rentree', 'bras-de-fer': 'bras-de-fer', delit: 'delit', chasse: 'chasse', embuscade: 'embuscade', rapport: 'rapport', pertes: 'pertes', 'garnison-repliee': 'garnison-repliee', 'garnison-rejointe': 'garnison-rejointe', 'equipe-rentree': 'equipe-rentree', 'poste-vacant': 'poste-vacant', 'poste-pris': 'poste-pris', releve: 'releve', aguerris: 'aguerris', 'recrues-formees': 'recrues-formees', 'travail-fini': 'travail-fini', 'humeur-du-lieu': 'humeur-du-lieu', entente: 'entente', 'loyaute-d-un-chef': 'loyaute-d-un-chef', defection: 'defection', accord: 'accord', franche: 'franche', 'affaire-tranchee': 'affaire-tranchee', 'siege-de-ville': 'siege-de-ville', prisonniers: 'prisonniers', solde: 'solde', 'troupe-partie': 'troupe-partie', 'pays-du-lieu': 'pays-du-lieu', refugies: 'refugies', deserteurs: 'deserteurs', 'bande-partie': 'bande-partie' } satisfies { [G in FaitDuTour['genre']]: G }),
     numero: z.int().positive(),
     origine: z.int().nonnegative().optional(),
     grief: z.strictObject({ objet: designeSchema, poursuite: designeSchema }).optional(),
@@ -1050,10 +1055,11 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const intrigueSchema = z.strictObject({ ...champsDeLEtatDIntrigue, demasque: sceneFlowSchema.optional() }).check(controleDeLaMethode).optional();
   if (![...data.objectives, ...data.objectifsSoldes].every((o) => parserSousCatalogue(intrigueSchema, o.intrigue, cat).success)) return true;
   for (const compagnie of data.compagnies ?? []) {
-    if ((compagnie.position && !resolu(compagnie.position)) || !travailSchema.safeParse(compagnie.travail).success || !ventesSchema.safeParse(compagnie.ventes).success
-      || !routesFiniesSchema.safeParse(compagnie.routesFinies).success || !captifsAReglerSchema.safeParse(compagnie.captifsARegler).success
+    if ((compagnie.position && !resolu(compagnie.position)) || !travailSchema.safeParse(compagnie.travail).success || !ventesSchema.safeParse(compagnie.ventes).success || !parserSousCatalogue(recordDIds('trapping', z.int().positive()).optional(), compagnie.coffre, cat).success
+      || !routesFiniesSchema.safeParse(compagnie.routesFinies).success || !parserSousCatalogue(captifsAReglerSchema, compagnie.captifsARegler, cat).success
       || !parserSousCatalogue(refs('maladie').optional(), compagnie.maladiesDeLaRegion, cat).success) return true;
-    if ([compagnie.vaincue, compagnie.cachee, compagnie.candidats, compagnie.garde].some((marque) => marque !== undefined && (marque !== true || !compagnie.position))) return true;
+    if ([compagnie.vaincue, compagnie.cachee, compagnie.candidats].some((marque) => marque !== undefined && (marque !== true || !compagnie.position))) return true;
+    if (compagnie.garde !== undefined && (compagnie.garde !== true || (!compagnie.position && !data.tourDeCampagne?.rencontres.some((r) => 'camps' in r && !('lieu' in r) && r.camps.flat().includes(compagnie.id))))) return true;
     if (compagnie.assiege !== undefined && (!z.number().max(data.gameTime).safeParse(compagnie.assiege).success || !compagnie.position)) return true;
     if (!parserSousCatalogue(effectifDuLieuSchema.optional(), compagnie.effectif, cat).success || !soldeSchema.safeParse(compagnie.solde).success
       || !parserSousCatalogue(z.strictObject({ membre: z.string().min(1), vie: vieDeChefSchema }).optional(), compagnie.chef, cat).success) return true;

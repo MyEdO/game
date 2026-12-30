@@ -5,14 +5,14 @@ import { type EcranDeLaCarte, ICONES_DE_LA_CARTE, ouvrirLEcranDeLaCarte } from '
 import { groupeALaTable } from '../../../src/hote/joueurDeCampagne';
 import { t } from '../../../src/i18n';
 import { quandDuMonde } from '../../../src/hote/projection';
-import { bandeEnScene, enScene, jourDeRoute } from '../../../src/hote/enScene';
+import { bandeEnScene, bourseDeLaBande, enScene, jourDeRoute } from '../../../src/hote/enScene';
 import { dessinDeLIcone } from '../../../src/hote/icones';
 import { cartesDesHeros } from '../../kit/lieuOuvert';
 import { dessinerLesElements, journalAuPied } from '../../kit/elements';
 import { glose } from '../../kit/textes';
 import type { GesteEnRond } from '../../kit/kit';
 import { citeEnScene } from '../../../src/hote/citeEnScene';
-import { alleger, auPied, bourseDeLaBande } from './compagnie';
+import { alleger, auPied } from './compagnie';
 import { COMMANDES } from '../../kit/commandes';
 import { OUVRIR_LE_MENU } from '../../kit/ouverture';
 import { semaineQuiPasse } from '../../../src/hote/bilanDeLaSemaine';

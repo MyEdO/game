@@ -2,7 +2,7 @@
    `recrutementDeScene.ts`, MyEdO/game#7827) : le plateau en plein écran, ce qui s'en dit autour, et où se range chaque pièce
    (`piecesDeScene.css`). Un écran étroit et un téléphone, à la fin, rangent autrement. */
 .grande-scene {
-  position: fixed; inset: 0; z-index: 20; overflow: hidden; isolation: isolate; background: var(--gs-nuit); color: var(--gs-os);
+  position: fixed; inset: 0; z-index: 20; overflow: clip; isolation: isolate; background: var(--gs-nuit); color: var(--gs-os);
   font: max(16px, calc(21 * var(--u)))/1.38 Alegreya, serif;
 }
 .grande-scene[hidden] { display: none; }
@@ -231,6 +231,20 @@
 :is(.gs-compagnie, .gs-semaine, .gs-bilan) > header > .gs-outils { grid-area: 1 / 2 / 3 / 3; }
 .gs-ecran:is(.gs-compagnie, .gs-semaine, .gs-bilan) > header > :is(.gs-refus, .gs-dit) { grid-area: 3 / 1 / 4 / 3; }
 .gs-compagnie { grid-template-columns: minmax(0, 1fr) calc(500 * var(--u)); }
+/* la réserve de la bande : son tas sur ce qu’il lui faut, et la course des autres */
+.gs-tas { align-self: center; justify-self: center; display: grid; gap: calc(34 * var(--u)); width: min(100%, calc(980 * var(--u))); padding: calc(30 * var(--u)) calc(40 * var(--u)); background: radial-gradient(closest-side, rgba(var(--gs-fond), .82), rgba(var(--gs-fond), .55) 70%, transparent); }
+.gs-tas-nous { display: grid; grid-template-columns: auto auto auto; align-items: baseline; column-gap: calc(18 * var(--u)); justify-self: center; }
+.gs-tas-nous > i { grid-row: 1 / 3; align-self: center; color: var(--gs-or); }
+.gs-tas-nous > i > svg { display: block; width: calc(130 * var(--u)); height: calc(130 * var(--u)); }
+.gs-tas-nous > b { font: 500 calc(110 * var(--u))/.9 "Grenze Gotisch", serif; }
+.gs-tas-nous > span { font: 500 max(18px, calc(40 * var(--u)))/1 "Grenze Gotisch", serif; color: var(--gs-os-2); }
+.gs-tas-nous > em { grid-column: 2 / 4; font: max(14px, calc(22 * var(--u)))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
+.gs-course { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(9 * var(--u)); }
+.gs-course > li { display: grid; grid-template-columns: calc(44 * var(--u)) minmax(0, 1fr) minmax(0, 1.2fr) calc(56 * var(--u)); align-items: center; gap: calc(16 * var(--u)); font: max(14px, calc(22 * var(--u)))/1.2 "Alegreya Sans", sans-serif; }
+.gs-course > li > svg { width: calc(44 * var(--u)); height: calc(44 * var(--u)); }
+.gs-course > li > b { font-weight: 500; }
+.gs-course > li > em { text-align: right; font: 500 max(16px, calc(28 * var(--u)))/1 "Grenze Gotisch", serif; }
+.gs-course > .nous { color: var(--gs-or); }
 .gs-rang { display: grid; grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr)); grid-auto-rows: minmax(calc(190 * var(--u)), calc(600 * var(--u))); align-content: safe center; gap: calc(8 * var(--u)); justify-self: center; width: 100%; max-width: calc(var(--colonnes) * 300 * var(--u)); min-height: 0; padding: calc(10 * var(--u)); box-sizing: border-box; overflow: hidden auto; scrollbar-width: thin; pointer-events: auto; }
 .grande-scene .gs-compagnon { box-sizing: border-box; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: calc(8 * var(--u)) calc(8 * var(--u)) calc(12 * var(--u)); border: calc(3 * var(--u)) solid transparent; text-align: center; text-shadow: 0 1px 8px rgb(var(--gs-contour)); }
 .gs-compagnon > .gs-pied { flex: 1; margin-bottom: calc(10 * var(--u)); }
@@ -311,11 +325,9 @@
 .gs-chrome .gs-comptes { width: calc(100% - 64 * var(--u)); border-collapse: collapse; font: max(16px, calc(23 * var(--u)))/1.3 Alegreya, serif; }
 .gs-comptes th { padding: calc(3 * var(--u)) 0; font-weight: 400; text-align: left; }
 .gs-comptes td { padding-left: calc(14 * var(--u)); font: 700 max(16px, calc(22 * var(--u))) "Alegreya Sans", sans-serif; color: var(--gs-marque); text-align: right; white-space: nowrap; }
-.gs-comptes em { font-style: normal; }
-.gs-comptes .depense > td { color: var(--gs-perte); }
+.gs-comptes .depense > * { color: var(--gs-perte); }
 .gs-comptes .recette > td { color: var(--gs-gain); }
-.gs-comptes .reste > * { padding-top: calc(8 * var(--u)); border-top: 1px solid var(--gs-rond); }
-.gs-comptes .reste > td { font: 500 calc(34 * var(--u)) "Grenze Gotisch", serif; }
+.gs-comptes .reste > * { padding-top: calc(8 * var(--u)); border-top: 1px solid var(--gs-rond); font-weight: 800; }
 /* la fiche : lui en pied sur ses mesures, sa page sous ses onglets, la chose pressée à droite */
 .gs-fiche { grid-template: auto auto auto minmax(0, 1fr) / calc(360 * var(--u)) minmax(0, 1fr) calc(430 * var(--u)); row-gap: calc(14 * var(--u)); }
 .gs-fiche > header { gap: calc(12 * var(--u)) calc(34 * var(--u)); }
@@ -472,6 +484,7 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-creation > .gs-panneau:last-child:not(:only-of-type) { max-height: 40vh; }
   .gs-creation > .gs-panneau:only-of-type { grid-area: 3 / 1 / 5 / 2; }
   .gs-chrome.gs-fondation > header > .gs-bourse { position: static; grid-area: 1 / 1; }
+  .gs-chrome:is(.gs-captifs, .gs-reserve) > header > .gs-bourse { position: static; grid-area: 2 / 2; justify-self: end; }
   .gs-fondation > header > .gs-outils { grid-area: 1 / 2 / 2 / 3; }
   :is(.gs-fondation, .gs-creation) .gs-appel { min-height: 44px; }
   .gs-chrome:is(.gs-fondation, .gs-creation) .gs-scores small { font-size: 14px; }
@@ -486,6 +499,8 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-compteur:not(.court) > span > button { flex: 1; min-width: 0; }
   .gs-compagnie { grid-template: auto minmax(0, .8fr) minmax(0, 1fr) / minmax(0, 1fr); }
   .gs-compagnie:has(.gs-troupe) { grid-template-rows: auto minmax(0, 1.15fr) minmax(0, 1fr); }
+  .gs-compagnie.gs-reserve { grid-template-rows: auto auto minmax(0, 1fr); }
+  .gs-tas { padding-block: 0 calc(10 * var(--u)); }
   .gs-semaine, .gs-bilan { display: flex; flex-direction: column; padding-bottom: 0; overflow: hidden auto; }
   :is(.gs-semaine, .gs-bilan) > *, .gs-cote > :is(.gs-panneau, .gs-pret) { flex: none; }
   .gs-semaine .gs-scores { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -494,7 +509,9 @@ h3 + .gs-entrees { flex: none; max-height: none; }
   .gs-pret { position: sticky; z-index: 2; bottom: 0; margin-top: 0; padding-block: calc(8 * var(--u)) calc(20 * var(--u)); background: rgba(var(--gs-fond), .95); }
   .gs-bande-en-semaine { grid-template-rows: auto auto; }
   .gs-compagnie > .gs-rang { grid-auto-rows: minmax(calc(330 * var(--u)), 1fr); align-content: stretch; }
-  .gs-compagnie .gs-scores { --par-rang: 5 !important; }
+  .gs-compagnie .gs-scores { --par-rang: 6 !important; }
+  .gs-compagnie:is(.gs-captifs, .gs-fondation) { grid-template-rows: auto minmax(0, .5fr) minmax(0, 1fr); }
+  .gs-compagnie:is(.gs-captifs, .gs-fondation) > .gs-rang { grid-auto-rows: minmax(calc(250 * var(--u)), 1fr); }
   .gs-bande-en-semaine > .gs-rang { grid-auto-rows: calc(400 * var(--u)); margin-top: 0; padding-top: calc(10 * var(--u)); overflow: visible; }
   .gs-hommes > div { grid-template-columns: minmax(0, 1fr); max-height: none; }
   .gs-vecu { overflow: visible; }

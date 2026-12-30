@@ -54,7 +54,7 @@ describe('les prisonniers en zones', () => {
       ]);
       expect(voies(chef).map((b) => b.presse)).toEqual([false, false, true, false, false]);
       const troupe = service(s, { choisi: 'captif/rang' }, 'captifs');
-      expect(voies(troupe)[2]).toMatchObject({ libelle: 'Les enrôler', exige: expect.stringMatching(/^Commandement contre Calme · \d+ hommes? et un par DR$/), prix: expect.stringMatching(/^\d+ contre \d+$/) });
+      expect(voies(troupe)[2]).toMatchObject({ libelle: 'Les enrôler', exige: expect.stringMatching(/^Commandement contre Calme · \d+ hommes? et un par DR$/), prix: expect.stringMatching(/^\d+ %$/) });
       expect(voies(troupe)[3].jeu).toMatchObject({ type: 'deciderDuCaptif', args: [groupeDe(o), 'rang', 'liberation'] });
     });
   });

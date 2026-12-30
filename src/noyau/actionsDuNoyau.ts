@@ -78,6 +78,7 @@ import type {
   IdDeRoleABord,
   IdDeStation,
   IdDePoste,
+  IdDePosteAArmer,
   IdDeTraitNaval,
   IdDeVehicule,
   IdDeCompetence,
@@ -605,6 +606,12 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   deciderDuCaptif: (compagnie: IdDeCompagnie, captif: IdDeCaptif, sort: import('./sortDesCaptifs').SortDUnCaptif) => void;
   /** Elle rend le captif `rendu` contre `recu`, un des siens que garde l'IA. Refus DIT (`refusDEchanger`). MyEdO/game#7707 */
   echangerDesCaptifs: (compagnie: IdDeCompagnie, rendu: IdDeCaptif, recu: IdDeCaptif) => void;
+  /** Elle finit la captivité du captif `captif` par l'Activité `activite` de sa faction. Refus DIT (`refusDeFinir`). MyEdO/game#5215 */
+  deciderDeLaCaptivite: (compagnie: IdDeCompagnie, captif: IdDeCaptif, activite: IdDActivite) => void;
+  /** La compagnie `compagnie` vend `nombre` exemplaires de `objet` de son coffre (noyau/affairesDuCoffre). Refus DIT (`refusDeVendreDuCoffre`). MyEdO/game#5215 */
+  vendreDuCoffre: (compagnie: IdDeCompagnie, objet: IdDObjetDuCatalogue, nombre: number) => void;
+  /** Elle s'en sert par l'Activité `activite` de sa faction (`factions.usages`). Refus DIT (`refusDUtiliser`). MyEdO/game#5215 */
+  utiliserLeCoffre: (compagnie: IdDeCompagnie, activite: IdDActivite) => void;
   /** Elle paie la rançon, ou l'amende, du sien `captif`. Refus DIT (`refusDeRacheter`). DSLF 090 l.9 ; MyEdO/game#7707 */
   racheterLeSien: (compagnie: IdDeCompagnie, captif: IdDeCaptif) => void;
   /** Le détenu `captif` de la compagnie `compagnie` tente l'évasion au tour de campagne. Refus DIT (`refusDeSEvader`). DSLF 095 ; MyEdO/game#7707 */
@@ -694,22 +701,28 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   menagerLaBete: (possessionUid: IdDePossession) => void;
   /** Abandon (§6, décision №4) — pose `destroyed`, confirmation côté appelant. */
   cederLaPossession: (possessionUid: IdDePossession) => void;
+  /** Le groupe prend la mer sur le navire possédé ; le sien reste à quai, au registre des possessions. MyEdO/game#7899 */
+  armerLeNavire: (possessionUid: IdDePossession) => void;
+  /** Laisse le navire de campagne à quai, au registre des possessions. MyEdO/game#7899 */
+  desarmerLeNavire: () => void;
+  /** Monte à quai l'engin possédé au poste d'un navire du groupe ; la pièce qui y était devient l'engin de son propriétaire. DPG 27 l.96 */
+  monterLaPiece: (possessionUid: IdDePossession, posteAArmer: IdDePosteAArmer) => void;
   /** Ouvre l'écran Port si le groupe est à un lieu portuaire de la carte avec un navire de campagne. */
   ouvrirLePort: () => void;
   /** MDG 15 l.301-305 */
   ouvrirEntretienDuNavire: () => void;
   /** La plongée du navire de campagne en mer, par pas de dix minutes (`plongee.plongerEnMer`). DPG 30 l.107-119 */
   plongerEnMer: () => void;
-  /** Confie la coque au chantier du lieu. MDG 13 l.641 ; MSRC 7 l.111 ; EDOC 07 l.351-355 */
-  reparerLeNavire: () => void;
-  /** Le groupe répare lui-même la coque au chantier du lieu, par un Test de Métier. MDG 13 l.639-641 ; MSRC 7 l.109-111 ; EDOC 07 l.351-355 */
-  reparerParLeGroupe: () => void;
-  /** Le groupe répare son appareil avec les moyens du bord. EER 014 l.115 ; DPG 28 l.25 */
-  reparerEnRoute: () => void;
+  /** Confie la coque du navire de campagne, ou du véhicule possédé `vehiculeUid`, au chantier du lieu. MDG 13 l.641 ; MSRC 7 l.111 ; EDOC 07 l.351-355 */
+  reparerLeNavire: (vehiculeUid?: IdDePossession) => void;
+  /** Le groupe répare lui-même la coque du navire de campagne, ou du véhicule possédé `vehiculeUid`, au chantier du lieu, par un Test de Métier. MDG 13 l.639-641 ; MSRC 7 l.109-111 ; EDOC 07 l.351-355 */
+  reparerParLeGroupe: (vehiculeUid?: IdDePossession) => void;
+  /** Le groupe répare son appareil avec les moyens du bord, ou les avaries du véhicule possédé `vehiculeUid`. EER 014 l.115 ; DPG 28 l.25 ; EDOC 07 l.253-286, l.355 */
+  reparerEnRoute: (vehiculeUid?: IdDePossession) => void;
   /** Carène en cale sèche (Salissures, MDG 13 l.150-159). */
   carenerLeNavire: () => void;
-  /** Installe une Amélioration navale (coût par bande de Taille, MDG 12). */
-  installerLAmelioration: (traitId: IdDeTraitNaval, units?: number, modele?: IdDeVehicule) => void;
+  /** Installe une Amélioration au navire de campagne, ou au véhicule possédé `vehicule`, par l'artisan ou (`parLeGroupe`) au Test étendu du groupe. MDG 12 l.197-366 ; EW 20 */
+  installerLAmelioration: (traitId: IdDeTraitNaval, units?: number, modele?: IdDeVehicule, vehicule?: IdDePossession, parLeGroupe?: boolean) => void;
   /** Recrute `count` PNJ salariés au rôle `roleId` (escale-hub #228 — barème `crew-roles.json`, MDG 14 l.293-302). */
   recruterLEquipage: (roleId: IdDeRoleABord, count?: number) => void;
   /** Débarque `count` PNJ salariés du rôle `roleId` (#228). */

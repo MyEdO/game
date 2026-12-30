@@ -52,7 +52,7 @@ export const BENEDICTION: EntreeVivante<SpellData> = {
 export const COLERE = { vision: 'Vision de fixture', avertissement: 'Avertissement de fixture', chatiment: 'Châtiment de fixture' } as const;
 
 /**
- * Pose, pour chaque test du fichier, les sorts de fixture, la Colère des dieux de fixture et les sorties d'État qu'elle
+ * Pose, pour les tests du fichier, les sorts de fixture, la Colère des dieux de fixture et les sorties d'État qu'elle
  * fait jouer :
  *  - 01-10 : un Test de Résistance, Sonné à l'échec ;
  *  - 11-80 : rien ;

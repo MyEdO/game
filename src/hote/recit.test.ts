@@ -54,8 +54,8 @@ function finDuCombat(groupe: Combatant[], enBataille: Combatant[], victoire: Par
 const VAINCUS = [{ nom: fixtureText('Orc'), count: 2, enVue: true }, { nom: fixtureText('Gobelin'), count: 1, enVue: true }];
 const SANS_ARGENT = { gold: 0, silver: 0, brass: 0 };
 const OBJETS = [
-  { uid: 'L0', label: fixtureText('Hache'), magic: false, effect: { type: 'giveTrapping', custom: 'Hache' } },
-  { uid: 'L1', label: fixtureText('Arc'), magic: false, effect: { type: 'giveTrapping', custom: 'Arc' } },
+  { uid: 'L0', label: fixtureText('Hache'), effect: { type: 'giveTrapping', custom: 'Hache' } },
+  { uid: 'L1', label: fixtureText('Arc'), effect: { type: 'giveTrapping', custom: 'Arc' } },
 ] as never;
 
 /** Les textes d'une zone : une ligne, son texte ; une entité, son nom et ses lignes ; un bouton, son libellé. */
@@ -87,7 +87,7 @@ describe('recitDeLaFenetre : la victoire', () => {
   it('titre, pertes, vaincus, butin et geste : chaque zone contient exactement ce que la fenêtre offre', () => {
     const banc = victoire({ xp: { kurt: 20, berta: 20, lotte: 20 }, gold: { gold: 0, silver: 14, brass: 6 } });
     const r = recitDeLaFenetre(banc.getState())!;
-    expect(titreDe(r)).toEqual([['Victoire', 'reussite', ['20 PX pour chaque membre', '14/6 répartis entre les bourses']]]);
+    expect(titreDe(r)).toEqual([['Victoire', 'reussite', ['20 PX pour chaque membre', '14 pistoles 6 sous répartis entre les bourses']]]);
     expect(textes(r['recit.pertes'])).toEqual([
       ['kurt', [['Mort', 'echec']]],
       ['berta', [['Nez cassé', 'echec'], ['Main/bras amputé', 'echec']]],
@@ -132,8 +132,8 @@ describe('recitDeLaFenetre : la victoire', () => {
 });
 
 describe('recitEnScene (MyEdO/game#7875)', () => {
-  const lignes = ['c1', 'c2', 'c3'].map((uid) => ({ uid, label: fixtureText('Corde'), magic: false, transfert: { porteur: 'o1', lot: [{ uid: `o-${uid}`, label: fixtureText('Corde'), kind: 'misc', qualities: [], enc: 1, equipped: false }] } }));
-  const hache = { uid: 'h1', label: fixtureText('Hache'), magic: false, transfert: { porteur: 'o1', lot: [{ uid: 'o-h1', label: fixtureText('Hache'), kind: 'misc', qualities: [], enc: 2, equipped: false }] } };
+  const lignes = ['c1', 'c2', 'c3'].map((uid) => ({ uid, label: fixtureText('Corde'), transfert: { porteur: 'o1', lot: [{ uid: `o-${uid}`, label: fixtureText('Corde'), kind: 'misc', qualities: [], enc: 1, equipped: false }] } }));
+  const hache = { uid: 'h1', label: fixtureText('Hache'), transfert: { porteur: 'o1', lot: [{ uid: 'o-h1', label: fixtureText('Hache'), kind: 'misc', qualities: [], enc: 2, equipped: false }] } };
   const victoire = (pose: Partial<NonNullable<Jeu['pendingVictory']>> = {}) => {
     const groupe = [membre('kurt'), membre('berta')];
     return finDuCombat(groupe, [{ ...structuredClone(groupe[0]), dead: true, critEntriesSuffered: [CRITIQUE] }, structuredClone(groupe[1]), vaincu('o1', 'Orc'), vaincu('o2', 'Orc')], {

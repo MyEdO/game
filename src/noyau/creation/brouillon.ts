@@ -172,8 +172,9 @@ export interface CreatorDraft
   /** Clé de la procédure de création (`procedureDe`), posée à l'ouverture : celle de la règle `creation-5e` active,
    *  sinon celle du cœur de la partie (`coeurDeLaPartie`). */
   procedure: CleDeProgression;
-  /** Le brouillon crée un PNJ, important ou non (`Combatant.important`) ; absent, un Personnage Joueur. LDB 17 l.9 */
-  pnj?: { important?: true };
+  /** Le brouillon crée un PNJ, important ou non (`Combatant.important`), `false` pour un figurant (`usesSuddenDeath`, MyEdO/game#5979) ;
+   *  absent, un Personnage Joueur. LDB 17 l.9 */
+  pnj?: { important?: boolean };
   /** Les Espèces et les Carrières qu'admet l'origine choisie avant le personnage (`admisParLOrigine`), par id ; une liste
    *  absente les admet toutes. MyEdO/game#7883 */
   admis?: { especes?: string[]; carrieres?: string[] };

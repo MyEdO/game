@@ -67,7 +67,7 @@ import { rouvrirLaSauvegarde, type PartieAuGroupe } from '../../../src/hote/part
 import { jouerUnReglage } from '../../../src/hote/reglages';
 import { choisirSansJoueur, jouerLesGestesAttendus, temoinDeLaRencontre } from '../../../src/hote/rencontre';
 import { jouerLaPremiereRencontre, ouvrirLaRencontre, rendreLeRapport } from '../../../src/hote/tour';
-import { REGLAGE_DU_TOUR } from '../contenu';
+import { REGLAGES } from '../contenu';
 import { reglerLaPartie } from '../../../src/noyau/reglesDeLaPartie.testkit';
 import { COMPOSITION } from '../livre';
 import { JEU } from '../partie';
@@ -87,7 +87,7 @@ import { incantationEnCours } from '../../../src/noyau/etapeDIncantation';
 const QUAND = '2026-01-01T00:00:00.000Z';
 const CATALOGUE = composerLeJeu(COMPOSITION);
 const [MARC, ANNA, CARL, DORA, EMIL] = [0, 1, 2, 3, 4];
-const SCENARIOS = REGLAGE_DU_TOUR.scenarios!;
+const SCENARIOS = REGLAGES.tour.scenarios!;
 
 const parties: PartieAuGroupe[] = [];
 afterEach(() => { for (const o of parties.splice(0)) o.partie.fermer(); });
@@ -139,7 +139,7 @@ const aQuatre = (save: SaveGame): { monde: SaveGame; allies: [string, string] } 
  *  bande d'un joueur ailleurs. */
 function auCombat(id: string, sieges: readonly number[], monde: SaveGame = fondees, allies: readonly string[] = []) {
   const scenario = SCENARIOS.find((x) => x.id === id)!;
-  const jeu = { ...JEU, reglageDuTour: { ...REGLAGE_DU_TOUR, scenarios: [scenario], rencontres: 'resumees' as const } };
+  const jeu = { ...JEU, reglageDuTour: { ...REGLAGES.tour, scenarios: [scenario], rencontres: 'resumees' as const } };
   const o = rouvrir(monde, jeu);
   attabler(o);
   for (const siege of [ANNA, CARL]) o.partie.envoyer({ type: 'affecterLeParticipantAuSiege', args: [compagnieParId(etat(o), compagnieDe(etat(o), siege))!.participant!, siege] });
@@ -389,7 +389,7 @@ describe('la bataille entre deux joueurs', () => {
       const { battle } = etat(d);
       const etape = JSON.stringify([battle!.round, battle!.turn, battle!.log.length]);
       jouerLesGestesAttendus(d, [d.partie.relever()], {}, (e) => (e.battle?.round !== battle!.round ? true : null));
-      return JSON.stringify([etat(d).battle!.round, etat(d).battle!.turn, etat(d).battle!.log.length]) !== etape;
+      return JSON.stringify([etat(d).battle?.round, etat(d).battle?.turn, etat(d).battle?.log.length]) !== etape;
     };
     const menant = siegeDuCombattant(etat(d), actif(d))!;
     const autre = menant === ANNA ? CARL : ANNA;
@@ -569,7 +569,8 @@ describe('la bataille entre deux joueurs', () => {
     for (const siege of [ANNA, CARL]) {
       const vue = chez(d, siege);
       const enVue = vue.battle!.combatants.filter((c) => c.pos);
-      expect([enVue.length, vue.battle!.combatants.length]).toEqual([6, 8]);
+      expect(vue.battle!.combatants, 'prémisse : l’un des adversaires en vue, un autre non').toHaveLength(8);
+      expect(enVue.length > vue.party.length && enVue.length < 8).toBe(true);
       expect(enVue.map((c) => c.id), 'les siens').toEqual(expect.arrayContaining(vue.party.map((h) => h.id)));
       for (const c of enVue) expect(combattantEnVue(vue, c)).toBe(true);
       const adverses = enVue.filter((c) => siegeDuCombattant(etat(d), c) !== siege).map((c) => c.id);

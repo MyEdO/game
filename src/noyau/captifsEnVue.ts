@@ -12,11 +12,12 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, joursParSemaine } from '../engine/clock';
 import { troupesDe } from '../engine/effectifs';
-import { captifDAilleurs, CAPTIFS_PAR_GARDE, captifsEnJeu, conduiteEnvers, gardiensDe, prixDuCaptif, vivresParJour, type Captif } from './captifs';
+import { captifDAilleurs, captifsEnJeu, captifsParGarde, gardiensDe, prixDuCaptif, vivresParJour, voiesDeCaptivite, type Captif } from './captifs';
 import { compagnieParId, membresDebout, placeDuHeros } from './compagnies';
 import { jeteursDeLEvasion } from './evasionFlow';
-import { auxMainsDeLIA, factionGardienne, SEMAINES_DE_CAPTIVITE } from './prisonniers';
+import { auxMainsDeLIA, factionGardienne, semainesDeCaptivite, voieDeLIA } from './prisonniers';
 import {
+  chanceDEnrolement,
   decideDuCaptif,
   enrolesPar,
   epreuveDEnrolement,
@@ -26,6 +27,7 @@ import {
   refusDEchanger,
   refusDeDecider,
   refusDeRacheter,
+  refusDeFinir,
   refusDeSEvader,
   type SortDUnCaptif,
 } from './sortDesCaptifs';
@@ -69,16 +71,18 @@ function sortsDuCaptif(s: Partie, c: Captif, siens: readonly Captif[]) {
   const debout = membresDebout(s, groupe).length > 0;
   const epreuve = debout ? epreuveDEnrolement(s, groupe, c) : null;
   const orateur = epreuve?.etape.actorId === undefined ? undefined : placeDuHeros(s, epreuve.etape.actorId)?.heros;
+  const fins = voiesDeCaptivite(s, compagnieParId(s, groupe)?.faction);
   return {
     rancon: decider('rancon'),
     echange: echange(s, c, siens.filter((x) => auxMainsDeLIA(s, x) && c.faction !== undefined && factionGardienne(s, x) === c.faction), true),
-    enrolement: { ...decider('enrolement'), chance: epreuve?.etape.target ?? null, contre: epreuve?.base ?? null, hommes: orateur && c.lot && !c.lot.chef ? enrolesPar(s, c, orateur) : null },
-    justice: c.detenu || c.lot?.chef ? decider('justice') : null,
+    voies: (fins?.voies ?? []).map((voie) => ({ voie, ...geste('deciderDeLaCaptivite', [groupe, c.id, voie.id], refusDeFinir(s, groupe, c.id, voie.id)) })),
+    enrolement: fins ? null : { ...decider('enrolement'), chance: epreuve && chanceDEnrolement(epreuve, catalogueDu(s)), hommes: orateur && c.lot && !c.lot.chef ? enrolesPar(s, c, orateur) : null },
+    justice: !fins && (c.detenu || c.lot?.chef) ? decider('justice') : null,
     liberation: decider('liberation'),
   };
 }
 
-/** Ce que le groupe fait pour le sien `c`, et dans combien de jours l'IA le renvoie, ou le met à mort (`fatal`). */
+/** Ce que le groupe fait pour le sien `c`, et dans combien de jours l'IA le renvoie, ou finit sa captivité (`fin`, `voieDeLIA`). */
 function recours(s: Partie, c: Captif, gardes: readonly Captif[]) {
   const { compagnieDuGroupe: groupe, catalogue } = s;
   const faction = factionGardienne(s, c);
@@ -90,8 +94,8 @@ function recours(s: Partie, c: Captif, gardes: readonly Captif[]) {
     rachat: geste('racheterLeSien', [groupe, c.id], refusDeRacheter(s, groupe, c.id)),
     echange: echange(s, c, gardes.filter((x) => faction !== undefined && x.faction === faction), false),
     evasion: evasion ?? null,
-    renvoi: auxMainsDeLIA(s, c) ? Math.max(0, SEMAINES_DE_CAPTIVITE * joursParSemaine(catalogue) - (dayIndex(s.gameTime) - dayIndex(c.depuis))) : null,
-    fatal: conduiteEnvers(s, faction) === 'execution',
+    renvoi: auxMainsDeLIA(s, c) ? Math.max(0, semainesDeCaptivite(s) * joursParSemaine(catalogue) - (dayIndex(s.gameTime) - dayIndex(c.depuis))) : null,
+    fin: voieDeLIA(s, c) ?? null,
   };
 }
 
@@ -114,7 +118,7 @@ export function captifsEnVue(jeu: Jeu & Partial<CatalogueDeLaPartie>, choisi?: s
     lieu: { nom: place.label, clos: enceinteDuLieu(s, place) !== undefined, taille: place.taille ?? null, region: regionDe(s.worldMap!, { lieu: place.id })?.label ?? null },
     gardes: garde ? {
       tous: gardes.map((c) => vu(s, c)), vu: vu(s, garde), sorts: sortsDuCaptif(s, garde, siens), nombre: gardes.reduce((n, c) => n + c.nombre, 0), deGarde,
-      garde: { tenus: ensemble, parHomme: CAPTIFS_PAR_GARDE, places: hommes * CAPTIFS_PAR_GARDE, vivres: vivresParJour(s, garde, ensemble) },
+      garde: { tenus: ensemble, parHomme: captifsParGarde(s), places: hommes * captifsParGarde(s), vivres: vivresParJour(s, garde, ensemble) },
     } : null,
     siens: sien ? { tous: siens.map((c) => vu(s, c)), vu: vu(s, sien), recours: recours(s, sien, gardes), nombre: siens.reduce((n, c) => n + c.nombre, 0) } : null,
   };

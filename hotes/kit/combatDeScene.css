@@ -186,6 +186,16 @@
 /* ce qui vient de se passer, sous l'objectif */
 .en-scene .combat-ecran .annonce-du-coup { top: 160px; max-width: calc(100% - 32px); }
 
+/* ce qui survient dans la bataille : annoncé en grand le Round où cela survient, puis gardé en petit sous l'objectif */
+.en-scene .combat-ecran #evenement { position: absolute; left: 16px; top: 136px; display: flex; align-items: center; gap: 8px; margin: 0; pointer-events: auto; cursor: help; font: 500 16px/21px Alegreya, serif; color: var(--encre-2); }
+.en-scene .combat-ecran #evenement svg { flex: none; width: 20px; height: 20px; color: var(--accent-ecrit); }
+.en-scene .combat-ecran #evenement b { font-weight: 500; }
+.en-scene .combat-ecran #evenement.survient { left: 50%; top: 104px; transform: translateX(-50%); display: grid; grid-template-columns: auto 1fr; gap: 0 14px; width: max-content; max-width: min(460px, calc(100% - 32px)); box-sizing: border-box; padding: 12px 20px 12px 16px; background: rgb(var(--gs-contour) / .9); border-top: 2px solid var(--gs-or-vif); pointer-events: none; animation: survient .4s ease-out; }
+.en-scene .combat-ecran #evenement.survient svg { grid-row: 1 / 3; width: 40px; height: 40px; color: var(--gs-or-vif); }
+.en-scene .combat-ecran #evenement.survient b { font: 400 26px/1.2 "Grenze Gotisch", serif; color: var(--encre-vive); }
+.en-scene .combat-ecran #evenement.survient span { font-size: 17px; line-height: 1.3; color: var(--encre); text-wrap: balance; }
+@keyframes survient { from { opacity: 0; } }
+
 /* la vie d'un des vôtres, du vert de vos pages ; celle de l'adversaire garde son rouge */
 .en-scene :is(.pion.camp-heros .pv-fig > i, #ordre .rang:has(.portrait.heros) .jauge.cire > i) { background: var(--gs-vive); }
 

@@ -49,7 +49,7 @@ async function partir(page, quartier) {
   await page.locator(CITE).waitFor({ state: 'hidden' })
 }
 /** Le siège de la page à la table en ligne, sa bande sans survivant ou sa campagne finie. */
-const FINI = `${JOUEUR} .siege[aria-current]:has-text("Sans semaine à jouer"):visible`
+const FINI = `${JOUEUR} .siege[aria-current]:has-text("Campagne finie"):visible`
 /** Le siège de la page quand une autre bande de joueur tient la semaine du lieu. */
 const ENSUITE = `${JOUEUR} .siege[aria-current]:has-text("Attend son tour"):visible`
 /** Le geste mis en avant de la fenêtre qui tient la main au combat, sa fin, et les lignes d'un choix qu'elle laisse à trancher. */
@@ -581,7 +581,7 @@ async function enLigne() {
     // Une bande défaite depuis n'a plus de siège à reprendre : la table le dit à son joueur, et la semaine se joue sans lui.
     const siege = (nom) => hote.page.locator(`${JOUEUR} .siege`).filter({ hasText: nom })
     const attendu = await siege('Marc').count() > 0
-    const enJeu = !await siege('Sans semaine à jouer').count()
+    const enJeu = !await siege('Campagne finie').count()
     await invite.salon('salon')
     await invite.rejoindre(nouveau)
     if (attendu) await invite.choisir('repurgateurs')

@@ -29,6 +29,8 @@ const CIBLES_DU_MARCHEUR_DE_SCENE = [
   { on: 'navire', label: libelleDeValeur(cibleDeFeuilleSchema, 'navire') },
   { on: 'role', label: 'Un rôle d’équipage' },
   { on: 'membreAuHasard', label: libelleDeValeur(cibleDeFeuilleSchema, 'membreAuHasard') },
+  { on: 'combattants', label: libelleDeValeur(cibleDeFeuilleSchema, 'combattants') },
+  { on: 'combattantAuHasard', label: libelleDeValeur(cibleDeFeuilleSchema, 'combattantAuHasard') },
   { on: 'volontaires', label: 'Les héros volontaires' },
 ] as const;
 /** Les participants se résolvent par cuisson (`avecLesParticipants`) dans la branche d'un Test de scène, à son placement

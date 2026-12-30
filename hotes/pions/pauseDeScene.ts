@@ -13,7 +13,7 @@ import type { VueDuMenuDeScene } from '../kit/menuDeScene';
 import { sectionDesRegles } from '../kit/optionsDeScene';
 import type { GesteDeScene } from '../kit/piecesDeScene';
 import { poserLEcran } from '../kit/pose';
-import { poserLesInsecables } from '../kit/survols';
+import { mettreEnForme } from '../kit/survols';
 import type { GardeDeLaPartie } from './gardeDeLaPartie';
 import { CHOISIR_LE_THEME, choisirLeTheme, reglageDuTheme } from './page';
 import { dessinerLePlateau, placeDuPion } from './plateau';
@@ -32,8 +32,8 @@ export interface MenuEnScene { partie: PartieEnPause | null; reglages(): Reglage
 export type PageDeLaPause = 'menu' | 'options';
 
 const MOTS = {
-  reprendre: 'Reprendre', garder: 'Garder ce moment', garde: 'C’est gardé', options: 'Options',
-  signaler: 'Votre message part avec l’image et la partie', revenir: 'Revenir à la partie', auTitre: 'Revenir à l’écran titre', renoncer: 'Ne rien changer', remplacer: 'Remplacer', effacer: 'Effacer', charger: 'Reprendre d’ici',
+  reprendre: 'Reprendre', garder: 'Sauvegarder', garde: 'Partie sauvegardée', options: 'Options',
+  signaler: 'Votre message part avec l’image et la partie', revenir: 'Revenir à la partie', auTitre: 'Revenir à l’écran titre', renoncer: 'Ne rien changer', remplacer: 'Remplacer', effacer: 'Effacer', charger: 'Charger cette sauvegarde',
 };
 
 const images = new Map<string, Promise<string | null>>();
@@ -72,7 +72,7 @@ export function ouvrirLaPauseDeScene(place: HTMLElement, page: PageDeLaPause, { 
     if (!demande || demande === 'remettre') return null;
     const [texte, nom] = demande === 'garder' ? [`Vos trois places sont prises. Remplacer ${nommer(ouGarder(gardees).remplace!)} ?`, MOTS.remplacer]
       : demande === 'effacer' ? [`Effacer ${nommer(tenue)} ? Elle ne reviendra pas.`, MOTS.effacer]
-        : ['Ce que vous avez fait depuis sera perdu, sauf ce que vous avez gardé.', MOTS.charger];
+        : ['Ce que vous avez fait depuis sera perdu, sauf vos sauvegardes.', MOTS.charger];
     return { question: texte, oui: { nom, touche: 'Entrée', attrs: 'data-pause="oui"' }, non: { nom: MOTS.renoncer, touche: 'Échap', attrs: 'data-pause="annuler"' } };
   };
 
@@ -100,7 +100,7 @@ export function ouvrirLaPauseDeScene(place: HTMLElement, page: PageDeLaPause, { 
   };
   const rendre = () => {
     const m = menu();
-    if (page === 'menu' && m.partie) return poserLEcran(place, monterLeGabarit('menuDeScene', vueDuMenu(m.partie, m.raccourcis), dessins), { apres: poserLesInsecables });
+    if (page === 'menu' && m.partie) return poserLEcran(place, monterLeGabarit('menuDeScene', vueDuMenu(m.partie, m.raccourcis), dessins), { apres: mettreEnForme });
     const reglages = m.reglages(), [premiere] = reglages.familles;
     const sOuvre = section === null;
     section ??= reglages.verrou === null && premiere ? sectionDesRegles(premiere.nom) : 'son';
@@ -108,7 +108,7 @@ export function ouvrirLaPauseDeScene(place: HTMLElement, page: PageDeLaPause, { 
     poserLEcran(place, monterLeGabarit('optionsDeScene', {
       reglages, theme: reglageDuTheme(), section, regle, cherche, remettre: demande === 'remettre',
       revenir: { nom: m.partie ? MOTS.revenir : MOTS.auTitre, touche: 'Échap', attrs: 'data-pause="fermer"' }, enPartie: !!m.partie,
-    }, dessins), { apres: poserLesInsecables });
+    }, dessins), { apres: mettreEnForme });
     if (sOuvre) amener(section);
   };
 

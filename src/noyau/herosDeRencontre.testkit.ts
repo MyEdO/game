@@ -22,7 +22,7 @@ export function heros(id: string, cc: number, trappings: readonly string[], over
 /** L'id de l'horreur de fixture que `poserLHorreurDeTest` pose. */
 export const HORREUR_DE_TEST = 'horreur-de-test';
 
-/** Pose pour chaque test du fichier une horreur qui expose à la Corruption mineure (LDB 17), que deux héros d'épée
+/** Pose pour les tests du fichier une horreur qui expose à la Corruption mineure (LDB 17), que deux héros d'épée
  *  abattent. */
 export function poserLHorreurDeTest(): void {
   poserLeDataset('creatures', (livre) => [...livre, {

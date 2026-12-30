@@ -12,7 +12,7 @@ import { enLettres } from './enLettres';
 import { designe, joue, type DessinsDeLHote } from './elements';
 import { apercuDe, esc } from './kit';
 import {
-  appelDeScene, bourseDeScene, chargeDeScene, familleDeScene, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, outilsDeScene, pageDeScene, panneauDeScene, pastillesDeScene, piedDeScene, pucesDeScene, pxDeScene, scoresDeScene, vieDeScene,
+  appelDeScene, bourseDeScene, chargeDeScene, familleDeScene, jaugeDeScene, ligneDeScene, listeDeScene, mesureDeScene, modesDeScene, outilsDeScene, pageDeScene, panneauDeScene, piedDeScene, pucesDeScene, pxDeScene, scoresDeScene, vieDeScene,
   type OutilDeScene,
 } from './piecesDeScene';
 
@@ -124,7 +124,7 @@ const troupeDebout = (hommes: Troupe, tenue: boolean, d: DessinsDeLHote): string
 /** Ce que `commun` dit de qui est choisi : ses scores, ce qu'il porte, sa `charge`, son sac, ce qui le distingue ; `milieu` avant ce dernier. */
 function affairesDe({ scores, porte, sac, distingue }: CommunDesMembres, charge: string, mots: (typeof MOTS)['un'], milieu: string, d: DessinsDeLHote): string {
   return scoresDeScene(scores, 3)
-    + (porte.length ? `<h3>${mots.porte}</h3>${porte.map((p) => ligneDeScene({ nom: p.nom, apercu: apercuDe(p.apercu) }) + pastillesDeScene(p.mesures, d)).join('')}` : '')
+    + listeDeScene({ titre: mots.porte, lignes: porte }, d)
     + charge + (sac.length ? `<h3>${mots.sac}</h3><p>${esc(sac.join(', '))}</p>` : '') + milieu
     + (distingue.length ? `<h3>${mots.distingue}</h3>${pucesDeScene(distingue.map((x) => ({ nom: x.nom, apercu: apercuDe(x.apercu) })))}` : '');
 }

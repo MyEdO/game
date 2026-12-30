@@ -52,6 +52,7 @@ import {
 } from './effets';
 import { MARQUES, poserLesMarques, type MarqueAPeindre, type NomDeMarque } from './etats';
 import { lecteurDeMusique, lecteurDeSons, varianteDuSon, type Son } from './sons';
+import { argentEnPieces } from './argent';
 import { BUSTES } from './bustes';
 import { ecu } from './ecu';
 import { figureEnScene } from './figuresEnScene';
@@ -62,7 +63,7 @@ import { clouer, d10, disque, rangDePas, reglette, reserves, sceau } from './mar
 import { cartesPaginees, colonne, defile, issue, pasDePage, prose } from './pages';
 import { marqueDeScene, hote, poste } from './scene';
 import { cadenas, caseACocher, champ, codeEnCases, installerLesListesAChoisir, listeAChoisir, pasAPas, segments, tableauDeProfil } from './saisies';
-import { installerLesSurvols } from './survols';
+import { installerLesSurvols, mettreEnForme } from './survols';
 import { cliquerAuClavier, flecheDeSortie, pointeDeFleche } from './elements';
 import { dialogue } from './dialogues';
 import { avisDeLaScene, ecran, fenetreAuRole, fenetreDuBas, fondDeCarton, issueAuxPlaces, menuDeGestes, rondDeFin } from './ecran';
@@ -180,6 +181,7 @@ const saisies = (D: Dessins, fond: 'bois' | 'parchemin') => feuille(`Saisies · 
     piece('parts sans reglage', large(260, bourse({ icone: D.bourse, parts: [{ nom: 'Bjorn', part: '10/-', avoir: '14/-' }], total: '10/-' })))),
   suite(piece('rangeeDeBourses({ icone, parts, total })', scene(64, rangeeDeBourses({ icone: D.bourse, parts: [{ portrait: portrait(BUSTES.bjorn, 'heros', { taille: 'menu' }), nom: 'Bjorn', part: '10/-', avoir: '14/-', reglage: reglage(D) }, { portrait: portrait(BUSTES.mira, 'heros', { taille: 'menu' }), nom: 'Mira', part: '5/-', avoir: '9/-' }], total: '15/-' }), 340)),
     piece("monnaie('or', 3) · 'argent' · 'cuivre'", `<span>${monnaie('or', 3)} ${monnaie('argent', 12)} ${monnaie('cuivre', 140)}</span>`),
+    piece('argentEnPieces({ gold, silver, brass })', `<span>${argentEnPieces({ gold: 33, silver: 15, brass: 3 })} · ${argentEnPieces({ silver: '2d10' })} · ${argentEnPieces({})}</span>`),
     piece("champ('Nom', attrs, { valeur })", large(200, champ('Nom', '', { valeur: 'Bjorn' }))), piece("champ('', attrs, { attente })", large(200, champ('', '', { attente: 'Un nom…' }))), piece('{ enTitre }', large(300, champ('', '', { valeur: 'Embuscade du pont', enTitre: true }))),
     piece("codeEnCases('Code', valeur, 6)", large(326, codeEnCases('Code', 'K7M2QX', 6))), piece("{ nature: 'nombre' }", large(120, champ('Dé', 'min="1" max="100"', { valeur: '42', nature: 'nombre' }))),
     piece("{ nature: 'lignes' }", large(260, champ('Prédiction', '', { valeur: 'Le loup hurle trois fois.\nLa porte cède.', nature: 'lignes' })))),
@@ -502,6 +504,7 @@ export function jouerLesEffets(racine: HTMLElement): void {
 export function monterLaPlanche(racine: HTMLElement, icone: (id: string) => DessinDIcone): void {
   poserLesTextures();
   racine.innerHTML = planche(icone);
+  mettreEnForme(racine);
   jouerLesEffets(racine);
   installerLesListesAChoisir();
   installerLesMenus();

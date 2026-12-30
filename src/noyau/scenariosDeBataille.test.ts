@@ -7,6 +7,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { buildScene } from './mapSpec';
 import type { Combatant } from '../engine/types';
 import type { Jeu } from './etat';
+import { flowFromEffects } from './monde/flow';
 import type { Scene } from './monde/scene';
 import {
   bordsDuDeploiement,
@@ -165,6 +166,25 @@ describe('les objets et la réserve du scénario tiré (MyEdO/game#5215)', () =>
     const seul = { scenarios: [scenario('x', reserve)], reserves: [membres('a1'), membres('b1', 'b2')] as [Combatant[], Combatant[]] };
     expect(scenarioDeLaRencontre(monde({ ...seul, tenant: FA }), AU_LIEU, scene())).toBeNull();
     expect(scenarioDeLaRencontre(monde({ ...seul, tenant: FB }), AU_LIEU, scene())).not.toBeNull();
+  });
+});
+
+describe('ce qui survient dans une bataille (MyEdO/game#5215)', () => {
+  const evenement = (id: string, poids: number) => ({ id, poids, annonce: { label: id, icone: 'etat/a-terre' as const, texte: `${id} survient.` }, flow: flowFromEffects([]) });
+  const tires = (chance: number) => GRAINES.map((graine) => {
+    const s = monde({ graine });
+    return scenarioDeLaRencontre({ ...s, reglageDuTour: { ...s.reglageDuTour!, evenementsDeBataille: { chance, auRound: [2, 4], liste: [evenement('rare', 1), evenement('courant', 5)] } } }, AU_LIEU, scene())!.evenement;
+  });
+
+  it('aux chances du jeu, à un Round de sa fourchette, chacun à son poids ; sans réglage, rien', () => {
+    expect([...new Set(tires(100).map((e) => e!.round))].sort()).toEqual([2, 3, 4]);
+    const [rares, courants] = ['rare', 'courant'].map((id) => tires(100).filter((e) => e!.annonce.label === id).length);
+    expect(rares).toBeGreaterThan(0);
+    expect(courants).toBeGreaterThan(rares);
+    const survenus = tires(35).filter(Boolean).length;
+    expect(survenus).toBeGreaterThan(10);
+    expect(survenus).toBeLessThan(32);
+    expect(scenarioDeLaRencontre(monde(), AU_LIEU, scene())).not.toHaveProperty('evenement');
   });
 });
 

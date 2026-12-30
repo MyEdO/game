@@ -209,19 +209,23 @@ describe('ce que l’IA fait des captifs', () => {
     })));
   });
 
-  describe('d’une faction qui met à mort', () => {
-    sousLesFactionsDeTest([{ ...LA_GUILDE, captifs: 'execution' }, LA_LIGUE]);
+  describe('d’une faction qui finit leur captivité par une Activité', () => {
+    const VENTE = {
+      type: 'activities', id: 'vente-de-test', label: 'Vente', source: LA_GUILDE.source, contexts: [], temps: { activites: 0 },
+      flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'money', montant: { brass: 100 } }] } },
+    };
+    sousLesFactionsDeTest([{ ...LA_GUILDE, captifs: { voies: [VENTE.id] } }, LA_LIGUE], [VENTE]);
 
-    it('elle demande rançon aussi, puis au bout de quatre semaines les tue : un lot s’éteint, le corps d’un membre revient aux siens (MyEdO/game#5215)', () => {
+    it('elle demande rançon aussi, puis au bout de quatre semaines la mène : un lot s’éteint, un membre est perdu pour les siens (MyEdO/game#5215)', () => {
       const p = partie({ [A]: garnison(10), [D]: garnison(5) }, { tenants: { [D]: LIGUE } });
       const ligue = poserSous(p, 'Ligue', ['l', 'm'], D, LIGUE, 'conquerants');
       const o = rouverteAuLieu(p, (s) => ({ ...pris(s, ligue, 'l', A, { depuis: s.gameTime - 4 * 8 * 24 * 60 }), postesDesLieux: gardesA(s, A, lot(s, 6, LIGUE, { semaines: 4 }), lot(s, 2, LIGUE, { id: 'neuf' })) }), SEMAINE);
       fermer(o, () => {
         const avant = auLieu(o, D);
         tour(o);
-        expect(sorts(o)).toEqual(expect.arrayContaining([['executes', 'Héros l'], ['executes', 6], ['rancon', 2]]));
+        expect(sorts(o)).toEqual(expect.arrayContaining([['voie', 'Héros l'], ['voie', 6], ['rancon', 2]]));
         expect([captifs(o).map((c) => c.nombre), auLieu(o, D) - avant]).toEqual([[2], 0]);
-        expect(compagnieParId(etat(o), ligue)!.reserve.filter((m) => m.heros.dead).map((m) => m.heros.label)).toEqual(['Héros l']);
+        expect(compagnieParId(etat(o), ligue)!.reserve.filter((m) => m.heros.dead).map((m) => [m.heros.label, m.heros.deces?.genre])).toEqual([['Héros l', 'captivite']]);
       });
     });
   });

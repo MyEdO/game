@@ -32,10 +32,10 @@ import { campAdvantageHooks } from '../combat/advantagePool';
 import { entreeDeSansObjet } from '../../engine/journal';
 import type { EffectEnv } from './environnement';
 import type { EffetATirer } from './equipage';
-import { porteurDeLEnv, cibleJouable, CLE_DU_MEMBRE_DU_BORD, appliquerALEquipage } from './equipage';
+import { porteurDeLEnv, cibleJouable, CLE_DU_COMBATTANT, CLE_DU_MEMBRE_DU_BORD, appliquerALEquipage } from './equipage';
 import { pousserUnDeDuMonde, porterOpsCtx, ctxRepris, applyLeafOps } from './ops';
 import { amesDuBord, membreTire, avecSaDuree } from './opsDuMonde';
-import { ciblesDesOperations } from './refus';
+import { ciblesDesOperations, combattantsDebout } from './refus';
 import { makeEffectEnv } from './environnement';
 import { MAIN_RENDUE } from './marche';
 import type { CibleDEffetDeScene } from './cibles';
@@ -55,7 +55,7 @@ export const seuilDeLaPetitePriere = (priant: Combatant, cat: Catalogue): number
   1 + Math.max(0, augmentationsDe(priant, { id: 'priere' }, cat)) * Number(regle('priere-petites-bonus-par-avance', cat));
 
 /** Joue la feuille `e` sur ses cibles de scène, ses ops du monde jouées, aux dés tombés `des` ; le premier dé qui manque (op
- *  du navire, membre du bord, table de l'équipage, durée) s'ouvre au monde dans la grappe `groupe`, et la feuille se rejoue une fois tombé
+ *  du navire, membre du bord, combattant tiré, table de l'équipage, durée) s'ouvre au monde dans la grappe `groupe`, et la feuille se rejoue une fois tombé
  *  (`effetDe`). MDG 15 l.144, l.148, l.163 ; #7587 */
 export function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<string, number> = new Map(), groupe?: string): void {
   const on = cibleJouable(e);
@@ -71,11 +71,12 @@ export function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<str
   const catalogue = env.get().catalogue;
   let targets: Combatant[];
   if (on === 'membreAuHasard') {
-    const faces = amesDuBord(env.get());
+    const heros = env.targets('groupe');
+    const faces = amesDuBord(env.get(), heros);
     if (!faces) return;
     const face = faces > 1 ? des.get(CLE_DU_MEMBRE_DU_BORD) : 1;
     if (face === undefined) { ouvrir({ cle: CLE_DU_MEMBRE_DU_BORD, spec: { n: 1, sides: faces }, libelle: t('eff.membreAuHasard.de') }); return; }
-    const tire = membreTire(env.get, env.set, face);
+    const tire = membreTire(env.get, env.set, face, heros);
     if ('equipage' in tire) {
       const serie = e.ops.find(estOpDAttaquesSubies);
       if (serie) { ouvrirLeNombreDAttaquesSubies(env.set, serie, { poste: tire.poste }); return; }
@@ -85,6 +86,12 @@ export function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<str
       return;
     }
     targets = [tire.heros];
+  } else if (on === 'combattants') targets = combattantsDebout(env.get());
+  else if (on === 'combattantAuHasard') {
+    const debout = combattantsDebout(env.get());
+    const face = debout.length > 1 ? des.get(CLE_DU_COMBATTANT) : 1;
+    if (face === undefined) { ouvrir({ cle: CLE_DU_COMBATTANT, spec: { n: 1, sides: debout.length }, libelle: t('eff.combattantAuHasard.de') }); return; }
+    targets = debout.slice(face - 1, face);
   } else targets = typeof on === 'object' ? marinsDuRole(env.targets('groupe'), on.role.id) : ciblesDesOperations(env.get(), on, e, e.heroId ?? env.porteurId, env.targets);
   if (!targets.length) {
     if (typeof on === 'object') env.get().ecrireAuJournal(entreeDeSansObjet(dataLabel(e.label ?? env.label, t('eff.titreDeFlux')), { motif: 'roleSansTitulaire', role: on.role.id }), env.porteurId);

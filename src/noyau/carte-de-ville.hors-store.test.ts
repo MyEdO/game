@@ -232,7 +232,7 @@ describe('les compagnies en marche sur le plan d’une ville', () => {
   /** Une compagnie sans membre en marche au tour de campagne sur la route `route`, de `de` à `vers`. */
   const enMarche = (id: string, route: string, de: string, vers: string) => ({
     compagnie: { id, label: id, reserve: [], position: null },
-    trajet: [id, { route, mode: 'pied' as const, depuis: { lieu: lieuDeTest(de) }, vers: { lieu: lieuDeTest(vers) }, depart: 0, heures: 4, H: 6, arrivee: 240, aConfronterDepuis: 0, tranchesJugees: 0, faitDuDepart: 0 }] as const,
+    trajet: [id, { route, mode: 'pied' as const, depuis: { lieu: lieuDeTest(de) }, vers: { lieu: lieuDeTest(vers) }, depart: 0, heures: 4, H: 6, arrivee: 240, aConfronterDepuis: 0, tranchesJugees: 0, diseasesAtStart: [], faitDuDepart: 0 }] as const,
   });
   const ou = (cadre: string | null) => auCadre(cadre).compagnies.map((c) => [c.id, c.ou]);
 
@@ -303,7 +303,7 @@ describe('le cadre de la carte : un état du noyau, changé par son verbe', () =
 
   it('le groupe en marche dans une rue d’Altdorf reste au plan d’Altdorf ; entre Altdorf et le Port, au plan d’Altdorf ; d’Altdorf au bourg, au monde', () => {
     const enRoute = (routeId: string, de: string, vers: string) => {
-      banc.setState((s) => ({ ...avecLaPosition(s, null), travelPlan: { routeId, fromPlaceId: lieuDeTest(de), toPlaceId: lieuDeTest(vers), mode: 'pied', departAt: 0, hoursPerDay: 6, km: 1, kmDone: 0, interrupted: false } }));
+      banc.setState((s) => ({ ...avecLaPosition(s, null), travelPlan: { routeId, fromPlaceId: lieuDeTest(de), toPlaceId: lieuDeTest(vers), mode: 'pied', departAt: 0, hoursPerDay: 6, km: 1, kmDone: 0, diseasesAtStart: [], interrupted: false } }));
       return [vue().ville?.id ?? null, voyageEnVue(g())!.carte.ville?.id ?? null];
     };
     expect([enRoute('rue', 'palais', 'docks'), enRoute('quai-docks', 'docks', 'quai'), enRoute('bourg-docks', 'docks', 'bourg')]).toEqual([['altdorf', 'altdorf'], ['altdorf', 'altdorf'], [null, null]]);

@@ -15,19 +15,19 @@ import { pilotedByHuman } from '../netOwnership';
 import type { AttaqueDue } from '../pendings/attaque';
 
 /** Mène `mobile` et les corps qu'il emmène au bout de `chemin` : les plus petits dégagés, les corps orientés, les zones traversées. Rend les corps
- *  dont le glissé est à attendre. LDB 14 l.179 ; LDB 85 l.373-374 */
-export function menerAuBout(get: Get, set: Set, mobile: Combatant, dest: Pt, chemin: Pt[], allure?: 'charge'): readonly string[] | undefined {
+ *  dont le glissé est à attendre, et si ses traversées l'empêchent de s'annuler (`applyZoneCrossings`). LDB 14 l.179 ; LDB 85 l.373-374 */
+export function menerAuBout(get: Get, set: Set, mobile: Combatant, dest: Pt, chemin: Pt[], allure?: 'charge'): { glisses?: readonly string[]; definitif: boolean } {
   const { battle, scene, catalogue: cat } = get();
-  if (!battle) return undefined;
+  if (!battle) return { definitif: false };
   const depart = { ...garanti(mobile.pos, mobile.id, 'case du mobile') };
   placerLeCouple(battle, scene, mobile, dest, cat);
   displaceSmaller(get, set, mountOf(battle, mobile) ?? mobile);
   apresLaMarche(get, mobile, chemin);
   for (const c of corpsEntraines(battle, mobile)) get().orienterSelonLeChemin(c.id, chemin);
   const glisses = emettreLApproche(battle, mobile, chemin, allure);
-  applyZoneCrossings(get, set, mobile, depart, chemin);
+  const definitif = applyZoneCrossings(get, set, mobile, depart, chemin);
   journaliserLEscalade(get, mobile, chemin);
-  return glisses;
+  return { glisses, definitif };
 }
 
 /** La frappe `pa` de `attaquant` sur `cible`, une fois l'approche glissée (`armerLaSuite`) : la Localisation d'une cible sans défense au

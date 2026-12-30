@@ -51,7 +51,7 @@ describe('le menu de la partie en scène', () => {
     expect([lue(1)?.savedAt, lue(2)?.savedAt]).toEqual(['2026-12-21T20:00:00.000Z', '2026-12-27T01:00:00.000Z']);
     expect(place.querySelector('.gs-demande')).toBeNull();
     expect(place.querySelector<HTMLElement>('[data-sauvegarde][aria-pressed="true"]')!.dataset.sauvegarde).toBe('2');
-    expect(texte()).toContain('C’est gardé');
+    expect(texte()).toContain('Partie sauvegardée');
   });
 
   it('ses places prises, demande une fois avant de remplacer la plus ancienne ; Échap n’en touche aucune', () => {
@@ -96,7 +96,7 @@ describe('le menu de la partie en scène', () => {
 
   it('tient « Signaler un problème » dans sa liste et laisse à la page ce qui la quitte', () => {
     const { place, presser, aLaPage } = pause('menu');
-    expect([...place.querySelectorAll('.gs-au-menu b')].map((b) => b.textContent)).toEqual(['Garder ce moment', 'Options', 'Signaler un problème', 'Partir']);
+    expect([...place.querySelectorAll('.gs-au-menu b')].map((b) => b.textContent)).toEqual(['Sauvegarder', 'Options', 'Signaler un problème', 'Partir']);
     presser('[data-pause="options"]');
     expect(aLaPage).not.toHaveBeenCalled();
     ouverte!.clore();

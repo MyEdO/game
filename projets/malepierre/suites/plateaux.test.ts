@@ -1,21 +1,25 @@
 /** Les plateaux de bataille du paquet se jouent vingt contre vingt, l'effectif de la plus grande bande (MyEdO/game#6463,
  *  MyEdO/game#5215) : aucun avertissement d'auteur, chaque bande debout à son bord, sa colonne pleine, aucune poche,
- *  trois passages séparés d'un bord à l'autre, trois à cinq lieux nommés à tenir. */
+ *  trois passages séparés d'un bord à l'autre, trois à cinq lieux nommés à tenir, et des étages où l'on monte à pied, en
+ *  grimpant et d'un saut (MyEdO/game#5217). */
 import { describe, expect, it } from 'vitest';
 import { chebyshev } from '../../../src/engine/grid';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { paquetDuJeu } from '../../../src/noyau';
+import { franchissementsDeLaScene } from '../../../src/noyau/aretes';
 import { sansSesTenanciers } from '../../../src/noyau/bandeDeRencontre';
 import { reachableCells } from '../../../src/noyau/mapQC';
 import { sceneEnJeu } from '../../../src/noyau/lisiere';
 import { formationDeCombat, inRect } from '../../../src/noyau/monde/combatGeometry';
-import { pathTo } from '../../../src/noyau/monde/path';
+import { sautsDeLaScene } from '../../../src/noyau/monde/jumpMove';
+import { pathTo, tileFromKey, type Pt } from '../../../src/noyau/monde/path';
+import { METRES_PER_LEVEL } from '../../../src/noyau/monde/relief';
 import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
-import { dansLaZoneJouable, isWalkable, rectJouable, type Scene } from '../../../src/noyau/monde/scene';
+import { dansLaZoneJouable, heightAt, isWalkable, rectJouable, type Scene } from '../../../src/noyau/monde/scene';
 import { sceneZoneTiles } from '../../../src/noyau/monde/zones';
 import { bordsDuDeploiement, lieuxDuPlateau } from '../../../src/noyau/scenariosDeBataille';
 import { validateScene } from '../../../src/noyau/validateScene';
-import { malepierre, REGLAGE_DU_TOUR, RENCONTRE_DE_LA_BATAILLE } from '../contenu';
+import { malepierre, REGLAGES, RENCONTRE_DE_LA_BATAILLE } from '../contenu';
 import { COMPOSITION, IDS_DES_BANDES } from '../livre';
 import { JEU } from '../partie';
 
@@ -25,6 +29,11 @@ const COLONNE = 15;
 const PASSAGES = 3;
 /** Les cases praticables d'un lieu, au moins : les deux camps s'y disputent. Valeur d'adaptation MyEdO/game#5215 */
 const CASES_A_TENIR = 6;
+/** Le Mouvement d’un Humain. LDB 05 l.369 */
+const MOUVEMENT = 4;
+
+/** Le plancher d'un étage, en mètres. */
+const ETAGE_M = METRES_PER_LEVEL;
 
 const { scenes, worldMap } = paquetDuJeu(malepierre);
 const CATALOGUE = composerLeJeu(COMPOSITION);
@@ -34,6 +43,26 @@ const AVERTISSEMENTS = validateScene(scenes, worldMap, undefined, CATALOGUE);
 const PLATEAUX = ['ruines', ...worldMap!.places.filter((p) => p.rapporte).map((p) => p.scene.id)];
 
 const cle = (p: { x: number; y: number }) => `${p.x},${p.y}`;
+const cleALEtage = (p: Pt) => `${cle(p)},${p.z ?? 0}`;
+
+/** Les escalades de `scene` et les sauts d'un Humain. */
+const gestesDe = (scene: Scene) => ({
+  escalades: franchissementsDeLaScene(scene, CATALOGUE).filter(({ geste }) => geste === 'escalade'),
+  sauts: sautsDeLaScene(scene, MOUVEMENT, 1, CATALOGUE),
+});
+/** Les cases de `scene` qu'on atteint de `depart` à pied, en grimpant ou en sautant. */
+function atteintesParTousLesGestes(scene: Scene, depart: Pt): Set<string> {
+  const { escalades, sauts } = gestesDe(scene);
+  const atteintes = new Set(reachableCells(scene, depart));
+  for (let gagne = true; gagne;) {
+    gagne = false;
+    for (const { de, arrivee } of [...escalades, ...sauts]) if (atteintes.has(cleALEtage(de)) && !atteintes.has(cleALEtage(arrivee))) {
+      for (const c of reachableCells(scene, arrivee)) atteintes.add(c);
+      gagne = true;
+    }
+  }
+  return atteintes;
+}
 
 describe.each(PLATEAUX)('le plateau « %s »', (id) => {
   const scene = scenes.find((s) => s.id === id)!;
@@ -55,12 +84,25 @@ describe.each(PLATEAUX)('le plateau « %s »', (id) => {
     expect(Math.min(...est.map((c) => c.x)) - Math.max(...ouest.map((c) => c.x)), 'le terrain entre les deux bandes').toBeGreaterThan(10);
   });
 
-  it('chaque case marchable de la zone jouable s’atteint du départ du groupe', () => {
-    const { x, y, w, h } = rectJouable(scene);
-    const atteintes = reachableCells(scene, depart);
-    const cases = Array.from({ length: w * h }, (_, i) => ({ x: x + (i % w), y: y + Math.floor(i / w) })).filter((c) => isWalkable(scene, c.x, c.y));
-    expect(cases.length).toBeGreaterThan(0);
-    expect(cases.filter((c) => !atteintes.has(`${cle(c)},0`))).toEqual([]);
+  const { x, y, w, h } = rectJouable(scene);
+  const marchables = scene.layers.flatMap(({ z }) => Array.from({ length: w * h }, (_, i): Pt => ({ x: x + (i % w), y: y + Math.floor(i / w), z })).filter((c) => isWalkable(scene, c.x, c.y, z)));
+
+  it('chaque case marchable de la zone jouable, à chaque étage, s’atteint du départ du groupe', () => {
+    const atteintes = atteintesParTousLesGestes(scene, depart);
+    expect(marchables.length).toBeGreaterThan(0);
+    expect(marchables.map(cleALEtage).filter((c) => !atteintes.has(c))).toEqual([]);
+  });
+
+  it('se joue en étages : un lieu s’y tient en hauteur, on y monte à pied et en grimpant, et l’on y saute d’un plancher à l’autre (MyEdO/game#5217)', () => {
+    const { escalades, sauts } = gestesDe(scene);
+    const enHaut = ({ x, y, z = 0 }: Pt) => heightAt(scene, x, y, z) >= ETAGE_M;
+    const aPied = [...reachableCells(scene, depart)].map(tileFromKey);
+    expect({
+      lieux: lieuxDuPlateau(scene).filter((l) => sceneZoneTiles(l).every(enHaut)).length > 0,
+      aPied: aPied.some(enHaut),
+      enGrimpant: escalades.some(({ de, arrivee }) => !enHaut(de) && enHaut(arrivee)),
+      enSautant: sauts.some(({ de, arrivee }) => enHaut(de) && enHaut(arrivee)),
+    }).toEqual({ lieux: true, aPied: true, enGrimpant: true, enSautant: true });
   });
 
   it('nomme trois à cinq lieux à tenir, disjoints, praticables, dans la zone jouable, hors des bords, à portée des deux bandes', () => {
@@ -69,15 +111,15 @@ describe.each(PLATEAUX)('le plateau « %s »', (id) => {
     expect(lieux.length).toBeLessThanOrEqual(5);
     expect(new Set(lieux.map((z) => z.label)).size).toBe(lieux.length);
     const cases = lieux.map((z) => sceneZoneTiles(z));
-    const toutes = cases.flat().map(cle);
+    const toutes = cases.flat().map(cleALEtage);
     expect(new Set(toutes).size).toBe(toutes.length);
     const enJeu = sceneEnJeu(scene, CATALOGUE);
     const bords = bordsDuDeploiement(scene, scene.encounters[0]!);
-    const [parLOuest, parLEst] = [ouest, est].map((bande) => reachableCells(scene, bande[0]!));
+    const [parLOuest, parLEst] = [ouest, est].map((bande) => atteintesParTousLesGestes(scene, bande[0]!));
     for (const [i, zone] of cases.entries()) {
       const nom = lieux[i]!.label;
       expect(zone.filter((c) => !dansLaZoneJouable(scene, c.x, c.y) || bords.some((b) => inRect(c, b))), nom).toEqual([]);
-      const tenables = zone.filter((c) => isWalkable(enJeu, c.x, c.y) && parLOuest!.has(`${cle(c)},0`) && parLEst!.has(`${cle(c)},0`));
+      const tenables = zone.filter((c) => isWalkable(enJeu, c.x, c.y, c.z) && parLOuest!.has(cleALEtage(c)) && parLEst!.has(cleALEtage(c)));
       expect(tenables.length, `${nom} : les cases qui se tiennent`).toBeGreaterThanOrEqual(CASES_A_TENIR);
     }
   });
@@ -186,7 +228,7 @@ describe('le camp de chaque faction dans son quartier (MyEdO/game#7875)', () => 
 
 describe('les scénarios de la cité (MyEdO/game#5215)', () => {
   it('tenir un éclat brut est une Exposition Modérée. LDB 19 l.51 ; CRB 043 l.35', () => {
-    const bruts = REGLAGE_DU_TOUR.scenarios!.flatMap(({ objets }) => (objets?.objet === 'malepierre-brute' ? [objets.exposition] : []));
+    const bruts = REGLAGES.tour.scenarios!.flatMap(({ objets }) => (objets?.objet === 'malepierre-brute' ? [objets.exposition] : []));
     expect(bruts).toEqual(['moderee', 'moderee']);
   });
 });

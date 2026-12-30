@@ -19,6 +19,7 @@ import {
 
 export interface VueDeLaSemaine {
   semaine: SemaineEnVue;
+  bourse: Parameters<typeof bourseDeScene>[0];
   /** Les membres choisis : un seul, ou tous ceux d'un groupe. */
   choisis: readonly string[];
   commun: CommunDesMembres;
@@ -114,11 +115,11 @@ function panneauDeLaPlace({ candidats }: NominationsEnScene, d: DessinsDeLHote):
 export const pretsAuCombat = (prets: number, membres: number): string => (prets === membres ? '' : `${prets} sur ${membres} prêt${prets > 1 ? 's' : ''} à se battre`);
 
 export function semaineDeScene(v: VueDeLaSemaine, d: DessinsDeLHote): string {
-  const { titre, dates, vivres, argent, cout, meneurs, groupes, prets, alertes, commencee, refus } = v.semaine;
+  const { titre, dates, vivres, meneurs, groupes, prets, alertes, commencee, refus } = v.semaine;
   const hommes = groupes.flat();
   return pageDeScene({
     classe: 'gs-semaine', titre, refus: v.refus,
-    sous: `<p>${[dates, ...(vivres === null ? [] : [`vivres pour ${vivres} jour${vivres > 1 ? 's' : ''}`])].map(esc).join(' · ')}</p>${bourseDeScene({ argent, precision: cout?.prix, dit: cout?.reste }, d)}`,
+    sous: `<p>${[dates, ...(vivres === null ? [] : [`vivres pour ${vivres} jour${vivres > 1 ? 's' : ''}`])].map(esc).join(' · ')}</p>${bourseDeScene(v.bourse, d)}`,
     outils: commencee || v.attente ? [] : [{ ...COMMANDES.menu, nom: MOTS.revenir, attrs: 'data-semaine-rester' }],
     corps: `<div class="gs-bande-en-semaine">${rangDeCompagnons(meneurs.map((m) => meneur(m, v.volet !== 'nommer' && v.choisis.length === 1 && v.choisis[0] === m.id, d)).join(''), meneurs.length, 6)}${
       hommes.length ? `<div class="gs-hommes"><h3>${hommesDeMain(hommes)}</h3><div>${groupes.map((g) => groupe(g, v.choisis, groupes.length === 1, d)).join('')}</div></div>` : ''}</div>

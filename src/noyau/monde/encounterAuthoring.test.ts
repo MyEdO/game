@@ -142,7 +142,7 @@ describe('MyEdO/game#5786 — `buildEncounter` recopie chaque champ partagé de 
     dotationsDeCarriere: { 'adresse-de-la-fixture': 1 }, mutations: ['mutation-de-la-fixture'],
     optionals: [{ id: 'optionnel-de-la-fixture', value: 1 }], spells: ['sort-de-la-fixture'], randomChars: true, graineDuTirage: 7,
     skills: [{ id: 'competence-d-auteur-de-la-fixture', value: 40 }], talents: [{ id: 'talent-d-auteur-de-la-fixture', times: 2 }],
-    charAdvances: { force: 5 }, hidden: true,
+    charAdvances: { force: 5 }, gabarits: [{ id: 'enseigne-animee' }], hidden: true,
   };
 
   it('la fixture porte chaque champ des deux listes', () => {

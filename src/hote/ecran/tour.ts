@@ -36,6 +36,7 @@ import {
   nomEnVue,
   porteurEnVue,
   renvoyable,
+  renvoyableDeLObjet,
   distanceEnMots,
   echelleDe,
   estContinue,
@@ -51,6 +52,7 @@ import {
   jaugesTenues,
   palierDeLaJauge,
   shipOfCrew,
+  ficheDeLaCoque,
 } from '../../noyau/index';
 import type { Catalogue, RaisonDuRefus, IconId, GesteDuNoyau, Echelle, Jeu, Combatant, RollVerb } from '../../noyau/index';
 import { avecSigne } from '../../lib/avecSigne';
@@ -64,7 +66,7 @@ import { apercuDuRenvoyable } from '../ficheDePnj';
 import { RESERVES } from '../journal';
 import { boutonDeFiche, etatsEnPuces, ICONE_DE_SORT, nombre, reservesDuPorteur, trahison, voletDuTerme } from '../fiche';
 import { listesDeGarnitures, nomDePastille, viderLeRapide } from '../rapides';
-import { ligneDeLObjectif } from '../objectif';
+import { ligneDeLEvenement, ligneDeLObjectif } from '../objectif';
 import { CHOIX_EN_BOUTONS, jauge, ligne, puce, puceDElan, TOUCHES_RAPIDES } from '../elements';
 import type { Bouton, Choix, Element, Entite, FicheOuverte, Formulaire, Ligne, Puce, Ton, Touche } from '../elements';
 import type { Combat } from './fenetreDeJet';
@@ -113,7 +115,7 @@ function munitionsDeLActif(porteur: Combatant): Puce[] {
 function vehiculeDeLActif(combatants: Combatant[], c: Combatant, cat: Catalogue): Element[] {
   const coque = vehiculeDeBord(combatants, c, cat);
   if (!coque) return [];
-  const fiche = entreeDe('vehicles', coque.creatureId, cat);
+  const fiche = ficheDeLaCoque(coque, cat);
   const tenues = (id: string) => combatants.filter((x) => coque.crewIds?.includes(x.id) && fiche?.stations?.some((s) => s.bord?.id === id && s.station.id === x.station)).length;
   const piece = coque.postes?.find((p) => p.item.uid === c.mannedPoste?.item.uid);
   const refus = humanizeRefus(refusDeLaPiece(combatants, piece?.item.uid, cat), cat);
@@ -144,7 +146,7 @@ export function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, ac
   const porteur = garanti(porteurParId(etat, actif.id), actif.id, 'actif du combat');
   const arme = armesDuCombattant(porteur, cat).tenues.map(({ arme: w, hand }): Puce => ({ ...puce(hand, t(`ecran.objet.${hand}`), w.label), icone: iconeDeLObjet(w, cat) }));
   const resolveTrapping = objetDuNarratif(etat.campaignNarratif, cat);
-  const recharge = rechargeDuTour(resolveTrapping, porteur, b, undefined, cat);
+  const recharge = rechargeDuTour(resolveTrapping, porteur, b, etat.scene, undefined, cat);
   const vers = recharge && armeDeLaRecharge(resolveTrapping, recharge.porteur, recharge.arme, b.combatants, cat);
   return {
     type: 'entite', id: actif.id, ton: 'neutre', nom: actif.nom,
@@ -323,7 +325,7 @@ export function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c
     if (k.ctx.spellId && barre.forme === 'ouverte') return ficheDuSort(etat, barre.active, k.ctx.spellId, action(o).coutAction, cat);
     const munition = k.ctx.ammoUid && items.find((i) => i.uid === k.ctx.ammoUid);
     if (!munition) return { detail: null };
-    const r = renvoyable('trappings', munition.trappingId, munition.label, cat);
+    const r = renvoyableDeLObjet(munition, munition.label, cat);
     const stock = nombre(unitesDeLObjet(munition));
     return { page: voletDuTerme(`munition/${munition.uid}`, r, iconeDeLObjet(munition, cat), cat, { parts: stock === null ? [] : [puce('nombre', stock, null)] }).page, detail: null };
   };
@@ -425,7 +427,7 @@ function ordreDuTour(etat: Jeu & { readonly catalogue?: Catalogue }, c: Pick<Com
 }
 
 /** Les zones du tour du combat `c` (`null` : hors combat), de son round, de son tour et de son actif seuls : le round
- *  et le tour en ligne, décomposés (`Ligne.tour`), l'état de l'objectif (`ligneDeLObjectif`), l'ordre du tour (`ordreDuTour`), la fiche `ouverte` pressée à son
+ *  et le tour en ligne, décomposés (`Ligne.tour`), l'état de l'objectif (`ligneDeLObjectif`), ce qui y est survenu (`ligneDeLEvenement`), l'ordre du tour (`ordreDuTour`), la fiche `ouverte` pressée à son
  *  rang, et le titre du journal. */
 export function zonesDuTour(
   etat: Jeu & { readonly catalogue?: Catalogue }, c: (Pick<Combat, 'round' | 'tour' | 'tours'> & { actif: Pick<NonNullable<Combat['actif']>, 'id'> | null }) | null, ouverte: FicheOuverte | null,
@@ -434,7 +436,7 @@ export function zonesDuTour(
     'combat.tour': c ? [{
       ...ligne('tour', c.tour === null ? t('ecran.round', { round: c.round }) : t('ecran.tour', { round: c.round, tour: c.tour, tours: c.tours })),
       tour: { round: c.round, tour: c.tour, tours: c.tours },
-    }, ...ligneDeLObjectif(etat)] : [],
+    }, ...ligneDeLObjectif(etat), ...ligneDeLEvenement(etat)] : [],
     'combat.ordre': c ? ordreDuTour(etat, c, ouverte) : [],
     'journal.titre': c ? [{ type: 'entite', id: 'journal', ton: 'neutre', nom: t('ecran.journal'), elements: [{ type: 'icone', id: 'icone', icone: 'navigation/carnet' }] }] : [],
   };

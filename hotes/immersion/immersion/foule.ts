@@ -1,5 +1,5 @@
 /** Les habitants de la ville visitée. */
-import type { Immersion } from './vivante';
+import { type Immersion, instantDuCiel } from './vivante';
 import type { Ville } from './contrat';
 import type { adressesDevantLesSeuils } from '../adresses';
 import { RAYON_DE_L_OEIL_M, carreDeLaDistanceAuSegment } from '../../../src/noyau/index';
@@ -32,7 +32,7 @@ export function accueillirLesHabitants(im: Immersion, ville: Ville, { adresses, 
     return !im.espace.regard({ ...enVille(de), h: cote(de) }, { ...enVille(vers), cotes: [cote(vers)] }).blocked;
   }
   void installerLesHabitants(im.racine, im.camera, foule, ville.base, im.vie.signal, {
-    cat: im.cat, origine: im.origine, adresses, habitants: ville.habitants, minute: () => ville.climat().minute, service: ville.service, auPoste: ville.auPoste,
+    cat: im.cat, origine: im.origine, adresses, habitants: ville.habitants, minute: () => instantDuCiel(im).minute, service: ville.service, auPoste: ville.auPoste,
     libre: (x, z) => horsDuVisiteur(x, z) && libreEnMetres(im, x, z), arriveeLibre: (x, z) => arriveeLibre(im, x, z), seuils,
     stationnement: (x, z) => {
       const point = { x, y: z };

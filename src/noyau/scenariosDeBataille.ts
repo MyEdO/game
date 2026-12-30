@@ -3,7 +3,11 @@
  * posée sur une copie de la scène de son plateau. Dérivé de la graine du tour et de l'état du monde, jamais sauvé.
  * Valeur d'adaptation MyEdO/game#5215
  */
+import type { z } from 'zod';
+import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
+import type { scenarioDeBatailleSchema } from '../data/schemas/defs-scenes/reglages';
 import { tenantDe } from '../engine/factions';
+import type { AnnonceDEvenement } from '../data/schemas/grammaire/evenementDeRound';
 import type { ExposureLevel } from '../engine/corruption';
 import { interpolate } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -23,47 +27,10 @@ import { clesDeLaRencontre, plateauDeLaRencontre } from './tourDeCampagne/rencon
 import { type RencontreDuTour } from './tourDeCampagne/etat';
 import { placeById } from './worldMap';
 
-/** Où en est le lieu d'une rencontre : une menace l'occupe (`gardee`, `menaceDe`), une bande y rentre le défendre (`rentre`, `estRentreeDefendre`), quelqu'un le tient (`tenu`), personne
- *  (`libre`), ou elle est sur une route (`chemin`). */
-export type SituationDeBataille = 'gardee' | 'rentre' | 'tenu' | 'libre' | 'chemin';
-
-/** La fin d'un scénario, en plus de l'élimination et de la déroute : `bords`, un camp gagne quand `nombre` de ses membres
- *  debout sont au bord adverse (`bordsDuDeploiement`), l'attaquant seul ou les deux (`pour`) ; `lieux`, à la fin du Round
- *  `auRound`, gagne le camp qui tient le plus de lieux du plateau (`lieuxDuPlateau`), un seul tiré au sort ou tous
- *  (`combien`), le défenseur à égalité ; `rapporter`, le camp dont un porteur d'un objet du scénario est à son propre bord. */
-export type FinDeScenario =
-  | { genre: 'bords'; pour: 'attaquant' | 'tous'; nombre: number }
-  | { genre: 'lieux'; combien: 'un' | 'tous'; auRound: number }
-  | { genre: 'rapporter' };
-
-/** Un nombre à tirer, du plus petit au plus grand compris. */
-type Fourchette = readonly [min: number, max: number];
-
-/** Les objets qu'un scénario met en jeu : `nombre` exemplaires de l'objet `objet` au sol entre les deux bords (`sol`),
- *  `nombre` par camp, un par porteur (`porteurs`), ou cachés dans un des lieux du plateau (`cache`) ; ce que chacun contient,
- *  et l'Influence corruptrice à laquelle il expose qui le porte. */
-export interface ObjetsDeScenario {
-  objet: string;
-  ou: 'sol' | 'porteurs' | 'cache';
-  nombre: Fourchette;
-  contenu?: readonly { objet: string; nombre: Fourchette }[];
-  exposition?: ExposureLevel;
-}
-
-/** Un scénario de bataille du jeu : son nom, la phrase dite à chaque camp selon qu'il attaque ou défend (`{nombre}` : le nombre des
- *  arrivées, `ScenarioTire.nombres`), ses situations,
- *  son poids au tirage, et sa fin propre ; absente, la bataille garde l'objectif de sa rencontre. Ses objets, et le Round
- *  où entre la moitié du défenseur, tirée au sort et laissée hors du plateau (`reserve`). */
-export interface ScenarioDeBataille {
-  id: string;
-  label: string;
-  annonce: { attaque: string; defense: string };
-  situations: readonly SituationDeBataille[];
-  poids: number;
-  fin?: FinDeScenario;
-  objets?: ObjetsDeScenario;
-  reserve?: { auRound: number };
-}
+/** Un scénario de bataille du jeu (`scenarioDeBatailleSchema`), ses objets et ses situations. */
+export type ScenarioDeBataille = z.output<typeof scenarioDeBatailleSchema>;
+type ObjetsDeScenario = NonNullable<ScenarioDeBataille['objets']>;
+type SituationDeBataille = ScenarioDeBataille['situations'][number];
 
 /** Un objet du scénario tiré : lui, ce qu'il contient, et sa case, son porteur, ou le lieu qui le cache. */
 export interface ObjetTire { objet: string; contenu: string[]; ou: { case: Pt } | { porteur: string } | { cache: string } }
@@ -71,7 +38,10 @@ export interface ObjetTire { objet: string; contenu: string[]; ou: { case: Pt } 
 /** Le scénario d'une rencontre, le camp qui défend (son rang dans `RencontreDuTour.camps`), les lieux du plateau qu'il
  *  dispute ou fait fouiller, ses objets, les membres de la réserve du défenseur, les chefs présents qui ont déjà défendu ce lieu (`chefsQuiOntDefendu`), et pour une fin aux bords le nombre
  *  d'arrivées que dit la phrase de chaque camp (`nombreDArrivees`) : celui de l'attaquant, ou quand les deux y visent le sien. */
-export interface ScenarioTire { scenario: ScenarioDeBataille; defenseur: 0 | 1; lieux: SceneEffectZone[]; objets: ObjetTire[]; reserve: string[]; aguerris: string[]; nombres?: [number, number] }
+export interface ScenarioTire { scenario: ScenarioDeBataille; defenseur: 0 | 1; lieux: SceneEffectZone[]; objets: ObjetTire[]; reserve: string[]; aguerris: string[]; nombres?: [number, number]; evenement?: EvenementTire }
+
+/** Ce qui surviendra dans la bataille d'une rencontre du tour (`ReglageDuTour.evenementsDeBataille`), au Round où il survient. */
+interface EvenementTire { round: number; annonce: AnnonceDEvenement; flow: FlowDeScene }
 
 /** Le scénario qu'ouvre le combat (`lancerLeCombat`) : son nom, la phrase de chaque camp, ses objets, l'exposition de
  *  leurs porteurs, les lieux à fouiller, les chefs aguerris au lieu (`ScenarioTire`), et la réserve d'un camp, ses membres et le Round où elle entre. */
@@ -122,7 +92,7 @@ function casesEntreLesBords(scene: Scene, enc: EncounterDef): Pt[] {
 }
 
 /** Un nombre de la fourchette, par un nombre du flux. */
-const nombreTire = ([min, max]: Fourchette, tirage: () => number): number => min + Math.floor(tirage() * (max - min + 1));
+const nombreTire = ([min, max]: ObjetsDeScenario['nombre'], tirage: () => number): number => min + Math.floor(tirage() * (max - min + 1));
 
 /** `n` éléments distincts de `liste`, ou tous s'il y en a moins, un nombre du flux chacun. */
 function tirerDistincts<T>(liste: readonly T[], n: number, tirage: () => number): T[] {
@@ -188,10 +158,21 @@ export function batailleDuLieu(s: Jeu, lieu: IdDeLieu, c: Compagnie): BatailleDu
 export const chefsQuiOntDefendu = (s: Pick<Jeu, 'faitsDuTour'>, lieu: IdDeLieu): ReadonlySet<string> => new Set(s.faitsDuTour.flatMap(({ fait: d }) =>
   (d.genre === 'defense' && d.chef && d.lieu.id === lieu && s.faitsDuTour.some(({ fait: i }) => i.genre === 'issue' && i.numero === d.numero && 'lieu' in i && i.lieu.id === lieu && i.vainqueurs?.some((v) => v.id === d.compagnie.id)) ? [d.chef.id] : [])));
 
+/** L'évènement que connaîtra la bataille de la rencontre `r`, tiré à clé propre ; `undefined` sans réglage, ou quand le sort n'en veut pas. PUR. */
+function evenementDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): EvenementTire | undefined {
+  const reglage = s.reglageDuTour?.evenementsDeBataille;
+  if (!reglage) return undefined;
+  const { graine, numero } = garanti(s.tourDeCampagne, 'tourDeCampagne', 'tour de la rencontre');
+  const tirage = seedStream(hash32('evenement-de-bataille', graine, numero, ...clesDeLaRencontre(r)));
+  if (tirage() * 100 >= reglage.chance) return undefined;
+  const { annonce, flow } = tirerAuPoids(reglage.liste, tirage);
+  return { round: nombreTire(reglage.auRound, tirage), annonce, flow };
+}
+
 /** Le scénario de la rencontre `r` du monde `s` sur son plateau `scene` : celui de son lieu (`scenarioDuLieu`), sinon tiré au poids parmi
  *  ceux que sa situation et son plateau admettent (`scenariosJouables`) et que ses camps peuvent jouer ; `null` sans aucun. La suite (`seedStream`) est dérivée du tour à clé propre : le défenseur
  *  que rien ne départage, puis le scénario, puis son lieu, ses objets et sa réserve. Les lieux à fouiller sont ceux du
- *  plateau, ses objets au sol se posent sur le plateau de sa rencontre (`plateauDeLaRencontre`). PUR. */
+ *  plateau, ses objets au sol se posent sur le plateau de sa rencontre (`plateauDeLaRencontre`) ; et ce qui y surviendra (`evenementDeLaRencontre`). PUR. */
 export function scenarioDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>, scene: Scene): ScenarioTire | null {
   const { graine, numero } = garanti(s.tourDeCampagne, 'tourDeCampagne', 'tour de la rencontre');
   const tirage = seedStream(hash32('scenario', graine, numero, ...clesDeLaRencontre(r)));
@@ -205,6 +186,7 @@ export function scenarioDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camp
   const duLieu = 'lieu' in r && situation !== 'rentre' ? scenarioDuLieu(s, r.lieu.lieu, scene) : undefined;
   const scenario = duLieu && jouables.includes(duLieu) ? duLieu : tirerAuPoids(jouables, tirage);
   const { fin, objets, reserve } = scenario;
+  const evenement = evenementDeLaRencontre(s, r);
   const disputes = fin?.genre === 'lieux' ? (fin.combien === 'tous' ? lieux : tirerDistincts(lieux, 1, tirage)) : objets?.ou === 'cache' ? lieux : [];
   const places = (o: ObjetsDeScenario): ObjetTire['ou'][] => {
     if (o.ou === 'porteurs') return ([0, 1] as const).flatMap((camp) => tirerDistincts(membres(camp), nombreTire(o.nombre, tirage), tirage).map((porteur) => ({ porteur })));
@@ -214,7 +196,7 @@ export function scenarioDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camp
     return tirerDistincts(casesEntreLesBords(scene, enc), nombreTire(o.nombre, tirage), tirage).map((p) => ({ case: p }));
   };
   return {
-    scenario, defenseur: defend, lieux: disputes,
+    scenario, defenseur: defend, lieux: disputes, ...(evenement && { evenement }),
     objets: objets ? places(objets).map((ou) => ({
       objet: objets.objet, ou,
       contenu: (objets.contenu ?? []).flatMap((c) => Array.from({ length: nombreTire(c.nombre, tirage) }, () => c.objet)),
@@ -256,11 +238,11 @@ export function poseDuScenario(tire: ScenarioTire): PoseDuScenario {
 }
 
 /** Le plateau `scene` au scénario `tire` de sa rencontre `rencontre` : une copie dont la rencontre porte l'objectif du
- *  scénario, et dont le message d'introduction dit au groupe son nom et sa phrase, à son rôle. PUR. */
+ *  scénario et l'évènement qui y surviendra, et dont le message d'introduction dit au groupe son nom et sa phrase, à son rôle. PUR. */
 export function sceneDuScenario(scene: Scene, rencontre: string, tire: ScenarioTire): Scene {
   return {
     ...scene,
     startMessage: { texte: introductionDuScenario({ label: tire.scenario.label, annonce: annonceDe(tire) }, 'groupe') },
-    encounters: scene.encounters.map((e) => (e.id === rencontre ? { ...e, victoryCondition: objectifDuScenario(tire, scene, e) } : e)),
+    encounters: scene.encounters.map((e) => (e.id === rencontre ? { ...e, victoryCondition: objectifDuScenario(tire, scene, e), ...(tire.evenement && { auRound: [...e.auRound ?? [], tire.evenement] }) } : e)),
   };
 }

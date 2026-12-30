@@ -119,7 +119,7 @@ const TABLE = [
     volet: 'jeu',
     kind: 'flag',
     default: TUTORIEL_DEFAUT,
-    hint: 'La semaine 0 et les bulles d’aide, dans les jeux qui en ont ; le remettre les redit toutes.',
+    hint: 'La première semaine guidée et les bulles d’aide, dans les jeux qui en ont ; le remettre les redit toutes.',
     get: tutorielJoue,
     set: (v) => reglerLeTutoriel(v === true),
   },

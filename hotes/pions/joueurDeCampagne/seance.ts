@@ -146,7 +146,7 @@ export interface EtatDeSeance {
   /** Qui a parlé en dernier au groupe, et ce qu'il disait en dernier. */
   parole: { id: string; nom: string; dit: string } | null;
   /** `PageDuLieu` : cette page du lieu où il se tient (`PLAQUES_DU_LIEU`) ; `roles` : ceux de la route qui se prépare ; `pistes` : l'affaire à suivre. */
-  ouvert: 'carte' | 'carnet' | 'compagnie' | 'roles' | PageDuLieu | 'pistes' | null;
+  ouvert: 'carte' | 'carnet' | 'compagnie' | 'roles' | PageDuLieu | 'pistes' | 'reserve' | null;
   /** Le membre du groupe que montre la page de sa compagnie. */
   membre: string | null;
   /** La troupe que le joueur y a choisie à sa place, et s'il a demandé de renvoyer ce membre. */
@@ -154,6 +154,8 @@ export interface EtatDeSeance {
   renvoyer: boolean;
   /** Le captif que montre la page des prisonniers, et ce que le joueur songe à en faire. */
   captif: RegardAuxCaptifs;
+  /** Ce que le joueur songe à faire de la réserve de sa bande. */
+  gesteDeReserve: string | null;
   /** L'onglet de la fiche en scène, qui tient d'un membre à l'autre, et le geste à choix que le joueur y a déroulé. */
   onglet: OngletDeFiche;
   deroule: string;
@@ -242,10 +244,11 @@ export function etatDeDepart(jeu: Campagne, lancement: LancementDePartie, retour
   const joueur = joueurDe(jeu, lancement);
   const { o } = joueur;
   const etat = o.partie.etat();
+  if (etat.tourDeCampagne) jeu.fond?.preparer();
   const bilanDu = !!reprise && tableEnLigne?.sorte === 'semaine' && etat.tourDeCampagne!.numero > 1;
   return {
     depart, reprise, retour, sortie, tableEnLigne, semaineZero: null, niveauTenu: null, joueur, o, visite: null, bandeDeLaSemaine: new Map(), chemin: [], aborde: null, parole: null, sujet: null,
-    ouvert: null, membre: null, troupe: null, renvoyer: false, captif: { captif: null, sort: null }, onglet: 'combat', deroule: '', regard: REGARD_NEUF,
+    ouvert: null, membre: null, troupe: null, renvoyer: false, captif: { captif: null, sort: null }, gesteDeReserve: null, onglet: 'combat', deroule: '', regard: REGARD_NEUF,
     enPlace: reprise && etat.scene ? joueur.lieu() : undefined, origine: null, origineDite: false, pret: null, enComposition: null,
     semaine: null, semainePassee: null, bilanDu, vecue: semaineAuJournal(etat, bilanDu), tourVecu: null, momentsLus: 0, auQuartierPris: false, depuis: 0, voyageDepuis: 0, routeDepuis: null,
     quartier: null, panneau: null, refus: null, journal: reprise ? journalRelu(o) : [], enVisite: [],

@@ -62,6 +62,7 @@ export const siteDuLieuSchema = structureDuDomaine(nommerChamps(affinerAvecCatal
   table: ref('tableDeSites').optional(),
   repli: ref(LIEUX_DE_LA_CARTE).optional(),
   surPiste: z.boolean().optional(),
+  richesse: z.number().int().min(1).optional(),
 }), (lire) => {
   const cat = lire.catalogueLu('sites.json');
   return (site, ctx) => {
@@ -75,6 +76,7 @@ export const siteDuLieuSchema = structureDuDomaine(nommerChamps(affinerAvecCatal
   table: { label: 'Table tirée', hint: 'La table où le dé choisit un site sans rangée connue.' },
   repli: { label: 'Lieu de repli après une défaite' },
   surPiste: { label: 'Sur la piste d’une autre expédition' },
+  richesse: { label: 'Richesse', hint: 'Les exemplaires de plus que ramasse qui fouille, à une table à main de dés' },
 }), {
   raison: 'Seule la carte pose un site sur un lieu et désigne son repli dans la portée des lieux de cette carte.',
   ticket: 6500,

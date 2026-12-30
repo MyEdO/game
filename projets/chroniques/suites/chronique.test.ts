@@ -7,9 +7,10 @@ import { redigerLEntree } from '../../../src/hote/journal';
 import { t } from '../../../src/i18n';
 import type { EntreeDuJournal } from '../../../src/noyau';
 import { dansLaChronique } from '../../../src/hote/partieDeCampagne';
-import { jouerLeTour, ouvrir } from '../partie';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
+import { jouerLeTour, partie } from '../partie';
 
-const o = ouvrir(7);
+const o = ouvrirAuDepartRetenu(partie)(7);
 afterAll(() => o.partie.fermer());
 
 const logementPaye = (e: EntreeDuJournal) => e.sorte === 'fait' && e.fait.genre === 'logement' && !e.fait.depart;

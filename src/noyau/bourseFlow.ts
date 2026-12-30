@@ -20,7 +20,7 @@ import { compteOuvert, compterLaDepense, MOTIFS_DE_DEPENSE, trainDeVieCompte, ty
 import { conditionCtx, type ConditionCtx } from '../engine/flowCore';
 import { buildActorView } from '../engine/actorView';
 import type { Get, Set } from './flowTypes';
-import type { Compagnie, Detenu, Jeu } from './etat';
+import type { Compagnie, Detenu, Jeu, EtatObserve } from './etat';
 import { actorIn, ecrireActeur, meneurDuMonde, possessionEnJeu } from './monde/combatants';
 import { ecrireLesPorteurs } from './monde/carrier';
 import { tientSonSac } from '../engine/possession';
@@ -39,6 +39,7 @@ import {
   porteurDuFlow,
   type EtatDesCompagniesEtPlaces,
 } from './compagnies';
+import { auCoffre } from './coffre';
 import type { IdDeCompagnie } from './designations';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { etablissementsDesHeros } from '../engine/factions';
@@ -61,7 +62,8 @@ import type { MondeEnLecture, TrajetEnLecture } from '../engine/factions';
 import {
   lignee,
   regionDe,
-  savoirsDesRegions,
+  regionsDe,
+  savoirsDuLieu,
   villeDuLieu,
   etablissementDeLaScene,
   lieuDeLaScene,
@@ -313,12 +315,11 @@ export function condCtx(get: Get<Jeu>): ConditionCtx {
 
 /** Ce que lit le `ConditionCtx` de scène. */
 export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>
-  & Partial<Pick<Jeu, 'battle' | 'abattus' | 'combatsRapportes' | 'scene' | 'interlude' | 'worldMap' | 'postesDesLieux' | 'tenants' | 'ententes' | 'reputations' | 'accords' | 'ravitaillementEchange' | 'mecenes' | 'blocus' | 'jungle' | 'vessel' | 'possessions' | 'favors' | 'entreprises' | 'travelPlan' | 'tourDeCampagne' | 'rumeurs' | 'objectives' | 'profilsDeCompagnie'>> & Partial<CatalogueDeLaPartie>;
+  & Partial<Pick<Jeu, 'battle' | 'abattus' | 'combatsRapportes' | 'scene' | 'interlude' | 'worldMap' | 'postesDesLieux' | 'tenants' | 'ententes' | 'reputations' | 'accords' | 'ravitaillementEchange' | 'mecenes' | 'blocus' | 'jungle' | 'vessel' | 'possessions' | 'favors' | 'entreprises' | 'travelPlan' | 'rumeurs' | 'objectives' | 'profilsDeCompagnie'>> & Partial<Pick<EtatObserve, 'tourDeCampagne'>> & Partial<CatalogueDeLaPartie>;
 
 /** Le trajet par la route `route` de la carte `carte`, tel que le lisent les Conditions et les Tests (`TrajetEnLecture`). PUR. */
 export function trajetEnLecture(carte: Parameters<typeof regionDe>[0], route: string): TrajetEnLecture {
-  const regions = lignee(carte, regionDe(carte, { route }));
-  return { route, regions: regions.map((r) => r.id), savoirs: savoirsDesRegions(regions) };
+  return { route, regions: regionsDe(carte, { route }) };
 }
 
 /** La compagnie `c` est-elle pilotée par un profil sans ordres (`ProfilDeCompagnie.ordres`), qui tient son lieu ? */
@@ -377,13 +378,15 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
     naturesIllicites: () => (compagnie === s.compagnieDuGroupe ? lotsIllicites(tranche, cat).map(({ nature }) => nature) : []),
     cargaisonCouverte: () => compagnie === s.compagnieDuGroupe && cargaisonCouverte(tranche, cat),
     membresVivants: (faction) => membresDeLaFaction(faction).filter((h) => !h.dead).length,
+    auCoffre: (objet, faction) => (faction === undefined ? auCoffre(compagnieParId(s, compagnie), objet) : s.compagnies.reduce((n, c) => (c.faction === faction ? n + auCoffre(c, objet) : n), 0)),
     valeurDeLaFaction: (faction) => valeurDeLaBande(membresDeLaFaction(faction), cat),
     ...(route === undefined ? {} : { trajet: trajetEnLecture(s.worldMap, route) }),
+    savoirs: () => savoirsDuLieu({ ...s, worldMap: s.worldMap ?? null, tourDeCampagne: s.tourDeCampagne ?? null }, compagnie),
   };
   const duCombat = s.battle ? [abattusParLeGroupe(s.battle.combatants, s.battle.over === 'victoire', cat)] : [];
   const abattus = [...duCombat, ...(s.combatsRapportes ?? []), (s.abattus ?? []).map((id) => ({ id, groupes: [] }))];
   return { ...ctx, abattus, compagnie: { porteurs, bourse: bourseDeLaCompagnie(s, compagnie), lieuxDits: lieuxDits({ ...s, rumeurs: s.rumeurs ?? [] }, compagnie) }, monde, ...(etape ? { enRoute: {
-    etape: { saison: etape.season, issues: aggregateActivityOutcomes(etape.results).gates },
+    etape: { saison: etape.season, issues: aggregateActivityOutcomes(etape.results).gates, activites: etape.results.map((r) => r.activityId), derniere: etape.index + 1 >= ((plan ?? trajetDuTour)?.etapes ?? 1) },
     betes: Object.fromEntries(porteurs.map((h) =>
       [h.id, betesDuHeros(h, s.possessions ?? []).flatMap((b) => profilDeLaBete(b, cat).traits.map((tr) => tr.id))] as const)),
   } } : {}) };
@@ -575,7 +578,7 @@ function refusDesObjets(s: EtatDesObjets, porteurs: readonly Combatant[], objet:
 
 /** Prend `nombre` unités du trapping `objet` dans les inventaires de `porteurs`, dans leur ordre, chacun jusqu'à son stock,
  *  que `refusDesObjets` a laissé passer ; rend le fait de possession de chaque payeur, sous `source`. */
-function prendreLesObjets(get: Get, set: Set, porteurs: readonly Combatant[], objet: string, nombre: number, source: SourceDuFait | undefined): EntreeDuJournal[] {
+export function prendreLesObjets(get: Get, set: Set, porteurs: readonly Combatant[], objet: string, nombre: number, source: SourceDuFait | undefined): EntreeDuJournal[] {
   const prises = prisesDesObjets(porteurs, (i) => i.trappingId === objet, nombre);
   const cat = catalogueDu(get());
   const faits: EntreeDuJournal[] = [];

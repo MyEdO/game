@@ -20,6 +20,11 @@ const F = 'fill="currentColor" stroke="none"';
 
 export const icons: IconFamily = [
   {
+    id: 'action/enroler',
+    label: 'Enrôler',
+    trace: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 2.800-6.500 6.500-6.500s6.500 2.500 6.500 6.500M18.500 6v7M15 9.500h7"/>',
+  },
+  {
     id: 'action/attaquer',
     label: 'Attaquer',
     trace: '<path d="M4 4l11 11M4 4v3.500M4 4h3.500M13 17l4-4M16.500 16.500L20 20M20 4L9 15M20 4v3.500M20 4h-3.500M11 17l-4-4M7.500 16.500L4 20"/>',
@@ -96,6 +101,16 @@ export const icons: IconFamily = [
     svg:
       `<path ${K} d="M15.4 6.1 C14.4 5.4 13.3 5 12 5 C8.2 5 5.1 8.1 5.1 11.9 C5.1 15.7 8.2 18.8 12 18.8 C15.8 18.8 18.9 15.7 18.9 11.9 C18.9 10.9 18.7 10 18.3 9.1"/>` +
       `<path ${K} d="M17.4 4.9 L19 3.1 M19.6 7.2 L21.9 6.6 M15.9 2.9 L16.2 1.6"/>`,
+  },
+  {
+    id: 'action/escalader',
+    label: 'Escalader',
+    trace: '<path d="M4.500 20.500V4.500M11 20.500V4.500M4.500 8h6.500M4.500 12.500h6.500M4.500 17h6.500M17.500 19V6M14.500 9l3-3 3 3M14.500 16l3 3 3-3"/>',
+  },
+  {
+    id: 'action/sauter-en-bas',
+    label: 'Sauter en bas',
+    trace: '<path d="M3 7.500h7.500V20.500M10.500 4.500c5 0 7 3 7 9M14.500 11l3 3 3-3M14 20.500h7"/>',
   },
   {
     id: 'action/monter-en-selle',

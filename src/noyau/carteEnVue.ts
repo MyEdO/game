@@ -10,7 +10,6 @@
  */
 import type { RaisonDuRefus } from '../engine/journal';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
-import { nomDe } from '../engine/nom';
 import { iconeDeLObjet } from './ficheDuPorteur';
 import { t } from '../i18n';
 import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
@@ -41,6 +40,7 @@ import {
   type Region,
   type ResolvedPlaceService,
   type WorldMap,
+  routeEnMer,
 } from './worldMap';
 import { procedureDeLaVoie, type ProcedureDeVoie } from '../engine/coque';
 import { CADRE_DES_MOTIFS, type IdDeMotif, type IdDeMotifDe } from '../data/schemas/motifs';
@@ -208,7 +208,7 @@ export interface MembreDuPlan { id: string; nom: string; carriere: string | null
  *  son emblème et sa couleur au catalogue, absents sans eux ; `null` sans faction), ses membres vivants (`effectifDeLaCompagnie`), et où elle se tient : à un lieu du plan (l'id d'un lieu ou du
  *  symbole de sa ville), ou en marche entre deux. Une compagnie que celle du groupe voit sans qu'elle soit à son joueur (`regardDe`) n'a que son
  *  effectif ; une qu'elle ne voit plus se tient où elle l'a vue, à la minute `vueLe`,
- *  avec ce que sont ses membres, un nom chacun, quand un éclaireur en a fait rapport (`composition`) ; `menace` : sa taille (`menaceDe`) ; `tresors` : les artefacts d'une bande que mène l'ordinateur (`artefactsDe`), et qui les porte ; `piste` : l'ordre de la suivre, absent quand elle ne se suit pas. MyEdO/game#7875 */
+ *  avec ce que sont ses membres, un nom chacun, quand un éclaireur en a fait rapport (`composition`) ; `menace` : sa taille (`menaceDe`) et qui la mène ; `tresors` : les artefacts d'une bande que mène l'ordinateur (`artefactsDe`) ; `piste` : l'ordre de la suivre, absent quand elle ne se suit pas. MyEdO/game#7875 */
 export interface CompagnieDuPlan {
   id: IdDeCompagnie;
   nom: string;
@@ -218,8 +218,8 @@ export interface CompagnieDuPlan {
   ou: { lieu: string } | { marche: MarcheDuPlan };
   vueLe?: number;
   composition?: string[];
-  menace?: TailleDeMenace;
-  tresors?: { icone: string; objet: string; porteur: string }[];
+  menace?: { taille: TailleDeMenace; chef?: string };
+  tresors?: { icone: string; id: string; nom: string }[];
   piste?: OffreDOrdre;
 }
 
@@ -240,11 +240,13 @@ export function compagniesDuPlan(s: Jeu & Partial<CatalogueDeLaPartie>, { auPlan
   };
   const menace = (c: Compagnie): Pick<CompagnieDuPlan, 'menace'> => {
     const taille = menaceDe(s, c);
-    return taille ? { menace: taille } : {};
+    if (!taille) return {};
+    const chef = effectifDeLaCompagnie(s, c.id).find((h) => !h.dead)?.id;
+    return { menace: { taille, ...(chef !== undefined && { chef }) } };
   };
   const tresors = (c: Compagnie): Pick<CompagnieDuPlan, 'tresors'> => {
     const portes = !estTenueParUnSiege(s, c.id) && !c.candidats
-      ? effectifDeLaCompagnie(s, c.id).filter((h) => !h.dead).flatMap((h) => artefactsDe(h, cat).map((i) => ({ icone: iconeDeLObjet(i, cat), objet: itemLabel(i, cat), porteur: nomDe(h) }))) : [];
+      ? effectifDeLaCompagnie(s, c.id).filter((h) => !h.dead).flatMap((h) => artefactsDe(h, cat).map((i) => ({ icone: iconeDeLObjet(i, cat), id: i.trappingId!, nom: itemLabel(i, cat) }))) : [];
     return portes.length ? { tresors: portes } : {};
   };
   return s.compagnies.flatMap((c): CompagnieDuPlan[] => {
@@ -341,7 +343,7 @@ export function trajetsDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldM
     route: route.id,
     destination: otherEnd(route, ici.id),
     vers: garanti(placeById(map, otherEnd(route, ici.id)), route.id, 'destination du trajet').label,
-    distance: distanceDeRoute(route.km, enMer(route, cat)),
+    distance: distanceDeRoute(route.km, routeEnMer(route, cat)),
     auberges: !!route.inns,
     modes: modesDuTrajet(route.modes, groupeMonte, vehicules).flatMap((mode) => {
       const mene = s.tourDeCampagne ? undefined : vehiculeSurLaRoute(s, route, mode, cat);
@@ -714,9 +716,6 @@ function ecarterAuBord(points: readonly { x: number; y: number }[]): { x: number
   return ecartes;
 }
 
-/** La route `route` se fait-elle par la mer (`procedureDeLaVoie`) ? */
-const enMer = (route: Pick<MapRoute, 'voie'>, cat: Catalogue) => procedureDeLaVoie(route.voie?.id, cat) === 'mer';
-
 /** La clé de la sortie vers le lieu `lieu` d'une route qui sort du cadre : l'id du lieu ; d'une route de mer (`mer`),
  *  suivi de `/mer`, pour qu'une piste et une route de mer vers le même lieu sortent chacune à son point. MyEdO/game#7300 */
 const idDeSortie = (lieu: string, mer: boolean) => (mer ? `${lieu}/mer` : lieu);
@@ -778,8 +777,8 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
     const auBordDe = (p: MapPlace, n: string | undefined) => {
       if (!n || !ville || duCadre.has(p.id)) return undefined;
       const bord = auBord(ville, p);
-      const id = idDeSortie(p.id, enMer(r, cat));
-      if (bord) dehors.set(id, { id, p: { ...p, pos: enMer(r, cat) && mer ? auBordEnMer(bord.pos, mer) : bord.pos }, sortie: { ...bord.sortie, lieu: p.id } });
+      const id = idDeSortie(p.id, routeEnMer(r, cat));
+      if (bord) dehors.set(id, { id, p: { ...p, pos: routeEnMer(r, cat) && mer ? auBordEnMer(bord.pos, mer) : bord.pos }, sortie: { ...bord.sortie, lieu: p.id } });
       return bord && id;
     };
     const [na, nb] = [auxNoeuds(a.id), auxNoeuds(b.id)];
@@ -826,14 +825,14 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
    *  mer sur un plan décoré, par la mer (`traceDansLaMer`), sinon ses deux bouts. */
   const traceDe = (r: MapRoute, de: string, vers: string) => {
     const [a, b] = [garanti(pos.get(de), r.id, 'bout de route'), garanti(pos.get(vers), r.id, 'bout de route')];
-    if (!enMer(r, cat) || !decor) return [a, b];
+    if (!routeEnMer(r, cat) || !decor) return [a, b];
     return [a, ...traceDansLaMer(decor, auCadre(a), auCadre(b)).slice(1, -1).map(enPosition), b];
   };
   return {
     noeuds: lesNoeuds,
     routes: routes.map(({ r, de, vers }) => ({ route: r.id, de: idAuPlan(de), vers: idAuPlan(vers), trace: traceDe(r, idAuPlan(de), idAuPlan(vers)), ...(r.voie && { voie: procedureDeLaVoie(r.voie.id, cat) }) })),
     auPlan: (id: string, route?: IdDeRoute) =>
-      auxNoeuds(id) ?? (route === undefined ? [id, idDeSortie(id, true)] : map.routes.filter((x) => x.id === route).map((x) => idDeSortie(id, enMer(x, cat)))).filter((k) => dehors.has(k)).map(idAuPlan)[0],
+      auxNoeuds(id) ?? (route === undefined ? [id, idDeSortie(id, true)] : map.routes.filter((x) => x.id === route).map((x) => idDeSortie(id, routeEnMer(x, cat)))).filter((k) => dehors.has(k)).map(idAuPlan)[0],
     carte,
     decor: decorDuPlan(carte, cat, factionDuLieu),
     ville: montree,

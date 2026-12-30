@@ -13,10 +13,13 @@ import {
   compagnieParId,
   conditionLabel,
   campDe,
+  campEnVue,
   catalogueDu,
   CLIC_DU_CHAMP,
   conversationEnVue,
   coutDeLaSemaine,
+  fraisDeLaSemaine,
+  gagesDuGroupe,
   dayPhase,
   departVers,
   effetsDeLAppel,
@@ -89,10 +92,11 @@ import {
 } from '../noyau/index';
 import { idDuMetier, metierDe } from '../data/schemas/catalogue/libelles';
 import { listeEt, pluriel, t, type MsgKey } from '../i18n';
+import { avecSigne } from '../lib/avecSigne';
 import { garanti } from '../lib/garanti';
 import { chargeDuMembre, type ChargeDuMembre } from './charge';
 import { annonceDeLAffiche, repliqueDuPorteParole, titreDeLAffiche } from './ecran/lieu';
-import type { Jeu as JeuDeLHote } from './elements';
+import type { Apercu, Jeu as JeuDeLHote } from './elements';
 import { recruesParMetier } from './fondation';
 import type { CoupJoue } from './jouerLeJeu';
 import { repliqueDite } from './nouvelles';
@@ -488,14 +492,30 @@ export function gagesEnMots(prix: Money | null, argent: Money): { texte: string;
     : { texte: t('ecran.enScene.gagesDeLaSemaine', { prix: argentEnMots(prix) }), manque: false };
 }
 
+/** L'argent du groupe, et sa `fin` de semaine : ce que lui coûtent les gages de ses gens et leurs repas (`fraisDeLaSemaine`), ce qui lui `manque` pour les payer, puis ce que rapportent ses quartiers, une fois la paie faite (`rapporterLeLieu`), et ce qu'il en restera ; `fin` nulle : rien n'y entre ni n'en sort. */
+export interface BourseDeLaBande { argent: Money; fin: { comptes: Apercu; manque: Money | null } | null }
+/** La bourse de la bande du groupe. PUR. LDB 57 l.36 ; LDB 75 l.5 */
+export function bourseDeLaBande(s: Partie): BourseDeLaBande {
+  const argent = bourseDeLaCompagnie(s, s.compagnieDuGroupe), frais = fraisDeLaSemaine(s) ?? { repas: fromBrass(0), gages: gagesDuGroupe(s) };
+  const rapport = (campEnVue({ ...s, catalogue: catalogueDu(s) })?.lieux ?? []).filter((l) => l.sien).flatMap((l) => l.apports).reduce((n, a) => n + (a.genre === 'bourse' ? a.sous : 0), 0);
+  const paie = [{ nom: t('ecran.gages'), sous: -toBrass(frais.gages) }, { nom: t('ecran.bourse.repas'), sous: -toBrass(frais.repas) }], somme = (l: readonly { sous: number }[]) => l.reduce((n, m) => n + m.sous, 0);
+  const solde = toBrass(argent) + somme(paie), rentree = { nom: t(solde < 0 ? 'ecran.bourse.quartiersApres' : 'ecran.bourse.quartiers'), sous: rapport };
+  const ligne = (nom: string, sous: number, ton?: 'perte' | 'somme') => ({ nom, valeur: argentEnMots(fromBrass(Math.abs(sous))), ...(ton && { ton }) });
+  const dites = (l: readonly { nom: string; sous: number }[]) => l.filter((m) => m.sous !== 0).map((m) => ({ nom: m.nom, valeur: avecSigne(m.sous, (n) => argentEnMots(fromBrass(n))), ...(m.sous < 0 && { ton: 'perte' as const }) }));
+  return { argent, fin: rapport || somme(paie) ? { manque: solde < 0 ? fromBrass(-solde) : null, comptes: {
+    nom: t('ecran.bourse.fin'),
+    lignes: [ligne(t('ecran.bourse'), toBrass(argent)), ...dites(paie), ...(solde < 0 ? [ligne(t('ecran.bourse.manque'), solde, 'perte'), ...dites([rentree])] : [...dites([rentree]), ligne(t('ecran.bourse.reste'), solde + rapport, 'somme')])],
+  } } : null };
+}
+
 /** Les places de lieutenant encore `libres` dans la bande du groupe, et ses membres sans rang qui commandent (`sansCommandement`), chacun au geste qui l'y nomme (`refusDeNommer`). MyEdO/game#7875 */
 export interface NominationsEnScene { libres: number; candidats: { nom: string; jeu: JeuDeLHote; refus: string | null }[] }
 
 /** Les membres du groupe prêts à se battre : debout (`membresDebout`), une Blessure au moins. */
 export const pretsDuGroupe = (s: Partie) => membresDebout(s, s.compagnieDuGroupe).filter((h) => h.wounds.current > 0);
 
-/** Le groupe et ce qu'il emporte : le nom de sa faction, ses membres libres (`rangesEnBande`), combien sont `prets` à se battre (`pretsDuGroupe`), sa `bourse` (`bourseEnScene`), son `argent` et ce que lui coûte sa `semaine` (`coutDeLaSemaine`), les jours que tiennent ses vivres (`vivresDuGroupe`), la place qu'il lui reste, et, dès qu'un membre porte trop, le geste qui répartit la charge (`repartirLaCharge`). */
-export function groupeEnScene(s: Partie): { repartir: { jeu: JeuDeLHote; refus: string | null } | null; nom: string | null; membres: MarcheurEnScene[]; prets: number; bourse: string; argent: Money; semaine: ReturnType<typeof gagesEnMots>; vivres: number | null; places: string; nominations: NominationsEnScene | null } {
+/** Le groupe et ce qu'il emporte : le nom de sa faction, ses membres libres (`rangesEnBande`), combien sont `prets` à se battre (`pretsDuGroupe`), sa `bourse` (`bourseEnScene`), son `argent`, les jours que tiennent ses vivres (`vivresDuGroupe`), la place qu'il lui reste, et, dès qu'un membre porte trop, le geste qui répartit la charge (`repartirLaCharge`). */
+export function groupeEnScene(s: Partie): { repartir: { jeu: JeuDeLHote; refus: string | null } | null; nom: string | null; membres: MarcheurEnScene[]; prets: number; bourse: string; argent: Money; vivres: number | null; places: string; nominations: NominationsEnScene | null } {
   const cat = catalogueDu(s);
   const membres = vivantsDuGroupe(s);
   const marcheurs = new Map(marcheursEnVue(s).map((m) => [m.id, m]));
@@ -515,7 +535,7 @@ export function groupeEnScene(s: Partie): { repartir: { jeu: JeuDeLHote; refus: 
       renvoi: { jeu: intentionDeRenvoi(h.id), refus: membres.length === 1 ? t('ecran.groupe.renvoyer.dernier') : humanizeRefus(refusDeRenvoyer(s, h.id), cat) },
       roles: (marcheurs.get(h.id)?.roles ?? []).map(({ id, libelle, famille, effet, competence, tenu, refus, geste }) => ({ id, libelle, famille, effet, competence, tenu, refus: humanizeRefus(refus, cat), jeu: { type: geste.verbe, args: geste.args } })),
     })),
-    bourse: bourseEnScene(s), argent, semaine: gagesEnMots(coutDeLaSemaine(s), argent), vivres: vivresDuGroupe(s, membres),
+    bourse: bourseEnScene(s), argent, vivres: vivresDuGroupe(s, membres),
     places: t(libres > 1 ? 'ecran.enScene.places' : libres === 1 ? 'ecran.enScene.unePlace' : 'ecran.enScene.sansPlace', { places: libres }),
   };
 }

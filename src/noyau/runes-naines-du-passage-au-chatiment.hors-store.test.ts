@@ -191,7 +191,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
         const b = banc([corps('h', 0, { items: n ? [grave(CHATIMENT, n)] : [] })]);
         b.setState({ battle: null, partyPos: { x: 0, y: 1 } });
         const lot = [{ ...itemFromTrappingById('epee', idsDeTest)!, uid: 'epee-du-mort' }];
-        livrerLeButin(b.getState, b.setState, [{ uid: 'l', label: 'Épée', magic: false, transfert: { porteur: 'mort', lot } }] as never, { l: 'h' });
+        livrerLeButin(b.getState, b.setState, [{ uid: 'l', label: 'Épée', transfert: { porteur: 'mort', lot } }] as never, { l: 'h' });
         const [h] = b.getState().party;
         return [flammes(h), h.items!.some((i) => i.uid === 'epee-du-mort')];
       };

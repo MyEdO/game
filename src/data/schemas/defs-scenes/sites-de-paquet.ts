@@ -4,8 +4,8 @@
  * Une liste de sites tenue ailleurs rate le site suivant.
  *
  * Sites, dans l'ordre du document :
- *  - scène : `when` des déclencheurs et des choix de dialogue ; chaque RACINE de Flow (`racinesDeFlow` :
- *    déclencheurs, actions d'entité, choix de dialogue, `onVictory`) et l'arbre entier par `walkFlow` —
+ *  - scène : `when` des déclencheurs, des choix de dialogue et des évènements de Round (`auRound`) ; chaque RACINE de Flow (`racinesDeFlow` :
+ *    déclencheurs, actions d'entité, choix de dialogue, `onVictory`, évènements de Round) et l'arbre entier par `walkFlow` —
  *    `condition` des `si`, `when` et `difficultyBy[].when` des `test`, feuilles `effet`, leur `when`, les `when` des
  *    cadres de leur `intrigue`, et les Flows qu'elles PORTENT (`carriedFlows`) ; `crossTest` des zones d'effet ;
  *  - carte du monde : `when` des lieux, de leurs établissements, des offres de ceux-ci et des routes, Flow des offres
@@ -128,6 +128,10 @@ export function sitesDeLaScene(scene: unknown, chemin: Chemin = []): SitesDuPaqu
     liste(objet(d).nodes).forEach((n, j) =>
       liste(objet(n).choix).forEach((c, k) => pousseCondition(out, objet(c).when, [...chemin, 'dialogues', i, 'nodes', j, 'choix', k, 'when'], ou)),
     );
+  });
+  liste(sc.encounters).forEach((e, i) => {
+    const id = idDe(objet(e));
+    liste(objet(e).auRound).forEach((x, j) => pousseCondition(out, objet(x).when, [...chemin, 'encounters', i, 'auRound', j, 'when'], { lieu: `${nom} › rencontre ${id}`, porteur: { liste: 'encounters', id } }));
   });
   for (const r of racinesDeFlow(scene))
     if (isFlowNode(r.flow)) sitesDeFlow(r.flow, [...chemin, ...r.chemin], { lieu: `${nom} › ${NOM_DE_RACINE[r.porteur.genre]} ${r.porteur.id}`, porteur: { liste: LISTE_DE_RACINE[r.porteur.genre], id: r.porteur.id } }, out);

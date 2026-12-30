@@ -61,6 +61,14 @@ describe('le bilan de la semaine', () => {
     ]);
   });
 
+  it('les captifs d’autrui se comptent, une ligne par lieu et par sort ; ceux du groupe se nomment', () => {
+    const { bande, ailleurs } = bilan([], () => ['Karl', 'Odo', 'mira'].flatMap((nom) => [
+      { genre: 'prisonniers', sort: 'pris', lieu: TOUR, hommes: 1, nom: nom === 'mira' ? MIRA.label : nom }, { genre: 'prisonniers', sort: 'rancon', lieu: TOUR, hommes: 1, nom: nom === 'mira' ? MIRA.label : nom, montant: 20 },
+    ]));
+    expect(ailleurs.map((x) => x.nom)).toEqual([expect.stringMatching(/prisonniers : 2 hommes/), expect.stringMatching(/rançon demandée pour 2 hommes : 3 pistoles 4 sous/)]);
+    expect(bande).toHaveLength(2);
+  });
+
   it('la Corruption gagnée en plusieurs fois tient en une ligne', () => {
     const { meneurs, hommes } = bilan([[3, 3], [-2, 1], [2, 3]].map(([valeur, total]) => fait({ genre: 'corruption', cible: 'mira', camp: 'heros', valeur, total })));
     expect([...meneurs, ...hommes].flatMap((c) => c.lignes)).toEqual([expect.stringMatching(/^\+3 Points de Corruption \(total 3\)/)]);
@@ -148,7 +156,7 @@ describe('les moments de la semaine', () => {
   it('la bataille livrée est la sienne, et son issue celle de sa propre rencontre, quand d’autres se battent la même semaine', () => {
     const nousLisons = (vainqueurs: 'nous' | 'eux') => semaine((s, vecue) => {
       const nous = { id: s.compagnieDuGroupe, nom: 'Le groupe' }, tiers = { id: 'les-forcats', nom: 'Les forçats' };
-      const rencontre = (rang: number, ...camps: object[]) => ({ rang, fait: { genre: 'rencontre', numero: 1, lieu: TOUR, camps: camps.map((c) => [c]) } });
+      const rencontre = (rang: number, ...camps: object[]) => ({ rang, fait: { genre: 'rencontre', numero: 1, minute: 0, lieu: TOUR, camps: camps.map((c) => [c]) } });
       const issue = (origine: number, lieu: object, vainqueur: object) => ({ sorte: 'tour', fait: { genre: 'issue', numero: 1, lieu, vainqueurs: [vainqueur], origine } }) as unknown as EntreeDuJournal;
       const etat = { ...s, faitsDuTour: [rencontre(3, nous, ADVERSE), rencontre(4, ADVERSE, tiers)] } as unknown as typeof s;
       return batailleLivree(etat, { ...vecue, entrees: [issue(3, TOUR, vainqueurs === 'nous' ? nous : ADVERSE), issue(4, PONT, tiers)] });

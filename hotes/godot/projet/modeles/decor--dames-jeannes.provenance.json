@@ -1,0 +1,13 @@
+{
+  "model": "decor--dames-jeannes.glb",
+  "model_sha256": "2d1474cc2ccc82520bede653d4581067c2036fc5d9b9329b2cc52160603ab1a6",
+  "importe_le": "2026-12-27",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

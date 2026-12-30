@@ -8,7 +8,7 @@ import { battleRng, poserBattleRng } from '../battleRng';
 import { draineEtapes } from '../cascade.testkit';
 import { projeterLesEtats } from '../../engine/conditions';
 import type { Combatant } from '../../engine/types';
-import { ouvrirLaPhaseDe, pnj } from './initiativeDeCombat.testkit';
+import { faireEntrer, ouvrirLaPhaseDe, pnj } from './initiativeDeCombat.testkit';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -78,6 +78,20 @@ describe('l’égalité (LDB 13 l.31)', () => {
   it('ceux qu’une égalité parfaite laisse ensemble rejettent, les autres gardent leur place', () => {
     expect(departager([de('a', 40, 30), de('b', 40, 30), de('c', 40, 30), de('h', 90, 30, { kind: 'heros' })], [22, 22, 5, 90, 10]))
       .toEqual({ d100: 5, ordre: ['h', 'c', 'b', 'a'] });
+  });
+
+  it.each([['devant qui il bat', [5, 72, 41], ['h', 'b', 'r', 'a']], ['derrière qui le bat', [72, 5, 41], ['h', 'r', 'b', 'a']]] as const)('un renfort à égalité se range %s, sans reclasser les autres (MyEdO/game#5211)', (_, faces, attendu) => {
+    // b l'emporte sur a à l'ouverture ; le Test du renfort `r` se jette dans l'ordre b, a, r.
+    departager([de('a', 40, 30), de('b', 40, 30), de('queue', 20, 30), de('h', 90, 30, { kind: 'heros' })], [72, 5, ...faces]);
+    faireEntrer(banc, [de('r', 40, 30)]);
+    draineEtapes(g, 20);
+    expect(ordre()).toEqual([...attendu, 'queue']);
+  });
+
+  it('un renfort sans égal prend son rang sans dé (MyEdO/game#5211)', () => {
+    const { d100 } = ouvrirLaPhaseDe(banc, [de('a', 40, 30), de('h', 90, 30, { kind: 'heros' })], []);
+    faireEntrer(banc, [de('r', 60, 30)]);
+    expect([ordre(), g().battle!.baseOrder, d100()]).toEqual([['h', 'r', 'a'], ['h', 'r', 'a'], 0]);
   });
 
   it('le Test se jette sur la valeur de Test, États compris (LDB 16 l.125)', () => {

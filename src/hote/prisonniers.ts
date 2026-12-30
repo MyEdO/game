@@ -6,13 +6,15 @@ import {
   captifsEnVue,
   catalogueDu,
   coeurDeLaPartie,
-  formatMoney,
+  argentEnMots,
   fromBrass,
   libelleDeDifficulte,
   type Catalogue,
   type IconId,
   type Jeu,
 } from '../noyau/index';
+import { texteDesIssues } from '../data/schemas/catalogue/enjeux';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { compteEnLettres, enTete, pluriel, t } from '../i18n';
 import { avecIcone, page, voiesDuNoyau, type TenueAuCommerce } from './commerce';
 import type { ZonesDeLEcran } from './ecran/zones';
@@ -28,7 +30,7 @@ type Vu = Gardes['vu'];
 /** Les services de l'écran des prisonniers, leur dessin. */
 const SERVICES = { captifs: 'interface/verrou', siens: 'scenario/piege' } as const satisfies Record<string, IconId>;
 
-const argent = (sous: number) => formatMoney(fromBrass(sous));
+const argent = (sous: number) => argentEnMots(fromBrass(sous));
 const compte = (cle: 'nombre' | 'gardes' | 'nombreDesSiens' | 'hommes' | 'jours', n: number) => t(`ecran.prisonniers.${cle}`, { n: n.toLocaleString('fr'), s: pluriel(n) });
 export const nomDit = (c: Vu): string => c.nom ?? t('ecran.prisonniers.garnison');
 export const seul = (c: Vu): boolean => c.nom !== null;
@@ -60,6 +62,9 @@ export function zonesDesPrisonniers(etat: Partie, { choisi, service }: TenueAuCo
   };
 }
 
+/** Le dessin de la fin de captivité `icon` (`factions.captifs.voies`), le sien ou celui d'une mort. */
+export const iconeDeLaVoie = ({ icon }: Pick<Gardes['sorts']['voies'][number]['voie'], 'icon'>): IconId => icon ?? 'journal/mort';
+
 /** Ce que le groupe décide du captif `vu` qu'il garde, l'argent dit par `monnaie`. LDB 09 l.124 ; DSLF 086 l.11 */
 export function sortDuCaptif({ vu, sorts }: Pick<Gardes, 'vu' | 'sorts'>, cat: Catalogue, monnaie: (sous: number) => string): Choix {
   const un = seul(vu), { echange, enrolement, justice } = sorts;
@@ -69,11 +74,12 @@ export function sortDuCaptif({ vu, sorts }: Pick<Gardes, 'vu' | 'sorts'>, cat: C
       id: 'echange', nom: t(un ? 'ecran.prisonniers.lEchanger' : 'ecran.prisonniers.lesEchanger'), dessin: 'journal/dialogue', geste: echange, prix: '',
       exige: echange.contre ? t('ecran.prisonniers.echangeExige', { nom: nomDit(echange.contre) }) : '', aide: t('ecran.prisonniers.echangeAide'), ...(echange.contre ? {} : { ferme: t('ecran.prisonniers.sansEchange') }),
     },
-    {
-      id: 'enrolement', nom: t(un ? 'ecran.prisonniers.lEnroler' : 'ecran.prisonniers.lesEnroler'), dessin: 'action/commander', geste: enrolement, aide: t('ecran.prisonniers.enrolerAide'),
+    ...sorts.voies.map(({ voie, ...geste }) => ({ id: `voie/${voie.id}`, nom: dataLabel(voie.label), dessin: iconeDeLaVoie(voie), geste, exige: voie.stake ? texteDesIssues(voie.stake) : '', prix: '', aide: t('ecran.prisonniers.voieAide') })),
+    ...(enrolement ? [{
+      id: 'enrolement', nom: t(un ? 'ecran.prisonniers.lEnroler' : 'ecran.prisonniers.lesEnroler'), dessin: 'action/commander' as const, geste: enrolement, aide: t('ecran.prisonniers.enrolerAide'),
       exige: enrolement.hommes === null ? t('ecran.prisonniers.enrolerExige') : t('ecran.prisonniers.enrolerDesHommes', { n: enrolement.hommes, s: pluriel(enrolement.hommes) }),
-      prix: enrolement.chance === null || enrolement.contre === null ? '' : t('ecran.prisonniers.contre', { n: enrolement.chance, m: enrolement.contre }),
-    },
+      prix: enrolement.chance === null ? '' : t('ecran.prisonniers.chance', { n: enrolement.chance }),
+    }] : []),
     ...(justice ? [{ id: 'justice', nom: t('ecran.prisonniers.livrer'), dessin: 'interface/balance' as const, geste: justice, exige: t('ecran.prisonniers.livrerExige'), prix: vu.prime === null ? '' : monnaie(vu.prime), aide: t('ecran.prisonniers.livrerAide') }] : []),
     { id: 'liberation', nom: t(un ? 'ecran.prisonniers.leRelacher' : 'ecran.prisonniers.lesRelacher'), dessin: 'action/se-liberer', geste: sorts.liberation, exige: t('ecran.prisonniers.relacherExige'), prix: '' },
   ], cat);
@@ -121,13 +127,13 @@ function lesPrisonniers(lieu: string, { tous, vu, sorts, nombre, deGarde, garde 
 
 /** Les siens captifs : où et chez qui, et comment les reprendre. DSLF 095 l.5-15 ; DSLF 086 l.11 */
 function lesSiens(lieu: string, { tous, vu, recours, nombre }: Siens, cat: Catalogue): Pick<Entite, 'elements' | 'page'> {
-  const { renvoi, fatal } = recours;
+  const { renvoi, fin } = recours;
   const chez = (c: Vu) => (c.gardien === null ? null : t('ecran.prisonniers.auxMainsDe', { gardien: enTete(sansArticle(c.gardien)) }));
   return {
     elements: [avecIcone(entite('captif', nomDit(vu), [ligne('sous', chez(vu) ?? ''), puce('ou', t('ecran.prisonniers.ou'), vu.lieu), depuis(vu)]), SERVICES.siens)],
     page: page(lieu, t('ecran.prisonniers.service.siens'), compte('nombreDesSiens', nombre), [
       ...tous.map((c) => rang(c, chez(c))),
       recoursPourLeSien({ vu, recours }, cat, argent),
-    ], renvoi === null ? undefined : t(fatal ? 'ecran.prisonniers.noteDesCondamnes' : 'ecran.prisonniers.noteDesSiens', { jours: compte('jours', renvoi) })),
+    ], renvoi === null ? undefined : fin ? t('ecran.prisonniers.noteDesPerdus', { jours: compte('jours', renvoi), voie: dataLabel(fin.label) }) : t('ecran.prisonniers.noteDesSiens', { jours: compte('jours', renvoi) })),
   };
 }

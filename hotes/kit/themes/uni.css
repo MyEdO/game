@@ -18,7 +18,7 @@
   }
   [data-theme-du-kit="malepierre"] {
     --page-unie: #0e0a14; --papier: #17111f; --feuille: #221a2c; --accent: #c9973c; --accent-ecrit: #e5b657; --sur-accent: #1b1208;
-    --encre-vive: #f4ead5; --encre-pale: #b9b0bd; --ligne: #3a2f45; --ligne-vive: #5d4f6b; --foyer: #e5b657; --bonne: #a9c6e8; --mauvaise: #ff9d8a; --trait-flottant: var(--ligne-vive); --fond-d-image: #a39579; --fond-de-carte: #a39579;
+    --encre-vive: #f4ead5; --encre-pale: #b9b0bd; --ligne: #3a2f45; --ligne-vive: #5d4f6b; --foyer: #e5b657; --bonne: #a9c6e8; --mauvaise: #ff6a55; --trait-flottant: var(--ligne-vive); --fond-d-image: #a39579; --fond-de-carte: #a39579;
     color-scheme: dark;
   }
   [data-theme-du-kit="empire"] {

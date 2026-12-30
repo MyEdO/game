@@ -9,7 +9,8 @@ import { lignee } from '../../../src/noyau/worldMap';
 import { contratsOuverts, refusDeLOffreDuService } from '../../../src/noyau/lieuFlow';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
 import type { Compagnie } from '../../../src/noyau/etat';
-import { jouerLeTour, ouvrir, recharger, sauver } from '../partie';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
+import { jouerLeTour, partie, recharger, sauver } from '../partie';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 const TABLEAU = 'tableau-de-la-marktplatz';
@@ -28,7 +29,7 @@ const tenueParLeJoueur = ({ pilotage: _ia, ...c }: Compagnie): Compagnie => ({ .
 /** La partie où un voyou du Baron, au poste pour un délit Grave, s'en échappe au premier jour : hors la loi, il est affiché
  *  à la Marktplatz (`evasion`) ; les chasseurs de primes sont au joueur, si `parLeJoueur`, sinon seuls en jeu avec sa bande. */
 function unRecherche(parLeJoueur: boolean): { o: PartieAuGroupe; cible: string; chasseurs: string } {
-  const neuve = ouvrir(1);
+  const neuve = ouvrirAuDepartRetenu(partie)(1);
   const chasseurs = compagnieDe(neuve, 'chasseurs-de-primes').id;
   const save = JSON.parse(exporterLaSauvegarde(sauver(neuve, DATE))) as SaveGame;
   neuve.partie.fermer();
@@ -78,7 +79,7 @@ function auJoueur(): { o: PartieAuGroupe; chasseurs: string } {
 /** La partie de graine 2 réduite à la ville, ses quartiers, ses rues et leurs compagnies : un recherché ne s'y cache pas au
  *  fond du duché. */
 function enVille(): PartieAuGroupe {
-  const neuve = ouvrir(2);
+  const neuve = ouvrirAuDepartRetenu(partie)(2);
   const save = JSON.parse(exporterLaSauvegarde(sauver(neuve, DATE))) as SaveGame;
   neuve.partie.fermer();
   const carte = save.data.worldMap!;

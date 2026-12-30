@@ -88,8 +88,8 @@ import { sourdsALAppel } from './personnel';
  *  le discriminant `op` est superflu pour cette fonction dédiée → l'op complète s'assigne quand même. */
 export type Summon = Omit<Extract<GameOp, { op: 'summon' }>, 'op'>;
 /** Ce qu'`applySummon` invoque : l'op `summon` (réf. du bestiaire), ou la fiche d'un défunt qui se
- *  reconstitue (`ScheduledRespawn`, #1882), le premier à la place et sous l'id de ce défunt s'il est encore en bataille. */
-export type Invocation = Summon | (Omit<Summon, 'creature'> & { porteur: PorteurDeFiche; blessures?: number });
+ *  reconstitue (`ScheduledRespawn`, #1882), ou celle qui naît de lui (`naissance`), le premier à la place et sous l'id de ce défunt s'il est encore en bataille. */
+export type Invocation = Summon | (Omit<Summon, 'creature'> & { porteur: PorteurDeFiche; blessures?: number; naissance?: true });
 
 /** Cases d'ancrage LIBRES autour de `center`, en anneaux croissants (≤8), sur l'ÉTAGE de `center` (z-aware, #802) : chaque
  *  case de l'empreinte de `pose` (`footprintN`, LDB 15 l.12) y tient debout (`tientDebout` : marchable, joignable à pied
@@ -136,24 +136,30 @@ function pointADistance(scene: Scene, battle: Pick<BattleState, 'combatants' | '
   return retenu;
 }
 
-function insertAfter(order: string[], afterId: string | undefined, id: string): void {
-  const i = afterId === undefined ? -1 : order.indexOf(afterId);
+function insertAfter(order: string[], afterId: string, id: string): void {
+  const i = order.indexOf(afterId);
   if (i >= 0) order.splice(i + 1, 0, id);
   else order.push(id); // sans place nommée dans l'ordre → le combattant agit en fin de Round
 }
 
-/** Inscrit `c` en bataille : parmi les combattants, dans l'ordre du Round courant ET dans l'ordre canonique d'où repart
- *  chaque Round (`baseOrder`, `advanceTurn`), juste après `apresId` (en fin d'ordre sans lui), puis dans la réserve
- *  d'Avantage de son camp (AA 11 l.11-13). Mute la bataille. L'invocation et l'outillage de recette l'appellent. */
-export function inscrireEnBataille(battle: BattleState, c: Combatant, apresId?: string): void {
+/** Les `corps` prennent part à la bataille, sous un nom distinct (`distinguerLesHomonymes`) et dans la réserve d'Avantage de leur camp ;
+ *  leur Initiative les range dans l'ordre (`rangerLesRenforts`). Mute la bataille. AA 11 l.11-13 */
+export function prendrePart(battle: BattleState, corps: Combatant[]): void {
+  distinguerLesHomonymes(battle.combatants, corps);
+  battle.combatants.push(...corps);
+  if (battle.advantagePools) mirrorPools(battle.advantagePools, corps);
+}
+
+/** Inscrit l'invoqué `c` en bataille (`prendrePart`), dans l'ordre du Round courant ET dans l'ordre canonique d'où repart
+ *  chaque Round (`baseOrder`, `advanceTurn`), juste après `apresId` (en fin d'ordre s'il n'y est pas). Mute la bataille.
+ *  L'invocation et l'outillage de recette l'appellent. */
+export function inscrireEnBataille(battle: BattleState, c: Combatant, apresId: string): void {
   // `baseOrder` peut être LE MÊME tableau que `order` en début de combat : dédoublé, sinon les deux insertions
   // frapperaient le même tableau et l'id y serait DEUX fois (doublon dans l'initiative → clés React en double).
   if (!battle.baseOrder || battle.baseOrder === battle.order) battle.baseOrder = [...battle.order];
-  distinguerLesHomonymes(battle.combatants, [c]);
-  battle.combatants.push(c);
+  prendrePart(battle, [c]);
   insertAfter(battle.baseOrder, apresId, c.id);
   insertAfter(battle.order, apresId, c.id);
-  if (battle.advantagePools) mirrorPools(battle.advantagePools, [c]);
 }
 
 export interface SummonOpts extends PorteeDInvocation {
@@ -301,7 +307,7 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
   });
   if (!venus.length) return personne(entreeDeSansObjet(nomDe(caster), { motif: 'invocationSansCase', ...echelleDuFait(scene) }));
   const atteints = venus.map((c) => ({ c, etats: (summon.etats ?? []).flatMap((etat) => poserLEtat(c, etat, 1, cat, { auteur: caster.id, source })) }));
-  return { venus, dire: () => atteints.flatMap(({ c, etats }) => [entreeEnPresence(c, 'porteur' in summon ? 'reconstitution' : 'invocation', source), ...etats]) };
+  return { venus, dire: () => atteints.flatMap(({ c, etats }) => [entreeEnPresence(c, 'porteur' in summon && !summon.naissance ? 'reconstitution' : 'invocation', source), ...etats]) };
 }
 
 /**
@@ -425,10 +431,11 @@ const sansRienEnCours = (s: Jeu): boolean => detientLAutoriteDuJeu(s) && !s.batt
 export const attendLeGroupe = ({ battle, scene }: Pick<Jeu, 'battle' | 'scene'>, { sceneId }: ScheduledRespawn): boolean => !battle || !!battle.over || scene?.id !== sceneId;
 
 /** Joue les reconstitutions échues de la scène où le groupe se tient, à la place du défunt : l'hostile ouvre son combat, tout autre
- *  se pose dans la scène ; celle que son `cancelFlag` désamorce s'éteint. Middenheim 04 p.115 */
+ *  se pose dans la scène ; celle que son `cancelFlag` désamorce s'éteint. Middenheim 04 p.115 ; LRCC 65 l.84 */
 function jouerLesRetours(get: Get, set: SetFn): void {
   const s = get();
-  const du = s.scheduledEffects.find(({ respawn, executeAt }) => respawn && executeAt <= s.gameTime && sceneDuLieu(s)?.id === respawn.sceneId);
+  const scene = sceneDuLieu(s);
+  const du = scene && s.scheduledEffects.find(({ respawn, executeAt }) => respawn && executeAt <= s.gameTime && (respawn.sceneId ?? scene.id) === scene.id);
   if (!du?.respawn || !sansRienEnCours(s)) return;
   set({ scheduledEffects: s.scheduledEffects.filter((e) => e !== du) });
   if (!du.cancelFlag || !s.flags[du.cancelFlag]) {

@@ -89,6 +89,10 @@ export function ligneDeLObjectif(etat: EtatEnBataille): Ligne[] {
   return [ligne('objectif', nouvelle ? t('ecran.objectif.scenario', { nom: scenario.label, etat: nouvelle }) : scenario.label, undefined, phrase)];
 }
 
+/** La ligne du dernier évènement survenu dans la bataille de `etat` (`BattleState.evenement`) : son nom, son icône, sa phrase en détail, en alerte le Round où il survient. */
+export const ligneDeLEvenement = ({ battle }: Pick<Jeu, 'battle'>): Ligne[] =>
+  (battle?.evenement ? [{ ...ligne('evenement', battle.evenement.label, battle.evenement.round === battle.round ? 'alerte' : undefined, battle.evenement.texte), icone: battle.evenement.icone }] : []);
+
 /** Ce qui a fini la bataille de `etat` (`BattleState.raison`) ; `null` sans but au sol, avant la fin,
  *  ou à la fuite, que son titre dit. */
 export function raisonDeLIssue(etat: Jeu): string | null {

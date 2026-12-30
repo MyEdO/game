@@ -5,7 +5,7 @@ import type { IdDeLieu } from '../../lib/idDeLieu';
 import { BUTS_DE_CAMPAGNE } from '../../engine/journal';
 import type { ButDeCampagne } from '../../engine/journal';
 import { cranEntre, memeVille, relationsDe } from '../../engine/factions';
-import { compagnieParId, effectifDeLaCompagnie, enLice, estUnLieuDeSaFaction, hommesDebout, membresARefaire } from '../compagnies';
+import { compagnieParId, effectifDeLaCompagnie, enLice, herosPlaces, estUnLieuDeSaFaction, hommesDebout, membresARefaire } from '../compagnies';
 import { arcsDesRoutes, distancesDepuis, otherEnd, placeById, villeDuLieu } from '../worldMap';
 import type { MapRoute } from '../worldMap';
 import { nourrieAuLieu, retenueAuTravail, sansLeSou } from '../travailDesCompagnies';
@@ -17,6 +17,7 @@ import { gabaritDObjet } from '../../engine/items/gabarit';
 import { trappingDuCatalogue } from '../../engine/items/naissance';
 import type { OffreDEtablissement } from '../../data/schemas/grammaire/offre';
 import { garanti } from '../../lib/garanti';
+import { surFichesFigees } from '../../engine/fichesFigees';
 import { tableTotale } from '../../lib/tableTotale';
 import { montantAuSoldeDeLObjectif } from '../effets/objectifs';
 import { acheteurDesPrises } from '../merchantFlow';
@@ -39,12 +40,18 @@ import { seBattent } from '../hostilites';
 import { conduiteDuSiege, peutSortir, pourraitAffamer } from '../placeAssiegee';
 import { mondeVuPar, regardDe } from '../vueDesBandes';
 import { seRallie, guetATenir, proieDuGrief } from './croisements';
-import { tenanteDuLieu, aPrendre, aSaPlaceAuLieu, aUnMembreDebout, enRepit } from './presence';
+import {
+  tenanteDuLieu,
+  aPrendre,
+  aSaPlaceAuLieu,
+  aUnMembreDebout,
+  enRepit,
+  tenuParUnHostile,
+} from './presence';
 import {
   lieuxDesChasses,
   fraisDeRoute,
   objetsCherches,
-  tenuParUnHostile,
   modeDeLIA,
   lieuxDuGrief,
   conduiteDuQuand,
@@ -141,11 +148,13 @@ function contratAPrendre(s: Jeu & CatalogueDeLaPartie, lieu: IdDeLieu, c: Compag
  *  la fouille suit la bataille (`ReglageDuTour.fouille`), ceux où nulle force hostile ne se voit et que fouille qui sort de son camp (`fouillerSansCombat`), aucun sans camp ; `commercer`, ceux où elle négocierait (`lieuxDuNegoce`) ou dont un étal prend de ses prises (`acheteurDesPrises`), hors de son camp, où elle les vend quel que soit son ordre (`vendreSesPrises`) ; `servir`, ceux où un contrat l'attend (`lieuxDesContrats`, `contratAPrendre`), ou une
  *  offre qui donne un objet qu'elle cherche (`objetsCherches`, `offresDesObjets`) ;
  *  `sevir`, pour une faction à délits (`factions.delits`), ceux où le Guet veille (`presenceDuGuet`) ; `detrousser`, son lieu, quand elle y a un guet à tenir (`guetATenir`) ;
+ *  `patrouiller`, des autres lieux de sa faction (`estUnLieuDeSaFaction`), la cible de sa patrouille en cours, sinon ceux où elle n'est jamais arrivée, sinon celui où elle est arrivée il y a le plus longtemps
+ *  (faits `arrivee`), aucun sans le sou (`sansLeSou`), ni, hors d'une patrouille en cours, où elle comblerait un poste (`comblerait`) ;
  *  `replier`, son foyer, le lieu de la levée d'une réponse (`Compagnie.pilotage.grief`), les lieux de
  *  sa faction (`estUnLieuDeSaFaction`), et, à membres à refaire (`membresARefaire`), ceux où elle sera nourrie
- *  (`nourrieAuLieu`) que ne tient pas un hostile (`tenuParUnHostile`).
+ *  (`nourrieAuLieu`).
  *  MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6112, MyEdO/game#7014, MyEdO/game#7016, MyEdO/game#7018, MyEdO/game#7129,
- *  MyEdO/game#7216, MyEdO/game#7224, MyEdO/game#7312 */
+ *  MyEdO/game#7216, MyEdO/game#7224, MyEdO/game#7312, MyEdO/game#6335 */
 const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagnie, lieux: readonly IdDeLieu[], forces: ForcesHostiles, recours: boolean, tenus: readonly IdDeLieu[]) => IdDeLieu[]> = {
   conquerir: (s, c, lieux) => {
     const guerre = s.profilsDeCompagnie[c.pilotage!.profil]?.ordres?.conquetesDeGuerre;
@@ -176,10 +185,20 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
   },
   sevir: (s, c, lieux) => (delitsDe(s, c) ? lieux.filter((l) => presenceDuGuet(placeById(s.worldMap!, l)) !== undefined) : []),
   detrousser: (s, c, lieux) => lieux.filter((l) => l === c.position?.lieu && guetATenir(s, c) !== undefined),
+  patrouiller: (s, c, lieux) => {
+    const cible = c.pilotage!.motif?.but === 'patrouiller' ? c.pilotage!.motif.cible.lieu : undefined;
+    if (sansLeSou(s, c.id) || (cible === undefined && comblerait(s, c))) return [];
+    const siens = lieux.filter((l) => l !== c.position?.lieu && estUnLieuDeSaFaction(s, c, l));
+    if (cible !== undefined && siens.includes(cible)) return [cible];
+    const passages = new Map<string, number>(s.faitsDuTour.flatMap(({ rang, fait }) => (fait.genre === 'arrivee' && fait.compagnie.id === c.id ? [[fait.lieu.id, rang] as const] : [])));
+    const dernier = (l: IdDeLieu) => passages.get(l) ?? -1;
+    const plusAncien = Math.min(...siens.map(dernier));
+    return siens.filter((l) => dernier(l) === plusAncien);
+  },
   replier: (s, c, lieux) => {
     const aRefaire = membresARefaire(s, c.id).length > 0;
     return lieux.filter((l) => l === c.pilotage?.grief?.site || estUnLieuDeSaFaction(s, c, l)
-      || (aRefaire && nourrieAuLieu(s, c.id, garanti(placeById(s.worldMap!, l), l, 'lieu candidat')) && !tenuParUnHostile(s, c.faction, l)));
+      || (aRefaire && nourrieAuLieu(s, c.id, garanti(placeById(s.worldMap!, l), l, 'lieu candidat'))));
   },
 };
 
@@ -203,7 +222,7 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
  *  menace comprises (`CANDIDATS`). Un repli n'entre dans aucun lieu
  *  à compagnie hostile (`forcesHostiles`), de compagnie ou de garde, ni en chemin ni au bout ; le mode du premier pas est celui de `modeDeLIA`. Le
  *  motif gardé de la compagnie (`Compagnie.pilotage.motif`) entre au choix comme le candidat déjà choisi : à poids positif,
- *  sa cible encore candidate de son but et autre que son lieu, il est son motif ; d'un camp, la sortie finit avec le tour et le choix se refait (MyEdO/game#5215). Son expédition visitée
+ *  sa cible encore candidate de son but et autre que son lieu, il est son motif, hors de `patrouiller`, qui cède à tout but plus utile (MyEdO/game#6335) ; d'un camp, la sortie finit avec le tour et le choix se refait (MyEdO/game#5215). Son expédition visitée
  *  (`Compagnie.pilotage.expedition`) la replie comme une vaincue, son site sorti de ses candidats. L'équipe attachée à une ville (`attacheDeLEquipe`) n'a de candidats que là. Levée pour un grief au
  *  motif actif (`lieuxDuGrief`), ses candidats de `chasser` et de `conquerir` ne sont que les lieux qu'il vise ; sans
  *  motif actif, elle rentre : repliée comme une vaincue, son lieu gardé, et sans repli ni abri, tenir. Tenir
@@ -217,7 +236,10 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
  *  lieux `quittes` ce tour-ci, son motif gardé. D'un camp (`campDe`), ses candidats sont lui et les lieux à sa portée où l'on sort (`lieuxAPortee`, `BUTS_DU_CAMP`), et elle y sort d'un trait. Aucun dé.
  *  PUR. MyEdO/game#5956, MyEdO/game#5959, MyEdO/game#6081, MyEdO/game#6112, MyEdO/game#7013, MyEdO/game#7014,
  *  MyEdO/game#6501, MyEdO/game#7020, MyEdO/game#7113, MyEdO/game#7129, MyEdO/game#7147, MyEdO/game#7216, MyEdO/game#7224 */
-export function ordreDeLIA(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quittes: readonly IdDeLieu[] = []): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } {
+export const ordreDeLIA = (monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quittes: readonly IdDeLieu[] = []): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } =>
+  surFichesFigees(herosPlaces(monde), () => choisirLOrdre(monde, id, quittes));
+
+function choisirLOrdre(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quittes: readonly IdDeLieu[]): { ordre: OrdreDeCampagne; motif?: MotifDeLIA } {
   const s = mondeVuPar(monde, id);
   const c = compagnieParId(s, id);
   const profil = c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil] : undefined;
@@ -245,12 +267,7 @@ export function ordreDeLIA(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, 
   const visitee = expedition?.visitee === true;
   const aPied = vitesseAPied(s, { compagnie: id });
   const ouvertes = routesOuvertes(s, id, aPied);
-  const arcsLus = new Map<IdDeLieu, ReturnType<typeof arcsDesRoutes>>();
-  const arcs = (l: IdDeLieu) => {
-    const lus = arcsLus.get(l) ?? arcsDesRoutes(ouvertes(l), l, (r) => r.km);
-    arcsLus.set(l, lus);
-    return lus;
-  };
+  const arcs = (l: IdDeLieu) => arcsDesRoutes(ouvertes(l), l, (r) => r.km);
   const attache = attacheDeLEquipe(s, c!);
   const villes = { villeDuLieu: (l: IdDeLieu) => villeDuLieu(s.worldMap, l) };
   const portee = campDe(s, c!) === undefined ? undefined : new Set([depart, ...lieuxAPortee(s, c!, conditionCtxDe(s, id)).filter(seParcourt).map((p) => p.id)]);
@@ -296,7 +313,7 @@ export function ordreDeLIA(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, 
       : lus.filter((l) => rapportDeForces(s, c!, forces, l) >= ordres.rapportMin! || (but === 'conquerir' && affamable(l)));
   };
   const choisir = ({ distance, lieux }: Chemins, buts: Partial<Record<ButDeCampagne, number>>, visees: Visees = () => undefined, recours = false) => {
-    if (garde && !portee && (buts[garde.but] ?? 0) > 0 && garde.cible.lieu !== depart && candidats(garde.but, lieux, visees, recours).includes(garde.cible.lieu)) return { motif: garde };
+    if (garde && !portee && garde.but !== 'patrouiller' && (buts[garde.but] ?? 0) > 0 && garde.cible.lieu !== depart && candidats(garde.but, lieux, visees, recours).includes(garde.cible.lieu)) return { motif: garde };
     let meilleur: { utilite: number; motif: MotifDeLIA } | undefined;
     for (const but of BUTS_DE_CAMPAGNE) {
       const poids = buts[but] ?? 0;

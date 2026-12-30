@@ -1,0 +1,13 @@
+{
+  "model": "decor--livre-des-rancunes.glb",
+  "model_sha256": "3d705d4be55385cc37218283f586acb05ac59e67b1b0e66254954643ceb00752",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

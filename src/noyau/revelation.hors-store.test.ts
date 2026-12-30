@@ -159,7 +159,7 @@ describe('`reveler` un objet', () => {
     const banc = ouvrir([pion('mage', 'heros', 0), pion('a', 'heros', 1, { items: [maudit] })], enCombat);
     lancer(banc, lu(banc, 'a'), SONDER, 'dague');
     const { identified: _, suspectedQualities: __, ...reste } = maudit;
-    expect(item(banc, 'a', 'dague')).toEqual({ ...reste, magicKnown: true });
+    expect(item(banc, 'a', 'dague')).toEqual(reste);
     expect(dites(banc)).not.toContain(t('journal.revelation.objetSansSecret'));
     lancer(banc, lu(banc, 'a'), SONDER, 'dague');
     expect(dites(banc)).toContain(t('journal.revelation.objetSansSecret'));

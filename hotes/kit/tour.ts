@@ -130,7 +130,7 @@ function rangDuTour(e: Entite, classe: '' | 'actif' | 'lu' | 'fantome' | 'fantom
 }
 
 /** Le chrome du combat (`CHROME`), chaque pièce posée quand sa zone la porte : le round et le tour (`Ligne.tour`),
- *  l'état de l'objectif à leur droite,
+ *  l'état de l'objectif à leur droite, l'évènement survenu, sa phrase écrite le Round où il survient et en bulle ensuite,
  *  l'ordre du tour quand il a un rang, de haut en bas (le round suivant en fantômes au-delà de sa borne, sans borne sans
  *  eux, ceux qui restent à jouer, l'actif à sa place au pied ; ceux que sa place ne tient pas y défilent, `defile`), chaque rang désigné par son entité ; le journal (pressé, `pressee` vaut son id : il s'ouvre entier,
  *  une rubrique par round, et son coin se vide ; `cede`, le rect du journal pris par ce qui s'y pose), la fin du tour,
@@ -138,6 +138,7 @@ function rangDuTour(e: Entite, classe: '' | 'actif' | 'lu' | 'fantome' | 'fantom
 export function chromeDuCombat(z: ZonesDuChrome, d: DessinsDeLHote, { pressee, cede = false }: { pressee?: string; cede?: boolean } = {}): string {
   const tour = z['combat.tour']?.[0]?.tour;
   const objectif = z['combat.tour']?.find((l) => l.id === 'objectif');
+  const evenement = z['combat.tour']?.find((l) => l.id === 'evenement');
   const ordre = z['combat.ordre'] ?? [];
   const suites = ordre.filter((r) => r.id.startsWith('suite/'));
   let actif = '';
@@ -165,6 +166,7 @@ export function chromeDuCombat(z: ZonesDuChrome, d: DessinsDeLHote, { pressee, c
   return [
     tour ? cadre(`${titreDuPanneau({ texte: MOTS.round(tour.round) })}${rubrique({ texte: tour.tour === null ? MOTS.debut : MOTS.tour(tour.tour, tour.tours) })}`, { fond: 'bois', attrs: `id="round" data-piece="round" ${place(CADRES.round)}` }) : '',
     objectif ? `<p id="objectif" class="ombre" data-piece="objectif"${objectif.detail ? ` data-bulle="${esc(objectif.detail)}"` : ''} ${place(CADRES.objectif)}>${esc(objectif.texte)}</p>` : '',
+    evenement ? `<p id="evenement" class="ombre${evenement.ton === 'alerte' ? ' survient' : ''}" data-piece="evenement"${evenement.ton === 'alerte' ? '' : ` data-bulle="${esc(evenement.detail!)}"`}>${d.icone(evenement.icone!)}<b>${esc(evenement.texte)}</b>${evenement.ton === 'alerte' ? `<span>${esc(evenement.detail!)}</span>` : ''}</p>` : '',
     rangs || actif ? `<div id="ordre" data-piece="ordre" ${place(CADRES.ordre)}>${defile(`<div class="rangs">${rangs}</div>`, { classe: 'au-pied', liste: true })}${auxPlaces('ordre', { actif }, 'chromeDuCombat')}</div>` : '',
     journal,
     fin ? rondDeFin(d.icone(fin.icone ?? ''), esc(fin.libelle), { attrs: `${gesteDuBouton(fin)} data-touche="F"`, ferme: fin.refus !== null, bulle: armee ? '' : esc(aide ?? ''), avis: armee && bulle(esc(armee.texte)) }) : '',

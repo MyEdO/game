@@ -45,14 +45,14 @@ const BATAILLE = {
   hazards: ALEAS_DE_FIXTURE,
 };
 
-/** Pose, pour chaque test du fichier ou du bloc, la table des sites de fixture, gardes comprises si `gardes`, la rangée
+/** Pose, pour les tests du fichier ou du bloc, la table des sites de fixture, gardes comprises si `gardes`, la rangée
  *  profanée sans défense, la rangée ensevelie gardée par la défense, la fouille sans Test d'un jour, et la bibliothèque des
  *  factions de fixture, de la bataille de masse de fixture, et chaque liste du livre `livre` après les entrées vivantes de
  *  son document, ses documents enfin passés à `changer`. MyEdO/game#7014 ; MyEdO/game#7015 ; MyEdO/game#7022 ;
  *  MyEdO/game#7127 */
 export function poserLeBancDeLExpedition(
   livre: Readonly<Record<string, readonly unknown[]>> = {},
-  { gardes = true, changer = (documents) => documents }: { gardes?: boolean; changer?: (documents: Record<string, unknown>) => Record<string, unknown> } = {},
+  { gardes = true, factions = [], changer = (documents) => documents }: { gardes?: boolean; factions?: readonly unknown[]; changer?: (documents: Record<string, unknown>) => Record<string, unknown> } = {},
 ): void {
   poserLaTableDesSites(gardes);
   poserLesRangees((rangees) => rangees.map((r) => {
@@ -63,7 +63,7 @@ export function poserLeBancDeLExpedition(
   let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
   beforeAll(() => {
     bibliotheque = bibliothequeDeLHote();
-    remplacerLaBibliotheque(changer({ ...BIBLIOTHEQUE, 'factions.json': FACTIONS_DU_BANC, 'mass-battle.json': BATAILLE, ...livreAugmente(BIBLIOTHEQUE, livre) }));
+    remplacerLaBibliotheque(changer({ ...BIBLIOTHEQUE, 'factions.json': [...FACTIONS_DU_BANC, ...factions], 'mass-battle.json': BATAILLE, ...livreAugmente(BIBLIOTHEQUE, livre) }));
   });
   afterAll(() => remplacerLaBibliotheque(bibliotheque));
 }

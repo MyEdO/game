@@ -1,4 +1,4 @@
-import { libelleDeValeur, nommerChamps, nommerNoeud, nomDeNoeud } from '../grammaire/meta';
+import { libelleDeValeur, metaDesChamps, nommerChamps, nommerNoeud, nomDeNoeud } from '../grammaire/meta';
 /**
  * EFFETS DE SCÈNE — les variantes de l'union `Effect` en zod, plus le `Flow` de scène (`Flow<Effect>`).
  * Avec la feuille `ops` (`EffectOp`, possédée par le moteur), l'union porte le compte de membres
@@ -200,6 +200,7 @@ export const giveTrappingSchema = nommerChamps(avecApparenceDObjetDonne(z.strict
   heroId: z.string().optional(),
   qualities: z.array(idDe('quality', undefined, { nue: true })).optional(),
   identified: z.literal(false).optional(),
+  qualitesSues: z.array(idDe('quality', undefined, { nue: true })).optional(),
   teinte: ref('material', undefined, 'objet').optional(),
   appearance: ref('apparence').optional(),
   /** Le contenu qu'écrit l'auteur d'un grimoire (`ItemInstance.sortsEcrits`). VDM 12 l.643-651 */
@@ -214,7 +215,7 @@ export const giveTrappingSchema = nommerChamps(avecApparenceDObjetDonne(z.strict
   price: moneyPartialSchema.optional(),
   /** ZI 13 l.387-393 */
   recolte: enumNomme({ fraiche: 'Fraîche', conservee: 'Conservée' }).optional(),
-})), { type: { label: "type"  }, objet: { label: "objet" }, count: { label: "quantité" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, langue: { label: "langue de l’écrit", texte: { regime: 'technique' }, hint: "Langue de CET exemplaire quand ce n’est pas celle de sa fiche" }, heroId: { label: "héros" , texte: { regime: "technique"} }, qualities: { label: "qualités" , texte: { regime: "technique"} }, identified: { label: "identifié", hint: "Ne se pose qu’à « faux » : l’objet arrive non identifié ; retirer le champ le donne identifié" }, appearance: { label: "apparence" }, sortsEcrits: { label: "Sorts du grimoire", hint: "Absent : le contenu se tire à la naissance du livre", texte: { regime: "technique" } }, teinte: { label: "teinte", texte: { regime: 'technique', usage: 'couleurs de la palette de rendu' } }, magicKnown: { label: "magie connue" }, detectTriedBy: { label: "détection tentée par", texte: { regime: "technique"} }, appraiseTriedDay: { label: "jour de la dernière évaluation" }, price: { label: "prix" }, recolte: { label: "récoltée sur une dépouille", hint: "Son âge court du don" } });
+})), { type: { label: "type"  }, objet: { label: "objet" }, count: { label: "quantité" }, custom: { label: "profil personnalisé" , texte: { regime: "designation"} }, langue: { label: "langue de l’écrit", texte: { regime: 'technique' }, hint: "Langue de CET exemplaire quand ce n’est pas celle de sa fiche" }, heroId: { label: "héros" , texte: { regime: "technique"} }, qualities: { label: "qualités" , texte: { regime: "technique"} }, identified: { label: "identifié", hint: "Ne se pose qu’à « faux » : l’objet arrive non identifié ; retirer le champ le donne identifié" }, qualitesSues: { label: "qualités sues", hint: "Celles que le groupe connaît d’un objet non identifié", texte: { regime: "technique"} }, appearance: { label: "apparence" }, sortsEcrits: { label: "Sorts du grimoire", hint: "Absent : le contenu se tire à la naissance du livre", texte: { regime: "technique" } }, teinte: { label: "teinte", texte: { regime: 'technique', usage: 'couleurs de la palette de rendu' } }, magicKnown: { label: "magie connue" }, detectTriedBy: { label: "détection tentée par", texte: { regime: "technique"} }, appraiseTriedDay: { label: "jour de la dernière évaluation" }, price: { label: "prix" }, recolte: { label: "récoltée sur une dépouille", hint: "Son âge court du don" } });
 
 /** La chance, en pour cent, que décide un d100 d'un don (`givePossession`). ADE3 69 l.7-11 */
 const chanceDuDonSchema = z.number().int().min(1).max(99);
@@ -643,18 +644,23 @@ export const openCharacterCreatorSchema = nommerChamps(z.strictObject({ type: z.
 /** LDB 22 l.5 ; LDB 23 l.5-19 */
 export const interludeSchema = nommerChamps(z.strictObject({ type: z.literal('interlude'), semaines: z.number().optional() }), { type: { label: "type"  }, semaines: { label: "semaines" } });
 
+/** Qui s'engage sans avance ni gages. MyEdO/game#7939 */
+const sansGages = { sansGages: z.literal(true).optional() };
+const SANS_GAGES = { sansGages: { label: 'sans gages', hint: 'Il suit pour sa part du butin, ou payé par un autre : ni avance ni gages' } };
+
 /** Engage à gages la personne `personne`, l'expert que connaît le preneur (`expert`, `Combatant.expertConnu`) ou le
  *  personnage `entite` de la scène, à son nom, son sexe et son parcours de carrière, et qui la quitte (MyEdO/game#7827), à gages
  *  ou, `sansGages`, sans avance ni gages (MyEdO/game#7939), dans la
- *  compagnie `compagnie`, par défaut celle du groupe : une semaine d'avance, sa carrière sous l'édition de la partie, un nom
+ *  compagnie `compagnie`, par défaut celle du porteur du Flow (`porteurDuFlow`), sinon celle du groupe : une semaine d'avance, sa carrière sous l'édition de la partie, un nom
  *  de son espèce ou celui de l'expert ; elle quitte l'établissement que `lieu` désigne. L'offre d'un
  *  établissement l'écrit sans `lieu` ni `compagnie`, que sa prise remplit (`avecLEtablissement`). LDB 75 l.5-7 ;
  *  CRB 101 l.13 ; MyEdO/game#7489 */
 export const engagerAGagesSchema = nommerChamps(z.strictObject({
   type: z.literal('engagerAGages'),
   personne: z.union([
-    executantSchema, nommerNoeud(z.literal('expert'), { label: 'expert connu' }),
-    nommerNoeud(nommerChamps(z.strictObject({ entite: ref(PERSONNAGES_DE_LA_SCENE), nom: z.string().min(1).optional(), sansGages: z.literal(true).optional() }), { entite: { label: 'personnage', texte: { regime: 'technique' } }, nom: { label: 'nom', hint: 'Le nom sous lequel il s’engage, quand la scène le montre sans', texte: { regime: 'designation' } }, sansGages: { label: 'sans gages', hint: 'Il suit pour sa part du butin, ou payé par un autre : ni avance ni gages' } }), { label: 'personnage de la scène' }),
+    nommerNoeud(nommerChamps(z.strictObject({ ...executantSchema.shape, ...sansGages }), { ...metaDesChamps(executantSchema, { exigees: true }), ...SANS_GAGES }), { label: 'personne' }),
+    nommerNoeud(z.literal('expert'), { label: 'expert connu' }),
+    nommerNoeud(nommerChamps(z.strictObject({ entite: ref(PERSONNAGES_DE_LA_SCENE), nom: z.string().min(1).optional(), ...sansGages }), { entite: { label: 'personnage', texte: { regime: 'technique' } }, nom: { label: 'nom', hint: 'Le nom sous lequel il s’engage, quand la scène le montre sans', texte: { regime: 'designation' } }, ...SANS_GAGES }), { label: 'personnage de la scène' }),
   ]),
   lieu: refDeLieuSchema.optional(),
   compagnie: compagnieDeLaPartieSchema.optional(),
@@ -669,6 +675,10 @@ export const franchirLaGardeSchema = nommerChamps(z.strictObject({ type: z.liter
 
 /** Lève le blocus du lieu `lieu` (`EtatDeJeu.blocus`) : l'aventure qui l'a repoussé. Lustria 87 l.75 */
 export const leverLeBlocusSchema = nommerChamps(z.strictObject({ type: z.literal('leverLeBlocus'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type" }, lieu: { label: "lieu", texte: { regime: "technique" } } });
+
+/** Change de `nombre` exemplaires de `objet` le coffre (`Compagnie.coffre`) de la compagnie du porteur du Flow, sinon de celle du groupe ; négatif, il
+ *  se refuse si elle ne les a pas. MyEdO/game#5215 */
+export const changerLeCoffreSchema = nommerChamps(z.strictObject({ type: z.literal('changerLeCoffre'), objet: ref('trapping'), nombre: z.number().int().refine((n) => n !== 0, { message: 'changerLeCoffre : un nombre non nul.' }) }), { type: { label: "type" }, objet: { label: "objet" }, nombre: { label: "nombre", hint: "Négatif : retiré du coffre" } });
 
 /** Un Effet `engendrer` désigne ce que rend son générateur, et rien d'autre : un personnage pour un PNJ, un lieu, facultatif,
  *  pour un établissement, un compagnon pour un tirage qui lie deux héros ; ses dés imposés sont ceux d'étapes du générateur,
@@ -963,6 +973,7 @@ export type Effect =
   | z.infer<typeof grantFavorSchema>
   | z.infer<typeof leverLaRuineSchema>
   | z.infer<typeof leverLeBlocusSchema>
+  | z.infer<typeof changerLeCoffreSchema>
   | z.infer<typeof franchirLaGardeSchema>
   | z.infer<typeof engendrerSchema>
   | z.infer<typeof intriguerSchema>
@@ -1046,6 +1057,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     grantFavorSchema,
     leverLaRuineSchema,
     leverLeBlocusSchema,
+    changerLeCoffreSchema,
     franchirLaGardeSchema,
     engendrerSchema,
     intriguerSchema,
@@ -1138,6 +1150,7 @@ nommerEffet(restoreFortuneSchema, "Regagner la Chance");
 nommerEffet(grantFavorSchema, "Accorder une Faveur");
 nommerEffet(leverLaRuineSchema, "Lever la ruine d’une colonie");
 nommerEffet(leverLeBlocusSchema, "Lever le blocus d’un port");
+nommerEffet(changerLeCoffreSchema, "Changer la réserve de la compagnie");
 nommerEffet(franchirLaGardeSchema, "Franchir la garde d’un site");
 nommerEffet(engendrerSchema, "Tirer un générateur");
 nommerEffet(intriguerSchema, "Intriguer");

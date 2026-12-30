@@ -885,8 +885,8 @@ describe('les faits du tour au journal (MyEdO/game#5585)', () => {
     const ours = [{ id: 'u', nom: 'La meute' }];
     const minute = 2 * 1440 + 300;
     const le = `le ${jourImperial(toDate(minute))}`;
-    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', lieu, camps: [loups, ours] }))).toBe('À Kemperbad, les Loups et les Renards rencontrent la meute.');
-    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', lieu, camps: [ours, loups] }))).toBe('À Kemperbad, la meute rencontre les Loups et les Renards.');
+    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', lieu, minute, camps: [loups, ours] }))).toBe(`À Kemperbad, ${le}, les Loups et les Renards rencontrent la meute.`);
+    expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', lieu, minute, camps: [ours, loups] }))).toBe(`À Kemperbad, ${le}, la meute rencontre les Loups et les Renards.`);
     expect(redigerLEntree(tour({ numero: 1, genre: 'rencontre', route, idDeRoute: 'altdorf-onling', minute, camps: [loups, ours] }))).toBe(`Sur la route d’Altdorf à Onling, ${le}, les Loups et les Renards rencontrent la meute.`);
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', lieu, vainqueurs: loups, origine: 0 }))).toBe('À Kemperbad, les Loups et les Renards l’emportent.');
     expect(redigerLEntree(tour({ numero: 1, genre: 'issue', route, vainqueurs: loups, origine: 0 }))).toBe('Sur la route d’Altdorf à Onling, les Loups et les Renards l’emportent.');
@@ -1074,7 +1074,8 @@ describe('le journal rédige l’entrée dans la rencontre, raison par raison, p
   it.each<[RaisonDeLEntree, SourceDuFait | undefined, string]>([
     ['invocation', par('Sort du banc'), 'Cobaye entre dans la rencontre, par invocation (Sort du banc).'],
     ['reconstitution', undefined, 'Cobaye se reconstitue (Effet).'],
-    ['renfort', par('La Mouette'), 'Cobaye monte à l’abordage depuis La Mouette.'],
+    ['abordage', par('La Mouette'), 'Cobaye monte à l’abordage depuis La Mouette.'],
+    ['renfort', undefined, 'Cobaye arrive en renfort.'],
     ['assailli', par('Rats du banc'), 'Un membre de l’équipage est attaqué par Rats du banc : Cobaye.'],
     ['rejoint', undefined, 'Cobaye est rattrapé et reprend le combat.'],
   ])('%s', (raison, source, texte) => {
@@ -1094,6 +1095,7 @@ describe('le journal rédige la mort, cause par cause (LDB 18 l.34 ; CRB 038 l.9
     coup: { genre: 'coup', assaillantId: 'e' }, agonie: { genre: 'agonie' }, hemorragie: { genre: 'hemorragie' },
     maladie: { genre: 'maladie', maladieId: 'mal-du-banc' }, effet: { genre: 'effet', source: { kind: 'sort', id: 'sort-du-banc' } },
     noyade: { genre: 'noyade' }, suffocation: { genre: 'suffocation' }, bannissement: { genre: 'bannissement' }, dissolution: { genre: 'dissolution' },
+    captivite: { genre: 'captivite', source: { kind: 'activite', id: 'activite-du-banc' } },
   } as const satisfies { [G in CauseDuDeces['genre']]: Extract<CauseDuDeces, { genre: G }> };
   for (const [genre, cause] of Object.entries(CAUSES) as [CauseDuDeces['genre'], CauseDuDeces][]) {
     it(`${genre} : \`constaterDeces\` émet exactement le fait de mort, sourcé à l’entité de la cause, que le journal dit`, () => {
@@ -1107,9 +1109,9 @@ describe('le journal rédige la mort, cause par cause (LDB 18 l.34 ; CRB 038 l.9
     });
   }
 
-  it('l’entité de la cause : la maladie, la source de l’effet, rien d’autre', () => {
+  it('l’entité de la cause : la maladie, la source de l’effet, ce qui finit la captivité, rien d’autre', () => {
     expect(Object.values(CAUSES).map((cause) => entiteDeLaCause(cause))).toEqual([
-      undefined, undefined, undefined, { kind: 'maladie', id: 'mal-du-banc' }, { kind: 'sort', id: 'sort-du-banc' }, undefined, undefined, undefined, undefined,
+      undefined, undefined, undefined, { kind: 'maladie', id: 'mal-du-banc' }, { kind: 'sort', id: 'sort-du-banc' }, undefined, undefined, undefined, undefined, { kind: 'activite', id: 'activite-du-banc' },
     ]);
   });
 });
@@ -1451,6 +1453,7 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     ['combat, round', { flux: 'combat', moment: 'round', round: 2 }, '— Round 2 —'],
     ['combat, victoire', { flux: 'combat', moment: 'cloture', issue: 'victoire' }, 'Victoire !'],
     ['combat, défaite', { flux: 'combat', moment: 'cloture', issue: 'defaite' }, 'Défaite…'],
+    ['combat, un évènement', { flux: 'combat', moment: 'evenement', nom: 'Séisme', texte: 'Le sol se dérobe.' }, 'Séisme : Le sol se dérobe.'],
     ['combat, la réserve du groupe', { flux: 'combat', moment: 'reserve', camp: 'groupe', membres: [lieu('Anna'), lieu('Clara')] }, 'Votre réserve entre dans la bataille : Anna et Clara.'],
     ['combat, la réserve adverse', { flux: 'combat', moment: 'reserve', camp: 'ennemis', membres: [lieu('Anna')] }, 'La réserve adverse entre dans la bataille : Anna.'],
     ['combat gagné, sans perte', { flux: 'combat', moment: 'bilan', issue: 'victoire', adversaires: [{ nom: fixtureText('Rat'), nombre: 2 }], morts: [], horsDeCombat: [] }, 'Combat gagné contre 2 × Rat.'],
@@ -1475,7 +1478,6 @@ describe('C21 — l’hôte rédige chaque jalon de flux (#7051)', () => {
     ['arrivée en vol', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Altdorf'), eaux: 'air' }, '— Atterrissage à Altdorf —'],
     ['arrivée par la mer', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Marienburg'), eaux: 'mer' }, '— Accostage à Marienburg —'],
     ['arrivée par la mer, traversée rapide', { flux: 'voyage', moment: 'arrivee', lieu: lieu('Marienburg'), eaux: 'mer', jours: 2 }, '— Accostage à Marienburg (traversée rapide, 2 jour(s)) —'],
-    ['voyage achevé par le naufrage', { flux: 'voyage', moment: 'naufrage' }, "— Le voyage fluvial s'achève dans le naufrage —"],
     ['voyage achevé par l’écrasement (EER 014 l.109)', { flux: 'voyage', moment: 'ecrasement', lieu: lieu('Nuln') }, '— L’appareil est perdu : le groupe gagne Nuln à pied —'],
     ['voyage achevé par l’écrasement, hors carte', { flux: 'voyage', moment: 'ecrasement', lieu: null }, '— L’appareil est perdu : le voyage s’arrête là —'],
     ['naufrage, ouverture', { flux: 'naufrage', moment: 'ouverture' }, '— NAUFRAGE —'],

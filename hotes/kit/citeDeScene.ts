@@ -1,19 +1,19 @@
 /**
  * LA CITÉ VUE DU CAMP (MyEdO/game#7875) : la carte où la bande choisit sa semaine, sur le sol que l'hôte peint derrière. Le camp au portrait
- * du chef, les lieux où aller et le trait qui y mène, les autres dans l'ombre (`lieuxDeLaCite`, que l'hôte tient sur son plan) ; autour, le
+ * du chef, les lieux où aller, les autres dans l'ombre (`lieuxDeLaCite`, que l'hôte tient sur son plan) ; autour, le
  * lieu choisi, ce qu'il vaut et ce qui s'y fait. Chaînes HTML que dessinent `piecesDeScene.css` et `citeDeScene.css`.
  */
 import type { SemaineQuiPasse } from '../../src/hote/bilanDeLaSemaine';
-import type { CiteEnScene, GesteDeLaCite, LieuDeLaCite } from '../../src/hote/citeEnScene';
+import type { CiteEnScene, GesteDeLaCite, LieuDeLaCite, MenaceDuLieu } from '../../src/hote/citeEnScene';
 import type { EnScene } from '../../src/hote/enScene';
 import { designe, joue, type DessinsDeLHote } from './elements';
 import { filDeLHistoire, membresAuPied, type MembreEnScene } from './grandeScene';
-import { esc, picto } from './kit';
+import { apercuDe, esc, picto } from './kit';
 import {
   attenteDeScene,
   bourseDeScene,
-  groupesDePastilles,
   ligneDeScene,
+  listeDeScene,
   outilDeScene,
   outilsDeScene,
   panneauDeScene,
@@ -47,45 +47,48 @@ export interface VueDesLieuxDeLaCite { cite: Pick<CiteEnScene, 'lieux' | 'choisi
 /** Le gabarit de la cité vue du camp. */
 export const CITE_DE_SCENE = { cadres: [], socle: [], classe: 'cite' } as const;
 
-/** Le nom d'un lieu à sa place : son point, son nom sur sa plaque, l'écu de qui le tient ou s'y voit, celui d'une menace autant de fois que sa taille, et les signes de ce qu'il rapporte ; le camp, au portrait `chef`. */
-function lieuDeLaCite({ id, nom, x, y, etat, sien, couleur, bandes, dessous, signes }: LieuDeLaCite, choisi: boolean, chef: string | undefined, d: DessinsDeLHote): string {
+/** Un lieu à sa place : à son point, ce qu'on y gagne d'abord, et la menace qui le garde ; à son coin, l'écu des bandes de passage ; à côté, son nom ; à le survoler, sa plaque dit qui le tient, et les signes de ce qu'il rapporte ; le camp, au portrait `chef`. */
+function lieuDeLaCite({ id, nom, x, y, etat, sien, couleur, bandes, dessous, gain, signes }: LieuDeLaCite, choisi: boolean, chef: string | undefined, d: DessinsDeLHote): string {
   const classes = ['gs-quartier', etat, ...(sien ? ['sien'] : []), ...(choisi ? ['choisi'] : [])].join(' ');
   const teinte = couleur === null ? '' : `;--teinte:${couleur.startsWith('#') ? couleur : `var(--${couleur})`}`;
-  return `<button type="button" class="${classes}" style="left:${x * 100}%;top:${y * 100}%${teinte}" ${designe('lieu', id)} data-quartier="${esc(id)}" aria-pressed="${choisi}">
-    <i class="gs-point">${etat === 'camp' && chef ? rondDeScene(chef, undefined, d) : ''}</i>
-    <span class="gs-plaque"><span class="gs-du-lieu"><b>${esc(nom)}</b>${bandes.length ? `<span class="gs-ecus">${bandes.map((b) => `<i role="img" aria-label="${esc(b.nom)}" data-bulle="${esc(b.nom)}">${signeDeScene(b.icone, d).repeat(b.fois ?? 1)}</i>${b.nombre === null ? '' : b.nombre}`).join('')}</span>` : ''}</span>${dessous === null ? '' : `<small>${esc(dessous)}</small>`}${signes.length ? `<span class="gs-signes">${signes.map((s) => `<i${s.mal ? ' class="mal"' : ''}>${picto(d.icone(s.icone))}</i>`).join('')}</span>` : ''}</span>
+  const la = bandes.filter((b) => b.nombre !== null), gardes = la.filter((b) => b.menace), passants = la.filter((b) => !b.menace);
+  return `<button type="button" class="${classes}${gardes.length ? ` garde menace-${Math.max(...gardes.map((b) => b.menace!))}` : ''}" style="left:${x * 100}%;top:${y * 100}%${teinte}" ${designe('lieu', id)} data-quartier="${esc(id)}" aria-pressed="${choisi}">
+    <i class="gs-point">${etat === 'camp' && chef ? rondDeScene(chef, undefined, d) : (gain === null ? '' : `<i>${picto(d.icone(gain))}</i>`) + gardes.map((b) => signeDeScene(b.icone, d)).join('')}${passants.length ? `<i class="gs-passants">${passants.map((b) => signeDeScene(b.icone, d)).join('')}</i>` : ''}</i>
+    <span class="gs-plaque"><span class="gs-du-lieu"><b>${esc(nom)}</b>${bandes.length ? `<span class="gs-ecus">${bandes.map((b) => `<i role="img" aria-label="${esc(b.nom)}" data-bulle="${esc(b.nom)}">${signeDeScene(b.icone, d)}</i>${b.nombre === null ? '' : b.nombre}`).join('')}</span>` : ''}</span>${dessous === null ? '' : `<small>${esc(dessous)}</small>`}${signes.length ? `<span class="gs-signes">${signes.map((s) => `<i${s.mal ? ' class="mal"' : ''}>${picto(d.icone(s.icone))}</i>`).join('')}</span>` : ''}</span>
   </button>`;
 }
 
-/** Du camp à chaque lieu où l'on va, un trait ; plein vers le lieu `choisi`. */
-function traitsDeLaCite(lieux: readonly LieuDeLaCite[], choisi: string): string {
-  const camp = lieux.find((l) => l.etat === 'camp');
-  if (!camp) return '';
-  const trait = (l: LieuDeLaCite) => `<line class="${l.id === choisi ? 'choisi' : ''}" x1="${camp.x * 100}%" y1="${camp.y * 100}%" x2="${l.x * 100}%" y2="${l.y * 100}%"/>`;
-  return `<svg class="gs-traits" aria-hidden="true">${lieux.filter((l) => l.etat === 'offert').map(trait).join('')}</svg>`;
+/** Du camp au lieu `choisi` où l'on va, un trait. */
+function traitDeLaCite(lieux: readonly LieuDeLaCite[], choisi: string): string {
+  const camp = lieux.find((l) => l.etat === 'camp'), but = lieux.find((l) => l.id === choisi && l.etat === 'offert');
+  return camp && but ? `<svg class="gs-trait" aria-hidden="true"><line x1="${camp.x * 100}%" y1="${camp.y * 100}%" x2="${but.x * 100}%" y2="${but.y * 100}%"/></svg>` : '';
 }
 
 /** Le geste `g`, à la touche `k` ; ce qui le ferme s'écrit dessous, sauf si le geste d'avant (`dejaDit`) l'a écrit ; le premier qui prend la semaine se
  *  joue aussi d'Entrée (`tenue`). */
 const gesteDeLaCite = (g: GesteDeLaCite, k: number, tenue: boolean, dejaDit?: string | null): string => ligneDeScene({
-  nom: g.nom, touche: String(k + 1), precision: g.refus !== null && g.refus !== dejaDit ? g.refus : g.precision, dit: g.dit, marques: g.marque && `<em>${esc(g.marque)}</em>`, fermee: g.refus, attrs: joue(g.jeu), designe: `${designe('geste', g.id)}${tenue ? ' data-entree' : ''}`, ...(tenue ? { tenue } : {}),
+  nom: g.nom, touche: String(k + 1), precision: g.refus !== null && g.refus !== dejaDit ? g.refus : g.precision, dit: g.dit, marques: g.marque && `<em>${esc(g.marque)}</em>`, fermee: g.refus, attrs: g.jeu ? joue(g.jeu) : '', designe: `${designe('geste', g.id)}${tenue ? ' data-entree' : ''}`, ...(tenue ? { tenue } : {}),
 });
+
+/** Une menace du lieu, sur un bandeau de la couleur de sa taille : le visage de son chef, son nom, dessous le trésor qu'il porte, son crâne ; le reste au survol. */
+const menaceDeScene = ({ icone, taille, nom, visage, dit, tresors, pale }: MenaceDuLieu, d: DessinsDeLHote): string =>
+  `<div class="gs-menace menace-${taille}${pale ? ' pale' : ''}" data-bulle="${esc(dit)}">${visage === undefined ? '' : d.portrait(visage, 'petit')}<span><b>${esc(nom)}</b>${tresors.map((x) => `<em${apercuDe(x.apercu)}${x.dit ? ` data-bulle="${esc(x.dit)}"` : ''}>${signeDeScene(x.icone, d)}${esc(x.nom)}</em>`).join('')}</span>${picto(d.icone(icone))}</div>`;
 
 function quartier({ choisi, revenir }: CiteEnScene, remede: GesteDeScene | null, d: DessinsDeLHote): string {
   const gestes = [...(revenir ? [revenir] : []), ...choisi.gestes];
   const premier = remede ? -1 : gestes.findIndex((g) => g.refus === null);
   return panneauDeScene({
-    titre: choisi.titre, sousTitre: choisi.tenant, cle: choisi.id, corps: choisi.phrases.map((p) => `<p>${esc(p)}</p>`).join('') + groupesDePastilles(choisi.atouts, d),
-    pied: (remede ? ligneDeScene({ ...remede, tenue: true, designe: 'data-entree' }) : '') + gestes.map((g, k) => gesteDeLaCite(g, k, k === premier && (g.semaine || g === revenir), gestes[k - 1]?.refus)).join(''),
+    titre: choisi.titre, sousTitre: choisi.sousTitre, cle: choisi.id, corps: choisi.menaces.map((m) => menaceDeScene(m, d)).join('') + listeDeScene({ lignes: choisi.lignes }, d),
+    pied: (choisi.bataille ? listeDeScene({ lignes: [choisi.bataille] }, d) : '') + (remede ? ligneDeScene({ ...remede, tenue: true, designe: 'data-entree' }) : '') + gestes.map((g, k) => gesteDeLaCite(g, k, k === premier && (g.semaine || g === revenir), gestes[k - 1]?.refus)).join(''),
   }, d);
 }
 
 /** Le sol de la cité, tel que l'hôte le peint. */
 export const solDeLaCite = ({ dessin }: { dessin: string }): string => dessin;
 
-/** Les lieux de la cité, chacun à sa place sur le plan, et les traits qui mènent du camp à ceux où l'on va. */
+/** Les lieux de la cité, chacun à sa place sur le plan, et le trait qui mène du camp à celui que l'on choisit. */
 export const lieuxDeLaCite = ({ cite, chef }: VueDesLieuxDeLaCite, d: DessinsDeLHote): string =>
-  traitsDeLaCite(cite.lieux, cite.choisi.id) + cite.lieux.map((l) => lieuDeLaCite(l, l.id === cite.choisi.id, chef, d)).join('');
+  traitDeLaCite(cite.lieux, cite.choisi.id) + cite.lieux.map((l) => lieuDeLaCite(l, l.id === cite.choisi.id, chef, d)).join('');
 
 export function citeDeScene({ cite, fil, outils, bourse, equipe, semaine, rester, remede, attente, refus }: VueDeLaCite, d: DessinsDeLHote): string {
   return `<div class="gs-chrome gs-cite">

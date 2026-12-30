@@ -1,6 +1,7 @@
 import { formatDice } from '../../../engine/dice';
 import { formuleDeMonnaie } from '../../../engine/money';
 import { nomDeLieu } from '../../../engine/nomDeLieu';
+import { RULE_REF, type CibleEnVue, type CodexTarget } from '../../../engine/ruleRefs';
 import { CHAR_LABELS, type CharKey, type QualityInstance } from '../../../engine/types';
 import { listeEt, t, type MsgKey } from '../../../i18n';
 import type { NomDeDonnee, PlayerText } from '../../../i18n/playerText';
@@ -246,6 +247,16 @@ export function refLabel(category: string, ref: RefASpecialisation, repli: strin
   return precise === null ? base : precise as NomDeDonnee;
 }
 
+/** La fiche que montre l'affichage pour la cible `ref` : la sienne, ou comment l'apprendre quand le groupe l'ignore. */
+export function cibleEnVue(ref: CodexTarget): CibleEnVue;
+export function cibleEnVue(ref: CodexTarget | undefined): CibleEnVue | undefined;
+export function cibleEnVue(ref: CodexTarget | undefined): CibleEnVue | undefined {
+  return ref?.tue ? RULE_REF['propriete-inconnue'] : ref && { category: ref.category, id: ref.id };
+}
+
+/** Le nom que montre l'affichage pour la cible `ref`, sa spécialisation comprise : le sien, tu quand le groupe l'ignore. */
+export const libelleDeLaCible = (ref: CodexTarget & { spec?: string }, cat: Catalogue): PlayerText => (ref.tue ? t('ref.inconnue') : refLabel(ref.category, { id: ref.id, spec: ref.spec }, undefined, cat));
+
 export function skillRefLabel(ref: SkillRef, cat: Catalogue): PlayerText {
   return dataLabel(refLabel('skills', ref, undefined, cat) + ' ' + ref.value);
 }
@@ -272,6 +283,7 @@ export function ouListe(options: readonly string[]): PlayerText {
 
 /** LDB 62 l.33, l.66 ; AA 08 l.136, l.304 ; ADE II 04 l.118-133 */
 export function qualityRefLabel(q: QualityInstance, cat: Catalogue): PlayerText {
+  if (q.tue) return t('ref.inconnue');
   const base = refLabel('qualities', { id: q.id, spec: q.arg }, undefined, cat);
   if (q.majoration != null) return dataLabel(base + ' +' + q.majoration);
   if (q.value == null) return base;

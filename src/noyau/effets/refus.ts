@@ -7,9 +7,10 @@ import type { Combatant } from '../../engine/types';
 import { estOpDuMonde, seJoueSurLesHerosVises } from '../../engine/famillesDOps';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { attaqueSaCible } from '../../engine/magic';
+import { isOutOfAction } from '../../engine/conditions';
 import { placeById } from '../worldMap';
 import type { IdDeLieu } from '../../lib/idDeLieu';
-import { refusDuRepos } from '../restFlow';
+import { ouvrirLeReposDuLieu, refusDuRepos } from '../restFlow';
 import { recueillirLesRumeurs, refusDesRumeurs } from '../innFlow';
 import { refusDuMarche } from '../landMarketFlow';
 import { refusDuPort } from '../portFlow';
@@ -21,6 +22,7 @@ import { groupePosable } from '../monde/exploreNav';
 import type { EffectOp } from '../../engine/flowCore';
 import { walkFlow } from '../../engine/flowCore';
 import { porteursDeLaCompagnie } from '../monde/combatants';
+import { batailleEnCours, membresAttendus } from '../objectifDeBataille';
 import { navireVise, referentDeScene } from '../navireOps';
 import { marinsDuRole } from '../../engine/shipCritical';
 import { effectiveTalents } from '../../engine/talentEffects';
@@ -38,7 +40,7 @@ import type { SpellData } from './contratDesEffets';
 /** Les écrans d'un établissement du lieu (`ouvrirLEtablissement`) : le refus de l'ouvrir pour la compagnie `compagnie` (par
  *  défaut celle du groupe ; seule l'échoppe la lit, #5477), et ce qui l'ouvre. */
 export const ECRANS_D_ETABLISSEMENT: Readonly<Record<Extract<Effect, { type: 'ouvrirLEtablissement' }>['ecran'], { refus(s: Jeu, etablissement: string, compagnie?: string): RaisonDuRefus | null; ouvrir(get: Get, set: SetFn, etablissement: string, effet: Extract<Effect, { type: 'ouvrirLEtablissement' }>): void }>> = {
-  repos: { refus: refusDuRepos, ouvrir: (get, _set, id) => get().ouvrirLeRepos(id) },
+  repos: { refus: refusDuRepos, ouvrir: (get, set, id) => ouvrirLeReposDuLieu(get, set, id) },
   rumeurs: { refus: refusDesRumeurs, ouvrir: (get, set, id, { difficulty }) => recueillirLesRumeurs(get, set, id, difficulty) },
   boutique: { refus: (s, id, compagnie) => refusDeLaBoutique(s, id, compagnie), ouvrir: (get, _set, id, { compagnie }) => get().ouvrirLaBoutique(id, compagnie?.id) },
   marche: { refus: (s) => refusDuMarche(s), ouvrir: (get) => get().ouvrirLeMarche() },
@@ -80,10 +82,14 @@ export function ciblesDesOperations(s: Jeu, on: 'groupe' | 'porteurs' | 'heros',
   return vivants.filter((h) => h.id === id);
 }
 
+/** Ceux qui se battent encore, de tout camp, en jeu sur le plateau ; aucun hors d'une bataille. PUR. */
+export const combattantsDebout = (s: Jeu & Partial<CatalogueDeLaPartie>): Combatant[] =>
+  (batailleEnCours(s)?.combatants ?? []).filter((c) => c.pos && !isOutOfAction(c, catalogueDu(s)));
+
 /** Le refus des ops de scène `e` : le refus déclaré d'une de ses ops du monde (`refusDOpDuMonde`) ; puis, quand aucune
  *  ne trouve sa cible : ni op du monde hors des héros visés (`seJoueSurLesHerosVises`) jouée sans référent
  *  (`exigeUnReferent`) ou avec le sien (`resoudreLesOpsDuMonde`), ni navire visé (`navireVise`), ni titulaire du rôle
- *  (`marinsDuRole`), ni groupe ou héros visé par le Flow de `porteurId` (`ciblesDuFlow`). PUR. */
+ *  (`marinsDuRole`), ni combattant (`combattantsDebout`), ni groupe ou héros visé par le Flow de `porteurId` (`ciblesDuFlow`). PUR. */
 export function refusDesOps(s: Jeu & Partial<CatalogueDeLaPartie>, e: EffectOp, porteurId: string | undefined): RaisonDuRefus | null {
   const refus = e.ops.map((o) => refusDOpDuMonde(s, o, (seJoueSurLesHerosVises(o) ? e.heroId : undefined) ?? porteurId)).find((r) => r !== null);
   if (refus !== undefined) return refus;
@@ -91,11 +97,17 @@ export function refusDesOps(s: Jeu & Partial<CatalogueDeLaPartie>, e: EffectOp, 
   const on = e.on ?? 'groupe';
   if (on === 'navire') return navireVise(s) ? null : { motif: 'sansNavire' };
   if (typeof on === 'object' && 'role' in on) return marinsDuRole(effectTargets(s, 'groupe'), on.role.id).length ? null : { motif: 'roleSansTitulaire', role: { id: on.role.id } };
+  if (on === 'combattants' || on === 'combattantAuHasard') return refusSansCible(combattantsDebout(s));
   return on === 'groupe' || on === 'porteurs' || on === 'heros' ? refusSansCible(ciblesDesOperations(s, on, e, e.heroId, (o, h) => ciblesDuFlow(s, porteurId, o, h))) : null;
 }
 
 /** La rencontre `encounterId` de la scène courante. */
 export const rencontreDeLaScene = (s: Pick<Jeu, 'scene'>, encounterId: string) => s.scene?.encounters.find((e) => e.id === encounterId);
+
+/** Pourquoi l'effet `startCombat` n'engage pas la rencontre `encounterId` : son combat ne se lance pas (`refusDeLancerLeCombat`), ou,
+ *  une bataille en cours, elle n'a plus personne à y faire entrer (`membresAttendus`). PUR. MyEdO/game#5211 */
+export const refusDEngagerLaRencontre = (s: Jeu, encounterId: string): RaisonDuRefus | null =>
+  refusDeLancerLeCombat(s, encounterId) ?? (batailleEnCours(s) && !membresAttendus(s.scene, batailleEnCours(s)!, encounterId).length ? { motif: 'rencontreEnLice', id: encounterId } : null);
 
 /** Pourquoi le combat de la rencontre `encounterId` ne se lance pas, sous les camps de compagnies `camps` : la scène n'a
  *  pas cette rencontre ; la rencontre à `adversaire` sans camps, ou l'inverse ; un camp sans compagnie ; un camp du groupe
@@ -104,7 +116,7 @@ export const rencontreDeLaScene = (s: Pick<Jeu, 'scene'>, encounterId: string) =
  *  camp du groupe, une compagnie en route, ou qui ne se tient pas à son lieu ; avec, une compagnie qui ne se tient pas au
  *  lieu de la première nommée ; une compagnie qui n'engage aucun membre ; un membre hors de son effectif
  *  (`effectifDeLaCompagnie`, `party` compris pour la compagnie du groupe), en double ou mort.
- *  `null` sinon. Verdict de `lancerLeCombat` et de l'effet `startCombat`. PUR. #5252 ; MyEdO/game#5474 ; MyEdO/game#5753 ;
+ *  `null` sinon. Verdict de `lancerLeCombat`. PUR. #5252 ; MyEdO/game#5474 ; MyEdO/game#5753 ;
  *  MyEdO/game#5221 */
 export function refusDeLancerLeCombat(
   s: Pick<Jeu, 'scene' | 'party' | 'compagnies' | 'detenus' | 'compagnieDuGroupe' | 'tailleDuGroupe' | 'travelPlan' | 'net'>,

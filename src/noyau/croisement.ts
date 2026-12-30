@@ -3,6 +3,8 @@
  * même lieu choisissent, en secret, d'attaquer, de laisser passer ou de proposer l'alliance le temps d'une bataille ; le siège de
  * la bande, ou le caractère de son chef. Le tour (`noyau/tourDeCampagne/`) en tire ses rencontres.
  */
+import type { z } from 'zod';
+import type { temperamentAuCroisementSchema } from '../data/schemas/defs-scenes/reglages';
 import type { CaractereDeChef } from '../data/schemas/grammaire/jauge';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { listeEt, t } from '../i18n';
@@ -23,11 +25,8 @@ import type { BuiltCascadeStep } from './stepBrand';
 import { effectifEnVue } from './vueDesBandes';
 import { designeLeLieu } from './worldMap';
 
-/** Ce que fait le chef d'une bande de l'IA devant des hostiles. Il attaque au-delà de `rapport`, ses hommes sur les leurs ; un lieu
- *  qu'il prendrait ou tient (`lieuAPrendre`), ou seulement qu'il tient (`sien`) ; l'ennemie en guerre avec sa faction (`guerre`). Sinon il propose l'alliance contre une
- *  troisième bande plus forte que lui (`allie`), ou laisse passer. Avant tout, il propose l'alliance (`front`) contre une compagnie plus forte que lui qui garde
- *  son lieu, à qui n'est pas en guerre avec sa faction. */
-export interface TemperamentAuCroisement { readonly rapport?: number; readonly lieuAPrendre?: true; readonly sien?: true; readonly guerre?: true; readonly allie?: true; readonly front?: true }
+/** Ce que fait le chef d'une bande de l'IA devant des hostiles (`temperamentAuCroisementSchema`). */
+export type TemperamentAuCroisement = z.output<typeof temperamentAuCroisementSchema>;
 /** Le tempérament de chaque caractère de chef. */
 export type TemperamentsAuCroisement = Readonly<Record<CaractereDeChef, TemperamentAuCroisement>>;
 

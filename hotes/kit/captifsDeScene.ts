@@ -11,7 +11,7 @@ import {
   ligneDeScene,
   pageDeScene,
   panneauDeScene,
-  pastillesDeScene,
+  listeDeScene,
   type OutilDeScene,
 } from './piecesDeScene';
 
@@ -28,12 +28,12 @@ export function captifsDeScene({ captifs: { titre, captifs, choisi, sorts }, bou
   const debout = captifs.map((c) =>
     `<button type="button" class="gs-compagnon" data-captif="${esc(c.id)}" aria-pressed="${c.id === choisi.id}">${compagnonDebout({ ...c, vie: null, etats: c.chez ? [c.chez] : [] }, d)}</button>`).join('');
   const lignes = sorts.valeurs.map((b) => ligneDeScene({
-    tete: b.dessin ? picto(d.icone(b.dessin)) : '', nom: b.libelle, marques: b.prix ? `<em>${esc(b.prix)}</em>` : '', precision: b.refus ?? b.exige, tenue: b.id === sorts.tenu.id, attrs: `data-sort-du-captif="${esc(b.id)}"`,
+    tete: b.dessin ? picto(d.icone(b.dessin)) : '', nom: b.libelle, fermee: b.refus, marques: b.prix ? `<em>${esc(b.prix)}</em>` : '', precision: b.refus ?? b.exige, tenue: b.id === sorts.tenu.id, attrs: `data-sort-du-captif="${esc(b.id)}"`,
   })).join('');
   return pageDeScene({
-    classe: 'gs-compagnie', titre, sous: bourseDeScene(bourse, d), outils, refus, dit,
+    classe: 'gs-compagnie gs-captifs', titre, sous: bourseDeScene(bourse, d), outils, refus, dit,
     corps: rangDeCompagnons(debout, captifs.length, 6) + panneauDeScene({
-      titre: choisi.nom, sousTitre: choisi.sousTitre, cle: choisi.id, corps: `${pastillesDeScene(choisi.faits, d)}${choisi.alerte ? `<p class="gs-refus">${esc(choisi.alerte)}</p>` : ''}<h3>${esc(sorts.titre)}</h3>${lignes}`,
+      titre: choisi.nom, sousTitre: choisi.sousTitre, cle: choisi.id, corps: `${listeDeScene({ lignes: choisi.faits }, d)}${choisi.alerte ? `<p class="gs-refus">${esc(choisi.alerte)}</p>` : ''}<h3>${esc(sorts.titre)}</h3>${lignes}`,
       pied: appelDeScene({ ...gesteDuBoutonDeScene(sorts.tenu), touche: 'Entrée', precision: sorts.tenu.detail === sorts.tenu.exige ? undefined : sorts.tenu.detail ?? undefined }),
     }, d),
   });

@@ -1,5 +1,6 @@
 /** CRB 038 l.218-246+254-302. La zone effectivement sollicitée et la phase de la
  * convalescence déterminent les malus. Aucun libellé de fiche ne décide du Test. */
+import { cibleEnVue } from '../data/schemas/catalogue/libelles';
 import type { SkillData } from '../data';
 import type { CharKey, Combatant, LigneDeDR, LigneDeSource, Main, Trauma, Weapon } from './types';
 import type { PairedSense } from './ops/contexte';
@@ -39,7 +40,7 @@ export function atteinteDuSens(c: Combatant, skill: SkillData | undefined, sense
     : sense === 'odorat' ? sequelle(c, 'nez') : skill?.senses?.includes('ouie') ? siDouble(sequelle(c, 'oreilles')) : undefined;
   if (perte) return [source(perte)];
   const effet = passiveMods(c, cat).find(({ op }) => op.op === 'senseLoss' && op.entier && op.sense === sense);
-  return effet ? [{ label: passivePartLine(effet, 0, cat).label, famille: 'jet', ref: effet.src, cause: `sens/${sense}`, sens: 'desavantage' }] : [];
+  return effet ? [{ label: passivePartLine(effet, 0, cat).label, famille: 'jet', ref: cibleEnVue(effet.src), cause: `sens/${sense}`, sens: 'desavantage' }] : [];
 }
 
 function premierePhase(t: Trauma): boolean {

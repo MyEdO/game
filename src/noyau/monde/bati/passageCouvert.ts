@@ -38,7 +38,7 @@ export function poserPassageCouvert(atelier: AtelierDeBati, menuiserie: Pick<Men
     face('worn', 0x7d624a, s > 0 ? sous.reverse() : sous, (z1 - z0) / 2.8, pan / 2.8);
     box(x + s * rive, bas + 0.05, milieu, 0.06, 0.16, z1 - z0, 'oak', BOIS);
     const bout = s > 0 ? z1 : z0, mur: PointDeBati[] = [[x - large / 2, plancher, bout], [x + large / 2, plancher, bout], [x + large / 2, egout, bout], [x, faite, bout], [x - large / 2, egout, bout]];
-    face('mortar', couleur(maison.enduit), s > 0 ? mur : mur.reverse(), 1, 1, 0, 0, mur.map(([X, y]) => [X / 2.48, y / 2.48]));
+    face('torchis', couleur(maison.enduit), s > 0 ? mur : mur.reverse(), 1, 1, 0, 0, mur.map(([X, y]) => [X / 2.48, y / 2.48]));
   }
   box(x, faite + 0.1, milieu, 0.2, 0.14, z1 - z0, 'roof', couleur(maison.couleurDuToit));
 

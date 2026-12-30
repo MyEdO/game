@@ -9,7 +9,7 @@ import { monterLeGabarit } from '../kit/gabarits';
 import type { DessinsDeLHote } from '../kit/elements';
 import type { VueDuGuide } from '../kit/guide';
 import { poserLEcran } from '../kit/pose';
-import { poserLesInsecables } from '../kit/survols';
+import { mettreEnForme } from '../kit/survols';
 import { portraitDePnj } from './page';
 
 const CLE = 'wfrp4.guide';
@@ -77,7 +77,7 @@ export function suivreLeGuide(guide: Guide, { stockage, dessins, vie, tu = () =>
   const poserLeGuide = (id: string, vue: VueDuGuide, placer?: () => void) => {
     if (pose === id) return placer?.();
     pose = id;
-    poserLEcran(racine, monterLeGabarit('guideDevantLaPage', vue, dessins), { apres: (r) => { poserLesInsecables(r); placer?.(); } });
+    poserLEcran(racine, monterLeGabarit('guideDevantLaPage', vue, dessins), { apres: (r) => { mettreEnForme(r); placer?.(); } });
   };
   const gestesPourPasser = () => (aConfirmer ? [{ nom: t('ecran.guide.quitterLeCombat'), attrs: 'data-guide="passer"' }, { nom: t('ecran.guide.rester'), attrs: 'data-guide="rester"' }]
     : [{ nom: t(semaineZero() ? 'ecran.guide.passer' : 'ecran.guide.taire'), attrs: 'data-guide="passer"' }]);

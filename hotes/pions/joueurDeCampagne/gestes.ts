@@ -104,7 +104,7 @@ const cliquerLaPage = (seance: Seance, cible: Element): boolean => {
     else tenter(seance, () => { if (!enHistoire(seance)) seance.joueur.commencer((c) => poserLeCoup(seance, c)); });
     return true;
   }
-  const niveau = cible.closest<HTMLElement>('[data-niveau]')?.dataset.niveau;
+  const niveau = cible.closest<HTMLElement>('.gs-niveau')?.dataset.niveau;
   if (niveau) {
     seance.niveauTenu = niveau;
     rendre(seance);
@@ -270,6 +270,8 @@ const cliquerLeLieu = (seance: Seance, cible: Element): boolean => {
   if (captif) { tenter(seance, () => { seance.captif = { captif, sort: null }; }); return true; }
   const sort = cible.closest<HTMLElement>('[data-sort-du-captif]')?.dataset.sortDuCaptif;
   if (sort) { tenter(seance, () => { seance.captif = { ...seance.captif, sort }; }); return true; }
+  const deReserve = cible.closest<HTMLElement>('[data-geste-de-reserve]')?.dataset.gesteDeReserve;
+  if (deReserve) { tenter(seance, () => { seance.gesteDeReserve = deReserve; }); return true; }
   const page = cible.closest<HTMLElement>('[data-page-du-lieu]')?.dataset.pageDuLieu;
   if (page) { tenter(seance, () => { seance.ouvert = page as PageDuLieu; }); return true; }
   if (aOuvrir) { tenter(seance, () => {

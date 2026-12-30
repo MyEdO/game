@@ -2,11 +2,10 @@
 /** La page de Malepierre jouée au clic : le choix de la faction, son chef et ses recrues, l'entrée dans la cité, la garde
  *  de la partie, et le monde que l'on y joue ou que l'on y observe. MyEdO/game#5215 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { entreeDe, type Jeu as Partie } from '../../../src/noyau';
+import { campaignStart, entreeDe, MINUTES_PER_DAY, type Jeu as Partie } from '../../../src/noyau';
 import { changer, neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { tenantDe } from '../../../src/engine/factions';
 import { t } from '../../../src/i18n';
-import { texteDe } from '../../../src/lib/insecables.testkit';
 import type { Stockage } from '../../../src/lib/stockage';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { composerLeJeu } from '../../../src/hote/catalogue';
@@ -21,8 +20,7 @@ import { choisirLeTheme } from '../../../hotes/pions/page';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { COMPOSITION, IDS_DES_BANDES, type Bande } from '../livre';
-import { OUVERTURE } from '../contenu';
-import { GUIDE } from '../guide';
+import { REGLAGES } from '../contenu';
 import { demarrer } from '../page';
 import { JEU, partie } from '../partie';
 import { IA_EN_LIGNE } from './bandes.testkit';
@@ -169,7 +167,8 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     observee.partie.fermer();
     expect(jouee.minuteries.length).toBeGreaterThan(0);
     expect(jouee.minuteries.map((m) => m.executeAt)).toEqual(s.scheduledEffects.map((m) => m.executeAt));
-    expect([jouee.gameTime, s.gameTime]).toEqual([OUVERTURE.date, OUVERTURE.date]);
+    const debut = campaignStart() + REGLAGES.ouverture.jour * MINUTES_PER_DAY;
+    expect([jouee.gameTime, s.gameTime]).toEqual([debut, debut]);
   }, 60_000);
 
   describe('la graine d’une partie', () => {
@@ -232,8 +231,8 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect(offerts().length).toBeGreaterThan(0);
     expect(p.tous('[data-tour]:enabled'), 'aucun geste ne finit la semaine sans ordre').toEqual([]);
     p.clic('.gs-quartier[data-quartier="porte-sud"]');
-    const panneau = () => texteDe(p.$('.gs-cite > .gs-panneau'))!;
-    expect(panneau(), 'ce que le quartier rapporte et ouvre').toMatch(/^La porte Sud.*2 couronnes.*Le corps de garde/s);
+    expect(p.$('.gs-cite > .gs-panneau h2')!.textContent).toBe('La porte Sud');
+    expect(p.tous('.gs-cite > .gs-panneau .gs-lignes > li').map((e) => e.textContent!.replace(/\s+/g, ' ').trim()), 'ce que le quartier ouvre, et rapporte').toEqual(expect.arrayContaining(['Le corps de garde', '2 couronnes']));
     presser('Enter');
     const entrer = '[data-moment-lu][data-entrer]';
     for (let n = 0; n < 200 && !p.$(entrer); n++) avancer(p);
@@ -422,9 +421,9 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
   }, 60_000);
 
   it.each(['perdue', 'anéantis'] as const)('la semaine 0 %s rend la main au choix du niveau, la Découverte conseillée (MyEdO/game#5215)', (fin) => {
-    const prologue = GUIDE.prologue.bind(GUIDE);
+    const guide = partie.guide!, prologue = guide.prologue.bind(guide);
     let ouverte: ReturnType<typeof partie.ouvrir>;
-    const espion = vi.spyOn(GUIDE, 'prologue').mockImplementation((faction) => {
+    const espion = vi.spyOn(guide, 'prologue').mockImplementation((faction) => {
       const zero = prologue(faction);
       return { ...zero, partie: { ...zero.partie, ouvrir: (...entrees) => (ouverte = zero.partie.ouvrir(...entrees)) } };
     });
@@ -457,7 +456,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
   }, 60_000);
 
   it('la bande sort dans un quartier gardé : la bataille s’ouvre, se joue au clic, et rend son issue au monde, dont le tour se clôt', () => {
-    const p = enVilleReduite('clan-eshin', 1);
+    const p = enVilleReduite('clan-eshin', 2);
     p.clic(AUX_ORDRES);
     p.clic('.gs-quartier[data-quartier="fosse"]');
     p.clic('.gs-cite [data-id="sortir"]');

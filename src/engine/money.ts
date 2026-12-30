@@ -4,7 +4,7 @@
  * (= `price.brass` des catalogues). SOURCE UNIQUE du type `Money` : le state (`pendings/`) le
  * ré-importe d'ici (sens autorisé state→engine), pas de copie. Affichage canon (LDB 57) : CO
  * (couronne d'or), notation `/` pour les
- * pistoles d'argent (« 6/8 », « 20/– »), sc (sou de cuivre). `formatMoney` = SOURCE UNIQUE d'affichage.
+ * pistoles d'argent (« 3 CO 6/8 », « 20/– »), sc (sou de cuivre). `formatMoney` = SOURCE UNIQUE d'affichage.
  */
 import { t } from '../i18n';
 import { formatDice, type DiceSpec } from './dice';
@@ -127,10 +127,11 @@ export function formuleDeMonnaie(de: DiceSpec, unite: keyof Money): string {
 
 /** Affichage canon de la monnaie (LDB 57 « La monnaie », l.25/31/33). Abréviations canon : couronne
  *  d'or = `CO`, sou de cuivre = `sc`, pistole d'argent = la notation `/` (PAS « pa »). Les pistoles
- *  et les sous se combinent en `S/C` — « 6/8 » = 6 pistoles 8 sous, « 20/– » = 20 pistoles sans sou
- *  (le livre écrit « si la monnaie est un peu mélangée : 6/8 »). Sous seuls = `N sc` ; or = `N CO`.
+ *  et les sous se combinent en `S/C` — « 3 CO 6/8 », « 20/– » = 20 pistoles sans sou ; sans couronne devant,
+ *  « 6/8 » se confond avec un compte et s'écrit en mots (« 6 pistoles 8 sous »). Sous seuls = `N sc` ; or = `N CO`.
  *  Zéros omis (sauf « 0 sc » si tout est nul). SOURCE UNIQUE d'affichage de la monnaie. */
 export function formatMoney(m: Money): string {
+  if (!m.gold && m.silver && m.brass) return argentEnMots(m);
   const parts: string[] = [];
   if (m.gold) parts.push(`${m.gold} CO`);
   if (m.silver) parts.push(`${m.silver}/${m.brass || '–'}`); // pistoles (+ sous) : notation canon « S/C »
@@ -147,7 +148,7 @@ export const avecLeMontant = (libelle: string, montant?: Money): string => (mont
 export const spellMoney = (m: Money): string => epeler(m, 'money').join(', ') || t('money.none');
 
 /** Un montant en toutes lettres, sans le métal de ses pièces : « 5 pistoles 9 sous ». */
-export const argentEnMots = (m: Money): string => epeler(m, 'money.court').join(' ') || t('money.none');
+export const argentEnMots = (m: Money): string => epeler(m, 'money.court').join(' ') || t('money.court.brass', { n: 0, s: '' });
 
 const epeler = (m: Money, forme: 'money' | 'money.court'): string[] =>
   (['gold', 'silver', 'brass'] as const).filter((piece) => m[piece]).map((piece) => t(`${forme}.${piece}`, { n: m[piece], s: m[piece] > 1 ? 's' : '' }));

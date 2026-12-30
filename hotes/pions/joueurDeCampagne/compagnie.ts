@@ -1,5 +1,5 @@
 /** La fiche, la création et le pied de page de la compagnie. */
-import { type DepartEnScene, type enScene, groupeEnScene } from '../../../src/hote/enScene';
+import { bourseDeLaBande, type DepartEnScene, type enScene, groupeEnScene } from '../../../src/hote/enScene';
 import { t } from '../../../src/i18n';
 import { esc } from '../../kit/kit';
 import { type Seance, commencee, etat, refusDuGeste, table } from './seance';
@@ -39,15 +39,10 @@ export const montrerLaCreation = (seance: Seance, s: ReturnType<typeof etat>, vu
   else seance.grandeScene.montrerLeDepart(s, ecran, (origines.find((x) => x.id === seance.origine) ?? origines[0])?.scene ?? seance.joueur.sceneDuDepart());
   seance.section.querySelector('.gs-etapes > .tenu')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
 };
-/** La bourse de la bande, et ce que lui coûte la semaine. */
-export const bourseDeLaBande = (s: ReturnType<typeof etat>) => {
-  const { argent, semaine } = groupeEnScene(s);
-  return { argent, precision: semaine };
-};
 /** La bande au pied de l'écran, chacun ouvrant sa fiche. */
 export const auPied = (equipe: NonNullable<ReturnType<typeof enScene>>['equipe']) =>
   equipe.map((h, i) => ({ ...h, attrs: joue({ fiche: { porteur: h.id } }) + (i === 0 ? ` data-touche="${COMMANDES.fiche.touche}"` : '') }));
 export const laSemaineEnVue = (seance: Seance, { page, choisis, volet }: NonNullable<typeof seance.semaine>): VueDeLaSemaine => {
   const s = etat(seance);
-  return { semaine: page.enVue(choisis), choisis, volet, commun: enCommun(s, choisis), nominations: groupeEnScene(s).nominations, attente: null, refus: seance.refus };
+  return { semaine: page.enVue(choisis), bourse: bourseDeLaBande(s), choisis, volet, commun: enCommun(s, choisis), nominations: groupeEnScene(s).nominations, attente: null, refus: seance.refus };
 };

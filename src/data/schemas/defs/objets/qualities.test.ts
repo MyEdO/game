@@ -40,7 +40,7 @@ describe('qualities.json — genres d’artefact et Qualités conférées (ADE I
   const q = (id: string, champs: object = {}) => ({ ...qualite(SUPPLEMENT.id), id, ...champs });
   const avec = catalogueDeTest({
     'books.json': [SUPPLEMENT],
-    'artefacts.json': [{ id: 'genre-738', type: 'artefacts', label: 'Genre', source: { book: SUPPLEMENT.id, page: 1 } }],
+    'artefacts.json': [{ id: 'genre-738', type: 'artefacts', label: 'Genre', accord: 'masculin', nomInconnu: 'Objet', source: { book: SUPPLEMENT.id, page: 1 } }],
     'qualities.json': [q('simple-738'), q('conferante-738', { confere: [{ id: 'simple-738' }] })] as never,
   });
   const refus = (doc: unknown[]): string[] => {
@@ -64,10 +64,10 @@ describe('qualities.json — genres d’artefact et Qualités conférées (ADE I
 
 describe('qualities.json — les runes naines (DPG 33 l.19, l.43 ; #7464)', () => {
   const source = { book: SUPPLEMENT.id, page: 1 };
-  const genre = (id: string, champs: object = {}) => ({ id, type: 'artefacts', label: id, source, ...champs });
+  const genre = (id: string, champs: object = {}) => ({ id, type: 'artefacts', label: id, accord: 'masculin', source, ...champs });
   const avec = catalogueDeTest({
     'books.json': [SUPPLEMENT],
-    'artefacts.json': [genre('genre-ordinaire'), genre('genre-runique', { runique: { supports: { groupes: ['base'] } } }), genre('genre-a-rayon', { runique: { supports: { groupes: ['base'] }, radiusM: 6 } })] as never,
+    'artefacts.json': [genre('genre-ordinaire', { nomInconnu: 'Objet' }), genre('genre-runique', { runique: { supports: { groupes: ['base'] } } }), genre('genre-a-rayon', { runique: { supports: { groupes: ['base'] }, radiusM: 6 } })] as never,
     'talents.json': [{ id: 'talent-7464', type: 'talents', label: 'Talent', max: 1, desc: '', source }] as never,
     'traits.json': [{ id: 'peur-7464', type: 'traits', label: 'Peur', desc: '', source, capabilities: { psychType: 'peur' } }, { id: 'vol-7464', type: 'traits', label: 'Vol', desc: '', source }] as never,
   });

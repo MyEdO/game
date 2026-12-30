@@ -167,10 +167,10 @@ describe('les survols du kit', () => {
 
   it('un texte glosé reste une seule pièce de la boîte flexible qui le porte', () => {
     const racine = document.createElement('div');
-    racine.innerHTML = '<b style="display:flex"><i></i>900 CO chacun</b><p>900 CO chacun</p>';
+    racine.innerHTML = '<b style="display:flex"><i></i>900 PX chacun</b><p>900 PX chacun</p>';
     document.body.append(racine);
-    gloserAvec({ CO: 'Couronnes d’or' })(racine);
-    expect([...racine.children].map((e) => [...e.childNodes].map((n) => n.textContent))).toEqual([['', '900\u00a0CO chacun'], ['900\u00a0', 'CO', ' chacun']]);
+    gloserAvec({ PX: 'Points d’Expérience' })(racine);
+    expect([...racine.children].map((e) => [...e.childNodes].map((n) => n.textContent))).toEqual([['', '900\u00a0PX chacun'], ['900\u00a0', 'PX', ' chacun']]);
   });
 
   it('la ponctuation haute et les guillemets d’un texte, d’une bulle et d’un aperçu ne quittent pas leur mot ; une saisie garde les siens', () => {
@@ -184,13 +184,13 @@ describe('les survols du kit', () => {
     expect(apercu.querySelector('.corps-apercu > p.prose')?.textContent).toBe('Dégâts\u00a0: +4');
   });
 
-  it('un nombre ne quitte pas la monnaie qu’il compte en toutes lettres (#7951)', () => {
+  it('une somme devient ses pièces, le nom sous chacune (#7951, #5215)', () => {
     survoler('<span data-bulle="9 couronnes 1 pistole 9 sous, 2 soupes">Bourse</span>');
-    expect(bulle.textContent).toBe('9\u00a0couronnes 1\u00a0pistole 9\u00a0sous, 2 soupes');
+    expect(bulle.textContent).toBe('9 couronnes1 pistole9 sous, 2 soupes');
   });
 
-  it('un nombre ne quitte pas son unité, ni « CO » la somme qui la suit (#7160)', () => {
-    survoler('<span data-bulle="Barge · 3 CO 8 sc, 12 km, 4 j">Barge</span>');
-    expect(bulle.textContent).toBe('Barge · 3\u00a0CO\u00a08\u00a0sc, 12\u00a0km, 4\u00a0j');
+  it('un nombre ne quitte pas son unité (#7160)', () => {
+    survoler('<span data-bulle="Barge · 12 km, 4 j">Barge</span>');
+    expect(bulle.textContent).toBe('Barge · 12\u00a0km, 4\u00a0j');
   });
 });

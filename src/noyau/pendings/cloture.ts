@@ -133,6 +133,8 @@ export type Cloture =
   | { verbe: 'poursuivreLaPaie'; compagnie: string }
   /** L'accueil du groupe dans sa scène, ses PNJ nés (`entreeEnScene.accueillirEnScene`). #7589 */
   | { verbe: 'accueillirEnScene' }
+  /** Les renforts `ids`, leur Initiative déterminée, prennent leur rang (`combat/initiativeDeCombat.ts`). MyEdO/game#5211 */
+  | { verbe: 'rangerLesRenforts'; ids: readonly string[] }
   /** Le combat demandé pendant les naissances de la scène (`confierAuxNaissances`). #7589 */
   | { verbe: 'lancerLeCombat'; rencontre: string; onVictory?: Flow; opts?: Parameters<import('../machinerieDuNoyau').MachinerieDuNoyau['lancerLeCombat']>[2] }
   /** Le plan du héros `heros` suivi, les dés d'un achat en suspens tombés (`delegationDuPlan.ts`) ; `ia` : par le pilote IA ;
@@ -207,6 +209,8 @@ export type Cloture =
   /** Un coup a brisé en marche le véhicule `coqueId` : qui le conduit l'éprouve (`problemeDeVehicule.ts`). SWC 05 l.55 ;
    *  EDOC 07 l.334 */
   | { verbe: 'eprouverLaConduite'; coqueId: string }
+  /** Le véhicule du trajet a subi en route un Problème, ses dés tombés (`problemeDeVehicule.ts`). EDOC 07 l.266-280 */
+  | { verbe: 'finirAPied' }
   /** La manche que l'équipage joue contre les États de la coque `meta.hullId`, en voyage (`combat/`). MDG 13 l.670-674 ;
    *  MDG 12 l.331-350 */
   | { verbe: 'secourirLaCoque'; meta: CascadeStepMeta }
@@ -218,6 +222,8 @@ export type Cloture =
   | { verbe: 'persisterLeHeros'; heroId: string }
   /** L'eau, l'horloge et l'accostage de la traversée rapide, après son palier (`voyageEnMer/journee.ts`). MDG 15 l.21-37 */
   | { verbe: 'acheverLeVoyageRapide' }
+  /** L'arrivée du groupe passé en mer sur un navire marchand, ses jours de traversée écoulés (`travelFlow.ts`). MDG 15 l.57-76 */
+  | { verbe: 'debarquer' }
   /** La nuit en mer après les dés de l'infestation (`voyageEnMer/journee.ts`). MDG 15 l.144 */
   | { verbe: 'passerLaNuitEnMer' }
   /** Suite du pas maritime déjà écoulé. */

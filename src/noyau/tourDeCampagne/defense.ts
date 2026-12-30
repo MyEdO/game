@@ -4,6 +4,7 @@
  * Celles de l'IA choisissent l'une après l'autre, selon le caractère de leur chef, puis celles d'un siège : l'envahisseur rentré chez lui ne menace plus personne.
  */
 import { enPhrase, listeEt, t } from '../../i18n';
+import { graineDerivee } from '../../engine/dice';
 import { garanti } from '../../lib/garanti';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import { lieuxTenus } from '../camps';
@@ -84,10 +85,17 @@ export function jugerLaDefense(get: Get, set: Set, { chosen, meta }: CascadeStep
   if (envahi) rentrerDefendre(get, set, c.id, envahi.lieu);
 }
 
-/** Avant de dénouer les lieux du tour (clôture `denouerLesLieux`), chaque bande dont un lieu est envahi choisit (`lieuxEnvahis`) : celles de l'IA tour à tour, selon leur
- *  chef (`choixSansSiege`), au premier lieu qu'il défendrait, puis celles d'un siège en une séquence. */
+/** Les compagnies de `s` dans l'ordre où elles choisissent ce tour, tiré à la graine du tour. PUR. */
+function ordreDesChoix({ compagnies, tourDeCampagne }: Jeu): IdDeCompagnie[] {
+  const { graine, numero } = garanti(tourDeCampagne, 'tourDeCampagne', 'défense');
+  const rangs = new Map(compagnies.map((c) => [c.id, graineDerivee(graine, numero, 'defense', c.id)]));
+  return [...rangs.keys()].sort((a, b) => rangs.get(a)! - rangs.get(b)!);
+}
+
+/** Avant de dénouer les lieux du tour (clôture `denouerLesLieux`), chaque bande dont un lieu est envahi choisit (`lieuxEnvahis`), dans l'ordre du tour (`ordreDesChoix`) : celles
+ *  de l'IA tour à tour, selon leur chef (`choixSansSiege`), au premier lieu qu'il défendrait, puis celles d'un siège en une séquence. */
 export function defendreLesLieux(get: Get, set: Set): void {
-  const bandes = get().reglageDuTour!.defense ? get().compagnies.map((c) => c.id) : [];
+  const bandes = get().reglageDuTour!.defense ? ordreDesChoix(get()) : [];
   const auSiege = bandes.filter((id) => estTenueParUnSiege(get(), id));
   for (const id of bandes.filter((b) => !auSiege.includes(b))) {
     const c = compagnieParId(get(), id)!;

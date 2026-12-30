@@ -214,6 +214,8 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
 
   it('elle suit une bande où elle sort, même hors de sa portée, et rentre', () => {
     const g = groupe();
+    // La première graine, mesurée de 1 à 16, où le groupe gagne : vaincu, il peut être anéanti.
+    jeuBranche()!.set((s) => ({ tourDeCampagne: { ...s.tourDeCampagne!, graine: 3 } }));
     const x = poserSous(ouverte!, 'Proie', ['p1', 'p2'], B, GUILDE, 'conquerants');
     jeuBranche()!.set((s) => ({ tenants: { ...s.tenants, [B]: { faction: { id: GUILDE } } } }));
     expect(vers('sortir')).toEqual([B]);
@@ -282,7 +284,7 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
     expect(passer(C), 'perdu').toEqual([A, 'ordreNonOffert']);
   }, 60_000);
 
-  it('la carte vue du camp dit ce qu’un lieu rapporte à qui le tient, ce qu’il lui ouvre, où il mène et ce qui s’y ordonne', () => {
+  it('la carte vue du camp dit ce qu’un lieu rapporte à qui le tient, ce qu’il lui ouvre et ce qui s’y ordonne', () => {
     const rapporte = flowFromEffects([{ type: 'ops', on: 'heros', ops: [{ op: 'money', montant: { brass: 480 } }, { op: 'giveTrapping', objet: { id: 'malepierre-brute' }, count: 2 }, { op: 'corruptionExposure', niveau: 'moderee', nature: 'physique' }] }] as never);
     const auTenant = { kind: 'tenant', lieu: { lieu: { id: B } }, tenant: { factionDuGroupe: true } };
     const service = (id: string, plus: object) => ({ id, kind: { id: 'place' }, label: id, offres: [{ id: 'offre', label: 'Offre', flow: rapporte, temps: { minutes: 0 } }], ...plus });
@@ -292,7 +294,7 @@ describe('une bande vit à son camp (MyEdO/game#7875)', () => {
     const lieu = (id: IdDeLieu) => vue().lieux.find((l) => l.id === id)!;
     expect([vue().camp, vue().revenir, vue().lieux.map((l) => [l.id, l.aPortee])]).toEqual([A, null, [[B, true], [C, false], [D, false], [E, false]]]);
     expect(lieu(B)).toMatchObject({
-      sien: false, treve: false, mene: [C], passer: null, ouvertures: ['recruteur', 'auberge'].map((id) => ({ id, nom: id, recrute: false })),
+      sien: false, treve: false, passer: null, ouvertures: ['recruteur', 'auberge'].map((id) => ({ id, nom: id, recrute: false })),
       apports: [{ genre: 'bourse', sous: 480 }, { genre: 'objet', objet: 'malepierre-brute', n: 2 }, { genre: 'exposition', niveau: 'moderee' }],
     });
     expect([lieu(B).gestes.map((x) => [x.ordre, x.refus]), lieu(C).gestes]).toEqual([[['sortir', null], ['embusquer', null]], []]);

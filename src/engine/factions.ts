@@ -90,6 +90,8 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly detenteursDuGrief: (faction: Id<'faction'>) => readonly string[];
   /** Le nombre des membres vivants de toutes les compagnies de la faction, groupe engagé et réserves compris. */
   readonly membresVivants: (faction: Id<'faction'>) => number;
+  /** Les exemplaires d'un objet au coffre de toutes les compagnies de la faction ; sans elle, de la compagnie évaluée. MyEdO/game#5215 */
+  readonly auCoffre: (objet: Id<'trapping'>, faction?: Id<'faction'>) => number;
   /** La valeur de la bande que forment toutes les compagnies de la faction (`valeurDeLaBande`, noyau). */
   readonly valeurDeLaFaction: (faction: Id<'faction'>) => number;
   /** Les natures dont répondent les lots que le groupe transporte (`lotsIllicites`, `noyau/carriers.ts`) ; aucune pour une
@@ -107,6 +109,9 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly intrigues: readonly IntrigueEnLecture[];
   /** Le trajet du groupe en route ; absent hors trajet. */
   readonly trajet?: TrajetEnLecture;
+  /** Les spécialisations de Savoir que déclarent les régions où se tient la compagnie évaluée, à un lieu ou en route
+   *  (`savoirsDuLieu`, `noyau/worldMap.ts`). EDOC 08 l.27 ; EDOC 09 l.23 */
+  readonly savoirs: () => readonly string[];
 }
 
 /** L'établissement dont l'un des héros `heroIds` est investisseur (`entreprises`) ; `undefined` : aucun ne gère
@@ -182,12 +187,10 @@ export function etablissementsDeLAdhesion(monde: VilleEnLecture & VueDuGroupe, h
 }
 
 /** Le trajet en cours que lisent les Conditions et les Tests : sa route, les ids des régions de sa lignée, de la plus
- *  interne à la plus large (`regionDe`, `lignee`, `noyau/worldMap.ts`), et les spécialisations de Savoir que ces régions
- *  déclarent (`Region.savoir`), sans doublon. EDOC 08 l.27, l.163 */
+ *  interne à la plus large (`regionDe`, `lignee`, `noyau/worldMap.ts`). EDOC 08 l.27, l.163 */
 export interface TrajetEnLecture {
   readonly route: string;
   readonly regions: readonly string[];
-  readonly savoirs: readonly string[];
 }
 
 /** Le mécène d'une colonie : la Faveur due que lui doit le héros qui l'a courtisé. Lustria 86 l.38 */

@@ -50,6 +50,8 @@ import { creerActionsDEntreeEnScene } from './entreeEnScene';
 import { creerActionsDInterlude } from './interlude/cloture';
 import { creerActionsDesFaveurs } from './favorFlow';
 import { creerActionsDuGroupe } from './partyFlow';
+import { creerActionsDeLEchangeDePiece } from './echangeDePiece';
+import { creerActionsDuNavireDeCampagne } from './navireDeCampagne';
 import { creerActionsDesPossessions } from './possessionsFlow';
 import { creerActionsDeMarche } from './marcheDuGroupe';
 import { creerActionsDeFranchissement } from './gesteDArete';
@@ -76,6 +78,7 @@ import { creerActionsDeLaGarde } from './garde';
 import { creerActionsDesChefsDePoste } from './chefsDePoste';
 import { creerActionsDuConseil } from './siegerEnVille';
 import { creerActionsDuSiege } from './siegesDuTour';
+import { creerActionsDuCoffre } from './affairesDuCoffre';
 import { creerActionsDesCaptifs } from './sortDesCaptifs';
 import { creerActionsDesChefs } from './chefs';
 import { creerActionsDesAccords } from './accords';
@@ -195,6 +198,8 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDeLaCreation(get, set),
     ...creerSuiteDesBrouillons(get, set),
     ...creerLaLevee(get, set),
+    ...creerActionsDuNavireDeCampagne(get, set),
+    ...creerActionsDeLEchangeDePiece(get, set),
     ...creerActionsDesPossessions(get, set),
     ...creerActionsDeMarche(get, set),
     ...creerActionsDeFranchissement(get, set),
@@ -230,6 +235,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDuConseil(get, set),
     ...creerActionsDuSiege(get, set),
     ...creerActionsDesCaptifs(get, set),
+    ...creerActionsDuCoffre(get, set),
     ...creerActionsDesChefs(get, set),
     ...creerActionsDesAccords(get, set),
     ...creerActionsDeLaSolde(get, set),

@@ -172,6 +172,7 @@ const FERMETURES = Object.keys(fr).filter((cle) => cle.startsWith('refus.jetFerm
 /** Un refus au moins par motif que `trousDuRefus` rédige par un `case`, un par branche des motifs qui en ont plusieurs. */
 const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'>, ...Omit<RefusDuMotif<M>, 'motif'>[]] } = {
   magieEndormie: [{ objet: MULE, raison: null }, { objet: MULE, raison: { category: 'qualities', id: 'mot-de-commande' } }],
+  coffreInsuffisant: [{ objet: { id: 'malepierre-brute' }, n: 3, stock: 1 }],
   objetAuDelaDuPlafond: [{ cout: toMoney({ gold: 21 }), plafond: toMoney({ gold: 20 }) }],
   attaqueInterdite: [{ qui: HILDA, portee: 'melee', source: MULE }],
   detourneDeLaCible: [{ qui: HILDA, cible: MULE }, { qui: HILDA, cible: MULE, averti: true }],
@@ -231,6 +232,8 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   upgradeIsTrait: [{ amelioration: { id: 'ancre' } }],
   upgradeNoPrice: [{ amelioration: { id: 'ancre' } }],
   upgradeEmbedded: [{ amelioration: { id: 'ancre' } }],
+  upgradeRequires: [{ amelioration: { id: 'mortier-de-tank' }, autre: { id: 'toit-ouvert' } }],
+  upgradeSupports: [{ amelioration: { id: 'plate-forme-de-tank' }, autre: { id: 'mortier-de-tank' } }],
   upgradeNeedsShipyard: [{ amelioration: { id: 'ancre' } }],
   challengerAbsent: [{ jeu: { id: 'dominos' } }],
   adversaireAbsent: [{ jeu: { id: 'dominos' } }],
@@ -359,6 +362,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   factionInconnue: [{ id: 'absent' }],
   etablissementInconnu: [{ id: 'absent' }],
   rencontreInconnue: [{ id: 'absent' }],
+  rencontreEnLice: [{ id: 'absent' }],
   adversaireAttendu: [{ id: 'absent' }],
   adversaireSansEmplacement: [{ id: 'absent' }],
   manoeuvreFermee: [{ manoeuvre: DAGUE, condition: { kind: 'has', who: 'caster', what: 'arme', ref: { id: 'dague' } } }, { manoeuvre: DAGUE, condition: { kind: 'engaged' } }],

@@ -1,0 +1,13 @@
+{
+  "model": "decor--vasque-de-braises.glb",
+  "model_sha256": "0baf552bc63703cda8e7e22fb57f97d228fe4635d2225c2b34e2aedb9589426f",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

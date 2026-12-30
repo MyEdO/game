@@ -1,15 +1,22 @@
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import {
-  cadenceDeContagion,
+  contractionDue,
   difficulteDeContraction,
-  expositionDue,
   diseaseHasCapability,
   incubationDue,
   maladieDeclaree,
   sansEcheance,
   type Disease,
 } from '../engine/disease';
+import {
+  cadenceDeContagion,
+  exposerALaMaladie,
+  exposeSesProches,
+  sExposeAuJour,
+  trierLesExpositions,
+} from '../engine/expositionDeMaladie';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
+import { easeDifficulty } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import type { ContagionSpec } from './contagion';
 import type { Get, Set } from './flowTypes';
@@ -17,7 +24,7 @@ import { membresALaSceneDuGroupe, membresAuMemeLieu } from './lieuDeLaReserve';
 import { actorIn, betesALEntretien } from './monde/combatants';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
-import { porteursABord, porteursDesBetes, type PorteurABord } from './shipCrew';
+import { porteursABord, porteursDeMaladies, porteursDesBetes, type PorteurABord } from './shipCrew';
 import type { Combatant } from '../engine/types';
 import type { Jeu } from './etat';
 
@@ -60,7 +67,7 @@ export const cleDeMaladieDeVoyage = (porteurId: string, maladieId: string): stri
  *  tout autre porteur suit l'horloge. EDOC 09 l.21 */
 export function incubationPendantLeVoyage(get: Get): InclureIncubation | undefined {
   const { travelPlan: plan, party, catalogue } = get();
-  if (!plan?.diseasesAtStart || plan.river || plan.sea || plan.air || !regle('voyage-etapes', catalogue)) return undefined;
+  if (!plan || plan.river || plan.sea || plan.air || !regle('voyage-etapes', catalogue)) return undefined;
   const auDepart = new Set(plan.diseasesAtStart);
   const voyageurs = new Set([...party, ...betesALEntretien(get())].map((c) => c.id));
   return (porteurId, maladieId) => !voyageurs.has(porteurId) || auDepart.has(cleDeMaladieDeVoyage(porteurId, maladieId));
@@ -119,7 +126,7 @@ function contactsDuPas(
         const intervalle = periodeContagieuse(maladie, debut, fin, cat);
         if (intervalle.debut >= intervalle.fin) continue;
         for (const cible of exposes) {
-          if (cible.id === source.id || !expositionDue(cible.porteur, maladie.id, dayIndex(debut), cat)) continue;
+          if (cible.id === source.id || !contractionDue(cible.porteur, maladie.id, cat)) continue;
           const cle = cleDeMaladieDeVoyage(cible.id, maladie.id);
           const contact = contacts.get(cle) ?? {
             porteurId: cible.id, maladieId: maladie.id, cadence, survit, intervalles: [],
@@ -177,6 +184,43 @@ function compterLesTests(contact: ContactExpose, intervalles: readonly Intervall
   return { nombre, fin, prochainTest };
 }
 
+/** Une maladie qui se teste à la fin du jour (`sExposeAuJour`) attend-elle minuit chez quelqu'un que l'horloge suit : il la porte,
+ *  ou il y a été exposé ? LRCC 65 l.59 */
+export const attendLaFinDuJour = (get: Get, set: Set): boolean => porteursDeMaladies(get, set).some(({ porteur }) =>
+  porteur.diseases?.some((dz) => sExposeAuJour(dz.id, get().catalogue)) || (porteur as Partial<Combatant>).diseaseExposure?.some((e) => sExposeAuJour(e.disease, get().catalogue)));
+
+/** Les Tests de Contraction que doit la fin de chaque jour franchi de `debut` à `fin`, un par maladie, à la source la plus dure de
+ *  ce jour : les expositions que chacun a retenues (`Combatant.diseaseExposure`), et la vie partagée avec un malade parmi `groupes`.
+ *  Celles du jour entamé restent retenues. LRCC 65 l.59-66 */
+function testsDeFinDeJour(get: Get, set: Set, groupes: readonly GroupeExpose[], debut: number, fin: number): ContagionSpec[] {
+  const { catalogue: cat } = get();
+  const tests: ContagionSpec[] = [];
+  for (const { id, porteur, ecrire } of porteursDeMaladies(get, set)) {
+    if (!('characteristics' in porteur)) continue;
+    const c = porteur as Combatant;
+    const malades = groupes.filter((groupe) => groupe.some((membre) => membre.id === id))
+      .flatMap((groupe) => groupe.filter((membre) => membre.id !== id).flatMap(({ porteur: p }) => (p.diseases ?? []).flatMap((dz) => exposeSesProches(dz, cat) ?? [])));
+    const { dues, duJour } = trierLesExpositions(c.diseaseExposure, cat);
+    if (!malades.length && !duJour) continue;
+    const avecLesMalades = (retenues: typeof duJour) => malades.reduce((liste, o) => exposerALaMaladie(liste, o), retenues ?? []);
+    let retenues = duJour;
+    for (let jour = dayIndex(debut); (jour + 1) * MINUTES_PER_DAY <= fin; jour++) {
+      if (regle('maladie-mode', cat) !== 'off') {
+        for (const { disease, difficultyShift } of avecLesMalades(retenues)) {
+          const retenue = retenues?.some((e) => e.disease === disease) ? { retenue: true as const } : {};
+          if (!contractionDue(c, disease, cat, !!retenue.retenue)) continue;
+          tests.push({ porteurId: id, diseaseName: disease, difficulty: easeDifficulty(difficulteDeContraction(disease, c, cat), difficultyShift ?? 0), nombre: 1, jour, ...retenue });
+        }
+      }
+      retenues = undefined;
+    }
+    const restent = [...dues, ...(fin % MINUTES_PER_DAY ? avecLesMalades(retenues) : retenues ?? [])];
+    c.diseaseExposure = restent.length ? restent : undefined;
+    ecrire();
+  }
+  return tests;
+}
+
 /** À appeler au début du segment, avec les groupes de l'appelant qui y partagent le même espace ; ceux de la réserve
  *  (`membresAuMemeLieu`) s'y ajoutent, sans borner le pas. LDB 20 l.206 ; MDG 14 l.208 ; MyEdO/game#5315 */
 function preparerLePasDExposition(
@@ -200,7 +244,7 @@ function preparerLePasDExposition(
   const fenetres = precedent.fenetres.filter(({ porteurId, maladieId, prochainTest }) =>
     prochainTest > fin && passeParContact(maladieId, catalogue) && !poursuivis.has(cleDeMaladieDeVoyage(porteurId, maladieId)));
   const porteurs = new Map(ensemble.flatMap((groupe) => groupe.map(({ id, porteur }) => [id, porteur] as const)));
-  const tests: ContagionSpec[] = [];
+  const tests = testsDeFinDeJour(get, set, ensemble, debut, fin);
   for (const contact of contacts) {
     const { porteurId, maladieId, survit } = contact;
     // Les Tests se comptent par jour : une protection ne couvre que le sien. CRB 039 l.29, l.201 ; LDB 09 l.265

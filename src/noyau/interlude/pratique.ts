@@ -2,7 +2,7 @@ import { touchActors } from '../combatOrParty';
 import { porteurParId } from '../monde/combatants';
 import { entreeDeFait } from '../../engine/faits';
 import { garanti } from '../../lib/garanti';
-import { ciblesDeDressage } from '../dressageDInterlude';
+import { ciblesDeDressage } from '../dressage';
 import { ouvrirLEvasion } from '../evasionFlow';
 import { payerLAmende } from '../justiceFlow';
 import { chantierDe, depenserDesActivites, ecrireLOuvrage, regionOuSeTientLeGroupe } from '../opsDIntermede';

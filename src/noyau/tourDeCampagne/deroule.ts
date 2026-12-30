@@ -21,7 +21,7 @@ import { actorStatus, reactionAuStatutDe } from '../../engine/social';
 import { deDeReactionAuStatut } from '../../data/schemas/catalogue/social';
 import { cranEntre, relationsDe, tenantDe } from '../../engine/factions';
 import { bourseBrass } from '../../engine/bourse';
-import { tenantDeLaCompagnie, designeLaCompagnie, enLice, hommesDebout, membresDebout } from '../compagnies';
+import { tenantDeLaCompagnie, designeLaCompagnie, enLice, hommesDebout, membresDebout, menaceDe } from '../compagnies';
 import { designeLaRoute, designeLeLieu, placeById } from '../worldMap';
 import { quitterLeTravail } from '../travailDesCompagnies';
 import { monoStep, openSequence } from '../rollSeam';
@@ -69,7 +69,7 @@ export const sansLaCompagnie = <V,>(table: Readonly<Record<IdDeCompagnie, V>>, i
 
 /** Révèle les rencontres `rencontres` du tour : la garde qu'une rencontre de lieu engage est mise sur pied (`mettreSurPied`), en
  *  fiches contre un joueur (`rencontreAuxDesDuMonde`) si le plateau tient les deux camps (`engagerAuPlateau`) ; chaque compagnie de leurs camps quitte le travail (`quitterLeTravail`),
- *  puis chacune au journal, où elle se tient, à sa minute sur une route, et ses camps, puis toutes en attente (`TourDeCampagne.rencontres`), celles qu'un joueur joue avant celles des dés du monde (MyEdO/game#7875), chacune au rang de son fait (`RencontreDuTour.fait`).
+ *  puis chacune au journal, où elle se tient, à sa minute, et ses camps, puis toutes en attente (`TourDeCampagne.rencontres`), celles qu'un joueur joue avant celles des dés du monde (MyEdO/game#7875), chacune au rang de son fait (`RencontreDuTour.fait`).
  *  Révélation UNIQUE du pas et de la clôture. */
 export function poserLesRencontres(get: Get, set: Set, rencontres: readonly (Omit<Extract<RencontreDuTour, { camps: unknown; lieu: RefDeLieu }>, 'fait'> | Omit<Extract<RencontreDuTour, { route: IdDeRoute }>, 'fait'>)[]): void {
   for (const r of rencontres) {
@@ -80,7 +80,7 @@ export function poserLesRencontres(get: Get, set: Set, rencontres: readonly (Omi
   const s = get();
   const { numero } = s.tourDeCampagne!;
   const revelees = rencontres.map((r) => {
-    const ou = 'lieu' in r ? { lieu: designeLeLieu(s.worldMap, r.lieu.lieu) } : { route: designeLaRoute(s, r.route), idDeRoute: r.route, minute: r.minute };
+    const ou = 'lieu' in r ? { lieu: designeLeLieu(s.worldMap, r.lieu.lieu), minute: s.gameTime } : { route: designeLaRoute(s, r.route), idDeRoute: r.route, minute: r.minute };
     return { ...r, fait: journaliser(get, { genre: 'rencontre', numero, ...ou, ...('lieu' in r && r.rixe ? { rixe: true } : {}), camps: [r.camps[0].map((c) => designeLaCompagnie(s, c)), r.camps[1].map((c) => designeLaCompagnie(s, c))] }) };
   });
   const auxDes = (r: RencontreDuTour) => 'camps' in r && rencontreAuxDesDuMonde(s, r.camps.flat());
@@ -151,7 +151,7 @@ export function ouvrirLesCroisements(get: Get, set: Set, lieux: readonly IdDeLie
 
 /** Sous `ReglageDuTour.depuisLeCamp`, les bandes sorties de leur camp en un lieu où nul ne se bat, hors des lieux `disputes`, le fouillent, si son site s'ouvre à la
  *  bataille (`seFouilleALaBataille`) : fait `croisement`, puis leurs fouilles (`ouvrirLaFouille`). MyEdO/game#7875 */
-export function fouillerSansCombat(get: Get, set: Set, disputes: readonly IdDeLieu[]): void {
+export function fouillerSansCombat(get: Get, set: Set, disputes: readonly string[]): void {
   for (const { id: lieu } of get().worldMap?.places ?? []) {
     const s = get();
     if (!s.reglageDuTour!.depuisLeCamp || disputes.includes(lieu) || !seFouilleALaBataille(s, lieu)) continue;
@@ -221,12 +221,12 @@ export const unLieuAttend = (s: Jeu): boolean => sequenceEnAttente(s) && !nAtten
  *  désigne son tenant (`tenantDeLaCompagnie`) et qui ont un membre debout (`membresDebout`), celle qui se tient au lieu,
  *  sinon la première ; le Flow porté par son membre debout de moindre Corruption, le premier
  *  à égalité, chaque Exposition qu'il doit encore (`expositionsDues`) comptée à son pire gain
- *  (`corruptionGain`), puis son rapport (`direLeRapport`). Sans elle, rien. MyEdO/game#7431 */
+ *  (`corruptionGain`), puis son rapport (`direLeRapport`). Sans elle, ou à une menace (`menaceDe`), rien. MyEdO/game#7431 ; MyEdO/game#5215 */
 export function rapporterLeLieu(get: Get, set: Set, lieu: IdDeLieu): void {
   const s = get();
   const place = garanti(placeById(s.worldMap!, lieu), lieu, 'lieu qui rapporte');
   const tenant = tenantDe(s, { lieu });
-  const tenantes = s.compagnies.filter((c) => tenantDeLaCompagnie(s, tenant, c) && aUnMembreDebout(s, c.id));
+  const tenantes = s.compagnies.filter((c) => tenantDeLaCompagnie(s, tenant, c) && menaceDe(s, c) === undefined && aUnMembreDebout(s, c.id));
   const c = tenantes.find((x) => x.position?.lieu === lieu) ?? tenantes[0];
   if (!c) return;
   const dues = expositionsDues(s);

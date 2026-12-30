@@ -114,8 +114,10 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     const POSTE = { lieu: o.partie.etat().worldMap!.places.find((p) => p.services?.some((sv) => sv.id === 'caserne-du-guet'))!.id, etablissement: 'caserne-du-guet' as never };
     const bandes = lue.data.compagnies!.filter((c) => c.faction === 'gangs-du-baron');
     const pris = bandes.flatMap((c) => c.reserve.filter(({ heros }) => !heros.dead && !heros.conditions.length).map(({ heros }) => ({ heros: { ...heros, casier: { gravite: 'modere' as const, flagrant: true as const } }, compagnie: c.id })));
-    // Le procès des bandes seul : la ville sans les tours des autres compagnies, ni leurs détenus.
+    // Le procès des bandes seul : la ville sans les tours des autres compagnies, ni leurs détenus, ni leurs primes.
+    lue.data.objectives = [];
     lue.data.compagnies = [...lue.data.compagnies!.filter((c) => !c.pilotage), ...bandes.map((c) => ({ ...c, reserve: [] }))];
+    lue.data.objectives = lue.data.objectives.filter((x) => x.porteur === undefined);
     lue.data.detenus = pris.map((d) => ({ ...d, lieu: POSTE, geole: 'poste' as const, gravite: 'modere' as const, depuis: gameTime, terme: gameTime + 1 }));
     lue.data.scheduledEffects = [...(scheduledEffects ?? []).filter((e) => e.detenu === undefined), ...pris.map(({ heros }): ScheduledEffect => ({ executeAt: gameTime + 1, detenu: heros.id, flow: { kind: 'effet', effet: {
       type: 'ops', on: 'heros', heroId: heros.id, ops: [{ op: 'rangeeDeTable', table: { id: 'sanction-du-guet' }, value: 1 }],
@@ -125,13 +127,18 @@ describe('recette du projet ubersreik (MyEdO/game#5994)', () => {
     const j = recharger(save);
     try {
       const sejours = new Map(pris.map(({ heros }) => [heros.id, new Set<string>()]));
-      for (let jour = 1; jour <= 9; jour++) {
+      // La place de chacun au jour de sa sortie, à la fin sinon : un rendu vit ensuite sa vie, et peut y mourir.
+      const aLaSortie = new Map<string, NonNullable<ReturnType<typeof placeDuHeros>>>();
+      for (let jour = 1; jour <= 13; jour++) {
         jouerLeTour(j);
         for (const d of j.partie.etat().detenus.filter(estDetention)) sejours.get(d.heros.id)?.add(d.lieu.etablissement!);
+        for (const { heros } of pris) {
+          const place = placeDuHeros(j.partie.etat(), heros.id);
+          if (place && (aLaSortie.get(heros.id)?.ou ?? 'geole') === 'geole') aLaSortie.set(heros.id, place);
+        }
       }
-      const s = j.partie.etat();
       expect([...sejours.values()].map((e) => [...e]), 'le poste, puis les cellules').toEqual(pris.map(() => ['caserne-du-guet', 'cellules-du-guet']));
-      const places = pris.map(({ heros }) => placeDuHeros(s, heros.id)!);
+      const places = pris.map(({ heros }) => aLaSortie.get(heros.id)!);
       expect(places.map((p) => p.heros.casier?.condamnations ?? 0).reduce((a, b) => a + b), 'des condamnés').toBeGreaterThan(0);
       const rendus = places.flatMap((p, i) => (p.ou === 'reserve' ? [[p.compagnie, pris[i].compagnie]] : []));
       expect(rendus.length, 'des rendus à leur bande').toBeGreaterThan(0);

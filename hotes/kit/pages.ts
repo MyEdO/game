@@ -13,7 +13,7 @@ export const defile = (contenu: string, { classe = '', liste = false, cle = '' }
 /** La table d'un aperçu, à hauteur fixe, qui défile si elle déborde : ses `lignes` (`ligne`, tabulaire). */
 export const tableDApercu = (lignes: string) => defile(`<table>${lignes}</table>`, { classe: 'table' });
 /** Ce que valent les `lignes` d'un aperçu (`Apercu.lignes`), nom et valeur, en table. */
-export const lignesDApercu = (lignes: NonNullable<Apercu['lignes']>) => tableDApercu(lignes.map((l) => ligne({ libelle: esc(l.nom), valeur: esc(l.valeur), variante: 'tabulaire' })).join(''));
+export const lignesDApercu = (lignes: NonNullable<Apercu['lignes']>) => tableDApercu(lignes.map((l) => ligne({ libelle: esc(l.nom), valeur: esc(l.valeur), variante: 'tabulaire', etat: l.ton === 'perte' ? 'tombee' : l.ton })).join(''));
 
 /** Les signes que la prose échappe (`\*`, `\_`, `\-`), et ce qui en tient lieu le temps d'y lire le gras et l'italique. */
 const ECHAPPES = ['*', '_', '-'], RESERVE = 0xF8F0;

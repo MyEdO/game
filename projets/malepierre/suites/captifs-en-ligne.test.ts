@@ -4,13 +4,18 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { cleDuNoeud, compagnieParId, effectifDeLaCompagnie, type Combatant, type SaveGame } from '../../../src/noyau';
 import { bourseOf } from '../../../src/engine/bourse';
 import { toBrass } from '../../../src/engine/money';
+import { captifsEnJeu, voiesDeCaptivite } from '../../../src/noyau/captifs';
+import { chefDeBande } from '../../../src/noyau/lieutenants';
+import { finirLaCaptivite, refusDeLaVoie } from '../../../src/noyau/prisonniers';
+import { MINUTES_PER_DAY } from '../../../src/engine/clock';
+import { JOURS_PAR_SEMAINE } from '../contenu';
 import { bourseDeLaCompagnie } from '../../../src/noyau/bourseFlow';
 import { captifsEnVue } from '../../../src/noyau/captifsEnVue';
 import { estDetention } from '../../../src/noyau/compagnies';
 import { quitterLaPartie } from '../../../src/noyau/bandesDeJoueurs';
 import type { Jeu, LotDePrisonniers } from '../../../src/noyau/etat';
 import { bandesDesJoueurs } from '../../../src/noyau/sieges';
-import { refusDeDecider, refusDeSEvader } from '../../../src/noyau/sortDesCaptifs';
+import { refusDeDecider, refusDeFinir, refusDeSEvader } from '../../../src/noyau/sortDesCaptifs';
 import { lieuxAPortee, seParcourt } from '../../../src/noyau/camps';
 import type { OrdreDeCampagne } from '../../../src/noyau/tourDeCampagne/etat';
 import type { IdDeLieu } from '../../../src/lib/idDeLieu';
@@ -28,6 +33,7 @@ import { attabler, compagnieDe, recharger, sauver, troisBandesFondees } from './
 const QUAND = '2026-01-01T00:00:00.000Z';
 const [MARC, ANNA, CARL] = [0, 1, 2];
 const RANCON = 24;
+const VENTE = 'vente-aux-esclavagistes';
 const parties: PartieDeLHote[] = [];
 afterEach(() => { for (const o of parties.splice(0)) o.partie.fermer(); });
 const tenue = (o: PartieDeLHote): PartieDeLHote => { parties.push(o); return o; };
@@ -38,16 +44,17 @@ const orDeLaBande = (s: Jeu, id: string) => effectifDeLaCompagnie(s, id).reduce(
 let fondees: SaveGame;
 beforeAll(() => { fondees = troisBandesFondees(QUAND); }, 240_000);
 
+const DUREE_DU_TOUR = JOURS_PAR_SEMAINE * MINUTES_PER_DAY;
 /** Le monde des trois bandes, où la compagnie `gardien` tient le dernier membre de `compagnie`, à rançon `amende`, ses gardiens passés par `changer`. */
-function mondeAuCaptif(prises: readonly { compagnie: string; gardien: string; amende?: number }[], changer: (h: Combatant) => Combatant = (h) => h): { o: PartieDeLHote; captifs: string[] } {
-  const save = structuredClone(fondees);
+function mondeAuCaptif(prises: readonly { compagnie: string; gardien: string; amende?: number; semaines?: number }[], changer: (h: Combatant) => Combatant = (h) => h, monde = fondees): { o: PartieDeLHote; captifs: string[] } {
+  const save = structuredClone(monde);
   save.data.compagnies = save.data.compagnies.map((c) => (prises.some((p) => p.gardien === c.id) ? { ...c, reserve: c.reserve.map((m) => ({ ...m, heros: changer(m.heros) })) } : c));
-  const captifs = prises.map(({ compagnie, gardien, amende }) => {
+  const captifs = prises.map(({ compagnie, gardien, amende, semaines = 0 }) => {
     const heros = effectifDeLaCompagnie(save.data as unknown as Jeu, compagnie).reverse()[0]!;
     save.data.party = save.data.party.filter((h) => h.id !== heros.id);
     save.data.compagnies = save.data.compagnies.map((c) => (c.id === compagnie ? { ...c, reserve: c.reserve.filter((m) => m.heros.id !== heros.id) } : c));
     const { lieu } = save.data.compagnies.find((c) => c.id === gardien)!.position!;
-    save.data.detenus = [...save.data.detenus, { heros, compagnie, lieu: { lieu }, geole: 'poste', gravite: 'mineur', depuis: save.data.gameTime, captif: { gardien }, ...(amende === undefined ? {} : { amende }) }];
+    save.data.detenus = [...save.data.detenus, { heros, compagnie, lieu: { lieu }, geole: 'poste', gravite: 'mineur', depuis: save.data.gameTime - semaines * DUREE_DU_TOUR, captif: { gardien }, ...(amende === undefined ? {} : { amende }) }];
     return heros.id;
   });
   const o = tenue(recharger(save));
@@ -56,8 +63,8 @@ function mondeAuCaptif(prises: readonly { compagnie: string; gardien: string; am
 }
 /** Le monde des trois bandes, où un homme en fiche de l'ordinateur (`captif`) et un lot de quatre des siens (`LOT`) sont aux mains du lieu que tient `compagnie`, qui s'y tient ;
  *  ses membres de Sociabilité `sociabilite`, le lot changé par `lot`. */
-function mondeAuLieuTenu(compagnie: string, { sociabilite, lot }: { sociabilite?: number; lot?: Partial<LotDePrisonniers> } = {}): { o: PartieDeLHote; lieu: IdDeLieu; captif: string } {
-  const save = structuredClone(fondees);
+function mondeAuLieuTenu(compagnie: string, { sociabilite, lot, monde = fondees }: { sociabilite?: number; lot?: Partial<LotDePrisonniers>; monde?: SaveGame } = {}): { o: PartieDeLHote; lieu: IdDeLieu; captif: string } {
+  const save = structuredClone(monde);
   const { data } = save;
   const { lieu } = data.compagnies.find((c) => c.id === compagnie)!.position!;
   const ia = data.compagnies.find((c) => c.pilotage && c.reserve.length > 2)!;
@@ -71,6 +78,9 @@ function mondeAuLieuTenu(compagnie: string, { sociabilite, lot }: { sociabilite?
   attabler(o);
   return { o, lieu, captif: heros.id };
 }
+/** Le monde des trois bandes, la compagnie `compagnie` à une faction qui enrôle ses prisonniers. */
+const mondeQuiEnrole = (compagnie: string): SaveGame =>
+  ({ ...fondees, data: { ...fondees.data, compagnies: fondees.data.compagnies.map((c) => (c.id === compagnie ? { ...c, faction: 'armee-reguliere-du-reikland' as const } : c)) } });
 const LOT = 'lot-de-prisonniers', SOLDAT = 'soldat';
 /** Ce que le journal du tour dit des prisonniers. */
 const sortsDits = (s: Jeu) => s.faitsDuTour.flatMap(({ fait }) => (fait.genre === 'prisonniers' ? [fait.sort] : []));
@@ -107,7 +117,7 @@ describe('les captifs d’une table', () => {
           const { geste, refus } = vue().gardes!.sorts[sort];
           expect(refus).toBeNull();
           auSiege(chez, geste.verbe, [...geste.args]);
-          expect(Object.values(vue().gardes!.sorts).flatMap((x) => (x?.refus ? [x.refus.motif] : [])), 'son sort est dit').toEqual(expect.arrayContaining(['captifARegler']));
+          expect(Object.values(vue().gardes!.sorts).flat().flatMap((x) => (x?.refus ? [x.refus.motif] : [])), 'son sort est dit').toEqual(expect.arrayContaining(['captifARegler']));
         }),
         carl: () => semaine(o, carl, (chez) => { expect(captifsEnVue(etat(chez))!.siens!.tous.map((c) => c.id)).toEqual([id]); }),
       };
@@ -139,7 +149,7 @@ describe('les captifs d’une table', () => {
     const s = fondees.data as unknown as Jeu;
     const [, anna] = bandes(s);
     const ia = s.compagnies.find((c) => c.pilotage && c.reserve.length > 2)!.id;
-    const { o, captifs: [id] } = mondeAuCaptif([{ compagnie: ia, gardien: anna }], (h) => ({ ...h, characteristics: { ...h.characteristics, sociabilite: 200 } }));
+    const { o, captifs: [id] } = mondeAuCaptif([{ compagnie: ia, gardien: anna }], (h) => ({ ...h, characteristics: { ...h.characteristics, sociabilite: 200 } }), mondeQuiEnrole(anna));
     semaine(o, anna, (chez) => {
       auSiege(chez, 'deciderDuCaptif', [anna, id, 'enrolement']);
       jouerLesGestesAttendus(chez, [], { choisir: choisirSansJoueur }, () => null);
@@ -149,6 +159,76 @@ describe('les captifs d’une table', () => {
     clore(o);
     expect([membres(etat(o), anna).filter((x) => x === id), membres(etat(o), ia).includes(id), etat(o).detenus]).toEqual([[id], false, []]);
   }, 240_000);
+
+  it('Anna vend chez elle un combattant de l’ordinateur : au départ du tour il est perdu pour les siens, et l’argent est à elle (MyEdO/game#5215)', () => {
+    const s = fondees.data as unknown as Jeu;
+    const [, anna, carl] = bandes(s);
+    const ia = s.compagnies.find((c) => c.pilotage && c.reserve.length > 2)!.id;
+    const { o, captifs: [id] } = mondeAuCaptif([{ compagnie: ia, gardien: anna }]);
+    semaine(o, anna, (chez) => {
+      const { sorts } = captifsEnVue(etat(chez))!.gardes!;
+      expect([sorts.enrolement, sorts.justice, sorts.voies.map(({ voie, refus }) => [voie.id, refus])]).toEqual([null, null, [[VENTE, null]]]);
+      expect(refusDeDecider(etat(chez), anna, id, 'enrolement')?.motif).toBe('captifFidele');
+      expect(refusDeFinir(etat(chez), anna, id, 'sacrifice-a-l-ombre')?.motif, 'le sort d’une autre bande').toBe('entiteAbsente');
+      auSiege(chez, sorts.voies[0].geste.verbe, [...sorts.voies[0].geste.args]);
+      expect([etat(chez).refus?.raison, compagnieParId(etat(chez), anna)!.captifsARegler]).toEqual([undefined, [{ captif: id, sort: 'voie', activite: VENTE }]]);
+    });
+    semaine(o, carl);
+    const vendue = sauver(o, QUAND);
+    const gardee = { ...vendue, data: { ...vendue.data, compagnies: vendue.data.compagnies.map(({ captifsARegler: _du, ...c }) => c) } };
+    const [apres, sans] = [vendue, gardee].map((save) => {
+      const m = tenue(recharger(save));
+      attabler(m);
+      clore(m);
+      return { or: orDeLaBande(etat(m), anna), captif: etat(m).detenus.some((d) => d.heros.id === id), sorts: sortsDits(etat(m)), desSiens: compagnieParId(etat(m), ia)!.reserve.some((x) => x.heros.id === id) };
+    });
+    expect(apres).toMatchObject({ captif: false, sorts: expect.arrayContaining(['voie']), desSiens: false });
+    expect(sans).toMatchObject({ captif: true });
+    expect(apres.or).toBeGreaterThan(sans.or);
+  }, 240_000);
+
+  describe('au bout de quatre semaines sans rançon, chaque bande de l’ordinateur a sa façon (MyEdO/game#5215)', () => {
+    const GARDIENNES = ['repurgateurs', 'mercenaires-de-marienburg', 'culte-des-possedes', 'morts-vivants', 'clan-eshin'] as const;
+    /** Le monde où chaque bande de l'ordinateur tient depuis `semaines` semaines un combattant de Carl, ou de la bande qui la suit. */
+    const mondeDesGardiennes = (semaines: number) => {
+      const s = fondees.data as unknown as Jeu;
+      const ids = GARDIENNES.map((f) => s.compagnies.find((c) => c.faction === f)!.id);
+      return { ids, ...mondeAuCaptif(ids.map((gardien, k) => ({ compagnie: ids[(k + 1) % ids.length], gardien, semaines }))) };
+    };
+
+    it('elle le renvoie, le met à mort, le sacrifie, le relève en zombie ou le vend', () => {
+      const { o, captifs } = mondeDesGardiennes(5);
+      const noms = captifs.map((id) => etat(o).detenus.find((d) => d.heros.id === id)!.heros.label);
+      semaine(o, bandes(fondees.data as unknown as Jeu)[ANNA]);
+      semaine(o, bandes(fondees.data as unknown as Jeu)[CARL]);
+      clore(o);
+      const dits = etat(o).faitsDuTour.flatMap(({ fait }) => (fait.genre === 'prisonniers' && noms.includes(fait.nom as never) ? [[fait.nom, fait.voie ?? fait.sort]] : []));
+      expect(Object.fromEntries(dits)).toEqual(Object.fromEntries(['mise-a-mort', 'relaches', 'sacrifice-a-l-ombre', 'reveil-en-zombie', VENTE].map((sort, k) => [noms[k], sort])));
+    }, 240_000);
+
+    it('ce qu’elle y gagne : 50 PX à son chef, un zombie sans gages, le prix de l’esclave', () => {
+      const { ids: [, , culte, mortsVivants, eshin], captifs: [, , sacrifie, releve, vendu] } = mondeDesGardiennes(0);
+      const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
+      const finir = (gardien: string, id: string) => {
+        const c = captifsEnJeu(get()).find((x) => x.id === id)!;
+        const voie = voiesDeCaptivite(get(), compagnieParId(get(), gardien)!.faction)!.voies[0];
+        expect(refusDeLaVoie(get(), gardien, voie)).toBeNull();
+        lesDesA(4, 50, () => finirLaCaptivite(get, set, c, gardien, voie));
+      };
+      const pxDuChef = () => chefDeBande(get(), culte)!.xp ?? 0;
+      const avantLeSacrifice = pxDuChef();
+      finir(culte, sacrifie);
+      expect(pxDuChef() - avantLeSacrifice).toBe(50);
+      const avant = membres(get(), mortsVivants);
+      finir(mortsVivants, releve);
+      const neufs = effectifDeLaCompagnie(get(), mortsVivants).filter((h) => !avant.includes(h.id));
+      expect(neufs.map((h) => [h.career, h.careerLevel, h.gages])).toEqual([['zombie', 1, undefined]]);
+      const [orDAvant, bourse] = [orDeLaBande(get(), eshin), toBrass(bourseOf(get().detenus.find((d) => d.heros.id === vendu)!.heros))];
+      finir(eshin, vendu);
+      expect(orDeLaBande(get(), eshin) - orDAvant - bourse).toBe(3 * 120);
+      expect(get().compagnies.flatMap((c) => c.reserve).filter((m) => [sacrifie, releve, vendu].includes(m.heros.id)).map((m) => m.heros.dead)).toEqual([true, true, true]);
+    }, 120_000);
+  });
 
   it('Anna échange chez elle un combattant de l’ordinateur contre le sien : chacun rentre chez les siens au départ du tour', () => {
     const s = fondees.data as unknown as Jeu;
@@ -179,8 +259,8 @@ describe('les captifs d’une table', () => {
   }, 240_000);
 
   it('Anna échoue chez elle à enrôler des prisonniers : au monde, l’essai est tenté', () => {
-    const [, anna] = bandes(fondees.data as unknown as Jeu);
-    const { o, lieu } = mondeAuLieuTenu(anna, { sociabilite: 1 });
+    const [, anna, carl] = bandes(fondees.data as unknown as Jeu);
+    const { o, lieu } = mondeAuLieuTenu(anna, { sociabilite: 1, monde: mondeQuiEnrole(anna) });
     semaine(o, anna, (chez) => {
       lesDesA(9, 95, () => {
         auSiege(chez, 'deciderDuCaptif', [anna, LOT, 'enrolement']);
@@ -191,7 +271,7 @@ describe('les captifs d’une table', () => {
       expect(refusDeDecider(etat(chez), anna, LOT, 'liberation'), 'leur sort reste à décider').toBeNull();
     });
     const { gameTime } = etat(o);
-    semaine(o, bandes(etat(o))[CARL]);
+    semaine(o, carl);
     clore(o);
     expect(etat(o).postesDesLieux[lieu]!.prisonniers!.map((l) => [l.id, l.essai])).toEqual([[LOT, gameTime]]);
   }, 240_000);

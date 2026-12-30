@@ -7,9 +7,10 @@
  */
 import type { SemaineQuiPasse } from '../../src/hote/bilanDeLaSemaine';
 import type { ChargeDuMembre } from '../../src/hote/charge';
-import type { MarcheurEnScene } from '../../src/hote/enScene';
+import type { BourseDeLaBande, MarcheurEnScene } from '../../src/hote/enScene';
 import type { GainEnScene } from '../../src/hote/gainsEnScene';
-import type { GroupeDePastilles, Pastille } from '../../src/hote/pastille';
+import type { Pastille } from '../../src/hote/pastille';
+import { argentEnPieces, type Argent } from './argent';
 import { ecu } from './ecu';
 import type { Bouton } from '../../src/hote/elements';
 import { designe, joue, type DessinsDeLHote } from './elements';
@@ -39,9 +40,9 @@ export const outilDeScene = (g: GesteDeScene): string => `<button type="button" 
 /** La barre des outils `outils`. */
 export const outilsDeScene = (outils: readonly GesteDeScene[]): string => (outils.length ? `<nav class="gs-outils">${outils.map(outilDeScene).join('')}</nav>` : '');
 
-/** Le grand bouton ; sa `precision` sous son nom, ou la raison qui le ferme. */
-export const appelDeScene = ({ precision, ...g }: GesteDeScene & { precision?: string }): string =>
-  `<button type="button" class="gs-appel" ${presser(g)}>${touche(g.touche)}<span>${esc(g.nom)}${dessous(g.fermee ?? precision)}</span></button>`;
+/** Le grand bouton ; sa `precision` sous son nom, ou la raison qui le ferme ; au bout, le `prix` qu'il paie ou rapporte. */
+export const appelDeScene = ({ precision, prix, ...g }: GesteDeScene & { precision?: string; prix?: Argent | null }): string =>
+  `<button type="button" class="gs-appel" ${presser(g)}>${touche(g.touche)}<span>${esc(g.nom)}${dessous(g.fermee ?? precision)}</span>${prix ? `<strong>${argentEnPieces(prix)}</strong>` : ''}</button>`;
 
 /** Une carte : ce qu'elle fait se lit au survol (`dit`), sa `precision` sous son nom ; avec `gravure`, elle montre ce que fait son geste. */
 export interface CarteDeScene extends GesteDeScene { dit?: string; precision?: string; gravure?: string; ou?: string | null }
@@ -56,7 +57,7 @@ export const panneauDeScene = ({ titre, dit, rang, sousTitre, corps, pied = '', 
 
 /** La semaine `a` qui se joue : son jour, ce qu'on apprend des autres, et la barre qui court tant qu'elle dure. */
 export const attenteDeScene = (a: SemaineQuiPasse, d: DessinsDeLHote): string =>
-  panneauDeScene({ titre: a.titre, sousTitre: a.jour, corps: pastillesDeScene(a.nouvelles, d), pied: '<i class="gs-attente" role="progressbar"></i>' }, d);
+  panneauDeScene({ titre: a.titre, sousTitre: a.jour, corps: listeDeScene({ lignes: a.nouvelles }, d), pied: '<i class="gs-attente" role="progressbar"></i>' }, d);
 
 /** La ligne qui se choisit : sa `tete` en HTML, son nom, ses `marques` à droite, sa précision dessous ; au survol, la raison qui la ferme, sinon ce
  *  qu'elle fait (`dit`) ; sans `attrs`, elle se lit seulement, son `apercu` au survol (`apercuDe`). */
@@ -107,11 +108,9 @@ export const pucesDeScene = (puces: readonly PuceDeScene[]): string => (puces.le
 
 /** L'icône d'une pastille, ou l'écu qui en tient lieu. */
 export const signeDeScene = (icone: Pastille['icone'], d: DessinsDeLHote): string => (icone === undefined ? '' : typeof icone === 'string' ? picto(d.icone(icone)) : ecu(icone, d));
-/** Des pastilles (`Pastille`), chacune à son icône ou à son écu. */
-export const pastillesDeScene = (pastilles: readonly Pastille[], d: DessinsDeLHote): string =>
-  pucesDeScene(pastilles.map(({ icone, ...x }) => ({ ...x, signe: signeDeScene(icone, d) })));
-/** Des pastilles en groupes, chacun sous son titre. */
-export const groupesDePastilles = (groupes: readonly GroupeDePastilles[], d: DessinsDeLHote): string => groupes.map(({ titre, liste }) => `<h3>${esc(titre)}</h3>${pastillesDeScene(liste, d)}`).join('');
+/** Des choses dites une par ligne, sous leur `titre` : à chacune son signe ou le visage de qui l'offre, son nom, à droite sa mesure ; ce qu'elle fait, au survol. */
+export const listeDeScene = ({ titre, lignes }: { titre?: string; lignes: readonly Pastille[] }, d: DessinsDeLHote): string => (lignes.length ? `${titre ? `<h3>${esc(titre)}</h3>` : ''}<ul class="gs-lignes">${lignes.map((l) =>
+  `<li class="${[l.precieux ? 'precieux' : '', l.mal ? 'mal' : '', l.pale ? 'pale' : ''].filter(Boolean).join(' ')}"${apercuDe(l.apercu)}${bulle(l.dit)}><i>${l.visage === undefined ? signeDeScene(l.icone, d) : d.portrait(l.visage, 'petit')}</i><span>${esc(l.nom)}</span>${l.valeur ? `<em>${esc(l.valeur)}</em>` : ''}</li>`).join('')}</ul>` : '');
 
 /** L'entrée d'un menu : son nom en grand, dessous sa `precision` ou la raison qui la ferme, sa touche à droite. */
 export const entreeDeScene = ({ nom, precision, ...g }: GesteDeScene & { precision?: string | null }): string =>
@@ -139,24 +138,16 @@ export const sauvegardeDeScene = ({ nom, faits, image, attrs, tenue }: { nom: st
 export const demandeDeScene = ({ question, oui, non }: { question: string; oui: GesteDeScene; non: GesteDeScene }): string =>
   `<div class="gs-demande" role="alertdialog" aria-label="${esc(question)}"><p>${esc(question)}</p>${outilsDeScene([non])}${appelDeScene(oui)}</div>`;
 
-type Argent = Readonly<Record<'gold' | 'silver' | 'brass', number>>;
-/** `n` pièces de `nom`, vide sans elles. */
-const pieces = (n: number, nom: string, pluriel = nom): string => (n ? `${n} ${n > 1 ? pluriel : nom}` : '');
-/** L'argent `argent` : ses couronnes, puis ses pistoles et ses sous, que nomme leur bulle. */
-export function montantDeScene({ gold, silver, brass }: Argent): string {
-  const monnaie = silver || brass ? `${silver}/${brass || '–'}` : '';
-  return `${gold || !monnaie ? `${gold} CO ` : ''}<em${bulle([pieces(silver, 'pistole', 'pistoles'), pieces(brass, 'sou', 'sous')].filter(Boolean).join(' et '))}>${monnaie}</em>`;
-}
 /** Des comptes, une ligne par montant : son nom, son signe, et son ton. */
 export const comptesDeScene = (lignes: readonly { nom: string; montant: Argent; signe?: string; ton?: 'depense' | 'recette' | 'reste' }[]): string => (lignes.length
-  ? `<table class="gs-comptes">${lignes.map(({ nom, montant, signe, ton }) => `<tr${ton ? ` class="${ton}"` : ''}><th scope="row">${esc(nom)}</th><td>${signe ? `${signe} ` : ''}${montantDeScene(montant)}</td></tr>`).join('')}</table>` : '');
-/** L'argent `argent` en grand à côté de sa pièce, et ce qu'on en dit dessous, marqué quand il ne suffit pas (`manque`), et au survol (`dit`). */
-export const bourseDeScene = ({ argent, precision, dit }: { argent: Argent; precision?: string | { texte: string; manque: boolean } | null; dit?: string | null }, d: DessinsDeLHote): string =>
-  `<div class="gs-bourse"${bulle(dit)}><i>${picto(d.icone('ressource/bourse'))}</i><span><b>${montantDeScene(argent)}</b>${typeof precision === 'object' && precision?.manque ? `<small class="manque">${esc(precision.texte)}</small>` : dessous(typeof precision === 'object' ? precision?.texte : precision)}</span></div>`;
+  ? `<table class="gs-comptes">${lignes.map(({ nom, montant, signe, ton }) => `<tr${ton ? ` class="${ton}"` : ''}><th scope="row">${esc(nom)}</th><td>${argentEnPieces({ ...montant, signe })}</td></tr>`).join('')}</table>` : '');
+/** L'argent `argent` en grand à côté de sa pièce, et ce qu'on en dit dessous (`precision`), marqué quand il ne suffit pas (`manque`) ; sa `fin` de semaine au survol, ses couronnes seules et la bourse en rouge si elle ne la tient pas. */
+export const bourseDeScene = ({ argent, precision, fin }: Partial<BourseDeLaBande> & { argent: Argent; precision?: { texte: string; manque: boolean } | null }, d: DessinsDeLHote): string =>
+  `<div class="gs-bourse${fin?.manque ? ' manque' : ''}"${apercuDe(fin?.comptes)}><i>${picto(d.icone('ressource/bourse'))}</i><span><b>${argentEnPieces(fin && argent.gold ? { gold: argent.gold } : argent)}</b>${precision ? `<small${precision.manque ? ' class="manque"' : ''}>${esc(precision.texte)}</small>` : ''}</span></div>`;
 
 /** Ce qui vient d'être gagné : une grande image par chose, combien, et son nom. */
 export const gainsDeScene = (gains: readonly GainEnScene[], d: DessinsDeLHote): string => (gains.length ? `<ul class="gs-gains">${gains.map((g) =>
-  `<li${g.precieux ? ' class="precieux"' : ''}><i>${picto(d.icone(g.icone))}</i><b>${g.argent ? montantDeScene(g.argent) : `× ${g.nombre}`}</b><span>${esc(g.nom)}</span></li>`).join('')}</ul>` : '');
+  `<li${g.precieux ? ' class="precieux"' : ''}><i>${picto(d.icone(g.icone))}</i><b>${g.argent ? argentEnPieces(g.argent) : `× ${g.nombre}`}</b><span>${esc(g.nom)}</span></li>`).join('')}</ul>` : '');
 
 /** Un chiffre à droite d'un membre, l'écart à ce qu'il a déjà devant : il monte, il descend, ou (« = ») rien ne change. */
 export const chiffreDeScene = ({ valeur, nom, ecart = null, ton = null }: { valeur: string; nom: string; ecart?: string | null; ton?: 'mieux' | 'mal' | null }): string =>

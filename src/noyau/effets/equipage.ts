@@ -13,7 +13,8 @@ import { noterLaBlessure, perdreUnMembreDuBord, porteursABord, blessureDuMembre,
 import type { PorteurABord } from '../shipCrew';
 import { suffocationTick } from '../../engine/suffocation';
 import { avecLesDus, bandeDeContraction, ouvrirLesEpreuves } from '../maladiesALaPorte';
-import { contractDiseaseOnce, exposerALaMaladie } from '../../engine/disease';
+import { contractDiseaseOnce } from '../../engine/disease';
+import { exposerALaMaladie } from '../../engine/expositionDeMaladie';
 import { contagionsDues } from '../combat/finDeCombat';
 import { dayIndex } from '../../engine/clock';
 import type { EffectOp, CibleDeRole } from '../../engine/flowCore';
@@ -57,8 +58,11 @@ export const CLE_DU_MEMBRE_DU_BORD = 'membre';
 export const porteurDeLEnv = ({ porteurId, source, activite, objet, coque, ctx }: EffectEnv): PorteurDuFlow | undefined =>
   (porteurId === undefined ? undefined : { heroId: porteurId, ...(source !== undefined ? { source } : {}), ...(activite !== undefined ? { activite } : {}), ...(objet !== undefined ? { objet } : {}), ...(coque !== undefined ? { coque } : {}), ...(ctx !== undefined ? { ctx } : {}) });
 
+/** La clé du dé qui désigne le combattant d'une feuille `on: 'combattantAuHasard'`. */
+export const CLE_DU_COMBATTANT = 'combattant';
+
 /** La cible de scène de la feuille `e` ; lève sur une cible que le marcheur de scène ne joue pas. */
-export function cibleJouable(e: EffectOp): 'groupe' | 'porteurs' | 'heros' | 'navire' | 'membreAuHasard' | CibleDeRole {
+export function cibleJouable(e: EffectOp): 'groupe' | 'porteurs' | 'heros' | 'navire' | 'membreAuHasard' | 'combattants' | 'combattantAuHasard' | CibleDeRole {
   const on = e.on ?? 'groupe';
   if (!estCibleDeScene(on)) throw new Error(messageCibleHorsScene(e, on));
   if (typeof on === 'object' && 'volontaires' in on) throw new Error(t('eff.volontairesHorsFlow', { question: on.volontaires }));
@@ -121,5 +125,5 @@ export const MALADIE_DE_L_EQUIPAGE = 'maladieDeLEquipage';
 export function messageCibleHorsScene(e: { label?: string; on?: EffectOp['on'] }, on: string): string {
   return `Effet ${e.label ? `« ${e.label} » ` : ''}à « on: ${on} » : ce vocabulaire est celui d'un effet DÉCLENCHÉ `
     + '(cible et lanceur résolus par sa porte, `routeTriggeredTest`), que le marcheur de scène ne connaît pas. '
-    + 'Une scène vise `groupe`, `heros` (+ `heroId`), `navire`, `membreAuHasard`, les `participants` (branche d’un Test), un rôle d’équipage (`{ role }`) ou des volontaires (`{ volontaires }`).';
+    + 'Une scène vise `groupe`, `heros` (+ `heroId`), `navire`, `membreAuHasard`, `combattants`, `combattantAuHasard`, les `participants` (branche d’un Test), un rôle d’équipage (`{ role }`) ou des volontaires (`{ volontaires }`).';
 }

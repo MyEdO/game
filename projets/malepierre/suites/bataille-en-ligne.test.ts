@@ -8,7 +8,6 @@ import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/types
 import { parseMessage, PROTOCOL_VERSION, serializeMessage, type NetMessage } from '../../../src/hote/coop/protocol';
 import { relaisFactice } from '../../../src/hote/coop/relay.testkit';
 import { GRACE_MS } from '../../../src/hote/coop/salon';
-import { partieDeCampagne } from '../../../src/hote/partieDeCampagne';
 import { reglerUnePreference } from '../../../src/hote/preferences';
 import { t } from '../../../src/i18n';
 import { garanti } from '../../../src/lib/garanti';
@@ -18,8 +17,8 @@ import { lire, livrer, pagesEnLigne } from '../../../hotes/pions/enLigne.testkit
 import { cliquer } from '../../../hotes/pions/ecranDeCombat.testkit';
 import { AUX_ORDRES } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { pageDeCampagne } from '../../../hotes/pions/pageDeCampagne';
-import { malepierre, OUVERTURE, REGLAGE_DU_TOUR } from '../contenu';
-import { JEU } from '../partie';
+import { REGLAGES } from '../contenu';
+import { campagneDe, JEU } from '../partie';
 import { compagnieDe, recharger, sauver, secretDe, TROIS_FACTIONS, troisBandesFondees } from './bandes.testkit';
 
 type EcranDeCombat = typeof ecranDeCombat;
@@ -47,10 +46,10 @@ const unEcranParPage = () => {
 const QUAND = '2026-01-01T00:00:00.000Z';
 const [MARC, ANNA, CARL] = [0, 1, 2];
 /** L'Occupation, jouée en deux Rounds. */
-const SCENARIO = garanti(REGLAGE_DU_TOUR.scenarios!.find((x) => x.id === 'occupation'), 'occupation', 'scénario');
+const SCENARIO = garanti(REGLAGES.tour.scenarios!.find((x) => x.id === 'occupation'), 'occupation', 'scénario');
 const EN_DEUX_ROUNDS = { ...SCENARIO, fin: { ...SCENARIO.fin, auRound: 2 } } as typeof SCENARIO;
 /** La campagne du jeu, ses seules batailles de joueurs à ce scénario, celles de l'ordinateur résumées. */
-const campagne = partieDeCampagne(malepierre, { ...JEU, reglageDuTour: { ...REGLAGE_DU_TOUR, scenarios: [EN_DEUX_ROUNDS], rencontres: 'resumees' } }, { ouverture: OUVERTURE });
+const campagne = campagneDe({ ...JEU, reglageDuTour: { ...REGLAGES.tour, scenarios: [EN_DEUX_ROUNDS], rencontres: 'resumees' } });
 
 const { fermerLesPages, joueur, tenirLesPages } = pagesEnLigne({
   demarrer: pageDeCampagne({ partie: campagne, joueur: JEU, titre: 'Malepierre', decor: [], adresse: import.meta.url, enScene: {} }),
@@ -184,16 +183,17 @@ describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', ()
     await semaineSuivante(relais, tous, sieges);
     // Les deux bandes sont encore au même lieu : la semaine du second s'ouvre d'elle-même quand le premier a donné ses ordres.
     const saSemaine = (j: Joueur): boolean => j.tous(AUX_ORDRES).length > 0;
-    await mener(tous, () => [anna, marc].every(saSemaine));
-    expect([saSemaine(carl), !!carl.geste(t('ecran.table.jouerMaSemaine')), carl.sieges()[CARL][2]]).toEqual([false, false, t('ecran.table.ensuite')]);
-    expect(carl.table()).toContain(t('ecran.table.ensuite.vous'));
+    await mener(tous, () => saSemaine(marc) && battus.some(saSemaine));
+    const [premier, second] = saSemaine(anna) ? [anna, carl] : [carl, anna];
+    expect([saSemaine(second), !!second.geste(t('ecran.table.jouerMaSemaine')), second.sieges()[second.siege][2]]).toEqual([false, false, t('ecran.table.ensuite')]);
+    expect(second.table()).toContain(t('ecran.table.ensuite.vous'));
     // Chacun lit ce que sa fouille a donné, puis le premier donne ses ordres.
-    for (let n = 0; n < 30 && !saSemaine(carl); n++) {
-      if (saSemaine(anna)) await anna.ordonner();
+    for (let n = 0; n < 30 && !saSemaine(second); n++) {
+      if (saSemaine(premier)) await premier.ordonner();
       else for (const j of battus) if (j.suite()) await j.pas();
       await livrer(500);
     }
-    expect(saSemaine(carl), carl.table()).toBe(true);
+    expect(saSemaine(second), second.table()).toBe(true);
   }, 600_000);
 
   it('Anna coupée, la bataille attend et Carl le lit ; revenue d’une page neuve, elle la retrouve où elle en est ; confiée, l’ordinateur joue la sienne', async () => {

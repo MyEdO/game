@@ -101,9 +101,9 @@ export function remettreAuVainqueur(get: Get, set: Set, issue: IssueDuGroupe): v
   const camp = issue === 'victoire' ? 'groupe' : 'hostile';
   const debout = () => get().battle!.combatants.find((c) => tientSonCamp(get(), c, camp, catalogue));
   if (!debout() && reserveDuCamp(get(), battle, camp, catalogue)) {
-    const entree = faireEntrerLaReserve(get, battle);
+    const { journal } = faireEntrerLaReserve(get, battle);
     set({ battle: { ...battle } });
-    journaliser(get, set, entree, 'detail');
+    journaliser(get, set, [...journal], 'detail');
   }
   const vainqueur = debout();
   if (!vainqueur?.pos) return;

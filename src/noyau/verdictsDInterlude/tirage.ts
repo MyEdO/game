@@ -1,6 +1,4 @@
 import { estDetenu } from '../compagnies';
-import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
-import type { CatalogStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { modeleDe, MODELES_DE_PROGRESSION } from '../../engine/modeleDeProgression';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regleActive } from '../../data/schemas/catalogue/catalogue';
@@ -8,7 +6,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { effectTableDie, findEffectTableById } from '../../data/schemas/catalogue/effectTables';
 import { facesDuDe, findTableEntry } from '../../engine/tables';
-import { evalCondition, poserEnjeu, reecrireFlow, tableQuiRemplace } from '../../engine/flowCore';
+import { evalCondition, tableQuiRemplace } from '../../engine/flowCore';
 import type { Flow } from '../../engine/flowCore';
 import { reverseRoll } from '../../engine/tests';
 import type { ModificateurDIntermede } from '../opsDIntermede';
@@ -17,7 +15,7 @@ import type { EtatDesEntreprises } from '../entreprises';
 import { tenantDe } from '../../engine/factions';
 import { classesDeCarriere, groupesDe } from '../../engine/groups';
 import { RULE_REF } from '../../engine/ruleRefs';
-import type { CodexTarget } from '../../engine/ruleRefs';
+import type { CibleEnVue, CodexTarget } from '../../engine/ruleRefs';
 import { entreeDeDonnee } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Combatant } from '../../engine/types';
@@ -39,21 +37,6 @@ export const tableDIntermede = (tableId: string, cat: Catalogue = catalogueDuPro
 export function evenementDuJet(tableId: string, jet: number, cat: Catalogue = catalogueDuProcessus()) {
   const r = findTableEntry(tableDIntermede(tableId, cat).entries, Math.max(1, Math.min(facesDuDe(effectTableDie(tableId, cat)), jet)));
   return { ...r, id: garanti(r.id, tableId, 'id de rangée'), label: garanti(r.label, tableId, 'libellé de rangée') };
-}
-
-/** L'enjeu du tirage sur la table d'intermède `tableId` (`enjeu`) : son texte et la règle dont la table est l'outil.
- *  LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
-export function enjeuDuTirage(tableId: string, cat: Catalogue = catalogueDuProcessus()): CatalogStake {
-  const { key } = garanti(tableDIntermede(tableId, cat).stake, tableId, 'enjeu du tirage');
-  return { key: { ...key } };
-}
-
-/** La conséquence de la rangée `ev` (`consequence`), chacun de ses Tests enjeué à SA rangée (`effectTableRows`) quand
- *  il ne porte pas déjà le sien ; `undefined` sans conséquence. LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
-export function consequenceDeLaRangee(ev: { id?: string; consequence?: Flow }, cat: Catalogue = catalogueDuProcessus()): Flow | undefined {
-  if (!ev.consequence) return undefined;
-  const enjeu = combatStakeRef('interlude-rangee-test', { entryId: garanti(ev.id, 'rangée à conséquence', 'id de rangée') }, cat);
-  return reecrireFlow(ev.consequence, (n) => (n.kind === 'test' ? { ...n, test: poserEnjeu(n.test, enjeu) } : n));
 }
 
 type Evenement = ReturnType<typeof evenementDuJet>;
@@ -154,7 +137,7 @@ export const tablesDIntermedeDe = (cat: Catalogue): readonly string[] => [...new
 ])];
 
 /** La rangée d'intermède qui a posé le modificateur `m`, désignée ; `undefined` hors de toute table d'intermède. LDB 22 l.5 */
-export const rangeeDuModificateur = (m: ModificateurDIntermede, cat: Catalogue = catalogueDuProcessus()): CodexTarget | undefined =>
+export const rangeeDuModificateur = (m: ModificateurDIntermede, cat: Catalogue = catalogueDuProcessus()): CibleEnVue | undefined =>
   m.source !== undefined && tablesDIntermedeDe(cat).some((id) => entreeDe('effectTables', id, cat)?.entries.some((r) => r.id === m.source))
     ? { category: 'effectTableRows', id: m.source } : undefined;
 
