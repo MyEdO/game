@@ -140,7 +140,7 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
       void H;
     });
 
-    /** MUTATION : `ouvrirLEtape` sur le choix de `startIntimider` (`noyau/combatManeuvers.ts`) — rouge. */
+    /** MUTATION : `ouvrirLEtape` sur le choix de `startIntimider` (`noyau/influenceAuCombat.ts`) — rouge. */
     it('en cadence Rapide, le choix de la cible attend le joueur (#7103)', () => {
       combat([herosDeLElan()], 2);
       try {

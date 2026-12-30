@@ -98,11 +98,6 @@ import { subitLIvresse } from '../engine/passifsDIvresse';
 import { refusDeConsommer } from './verdictDeConsommation';
 import {
   adversairesADesarmer,
-  adversairesAIntimider,
-  adversairesIntimidables,
-  animauxADresser,
-  animauxAdversesEnVue,
-  animauxAInfluencer,
   battementFoes,
   distraireFoes,
   meilleurTestDuDistraire,
@@ -112,11 +107,18 @@ import {
   enginMene,
   manoeuvreSurSoiJouable,
   refusDeLaManoeuvre,
+} from './combatManeuvers';
+import {
+  adversairesAIntimider,
+  adversairesIntimidables,
+  animauxADresser,
+  animauxAdversesEnVue,
+  animauxAInfluencer,
   adversairesSensibles,
   sensiblesACharmer,
   adversairesAuxOrdres,
   effrayesEnVue,
-} from './combatManeuvers';
+} from './influenceAuCombat';
 import { routeDuTrace } from './conduiteDeCoque';
 import { DIR8_ORDER, rotateDir8 } from '../geometry/dir8';
 import { selfManeuversOf } from '../engine/creatureAttacks';

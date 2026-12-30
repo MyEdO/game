@@ -88,7 +88,8 @@ import { nePeutPasDifferer, jouerFlowEntier, MAIN_RENDUE } from '../effets/march
 import { appliquerLaRecuperation, issueDeLaRecuperation } from './recover';
 import { runCombatFlow, issueDeLEtape } from './triggeredTest';
 import { pousserSauvegarde } from './hitModifiers';
-import { gratuiteDeLaPrise, payerLaGratuiteDeLaPrise, ciblesGagnees, resolveDistraire, resolveBattement } from '../combatManeuvers';
+import { gratuiteDeLaPrise, payerLaGratuiteDeLaPrise, resolveDistraire, resolveBattement } from '../combatManeuvers';
+import { ciblesGagnees } from '../influenceAuCombat';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { pushStep, denouerLaRangee, oppositionDeLEtape, accueilDuMonde } from '../cascade';
 import type { TableStepDef, CascadeApplier } from '../cascade';

@@ -36,7 +36,7 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import type { IdDIntimidation } from './designations';
-import { startIntimider } from './combatManeuvers';
+import { startIntimider } from './influenceAuCombat';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, monterLaDefense, jouerLaDefense } from './defenseReactive.testkit';

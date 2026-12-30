@@ -19,7 +19,7 @@ import {
   ciblesGagnees,
   dressageContre,
   sensiblesACharmer,
-} from './combatManeuvers';
+} from './influenceAuCombat';
 import type { IdDIntimidation } from './designations';
 import { malusDeLaLigne } from './ligneDeJet';
 import { voileDuLieu } from './meteoDuLieu';

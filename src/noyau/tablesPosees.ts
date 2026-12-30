@@ -58,6 +58,7 @@ import type * as noyade from './noyade';
 import type * as medicFlow from './medicFlow';
 import type * as etalLotFlow from './etalLotFlow';
 import type * as combatManeuvers from './combatManeuvers';
+import type * as influenceAuCombat from './influenceAuCombat';
 import type * as coupsDAvantage from './combat/coupsDAvantage';
 import type * as clotureDeLaCascade from './combat/clotureDeLaCascade';
 import type * as combatArea from './combatArea';
@@ -184,6 +185,7 @@ export type GenreDEtape =
   | (typeof medicFlow.GENRES_D_ETAPE)[number]
   | (typeof etalLotFlow.GENRES_D_ETAPE)[number]
   | (typeof combatManeuvers.GENRES_D_ETAPE)[number]
+  | (typeof influenceAuCombat.GENRES_D_ETAPE)[number]
   | (typeof coupsDAvantage.GENRES_D_ETAPE)[number]
   | (typeof combatArea.GENRES_D_ETAPE)[number]
   | (typeof clotureDeLaCascade.GENRES_D_ETAPE)[number]

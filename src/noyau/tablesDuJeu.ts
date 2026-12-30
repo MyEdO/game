@@ -33,6 +33,7 @@ import { TABLES as rituelFlow } from './rituelFlow';
 import { TABLES as voyageEnMer } from './voyageEnMer/tables';
 import { TABLES as combatArea } from './combatArea';
 import { TABLES as combatManeuvers } from './combatManeuvers';
+import { TABLES as influenceAuCombat } from './influenceAuCombat';
 import { TABLES as coupsDAvantage } from './combat/coupsDAvantage';
 import { TABLES as encounterPsychFlow } from './encounterPsychFlow';
 import { TABLES as tavernFlow } from './tavernFlow';
@@ -174,6 +175,7 @@ function assembler() {
     effets.appliers,
     combatFlow.appliers,
     combatManeuvers.appliers,
+    influenceAuCombat.appliers,
     coupsDAvantage.appliers,
     bordee.appliers,
     conduiteDeCoque.appliers,
