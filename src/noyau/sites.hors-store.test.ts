@@ -127,7 +127,7 @@ describe('fouiller le site (Lustria 84 l.44-51)', () => {
   it('à une fouille, les compagnons debout soutiennent le fouilleur, et ses chances à l’écran le disent ; à une défense, il est seul (LDB 12 l.187-195)', () => {
     const chances = (compagnonDebout: boolean, rangee: string, fouille: string) => {
       const b = banc();
-      b.setState((s) => ({ party: s.party.map((h) => (h.id === HEROS || compagnonDebout ? { ...h, skills: [{ id: 'perception', advances: 10 }, { id: 'discretion', advances: 10 }] } : { ...h, conditions: [{ id: 'inconscient', value: 1 }] })) }));
+      b.setState((s) => ({ party: s.party.map((h) => (h.id === HEROS || compagnonDebout ? { ...h, skills: [{ id: 'perception', characteristic: 'initiative' as const, advances: 10 }, { id: 'discretion', characteristic: 'agilite' as const, advances: 10 }] } : { ...h, conditions: [{ id: 'inconscient', value: 1 }] })) }));
       b.actions.entrerAuSite(rangee);
       const dites = siteEnVue(b.getState())!.fouilles.find((f) => f.activite === fouille)!.gestes[0].test!.chances;
       b.actions.fouillerLeSite(HEROS, fouille);

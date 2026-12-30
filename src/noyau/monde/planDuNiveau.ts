@@ -145,19 +145,20 @@ function distinctesParRef<T>(rangees: readonly T[], refDe: (rangee: T) => RefDes
 /** L'Augmentation de la rangée `r` s'offre-t-elle : de la carrière du porteur, ou toute rangée à qui n'en a pas. LDB 07 l.91 ; CRB 018 l.69 */
 const sOffre = (vue: VueDAvancement, r: { inCareer: boolean }): boolean => r.inCareer || !vue.career;
 
-/** Les Compétences de carrière de la vue (`sOffre`), celles des emplacements à désigner comprises, une fois chacune. */
-export function offresDeCompetence(vue: VueDAvancement) {
-  return distinctesParRef([
-    ...vue.skills.filter((r) => sOffre(vue, r)).map((r) => ({
-      ref: r.skill, label: r.label, points: r.advances, cout: r.nextCost, caracteristique: r.characteristic,
-      geste: r.geste, refus: r.refus, dansUnEmplacement: r.dansUnEmplacement,
-    })),
-    ...vue.skillSlotsOpen.flatMap((r) => r.options.map((o) => ({
-      ref: o.skill, label: o.display, points: o.ownedAdvances, cout: o.nextCost, caracteristique: o.characteristic,
-      geste: o.geste, refus: o.refus, dansUnEmplacement: true,
-    }))),
-  ], (r) => r.ref);
-}
+/** Les Compétences de carrière de la vue (`sOffre`), chacune à sa rangée. */
+const offresDesRangees = (vue: VueDAvancement) => vue.skills.filter((r) => sOffre(vue, r)).map((r) => ({
+  ref: r.skill, label: r.label, points: r.advances, cout: r.nextCost, caracteristique: r.characteristic,
+  geste: r.geste, refus: r.refus, dansUnEmplacement: r.dansUnEmplacement,
+}));
+
+/** Les Compétences des emplacements à désigner de la vue. */
+const offresDesEmplacements = (vue: VueDAvancement): ReturnType<typeof offresDesRangees> => vue.skillSlotsOpen.flatMap((r) => r.options.map((o) => ({
+  ref: o.skill, label: o.display, points: o.ownedAdvances, cout: o.nextCost, caracteristique: o.characteristic,
+  geste: o.geste, refus: o.refus, dansUnEmplacement: true,
+})));
+
+/** Les Compétences de carrière de la vue, celles des emplacements à désigner comprises, une fois chacune. */
+export const offresDeCompetence = (vue: VueDAvancement) => distinctesParRef([...offresDesRangees(vue), ...offresDesEmplacements(vue)], (r) => r.ref);
 
 /** Les Talents de la vue, les options d'un emplacement à choix comprises, une fois chacun. */
 export function offresDeTalent(vue: VueDAvancement): OffreDeTalent[] {
@@ -194,9 +195,12 @@ export type CibleDuPas = { genre: 'carac'; id: CharKey } | { genre: 'competence'
 
 /** L'offre de la cible d'un pas dans la vue `vue` : sa Caractéristique (`offresDeCarac`) ou sa Compétence
  *  (`offresDeCompetence`), spécialisation comprise ; `undefined` hors carrière. */
-export const offreDuPas = (vue: VueDAvancement, cible: CibleDuPas) => cible.genre === 'carac'
-  ? offresDeCarac(vue).find((r) => r.id === cible.id)
-  : offresDeCompetence(vue).find((r) => r.ref.id === cible.ref.id && memeSpecialisation(r.ref.spec, cible.ref.spec));
+export function offreDuPas(vue: VueDAvancement, cible: CibleDuPas) {
+  if (cible.genre === 'carac') return offresDeCarac(vue).find((r) => r.id === cible.id);
+  const { id, spec } = cible.ref;
+  const visee = (r: { ref: RefDesignee }): boolean => r.ref.id === id && memeSpecialisation(r.ref.spec, spec);
+  return offresDesRangees(vue).find(visee) ?? offresDesEmplacements(vue).find(visee);
+}
 
 /** Les points que les Augmentations de `cible` ont ajoutés à sa valeur chez `c` (0 pour une Compétence inconnue). */
 export function pointsDe(c: Combatant, cible: CibleDuPas): number {

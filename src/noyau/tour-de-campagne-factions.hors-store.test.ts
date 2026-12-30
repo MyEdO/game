@@ -442,6 +442,27 @@ describe('les levées (MyEdO/game#5959)', () => {
     }
   });
 
+  it('au complet du jeu (`compagniesAuPlus`), la faction sous son plafond ne lève plus (MyEdO/game#8005)', () => {
+    const pilotees = (o: PartieAuGroupe) => o.partie.etat().compagnies.filter((c) => c.pilotage);
+    const ouvrir = (compagniesAuPlus?: number) => {
+      const jeu = jeuDeLevee(JEU_D_UN_JOUR.reglageDuTour!, 1, 10);
+      return lancerSur(carteDesRefuges(), { ...jeu, reglageDuTour: { ...jeu.reglageDuTour!, ...(compagniesAuPlus === undefined ? {} : { compagniesAuPlus }) } });
+    };
+    const compter = (compagniesAuPlus?: number) => {
+      const o = ouvrir(compagniesAuPlus);
+      try {
+        const depart = pilotees(o).length;
+        for (let numero = 1; numero <= 3; numero++) resoudreAuSiege(o);
+        return { depart, fin: pilotees(o).length, levees: [1, 2, 3].map((numero) => leveesDuTour(o, numero).length) };
+      } finally {
+        o.partie.fermer();
+      }
+    };
+    const { depart, fin, levees } = compter();
+    expect({ fin, levees }, 'sans borne, une levée par jour').toEqual({ fin: depart + 3, levees: [1, 1, 1] });
+    expect(compter(depart + 1), 'une place de plus que le départ').toEqual({ depart, fin: depart + 1, levees: [1, 0, 0] });
+  });
+
   it('les véhicules du profil vont au premier membre : le chariot le suit, le navire l’attend à quai, et seul un port le lève (MyEdO/game#8024)', () => {
     const { reglageDuTour } = jeuDeLevee(JEU_D_UN_JOUR.reglageDuTour!, 1, 1);
     const refuges = carteDesRefuges();

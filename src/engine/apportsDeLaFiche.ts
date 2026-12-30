@@ -9,6 +9,7 @@ import {
   inversionsPassives,
 } from './reverseToken';
 import { sequellesDuTest } from './sequellesDuTest';
+import { surFichesFigees } from './fichesFigees';
 import type { ConditionCtx } from './flowCore';
 import { getTestPolicy } from './testPolicy';
 import { effectiveSkillCharKey, reussiteDOfficeDe, type TestDesigne } from './skills';
@@ -87,19 +88,21 @@ export interface ApportsDuPorteur { readonly cible: Cible; readonly q: ReverseQu
 export function apportsDeLaFiche(c: Combatant, jet: JetDUneFiche, cible: Cible, cat: Catalogue, partie: PartieDuPorteur = {}): ApportsDuPorteur {
   const { teste, contexte, psych, menace } = jet;
   const { monture = [], incantationAdverse = [], whenHolds = () => false, monde, requete } = partie;
-  const lecture = lectureDuJet(c, jet, cible.combat, cat);
-  const { sequelles } = lecture;
-  const q = testDesJetons(jet, requete);
-  const sources = [...monture, ...incantationAdverse, ...(sequelles?.sources ?? []), ...sourcesDAvantage(c, { ...teste, contexte, psych, menace }, whenHolds, cat), ...issuesDuTest(c, jet, cat, false, monde),
-    ...(getTestPolicy(cat).inversion === 'avantage' ? inversionsPassives(c, q, cat) : [])];
-  const { toute, reussite } = drDuPorteur(c, jet, cible.combat, partie, cat, lecture);
-  const plafond = plafondDeDR(c, teste.skill, cat);
-  const sourcee = sources.reduce(avecSource, cible);
-  return {
-    cible: plafond === undefined ? sourcee : avecPlafond(sourcee, plafond), q, echec: !!sequelles?.echec,
-    dr: sommeDesDRComptes(cible, toute), malus: toute.reduce((n, { dr }) => n + Math.min(0, dr), 0), reussite: sommeDesDRComptes(cible, reussite),
-    office: sequelles?.echec ? null : reussiteDOfficeDe(c, teste, cat),
-  };
+  return surFichesFigees([c], () => {
+    const lecture = lectureDuJet(c, jet, cible.combat, cat);
+    const { sequelles } = lecture;
+    const q = testDesJetons(jet, requete);
+    const sources = [...monture, ...incantationAdverse, ...(sequelles?.sources ?? []), ...sourcesDAvantage(c, { ...teste, contexte, psych, menace }, whenHolds, cat), ...issuesDuTest(c, jet, cat, false, monde),
+      ...(getTestPolicy(cat).inversion === 'avantage' ? inversionsPassives(c, q, cat) : [])];
+    const { toute, reussite } = drDuPorteur(c, jet, cible.combat, partie, cat, lecture);
+    const plafond = plafondDeDR(c, teste.skill, cat);
+    const sourcee = sources.reduce(avecSource, cible);
+    return {
+      cible: plafond === undefined ? sourcee : avecPlafond(sourcee, plafond), q, echec: !!sequelles?.echec,
+      dr: sommeDesDRComptes(cible, toute), malus: toute.reduce((n, { dr }) => n + Math.min(0, dr), 0), reussite: sommeDesDRComptes(cible, reussite),
+      office: sequelles?.echec ? null : reussiteDOfficeDe(c, teste, cat),
+    };
+  });
 }
 
 /** Ce que le jet neuf `jet` reçoit de la fiche de `c` contre `cible` (`apportsDeLaFiche`), tel que son dé le prend ;

@@ -13,7 +13,7 @@ import { ciblesDuGrief, griefsDuMonde } from '../griefs';
 import type { GriefDetenu } from '../griefs';
 import { patchDesGriefs } from '../monde/carrier';
 import { dureeEnJours, MINUTES_PER_DAY } from '../../engine/clock';
-import { avecLaCompagnie, designeLaCompagnie, effectifDeLaCompagnie, enLice, membresDebout, leveeAuPlafond } from '../compagnies';
+import { avecLaCompagnie, designeLaCompagnie, effectifDeLaCompagnie, enLice, membresDebout, compagniesAuComplet, leveeAuPlafond } from '../compagnies';
 import { designeLeLieu, lieuxParDistance, regionDe } from '../worldMap';
 import { logerLaCompagnieASonLieu } from '../lieuDeLaReserve';
 import { dieStep, idDansLaSequence, sourceDeLaGraine } from '../rollSeam';
@@ -166,7 +166,7 @@ function transfuge(s: Jeu, faction: Id<'faction'>): string | undefined {
 }
 
 /** Lève `nombre` compagnies de la faction `faction` à sa levée du réglage (`ReglageDuTour.levees`), l'une après l'autre,
- *  chacune sous son plafond (les compagnies de la faction) et à son lieu (`lieuDeLaLevee`, `poserUneCompagnie`), son fait
+ *  chacune sous son plafond (`leveeAuPlafond`) et à son lieu (`lieuDeLaLevee`, `poserUneCompagnie`), son fait
  *  `levee` au journal ; cachée (`LeveeDeFaction.cachee`), à une cachette (`cachettes`, à l'entour de `entour`) que tire son
  *  dé (`tirerLaCachette`), `lieu` une fois tirée, sans fait. Les
  *  ops `puis` de la levée se jouent sur son premier membre (`jouerLesOpsDuTour`), et les suivantes sont confiées à leur suite.
@@ -213,12 +213,13 @@ function reponseDue(s: Jeu & Partial<CatalogueDeLaPartie>, g: GriefDetenu) {
 
 /** Les réponses aux griefs, à la clôture du tour : chaque grief détenu (`griefsDuMonde`) qui en doit une (`reponseDue`) fait
  *  lever à sa puissance lésée, au site de la prise (`poserUneCompagnie`), sa compagnie, sans richesse de départ
- *  (`sansRichesseDeDepart`), qui porte l'objet pour grief, le site pour foyer ;
+ *  (`sansRichesseDeDepart`), qui porte l'objet pour grief, le site pour foyer, tant que le jeu n'est pas au complet (`compagniesAuComplet`) ;
  *  une réponse de plus à chaque grief détenu de même poursuite, même site et même détenteur, et le fait `levee`, le grief
  *  pour cause, au journal. Lustria 85 l.23-51 ; MyEdO/game#6501 ; MyEdO/game#7208 */
 export function leverLesReponses(get: Get, set: Set): void {
   for (const { objet: { uid } } of griefsDuMonde(get())) {
     const s = get();
+    if (compagniesAuComplet(s)) return;
     const g = garanti(griefsDuMonde(s).find((x) => x.objet.uid === uid), uid, 'grief détenu');
     const due = reponseDue(s, g);
     if (!due) continue;
@@ -236,9 +237,10 @@ export function leverLesReponses(get: Get, set: Set): void {
 }
 
 /** Lève au repaire l'équipe que chacun doit à ce tour (`equipesAEnvoyer`, `poserUneCompagnie`), ses hommes pris à leur poste
- *  (`partirEnEquipe`), et son fait `levee` au journal. MyEdO/game#7728 */
+ *  (`partirEnEquipe`), et son fait `levee` au journal, tant que le jeu n'est pas au complet (`compagniesAuComplet`). MyEdO/game#7728 */
 export function leverLesEquipes(get: Get, set: Set): void {
   for (const { ref, equipe: { poste, profil, label, faction } } of equipesAEnvoyer(get())) {
+    if (compagniesAuComplet(get())) return;
     const id = poserUneCompagnie(get, set, label, profil, faction, ref.lieu, { sansRichesseDeDepart: true });
     partirEnEquipe(get, set, id, ref, poste);
     journaliser(get, { genre: 'levee', numero: get().tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), lieu: designeLeLieu(get().worldMap, ref.lieu) });
@@ -246,7 +248,7 @@ export function leverLesEquipes(get: Get, set: Set): void {
 }
 
 /** Les soldats sans maître du tour (`TourDeCampagne.disperses`) se font brigands : ceux d'un lieu rejoignent la plus proche par les routes des bandes de la faction
- *  du réglage (`ReglageDuTour.deserteurs`) dans leur région ; sans elle, ils en forment une à ce lieu, ses membres pris parmi eux ; trop peu pour son profil, ils
+ *  du réglage (`ReglageDuTour.deserteurs`) dans leur région ; sans elle, ils en forment une à ce lieu, ses membres pris parmi eux ; trop peu pour son profil, ou le jeu au complet (`compagniesAuComplet`), ils
  *  quittent le jeu ; fait `deserteurs` au journal. Valeur maison. AA 02 l.103 ; MyEdO/game#7713 */
 export function formerLesBandes(get: Get, set: Set): void {
   const { disperses } = get().tourDeCampagne!;
@@ -260,7 +262,7 @@ export function formerLesBandes(get: Get, set: Set): void {
     const bandes = s.compagnies.filter((c) => c.faction === reglage.faction && c.pilotage && enLice(s, c));
     const proche = lieuxParDistance(s.worldMap!, lieu).filter((l) => regionDe(s.worldMap, { lieu: l })?.id === region)
       .flatMap((l) => bandes.filter((c) => c.position?.lieu === l))[0]?.id;
-    if (proche === undefined && nombreDHommes(hommes) < s.profilsDeCompagnie[reglage.profil].effectif) continue;
+    if (proche === undefined && (compagniesAuComplet(s) || nombreDHommes(hommes) < s.profilsDeCompagnie[reglage.profil].effectif)) continue;
     const bande = proche ?? poserUneCompagnie(get, set, reglage.label, reglage.profil, reglage.faction, lieu, { sansRichesseDeDepart: true });
     const enNombre = proche === undefined ? apresLesPertes(hommes, effectifDeLaCompagnie(get(), bande).length) : hommes;
     if (nombreDHommes(enNombre) > 0) set((x: Jeu) => ({ compagnies: avecLaCompagnie(x.compagnies, bande, (c) => ({ ...c, effectif: reunis(c.effectif ?? {}, enNombre) })) }));

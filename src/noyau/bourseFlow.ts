@@ -15,7 +15,7 @@ import { estHommeDeMain, porteursDuPot, tientSaBourse, type EtatDesRangs } from 
 import { giveTrappingLabel } from '../engine/items/don';
 import { prisesDesObjets, retirerLesUnites, unitesDuTrapping } from '../engine/items/inventaire';
 import { add as moneyAdd, subtract as moneySub, canAfford, toBrass, toMoney, fromBrass, type Money } from '../engine/money';
-import { BOURSE_TRAPPING_ID, bourseInstanceOf, bourseOf, withBourseMoney } from '../engine/bourse';
+import { BOURSE_TRAPPING_ID, bourseInstanceOf, bourseOf, ensureBourse } from '../engine/bourse';
 import { compteOuvert, compterLaDepense, MOTIFS_DE_DEPENSE, trainDeVieCompte, type MotifDeDepense, type TrainDeVie } from '../engine/trainDeVie';
 import { conditionCtx, type ConditionCtx } from '../engine/flowCore';
 import { buildActorView } from '../engine/actorView';
@@ -419,8 +419,8 @@ function ecrireBourses(
   const bourses: Record<string, ItemInstance> = {};
   for (const [id, montant] of Object.entries(montants)) {
     const lu = membreParId(s, id);
-    const bourse = lu && bourseInstanceOf(withBourseMoney(lu, montant(bourseOf(lu)), idNeuf, cat));
-    if (bourse) bourses[id] = bourse;
+    const bourse = lu && bourseInstanceOf(ensureBourse(lu, idNeuf, cat));
+    if (bourse) bourses[id] = { ...bourse, money: montant(bourseOf(lu)) };
   }
   const trains: Record<string, TrainDeVie> = {};
   if (compte && MOTIFS_DE_DEPENSE[compte.motif]) {

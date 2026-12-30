@@ -113,7 +113,7 @@ const PROFILS_DES_EQUIPAGES: Profils = {
  *  jakkers, le moins qu'en compte une bande (Lustria 18 l.11) ; le négociant de la Playa, seul à son comptoir, à 40 couronnes d'or de plus, la plus haute Value d'une prise
  *  (Lustria 85 l.7, l.17) ; le sterk de la tour, seul à la sienne ; la compagnie de trois Défricheurs (Lustria 82 l.386) et de
  *  leur médecin, qui soigne la route de retour. La
- *  garnison défend et chasse, la bande conquiert, chasse et défend ses places (Lustria 18 l.13), le négociant et le sterk
+ *  garnison défend et chasse, la bande conquiert, chasse et défend ses places (Lustria 18 l.13), le négociant, qui revend ses trésors aux navires de passage (Lustria 85 l.7), et le sterk
  *  tiennent leur place, ceux qui la gardent étant du lieu (`MapPlace.effectif`), les Défricheurs explorent d'abord les
  *  sites, vendent leurs prises (Lustria 85 l.7), servent, puis chassent et conquièrent (Lustria 82 l.390) ;
  *  un déserteur, un jakker sorti des rangs, se terre au Naufragé (Lustria 22 l.17). La garnison prend un soldat qui s'y
@@ -123,7 +123,7 @@ const PROFILS_DES_EQUIPAGES: Profils = {
 const PROFILS: Profils = {
   'garnison-de-la-dodvakt': { ...profil({ defendre: 1, chasser: 0.8 }, recrues(4, 'marin')), accueille: ['soldat'] },
   'bande-du-sterk': profil({ conquerir: 1, chasser: 0.6, defendre: 0.5 }, recrues(6, 'ranconneur')),
-  'negociant-de-la-playa': profil({ defendre: 1 }, recrues(1, 'marchand', 40)),
+  'negociant-de-la-playa': profil({ defendre: 1, commercer: 0.2 }, recrues(1, 'marchand', 40)),
   'sterk-de-la-tour': profil({ defendre: 1 }, recrues(1, 'ranconneur')),
   'compagnie-de-defricheurs': { ...profil({ explorer: 1, commercer: 0.8, servir: 0.6, chasser: 0.6, conquerir: 0.2 }, [...recrues(3, 'defricheur'), ...recrues(1, 'medecin')], ['vivres', 'abri', 'pansement', 'carte', 'orientation'],
     [{ poste: 'soigner-au-camp-en-jungle' }, { poste: 'trouver-un-abri', valeur: 45 }, { poste: 'eviter-les-guetteurs', valeur: 45 }, { poste: 'fouiller-la-cite', valeur: 45 }]),
@@ -245,10 +245,10 @@ const SECOURS: ReglageDuTour['secours'] = {
 };
 /** Le tour d'une semaine, la rencontre `rencontre` de chaque scène de lieu, les levées (`LEVEES`), les réponses aux
  *  griefs (`REPONSES`) et les politiques (`POLITIQUES`) ; une rencontre de route se joue au plateau de son paysage (`MapRoute.ambush` : rue, jungle, rive
- *  du lac) ; une compagnie qui ne tient rien depuis 99 jours est oubliée (`oubli`). Valeur d'adaptation MyEdO/game#7011,
+ *  du lac) ; une compagnie qui ne tient rien depuis 99 jours est oubliée (`oubli`) ; seize compagnies au plus à la fois (`compagniesAuPlus`, MyEdO/game#8005). Valeur d'adaptation MyEdO/game#7011,
  *  MyEdO/game#6501, MyEdO/game#7022, MyEdO/game#7129 ; ses
  *  dés et son entretien tombent sans fenêtre, et nul n'y reste à terre (`SECOURS`), MyEdO/game#7967 */
-const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', levees: LEVEES, reponses: REPONSES, politiques: POLITIQUES, rencontres: 'resumees', oubli: 99, rendLaMain: true, trajets: 'locaux', entretienDOffice: true, desDuMondeDOffice: true, secours: SECOURS };
+const REGLAGE_DU_TOUR: ReglageDuTour = { duree: { semaines: 1 }, rencontre: 'rencontre', compagniesAuPlus: 16, levees: LEVEES, reponses: REPONSES, politiques: POLITIQUES, rencontres: 'resumees', oubli: 99, rendLaMain: true, trajets: 'locaux', entretienDOffice: true, desDuMondeDOffice: true, secours: SECOURS };
 
 const enchaine = (jours: number) => ({ op: 'emprisonner', geole: 'poste', terme: { jours, puis: [{ op: 'liberer', auTerme: true }] } });
 

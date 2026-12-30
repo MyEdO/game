@@ -447,7 +447,7 @@ export const testInterdit = (c: Combatant, skill: NonNullable<SujetDuJet['skill'
  *  Compétence. DPG 34 l.301 */
 export function peutTenter(c: Combatant, sujet: SujetDuJet & Pick<SujetContextualise, 'contexte' | 'adversaire'> = {}, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (entreeDe('skills', sujet.skill?.id, cat)?.sollicitation === 'appuisIndispensables' && sansEsquive(c)) return false;
-  return !isOutOfAction(c, cat) && peutLancerLeTest(c, sujet) && (!sujet.skill || (possesses(c, sujet.skill, cat, sujet.contexte, sujet.adversaire) && !testInterdit(c, sujet.skill, cat)));
+  return surFichesFigees([c], () => !isOutOfAction(c, cat) && peutLancerLeTest(c, sujet) && (!sujet.skill || (possesses(c, sujet.skill, cat, sujet.contexte, sujet.adversaire) && !testInterdit(c, sujet.skill, cat))));
 }
 
 /** Refus NOMMÉ du Test (par Compétence) ou de l'action que personne dans le groupe ne peut tenter
@@ -723,9 +723,8 @@ export function testValueSplit(
   // Rien à décomposer (côté MONDE, Test sans compétence ni caractéristique) : la valeur EST la base,
   // il n'y a aucune reconstruction à rater.
   if (!c || !sujet || (!sujet.skill && !sujet.characteristic)) return { ...sup, exact: true };
-  const parts = testValueParts(c, sujet, opts.sense, cat);
+  const [parts, nu] = surFichesFigees([c], () => [testValueParts(c, sujet, opts.sense, cat), skillBaseValue(c, sujet, cat)] as const);
   const sum = parts.reduce((s, p) => s + p.value, 0);
-  const nu = skillBaseValue(c, sujet, cat);
   if (nu + sum + (opts.fused ?? 0) !== sup.base) return { ...sup, exact: false };
   return { base: sup.base - sum, mods: [...sup.mods, ...parts], exact: true };
 }

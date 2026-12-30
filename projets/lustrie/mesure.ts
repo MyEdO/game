@@ -7,7 +7,7 @@ import { availableParallelism } from 'node:os';
 import { parseArgs } from 'node:util';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { AUTO_SLOT, ecrireLaSauvegarde } from '../../src/hote/sauvegardes';
-import type { Stockage } from '../../src/lib/stockage';
+import { quiComprime, type Stockage } from '../../src/lib/stockage';
 import {
   avecLaPosition,
   compagniesQuiTiennent,
@@ -29,7 +29,7 @@ import { contenu, partie } from './skeggi';
 /** Le relevé d'une graine : les compagnies pilotées à chaque fin de mois, l'or de la partie (`orDeLaPartie`) au départ
  *  puis à chaque fin de mois (MyEdO/game#7016), le plus de PNJ vivants des compagnies posées à un
  *  lieu de la région `skeggi` à la fin d'un tour, la durée des tours en secondes de calcul du fil qui la joue (`process.threadCpuUsage`, sans l'attente des autres graines), celle d'un
- *  passage de l'étalon joué après chaque tour (`jouerLEtalon`, MyEdO/game#7331), les octets de la sauvegarde écrite
+ *  passage de l'étalon joué après chaque tour (`jouerLEtalon`, MyEdO/game#7331), les octets de la sauvegarde écrite, comprimée comme la page la garde (`quiComprime`),
  *  au dernier tour (`ecrireLaSauvegarde`), et, lus sur l'archive des faits du tour (`EtatDeJeu.faitsDuTour`,
  *  MyEdO/game#7014) : 1 si une expédition partie vers Pahuax est rentrée ou perdue, 0 sinon ; les expéditions parties et
  *  rentrées ; les faits d'expédition dont la chaîne des origines ne remonte pas à un ordre ; les griefs déplacés d'une
@@ -185,8 +185,8 @@ export const BORNES = [
   },
   { libelle: 'Ventes à contrepartie', borne: 'une au moins', part: 3 / 5, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.ventesAContrepartie], tient: (v: number) => v > 0 } },
   {
-    libelle: 'Compagnies actives', borne: 'de 3 à 12 à chaque fin de mois', part: 1,
-    lecture: { valeurs: (r: ReleveDeLaTranche) => r.compagniesActives, tient: (v: number) => v >= 3 && v <= 12 },
+    libelle: 'Compagnies actives', borne: 'de 3 à 16 à chaque fin de mois', part: 1,
+    lecture: { valeurs: (r: ReleveDeLaTranche) => r.compagniesActives, tient: (v: number) => v >= 3 && v <= 16 },
   },
   { libelle: 'PNJ à Skeggi', borne: '40 au plus', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.pnjASkeggi], tient: (v: number) => v <= 40 } },
   {
@@ -201,7 +201,7 @@ export const BORNES = [
   { libelle: 'Combats hors ville', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.combats.reduce((n, c) => n + c.horsVille, 0)], tient: () => true } },
   { libelle: 'Bras de fer', borne: 'lecture seule', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.brasDeFer], tient: () => true } },
   { libelle: 'Durée (s de référence)', borne: 'moins de 180', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.duree], tient: (v: number) => v < 180 } },
-  { libelle: 'Sauvegarde (o)', borne: 'moins de 2 000 000', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.sauvegarde], tient: (v: number) => v < 2_000_000 } },
+  { libelle: 'Sauvegarde (o)', borne: 'moins de 500 000', part: 1, lecture: { valeurs: (r: ReleveDeLaTranche) => [r.sauvegarde], tient: (v: number) => v < 500_000 } },
 ];
 
 /** Refuse `n` graines quand ce n'est pas un multiple de cinq, la part de chaque ligne étant comptée en cinquièmes. */
@@ -281,7 +281,7 @@ export function mesurerLaTranche(graine: number, mois: number): ReleveDeLaTranch
     }
     const ecrites = new Map<string, string>();
     const stockage: Stockage = { getItem: (k) => ecrites.get(k) ?? null, setItem: (k, v) => void ecrites.set(k, v), removeItem: (k) => void ecrites.delete(k) };
-    if (!ecrireLaSauvegarde(stockage, contenu, AUTO_SLOT, partie.sauver(o, new Date().toISOString()))) throw new Error('sauvegarde refusée');
+    if (!ecrireLaSauvegarde(quiComprime(stockage), contenu, AUTO_SLOT, partie.sauver(o, new Date().toISOString()))) throw new Error('sauvegarde refusée');
     const sauvegarde = [...ecrites.values()].reduce((n, v) => n + Buffer.byteLength(v), 0);
     const fin = o.partie.etat();
     return {
