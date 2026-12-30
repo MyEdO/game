@@ -52,8 +52,9 @@ export function buildExposureBand(
 const SURVIE = { skill: { id: 'survie-en-exterieur' } } as const;
 
 /** Le camp d'une compagnie : l'aube `day`, la `rudesse` du temps, les `cueilleurs` qui ont déjà cherché à manger ce
- *  jour-là, les `milieux` où il se monte ; `expose` : sa nuit réglée joue ensuite l'Exposition des campeurs (`expositionDuCamp`). */
-interface CampDeCompagnie { day: number; rudesse: ExposureSeverity; cueilleurs: string[]; milieux: string[]; expose?: true }
+ *  jour-là, les `milieux` où il se monte ; `expose` : sa nuit réglée joue ensuite l'Exposition des campeurs (`expositionDuCamp`) ;
+ *  `surLePays` : une autre compagnie que celle du groupe cueille avant d'entamer ses sacs, valeur maison. CRB 030 l.23-25 */
+interface CampDeCompagnie { day: number; rudesse: ExposureSeverity; cueilleurs: string[]; milieux: string[]; expose?: true; surLePays?: true }
 
 /** Ce que la chaîne du camp porte d'étape en étape : ses `campeurs`, les `pourvus` et les `testes` du Test en cours. Au camp
  *  d'un seul lieu (`materielCompense`), son Test trouvé ou manqué dit les `abrites` et les `extenues`, puis la chaîne passe à
@@ -91,10 +92,10 @@ function suiteDuCamp(get: Get, chaine: ChaineDuCamp): BuiltCascadeStep[] {
 /** Ceux de `campeurs` à qui manque de quoi manger ce soir. LDB 18 l.338 ; MyEdO/game#7616 */
 const sansVivresAuCamp = (campeurs: readonly Combatant[], cat: Catalogue): Combatant[] => aCourtDeVivres(campeurs, vivresAssuresParmi(campeurs) ? 0 : 1, cat);
 
-/** La chaîne `chaine` du camp de `campeurs`, passée du lieu trouvé ou manqué à la cueillette de qui n'a pas de vivres, une fois
- *  par jour et par campeur. CRB 030 l.25 */
+/** La chaîne `chaine` du camp de `campeurs`, passée du lieu trouvé ou manqué à la cueillette de qui n'a pas de vivres, ou de tous
+ *  `surLePays`, une fois par jour et par campeur. CRB 030 l.23-25 */
 function versLaCueillette(campeurs: readonly Combatant[], chaine: Omit<ChaineDuCamp, 'pourvus' | 'testes'> & { abrites: string[] }, cat: Catalogue): ChaineDuCamp {
-  const demunis = sansVivresAuCamp(campeurs, cat);
+  const demunis = chaine.surLePays && !vivresAssuresParmi(campeurs) ? campeurs : sansVivresAuCamp(campeurs, cat);
   return { ...chaine, pourvus: campeurs.filter((h) => !demunis.includes(h)).map((h) => h.id), testes: chaine.cueilleurs };
 }
 
@@ -133,7 +134,7 @@ export function etapesDuCampDe(get: Get, compagnie: IdDeCompagnie, campeurs: Com
   const { catalogue } = get();
   const { temps } = meteoDuLieu(get(), compagnie);
   return etapesDuCamp(campeurs, { day, rudesse: temps ? severiteDExposition(temps, catalogue) : 'clement', cueilleurs: cueilleursDuJour(get, campeurs),
-    milieux: [...milieuxDuTest(get(), campeurs[0].id, SURVIE)], expose }, catalogue);
+    milieux: [...milieuxDuTest(get(), campeurs[0].id, SURVIE)], expose, ...(compagnie !== get().compagnieDuGroupe && { surLePays: true }) }, catalogue);
 }
 
 /** Le camp des `campeurs` de la compagnie du groupe (`etapesDuCampDe`). MyEdO/game#5859 */

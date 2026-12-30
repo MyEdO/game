@@ -1787,7 +1787,7 @@
         }
       }
     ],
-    "maison": "Le livre 5e donne deux bornes à la Difficulté du camp et de la cueillette : +0 DR par beau temps sur une route fréquentée, −3 DR dans un marais après une crue (CRB 030 l.25, l.31). La rudesse du temps choisit : +0 DR par temps clément, −2 DR par temps difficile, −3 DR par temps extrême. Un campeur a son matériel sous une tente ou avec un sac de couchage ; chaque DR après le premier en compense un qui n’a rien, dans l’ordre du groupe. Le camp mieux caché n’a pas d’effet."
+    "maison": "Le livre 5e donne deux bornes à la Difficulté du camp et de la cueillette : +0 DR par beau temps sur une route fréquentée, −3 DR dans un marais après une crue (CRB 030 l.25, l.31). La rudesse du temps choisit : +0 DR par temps clément, −2 DR par temps difficile, −3 DR par temps extrême. Un campeur a son matériel sous une tente ou avec un sac de couchage ; chaque DR après le premier en compense un qui n’a rien, dans l’ordre du groupe. Le camp mieux caché n’a pas d’effet. La recrue d’une compagnie que mène l’ordinateur apporte son sac de couchage, et cette compagnie cueille chaque nuit avant d’entamer ses sacs ; au camp du groupe, seul qui n’a pas de vivres cueille."
   },
   {
     "id": "faim-et-soif",

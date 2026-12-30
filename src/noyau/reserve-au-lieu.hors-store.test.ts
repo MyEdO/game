@@ -839,6 +839,12 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     expect(rationsRecues(banc.getState().journal)).toEqual([['c40', 1], ['c35', 1], ['c25', 1]]);
   });
 
+  it('au cœur 5e, une compagnie de l’IA cueille avant d’entamer ses sacs (CRB 030 l.23-25)', () => {
+    const banc = campe([campeurA('c40', 40, { items: [itemFromTrappingById('ration', idsDeTest)!, itemFromTrappingById('sac-de-couchage', idsDeTest)!] })], [10], catalogueDuJeu5e());
+    expect(testeursDuCamp(banc), 'son couchage dispense de chercher le lieu, ses vivres ne dispensent pas de cueillir').toEqual([['camp', 'c40']]);
+    expect(rationsRecues(banc.getState().journal)).toEqual([['c40', 1]]);
+  });
+
   it.each([
     ['5e', 'beau', 'intermediaire'], ['5e', 'pluie', 'difficile'], ['5e', 'pluie-diluvienne', 'tresDifficile'],
     ['4e', 'beau', 'accessible'], ['4e', 'pluie', 'intermediaire'], ['4e', 'pluie-diluvienne', 'difficile'],

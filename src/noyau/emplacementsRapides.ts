@@ -55,13 +55,14 @@ export interface EmplacementRapide {
 
 /** Le MODÈLE qu'une case désigne, par le genre de candidat que son action déclare (`ActionDef.candidates`) : le préfixe
  *  de sa clé, le nom du modèle, le sort qu'il lance, et le modèle que désigne une offre de cette action ; `possede` : le
- *  porteur le possède, l'offre qui en disparaît se dit perdue ; `horsCombat` : les modèles que `heros` range hors combat sans les posséder. */
+ *  porteur le possède, l'offre qui en disparaît se dit perdue ; `preciseLAction` : le nom de l'action, le modèle entre parenthèses ; `horsCombat` : les modèles que `heros` range hors combat sans les posséder. */
 interface Modele {
   prefixe: string;
   libelle: (id: string, resolveTrapping: TrappingResolver, cat: Catalogue, heros: Combatant) => string | undefined;
   sort?: (id: string) => string;
   deLOffre: (o: Offre, heros: Combatant) => string | undefined;
   possede: boolean;
+  preciseLAction?: true;
   horsCombat?: (heros: Combatant, cat: Catalogue) => string[];
 }
 
@@ -98,6 +99,7 @@ const MODELES: Partial<Record<SelecteurDAction, Modele>> = {
     },
     deLOffre: (o) => o.args.competenceDeDefense,
     possede: false,
+    preciseLAction: true,
     horsCombat: (heros, cat) => competencesDeDefense({ combatants: [] }, heros, cat).map((r) => refKey(r.id, r.spec)),
   },
   'attaques-de-trait': { prefixe: CLE_D_ATTAQUE, libelle: () => undefined, deLOffre: (o) => o.args.attackId, possede: false },
@@ -161,7 +163,8 @@ export const aSaBarre = (etat: Jeu & Partial<CatalogueDeLaPartie>, heros: Combat
 function nomDeLEntree(etat: Jeu & Partial<CatalogueDeLaPartie>, heros: Combatant, def: ActionDef, e: EntreeBarre, o: Offre | undefined): string {
   const cat = catalogueDu(etat);
   const m = modeleDeLAction(def);
-  return m?.libelle(e.cle.slice(m.prefixe.length), objetDuNarratif(etat.campaignNarratif, cat), cat, heros) ?? o?.candidat ?? def.label;
+  const modele = m?.libelle(e.cle.slice(m.prefixe.length), objetDuNarratif(etat.campaignNarratif, cat), cat, heros);
+  return (modele && m?.preciseLAction ? `${def.label} (${modele})` : modele) ?? o?.candidat ?? def.label;
 }
 
 /** Les emplacements rapides de `heros`, actif du combat ou hors combat (`aSaBarre`), rang par rang : `null` pour une case

@@ -74,10 +74,10 @@ function brouillon(x: Partie, carriere: string, rang = 0) {
   return d;
 }
 
-/** Le héros de la carrière `carriere` recruté au groupe de `x`, quatre rations et de quoi écrire au sac (`InitialisationDuRecrute`) : son
+/** Le héros de la carrière `carriere` recruté au groupe de `x`, quatre rations, un sac de couchage et de quoi écrire au sac (`InitialisationDuRecrute`) : son
  *  id. MyEdO/game#7221 */
 function leverLeHeros(x: Partie, carriere: string, rang = 0): string {
-  jouer(x, 'recruterLeHeros', { brouillon: brouillon(x, carriere, rang), initialisation: { designations: [], dotations: [{ ref: { id: RATION }, n: 4 }, { ref: { id: 'necessaire-d-ecriture' }, n: 1 }] } });
+  jouer(x, 'recruterLeHeros', { brouillon: brouillon(x, carriere, rang), initialisation: { designations: [], dotations: [{ ref: { id: RATION }, n: 4 }, { ref: { id: 'sac-de-couchage' }, n: 1 }, { ref: { id: 'necessaire-d-ecriture' }, n: 1 }] } });
   const { party } = x.partie.etat();
   return party[party.length - 1].id;
 }

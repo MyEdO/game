@@ -1,13 +1,16 @@
 /** La nuit au camp et la cueillette au cœur 5e, à côté de celles de la 4e. CRB 030 l.23-31 ; LDB 09 l.554 */
 import { describe, expect, it } from 'vitest';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { fixtureText } from '../i18n/fixtureText';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { COND, stacks } from '../engine/conditions';
+import { sansMaterielDeCamp } from '../engine/exposure';
 import { rationCount } from '../engine/provisions';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { catalogueDuJeu5e, ouvrirLeBanc, rationsRecues, type Banc } from './banc.testkit';
+import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, rationsRecues, type Banc } from './banc.testkit';
+import { effectifDeLaCompagnie } from './compagnies';
 import { draineEtapes, jeteursDe } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 
@@ -76,5 +79,20 @@ describe('Chercher à manger au camp, au cœur 5e (CRB 030 l.25)', () => {
   it('des rations au sac dispensent de cueillir', () => {
     const etapes = nuit([campeur('a', [objet('ration')])], 'beau', () => 1);
     expect(etapes.map(([kind]) => kind)).toEqual(['campement']);
+  });
+});
+
+describe('Le couchage des recrues d’une compagnie de l’IA (MyEdO/game#6362)', () => {
+  /** L'homme que la compagnie de l'IA engage de son profil, sous le catalogue `catalogue`. */
+  const engage = (catalogue: Catalogue): Combatant => {
+    const { getState } = ouvrirLeBanc({ catalogue, etat: { profilsDeCompagnie: { bande: { effectif: 1, recrues: [{ fiche: { ref: 'sous-officier' } }], periode: 60, recompense: { bareme: 'seance/bonne' } } } } });
+    getState().creerLaCompagnie('Bande', 'bande');
+    getState().avancerLeTemps(60);
+    return effectifDeLaCompagnie(getState(), getState().compagnies[getState().compagnies.length - 1].id)[0];
+  };
+
+  it('au cœur 5e la recrue apporte le sien ; au cœur 4e, où le Test du camp abrite, elle n’en a pas', () => {
+    expect(sansMaterielDeCamp([engage(catalogueDuJeu5e())])).toEqual([]);
+    expect(sansMaterielDeCamp([engage(catalogueDuBanc())])).toHaveLength(1);
   });
 });
