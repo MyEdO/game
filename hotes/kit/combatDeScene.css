@@ -126,6 +126,7 @@
   .gs-combat .gs-gestes-du-tour > .gs-geste:nth-child(n+2) { font-size: 11px; line-height: 12px; }
   .gs-console > .gs-rapides { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 0; }
   .gs-combat .gs-rapides .gs-geste { gap: 3px; font-size: 11.5px; line-height: 12px; }
+  .gs-combat .gs-rapides .gs-geste > span { -webkit-line-clamp: 3; }
   .gs-combat .gs-medaillon > .gs-touche { display: none; }
   .gs-combat > .gs-liste:has(.gs-autres) { width: auto; }
   .gs-combat > .gs-liste { left: 12px; right: 12px; bottom: 208px; width: auto; max-height: calc(100% - 320px); transform: none; }
