@@ -190,7 +190,7 @@ describe('Exposition et privations au cœur 5e', () => {
     }
     expect(drDExposition(h, 'chaleur', catalogue, true)).toMatchObject([{ dr: 1 }]);
     expect(drDExposition(h, 'froid', composer(documents, { coeur: '4e', regles: {} }), true)).toEqual([]);
-    h.items = [{ ...sac, capabilities: { isShelter: true } }];
+    h.items = [{ ...sac, capabilities: { placesDAbri: 4 } }];
     expect(drDExposition(h, 'froid', catalogue, true)).toEqual([]);
   });
 

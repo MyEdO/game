@@ -1,7 +1,14 @@
 import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 import { nommerChamps, nommerNoeud, metaDesChamps, variante } from '../meta';
 import { z } from 'zod';
-import { avecApparenceDObjetDonne, objetDonneSchema, objetDonneSpecialisableSchema, sortTireSchema, mainSchema } from '../valeurs/objets';
+import {
+  avecApparenceDObjetDonne,
+  objetDonneSchema,
+  objetDonneSpecialisableSchema,
+  sortTireSchema,
+  mainSchema,
+  faisceauDeLampeSchema,
+} from '../valeurs/objets';
 import { blessureNommeeSchema } from '../valeurs/combat';
 import {
   effetDurableSchema,
@@ -927,7 +934,7 @@ export const DECLARATIONS_D_OPS = {
     value: z.number().int().positive().optional(),
   }), { value: { label: "valeur au Test d’attaque", hint: "Celle que le porteur compte au moins ; absente : la sienne" }, op: { label: "opération"  }, label: { label: "libellé" , texte: { regime: "designation"} }, damage: { label: "dégâts" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, plusBF: { label: "ajouter le Bonus de Force" }, bare: { label: "à mains nues" }, qualities: { label: "qualités" , texte: { regime: "technique"} }, attackKind: { label: "type d’attaque" }, subType: { label: "sous-type" , texte: { regime: "technique"} } }),
   /** `feu` : ISS 12 l.10-28 ; `perceLesTenebres` : VDM 07 l.341-354 */
-  light: nommerChamps(z.strictObject({ op: z.literal('light'), radiusM: formuleSansTirageSchema, dirigee: z.literal(true).optional(), feu: z.literal(true).optional(), perceLesTenebres: z.literal(true).optional(), tone: ref('lightTone').optional() }), { op: { label: "opération"  }, feu: { label: "flamme nue", hint: "Le vent et les sorts l’éteignent" }, perceLesTenebres: { label: "perce les ténèbres", hint: "Aucune zone de ténèbres n’obscurcit son rayon" }, radiusM: { label: "rayon (m)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, dirigee: { label: "lumière dirigée", hint: "Elle n’éblouit pas son porteur" }, tone: { label: "ton" , texte: { regime: "technique"} } }),
+  light: nommerChamps(z.strictObject({ op: z.literal('light'), radiusM: formuleSansTirageSchema, faisceau: faisceauDeLampeSchema.optional(), feu: z.literal(true).optional(), perceLesTenebres: z.literal(true).optional(), tone: ref('lightTone').optional() }), { op: { label: "opération"  }, feu: { label: "flamme nue", hint: "Le vent et les sorts l’éteignent" }, perceLesTenebres: { label: "perce les ténèbres", hint: "Aucune zone de ténèbres n’obscurcit son rayon" }, radiusM: { label: "rayon (m)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, faisceau: { label: "faisceau", hint: "Ses obturateurs la dirigent ainsi, ou l’obscurcissent" }, tone: { label: "ton" , texte: { regime: "technique"} } }),
   /** `altitude` — passif : le porteur se tient à `m` mètres au-dessus du sol (`placeCombatant`), ou à la hauteur du lanceur (`comme`). VDM 06 l.391 ; VDM 04 l.316 */
   altitude: nommerChamps(z.strictObject({ op: z.literal('altitude'), m: formulaSchema.optional(), comme: enumNomme({ lanceur: 'le lanceur' }).optional() })
     .refine((o) => (o.m === undefined) !== (o.comme === undefined), { path: ['m'], message: 'altitude : une hauteur « m », ou « comme » qui.' }), { op: { label: "opération" }, comme: { label: "à la hauteur de" }, m: { label: "hauteur (m)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),

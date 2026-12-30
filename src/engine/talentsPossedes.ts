@@ -233,12 +233,12 @@ export function matchApplies(
 /** Le DR qu'un Niveau de Talent donne au Test réussi que vise sa ligne « Tests ». LDB 10 l.19 ; CRB 021 l.5 */
 const drParNiveauDeTalent = (cat: Catalogue): number => entreeDe('regles', 'niveaux-de-talent', cat)?.drParNiveau ?? 0;
 
-/** La ligne « Tests » du Talent `def` à montrer sous `cat` ; `null` quand rien n'y joue : aucun match n'y donne quoi que ce
+/** La ligne « Tests » du Talent `def` à montrer sous `cat` ; `undefined` quand rien n'y joue : aucun match n'y donne quoi que ce
  *  soit, et le Niveau n'y vaut aucun DR. LDB 10 l.19 ; CRB 021 l.5 */
 export function ligneTestsEnVigueur(def: EntreeDuDataset<'talents'>, cat: Catalogue): EntreeDuDataset<'talents'>['test'] {
   const matches = def.test?.matches ?? [];
   const joue = matches.length === 0 || matches.some((m) => m.manual || m.donne) || drParNiveauDeTalent(cat) > 0;
-  return joue ? def.test : null;
+  return joue ? def.test : undefined;
 }
 
 /** Le DR que les Niveaux des Talents possédés de `c` donnent au Test `q`, chacun au nom de son Talent : par Niveau, celui de

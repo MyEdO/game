@@ -49,7 +49,7 @@ const CATALOGUE_DU_VOL = ((): Catalogue => {
   const base = livreDe(catalogueDuBanc());
   return catalogueDeTest({
     ...base,
-    'talents.json': [...(base['talents.json'] ?? []), { id: VOL_D_AVANTAGE, type: 'talents', label: 'Vol d’Avantage de la fixture', max: 1, test: null, combat: { stealAdvantage: true }, source: { book: 'livre-de-base', page: 1 } }],
+    'talents.json': [...(base['talents.json'] ?? []), { id: VOL_D_AVANTAGE, type: 'talents', label: 'Vol d’Avantage de la fixture', max: 1, combat: { stealAdvantage: true }, source: { book: 'livre-de-base', page: 1 } }],
   });
 })();
 const avecMomentum = (id: string): Combatant => combattantDeTest({ id, label: id, advantage: elanFixe(1) });

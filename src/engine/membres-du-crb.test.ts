@@ -4,12 +4,13 @@ import { composer } from '../data/schemas/catalogue/catalogue';
 import { idDeFixtureSousCatalogue, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { consolidateAmputations, permanentAmputations, poserLesSequelles, tickTraumaRecovery } from './trauma';
-import { partieDuBrasInutilisable } from './bras';
+import { partieDuBrasInutilisable, prosthesisCancels } from './bras';
 import { peutTenter } from './skills';
 import { drDePrise } from './sequellesDuTest';
 import { sansEsquive } from './jambes';
 import { effectiveMovement } from './encumbrance';
-import type { Combatant, HitLocation } from './types';
+import type { Combatant, HitLocation, ItemInstance } from './types';
+import { effectiveChar } from './characteristics';
 import { TAILLES_DU_BANC } from './tailles.testkit';
 
 const source = { book: 'livre-de-base', page: 1 };
@@ -25,7 +26,7 @@ const livre: LivreDeTest = {
   ],
   'encumbranceTiers.json': [{
     id: 'leger', type: 'encumbranceTiers', label: 'Test', source,
-    tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, agilityFloor: null, travelFatigue: 0, extenueSupplementaire: 0, immobile: false,
+    tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, travelFatigue: 0, extenueSupplementaire: 0, immobile: false,
   }],
   'traumas.json': [
     fiche('doigt-ampute', { atteinte: 'doigts', seuilEscalade: 5 }, { portee: 'localisation', escalade: { atLeast: 4, versTraumaId: 'main-bras-ampute', mode: 'remplace' } }),
@@ -64,6 +65,39 @@ it('les orteils comptent dans le pied du même côté, le deuxième pied ne reti
   perdre(c, 'membre-inferieur-ampute', 'jambeD');
   consolidateAmputations(c, cat);
   expect([effectiveMovement(c, cat), c.characteristics.agilite, c.characteristics['capacite-de-combat']]).toEqual([1, 33, 20]);
+});
+
+it('la prothèse portée rend la Sociabilité que les dents ont prise à la base, et la reprend ôtée (CRB 098 l.28)', () => {
+  const c = combattantDeTest({ characteristics: { sociabilite: 40 } });
+  perdre(c, 'perte-du-temoin', 'tete', 6);
+  const sociabilite = () => effectiveChar(c, 'sociabilite', cat);
+  expect([c.characteristics.sociabilite, sociabilite()]).toEqual([37, 37]);
+  c.traumas![0].prosthesis = [{ id: 'dents-du-temoin', cancels: 'all' }];
+  c.items = [{ uid: 'dents', trappingId: 'dents-du-temoin', label: 'Dents du témoin', equipped: true } as ItemInstance];
+  expect([c.characteristics.sociabilite, sociabilite()]).toEqual([37, 40]);
+  c.items[0].equipped = false;
+  expect(sociabilite()).toBe(37);
+});
+
+it('une prothèse entraînée rend l’usage du pied, jamais la CC ni l’Agilité que sa perte a prises (CRB 098 l.22 ; CRB 038 l.276)', () => {
+  const c = combattantDeTest({ characteristics: { agilite: 48, 'capacite-de-combat': 35 } });
+  perdre(c, 'membre-inferieur-ampute', 'jambeG');
+  c.traumas![0].prosthesis = [{ id: 'jambe-du-temoin', cancels: 'movement' }];
+  c.items = [{ uid: 'jambe', trappingId: 'jambe-du-temoin', label: 'Jambe du témoin', equipped: true, prosthesisTrained: true } as ItemInstance];
+  expect([effectiveChar(c, 'agilite', cat), effectiveChar(c, 'capacite-de-combat', cat)]).toEqual([38, 25]);
+});
+
+it('une prothèse sert un membre perdu, deux en demandent deux (CRB 098 l.22-26)', () => {
+  const c = combattantDeTest();
+  perdre(c, 'membre-inferieur-ampute', 'jambeG');
+  perdre(c, 'membre-inferieur-ampute', 'jambeD');
+  for (const t of c.traumas!) t.prosthesis = [{ id: 'jambe-du-temoin', cancels: 'movement' }];
+  const jambe = (uid: string) => ({ uid, trappingId: 'jambe-du-temoin', label: 'Jambe du témoin', equipped: true, prosthesisTrained: true }) as ItemInstance;
+  const servies = () => c.traumas!.map((t) => prosthesisCancels(c, t, 'movement'));
+  c.items = [jambe('une')];
+  expect(servies()).toEqual([true, false]);
+  c.items.push(jambe('deux'));
+  expect(servies()).toEqual([true, true]);
 });
 
 it('à échéance le pied perdu débite la base, la jambe inutilisable interdit aussi l’Esquive', () => {

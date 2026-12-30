@@ -162,7 +162,7 @@ const doc = document(
   },
   // LDB 07 l.26 ; LDB 07 l.41-43 ; LDB 07 l.82.
   {
-    variantes: ['label', 'labelF', 'skills', 'gain', 'talents', 'trappings', 'possessionsRequises', 'characteristics', 'statut', 'source'],
+    variantes: ['skills', 'gain', 'talents', 'trappings', 'possessionsRequises', 'characteristics', 'statut', 'source'],
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
         refuserLAccesMuet(v as Parameters<typeof refuserLAccesMuet>[0], ctx, 'un Niveau');

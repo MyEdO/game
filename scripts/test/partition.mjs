@@ -663,7 +663,6 @@ export const TETE_DE_LA_SUITE = Object.freeze({
   'projets/atelier-pnj/suites/encadre-et-gestes.test.ts': 15_537,
   'src/hote/rencontre.hors-store.test.ts': 15_249,
   'src/coupe-au-caractere-guard.test.ts': 15_081,
-  'src/noyau/armement-aa.hors-store.test.ts': 14_922,
   'src/noyau/travel-flow.hors-store.test.ts': 14_602,
   'src/hote/brouillonEcrit.hors-store.test.ts': 14_430,
   'src/noyau/expedition-accompagnee.hors-store.test.ts': 14_335,

@@ -2,6 +2,7 @@ import type { Combatant, ItemInstance, Weapon, WeaponLoadout, Main } from '../ty
 import { applyEnchants } from '../weaponDamage';
 import { partieDuBrasInutilisable } from '../bras';
 import { cannotWieldTwoHanded, handAmputated } from '../trauma';
+import { mainsDesContenants } from './contenants';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { groupeDeSiege, qualityInstance } from '../../data/schemas/catalogue/objets';
@@ -121,8 +122,16 @@ function projeterLArmeDeLObjet(
   return applyEnchants(appliquerProfilDuTrait(arme, profil, cat, objet), it.enchants ?? []);
 }
 
-/** Le set attribue sa case principale à la seule main restante. LDB 18 l.263 */
+/** Les cases qu'un set de `c` peut garnir : ses mains valides (`mainsValides`), la secondaire puis la principale cédées aux
+ *  contenants qu'il porte à la main (`mainsDesContenants`). LDB 64 l.31-35 ; CRB 088 l.35-37 */
 export function casesDeMain(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Record<Main, boolean> {
+  const { main, secondaire } = mainsValides(c, cat);
+  const libres = Number(main) + Number(secondaire) - mainsDesContenants(c, cat);
+  return { main: main && libres > 0, secondaire: secondaire && libres > Number(main) };
+}
+
+/** Le set attribue sa case principale à la seule main restante. LDB 18 l.263 */
+function mainsValides(c: Combatant, cat: Catalogue): Record<Main, boolean> {
   // En cas de perte localisée, l'autre emplacement garde sa main réelle. CRB 038 l.260+280
   const main = partieDuBrasInutilisable(c, 'main');
   const secondairePerdue = partieDuBrasInutilisable(c, 'secondaire');

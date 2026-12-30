@@ -72,11 +72,10 @@ import { type CouvertDuJour, caleDuGroupe, reservistesAuCamp } from './entretien
 import { type DeferredUpkeepTest, differe, testDeLaBeteNegligee, testDeLInfection } from './entretien/tests';
 import { runDailyUpkeep } from './upkeep';
 import {
-  exposureTestCount,
   fixerLEcheanceDExposition,
   heaviestPossession,
   mettreALAbri,
-  partyHasTent,
+  abritesParLaTente,
   perilDExposition,
   dropHeaviestPossession,
   type ExposureKind,
@@ -629,10 +628,11 @@ function ordreDuPourvoi(campeurs: readonly Combatant[], cat: Catalogue): Combata
 }
 
 /** Le camp des `campeurs` d'une compagnie, à l'aube du jour `day` : l'étape de son premier testeur (`etapeDuCamp`) parmi ceux
- *  que le Test aurait à pourvoir ; sous une tente (`partyHasTent`), qui a ses vivres
+ *  que le Test aurait à pourvoir ; sous une tente (`abritesParLaTente`), qui a ses vivres
  *  (`aCourtDeVivres`) est déjà pourvu, valeur maison. LDB 09 l.554 ; LDB 12 l.189 ; MyEdO/game#6112 ; MyEdO/game#7616 */
 export function etapesDuCamp(campeurs: Combatant[], camp: Pick<ChaineDuCamp, 'day' | 'difficulte' | 'expose'>, cat: Catalogue): BuiltCascadeStep[] {
-  const demunis = partyHasTent(campeurs) ? aCourtDeVivres(campeurs, vivresAssuresParmi(campeurs) ? 0 : 1, cat) : campeurs;
+  const sousLaTente = abritesParLaTente(campeurs), aCourt = aCourtDeVivres(campeurs, vivresAssuresParmi(campeurs) ? 0 : 1, cat);
+  const demunis = campeurs.filter((h) => !sousLaTente.includes(h.id) || aCourt.includes(h));
   const pourvus = campeurs.filter((h) => !demunis.includes(h)).map((h) => h.id);
   const st = etapeDuCamp(demunis, { ...camp, campeurs: campeurs.map((h) => h.id), pourvus, testes: [] }, cat);
   return st ? [st] : [];
@@ -668,8 +668,8 @@ function expositionDuCamp(get: Get, ids: readonly string[], pourvus: readonly st
   if (nuit.severite === 'clement') return [];
   const engages = party.flatMap((h) => (ids.includes(h.id) ? [h.id] : []));
   return [true, false].flatMap((abrite) => {
-    const campeurs = engages.filter((id) => (nuit.tente || pourvus.includes(id)) === abrite);
-    const tests = exposureTestCount(nuit.severite, abrite, catalogue);
+    const campeurs = engages.filter((id) => (nuit.abrites.includes(id) || pourvus.includes(id)) === abrite);
+    const tests = nuit.tests(abrite);
     if (abrite && !tests) ecrireAuJournal(campeursVivants(get, campeurs).flatMap((h) => mettreALAbri(h, catalogue)));
     const { bande, applique } = buildExposureBand(get, campeurs, nuit, tests, abrite ? { id: 'exposition-nocturne-abrites' } : {});
     ecrireAuJournal(applique);
@@ -768,7 +768,7 @@ function protegerAuCoucher(get: Get, p: PendingRest): void {
     const couchage = p.perHero[h.id]?.lodging;
     if (!couchage || !h.activeEffects?.some(perilDExposition)) continue;
     const nuit = expositionDeLaNuit(get);
-    if (couchage !== 'dehors' || (nuit.tente && !nuit.tests)) {
+    if (couchage !== 'dehors' || (nuit.abrites.includes(h.id) && !nuit.tests(true))) {
       const abri = mettreALAbri(h, get().catalogue);
       if (abri.length) get().ecrireAuJournal(abri);
     }
@@ -854,7 +854,7 @@ function construireLesEtapesDeLaNuitReglee(
   if (campeurs.length) {
     const day = dayIndex(pas.fin);
     const nuit = expositionDeLaNuit(get);
-    if (nuit.tente && nuit.severite !== 'clement') log.push(entreeDeGeste(null, { verbe: 'monterLaTente' }));
+    if (nuit.abrites.length && nuit.severite !== 'clement') log.push(entreeDeGeste(null, { verbe: 'monterLaTente' }));
     const ids = campeurs.map((h) => h.id);
     const camp = p.campAuCoucher ? [] : etapesDuCampDuGroupe(get, campeurs, day, true);
     for (const h of campeursVivants(get, p.campAuCoucher?.aResister ?? [])) pousseSi(steps, etapeDeResistanceDuCamp(h, day, catalogue));
@@ -1329,7 +1329,7 @@ export function openRestNight(
     const campeurs = campeursDeLaNuit(get, p, aube);
     if (campeurs.some((h) => h.activeEffects?.some(perilDExposition))) {
       const nuit = expositionDeLaNuit(get);
-      if (!nuit.tente && nuit.severite !== 'clement' && !exposureTestCount(nuit.severite, true, catalogue)) {
+      if (campeurs.some((h) => !nuit.abrites.includes(h.id)) && nuit.severite !== 'clement' && !nuit.tests(true)) {
         const steps = nightBands(etapesDuCampDuGroupe(get, campeurs, dayIndex(aube)), get);
         if (steps.length) {
           startCascade(get, set, {

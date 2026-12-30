@@ -111,7 +111,7 @@ const leveesDuSort = (spellId: string, cat: Catalogue): EffectTrigger[] => {
 };
 
 /** `c` porte-t-il une tenue ou une armure, sous laquelle une mutation échappe au regard ? VDM 04 l.533 */
-const enTenue = (c: Combatant): boolean => (c.items ?? []).some((i) => !!i.equipped && sePorteAReception(i));
+const enTenue = (c: Combatant): boolean => (c.items ?? []).some((i) => !!i.equipped && !i.container && sePorteAReception(i));
 
 /** Les maléfices que porte `c`, chacun avec ce qu'il lui reste et ce qui le lève. RM 48 l.51 */
 const maleficesDe = (c: Combatant, cat: Catalogue): MaleficeRevele[] => sortsActifs([c], [], cat).filter(({ spellId }) => estUnMalefice(spellId, cat)).map(({ spellId }) => {

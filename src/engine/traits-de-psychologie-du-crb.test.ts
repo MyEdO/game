@@ -61,12 +61,12 @@ const TRAITS = [
 ];
 
 /** Un Talent de fixture : ses champs de base sourcés au LDB, et ceux de sa variante du cœur 5e sourcée au CRB. */
-const talent = (id: string, base: object, v5e: object) => ({ id, type: 'talents', label: id, max: 1, test: null, source: sourceDuCoeur('4e'), ...base, variants: [{ ...V5E, ...v5e }] });
+const talent = (id: string, base: object, v5e: object) => ({ id, type: 'talents', label: id, max: 1, source: sourceDuCoeur('4e'), ...base, variants: [{ ...V5E, ...v5e }] });
 
 const TALENTS = [
   ...livre['talents.json'],
   {
-    id: 'sans-peur', type: 'talents', label: 'Sans peur', max: 1, test: null, source: sourceDuCoeur('4e'),
+    id: 'sans-peur', type: 'talents', label: 'Sans peur', max: 1, source: sourceDuCoeur('4e'),
     specsSource: 'groupesDAppartenance', combat: { fearImmune: true },
     variants: [{ ...V5E, combat: {}, passive: [{ op: 'immunitePsy', psychTypes: ['peur'] }] }],
   },

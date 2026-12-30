@@ -356,6 +356,8 @@ const doc = document(
     /** LDB 67 l.13 ; CRB 091 l.9 */
     roundsDeTraitement: z.number().int().min(2).optional(),
     container: contenantSchema.optional(),
+    /** LDB 64 ; CRB 088 l.25-41 */
+    litres: z.number().positive().optional(),
     /** VDM 02 l.165 */
     niPerGram: z.number().optional(),
     /** VDM 02 l.163-165 */
@@ -423,7 +425,7 @@ const doc = document(
     qualitesHorsArme: { label: 'Qualités hors de ses armes', hint: 'Ce que la munition donne à une arme de sa famille qui ne la nomme pas ; présent, une telle arme la charge, sur choix seulement' },
     rangement: { label: 'Rangement', hint: 'Emplacement du corps où l’objet porté se range hors des mains' },
     traverse: { label: 'Traverse une file', hint: 'Sous la règle optionnelle « Un boulet traverse une file », la munition frappe qui se tient derrière sa cible' },
-    packSize: { label: 'Taille du lot', hint: 'Nombre d’unités vendues ensemble (munitions groupées)' },
+    packSize: { label: 'Taille du lot', hint: 'Nombre d’unités vendues ensemble' },
     categorie: {
       label: 'Catégorie',
       hint: 'Catégorie de catalogue : arme de mêlée, arme à distance, munition, armure ou possession',
@@ -511,6 +513,7 @@ const doc = document(
     recharge: { label: 'Recharge', hint: 'Usages de l’objet par période, comptés sur chaque exemplaire : l’usage ne le consomme pas' },
     roundsDeTraitement: { label: 'Durée du traitement (Rounds)', hint: 'Le Test de soin se joue au dernier de ces Rounds, chacun coûtant l’Action du soigneur ; absent : un Round' },
     container: { label: 'Capacité de contenant', hint: 'Quantité que l’objet peut ranger' },
+    litres: { label: 'Contenance en litres', hint: 'Ce que l’objet tient de liquide' },
     niPerGram: {
       label: 'NI par gramme',
       hint: 'Niveau d’Incantation qu’un gramme de la matière apporte à un Test d’Incantation/Focalisation (malepierre)',

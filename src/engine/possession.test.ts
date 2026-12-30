@@ -65,7 +65,7 @@ const cat = catalogueDeTest({
     { id: 'taille', type: 'traits', label: 'Taille', specsSource: 'sizes', source },
     { id: 'dresse-monture', type: 'traits', label: 'Dressé (Monture)', capabilities: { monture: true }, source },
   ],
-  'talents.json': [{ id: 'petit', type: 'talents', label: 'Petit', max: 1, test: null, specs: [], size: 'petite', source }],
+  'talents.json': [{ id: 'petit', type: 'talents', label: 'Petit', max: 1, specs: [], size: 'petite', source }],
   'sizes.json': {
     id: 'sizes', type: 'sizes', value: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Barèmes de test', source,
     blessures: BLESSURES_DU_BANC, cranCRB: { minuscule: 0, tresPetite: 0, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 },

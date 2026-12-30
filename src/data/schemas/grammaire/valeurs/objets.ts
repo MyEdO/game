@@ -14,16 +14,28 @@ import { INSTANCIABLE_PAR_ID } from '../sousListes';
 import { enumNomme } from './enums';
 import type { couleursSchema } from './apparence';
 
-/** Un palier d'entraînement à une prothèse (`prosthesisTraining`), son coût en XP et ce qu'il réduit ou accorde. LDB 73 l.19/23 */
-export const entrainementDeProtheseSchema = nommerChamps(z.strictObject({ px: z.number(), label: z.string(), reduces: z.number().optional(), grants: z.enum(['movement', 'all']).optional() }), {
+/** Un palier d'entraînement à une prothèse (`prosthesisTraining`), son coût en XP et ce qu'il réduit ou accorde. LDB 73 l.19/23 ; CRB 098 l.22-26 */
+export const entrainementDeProtheseSchema = nommerChamps(z.strictObject({ px: z.number(), label: z.string(), reduces: z.number().optional(), reduitDR: z.number().int().min(1).optional(), grants: z.enum(['movement', 'all']).optional() }), {
   px: { label: 'Points d’Expérience' },
   label: { label: 'Libellé' },
   reduces: { label: 'Réductions' },
+  reduitDR: { label: 'Réduction en DR' },
   grants: { label: 'Accorde' },
 });
 
-/** La contenance d'un contenant (`container`). */
-export const contenantSchema = nommerChamps(z.strictObject({ capacity: z.number() }), { capacity: { label: 'Capacité' } });
+/** Un contenant (`container`) : ce qu'il range, où il se porte, les mains qu'il prend garni et plein.
+ *  LDB 64 ; CRB 088 l.23-41 */
+export const contenantSchema = nommerChamps(z.strictObject({
+  capacity: z.number(),
+  porte: enumNomme({ dos: 'Au dos', bandouliere: 'En bandoulière' }).optional(),
+  mains: z.literal(1).optional(),
+  mainsPlein: z.literal(2).optional(),
+}), {
+  capacity: { label: 'Capacité' },
+  porte: { label: 'Se porte', hint: 'Où il se porte ; porté, il pèse comme un vêtement' },
+  mains: { label: 'Mains prises', hint: 'Mains que prend le contenant garni' },
+  mainsPlein: { label: 'Mains prises, plein' },
+});
 
 /** La main d'un objet tenu ou d'une arme, UNE déclaration : `defs/personnages/presets-de-personnage.ts` (`prises`) et
  *  `grammaire/mecanique/` (`weaponHand`). */
@@ -158,3 +170,12 @@ export const formeDeTeteSchema = enumNomme(LIBELLES_DES_FORMES_DE_TETE);
  *  déclaration pour `defs/personnages/presets-de-personnage.ts` et `defs/sante/mutations.ts`. */
 export const formesDeTeteSchema = z.partialRecord(formeDeTeteSchema, z.number().min(0).max(1));
 export type FormesDeTete = z.infer<typeof formesDeTeteSchema>;
+
+/** Ce que devient une lumière que ses obturateurs dirigent : sa portée et l'arc qu'elle éclaire. LDB 74 l.55 ; CRB 100 l.60 */
+export const faisceauDeLampeSchema = nommerChamps(z.strictObject({ radiusM: z.number().positive(), arcDeg: z.number().positive().max(360) }), {
+  radiusM: { label: 'Portée (m)' }, arcDeg: { label: 'Arc (degrés)' },
+});
+
+/** Ce que ses obturateurs font d'une lampe à `faisceau` : ouverts, elle éclaire à la ronde. LDB 74 l.55 ; CRB 100 l.60 */
+export const reglageDeLampeSchema = enumNomme({ ouverte: 'Éclairer à la ronde', dirigee: 'Diriger sa lumière', obscurcie: 'L’obscurcir' });
+export type ReglageDeLampe = z.infer<typeof reglageDeLampeSchema>;

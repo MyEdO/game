@@ -91,7 +91,7 @@ describe('le match d’un Talent qui donne l’Avantage (CRB 021)', () => {
     expect(sourcesDAvantage(c, sujet, () => false, cat)).toEqual([]);
     const { toute, reussite } = drDuPorteur(c, { teste: sujet }, false, {}, cat);
     expect([talentTestSLBonus(c, sujet, () => false, cat), sommeDesModificateursDR([...toute, ...reussite])]).toEqual([dr, dr]);
-    expect(ligneTestsEnVigueur(entreeDe('talents', 'au-dr', cat)!, cat)).toEqual(dr ? def.test : null);
+    expect(ligneTestsEnVigueur(entreeDe('talents', 'au-dr', cat)!, cat)).toEqual(dr ? def.test : undefined);
   });
 });
 

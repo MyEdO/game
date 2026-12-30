@@ -23,7 +23,7 @@ const carriere = (id: string, champs: object = {}) => ({ id, type: 'careers', la
 const niveaux = (id: string, talent?: object) => niveauxDeTest(id as never, 1, 2).map((n) => (n.niveau === 2 && talent ? { ...n, talents: [talent] } : n));
 
 const CAT = catalogueDeTest({
-  'talents.json': [{ id: ARCANES, type: 'talents', label: 'Arcanes', source, max: null, test: null, specsSource: 'arcaneDomains', grantsArcaneDomain: true, combat: { castingKind: 'arcane', apprentissage: { offerts: 0, cout: 100, pas: 100, tranche: 5 } } }],
+  'talents.json': [{ id: ARCANES, type: 'talents', label: 'Arcanes', source, max: null, specsSource: 'arcaneDomains', grantsArcaneDomain: true, combat: { castingKind: 'arcane', apprentissage: { offerts: 0, cout: 100, pas: 100, tranche: 5 } } }],
   'domains.json': [{ id: 'cieux', type: 'domains', label: 'Cieux' }, { id: 'metal', type: 'domains', label: 'Métal' }],
   'spells.json': [sort(ADMIS, 'cieux'), sort(AUTRE, 'cieux'), sort(COMMUN), sort(METAL, 'metal')],
   'careers.json': [carriere(BORNEE, { talentBorne: { talent: { id: ARCANES, spec: 'cieux' }, spells: [ADMIS] } }), ...[MEME_LORE, AU_CHOIX, AUTRE_LORE, SANS_MAGIE].map((id) => carriere(id))],

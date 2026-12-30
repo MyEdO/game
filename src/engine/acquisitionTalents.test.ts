@@ -10,9 +10,9 @@ describe('acquisition de Talent sous le catalogue passé', () => {
     const source = { book: 'livre-de-base', page: 1 } as const;
     const cat = catalogueDeTest({
       'talents.json': [
-        { id: limite, type: 'talents', label: 'Talent plafonné', source, max: { bonusOf: 'force' }, test: null },
+        { id: limite, type: 'talents', label: 'Talent plafonné', source, max: { bonusOf: 'force' } },
         {
-          id: renfort, type: 'talents', label: 'Renfort', source, max: 1, test: null,
+          id: renfort, type: 'talents', label: 'Renfort', source, max: 1,
           passive: [{ op: 'charMod', characteristic: 'force', mod: 1 }],
         },
       ],

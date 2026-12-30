@@ -25,7 +25,7 @@ const CAT = catalogueDeTest({ ...LIVRE_DES_COMPETENCES, 'spells.json': [sort('so
 const CAT_5E = catalogueDeTest({ ...livreDe(CAT), coeur: '5e' });
 
 const TALENT = 'talent-de-fixture';
-const CAT_ENTIER = catalogueAvec({ 'talents.json': [{ id: TALENT, type: 'talents', label: 'Talent de fixture', source, max: 3, test: null }] });
+const CAT_ENTIER = catalogueAvec({ 'talents.json': [{ id: TALENT, type: 'talents', label: 'Talent de fixture', source, max: 3 }] });
 
 const hero = (p: Parameters<typeof combattantDeTest>[0] = {}): Combatant =>
   combattantDeTest({ id: 'h', label: 'H', characteristics: { force: 40, endurance: 40, sociabilite: 40, initiative: 40 }, ...p });

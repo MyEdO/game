@@ -11,7 +11,8 @@ import { catalogueDu } from '../../../engine/catalogueDu';
 import { ecrireLesPorteurs, objetsDuPorteur, porteurDeLObjet, resolveCarrier, utilisateurDeLObjet } from '../../monde/carrier';
 import { garanti } from '../../../lib/garanti';
 import { actorIn, ecrireActeur, inBattleId } from '../../monde/combatants';
-import { casqueAVisiere, refusDuMecanisme } from '../../../engine/items/mecanisme';
+import { aDesObturateurs, casqueAVisiere, refusDuMecanisme } from '../../../engine/items/mecanisme';
+import type { ReglageDeLampe } from '../../../data/schemas/grammaire/valeurs/objets';
 import { armeADistanceParDefaut, ciblesAAsperger, refusDeLOffreHorsDuTour } from '../../actionRegistry';
 import { qualiteACapacite } from '../../../engine/qualities/dispatch';
 import { fermetureDuReveil, objetsEnMain, reveiller, runesDormantesDe } from '../../defautsDeRune';
@@ -92,6 +93,17 @@ export function refusDeBasculerLaVisiere(s: Jeu & Partial<CatalogueDeLaPartie>, 
   return it && qualiteACapacite(it, 'visiere', cat) ? refusDuMecanisme(it, cat) : { motif: 'noVisor' };
 }
 
+/** Refus de régler les obturateurs de la lampe `uid` : personne ne la porte ; une lampe sans obturateurs (op `light`, `faisceau`) ;
+ *  en combat, le tour du porteur (`refusDuTourDe`). Verdict UNIQUE de `reglerLaLampe` et de son offre (`gestesDeLObjet`).
+ *  LDB 74 l.55 ; CRB 100 l.60 */
+export function refusDeReglerLaLampe(s: Jeu & Partial<CatalogueDeLaPartie>, uid: string): RaisonDuRefus | null {
+  const porteurId = porteurDeLObjet(s, uid);
+  if (porteurId === undefined) return { motif: 'objetSansPorteur' };
+  const it = objetsDuPorteur(garanti(resolveCarrier(s, porteurId), porteurId, 'porteur')).find((i) => i.uid === uid);
+  if (!it || !aDesObturateurs(it)) return { motif: 'sansObturateurs' };
+  return s.battle ? refusDuTourDe(s, porteurId, { motif: 'inventoryLocked' }) : null;
+}
+
 /** Refus de réveiller la rune `rune` de l'objet `uid` que `porteurId` porte ou sert : hors d'un combat ou éveillée, aucune ne dort de
  *  son caprice ; la pause du premier Round passée, le tour (`refusDuTourDe`) ; la Chance (`fermetureDuReveil`). Verdict UNIQUE de
  *  `reveillerLaRune` et de son offre (`gestesDeLObjet`). DPG 33 l.60 */
@@ -149,6 +161,16 @@ export function gestesDEquipement(get: Get, set: Set) {
       if (!active) return;
       active.aiming = false; // une autre action que le tir gâche la visée
       set({ battle: { ...markActed(get, set), action: null, log: prolonger(get(), get().battle!.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'visiere' } })]) } });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+    /** Règle les obturateurs de la lampe `uid`, sans Action en combat : le livre n'en demande pas. LDB 74 l.55 ; CRB 100 l.60 */
+    reglerLaLampe: (uid: string, reglage: ReglageDeLampe) => {
+      const s = get();
+      const refus = refusDeReglerLaLampe(s, uid);
+      if (refus) return void refuserGesteDuSiege(get, set, refus);
+      set(ecrireLesPorteurs(s, {
+        [porteurDeLObjet(s, uid)!]: (items) => items.map((i) => (i.uid === uid ? { ...i, reglageDeLampe: reglage === 'ouverte' ? undefined : reglage } : i)),
+      }, s.catalogue));
       bus.emit(EVT.SCENE_DIRTY);
     },
     /** Réveille contre 1 point de Chance la rune capricieuse `rune` de l'objet `uid`, jusqu'à la fin du combat. DPG 33 l.60 */

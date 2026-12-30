@@ -315,7 +315,7 @@ describe('visionDuMonde — le plan `toit` porte l’état du pied de chaque nap
   /** Les octets du masque, vu depuis `pos` (couche 0), de jour, avec `explored` en mémoire de carte. */
   const octets = (pos: { x: number; y: number }, explored: string[] = []) => {
     const sc = scene();
-    const vision = visionDuMonde({ catalogue: banc.getState().catalogue, scene: sc, battle: null, party: [], partyPos: pos, gameTime: 12 * 60, lightLevel: null, explored: { [sc.id]: explored } } as never);
+    const vision = visionDuMonde({ catalogue: banc.getState().catalogue, scene: sc, battle: null, party: [], facing: {}, partyPos: pos, gameTime: 12 * 60, lightLevel: null, explored: { [sc.id]: explored } } as never);
     const o = depuisBase64(vision.masque);
     return { o, plan: (rang: number, x: number, y: number) => o[(rang * H + y) * W + x] };
   };
@@ -369,7 +369,7 @@ describe('visionDuMonde — le plan `toit` porte l’état du pied de chaque nap
     const loin = { x: W - 1, y: 0 };
     const sc = scene();
     const nuit = (explored: string[]) => {
-      const vision = visionDuMonde({ scene: sc, battle: null, party: [], partyPos: loin, gameTime: 0, lightLevel: null, explored: { [sc.id]: explored } } as never);
+      const vision = visionDuMonde({ scene: sc, battle: null, party: [], facing: {}, partyPos: loin, gameTime: 0, lightLevel: null, explored: { [sc.id]: explored } } as never);
       return depuisBase64(vision.masque)[(TOIT_Z1 * H + CORPS.y) * W + CORPS.x];
     };
     expect(nuit(['2,4,0'])).toBe(128);

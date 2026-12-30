@@ -52,7 +52,7 @@ const [RIVIERE, MER] = ['riviere-de-fixture', 'mer-de-fixture'].map((id) => idDe
 const objet = (id: string) => ({ type: 'trappings', id, label: id, accord: 'masculin', categorie: 'trapping', subType: null, qualities: [], availability: null, price: null, source });
 /** Un Talent qui nourrit une personne par niveau, ou autant que le Bonus d'Initiative au cœur 5e. */
 const talent = (id: string, op: object) => ({
-  id, type: 'talents', label: id, source, test: null, specs: [], max: { bonusOf: 'initiative' },
+  id, type: 'talents', label: id, source, specs: [], max: { bonusOf: 'initiative' },
   passive: [{ op: 'nourrirLesSiens', autres: 1, ...op }],
   variants: [{ when: { coeur: '5e' }, source, max: 1, test: null, passive: [{ op: 'nourrirLesSiens', autres: { bonusOf: 'initiative' }, ...op }] }],
 });

@@ -29,7 +29,7 @@ export type ClimbPlan =
 /** `tour` : un Tour de combat, ses mètres à 0 DR (`gain`) et ceux déjà gravis ; sans lui, l'ascension entière. Une échelle ne demande
  *  de Test que dans ce Tour. LDB 15 l.53-57 · LDB 85 l.160-162 · CRB 032 l.13-15 · #4188 */
 export function planClimb(
-  scene: Scene, from: Pt, to: Pt, hasGrimpeur: boolean,
+  scene: Scene, from: Pt, to: Pt, sesMoyens: boolean,
   { fallerId, autoSucceed, appuiAdmissible, tour }: { fallerId?: string; autoSucceed?: boolean; appuiAdmissible?: (appui: Pt) => boolean; tour?: { gain: number; gravis: number; retour?: true } },
   cat: Catalogue,
 ): ClimbPlan | null {
@@ -38,7 +38,7 @@ export function planClimb(
   const echelle = climb.kind === 'ladder';
   if (echelle && !tour) return { kind: 'free' };
   if (autoSucceed) return { kind: 'free', auto: true };
-  if (!echelle && surfaceClimbImpossible(!!climb.requiresGrimpeur, hasGrimpeur)) return { kind: 'impossible' };
+  if (!echelle && surfaceClimbImpossible(!!climb.requiresGrimpeur, sesMoyens)) return { kind: 'impossible' };
 
   const chute = regle('escalade-chute-sur-echec', cat) ? chuteDEscalade(scene, from, to, tour?.gravis ?? 0, fallerId, appuiAdmissible, cat) : undefined;
   const duTour = tour && { gain: tour.gain, reste: tour.retour ? tour.gravis : metresDEscalade(scene, from, to) - tour.gravis };

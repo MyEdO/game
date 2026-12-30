@@ -37,7 +37,7 @@ describe('le NI opposé, dans la fenêtre comme dans les jets en vue', () => {
   ] as const)('%s', (_, sort, lecture, champs, ni) => {
     const catalogue = catalogueDeTest({
       ...LIVRE_D_INCANTATION, 'spells.json': [RITUEL, SORT],
-      'talents.json': [{ id: 'magie-des-arcanes', type: 'talents', label: 'Arcane de test', source: { book: 'livre-de-base', page: 1 }, max: null, test: null, combat: { castingKind: 'arcane' } }],
+      'talents.json': [{ id: 'magie-des-arcanes', type: 'talents', label: 'Arcane de test', source: { book: 'livre-de-base', page: 1 }, max: null, combat: { castingKind: 'arcane' } }],
     });
     const banc = ouvrirLeBanc();
     const mage = combattantDeTest({ id: 'mage-du-banc', skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }], ...champs } as never);

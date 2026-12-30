@@ -17,7 +17,7 @@ import { VERBES_DE_JET } from './flowVerbs';
 
 const TALENT = 'distraire-de-la-fixture';
 const DISTRAIRE = {
-  id: TALENT, type: 'talents', label: 'Distraire de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null,
+  id: TALENT, type: 'talents', label: 'Distraire de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1,
   combat: { distraire: { tests: [{ id: 'athletisme' }], contre: { id: 'calme' } } },
   variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 }, combat: { distraire: { tests: [{ id: 'athletisme' }], contre: { id: 'perception' }, range: 2 } } }],
 };

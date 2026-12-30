@@ -161,7 +161,7 @@ type EntreeAction = { id: string } & z.output<z.ZodObject<typeof champs>>;
 
 /** Champs qu'une variante de `actions.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`). LDB 13 l.106 ; #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['label', 'source', 'maison', 'gate', 'coutAction', 'coutDuCavalier'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'maison', 'gate', 'coutAction', 'coutDuCavalier'] as const;
 
 const doc = document(
   'actions',

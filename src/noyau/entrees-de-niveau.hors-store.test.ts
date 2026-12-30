@@ -37,7 +37,7 @@ const CAT = catalogueAvec({
   'careers.json': [...livre['careers.json'].map((c) => ({ ...c, races: ['humain', 'nain'] })), { ...livre['careers.json'][0], id: seconde, label: seconde, races: ['humain'], prolonge: { id: autre } }],
   'careerLevels.json': niveaux.map((n) => ({ ...n, ...CONTENU[n.id] })),
   'skills.json': COMPETENCES.map(({ id }) => ({ id, type: 'skills', label: id, characteristic: 'intelligence', acces: 'base', specs: [], source: SOURCE })),
-  'talents.json': niveaux.map((n) => ({ id: talentDe(n.id), type: 'talents', label: talentDe(n.id), max: 1, test: null, specs: [], source: SOURCE })),
+  'talents.json': niveaux.map((n) => ({ id: talentDe(n.id), type: 'talents', label: talentDe(n.id), max: 1, specs: [], source: SOURCE })),
   'activities.json': (['passageDeNiveau', 'changementDeCarriere'] as const).map((resolver) => ({ id: `entree-${resolver}`, type: 'activities', label: resolver, desc: 'Activité de test.', resolver, contexts: ['interlude'], source: sourceDuCoeur('5e') })),
 } as never);
 

@@ -36,7 +36,7 @@ import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 /** Le Talent de Distraire de la fixture : sa forme du LDB, et sa variante du cœur 5e. LDB 10 l.364 ; CRB 021 l.199 */
 const DISTRAIRE = 'distraire-de-la-fixture';
 const TALENT_DISTRAIRE = {
-  id: DISTRAIRE, type: 'talents', label: 'Distraire de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null,
+  id: DISTRAIRE, type: 'talents', label: 'Distraire de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1,
   combat: { distraire: { tests: [{ id: 'athletisme' }], contre: { id: 'calme' } } },
   effects: [{ trigger: 'onDistraction', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'effetDurable', effet: 'distrait', durationRounds: 2, finDeRencontre: true }] } } }],
   variants: [{
@@ -174,7 +174,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
     });
 
     it('au cœur 4e sous l’Avantage de groupe, l’op `spendAdvantage` d’un Talent déclenché par le Distraire vide la réserve du camp de la cible (AA 11 l.30)', () => {
-      const depense = { id: 'depense-de-test', type: 'talents', label: 'Dépense de test', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null,
+      const depense = { id: 'depense-de-test', type: 'talents', label: 'Dépense de test', source: { book: 'livre-de-base', page: 1 }, max: 1,
         effects: [{ trigger: 'onDistraction', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'spendAdvantage' }] } } }] };
       const cat = catalogueDuDistraire({ regles: { 'combat-aa-avantage-groupe': true } }, depense);
       const { H: [H], E: [E] } = combat([herosDeLElan()], 1, cat);

@@ -381,6 +381,7 @@ export const refus = {
   'refus.noRangedWeapon': 'aucune arme à distance',
   'refus.runeEveillee': 'aucune rune à réveiller',
   'refus.noVisor': 'aucun casque à visière',
+  'refus.sansObturateurs': 'une lampe sans obturateurs',
   'refus.noShantySinger': 'aucun chanteur libre à bord',
   'refus.nothingToReload': 'aucune arme à recharger',
   'refus.noTrample': 'aucun Piétinement disponible',

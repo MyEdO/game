@@ -340,7 +340,7 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
         specs: [{ id: `branche-${suffixe}`, label: 'Branche du témoin', pool: false }],
       }],
       'talents.json': [{
-        id: `talent-${suffixe}`, type: 'talents', label: 'Talent du témoin', source, max: 3, test: null,
+        id: `talent-${suffixe}`, type: 'talents', label: 'Talent du témoin', source, max: 3,
         specs: [{ id: `voie-${suffixe}`, label: 'Voie du témoin' }],
       }],
       'traits.json': [{

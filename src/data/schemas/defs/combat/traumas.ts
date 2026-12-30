@@ -6,7 +6,7 @@ import { document } from '../../grammaire/document';
 import { passifsDe } from '../../grammaire/mecanique/opsRecursives';
 import { idDe, ref } from '../../grammaire/ref';
 import { SANS_CONVALESCENCE } from '../../grammaire/sousListes';
-import { graviteDeFractureSchema } from '../../grammaire/valeurs/enums';
+import { enumNomme, graviteDeFractureSchema } from '../../grammaire/valeurs/enums';
 import { estObjet } from '../../../../lib/objet.mjs';
 
 /** LDB 18 l.247/251/273/277/281 */
@@ -27,7 +27,7 @@ const cumulSchema = nommerChamps(z.strictObject({
 });
 
 /** Prothèse annulatrice d'une séquelle (`LDB 73`, `Trauma.prosthesis`) : `id` de l'objet porté. */
-export const protheseSchema = ref('trapping', { cancels: nommerNoeud(z.enum(['all', 'movement']), { nom: 'Annulations' }) });
+export const protheseSchema = ref('trapping', { cancels: nommerNoeud(enumNomme({ all: 'toute la séquelle', movement: 'le Mouvement', deuxMains: 'l’usage des deux mains' }), { nom: 'Annulations' }), partieDeJambe: nommerNoeud(enumNomme({ pied: 'le pied seul' }).optional(), { nom: 'Partie remplacée' }) });
 
 /** Une fiche à convalescence (`kind`) ne porte aucun `cumul` : l'agrégat d'un cumul l'instancie sans convalescence
  *  (`aggregateCumul` → `traumaById`). LDB 18 l.202, l.247 */

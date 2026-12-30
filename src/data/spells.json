@@ -24469,6 +24469,7 @@
                           "sequels": [
                             "membre-inferieur-ampute"
                           ],
+                          "partieDeJambe": "jambe",
                           "localisation": "jambeG",
                           "passagere": true
                         }
@@ -24556,6 +24557,7 @@
                           "sequels": [
                             "membre-inferieur-ampute"
                           ],
+                          "partieDeJambe": "jambe",
                           "localisation": "jambeD",
                           "passagere": true
                         }
@@ -24931,6 +24933,7 @@
                                     "sequels": [
                                       "membre-inferieur-ampute"
                                     ],
+                                    "partieDeJambe": "jambe",
                                     "localisation": "jambeG",
                                     "passagere": true
                                   }
@@ -25028,6 +25031,7 @@
                                     "sequels": [
                                       "membre-inferieur-ampute"
                                     ],
+                                    "partieDeJambe": "jambe",
                                     "localisation": "jambeD",
                                     "passagere": true
                                   }
@@ -25426,6 +25430,7 @@
                               "sequels": [
                                 "membre-inferieur-ampute"
                               ],
+                              "partieDeJambe": "jambe",
                               "localisation": "jambeG",
                               "passagere": true
                             }
@@ -25513,6 +25518,7 @@
                               "sequels": [
                                 "membre-inferieur-ampute"
                               ],
+                              "partieDeJambe": "jambe",
                               "localisation": "jambeD",
                               "passagere": true
                             }
@@ -25905,6 +25911,7 @@
                                         "sequels": [
                                           "membre-inferieur-ampute"
                                         ],
+                                        "partieDeJambe": "jambe",
                                         "localisation": "jambeG",
                                         "passagere": true
                                       }
@@ -26002,6 +26009,7 @@
                                         "sequels": [
                                           "membre-inferieur-ampute"
                                         ],
+                                        "partieDeJambe": "jambe",
                                         "localisation": "jambeD",
                                         "passagere": true
                                       }
@@ -36352,6 +36360,7 @@
         "when": {
           "coeur": "5e"
         },
+        "label": "Illusion du Farceur",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "067",
@@ -58262,6 +58271,7 @@
                   "sequels": [
                     "membre-inferieur-ampute"
                   ],
+                  "partieDeJambe": "jambe",
                   "localisation": "jambeG",
                   "passagere": true
                 }
@@ -58283,6 +58293,7 @@
                   "sequels": [
                     "membre-inferieur-ampute"
                   ],
+                  "partieDeJambe": "jambe",
                   "localisation": "jambeD",
                   "passagere": true
                 }
@@ -58362,6 +58373,7 @@
                                       "sequels": [
                                         "membre-inferieur-ampute"
                                       ],
+                                      "partieDeJambe": "jambe",
                                       "localisation": "jambeG",
                                       "passagere": true,
                                       "durationDays": {
@@ -58379,6 +58391,7 @@
                                       "sequels": [
                                         "membre-inferieur-ampute"
                                       ],
+                                      "partieDeJambe": "jambe",
                                       "localisation": "jambeD",
                                       "passagere": true,
                                       "durationDays": {

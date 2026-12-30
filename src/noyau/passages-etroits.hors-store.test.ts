@@ -41,7 +41,7 @@ const sousRegle = (id: string) => ({ id: id as EntreeDuDataset<'regles'>['id'] }
  *  rampe), qui exemptent le Groupe `fouisseurs-du-banc`, sur deux sols et un mur. */
 const CAT = catalogueAvec({
   'groups.json': [{ id: 'fouisseurs-du-banc', type: 'groups', label: 'Fouisseurs', source }],
-  'talents.json': [{ id: 'aguerri-du-banc', type: 'talents', label: 'Aguerri', source, max: 1, test: null, specs: [], combat: { reglesIgnorees: ['espace-clos'] } }],
+  'talents.json': [{ id: 'aguerri-du-banc', type: 'talents', label: 'Aguerri', source, max: 1, specs: [], combat: { reglesIgnorees: ['espace-clos'] } }],
   'regles.json': [
     { id: 'ordinaire-du-banc', type: 'regles', label: 'Ordinaire', desc: 'Fixture.', source },
     {

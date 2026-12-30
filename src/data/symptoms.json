@@ -1147,6 +1147,7 @@
         "when": {
           "coeur": "5e"
         },
+        "label": "Infection",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "039",

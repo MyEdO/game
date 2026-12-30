@@ -56,7 +56,7 @@ const CAT = catalogueDeTest({
     },
   ],
   'talents.json': [{
-    id: 'maniement-de-deux-armes', type: 'talents', label: 'Maniement de deux armes', max: 2, test: null,
+    id: 'maniement-de-deux-armes', type: 'talents', label: 'Maniement de deux armes', max: 2,
     combat: { attackModes: ['dual-wield'] }, source: SOURCE,
   }],
 });

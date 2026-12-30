@@ -41,7 +41,7 @@ beforeEach(() => {
     ...livre,
     'trappings.json': [
       ...livre['trappings.json']!, LIVRE_DE_LA_CARTE.carte,
-      objet(PELISSE, { capabilities: { weatherProtection: true } }), objet(YOURTE, { capabilities: { isShelter: true } }), objet(VIVRES, { capabilities: { isRations: true } }),
+      objet(PELISSE, { capabilities: { weatherProtection: true } }), objet(YOURTE, { capabilities: { placesDAbri: 2 } }), objet(VIVRES, { capabilities: { isRations: true } }),
       objet(COMPAS, { passive: [{ op: 'skillDRBonus', skill: { id: 'orientation' }, bonus: 1 }] }), objet(PLUME, {}), objet(ENCRE, {}),
     ],
     'activities.json': [{
@@ -107,6 +107,9 @@ describe('Les préparatifs d’un trajet (MyEdO/game#5602)', () => {
     expect([de(preparatifs(2), 'abri')[0].requis, de(preparatifs(2), 'abri')[0].present]).toEqual([1, 0]);
     equiper(heros('a'), heros('b', portant(YOURTE)));
     expect(de(preparatifs(2), 'abri')[0].present).toBe(1);
+    equiper(heros('a'), heros('b', portant(YOURTE)), heros('c'));
+    expect(de(preparatifs(2), 'abri')[0].present, 'trois voyageurs sous une tente de deux').toBe(0);
+    equiper(heros('a'), heros('b', portant(YOURTE)));
     reglerLaPartie('voyage-attraper-froid', false);
     expect(de(preparatifs(2), 'vetement'), 'une température que sa règle ferme ne demande rien').toEqual([]);
     expect([de(preparatifs(2), 'abri').length, de(preparatifs(1), 'abri').length], 'l’abri du camp, dès une nuit dehors (LDB 09 l.554)').toEqual([1, 0]);

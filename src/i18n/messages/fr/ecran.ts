@@ -732,6 +732,7 @@ export const ecran = {
   'ecran.objet.mecanisme': 'Mécanisme bloqué : ne se met ni ne s’ôte',
   'ecran.objet.mecanisme.reparer': 'Réparer le mécanisme (1 heure)',
   'ecran.objet.mecanisme.forcer': 'Forcer le mécanisme (brise la pièce)',
+  'ecran.objet.lampe': 'Obturateurs',
   'ecran.objet.visiere.ouvrir': 'Ouvrir la visière',
   'ecran.objet.visiere.fermer': 'Fermer la visière',
   'ecran.objet.main': 'Main principale',

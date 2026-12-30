@@ -247,7 +247,7 @@ describe('Codex registry — statbloc bestiaire compact', () => {
   const talent = 'talent-petite-taille-de-fixture';
   const source = { book: 'livre-de-base', page: 1 } as const;
   const catalogueDeTaille = catalogueDeTest({
-    'talents.json': [{ id: talent, type: 'talents', label: 'Petit', source, max: 1, test: null, size: 'petite' }],
+    'talents.json': [{ id: talent, type: 'talents', label: 'Petit', source, max: 1, size: 'petite' }],
   });
   const blessures = (talents: EntreeDuDataset<'creatures'>['talents']): string => {
     const creature: EntreeDuDataset<'creatures'> = {

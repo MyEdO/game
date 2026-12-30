@@ -1195,7 +1195,7 @@ Le Talent **Vision nocturne** étend le rayon effectif de toute source de lumiè
 #### Grappin (1 CO, Limitée ; Enc 1)
 > LDB 74 l.45 : « couplé à une corde, il permet de gravir des surfaces inaccessibles. »
 
-Utilisé avec Corde (Enc 1, 8/4 la corde de 10 m). Test d'Athlétisme selon MJ.
+Porté avec une Corde (Enc 1, 8/4), il ouvre une paroi que seul le Talent Grimpeur gravit ; le Test d'Escalade reste dû (LDB 15 l.57).
 
 ---
 

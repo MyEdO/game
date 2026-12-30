@@ -31,7 +31,7 @@ import { TAILLES_DU_BANC } from '../engine/tailles.testkit';
 const source = { book: 'core-rulebook-5e', page: 170 };
 /** LDB 10 l.139 ; CRB 021 l.620 */
 const BROUET = {
-  id: 'brouet', type: 'talents', label: 'Brouet de test', source: { book: 'livre-de-base', page: 133 }, max: 1, test: null, specs: [],
+  id: 'brouet', type: 'talents', label: 'Brouet de test', source: { book: 'livre-de-base', page: 133 }, max: 1, specs: [],
   passive: [{ op: 'subsisterAvecPeu' }],
   variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 126 }, test: null, passive: [{ op: 'nourriParLeFourrage' }] }],
 } satisfies NonNullable<LivreDeTest['talents.json']>[number];

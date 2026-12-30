@@ -92,7 +92,7 @@ const catalogue = catalogueDeTest({
     entries: [{ id: 'atteinte-corps', label: 'Atteinte de la fixture', min: 1, max: 100, desc: 'Atteinte de fixture.', source: SOURCE, ops: [] }],
   }],
   'etats.json': ['empetre', 'surpris'].map((id) => ({ id, type: 'etats' as const, label: id, marqueCouleur: '#6a6a90', source: SOURCE })),
-  'encumbranceTiers.json': [{ id: 'palier-0', type: 'encumbranceTiers', label: 'Palier 0', tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, agilityFloor: null, travelFatigue: 0, extenueSupplementaire: 0, immobile: false, source: { book: 'livre-de-base', page: 1 } }],
+  'encumbranceTiers.json': [{ id: 'palier-0', type: 'encumbranceTiers', label: 'Palier 0', tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, travelFatigue: 0, extenueSupplementaire: 0, immobile: false, source: { book: 'livre-de-base', page: 1 } }],
   'characteristics.json': [reserve('determination', [depense('immuniserALaPsychologie', '4e')]), reserve('chance', [depense('promouvoir', '4e')])],
   'trappings.json': [MAINS_NUES_DE_TEST, arme(EPEE, 'melee'), arme(DAGUE, 'melee'), arme(ARC, 'distance')],
   'actions.json': [

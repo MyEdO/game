@@ -65,7 +65,7 @@ const catalogueDeLaSuite = () => catalogueAvec({
     qualities: [], price: null, source: { book: 'archives-de-l-empire-2', page: 66 }, passive: [{ op: 'testMod', amount: 3, unite: 'dr', contexte: 'dissipation' }],
   }],
   'talents.json': [
-    { id: ARCANES, type: 'talents', label: 'Magie des Arcanes de test', max: 1, test: null, specsSource: 'arcaneDomains',
+    { id: ARCANES, type: 'talents', label: 'Magie des Arcanes de test', max: 1, specsSource: 'arcaneDomains',
       source: { book: 'livre-de-base', page: 140 }, combat: { castingKind: 'arcane' } },
     { id: TALENT_LIE, type: 'talents', label: 'Talent lié à Langue (Magick) de test', max: 1,
       test: { raw: 'Langue (Magick) quand vous faites une Incantation', matches: [{ skill: { id: 'langue', spec: 'magick' } }] },

@@ -32,7 +32,7 @@ function catalogue(coeur: '4e' | '5e', aa = false, perLevel = 0) {
       })),
     }],
     'talents.json': [{
-      id: ambidextre, type: 'talents', label: 'Talent de test', max: 1, test: null, source,
+      id: ambidextre, type: 'talents', label: 'Talent de test', max: 1, source,
       combat: { offHandPenalty: { perLevel, zeroAt: perLevel ? 2 : 1 } },
     }],
     'traumas.json': [

@@ -20,7 +20,7 @@ import { entreeDeFait, faitDeMartyr, type Applique } from './faits';
 import { campOf } from './relations';
 import { applyActiveEffect } from './effetsActifs';
 import type { OpsCtx } from './ops/contexte';
-import { hasCapability, itemCapability } from './capabilities';
+import { hasCapability, itemCapability, objetsAuMonde } from './capabilities';
 import { garanti } from '../lib/garanti';
 import {
   blessuresDExposition,
@@ -51,17 +51,17 @@ export function hasCoat(c: Combatant): boolean {
   return hasCapability(c, 'weatherProtection');
 }
 
-/** Un abri (Tente) dans le paquetage du groupe ? (campement — application déclarée). Capacité `isShelter`
- *  par-OBJET, NON gatée sur le port (une tente n'a pas à être « portée » au sens armure pour abriter le
- *  camp) — lue PAR ID dans le catalogue (≠ nom de l'objet). */
-export function partyHasTent(party: Combatant[]): boolean {
-  return party.some((h) => (h.items ?? []).some((it) => itemCapability(it, 'isShelter')));
-}
+/** Les places d'abri du paquetage de `party` (`placesDAbri`, NON gaté sur le port). LDB 74 l.62 ; CRB 100 l.62 */
+export const placesDAbriDe = (party: readonly Combatant[]): number =>
+  party.flatMap(objetsAuMonde).reduce((n, it) => n + (it.capabilities?.placesDAbri ?? 0), 0);
 
-/** Le groupe s'abrite-t-il sous une Tente de l'Exposition du camp ? Règle optionnelle maison `exposition-tente-annule`. LDB 74 l.60 */
-export function exposureShelterFromTent(party: Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
-  return regle('exposition-tente-annule', cat) !== false && partyHasTent(party);
-}
+/** Les ids de ceux de `party` que ses tentes abritent, dans l'ordre du groupe, une place chacun. LDB 74 l.62 ; CRB 100 l.62 */
+export const abritesParLaTente = (party: readonly Combatant[]): string[] =>
+  party.filter((h) => !h.dead).slice(0, placesDAbriDe(party)).map((h) => h.id);
+
+/** Les ids de ceux de `party` que ses tentes abritent de l'Exposition du camp. Règle optionnelle maison `exposition-tente-annule`. LDB 74 l.62 */
+export const abritesDeLExposition = (party: readonly Combatant[], cat: Catalogue): string[] =>
+  (regle('exposition-tente-annule', cat) === false ? [] : abritesParLaTente(party));
 
 /** Le DR des vêtements portés contre le froid. MDG 14 l.279 */
 function drDesVetements(c: Combatant, cat: Catalogue): LigneDeDR[] {

@@ -37,6 +37,9 @@ export const variantWhenSchema = nommerChamps(z.strictObject({
  * livre republie l'entrée entière). `desc`/`source` d'une variante portent la règle stricte 5 (verbatim + folio) comme
  * l'ancre ; `folioIntegrity.mjs` les découvre à toute profondeur (#563).
  *
+ * `null` retire de l'entrée effective un champ FACULTATIF ; un champ que l'entrée exige le refuse, nullable ou non : sa
+ * valeur de base ne disparaît pas sous une édition (#7362).
+ *
  * `exigees` : les champs qu'une variante COMPLÈTE déclare tous, `null` disant le champ absent de l'entrée effective ;
  * une variante qui en omet un ne se charge pas (#6165). `nullables` : les champs qu'elle PEUT déclarer `null` sans les
  * devoir (`maison` d'une variante complète : l'entrée exige sa redéclaration quand la base le porte, #7047).
@@ -47,13 +50,18 @@ export function variantOf<T extends z.ZodRawShape, K extends Extract<keyof T, st
   exigees: readonly K[] = [],
   nullables: readonly K[] = [],
 ) {
+  const obliges = nullables.filter((cle) => !((entrySchema.shape[cle] as unknown) instanceof z.ZodOptional));
+  if (obliges.length) throw new Error(`variantOf : ${obliges.join(', ')} ne se retire pas, l'entrée l'exige.`);
+  const retirables = new Set<string>([...exigees, ...nullables]);
   const mask = tableTotale(resolved, () => true);
   const noms = metaDesChamps(entrySchema, { exigees: true });
   const final = marquerProduit(
     (entrySchema.pick(mask as Parameters<typeof entrySchema.pick>[0]) as unknown as z.ZodObject<Pick<T, K>>).partial()
-      .extend(tableTotale([...exigees, ...nullables], (cle) => {
+      .extend(tableTotale(resolved, (cle) => {
         const champ = entrySchema.shape[cle] as unknown as z.ZodType;
-        return (champ instanceof z.ZodOptional ? champ.unwrap() as z.ZodType : champ).nullable().optional();
+        if (!(champ instanceof z.ZodOptional)) return (champ instanceof z.ZodNullable ? champ.unwrap() as z.ZodType : champ).optional();
+        const valeur = champ.unwrap() as z.ZodType;
+        return (retirables.has(cle) ? valeur.nullable() : valeur).optional();
       }))
       .extend({ when: variantWhenSchema })
       .superRefine((v, ctx) => {

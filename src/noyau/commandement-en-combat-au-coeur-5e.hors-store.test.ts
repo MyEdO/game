@@ -38,7 +38,7 @@ const APTE = { kind: 'not', of: { kind: 'any', of: [
   { kind: 'has', who: 'target', what: 'psych', ref: { id: 'peur' } },
 ] } };
 const TALENT_CHEF = {
-  id: CHEF, type: 'talents', label: 'Chef de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null,
+  id: CHEF, type: 'talents', label: 'Chef de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1,
   variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 }, chefDeGuerre: { kind: 'resiste', resiste: { id: 'peur' }, valideSi: APTE } }],
 };
 const CHEF_5E = avecLesConditions(catalogueDuDuel({ regles: {}, coeur: '5e' }, { talents: [TALENT_CHEF] }), ['empoisonne', 'sonne']);

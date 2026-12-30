@@ -28,7 +28,7 @@ const TALENT = 'talent-de-fixture';
 const COEURS = ['4e', '5e'] as const;
 /** Le catalogue au cœur `coeur` où le Talent de fixture porte `combat`. */
 const livre = (combat: Combat, coeur: Coeur = '5e', reste: Partial<Talent> = {}): Catalogue => catalogueAvec({
-  'talents.json': [{ id: TALENT, type: 'talents', label: TALENT, source: { book: coeur === '5e' ? 'core-rulebook-5e' : 'livre-de-base', page: 1 }, max: 3, test: null, combat, ...reste }],
+  'talents.json': [{ id: TALENT, type: 'talents', label: TALENT, source: { book: coeur === '5e' ? 'core-rulebook-5e' : 'livre-de-base', page: 1 }, max: 3, combat, ...reste }],
 }, { regles: {}, coeur });
 const porteur = (over: Parameters<typeof combattantDeTest>[0] = {}, times = 1): Combatant =>
   combattantDeTest({ id: 'porteur', kind: 'heros', size: 'moyenne', talents: [{ talentId: TALENT, times }], ...over });

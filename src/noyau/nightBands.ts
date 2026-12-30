@@ -250,7 +250,7 @@ export function nextExposureWave(get: Get, band: CascadeStep): BuiltCascadeStep[
   const { bande, applique } = exposureWaveBand(heros, {
     route: band.kind as (typeof EXPOSURE_BAND_KINDS)[number], id: String(m.id), volet: m.kind as ExposureKind,
     difficulte: m.difficulte as Difficulty, vagues, stake: band.stake,
-    etape: typeof m.abri === 'boolean' ? { abri: m.abri } : null,
+    etape: Array.isArray(m.abrites) ? { abrites: m.abrites as string[] } : null,
     ...(typeof m.pont === 'string' ? { pont: m.pont } : {}),
     ...(typeof m.temperature === 'string' ? { temperature: m.temperature } : {}),
     ...(m.differeLaSuite ? { differeLaSuite: true } : {}),
@@ -268,7 +268,7 @@ export function nextExposureWave(get: Get, band: CascadeStep): BuiltCascadeStep[
  * FABRIQUE UNIQUE du Test d'Exposition, toutes routes : la première vague de la bande `route` des `heros`, à l'adresse
  * `id` (la route par défaut), au volet et à la Difficulté donnés, `vagues` vagues que `nextExposureWave` déroule ; la
  * `temperature` qui l'impose, quand une température l'impose, passe au `meta` de la bande pour la suite d'un échec
- * (`appliquerLEchecDExposition`). Sur une route d'Étape (`etape`, l'abri que l'Étape fournit ; `null` ailleurs),
+ * (`appliquerLEchecDExposition`). Sur une route d'Étape (`etape`, ceux que l'Étape abrite ; `null` ailleurs),
  * l'équipement qui protège de cette température (`equipement`, sous sa règle optionnelle) fixe, héros par héros, la
  * dispense et la Difficulté ; la pénalité sans manteau du froid ne cède qu'à l'équipement qui chiffre déjà la pièce
  * manquante en crans. Un héros sous protection magique ne jette pas : sa ligne de journal sort dans `applique`. La bande
@@ -279,7 +279,7 @@ export function exposureWaveBand(
   heros: readonly Combatant[],
   { route, id = route, volet, difficulte, vagues, stake, pont, temperature, etape, differeLaSuite, auRepos }: {
     route: (typeof EXPOSURE_BAND_KINDS)[number]; id?: string; volet: ExposureKind; difficulte: Difficulty; vagues: number; stake: StakeRef; pont?: string;
-    temperature?: Id<'temperature'>; etape: { abri: boolean } | null; differeLaSuite?: true;
+    temperature?: Id<'temperature'>; etape: { abrites: readonly string[] } | null; differeLaSuite?: true;
     /** La scène peut emprunter la bande de nuit sans que le groupe se repose. CRB 100 l.46 */
     auRepos?: boolean;
   },
@@ -295,7 +295,7 @@ export function exposureWaveBand(
       continue;
     }
     const manquantes = equipement
-      ? equipement.capabilities.filter((c) => !hasCapability(h, c, cat)).length + (equipement.abri && !etape?.abri ? 1 : 0) : 0;
+      ? equipement.capabilities.filter((c) => !hasCapability(h, c, cat)).length + (equipement.abri && !etape?.abrites.includes(h.id) ? 1 : 0) : 0;
     if (equipement?.dispenseSiComplet && !manquantes) continue;
     // CRB 085 l.34 ; CRB 037 l.59
     const surcharge = volet === 'chaleur' && encumbrancePenalties(h, cat).tier > 0 ? ligneDeRegle('encombrement', 'resister-a-l-extenue', undefined, cat) : null;
@@ -320,7 +320,7 @@ export function exposureWaveBand(
       return [];
     }
     const band = bandStep({ ...bandSpecOf(b), meta: {
-      ...b.meta, kind: volet, wave: 0, waves: vagues, id, difficulte, ...(etape ? { abri: etape.abri } : {}), ...(pont ? { pont } : {}),
+      ...b.meta, kind: volet, wave: 0, waves: vagues, id, difficulte, ...(etape ? { abrites: [...etape.abrites] } : {}), ...(pont ? { pont } : {}),
       ...(auRepos === undefined ? {} : { auRepos }), ...(differeLaSuite ? { differeLaSuite } : {}), ...(temperature ? { temperature } : {}),
     } }, b.participants);
     return band ? [band] : [];
