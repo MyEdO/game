@@ -22100,12 +22100,6 @@
       "book": "middenheim",
       "page": 115
     },
-    "alsoIn": [
-      {
-        "book": "vents-de-la-magie",
-        "page": 176
-      }
-    ],
     "appearance": {
       "species": "predateur-sanglant"
     },
@@ -35089,6 +35083,12 @@
       {
         "id": "terreur",
         "value": 3
+      },
+      {
+        "id": "descendre-en-cendres"
+      },
+      {
+        "id": "don-du-feu"
       }
     ],
     "optionals": [],
@@ -35102,7 +35102,8 @@
     "talents": [],
     "trappings": [],
     "spells": [
-      "armure-aethyrique"
+      "armure-aethyrique",
+      "blizzard-ardent-d-ygethmor"
     ],
     "descRef": {
       "book": "vents-de-la-magie",
@@ -35207,6 +35208,18 @@
       {
         "id": "terreur",
         "value": 3
+      },
+      {
+        "id": "devoreur-de-vie"
+      },
+      {
+        "id": "brouillard-d-amethyste"
+      },
+      {
+        "id": "sablier-de-shyish"
+      },
+      {
+        "id": "silencieux"
       }
     ],
     "optionals": [],
@@ -35251,6 +35264,109 @@
       }
     },
     "sansRecolte": "Corps de matière élémentaire, sans chair ni organe."
+  },
+  {
+    "id": "elementaire-incarne-de-la-bete",
+    "type": "creatures",
+    "label": "Élémentaire incarné de la Bête",
+    "titre": "Élémentaire incarné",
+    "folder": "Créatures magiques (Les Vents de Magie)",
+    "char": {
+      "M": 7,
+      "capacite-de-combat": 56,
+      "capacite-de-tir": null,
+      "force": 75,
+      "endurance": 62,
+      "initiative": 45,
+      "agilite": 49,
+      "dexterite": 15,
+      "intelligence": null,
+      "force-mentale": null,
+      "sociabilite": null,
+      "B": 104
+    },
+    "traits": [
+      {
+        "id": "arme",
+        "value": 11,
+        "arg": "Griffes",
+        "natural": true
+      },
+      {
+        "id": "armure",
+        "value": 2
+      },
+      {
+        "id": "cornes",
+        "value": 10
+      },
+      {
+        "id": "fabrique"
+      },
+      {
+        "id": "foulee"
+      },
+      {
+        "id": "immunite",
+        "arg": "ghur"
+      },
+      {
+        "id": "instable"
+      },
+      {
+        "id": "protection",
+        "value": 8
+      },
+      {
+        "id": "redoutable",
+        "value": 3
+      },
+      {
+        "id": "taille",
+        "arg": "enorme"
+      },
+      {
+        "id": "terreur",
+        "value": 3
+      },
+      {
+        "id": "hurlement-de-la-bete-indomptable"
+      }
+    ],
+    "optionals": [],
+    "skills": [],
+    "talents": [],
+    "trappings": [],
+    "spells": [],
+    "descRef": {
+      "book": "vents-de-la-magie",
+      "ch": "13",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "elementaire-incarne-de-la-bete",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "57de985911734322"
+        }
+      ]
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 176
+    },
+    "appearance": {
+      "species": "predateur-sanglant"
+    },
+    "provenanceDesMilieux": {
+      "source": {
+        "book": "vents-de-la-magie",
+        "page": 173,
+        "note": "VDM 13 l.13"
+      }
+    },
+    "sansRecolte": "Corps d’essence de Ghur, qui se défait avec l’élémentaire."
   },
   {
     "id": "fabrique-par-magie",

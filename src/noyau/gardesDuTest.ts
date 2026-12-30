@@ -12,6 +12,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { issueDeTest } from '../engine/issueDeTest';
 import { effetsAgissants } from '../engine/suspension';
 import { DIFFICULTY_LADDER, estJete } from '../engine/tests';
+import { DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';
@@ -36,7 +37,7 @@ const testsDeLEtape = (etape: CascadeStep) => etape.participants?.map((r) => ({ 
 function gardesDe(get: Get, etape: CascadeStep): GardeDeTest[] {
   if (etape.meta?.gardes || etape.meta?.subi || etape.meta?.testDeScene?.subi || get().battle) return [];
   const { catalogue } = get();
-  return testsDeLEtape(etape).flatMap(({ id, result, teste, difficulty: rangDuTest = 'intermediaire', contexte: cadre, requireSL }) => {
+  return testsDeLEtape(etape).flatMap(({ id, result, teste, difficulty: rangDuTest = DIFFICULTE_PAR_DEFAUT, contexte: cadre, requireSL }) => {
     const c = porteurParId(get(), id);
     if (!c || !estJete(result) || result.statuQuo) return [];
     if (!enPlusieursRounds(etape) && !issueDeTest(result, { requis: requireSL ?? 0 }, catalogue).reussi) return [];

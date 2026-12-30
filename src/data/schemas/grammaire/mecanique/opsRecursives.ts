@@ -458,10 +458,10 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     contre: contreQuiSeTesterSchema.optional(),
     echec: executeesDe(liens.op()).optional(),
     /** Hors combat, avant un Test que le porteur entreprend. VDM 12 l.189, l.318, l.498 */
-    avantUnTest: nommerChamps(z.strictObject({ sauf: refs('skill', { min: 1 }).optional(), difficulty: difficultySchema.optional(), contexte: contexteDeTestSchema.optional() }), {
-      sauf: { label: 'sauf ces Compétences', hint: 'Présentes : seuls les Tests de Compétence sont gardés' },
+    avantUnTest: marquerProduit(nommerChamps(z.strictObject({ sauf: refs('skill', { min: 1 }).optional(), difficulty: difficultySchema.optional(), contexte: contexteDeTestSchema.optional() }), {
+      sauf: { label: 'sauf ces Compétences', hint: 'Présentes : seuls les Tests de Compétence sont gardés', texte: { regime: 'technique' } },
       difficulty: { label: 'à partir de cette Difficulté' }, contexte: { label: 'dans ce contexte' },
-    }).optional(),
+    }), 'declarationsDOpsRecursives', 'testDAgir.avantUnTest').optional(),
     durationRounds: formulaSchema.optional(),
   }).superRefine((o, ctx) => {
     if (o.avantUnTest && (o.contre || o.echec)) ctx.addIssue({ code: 'custom', path: ['avantUnTest'], message: '« avantUnTest » se joue seul : son échec fait manquer le Test, et il ne garde ni un tour ni un acte hostile.' });

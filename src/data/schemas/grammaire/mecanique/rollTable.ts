@@ -96,7 +96,7 @@ export const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.stri
     if (o.memoriser === 'destinee' && !issueDeTable(table)) ctx.addIssue({
       code: 'custom', path: ['table', 'id'], message: 'La mémorisation exige une table avec un enjeu et des rangées identifiées.',
     });
-    if (o.memoriser === 'marque' && table.entries.some((r) => r.id === undefined || r.label === undefined)) ctx.addIssue({
+    if (o.memoriser === 'marque' && table.entries.some((r) => r.id === undefined || !r.label)) ctx.addIssue({
       code: 'custom', path: ['table', 'id'], message: 'Une Marque se retient d’une table aux rangées identifiées et nommées.',
     });
     if (o.rangee !== undefined && o.rangee !== ARG_TEMPLATE) refuserLaRangeeInconnue(o.rangee, catalogue(), ctx);
