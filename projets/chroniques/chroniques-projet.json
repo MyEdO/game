@@ -4,7 +4,7 @@
  "label": "Chroniques",
  "icon": "scenario/voyage",
  "versionContenu": 2,
- "maison": "la carte du Reikland du projet chroniques, MyEdO/game#5584 ; les chefs de poste nommés par les livres : Holst Belbmann (Monuments du Reikland, ch. 4), Reiner Goertrin (EDO 10 l.502), Andréa Pfeffer et Erwin Blucher (NADJ 13 l.351), Theocritus von Hayek (L’Empire en ruine, compagnon, ch. 100), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672 ; ce que les livres taisent des conseils des villes : les penchants de chaque voix, la répartition des treize sièges de Kemperbad entre marchands, artisans, familles et cultes (EDOC 05 l.110), la voix du bourgmestre d’Ubersreik et l’opposition de Dame Nacht, qui y tient le véritable pouvoir (WH4_FR_BI_Livre_Ubersreik, ch. 1), la constance des débardeurs de Bögenhafen contre les conducteurs, écrite en penchants contraires (EDO 10 l.53), les classes de carrière à qui s’ouvre un siège à pourvoir, et le Baronnet de Diesdorf encore en vie, valeurs d’adaptation MyEdO/game#7769 ; les morts-vivants et les gardes de Wittgenstein, chacun au lieu où son livre le situe : Helspire (LDB 56 l.24), Fort du Sang (LRC 079 l.58 ; ADE I 05 l.166), Drachenfels (Adventures Afoot in the Reikland 09), Tertre de Krell (ADE I 05 l.454-460), Furdienst (EW 05 l.31), Vorbergland (TNP 03-04), Château Wittgenstein (MSR 09 l.16, l.20, l.546, l.897), les garnisons de Helspire et du Fort du Sang aux nombres d’adaptation, MyEdO/game#7495",
+ "maison": "la carte du Reikland du projet chroniques, MyEdO/game#5584 ; les chefs de poste nommés par les livres : Holst Belbmann (Monuments du Reikland, ch. 4), Reiner Goertrin (EDO 75 l.409), Andréa Pfeffer et Erwin Blucher (NADJ 46 l.31), Theocritus von Hayek (L’Empire en ruine, compagnon, ch. 100), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672 ; ce que les livres taisent des conseils des villes : les penchants de chaque voix, la répartition des treize sièges de Kemperbad entre marchands, artisans, familles et cultes (EDOC 016 l.7), la voix du bourgmestre d’Ubersreik et l’opposition de Dame Nacht, qui y tient le véritable pouvoir (BIU 04 l.15-17), la constance des débardeurs de Bögenhafen contre les conducteurs, écrite en penchants contraires (EDO 74 l.34), les classes de carrière à qui s’ouvre un siège à pourvoir, et le Baronnet de Diesdorf encore en vie, valeurs d’adaptation MyEdO/game#7769 ; les morts-vivants et les gardes de Wittgenstein, chacun au lieu où son livre le situe : Helspire (LDB 56 l.24), Fort du Sang (LRC 079 l.58 ; ADE I 28 l.81), Drachenfels (Adventures Afoot in the Reikland 09), Tertre de Krell (ADE I 31 l.28-34), Furdienst (EW 05 l.31), Vorbergland (TNP 03-04), Château Wittgenstein (MSR 58 l.13, l.17, MSR 64 l.30, MSR 69 l.7), les garnisons de Helspire et du Fort du Sang aux nombres d’adaptation, MyEdO/game#7495",
  "narratif": {
   "affaires": [],
   "indices": [],
@@ -99323,7 +99323,7 @@
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
      },
      "courant": {
-      "maison": "Le canal de Weissbruck : un canal n’a pas de courant (LDB 53 l.21), MyEdO/game#6977"
+      "maison": "Le canal de Weissbruck : un canal n’a pas de courant (LDB 53 l.19), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99468,7 +99468,7 @@
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
      },
      "courant": {
-      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : elle descend vers Weissbruck et le Reik (MSR 03 l.7), et aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
+      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : elle descend vers Weissbruck et le Reik (MSR 07 l.5), et aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99502,7 +99502,7 @@
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
      },
      "courant": {
-      "maison": "Le canal de Grünburg : un canal n’a pas de courant (LDB 53 l.7), MyEdO/game#6977"
+      "maison": "Le canal de Grünburg : un canal n’a pas de courant (LDB 53 l.5), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99537,7 +99537,7 @@
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
      },
      "courant": {
-      "maison": "Le canal de Grünburg : un canal n’a pas de courant (LDB 53 l.7), MyEdO/game#6977"
+      "maison": "Le canal de Grünburg : un canal n’a pas de courant (LDB 53 l.5), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99646,7 +99646,7 @@
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
      },
      "courant": {
-      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : elle descend vers Weissbruck et le Reik (MSR 03 l.7), et aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
+      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : elle descend vers Weissbruck et le Reik (MSR 07 l.5), et aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99683,7 +99683,7 @@
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
      },
      "courant": {
-      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : elle descend vers Weissbruck et le Reik (MSR 03 l.7), et aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
+      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : elle descend vers Weissbruck et le Reik (MSR 07 l.5), et aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99897,7 +99897,7 @@
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
      },
      "courant": {
-      "maison": "Le canal d’Ober-Stimmigen, le plus long tronçon de la route : un canal n’a pas de courant (LDB 53 l.15), MyEdO/game#6977"
+      "maison": "Le canal d’Ober-Stimmigen, le plus long tronçon de la route : un canal n’a pas de courant (LDB 53 l.13), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100115,7 +100115,7 @@
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
      },
      "courant": {
-      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : elle descend vers Weissbruck et le Reik (MSR 03 l.7), et aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
+      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : elle descend vers Weissbruck et le Reik (MSR 07 l.5), et aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100152,7 +100152,7 @@
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
      },
      "courant": {
-      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : elle descend vers Weissbruck et le Reik (MSR 03 l.7), et aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
+      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : elle descend vers Weissbruck et le Reik (MSR 07 l.5), et aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100297,7 +100297,7 @@
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
      },
      "courant": {
-      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : elle descend vers Weissbruck et le Reik (MSR 03 l.7), et aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
+      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : elle descend vers Weissbruck et le Reik (MSR 07 l.5), et aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100657,7 +100657,7 @@
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
      },
      "courant": {
-      "maison": "Route sur deux eaux : de Schädelheim, le Reik vers la mer (LDB 52 l.102), le plus long tronçon, puis la Westerfluss remontée jusqu’à Uhland (LDB 53 l.54) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
+      "maison": "Route sur deux eaux : de Schädelheim, le Reik vers la mer (LDB 52 l.102), le plus long tronçon, puis la Westerfluss remontée jusqu’à Uhland (LDB 53 l.52) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100691,7 +100691,7 @@
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
      },
      "courant": {
-      "maison": "Le canal de l’Hagercryb : un canal n’a pas de courant (LDB 53 l.15), MyEdO/game#6977"
+      "maison": "Le canal de l’Hagercryb : un canal n’a pas de courant (LDB 53 l.13), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100725,7 +100725,7 @@
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
      },
      "courant": {
-      "maison": "Le canal de la Dame grise, le plus long tronçon de la route : un canal n’a pas de courant (LDB 53 l.15), MyEdO/game#6977"
+      "maison": "Le canal de la Dame grise, le plus long tronçon de la route : un canal n’a pas de courant (LDB 53 l.13), MyEdO/game#6977"
      }
     },
     "ambush": {

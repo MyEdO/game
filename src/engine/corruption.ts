@@ -54,7 +54,7 @@ export type ExposureLevel = 'mineure' | 'moderee' | 'majeure';
  *  « cran » d'Influence corruptrice. */
 export const EXPOSURE_LADDER: ExposureLevel[] = ['mineure', 'moderee', 'majeure'];
 
-/** Les Degrés d'Exposition des Traits de créature de `c` dont la spécialisation en est un. LDB 85 l.87 ; VDM 04 l.533 */
+/** Les Degrés d'Exposition des Traits de créature de `c` dont la spécialisation en est un. LDB 85 l.87 ; VDM 27 l.278 */
 export const degresDExposition = (c: Combatant, cat: Catalogue): ExposureLevel[] =>
   traitsPortes(c, cat).filter((t) => entreeDe('traits', t.id, cat)?.specsSource === 'exposureLevels').map((t) => t.arg as ExposureLevel);
 
@@ -80,7 +80,7 @@ export function faveurDuPacte(c: Combatant, teste: CeQueTeste | undefined, cat: 
   return undefined;
 }
 
-/** L'Exposition `level` baissée de `steps` crans, `null` sous le premier (`maison` du Bouclier en acier doré). VDM 05 l.269 */
+/** L'Exposition `level` baissée de `steps` crans, `null` sous le premier (`maison` du Bouclier en acier doré). VDM 33 l.39 */
 export function easeExposure(level: ExposureLevel, steps: number): ExposureLevel | null {
   if (steps <= 0) return level;
   const i = EXPOSURE_LADDER.indexOf(level) - steps;
@@ -88,7 +88,7 @@ export function easeExposure(level: ExposureLevel, steps: number): ExposureLevel
 }
 
 /** Crans d'atténuation d'Influence corruptrice portés par le combattant (op `corruptionExposure`
- *  `easeSteps` exécutée → `ActiveEffect.corruptionEase`, ou passif d'une zone qui le couvre). Σ des abris actifs. PUR. VDM 05 l.269 */
+ *  `easeSteps` exécutée → `ActiveEffect.corruptionEase`, ou passif d'une zone qui le couvre). Σ des abris actifs. PUR. VDM 33 l.39 */
 export function corruptionEaseSteps(c: Combatant, cat: Catalogue): number {
   return effetsAgissants(c).reduce((s, e) => s + (e.corruptionEase ?? 0), 0) + opsDuPorteur(c, 'corruptionExposure', cat).reduce((s, op) => s + (op.easeSteps ?? 0), 0);
 }
@@ -104,12 +104,12 @@ export const paradeDeLaCorruption = (c: Combatant, align: ChaosAlign | undefined
 export type ChaosAlign = 'toute' | 'khorne' | 'nurgle' | 'slaanesh' | 'tzeentch';
 
 /** Ce que la source d'un gain de Corruption dit de la mutation qui le suit : sa Puissance, sa nature sans jet corps ou esprit, et
- *  le sort lancé dont elle est la suite. EDOC 13 l.469 */
+ *  le sort lancé dont elle est la suite. EDOC 104 l.78 */
 export interface SuiteDeCorruption {
   align?: ChaosAlign;
   natureDeLaMutation?: 'physique' | 'mentale';
   source?: EffectSource;
-  /** Qui a provoqué le gain, un autre que celui qui le reçoit. EDOC 12 l.218 */
+  /** Qui a provoqué le gain, un autre que celui qui le reçoit. EDOC 084 l.167 */
   auteurId?: string;
 }
 
@@ -125,7 +125,7 @@ export interface EtatDeMutation {
   talentsAcquis?: RefDesignee[];
   /** Elle n'est une Mutation pour aucune règle, ses effets joués (`mutationsComptees`). HEPG 19 l.27 */
   horsCompte?: true;
-  /** Les Cibles tirées à l'attache, dans l'ordre de `tablesDeCiblesDe`. EDOC 12 l.217, l.234 */
+  /** Les Cibles tirées à l'attache, dans l'ordre de `tablesDeCiblesDe`. EDOC 084 l.166, l.183 */
   cibles?: string[];
 }
 
@@ -183,7 +183,7 @@ export function corruptionThresholdExceeded(c: Combatant, cat: Catalogue = catal
   return (c.corruption ?? 0) > corruptionThreshold(c, cat);
 }
 
-/** « PROFANE » au sens de la Protection de Phâ (LDB 48 l.393) : créature ayant le Trait Mort-vivant OU
+/** « PROFANE » au sens de la Protection de Phâ (LDB 48 l.391) : créature ayant le Trait Mort-vivant OU
  *  Démoniaque, OU porteuse de Mutations, OU dont la Corruption dépasse ses Bonus de FM + E combinés.
  *  Lue par la Zone sacrée (barrière d'entrée + Brisé aux profanes présents). */
 export function isProfane(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
@@ -212,7 +212,7 @@ export function mutationTableIdFor(kind: 'physique' | 'mentale', align: ChaosAli
 }
 
 /** La Puissance des tables d'EDOC que la règle `corruption-tables-edoc` met en jeu, `null` sous les Tableaux du Livre de
- *  base (`ldb`). EDOC 12 l.63 */
+ *  base (`ldb`). EDOC 084 l.12 */
 export function alignementDesTablesEdoc(cat: Catalogue): string | null {
   const mode = String(regle('corruption-tables-edoc', cat));
   return mode === 'ldb' ? null : mode;
@@ -245,7 +245,7 @@ export function mutationLimitExceeded(c: Combatant, cat: Catalogue = catalogueDu
 }
 
 /** `charMod` à plancher résolu en delta FIGÉ sur la base PERMANENTE du porteur (`characteristics` +
- *  `passiveCharSum`, hors pool volatil) par `modEntreBornes`. EDO 11 l.190 ; #1853. */
+ *  `passiveCharSum`, hors pool volatil) par `modEntreBornes`. EDO 82 l.21 ; #1853. */
 function resoudrePlancher(c: Combatant, op: NonNullable<Mutation['passive']>[number], cat: Catalogue): NonNullable<Mutation['passive']>[number] {
   if (op.op !== 'charMod' || op.min == null) return op;
   const { min, ...fige } = op;
@@ -254,7 +254,7 @@ function resoudrePlancher(c: Combatant, op: NonNullable<Mutation['passive']>[num
 }
 
 /** Les tables de Cibles que tire l'attache de `m`, une par tirage, dans l'ordre de ses `grantTrait`, puis celles de ses
- *  Localisations. EDOC 12 l.78, l.217, l.234 ; LDB 19 l.124, l.131 */
+ *  Localisations. EDOC 084 l.27, l.166, l.183 ; LDB 19 l.124, l.131 */
 export function tablesDeCiblesDe(m: Pick<Mutation, 'passive' | 'localisations'>): TableDAttache[] {
   return [
     ...(m.passive ?? []).flatMap((op) => (op.op === 'grantTrait' ? tablesDuTirage(op) : [])),
@@ -271,7 +271,7 @@ export const avecSesLocalisations = (label: string, lieux: readonly HitLocation[
   (lieux?.length ? `${label} (${[...new Set(lieux)].map((l) => locationLabel(l, shape)).join(', ')})` : label);
 
 /** `cibles`, les Localisations que tire `m` rendues distinctes quand elle le demande (`localisationsDistinctes`) : une déjà prise
- *  cède la place à la suivante du Tableau des Localisations. EDOC 12 l.78 */
+ *  cède la place à la suivante du Tableau des Localisations. EDOC 084 l.27 */
 function avecDesLocalisationsDistinctes(m: Pick<Mutation, 'localisations' | 'localisationsDistinctes'>, cibles: readonly string[]): string[] {
   if (!m.localisationsDistinctes) return [...cibles];
   const debut = cibles.length - (m.localisations ?? 0);
@@ -304,7 +304,7 @@ export function poserLesTraitsDeLaMutation(c: Combatant, m: Mutation, cat: Catal
 }
 
 /** Attache une mutation au personnage : donnée + traits dérivés (créature/psychologie). Les Cibles
- *  (`grantTrait.cible`, EDOC 12 l.217, l.234), une par table de `tablesDeCiblesDe`, arrivent tirées (`cibles`).
+ *  (`grantTrait.cible`, EDOC 084 l.166, l.183), une par table de `tablesDeCiblesDe`, arrivent tirées (`cibles`).
  *  Un `charMod` à plancher (`min`) est FIGÉ sur l'instance en son delta (`resoudrePlancher`).
  *  Ses Traits : `poserLesTraitsDeLaMutation`. `grantTalent` : `acquerirTalent` (engine/acquisitionTalents.ts), les
  *  passifs d'une mutation ne passant pas par `applyOps`. Rend l'instance attachée. */
@@ -330,7 +330,7 @@ export function attachMutation(
  *  ap/skillMod/grantNaturalWeapon/apparence — lus EN DIRECT sur `c.mutations` par passiveMods/le
  *  loadout — disparaissent avec elle) et RÉVERSE les grants STRUCTURELS posés à l'attache (Trait, Trait psy,
  *  Talent). Sert la mutation TEMPORISÉE de l'op `rollMutation` (Allure démoniaque « pour toute la durée du
- *  Sort », EDOC 13 l.276) ; le chemin CORRUPTION (corruptionFlow → `attacherLaMutation`, sans effet
+ *  Sort », EDOC 103 l.15) ; le chemin CORRUPTION (corruptionFlow → `attacherLaMutation`, sans effet
  *  actif porteur) reste PERMANENT, jamais détaché. Armes, PA et Blessures dérivés se rapprochent chez l'appelant
  *  (`rapprocherDesMutations`, `engine/items/usure.ts`), comme à l'attache. Mute `c`. */
 export function detachMutation(c: Combatant, m: Mutation): void {
@@ -373,7 +373,7 @@ export function dropExpiredGrantedMutations(c: Combatant, expired: { grantedMuta
 // ---------------------------------------------------------------------------
 
 /** PA de la mutation `m` à `loc` : somme de ses ops `ap` chiffrées (loc absent = toutes les Localisations, ou celles qu'elle a tirées, `localisationsDeLaMutation`),
- *  celles marquées `noDeviation` (EDO App.2 l.196) à part, moins son `usure` à `loc`, prise sur les PA
+ *  celles marquées `noDeviation` (EDO 82 l.27) à part, moins son `usure` à `loc`, prise sur les PA
  *  déviables d'abord, bornée à 0. */
 function paDeLaMutation(m: Mutation, loc: HitLocation): { deviables: number; horsDeviation: number } {
   const pa = { deviables: 0, horsDeviation: 0 };
@@ -393,13 +393,13 @@ export function mutationArmourBonus(c: Pick<Combatant, 'mutations'>, loc: HitLoc
 }
 
 /** PA de mutation à `loc` marqués hors Déviation Critique, à soustraire du PA sacrifiable
- *  (`deviatableArmourAt`) ; le Trait Armure n'en porte aucun. EDO App.2 l.196 */
+ *  (`deviatableArmourAt`) ; le Trait Armure n'en porte aucun. EDO 82 l.27 */
 export function nonDeviatableMutationAP(c: Combatant, loc: HitLocation): number {
   return (c.mutations ?? []).reduce((n, m) => n + paDeLaMutation(m, loc).horsDeviation, 0);
 }
 
 /** 1 PA de mutation de moins à `loc` : l'`usure` à `loc` de la mutation qui porte encore un PA y croît de 1, une
- *  mutation à PA déviable d'abord. L'appelant re-dérive l'armure. LDB 63 l.19 ; EDO App.2 l.196 */
+ *  mutation à PA déviable d'abord. L'appelant re-dérive l'armure. LDB 63 l.19 ; EDO 82 l.27 */
 export function userLePADeMutation(c: Combatant, loc: HitLocation, protection: 'deviable' | 'toute' = 'toute'): boolean {
   const mutations = c.mutations ?? [];
   const deviable = mutations.find((m) => paDeLaMutation(m, loc).deviables > 0);

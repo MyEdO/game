@@ -51,7 +51,7 @@ describe('overcastAxesFor — ZdE réservée à l’arcane (`LDB 41 l.21-27`, `L
     expect(overcastAxesFor(ouvert('invocation'), false, LDB)).toEqual(['range', 'duration']);
     expect(overcastAxesFor(ouvert('beni'), false, LDB)).toEqual(['range', 'duration']);
   });
-  it('l’axe Dégâts n’existe qu’au Projectile magique, sous VDM (`VDM 02 l.198`)', () => {
+  it('l’axe Dégâts n’existe qu’au Projectile magique, sous VDM (`VDM 10 l.198`)', () => {
     const projectile = { ...ouvert('arcane'), target: { kind: 'count', n: 1 } } as const;
     expect(overcastAxesFor(projectile, true, LDB)).toEqual(['range', 'duration', 'targets']); // option OFF
     expect(overcastAxesFor(projectile, true, VDM)).toEqual(['range', 'duration', 'targets', 'damage']);
@@ -80,7 +80,7 @@ describe('overcastAxesFor — ZdE réservée à l’arcane (`LDB 41 l.21-27`, `L
   });
 });
 
-describe('overcastStepCost — coût en DR d’un pas, sous la table en vigueur (VDM 02 l.196-201)', () => {
+describe('overcastStepCost — coût en DR d’un pas, sous la table en vigueur (VDM 10 l.196-201)', () => {
   it('LDB (option OFF) : 2 DR par pas ; VDM (option ON) : 1 DR par pas', () => {
     expect(overcastStepCost('arcane', LDB)).toBe(2);
     expect(overcastStepCost('arcane', VDM)).toBe(1);

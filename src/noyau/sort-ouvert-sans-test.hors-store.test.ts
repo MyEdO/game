@@ -1,5 +1,5 @@
 /** Le Sort qu'un effet ouvre sans Test (op `sortOuvert.sansTest`) : une dépense de Chance, +0 DR, puis une Incantation Imparfaite
- *  mineure. EDOC 12 l.87. #8033 */
+ *  mineure. EDOC 084 l.36. #8033 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';

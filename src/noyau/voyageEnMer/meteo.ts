@@ -58,12 +58,12 @@ export function seaDayAllRoutine(get: Get): boolean {
   return !sea.crisis && !get().vessel?.infestation;
 }
 
-/** Les axes de la météo du jour, un dé chacun. MDG 13 l.164 */
+/** Les axes de la météo du jour, un dé chacun. MDG 63 l.5 */
 const AXES_DE_LA_METEO = AXES_DU_CIEL.filter((axe) => axe !== 'temps');
 
 /** Les étapes de l'aube : un dé par axe qu'aucune météo imposée ne fixe, la mise à jour de la force du vent dès le deuxième
  *  jour, le dé de chaque météo qui peut empirer, puis la direction du vent, qui ouvre la journée.
- *  MDG 13 l.164-182, l.249-271 ; MDG 15 l.152, l.155, l.157, l.165, l.169, l.247, l.255 */
+ *  MDG 63 l.5-23, l.89-108 ; MDG 79 l.73, l.76, l.78, l.86, l.90, l.167, l.175 */
 export function etapesDeLaMeteo(get: Get): BuiltCascadeStep[] {
   const { travelPlan, catalogue } = get();
   const plan = garanti(travelPlan, METEO_EN_MER, 'traversée en cours');
@@ -118,7 +118,7 @@ export function meteoTiree(get: Get, steps: readonly CascadeStep[]): { weather: 
 export const feuilleDuFacteur = (jauge: Jauge['id'], facteur: string): EffectOp => ({ type: 'ops', on: 'navire', ops: [{ op: 'jauge', jauge: { id: jauge }, facteur: { id: facteur } }] });
 export const baseDuFacteur = (get: Get, f: FacteurDeJauge): Parameters<typeof appliquerAuNavire>[3] => ({ idNeuf: get().forgerUnId, auteurId: null, label: dataLabel(f.label) });
 
-/** Combien d'occupants du navire de campagne (`occupantsDuNavire`) remplissent `quand`, chacun jugé seul. SWC 03 l.418 ; HEPG 46 l.83 */
+/** Combien d'occupants du navire de campagne (`occupantsDuNavire`) remplissent `quand`, chacun jugé seul. SWC 03 l.410 ; HEPG 46 l.83 */
 function occupantsQui(get: Get, quand: NonNullable<FacteurDeJauge['aBord']>['when']): number {
   const { catalogue: cat } = get();
   const cc = conditionCtxDe(get());
@@ -129,7 +129,7 @@ function occupantsQui(get: Get, quand: NonNullable<FacteurDeJauge['aBord']>['whe
 }
 
 /** Règle les facteurs des jauges du navire sur ses occupants : compte celui qu'ils remplissent, retire celui qu'ils ne
- *  remplissent plus ; rend le premier dé qu'un compte attend, à la porte. SWC 03 l.418 ; HEPG 46 l.83 */
+ *  remplissent plus ; rend le premier dé qu'un compte attend, à la porte. SWC 03 l.410 ; HEPG 46 l.83 */
 export function reglerLesFacteursDuBord(get: Get, set: Set): BuiltCascadeStep | undefined {
   const { catalogue: cat } = get();
   for (const jauge of jaugesDuPorteur('navire', cat)) for (const f of jauge.facteurs) {
@@ -160,11 +160,11 @@ export function reglerLesFacteursDuBord(get: Get, set: Set): BuiltCascadeStep | 
 /** La zone de mer que passe une traversée de `milles` entre deux lieux, au port de chacun. SWC 02 l.37-43 */
 export function zoneDuTrajet(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, depart: IdDeLieu, arrivee: IdDeLieu, milles: number) {
   const { worldMap } = get();
-  const port = (lieu: IdDeLieu) => (worldMap ? placeById(worldMap, lieu)?.port?.ref : undefined);
+  const port = (lieu: IdDeLieu) => (worldMap ? placeById(worldMap, lieu)?.port?.navalPort?.id : undefined);
   return zoneDeLaTraversee(port(depart), port(arrivee), milles, catalogueDu(get()));
 }
 
-/** Les tables du voyage en mer. MDG 13 l.323-330 ; MDG 15 l.30-37, l.89, l.128, l.131-261 */
+/** Les tables du voyage en mer. MDG 64 l.20-27 ; MDG 78 l.30-37, MDG 79 l.11, l.50, l.52-181 */
 export const tablesDuVoyageEnMer = memoParIdentite((cat: Catalogue) => {
   const tables = new Map<string, TableStepDef>();
   if (cat['sea-events.json']) {

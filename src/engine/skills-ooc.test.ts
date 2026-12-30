@@ -19,6 +19,7 @@ const cat = catalogueDeTest({
     etat('extenue', { op: 'testMod', amount: -10 }),
     etat('brise', { op: 'testMod', amount: -10, exceptSkills: [{ id: 'athletisme' }, { id: 'discretion' }] }),
   ],
+  'regles.json': [...LIVRE_DES_COMPETENCES['regles.json'], { id: 'encombrement', type: 'regles', label: 'Encombrement', desc: '', source: { book: 'livre-de-base', page: 293 } }],
   /** Les paliers 0 et 1 d'Encombrement (LDB 61 l.37-38). */
   'encumbranceTiers.json': [
     { id: 'palier-0', type: 'encumbranceTiers', label: 'Palier 0', tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, travelFatigue: 0, extenueSupplementaire: 0, immobile: false, source: PAGE_DES_PALIERS },
@@ -50,7 +51,7 @@ describe('testValue HORS COMBAT — mêmes modulations qu’en combat (audit, LD
     expect(testValue(c, { characteristic: 'intelligence' }, undefined, cat)).toBe(10); // 30 − 20 (la pire), pas −30
   });
 
-  it('Brisé : −10 sur un Test normal, EXEMPTÉ pour course (Athlétisme) / dissimulation (Discrétion) (l.55)', () => {
+  it('Brisé : −10 sur un Test normal, EXEMPTÉ pour course (Athlétisme) / dissimulation (Discrétion) (LDB 16 l.52)', () => {
     const broke = mk({ conditions: [{ id: 'brise', value: 1 }] });
     const ok = mk();
     expect(testValue(ok, { skill: { id: 'perception' } }, undefined, cat) - testValue(broke, { skill: { id: 'perception' } }, undefined, cat)).toBe(10); // Test normal pénalisé

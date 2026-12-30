@@ -61,6 +61,10 @@ import {
   type QualiteDObjetRef,
   gibierSchema,
   valeurDeReventeSchema,
+  CHAMPS_DE_L_ARME,
+  CHAMPS_DE_LA_FACTURE,
+  META_DE_L_ARME,
+  META_DE_LA_FACTURE,
 } from '../../grammaire/reference';
 import {
   affinerAvecCatalogues,
@@ -151,13 +155,16 @@ const effetsDObjetPorte = restreindreSousPortee(z.array(triggeredEffectSchema), 
 const effetDeConsommation = restreindreSousPortee(z.lazy(() => flowDeConsommableSchema), OBJETS_DU_PROJET, (branche) =>
   refusDeLObjetHorsInventaire(branche.parent?.valeur));
 
+/** Le dé que tire chaque attaque de l'arme, et la valeur sous laquelle ou à laquelle elle s'épuise. ZI 48 l.31 */
+const epuisementDArmeSchema = nommerChamps(z.strictObject({ dice: diceSpecSchema, auPlus: z.number().int().positive() }), {
+  dice: { label: 'dé' }, auPlus: { label: 'au plus' },
+});
+
 export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
-  hands: z.union([z.literal(1), z.literal(2)]).optional(),
+  ...CHAMPS_DE_L_ARME,
   /** #3771 */
   rendu: ref('rendu').optional(),
-  /** AA 10 l.169-171. */
-  indirect: z.boolean().optional(),
-  /** ADE II 08 l.251-253. */
+  /** ADE II 29 l.142-144. */
   minRangeBand: z.enum(RANGEES_DE_REGLE['portee-d-une-arme']).optional(),
   /** LRCC 21 l.255 */
   minRangeM: z.number().positive().optional(),
@@ -165,20 +172,19 @@ export const profilDArmeDeCatalogueSchema = nommerChamps(z.strictObject({
   munitionOrdinaire: munitionOrdinaireSchema.optional(),
   perteSansEquipe: consequenceDeManiementSchema.optional(),
   onHitEffects: z.array(triggeredEffectSchema).optional(),
-  /** AA 08 l.482, l.517 ; AA 10 l.150, l.198-221 ; MDG 12 l.412-426 ; ADE II 02 l.709 */
+  /** AA 62 l.50, AA 64 l.5 ; AA 78 l.17, l.63-86 ; MDG 57 l.45-59 ; ADE II 12 l.67 */
   munitions: refs('trapping', { sousListe: 'ammunition' }).optional(),
   reach: reachSchema.nullable().optional(),
   range: weaponRangeSpecSchema.nullable().optional(),
   damage: weaponDamageSpecSchema.nullable().optional(),
   qualities: listeSansCle(z.array(qualiteDObjetRefSchema)),
-  /** AA 08 l.67-77 ; Lustria 38 l.13 */
+  /** AA 48 l.57-67 ; Lustria 38 l.13 */
   qualitesAuChoix: z.array(idDe('quality')).min(1).optional(),
-  /** DPG 25 l.56, l.63 */
+  /** DPG 25 l.56, l.62 */
   removedQualities: refs('quality', { min: 1 }).optional(),
 }), {
-  hands: { label: 'Mains requises', hint: '1 ou 2 mains pour manier l’objet' },
+  ...META_DE_L_ARME,
   rendu: { label: 'Rendu du coup', hint: 'Rendu visuel et sonore de l’arme à la place de celui de son Groupe' },
-  indirect: { label: 'Tir indirect', hint: 'Tir en arc qui vise une case' },
   minRangeBand: { label: 'Portée minimale de tir', hint: 'Bande sous laquelle l’arme ne peut pas tirer' },
   minRangeM: { label: 'Portée minimale de tir (m)', hint: 'Distance en mètres sous laquelle l’arme ne peut pas tirer' },
   munitionOrdinaire: { label: 'Munition ordinaire', hint: 'Portée et Dégâts de l’arme quand sa munition n’a pas l’Atout nommé' },
@@ -231,7 +237,7 @@ type EntreeDePossessionAAffiner = QualitesDuProfil & {
   variants?: readonly (Partial<QualitesDuProfil> & Partial<Pick<EntreeDePossessionAAffiner, 'categorie' | 'subType' | 'remplace' | 'consumable' | 'consumableDuration' | 'preparation' | 'preparations' | 'incidentDeTir'>>)[];
 };
 
-/** Les Atouts au choix du profil `id` figurent parmi ses Qualités, chacun une fois. AA 08 l.67-77 */
+/** Les Atouts au choix du profil `id` figurent parmi ses Qualités, chacun une fois. AA 48 l.57-67 */
 export function affinerLesAtoutsAuChoix(id: string, { qualities, qualitesAuChoix, degatsSansAtout }: QualitesDuProfil, ctx: z.RefinementCtx, chemin: (string | number)[] = []): void {
   const imprimees = new Set<string>(qualities.map((q) => q.id));
   const vues = new Set<string>();
@@ -280,9 +286,9 @@ const doc = document(
   {
     ...profilDArmeDeCatalogueSchema.shape,
     onHitEffects: effetsAToucheDeCampagne.optional(),
-    /** ADE I 08 l.80 */
+    /** ADE I 41 l.80 */
     atoutsPayants: z.array(idDe('quality')).min(1).optional(),
-    /** ADE I 08 l.99 */
+    /** ADE I 41 l.99 */
     qualitesHorsArme: listeSansCle(z.array(qualiteDObjetRefSchema).min(1)).optional(),
     /** EW 19 l.58 */
     traverse: z.literal(true).optional(),
@@ -292,23 +298,18 @@ const doc = document(
      *  ≠ `ItemInstance.kind` : le pont est `kindOf()` (`src/engine/items/gabarit.ts`), une TRADUCTION. */
     categorie: trappingCategorieSchema,
     subType: ref('weaponGroup').nullable(),
-    /** ZI 13 l.193 */
+    /** ZI 44 l.55 */
     bouclierDEquipe: ref('trapping').optional(),
     /** LDB 62 l.28 */
     unarmed: z.literal(true).optional(),
-    /** LDB 62 l.31 ; LDB 62 l.135 */
+    /** LDB 62 l.31 ; LDB 62 l.133 */
     improvised: z.literal(true).optional(),
-    /** LDB 62 l.33-35 ; AA 08 l.156 ; ZI 13 l.910 ; AA 08 l.290 ; ADE II 02 l.660 */
+    /** LDB 62 l.33-35 ; AA 52 l.3 ; ZI 49 l.49 ; AA 57 l.23 ; ADE II 12 l.16 */
     shield: z.literal(true).optional(),
-    /** LDB 62 l.278 */
-    bladed: z.boolean().optional(),
-    /** LDB 62 l.127, l.278 */
+    ...CHAMPS_DE_LA_FACTURE,
+    /** LDB 62 l.125, l.276 */
     formesALame: refs('apparence', { sousListe: RACINE_D_APPARENCE, min: 1 }).optional(),
-    /** VDM 06 l.315, l.484 */
-    typesDeDegats: refs('damageType', { min: 1 }).optional(),
-    /** LDB 47 */
-    organicProjectile: z.boolean().optional(),
-    /** LDB 48 l.134 ; LRCC 23 l.245 ; AA 08 l.120, l.128, l.153, l.228, l.234, l.268, l.351 */
+    /** LDB 48 l.134 ; LRCC 23 l.245 ; AA 51 l.13, l.21, l.45, AA 55 l.7, l.13, AA 56 l.9, AA 59 l.15 */
     matiere: matiereDObjetSchema.optional(),
     /** DPG 34 l.289 */
     metauxEtGemmes: listeSansCle(z.array(metalOuGemmeSchema).min(1)).optional(),
@@ -316,13 +317,13 @@ const doc = document(
     enMetal: ref('trapping').optional(),
     /** LRCC 21 l.51 ; LRCC 21 l.97-105 ; #4202 */
     effects: effetsDObjetPorte.optional(),
-    /** ZI 13 l.199 */
+    /** ZI 44 l.61 */
     passifDArme: passifsDe(undefined, OBJETS_DU_PROJET).optional(),
     ...apparenceDObjetSchema.shape,
     /** #3086 D6(c), #3116 */
     rangement: ref('gardeRobe', undefined, 'emplacement').optional(),
     requiresMastery: z.boolean().optional(),
-    /** AA 08 l.188 ; AA 08 l.190 ; AA 08 l.314 ; AA 08 l.343 */
+    /** AA 53 l.9 ; AA 53 l.11 ; AA 57 l.46 ; AA 59 l.7 */
     manieAussi: manieAussiSchema.optional(),
     /** EER 010 l.579 ; EER 093 l.33 */
     contre: contreSchema.optional(),
@@ -333,13 +334,13 @@ const doc = document(
     prosthesisTraining: z.array(entrainementDeProtheseSchema).optional(),
     /** LDB 61 l.5 */
     enc: z.union([z.number(), z.literal('ND'), z.literal('Variable')]).nullable().optional(),
-    /** ADE II 2 l.746-750 */
+    /** ADE II 12 l.104-108 */
     sizeFor: sizeCategorySchema.optional(),
     /** Arbitrage #4110 (2026-11-16) */
     reserveeA: ref('groupe', undefined, DECLARABLE_PAR_UN_PORTEUR).optional(),
-    /** #3045 Q4 ; EDOC 12 l.170-192 */
+    /** #3045 Q4 ; EDOC 084 l.119-141 */
     groupes: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
-    /** LDB 62 l.28 ; LDB 68 l.11 ; LDB 69 l.9 ; LDB 59 l.15 ; LDB 62 l.31 ; LDB 45 l.113-119 ; MDG 10 l.112 */
+    /** LDB 62 l.28 ; LDB 68 l.11 ; LDB 69 l.9 ; LDB 59 l.15 ; LDB 62 l.31 ; LDB 45 l.99-105 ; MDG 48 l.109 */
     availability: z.union([availabilitySchema, z.literal('ND')]).nullable(),
     ammoRangeMod: ammoRangeModSchema.nullable().optional(),
     /** DPG 30 l.151 */
@@ -358,11 +359,11 @@ const doc = document(
     dose: periodeDeDoseSchema.optional(),
     preparation: preparationSchema.optional(),
     preparations: listeCle(preparationDObjetSchema, 'id').optional(),
-    /** LDB 67 l.13 ; MSR 08 l.70 */
+    /** LDB 67 l.13 ; MSR 53 l.19 */
     reutilisable: z.literal(true).optional(),
     /** HEPG 09 l.152 */
     doses: z.number().int().min(2).optional(),
-    /** ZI 13 l.586 */
+    /** ZI 47 l.151 */
     dosesParUsage: z.number().int().min(2).optional(),
     /** TOS 21 l.23 */
     permanentAuNiemeUsage: z.number().int().min(1).optional(),
@@ -372,22 +373,22 @@ const doc = document(
     minutesDUsage: z.number().int().positive().optional(),
     /** CRB 031 l.50, l.54 */
     joursDeGarde: z.number().int().positive().optional(),
-    /** ADE II 04 l.465-468 */
+    /** ADE II 21 l.463-466 */
     recharge: rechargeSchema.optional(),
-    /** ADE II 04 l.442 */
+    /** ADE II 21 l.440 */
     enMainPrincipale: z.literal(true).optional(),
     /** LDB 67 l.13 ; CRB 091 l.9 */
     roundsDeTraitement: z.number().int().min(2).optional(),
     container: contenantSchema.optional(),
     /** LDB 64 ; CRB 088 l.25-41 */
     litres: z.number().positive().optional(),
-    /** VDM 02 l.165 */
+    /** VDM 10 l.165 */
     niPerGram: z.number().optional(),
-    /** VDM 02 l.163-165 */
+    /** VDM 10 l.163-165 */
     niConsumedPerDR: z.number().optional(),
-    /** LDB 62 l.28 ; LDB 68 l.11 ; LDB 45 l.113-119 ; MDG 10 l.112 ; MDG 15 l.289 */
+    /** LDB 62 l.28 ; LDB 68 l.11 ; LDB 45 l.99-105 ; MDG 48 l.109 ; MDG 80 l.27 */
     price: z.union([moneySchema, nommerNoeud(z.literal('ND'), { label: 'non disponible' })]).nullable(),
-    /** LDB 73 l.19 ; AA 08 l.442, l.472 ; CRB 086 l.64 */
+    /** LDB 73 l.19 ; AA 62 l.11, l.40 ; CRB 086 l.64 */
     derivedWeapon: z.union([nommerNoeud(armeDeriveeSchema, { label: 'profil propre' }), nommerNoeud(ref('trapping'), { label: 'arme du catalogue' })]).optional(),
     capabilities: itemCapabilitiesSchema.optional(),
     passive: passifsDe(undefined, OBJETS_DU_PROJET).optional(),
@@ -395,48 +396,50 @@ const doc = document(
     service: z.boolean().optional(),
     /** CRB 046 l.57, l.89 ; LDB 22 l.56, l.64 */
     aliment: z.literal(true).optional(),
-    /** LDB 47 l.230 ; CRB 070 l.335 */
+    /** LDB 47 l.228 ; CRB 070 l.335 */
     liquide: z.literal(true).optional(),
     /** SYL 16 l.72 */
     lassitude: lassitudeDuVivreSchema.optional(),
+    /** ZI 48 l.31 */
+    epuisement: epuisementDArmeSchema.optional(),
     /** LDB 68 l.25, l.48 */
     licenceDeGuilde: z.literal(true).optional(),
-    /** ADE II 04 l.34-36 */
+    /** ADE II 21 l.34-36 */
     artefact: ref('artefact').optional(),
     /** Le Domaine dont l'objet tire son énergie (`contrecoup.etranger`). TT 11 l.114-120 */
     energie: ref('domain').optional(),
     /** HEPG 45 l.169 */
     ingredientDArtefact: z.number().int().positive().optional(),
-    /** LDB 63 l.95-103 ; #4208 */
+    /** LDB 63 l.93-101 ; #4208 */
     gatedByRule: ref('regleOptionnelle').optional(),
     /** ADE3 27 l.5-34 */
     avantagesDuModele: avantagesDuModeleSchema.optional(),
-    /** LDB 63 l.97 ; #4208 */
+    /** LDB 63 l.95 ; #4208 */
     remplace: refs('weaponGroup', { sousListe: 'armour' }).optional(),
     /** HEPG 09 l.17-21 */
     horsCommerce: z.literal(true).optional(),
     /** Lustria 85 l.7, l.15-21 */
     valeurDeRevente: valeurDeReventeSchema.optional(),
     acheteursPreferes: acheteursPreferesSchema.optional(),
-    /** VDM 03 l.681-705 */
+    /** VDM 21 l.60-84 */
     clientele: clienteleSchema.optional(),
     /** Lustria 85 l.23-51 */
     consequences: refs('regle', { min: 1 }).optional(),
-    /** VDM 12 l.147 ; MSRC 04 l.17, l.30-51 ; DSLF 124 l.30-39 */
+    /** VDM 75 l.40 ; MSRC 07 l.5, l.17-38 ; DSLF 124 l.30-39 */
     milieux: refs('milieu', { min: 1 }).optional(),
     gibier: gibierSchema.optional(),
-    /** MSRC 04 l.17, l.30-51 */
+    /** MSRC 07 l.5, l.17-38 */
     saisons: z.array(saisonSchema).min(1).optional(),
-    /** VDM 12 l.149 */
+    /** VDM 75 l.42 */
     difficulteDesIngredients: z.int().multipleOf(10).optional(),
-    /** VDM 12 l.362 ; LDB 69 l.5-30 */
+    /** VDM 75 l.255 ; LDB 69 l.5-30 */
     specsSource: specsSourceDObjetSchema.optional(),
-    /** ADE II 04 l.420-422 ; VDM 12 l.63-67 */
+    /** ADE II 21 l.418-420 ; VDM 74 l.11-15 */
     lecture: lectureDeSortSchema.optional(),
     ecriture: ecritureDeSortSchema.optional(),
-    /** VDM 03 l.775-787 */
+    /** VDM 21 l.154-166 */
     refraction: z.array(refractionDObjetSchema).min(1, 'un prisme a au moins un usage').optional(),
-    /** LDB 23 l.76 ; LDB 69 l.5-30 ; CRB 093 l.5-34 */
+    /** LDB 23 l.74 ; LDB 69 l.5-30 ; CRB 093 l.5-34 */
     outillage: outillageSchema.optional(),
     /** DPG 26 l.43 */
     modsDOuvrage: z.array(modDOuvrageSchema).optional(),
@@ -466,20 +469,8 @@ const doc = document(
     },
     improvised: { label: 'Est l’arme improvisée', hint: 'Marque l’entrée « Arme improvisée » du catalogue' },
     shield: { label: 'Est un bouclier', hint: 'Marque une entrée de bouclier du catalogue — seule lue pour reconnaître un bouclier' },
-    bladed: {
-      label: 'Porte une lame (maison)',
-      hint: 'Approximation maison : l’arme a une lame (condition de la Qualité Piège-lame)',
-    },
+    ...META_DE_LA_FACTURE,
     formesALame: { label: 'Formes à lame (maison)', hint: 'Celles des formes proposées qui portent une lame' },
-    typesDeDegats: {
-      label: 'Types de ses Dégâts (maison)',
-      hint: 'Approximation maison : l’arme écrase, ou c’est une hache',
-      texte: { regime: 'technique' },
-    },
-    organicProjectile: {
-      label: 'Projectile organique (maison)',
-      hint: 'Approximation maison : le projectile est organique (arrêté par le Bouclier anti-flèches)',
-    },
     matiere: {
       label: 'Matière (maison)',
       hint: 'Approximation maison, sauf là où la description de l’objet la donne : ce dont il est fait — vide : non métallique',
@@ -564,6 +555,7 @@ const doc = document(
     aliment: { label: 'Aliment vendu au marché' },
     liquide: { label: 'Liquide', hint: 'Une boisson, une potion, un poison ou une huile : ce que vise un sort sur un liquide' },
     lassitude: { label: 'Lassitude', hint: 'Mangé seul trop de jours de suite, ce vivre peut rendre malade' },
+    epuisement: { label: 'Épuisement à l’usage', hint: 'Le dé jeté en secret après chaque attaque : dès qu’il échoit, l’arme perd ses effets à la touche et se brise à l’attaque suivante' },
     licenceDeGuilde: {
       label: 'Licence de Guilde identifiée',
       hint: 'Licence dont la Guilde émettrice est identifiée',

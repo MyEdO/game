@@ -243,7 +243,7 @@ const auxChapitresForges = (fn) => avecLivresForges({
   [DIR_EDO]: { '01 - Chapitre forgé.md': '# Chapitre forgé\n' },
   [DIR_EDOC]: { '03 - Compagnon forgé.md': '# Compagnon forgé\n' },
 }, fn)
-const OPTIONS_DOSSIER = { worktree: '/arbre-jete', date: '2026-10-05', commit: COMMIT }
+const OPTIONS_DOSSIER = { fichiers: '01', worktree: '/arbre-jete', date: '2026-10-05', commit: COMMIT }
 const vides = tableTotale(FAMILLES_DE_DOSSIER, () => [])
 /** Le rendu d'un run au verdict DOSSIER : la fiche, et ce qui juge le run. */
 const RUN = {
@@ -294,13 +294,15 @@ test('argsDeDossierDeChapitre : les args du workflow — fichiers du chapitre et
       worktree: '/arbre-jete', date: '2026-10-05', commit: COMMIT, familles: famillesDeLaFiche(),
     })
     const cas = [
+      [['EDO', '01', { ...options, fichiers: undefined }], /--fichiers « {2}» — la plage des fichiers du chapitre/],
+      [['EDO', '01', { ...options, fichiers: '02-01' }], /--fichiers « 02-01 » — la plage/],
       [['XXX', '01', options], /« XXX » n'est le sigle d'aucun livre extrait/],
       [['EDO', '1a', options], /chapitre « 1a » — un numéro de chapitre/],
       [['EDO', '01', { ...options, worktree: 'arbre' }], /--worktree « arbre » — le chemin ABSOLU/],
       [['EDO', '01', { ...options, date: '5 octobre' }], /--date « 5 octobre » — AAAA-MM-JJ/],
       [['EDO', '01', { ...options, commit: 'abc' }], /commit « abc » — l'empreinte complète/],
       [['EDO', '01', { ...options, compagnons: ['EDOC03'] }], /compagnon « EDOC03 » — attendu <ABBR>-<NN>/],
-      [['EDO', '02', options], /EDO 02 n'a aucun fichier chapitre \(chapterFile\)/],
+      [['EDO', '01', { ...options, fichiers: '01-02' }], /EDO 02 n'a aucun fichier chapitre \(chapterFile\)/],
       [['EDO', '01', { ...options, compagnons: ['EDOC-04'] }], /EDOC 04 n'a aucun fichier chapitre \(chapterFile\)/],
     ]
     for (const [[livre, chapitre, opts], attendu] of cas) assert.throws(() => argsDeDossierDeChapitre(livre, chapitre, opts), attendu)

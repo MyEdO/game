@@ -50,7 +50,7 @@ function reunies(marques: readonly MarquePosee[]): MarquePosee[] {
 
 /** Écrit les marques de l'établissement `ref` par `f`, réunies (`reunies`), sans les gens que leur Conscience professionnelle
  *  fait absents et qu'aucun poste ne tient (`tenuALOeuvre`), ni celles qui n'ont plus une des marques de leur `tantQue` ; une
- *  liste vide ne s'écrit pas. SEUL écrivain des marques. AA 09 l.465 ; Salzenmund 65 l.77 */
+ *  liste vide ne s'écrit pas. SEUL écrivain des marques. AA 74 l.201 ; Salzenmund 65 l.77 */
 export function ecrireLesMarques(get: Get, set: Set, ref: RefDeLieu, f: (marques: readonly MarquePosee[]) => MarquePosee[]): void {
   const s = get();
   const cat = catalogueDu(s);
@@ -125,7 +125,7 @@ export function leverDeLEtablissement(get: Get, set: Set, ref: RefDeLieu, ids: r
 /** Retire de l'établissement `ref` les unités `pertes` de ses marques, une marque sans compte en valant une : à zéro, elle est
  *  levée, et avec elle celles qui n'en dépendent que d'elle (`tantQue`) ; congédiés par les héros `renvoyesPar`, chacun leur
  *  vaut ce que sa Conscience professionnelle y attache (`subirUnConge`) ; `absents`, ils restent, en attente de l'interlude
- *  suivant. Rend les entrées du journal qui le disent. AA 09 l.462 ; ADE3 09 l.27 */
+ *  suivant. Rend les entrées du journal qui le disent. AA 74 l.198 ; ADE3 09 l.27 */
 function retirerDesUnites(get: Get, set: Set, ref: RefDeLieu, pertes: ReadonlyMap<MarquePosee, number>, { renvoyesPar = [], absents }: { renvoyesPar?: readonly string[]; absents?: true } = {}): EntreeDuJournal[] {
   const avant = etablissementDe(get().worldMap, ref);
   if (!avant || !pertes.size) return [];
@@ -207,7 +207,7 @@ const declaree = (s: EtatDesMarques, service: Pick<PlaceService, 'kind'>, m: Pic
 
 /** Use d'une unité, à la borne `borne`, les marques agissantes de l'établissement `ref` : à zéro, la marque meurt ; à
  *  l'ouverture d'un interlude (`aventure`), celles qui attendaient agissent ; à sa clôture, l'ordre donné à ses gens s'oublie.
- *  SEULE purge des marques. DSLF 060 ; ADE3 09 l.27 ; AA 09 l.467 */
+ *  SEULE purge des marques. DSLF 060 ; ADE3 09 l.27 ; AA 74 l.203 */
 export function userLesMarquesDe(get: Get, set: Set, ref: RefDeLieu, borne: NonNullable<MarqueDeSorte['duration']>['borne']): void {
   const service = etablissementDe(get().worldMap, ref);
   if (borne === 'cloture' && service?.ordre) ecrireLEtablissement(get, set, ref, ({ ordre: _, ...sans }) => sans);

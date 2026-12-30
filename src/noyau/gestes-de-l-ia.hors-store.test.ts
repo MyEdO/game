@@ -197,7 +197,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     if (brise) poserLEtat(vif('monture'), COND.brise, brise, cat);
   }
 
-  it('la monture Brisée au plus profond : il met pied à terre et combat, sans la calmer Round après Round (AA 09 l.63)', () => {
+  it('la monture Brisée au plus profond : il met pied à terre et combat, sans la calmer Round après Round (AA 67 l.48)', () => {
     enSelle(9, 2);
     deDeCombat(50);
     jouer('cavalier');
@@ -234,7 +234,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect([vif('cavalier').mountId, aJoue('attaque', 'cavalier')]).toEqual(['monture', true]);
   });
 
-  it.each([['sans Frénésie, la fuite lui est imposée', {}, 'montureEmportee'], ['en Frénésie, il ne peut ni fuir ni charger', FRENETIQUE, undefined]] as const)('sur une monture Brisée qui l’emporte, %s : il met pied à terre (AA 09 l.63 ; LDB 21 l.33)', (_cas, aussi, cause) => {
+  it.each([['sans Frénésie, la fuite lui est imposée', {}, 'montureEmportee'], ['en Frénésie, il ne peut ni fuir ni charger', FRENETIQUE, undefined]] as const)('sur une monture Brisée qui l’emporte, %s : il met pied à terre (AA 67 l.48 ; LDB 21 l.33)', (_cas, aussi, cause) => {
     enSelle(9, 5, aussi);
     expect(decisionNotee(buildAiInput(vif('cavalier'), banc.getState)).imposee, 'prémisse : la cause').toBe(cause);
     deDeCombat(50);
@@ -271,7 +271,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(voulu('soigneur') === 'defensive').toBe(garde);
   });
 
-  it('en selle, sa monture sans tour à elle n’est pas un des siens qui agit : aucune défensive (LDB 14 l.182)', () => {
+  it('en selle, sa monture sans tour à elle n’est pas un des siens qui agit : aucune défensive (LDB 14 l.180)', () => {
     enSelle(0, 1);
     Object.assign(vif('cavalier'), { ...INTIMIDER_FERME, weapons: [BATON], wounds: { ...vif('cavalier').wounds, current: 1 } });
     Object.assign(vif('heros'), IMPASSIBLE);
@@ -307,7 +307,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(vif('cavalier').mountId === 'monture').toBe(monte);
   });
 
-  it.each([['à sa dernière Blessure, il l’asperge', 1, true], ['encore vaillante, il frappe', undefined, false]] as const)('la Créature marine hors de l’eau, %s (MDG 16 l.19 ; LDB 18 l.346)', (_cas, blessures, asperge) => {
+  it.each([['à sa dernière Blessure, il l’asperge', 1, true], ['encore vaillante, il frappe', undefined, false]] as const)('la Créature marine hors de l’eau, %s (MDG 82 l.19 ; LDB 18 l.344)', (_cas, blessures, asperge) => {
     const porteur = fiche('porteur', 'ennemis', ICI.x, INTIMIDER_FERME);
     porteur.items = [{ ...itemFromTrappingById('outre-a-eau', idsDeTest, undefined, undefined, cat)!, uid: 'outre' }];
     bataille(porteur, fiche('anguille', 'ennemis', ICI.x - 1, {}, blessures, 'anguille-macheprise'), fiche('heros', 'groupe', ICI.x + 1));
@@ -465,7 +465,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(gestesNotes('soigneur').includes('intimider')).toBe(ouvert);
   });
 
-  it('désarmé sur sa monture sans tour à elle, il la fait attaquer (AA 09 l.44-53)', () => {
+  it('désarmé sur sa monture sans tour à elle, il la fait attaquer (AA 67 l.29-38)', () => {
     const cavalier = soigneur({ weapons: [], skills: [], ...INTIMIDER_FERME });
     const monture = fiche('monture', 'ennemis', ICI.x, { mountable: true, traits: [{ id: 'nerveux' }] as never });
     bataille(cavalier, monture, fiche('heros', 'groupe', ICI.x + 1, IMPASSIBLE));
@@ -475,7 +475,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(voulu('soigneur')).toBe('diriger-la-monture');
   });
 
-  it('le navire que mène l’IA recharge ses pièces par leurs chefs sans tour propre, puis manœuvre (MDG 14 l.37)', () => {
+  it('le navire que mène l’IA recharge ses pièces par leurs chefs sans tour propre, puis manœuvre (MDG 72 l.32)', () => {
     const { party, scene } = duelNaval.construire(idsDeTest, cat);
     ouvrirLeCombat(banc, scene, party, duelNaval.autoCombat!);
     const [piece] = vif('cogue-duel').postes!;
@@ -492,7 +492,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(vif('cogue-duel').pos).not.toEqual(depuis);
   });
 
-  it('la recharge que jette un chef tenu par un joueur suspend le tour de la coque : close, la coque manœuvre et passe la main (MDG 14 l.37)', () => {
+  it('la recharge que jette un chef tenu par un joueur suspend le tour de la coque : close, la coque manœuvre et passe la main (MDG 72 l.32)', () => {
     const { party, scene } = duelNaval.construire(idsDeTest, cat);
     ouvrirLeCombat(banc, scene, party, duelNaval.autoCombat!);
     const chef = banc.getState().battle!.combatants.find((c) => party.some((h) => h.id === c.id))!;
@@ -558,7 +558,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     return notes('soigneur').find(({ offre: o }) => o.actionId === action)?.gain;
   }
 
-  it('viser le Désarmement vaut moins contre un cocher aux rênes, qui oppose sa Conduite (CRB 021 l.195 ; EDOC 07 l.314)', () => {
+  it('viser le Désarmement vaut moins contre un cocher aux rênes, qui oppose sa Conduite (CRB 021 l.195 ; EDOC 047 l.5)', () => {
     banc.recomposer(composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' }));
     const [lance, arret] = [4, 0].map((allure) => contreLeCocher(allure, 'desarmement', { skills: [], talents: [{ talentId: 'desarmer', times: 1 }] })!);
     expect(arret).toBeGreaterThan(0);
@@ -583,7 +583,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(gestesNotes('soigneur').includes('dresser')).toBe(ouvert);
   });
 
-  it('le Battement prend à la réserve du camp adverse, vide au combattant visé (LDB 10 l.103 ; LDB 14 l.215)', () => {
+  it('le Battement prend à la réserve du camp adverse, vide au combattant visé (LDB 10 l.103 ; LDB 14 l.213)', () => {
     banc.recomposer(composer(BIBLIOTHEQUE, { regles: { 'combat-aa-avantage-groupe': true }, coeur: '4e' }));
     const battement = (groupe: number): number | undefined => {
       bataille(soigneur({ weapons: [EPEE], talents: [{ talentId: 'battement', times: 1 }] }), fiche('heros', 'groupe', ICI.x + 1));
@@ -595,7 +595,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(battement(5)).toBeGreaterThan(0);
   });
 
-  it('l’archer prend la meilleure flèche, et ne décharge pas l’arbalète prête (LDB 62 l.335)', () => {
+  it('l’archer prend la meilleure flèche, et ne décharge pas l’arbalète prête (LDB 62 l.333)', () => {
     const tireur = (arme: string, traits: readonly string[]): void => {
       const c = fiche('tireur', 'groupe', ICI.x, { aiControlled: true });
       c.items = [arme, ...traits].map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: id, equipped: true }));
@@ -613,7 +613,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(gestesNotes('tireur')).not.toContain('munition');
   });
 
-  it.each([['Empêtré, il n’y revient pas', [{ id: COND.empetre, value: 1 }], true], ['libre, il y revient', [], false]] as const)('repousser le fort au contact : %s (LDB 62 l.272-274)', (_cas, conditions, repousse) => {
+  it.each([['Empêtré, il n’y revient pas', [{ id: COND.empetre, value: 1 }], true], ['libre, il y revient', [], false]] as const)('repousser le fort au contact : %s (LDB 62 l.270-272)', (_cas, conditions, repousse) => {
     const { characteristics } = fiche('modele', 'groupe', ICI.x);
     const perturbante = { ...EPEE, qualities: [{ id: 'perturbante' }] };
     bataille(soigneur({ weapons: [perturbante] }), fiche('heros', 'groupe', ICI.x + 1, { ...IMPASSIBLE, characteristics: { ...characteristics, force: 90, 'capacite-de-combat': 60 }, conditions: [...conditions] }, 40));
@@ -622,7 +622,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(gestesNotes('soigneur').includes('repousse')).toBe(repousse);
   });
 
-  it('guider ses épées vaut le Tour qu’elles perdraient (VDM 10 l.399)', () => {
+  it('guider ses épées vaut le Tour qu’elles perdraient (VDM 63 l.151)', () => {
     bataille(soigneur(), fiche('heros', 'groupe', ICI.x + 5));
     applyCast(banc.getState, banc.setState, PASSE, vif('soigneur'), [vif('soigneur')], entreeDe('spells', 'epees-sanguines', cat)!, { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: false, isFumble: false }, false, undefined, {});
     draineCascade(banc.getState);
@@ -636,7 +636,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(guide()).toBe(0);
   });
 
-  it('devant le boyau où sa monture n’entre pas, il met pied à terre ; la voie libre, il reste en selle (LDB 14 l.175)', () => {
+  it('devant le boyau où sa monture n’entre pas, il met pied à terre ; la voie libre, il reste en selle (LDB 14 l.173)', () => {
     const aCheval = (boyau: boolean): string[] => {
       bataille(fiche('cavalier', 'ennemis', ICI.x, { size: 'petite' }), fiche('monture', 'ennemis', ICI.x, { weapons: [], mountable: true, traits: [{ id: 'taille', arg: 'grande' }, { id: 'dresse-monture' }] as never }, undefined, 'destrier-cheval-de-guerre-lourd'), fiche('heros', 'groupe', ICI.x + 7));
       if (boyau) banc.setState((s) => ({ scene: { ...s.scene!, layers: [{ ...s.scene!.layers[0], tiles: s.scene!.layers[0].tiles.map((t, i) => (i % 24 === ICI.x + 2 ? 'boyau' : t)) }] } }));
@@ -672,7 +672,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     }
   });
 
-  it('l’arme projetée hors de portée, il va la reprendre et la tient ; le choix d’aussi bien en main, il approche (LDB 10 l.306)', () => {
+  it('l’arme projetée hors de portée, il va la reprendre et la tient ; le choix d’aussi bien en main, il approche (LDB 10 l.304)', () => {
     const projetee = (reste: readonly string[]): void => {
       const c = fiche('desarme', 'ennemis', ICI.x, { traits: [] });
       c.items = ['epee', ...reste].map((id, i) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: `arme-${i}`, equipped: true }));
@@ -694,7 +694,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect([vif('desarme').weapons.some((w) => w.uid === 'arme-0'), banc.getState().objetsAuSol]).toEqual([true, {}]);
   });
 
-  it.each([['un chanteur à bord', true], ['aucun', false]])('le navire que mène l’IA entonne la chanson qui sert son équipage, %s (MDG 09 l.32-40)', (_cas, sait) => {
+  it.each([['un chanteur à bord', true], ['aucun', false]])('le navire que mène l’IA entonne la chanson qui sert son équipage, %s (MDG 39 l.32-40)', (_cas, sait) => {
     const { party, scene } = duelNaval.construire(idsDeTest, cat);
     ouvrirLeCombat(banc, scene, party, duelNaval.autoCombat!);
     const [chanteur] = vif('cogue-duel').crewIds!.map(vif);
@@ -786,7 +786,7 @@ describe('Les gestes de l’IA (#5042)', () => {
       expect(tour(fumee, coeur, elan, 'groupe')).toEqual(['souffle', 'frappe']);
       expect(tour(fumee, coeur, elan, 'ennemis')).toEqual(['frappe']);
     });
-    it('le hurlement de la Bête indomptable brise ses adversaires avant qu’elle frappe, et épargne les siens (Middenheim 04 l.22)', () => {
+    it('le hurlement de la Bête indomptable brise ses adversaires avant qu’elle frappe, et épargne les siens (Middenheim 38 l.22)', () => {
       const bete = { id: 'hurlement-de-la-bete-indomptable' };
       expect(tour(bete, '4e', 1, 'groupe')).toEqual([bete.id, 'frappe']);
       expect(tour(bete, '4e', 1, 'ennemis')).toEqual([bete.id, 'frappe']);
@@ -794,7 +794,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     });
   });
 
-  it('l’Avantage du camp se compte : au bâton elle souffle, à l’arme lourde elle garde la réserve de l’Action supplémentaire (AA 11 l.11, l.30, l.38)', () => {
+  it('l’Avantage du camp se compte : au bâton elle souffle, à l’arme lourde elle garde la réserve de l’Action supplémentaire (AA 84 l.11, l.29, l.37)', () => {
     const souffle = (arme: Weapon): boolean => {
       banc.recomposer(composer(BIBLIOTHEQUE, { regles: { 'combat-aa-avantage-groupe': true }, coeur: '4e' }));
       bataille(fiche('bete', 'ennemis', ICI.x, { weapons: [arme], traits: [{ id: 'souffle', value: 9 }] as never }), fiche('a', 'groupe', ICI.x + 1, IMPASSIBLE, 60), fiche('meute', 'ennemis', ICI.x - 8));
@@ -828,7 +828,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     expect(face(70)).toBeGreaterThan(face(30));
   });
 
-  it.each([['de l’adversaire', 'heros', true], ['du sien', 'allie', false]])('le Sort %s qui sert son lanceur : le magicien le dissipe, ou le laisse (LDB 46 l.158-162)', (_cas, lanceur, dissipe) => {
+  it.each([['de l’adversaire', 'heros', true], ['du sien', 'allie', false]])('le Sort %s qui sert son lanceur : le magicien le dissipe, ou le laisse (LDB 46 l.161-165)', (_cas, lanceur, dissipe) => {
     const magicien = fiche('magicien', 'ennemis', ICI.x, { weapons: [BATON], talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }], skills: [{ id: 'langue', spec: 'magick', advances: 60 }] as never });
     bataille(magicien, fiche('allie', 'ennemis', ICI.x + 2), fiche('heros', 'groupe', ICI.x + 8));
     applyCast(banc.getState, banc.setState, PASSE, vif(lanceur), [vif(lanceur)], entreeDe('spells', 'armure-aethyrique', cat)!, { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: false, isFumble: false }, false, undefined, {});

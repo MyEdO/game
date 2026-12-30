@@ -1,6 +1,6 @@
 /**
  * L'infirmerie soigne les bêtes qui suivent le groupe (#6145) : patientes comme les membres, soignées par le Test que
- * le soigneur ouvre sur elles (`bestHealerFor`), un soin de Blessures par rencontre. LDB 09 l.521-528
+ * le soigneur ouvre sur elles (`bestHealerFor`), un soin de Blessures par rencontre. LDB 09 l.519-526
  */
 import { lancerLeSoin, poserLIssue, soinTenu, validerLeSoin } from './soin.testkit';
 import { elanFixe } from '../engine/elan.testkit';
@@ -43,7 +43,7 @@ function poser(party: Combatant[]): void {
   banc.setState({ mode: 'exploration', battle: null, party, possessions: [chien(party[0].id)], medic: null, journal: [] });
 }
 
-describe('infirmerie des bêtes (#6145, LDB 09 l.521-528)', () => {
+describe('infirmerie des bêtes (#6145, LDB 09 l.519-526)', () => {
   it('un soigneur à Soin aux animaux ouvre l’infirmerie sur la bête blessée et la soigne par Soin aux animaux', () => {
     poser([heros('doc', ['soin-aux-animaux'])]);
     g().ouvrirLeMedecin();
@@ -52,7 +52,7 @@ describe('infirmerie des bêtes (#6145, LDB 09 l.521-528)', () => {
     expect(blessuresDuChien(), 'les Blessures soignées sont écrites dans la possession').toBeGreaterThan(3);
   });
 
-  it('un animal ne reçoit qu’un soin de Blessures après chaque rencontre (LDB 09 l.527)', () => {
+  it('un animal ne reçoit qu’un soin de Blessures après chaque rencontre (LDB 09 l.525)', () => {
     poser([heros('doc', ['soin-aux-animaux'])]);
     g().ouvrirLeMedecin('pos-chien');
     soignerAvecSucces();

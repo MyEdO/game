@@ -105,7 +105,7 @@ export function jouerLOffre(get: Get, offre: AttackOption | undefined, cible: Co
 }
 
 /** L'Empoignade de l'IA au geste du joueur (#5245) : l'offre `offreId` s'arme et l'adversaire se clique (`jouerLOffre`) ;
- *  la cascade tranche le choix d'ouverture et l'issue. LDB 14 l.161 ; LDB 85 l.405 */
+ *  la cascade tranche le choix d'ouverture et l'issue. LDB 14 l.159 ; LDB 85 l.405 */
 export function empoignerParLeGeste(get: Get, acteur: Combatant, foe: Combatant, offreId: string): void {
   const offre = availableAttacks(get().scene, acteur, get().battle!, get().catalogue).find((o) => o.id === offreId);
   if (!offre) return;
@@ -155,7 +155,7 @@ export function enJeu(jouer: () => void): void {
 }
 
 /** Joue `geste` au nom de l'IA qui conduit `acteur` en combat (`jouerPourLIA`), puis la cible d'un couple monté que
- *  demande le geste (LDB 14 l.181), `cibleId`, celle de la décision, au même pilote. Un refus s'y tait : il se lit à
+ *  demande le geste (LDB 14 l.179), `cibleId`, celle de la décision, au même pilote. Un refus s'y tait : il se lit à
  *  l'état inchangé (`rienNaBouge`). */
 export function jouerSousLePiloteIA(get: Get, acteur: Combatant, geste: (actions: ActionsDuNoyau) => void, cibleId?: string): RaisonDuRefus | null {
   const refus = jouerPourLIA(get, acteur.id, geste);
@@ -241,7 +241,7 @@ export function eprouverLApproche(get: Get, set: SetFn, corps: readonly string[]
   // CLÉ de bande (deux sources ou deux Indices = deux règles en jeu, donc deux fenêtres).
   const testFor = ({ indice, sourceIds }: Pick<(typeof dues)[number], 'indice' | 'sourceIds'>): TestAEnjeu & { difficulty: Difficulty; label: string } => ({
     ...testDeRegle('calme-d-approche', 'source-se-rapproche', cat),
-    contexte: 'psych', psych: PSY.peur, psychGroups: groupesDesSources({ battle, sources: portees }, sourceIds, cat), // ADE II 09 l.33
+    contexte: 'psych', psych: PSY.peur, psychGroups: groupesDesSources({ battle, sources: portees }, sourceIds, cat), // ADE II 34 l.11
     stake: combatStakeRef('combat-psychologie', { entryId: PSY.peur, ...(indice !== undefined ? { values: { indice } } : {}) }, cat),
   });
   const branches = {
@@ -322,7 +322,7 @@ export function eprouverAvantLeDe(get: Get, set: SetFn, mobile: Combatant): bool
   });
 }
 
-/** `c` perd tout son élan par `regle`, du fait d'`auteur` ; rend l'évènement du fait d'Avantage de la perte réelle. LDB 14 l.219 ; CRB 037 l.17 ; LDB 10 l.279 */
+/** `c` perd tout son élan par `regle`, du fait d'`auteur` ; rend l'évènement du fait d'Avantage de la perte réelle. LDB 14 l.217 ; CRB 037 l.17 ; LDB 10 l.277 */
 export function perdreToutLElan(c: Combatant, regle: RegleDElan, cat: Catalogue, auteur?: string): CombatEvent[] {
   const avant = elanDe(c);
   perdreLElan(c, 'tout', regle, cat, auteur);
@@ -330,7 +330,7 @@ export function perdreToutLElan(c: Combatant, regle: RegleDElan, cat: Catalogue,
 }
 
 /** Pose ou retire l'état au contact du vainqueur `mover` et de `foe` selon son `choix`, `null` à l'égalité ; rend
- *  l'entrée du geste. LDB 62 l.176 ; LDB 12 l.160 */
+ *  l'entrée du geste. LDB 62 l.174 ; LDB 12 l.160 */
 export function applyAuContact(get: Get, set: SetFn, mover: Combatant, foe: Combatant, choix: 'normal' | 'contact' | null): EntreeDuJournal {
   if (choix === 'contact') setContact(mover, foe);
   else if (choix === 'normal') clearContact(mover, foe);
@@ -352,7 +352,7 @@ export function noterLaMagieDuTour(get: Get, set: SetFn, c: Combatant, libre?: b
   if (battle && activeCombatant(battle)?.id === c.id) set({ battle: { ...battle, magieDuTour: libre ? 'libre' : battle.magieDuTour ?? 'action' } });
 }
 
-/** Pose `acted` (Action du Tour consommée, ou tour d'une coque IA joué : MDG 14 l.37 ; #1852 ; #1595)
+/** Pose `acted` (Action du Tour consommée, ou tour d'une coque IA joué : MDG 72 l.32 ; #1852 ; #1595)
  *  et scelle du même geste les
  *  déplacements en attente de l'acteur — une Action prise interdit `annulerLeDeplacement`, donc le
  *  déplacement est irrévocable et son approche est due (LDB 21 l.27). L'Action prise gâche sa visée

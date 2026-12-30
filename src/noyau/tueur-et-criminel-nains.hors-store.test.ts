@@ -1,5 +1,5 @@
 /** Le Serment du Tueur sur ses protections, le Talent Criminel et sa réserve chez les Nains, par la donnée du dépôt.
- *  DPG 20 l.53, l.231-237 ; LDB 10 l.287-300 */
+ *  DPG 20 l.53, l.231-237 ; LDB 10 l.285-298 */
 import { describe, expect, it } from 'vitest';
 import { poserLaCarriere } from '../engine/advancement';
 import { createHero } from '../engine/character';
@@ -65,7 +65,7 @@ describe('Le Tueur ne porte ni armure ni bouclier (DPG 20 l.231-237)', () => {
   });
 });
 
-describe('Le Talent Criminel (LDB 10 l.287-300 ; DPG 20 l.53)', () => {
+describe('Le Talent Criminel (LDB 10 l.285-298 ; DPG 20 l.53)', () => {
   const REGLE = 'criminel-nain-chez-les-siens';
   const criminel = (times: number, speciesId = 'nains', careerLevel = 4, carriere = 'receleur'): Combatant =>
     ({ ...heros(carriere, speciesId), careerLevel, talents: times ? [{ talentId: 'criminel', times }] : [] });

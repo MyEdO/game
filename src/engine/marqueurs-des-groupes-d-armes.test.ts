@@ -1,6 +1,6 @@
 /**
  * Ce qu'un Groupe d'armes déclare par marqueur (`weaponGroups.json`), lu du moteur pour un Groupe de fixture, qu'aucun id
- * ne nomme, au cœur 4e et au cœur 5e. LDB 14 l.34 ; LDB 62 l.7, l.74-76, l.106-131 ; MDG 12 l.410-424 ; ADE II 08 l.233
+ * ne nomme, au cœur 4e et au cœur 5e. LDB 14 l.34 ; LDB 62 l.7, l.74-76, l.106-129 ; MDG 57 l.44-57 ; ADE II 29 l.124
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';

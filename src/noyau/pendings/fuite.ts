@@ -9,7 +9,7 @@ import type { Suite } from './cloture';
 
 /** Une Charge de cavalerie de choc en cours (`combat/chargeDeChoc.ts`) : d'où le couple s'est élancé, ce qu'il lui reste de
  *  chemin et de Mouvement (`portee`, celui de l'élan), les créatures qu'il a passées, et celle qui frappe avant d'encaisser
- *  (`riposteDe`). `offre` : l'attaque de l'approche et ce qu'elle a coûté. AA 09 l.86-90 */
+ *  (`riposteDe`). `offre` : l'attaque de l'approche et ce qu'elle a coûté. AA 68 l.23-27 */
 export interface ChargeDeChoc {
   chargeurId: string;
   cibleId: string;

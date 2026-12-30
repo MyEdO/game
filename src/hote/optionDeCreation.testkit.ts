@@ -33,7 +33,7 @@ export const JAUGE = 'yenlui';
 export const REGLE = 'regle-des-options-de-test';
 export const REGLE_DU_DON_LIBRE = 'regle-du-don-libre-de-test';
 
-const regle = (id: string) => ({ id, type: 'reglesOptionnelles', label: id, ref: 'DPG 19 l.95', source: SOURCE, group: 'Création', kind: 'flag', default: false });
+const regle = (id: string) => ({ id, type: 'reglesOptionnelles', label: id, citation: 'DPG 19 l.95', source: SOURCE, group: 'Création', kind: 'flag', default: false });
 const duGroupe = (id: string) => ({ kind: 'has', who: 'target', what: 'group', ref: { id } });
 const semaine = (op: '>' | '<', value: number, sign: 1 | -1, label: string) => [{
   trigger: 'onHorloge', tousLes: { semaines: 1 }, on: 'soi',
@@ -59,9 +59,9 @@ const LIVRE: Livre = {
     passive: [{ op: 'testMod', amount: 10, contexte: 'etat' }, { op: 'statusMod', amount: 1, groupes: [GROUPE], plancher: { tier: 'or', standing: 1 } }] }],
   'talents.json': [
     { id: TALENT_REMISE, type: 'talents', label: TALENT_REMISE, max: 1, source: SOURCE },
-    { id: AGES, type: 'talents', label: AGES, max: 1, source: SOURCE, specs: [RECENT, MOYEN, VIEUX].map((id) => ({ id, label: id })),
+    { id: AGES, type: 'talents', label: AGES, max: 1, source: SOURCE, specs: [RECENT, MOYEN, VIEUX].map((id) => ({ id, label: id, source: SOURCE })),
       passiveParSpec: [{ specs: [VIEUX], passive: [{ op: 'plafondDActivites', n: 1 }] }], effects: semaine('<', 1, 1, 'Test des âges'), rendu: null },
-    { id: DON, type: 'talents', label: DON, max: 1, source: SOURCE, specs: [DON_DE_REMISE, AUTRE_DON].map((id) => ({ id, label: id })),
+    { id: DON, type: 'talents', label: DON, max: 1, source: SOURCE, specs: [DON_DE_REMISE, AUTRE_DON].map((id) => ({ id, label: id, source: SOURCE })),
       passiveParSpec: [{ specs: [DON_DE_REMISE], passive: [{ op: 'remiseEnPx', pct: 50, talents: [TALENT_REMISE] }] }], effects: semaine('>', -1, -1, 'Test du don'), rendu: null },
   ],
   'mutations.json': [FOLIE, AUTRE_FOLIE].map((id) => ({ id, type: 'mutations', label: id, desc: 'Mutation de test.', kind: 'mentale', source: SOURCE })),

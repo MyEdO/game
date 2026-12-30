@@ -56,7 +56,7 @@ export function donnerUnTourNeuf(p: Pick<ProprietaireDuDuel, 'getState' | 'setSt
   p.setState({ battle: { ...b, turn: b.order.indexOf(id), acted: false, action: null, movementUsed: 0, ...aussi } });
 }
 
-/** Verse aux deux camps du combat ouvert leur réserve d'Avantage, chaque combattant à celle du sien. AA 11 l.5 */
+/** Verse aux deux camps du combat ouvert leur réserve d'Avantage, chaque combattant à celle du sien. AA 84 l.5 */
 export function verserLesReserves(p: Pick<ProprietaireDuDuel, 'getState' | 'setState'>, groupe: number, ennemis: number): void {
   const battle = { ...p.getState().battle!, advantagePools: { groupe, ennemis } };
   mirrorPools(battle.advantagePools, battle.combatants);

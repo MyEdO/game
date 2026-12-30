@@ -1,6 +1,6 @@
 /**
  * La Charge d'un couple dont la monture porte la capacité `chargeDeChoc` : elle renverse les créatures plus petites sur son passage,
- * qui esquivent ou frappent, chacune de celles qu'elle renverse la ralentit, et elle frappe au bout. AA 09 l.86-90
+ * qui esquivent ou frappent, chacune de celles qu'elle renverse la ralentit, et elle frappe au bout. AA 68 l.23-27
  */
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -64,7 +64,7 @@ const renversables = (battle: BattleState, chargeur: Combatant, monture: Combata
     && effectivelyHostile(chargeur, c) && sizeGap(c.size, monture.size, cat) < 0);
 
 /** Ouvre la Charge de `chargeur` sur `cible` par `chemin` quand sa monture y renverse quelqu'un (`premierHeurt`) : le joueur renverse ou
- *  écarte, l'IA renverse. Rend `false` quand la Charge ne renverse personne. AA 09 l.86 ; LDB 85 l.373-374 */
+ *  écarte, l'IA renverse. Rend `false` quand la Charge ne renverse personne. AA 68 l.23 ; LDB 85 l.373-374 */
 export function ouvrirLaChargeDeChoc(
   get: Get, set: Set, chargeur: Combatant, cible: Combatant, chemin: readonly Pt[], option: Pick<AttackOption, 'freeManeuverId' | 'weaponUid' | 'reach' | 'forceMelee'> & Pick<AttaqueDue, 'coutPaye'>,
 ): boolean {
@@ -111,7 +111,7 @@ function surLePassage(get: Get, chargeur: Combatant, c: ChargeDeChoc): Combatant
 
 /** La Charge `charge` que retenait le choix de `chargeur`, ou son Test : `renverse`, elle renverse les créatures de son passage, acte de cavalier
  *  que juge la porte ; sinon elles comptent toutes pour passées, comme pour qui, sans joueur, verrait son dieu protéger l'une d'elles.
- *  LDB 40 l.25-31 ; LDB 41 l.76 ; LDB 85 l.373-374 ; AA 09 l.86 */
+ *  LDB 40 l.25-31 ; LDB 41 l.76 ; LDB 85 l.373-374 ; AA 68 l.23 */
 export function reprendreLaChargeDeChoc(get: Get, set: Set, chargeur: Combatant, charge: ChargeDeChoc, renverse: boolean): void {
   const { battle, gameTime, catalogue: cat } = get();
   const faits = renverse ? surLePassage(get, chargeur, charge).map(agressionDe) : [];
@@ -130,7 +130,7 @@ function suivre(get: Get, set: Set, chargeur: Combatant, charge: ChargeDeChoc, g
   armerLaSuite(get, set, chargeur, { kind: 'chargeDeChoc', charge }, 0, glisses, pendant && (() => { pendant(); verser(get, set); }));
 }
 
-/** Une créature renversée ôte `ralentissement` au Mouvement qui reste à la Charge de `monture`. AA 09 l.88 */
+/** Une créature renversée ôte `ralentissement` au Mouvement qui reste à la Charge de `monture`. AA 68 l.25 */
 export function ralentirLaCharge(get: Get, monture: Combatant | undefined): void {
   const { battle, scene, catalogue: cat } = get();
   const geste = battle && monture?.riderId ? tourEnCoursDe(battle, monture.riderId)?.suite?.geste : undefined;
@@ -138,7 +138,7 @@ export function ralentirLaCharge(get: Get, monture: Combatant | undefined): void
   geste.charge = { ...geste.charge, budget: Math.max(0, geste.charge.budget - casesDansLaPortee(ficheDe(cat).ralentissement, echelleDe(scene))) };
 }
 
-/** La Charge `c` avance d'un temps : la créature qui a frappé encaisse, le couple va jusqu'à la suivante, qui répond, puis il frappe au bout. Le couple défait ou l'un des deux hors de combat, elle s'arrête. AA 09 l.86-90 */
+/** La Charge `c` avance d'un temps : la créature qui a frappé encaisse, le couple va jusqu'à la suivante, qui répond, puis il frappe au bout. Le couple défait ou l'un des deux hors de combat, elle s'arrête. AA 68 l.23-27 */
 export function poursuivreLaChargeDeChoc(get: Get, set: Set, c: ChargeDeChoc): void {
   const { battle, scene, catalogue: cat } = get();
   const chargeur = inBattleId(battle, c.chargeurId);
@@ -170,11 +170,11 @@ export function poursuivreLaChargeDeChoc(get: Get, set: Set, c: ChargeDeChoc): v
   else conclure(get, set, libre, chargeur);
 }
 
-/** Les Dégâts d'une créature renversée, lus sur la monture qui la renverse et qu'elle ralentit. AA 09 l.86-88 ; LDB 13 l.137-145 */
+/** Les Dégâts d'une créature renversée, lus sur la monture qui la renverse et qu'elle ralentit. AA 68 l.23-25 ; LDB 13 l.137-145 */
 const renversement = (cat: Catalogue): Flow =>
   flowFromEffects<Effect>([{ type: 'ops', on: 'target', ops: [{ op: 'ralentirLaCharge' }, { op: 'wounds', amount: ficheDe(cat).damage, ignoreTB: false, ignoreAP: false, localisationAuHasard: true }] }]);
 
-/** L'arme en main dont `victime` peut frapper `corps`, à l'Allonge ; aucune si elle a déjà agi ce Round ou ne peut agir. AA 09 l.90 */
+/** L'arme en main dont `victime` peut frapper `corps`, à l'Allonge ; aucune si elle a déjà agi ce Round ou ne peut agir. AA 68 l.27 */
 const armeDeLaRiposte = (get: Get, victime: Combatant, corps: Combatant): Weapon | undefined => {
   const { battle, scene, catalogue: cat } = get();
   if (!battle || aAgiCeRound(battle, victime.id) || !canTakeAction(victime, cat)) return undefined;
@@ -183,7 +183,7 @@ const armeDeLaRiposte = (get: Get, victime: Combatant, corps: Combatant): Weapon
 };
 
 /** `victime`, renversée par la Charge `c`, à qui `chargeur` s'en prend, esquive ou frappe la monture ou son cavalier : au choix du joueur qui la tient ; l'IA frappe
- *  quand son arme vaut mieux que son Esquive, le corps le plus entamé. AA 09 l.86, l.90 ; LDB 40 l.25-31 */
+ *  quand son arme vaut mieux que son Esquive, le corps le plus entamé. AA 68 l.23, l.27 ; LDB 40 l.25-31 */
 function renverser(get: Get, set: Set, c: ChargeDeChoc, chargeur: Combatant, monture: Combatant, victime: Combatant): void {
   const cat = get().catalogue;
   const suite: ChargeDeChoc = { ...c, passees: [...c.passees, victime.id] };
@@ -203,7 +203,7 @@ function renverser(get: Get, set: Set, c: ChargeDeChoc, chargeur: Combatant, mon
 }
 
 /** La créature `victimeId`, renversée par `c`, frappe `cibleId`, puis encaisse si la Charge se poursuit ; sans cible, elle tente l'Esquive.
- *  AA 09 l.86, l.90 */
+ *  AA 68 l.23, l.27 */
 function repondre(get: Get, set: Set, c: ChargeDeChoc, chargeur: Combatant, victimeId: string | undefined, cibleId: string | undefined): void {
   const { battle, catalogue: cat } = get();
   const victime = inBattleId(battle, victimeId), monture = battle && mountOf(battle, chargeur);
@@ -222,7 +222,7 @@ function repondre(get: Get, set: Set, c: ChargeDeChoc, chargeur: Combatant, vict
 }
 
 /** Le couple au bout de sa Charge : les créatures adverses à l'Allonge sont Engagées, et elle frappe la cible rejointe, sinon l'une
- *  d'elles, au choix du joueur. AA 09 l.88 */
+ *  d'elles, au choix du joueur. AA 68 l.25 */
 function conclure(get: Get, set: Set, c: ChargeDeChoc, chargeur: Combatant): void {
   const { battle, catalogue: cat } = get();
   const visee = inBattleId(battle, c.cibleId);
@@ -238,7 +238,7 @@ function conclure(get: Get, set: Set, c: ChargeDeChoc, chargeur: Combatant): voi
   }));
 }
 
-/** La Charge finie se déclare sur `cible` et frappe ; sans cible, son Mouvement et l'Action qu'elle engageait sont pris. AA 09 l.88 ;
+/** La Charge finie se déclare sur `cible` et frappe ; sans cible, son Mouvement et l'Action qu'elle engageait sont pris. AA 68 l.25 ;
  *  LDB 15 l.35-37 */
 function frapper(get: Get, set: Set, c: ChargeDeChoc, chargeur: Combatant, cible: Combatant | undefined): void {
   const { battle, scene, catalogue: cat } = get();

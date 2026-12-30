@@ -1,3 +1,4 @@
+import { garanti } from '../../lib/garanti';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { matieresDuCatalogue } from '../../data/schemas/catalogue/matieres';
 import {
@@ -106,7 +107,7 @@ function toitureDuCorps(scene: Scene, corps: Corps, cat: Catalogue): (Choix | Li
   const effective = toitureEffective(scene, corps, cat);
   const rd = corps.roofDefaults;
   const sur = (toiture: Toiture): GesteDEdition => ({ geste: 'architecture', patch: { toiture } });
-  const couverture = matieresDuCatalogue('roof', cat).find((m) => m.couverture && m.id === effective.material.id)?.label ?? effective.material.id;
+  const couverture = garanti(matieresDuCatalogue('roof', cat).find((m) => m.couverture && m.id === effective.material.id), effective.material.id, 'matière de couverture').label;
   return [
     ligne('toiture', t('ecran.editeur.toiture', { couverture, pente: effective.penteReference, comble: effective.riseMaxStoreys })),
     choix('toiture/profil', t('ecran.editeur.toiture.profil'), [

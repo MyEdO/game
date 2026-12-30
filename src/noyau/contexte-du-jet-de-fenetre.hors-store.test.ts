@@ -1,6 +1,6 @@
 /**
  * Le contexte du jet d'une fenêtre (`contexteDuJet`) : un passif borné à un contexte pèse sur le dé de ce contexte, et
- * l'inversion du modulateur (`modulerLeJet`) lit le même. ACE 12 l.60 ; ADE II 09 l.33 ; CRB 024 l.50-54
+ * l'inversion du modulateur (`modulerLeJet`) lit le même. ACE 93 l.60 ; ADE II 34 l.11 ; CRB 024 l.50-54
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
@@ -17,7 +17,7 @@ import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.test
 import { garanti } from '../lib/garanti';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
-/** Un contexte des Tests de Sociabilité. ACE 12 l.60 */
+/** Un contexte des Tests de Sociabilité. ACE 93 l.60 */
 const SOCIAL = 'amateurDArt';
 const AMATEUR = 'amateur-du-banc';
 /** Le Test ouvert sous `contexte`, joué par sa fenêtre à `de`, par un porteur du talent borné au contexte social ou

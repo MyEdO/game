@@ -35,7 +35,7 @@ export const DUREE_DE_LA_REPARATION_AU_PORT = 'mer-reparation-au-port-duree';
 
 /** RÉPARATION au port : le constructeur local, ou celui de l'escale (`vessel.constructeurDEscale`), enchaîne les Tests de
  *  Métier (Constructeur de navires) jusqu'à la coque pleine (`poursuivreLaReparationAuPort`), sous le refus du devis ; sans
- *  Blessure perdue, le travail se conclut sans Test. MDG 13 l.639-641 ; MDG 12 l.295 ; MDG 15 l.253 */
+ *  Blessure perdue, le travail se conclut sans Test. MDG 69 l.5-7 ; MDG 56 l.99 ; MDG 79 l.173 */
 export function reparerAuPort(get: Get, set: Set): void {
   const { vessel, catalogue: cat, party, pendingCascade, suspendedCascades } = get();
   if (!vessel) { refuserGeste(get, set, { motif: 'sansNavire' }); return; }
@@ -58,12 +58,12 @@ export function reparerAuPort(get: Get, set: Set): void {
 
 const REPARATIONS_AU_PORT = (): PlayerText => t('codex.fiche.reparationsAuPort');
 
-/** Le constructeur naval qui répare `vessel` au port. MDG 13 l.641 ; MDG 15 l.253 */
+/** Le constructeur naval qui répare `vessel` au port. MDG 69 l.7 ; MDG 79 l.173 */
 const constructeurDuPort = (vessel: CampaignVessel, cat: Catalogue): Extract<PorteurDeReparation, { monde: string }> => ({
   monde: t('ecran.commerce.constructeur'), ligne: { test: METIER_DU_CONSTRUCTEUR_DE_NAVIRES, valeur: vessel.constructeurDEscale?.value ?? reparationMaritime(cat).constructeurLocal },
 });
 
-/** MDG 13 l.641 ; MDG 15 l.253 */
+/** MDG 69 l.7 ; MDG 79 l.173 */
 const enjeuDeLaReparationAuPort = (vessel: CampaignVessel, cat: Catalogue): StakeRef => {
   const { woundsPerTest, testHours } = reparationMaritime(cat);
   const degats = formatDice(woundsPerTest.dice);
@@ -74,7 +74,7 @@ const enjeuDeLaReparationAuPort = (vessel: CampaignVessel, cat: Catalogue): Stak
 
 /** La suite de la réparation au port après l'étape `index` : un Test de plus tant que les dés de Blessures laissent la
  *  coque entamée, sinon le dé des heures de tous les Tests, ou la conclusion sur les jours du constructeur de l'escale.
- *  MDG 13 l.641 ; MDG 15 l.253 */
+ *  MDG 69 l.7 ; MDG 79 l.173 */
 export function poursuivreLaReparationAuPort(get: Get, set: Set, steps: readonly CascadeStep[], index: number): { applique?: Applique; insert?: BuiltCascadeStep[] } {
   const { catalogue: cat } = get();
   const vessel = garanti(get().vessel, 'navire', 'navire réparé au port');
@@ -98,7 +98,7 @@ export function poursuivreLaReparationAuPort(get: Get, set: Set, steps: readonly
 }
 
 /** La réparation au port se conclut : elle se paie, la coque est pleine, les Critiques notés en voyage et la réparation
- *  temporaire partent ; `payee` dit si les bourses la couvrent. MDG 13 l.639-641 ; MDG 12 l.295 */
+ *  temporaire partent ; `payee` dit si les bourses la couvrent. MDG 69 l.5-7 ; MDG 56 l.99 */
 export function conclureLaReparationAuPort(get: Get, set: Set): { applique: Applique; payee: boolean } {
   const vessel = garanti(get().vessel, 'navire', 'navire réparé au port');
   const source = { libelle: REPARATIONS_AU_PORT() };

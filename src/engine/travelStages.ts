@@ -23,7 +23,7 @@ export type SaisonDeMeteo = EntreeDuDataset<'weather'>;
 
 /** La saison d'Étape à la minute `gameTime` sous le profil `profil` : parmi ses `saisons`, celles d'un lieu où passe la
  *  route, que juge `auLieu`, sinon celles qui n'en nomment aucun ; des datées, celle dont le début est le plus récent
- *  (`periodeALaDate`). EDOC 08 l.50 ; Lustria 83 l.21 ; LSS 35 l.13 */
+ *  (`periodeALaDate`). EDOC 052 l.5 ; Lustria 83 l.21 ; LSS 35 l.13 */
 export function saisonDuProfil(gameTime: number, profil: ProfilDeVoyage, auLieu: (milieu: string) => boolean, cat: Catalogue = catalogueDuProcessus()): SaisonDeMeteo {
   const saisons = profil.saisons.map((id) => garanti(entreeDe('weather', id, cat), id, 'saison du profil de voyage'));
   const duLieu = saisons.filter((s) => s.lieu && auLieu(s.lieu.id));
@@ -32,10 +32,10 @@ export function saisonDuProfil(gameTime: number, profil: ProfilDeVoyage, auLieu:
   return datees.length ? periodeALaDate(gameTime, datees, cat) : garanti(candidates[0], profil.id, 'saison sans lieu du profil de voyage');
 }
 
-/** EDOC 08 l.50-59 */
+/** EDOC 052 l.5-14 */
 export type Weather = Id<'weatherCondition'>;
 
-/** Le Mouvement le plus faible du groupe en route, et s'il voyage tout entier en selle. EDOC 08 l.25 */
+/** Le Mouvement le plus faible du groupe en route, et s'il voyage tout entier en selle. EDOC 050 l.7 */
 export interface GroupeEnRoute {
   mouvementMin: number;
   enSelle: boolean;
@@ -46,7 +46,7 @@ export type ProfilDeVoyage = EntreeDuDataset<'profilsDeVoyage'>;
 
 /** Le nombre d'Étapes du `trajet` : sa base (les siennes, sinon sa longueur à `kmParEtape` du `profil`, `etapesMax` au plus), les Étapes supplémentaires, puis les modificateurs du `profil` dans leur
  *  ordre, chacun quand sa Condition sur le `groupe` en route est vraie ; une division arrondit à l'inférieur (maison).
- *  EDOC 08 l.23, l.25, l.40 ; LSS 34 l.7 */
+ *  EDOC 050 l.5, l.7, l.22 ; LSS 34 l.7 */
 export function stageCount(
   trajet: { km: number; etapes?: number },
   groupe: GroupeEnRoute | undefined,
@@ -63,22 +63,22 @@ export function stageCount(
   return Math.max(1, modifie);
 }
 
-/** EDOC 08 l.127 */
+/** EDOC 052 l.80 */
 export function weatherRangedUseless(w: Weather, cat: Catalogue = catalogueDuProcessus()): boolean {
   return !!degreDuCiel('temps', w, cat).rangedUseless;
 }
 
-/** EDOC 08 l.82 */
+/** EDOC 052 l.35 */
 export function weatherPowderUseless(w: Weather, cat: Catalogue = catalogueDuProcessus()): boolean {
   return !!degreDuCiel('temps', w, cat).powderUseless;
 }
 
-/** EDOC 08 l.76, l.82, l.86, l.127 */
+/** EDOC 052 l.31, l.35, l.39, l.80 */
 export function weatherVisibiliteM(w: Weather, cat: Catalogue): number | undefined {
   return degreDuCiel('temps', w, cat).visibiliteM;
 }
 
-/** EDOC 08 l.86, l.127 */
+/** EDOC 052 l.39, l.80 */
 export function weatherMovementWalkOnly(w: Weather, cat: Catalogue): boolean {
   return !!degreDuCiel('temps', w, cat).movementWalkOnly;
 }
@@ -100,24 +100,24 @@ export function tempsPenalise(w: Weather, gameTime: number, cat: Catalogue): boo
   return !creneau || dansLeCreneau(gameTime, creneau);
 }
 
-/** EDOC 08 l.82 */
+/** EDOC 052 l.35 */
 export function weatherLightningNervous(w: Weather, cat: Catalogue = catalogueDuProcessus()): boolean {
   return !!degreDuCiel('temps', w, cat).lightningNervous;
 }
 
-/** LDB 09 l.562-564 */
+/** LDB 09 l.560-562 */
 export type ForageMethod = (typeof methodeDeFourrageSchema.options)[number];
 
-/** Le rendement de la méthode `methode`, à la fiche `trouver-de-la-nourriture` sous `cat`. LDB 09 l.562-564 ;
+/** Le rendement de la méthode `methode`, à la fiche `trouver-de-la-nourriture` sous `cat`. LDB 09 l.560-562 ;
  *  CRB 030 l.25, l.27 */
 const rendementDuFourrage = (methode: ForageMethod, cat: Catalogue) =>
   garanti(entreeDe('regles', 'trouver-de-la-nourriture', cat)?.fourrage, 'trouver-de-la-nourriture', 'rendement du fourrage')[methode];
 
-/** La quantité `q` qu'accorde le Test `test`, nulle sans réussite. LDB 09 l.562-564 ; CRB 030 l.25, l.31 */
+/** La quantité `q` qu'accorde le Test `test`, nulle sans réussite. LDB 09 l.560-562 ; CRB 030 l.25, l.31 */
 export const quantiteDuTest = ({ success, sl }: { success: boolean; sl: number }, { aLaReussite, parDR }: z.infer<typeof quantiteDuTestSchema>): number =>
   success ? aLaReussite + slBonus({ issue: issueDeMarge(sl) }, parDR) : 0;
 
-/** Les personnes que nourrit le Test `test` par la méthode `methode` (`rendementDuFourrage`). LDB 09 l.562-564 ;
+/** Les personnes que nourrit le Test `test` par la méthode `methode` (`rendementDuFourrage`). LDB 09 l.560-562 ;
  *  CRB 030 l.25, l.27 */
 export function forageYield(test: { success: boolean; sl: number }, methode: ForageMethod, cat: Catalogue): number {
   return quantiteDuTest(test, rendementDuFourrage(methode, cat));

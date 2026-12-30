@@ -289,7 +289,7 @@ const geste = <N extends keyof Gestes>(nom: N, ...args: ArgumentsDu<N>): GesteDu
 export const gesteDeSpecialisation = (cible: 'talentDeCarriere' | AdresseDeCreation): GesteDuBrouillon => geste('tirerLaSpecialisation', cible);
 
 /** Le geste qui tire les dés qui manquent à la bourse, au Statut du niveau `niveau` (absent : le premier, le seul que la
- *  page des Possessions offre), et aux dotations (`ilManqueUnDe`). LDB 05 l.552, l.574-580 ; ZI 14 l.57-62 */
+ *  page des Possessions offre), et aux dotations (`ilManqueUnDe`). LDB 06 l.236, l.258-264 ; ZI 52 l.5-9 */
 export const tirerLaBourse = (niveau?: number): GesteDuBrouillon => (niveau === undefined ? geste('tirerLaBourse') : geste('tirerLaBourse', niveau));
 
 /** Le brouillon `d` après le geste `g`. */
@@ -357,7 +357,7 @@ type JetDeCreation =
   | { tirage: 'bourse'; montant: Money; faces: number[]; de: DiceSpec; statut: Status; fixe: Money };
 
 /** La table du d10 d'un signe astral qui en porte une : ce signe, le dé de son sous-tirage, chaque variante à sa plage,
- *  la tirée, chacune refusée tant que le jet n'a pas tiré ce signe. ADE II 03 l.63 */
+ *  la tirée, chacune refusée tant que le jet n'a pas tiré ce signe. ADE II 18 l.36 */
 type TableDesVariantes = { signe: Nomme; de: DeDeTable; variantes: { id: string; nom: PlayerText; min: number; max: number; tiree: boolean; refus: RaisonDuRefus | null }[] };
 
 /** Ce que règle un choix que la page nomme à elle seule. */
@@ -386,7 +386,7 @@ type SujetDuChoix =
  *  Caractéristique qui la teste et sa valeur, son Test (`skillBaseValue`), ses points d'espèce (`speciesSkillTier`), les
  *  spécialisations de sa donnée et la retenue ; la note de sa page (l'espèce, le niveau de carrière), les paliers de
  *  l'espèce, du plus fort, et ce qui en est pris (`quotasDEspece`), le palier de l'espèce qui reste hors du barème de carrière.
- *  LDB 05 l.484, l.535 ; CRB 008 l.55-59, CRB 015 l.29 */
+ *  LDB 06 l.168, l.219 ; CRB 008 l.55-59, CRB 015 l.29 */
 type CompetenceEnVue = {
   nom: PlayerText;
   precision: PlayerText | null;
@@ -405,7 +405,7 @@ type CompetenceEnVue = {
 type TalentEnVue = { nom: PlayerText; precision: PlayerText | null; maxi: string; tests: string | null; texte: string | null; note: PlayerText | null; renvoi: CibleDuCompendium | null };
 
 /** Ce dont une Caractéristique se compose : ce qui la porte (le dé lu, `jetLu`, ou ses Points et leurs bornes), la part
- *  fixe de l'espèce et le nom de sa race, ses Augmentations, sa valeur. LDB 05 l.337-341 ; CRB 014 l.5-17 */
+ *  fixe de l'espèce et le nom de sa race, ses Augmentations, sa valeur. LDB 06 l.21-25 ; CRB 014 l.5-17 */
 type CompositionDeLaCaracteristique = {
   porte: { de: number } | { points: number; bornes: BornesDesPoints };
   fixe: number;
@@ -461,7 +461,7 @@ type DonneeDeValeur =
 
 /** L'espèce choisie en vue : le nombre de ses Compétences de race, son Mouvement, son Destin, sa Résilience et ses
  *  Points supplémentaires, la variation de chaque Caractéristique qu'elle a (`variationDEspece`), ses Talents de race.
- *  `reserves` `null` : la procédure n'en donne pas (`reservesDeLEspece`). LDB 05 l.337, l.426-458, l.484 ; LDB 17 l.9 */
+ *  `reserves` `null` : la procédure n'en donne pas (`reservesDeLEspece`). LDB 06 l.21, l.110-142, l.168 ; LDB 17 l.9 */
 type EspeceEnVue = {
   competences: number;
   mouvement: number;
@@ -471,7 +471,7 @@ type EspeceEnVue = {
 };
 
 /** La carrière choisie en vue : sa classe et son Niveau 1, son Statut, ses dotations, ses Caractéristiques, Compétences
- *  et Talents de carrière. LDB 05 l.204-212, l.459, l.535, l.552 */
+ *  et Talents de carrière. LDB 05 l.204-212, LDB 06 l.143, l.219, l.236 */
 type CarriereEnVue = {
   classe: PlayerText | null;
   niveau: PlayerText | null;
@@ -483,7 +483,7 @@ type CarriereEnVue = {
 };
 
 /** Le tirage d'un trait du physique : le dé de sa table, le total naturel de chaque jet (`jetsDuPhysique`).
- *  LDB 05 l.701-768 */
+ *  LDB 06 l.385-452 */
 type JetDuPhysique = { de: DiceSpec; n: readonly number[] };
 
 /** Ce qu'un compteur règle (`Compteur`) : ce qu'il reste à répartir de son quota (`repartition`), la valeur qu'il fait
@@ -558,7 +558,7 @@ function classeDeLaCarriere(d: CreatorDraft, cat: Catalogue): PlayerText | null 
 }
 
 /** Le physique du brouillon `d` tiré ou choisi : son âge et sa taille, ses yeux, ses cheveux, chacun avec le dé de sa
- *  table et son jet quand il est tiré ; au physique choisi, chaque trait dès que le joueur l'a posé. LDB 05 l.701-768 ;
+ *  table et son jet quand il est tiré ; au physique choisi, chaque trait dès que le joueur l'a posé. LDB 06 l.385-452 ;
  *  CRB 006 l.21 */
 function physiqueDuBrouillon(d: CreatorDraft, cat: Catalogue): Extract<RubriqueDeCreation, { genre: 'valeur' }>[] {
   const sp = draftSpecies(d, cat);
@@ -589,7 +589,7 @@ function physiqueDuBrouillon(d: CreatorDraft, cat: Catalogue): Extract<RubriqueD
 
 /** L'état civil du héros que crée le brouillon `d` : le nom de son espèce, celui du Niveau 1 de sa carrière
  *  (`nomDuNiveau`) et de sa classe, `null` tant qu'ils ne sont pas choisis ; son signe astral ; son Statut et sa bourse
- *  (`draftWealth`), `null` tant qu'elle n'est pas tombée ; ses PX de création (`xpTotal`), `null` pour un PNJ ; son physique (`physiqueDuBrouillon`). LDB 05 l.204-212, l.542-583, l.701-768 ; ADE II 03 l.36 */
+ *  (`draftWealth`), `null` tant qu'elle n'est pas tombée ; ses PX de création (`xpTotal`), `null` pour un PNJ ; son physique (`physiqueDuBrouillon`). LDB 05 l.204-212, LDB 06 l.226-267, l.385-452 ; ADE II 18 l.9 */
 export function etatCivilDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): {
   espece: PlayerText | null; carriere: PlayerText | null; classe: PlayerText | null; signe: PlayerText | null; statut: Status; bourse: Money | null; px: number | null; physique: Extract<RubriqueDeCreation, { genre: 'valeur' }>[];
 } {
@@ -676,9 +676,9 @@ function carriereEnVue(d: CreatorDraft, cat: Catalogue): CarriereEnVue {
 }
 
 /** 2) La carrière (LDB 05 l.204-212) : le tirage et ses relances, le second lancer offert à chaque jet dont la carrière
- *  a une variante (AA 02 l.109-111 ; VDM 03 l.17-19), les carrières tirées, la classe ou toutes puis la carrière, celles de sa
+ *  a une variante (AA 10 l.5-7 ; VDM 14 l.17-19), les carrières tirées, la classe ou toutes puis la carrière, celles de sa
  *  faction d'abord (`CareerData.factions`), chacune à la plage de sa rangée au dé de la table (LDB 05 l.214-299), les
- *  restrictions de race et les Côtiers (MDG 09 l.9), la carrière choisie en vue (`carriereEnVue`). */
+ *  restrictions de race et les Côtiers (MDG 39 l.9), la carrière choisie en vue (`carriereEnVue`). */
 function pageDeLaCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catalogue): RubriqueDeCreation[] {
   const offertes = carrieresOffertes(d, cat);
   const carriere = offertes.find((c) => c.id === d.careerId);
@@ -796,9 +796,9 @@ function pageDesOptions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
 
 const METHODES: readonly CharMode[] = ['tire', 'reassigne', 'repartition'];
 
-/** 3) Les Caractéristiques (LDB 05 l.319-464) : la méthode, les dix 2d10 tirés puis relancés et le gain de la relance,
+/** 3) Les Caractéristiques (LDB 06 l.3-148) : la méthode, les dix 2d10 tirés puis relancés et le gain de la relance,
  *  le Mouvement de l'espèce, chaque Caractéristique (tirée, réassignée à un jet, ou achetée), les Blessures qu'elles
- *  font (LDB 05 l.365), l'importance d'un PNJ (LDB 17 l.9), les 5 Augmentations de carrière et le niveau qui les donne, Destin et Résilience et la part de
+ *  font (LDB 06 l.49), l'importance d'un PNJ (LDB 17 l.9), les 5 Augmentations de carrière et le niveau qui les donne, Destin et Résilience et la part de
  *  l'espèce ; chacune sa description au Codex. */
 function pageDesCaracteristiques(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const desc = (id: string) => entreeDe('characteristics', id, cat)?.desc ?? undefined;
@@ -887,7 +887,7 @@ function pageDeLaVariante(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[]
   ];
 }
 
-/** L'ascendant et les demeures célestes de `d` : leur tirage, puis la rangée imprimée de chacun. ADE II 03 l.490-514 */
+/** L'ascendant et les demeures célestes de `d` : leur tirage, puis la rangée imprimée de chacun. ADE II 20 l.84-108 */
 function astrologieDe(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   if (!astrologieTiree(d)) return [gesteDe('astrologie', geste('tirerLAstrologie'))];
   const signe = (id: string): PlayerText => dataLabel(garanti(entreeDe('stars', id, cat), id, 'signe astral').label);
@@ -901,7 +901,7 @@ function astrologieDe(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
 }
 
 /** Les tables du d10 des signes astraux qui en portent une, au jet `jet` qui a tiré la variante `tiree`
- *  (`TableDesVariantes`). ADE II 03 l.63 */
+ *  (`TableDesVariantes`). ADE II 18 l.36 */
 function tablesDesVariantes(jet: number, tiree: string | undefined, cat: Catalogue): TableDesVariantes[] {
   const de = deDuSousTirageDesSignes(cat);
   return collectionDuCatalogue('stars', cat).filter((s) => !s.sub).flatMap((rangee) => {
@@ -914,7 +914,7 @@ function tablesDesVariantes(jet: number, tiree: string | undefined, cat: Catalog
 }
 
 /** Le signe astral `signe` en vue : son nom ; sa constellation, son nom classique, ses dates et son apparence au ciel,
- *  ceux de sa rangée (`rangeeDuSigne`) ; les attributs de départ que ses `charMod` ajustent. ADE II 03 l.36-63 */
+ *  ceux de sa rangée (`rangeeDuSigne`) ; les attributs de départ que ses `charMod` ajustent. ADE II 18 l.9-36 */
 function signeEnVue(signe: EntreeDuDataset<'stars'>, cat: Catalogue): Extract<DonneeDeValeur, { genre: 'signe' }> {
   const rangee = rangeeDuSigne(signe, cat);
   const lu = (v: string | undefined) => (v ? dataLabel(v) : null);
@@ -924,7 +924,7 @@ function signeEnVue(signe: EntreeDuDataset<'stars'>, cat: Catalogue): Extract<Do
   };
 }
 
-/** 3bis) Le signe astral (ADE II 3) : le tirage, puis le signe à sa plage au dé du tableau (ADE II 03 l.42-63) ;
+/** 3bis) Le signe astral (ADE II 17-20) : le tirage, puis le signe à sa plage au dé du tableau (ADE II 18 l.15-36) ;
  *  l'ascendant et les demeures célestes. */
 function pageDuSigne(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const signe = entreeDe('stars', d.star, cat);
@@ -977,7 +977,7 @@ function competencesEnVue(d: CreatorDraft, note: PlayerText | null, paliers: Com
   };
 }
 
-/** 4a) Les Compétences de race (LDB 05 l.484 ; CRB 008 l.55-59) : les langues courantes, puis chaque Compétence de la liste,
+/** 4a) Les Compétences de race (LDB 06 l.168 ; CRB 008 l.55-59) : les langues courantes, puis chaque Compétence de la liste,
  *  dans l'ordre de lecture de son nom (`parLibelle`), à un palier que la procédure ouvre, la spécialisation d'un joker. */
 function pageDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const sp = draftSpecies(d, cat);
@@ -1007,7 +1007,7 @@ function pageDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): RubriqueDeCr
   ];
 }
 
-/** 4b) Les Compétences de carrière (LDB 05 l.535) : 40 Augmentations, 10 au plus par Compétence, la spécialisation
+/** 4b) Les Compétences de carrière (LDB 06 l.219) : 40 Augmentations, 10 au plus par Compétence, la spécialisation
  *  d'un joker augmenté. */
 function pageDesCompetencesDeCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catalogue): RubriqueDeCreation[] {
   const { plafondAvecLEspece } = procedureDe(d).competencesDeCarriere;
@@ -1045,8 +1045,8 @@ function talentEnVue(ref: RefDesignee, note: PlayerText | null, cat: Catalogue):
   };
 }
 
-/** 4c) Les Talents (LDB 05 l.484, l.535 ; LDB 10 l.715) : ceux de race (acquis, « A ou B », tirés, leur
- *  relance, leur utilisation et la Compétence qui se prend à la place de chacun, VDM 03 l.598), le Talent de carrière, puis chaque liste de sorts ou de Prières où un Talent laisse
+/** 4c) Les Talents (LDB 06 l.168, l.219 ; LDB 10 l.711) : ceux de race (acquis, « A ou B », tirés, leur
+ *  relance, leur utilisation et la Compétence qui se prend à la place de chacun, VDM 20 l.18), le Talent de carrière, puis chaque liste de sorts ou de Prières où un Talent laisse
  *  choisir (`choixDeSortsDuBrouillon`), à son quota : `sorts` celle du Talent de carrière, `sorts/<cle>` celle d'un autre. */
 function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const aTirer = tiragesDeTalentAFaire(d, cat);
@@ -1096,7 +1096,7 @@ function pageDesTalents(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   ];
 }
 
-/** Un emplacement de dotation en choix (LDB 05 l.542-583) : une branche, une arme au choix offerte au porteur du brouillon
+/** Un emplacement de dotation en choix (LDB 06 l.226-267) : une branche, une arme au choix offerte au porteur du brouillon
  *  (`draftPorteur`), une spécialisation au choix (CRB 018 l.1385), une combinaison d'Atouts de Fabrication (LDB 60 l.7-32, `valeurParDefaut` à défaut), puis
  *  l'emplacement qui le suit (`sousEmplacementActif`). */
 function dotation(d: CreatorDraft, e: EmplacementDeDotation, cat: Catalogue): RubriqueDeCreation[] {
@@ -1135,9 +1135,9 @@ export const tirerLePlan = (porteur: string, jets: readonly JetDeSource[]): Gest
 const nomDeLaSource = (d: CreatorDraft, source: ReturnType<typeof dotationsParSource>[number]['source'], cat: Catalogue): PlayerText | null =>
   (source === 'classe' ? classeDeLaCarriere(d, cat) : nomDuNiveau(d, cat, source === 'niveau' ? 1 : 2));
 
-/** 5) Les possessions (LDB 05 l.542-583) : le tirage des dés qui manquent (`ilManqueUnDe`), sinon la bourse tombée, ses dés,
- *  le Statut qui les donne et ses pièces fixes (LDB 05 l.576-578 ; CRB 016 l.15-21), puis chaque emplacement de dotation à trancher, les dotations de chaque source
- *  (`dotationsParSource`) et le bagage du héros (`bagageDuBrouillon`). LDB 05 l.552 ; CRB 016 l.9-11 */
+/** 5) Les possessions (LDB 06 l.226-267) : le tirage des dés qui manquent (`ilManqueUnDe`), sinon la bourse tombée, ses dés,
+ *  le Statut qui les donne et ses pièces fixes (LDB 06 l.260-262 ; CRB 016 l.15-21), puis chaque emplacement de dotation à trancher, les dotations de chaque source
+ *  (`dotationsParSource`) et le bagage du héros (`bagageDuBrouillon`). LDB 06 l.236 ; CRB 016 l.9-11 */
 function pageDesPossessions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const bourse = draftLevel(d, undefined, cat) ? draftWealth(d, undefined, cat) : null;
   const statut = draftStatus(d, undefined, cat);
@@ -1170,7 +1170,7 @@ function couleurEnVue(tableau: TableauDeCouleur, c: CouleurDePersonnage | undefi
 
 /** Le choix de la couleur des yeux et, quand la race en tire deux, de la seconde : chaque couleur à sa plage au dé du
  *  tableau (`PlageAuDe`), la choisie ; la seconde peut n'être aucune. Au physique choisi, les couleurs que l'espèce propose
- *  (`physiquePropose`), sans dé, et celles des cheveux. LDB 05 l.703, l.742-754 ; CRB 006 l.21 ; CRB 008 l.49-51 */
+ *  (`physiquePropose`), sans dé, et celles des cheveux. LDB 06 l.387, l.426-438 ; CRB 006 l.21 ; CRB 008 l.49-51 */
 function choixDesCouleurs(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const proposees = physiquePropose(d, cat);
   if (proposees) {
@@ -1203,7 +1203,7 @@ function choixDesCouleurs(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[]
   ];
 }
 
-/** La prédiction de la mort du héros de `d`, une fois tirée. LDB 10 l.315 ; CRB 021 l.203 */
+/** La prédiction de la mort du héros de `d`, une fois tirée. LDB 10 l.313 ; CRB 021 l.203 */
 function predictionDuBrouillon(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const rangee = destineeDuBrouillon(d, cat)?.rangee;
   return rangee ? [valeur('destinee', { genre: 'destinee', rangee: rangee.id, texte: rangee.desc ?? null, renvoi: renvoyable('effectTableRows', rangee.id, rangee.label ?? rangee.id, cat).renvoi })] : [];
@@ -1229,7 +1229,7 @@ function reglagesDuPhysique(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation
 
 /** 6) L'identité ; le nom d'emprunt de la race s'offre à côté du sien ; la Motivation, quand le modèle en porte une
  *  (`ModeleDeProgression.motivation`) ; la prédiction de sa mort, quand un Talent l'ouvre ; le physique se tire, ou se choisit
- *  (`ProcedureDeCreation.physique`). LDB 05 l.431-443, l.701-768 ; LDB 10 l.315 ; ADE II 02 l.327 ; CRB 006 l.21 */
+ *  (`ProcedureDeCreation.physique`). LDB 06 l.115-127, l.385-452 ; LDB 10 l.313 ; ADE II 08 l.226 ; CRB 006 l.21 */
 function pageDeLIdentite(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
   const sp = draftSpecies(d, cat);
   const race = sp && documentDeRace(sp.refChar.id, cat);
@@ -1318,8 +1318,8 @@ const compte = (genre: 'augmentees' | 'talents', n: number): RetenuDeLaPage | nu
  *  (`gainDeCarriere`), la méthode des Caractéristiques une fois les dix 2d10 tombés ou les Points choisis
  *  (`gainDesCaracteristiques`), le signe (`starXp`), les Compétences augmentées de race et de carrière, les Talents
  *  acquis (`speciesTalentsAcquis` et celui de carrière), les possessions (`bagageDuBrouillon`) et la bourse tirée,
- *  le nom ; la présentation ne retient rien. LDB 04 l.91 ; LDB 05 l.210-212, l.337-341, l.484, l.535, l.542-583 ;
- *  ADE II 03 l.36 */
+ *  le nom ; la présentation ne retient rien. LDB 04 l.91 ; LDB 05 l.210-212, LDB 06 l.21-25, l.168, l.219, l.226-267 ;
+ *  ADE II 18 l.9 */
 const ACQUIS: Record<PageDeCreation, (d: CreatorDraft, cat: Catalogue) => Omit<AcquisDeLaPage, 'page'>> = {
   species: (d, cat) => {
     const sp = draftSpecies(d, cat);
@@ -1351,7 +1351,7 @@ const ACQUIS: Record<PageDeCreation, (d: CreatorDraft, cat: Catalogue) => Omit<A
 };
 
 /** Ce que le profil du héros que crée `d` déduit de ses Caractéristiques : les termes de ses Blessures à sa Taille
- *  (`blessuresDeTaille`), chaque réserve regagnée et le champ qui porte sa base (`basesDesReserves`). LDB 05 l.365 ;
+ *  (`blessuresDeTaille`), chaque réserve regagnée et le champ qui porte sa base (`basesDesReserves`). LDB 06 l.49 ;
  *  LDB 17 l.41, l.53 ; CRB 116 l.35 */
 export function faitsDuProfil(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { blessures: BlessuresDUneTaille; reserves: ReturnType<typeof basesDesReserves> } {
   const heros = apercuDuHeros(d, cat);

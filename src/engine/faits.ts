@@ -118,7 +118,7 @@ export interface FaitDeStanding extends FaitSurUneCible {
 }
 
 /** Un Niveau de carrière perdu, sans PX : `niveau`, celui d'arrivée ; `raison`, ce qui le coûte. LDB 23 l.33 ;
- *  CRB 048 l.19-25 ; LDB 23 l.141 */
+ *  CRB 048 l.19-25 ; LDB 23 l.139 */
 export interface FaitDeNiveauDeCarriere extends FaitSurUneCible {
   genre: 'niveauDeCarriere';
   valeur: -1;
@@ -134,11 +134,11 @@ export interface FaitDeTrainDeVie extends FaitSurUneCible {
 }
 
 /** Pourquoi un employé quitte sa compagnie : impayé, ou sa Conscience professionnelle, escroc ou attaché à sa région.
- *  LDB 75 l.5 ; AA 09 l.461, l.465 */
+ *  LDB 75 l.5 ; AA 74 l.197, l.201 */
 export type CauseDuDepart = 'impaye' | 'escroc' | 'voyage';
 
 /** Les gages d'un membre engagé à gages, ou la solde de l'équipage d'un navire : payés, ou impayés, ou le départ du membre
- *  (`depart`). LDB 75 l.5 ; MDG 14 l.143 ; MyEdO/game#5222 */
+ *  (`depart`). LDB 75 l.5 ; MDG 74 l.13 ; MyEdO/game#5222 */
 export interface FaitDeGages extends FaitSurUneCible {
   genre: 'gages';
   /** Ce qui a été payé, en sous de cuivre ; 0 quand rien ne l'est. */
@@ -205,7 +205,7 @@ export interface FaitDePeche extends FaitSurUneCible {
 }
 
 /** Un score du navire qui varie : une de ses jauges, son niveau de Salissures, le DR que des
- *  saboteurs retirent à ses Tests d'équipage. MDG 14 l.141-143 ; MDG 15 l.83-124 ; MDG 13 l.148 ; MDG 14 l.45-47 */
+ *  saboteurs retirent à ses Tests d'équipage. MDG 74 l.11-13 ; MDG 79 l.5-46 ; MDG 62 l.38 ; MDG 72 l.40-42 */
 export interface FaitDeJauge extends FaitSurUneCible {
   genre: 'jauge';
   /** Une jauge du catalogue (`jauges`), ou les Salissures, le sabotage, l'altitude (en pieds) et l'autonomie (en minutes) par leur clé. */
@@ -220,7 +220,7 @@ export interface FaitDeJauge extends FaitSurUneCible {
   bande?: Designe;
 }
 
-/** L'eau ou la cargaison d'un porteur qui varie. MDG 14 l.242 ; MDG 15 l.33-36, l.249 ; #327 */
+/** L'eau ou la cargaison d'un porteur qui varie. MDG 76 l.9 ; MDG 78 l.33-36, MDG 79 l.169 ; #327 */
 export interface FaitDeChargement extends FaitSurUneCible {
   genre: 'chargement';
   contenu: 'eauDouce' | 'cargaison';
@@ -237,13 +237,13 @@ export interface FaitDeChargement extends FaitSurUneCible {
 /** Pourquoi l'effectif de l'équipage, ou un de ses registres, varie. */
 export type RaisonDEquipage = 'perte' | 'mort' | 'desertion' | 'tribut' | 'recrue' | 'recueilli' | 'engage' | 'congedie' | 'ajustement';
 
-/** L'effectif de l'équipage d'un navire, ou un de ses registres, qui varie. MDG 12 l.21 ; MDG 14 l.293-302 */
+/** L'effectif de l'équipage d'un navire, ou un de ses registres, qui varie. MDG 54 l.21 ; MDG 77 l.11-20 */
 export interface FaitDEquipage extends FaitSurUneCible {
   genre: 'equipage';
   raison: RaisonDEquipage;
   /** Marins entrés (+) ou sortis (−) ; pour `engage`, les recueillis passés à la paie normale. */
   valeur: number;
-  /** Espaces d'Équipage occupés à bord après le fait, héros compris, comptés contre `nominal`. MDG 12 l.21-37 */
+  /** Espaces d'Équipage occupés à bord après le fait, héros compris, comptés contre `nominal`. MDG 54 l.21-37 */
   effectif: number;
   /** La Caractéristique Équipage du navire. */
   nominal: number;
@@ -251,11 +251,11 @@ export interface FaitDEquipage extends FaitSurUneCible {
   role?: Designe;
   /** Solde hebdomadaire de l'équipage après le fait, sous de cuivre (embauche, congé). */
   solde?: number;
-  /** Minute de `gameTime` où des recueillis sans solde rejoignent l'équipage payé ; absente, le prochain port. MDG 15 l.160 */
+  /** Minute de `gameTime` où des recueillis sans solde rejoignent l'équipage payé ; absente, le prochain port. MDG 79 l.81 */
   jusqua?: number;
 }
 
-/** Une Amélioration navale (`navalTraits`) installée sur le navire. MDG 12 l.199 */
+/** Une Amélioration navale (`navalTraits`) installée sur le navire. MDG 56 l.5 */
 export interface FaitDAmelioration extends FaitSurUneCible {
   genre: 'amelioration';
   /** L'Amélioration installée, entrée de `navalTraits`. */
@@ -265,7 +265,7 @@ export interface FaitDAmelioration extends FaitSurUneCible {
 }
 
 /** Ce que la cible désigne, sans rien acquérir : l'option d'un emplacement de carrière au choix, le Sort qu'un composant à
- *  lier sert, le Domaine d'un objet de sorcier, la personne envers qui un effet est tenu, ou le nom que prend un navire. LDB 09 l.34-44 ; CRB 045 l.25 ; LDB 46 l.113 ; VDM 12 l.23 ; VDM 10 l.326 */
+ *  lier sert, le Domaine d'un objet de sorcier, la personne envers qui un effet est tenu, ou le nom que prend un navire. LDB 09 l.34-44 ; CRB 045 l.25 ; LDB 46 l.116 ; VDM 72 l.19 ; VDM 63 l.78 */
 export interface FaitDeDesignation extends FaitSurUneCible {
   genre: 'designation';
   valeur: 0;
@@ -281,7 +281,7 @@ export interface FaitDeDesignation extends FaitSurUneCible {
 /** Ce qu'un achat de progression acquiert : une Augmentation de Caractéristique ou de Compétence, un Talent ou l'abandon
  *  d'un Talent, un Sort (la remise de PX qu'il a reçue, ou inclus au Talent sans PX), un rang de rééducation de la main secondaire, la maîtrise
  *  d'une arme, un Niveau de carrière (son libellé à la naissance du fait) ou un palier d'entraînement d'une prothèse.
- *  LDB 07 l.91-148 ; LDB 09 l.40-44 ; LDB 46 l.14-20 ; ACE 12 l.55 ; LDB 18 l.263 ; CRB 021 l.171 ; CRB 038 l.280 ; LDB 73 l.19, l.23 */
+ *  LDB 07 l.91-148 ; LDB 09 l.40-44 ; LDB 46 l.14-20 ; ACE 93 l.55 ; LDB 18 l.261 ; CRB 021 l.171 ; CRB 038 l.280 ; LDB 73 l.19, l.23 */
 export type Acquis =
   | { quoi: 'caracteristique'; caracteristique: { id: CharKey } }
   | { quoi: 'competence'; competence: RefDesignee }
@@ -315,8 +315,8 @@ export interface FaitDePx extends FaitSurUneCible {
 type Resolue<O> = { [K in keyof O]: number extends O[K] ? (Exclude<O[K], number | string | undefined> extends never ? O[K] : number) : O[K] };
 /** Les champs qu'une pose consomme : sa durée et ses échelles de DR. */
 type ChampsConsommes<O> = Extract<keyof O, `duration${string}` | 'parDR' | `${string}ParDR`>;
-/** Le constructeur d'escale garde la formule de sa durée, tirée à chaque travail (MDG 15 l.253), l'état posé à un lieu la sienne en unités de calendrier, l'atténuation celle de son montant,
- *  lue à l'issue du Test que chaque coup appelle (VDM 11 l.288), la foule comptée celle du nombre de chaque exemplaire (TT 11 l.88). */
+/** Le constructeur d'escale garde la formule de sa durée, tirée à chaque travail (MDG 79 l.173), l'état posé à un lieu la sienne en unités de calendrier, l'atténuation celle de son montant,
+ *  lue à l'issue du Test que chaque coup appelle (VDM 69 l.50), la foule comptée celle du nombre de chaque exemplaire (TT 11 l.88). */
 type Appliquee<O> = O extends { op: 'constructeurDEscale' | 'poserLEtatDuLieu' | 'mitigateIncoming' | 'fouleComptee' } ? O : Resolue<Omit<O, ChampsConsommes<O>>> & { [K in ChampsConsommes<O>]?: never };
 
 /** Une op telle qu'`applyOps` l'a APPLIQUÉE : formules résolues en nombres, durée consommée (portée par le fait),
@@ -334,9 +334,9 @@ export type FaitDEffet = FaitSurUneCible & {
   duree?: DureeDuFait;
   /** Ce que l'op vise chez son porteur : l'arme qu'elle enchante ou invoque, ou le Sort qu'elle lui ôte. */
   arme?: ObjetTenu;
-  /** Le lieu que l'op vise : le port d'une commission. MDG 15 l.259 */
+  /** Le lieu que l'op vise : le port d'une commission. MDG 79 l.179 */
   lieu?: Designe;
-  /** L'individu envers qui le Trait psychologique accordé est tenu (`enversDeLaCible`). ADE II 09 l.9, l.15 ; VDM 10 l.326 */
+  /** L'individu envers qui le Trait psychologique accordé est tenu (`enversDeLaCible`). ADE II 31 l.5, ADE II 32 l.5 ; VDM 63 l.78 */
   envers?: Designe;
 } & (
   | { op: OpAppliquee; valeur: 1 }
@@ -345,7 +345,7 @@ export type FaitDEffet = FaitSurUneCible & {
    *  comme sa pastille : son libellé et l'entité qui l'a posé (`sourceDuLot`) ; `demeure` quand un autre effet de la
    *  même entité tient encore. */
   | { effetActif: SourceDuFait; valeur: -1; demeure?: true; duree?: never }
-  /** Le même, prolongé de `duree`. LDB 47 l.311 ; LRCC 23 l.107 */
+  /** Le même, prolongé de `duree`. LDB 47 l.309 ; LRCC 23 l.107 */
   | { effetActif: SourceDuFait; valeur: 0; duree: { rounds: number } }
 );
 
@@ -378,7 +378,7 @@ export interface FaitDePrix extends FaitSurUneCible {
 
 /** Ce qu'un fait a fait d'un objet : `usee` (un point perdu), `brisee` (inutilisable), `lachee` (tombée des mains),
  *  `bloquee` et `debloquee` (son mécanisme ne s'ouvre plus, ou de nouveau), `perdue` (pièce montée passée par-dessus bord), `intacte` (Incassable),
- *  `epargnee` (premier Dégât du jour ignoré, ADE II 04 l.349), `sauvee` (Sauvegarde Solide tenue sur son dé), `imperdable` (sauvée sans dé). */
+ *  `epargnee` (premier Dégât du jour ignoré, ADE II 21 l.347), `sauvee` (Sauvegarde Solide tenue sur son dé), `imperdable` (sauvée sans dé). */
 export type IssueDObjet = 'usee' | 'brisee' | 'lachee' | 'perdue' | 'intacte' | 'epargnee' | 'sauvee' | 'imperdable' | 'bloquee' | 'debloquee';
 
 /** L'objet tenu (arme, outil) d'un fait d'objet : son id stable et son libellé à la naissance du fait (`objetTenu`). */
@@ -397,27 +397,27 @@ export const quiSApprennent = (apprises: readonly QualiteApprise[]): { apprises?
   return premiere ? { apprises: [premiere, ...autres] } : {};
 };
 
-/** Ce qu'un héros apprend d'un objet. ADE II 04 l.43-52 ; ACE 12 l.29-42 ; LDB 10 l.336 ; LDB 59 l.41 ;
- *  ADE3 22 l.13-33 ; AA 09 l.67 */
+/** Ce qu'un héros apprend d'un objet. ADE II 21 l.43-52 ; ACE 93 l.29-42 ; LDB 10 l.334 ; LDB 59 l.41 ;
+ *  ADE3 22 l.13-33 ; AA 68 l.5 */
 export type ConnaissanceDObjet =
   /** Objet identifié ; `magie` : `magicKnown` posé avec lui ; `apprises` : ses Particularités découvertes, quand d'autres ont pu échapper. */
   | { issue: 'identifiee'; valeur: 1; magie?: true; apprises?: QualitesApprises }
-  /** L'objet reste non identifié, ses Particularités évidentes se reconnaissent. ADE II 04 l.49-52 */
+  /** L'objet reste non identifié, ses Particularités évidentes se reconnaissent. ADE II 21 l.49-52 */
   | { issue: 'reconnues'; valeur: 1; apprises: QualitesApprises }
   /** Fabrication de l'objet reconnue par l'Évaluation, `inconnu` quand il reste non identifié ; `estimation` en sous de cuivre, absente pour un objet sans prix de catalogue. */
   | { issue: 'evaluee'; valeur: 1; inconnu?: true; estimation?: { min: number; max: number } }
   /** `magicKnown` posé, l'objet reste non identifié ; `apprises` : ses règles spéciales découvertes. */
   | { issue: 'magique'; valeur: 1; apprises?: QualitesApprises }
   | { issue: 'sansAura'; valeur: 0 }
-  /** Les Traits Dressé (`traits.json`) d'une bête. AA 09 l.67 */
+  /** Les Traits Dressé (`traits.json`) d'une bête. AA 68 l.5 */
   | { issue: 'dressageJuge'; valeur: 1; dressages: readonly { id: string }[] }
-  /** `soupcons` : les Particularités (`qualities.json`) ajoutées à `suspectedQualities`. ADE II 04 l.50-52 */
+  /** `soupcons` : les Particularités (`qualities.json`) ajoutées à `suspectedQualities`. ADE II 21 l.50-52 */
   | { issue: 'meprise'; valeur: 0; soupcons?: readonly [{ id: string }, ...{ id: string }[]] }
   /** L'armure faite pour un autre qu'il a essayée. ADE3 22 l.13-33 */
   | { issue: EssaiDArmure; valeur: 0 };
 
 /** Ce qu'un fait a fait d'une pièce d'armure à une Localisation, ou d'un objet tenu ; ou ce que sa cible en apprend.
- *  LDB 63 l.19, l.21, l.64 ; LDB 62 l.135, l.280 ; LDB 60 l.30, l.50 ; ADE II 04 l.45-52 ; ACE 12 l.29-42 ; LDB 10 l.336 ;
+ *  LDB 63 l.19, l.21, l.62 ; LDB 62 l.133, l.278 ; LDB 60 l.30, l.50 ; ADE II 21 l.45-52 ; ACE 93 l.29-42 ; LDB 10 l.334 ;
  *  LDB 59 l.41 */
 export type FaitDObjet = FaitSurUneCible & { genre: 'objet' } & (
   /** `forme` : la silhouette du porteur, qui nomme sa Localisation. `valeur` −1 : un point d'arme ou de PA perdu, ou
@@ -463,13 +463,13 @@ export type FaitDePsychologie = FaitSurUneCible & { genre: 'psychologie' } & (
 export type IssueDePrivation =
   /** Elle y tombe. */
   | { valeur: 1 }
-  /** Elle s'y aggrave : ses Dégâts, que retire le fait de Blessures qui la suit. LDB 18 l.340, l.342 */
+  /** Elle s'y aggrave : ses Dégâts, que retire le fait de Blessures qui la suit. LDB 18 l.338, l.340 */
   | { valeur: 1; aggrave: true }
   /** Elle en sort. */
   | { valeur: -1 };
 
 /** Une privation de nourriture (`faim`) ou d'eau (`soif`), une Exposition au froid ou à la chaleur, une privation d'air.
- *  LDB 18 l.326-346 ; CRB 037 l.57-59 */
+ *  LDB 18 l.324-344 ; CRB 037 l.57-59 */
 export type FaitDePrivation = FaitSurUneCible & { genre: 'privation' } & (
   | ({
     besoin: 'faim' | 'soif';
@@ -478,13 +478,13 @@ export type FaitDePrivation = FaitSurUneCible & { genre: 'privation' } & (
     endurancePerdue?: number;
     joursAvantMort?: number;
   } & IssueDePrivation)
-  /** `aggrave` : le second échec ; `heuresAvantMort` : ce qui reste avant la mort sans protection. LDB 18 l.330, l.334 ;
+  /** `aggrave` : le second échec ; `heuresAvantMort` : ce qui reste avant la mort sans protection. LDB 18 l.328, l.332 ;
    *  CRB 037 l.57-59, l.63 */
   | ({ besoin: 'froid' | 'chaleur' } & ({ valeur: 1; aggrave?: true; desavantage?: true } | { valeur: 0; heuresAvantMort: number }))
-  /** Privé d'air (`valeur` 1), le souffle qui reste en secondes, ou les Rounds avant la mort. LDB 18 l.344-346 */
+  /** Privé d'air (`valeur` 1), le souffle qui reste en secondes, ou les Rounds avant la mort. LDB 18 l.342-344 */
   | ({ besoin: 'air' } & ({ valeur: 1 } | { valeur: 0; souffle: number } | { valeur: 0; roundsAvantMort: number })));
 
-/** Une fiche de Traumatisme (`traumas.json`) posée, et ses unités (LDB 18 l.247, l.281). */
+/** Une fiche de Traumatisme (`traumas.json`) posée, et ses unités (LDB 18 l.245, l.279). */
 export interface FicheDeSequelle {
   fiche: string;
   unites: number;
@@ -498,26 +498,26 @@ export interface MarqueDeCritique {
 
 /** Ce qui arrive à la convalescence d'une séquelle portée, en jours. */
 export type EtapeDeConvalescence =
-  /** LDB 18 l.231 ; `crb`, CRB 038 l.240 */
+  /** LDB 18 l.229 ; `crb`, CRB 038 l.240 */
   | { etape: 'remission'; crb?: true }
-  /** LDB 18 l.204 */
+  /** LDB 18 l.202 */
   | { etape: 'reduite' }
-  /** LDB 18 l.222 */
+  /** LDB 18 l.220 */
   | { etape: 'raccourcie'; jours: number; reste: number }
-  /** LDB 18 l.231 */
+  /** LDB 18 l.229 */
   | { etape: 'diagnostiquee'; reste: number }
-  /** LDB 18 l.222 */
+  /** LDB 18 l.220 */
   | { etape: 'soinManque' };
 
 /** Une pose : `fiches`, dans leur ordre, `valeur` leur nombre ; `cumul`, l'escalade : `nombre` unités de la fiche `de`
- *  atteintes. LDB 18 l.251, l.273, l.277 */
+ *  atteintes. LDB 18 l.249, l.271, l.275 */
 export interface PoseDeSequelle {
   fiches: readonly [FicheDeSequelle, ...FicheDeSequelle[]];
   valeur: number;
   cumul?: { nombre: number; de: string };
 }
 
-/** Les séquelles posées, guéries ou en convalescence, à une Localisation. LDB 18 l.192-285 */
+/** Les séquelles posées, guéries ou en convalescence, à une Localisation. LDB 18 l.190-283 */
 export type FaitDeSequelle = FaitSurUneCible & {
   genre: 'sequelle';
   localisation: HitLocation;
@@ -534,7 +534,7 @@ export type IssueDeMaladie =
   | { issue: 'contractee'; valeur: 1 }
   /** LDB 20 l.12-14 */
   | { issue: 'declaree'; valeur: 1 }
-  /** LDB 20 l.176 ; CRB 039 l.181 */
+  /** LDB 20 l.170 ; CRB 039 l.181 */
   | { issue: 'perteLocalisee'; valeur: 1; echecs: number; localisation: HitLocation; perdue?: true }
   /** LDB 20 l.13 */
   | { issue: 'guerie'; valeur: -1 }
@@ -542,7 +542,7 @@ export type IssueDeMaladie =
   | { issue: 'resiste'; valeur: 1 }
   /** CRB 039 l.153 */
   | { issue: 'incisee'; valeur: -1; symptome: string }
-  /** LDB 20 l.200 ; EDOC 08 l.122 */
+  /** LDB 20 l.194 ; EDOC 052 l.75 */
   | { issue: 'aggravee' | 'muee'; valeur: 1; vers: string };
 
 /** Une maladie et son issue. LDB 20 l.10-14 */
@@ -552,7 +552,7 @@ export type FaitDeMaladie = FaitSurUneCible & {
   id: string;
 } & IssueDeMaladie;
 
-/** Une mutation acquise. LDB 19 l.76 ; EDOC 13 l.276 */
+/** Une mutation acquise. LDB 19 l.76 ; EDOC 103 l.15 */
 export interface FaitDeMutation extends FaitSurUneCible {
   genre: 'mutation';
   /** Id de la mutation (`mutations.json`). */
@@ -565,7 +565,7 @@ export interface FaitDeMutation extends FaitSurUneCible {
   duree?: DureeDuFait;
 }
 
-/** Le lien d'un cavalier à sa monture, posé (+1) ou défait (−1). LDB 14 l.179 ; AA 09 l.124 */
+/** Le lien d'un cavalier à sa monture, posé (+1) ou défait (−1). LDB 14 l.177 ; AA 69 l.19 */
 export interface FaitDeMonture extends FaitSurUneCible {
   genre: 'monture';
   /** La monture, son id de combattant et son nom à la naissance du fait. */
@@ -573,8 +573,8 @@ export interface FaitDeMonture extends FaitSurUneCible {
   valeur: 1 | -1;
 }
 
-/** La Durée d'une maladie portée allongée (+) ou raccourcie (−) de `valeur` jours ; 0 : inchangée. EDOC 08 l.122 ;
- *  LDB 41 l.84 ; MSRC 04 l.186, l.241 ; LDB 20 l.200 */
+/** La Durée d'une maladie portée allongée (+) ou raccourcie (−) de `valeur` jours ; 0 : inchangée. EDOC 052 l.75 ;
+ *  LDB 41 l.84 ; MSRC 10 l.91, l.141 ; LDB 20 l.194 */
 export interface FaitDeDureeDeMaladie extends FaitSurUneCible {
   genre: 'dureeDeMaladie';
   /** Id de la maladie (`maladies.json`). */
@@ -582,14 +582,14 @@ export interface FaitDeDureeDeMaladie extends FaitSurUneCible {
   valeur: number;
 }
 
-/** L'Aide Médicale qu'attendaient les séquelles de la cible. LDB 18 l.305-311 ; AA 07 l.125, l.127 */
+/** L'Aide Médicale qu'attendaient les séquelles de la cible. LDB 18 l.303-309 ; AA 46 l.57, l.59 */
 export interface FaitDAideMedicale extends FaitSurUneCible {
   genre: 'aideMedicale';
   valeur: 1;
 }
 
 /** Un Test de Résistance à l'alcool raté au cœur 4e (+1), un Ivre sans échec compté (0), ou le dessoûlage (−1), l'ivresse
- *  dissipée au bout de `duree`. LDB 09 l.475, l.485 ; CRB 028 l.212 ; CRB 031 l.89, l.98 */
+ *  dissipée au bout de `duree`. LDB 09 l.473, l.483 ; CRB 028 l.212 ; CRB 031 l.89, l.98 */
 export type FaitDIvresse = FaitSurUneCible & { genre: 'ivresse' } & (
   | {
     valeur: 1;
@@ -607,7 +607,7 @@ export type FaitDIvresse = FaitSurUneCible & { genre: 'ivresse' } & (
   }
   | { valeur: -1; duree: { minutes: number } });
 
-/** Une chute de `valeur` mètres, lue sur la table de hauteur `table` quand elle en vient. LDB 15 l.80 ; MDG 13 l.682 */
+/** Une chute de `valeur` mètres, lue sur la table de hauteur `table` quand elle en vient. LDB 15 l.80 ; MDG 70 l.33 */
 export interface FaitDeChute extends FaitSurUneCible {
   genre: 'chute';
   /** Mètres. */
@@ -619,19 +619,19 @@ export interface FaitDeChute extends FaitSurUneCible {
 /** Un ouvrage qui fait un objet du catalogue (`ouvrage`) ou mène un travail (`activite`) : le plan d'une invention achevé
  *  (`valeur` 1, `bonus` de DR à sa Construction) ou manqué (−1), l'Artisanat installé, `dr` à atteindre au Test étendu de son
  *  `metier`, ou perdu avant d'être achevé (−1), le travail commencé, l'un ou l'autre abandonné (−1) ; `rune`, celle qu'il grave sur l'objet. CRB 048 l.163-169 ;
- *  DPG 33 l.7 ; LDB 23 l.76 ; LSS 42 l.15-73 ; CRB 021 l.149 */
+ *  DPG 33 l.7 ; LDB 23 l.74 ; LSS 42 l.15-73 ; CRB 021 l.149 */
 export type FaitDOuvrage = FaitSurUneCible & { genre: 'ouvrage' } & (
   | { ouvrage: Partial<ObjetOuvre> & Pick<ObjetOuvre, 'id'> & { rune?: RefDesignee } } & ({ etape: 'planifie'; valeur: 1; bonus: number } | { etape: 'planifie'; valeur: -1 } | { etape: 'engage'; valeur: 1; dr: number; metier: RefDesignee } | { etape: 'abandonne' | 'perdu'; valeur: -1 })
   | { activite: { id: string } } & ({ etape: 'commence'; valeur: 1; dr: number } | { etape: 'abandonne'; valeur: -1 })
 );
 
 /** Un dépôt de `montant` sous de cuivre posé (`valeur` 1), retiré (0) ou perdu (−1) ; un placement porte son `indice`
- *  d'intérêts, une planque dessinée sur une carte sa `decouverte`, le seuil où elle est trouvée. LDB 23 l.164-172 ;
- *  CRB 048 l.59, l.64 ; ACE 12 l.45-65 ; MDG 15 l.291 */
+ *  d'intérêts, une planque dessinée sur une carte sa `decouverte`, le seuil où elle est trouvée. LDB 23 l.162-170 ;
+ *  CRB 048 l.59, l.64 ; ACE 93 l.45-65 ; MDG 80 l.29 */
 export type FaitDeDepot = FaitSurUneCible & { genre: 'depot'; montant: number; valeur: 1 | 0 | -1 }
   & ({ depot: 'investir'; indice: number } | { depot: 'planque'; decouverte?: number } | { depot: Exclude<GenreDeDepot, 'investir' | 'planque'> });
 
-/** Le budget d'Activités de la période changé de `valeur`, signée. LDB 22 l.52 ; LDB 23 l.54-56 ; CRB 048 l.35 */
+/** Le budget d'Activités de la période changé de `valeur`, signée. LDB 22 l.52 ; LDB 23 l.52-54 ; CRB 048 l.35 */
 export interface FaitDActivites extends FaitSurUneCible {
   genre: 'activites';
   valeur: number;

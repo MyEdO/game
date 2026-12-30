@@ -33,7 +33,7 @@ import { estObjet } from '../../../src/lib/objet.mjs';
 /** Le catalogue de l'outil, hors de toute partie : la bibliothèque vivante sans règle maison (`composerLeJeu`). */
 const CATALOGUE = () => composerLeJeu({ regles: {} });
 
-/** Corps d'entité, chacun dans son catalogue : `creature` (bestiaire), `vehicule` (coque, `vehicles.json`, MDG 13),
+/** Corps d'entité, chacun dans son catalogue : `creature` (bestiaire), `vehicule` (coque, `vehicles.json`, MDG 59-70),
  *  posés en `enemies[]` terse comme en `entities`. Valide → passe ; inconnu → throw (chercher au Compendium). */
 const CORPS = {
   creature: { cle: 'creatures', catalogue: 'Bestiaire' },

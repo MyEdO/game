@@ -104,8 +104,8 @@ describe('Avancement par PX (store) — câblage moteur', () => {
 
   it('acheterLeTalent hors-carrière : refusé (LDB 07 l.93)', () => {
     set1(mkHero({ xp: 1000 }));
-    banc.getState().acheterLeTalent('h', { id: 'castagneur' }); // hors Niveau Agitateur
-    expect(h0().talents.find((t) => t.talentId === 'castagneur')).toBeUndefined();
+    banc.getState().acheterLeTalent('h', { id: 'tres-fort' }); // hors Niveau Agitateur
+    expect(h0().talents.find((t) => t.talentId === 'tres-fort')).toBeUndefined();
     expect(h0().xp).toBe(1000);
   });
 
@@ -143,7 +143,7 @@ describe('Avancement par PX (store) — câblage moteur', () => {
     expect(h0().xp).toBe(900);
   });
 
-  it('acheterLeTalent : Haine au Maxi (Bonus de Force Mentale) refuse un groupe neuf (LDB 10 l.18, l.548)', () => {
+  it('acheterLeTalent : Haine au Maxi (Bonus de Force Mentale) refuse un groupe neuf (LDB 10 l.18, l.546)', () => {
     // Flagellant Niveau 2 : « Haine (Hérétiques) » in-carrière ; FM 30 → Maxi 3.
     set1(mkHero({ xp: 1000, career: 'flagellant', careerLevel: 2, talents: [{ talentId: 'haine', spec: 'peau-verte', times: 3 }] }));
     banc.getState().acheterLeTalent('h', { id: 'haine', spec: 'heretiques' });

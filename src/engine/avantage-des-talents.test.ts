@@ -81,8 +81,8 @@ describe('le match d’un Talent qui donne l’Avantage (CRB 021)', () => {
   it.each<[string, '4e' | '5e', Match['donne'], number]>([
     ['un match sans `donne`, au cœur 4e : un DR par Niveau (LDB 10 l.19)', '4e', undefined, 2],
     ['un match sans `donne`, au cœur 5e : aucun (CRB 021 l.5)', '5e', undefined, 0],
-    ['le DR que le texte du Talent imprime, au cœur 4e (MDG 09 l.54)', '4e', 'drParNiveau', 2],
-    ['le même, au cœur 5e (MDG 09 l.54)', '5e', 'drParNiveau', 2],
+    ['le DR que le texte du Talent imprime, au cœur 4e (MDG 39 l.54)', '4e', 'drParNiveau', 2],
+    ['le même, au cœur 5e (MDG 39 l.54)', '5e', 'drParNiveau', 2],
   ])('%s, et aucune source', (_cas, coeur, donne, dr) => {
     const def = talent('au-dr', [{ skill: { id: 'charme' }, ...(donne ? { donne } : {}) }], { max: { bonusOf: 'sociabilite' } });
     const cat = catalogueAvec({ 'talents.json': [def] }, { regles: {}, coeur });

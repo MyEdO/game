@@ -1,4 +1,4 @@
-/** L'IA devant une zone qui blesse : elle la contourne, la traverse faute d'autre route si elle y survit, et n'y reste pas (#5042). LDB 48 l.286 */
+/** L'IA devant une zone qui blesse : elle la contourne, la traverse faute d'autre route si elle y survit, et n'y reste pas (#5042). LDB 48 l.284 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE } from './banc.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';

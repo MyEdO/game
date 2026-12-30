@@ -37,7 +37,7 @@ export interface StatEntry {
   indice?: number;
   /** Parenthèse NUMÉRIQUE : « À distance +8 (50) » → 50 (portée en mètres). */
   range?: number;
-  /** Fourchette, en fin ou en parenthèse : « Peur 1-2 » (ZI 13 l.31), « Protection (7-9) » (ZI 04 l.233). */
+  /** Fourchette, en fin ou en parenthèse : « Peur 1-2 » (ZI 41 l.31), « Protection (7-9) » (ZI 19 l.97). */
   plage?: Plage;
   /** Chaîne d'origine, telle qu'affichée. */
   raw: string;
@@ -144,8 +144,8 @@ export interface TraitInstance extends SansFourchette {
   natural?: boolean;
   /** Forme racine de l'arme générique, sans objet de catalogue résolu. #5409 */
   shape?: TraitPose['shape'];
-  /** Dissimulation d'INSTANCE — arbitrage `maison` (MDG 07 l.250, condition « si la Marque de Khorne
-   *  est visible » sans mécanique de dissimulation nulle part ailleurs dans MDG 07) : champ d'instance
+  /** Dissimulation d'INSTANCE — arbitrage `maison` (MDG 34 l.56, condition « si la Marque de Khorne
+   *  est visible » sans mécanique de dissimulation nulle part ailleurs dans MDG 30-35) : champ d'instance
    *  ÉDITABLE, défaut `false` = visible. Gate `targetedTrigger` (psychology.ts) pour la RÉCIPROQUE d'un
    *  Trait psy porté PAR CAPACITÉ (`capabilities.grantGroups`) — un Trait dissimulé n'expose plus le
    *  porteur au Groupe qu'il confère. */
@@ -157,27 +157,27 @@ export interface TraitInstance extends SansFourchette {
    *  Absent = instance NATIVE (statbloc/authoring). */
   src?: EffectSource;
   /** Qui confère le Trait tant qu'il le confère : l'objet porté ou tenu (`ItemInstance.uid`), ou le combattant dont un
-   *  passif le projette (`synchroniserLesTraitsConferes`). ADE II 04 l.482 ; LDB 48 l.595-603 */
+   *  passif le projette (`synchroniserLesTraitsConferes`). ADE II 21 l.480 ; LDB 48 l.593-601 */
   donneur?: string;
   /** L'Indice s'ajoute à celui que le porteur inspire déjà (`grantTrait.sAjoute`). DPG 34 l.33 */
   sAjoute?: true;
   /** Identité de l'instance qui porte un état d'équipement. #3693 */
   uid?: string;
-  /** État du Trait qui tient lieu d'arme. LDB 62 l.135, l.280, l.335 */
+  /** État du Trait qui tient lieu d'arme. LDB 62 l.133, l.278, l.333 */
   etatDArme?: WeaponLoadState & { damageTaken?: number; lachee?: true };
-  /** AA 09 l.184 */
+  /** AA 70 l.46 */
   parLocalisation?: ParLocalisation;
   /** LDB 63 l.19 */
   usure?: Partial<ParLocalisation>;
-  /** Matière de l'armure du Trait, lue par `sourcesDArmureA` (`engine/armourBypass`). LDB 62 l.270 ; LDB 85 l.39 */
+  /** Matière de l'armure du Trait, lue par `sourcesDArmureA` (`engine/armourBypass`). LDB 62 l.268 ; LDB 85 l.39 */
   matiere?: MatiereDArmure;
-  /** Difficulté des Tests qui éliminent l'État que le Trait inflige. MDG 16 l.226 ; LDB 16 l.70 */
+  /** Difficulté des Tests qui éliminent l'État que le Trait inflige. MDG 88 l.56 ; LDB 16 l.70 */
   difficulty?: Difficulty;
-  /** Puissance dont la colonne tire les mutations du Trait. EDOC 12 l.58, l.63 ; TT 10 l.153 */
+  /** Puissance dont la colonne tire les mutations du Trait. EDOC 084 l.7, l.12 ; TT 10 l.153 */
   align?: ChaosAlign;
-  /** Traits conférés aux touches de ce Trait d'attaque, lus par l'arme qui en naît. ZI 03 l.75, l.77 */
+  /** Traits conférés aux touches de ce Trait d'attaque, lus par l'arme qui en naît. ZI 15 l.19 */
   confere?: TraitInstance[];
-  /** ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
+  /** ZI 44 l.85, l.101, l.103 ; Guide de Frenchy, chap. 26, ligne 882 */
   profilDArme?: TraitPose['profilDArme'];
   /** Les Dégâts en plus des Talents que l'Indice imprimé compte déjà, posés à la naissance (`posesAuxTalentsInclus`,
    *  `noyau/monde/spawn.ts`). LDB 85 l.35 ; MyEdO/game#7793 */
@@ -186,7 +186,7 @@ export interface TraitInstance extends SansFourchette {
 
 /**
  * Valeur d'une fourchette pour son porteur, tirée entre ses bornes incluses sur une graine stable (le porteur,
- * l'id du Trait, son rang parmi ses homonymes). LDB 76 l.45 ; LDB 77 l.109 ; ZI 13 l.31 ; ZI 04 l.233 ; #1463.
+ * l'id du Trait, son rang parmi ses homonymes). LDB 76 l.45 ; LDB 77 l.107 ; ZI 41 l.31 ; ZI 19 l.97 ; #1463.
  */
 export function tirerLaFourchette(plage: Plage, graine: string): number {
   return makeRNG(hashSeed(`fourchette:${graine}`)).int(plage.min, plage.max);
@@ -230,7 +230,7 @@ export function traitsDuPorteur(poses: readonly TraitPose[], porteur: PorteurDeT
 }
 
 /** Les Traits posés `poses` tels que `porteur`, qui a déjà `dejaPortes`, les reçoit sans dé de la provenance `src` : une
- *  fourchette y est refusée, comme au schéma (`refuserLaFourchette`). ADE II 04 l.482 */
+ *  fourchette y est refusée, comme au schéma (`refuserLaFourchette`). ADE II 21 l.480 */
 export function traitsSansTirage(poses: readonly TraitPose[], porteur: PorteurDeTraits, cat: Catalogue, { src, dejaPortes = [] }: { src?: EffectSource; dejaPortes?: TraitsDesignes } = {}): TraitInstance[] {
   return poserPour(poses, porteur, (_plage, ici) => {
     throw new Error(`« ${ici} » : la fourchette d'un Trait accordé se tire.`);
@@ -240,14 +240,14 @@ export function traitsSansTirage(poses: readonly TraitPose[], porteur: PorteurDe
 /**
  * Résolution d'une pose tirée en instance de jeu : la provenance de livre (`source`, `alsoIn`, `maison`)
  * reste à la donnée, aux Traits conférés comme au Trait ; `src` est la provenance d'un Trait ACCORDÉ ; un Indice absent
- * prend le défaut de la def sous `cat` (`indice.defaut`). MDG 16 l.9-13
+ * prend le défaut de la def sous `cat` (`indice.defaut`). MDG 82 l.9-13
  */
 export function resoudreTrait(pose: PoseTiree, { src }: { src?: EffectSource } = {}, cat: Catalogue = catalogueDuProcessus()): TraitInstance {
   const { source: _source, alsoIn: _alsoIn, maison: _maison, confere, ...jeu } = pose;
   const defaut = jeu.value === undefined && !jeu.parLocalisation ? entreeDe('traits', jeu.id, cat)?.indice?.defaut : undefined;
   return {
     ...jeu,
-    ...(defaut === undefined ? {} : { value: defaut }), // MDG 16 l.11
+    ...(defaut === undefined ? {} : { value: defaut }), // MDG 82 l.11
     ...(confere ? { confere: confere.map((c) => resoudreTrait(c, {}, cat)) } : {}),
     ...(src ? { src } : {}),
   };
@@ -266,7 +266,7 @@ export type TraitsDesignes = readonly Pick<TraitInstance, 'id' | 'arg'>[];
 
 /** Élément de la liste `optionals` (LDB 76, `optionalEntrySchema`, `data/schemas/defs/creatures/creatures.ts`) : Trait
  *  facultatif posé, ou NOTE composée discriminée par `note` — joker « tous les Traits » (Mutant, LDB 83 l.91) ou
- *  « swap » (Grand Loup ZI 1 l.251, Griffon ZI), dont le `label` est le texte source verbatim. */
+ *  « swap » (Grand Loup ZI 08 l.33, Griffon ZI), dont le `label` est le texte source verbatim. */
 export type OptionalEntry = z.output<typeof optionalEntrySchema>;
 /** La note composée d'`optionals`, jamais un Trait posé. */
 export type OptionalNote = Extract<OptionalEntry, { note: string }>;

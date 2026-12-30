@@ -8,23 +8,23 @@ export type RaisonDuRetrait =
   | 'prise'
   /** LDB 17 l.31 */
   | 'destin'
-  /** MDG 13 l.672 ; #237 */
+  /** MDG 70 l.23 ; #237 */
   | 'naufrage'
-  /** NADJ 06 l.175-177 ; #471 */
+  /** NADJ 21 l.125-127 ; #471 */
   | 'firstBlood'
-  /** MDG 15 l.137 ; #215 */
+  /** MDG 79 l.58 ; #215 */
   | 'repousse'
-  /** MSRC 14 l.163-165 ; LDB 13 l.19 ; CRB 033 l.19 */
+  /** MSRC 43 l.72-74 ; LDB 13 l.19 ; CRB 033 l.19 */
   | 'fuite'
-  /** LDB 46 l.93 ; LDB 47 l.29 */
+  /** LDB 46 l.96 ; LDB 47 l.29 */
   | 'finDInvocation'
   /** LDB 19 l.87-89 */
   | 'damnation'
-  /** MDG 15 l.144 */
+  /** MDG 79 l.65 */
   | 'retourABord'
   /** LDB 15 l.94 */
   | 'poursuite'
-  /** VDM 07 l.260 ; VDM 09 l.384-390 */
+  /** VDM 45 l.25 ; VDM 57 l.148-154 */
   | 'horsDuMonde'
   /** EER 014 l.109 */
   | 'perche';
@@ -33,15 +33,15 @@ export type RaisonDuRetrait =
 export type RaisonDeLEntree =
   /** LDB 50 l.43 */
   | 'invocation'
-  /** Middenheim 04 p.115 */
+  /** Middenheim 38 p.115 */
   | 'reconstitution'
-  /** MDG 15 l.141, l.147 */
+  /** MDG 79 l.62, l.68 */
   | 'abordage'
-  /** MSR 04 l.230 */
+  /** MSR 21 l.39 */
   | 'renfort'
-  /** MDG 15 l.144 */
+  /** MDG 79 l.65 */
   | 'assailli'
   /** LDB 15 l.94 */
   | 'rejoint'
-  /** VDM 07 l.260 ; VDM 09 l.389 */
+  /** VDM 45 l.25 ; VDM 57 l.153 */
   | 'retour';

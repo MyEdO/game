@@ -166,7 +166,7 @@ describe('la mort du familier éprouve son maître (ADE3 70 l.49)', () => {
     expect(etapes()).toEqual([]);
   });
 
-  it('en voyage : morte d’épuisement, elle éprouve son maître ; abandonnée la patte brisée, elle se tait (EDOC 07 l.146, l.163)', () => {
+  it('en voyage : morte d’épuisement, elle éprouve son maître ; abandonnée la patte brisée, elle se tait (EDOC 043 l.11, l.28)', () => {
     const vues = { morte: 0, abandonnee: 0 };
     for (let graine = 1; graine <= 60 && !(vues.morte && vues.abandonnee); graine++) {
       banc = ouvrirLeBanc();
@@ -248,7 +248,7 @@ describe('la cause de la mort (ADE3 70 l.49)', () => {
     expect(possession()).toMatchObject({ destroyed: true, corps: { dead: true, deces: { genre: 'noyade' } } });
   };
 
-  it('au naufrage, la bête se noie : le maître rescapé est éprouvé et traumatisé, une fois, sa nage jouée (MDG 13 l.672)', () => {
+  it('au naufrage, la bête se noie : le maître rescapé est éprouvé et traumatisé, une fois, sa nage jouée (MDG 70 l.23)', () => {
     const maitre = heros('Maître', 1);
     poser(maitre, familier(maitre.id));
     naufrager(maitre, 1);

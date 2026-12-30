@@ -156,7 +156,7 @@ function buveur(id: string, endurance = 55): Combatant {
   return h;
 }
 
-describe('difficulté de consommation (TAV 16 l.17, l.53, l.61, l.71, l.77 ; MDG 16 l.413)', () => {
+describe('difficulté de consommation (TAV 16 l.17, l.53, l.61, l.71, l.77 ; MDG 93 l.37)', () => {
   it.each([
     ['petite-biere-pinte', 'facile', 95],
     ['biere-pinte', 'accessible', 75],
@@ -249,7 +249,7 @@ describe('bière naine et mauvaise bière (TAV 16 l.25 ; TAV 17 l.11)', () => {
   });
 });
 
-describe('rhum tord-boyaux (MDG 16 l.413) — un Test, l’échec vaut deux verres (arbitrage 2026-11-16, #4202)', () => {
+describe('rhum tord-boyaux (MDG 93 l.37) — un Test, l’échec vaut deux verres (arbitrage 2026-11-16, #4202)', () => {
   function boire(graine: number, roll: number, success: boolean): Combatant {
     const h = buveur('h1', 25);
     giveItem(h, 'rhum-tord-boyaux', 'rhum1');
@@ -265,7 +265,7 @@ describe('rhum tord-boyaux (MDG 16 l.413) — un Test, l’échec vaut deux verr
     expect(testOuvert(banc.getState())).toMatchObject({ roll, success });
     banc.getState().jetValider('cascade');
     expect(testOuvert(banc.getState())).toBeNull();
-    // Le second verre atteint le Bonus d'Endurance : la porte annonce le dé du Tableau d'Ivresse (LDB 09 l.475).
+    // Le second verre atteint le Bonus d'Endurance : la porte annonce le dé du Tableau d'Ivresse (LDB 09 l.473).
     if (!success) avanceEtapeCascade(banc.getState, () => 3);
     expect(banc.getState().pendingCascade).toBeNull();
     return banc.getState().party.find((c) => c.id === h.id)!;

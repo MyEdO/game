@@ -196,7 +196,7 @@ describe('une figure sur autrui que son auteur jette', () => {
     figurer(MANOEUVRES.touche);
     expect(etapes().map((s) => [s.kind, s.actorId])).toEqual([['testDeclenche', H.id]]);
     expect([elanDe(reluDans(g, H)), g().battle!.acted]).toEqual([2, true]);
-    // Les 2 Avantages gardés valent +20 au Test de combat de l'auteur. LDB 14 l.215
+    // Les 2 Avantages gardés valent +20 au Test de combat de l'auteur. LDB 14 l.213
     jouerLEtape(4);
     expect([perdues(E), perdues(H)]).toEqual([17, 0]);
   });

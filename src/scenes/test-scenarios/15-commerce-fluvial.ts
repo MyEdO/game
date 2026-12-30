@@ -1,17 +1,17 @@
 /**
  * « Commerce fluvial sur le Reik » — le commerce de cargaison de Mort sur le Reik Compagnon (ch.11
  * « Règles du commerce ») rendu JOUABLE. Une portion du Reikland avec ses VRAIES localités marchandes
- * (Index géographique, MSRC 13 l.185-270 — cf. `_reik-index.ts`), chacune un Lieu de la carte du monde
+ * (Index géographique, MSRC 40 l.180-263 — cf. `_reik-index.ts`), chacune un Lieu de la carte du monde
  * porteur de son `market` (Taille / Richesse / Produits VERBATIM du livre), reliées par des routes de
- * BARGE (voie navigable). La boucle du marchand (l.11-13) : acheter bas en un lieu, descendre le fleuve,
- * revendre plus cher là où la Richesse est plus haute (Mise à prix par Richesse, l.150-156).
+ * BARGE (voie navigable). La boucle du marchand (MSRC 40 l.11-13) : acheter bas en un lieu, descendre le fleuve,
+ * revendre plus cher là où la Richesse est plus haute (Mise à prix par Richesse, MSRC 40 l.146-152).
  *
  * NB — Fidélité : les INDICES (Taille/Richesse/Produits) sont recopiés tels quels de l'Index. En revanche
  * l'ORDRE amont→aval et les DISTANCES (km) ne sont PAS fournis par le ch.11 (c'est un index d100, pas un
  * gazetteer positionné) : la disposition ci-dessous est SCHÉMATIQUE (regroupée par région : Ubersreik/
  * Auerswald en amont, Kemperbad sur la Stir, Reik central autour de Grünburg, Bögen, puis Altdorf en
  * aval), et les distances sont des valeurs d'auteur. Seuls les Hameaux (Taille 1) sont laissés hors carte
- * (l.139 : « les hameaux n'ont généralement aucune demande de biens ») — ils restent dans les données.
+ * (MSRC 40 l.136 : « les hameaux n'ont généralement aucune demande de biens ») — ils restent dans les données.
  */
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { withBourseMoney } from '../../engine/bourse';
@@ -88,8 +88,8 @@ const FICHES = {
 } satisfies Record<string, FicheDeHeros>;
 
 /** Quatre marchands ambulants. Berta tient le commerce : Marchandage (négocier l'achat/la vente),
- *  Ragot (dénicher une rumeur commerciale au marché, l.180) et Évaluation + Résistance à l'alcool
- *  (jauger la qualité secrète d'une cargaison de vin, l.95). Les trois autres sont l'équipage de barge. */
+ *  Ragot (dénicher une rumeur commerciale au marché, MSRC 40 l.176) et Évaluation + Résistance à l'alcool
+ *  (jauger la qualité secrète d'une cargaison de vin, MSRC 40 l.93). Les trois autres sont l'équipage de barge. */
 function traders(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const berta = withBourseMoney(heroDeFiche(FICHES.berta, idNeuf), { gold: 0, silver: 14, brass: 0 }, idNeuf, cat);
   renforcerCompetence(berta, 'marchandage', 65, undefined, cat);
@@ -104,7 +104,7 @@ function traders(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const gunnar = heroDeFiche(FICHES.gunnar, idNeuf);
   renforcerCompetence(gunnar, 'ramer', 50, undefined, cat);
   renforcerCompetence(gunnar, 'voile', 40, 'chaland', cat);
-  // Adaptation du scénario. Gunnar a 40 Avancements de Charpentier. MSRC 7 l.109
+  // Adaptation du scénario. Gunnar a 40 Avancements de Charpentier. MSRC 30 l.5
   renforcerCompetence(gunnar, 'metier', 40, 'charpentier', cat);
   gunnar.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
@@ -136,7 +136,7 @@ const RIVER_ORDER = [
 ];
 
 const START_ID = 'grunburg';
-const SELL_ID = 'altdorf'; // Florissant (R 5) → Mise à prix +10 % (l.156) : le débouché le plus cher
+const SELL_ID = 'altdorf'; // Florissant (R 5) → Mise à prix +10 % (MSRC 40 l.152) : le débouché le plus cher
 
 const byId = (id: string): ReikEntry => {
   const e = REIK_INDEX.find((x) => x.id === id);
@@ -184,7 +184,7 @@ function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
   }));
 
   const placeIdOf = (id: string) => `p-${id}`;
-  // Adaptation du scénario. Grünburg offre un amarrage. Altdorf fournit une cale, son matériel et un constructeur à 65. MSRC 7 l.109-111
+  // Adaptation du scénario. Grünburg offre un amarrage. Altdorf fournit une cale, son matériel et un constructeur à 65. MSRC 30 l.5-7
   places.find((p) => p.id === placeIdOf(START_ID))!.amarrage = 'simple';
   const altdorf = places.find((p) => p.id === placeIdOf(SELL_ID))!;
   altdorf.amarrage = 'cale-seche';
@@ -202,7 +202,7 @@ function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
       modes: ['barge-fluviale', 'pied'],
       perilDie: 0,
       provenances: { perilDie: { maison: 'démo de commerce fluvial : les périls de voyage sont couverts par le scénario « Voyage & temps long »' } },
-      inns: true, // relais d'auberges le long du fleuve : la halte de nuit propose l'auberge (et le Ragot, l.180)
+      inns: true, // relais d'auberges le long du fleuve : la halte de nuit propose l'auberge (et le Ragot, MSRC 40 l.176)
     };
   }
 
@@ -212,28 +212,28 @@ function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
     routes.push(bargeRoute(RIVER_ORDER[i], RIVER_ORDER[i + 1], 30));
   }
   // Route DIRECTE Grünburg → Altdorf (le grand axe du Reik) : ~45 km, une journée de barge vers l'aval —
-  // permet la boucle d'arbitrage en un seul saut (achat à Grünburg → vente à Altdorf, l.150-156). Cette descente
-  // est JOUÉE (MSRC 7 « Navigation fluviale ») : Test de Navigation par étape, table des vents, et un péril
-  // atteignable : débris flottants (l.123-125) et barrage de débris (l.128).
+  // permet la boucle d'arbitrage en un seul saut (achat à Grünburg → vente à Altdorf, MSRC 40 l.146-152). Cette descente
+  // est JOUÉE (MSRC 26 « Navigation fluviale ») : Test de Navigation par étape, table des vents, et un péril
+  // atteignable : débris flottants (MSRC 31 l.7-9) et barrage de débris (MSRC 31 l.11).
   const grunburgAltdorf = bargeRoute(START_ID, SELL_ID, 45, 'r-grunburg-altdorf');
   grunburgAltdorf.voie = { id: 'fluvial' };
   grunburgAltdorf.aval = { id: placeIdOf(SELL_ID) };
-  // LDB 53 l.11 ; LDB 52 l.100
+  // LDB 53 l.9 ; LDB 52 l.100
   grunburgAltdorf.provenances = { ...grunburgAltdorf.provenances, courant: { maison: 'La Teufel passe à Grünburg et rejoint le Reik, qui descend vers Altdorf.' } };
   // Débris à 55 % : valeur d'ADAPTATION du scénario, la chance du péril sur cette route n'est pas au
-  // Source. MSRC 7 l.125
+  // Source. MSRC 31 l.9
   // Barrage à 35 % : valeur d'ADAPTATION du scénario, la chance du péril sur cette route n'est pas au
-  // Source. MSRC 7 l.128
+  // Source. MSRC 31 l.11
   grunburgAltdorf.riverPerils = [{ perilId: 'debris', chance: 55 }, { perilId: 'barrage', chance: 35 }];
-  // Exposition hydrique de la descente (MSRC 16, l.5) : l'équipage boit l'eau du Reik non bouillie en
-  // approchant d'Altdorf (grande ville en aval → tableau 1 « Source d'eau », −20, l.23-33). Chaque étape à
+  // Exposition hydrique de la descente (MSRC 53 l.5) : l'équipage boit l'eau du Reik non bouillie en
+  // approchant d'Altdorf (grande ville en aval → tableau 1 « Source d'eau », −20, MSRC 54 l.15-25). Chaque étape à
   // flot, un tirage pose le Test d'Exposition de la descente (`MapRoute.riverExposure`).
   grunburgAltdorf.riverExposure = { source: 'aval-grande-ville-8km', mode: 'ingestion', chance: 60 };
   routes.push(grunburgAltdorf);
 
   const carte = carteEcrite({
     id: 'reik-commerce-carte',
-    // MSRC 13
+    // MSRC 40 l.152, l.180-263
     label: 'Le Reik marchand (Index géographique)',
     params: { perilDie: 0 },
     places,
@@ -249,15 +249,15 @@ export const scenario: TestScenario = {
   icon: 'scenario/marche',
   title: 'Commerce fluvial (le Reik)',
   tests:
-    // MSRC 13
+    // MSRC 40 l.152, l.180-263
     'Commerce de cargaison JOUABLE : le Reik peuplé de ses VRAIES localités marchandes (Index ' +
-    'géographique l.185-270, indices Taille/Richesse/Produits verbatim), reliées par des routes de BARGE. ' +
+    'géographique, indices Taille/Richesse/Produits verbatim), reliées par des routes de BARGE. ' +
     'Achetez une cargaison à Grünburg (R 2), puis emportez-la dans la cale de votre barge et revendez-la à Altdorf ' +
-    '(Florissant R 5, Mise à prix +10 %, l.156). Berta marchande, jauge le vin et écoute les rumeurs à chaque marché. ' +
-    // MSRC 7 l.109-111, l.125, l.128
+    '(Florissant R 5, Mise à prix +10 %). Berta marchande, jauge le vin et écoute les rumeurs à chaque marché. ' +
+    // MSRC 30 l.5-7, MSRC 31 l.9, l.11
     'À Grünburg, la barge est endommagée et simplement amarrée. Rejoignez la cale sèche d’Altdorf pour engager le ' +
     'constructeur ou faire travailler Gunnar avec le matériel de l’atelier. La descente expose la barge aux débris et aux barrages. ' +
-    // MSRC 16
+    // MSRC 53-56
     'En approchant d’Altdorf, l’équipage risque une maladie de l’eau.',
   partyNote: 'Berta (Marchande — Marchandage/Ragot/Évaluation) · Gunnar (batelier et charpentier) · Otto (garde) · Lise (scribe)',
   construire: (idNeuf, cat) => {
@@ -273,5 +273,5 @@ export const scenario: TestScenario = {
       vessel: { vehicleId: barge.id, wounds: { current: max - 8, max } },
     };
   },
-  money: { gold: 5000, silver: 0, brass: 0 }, // de quoi acheter une cargaison entière (lot plein = pas de surcoût, l.131)
+  money: { gold: 5000, silver: 0, brass: 0 }, // de quoi acheter une cargaison entière (lot plein = pas de surcoût, MSRC 40 l.128)
 };

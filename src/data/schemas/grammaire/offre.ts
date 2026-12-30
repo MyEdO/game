@@ -17,7 +17,6 @@ import { PORTEES_DE_LA_SCENE } from '../defs-scenes/communs';
 import { effetDurableSchema, enumNomme } from './valeurs/enums';
 import { formuleSansTirageSchema } from './valeurs/formules';
 import { walkFlow } from '../../../engine/flowCore';
-import { structureDuDomaine } from './interne/domaine';
 
 /** Le temps d'une offre : les minutes d'horloge qu'elle avance, une formule lue avant tout jet (`{ rule }` compris).
  *  `docs/plans/2026-12-01-lieu-unique.md` § 7.4 */
@@ -25,10 +24,7 @@ const tempsDeLOffreSchema = nommerChamps(z.strictObject({ minutes: formuleSansTi
 
 /** Le temps d'une entrée d'offre d'interlude (`defs/regles/activities.ts`) : les Activités qu'elle coûte, une formule lue avant
  *  tout jet (`coutDeLActivite`), jamais l'horloge. LDB 23 l.5 */
-export const tempsDActiviteSchema = structureDuDomaine(
-  nommerChamps(z.strictObject({ activites: formuleSansTirageSchema }), { activites: { label: 'Activités' } }),
-  { raison: 'le temps d’une Activité d’interlude, compté en Activités : seule l’entrée d’offre du catalogue des Activités le déclare', ticket: 5477 },
-);
+export const tempsDActiviteSchema = nommerChamps(z.strictObject({ activites: formuleSansTirageSchema }), { activites: { label: 'Activités' } });
 
 /** Le temps d'une entrée d'offre d'interlude (`tempsDActiviteSchema`). */
 export type TempsDActivite = z.output<typeof tempsDActiviteSchema>;
@@ -97,7 +93,7 @@ export const offreDEtablissementSchema = nommerChamps(offreSchema.safeExtend({
   exclusif: z.literal(true).optional(),
   prendLeTour: z.literal(true).optional(),
   /** Une offre par cible (`offresParCible`, `noyau/cibleDesignee.ts`) contre qui un héros du groupe porte l'effet durable `effet`, que lui seul prend, ou,
-   *  sous `autres`, par cible de ces natures au lieu, hors celles de l'effet. LDB 23 l.244-248 ; CRB 048 l.133-137 */
+   *  sous `autres`, par cible de ces natures au lieu, hors celles de l'effet. LDB 23 l.242-246 ; CRB 048 l.133-137 */
   parCible: nommerChamps(z.strictObject({ effet: effetDurableSchema, autres: z.array(enumNomme({ personne: 'Une personne', faction: 'Une faction' })).min(1).optional() }), { effet: { label: 'effet durable porté' }, autres: { label: 'autres cibles du lieu' } }).optional(),
 }).superRefine((offre, ctx) => {
   if ((offre.parCible !== undefined) !== porteUneCibleADesigner(offre.flow)) ctx.addIssue({ code: 'custom', path: ['parCible'], message: 'une offre « à désigner » se décline par cible, et elle seule.' });

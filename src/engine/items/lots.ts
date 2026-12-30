@@ -51,12 +51,12 @@ export function activeLoadout(c: Combatant): WeaponLoadout | null {
 }
 
 /** Caractéristique qui remplace la Compétence pour manier `it` : la Force, à une arme de mêlée d'un Groupe
- *  `meleeParLaForce`. Lu par `combatValue` (`Weapon.resolveChar`). ADE II 08 l.233 */
+ *  `meleeParLaForce`. Lu par `combatValue` (`Weapon.resolveChar`). ADE II 29 l.124 */
 function warMachineResolveChar(it: Pick<ItemInstance, 'kind' | 'weaponGroup'>, cat: Catalogue): 'force' | undefined {
   return it.kind === 'melee' && !!it.weaponGroup && porteLeMarqueur('weaponGroup', 'meleeParLaForce', it.weaponGroup, cat) ? 'force' : undefined;
 }
 
-/** Machine de guerre nécessitant une ÉQUIPE (ADE II 8 l.233, capacité `posteServi` ; Groupe d'engins de siège) :
+/** Machine de guerre nécessitant une ÉQUIPE (ADE II 29 l.124, capacité `posteServi` ; Groupe d'engins de siège) :
  *  n'occupe aucun slot de set (`objetDeSlot`) ; elle se sert en poste (`mannedPosteWeapon`/`serveAtPoste`). */
 export function requiresCrewedPoste(it: Pick<ItemInstance, 'subType' | 'qualities'>, cat: Catalogue): boolean {
   return groupeDeSiege(it.subType, cat) || !!qualiteACapacite(it, 'posteServi', cat);
@@ -69,7 +69,7 @@ export function requiresCrewedPoste(it: Pick<ItemInstance, 'subType' | 'qualitie
  * `buildWeapon` couvre le profil complet (identité, Portée `{bf}`, effets à la touche, portée minimale, Taille
  * prévue) puis replie les altérations PORTÉES PAR L'OBJET (`applyEnchants`) → l'arme rendue est déjà
  * Magique/+Dégâts/onHit, visible partout ET appliquée à la résolution.
- * `hand` = main qui la tient (absent hors loadout) ; `ctx.mounted` alimente `weaponHands` (LDB 62 l.142-143).
+ * `hand` = main qui la tient (absent hors loadout) ; `ctx.mounted` alimente `weaponHands` (LDB 62 l.140-141).
  * Les VETOS de port restent chez l'appelant : arme détruite et machine à Équipe (`objetDeSlot`),
  * amputation (`recomputeLoadout`, `mannedPosteWeapon`).
  */
@@ -108,14 +108,14 @@ function projeterLArmeDeLObjet(
 }
 
 /** Les cases qu'un set de `c` peut garnir : ses mains valides (`mainsValides`), la secondaire puis la principale cédées aux
- *  contenants qu'il porte à la main (`mainsDesContenants`). LDB 64 l.31-35 ; CRB 088 l.35-37 */
+ *  contenants qu'il porte à la main (`mainsDesContenants`). LDB 64 l.31-33 ; CRB 088 l.35-37 */
 export function casesDeMain(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Record<Main, boolean> {
   const { main, secondaire } = mainsValides(c, cat);
   const libres = Number(main) + Number(secondaire) - mainsDesContenants(c, cat);
   return { main: main && libres > 0, secondaire: secondaire && libres > Number(main) };
 }
 
-/** Le set attribue sa case principale à la seule main restante. LDB 18 l.263 */
+/** Le set attribue sa case principale à la seule main restante. LDB 18 l.261 */
 function mainsValides(c: Combatant, cat: Catalogue): Record<Main, boolean> {
   // En cas de perte localisée, l'autre emplacement garde sa main réelle. CRB 038 l.260+280
   const main = partieDuBrasInutilisable(c, 'main');
@@ -126,7 +126,7 @@ function mainsValides(c: Combatant, cat: Catalogue): Record<Main, boolean> {
   return { main: principale || secondaire, secondaire: principale && secondaire };
 }
 
-/** `c` a l'usage de ses deux mains à la fois. LDB 18 l.263 */
+/** `c` a l'usage de ses deux mains à la fois. LDB 18 l.261 */
 export function deuxMainsUtilisables(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return casesDeMain(c, cat).main && !partieDuBrasInutilisable(c, 'secondaire') && !cannotWieldTwoHanded(c, cat);
 }
@@ -135,7 +135,7 @@ export function deuxMainsUtilisables(c: Combatant, cat: Catalogue = catalogueDuP
 export const estUnProfilAjoute = (w: Weapon, armes: readonly Weapon[]): boolean =>
   w.derivedFromItem !== undefined && armes.some((a) => a.uid === w.derivedFromItem);
 
-/** L'arme de `armes` que l'on tient pour frapper du profil `w` : celle dont il dérive, sinon `w`. AA 08 l.442 ; CRB 086 l.64 */
+/** L'arme de `armes` que l'on tient pour frapper du profil `w` : celle dont il dérive, sinon `w`. AA 62 l.11 ; CRB 086 l.64 */
 export const armeTenueDe = (w: Weapon, armes: readonly Weapon[]): Weapon =>
   (w.derivedFromItem === undefined ? undefined : armes.find((a) => a.uid === w.derivedFromItem)) ?? w;
 

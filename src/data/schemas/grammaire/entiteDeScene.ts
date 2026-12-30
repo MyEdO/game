@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { estIdDEtiquetteDObjet, sortDeLEtiquette } from '../../../lib/entityId';
 import { listeCle } from './collection-cle';
 import { nommerChamps, type MetaDesChamps } from './meta';
-import { idDe, ref } from './ref';
+import { ref } from './ref';
 import { cell2Schema, pointDuPlanSchema } from './valeurs/plan';
 import { dir8Schema, enumNomme } from './valeurs/enums';
 
@@ -19,7 +19,7 @@ export const entityKindSchema = enumNomme({ heroStart: 'Départ héros', personn
  *  (vocabulaire à libellés). */
 export const kindDEntite = (kind: z.infer<typeof entityKindSchema>) => z.literal(kind).pipe(entityKindSchema);
 
-const champsDeLumiere = { radiusM: z.number().nonnegative(), tone: idDe('lightTone').optional() };
+const champsDeLumiere = { radiusM: z.number().nonnegative(), tone: ref('lightTone').optional() };
 const metaDeLumiere = { radiusM: { label: 'Rayon en mètres' }, tone: { label: 'Ton', texte: { regime: 'technique' } } } satisfies MetaDesChamps<typeof champsDeLumiere>;
 export const lumiereDuModeleSchema = nommerChamps(z.strictObject({ ...champsDeLumiere, feu: z.literal(true).optional() }), {
   ...metaDeLumiere, feu: { label: 'Feu nu', hint: 'Un sort l’allume ou l’éteint' },

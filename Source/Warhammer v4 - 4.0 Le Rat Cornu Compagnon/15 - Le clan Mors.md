@@ -12,10 +12,10 @@ Les guerriers des clans endurcis qui constituent la meute Griffus de Claque-dent
 
 Scrak Claque-dents est un combattant skaven bien plus accompli que sa position à la tête d'une meute de guerriers des clans ne pourrait le suggérer. Deux aspects essentiels l'ont mené à cette situation relativement modeste. Tout d'abord, ses subordonnés, comme beaucoup de soldats skaven du clan Mors, sont plus accomplis et tenaces que leurs semblables. De plus, Claque-dents, malgré sa férocité, est suffisamment rusé pour savoir que s'il fait profil bas, il aura plus de chances d'échapper à la jalousie des chefs de clan accomplis de la Cité des Piliers, en particulier le chef de guerre Kouik Le Décapiteur, réputé pour son intolérance envers quiconque pourrait s'avérer être un rival de taille.
 
-|                                                               | SCRAK CLAQUE-DENTS - GRANDES-GRIFFES |    |    |    |    |    |    |    |    |    |    |
-|---------------------------------------------------------------|--------------------------------------|----|----|----|----|----|----|----|----|----|----|
-| M<br>CC<br>CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM<br>Soc |                                      |    |    |    |    |    |    |    |    |    | B  |
-| 5                                                             | 55                                   | 40 | 45 | 45 | 40 | 55 | 30 | 40 | 35 | 30 | 15 |
+| SCRAK CLAQUE-DENTS - GRANDES-GRIFFES |     |     |     |     |     |     |     |     |     |     |     |
+|--------------------------------------|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
+| M                                    | CC  | CT  | F   | E   | I   | Ag  | Dex | Int | FM  | Soc | B   |
+| 5                                    | 55  | 40  | 45  | 45  | 40  | 55  | 30  | 40  | 35  | 30  | 15  |
 
 **Compétences :** Calme 50, Commandement 45, Corps à corps (Arme d'hast 75, Base 65), Esquive 70, Intimidation 60, Intuition 55, Perception 50, Savoir (Guerre) 50
 
@@ -37,9 +37,7 @@ Les guerriers des clans à la solde de Claque-dents sont des vétérans aguerris
 
 **Compétences :** Calme 35, Corps à corps (Arme d'hast) 45, Esquive 45
 
-**Talents :** Combat instinctif, Coude-à-coude 2, Déterminé **Traits :** Arme (Lance) +7, Armure 4, Infecté, Vision
-
-nocturne
+**Talents :** Combat instinctif, Coude-à-coude 2, Déterminé **Traits :** Arme (Lance) +7, Armure 4, Infecté, Vision nocturne
 
 **Possessions :** armure de cuir, lance\*, bouclier
 

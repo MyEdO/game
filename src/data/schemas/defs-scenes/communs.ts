@@ -8,10 +8,11 @@ import { nommerChamps, nommerNoeud } from '../grammaire/meta';
 import { z } from 'zod';
 import { possessionDeCreatureSchema, specialisationDeDressageSchema, talentRefSchema, traitPoseDeSceneSchema } from '../grammaire/reference';
 import { ref, refOuSpec, refs, type PorteeLocale, type RefDesignee } from '../grammaire/ref';
+import { cell2Schema } from '../grammaire/valeurs/plan';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { listeCle } from '../grammaire/collection-cle';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
-import { profilChiffreSchema, sizeCategorySchema } from '../grammaire/valeurs/profil';
+import { profilChiffreSchema, sizeCategorySchema, valeurDeProfilSchema } from '../grammaire/valeurs/profil';
 import { ID_D_ENTREE } from '../source/dossier';
 
 /** Les scènes du projet, que désignent un lieu de la carte, son point d'intérêt, l'embuscade d'une route et
@@ -35,7 +36,7 @@ export const RENCONTRES_DE_LA_SCENE = { collection: 'encounters', catalogue: 're
 export const PORTEES_DE_LA_SCENE: readonly PorteeLocale[] = [DIALOGUES_DE_LA_SCENE, ENTITES_DE_LA_SCENE, PERSONNAGES_DE_LA_SCENE, MARCHANDS_DE_LA_SCENE, RENCONTRES_DE_LA_SCENE];
 
 /** `Pt` (`noyau/monde/path.ts`) — case, `z` = couche d'empilement (absent = base). */
-export const ptSchema = nommerChamps(z.strictObject({ x: z.number(), y: z.number(), z: z.number().optional() }), { x: { label: "abscisse" }, y: { label: "ordonnée" }, z: { label: "étage" } });
+export const ptSchema = nommerChamps(z.strictObject({ ...cell2Schema.shape, z: z.number().optional() }), { x: { label: "abscisse" }, y: { label: "ordonnée" }, z: { label: "étage" } });
 /** `SkillRef` d'un porteur qui DÉSIGNE (`competenceChiffreeSchema`) : la scène
  *  et le `CustomStatblock` ne portent aucun emplacement (`choix`). */
 export type SkillRefDesignee = RefDesignee & { value: number };
@@ -62,7 +63,7 @@ const sortsConnusSchema: z.ZodType<string[], string[]> = refs('spell');
 const groupesDuStatblocSchema: z.ZodType<string[], string[]> = refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR });
 
 /** `CustomStatblock.char` — `Partial<Record<CharKey | 'M' | 'B', number | null>>`, `null` pour « – ». MyEdO/game#5912 */
-export const charStatsSchema = profilChiffreSchema(z.number().nullable());
+export const charStatsSchema = profilChiffreSchema(valeurDeProfilSchema.nullable());
 
 /**
  * `CustomStatblock` (`engine/statblock.ts`, sa forme de sortie) — profil PNJ/bête custom d'éditeur, DOCUMENT EMBARQUÉ du
@@ -83,16 +84,16 @@ export const customStatblockSchema = nommerChamps(z.strictObject({
   talents: listeSansCle(z.array(talentRefSchema)).optional(),
   /** LDB 77 l.7 ; la dotation d'un profil du Bestiaire (`defs/creatures/creatures.ts`). */
   trappings: listeSansCle(z.array(possessionDeCreatureSchema)).optional(),
-  /** AA/MDG 12 : un affût servi, sans réaction de combat ni tour propre (`isInanimate`). */
+  /** AA/MDG 54-58 : un affût servi, sans réaction de combat ni tour propre (`isInanimate`). */
   inert: z.boolean().optional(),
   specialisationDeDressage: specialisationDeDressageSchema.optional(),
   /** #143 : propagé au spawn (`Combatant.followsCharacterRules`, `engine/relations.ts`). */
   followsCharacterRules: z.boolean().optional(),
-  /** LDB 77 l.85 ; `isNamed` (`catalogue/porteurs.ts`). MyEdO/game#7378 */
+  /** LDB 77 l.83 ; `isNamed` (`catalogue/porteurs.ts`). MyEdO/game#7378 */
   named: z.boolean().optional(),
 }), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, char: { label: "caractéristiques" }, traits: { label: "Traits" }, size: { label: "Taille"  }, groupes: { label: "groupes" , texte: { regime: "technique"} }, spells: { label: "sorts" , texte: { regime: "technique"} }, skills: { label: "Compétences" }, talents: { label: "Talents" }, trappings: { label: "Possessions" }, inert: { label: "inerte" }, specialisationDeDressage: { label: "Spécialisation du dresseur", texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, followsCharacterRules: { label: "règles de personnage" }, named: { label: "Individu nommé", hint: "Source unique de la nommé-ité (vs créature générique) — éditable au Codex" } });
 
-/** Un jeu de taverne offert, par un joueur de la scène (`NADJ 04 l.72`, `SceneEntity.tavernGame`) ou par l'Effet
+/** Un jeu de taverne offert, par un joueur de la scène (`NADJ 14 l.84`, `SceneEntity.tavernGame`) ou par l'Effet
  *  `openTavernGames` : `id` du jeu de `tavernGames.json`, mise de DÉPART en sous,
  *  entière et jamais négative (invariant d'ingénierie). */
 export const offreDeTaverneSchema = ref('tavernGame', { stakeBrass: nommerNoeud(z.number().int().min(0).optional(), { nom: 'mise en cuivre' }) });

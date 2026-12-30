@@ -75,7 +75,7 @@ describe('creatureEquip — dérivation traits → armes (source unique de l’a
     expect(w!.type).toBe('melee');
   });
 
-  it('l’arme d’un Trait d’attaque porte les Traits qu’il confère (ZI 06 l.32)', () => {
+  it('l’arme d’un Trait d’attaque porte les Traits qu’il confère (ZI 31 l.31)', () => {
     expect(weaponFromTrait(t({ id: 'arme', arg: 'Serres', value: 7, confere: [{ id: 'venin', arg: 'difficile' }] }), undefined, undefined, cat)!.traitsConferes).toEqual([{ id: 'venin', arg: 'difficile' }]);
     expect(weaponFromTrait(t({ id: 'arme', arg: 'Serres', value: 7 }), undefined, undefined, cat)!.traitsConferes).toBeUndefined();
   });

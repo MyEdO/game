@@ -273,7 +273,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 298,
-      "note": "LDB 62 l.272 « Perturbante »"
+      "note": "LDB 62 l.270 « Perturbante »"
     },
     "maison": "arme un MODE d’attaque (la prochaine attaque repousse au lieu de blesser) — le coût est celui de l’attaque.",
     "rule": {
@@ -428,7 +428,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 162,
-      "note": "LDB 14 l.104 « Tirer dans le tas »"
+      "note": "LDB 14 l.102 « Tirer dans le tas »"
     },
     "maison": "la bascule ne consomme rien : elle change la Difficulté du TIR et la cible touchée, pas l'économie du Tour.",
     "rule": {
@@ -469,9 +469,9 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 140,
-      "note": "MDG 16 l.19"
+      "note": "MDG 82 l.19"
     },
-    "maison": "MDG 16 l.19 ne dit pas ce que coûte l’aspersion au combat : une Action, sans Test.",
+    "maison": "MDG 82 l.19 ne dit pas ce que coûte l’aspersion au combat : une Action, sans Test.",
     "rendu": null
   },
   {
@@ -547,7 +547,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 59,
-      "note": "ADE II 04 l.238"
+      "note": "ADE II 21 l.236"
     },
     "rendu": null
   },
@@ -572,7 +572,7 @@
     "source": {
       "book": "aux-armes",
       "page": 134,
-      "note": "AA 11 l.38"
+      "note": "AA 84 l.37"
     },
     "rendu": null
   },
@@ -693,7 +693,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 66,
-      "note": "EDOC 12 l.87"
+      "note": "EDOC 084 l.36"
     },
     "rendu": null
   },
@@ -715,7 +715,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 65,
-      "note": "ADE II 04 l.420-422"
+      "note": "ADE II 21 l.418-420"
     },
     "rendu": null
   },
@@ -783,7 +783,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 22,
-      "note": "VDM 02 l.139-141"
+      "note": "VDM 10 l.139-141"
     },
     "rendu": null
   },
@@ -809,7 +809,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 237,
-      "note": "LDB 46 l.156-162"
+      "note": "LDB 46 l.159-165"
     },
     "rendu": null
   },
@@ -833,7 +833,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 237,
-      "note": "LDB 46 l.156-162"
+      "note": "LDB 46 l.159-165"
     },
     "rendu": null,
     "marqueVisuel": "concentration"
@@ -1032,11 +1032,11 @@
     "run": "jouerLeGesteOffert",
     "candidates": "gestes-offerts",
     "coutAction": "action",
-    "maison": "MSRC 04 l.211 : le livre ne dit pas ce que coûte le Test en combat ; il prend l’Action, comme un État se retire (LDB 16 l.66).",
+    "maison": "MSRC 10 l.113 : le livre ne dit pas ce que coûte le Test en combat ; il prend l’Action, comme un État se retire (LDB 16 l.66).",
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 14,
-      "note": "MSRC 04 l.211"
+      "note": "MSRC 10 l.113"
     },
     "rendu": null
   },
@@ -1053,7 +1053,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 115,
-      "note": "MDG 13 l.586, l.489, l.674"
+      "note": "MDG 68 l.24, MDG 67 l.27, MDG 70 l.25"
     },
     "rendu": null
   },
@@ -1140,7 +1140,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 136,
-      "note": "LDB 10 l.358"
+      "note": "LDB 10 l.356"
     },
     "rendu": null
   },
@@ -1165,7 +1165,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 135,
-      "note": "LDB 10 l.306"
+      "note": "LDB 10 l.304"
     },
     "rendu": null
   },
@@ -1192,7 +1192,7 @@
     "source": {
       "book": "aux-armes",
       "page": 134,
-      "note": "AA 11 l.34"
+      "note": "AA 84 l.33"
     },
     "rendu": null
   },
@@ -1248,7 +1248,7 @@
     "source": {
       "book": "aux-armes",
       "page": 134,
-      "note": "AA 11 l.35"
+      "note": "AA 84 l.34"
     },
     "rendu": null
   },
@@ -1288,7 +1288,7 @@
     "source": {
       "book": "middenheim",
       "page": 116,
-      "note": "MCLB 04 l.44 « Métamorphose »"
+      "note": "MCLB 39 l.22 « Métamorphose »"
     },
     "rendu": null
   },
@@ -1409,7 +1409,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 129,
-      "note": "LDB 09 l.487"
+      "note": "LDB 09 l.485"
     },
     "rendu": null
   },
@@ -1451,7 +1451,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 163,
-      "note": "LDB 14 l.175 « Combat monté »"
+      "note": "LDB 14 l.173 « Combat monté »"
     },
     "maison": "enfourcher n’exige aucun Test : l’imputation au Mouvement est notre arbitrage (la guideline ne tranche que les actes à Test). En marche, la règle « Sauter en marche » s’applique.",
     "rule": {
@@ -1477,7 +1477,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 163,
-      "note": "LDB 14 l.175 « Combat monté »"
+      "note": "LDB 14 l.173 « Combat monté »"
     },
     "maison": "Descendre à l’arrêt n’exige aucun Test : l’imputation au Mouvement est notre arbitrage. En marche, la règle « Sauter en marche » s’applique.",
     "rule": {
@@ -1508,7 +1508,7 @@
     "source": {
       "book": "aux-armes",
       "page": 105,
-      "note": "AA 09 l.27-30"
+      "note": "AA 67 l.13-15"
     },
     "rendu": null
   },
@@ -1534,7 +1534,7 @@
     "source": {
       "book": "aux-armes",
       "page": 106,
-      "note": "AA 09 l.30"
+      "note": "AA 67 l.15"
     },
     "rendu": null
   },
@@ -1559,7 +1559,7 @@
     "source": {
       "book": "aux-armes",
       "page": 106,
-      "note": "AA 09 l.63"
+      "note": "AA 67 l.48"
     },
     "rendu": null
   },
@@ -1585,7 +1585,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 118,
-      "note": "MDG 13 l.712"
+      "note": "MDG 70 l.62"
     },
     "rendu": null
   },
@@ -1682,7 +1682,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 102,
-      "note": "MDG 12 l.446"
+      "note": "MDG 58 l.9"
     },
     "maison": "pousser l’engin dépense le MOUVEMENT de tout l’équipage — arbitrage maison (aucun Test, la guideline ne tranche pas).",
     "rendu": null
@@ -2296,7 +2296,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 63,
-      "note": "MDG 09 l.32-40"
+      "note": "MDG 39 l.32-40"
     },
     "maison": "tâche PARALLÈLE : le chant occupe le chanteur, pas l’Action du navire — arbitrage maison (l’acte exige pourtant un Test).",
     "rule": {

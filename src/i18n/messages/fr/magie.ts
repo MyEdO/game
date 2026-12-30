@@ -1,7 +1,7 @@
 import type { TextesDe } from './domaines';
 
 export const magie = {
-  // La ligne du Contre-sort (contexte `contreSort`, `redigerLEntree`, `hote/journal.ts`). LDB 46 l.156.
+  // La ligne du Contre-sort (contexte `contreSort`, `redigerLEntree`, `hote/journal.ts`). LDB 46 l.159.
   'contreSort.trace': 'Contre-sort de {name}',
   'sort.dureeDuSort': 'Durée de {sort}',
   'sort.surmenage': 'Surmenage magique, {chance} % de risque',
@@ -23,7 +23,7 @@ export const magie = {
   'focalisation.echec': '{name} échoue à focaliser {sort}.',
   'focalisation.perdue': '{name} perd les {dr} DR focalisés sur {sort}.',
   'focalisation.evacuee': '{name} évacue les {dr} DR focalisés sur {sort}.',
-  // L'issue critique d'un Round de Focalisation (`texteDeLaFocalisation`, `hote/journal.ts`). LDB 46 l.136 ; VDM 02 l.145
+  // L'issue critique d'un Round de Focalisation (`texteDeLaFocalisation`, `hote/journal.ts`). LDB 46 l.139 ; VDM 10 l.145
   'focalisation.critique.lancable': '{name} — Focalisation CRITIQUE : {sort} est lançable au prochain Round (NI 0) !',
   'focalisation.critique.bonus': '{name} — Focalisation CRITIQUE : {sort} (+{dr} DR, plus le Bonus de Force Mentale).',
   // La ligne d'un marchand qui se méfie (entrée `mefiance`, `redigerLEntree`, `hote/journal.ts`). LDB 59 l.43.

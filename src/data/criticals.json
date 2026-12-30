@@ -5663,7 +5663,7 @@
     "source": {
       "book": "aux-armes",
       "page": 83,
-      "note": "AA 07 l.82"
+      "note": "AA 46 l.15"
     },
     "jeu": "aa",
     "localisation": "tete",
@@ -5688,7 +5688,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -5703,7 +5703,7 @@
         "source": {
           "book": "aux-armes",
           "page": 83,
-          "note": "AA 07 l.86"
+          "note": "AA 46 l.19"
         }
       },
       {
@@ -5728,7 +5728,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -5743,7 +5743,7 @@
         "source": {
           "book": "aux-armes",
           "page": 83,
-          "note": "AA 07 l.87"
+          "note": "AA 46 l.20"
         }
       },
       {
@@ -5768,7 +5768,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -5783,7 +5783,7 @@
         "source": {
           "book": "aux-armes",
           "page": 83,
-          "note": "AA 07 l.88"
+          "note": "AA 46 l.21"
         }
       },
       {
@@ -5808,7 +5808,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -5823,7 +5823,7 @@
         "source": {
           "book": "aux-armes",
           "page": 83,
-          "note": "AA 07 l.89"
+          "note": "AA 46 l.22"
         }
       },
       {
@@ -5848,7 +5848,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -5863,7 +5863,7 @@
         "source": {
           "book": "aux-armes",
           "page": 83,
-          "note": "AA 07 l.90"
+          "note": "AA 46 l.23"
         }
       },
       {
@@ -5888,7 +5888,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -5903,7 +5903,7 @@
         "source": {
           "book": "aux-armes",
           "page": 83,
-          "note": "AA 07 l.91"
+          "note": "AA 46 l.24"
         }
       },
       {
@@ -5935,7 +5935,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -5950,7 +5950,7 @@
         "source": {
           "book": "aux-armes",
           "page": 83,
-          "note": "AA 07 l.92"
+          "note": "AA 46 l.25"
         }
       },
       {
@@ -5982,7 +5982,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -5997,7 +5997,7 @@
         "source": {
           "book": "aux-armes",
           "page": 83,
-          "note": "AA 07 l.93"
+          "note": "AA 46 l.26"
         }
       },
       {
@@ -6025,7 +6025,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -6040,7 +6040,7 @@
         "source": {
           "book": "aux-armes",
           "page": 83,
-          "note": "AA 07 l.94"
+          "note": "AA 46 l.27"
         }
       },
       {
@@ -6073,7 +6073,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -6088,7 +6088,7 @@
         "source": {
           "book": "aux-armes",
           "page": 83,
-          "note": "AA 07 l.95"
+          "note": "AA 46 l.28"
         }
       },
       {
@@ -6116,7 +6116,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -6131,7 +6131,7 @@
         "source": {
           "book": "aux-armes",
           "page": 83,
-          "note": "AA 07 l.96"
+          "note": "AA 46 l.29"
         }
       },
       {
@@ -6185,7 +6185,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -6200,7 +6200,7 @@
         "source": {
           "book": "aux-armes",
           "page": 83,
-          "note": "AA 07 l.97"
+          "note": "AA 46 l.30"
         }
       },
       {
@@ -6258,7 +6258,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -6273,7 +6273,7 @@
         "source": {
           "book": "aux-armes",
           "page": 83,
-          "note": "AA 07 l.98"
+          "note": "AA 46 l.31"
         }
       },
       {
@@ -6406,7 +6406,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -6421,7 +6421,7 @@
         "source": {
           "book": "aux-armes",
           "page": 83,
-          "note": "AA 07 l.99"
+          "note": "AA 46 l.32"
         }
       },
       {
@@ -6553,7 +6553,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -6568,7 +6568,7 @@
         "source": {
           "book": "aux-armes",
           "page": 83,
-          "note": "AA 07 l.100"
+          "note": "AA 46 l.33"
         }
       },
       {
@@ -6618,7 +6618,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -6633,7 +6633,7 @@
         "source": {
           "book": "aux-armes",
           "page": 83,
-          "note": "AA 07 l.101"
+          "note": "AA 46 l.34"
         }
       },
       {
@@ -6773,7 +6773,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -6788,7 +6788,7 @@
         "source": {
           "book": "aux-armes",
           "page": 83,
-          "note": "AA 07 l.102"
+          "note": "AA 46 l.35"
         }
       },
       {
@@ -6929,7 +6929,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -6944,7 +6944,7 @@
         "source": {
           "book": "aux-armes",
           "page": 83,
-          "note": "AA 07 l.103"
+          "note": "AA 46 l.36"
         }
       },
       {
@@ -7087,7 +7087,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -7102,7 +7102,7 @@
         "source": {
           "book": "aux-armes",
           "page": 83,
-          "note": "AA 07 l.104"
+          "note": "AA 46 l.37"
         }
       },
       {
@@ -7113,7 +7113,7 @@
         "lethal": true,
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -7128,7 +7128,7 @@
         "source": {
           "book": "aux-armes",
           "page": 83,
-          "note": "AA 07 l.105"
+          "note": "AA 46 l.38"
         }
       }
     ]
@@ -7140,7 +7140,7 @@
     "source": {
       "book": "aux-armes",
       "page": 84,
-      "note": "AA 07 l.108"
+      "note": "AA 46 l.40"
     },
     "jeu": "aa",
     "localisation": "bras",
@@ -7161,7 +7161,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -7176,7 +7176,7 @@
         "source": {
           "book": "aux-armes",
           "page": 84,
-          "note": "AA 07 l.112"
+          "note": "AA 46 l.44"
         }
       },
       {
@@ -7217,7 +7217,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -7232,7 +7232,7 @@
         "source": {
           "book": "aux-armes",
           "page": 84,
-          "note": "AA 07 l.113"
+          "note": "AA 46 l.45"
         }
       },
       {
@@ -7257,7 +7257,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -7272,7 +7272,7 @@
         "source": {
           "book": "aux-armes",
           "page": 84,
-          "note": "AA 07 l.114"
+          "note": "AA 46 l.46"
         }
       },
       {
@@ -7293,7 +7293,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -7308,7 +7308,7 @@
         "source": {
           "book": "aux-armes",
           "page": 84,
-          "note": "AA 07 l.115"
+          "note": "AA 46 l.47"
         }
       },
       {
@@ -7336,7 +7336,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -7351,7 +7351,7 @@
         "source": {
           "book": "aux-armes",
           "page": 84,
-          "note": "AA 07 l.116"
+          "note": "AA 46 l.48"
         }
       },
       {
@@ -7379,7 +7379,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -7394,7 +7394,7 @@
         "source": {
           "book": "aux-armes",
           "page": 84,
-          "note": "AA 07 l.117"
+          "note": "AA 46 l.49"
         }
       },
       {
@@ -7426,7 +7426,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -7441,7 +7441,7 @@
         "source": {
           "book": "aux-armes",
           "page": 84,
-          "note": "AA 07 l.118"
+          "note": "AA 46 l.50"
         }
       },
       {
@@ -7472,7 +7472,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -7487,7 +7487,7 @@
         "source": {
           "book": "aux-armes",
           "page": 84,
-          "note": "AA 07 l.119"
+          "note": "AA 46 l.51"
         }
       },
       {
@@ -7540,7 +7540,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -7555,7 +7555,7 @@
         "source": {
           "book": "aux-armes",
           "page": 84,
-          "note": "AA 07 l.120"
+          "note": "AA 46 l.52"
         }
       },
       {
@@ -7579,7 +7579,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -7594,7 +7594,7 @@
         "source": {
           "book": "aux-armes",
           "page": 84,
-          "note": "AA 07 l.121"
+          "note": "AA 46 l.53"
         }
       },
       {
@@ -7659,7 +7659,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -7674,7 +7674,7 @@
         "source": {
           "book": "aux-armes",
           "page": 84,
-          "note": "AA 07 l.122"
+          "note": "AA 46 l.54"
         }
       },
       {
@@ -7698,7 +7698,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -7713,7 +7713,7 @@
         "source": {
           "book": "aux-armes",
           "page": 84,
-          "note": "AA 07 l.123"
+          "note": "AA 46 l.55"
         }
       },
       {
@@ -7738,7 +7738,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -7753,7 +7753,7 @@
         "source": {
           "book": "aux-armes",
           "page": 84,
-          "note": "AA 07 l.124"
+          "note": "AA 46 l.56"
         }
       },
       {
@@ -7799,7 +7799,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -7814,7 +7814,7 @@
         "source": {
           "book": "aux-armes",
           "page": 84,
-          "note": "AA 07 l.125"
+          "note": "AA 46 l.57"
         }
       },
       {
@@ -7940,7 +7940,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -7955,7 +7955,7 @@
         "source": {
           "book": "aux-armes",
           "page": 84,
-          "note": "AA 07 l.126"
+          "note": "AA 46 l.58"
         }
       },
       {
@@ -8093,7 +8093,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -8108,7 +8108,7 @@
         "source": {
           "book": "aux-armes",
           "page": 84,
-          "note": "AA 07 l.127"
+          "note": "AA 46 l.59"
         }
       },
       {
@@ -8146,7 +8146,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -8161,7 +8161,7 @@
         "source": {
           "book": "aux-armes",
           "page": 84,
-          "note": "AA 07 l.128"
+          "note": "AA 46 l.60"
         }
       },
       {
@@ -8324,7 +8324,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -8339,7 +8339,7 @@
         "source": {
           "book": "aux-armes",
           "page": 84,
-          "note": "AA 07 l.129"
+          "note": "AA 46 l.61"
         }
       },
       {
@@ -8503,7 +8503,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -8518,7 +8518,7 @@
         "source": {
           "book": "aux-armes",
           "page": 84,
-          "note": "AA 07 l.130"
+          "note": "AA 46 l.62"
         }
       },
       {
@@ -8529,7 +8529,7 @@
         "lethal": true,
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -8544,7 +8544,7 @@
         "source": {
           "book": "aux-armes",
           "page": 84,
-          "note": "AA 07 l.131"
+          "note": "AA 46 l.63"
         }
       }
     ]
@@ -8556,7 +8556,7 @@
     "source": {
       "book": "aux-armes",
       "page": 85,
-      "note": "AA 07 l.134"
+      "note": "AA 46 l.65"
     },
     "jeu": "aa",
     "localisation": "corps",
@@ -8610,7 +8610,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -8625,7 +8625,7 @@
         "source": {
           "book": "aux-armes",
           "page": 85,
-          "note": "AA 07 l.138"
+          "note": "AA 46 l.69"
         }
       },
       {
@@ -8650,7 +8650,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -8665,7 +8665,7 @@
         "source": {
           "book": "aux-armes",
           "page": 85,
-          "note": "AA 07 l.139"
+          "note": "AA 46 l.70"
         }
       },
       {
@@ -8719,7 +8719,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -8734,7 +8734,7 @@
         "source": {
           "book": "aux-armes",
           "page": 85,
-          "note": "AA 07 l.140"
+          "note": "AA 46 l.71"
         }
       },
       {
@@ -8782,7 +8782,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -8797,7 +8797,7 @@
         "source": {
           "book": "aux-armes",
           "page": 85,
-          "note": "AA 07 l.141"
+          "note": "AA 46 l.72"
         }
       },
       {
@@ -8818,7 +8818,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -8833,7 +8833,7 @@
         "source": {
           "book": "aux-armes",
           "page": 85,
-          "note": "AA 07 l.142"
+          "note": "AA 46 l.73"
         }
       },
       {
@@ -8867,7 +8867,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -8882,7 +8882,7 @@
         "source": {
           "book": "aux-armes",
           "page": 85,
-          "note": "AA 07 l.143"
+          "note": "AA 46 l.74"
         }
       },
       {
@@ -8914,7 +8914,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -8929,7 +8929,7 @@
         "source": {
           "book": "aux-armes",
           "page": 85,
-          "note": "AA 07 l.144"
+          "note": "AA 46 l.75"
         }
       },
       {
@@ -8954,7 +8954,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -8969,7 +8969,7 @@
         "source": {
           "book": "aux-armes",
           "page": 85,
-          "note": "AA 07 l.145"
+          "note": "AA 46 l.76"
         }
       },
       {
@@ -8997,7 +8997,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -9012,7 +9012,7 @@
         "source": {
           "book": "aux-armes",
           "page": 85,
-          "note": "AA 07 l.146"
+          "note": "AA 46 l.77"
         }
       },
       {
@@ -9043,7 +9043,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -9058,7 +9058,7 @@
         "source": {
           "book": "aux-armes",
           "page": 85,
-          "note": "AA 07 l.147"
+          "note": "AA 46 l.78"
         }
       },
       {
@@ -9120,7 +9120,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -9135,7 +9135,7 @@
         "source": {
           "book": "aux-armes",
           "page": 85,
-          "note": "AA 07 l.148"
+          "note": "AA 46 l.79"
         }
       },
       {
@@ -9166,7 +9166,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -9181,7 +9181,7 @@
         "source": {
           "book": "aux-armes",
           "page": 85,
-          "note": "AA 07 l.149"
+          "note": "AA 46 l.80"
         }
       },
       {
@@ -9202,7 +9202,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -9217,7 +9217,7 @@
         "source": {
           "book": "aux-armes",
           "page": 85,
-          "note": "AA 07 l.150"
+          "note": "AA 46 l.81"
         }
       },
       {
@@ -9274,7 +9274,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -9289,7 +9289,7 @@
         "source": {
           "book": "aux-armes",
           "page": 85,
-          "note": "AA 07 l.151"
+          "note": "AA 46 l.82"
         }
       },
       {
@@ -9320,7 +9320,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -9335,7 +9335,7 @@
         "source": {
           "book": "aux-armes",
           "page": 85,
-          "note": "AA 07 l.152"
+          "note": "AA 46 l.83"
         }
       },
       {
@@ -9360,7 +9360,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -9375,7 +9375,7 @@
         "source": {
           "book": "aux-armes",
           "page": 85,
-          "note": "AA 07 l.153"
+          "note": "AA 46 l.84"
         }
       },
       {
@@ -9404,7 +9404,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -9419,7 +9419,7 @@
         "source": {
           "book": "aux-armes",
           "page": 85,
-          "note": "AA 07 l.154"
+          "note": "AA 46 l.85"
         }
       },
       {
@@ -9448,7 +9448,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -9463,7 +9463,7 @@
         "source": {
           "book": "aux-armes",
           "page": 85,
-          "note": "AA 07 l.155"
+          "note": "AA 46 l.86"
         }
       },
       {
@@ -9489,7 +9489,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -9504,7 +9504,7 @@
         "source": {
           "book": "aux-armes",
           "page": 85,
-          "note": "AA 07 l.156"
+          "note": "AA 46 l.87"
         }
       },
       {
@@ -9515,7 +9515,7 @@
         "lethal": true,
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -9530,7 +9530,7 @@
         "source": {
           "book": "aux-armes",
           "page": 85,
-          "note": "AA 07 l.157"
+          "note": "AA 46 l.88"
         }
       }
     ]
@@ -9542,7 +9542,7 @@
     "source": {
       "book": "aux-armes",
       "page": 86,
-      "note": "AA 07 l.160"
+      "note": "AA 46 l.90"
     },
     "jeu": "aa",
     "localisation": "jambe",
@@ -9586,7 +9586,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -9601,7 +9601,7 @@
         "source": {
           "book": "aux-armes",
           "page": 86,
-          "note": "AA 07 l.164"
+          "note": "AA 46 l.94"
         }
       },
       {
@@ -9640,7 +9640,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -9655,7 +9655,7 @@
         "source": {
           "book": "aux-armes",
           "page": 86,
-          "note": "AA 07 l.165"
+          "note": "AA 46 l.95"
         }
       },
       {
@@ -9684,7 +9684,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -9699,7 +9699,7 @@
         "source": {
           "book": "aux-armes",
           "page": 86,
-          "note": "AA 07 l.166"
+          "note": "AA 46 l.96"
         }
       },
       {
@@ -9724,7 +9724,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -9739,7 +9739,7 @@
         "source": {
           "book": "aux-armes",
           "page": 86,
-          "note": "AA 07 l.167"
+          "note": "AA 46 l.97"
         }
       },
       {
@@ -9793,7 +9793,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -9808,7 +9808,7 @@
         "source": {
           "book": "aux-armes",
           "page": 86,
-          "note": "AA 07 l.168"
+          "note": "AA 46 l.98"
         }
       },
       {
@@ -9829,7 +9829,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -9844,7 +9844,7 @@
         "source": {
           "book": "aux-armes",
           "page": 86,
-          "note": "AA 07 l.169"
+          "note": "AA 46 l.99"
         }
       },
       {
@@ -9873,7 +9873,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -9888,7 +9888,7 @@
         "source": {
           "book": "aux-armes",
           "page": 86,
-          "note": "AA 07 l.170"
+          "note": "AA 46 l.100"
         }
       },
       {
@@ -10030,7 +10030,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -10045,7 +10045,7 @@
         "source": {
           "book": "aux-armes",
           "page": 86,
-          "note": "AA 07 l.171"
+          "note": "AA 46 l.101"
         }
       },
       {
@@ -10099,7 +10099,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -10114,7 +10114,7 @@
         "source": {
           "book": "aux-armes",
           "page": 86,
-          "note": "AA 07 l.172"
+          "note": "AA 46 l.102"
         }
       },
       {
@@ -10135,7 +10135,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -10150,7 +10150,7 @@
         "source": {
           "book": "aux-armes",
           "page": 86,
-          "note": "AA 07 l.173"
+          "note": "AA 46 l.103"
         }
       },
       {
@@ -10185,7 +10185,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -10200,7 +10200,7 @@
         "source": {
           "book": "aux-armes",
           "page": 86,
-          "note": "AA 07 l.174"
+          "note": "AA 46 l.104"
         }
       },
       {
@@ -10231,7 +10231,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -10246,7 +10246,7 @@
         "source": {
           "book": "aux-armes",
           "page": 86,
-          "note": "AA 07 l.175"
+          "note": "AA 46 l.105"
         }
       },
       {
@@ -10312,7 +10312,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -10327,7 +10327,7 @@
         "source": {
           "book": "aux-armes",
           "page": 86,
-          "note": "AA 07 l.176"
+          "note": "AA 46 l.106"
         }
       },
       {
@@ -10363,7 +10363,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -10378,7 +10378,7 @@
         "source": {
           "book": "aux-armes",
           "page": 86,
-          "note": "AA 07 l.177"
+          "note": "AA 46 l.107"
         }
       },
       {
@@ -10420,7 +10420,7 @@
         ],
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -10435,7 +10435,7 @@
         "source": {
           "book": "aux-armes",
           "page": 86,
-          "note": "AA 07 l.178"
+          "note": "AA 46 l.108"
         }
       },
       {
@@ -10516,7 +10516,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -10531,7 +10531,7 @@
         "source": {
           "book": "aux-armes",
           "page": 86,
-          "note": "AA 07 l.179"
+          "note": "AA 46 l.109"
         }
       },
       {
@@ -10695,7 +10695,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -10710,7 +10710,7 @@
         "source": {
           "book": "aux-armes",
           "page": 86,
-          "note": "AA 07 l.180"
+          "note": "AA 46 l.110"
         }
       },
       {
@@ -10851,7 +10851,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -10866,7 +10866,7 @@
         "source": {
           "book": "aux-armes",
           "page": 86,
-          "note": "AA 07 l.181"
+          "note": "AA 46 l.111"
         }
       },
       {
@@ -11007,7 +11007,7 @@
         },
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -11022,7 +11022,7 @@
         "source": {
           "book": "aux-armes",
           "page": 86,
-          "note": "AA 07 l.182"
+          "note": "AA 46 l.112"
         }
       },
       {
@@ -11033,7 +11033,7 @@
         "lethal": true,
         "descRef": {
           "book": "aux-armes",
-          "ch": "07",
+          "ch": "46",
           "parts": [
             {
               "kind": "cellule",
@@ -11048,7 +11048,7 @@
         "source": {
           "book": "aux-armes",
           "page": 86,
-          "note": "AA 07 l.183"
+          "note": "AA 46 l.113"
         }
       }
     ]

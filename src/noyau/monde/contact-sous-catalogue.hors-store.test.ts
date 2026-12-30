@@ -11,7 +11,7 @@ import type { Scene, SceneEntity } from './scene';
 
 const catalogueDuContact = (livre: LivreDeTest) => catalogueDeTest({
   'reglesOptionnelles.json': [...REGLES_DES_FLUX, {
-    type: 'reglesOptionnelles', id: 'combat-croisee-melee-difficulte', label: 'Coup par une croisée', ref: 'LDB 14 l.86',
+    type: 'reglesOptionnelles', id: 'combat-croisee-melee-difficulte', label: 'Coup par une croisée', citation: 'LDB 14 l.86',
     group: 'Combat', kind: 'mode', default: 'tresDifficile', options: ['difficile', 'tresDifficile'],
   }],
   ...livre,

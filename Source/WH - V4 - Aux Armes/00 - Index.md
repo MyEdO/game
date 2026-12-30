@@ -1,37 +1,89 @@
 # WH - V4 - Aux Armes — Index
 
-- [CRÉDITS](<01 - CREDITS.md>) — folio 3
-- [INTRODUCTION](<02 - INTRODUCTION.md>) — folio 6
-- [LES CHEVALIERS DE L'EMPIRE](<03 - LES CHEVALIERS DE L'EMPIRE.md>) — folio 25
-- [LES CHIENS DE GUERRE](<04 - LES CHIENS DE GUERRE.md>) — folio 41
-- [LA TILÉE ET LES PERSONNAGES TILÉENS](<05 - LA TILEE ET LES PERSONNAGES TILEENS.md>) — folio 51
-- [LE CULTE DE MYRMIDIA](<06 - LE CULTE DE MYRMIDIA.md>) — folio 62
-- [MISES À JOUR DE L'ÉTAT HÉMORRAGIQUE](<07 - MISES A JOUR DE L'ETAT HEMORRAGIQUE.md>) — folio 81
-- [LA RÉSERVE DE L'INTENDANT](<08 - LA RESERVE DE L'INTENDANT.md>) — folio 88
-- [LE COMBAT MONTÉ](<09 - LE COMBAT MONTE.md>) — folio 106
-- [L'ARTILLERIE ET LES DÉGÂTS INFLIGÉS AUX STRUCTURES](<10 - L'ARTILLERIE ET LES DEGATS INFLIGES AUX STRUCTURES.md>) — folio 119
-- [ANNEXE I AVANTAGES DE GROUPE](<11 - ANNEXE I AVANTAGES DE GROUPE.md>) — folio 134
-- [ANNEXE II ACTIVITÉS DE GUERRIER](<12 - ANNEXE II ACTIVITES DE GUERRIER.md>) — folio 138
-- [ANNEXE III NOUVEAUX TALENTS ET TALENTS MIS À JOUR](<13 - ANNEXE III NOUVEAUX TALENTS ET TALENTS MIS A JOUR.md>) — folio 141
-
----
-
-<span id="page-0-0" data-folio="-2"></span>
-<span id="page-1-0" data-folio="-1"></span>
-Le Vieux Monde est un endroit dangereux. L'Empire étant fracturé de l'intérieur et menacé par des ennemis de l'extérieur, il est sage d'apprendre les compétences d'un soldat, ou d'employer ceux qui les ont déjà acquises. Certains diront que vivre par l'épée, c'est mourir par l'épée, et il y a du vrai là-dedans. Mais dans les régions sauvages de l'Empire, refuser de vivre par l'épée, c'est aussi mourir prématurément par l'épée.
-
-Aux armes propose des options et des conseils pour les personnages de Warhammer Fantasy Roleplay ayant choisi une Carrière de guerrier. Cet ouvrage se concentre sur les capacités que Joueurs et Meneurs peuvent utiliser pour ajouter de la variété et de l'expertise aux combattants du Vieux Monde.
-
-#### **Cet ouvrage de 144 pages renferme :**
-
-- Des informations sur le culte de Myrmidia, avec le guide le plus complet jamais publié sur les croyances et les pratiques des adorateurs de la déesse de la stratégie.
-- Des soldats de toutes allégeances ; avec, en détail, les éléments des glorieuses troupes de l'Empire, et de nouvelles Carrières telles que l'arquebusier, le hallebardier et l'artilleur.
-- Un historique du rôle des mercenaires dans les guerres du Vieux Monde, incluant le contexte et les règles permettant de jouer des personnages tiléens et d'autres chiens de guerre.
-- Un guide des ordres de chevalerie les plus renommés de l'Empire, avec des options pour rejoindre les ordres séculiers, les chapitres templiers, ou devenir chevalier solitaire.
-- Une liste extensive d'armes et d'armures, allant de celles de base, comme les épées et les haches, aux équipements exotiques comme les filets lestés et les pavois.
-- Des règles pour se mettre à l'abri à l'intérieur des véhicules et des bâtiments, et pour les faire exploser grâce à une artillerie dévastatrice.
-- Des règles optionnelles et supplémentaires couvrant de nouvelles Activités, des approches alternatives aux blessures critiques, le combat monté, l'utilisation de l'Avantage, les Poursuites et les Talents.
-
-<span id="page-2-0" data-folio="0"></span>
-<span id="page-3-0" data-folio="1"></span>
-<span id="page-4-0" data-folio="2"></span>
+- [01 - Couverture](<01 - Couverture.md>) — p.1-3
+- [02 - CREDITS](<02 - CREDITS.md>) — p.4-7
+- [03 - INTRODUCTION](<03 - INTRODUCTION.md>) — p.8
+- [04 - En garde !](<04 - En garde !.md>) — p.8
+- [05 - DES SOLDATS EN TOUT GENRE](<05 - DES SOLDATS EN TOUT GENRE.md>) — p.9
+- [06 - Les armees de l'Empire](<06 - Les armees de l'Empire.md>) — p.9-10
+- [07 - Uniformes et equipement](<07 - Uniformes et equipement.md>) — p.11
+- [08 - La vie quotidienne](<08 - La vie quotidienne.md>) — p.11
+- [09 - En campagne](<09 - En campagne.md>) — p.11-12
+- [10 - Nouvelles Carrieres](<10 - Nouvelles Carrieres.md>) — p.12-26
+- [11 - LES CHEVALIERS DE L'EMPIRE](<11 - LES CHEVALIERS DE L'EMPIRE.md>) — p.27-32
+- [12 - Les Possessions d'un chevalier](<12 - Les Possessions d'un chevalier.md>) — p.32-33
+- [13 - Chevalier errant](<13 - Chevalier errant.md>) — p.34
+- [14 - Chevalier du Loup Blanc](<14 - Chevalier du Loup Blanc.md>) — p.35-36
+- [15 - Chevalier du Soleil flamboyant](<15 - Chevalier du Soleil flamboyant.md>) — p.37-38
+- [16 - Chevalier Panthere](<16 - Chevalier Panthere.md>) — p.39-42
+- [17 - LES CHIENS DE GUERRE](<17 - LES CHIENS DE GUERRE.md>) — p.43
+- [18 - Les mercenaires](<18 - Les mercenaires.md>) — p.43
+- [19 - Le pays des mercenaires](<19 - Le pays des mercenaires.md>) — p.44
+- [20 - Origines](<20 - Origines.md>) — p.44-45
+- [21 - Le role des mercenaires](<21 - Le role des mercenaires.md>) — p.45-53
+- [22 - LA TILEE ET LES PERSONNAGES TILEENS](<22 - LA TILEE ET LES PERSONNAGES TILEENS.md>) — p.53-57
+- [23 - Les mercenaires tileens dans l'Empire](<23 - Les mercenaires tileens dans l'Empire.md>) — p.58
+- [24 - Creer des Personnages tileens](<24 - Creer des Personnages tileens.md>) — p.58-59
+- [25 - Chronologie de la Tilee](<25 - Chronologie de la Tilee.md>) — p.60-63
+- [26 - LE CULTE DE MYRMIDIA](<26 - LE CULTE DE MYRMIDIA.md>) — p.64
+- [27 - Une foi en guerre](<27 - Une foi en guerre.md>) — p.64-67
+- [28 - Le culte dans l'Empire](<28 - Le culte dans l'Empire.md>) — p.68
+- [29 - Figures importantes du culte myrmideen](<29 - Figures importantes du culte myrmideen.md>) — p.69-71
+- [30 - Croyances](<30 - Croyances.md>) — p.72
+- [31 - Commandements de Myrmidia](<31 - Commandements de Myrmidia.md>) — p.73-74
+- [32 - Relations avec les autres cultes](<32 - Relations avec les autres cultes.md>) — p.74-76
+- [33 - Les adorateurs](<33 - Les adorateurs.md>) — p.76
+- [34 - L'initiation](<34 - L'initiation.md>) — p.76-77
+- [35 - Les ordres mineurs de Myrmidia](<35 - Les ordres mineurs de Myrmidia.md>) — p.78
+- [36 - Les zelotes de Myrmidia](<36 - Les zelotes de Myrmidia.md>) — p.78-79
+- [37 - Les temples](<37 - Les temples.md>) — p.79-80
+- [38 - Les reliques sacrees](<38 - Les reliques sacrees.md>) — p.80
+- [39 - Pretre de Myrmidia](<39 - Pretre de Myrmidia.md>) — p.81
+- [40 - Miracles de Myrmidia](<40 - Miracles de Myrmidia.md>) — p.82
+- [41 - UNE APPROCHE ALTERNATIVE DES BLESSURES](<41 - UNE APPROCHE ALTERNATIVE DES BLESSURES.md>) — p.83
+- [42 - MISES A JOUR DE L'ETAT HEMORRAGIQUE](<42 - MISES A JOUR DE L'ETAT HEMORRAGIQUE.md>) — p.83
+- [43 - Blessures, Blessures Critiques et mort](<43 - Blessures, Blessures Critiques et mort.md>) — p.83
+- [44 - Blessures](<44 - Blessures.md>) — p.83
+- [45 - Blessures Critiques](<45 - Blessures Critiques.md>) — p.83-85
+- [46 - La mort](<46 - La mort.md>) — p.85-89
+- [47 - LA RESERVE DE L'INTENDANT](<47 - LA RESERVE DE L'INTENDANT.md>) — p.90
+- [48 - Le fardeau d'un soldat](<48 - Le fardeau d'un soldat.md>) — p.90-92
+- [49 - Nouveaux Atouts et Defauts](<49 - Nouveaux Atouts et Defauts.md>) — p.92
+- [50 - L'Atout Protectrice](<50 - L'Atout Protectrice.md>) — p.93
+- [51 - Les armes de base](<51 - Les armes de base.md>) — p.93-94
+- [52 - Les boucliers](<52 - Les boucliers.md>) — p.95
+- [53 - Les armes de cavalerie](<53 - Les armes de cavalerie.md>) — p.96
+- [54 - Les armes d'escrime](<54 - Les armes d'escrime.md>) — p.96
+- [55 - Les armes de bagarre](<55 - Les armes de bagarre.md>) — p.97-98
+- [56 - Les fleaux](<56 - Les fleaux.md>) — p.98
+- [57 - Les armes de parade](<57 - Les armes de parade.md>) — p.98-99
+- [58 - Les armes d'hast](<58 - Les armes d'hast.md>) — p.99-100
+- [59 - Les armes a deux mains](<59 - Les armes a deux mains.md>) — p.100-101
+- [60 - Les munitions](<60 - Les munitions.md>) — p.101
+- [61 - Les armes a poudre a canon](<61 - Les armes a poudre a canon.md>) — p.102-103
+- [62 - Les armes a poudre noire](<62 - Les armes a poudre noire.md>) — p.104-105
+- [63 - Les armes d'ingenierie](<63 - Les armes d'ingenierie.md>) — p.106
+- [64 - Munitions a poudre noire](<64 - Munitions a poudre noire.md>) — p.106-107
+- [65 - LE COMBAT MONTE](<65 - LE COMBAT MONTE.md>) — p.108
+- [66 - Soin aux animaux](<66 - Soin aux animaux.md>) — p.108
+- [67 - Regles etendues de combat monte](<67 - Regles etendues de combat monte.md>) — p.108-109
+- [68 - Le dressage](<68 - Le dressage.md>) — p.109-110
+- [69 - Ma province pour un cheval !](<69 - Ma province pour un cheval !.md>) — p.111
+- [70 - Les montures exotiques](<70 - Les montures exotiques.md>) — p.111-112
+- [71 - LES INTERIMAIRES DE L'AVENTURE](<71 - LES INTERIMAIRES DE L'AVENTURE.md>) — p.113
+- [72 - Embaucher des gros bras](<72 - Embaucher des gros bras.md>) — p.113
+- [73 - Embaucher des cerveaux](<73 - Embaucher des cerveaux.md>) — p.113-115
+- [74 - Profils de mercenaires](<74 - Profils de mercenaires.md>) — p.116-120
+- [75 - L'ARTILLERIE ET LES DEGATS INFLIGES AUX STRUCTURES](<75 - L'ARTILLERIE ET LES DEGATS INFLIGES AUX STRUCTURES.md>) — p.121
+- [76 - Exemples de Structures](<76 - Exemples de Structures.md>) — p.121-123
+- [77 - Les attaques contre les Structures](<77 - Les attaques contre les Structures.md>) — p.123-125
+- [78 - Les armes de siege](<78 - Les armes de siege.md>) — p.125-127
+- [79 - Nouveaux Atouts et Defauts d'arme](<79 - Nouveaux Atouts et Defauts d'arme.md>) — p.128-129
+- [80 - LA POURSUITE DE L'EXCELLENCE](<80 - LA POURSUITE DE L'EXCELLENCE.md>) — p.130
+- [81 - Rompre le combat](<81 - Rompre le combat.md>) — p.130
+- [82 - Les Poursuites](<82 - Les Poursuites.md>) — p.130-131
+- [83 - Les Poursuites complexes](<83 - Les Poursuites complexes.md>) — p.131-135
+- [84 - ANNEXE I AVANTAGES DE GROUPE](<84 - ANNEXE I AVANTAGES DE GROUPE.md>) — p.136-139
+- [85 - ANNEXE II ACTIVITES DE GUERRIER](<85 - ANNEXE II ACTIVITES DE GUERRIER.md>) — p.140-142
+- [86 - ANNEXE III NOUVEAUX TALENTS ET TALENTS MIS A JOUR](<86 - ANNEXE III NOUVEAUX TALENTS ET TALENTS MIS A JOUR.md>) — p.143-144
+- [87 - Index](<87 - Index.md>) — p.145-147

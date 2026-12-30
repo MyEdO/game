@@ -77,7 +77,7 @@ export function arsenalDe(ia: Situation): Arsenal {
   // Possède-t-il un sort OFFENSIF jouable (data-driven : Projectile ou op de dégât/contrôle hostile) ? Si
   // oui, il LANCE plutôt que de tirer (parité avec l'ancien `offensiveSpell == null` du gate de tir).
   const hasAnyOffensiveSpell = aUnSortOffensif(ia.spells, input.catalogue);
-  // #537 : `banRanged` (duel judiciaire, NADJ 06 l.181) ne vise QUE les armes, jamais les sorts offensifs.
+  // #537 : `banRanged` (duel judiciaire, NADJ 21 l.131) ne vise QUE les armes, jamais les sorts offensifs.
   const armesPourvues = enemy.weapons.filter((w) => w.type === 'distance' && munitionQuiManque(ia.resolveTrapping, enemy, w, cat) === undefined);
   const hasRanged = !hasAnyOffensiveSpell && !input.banRanged && armesPourvues.length > 0;
   const armesDeTir = hasRanged ? armesPourvues.filter((w) => !seLargue(w, cat)) : [];

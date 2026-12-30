@@ -311,7 +311,7 @@ describe('Seconde arme de l’IA au cœur 5e', () => {
   });
 });
 
-describe('Le Maniement de deux armes du LDB, réservé à son talent (LDB 10 l.767-773)', () => {
+describe('Le Maniement de deux armes du LDB, réservé à son talent (LDB 10 l.763-769)', () => {
   it('au cœur 4e, le coup d’une des deux armes n’ouvre aucune offre de seconde arme', () => {
     duel(heros(), ennemi(), catalogueDuBanc());
     poserLElan(vif('h'), 1);

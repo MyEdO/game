@@ -31,7 +31,7 @@ function baseCombatant(over: Partial<Combatant> = {}): Combatant {
 }
 
 describe('persistence — classement RAW des États', () => {
-  it('classe les États persistants (LDB 16-États ; Munition logée LDB 62 l.250 ; Carreau de Harponneur DPG 21 l.109)', () => {
+  it('classe les États persistants (LDB 16-États ; Munition logée LDB 62 l.248 ; Carreau de Harponneur DPG 21 l.109)', () => {
     for (const id of ['hemorragique', 'empoisonne', 'en-flammes', 'extenue', 'brise', 'inconscient', 'munition-logee', 'carreau-de-harponneur', 'harpon-barbele']) {
       expect(isPersistentCondition(id, cat), id).toBe(true);
     }
@@ -47,7 +47,7 @@ describe('persistence — classement RAW des États', () => {
   });
   it('PARITÉ : les États déclarés persistants dans `etats.json` sont EXACTEMENT ceux du classement RAW', () => {
     // Le catalogue brut inclut Souillé, conservé jusqu’au nettoyage (CRB 042 l.47-49), et Paniqué (EER 084 l.77-85).
-    // Les États d'une coque : MDG 13 l.649, l.668-674, l.714, l.725, l.760 ; MSRC 07 l.72-105 ; de son moteur : MDG 12 l.326-351 ; MSRC 12 l.255-264 ; de ses bêtes : TOS 24 l.11 ; d'un véhicule : EDOC 07 l.280, l.343 ; d'un engin à vapeur : EW 17 l.20-36 ; EW 19 l.122, l.131.
+    // Les États d'une coque : MDG 69 l.15, MDG 70 l.19-25, l.64, l.74, l.108 ; MSRC 29 l.29-61 ; de son moteur : MDG 56 l.130-155 ; MSRC 39 l.248-257 ; de ses bêtes : TOS 24 l.11 ; d'un véhicule : EDOC 044 l.99, EDOC 047 l.34 ; d'un engin à vapeur : EW 17 l.20-36 ; EW 19 l.122, l.131.
     const declares = collectionDuCatalogue('etats', cat).filter((e) => e.persistsAfterCombat).map((e) => e.id).sort();
     expect(declares).toEqual([
       'besmirched', 'brise', 'carreau-de-harponneur', 'empoisonne', 'en-flammes', 'extenue', 'harpon-barbele', 'hemorragique', 'inconscient', 'munition-logee', 'panique',
@@ -61,7 +61,7 @@ describe('persistence — classement RAW des États', () => {
 });
 
 describe('persistence — carryOverState', () => {
-  it('un véhicule endommagé que l’on a forcé garde son délai (EDOC 07 l.280)', () => {
+  it('un véhicule endommagé que l’on a forcé garde son délai (EDOC 044 l.99)', () => {
     const c = baseCombatant({ conditions: [{ id: 'vehicule-endommage', value: 1 }, { id: 'vehicule-force', value: 1, roundsLeft: 3 }, { id: 'vehicule-incontrolable', value: 1, roundsLeft: 3 }] });
     expect(carryOverState(c, [], cat).conditions).toEqual([{ id: 'vehicule-endommage', value: 1 }, { id: 'vehicule-force', value: 1, roundsLeft: 3 }]);
   });
@@ -78,7 +78,7 @@ describe('persistence — carryOverState', () => {
     expect(s.conditions!.some((x) => x.id === 'extenue')).toBe(true);
     expect(s.conditions!.some((x) => x.id === 'surpris')).toBe(false);
   });
-  it('purge les effets bornés à la rencontre et ceux comptés en Turns, et garde l’effet d’un sort à durée en Rounds (LDB 10 l.364 ; CRB 021 l.63 ; CRB 021 l.199)', () => {
+  it('purge les effets bornés à la rencontre et ceux comptés en Turns, et garde l’effet d’un sort à durée en Rounds (LDB 10 l.362 ; CRB 021 l.63 ; CRB 021 l.199)', () => {
     const c = baseCombatant({ activeEffects: [] });
     const poser = (ops: GameOp[], defaultDurationRounds?: number) => applyOps(c, ops, { catalogue: cat, auteurId: 'x', idNeuf: idsDeTest, defaultDurationRounds });
     poser([{ op: 'effetDurable', effet: 'distrait', durationRounds: 2, finDeRencontre: true }]);
@@ -88,7 +88,7 @@ describe('persistence — carryOverState', () => {
     expect(c.activeEffects!.map((e) => e.duration.scale), 'prémisse : quatre effets posés').toEqual(['rounds', 'tours', 'tours', 'rounds']);
     expect(carryOverState(c, [], cat).activeEffects?.map((e) => [e.apAll, e.duration])).toEqual([[2, { scale: 'rounds', left: 3 }]]);
   });
-  it('un effet lié à une aire du champ de bataille finit avec la rencontre (LDB 46 l.119 ; HEPG 46 l.243)', () => {
+  it('un effet lié à une aire du champ de bataille finit avec la rencontre (LDB 46 l.122 ; HEPG 46 l.243)', () => {
     const c = baseCombatant({ activeEffects: [] });
     const aire = { x: 3, y: 3, altitude: 0, rayon: 2 };
     applyOps(c, [{ op: 'effetDurable', effet: 'brumes-tournoyantes', dansLAire: true }, { op: 'effetDurable', effet: 'distrait' }], { catalogue: cat, auteurId: 'x', idNeuf: idsDeTest, defaultDurationRounds: 4, aire });
@@ -118,7 +118,7 @@ describe('persistence — carryOverState', () => {
     expect(carryOverState(baseCombatant({ soinRencontreUtilise: true }), [], cat).soinRencontreUtilise).toBe(true);
     expect(carryOverState(baseCombatant({}), [], cat).soinRencontreUtilise).toBeUndefined();
   });
-  it('persiste la munition Empaleuse logée combat → hors-combat (LDB 62 l.250, #473)', () => {
+  it('persiste la munition Empaleuse logée combat → hors-combat (LDB 62 l.248, #473)', () => {
     const c = baseCombatant({
       conditions: [{ id: 'munition-logee', value: 2 }, { id: 'surpris', value: 1 }],
     });

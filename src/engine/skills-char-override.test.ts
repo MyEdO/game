@@ -16,7 +16,7 @@ const c = () =>
     skills: [], conditions: [], items: [], activeEffects: [], liveTraits: [],
   }) as unknown as Combatant;
 
-describe('testValue — Métier (Savoir) à l’Intelligence (LDB 09 l.358, règle optionnelle)', () => {
+describe('testValue — Métier (Savoir) à l’Intelligence (LDB 09 l.356, règle optionnelle)', () => {
   it('défaut : Métier utilise la Dextérité', () => {
     expect(testValue(c(), { skill: { id: 'metier' } }, undefined, parDefaut)).toBe(35);
   });

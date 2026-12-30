@@ -550,7 +550,7 @@ export const VISUELS = {
       },
     };
   },
-  /** Une lumière blanche aveuglante : ses rais, son cœur éclatant et un anneau qui chatoie. LDB 48 l.302 */
+  /** Une lumière blanche aveuglante : ses rais, son cœur éclatant et un anneau qui chatoie. LDB 48 l.300 */
   eblouissement: (x, pied, { couleur, echelle: k, graine }) => {
     const y = pied - CORPS * k;
     const r = hasard(graine);
@@ -586,7 +586,7 @@ export const VISUELS = {
       },
     };
   },
-  /** Une poussière d'or lourde qui tombe comme neige, sa lueur chaude, et qui se dépose en patine. VDM 05 l.134 */
+  /** Une poussière d'or lourde qui tombe comme neige, sa lueur chaude, et qui se dépose en patine. VDM 31 l.7 */
   'poussiere-d-or': (x, pied, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
     const grains = Array.from({ length: 34 }, () => ({ dx: (r() - 0.5) * 88, h: 60 + r() * 80, d: r() * 620, t: 1.3 + r() * 2.3, ph: r() * 6, sol: (r() - 0.5) * 18, b: bosses(r, 6, 0.5) }));
@@ -609,7 +609,7 @@ export const VISUELS = {
       },
     };
   },
-  /** Une brume grise et opaque qui rampe au ras du sol, et ses vrilles sombres. VDM 08 l.124 */
+  /** Une brume grise et opaque qui rampe au ras du sol, et ses vrilles sombres. VDM 49 l.5 */
   'brume-rampante': (x, pied, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
     const sens = r() < 0.5 ? 1 : -1;
@@ -641,7 +641,7 @@ export const VISUELS = {
       },
     };
   },
-  /** Trois griffes d'ambre qui lacèrent la cible, l'éclair du contact et leurs filaments rouge orangé. LDB 48 l.88, VDM 11 l.136 */
+  /** Trois griffes d'ambre qui lacèrent la cible, l'éclair du contact et leurs filaments rouge orangé. LDB 48 l.88, VDM 67 l.9 */
   'griffes-d-ambre': (x, pied, { couleur, echelle: k, graine }) => {
     const y = pied - CORPS * k;
     const r = hasard(graine);
@@ -687,7 +687,7 @@ export const VISUELS = {
       },
     };
   },
-  /** Des ronces vertes hérissées d'épines qui jaillissent du sol autour de la cible, sous une pluie fine de lueurs vertes. LDB 48 l.747 */
+  /** Des ronces vertes hérissées d'épines qui jaillissent du sol autour de la cible, sous une pluie fine de lueurs vertes. LDB 48 l.743 */
   ronces: (x, pied, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
     const tiges = gerbe(r, 7, { v: [16, 40], t: [44, 68], d: [0, 180] }).map((t) => ({ ...t, sens: r() < 0.5 ? -1 : 1 })).sort((a, b) => Math.sin(a.a) - Math.sin(b.a));
@@ -742,7 +742,7 @@ export const VISUELS = {
       },
     };
   },
-  /** Des lambeaux de suaire violets qui dérivent lentement, et le sable fin qui s'écoule. VDM 09 l.130, LDB 48 l.501 */
+  /** Des lambeaux de suaire violets qui dérivent lentement, et le sable fin qui s'écoule. VDM 55 l.9, LDB 48 l.499 */
   suaires: (x, pied, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
     const lambeaux = Array.from({ length: 4 }, (_, i) => ({ x0: (i - 1.5) * 26 + (r() - 0.5) * 12, y0: 24 + r() * 56, l: 34 + r() * 18, w: 9 + r() * 4, d: i * 90 + r() * 120, ph: r() * 6, dx: (r() - 0.5) * 30, penche: (r() - 0.5) * 0.6, bord: bosses(r, 8, 0.8) }));
@@ -786,7 +786,7 @@ export const VISUELS = {
       },
     };
   },
-  /** Une fange sombre et stagnante qui sourd du sol, ses bulles et ses reflets verdâtres. LDB 45 l.111 */
+  /** Une fange sombre et stagnante qui sourd du sol, ses bulles et ses reflets verdâtres. LDB 45 l.97 */
   bourbier: (x, pied, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
     const flaque = bosses(r, 11, 0.45);
@@ -824,7 +824,7 @@ export const VISUELS = {
       },
     };
   },
-  /** Le sol qui s'ouvre en une gueule de crocs et se referme sur la cible, et la gerbe rouge. ADE II 02 l.842 */
+  /** Le sol qui s'ouvre en une gueule de crocs et se referme sur la cible, et la gerbe rouge. ADE II 13 l.89 */
   'crocs-du-sol': (x, pied, { couleur, echelle: k, graine }) => {
     const r = hasard(graine);
     const n = 12;
@@ -1788,7 +1788,7 @@ export const TRAINEES = {
     };
   },
   /** Les traces d'un combattant repoussé qui glisse : deux sillons creusés dans le sol, et les mottes qu'ils rejettent.
-   *  LDB 62 l.272-274 */
+   *  LDB 62 l.270-272 */
   glissade: (chemin, { couleur, echelle: k, graine, dureeMs }) => {
     const r = hasard(graine);
     const le = leLongDe(chemin);

@@ -4,7 +4,6 @@ import { texteDeLaFaute } from '../../../../engine/fauteDeDonnee';
 import { refusDuTermeDeBareme } from '../../../../engine/modeleDeProgression';
 import type { PosteDeRecompense } from '../../../../engine/modeleDeProgression';
 import { z } from 'zod';
-import { structureDuDomaine } from '../interne/domaine';
 import { ref, idDe } from '../ref';
 import { descendre } from '../descente';
 import { marquerProduit } from '../interne/produits';
@@ -44,15 +43,13 @@ export const messageDeTermeDeJet = (f: unknown): string | undefined => {
  *  qui n'admettent que lui (`max` d'un Talent). */
 export const termeBonusDe = nommerChamps(z.strictObject({ bonusOf: charKeySchema }), { bonusOf: { label: "bonus de caractéristique" } });
 /** Le Maxi d'un Talent pris une fois par spécialisation ; `sum` borne ses prises, toutes spécialisations comprises, à la
- *  somme de ses Bonus. CRB 021 l.13 ; LDB 10 l.570 ; DPG 21 l.49, l.147-173 ;
- *  MDG 09 l.34-36 */
-export const maxiParSpecialisation = structureDuDomaine(nommerChamps(z.strictObject({ parSpecialisation: z.literal(1), sum: z.array(termeBonusDe).min(1).optional() }), { parSpecialisation: { label: 'Prises par spécialisation' }, sum: { label: 'somme' } }), {
-  raison: 'le Maxi « Specialisations only once each » n’appartient qu’à la fiche de Talent', ticket: 7376,
-});
-/** Le Maxi d'un Talent « Nombre de Sorts disponibles dans le Domaine de Magie du Chaos choisi » (`LDB 10 l.705`). */
+ *  somme de ses Bonus. CRB 021 l.13 ; LDB 10 l.568 ; DPG 21 l.49, l.147-173 ;
+ *  MDG 39 l.34-36 */
+export const maxiParSpecialisation = nommerChamps(z.strictObject({ parSpecialisation: z.literal(1), sum: z.array(termeBonusDe).min(1).optional() }), { parSpecialisation: { label: 'Prises par spécialisation' }, sum: { label: 'somme' } });
+/** Le Maxi d'un Talent « Nombre de Sorts disponibles dans le Domaine de Magie du Chaos choisi » (`LDB 10 l.701`). */
 export const maxiSortsDuDomaine = nommerNoeud(z.literal('sortsDuDomaine'), { label: 'Sorts du Domaine' });
 
-/** Le libellé de chaque poste du barème de récompense. LDB 51 l.234, l.242-249 ; CRB 076 l.129-138 ; LDB 05 l.795-841 ;
+/** Le libellé de chaque poste du barème de récompense. LDB 51 l.234, l.242-249 ; CRB 076 l.129-138 ; LDB 06 l.477-523 ;
  *  CRB 017 l.23-25 */
 export const posteDeRecompenseSchema = enumNomme({
   'seance/insuffisante': 'Séance, Performance insuffisante', 'seance/bonne': 'Séance, bonne Performance', 'seance/exceptionnelle': 'Séance, Performance exceptionnelle',
@@ -96,17 +93,17 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(nommerChamps(z.strictObject({ stacks: z.literal('self') }), { stacks: { label: "cumuls" } }), 'optionsDeFormule', 'stacks'),
       marquerProduit(nommerChamps(z.strictObject({ engagedAdvantageGap: z.literal(true) }), { engagedAdvantageGap: { label: "écart d’Avantage au contact" } }), 'optionsDeFormule', 'engagedAdvantageGap'),
       marquerProduit(nommerChamps(z.strictObject({ woundsDealt: z.literal(true) }), { woundsDealt: { label: "Blessures infligées" } }), 'optionsDeFormule', 'woundsDealt'),
-      // EDOC 07 l.347.
+      // EDOC 047 l.38.
       marquerProduit(nommerChamps(z.strictObject({ degatsDuCoup: z.literal(true) }), { degatsDuCoup: { label: "Dégâts du coup" } }), 'optionsDeFormule', 'degatsDuCoup'),
-      // MDG 15 l.33.
+      // MDG 78 l.33.
       marquerProduit(nommerChamps(z.strictObject({ blessuresMax: z.literal(true) }), { blessuresMax: { label: "Blessures maximales" } }), 'optionsDeFormule', 'blessuresMax'),
-      // AA 10 l.127.
+      // AA 77 l.35.
       marquerProduit(nommerChamps(z.strictObject({ blessuresRestantes: z.literal(true) }), { blessuresRestantes: { label: "Blessures restantes" } }), 'optionsDeFormule', 'blessuresRestantes'),
       // #5347.
       marquerProduit(nommerChamps(z.strictObject({ misHorsDeCombat: z.literal(true), victime: z.string().min(1).optional() }), { misHorsDeCombat: { label: "mis hors de combat" }, victime: { label: "combattant", texte: { regime: "technique" } } }), 'optionsDeFormule', 'misHorsDeCombat'),
-      // MDG 15 l.245.
+      // MDG 79 l.165.
       marquerProduit(nommerChamps(z.strictObject({ tailleDuNavire: z.literal(true) }), { tailleDuNavire: { label: "Taille du navire" } }), 'optionsDeFormule', 'tailleDuNavire'),
-      // MDG 15 l.246 ; Salzenmund 69 l.46.
+      // MDG 79 l.166 ; Salzenmund 69 l.46.
       marquerProduit(nommerChamps(z.strictObject({ valeurCargaison: z.union([z.literal(true), z.literal('illicite')]) }), { valeurCargaison: { label: "valeur de la cargaison" } }), 'optionsDeFormule', 'valeurCargaison'),
       // LDB 51 l.232-249 ; CRB 076 l.127-138.
       marquerProduit(termeDeBareme, 'optionsDeFormule', 'bareme'),
@@ -114,7 +111,7 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
     // LDB 09 l.97 ; LRCC 23 l.197.
     ...(dialecte === 'tirage' ? [marquerProduit(nommerChamps(z.strictObject({ dr: z.union([z.literal(true), z.literal('incantation'), z.literal('option'), z.literal('auteur')]) }), { dr: { label: "DR" } }), 'optionsDeFormule', 'dr')] : []),
     ...(dialecte === 'auDR' ? [marquerProduit(nommerChamps(z.strictObject({ dr: z.union([z.literal(true), z.literal('incantation')]) }), { dr: { label: "DR" } }), 'optionsDeFormule', 'dr')] : []),
-    // MDG 15 l.244.
+    // MDG 79 l.164.
     ...(dialecte !== 'tirage' && dialecte !== 'lie' ? [] : [marquerProduit(nommerChamps(z.strictObject({ tire: z.string().min(1), de: dialecte === 'lie' ? formulaSchema : soi.optional() }), { tire: { label: "valeur liée", texte: { regime: "technique" } }, de: { label: "tirage" } }), 'optionsDeFormule', 'tire')]),
     // #6215 ; ISS 09 l.49.
     ...(dialecte === 'tirage' ? [marquerProduit(nommerChamps(z.strictObject({ surLaCible: soi }), { surLaCible: { label: "sur la cible" } }), 'optionsDeFormule', 'surLaCible')] : []),
@@ -127,9 +124,9 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(nommerChamps(z.strictObject({ paPortes: z.literal(true) }), { paPortes: { label: "PA portés" } }), 'optionsDeFormule', 'paPortes'),
       // CRB 021 l.592.
       marquerProduit(nommerChamps(z.strictObject({ paDuBouclier: z.literal(true) }), { paDuBouclier: { label: "PA du bouclier tenu" } }), 'optionsDeFormule', 'paDuBouclier'),
-      // MDG 11 l.215.
+      // MDG 53 l.72.
       marquerProduit(nommerChamps(z.strictObject({ etat: idDe('etat') }), { etat: { label: "pions d’un État", texte: { regime: "technique" } } }), 'optionsDeFormule', 'etat'),
-      // MSRC 04 l.171.
+      // MSRC 10 l.77.
       marquerProduit(nommerChamps(z.strictObject({ dosesDuJour: ref('trapping') }), { dosesDuJour: { label: "doses prises ce jour" } }), 'optionsDeFormule', 'dosesDuJour'),
       // HEPG 30.
       marquerProduit(nommerChamps(z.strictObject({ movement: z.literal(true) }), { movement: { label: "Mouvement" } }), 'optionsDeFormule', 'movement'),
@@ -141,7 +138,7 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
       marquerProduit(nommerChamps(z.strictObject({ skillOf: ref('skill') }), { skillOf: { label: "valeur de Compétence" } }), 'optionsDeFormule', 'skillOf'),
       // DPG 21 l.55, l.79.
       marquerProduit(nommerChamps(z.strictObject({ niveauDuTalent: ref('talent') }), { niveauDuTalent: { label: "niveau du Talent" } }), 'optionsDeFormule', 'niveauDuTalent'),
-      // LDB 23 l.118.
+      // LDB 23 l.116.
       marquerProduit(nommerChamps(z.strictObject({ tailleDuLieu: z.literal(true) }), { tailleDuLieu: { label: "Taille du lieu" } }), 'optionsDeFormule', 'tailleDuLieu'),
       // EW 18 l.7-9.
       marquerProduit(nommerChamps(z.strictObject({ reserve: enumNomme({ score: 'son score', marge: 'ce qui la sépare de son maximum' }) }), { reserve: { label: "réserve de son véhicule" } }), 'optionsDeFormule', 'reserve'),
@@ -152,9 +149,9 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
     ),
     marquerProduit(nommerChamps(z.strictObject({ rule: refRegleOptionnelle }), { rule: { label: "règle" } }), 'optionsDeFormule', 'rule'),
     marquerProduit(nommerChamps(z.strictObject({ sum: z.array(soi) }), { sum: { label: "somme" } }), 'optionsDeFormule', 'sum'),
-    // VDM 05.
+    // VDM 28-33.
     marquerProduit(nommerChamps(z.strictObject({ times: marquerProduit(nommerChamps(z.strictObject({ of: soi, facteur: soi }), { of: { label: "contenu" }, facteur: { label: "facteur" } }), 'optionsDeFormule', 'times.of') }), { times: { label: "multiplicateur" } }), 'optionsDeFormule', 'times'),
-    // AA 07 l.113 ; LDB 18 l.110.
+    // AA 46 l.45 ; LDB 18 l.110.
     marquerProduit(nommerChamps(z.strictObject({ minimum: z.number().int().nonnegative(), of: soi }), { minimum: { label: "minimum" }, of: { label: "contenu" } }), 'optionsDeFormule', 'minimum'),
     // LDB 85 l.324.
     marquerProduit(nommerChamps(z.strictObject({ parTranche: z.number().int().positive(), of: soi }), { parTranche: { label: "tranche" }, of: { label: "contenu" } }), 'optionsDeFormule', 'parTranche'),
@@ -199,13 +196,13 @@ const messageDuPrixLie = (f: unknown): string | undefined =>
     : messageDeTermeDeJet(f);
 
 /** `FormuleLiee` (`src/engine/ops/formules.ts`) — le prix d'un nœud `choix` : la grammaire sans tirage, plus la valeur liée
- *  qu'il DÉFINIT (`{tire, de}`), tirée à la porte au départ du Flow (`lierLesTirages`). MDG 15 l.244-246 */
+ *  qu'il DÉFINIT (`{tire, de}`), tirée à la porte au départ du Flow (`lierLesTirages`). MDG 79 l.164-166 */
 export const formuleLieeSchema: z.ZodType<FormuleLiee> = z.lazy(() => z.union(
   optionsDeFormule(formuleLieeSchema, 'lie') as [z.ZodType<unknown>, ...z.ZodType<unknown>[]],
   { error: (iss) => messageDuPrixLie(iss.input) },
 )) as z.ZodType<FormuleLiee>;
 
-/** Une `FormuleLiee`, ou la relecture `{tire}` d'une valeur que son Flow définit ailleurs (`tiragesDuFlow`). MDG 15 l.244-246 */
+/** Une `FormuleLiee`, ou la relecture `{tire}` d'une valeur que son Flow définit ailleurs (`tiragesDuFlow`). MDG 79 l.164-166 */
 export const formuleLieeOuRelueSchema: z.ZodType<FormuleLiee> = z.union([
   nommerNoeud(formuleLieeSchema, { label: 'quantité' }),
   nommerNoeud(nommerChamps(z.strictObject({ tire: z.string().min(1) }), { tire: { label: 'valeur liée relue', texte: { regime: 'technique' } } }), { label: 'valeur relue' }),

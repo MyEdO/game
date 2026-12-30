@@ -2,7 +2,7 @@
  * Un symptôme octroyé sans maladie, joué par le noyau : ses effets déclenchés comptent parmi les sources du porteur, sa fin
  * (`aLaFin`) se joue quand l'horloge le retire, l'échec de son Test quotidien s'applique au nom de l'objet qui l'octroie,
  * il se voit à la fiche et à la marque ; un dormeur réveillé par une attaque émet `onReveilDuDormeur`. CRB 040 l.7 ;
- * CRB 039 l.195-197 ; MSRC 04 l.258 ; #7294
+ * CRB 039 l.195-197 ; MSRC 10 l.157 ; #7294
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { findTrappingById } from '../data';

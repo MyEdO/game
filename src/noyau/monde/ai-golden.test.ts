@@ -188,7 +188,7 @@ describe('GOLDEN parité Lot 2 — cœur discrétionnaire (enumerate → score �
     expect(chooseEnemyAction(input(e, [h], { spells: [castable({ id: 'vortex-d-ames', landProb: () => 0.1, focusState: { rounds: 2, landProbNI0: () => 0.9 } })] }))).toEqual({ kind: 'focalisation', spell: 'vortex-d-ames' });
   });
 
-  it('focalisable MAIS adversaire au contact + arme de mêlée → ne focalise pas (risque d’interruption, LDB 46 l.144)', () => {
+  it('focalisable MAIS adversaire au contact + arme de mêlée → ne focalise pas (risque d’interruption, LDB 46 l.147)', () => {
     const e = mk('e', 'ennemis', { x: 5, y: 5 }, { weapons: [MELEE] });
     const adj = mk('adj', 'groupe', { x: 5, y: 6 });
     expect(chooseEnemyAction(input(e, [adj], { spells: [castable({ id: 'vortex-d-ames', landProb: () => 0.1, focusState: { rounds: 2, landProbNI0: () => 0.9 } })] })).kind).not.toBe('focalisation');
@@ -286,7 +286,7 @@ describe('GOLDEN — extensions op-driven (attaquer prime / pas de move parasite
     if (a.kind === 'deplacement') expect(chebyshev(a.to, { x: 8, y: 12 })).toBeGreaterThan(1); // STANDOFF, pas le contact
   });
 
-  // La nage (LDB 09 l.374 ; CRB 032 l.47) : `eau` partout, sauf les cases de `sec` et celles de `murs`.
+  // La nage (LDB 09 l.372 ; CRB 032 l.47) : `eau` partout, sauf les cases de `sec` et celles de `murs`.
   const auBordDeLEau = (sec: readonly string[], murs: readonly string[], e: Combatant, h: Combatant, siens: Combatant[] = [], extra: Partial<EnemyTurnInput> = {}) => {
     const s = emptyScene('scene-test', 16, 16), eaux = new Set(['eau']);
     s.layers[0].tiles = s.layers[0].tiles.map((t, i) => {

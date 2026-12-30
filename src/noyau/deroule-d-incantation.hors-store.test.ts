@@ -3,8 +3,8 @@
  * les étapes qu'aucune issue ni aucun fait ne dit (`etapeDuSort`), les étapes restées sans objet (`sortResiste`,
  * `sortSousLeNi`, `souffleSansType`, `imparfaiteAbsorbee`), et les lignes qu'une Vue ou un fait disent déjà, jouées sur le
  * flux réel du banc.
- * LDB 46 l.24, l.28-32, l.111, l.123-125, l.136, l.140 ; LDB 85 l.302 ; LDB 10 l.344, l.556 ; LDB 47 l.28-31, l.340, l.509 ;
- * LDB 40 l.36 ; LDB 14 l.219 ; LDB 43 l.139-145 ; LDB 12 l.160
+ * LDB 46 l.24, l.28-32, l.114, l.126-128, l.139, l.143 ; LDB 85 l.302 ; LDB 10 l.342, l.554 ; LDB 47 l.28-31, l.338, l.505 ;
+ * LDB 40 l.36 ; LDB 14 l.217 ; LDB 43 l.139-145 ; LDB 12 l.160
  */
 import { issueDeMarge } from '../engine/issueDeTest';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -68,7 +68,7 @@ const sort = (id: string, champs: Partial<Sort> = {}): Sort => ({
 const projectile = (id: string, champs: Partial<Sort>): Sort =>
   sort(id, { duration: { kind: 'instant' }, missile: true, effects: RIEN, ...champs });
 const talent = (id: string, combat: object) => ({ id, type: 'talents', label: id, max: 1, source: SOURCE, combat }) as never;
-const drapeau = (id: string, ref: string) => ({ type: 'reglesOptionnelles', id, label: id, ref, group: 'Magie', kind: 'flag', default: false }) as never;
+const drapeau = (id: string, ref: string) => ({ type: 'reglesOptionnelles', id, label: id, citation: ref, group: 'Magie', kind: 'flag', default: false }) as never;
 const enjeu = (id: string, cascade: 'combat' | 'flux') => ({ id, type: 'stakes', label: id, cascade, template: 'Enjeu de test.', form: 'descripteur', source: SOURCE }) as never;
 
 /** LDB 85 l.320, à la forme de sa donnée. */
@@ -80,10 +80,11 @@ const SOUFFLE = {
 
 const CAT = catalogueDeTest({
   'reglesOptionnelles.json': [
-    ...REGLES_DU_COMBAT, drapeau('magie-vdm-incantation', 'VDM 02 l.5-7'), drapeau('magie-sorcellerie', 'LDB 49 l.5'), drapeau('magie-vdm-environnementale', 'VDM 14 l.26'), drapeau('magie-tenue-du-vent', 'LDB 46 l.150'),
-    drapeau('combat-plafond-avantage-bi', 'LDB 14 l.197'),
-    { type: 'reglesOptionnelles', id: 'combat-plafond-avantage', label: 'Plafond d’Avantage', ref: 'LDB 14 l.198', group: 'Combat', kind: 'param', default: 10, min: 1, max: 20 },
-    { type: 'reglesOptionnelles', id: 'priere-repetee-peche', label: 'Péché d’une Prière répétée', ref: 'LDB 41 l.17', maison: 'fixture', group: 'Prières', kind: 'param', default: 1, min: 0, max: 3 }],
+    ...REGLES_DU_COMBAT, drapeau('magie-vdm-incantation', 'VDM 10 l.5-7'), drapeau('magie-sorcellerie', 'LDB 49 l.5'), drapeau('magie-vdm-environnementale', 'VDM 85 l.16'), drapeau('magie-tenue-du-vent', 'LDB 46 l.153'),
+    drapeau('combat-plafond-avantage-bi', 'LDB 14 l.195'),
+    { type: 'reglesOptionnelles', id: 'combat-plafond-avantage', label: 'Plafond d’Avantage', citation: 'LDB 14 l.196', group: 'Combat', kind: 'param', default: 10, min: 1, max: 20 },
+    { type: 'reglesOptionnelles', id: 'priere-repetee-peche', label: 'Péché d’une Prière répétée', citation: 'LDB 41 l.17', maison: 'fixture', group: 'Prières', kind: 'param', default: 1, min: 0, max: 3 }],
+  'skills.json': [{ id: 'focalisation', type: 'skills', label: 'Focalisation', characteristic: 'force-mentale', acces: 'avancee', source: SOURCE }, { id: 'langue', type: 'skills', label: 'Langue', characteristic: 'intelligence', acces: 'avancee', source: SOURCE }],
   'regles.json': [...LIVRE_DES_COMPETENCES['regles.json'], ...REGLES_DE_MAGIE],
   'surincantation.json': TABLES_DE_SURINCANTATION,
   'localisation.json': LOCALISATION_DU_COMBAT,
@@ -178,7 +179,7 @@ function valider(lanceur: Combatant, cible: Combatant, sort: string, result: Cas
 }
 const lancer = (...args: Parameters<typeof valider>): EntreeDuJournal[] => tranche(() => valider(...args));
 
-describe('effet d’Incantation Critique et Diction instinctive (LDB 46 l.28-32 ; LDB 10 l.344)', () => {
+describe('effet d’Incantation Critique et Diction instinctive (LDB 46 l.28-32 ; LDB 10 l.342)', () => {
   it('C1 : l’effet choisi est dit par l’issue, l’Imparfaite du double est absorbée par le Talent', () => {
     const H = pion('h', 'groupe', 0, [LANCEUR, DICTION]);
     const A = pion('a', 'groupe', 1);
@@ -251,7 +252,7 @@ describe('Sort résisté (LDB 12 l.160)', () => {
   });
 });
 
-describe('Attaques en chaîne (LDB 47 l.340)', () => {
+describe('Attaques en chaîne (LDB 47 l.338)', () => {
   /** H (BFM 1) en (0, 1), un ennemi lointain qui garde le combat ouvert, et `ennemis`. */
   const chaine = (ennemis: Combatant[]): Combatant => {
     const H = pion('h', 'groupe', 0, [LANCEUR], { characteristics: { 'force-mentale': 15 } } as Partial<Combatant>);
@@ -297,7 +298,7 @@ describe('Maladresse d’une Prière (LDB 40 l.46)', () => {
   });
 });
 
-describe('Vents convergents (LDB 46 l.123-125 ; LDB 14 l.219)', () => {
+describe('Vents convergents (LDB 46 l.126-128 ; LDB 14 l.217)', () => {
   /** H puis A lancent SF sur le même ennemi au même Round : la tranche du second. */
   const secondLancer = (a: Partial<Combatant> = {}): { tranche: EntreeDuJournal[]; A: Combatant; X: Combatant } => {
     const H = pion('h', 'groupe', 0, [LANCEUR]);
@@ -326,7 +327,7 @@ describe('Vents convergents (LDB 46 l.123-125 ; LDB 14 l.219)', () => {
   });
 });
 
-describe('Focalisation : composant et Harmonisation aethyrique (LDB 46 l.111, l.136, l.140 ; LDB 10 l.556)', () => {
+describe('Focalisation : composant et Harmonisation aethyrique (LDB 46 l.114, l.139, l.143 ; LDB 10 l.554)', () => {
   const focaliseur = (talents: string[], items: Combatant['items'] = []): Combatant => pion('h', 'groupe', 0, talents, {
     characteristics: { 'force-mentale': 30 }, spells: [S], items,
     skills: [{ id: 'focalisation', spec: 'feu', characteristic: 'force-mentale', advances: 10 }],
@@ -395,7 +396,7 @@ describe('Surincantation en Durée (LDB 47 l.28-31)', () => {
   });
 });
 
-describe('Sort Souffle (LDB 47 l.509 ; LDB 51 l.17)', () => {
+describe('Sort Souffle (LDB 47 l.505 ; LDB 51 l.17)', () => {
   it('C13 : hors combat, le Souffle reste sans place', () => {
     const H = pion('h', 'groupe', 0, [LANCEUR]);
     const A = pion('a', 'groupe', 1);

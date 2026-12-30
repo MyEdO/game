@@ -1,7 +1,7 @@
 import { enJours, auxDes, maladieAuxDes, tickDisease } from './maladie.testkit';
 /**
  * Tests comportementaux — Fièvre Cérébrale Pourpre + symptômes Délire / Gonflement
- * Source : EDO (L'Ennemi dans l'Ombre) Appendice 2, p. 145-147.
+ * Source : EDO (L'Ennemi dans l'Ombre) 81.
  *
  * Prouve :
  *  1. La maladie se contracte, produit les bons symptômes, et guérit correctement.
@@ -9,7 +9,7 @@ import { enJours, auxDes, maladieAuxDes, tickDisease } from './maladie.testkit';
  *  3. Les passifs combinés (Convulsions + Fièvre) pénalisent les bonnes caractéristiques.
  *  4. Le Test de fin Persistant (Difficile) résout la guérison sur réussite.
  *
- * NOTE — Tableaux d'exposition hydrique MSRC 16 : les 3 tableaux (Source d'eau, Blessures/États,
+ * NOTE — Tableaux d'exposition hydrique MSRC 54 : les 3 tableaux (Source d'eau, Blessures/États,
  * Maladies transmissibles) sont des données purement référentielles (toutes les maladies référencées
  * existent déjà dans maladies.json). Ils n'ont pas été câblés dans le moteur car aucun sous-système
  * d'exposition n'existe encore ; ils sont « not-yet-wired » et ne nécessitent pas de nouvelle entité.
@@ -31,8 +31,8 @@ const sick = (over: Partial<Combatant> = {}): Combatant =>
 
 // ── Maladie ────────────────────────────────────────────────────────────────────────────────────
 
-describe('Fièvre Cérébrale Pourpre — EDO App.2 p.145', () => {
-  it("contractDisease → incubation 1d10 HEURES (sous-journalière, EDO App.2) — vrai temps, plus arrondi à 0", () => {
+describe('Fièvre Cérébrale Pourpre — EDO 81 l.9-23', () => {
+  it("contractDisease → incubation 1d10 HEURES (sous-journalière) — vrai temps, plus arrondi à 0", () => {
     // incubation 1d10 heures (jet=5 → 300 min) : la dette « heures ≈ 0 jour » est levée → phase incubation.
     const dz = maladieAuxDes('fievre-cerebrale-pourpre', deFixe(5))!;
     expect(dz).not.toBeNull();
@@ -94,7 +94,7 @@ describe('Fièvre Cérébrale Pourpre — EDO App.2 p.145', () => {
 
 // ── Symptôme Délire ────────────────────────────────────────────────────────────────────────────
 
-describe('Symptôme Délire — EDO App.2 p.145', () => {
+describe('Symptôme Délire — EDO 81 l.25-38', () => {
   it("existe dans le catalogue avec id, label et source corrects", () => {
     const s = findSymptomById('delire');
     expect(s).toBeTruthy();
@@ -122,13 +122,13 @@ describe('Symptôme Délire — EDO App.2 p.145', () => {
 
 // ── Symptôme Gonflement ────────────────────────────────────────────────────────────────────────
 
-describe('Symptôme Gonflement — EDO App.2 folio 146', () => {
+describe('Symptôme Gonflement — EDO 81 l.40-46', () => {
   it("existe dans le catalogue avec id, label et source corrects", () => {
     const s = findSymptomById('gonflement');
     expect(s).toBeTruthy();
     expect(s!.id).toBe('gonflement');
     expect(s!.label).toBe('Gonflement');
-    // Folio MESURÉ au `data-folio` : le début de l'App.2 est folio 145 (marqueur l.56), mais le
+    // Folio MESURÉ au `data-folio` : le début de l'App.2 est folio 145 (marqueur l.55), mais le
     // symptôme Gonflement (l.143) suit le marqueur l.129 → folio 146. Son voisin Délire (l.127) reste
     // en 145 : les deux enjambent la coupure. La valeur 145 verrouillée ici venait du folio d'OUVERTURE
     // de l'appendice, pas de la page du symptôme — corrigée avec le stock (#1117 L0b).

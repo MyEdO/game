@@ -94,7 +94,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const armee = aTenir ? 'poste' : attaqueId;
       const next = !aTenir && battle.selectedAttack === attaqueId ? 'arme' : armee;
       set({ battle: { ...battle, action: null, selectedAttack: next, selectedSpellId: null, selectedSupportUid: undefined, sortLibre: undefined, preview: null }, ...refermer('pendingSiegeAim') });
-      // Pièce INDIRECTE servie (mortier/catapulte, AA 10 l.169/171) : ARMER l'option « Servir … » ouvre le PLACEUR
+      // Pièce INDIRECTE servie (mortier/catapulte, AA 78 l.35/37) : ARMER l'option « Servir … » ouvre le PLACEUR
       // DE CASE (le tir vise un point au sol, pas un combattant) ; le désarmer (retour à 'arme') le referme.
       if (next === armee) {
         const opt = availableAttacks(get().scene, active, battle, get().catalogue).find((o) => o.id === armee);
@@ -141,7 +141,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       set({ battle: { ...battle, action: null, preview: null } }); // referme le menu
       jouerLaManoeuvre(get, set, passe, active, { def, indice: 0 }, null, garanti(avantageDebite(battle, active, def), maneuverId, 'prix de la manœuvre admise'), active);
     },
-    // LDB 10 l.103 ; AA 13 l.17
+    // LDB 10 l.103 ; AA 86 l.17
     faireUnBattement: (foeId?: string) => {
       const battle = get().battle;
       if (!battle || battle.over || battle.acted) return; // l'Action de Battement est indisponible si déjà agi
@@ -150,7 +150,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const foes = battementFoes(active, battle, get().catalogue);
       startBattement(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
-    // LDB 10 l.364 ; AA 13 l.51 ; CRB 021 l.199
+    // LDB 10 l.362 ; AA 86 l.51 ; CRB 021 l.199
     tenterDeDistraire: (foeId?: string) => {
       const { battle } = get();
       if (!battle || battle.over || battle.movementUsed > 0) return;
@@ -159,7 +159,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const foes = distraireFoes(get().scene, active, battle, get().catalogue);
       startDistraire(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
-    // LDB 10 l.306
+    // LDB 10 l.304
     tenterDeDesarmer: (foeId?: string) => {
       const battle = get().battle;
       if (!battle || battle.over || battle.acted) return;
@@ -168,7 +168,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const foes = adversairesADesarmer(active, battle.combatants, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue);
       startDesarmer(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
-    // AA 11 l.34-35
+    // AA 84 l.33-34
     tenterUnCoup: (coupId: IdDuCoupDAvantage, foeId?: string) => {
       const battle = get().battle;
       if (!battle || battle.over || battle.acted || !groupAdvantage(get().catalogue)) return;
@@ -201,7 +201,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       if (!active || !canTakeAction(active, get().catalogue)) return;
       startVisee(get, set, active);
     },
-    // Arme le mode de touche `mode`, ou le désarme : bascule, pas une Action. LDB 62 l.272-274 ; CRB 021 l.63 ; CRB 021 l.592
+    // Arme le mode de touche `mode`, ou le désarme : bascule, pas une Action. LDB 62 l.270-272 ; CRB 021 l.63 ; CRB 021 l.592
     basculerLeModeDeTouche: (mode: ModeDeTouche) => {
       const battle = get().battle;
       if (!battle || battle.over) return;
@@ -221,7 +221,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const armee = battle.stances?.[active.id] ?? {};
       set({ battle: { ...battle, stances: { ...battle.stances, [active.id]: { ...armee, [stance]: !armee[stance] } } } });
     },
-    // LDB 62 l.258 ; CRB 086 l.238
+    // LDB 62 l.256 ; CRB 086 l.238
     mettreFinALEntrave: (weaponUid: string) => {
       const battle = get().battle;
       if (!battle || battle.over) return;
@@ -235,7 +235,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       set({ battle: { ...b, action: null, log: prolonger(get(), b.log, evLines(journal, 'etat', active.id, undefined, entiteDAction('liberation-de-l-arme'))) } });
       bus.emit(EVT.SCENE_DIRTY);
     },
-    // PILONNAGE INDIRECT (« viser une case », AA 10 l.169/171) : la case d'impact est déposée par le placeur
+    // PILONNAGE INDIRECT (« viser une case », AA 78 l.35/37) : la case d'impact est déposée par le placeur
     // ('siege', commitPlacedZone). Ouvre la modale de tir de la pièce indirecte servie (`AttaqueDue.siege`) :
     // le JET de tir (DR) reste l'attaque NORMALE (Chance/Résilience par la cascade), mais la touche DÉTONE sur
     // la case — l'Explosion frappe tout le rayon (`resoudreLeCoup`). Cible-repère = ennemi le plus
@@ -310,7 +310,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const step = etapeDeFrenesie(get, active);
       if (step) ouvrirLEtape(get, set, step, t('fenetre.frenesie'));
     },
-    // ── Cumuler l'Avantage par une Compétence (LDB 09 l.305-308 : Intuition/Savoir/Survie → Int, Prière → Soc) ──
+    // ── Cumuler l'Avantage par une Compétence (LDB 09 l.303-306 : Intuition/Savoir/Survie → Int, Prière → Soc) ──
     // « Chaque Round que vous passez à [observer/prier]… réussissant un Test… vous gagnez +1 Avantage »
     // → une ACTION dont la modale de Test STANDARD (`testDeScene`) octroie l'Avantage plafonné
     // (`combatAdvantage` lu à sa validation). Data-driven : l'action n'existe que si `skillAdvantageCap`
@@ -325,11 +325,11 @@ export function gestesDAttaque(get: Get, set: Set) {
       const sd = entreeDe('skills', skillId, cat);
       // Le plafond est une DONNÉE PAR COMPÉTENCE (`SkillData.combatAdvantage.cap`, appliquée par
       // `skillAdvantageCap`) : Intuition relève de l'Initiative mais plafonne au Bonus d'Intelligence
-      // (LDB 09 l.304+308). L'enjeu nomme donc CETTE Caractéristique — id en donnée, label à l'affichage.
+      // (LDB 09 l.302+306). L'enjeu nomme donc CETTE Caractéristique — id en donnée, label à l'affichage.
       const capChar = sd?.combatAdvantage ? CHAR_LABELS[sd.combatAdvantage.cap] : '';
       set({ battle: { ...battle, action: null } });
       // COUTURE UNIQUE (`openSkillTest`) : l'observateur reste l'acteur imposé (`actorId`), et son
-      // Test est PERSONNEL — `noSupport` (LDB 09 l.308, LDB 12 l.197).
+      // Test est PERSONNEL — `noSupport` (LDB 09 l.306, LDB 12 l.197).
       openSkillTest(get, set,
         { skill: { id: skillId }, difficulty: 'intermediaire', label: libelleDElan('testDeCompetence', undefined, cat), noSupport: true, stake: combatStakeRef('competence-avantage', { entryId: skillId, values: { capChar } }, cat) },
         combatConditionCtx(active, {}, faitsDuLieu(get)), EMPTY_FLOW, EMPTY_FLOW,

@@ -8,9 +8,9 @@ type Tenue = Awaited<ReturnType<typeof gardeRobeDuModele>>;
 const heure = (m: number) => Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0');
 
 function formulaire(fiche: Habitant, modele: Modele, tenue: Tenue, cat: Catalogue, adresses: Map<string, AdresseDeVille>, trace: OperationsDuTrace) {
-  const { entreeDe, estFormeDeTete, formeDeTeteSchema, libelleDeValeur, lireLesHorairesDeVille, pieceRacine } = trace;
+  const { libelleDe, estFormeDeTete, formeDeTeteSchema, libelleDeValeur, lireLesHorairesDeVille, pieceRacine } = trace;
   const horaires = lireLesHorairesDeVille(fiche.id, fiche.horaires, adresses);
-  const label = (id: string) => entreeDe('gardeRobe', id, cat)?.label ?? id;
+  const label = (id: string) => libelleDe('gardeRobe', id, cat);
   const formes = modele.formesDeTete?.filter(estFormeDeTete) ?? [];
   const postes = horaires.flatMap(({ debut, fin, tournee }, i) => tournee.flatMap((etape, j) =>
     etape.poste ? [{ debut, fin, etape, i, j }] : []));

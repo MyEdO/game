@@ -1,3 +1,4 @@
+import { garanti } from '../../lib/garanti';
 import type { Combatant, ItemInstance, QualityInstance, EffectSource } from '../types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
@@ -85,8 +86,8 @@ export function giveTrappingLabel(
   cat: Catalogue = catalogueDuProcessus(),
 ): string {
   const id = give.objet?.id;
-  const fiche = id === undefined ? undefined : (resolveTrapping ?? trappingDuCatalogue(cat))(id);
-  const base = id ? fiche?.label ?? id : give.custom ?? 'Objet';
+  const fiche = id === undefined ? undefined : garanti((resolveTrapping ?? trappingDuCatalogue(cat))(id), id, 'objet donné');
+  const base = fiche?.label ?? give.custom ?? 'Objet';
   const nom = (give.identified === false ? nomDeLInconnu(fiche, cat) : undefined) ?? (id && give.objet?.spec ? refLabel('trappings', { id, spec: give.objet.spec }, base, cat) : base);
   return give.qty !== undefined && give.qty > 1 ? t('eff.lotDonne', { objet: nom, unites: give.qty }) : nom;
 }

@@ -8,7 +8,7 @@
  * Ce que ces cas verrouillent : la grandeur comparée est le NIVEAU DE COMPÉTENCE (`castingBaseValue`),
  * relu à sa source par les deux points de passage du chemin magie (`evaluateCasting` côté lanceur,
  * `counterspellOutcomeFrom` côté chanteur) — jamais la valeur TESTÉE, qui fond l'Avantage
- * (LDB 46 l.123-125), le contrecoup, le ward de circonstance et le Soutien (LDB 12 l.189).
+ * (LDB 46 l.126-128), le contrecoup, le ward de circonstance et le Soutien (LDB 12 l.189).
  * Les jets passent donc par la COMPOSITION RÉELLE (`resolveCasting`/`counterspellOutcomeFrom`), pas par
  * des `base` posés à la main.
  */
@@ -56,7 +56,7 @@ describe('LDB 12 l.160 — le chemin MAGIE départage sur le NIVEAU DE COMPÉTEN
     const avantage = mage(48, 15, { advantage: elanFixe(2)});
     expect(castingBaseValue(nu, incantationArcane(), CAT)).toBe(63);
     expect(castingBaseValue(avantage, incantationArcane(), CAT), 'l’Avantage est un modificateur, pas un Niveau de Compétence').toBe(63);
-    expect(castingValue(avantage, incantationArcane(), CAT), 'la valeur TESTÉE, elle, porte l’Avantage (LDB 46 l.123-125)').toBe(83);
+    expect(castingValue(avantage, incantationArcane(), CAT), 'la valeur TESTÉE, elle, porte l’Avantage (LDB 46 l.126-128)').toBe(83);
   });
 
   it('CONTRAT (a) : `resolveCasting.base` est la NUE — insensible à l’Avantage, au ward et à la Difficulté', () => {

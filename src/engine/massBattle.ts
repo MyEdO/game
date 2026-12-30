@@ -1,5 +1,5 @@
 /**
- * Le combat de masse (ADE II 08 l.13-321) : les armées et leur Puissance, la tenue d'une position, l'aléa, l'issue.
+ * Le combat de masse (ADE II 26 l.11-13, ADE II 27 l.3-42, ADE II 28 l.3-54, ADE II 29 l.3-212) : les armées et leur Puissance, la tenue d'une position, l'aléa, l'issue.
  * PUR et piloté par la donnée : les tables de bataille vivent dans `mass-battle.json`, les préparations et les Scènes sont
  * des `ActivityDef` (contextes 'bataille' et 'bataille-round') d'`activities.json`.
  */
@@ -12,18 +12,18 @@ import type { Difficulty } from './types';
 import { deDeLaTableTiree, findTableEntry, findTierEntry, type DeDeTable } from './tables';
 import { auQuantificateur, evalCondition, type ActorView } from './flowCore';
 
-/** ADE II 08 l.311-322 */
+/** ADE II 29 l.202-213 */
 export type HazardRow = EntreeDuDataset<'massBattleHazards'>;
 
 export const MIGHT_MIN = 0;
 export const MIGHT_MAX = 100;
 
-/** ADE II 08 l.24 */
+/** ADE II 27 l.10 */
 export function clampMight(m: number): number {
   return Math.max(MIGHT_MIN, Math.min(MIGHT_MAX, Math.round(m)));
 }
 
-/** Deux Puissances ramenées dans leurs bornes ; `decided` se juge sur l'écart brut. ADE II 08 l.34 */
+/** Deux Puissances ramenées dans leurs bornes ; `decided` se juge sur l'écart brut. ADE II 27 l.20 */
 export function normalizeMights(rawAlly: number, rawEnemy: number): Record<Equipe, number> & { decided: boolean } {
   const decided = Math.abs(rawAlly - rawEnemy) > 100;
   let a = rawAlly;
@@ -35,7 +35,7 @@ export function normalizeMights(rawAlly: number, rawEnemy: number): Record<Equip
 /** La Puissance de départ de deux camps, lue sur leurs membres debout : l'effectif donne la rangée de force relative, au
  *  palier du rapport en pourcentage, que le camp faible lit en miroir ; chaque aspect (`mightModifiers`) se juge membre par
  *  membre, vue en cible et en lanceur (`conditionLockCtx`), sous son quantificateur `who` ou sa `part`, et compte une fois
- *  par camp ; `apports`, celui des machines de guerre. ADE II 08 l.24-34, l.304 */
+ *  par camp ; `apports`, celui des machines de guerre. ADE II 27 l.10-20, ADE II 29 l.195 */
 export function puissancesDeDepart(
   allies: readonly ActorView[],
   ennemis: readonly ActorView[],
@@ -66,7 +66,7 @@ export function puissancesDeDepart(
   return fort === allies ? normalizeMights(puissanceFort, puissanceFaible) : normalizeMights(puissanceFaible, puissanceFort);
 }
 
-/** ADE II 08 l.120 */
+/** ADE II 29 l.11 */
 export function mightReduction(sl: number): number {
   return Math.max(5, 10 + sl);
 }
@@ -76,15 +76,15 @@ export function roundToStep(n: number, step: number): number {
   return step > 0 ? Math.round(n / step) * step : n;
 }
 
-/** La Difficulté que donne l'écart `gap` entre les armées, l'écart arrondi pour modificateur. ADE II 08 l.71 */
+/** La Difficulté que donne l'écart `gap` entre les armées, l'écart arrondi pour modificateur. ADE II 28 l.15 */
 export function gapDifficulty(gap: number, roundTo = 1): Difficulty {
   return difficultyFromModifier(roundToStep(gap, roundTo));
 }
 
-/** Ce que déclare une Scène qui se tient (`ActivityDef.hold`). ADE II 08 l.161-163 */
+/** Ce que déclare une Scène qui se tient (`ActivityDef.hold`). ADE II 29 l.52-54 */
 export interface BattleHold { breakpoint: number; maxRounds: number; enemyBonusPerHold: number }
 
-/** L'état d'une Scène qui se tient, gardé d'un Round de bataille à l'autre (`MassBattleState.sceneState`). ADE II 08 l.161-163 */
+/** L'état d'une Scène qui se tient, gardé d'un Round de bataille à l'autre (`MassBattleState.sceneState`). ADE II 29 l.52-54 */
 export interface HoldState {
   /** Le Point de rupture. */
   breakpoint: number;
@@ -99,7 +99,7 @@ export function initHoldState(): HoldState {
   return { breakpoint: 0, held: 0, broken: false };
 }
 
-/** L'issue d'un Round de tenue. ADE II 08 l.161-163 */
+/** L'issue d'un Round de tenue. ADE II 29 l.52-54 */
 export interface HoldResolution {
   next: HoldState;
   /** La position a tenu ce Round. */
@@ -110,12 +110,12 @@ export interface HoldResolution {
   nextEnemyBonus: number;
 }
 
-/** Le bonus de l'ennemi à son Test opposé après `heldSoFar` Rounds tenus. ADE II 08 l.163 */
+/** Le bonus de l'ennemi à son Test opposé après `heldSoFar` Rounds tenus. ADE II 29 l.54 */
 export function holdEnemyBonus(hold: BattleHold, heldSoFar: number): number {
   return Math.max(0, heldSoFar) * hold.enemyBonusPerHold;
 }
 
-/** Résout un Round de tenue sur le DR net `enemySL` de l'ennemi ; la Puissance qu'il y perd est l'issue de la Scène. ADE II 08 l.161-163 */
+/** Résout un Round de tenue sur le DR net `enemySL` de l'ennemi ; la Puissance qu'il y perd est l'issue de la Scène. ADE II 29 l.52-54 */
 export function resolveHoldRound(prev: HoldState, hold: BattleHold, enemySL: number): HoldResolution {
   const breakpoint = Math.max(0, prev.breakpoint + enemySL);
   const roundsElapsed = prev.held + 1;
@@ -130,7 +130,7 @@ export function resolveHoldRound(prev: HoldState, hold: BattleHold, enemySL: num
   };
 }
 
-/** ADE II 08 l.122 */
+/** ADE II 29 l.13 */
 export function rallyHealAmount(sl: number, enduranceBonus: number): number {
   return Math.max(0, sl) + Math.max(0, enduranceBonus);
 }
@@ -138,23 +138,23 @@ export function rallyHealAmount(sl: number, enduranceBonus: number): number {
 /** L'issue d'une bataille de masse : le camp qui l'emporte, ou l'égalité. */
 export type IssueDeLaBataille = Equipe | 'egalite';
 
-/** ADE II 08 l.124 */
+/** ADE II 29 l.15 */
 export function battleOutcome(puissanceAlliee: number, puissanceEnnemie: number): IssueDeLaBataille {
   if (puissanceAlliee === puissanceEnnemie) return 'egalite';
   return puissanceAlliee > puissanceEnnemie ? 'allie' : 'ennemi';
 }
 
-/** ADE II 08 l.19, l.124 */
+/** ADE II 27 l.5, ADE II 29 l.15 */
 export function isDestroyed(might: number): boolean {
   return might <= MIGHT_MIN;
 }
 
-/** ADE II 08 l.309-322 */
+/** ADE II 29 l.200-213 */
 export function battleHazard(roll: number, cat: Catalogue = catalogueDuProcessus()): HazardRow {
   return findTableEntry(collectionDuCatalogue('massBattleHazards', cat), roll);
 }
 
-/** ADE II 08 l.311 */
+/** ADE II 29 l.202 */
 export function deDAleaDeBataille(cat: Catalogue): DeDeTable | undefined {
   const doc = cat['mass-battle.json'];
   return doc && deDeLaTableTiree(doc.hazards);
@@ -163,11 +163,11 @@ export function deDAleaDeBataille(cat: Catalogue): DeDeTable | undefined {
 /** Spec d'amorçage d'une bataille (scénario de test / recette `__wfrp`). */
 export type MassBattleSpec = import('zod').z.infer<typeof import('../data/schemas/defs-scenes/effets').massBattleSpecSchema>;
 
-/** Une Scène de bataille est-elle un COMBAT tactique, qui engage tout le groupe dans une rencontre ? ADE II 08 l.137-145, l.219-225 */
+/** Une Scène de bataille est-elle un COMBAT tactique, qui engage tout le groupe dans une rencontre ? ADE II 29 l.28-36, l.110-116 */
 export const estUneSceneDeCombat = (scene: Pick<EntreeDuDataset<'activities'>, 'sceneKind'>): boolean => scene.sceneKind === 'combat' || scene.sceneKind === 'threat';
 
 /** Les Scènes de combat que les Scènes `ids`, et celles qu'elles imposent à leur issue, engagent sans que `rencontres` leur
- *  en désigne une. ADE II 08 l.217, l.219-225 */
+ *  en désigne une. ADE II 29 l.108, l.110-116 */
 export function scenesSansRencontre(ids: readonly string[], rencontres: MassBattleSpec['sceneEncounters'], cat: Catalogue): string[] {
   // Lue par l'id d'une Activité, une chaîne : la table des rencontres s'élargit à ses clés.
   const designees: Partial<Record<string, { id: string }>> = rencontres ?? {};

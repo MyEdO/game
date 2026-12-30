@@ -150,7 +150,7 @@ describe('Défense de manœuvre de zone — cascade influençable (héros) vs si
     expect(banc.getState().battle!.combatants.find((c) => c.id === E.id)!.wounds.current < before).toBe(reussi);
   });
 
-  it.each([{ cible: 'un personnage', forme: undefined, perte: 1 }, { cible: 'une structure', forme: 'structure', perte: 0 }] as const)('touche absorbée sur $cible : $perte Blessure — LDB 13 l.159 ; EDO 11 l.95', ({ forme, perte }) => {
+  it.each([{ cible: 'un personnage', forme: undefined, perte: 1 }, { cible: 'une structure', forme: 'structure', perte: 0 }] as const)('touche absorbée sur $cible : $perte Blessure — LDB 13 l.159 ; EDO 80 l.17', ({ forme, perte }) => {
     const { h1, ...pose } = setup();
     const E = reluDans(banc.getState, pose.E);
     E.pos = { x: 5, y: 10 }; E.traits = []; h1.traits = [{ id: 'souffle', value: 1 }]; poserLElan(h1, 2);

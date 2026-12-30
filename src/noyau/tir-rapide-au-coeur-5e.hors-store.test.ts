@@ -25,7 +25,7 @@ const DE_POING = 'de-poing-de-fixture';
 const TALENT = 'tir-rapide-de-fixture';
 const CAT = catalogueAvec({
   'qualities.json': [{ id: DE_POING, type: 'qualities', label: 'De poing', polarite: 'atout', subType: 'arme', desc: '', source: SOURCE }],
-  'talents.json': [{ id: TALENT, type: 'talents', label: 'Tir rapide de fixture', max: 1, test: null, desc: '', specs: [], source: SOURCE,
+  'talents.json': [{ id: TALENT, type: 'talents', label: 'Tir rapide de fixture', max: 1, desc: '', specs: [], source: SOURCE,
     combat: { strikeFirstRanged: true, attaqueAvantLeRound: { quality: { id: DE_POING } } } }],
 } as unknown as Parameters<typeof catalogueAvec>[0], JEU_DE_TEST_5E.composition);
 

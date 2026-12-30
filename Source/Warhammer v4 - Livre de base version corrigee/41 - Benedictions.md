@@ -210,8 +210,6 @@ Votre cible gagne +10 en Endurance.
 Votre cible gagne +10 en Initiative
 
 
-<span id="page-223-0" data-folio="222"></span>
-
-# DÉNOMINATION
+# <span id="page-223-0" data-folio="222"></span>DÉNOMINATION
 
 Chaque culte a ses propres noms pour chaque Bénédiction et Miracle – et parfois plus d'un. Par exemple, le Culte de Sigmar peut faire référence à la Bénédiction de Bataille sous l'appellation « La Litanie de la Colère de Sigmar », tandis que le Culte d'Ulric, lui, peut l'appeler « La Vive Morsure de l'Hiver ». Les mots prononcés seront différents, mais les effets seront au final les mêmes.

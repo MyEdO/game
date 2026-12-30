@@ -1192,9 +1192,9 @@ Le Talent **Rapid Reload** réduit de 1 le Rating du Flaw *Reload* de l'arme emp
 
 ### Lectures maison — équipe, plancher, équipage et interruption
 
-- **Arme d'équipe** (`AA 10 l.236-241`) : le CRB ne connaît pas ce Flaw d'Aux Armes. « Temps de recharge doublé » double le nombre d'Actions ; le –1 de Rapid Reload s'applique au Rating avant le doublement. Le Soutien de `AA 10 l.247` porte sur un Test qui n'existe plus au 5e et ne s'applique pas. Valeur maison révisable (#6163).
+- **Arme d'équipe** (`AA 79 l.11-16`) : le CRB ne connaît pas ce Flaw d'Aux Armes. « Temps de recharge doublé » double le nombre d'Actions ; le –1 de Rapid Reload s'applique au Rating avant le doublement. Le Soutien de `AA 79 l.22` porte sur un Test qui n'existe plus au 5e et ne s'applique pas. Valeur maison révisable (#6163).
 - **Plancher** : un Rating ramené à 0 ne demande aucune Action ; l'arme reste prête : le tir ou le changement de munition la recharge sur place (`dechargerApresUsage`). Valeur maison révisable (#6163).
-- **Équipage** : seules les Actions du porteur comptent ; la présence de l'équipage fait le temps (`AA 10 l.236-241`). Les servants sans tour propre d'une pièce de navire restent engagés sur leur coque comme au 4e (`MDG 12 l.444-460`, `MDG 14 l.39`, `MDG 14 l.53`). Valeur maison révisable (#6163).
+- **Équipage** : seules les Actions du porteur comptent ; la présence de l'équipage fait le temps (`AA 79 l.11-16`). Les servants sans tour propre d'une pièce de navire restent engagés sur leur coque comme au 4e (`MDG 58 l.7-23`, `MDG 72 l.34`, `MDG 72 l.48`). Valeur maison révisable (#6163).
 - **Interruption** : `CRB 086 l.296` ne remet pas le compte à zéro sur une blessure ; la remise à zéro du cœur 4e n'est pas convertie.
 
 **Sources RAW** :
@@ -1202,7 +1202,7 @@ Le Talent **Rapid Reload** réduit de 1 le Rating du Flaw *Reload* de l'arme emp
 - `CRB 086 l.294-296` — **Reload (Rating)** : autant d'Actions que le Rating, une de moins à coups restants
 - `CRB 021 l.496-498` — **Rapid Reload** : –1 au Rating du Flaw *Reload*
 - `CRB 034 l.9`, `CRB 034 l.39` — un Move et une Action par Turn ; tout Test est une Action
-- `AA 10 l.236-241`, `AA 10 l.247` — Arme d'équipe : temps de recharge doublé, Soutien du Test de rechargement
+- `AA 79 l.11-16`, `AA 79 l.22` — Arme d'équipe : temps de recharge doublé, Soutien du Test de rechargement
 
 > « Your weapon holds Rating shots, automatically reloading after each time you fire. When you use all your shots, you must fully reload the weapon using the normal rules. » — `CRB 086 l.266`
 

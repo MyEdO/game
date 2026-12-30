@@ -1,5 +1,5 @@
 /** L'élan du Test opposé de combat, au goulot des étapes et au Test déclenché jeté sur place.
- *  LDB 13 l.125 ; LDB 14 l.208, l.219 ; AA 11 l.24 ; CRB 037 l.11, l.17 */
+ *  LDB 13 l.125 ; LDB 14 l.206, l.217 ; AA 84 l.24 ; CRB 037 l.11, l.17 */
 import { describe, expect, it } from 'vitest';
 import type { Composition } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
@@ -51,7 +51,7 @@ describe('le verdict d’un Test opposé', () => {
     expect([elanDe(H), elanDe(E), !!H.gainedAdvThisRound]).toEqual([gagnant, perdant, marque]);
   });
 
-  it.each<Coeur>(['4e', '5e'])('%s, au plafond : le gain marque le Round sans rien ajouter (LDB 14 l.219)', (coeur) => {
+  it.each<Coeur>(['4e', '5e'])('%s, au plafond : le gain marque le Round sans rien ajouter (LDB 14 l.217)', (coeur) => {
     const { banc, H, E } = table(coeur);
     const plafond = Math.min(plafondDElan(H, banc.getState().catalogue), 50);
     poserLElan(H, plafond);
@@ -70,7 +70,7 @@ describe('le verdict d’un Test opposé', () => {
     expect([elanDe(H), elanDe(E)]).toEqual([2, 1]);
   });
 
-  it.each([[true, 1], [false, 0]] as const)('Avantage de groupe : le déclencheur seul gagne (AA 11 l.24), héros déclencheur %s', (declenche, gain) => {
+  it.each([[true, 1], [false, 0]] as const)('Avantage de groupe : le déclencheur seul gagne (AA 84 l.24), héros déclencheur %s', (declenche, gain) => {
     const { banc, H, E } = table('4e', { 'combat-aa-avantage-groupe': true });
     const avant = banc.getState().battle!.advantagePools!.groupe!;
     departagerLElan(banc.getState, { c: H, teste: FORCE }, { c: E, teste: FORCE }, { success: true }, { defenderMustWin: declenche });
@@ -103,7 +103,7 @@ describe('l’étape opposée, selon son genre et qui la déclenche', () => {
     ['contactDuSort', {}, [0, 0], [0, 1]],
     ['distraire', { defenderMustWin: true }, [1, 0], [0, 0]],
     [CONTRE_SORT_KIND, {}, [1, 0], [0, 0]],
-  ])('en Avantage de groupe, %s %o : le déclencheur seul gagne (AA 11 l.24)', (kind, meta, remportee, perdue) => {
+  ])('en Avantage de groupe, %s %o : le déclencheur seul gagne (AA 84 l.24)', (kind, meta, remportee, perdue) => {
     expect([jouee('4e', kind, true, meta, true), jouee('4e', kind, false, meta, true)]).toEqual([remportee, perdue]);
   });
 

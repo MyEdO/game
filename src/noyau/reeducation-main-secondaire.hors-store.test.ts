@@ -1,4 +1,4 @@
-/** LDB 18 l.243, l.263 ; LDB 10 l.50 ; CRB 038 l.260+272+280 ; CRB 021 l.25 ; CRB 036 l.170 ; #6164 ; #7595 */
+/** LDB 18 l.241, l.261 ; LDB 10 l.50 ; CRB 038 l.260+272+280 ; CRB 021 l.25 ; CRB 036 l.170 ; #6164 ; #7595 */
 import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -22,8 +22,8 @@ function catalogue(coeur: '4e' | '5e', aa = false, perLevel = 0) {
     'sizes.json': TAILLES_DU_BANC,
     'reglesOptionnelles.json': [
       ...REGLES_DES_FLUX,
-      { type: 'reglesOptionnelles', id: 'progression-mentor', label: 'Mentor', ref: 'LDB 07 l.89', group: 'Progression', kind: 'flag', default: false },
-      { type: 'reglesOptionnelles', id: 'progression-saut-de-niveau', label: 'Saut de niveau', ref: 'LDB 07 l.140', group: 'Progression', kind: 'flag', default: false },
+      { type: 'reglesOptionnelles', id: 'progression-mentor', label: 'Mentor', citation: 'LDB 07 l.89', group: 'Progression', kind: 'flag', default: false },
+      { type: 'reglesOptionnelles', id: 'progression-saut-de-niveau', label: 'Saut de niveau', citation: 'LDB 07 l.140', group: 'Progression', kind: 'flag', default: false },
     ],
     'regles.json': [{
       id: 'main-secondaire', type: 'regles', label: 'Malus de test', desc: '', source,

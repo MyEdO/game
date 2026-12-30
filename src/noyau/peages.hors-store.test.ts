@@ -1,6 +1,6 @@
 /**
  * Les péages d'un trajet (`peagesDuTrajet`) au devis du départ, sur un réseau routier de fixture.
- * EDOC 10 l.30-32 ; EDOC 05 l.240 ; MSRC 06 l.42-48 ; MyEdO/game#7624
+ * EDOC 059 l.7-9 ; EDOC 027 l.7 ; MSRC 23 l.7-13 ; MyEdO/game#7624
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
@@ -79,7 +79,7 @@ describe('Les péages d’un trajet (MyEdO/game#7624)', () => {
     expect(du(false, combattantDeTest({ id: 'coque', creatureId: bateau.id })), '3 passages').toEqual({ postes: 3 * 10 * metres, octrois: 12 });
   });
 
-  it('sans espacement, seules les écluses de la route se paient, au forfait du bateau (MSR 06 l.42)', () => {
+  it('sans espacement, seules les écluses de la route se paient, au forfait du bateau (MSR 40 l.5)', () => {
     const [route] = carte({ r1: { peage: { id: 'ecluse-de-fixture' }, ecluses: 2 } }).routes;
     const s = banc.getState();
     const bateau = s.catalogue['vehicles.json'].find((v) => v.ship?.longueurM && v.hull)!;

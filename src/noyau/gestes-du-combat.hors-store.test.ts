@@ -185,7 +185,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     expect(gestes(), 'le jet et la recharge').toEqual([['e', action('rechargement')], ['e', action('rechargement')]]);
   });
 
-  it('au tour de l’IA, Distraire nomme l’action `distraire` sur son jet (LDB 10 l.364)', () => {
+  it('au tour de l’IA, Distraire nomme l’action `distraire` sur son jet (LDB 10 l.362)', () => {
     const arme = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }] as never;
     const e = combattant({ id: 'e', camp: 'ennemis', pos: { x: 5, y: 5 }, weapons: arme, talents: [{ talentId: DISTRAIRE, times: 1 }] as never, skills: [{ id: 'athletisme', advances: 0 }] as never });
     const h = combattant({ id: 'h', pos: { x: 6, y: 5 }, weapons: arme, advantage: elanFixe(2) });
@@ -263,7 +263,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
 });
 
 /** Le coût d'une étape de geste (`payerLesActions`) : l'Action, sauf l'action source qui coûte le Mouvement
- *  (`coutAction`). LDB 13 l.23 ; LDB 10 l.364 */
+ *  (`coutAction`). LDB 13 l.23 ; LDB 10 l.362 */
 describe('le coût de l’étape d’un geste suit le `coutAction` de son action', () => {
   const arme = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }] as never;
   /** L'Action prise et le Mouvement dépensé de l'actif. */

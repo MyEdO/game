@@ -167,7 +167,7 @@ describe('la portée d’une cible en vol', () => {
     expect(decision(90)).not.toBe('tir');
   });
 
-  it('le Tir de zone lit la bande montée : Longue devient Extrême, l’Indice s’ôte des Dégâts (AA 08 l.93)', () => {
+  it('le Tir de zone lit la bande montée : Longue devient Extrême, l’Indice s’ôte des Dégâts (AA 49 l.17)', () => {
     const ajout = (altitude?: number) => {
       const hero = lancer(altitude);
       const weapon = { ...ARC, qualities: [{ id: 'tir-de-zone', value: 2 }] } as Weapon;
@@ -695,7 +695,7 @@ describe('ce qui se compte à une altitude', () => {
     expect([attaqueEnCours(g()), g().refus?.raison]).toEqual([null, expect.objectContaining({ motif: 'siegeSansCible' })]);
   });
 
-  it('le Feu ne compte que les flammes de son altitude (LDB 48 l.203)', () => {
+  it('le Feu ne compte que les flammes de son altitude (LDB 48 l.201)', () => {
     lancer(90);
     for (const id of ['q', 's']) poserLEtat(lu(id), 'en-flammes', id === 'q' ? 1 : 2, cat(), { auteur: null });
     lu('p').characteristics['force-mentale'] = lu('s').characteristics['force-mentale'] = 60;
@@ -703,7 +703,7 @@ describe('ce qui se compte à une altitude', () => {
     expect([bonus('p'), bonus('s')]).toEqual([10, 20]);
   });
 
-  it('un objet qui attire les Vents n’atteint que les lanceurs de son altitude (ADE II 04 l.181)', () => {
+  it('un objet qui attire les Vents n’atteint que les lanceurs de son altitude (ADE II 21 l.179)', () => {
     lancer(90);
     lu('s').items = [{ uid: 'autel', label: 'Bâton', kind: 'divers', qualities: [{ id: 'vents-tourbillonnants' }] }] as never;
     lu('s').pos = { x: 6, y: 5 };
@@ -713,7 +713,7 @@ describe('ce qui se compte à une altitude', () => {
     expect(expose()).toEqual([true, true]);
   });
 
-  it('une zone sans Corruption au sol ne protège pas qui la survole (LDB 48 l.393)', () => {
+  it('une zone sans Corruption au sol ne protège pas qui la survole (LDB 48 l.391)', () => {
     const { id } = Object.assign(lancer(90), { altitude: 90, pos: { x: 5, y: 5 } });
     banc.setState({ battle: { ...g().battle!, zones: [{ label: fixtureText('Protection'), tiles: [{ x: 5, y: 5 }], duration: { scale: 'rounds', left: 3 }, noCorruption: true }] } });
     const gain = () => faitDuGainDeCorruption(g(), lu(id), 2, cat())?.valeur;

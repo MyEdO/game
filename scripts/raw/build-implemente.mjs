@@ -32,8 +32,8 @@ export const APP_ROOT_MODULES = [
  *  par son entrée, et le code commun que ce contenu tire. */
 const closureDeLApplication = () =>
   clotureDImports(APP_ROOT_MODULES, { retenir: (abs) => RACINES_DU_CODE.some((racine) => abs.includes(`/${racine}/`)), porte: porteDeTousLesProjets })
-// Fenêtre de match en lignes : comble le décalage folio↔fiche (ex. `MSRC 16 l.103-105` contre la
-// plage folio `l.65-105`) ; `renderBlock` accepte `ctx.tol`. Le bruit des pages-catalogues denses
+// Fenêtre de match en lignes : comble le décalage folio↔fiche (ex. `MSRC 55 l.45-47` contre la
+// plage folio `MSRC 55 l.8-47`) ; `renderBlock` accepte `ctx.tol`. Le bruit des pages-catalogues denses
 // vient de la plage FOLIO, pas de TOL (#434).
 export const TOL = 10
 
@@ -292,7 +292,7 @@ export function parseFiche(relatif, content) {
       exigerChampPourLaPreuve()
       nearestHeading = h[2].trim()
       if (h[1].length === 2) pending = []
-      // Réfs portées par la ligne de heading (`### Racine des Tombes (MSRC 04 l.204-229)`) : rattachées
+      // Réfs portées par la ligne de heading (`### Racine des Tombes (MSRC 10 l.107-129)`) : rattachées
       // au segment que ce heading OUVRE (dans `pending`, consommé par le prochain champ) — jamais au
       // topic précédent (son champ a déjà vidé `pending`). Corrige les topics dont la SEULE réf vit
       // dans leur titre (sinon `refs = []`, « non implémenté » mécanique quel que soit le code).

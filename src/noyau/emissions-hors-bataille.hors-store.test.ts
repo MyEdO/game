@@ -23,7 +23,7 @@ afterEach(() => {
 poserLesTraitsDuBannissement();
 
 describe('émissions du coup encaissé hors bataille (#3984)', () => {
-  it('arme Immobilisante (Fouet) : la touche pose Empêtré (`onHit`) : LDB 62 l.258', () => {
+  it('arme Immobilisante (Fouet) : la touche pose Empêtré (`onHit`) : LDB 62 l.256', () => {
     const { banc, H, E } = horsBataille(testScene());
     const res = frapper(banc, E, H, [23, 95], armeDeTest('fouet'));
     expect(res.hit).toBe(true);

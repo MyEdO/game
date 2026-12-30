@@ -9,7 +9,7 @@ import { SANS_CONVALESCENCE } from '../../grammaire/sousListes';
 import { enumNomme, graviteDeFractureSchema } from '../../grammaire/valeurs/enums';
 import { estObjet } from '../../../../lib/objet.mjs';
 
-/** LDB 18 l.247/251/273/277/281 */
+/** LDB 18 l.245/249/271/275/279 */
 const cumulSchema = nommerChamps(z.strictObject({
   portee: z.enum(['localisation', 'porteur']),
   max: z.number().int().positive().optional(),
@@ -32,7 +32,7 @@ const cumulSchema = nommerChamps(z.strictObject({
 export const protheseSchema = ref('trapping', { cancels: nommerNoeud(enumNomme({ all: 'toute la séquelle', movement: 'le Mouvement', deuxMains: 'l’usage des deux mains' }), { nom: 'Annulations' }), partieDeJambe: nommerNoeud(enumNomme({ pied: 'le pied seul' }).optional(), { nom: 'Partie remplacée' }) });
 
 /** Une fiche à convalescence (`kind`) ne porte aucun `cumul` : l'agrégat d'un cumul l'instancie sans convalescence
- *  (`aggregateCumul` → `traumaById`). LDB 18 l.202, l.247 */
+ *  (`aggregateCumul` → `traumaById`). LDB 18 l.200, l.245 */
 type CumulOuConvalescence = { kind?: undefined } | { kind: string; cumul?: undefined };
 
 export const file = 'traumas.json';

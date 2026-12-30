@@ -1,4 +1,4 @@
-/** #3578 L1 ; LDB 05 l.514-531. */
+/** #3578 L1 ; LDB 06 l.198-215. */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../../catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../../catalogue/references';

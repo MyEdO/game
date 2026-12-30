@@ -107,7 +107,7 @@ function gestesDuVerrou(s: Jeu & Partial<CatalogueDeLaPartie>, p: RoomPortal | P
     : [{ libelle: t('arete.porteVerrouillee'), gestes: [gesteDeLaPorte(p.id)], refus: { motif: 'porteVerrouillee' } }];
 }
 
-/** Le geste qui ouvre ou ferme les volets `p`, et ce qui l'empêche (`refusDesVolets`). MDG 12 l.364 */
+/** Le geste qui ouvre ou ferme les volets `p`, et ce qui l'empêche (`refusDesVolets`). MDG 56 l.168 */
 function gesteDesVolets(s: Jeu & Partial<CatalogueDeLaPartie>, { id, kind }: VoletsAuContact): GesteDExploration {
   const refus = refusDesVolets(s);
   return { libelle: t(kind === 'volets-clos' ? 'arete.ouvrirLesVolets' : 'arete.fermerLesVolets'), gestes: [gesteDeLaPorte(id)], ...(refus ? { refus } : {}) };

@@ -53,7 +53,7 @@ export const ouvrir = (graine: number, coeur?: Coeur, richesse = JEU.richesseDeD
   ({ ...ouvrirAuGroupe(entreesDuJeu(graine, JEU.composition.regles, coeur), { ...JEU, richesseDeDepartDeCompagnie: richesse }, () => {}), lignes: 0, jour: null });
 
 /** Ce que chaque membre fait d'office de sa semaine, dans l'ordre : guérir l'esprit qui souffre, monter de niveau, s'entraîner au
- *  combat. Valeurs d'adaptation MyEdO/game#7875 ; ADE II 04 l.219 ; CRB 048 l.43-45, l.74-76 ; LDB 23 l.205 */
+ *  combat. Valeurs d'adaptation MyEdO/game#7875 ; ADE II 21 l.218 ; CRB 048 l.43-45, l.74-76 ; LDB 23 l.203 */
 const SEMAINE = ['convalescence', 'avancement-de-carriere-5e', 'entrainement-au-combat-5e', 'entrainement-au-combat'];
 
 /** La campagne du projet sous le contenu `jeu`, sa carte et ses compagnies de départ, que sa page joue et observe. */

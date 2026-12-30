@@ -1,14 +1,13 @@
 /**
  * L'OUVRAGE qu'une Activité fait mener à un héros d'un interlude à l'autre (`activities.json › ouvrage`, MyEdO/game#7490) : un
  * objet du catalogue, coté par le barème d'Artisanat (`regles.json › artisanat`), un travail à DR fixe que ses options cotent,
- * ou une rune sur un objet possédé. Lu par `engine/ouvrages.ts` et `noyau/interlude/`. LDB 23 l.76-102 ; CRB 048 l.98-127 ;
+ * ou une rune sur un objet possédé. Lu par `engine/ouvrages.ts` et `noyau/interlude/`. LDB 23 l.74-100 ; CRB 048 l.98-127 ;
  * LSS 42 l.15-73 ; DPG 33 l.7-19
  */
 import { z } from 'zod';
 import { sceneFlowSchema } from '../defs-scenes/effets';
 import { champsDAcces, META_DE_L_ACCES, refuserLAccesMuet } from './acces';
 import { listeCle } from './collection-cle';
-import { structureDuDomaine } from './interne/domaine';
 import { sujetDuJetSchema } from './mecanique/valeursDOp';
 import { nommerChamps, variante } from './meta';
 import { ref, refOuSpec } from './ref';
@@ -17,14 +16,12 @@ import { difficultySchema } from './valeurs/difficulte';
 import { echelonDeStatutSchema, favorLevelSchema } from './valeurs/recolte';
 import { moneyPartialSchema } from './valeurs/monnaie';
 
-const admission = (raison: string) => ({ raison, ticket: 7490 });
-
-const gammeDArtisanatSchema = structureDuDomaine(nommerChamps(z.strictObject({ gamme: echelonDeStatutSchema, dr: z.number().int().positive() }), {
+const gammeDArtisanatSchema = nommerChamps(z.strictObject({ gamme: echelonDeStatutSchema, dr: z.number().int().positive() }), {
   gamme: { label: 'Gamme', hint: 'La plus forte pièce du prix listé' }, dr: { label: 'DR' },
-}), admission('les DR d’une gamme de prix : seul le barème d’Artisanat en compte'));
+});
 
-/** Ce que cote un ouvrage d'Artisanat. LDB 23 l.76-95 ; CRB 048 l.100-127 */
-export const baremeDArtisanatSchema = structureDuDomaine(nommerChamps(z.strictObject({
+/** Ce que cote un ouvrage d'Artisanat. LDB 23 l.74-93 ; CRB 048 l.100-127 */
+export const baremeDArtisanatSchema = nommerChamps(z.strictObject({
   gammes: listeCle(gammeDArtisanatSchema, 'gamme', { min: { taille: 1, message: 'le barème cote chaque gamme de prix' } }),
   difficulties: z.record(availabilitySchema, difficultySchema),
   drParAtout: z.number().int().positive(),
@@ -34,13 +31,13 @@ export const baremeDArtisanatSchema = structureDuDomaine(nommerChamps(z.strictOb
   difficulties: { label: 'Difficultés', hint: 'Par Disponibilité de l’objet' },
   drParAtout: { label: 'DR par Atout' },
   partDuPrix: { label: 'Matériaux', hint: 'La part du prix de l’objet, en pour cent' },
-}), admission('le barème d’Artisanat : seule sa fiche de `regles.json` le déclare'));
+});
 
-const donDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({ objet: ref('trapping'), unites: z.number().int().positive().optional() }), {
+const donDOuvrageSchema = nommerChamps(z.strictObject({ objet: ref('trapping'), unites: z.number().int().positive().optional() }), {
   objet: { label: 'Objet' }, unites: { label: 'Unités' },
-}), admission('l’objet que donne un ouvrage à DR fixe : seule l’Activité qui le mène le déclare'));
+});
 
-const valeurDOptionSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const valeurDOptionSchema = nommerChamps(z.strictObject({
   id: z.string().min(1),
   label: z.string().min(1).optional(),
   dr: z.number().int().optional(),
@@ -70,9 +67,9 @@ const valeurDOptionSchema = structureDuDomaine(nommerChamps(z.strictObject({
   activites: { label: 'Activités', hint: 'Que prend son premier Test, préparation comprise ; absent : une' },
   acheve: { label: 'À l’achèvement' },
   ...META_DE_L_ACCES,
-}), admission('une option d’un ouvrage à DR fixe : seule l’Activité qui le mène en déclare'));
+});
 
-const groupeDOptionsSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const groupeDOptionsSchema = nommerChamps(z.strictObject({
   id: z.string().min(1),
   label: z.string().min(1),
   auPlus: z.number().int().positive().optional(),
@@ -82,30 +79,30 @@ const groupeDOptionsSchema = structureDuDomaine(nommerChamps(z.strictObject({
   label: { label: 'Libellé', texte: { regime: 'designation' } },
   auPlus: { label: 'Au plus', hint: 'Combien s’en prennent, de zéro à ce nombre ; absent : une et une seule, la première ouverte d’office' },
   valeurs: { label: 'Options' },
-}), admission('un groupe d’options d’un ouvrage à DR fixe : seule l’Activité qui le mène en déclare'));
+});
 
-const voieDEquipeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const voieDEquipeSchema = nommerChamps(z.strictObject({
   ...sujetDuJetSchema.pick({ skill: true }).required().shape,
   difficulty: difficultySchema.optional(),
-}), { skill: { label: 'Compétence' }, difficulty: { label: 'Difficulté' } }), admission('le Test que tient un seul de l’équipe d’un ouvrage : seule l’Activité qui le mène le déclare'));
+}), { skill: { label: 'Compétence' }, difficulty: { label: 'Difficulté' } });
 
-const aideDEquipeSchema = structureDuDomaine(nommerChamps(z.strictObject({ sorte: ref('serviceDeLieu'), marque: z.string().min(1) }), {
+const aideDEquipeSchema = nommerChamps(z.strictObject({ sorte: ref('serviceDeLieu'), marque: z.string().min(1) }), {
   sorte: { label: 'Établissement' }, marque: { label: 'Ses gens', texte: { regime: 'technique' } },
-}), admission('les gens qui aident l’équipe d’un ouvrage : seule l’Activité qui le mène les déclare'));
+});
 
-const equipeDOuvrageSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const equipeDOuvrageSchema = nommerChamps(z.strictObject({
   voie: voieDEquipeSchema.optional(),
   aide: aideDEquipeSchema.optional(),
 }), {
   voie: { label: 'Test d’un seul équipier', hint: 'Celui qu’un seul de l’équipe, toujours le même, peut tenter au lieu de ceux de l’Activité' },
   aide: { label: 'Aide de gens', hint: 'Une séance faite, chaque personne de cette marque, dans la même ville, ajoute 1 DR à la clôture de l’interlude' },
-}), admission('l’équipe d’un ouvrage que plusieurs héros poursuivent : seule l’Activité qui le mène en déclare'));
+});
 
-const rendementSchema = structureDuDomaine(nommerChamps(z.strictObject({ parDR: z.number().int().positive(), max: z.number().int().positive() }), {
+const rendementSchema = nommerChamps(z.strictObject({ parDR: z.number().int().positive(), max: z.number().int().positive() }), {
   parDR: { label: 'Par DR (%)' }, max: { label: 'Au plus (%)' },
-}), admission('les unités qu’ajoutent les DR du Test qui achève un ouvrage : seule l’Activité qui le mène les déclare'));
+});
 
-const ouvrageFixeSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const ouvrageFixeSchema = nommerChamps(z.strictObject({
   cote: z.literal('fixe'),
   dr: z.number().int().min(0).optional(),
   prealable: difficultySchema.optional(),
@@ -140,13 +137,14 @@ const ouvrageFixeSchema = structureDuDomaine(nommerChamps(z.strictObject({
   equipe: { label: 'Équipe', hint: 'Présente : les autres héros du groupe le poursuivent aussi' },
   when: { label: 'condition', hint: 'Pour le commencer' },
   refus: META_DE_L_ACCES.refus,
-}), admission('un ouvrage à DR fixe : seule l’Activité qui le mène le déclare'));
+});
 
-const ouvrageDuCatalogueSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const ouvrageDuCatalogueSchema = nommerChamps(z.strictObject({
   cote: z.literal('bareme'),
-}), { cote: { label: 'Cote', hint: 'L’objet du catalogue que choisit l’artisan, coté par le barème d’Artisanat' } }), admission('l’ouvrage d’Artisanat : seule l’Activité qui le mène le déclare'));
+}), { cote: { label: 'Cote', hint: 'L’objet du catalogue que choisit l’artisan, coté par le barème d’Artisanat' } });
 
-const ouvrageDeRuneSchema = structureDuDomaine(nommerChamps(z.strictObject({
+/** La gravure d’une rune. */
+const ouvrageDeRuneSchema = nommerChamps(z.strictObject({
   cote: z.literal('rune'),
   difficulties: z.record(enumNomme({ ordinaire: 'Ordinaire', majeure: 'Maîtresse' }), difficultySchema),
   /** DPG 33 l.19 */
@@ -158,7 +156,7 @@ const ouvrageDeRuneSchema = structureDuDomaine(nommerChamps(z.strictObject({
   difficulties: { label: 'Difficultés', hint: 'D’une rune ordinaire, ou maîtresse' },
   outilsDe: { label: 'Métier des outils', hint: 'Le Métier dont il faut les outils et l’atelier' },
   faveur: { label: 'Faveur due', hint: 'Une par ouvrage engagé dans l’atelier d’autrui' },
-}), { raison: 'la gravure d’une rune : seule l’Activité qui la mène la déclare', ticket: 7464 });
+});
 
 /** L'ouvrage que mène une Activité : ce qui en fixe les DR (`cote`). */
 export const ouvrageDActiviteSchema = z.discriminatedUnion('cote', [

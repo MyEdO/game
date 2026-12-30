@@ -109,13 +109,11 @@ Dans cette optique, il quitte rapidement la région s'il découvre le complot vi
 
 La Décomposœil sanglante est une horrible maladie transmise par l'eau qui attaque les yeux et les canaux lacrymaux. Le malade pleure des larmes ensanglantées en continu et perd peu à peu la vue. Si cette maladie est rarement mortelle, elle laisse ses victimes affaiblies et mutilées.
 
-**Contraction :** échec à un Test d'**Endurance Facile (+40)** après
+**Contraction :** échec à un Test d'**Endurance Facile (+40)** après avoir bu de l'eau infectée.
 
-avoir bu de l'eau infectée. **Incubation :** 3d10 + 5 jours **Durée :** 3d10 + 8 jours
+**Incubation :** 3d10 + 5 jours **Durée :** 3d10 + 8 jours
 
-**Symptômes :** blessé, défaillance d'un organe (Yeux),
-
-persistant (Intermédiaire)
+**Symptômes :** blessé, défaillance d'un organe (Yeux), persistant (Intermédiaire)
 
 ## NOUVEAU SYMPTÔME : DÉFAILLANCE D'UN ORGANE
 

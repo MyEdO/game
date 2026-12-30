@@ -48,7 +48,7 @@ describe('transitionDuJeu — occupation des sièges', () => {
 });
 
 /**
- * Le maximum des Blessures suit ses porteurs (LDB 05 l.1000, LDB 48 l.23) à TOUTE écriture : chaque
+ * Le maximum des Blessures suit ses porteurs (LDB 06 l.682, LDB 48 l.23) à TOUTE écriture : chaque
  * combattant d'un champ remplacé est réconcilié, à chaque chemin dérivé du type `EtatDeJeu` ; le courant
  * suit le delta (LDB 48 l.27).
  */

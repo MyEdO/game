@@ -1,6 +1,6 @@
 /**
  * La nage aux deux cœurs, sur des fiches de fixture : eau profonde, noyade, Esquive et Course à la nage, sauvetage, à pied et
- * en selle ; rattrapage du saut. LDB 09 l.372-376 ; LDB 18 l.344-346 ; CRB 032 l.21, l.45-53 ; #6977
+ * en selle ; rattrapage du saut. LDB 09 l.370-374 ; LDB 18 l.342-344 ; CRB 032 l.21, l.45-53 ; #6977
  */
 import { describe, expect, it } from 'vitest';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -77,7 +77,7 @@ function rive(): Scene {
   return s;
 }
 
-describe.each(COEURS)('La nage, au cœur %s (LDB 09 l.372-376 ; CRB 032 l.45-49)', (coeur) => {
+describe.each(COEURS)('La nage, au cœur %s (LDB 09 l.370-374 ; CRB 032 l.45-49)', (coeur) => {
   it('qui sait nager entre dans l’eau, chaque case en coûtant deux ; les autres s’arrêtent à la rive', () => {
     const de = (over: object) => computeMoveReach(champ(coeur, [C('groupe', 'h', { x: 3, y: 2 }, over)], rive()).banc.getState as never);
     expect([de(NAGEUR).get('4,2'), de(NAGEUR).get('5,2'), de(NAGEUR).get('2,2')]).toEqual([2, 4, 1]);
@@ -180,7 +180,7 @@ describe('Le sauvetage d’un noyé (CRB 032 l.49)', () => {
   });
 });
 
-describe.each(COEURS)('Le groupe à la nage, au cœur %s (LDB 09 l.374-376 ; CRB 032 l.47)', (coeur) => {
+describe.each(COEURS)('Le groupe à la nage, au cœur %s (LDB 09 l.372-374 ; CRB 032 l.47)', (coeur) => {
   /** Une rivière de deux colonnes, en 4 et 5, et le groupe `party` au bord, en (3,2). */
   function auBord(party: Combatant[], partyPos = { x: 3, y: 2 }): Banc {
     const s = emptyScene('riviere', 9, 5);

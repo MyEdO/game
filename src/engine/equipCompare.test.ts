@@ -54,7 +54,7 @@ describe('compareEquip (accordéon « équiper » du marchand)', () => {
     expect(c.rows.find((r) => r.label === 'Allonge')!.trend).toBe('down');
   });
 
-  it('mêlée : une Pique (Considérable) allonge le bras face à une Moyenne (LDB 62 l.156-164)', () => {
+  it('mêlée : une Pique (Considérable) allonge le bras face à une Moyenne (LDB 62 l.154-162)', () => {
     const h = hero({ weapons: [{ uid: 'cur', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', qualities: [] }] });
     const c = compareDuBanc(it_({ label: 'Pique', damage: { plusBF: true, flat: 4 }, reach: 'Considérable' }), h);
     const allonge = c.rows.find((r) => r.label === 'Allonge')!;
@@ -62,7 +62,7 @@ describe('compareEquip (accordéon « équiper » du marchand)', () => {
     expect(allonge.trend).toBe('up');
   });
 
-  it('mêlée sans arme tenue : l’Allonge se compare aux mains nues (Personnelle, LDB 62 l.158)', () => {
+  it('mêlée sans arme tenue : l’Allonge se compare aux mains nues (Personnelle, LDB 62 l.156)', () => {
     const h = hero({ weapons: [{ ...unarmedWeapon(undefined, CAT), uid: 'mn' }] });
     const c = compareDuBanc(it_({ label: 'Pique', damage: { plusBF: true, flat: 4 }, reach: 'Considérable' }), h);
     const allonge = c.rows.find((r) => r.label === 'Allonge')!;

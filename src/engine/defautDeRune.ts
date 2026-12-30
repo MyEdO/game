@@ -33,7 +33,7 @@ export interface RuneReveillee { objet: string; rune: string; action?: string }
 
 type MomentDuCombat = { round: number; turn: number; actionsDePlus?: number; actionsImmediates?: { readonly reprise?: string | null }; runesReveillees?: readonly RuneReveillee[] };
 
-/** L'Action en cours : son Round, son Tour et son rang dans le Tour, ou hors du tour. ADE II 04 l.238 ; VDM 04 l.349 */
+/** L'Action en cours : son Round, son Tour et son rang dans le Tour, ou hors du tour. ADE II 21 l.236 ; VDM 27 l.98 */
 export const actionEnCours = ({ round, turn, actionsDePlus = 0, actionsImmediates }: MomentDuCombat): string =>
   `${round}/${turn}/${actionsImmediates?.reprise === undefined ? actionsDePlus : 'immediate'}`;
 
@@ -75,7 +75,7 @@ export function usageCapricieux(it: ItemInstance, pouvoir: PouvoirRechargeable, 
 /** Ce que dit le réveil de la rune `id` de `it`. DPG 33 l.60 */
 export const direLeReveil = (it: ItemInstance, id: string, cat: Catalogue): EntreeDuJournal => dire(it, id, 'capricieuse', { moment: 'reveil' }, cat);
 
-/** Ce qui arrive à `it` par le défaut de sa rune `id`, au journal ; une rune que le groupe ignore ne se nomme pas. ADE II 04 l.154 */
+/** Ce qui arrive à `it` par le défaut de sa rune `id`, au journal ; une rune que le groupe ignore ne se nomme pas. ADE II 21 l.154 */
 const dire = (it: ItemInstance, id: string, issue: IssueDeDefaut, moment: MomentDuDefaut, cat: Catalogue): EntreeDuJournal =>
   entreeDeDonnee(it.qualities.some((q) => q.id === id && q.tue) ? { category: 'regles', id: 'runes-naines-regles' } : { category: 'qualities', id }, { nature: 'defautDeRune', objet: dataLabel(itemLabel(it, cat)), issue, ...moment });
 

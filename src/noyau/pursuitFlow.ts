@@ -150,11 +150,11 @@ export interface PursuitPayload extends CampsDePoursuite {
   manche: number;
   /** Ce que la prochaine fenêtre met en jeu : la course, l'une des deux décisions de l.94, ou l'Obstacle du meneur (l.117). */
   phase: 'terrain' | 'course' | 'choix-fuyards' | 'choix-poursuivants' | 'obstacle';
-  /** L'épreuve de la manche, tirée du lieu ; absente, la manche se court. LDB 15 l.119 */
+  /** L'épreuve de la manche, tirée du lieu ; absente, la manche se court. LDB 15 l.117 */
   epreuve?: string;
-  /** Le coureur qu'un adversaire gêne à la manche suivante. LDB 15 l.117 */
+  /** Le coureur qu'un adversaire gêne à la manche suivante. LDB 15 l.115 */
   gene?: string;
-  /** Le meneur de la manche, et ceux de l'autre camp qu'il peut gêner. LDB 15 l.117 */
+  /** Le meneur de la manche, et ceux de l'autre camp qu'il peut gêner. LDB 15 l.115 */
   meneur?: { id: string; adversaires: string[] };
   pris?: PursuitPris;
 }
@@ -184,10 +184,10 @@ export function pursuitOf(s: Jeu): PursuitPayload | null {
   return seq && seq.definition === PURSUIT_SEQUENCE ? seq.chargeUtile : null;
 }
 
-/** Les épreuves que la règle prête à une manche, selon le lieu. LDB 15 l.119 */
+/** Les épreuves que la règle prête à une manche, selon le lieu. LDB 15 l.117 */
 const epreuvesDuCatalogue = (cat: Catalogue): readonly EpreuveDePoursuite[] => entreeDe('regles', 'poursuite', cat)?.epreuvesDePoursuite?.epreuves ?? [];
 
-/** Les épreuves du lieu parmi lesquelles se tire une manche, dès la deuxième, sous leur règle optionnelle. LDB 15 l.119 */
+/** Les épreuves du lieu parmi lesquelles se tire une manche, dès la deuxième, sous leur règle optionnelle. LDB 15 l.117 */
 function epreuvesDuLieu(s: JeuLu, p: PursuitPayload): readonly EpreuveDePoursuite[] {
   if (!regleActive('poursuite-epreuves-du-terrain', catalogueDu(s))) return [];
   const role = roleDansLaPoursuite(s, p);
@@ -196,14 +196,14 @@ function epreuvesDuLieu(s: JeuLu, p: PursuitPayload): readonly EpreuveDePoursuit
 }
 
 /** La poursuite `p` rendue à sa manche suivante, dont le terrain se tire d'abord quand le lieu porte plusieurs épreuves.
- *  LDB 15 l.119 */
+ *  LDB 15 l.117 */
 function reprendreLaCourse(s: JeuLu, p: PursuitPayload): PursuitPayload {
   const possibles = epreuvesDuLieu(s, p);
   return possibles.length > 1 ? { ...p, epreuve: undefined, phase: 'terrain' } : { ...p, epreuve: possibles[0]?.id, phase: 'course' };
 }
 
 /** Les Compétences au choix de `h` à l'`epreuve` ; en selle ou à l'attelage, sa Compétence de Mouvement
- *  (`undefined`) tient lieu de celle d'une course à pied. LDB 15 l.92, l.119 */
+ *  (`undefined`) tient lieu de celle d'une course à pied. LDB 15 l.92, l.117 */
 function voiesDeLEpreuve(s: JeuLu, h: Combatant, skill: string, epreuve: EpreuveDePoursuite | undefined): TestDesigne[] | undefined {
   if (!epreuve || epreuve.course) return undefined;
   const aPied = competenceDe(s, 'a-pied');
@@ -343,7 +343,7 @@ function choixFuyards(get: Get, p: PursuitPayload, pris: PursuitPris): BuiltCasc
     // LDB 15 l.94
     options: [
       { key: `laisser:${pris.laggard.id}`, label: t('opt.abandonner', { who: pris.laggard.label }), detail: t('opt.abandonnerDetail') },
-      // AA 10 l.301
+      // AA 82 l.10
       ...camp.filter((h) => h.id !== pris.laggard.id).map((h) => ({ key: `laisser:${h.id}`, label: t('opt.seSacrifie', { who: nomDe(h) }), detail: t('opt.seSacrifieDetail') })),
       { key: 'affronter', label: t('opt.affronter'), detail: t('opt.affronterDetail') },
     ],
@@ -373,7 +373,7 @@ function choixPoursuivants(get: Get, p: PursuitPayload, pris: PursuitPris): Buil
   });
 }
 
-/** L'Obstacle que le meneur de la manche peut créer devant un adversaire. LDB 15 l.117 */
+/** L'Obstacle que le meneur de la manche peut créer devant un adversaire. LDB 15 l.115 */
 function choixDuMeneur(get: Get, p: PursuitPayload): BuiltCascadeStep | undefined {
   const s = get();
   const { id, adversaires } = garanti(p.meneur, PURSUIT_SEQUENCE, 'meneur de la manche');
@@ -420,7 +420,7 @@ export const pursuitBands = makeBandFactory<BuiltCascadeStep>({
   }),
 });
 
-/** Les deux camps de la manche, DR totaux compris (Test, et bonus de vitesse l.105-108 quand la manche se court, l.119). */
+/** Les deux camps de la manche, DR totaux compris (Test, et bonus de vitesse l.105-108 quand la manche se court, l.117). */
 function campsOf(get: Get, p: PursuitPayload, done: MancheClose): { fleeing: PursuitRunner[]; pursuers: PursuitRunner[] } {
   const s = get();
   const drDesRangees = new Map(done.participants.filter((e) => e.kind === PURSUIT_MOVE_KIND).flatMap((e) => (e.participants ?? []).map((r) => [r.id, r.result?.sl ?? 0] as const)));
@@ -477,7 +477,7 @@ function pursuitClose(ctx: { get: Get; seq: PursuitSequence; mancheClose: Manche
 }
 
 /** La course continue : sous « Esquive-moi ça ! », le meneur de la manche, parmi les coureurs restants de `camps`, gêne un
- *  adversaire ; son siège le choisit, sinon `adversaireAGener`. LDB 15 l.117 */
+ *  adversaire ; son siège le choisit, sinon `adversaireAGener`. LDB 15 l.115 */
 function apresLaManche(get: Get, p: PursuitPayload, camps: { fleeing: PursuitRunner[]; pursuers: PursuitRunner[] }, log: EntreeDuJournal[]): SequenceVerdict<PursuitPayload> {
   const s = get();
   const suite = reprendreLaCourse(s, { ...p, gene: undefined, meneur: undefined });
@@ -488,13 +488,13 @@ function apresLaManche(get: Get, p: PursuitPayload, camps: { fleeing: PursuitRun
   return gener(s, suite, { id: meneur.id, nom: meneur.label }, adversaireAGener(camp, adversaires), log);
 }
 
-/** Le meneur `qui` gêne `cible` à la manche suivante. LDB 15 l.117 */
+/** Le meneur `qui` gêne `cible` à la manche suivante. LDB 15 l.115 */
 function gener(s: JeuLu, p: PursuitPayload, qui: Designe, cible: Pick<PursuitRunner, 'id' | 'label'> | undefined, log: EntreeDuJournal[]): SequenceVerdict<PursuitPayload> {
   if (cible) log.push(entreeDeGeste(qui, { verbe: 'gener', cible: { id: cible.id, nom: cible.label }, dr: DR_DE_LA_GENE }));
   return { suite: 'poursuivre', chargeUtile: reprendreLaCourse(s, { ...p, gene: cible?.id, meneur: undefined }), log };
 }
 
-/** Clôture du choix du meneur (`choixDuMeneur`). LDB 15 l.117 */
+/** Clôture du choix du meneur (`choixDuMeneur`). LDB 15 l.115 */
 function closeObstacle(get: Get, p: PursuitPayload, done: MancheClose): SequenceVerdict<PursuitPayload> {
   const s = get();
   const { id } = garanti(p.meneur, PURSUIT_SEQUENCE, 'meneur de la manche');
@@ -589,7 +589,7 @@ export const TABLES = {
     /** Applier de l'étape de DÉCISION (l.94) : il n'applique rien, la voie choisie est lue par le réducteur de clôture
      *  (`closeDecision`). */
     [PURSUIT_CHOICE_KIND]: () => ({}),
-    /** Le dé du terrain se lit à la clôture (`pursuitClose`). LDB 15 l.119 */
+    /** Le dé du terrain se lit à la clôture (`pursuitClose`). LDB 15 l.117 */
     [DE_DU_TERRAIN]: () => ({}),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {

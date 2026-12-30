@@ -1,6 +1,6 @@
 /**
  * Marchandage RAW — achat (LDB 59 l.43) et vente (LDB 59 l.54) d'objets du commerce courant ; négoce
- * de cargaison (MDG 15 l.334/384, MSRC 13 l.127/158 → WFJDR p.291 = LDB 59 l.43).
+ * de cargaison (MDG 81 l.29/78, MSRC 40 l.124/154 → WFJDR p.291 = LDB 59 l.43).
  */
 import type { TestDesigne } from './skills';
 import type { OpposedResult } from './tests';
@@ -31,7 +31,7 @@ export function issueDuMarchandage(opp: Pick<OpposedResult, 'attackerWins' | 'ne
 const BARGAIN_WON_PCT = 10;
 /** Points de pourcentage de plus au Succès Stupéfiant : LDB 59 l.43 ; DR net, LDB 12 l.107 ; CRB 024 l.101. */
 const BARGAIN_ASTOUNDING_PCT = 10;
-/** Points de pourcentage du Talent Négociateur, une fois : LDB 10 l.818, l.11, l.19 ; arbitrage #2547 (2026-10-09). */
+/** Points de pourcentage du Talent Négociateur, une fois : LDB 10 l.814, l.11, l.19 ; arbitrage #2547 (2026-10-09). */
 export const NEGOTIATOR_PCT = 10;
 /** Le prix sans Marchandage, ou au Marchandage perdu, en pourcent de la base du sens : le listé à l'achat (LDB 59 l.43),
  *  la moitié de la base ½ du listé à la vente (LDB 59 l.54). */
@@ -39,17 +39,17 @@ const SANS_MARCHANDAGE_PCT: Readonly<Record<SensDuPrix, number>> = { achat: 100,
 /** Facteur appliqué à la base de vente sans Marchandage (`SANS_MARCHANDAGE_PCT`). */
 export const FACTEUR_DE_VENTE_SANS_MARCHANDAGE = SANS_MARCHANDAGE_PCT.vente / 100;
 
-/** Points de pourcentage au-delà du Marchandage gagné : LDB 59 l.43, LDB 10 l.818 ; arbitrage #2547 (2026-10-09). */
+/** Points de pourcentage au-delà du Marchandage gagné : LDB 59 l.43, LDB 10 l.814 ; arbitrage #2547 (2026-10-09). */
 function bargainExtraPct(drNet: number, negotiator: boolean): number {
   return (drNet >= getTestPolicy().paliers.stupefiant ? BARGAIN_ASTOUNDING_PCT : 0) + (negotiator ? NEGOTIATOR_PCT : 0);
 }
 
-/** Ampleur d'un Marchandage, en points de pourcentage : LDB 59 l.43, LDB 10 l.818 ; arbitrage #2547 (2026-10-09). */
+/** Ampleur d'un Marchandage, en points de pourcentage : LDB 59 l.43, LDB 10 l.814 ; arbitrage #2547 (2026-10-09). */
 export function bargainPct(won: boolean, drNet: number, negotiator: boolean): number {
   return won ? BARGAIN_WON_PCT + bargainExtraPct(drNet, negotiator) : 0;
 }
 
-/** Hausse d'une vente marchandée gagnée, en points de pourcentage sur la base ½ du listé : LDB 59 l.54, LDB 10 l.818 ;
+/** Hausse d'une vente marchandée gagnée, en points de pourcentage sur la base ½ du listé : LDB 59 l.54, LDB 10 l.814 ;
  *  arbitrage #2547 (2026-10-09). */
 export function hausseDeVente(issue: BargainOutcome): number {
   return issue.won ? bargainExtraPct(issue.drNet, issue.negotiator) : 0;
@@ -62,7 +62,7 @@ function prixMarchandePct(issue: BargainOutcome, sens: SensDuPrix): number {
 }
 
 /** Variation signée, en points de pourcentage, qu'un Marchandage du groupe fait dans le sens `sens` au prix sans
- *  Marchandage (`SANS_MARCHANDAGE_PCT`), celui que le marchand affiche avant lui. LDB 59 l.43, l.54 ; LDB 10 l.818 ;
+ *  Marchandage (`SANS_MARCHANDAGE_PCT`), celui que le marchand affiche avant lui. LDB 59 l.43, l.54 ; LDB 10 l.814 ;
  *  arbitrage #2547 (2026-10-09). */
 export function variationDuMarchandage(issue: BargainOutcome, sens: SensDuPrix): number {
   return (100 * prixMarchandePct(issue, sens)) / SANS_MARCHANDAGE_PCT[sens] - 100;
@@ -74,7 +74,7 @@ export type TermesDuNegoce = Catalogue['contrebande.json']['marchandage'][SensDu
 
 /** Variation signée, en points de pourcentage, qu'un négoce de cargaison fait au prix dans le sens `sens`, le groupe
  *  attaquant de l'Opposé `opp` ; `negociateur` : qui porte le Talent Négociateur ; `termes` : ceux du négoce, à défaut ceux
- *  du commerce. MSRC 13 l.127, l.158 ; MDG 15 l.334, l.384 ; LDB 59 l.43 ; Salzenmund 71 l.59, l.81 */
+ *  du commerce. MSRC 40 l.124, l.154 ; MDG 81 l.29, l.78 ; LDB 59 l.43 ; Salzenmund 71 l.59, l.81 */
 export function variationDuNegoce(
   opp: Pick<OpposedResult, 'winner' | 'netSL'>, sens: SensDuPrix, negociateur: { joueur: boolean; marchand: boolean },
   termes?: TermesDuNegoce,

@@ -359,7 +359,7 @@
         }
       ]
     },
-    "maison": "LDB 20 l.157 chiffre la pénalité de base (-10) et celle de (Modéré) (« cette pénalité passe à -20 » — une magnitude qui REMPLACE, d'où la valeur absolue du palier), mais ne rechiffre pas (Grave) : aucun palier `grave` n'est déclaré, une instance Grave porte donc les paliers atteints, soit -20. L'« état d'incapacité totale » du même passage n'est PAS modélisé (aucun État nommé par la source).",
+    "maison": "LDB 20 l.151 chiffre la pénalité de base (-10) et celle de (Modéré) (« cette pénalité passe à -20 » — une magnitude qui REMPLACE, d'où la valeur absolue du palier), mais ne rechiffre pas (Grave) : aucun palier `grave` n'est déclaré, une instance Grave porte donc les paliers atteints, soit -20. L'« état d'incapacité totale » du même passage n'est PAS modélisé (aucun État nommé par la source).",
     "source": {
       "book": "livre-de-base",
       "page": 188
@@ -650,7 +650,7 @@
     "label": "Crampes abdominales",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "16",
+      "ch": "56",
       "parts": [
         {
           "kind": "blocs",
@@ -1434,7 +1434,7 @@
         "source": {
           "book": "livre-de-base",
           "page": 189,
-          "note": "LDB 20 l.200 ; CRB 024 l.97-108"
+          "note": "LDB 20 l.194 ; CRB 024 l.97-108"
         },
         "passive": null,
         "passiveBySeverity": null,
@@ -1843,7 +1843,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 189,
-      "note": "LDB 20 l.180"
+      "note": "LDB 20 l.174"
     },
     "variants": [
       {
@@ -1900,7 +1900,7 @@
     "label": "Délire",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "11",
+      "ch": "81",
       "parts": [
         {
           "kind": "blocs",
@@ -1923,7 +1923,7 @@
     "label": "Gonflement",
     "descRef": {
       "book": "ennemi-dans-l-ombre",
-      "ch": "11",
+      "ch": "81",
       "parts": [
         {
           "kind": "blocs",
@@ -1954,7 +1954,7 @@
     "label": "Rage meurtrière",
     "descRef": {
       "book": "middenheim",
-      "ch": "05",
+      "ch": "44",
       "parts": [
         {
           "kind": "blocs",
@@ -1994,7 +1994,7 @@
     "label": "Vers de carie",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "16",
+      "ch": "55",
       "parts": [
         {
           "kind": "blocs",
@@ -2178,7 +2178,7 @@
     "label": "Vers du Reik",
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
-      "ch": "16",
+      "ch": "55",
       "parts": [
         {
           "kind": "blocs",
@@ -2253,7 +2253,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 26,
-      "note": "LRCC 17 l.120-122"
+      "note": "LRCC 17 l.118-120"
     }
   },
   {
@@ -2330,7 +2330,7 @@
     "label": "Honte",
     "descRef": {
       "book": "mort-sur-le-reik",
-      "ch": "08",
+      "ch": "53",
       "parts": [
         {
           "kind": "blocs",
@@ -2342,11 +2342,11 @@
         }
       ]
     },
-    "maison": "Absente des symptômes de LDB 20 (l.137-217), la Honte de MSR 08 l.76 reste textuelle, sans effet chiffré : le malus de Sociabilité des Démangeaisons (LDB 20 l.163), symptôme des mêmes Poux, porte déjà la gêne. Lecture de #6280, révisable.",
+    "maison": "Absente des symptômes de LDB 20 (l.137-217), la Honte de MSR 53 l.25 reste textuelle, sans effet chiffré : le malus de Sociabilité des Démangeaisons (LDB 20 l.157), symptôme des mêmes Poux, porte déjà la gêne. Lecture de #6280, révisable.",
     "source": {
       "book": "mort-sur-le-reik",
       "page": 69,
-      "note": "MSR 08 l.68"
+      "note": "MSR 53 l.17"
     }
   },
   {

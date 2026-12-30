@@ -1,5 +1,5 @@
 /** L'enjeu d'un Test d'entretien ou d'Exposition est l'entrée qu'il nomme, résolue au cœur de la partie par sa variante
- *  `{ coeur: '5e' }` : la nuit, l'entretien et le voyage. CRB 037 l.55-67 ; CRB 038 l.13 ; LDB 18 l.296, l.330-342 ;
+ *  `{ coeur: '5e' }` : la nuit, l'entretien et le voyage. CRB 037 l.55-67 ; CRB 038 l.13 ; LDB 18 l.294, l.328-340 ;
  *  #6899 */
 import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';

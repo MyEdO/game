@@ -1,6 +1,6 @@
 import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
 import { META_PROSE, proseAdressable } from '../../grammaire/prose';
-/** LDB 09 l.475-485 ; CRB 028 l.212-224. */
+/** LDB 09 l.473-483 ; CRB 028 l.212-224. */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { executeesDe, flowSchema } from '../../grammaire/mecanique/opsRecursives';

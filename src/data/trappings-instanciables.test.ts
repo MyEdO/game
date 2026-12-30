@@ -136,7 +136,7 @@ describe('Effet `giveTrapping` — la feuille sous portée juge un id PRÉSENT',
   });
 });
 
-describe('arme au choix — aucune arme magique (ZI 13 l.861 ; VDM 12 l.3)', () => {
+describe('arme au choix — aucune arme magique (ZI 49 l.3 ; VDM 71 l.3)', () => {
   const qualitesMagiques = (id: string): string[] =>
     (findTrappingById(id)?.qualities ?? []).filter((r) => findQualityById(r.id)?.capabilities?.objetMagique).map((r) => r.id);
   const jokers = careers
@@ -157,7 +157,7 @@ describe('arme au choix — aucune arme magique (ZI 13 l.861 ; VDM 12 l.3)', () 
   });
 });
 
-describe('attaque magique sans objet magique : qualité `capabilities.magic` (LRCC 21 l.19 ; ADE II 04 l.214 ; LDB 85 l.134)', () => {
+describe('attaque magique sans objet magique : qualité `capabilities.magic` (LRCC 21 l.19 ; ADE II 21 l.212 ; LDB 85 l.134)', () => {
   const SOURCE = { book: 'livre-de-base', page: 1 } as const;
   const ATTAQUE_MAGIQUE = 'qualite-d-attaque-magique-de-fixture';
   const OBJET_MAGIQUE = 'qualite-d-objet-magique-de-fixture';
@@ -203,7 +203,7 @@ describe('attaque magique sans objet magique : qualité `capabilities.magic` (LR
   });
 });
 
-describe('arme au choix — à la Taille du porteur (ADE II 2 l.651 ; ADE II 2 l.748 ; ADE II 2 l.750 ; arbitrage #4110 ; #4091)', () => {
+describe('arme au choix — à la Taille du porteur (ADE II 12 l.7 ; ADE II 12 l.106 ; ADE II 12 l.108 ; arbitrage #4110 ; #4091)', () => {
   const jokers = careers
     .flatMap((c) => emplacementsDeDotation([...dotationsDuHeros({}, c.id), ...dotationsDuPnj(c.id, 4)], catalogueDuProcessus()))
     .filter((e) => e.sorte === 'joker');

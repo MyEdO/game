@@ -114,7 +114,7 @@ describe('cadence manuelle : le geste de l’IA ne bloque jamais son tour (Cours
   });
 });
 
-describe('#5046 — le cavalier de l’IA prend le chemin et l’empreinte de sa monture (LDB 14 l.179 ; LDB 15 l.12)', () => {
+describe('#5046 — le cavalier de l’IA prend le chemin et l’empreinte de sa monture (LDB 14 l.177 ; LDB 15 l.12)', () => {
   it('une brèche d’une case, trop étroite pour la monture : il met pied à terre devant elle', () => {
     const mur = Array.from({ length: 21 }, (_, y) => y).filter((y) => y !== 10).map((y) => `6,${y}`);
     const cavalier = C('ennemis', 'c', 2, { mountId: 'm' });
@@ -247,7 +247,7 @@ describe('#5048, #5049 — l’IA passe la porte du tir du joueur, quel que soit
     expect(tirsDe('h'), 'aucun tir').toEqual([]);
   });
 
-  it('#5049 : un ennemi ne tire pas sa pièce à Bout Portant (ADE II 08 l.253)', () => {
+  it('#5049 : un ennemi ne tire pas sa pièce à Bout Portant (ADE II 29 l.144)', () => {
     const e = C('ennemis', 'e', 11, { weapons: [PIECE] });
     poser([e, C('groupe', 'h', 8)], ['e', 'h']);
     expect(decision('e').kind, 'la décision lit la porte').not.toBe('tir');

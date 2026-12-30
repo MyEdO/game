@@ -1,6 +1,6 @@
 /**
  * #7465 — « Secourir un serviteur magique » ne vise qu'une bête possédée du lanceur, familier créé ou Fabriqué, en combat
- * comme hors combat, et lui rend son Bonus d'Endurance, le double à +3 DR. VDM 02 l.332-342
+ * comme hors combat, et lui rend son Bonus d'Endurance, le double à +3 DR. VDM 11 l.69-79
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createHero } from '../engine/character';

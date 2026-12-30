@@ -10,24 +10,24 @@ import { verser, type Combatant, type ModLine, type ModificateursDuTest } from '
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { issueDeMarge } from './issueDeTest';
 
-// Empoignade (Issue #42.1, LDB 14 l.159/161/169).
-//  l.159 : « Si vous remportez le Test opposé, vous ET votre adversaire êtes Empoignés, et votre
+// Empoignade (Issue #42.1, LDB 14 l.157/159/167).
+//  l.157 : « Si vous remportez le Test opposé, vous ET votre adversaire êtes Empoignés, et votre
 //           adversaire gagne l'État *Empêtré*. »
-//  l.161 : « BF + DR Dégâts […] en IGNORANT tous les PA. »
-//  l.169 : « +20 pour toucher le Personnage Empoigné avec le plus FAIBLE Avantage, et +10 pour celui
+//  l.159 : « BF + DR Dégâts […] en IGNORANT tous les PA. »
+//  l.167 : « +20 pour toucher le Personnage Empoigné avec le plus FAIBLE Avantage, et +10 pour celui
 //           qui a l'Avantage le plus IMPORTANT. »
 
 const source = { book: 'livre-de-base', page: 163 };
 const DU_CRB = { book: 'core-rulebook-5e', page: 167 };
 /** Les rangées de tiers, la procédure d'Empoignade, l'État qu'elle pose et les plafonds des circonstances que la
- *  suite lit, déclarés. LDB 14 l.95, l.159-169 */
+ *  suite lit, déclarés. LDB 14 l.93, l.157-167 */
 const LIVRE: LivreDeTest = {
   'reglesOptionnelles.json': [
     ...REGLES_DES_FLUX,
     { id: 'combat-plafond-bonus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des bonus de Difficulté',
-      ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
+      citation: 'LDB 14 l.93', group: 'Combat', kind: 'param', default: 60, min: 0, max: 100 },
     { id: 'combat-plafond-malus-difficulte', type: 'reglesOptionnelles', label: 'Plafond des malus de Difficulté',
-      ref: 'LDB 14 l.95', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
+      citation: 'LDB 14 l.93', group: 'Combat', kind: 'param', default: 30, min: 0, max: 100 },
   ],
   'regles.json': [{
     id: 'empoignade', type: 'regles', label: 'Empoignade', desc: '', source,
@@ -70,7 +70,7 @@ const C = (id: string, p?: Partial<Combatant>): Combatant => (blessuresSurLeProf
   ...p,
 }) as unknown as Combatant);
 
-describe('areGrappling / setGrapple / clearGrapple — relation symétrique + purge (LDB 14 l.159)', () => {
+describe('areGrappling / setGrapple / clearGrapple — relation symétrique + purge (LDB 14 l.157)', () => {
   it('areGrappling est SYMÉTRIQUE après setGrapple (posé par paire)', () => {
     const a = C('a'), b = C('b');
     expect(areGrappling(a, b)).toBe(false);
@@ -92,7 +92,7 @@ describe('areGrappling / setGrapple / clearGrapple — relation symétrique + pu
   });
 });
 
-describe('grappleTierMod — bonus de tiers, rangée du catalogue reçu selon l’Avantage de la cible (LDB 14 l.169)', () => {
+describe('grappleTierMod — bonus de tiers, rangée du catalogue reçu selon l’Avantage de la cible (LDB 14 l.167)', () => {
   it('attaquant hors-Empoignade, cible au PLUS FAIBLE Avantage → rangée `avantage-le-plus-faible`', () => {
     const att = C('att');
     const lowAdv = C('low', { advantage: elanFixe(1)});
@@ -119,7 +119,7 @@ describe('grappleTierMod — bonus de tiers, rangée du catalogue reçu selon l�
     expect(grappleTierMod(att, target, other, cat)).toBeNull();
   });
   /** Le bonus naît de l'immobilisation de l'ADVERSAIRE : SITUATIONNEL, donc plafonné avec les autres
-   *  circonstances (`LDB 14 l.48`, `l.95`, #1218). En famille `jet`, le +20 s'ajoutait hors plafond. */
+   *  circonstances (`LDB 14 l.48`, `l.93`, #1218). En famille `jet`, le +20 s'ajoutait hors plafond. */
   it('est une CIRCONSTANCE : sous des circonstances saturées, le bonus est absorbé (#1218)', () => {
     const att = C('att');
     const low = C('low', { advantage: elanFixe(1)});
@@ -127,7 +127,7 @@ describe('grappleTierMod — bonus de tiers, rangée du catalogue reçu selon l�
     setGrapple(low, high);
     const m = grappleTierMod(att, low, high, cat)!;
     expect(m.famille).toBe('circonstance');
-    // Les plafonds jouent PAR SENS : un bonus se sature contre +60 (`LDB 14 l.95`). Surnombre 3 c.1
+    // Les plafonds jouent PAR SENS : un bonus se sature contre +60 (`LDB 14 l.93`). Surnombre 3 c.1
     // (+40, `l.56`) + cible À Terre (+20, `l.64`) y sont DÉJÀ.
     const satures: ModLine[] = [
       { label: 'Surnombre (3 c.1)', value: 40, famille: 'circonstance' },
@@ -151,7 +151,7 @@ describe('grappleTierMod — bonus de tiers, rangée du catalogue reçu selon l�
   });
 });
 
-describe('Empoignade — option Dégâts en DONNÉE (`win.degats` déclaré) : BF + DR, tous les PA IGNORÉS (LDB 14 l.161)', () => {
+describe('Empoignade — option Dégâts en DONNÉE (`win.degats` déclaré) : BF + DR, tous les PA IGNORÉS (LDB 14 l.159)', () => {
   it('Dégâts = BF + DR (ctx.issue), le Bonus d’Endurance est déduit, les PA sont ignorés', () => {
     const actor = C('actor', { characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 50, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } as Combatant['characteristics'] });
     const target = C('target', { characteristics: { 'capacite-de-combat': 40, 'capacite-de-tir': 30, force: 40, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 } as Combatant['characteristics'] });
@@ -173,7 +173,7 @@ describe('Empoignade — option Dégâts en DONNÉE (`win.degats` déclaré) : B
   });
 });
 
-describe('Empoignade sous chaque cœur (LDB 14 l.165-169 ; CRB 036 l.223-229)', () => {
+describe('Empoignade sous chaque cœur (LDB 14 l.163-167 ; CRB 036 l.223-229)', () => {
   it.each([['4e', cat, [1, 1, 1], [1, 2, 4]], ['5e', cat5e, [1, 1, 3], [1, 1, 3]]] as const)('au cœur %s, les *Empêtré* posés et retirés à +0, +1 et +3 DR', (_coeur, catalogue, poses, retires) => {
     const { win } = reglesDEmpoignade(catalogue);
     const empetres = (c: Combatant): number => c.conditions.find((x) => x.id === 'empetre')?.value ?? 0;
@@ -194,7 +194,7 @@ describe('Empoignade sous chaque cœur (LDB 14 l.165-169 ; CRB 036 l.223-229)', 
   });
 });
 
-// LDB 14 l.159 ; AA 10 l.96 ; MDG 13 l.610 ; EDOC 07 l.314 ; #1595 c.6230022636.
+// LDB 14 l.157 ; AA 77 l.5 ; MDG 68 l.47 ; EDOC 047 l.5 ; #1595 c.6230022636.
 describe('peutEtreEmpoigne', () => {
   it.each([
     ['une Structure', { bodyShape: 'structure' }],

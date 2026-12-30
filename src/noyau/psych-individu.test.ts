@@ -1,5 +1,5 @@
 /**
- * La Cible d'INDIVIDU d'un Trait psy : EDOC 11 l.646, LDB 21 l.75 ; #3045.
+ * La Cible d'INDIVIDU d'un Trait psy : EDOC 078 l.31, LDB 21 l.75 ; #3045.
  * Une Cible `@id` vise le combattant de cet id et lui seul, de tout `kind`, à chaque lecteur.
  * Fiches fabriquées ; les entrées de donnée sont choisies par leur forme, jamais par leur nom.
  */
@@ -117,7 +117,7 @@ describe('le combat : déclencheur, +1 DR, immunité', () => {
   });
 });
 
-describe('le statbloc de scène à `@id` (EDOC 11 l.646), jusqu’à la rencontre', () => {
+describe('le statbloc de scène à `@id` (EDOC 078 l.31), jusqu’à la rencontre', () => {
   const pose = (arg: string) => ({ id: traitMixte!.id, arg });
 
   it('le catalogue refuse `@id` ; le statbloc de scène l’admet', () => {
@@ -224,7 +224,7 @@ describe('l’op psy de donnée : sa Cible est un Groupe, dans tout document', (
   it('une péripétie de route refuse la Cible d’individu, à l’op comme au statbloc', () => {
     const peril = (effect: unknown) => ({ label: 'Péril', chance: 10, effects: [effect] });
     const op = (cible: object) => ({ type: 'ops', ops: [{ op: 'grantPsychTrait', psychType: { id: mixte!.id }, target: cible }] });
-    const possession = (arg: string) => ({ type: 'givePossession', nature: 'bete', ref: { custom: statblocAvec(arg) } });
+    const possession = (arg: string) => ({ type: 'givePossession', nature: 'bete', possession: { custom: statblocAvec(arg) } });
     expect(parserSousCatalogue(routePerilSchema, peril(op({ id: groupe.id })), catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(routePerilSchema, peril(op({ personnage: 'p' })), catalogueDuProcessus()).success).toBe(false);
     expect(parserSousCatalogue(routePerilSchema, peril(possession(groupe.id)), catalogueDuProcessus()).success).toBe(true);
@@ -232,7 +232,7 @@ describe('l’op psy de donnée : sa Cible est un Groupe, dans tout document', (
   });
 
   it('ce que rapporte un lieu refuse la Cible d’individu (MyEdO/game#7431)', () => {
-    const juger = (arg: string) => parserSousCatalogue(mapPlaceSchema.shape.rapporte, { kind: 'effet', effet: { type: 'givePossession', nature: 'bete', ref: { custom: statblocAvec(arg) } } }, catalogueDuProcessus()).success;
+    const juger = (arg: string) => parserSousCatalogue(mapPlaceSchema.shape.rapporte, { kind: 'effet', effet: { type: 'givePossession', nature: 'bete', possession: { custom: statblocAvec(arg) } } }, catalogueDuProcessus()).success;
     expect([juger(groupe.id), juger('@p')]).toEqual([true, false]);
   });
 });

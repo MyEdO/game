@@ -121,7 +121,7 @@ export function fallFromTest(t: JetPose, metres: number, cat: Catalogue): IssueD
 /** La règle des Dégâts de chute du cœur de `cat` (fiche `chute`). LDB 15 l.80, l.84 ; CRB 037 l.45 */
 export const degatsDeChute = (cat: Catalogue) => garanti(entreeDe('regles', 'chute', cat)?.degatsDeChute, 'chute', 'Dégâts de chute');
 
-/** La hauteur dont tombe le cavalier d'une monture de Taille `taille`, en mètres. AA 09 l.114 */
+/** La hauteur dont tombe le cavalier d'une monture de Taille `taille`, en mètres. AA 69 l.9 */
 export function hauteurDeSelle(taille: SizeCategory | undefined, cat: Catalogue): number {
   const { metres, auDelaDe, metresParCran } = garanti(entreeDe('regles', 'tomber-d-une-monture', cat)?.desarconnement, 'tomber-d-une-monture', 'hauteur de la chute');
   return metres + metresParCran * Math.max(0, sizeGap(taille, auDelaDe, cat));
@@ -134,7 +134,7 @@ export const SOURCE_DE_CHUTE: EffectSource = { kind: 'regle', id: 'chute' };
 const EPSILON_M = 1e-9;
 
 /** CHUTE de `metres`, comptés entiers, appliquée à UN combattant : FOYER UNIQUE de la formule (`degatsDeChute`) dans tout
- *  `src/**`. LDB 15 l.80 ; LDB 85 l.134 ; CRB 037 l.45 ; VDM 06 l.315. Le dé de la règle entre PAR PARAMÈTRE (#1508), 0 quand elle n'en a pas ;
+ *  `src/**`. LDB 15 l.80 ; LDB 85 l.134 ; CRB 037 l.45 ; VDM 39 l.74. Le dé de la règle entre PAR PARAMÈTRE (#1508), 0 quand elle n'en a pas ;
  *  `perdre` retire les Blessures, réduites par les atténuations du tombant et par le seul Bonus d'Endurance, augmenté de `ajoutAuBE` (LDB 43 l.107). Rend ce que la règle ajoute au-delà de ce Bonus, que l'op `fall` joue, `null` en deçà. */
 export function applyFall(
   c: Combatant, metres: number, de: number, perdre: (blessures: number, mitigation: MitigationDesBlessures) => void, cat: Catalogue = catalogueDuProcessus(), ajoutAuBE = 0,

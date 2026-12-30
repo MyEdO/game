@@ -3,7 +3,7 @@
  * grief ; la rumeur ouvre son brouillard et son choix d'expédition, passe à qui se tient au même lieu et lui parle, vieillit,
  * et peut mentir ; le groupe la lit au carnet, sans savoir si elle ment. Table des sites et carte CONSTRUITES
  * (`sites.testkit.ts`), les ruines cachées et le comptoir muni d'une auberge ; factions de fixture.
- * EDOC 08 l.149-153 ; Lustria 84 l.9-11.
+ * EDOC 053 l.23-27 ; Lustria 84 l.9-11.
  */
 import { describe, expect, it } from 'vitest';
 import { bibliothequeAvecLesFactions, GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
@@ -115,7 +115,7 @@ describe('une rumeur de site ouvre le brouillard de qui la tient (MyEdO/game#712
   });
 });
 
-describe('une rumeur s’entend (EDOC 08 l.149-153 ; MyEdO/game#7128)', () => {
+describe('une rumeur s’entend (EDOC 053 l.23-27 ; MyEdO/game#7128)', () => {
   /** Le groupe entend une rumeur au comptoir, le dé du monde à `d100`. */
   const entendre = (b: { get: Get; set: Set }, d100: number) => lesDesA(5, d100, () => {
     const lignes = entendreUneRumeur(b.get, b.set, { auteur: garanti(porteurParId(b.get(), HEROS), HEROS, 'héros'), porteur: b.get().compagnieDuGroupe }, COMPTOIR);
@@ -211,7 +211,7 @@ describe('une rumeur passe à qui se tient au même lieu et parle à qui la tien
   });
 });
 
-describe('une rumeur se vend, ou se doit d’une Faveur, à qui n’est pas du même bord (LRC 036 l.75 ; DSLF 066 l.13 ; LDB 23 l.139-147)', () => {
+describe('une rumeur se vend, ou se doit d’une Faveur, à qui n’est pas du même bord (LRC 036 l.75 ; DSLF 066 l.13 ; LDB 23 l.137-145)', () => {
   /** La bourse de `sous` sous de cuivre au premier membre de chaque compagnie de l'IA. */
   const riches = (c: Compagnie, sous: number): Compagnie => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: withBourseMoney(m.heros, fromBrass(sous), idsDeTest) })) });
   const avoir = (s: Jeu, id: string): number => toBrass(totalDesBourses(effectifDeLaCompagnie(s, id)));

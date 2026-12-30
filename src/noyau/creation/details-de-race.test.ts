@@ -1,7 +1,7 @@
 /**
  * Âge, taille, yeux et cheveux d'un héros : la procédure 4e les tire au document de SA race, la procédure 5e les laisse au
  * choix du joueur et lui propose ceux de la fiche de son espèce, sinon ceux de sa race ; le Codex de l'espèce les affiche.
- * LDB 05 l.705-768 ; NADJ 15 l.80-112 ; ADE II 02 l.278-315 ; CRB 006 l.21 ; CRB 008 l.45-51
+ * LDB 06 l.389-452 ; NADJ 51 l.80-112 ; ADE II 08 l.177-214 ; CRB 006 l.21 ; CRB 008 l.45-51
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';

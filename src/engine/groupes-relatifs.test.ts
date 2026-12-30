@@ -1,6 +1,6 @@
 /**
  * Groupes relatifs (#1463, #3045) : chacun se lit par rapport au PORTEUR du Trait psy qui le vise (`vise`).
- * Engagés (LDB 85 l.282 ; Q12 B), Étrangers (Q15 A), autres Races (LDB 19 l.152 ; EDOC 12 l.219).
+ * Engagés (LDB 85 l.282 ; Q12 B), Étrangers (Q15 A), autres Races (LDB 19 l.152 ; EDOC 084 l.168).
  */
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
@@ -100,7 +100,7 @@ describe('Étrangers au porteur (Q15 A)', () => {
   });
 });
 
-describe('Autres Races que le porteur (LDB 19 l.152 ; EDOC 12 l.219)', () => {
+describe('Autres Races que le porteur (LDB 19 l.152 ; EDOC 084 l.168)', () => {
   const cible = () => cibleRelative('autresRacesQueLePorteur');
   const porteur = () => mk('p', 'groupe', { groups: [raceA] });
 
@@ -133,7 +133,7 @@ describe('Autres Races que le porteur (LDB 19 l.152 ; EDOC 12 l.219)', () => {
   });
 });
 
-describe('Pulsions de haine (LDB 19 l.152 ; EDOC 12 l.219)', () => {
+describe('Pulsions de haine (LDB 19 l.152 ; EDOC 084 l.168)', () => {
   const cible = () => cibleRelative('autresRacesQueLePorteur');
 
   it('la mutation pose un Trait qui se déclenche devant une autre Race, pas devant la sienne', () => {

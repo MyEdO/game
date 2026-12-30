@@ -89,7 +89,7 @@ describe('Battement, étape de la cascade (LDB 10 l.103)', () => {
     expect(etape('battement')!.meta?.opposed, 'le Test n’est pas opposé').toBeUndefined();
   });
 
-  it('le Test compte l’Avantage et les États du héros (LDB 14 l.215 ; LDB 16 l.90)', () => {
+  it('le Test compte l’Avantage et les États du héros (LDB 14 l.213 ; LDB 16 l.90)', () => {
     bataille(heros({ advantage: elanFixe(2), conditions: [{ id: 'extenue', value: 1 }] }), ennemi('e', 3));
     banc.getState().faireUnBattement('e');
     expect(etape('battement')?.target).toBe(50);

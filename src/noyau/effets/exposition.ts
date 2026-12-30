@@ -21,11 +21,11 @@ import { nomDe } from '../../engine/nom';
 import { entreeDeSansObjet } from '../../engine/journal';
 import type { WaterExposureMode } from './contratDesEffets';
 
-// MSRC 16 l.13
+// MSRC 54 l.5
 export const WATER_EXPOSURE_KINDS = ['expositionHydrique', 'fleuveExposition'] as const;
 export type WaterExposureKind = (typeof WATER_EXPOSURE_KINDS)[number];
 
-/** La bande des Tests d'exposition à l'eau de `heroes`, chacun à ses modificateurs ; rien sans porteur. MSRC 16 l.13-49 */
+/** La bande des Tests d'exposition à l'eau de `heroes`, chacun à ses modificateurs ; rien sans porteur. MSRC 54 l.5-41 */
 export function etapesDExpositionHydrique(get: Get, heroes: readonly Combatant[], e: { mode: WaterExposureMode; source?: string }, kind: WaterExposureKind): BuiltCascadeStep[] {
   if (!heroes.length) return [];
   const { catalogue: cat } = get();
@@ -56,7 +56,7 @@ export function openWaterExposure(get: Get, set: SetFn, heroes: readonly Combata
 
 export const MALADIE_DE_L_EAU = 'maladie-hydrique';
 
-/** La table des maladies transmises par l'eau. MSRC 16 l.51-57 */
+/** La table des maladies transmises par l'eau. MSRC 54 l.43-55 */
 export const tableDesMaladiesDeLEau = memoParIdentite((cat: Catalogue): ReadonlyMap<string, TableStepDef> => {
   const diseases = cat['water-exposure.json']?.diseases;
   if (!diseases) return new Map();
@@ -69,14 +69,14 @@ export const tableDesMaladiesDeLEau = memoParIdentite((cat: Catalogue): Readonly
   }]]);
 });
 
-/** Le tirage `rang` de la maladie que `hero` tient de l'eau, au modificateur `mod`. MSRC 16 l.49-57 */
+/** Le tirage `rang` de la maladie que `hero` tient de l'eau, au modificateur `mod`. MSRC 54 l.41-55 */
 const etapeDeMaladieDeLEau = (hero: Combatant, exposition: string, mod: number, rang: number, cat: Catalogue): BuiltCascadeStep => garanti(tableStep({
   id: `${exposition}-maladie-${rang}`, kind: MALADIE_DE_L_EAU, actorId: hero.id, icon: 'medical/infection', label: t('eff.maladieDeLEau'),
   table: { tableId: MALADIE_DE_L_EAU, clamp: 'plage', ...(mod ? { mod } : {}) },
   stake: combatStakeRef('exposition-a-l-eau', undefined, cat), meta: { exposition, mod, rang },
 }), exposition, 'tirage de la maladie de l’eau');
 
-// MSRC 16 l.49
+// MSRC 54 l.41
 export const appliquerLExpositionHydrique = bandeDeNuit((get, _set, bande, { id, result }, hero) => {
   if (!result || result.success) return;
   const cat = get().catalogue;
@@ -84,7 +84,7 @@ export const appliquerLExpositionHydrique = bandeDeNuit((get, _set, bande, { id,
   return { insert: [etapeDeMaladieDeLEau(hero, `${bande.id}-${id}`, mod, 0, cat)] };
 });
 
-/** La maladie tirée : retirée quand la rangée ne prend qu'un blessé, contractée sinon. MSRC 16 l.49-57 */
+/** La maladie tirée : retirée quand la rangée ne prend qu'un blessé, contractée sinon. MSRC 54 l.41-55 */
 export const appliquerLaMaladieDeLEau: CascadeApplier = (get, set, step, hero) => {
   if (!hero || !step.table?.result) return;
   const cat = get().catalogue;

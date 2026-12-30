@@ -1,7 +1,7 @@
 /**
- * Échelle de durée `{scale:'adventure'}` (LDB 23 l.209/218/234 : « pour votre prochaine aventure ») —
+ * Échelle de durée `{scale:'adventure'}` (LDB 23 l.207/216/232 : « pour votre prochaine aventure ») —
  * posée à l'interlude, purgée à l'OUVERTURE de l'interlude SUIVANT (`purgeAdventureEffects`, seul
- * appelant `ouvrirLInterlude`). Preuve via l'op `statusMod` (Réputation, LDB 23 l.228-234), composé par
+ * appelant `ouvrirLInterlude`). Preuve via l'op `statusMod` (Réputation, LDB 23 l.226-232), composé par
  * `actorStatus`.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -19,7 +19,7 @@ import { pointsDesEffets } from '../engine/auStatut.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-describe('statusMod (LDB 23 l.228-234) — Standing temporaire « pour la prochaine aventure »', () => {
+describe('statusMod (LDB 23 l.226-232) — Standing temporaire « pour la prochaine aventure »', () => {
   beforeEach(() => {
     const a = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
     banc.setState({ party: [a], battle: null, interlude: null, bank: [], pendingOrders: [], journal: [] });

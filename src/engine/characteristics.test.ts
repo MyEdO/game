@@ -50,7 +50,7 @@ it('compte les PA du trait privé selon le catalogue reçu', () => {
   expect(effectiveArmourAt(porteur, 'corps', a)).toBe(3);
 });
 
-describe('effectiveChar — pools de non-cumul (LDB 46 l.119, LDB 40 l.19) ; le reste se somme (LDB 14 l.95)', () => {
+describe('effectiveChar — pools de non-cumul (LDB 46 l.122, LDB 40 l.19) ; le reste se somme (LDB 14 l.93)', () => {
   it('aucun effet actif → valeur de base', () => {
     expect(effectiveChar(mk(), 'force', CAT)).toBe(40);
   });
@@ -119,7 +119,7 @@ describe('volatileCharLines — décomposition étiquetée des contributions ret
   });
 });
 
-describe('Fièvre : pénalité aux TESTS, jamais une baisse de Caractéristique (LDB 20 l.170, #1827)', () => {
+describe('Fièvre : pénalité aux TESTS, jamais une baisse de Caractéristique (LDB 20 l.164, #1827)', () => {
   const donnees: LivreDeTest = {
     'symptoms.json': [{
       type: 'symptoms', id: 'fievre', label: 'Fièvre',
@@ -135,7 +135,7 @@ describe('Fièvre : pénalité aux TESTS, jamais une baisse de Caractéristique 
   it('le Test de Force porte le −10', () => {
     expect(testValue(fievreux(), { characteristic: 'force' }, undefined, catalogue)).toBe(30);
   });
-  it('faim + fièvre : la Force effective porte la Faim seule, le Test de Force la Faim et la Fièvre (LDB 18 l.342, LDB 20 l.170)', () => {
+  it('faim + fièvre : la Force effective porte la Faim seule, le Test de Force la Faim et la Fièvre (LDB 18 l.340, LDB 20 l.164)', () => {
     const affame = mk([], 40, { hunger: { days: 4, tests: 1, failures: 1 }, diseases: [{ phase: 'active', symptoms: [{ symptom: 'fievre' }] }] as never });
     expect(volatileCharLines(affame, 'force', catalogue).map((l) => [l.ref, l.value])).toEqual([[refDeRegle('faim-et-soif'), -10]]);
     expect(effectiveChar(affame, 'force', catalogue)).toBe(30);
@@ -143,7 +143,7 @@ describe('Fièvre : pénalité aux TESTS, jamais une baisse de Caractéristique 
   });
 });
 
-describe('ActiveEffect.passive : le pool suit l’entité SOURCE, pas le canal (LDB 46 l.119, LDB 14 l.95)', () => {
+describe('ActiveEffect.passive : le pool suit l’entité SOURCE, pas le canal (LDB 46 l.122, LDB 14 l.93)', () => {
   const porteur = (kind: 'sort' | 'objet') => mk([], 40, {
     activeEffects: ['a', 'b'].map((id) => ({ label: id, bonus: 0, duration: { scale: 'rounds', left: 3 }, source: { kind, id }, passive: [{ op: 'charMod', characteristic: 'force', mod: -10 }] })) as never,
   });
@@ -165,7 +165,7 @@ describe('charModLines — tout ce qui porte une Caractéristique au-delà du pr
   });
 });
 
-describe('bonusMod — le Bonus d’une Caractéristique monte, elle non (LDB 48 l.737 ; CRB 071 l.305)', () => {
+describe('bonusMod — le Bonus d’une Caractéristique monte, elle non (LDB 48 l.733 ; CRB 071 l.305)', () => {
   const c = mk([], 40, { activeEffects: [{ label: 'Bonus de test', bonus: 0, duration: { scale: 'rounds', left: 3 }, source: SORT('a'), passive: [{ op: 'bonusMod', characteristic: 'agilite', amount: 2 }] }] as never });
   it('la Caractéristique et ses Tests ne bougent pas', () => {
     expect([effectiveChar(c, 'agilite', CAT), testValue(c, { characteristic: 'agilite' }, undefined, CAT)]).toEqual([30, 30]);

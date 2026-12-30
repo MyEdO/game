@@ -1,7 +1,7 @@
 /**
  * LES PRÉPARATIONS D'UN OBJET : la même herbe se prend crue, infusée, en cataplasme, en potion ou en onguent, chacune à
  * son effet, sa Dose et sa Compétence ; le cataplasme de l'Exposition ne rend que les Blessures du froid. Objets de
- * fixture. MSRC 04 l.77-93, l.213, l.223-227 ; LDB 18 l.330 ; ZI 13 l.518, l.547-549
+ * fixture. MSRC 09 l.7-23, MSRC 10 l.115, l.123-127 ; LDB 18 l.328 ; ZI 47 l.85, l.113-115
  */
 import { describe, expect, it } from 'vitest';
 import { livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -87,7 +87,7 @@ const geler = (banc: Banc, d10: number): string[] => {
   return draineEtapes(banc.getState, 60, (e) => (e.kind === 'expositionDe' ? d10 : 99)).map((e) => e.kind);
 };
 
-describe('une préparation se choisit, se dose et s’exige pour elle-même (MSRC 04 l.77-93)', () => {
+describe('une préparation se choisit, se dose et s’exige pour elle-même (MSRC 09 l.7-23)', () => {
   it('la fiche offre chaque préparation, chacune son geste ; un objet à usage unique garde son seul geste', () => {
     const banc = bancDe(heros([porte(HERBE, 'a'), porte(SOLVANT, 's')], { pb: 10, froid: 3 }));
     expect(gestesDeLObjet(banc.getState(), 'h', 'a')!.utiliser).toMatchObject({ refus: null, choix: [
@@ -170,7 +170,7 @@ describe('une préparation se choisit, se dose et s’exige pour elle-même (MSR
   });
 });
 
-describe('les Blessures du froid et leur cataplasme (LDB 18 l.330 ; MSRC 04 l.213)', () => {
+describe('les Blessures du froid et leur cataplasme (LDB 18 l.328 ; MSRC 10 l.115)', () => {
   it('la troisième défaillance tire son dé à la porte ; le relevé vaut les Blessures perdues, et le cataplasme ne rend qu’elles', () => {
     const banc = bancDe(heros([porte(HERBE, 'a')]));
     expect(drDExposition(h(banc), 'froid', CAT)).toEqual([]);
@@ -213,7 +213,7 @@ describe('les Blessures du froid et leur cataplasme (LDB 18 l.330 ; MSRC 04 l.21
   });
 });
 
-describe('l’antidote d’un objet à préparations (ZI 13 l.518, l.547-549)', () => {
+describe('l’antidote d’un objet à préparations (ZI 47 l.85, l.113-115)', () => {
   const antidote = (): ItemInstance => ({ ...itemFromTrappingRef({ id: idDObjet(SOLVANT, CAT)!, spec: RACINE }, idsDeTest, undefined, undefined, CAT)!, uid: 'antidote' });
   const empoisonner = (banc: Banc, uid: string, preparation?: 'potion'): void => {
     banc.actions.utiliserLObjet(uid, preparation);

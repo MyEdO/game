@@ -1,4 +1,4 @@
-/** La nuit au camp et la cueillette au cœur 5e, à côté de celles de la 4e. CRB 030 l.23-31 ; LDB 09 l.554 */
+/** La nuit au camp et la cueillette au cœur 5e, à côté de celles de la 4e. CRB 030 l.23-31 ; LDB 09 l.552 */
 import { describe, expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { fixtureText } from '../i18n/fixtureText';

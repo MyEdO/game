@@ -94,7 +94,7 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     expect([elanDe(vif('h')), banc.getState().battle!.acted]).toEqual([3, false]);
   });
 
-  it('une manœuvre au Corps à corps : le Test est de CC, CC 60 et l’Avantage que l’activation laisse → cible 70 (LDB 14 l.215)', () => {
+  it('une manœuvre au Corps à corps : le Test est de CC, CC 60 et l’Avantage que l’activation laisse → cible 70 (LDB 14 l.213)', () => {
     bataille(porte(ETREINTE), 3);
     vif('h').characteristics = { ...CARS, 'capacite-de-combat': 60, 'capacite-de-tir': 20 };
     vif('e').pos = { x: 3, y: 2 };
@@ -112,7 +112,7 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     }
   });
 
-  it('Vomi : le Test de l’attaquant est Facile (+40), CT 40 et l’Avantage que l’activation laisse → cible 90 (LDB 85 l.445 ; LDB 14 l.215)', () => {
+  it('Vomi : le Test de l’attaquant est Facile (+40), CT 40 et l’Avantage que l’activation laisse → cible 90 (LDB 85 l.445 ; LDB 14 l.213)', () => {
     bataille(porte(VOMI), 3);
     activer(VOMI);
     expect(etape('manoeuvre')).toMatchObject({ difficulty: 'facile', target: 90 });
@@ -129,7 +129,7 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     expect(banc.getState().pendingCascade?.participants.map((p) => p.kind)).toEqual(['manoeuvre']);
   });
 
-  it('Souffle réussi contre une cible qui rate son Esquive : Dégâts posés, 2 Avantages payés, 1 gagné, l’Action reste (LDB 85 l.318 ; LDB 14 l.208)', () => {
+  it('Souffle réussi contre une cible qui rate son Esquive : Dégâts posés, 2 Avantages payés, 1 gagné, l’Action reste (LDB 85 l.318 ; LDB 14 l.206)', () => {
     bataille(AU_SOUFFLE, 3);
     activer(SOUFFLE);
     deDeCombat(95);
@@ -172,7 +172,7 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     expect(banc.getState().facing['h']).toBe('N');
   });
 
-  it('Regard : l’Avantage se règle avant le dé, de 1 à tout l’Avantage, tout par défaut ; l’Action est prise, l’Avantage du vainqueur gagné (LDB 85 l.290 ; LDB 14 l.208)', () => {
+  it('Regard : l’Avantage se règle avant le dé, de 1 à tout l’Avantage, tout par défaut ; l’Action est prise, l’Avantage du vainqueur gagné (LDB 85 l.290 ; LDB 14 l.206)', () => {
     bataille(porte(REGARD), 5);
     activer(REGARD);
     const id = etape('manoeuvre')!.id;
@@ -187,7 +187,7 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     expect([elanDe(vif('h')), banc.getState().battle!.acted, vif('e').wounds.current]).toEqual([4, true, 9]);
   });
 
-  it('le Test de l’attaquant compte l’Avantage que la manœuvre laisse et les États, à l’écran et au dé (LDB 14 l.215 ; LDB 16 l.90)', () => {
+  it('le Test de l’attaquant compte l’Avantage que la manœuvre laisse et les États, à l’écran et au dé (LDB 14 l.213 ; LDB 16 l.90)', () => {
     bataille(porte(ETREINTE), 5);
     extenuer(5);
     vif('e').pos = { x: 3, y: 2 };

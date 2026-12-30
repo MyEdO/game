@@ -61,7 +61,7 @@ describe('Inconscient d’une Critique (LDB 18 l.53)', () => {
     expect(stacks(auGroupe(id), COND.inconscient)).toBe(1);
   });
 
-  it('une Critique, puis la suffocation jusqu’à 0 Blessure : l’Inconscient de LDB 18 l.346 tient après la clôture', () => {
+  it('une Critique, puis la suffocation jusqu’à 0 Blessure : l’Inconscient de LDB 18 l.344 tient après la clôture', () => {
     const id = enCombat();
     jouer([INCONSCIENT_DE_CRITIQUE]);
     const c = auCombat(id);

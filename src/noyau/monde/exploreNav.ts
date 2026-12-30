@@ -129,7 +129,7 @@ export function mouvementDuGroupe(party: readonly Combatant[], cat: Catalogue): 
 }
 
 /** Les sols (`solsOuvertsA`) où chacun des vivants de `party` tient depuis `de`, le groupe marchant d'un seul pas, les eaux où il
- *  nage (`saitNager`), où on le tire à terre ou qu’il doit quitter comprises ; aucun : `undefined`. LDB 09 l.374 ; CRB 032 l.47 ; LDB 42 l.33 ; VDM 08 l.392 */
+ *  nage (`saitNager`), où on le tire à terre ou qu’il doit quitter comprises ; aucun : `undefined`. LDB 09 l.372 ; CRB 032 l.47 ; LDB 42 l.33 ; VDM 51 l.154 */
 export function solsDuGroupe(scene: Scene & Pick<SceneDeLaPartie, 'zonesPosees'>, de: Pt, party: readonly Combatant[], cat: Catalogue): PathOpts['swim'] {
   const eaux = eauxProfondes(cat), dansLEau = !!eaux?.has(tileAt(scene, de.x, de.y, de.z ?? 0, cat));
   const siens = party.filter((h) => !h.dead).map((h) =>
@@ -146,7 +146,7 @@ export function solsDuGroupe(scene: Scene & Pick<SceneDeLaPartie, 'zonesPosees'>
  */
 export function optionsDeCheminDuGroupe(scene: Scene, de: Pt, party: readonly Combatant[], cat: Catalogue): PathOpts {
   const mouvement = mouvementDuGroupe(party, cat), swim = solsDuGroupe(scene, de, party, cat);
-  // À chacun son élément : l'eau coûte à celui qui y nage. LDB 09 l.376 ; CRB 032 l.47
+  // À chacun son élément : l'eau coûte à celui qui y nage. LDB 09 l.374 ; CRB 032 l.47
   const nage = eauxOuvertes([], cat);
   return {
     ...(swim ? { swim, ...(nage ? { nage } : {}) } : {}),

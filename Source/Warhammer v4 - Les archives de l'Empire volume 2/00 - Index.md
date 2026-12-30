@@ -1,11 +1,36 @@
-# Warhammer v4 - Les archives de l'Empire volume 2 - Index
+# Warhammer v4 - Les archives de l'Empire volume 2 — Index
 
-- [Mercenaires ogres dans le Vieux Monde](<01 - Mercenaires ogres dans le Vieux Monde.md>) — p. 8-17
-- [Les ogres](<02 - Les ogres.md>) — p. 17-39
-- [Des signes dans le ciel](<03 - Des signes dans le ciel.md>) — p. 40-52
-- [Un peu de magie](<04 - Un peu de magie.md>) — p. 53-70
-- [L’hospice](<05 - L'hospice.md>) — p. 70-76
-- [Le personnel](<06 - Le personnel.md>) — p. 76-78
-- [Les patients](<07 - Les patients.md>) — p. 79-83
-- [Le théâtre de la guerre](<08 - Le theatre de la guerre.md>) — p. 84-93
-- [Annexe I](<09 - Annexe I.md>) — p. 94-98
+- [01 - Couverture](<01 - Couverture.md>) — p.1-2
+- [02 - CREDITS](<02 - CREDITS.md>) — p.3-4
+- [03 - SOMMAIRE](<03 - SOMMAIRE.md>) — p.5-7
+- [04 - Mercenaires ogres dans le Vieux Monde](<04 - Mercenaires ogres dans le Vieux Monde.md>) — p.8-9
+- [05 - Une indemnisation savoureuse](<05 - Une indemnisation savoureuse.md>) — p.10-16
+- [06 - PERSONNAGES JOUEURS OGRES](<06 - PERSONNAGES JOUEURS OGRES.md>) — p.17
+- [07 - Les ogres](<07 - Les ogres.md>) — p.17-19
+- [08 - Personnages ogres](<08 - Personnages ogres.md>) — p.20-27
+- [09 - Avancement des personnages ogres](<09 - Avancement des personnages ogres.md>) — p.27
+- [10 - Exemples de personnages ogres](<10 - Exemples de personnages ogres.md>) — p.28
+- [11 - A l'attention du Meneur de Jeu](<11 - A l'attention du Meneur de Jeu.md>) — p.29-30
+- [12 - Equipement des ogres](<12 - Equipement des ogres.md>) — p.30-33
+- [13 - Magie ogre](<13 - Magie ogre.md>) — p.33-36
+- [14 - Mangeur d'hommes](<14 - Mangeur d'hommes.md>) — p.37
+- [15 - Gardien de troupeaux de rhinox](<15 - Gardien de troupeaux de rhinox.md>) — p.38
+- [16 - Boucher ogre](<16 - Boucher ogre.md>) — p.39
+- [17 - Des signes dans le ciel](<17 - Des signes dans le ciel.md>) — p.40
+- [18 - Signes astrologiques et Personnage](<18 - Signes astrologiques et Personnage.md>) — p.41
+- [19 - Les signes](<19 - Les signes.md>) — p.42-49
+- [20 - L'astrologie dans l'Empire](<20 - L'astrologie dans l'Empire.md>) — p.49-52
+- [21 - Un peu de magie](<21 - Un peu de magie.md>) — p.53-69
+- [22 - LE GRAND HOSPICE](<22 - LE GRAND HOSPICE.md>) — p.69-70
+- [23 - L'hospice](<23 - L'hospice.md>) — p.70-76
+- [24 - Le personnel](<24 - Le personnel.md>) — p.76-78
+- [25 - Les patients](<25 - Les patients.md>) — p.79-83
+- [26 - Le theatre de la guerre](<26 - Le theatre de la guerre.md>) — p.84
+- [27 - Puissance](<27 - Puissance.md>) — p.84-85
+- [28 - Activites de bataille](<28 - Activites de bataille.md>) — p.86-87
+- [29 - La bataille](<29 - La bataille.md>) — p.87-93
+- [30 - Annexe I](<30 - Annexe I.md>) — p.94
+- [31 - Peur du noir](<31 - Peur du noir.md>) — p.94
+- [32 - Animosite et Haine](<32 - Animosite et Haine.md>) — p.94
+- [33 - Trauma](<33 - Trauma.md>) — p.94
+- [34 - Les choses s'arrangent](<34 - Les choses s'arrangent.md>) — p.94-98

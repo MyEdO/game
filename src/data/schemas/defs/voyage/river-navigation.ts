@@ -1,5 +1,5 @@
 import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
-/** MSRC 7 */
+/** MSRC 26-32 */
 import { z } from 'zod';
 import { document, tableTiree } from '../../grammaire/document';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
@@ -13,7 +13,7 @@ import { ref } from '../../grammaire/ref';
 export const file = 'river-navigation.json';
 export const famille = 'config';
 
-/** MSRC 7 l.25-33 */
+/** MSRC 28 l.9-17 */
 export const riverWindDirId = z.enum(['arriere', 'cote', 'contraire']);
 export type RiverWindDirId = z.output<typeof riverWindDirId>;
 
@@ -38,9 +38,9 @@ const riverWindEffect = nommerChamps(z.strictObject({
 const forceRow = bandRow(z.string());
 
 const champs = {
-  /** MSRC 7 l.27 */
+  /** MSRC 28 l.11 */
   windForces: tableTiree(nommerChamps(forceRow.extend({ effet: z.record(riverWindDirId, riverWindEffect) }), { ...metaDesChamps(forceRow, { exigees: true }), effet: { label: 'Effet du vent' } })),
-  /** MSRC 7 l.25 */
+  /** MSRC 28 l.9 */
   windDirections: tableTiree(bandRow(riverWindDirId)),
   windTickThreshold: z.number(),
   windTicksPerDay: z.number(),
@@ -49,13 +49,13 @@ const champs = {
   navBaseDifficulty: difficultySchema,
   tackDifficulty: difficultySchema,
   savoirVoiesFluvialesDR: z.number(),
-  /** MSRC 07 l.182 */
+  /** MSRC 32 l.31 */
   surcharge: baremeDeSurchargeSchema,
   capsize: nommerChamps(z.strictObject({
     removeSailDifficulty: difficultySchema,
     rightDifficulty: difficultySchema,
     rightCumulativePenalty: z.number(),
-    /** MSRC 07 l.41 */
+    /** MSRC 28 l.25 */
     failCritLocation: ref('localisationDeCoque'),
     source: sourceRefSchema,
   }), {
@@ -69,7 +69,7 @@ const champs = {
   echouage: nommerChamps(z.strictObject({ hullDamage: z.number(), source: sourceRefSchema, maison: maisonSchema.optional() }), {
     hullDamage: { label: 'Dégâts de coque' }, source: { label: 'Source' }, maison: { label: 'Arbitrage maison' },
   }),
-  /** MSRC 7 l.109-111 */
+  /** MSRC 30 l.5-7 */
   permanentRepairCarpenterPenalty: z.int().nonpositive(),
   permanentRepairGoldPerDamage: z.int().positive(),
   permanentRepairWounds: tirageSchema,

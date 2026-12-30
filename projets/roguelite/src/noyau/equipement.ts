@@ -55,7 +55,7 @@ export {
 } from '../../../../src/noyau';
 
 /** L'armure d'une pièce (`armure-regles-rapides`) que l'objet `trappingId` est, ou la plus petite dans laquelle il se lit (`bandesDe`) ;
- *  `undefined` hors de l'option, et pour une armure de monture ou ce qui n'est pas une armure. LDB 63 l.97 ; #4208 */
+ *  `undefined` hors de l'option, et pour une armure de monture ou ce qui n'est pas une armure. LDB 63 l.95 ; #4208 */
 export const armureRapideDe = (trappingId: string): string | undefined => bandesDe(trappingId)[0]?.id;
 
 /** Les pièces d'armure telles qu'elles se lisent une fois revêtues. */
@@ -63,7 +63,7 @@ const piecesRevetues = (pieces: readonly GabaritDObjet[]): GabaritDObjet[] =>
   pieces.map((p) => ({ ...p, equipped: true }));
 
 /** Les DR qu'un lanceur de Magie des Arcanes perdrait à ses Tests d'Incantation s'il portait les pièces `pieces` à la
- *  place de toute son armure, 0 pour qui n'en est pas un. LDB 46 l.150-152 ; CRB 070 l.143 */
+ *  place de toute son armure, 0 pour qui n'en est pas un. LDB 46 l.153-155 ; CRB 070 l.143 */
 export function drPerdusSousLesPieces(c: Combatant, pieces: readonly GabaritDObjet[]): number {
   const [domaine] = domainesPratiques(c);
   return domaine === undefined ? 0 : armourCastDRPenalty(c, domaine, piecesRevetues(pieces));
@@ -83,7 +83,7 @@ export function objetsEnRayon(): ObjetEnRayon[] {
 
 /** La munition que reçoit chaque arme à distance du catalogue : la première que sa fiche nomme, sinon celle que
  *  `parFamille` donne à sa famille (`ammoFamily`), si elle la charge (`chargeLArme`) ; `null` pour une arme qui
- *  s'utilise seule. Une arme dont aucune munition n'est connue est absente. LDB 62 l.131 */
+ *  s'utilise seule. Une arme dont aucune munition n'est connue est absente. LDB 62 l.129 */
 export function munitionsDesArmes(parFamille: Readonly<Record<string, string>>): Record<string, string | null> {
   const groupe = (id: string) => findTrappingById(id)?.subType?.id;
   return Object.fromEntries(trappingsInstanciables().filter((t) => t.categorie === 'distance').flatMap((t): [string, string | null][] => {
@@ -94,14 +94,14 @@ export function munitionsDesArmes(parFamille: Readonly<Record<string, string>>):
   }));
 }
 
-/** L'objet `it` peut-il se tenir en main secondaire (`isOffHandEligible`) ? LDB 14 l.138 */
+/** L'objet `it` peut-il se tenir en main secondaire (`isOffHandEligible`) ? LDB 14 l.136 */
 export const tenableEnMainSecondaire = (it: ItemInstance): boolean => isOffHandEligible(it);
 
 /** Libellé d'un Groupe d'armes (`weaponGroups.json`). */
 export const nomDeGroupe = (id: string): string => weaponGroups.find((g) => g.id === id)?.label ?? id;
 
 /** Ce que le catalogue dit d'un objet : libellé, catégorie, Groupe, Encombrement, et pour une arme ses Dégâts, ses
- *  mains, son allonge ou sa portée, si c'est un Bouclier (LDB 62 l.33-35) et si son Groupe oppose sans malus de main secondaire (LDB 62 l.151), pour une armure ses PA et les zones qu'elle
+ *  mains, son allonge ou sa portée, si c'est un Bouclier (LDB 62 l.33-35) et si son Groupe oppose sans malus de main secondaire (LDB 62 l.149), pour une armure ses PA et les zones qu'elle
  *  couvre, et ses qualités. Son prix se lit au marchand (`prixDAchat`). */
 export interface ArticleDuCatalogue { label: string; categorie?: string; groupe?: string; enc: number; degats?: string; mains?: number; allonge?: string; portee?: number; bouclier?: true; opposeSansMainSecondaire?: true; pa?: number; zones?: string; qualites: Qualite[] }
 export function articleDuCatalogue(id: string): ArticleDuCatalogue {
@@ -126,7 +126,7 @@ export const qualitesDites = (qs: readonly { id: string; value?: number }[]): Qu
   });
 
 /** `maitrise` : une Spécialisation couvre le Groupe de l'arme sans lui faire perdre de qualité ni peser sur le DR
- *  (`hasWeaponGroupSkill`). LDB 62 l.139 ; LDB 62 l.180-192 */
+ *  (`hasWeaponGroupSkill`). LDB 62 l.137 ; LDB 62 l.178-190 */
 export interface Maniement { attaque: number; designe: TestDesigne; test: string; maitrise: boolean; degats: number; rangDAllonge: number | null }
 /** L'arme `id` du catalogue entre les mains de `c`, sous le catalogue de la partie `cat` : la valeur, la désignation et le nom de son Test d'attaque, si sa Compétence
  *  couvre le Groupe de l'arme, ses Dégâts au Bonus de Force du porteur, le rang de son allonge. LDB 09 l.44 */
@@ -150,7 +150,7 @@ export const protectionDesPieces = (pieces: readonly GabaritDObjet[]): { zone: s
 /** L'Encombrement des pièces `pieces` revêtues ensemble (`itemsEncumbrance`). LDB 61 l.21 */
 export const encombrementDesPieces = (pieces: readonly GabaritDObjet[]): number => itemsEncumbrance(piecesRevetues(pieces));
 /** Les qualités des pièces `pieces` revêtues ensemble (`qualitesDites`), chacune une fois, suivies de leurs pénalités de
- *  port, une par Compétence, au total que le noyau compte (`penalitesEnVigueur`). LDB 63 l.12, l.92 ; CRB 087 l.85 */
+ *  port, une par Compétence, au total que le noyau compte (`penalitesEnVigueur`). LDB 63 l.12, l.90 ; CRB 087 l.85 */
 export function qualitesDesPieces(pieces: readonly GabaritDObjet[]): Qualite[] {
   const brutes = pieces.flatMap((p) => p.qualities ?? []);
   const qualites = qualitesDites(brutes.filter((q, i) => brutes.findIndex((x) => x.id === q.id && x.value === q.value) === i));

@@ -271,7 +271,7 @@ function rendu() {
     "  famille,",
     "  {                                             // champs — la charge utile PROPRE au type",
     "    grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),",
-    "    trappings: z.array(dotationSansTexteSchema),",
+    "    trappings: z.array(dotationSansMentionSchema),",
     "  },",
     "  {                                             // meta — libellé FR par champ, exigé pour CHAQUE clé",
     "    grantGroups: { label: 'Groupes accordés', hint: 'Groupes d’appartenance accordés à tout titulaire d’une carrière de cette Classe' },",

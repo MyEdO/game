@@ -69,7 +69,7 @@ export function checkPartyWiped(get: Get, set: Set): boolean {
 /** Hors rencontre, au slot libre, les damnés d'un groupe viable le quittent (`emporterLesSortants`), et les retraités quand un
  *  compagnon resté est encore en action, ou quand tous partent. Joué au constat du groupe
  *  (`checkPartyWiped`) et au teardown du combat (`resumeSuspendedCascade`), son écran d'issue fermé. LDB 19 l.89 ;
- *  LDB 05 l.800 */
+ *  LDB 06 l.482 */
 export function laisserPartirLesSortants(get: Get, set: Set): void {
   if (rencontreEngagee(get()) || get().pendingCascade) return;
   if ((horsDAction(get().party) && attendreUnAbsent(get)) || groupeNonViable(get)) return;
@@ -100,7 +100,7 @@ const enVisite = (s: Jeu): boolean => {
 };
 
 /** `h` est-il perdu pour le groupe quand le temps passe : mort, damné, ou évanoui à 0 Blessure que la privation empêche de se
- *  réveiller (`refusDeRecuperation`). LDB 17 l.31 ; LDB 18 l.338 ; MyEdO/game#7743 */
+ *  réveiller (`refusDeRecuperation`). LDB 17 l.31 ; LDB 18 l.336 ; MyEdO/game#7743 */
 const perduSansReveil = (h: Combatant, cat: Catalogue): boolean =>
   !!h.dead || !!h.damned || (h.wounds.current <= 0 && isOutOfAction(h, cat) && refusDeRecuperation(h, cat) === 'prive');
 

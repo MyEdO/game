@@ -1,5 +1,5 @@
-/** L'usage d'un objet et ce qu'il déclenche chez son porteur (`onObjetUtilise`). ADE II 04 l.154, l.162, l.169, l.180,
- *  l.182, l.212 ; CRB 070 l.161-184 ; MyEdO/game#738 */
+/** L'usage d'un objet et ce qu'il déclenche chez son porteur (`onObjetUtilise`). ADE II 21 l.154, l.162, l.169, l.178,
+ *  ADE II 21 l.180, l.210 ; CRB 070 l.161-184 ; MyEdO/game#738 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -10,13 +10,18 @@ import { revelerLObjet } from '../engine/items/connaissance';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { objetInconnu } from '../engine/items/objetInconnu.testkit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { weaponWithAmmo } from '../engine/items/munitions';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { SORT_COMMUN } from '../engine/ventsDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { lesDesA } from './battleRng.testkit';
+import { etapeDuGenre } from './cargaison.testkit';
+import { draineCascade } from './cascade.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
+import { RECHARGE_KIND, ouvrirLaRecharge } from './combat/etapes';
 import { applyMiscast } from './combat/contrecoupDuSort';
 import type { BattleState } from './etat';
 import { PASSE } from './laissezPasser.testkit';
@@ -71,7 +76,9 @@ const acteur = (id: string): Combatant => (banc.getState().battle?.combatants ??
 const TOUCHE: AttackResult = { hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 1, woundsLost: 1, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST };
 const RATE = { ...TOUCHE, hit: false, damage: undefined, woundsLost: 0, issue: MANQUE_DE_TEST } as AttackResult;
 const griffe = { label: 'Griffe', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [], natural: true } as unknown as Combatant['weapons'][number];
-const attaquer = (res = RATE) => { applyAttackResult(banc.getState, banc.setState, acteur('h'), acteur('e'), acteur('h').weapons[0], res, { suite: { passe: PASSE } }); };
+const attaquer = (res = RATE, arme = acteur('h').weapons[0]) => { applyAttackResult(banc.getState, banc.setState, acteur('h'), acteur('e'), arme, res, { suite: { passe: PASSE } }); };
+/** L'attaque de l'arme augmentée de la munition `f`, comme `firedWeapon` la rend. */
+const tirerLaMunition = (res: AttackResult) => attaquer(res, weaponWithAmmo(acteur('h').weapons[0], acteur('h').items!.find((i) => i.uid === 'f')!, banc.getState().catalogue));
 const encaisser = (res = TOUCHE) => { applyAttackResult(banc.getState, banc.setState, acteur('e'), acteur('h'), griffe, res, { suite: { passe: PASSE } }); };
 const user = () => banc.getState().utiliserLObjet('o');
 const tables = () => (banc.getState().pendingCascade?.participants ?? []).flatMap((e) => (e.kind === 'tableDIncantationImparfaite' ? [e.table!.tableId] : []));
@@ -87,7 +94,7 @@ const jouerA = (de: number) => {
 };
 
 const A_PEINE = 'magie-a-peine-liee';
-/** L'objet `id`, au mot de commande, que personne n'a identifié. ADE II 04 l.161 */
+/** L'objet `id`, au mot de commande, que personne n'a identifié. ADE II 21 l.161 */
 const endormi = (id: string): ItemInstance => objetInconnu(porte(id, 'o', A_PEINE, { qualities: [{ id: A_PEINE }, { id: 'mot-de-commande' }] }), banc.getState().catalogue);
 
 describe('un objet dont on dépense l’usage', () => {
@@ -213,4 +220,83 @@ describe('une arme et une protection, une fois par combat', () => {
     banc.setState({ battle: { ...banc.getState().battle!, combatants: [{ ...c, items: c.items!.map((it) => { const su = structuredClone(it); revelerLObjet(su); return su; }) }, acteur('e')] } });
     expect(deuxFois(attaquer)).toEqual([['miscast-mineure'], []]);
   });
+});
+
+/** ZI 48 l.31 */
+describe('la dague funeste', () => {
+  const dague = () => enCombat(heros([porte('dague-funeste', 'o', 'solide', { qualities: [] })]));
+  const lame = () => acteur('h').items!.find((i) => i.uid === 'o')!;
+  /** Chaque Test de la cible raté ou réussi au d100 `d100`, le dé de l'arme à `d10`. */
+  const frapper = (res: AttackResult, d10: number, d100: number) => {
+    lesDesA(d10, d100, () => { attaquer(res); draineCascade(banc.getState); });
+    return hasCondition(acteur('e'), COND.empoisonne);
+  };
+  it.each([
+    ['1 Blessure, Test raté', TOUCHE, 96, true],
+    ['1 Blessure, Test réussi', TOUCHE, 1, false],
+    ['aucune Blessure', { ...TOUCHE, damage: 0, woundsLost: 0 }, 96, false],
+  ])('%s : Empoisonné %#', (_cas, res, d100, attendu) => {
+    dague();
+    expect([frapper(res, 10, d100), lame().epuisee]).toEqual([attendu, undefined]);
+  });
+  it('le dé à 1 épuise le poison, sans un mot au journal ; l’attaque suivante la brise, sans empoisonner', () => {
+    dague();
+    const journal = () => banc.getState().battle!.log.length;
+    frapper(RATE, 2, 96);
+    const deBase = journal();
+    frapper(RATE, 1, 96);
+    const alEpuisement = journal();
+    expect([lame().epuisee, lame().destroyed, alEpuisement - deBase]).toEqual([true, undefined, deBase]);
+    expect([frapper(TOUCHE, 10, 96), lame().destroyed, acteur('h').weapons.some((w) => w.uid === 'o')]).toEqual([false, true, false]);
+  });
+  it('la touche qui épuise le poison empoisonne encore', () => {
+    dague();
+    expect([frapper(TOUCHE, 1, 96), lame().epuisee]).toEqual([true, true]);
+  });
+});
+
+describe('les munitions à poudre noire d’Aux Armes', () => {
+  /** L'arme `arme` chargée de `munition`, tenue par un tireur, un allié à la case `voisin`. */
+  const tireur = (arme: string, munition: string, voisin = { x: 1, y: 2 }) => {
+    const c = heros([porte(arme, 'arme', 'solide', { qualities: [] }), porte(munition, 'f', 'solide', { qty: 3, qualities: [] })], { loadouts: [{ main: 'arme' }] as unknown as Combatant['loadouts'] });
+    enCombat(c);
+    const battle = banc.getState().battle!;
+    const allie = combattantDeTest({ id: 'a', label: 'Allié', camp: 'neutre', pos: voisin, wounds: blessuresDeBase(40) });
+    banc.setState({ battle: { ...battle, combatants: [...battle.combatants, allie], order: [...battle.order, 'a'] } });
+  };
+  const tirer = (res: AttackResult, d100: number) => lesDesA(5, d100, () => { tirerLaMunition(res); draineCascade(banc.getState); });
+  const ont = (etat: Parameters<typeof hasCondition>[1]) => ['h', 'a', 'e'].filter((id) => hasCondition(acteur(id), etat));
+  /** AA 64 l.5 */
+  it.each([
+    ['tir manqué, Tests ratés, l’adversaire à 2 mètres compris', RATE, 96, { x: 1, y: 2 }, ['h', 'a', 'e']],
+    ['tir au but, Tests réussis', TOUCHE, 1, { x: 1, y: 2 }, []],
+    ['tir manqué, l’allié au-delà des 2 mètres', RATE, 96, { x: 1, y: 8 }, ['h', 'e']],
+  ])('la balle de gros calibre assourdit : %s', (_cas, res, d100, voisin, sourds) => {
+    tireur('haquebute', 'balle-de-gros-calibre-et-poudre', voisin);
+    tirer(res, d100);
+    expect(ont(COND.assourdi)).toEqual(sourds);
+  });
+  /** AA 64 l.21 */
+  it('le grappin empêtre qui il touche, et lui seul', () => {
+    tireur('mortier-a-main', 'grappin-munition');
+    tirer(RATE, 96);
+    expect(ont(COND.empetre)).toEqual([]);
+    tirer(TOUCHE, 96);
+    expect(ont(COND.empetre)).toEqual(['e']);
+  });
+  /** AA 64 l.15 */
+  it.each([['cartouche-en-papier', [10]], ['balle-et-poudre', []]])('la recharge chargée de %s', (munition, bonus) => {
+    tireur('arquebuse', munition);
+    ouvrirLaRecharge(banc.getState, banc.setState, acteur('h'), acteur('h').weapons[0]);
+    const recharge = etapeDuGenre(banc.getState, RECHARGE_KIND);
+    expect(recharge?.target).toBeDefined();
+    expect((recharge?.mods ?? []).filter((m) => m.ref?.category === 'trappings').map((m) => [m.ref?.id, m.value])).toEqual(bonus.map((n) => [munition, n]));
+  });
+});
+
+/** ZI 48 l.83 */
+it.each([['1 Blessure', TOUCHE, true], ['aucune Blessure', { ...TOUCHE, damage: 0, woundsLost: 0 }, false]])('les pointes barbelées : %s', (_cas, res, saigne) => {
+  enCombat(heros([porte('arc', 'arc', 'solide', { qualities: [] }), porte('pointes-barbelees', 'f', 'solide', { qty: 3, qualities: [] })], { loadouts: [{ main: 'arc' }] as unknown as Combatant['loadouts'] }));
+  tirerLaMunition(res);
+  expect(hasCondition(acteur('e'), COND.hemorragique)).toBe(saigne);
 });

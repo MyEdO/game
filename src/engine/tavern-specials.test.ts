@@ -1,4 +1,4 @@
-/** NADJ 16 l.82, l.105 */
+/** NADJ 60 l.19, NADJ 63 l.7 */
 import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -24,7 +24,7 @@ function heros(tireur: boolean) {
   return combattantDeTest({ talents: tireur ? [{ talentId: 'tireur-d-elite', times: 1 }] : [] });
 }
 
-describe('difficulteDuJoueur — NADJ 16 l.82', () => {
+describe('difficulteDuJoueur — NADJ 60 l.19', () => {
   it('« un cran plus facile » : Accessible devient Facile', () => {
     expect(difficulteDuJoueur('accessible', [cran(1)])).toBe('facile');
   });
@@ -39,7 +39,7 @@ describe('difficulteDuJoueur — NADJ 16 l.82', () => {
   });
 });
 
-describe('specialsApplicables — « si vous avez le Talent » (NADJ 16 l.82)', () => {
+describe('specialsApplicables — « si vous avez le Talent » (NADJ 60 l.19)', () => {
   it('le porteur du Talent reçoit le Spécial de l’Arène', () => {
     expect(specialsApplicables(arene, heros(true), catalogue)).toEqual(arene.specials);
     expect(arene.specials?.length).toBe(1);
@@ -66,7 +66,7 @@ describe('specialsApplicables — « si vous avez le Talent » (NADJ 16 l.82)', 
   });
 });
 
-describe('fastTavernGame — le régime RAPIDE (NADJ 16 l.11) ne joue aucun Spécial', () => {
+describe('fastTavernGame — le régime RAPIDE (NADJ 54 l.11) ne joue aucun Spécial', () => {
   it('la projection n’emporte pas `specials`', () => {
     expect(arene.specials?.length).toBe(1);
     expect(fastTavernGame(arene)).not.toHaveProperty('specials');

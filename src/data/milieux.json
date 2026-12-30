@@ -6,14 +6,14 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 9,
-      "note": "MSRC 04 l.32"
+      "note": "MSRC 07 l.19"
     },
     "couvert": "ouvert",
     "alsoIn": [
       {
         "book": "deft-steps-light-fingers",
         "page": 113,
-        "note": "DSLF 108 l.10-22",
+        "note": "DSLF 108 l.11-22",
         "quote": "Miles per 8 Hour Stage on Hills or Plains"
       },
       {
@@ -95,7 +95,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 161,
-      "note": "VDM 12 l.403"
+      "note": "VDM 75 l.296"
     },
     "parent": {
       "id": "prairie"
@@ -108,14 +108,14 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 9,
-      "note": "MSRC 04 l.34"
+      "note": "MSRC 07 l.21"
     },
     "couvert": "dense",
     "alsoIn": [
       {
         "book": "deft-steps-light-fingers",
         "page": 113,
-        "note": "DSLF 108 l.10-22",
+        "note": "DSLF 108 l.11-22",
         "quote": "Miles per 8 Hour Stage in Forest or Deep Woodland"
       },
       {
@@ -209,7 +209,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 162,
-      "note": "VDM 12 l.442"
+      "note": "VDM 75 l.335"
     },
     "parent": {
       "id": "foret"
@@ -224,7 +224,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 9,
-      "note": "MSRC 04 l.33"
+      "note": "MSRC 07 l.20"
     },
     "parent": {
       "id": "foret"
@@ -238,7 +238,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 9,
-      "note": "MSRC 04 l.40"
+      "note": "MSRC 07 l.27"
     },
     "parent": {
       "id": "foret"
@@ -251,14 +251,14 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 9,
-      "note": "MSRC 04 l.44"
+      "note": "MSRC 07 l.31"
     },
     "couvert": "ouvert",
     "alsoIn": [
       {
         "book": "deft-steps-light-fingers",
         "page": 113,
-        "note": "DSLF 108 l.10-22",
+        "note": "DSLF 108 l.11-22",
         "quote": "Miles per 8 Hour Stage on Hills or Plains"
       },
       {
@@ -331,7 +331,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 9,
-      "note": "MSRC 04 l.44"
+      "note": "MSRC 07 l.31"
     },
     "couvert": "dense"
   },
@@ -342,14 +342,14 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 9,
-      "note": "MSRC 04 l.36"
+      "note": "MSRC 07 l.23"
     },
     "couvert": "dense",
     "alsoIn": [
       {
         "book": "deft-steps-light-fingers",
         "page": 113,
-        "note": "DSLF 108 l.10-22",
+        "note": "DSLF 108 l.11-22",
         "quote": "Miles per 8 Hour Stage in Wetland, or Mountains"
       },
       {
@@ -417,7 +417,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 162,
-      "note": "VDM 12 l.470"
+      "note": "VDM 75 l.363"
     },
     "parent": {
       "id": "marais"
@@ -432,7 +432,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 9,
-      "note": "MSRC 04 l.37"
+      "note": "MSRC 07 l.24"
     },
     "alsoIn": [
       {
@@ -443,7 +443,7 @@
       {
         "book": "deft-steps-light-fingers",
         "page": 113,
-        "note": "DSLF 108 l.10-22",
+        "note": "DSLF 108 l.11-22",
         "quote": "Miles per 8 Hour Stage in Wetland, or Mountains"
       },
       {
@@ -529,7 +529,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 9,
-      "note": "MSRC 04 l.39"
+      "note": "MSRC 07 l.26"
     },
     "motif": "relief/colline",
     "couvert": "ouvert",
@@ -537,7 +537,7 @@
       {
         "book": "deft-steps-light-fingers",
         "page": 113,
-        "note": "DSLF 108 l.10-22",
+        "note": "DSLF 108 l.11-22",
         "quote": "Miles per 8 Hour Stage on Hills or Plains"
       },
       {
@@ -580,7 +580,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 190,
-      "note": "VDM 14 l.34"
+      "note": "VDM 85 l.24"
     },
     "couvert": "ouvert"
   },
@@ -591,7 +591,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 190,
-      "note": "VDM 14 l.34"
+      "note": "VDM 85 l.24"
     },
     "couvert": "ouvert"
   },
@@ -602,7 +602,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 162,
-      "note": "VDM 12 l.456"
+      "note": "VDM 75 l.349"
     },
     "couvert": "ouvert"
   },
@@ -614,7 +614,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 71,
-      "note": "MSRC 13 l.48"
+      "note": "MSRC 40 l.47"
     },
     "couvert": "dense"
   },
@@ -626,7 +626,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 71,
-      "note": "MSRC 13 l.49"
+      "note": "MSRC 40 l.48"
     },
     "couvert": "dense"
   },
@@ -638,7 +638,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 32,
-      "note": "EDOC 08 l.44"
+      "note": "EDOC 051 l.3"
     },
     "couvert": "ouvert"
   },
@@ -649,7 +649,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 88,
-      "note": "MSRC 15 l.80"
+      "note": "MSRC 49 l.5"
     },
     "motif": "eau/riviere",
     "portee": 5,
@@ -666,7 +666,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 88,
-      "note": "MSRC 15 l.104"
+      "note": "MSRC 50 l.5"
     },
     "motif": "eau/lac",
     "portee": 5,
@@ -680,7 +680,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 140,
-      "note": "MDG 16 l.7"
+      "note": "MDG 82 l.7"
     },
     "motif": "eau/mer",
     "portee": 5,
@@ -697,7 +697,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 323,
-      "note": "LDB 79 l.201"
+      "note": "LDB 79 l.199"
     },
     "couvert": "dense"
   },

@@ -1,7 +1,6 @@
 import { nommerChamps, nommerNoeud, libelleDeValeur } from '../meta';
 import { tableTotale } from '../../../../lib/tableTotale';
 import { z } from 'zod';
-import { structureDuDomaine } from '../interne/domaine';
 import { CHAR_LABELS } from '../../../../engine/types';
 import { marquerProduit } from '../interne/produits';
 import { enumNomme } from './enums';
@@ -15,7 +14,7 @@ import { enumNomme } from './enums';
 export const charKeySchema = enumNomme(CHAR_LABELS);
 
 /** Une Caractéristique et sa valeur IMPRIMÉE (`OptionalSwap['grant']`, `src/engine/statEntry.ts`) : l'octroi d'une
- *  variante « swap » (ZI 1 l.251). */
+ *  variante « swap » (ZI 08 l.33). */
 export const caracteristiqueChiffreeSchema = nommerChamps(
   z.strictObject({ characteristic: charKeySchema, value: nommerNoeud(z.number(), { nom: 'valeur' }) }),
   { characteristic: { label: 'caractéristique' }, value: { label: 'valeur' } },
@@ -28,6 +27,9 @@ export const caracteristiqueChiffreeSchema = nommerChamps(
  * fausseraient toutes les autres portes (Conditions, `Formula.bonusOf`, `FlowTest`…).
  */
 export const charStatKeySchema = enumNomme({ ...CHAR_LABELS, M: 'Mouvement', B: 'Blessures' });
+
+/** Une valeur d'un profil chiffré. */
+export const valeurDeProfilSchema = z.number();
 
 /**
  * Un PROFIL chiffré (`CustomStatblock.char`, `Creature.char`) : clés FERMÉES sur `charStatKeySchema`,
@@ -54,7 +56,7 @@ export const sizeCategorySchema = enumNomme({
 
 /** La VALEUR en PX d'une entrée à Indice : sa `base`, et `parPoint` par point d'Indice (`valeurDuCombattant`,
  *  `noyau/valeurDuCombattant.ts`). MyEdO/game#6609 */
-export const valeurParIndiceSchema = structureDuDomaine(nommerChamps(z.strictObject({ base: z.number().int(), parPoint: z.number().int().optional() }), {
+export const valeurParIndiceSchema = nommerChamps(z.strictObject({ base: z.number().int(), parPoint: z.number().int().optional() }), {
   base: { label: 'Base', hint: 'PX de l’entrée portée' },
   parPoint: { label: 'Par point d’Indice', hint: 'PX ajoutés par point d’Indice, au-delà du Bonus de Force pour un Indice BF inclus ; négatif quand un Indice plus bas vaut plus' },
-}), { raison: 'la valeur d’un Trait : seuls les Traits portent un Indice qui se chiffre en PX', ticket: 6609 });
+});

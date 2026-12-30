@@ -128,7 +128,7 @@ describe('l’exposition du jour (LRCC 65 l.59-66)', () => {
 });
 
 describe('qui la contracte', () => {
-  it('l’exposition magique d’un porteur que seule la magie atteint se teste à la fin du jour (VDM 13 l.518)', () => {
+  it('l’exposition magique d’un porteur que seule la magie atteint se teste à la fin du jour (VDM 83 l.159)', () => {
     const b = monter([heros('h1', { traits: [{ id: 'familier-cree' }] as never })]);
     const exposer = (magique: boolean) => applyOps(membreParId(b.getState(), 'h1')!, [{ op: 'exposeDisease', disease: { id: MAL } }], { auteurId: null, idNeuf: idsDeTest, catalogue: CATALOGUE, ...(magique ? { magique } : {}) });
     exposer(false);

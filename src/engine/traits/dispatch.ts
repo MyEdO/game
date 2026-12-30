@@ -14,7 +14,7 @@ import { ARG_JOKER, type TraitPose } from '../../data/schemas/grammaire/referenc
 import { actorHasSkill } from '../skills';
 import { formaterIndiceRelatif, formaterParLocalisation } from '../classementDeTrait';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { coeurDeLaPartie, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, libelleDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { listesHorsDesDomaines, specAuCatalogue } from '../../data/schemas/catalogue/ids';
 import { libelleDeLaCible, libelleDeSpecSource } from '../../data/schemas/catalogue/libelles';
 import type { TraitCapabilities } from '../../data/schemas/defs/creatures/traits';
@@ -27,7 +27,7 @@ import { cibleDeLArg, libelleDeCible, type NomDIndividu } from '../psych/ciblage
 type TraitData = EntreeDuDataset<'traits'>;
 type SpecsSource = NonNullable<TraitData['specsSource']>;
 
-export const traitLabelById = (id: string, cat: Catalogue = catalogueDuProcessus()): string => entreeDe('traits', id, cat)?.label ?? id;
+export const traitLabelById = (id: string, cat: Catalogue = catalogueDuProcessus()): string => libelleDe('traits', id, cat);
 
 /** Résout l'ARGUMENT `arg` d'une instance de trait en LIBELLÉ d'affichage via le catalogue partagé
  *  `SPEC_SOURCES` de sa def : « poison » → « Poison », « sigmar » → « Sigmar ». Sans `specsSource`
@@ -41,7 +41,7 @@ function resolveTraitArg(def: TraitData | undefined, arg: string, cat: Catalogue
   return listesHorsDesDomaines(def.id, cat).find((liste) => liste.id === cle)?.label ?? libelleDeSpecSource(source, cle, cat);
 }
 
-/** LDB 85 l.7, l.94, l.235 ; Middenheim 04 l.40 ; ZI 03 l.77 ; MDG 16 l.226 */
+/** LDB 85 l.7, l.94, l.235 ; Middenheim 39 l.18 ; ZI 15 l.19 ; MDG 88 l.56 */
 export function formatTrait(t: TraitPose, cat: Catalogue = catalogueDuProcessus()): string {
   return formaterTrait(t, (_id, def, arg) => resolveTraitArg(def, arg, cat), cat);
 }
@@ -68,7 +68,7 @@ export const sansEffetEnJeu = (id: string, cat: Catalogue = catalogueDuProcessus
 /** Le rendu d'un Trait posé, son `arg` lu par `lireArg`. */
 function formaterTrait(t: TraitPose, lireArg: (id: string, def: TraitData | undefined, arg: string) => string, cat: Catalogue): string {
   const td = entreeDe('traits', t.id, cat);
-  const label = td?.label ?? t.id;
+  const label = libelleDe('traits', t.id, cat);
   const head = t.count != null ? `${t.count} ${label}` : label;
   const isAttack = !!td?.attaque;
   const ward = !isAttack && !!td?.capabilities?.wardSave;
@@ -124,6 +124,8 @@ const SPEC_SOURCE_KEY: Record<SpecsSource, MsgKey> = {
   poisons: 'specSrc.poison',
   terrainsDElection: 'specSrc.terrain',
   metiers: 'specSrc.metier',
+  arts: 'specSrc.art',
+  savoirs: 'specSrc.savoir',
   lieuxDeLaCarte: 'specSrc.lieu',
   creatures: 'specSrc.creature',
   runes: 'specSrc.rune',
@@ -220,9 +222,9 @@ export function traitALaCapacite(traits: TraitsDesignes | undefined, cap: keyof 
 }
 
 /** Mutation / Corruption mentale (LDB 85 l.92/245) : une entrée par INSTANCE à attacher au spawn. L'indice
- *  du trait en est le NOMBRE (absent = 1, ZI 04 l.118 « Mutation 3 ») ; `mutationId` = mutation EXPLICITE
+ *  du trait en est le NOMBRE (absent = 1, ZI 18 l.33 « Mutation 3 ») ; `mutationId` = mutation EXPLICITE
  *  de la PREMIÈRE instance (son `arg`, un id de `mutations.json` garanti par le schéma d'instance) ; absent =
- *  tirage sur le Tableau `kind`, à la colonne de l'`alignement` de l'instance (EDOC 12 l.58). */
+ *  tirage sur le Tableau `kind`, à la colonne de l'`alignement` de l'instance (EDOC 084 l.7). */
 export function mutationsAtSpawn(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): { kind: 'physique' | 'mentale'; mutationId?: string; alignement?: ChaosAlign }[] {
   return (traits ?? []).flatMap((t) => {
     const kind = entreeDe('traits', t.id, cat)?.capabilities?.mutationAtSpawn;
@@ -232,7 +234,7 @@ export function mutationsAtSpawn(traits: TraitList | undefined, cat: Catalogue =
   });
 }
 
-/** Marque du Chaos (Marque de Tzeentch, EDOC 13 l.522-524) : tirage PLURIEL et ALTERNÉ de Mutations au
+/** Marque du Chaos (Marque de Tzeentch, EDOC 104 l.131-133) : tirage PLURIEL et ALTERNÉ de Mutations au
  *  spawn — `capabilities.markMutations`, DISTINCT de `mutationsAtSpawn` (singulier, table générique).
  *  Un seul porteur attendu ; le premier trait qui porte la capacité fait foi. */
 export function markMutationsAtSpawn(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): NonNullable<TraitCapabilities['markMutations']> | undefined {
@@ -245,9 +247,9 @@ export function markMutationsAtSpawn(traits: TraitList | undefined, cat: Catalog
 
 // ── Mathématique de combat ────────────────────────────────────────────────────────────────────────
 /** CE QUI OFFRE une sauvegarde — un TRAIT du porteur (Démoniaque `LDB 85 l.98`,
- *  Protection `LDB 85 l.278`, celui qu'un Dôme octroie `LDB 47 l.410`), une QUALITÉ de l'objet
- *  (Solide `LDB 60 l.30`, contre la cassure instantanée ; Armure du farceur `ADE II 04 l.368`) ou un OBJET porté
- *  (`ADE II 04 l.479`), un TRAIT NAVAL de la coque (`SKC 23 l.33`). Id STABLE + son dataset : la LOGIQUE ne connaît que ceux-là, la graphie se rend ici.
+ *  Protection `LDB 85 l.278`, celui qu'un Dôme octroie `LDB 47 l.408`), une QUALITÉ de l'objet
+ *  (Solide `LDB 60 l.30`, contre la cassure instantanée ; Armure du farceur `ADE II 21 l.366`) ou un OBJET porté
+ *  (`ADE II 21 l.477`), un TRAIT NAVAL de la coque (`SKC 23 l.33`). Id STABLE + son dataset : la LOGIQUE ne connaît que ceux-là, la graphie se rend ici.
  *  JSON-sérialisable (il voyage sur l'étape). */
 export interface SourceDeSauvegarde {
   kind: 'trait' | 'qualite' | 'objet' | 'naval';
@@ -264,11 +266,11 @@ export interface DeDeSauvegarde {
 
 /** Le « 1d10 ≥ Indice » des Traits et de Solide. LDB 85 l.98, l.278 ; LDB 60 l.30 */
 export const D10_AU_MOINS: DeDeSauvegarde = Object.freeze({ faces: 10, sens: 'auMoins' });
-/** Le « 1d100 ≤ Indice » d'un objet qui a tant de chances sur cent. ADE II 04 l.479 */
+/** Le « 1d100 ≤ Indice » d'un objet qui a tant de chances sur cent. ADE II 21 l.477 */
 export const D100_AU_PLUS: DeDeSauvegarde = Object.freeze({ faces: 100, sens: 'auPlus' });
 
 /** Le seuil d'une sauvegarde, sur son dé et dans son sens : l'Indice, ce qui l'offre, et si un Dôme l'octroie.
- *  LDB 85 l.98, l.278 ; LDB 47 l.410 ; LDB 60 l.30 ; ADE II 04 l.368, l.395, l.479 */
+ *  LDB 85 l.98, l.278 ; LDB 47 l.408 ; LDB 60 l.30 ; ADE II 21 l.366, l.393, l.477 */
 export interface SeuilDeSauvegarde extends DeDeSauvegarde {
   indice: number;
   source: SourceDeSauvegarde;
@@ -281,12 +283,12 @@ export interface CoupASauver {
   magique: boolean;
 }
 
-/** La sauvegarde `s` se joue-t-elle contre `coup` ? ADE II 04 l.395 ; SKC 23 l.33 */
+/** La sauvegarde `s` se joue-t-elle contre `coup` ? ADE II 21 l.393 ; SKC 23 l.33 */
 export const sauveDe = (s: { contre?: 'projectileMagique' | 'nonMagique' }, coup: CoupASauver): boolean =>
   (s.contre === 'projectileMagique' ? coup.projectileMagique : s.contre !== 'nonMagique' || !coup.magique);
 
-/** Le `total` d'un dé atteint-il l'Indice du `seuil`, dans son sens : la sauvegarde tient. LDB 85 l.98, l.278 ; LDB 47 l.410 ;
- *  LDB 60 l.30 ; ADE II 04 l.395, l.479 */
+/** Le `total` d'un dé atteint-il l'Indice du `seuil`, dans son sens : la sauvegarde tient. LDB 85 l.98, l.278 ; LDB 47 l.408 ;
+ *  LDB 60 l.30 ; ADE II 21 l.393, l.477 */
 export const seuilAtteint = (seuil: Pick<SeuilDeSauvegarde, 'indice' | 'sens'>, total: number): boolean =>
   (seuil.sens === 'auMoins' ? total >= seuil.indice : total <= seuil.indice);
 
@@ -296,7 +298,7 @@ export const signeDuSeuil = (seuil: Pick<SeuilDeSauvegarde, 'indice' | 'sens'>, 
 
 const NICHE_DE_LA_SOURCE = { objet: 'trappings', qualite: 'qualities', naval: 'navalTraits' } as const;
 
-/** LDB 47 l.410 ; LDB 60 l.30-32 ; ADE II 04 l.395, l.479 */
+/** LDB 47 l.408 ; LDB 60 l.30-32 ; ADE II 21 l.393, l.477 */
 export function formatWardSave(
   { source, indice, faces, sens }: DeDeSauvegarde & { source: SourceDeSauvegarde; indice: number | string }, cat: Catalogue = catalogueDuProcessus(),
 ): string {
@@ -350,7 +352,7 @@ export function degatsDeLEtatIgnores(traits: TraitList | undefined, etatId: stri
 /** Ids des Domaines de Sort dont les effets n'affectent PAS le porteur : capability `spellDomainImmunity`
  *  d'un Trait (Manifestation de Ghur), ou `domaine` du Type d'une Immunité portée (Immunité (Magie
  *  flamboyante), Immunité (*Shyish*)). SOURCE UNIQUE — consommée par l'incantation et les zones
- *  (`immuneToSpellDomain`). VDM 13 l.24, l.61 ; ZI 08 l.28 */
+ *  (`immuneToSpellDomain`). VDM 80 l.16, l.53 ; ZI 35 l.27 */
 export function domainesImmunises(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
   return [
     ...(traits ?? []).flatMap((t) => entreeDe('traits', t.id, cat)?.capabilities?.spellDomainImmunity?.id ?? []),
@@ -365,7 +367,7 @@ export function immuneToSpellDomain(traits: TraitList | undefined, spellDomainId
 }
 
 /** Le porteur est-il immunisé au Sort de famille `famille` et de Domaine `spellDomainId` : à ce Domaine, ou à tout Sort
- *  hors Prière (capability `spellImmunity`) ? RM 06 l.119-121 ; VDM 13 l.24 */
+ *  hors Prière (capability `spellImmunity`) ? RM 06 l.119-121 ; VDM 80 l.16 */
 export const immuniseAuSort = (traits: TraitList | undefined, sort: { famille?: string; domaine: string | null | undefined }, cat: Catalogue): boolean =>
   immuneToSpellDomain(traits, sort.domaine, cat) || (!isPrayerFamily(sort.famille) && traitCapability(traits, 'spellImmunity', cat));
 
@@ -423,12 +425,12 @@ export function isTerritorial(traits: TraitList | undefined, cat: Catalogue = ca
   return traitCapability(traits, 'territorial', cat);
 }
 
-/** Monture ombrageuse (Nerveux, LDB 14 l.182) : MONTÉE, ne prend pas sa propre Action d'attaque. */
+/** Monture ombrageuse (Nerveux, LDB 14 l.180) : MONTÉE, ne prend pas sa propre Action d'attaque. */
 export function isSkittishMount(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return traitCapability(traits, 'skittishMount', cat);
 }
 
-/** `monture` accepte-t-elle `cavalier` ? LDB 85 l.112 ; AA 09 l.23, l.157 ; LDB 09 l.112 ; arbitrages du 2026-11-23 (Taille : #4804 ;
+/** `monture` accepte-t-elle `cavalier` ? LDB 85 l.112 ; AA 67 l.9, AA 70 l.21 ; LDB 09 l.112 ; arbitrages du 2026-11-23 (Taille : #4804 ;
  *  Dressé (Monture) et `competenceDuCavalier` : #4816). */
 export function accepteUnCavalier(
   monture: { readonly traits?: TraitsDesignes; readonly size?: SizeCategory; readonly creatureId?: string; readonly dompteurId?: string },
@@ -482,7 +484,7 @@ export function hasClimbFullSpeed(traits: TraitList | undefined, cat: Catalogue 
   return traitCapability(traits, 'climbFullSpeed', cat);
 }
 
-/** Rampant (MSRC 15 l.182) : « Elle ne peut pas réaliser d'Action de Course. » Capacité NON exprimable
+/** Rampant (MSRC 52 l.41) : « Elle ne peut pas réaliser d'Action de Course. » Capacité NON exprimable
  *  en GameOp → drapeau `capabilities.noRun`, interrogé par `runMultiplier` et `refusSansCourse` (noyau). */
 export function hasNoRun(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return (traits ?? []).some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.noRun);

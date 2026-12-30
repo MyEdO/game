@@ -1,4 +1,4 @@
-/** #1667 C-e — le Diagramme de Dispersion (LDB 14 l.144-151) : ses rangées couvrent son dé d'un seul tenant,
+/** #1667 C-e — le Diagramme de Dispersion (LDB 14 l.142-149) : ses rangées couvrent son dé d'un seul tenant,
  *  chaque décalage est une case voisine. */
 import { describe, expect, it } from 'vitest';
 import { validateDataset } from '../../validate';

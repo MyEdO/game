@@ -369,7 +369,7 @@ const EFFET_DU_DECOR = 'valeur/usable/actions/0/flow/effet/type';
 
 /** L'Effet de ce flux qui porte une adresse de prose, composée (`composerLAdresse`). */
 const PROSE_DU_DECOR = { effet: 'journal', adresse: 'valeur/usable/actions/0/flow/effet/descRef/' } as const;
-/** La coque de la scène navale du projet de test, à Améliorations d'instance et à postes dotés de leur coffre (MDG 12),
+/** La coque de la scène navale du projet de test, à Améliorations d'instance et à postes dotés de leur coffre (MDG 54-58),
  *  sa case, et les branches de navire qu'elle seule écrit. */
 const COQUE = { scene: 'scene-de-test-navale', case: { x: 3, y: 2 }, branches: ['valeur/vehicule', 'valeur/upgrades', 'valeur/postes'] } as const;
 
@@ -857,7 +857,7 @@ export function ecrituresDeLaCarte(out: EcritureJouee[] = []): EcritureJouee[] {
   s = ecrituresDesRegions(s, out);
   const depart = projetEdite(s).worldMap!.places[0];
   const lieuNeuf = cree(s, cliquer(presser(s, 'outil/lieu'), 85, 15), 'lieu', out);
-  ecrire(lieuNeuf, gesteDuChoix(lieuNeuf, 'valeur/port/ajouter', (v) => estObjet(v) && typeof v.ref === 'string'), 'saisieChoix', out, 'ref');
+  ecrire(lieuNeuf, gesteDuChoix(lieuNeuf, 'valeur/port/ajouter', (v) => estObjet(v) && estObjet(v.navalPort)), 'saisieChoix', out, 'navalPort');
   const relireLieu = (session: SessionDEdition) =>
     projetEdite(session).worldMap!.places.find((lieu) => lieu.id === selectionne(lieuNeuf))!;
   const choisirAmarrage = (session: SessionDEdition, valeur: 'simple' | 'cale-seche') =>
@@ -956,7 +956,7 @@ function ecrituresDuDecor(s: SessionDEdition, out: EcritureJouee[]): void {
   jouerLInspecteur(presser(presser(d, 'document/scene'), 'document/carte'), out, ['valeur/decor/']);
 }
 
-/** Un décalage de météo admis, au nord. EDOC 08 l.62-66 */
+/** Un décalage de météo admis, au nord. EDOC 052 l.17-21 */
 const DECALAGE_AU_NORD = 10;
 
 /** Les écritures des régions de la carte du monde de la session `s`, dans des coins du plan sans lieu ni décor : une
@@ -1032,7 +1032,7 @@ function repereSurLesLignes(s: SessionDEdition, out: EcritureJouee[]): SessionDE
   return consigner(avecLigne, REPERE_AJOUTE, ['forme', 'identite', 'lignes', 0, 'valeurs'], out);
 }
 
-/** Une Difficulté des ingrédients admise : le pas d'une saisie de nombre n'en atteint aucune. VDM 12 l.149 */
+/** Une Difficulté des ingrédients admise : le pas d'une saisie de nombre n'en atteint aucune. VDM 75 l.42 */
 const DIFFICULTE_DES_INGREDIENTS = -10;
 
 /** Les écritures d'un récit ajouté au narratif, puis de la rangée qu'il raconte, jouées dans leur propre partie. MyEdO/game#7827 */

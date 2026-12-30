@@ -1,6 +1,6 @@
 /**
  * Le saut en combat et en exploration, aux deux cœurs, sur des fiches de fixture : la distance au DR, la Difficulté au
- * Mouvement, ce que le geste prend au Tour, où l'on tombe, et l'IA. LDB 15 l.76 ; LDB 14 l.179 ; CRB 032 l.21-23, l.39 ;
+ * Mouvement, ce que le geste prend au Tour, où l'on tombe, et l'IA. LDB 15 l.76 ; LDB 14 l.177 ; CRB 032 l.21-23, l.39 ;
  * CRB 034 l.17 ; CRB 036 l.175, l.239 ; CRB 115 l.37 ; #6790
  */
 import { describe, expect, it } from 'vitest';
@@ -265,7 +265,7 @@ describe('4e, à pied (LDB 15 l.76)', () => {
   });
 });
 
-describe('en selle, au Mouvement de la monture (LDB 14 l.179 ; CRB 036 l.239)', () => {
+describe('en selle, au Mouvement de la monture (LDB 14 l.177 ; CRB 036 l.239)', () => {
   it.each([['5e', false], ['4e', true]] as const)('au %s, Chevaucher ; l’Action prise : %s ; à l’échec, le couple tombe', (coeur, acted) => {
     const c = enSelle(coeur, coeur === '5e' ? 3 : 1);
     const arrivee = BORD + (coeur === '5e' ? 4 : 2);
@@ -276,7 +276,7 @@ describe('en selle, au Mouvement de la monture (LDB 14 l.179 ; CRB 036 l.239)', 
     const avant = [c.ici('h').wounds.current, c.ici('cheval').wounds.current];
     jeter(c, -2);
     expect([c.ici('cheval').pos!.x, c.ici('cheval').pos!.z ?? 0]).toEqual([BORD + 1, 0]);
-    expect([c.ici('h').mountId, c.ici('h').pos!.z ?? 0], 'À Terre au fond, à côté de sa monture').toEqual([undefined, 0]); // AA 09 l.124
+    expect([c.ici('h').mountId, c.ici('h').pos!.z ?? 0], 'À Terre au fond, à côté de sa monture').toEqual([undefined, 0]); // AA 69 l.19
     expect(c.ici('h').wounds.current).toBeLessThan(avant[0]);
     expect(c.ici('cheval').wounds.current).toBeLessThan(avant[1]);
   });

@@ -1,5 +1,5 @@
 import { enJours, auxDes, tickDisease } from './maladie.testkit';
-/** LDB 20 l.145, l.212-215 ; EDOC 08 l.104-108 ; #1657 B2b */
+/** LDB 20 l.139, l.206-209 ; EDOC 052 l.57-61 ; #1657 B2b */
 import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
 import type { Difficulty } from './types';
@@ -24,6 +24,7 @@ const resistance = idDeFixtureSousCatalogue('skill', 'resistance', undefined, vi
 const toxine = idDeFixtureSousCatalogue('symptome', 'toxine-du-banc', undefined, vide);
 const fievre = idDeFixtureSousCatalogue('symptome', 'fievre-du-banc', undefined, vide);
 const maladieId = idDeFixtureSousCatalogue('maladie', 'pneumonie-du-banc', undefined, vide);
+const toxineAigueId = idDeFixtureSousCatalogue('maladie', 'toxine-aigue-du-banc', undefined, vide);
 const test = { skill: { id: resistance } };
 type OpDAuteur = z.output<typeof gameOpSchema>;
 const effet = (...ops: OpDAuteur[]) => ({ kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops } });
@@ -52,10 +53,10 @@ const cat = catalogueDeTest({
   'books.json': collectionDuCatalogue('books', catalogueDu({})).filter(({ id }) => id === ldb.book || id === edoc.book),
   'skills.json': [{
     type: 'skills', id: resistance, label: 'Résistance', characteristic: 'endurance', acces: 'base',
-    source: { ...ldb, page: 129, note: 'LDB 09 l.467' },
+    source: { ...ldb, page: 129, note: 'LDB 09 l.465' },
   }],
   'symptoms.json': [symptome, { id: fievre, type: 'symptoms', label: 'Fièvre du banc', source: { ...ldb, page: 189 }, desc: 'Fixture.' }],
-  'maladies.json': [maladie],
+  'maladies.json': [maladie, { ...maladie, id: toxineAigueId, label: 'Toxine aiguë du banc', dailyTest: undefined }],
 });
 
 describe('schéma des nœuds de cycle de maladie', () => {
@@ -119,7 +120,7 @@ describe('schéma des nœuds de cycle de maladie', () => {
       parserSousCatalogue(passifsDe(mecaniqueDe({ 'charMod.min': 'admis' }).gameOp), [suspension], avecTalent).success,
     ]).toEqual([true, false, false]);
   });
-  it('le Test à la fin d’un symptôme admet un `si` dans son échec, refuse la réussite peuplée et tout Test ou choix imbriqué (LDB 20 l.163)', () => {
+  it('le Test à la fin d’un symptôme admet un `si` dans son échec, refuse la réussite peuplée et tout Test ou choix imbriqué (LDB 20 l.157)', () => {
     const branche = effet({ op: 'kill' });
     const aLaTete = { kind: 'si', condition: { kind: 'location', is: 'tete' }, alors: branche };
     const fin = (n: object) => parserSousCatalogue(schemaDesSymptomes, [{ ...symptome, aLaFin: { ...symptome.onTick.test, ...n } }], cat);
@@ -136,7 +137,7 @@ describe('schéma des nœuds de cycle de maladie', () => {
   });
 });
 
-describe('la perte localisée d’un symptôme (LDB 20 l.176)', () => {
+describe('la perte localisée d’un symptôme (LDB 20 l.170)', () => {
   it.each(['aLaLocalisation', 'aLaPerte'])('%s admet l’op sans maladie, refuse un Test', (champ) => {
     const issues = (flow: object) => parserSousCatalogue(schemaDesSymptomes, [{ ...symptome, perteLocalisee: { test: noeud('difficile'), aLaPerte: effet(), [champ]: flow } }], cat).error?.issues;
     expect(issues(effet({ op: 'contractDisease', contraction: false }))).toBeUndefined();
@@ -144,7 +145,7 @@ describe('la perte localisée d’un symptôme (LDB 20 l.176)', () => {
   });
 });
 
-describe('la persistance d’un symptôme (LDB 20 l.200)', () => {
+describe('la persistance d’un symptôme (LDB 20 l.194)', () => {
   const persistance = (flow: object) => parserSousCatalogue(schemaDesSymptomes, [{ ...symptome, persistance: flow }], cat).error?.issues;
   it('admet un `si`, refuse un Test et une maladie hors du catalogue', () => {
     const auDR = { kind: 'si', condition: { kind: 'slThreshold', op: '<=', value: -2 }, alors: effet({ op: 'kill' }) };
@@ -167,14 +168,14 @@ describe('le moteur diffère l’épreuve écrite dans le nœud', () => {
     expect(symptomOnTick(inst, cat)).toEqual({ difficulty, test, onFail: opsEchec });
 
     const c = combattantDeTest({ diseases: [{
-      id: 'toxine-aigue-du-banc', phase: 'active', symptoms: [inst],
+      id: toxineAigueId, phase: 'active', symptoms: [inst],
       minutesLeft: 3 * MINUTES_PER_DAY, durationMinutes: 3 * MINUTES_PER_DAY,
     }] });
     const { specs, defer } = porteEntretien();
     tickDisease(c, MINUTES_PER_DAY, auxDes(desEnSuite([]), cat), defer, undefined, cat);
     expect(specs).toMatchObject([{
       kind: 'maladie-test-quotidien', difficulty, test,
-      meta: { source: { kind: 'maladie', id: 'toxine-aigue-du-banc' }, symptom: toxine, opsEchec },
+      meta: { source: { kind: 'maladie', id: toxineAigueId }, symptom: toxine, opsEchec },
     }]);
   });
 

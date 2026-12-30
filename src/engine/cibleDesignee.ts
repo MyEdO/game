@@ -1,5 +1,5 @@
 /** La cible désignée d'un effet (`ActiveEffect.cible`, `JetonDInversion.cible`) : sa clé stable, et ce qui vaut contre elle.
- *  LDB 23 l.218, l.244 ; CRB 048 l.133, l.212 */
+ *  LDB 23 l.216, l.242 ; CRB 048 l.133, l.212 */
 import type { CibleDesignee, CibleNommee } from '../data/schemas/grammaire/cibleDesignee';
 import type { ActiveEffect } from './types';
 

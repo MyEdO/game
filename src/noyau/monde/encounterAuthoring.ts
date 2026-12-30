@@ -46,24 +46,24 @@ export type AuthoredEnemy = AuMoinsUnPorteurDeFiche & Pick<SceneEntity, 'carrier
   randomChars?: boolean;
   graineDuTirage?: number;
   /** Compétences d'AUTEUR ajoutées (réfs `SkillRefDesignee`) — fusionnées au spawn (servant de pièce : Projectiles
-   *  du Groupe de son engin, AA 10 l.142-146). */
+   *  du Groupe de son engin, AA 78 l.9-13). */
   skills?: SkillRefDesignee[];
   /** Talents d'AUTEUR posés par-dessus ceux du profil (LDB 10 l.9). MyEdO/game#5815 */
   talents?: NonNullable<SceneEntity['combat']>['talents'];
-  /** Augmentations d'AUTEUR de Caractéristiques (LDB 05 l.463). MyEdO/game#5815 */
+  /** Augmentations d'AUTEUR de Caractéristiques (LDB 06 l.147). MyEdO/game#5815 */
   charAdvances?: NonNullable<SceneEntity['combat']>['charAdvances'];
   /** Gabarits de créature appliqués (`SceneEntity.combat.gabarits`). DSLF 113 l.36 */
   gabarits?: NonNullable<SceneEntity['combat']>['gabarits'];
   /** La station tenue à bord (`SceneEntity.station`). */
   station?: SceneEntity['station'];
   altitude?: SceneEntity['altitude'];
-  /** Coque/navire (`vehicule`) : `id`s d'entités d'ÉQUIPAGE exposées (MDG 14).
+  /** Coque/navire (`vehicule`) : `id`s d'entités d'ÉQUIPAGE exposées (MDG 71-77).
    *  Les ids des ennemis de la rencontre sont déterministes : `enemy-<idRencontre>-<index>`. */
   crewIds?: string[];
-  /** Coque/navire : pièces d'artillerie MONTÉES (postes, MDG 12-13). Chaque poste réfère son équipage par
+  /** Coque/navire : pièces d'artillerie MONTÉES (postes, MDG 54-70). Chaque poste réfère son équipage par
    *  `crewIds` (ids déterministes `enemy-<idRencontre>-<index>`) ; `applyShipPostes` sert le poste au chef. */
   postes?: AuthoredShipPoste[];
-  /** Coque/navire : Améliorations d'INSTANCE (MDG 12, réfs par id ex. `{ id: 'blindage-fer' }`) — posées
+  /** Coque/navire : Améliorations d'INSTANCE (MDG 56, réfs par id ex. `{ id: 'blindage-fer' }`) — posées
    *  sur le Combattant au spawn (Blindage → PA de coque, Lissage → M…). */
   upgrades?: NavalTraitRef[];
   /** Surcharge la visibilité de la rencontre pour CET ennemi. */
@@ -80,11 +80,11 @@ export interface AuthoredEncounter {
   auRound?: EncounterDef['auRound'];
   /** Invisibles en exploration jusqu'au combat (embuscade visuelle). Défaut : false (visibles). */
   hidden?: boolean;
-  /** Avantage initial — Manœuvrabilité (AA 11 l.53-65), cf. `EncounterDef.maneuverability`. */
+  /** Avantage initial — Manœuvrabilité (AA 84 l.51-63), cf. `EncounterDef.maneuverability`. */
   maneuverability?: EncounterDef['maneuverability'];
-  /** Avantage initial — Menace (AA 11 l.53-65), cf. `EncounterDef.threat`. */
+  /** Avantage initial — Menace (AA 84 l.51-63), cf. `EncounterDef.threat`. */
   threat?: EncounterDef['threat'];
-  /** Avantage initial — Terrain (AA 11 l.53-65), cf. `EncounterDef.terrain`. */
+  /** Avantage initial — Terrain (AA 84 l.51-63), cf. `EncounterDef.terrain`. */
   terrain?: EncounterDef['terrain'];
   /** Objectif de victoire (#197), cf. `EncounterDef.victoryCondition`. Absent = `allEnemiesDead`. */
   victoryCondition?: VictoryCondition;

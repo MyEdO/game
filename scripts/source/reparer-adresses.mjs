@@ -219,22 +219,25 @@ export function reparerAdresses({
       let texte = brut
       let remplacements = 0
       const locaux = []
-      for (const geste of gestes) {
-        const attendu = JSON.stringify(geste.ref)
+      // Une adresse que plusieurs entrées partagent (une Carrière et sa jumelle d'édition) se recale en un geste :
+      // son bloc est vu autant de fois que d'entrées la portent.
+      for (const [attendu, partages] of Map.groupBy(gestes, (g) => JSON.stringify(g.ref))) {
+        const [geste] = partages
+        const ids = partages.map((g) => g.id).join(', ')
         const ancres = ancresDObjet(texte, cle, (v) => JSON.stringify(v) === attendu)
-        if (ancres.length !== 1) {
-          locaux.push(`${fichier} ${geste.id} : bloc \`"${cle}"\` ${ancres.length === 0 ? 'introuvable' : `vu ${ancres.length} fois`} sur le disque`)
+        if (ancres.length !== partages.length) {
+          locaux.push(`${fichier} ${ids} : bloc \`"${cle}"\` ${ancres.length === 0 ? 'introuvable' : `vu ${ancres.length} fois`} sur le disque`)
           continue
         }
         const ancre = ancres[0]
         const prefixe = ancre.slice(0, ancre.indexOf('{'))
-        const pose = remplacerAncre(texte, ancre, ({ indentation }) => `${prefixe}${jsonIndente(geste.nouvelle, indentation)}`)
+        const pose = remplacerAncre(texte, ancre, ({ indentation }) => `${prefixe}${jsonIndente(geste.nouvelle, indentation)}`, partages.length)
         if (pose.erreur) {
-          locaux.push(`${fichier} ${geste.id} : ${pose.erreur}`)
+          locaux.push(`${fichier} ${ids} : ${pose.erreur}`)
           continue
         }
         texte = pose.texte
-        remplacements += 1
+        remplacements += partages.length
       }
       if (locaux.length === 0 && remplacements !== gestes.length) {
         locaux.push(`${fichier} : compte TEXTUEL (${remplacements}) ≠ compte STRUCTUREL (${gestes.length})`)

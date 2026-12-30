@@ -1,6 +1,6 @@
 /** Les catégories du Codex : le monde : créatures, lieux, navires et factions. */
 
-import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie, collectionDuCatalogue, entreeDe } from '../../../data/schemas/catalogue/catalogue';
+import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie, collectionDuCatalogue, entreeDe, libelleDe } from '../../../data/schemas/catalogue/catalogue';
 import {
   charAbr,
   refLabel as refLabelAuCatalogue,
@@ -101,7 +101,7 @@ const nomsDesCompetences = (ids: readonly string[], cat: Catalogue): string => i
  *  lieu consacre. ADE3 06 l.42 */
 const amenagementEnClair = ({ count: nombre = 1, parmi, consacre }: AmenagementsDuNiveau, marques: readonly MarqueDeSorte[]): string => (consacre
   ? tr('codex.fiche.consecrationDuNiveau', { quoi: libelleDeValeur(consecrationSchema, consacre) })
-  : tr('codex.fiche.amenagementDuNiveau', { n: nombre, options: (parmi ?? []).map((id) => marques.find((m) => m.id === id)?.label ?? id).join(', ') }));
+  : tr('codex.fiche.amenagementDuNiveau', { n: nombre, options: (parmi ?? []).map((id) => garanti(marques.find((m) => m.id === id), id, 'marque de la sorte').label).join(', ') }));
 
 /** Un niveau d'une sorte d'établissement en clair : son coût (montant et objets), son prérequis, ses choix d'aménagement
  *  parmi les `marques` de la sorte, et ce qu'il apporte. */
@@ -110,8 +110,8 @@ function niveauEnClair(n: NiveauDEtablissement, marques: readonly MarqueDeSorte[
   return [
     tr('codex.fiche.coutDuNiveau', { cout: typeof brass === 'number' ? formatMoney(fromBrass(brass)) : humanizeFormula(brass, cat) }),
     ...(n.price.objets ?? []).map((o) => ('objet' in o
-      ? tr('codex.fiche.objetsDuNiveau', { n: o.count, objet: entreeDe('trappings', o.objet.id, cat)?.label ?? o.objet.id })
-      : tr('codex.fiche.fretDuNiveau', { enc: o.enc, cargo: entreeDe('cargoes', o.cargo.id, cat)?.label ?? o.cargo.id }))),
+      ? tr('codex.fiche.objetsDuNiveau', { n: o.count, objet: refLabelAuCatalogue('trappings', o.objet, undefined, cat) })
+      : tr('codex.fiche.fretDuNiveau', { enc: o.enc, cargo: libelleDe('cargoes', o.cargo.id, cat) }))),
     ...(n.prerequis ? [tr('codex.fiche.prerequisDuNiveau', { condition: humanizeCondition(n.prerequis, [], false, cat) })] : []),
     ...(n.apporte?.rest ? [tr('codex.fiche.reposDuNiveau', { qualite: libelleDeValeur(qualiteDeReposSchema, n.apporte.rest.qualiteDuRepos) })] : []),
     ...(n.apporte?.ravitaillement !== undefined ? [tr('codex.fiche.ravitaillementDuNiveau', { n: avecSigne(n.apporte.ravitaillement) })] : []),
@@ -124,10 +124,10 @@ function niveauEnClair(n: NiveauDEtablissement, marques: readonly MarqueDeSorte[
     ...(n.apporte?.entretien ? [tr('codex.fiche.entretienDuNiveau')] : []),
   ].join(' · ');
 }
-/** Des hommes d'armes et leur qualité. MSRC 13 l.276-282 */
+/** Des hommes d'armes et leur qualité. MSRC 40 l.269-274 */
 const troupeEnClair = (t: z.output<typeof troupeSchema>): string => `${t.effectif} (${libelleDeValeur(troupeSchema.shape.qualite, t.qualite)})`;
 
-const propLabel = (id: string, cat: Catalogue): string => entreeDe('props', id, cat)?.label ?? id;
+const propLabel = (id: string, cat: Catalogue): string => libelleDe('props', id, cat);
 /** Rangées d'une `TraitList` par id, libellé joueur (`traitLisible`, l'individu nommé par `nomDIndividu`). */
 export const traitRefRows = (traits: readonly TraitPose[] | null | undefined, nomDIndividu: NomDIndividu | undefined, cat: Catalogue): CodexRow[] =>
   (traits ?? []).map((t) => idRefRow('traits', t.id, undefined, traitLisible(t, nomDIndividu, cat), cat));
@@ -353,7 +353,7 @@ export const CATEGORIES_MONDE = {
   },
   propulsions: {
     label: 'codex.fiche.propulsions', genre: 'codex.genre.propulsions', group: 'monde',
-    // MDG 13 l.17-19, l.62, l.99-106
+    // MDG 60 l.7-9, MDG 61 l.26, l.62-67
     build: (bibliotheque, cat) => collectionDuCatalogue('propulsions', cat).map((p) => depuisEnveloppe(p, {
       meta: facts(
         fact(tr('codex.fiche.competence'), refLabelAuCatalogue('skills', p.skill, undefined, cat)),
@@ -371,7 +371,7 @@ export const CATEGORIES_MONDE = {
   },
   voiesDeDeplacement: {
     label: 'codex.fiche.voiesDeDeplacement', genre: 'codex.genre.voiesDeDeplacement', group: 'monde',
-    // MSRC 07 l.48-94 ; MDG 13 l.566-580, l.654-754
+    // MSRC 29 l.7-51 ; MDG 68 l.4-18, MDG 70 l.5-102
     build: (bibliotheque, cat) => collectionDuCatalogue('voiesDeDeplacement', cat).map((v) => depuisEnveloppe(v, {
       meta: facts(
         fact(tr('codex.fiche.procedure'), libelleDeValeur(procedureDeVoieSchema, v.procedure)),
@@ -609,7 +609,7 @@ export const CATEGORIES_MONDE = {
   crewTestTypes: {
     label: 'codex.fiche.testsDEquipageTypes', genre: 'codex.genre.testsDEquipageTypes', group: 'monde',
     build: (_bibliotheque, cat) => collectionDuCatalogue('crewTestTypes', cat).map((t) => depuisEnveloppe(t, {
-      meta: facts(fact(tr('codex.fiche.roleEssentiel'), entreeDe('crewRoles', t.essential.id, cat)?.label ?? t.essential.id)),
+      meta: facts(fact(tr('codex.fiche.roleEssentiel'), libelleDe('crewRoles', t.essential.id, cat))),
       sections: () => sections(
         chips(tr('codex.fiche.rolesContributeurs'), t.roles.map((id) => idRefRow('crewRoles', id, undefined, undefined, cat))),
         regleChips(t.rule, cat),
@@ -632,7 +632,7 @@ export const CATEGORIES_MONDE = {
     }, cat)),
   },
   navalPorts: {
-    label: 'codex.fiche.portsIndexDeLaMerDes', genre: 'codex.genre.portsIndexDeLaMerDes', group: 'monde', sourceRef: 'MDG 15',
+    label: 'codex.fiche.portsIndexDeLaMerDes', genre: 'codex.genre.portsIndexDeLaMerDes', group: 'monde', sourceRef: 'MDG 78-81',
     build: (_bibliotheque, cat) => collectionDuCatalogue('navalPorts', cat).map((p) => depuisEnveloppe(p, {
       group: p.region,
       meta: facts(

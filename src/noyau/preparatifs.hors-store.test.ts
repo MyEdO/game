@@ -1,6 +1,6 @@
 /**
  * Les préparatifs d'un trajet (`preparatifsDuTrajet`), sur des objets, un profil et un temps de fixture.
- * LDB 18 l.326-338 ; EDOC 08 l.27, l.54-90, l.131, l.163 ; CRB 100 l.46 ; MyEdO/game#5602
+ * LDB 18 l.324-336 ; EDOC 050 l.9, EDOC 052 l.9-43, EDOC 053 l.5, l.37 ; CRB 100 l.46 ; MyEdO/game#5602
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -112,7 +112,7 @@ describe('Les préparatifs d’un trajet (MyEdO/game#5602)', () => {
     equiper(heros('a'), heros('b', portant(YOURTE)));
     reglerLaPartie('voyage-attraper-froid', false);
     expect(de(preparatifs(2), 'vetement'), 'une température que sa règle ferme ne demande rien').toEqual([]);
-    expect([de(preparatifs(2), 'abri').length, de(preparatifs(1), 'abri').length], 'l’abri du camp, dès une nuit dehors (LDB 09 l.554)').toEqual([1, 0]);
+    expect([de(preparatifs(2), 'abri').length, de(preparatifs(1), 'abri').length], 'l’abri du camp, dès une nuit dehors (LDB 09 l.552)').toEqual([1, 0]);
   });
 
   it('la carte du trajet, une fois pour les routes d’une même région, tenue par celle de la région', () => {

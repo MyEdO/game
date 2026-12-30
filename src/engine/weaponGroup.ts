@@ -14,16 +14,16 @@ import { maxBy } from './pick';
 import { competencesTenues } from './competencesTenues';
 import { estDefensive, type QualityCarrier } from './qualities/dispatch';
 
-/** Groupe d'arme ou de munition À POUDRE sous `cat` : marqueur `poudre` de `weaponGroups.json`. LDB 62 l.99 ; LDB 62 l.129 */
+/** Groupe d'arme ou de munition À POUDRE sous `cat` : marqueur `poudre` de `weaponGroups.json`. LDB 62 l.99 ; LDB 62 l.127 */
 export const groupeAPoudre = (id: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): boolean => !!id && porteLeMarqueur('weaponGroup', 'poudre', id, cat);
 
-/** Groupe d'armes LANCÉES sous `cat` : marqueur `lancee` de `weaponGroups.json`. LDB 14 l.142 ; #4330 */
+/** Groupe d'armes LANCÉES sous `cat` : marqueur `lancee` de `weaponGroups.json`. LDB 14 l.140 ; #4330 */
 export const groupeLance = (id: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): boolean => !!id && porteLeMarqueur('weaponGroup', 'lancee', id, cat);
 
 /** Les armes du Groupe `id` rattrapent-elles un fuyard. DSLF 104 l.19 */
 export const groupePoursuivant = (id: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): boolean => !!id && porteLeMarqueur('weaponGroup', 'poursuivante', id, cat);
 
-/** Arme LANCÉE : son Groupe (`groupeDeLArme`) porte le marqueur `lancee`. LDB 14 l.142 ; #4330 */
+/** Arme LANCÉE : son Groupe (`groupeDeLArme`) porte le marqueur `lancee`. LDB 14 l.140 ; #4330 */
 export const isThrownWeapon = (
   w: Pick<Weapon, 'weaponGroup' | 'subType'>, cat: Catalogue = catalogueDuProcessus(),
 ): boolean => groupeLance(groupeDeLArme(w, cat), cat);
@@ -43,7 +43,7 @@ export function speDuGroupe(c: Pick<Combatant, 'skills' | 'activeEffects'>, grou
 }
 
 /** Conséquence du Groupe de `weapon` maniée sans Augmentation dans sa Spé (`GroupeDArme.sansAugmentation`) ; `undefined` :
- *  une arme à distance du Groupe ne se tire pas. LDB 62 l.139 ; LDB 62 l.180-184 ; CRB 086 l.19 ; CRB 086 l.104-114 */
+ *  une arme à distance du Groupe ne se tire pas. LDB 62 l.137 ; LDB 62 l.178-182 ; CRB 086 l.19 ; CRB 086 l.104-114 */
 export function sansAugmentationDuGroupe(weapon: Pick<Weapon, 'weaponGroup' | 'subType'>, cat: Catalogue = catalogueDuProcessus()): ConsequenceDeManiement | undefined {
   const g = entreeDe('weaponGroups', groupeDeLArme(weapon, cat), cat);
   return g?.kind === 'weapon' ? g.sansAugmentation : undefined;
@@ -54,17 +54,17 @@ export interface ManiementRetenu extends ManiementAlternatif {
   groupe: string;
 }
 
-/** LDB 62 l.151 */
+/** LDB 62 l.149 */
 export function armeDefensiveAUneMain(arme: QualityCarrier & Pick<Weapon, 'hands'>, cat: Catalogue): boolean {
   return arme.hands === 1 && estDefensive(arme, cat);
 }
 
-/** Groupes de `cat` dont la Spé manie toute arme Défensive à une main (marqueur `manieLesDefensives`). LDB 62 l.151 */
+/** Groupes de `cat` dont la Spé manie toute arme Défensive à une main (marqueur `manieLesDefensives`). LDB 62 l.149 */
 const groupesDesDefensives = memoParIdentite((cat: Catalogue): readonly string[] =>
   collectionDuCatalogue('weaponGroups', cat).map((g) => g.id).filter((id) => porteLeMarqueur('weaponGroup', 'manieLesDefensives', id, cat)));
 
 /** Le Groupe `groupe` oppose-t-il une attaque sans la pénalité de main secondaire sous `cat` (marqueur
- *  `opposeSansMainSecondaire`) ? LDB 62 l.151 ; LDB 14 l.78 */
+ *  `opposeSansMainSecondaire`) ? LDB 62 l.149 ; LDB 14 l.78 */
 export const opposeSansMainSecondaire = (groupe: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): boolean =>
   !!groupe && porteLeMarqueur('weaponGroup', 'opposeSansMainSecondaire', groupe, cat);
 
@@ -78,14 +78,14 @@ export function couvertSansSpecialisation(groupe: string, cat: Catalogue): boole
 /** Maniement alternatif (`Weapon.manieAussi`, `GroupeDArme.manieAussi`) retenu pour `weapon` tenue par `c`,
  *  ou `undefined` quand le Groupe de l'arme l'emporte. Déclarés : ceux de l'arme, de son Groupe, et ceux des
  *  Groupes `manieLesDefensives` pour une arme Défensive à une main d'un autre Groupe. Ouverts : les maniements
- *  dont `c` possède la Spé (`speDuGroupe`, AA 08 l.343), ceux `aPied` seulement si `c` n'est pas monté. `mainsTenues` : les mains qui tiennent
+ *  dont `c` possède la Spé (`speDuGroupe`, AA 59 l.7), ceux `aPied` seulement si `c` n'est pas monté. `mainsTenues` : les mains qui tiennent
  *  l'arme, quand elles sont fixées ; à une main, un maniement à une main l'emporte s'il en est un ouvert, à
  *  deux mains aucun ne l'est. Arbitrage (règle 7, la source laisse le choix au porteur) : la Spé aux
  *  Augmentations les plus hautes ; à égalité, celui qui ne change pas les qualités de l'arme, puis
  *  le Groupe de l'arme, puis l'ordre déclaré. `bonusDOpposition` : en opposition, la pénalité de main secondaire
  *  qu'évite un Groupe `opposeSansMainSecondaire`, ajoutée à ses Augmentations. Lu par `acceptableSpecs` (Compétence), `mainsDuPorteur`
- *  (mains) et `effectiveWeapon` (qualités). LDB 62 l.142-143 ; AA 08 l.188 ; AA 08 l.190 ; AA 08 l.194 ;
- *  AA 08 l.314 ; AA 08 l.343 ; LDB 62 l.151 ; LDB 62 l.188-192 ; CRB 086 l.27 ; CRB 086 l.110 ; CRB 086 l.118 */
+ *  (mains) et `effectiveWeapon` (qualités). LDB 62 l.140-141 ; AA 53 l.9 ; AA 53 l.11 ; AA 54 l.5 ;
+ *  AA 57 l.46 ; AA 59 l.7 ; LDB 62 l.149 ; LDB 62 l.186-190 ; CRB 086 l.27 ; CRB 086 l.110 ; CRB 086 l.118 */
 export function maniementRetenu(
   c: Pick<Combatant, 'mountId' | 'skills'>,
   weapon: Pick<Weapon, 'manieAussi' | 'weaponGroup' | 'subType' | 'qualities' | 'hands'>,

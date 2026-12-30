@@ -1,6 +1,6 @@
 /**
  * La donnée de la création d'un artefact (#738) : table des Particularités et Malédictions, et genres d'artefact.
- * Le Tableau de créature aléatoire et les porteurs de ses Groupes. ADE II 04 l.25-36, l.118-133, l.150-183
+ * Le Tableau de créature aléatoire et les porteurs de ses Groupes. ADE II 21 l.25-36, l.118-133, l.150-181
  */
 import { describe, expect, it } from 'vitest';
 import { groupesDe, groupsFor } from '../engine/groups';
@@ -21,7 +21,7 @@ const poseesPar = (ops: readonly GameOp[]): string[] => ops.flatMap((o) => (o.op
 const posees = (r: Rangee) => poseesPar(r.ops);
 const table = effectTables.find((t) => t.id === 'particularites-et-maledictions')!;
 
-describe('Particularités et Malédictions (ADE II 04 l.150-183)', () => {
+describe('Particularités et Malédictions (ADE II 21 l.150-181)', () => {
   it('chaque résultat de 1 à 140 et au-delà tombe dans une rangée et une seule', () => {
     for (let jet = 1; jet <= 180; jet++)
       expect(table.entries.filter((r) => jet >= r.min! && (r.max === null || jet <= r.max)), String(jet)).toHaveLength(1);
@@ -38,7 +38,7 @@ describe('Particularités et Malédictions (ADE II 04 l.150-183)', () => {
   });
 });
 
-describe('le produit fini (ADE II 04 l.102-115)', () => {
+describe('le produit fini (ADE II 21 l.102-115)', () => {
   const bandes = ACTIVITIES.find((a) => a.id === 'produit-fini')!.issues!;
   it('chaque DR total tombe dans une seule bande, à 0 selon la réussite', () => {
     for (let dr = -9; dr <= 12; dr++) for (const on of ['reussite', 'echec'])
@@ -50,8 +50,8 @@ describe('le produit fini (ADE II 04 l.102-115)', () => {
   });
 });
 
-describe('les genres d’artefact (ADE II 04 l.25-36)', () => {
-  it('les coûts, délais en semaines et unités du livre, ceux du talisman et de l’objet insolite en valeur maison (l.71)', () => {
+describe('les genres d’artefact (ADE II 21 l.25-36)', () => {
+  it('les coûts, délais en semaines et unités du livre, ceux du talisman et de l’objet insolite en valeur maison (ADE II 21 l.71)', () => {
     expect(artefacts.filter((a) => !a.runique).map((a) => [a.id, a.cout?.base, a.cout?.facteur, a.cout?.parCapacite, a.semaines, a.unites])).toEqual([
       ['arme', 'prix', 50, true, 8, undefined], ['fleche', 'prix', 30, undefined, 2, 6],
       ['armure', 'prix', 50, true, 16, undefined], ['bouclier', 'prix', 50, true, 16, undefined],
@@ -62,7 +62,7 @@ describe('les genres d’artefact (ADE II 04 l.25-36)', () => {
   });
 });
 
-describe('Tableau de créature aléatoire (ADE II 04 l.118-133)', () => {
+describe('Tableau de créature aléatoire (ADE II 21 l.118-133)', () => {
   const tableau = effectTables.find((t) => t.id === 'creature-aleatoire')!;
   const groupesDeLa = (id: string) => { const creature = creatures.find((c) => c.id === id)!; return groupesDe({ groups: groupsFor({ creature }), traits: creature.traits as never }); };
   it('chaque Groupe du tableau est porté par une créature du bestiaire, un Talent ou une mutation', () => {
@@ -84,10 +84,10 @@ describe('Tableau de créature aléatoire (ADE II 04 l.118-133)', () => {
     expect(siens).toEqual(expect.arrayContaining(portes));
     expect(absents.filter((g) => siens.includes(g))).toEqual([]);
   });
-  it.each([['beni', 'veritables-fideles'], ['invocation', 'veritables-fideles'], ['magie-des-arcanes', 'lanceurs-de-sorts'], ['magie-mineure', 'lanceurs-de-sorts'], ['sorcier', 'lanceurs-de-sorts']])('le Talent %s donne %s (l.133)', (talentId, groupe) => {
+  it.each([['beni', 'veritables-fideles'], ['invocation', 'veritables-fideles'], ['magie-des-arcanes', 'lanceurs-de-sorts'], ['magie-mineure', 'lanceurs-de-sorts'], ['sorcier', 'lanceurs-de-sorts']])('le Talent %s donne %s (ADE II 21 l.133)', (talentId, groupe) => {
     expect(groupesDe({ talents: [{ talentId }] })).toContain(groupe);
   });
-  it('la Magie du Chaos ne fait pas un lanceur de sorts du tableau (l.133)', () => {
+  it('la Magie du Chaos ne fait pas un lanceur de sorts du tableau (ADE II 21 l.133)', () => {
     expect(groupesDe({ talents: [{ talentId: 'magie-du-chaos' }] })).not.toContain('lanceurs-de-sorts');
   });
 });

@@ -87,7 +87,7 @@ describe("Endurance de l'anachorète — « ne subit aucune pénalité causée p
   });
 });
 
-describe('Sommeil — « Si la cible possède un État À Terre, elle gagne Inconscient » (LDB 47 l.277)', () => {
+describe('Sommeil — « Si la cible possède un État À Terre, elle gagne Inconscient » (LDB 47 l.275)', () => {
   it('onlyIfCondition : cible À Terre → Inconscient pour la durée du sort (BFM du lanceur)', () => {
     const caster = mk({ id: 'w', label: 'Sorcier' });
     const target = mk({ id: 't', label: 'Cible' });
@@ -210,7 +210,7 @@ describe("N'écoutez point la Sorcière — « −20 aux Tests de Langue (Magick
   });
 });
 
-// LDB 47 l.238
+// LDB 47 l.236
 describe('Putréfaction : le cuir porté perd 1 PA à une Localisation', () => {
   const leather = (over: Partial<ItemInstance> = {}): ItemInstance => ({
     uid: 'a1', name: 'Armure de cuir souple', subType: 'cuir-souple', kind: 'armor', pa: 1, locs: ['corps'], equipped: true, enc: 1, qualities: [], ...over,

@@ -26,7 +26,7 @@ export interface EtablissementCompte extends Pick<EtatDeLEtablissement, 'marques
  *  mois pour chacun des siens ; `exploitation`, ce que son exploitation a noté depuis son dernier règlement ; `tiragesDus`,
  *  les Événements échus qu'il reste à tirer (`evenementDInterlude.tousLes`) ; `ordre`, ses gens mis au travail jusqu'à la
  *  clôture de l'interlude (op `mettreAuTravail`) ; `miracle`, le Miracle de son dieu qu'il ouvre. ADE3 13 l.27 ; DSLF 060 ; DSLF 061 l.11 ; DSLF 066 l.31-35 ; Salzenmund 65 l.74-95 ;
- *  AA 09 l.467 */
+ *  AA 74 l.203 */
 export interface EtatDeLEtablissement {
   readonly marques?: readonly MarquePosee[]; readonly dernierCout?: number; readonly membres?: readonly Membre[]; readonly recels?: readonly Recel[];
   readonly exploitation?: readonly CompteDExploitation[]; readonly tiragesDus?: number; readonly ordre?: true; readonly miracle?: { readonly id: Id<'spell'> };
@@ -42,7 +42,7 @@ export interface CompteDExploitation { readonly marque: string; readonly ligne: 
  *  à part sous chacune, et absents (`attente`) ; `recrue` : ils remplacent des perdus depuis le dernier appel, auquel ils ne
  *  répondent pas ; `competence` : la Compétence d'une Source qu'ils ont apprise, ou celle que sert l'atelier d'un aménagement.
  *  Un aménagement (`amenagements`) dit le choix `origine` qui l'a posé et les investisseurs qui ont reçu ses pièces (`servis`).
- *  DSLF 060 ; AA 09 l.450-471 ; ADE3 06 l.42 ; ADE3 09 l.91 */
+ *  DSLF 060 ; AA 74 l.186-206 ; ADE3 06 l.42 ; ADE3 09 l.91 */
 export interface MarquePosee {
   id: string; compte?: number; reste?: number; attente?: true; conscience?: string; recrue?: true; competence?: RefDesignee;
   origine?: OrigineDAmenagement; servis?: string[];
@@ -86,7 +86,7 @@ export const tenuALOeuvre = (s: Pick<EtablissementCompte, 'kind' | 'marques'>, p
 
 /** Les unités de la marque `m` de l'établissement `s` sont-elles à l'œuvre : celles d'un poste que leur Conscience
  *  professionnelle rend oisifs ne le sont que tenues (`tenuALOeuvre`), sur ordre si elle en attend un (`ordre`), sinon sous
- *  l'œil du patron (`presence` au lieu, ou une marque du poste). PUR. AA 09 l.467-471 ; Salzenmund 65 l.77 */
+ *  l'œil du patron (`presence` au lieu, ou une marque du poste). PUR. AA 74 l.203-206 ; Salzenmund 65 l.77 */
 export function estALOeuvre(s: Pick<EtablissementCompte, 'kind' | 'marques' | 'ordre'>, m: MarquePosee, cat: Catalogue, presence = false): boolean {
   const bacle = conscienceDe(m.conscience, cat)?.bacle;
   if (!bacle || tenuALOeuvre(s, m.id, cat)) return true;
@@ -143,11 +143,11 @@ export interface LieuQuiCroit {
 /** Une croissance du catalogue. */
 export type Croissance = EntreeDuDataset<'croissances'>;
 
-/** La Taille que l'auteur écrit sur le lieu `place`, MSRC 13 l.44-50 : celle de son port résolu, sinon la sienne ;
+/** La Taille que l'auteur écrit sur le lieu `place`, MSRC 40 l.43-49 : celle de son port résolu, sinon la sienne ;
  *  `undefined` hors agglomération. SEULE lecture de la valeur écrite. */
 export const tailleEcrite = (place: Pick<LieuQuiCroit, 'port' | 'taille'>): number | undefined => place.port?.taille ?? place.taille;
 
-/** La Richesse que l'auteur écrit sur le lieu `place`, MSRC 13 l.52-60 : celle de son port résolu, sinon la sienne. SEULE
+/** La Richesse que l'auteur écrit sur le lieu `place`, MSRC 40 l.51-59 : celle de son port résolu, sinon la sienne. SEULE
  *  lecture de la valeur écrite. */
 export const richesseEcrite = (place: Pick<LieuQuiCroit, 'port' | 'richesse'>): number | undefined => place.port?.richesse ?? place.richesse;
 

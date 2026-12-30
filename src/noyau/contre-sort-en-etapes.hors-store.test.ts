@@ -1,8 +1,8 @@
 /**
  * LE CONTRE-SORT EN ÉTAPES DE LA SÉQUENCE (#6586 L6) : chaque candidat tenu par un humain déclare à son tour (contrer
  * seul, s'unir, passer), les autres sont déclarés d'office, puis la bande des jeteurs se lance contre le Test
- * d'Incantation figé et son applier écrit l'issue sur l'incantation. LDB 46 l.156, l.162 ; LDB 12 l.153-166, l.189,
- * l.198 ; LDB 16 l.13 ; ADE II 2 l.768 ; fiche `user-doctrine-declaration-avant-jets`.
+ * d'Incantation figé et son applier écrit l'issue sur l'incantation. LDB 46 l.159, l.165 ; LDB 12 l.153-166, l.189,
+ * l.198 ; LDB 16 l.13 ; ADE II 13 l.15 ; fiche `user-doctrine-declaration-avant-jets`.
  */
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -53,7 +53,7 @@ poserLesSorts(SORT);
 /** Les Talents et les Traits que lit le Contre-sort, déclarés par la suite : le Talent d'Arcanes dont la spécialisation est
  *  le Domaine (`combat.castingKind`, `arcaneDomainOf`), le Talent lié à Langue (Magick) (`test.matches`,
  *  `niveauxAuDR`, LDB 10 l.19), le Trait qui porte la Caractéristique d'incantation (`capabilities.castingChar`,
- *  `castingCharKey`, ADE II 2 l.768) et le Trait de lanceur (`capabilities.spellcaster`, `knowsCastingSkill`, LDB 85 l.205-207). Composé à l'ouverture du banc, après la pose des Sorts de la suite. */
+ *  `castingCharKey`, ADE II 13 l.15) et le Trait de lanceur (`capabilities.spellcaster`, `knowsCastingSkill`, LDB 85 l.205-207). Composé à l'ouverture du banc, après la pose des Sorts de la suite. */
 const ARCANES = 'magie-des-arcanes-de-test';
 const TALENT_LIE = 'talent-lie-a-la-langue-magick-de-test';
 const INCANTATION_PAR_L_ENDURANCE = 'incantation-par-l-endurance-de-test';
@@ -157,7 +157,7 @@ describe('#6586 — Contre-sort en étapes : le cas canonique', () => {
     expect(derniereEntree()).toMatchObject({ kind: 'sort', actorId: 'ilyanwe', targetId: 'chamane' });
   });
 
-  it('la posture défensive tenue sur Langue (Magick) compte à la rangée, une autre Compétence non (LDB 13 l.108-110 ; LDB 46 l.156)', () => {
+  it('la posture défensive tenue sur Langue (Magick) compte à la rangée, une autre Compétence non (LDB 13 l.108-110 ; LDB 46 l.159)', () => {
     const cible = (defensiveStance?: Combatant['defensiveStance']): number => {
       ouvrir({ ...lanceur('ilyanwe', 'groupe', 40, 10), ...(defensiveStance ? { defensiveStance } : {}) }, { roll: 50, target: 50, sl: 0 });
       declarer('solo');
@@ -212,7 +212,7 @@ describe('#6586 — Contre-sort en étapes : la valeur de la rangée', () => {
   }
   const valeur = (id: string): number => castingValue(combattant(id), incantationArcane(), g().catalogue);
 
-  it('la Caractéristique d’incantation d’un Trait fait la rangée : Langue (Magick) sur l’Endurance (ADE II 2 l.768)', () => {
+  it('la Caractéristique d’incantation d’un Trait fait la rangée : Langue (Magick) sur l’Endurance (ADE II 13 l.15)', () => {
     const ogre = combattantDeTest({
       id: 'ogre', label: 'ogre', camp: 'groupe', characteristics: { intelligence: 20, endurance: 70, 'force-mentale': 40 },
       skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }], traits: [{ id: INCANTATION_PAR_L_ENDURANCE }],
@@ -221,7 +221,7 @@ describe('#6586 — Contre-sort en étapes : la valeur de la rangée', () => {
     expect([rangee.base, rangee.target], 'Endurance 70 et 10 Augmentations, à Difficulté Intermédiaire').toEqual([80, 80]);
   });
 
-  it('le meneur des unis jette à sa valeur + 10 par aidant (LDB 12 l.189 ; LDB 46 l.162)', () => {
+  it('le meneur des unis jette à sa valeur + 10 par aidant (LDB 12 l.189 ; LDB 46 l.165)', () => {
     const rangee = rangeeDe([lanceur('w1', 'groupe', 50, 20, 'feu'), lanceur('w2', 'groupe', 40, 10, 'feu')], ['soutenu', 'soutenu'], 'w1');
     expect(rangee.target).toBe(valeur('w1') + 10);
   });
@@ -248,7 +248,7 @@ describe('#6586 — Contre-sort en étapes : la valeur de la rangée', () => {
     expect(rangee.target).toBe(valeur('w3') + 20);
   });
 
-  it('le meneur des unis est classé sur la Caractéristique d’incantation de son Trait : Endurance plutôt qu’Intelligence (ADE II 2 l.768 ; LDB 12 l.189)', () => {
+  it('le meneur des unis est classé sur la Caractéristique d’incantation de son Trait : Endurance plutôt qu’Intelligence (ADE II 13 l.15 ; LDB 12 l.189)', () => {
     const ogre = combattantDeTest({
       id: 'ogre', label: 'ogre', camp: 'groupe', characteristics: { intelligence: 20, endurance: 70, 'force-mentale': 40 },
       skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 }], traits: [{ id: INCANTATION_PAR_L_ENDURANCE }],
@@ -259,7 +259,7 @@ describe('#6586 — Contre-sort en étapes : la valeur de la rangée', () => {
     expect(rangee.target).toBe(valeur('ogre') + 10);
   });
 
-  it('un porteur du seul Trait Lanceur de Sorts mène les unis de son Domaine, sur sa seule Intelligence (LDB 85 l.205-207 ; LDB 12 l.189 ; LDB 46 l.162)', () => {
+  it('un porteur du seul Trait Lanceur de Sorts mène les unis de son Domaine, sur sa seule Intelligence (LDB 85 l.205-207 ; LDB 12 l.189 ; LDB 46 l.165)', () => {
     // https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717
     const sorciere = combattantDeTest({ id: 'sorciere', label: 'sorciere', camp: 'groupe', characteristics: { intelligence: 70, 'force-mentale': 40 },
       traits: [{ id: LANCEUR_DE_SORTS }], talents: [{ talentId: ARCANES, spec: 'feu', times: 1 }] });
@@ -282,7 +282,7 @@ describe('#6586 — Contre-sort en étapes : la valeur de la rangée', () => {
     expect(extenuee).toBe(saine + etats);
   });
 
-  it('la porte du groupe et le jet lisent la même valeur, passif de Langue et Avantage compris (LDB 18 l.200-202 ; LDB 46 l.125)', () => {
+  it('la porte du groupe et le jet lisent la même valeur, passif de Langue et Avantage compris (LDB 18 l.198-200 ; LDB 46 l.128)', () => {
     const w1 = lanceur('w1', 'groupe', 60, 20, 'feu');
     const w2 = lanceur('w2', 'groupe', 45, 20, 'feu');
     const w1Sain = castingValue(w1, incantationArcane(), g().catalogue);
@@ -424,7 +424,7 @@ describe('#6586 — Contre-sort en étapes : trois voies du jet, un DR (#948)', 
     return { ...('sl' in r ? { sl: r.sl, roll: r.roll } : {}), target: rangee.target! };
   }
 
-  it('un objet porté ajoute ses DR au jet du Contre-sort (ADE II 04 l.479)', () => {
+  it('un objet porté ajoute ses DR au jet du Contre-sort (ADE II 21 l.477)', () => {
     const drDuTalisman = (porte: boolean): number => {
       const ilyanwe = lanceur('ilyanwe', 'groupe', 40, 21);
       ilyanwe.items = [{ ...itemFromTrappingById(TALISMAN, idsDeTest, undefined, undefined, g().catalogue)!, equipped: porte }];
@@ -439,7 +439,7 @@ describe('#6586 — Contre-sort en étapes : trois voies du jet, un DR (#948)', 
     expect(drDuTalisman(true)).toBe(nu + 3);
   });
 
-  it('dé naturel, dé saisi et Résilience portent les DR de Dissipation, sans l’armure (LDB 10 l.19 ; LDB 46 l.150, l.156 ; LDB 17 l.68)', () => {
+  it('dé naturel, dé saisi et Résilience portent les DR de Dissipation, sans l’armure (LDB 10 l.19 ; LDB 46 l.153, l.159 ; LDB 17 l.68)', () => {
     onTestFinished(resetDesFixes);
     const naturel = rangeeApres((id) => lesDesA(1, DE, () => g().jetLancer('cascadeEnBande', id)));
     setDesFixes(true);
@@ -612,7 +612,7 @@ describe('#6586 — l’incantation cède la main au Contre-sort (« Valider » 
     expect(incantationEnCours(g()), 'appliqué au premier « Valider »').toBeNull();
   });
 
-  it('un Lanceur de Sorts sans Langue (Magick) est candidat, déclaré d’office, sa rangée sur sa seule Intelligence (LDB 85 l.205-207 ; LDB 46 l.156)', () => {
+  it('un Lanceur de Sorts sans Langue (Magick) est candidat, déclaré d’office, sa rangée sur sa seule Intelligence (LDB 85 l.205-207 ; LDB 46 l.159)', () => {
     // https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717
     const sorcier = combattantDeTest({ id: 'e1', label: 'e1', camp: 'ennemis', characteristics: { intelligence: 50, 'force-mentale': 40 }, traits: [{ id: LANCEUR_DE_SORTS }] });
     incantationFigee([lanceur('h', 'groupe', 40, 10), sorcier], 'h', 'e1', { roll: 1, target: 99, sl: 9 });
@@ -623,7 +623,7 @@ describe('#6586 — l’incantation cède la main au Contre-sort (« Valider » 
     expect(courante().participants!.map((p) => [p.id, p.base])).toEqual([['e1', 50]]);
   });
 
-  it('une héroïne au seul Trait Lanceur de Sorts déclare par son siège, puis jette sur sa seule Intelligence (LDB 85 l.205-207 ; LDB 46 l.156)', () => {
+  it('une héroïne au seul Trait Lanceur de Sorts déclare par son siège, puis jette sur sa seule Intelligence (LDB 85 l.205-207 ; LDB 46 l.159)', () => {
     // https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717
     chamaneSurBerta(combattantDeTest({ id: 'ilyanwe', label: 'ilyanwe', camp: 'groupe', characteristics: { intelligence: 60, 'force-mentale': 40 }, traits: [{ id: LANCEUR_DE_SORTS }] }), { roll: 50, target: 50, sl: 0 });
     g().jetValider('cascade');
@@ -879,7 +879,7 @@ describe('#6586 — Contre-sort en étapes : plusieurs jeteurs', () => {
     expect(courante().options!.find((o) => o.key === 'soutenu')!.refus).toEqual({ motif: 'tropDAidants', jeteur: nomDe(combattant('w1')), n: 1 });
   });
 
-  it('le meneur des unis est celui que le jet classe le plus fort, Avantage compris (LDB 46 l.125)', () => {
+  it('le meneur des unis est celui que le jet classe le plus fort, Avantage compris (LDB 46 l.128)', () => {
     incantationFigee([lanceur('chamane', 'ennemis', 30, 10), lanceur('w1', 'groupe', 50, 20, 'feu'), lanceur('w2', 'groupe', 40, 20, 'feu')], 'chamane', 'w1', { roll: 50, target: 50, sl: 0 });
     expect(castingValue(combattant('w2'), incantationArcane(), g().catalogue), 'prémisse : sans l’Avantage, w1 est le plus fort').toBeLessThan(castingValue(combattant('w1'), incantationArcane(), g().catalogue));
     poserLElan(combattant('w2'), 3);

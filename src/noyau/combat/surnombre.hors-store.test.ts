@@ -1,6 +1,6 @@
 /**
  * Qui compte au Surnombre subi (#6163) : les adversaires Engagés et debout, la monture libre, le lien de la seule
- * monture, chaque camp à part. LDB 14 l.110 ; LDB 14 l.181-182 ; CRB 115 l.246-256 ; CRB 036 l.246 ; arbitrage #4202.
+ * monture, chaque camp à part. LDB 14 l.108 ; LDB 14 l.179-180 ; CRB 115 l.246-256 ; CRB 036 l.246 ; arbitrage #4202.
  */
 import { describe, it, expect } from 'vitest';
 import { bouclierDuBinome, bouclierDuBinomeEnDefense, surnombreSubi } from './surnombre';
@@ -56,7 +56,7 @@ describe.each(CŒURS)('au cœur %s, le Surnombre subi compte les adversaires Eng
     expect(surnombreSubi([h, cavalier, monture], h, cat)).toEqual(deuxContreUn(cat));
   });
 
-  it('les camps Engagés se comptent séparément (LDB 14 l.110)', () => {
+  it('les camps Engagés se comptent séparément (LDB 14 l.108)', () => {
     const h = heros('H');
     const e = ennemi('E');
     const neutre = etre('N', 'neutre');
@@ -85,7 +85,7 @@ describe('le cavalier subit le Surnombre par le lien de sa seule monture, omis u
     expect(surnombreSubi(combattants, cavalier, cat)).toBeNull();
   });
 
-  it('au cœur 4e, une monture Grande compte pour une (LDB 14 l.110)', () => {
+  it('au cœur 4e, une monture Grande compte pour une (LDB 14 l.108)', () => {
     const { cavalier, combattants } = cavalierAssailli('grande');
     expect(surnombreSubi(combattants, cavalier, CAT_4E)).toEqual(deuxContreUn(CAT_4E));
   });
@@ -97,7 +97,7 @@ describe('le cavalier subit le Surnombre par le lien de sa seule monture, omis u
   });
 });
 
-describe('le bouclier du binôme couvre en défense, sauf quand son porteur vient d’en frapper (ZI 13 l.193 ; CRB 087 l.40)', () => {
+describe('le bouclier du binôme couvre en défense, sauf quand son porteur vient d’en frapper (ZI 44 l.55 ; CRB 087 l.40)', () => {
   const BOUCLIER: Weapon = { label: 'Bouclier', type: 'melee', shield: true, damage: { plusBF: true, flat: 1 }, qualities: [], trappingId: 'bouclier-du-binome', uid: 'b' };
   const ARME: Weapon = { label: 'Arquebuse', type: 'distance', damage: { plusBF: false, flat: 9 }, qualities: [], bouclierDEquipe: { id: 'bouclier-du-binome' }, uid: 'a' };
   const binome = (porteur: Partial<Combatant> = {}) => {

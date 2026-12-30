@@ -6,7 +6,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 31,
-      "note": "EDOC 8 l.25, l.27, l.163"
+      "note": "EDOC 050 l.7, l.9, EDOC 053 l.37"
     },
     "parDefaut": true,
     "modificateurs": [
@@ -233,7 +233,7 @@
         "rencontres-en-pays-decouvert"
       ]
     },
-    "maison": "EDOC 09 l.23 : connaître le meilleur endroit vaut +10 aux Tests de Disponibilité du groupe, un jour. Valeur maison révisable."
+    "maison": "EDOC 055 l.15 : connaître le meilleur endroit vaut +10 aux Tests de Disponibilité du groupe, un jour. Valeur maison révisable."
   },
   {
     "id": "lustrie",
@@ -709,6 +709,6 @@
         "tirages": 2
       }
     ],
-    "maison": "EDOC 09 l.23 : connaître le meilleur endroit vaut +10 aux Tests de Disponibilité du groupe, un jour. Valeur maison révisable."
+    "maison": "EDOC 055 l.15 : connaître le meilleur endroit vaut +10 aux Tests de Disponibilité du groupe, un jour. Valeur maison révisable."
   }
 ]

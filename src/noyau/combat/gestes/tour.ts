@@ -47,7 +47,7 @@ import { checkBattleOver } from '../finDeCombat';
 import type { Combatant } from '../../../engine/types';
 
 /** La monture Brisée de l'actif part avec lui (`caseDeLaMontureEmportee`), Désengagée d'abord : libre, elle repart aussitôt ; sinon le
- *  joueur tranche. Faux quand rien n'a bougé. AA 09 l.63 ; LDB 15 l.43-49 */
+ *  joueur tranche. Faux quand rien n'a bougé. AA 67 l.48 ; LDB 15 l.43-49 */
 function laMontureLEmporte(get: Get, set: Set, id: string): boolean {
   const { battle } = get();
   const cavalier = inBattleId(battle, id);
@@ -131,7 +131,7 @@ export function gestesDuTour(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
     /** L'Action de plus de l'actif (`actionDePlusOfferte`) : son Action lui est rendue, ses gestes d'avant restent faits
-     *  (`ouvrirLActionDePlus`). ADE II 04 l.238 */
+     *  (`ouvrirLActionDePlus`). ADE II 21 l.236 */
     prendreLActionDePlus: () => {
       const battle = get().battle;
       const active = battle && activeCombatant(battle);
@@ -139,7 +139,7 @@ export function gestesDuTour(get: Get, set: Set) {
       rendreLAction(active, 'action-de-plus');
       bus.emit(EVT.SCENE_DIRTY);
     },
-    // AA 11 l.38
+    // AA 84 l.37
     acheterUneAction: () => {
       const battle = get().battle;
       const active = battle && activeCombatant(battle);
@@ -154,7 +154,7 @@ export function gestesDuTour(get: Get, set: Set) {
     },
     lancerLeCombat: (encounterId, onVictory, opts) => ouvrirUnCombat(get, set, encounterId, onVictory, opts),
     faireEntrerLaRencontre: (encounterId) => faireEntrerLaRencontre(get, set, encounterId),
-    /** Dépense un Point de Détermination du combattant `combattantId` pour l'une de ses options (LDB 17 l.59-61 ; LDB 09 l.487),
+    /** Dépense un Point de Détermination du combattant `combattantId` pour l'une de ses options (LDB 17 l.59-61 ; LDB 09 l.485),
      *  l'actif à sa barre, un défenseur à sa modale, le porteur d'un jet de Psychologie dans sa fenêtre
      *  (`fenetreDeDetermination`), un acteur de l'IA Brisé qui se ressaisit : verdict `refusDeDetermination`, celui de
      *  l'immunité `refusDImmunite`, dit au siège qui pilote le porteur (`controlsCombatant`), muet pour un acteur de

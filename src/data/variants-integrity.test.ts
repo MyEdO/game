@@ -267,7 +267,7 @@ function maxiLinesOf(chapitres: { texte: string }[]): Map<string, string> {
   for (const { texte } of chapitres) {
     let current: string | null = null;
     for (const line of texte.split('\n')) {
-      const head = /^#{3,4} \*\*(.+?)\*\*\s*$/.exec(line);
+      const head = /^#{3,4} (?:<span [^>]*><\/span>)?\*\*(.+?)\*\*\s*$/.exec(line);
       if (head) { current = head[1].toLocaleLowerCase('fr'); continue; } // le label est de l'AFFICHAGE : la casse ne porte rien
       const maxi = /^\*\*Maxi :\*\*\s*(.+?)\s*$/.exec(line);
       if (maxi && current) { out.set(current, maxi[1]); current = null; }

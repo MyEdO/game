@@ -29,13 +29,13 @@ const extenue = { ...etat, id: 'extenue', label: 'Exténué', passive: [{ op: 't
 const catalogue = catalogueDeTest({
   'doctrines.json': doctrines,
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT, {
-    id: 'combat-cadavre-recent', type: 'reglesOptionnelles', label: 'Cadavre récent', ref: 'LDB 85 l.17',
+    id: 'combat-cadavre-recent', type: 'reglesOptionnelles', label: 'Cadavre récent', citation: 'LDB 85 l.17',
     group: 'Combat', kind: 'flag', default: true,
   }, {
-    id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation révisée', ref: 'VDM 02 l.5-7',
+    id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation révisée', citation: 'VDM 10 l.5-7',
     group: 'Magie', kind: 'flag', default: false,
   }, {
-    id: 'combat-plafond-avantage-bi', type: 'reglesOptionnelles', label: 'Plafond d’Avantage en BI', ref: 'LDB 14 l.197',
+    id: 'combat-plafond-avantage-bi', type: 'reglesOptionnelles', label: 'Plafond d’Avantage en BI', citation: 'LDB 14 l.195',
     group: 'Combat', kind: 'flag', default: true,
   }],
   'regles.json': REGLES_DE_MAGIE,

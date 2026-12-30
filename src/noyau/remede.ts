@@ -1,7 +1,7 @@
 /**
  * LE REMÈDE : l'objet qu'un soigneur administre à un patient par l'acte de soin `remede` : l'usage que le patient reçoit,
  * les objets à portée, et les Rounds que dure son traitement. PUR, lu par l'ouverture du soin, l'infirmerie, les
- * réglages, la fenêtre et la clôture. LDB 67 l.13 ; CRB 040 l.5 ; CRB 091 l.9 ; MSRC 04 l.23
+ * réglages, la fenêtre et la clôture. LDB 67 l.13 ; CRB 040 l.5 ; CRB 091 l.9 ; MSRC 07 l.11
  */
 import type { Flow } from '../engine/flowCore';
 import type { Combatant, ItemInstance } from '../engine/types';

@@ -1,6 +1,6 @@
 /** Les services des quartiers de Mordheim (MyEdO/game#5215), pris par le groupe au quartier que sa bande tient et refusés
- *  au même quartier libre : l'hospice et ses soins payants (LDB 75 l.19), la forge et ses réparations (LDB 63 l.64), les
- *  étals et ce qu'ils vendent, l'érudit et l'Activité d'interlude qu'il offre (ADE II 04 l.43-52), les recrues à gages (LDB 75 l.5). */
+ *  au même quartier libre : l'hospice et ses soins payants (LDB 75 l.19), la forge et ses réparations (LDB 63 l.62), les
+ *  étals et ce qu'ils vendent, l'érudit et l'Activité d'interlude qu'il offre (ADE II 21 l.43-52), les recrues à gages (LDB 75 l.5). */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   candidatsOfferts, carriereSousLEdition, catalogueDu, entreeDe, exporterLaSauvegarde, fenetreDuJeu, flowFromEffects, gestesDExploration, humanizeRefus, interludeEnVue, lieuEnVue, lireSave, paquetDuJeu, placeDuHeros, toBrass, totalDesBourses, type SaveGame,

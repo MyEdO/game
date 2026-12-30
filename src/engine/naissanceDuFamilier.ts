@@ -1,6 +1,6 @@
 /**
  * Naissance d'un familier en Personnage : les Caractéristiques de son espèce, ses Compétences, ses Talents et ses
- * réserves de départ, écrits sur sa Possession de nature `bete`. ADE3 68 l.5-41 ; VDM 13 l.401-440 ; #7465
+ * réserves de départ, écrits sur sa Possession de nature `bete`. ADE3 68 l.5-41 ; VDM 83 l.42-81 ; #7465
  */
 import { CHAR_LABELS, type Combatant, type SkillInstance } from './types';
 import { ecrireLesGrimoires } from './grimoire';
@@ -36,13 +36,13 @@ type Emplacement = Espece['skills'][number] | Espece['talents'][number];
 
 const memeRef = (a: RefDesignee, b: RefDesignee): boolean => a.id === b.id && memeSpecialisation(a.spec, b.spec);
 
-/** Les quotas de naissance de l'espèce `espece` : ses Compétences à +5 et à +3, ses Talents. ADE3 68 l.41 ; VDM 13 l.424 */
+/** Les quotas de naissance de l'espèce `espece` : ses Compétences à +5 et à +3, ses Talents. ADE3 68 l.41 ; VDM 83 l.65 */
 const quotasDe = (espece: Espece) => garanti(espece.naissance, espece.id, 'quotas de naissance');
 
 /** Les désignations qu'offre l'emplacement `a` : lui seul, une par spécialisation de son pool, ou celles de chaque option
- *  d'un « A ou B ». ADE3 68 l.41 ; VDM 13 l.424 */
+ *  d'un « A ou B ». ADE3 68 l.41 ; VDM 83 l.65 */
 function refsDe(quoi: 'skill' | 'talent', a: Emplacement, cat: Catalogue): RefDesignee[] {
-  if ('table' in a) throw new Error(`Naissance du familier : un tirage sur « ${a.table.id} » ne se choisit pas (ADE3 68 l.41 ; VDM 13 l.424).`);
+  if ('table' in a) throw new Error(`Naissance du familier : un tirage sur « ${a.table.id} » ne se choisit pas (ADE3 68 l.41 ; VDM 83 l.65).`);
   if ('of' in a) return a.of.flatMap((option) => refsDe(quoi, option, cat));
   return a.choix == null ? [{ id: a.id, ...(a.spec ? { spec: a.spec } : {}) }] : poolDuJoker(quoi, a, cat).map((spec) => ({ id: a.id, spec }));
 }
@@ -54,7 +54,7 @@ const lueSous = (espece: Espece, cat: Catalogue): Espece => ({
 });
 
 /** Les emplacements de Talent que le joueur désigne : tous, ou, quand l'espèce les acquiert tous, ceux qui offrent une
- *  alternative. ADE3 68 l.41 ; VDM 13 l.424 */
+ *  alternative. ADE3 68 l.41 ; VDM 83 l.65 */
 const talentsAChoisir = (espece: Espece, cat: Catalogue): Espece['talents'] =>
   quotasDe(espece).talents === 'tous' ? espece.talents.filter((a) => refsDe('talent', a, cat).length > 1) : espece.talents;
 
@@ -64,16 +64,16 @@ function nombreDeTalents(espece: Espece, cat: Catalogue): number {
   return talents === 'tous' ? talentsAChoisir(espece, cat).length : talents;
 }
 
-/** Les réserves dont un maître cède des Points au familier qu'il crée, et où celui-ci les reçoit. VDM 13 l.420 */
+/** Les réserves dont un maître cède des Points au familier qu'il crée, et où celui-ci les reçoit. VDM 83 l.61 */
 export const RESERVES_CEDEES = ['fate', 'perteDeResilience'] as const satisfies readonly ReserveVariee[];
 
 /** Ce que la création d'un familier impose à sa naissance : le Domaine de son créateur, et la Taille que lui donne le Rituel.
- *  VDM 02 l.520-533 ; VDM 13 l.384-386 */
+ *  VDM 12 l.160-173 ; VDM 83 l.25-27 */
 export interface CreationDuFamilier { domaine: string; taille?: SizeCategory }
 
 /** Les choix du joueur à la naissance d'un familier : ses Compétences à +5 et à +3, ses Talents (`talentsAChoisir`), sa
  *  Taille parmi celle de son profil et ses Tailles facultatives (absente : celle de son profil), ses `armes`, par id
- *  (`armesOffertes`), et les Points `recus` de son maître dans chaque réserve. ADE3 68 l.33-41 ; VDM 13 l.420-424, l.497 */
+ *  (`armesOffertes`), et les Points `recus` de son maître dans chaque réserve. ADE3 68 l.33-41 ; VDM 83 l.61-65, l.138 */
 export interface ChoixDeNaissance {
   plus5: RefDesignee[];
   plus3: RefDesignee[];
@@ -84,7 +84,7 @@ export interface ChoixDeNaissance {
 }
 
 /** Les choix proposés à la naissance d'un familier de l'espèce `espece` : les Compétences de sa liste à la meilleure
- *  Caractéristique moyenne d'abord (`speciesSkillDefaults`), puis la première option des premiers Talents à choisir (ordre maison). ADE3 68 l.41 ; VDM 13 l.424 */
+ *  Caractéristique moyenne d'abord (`speciesSkillDefaults`), puis la première option des premiers Talents à choisir (ordre maison). ADE3 68 l.41 ; VDM 83 l.65 */
 export function choixParDefaut(espece: Espece, cat: Catalogue = catalogueDuProcessus()): ChoixDeNaissance {
   const moyenne = (a: Emplacement): number => {
     const base = 'id' in a ? espece.baseChar[skillCharacteristicById(a.id, cat, espece.id)] : null;
@@ -102,10 +102,10 @@ export function choixParDefaut(espece: Espece, cat: Catalogue = catalogueDuProce
 /** Refuse les `choisis` de `quoi` dont le nombre n'est pas `nombre`, dont l'un n'est offert par aucun emplacement
  *  d'`offerts`, ou dont deux tiennent le même emplacement. ADE3 68 l.41 */
 function exigerLesChoix(quoi: 'skill' | 'talent', choisis: readonly RefDesignee[], nombre: number, offerts: readonly Emplacement[], cat: Catalogue): void {
-  if (choisis.length !== nombre) throw new Error(`Naissance du familier : ${choisis.length} choix de « ${quoi} », ${nombre} attendus (ADE3 68 l.41 ; VDM 13 l.424).`);
+  if (choisis.length !== nombre) throw new Error(`Naissance du familier : ${choisis.length} choix de « ${quoi} », ${nombre} attendus (ADE3 68 l.41 ; VDM 83 l.65).`);
   const tenus = choisis.map((r) => offerts.findIndex((o) => refsDe(quoi, o, cat).some((x) => memeRef(x, r))));
   const fautif = choisis.find((_, i) => tenus[i] < 0 || tenus.indexOf(tenus[i]) !== i);
-  if (fautif) throw new Error(`Naissance du familier : « ${refKey(fautif.id, fautif.spec)} » n'est pas offert, ou l'est déjà pris (ADE3 68 l.41 ; VDM 13 l.424).`);
+  if (fautif) throw new Error(`Naissance du familier : « ${refKey(fautif.id, fautif.spec)} » n'est pas offert, ou l'est déjà pris (ADE3 68 l.41 ; VDM 83 l.65).`);
 }
 
 /** La spécialisation de l'entrée `quoi` sous le Domaine `domaine` : pour la Focalisation, le Vent qui le canalise
@@ -120,7 +120,7 @@ function parDomaine(quoi: 'skill' | 'talent', id: string | undefined, cat: Catal
 }
 
 /** `emplacements` sous le Domaine de création `domaine` : une spécialisation par Domaine y est la sienne, l'emplacement des
- *  Talents d'empreinte des Domaines y est son `empreinte`, ou disparaît quand il n'en a pas (maison). VDM 13 l.384-386, l.461-485 */
+ *  Talents d'empreinte des Domaines y est son `empreinte`, ou disparaît quand il n'en a pas (maison). VDM 83 l.25-27, l.102-126 */
 function sousLeDomaine<A extends Emplacement>(quoi: 'skill' | 'talent', emplacements: readonly A[], domaine: string, cat: Catalogue): (A | RefDesignee)[] {
   const { empreinte } = garanti(entreeDe('domains', domaine, cat), domaine, 'Domaine de création');
   const empreintes = collectionDuCatalogue('domains', cat).flatMap((d) => d.empreinte ?? []);
@@ -132,7 +132,7 @@ function sousLeDomaine<A extends Emplacement>(quoi: 'skill' | 'talent', emplacem
 }
 
 /** Désigne sur le Domaine `domaine` chaque emplacement de la carrière `carriere` de `porteur` qui se spécialise par Domaine
- *  et l'admet (`designateSlot`). VDM 13 l.386 */
+ *  et l'admet (`designateSlot`). VDM 83 l.27 */
 function designerLeDomaine(porteur: Combatant, carriere: string, domaine: string, cat: Catalogue): void {
   const niveaux = levelsForCareer(carriere, cat);
   const dernier = Math.max(...niveaux.map((n) => n.niveau));
@@ -142,7 +142,7 @@ function designerLeDomaine(porteur: Combatant, carriere: string, domaine: string
 }
 
 /** L'espèce de naissance de la bête `bete`, sous le Domaine de sa `creation` (`sousLeDomaine`), et sa fiche du
- *  bestiaire. Refuse une bête qui n'en a pas. ADE3 68 l.5 ; VDM 13 l.382-386 */
+ *  bestiaire. Refuse une bête qui n'en a pas. ADE3 68 l.5 ; VDM 83 l.23-27 */
 function naissanceDe(bete: Bete, cat: Catalogue, creation: CreationDuFamilier | undefined): { fiche: EntreeDuDataset<'creatures'>; espece: Espece } {
   const fiche = 'id' in bete.ref ? entreeDe('creatures', bete.ref.id, cat) : undefined;
   const imprimee = entreeDe('species', fiche?.especeDeNaissance?.id, cat);
@@ -154,7 +154,7 @@ function naissanceDe(bete: Bete, cat: Catalogue, creation: CreationDuFamilier | 
 }
 
 /** Les armes, par id, qu'offre à une bête de fiche `fiche` un choix parmi les Groupes `groupes` : non magiques, à sa Taille
- *  (`valeursDeLEmplacement`), et qu'un marché peut avoir en stock (maison). VDM 13 l.497 ; LDB 59 l.25-30 */
+ *  (`valeursDeLEmplacement`), et qu'un marché peut avoir en stock (maison). VDM 83 l.138 ; LDB 59 l.25-30 */
 const armesOffertes = (fiche: EntreeDuDataset<'creatures'>, groupes: NonNullable<Espece['armesDeNaissance']>[number], cat: Catalogue): string[] =>
   emplacementsDeDotation(groupes.map((id) => ({ wildcard: 'arme', groupe: { id } })), cat)
     .flatMap((e) => valeursDeLEmplacement(e, porteurDuProfil(fiche, cat), cat).map(String))
@@ -164,7 +164,7 @@ const armesOffertes = (fiche: EntreeDuDataset<'creatures'>, groupes: NonNullable
     });
 
 /** Les armes proposées à la naissance d'une bête : celles de sa fiche `fiche` que son espèce `espece` offre, dans
- *  l'ordre. VDM 13 l.246, l.497 */
+ *  l'ordre. VDM 82 l.66, VDM 83 l.138 */
 function armesProposees(fiche: EntreeDuDataset<'creatures'>, espece: Espece, cat: Catalogue): string[] {
   const places = espece.armesDeNaissance ?? [];
   const dotees = fiche.trappings.flatMap((r) => ('id' in r ? [r.id as string] : []));
@@ -176,34 +176,34 @@ function armesProposees(fiche: EntreeDuDataset<'creatures'>, espece: Espece, cat
 }
 
 /** Les choix proposés à la naissance de la bête `bete` (`choixParDefaut` de son espèce, sous sa `creation`,
- *  `armesProposees`). ADE3 68 l.41 ; VDM 13 l.382-386, l.497 */
+ *  `armesProposees`). ADE3 68 l.41 ; VDM 83 l.23-27, l.138 */
 export function choixProposes(bete: Bete, cat: Catalogue = catalogueDuProcessus(), creation?: CreationDuFamilier): ChoixDeNaissance {
   const { fiche, espece } = naissanceDe(bete, cat, creation);
   return { ...choixParDefaut(espece, cat), ...(espece.armesDeNaissance ? { armes: armesProposees(fiche, espece, cat) } : {}) };
 }
 
 /** Refuse les `armes` plus nombreuses que les places de l'espèce `espece`, ou hors de celles que la leur offre
- *  (`armesOffertes`). VDM 13 l.497 */
+ *  (`armesOffertes`). VDM 83 l.138 */
 function exigerLesArmes(armes: readonly string[], fiche: EntreeDuDataset<'creatures'>, espece: Espece, cat: Catalogue): void {
   const places = espece.armesDeNaissance ?? [];
-  if (armes.length > places.length) throw new Error(`Naissance du familier : ${armes.length} armes, ${places.length} au plus (VDM 13 l.497).`);
+  if (armes.length > places.length) throw new Error(`Naissance du familier : ${armes.length} armes, ${places.length} au plus (VDM 83 l.138).`);
   const fautive = armes.find((id, i) => !armesOffertes(fiche, places[i], cat).includes(id));
-  if (fautive !== undefined) throw new Error(`Naissance du familier : l'arme « ${fautive} » n'est pas offerte (VDM 13 l.497).`);
+  if (fautive !== undefined) throw new Error(`Naissance du familier : l'arme « ${fautive} » n'est pas offerte (VDM 83 l.138).`);
 }
 
 /** Les Tailles qu'offre la fiche `fiche` à une bête de Taille `profil` : celle qu'impose sa `creation`, seule, sinon la
- *  sienne, puis ses facultatives. ADE3 68 l.33-37 ; VDM 02 l.520-533 */
+ *  sienne, puis ses facultatives. ADE3 68 l.33-37 ; VDM 12 l.160-173 */
 const taillesOffertes = (fiche: EntreeDuDataset<'creatures'>, profil: SizeCategory, creation: CreationDuFamilier | undefined): SizeCategory[] => creation?.taille ? [creation.taille] : [...new Set([
   profil, ...fiche.optionals.flatMap((o) => (isOptionalNote(o) ? [] : sizeFromTraits([o]) ?? [])),
 ])];
 
 type EmplacementDeNaissance = Exclude<keyof ChoixDeNaissance, 'recus'>;
 
-/** L'option d'un emplacement d'arme qui n'en prend aucune, ni aucune de plus. VDM 13 l.497 */
+/** L'option d'un emplacement d'arme qui n'en prend aucune, ni aucune de plus. VDM 83 l.138 */
 export const AUCUNE_ARME = 'rien';
 
 /** Les emplacements de la naissance sous l'espèce `espece`, dans l'ordre où le joueur les choisit, ses armes jusqu'à
- *  `AUCUNE_ARME` parmi les `pris`. ADE3 68 l.33-41 ; VDM 13 l.424, l.497 */
+ *  `AUCUNE_ARME` parmi les `pris`. ADE3 68 l.33-41 ; VDM 83 l.65, l.138 */
 const emplacementsDe = (espece: Espece, pris: readonly string[], cat: Catalogue): EmplacementDeNaissance[] => {
   const arret = pris.indexOf(AUCUNE_ARME);
   return [
@@ -215,7 +215,7 @@ const emplacementsDe = (espece: Espece, pris: readonly string[], cat: Catalogue)
 /** L'emplacement suivant de la naissance de `bete`, les `pris` déjà choisis dans l'ordre (clés `refKey`, ou Taille) : ses
  *  options, celles des emplacements tenus retirées, et celle que `choixParDefaut` propose. Une espèce qui acquiert tous ses
  *  Talents offre une alternative à la fois ; une même arme se prend deux fois. `null` : plus rien à choisir, une Taille unique ne se choisit pas.
- *  ADE3 68 l.33-41 ; VDM 13 l.424, l.497 */
+ *  ADE3 68 l.33-41 ; VDM 83 l.65, l.138 */
 export function emplacementDeNaissance(bete: Bete, pris: readonly string[], cat: Catalogue = catalogueDuProcessus(), creation?: CreationDuFamilier):
   { emplacement: EmplacementDeNaissance; options: string[]; defaut: string } | null {
   const { fiche, espece } = naissanceDe(bete, cat, creation);
@@ -260,7 +260,7 @@ export function choixDesEmplacements(bete: Bete, pris: readonly string[], cat: C
 
 /** La bête `bete` née en Personnage sous l'espèce de sa fiche (`especeDeNaissance`), aux `choix` du joueur, aux dés
  *  du flux `personnage:<uid>` de `des` : Caractéristiques figées (`charsRolled`), sans le tirage de ses Traits appris (`valeursDesTraitsAppris`) que le
- *  tableau de l'espèce remplace, Compétences, Talents, aucun sort (VDM 13 l.284), Destin, Résilience et leurs réserves pleines. Sa progression est
+ *  tableau de l'espèce remplace, Compétences, Talents, aucun sort (VDM 82 l.104), Destin, Résilience et leurs réserves pleines. Sa progression est
  *  celle de la 4e (`cleDeProgression`, `progression` absente), l'édition de sa carrière, quel que soit son maître (maison). Elle entre au
  *  Niveau 1 de la seule carrière ouverte à son espèce (`careersForSpecies`). Refuse une bête sans espèce de naissance ou
  *  déjà née, une espèce sans carrière unique, et tout choix que l'espèce n'offre pas. `creation` : son Domaine lui
@@ -268,13 +268,13 @@ export function choixDesEmplacements(bete: Bete, pris: readonly string[], cat: C
  *  Talent, et ses Blessures suivent alors la table des Tailles (maison). Les objets que dote sa fiche, sauf
  *  ses armes quand l'espèce les laisse choisir (`armesDeNaissance`), et ses `armes` naissent dans ses `items`, Possessions
  *  de départ. PURE.
- *  ADE3 68 l.5-41 ; ADE3 72 ; VDM 13 l.382-386, l.401-440, l.495-501 ; LDB 85 l.393-401 */
+ *  ADE3 68 l.5-41 ; ADE3 72 ; VDM 83 l.23-27, l.42-81, l.136-142 ; LDB 85 l.393-401 */
 export function naitreEnPersonnage(bete: Bete, choix: ChoixDeNaissance, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus(), creation?: CreationDuFamilier): Bete {
   if (estNeeEnPersonnage(bete)) throw new Error(`Naissance du familier : « ${bete.uid} » est déjà un Personnage (ADE3 68 l.5).`);
   const { fiche, espece } = naissanceDe(bete, cat, creation);
   const quotas = quotasDe(espece);
   exigerLesChoix('skill', [...choix.plus5, ...choix.plus3], quotas.plus5 + quotas.plus3, espece.skills, cat);
-  if (choix.plus5.length !== quotas.plus5) throw new Error(`Naissance du familier : ${choix.plus5.length} Compétences à +5, ${quotas.plus5} attendues (ADE3 68 l.41 ; VDM 13 l.424).`);
+  if (choix.plus5.length !== quotas.plus5) throw new Error(`Naissance du familier : ${choix.plus5.length} Compétences à +5, ${quotas.plus5} attendues (ADE3 68 l.41 ; VDM 83 l.65).`);
   exigerLesChoix('talent', choix.talents, nombreDeTalents(espece, cat), talentsAChoisir(espece, cat), cat);
   exigerLesArmes(choix.armes ?? [], fiche, espece, cat);
   const profil = profilDeLaBete(bete, cat);

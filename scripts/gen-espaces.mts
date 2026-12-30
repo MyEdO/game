@@ -187,13 +187,13 @@ const litteralDePas = (pas: PasResolu): string =>
 /** Catégories à dataset dont la collection n'est pas une liste d'entrées `{ id, label }`, et pourquoi :
  *  hors de la porte `entreeDeCategorie`. */
 const HORS_DE_LA_PORTE: Readonly<Record<string, string>> = {
-  dispersion: 'rangées sans `label` : une face du dé, que son décalage désigne (LDB 14 l.146-149)',
+  dispersion: 'rangées sans `label` : une face du dé, que son décalage désigne (LDB 14 l.144-147)',
   navalProgression: 'entrées sans `label`',
   obsessions: 'rangées sans `label` : leur `id` est un Groupe (`groups.json`), qui porte le libellé',
   reactionAuStatut: 'rangées sans `label` : leur `issue` (`issueDeReactionSchema`) porte le libellé (LDB 08 l.43-45)',
   shipConstructionTraits: 'entrées sans `label`',
   shipHullSizes: 'entrées sans `label`',
-  tableauCapricieux: 'rangées sans `label` : une fourchette du dé, que son modificateur de DR désigne (MSRC 15 l.164-170)',
+  tableauCapricieux: 'rangées sans `label` : une fourchette du dé, que son modificateur de DR désigne (MSRC 52 l.23-29)',
 };
 
 /** `suite` résolue contre `schema` en pas lisibles sans lui (`suivreLeChemin`) : un pas `[clé]` y porte
@@ -418,12 +418,15 @@ async function rendu(): Promise<{ textes: Map<string, string>; table: Map<string
     `] as const;\n\n` +
     `/** Une clé de catégorie Codex. */\n` +
     `export type CleCodex = (typeof CLES_CODEX)[number];\n\n` +
+    `const DATASETS_DES_CATEGORIES = {\n` +
+    collections.map(({ categorie, cle, fichier, chemin }) => `  ${litteralJs(categorie)}: { cle: ${litteralJs(cle)}, fichier: ${litteralJs(fichier)}, chemin: [${chemin.map(litteralDePas).join(', ')}] },\n`).join('') +
+    `} as const satisfies Readonly<Record<string, DatasetDeCategorie>>;\n\n` +
+    `/** Une catégorie Codex dont la collection est une liste d'entrées { id, label }. */\n` +
+    `export type CategorieADataset = keyof typeof DATASETS_DES_CATEGORIES;\n\n` +
     `/** DATASET de chaque catégorie Codex dont la collection est une liste d'entrées { id, label } : sa clé (index\n` +
     ` *  vivant, \`indexParId\`), son fichier (\`RACINES_VIVANTES\`) et le chemin de sa collection dans sa racine\n` +
     ` *  (\`suivreLeChemin\`) — la porte \`entreeDeCategorie\` (\`src/data/index.ts\`). */\n` +
-    `export const DATASET_DE_LA_CATEGORIE: Readonly<Record<string, DatasetDeCategorie>> = {\n` +
-    collections.map(({ categorie, cle, fichier, chemin }) => `  ${litteralJs(categorie)}: { cle: ${litteralJs(cle)}, fichier: ${litteralJs(fichier)}, chemin: [${chemin.map(litteralDePas).join(', ')}] },\n`).join('') +
-    `};\n\n` +
+    `export const DATASET_DE_LA_CATEGORIE: Readonly<Record<string, DatasetDeCategorie>> = DATASETS_DES_CATEGORIES;\n\n` +
     `/** DATASET DE CHAQUE ESPACE dont la collection est celle d'une clé de dataset (\`cleNichee\` de son fichier et\n` +
     ` *  de sa suite \`DATASET_SUITE_DERIVE\`) : sa clé (index vivant, \`indexParId\`) et le chemin de sa collection\n` +
     ` *  dans la racine — lus par le libellé d'une source de spécialisations (\`SPEC_SOURCES\`) et par l'espace\n` +
@@ -485,7 +488,7 @@ function indexSurDisque(chemin: string): string {
  */
 export const AMORCAGE_EN_DEUX_TEMPS = 'amorçage en deux temps de la phase 2 (TABLE_VIDE, puis rendu)';
 
-const AMORCE_DES_CLES = TYPE_DATASET_DE_CATEGORIE + 'export const CLES_DE_DATASET = [] as const;\nexport type CleDeDataset = (typeof CLES_DE_DATASET)[number];\nconst CATEGORIES = {} as const;\nexport const CATEGORIE_CODEX_DU_FICHIER: Readonly<Record<string, string>> = CATEGORIES;\nexport type CategorieCodexDuFichier = typeof CATEGORIES;\nexport const CLES_CODEX = [] as const;\nexport type CleCodex = (typeof CLES_CODEX)[number];\nexport const DATASET_DE_LA_CATEGORIE: Readonly<Record<string, DatasetDeCategorie>> = {};\nexport const DATASET_DE_L_ESPACE: Readonly<Record<string, DatasetDeCategorie>> = {};\nexport const ESPACES_DU_FICHIER: Readonly<Record<string, readonly EspaceDuDocument[]>> = {};\n';
+const AMORCE_DES_CLES = TYPE_DATASET_DE_CATEGORIE + 'export const CLES_DE_DATASET = [] as const;\nexport type CleDeDataset = (typeof CLES_DE_DATASET)[number];\nconst CATEGORIES = {} as const;\nexport const CATEGORIE_CODEX_DU_FICHIER: Readonly<Record<string, string>> = CATEGORIES;\nexport type CategorieCodexDuFichier = typeof CATEGORIES;\nexport const CLES_CODEX = [] as const;\nexport type CleCodex = (typeof CLES_CODEX)[number];\nexport type CategorieADataset = never;\nexport const DATASET_DE_LA_CATEGORIE: Readonly<Record<string, DatasetDeCategorie>> = {};\nexport const DATASET_DE_L_ESPACE: Readonly<Record<string, DatasetDeCategorie>> = {};\nexport const ESPACES_DU_FICHIER: Readonly<Record<string, readonly EspaceDuDocument[]>> = {};\n';
 
 export function amorceDesRacines() {
   const prefixe = prefixeDeLaBibliotheque(documentsDeLaBibliotheque());

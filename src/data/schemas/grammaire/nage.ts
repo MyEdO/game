@@ -1,20 +1,17 @@
-/** La nage : où elle se joue, ce qu'elle remplace, et le sauvetage de qui se noie. LDB 09 l.372-376 ; CRB 032 l.45-49 */
+/** La nage : où elle se joue, ce qu'elle remplace, et le sauvetage de qui se noie. LDB 09 l.370-374 ; CRB 032 l.45-49 */
 import { z } from 'zod';
-import { structureDuDomaine } from './interne/domaine';
 import { porteurDeTestFixe, testFixeSchema } from './mecanique/tests';
 import { nommerChamps } from './meta';
 import { ref, refs } from './ref';
 import { maisonSchema } from './valeurs/source';
 
-const DE_LA_NAGE = { raison: 'la nage, que seule sa règle compose', ticket: 6977 } as const;
-
 /** Un Test du sauvetage. CRB 032 l.49 */
-const testDuSauvetageSchema = structureDuDomaine(nommerChamps(porteurDeTestFixe(z.strictObject({
+const testDuSauvetageSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   test: testFixeSchema,
   maison: maisonSchema.optional(),
-}), 'difficulty'), { test: { label: 'Test' }, maison: { label: 'Valeur maison' } }), DE_LA_NAGE);
+}), 'difficulty'), { test: { label: 'Test' }, maison: { label: 'Valeur maison' } });
 
-const sauvetageSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const sauvetageSchema = nommerChamps(z.strictObject({
   calme: testDuSauvetageSchema,
   sauver: testDuSauvetageSchema,
   resister: testDuSauvetageSchema,
@@ -22,9 +19,9 @@ const sauvetageSchema = structureDuDomaine(nommerChamps(z.strictObject({
   calme: { label: 'Calme de la victime', hint: 'Raté, le sauvetage s’oppose à sa Force' },
   sauver: { label: 'Sauvetage', hint: 'Le Test du sauveteur' },
   resister: { label: 'Résistance de la victime', hint: 'Ce que le sauvetage doit vaincre quand elle se débat' },
-}), DE_LA_NAGE);
+});
 
-export const nageSchema = structureDuDomaine(nommerChamps(z.strictObject({
+export const nageSchema = nommerChamps(z.strictObject({
   skill: ref('skill'),
   remplace: refs('skill', { min: 1 }),
   coutDuPas: z.number().int().min(2),
@@ -34,4 +31,4 @@ export const nageSchema = structureDuDomaine(nommerChamps(z.strictObject({
   remplace: { label: 'Compétences remplacées', hint: 'Dans l’eau, la nage se teste à leur place' },
   coutDuPas: { label: 'Coût du pas', hint: 'Les cases de Mouvement que coûte une case d’eau' },
   sauvetage: { label: 'Sauvetage', hint: 'Absent, le livre n’en règle aucun' },
-}), DE_LA_NAGE);
+});

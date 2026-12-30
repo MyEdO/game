@@ -60,11 +60,11 @@ const CAT = catalogueDeTest({
 const structures = collectionDuCatalogue('structures', CAT);
 
 /**
- * Structures destructibles de siège — modèle de Dégâts (ADE II 8). Tests DÉTERMINISTES via
+ * Structures destructibles de siège — modèle de Dégâts (ADE II 29). Tests DÉTERMINISTES via
  * `woundsFromHit` (point d'injection unique) : `totalDamage` est l'entrant déjà calculé par l'appelant,
  * donc on contrôle exactement la valeur et on vérifie le Bonus d'Endurance (BE×10 ⇒ bonus = BE), Siège ×2,
  * et les immunités Résistant/Impénétrable/Bélier. RAW : structures sans PA ⇒ `effectiveArmour` = 0.
- * NB : aucun « easeDifficulty » modélisé — ADE II 8 ne facilite PAS le Test de toucher d'une structure.
+ * NB : aucun « easeDifficulty » modélisé — ADE II 29 ne facilite PAS le Test de toucher d'une structure.
  */
 const mkWeapon = (over: Partial<Weapon> = {}): Weapon => ({
   label: 'arme',
@@ -77,8 +77,8 @@ const mkWeapon = (over: Partial<Weapon> = {}): Weapon => ({
 const epee = mkWeapon({ label: 'Épée', type: 'melee' });
 const hache = mkWeapon({ label: 'Hache', type: 'melee' });
 const fleche = mkWeapon({ label: 'Flèche', type: 'distance' });
-const canon = mkWeapon({ label: 'Canon', type: 'distance', qualities: [{ id: 'siege' }] }); // Atout Siège (ADE II 08 l.292)
-const belier = mkWeapon({ label: 'Bélier', type: 'melee', qualities: [{ id: 'siege' }, { id: 'belier' }] }); // Siège + portes uniquement (l.249)
+const canon = mkWeapon({ label: 'Canon', type: 'distance', qualities: [{ id: 'siege' }] }); // Atout Siège (ADE II 29 l.183)
+const belier = mkWeapon({ label: 'Bélier', type: 'melee', qualities: [{ id: 'siege' }, { id: 'belier' }] }); // Siège + portes uniquement (ADE II 29 l.140)
 
 const struct = (id: string): Combatant => structureCombatant(entreeDe('structures', id, CAT)!, undefined, CAT);
 const creature = combattantDeTest({ bodyShape: 'humanoide' }); // cible NON-structure (référence)
@@ -104,9 +104,9 @@ describe('structureCombatant (Combatant à PV calqué sur la coque)', () => {
   });
 });
 
-describe('woundsFromHit — structures (ADE II 8)', () => {
+describe('woundsFromHit — structures (ADE II 29)', () => {
   it('Épée (mêlée) vs Porte (Résistant) : SUBIT — total − Bonus d\'Endurance, plancher 0', () => {
-    // Porte BE 2, Taille Grande ; attaquant Moyen ⇒ BE compté 2 fois (`AA 10 l.98`) : 10 − 4 = 6.
+    // Porte BE 2, Taille Grande ; attaquant Moyen ⇒ BE compté 2 fois (`AA 77 l.7`) : 10 − 4 = 6.
     expect(woundsFromHit(epee, struct('porte'), 'corps', 10, 0, 1, combattantDeTest({ size: 'moyenne' }), CAT)).toBe(6);
   });
 
@@ -133,10 +133,10 @@ describe('woundsFromHit — structures (ADE II 8)', () => {
     expect(woundsFromHit(belier, struct('porte'), 'corps', 10, 0, 1, undefined, CAT)).toBe(18);
   });
 
-  it('Bélier hors-porte = Arme improvisée : endommage un Mur, plus de Siège (ADE II 8 l.249)', () => {
+  it('Bélier hors-porte = Arme improvisée : endommage un Mur, plus de Siège (ADE II 29 l.140)', () => {
     // Hors-porte, le funnel transforme le Bélier en improvisée (cf. effectiveWeapon/weaponContextOf) ; c'est
     // CE profil qui atteint woundsFromHit — ni immune (≠ 0) ni doublé par Siège.
-    // 20 − BE 6 compté 2 fois (Grande contre Moyenne, `AA 10 l.98` — l'improvisée a PERDU l'Atout Siège qui l'en exemptait), sans ×2.
+    // 20 − BE 6 compté 2 fois (Grande contre Moyenne, `AA 77 l.7` — l'improvisée a PERDU l'Atout Siège qui l'en exemptait), sans ×2.
     expect(woundsFromHit(improvisedProfile(belier, undefined, CAT), struct('mur-en-bois'), 'corps', 20, 0, 1, combattantDeTest({ size: 'moyenne' }), CAT)).toBe(8);
     expect(structureImmune(improvisedProfile(belier, undefined, CAT), struct('mur-en-bois'), CAT)).toBe(false); // mêlée passe le Résistant
     expect(structureImmune(improvisedProfile(belier, undefined, CAT), struct('mur-en-pierre'), CAT)).toBe(true); // improvisée sans Siège vs Impénétrable
@@ -148,7 +148,7 @@ describe('woundsFromHit — structures (ADE II 8)', () => {
   });
 });
 
-describe('Bonus d’Endurance compté par catégorie de Taille (AA 10 l.98)', () => {
+describe('Bonus d’Endurance compté par catégorie de Taille (AA 77 l.7)', () => {
   it('L’EXEMPLE du RAW : mur de château (Énorme, BE 6) à l’épée par un humain Moyen ⇒ BE 18', () => {
     const mur = struct('mur-de-chateau');
     expect(entreeDe('structures', 'mur-de-chateau', CAT)!.size).toBe('enorme'); // la Taille vient de la DONNÉE, pas du code
@@ -161,7 +161,7 @@ describe('Bonus d’Endurance compté par catégorie de Taille (AA 10 l.98)', ()
   it('Une arme de SIÈGE ignore la restriction : le BE reste compté UNE fois', () => {
     const mur = struct('mur-de-chateau');
     expect(structureEnduranceMult(canon, mur, 'moyenne', CAT)).toBe(1);
-    // Siège double aussi les Dégâts (ADE II 08 l.292) : 2 × 30 = 60 − 6 = 54.
+    // Siège double aussi les Dégâts (ADE II 29 l.183) : 2 × 30 = 60 − 6 = 54.
     expect(woundsFromHit(canon, mur, 'corps', 30, 0, 1, combattantDeTest({ size: 'moyenne' }), CAT)).toBe(54);
   });
 
@@ -190,13 +190,13 @@ describe('Bonus d’Endurance compté par catégorie de Taille (AA 10 l.98)', ()
     expect(resolveMeleePassive(humain, mur, epee, atk, { catalogue: CAT }).issue)
       .toMatchObject({ structure: { be: 6, mult: 3, taille: 'enorme', tailleAttaquant: 'moyenne' } });
     // Arme de siège de mêlée (sans Bélier, qui hors-porte redeviendrait improvisée) : le BE se compte une fois.
-    // `damage` non nul : un profil à +0 est IMPROVISÉ (LDB 62 l.135) et perdrait justement l'Atout Siège.
+    // `damage` non nul : un profil à +0 est IMPROVISÉ (LDB 62 l.133) et perdrait justement l'Atout Siège.
     const marteauDeSiege = mkWeapon({ label: 'Marteau de siège', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'siege' }] });
     expect(resolveMeleePassive(humain, mur, marteauDeSiege, atk, { catalogue: CAT }).issue).not.toHaveProperty('structure');
   });
 });
 
-describe('La touche chiffrée porte ses termes (ADE II 08 l.292 ; AA 10 l.98)', () => {
+describe('La touche chiffrée porte ses termes (ADE II 29 l.183 ; AA 77 l.7)', () => {
   const humain = combattantDeTest({ id: 'humain', label: 'Humain', camp: 'groupe', bodyShape: 'humanoide' });
   const atk = { roll: 5, target: 100, success: verdictFixe(true), sl: drFixe(5), isDouble: false };
   const marteauDeSiege = mkWeapon({ label: 'Marteau de siège', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'siege' }] });
@@ -233,7 +233,7 @@ describe('La touche chiffrée porte ses termes (ADE II 08 l.292 ; AA 10 l.98)', 
   });
 });
 
-describe('La Taille d’une Structure ne compte QUE son Bonus d’Endurance (AA 10 l.98)', () => {
+describe('La Taille d’une Structure ne compte QUE son Bonus d’Endurance (AA 77 l.7)', () => {
   it('aucun `Combatant` bâti par `structureCombatant` ne porte `size` sous le catalogue privé', () => {
     expect(structures.length).toBeGreaterThan(0);
     const porteurs = structures.filter((s) => structureCombatant(s, undefined, CAT).size !== undefined).map((s) => s.id);
@@ -274,7 +274,7 @@ describe('structureImmune (unitaire)', () => {
     expect(structureImmune(canon, struct('mur-en-pierre'), CAT)).toBe(false); // Siège outrepasse
   });
 
-  it('Bélier hors-porte n\'est PAS une immunité — c\'est une Arme improvisée (ADE II 8 l.249)', () => {
+  it('Bélier hors-porte n\'est PAS une immunité — c\'est une Arme improvisée (ADE II 29 l.140)', () => {
     expect(ramVsNonDoor(belier, struct('mur-en-bois'), CAT)).toBe(true);
     expect(ramVsNonDoor(belier, struct('mur-en-pierre'), CAT)).toBe(true);
     expect(ramVsNonDoor(belier, struct('porte'), CAT)).toBe(false); // porte = cible légitime

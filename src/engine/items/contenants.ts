@@ -12,7 +12,7 @@ export function containerFillEnc(c: Pick<Combatant, 'items'>, containerUid: stri
 }
 
 /** Les mains de `c` que prennent ses contenants garnis (`contenantSchema.mains`, `mainsPlein` une fois pleins), aucune d'un
- *  contenant vide. LDB 64 l.34-38 ; CRB 088 l.35-37 */
+ *  contenant vide. LDB 64 l.32-36 ; CRB 088 l.35-37 */
 export function mainsDesContenants(c: Pick<Combatant, 'items'>, cat: Catalogue): number {
   return (c.items ?? []).reduce((n, i) => {
     if (!i.container?.mains || i.horsDuMonde || i.destroyed || !c.items!.some((o) => o.inside === i.uid)) return n;

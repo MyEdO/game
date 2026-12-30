@@ -29,7 +29,7 @@ function catalogue(famille: 'mineure' | 'beni') {
   });
 }
 
-// LDB 46 l.119, LDB 40 l.19, LDB 14 l.95
+// LDB 46 l.122, LDB 40 l.19, LDB 14 l.93
 it('le statbloc affiche la Force et la compétence sous chaque catalogue successif', () => {
   const activeEffects = sorts.map(({ id, label, bonus }): ActiveEffect => ({
     source: { kind: 'sort', id }, label, bonus, characteristic: 'force', duration: { scale: 'permanent' },

@@ -17,7 +17,7 @@ import {
   regles, skills, symptoms, etats, talents, qualities, spells, characteristics, psychologies,
 } from './index';
 
-/** Les Activités dont une règle porte les Tests : l'issue qu'elle désigne, et la règle. ADE II 04 l.102-115 */
+/** Les Activités dont une règle porte les Tests : l'issue qu'elle désigne, et la règle. ADE II 21 l.102-115 */
 const ISSUES_DE_REGLE = new Map(regles.flatMap((r) => (r.creationDArtefact ? [[r.creationDArtefact.produitFini.id as string, r.id] as const] : [])));
 
 describe('une Activité à JET dit son ENJEU (#1117 L3)', () => {
@@ -25,7 +25,7 @@ describe('une Activité à JET dit son ENJEU (#1117 L3)', () => {
 
   it('le prédicat de jet classe le catalogue réel : Mendier lance et se joue, Récupérer ne lance pas', () => {
     expect(aJet.map((a) => a.id)).toContain('mendier'); // LDB 09 l.97
-    expect(aJet.map((a) => a.id)).not.toContain('recuperer'); // EDOC 8 l.176
+    expect(aJet.map((a) => a.id)).not.toContain('recuperer'); // EDOC 053 l.50
   });
 
   it('toute Activité qui lance porte son enjeu', () => {
@@ -61,7 +61,7 @@ describe('une Activité à JET dit son ENJEU (#1117 L3)', () => {
     // Les foyers DÉPORTÉS mesurés : l'Augure, dont la règle jouée est la table des Symboles ; chaque fouille d'une rangée
     // de site, dont la règle jouée est la table des défenses et du butin (Lustria 84 l.40-51) ; la réparation d'une
     // armure, dont la règle est au livre en VO seule (ADE3 24 l.26-30) ; les postes d'un convoi, tenus par qui s'engage (LDB 75 l.5) ; l'issue que désigne une règle ;
-    // l'Activité de fourrage qui tient sa règle de l'option « Trouver de la nourriture et des herbes » (LDB 09 l.558-565).
+    // l'Activité de fourrage qui tient sa règle de l'option « Trouver de la nourriture et des herbes » (LDB 09 l.556-563).
     const fouilles = new Set(rangeesDesSites(catalogueDuProcessus()).flatMap(({ rangee }) => rangee.fouilles));
     const convois = ACTIVITIES.filter((a) => a.convoi).map((a) => `${a.id} → regle:mercenaires`);
     const fourrages = ACTIVITIES.filter((a) => a.fourrage && a.rule).map((a) => `${a.id} → regle:trouver-de-la-nourriture`);
@@ -70,7 +70,7 @@ describe('une Activité à JET dit son ENJEU (#1117 L3)', () => {
   });
 
   it('FAIL-CLOSED : la porte refuse une Activité sans enjeu et un id inconnu', () => {
-    expect(hasActivityStake('recuperer')).toBe(false); // Activité SANS Test (EDOC 8 l.176)
+    expect(hasActivityStake('recuperer')).toBe(false); // Activité SANS Test (EDOC 053 l.50)
     expect(hasActivityStake('revenus')).toBe(true);
     expect(() => activityStakeRef('recuperer')).toThrow(/aucune entrée d'enjeu/);
     expect(() => activityStakeRef('id-qui-n-existe-pas')).toThrow(/aucune entrée d'enjeu/);
@@ -86,7 +86,7 @@ describe('une Activité à JET dit son ENJEU (#1117 L3)', () => {
     // Un résolveur QUELCONQUE ne suffit pas : seuls ceux qui DÉRIVENT la compétence comptent
     // (`identify` lance par ses `tests` authorés, pas par son résolveur).
     expect(activityRolls({ resolver: 'identify' })).toBe(false);
-    // Le Rassemblement (ADE II 8 l.122) lance par ses `tests` en donnée : Résistance.
+    // Le Rassemblement (ADE II 29 l.13) lance par ses `tests` en donnée : Résistance.
     expect(activityRolls(ACTIVITIES.find((a) => a.id === 'rassemblement')!)).toBe(true);
     expect(activityRolls({})).toBe(false);
     expect(activityRolls({ tests: [] })).toBe(false);

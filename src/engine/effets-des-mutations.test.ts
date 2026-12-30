@@ -1,6 +1,6 @@
 /**
  * Ce que porte une mutation, lu par les coutures génériques : Localisations tirées, armure et Allonge, Mouvement, Exposition,
- * cicatrices, coups détournés, Tests. LDB 19 l.122-163 ; EDOC 12 l.66-238. #8033
+ * cicatrices, coups détournés, Tests. LDB 19 l.122-163 ; EDOC 084 l.15-187. #8033
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -40,7 +40,7 @@ describe('Les Localisations que tire une mutation', () => {
     expect(tablesDeCiblesDe(mutation({}))).toEqual([]);
   });
 
-  it('ses PA sans Localisation vont aux seules Localisations tirées (EDOC 12 l.78)', () => {
+  it('ses PA sans Localisation vont aux seules Localisations tirées (EDOC 084 l.27)', () => {
     const c = porteur(DEUX, ['tete', 'corps']);
     recomputeLoadout(c, cat);
     expect([c.armour.tete, c.armour.corps, c.armour.brasD, c.armour.jambeG]).toEqual([1, 1, 0, 0]);
@@ -62,7 +62,7 @@ describe('Les Localisations que tire une mutation', () => {
 describe('Ce que tient et porte le mutant', () => {
   const epee = { label: 'Lame', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], reach: 'moyenne' } as unknown as Combatant['weapons'][number];
 
-  it('deux rangs d’Allonge de plus à son seul bénéfice, ou la primauté à Allonge égale (EDOC 12 l.85, l.107)', () => {
+  it('deux rangs d’Allonge de plus à son seul bénéfice, ou la primauté à Allonge égale (EDOC 084 l.34, l.56)', () => {
     expect(armePlusLongue(epee, epee)).toBe(false);
     expect(armePlusLongue({ ...epee, allongeEnPlus: 2 }, epee)).toBe(true);
     expect([armePlusLongue({ ...epee, allongeAEgalite: true }, epee), armePlusLongue(epee, { ...epee, allongeAEgalite: true })]).toEqual([true, false]);
@@ -80,18 +80,18 @@ describe('Ce que tient et porte le mutant', () => {
     expect(armes({})?.allongeEnPlus).toBeUndefined();
   });
 
-  it('l’armure interdite à une Localisation ne ferme que celle-là (EDOC 12 l.115)', () => {
+  it('l’armure interdite à une Localisation ne ferme que celle-là (EDOC 084 l.64)', () => {
     const c = porteur({ passive: [{ op: 'restriction', gating: { armure: ['tete'] } }] });
     const refus = (locs: HitLocation[]) => refusDeProtection(c, { ...itemFromTrappingById('plastron', idsDeTest)!, locs }, cat)?.motif ?? null;
     expect([refus(['tete']), refus(['corps']), refus(['corps', 'tete'])]).toEqual(['armureInterditeLa', null, 'armureInterditeLa']);
   });
 
-  it('nul ne le désarme quand sa mutation l’interdit (EDOC 12 l.71)', () => {
+  it('nul ne le désarme quand sa mutation l’interdit (EDOC 084 l.20)', () => {
     const tient = (champs: Partial<Mutation>) => fixeeALaMain(porteur(champs), epee, () => undefined, cat);
     expect([tient({}), tient({ passive: [{ op: 'restriction', gating: { desarmement: 'impossible' } }] })]).toEqual([false, true]);
   });
 
-  it('sa Caractéristique reste à 0, quoi qui la hausse ensuite (EDOC 12 l.71)', () => {
+  it('sa Caractéristique reste à 0, quoi qui la hausse ensuite (EDOC 084 l.20)', () => {
     const c = porteur({ passive: [{ op: 'caracteristiqueNulle', characteristic: 'dexterite' }] });
     const dexterite = () => testValue(c, { characteristic: 'dexterite' }, undefined, cat);
     expect(dexterite()).toBe(0);
@@ -103,14 +103,14 @@ describe('Ce que tient et porte le mutant', () => {
     expect(testValue(c, { characteristic: 'force' }, undefined, cat)).toBe(30);
   });
 
-  it('ses deux rangs d’Allonge de plus portent plus loin (EDOC 12 l.85)', () => {
+  it('ses deux rangs d’Allonge de plus portent plus loin (EDOC 084 l.34)', () => {
     const portee = (arme: Combatant['weapons'][number]) => meleeReachTiles([arme], 2);
     expect(portee({ ...epee, allongeEnPlus: 2 })).toBeGreaterThan(portee(epee));
   });
 });
 
 describe('Son corps', () => {
-  it('Mouvement réduit que rien n’augmente (EDOC 12 l.103)', () => {
+  it('Mouvement réduit que rien n’augmente (EDOC 084 l.52)', () => {
     const avecAilleurs = (sansHausse: boolean) => {
       const c = porteur({ passive: [{ op: 'moveMod', mod: -2, ...(sansHausse ? { sansHausse: true as const } : {}) }] });
       attachMutation(c, mutation({ id: 'autre', passive: [{ op: 'moveMod', mod: 3 }] }), [], cat);
@@ -122,7 +122,7 @@ describe('Son corps', () => {
     expect([fraction(DOUBLE), fraction(DOUBLE, { op: 'moveMod', mod: -2, sansHausse: true })]).toEqual([2, 1]);
   });
 
-  it('la moitié basse de la plage du corps devient la tête, et rien d’autre ne bouge (EDOC 12 l.109)', () => {
+  it('la moitié basse de la plage du corps devient la tête, et rien d’autre ne bouge (EDOC 084 l.58)', () => {
     const cou = porteur({ passive: [{ op: 'coupsDetournes', de: 'corps', vers: 'tete' }] });
     const nu = combattantDeTest();
     const compte = (c: Combatant, lieu: string) => Array.from({ length: 100 }, (_, i) => localisationTouchee(i + 1, c, cat)).filter((l) => l === lieu).length;
@@ -138,7 +138,7 @@ describe('Son corps', () => {
     expect([beau, nu].map((c) => (c.traumas ?? []).length)).toEqual([0, 1]);
   });
 
-  it('à l’abri du froid seul, les effets de la chaleur doublés (EDOC 12 l.93)', () => {
+  it('à l’abri du froid seul, les effets de la chaleur doublés (EDOC 084 l.42)', () => {
     const velu = porteur({ passive: [{ op: 'weatherWard', volet: 'froid' }, { op: 'gainMultiplie', exposition: 'chaleur', facteur: 2 }] });
     expect([isWeatherWarded(velu, 'froid', cat), isWeatherWarded(velu, 'chaleur', cat)]).toEqual([true, false]);
     const penalites = (c: Combatant, volet: 'froid' | 'chaleur') => {
@@ -182,7 +182,7 @@ describe('Ses Tests et ceux qu’on fait contre lui', () => {
     expect(vue - ouie).toBe(10);
   });
 
-  it('−20 à l’Intuition de qui cherche s’il ment, à elle seule (EDOC 12 l.116)', () => {
+  it('−20 à l’Intuition de qui cherche s’il ment, à elle seule (EDOC 084 l.65)', () => {
     const c = porteur({ passive: [{ op: 'incomingTestMod', skills: [{ id: 'intuition' }], amount: -20, contexte: 'mensonge' }] });
     const contre = (sujet: Parameters<typeof incomingTestLines>[1]) => total(incomingTestLines(c, sujet, undefined, cat).surLaCible);
     expect([contre({ skill: { id: 'intuition' }, contexte: 'mensonge' }), contre({ skill: { id: 'intuition' } }), contre({ skill: { id: 'charme' }, contexte: 'mensonge' })]).toEqual([-20, 0, 0]);

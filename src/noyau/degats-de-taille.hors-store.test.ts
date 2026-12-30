@@ -1,6 +1,6 @@
 /**
  * L'attaque gratuite ou supplémentaire se marque où elle se jette (`AttackResult.dmgProxy`), que sa défense passe ou non par
- * la fenêtre du défenseur : la Taille n'ajoute ses Dégâts qu'à l'attaque normale. CRB 115 l.220 ; LDB 14 l.183
+ * la fenêtre du défenseur : la Taille n'ajoute ses Dégâts qu'à l'attaque normale. CRB 115 l.220 ; LDB 14 l.181
  */
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

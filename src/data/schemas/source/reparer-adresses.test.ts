@@ -225,6 +225,15 @@ describe('réparation d’adresse — un défaut d’extraction corrigé à la m
     });
   });
 
+  it('deux entrées qui partagent une adresse se recalent ensemble', () => {
+    const jumelles = ['terreur', 'terreur-5e'].map((id) => ({ id, label: id, descRef: REF_BLOCS }));
+    surCorrection(CHAPITRE_DEPLACE, (jouer, racine) => {
+      const applique = jouer(true);
+      expect([applique.ecrits, applique.echecs, applique.restantes]).toEqual([2, [], []]);
+      expect(jumelles.map(({ id }) => texteRendu(racine, id))).toEqual([P1, P1]);
+    }, jumelles);
+  });
+
   it('PERDUE : un passage supprimé de la source ne se recale pas, et rien n’est écrit', () => {
     surCorrection(CHAPITRE_SANS_TERREUR, (jouer, racine) => {
       const avant = readFileSync(join(racine, DATASET), 'utf8');

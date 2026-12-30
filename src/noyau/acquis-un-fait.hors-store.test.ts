@@ -1,7 +1,7 @@
 /**
  * La progression achetée, un fait (#4574, #6845) : sur le flux réel, la dépense de PX se dit par le fait `px` que pose
  * sa seule couture (`depenserPx`), le prix du tuteur par le fait `argent` de `payerLePrix` (#6850), et ce qui est acquis
- * par le fait `acquis`, à la place de leur ligne. LDB 46 l.14-20 ; LDB 23 l.66-72 ; CRB 048 l.224-226 ; LDB 73 l.19, l.23
+ * par le fait `acquis`, à la place de leur ligne. LDB 46 l.14-20 ; LDB 23 l.64-70 ; CRB 048 l.224-226 ; LDB 73 l.19, l.23
  */
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc } from './banc.testkit';
@@ -85,7 +85,7 @@ describe('l’Apprentissage particulier sans Test (CRB 048 l.224-226)', () => {
     'activities.json': [{ id: APPRENDRE, type: 'activities', label: 'Apprendre du banc', icon: 'navigation/compendium', contexts: ['interlude'], source: { book: 'core-rulebook-5e', page: 1 }, resolver: 'learnTalent' }],
     'calendarPhases.json': [{ id: 'aube', type: 'calendarPhases', seuil: 300, label: 'Aube', icon: 'temps/aube' }],
     'reglesOptionnelles.json': [...REGLES_DES_FLUX,
-      { type: 'reglesOptionnelles', id: 'interlude-actif', label: 'Entre deux aventures', ref: 'LDB 21 l.108', group: 'Activités', kind: 'flag', default: true }],
+      { type: 'reglesOptionnelles', id: 'interlude-actif', label: 'Entre deux aventures', citation: 'LDB 21 l.108', group: 'Activités', kind: 'flag', default: true }],
     'trappings.json': [MAINS_NUES_DE_TEST, {
       id: 'bourse', type: 'trappings', label: 'Bourse du banc', accord: 'feminin', categorie: 'trapping', subType: null,
       availability: null, price: null, qualities: [], source,

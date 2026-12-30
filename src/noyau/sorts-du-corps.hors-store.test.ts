@@ -1,6 +1,6 @@
 /**
- * CORPS, SELLE, PLAIES, COUPS ET GESTES QUI LÈVENT, joués : chaque Sort fait ce que son livre annonce. AA 06 ; ADE2 02 ; CRB 067 ; CRB 074 ; LDB 43 ; LDB 48 ; VDM 06 ; VDM 07 ; VDM 08 ; VDM 10 ;
- * VDM 11 ; PDTC 27 ; LRCC 23 ; MDG 11 ; EDOC 13 ; ADE3 56 ; ADE3 64
+ * CORPS, SELLE, PLAIES, COUPS ET GESTES QUI LÈVENT, joués : chaque Sort fait ce que son livre annonce. AA 26-41 ; ADE2 02 ; CRB 067 ; CRB 074 ; LDB 43 ; LDB 48 ; VDM 34-39 ; VDM 07 ; VDM 08 ; VDM 10 ;
+ * VDM 64-70 ; PDTC 27 ; LRCC 23 ; MDG 11 ; EDOC 085-106 ; ADE3 56 ; ADE3 64
  */
 import { testValue } from '../engine/skills';
 import { describe, expect, it } from 'vitest';
@@ -65,7 +65,7 @@ const enSelle = (b: Banc, cavalier: string, monture: string): void => {
 };
 const talent = (talentId: string, spec: string) => ({ talents: [{ talentId, spec, times: 1 }] }) as unknown as Partial<Combatant>;
 
-describe('Fauche-démon (LDB 48 l.341)', () => {
+describe('Fauche-démon (LDB 48 l.339)', () => {
   const bannir = (dr: number) => {
     const b = ouvrir('4e', [
       mage(), pion('demon', 'ennemis', 9, { traits: [{ id: 'demoniaque' }] } as never),
@@ -89,7 +89,7 @@ describe('Fauche-démon (LDB 48 l.341)', () => {
   });
 });
 
-describe('Destrier d’Ombre (LDB 48 l.605 ; VDM 08 l.364)', () => {
+describe('Destrier d’Ombre (LDB 48 l.603 ; VDM 51 l.126)', () => {
   it.each([['ombres', 20], ['feu', -20]] as const)('au Domaine %s, le cavalier du Destrier monte à %i, et lui seul', (spec, ecart) => {
     const b = ouvrir('4e', [mage(talent('magie-des-arcanes', spec)), pion('ami', 'groupe', 5), loin()]);
     const monter = (id: string) => testStatePenaltyParts(lu(b, id), { id: 'chevaucher' }, {} as never, cat(b)).reduce((n, l) => n + l.value, 0);
@@ -101,7 +101,7 @@ describe('Destrier d’Ombre (LDB 48 l.605 ; VDM 08 l.364)', () => {
   });
 });
 
-describe('Malédiction d’Anraheir (VDM 11 l.376)', () => {
+describe('Malédiction d’Anraheir (VDM 69 l.138)', () => {
   it.each([[1, 0], [99, 1]] as const)('Chevaucher au dé %i : la monture en fuite garde %i Brisé', (de, brise) => {
     const b = ouvrir('4e', [pion('cavalier', 'groupe', 12), pion('cheval', 'groupe', 12, { traits: [{ id: 'dresse-monture' }] } as never), pion('sorcier', 'ennemis', 5)]);
     enSelle(b, 'cavalier', 'cheval');
@@ -120,7 +120,7 @@ describe('Malédiction d’Anraheir (VDM 11 l.376)', () => {
   });
 });
 
-describe('Êtres du dessous (VDM 06 l.403)', () => {
+describe('Êtres du dessous (VDM 39 l.162)', () => {
   const engloutir = (forces: [cavalier: number, monture: number], de: number, camp: 'groupe' | 'ennemis' = 'groupe') => {
     const de100 = (force: number) => ({ characteristics: { force, endurance: 30, 'force-mentale': 40, initiative: 30 } }) as unknown as Partial<Combatant>;
     const b = ouvrir('4e', [pion('mage', camp === 'groupe' ? 'ennemis' : 'groupe', 5), pion('cavalier', camp, 12, de100(forces[0])), pion('cheval', camp, 12, de100(forces[1])), pion('tiers', camp === 'groupe' ? 'ennemis' : 'groupe', 25), pion('reste', camp, 28)]);
@@ -149,7 +149,7 @@ describe('Êtres du dessous (VDM 06 l.403)', () => {
   });
 });
 
-describe('Corps de feu (VDM 10 l.341)', () => {
+describe('Corps de feu (VDM 63 l.93)', () => {
   it.each([[1, true], [99, false]] as const)('au Calme de %i, qui l’empoigne tient sa prise : %s', (de, tient) => {
     const b = ouvrir('4e', [mage(), pion('lutteur', 'groupe', 6), loin()]);
     lancer(b, 'corps-de-feu');
@@ -160,7 +160,7 @@ describe('Corps de feu (VDM 10 l.341)', () => {
   });
 });
 
-describe('Corps de feu, contre l’étreinte ou les tentacules d’une créature (VDM 10 l.341)', () => {
+describe('Corps de feu, contre l’étreinte ou les tentacules d’une créature (VDM 63 l.93)', () => {
   it.each([['etreinte-glaciale', true], ['tentacules', true], ['morsure', false]] as const)('%s : qui la porte brûle, %s', (trait, brule) => {
     const b = ouvrir('4e', [mage({ aiControlled: true, conditions: [{ id: 'surpris', stacks: 1 }] as never }), pion('e', 'ennemis', 6, { traits: [{ id: trait, value: 5 }] as never, advantage: elanFixe(3), characteristics: { 'capacite-de-combat': 90, force: 30, endurance: 30 } as never }), loin()]);
     lancer(b, 'corps-de-feu', { dr: 2 });
@@ -248,7 +248,7 @@ describe('Flétrissement (LRCC 23 l.303)', () => {
   });
 });
 
-describe('Malédiction de la maîtresse cruelle (MDG 11 l.205)', () => {
+describe('Malédiction de la maîtresse cruelle (MDG 53 l.62)', () => {
   const reposer = (de: number, maudit = true) => {
     const b = ouvrir('4e', [mage({ conditions: [{ id: 'extenue', value: 2 }], characteristics: { force: 40, 'force-mentale': 40, endurance: 90 } } as never)], false);
     if (maudit) lancer(b, 'malediction-de-la-maitresse-cruelle');
@@ -352,7 +352,7 @@ describe('Fléau de la chair (PDTC 27 l.222)', () => {
   });
 });
 
-describe('Esclave des Ténèbres (EDOC 13 l.339)', () => {
+describe('Esclave des Ténèbres (EDOC 103 l.78)', () => {
   it.each([[1, 'destin', 0, false], [1, 'succomber', 1, true], [0, 'succomber', 0, true]] as const)('à %i Point de Destin, « %s » : il en reste %i, possédé : %s', (fate, choix, reste, possede) => {
     const b = ouvrir('4e', [pion('mage', 'ennemis', 5, { characteristics: { 'force-mentale': 90 } } as never), pion('e', 'groupe', 6, { fate, characteristics: { 'force-mentale': 5 } } as never), loin()]);
     lancer(b, 'esclave-des-tenebres', { sur: ['e'], de: 50, choix });
@@ -362,7 +362,7 @@ describe('Esclave des Ténèbres (EDOC 13 l.339)', () => {
 
 const effetsDe = (c: Combatant, id: string) => (c.activeEffects ?? []).filter((e) => e.effectId === id || e.sourceSpellId === id);
 
-describe('Obsession (EDOC 13 l.355)', () => {
+describe('Obsession (EDOC 103 l.94)', () => {
   const sortDe = (b: Banc) => effectiveSpellOf({ spellId: 'obsession' } as Parameters<typeof effectiveSpellOf>[0], lu(b, 'mage'), cat(b))!;
   const obseder = () => {
     const b = ouvrir('4e', [mage(), pion('h', 'groupe', 6, { characteristics: { endurance: 40 }, items: [{ ...itemFromTrappingById('dague', idsDeTest)!, uid: 'dague' }] } as never)], false);
@@ -395,7 +395,7 @@ describe('Obsession (EDOC 13 l.355)', () => {
   });
 });
 
-describe('Parole de Tzeentch (EDOC 13 l.528)', () => {
+describe('Parole de Tzeentch (EDOC 104 l.137)', () => {
   it('à la Maladresse, l’Ambition à court terme se ferme pour 1d10 semaines, le Sort levé', () => {
     const b = ouvrir('4e', [mage({ characteristics: { 'force-mentale': 40, intelligence: 90 } } as never), pion('e', 'groupe', 6, { characteristics: { intelligence: 5, endurance: 30, 'force-mentale': 40 } } as never), loin()]);
     lancer(b, 'parole-de-tzeentch', { sur: ['e'], de: 48 });
@@ -409,7 +409,7 @@ describe('Parole de Tzeentch (EDOC 13 l.528)', () => {
   });
 });
 
-describe('Projection astrale (VDM 07 l.445)', () => {
+describe('Projection astrale (VDM 45 l.210)', () => {
   const expositionsDe = (etapes: readonly string[]) => etapes.filter((e) => e === 'expositionALaCorruption').length;
   it.each([[true, 0], [false, 1]] as const)('le lanceur rentré (%s) dans son corps à la fin du Sort s’expose %i fois à la Corruption', (rentre, exposition) => {
     const b = ouvrir('4e', [mage(), loin()]);
@@ -471,7 +471,7 @@ describe('Dague de l’Art (ADE3 56 l.15)', () => {
   });
 });
 
-describe('Transe ambrée (VDM 11 l.436)', () => {
+describe('Transe ambrée (VDM 69 l.198)', () => {
   const transe = (camp: Combatant['camp'], options: string[]) => {
     const combat = auCombat({ id: 'c', x: 3, camp }, { id: 'loin', x: 12 });
     const { banc: b } = combat;
@@ -491,7 +491,7 @@ describe('Transe ambrée (VDM 11 l.436)', () => {
   });
 });
 
-describe('Qui ne peut être déplacé (VDM 11 l.440 ; VDM 08 l.532)', () => {
+describe('Qui ne peut être déplacé (VDM 69 l.202 ; VDM 51 l.294)', () => {
   /** Ce que Poussée fait parcourir à `c` et à son témoin, `c` sous le Sort `id`. */
   const pousses = (id?: string, choix?: string) => {
     const b = ouvrir('4e', [mage(), pion('c', 'groupe', 7), pion('t', 'groupe', 3), loin()]);
@@ -511,18 +511,18 @@ describe('Qui ne peut être déplacé (VDM 11 l.440 ; VDM 08 l.532)', () => {
       if (id) lancer(b, id, { sur: ['c'] });
       return b;
     };
-    it(`la langue qui la prend l’attire : ${bouge} (VDM 11 l.440)`, () => {
+    it(`la langue qui la prend l’attire : ${bouge} (VDM 69 l.202)`, () => {
       const b = cible();
       resolveManeuver(b.getState, b.setState, PASSE, lu(b, 'e'), entreeDe('maneuvers', 'langue-prehensile', cat(b))!, 6, { roll: 10, target: 90, base: 90, success: true, sl: drFixe(5), isDouble: false, isCritical: false, isFumble: false } as never, 0, lu(b, 'c'));
       jouer(b, { de: 99 });
       expect([stacks(lu(b, 'c'), 'empetre') > 0, lu(b, 'c').pos!.x < 9]).toEqual([true, bouge]);
     });
-    it(`le Sort d’un autre la téléporte : ${bouge} (VDM 11 l.440)`, () => {
+    it(`le Sort d’un autre la téléporte : ${bouge} (VDM 69 l.202)`, () => {
       const b = cible();
       lancer(b, 'ailes-grises', { sur: ['c'] });
       expect((b.getState().battle!.teleportes ?? []).map((t) => t.id)).toEqual(bouge ? ['c'] : []);
     });
-    it(`le coup Perturbant la fait reculer : ${bouge} (VDM 11 l.440)`, () => {
+    it(`le coup Perturbant la fait reculer : ${bouge} (VDM 69 l.202)`, () => {
       const b = cible();
       expect(reculPerturbant(b.getState(), lu(b, 'e'), lu(b, 'c'), 4, cat(b))!.pushed > 0).toBe(bouge);
     });
@@ -530,7 +530,7 @@ describe('Qui ne peut être déplacé (VDM 11 l.440 ; VDM 08 l.532)', () => {
   it('dans l’ombre d’un autre, la cible ne se pousse pas', () => expect(pousses('substance-de-l-ombre', 'cible')[0]).toBe(0));
 });
 
-describe('Sommeil (LDB 47 l.277)', () => {
+describe('Sommeil (LDB 47 l.275)', () => {
   const endormir = (...aTerre: string[]) => {
     const b = ouvrir('4e', [mage(), pion('d', 'ennemis', 7), pion('t', 'ennemis', 6), loin()]);
     for (const id of aTerre) poserLEtat(lu(b, id), 'a-terre', 1, cat(b));
@@ -617,7 +617,7 @@ describe('Fureur d’Ulric au cœur 5e (CRB 067 l.436)', () => {
   });
 });
 
-describe('Commander la Légion (AA 06 l.477)', () => {
+describe('Commander la Légion (AA 40 l.15)', () => {
   it('l’ordre suivant atteint tout allié en vue, hors de portée de voix, et non celui qu’un mur cache', () => {
     const b = ouvrir('4e', [mage(), pion('loup', 'groupe', 28), loin()]);
     const entendent = () => alliesAPorteeDeVoix(b.getState().scene, lu(b, 'mage'), b.getState().battle!.combatants).map((c) => c.id);
@@ -629,7 +629,7 @@ describe('Commander la Légion (AA 06 l.477)', () => {
   });
 });
 
-describe('Frappe rapide (AA 06 l.527)', () => {
+describe('Frappe rapide (AA 40 l.65)', () => {
   const frapper = (de: number, x: number) => {
     const b = ouvrir('4e', [mage(), pion('cible', 'ennemis', x), pion('autre', 'ennemis', x), loin()]);
     lu(b, 'mage').weapons = [armeDeTest('epee')];
@@ -646,7 +646,7 @@ describe('Frappe rapide (AA 06 l.527)', () => {
   });
 });
 
-describe('Trollboyaux (ADE2 02 l.863)', () => {
+describe('Trollboyaux (ADE2 13 l.110)', () => {
   const guerir = (de: number, plus: Partial<Combatant> = {}) => {
     const b = ouvrir('4e', [mage(), pion('cible', 'groupe', 6, plus), loin()]);
     lu(b, 'cible').wounds.current = 20;
@@ -678,7 +678,7 @@ describe('Malédiction de malchance au cœur 5e (CRB 072 l.124-128)', () => {
   });
 });
 
-describe('Aspect sublimé (EDOC 13 l.288)', () => {
+describe('Aspect sublimé (EDOC 103 l.27)', () => {
   const regarder = (de: number, plus: Partial<Combatant> = {}, observateur: Combatant['camp'] = 'groupe') => {
     const b = ouvrir('4e', [mage(plus), pion('beau', observateur === 'groupe' ? 'ennemis' : 'groupe', 7), pion('garde', observateur, 8, plus), loin()]);
     lancer(b, 'aspect-sublime', { sur: ['beau'] });
@@ -738,7 +738,7 @@ describe('Malédiction de douleur paralysante (LDB 49 l.50 ; CRB 072 l.114-120)'
   });
 });
 
-describe('Âme emprisonnée (VDM 09 l.267-269)', () => {
+describe('Âme emprisonnée (VDM 57 l.31-33)', () => {
   const rompre = (sort: string) => {
     const b = ouvrir('4e', [mage(), pion('victime', 'ennemis', 6), pion('temoin', 'ennemis', 7), loin()]);
     lancer(b, 'ame-emprisonnee', { sur: ['victime'] });

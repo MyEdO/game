@@ -34,13 +34,13 @@ export function meilleureDefense<D extends DefenseCandidate>(defender: Combatant
   })?.item.defense;
 }
 
-/** L'arme que `defender` oppose à un tir : une Protectrice 2 ou plus, sinon celle de la main. LDB 62 l.296 ; LDB 14 l.44 */
+/** L'arme que `defender` oppose à un tir : une Protectrice 2 ou plus, sinon celle de la main. LDB 62 l.294 ; LDB 14 l.44 */
 export const armeContreLeTir = (defender: Combatant, cat: Catalogue): Weapon | undefined =>
   defaultParryWeapon(defender, cat, rangedOpposeWeapon(defender.weapons, cat)?.uid);
 
 /** Meilleure défense contre un tir, parmi les modes que `rangedDefenseModes` autorise, jugée aux lignes de contexte
  *  `lignes` de l'arme qui s'y oppose (`armeContreLeTir`), rendue l'Esquive fût-elle retenue ; `undefined` : le tir n'est
- *  pas opposé. LDB 13 l.135 ; LDB 62 l.296 ; ZI 13 l.193 */
+ *  pas opposé. LDB 13 l.135 ; LDB 62 l.294 ; ZI 44 l.55 */
 export function bestRangedDefense(
   resolveTrapping: TrappingResolver,
   attacker: Combatant,

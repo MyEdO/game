@@ -82,7 +82,7 @@ function retireEtatParDetermination(c: Combatant, conditionName: string, now: nu
   return retire;
 }
 
-/** Les options de la dépense d'un Point de Détermination. LDB 17 l.59-61 ; LDB 09 l.487 */
+/** Les options de la dépense d'un Point de Détermination. LDB 17 l.59-61 ; LDB 09 l.485 */
 export type OptionDeDetermination = 'immuniserALaPsychologie' | 'ignorerLesCritiques' | 'ignorerLIvresse' | 'retirerUnEtat';
 
 /** Dépense d'un Point de Détermination de `c` pour `option`, l'État `etat` pour le retrait : les lignes du journal, ou

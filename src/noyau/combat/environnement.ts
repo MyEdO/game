@@ -89,7 +89,7 @@ import { withAttackerAt, tirEmpecheParLeTemps } from './meteo';
 import { attaqueEnCours } from './attaqueEnCours';
 
 /** Tir refusé, quel que soit le porteur — LÉGALITÉ de l'arme employée (tir en étant *Engagé*, `LDB 14 l.41` ; armes à distance
- *  bannies de la rencontre) ou RESSOURCE : arme à défaut Recharge non chargée (LDB 62 l.335) ou plus
+ *  bannies de la rencontre) ou RESSOURCE : arme à défaut Recharge non chargée (LDB 62 l.333) ou plus
  *  de munition compatible — `null` si le tir peut partir. Concern ORTHOGONAL à la géométrie (`attackPlan`),
  *  rejoué À L'IDENTIQUE par le clic (`cliquerLeCombattant`) ET le survol (`hoverTargeting`) pour que
  *  l'affordance ne mente jamais : un réticule de tir sur une arbalète vide DOIT dire « recharger », pas
@@ -113,9 +113,9 @@ export function firedAttackBlock(get: Get, active: Combatant, target: Combatant,
   if (campOf(target) !== campOf(active) && pieceInvisible(target, get().catalogue)) return { motif: 'ligneDeVueMasquee' };
   if (w.type !== 'distance') return null;
   const resolveTrapping = objetDuNarratif(get().campaignNarratif, get().catalogue);
-  // PORTÉE MINIMALE d'une machine de siège (ADE II 8 l.251/253) : REFUS (pas un malus) si la cible est
-  // plus PROCHE que la bande minimale de l'arme — machines à distance : pas de Bout Portant (l.253) ;
-  // trébuchet/mortier : rien sous la Portée Courte (l.251) ; le mortier à globes compte en mètres (LRCC 21 l.255).
+  // PORTÉE MINIMALE d'une machine de siège (ADE II 29 l.142/144) : REFUS (pas un malus) si la cible est
+  // plus PROCHE que la bande minimale de l'arme — machines à distance : pas de Bout Portant (ADE II 29 l.144) ;
+  // trébuchet/mortier : rien sous la Portée Courte (ADE II 29 l.142) ; le mortier à globes compte en mètres (LRCC 21 l.255).
   if (w.minRangeBand || w.minRangeM) {
     const distanceTiles = distanceDeLAttaque(get(), active, target, w, get().catalogue);
     const rangeM = porteeDeTir(resolveTrapping, active, w, get().catalogue);
@@ -139,8 +139,8 @@ export function firedAttackBlock(get: Get, active: Combatant, target: Combatant,
   return null;
 }
 
-/** Les malus de la Visibilité du lieu au tir de `tireur`, aucun s'il perce le brouillard (`vapeursPercees`). MDG 13 l.233-242 ;
- *  MDG 06 l.261 */
+/** Les malus de la Visibilité du lieu au tir de `tireur`, aucun s'il perce le brouillard (`vapeursPercees`). MDG 63 l.74-83 ;
+ *  MDG 29 l.130 */
 export function modificateursDeVisibiliteDuTir(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, tireur: Combatant, distanceM: number): LigneDeDR[] {
   const etat = get();
   if (vapeursPercees(tireur, catalogueDu(etat))) return [];
@@ -158,7 +158,7 @@ export function visibiliteDeLAttaque(get: Get<JeuAvecCatalogue>, attacker: Comba
  *  (`previewAttack`), pour que l'aperçu affiche EXACTEMENT ce que le jet appliquera (R4). Pur (lit l'état).
  *  `blocked` = la cause qui empêche le coup (la cible hors d'atteinte de tout coup, pas de Ligne de Vue, un bord fermé, l'eau, le temps, ou le côté que la monture ne laisse pas), `null` s'il part.
  *  `flankRear` : l'attaque de flanc ou de dos, que lit le jet ; `tirDansLaMelee` : la ligne qu'y porte le tir, et ceux qu'il
- *  expose en la perdant, le tireur excepté (`tirAuHasard`). LDB 14 l.112-116 ; CRB 036 l.203 */
+ *  expose en la perdant, le tireur excepté (`tirAuHasard`). LDB 14 l.110-114 ; CRB 036 l.203 */
 export interface AttackEnv { tirDansLaMelee?: { ligne: LigneDeModificateur; exposes: readonly Combatant[] }; env: LigneDeModificateur[]; blocked: null | 'ligneDeVue' | 'temps' | 'horsDuTirEnSelle' | 'bordFerme' | 'enPlongee' | 'cibleHorsDeLEau' | 'cibleInattaquable' | 'allongeDuBord'; flankRear?: boolean; }
 export function attackEnv(
   get: Get<JeuAvecCatalogue>,
@@ -189,11 +189,11 @@ export function attackEnv(
     if (!hasCondition(target, etat.id, cat)) continue;
     poser({ label: libelleDeLEntite(source, cat), value: mod, famille: 'circonstance', ref: cibleEnVue(effectRef({ source })) });
   }
-  env.push(...lignesDuTestALObjet(weapon, () => groupesDesPresents(s, attacker), cat)); // ADE II 04 l.168
+  env.push(...lignesDuTestALObjet(weapon, () => groupesDesPresents(s, attacker), cat)); // ADE II 21 l.168
   // L'éclairage de la case de la cible pour l'attaquant, chaque rangée de son état sur son canal : LDB 14 l.75, l.79,
   // l.85 ; CRB 024 l.31 ; CRB 036 l.160. Hors bataille, la cible se tient à la case du groupe et l'assaillant à son contact.
   const caseCible = target.pos ?? s.partyPos;
-  // Un invisible repéré prend sa rangée au lieu de celles de l'éclairage, hors du tir au noir : VDM 12 l.554.
+  // Un invisible repéré prend sa rangée au lieu de celles de l'éclairage, hors du tir au noir : VDM 75 l.447.
   const eclairage = eclairagePourLePorteur({ ...s, battle: enBataille ?? null }, attacker, attacker.pos ?? caseCible, caseCible, cat);
   const obscurite = (!apercoit(attacker, target, cat, 'net') && !(eclairage === 'noir' && canal === 'distance') ? ['invisible'] as const : ({
     plein: [],
@@ -210,8 +210,8 @@ export function attackEnv(
   const caseAttaquant = attacker.pos ?? caseCible;
   const sol = terrainEntree(terrainSousLeCorps(scene, caseAttaquant, cat), cat)?.terrainDifficile;
   if (sol) poser(ligneDeRegle('neige-eau-terrain-difficile', sol, { canal }, cat));
-  if (scene.environment) env.push(...incomingAttackLines(target, canal, { attaquant: attacker, milieu: scene.environment }, cat)); // ADE II 04 l.504
-  // Empoignade (LDB 14 l.169) : un attaquant NON partie à l'Empoignade, mêlée comme tir.
+  if (scene.environment) env.push(...incomingAttackLines(target, canal, { attaquant: attacker, milieu: scene.environment }, cat)); // ADE II 21 l.502
+  // Empoignade (LDB 14 l.167) : un attaquant NON partie à l'Empoignade, mêlée comme tir.
   poser(grappleEnvMod(attacker, target, enBataille?.combatants ?? [], cat));
   const couvrir = (couvert: CoverClass) => env.push(...lignesDuCouvert(couvert, attacker, target, weapon, cat));
   const voile = voileDuLieu(s, attacker);
@@ -225,25 +225,25 @@ export function attackEnv(
   const corpsC = ancreDeLaScene(target) ? corpsA && { pos: viseeDe(pointDeVueDe({ ...corpsA, altitude: attacker.altitude }, corpsA.pos)) } : corpsVise;
   if (weapon.type === 'distance') {
     const battle = garanti(enBataille, attacker.id, 'combat du tir');
-    // Les corps des autres combattants couvrent ; un objet inanimé n'est pas un corps (MSRC 14 l.161).
+    // Les corps des autres combattants couvrent ; un objet inanimé n'est pas un corps (MSRC 43 l.70).
     const occupants = battle.combatants
       .filter((c) => c.id !== attacker.id && c.id !== target.id && !isOutOfAction(c, cat) && !isInanimate(c));
     const depuis = pointDeVueDe(attacker, attacker.pos!);
     const regard = (sansStructure: boolean) => lineOfSightCover(scene, depuis, viseeDe(depuis), corpsInterposes(occupants), voile, cat, sansStructure);
     const los = regard(false);
-    // Temps du lieu (`meteoDuLieu`) : EDOC 8 l.76, l.82, l.127.
+    // Temps du lieu (`meteoDuLieu`) : EDOC 052 l.31, l.35, l.80.
     if (tirEmpecheParLeTemps(temps, weapon, objetSourceDeLArme(attacker, weapon), cat)) return { env, blocked: 'temps' };
     if (los.blocked && !weapon.indirect) return { env, blocked: 'ligneDeVue' }; // LDB 13 l.114 ; DPG 27 l.38
     lignesDeLaVisee(battle, attacker, target, weapon, los.blocked, (oeil) => voit(oeil, viseeDe(oeil)), cat).forEach(poser);
-    // AA 09 l.40 ; la monture qui peut encore se mouvoir se tourne vers la cible, et le tir se fait en mouvement : `maison`, #6388.
+    // AA 67 l.25 ; la monture qui peut encore se mouvoir se tourne vers la cible, et le tir se fait en mouvement : `maison`, #6388.
     const tourne = horsDuTirEnSelle(s, battle, attacker, target, weapon, cat);
     if (tourne && !peutTournerSaMonture(battle, attacker, echelleDe(scene), !!opts?.tirImmobile, cat)) return { env, blocked: 'horsDuTirEnSelle' };
     if (subi) poser(ligneDAttaqueDuCiel(subi, canal, cat));
-    // Commandant d'équipe (AA 13 l.29-35) : un chef de pièce dirigé tire au score de Projectiles de son
+    // Commandant d'équipe (AA 86 l.29-35) : un chef de pièce dirigé tire au score de Projectiles de son
     // commandant — re-validé ICI (vivant + à portée de voix) → un delta sur la base du chef (aperçu ET résolution).
     poser(teamCommandMod(scene, attacker, weapon, battle.combatants));
     couvrir(couvertContreLeTir(scene, (sansStructure) => (sansStructure ? regard(true) : los), attacker, corpsA!, corpsC!, target, battle.combatants, cat));
-    obscurite.forEach(poser); // sommée sous le plafond de `combineMods` (LDB 14 l.95)
+    obscurite.forEach(poser); // sommée sous le plafond de `combineMods` (LDB 14 l.93)
     // Tir en bougeant (LDB 14 l.70 ; CRB 036 l.161) : sous `avantLeTir`, le seul déplacement déjà parcouru avant l'Action de
     // qui tient le tour ; sinon si l'on bouge ET tire au même Round. Le Mouvement étant
     // DÉCOMPOSABLE (on peut bouger APRÈS le tir), qui agit en héros (`agitEnHeros`) et garde sa mobilité encaisse la pénalité par défaut ;
@@ -258,12 +258,12 @@ export function attackEnv(
     if (mobileShot) poser(ligneDeRegle('tir-en-mouvement', 'tir-en-mouvement', undefined, cat));
     if ((attacker.altitude ?? 0) > 0 || (mobileShot && mouvementDeVol(attacker, cat) != null)) poser(enVol());
     // Tir dans la mêlée : sa ligne, quand la cible a des engagés qui la font ; sans eux, ni pénalité NI tir dévié.
-    // LDB 14 l.112-116 ; CRB 036 l.203 ; « Tirer dans le tas » la REMPLACE (LDB 14 l.116 ; CRB 036 l.205)
+    // LDB 14 l.110-114 ; CRB 036 l.203 ; « Tirer dans le tas » la REMPLACE (LDB 14 l.114 ; CRB 036 l.205)
     const engages = opts?.dansLeTas ? [] : engagesDuTirDansLaMelee(battle, attacker, target, cat);
     const ligne = engages.length ? ligneDeRegle('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee', { canal }, cat) : null;
     poser(ligne);
-    env.push(...mountedAttackMods(battle, attacker, target, weapon, cat)); // LDB 14 l.180 ; CRB 036 l.240 ; SWC 05 l.157
-    // « Tirer dans le tas » (LDB 14 l.106) : selon la taille du groupe serré.
+    env.push(...mountedAttackMods(battle, attacker, target, weapon, cat)); // LDB 14 l.178 ; CRB 036 l.240 ; SWC 05 l.157
+    // « Tirer dans le tas » (LDB 14 l.104) : selon la taille du groupe serré.
     if (opts?.dansLeTas) poser(crowdMod(crowdEligible(scene, battle, attacker, target, cat).length, cat));
     return { env, blocked: null, ...(ligne ? { tirDansLaMelee: { ligne, exposes: engages.filter((c) => c.id !== attacker.id) } } : {}) };
   }
@@ -283,8 +283,8 @@ export function attackEnv(
   if (denivele > STEP_MAX_M && !reglesIgnorees(attacker, weapon, cat).has('cible-en-contrebas')) poser(ligneDeRegle('cible-en-contrebas', 'en-contrebas', undefined, cat));
   if (-denivele > STEP_MAX_M) poser(ligneDeRegle('cible-en-contrebas', 'en-hauteur', undefined, cat));
   if (enBataille) {
-    poser(surnombreDeLAttaque(scene, enBataille.combatants, attacker, target, cat)); // LDB 14 l.110 ; CRB 036 l.167, l.195
-    env.push(...mountedAttackMods(enBataille, attacker, target, weapon, cat)); // LDB 14 l.180-181 ; CRB 036 l.240-241 ; SWC 05 l.157
+    poser(surnombreDeLAttaque(scene, enBataille.combatants, attacker, target, cat)); // LDB 14 l.108 ; CRB 036 l.167, l.195
+    env.push(...mountedAttackMods(enBataille, attacker, target, weapon, cat)); // LDB 14 l.178-179 ; CRB 036 l.240-241 ; SWC 05 l.157
   }
   return { env, blocked: null, flankRear };
 }
@@ -297,7 +297,7 @@ export function attackEnv(
  *  du Corps à corps, contre la mêlée comme contre le tir ; l'espace clos du pareur à l'Allonge de `armeDeParade` ; la
  *  rangée de `defense-contre-les-grosses-creatures` à l'écart de Taille, hors Nuée. Sans attaquant (Désengagement),
  *  l'Esquive seule. PUR.
- *  LDB 14 l.74, l.79, l.82, l.184 ; LDB 85 l.253, l.370 ; CRB 024 l.31 ; CRB 036 l.72-74, l.151 ; CRB 115 l.230, l.308 */
+ *  LDB 14 l.74, l.79, l.82, l.182 ; LDB 85 l.253, l.370 ; CRB 024 l.31 ; CRB 036 l.72-74, l.151 ; CRB 115 l.230, l.308 */
 export function defenseEnv(s: JeuAvecCatalogue, defenseur: Combatant, attaquant: Combatant | undefined, armeDeParade: Weapon | undefined): LignesDeDefense {
   const cat = catalogueDu(s);
   const caseDuDefenseur = defenseur.pos ?? s.partyPos;
@@ -311,7 +311,7 @@ export function defenseEnv(s: JeuAvecCatalogue, defenseur: Combatant, attaquant:
   const enBataille = s.battle && withAttackerAt(s.battle, attaquant);
   const eclairage = s.scene && eclairagePourLePorteur({ ...s, battle: enBataille ?? null }, defenseur, caseDuDefenseur, attaquant.pos ?? caseDuDefenseur, cat);
   const noir = !apercoit(defenseur, attaquant, cat, 'net')
-    ? [ligneDeRegle('cible-dissimulee', 'invisible', { canal: 'melee' }, cat)] // VDM 12 l.554
+    ? [ligneDeRegle('cible-dissimulee', 'invisible', { canal: 'melee' }, cat)] // VDM 75 l.447
     : eclairage === 'noir'
     ? (['combat-rapproche-dans-le-noir', 'obscurite'] as const).map((cle) => ligneDeRegle('cible-dissimulee', cle, { canal: 'melee' }, cat))
     : [];
@@ -320,12 +320,12 @@ export function defenseEnv(s: JeuAvecCatalogue, defenseur: Combatant, attaquant:
     ? [ligneDeRegle('espace-clos', 'parade-allonge-superieure', { canal: 'melee' }, cat)]
     : [];
   const plusGrand = attaquant.swarm || defenseur.swarm ? null : ligneParSeuil('defense-contre-les-grosses-creatures', sizeGap(attaquant.size, defenseur.size, cat), cat);
-  const deLArme = lignesDuTestALObjet(armeDeParade, () => groupesDesPresents(s, defenseur), cat); // ADE II 04 l.168
+  const deLArme = lignesDuTestALObjet(armeDeParade, () => groupesDesPresents(s, defenseur), cat); // ADE II 21 l.168
   const sansAllonge = reglesIgnorees(attaquant, undefined, cat).has('allonge-longueur-d-arme'); // CRB 021 l.336
   return { parade: [...noir, ...clos, plusGrand, ...deLArme].filter((l) => l !== null), esquive, autrePartie: attaquant.id, ...(sansAllonge ? { sansAllonge } : {}) };
 }
 
-/** Distance en cases entre les corps qui portent l'attaque et sa cible (LDB 14 l.175-187). */
+/** Distance en cases entre les corps qui portent l'attaque et sa cible (LDB 14 l.173-185). */
 export function distanceDeLAttaque(
   { scene, battle }: Pick<Jeu, 'scene' | 'battle'>,
   attacker: Combatant, target: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus(),

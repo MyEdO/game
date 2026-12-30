@@ -163,7 +163,7 @@ export interface Profil {
  *  profil : la spécialisation qui sert son identité. */
 const cac = (niveau: number, spec: string): Designation => ({ niveau, id: 'corps-a-corps', spec });
 const tir = (niveau: number, spec: string): Designation => ({ niveau, id: 'projectiles', spec });
-/** Une carrière de Collège (VDM ch. 4 à 11) : lanceur, recrutée au niveau 1, sa voie la Magie des Arcanes de son domaine. */
+/** Une carrière de Collège (VDM ch. 22-70) : lanceur, recrutée au niveau 1, sa voie la Magie des Arcanes de son domaine. */
 const college = (id: string, relais: number, domaine: string, devise: string): Profil =>
   ({ id, relais, niveau: 1, role: 'lanceur', identite: MAGIE_MINEURE, devise, voie: { talent: 'magie-des-arcanes', spec: domaine } });
 const MAGIE_MINEURE: Identite = { talent: { id: 'magie-mineure' }, sortsMineurs: SORTS_MINEURS };
@@ -289,7 +289,7 @@ const CONTAGION = (maladie: string): FluxDEpreuve['echec'] => ({ kind: 'effet', 
 const DECLENCHE = 'Une pierre bascule et une lame jaillit du mur : le piège se déclenche, la bourse reste hors d’atteinte.';
 /** Valeurs d'adaptation : la cache piégée de la salle `tresor` ; les rencontres (`RENCONTRES`) : les voyageurs de la
  *  salle `rencontre`, l'autel profané, le puits souillé (Courante galopante, LDB 20 l.37-43) et le blessé contagieux
- *  (Vérole urticante, LDB 20 l.116-121). MyEdO/game#4961. */
+ *  (Vérole urticante, LDB 20 l.112-117). MyEdO/game#4961. */
 export const EPREUVES = {
   tresor: {
     titre: 'Une cache piégée',
@@ -409,7 +409,7 @@ export type LieuDeSejour = keyof typeof LIEUX_DE_SEJOUR;
 /** Les Disponibilités (`DISPONIBILITES`) qu'ouvre le palier `palier` de la forge ou de l'hospice : une de plus par palier. */
 export const disponibilitesDuPalier = (palier: number): readonly Disponibilite[] => DISPONIBILITES.slice(0, palier + 1);
 /** Les armures que la forge vend : les trois armures d'une pièce de l'option du noyau `armure-regles-rapides`, de la plus
- *  légère à la plus lourde. LDB 63 l.95-103 ; arbitrage du 2026-11-24, MyEdO/game#4966. */
+ *  légère à la plus lourde. LDB 63 l.93-101 ; arbitrage du 2026-11-24, MyEdO/game#4966. */
 export const ARMURES_DE_LA_FORGE = ['armure-legere', 'armure-moyenne', 'armure-lourde'] as const;
 export type ArmureDeLaForge = (typeof ARMURES_DE_LA_FORGE)[number];
 /** Le Groupe des potions et remèdes du catalogue, que l'hospice reconnaît au sac d'un héros. */

@@ -1490,7 +1490,7 @@
     ],
     "descRef": {
       "book": "archives-de-l-empire-2",
-      "ch": "02",
+      "ch": "08",
       "parts": [
         {
           "kind": "blocs",
@@ -1505,7 +1505,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 20,
-      "note": "ADE II 02 l.267-269"
+      "note": "ADE II 08 l.166-168"
     },
     "maison": "L’abandon satisfait le porteur dès l’échec. Hors combat, il va à son terme sur-le-champ : le porteur est Exténué. En combat, il renonce à son Action jusqu’à ce qu’un Test réussi en fin de Round, une perte de connaissance ou la fin du combat y mette un terme, les deux dernières l’exténuant. Les témoins sont ceux de la scène, tant qu’il y reste. Un objet qui relève du Vice le confronte à qui s’en sert, à chaque usage ; les vivres pris d’office chaque jour, non.",
     "gating": {

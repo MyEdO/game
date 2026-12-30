@@ -1,5 +1,5 @@
 /** Le courant d'une rivière au devis d'un trajet et à la journée de descente, dans les deux sens, sous des taux de fixture par
- *  cœur ; les taux du livre. LDB 51 l.197 ; CRB 032 l.69 ; CRB 076 l.175 ; MSRC 07 l.38 */
+ *  cœur ; les taux du livre. LDB 51 l.197 ; CRB 032 l.69 ; CRB 076 l.175 ; MSRC 28 l.22 */
 import { describe, expect, it } from 'vitest';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { remplacerLesEntrees, sourceDuCoeur } from '../data/catalogueAvec.testkit';

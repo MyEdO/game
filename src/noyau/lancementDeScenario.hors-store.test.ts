@@ -1,6 +1,6 @@
 /**
  * Le lancement d'un scénario de test (#1692, `lancerLeScenario`) lit la fiche ET le contenu construit, dont
- * `interludeWeeks` (ADE II 8 l.65) ; le lancement d'une campagne livrée (#3009, `lancementDuProjet` de `campagneDuJeu`) passe par
+ * `interludeWeeks` (ADE II 28 l.9) ; le lancement d'une campagne livrée (#3009, `lancementDuProjet` de `campagneDuJeu`) passe par
  * la même séquence, le groupe composé gardé.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -59,14 +59,14 @@ describe('menu des scénarios de test → lancerScenario', () => {
 });
 
 describe('le navire d’un scénario au lancement', () => {
-  it('reçoit la semaine de sa pose (MDG 14 l.143), quelle que soit la semaine de la donnée', () => {
+  it('reçoit la semaine de sa pose (MDG 74 l.13), quelle que soit la semaine de la donnée', () => {
     lancer('voyage-maritime');
     const s = banc.getState();
     expect(moralDe(s.vessel).depuis).toBe(s.gameTime);
     expect(semaineDuMoral(s.vessel)).toBeGreaterThan(1);
   });
 
-  it('est à quai au lieu portuaire où le lancement pose le groupe (MDG 15 l.128)', () => {
+  it('est à quai au lieu portuaire où le lancement pose le groupe (MDG 79 l.50)', () => {
     lancer('voyage-maritime');
     const s = banc.getState();
     expect(positionDuGroupe(s)?.lieu).toBe('p-salzenmund');

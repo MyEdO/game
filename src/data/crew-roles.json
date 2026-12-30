@@ -11,7 +11,7 @@
     ],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "72",
       "parts": [
         {
           "kind": "cellule",
@@ -29,9 +29,9 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 121,
-      "note": "MDG 14 l.24"
+      "note": "MDG 72 l.20"
     },
-    "maison": "Correspondance maison : le Capitaine prend le profil « Officier » (MDG 14 l.342), charge de commandement du bord. #216"
+    "maison": "Correspondance maison : le Capitaine prend le profil « Officier » (MDG 77 l.59), charge de commandement du bord. #216"
   },
   {
     "id": "timonier",
@@ -45,7 +45,7 @@
     ],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "72",
       "parts": [
         {
           "kind": "cellule",
@@ -63,9 +63,9 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 121,
-      "note": "MDG 14 l.25"
+      "note": "MDG 72 l.21"
     },
-    "maison": "Correspondance maison → profil « Marin » (MDG 14 l.316) : le Timonier est un marin expérimenté à la barre. #216"
+    "maison": "Correspondance maison → profil « Marin » (MDG 77 l.33) : le Timonier est un marin expérimenté à la barre. #216"
   },
   {
     "id": "vigie",
@@ -79,7 +79,7 @@
     ],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "72",
       "parts": [
         {
           "kind": "cellule",
@@ -97,9 +97,9 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 121,
-      "note": "MDG 14 l.26"
+      "note": "MDG 72 l.22"
     },
-    "maison": "Correspondance maison → profil « Marin » (MDG 14 l.316) : la Vigie est un marin de quart posté en observation. #216"
+    "maison": "Correspondance maison → profil « Marin » (MDG 77 l.33) : la Vigie est un marin de quart posté en observation. #216"
   },
   {
     "id": "mousse",
@@ -116,7 +116,7 @@
     ],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "72",
       "parts": [
         {
           "kind": "cellule",
@@ -135,7 +135,7 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 121,
-      "note": "MDG 14 l.27"
+      "note": "MDG 72 l.23"
     }
   },
   {
@@ -150,7 +150,7 @@
     ],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "72",
       "parts": [
         {
           "kind": "cellule",
@@ -168,9 +168,9 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 121,
-      "note": "MDG 14 l.28"
+      "note": "MDG 72 l.24"
     },
-    "maison": "Correspondance maison → profil « Officier » (MDG 14 l.342) : la navigation d'un grand vaisseau est une charge d'officier. #216"
+    "maison": "Correspondance maison → profil « Officier » (MDG 77 l.59) : la navigation d'un grand vaisseau est une charge d'officier. #216"
   },
   {
     "id": "artilleur",
@@ -185,7 +185,7 @@
     ],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "72",
       "parts": [
         {
           "kind": "cellule",
@@ -203,9 +203,9 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 121,
-      "note": "MDG 14 l.29"
+      "note": "MDG 72 l.25"
     },
-    "maison": "Correspondance maison → profil « Mercenaire expérimenté » (MDG 14 l.329) : l'Artilleur est un combattant spécialiste des pièces. #216"
+    "maison": "Correspondance maison → profil « Mercenaire expérimenté » (MDG 77 l.46) : l'Artilleur est un combattant spécialiste des pièces. #216"
   },
   {
     "id": "cuisinier",
@@ -220,7 +220,7 @@
     ],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "72",
       "parts": [
         {
           "kind": "cellule",
@@ -238,9 +238,9 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 121,
-      "note": "MDG 14 l.30"
+      "note": "MDG 72 l.26"
     },
-    "maison": "Correspondance maison → profil « Nautonier » (MDG 14 l.355) : non-combattant de bord sans part de prise. #216"
+    "maison": "Correspondance maison → profil « Nautonier » (MDG 77 l.72) : non-combattant de bord sans part de prise. #216"
   },
   {
     "id": "chirurgien",
@@ -254,7 +254,7 @@
     ],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "72",
       "parts": [
         {
           "kind": "cellule",
@@ -272,9 +272,9 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 121,
-      "note": "MDG 14 l.31"
+      "note": "MDG 72 l.27"
     },
-    "maison": "Correspondance maison : le Chirurgien prend le profil « Médecin de bord » (MDG 14 l.368), seul soignant des mercenaires de bord. #216"
+    "maison": "Correspondance maison : le Chirurgien prend le profil « Médecin de bord » (MDG 77 l.85), seul soignant des mercenaires de bord. #216"
   },
   {
     "id": "chansonnier",
@@ -289,7 +289,7 @@
     ],
     "descRef": {
       "book": "mer-des-griffes",
-      "ch": "14",
+      "ch": "72",
       "parts": [
         {
           "kind": "cellule",
@@ -307,8 +307,8 @@
     "source": {
       "book": "mer-des-griffes",
       "page": 121,
-      "note": "MDG 14 l.32"
+      "note": "MDG 72 l.28"
     },
-    "maison": "Correspondance maison → profil « Marin » (MDG 14 l.316) : le Chansonnier est un marin qui mène le chant. #216"
+    "maison": "Correspondance maison → profil « Marin » (MDG 77 l.33) : le Chansonnier est un marin qui mène le chant. #216"
   }
 ]

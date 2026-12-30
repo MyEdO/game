@@ -20,7 +20,7 @@ import { opsHorsDeLEchec } from './cibles';
 import type { EtatDInterlude } from './etat';
 
 /** La spécialisation `spec` que la composition de `def` choisit : l'objet que donne son Flow (`objetASpecialiser`) et l'ouvrage
- *  qu'elle désigne quand c'est un objet ; `undefined` sans l'un des deux premiers. VDM 12 l.362 ; CRB 031 l.33-35 */
+ *  qu'elle désigne quand c'est un objet ; `undefined` sans l'un des deux premiers. VDM 75 l.255 ; CRB 031 l.33-35 */
 export function specialisationChoisie(def: Pick<ActivityDef, 'flow'>, spec: string | undefined, cat: Catalogue): SpecialisationChoisie | undefined {
   const objet = def.flow && objetASpecialiser(def.flow, cat);
   if (!objet || spec === undefined) return undefined;
@@ -29,7 +29,7 @@ export function specialisationChoisie(def: Pick<ActivityDef, 'flow'>, spec: stri
 }
 
 /** L'objet que la réussite du Flow `flow` donne sans spécialisation, quand son trapping déclare le registre qui la
- *  désigne (`specsSource`) : la composition la choisit (`ouvrage`). VDM 12 l.362 */
+ *  désigne (`specsSource`) : la composition la choisit (`ouvrage`). VDM 75 l.255 */
 export function objetASpecialiser(flow: FlowDeScene, cat: Catalogue): (EntreeDuDataset<'trappings'> & { specsSource: SpecsSource }) | undefined {
   for (const o of opsHorsDeLEchec(flow)) {
     const objet = o.op === 'giveTrapping' && o.objet && !o.objet.spec ? entreeDe('trappings', o.objet.id, cat) : undefined;
@@ -39,7 +39,7 @@ export function objetASpecialiser(flow: FlowDeScene, cat: Catalogue): (EntreeDuD
 }
 
 /** Les ouvrages que la composition de `def` peut choisir : le pool du registre de l'objet que donne son Flow
- *  (`objetASpecialiser`), et ce registre. VDM 12 l.362 */
+ *  (`objetASpecialiser`), et ce registre. VDM 75 l.255 */
 export function ouvragesASpecialiser(def: Pick<ActivityDef, 'flow'>, cat: Catalogue): { id: string; source: SpecsSource }[] {
   const objet = def.flow && objetASpecialiser(def.flow, cat);
   return objet ? poolDeSpecs({ specsSource: objet.specsSource }, cat).map((id) => ({ id, source: objet.specsSource })) : [];
@@ -47,7 +47,7 @@ export function ouvragesASpecialiser(def: Pick<ActivityDef, 'flow'>, cat: Catalo
 
 /** Refus de la spécialisation `ouvrage` que vise l'objet `objet` : à choisir (`conclue`), hors du
  *  pool de l'objet, puis, pour une potion et sous `ingredients-a-proximite`, un ouvrage dont aucun milieu ne se trouve là où se
- *  tient le groupe (`milieuxAuSite`) — sans milieu, il n'en a aucun. VDM 12 l.147, l.362 ; VDM 02 l.800 */
+ *  tient le groupe (`milieuxAuSite`) — sans milieu, il n'en a aucun. VDM 75 l.40, l.255 ; VDM 13 l.36 */
 export function refusDeLOuvrageASpecialiser(
   s: EtatDInterlude, objet: EntreeDuDataset<'trappings'> & { specsSource: SpecsSource }, ouvrage: string | undefined, conclue: boolean,
 ): RaisonDuRefus | null {
@@ -60,7 +60,7 @@ export function refusDeLOuvrageASpecialiser(
   return trouveDans(milieuxAuSite(s.worldMap, ouSeTient(s), cat), choisi.milieux, cat) ? null : { motif: 'ingredientsLoin', objet: dataLabel(choisi.label) };
 }
 
-/** Le Savoir (Magie) qu'exige l'identification d'un artefact, ou `undefined`. ADE II 4 l.41 */
+/** Le Savoir (Magie) qu'exige l'identification d'un artefact, ou `undefined`. ADE II 21 l.41 */
 export const savoirDeLaMagie = (h: Combatant, cat: Catalogue): Combatant['skills'][number] | undefined =>
   (possesses(h, SAVOIR_MAGIE, cat) ? h.skills.find((k) => refCouvre(SAVOIR_MAGIE, k)) : undefined);
 const SAVOIR_MAGIE = { id: 'savoir', spec: 'magie' } as const;
