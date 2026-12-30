@@ -1,7 +1,13 @@
 /** Les catégories du Codex : le monde : créatures, lieux, navires et factions. */
 
 import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie, collectionDuCatalogue, entreeDe } from '../../../data/schemas/catalogue/catalogue';
-import { charAbr, refLabel as refLabelAuCatalogue, skillRefLabel, talentRefLabel } from '../../../data/schemas/catalogue/libelles';
+import {
+  charAbr,
+  refLabel as refLabelAuCatalogue,
+  skillRefLabel,
+  talentRefLabel,
+  testSkillLabel as testSkillLabelAuCatalogue,
+} from '../../../data/schemas/catalogue/libelles';
 import { type AmenagementsDuNiveau, type MarqueDeSorte, type NiveauDEtablissement, consecrationSchema } from '../../../data/schemas/grammaire/etablissement';
 import { t as tr } from '../../../i18n';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
@@ -36,6 +42,7 @@ import {
   priceLabel,
   regleChips,
   reverseSections,
+  sectionDesReparations,
   sections,
   signedFact,
   traitItem,
@@ -67,7 +74,7 @@ import { file as fichierTerrains } from '../../../data/schemas/defs/scene/terrai
 import { terrainStopsOrdonnes } from '../../monde/terrain';
 import { buildingAnchorSchema, file as fichierBatiments } from '../../../data/schemas/defs/lieux/buildings';
 import { architectureSchema, file as fichierModelesDeBatiment, palierSchema } from '../../../data/schemas/defs/scene/modeles-de-batiment';
-import { chargementDuVehicule } from '../../../engine/coque';
+import { fichePossedee } from '../../../engine/navalTraits';
 import { deDeLaTableTiree, fourchette } from '../../../engine/tables';
 import { sizeCategorySchema } from '../../../data/schemas/grammaire/valeurs/profil';
 import { libelleDuBord } from '../../monde/fireArc';
@@ -498,10 +505,10 @@ export const CATEGORIES_MONDE = {
   },
   vehicles: {
     label: 'codex.fiche.vehicules', genre: 'codex.genre.vehicules', group: 'monde',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('vehicles', cat).map((v) => depuisEnveloppe(v, {
+    build: (_bibliotheque, cat) => collectionDuCatalogue('vehicles', cat).map((fiche) => garanti(fichePossedee({ vehicleId: fiche.id }, cat), fiche.id, 'véhicule')).map((v) => depuisEnveloppe(v, {
       meta: facts(
         fact(tr('codex.fiche.prix'), priceLabel(v.purchase?.price)), fact(tr('codex.fiche.disponibilite'), v.purchase?.availability ? libelleDeValeur(availabilitySchema, v.purchase.availability) : null),
-        fact(tr('codex.fiche.enc2'), v.enc), fact(tr('codex.fiche.chargement'), chargementDuVehicule(v)), fact(tr('codex.fiche.mouvementVoyage'), v.travel?.movement),
+        fact(tr('codex.fiche.enc2'), v.enc), fact(tr('codex.fiche.chargement'), v.chargement), fact(tr('codex.fiche.mouvementVoyage'), v.travel?.movement),
         fact(tr('codex.fiche.endurance'), v.hull?.char.endurance), fact(tr('codex.fiche.blessures'), v.hull?.char.B),
         ...(v.propulsions ?? []).map((p) => fact(tr('codex.fiche.betes'), 'betes' in p ? fourchette(p.betes.min, p.betes.max) : null)),
         fact(tr('codex.fiche.longueur'), v.ship && `${v.ship.longueurM} m`), fact(tr('codex.fiche.equipage'), v.ship?.crew),
@@ -519,7 +526,7 @@ export const CATEGORIES_MONDE = {
         // EW 18 l.7-15, l.31-35 ; EW 19 l.118
         fact(tr('codex.fiche.taille'), v.hull?.size && libelleDeValeur(sizeCategorySchema, v.hull.size)),
         fact(tr('codex.vehicule.reserve'), v.reserve && refLabelAuCatalogue('jauges', v.reserve, undefined, cat)),
-        fact(tr('codex.vehicule.marche'), v.marche && tr('codex.vehicule.marcheDe', v.marche)),
+        fact(tr('codex.vehicule.marche'), v.marche && tr('codex.vehicule.marcheDe', { avant: v.marche.avant, arriere: v.marche.arriere, virage: v.marche.virage })),
       ),
       sections: sections(
         chips(tr('codex.fiche.competences'), (v.propulsions ?? []).map((p) => {
@@ -555,7 +562,9 @@ export const CATEGORIES_MONDE = {
         },
         // EW 16 l.11-15
         { title: tr('codex.vehicule.places'), layout: 'list', rows: (v.bords ?? []).map(({ closed: ferme, places, chargement }): CodexRow => ({ t: 'kv', k: tr(ferme ? 'ecran.bord.ferme' : 'ecran.bord.ouvert'), v: chargement === undefined ? String(places) : tr('codex.vehicule.placesEtCharge', { places, enc: chargement }) })) },
+        sectionDesReparations(v.reparations, cat),
         chips(tr('codex.fiche.traits'), traitRefRows(v.hull?.traits, undefined, cat)),
+        chips(tr('codex.vehicule.ameliorations'), (v.upgrades ?? []).map(({ id }) => idRefRow('navalTraits', id, undefined, undefined, cat))),
         chips(tr('codex.vehicule.traits'), (v.ship?.traits ?? []).map(({ id, value }) => idRefRow('navalTraits', id, undefined, [refLabelAuCatalogue('navalTraits', { id }, undefined, cat), value].filter(Boolean).join(' '), cat))),
       ),
     }, cat)),
@@ -606,6 +615,7 @@ export const CATEGORIES_MONDE = {
     build: (_bibliotheque, cat) => collectionDuCatalogue('lieuxServices', cat).map((e) => depuisEnveloppe(e, {
       sections: sections(
         chips(tr('codex.fiche.ateliers'), (e.ateliers ?? []).map((id) => idRefRow('trappings', id, undefined, undefined, cat))),
+        e.rafistoleur ? { title: tr('codex.fiche.rafistoleur'), rows: [{ t: 'kv', k: testSkillLabelAuCatalogue(e.rafistoleur, cat) ?? '', v: tr('codex.fiche.rafistoleur.dit', { artisan: e.rafistoleur.artisan, tarif: e.rafistoleur.tarif }) } satisfies CodexRow] } : undefined,
         e.niveaux ? {
           title: tr('codex.fiche.niveaux'),
           rows: e.niveaux.map((n, i): CodexRow => ({ t: 'kv', k: tr('codex.fiche.niveauN', { n: i + 1 }), v: niveauEnClair(n, e.marques ?? [], cat) })),

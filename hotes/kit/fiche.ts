@@ -224,7 +224,8 @@ const apportDu = (e: Entite) =>
 
 /** La chose ouverte (`fiche.objet`), une seule forme pour toute chose de la fiche (possession, Talent, Compétence,
  *  Sort, Trait, Atout, État, Caractéristique, espèce, carrière, localisation) : son cartouche (le dessin, le nom et
- *  ce qu'elle est, de sa `page`), ses faits (`fait/`), ce qu'un niveau de carrière demande encore et ce qu'il donne
+ *  ce qu'elle est, de sa `page`), ses faits (`fait/`), ce que le groupe sait de l'objet et ce qu'il en ignore (`savoir`, ses Qualités,
+ *  ses runes, le sommeil de sa magie), ce qu'un niveau de carrière demande encore et ce qu'il donne
  *  (`passage`, `apport/`), les niveaux de sa carrière (`parcours`), le texte du livre (`texte`) qui défile, sa `source` et ses
  *  listes à choisir à sa suite (les carrières où passer), ses gestes restant en vue ; sans texte, ses listes sous ses
  *  faits (les Sorts auxquels la lier, `lier` ; ce qu'une localisation peut porter) ; son entraînement
@@ -247,9 +248,12 @@ function ouvertDu(o: Entite, d: DessinsDeLHote): string {
   const choisir = choix(listes.filter((l) => l.id !== 'parcours'));
   const passage = entiteDe(els, 'passage');
   const apports = els.filter((e): e is Entite => e.type === 'entite' && e.id.startsWith('apport/'));
+  const savoir = ligneDe(o.elements, 'savoir'), dort = puceDe(o.elements, 'dort');
+  const sues = o.elements.filter((e): e is Puce => e.type === 'puce' && genreDe(e.id) !== undefined);
   const enTete = `${passage ? passageDu(passage, d) : ''}${apports.map(apportDu).join('')}${choix(listes.filter((l) => l.id === 'parcours'))}`;
   return `<div class="chose-ouverte">${cartouche({ icone: d.icone(icone ?? 'objet/divers'), nom: esc(o.page?.nom ?? o.nom), sous: esc(ligneDe(els, 'sous')?.texte ?? ''), cle: 'objet ouvert' })}
     ${faits.length ? `<div class="faits trois">${faits.map((f) => ligne({ libelle: esc(f.libelle), valeur: esc(f.valeur ?? ''), variante: 'empilee', cle: esc(f.libelle) })).join('')}</div>` : ''}
+    ${savoir ? glose({ texte: esc(savoir.texte) }) : ''}${sues.length ? `<div class="mentions">${sues.map((p) => mentionDe(p, genreDe(p.id)!)).join('')}</div>` : ''}${dort ? glose({ texte: [dort.libelle, dort.valeur ?? []].flat().map(esc).join(separateur()) }) : ''}
     ${texte || enTete || listes.length > 1 ? defile(`${enTete}${texte ? prose([texte.texte], 'texte du livre', { table: d.table }) : ''}${source ? glose({ texte: esc(source.texte) }) : ''}${choisir}`, { classe: 'livre', cle: 'texte du livre', liste: !texte || !!enTete }) : choisir}
     ${entrainement ? `<div class="tete-l">${rubrique({ texte: esc(entrainement.nom) })}${etiquette({ texte: esc(puceDe(entrainement.elements, 'reste')?.libelle ?? ''), variante: 'compte', teinte: 'or' })}</div>${entrainement.elements.filter((e): e is Bouton => e.type === 'bouton').map((x) => ligneDeListe({
       marque: x.presse ? rond(coche, 'Fait', '', 'menu', { arme: true, marque: true }) : '<i class="trou"></i>', nom: esc(x.libelle), cle: esc(x.libelle),

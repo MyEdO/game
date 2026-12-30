@@ -1,0 +1,31 @@
+{
+  "schema": 3,
+  "categorie": "decor",
+  "cle": {
+    "prop": "chaise-de-banquet"
+  },
+  "liaison": {
+    "mode": "rigide"
+  },
+  "surfaces": [
+    {
+      "nom": "bois",
+      "palette": "bois",
+      "matiere": "prop--bois-chene"
+    },
+    {
+      "nom": "or",
+      "palette": "metal2",
+      "matiere": "prop--or-fin"
+    },
+    {
+      "nom": "velours",
+      "palette": "accent",
+      "matiere": "prop--velours"
+    }
+  ],
+  "glb": {
+    "sha256": "3fcd1ab8cc73d3c77673297258924e5095999c4aa7c08426056a3d414a36a5aa",
+    "octets": 55784
+  }
+}

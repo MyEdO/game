@@ -18,7 +18,7 @@ import { cleDuDonDeQualite } from '../../engine/passifsDObjet';
 import { donsRetenus, qualitesQuiServent } from '../../engine/pieceDArmure';
 import { estLieeAuMaitre, type Possession } from '../../engine/possession';
 import { itemFromTrappingById } from '../../engine/items/gabarit';
-import { passifsDeLaFiche, resolveQualities, type ResolvedQuality } from '../../engine/qualities/dispatch';
+import { passifsDeLaFiche, resolveQualities, sourceDeLaQualite, type ResolvedQuality } from '../../engine/qualities/dispatch';
 import { campOf } from '../../engine/relations';
 import { effetsAgissants, memeSource, traitSuspendu } from '../../engine/suspension';
 import { effectiveTalents } from '../../engine/talentsPossedes';
@@ -31,6 +31,7 @@ import type { Pt } from './path';
 import type { Scene } from './scene';
 import { type BattleZone, poseurDeLaZone, zoneCovers, zoneSansEffetSur, zoneTargets } from './zones';
 import { sceneMetresPerTile } from '../../geometry/grid';
+import { tuSi } from '../../engine/ruleRefs';
 
 type AuraPortee = NonNullable<NonNullable<Combatant['activeEffects']>[number]['aura']>;
 type AuraEmise = Pick<PassiveMod, 'src' | 'kind' | 'de' | 'gravure'> & { aura: AuraPortee; rangeM: number; servants?: readonly string[] };
@@ -92,14 +93,14 @@ const gravureDe = ({ rune }: QualityInstance): Pick<AuraEmise, 'gravure'> =>
 /** Les auras des Qualités `qualites` de l'objet `it`, chacune avec ce qui la distingue d'une autre rune (`cleDuDonDeQualite`). */
 const aurasDeLObjet = (it: ItemInstance, qualites: readonly ResolvedQuality[], porteur: Combatant | undefined, cat: Catalogue): (AuraEmise & { cle: unknown })[] =>
   qualites.flatMap((q) => q.passive.flatMap((op) => (op.op !== 'aura' ? [] : [{
-    aura: op, src: { category: 'qualities' as const, id: q.id }, kind: 'intrinseque' as const, ...(porteur ? { de: porteur.id } : {}), ...gravureDe(q.instance), cle: cleDuDonDeQualite(q, op),
+    aura: op, src: effectRef({ source: sourceDeLaQualite(q) }), kind: 'intrinseque' as const, ...(porteur ? { de: porteur.id } : {}), ...gravureDe(q.instance), cle: cleDuDonDeQualite(q, op),
     rangeM: op.rayonRunique ? op.rayonRunique * rayonDuGenre(q, it, cat) : porteur ? PORTEE_D_UN_ACTEUR(porteur, op, cat) : 0,
   }])));
 
 /** Les auras que la fiche de l'objet posé `it` émet à son rayon (`rangeM`). DPG 26 l.43 */
 const aurasDeLaFiche = (it: ItemInstance): (AuraEmise & { cle: unknown })[] =>
   passifsDeLaFiche(it).flatMap((op) => (op.op === 'aura' && typeof op.rangeM === 'number' && it.trappingId
-    ? [{ aura: op, src: { category: 'trappings' as const, id: it.trappingId }, kind: 'intrinseque' as const, cle: op, rangeM: op.rangeM }] : []));
+    ? [{ aura: op, src: tuSi(it.nomTu !== undefined, { category: 'trappings' as const, id: it.trappingId }), kind: 'intrinseque' as const, cle: op, rangeM: op.rangeM }] : []));
 
 /** Les auras de la pièce que `c` sert en chef, pour ceux qui la servent. DPG 34 l.407, l.413, l.419 */
 const aurasDeLaPiece = (c: Combatant, cat: Catalogue): (AuraEmise & { cle: unknown })[][] =>

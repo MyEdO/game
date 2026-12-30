@@ -22,6 +22,7 @@ import { t } from '../../../src/i18n';
 import { nombreDHommes } from '../../../src/engine/effectifs';
 import { positionDuGroupe } from '../../../src/noyau/compagnies';
 import { contratsOuverts } from '../../../src/noyau/lieuFlow';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { contenu, partie } from '../skeggi';
 import { avecLaCompagnieSauvee, deLaFaction, griefDeLOr, greverLePremierObjet, leGroupeALaTour, rechargerAvec, sauver } from './skeggi.testkit';
 import { JSDOM } from 'jsdom';
@@ -35,7 +36,7 @@ import { monterLeGabarit } from '../../../hotes/kit/gabarits';
 import type { Entite } from '../../../src/hote/elements';
 import type { DessinsDeLHote } from '../../../hotes/kit/elements';
 
-const o = partie.ouvrir(1);
+const o = ouvrirAuDepartRetenu(partie)(1);
 afterAll(() => o.partie.fermer());
 
 /** Ce que la sauvegarde `save` garde du monde : ses compagnies, ses tenants, son tour, son heure et l'archive de ses faits. */
@@ -118,7 +119,7 @@ const CHASSE = 'chasse';
  *  quand `bande`, à la Palissade sinon ; `bande`, la première d'entre elles. */
 function aLaTour({ butin, bande = true }: { butin: boolean; bande?: boolean }) {
   const ids = { preneur: '', autre: '', bande: '' };
-  const x = rechargerAvec(partie.ouvrir(1), (data) => {
+  const x = rechargerAvec(ouvrirAuDepartRetenu(partie)(1), (data) => {
     ids.preneur = deLaFaction(data, 'defricheurs-du-cap').id;
     ids.autre = deLaFaction(data, 'defricheurs-de-la-baie').id;
     ids.bande = deLaFaction(data, 'bande-du-sterk').id;
@@ -234,7 +235,7 @@ const GARDE = 'garde';
  *  quand `garnison`, à la tour d'Eriksson sinon. */
 function auStockade({ butin, garnison = true, ia = false, graine = 1 }: { butin: boolean; garnison?: boolean; ia?: boolean; graine?: number }) {
   const ids = { preneur: '', garnison: '' };
-  const x = rechargerAvec(partie.ouvrir(graine), (data) => {
+  const x = rechargerAvec(ouvrirAuDepartRetenu(partie)(graine), (data) => {
     ids.preneur = deLaFaction(data, 'defricheurs-de-la-baie').id;
     ids.garnison = deLaFaction(data, 'dodvakt').id;
     let d = avecLaCompagnieSauvee(data, ids.preneur, ({ pilotage, ...c }) => ({ ...c, ...(ia ? { pilotage } : {}), position: { lieu: idDeLieuSchema.parse('stockade') } }));

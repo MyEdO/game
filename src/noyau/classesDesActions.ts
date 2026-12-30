@@ -132,7 +132,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   creerLaCompagnie: 'monde', changerDeCompagnie: 'monde', installerLeMembre: 'monde',
   // Lieu et bourse du groupe : médecin, échoppe, marché terrestre, cale, port, navire.
   ouvrirLaBoutique: 'monde', ouvrirLeMarche: 'monde', chercherLaContrebande: 'monde', evaluerLeVin: 'monde',
-  deplacerLaCargaison: 'monde', ouvrirLePort: 'monde', ouvrirEntretienDuNavire: 'monde', plongerEnMer: 'monde', reparerLeNavire: 'monde',
+  deplacerLaCargaison: 'monde', ouvrirLePort: 'monde', ouvrirEntretienDuNavire: 'monde', plongerEnMer: 'monde', reparerLeNavire: 'monde', armerLeNavire: 'monde', desarmerLeNavire: 'monde', monterLaPiece: 'monde',
   reparerParLeGroupe: 'monde', reparerEnRoute: 'monde', carenerLeNavire: 'monde', installerLAmelioration: 'monde', recruterLEquipage: 'monde',
   renvoyerLEquipage: 'monde', avitaillerLeNavire: 'monde',
   // Les rôles du groupe à bord et aux stations.

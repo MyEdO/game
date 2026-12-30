@@ -1,0 +1,13 @@
+{
+  "model": "decor--maquette-de-charpente.glb",
+  "model_sha256": "8dbf369e02c16887f7603e36dbb03f27c5ae86237ff4d53641fdf1cf7ad345c7",
+  "importe_le": "2026-12-29",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

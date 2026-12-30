@@ -6,7 +6,7 @@ import { ajuster, cadrer, centrer, chargerImage, montrerImage, redimensionnerIma
 import { GENRES, type Outil, estEnseigne } from './contrat';
 import { basculer, choisir, menu } from './menu';
 import { annuler, completerLesMurs, enregistrerTour, enregistrerVis, reculer, remplacerLeTrace, retablir, retirerSommet, terminer } from './trace';
-import { appliquer, jouerLeFormulaire, montrerLeCatalogue, remplacer, versLeSecteurOuvert } from './ecriture';
+import { appliquer, desencombrer, jouerLeFormulaire, montrerLeCatalogue, remplacer, versLeSecteurOuvert } from './ecriture';
 import { brancherLesElements } from '../../kit/elements';
 import { ouvrirLAjout } from './formulaire';
 import { dessiner } from './dessin';
@@ -205,6 +205,7 @@ export function brancherLeTerrain(atelier: Atelier) {
     clic(atelier, 'retirer-' + genre, () => remplacerLeTrace(atelier, genre));
   }
   clic(atelier, 'vers-secteur', () => versLeSecteurOuvert(atelier));
+  clic(atelier, 'desencombrer', () => desencombrer(atelier));
   atelier.secteurOuvert.onchange = () => {
     atelier.etat = { ...atelier.etat, secteurOuvert: atelier.secteurOuvert.value.trim() || undefined };
     menu(atelier);
