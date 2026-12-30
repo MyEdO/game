@@ -1,4 +1,4 @@
-/** LDB 19 ; EDOC 12 */
+/** LDB 19 ; CRB 043 ; EDOC 12 */
 import type { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { couvertureDuDeParDocument, rangeeDeMutationSchema } from '../../grammaire/valeurs/plages';
@@ -21,11 +21,14 @@ const doc = document(
   {
     rangee,
     deDeTirage: true,
+    variantes: ['source', 'entries'],
     affinerDataset: couvertureDuDeParDocument<{ id: string; die: DiceSpec; entries: z.output<typeof rangee>[] }>(file, (r) => `la rangée « ${r.id} »`),
   },
 );
 
 export const schema = doc.schema;
 export const meta = doc.meta;
+
+export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;

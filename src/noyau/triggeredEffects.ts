@@ -845,7 +845,7 @@ export function ciblesDeLEffet(
   if (eff.trigger !== trigger) return aucune;
   // Filtre `onGainCondition` : ne réagit qu'à l'État effectivement gagné (Mâchoires → 'sonne').
   if (eff.etat && eff.etat !== ctx.conditionName) return aucune;
-  if (eff.psychType && eff.psychType !== ctx.etatPsychologique) return aucune;
+  if (eff.psychType && eff.psychType !== (ctx.etatPsychologique ?? ctx.test?.psych)) return aucune;
   if (eff.skills && !eff.skills.some((s) => s.id === ctx.test?.teste.skill?.id)) return aucune;
   if (eff.characteristic && (!ctx.test || caracteristiqueDuTest(ctx.test.teste, catalogueDu(get())) !== eff.characteristic)) return aucune;
   // Filtre par TYPE d'attaque : un effet `attackType` ne réagit qu'à ce type.

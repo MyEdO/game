@@ -597,7 +597,7 @@ export function effetDeclencheSur<F extends z.ZodType>(flow: F, enFile = false) 
      *  d'acier : `condition:'sonne'`). Absent = réagit à n'importe quel État gagné. Inerte pour les
      *  autres triggers. */
     etat: idDe('etat').optional(),
-    /** Filtre du déclencheur `onEtatPsychologique`, au patron de `condition`. */
+    /** Filtre du déclencheur `onEtatPsychologique`, au patron de `condition`, et de l'issue d'un Test qui résiste à cet état. CRB 043 l.129 */
     psychType: idDe('psychology').optional(),
     /** Filtre des déclencheurs de l'issue d'un Test du porteur : ces Compétences seules. LDB 47 l.342 */
     skills: listeSansCle(z.array(ref('skill')).min(1)).optional(),
