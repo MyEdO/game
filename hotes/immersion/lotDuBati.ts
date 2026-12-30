@@ -11,12 +11,12 @@ export async function maillageDuLot(lot: LotDeBati, matiere: (nom: string) => Pr
   g.setAttribute('normal', new BufferAttribute(lot.normales, 4, true));
   g.setAttribute('uv', new BufferAttribute(lot.uv, 2));
   g.setAttribute('color', new BufferAttribute(lot.couleurs, 3, true));
-  if (lot.usures) g.setAttribute('usure', new BufferAttribute(lot.usures, 2, true));
+  if (lot.usures) g.setAttribute('usure', new BufferAttribute(lot.usures, 4, true));
   g.setIndex(new BufferAttribute(lot.indices, 1));
   g.computeBoundingSphere();
   for (const a of [...Object.values(g.attributes) as BufferAttribute[], g.index!]) a.onUpload(rendreSonTableau);
   const o = new Mesh(g, await matiere(lot.mat));
-  o.castShadow = !estUneVitre(lot.mat) && lot.mat !== 'fente' && lot.mat !== 'street';
+  o.castShadow = !estUneVitre(lot.mat) && lot.mat !== 'street';
   o.receiveShadow = true;
   return o;
 }

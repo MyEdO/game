@@ -10,7 +10,7 @@ export const MURS_EXEMPTABLES_AU_SITE = Object.freeze(['marques', 'conteneur', '
 export default {
   meta: { name: 'murs' },
   rules: Object.fromEntries([
-    ...['balisage-projet', 'marques', 'conteneur', 'dialecte', 'ordre-total', 'ordre-total-locale', 'mod-sans-regle', 'minuteries-appel', 'console-sans-title', 'sujet-char', 'sujet-spec', 'refus-en-phrase', 'clavier-global', 'echap', 'clavier-positions', 'datalist', 'roles-composites', 'sans-hote-syntaxe', 'resolveur-par-libelle', 'jet-declare']
+    ...['balisage-projet', 'marques', 'conteneur', 'dialecte', 'ordre-total', 'ordre-total-locale', 'mod-sans-regle', 'minuteries-appel', 'console-sans-title', 'sujet-char', 'sujet-spec', 'cible-tue', 'refus-en-phrase', 'clavier-global', 'echap', 'clavier-positions', 'datalist', 'roles-composites', 'sans-hote-syntaxe', 'resolveur-par-libelle', 'jet-declare']
       .map((nom) => [nom, builtinRules.get('no-restricted-syntax')]),
     ...['ordre-total-imports', 'atelier', 'minuteries-import', 'echap-import', 'porte-du-groupe', 'porte-du-jet']
       .map((nom) => [nom, builtinRules.get('no-restricted-imports')]),

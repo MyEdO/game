@@ -64,10 +64,23 @@ describe('le catalogue en images de l’Atelier des villes', () => {
     const offerts = [...chercher<HTMLSelectElement>('.ae-catalogue select').options].map((o) => o.text), modeles = offerts.find((o) => o.includes('modèle'))!;
     expect(offerts.indexOf(modeles)).toBeLessThan(offerts.indexOf('ornement du faîtage'));
     peindre.mockClear();
-    expect(await montrer(modeles)).toEqual(['Aucune', 'Ronde, à barreaux', 'En cage, sur volute', 'À six pans, sous un fleuron']);
+    expect(await montrer(modeles)).toEqual(['Aucune', 'Ronde, à barreaux', 'En cage, sur volute', 'À six pans, sous un fleuron', 'Falot de tôle, pendu à un clou']);
     expect(new Set(peindre.mock.calls.map(([, , , , rang]) => rang))).toEqual(new Set([0]));
     [...document.querySelectorAll<HTMLElement>('.ae-images button')].find((b) => b.textContent!.includes('cage'))!.click();
     expect(atelier.emprise().ajouts).toEqual([{ ...lanterne, modele: 'cage' }]);
+  });
+  it('ajoute au rang libre après un retrait, puis à la suite de l’ajout déplacé', () => {
+    const atelier = monte(() => new Uint8ClampedArray());
+    const ajouter = () => chercher(`[data-id^="valeur/ajouts/ajouter/"][data-id*='"type":"lanterne"']`).click();
+    chercher('[data-ajout="0"]').click();
+    chercher('[data-id="valeur/ajouts/0/retirer"]').click();
+    expect(atelier.emprise().ajouts ?? []).toEqual([]);
+    ajouter();
+    const saisie = chercher('form[data-id="valeur/ajouts/0/x"]');
+    saisie.querySelector('input')!.value = '1.1';
+    saisie.querySelector<HTMLElement>('[data-a="formulaire"]')!.click();
+    ajouter();
+    expect(atelier.emprise().ajouts?.map((a) => [a.type, 'x' in a && a.x])).toEqual([['lanterne', 1.1], ['lanterne', 0]]);
   });
   it('donne à une enseigne suspendue la hauteur que veut son image', () => {
     monte(() => new Uint8ClampedArray());
@@ -98,7 +111,9 @@ describe('le catalogue en images de l’Atelier des villes', () => {
 
 it('un habillage neuf se pose au-dessus du sol, à une place libre du mur, et la règle l’admet', () => {
   const large = [{ x: 10, y: 10 }, { x: 40, y: 10 }, { x: 40, y: 25 }, { x: 10, y: 25 }], AJOUTER = 'valeur/ajouts/ajouter/';
-  let e: Emprise = trace.creerEmprise('logis', large, repere, formulaire.empriseNeuve(catalogue));
+  const neuve = formulaire.empriseNeuve(catalogue);
+  if (neuve.batisseur?.type !== 'maisonMarchande') throw new Error('la maison neuve n’est plus marchande');
+  let e: Emprise = trace.creerEmprise('logis', large, repere, { ...neuve, batisseur: { ...neuve.batisseur, floors: 2 } });
   const neufs = () => elementsDuTrace(e.id, formulaire.formulaireDEmprise(e, catalogue, 2), () => ['valeur/ajouts/ajouter']).flatMap((el) =>
     el.type === 'choix' || el.type === 'liste' ? el.valeurs : el.type === 'bouton' ? [el] : []).filter((b) => b.id.startsWith(AJOUTER));
   const poses = neufs().map(({ libelle }) => {

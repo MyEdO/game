@@ -38,6 +38,7 @@ import {
   type Region,
   type ResolvedPlaceService,
   type WorldMap,
+  routeEnMer,
 } from './worldMap';
 import { procedureDeLaVoie, type ProcedureDeVoie } from '../engine/coque';
 import { CADRE_DES_MOTIFS, type IdDeMotif, type IdDeMotifDe } from '../data/schemas/motifs';
@@ -324,7 +325,7 @@ export function trajetsDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldM
     route: route.id,
     destination: otherEnd(route, ici.id),
     vers: garanti(placeById(map, otherEnd(route, ici.id)), route.id, 'destination du trajet').label,
-    distance: distanceDeRoute(route.km, enMer(route, cat)),
+    distance: distanceDeRoute(route.km, routeEnMer(route, cat)),
     auberges: !!route.inns,
     modes: modesDuTrajet(route.modes, groupeMonte, vehicules).flatMap((mode) => {
       const mene = s.tourDeCampagne ? undefined : vehiculeSurLaRoute(s, route, mode, cat);
@@ -697,9 +698,6 @@ function ecarterAuBord(points: readonly { x: number; y: number }[]): { x: number
   return ecartes;
 }
 
-/** La route `route` se fait-elle par la mer (`procedureDeLaVoie`) ? */
-const enMer = (route: Pick<MapRoute, 'voie'>, cat: Catalogue) => procedureDeLaVoie(route.voie?.id, cat) === 'mer';
-
 /** La clé de la sortie vers le lieu `lieu` d'une route qui sort du cadre : l'id du lieu ; d'une route de mer (`mer`),
  *  suivi de `/mer`, pour qu'une piste et une route de mer vers le même lieu sortent chacune à son point. MyEdO/game#7300 */
 const idDeSortie = (lieu: string, mer: boolean) => (mer ? `${lieu}/mer` : lieu);
@@ -761,8 +759,8 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
     const auBordDe = (p: MapPlace, n: string | undefined) => {
       if (!n || !ville || duCadre.has(p.id)) return undefined;
       const bord = auBord(ville, p);
-      const id = idDeSortie(p.id, enMer(r, cat));
-      if (bord) dehors.set(id, { id, p: { ...p, pos: enMer(r, cat) && mer ? auBordEnMer(bord.pos, mer) : bord.pos }, sortie: { ...bord.sortie, lieu: p.id } });
+      const id = idDeSortie(p.id, routeEnMer(r, cat));
+      if (bord) dehors.set(id, { id, p: { ...p, pos: routeEnMer(r, cat) && mer ? auBordEnMer(bord.pos, mer) : bord.pos }, sortie: { ...bord.sortie, lieu: p.id } });
       return bord && id;
     };
     const [na, nb] = [auxNoeuds(a.id), auxNoeuds(b.id)];
@@ -809,14 +807,14 @@ export function planDuCadre(map: WorldMap, cadre: IdDeRegion | null, montres: Pi
    *  mer sur un plan décoré, par la mer (`traceDansLaMer`), sinon ses deux bouts. */
   const traceDe = (r: MapRoute, de: string, vers: string) => {
     const [a, b] = [garanti(pos.get(de), r.id, 'bout de route'), garanti(pos.get(vers), r.id, 'bout de route')];
-    if (!enMer(r, cat) || !decor) return [a, b];
+    if (!routeEnMer(r, cat) || !decor) return [a, b];
     return [a, ...traceDansLaMer(decor, auCadre(a), auCadre(b)).slice(1, -1).map(enPosition), b];
   };
   return {
     noeuds: lesNoeuds,
     routes: routes.map(({ r, de, vers }) => ({ route: r.id, de: idAuPlan(de), vers: idAuPlan(vers), trace: traceDe(r, idAuPlan(de), idAuPlan(vers)), ...(r.voie && { voie: procedureDeLaVoie(r.voie.id, cat) }) })),
     auPlan: (id: string, route?: IdDeRoute) =>
-      auxNoeuds(id) ?? (route === undefined ? [id, idDeSortie(id, true)] : map.routes.filter((x) => x.id === route).map((x) => idDeSortie(id, enMer(x, cat)))).filter((k) => dehors.has(k)).map(idAuPlan)[0],
+      auxNoeuds(id) ?? (route === undefined ? [id, idDeSortie(id, true)] : map.routes.filter((x) => x.id === route).map((x) => idDeSortie(id, routeEnMer(x, cat)))).filter((k) => dehors.has(k)).map(idAuPlan)[0],
     carte,
     decor: decorDuPlan(carte, cat, factionDuLieu),
     ville: montree,

@@ -92,6 +92,7 @@ import {
   domainesEnAttente,
 } from './reglagesDIncantation';
 import { availableAttacks } from './combatManeuvers';
+import { postesAArmer } from './echangeDePiece';
 import { idsDuCoupleMonte } from './targetingModes';
 import { reponsesDuNoeud } from './dialogue';
 import { plaiesDeLOperation } from './acteDeSoin';
@@ -101,7 +102,7 @@ import { objetsPrevus } from './objetPrevu';
 import { affichesLues } from './compagnieRejointe';
 import { candidatsDuDepart, idsAAcheter, preparatifsAAcheter } from './preparerLeDepart';
 import { libelleDeLaRepartition, lignesDAchat } from './merchantFlow';
-import { bulkCarriers } from './carriers';
+import { bulkCarriers, nomDuNavire } from './carriers';
 import { offresDeCargaison } from './cargaison';
 import { libelleDuDepot, presentationDuDepot } from './interludeEnVue';
 import { nomEnVue } from './visionDuGroupe';
@@ -162,6 +163,8 @@ export type IdDeCibleDeSort = string;
 export type IdDePorteur = string;
 /** Une possession du groupe, par son `uid`. */
 export type IdDePossession = string;
+/** Le navire de campagne (`vessel`), par son `uid`. */
+export type IdDuNavire = string;
 /** Un objet porté (`ItemInstance.uid`) par un héros, un combattant (les munitions de ses pièces, `ShipPoste.ammo`,
  *  comprises) ou une possession. */
 export type IdDObjet = string;
@@ -386,6 +389,8 @@ export type IdDeRoleABord = string;
 export type IdDeStation = string;
 /** Une pièce d'artillerie montée d'un combattant (`ShipPoste.item.uid`). */
 export type IdDePoste = string;
+/** Un poste de série d'un navire que le groupe a sous la main (`postesAArmer`). */
+export type IdDePosteAArmer = string;
 /** Un trait naval du catalogue (`naval-traits.json`) : Amélioration ou trait de navire. */
 export type IdDeTraitNaval = string;
 /** Le modèle d'une Embarcation de bord. MDG 12 l.264-274 */
@@ -604,6 +609,7 @@ export const DESIGNATIONS = {
     },
   },
   IdDePossession: { mot: 'id de possession', lire: (s) => s.possessions.map((p) => p.uid), nom: nomDePossession },
+  IdDuNavire: { mot: 'id du navire du groupe', lire: (s) => (s.vessel ? [s.vessel.uid] : []), nom: (s) => indexe(s.vessel ? [s.vessel] : [], (p) => p.uid, (v) => nomDuNavire(v, catalogueDu(s))) },
   IdDUsage: {
     mot: 'id d’usage',
     lire: (s) => { const objetDe = objetDuNarratif(s.campaignNarratif, catalogueDu(s)); return sansDoublon(lesObjets(s).flatMap((i) => usagesAuChoix(i, objetDe, catalogueDu(s)))); },
@@ -948,6 +954,7 @@ export const DESIGNATIONS = {
   },
   IdDeStation: { mot: 'id de station', ...designationDeCollection('stations') },
   IdDePoste: { mot: 'id de poste', lire: (s) => lesPostes(s).map((p) => p.item.uid), nom: (s) => indexe(lesPostes(s), (p) => p.item.uid, (p) => itemLabel(p.item)) },
+  IdDePosteAArmer: { mot: 'id de poste à armer', lire: (s) => postesAArmer(s, catalogueDu(s)).map((p) => p.piece.item.uid), nom: (s) => indexe(postesAArmer(s, catalogueDu(s)), (p) => p.piece.item.uid, (p) => itemLabel(p.piece.item)) },
   IdDeTraitNaval: { mot: 'id de trait naval', ...designationDeCollection('navalTraits') },
   IdDeVehicule: { mot: 'id de véhicule', ...designationDeCollection('vehicles') },
   IdDeRangee: { mot: 'id de rangée', lire: (s) => sansDoublon([...FLUX_A_RANGEES.flatMap((flux) => FLOWS[flux].rangees(() => s)), ...ids(herosDeLInterlude(s))]), nom: (s) => parLabel([...lesCombattants(s), ...herosDeLInterlude(s)]) },

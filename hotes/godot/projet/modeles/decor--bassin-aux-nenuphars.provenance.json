@@ -1,0 +1,13 @@
+{
+  "model": "decor--bassin-aux-nenuphars.glb",
+  "model_sha256": "ad607d796cd5eaa827d4425635c0c5a5ebb3adacff2188bd049b3d74cc08c476",
+  "importe_le": "2026-12-28",
+  "licences": {},
+  "licences_de_pack": [
+    {
+      "fichier": "LICENSE-CC0-1.0-f6089cba01cb570a.txt",
+      "licence": "Creative Commons CC0 1.0 Universal"
+    }
+  ],
+  "packs_sources": []
+}

@@ -3,7 +3,7 @@ import type { OptionsAtelier } from './atelierEmprises/contrat';
 import { gabarit } from './atelierEmprises/gabarit';
 import { type Atelier, atelierOuvert, secteurDuBatiment, tenter } from './atelierEmprises/atelier';
 import { estDInterieur, monterLInterieur } from './atelierInterieur';
-import { SANS_DECOR, batimentsDe, emprisesDe } from './atelierEmprises/ville';
+import { SANS_SECTEUR, batimentsDe, emprisesDe } from './atelierEmprises/ville';
 import { ecrireLeBatiment, ecrireLesDecors } from './atelierEmprises/ecriture';
 import { basculer, lister, menu } from './atelierEmprises/menu';
 import { tenirLOuvrage } from './signalement';
@@ -30,7 +30,7 @@ export function monterAtelierEmprises(racine: HTMLElement, options: OptionsAteli
     interieur: monterLInterieur({
       cadre, repere: options.repere, catalogue: options.catalogue, trace: options.trace, formulaire: options.formulaire, dessins: ouvert.dessinsDuFormulaire,
       emprises: () => emprisesDe(ouvert.etat), batiments: () => batimentsDe(ouvert.etat), ecrire: (b, suite) => ecrireLeBatiment(atelier, b, suite), tenter: (action) => tenter(atelier, action),
-      decors: (b) => secteurDuBatiment(atelier, b)?.decors ?? SANS_DECOR, ecrireLesDecors: (b, decors) => ecrireLesDecors(atelier, b, decors),
+      secteur: (b) => secteurDuBatiment(atelier, b) ?? SANS_SECTEUR, ecrireLesDecors: (b, decors) => ecrireLesDecors(atelier, b, decors),
       estUnDecor: (id) => ouvert.etat.secteurs.some((s) => s.decors.some((d) => d.id === id)),
       rafraichir: () => basculer(atelier, estDInterieur(atelier.mode) && !atelier.interieur.actif() ? 'choisir' : atelier.mode),
     }),

@@ -13,7 +13,6 @@ import type { EffectOp } from '../../engine/flowCore';
 import { referentDeScene } from '../navireOps';
 import { membreParId, porteurDuFlow } from '../compagnies';
 import type { EffectEnv } from './environnement';
-import { effectTargets } from './cibles';
 import { equipageABord } from './equipage';
 
 /** La cotisation que l'op du monde `o` sollicite. MyEdO/game#5251 */
@@ -48,17 +47,16 @@ export function avecSaDuree(env: EffectEnv, e: EffectOp, jours: number): EffectO
   return { ...reste, untilTime: env.get().gameTime + Math.max(0, Math.round(jours)) * MINUTES_PER_DAY, ...(label ? { label } : {}) };
 }
 
-/** Combien d'âmes à bord tient le tirage d'un membre du bord, une face chacune : les héros vivants, l'effectif PNJ, puis la
+/** Combien d'âmes à bord tient le tirage d'un membre du bord, une face chacune : les héros vivants `heros`, l'effectif PNJ, puis la
  *  troupe du groupe. MDG 15 l.144, l.148 ; MDG 14 l.15 */
-export function amesDuBord(s: Jeu): number {
+export function amesDuBord(s: Jeu, heros: readonly Combatant[]): number {
   const { crew, troupe } = shipboardSouls(s);
-  return effectTargets(s, 'groupe').length + crew + troupe;
+  return heros.length + crew + troupe;
 }
 
 /** Le membre du bord que désigne la `face` d'un dé à `amesDuBord` faces : un héros, ou un membre sans fiche à son
  *  poste (`posteDuMembre`), que porte l'équipage collectif (`porteursABord`). MDG 15 l.144, l.148 ; MDG 14 l.15 */
-export function membreTire(get: Get, set: SetFn, face: number): { heros: Combatant } | { equipage: PorteurABord; poste: PosteDuBord } {
-  const heros = effectTargets(get(), 'groupe');
+export function membreTire(get: Get, set: SetFn, face: number, heros: readonly Combatant[]): { heros: Combatant } | { equipage: PorteurABord; poste: PosteDuBord } {
   return face <= heros.length ? { heros: heros[face - 1] }
     : { equipage: equipageABord(get, set), poste: posteDuMembre(get(), face - 1 - heros.length) };
 }

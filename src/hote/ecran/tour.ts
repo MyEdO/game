@@ -36,6 +36,7 @@ import {
   nomEnVue,
   porteurEnVue,
   renvoyable,
+  renvoyableDeLObjet,
   distanceEnMots,
   echelleDe,
   estContinue,
@@ -51,6 +52,7 @@ import {
   jaugesTenues,
   palierDeLaJauge,
   shipOfCrew,
+  ficheDeLaCoque,
 } from '../../noyau/index';
 import type { Catalogue, RaisonDuRefus, IconId, GesteDuNoyau, Echelle, Jeu, Combatant, RollVerb } from '../../noyau/index';
 import { avecSigne } from '../../lib/avecSigne';
@@ -113,7 +115,7 @@ function munitionsDeLActif(porteur: Combatant): Puce[] {
 function vehiculeDeLActif(combatants: Combatant[], c: Combatant, cat: Catalogue): Element[] {
   const coque = vehiculeDeBord(combatants, c, cat);
   if (!coque) return [];
-  const fiche = entreeDe('vehicles', coque.creatureId, cat);
+  const fiche = ficheDeLaCoque(coque, cat);
   const tenues = (id: string) => combatants.filter((x) => coque.crewIds?.includes(x.id) && fiche?.stations?.some((s) => s.bord?.id === id && s.station.id === x.station)).length;
   const piece = coque.postes?.find((p) => p.item.uid === c.mannedPoste?.item.uid);
   const refus = humanizeRefus(refusDeLaPiece(combatants, piece?.item.uid, cat), cat);
@@ -144,7 +146,7 @@ export function actifDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, ac
   const porteur = garanti(porteurParId(etat, actif.id), actif.id, 'actif du combat');
   const arme = armesDuCombattant(porteur, cat).tenues.map(({ arme: w, hand }): Puce => ({ ...puce(hand, t(`ecran.objet.${hand}`), w.label), icone: iconeDeLObjet(w, cat) }));
   const resolveTrapping = objetDuNarratif(etat.campaignNarratif, cat);
-  const recharge = rechargeDuTour(resolveTrapping, porteur, b, undefined, cat);
+  const recharge = rechargeDuTour(resolveTrapping, porteur, b, etat.scene, undefined, cat);
   const vers = recharge && armeDeLaRecharge(resolveTrapping, recharge.porteur, recharge.arme, b.combatants, cat);
   return {
     type: 'entite', id: actif.id, ton: 'neutre', nom: actif.nom,
@@ -323,7 +325,7 @@ export function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c
     if (k.ctx.spellId && barre.forme === 'ouverte') return ficheDuSort(etat, barre.active, k.ctx.spellId, action(o).coutAction, cat);
     const munition = k.ctx.ammoUid && items.find((i) => i.uid === k.ctx.ammoUid);
     if (!munition) return { detail: null };
-    const r = renvoyable('trappings', munition.trappingId, munition.label, cat);
+    const r = renvoyableDeLObjet(munition, munition.label, cat);
     const stock = nombre(unitesDeLObjet(munition));
     return { page: voletDuTerme(`munition/${munition.uid}`, r, iconeDeLObjet(munition, cat), cat, { parts: stock === null ? [] : [puce('nombre', stock, null)] }).page, detail: null };
   };

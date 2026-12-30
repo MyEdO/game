@@ -37,7 +37,7 @@ import {
   type MapRoute,
   type WorldMap,
 } from './worldMap';
-import { milieuxAuSite } from './milieuxDeLaCarte';
+import { milieuxAuSite, ouEnChemin, terrainDuSite } from './milieuxDeLaCarte';
 import { trouveDans } from '../engine/milieux';
 import { effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
 import { jetSurfaced } from './sieges';
@@ -52,13 +52,16 @@ type TableDeRencontre = EntreeDuDataset<'effectTables'>;
 export const GENRES_D_ETAPE = ['rencontreDeVoyageDuJour', 'rencontreDeVoyageAuChoix', 'rencontreDeVoyage', 'rencontreRetenue'] as const;
 const [DU_JOUR, AU_CHOIX, RENCONTRE, RETENUE] = GENRES_D_ETAPE;
 
+/** Les tables `ids`, au catalogue `cat`. */
+const tablesNommees = (ids: readonly string[], cat: Catalogue): TableDeRencontre[] => ids.map((id) => garanti(entreeDe('effectTables', id, cat), id, 'table de rencontre'));
+
+/** La table `table` vaut-elle à l'un des `milieux` ou de leurs milieux englobés (`trouveDans`) : sans lieu, partout. */
+const vautAux = (table: TableDeRencontre, milieux: readonly string[], cat: Catalogue): boolean => !table.lieu || trouveDans(milieux, [table.lieu.id], cat);
+
 /** Les tables `ids` qui valent au lieu `lieu` : sans lieu, en tout lieu ; sinon à leur lieu, ou à l'un de ses milieux
  *  englobés (`trouveDans`). CRB 076 l.183 ; Lustria 83 l.131 */
-function tablesAuLieu(ids: readonly string[], lieu: string, cat: Catalogue): TableDeRencontre[] {
-  return ids
-    .map((id) => garanti(entreeDe('effectTables', id, cat), id, 'table de rencontre'))
-    .filter((table) => table.lieu === undefined || trouveDans([lieu], [table.lieu.id], cat));
-}
+const tablesAuLieu = (ids: readonly string[], lieu: string, cat: Catalogue): TableDeRencontre[] =>
+  tablesNommees(ids, cat).filter((table) => vautAux(table, [lieu], cat));
 
 /** Les tables d'Étape `ids` qui valent au lieu `lieu` sous la catégorie `categorie` que tirent les Activités : une table
  *  sans catégorie se tire à chaque Étape, une table catégorisée à la seule sienne. EDOC 08 l.186 ; Lustria 83 l.108 */
@@ -118,8 +121,14 @@ const ENJEU_DU_JOUR = 'route-peripetie';
 /** L'enjeu du dé de rencontre de l'Étape. LSS 37 l.5 */
 const ENJEU_DE_L_ETAPE = 'etape-peripetie';
 
+/** L'enjeu du dé de rencontre d'un jour hors des routes. DSLF 113 l.5 */
+const ENJEU_EN_PLEINE_NATURE = 'pleine-nature-peripetie';
+
 /** L'id de la table du dé de rencontre de l'Étape sous le profil de voyage `profil`. */
 const tableDuDeDeLEtape = (profil: string) => `rencontre-de-l-etape-${profil}`;
+
+/** L'id de la table du dé de rencontre d'un jour hors des routes sous le profil de voyage `profil`. */
+const tableDuDeEnPleineNature = (profil: string) => `rencontre-en-pleine-nature-${profil}`;
 
 /** Le dé de l'Étape des `voyageurs` sous le `profil` de voyage qui en porte un (`cadence`), qui fait tirer l'une des
  *  `tables` à l'adresse `id`, son dé `inverse` ou non ; aucun sans table. LSS 37 l.5 ; Lustria 83 l.80 */
@@ -157,18 +166,50 @@ export function tableDuJourDuProfil(carte: WorldMap | null | undefined, route: M
   const milieux = lieu === 'riviere' ? [lieu] : route.horsPiste ? milieuxAuSite(carte, { route: route.id }, cat) : milieuxDesRoutes;
   for (const { table: { id }, ...tirage } of tablesDuJour) {
     const table = garanti(entreeDe('effectTables', id, cat), id, 'table du jour');
-    if (!table.lieu || trouveDans(milieux, [table.lieu.id], cat)) return { table, ...tirage };
+    if (vautAux(table, milieux, cat)) return { table, ...tirage };
   }
   return undefined;
 }
 
-/** Les rencontres du jour sur la route `route` : les tirages de la table de son profil de voyage (`tableDuJourDuProfil`),
+/** Les rencontres hors des routes que le profil de voyage de la route `route` de la carte `carte` y tire (`enPleineNature`), prise
+ *  à travers champs ou non (`contourne`), sous la règle optionnelle `voyage-en-pleine-nature` ; aucune sur une route tracée, ni où
+ *  le dé de péril est éteint (`MapRoute.perilDie`). DSLF 113 */
+export function rencontresEnPleineNature(carte: WorldMap | null | undefined, route: MapRoute, contourne: boolean | undefined, cat: Catalogue): (NonNullable<ProfilDeVoyage['enPleineNature']> & { profil: string }) | undefined {
+  if (!regle('voyage-en-pleine-nature', cat) || !(route.horsPiste || contourne) || (route.perilDie ?? carte?.params?.perilDie) === 0) return undefined;
+  const { id, enPleineNature } = profilDeVoyageDeLaRoute(carte, route.id, cat);
+  return enPleineNature && { ...enPleineNature, profil: id };
+}
+
+/** Le dé de rencontre du jour des `voyageurs` hors des routes, sur la route `route` (`rencontresEnPleineNature`), qui fait tirer
+ *  à l'adresse `id` la table du terrain où ils se tiennent alors (`tableDuTerrain`) ; aucun sur une route tracée. DSLF 113 l.5 */
+export function deEnPleineNature(get: Get, voyageurs: VoyageursDuTrajet, route: MapRoute, id: string): BuiltCascadeStep | undefined {
+  const { worldMap, catalogue } = get();
+  const rencontres = rencontresEnPleineNature(worldMap, route, trajetDEtape(get(), voyageurs)?.contourne, catalogue);
+  if (!rencontres) return undefined;
+  return tableStep({
+    id, kind: DU_JOUR, worldOwner: true, icon: 'interface/attention', label: t('step.rencontreDuJour'),
+    table: { tableId: tableDuDeEnPleineNature(rencontres.profil) },
+    stake: stakeRef('voyage', ENJEU_EN_PLEINE_NATURE, { values: { seuil: rencontres.cadence.seuil } }, catalogue),
+    meta: { enjeu: ENJEU_EN_PLEINE_NATURE, survenue: SURVENUE, tablesDuTerrain: [...rencontres.tables], tirageDeRencontre: `${id}-table`, ...metaDesVoyageurs(voyageurs) },
+  });
+}
+
+/** La table des `ids` que tirent les `voyageurs` là où ils se tiennent : la première du terrain de leur chemin (`terrainDuSite`),
+ *  la sans-lieu où la carte n'en dessine pas. DSLF 113 l.13-57 */
+function tableDuTerrain(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDuTrajet, ids: readonly string[]): TableDeRencontre[] {
+  const terrain = terrainDuSite(s.worldMap, ouEnChemin(s, voyageurs === 'groupe' ? undefined : voyageurs.compagnie), s.catalogue);
+  return tablesNommees(ids, s.catalogue).filter((table) => vautAux(table, terrain === undefined ? [] : [terrain], s.catalogue)).slice(0, 1);
+}
+
+/** Les rencontres du jour sur la route `route` : hors des routes, le seul dé de la pleine nature (`deEnPleineNature`) ; sinon les tirages de la table de son profil de voyage (`tableDuJourDuProfil`),
  *  sinon le dé du jour du modèle du héros référent (`perilDuJour`) ; aucune sous la règle des Étapes quand ce profil a le
  *  sien (`cadence`). LSS 37 l.7 */
 export function rencontresDuJour(get: Get, route: MapRoute, id: string): BuiltCascadeStep[] {
   const { party, catalogue, worldMap, travelPlan } = get();
   const referent = party.find((h) => !h.dead);
   if (!referent) return [];
+  const enPleineNature = deEnPleineNature(get, 'groupe', route, id);
+  if (enPleineNature) return [enPleineNature];
   const profil = profilDeVoyageDeLaRoute(worldMap, route.id, catalogue);
   if (regle('voyage-etapes', catalogue) && profil.cadence) return [];
   if (profil.tablesDuJour) {
@@ -225,19 +266,22 @@ const tablesDuDeDuJour = memoParIdentite((_cat: Catalogue) => {
   return tables;
 });
 
-/** La table du dé de rencontre de l'Étape, par profil de voyage qui en porte un (`cadence`). LSS 37 l.5 */
-const tablesDuDeDeLEtape = memoParIdentite((cat: Catalogue) => new Map(collectionDuCatalogue('profilsDeVoyage', cat).flatMap(({ id, cadence }): [string, TableStepDef][] => {
-  if (!cadence) return [];
-  const { die, seuil } = cadence;
-  return [[tableDuDeDeLEtape(id), {
-    label: t('step.rencontreDeLEtape'), die: deDeLaTableTiree({ die }),
-    rows: [
-      ...(seuil > die.n ? [{ id: 'aucune-avant', min: die.n, max: seuil - 1, label: t('tf.sansRencontre') }] : []),
-      { id: SURVENUE, min: seuil, max: die.n * die.sides, label: t('tf.rencontreSurvenue') },
-    ],
-    lines: (roll) => [roll >= seuil ? t('tf.rencontreSurvenue') : t('tf.sansRencontre')],
-  }]];
-})));
+/** La table du dé de cadence `cadence`, de libellé `label` : la rencontre survient au seuil et au-delà. LSS 37 l.5 ; DSLF 113 l.5 */
+const tableDeLaCadence = ({ die, seuil }: NonNullable<ProfilDeVoyage['cadence']>, label: TableStepDef['label']): TableStepDef => ({
+  label, die: deDeLaTableTiree({ die }),
+  rows: [
+    ...(seuil > die.n ? [{ id: 'aucune-avant', min: die.n, max: seuil - 1, label: t('tf.sansRencontre') }] : []),
+    { id: SURVENUE, min: seuil, max: die.n * die.sides, label: t('tf.rencontreSurvenue') },
+  ],
+  lines: (roll) => [roll >= seuil ? t('tf.rencontreSurvenue') : t('tf.sansRencontre')],
+});
+
+/** Les tables des dés de rencontre des profils de voyage : celui de l'Étape (`cadence`) et celui d'un jour hors des routes
+ *  (`enPleineNature`). LSS 37 l.5 ; DSLF 113 l.5 */
+const tablesDesCadences = memoParIdentite((cat: Catalogue) => new Map(collectionDuCatalogue('profilsDeVoyage', cat).flatMap(({ id, cadence, enPleineNature }): [string, TableStepDef][] => [
+  ...(cadence ? [[tableDuDeDeLEtape(id), tableDeLaCadence(cadence, t('step.rencontreDeLEtape'))] as [string, TableStepDef]] : []),
+  ...(enPleineNature ? [[tableDuDeEnPleineNature(id), tableDeLaCadence(enPleineNature.cadence, t('step.rencontreDuJour'))] as [string, TableStepDef]] : []),
+])));
 
 /** Joue la rencontre `rangee` de la table `table`, tirée au jet `jet`, pour les `voyageurs`. EDOC 08 l.182-233 */
 function jouerLaRencontre(get: Get, set: Set, table: TableDeRencontre, id: string, jet: JetDeRencontre, voyageurs: VoyageursDuTrajet): { applique: Applique } | undefined {
@@ -261,15 +305,17 @@ function jouerLaRencontre(get: Get, set: Set, table: TableDeRencontre, id: strin
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** LDB 51 l.208 ; CRB 076 l.183 ; LSS 37 l.5 */
+    /** LDB 51 l.208 ; CRB 076 l.183 ; LSS 37 l.5 ; DSLF 113 l.5 */
     [DU_JOUR]: (get, _set, step) => {
       const tiree = step.table?.result;
       if (!tiree) return {};
       const survenue = tiree.id === step.meta?.survenue;
       const applique = [entreeDeDonnee({ category: 'stakes', id: String(step.meta?.enjeu) }, { nature: 'rencontreDuJour', survenue })];
       if (!survenue) return { applique };
-      const ids = garanti(step.meta?.tablesDuJour, step.id, 'tables du jour') as string[];
-      const suite = etapeDeRencontre(get, voyageursDuMeta(step.meta), ids.map((id) => garanti(entreeDe('effectTables', id, get().catalogue), id, 'table du jour')), String(step.meta?.tirageDeRencontre), step.meta?.deInverse === true);
+      const voyageurs = voyageursDuMeta(step.meta);
+      const duTerrain = step.meta?.tablesDuTerrain as string[] | undefined;
+      const tables = duTerrain ? tableDuTerrain(get(), voyageurs, duTerrain) : tablesNommees(garanti(step.meta?.tablesDuJour, step.id, 'tables du jour') as string[], get().catalogue);
+      const suite = etapeDeRencontre(get, voyageurs, tables, String(step.meta?.tirageDeRencontre), step.meta?.deInverse === true);
       return { applique, insert: suite ? [suite] : [] };
     },
     /** Lustria 83 l.131 */
@@ -312,5 +358,5 @@ export const TABLES = {
       return jouerLaRencontre(get, set, table, step.chosen, jets[rangees.indexOf(step.chosen)], voyageursDuMeta(step.meta));
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
-  famillesTirables: [tablesDuDeDuJour, tablesDuDeDeLEtape],
+  famillesTirables: [tablesDuDeDuJour, tablesDesCadences],
 } satisfies FragmentDeTables;
