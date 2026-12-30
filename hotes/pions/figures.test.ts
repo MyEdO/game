@@ -50,6 +50,11 @@ describe('figurines depuis l’apparence de l’hôte', () => {
     expect(taille(1)).toBeCloseTo(taille(0), 0);
   });
 
+  it('donne un double menton à un gros, pas à un homme de carrure ordinaire', () => {
+    const menton = (build: number) => figurine({ ...humain([{ cle: { champ: 'tete', id: 'humain' }, label: 'Tête' }], { build }), deFace: true }, 'heros').includes('d="M-5.2,5Q');
+    expect([0, 0.5, 1].map(menton)).toEqual([false, false, true]);
+  });
+
   it('grandit un porteur de haute taille par les jambes plus que par la tête', () => {
     const [grand, petit] = [1.15, 0.85].map((stature) => humain([{ cle: { champ: 'tete', id: 'humain' }, label: 'Tête' }], { stature }));
     expect(hauteurDeLaFigurine(grand)).toBeGreaterThan(hauteurDeLaFigurine(petit));
