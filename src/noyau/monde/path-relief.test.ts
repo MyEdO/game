@@ -87,6 +87,10 @@ describe('la projection d’un corps par-dessus un bord', () => {
     });
   });
 
+  it('dans l’eau, le corps projeté y glisse (LDB 09 l.374)', () => {
+    expect(pushAway(relief(['~~~']), EST, { x: 0, y: 0 }, 2, libre)).toMatchObject({ dest: { x: 2, y: 0 }, pushed: 2, heurte: null });
+  });
+
   it.each<[string, Scene, Pt, 'obstacle' | null]>([
     ['une falaise qui monte', relief(['004']), { x: 1, y: 0 }, 'obstacle'],
     ['un mur au bord de l’étage', { ...relief(['000'], ['33.']), walls: [{ x: 1, y: 0, side: 'E', z: 1 }] } as Scene, { x: 1, y: 0, z: 1 }, 'obstacle'],

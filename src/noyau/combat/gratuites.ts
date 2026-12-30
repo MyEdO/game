@@ -69,7 +69,7 @@ import { tirerALaVapeur } from '../airVoyageFlow';
 import { armeDeChoc } from '../conduiteDeCoque';
 import { regimeDeLImparfaite } from '../../engine/contrecoup';
 import type { ContrecoupEnJeu } from '../../engine/contrecoup';
-import { moveReachFor, pullToward } from '../monde/path';
+import { reachable, pullToward } from '../monde/path';
 import { distanceEntre } from '../../engine/grid';
 import { expectedDamage } from '../monde/aiSpellValue';
 import { bus, EVT } from '../bus';
@@ -314,7 +314,7 @@ export function rejoindreAuContact(get: Get, set: SetFn, mover: Combatant, targe
   const { battle, scene, catalogue: cat } = get();
   if (!battle || !scene || !mover.pos || auContact(scene, mover, target, cat)) return;
   const geom = mountOf(battle, mover) ?? mover;
-  const dest = bestAdjacentReachable(moveReachFor(geom, scene, mover.pos, scene.dimensions.w * scene.dimensions.h, moveEnv(scene, battle, geom, cat), cat), scene, geom, target, cat);
+  const dest = bestAdjacentReachable(reachable(scene, mover.pos, scene.dimensions.w * scene.dimensions.h, moveEnv(scene, battle, geom, cat), cat), scene, geom, target, cat);
   if (!dest) return;
   placerLeCouple(battle, scene, mover, dest, cat);
   set({ battle: { ...battle } });

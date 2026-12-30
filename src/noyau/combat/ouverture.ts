@@ -418,7 +418,7 @@ function installerLesCorps({ get, scene, cat, resolveTrapping, sortie }: Ouvertu
   }
   for (const c of combatants) {
     const bord = vehiculeDeBord(combatants, c, cat);
-    if (bord?.pos) c.pos = { ...bord.pos };
+    if (bord?.pos) placeCombatant(c, scene, bord.pos, cat, { combatants });
   }
   // L'altitude de chaque véhicule, à lui et à son équipage : celle du vol pour l'appareil du groupe, sinon celle de son entité.
   for (const v of combatants.filter(isVehicle)) {
@@ -426,7 +426,7 @@ function installerLesCorps({ get, scene, cat, resolveTrapping, sortie }: Ouvertu
     poserLAltitude(combatants, v, duVol ?? v.altitude ?? 0);
   }
   // `placeCombatant` stampe `pos.h`, le relief que lisent la distance verticale et le tir en contrebas.
-  for (const c of combatants) if (c.pos) placeCombatant(c, scene, c.pos, cat);
+  for (const c of combatants) if (c.pos) placeCombatant(c, scene, c.pos, cat, { combatants });
   const station = { idNeuf: get().forgerUnId, catalogue: cat };
   for (const c of combatants) sortie.push(...accorderLaStation(combatants, c, station));
 }

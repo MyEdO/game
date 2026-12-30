@@ -64,7 +64,7 @@ import { motifDeSeparation } from '../monde/shipPostes';
 import { provenanceDuCoup } from '../planDeNavire';
 import { quiDefend } from '../conduiteDeCoque';
 import { seLargue } from '../../engine/weaponGroup';
-import { moveReachFor, enCourant, pathTo, tileKey } from '../monde/path';
+import { reachable, enCourant, pathTo, tileKey } from '../monde/path';
 import { moveEnv } from '../monde/combatGeometry';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { revealPurpose } from '../effets/journal';
@@ -514,7 +514,7 @@ export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target
     const echelle = echelleDe(scene);
     const env = enCourant(enMarche);
     const budget = budgetDeCharge(battle, active, target, echelle, cat);
-    const reach = moveReachFor(geom, scene, active.pos!, budget, env, cat);
+    const reach = reachable(scene, active.pos!, budget, env, cat);
     const dest = bestAdjacentReachable(reach, scene, geom, tgtGeom, cat);
     if (!dest) return { kind: 'bloque', reason: { motif: 'chargeHorsPortee' } };
     return { kind: 'charge', dest, path: pathTo(scene, active.pos!, dest, env, cat) ?? [], adv: chargeAdvantage(mouvementDeMarche(battle, active, get().catalogue), distanceAuSol(scene, { ...geom, pos: active.pos! }, { ...target, pos: target.pos! }, cat), budget, echelle) };

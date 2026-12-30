@@ -10,14 +10,14 @@ import { epreuveDeRoute } from '../fiche';
 import { puce, boutonDeGeste } from '../elements';
 import type { Choix, Element, Entite, Plan, PionDuPlan, PointDuPlan, Ton } from '../elements';
 
-/** Le nom du mode `m` d'un trajet, et l'allure de l'attelage qui le fait ou la machine qu'on pousse. */
+/** Le nom du mode `m` d'un trajet, et l'allure de l'attelage qui le fait, la machine ou la rame qu'on pousse. */
 const nomDuMode = (m: TrajetEnVue['modes'][number]): string => {
-  const allure = m.allure === null ? m.rythme && t('ecran.bien.vapeurForcee') : allureLabel(m.allure);
+  const allure = m.allure === null ? m.rythme && t(m.kmh === null ? 'ecran.carte.rameForcee' : 'ecran.bien.vapeurForcee') : allureLabel(m.allure);
   return allure ? t('ecran.carte.allure', { mode: m.mode.nom, allure: allure.toLowerCase() }) : m.mode.nom;
 };
 
 /** Ce que le mode `m` ajoute à l'id de son véhicule, pour un hôte qui nomme chaque choix : l'allure ou le rythme forcé. */
-export const conduiteDuMode = ({ allure, rythme }: TrajetEnVue['modes'][number]): string | null => allure ?? (rythme ? `vapeur-${rythme}` : null);
+export const conduiteDuMode = ({ allure, rythme, kmh }: TrajetEnVue['modes'][number]): string | null => allure ?? (rythme ? `${kmh === null ? 'rame' : 'vapeur'}-${rythme}` : null);
 
 /** Le mode `m` d'un trajet en clair : son nom (`nomDuMode`), la vitesse d'un véhicule possédé et le Test de sa machine, ses jours de route, les vivres qui y manquent et le prix de son passage. */
 export const libelleDuMode = (m: TrajetEnVue['modes'][number], cat: Catalogue): string =>

@@ -19,7 +19,7 @@
  * Test d'Exposition par la couture de l'Effet de scène (`effets/exposition.openWaterExposure`), sous le `kind`
  * propre à la descente (`fleuveExposition`) ; tables hydriques : `engine/waterExposure.ts`.
  */
-import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, entreeOfferteDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import {
   avecLaRouteFinie,
   navireAmarreAilleurs,
@@ -119,6 +119,9 @@ import {
 } from '../engine/shipCritical';
 import { apresLaReparation } from '../engine/critiquesAuRegistre';
 import { ouvrirLesCritiques, type FileDeCritiques } from './critiqueDeNavire';
+import { palierDuJet } from '../engine/tests';
+import { testDeRegle } from '../engine/reglesChiffrees';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { etapeDuVentVariable, forceDuJour } from './ventVariable';
 import { stepDetail, stepPrecision } from './rollSeam';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
@@ -148,6 +151,8 @@ const SPEC = { constructionBateaux: 'construction-de-bateaux', charpentier: 'cha
 
 /** État FLUVIAL d'un TravelPlan (route `river`) — persiste avec le plan. */
 export interface RiverVoyageState {
+  /** Ordre du départ : forcer la rame chaque jour (`etapeDeLaRameForcee`). CRB 032 l.69 */
+  rameForcee?: true;
   /** Force du vent du jour et sa direction relative, tirées à l'aube (`etapesDuVent`) : absentes avant la première.
    *  MSRC 07 l.21 */
   windForce?: string;
@@ -190,10 +195,12 @@ export interface RiverRecapChrome {
 
 /** Entrées de VITESSE d'une journée fluviale, figées au build de la cascade du jour (vent) et
  *  complétées par les appliers (dérive de perte de contrôle, louvoyage manqué → pourcentageDuVent annulé).
- *  Le km final = `riverDayKm(baseKm, pourcentageDuVent, agilityFactor)` ou `riverDriftKm(baseKm)` si dérive —
+ *  Le km final = `riverDayKm(baseKm + kmForces, pourcentageDuVent, agilityFactor)` ou `riverDriftKm(baseKm)` si dérive —
  *  EXACTEMENT le calcul de l'ancien `resolveRiverDay`. */
 export interface RiverDayContext {
   baseKm: number;
+  /** Les km que la rame forcée ajoute à `baseKm`, hors dérive. CRB 032 l.69 */
+  kmForces?: number;
   /** % de vitesse du vent (Tableau des vents) — annulé par un louvoyage manqué (`fleuveVirementDeBord`). */
   pourcentageDuVent: number;
   /** Dérive DÉJÀ certaine à l'ouverture (Calme/hors de contrôle/gréement brisé) — les appliers la
@@ -264,7 +271,7 @@ export function vitesseDeDescente(route: MapRoute, mode: TravelMode, coque: Comb
   return avarie.bloque ? Math.max(0, normale + mMod) : mApresAvarie(normale, avarie);
 }
 
-export function buildRiverPlan(get: Get, routeId: string, fromPlaceId: IdDeLieu, toPlaceId: IdDeLieu, route: MapRoute, mode: TravelMode, opts: { cadence?: VoyageCadence } = {}): TravelPlan | null {
+export function buildRiverPlan(get: Get, routeId: string, fromPlaceId: IdDeLieu, toPlaceId: IdDeLieu, route: MapRoute, mode: TravelMode, opts: { cadence?: VoyageCadence; rythme?: number } = {}): TravelPlan | null {
   const etat = get();
   const coque = coqueDeDescente(etat, route, mode, etat.catalogue);
   if (!coque) return null;
@@ -273,7 +280,7 @@ export function buildRiverPlan(get: Get, routeId: string, fromPlaceId: IdDeLieu,
     routeId, fromPlaceId, toPlaceId, mode, hoursPerDay: 24, km: route.km, kmDone: 0, interrupted: false,
     orders,
     vehicle: coque,
-    river: { daysAfloat: 0 },
+    river: { daysAfloat: 0, ...(opts.rythme ? { rameForcee: true as const } : {}) },
   };
 }
 
@@ -325,6 +332,31 @@ function barreDuJour(get: Get): { test: { skill: RefDesignee }; groupe: GroupeDu
   const rameur = riverPropulsion(travelPlan?.vehicle, catalogue).propulsion.vent === 'autres'
     ? membreAuTest(membres.filter((h) => peutTenter(h, test, catalogue)), test, 'meilleur', catalogue) : undefined;
   return { test, groupe: { membres, ...(rameur ? { impose: rameur } : {}) } };
+}
+
+/** La règle de la rame forcée, `undefined` quand le cœur n'en offre pas. CRB 032 l.69 */
+const mouvementForceALaRame = (cat: Catalogue) => entreeOfferteDe('regles', 'forcer-la-rame', cat)?.mouvementForce;
+
+/** Le Mouvement qu'une réussite gagne à forcer la rame de `coque`, `undefined` sans la règle ou hors de la propulsion que mène la
+ *  Compétence de son Test. CRB 032 l.69 */
+export function rameAForcer(coque: CombatantEnVoie | null | undefined, cat: Catalogue): number | undefined {
+  const force = mouvementForceALaRame(cat);
+  return coque && force && riverPropulsion(coque, cat).propulsion.skill.id === testDeRegle('forcer-la-rame', 'forcer', cat).skill.id ? force.reussite : undefined;
+}
+
+/** Le Test du rameur du jour quand le départ a commandé de forcer la rame : `undefined` sans cet ordre, sans la règle ou sans
+ *  avirons. CRB 032 l.69 */
+function etapeDeLaRameForcee(get: Get): BuiltCascadeStep | undefined {
+  const { travelPlan, catalogue } = get();
+  const force = mouvementForceALaRame(catalogue);
+  if (!travelPlan?.river?.rameForcee || !force || !rameAForcer(travelPlan.vehicle, catalogue)) return undefined;
+  const { difficulty, skill } = testDeRegle('forcer-la-rame', 'forcer', catalogue);
+  return monoStep({
+    id: RAME_FORCEE, kind: RAME_FORCEE, icon: 'voyage/barge',
+    label: composeRollLabel(undefined, t('sv.forcePace'), { skill }, catalogue),
+    difficulty, groupe: barreDuJour(get).groupe, test: { skill }, ligne: { whenHolds: conditionsTenues(get()) },
+    stake: stakeRef('voyage', RAME_FORCEE, { values: { reussite: force.reussite, stupefiante: force.stupefiante, condition: refLabel('etats', force.etat, undefined, catalogue) } }, catalogue),
+  }, catalogue);
 }
 
 /**
@@ -400,6 +432,7 @@ function ouvrirLaJournee(get: Get, set: Set, route: MapRoute, secourue = false):
 const ventDuJour = (river: RiverVoyageState): { force: string; direction: RiverWindDirId } =>
   ({ force: garanti(river.windForce, 'windForce', 'force du vent du jour'), direction: garanti(river.windDir, 'windDir', 'direction du vent du jour') });
 
+const RAME_FORCEE = 'fleuve-forcer-la-rame';
 const HORS_DE_CONTROLE = 'hors-de-controle';
 const ECHOUE = 'echoue';
 const NAUFRAGE = 'naufrage';
@@ -525,6 +558,8 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
     return { steps, log: logs };
   }
 
+  if (!get().travelPlan?.river?.day?.forceDrift) pousseSi(steps, etapeDeLaRameForcee(get));
+
   // MSRC 07 l.13/15/38/41
   const { navDerive } = navigationDuJour(get);
   const navigation = etapeDeBarre(get, {
@@ -602,7 +637,7 @@ function partDuJour(get: Get): number {
 /** Les kilomètres que la journée au contexte `ctx` fait descendre : à la dérive, ou au vent et à la barre. MSRC 07 l.11-41 */
 const kmDuJour = (get: Get, ctx: RiverDayContext | undefined): number => (ctx?.forceDrift
   ? riverDriftKm(ctx.baseKm, get().catalogue) * partDuJour(get)
-  : riverDayKm(ctx?.baseKm ?? 0, ctx?.pourcentageDuVent ?? 0, partDuJour(get)));
+  : riverDayKm((ctx?.baseKm ?? 0) + (ctx?.kmForces ?? 0), ctx?.pourcentageDuVent ?? 0, partDuJour(get)));
 
 /** Le bateau du trajet passe hors de contrôle. MSRC 07 l.41 */
 const perdreLeControle = (get: Get, set: Set): Applique =>
@@ -1163,7 +1198,7 @@ export function subirLePeril(get: Get, set: Set, perilId: string): EntreeDuJourn
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  FORCE_DU_VENT, DIRECTION_DU_VENT, VENT_DU_FLEUVE, RIVER_EXPOSURE_KIND, 'fleuveReparationDeCommande', 'fleuveNavigation', 'fleuveVirementDeBord', 'fleuveChavirage', 'fleuveRedressement',
+  FORCE_DU_VENT, DIRECTION_DU_VENT, VENT_DU_FLEUVE, RAME_FORCEE, RIVER_EXPOSURE_KIND, 'fleuveReparationDeCommande', 'fleuveNavigation', 'fleuveVirementDeBord', 'fleuveChavirage', 'fleuveRedressement',
   'fleuveGreement', 'fleuveTestDePeril', 'fleuveChoixDObstacle', OBJETS_DU_BARRAGE, ENCOMBREMENT_DU_BARRAGE, 'fleuvePerilNavigation', 'fleuveReparationDeBreche',
   'fleuveDetectionDePeril', 'fleuveEcluse', 'fleuveManoeuvreDEcluse', CHOC_A_L_ECLUSE, PORTE_DE_L_ECLUSE, TRAVAUX_DE_LA_PORTE, HEURES_DES_TRAVAUX, BLESSURES_DE_LA_PORTE, AMENDE_DE_L_ECLUSE, 'fleuveEchouageForce', 'fleuve-reparation-temporaire', ENDURANCE_DU_BARRAGE, BLESSURES_DU_BARRAGE,
   CHANCE_DE_PERIL, CHANCE_DE_BRECHE, CHANCE_D_ECHOUAGE, BLESSURES_DU_CALFATAGE,
@@ -1187,6 +1222,19 @@ const APPLIERS = {
       : { windForce: forceDuJour(riverForces(catalogue), river.windForce, steps) };
     set({ travelPlan: { ...plan, river: { ...river, ...vent, ventDu: undefined } } });
     return { insert: ouvrirLaJournee(get, set, route) };
+  },
+  /** L'embarcation gagne le Mouvement du jour, le rameur son État. CRB 032 l.69 */
+  [RAME_FORCEE]: (get, set, step, rameur) => {
+    const { worldMap, catalogue } = get();
+    const force = mouvementForceALaRame(catalogue);
+    if (!step.result || !rameur || !force) return;
+    const applique: EntreeDuJournal[] = [];
+    if (step.result.success) {
+      const m = palierDuJet(step.result.sl, step.result.roll ?? null, catalogue) === 'stupefiant' ? force.stupefiante : force.reussite;
+      patchDay(get, set, { kmForces: m * baseHoursPerDay(garanti(worldMap, RAME_FORCEE, 'carte de la descente')) });
+      applique.push(entreeDeCompte({ flux: 'voyage', quoi: 'rythmeForce', m }));
+    }
+    return { applique: [...applique, ...poserLEtat(rameur, force.etat.id, 1, catalogue, { auteur: null, source: { entite: { kind: 'regle', id: 'forcer-la-rame' } } })] };
   },
   [RIVER_EXPOSURE_KIND]: (get, _set, step) => {
     if (!step.result) return {};

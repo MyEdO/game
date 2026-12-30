@@ -860,9 +860,9 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
     hurleur: { combattants: () => { const c = ordinaire({ traits: [{ id: 'hurlement-fantomatique', value: 40 }] }); poserLElan(c, 5); return auContact(c, adversaire(1, 4, 5, { characteristics: { ...PROFIL, 'capacite-de-combat': 5, agilite: 5 } })); } },
     meneur: { combattants: () => { const c = ordinaire(); poserLElan(c, 1); return auContact(c, adversaire(1, 4, 5), allie(3, 6)); } },
     devotDeKhaine: { combattants: () => auContact(ordinaire({ traits: [{ id: 'cri-de-guerre-de-khaine' }, { id: 'sang-verse-pour-khaine' }] }), adversaire(1, 4, 5), adversaire(2, 4, 4)) },
+    volantSousLesTirs: { combattants: () => [ordinaire({ traits: [{ id: 'vol', value: 20 }] }), pion('adversaire-1', 'heros', 28, 5, ['arc'])], scene: plaine(30) }, noyeAuContact: { combattants: () => [ordinaire(), blesse(allie(4, 6), 10, COND.inconscient), adversaire(1, 10, 9)], scene: { layers: plaine(12, (x) => (x === 4 ? 'eau' : 'herbe')).layers } },
     metamorphe: { combattants: () => auContact(ordinaire({ traits: [{ id: 'metamorphose', value: 40 }] }), adversaire(1, 4, 5)) },
-    sousUnGesteOffert: { combattants: () => [ordinaire(), adversaire(1, 9, 5)], preparer: () => subirLeSort(banc, sortNomme('feux-follets')) },
-    sousUnGesteGratuit: { combattants: () => [ordinaire(), adversaire(1, 9, 5, REDOUTABLE)], preparer: () => subirLeSort(banc, sortNomme('malice-de-ranald'), 10) },
+    sousUnGesteOffert: { combattants: () => [ordinaire(), adversaire(1, 9, 5)], preparer: () => subirLeSort(banc, sortNomme('feux-follets')) }, sousUnGesteGratuit: { combattants: () => [ordinaire(), adversaire(1, 9, 5, REDOUTABLE)], preparer: () => subirLeSort(banc, sortNomme('malice-de-ranald'), 10) },
     // Un combat que seul un scénario ouvre : deux navires, un bélier.
     navireAuLarge: { combattants: () => duel((navire) => { banc.setState((s) => ({ facing: { ...s.facing, [navire.id]: 'E' } })); }) },
     navireABordee: { combattants: () => duel((navire) => { navire.pos = { x: 6, y: 3 }; banc.setState((s) => ({ facing: { ...s.facing, [navire.id]: 'E' } })); }) },

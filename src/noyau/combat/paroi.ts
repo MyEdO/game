@@ -56,7 +56,7 @@ export function gravir(get: Get, set: Set, c: Combatant, arrivee: Pt, metres: nu
   const total = metresDEscalade(scene, c.pos, arrivee), avant = c.escalade?.gravis ?? 0;
   const gravis = Math.min(total, Math.max(0, avant + (retour ? -metres : metres)));
   const franchie = gravis === total && !retour && !arriveeOccupee(scene, battle, c, arrivee, cat);
-  if (franchie) placeCombatant(c, scene, arrivee, cat);
+  if (franchie) placeCombatant(c, scene, arrivee, cat, battle);
   if (franchie || gravis === 0) c.escalade = undefined;
   else c.escalade = { arrivee: { ...arrivee }, gravis };
   const fait = evDuGeste('deplacement', { id: c.id, nom: nomDe(c) }, { verbe: 'grimper', metres: Math.abs(gravis - avant), reste: retour ? gravis : total - gravis });
@@ -74,7 +74,7 @@ export function lacherPrise(get: Get, set: Set, c: Combatant, etat?: string): vo
   if (etat !== undefined && !entreeDe('regles', FICHE, cat)?.lachePrise?.some((id) => id === etat)) return;
   const appui = appuiSousLaParoi(scene, c.pos, escalade.arrivee, escalade.gravis, (p) => !arriveeOccupee(scene, battle, c, p, cat), cat);
   c.escalade = undefined;
-  if (appui) placeCombatant(c, scene, appui.to, cat);
+  if (appui) placeCombatant(c, scene, appui.to, cat, battle);
   bus.emit(EVT.SCENE_DIRTY);
   if (!appui || c.dead) return;
   runCombatFlow({ get, set, target: c, caster: c, label: libelleDeLEntite(SOURCE, cat), opsCtx: { source: SOURCE, auteurId: null } },

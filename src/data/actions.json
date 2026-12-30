@@ -475,6 +475,27 @@
     "rendu": null
   },
   {
+    "id": "sauvetage-d-un-noye",
+    "type": "actions",
+    "label": "Secourir un noyé",
+    "icon": "nautique/natation",
+    "surface": "gestes",
+    "gate": "action-libre-hors-frenesie",
+    "run": "secourirUnNoye",
+    "candidates": "cibles-noyees",
+    "coutAction": "action",
+    "rule": {
+      "id": "nage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 157,
+      "note": "CRB 032 l.49"
+    },
+    "rendu": null
+  },
+  {
     "id": "usage-objet",
     "type": "actions",
     "label": "Utiliser un objet",
@@ -851,6 +872,46 @@
       "book": "lords-of-stone-and-steel",
       "page": 57,
       "note": "LSS 38 l.15, l.25"
+    },
+    "rendu": null
+  },
+  {
+    "id": "rester-en-vol",
+    "type": "actions",
+    "label": "Rester en vol",
+    "icon": "nautique/vent",
+    "surface": "situation",
+    "gate": "vol-a-tenir",
+    "run": "basculerLeVol",
+    "coutAction": "gratuit",
+    "rule": {
+      "id": "tir-en-vol",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 343,
+      "note": "LDB 85 l.433"
+    },
+    "rendu": null
+  },
+  {
+    "id": "fin-de-vol",
+    "type": "actions",
+    "label": "Se poser",
+    "icon": "nautique/vent",
+    "surface": "situation",
+    "gate": "vol-a-finir",
+    "run": "basculerLeVol",
+    "coutAction": "gratuit",
+    "rule": {
+      "id": "tir-en-vol",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 343,
+      "note": "LDB 85 l.433"
     },
     "rendu": null
   },
@@ -1385,7 +1446,8 @@
     "gate": [
       "monte",
       "mouvement-intact",
-      "hors-verrou-d-etat"
+      "hors-verrou-d-etat",
+      "au-sol"
     ],
     "run": "mettrePiedATerre",
     "coutAction": "mouvement",

@@ -885,10 +885,10 @@ export function jouerLesFinsDEffet(get: Get, set: SetFn, c: Combatant, echus: re
 /** Un effet d'`echus` ouvrait à `c` le terrain infranchissable (`offTerrainMod`) où il se tient, et rien d'autre ne le lui
  *  ouvre : ses drapeaux de position se reposent (`placeCombatant`), et il y est immergé. LDB 42 l.33 ; MSRC 16 l.7-9 */
 function quitterSonTerrain(get: Get, set: SetFn, c: Combatant, echus: readonly ActiveEffect[]): void {
-  const { scene, catalogue: cat } = get();
+  const { battle, scene, catalogue: cat } = get();
   const ouverts: readonly string[] = echus.flatMap((e) => (e.passive ?? []).flatMap((o) => (o.op === 'offTerrainMod' ? [o.terrain.id] : [])));
   if (!scene || !c.pos || !ouverts.length) return;
-  placeCombatant(c, scene, c.pos, cat);
+  placeCombatant(c, scene, c.pos, cat, battle);
   const sol = terrainSousLeCorps(scene, c.pos, cat);
   if (!ouverts.includes(sol) || terrainEntree(sol, cat)?.walkable || requiredTerrains(c, cat, () => largeurDeLEtendue(scene, c.pos!)).includes(sol)) return;
   openWaterExposure(get, set, [c], { mode: 'immersion' });

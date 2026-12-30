@@ -119,6 +119,7 @@ import { TABLES as medicFlow } from './medicFlow';
 import { TABLES as etalLotFlow } from './etalLotFlow';
 import { TABLES as consumableFlow } from './consumableFlow';
 import { TABLES as enfants } from './enfants';
+import { TABLES as nage } from './nage';
 import { TABLES as sites } from './sites';
 import { TABLES as summonFlow } from './summonFlow';
 import { TABLES as naissances } from './naissances';
@@ -238,6 +239,7 @@ function assembler() {
     voyageEnMer.appliers,
     shipManeuver.appliers,
     shipwreck.appliers,
+    nage.appliers,
     sites.appliers,
     tavernFlow.appliers,
     siegerEnVille.appliers,

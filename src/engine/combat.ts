@@ -52,6 +52,7 @@ import {
 } from './tests';
 import { jeterDOffice } from './relanceTenue';
 import { EFFET_BATTU } from './effetsActifs';
+import { sujetDansLEau } from './nage';
 import { campOf } from './relations';
 import {
   bonus,
@@ -542,7 +543,7 @@ export function defaultParryWeapon(c: Combatant, cat: Catalogue = catalogueDuPro
 export function defenseBaseValue(c: Combatant, mode: DefenseMode, weapon: Weapon | undefined = undefined, sub: SubstitutionJetee | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
   if (mode === 'substituee') return sub?.base ?? 0;
   if (mode === 'parade') return combatBaseValue(c, 'melee', weapon ?? defaultParryWeapon(c, cat), { ...EN_OPPOSITION, cat });
-  return skillBaseValue(c, { skill: { id: 'esquive' }, characteristic: 'agilite' }, cat);
+  return skillBaseValue(c, sujetDEsquive(c, cat), cat);
 }
 
 /**
@@ -560,9 +561,9 @@ export function defenseValueMods(c: Combatant, mode: DefenseMode, weapon: Weapon
  *  mêmes, de la Compétence de `sub`. */
 export function defenseValueModParts(c: Combatant, mode: DefenseMode, weapon: Weapon | undefined = undefined, cat: Catalogue = catalogueDuProcessus(), sub: SubstitutionJetee | undefined = undefined): ModLine[] {
   if (mode === 'parade') return combatValueModParts(c, 'melee', weapon ?? defaultParryWeapon(c, cat), cat);
-  const competence = mode === 'esquive' ? ESQUIVE : sub?.competence;
+  const competence = mode === 'esquive' ? sujetDEsquive(c, cat).skill : sub?.competence;
   if (!competence) return [];
-  const carac = mode === 'esquive' ? 'agilite' : effectiveSkillCharKey(c, sujetEmploye(c, { skill: competence }, cat), undefined, cat);
+  const carac = mode === 'esquive' ? defenseTestChar(c, mode, cat) : effectiveSkillCharKey(c, sujetEmploye(c, { skill: competence }, cat), undefined, cat);
   return [
     ...skillModParts(c, competence, undefined, cat),
     ...passiveTestModParts(c, carac, {}, cat).map((m) => passivePartLine(m, montantDuTestMod(m), cat)),
@@ -589,8 +590,11 @@ export const ESQUIVE = { id: 'esquive' } as const;
 
 /** Test d'une défense Parade ou Esquive, la même arme que `defenseBaseValue`. LDB 13 l.161-167 */
 function testDeDefenseArmee(c: Combatant, mode: ModeDeDefenseArmee, weapon: Weapon | undefined, cat: Catalogue): TestDesigne {
-  return mode === 'parade' ? attackTestOf(c, weapon ?? defaultParryWeapon(c, cat), 'melee', { ...EN_OPPOSITION, cat }) : { skill: { ...ESQUIVE } };
+  return mode === 'parade' ? attackTestOf(c, weapon ?? defaultParryWeapon(c, cat), 'melee', { ...EN_OPPOSITION, cat }) : { skill: sujetDEsquive(c, cat).skill };
 }
+
+/** Le sujet du Test d'Esquive de `c`, la nage à sa place dans l'eau (`sujetDansLEau`). CRB 032 l.47 */
+const sujetDEsquive = (c: Combatant, cat: Catalogue) => sujetDansLEau(c, { skill: { ...ESQUIVE }, characteristic: 'agilite' as CharKey | undefined }, cat);
 
 /** Détail d'un jet (pour l'affichage : base, modificateurs, cible, d100 et DR). */
 // Le modificateur étiqueté (`ModLine`) est défini dans `types.ts` — FORME UNIQUE, lisible des
@@ -1313,7 +1317,7 @@ export function defenseModifiers(
   const etat: EtatTestCtx = {
     ...(sub
       ? { skill: sub.competence, characteristic: effectiveSkillCharKey(defender, sujetEmploye(defender, { skill: sub.competence }, cat), undefined, cat) }
-      : { skill: mode === 'parade' ? { id: weaponSkillId('melee'), spec: testDeDefenseArmee(defender, mode, weapon, cat).skill?.spec } : mode === 'esquive' ? { id: 'esquive' } : undefined, characteristic: defenseTestChar(mode) ?? undefined }),
+      : { skill: mode === 'parade' ? { id: weaponSkillId('melee'), spec: testDeDefenseArmee(defender, mode, weapon, cat).skill?.spec } : mode === 'esquive' ? sujetDEsquive(defender, cat).skill : undefined, characteristic: defenseTestChar(defender, mode, cat) ?? undefined }),
     ...(vsWeapon?.type === 'melee' ? { contexte: 'oppositionDeMelee' as const } : {}), autrePartie: defenseEnv?.autrePartie,
   };
   out.mods.push(...conditionModLines(defender, etat, cat));
@@ -1334,15 +1338,15 @@ export function defenseModifiers(
     if (!parante.resolveChar) out.modsDR.push(...activeCharTestDRParts(defender, 'capacite-de-combat', { weaponHand: parante.hand, deuxMains: parante.hands === 2 }, cat));
   }
   if (mode !== 'substituee' && defender.dualStrikeDefensePenalty) out.mods.push({ label: 'Maniement deux armes', value: defender.dualStrikeDefensePenalty, famille: 'jet', ref: RULE_REF['combat-deux-armes'] }); // LDB 10 l.773
-  out.mods.push(...weatherTestMods(defender.envWeather, defenseTestChar(mode), cat)); // EDOC 8 l.82
-  out.mods.push(...precipitationTestMods(defender.envPrecipitation, defenseTestSkill(mode), cat)); // MDG 13 l.185
+  out.mods.push(...weatherTestMods(defender.envWeather, defenseTestChar(defender, mode, cat), cat)); // EDOC 8 l.82
+  out.mods.push(...precipitationTestMods(defender.envPrecipitation, defenseTestSkill(defender, mode, cat), cat)); // MDG 13 l.185
   return out;
 }
 
 /** Compétence RÉELLE d'un mode de défense (Parade = Corps à corps, Esquive = Esquive) — clé du canal de
  *  Précipitations (MDG 13 l.187-200). Une Compétence substituée n'en désigne aucune. */
-function defenseTestSkill(mode: DefenseMode): RefDesignee | undefined {
-  return mode === 'parade' ? { id: 'corps-a-corps' } : mode === 'esquive' ? { id: 'esquive' } : undefined;
+function defenseTestSkill(c: Combatant, mode: DefenseMode, cat: Catalogue): RefDesignee | undefined {
+  return mode === 'parade' ? { id: 'corps-a-corps' } : mode === 'esquive' ? sujetDEsquive(c, cat).skill : undefined;
 }
 
 /** Le jet est-il le Test d'attaque, ou un Test de défense de Corps à corps ? LDB 13 l.183 ; LDB 62 l.248. */
@@ -1352,8 +1356,10 @@ function testDArmeOuDeCorpsACorps(b: Pick<RollBreakdown, 'mode'>): boolean {
 
 /** Caractéristique RÉELLE d'un mode de défense (Parade = Test de CC, Esquive = Agilité) — pour le canal météo
  *  « Tests physiques » (EDOC 8 l.82). Une Compétence substituée n'en désigne aucune : `null`. */
-function defenseTestChar(mode: DefenseMode): CharKey | null {
-  return mode === 'parade' ? 'capacite-de-combat' : mode === 'esquive' ? 'agilite' : null;
+function defenseTestChar(c: Combatant, mode: 'esquive', cat: Catalogue): CharKey;
+function defenseTestChar(c: Combatant, mode: DefenseMode, cat: Catalogue): CharKey | null;
+function defenseTestChar(c: Combatant, mode: DefenseMode, cat: Catalogue): CharKey | null {
+  return mode === 'parade' ? 'capacite-de-combat' : mode === 'esquive' ? entreeDe('skills', sujetDEsquive(c, cat).skill.id, cat)?.characteristic ?? 'agilite' : null;
 }
 
 /** LA ligne d'AVANTAGE d'un porteur (`LDB 14 l.215`), ou `null`

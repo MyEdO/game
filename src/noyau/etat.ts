@@ -287,6 +287,8 @@ export interface BattleState {
   actionPerdue?: true;
   /** Les combattants dont l'attaque de fin de rencontre est jouée (`jouerLesAttaquesDeFin`). TOS 21 l.25 */
   attaquesDeFin?: string[];
+  /** Le combattant de ce Tour, quand il l'a ouvert en vol (`ouvrirEnVol`) : il ne s'y déplace qu'au Vol. LDB 85 l.435 ; CRB 115 l.108 */
+  partiEnVol?: string;
   /** Le combattant de ce Tour, quand il l'a ouvert Engagé (`ouvrirLeTour`). CRB 115 l.374 */
   engageAuDebutDuTour?: string;
 

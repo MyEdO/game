@@ -183,15 +183,15 @@ function fermerLeTestEtendu(get: Get, set: Set, p: TestEtenduClos, step: Cascade
   cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [{ verbe: 'avancerHorloge', minutes: p.round * p.minutesParRound / allure }]);
 }
 
-/** Ce qu'une réussite ou un échec d'Escalade fait du grimpeur `actorId` ; la branche que sa chute substitue à la sienne,
- *  `undefined` sans chute. */
+/** Ce qu'une réussite ou un échec d'Escalade fait du grimpeur `actorId`, qui gagne ses mètres à une échelle même raté ; la branche que sa chute substitue à la sienne,
+ *  `undefined` sans chute. LDB 15 l.55-57 ; CRB 032 l.13-15 */
 function denouerLEscalade(get: Get, set: Set, actorId: string, escalade: EscaladeEnAttente, issue: IssueDeTest, de: number): Flow | undefined {
   const etat = get();
   const grimpeur = actorIn(etat, actorId);
   if (!issue.reussi) {
     const chute = chuteSurEchecDEscalade(escalade, issue.sl, de, grimpeur, etat.catalogue);
     if (chute && grimpeur) grimpeur.escalade = undefined;
-    return chute && flowFromEffects([chute]);
+    if (chute || !escalade.tour?.sansReussite) return chute && flowFromEffects([chute]);
   }
   if (!etat.battle) poserLeGroupe(get, set, escalade.arrivee);
   else if (grimpeur) {

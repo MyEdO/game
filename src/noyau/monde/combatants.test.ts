@@ -1,6 +1,6 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import type { Scene } from './scene';
+import { emptyScene } from './scene';
 import { CAP_GROUPE, capDuGroupe, estDebout, meneurDuMonde, meneurDeboutDuMonde, niMortNiATerre, poserCapDuGroupe } from './combatants';
 import { mouvementDuGroupe, optionsDeCheminDuGroupe } from './exploreNav';
 import { isOutOfAction, projeterLesEtats } from '../../engine/conditions';
@@ -159,7 +159,7 @@ describe('mouvementDuGroupe — l’allure du traînard NI MORT NI À TERRE', ()
 
   it('groupe VIDE → allure 0, et le saut retombe au plancher du moteur', () => {
     expect(mouvementDuGroupe([], cat)).toBe(0);
-    expect(optionsDeCheminDuGroupe({ metresPerTile: 2 } as Scene, [], cat).jump).toBe(porteesDuSaut(0, 2, cat).max);
+    expect(optionsDeCheminDuGroupe(emptyScene('s', 2, 2), { x: 0, y: 0 }, [], cat).jump).toBe(porteesDuSaut(0, 2, cat).max);
   });
 
   it('groupe ENTIÈREMENT à terre → 0 : personne ne prend d’élan', () => {
