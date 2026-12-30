@@ -129,6 +129,9 @@ const dessinDeLArme = (p: Portee | undefined): ArmeDessinee | undefined => {
   return arme ? { arme, forme, modele: p.cle.id, ...(p.mains === undefined ? {} : { mains: p.mains }) } : undefined;
 };
 
+/** Un porteur en selle : sa monture dessine ses jambes et règle sa hauteur. */
+const enSelle = (pieces: readonly DessinDeLaPiece[]) => pieces.some(({ dessins }) => dessins?.monture !== undefined);
+
 const bouclierDe = (p: Portee | undefined): Bouclier | undefined => (p?.cle.champ === 'apparence' ? BOUCLIERS.get(p.cle.racine ?? p.cle.id) : undefined);
 
 const AU_DOS = new Set(['dos', 'charge_dos', 'bandouliere']);
@@ -231,10 +234,11 @@ function gabaritDe({ portee: commune, forme, id, deFace: campe }: ApparenceDePio
   const stature = portee?.stature ?? (portee ? traitDe(id, 'stature', STATURES) : 1);
   /** Un grand a la jambe longue et la tête petite, un petit la jambe courte et la tête grosse. */
   const elan = portee?.stature ?? 1;
+  const monte = enSelle(pieces);
   const teteDeSonCorps = petit ?? (campe ? ELANCE.tete : TAILLE_DE_LA_TETE);
 
   return {
-    taille: (forme?.echelle ?? 1) * (facteurs?.sl ?? 1) * stature * (campe && petit ? ELANCE.petitsPeuples : 1), carrure: (corpsDeRace ? 1 : facteurs?.st ?? 1) * (portee && portee.build === undefined ? traitDe(id, 'carrure', CARRURES_DES_GENS) : 1), jambes: (corpsDeRace && !petit ? 1 : facteurs?.legs ?? 1) * (campe ? ELANCE.jambes : 1) * elan, bras: facteurs?.arms ?? 1, corpulence: ((portee?.build ?? BUILD_NEUTRE) - BUILD_NEUTRE) / BUILD_NEUTRE, chef: (facteurs?.head ?? 1) * (creature ? 1 : teteDeSonCorps) / Math.sqrt(elan), ...(campe ? { deFace: true } : {}),
+    taille: (forme?.echelle ?? 1) * (facteurs?.sl ?? 1) * stature * (campe && petit ? ELANCE.petitsPeuples : 1), carrure: (corpsDeRace ? 1 : facteurs?.st ?? 1) * (portee && portee.build === undefined ? traitDe(id, 'carrure', CARRURES_DES_GENS) : 1), jambes: monte ? 1 : (corpsDeRace && !petit ? 1 : facteurs?.legs ?? 1) * (campe ? ELANCE.jambes : 1) * elan, bras: facteurs?.arms ?? 1, corpulence: ((portee?.build ?? BUILD_NEUTRE) - BUILD_NEUTRE) / BUILD_NEUTRE, chef: (facteurs?.head ?? 1) * (creature ? 1 : teteDeSonCorps) / Math.sqrt(elan), ...(campe ? { deFace: true } : {}),
     teinte: tenue, tenue: `url(#${idDuDegrade(tenue)})`, ombre: palette?.vet2 ?? assombrir(tenue), peau, accent: palette?.accent,
     manches: manches ? teinteDesManches(manches) : torseNu ? teinteDesManches(corpsDeRace?.manches ?? 'peau') : tenue, mains: mains ? couleur(mains) : peau,
     ...(coupeDesManches ? { coupeDesManches } : {}), ...(enMain ? { enMain } : {}), ...(autreEnMain ? { autreEnMain } : {}),
@@ -731,8 +735,8 @@ function enArmes(g: Gabarit): [Bras, Bras] {
       return [[mancheG, ''], [mancheD, armee + poingG]];
     }
     const autre = secondaire ? bras(-1, COURTES.has(secondaire.arme) ? traitDe(g.id, 'seconde', auLarge ? [DE_FACE.basse, DE_FACE.offerte] : [DE_FACE.basse, DE_FACE.enTravers, DE_FACE.offerte]) : DE_FACE.basse, secondaire) : brasAuBouclier();
-    /** Baissée ou en repos, une arme ne passe pas sous le sol : trop longue, elle s'épaule. */
-    const bas = auSol(Math.cos(((180 - DE_FACE.basse.pente) * Math.PI) / 180)) > DE_FACE.basse.poing[1] && a.arme !== 'fleau';
+    /** Baissée ou en repos, une arme ne passe ni sous le sol ni en travers d'une monture : elle s'épaule. */
+    const bas = !enSelle(g.pieces) && auSol(Math.cos(((180 - DE_FACE.basse.pente) * Math.PI) / 180)) > DE_FACE.basse.poing[1] && a.arme !== 'fleau';
     const geste = garde === 'plantee' || (garde === 'epaulee' && COURTES.has(a.arme)) ? 'basse' : garde;
     const tenue = geste === 'basse' && !bas ? (COURTES.has(a.arme) ? 'offerte' : 'epaulee') : geste;
     return [autre, bras(1, DE_FACE[g.corps === 'os' && (tenue === 'offerte' || tenue === 'epaulee') ? 'offerteAuLarge' : auLarge && tenue === 'epaulee' ? 'offerte' : tenue], a)];
@@ -794,7 +798,7 @@ function corps(g: Gabarit): Couches {
   const caches = [...new Set(g.pieces.flatMap(({ cacheDuCorps }) => cacheDuCorps ?? []))], jambesNues = peau('jambes', jambes(g));
   return {
     dos: peau('dos') + partie(g, 'dos') + auDos(g),
-    jambes: caches.reduce((s, c) => `<g clip-path="url(#f-sans-${c})">${s}</g>`, jambesNues) + partie(g, 'jambes'),
+    jambes: enSelle(g.pieces) ? '' : caches.reduce((s, c) => `<g clip-path="url(#f-sans-${c})">${s}</g>`, jambesNues) + partie(g, 'jambes'),
     tenue: peau('torse', tronc(g)) + partie(g, 'torse') + ombreDeLaTete(g) + aLaCeinture(g),
   };
 }

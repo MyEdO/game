@@ -82,6 +82,7 @@ describe('la face tournée', () => {
     const monture = (svg: string) => /data-piece="monture"[^>]*>(.*?)<g data-piece/s.exec(svg)![1];
     expect(monture(figureTournee(cavalier))).toBe(monture(cavalier));
     expect(noms.indexOf('bras-droite')).toBeGreaterThan(noms.indexOf('monture'));
+    expect(noms.filter((nom) => nom.startsWith('jambe') || nom === 'bassin'), 'la monture dessine les jambes de son cavalier').toEqual([]);
     const centaure = creature('centigor');
     expect(pivot(sansPerte(centaure), 'corps')).toEqual(pivot(centaure, 'corps'));
   });
