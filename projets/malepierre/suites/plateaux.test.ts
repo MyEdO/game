@@ -7,18 +7,21 @@ import { composerLeJeu } from '../../../src/hote/catalogue';
 import { paquetDuJeu } from '../../../src/noyau';
 import { reachableCells } from '../../../src/noyau/mapQC';
 import { sceneEnJeu } from '../../../src/noyau/lisiere';
-import { formationDeCombat, inRect } from '../../../src/noyau/monde/combatGeometry';
+import { capDeLaFormation, formationDeCombat, inRect } from '../../../src/noyau/monde/combatGeometry';
 import { pathTo } from '../../../src/noyau/monde/path';
 import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
 import { dansLaZoneJouable, isWalkable, rectJouable, type Scene } from '../../../src/noyau/monde/scene';
 import { sceneZoneTiles } from '../../../src/noyau/monde/zones';
-import { bordsDuDeploiement, lieuxDuPlateau } from '../../../src/noyau/scenariosDeBataille';
+import { bordsDuDeploiement, departsDesCamps } from '../../../src/noyau/monde/bordsDuPlateau';
+import { lieuxDuPlateau } from '../../../src/noyau/scenariosDeBataille';
 import { validateScene } from '../../../src/noyau/validateScene';
 import { malepierre, REGLAGE_DU_TOUR, RENCONTRE_DE_LA_BATAILLE } from '../contenu';
 import { COMPOSITION, IDS_DES_BANDES } from '../livre';
 import { JEU } from '../partie';
 
 const EFFECTIF = JEU.tailleDuGroupe;
+/** Une bande à plusieurs camps au quartier. Valeur d'adaptation MyEdO/game#5210 */
+const BANDE_MOYENNE = 10;
 /** Les cases d'une colonne, la hauteur de la zone jouable. */
 const COLONNE = 15;
 const PASSAGES = 3;
@@ -52,6 +55,20 @@ describe.each(PLATEAUX)('le plateau « %s »', (id) => {
     expect(new Set([...ouest, ...est].map(cle)).size).toBe(2 * EFFECTIF);
     expect([...ouest, ...est].filter((c) => !isWalkable(scene, c.x, c.y))).toEqual([]);
     expect(Math.min(...est.map((c) => c.x)) - Math.max(...ouest.map((c) => c.x)), 'le terrain entre les deux bandes').toBeGreaterThan(10);
+  });
+
+  it('trois et quatre bandes se déploient chacune à son départ, hors de portée l’une de l’autre, chaque membre sur une case à lui (MyEdO/game#5210)', () => {
+    const prises = new Set<string>();
+    const bandes = departsDesCamps(scene, scene.encounters[0]!, depart, 4).map((d) => {
+      const cases = formationDeCombat(scene, d.depart, BANDE_MOYENNE, prises, capDeLaFormation(d.depart, d.cibles, 'S'), undefined, d.serre);
+      for (const c of cases) prises.add(cle(c));
+      return cases;
+    });
+    expect([prises.size, bandes.flat().filter((c) => !isWalkable(scene, c.x, c.y))]).toEqual([4 * BANDE_MOYENNE, []]);
+    const ecarts = bandes.flatMap((a, i) => bandes.slice(i + 1).map((b) => Math.min(...a.flatMap((p) => b.map((q) => chebyshev(p, q))))));
+    expect(Math.min(...ecarts), `${ecarts}`).toBeGreaterThan(3);
+    const atteintes = reachableCells(scene, depart);
+    expect(bandes.flat().filter((c) => !atteintes.has(`${cle(c)},0`))).toEqual([]);
   });
 
   it('chaque case marchable de la zone jouable s’atteint du départ du groupe', () => {

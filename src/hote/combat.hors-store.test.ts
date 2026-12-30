@@ -63,7 +63,7 @@ describe('le combat d’une rencontre, capacité commune (#5200)', () => {
     ]);
     expect(issue.issue, 'le combat ne va pas à son issue').not.toBe('impasse');
     const [premier] = issue.pas;
-    expect(premier.plateau.map((c) => c.camp).sort(), 'les deux camps ne sont pas sur le plateau').toEqual(['ennemi', 'ennemi', 'ennemi', 'heros', 'heros']);
+    expect(premier.plateau.map((c) => c.camp).sort(), 'les deux camps ne sont pas sur le plateau').toEqual(['ennemis', 'ennemis', 'ennemis', 'groupe', 'groupe']);
     expect(premier.plateau.filter((c) => c.camp === 'ennemis').every((c) => c.pos![1] === 1), 'les adversaires ne sont pas en ligne au nord').toBe(true);
     expect(issue.pas.some((p) => p.coups.length > 0), 'aucun coup relevé').toBe(true);
     expect(issue.pas.flatMap((p) => p['journal.lignes']).length, 'aucune ligne de journal relevée').toBeGreaterThan(0);
@@ -393,7 +393,7 @@ describe('MyEdO/game#5794 — l’issue rend l’état de chaque combattant de l
   it('le camp allié vaincu, sans groupe : chaque combattant des deux camps rendu, les ennemis debout avec leurs Blessures, tels que le jeu les montre au dernier pas', () => {
     const issue = combattre(5, [], [{ creature: { id: CREATURE } }, { creature: { id: CREATURE } }, ALLIE]);
     expect(issue.issue).toBe('defaite');
-    const etat = (kind: Combatant['camp']) => issue.combattants.filter((c) => c.camp === kind).map((c) => [c.wounds.current, c.wounds.max, !!c.dead || !!c.outOfRencontre]);
+    const etat = (camp: Combatant['camp']) => issue.combattants.filter((c) => c.camp === camp).map((c) => [c.wounds.current, c.wounds.max, !!c.dead || !!c.outOfRencontre]);
     expect([etat('ennemis'), etat('groupe')], 'l’état des deux camps à la fin de la bataille').toEqual([[[14, 20, false], [20, 20, false]], [[0, 6, false]]]);
     const parId = <T extends { id: string }>(l: readonly T[]) => [...l].sort((a, b) => a.id.localeCompare(b.id));
     expect(parId(issue.combattants).map((c) => [c.id, c.wounds.current, c.wounds.max, !!c.outOfRencontre]), 'le compte rendu s’écarte de l’état du jeu au dernier pas')
@@ -415,7 +415,7 @@ describe('bilanDesCombats', () => {
     ]);
     expect(bilan).toEqual({
       combats: 3, victoires: 1, defaites: 1, impasses: 1,
-      parCamp: { heros: { engages: 4, horsDeCombat: 1, morts: 1, fuites: 0 }, ennemi: { engages: 5, horsDeCombat: 1, morts: 1, fuites: 1 }, pnj: { engages: 1, horsDeCombat: 0, morts: 0, fuites: 0 } },
+      parCamp: { groupe: { engages: 4, horsDeCombat: 1, morts: 1, fuites: 0 }, ennemis: { engages: 5, horsDeCombat: 1, morts: 1, fuites: 1 }, neutre: { engages: 1, horsDeCombat: 0, morts: 0, fuites: 0 } },
     });
   });
 });

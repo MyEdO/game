@@ -83,7 +83,7 @@ import type { AttaqueDue } from '../../../src/noyau/pendings/attaque';
 import { oppositionEnCours } from '../../../src/noyau/oppositionAuSort.testkit';
 import { idDeLIncantation, jeterLIncantation } from '../../../src/noyau/incantation.testkit';
 import { incantationEnCours } from '../../../src/noyau/etapeDIncantation';
-import { issueEnVue, pertesEnVue } from '../../../src/noyau/visionState';
+import { issueEnVue, pertesEnVue } from '../../../src/noyau/blocs';
 
 const QUAND = '2026-01-01T00:00:00.000Z';
 const CATALOGUE = composerLeJeu(COMPOSITION);

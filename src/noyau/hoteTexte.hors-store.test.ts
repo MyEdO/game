@@ -33,7 +33,7 @@ function auTourDUnHeros(): Partie {
   };
   jouer(partie.lancer(lancementDuScenario(PASTILLES, idsDeTest, CAT)));
   for (let pas = 0; pas < 20 && activeCombatant(partie.etat().battle!)?.camp !== 'groupe'; pas++) jouer(partie.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] }));
-  expect(activeCombatant(partie.etat().battle!)?.camp, 'témoin : aucun héros n’est venu au tour').toBe('heros');
+  expect(activeCombatant(partie.etat().battle!)?.camp, 'témoin : aucun héros n’est venu au tour').toBe('groupe');
   return partie;
 }
 

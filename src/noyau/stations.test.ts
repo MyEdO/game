@@ -22,8 +22,8 @@ const mkCrew = (id: string): Combatant =>
 const mkPoste = (engineId: string, crewIds: string[], side?: FireArc): ShipPoste =>
   hydratePoste({ engin: { id: engineId }, crewIds, side }, idsDeTest('it'));
 
-const mkHull = (id: string, kind: Combatant['camp'], postes: ShipPoste[], pos = { x: 5, y: 7 }, footprint?: number): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, kind, pos, conditions: [], skills: [], talents: [], weapons: [], postes,
+const mkHull = (id: string, camp: Combatant['camp'], postes: ShipPoste[], pos = { x: 5, y: 7 }, footprint?: number): Combatant =>
+  (blessuresSurLeProfil({ id, name: id, camp, pos, conditions: [], skills: [], talents: [], weapons: [], postes,
     ...(footprint ? { footprint } : {}), wounds: blessuresDeBase(0) })) as unknown as Combatant;
 
 describe('postesToStations — une Station par poste, ids/assignedIds/side/ref', () => {
@@ -46,8 +46,8 @@ describe('postesToStations — une Station par poste, ids/assignedIds/side/ref',
     expect(s1.kind).toBe('poste');
   });
 
-  it('faction dérivée du kind de la coque : hero→allie, enemy→ennemi, npc→neutre', () => {
-    const mk = (kind: Combatant['camp']) => postesToStations([mkHull('h', kind, [mkPoste('baliste', ['c'])])])[0];
+  it('faction dérivée du camp de la coque : groupe→allie, ennemis→ennemi, neutre→neutre', () => {
+    const mk = (camp: Combatant['camp']) => postesToStations([mkHull('h', camp, [mkPoste('baliste', ['c'])])])[0];
     expect(mk('groupe').faction).toBe('allie');
     expect(mk('ennemis').faction).toBe('ennemi');
     expect(mk('neutre').faction).toBe('neutre');

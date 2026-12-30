@@ -202,9 +202,10 @@ const saisies = (D: Dessins, fond: 'bois' | 'parchemin') => feuille(`Saisies · 
 const EMBLEMES = { motifs: { emblemes: { cor: '<svg viewBox="0 0 24 24"><path d="M4 8q9 8 16-3l1 9q-9 8-17-2z" fill="#ead9ab"/></svg>' } } };
 
 const portraits = (D: Dessins) => feuille('Portraits et figures', 'bois',
-  suite(...[...TAILLES, 'affiche' as const].map((t) => piece(`portrait(buste, 'heros', { taille: '${t}' })`, portrait(BUSTES.bjorn, 'groupe', { taille: t })))),
-  suite(piece("'heros', { taille: 'grand' }", portrait(BUSTES.mira, 'groupe', { taille: 'grand' })), piece('{ choisi }', portrait(BUSTES.mira, 'groupe', { taille: 'grand', choisi: true })), piece("'pnj'", portrait(BUSTES.hote, 'neutre', { taille: 'grand' })),
-    piece("'pnj', { choisi }", portrait(BUSTES.hote, 'neutre', { taille: 'grand', choisi: true })), piece("'ennemi'", portrait(BUSTES.orc, 'ennemis', { taille: 'grand' })), piece("'ennemi', { choisi }", portrait(BUSTES.orc, 'ennemis', { taille: 'grand', choisi: true })),
+  suite(...[...TAILLES, 'affiche' as const].map((t) => piece(`portrait(buste, 'groupe', { taille: '${t}' })`, portrait(BUSTES.bjorn, 'groupe', { taille: t })))),
+  suite(piece("'groupe', { taille: 'grand' }", portrait(BUSTES.mira, 'groupe', { taille: 'grand' })), piece('{ choisi }', portrait(BUSTES.mira, 'groupe', { taille: 'grand', choisi: true })), piece("'neutre'", portrait(BUSTES.hote, 'neutre', { taille: 'grand' })),
+    piece("'neutre', { choisi }", portrait(BUSTES.hote, 'neutre', { taille: 'grand', choisi: true })), piece("'ennemis'", portrait(BUSTES.orc, 'ennemis', { taille: 'grand' })), piece("'ennemis', { choisi }", portrait(BUSTES.orc, 'ennemis', { taille: 'grand', choisi: true })),
+    ...(['camp-3', 'camp-4', 'camp-5', 'camp-6'] as const).map((sien) => piece(`'ennemis', { sien: '${sien}' }`, portrait(BUSTES.orc, 'ennemis', { taille: 'grand', sien }))),
     piece("'esquisse'", portrait(BUSTES.esquisse, 'esquisse', { taille: 'grand' })), piece("portrait(picto(ajouter), 'libre')", portrait(picto(D.ajouter, 26), 'libre', { taille: 'grand' }))),
   suite(piece('bandeauDuGroupe(cases, { ruban })', scene(152, `<div style="position:relative;left:-160px;top:-560px">${bandeauDuGroupe([
     { portrait: portrait(BUSTES.bjorn, 'groupe', { taille: 'grand', choisi: true }), nom: 'Bjorn', sous: 'Chasseur', choisi: true, blessures: { texte: '16 / 16', part: 1 } },

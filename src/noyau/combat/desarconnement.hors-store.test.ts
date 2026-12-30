@@ -33,11 +33,11 @@ describe.each(COEURS)('Tomber de sa monture, au cœur %s', (coeur, catalogue) =>
     seedBattleRng(8);
   });
 
-  /** Un couple en bataille, le cavalier `kind`, sa monture craintive ou non, face à un adversaire lointain. */
-  function couple({ camp: kind = 'ennemis', nerveux = false, taille = 'grande', agilite = 200, perception = 200 }: {
+  /** Un couple en bataille, le cavalier `camp`, sa monture craintive ou non, face à un adversaire lointain. */
+  function couple({ camp = 'ennemis', nerveux = false, taille = 'grande', agilite = 200, perception = 200 }: {
     camp?: 'groupe' | 'ennemis'; nerveux?: boolean; taille?: SizeCategory; agilite?: number; perception?: number;
   } = {}) {
-    const cavalier = kind === 'groupe' ? tousLesHerosDeScenario(idsDeTest)[0] : spawnEnemy({ ref: 'humain' }, 'cavalier', { x: 5, y: 5 }, sourceDeLaGraine, undefined, cat);
+    const cavalier = camp === 'groupe' ? tousLesHerosDeScenario(idsDeTest)[0] : spawnEnemy({ ref: 'humain' }, 'cavalier', { x: 5, y: 5 }, sourceDeLaGraine, undefined, cat);
     cavalier.pos = { x: 5, y: 5 };
     cavalier.initiative = 50;
     cavalier.characteristics.agilite = agilite;
@@ -48,12 +48,12 @@ describe.each(COEURS)('Tomber de sa monture, au cœur %s', (coeur, catalogue) =>
     monture.initiative = 30;
     monture.characteristics.initiative = perception;
     const adverse = spawnEnemy({ ref: 'humain' }, 'adverse', { x: 1, y: 1 }, sourceDeLaGraine, undefined, cat);
-    adverse.camp = kind === 'groupe' ? 'ennemis' : 'groupe';
+    adverse.camp = camp === 'groupe' ? 'ennemis' : 'groupe';
     adverse.initiative = 40;
     const monteSansTour = nerveux && coeur === '4e';
     const order = [cavalier.id, 'adverse', ...(monteSansTour ? [] : ['monture'])];
     banc.setState({
-      scene: testScene(), party: kind === 'groupe' ? [cavalier] : [],
+      scene: testScene(), party: camp === 'groupe' ? [cavalier] : [],
       battle: {
         combatants: [cavalier, monture, adverse], order, baseOrder: [...order], turn: 0, round: 1, action: null, selectedSpellId: null,
         reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,

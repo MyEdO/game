@@ -4,7 +4,8 @@
  *  se colle donc à une case d'ancrage, d'où l'on rejoint l'autre camp, et se retire une fois ses copies posées.
  *  MyEdO/game#6553 */
 import { chebyshev, editer, premiereCaseEnAnneaux, sceneEnJeu, startOf, tientDebout } from '../../src/noyau';
-import { auNomFixe, sceneEditee, type CampDeLAtelier, type SceneEntity, type SessionDEdition } from './atelier';
+import { auNomFixe, sceneEditee, type SceneEntity, type SessionDEdition } from './atelier';
+import type { CampDeLAtelier } from './mesPnj';
 
 /** Un PNJ à poser, et combien de fois. */
 export interface APoser { entite: SceneEntity; fois: number }

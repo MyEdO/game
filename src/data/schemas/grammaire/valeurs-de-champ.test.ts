@@ -617,7 +617,7 @@ const NOMMES = [
   'moitieDuMouvement',
   'nuit|voyage|flux|combat',
   'noise|magic',
-  'soi|allie|adversaire|groupe|neutre|hostile',
+  'soi|allie|adversaire|groupe|neutre|ennemis',
   'target|caster|victime',
   // `giveTrapping.provenance` (#6255) : de qui ou de quoi vient l'objet donné. EDOC 13 l.493 ; DSLF 079 l.25
   'target|nature',
@@ -756,6 +756,8 @@ const NOMMES = [
   'groupe|porteurs|heros|navire|membreAuHasard|participants|compagnonsTemoins|ciblesDuSort|target|caster',
   // `payeurSchema` (`grammaire/mecanique/valeursDOp.ts`, #5468) : qui paie un prix.
   'groupe|heros|compagnie',
+  // `campSchema` (#5210) : les camps d'une rencontre.
+  'groupe|ennemis|camp-3|camp-4|camp-5|camp-6',
   // `capaciteDeTraitSchema` (#4056) : une capacité de Trait, nommée par le libellé de son champ (`traits.suppressesCapabilities`).
   Object.keys(traitCapabilitiesSchema.shape).join('|'),
   // `capaciteDObjetSchema` (#4056) : une capacité d'objet, nommée par le libellé de son champ (`skills.tool.capability`).
@@ -929,7 +931,6 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'nuit|voyage|meteo|flux|activite|combat',
   'none|half|crawl',
   'oppose|etendu',
-  'groupe|ennemis',
   'groupe|heros',
   'pas|trot|galop',
   'rafle-le-pot|reprend-mise|cible-ou-passe|remise-ou-abandon|quitte-la-manche',

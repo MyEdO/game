@@ -325,7 +325,7 @@ describe('l’invocation de la scène au combat et retour (LDB 46 l.93, l.160)',
     const jusqua = g().gameTime + 60;
     g().lancerLeCombat('enc');
     const c = lu(id);
-    expect([c.camp, !!c.aiControlled, c.pos?.x, c.pos?.y]).toEqual(['heros', conduite === 'soi', pos.x, pos.y]);
+    expect([c.camp, !!c.aiControlled, c.pos?.x, c.pos?.y]).toEqual(['groupe', conduite === 'soi', pos.x, pos.y]);
     expect(c.summon).toEqual({ byId: 'lanceur', label: 'zone-du-banc', spellId: HEURE.id, expiresAtTime: jusqua });
     expect(g().battle!.combatants.filter((x) => x.id === id)).toHaveLength(1);
   });

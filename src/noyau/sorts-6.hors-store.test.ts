@@ -351,8 +351,8 @@ describe('Rhya', () => {
 });
 
 describe('Shallya', () => {
-  it.each([['groupe'], ['ennemis']] as const)('Baume pour un esprit blessé endort %s à la fin du Miracle, et ce qui le dérange l’éveille', (kind) => {
-    const b = ouvrir('4e', [mage(), pion('c', kind, 6, { characteristics: { 'force-mentale': -200 } as never })]);
+  it.each([['groupe'], ['ennemis']] as const)('Baume pour un esprit blessé endort %s à la fin du Miracle, et ce qui le dérange l’éveille', (camp) => {
+    const b = ouvrir('4e', [mage(), pion('c', camp, 6, { characteristics: { 'force-mentale': -200 } as never })]);
     lancer(b, 'baume-pour-un-esprit-blesse', { sur: ['c'] });
     expect(hasCondition(lu(b, 'c'), 'inconscient')).toBe(false);
     echoir(b, 'c', 'baume-pour-un-esprit-blesse');

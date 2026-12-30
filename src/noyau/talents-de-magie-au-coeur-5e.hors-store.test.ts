@@ -69,8 +69,8 @@ const pion = (id: string, camp: 'groupe' | 'ennemis', x: number, over: object = 
 } as Fiche);
 
 /** `w`, du camp `camp`, porteur de `talents` et du Momentum `elan`, au Turn devant `e`. */
-function auTour(talents: object[], { camp: kind = 'groupe' as 'groupe' | 'ennemis', elan = 1, x = 14, ...over }: { camp?: 'groupe' | 'ennemis'; elan?: number; x?: number } & Omit<Partial<Combatant>, 'kind' | 'talents' | 'characteristics'> = {}): void {
-  const combatants = [pion('w', kind, 10, { talents, spells: [ASSOURDIR.id, PUISSANT.id], ...over }), pion('e', kind === 'groupe' ? 'ennemis' : 'groupe', x)];
+function auTour(talents: object[], { camp = 'groupe' as 'groupe' | 'ennemis', elan = 1, x = 14, ...over }: { camp?: 'groupe' | 'ennemis'; elan?: number; x?: number } & Omit<Partial<Combatant>, 'camp' | 'talents' | 'characteristics'> = {}): void {
+  const combatants = [pion('w', camp, 10, { talents, spells: [ASSOURDIR.id, PUISSANT.id], ...over }), pion('e', camp === 'groupe' ? 'ennemis' : 'groupe', x)];
   const order = ['w', 'e'];
   const battle: BattleState = {
     combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),

@@ -284,7 +284,7 @@ describe('recette du projet malepierre', () => {
       const groupe = o.partie.etat().party.map((h) => h.id);
       expect(entrerDansLesRuines(o, adversaire).issue).toBe('appliquee');
       const { combatants } = garanti(o.partie.etat().battle, 'ruines', 'bataille');
-      const camp = (kind: Combatant['camp']) => combatants.filter((c) => c.camp === kind && c.pos).map((c) => c.id).sort();
+      const camp = (nom: Combatant['camp']) => combatants.filter((c) => c.camp === nom && c.pos).map((c) => c.id).sort();
       expect([camp('groupe'), camp('ennemis')]).toEqual([[...groupe].sort(), [...adversaire.membres].sort()]);
     } finally {
       o.partie.fermer();

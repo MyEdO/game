@@ -18,12 +18,11 @@ import {
   sousTitreDeCarriere,
   sousTitreDOffice,
   titreDeCarriere,
-  type CampDeLAtelier,
   type Scene,
   type SceneEntity,
 } from './atelier';
 import { mesurerLaRencontre, type MesureDeLaRencontre } from './combatDeRencontre';
-import type { PnjGarde, RencontreGardee } from './mesPnj';
+import type { CampDeLAtelier, PnjGarde, RencontreGardee } from './mesPnj';
 import { faceALAutreCamp, poser, type Ancrage, type APoser } from './pose';
 import { candidatsDuMilieu, valeurDuCamp, valeurDUnGroupeNeuf } from './tirage';
 

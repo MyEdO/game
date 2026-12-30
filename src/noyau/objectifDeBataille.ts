@@ -13,6 +13,7 @@ import { isInanimate } from '../engine/structures';
 import { effetAgissant } from '../engine/suspension';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
+import { tableTotale } from '../lib/tableTotale';
 import { blocDuCamp, blocsAdverses, blocsDe, campsDuBloc, campsPresents } from './blocs';
 import { herosPlaces } from './compagnies';
 import type { BattleState, Jeu, ReserveDeScenario, ScenarioEnBataille } from './etat';
@@ -30,11 +31,14 @@ import { conditionCtxDe } from './bourseFlow';
 export const finSi = (gagnant: CampDeLaRencontre): FinDeLObjectif => ({ issue: gagnant === 'groupe' ? 'victoire' : 'defaite', gagnant });
 
 /** Le message d'introduction du scénario `scenario` au camp `camp` : son nom et la phrase de son rôle. PUR. */
-export const introductionDuScenario = ({ label, annonce }: Pick<ScenarioEnBataille, 'label' | 'annonce'>, camp: CampDeLaRencontre): string => `${label}. ${garanti(annonce[camp], camp, 'phrase du scénario')}`;
+export const introductionDuScenario = ({ label, annonce }: Pick<ScenarioEnBataille, 'label' | 'annonce'>, camp: CampDeLaRencontre): string => {
+  const phrase = garanti(annonce[camp], camp, 'phrase du scénario');
+  return `${label}. ${phrase}`;
+};
 
-/** L'introduction que lit le camp du groupe, et celle que lit l'autre camp à sa place (`pourLeLecteur`). PUR. */
-export const introductionAdverse = (scenario: Pick<ScenarioEnBataille, 'label' | 'annonce'>): readonly [string, string] =>
-  [introductionDuScenario(scenario, 'groupe'), introductionDuScenario(scenario, 'ennemis')];
+/** L'introduction que chaque camp lit du scénario `scenario`, à son rang. PUR. MyEdO/game#5210 */
+export const introductionsDesCamps = (scenario: Pick<ScenarioEnBataille, 'label' | 'annonce'>): string[] =>
+  CAMPS_ADVERSES.flatMap((camp) => (scenario.annonce[camp] === undefined ? [] : [introductionDuScenario(scenario, camp)]));
 
 /** `c` est-il un combattant engagé de `camp` : ni objet inanimé (`isInanimate`), ni possession en jeu
  *  (`possessionEnJeu`, #4804), ni bête sans tour propre (`sansTourPropre`). */
@@ -112,7 +116,7 @@ export function issuesDesCamps(s: Pick<Jeu, 'possessions' | 'battle'>, battle: B
     if (bloc === 'groupe' && battle.combatants.some((c) => tientSonCamp(s, c, camp, cat, bandeDe))) return issue;
     return battle.combatants.some((c) => c.camp === camp && partiDebout(c)) ? 'fuite' : 'defaite';
   };
-  return { ...Object.fromEntries(campsPresents(battle).map((camp) => [camp, issueDe(camp)])), groupe: issue };
+  return { ...tableTotale(campsPresents(battle), issueDe), groupe: issue };
 }
 
 /** Ce que vaut au groupe un camp qu'il ne tient plus : la fuite si un de ses héros est parti debout ou absent du monde, sinon la défaite. */
@@ -158,7 +162,7 @@ export interface ButAuSol {
 /** Les combattants debout de chaque bloc présent dont la case tient dans `dedans`. */
 function deboutParBloc(s: Pick<Jeu, 'possessions' | 'battle'>, battle: BattleState, dedans: (p: Pt, c: Combatant) => boolean, cat: Catalogue): DeboutParBloc {
   const n = (bloc: Camp) => battle.combatants.filter((c) => tientSonCamp(s, c, bloc, cat) && !c.outOfRencontre && c.pos && dedans(c.pos, c)).length;
-  return Object.fromEntries(blocsPresents(battle).map((bloc) => [bloc, n(bloc)]));
+  return tableTotale(blocsPresents(battle), n);
 }
 
 const dansLesCases = (cases: readonly Pt[]) => (p: Pt): boolean => cases.some((c) => c.x === p.x && c.y === p.y && (c.z ?? 0) === (p.z ?? 0));
@@ -168,7 +172,7 @@ const dansLesCases = (cases: readonly Pt[]) => (p: Pt): boolean => cases.some((c
 export function tenuesDuRound(s: Pick<Jeu, 'possessions' | 'battle'>, battle: BattleState, scene: Scene | null, cat: Catalogue): BattleState['tenues'] {
   const tenues = (scene?.effectZones ?? []).flatMap((zone) => {
     const bloc = blocEnTete(deboutParBloc(s, battle, dansLesCases(sceneZoneTiles(zone)), cat));
-    return bloc ? [[zone.id, Object.fromEntries(campsDuBloc(battle, bloc).map((camp) => [camp, (battle.tenues?.[zone.id]?.[camp] ?? 0) + 1]))]] : [];
+    return bloc ? [[zone.id, tableTotale(campsDuBloc(battle, bloc), (camp) => (battle.tenues?.[zone.id]?.[camp] ?? 0) + 1)]] : [];
   });
   return tenues.length ? Object.fromEntries(tenues) : undefined;
 }
@@ -240,7 +244,7 @@ export function blocEnTete(comptes: DeboutParBloc): CampDeLaRencontre | undefine
 export function lieuxTenus(buts: readonly ButAuSol[]): DeboutParBloc {
   const tenants = buts.map(({ debout }) => blocEnTete(debout));
   const blocs = [...new Set(buts.flatMap(({ debout }) => Object.keys(debout) as CampDeLaRencontre[]))];
-  return Object.fromEntries(blocs.map((bloc) => [bloc, tenants.filter((t) => t === bloc).length]));
+  return tableTotale(blocs, (bloc) => tenants.filter((t) => t === bloc).length);
 }
 
 /** Le but `b` est-il atteint par le bloc du camp qu'il attend ? */

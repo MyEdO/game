@@ -86,7 +86,7 @@ describe('#621 — montures-possession spawnées en combat monté (LDB 14)', () 
     const battle = banc.getState().battle!;
     const cavalier = inBattleId(battle, hero.id)!;
     const cheval = inBattleId(battle, 'pos-cheval-1')!;
-    expect([cheval.camp, cheval.riderId, cavalier.mountId, cheval.mountable]).toEqual(['heros', undefined, undefined, true]);
+    expect([cheval.camp, cheval.riderId, cavalier.mountId, cheval.mountable]).toEqual(['groupe', undefined, undefined, true]);
     expect(chebyshev(cheval.pos!, cavalier.pos!), 'voisin de son maître').toBe(1);
     expect(battle.order).toContain(cheval.id);
   });
@@ -118,7 +118,7 @@ describe('#621 — montures-possession spawnées en combat monté (LDB 14)', () 
 
     const battle = banc.getState().battle!;
     const hippo = inBattleId(battle, 'pos-hippo-1')!;
-    expect([hippo.camp, hippo.riderId, hippo.mountable, inBattleId(battle, hero.id)!.mountId]).toEqual(['heros', undefined, undefined, undefined]);
+    expect([hippo.camp, hippo.riderId, hippo.mountable, inBattleId(battle, hero.id)!.mountId]).toEqual(['groupe', undefined, undefined, undefined]);
     expect(battle.order).toContain(hippo.id);
   });
 
@@ -198,7 +198,7 @@ describe('#4804 — la bête-compagnon entre en rencontre comme membre du groupe
     const battle = banc.getState().battle!;
     const chien = inBattleId(battle, chienUid)!;
     const maitre = inBattleId(battle, hero.id)!;
-    expect([chien.camp, chien.riderId, chien.mountable, maitre.mountId]).toEqual(['heros', undefined, undefined, undefined]);
+    expect([chien.camp, chien.riderId, chien.mountable, maitre.mountId]).toEqual(['groupe', undefined, undefined, undefined]);
     expect(chebyshev(chien.pos!, maitre.pos!), 'voisin de son maître').toBe(1);
     expect(battle.order.filter((id) => id === chienUid), 'un tour d’Initiative à lui').toHaveLength(1);
   });

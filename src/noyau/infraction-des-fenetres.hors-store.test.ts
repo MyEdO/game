@@ -573,7 +573,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 12, success: true, sl: drFixe(5), mods: [], mode: 'parade' },
     attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 64, success: false, sl: drFixe(-1), mods: [] } } as unknown as AttackResult;
   const camps = (ia: boolean) => (ia ? { h: 'ennemis', autre: 'groupe' } : { h: 'groupe', autre: 'ennemis' }) as { h: Combatant['camp']; autre: Combatant['camp'] };
-  const cible = (ia: boolean, protege: boolean, p: Partial<Combatant> = {}) => combattant({ id: 'nain', kind: camps(ia).autre, pos: { x: 3, y: 2 }, groups: [protege ? 'nain' : 'humain'], wounds: blessuresDeBase(90), ...p } as never);
+  const cible = (ia: boolean, protege: boolean, p: Partial<Combatant> = {}) => combattant({ id: 'nain', camp: camps(ia).autre, pos: { x: 3, y: 2 }, groups: [protege ? 'nain' : 'humain'], wounds: blessuresDeBase(90), ...p } as never);
   /** `h`, gardé par Sigmar, au tour de `autres[0]`, son Action prise. */
   function champ(ia: boolean, de: number, garde: Partial<Combatant>, ...autres: Combatant[]): void {
     const h = tenuPar('sigmar', 'garde', { camp: camps(ia).h, ...garde });
@@ -651,7 +651,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
   it.each(CAS)('l’arme que le coup fait lâcher : %o', ({ ia, protege, de }) => {
     const lame = { ...itemFromTrappingById('arme-simple', idsDeTest, undefined, undefined, CAT)!, uid: 'lame' };
     const n = cible(ia, false, { weapons: [], items: [lame], loadouts: [{ id: 'n', main: 'lame' }], activeLoadoutId: 'n' } as never);
-    const h = tenuPar(protege ? 'shallya' : 'sigmar', 'garde', { kind: camps(ia).h, weapons: [], items: [], loadouts: [{ id: 'h' }], activeLoadoutId: 'h', advantage: elanFixe(3), talents: [talent('desarmer')] } as never);
+    const h = tenuPar(protege ? 'shallya' : 'sigmar', 'garde', { camp: camps(ia).h, weapons: [], items: [], loadouts: [{ id: 'h' }], activeLoadoutId: 'h', advantage: elanFixe(3), talents: [talent('desarmer')] } as never);
     for (const c of [h, n]) recomputeLoadout(c, CAT);
     engage(h, n);
     bataille(h, n, loin());
@@ -1238,7 +1238,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     it.each(CAS)('l’arme que le coup fait lâcher : %o', ({ ia, protege, de }) => {
       const lame = { ...itemFromTrappingById('arme-simple', idsDeTest, undefined, undefined, CAT)!, uid: 'lame' };
       const n = cible(ia, false, { weapons: [], items: [lame], loadouts: [{ id: 'n', main: 'lame' }], activeLoadoutId: 'n' } as never);
-      const h = tenuPar(protege ? 'shallya' : 'sigmar', 'garde', { kind: camps(ia).h, weapons: [], items: [], loadouts: [{ id: 'h' }], activeLoadoutId: 'h', advantage: elanFixe(3), talents: [talent('desarmer')] } as never);
+      const h = tenuPar(protege ? 'shallya' : 'sigmar', 'garde', { camp: camps(ia).h, weapons: [], items: [], loadouts: [{ id: 'h' }], activeLoadoutId: 'h', advantage: elanFixe(3), talents: [talent('desarmer')] } as never);
       for (const c of [h, n]) recomputeLoadout(c, CAT);
       engage(h, n);
       bataille(h, n, loin());

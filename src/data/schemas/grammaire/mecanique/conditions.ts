@@ -422,7 +422,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     // MyEdO/game#5275
     variante('Force d’un camp au combat', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('forceDuCamp'), camp: campSchema, atOrBelowPercent: z.number().int().min(0).max(100) }), { kind: { label: "type" }, camp: { label: "camp" }, atOrBelowPercent: { label: "part encore au combat, au plus, en pour cent" } }), 'conditionDe', 'condition.forceDuCamp')),
     // MyEdO/game#5210
-    variante('Zone tenue par un camp', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('lieuTenu'), camp: campSchema, zone: ref(ZONES_DE_LA_SCENE), rounds: z.number().int().min(1) }), { kind: { label: "type" }, camp: { label: "camp" }, zone: { label: "zone", texte: { regime: "technique" } }, rounds: { label: "Rounds de suite" } }), 'conditionDe', 'condition.lieuTenu')),
+    variante('Zone tenue par un camp', reservee('lieuTenu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('lieuTenu'), camp: campSchema, zone: ref(ZONES_DE_LA_SCENE), rounds: z.number().int().min(1) }), { kind: { label: "type" }, camp: { label: "camp" }, zone: { label: "zone", texte: { regime: "technique" } }, rounds: { label: "Rounds de suite" } }), 'conditionDe', 'condition.lieuTenu'))),
     // `connues` : le porteur tient le Savoir d'une région de son lieu ou de sa route. CRB 021 l.452, l.530, l.732
     variante('Sur les eaux', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('surLesEaux'), voie: ref('voieDeDeplacement').optional(), connues: z.literal(true).optional() }), { kind: { label: "type" }, voie: { label: "voie", hint: "Absente : toutes les eaux" }, connues: { label: "connues du porteur", hint: "Il a le Savoir de la région" } }), 'conditionDe', 'condition.surLesEaux')),
     variante('Distance à l’ennemi le plus proche', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('nearestFoe'), op: compareOpSchema, value: z.number() }), { kind: { label: "type"  }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.nearestFoe')),
@@ -577,6 +577,9 @@ export function conditionDe(regimes: RegimesDeCondition): z.ZodType<Condition> {
 
 /** L'algèbre `Condition` de la famille FERMÉE : aucune Condition réservée. */
 export const conditionSchema: z.ZodType<ConditionDans<never>> = conditionDe({});
+
+/** La Condition d'une rencontre : la victoire et la fuite d'un camp (`EncounterDef.camps`), un évènement de Round (`EncounterDef.auRound`). MyEdO/game#5210 */
+export const conditionDeRencontreSchema = conditionDe({ 'condition.lieuTenu': 'admis' });
 
 /** La Condition sous laquelle la magie d'un objet s'éveille (`qualities.json`, `magieSi`), jugée sur l'objet et son porteur
  *  par `synchroniserLaMagieDesObjets`. ADE II 04 l.159-167 */

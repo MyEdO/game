@@ -117,7 +117,7 @@ describe('#564 — le bug, sans la porte (écriture directe du catalogue de la p
     battle.advantagePools = { groupe: 2, ennemis: 1 };
     resolveRoundBoundary(banc.getState, banc.setState);
     expect(banc.getState().battle!.log.map((l) => l.entree).filter((e) => e.sorte === 'compte')).toEqual([
-      { sorte: 'compte', compte: { flux: 'combat', quoi: 'domination', camp: 'adversaires', pris: true, reserves: { groupe: 1, ennemis: 2 } } },
+      { sorte: 'compte', compte: { flux: 'combat', quoi: 'domination', camp: { camp: 'ennemis' }, faible: { camp: 'groupe' }, pris: true, reserve: 2, reste: 1 } },
     ]);
   });
 });

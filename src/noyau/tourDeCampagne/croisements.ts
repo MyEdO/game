@@ -9,9 +9,10 @@ import type { OuDuFait } from '../../engine/journal';
 import { cranEntre, estAllieDe, relationsDe } from '../../engine/factions';
 import type { Attitude } from '../../data/schemas/grammaire/faction';
 import { reclame } from '../griefs';
+import { enceinteDuLieu } from '../constructionsDuLieu';
 import { compagnieParId, enLice, hommesDebout, membresDebout } from '../compagnies';
 import { estTenueParUnSiege } from '../sieges';
-import { designeLaRoute, designeLeLieu, enVille } from '../worldMap';
+import { designeLaRoute, designeLeLieu, enVille, placeById } from '../worldMap';
 import { baseHoursPerDay, etapesDuJour, seuilDEtape, seuilPasse } from '../travelFlow';
 import { heuresMarchees, marcheursDe, minuteDeMarche, trajetDEtape, tranchesFinissantEntre } from '../voyageursDuTrajet';
 import type { TrancheDeMarche } from '../voyageursDuTrajet';
@@ -27,7 +28,7 @@ import { t } from '../../i18n';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import { cleDuNoeud } from '../../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { gardeDuLieu } from '../garde';
+import { gardeDuLieu, seBattentEnFiches } from '../garde';
 import { enTreve } from '../camps';
 import { unionDesVilles } from '../ententes';
 import { seBattent } from '../hostilites';
@@ -38,7 +39,7 @@ import { entreeOfferteDe } from '../../data/schemas/catalogue/catalogue';
 import { premiereVoie, procedureDeLaVoie } from '../../engine/coque';
 import type { Guet, MarcheDuTour } from './ordres';
 import { ordresPossibles, marchesAnnoncees, refusDOrdonner } from './ordres';
-import type { OrdreDeCampagne, RencontreDuTour, TrajetDuTour, OuDeLaRencontre } from './etat';
+import type { CampsDuTour, OrdreDeCampagne, RencontreDuTour, TrajetDuTour, OuDeLaRencontre } from './etat';
 import { dureeDuTour } from './reglage';
 import { avecLeTour } from './journal';
 
@@ -63,27 +64,41 @@ export function proieDuGrief(s: Jeu & Partial<CatalogueDeLaPartie>, c: Compagnie
 
 export const memeLieu = (a: RefDeLieu, b: RefDeLieu): boolean => cleDuNoeud(a) === cleDuNoeud(b);
 
-/** Les deux camps des compagnies `presentes`, dans leur ordre, parmi celles qui se battent avec une autre (`battent`,
- *  `seBattent` lié à l'endroit) : au premier, la première et chaque suivante qui ne se bat avec aucune du premier ; au
- *  second, chaque suivante qui se bat avec toutes celles du premier et avec aucune du second ; celle que ni l'un ni l'autre n'admet attend une rencontre suivante (N camps,
- *  MyEdO/game#5210). La compagnie du groupe passe la première, puis celles que tient un siège (`estTenueParUnSiege`), avant
- *  les autres (MyEdO/game#5221, plan du lot B § « Choix de G2 » ; MyEdO/game#6358). `null` quand le second est vide. Partage d'un lieu et
- *  d'une route. Puis chaque présente restée hors des deux camps entre à la fin de celui qui la rallie (`seRallie`) contre
- *  l'autre, l'un et l'autre tels que les a formés le partage. PUR. MyEdO/game#6081 ; MyEdO/game#7129 ; MyEdO/game#7191 */
-export function campsDe(s: Jeu, presentes: readonly Compagnie[], battent: (a: Compagnie, b: Compagnie) => boolean): Extract<RencontreDuTour, { camps: unknown }>['camps'] | null {
+/** Les camps, `nombre` au plus, des compagnies `presentes`, dans leur ordre, parmi celles qui se battent avec une autre (`battent`,
+ *  `seBattent` lié à l'endroit) : au premier, la première et chaque suivante qui ne se bat avec aucune du premier ; à un
+ *  autre, chaque suivante qui n'y a personne à combattre et se bat avec toutes celles des autres camps ; un camp de plus à celle qui se bat avec toutes celles de tous ;
+ *  celle qu'aucun n'admet attend une rencontre suivante. La compagnie du groupe passe la première, puis celles que tient un siège (`estTenueParUnSiege`), avant
+ *  les autres (MyEdO/game#5221, plan du lot B § « Choix de G2 » ; MyEdO/game#6358). `null` à moins de deux camps. Partage d'un lieu et
+ *  d'une route. Puis chaque présente restée hors des camps entre à la fin de celui qui la rallie (`seRallie`) contre
+ *  les autres, tels que les a formés le partage. PUR. MyEdO/game#6081 ; MyEdO/game#7129 ; MyEdO/game#7191 ; MyEdO/game#5210 */
+export function campsDe(s: Jeu, presentes: readonly Compagnie[], battent: (a: Compagnie, b: Compagnie) => boolean, nombre = 2): CampsDuTour | null {
   const combattantes = presentes.filter((c) => presentes.some((d) => battent(c, d)));
   const passage = (c: Compagnie): number => (c.id === s.compagnieDuGroupe ? 0 : estTenueParUnSiege(s, c.id) ? 1 : 2);
-  const premier: Compagnie[] = [];
-  const second: Compagnie[] = [];
+  const formes: Compagnie[][] = [];
+  const lesAutres = (rang: number): Compagnie[] => formes.filter((_, i) => i !== rang).flat();
   for (const c of [...combattantes].sort((a, b) => passage(a) - passage(b))) {
-    if (!premier.some((d) => battent(c, d))) premier.push(c);
-    else if (premier.every((d) => battent(c, d)) && !second.some((d) => battent(c, d))) second.push(c);
+    const sien = formes.findIndex((camp, rang) => !camp.some((d) => battent(c, d)) && (rang === 0 || lesAutres(rang).every((d) => battent(c, d))));
+    if (sien >= 0) formes[sien].push(c);
+    else if (formes.length < nombre && formes.flat().every((d) => battent(c, d))) formes.push([c]);
   }
-  if (!second.length) return null;
+  const [premier, second, ...autres] = formes.map((camp) => camp.map((c) => c.id));
+  if (!second) return null;
   const rallie = seRallie(s, battent);
-  const [p, q] = [premier.map((c) => c.id), second.map((c) => c.id)];
-  for (const c of presentes.filter((x) => !p.includes(x.id) && !q.includes(x.id))) (rallie(c, premier, second) ? p : rallie(c, second, premier) ? q : undefined)?.push(c.id);
-  return [p, q];
+  const camps: CampsDuTour = [premier, second, ...autres];
+  const places = new Set(camps.flat());
+  for (const c of presentes.filter((x) => !places.has(x.id))) camps[formes.findIndex((camp, rang) => rallie(c, camp, lesAutres(rang)))]?.push(c.id);
+  return camps;
+}
+
+/** Les camps qu'une rencontre de bandes met au plus sur un plateau. MyEdO/game#5210 */
+const CAMPS_AU_PLATEAU = 4;
+/** Les camps d'une rencontre des compagnies `presentes` en `ou` (`campsDe`) : ceux d'un plateau quand elle s'y joue (`ReglageDuTour.rencontres`), chaque homme
+ *  en fiche (`seBattentEnFiches`) ; deux aux dés de l'escarmouche et devant une enceinte (`enceinteDuLieu`). PUR. ADE II 08 l.120 ; MyEdO/game#5210 */
+export function campsDeLaRencontre(s: Jeu, ou: OuDeLaRencontre, presentes: readonly Compagnie[], battent: (a: Compagnie, b: Compagnie) => boolean): CampsDuTour | null {
+  const devantLEnceinte = 'lieu' in ou && enceinteDuLieu(s, garanti(placeById(s.worldMap!, ou.lieu.lieu), ou.lieu.lieu, 'lieu de la rencontre'));
+  const camps = s.reglageDuTour!.rencontres === 'jouees' && !devantLEnceinte ? campsDe(s, presentes, battent, CAMPS_AU_PLATEAU) : null;
+  const compagnies = camps?.map((camp) => presentes.filter((c) => camp.includes(c.id)));
+  return camps && compagnies && (camps.length === 2 || seBattentEnFiches(s, compagnies)) ? camps : campsDe(s, presentes, battent);
 }
 
 /** La compagnie `x` se rallie-t-elle au camp `camp` contre le camp `autre` : aucun siège ne la tient
@@ -98,7 +113,7 @@ export function seRallie(s: Jeu & Partial<CatalogueDeLaPartie>, battent: (a: Com
 }
 
 /** Les rencontres de lieu du monde `s`, lieu par lieu dans l'ordre de `worldMap.places` : les compagnies présentes en
- *  lice (`enLice`), et la garde du lieu (`gardeDuLieu`), partagées en deux camps (`campsDe`) de celles qui s'y battent
+ *  lice (`enLice`), et la garde du lieu (`gardeDuLieu`), partagées en camps (`campsDeLaRencontre`) de celles qui s'y battent
  *  (`seBattent`) ; à une place assiégée, celles du siège (`rencontreDuSiege`). PUR. MyEdO/game#7191 ; MyEdO/game#7672 */
 export function rencontresDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): Omit<Extract<RencontreDuTour, { camps: unknown; lieu: RefDeLieu }>, 'fait'>[] {
   const battent = seBattent(s);
@@ -109,7 +124,8 @@ export function rencontresDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): Omit<E
     const siege = placeAssiegee(s, p.id);
     if (siege) return rencontreDuSiege(s, siege, presentes, auLieu);
     const garde = gardeDuLieu(s, p.id);
-    const camps = campsDe(s, garde ? [...presentes, garde] : presentes, auLieu);
+    const tous = garde ? [...presentes, garde] : presentes;
+    const camps = campsDeLaRencontre(s, { lieu: { lieu: p.id } }, tous, auLieu);
     return camps ? [{ lieu: { lieu: p.id }, camps }] : [];
   });
 }
@@ -164,7 +180,7 @@ export function brasDeFerDuMonde(s: Jeu & Partial<CatalogueDeLaPartie>): { lieu:
     if (!arrive[0] && !arrive[1]) return [];
     const [debout0, debout1] = camps.map((camp) => camp.reduce((n, id) => n + hommesDebout(s, id), 0));
     const secondInitie = arrive[0] && arrive[1] ? debout1 > debout0 : arrive[1];
-    return [{ lieu: p.id, camps: secondInitie ? [camps[1], camps[0]] : camps }];
+    return [{ lieu: p.id, camps: secondInitie ? [camps[1], camps[0]] : [camps[0], camps[1]] }];
   });
 }
 
@@ -324,7 +340,7 @@ export function ouvrirLesEtapesAuPas(get: Get, set: Set): boolean {
 
 /** Les rencontres en chemin du tour de `s` à sa minute (`gameTime`), route par route dans l'ordre de `worldMap.routes` :
  *  les compagnies en marche sur la route dont un croisement à confronter avec une compagnie qui s'y bat avec elle
- *  (`croisementsEntre`) tombe au plus à `gameTime`, partagées en deux camps (`campsDe`, `seBattent`), datées de
+ *  (`croisementsEntre`) tombe au plus à `gameTime`, partagées en camps (`campsDeLaRencontre`, `seBattent`), datées de
  *  `gameTime`. PUR. plan § 3.13 ; MyEdO/game#7191 */
 export function rencontresEnChemin(s: Jeu): Omit<Extract<RencontreDuTour, { route: IdDeRoute }>, 'fait'>[] {
   const { trajets } = s.tourDeCampagne!;
@@ -332,7 +348,7 @@ export function rencontresEnChemin(s: Jeu): Omit<Extract<RencontreDuTour, { rout
   return (s.worldMap?.routes ?? []).flatMap((r) => {
     const enChemin = s.compagnies.filter((c) => trajets[c.id]?.route === r.id && enLice(s, c));
     const croisent = enChemin.filter((c) => enChemin.some((d) => croisementsEntre(s, [c.id, d.id]).some((m) => m <= s.gameTime)));
-    const camps = campsDe(s, croisent, (a, b) => battent(a, b, { route: r.id }));
+    const camps = campsDeLaRencontre(s, { route: r.id }, croisent, (a, b) => battent(a, b, { route: r.id }));
     return camps ? [{ route: r.id, minute: s.gameTime, camps }] : [];
   });
 }

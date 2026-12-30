@@ -331,7 +331,7 @@ describe('Halo purificateur (VDM 04 l.416)', () => {
 
 describe('Serrez les rangs (DSLF 024 l.43)', () => {
   it.each([[8, 2], [9, 2], [10, 3], [23, 4]] as const)('%i présents donnent +%i DR, les adversaires hors du compte', (n, dr) => {
-    const foule = Array.from({ length: n }, (_, i) => pion(`p${i}`, 'pnj' as never, 6 + (i % 20), { pos: { x: 6 + (i % 20), y: 3 + Math.floor(i / 20) } } as never));
+    const foule = Array.from({ length: n }, (_, i) => pion(`p${i}`, 'neutre', 6 + (i % 20), { pos: { x: 6 + (i % 20), y: 3 + Math.floor(i / 20) } } as never));
     const b = ouvrir('4e', [mage(), ...foule, loin()]);
     lancer(b, 'serrez-les-rangs');
     expect(['resistance', 'calme'].map((id) => lu(b, 'mage').activeEffects?.flatMap((e) => e.drBonus ?? []).find((d) => 'skill' in d && d.skill?.id === id)?.bonus)).toEqual([dr, dr]);

@@ -14,6 +14,7 @@ import { libelleDeValeur, nommerChamps, nommerNoeud, nomDeNoeud } from '../gramm
  * (transition/dialogue/combat…) et sur `conditionSchema` : aucune structure n'est recopiée. Sa feuille `ops` est
  * celle de la famille `REGIMES_DE_SCENE`, que le handler `ops` du noyau joue. #5650 #5663
  */
+import { changerDeBlocSchema } from './alliance';
 import { champsDeCible, cibleDesigneeSchema, cibleUnique, CIBLE_UNIQUE, META_DE_CIBLE, type CibleDesignee } from '../grammaire/cibleDesignee';
 import { z } from 'zod';
 import { tableTotale } from '../../../lib/tableTotale';
@@ -31,7 +32,6 @@ import { champsDeLIntrigue, controleDeLaMethode, META_DE_L_INTRIGUE, type Defini
 import { conditionCondCtxSchema } from '../grammaire/campagne';
 import { champAdapteDe, champsProse, proseNommee } from '../grammaire/prose';
 import {
-  campSchema,
   availabilitySchema,
   enumNomme,
   exposureLevelSchema,
@@ -259,11 +259,6 @@ const rencontreDeStartCombat = controlerSousPortee(ref(RENCONTRES_DE_LA_SCENE), 
 });
 
 export const startCombatSchema = nommerChamps(z.strictObject({ type: z.literal('startCombat'), encounter: rencontreDeStartCombat }), { type: { label: "type"  }, encounter: { label: "rencontre" , texte: { regime: "technique"} } });
-
-/** `camp` quitte ses alliés, puis s'allie au bloc de `avec`, ou se bat seul. MyEdO/game#5275 */
-export const changerDeBlocSchema = nommerChamps(z.strictObject({ type: z.literal('changerDeBloc'), camp: campSchema, avec: campSchema.optional() }).superRefine((e, ctx) => {
-  if (e.avec === e.camp) ctx.addIssue({ code: 'custom', path: ['avec'], message: 'un camp ne s’allie pas à lui-même' });
-}), { type: { label: 'type' }, camp: { label: 'camp' }, avec: { label: 'nouvel allié', hint: 'Absent : il se bat seul' } });
 
 /** Combat de masse / Puissance de Bataille : ouvre l'écran de bataille sur le
  *  `MassBattleSpec` AUTHORÉ (armées, Rounds prévus, situations de Scènes par Round, rencontres des

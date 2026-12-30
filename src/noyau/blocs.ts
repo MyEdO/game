@@ -6,11 +6,13 @@
 import { isOutOfAction } from '../engine/conditions';
 import { adverseAuGroupe, bandeDe, CAMPS_ADVERSES, type Camp, type CampDeLaRencontre } from '../engine/relations';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { IssueDuCamp } from '../engine/combat';
 import type { CampDesigne } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
 import { inBattleId } from './monde/combatants';
 import type { EncounterDef } from './monde/scene';
+import type { PertesDuMembre } from './pendings/echeances';
 
 type CampDeclare = NonNullable<EncounterDef['camps']>[number];
 /** Ce qu'un camp a en propre dans la bataille : le bloc où il se bat, sous un autre nom que le sien, et ce que la rencontre lui
@@ -95,4 +97,28 @@ export function projeterLesBlocs(battle: PorteLesCamps, corps: readonly Combatan
     poser(c);
     for (const { allegeance } of c.activeEffects ?? []) if (allegeance) poser(allegeance);
   }
+}
+
+/** Le camp de nature (`Combatant.camp`) par les yeux de qui la bataille se voit : celui des combattants de `party`, `groupe` sans eux. PUR. MyEdO/game#6358 */
+export function campDuGroupe({ battle, party }: Pick<BatailleEnVue, 'battle' | 'party'>): Camp {
+  const engage = battle?.combatants.find((c) => party?.some((h) => h.id === c.id));
+  return engage ? engage.camp : 'groupe';
+}
+
+/** La bataille et le groupe par les yeux de qui elle se voit. */
+type BatailleEnVue = { party?: readonly Pick<Combatant, 'id'>[]; battle?: (Partial<Pick<BattleState, 'camps' | 'over' | 'pertes'>> & { combatants: Combatant[] }) | null };
+
+/** Le bloc où se bat ce camp (`campDuGroupe`). PUR. MyEdO/game#5275 */
+export const blocDuGroupe = (s: BatailleEnVue): Camp => blocDuCamp(s.battle ?? {}, campDuGroupe(s));
+
+/** L'issue de la bataille finie, au camp par les yeux de qui elle se voit (`campDuGroupe`) ; `null` avant la fin. PUR. MyEdO/game#5210 */
+export function issueEnVue(s: BatailleEnVue): IssueDuCamp | null {
+  const over = s.battle?.over, camp = campDuGroupe(s);
+  return over ? (camp === 'neutre' ? undefined : over[camp]) ?? over.groupe : null;
+}
+
+/** Les pertes de la bataille finie, au même camp ; aucune sans elles. PUR. #5742 */
+export function pertesEnVue(s: BatailleEnVue): readonly PertesDuMembre[] {
+  const camp = campDuGroupe(s);
+  return (camp !== 'neutre' && s.battle?.pertes?.[camp]) || [];
 }

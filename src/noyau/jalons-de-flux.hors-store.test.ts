@@ -61,7 +61,7 @@ describe('combat : le jalon garde le `kind` de son évènement (sites 1 à 6)', 
     poser(banc, [h, { ...e, dead: true }], h.id);
     checkBattleOver(banc.getState, banc.setState);
     const b = banc.getState().battle!;
-    expect({ over: b.over, dernier: b.log[b.log.length - 1] }).toEqual({ over: { groupe: 'victoire' }, dernier: EV('information', J({ flux: 'combat', moment: 'cloture', issue: 'victoire' })) });
+    expect({ over: b.over, dernier: b.log[b.log.length - 1] }).toEqual({ over: { groupe: 'victoire', ennemis: 'defaite' }, dernier: EV('information', J({ flux: 'combat', moment: 'cloture', issue: 'victoire' })) });
     expect(banc.getState().journal[0], 'le bilan reste au journal de la partie (MyEdO/game#7558)').toEqual(
       J({ flux: 'combat', moment: 'bilan', issue: 'victoire', adversaires: [{ nom: 'E', nombre: 1 }], morts: [], horsDeCombat: [] }));
   });
@@ -74,7 +74,7 @@ describe('combat : le jalon garde le `kind` de son évènement (sites 1 à 6)', 
     poser(banc, [{ ...h, dead: true }, e], e.id);
     clore(banc.getState, banc.setState);
     const b = banc.getState().battle!;
-    expect({ over: b.over, dernier: b.log[b.log.length - 1] }).toEqual({ over: { groupe: 'defaite' }, dernier: EV('information', J({ flux: 'combat', moment: 'cloture', issue: 'defaite' })) });
+    expect({ over: b.over, dernier: b.log[b.log.length - 1] }).toEqual({ over: { groupe: 'defaite', ennemis: 'victoire' }, dernier: EV('information', J({ flux: 'combat', moment: 'cloture', issue: 'defaite' })) });
     expect(banc.getState().journal[0], 'le bilan reste au journal de la partie (MyEdO/game#7558)').toMatchObject(
       { sorte: 'jalon', jalon: { flux: 'combat', moment: 'bilan', issue: 'defaite', adversaires: [{ nom: 'E', nombre: 1 }] } });
   });
@@ -89,7 +89,7 @@ describe('combat : le jalon garde le `kind` de son évènement (sites 1 à 6)', 
     finishCombatEnd(banc.getState, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
     const b = banc.getState().battle!;
     expect({ over: b.over, dernier: b.log[b.log.length - 1] }).toEqual({
-      over: { groupe: 'victoire' }, dernier: EV('information', { ...J({ flux: 'combat', moment: 'cloture', issue: 'victoire' }), deFixe: true }),
+      over: { groupe: 'victoire', ennemis: 'defaite' }, dernier: EV('information', { ...J({ flux: 'combat', moment: 'cloture', issue: 'victoire' }), deFixe: true }),
     });
   });
 

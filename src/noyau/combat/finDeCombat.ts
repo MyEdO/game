@@ -65,7 +65,7 @@ import {
   blocsAdversesAuCombat,
   finDUnCamp,
   finSi,
-  introductionAdverse,
+  introductionsDesCamps,
   issueDeLObjectif,
   issuesDesCamps,
   sortieDuGroupe,
@@ -75,6 +75,7 @@ import type { FinDeLObjectif } from '../objectifDeBataille';
 import { remettreAuVainqueur, tenirLesObjetsDuScenario } from '../objetsDuScenario';
 import { ficheDuPnjDeScene } from '../monde/sceneNpc';
 import { garanti } from '../../lib/garanti';
+import { tableTotale } from '../../lib/tableTotale';
 import { touchActors } from '../combatOrParty';
 import { adverseAuGroupe, campOf, CAMPS_ADVERSES, estUnHeros, followsCharacterRules, type CampDeLaRencontre } from '../../engine/relations';
 import type { Camp } from '../../engine/relations';
@@ -878,7 +879,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   // DSLF 104 l.17-19 ; #7467
   const tour = get().tourDeCampagne;
   const [jouee, ...suivantes] = tour?.rencontres ?? [];
-  if (tour && jouee && 'camps' in jouee) set({ tourDeCampagne: { ...tour, rencontres: [{ ...jouee, enfuis: battle.combatants.filter(partiDebout).map((c) => c.id), ...(battle.scenario ? { introductions: introductionAdverse(battle.scenario) } : {}) }, ...suivantes] } });
+  if (tour && jouee && 'camps' in jouee) set({ tourDeCampagne: { ...tour, rencontres: [{ ...jouee, enfuis: [...jouee.enfuis ?? [], ...battle.combatants.filter(partiDebout).map((c) => c.id)], ...(battle.scenario ? { introductions: introductionsDesCamps(battle.scenario) } : {}) }, ...suivantes] } });
   // VDM 11 l.267
   const enFuite = (c: Combatant) => (c.dead ? undefined : effetActif(c, EFFET_BETE_EN_FUITE));
   for (const { uid } of possessions.filter((p) => p.nature === 'bete' && !p.destroyed)) {
@@ -1147,7 +1148,7 @@ function deciderLIssue(get: Get, set: SetFn, issues: IssuesDesCamps, raison?: Fi
 }
 
 /** Pose les issues `issues` du combat, son jalon au journal du combat (`journaliser`), son bilan (adversaires, `pertes`) à
- *  celui de la partie, sauf d'une rencontre de compagnies, dont le tour écrit l'issue (`suivreLIssue`), et l'annonce au
+ *  celui de la partie, sauf d'une rencontre de compagnies, qui garde l'issue de chaque camp (`RencontreDuTour.issues`) et dont le tour écrit l'issue (`suivreLIssue`), et l'annonce au
  *  bus. MyEdO/game#7558 */
 function poserLIssueDuCombat(get: Get, set: SetFn, issues: IssuesDesCamps, parCamp: PertesDesCamps): void {
   const { groupe: issue } = issues, { groupe: pertes } = parCamp;
@@ -1158,8 +1159,11 @@ function poserLIssueDuCombat(get: Get, set: SetFn, issues: IssuesDesCamps, parCa
   journaliser(get, set, [entreeDeJalon({ flux: 'combat', moment: 'cloture', issue, ...camps })], 'information');
   const touches = (genre: Perte['genre']): Designe[] => pertes.filter((p) => p.pertes.some((x) => x.genre === genre))
     .map((p) => garanti(herosPlaces(get()).find((h) => h.id === p.heroId), p.heroId, 'héros touché')).map((h) => ({ id: h.id, nom: nomDe(h) }));
-  const affaire = get().tourDeCampagne?.rencontres[0];
-  if (!affaire || 'visite' in affaire) {
+  const tour = get().tourDeCampagne;
+  const [affaire, ...suivantes] = tour?.rencontres ?? [];
+  if (tour && affaire && 'camps' in affaire) {
+    set({ tourDeCampagne: { ...tour, rencontres: [{ ...affaire, issues: affaire.camps.map((_, rang) => issues[CAMPS_ADVERSES[rang]] ?? 'defaite') }, ...suivantes] } });
+  } else {
     get().ecrireAuJournal([entreeDeJalon({
       flux: 'combat', moment: 'bilan', issue, ...camps, morts: touches('mort'), horsDeCombat: touches('horsDeCombat'),
       adversaires: adversairesDuCombat(get()),
@@ -1241,7 +1245,7 @@ function reporterLaBataille(get: Get, set: SetFn): PertesDesCamps {
   const { combatants } = get().battle!;
   const pertesDe = (camp: CampDeLaRencontre) => pertesDuCombat(avant, herosPlaces(get()), combatants, camp, get().catalogue);
   const tenus = CAMPS_ADVERSES.filter((camp) => camp !== 'groupe' && combatants.some((c) => c.camp === camp && bandeTenue(get(), c)));
-  return { groupe: pertesDe('groupe'), ...Object.fromEntries(tenus.map((camp) => [camp, pertesDe(camp)])) };
+  return { ...tableTotale(tenus, pertesDe), groupe: pertesDe('groupe') };
 }
 
 /** Ce que le camp vainqueur `camp` prend aux camps battus de la bataille (`BattleState.butinDesVaincus`) : leurs Bourses, versées à sa

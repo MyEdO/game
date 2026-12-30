@@ -267,7 +267,7 @@ describe('la renaissance du phénix (SWC 06 l.85)', () => {
     expect(revenants()).toEqual([]);
     g().avancerLeTemps(TIME_COST.combatRound);
     const [revenu] = revenants();
-    expect([revenu.wounds.current, revenu.camp, revenu.traits!.some((t) => t.id === 'renaissance-du-phenix')]).toEqual([12, 'ennemi', true]);
+    expect([revenu.wounds.current, revenu.camp, revenu.traits!.some((t) => t.id === 'renaissance-du-phenix')]).toEqual([12, 'ennemis', true]);
     mourir(revenu, 3, 25);
     expect(g().battle!.reconstitutions).toHaveLength(1);
   });

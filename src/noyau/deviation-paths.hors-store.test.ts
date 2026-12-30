@@ -60,8 +60,8 @@ const armourSum = (c: Combatant) => Object.values(c.armour as Record<string, num
 
 // Mage avec Diction instinctive → un double d'Incantation ne déclenche pas d'Imparfaite Mineure parasite
 // (on isole l'étape de Déviation dans la cascade).
-const mage = (kind: Combatant['camp'], id: string): Combatant =>
-  mk(kind, id, { wounds: blessuresDeBase(12), talents: [{ talentId: 'diction-instinctive', times: 1 }] as never });
+const mage = (camp: Combatant['camp'], id: string): Combatant =>
+  mk(camp, id, { wounds: blessuresDeBase(12), talents: [{ talentId: 'diction-instinctive', times: 1 }] as never });
 
 // Sort Projectile arcane MINIMAL (curé=non → pas de Flow d'effet) ; `damage` ADDITIF (+ DR + BFM).
 const missileSpell = (over: Record<string, unknown> = {}): never =>

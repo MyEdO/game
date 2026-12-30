@@ -31,6 +31,7 @@ const EXEMPTES = new Map<string, string>([
   ["src/engine/faits.ts|ctx?.label ?? t(`op.nature.${nature}`)", PRIMITIVE],
   ["src/noyau/effets/effets.ts|e.label || t('eff.sceneDePsychologie')", AUTHORE],
   ["src/noyau/monde/usable.ts|a.label ?? t(`usable.${a.id}` as MsgKey)", AUTHORE],
+  ['src/hote/editeur/pion.ts|enc.camps?.find((c) => c.camp === camp)?.label ?? t(`ecran.editeur.rencontre.${camp}`)', AUTHORE],
   ['src/hote/coop/relay.ts|env.name ?? \'\'', OUTILLAGE],
   ['src/noyau/cascade.ts|etapes[0].label ?? \'Conséquences\'', AUTHORE],
   ['src/noyau/combat/triggeredTest.ts|step.label ?? \'Réaction\'', AUTHORE],

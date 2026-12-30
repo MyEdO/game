@@ -49,8 +49,8 @@ const bataille = (...combatants: Combatant[]): EtatDeJeu['battle'] => {
   const order = combatants.map((c) => c.id);
   return { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as EtatDeJeu['battle'];
 };
-const corps = (id: string, x: number, champs: Partial<Combatant> = {}, kind: Combatant['camp'] = 'groupe', y = 5): Combatant =>
-  combattantDeTest({ id, label: id, kind, pos: { x, y }, ...champs } as never);
+const corps = (id: string, x: number, champs: Partial<Combatant> = {}, camp: Combatant['camp'] = 'groupe', y = 5): Combatant =>
+  combattantDeTest({ id, label: id, camp, pos: { x, y }, ...champs } as never);
 /** Un mur du nord au sud, sur le bord ouest de la colonne `x`. */
 const mur = (x: number): Scene['walls'] => Array.from({ length: 16 }, (_, y) => ({ x: x - 1, y, side: 'E' as const }));
 const dehors = (champs: Partial<Scene> = {}): Scene => ({ ...emptyScene('scene-de-la-vue'), ambiance: 'exterieur', ...champs });

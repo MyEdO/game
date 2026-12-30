@@ -93,7 +93,7 @@ describe('Déchirer l’Aethyr', () => {
   it('à chaque fin de Round un démon du Domaine passe le portail, un de plus par +5 DR, sans pilote ni Instable', () => {
     const un = ouvrir(0);
     finDuRound(un);
-    expect(venus(un).map((c) => [c.creatureId, c.camp, c.aiControlled, c.summon!.expiresAtRound])).toEqual([['porte-peste-de-nurgle', 'heros', true, undefined]]);
+    expect(venus(un).map((c) => [c.creatureId, c.camp, c.aiControlled, c.summon!.expiresAtRound])).toEqual([['porte-peste-de-nurgle', 'groupe', true, undefined]]);
     expect(venus(un)[0].activeEffects?.some((e) => e.suppressedSource?.id === 'instable')).toBe(true);
     const deux = ouvrir(5);
     finDuRound(deux);
@@ -121,7 +121,7 @@ describe('Déchirer l’Aethyr', () => {
   it('l’Incantation ratée ouvre le portail à des démons hostiles d’une divinité rivale', () => {
     const combat = ouvrir(0, 99);
     finDuRound(combat);
-    expect(venus(combat).map((c) => [c.creatureId, c.camp])).toEqual([['horreur-rose', 'ennemi']]);
+    expect(venus(combat).map((c) => [c.creatureId, c.camp])).toEqual([['horreur-rose', 'ennemis']]);
   });
 });
 

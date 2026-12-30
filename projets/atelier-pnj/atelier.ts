@@ -102,7 +102,6 @@ import {
   type Faute,
   type FicheDuPorteur,
   type ParcoursDeCarriere,
-  type Camp,
   type RNG,
   type Scene,
   type SceneEntity,
@@ -133,9 +132,6 @@ export {
   type SceneEntity,
   type SessionDEdition,
 } from '../../src/noyau';
-
-/** Les deux camps d'une rencontre de l'atelier. */
-export type CampDeLAtelier = Extract<Camp, 'groupe' | 'ennemis'>;
 
 /** Ce que l'atelier déclare à la partie de ses rencontres (`ouvrirLeLancement`) : aucun groupe à engager
  *  au-delà du minimum qu'exige une partie, aucun contenu de projet, sa composition sans règle maison, les peuples du

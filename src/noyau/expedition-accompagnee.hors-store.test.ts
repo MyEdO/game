@@ -475,7 +475,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
         expect(siteEnVue(semaineApres)!.fouilles.find((f) => f.activite === FOUILLES.defense)!.combat?.refus, 'la semaine passée (MyEdO/game#7024)').toEqual({ motif: 'semaineDeVisitePassee' });
         expect(d.partie.etat().party.map((h) => h.id).sort(), 'le membre et le détaché').toEqual(['d1', 'r1']);
         const { issue, engages } = combattre(d, FOUILLES.defense, [entree]);
-        expect([issue, engages]).toEqual(['victoire', ['ennemi', 'ennemi', 'heros', 'heros']]);
+        expect([issue, engages]).toEqual(['victoire', ['ennemis', 'ennemis', 'groupe', 'groupe']]);
         const e = d.partie.etat();
         expect([e.battle, e.scene?.id, e.site?.voieLibre, refusDeFouillerLeSite(e, 'r1', FOUILLES.aTest)]).toEqual([null, `scene-${RUINES}`, true, null]);
         envoyerAuSiege(d, 'affronterLaGarde', FOUILLES.defense);

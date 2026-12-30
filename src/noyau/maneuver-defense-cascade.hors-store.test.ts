@@ -85,7 +85,7 @@ describe('Défense de manœuvre de zone — cascade influençable (héros) vs si
       expect(step.meta?.defenseDeManoeuvre?.def.label).toBe('Souffle (Feu)');
       // LDB 85 l.324 : le défenseur lit la règle du Type dans l'enjeu.
       expect(resolveStake(step.stake!).text).toContain(`PA ignorées, puis État ${findConditionById('en-flammes')!.label}`);
-      expect(['heros']).toContain(banc.getState().battle!.combatants.find((c) => c.id === step.actorId)!.camp);
+      expect(['groupe']).toContain(banc.getState().battle!.combatants.find((c) => c.id === step.actorId)!.camp);
     }
     // Les effets restent différés à la validation de chaque étape (non appliqués à ce stade).
     const live = () => banc.getState().battle!.combatants;

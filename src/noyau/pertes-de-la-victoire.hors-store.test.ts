@@ -38,10 +38,10 @@ describe('#5742 — les pertes de la victoire', () => {
       battle: { combatants: enBataille, order: ordre, baseOrder: ordre, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as never,
     });
     expect(checkBattleOver(banc.getState, banc.setState)).toBe(true);
-    expect(banc.getState().battle?.pertes).toEqual([
+    expect(banc.getState().battle?.pertes).toEqual({ groupe: [
       { heroId: 'tombe', pertes: [{ genre: 'mort' }] },
       { heroId: 'blesse', pertes: [{ genre: 'critique', critId: 'critique-a' }, { genre: 'critique', critId: 'critique-a' }, { genre: 'sequelle', traumaId: FICHE }] },
       { heroId: 'assomme', pertes: [{ genre: 'horsDeCombat' }] },
-    ]);
+    ] });
   });
 });

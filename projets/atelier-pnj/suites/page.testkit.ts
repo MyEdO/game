@@ -8,8 +8,8 @@ import { tableTotale } from '../../../src/lib/tableTotale';
 import { emptyNarratif, fautesDeLEntite, ficheDuCombattant, ficheEditee, type FicheDuPorteur, type SceneEntity } from '../../../src/noyau';
 import type { ListeDAtelier as Branche } from '../../../hotes/pions/pageDAtelier';
 import { jouerDansLEdition } from '../../../src/hote/editeur/gestes';
-import { catalogue, editionDeLaRencontre, personnageDuProfil, profilsDuBestiaire, sceneEditee, type CampDeLAtelier } from '../atelier';
-import { CLE_DU_STOCKAGE, chargerLePnjEnCours, garderLePnjEnCours, rencontreNeuve, type PnjGarde, type RencontreGardee } from '../mesPnj';
+import { catalogue, editionDeLaRencontre, personnageDuProfil, profilsDuBestiaire, sceneEditee } from '../atelier';
+import { CLE_DU_STOCKAGE, chargerLePnjEnCours, garderLePnjEnCours, rencontreNeuve, type PnjGarde, type RencontreGardee, type CampDeLAtelier } from '../mesPnj';
 import { demarrer } from '../page';
 
 /** Le catalogue de l'atelier, celui que lit sa page. */

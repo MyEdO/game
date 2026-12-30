@@ -150,7 +150,7 @@ describe('les offres de la taverne', () => {
     const montre = lieuEnVue(s())!.services[0].gestes.find((g) => g.id === 'engager-exotique-guerisseur')?.engage?.gages;
     expect(new Set(prendre('engager-exotique-guerisseur').map((e) => e.kind)), 'les dés de sa richesse, eux seuls').toEqual(new Set(['dotationDeLEngage']));
     const guerisseur = garanti(s().party.find((h) => !groupe.includes(h.id)), 'guérisseur', 'engagé');
-    expect([guerisseur.camp, guerisseur.gages !== undefined]).toEqual(['heros', true]);
+    expect([guerisseur.camp, guerisseur.gages !== undefined]).toEqual(['groupe', true]);
     expect(avant - bourse(banc, SOLDAT) - bourse(banc, CHASSEUR)).toBe(montre);
     const deLaRangee = () => taverne().offres.filter((o) => o.id.endsWith('-exotique-guerisseur')).map((o) => o.id);
     expect(deLaRangee()).toEqual([]);

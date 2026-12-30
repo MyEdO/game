@@ -45,7 +45,7 @@ const bataille = (...combatants: Combatant[]): EtatDeJeu['battle'] => {
   const order = combatants.map((c) => c.id);
   return { combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null } as unknown as EtatDeJeu['battle'];
 };
-const corps = (id: string, x: number, champs: Partial<Combatant> = {}, kind: Combatant['camp'] = 'groupe'): Combatant => combattantDeTest({ id, label: id, kind, pos: { x, y: 0 }, ...champs } as never);
+const corps = (id: string, x: number, champs: Partial<Combatant> = {}, camp: Combatant['camp'] = 'groupe'): Combatant => combattantDeTest({ id, label: id, camp, pos: { x, y: 0 }, ...champs } as never);
 const dehors = (champs: Partial<Scene> = {}): Scene => ({ ...emptyScene('scene-du-lieu'), ambiance: 'exterieur', ...champs });
 const MIDI = 12 * 60;
 const lu = (banc: Banc, id: string): Combatant => actorIn(banc.getState(), id)!;
@@ -108,11 +108,11 @@ describe('op `tantQue` : ce que le lieu tient, le lieu le retire', () => {
   }
 
   it('+20 Discrétion en pénombre, perdu en pleine lumière, rendu à la pénombre, pour tout camp', () => {
-    for (const kind of ['groupe', 'ennemis'] as const) {
-      const nu = discretion(corps('c', 0, {}, kind));
-      const banc = enCombat(0.2, ensorcele(corps('c', 0, {}, kind), discret));
+    for (const camp of ['groupe', 'ennemis'] as const) {
+      const nu = discretion(corps('c', 0, {}, camp));
+      const banc = enCombat(0.2, ensorcele(corps('c', 0, {}, camp), discret));
       const parcours = [0.2, 1, 0.2].map((lightLevel) => { banc.setState({ lightLevel }); return discretion(lu(banc, 'c')) - nu; });
-      expect(parcours, kind).toEqual([20, 0, 20]);
+      expect(parcours, camp).toEqual([20, 0, 20]);
     }
   });
   it('un pas dans la lumière d’un allié suffit, en combat', () => {

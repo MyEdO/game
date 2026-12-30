@@ -46,7 +46,7 @@ describe('#1231 — NEUTRES jugés au comportement (LDB 85 l.383)', () => {
 });
 
 describe('MyEdO/game#7798 — Effrayant ne vise pas son propre camp (LDB 10 l.398 ; CRB 021 l.290)', () => {
-  const effrayant = (kind: Combatant['camp'], over: Partial<Combatant> = {}) => mk('e', kind, { talents: [{ talentId: 'effrayant', times: 2 }], ...over });
+  const effrayant = (camp: Combatant['camp'], over: Partial<Combatant> = {}) => mk('e', camp, { talents: [{ talentId: 'effrayant', times: 2 }], ...over });
   it('un compagnon ne le craint pas, un adversaire oui, un compagnon qu’il combat aussi', () => {
     const hero = mk('h', 'groupe');
     expect(fearSourceFor(hero, sourceCombattant(effrayant('groupe')))).toBeNull();

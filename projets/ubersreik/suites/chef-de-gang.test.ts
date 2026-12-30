@@ -87,7 +87,7 @@ describe('les gros bras au repaire', () => {
     organiser(banc);
     clore(banc);
     const venus = appeler(banc);
-    expect(venus.map((c) => [c.creatureId, c.camp])).toEqual([['racketteur-dslf', 'heros'], ['racketteur-dslf', 'heros']]);
+    expect(venus.map((c) => [c.creatureId, c.camp])).toEqual([['racketteur-dslf', 'groupe'], ['racketteur-dslf', 'groupe']]);
     venus[0].dead = true;
     constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
     constaterLesMisesHorsDeCombat(banc.getState, banc.setState);

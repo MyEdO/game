@@ -188,7 +188,7 @@ describe('la garde d’un lieu (MyEdO/game#7672)', () => {
         if (e.massBattle?.resolvedScenes.length) vus[1] = [...e.massBattle.resolvedScenes, e.scene!.id === scene];
         return null;
       });
-      expect(vus, 'le groupe s’y est battu contre la troupe, puis la bataille a repris').toEqual([['ennemi', 'ennemi', 'heros', 'heros'], [melee, false]]);
+      expect(vus, 'le groupe s’y est battu contre la troupe, puis la bataille a repris').toEqual([['ennemis', 'ennemis', 'groupe', 'groupe'], [melee, false]]);
       expect([s().massBattle, s().scene!.id, s().screen, s().tourDeCampagne!.rencontres], 'le tour a repris, le groupe à sa scène').toEqual([null, scene, 'campaign', []]);
       expect(faits(o, 'issue')).toHaveLength(1);
       const perdus = faits(o, 'pertes').reduce((n, f) => n + f.hommes, 0);

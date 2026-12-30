@@ -57,7 +57,7 @@ function technomage(pos: { x: number; y: number }): Combatant {
 }
 
 const tenu = (c: Combatant, trappingId: string): Weapon => c.weapons.find((w) => w.trappingId === trappingId)!;
-const adverse = (kind: Combatant['camp']): Combatant['camp'] => (kind === 'groupe' ? 'ennemis' : 'groupe');
+const adverse = (camp: Combatant['camp']): Combatant['camp'] => (camp === 'groupe' ? 'ennemis' : 'groupe');
 const combat = (combatants: Combatant[]) => ({ combatants, order: combatants.map((c) => c.id), turn: 0, round: 1, acted: false, movementUsed: 0, action: null, reachable: new Map(), log: [] }) as unknown as BattleState;
 const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 4 }, range: 50, qualities: [] } as Weapon;
 const EPEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 12 }, qualities: [] } as Weapon;

@@ -4,7 +4,8 @@ import { bilanDesCombats, combatParReprise, type BilanDesCombats, type IssueDuCo
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { entreesDuJeu, ouvrirLeLancement, type EntreesDeLEntete, type PartieOuverte } from '../../src/hote/partie';
 import { isOutOfAction, offreDuRoleDeMJ, preferenceDef, type Cadence, type ResultatDeLAppel, type Scene } from '../../src/noyau';
-import { catalogue, entreesJetables, JEU_DE_L_ATELIER, type CampDeLAtelier } from './atelier';
+import { catalogue, entreesJetables, JEU_DE_L_ATELIER } from './atelier';
+import type { CampDeLAtelier } from './mesPnj';
 
 /** Ouvre sur les `entrees` la rencontre `combat` de la scène `scene`, sans héros : ses membres alliés du camp du groupe.
  *  MyEdO/game#6549 */

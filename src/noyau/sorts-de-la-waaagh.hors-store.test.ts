@@ -76,10 +76,10 @@ describe('Une alliée envoûtée est menée par le siège du lanceur (TT 11 l.13
     banc.setState((s) => ({ net: { ...s.net, ownership: { ...s.net.ownership, lanceur: 3 } } }));
     expect(siegeDe(jeu(), 'cible')).toBe(3);
     banc.setState((s) => ({ net: { ...s.net, ownership: {} } }));
-    expect(tenue()).toEqual([false, true, true, 'heros']);
+    expect(tenue()).toEqual([false, true, true, 'groupe']);
     const delie = (c: Combatant) => (c.id === 'cible' ? { ...c, activeEffects: [] } : c);
     banc.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map(delie) }, party: s.party.map(delie) }));
-    expect(tenue()).toEqual([true, false, true, 'heros']);
+    expect(tenue()).toEqual([true, false, true, 'groupe']);
   });
   it('d’un lanceur que conduit le moteur, rien ne change de main', () => {
     const { banc, acteur } = apres(ENVOUTE, ALLIEE);

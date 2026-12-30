@@ -57,7 +57,7 @@ describe('finalizeBattle — writeback de la bête possédée (#618, #4804)', ()
     banc.setState({ possessions: [possedee] });
     banc.getState().lancerLeCombat('enc-mutants');
     const bete = inBattleId(banc.getState().battle!, 'pos-1')!;
-    expect(bete.camp, 'prémisse : la bête entre en rencontre').toBe('heros');
+    expect(bete.camp, 'prémisse : la bête entre en rencontre').toBe('groupe');
     return bete;
   }
   const possession = () => banc.getState().possessions.find((x) => x.uid === 'pos-1');

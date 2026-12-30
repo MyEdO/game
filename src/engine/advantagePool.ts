@@ -7,6 +7,7 @@ import { adverseAuGroupe, campOf, type CampDeLaRencontre } from './relations';
 import type { Combatant } from './types';
 import { regle, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueBranche, rule } from './policy';
+import { tableTotale } from '../lib/tableTotale';
 
 /** Les réserves d'Avantage de la bataille, une par bloc qui se bat (`campOf`), dans leur ordre. AA 11 l.11 */
 export type AdvantagePools = Partial<Record<CampDeLaRencontre, number>>;
@@ -69,7 +70,7 @@ export function outnumberAdvantage(ratio: number): number {
 /** Réserves de départ des blocs `blocs` selon le positionnement tactique initial (AA 11 l.47-67). Chaque circonstance
  *  crédite la réserve du bloc qui en bénéficie. */
 export function initialAdvantagePools(blocs: readonly CampDeLaRencontre[], circ: InitialAdvantageCircumstances): AdvantagePools {
-  const pools: AdvantagePools = Object.fromEntries(blocs.map((bloc) => [bloc, 0]));
+  const pools: AdvantagePools = tableTotale(blocs, () => 0);
   if (circ.maneuverability) addToPool(pools, circ.maneuverability, 2);
   if (circ.threat) addToPool(pools, circ.threat.camp, THREAT_ADVANTAGE[circ.threat.tier]);
   if (circ.outnumber) addToPool(pools, circ.outnumber.camp, outnumberAdvantage(circ.outnumber.ratio));

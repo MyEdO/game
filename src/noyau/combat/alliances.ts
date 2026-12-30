@@ -11,6 +11,7 @@ import { journaliser } from '../combatLog';
 import type { BattleState } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { batailleEnCours } from '../objectifDeBataille';
+import { tableTotale } from '../../lib/tableTotale';
 
 /** Les réserves d'Avantage de `battle` sous les camps `camps`, où `camp` a changé de bloc : il emporte la sienne, au prorata de ses
  *  combattants au combat, arrondie en dessous ; deux blocs qui s'allient réunissent les leurs. PUR. AA 11 l.11-13 ; MyEdO/game#5275 */
@@ -19,7 +20,7 @@ function reservesApres(battle: BattleState, pools: Readonly<AdvantagePools>, cam
   const rompus = campsDuBloc(battle, ancien).filter((c) => c !== camp);
   const auCombat = battle.combatants.filter((c) => !isOutOfAction(c, cat) && campOf(c) === ancien);
   const part = rompus.length ? Math.floor(total * auCombat.filter((c) => bandeDe(c) === camp).length / Math.max(1, auCombat.length)) : total;
-  const neuves: AdvantagePools = Object.fromEntries(blocsDe({ camps }, campsPresents(battle)).map((bloc) => [bloc, 0]));
+  const neuves: AdvantagePools = tableTotale(blocsDe({ camps }, campsPresents(battle)), () => 0);
   const verser = (c: CampDeLaRencontre, n: number): void => { const bloc = blocDuCamp({ camps }, c); neuves[bloc] = (neuves[bloc] ?? 0) + n; };
   for (const [bloc, n] of Object.entries(pools) as [CampDeLaRencontre, number][]) if (bloc !== ancien) verser(bloc, n);
   verser(camp, part);

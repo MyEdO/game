@@ -109,7 +109,7 @@ describe('ce qui répond à la Prière en combat (LDB 40 l.73, l.84)', () => {
     subirSousPeche(143, 6);
     const [s, ...reste] = renforts();
     expect(reste).toEqual([]);
-    expect([s.label, s.camp, s.traits!.some((t) => t.id === 'magique')]).toEqual(['Loup Blanc', 'ennemi', true]);
+    expect([s.label, s.camp, s.traits!.some((t) => t.id === 'magique')]).toEqual(['Loup Blanc', 'ennemis', true]);
     expect(s.psychState).toMatchObject([{ type: 'haine', active: true }]);
     expect(s.pos!.x >= 0 && s.pos!.x < 40 && s.pos!.y >= 0 && s.pos!.y < 40).toBe(true);
     expect(loinDuPretre(s)).toBeGreaterThan(5);
@@ -159,7 +159,7 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
     subirSousPeche(143, 6);
     const [s, ...reste] = renforts();
     expect(reste).toEqual([]);
-    expect([s.creatureId, s.camp, s.traits!.some((t) => t.id === 'magique'), s.summon?.byId]).toEqual([serviteurDe('ulric', CAT), 'ennemi', true, 'h']);
+    expect([s.creatureId, s.camp, s.traits!.some((t) => t.id === 'magique'), s.summon?.byId]).toEqual([serviteurDe('ulric', CAT), 'ennemis', true, 'h']);
     expect(s.psychState).toMatchObject([{ type: 'haine', active: true, cible: ciblePsy.individu('h') }]);
     expect(loinDuPretre(s)).toBeGreaterThan(5);
     vaincre();
@@ -190,7 +190,7 @@ describe('ce qui répond à la Prière hors combat ouvre un combat dans la scèn
   it('tout appel hostile du groupe ouvre ce combat, sous la durée de son sort ; un second du même geste le rejoint', () => {
     enExploration('sigmar');
     for (let i = 0; i < 2; i++) TABLES.clotures.ouvrirLInvocation(g, banc.setState, { verbe: 'ouvrirLInvocation', casterId: 'h', op: DEMONETTE, opts: { rounds: 3 } });
-    expect(renforts().map((c) => [c.creatureId, c.camp, c.summon!.expiresAtRound])).toEqual(Array(2).fill(['demonette-de-slaanesh', 'ennemi', 4]));
+    expect(renforts().map((c) => [c.creatureId, c.camp, c.summon!.expiresAtRound])).toEqual(Array(2).fill(['demonette-de-slaanesh', 'ennemis', 4]));
     expect(new Set(g().battle!.combatants.map((c) => c.id)).size).toBe(3);
     sceneIntacte();
   });

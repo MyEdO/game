@@ -198,8 +198,8 @@ describe('Incantation : chaque voie du jet lit le lieu', () => {
 });
 
 /** Un mage en armure (2 PA au corps), au Talent de Langue (Magick) pris une fois. */
-const mageEnArmure = (id = 'm', kind: Combatant['camp'] = 'groupe'): Combatant => {
-  const nu = mage(id, kind);
+const mageEnArmure = (id = 'm', camp: Combatant['camp'] = 'groupe'): Combatant => {
+  const nu = mage(id, camp);
   return { ...nu, talents: [...nu.talents, { talentId: 'diction-instinctive', times: 1 }],
     items: [{ id: 'plastron', kind: 'armor', label: 'Plastron', equipped: true, pa: 2, locs: ['corps'], qualities: [] }] as unknown as Combatant['items'] };
 };

@@ -57,9 +57,9 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
     const monture = spawnEnemy({ ref: 'destrier-cheval-de-guerre-lourd' }, 'monture', DEPART, sourceDeLaGraine, undefined, cat);
     monture.camp = 'groupe';
     monture.traits = [{ id: 'taille', arg: 'grande' }, { id: 'dresse-monture' }, { id: 'dresse-guerre' }, ...(choc ? [{ id: 'dresse-cavalerie-de-choc' }] : [])];
-    const pieton = (id: string, p: { x: number; y: number }, size: SizeCategory, kind: Combatant['camp'] = 'ennemis') => {
+    const pieton = (id: string, p: { x: number; y: number }, size: SizeCategory, camp: Combatant['camp'] = 'ennemis') => {
       const c = spawnEnemy({ ref: 'humain' }, id, { x: p.x, y: p.y }, sourceDeLaGraine, undefined, cat);
-      c.camp = kind;
+      c.camp = camp;
       c.size = size;
       c.traits = [{ id: 'taille', arg: size }];
       c.weapons = [];

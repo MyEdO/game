@@ -189,7 +189,7 @@ describe('L’acquis perdu (TOS 28 l.115-117)', () => {
   poserLesSorts(...SORTS);
   it('la Compétence tombe à sa Caractéristique, le lanceur joueur pouvant l’acheter, un autre la recevant', () => {
     const jouer = (camp: 'groupe' | 'ennemis') => {
-      const { banc, acteur } = ouvrir({ camp: camp === 'groupe' ? 'ennemis' : 'groupe', skills: [{ id: 'escalade', characteristic: 'force', advances: 12 }] }, [], { camp });
+      const { banc, acteur } = ouvrir({ camp: camp === 'groupe' ? 'ennemis' : 'groupe', skills: [{ id: 'escalade', characteristic: 'force', advances: 12 }] }, [], { camp, ...(camp === 'ennemis' ? { porteurDeFiche: { ref: 'humain' } } : {}) });
       incanterEnCombat(banc, VIDE);
       const avances = (id: string) => acteur(id).skills.find((s) => s.id === 'escalade')?.advances ?? 0;
       return [avances('cible'), avances('lanceur'), (acteur('lanceur').activeEffects ?? []).flatMap((e) => e.passive ?? []).map((o) => o.op)];

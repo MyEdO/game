@@ -33,12 +33,12 @@ const decider = (enemy: Combatant, heroX: number, scene = pieceEtCour(), over: P
 
 describe('une porte fermée barre seule la route', () => {
   it('il va à la case de la porte, du dedans comme du dehors', () => {
-    expect(decider(C('ennemis', 0), 6)).toEqual({ kind: 'deplacement', to: { x: 3, y: 1 }, thenTargetId: 'heros' });
-    expect(decider(C('ennemis', 7), 1)).toEqual({ kind: 'deplacement', to: { x: 4, y: 1 }, thenTargetId: 'heros' });
+    expect(decider(C('ennemis', 0), 6)).toEqual({ kind: 'deplacement', to: { x: 3, y: 1 }, thenTargetId: 'groupe' });
+    expect(decider(C('ennemis', 7), 1)).toEqual({ kind: 'deplacement', to: { x: 4, y: 1 }, thenTargetId: 'groupe' });
   });
 
   it('à sa case, il l’ouvre, sans rien percevoir derrière ou en voyant sa cible, même son Mouvement épuisé', () => {
-    const ouvrir = { kind: 'ouvrirLaPorte', porte: '0:3,1:E:piece:exterior', thenTargetId: 'heros' };
+    const ouvrir = { kind: 'ouvrirLaPorte', porte: '0:3,1:E:piece:exterior', thenTargetId: 'groupe' };
     expect(decider(C('ennemis', 3), 6)).toEqual(ouvrir);
     expect(decider(C('ennemis', 3), 6, undefined, { perceived: undefined })).toEqual(ouvrir);
     expect(decider(C('ennemis', 3), 6, undefined, { movement: 0 })).toEqual(ouvrir);
@@ -50,7 +50,7 @@ describe('une porte fermée barre seule la route', () => {
       effectZones: [{ ...effectZones![0], area: { kind: 'rect', x: 1, y: 0, w: 3, h: 3 } }, { ...effectZones![0], id: 'placard', area: { kind: 'rect', x: 0, y: 0, w: 1, h: 3 } }],
       walls: [...walls!, ...walls!.map((w) => ({ ...w, x: 0 }))],
     });
-    expect(decider(C('ennemis', 1), 6, scene)).toEqual({ kind: 'deplacement', to: { x: 3, y: 1 }, thenTargetId: 'heros' });
+    expect(decider(C('ennemis', 1), 6, scene)).toEqual({ kind: 'deplacement', to: { x: 3, y: 1 }, thenTargetId: 'groupe' });
   });
 
   it('un archer l’ouvre aussi', () => {

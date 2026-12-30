@@ -431,7 +431,7 @@ export { formeDeTeteSchema, formesDeTeteSchema, type FormesDeTete } from '../dat
 export { type Sexe } from '../data/schemas/grammaire/valeurs/apparence';
 export { estFormeDeTete } from '../lib/formesDeTete';
 export { corpsQuiPorte, mouvementDuTour } from './mount';
-export { premiereCaseEnAnneaux, tientDebout } from './monde/combatGeometry';
+export { casesDuRect, premiereCaseEnAnneaux, tientDebout } from './monde/combatGeometry';
 export { coteDeLEmpreinte, entiteFootTiles, footprintN, pointsDuCorps, rayonDuCorps } from './monde/footprint';
 export { distanceDeCombat } from './monde/lineOfSight';
 export {
@@ -685,6 +685,7 @@ export {
   clesPosees,
   designeDesEntrees,
   elementDuNoeud,
+  elementsACleLibre,
   formeAuPoint,
   identiteFigee,
   identiteTenue,
@@ -812,8 +813,7 @@ export {
   porteurEnVue,
   visionDuMonde,
 } from './visionDuGroupe';
-export { blocDuGroupe, campDuGroupe, issueEnVue, pertesEnVue } from './visionState';
-export { blocDuCamp, blocsDe, campDesigne, campsALEntree, campsDuBloc, campsPresents } from './blocs';
+export { blocDuCamp, blocDuGroupe, blocsDe, campDesigne, campDuGroupe, campsALEntree, campsDuBloc, campsPresents, issueEnVue, pertesEnVue } from './blocs';
 export type { CampDesigne, IssueDUnCamp } from '../engine/journal';
 export type { PertesDuMembre } from './pendings/echeances';
 export { marquesDuCombattant, type MarqueDEtat } from './marquesDesEtats';

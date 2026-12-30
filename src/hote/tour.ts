@@ -32,11 +32,11 @@ import { intentionDuGeste } from './geste';
 export type RencontreJouee = OuDeLaRencontre & {
   camps: Extract<RencontreDuTour, { camps: unknown }>['camps'];
   combat: IssueDuCombat;
-  rapport: Extract<RapportDeRencontre, { issue: unknown }>;
+  rapport: Extract<RapportDeRencontre, { issues: unknown }>;
 };
 
 /** L'issue d'une rencontre, que son rapport porte. */
-type IssueDuRapport = RencontreJouee['rapport']['issue'];
+type IssueDuRapport = RencontreJouee['rapport']['issues'][number];
 
 /** Un tour de campagne joué : ses rencontres, dans l'ordre, et les entrées du journal que chaque appel du monde a
  *  écrites (`ResultatDeLAppel.journal`), dans l'ordre des appels. */
@@ -87,7 +87,7 @@ export function ouvrirLaRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>): Par
     const tire = 'visite' in rencontre ? null : scenarioDeLaRencontre(s, rencontre, scene!);
     const lancement = derivee.partie.entrer('visite' in rencontre ? { scene: scene! } : {
       scene: tire ? sceneDuScenario(scene!, plateau.rencontre!, tire) : scene!,
-      combat: { rencontre: garanti(plateau.rencontre, plateau.scene, 'rencontre du plateau'), camps: { groupe: engagees(s, rencontre.camps[0]), adverses: engagees(s, rencontre.camps[1]) }, ...(tire ? { scenario: poseDuScenario(tire) } : {}) },
+      combat: { rencontre: garanti(plateau.rencontre, plateau.scene, 'rencontre du plateau'), camps: { groupe: engagees(s, rencontre.camps[0]), adverses: rencontre.camps.slice(1).map((camp) => engagees(s, camp)) }, ...(tire ? { scenario: poseDuScenario(tire) } : {}) },
     });
     return { ...derivee, lancement };
   } catch (erreur) {
@@ -117,7 +117,7 @@ export const refusDeRendreLaVisite = (s: Jeu, lieu: IdDeLieu): string | null =>
  *  rapport rendu et le résultat de l'appel du monde (`Partie.rendreLaRencontre`), dont les fenêtres restent à l'appelant
  *  (MyEdO/game#7230). Lève une erreur de règle si le monde refuse le rapport. MyEdO/game#5221, plan du lot B § « Hôte du
  *  tour » */
-export function rendreLeRapport(o: PartieAuGroupe, derivee: PartieAuGroupe, issue: IssueDuRapport): { rapport: Extract<RapportDeRencontre, { issue: unknown }>; resultat: ResultatDeLAppel };
+export function rendreLeRapport(o: PartieAuGroupe, derivee: PartieAuGroupe, issue: IssueDuRapport): { rapport: Extract<RapportDeRencontre, { issues: unknown }>; resultat: ResultatDeLAppel };
 export function rendreLeRapport(o: PartieAuGroupe, derivee: PartieAuGroupe): { rapport: RapportDeRencontre; resultat: ResultatDeLAppel };
 export function rendreLeRapport(o: PartieAuGroupe, derivee: PartieAuGroupe, issue?: IssueDuRapport): { rapport: RapportDeRencontre; resultat: ResultatDeLAppel } {
   let rapport: RapportDeRencontre;
@@ -133,7 +133,7 @@ export function rendreLeRapport(o: PartieAuGroupe, derivee: PartieAuGroupe, issu
 
 /** Rend au monde `o` le rapport de l'affaire jouée dans la partie dérivée `derivee` (`rendreLeRapport`), puis joue les
  *  fenêtres du monde jusqu'au repos : le rapport rendu et les entrées du journal de ces appels au monde. */
-export function rendreLaRencontreJouee(o: PartieAuGroupe, derivee: PartieAuGroupe, issue: IssueDuRapport): { rapport: Extract<RapportDeRencontre, { issue: unknown }>; journal: EntreeDuJournal[] };
+export function rendreLaRencontreJouee(o: PartieAuGroupe, derivee: PartieAuGroupe, issue: IssueDuRapport): { rapport: Extract<RapportDeRencontre, { issues: unknown }>; journal: EntreeDuJournal[] };
 export function rendreLaRencontreJouee(o: PartieAuGroupe, derivee: PartieAuGroupe): { rapport: RapportDeRencontre; journal: EntreeDuJournal[] };
 export function rendreLaRencontreJouee(o: PartieAuGroupe, derivee: PartieAuGroupe, issue?: IssueDuRapport): { rapport: RapportDeRencontre; journal: EntreeDuJournal[] } {
   const { rapport, resultat } = issue === undefined ? rendreLeRapport(o, derivee) : rendreLeRapport(o, derivee, issue);

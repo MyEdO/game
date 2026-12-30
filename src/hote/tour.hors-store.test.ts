@@ -300,8 +300,8 @@ describe('la rencontre en chemin jouée par l’hôte (MyEdO/game#5585 ; plan §
       const g = poser(o, 'Guilde', 'g', Y, GUILDE);
       const l = poser(o, 'Ligue', 'l', X, LIGUE);
       const { rencontres: [jouee, ...autres], journal } = jouerLeTourDeCampagne(o, JEU);
-      const origineDuVaincu = jouee.rapport.issue === 'victoire' ? X : Y;
-      expect(jouee.rapport.issue).not.toBe('impasse');
+      const origineDuVaincu = jouee.rapport.issues[0] === 'victoire' ? X : Y;
+      expect(jouee.rapport.issues).not.toContain('impasse');
       expect(autres.map((r) => ['lieu' in r && r.lieu.lieu, r.camps]), 'le pas repris, vainqueur et vaincu se retrouvent d’où venait le vaincu, à la clôture du même tour').toEqual([[origineDuVaincu, [[g], [l]]]]);
       expect(jouee.rapport.compagnies.map((c) => c.id)).toEqual([g, l]);
       expect('route' in jouee && jouee.route, 'la rencontre en chemin').toBe('route-xy');

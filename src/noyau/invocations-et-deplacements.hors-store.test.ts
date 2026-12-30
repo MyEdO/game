@@ -180,8 +180,8 @@ describe('L’ordre donné à ce qu’un sort invoque', () => {
 
 describe('Le déplacement magique en combat', () => {
   const MUR = (material: string) => ({ walls: Array.from({ length: 12 }, (_x, y) => ({ x: 6, y, side: 'E', material: { id: material } })) as never });
-  const bond = (de: number, kind: Combatant['camp'] = 'ennemis', gmSeat: number | null = 0) => {
-    const c = auCombat(E('c', 3, { characteristics: { 'force-mentale': 50 } } as Partial<Combatant>, kind), E('loin', 14));
+  const bond = (de: number, camp: Combatant['camp'] = 'ennemis', gmSeat: number | null = 0) => {
+    const c = auCombat(E('c', 3, { characteristics: { 'force-mentale': 50 } } as Partial<Combatant>, camp), E('loin', 14));
     c.banc.setState((s) => ({ net: { ...s.net, gmSeat: gmSeat ?? undefined } }));
     lancer(c, 'bond-sournois', { cible: 'c' });
     c.banc.getState().cliquerLaCase({ x: 8, y: 4 });

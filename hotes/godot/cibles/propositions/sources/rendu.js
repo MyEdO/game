@@ -62,7 +62,7 @@
   /* ───────── le combat ───────── */
   const qui = (id) => etat.combattants[id];
   /* le camp d'un combattant : l'ennemi se passe, le héros ou le PNJ suit son buste (`CAMP`, `gestes.js`) */
-  const campDe = (id) => (qui(id).ennemi ? 'ennemi' : undefined);
+  const campDe = (id) => (qui(id).ennemi ? 'ennemis' : undefined);
   const portraitDe = (id, taille = 'grand', choisi = false) => portraitDuBuste(qui(id).buste, { camp: campDe(id), taille, choisi });
 
   /* ───────── les outils ───────── */

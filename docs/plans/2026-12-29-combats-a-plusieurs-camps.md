@@ -217,6 +217,22 @@ La plupart des lectures comparent déjà deux camps entre eux (`campOf(a) !== ca
 - Malepierre : une rencontre à trois bandes se joue sur un plateau, le tour suit ses issues.
 - Sonde de la DoD vide. Mesure à trois camps de 10 collée au ticket.
 
+## Écarts pris à l'exécution
+
+- **D1** : les camps adverses sont une énumération fermée, `CAMPS_ADVERSES` (`groupe`, `ennemis`, `camp-3` à `camp-6`), et non `camp-${string}` : un camp
+  mal écrit ne compile pas et le schéma le refuse sans déclaration à croiser. `camps[]` ne porte que ce qu'un camp a en propre.
+- **D2** : `BattleState.camps` ne range que les camps qui ont quelque chose en propre ; `bloc` y manque quand il vaut le nom du camp ; le bloc qui contient
+  le groupe se nomme toujours `groupe`. Les engagements entre camps devenus alliés se lèvent dans `changerDeBloc`. `EffectHandler.moment` dit quand un Effet
+  se joue, et refuse celui-ci hors combat. Une rencontre qui rejoint une bataille y apporte ses camps déclarés (`campsALEntree`).
+- **D3** : `BattleState.over` est l'issue de chaque camp (`IssuesDesCamps`) ; un siège lit la sienne par `issueEnVue`. Les pertes se comptent par camp
+  (`BattleState.pertes`), et `BattleState.groupeSorti` garde la sortie du groupe pendant que les autres finissent.
+- **D4** : la Condition qui met un camp en fuite est un champ frère, `camps[].fuite`, sans morale à déclarer. Les arrivées de `reachZone` se comptent par
+  bloc ; `butDeLIA` demande un combattant de plus que le plus nombreux des autres blocs. Le relevé de `lieuTenu` est un crochet de fin de Round (`zones-tenues`).
+- **D5** : les lectures de `kind === 'heros'` passées à `estUnHeros` sont celles d'une règle propre aux personnages joueurs, triées une à une.
+- **D6** : quatre camps au plus sur un plateau (`campsDeLaRencontre`), deux aux dés, à l'enceinte, au siège, au bras de fer et à l'embuscade. Les troisième et
+  quatrième camps partent des flancs, serrés (`departsDesCamps`). Au-delà de deux camps, chacun se nomme par ses compagnies.
+- **D7** : les teintes sont quatre jetons fixes du kit, `--camp-3` à `--camp-6`, lus par la classe `du-camp-N`.
+
 ## Hors périmètre
 
 - Relation non transitive entre camps : aucun scénario du dépôt ni de #5197 ne la demande.

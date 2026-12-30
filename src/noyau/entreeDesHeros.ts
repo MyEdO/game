@@ -18,11 +18,12 @@ import { effectifDeLaCompagnie, type AdversaireDuCombat, type EtatDesCompagnies 
 import type { BattleState } from './etat';
 import type { Get } from './flowTypes';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
+import type { DepartDeCamp } from './monde/bordsDuPlateau';
 import { capDeLaFormation, formationDeCombat } from './monde/combatGeometry';
 import { capDuGroupe } from './monde/combatants';
 import { footprintN, footprintTiles } from './monde/footprint';
 import { mettreEnBatterie, type MachineDeSiege, type MiseEnBatterie } from './monde/machinesDeSiege';
-import { tileKey, type Pt } from './monde/path';
+import { tileKey } from './monde/path';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { placeCombatant, projeterLaBete } from './monde/spawn';
 import { mountUp } from './mount';
@@ -40,17 +41,17 @@ export const membresEngages = (s: EtatDesCompagnies, liste: readonly AdversaireD
 export interface Batterie { camp: Combatant['camp']; facing: Dir8; mise: MiseEnBatterie }
 
 /** Un camp : les vivants de `heros` (couture d'ENTRÉE `entreeEnRencontre`, #2312 ; ni morts ni éjectés), du camp `camp`,
- *  formés depuis `depart` face aux `cibles`, hors des cases `prises` (`formationDeCombat`), qu'ils prennent à leur tour, et
+ *  formés depuis leur départ (`DepartDeCamp`), hors des cases `prises` (`formationDeCombat`), qu'ils prennent à leur tour, et
  *  derrière les `machines` de siège qu'ils mettent d'abord en batterie (`mettreEnBatterie`, MyEdO/game#7632).
  *  Leurs armes ACTIVES se re-dérivent de leurs objets : usée ou détruite au combat précédent, une arme le reste. LDB 62 l.135 */
-export function formerLesHeros(s: JeuDuNoyau, heros: readonly Combatant[], camp: Combatant['camp'], depart: Pt, cibles: readonly Pt[], prises: Set<string>, sortie: Applique, machines: readonly MachineDeSiege[] = []): { heros: Combatant[]; batteries: Batterie[] } {
+export function formerLesHeros(s: JeuDuNoyau, heros: readonly Combatant[], camp: Combatant['camp'], { depart, cibles, serre }: DepartDeCamp, prises: Set<string>, sortie: Applique, machines: readonly MachineDeSiege[] = []): { heros: Combatant[]; batteries: Batterie[] } {
   const scene = garanti(s.scene, 'scene', 'scène du combat');
   const vivants = heros.filter((h) => !h.dead && !h.outOfRencontre);
   const facing = capDeLaFormation(depart, cibles, capDuGroupe(s) ?? 'S');
   const { mises, arriere } = mettreEnBatterie(scene, depart, vivants, machines, facing, prises, s.catalogue);
   const places = new Map(mises.flatMap((m) => [...m.places]));
   const reste = vivants.filter((h) => !places.has(h.id));
-  formationDeCombat(scene, arriere, reste, prises, facing).forEach((p, i) => {
+  formationDeCombat(scene, arriere, reste, prises, facing, s.catalogue, serre).forEach((p, i) => {
     prises.add(tileKey(p.x, p.y, p.z ?? 0));
     places.set(reste[i].id, p);
   });
@@ -107,7 +108,7 @@ export function faireEntrerLaReserve(get: Get, battle: BattleState): RenfortsEnt
   if (!scene || !reserve) return SANS_RENFORT;
   const sortie: Applique = [];
   const prises = new Set(battle.combatants.flatMap((c) => (c.pos && !isOutOfAction(c, cat) ? footprintTiles(c.pos, footprintN(c, cat)).map((p) => tileKey(p.x, p.y, c.pos!.z ?? 0)) : [])));
-  const { heros } = formerLesHeros(s, membresEngages(s, reserve.compagnies), camp, reserve.depart, [reserve.cible], prises, sortie);
+  const { heros } = formerLesHeros(s, membresEngages(s, reserve.compagnies), camp, { depart: reserve.depart, cibles: [reserve.cible] }, prises, sortie);
   const { montures, compagnons } = camp === 'groupe'
     ? betesDesHeros(s, heros, { combatants: [...battle.combatants, ...heros], zones: battle.zones }, sortie)
     : { montures: [], compagnons: [] };

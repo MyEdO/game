@@ -37,7 +37,6 @@ import { hashSeed, type DiceSpec } from './dice';
 import { competencesDeBase } from './skills';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { estUnHeros } from './relations';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -587,7 +586,7 @@ export function ecrireLeGrimoire<T extends Pick<ItemInstance, 'capabilities' | '
 export const jetsDeLIdentite = (identite: string): LancerDuGrimoire => (champ, { sides }) => 1 + (hashSeed(`grimoire:${identite}:${champ}`) % sides);
 
 /** Écrit chaque grimoire vierge que `c` tient de sa dotation, que fixe l'identité de l'objet : des Sorts de son Domaine
- *  d'Arcane, celui de son auteur. Un héros sans Domaine le garde vierge jusqu'à son Talent ; un autre porteur tient celui
+ *  d'Arcane, celui de son auteur. Qui est du groupe, sans Domaine, le garde vierge jusqu'à son Talent ; un autre porteur tient celui
  *  d'un inconnu (`contenuDeGrimoire`). Mute `c`. VDM 02 l.23, l.367-369 ; LDB 47 l.21-23 */
 export function ecrireLesGrimoires(c: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
   const vierges = grimoiresPortes(c).filter((i) => !i.sortsEcrits);
@@ -595,7 +594,7 @@ export function ecrireLesGrimoires(c: Combatant, cat: Catalogue = catalogueDuPro
   const domaine = casterTalents(c, cat).find((t) => t.kind === 'arcane' && t.spec)?.spec;
   for (const it of vierges) {
     const fixe = jetsDeLIdentite(`${c.id}:${it.uid}`);
-    const ecrits = domaine ? sortsTires(domaine, fixe, cat) : estUnHeros(c) ? [] : contenuDeGrimoire(fixe, cat);
+    const ecrits = domaine ? sortsTires(domaine, fixe, cat) : c.camp === 'groupe' ? [] : contenuDeGrimoire(fixe, cat);
     if (ecrits?.length) it.sortsEcrits = ecrits;
   }
 }

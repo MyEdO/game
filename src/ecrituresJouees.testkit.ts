@@ -533,7 +533,7 @@ export function ecrituresJouees(): EcritureJouee[] {
   jouerLInspecteur(jouer(s, gesteDuChoix(s, MONTURE, (v) => v === true)), out, [CHEVAUCHEE]);
   jouerLesVariantes(s, VICTOIRE, out);
   const navire = poserUnNavire(s, NAVIRE_NEUF.x, NAVIRE_NEUF.y, out);
-  const coqueAlliee = presser(presser(navire, `rencontre/${rencontre}/enrole`), `rencontre/${rencontre}/allie`);
+  const coqueAlliee = presser(presser(navire, `rencontre/${rencontre}/enrole`), `rencontre/${rencontre}/groupe`);
   jouerLInspecteur(presser(coqueAlliee, `logique/rencontre/${rencontre}`), out, ['valeur/members/']);
   const sansGabarit = poserPersonnage(sceneNeuve(), FICHES[0][0], 5, 5);
   const combat = presser(sansGabarit, GABARITS.combat);
@@ -599,7 +599,7 @@ function narratifMisEnPlace(): SessionDEdition {
  *  d'une Condition `tenant`, désigné par un état de campagne de forme héros ou par un PNJ de la scène. */
 function ecrituresDesReferencesDeScene(): EcritureJouee[] {
   const out: EcritureJouee[] = [];
-  const etatHeros = presser(ajouter(narratifMisEnPlace(), 'etats', []), 'etat/forme/heros');
+  const etatHeros = presser(ajouter(narratifMisEnPlace(), 'etats', []), 'etat/forme/membre');
   const scene = presser(presser(etatHeros, 'document/scene'), 'scenes/ajouter');
   const personnage = poserPersonnage(scene, FICHES[0][0], 5, 5);
   const dialogue = ajouter(personnage, 'dialogue', []);
@@ -1060,7 +1060,7 @@ export function ecrituresDuNarratif(): EcritureJouee[] {
   const avecProfil = presser(presser(s, `logique/presetsPnj/${(porteursDe(s, 'presetsPnj')[0] as { id: string }).id}`), 'valeur/profil/trappings/ajouter');
   for (const id of choixDe(avecProfil, /^valeur\/profil\/trappings\/\d+\/forme$/)) jouerLesVariantes(avecProfil, id, out);
   const enumere = consigner(ajouter(s, 'etats', out), 'etat/forme/enum', ['forme'], out, 'kind');
-  const heros = consigner(enumere, 'etat/forme/heros', ['forme'], out, 'kind');
+  const heros = consigner(enumere, 'etat/forme/membre', ['forme'], out, 'kind');
   const avecIdentite = jouerLInspecteur(heros, out, ['valeur/forme/identite/ajouter']);
   s = repereSurLesLignes(jouerLInspecteur(avecIdentite, out), out);
   jouerLInspecteur(enumere, out);

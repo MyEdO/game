@@ -628,7 +628,7 @@ describe('Rencontre sous le catalogue de la partie', () => {
       const attendu = (source: string, indice: number, talent: string) => ({
         crainte: [source, indice],
         courage: ['phobique', t('step.sansPeur', { skill: refLabel('skills', { id: 'calme' }, undefined, a), talent: fixtureText(talent) }), true],
-        animosite: ['animosite', source, 'ennemis', undefined],
+        animosite: ['animosite', source, 'hostile', undefined],
       });
       expect(ouvertures).toEqual([
         attendu('source-a', 1, 'Courage A'),

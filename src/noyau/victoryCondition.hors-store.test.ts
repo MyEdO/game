@@ -244,4 +244,33 @@ describe('checkBattleOver — objectif de victoire authorable (#197)', () => {
       expect(banc.getState().battle!.over?.groupe).toBe('victoire');
     });
   });
+
+  describe('à deux camps, qui reste au combat (MyEdO/game#5210)', () => {
+    type Sort = 'mort' | 'repousse' | null;
+    /** L'issue du combat de fixture, un des trois mutants enrôlé au côté du groupe, quand chacun a son sort (`null` : il est resté). */
+    const issueQuand = ({ heros, allie, adverses }: Record<'heros' | 'allie' | 'adverses', Sort>) => {
+      const scene = structuredClone(testScene());
+      scene.encounters[0].members![0].camp = 'groupe';
+      startFixtureCombat(scene);
+      draineCascade(banc.getState);
+      const { battle, party } = banc.getState();
+      const sort = (c: Combatant): Sort => (party.some((h) => h.id === c.id) ? heros : c.camp === 'groupe' ? allie : adverses);
+      const sortir = (c: Combatant): Combatant => ({ ...c, ...(sort(c) === 'mort' ? { dead: true } : sort(c) === 'repousse' ? { outOfRencontre: true, exitReason: 'repousse' as const } : {}) });
+      banc.setState({ battle: { ...battle!, combatants: battle!.combatants.map(sortir) }, party: party.map(sortir) });
+      checkBattleOver(banc.getState, banc.setState);
+      draineCascade(banc.getState);
+      return banc.getState().battle!.over?.groupe;
+    };
+
+    it.each([
+      ['tous morts', { heros: 'mort', allie: 'mort', adverses: 'mort' }, 'victoire'],
+      ['les adversaires repoussés, l’allié mort', { heros: null, allie: 'mort', adverses: 'repousse' }, 'victoire'],
+      ['le héros sorti, l’allié debout', { heros: 'repousse', allie: null, adverses: null }, 'defaite'],
+      ['le héros mort, l’allié debout', { heros: 'mort', allie: null, adverses: null }, 'defaite'],
+      ['le héros mort, l’allié sorti', { heros: 'mort', allie: 'repousse', adverses: null }, 'defaite'],
+      ['le héros sorti, l’allié mort', { heros: 'repousse', allie: 'mort', adverses: null }, 'defaite'],
+    ] as const)('%s', (_cas, sorts, issue) => {
+      expect(issueQuand(sorts)).toBe(issue);
+    });
+  });
 });

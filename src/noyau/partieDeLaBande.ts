@@ -40,7 +40,7 @@ import { etatInitialDuJeu, type BattleState, type Compagnie, type EtatDeJeu, typ
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import { PLAGE_D_IDS, plusGrandRangPorte } from './idsDuMonde';
 import { objectifsExclusifs } from './lieuFlow';
-import { introductionAdverse } from './objectifDeBataille';
+import { introductionDuScenario } from './objectifDeBataille';
 import { JET_FIGE, jetFigeRevele } from './netOwnership';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { modaleActive, surfaceTientLaMain } from './modalArbiter';
@@ -51,7 +51,8 @@ import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsD
 import { inBattleId } from './monde/combatants';
 import { bandesDeLaRencontre, bandesDesJoueurs, siegeDe } from './sieges';
 import { caseDeZoneEnVue, caseEnVue, combattantEnVue, nomDejaVu, pourLeLecteur, sansLesNoms } from './visionDuGroupe';
-import { campDuGroupe, lumieresDe } from './visionState';
+import { lumieresDe } from './visionState';
+import { campDuGroupe } from './blocs';
 import { lieuxTenus } from './camps';
 import { compagniesDe, partieDeLaRencontre } from './tourDeCampagne/rencontre';
 import { refusSansTour } from './tourDeCampagne/ordres';
@@ -209,7 +210,7 @@ function sansLesDesTus(partie: Jeu, vue: Jeu, siege: number): (e: CascadeStep) =
 /** La bataille partagée `partie` (`partieDeLAffaire`) telle que la reçoit le siège `siege`, dont une bande s'y bat : sa bande
  *  au groupe (`vuDeLaBande`), ses seules clés (`clesFiltrees`), sans graine ; d'une autre compagnie, ce qu'il en connaît au loin
  *  (`compagnieAuLoin`), son pilotage ou son joueur, et ses combattants en vue ; la bataille par les yeux de son camp
- *  (`batailleEnVue`, `sequenceEnVue`, `finEnVue`), l'introduction du scénario à son rôle (`introductionAdverse`), aucune
+ *  (`batailleEnVue`, `sequenceEnVue`, `finEnVue`), l'introduction du scénario à son rôle (`introductionDuScenario`), aucune
  *  fenêtre d'un combattant caché ni table à son id (`pourLeLecteur`), aucun dé que l'écran lui masque (`sansLesDesTus`). Chaque combattant garde son siège
  *  (`net.ownership`), et chaque participant l'id que `net` attribue au sien. PUR. MyEdO/game#6358 */
 export function partieVueDuSiege<P extends Jeu & CatalogueDeLaPartie>(partie: P, siege: number): P {
@@ -245,8 +246,8 @@ export function partieVueDuSiege<P extends Jeu & CatalogueDeLaPartie>(partie: P,
     actorMove: lisible(adverse ? { ...actorMove, path: actorMove.path.filter((c) => caseEnVue(vue, c)) } : actorMove, actorMove?.id),
     actorAim: cache(partie.actorAim?.fromId) || cache(partie.actorAim?.toId) ? null : partie.actorAim, actorAoe: lisible(partie.actorAoe, partie.actorAoe?.casterId), preemptAiming: lisible(partie.preemptAiming, partie.preemptAiming),
   };
-  const scenario = campDuGroupe(vue) === 'groupe' ? undefined : battle?.scenario;
-  const textes = sansLesNoms(combattants.filter((c) => caches.has(c.id)), jouee.battle?.combatants ?? [], scenario ? [introductionAdverse(scenario)] : []);
+  const camp = campDuGroupe(vue), scenario = camp === 'groupe' || camp === 'neutre' ? undefined : battle?.scenario;
+  const textes = sansLesNoms(combattants.filter((c) => caches.has(c.id)), jouee.battle?.combatants ?? [], scenario && camp !== 'neutre' ? [[introductionDuScenario(scenario, 'groupe'), introductionDuScenario(scenario, camp)]] : []);
   const cles = clesFiltrees(partie, vue, participant, (id) => siennes.has(id));
   return {
     ...partie, ...jouee, ...cles, compagnies, tourDeCampagne: { ...cles.tourDeCampagne!, graine: neuf.suiteDesBrouillons.graine }, suiteDesBrouillons: neuf.suiteDesBrouillons,

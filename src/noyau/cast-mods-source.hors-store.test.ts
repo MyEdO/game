@@ -59,8 +59,8 @@ const SPELL_ID = 'flechette';
 /** RNG qui ne rend que le dé COMMUN — les voies naturelles se mesurent sur le même d100 que les deux autres. */
 const RNG_DE = deFixe(DE);
 
-const mk = (id: string, kind: Combatant['camp'] = 'groupe'): Combatant => (blessuresSurLeProfil({
-  id, name: id, label: id, kind,
+const mk = (id: string, camp: Combatant['camp'] = 'groupe'): Combatant => (blessuresSurLeProfil({
+  id, name: id, label: id, camp,
   characteristics: { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 40, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 },
   wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], traumas: [],
   resilience: 3, fortune: 2, weapons: [],

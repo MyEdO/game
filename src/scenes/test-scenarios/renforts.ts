@@ -40,7 +40,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
       auRound: [{ round: 2, flow: flowFromEffects([{ type: 'startCombat', encounter: { id: 'enc-garde' } }]) }],
     },
     { id: 'enc-alarme', hidden: true, enemies: [{ creature: { id: 'gobelin' }, pos: { x: 12, y: 4 }, label: 'Gobelin de l’alarme' }] },
-    { id: 'enc-garde', hidden: true, enemies: [{ creature: { id: 'humain' }, pos: { x: 0, y: 4 }, camp: 'groupe', ai: true, label: 'Garde de la route' }] },
+    { id: 'enc-garde', hidden: true, enemies: [{ creature: { id: 'humain' }, pos: { x: 0, y: 4 }, camp: 'groupe', ai: true, label: 'Berchtold Krudenwalder' }] },
   ],
 }, cat);
 

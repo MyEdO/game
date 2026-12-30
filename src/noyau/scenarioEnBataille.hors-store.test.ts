@@ -39,7 +39,7 @@ function ouverte(pose: Partial<PoseDuScenario>, victoryCondition?: VictoryCondit
   for (const id of GROUPE) get().recruterLeHeros(engage(id));
   for (const id of ADVERSES) get().recruterLeHeros(engage(id), candidats);
   get().lancerLaScene(plateau(victoryCondition));
-  get().lancerLeCombat('duel', undefined, { camps: { groupe: [{ compagnie: get().compagnieDuGroupe, membres: GROUPE }], adverses: [{ compagnie: candidats, membres: ADVERSES }] }, scenario: { label: 'Fixture', annonce: { groupe: 'Faites.', ennemis: 'Faites.' }, objets: [], aFouiller: [], ...pose } });
+  get().lancerLeCombat('duel', undefined, { camps: { groupe: [{ compagnie: get().compagnieDuGroupe, membres: GROUPE }], adverses: [[{ compagnie: candidats, membres: ADVERSES }]] }, scenario: { label: 'Fixture', annonce: { groupe: 'Faites.', ennemis: 'Faites.' }, objets: [], aFouiller: [], ...pose } });
   draineCascade(get);
   const de = (id: string) => get().battle!.combatants.find((c) => c.id === id)!;
   return {
@@ -59,7 +59,7 @@ function ouverte(pose: Partial<PoseDuScenario>, victoryCondition?: VictoryCondit
     },
     /** Ces combattants sortis en fuyant, leurs poursuivants semés. */
     semer: (...ids: string[]) => { for (const id of ids) sortirDeLaRencontre(de(id), 'fuite', null, [], cat); banc.setState({ battle: { ...get().battle!, semes: ids } }); },
-    juger: () => { checkBattleOver(get, banc.setState); draineCascade(get); return get().battle!.over; },
+    juger: () => { checkBattleOver(get, banc.setState); draineCascade(get); return get().battle!.over?.groupe ?? null; },
   };
 }
 const eclat = (ou: ObjetTire['ou']): ObjetTire => ({ objet: ECLAT, contenu: [], ou });

@@ -414,7 +414,7 @@ describe('la mer de Mathlann', () => {
     expect(b.getState().journal.flatMap((e) => (e.sorte === 'revelation' ? [e.revele.quoi] : []))).toEqual(['aucuneTempete']);
   });
 
-  it.each([[undefined, 'pnj', false], ['dr-5', 'heros', false], ['dr-8', 'pnj', true]] as const)('Appel des mers, option %s : le wyrm vient au Round suivant, du camp « %s », et demeure : %s (HEPG 46 l.167, l.173)', (option, camp, demeure) => {
+  it.each([[undefined, 'neutre', false], ['dr-5', 'groupe', false], ['dr-8', 'neutre', true]] as const)('Appel des mers, option %s : le wyrm vient au Round suivant, du camp « %s », et demeure : %s (HEPG 46 l.167, l.173)', (option, camp, demeure) => {
     const b = joue.ouvrir('4e', [joue.mage({ jauges: { yenlui: { score: 1 } } } as never), joue.loin()]);
     const wyrm = () => b.getState().battle!.combatants.find((c) => c.creatureId === 'wyrm-des-mers');
     joue.lancer(b, 'appel-des-mers', { prises: option ? [option] : [] });

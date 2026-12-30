@@ -721,14 +721,16 @@ function texteDuTour(f: FaitDuTour): string {
       : dire(`tour.journal.approche.${f.issue}`, { compagnie: f.compagnie.nom, lieu: f.lieu.nom });
     case 'arrivee': return dire('tour.journal.arrivee', { compagnie: f.compagnie.nom, lieu: f.lieu.nom });
     case 'rencontre': {
-      const camps = { camp: noms(f.camps[0]), nb: nb(f.camps[0]), adverse: noms(f.camps[1]) };
+      const camps = { camp: noms(f.camps[0]), nb: nb(f.camps[0]), adverse: listeEt(f.camps.slice(1).map(noms)) };
       if ('lieu' in f) return dire(f.rixe ? 'tour.journal.rixe' : 'tour.journal.rencontre', { lieu: f.lieu.nom, ...camps });
       const date = jourImperial(toDate(f.minute));
       return dire('tour.journal.rencontreEnRoute', { de: deElide(f.route[0].nom), a: f.route[1].nom, le: elision('le', date), date, ...camps });
     }
     case 'issue': {
       const camp = f.vainqueurs && { camp: noms(f.vainqueurs), nb: nb(f.vainqueurs) };
+      const encore = f.vaincus && camp && { ...camp, vaincus: noms(f.vaincus), defaits: nb(f.vaincus) };
       const issue = (): string => {
+        if (encore) return 'lieu' in f ? dire('tour.journal.enLice', { lieu: f.lieu.nom, ...encore }) : dire('tour.journal.enLiceEnRoute', { de: deElide(f.route[0].nom), a: f.route[1].nom, ...encore });
         if ('lieu' in f) return camp ? dire('tour.journal.victoire', { lieu: f.lieu.nom, ...camp }) : dire('tour.journal.impasse', { lieu: f.lieu.nom });
         const route = { de: deElide(f.route[0].nom), a: f.route[1].nom };
         return camp ? dire('tour.journal.victoireEnRoute', { ...route, ...camp }) : dire('tour.journal.impasseEnRoute', route);

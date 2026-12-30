@@ -125,7 +125,7 @@ export const effectifEnVue = (s: Jeu, c: Compagnie, x: Compagnie): number =>
   hommesDebout(s, x.id) || (memesYeux(s, c).flatMap((y) => y.aVu?.[x.id] ?? []).sort((a, b) => b.minute - a.minute)[0]?.effectif ?? 0);
 
 /** Les champs d'un fait du tour qui nomment une compagnie. */
-const CHAMPS_DE_BANDE = ['compagnie', 'camps', 'compagnies', 'vainqueurs', 'bande', 'proie', 'chasseur', 'auteur', 'pour'] as const;
+const CHAMPS_DE_BANDE = ['compagnie', 'camps', 'compagnies', 'vainqueurs', 'vaincus', 'bande', 'proie', 'chasseur', 'auteur', 'pour'] as const;
 
 /** Les ids des compagnies que nomme le fait du tour `fait` (`CHAMPS_DE_BANDE`). PUR. */
 export const bandesDuFait = (fait: FaitDuTour): IdDeCompagnie[] =>

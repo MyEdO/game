@@ -153,7 +153,7 @@ describe('la prévision d’attaque est ce que la validation applique', () => {
     poserLAttaque(hardi(), brute(), { ...TOUCHE, hit: false, issue: MANQUE_DE_TEST, woundsLost: 0, advantageTo: 'defenseur', defenderDetail: { target: 45, roll: 12, sl: 3, success: true } as never }, { groupe: 1, ennemis: 2 });
     const { faits, applique } = preverPuisValider(true);
     expect(faits).toEqual([{ genre: 'avantage', unite: 'avantage', ...sur('e1', 'ennemis'), valeur: 1, total: 3 }]);
-    expect(applique.avantage).toEqual({ adversaires: 1 });
+    expect(applique.avantage).toEqual({ ennemis: 1 });
   });
 
   it('Porte-Bouclier (LDB 10 l.972) : la défense perdue au Bouclier rend ses Niveaux au défenseur', () => {

@@ -12,7 +12,6 @@ import {
   sousTitreDOffice,
   carrieresOuvertes,
   dEspece,
-  type CampDeLAtelier,
   especesDeCreation,
   etapeFermee,
   faconPJ,
@@ -27,7 +26,7 @@ import {
   type Statbloc,
 } from '../atelier';
 import { DESCRIPTIONS_D_OFFICE, type Descriptions } from '../../../src/hote/ficheDePnj';
-import type { Cadenas, PnjGarde, Lecture, RencontreGardee } from '../mesPnj';
+import type { CampDeLAtelier, Cadenas, PnjGarde, Lecture, RencontreGardee } from '../mesPnj';
 import { gestesDesRencontres } from '../gestesDesRencontres';
 
 /** Les modes de création d'un PNJ, ses bases : chacune son libellé et sa glose. MyEdO/game#6541 */

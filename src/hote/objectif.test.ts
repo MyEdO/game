@@ -15,7 +15,7 @@ const mk = (id: string, camp: 'groupe' | 'ennemis', x: number): Combatant => ble
   id, label: id, camp, pos: { x, y: 5 }, wounds: blessuresDeBase(10), weapons: [], characteristics: {}, advantage: elanFixe(0), conditions: [], armour: {}, skills: [], talents: [], movement: 4,
 } as never) as Combatant;
 const etat = (victoryCondition: VictoryCondition | undefined, combatants: Combatant[], over: 'victoire' | 'defaite' | null = null) =>
-  ({ possessions: [], objetsAuSol: {}, scene, battle: { ...batailleDeTest(combatants), round: over ? 7 : 3, victoryCondition, over } } as unknown as Jeu);
+  ({ possessions: [], objetsAuSol: {}, scene, battle: { ...batailleDeTest(combatants), round: over ? 7 : 3, victoryCondition, over: over && { groupe: over } } } as unknown as Jeu);
 const lieux = (zones: string[], egalite: 'groupe' | 'ennemis' = 'ennemis'): VictoryCondition => ({ type: 'tenirLesZones', zones, auRound: 6, egalite });
 const BORDS: VictoryCondition = { type: 'reachZone', arrivees: [{ camp: 'groupe', rect: { x: 18, y: 0, w: 2, h: 12 }, count: 2 }, { camp: 'ennemis', rect: { x: 0, y: 0, w: 2, h: 12 }, count: 2 }] };
 const QUATRE = [mk('h1', 'groupe', 4), mk('h2', 'groupe', 9), mk('h3', 'groupe', 18), mk('e1', 'ennemis', 14), mk('e2', 'ennemis', 1), mk('e3', 'ennemis', 12)];

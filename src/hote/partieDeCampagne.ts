@@ -128,22 +128,25 @@ export function rencontresDuPlan<R extends { ou: EndroitDeLaCarte }>(o: PartieAu
   });
 }
 
-/** Les rencontres du tour joué `tour`, dans l'ordre où son journal les révèle (`poserLesRencontres`), jouées ou résumées,
+/** Les rencontres du tour joué `tour`, dans l'ordre où son journal les révèle (`poserLesRencontres`), et celles que plusieurs camps se disputent encore (`suivreLIssue`), jouées ou résumées,
  *  chacune sous les noms que son fait garde : une compagnie dissoute depuis n'est plus à l'état. MyEdO/game#5959,
  *  MyEdO/game#6081, MyEdO/game#5982 */
 export function rencontresDuTour({ rencontres, journal }: TourJoue): RencontreDite[] {
   const jouees = [...rencontres];
-  return journal.flatMap((e): RencontreDite[] => {
-    if (e.sorte !== 'tour' || e.fait.genre !== 'rencontre') return [];
-    const { fait } = e;
-    const camps = JSON.stringify(fait.camps.map((camp) => camp.map((c) => c.id)));
+  return journal.flatMap((e, rang): RencontreDite[] => {
+    if (e.sorte !== 'tour') return [];
+    const enLice = e.fait.genre === 'issue' && e.fait.vaincus ? new Set(e.fait.vainqueurs?.map((c) => c.id)) : undefined;
+    const fait = enLice ? journal.slice(0, rang).flatMap((x) => (x.sorte === 'tour' && x.fait.genre === 'rencontre' && x.fait.camps.flat().some((c) => enLice.has(c.id)) ? [x.fait] : [])).pop() : e.fait;
+    if (fait?.genre !== 'rencontre') return [];
+    const enPresence = enLice ? fait.camps.filter((camp) => camp.some((c) => enLice.has(c.id))) : fait.camps;
+    const camps = JSON.stringify(enPresence.map((camp) => camp.map((c) => c.id)));
     const i = jouees.findIndex((r) => JSON.stringify(r.camps) === camps);
     const [jouee] = i < 0 ? [] : jouees.splice(i, 1);
     return [{
       ...('lieu' in fait
         ? { ou: { lieu: fait.lieu.id }, nom: fait.lieu.nom }
         : { ou: { entre: [fait.route[0].id, fait.route[1].id], route: fait.idDeRoute }, nom: t('carte.route', { depart: fait.route[0].nom, arrivee: fait.route[1].nom }) }),
-      camps: fait.camps.map((camp) => enListe(camp.map((c) => c.nom))).join(' contre '),
+      camps: enPresence.map((camp) => enListe(camp.map((c) => c.nom))).join(' contre '),
       combat: jouee?.combat ?? null,
     }];
   });

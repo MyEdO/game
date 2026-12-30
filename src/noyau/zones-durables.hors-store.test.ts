@@ -134,10 +134,10 @@ describe('`franchit` : le sens où son bord se franchit', () => {
     ['entree', [[[4, 5], 3], [[5, 6], 0], [[6, 8], 0], [[4, 5, 6, 7, 8], 3]]],
     ['sortie', [[[4, 5], 0], [[5, 6], 0], [[6, 7, 8], 3], [[4, 5, 6, 7, 8], 3]]],
   ])('%s', (franchit, cas) => {
-    for (const [xs, perte] of cas) for (const kind of ['groupe', 'ennemis'] as const) {
-      const banc = combat([zone({ onCross: BLESSE, franchit })], pion('c', kind, xs[0]));
+    for (const [xs, perte] of cas) for (const camp of ['groupe', 'ennemis'] as const) {
+      const banc = combat([zone({ onCross: BLESSE, franchit })], pion('c', camp, xs[0]));
       suivre(banc, 'c', ...xs);
-      expect(40 - pv(banc, 'c'), `${kind} ${xs.join('-')}`).toBe(perte);
+      expect(40 - pv(banc, 'c'), `${camp} ${xs.join('-')}`).toBe(perte);
     }
   });
 });
@@ -208,8 +208,8 @@ describe('le passif d’une zone', () => {
     const c = qui(banc, id), cat = banc.getState().catalogue;
     return [effectiveChar(c, 'agilite', cat), effectiveTalents(c, cat).some((t) => t.talentId === 'vision-nocturne'), hasCondition(c, 'assourdi')];
   };
-  it.each(['groupe', 'ennemis'] as const)('%s : pris à l’entrée, rendu à la sortie ; deux poses du même sort ne se cumulent pas', (kind) => {
-    const banc = combat([zone({ source, passive }), zone({ source, passive })], pion('c', kind, 3));
+  it.each(['groupe', 'ennemis'] as const)('%s : pris à l’entrée, rendu à la sortie ; deux poses du même sort ne se cumulent pas', (camp) => {
+    const banc = combat([zone({ source, passive }), zone({ source, passive })], pion('c', camp, 3));
     const nu = lu(banc, 'c');
     deplacer(banc, 'c', 6);
     expect(lu(banc, 'c')).toEqual([(nu[0] as number) - 20, true, true]);

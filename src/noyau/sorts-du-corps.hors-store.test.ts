@@ -455,8 +455,8 @@ describe('Dague de l’Art (ADE3 56 l.15)', () => {
 });
 
 describe('Transe ambrée (VDM 11 l.436)', () => {
-  const transe = (kind: Combatant['camp'], options: string[]) => {
-    const combat = auCombat({ id: 'c', x: 3, camp: kind }, { id: 'loin', x: 12 });
+  const transe = (camp: Combatant['camp'], options: string[]) => {
+    const combat = auCombat({ id: 'c', x: 3, camp }, { id: 'loin', x: 12 });
     const { banc: b } = combat;
     b.setState((st) => ({ gameTime: st.gameTime + 3 * 1440 }));
     incanter(combat, 'transe-ambree', 'c');

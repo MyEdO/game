@@ -432,7 +432,7 @@ describe('le terrain en vue (`terrainEnVue`)', () => {
         const combatants = etat.battle!.combatants.map((c) => ({ ...c, pos: { x: c === premier ? 1 : 4, y: c === premier ? 1 : 3 } }));
         return terrainEnVue({ ...etat, scene, battle: { ...etat.battle!, combatants, victoryCondition: { type: 'tenirLesZones', zones: ['table'], auRound: 6, egalite: 'groupe' } } });
       };
-      expect(lieu('groupe').buts).toEqual([{ cases: [[1, 1, 0], [2, 1, 0]], camp: 'groupe', nom: 'La table' }]);
+      expect(lieu('groupe').buts).toEqual([{ cases: [[1, 1, 0], [2, 1, 0]], camp: 'groupe', banniere: null, nom: 'La table' }]);
       expect(lieu('ennemis').buts.map((b) => b.camp)).toEqual(['ennemis']);
     } finally {
       partie.fermer();

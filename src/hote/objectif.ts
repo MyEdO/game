@@ -30,6 +30,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { nomEtNombre, t } from '../i18n';
 import { ligne, type Ligne } from './elements';
 import { nomDuBloc, nomDuCamp } from './nomDuCamp';
+import { tableTotale } from '../lib/tableTotale';
 
 type EtatEnBataille = Jeu & { readonly catalogue?: Catalogue };
 
@@ -61,7 +62,7 @@ function etatDesObjets(etat: Jeu, battle: NonNullable<Jeu['battle']>, buts: read
       ? t('ecran.objectif.objetPorte', { objet: dataLabel(itemLabel(seul.objet, cat)), qui: dataLabel(seul.c.label) })
       : t('ecran.objectif.objetAuSol', { objet: auSol[0].nom! })];
   }
-  const parBloc = Object.fromEntries(blocsDe(battle).map((bloc) => [bloc, portes.filter(({ c }) => campOf(c) === bloc).length]));
+  const parBloc = tableTotale(blocsDe(battle), (bloc) => portes.filter(({ c }) => campOf(c) === bloc).length);
   const { nous, eux } = nousEtEux(etat, battle, parBloc);
   return battle.scenario?.objets.length ? [t('ecran.objectif.objets', { sol: auSol.length, nous, eux })] : [];
 }

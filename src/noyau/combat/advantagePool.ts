@@ -32,6 +32,7 @@ import { advantageTransferWeight, shieldAdvantageLevel, sourceDeLaCapacite } fro
 import type { EncounterDef } from '../monde/scene';
 import { nomDe } from '../../engine/nom';
 import { entreeDeCompte, type EntreeDuCoup, type EntreeDuJournal } from '../../engine/journal';
+import { tableTotale } from '../../lib/tableTotale';
 
 /** Réserve courante de la bataille (créée à la volée si absente). */
 function poolsOf(battle: { advantagePools?: AdvantagePools }): AdvantagePools {
@@ -423,7 +424,7 @@ export function startAdvantagePools(all: Combatant[], embusqueur: CampDeLaRencon
   const { maneuverability, threat, terrain } = circonstances;
   const bloc = (camp: CampDeLaRencontre): CampDeLaRencontre => blocDuCamp(circonstances, camp);
   const blocs = blocsDe(circonstances, ['groupe', 'ennemis', ...campsPresents({ combatants: all })]);
-  const vides: AdvantagePools = Object.fromEntries(blocs.map((b) => [b, 0]));
+  const vides: AdvantagePools = tableTotale(blocs, () => 0);
   const [premier, second] = [...effectifsParReserve(vides, all, (c) => !isOutOfAction(c))].sort(([, a], [, b]) => b - a);
   return initialAdvantagePools(blocs, {
     ...(second && premier[1] > second[1] ? { outnumber: { camp: premier[0], ratio: premier[1] / second[1] } } : {}),

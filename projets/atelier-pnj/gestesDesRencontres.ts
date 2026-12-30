@@ -10,13 +10,12 @@ import {
   editionDeLaRencontre,
   pionsDuPlacement,
   texteDeLEtat,
-  type CampDeLAtelier,
   type SceneEntity,
 } from './atelier';
 import { alliesALaMain, choixDeLaCadence, mesurerLaRencontre, ouvrirLaRencontre, survivantsDeLaRencontre, type MesureDeLaRencontre } from './combatDeRencontre';
 import { compteRendu, enTexte, type CombatGarde } from './compteRendu';
 import { arbre } from './listes';
-import { ecrireLeDocument, rencontreNeuve, type PnjGarde, type RencontreGardee } from './mesPnj';
+import { ecrireLeDocument, rencontreNeuve, type PnjGarde, type RencontreGardee, type CampDeLAtelier } from './mesPnj';
 import {
   ajouter, auxBarresDuCombat, campDe, changerDeCamp, changerDeTerrain, COMBATS_MESURES, DANGERS, intactsDuTirage, lireLaMesure, lireLaRencontre,
   membresDe, reglerLeNombre, renommer, tirerAuDanger, viseeDuTirage,

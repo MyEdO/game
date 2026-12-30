@@ -116,10 +116,10 @@ it('le premier chargement de la pièce capture une munition compatible du catalo
   }
 });
 
-describe('(A) Disponibilité — « Servir cette pièce » est offerte à TOUT combattant adjacent (kind-agnostique)', () => {
-  it.each(['groupe', 'neutre', 'ennemis'] as const)('un combattant du camp %s adjacent à un emplacement non servi → action disponible', (kind) => {
+describe('(A) Disponibilité — « Servir cette pièce » est offerte à TOUT combattant adjacent (camp-agnostique)', () => {
+  it.each(['groupe', 'neutre', 'ennemis'] as const)('un combattant du camp %s adjacent à un emplacement non servi → action disponible', (camp) => {
     const poste = mkPoste('baliste');
-    const actor = mkActor('actor', kind, { x: 5, y: 6 });
+    const actor = mkActor('actor', camp, { x: 5, y: 6 });
     const list = servablePostes(banc.getState().scene, actor, [mkEmplacement(poste), actor]);
     expect(list).toHaveLength(1);
     expect(list[0].poste.item.uid).toBe(poste.item.uid);
@@ -148,9 +148,9 @@ describe('(A) Disponibilité — « Servir cette pièce » est offerte à TOUT c
 // (B) SERVICE — `serveAtPoste` : devient chef (crewIds[0]) + `mannedPoste` + arme de siège octroyée. PUR.
 // ───────────────────────────────────────────────────────────────────────────────────────────────
 describe('(B) Service — `serveAtPoste` rend chef tout combattant (mannedPoste, crewIds[0], arme dérivée)', () => {
-  it.each(['groupe', 'neutre', 'ennemis'] as const)('un combattant du camp %s sert : mannedPoste + tête d’équipage + baliste dans weapons', (kind) => {
+  it.each(['groupe', 'neutre', 'ennemis'] as const)('un combattant du camp %s sert : mannedPoste + tête d’équipage + baliste dans weapons', (camp) => {
     const poste = mkPoste('baliste', ['s1']); // s1 présent mais ne sert pas → poste non servi
-    const actor = mkActor('gunner', kind, { x: 5, y: 6 });
+    const actor = mkActor('gunner', camp, { x: 5, y: 6 });
     serveAtPoste(PASSE, actor, poste, [actor]); // s1 absent de la liste → non servi → devient CHEF
     expect(actor.mannedPoste!.item.uid).toBe(poste.item.uid);
     expect(poste.crewIds![0]).toBe('gunner'); // inséré EN TÊTE

@@ -5,8 +5,8 @@
  *  l'écarte et le dit. À retirer le 2027-06-03. MyEdO/game#7507 */
 import { z } from 'zod';
 import { estObjet } from '../../src/lib/objet.mjs';
-import { editionDeLaRencontre, fautesDuPersonnage, sceneEditee, type CampDeLAtelier, type SceneEntity } from './atelier';
-import { FORMAT, lireLesRencontres, rencontreNeuve, type Conversion, type RencontreGardee } from './mesPnj';
+import { editionDeLaRencontre, fautesDuPersonnage, sceneEditee, type SceneEntity } from './atelier';
+import { FORMAT, lireLesRencontres, rencontreNeuve, type Conversion, type RencontreGardee, type CampDeLAtelier } from './mesPnj';
 import { auCoinNordOuest, poser, type APoser } from './pose';
 import { tientDeja, type Resultat } from './rencontres';
 

@@ -281,7 +281,7 @@ const g = () => banc.getState();
 const de = (id: string): Combatant => g().battle!.combatants.find((c) => c.id === id)!;
 const perdues = (id: string): number => de(id).wounds.max - de(id).wounds.current;
 const pieces = (): ShipPoste[] => de('nef').postes!;
-const marin = (id: string, kind: Combatant['camp'], x: number): Combatant => membre(id, kind, x, {
+const marin = (id: string, camp: Combatant['camp'], x: number): Combatant => membre(id, camp, x, {
   characteristics: { ...CARACS, 'capacite-de-tir': 40 }, wounds: blessuresDeBase(60),
   skills: [{ id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 30 }, { id: 'voile', spec: 'cogue', characteristic: 'agilite', advances: 60 }] });
 const coque = (id: string, over: Partial<Combatant>): Combatant => combattantDeTest({

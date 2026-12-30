@@ -28,7 +28,7 @@ import { siegeDe, tenuParUnHumain } from './sieges';
 import type { FermetureDuJet } from '../engine/journal';
 import type { VerdictDuJet } from '../engine/tests';
 import type { IssueDuCamp } from '../engine/combat';
-import { issueEnVue } from './visionState';
+import { issueEnVue } from './blocs';
 import { offreDeFrappe } from './etapeDAttaque';
 
 /** État partiel accepté par l'arbitre (les tests passent des objets minces). */

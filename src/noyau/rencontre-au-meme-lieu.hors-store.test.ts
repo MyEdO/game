@@ -78,7 +78,7 @@ function jouer(id: IdDeCompagnie): void {
 }
 
 /** Entre dans l'arène pour la rencontre `duel` contre `adversaire`, par la porte de `Partie.entrer`. */
-const entrer = (adversaire: AdversaireDuCombat) => entrerDansLaSceneConstruite(g, { scene: arene(), combat: { rencontre: 'duel', camps: { adverses: [adversaire] } } });
+const entrer = (adversaire: AdversaireDuCombat) => entrerDansLaSceneConstruite(g, { scene: arene(), combat: { rencontre: 'duel', camps: { adverses: [[adversaire]] } } });
 
 const positions = (s: Jeu) => [s.compagnieDuGroupe, ...s.compagnies.map((c) => [c.id, c.position])];
 
@@ -128,7 +128,7 @@ describe('#5474 — une rencontre entre deux compagnies au même lieu', () => {
     g().fenetreFermer('victoire');
     banc.jusquA((s) => s.battle === null, 50);
     expect([g().battle, g().party.map((h) => h.id)]).toEqual([null, ['c1']]);
-    expect(compagnieParId(g(), B)?.reserve.map((m) => [m.heros.id, m.heros.camp])).toEqual([['b1', 'heros']]);
+    expect(compagnieParId(g(), B)?.reserve.map((m) => [m.heros.id, m.heros.camp])).toEqual([['b1', 'groupe']]);
     expect(positions(g())).toEqual(attendues);
 
     const P0 = projection(g());

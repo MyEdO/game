@@ -107,7 +107,7 @@ describe.each(COEURS)('un Talent à +5 compte au profil, au cœur %s', (coeur) =
 
   it('un « – » imprimé sous un Talent s’affiche « – »', () => {
     const c = creature(cat);
-    expect(lignes({ ...c, characteristics: { ...c.characteristics, force: -5 } }).force).toBe('–');
+    expect(lignes({ ...c, porteurDeFiche: { ref: 'profil-de-test' }, characteristics: { ...c.characteristics, force: -5 } }).force).toBe('–');
   });
 
   it('l’initiale d’un héros ôte ses Augmentations, pas son Talent', () => {

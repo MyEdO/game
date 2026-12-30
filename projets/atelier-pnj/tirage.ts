@@ -12,10 +12,10 @@ import {
   tirageDuHasard,
   valeurDuPersonnage,
   type Choix,
-  type CampDeLAtelier,
   type Scene,
   type SceneEntity,
 } from './atelier';
+import type { CampDeLAtelier } from './mesPnj';
 
 /** Les profils à tirer dans le milieu `milieu` : `candidatsDesMilieux`. */
 export const candidatsDuMilieu = (milieu: string): Candidat[] => candidatsDesMilieux([milieu], catalogue());

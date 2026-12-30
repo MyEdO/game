@@ -48,7 +48,7 @@ import {
 } from '../worldMap';
 import { APPROCHES } from '../approches';
 import { allureRefusee } from '../tourDeCampagne/ordres';
-import { type OrdreDeCampagne, type RencontreDuTour } from '../tourDeCampagne/etat';
+import { type OrdreDeCampagne, type RencontreDuTour, type IssuesDuTour } from '../tourDeCampagne/etat';
 import { z } from 'zod';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { reposDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
@@ -808,8 +808,9 @@ const ORDRES_DU_TOUR = {
 type ChampsDe<T> = { [K in keyof T]-?: z.ZodType };
 
 const champsDeLaRencontre = {
-  camps: z.tuple([z.array(z.string()), z.array(z.string())]), fait: z.int().nonnegative(),
-  enfuis: z.array(z.string()).optional(), introductions: z.tuple([z.string(), z.string()]).optional(),
+  camps: z.tuple([z.array(z.string()), z.array(z.string())], z.array(z.string())), fait: z.int().nonnegative(),
+  enfuis: z.array(z.string()).optional(), introductions: z.array(z.string()).optional(),
+  issues: z.array(z.enum(['victoire', 'defaite', 'fuite', 'impasse'] as const satisfies IssuesDuTour)).optional(), vaincus: z.array(z.array(z.string())).optional(),
 };
 
 /** Le tour de campagne (`EtatDeJeu.tourDeCampagne`) à la frontière de la save. MyEdO/game#5753 */
@@ -913,7 +914,7 @@ function tourRefuse(data: DonneesDeSave, resolu: (ref: RefDeLieu) => boolean, ca
   const { ordres, trajets, rencontres, disperses = [] } = lu.data;
   if (![...Object.values(trajets).flatMap((t) => (t ? [t.faitDuDepart] : [])), ...rencontres.map((r) => r.fait)].every((rang) => rangs.has(rang))) return true;
   const compagnies = new Set((data.compagnies ?? []).map((c) => c.id));
-  const nommees = [...Object.keys(ordres), ...Object.values(ordres).flatMap((o) => (o?.verbe === 'pister' ? [o.proie] : [])), ...Object.keys(trajets), ...rencontres.flatMap((r) => ('visite' in r ? [r.visite] : [...r.camps[0], ...r.camps[1]]))];
+  const nommees = [...Object.keys(ordres), ...Object.values(ordres).flatMap((o) => (o?.verbe === 'pister' ? [o.proie] : [])), ...Object.keys(trajets), ...rencontres.flatMap((r) => ('visite' in r ? [r.visite] : [...r.camps, ...(r.vaincus ?? [])].flat()))];
   const lieux = [
     ...Object.values(ordres).flatMap((o) => (o?.verbe === 'deplacer' ? [o.vers] : o && 'lieu' in o && o.lieu !== undefined ? [{ lieu: o.lieu }] : [])),
     ...Object.values(trajets).flatMap((t) => (t ? [t.depuis, t.vers] : [])),

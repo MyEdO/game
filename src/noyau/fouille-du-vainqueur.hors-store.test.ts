@@ -30,7 +30,7 @@ import { COMPTOIR, FOUILLES, OBJETS, RANGEES, ROUTE, RUINES, carteAuSite } from 
 import { siteDuLieuEnVue } from './sites';
 import { REGLAGE, jeu, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
 import { rapportDeLaRencontre } from './tourDeCampagne/rencontre';
-import { type OrdreDeCampagne, type ReglageDuTour } from './tourDeCampagne/etat';
+import { type IssuesDuTour, type OrdreDeCampagne, type ReglageDuTour } from './tourDeCampagne/etat';
 import { avecSesReprises, draineLeTour } from '../tourAuSiege.testkit';
 
 /** La belligérante, en guerre avec la guilde et la ligue. */
@@ -67,11 +67,11 @@ function geste(o: PartieAuGroupe, type: string, args: unknown[] = []): RaisonDuR
 }
 const ordonner = (o: PartieAuGroupe, id: string, ordre: OrdreDeCampagne) => expect(geste(o, 'ordonner', [id, ordre]), JSON.stringify(ordre)).toBeNull();
 
-/** Rend l'issue `issue` de la première rencontre du tour, ses compagnies telles que `changer` les rend, la séquence
+/** Rend l'issue `issue` de la première rencontre du tour, ou celles `issues` de ses camps, ses compagnies telles que `changer` les rend, la séquence
  *  ouverte drainée. */
-function rendreLIssue(o: PartieAuGroupe, issue: 'victoire' | 'defaite' | 'impasse', changer: (c: Compagnie) => Compagnie = (c) => c): void {
+function rendreLIssue(o: PartieAuGroupe, issue: 'victoire' | 'defaite' | 'impasse', changer: (c: Compagnie) => Compagnie = (c) => c, issues?: IssuesDuTour): void {
   const rapport = rapportDeLaRencontre(etat(o), issue);
-  expect(avecSesReprises(o, o.partie.rendreLaRencontre({ ...rapport, journal: [], compagnies: rapport.compagnies.map(changer) }))).toMatchObject({ issue: 'appliquee' });
+  expect(avecSesReprises(o, o.partie.rendreLaRencontre({ ...rapport, ...(issues ? { issues } : {}), journal: [], compagnies: rapport.compagnies.map(changer) }))).toMatchObject({ issue: 'appliquee' });
   draineLeTour(o);
 }
 
@@ -79,7 +79,7 @@ function rendreLIssue(o: PartieAuGroupe, issue: 'victoire' | 'defaite' | 'impass
 function gagner(o: PartieAuGroupe, id: string): void {
   const [r] = affaires(o);
   if (!r || 'visite' in r) throw new Error('une rencontre attend');
-  rendreLIssue(o, r.camps[0].includes(id) ? 'victoire' : 'defaite');
+  rendreLIssue(o, 'victoire', undefined, r.camps.map((camp) => (camp.includes(id) ? 'victoire' : 'defaite')));
 }
 
 /** La compagnie du groupe et son héros `h1`, de la guilde, à `lieu`. */
@@ -212,25 +212,19 @@ describe('la compagnie de l’IA fouille après sa bataille (MyEdO/game#5274)', 
     });
   }, 120_000);
 
-  it('à trois camps, chaque bataille ouvre une fouille neuve à ses deux camps, jamais au troisième', () => {
-    const o = lancer(carteAuSite(PROFANEE), garnison());
-    avec(o, () => {
-      const g = poserSous(o, 'Guilde', ['g1'], RUINES, GUILDE, 'explorateurs');
-      const l = poserSous(o, 'Ligue', ['l1'], RUINES, LIGUE, 'explorateurs');
-      const x = poserSous(o, 'Tierce', ['x1'], RUINES, BELLIGERANTE, 'explorateurs');
-      resoudreLeTour(o);
-      const fouilles = () => [g, l, x].map((id) => or(o, id));
-      const attendues: Record<string, number> = { [g]: 0, [l]: 0, [x]: 0 };
-      for (const vainqueur of [l, x]) {
-        while (!affaires(o).length) resoudreLeTour(o);
-        const [r] = affaires(o);
-        const engagees = 'camps' in r ? r.camps.flat() : [];
-        expect([engagees.length, engagees.includes(vainqueur)], 'prémisse : deux camps, le vainqueur se bat').toEqual([2, true]);
-        for (const id of engagees) attendues[id]++;
-        gagner(o, vainqueur);
-        expect(fouilles()).toEqual([g, l, x].map((id) => attendues[id]));
-      }
-    });
+  it('à trois camps, la bataille ouvre une fouille à chacun, une seule, quel que soit le vainqueur', () => {
+    for (const rang of [1, 2]) {
+      const o = lancer(carteAuSite(PROFANEE), garnison());
+      avec(o, () => {
+        const g = poserSous(o, 'Guilde', ['g1'], RUINES, GUILDE, 'explorateurs');
+        const l = poserSous(o, 'Ligue', ['l1'], RUINES, LIGUE, 'explorateurs');
+        const x = poserSous(o, 'Tierce', ['x1'], RUINES, BELLIGERANTE, 'explorateurs');
+        resoudreLeTour(o);
+        expect(affaires(o).map((r) => 'camps' in r && r.camps), 'prémisse : une rencontre à trois camps').toEqual([[[g], [l], [x]]]);
+        gagner(o, [g, l, x][rang]);
+        expect([affaires(o), ...[g, l, x].map((id) => or(o, id))]).toEqual([[], 1, 1, 1]);
+      });
+    }
   }, 120_000);
 
   it('la compagnie où sert un détaché du siège, victorieuse ou vaincue, fouille d’office elle aussi, puis le tour se clôt sans révéler de nouveau l’impasse du comptoir', () => {

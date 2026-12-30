@@ -17,8 +17,8 @@ import { auCombat, CAT, dits, IA, incanter, pose, repondre, sort, valider } from
 
 const FOCUS = { spell: 'carreau', dr: 3 };
 /** Perturber la Magie lancé avec succès sur `c`, un focaliseur du camp `camp` à la Force Mentale `fm`. */
-function perturber(kind: Combatant['camp'], fm: number, plus: Partial<Combatant> = { focus: FOCUS } as Partial<Combatant>) {
-  const combat = auCombat({ id: 'c', x: 3, camp: kind, plus: { ...plus, characteristics: { 'force-mentale': fm } } as Partial<Combatant> });
+function perturber(camp: Combatant['camp'], fm: number, plus: Partial<Combatant> = { focus: FOCUS } as Partial<Combatant>) {
+  const combat = auCombat({ id: 'c', x: 3, camp, plus: { ...plus, characteristics: { 'force-mentale': fm } } as Partial<Combatant> });
   combat.qui('l').characteristics['force-mentale'] = 100 - fm;
   incanter(combat, 'perturber-la-magie', 'c');
   combat.banc.setState({ net: { ...combat.banc.getState().net, gmSeat: undefined } });

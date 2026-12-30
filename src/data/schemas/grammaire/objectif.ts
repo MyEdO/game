@@ -6,7 +6,7 @@
  */
 import { z } from 'zod';
 import { moraleDeRencontreSchema } from './abordage';
-import { conditionSchema, ZONES_DE_LA_SCENE } from './mecanique/conditions';
+import { conditionDeRencontreSchema, ZONES_DE_LA_SCENE } from './mecanique/conditions';
 import { nommerChamps, variante } from './meta';
 import { refs } from './ref';
 import { campSchema } from './valeurs/enums';
@@ -21,8 +21,8 @@ export const campDeRencontreSchema = structureDuDomaine(nommerChamps(z.strictObj
   camp: campSchema,
   label: z.string().min(1).optional(),
   avec: campSchema.optional(),
-  victoire: conditionSchema.optional(),
-  fuite: conditionSchema.optional(),
+  victoire: conditionDeRencontreSchema.optional(),
+  fuite: conditionDeRencontreSchema.optional(),
   deroute: moraleDeRencontreSchema.optional(),
 }).superRefine((c, ctx) => {
   if (c.avec === c.camp) ctx.addIssue({ code: 'custom', path: ['avec'], message: 'un camp ne s’allie pas à lui-même' });

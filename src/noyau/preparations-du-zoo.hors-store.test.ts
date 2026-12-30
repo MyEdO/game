@@ -107,14 +107,14 @@ describe('Dernier souffle (l.595)', () => {
     return banc.getState().battle!.combatants.filter((c) => c.creatureId === 'choses-du-bois-mort').map((c) => c.camp);
   };
   it('la quatrième question lève une chose du Bois mort, hostile à tous', () => {
-    expect([chose('trois'), chose('quatre')]).toEqual([[], ['ennemi']]);
+    expect([chose('trois'), chose('quatre')]).toEqual([[], ['ennemis']]);
   });
   it('hors rencontre, elle en ouvre une, et ses mutations se tirent', () => {
     const banc = enPaix(['dernier-souffle']);
     banc.setState({ scene: emptyScene('scene-des-preparations', 40, 3), enSceneDepuis: 720, partyPos: { x: 5, y: 1 } });
     prendre(banc, 'dernier-souffle-0', 1, { voie: () => 'quatre' });
     const { battle, party } = banc.getState();
-    expect(battle!.combatants.map((c) => [c.creatureId ?? c.id, c.camp])).toEqual([['h', 'heros'], ['choses-du-bois-mort', 'ennemi']]);
+    expect(battle!.combatants.map((c) => [c.creatureId ?? c.id, c.camp])).toEqual([['h', 'groupe'], ['choses-du-bois-mort', 'ennemis']]);
     expect([party[0].items, battle!.combatants[0].items]).toEqual([[], []]);
   });
 });

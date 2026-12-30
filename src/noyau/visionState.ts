@@ -33,9 +33,8 @@ import { corpsDuCouple, meneurDuMonde } from './monde/combatants';
 import { pointDeVueDe, type PointVu, type VoileDeVue } from './monde/lineOfSight';
 import { voileDuLieu } from './meteoDuLieu';
 import { isOutOfAction } from '../engine/conditions';
-import type { IssueDuCamp } from '../engine/combat';
-import { campOf, type Camp } from '../engine/relations';
-import { blocDuCamp } from './blocs';
+import { campOf } from '../engine/relations';
+import { blocDuGroupe, campDuGroupe } from './blocs';
 import { opsDuPorteur } from '../engine/trauma';
 import { isStructure } from '../engine/structures';
 import { combatGeomOfList } from './mount';
@@ -44,7 +43,6 @@ import { zonesEnJeu, type BattleZone, type PartDeZone } from './monde/zones';
 import { tenebresAPercer } from '../engine/perception';
 import type { Combatant } from '../engine/types';
 import type { BattleState, EtatDeJeu } from './etat';
-import type { PertesDuMembre } from './pendings/echeances';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effetsAgissants } from '../engine/suspension';
@@ -149,30 +147,6 @@ export function lumieresDe(s: VisionInput, porteurs: readonly Combatant[]): Ligh
     const champ = computeLightField(scene, 0, [source], [], undefined, cat);
     return cases.some(([x, y, z]) => champ.at(x, y, z) > 0);
   });
-}
-
-/** Le camp de nature (`Combatant.camp`) par les yeux de qui la bataille se voit : celui des combattants de `party`, `groupe` sans eux. PUR. MyEdO/game#6358 */
-export function campDuGroupe({ battle, party }: Pick<VisionInput, 'battle' | 'party'>): Camp {
-  const engage = battle?.combatants.find((c) => party?.some((h) => h.id === c.id));
-  return engage ? engage.camp : 'groupe';
-}
-
-/** La bataille et le groupe par les yeux de qui elle se voit. */
-type BatailleEnVue = Pick<VisionInput, 'party'> & { battle: (Partial<Pick<BattleState, 'camps' | 'over' | 'pertes'>> & { combatants: Combatant[] }) | null };
-
-/** Le bloc où se bat ce camp (`campDuGroupe`). PUR. MyEdO/game#5275 */
-export const blocDuGroupe = (s: BatailleEnVue): Camp => blocDuCamp(s.battle ?? {}, campDuGroupe(s));
-
-/** L'issue de la bataille finie, au camp par les yeux de qui elle se voit (`campDuGroupe`) ; `null` avant la fin. PUR. MyEdO/game#5210 */
-export function issueEnVue(s: BatailleEnVue): IssueDuCamp | null {
-  const over = s.battle?.over, camp = campDuGroupe(s);
-  return over ? (camp === 'neutre' ? undefined : over[camp]) ?? over.groupe : null;
-}
-
-/** Les pertes de la bataille finie, au même camp ; aucune sans elles. PUR. #5742 */
-export function pertesEnVue(s: BatailleEnVue): readonly PertesDuMembre[] {
-  const camp = campDuGroupe(s);
-  return (camp !== 'neutre' && s.battle?.pertes?.[camp]) || [];
 }
 
 /** `c` est-il du bloc du groupe (`blocDuGroupe`) : lui, ou l'autre corps de son couple monté (`corpsDuCouple`). */
