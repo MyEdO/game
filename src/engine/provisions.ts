@@ -45,9 +45,8 @@ import { t } from '../i18n';
 import type { EntreeDuJournal, SourceDuFait } from './journal';
 import { passiveMods, porteLOp } from './trauma';
 import { contexteDeNaissanceDObjet } from './items/naissance';
-import { isRation, retirerLesUnites, unitesDeLObjet, unitesDuTrapping } from './items/inventaire';
+import { deLaNatureVisee, isRation, retirerLesUnites, unitesDeLObjet, unitesDuTrapping } from './items/inventaire';
 import { itemFromGive } from './items/don';
-import { deLaNatureVisee } from './items/usure';
 import { recevoirLObjet } from './items/reception';
 import type { FabriqueDId } from './fabriqueDId';
 import { entreeDeFait, faitDeMartyr, faitDePossession, faitDePrivation, objetPossede, type Applique } from './faits';
@@ -319,9 +318,9 @@ export type GardeManger = (besoin: number, a: Applique) => RepasDuJour | null;
  *  repas, sans rien prendre. Lustria 88 l.68 ; LDB 10 l.864, l.915 */
 export const vivresDuGroupe: GardeManger = () => 'repas';
 
-/** La ration `it` se mange-t-elle crue : cueillie ou chassée (`deLaNatureVisee`), que rien n'a assainie (`etatsDObjet.sansMaladie`) ? DSLF 119 l.9 */
+/** La ration `it` se mange-t-elle crue (`deLaNatureVisee`) ? DSLF 119 l.9 */
 export const estRationCrue = (it: ItemInstance, cat: Catalogue): boolean =>
-  isRation(it, cat) && deLaNatureVisee(it, 'sauvage', cat) && !(it.etat && entreeDe('etatsDObjet', it.etat.id, cat)?.sansMaladie);
+  isRation(it, cat) && deLaNatureVisee(it, 'cru', cat);
 
 /** Le sac du héros : ses objets `isRation` (`uids` : ceux-là seuls), unité par unité, dans l'ordre de l'inventaire ; sous `auCru`, les
  *  crues (`estRationCrue`) après les autres, et `auCru` appelé quand le repas en prend. LDB 66 l.20 ; DSLF 117 l.13 */

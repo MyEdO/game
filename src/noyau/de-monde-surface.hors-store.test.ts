@@ -736,7 +736,7 @@ describe('#1426 — la fenêtre de LOT d’un étal (halle terrestre)', () => {
 /**
  * UNE TABLE SE JOUE DANS SA FENÊTRE, QUEL QUE SOIT SON PORTEUR (#1426).
  *
- * Météo d'Étape (`travelFlow`) et Événement de bord (`voyageEnMer/`) poussent une étape à TABLE de
+ * Météo d'Étape (`etapesDuJour`) et Événement de bord (`voyageEnMer/`) poussent une étape à TABLE de
  * MONDE. Elle est une ÉTAPE comme celle d'un héros : sa rangée s'affiche, le siège qui la POSSÈDE
  * lance (`CascadeModal`, branche `'table'`), et l'option « Dés fixés » n'ajoute que la POSE. Quand
  * aucun siège n'est à la manœuvre (`cadenceAuto`), le SEAM du pilote (`cascade.poserLeCurseur`, joué

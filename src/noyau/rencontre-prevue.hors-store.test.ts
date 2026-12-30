@@ -87,6 +87,8 @@ function pilotes(j: Jour, vu: Vu, etat: () => Jeu & CatalogueDeLaPartie): { pose
 }
 const relances = (b: Banc) => b.membres().map((h) => h.activeEffects?.find((e) => e.effectId === 'voyage-planifie' && e.freeReroll)?.regimeDeRelance?.restantes);
 const prevenus = (b: Banc) => b.membres().some((h) => h.activeEffects?.some((e) => e.effectId === 'route-eclairee'));
+/** Les rencontres que l'éclaireur a vues venir sans qu'un détour les évite, dites au journal. */
+const inevitables = (b: Banc) => b.etat().journal.flatMap((e) => (e.sorte === 'jalon' && e.jalon.moment === 'rencontreInevitable' ? [e.jalon.rencontre.id] : []));
 const REGIONS = [{ id: 'pays-du-moot', label: 'Pays du Moot', savoir: 'le-moot', provenanceDuSavoir: { maison: 'Banc de la rencontre prévue.' } }];
 const decor = (milieu: string) => ({ poses: [], traces: [], zones: [], milieu: { id: milieu }, provenanceDuMilieu: { maison: 'Banc de la rencontre prévue.' } });
 
@@ -182,6 +184,8 @@ describe.each([['le groupe', auGroupe], ['une compagnie du tour', auTour]] as co
   it('éclairée mais subie, elle ne s’évite pas', () => {
     const b = apres({ eclaire: 1, tirages: [SOUFFRANT] });
     expect([b.vu.fenetres, b.vu.jouees, prevenus(b)]).toEqual([[], ['nature-animal-souffrant'], false]);
+    expect(inevitables(b)).toEqual(['nature-animal-souffrant']);
+    expect([{ eclaire: 1, tirages: [BETES] }, { tirages: [SOUFFRANT] }].map((j) => inevitables(apres(j)))).toEqual([[], []]);
     expect(apres({ eclaire: 1, planifie: 1, tirages: [SOUFFRANT] }, { carte: true }).vu.fenetres).toEqual([['affronter', 'relancer']]);
   });
 

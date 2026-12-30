@@ -7,13 +7,15 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { WorldMap } from './worldMap';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
-import { activitiesFor, activityById, stageAssignmentFromRoles } from '../engine/activities';
+import { activitiesFor, activityById } from '../engine/activities';
+import { stageAssignmentFromRoles } from '../engine/postesDEtape';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { contexteDeNaissanceDObjet } from '../engine/items/naissance';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { gaterLesVivres, marcheursEnVue } from './travelPostes';
+import { gaterLesVivres } from './travelPostes';
+import { marcheursEnVue } from './rolesDeMarche';
 import { etatInitialDEtape, postesDeLaRoute } from './voyageursDuTrajet';
 import type { Combatant } from '../engine/types';
 

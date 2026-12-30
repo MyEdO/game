@@ -36,7 +36,7 @@ import { avancerLesChantiers } from '../chantierDuLieu';
 import { avancerLesTravaux } from '../travauxDuLieu';
 import { aUnMembreVivant } from './presence';
 import { journaliser, avecLeTour, deplacer } from './journal';
-import { sansLaCompagnie } from './deroule';
+import { quitterLeTrajet } from '../finDuTrajet';
 import { refusDOrdonner } from './ordres';
 import { TENIR } from './reglage';
 import { vaincreAuLieu } from './rencontre';
@@ -60,7 +60,7 @@ export function rentrerAuxCamps(get: Get, set: Set): void {
     if (repli !== undefined) journaliser(get, { genre: 'repli', numero: get().tourDeCampagne!.numero, compagnie: designeLaCompagnie(get(), id), repaire: designeLeLieu(get().worldMap, voulu), camp: designeLeLieu(get().worldMap, repli) });
     changerLaCompagnie(set, id, (x) => ({ ...x, camp }));
     if (c.position?.lieu === camp) continue;
-    avecLeTour(set, (tour) => ({ ...tour, trajets: sansLaCompagnie(tour.trajets, id) }));
+    quitterLeTrajet(get, set, { compagnie: id });
     gagner(get, set, id, camp);
   }
 }

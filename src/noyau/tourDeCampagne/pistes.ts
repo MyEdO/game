@@ -6,7 +6,9 @@ import { dayIndex } from '../../engine/clock';
 import { compagnieParId, avecLaRouteFinie } from '../compagnies';
 import { estTenueParUnSiege } from '../sieges';
 import { otherEnd } from '../worldMap';
-import { declareArrivalDiseases, emettreLaFinDuVoyage, etapesDuJour, vitesseAPied, travelArrivalCare } from '../travelFlow';
+import { quitterLeTrajet } from '../finDuTrajet';
+import { declareArrivalDiseases, vitesseAPied, travelArrivalCare } from '../travelFlow';
+import { etapesDuJour } from '../etapesDuJour';
 import { heuresDuJour, minuteDeMarche, trajetDEtape } from '../voyageursDuTrajet';
 import { openSequence } from '../rollSeam';
 import { garanti } from '../../lib/garanti';
@@ -120,8 +122,7 @@ export function finirLeTrajet(get: Get, set: Set, id: IdDeCompagnie): void {
     const care = [...travelArrivalCare(get, set, voyageurs), ...declareArrivalDiseases(get, set, voyageurs, trajet.diseasesAtStart)];
     if (care.length) get().ecrireAuJournal(care);
   }
-  emettreLaFinDuVoyage(get, set, { compagnie: id });
-  avecLeTour(set, (tour) => ({ ...tour, trajets: sansLaCompagnie(tour.trajets, id) }));
+  quitterLeTrajet(get, set, { compagnie: id });
   set((etat: Jeu) => avecLaRouteFinie(etat, id, trajet.route, trajet.arrivee, heuresDuJour(trajet, dayIndex(trajet.arrivee - 1))));
   entrerAuLieu(get, set, id, trajet.vers, trajet.faitDuDepart);
   if (trajet.piste) poursuivreLaPiste(get, set, id, trajet.piste, trajet.faitDuDepart);

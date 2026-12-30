@@ -16,6 +16,7 @@ import { poserLeGroupe } from './marcheDuGroupe';
 import { emptyScene, type Scene } from './monde/scene';
 import { TABLES } from './rencontresDeVoyage';
 import { bandStep } from './rollSeam';
+import { quitterLeTrajet } from './finDuTrajet';
 import { finishRecap } from './travelFlow';
 import { fireTriggers } from './triggeredEffects';
 import { carteEcrite } from './worldMap';
@@ -138,9 +139,9 @@ describe('Voie des terres sauvages', () => {
   });
   it('se perd à la rencontre et au bout du voyage, non à sa halte', () => {
     const fin = (evenement: (b: Banc) => void) => { const b = ouvrir([mage(), ami()]); lancer(b, V, ['mage'], 3); evenement(b); return [reserve(b), sous(b, V)]; };
-    const recap = (status: 'arrived' | 'interrupted') => (b: Banc) => finishRecap(b.getState, b.setState, { depart: 'bois', arrivee: 'bourg', route: 'chemin', mode: 'pied', status, km: 30, kmDone: 30, days: [] } as never, status);
+    const recap = (status: 'interrupted') => (b: Banc) => finishRecap(b.getState, b.setState, { depart: 'bois', arrivee: 'bourg', route: 'chemin', mode: 'pied', status, km: 30, kmDone: 30, days: [] } as never, status);
     expect(fin(recap('interrupted'))).toEqual([3, ['mage']]);
-    expect(fin(recap('arrived'))).toEqual([undefined, []]);
+    expect(fin((b) => { b.setState({ travelPlan: { routeId: 'chemin' } as never }); quitterLeTrajet(b.getState, b.setState, 'groupe'); })).toEqual([undefined, []]);
     expect(fin((b) => {
       const table = collectionDuCatalogue('effectTables', b.getState().catalogue).find((x) => (x as { categorie?: string }).categorie)!, rangee = table.entries.find((e) => e.id && !e.consequence)!.id!;
       TABLES.appliers.rencontreRetenue(b.getState, b.setState, { id: 'x', chosen: rangee, meta: { table: table.id, rangees: [rangee], jets: [{ naturel: 1, effectif: 1 }] } } as never);

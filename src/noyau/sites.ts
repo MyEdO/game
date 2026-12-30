@@ -13,16 +13,8 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { rangeeDeSite, type RangeeDeSite } from '../data/schemas/catalogue/sites';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import {
-  activityById,
-  cibleAtteinte,
-  seTenteAuSite,
-  specsAuTest,
-  travelActivitySpec,
-  travelActivitySpecs,
-  type ActivityDef,
-  type TravelActivitySpec,
-} from '../engine/activities';
+import { activityById, specsAuTest, travelActivitySpec, travelActivitySpecs, type ActivityDef, type TravelActivitySpec } from '../engine/activities';
+import { cibleAtteinte, seTenteAuSite } from '../engine/postesDEtape';
 import { bourseBrass } from '../engine/bourse';
 import { catalogueDu } from '../engine/catalogueDu';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';

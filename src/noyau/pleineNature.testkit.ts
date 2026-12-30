@@ -12,7 +12,7 @@ import { applyOps } from '../engine/ops';
 import { campaignStart } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import type { StagePosting } from '../engine/activities';
+import type { StagePosting } from '../engine/postesDEtape';
 import type { Combatant, QualityInstance, SkillInstance } from '../engine/types';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { garanti } from '../lib/garanti';
@@ -49,12 +49,12 @@ export function partir(postes: Postes = {}, { actif = true, objets = [], savoir,
 }
 
 /** Ce qu'un jour a joué : chaque étape, son id, sa table, le tirage de rencontre qu'elle est. */
-export type Jouee = { id: string; kind: string; table?: string; tirage?: unknown; defaut?: string; difficultes?: unknown[]; porteurs?: string[]; options?: string[] };
+export type Jouee = { id: string; kind: string; table?: string; tirage?: unknown; defaut?: string; difficultes?: unknown[]; porteurs?: string[]; options?: string[]; detail?: string };
 export type AuPoste<T> = Partial<Record<'h' | 'k', T>>;
-/** L'Activité de camp de chacun, celle par défaut sans lui, et ses dés : au poste, au prix de la double journée, à l'éveil ; le défaut du camp ; la table de la cuisine. */
-export type Soir = { camp?: AuPoste<string>; auCamp?: AuPoste<number>; prix?: AuPoste<number>; eveil?: AuPoste<number>; defautDuCamp?: number; cuisine?: number };
+/** L'Activité de camp de chacun, celle par défaut sans lui, choisie pour chacun (`pourChacun`) dès qu'un la dit, et ses dés : au poste, au prix de la double journée, à l'éveil ; le défaut du camp ; la table de la cuisine. */
+export type Soir = { camp?: AuPoste<string>; auCamp?: AuPoste<number>; prix?: AuPoste<number>; eveil?: AuPoste<number>; defautDuCamp?: number; cuisine?: number; pourChacun?: boolean };
 /** Joue le jour courant : le d100 de chacun au poste (`postes`), tout autre Test à `d100`, sous le temps au dé `ciel` (la pluie), le dé du terrain à `duJour`, puis son camp. */
-export function jouerLeJour(postes: AuPoste<number>, { d100 = 1, duJour = 1, ciel = 45, camp = {}, auCamp = {}, prix = {}, eveil = {}, defautDuCamp = 1, cuisine = 4 }: { d100?: number; duJour?: number; ciel?: number } & Soir = {}): Jouee[] {
+export function jouerLeJour(postes: AuPoste<number>, { d100 = 1, duJour = 1, ciel = 45, camp = {}, auCamp = {}, prix = {}, eveil = {}, defautDuCamp = 1, cuisine = 4, pourChacun = Object.keys(camp).length > 0 }: { d100?: number; duJour?: number; ciel?: number } & Soir = {}): Jouee[] {
   const jouees: Jouee[] = [];
   const poser: PoseDe = (etape, rangee) => {
     const table = etape.table?.tableId;
@@ -72,8 +72,8 @@ export function jouerLeJour(postes: AuPoste<number>, { d100 = 1, duJour = 1, cie
   for (let i = 0; i < 80 && (get().pendingCascade || (enRoute() && plan().stage?.index !== index)); i++) {
     const p = get().pendingCascade;
     const e = p?.participants[p.cursor];
-    if (e) jouees.push({ id: e.id, kind: e.kind, table: e.table?.tableId, tirage: e.meta?.tirageDeRencontre, defaut: e.defaultChoice, difficultes: e.participants?.map((r) => r.difficulty), porteurs: e.participants?.map((r) => r.id), options: e.options?.flatMap((c) => (c.refus ? [] : [c.key])) });
-    if (p) avanceEtapeCascade(get, poser, (x) => (x.kind === 'choixDActiviteSupplementaire' ? camp[x.actorId as 'h' | 'k'] : undefined));
+    if (e) jouees.push({ id: e.id, kind: e.kind, table: e.table?.tableId, tirage: e.meta?.tirageDeRencontre, defaut: e.defaultChoice, difficultes: e.participants?.map((r) => r.difficulty), porteurs: e.participants?.map((r) => r.id), options: e.options?.flatMap((c) => (c.refus ? [] : [c.key])), detail: e.options?.[0].detail });
+    if (p) avanceEtapeCascade(get, poser, (x) => (x.kind === 'choixDActiviteSupplementaire' ? camp[x.actorId as 'h' | 'k'] : x.kind === 'etapeCampConvenu' && pourChacun ? 'chacun' : undefined));
     else if (get().pendingRest) get().fenetreValider('repos');
     else banc.reprendreTout();
   }

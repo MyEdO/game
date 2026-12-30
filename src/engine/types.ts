@@ -27,7 +27,7 @@ import type { EffetDurableId, PreparationId } from '../data/schemas/grammaire/va
 import type { NatureDeMention } from '../data/schemas/grammaire/valeurs/monnaie';
 import type { GenreDeDeuxJets } from './combatFeatures/types';
 import type { DotationDeMention } from '../data/schemas/grammaire/reference';
-import type { StagePosting } from './activities';
+import type { StagePosting } from './postesDEtape';
 import type { ChoixDeDotation } from './trappingChoices';
 import type { RegimeDeBord } from './disease';
 import type { ActionId, NightStakeId } from '../data/index';

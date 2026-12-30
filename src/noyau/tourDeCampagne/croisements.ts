@@ -13,7 +13,8 @@ import { compagnieParId, enLice, hommesDebout, membresDebout } from '../compagni
 import { estTenueParUnSiege } from '../sieges';
 import { affronteLaPleineNature, deEnPleineNature, rencontresEnPleineNature } from '../rencontresDeVoyage';
 import { designeLaRoute, designeLeLieu, enVille, type MapRoute } from '../worldMap';
-import { baseHoursPerDay, etapesDuJour } from '../travelFlow';
+import { baseHoursPerDay } from '../travelFlow';
+import { etapesDuJour } from '../etapesDuJour';
 import { marcheursDe, minuteDeMarche, seuilDEtape, seuilPasse, trajetDEtape, tranchesFinissantEntre } from '../voyageursDuTrajet';
 import type { TrancheDeMarche } from '../voyageursDuTrajet';
 import { applyTravelFatigue, heuresMarchees, partFaite } from '../../engine/travel';

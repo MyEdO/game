@@ -30,7 +30,7 @@ import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import { attackKindSchema, environnementDeSceneSchema, factureSchema, ouvrageSchema } from '../../../data/schemas/grammaire/valeurs/enums';
 import { armeAdverseSchema, marqueurDeGroupeSchema } from '../../../data/schemas/grammaire/valeurs/armure';
 import { libelleDElan } from '../../../engine/elan';
-import { stageOutcomeSchema } from '../../../data/schemas/grammaire/mecanique/valeursDOp';
+import { natureDObjetSchema, stageOutcomeSchema } from '../../../data/schemas/grammaire/mecanique/valeursDOp';
 import { graviteSchema } from '../../../data/schemas/grammaire/justice';
 import { relationDuContactSchema, serviceDuContactSchema } from '../../../data/schemas/grammaire/contacts';
 import { cibleDeRef, libelleDeCible } from '../../../engine/psych/ciblage';
@@ -159,7 +159,8 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       if (!c.objet) return t(neg ? 'codex.c.hasItem.deLaCible.non' : 'codex.c.hasItem.deLaCible');
       if (c.provenance) return t(neg ? 'codex.c.hasItem.provenance.non' : 'codex.c.hasItem.provenance', { objet: label });
       const cle = c.duTrajet ? (neg ? 'codex.c.hasItem.duTrajet.non' : 'codex.c.hasItem.duTrajet') : neg ? 'codex.c.hasItem.non' : 'codex.c.hasItem';
-      const objet = c.facture ? t('codex.c.hasItem.facture', { objet: label, facture: libelleDeValeur(factureSchema, c.facture) }) : label;
+      const nature = c.nature ? t('codex.c.hasItem.nature', { objet: label, nature: libelleDeValeur(natureDObjetSchema, c.nature) }) : label;
+      const objet = c.facture ? t('codex.c.hasItem.facture', { objet: nature, facture: libelleDeValeur(factureSchema, c.facture) }) : nature;
       return `${t(cle, { objet })}${c.count && c.count > 1 ? ` (×${c.count})` : ''}`;
     }
     case 'money': {

@@ -19,7 +19,7 @@ import { estUnMalefice, lancerDe, sortsActifs } from '../engine/dispel';
 import { entreeDeFait, faitDeConnaissance } from '../engine/faits';
 import { auteurDeLaCause, entiteDeLaCause } from '../engine/fortune';
 import { rangDuMois } from '../engine/clock';
-import { prevoirLaMeteo } from './travelFlow';
+import { prevoirLaMeteo } from './meteoPrevue';
 import { tempeteDuLieu } from './meteoDuLieu';
 import { garanti } from '../lib/garanti';
 import { EMPTY_FLOW, evalCondition, opsRetenues, reecrireFlow, type EffectTrigger } from '../engine/flowCore';

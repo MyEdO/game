@@ -23,23 +23,11 @@ import {
   bankWithdrawOutcome,
   seuilDePerteBancaire,
   statusIncome,
-  activitesDeVoyage,
   activitiesFor,
-  issueDuBilan,
-  pireConsequence,
-  aggregateActivityOutcomes,
   applyTravelActivityResult,
   type TravelActivitySpec,
   type TravelActivityResult,
-  defaultTravelRole,
-  posteEpingle,
   refusCandidatActivite,
-  stageAssignmentFromRoles,
-  CIBLE_A_TENTER,
-  CIBLE_AU_SITE,
-  CIBLE_DU_ROLE_EPUISANT,
-  seTenteAuSite,
-  cibleAtteinte,
   matchOutcomes,
   matchBattleOutcomes,
   activityAvailableAt,
@@ -53,6 +41,20 @@ import {
   orderCatalog,
   metiersAppris,
 } from './activities';
+import {
+  activitesDeVoyage,
+  issueDuBilan,
+  pireConsequence,
+  aggregateActivityOutcomes,
+  defaultTravelRole,
+  posteEpingle,
+  stageAssignmentFromRoles,
+  CIBLE_A_TENTER,
+  CIBLE_AU_SITE,
+  CIBLE_DU_ROLE_EPUISANT,
+  seTenteAuSite,
+  cibleAtteinte,
+} from './postesDEtape';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { schema as activitesSchema } from '../data/schemas/defs/regles/activities';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -591,11 +593,11 @@ describe('schéma des Activités de fourrage et de l’accès d’une Activité 
     expect(refuses({ fourrage: 'cueillette' })).toEqual(['fourrage']);
   });
 
-  it('en voyage, l’accès ne lit que ce que porte le héros ; ailleurs, l’algèbre reste entière', () => {
+  it('en voyage, l’accès ne lit que ce que porte le héros ou sa compagnie ; ailleurs, l’algèbre reste entière', () => {
     const drapeau = { kind: 'flag', expr: 'ouvert' };
     expect(refuses({ when: drapeau })).toEqual(['when']);
     expect(refuses({ when: { kind: 'any', of: [{ kind: 'hasItem', objet: { id: 'objet-commun' } }, { kind: 'not', of: drapeau }] } })).toEqual(['when']);
-    expect(refuses({ when: { kind: 'hasItem', objet: { id: 'objet-commun' }, portee: 'compagnie' } })).toEqual(['when']);
+    expect(refuses({ when: { kind: 'hasItem', objet: { id: 'objet-commun' }, nature: 'cru', portee: 'compagnie' } })).toEqual([]);
     expect(refuses({ when: { kind: 'hasItem', objet: { id: 'objet-commun' }, duTrajet: true } })).toEqual(['when']);
     expect(refuses({ when: drapeau, contexts: ['interlude'] })).toEqual([]);
     expect(refuses({ refus: undefined }), 'un accès fermable dit pourquoi').toEqual(['refus']);
@@ -611,7 +613,7 @@ describe('schéma des Activités de fourrage et de l’accès d’une Activité 
   });
 });
 
-describe('l’accès réservé d’une Activité de voyage, lu sur le héros seul', () => {
+describe('l’accès réservé d’une Activité de voyage, lu sur le héros, ou sur sa compagnie', () => {
   const ferme = catalogueDeTest({
     ...livreDe(cat),
     'activities.json': [

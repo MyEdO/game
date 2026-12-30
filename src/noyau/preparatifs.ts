@@ -4,7 +4,8 @@
  * réservées à qui tient un objet. Une route, un temps, une Activité ou un objet neuf y entre par sa donnée.
  * LDB 18 l.326-338 ; EDOC 08 l.27, l.54-90, l.131, l.163 ; CRB 100 l.46 ; Lustria 83 l.17
  */
-import { activitesDeVoyage, refusCandidatActivite } from '../engine/activities';
+import { refusCandidatActivite } from '../engine/activities';
+import { activitesDeVoyage } from '../engine/postesDEtape';
 import { itemCapability, type CapaciteDObjet } from '../engine/capabilities';
 import { catalogueDu } from '../engine/catalogueDu';
 import { objetsQuiCouvrent, walkConditionLeaves, walkFlow, type Condition, type FlowTest } from '../engine/flowCore';
@@ -69,7 +70,7 @@ function voiesDeLaCondition(cond: Condition): ObjetDuPreparatif[][] {
   switch (cond.kind) {
     case 'any': return cond.of.flatMap(voiesDeLaCondition);
     case 'all': return cond.of.map(voiesDeLaCondition).reduce<ObjetDuPreparatif[][]>((a, b) => a.flatMap((x) => b.map((y) => [...x, ...y])), [[]]);
-    case 'hasItem': return cond.objet ? [[{ id: cond.objet.id }]] : [[]];
+    case 'hasItem': return cond.objet && cond.nature !== 'sauvage' && cond.nature !== 'cru' ? [[{ id: cond.objet.id }]] : [[]];
     default: return [[]];
   }
 }

@@ -16,7 +16,8 @@ import { arcsDesRoutes, auNouveauMonde, distancesDepuis, ouSeTient, regionDe, ty
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { trouveDans } from '../engine/milieux';
 import { catalogueDu } from '../engine/catalogueDu';
-import { activityById, fourrageDe, travelActivitySpec, voiesDuGibier } from '../engine/activities';
+import { activityById, travelActivitySpec, voiesDuGibier } from '../engine/activities';
+import { fourrageDe } from '../engine/postesDEtape';
 import { peutTenter } from '../engine/skills';
 import { EMPTY_FLOW, type ActiviteDuTest, type Condition } from '../engine/flowCore';
 import { currentSeason, priseDeChasse } from '../engine/travelStages';

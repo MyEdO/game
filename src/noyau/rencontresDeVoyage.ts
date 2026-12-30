@@ -8,7 +8,7 @@
 import type { CodexTarget } from '../engine/ruleRefs';
 import type { CategorieDeRencontre } from '../engine/travelEncounter';
 import { compteursDeRencontreRemis } from '../engine/persistence';
-import { entreeDeDonnee, entreeDeRefus, type RecapTone } from '../engine/journal';
+import { entreeDeDonnee, entreeDeJalon, entreeDeRefus, type RecapTone } from '../engine/journal';
 import { deDeLaTableTiree, facesDuDe, type DeDeTable } from '../engine/tables';
 import { MODELES_DE_PROGRESSION, lieuDeLaRoute, modeleDe, type ModeleDeProgression } from '../engine/modeleDeProgression';
 import { TRAVEL_DEFAULTS } from '../engine/travel';
@@ -352,7 +352,7 @@ const jouerSurLesVoyageurs = (get: Get, set: Set, voyageurs: VoyageursDuTrajet, 
 
 /** Ce que devient la rencontre `r` tirée : hors des routes, le tirage de la table où elle renvoie (`tableDuRenvoi`) ; défavorable
  *  (`defavorable`), son annonce à qui en est prévenu (`eclaireur`, que cette rencontre consomme) et peut l'éviter, ou garde une
- *  relance ; sinon elle se joue. Le second tirage d'une relance tient. DSLF 115 l.34 ; DSLF 118 l.61 */
+ *  relance ; sinon elle se joue, dite inévitable à qui en est prévenu. Le second tirage d'une relance tient. DSLF 115 l.34 ; DSLF 118 l.61 */
 function recevoirLaRencontre(get: Get, set: Set, r: RencontreTiree): { applique?: Applique; insert?: BuiltCascadeStep[] } | undefined {
   const { table, id, jet, voyageurs, adresse, relance } = r;
   const { catalogue: cat } = get();
@@ -369,10 +369,14 @@ function recevoirLaRencontre(get: Get, set: Set, r: RencontreTiree): { applique?
   }
   const { eclaireur } = nature;
   const prevenus = rangee.defavorable && eclaireur && effectifDesVoyageurs(get(), voyageurs).some((h) => !h.dead && effetAgissant(h, eclaireur.effet));
-  const applique = prevenus ? jouerSurLesVoyageurs(get, set, voyageurs, [{ op: 'leverLEffetDurable', effet: eclaireur.effet }], label) : [];
+  const evitable = prevenus && !relance && rangee.defavorable === 'evitable';
+  const applique = prevenus ? [
+    ...jouerSurLesVoyageurs(get, set, voyageurs, [{ op: 'leverLEffetDurable', effet: eclaireur.effet }], label),
+    ...(evitable ? [] : [entreeDeJalon({ flux: 'voyage', moment: 'rencontreInevitable', rencontre: { id, nom: dataLabel(label) } })]),
+  ] : [];
   const relances = !rangee.defavorable || relance ? 0 : relancesDuTirage(get(), voyageurs, racine).reduce((n, { effet }) => n + (effet.regimeDeRelance?.restantes ?? 1), 0);
   const options = [
-    ...(prevenus && !relance && rangee.defavorable === 'evitable' ? [{ key: 'eviter', label: t('step.rencontrePrevue.eviter', { n: eclaireur.detour, s: pluriel(eclaireur.detour) }) }] : []),
+    ...(evitable ? [{ key: 'eviter', label: t('step.rencontrePrevue.eviter', { n: eclaireur.detour, s: pluriel(eclaireur.detour) }) }] : []),
     ...(relances > 0 ? [{ key: 'relancer', label: relances > 1 ? t('step.rencontrePrevue.relancer', { n: relances }) : t('step.rencontrePrevue.derniereRelance') }] : []),
   ];
   const referent = options.length ? referentDesVoyageurs(get(), voyageurs) : undefined;

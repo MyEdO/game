@@ -148,7 +148,7 @@ describe('la compagnie du tour campe, DSLF 116 l.5-7 ; DSLF 119', () => {
   const [CAMPER, VEILLER, RECUPERER] = ['camper', 'veiller', 'recuperer'].map((id) => `${id}-en-pleine-nature`);
 
   it('le défaut navigue si nul ne l’a fait, et campe', () => {
-    const defauts = (postes: [string, string]) => jouerLeTour(enMarche(postes), {}).filter((j) => j.kind === 'choixDActiviteSupplementaire').map((j) => j.defaut).sort();
+    const defauts = (postes: [string, string]) => jouerLeTour(enMarche(postes), {}, { pourChacun: true }).filter((j) => j.kind === 'choixDActiviteSupplementaire').map((j) => j.defaut).sort();
     expect(defauts(['naviguer', A_L_EAU])).toEqual([CAMPER, 'renoncer'].sort());
     expect(defauts([A_L_EAU, A_L_EAU])).toEqual([CAMPER, 'naviguer'].sort());
   });
