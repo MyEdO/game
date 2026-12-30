@@ -661,7 +661,7 @@ async function etats() {
     racine: dirname(fileURLToPath(import.meta.url)), sortie: ETATS, facade: '../../projets/malepierre/partie.ts',
     entree: 'etats-de-malepierre.ts', titre: 'Malepierre', theme: 'campagne',
   })
-  const page = await pageServie(navigateur, { sortie: ETATS, origine, erreurs }, [1280, 720], {}, '.vue')
+  const page = await pageServie(navigateur, { sortie: ETATS, origine, erreurs }, [1280, 720], {}, 'body')
   await page.waitForFunction(() => window.montrer)
   const cas = [
     ...[1, 5, 9, 15, 20].flatMap((n) => [4, 7, 10].map((offres) => ['bande', { n, offres }])),
