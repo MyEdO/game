@@ -20,10 +20,10 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
 import { joursANourrir, marcheursDe } from './voyageursDuTrajet';
 import type { VoyageursDuTrajet } from './compagnies';
-import { lignee, profilDeVoyageDeLaRoute, regionDe, routeSansEtape, saisonDeLaRoute, type MapRoute } from './worldMap';
+import { lignee, profilDuTrajet, regionDe, routeSansEtape, saisonDeLaRoute, type MapRoute } from './worldMap';
 
 /** Un tronçon du trajet : sa route, les jours qu'elle prend et ses Étapes. */
-export interface Troncon { route: MapRoute; jours: number; etapes?: number }
+export interface Troncon { route: MapRoute; jours: number; etapes?: number; contourne?: boolean }
 
 /** Ce qu'un préparatif sert : la faim, les plaies à panser, un vêtement contre les intempéries, l'abri et le couchage du camp, la carte du
  *  trajet, l'objet qui aide à s'orienter, celui qu'une Activité de la route exige. */
@@ -203,7 +203,7 @@ export function preparatifsDuTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, voyag
   const jours = dehors.reduce((n, troncon) => n + troncon.jours, 0);
   const survie = jours > 0 ? [...vivres(membres, joursANourrir(s, membres, dehors), cat), ...pansements(membres, jours, cat)] : [];
   if (!regle('voyage-etapes', cat)) return survie;
-  const profilDe = ({ route }: Troncon) => profilDeVoyageDeLaRoute(s.worldMap, route.id, cat);
+  const profilDe = ({ route, contourne }: Troncon) => profilDuTrajet(s.worldMap, route.id, contourne, cat);
   const parEtapes = trajet.filter(({ route }) => !routeSansEtape(s.worldMap, route.id));
   const tous = [...new Set(parEtapes.map(profilDe))];
   const parEtapesDehors = parEtapes.filter(({ route }) => !route.inns);

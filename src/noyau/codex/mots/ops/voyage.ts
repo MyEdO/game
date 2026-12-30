@@ -67,6 +67,7 @@ export const MOTS_DU_VOYAGE = {
   constructeurDEscale: (o, cat) => t('codex.op.constructeurDEscale', { competence: o.value, duree: humanizeFormula(o.duration, cat), s: plural(o.duration, '', 's') }),
   rationsDEscale: (o, cat) => t('codex.op.rationsDEscale', { valeur: montantEnSous(o.montant.brass, cat) }),
   meteoDuProchainJet: (o, cat) => t('codex.op.meteoDuProchainJet', { mod: formuleSignee(o.mod, cat) }),
+  evenementDu: () => t('codex.op.evenementDu'),
   etapes: (o) => t('codex.op.etapes', { n: avecSigne(o.n), s: plural(o.n, '', 's') }),
   vivresGates: () => t('codex.op.vivresGates'),
   activiteDeVoyageSupplementaire: () => t('codex.op.activiteDeVoyageSupplementaire'),

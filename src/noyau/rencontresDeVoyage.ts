@@ -33,14 +33,16 @@ import { choiceStep, tableStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import {
+  enPleineNature,
   profilDeVoyageDeLaRoute,
   type MapRoute,
   type WorldMap,
 } from './worldMap';
 import { milieuxAuSite, ouEnChemin, terrainDuSite } from './milieuxDeLaCarte';
 import { trouveDans } from '../engine/milieux';
-import { effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
-import { jetSurfaced } from './sieges';
+import { compagnieParId, effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
+import { jetSurfaced, tenuParUnHumain } from './sieges';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { metaDesVoyageurs, trajetDEtape, voyageursDuMeta } from './voyageursDuTrajet';
 import type { Combatant } from '../engine/types';
 
@@ -172,12 +174,10 @@ export function tableDuJourDuProfil(carte: WorldMap | null | undefined, route: M
 }
 
 /** Les rencontres hors des routes que le profil de voyage de la route `route` de la carte `carte` y tire (`enPleineNature`), prise
- *  à travers champs ou non (`contourne`), sous la règle optionnelle `voyage-en-pleine-nature` ; aucune sur une route tracée, ni où
- *  le dé de péril est éteint (`MapRoute.perilDie`). DSLF 113 */
+ *  à travers champs ou non (`contourne`) ; aucune où le dé de péril est éteint (`MapRoute.perilDie`). DSLF 113 */
 export function rencontresEnPleineNature(carte: WorldMap | null | undefined, route: MapRoute, contourne: boolean | undefined, cat: Catalogue): (NonNullable<ProfilDeVoyage['enPleineNature']> & { profil: string }) | undefined {
-  if (!regle('voyage-en-pleine-nature', cat) || !(route.horsPiste || contourne) || (route.perilDie ?? carte?.params?.perilDie) === 0) return undefined;
-  const { id, enPleineNature } = profilDeVoyageDeLaRoute(carte, route.id, cat);
-  return enPleineNature && { ...enPleineNature, profil: id };
+  const nature = (route.perilDie ?? carte?.params?.perilDie) === 0 ? undefined : enPleineNature(carte, route.id, contourne, cat);
+  return nature && { ...nature, profil: profilDeVoyageDeLaRoute(carte, route.id, cat).id };
 }
 
 /** Le dé de rencontre du jour des `voyageurs` hors des routes, sur la route `route` (`rencontresEnPleineNature`), qui fait tirer
@@ -194,6 +194,22 @@ export function deEnPleineNature(get: Get, voyageurs: VoyageursDuTrajet, route: 
   });
 }
 
+/** Les `voyageurs` rencontrent-ils les périls de la pleine nature : le groupe, ou une compagnie qu'un joueur commande ou tient
+ *  (`tenuParUnHumain`) ; pas celle que l'IA pilote (`Compagnie.pilotage`), valeur maison du tour. PUR. DSLF 113 l.5 */
+export const affronteLaPleineNature = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): boolean =>
+  voyageurs === 'groupe' || !compagnieParId(s, voyageurs.compagnie)?.pilotage || tenuParUnHumain(s, voyageurs.compagnie);
+
+/** L'événement dû aux `voyageurs` (`EtatDEtape.evenementDu`), à l'adresse `id`, sur la table du terrain où ils se tiennent
+ *  (`tableDuTerrain`) ; aucun où ils n'en rencontrent pas (`rencontresEnPleineNature`, `affronteLaPleineNature`). DSLF 118 l.48-49 */
+export function evenementDuTerrain(get: Get, voyageurs: VoyageursDuTrajet, id: string): BuiltCascadeStep[] {
+  const s = get();
+  const trajet = trajetDEtape(s, voyageurs);
+  const route = s.worldMap?.routes.find((r) => r.id === trajet?.routeId);
+  const rencontres = route && affronteLaPleineNature(s, voyageurs) && rencontresEnPleineNature(s.worldMap, route, trajet?.contourne, s.catalogue);
+  const etape = rencontres && etapeDeRencontre(get, voyageurs, tableDuTerrain(s, voyageurs, rencontres.tables), id);
+  return etape ? [etape] : [];
+}
+
 /** La table des `ids` que tirent les `voyageurs` là où ils se tiennent : la première du terrain de leur chemin (`terrainDuSite`),
  *  la sans-lieu où la carte n'en dessine pas. DSLF 113 l.13-57 */
 function tableDuTerrain(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDuTrajet, ids: readonly string[]): TableDeRencontre[] {
@@ -208,8 +224,8 @@ export function rencontresDuJour(get: Get, route: MapRoute, id: string): BuiltCa
   const { party, catalogue, worldMap, travelPlan } = get();
   const referent = party.find((h) => !h.dead);
   if (!referent) return [];
-  const enPleineNature = deEnPleineNature(get, 'groupe', route, id);
-  if (enPleineNature) return [enPleineNature];
+  const sauvage = deEnPleineNature(get, 'groupe', route, id);
+  if (sauvage) return [sauvage];
   const profil = profilDeVoyageDeLaRoute(worldMap, route.id, catalogue);
   if (regle('voyage-etapes', catalogue) && profil.cadence) return [];
   if (profil.tablesDuJour) {

@@ -130,6 +130,17 @@
       "monter-camp"
     ],
     "enPleineNature": {
+      "joursParEtape": 1,
+      "activites": {
+        "route": [
+          "naviguer",
+          "hate",
+          "cueillir-en-pleine-nature",
+          "chasser-en-pleine-nature",
+          "chercher-de-l-eau-en-pleine-nature",
+          "cartographier-en-pleine-nature"
+        ]
+      },
       "cadence": {
         "die": {
           "n": 1,
@@ -143,7 +154,54 @@
         "rencontres-en-marais",
         "rencontres-en-pays-decouvert"
       ]
-    }
+    },
+    "passive": [
+      {
+        "op": "testMod",
+        "amount": 2,
+        "unite": "dr",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "testDActivite",
+              "activite": {
+                "id": "naviguer"
+              }
+            },
+            {
+              "kind": "hasItem",
+              "objet": {
+                "id": "outils-professionnels-navigateur"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "op": "testMod",
+        "amount": 1,
+        "unite": "dr",
+        "when": {
+          "kind": "all",
+          "of": [
+            {
+              "kind": "testDActivite",
+              "activite": {
+                "id": "naviguer"
+              }
+            },
+            {
+              "kind": "hasItem",
+              "objet": {
+                "id": "carte"
+              },
+              "duTrajet": true
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "lustrie",

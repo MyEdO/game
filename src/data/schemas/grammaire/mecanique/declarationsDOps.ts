@@ -1518,6 +1518,8 @@ export const DECLARATIONS_D_OPS = {
   activitesDuGroupe: nommerChamps(z.strictObject({ op: z.literal('activitesDuGroupe'), n: z.number().int().min(1) }), { op: { label: "opération" }, n: { label: "Activités dépensées par le groupe" } }),
   /** Le modificateur du prochain jet de Météo d'Étape du trajet terrestre (`TravelPlan.prochaineMeteo`). EDOC 08 l.230 */
   meteoDuProchainJet: nommerChamps(z.strictObject({ op: z.literal('meteoDuProchainJet'), mod: z.number().int() }), { op: { label: "opération" }, mod: { label: "modificateur du prochain jet de Météo" } }),
+  /** Un événement du terrain est dû aux voyageurs du porteur (`EtatDEtape.evenementDu`), tiré à l'ouverture de l'Étape suivante. DSLF 118 l.48-49 */
+  evenementDu: nommerChamps(z.strictObject({ op: z.literal('evenementDu') }), { op: { label: "opération" } }),
   /** Le nombre d'Étapes du trajet en cours des voyageurs du porteur (`EtatDEtape.etapes`) change de `n`, au minimum 1, une
    *  baisse sur les seules Étapes qui restent à ouvrir. EDOC 08 l.27 ; Lustria 83 l.17, l.122, l.127 ; LSS 34 l.9 ; LSS 37 l.22 */
   etapes: nommerChamps(z.strictObject({ op: z.literal('etapes'), n: z.number().int().refine((n) => n !== 0, 'un changement de zéro Étape ne change rien.') }), { op: { label: "opération" }, n: { label: "Étapes ajoutées (négatif : retirées)" } }),

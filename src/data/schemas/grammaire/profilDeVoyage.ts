@@ -41,12 +41,17 @@ export const cadenceDeRencontreSchema = structureDuDomaine(nommerChamps(z.strict
 }).refine(({ die, seuil }) => seuil <= die.n * die.sides, { path: ['seuil'], message: 'le seuil dépasse la plus haute face du dé : aucune Étape ne tirerait de rencontre.' }),
 { die: { label: 'dé' }, seuil: { label: 'rencontre à partir de' } }), DU_PROFIL);
 
-/** Les rencontres d'un jour hors des routes : leur dé (`cadence`) et leurs tables, dans l'ordre où le terrain y trouve la
- *  sienne (`lieu`), la sans-lieu valant partout. DSLF 113 l.5, l.13-57 */
-export const rencontresEnPleineNatureSchema = structureDuDomaine(nommerChamps(z.strictObject({
+const EN_PLEINE_NATURE = { raison: 'le voyage hors des routes, que seul le profil de voyage compose', ticket: 5701 } as const;
+
+/** Le voyage hors des routes : le dé (`cadence`) des rencontres d'un jour et leurs tables, dans l'ordre où le terrain y trouve la
+ *  sienne (`lieu`), la sans-lieu valant partout ; les jours de marche d'une Étape et les Activités qu'elle offre, à la place de
+ *  celles du profil. DSLF 108 l.5 ; DSLF 113 l.5, l.13-57 ; DSLF 118 */
+export const enPleineNatureSchema = structureDuDomaine(nommerChamps(z.strictObject({
+  joursParEtape: z.number().int().min(1).optional(),
+  activites: structureDuDomaine(nommerChamps(z.strictObject({ route: refs('activity', { min: 1 }) }), { route: { label: 'en route' } }), EN_PLEINE_NATURE).optional(),
   cadence: cadenceDeRencontreSchema,
   tables: refs('table', { min: 1 }),
-}), { cadence: { label: 'dé du jour' }, tables: { label: 'tables' } }), { raison: 'les rencontres hors des routes, que seul le profil de voyage compose', ticket: 5701 });
+}), { joursParEtape: { label: 'Jours par Étape', hint: 'Les jours de marche d’une Étape, sans plafond d’Étapes ; absent, l’Étape du profil' }, activites: { label: 'Activités', hint: 'Celles qu’offre l’Étape, à la place de celles du profil ; absentes, celles du profil' }, cadence: { label: 'dé du jour' }, tables: { label: 'tables' } }), EN_PLEINE_NATURE);
 
 /** Une table que tire un jour de trajet à son lieu (`tables.json › lieu`, en tout lieu sans lui), `tirages` fois, ou
  *  `sansMarcher` fois en selle ou en voiture. SYL 09 l.51-55 */

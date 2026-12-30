@@ -36,9 +36,9 @@ describe('le schéma des profils de voyage (MyEdO/game#6498)', () => {
     expect(messages(profils(doc([...duLieu, 'printemps'])))).toBe('');
   });
 
-  it('chaque Activité de voyage livrée est tenue sous un profil livré au moins ; EDOC 08 l.131 ; LSS 36 l.7', () => {
+  it('chaque Activité de voyage livrée est tenue sous un profil livré au moins, sur ses routes ou hors d’elles ; EDOC 08 l.131 ; LSS 36 l.7 ; DSLF 118', () => {
     const cat = catalogueDuProcessus();
-    const offertes = activitesDeVoyage(cat['profils-de-voyage.json'], cat).map((a) => a.id);
+    const offertes = activitesDeVoyage(cat['profils-de-voyage.json'].flatMap((p) => [p, ...(p.enPleineNature?.activites ? [{ activites: p.enPleineNature.activites.route }] : [])]), cat).map((a) => a.id);
     expect(activitiesFor('voyage', cat).map((a) => a.id).filter((id) => !offertes.includes(id))).toEqual([]);
   });
 

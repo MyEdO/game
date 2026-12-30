@@ -273,6 +273,14 @@ export function portionDuTrajet(s: EnChemin, de: number, a: number, compagnie: I
   return { route: route.id, part: partDeLaRoute(route, depuis, de, a), ...((trajet ?? plan)?.contourne && { horsPiste: true as const }) };
 }
 
+/** La durée en Étapes d'un trajet : leur nombre `etapes`, dont la dernière, là où une Étape est une marche
+ *  (`etapesDeMarche`, celles du départ), finit à l'arrivée. PUR. DSLF 108 l.5 */
+export const dureeEnEtapes = ({ etapes, etapesDeMarche }: { etapes: number; etapesDeMarche?: number }): number =>
+  (etapesDeMarche === undefined ? etapes : etapes - etapesEntamees(etapesDeMarche) + etapesDeMarche);
+
+/** Les Étapes qu'entame un trajet de `marche` Étapes de marche, une au moins. PUR. */
+export const etapesEntamees = (marche: number): number => Math.max(1, Math.ceil(marche - 1e-9));
+
 /** Où se tient la compagnie `compagnie` sur son chemin, par défaut celle du groupe : son lieu, sinon sa route (`ouSeTient`) à la
  *  portion de l'Étape ouverte (`StageContext.index`), à celle de sa journée tant qu'elle se joue (`TravelPlan.recap`), ou au
  *  point de sa part déjà faite. PUR. MyEdO/game#5701 */
@@ -281,8 +289,11 @@ export function ouEnChemin(s: EnChemin, compagnie: IdDeCompagnie = s.compagnieDu
   if (!ou || 'lieu' in ou) return ou;
   const trajet = s.tourDeCampagne?.trajets[compagnie];
   const { travelPlan: plan } = s;
-  const { stage, etapes } = trajet ?? plan ?? {};
-  if (stage && etapes) return portionDuTrajet(s, stage.index / etapes, (stage.index + 1) / etapes, compagnie) ?? ou;
+  const { stage, etapes, etapesDeMarche } = trajet ?? plan ?? {};
+  if (stage && etapes) {
+    const duree = dureeEnEtapes({ etapes, etapesDeMarche });
+    return portionDuTrajet(s, stage.index / duree, (stage.index + 1) / duree, compagnie) ?? ou;
+  }
   if (trajet) {
     const faite = partFaite(trajet, s.gameTime);
     return portionDuTrajet(s, faite, faite, compagnie) ?? ou;

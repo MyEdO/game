@@ -272,7 +272,7 @@ describe('les carrières de la tranche : la place, la paie et l’affaire', () =
       const heros = effectifDeLaCompagnie(s, cie).find((m) => m.id === eclaireur)!;
       const cible = travelActivitySpec(heros, carte, { stages: tr.etapes }, s.catalogue)?.drTarget;
       if (cible == null) throw new Error(`aucune cible de la carte sur ${tr.route}`);
-      return { route: tr.route, index: stage.index, jets, tenable: tenable(x, stage.weather, role), cible, progres: tr.extendedProgress ?? 0 };
+      return { route: tr.route, index: stage.index, jets, tenable: tenable(x, stage.weather, role), cible, progres: tr.extendedProgress?.[role] ?? 0 };
     });
     const trace = JSON.stringify(etapes);
     // CRB 076 l.111-113

@@ -1715,6 +1715,7 @@ export const codex = {
   'codex.op.depotsRestreints': 'seuls dépôts permis : {genres} ({classes})',
   'codex.op.activitesDuGroupe': 'le groupe dépense {n} Activité{s}',
   'codex.op.meteoDuProchainJet': '{mod} au prochain jet de Météo du voyage',
+  'codex.op.evenementDu': 'un événement du terrain survient à l’Étape suivante, en plus de celui du jour',
   'codex.op.etapes': '{n} Étape{s} au trajet, au minimum 1',
   'codex.op.vivresGates': 'les rations se perdent, hors le fourrage de l’Étape ; un Test de Faim à la fin de chaque Étape',
   'codex.op.activiteDeVoyageSupplementaire': 'chaque héros peut effectuer une Activité de voyage supplémentaire',

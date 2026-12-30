@@ -23,7 +23,10 @@ import {
   bankWithdrawOutcome,
   seuilDePerteBancaire,
   statusIncome,
+  activitesDeVoyage,
   activitiesFor,
+  issueDuBilan,
+  pireConsequence,
   aggregateActivityOutcomes,
   applyTravelActivityResult,
   type TravelActivitySpec,
@@ -50,6 +53,7 @@ import {
   orderCatalog,
   metiersAppris,
 } from './activities';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { schema as activitesSchema } from '../data/schemas/defs/regles/activities';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -309,6 +313,29 @@ describe('postes d’Étape : agrégation des issues (EDOC 8 l.131)', () => {
     const issues = [jouee(true, 4), jouee(false, -1), jouee(false, -4)];
     expect(issues.map((r) => r.stageOutcome)).toEqual(['noSurprise', 'noSurprise', 'rencontreInversee']);
     expect([aggregateActivityOutcomes(issues.slice(0, 2)).gates, aggregateActivityOutcomes(issues).gates]).toEqual([['noSurprise'], ['noSurprise', 'rencontreInversee']]);
+  });
+
+  it('les issues du bilan : la meilleure seule ; celle que tous tiennent, réussie ou non ; DSLF 118 l.11, l.23', () => {
+    const de = (stageOutcome: 'routeTrouvee' | 'pasDouble', actorId: string, sl: number, success = sl > 0): TravelActivityResult => ({ activityId: 'x', actorId, sl, success, ops: [], extenue: false, stageOutcome });
+    const navigue = (...rs: TravelActivityResult[]) => aggregateActivityOutcomes(rs, ['a', 'b']).retenus.routeTrouvee?.actorId;
+    expect([navigue(de('routeTrouvee', 'a', 1), de('routeTrouvee', 'b', 3)), navigue(de('routeTrouvee', 'a', -4), de('routeTrouvee', 'b', -1)), navigue(de('routeTrouvee', 'a', 0, false), de('routeTrouvee', 'b', 0, true)), navigue()]).toEqual(['b', 'b', 'b', undefined]);
+    const hates = [de('pasDouble', 'a', -2), de('pasDouble', 'b', 1)];
+    expect([hates, hates.slice(1)].map((rs) => aggregateActivityOutcomes(rs, ['a', 'b']).retenus.pasDouble?.actorId)).toEqual(['a', undefined]);
+  });
+
+  it('une bande rend sa conséquence ; nul au poste vaut celle du plus bas DR ; DSLF 118 l.46-49', () => {
+    const suite = (n: number) => ({ kind: 'effet' as const, effet: { type: 'ops' as const, on: 'groupe' as const, ops: [{ op: 'etapes' as const, n }] } });
+    const guet = entreeDe('activities', 'guet', cat)!;
+    const boussole = { ...guet, issues: [{ on: 'reussite' as const, drMin: 3, consequence: suite(-1) }, { on: 'echec' as const, drMin: -2, consequence: suite(1) }, { on: 'echec' as const, drMax: -3, consequence: suite(2) }] };
+    const jouee = (sl: number) => applyTravelActivityResult({ activityId: 'guet', actorId: 'h', value: 40, target: 40, skillMod: 0 } as unknown as TravelActivitySpec, boussole, { roll: sl > 0 ? 5 : 95, target: 40, ...issue(sl, sl > 0) }, cat).consequences ?? [];
+    expect([4, 1, -1, -4].map(jouee)).toEqual([[suite(-1)], [], [suite(1)], [suite(2)]]);
+    expect([pireConsequence(boussole), pireConsequence(guet)]).toEqual([suite(2), undefined]);
+  });
+
+  it('un profil sans liste n’offre aucune Activité dont l’issue vaut au bilan ; celui qui la nomme l’offre ; DSLF 118 l.23', () => {
+    const vivant = catalogueAvec({});
+    const offertes = (activites?: string[]) => activitesDeVoyage([{ activites } as never], vivant).filter(issueDuBilan).map((a) => a.id);
+    expect([offertes(), offertes(['naviguer', 'rester-aux-aguets'])]).toEqual([[], ['naviguer']]);
   });
 });
 
