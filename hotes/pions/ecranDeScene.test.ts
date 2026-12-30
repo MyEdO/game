@@ -58,7 +58,7 @@ function aLEcran(montre = true) {
     const de = banc.getState().partyPos.x;
     banc.setState({ partyPos: { x, y: 5 } });
     const chemin = Array.from({ length: Math.abs(x - de) + 1 }, (_, i) => ({ x: de + i * Math.sign(x - de), y: 5, z: 0 }));
-    ecran.montrer(etat(), { scene: { ...enScene(etat())!, ...scene }, equipe: enScene(etat())!.equipe.map((m) => ({ ...m, attrs: '' })), pied: [], mener: null, fenetre, nouvelles: [], trouvaille: null, fouille: null, refus: null, chapitre: null, metier: null, choix: null, }, chemin);
+    ecran.montrer(etat(), { scene: { ...enScene(etat())!, ...scene }, equipe: enScene(etat())!.equipe.map((m) => ({ ...m, attrs: '' })), pied: [], mener: null, fenetre, nouvelles: [], trouvaille: null, fouille: null, refus: null, chapitre: null, metier: null, choix: null, bourse: null }, chemin);
   };
   if (montre) montrer(2);
   const meneur = () => { const el = racine.querySelector<HTMLElement>('.pion.camp-groupe')!; return [parseFloat(el.style.left), el.classList.contains('marche')] as const; };
@@ -243,7 +243,7 @@ const membre = (id: string, nom: string): VueDeLaCompagnie['membres'][number] =>
 });
 /** La page du groupe, hors du départ d'un voyage. */
 const page: VueDeLaCompagnie = {
-  nom: null, membres: [membre('h1', 'Ada'), membre('h2', 'Bruno')], choisi: 'h2', troupe: null, renvoyer: false, route: false, faits: ['3 jours de vivres'], bourse: { argent: { gold: 2, silver: 0, brass: 0 }, precision: null }, outils: [], gestes: [], suite: null, refus: null,
+  nom: null, membres: [membre('h1', 'Ada'), membre('h2', 'Bruno')], choisi: 'h2', troupe: null, renvoyer: false, route: false, faits: ['3 jours de vivres'], bourse: { argent: { gold: 2, silver: 0, brass: 0 } }, outils: [], gestes: [], suite: null, refus: null,
   commun: { scores: [{ nom: 'Mêlée', valeur: '45' }], porte: [{ nom: 'Dague', valeur: 'Dégâts +6' }], sac: ['Corde'], distingue: [{ nom: 'Robuste' }] },
 };
 

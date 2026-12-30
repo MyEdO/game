@@ -98,7 +98,7 @@ const etat = (o: Pick<PartieAuGroupe, 'partie'>) => o.partie.etat();
 /** Les factions de Marc, l'hôte, d'Anna et de Carl, par siège. MyEdO/game#6358 */
 export const TROIS_FACTIONS = ['soeurs-de-sigmar', 'peaux-vertes', 'bande-de-mordheim'] as const satisfies readonly Bande[];
 /** Fonde la bande de `o` : son chef et trois recrues de son campement, qu'un candidat peut refuser. */
-const fonder = (o: PartieDeLHote) => {
+export const fonder = (o: PartieDeLHote) => {
   leverLeMembre(o, brouillonLeve(o, o.partie.tirerUnBrouillon()));
   if (!etat(o).lieuOuvert) auSiege(o, 'ouvrirLeLieu');
   auSiege(o, 'prendreLOffre', ['campement', 'recruter']);
@@ -110,6 +110,8 @@ const fonder = (o: PartieDeLHote) => {
   }
   lierAuChef(o, etat(o).compagnieDuGroupe, null);
 };
+/** Ferme le lieu que visite le groupe de `o`. */
+export const quitterLeLieu = (o: PartieDeLHote): void => { if (etat(o).lieuOuvert) auSiege(o, 'fenetreFermer', ['ecranDuLieu']); };
 /** La compagnie de la bande du siège `siege`. */
 export const compagnieDe = (s: Jeu, siege: number) => s.compagnies.find((c) => String(c.faction) === TROIS_FACTIONS[siege])!.id;
 /** Assoit à la table de `o` Marc, qui l'héberge, et ses quatre invités ; rend son réseau. */
@@ -122,7 +124,7 @@ export const attabler = (o: PartieDeLHote): Jeu['net'] => {
 export const secretDe = (siege: number) => `secret-du-siege-${siege}`;
 /** La bande du siège `siege`, au groupe de `o`, apprend son secret. */
 const confier = (o: PartieDeLHote, siege: number) => {
-  if (etat(o).lieuOuvert) auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
+  quitterLeLieu(o);
   o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'setFlag', flag: secretDe(siege), value: true }]) });
 };
 

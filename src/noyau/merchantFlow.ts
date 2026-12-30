@@ -874,10 +874,10 @@ const graineDuReassort = ({ entityId, now, restockPeriod, gossipDay }: ReassortA
 /** Les raretés qu'expose un réassort de l'archétype `arch` : à chaque tirage, des objets distincts, chacun à une seule de ses
  *  spécialisations. MyEdO/game#5215 */
 function raretesTirees({ raretes = [] }: MerchantArchetypeDef, tirer: TirerAuLot, cat: Catalogue): IdDArticle[] {
-  return raretes.flatMap(({ nombre, parmi }, n) => {
+  return raretes.flatMap(({ count, parmi }, n) => {
     const un = <T,>(liste: readonly T[], de: string): number => (liste.length === 1 ? 0 : tirer({ id: `rarete-${n}-${de}`, label: t('mf.de.rarete'), spec: { n: 1, sides: liste.length }, auMJ: true }) - 1);
     const restantes = [...parmi];
-    return Array.from({ length: nombre }, (_, rang) => {
+    return Array.from({ length: count }, (_, rang) => {
       const [id] = restantes.splice(un(restantes, `${rang}`), 1);
       const cles = clesDeLObjet(garanti(entreeDe('trappings', id, cat), id, 'rareté du rayon'), cat);
       return cles[un(cles, `${rang}-sorte`)];

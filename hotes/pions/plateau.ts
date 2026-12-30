@@ -1085,7 +1085,7 @@ const CORPS_DU_NOM = 17;
 
 /** Ce dont le bord d'un but se retire de celui de sa case, en cases. */
 const RETRAIT_DU_BORD = 0.05;
-/** Le côté de l'objet peint qu'un but donne à prendre ou à fouiller, en pixels du plateau. */
+/** Le diamètre du médaillon qui montre au-dessus de sa case l'objet qu'un but donne à prendre ou à fouiller, en pixels du plateau. */
 const OBJET_A_PRENDRE = TW * 0.72;
 
 /** Le plateau du terrain `terrain`, sur son hors-carte. */
@@ -1174,7 +1174,7 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
   const hachures = new Map<string, string>();
   /** Par case d'un but, sa marque au sol : sa teinte hachurée, et son bord en retrait de la case. */
   const buts = new Map<string, string>();
-  const aPrendre: Debout[] = [];
+  let aPrendre = '';
   for (const { cases, camp, banniere, nom, icone } of terrain.buts) {
     const du = new Set(cases.map(([x, y]) => `${x},${y}`));
     const teinte = `var(--but-${camp ?? 'aucun'})`, sien = banniere ? ` du-${banniere.camp}` : '';
@@ -1197,11 +1197,8 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
     if (objet && cases.length) {
       const [ox, oy, oz] = cases.reduce(([ax, ay, az], [x, y, z]) => [ax + x / cases.length, ay + y / cases.length, Math.max(az, z)], [0, 0, 0]);
       const [cx, cy] = projete(ox, oy, Math.max(0, terrain.hauteursParCouche[oz][Math.round(oy) * w + Math.round(ox)]));
-      const [gauche, haut] = [cx - OBJET_A_PRENDRE / 2, cy - OBJET_A_PRENDRE * 0.8];
-      aPrendre.push({
-        profondeur: depth(ox, oy, dims) + RANG_DU_PORTE, cadre: [gauche, haut, OBJET_A_PRENDRE, OBJET_A_PRENDRE],
-        dessin: `<g class="objet-du-but" pointer-events="none"><ellipse cx="${cx}" cy="${cy}" rx="${OBJET_A_PRENDRE * 0.42}" ry="${OBJET_A_PRENDRE * 0.16}" fill="#120d08" opacity=".5"/>${objet.replace('<svg ', `<svg x="${gauche}" y="${haut}" width="${OBJET_A_PRENDRE}" height="${OBJET_A_PRENDRE}" `)}</g>`,
-      });
+      const r = OBJET_A_PRENDRE / 2, haut = cy - TH * 0.3 - r * 2.7;
+      aPrendre += `<g class="objet-du-but" pointer-events="none"><ellipse cx="${cx}" cy="${cy}" rx="${r * 0.5}" ry="${r * 0.2}" fill="#120d08" opacity=".5"/><path d="M${cx},${cy} L${cx - r * 0.42},${haut + r * 1.86} H${cx + r * 0.42} Z" fill="#e8b93a"/><circle cx="${cx}" cy="${haut + r}" r="${r - 2}" fill="#2a1d33" stroke="#e8b93a" stroke-width="4"/>${objet.replace('<svg ', `<svg x="${cx - r * 0.68}" y="${haut + r * 0.32}" width="${r * 1.36}" height="${r * 1.36}" `)}</g>`;
     }
     if (nom !== null && !objet && cases.length) {
       const rive = Math.max(...cases.map(([, y]) => y));
@@ -1328,11 +1325,11 @@ export function dessinerLePlateau(terrain: TerrainEnVue): Plateau {
         return { profondeur: Math.max(depth(tx, ty, dims), dessus) + RANG_DU_PORTE, cadre: [Math.max(g, cadre[0]), cadre[1], Math.min(d, cadre[0] + cadre[2]) - Math.max(g, cadre[0]), cadre[3]], dessin: aBord(e.navire, `<g ${pose}>${travee}<g clip-path="url(#${idDeLaTravee})">${dessin}</g></g>`) };
       });
     }),
-    ...aPrendre,
     ...toitsDuPlateau(terrain.toits, dresses, projete, terrain.metresParCase, (x, y) => depth(x, y, dims), motifs.couverture, voileDuDresse, pans, dessins),
   ];
   s = `<rect class="penombre" x="${boite.x}" y="${boite.y}" width="${boite.largeur}" height="${boite.hauteur}" fill="${terrain.horsCarte.penombre}"/>${tapis.dessin()}${s}`;
   for (const { dessin } of debout.sort((a, b) => a.profondeur - b.profondeur)) s += `<g id="${idDuDresse(dessin)}">${dessin}</g>`;
+  s += aPrendre;
   s += noms;
   s += voileDeLAmbiance(terrain, point(zone.x + (zone.w - 1) / 2, zone.y + (zone.h - 1) / 2), (zone.w + zone.h) * TW * RAYON_DE_L_AMBIANCE, boite);
   const cadre = [point(x0, y0), point(x1, y0), point(x1, y1), point(x0, y1)];

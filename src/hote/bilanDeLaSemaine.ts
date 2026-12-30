@@ -264,7 +264,7 @@ function nouvelleEnPastille(s: Partie, e: Extract<EntreeDuJournal, { sorte: 'tou
     case 'prise': {
       const icone = ecuDe(compagnieParId(s, f.tenant.id)?.faction ?? f.tenant.id, cat);
       return nous.has(f.tenant.id) ? { icone, nom: f.lieu.nom, valeur: f.ancien ? t('ecran.bilan.prisA', { ancien: f.ancien.nom }) : t('ecran.cite.aVous') }
-        : { icone, nom: f.lieu.nom, valeur: t('ecran.bilan.tenant', { tenant: f.tenant.nom }), ...(f.ancien && nous.has(f.ancien.id) ? { mal: true } : {}) };
+        : { icone, nom: f.lieu.nom, dit: t('ecran.bilan.tenant', { tenant: f.tenant.nom }), ...(f.ancien && nous.has(f.ancien.id) ? { valeur: t('ecran.bilan.lieuPerdu'), mal: true } : {}) };
     }
     case 'fouille': if (nous.has(f.compagnie.id)) return { icone: 'action/ramasser', nom: f.lieu.nom, valeur: t(f.main?.n ? 'ecran.bilan.fouilleEtMise' : 'ecran.bilan.fouille', { rangee: f.rangee.nom, n: f.main?.n ?? 0, objet: f.main?.objet.nom ?? '' }) }; break;
     case 'coffre': return { icone: iconeDeLObjet({ trappingId: f.objet.id }, cat), nom: f.compagnie.nom, valeur: t('ecran.bilan.pille', { pilleur: f.pilleur?.nom ?? '', n: -f.n, objet: f.objet.nom }), mal: nous.has(f.compagnie.id) };
@@ -275,7 +275,10 @@ function nouvelleEnPastille(s: Partie, e: Extract<EntreeDuJournal, { sorte: 'tou
     case 'objectif-echoue': if (!f.porteur || nous.has(f.porteur.id)) return { icone: 'interface/etoile', nom: f.objectif.nom, valeur: t('ecran.bilan.echoue'), mal: true }; break;
     case 'contrat-offert': return { icone: 'marchand/marche-conclu', nom: f.contrat.nom, valeur: t('ecran.bilan.contrat', { lieu: f.lieu.nom }) };
   }
-  return { nom: redigerLEntree(nousY(e, nous))! };
+  const phrase = redigerLEntree(nousY(e, nous))!;
+  if (!f || !('compagnie' in f) || !f.compagnie) return { nom: phrase };
+  const icone = ecuDe(compagnieParId(s, f.compagnie.id)?.faction ?? null, cat);
+  return f.genre === 'fouille' ? { icone, nom: t('ecran.bilan.fouilleDAutrui', { lieu: f.lieu.nom }), dit: phrase } : { icone, nom: phrase };
 }
 
 /** Ce que n'ouvre plus à la bande `nous` le quartier que l'entrée `e` lui prend, s'il ouvrait quelque chose et qu'elle ne l'a pas repris. */
@@ -302,9 +305,9 @@ function nouvellesDe(s: Partie, toutes: readonly EntreeDuJournal[]): (deNous: bo
   const nous = nousDeLaSemaine(s), siens = new Set(membresDeLaCompagnieDuGroupe(s).map((h) => h.id)), noms = new Set([...membresDeLaCompagnieDuGroupe(s), ...retenusDuGroupe(s).map((d) => d.heros)].map((h) => h.label));
   const estDesNotres = (f: FaitDuTour): boolean => nousNomme(f, nous) || (f.genre === 'prisonniers' && f.nom !== undefined && noms.has(f.nom));
   const lues = captifsReunis(toutes, estDesNotres);
-  const nouvelles = [...lues.filter(passeDevant), ...lues.filter((e) => !passeDevant(e))].flatMap((e) => (e.sorte === 'etatDuLieu' || (e.sorte === 'tour' && !DITS_AUTREMENT.has(e.fait.genre) && !(e.fait.genre === 'coffre' && !e.fait.pilleur) && !(e.fait.genre === 'croisement' && e.fait.compagnies.length === 1))
+  const nouvelles = [...lues.filter(passeDevant), ...lues.filter((e) => !passeDevant(e))].flatMap((e) => (e.sorte === 'etatDuLieu' || (e.sorte === 'tour' && !DITS_AUTREMENT.has(e.fait.genre) && !(e.fait.genre === 'coffre' && !e.fait.pilleur) && !(e.fait.genre === 'croisement' && (e.fait.compagnies.length === 1 || !nousNomme(e.fait, nous))))
     ? [{ dite: nouvelleEnPastille(s, e, nous), nous: e.sorte === 'tour' && (estNotreObjectif(e.fait, siens) || estDesNotres(e.fait)) }] : []));
-  return (deNous) => [...new Map(nouvelles.flatMap((n) => (n.nous === deNous ? [[`${n.dite.nom}/${n.dite.valeur}`, n.dite] as const] : []))).values()];
+  return (deNous) => [...new Map(nouvelles.flatMap((n) => (n.nous === deNous ? [[`${n.dite.nom}/${n.dite.valeur}/${n.dite.dit}`, n.dite] as const] : []))).values()];
 }
 
 /** Ce que montre une semaine qui se joue : son jour, et les dernières nouvelles des autres bandes. */

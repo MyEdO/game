@@ -28,6 +28,7 @@ const OUTILS = new Set([
   'auxPlaces',
   'auxSeparateurs',
   'attenteDeScene',
+  'auSurvol',
   'avancerLeNombre',
   'bande',
   'bandeAuJet',
