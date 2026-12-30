@@ -7,10 +7,11 @@ import { applyPerilEffectsNow } from '../authorPerils';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { cargoTotalEnc, spoilCargoByPct } from '../../engine/cargo';
+import { contaminerLeTonneau } from '../../engine/provisions';
 import { findTableEntry } from '../../engine/tables';
 import { entreeSansObjet } from '../../engine/ops/sansObjet';
 import { dayIndex } from '../../engine/clock';
-import type { WindDirection } from '../../engine/seaWeather';
+import type { WindDirection } from '../../engine/navigationAuVent';
 import {
   orientationOutcome,
   coteDeLaDerive,
@@ -306,11 +307,12 @@ export const TABLES = {
       return { applique: (step.participants ?? []).flatMap((row) => contracterABord(get, set, row, diseaseId, dayIndex(get().gameTime))) };
     },
     /** Tonneau d'eau — CONTAMINATION (MDG 14 l.209) : BANDE ; la première rangée en échec contamine le tonneau de SA
-     *  maladie (`meta.diseaseId` de la rangée), effet lu dès DEMAIN par `buildBarrelSteps`. */
+     *  maladie (`meta.diseaseId` de la rangée), le tonneau en perce le reste jusqu'à ce qu'on l'ait bu (`CampaignVessel.tonneauContamine`, `buildBarrelSteps`). */
     'mer-tonneau-contamine': (get, set, step) => {
       const echec = (step.participants ?? []).find((row) => row.result && !row.result.success);
-      if (!echec || get().travelPlan?.sea?.waterContaminated) return { applique: [] };
-      patchSea(get, set, { waterContaminated: { diseaseId: String(echec.meta?.diseaseId ?? '') } });
+      const { vessel } = get();
+      if (!echec || !vessel || vessel.tonneauContamine) return { applique: [] };
+      set({ vessel: { ...vessel, tonneauContamine: contaminerLeTonneau(vessel.waterLitres ?? 0, String(echec.meta?.diseaseId)) } });
       return { applique: [] };
     },
     /** Épuisement (MDG 13 l.111) : BANDE, verdict lu rangée par rangée (patron Scorbut ci-dessus). */

@@ -9,14 +9,14 @@ import { partieDuScenario } from './partie.testkit';
 import { ouvrirLesOptions, cliquer, fermerLesOptions, GESTE_DU_RECIT, passer, piedAuChamp, reglerLaReglette } from './ecranDeCombat.testkit';
 import { t } from '../../src/i18n';
 import {
-  dureeDesEffets,
   fermerLeCombat,
-  gisant,
   ouvrirLeCombat,
   pionsDu,
   poserLePas,
   type CombatDuProjet,
 } from './ecranDeCombat';
+import { gisant } from './pionCouche';
+import { dureeDesEffets } from './tempsDesEffets';
 import { combatOuvert } from './combatALEcran';
 import { ECHELLE_DES_FIGURINES, ouvertureDuPlateau, poserALEchelle, TETE } from './plateau';
 import { TH, TW } from '../../src/geometry/iso';

@@ -17,13 +17,20 @@ import {
 } from './clockHooks';
 import { persistHullWounds } from './voyageEnMer/coque';
 import { touchActors } from './combatOrParty';
-import { garderPourLeBilan, purgerLHorlogeAuRound, purgeSurAvanceDHorloge, vieillirAuNouvelAn, vivreLesMaladiesDuPas } from './entretien/horloge';
+import {
+  daterLesPosesSansHeure,
+  garderPourLeBilan,
+  purgerLHorlogeAuRound,
+  purgeSurAvanceDHorloge,
+  vieillirAuNouvelAn,
+  vivreLesMaladiesDuPas,
+} from './entretien/horloge';
 import { enfilerLEntretien, type DeferredUpkeepTest } from './entretien/tests';
 import { prochaineAubeDuCamp } from './entretien/journee';
 import { runDailyUpkeep } from './upkeep';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { isWeatherWarded } from '../engine/exposure';
-import { temperatureDef, weatherCondition } from '../engine/travelStages';
+import { degreDuCiel, temperatureDuCiel } from '../engine/ciel';
 import { DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import { meteoDuLieu } from './meteoDuLieu';
 import { tenirLExpositionDesEtapes } from './voyageursDuTrajet';
@@ -35,12 +42,13 @@ import { compteurDeSequence, ouvertureAuSlotLibre } from './cascade';
 import { TIME_COST } from '../engine/timeCost';
 import { tempsSuspendu } from '../engine/suspension';
 import { jouerLEntretienDesRoundsEcoules, reprendreEntretienDesRounds } from './outOfCombatUpkeep';
-import { releaseSeatsOfDowned } from './combat/finDeCombat';
+import { ouvrirLesContagions, releaseSeatsOfDowned } from './combat/finDeCombat';
 import { nightBands } from './nightBands';
 import { etapesDeContagion, type ContagionSpec } from './contagion';
 import { attendLaFinDuJour, calculerLesTestsDExposition, groupeAuMemeLieu, incubationPendantLeVoyage } from './expositionAMaladie';
 import * as restFlow from './restFlow';
 import { openSequence } from './rollSeam';
+import { revealToStep } from './revealStep';
 import type { BuiltCascadeStep } from './stepBrand';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { attendSonDestin } from './combat/hitModifiers';
@@ -66,6 +74,7 @@ import type { FragmentDeTables } from './tablesPosees';
 export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees) {
   return {
     avancerLHorloge: (minutes) => {
+      daterLesPosesSansHeure(get, set);
       const echeances = echeancesDuPas(get, minutes);
       const depuis = get().gameTime;
       arreterLesDefautsEchus(get, set, depuis + minutes);
@@ -140,6 +149,7 @@ function jouerLesEcheances(get: Get, set: Set, echeances: EcheanceDHorloge[], mi
     let dites = purge.length;
     if (!purgeSuspendue && !h.dead && !attendSonDestin(get(), h)) {
       const lignes = [...jouerLEcheance(get, set, h, echeance, retenues), ...(derniere ? exposer() : []), ...drainPendingLog(get, set).map((e) => e.entree)];
+      if (!get().battle) ouvrirLesContagions(get, set, [h.id]); // LRCC 23 l.399
       dites += lignes.length;
       for (const entree of lignes) {
         const suite = enCours && fondreLesJauges(enCours.entree, entree);
@@ -174,6 +184,13 @@ export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number,
   const s = get();
   return { steps: [...nightBands([...restFlow.deferredUpkeepSteps(s, deferred, 0, s.catalogue), ...camps], get), ...etapesDeContagion(get, set, contagion)], log };
 }
+
+const bilanDuJour = (lines: EntreeDuJournal[]) => ({ kind: 'round', title: t('upkeep.quotidien'), lines }) as const;
+
+/** Le bilan de la journée écoulée (`preparerLEntretienQuotidien`), montré en tête de la séquence qui en joue les Tests ; rien
+ *  sans ligne, ni dans un jeu qui joue l'entretien d'office. MyEdO/game#5819 */
+export const etapesDuBilan = (get: Get, log: EntreeDuJournal[]): BuiltCascadeStep[] =>
+  (log.length && !get().reglageDuTour?.entretienDOffice ? [revealToStep(bilanDuJour(log), compteurDeSequence(get()), { icon: 'temps/nuit' })] : []);
 
 /** CRB 038 l.13+31, CRB 039 l.173-175. Une avance directe (chantier naval, par
  *  exemple) ne doit pas préparer deux clôtures sur la même fiche. Les Rounds,
@@ -232,12 +249,12 @@ function terminerLePasDHorloge(get: Get, set: Set, minutes: number, contagion: r
   const { steps, log } = preparerLEntretienQuotidien(get, set, minutes, contagion);
   if (get().battle) {
     // #253
-    if (log.length) pushReveal(get, set, { kind: 'round', title: t('upkeep.quotidien'), lines: log });
+    if (log.length) pushReveal(get, set, bilanDuJour(log));
     enfilerLEntretien(get, set, steps);
   } else {
-    if (steps.length) openSequence(get, set, { title: t('upkeep.quotidien'), icon: 'temps/nuit', purpose: 'upkeep', steps: [...steps, ...etapesDuTrainDeVie(get)] });
+    if (steps.length) openSequence(get, set, { title: t('upkeep.quotidien'), icon: 'temps/nuit', purpose: 'upkeep', steps: [...etapesDuBilan(get, log), ...steps, ...etapesDuTrainDeVie(get)] });
     else {
-      if (log.length && !get().reglageDuTour?.entretienDOffice) pushReveal(get, set, { kind: 'round', title: t('upkeep.quotidien'), lines: log }, { purpose: 'upkeep' });
+      if (log.length && !get().reglageDuTour?.entretienDOffice) pushReveal(get, set, bilanDuJour(log), { purpose: 'upkeep' });
       offrirLeTrainDeVie(get, set);
     }
   }
@@ -267,9 +284,8 @@ type EcheanceDExposition = Extract<Cloture, { verbe: 'poursuivreLAttente' }>['ec
 function pasDeLAttente(get: Get, minutes: number): { duree: number; echeance?: EcheanceDExposition } {
   const s = get();
   if (s.travelPlan) return { duree: minutes };
-  const { temps } = meteoDuLieu(s);
-  const id = temps && weatherCondition(temps, s.catalogue).temperature?.id;
-  const def = id && temperatureDef(id, s.catalogue);
+  const id = temperatureDuCiel(meteoDuLieu(s), s.catalogue);
+  const def = id && degreDuCiel('temperature', id, s.catalogue);
   // CRB 038 l.13+31. Même à l'abri, laisser la validation de la Faim ou de la Soif
   // exposer une plaie pour le jour suivant avant d'en préparer la clôture.
   const borne = momentDeLaRecuperation(s.catalogue) === 'finDuJour'

@@ -3,7 +3,9 @@
  * soins, sinon la sorte de l'établissement qu'il tient (`lieux-services.json`), sinon sa Carrière. Lecteur PUR.
  */
 import { catalogueDu } from '../engine/catalogueDu';
+import { isVehicle } from '../engine/coque';
 import { fermeALaFaction, racinesDeFlow, walkFlow } from '../engine/flowCore';
+import { estUnAnimal } from '../engine/healing';
 import { entreeDeLaCollection } from '../data/schemas/catalogue/catalogue';
 import { careerLabelFor, displayLabelForSex, sexeDuPorteur } from '../data/schemas/catalogue/libelles';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
@@ -13,6 +15,7 @@ import type { Jeu } from './etat';
 import { servicesDuLieu } from './lieuFlow';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { dialoguesDeLaScene } from './monde/scene';
+import { pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import { pnjDeSceneEnVue } from './visionDuGroupe';
 import type { ResolvedPlaceService } from './worldMap';
 
@@ -40,4 +43,10 @@ export function metierEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): 
   if (racinesDeFlow({ entities: [entite], dialogues: paroles ? [paroles] : [] }).some(({ flow }) => porteLEffet(flow as Flow, 'medicalAid'))) return displayLabelForSex(sexe, t('metier.guerisseur'), t('metier.guerisseuse'));
   const service = tenu && entreeDeLaCollection(cat['lieux-services.json'] ?? [], tenu.kind, cat);
   return service?.metier ? displayLabelForSex(sexe, service.metier, service.metierF) : (pnj.career !== habit && careerLabelFor(pnj, cat)) || null;
+}
+
+/** Le personnage `id` de la scène, en vue ou non, est-il quelqu'un à qui l'on parle ? Une voiture et une bête s'approchent. PUR. */
+export function estUnePersonneEnScene(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): boolean {
+  const pnj = pnjDeSceneHorsRencontre(s, id, null);
+  return s.scene?.entities.find((e) => e.id === id)?.kind === 'personnage' && !(pnj && (isVehicle(pnj) || estUnAnimal(pnj, catalogueDu(s))));
 }

@@ -154,6 +154,11 @@ export function detecterLObjet(it: Connu, dr: number, cat: Catalogue): void {
   else apprendreLesQualites(it, (q) => tues.indexOf(q) < dr);
 }
 
-/** La fiche du Compendium qu'ouvre l'objet `it` ; `undefined` hors du catalogue, ou tant que son nom est tu. */
-export const renvoiDeLObjet = (it: Pick<ItemInstance, 'trappingId' | 'nomTu'>): CibleEnVue | undefined =>
-  (it.nomTu !== undefined || it.trappingId === undefined ? undefined : { category: 'trappings', id: it.trappingId });
+/** L'objet du catalogue que le groupe reconnaît en `it`, par son id ; `undefined` hors du catalogue, ou tant que son nom est tu. */
+export const modeleSu = (it: Pick<ItemInstance, 'trappingId' | 'nomTu'>): string | undefined => (it.nomTu === undefined ? it.trappingId : undefined);
+
+/** La fiche du Compendium qu'ouvre l'objet `it` (`modeleSu`). */
+export function renvoiDeLObjet(it: Parameters<typeof modeleSu>[0]): CibleEnVue | undefined {
+  const id = modeleSu(it);
+  return id === undefined ? undefined : { category: 'trappings', id };
+}

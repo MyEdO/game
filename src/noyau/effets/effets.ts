@@ -135,7 +135,7 @@ import { t } from '../../i18n';
 import { ouiOuNon } from '../noeudDeChoix';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { poserLeGroupe } from '../marcheDuGroupe';
-import { deplacerLEntite } from '../monde/decorVise';
+import { deplacerLEntite, montrerLEntite } from '../monde/decorVise';
 import { nomDe } from '../../engine/nom';
 import { nouvellesDuMonde } from '../nouvelles';
 import { compagnieParId, membreParId, membresDeLaCompagnieDuGroupe, porteurDuFlow, positionDuGroupe } from '../compagnies';
@@ -468,12 +468,12 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
         const capables = node.test.chacun === 'unSuffit' ? groupe.filter((h) => saitTenter(h, node.test, cc)) : groupe;
         // LDB 09 l.30 ; CRB 020 l.17
         if (groupe.length && !capables.length) return { kind: 'sequence', etapes: [node.echec, after] };
-        return ouvrir(() => ouvrirLeTestDeChacun(get, set, node, label, cc, capables, porteur), after, after);
+        return ouvrir(() => (node.test.opposed ? ouvrirLeTestOppose(get, set, node, label, cc, capables, porteur) : ouvrirLeTestDeChacun(get, set, node, label, cc, capables, porteur)), after, after);
       }
       // Test non joué ou personne ne peut tenter → on reprend directement la continuation. Le `when` et le `testeur`
       // d'un Flow porté se jugent sur son porteur seul, ou sur chaque membre de la compagnie pour qui il le porte.
       const cc = ccDuFlow();
-      if (node.test.opposed) return ouvrir(() => ouvrirLeTestOppose(get, set, node, label, cc, porteur), after, after);
+      if (node.test.opposed) return ouvrir(() => ouvrirLeTestOppose(get, set, node, label, cc, undefined, porteur), after, after);
       const seul = porteur?.pourSaCompagnie ? undefined : porteur?.heroId;
       const porteurEnJeu = seul !== undefined ? membreParId(get(), seul) : undefined;
       const parmi = testeursAdmis(porteur === undefined ? get().party : seul === undefined ? groupeDuFlow() : porteurEnJeu ? [porteurEnJeu] : [], node.test, cc, get().catalogue);
@@ -754,7 +754,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       // qui ne tient plus sur elle (une autre couche) retombe au sol.
       if (e.to && estEntiteDeNavire(ent, env.get().catalogue)) porterLeNavire(env.get, env.set, ent.id, { pos: { x: e.to.x, y: e.to.y }, facing: ent.facing });
       else if (e.to) {
-        env.set({ scene: deplacerLEntite(sc, e.id.id, e.to, env.get().catalogue) });
+        env.set({ scene: montrerLEntite(deplacerLEntite(sc, e.id.id, e.to, env.get().catalogue), e.id.id) });
       }
       if (e.remove) removeEntity(env.get, env.set, e.id.id); // APRÈS le repositionnement (fuite-puis-disparition)
     },

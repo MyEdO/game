@@ -1,9 +1,7 @@
-import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
-import type { Id } from '../../data/schemas/grammaire/ref';
+import type { AxeDuCiel } from '../../data/schemas/grammaire/valeurs/meteo';
 import { GENRES_DU_TERRAIN, LISTES_DU_TERRAIN } from '../../data/schemas/grammaire/terrain';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { environnementDeSceneSchema } from '../../data/schemas/grammaire/valeurs/enums';
-import { choixDeLaFeuilleDId } from '../../data/schemas/catalogue/choix';
 import { matieresDuCatalogue } from '../../data/schemas/catalogue/matieres';
 import {
   entiteDeLaSelection,
@@ -30,6 +28,8 @@ import {
   couchagesDeLaScene,
   idsDuBatiment,
   integritesDeLieu,
+  AXES_DU_CIEL,
+  degresDeLAxe,
 } from '../../noyau/index';
 import type { GesteDEdition, PatchDeScene, Scene, SessionDEdition, SorteDePorteur } from '../../noyau/index';
 import { t } from '../../i18n';
@@ -84,6 +84,13 @@ export function inspecteurDeLaSession(
 const PAS_DE_GRILLE: Pas = { pas: 1, unite: '', min: 5, max: Infinity };
 const PAS_D_ECHELLE: Pas = { pas: 1, unite: ' m', min: 1, max: Infinity };
 const PAS_DU_NORD: Pas = { pas: 15, unite: '°', min: 0, max: 345 };
+
+/** Le ciel `meteo` avec l'axe `axe` posé à `id`, non dit à `null` ; `null` quand il ne dit plus rien. */
+function meteoAvec(meteo: Scene['meteo'], axe: AxeDuCiel, id: string | null) {
+  const { [axe]: _, ...reste } = meteo ?? {};
+  const pose = id === null ? reste : { ...reste, [axe]: { id } };
+  return Object.keys(pose).length ? pose : null;
+}
 
 /** Le plafond de la scène `scene`, si elle dit son Intégrité : déjà tombé ou non. LSS 38 l.102-104 */
 const effondrementDeLaScene = ({ integrite }: Scene): Bouton[] => {
@@ -172,14 +179,10 @@ function inspecteurDeScene(s: SessionDEdition, branches?: readonly string[]): (C
       (v) => sur({ nord: v }), { libelle: t('ecran.editeur.scene.nord.defaut'), jeu: sur({ nord: null }), presse: scene.northDeg === undefined }),
     choix('scene/environnement', t('ecran.editeur.scene.environnement'), [null, ...ENVIRONNEMENTS].map((e) =>
       boutonDEdition(`scene/environnement/${e ?? 'aucun'}`, e ? libelleDeValeur(environnementDeSceneSchema, e) : nonDit, scalaire({ environment: e }), (scene.environment ?? null) === e))),
-    choix('scene/meteo', t('ecran.editeur.scene.meteo'), [
-      boutonDEdition('scene/meteo/aucune', nonDit, scalaire({ weather: null }), scene.weather === undefined),
-      ...collectionDuCatalogue('weatherConditions', s.catalogue).map((m) => boutonDEdition(`scene/meteo/${m.id}`, m.label, scalaire({ weather: { id: m.id as Id<'weatherCondition'> } }), scene.weather?.id === m.id)),
-    ], 'liste'),
-    choix('scene/visibilite', t('ecran.editeur.scene.visibilite'), [
-      boutonDEdition('scene/visibilite/aucune', nonDit, scalaire({ visibilite: null }), scene.visibilite === undefined),
-      ...choixDeLaFeuilleDId({ type: 'visibilite' }, s.catalogue).map((v) => boutonDEdition(`scene/visibilite/${v.id}`, v.label, scalaire({ visibilite: { id: v.id } }), scene.visibilite?.id === v.id)),
-    ], 'liste'),
+    ...AXES_DU_CIEL.map((axe) => choix(`scene/meteo/${axe}`, t(`ecran.editeur.scene.meteo.${axe}`), [
+      boutonDEdition(`scene/meteo/${axe}/aucun`, nonDit, scalaire({ meteo: meteoAvec(scene.meteo, axe, null) }), scene.meteo?.[axe] === undefined),
+      ...degresDeLAxe(axe, s.catalogue).map((d) => boutonDEdition(`scene/meteo/${axe}/${d.id}`, d.label, scalaire({ meteo: meteoAvec(scene.meteo, axe, d.id) }), scene.meteo?.[axe]?.id === d.id)),
+    ], 'liste')),
     choix('scene/integrite', t('ecran.editeur.scene.integrite'), [
       boutonDEdition('scene/integrite/aucune', nonDit, scalaire({ integrite: null }), scene.integrite === undefined),
       ...integritesDeLieu(s.catalogue, scene.integrite).map(({ integrite, palier, tenu }) => boutonDEdition(`scene/integrite/${integrite.rule.id}/${palier.id}`, palier.label, scalaire({ integrite }), tenu)),

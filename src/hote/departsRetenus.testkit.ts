@@ -1,11 +1,18 @@
-/** Les départs retenus d'un jeu de campagne : sa partie neuve ne se bâtit qu'une fois par graine, cœur, factions, niveau et préférences ; chaque
- *  ouverture suivante la relit de sa sauvegarde, vingt fois plus vite. MyEdO/game#5041 */
+/** Les départs retenus d'un jeu de campagne : sa partie neuve ne se bâtit qu'une fois par graine, cœur, factions, niveau et préférences, tous
+ *  les workers d'un lancement ensemble (`partageSurDisque`) ; chaque ouverture suivante la relit de sa sauvegarde, vingt fois plus
+ *  vite. MyEdO/game#5041 */
+import { createHash } from 'node:crypto';
+import { bibliothequeAuSeed } from '../data/versionDataset';
+import { partageSurDisque } from './partageSurDisque.testkit';
 import { entreesDuJeu } from './partie';
 import type { PartieDeCampagne } from './partieDeCampagne';
 
 type Ouvrir = PartieDeCampagne['ouvrir'];
 /** Combien de départs une campagne retient, le moins récemment ouvert oublié d'abord. */
 const RETENUS = 8;
+/** L'empreinte de tout ce que la campagne déclare à ses parties, ses fonctions par leur source. */
+const empreinteDe = ({ contenu, depart }: PartieDeCampagne): string =>
+  createHash('sha256').update(JSON.stringify([contenu, depart], (_cle, v: unknown) => (typeof v === 'function' ? String(v) : v))).digest('hex');
 const ouvreurs = new WeakMap<PartieDeCampagne, Ouvrir>();
 
 /** L'ouverture de la campagne `campagne` sur ses départs retenus, la même à chaque appel. */
@@ -14,13 +21,17 @@ export function ouvrirAuDepartRetenu(campagne: PartieDeCampagne): Ouvrir {
   if (tenu) return tenu;
   const { ouvrir, recharger, sauver } = campagne;
   const departs = new Map<string, string>();
+  const partage = partageSurDisque('departs');
+  let empreinte: string | undefined;
   const auDepart: Ouvrir = (graine, coeur, humaines, niveau, persisterLeHeros) => {
     const cle = JSON.stringify([entreesDuJeu(graine, {}, coeur), humaines, niveau]);
-    let depart = departs.get(cle);
+    const partagee = partage && bibliothequeAuSeed() ? `${(empreinte ??= empreinteDe(campagne))}/${cle}` : undefined;
+    let depart = departs.get(cle) ?? (partagee && partage!.lire(partagee));
     if (depart === undefined) {
       const neuve = ouvrir(graine, coeur, humaines, niveau);
       depart = JSON.stringify(sauver(neuve, '2026-01-01T00:00:00.000Z'));
       neuve.partie.fermer();
+      if (partagee) partage!.poser(partagee, depart);
     }
     departs.delete(cle);
     departs.set(cle, depart);

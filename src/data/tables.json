@@ -1553,8 +1553,12 @@
         "label": "Magie mineure",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Magie mineure."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "mineure"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1564,8 +1568,12 @@
         "label": "Magie des Arcanes",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Magie des Arcanes."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "arcane"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1575,8 +1583,12 @@
         "label": "Domaine de la Bête",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de la Bête."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "bete"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1586,8 +1598,12 @@
         "label": "Domaine de la Mort",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de la Mort."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "mort"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1597,8 +1613,12 @@
         "label": "Domaine du Feu",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine du Feu."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "feu"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1608,8 +1628,12 @@
         "label": "Domaine des Cieux",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine des Cieux."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "cieux"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1619,8 +1643,12 @@
         "label": "Domaine du Métal",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine du Métal."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "metal"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1630,8 +1658,12 @@
         "label": "Domaine de la Vie",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de la Vie."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "vie"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1641,8 +1673,12 @@
         "label": "Domaine de la Lumière",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de la Lumière."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "lumiere"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1652,8 +1688,12 @@
         "label": "Domaine des Ombres",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine des Ombres."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "ombres"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1663,8 +1703,12 @@
         "label": "Domaine de la Magie naturelle",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de la Magie naturelle."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "magie-naturelle"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1674,8 +1718,12 @@
         "label": "Domaine de la Sorcellerie",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de la Sorcellerie."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "sorcellerie"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1685,8 +1733,12 @@
         "label": "Domaine de la Démonologie",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de la Démonologie."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "demonologie"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1696,8 +1748,12 @@
         "label": "Domaine de la Nécromancie",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de la Nécromancie."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "necromancie"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1707,8 +1763,12 @@
         "label": "Domaine de Slaanesh",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de Slaanesh."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "slaanesh"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -1718,8 +1778,12 @@
         "label": "Domaine de Tzeentch",
         "ops": [
           {
-            "op": "narrative",
-            "texte": "Domaine tiré au hasard : Domaine de Tzeentch."
+            "op": "grantTrait",
+            "trait": {
+              "id": "lanceur-de-sorts",
+              "arg": "tzeentch"
+            },
+            "jusquALaFinDuProchainTour": true
           }
         ]
       },
@@ -4390,6 +4454,100 @@
             }
           ]
         },
+        "ops": [],
+        "mouvementDuVortex": "NO"
+      }
+    ]
+  },
+  {
+    "id": "mouvements-de-la-horde",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Tableau de mouvements de la horde",
+    "die": {
+      "n": 1,
+      "sides": 8
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 44,
+      "note": "LRCC 23 l.171"
+    },
+    "stake": {
+      "key": {
+        "dataset": "combat",
+        "kind": "vdm-mouvement-du-vortex"
+      }
+    },
+    "deplacement": {
+      "distance": {
+        "n": 1,
+        "sides": 10
+      }
+    },
+    "maison": "Le livre dit la horde livrée au hasard, sans dire de combien : une direction sur huit, 1d10 mètres. Valeur maison révisable.",
+    "entries": [
+      {
+        "id": "nord",
+        "min": 1,
+        "max": 1,
+        "label": "Nord",
+        "ops": [],
+        "mouvementDuVortex": "N"
+      },
+      {
+        "id": "nord-est",
+        "min": 2,
+        "max": 2,
+        "label": "Nord-est",
+        "ops": [],
+        "mouvementDuVortex": "NE"
+      },
+      {
+        "id": "est",
+        "min": 3,
+        "max": 3,
+        "label": "Est",
+        "ops": [],
+        "mouvementDuVortex": "E"
+      },
+      {
+        "id": "sud-est",
+        "min": 4,
+        "max": 4,
+        "label": "Sud-est",
+        "ops": [],
+        "mouvementDuVortex": "SE"
+      },
+      {
+        "id": "sud",
+        "min": 5,
+        "max": 5,
+        "label": "Sud",
+        "ops": [],
+        "mouvementDuVortex": "S"
+      },
+      {
+        "id": "sud-ouest",
+        "min": 6,
+        "max": 6,
+        "label": "Sud-ouest",
+        "ops": [],
+        "mouvementDuVortex": "SO"
+      },
+      {
+        "id": "ouest",
+        "min": 7,
+        "max": 7,
+        "label": "Ouest",
+        "ops": [],
+        "mouvementDuVortex": "O"
+      },
+      {
+        "id": "nord-ouest",
+        "min": 8,
+        "max": 8,
+        "label": "Nord-ouest",
         "ops": [],
         "mouvementDuVortex": "NO"
       }
@@ -64617,8 +64775,10 @@
               {
                 "op": "meteoImposee",
                 "jours": 1,
-                "temps": {
-                  "id": "blizzard"
+                "meteo": {
+                  "temps": {
+                    "id": "blizzard"
+                  }
                 }
               }
             ]
@@ -67333,6 +67493,4603 @@
                 "table": {
                   "id": "atouts-d-arme-magique"
                 }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "rencontres-sur-le-reik",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Rencontres sur la rivière",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 50,
+      "note": "MSRC 10 l.9-317"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "lieu": {
+      "id": "riviere"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "reik-navire-marchand",
+        "label": "Navire marchand",
+        "descRef": {
+          "book": "mort-sur-le-reik-compagnon",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "navire-marchand",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "8d3decb526814ba2"
+            }
+          ]
+        },
+        "ops": [],
+        "maison": "Le livre donne les rencontres sans table : une face d’un d10 pour chacune."
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "reik-belle-prise",
+        "label": "Une belle prise",
+        "descRef": {
+          "book": "mort-sur-le-reik-compagnon",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "idee-de-rencontre-une-belle-prise",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "833d6e3c6f0277ef"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Le filet du pêcheur se tend, des tentacules s’enroulent autour de sa barque.",
+          "options": [
+            {
+              "id": "aider",
+              "label": "Lui prêter main-forte",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "embuscadeDeRoute",
+                      "surpris": false,
+                      "bande": [
+                        {
+                          "id": "pieuvre-des-tourbieres",
+                          "count": 1
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "passer",
+              "label": "Poursuivre sa route"
+            }
+          ]
+        },
+        "maison": "Des trois monstres que propose le livre, la pieuvre des tourbières, la seule qui monte à bord."
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "reik-fete-sur-l-eau",
+        "label": "Une fête sur l’eau",
+        "descRef": {
+          "book": "mort-sur-le-reik-compagnon",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "accroche-d-aventure-une-fete-sur-l-eau",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "3829a11b773d6d66"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "voile",
+                  "spec": "chaland"
+                },
+                "ou": [
+                  {
+                    "skill": {
+                      "id": "ramer"
+                    }
+                  }
+                ],
+                "difficulty": "intermediaire",
+                "stake": {
+                  "key": {
+                    "dataset": "voyage",
+                    "kind": "etape-rencontre-reik-fete-sur-l-eau",
+                    "entryId": "reik-fete-sur-l-eau",
+                    "entryCategory": "effectTableRows"
+                  }
+                }
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "perilDuBateau",
+                      "peril": {
+                        "id": "collision"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "kind": "choix",
+              "invite": "Deux nobles ivres sautent à bord et fouillent vos affaires en quête d’alcool.",
+              "options": [
+                {
+                  "id": "ceder",
+                  "label": "Les laisser fouiller",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "objetPerdu",
+                          "tirage": "auHasard",
+                          "encMax": 1
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "resister",
+                  "label": "Les repousser",
+                  "flow": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "corps-a-corps",
+                            "spec": "bagarre"
+                          },
+                          "difficulty": "intermediaire",
+                          "opposed": {
+                            "attacker": "capacite-de-combat",
+                            "attackerSkill": {
+                              "id": "corps-a-corps",
+                              "spec": "escrime"
+                            },
+                            "adversaire": {
+                              "id": "uwe-wasserhund"
+                            }
+                          },
+                          "stake": {
+                            "key": {
+                              "dataset": "voyage",
+                              "kind": "etape-rencontre-reik-bagarre-des-nobles",
+                              "entryId": "reik-fete-sur-l-eau",
+                              "entryCategory": "effectTableRows"
+                            }
+                          }
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "heros",
+                            "ops": [
+                              {
+                                "op": "objetPerdu",
+                                "tirage": "auHasard",
+                                "encMax": 1
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "heros",
+                          "ops": [
+                            {
+                              "op": "parChance",
+                              "chance": 50,
+                              "ops": [
+                                {
+                                  "op": "money",
+                                  "montant": {
+                                    "brass": -120
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "maison": "La bagarre se tranche par un Test opposé ; la petite amende de la Patrouille fluviale, une fois sur deux, est de 10 pistoles, à la charge de celui qui s’est battu ; les nobles prennent un objet d’Encombrement 1 au plus."
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "reik-personne-d-importance",
+        "label": "Personne d’importance",
+        "descRef": {
+          "book": "mort-sur-le-reik-compagnon",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "accroche-d-aventure-une-question-d-importance",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "977dd30247d02b3b"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Le héraut vous hèle : Son Excellence désire l’un de vos biens. Des arbalètes se tournent vers votre pont.",
+          "options": [
+            {
+              "id": "ceder",
+              "label": "Remettre le bien demandé",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "objetPerdu",
+                      "tirage": "auHasard"
+                    },
+                    {
+                      "op": "money",
+                      "montant": {
+                        "brass": {
+                          "times": {
+                            "of": {
+                              "dice": {
+                                "n": 3,
+                                "sides": 10
+                              }
+                            },
+                            "facteur": 12
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "nier",
+              "label": "Jurer que vous ne l’avez pas",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "charme"
+                  },
+                  "difficulty": "intermediaire",
+                  "opposed": {
+                    "attacker": "initiative",
+                    "attackerSkill": {
+                      "id": "intuition"
+                    },
+                    "adversaire": {
+                      "id": "soldat"
+                    }
+                  },
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-reik-personne-d-importance",
+                      "entryId": "reik-personne-d-importance",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "embuscadeDeRoute",
+                        "surpris": false,
+                        "bande": [
+                          {
+                            "id": "soldat",
+                            "count": 3
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "refuser",
+              "label": "Refuser",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "embuscadeDeRoute",
+                      "surpris": false,
+                      "bande": [
+                        {
+                          "id": "soldat",
+                          "count": 3
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "maison": "La poignée de pièces est de 3d10 pistoles ; les gardes envoyés à bord sont trois soldats."
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "reik-bateau-theatre",
+        "label": "Bateau-théâtre arrêté",
+        "descRef": {
+          "book": "mort-sur-le-reik-compagnon",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "bateau-theatre",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "068c477b9c1ab1fa"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "perception"
+                },
+                "difficulty": "intermediaire",
+                "stake": {
+                  "key": {
+                    "dataset": "voyage",
+                    "kind": "etape-rencontre-reik-fugueuse",
+                    "entryId": "reik-bateau-theatre",
+                    "entryCategory": "effectTableRows"
+                  }
+                }
+              },
+              "reussite": {
+                "kind": "choix",
+                "invite": "Hanna Hochburger, la fille du maire, se cache sous votre bâche. La Patrouille fluviale approche.",
+                "options": [
+                  {
+                    "id": "convaincre",
+                    "label": "La convaincre de dire la vérité",
+                    "flow": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "charme"
+                        },
+                        "difficulty": "intermediaire",
+                        "stake": {
+                          "key": {
+                            "dataset": "voyage",
+                            "kind": "etape-rencontre-reik-fugueuse-verite",
+                            "entryId": "reik-bateau-theatre",
+                            "entryCategory": "effectTableRows"
+                          }
+                        }
+                      },
+                      "reussite": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "groupe",
+                          "ops": [
+                            {
+                              "op": "px",
+                              "amount": 5
+                            }
+                          ]
+                        }
+                      },
+                      "echec": {
+                        "kind": "sequence",
+                        "etapes": []
+                      }
+                    }
+                  },
+                  {
+                    "id": "laisser",
+                    "label": "La laisser parler"
+                  }
+                ]
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            },
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "lotsIllicites"
+              },
+              "alors": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "tirageCommun",
+                      "table": {
+                        "id": "controle-des-cargaisons"
+                      },
+                      "target": "heros"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "maison": "Le livre ne donne ni la Difficulté pour convaincre Hanna, Intermédiaire, ni sa récompense, 5 PX."
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "reik-medecin-ambulant",
+        "label": "Médecin ambulant",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "« Sigrund Dopplewasser, Médecin d’illustre renommée ! » vous propose son remède pour une pistole.",
+          "options": [
+            {
+              "id": "accepter",
+              "label": "Acheter une dose et la boire",
+              "price": {
+                "montant": {
+                  "brass": 12
+                },
+                "payeur": "groupe"
+              },
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "charMod",
+                      "characteristic": "sociabilite",
+                      "mod": -10,
+                      "durationHours": {
+                        "times": {
+                          "of": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10
+                            }
+                          },
+                          "facteur": 24
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "refuser",
+              "label": "Décliner"
+            }
+          ]
+        },
+        "maison": "Le livre laisse les effets secondaires au choix : la peau change de couleur, −10 en Sociabilité pendant 1d10 jours ; la dose vaut 1 pistole. La description trahirait le charlatan, elle n’est pas montrée."
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "reik-prototype-nain",
+        "label": "Prototype des ingénieurs",
+        "descRef": {
+          "book": "mort-sur-le-reik-compagnon",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "prototype-de-laguilde-des-ingenieurs",
+              "secOcc": 1,
+              "b0": 1,
+              "b1": 1,
+              "sum": "64e643ab7c34350e"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "voile",
+                  "spec": "chaland"
+                },
+                "ou": [
+                  {
+                    "skill": {
+                      "id": "ramer"
+                    }
+                  }
+                ],
+                "difficulty": "complexe",
+                "stake": {
+                  "key": {
+                    "dataset": "voyage",
+                    "kind": "etape-rencontre-reik-prototype-nain",
+                    "entryId": "reik-prototype-nain",
+                    "entryCategory": "effectTableRows"
+                  }
+                }
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "perilDuBateau",
+                      "peril": {
+                        "id": "collision"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "kind": "choix",
+              "invite": "Sven Barbedrue vous tient pour responsables : son mécanisme ne peut pas avoir failli.",
+              "options": [
+                {
+                  "id": "payer",
+                  "label": "Payer sans discuter",
+                  "price": {
+                    "montant": {
+                      "brass": 480
+                    },
+                    "payeur": "groupe"
+                  },
+                  "flow": {
+                    "kind": "sequence",
+                    "etapes": []
+                  }
+                },
+                {
+                  "id": "apaiser",
+                  "label": "Reconnaître le génie de la machine",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "charme"
+                      },
+                      "difficulty": "complexe",
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-reik-nains-en-colere",
+                          "entryId": "reik-prototype-nain",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "money",
+                            "montant": {
+                              "brass": -480
+                            },
+                            "groupe": true
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "maison": "Le livre laisse la panne au choix : une trajectoire que rien ne corrige, à éviter par un Test Complexe (−10) ; les réparations valent 2 CO."
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "reik-expedition",
+        "label": "Expédition de retour",
+        "descRef": {
+          "book": "mort-sur-le-reik-compagnon",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "idee-de-rencontre-la-relique",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "578de2fc486cc4e5"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "L’expédition ramène une caisse dont personne ne veut s’approcher. Monter à bord pour soigner ses blessés ?",
+          "options": [
+            {
+              "id": "soigner",
+              "label": "Soigner les blessés",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "corruptionExposure",
+                          "niveau": "mineure",
+                          "nature": "physique"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "guerison"
+                      },
+                      "difficulty": "intermediaire",
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-reik-expedition",
+                          "entryId": "reik-expedition",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "money",
+                            "montant": {
+                              "brass": {
+                                "times": {
+                                  "of": {
+                                    "dice": {
+                                      "n": 2,
+                                      "sides": 10
+                                    }
+                                  },
+                                  "facteur": 12
+                                }
+                              }
+                            },
+                            "groupe": true
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "parChance",
+                          "chance": 50,
+                          "ops": [
+                            {
+                              "op": "rangeeDeTable",
+                              "table": {
+                                "id": "suites-des-rencontres-du-reik"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "passer",
+              "label": "Passer au large"
+            }
+          ]
+        },
+        "maison": "Une heure de soins près de la caisse ; une chance sur deux que deux mutants qu’elle attire arrivent pendant ce temps ; les soins sont payés 2d10 pistoles."
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "reik-pelerins",
+        "label": "Pèlerins",
+        "descRef": {
+          "book": "mort-sur-le-reik-compagnon",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "pelerins",
+              "secOcc": 1,
+              "b0": 2,
+              "b1": 2,
+              "sum": "a27e6bcad37218db"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Agrin Losburg réclame nourriture et boisson pour les pèlerins de Sigmar, en guise de tribut.",
+          "options": [
+            {
+              "id": "donner",
+              "label": "Faire un don",
+              "price": {
+                "montant": {
+                  "brass": 60
+                },
+                "payeur": "groupe"
+              },
+              "flow": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            },
+            {
+              "id": "refuser",
+              "label": "Refuser poliment",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "charme"
+                  },
+                  "difficulty": "intermediaire",
+                  "opposed": {
+                    "attacker": "force-mentale",
+                    "attackerSkill": {
+                      "id": "calme"
+                    },
+                    "adversaire": {
+                      "id": "agrin-losburg"
+                    }
+                  },
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-reik-pelerins",
+                      "entryId": "reik-pelerins",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "extenue"
+                        },
+                        "value": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "maison": "Le don vaut 5 pistoles ; le tapage des pèlerins coûte un État Exténué."
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "reik-navire-a-la-derive",
+        "label": "Navire à la dérive",
+        "descRef": {
+          "book": "mort-sur-le-reik-compagnon",
+          "ch": "10",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "bateau-pilote",
+              "secOcc": 1,
+              "b0": 3,
+              "b1": 3,
+              "sum": "6a291a37956e24a2"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Remorquer le navire ?",
+          "options": [
+            {
+              "id": "remorquer",
+              "label": "Le remorquer jusqu’à la Patrouille fluviale",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "jourDeRetard",
+                          "heures": 4
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "voile",
+                        "spec": "chaland"
+                      },
+                      "ou": [
+                        {
+                          "skill": {
+                            "id": "ramer"
+                          }
+                        }
+                      ],
+                      "difficulty": "complexe",
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-reik-navire-a-la-derive",
+                          "entryId": "reik-navire-a-la-derive",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "money",
+                            "montant": {
+                              "brass": 24000
+                            },
+                            "groupe": true
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "proprietaires",
+              "label": "Le ramener à ses propriétaires",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "jourDeRetard",
+                          "heures": 4
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "voile",
+                        "spec": "chaland"
+                      },
+                      "ou": [
+                        {
+                          "skill": {
+                            "id": "ramer"
+                          }
+                        }
+                      ],
+                      "difficulty": "complexe",
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-reik-navire-a-la-derive",
+                          "entryId": "reik-navire-a-la-derive",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "money",
+                            "montant": {
+                              "brass": {
+                                "times": {
+                                  "of": {
+                                    "dice": {
+                                      "n": 1,
+                                      "sides": 10
+                                    }
+                                  },
+                                  "facteur": 1200
+                                }
+                              }
+                            },
+                            "groupe": true
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "passer",
+              "label": "Le laisser à la rivière"
+            }
+          ]
+        },
+        "maison": "La vitesse réduite de moitié coûte quatre heures, une demi-journée de navigation ; le −10 aux Tests de Navigation du remorquage se joue par un Test unique ; la cargaison du navire vaut 1d10 × 500 CO, dont ses propriétaires donnent 1 %."
+      }
+    ]
+  },
+  {
+    "id": "rencontres-a-l-ecluse",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Rencontres à l’écluse",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 26,
+      "note": "MSRC 06 l.87-130"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "lieu": {
+      "id": "riviere"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 4,
+        "id": "ecluse-sans-histoire",
+        "label": "Écluse sans histoire",
+        "ops": [],
+        "maison": "Le livre donne six rencontres « à utiliser comme vous le souhaitez » : une face d’un d10 pour chacune, et quatre faces sans rencontre."
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "ecluse-l-imposteur",
+        "label": "Un éclusier emprunté",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "voies-fluviales"
+            },
+            "ou": [
+              {
+                "skill": {
+                  "id": "savoir",
+                  "spec": "reikland"
+                }
+              }
+            ],
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-ecluse-l-imposteur",
+                "entryId": "ecluse-l-imposteur",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "choix",
+            "invite": "L’« éclusier » est le complice de contrebandiers, dont le bateau est en vue.",
+            "options": [
+              {
+                "id": "combattre",
+                "label": "S’en occuper vous-mêmes",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "embuscadeDeRoute",
+                        "surpris": false,
+                        "bande": [
+                          {
+                            "id": "chef-contrebandier",
+                            "count": 1
+                          },
+                          {
+                            "id": "contrebandier",
+                            "count": 3
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "alerter",
+                "label": "Attendre et alerter la Patrouille fluviale",
+                "flow": {
+                  "kind": "sequence",
+                  "etapes": [
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "jourDeRetard",
+                            "heures": 2
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "px",
+                            "amount": 5
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "passer",
+                "label": "Passer votre chemin"
+              }
+            ]
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        },
+        "maison": "Les quatre contrebandiers sont un chef et trois hommes ; prévenir la Patrouille fluviale prend 2 heures et vaut 5 PX. La description trahirait l’imposteur, elle n’est pas montrée."
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "ecluse-nouvelle-direction",
+        "label": "Nouvelle direction",
+        "descRef": {
+          "book": "mort-sur-le-reik-compagnon",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "nouvelle-direction",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "ddccf175b4a0b044"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "« Après tout, on n’est pas des rapaces ! On a des manières, nous ! »",
+          "options": [
+            {
+              "id": "payer",
+              "label": "Leur laisser le péage",
+              "flow": {
+                "kind": "sequence",
+                "etapes": []
+              }
+            },
+            {
+              "id": "combattre",
+              "label": "Reprendre l’écluse",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "embuscadeDeRoute",
+                      "surpris": false,
+                      "bande": [
+                        {
+                          "id": "chef-de-hors-la-loi-dslf",
+                          "count": 1
+                        },
+                        {
+                          "id": "hors-la-loi-dslf",
+                          "count": 4
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "maison": "La bande compte un chef et quatre hommes ; le tarif normal est le péage de l’écluse, que le départ a compté : ils le gardent pour eux."
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "ecluse-un-accident",
+        "label": "Un accident",
+        "descRef": {
+          "book": "mort-sur-le-reik-compagnon",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "un-accident",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b09286efa328392a"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Prêter la main aux bateliers ?",
+          "options": [
+            {
+              "id": "aider",
+              "label": "Tirer sur les cordes",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "characteristic": "force",
+                  "difficulty": "accessible",
+                  "chacun": "unSuffit",
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-ecluse-un-accident",
+                      "entryId": "ecluse-un-accident",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": 480
+                        },
+                        "groupe": true
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              }
+            },
+            {
+              "id": "attendre",
+              "label": "Attendre votre tour"
+            }
+          ]
+        },
+        "maison": "Les 110 points de Force se jouent par un Test de Force Accessible (+20) de chacun, dont un seul suffit ; le péage rendu est celui de l’écluse du Stir, 2 CO (MSR 06 l.42)."
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "ecluse-une-attaque",
+        "label": "Une attaque",
+        "descRef": {
+          "book": "mort-sur-le-reik-compagnon",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "une-attaque",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 0,
+              "sum": "b8249d63aefced00"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "parChance",
+                    "chance": 25,
+                    "ops": [
+                      {
+                        "op": "rangeeDeTable",
+                        "table": {
+                          "id": "suites-des-rencontres-du-reik"
+                        },
+                        "value": 2
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "choix",
+              "invite": "Fouiller les décombres de la maison éclusière ?",
+              "options": [
+                {
+                  "id": "fouiller",
+                  "label": "Fouiller",
+                  "flow": {
+                    "kind": "sequence",
+                    "etapes": [
+                      {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "groupe",
+                          "ops": [
+                            {
+                              "op": "money",
+                              "montant": {
+                                "brass": {
+                                  "times": {
+                                    "of": {
+                                      "dice": {
+                                        "n": 2,
+                                        "sides": 10
+                                      }
+                                    },
+                                    "facteur": 12
+                                  }
+                                }
+                              },
+                              "groupe": true
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "charme"
+                          },
+                          "ou": [
+                            {
+                              "skill": {
+                                "id": "subornation"
+                              }
+                            }
+                          ],
+                          "difficulty": "intermediaire",
+                          "stake": {
+                            "key": {
+                              "dataset": "voyage",
+                              "kind": "etape-rencontre-ecluse-une-attaque",
+                              "entryId": "ecluse-une-attaque",
+                              "entryCategory": "effectTableRows"
+                            }
+                          }
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "groupe",
+                            "ops": [
+                              {
+                                "op": "money",
+                                "montant": {
+                                  "brass": -1200
+                                },
+                                "groupe": true
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "passer",
+                  "label": "Passer votre chemin"
+                }
+              ]
+            }
+          ]
+        },
+        "maison": "Les assaillants prennent « sûrement » la fuite : ils se battent une fois sur quatre, et leurs Blessures déjà perdues se comptent en nombre, deux mutants ; le butin est de 2d10 pistoles, l’amende de 5 CO, celle du contrôle (MSRC 06 l.126)."
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "ecluse-un-petit-supplement",
+        "label": "Un péage élevé",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "savoir",
+              "spec": "voies-fluviales"
+            },
+            "difficulty": "accessible",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-ecluse-un-petit-supplement",
+                "entryId": "ecluse-un-petit-supplement",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "choix",
+            "invite": "Dix pistoles de plus que le tarif normal !",
+            "options": [
+              {
+                "id": "relever",
+                "label": "Relever l’« erreur »",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "heros",
+                    "ops": [
+                      {
+                        "op": "parChance",
+                        "chance": 50,
+                        "ops": [
+                          {
+                            "op": "rangeeDeTable",
+                            "table": {
+                              "id": "suites-des-rencontres-du-reik"
+                            },
+                            "value": 3
+                          }
+                        ],
+                        "sinon": [
+                          {
+                            "op": "narrative",
+                            "texte": "L’éclusier s’excuse, et rend les pistoles de trop."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "id": "payer",
+                "label": "Payer sans rien dire",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "money",
+                        "montant": {
+                          "brass": -120
+                        },
+                        "groupe": true
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "money",
+                  "montant": {
+                    "brass": -120
+                  },
+                  "groupe": true
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Le supplément est de 10 pistoles ; relevé, l’éclusier le retire une fois sur deux, et sinon l’exige pour ouvrir. La description dirait le tour, elle n’est pas montrée."
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "ecluse-un-controle",
+        "label": "Un contrôle",
+        "descRef": {
+          "book": "mort-sur-le-reik-compagnon",
+          "ch": "06",
+          "parts": [
+            {
+              "kind": "blocs",
+              "sec": "un-controle",
+              "secOcc": 1,
+              "b0": 0,
+              "b1": 1,
+              "sum": "a8697a177a018d90"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Les bateaux font la queue devant l’écluse. Le bailli les fait fouiller un à un.",
+          "options": [
+            {
+              "id": "attendre",
+              "label": "Attendre votre tour",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "jourDeRetard",
+                          "heures": 2
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "lotsIllicites"
+                    },
+                    "alors": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "discretion",
+                          "spec": "urbaine"
+                        },
+                        "difficulty": "intermediaire",
+                        "modificateurs": [
+                          {
+                            "when": {
+                              "kind": "lotsIllicites",
+                              "couverts": true
+                            },
+                            "mod": 20,
+                            "label": "Cargaison de couverture"
+                          }
+                        ],
+                        "opposed": {
+                          "attacker": "initiative",
+                          "attackerSkill": {
+                            "id": "perception"
+                          },
+                          "adversaire": {
+                            "id": "sergent-embarcation-de-patrouilleurs-fluviaux"
+                          }
+                        },
+                        "stake": {
+                          "key": {
+                            "dataset": "voyage",
+                            "kind": "etape-rencontre-ecluse-fouille-du-bailli",
+                            "entryId": "ecluse-un-controle",
+                            "entryCategory": "effectTableRows"
+                          }
+                        }
+                      },
+                      "reussite": {
+                        "kind": "sequence",
+                        "etapes": []
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "groupe",
+                          "ops": [
+                            {
+                              "op": "lotsIllicites",
+                              "devenir": "saisis"
+                            },
+                            {
+                              "op": "money",
+                              "montant": {
+                                "brass": {
+                                  "times": {
+                                    "of": {
+                                      "sum": [
+                                        4,
+                                        {
+                                          "dice": {
+                                            "n": 1,
+                                            "sides": 6
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    "facteur": -240
+                                  }
+                                }
+                              },
+                              "groupe": true
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "charme"
+                      },
+                      "difficulty": "intermediaire",
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-ecluse-un-controle",
+                          "entryId": "ecluse-un-controle",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "jourDeRetard",
+                            "heures": 2
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "demi-tour",
+              "label": "Faire demi-tour et attendre son départ",
+              "flow": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "jourDeRetard",
+                          "heures": 5
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "lotsIllicites"
+                    },
+                    "alors": {
+                      "kind": "test",
+                      "test": {
+                        "skill": {
+                          "id": "discretion",
+                          "spec": "urbaine"
+                        },
+                        "difficulty": "intermediaire",
+                        "modificateurs": [
+                          {
+                            "when": {
+                              "kind": "lotsIllicites",
+                              "couverts": true
+                            },
+                            "mod": 20,
+                            "label": "Cargaison de couverture"
+                          }
+                        ],
+                        "opposed": {
+                          "attacker": "initiative",
+                          "attackerSkill": {
+                            "id": "perception"
+                          },
+                          "adversaire": {
+                            "id": "sergent-embarcation-de-patrouilleurs-fluviaux"
+                          }
+                        },
+                        "stake": {
+                          "key": {
+                            "dataset": "voyage",
+                            "kind": "etape-rencontre-ecluse-fouille-du-bailli",
+                            "entryId": "ecluse-un-controle",
+                            "entryCategory": "effectTableRows"
+                          }
+                        }
+                      },
+                      "reussite": {
+                        "kind": "test",
+                        "test": {
+                          "skill": {
+                            "id": "discretion",
+                            "spec": "urbaine"
+                          },
+                          "difficulty": "intermediaire",
+                          "modificateurs": [
+                            {
+                              "when": {
+                                "kind": "lotsIllicites",
+                                "couverts": true
+                              },
+                              "mod": 20,
+                              "label": "Cargaison de couverture"
+                            }
+                          ],
+                          "opposed": {
+                            "attacker": "initiative",
+                            "attackerSkill": {
+                              "id": "perception"
+                            },
+                            "adversaire": {
+                              "id": "sergent-embarcation-de-patrouilleurs-fluviaux"
+                            }
+                          },
+                          "stake": {
+                            "key": {
+                              "dataset": "voyage",
+                              "kind": "etape-rencontre-ecluse-fouille-du-bailli",
+                              "entryId": "ecluse-un-controle",
+                              "entryCategory": "effectTableRows"
+                            }
+                          }
+                        },
+                        "reussite": {
+                          "kind": "sequence",
+                          "etapes": []
+                        },
+                        "echec": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "groupe",
+                            "ops": [
+                              {
+                                "op": "lotsIllicites",
+                                "devenir": "saisis"
+                              },
+                              {
+                                "op": "money",
+                                "montant": {
+                                  "brass": {
+                                    "times": {
+                                      "of": {
+                                        "sum": [
+                                          4,
+                                          {
+                                            "dice": {
+                                              "n": 1,
+                                              "sides": 6
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      "facteur": -240
+                                    }
+                                  }
+                                },
+                                "groupe": true
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "echec": {
+                        "kind": "effet",
+                        "effet": {
+                          "type": "ops",
+                          "on": "groupe",
+                          "ops": [
+                            {
+                              "op": "lotsIllicites",
+                              "devenir": "saisis"
+                            },
+                            {
+                              "op": "money",
+                              "montant": {
+                                "brass": {
+                                  "times": {
+                                    "of": {
+                                      "sum": [
+                                        4,
+                                        {
+                                          "dice": {
+                                            "n": 1,
+                                            "sides": 6
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    "facteur": -240
+                                  }
+                                }
+                              },
+                              "groupe": true
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "charme"
+                      },
+                      "difficulty": "intermediaire",
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-ecluse-un-controle",
+                          "entryId": "ecluse-un-controle",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "groupe",
+                        "ops": [
+                          {
+                            "op": "jourDeRetard",
+                            "heures": 2
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "maison": "La fouille oppose la Discrétion du groupe à la Perception du bailli, une fois, et deux fois après un demi-tour ; il prend le profil d’un sergent de la Patrouille fluviale. Le demi-tour coûte 5 heures, les deux de la file et trois de plus. L’amende « de 5 à 10 CO » se tire : 1d6 + 4 CO ; la taxe facultative sur la cargaison ne se prélève pas."
+      }
+    ]
+  },
+  {
+    "id": "rencontres-des-egouts-de-middenheim",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Rencontres dans les égouts de Middenheim",
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 92,
+      "note": "PDTC 63 l.51-58"
+    },
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "lieu": {
+      "id": "egouts"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 4,
+        "id": "egouts-cultiste-seul",
+        "label": "Un cultiste seul",
+        "descRef": {
+          "book": "pouvoir-derriere-le-trone-compagnon",
+          "ch": "63",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "zones-sombres-humides-et-mortelles",
+              "secOcc": 1,
+              "row": "1–4",
+              "col": "Rencontre",
+              "sum": "77eb70cf435e1e5c"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "athletisme"
+            },
+            "difficulty": "intermediaire",
+            "opposed": {
+              "attacker": "agilite",
+              "attackerSkill": {
+                "id": "athletisme"
+              },
+              "adversaire": {
+                "id": "cultiste-du-croc-jaune"
+              }
+            },
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-egouts-cultiste-seul",
+                "entryId": "egouts-cultiste-seul",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "embuscadeDeRoute",
+                  "surpris": false,
+                  "bande": [
+                    {
+                      "id": "cultiste-du-croc-jaune",
+                      "count": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "embuscadeDeRoute",
+                  "surpris": false,
+                  "bande": [
+                    {
+                      "id": "cultiste-du-croc-jaune",
+                      "count": {
+                        "sum": [
+                          1,
+                          {
+                            "dice": {
+                              "n": 1,
+                              "sides": 3
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Son alarme amène la patrouille de 2 à 4 cultistes de la table."
+      },
+      {
+        "min": 5,
+        "max": 6,
+        "id": "egouts-patrouille-de-cultistes",
+        "label": "Une patrouille de cultistes",
+        "descRef": {
+          "book": "pouvoir-derriere-le-trone-compagnon",
+          "ch": "63",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "zones-sombres-humides-et-mortelles",
+              "secOcc": 1,
+              "row": "5–6",
+              "col": "Rencontre",
+              "sum": "42f34256082b1611"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "cultiste-du-croc-jaune",
+                    "count": {
+                      "sum": [
+                        1,
+                        {
+                          "dice": {
+                            "n": 1,
+                            "sides": 3
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 7,
+        "max": 8,
+        "id": "egouts-guerrier-des-clans-seul",
+        "label": "Un guerrier des clans seul",
+        "descRef": {
+          "book": "pouvoir-derriere-le-trone-compagnon",
+          "ch": "63",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "zones-sombres-humides-et-mortelles",
+              "secOcc": 1,
+              "row": "7–8",
+              "col": "Rencontre",
+              "sum": "2552d06799396144"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Le rat vous voit, couine et détale.",
+          "options": [
+            {
+              "id": "poursuivre",
+              "label": "Le poursuivre",
+              "flow": {
+                "kind": "test",
+                "test": {
+                  "skill": {
+                    "id": "athletisme"
+                  },
+                  "difficulty": "intermediaire",
+                  "opposed": {
+                    "attacker": "agilite",
+                    "attackerSkill": {
+                      "id": "athletisme"
+                    },
+                    "adversaire": {
+                      "id": "guerrier-des-clans"
+                    }
+                  },
+                  "stake": {
+                    "key": {
+                      "dataset": "voyage",
+                      "kind": "etape-rencontre-egouts-guerrier-des-clans-seul",
+                      "entryId": "egouts-guerrier-des-clans-seul",
+                      "entryCategory": "effectTableRows"
+                    }
+                  }
+                },
+                "reussite": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "groupe",
+                    "ops": [
+                      {
+                        "op": "embuscadeDeRoute",
+                        "surpris": false,
+                        "bande": [
+                          {
+                            "id": "guerrier-des-clans",
+                            "count": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "echec": {
+                  "kind": "sequence",
+                  "etapes": []
+                }
+              }
+            },
+            {
+              "id": "laisser",
+              "label": "Le laisser fuir"
+            }
+          ]
+        }
+      },
+      {
+        "min": 9,
+        "max": 10,
+        "id": "egouts-patrouille-skaven",
+        "label": "Une patrouille skaven",
+        "descRef": {
+          "book": "pouvoir-derriere-le-trone-compagnon",
+          "ch": "63",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "zones-sombres-humides-et-mortelles",
+              "secOcc": 1,
+              "row": "9–10",
+              "col": "Rencontre",
+              "sum": "a1ed3d9eb1786219"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "guerrier-des-clans",
+                    "count": {
+                      "sum": [
+                        1,
+                        {
+                          "dice": {
+                            "n": 1,
+                            "sides": 3
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "vermine-de-choc",
+                    "count": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "rencontres-dans-karak-skygg",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Rencontres dans Karak Skygg",
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.21-37"
+    },
+    "die": {
+      "n": 1,
+      "sides": 100
+    },
+    "stake": {
+      "key": {
+        "dataset": "voyage",
+        "kind": "rencontre-du-jour"
+      }
+    },
+    "nature": "rencontre",
+    "lieu": {
+      "id": "souterrain"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 5,
+        "id": "skygg-tue-a-la-tache",
+        "label": "Tué à la tâche",
+        "descRef": {
+          "book": "rat-cornu",
+          "ch": "093",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres",
+              "secOcc": 1,
+              "row": "01–05",
+              "col": "Rencontre",
+              "sum": "4135cdfc48a1aaa3"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "roundDeCombat"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "bandes-de-karak-skygg"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "discretion",
+                "spec": "souterrains"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "divertissement",
+                    "spec": "interpretation"
+                  }
+                }
+              ],
+              "difficulty": "accessible",
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "etape-rencontre-skygg-tue-a-la-tache",
+                  "entryId": "skygg-tue-a-la-tache",
+                  "entryCategory": "effectTableRows"
+                }
+              }
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "choix",
+              "invite": "Les hommes-rats s’arrêtent et vous dévisagent.",
+              "options": [
+                {
+                  "id": "bluffer",
+                  "label": "Prétendre servir le grand projet",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "charme"
+                      },
+                      "difficulty": "accessible",
+                      "opposed": {
+                        "attacker": "force-mentale",
+                        "attackerSkill": {
+                          "id": "calme"
+                        },
+                        "adversaire": {
+                          "id": "chef-de-meute-du-clan-moulder"
+                        }
+                      },
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-skygg-tue-a-la-tache-bluff",
+                          "entryId": "skygg-tue-a-la-tache",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "rangeeDeTable",
+                            "table": {
+                              "id": "bandes-de-karak-skygg"
+                            },
+                            "value": 1
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "id": "fuir",
+                  "label": "Se fondre dans la foule",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "testEtenduDeChacun",
+                          "skill": {
+                            "id": "discretion",
+                            "spec": "souterrains"
+                          },
+                          "difficulty": "accessible",
+                          "label": "Fuite dans Karak Skygg",
+                          "drCible": 5,
+                          "stake": {
+                            "key": {
+                              "dataset": "voyage",
+                              "kind": "etape-rencontre-skygg-fuite",
+                              "entryId": "skygg-tue-a-la-tache",
+                              "entryCategory": "effectTableRows"
+                            }
+                          },
+                          "maladresse": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              },
+                              "value": 1
+                            }
+                          ],
+                          "tentativesMax": 5,
+                          "echec": [
+                            {
+                              "op": "rangeeDeTable",
+                              "table": {
+                                "id": "bandes-de-karak-skygg"
+                              },
+                              "value": 1
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "combattre",
+                  "label": "Frapper les premiers",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "rangeeDeTable",
+                          "table": {
+                            "id": "bandes-de-karak-skygg"
+                          },
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Un Personnage teste pour le groupe ; la fuite se joue en 5 Rounds, et si l’un des Personnages n’y arrive pas, la bande attaque ; sa Maladresse coûte un État Exténué. Le chef de meute prend le profil du clan Moulder (ZI), le seul imprimé."
+      },
+      {
+        "min": 6,
+        "max": 10,
+        "id": "skygg-colonie-de-rats",
+        "label": "Colonie de rats",
+        "descRef": {
+          "book": "rat-cornu",
+          "ch": "093",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres",
+              "secOcc": 1,
+              "row": "06–10",
+              "col": "Rencontre",
+              "sum": "5c2e060b4884c1fa"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "sequence",
+          "etapes": [
+            {
+              "kind": "si",
+              "condition": {
+                "kind": "roundDeCombat"
+              },
+              "alors": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "sinon": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "membreAuHasard",
+                  "ops": [
+                    {
+                      "op": "attaquesSubies",
+                      "assaillant": {
+                        "statblock": {
+                          "type": "statblock",
+                          "label": "Rats",
+                          "char": {
+                            "capacite-de-combat": 25
+                          },
+                          "traits": [
+                            {
+                              "id": "arme",
+                              "value": 4
+                            },
+                            {
+                              "id": "taille",
+                              "arg": "tresPetite",
+                              "source": {
+                                "book": "livre-de-base",
+                                "page": 342,
+                                "note": "LDB 85 l.348-351"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      "count": {
+                        "dice": {
+                          "n": 1,
+                          "sides": 3
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "athletisme"
+                },
+                "difficulty": "intermediaire",
+                "chacun": "pourSoi",
+                "stake": {
+                  "key": {
+                    "dataset": "voyage",
+                    "kind": "etape-rencontre-skygg-colonie-de-rats",
+                    "entryId": "skygg-colonie-de-rats",
+                    "entryCategory": "effectTableRows"
+                  }
+                }
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "heros",
+                  "ops": [
+                    {
+                      "op": "condition",
+                      "id": {
+                        "id": "a-terre"
+                      },
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "maison": "La nuée mord un Personnage tiré au hasard, 1d3 fois (LRC 019 l.79-81) ; en plein combat, elle file entre les jambes sans mordre."
+      },
+      {
+        "min": 11,
+        "max": 16,
+        "id": "skygg-tonneau",
+        "label": "Chaud devant !",
+        "descRef": {
+          "book": "rat-cornu",
+          "ch": "093",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres",
+              "secOcc": 1,
+              "row": "11–16",
+              "col": "Rencontre",
+              "sum": "903c681aa49db9b5"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "roundDeCombat"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": 8,
+                  "ignoreTB": false,
+                  "ignoreAP": false
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "discretion",
+                "spec": "souterrains"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "divertissement",
+                    "spec": "interpretation"
+                  }
+                }
+              ],
+              "difficulty": "accessible",
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "etape-rencontre-skygg-tonneau",
+                  "entryId": "skygg-tonneau",
+                  "entryCategory": "effectTableRows"
+                }
+              }
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "groupe",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": 8,
+                    "ignoreTB": false,
+                    "ignoreAP": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "maison": "L’Explosion 3 atteint tout le groupe ; des porteurs qui tombent sur un combat sont surpris."
+      },
+      {
+        "min": 17,
+        "max": 30,
+        "id": "skygg-gardes",
+        "label": "Gardes",
+        "descRef": {
+          "book": "rat-cornu",
+          "ch": "093",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres",
+              "secOcc": 1,
+              "row": "17–30",
+              "col": "Rencontre",
+              "sum": "de6d11382db3f17d"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "roundDeCombat"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "bandes-de-karak-skygg"
+                  },
+                  "value": 2
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "discretion",
+                "spec": "souterrains"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "divertissement",
+                    "spec": "interpretation"
+                  }
+                }
+              ],
+              "difficulty": "accessible",
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "etape-rencontre-skygg-gardes",
+                  "entryId": "skygg-gardes",
+                  "entryCategory": "effectTableRows"
+                }
+              }
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "choix",
+              "invite": "Les hommes-rats s’arrêtent et vous dévisagent.",
+              "options": [
+                {
+                  "id": "bluffer",
+                  "label": "Prétendre servir le grand projet",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "charme"
+                      },
+                      "difficulty": "accessible",
+                      "opposed": {
+                        "attacker": "force-mentale",
+                        "attackerSkill": {
+                          "id": "calme"
+                        },
+                        "adversaire": {
+                          "id": "vermine-de-choc"
+                        }
+                      },
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-skygg-gardes-bluff",
+                          "entryId": "skygg-gardes",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "rangeeDeTable",
+                            "table": {
+                              "id": "bandes-de-karak-skygg"
+                            },
+                            "value": 2
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "id": "fuir",
+                  "label": "Se fondre dans la foule",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "testEtenduDeChacun",
+                          "skill": {
+                            "id": "discretion",
+                            "spec": "souterrains"
+                          },
+                          "difficulty": "accessible",
+                          "label": "Fuite dans Karak Skygg",
+                          "drCible": 5,
+                          "stake": {
+                            "key": {
+                              "dataset": "voyage",
+                              "kind": "etape-rencontre-skygg-fuite",
+                              "entryId": "skygg-gardes",
+                              "entryCategory": "effectTableRows"
+                            }
+                          },
+                          "maladresse": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              },
+                              "value": 1
+                            }
+                          ],
+                          "tentativesMax": 5,
+                          "echec": [
+                            {
+                              "op": "rangeeDeTable",
+                              "table": {
+                                "id": "bandes-de-karak-skygg"
+                              },
+                              "value": 2
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "combattre",
+                  "label": "Frapper les premiers",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "rangeeDeTable",
+                          "table": {
+                            "id": "bandes-de-karak-skygg"
+                          },
+                          "value": 2
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Trois globes de vent toxique par garde (LRC 008 l.103) ; leur hallebarde est celle du LDB ; leurs lunettes de protection n’ont pas d’effet au livre."
+      },
+      {
+        "min": 31,
+        "max": 45,
+        "id": "skygg-esclaves-skavens",
+        "label": "Esclaves skavens",
+        "descRef": {
+          "book": "rat-cornu",
+          "ch": "093",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres",
+              "secOcc": 1,
+              "row": "31–45",
+              "col": "Rencontre",
+              "sum": "0856a4f1c8a0e572"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "roundDeCombat"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "bandes-de-karak-skygg"
+                  },
+                  "value": 3
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "discretion",
+                "spec": "souterrains"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "divertissement",
+                    "spec": "interpretation"
+                  }
+                }
+              ],
+              "difficulty": "accessible",
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "etape-rencontre-skygg-esclaves-skavens",
+                  "entryId": "skygg-esclaves-skavens",
+                  "entryCategory": "effectTableRows"
+                }
+              }
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "choix",
+              "invite": "Les hommes-rats s’arrêtent et vous dévisagent.",
+              "options": [
+                {
+                  "id": "bluffer",
+                  "label": "Prétendre servir le grand projet",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "charme"
+                      },
+                      "difficulty": "accessible",
+                      "opposed": {
+                        "attacker": "force-mentale",
+                        "attackerSkill": {
+                          "id": "calme"
+                        },
+                        "adversaire": {
+                          "id": "chef-de-meute-du-clan-moulder"
+                        }
+                      },
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-skygg-esclaves-skavens-bluff",
+                          "entryId": "skygg-esclaves-skavens",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "rangeeDeTable",
+                            "table": {
+                              "id": "bandes-de-karak-skygg"
+                            },
+                            "value": 3
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "id": "fuir",
+                  "label": "Se fondre dans la foule",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "testEtenduDeChacun",
+                          "skill": {
+                            "id": "discretion",
+                            "spec": "souterrains"
+                          },
+                          "difficulty": "accessible",
+                          "label": "Fuite dans Karak Skygg",
+                          "drCible": 5,
+                          "stake": {
+                            "key": {
+                              "dataset": "voyage",
+                              "kind": "etape-rencontre-skygg-fuite",
+                              "entryId": "skygg-esclaves-skavens",
+                              "entryCategory": "effectTableRows"
+                            }
+                          },
+                          "maladresse": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              },
+                              "value": 1
+                            }
+                          ],
+                          "tentativesMax": 5,
+                          "echec": [
+                            {
+                              "op": "rangeeDeTable",
+                              "table": {
+                                "id": "bandes-de-karak-skygg"
+                              },
+                              "value": 3
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "combattre",
+                  "label": "Frapper les premiers",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "rangeeDeTable",
+                          "table": {
+                            "id": "bandes-de-karak-skygg"
+                          },
+                          "value": 3
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "min": 46,
+        "max": 50,
+        "id": "skygg-grondement",
+        "label": "Grondement inquiétant",
+        "descRef": {
+          "book": "rat-cornu",
+          "ch": "093",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres",
+              "secOcc": 1,
+              "row": "46–50",
+              "col": "Rencontre",
+              "sum": "319b2037488951ce"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 51,
+        "max": 65,
+        "id": "skygg-esclaves",
+        "label": "Esclaves",
+        "descRef": {
+          "book": "rat-cornu",
+          "ch": "093",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres",
+              "secOcc": 1,
+              "row": "51–65",
+              "col": "Rencontre",
+              "sum": "642d3fca26de0195"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "roundDeCombat"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "bandes-de-karak-skygg"
+                  },
+                  "value": 4
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "discretion",
+                "spec": "souterrains"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "divertissement",
+                    "spec": "interpretation"
+                  }
+                }
+              ],
+              "difficulty": "accessible",
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "etape-rencontre-skygg-esclaves",
+                  "entryId": "skygg-esclaves",
+                  "entryCategory": "effectTableRows"
+                }
+              }
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "choix",
+              "invite": "Les hommes-rats s’arrêtent et vous dévisagent.",
+              "options": [
+                {
+                  "id": "bluffer",
+                  "label": "Prétendre servir le grand projet",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "charme"
+                      },
+                      "difficulty": "accessible",
+                      "opposed": {
+                        "attacker": "force-mentale",
+                        "attackerSkill": {
+                          "id": "calme"
+                        },
+                        "adversaire": {
+                          "id": "chef-de-meute-du-clan-moulder"
+                        }
+                      },
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-skygg-esclaves-bluff",
+                          "entryId": "skygg-esclaves",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "rangeeDeTable",
+                            "table": {
+                              "id": "bandes-de-karak-skygg"
+                            },
+                            "value": 4
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "id": "fuir",
+                  "label": "Se fondre dans la foule",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "testEtenduDeChacun",
+                          "skill": {
+                            "id": "discretion",
+                            "spec": "souterrains"
+                          },
+                          "difficulty": "accessible",
+                          "label": "Fuite dans Karak Skygg",
+                          "drCible": 5,
+                          "stake": {
+                            "key": {
+                              "dataset": "voyage",
+                              "kind": "etape-rencontre-skygg-fuite",
+                              "entryId": "skygg-esclaves",
+                              "entryCategory": "effectTableRows"
+                            }
+                          },
+                          "maladresse": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              },
+                              "value": 1
+                            }
+                          ],
+                          "tentativesMax": 5,
+                          "echec": [
+                            {
+                              "op": "rangeeDeTable",
+                              "table": {
+                                "id": "bandes-de-karak-skygg"
+                              },
+                              "value": 4
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "combattre",
+                  "label": "Frapper les premiers",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "rangeeDeTable",
+                          "table": {
+                            "id": "bandes-de-karak-skygg"
+                          },
+                          "value": 4
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Les esclaves enchaînés ne se battent pas."
+      },
+      {
+        "min": 66,
+        "max": 75,
+        "id": "skygg-technomage",
+        "label": "Technomages",
+        "descRef": {
+          "book": "rat-cornu",
+          "ch": "093",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres",
+              "secOcc": 1,
+              "row": "66–75",
+              "col": "Rencontre",
+              "sum": "468c78f8e842b0d7"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "roundDeCombat"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "bandes-de-karak-skygg"
+                  },
+                  "value": 5
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "discretion",
+                "spec": "souterrains"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "divertissement",
+                    "spec": "interpretation"
+                  }
+                }
+              ],
+              "difficulty": "accessible",
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "etape-rencontre-skygg-technomage",
+                  "entryId": "skygg-technomage",
+                  "entryCategory": "effectTableRows"
+                }
+              }
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "choix",
+              "invite": "Les hommes-rats s’arrêtent et vous dévisagent.",
+              "options": [
+                {
+                  "id": "bluffer",
+                  "label": "Prétendre servir le grand projet",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "charme"
+                      },
+                      "difficulty": "accessible",
+                      "opposed": {
+                        "attacker": "force-mentale",
+                        "attackerSkill": {
+                          "id": "calme"
+                        },
+                        "adversaire": {
+                          "id": "technomage-lrc"
+                        }
+                      },
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-skygg-technomage-bluff",
+                          "entryId": "skygg-technomage",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "rangeeDeTable",
+                            "table": {
+                              "id": "bandes-de-karak-skygg"
+                            },
+                            "value": 5
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "id": "fuir",
+                  "label": "Se fondre dans la foule",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "testEtenduDeChacun",
+                          "skill": {
+                            "id": "discretion",
+                            "spec": "souterrains"
+                          },
+                          "difficulty": "accessible",
+                          "label": "Fuite dans Karak Skygg",
+                          "drCible": 5,
+                          "stake": {
+                            "key": {
+                              "dataset": "voyage",
+                              "kind": "etape-rencontre-skygg-fuite",
+                              "entryId": "skygg-technomage",
+                              "entryCategory": "effectTableRows"
+                            }
+                          },
+                          "maladresse": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              },
+                              "value": 1
+                            }
+                          ],
+                          "tentativesMax": 5,
+                          "echec": [
+                            {
+                              "op": "rangeeDeTable",
+                              "table": {
+                                "id": "bandes-de-karak-skygg"
+                              },
+                              "value": 5
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "combattre",
+                  "label": "Frapper les premiers",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "rangeeDeTable",
+                          "table": {
+                            "id": "bandes-de-karak-skygg"
+                          },
+                          "value": 5
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Un pistolet à malepierre une fois sur quatre, au profil des chefs du clan (LRC 008 l.73)."
+      },
+      {
+        "min": 76,
+        "max": 85,
+        "id": "skygg-incident-sanitaire",
+        "label": "Incident de sécurité sanitaire",
+        "descRef": {
+          "book": "rat-cornu",
+          "ch": "093",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres",
+              "secOcc": 1,
+              "row": "76–85",
+              "col": "Rencontre",
+              "sum": "639758fb644fc39a"
+            }
+          ]
+        },
+        "ops": []
+      },
+      {
+        "min": 86,
+        "max": 90,
+        "id": "skygg-esclaves-du-clan-galeux",
+        "label": "Esclaves du clan Galeux",
+        "descRef": {
+          "book": "rat-cornu",
+          "ch": "093",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres",
+              "secOcc": 1,
+              "row": "86–90",
+              "col": "Rencontre",
+              "sum": "4abc8853760fe41a"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "roundDeCombat"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "bandes-de-karak-skygg"
+                  },
+                  "value": 6
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "discretion",
+                "spec": "souterrains"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "divertissement",
+                    "spec": "interpretation"
+                  }
+                }
+              ],
+              "difficulty": "accessible",
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "etape-rencontre-skygg-esclaves-du-clan-galeux",
+                  "entryId": "skygg-esclaves-du-clan-galeux",
+                  "entryCategory": "effectTableRows"
+                }
+              }
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "choix",
+              "invite": "Les hommes-rats s’arrêtent et vous dévisagent.",
+              "options": [
+                {
+                  "id": "bluffer",
+                  "label": "Prétendre servir le grand projet",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "charme"
+                      },
+                      "difficulty": "accessible",
+                      "opposed": {
+                        "attacker": "force-mentale",
+                        "attackerSkill": {
+                          "id": "calme"
+                        },
+                        "adversaire": {
+                          "id": "chef-de-meute-du-clan-moulder"
+                        }
+                      },
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-skygg-esclaves-du-clan-galeux-bluff",
+                          "entryId": "skygg-esclaves-du-clan-galeux",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "rangeeDeTable",
+                            "table": {
+                              "id": "bandes-de-karak-skygg"
+                            },
+                            "value": 6
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "id": "fuir",
+                  "label": "Se fondre dans la foule",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "testEtenduDeChacun",
+                          "skill": {
+                            "id": "discretion",
+                            "spec": "souterrains"
+                          },
+                          "difficulty": "accessible",
+                          "label": "Fuite dans Karak Skygg",
+                          "drCible": 5,
+                          "stake": {
+                            "key": {
+                              "dataset": "voyage",
+                              "kind": "etape-rencontre-skygg-fuite",
+                              "entryId": "skygg-esclaves-du-clan-galeux",
+                              "entryCategory": "effectTableRows"
+                            }
+                          },
+                          "maladresse": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              },
+                              "value": 1
+                            }
+                          ],
+                          "tentativesMax": 5,
+                          "echec": [
+                            {
+                              "op": "rangeeDeTable",
+                              "table": {
+                                "id": "bandes-de-karak-skygg"
+                              },
+                              "value": 6
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "combattre",
+                  "label": "Frapper les premiers",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "rangeeDeTable",
+                          "table": {
+                            "id": "bandes-de-karak-skygg"
+                          },
+                          "value": 6
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "min": 91,
+        "max": 95,
+        "id": "skygg-poussez-vous",
+        "label": "Poussez-vous !",
+        "descRef": {
+          "book": "rat-cornu",
+          "ch": "093",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres",
+              "secOcc": 1,
+              "row": "91–95",
+              "col": "Rencontre",
+              "sum": "14600fa462832ac3"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "roundDeCombat"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "bandes-de-karak-skygg"
+                  },
+                  "value": 7
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "discretion",
+                "spec": "souterrains"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "divertissement",
+                    "spec": "interpretation"
+                  }
+                }
+              ],
+              "difficulty": "accessible",
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "etape-rencontre-skygg-poussez-vous",
+                  "entryId": "skygg-poussez-vous",
+                  "entryCategory": "effectTableRows"
+                }
+              }
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "choix",
+              "invite": "Les hommes-rats s’arrêtent et vous dévisagent.",
+              "options": [
+                {
+                  "id": "bluffer",
+                  "label": "Prétendre servir le grand projet",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "charme"
+                      },
+                      "difficulty": "accessible",
+                      "opposed": {
+                        "attacker": "force-mentale",
+                        "attackerSkill": {
+                          "id": "calme"
+                        },
+                        "adversaire": {
+                          "id": "guerrier-des-clans"
+                        }
+                      },
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-skygg-poussez-vous-bluff",
+                          "entryId": "skygg-poussez-vous",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "rangeeDeTable",
+                            "table": {
+                              "id": "bandes-de-karak-skygg"
+                            },
+                            "value": 7
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "id": "fuir",
+                  "label": "Se fondre dans la foule",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "testEtenduDeChacun",
+                          "skill": {
+                            "id": "discretion",
+                            "spec": "souterrains"
+                          },
+                          "difficulty": "accessible",
+                          "label": "Fuite dans Karak Skygg",
+                          "drCible": 5,
+                          "stake": {
+                            "key": {
+                              "dataset": "voyage",
+                              "kind": "etape-rencontre-skygg-fuite",
+                              "entryId": "skygg-poussez-vous",
+                              "entryCategory": "effectTableRows"
+                            }
+                          },
+                          "maladresse": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              },
+                              "value": 1
+                            }
+                          ],
+                          "tentativesMax": 5,
+                          "echec": [
+                            {
+                              "op": "rangeeDeTable",
+                              "table": {
+                                "id": "bandes-de-karak-skygg"
+                              },
+                              "value": 7
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "combattre",
+                  "label": "Frapper les premiers",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "rangeeDeTable",
+                          "table": {
+                            "id": "bandes-de-karak-skygg"
+                          },
+                          "value": 7
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "min": 96,
+        "max": 100,
+        "id": "skygg-cultistes",
+        "label": "Cultistes",
+        "descRef": {
+          "book": "rat-cornu",
+          "ch": "093",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "rencontres",
+              "secOcc": 1,
+              "row": "96–00",
+              "col": "Rencontre",
+              "sum": "8b1fa23729f399fe"
+            }
+          ]
+        },
+        "ops": [],
+        "consequence": {
+          "kind": "si",
+          "condition": {
+            "kind": "roundDeCombat"
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "bandes-de-karak-skygg"
+                  },
+                  "value": 8
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "discretion",
+                "spec": "souterrains"
+              },
+              "ou": [
+                {
+                  "skill": {
+                    "id": "divertissement",
+                    "spec": "interpretation"
+                  }
+                }
+              ],
+              "difficulty": "accessible",
+              "stake": {
+                "key": {
+                  "dataset": "voyage",
+                  "kind": "etape-rencontre-skygg-cultistes",
+                  "entryId": "skygg-cultistes",
+                  "entryCategory": "effectTableRows"
+                }
+              }
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "choix",
+              "invite": "Les hommes-rats s’arrêtent et vous dévisagent.",
+              "options": [
+                {
+                  "id": "bluffer",
+                  "label": "Prétendre servir le grand projet",
+                  "flow": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "charme"
+                      },
+                      "difficulty": "accessible",
+                      "opposed": {
+                        "attacker": "force-mentale",
+                        "attackerSkill": {
+                          "id": "calme"
+                        },
+                        "adversaire": {
+                          "id": "cultiste-du-croc-jaune-lrc"
+                        }
+                      },
+                      "stake": {
+                        "key": {
+                          "dataset": "voyage",
+                          "kind": "etape-rencontre-skygg-cultistes-bluff",
+                          "entryId": "skygg-cultistes",
+                          "entryCategory": "effectTableRows"
+                        }
+                      }
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "heros",
+                        "ops": [
+                          {
+                            "op": "rangeeDeTable",
+                            "table": {
+                              "id": "bandes-de-karak-skygg"
+                            },
+                            "value": 8
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "id": "fuir",
+                  "label": "Se fondre dans la foule",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "groupe",
+                      "ops": [
+                        {
+                          "op": "testEtenduDeChacun",
+                          "skill": {
+                            "id": "discretion",
+                            "spec": "souterrains"
+                          },
+                          "difficulty": "accessible",
+                          "label": "Fuite dans Karak Skygg",
+                          "drCible": 5,
+                          "stake": {
+                            "key": {
+                              "dataset": "voyage",
+                              "kind": "etape-rencontre-skygg-fuite",
+                              "entryId": "skygg-cultistes",
+                              "entryCategory": "effectTableRows"
+                            }
+                          },
+                          "maladresse": [
+                            {
+                              "op": "condition",
+                              "id": {
+                                "id": "extenue"
+                              },
+                              "value": 1
+                            }
+                          ],
+                          "tentativesMax": 5,
+                          "echec": [
+                            {
+                              "op": "rangeeDeTable",
+                              "table": {
+                                "id": "bandes-de-karak-skygg"
+                              },
+                              "value": 8
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "id": "combattre",
+                  "label": "Frapper les premiers",
+                  "flow": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "heros",
+                      "ops": [
+                        {
+                          "op": "rangeeDeTable",
+                          "table": {
+                            "id": "bandes-de-karak-skygg"
+                          },
+                          "value": 8
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "bandes-de-karak-skygg",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Bandes de Karak Skygg",
+    "source": {
+      "book": "rat-cornu",
+      "page": 140,
+      "note": "LRC 093 l.21-37"
+    },
+    "nature": "rencontre",
+    "lieu": {
+      "id": "souterrain"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "skygg-tue-a-la-tache-bande",
+        "label": "Tué à la tâche",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "chef-de-meute-du-clan-moulder",
+                    "count": 1
+                  },
+                  {
+                    "id": "esclave-skaven",
+                    "count": 2
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "skygg-gardes-bande",
+        "label": "Gardes",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "vermine-de-choc",
+                    "count": 6,
+                    "gabarits": [
+                      {
+                        "id": "globes-de-vent-toxique"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "skygg-esclaves-skavens-bande",
+        "label": "Esclaves skavens",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "chef-de-meute-du-clan-moulder",
+                    "count": 1
+                  },
+                  {
+                    "id": "esclave-skaven",
+                    "count": 5
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 4,
+        "max": 4,
+        "id": "skygg-esclaves-bande",
+        "label": "Esclaves",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "chef-de-meute-du-clan-moulder",
+                    "count": 2
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 5,
+        "max": 5,
+        "id": "skygg-technomage-bande",
+        "label": "Technomages",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "heros",
+            "ops": [
+              {
+                "op": "parChance",
+                "chance": 25,
+                "ops": [
+                  {
+                    "op": "rangeeDeTable",
+                    "table": {
+                      "id": "bandes-de-karak-skygg"
+                    },
+                    "value": 9
+                  }
+                ],
+                "sinon": [
+                  {
+                    "op": "rangeeDeTable",
+                    "table": {
+                      "id": "bandes-de-karak-skygg"
+                    },
+                    "value": 10
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 6,
+        "max": 6,
+        "id": "skygg-esclaves-du-clan-galeux-bande",
+        "label": "Esclaves du clan Galeux",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "chef-de-meute-du-clan-moulder",
+                    "count": 1
+                  },
+                  {
+                    "id": "esclave-skaven",
+                    "count": 6
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 7,
+        "max": 7,
+        "id": "skygg-poussez-vous-bande",
+        "label": "Poussez-vous !",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "guerrier-des-clans",
+                    "count": 3
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 8,
+        "max": 8,
+        "id": "skygg-cultistes-bande",
+        "label": "Cultistes",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "cultiste-du-croc-jaune-lrc",
+                    "count": 4
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 9,
+        "max": 9,
+        "id": "skygg-technomage-au-pistolet",
+        "label": "Technomage au pistolet",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "technomage-lrc",
+                    "count": 1,
+                    "gabarits": [
+                      {
+                        "id": "technomage-en-armure-legere"
+                      },
+                      {
+                        "id": "technomage-au-pistolet-a-malepierre"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 10,
+        "max": 10,
+        "id": "skygg-technomage-seul",
+        "label": "Technomage",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "technomage-lrc",
+                    "count": 1,
+                    "gabarits": [
+                      {
+                        "id": "technomage-en-armure-legere"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "suites-des-rencontres-du-reik",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Suites des rencontres du Reik",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 58,
+      "note": "MSRC 10 l.255-263"
+    },
+    "nature": "rencontre",
+    "lieu": {
+      "id": "riviere"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "mutants-attires-par-la-caisse",
+        "label": "Mutants attirés par la caisse",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": true,
+                "bande": [
+                  {
+                    "id": "mutant",
+                    "count": 2
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "mutants-de-l-ecluse",
+        "label": "Mutants de l’écluse",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "embuscadeDeRoute",
+                "surpris": false,
+                "bande": [
+                  {
+                    "id": "mutant",
+                    "count": 2
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "min": 3,
+        "max": 3,
+        "id": "eclusier-vexe",
+        "label": "Un éclusier vexé",
+        "ops": [],
+        "consequence": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "groupe",
+            "ops": [
+              {
+                "op": "narrative",
+                "texte": "L’éclusier se dit vexé : la porte restera fermée tant que son prix ne sera pas payé."
+              },
+              {
+                "op": "money",
+                "montant": {
+                  "brass": -120
+                },
+                "groupe": true
               }
             ]
           }
