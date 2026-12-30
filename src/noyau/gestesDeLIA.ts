@@ -48,7 +48,6 @@ import { SOURCE_DE_L_IVRESSE } from '../engine/passifsDIvresse';
 import { opIsDamage, opIsHostileControl } from '../engine/polariteDesOps';
 import { maxBy } from '../engine/pick';
 import { bestDefenseMode, competenceDeDefenseDe, contexteEnMelee } from './combat/choixDeDefense';
-import { ligneDeDefense } from './combat/apercu';
 import { PSY } from '../engine/psych/registry';
 import { isFrenzied, sousPeur, spendResolveForPsychImmunity } from '../engine/psychology';
 import { campOf, effectivelyHostile } from '../engine/relations';
@@ -85,6 +84,7 @@ import {
   adversairesADesarmer, adversairesAIntimider, alliesDuRang, animauxADresser, animauxAInfluencer, ciblesGagnees, dressageContre, sensiblesACharmer, avantageDebite, availableAttacks, battementFoes, battementRemoval, ciblesDeManoeuvre,
   distraireFoes, frappesDArmeDuTour, gratuitesRestantes, meilleurTestDuDistraire, refusDeCibleDeManoeuvre, roundsDeLaFumee,
   type AttackOption,
+  valeurDeLaDefense,
 } from './combatManeuvers';
 import { armeDeChoc } from './conduiteDeCoque';
 import type { IdDIntimidation, IdDuCoupDAvantage } from './designations';
@@ -675,8 +675,7 @@ const EFFET_DU_MODE: Record<ModeDeTouche, (x: Plateau, cible: Combatant) => numb
 /** La chance que la frappe l'emporte sur la meilleure défense de `c` au DR du Désarmement (`DR_DU_DESARMEMENT`). CRB 021 l.195 */
 function chanceDeDesarmer(x: Plateau, c: Combatant, arme: Weapon): number {
   const contre = contexteEnMelee(x.s, c, x.moi, arme);
-  const { target } = ligneDeDefense(c, { ...contre, mode: bestDefenseMode(c, x.cat, contre) }, x.cat);
-  return chanceDeLOppose(combatValue(x.moi, 'melee', arme, x.cat) - 10 * DR_DU_DESARMEMENT, target);
+  return chanceDeLOppose(combatValue(x.moi, 'melee', arme, x.cat) - 10 * DR_DU_DESARMEMENT, valeurDeLaDefense(x.s, c, contre, { mode: bestDefenseMode(c, x.cat, contre) }));
 }
 
 const armerLeMode: ValeurDuGeste = (x, { def: { modeDeTouche: mode } }) => {

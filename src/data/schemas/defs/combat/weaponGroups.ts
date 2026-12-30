@@ -26,7 +26,7 @@ type Kind = keyof typeof KINDS;
 
 /** CHARGE par `kind` (`espace.chargeParDiscriminant`) : seul le `kind` qui la déclare porte une clé. #3076 */
 const chargeParDiscriminant = {
-  weapon: ['combat', 'rendu', 'poudre', 'siege', 'lancee', 'manieAussi', 'sansAugmentation', 'luComme', 'manieLesDefensives', 'opposeSansMainSecondaire', 'uneMainMonte', 'improviseeAPied', 'reglesIgnorees', 'couvertSansSpecialisation', 'deuxMains', 'explosive', 'sansMunition', 'munitionDeSiege', 'meleeParLaForce', 'nomDesMunitions'],
+  weapon: ['combat', 'rendu', 'poudre', 'siege', 'lancee', 'manieAussi', 'sansAugmentation', 'luComme', 'manieLesDefensives', 'opposeSansMainSecondaire', 'uneMainMonte', 'improviseeAPied', 'reglesIgnorees', 'couvertSansSpecialisation', 'deuxMains', 'explosive', 'sansMunition', 'munitionDeSiege', 'meleeParLaForce', 'nomDesMunitions', 'poursuivante'],
   ammo: ['poudre'],
   armour: ['matiere', 'couche', 'rangDePort', 'dessousAdmis', 'seuil', 'teinte', 'variantesPieces', 'penalitesDePort', 'reparation', 'essayage'],
   inventory: [],
@@ -104,6 +104,8 @@ const doc = document(
     munitionDeSiege: z.literal(true).optional(),
     /** ADE II 08 l.233 */
     meleeParLaForce: z.literal(true).optional(),
+    /** DSLF 104 l.19 */
+    poursuivante: z.literal(true).optional(),
     /** LDB 62 l.106-131 */
     nomDesMunitions: z.string().min(1).optional(),
     /** CRB 086 l.23 */
@@ -155,6 +157,7 @@ const doc = document(
     sansMunition: { label: 'Sans munition', hint: 'Les armes à distance du Groupe ne tirent aucune munition' },
     munitionDeSiege: { label: 'Munitions de siège', hint: 'Les munitions du Groupe chargent les engins de siège' },
     meleeParLaForce: { label: 'Force en mêlée', hint: 'Une arme de mêlée du Groupe se manie par un Test de Force' },
+    poursuivante: { label: 'Sert à la poursuite', hint: 'Une arme du Groupe rattrape un fuyard à la chasse : son Test d’attaque y remplace celui de Mouvement' },
     nomDesMunitions: { label: 'Nom des munitions', hint: 'Munitions que réclame une arme du Groupe dont la fiche n’en nomme aucune' },
     improviseeAPied: { label: 'Improvisée à pied', hint: 'Une arme à une main du Groupe compte comme une arme improvisée quand son porteur n’est pas monté, sauf maniement à pied' },
     couvertSansSpecialisation: { label: 'Couvert sans Spécialisation', hint: 'Une Compétence de combat imprimée sans Spécialisation vaut pour les armes du Groupe' },
@@ -173,10 +176,11 @@ const doc = document(
   // `manieLesDefensives`, `opposeSansMainSecondaire` : les Groupes que lisent `maniementRetenu` et `parryPenalty` ;
   // `uneMainMonte`, `deuxMains` : les Groupes que lit `weaponHands` ;
   // `explosive` : ceux que lit `armeAPoudre` (`src/engine/oups.ts`) ;
-  // `sansMunition`, `munitionDeSiege` : ceux que lit `ammoFamily`, et `meleeParLaForce`, `warMachineResolveChar` (`src/engine/items/`).
+  // `sansMunition`, `munitionDeSiege` : ceux que lit `ammoFamily`, et `meleeParLaForce`, `warMachineResolveChar` (`src/engine/items/`) ;
+  // `poursuivante` : ceux que lit `groupePoursuivant` (`src/engine/weaponGroup.ts`).
   {
     variantes: VARIANT_RESOLVED_FIELDS,
-    espace: { discriminant: ['combat', 'kind'], champDeCharge: 'kind', chargeParDiscriminant, requisesParDiscriminant, marqueurs: ['poudre', 'siege', 'lancee', 'manieLesDefensives', 'opposeSansMainSecondaire', 'uneMainMonte', 'deuxMains', 'explosive', 'sansMunition', 'munitionDeSiege', 'meleeParLaForce'] },
+    espace: { discriminant: ['combat', 'kind'], champDeCharge: 'kind', chargeParDiscriminant, requisesParDiscriminant, marqueurs: ['poudre', 'siege', 'lancee', 'manieLesDefensives', 'opposeSansMainSecondaire', 'uneMainMonte', 'deuxMains', 'explosive', 'sansMunition', 'munitionDeSiege', 'meleeParLaForce', 'poursuivante'] },
     affinerEntree: (entree) => affinerAvecCatalogues(
       entree
         .refine((g: { seuil?: number }) => g.seuil === undefined || g.seuil >= 0, { path: ['seuil'], message: 'le palier de PA d’un Groupe d’armure est ≥ 0' })

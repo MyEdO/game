@@ -399,6 +399,7 @@
     "icon": "nautique/cordage",
     "kind": "weapon",
     "sansMunition": true,
+    "poursuivante": true,
     "combat": "distance",
     "rendu": {
       "id": "entraves"

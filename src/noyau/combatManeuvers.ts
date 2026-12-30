@@ -912,6 +912,10 @@ function ligneDeLaReaction(s: JeuAvecCatalogue, attaquant: Combatant, tgt: Comba
 const valeurDeLaReaction = (s: JeuAvecCatalogue, defenseur: Combatant, { teste, ligne }: Pick<ReactionJetee, 'teste' | 'ligne'>): number =>
   100 * chancesDuJet(s, { porteur: defenseur.id, teste, enDefense: true }, cibleDe(ligne));
 
+/** Ce que vaut la défense `candidate` de `defenseur` contre `contre` (`valeurDeLaReaction`). CRB 021 l.195, l.262 */
+export const valeurDeLaDefense = (s: JeuAvecCatalogue, defenseur: Combatant, contre: ReturnType<typeof contexteEnMelee>, { mode, sub }: DefenseCandidate): number =>
+  valeurDeLaReaction(s, defenseur, { teste: designeGaranti(defenseTestOf(defenseur, mode, contre.parryWeapon, sub?.competence, catalogueDu(s)), defenseur.id), ligne: ligneDeDefense(defenseur, { ...contre, mode, sub }, catalogueDu(s)) });
+
 /** La réaction que `tgt` oppose à une manœuvre de `attaquant` (`ligneDeLaReaction`) ; `null` : il ne peut pas se défendre
  *  (`cannotDefend`), ou ne peut lancer ce Test. LDB 16 l.135 ; MDG 13 l.610 */
 export function reactionDe(s: JeuAvecCatalogue, attaquant: Combatant, tgt: Combatant, defense: ReactionDeManoeuvre): ReactionJetee | null {
@@ -1191,8 +1195,7 @@ export function feinteDeLIA(s: JeuAvecCatalogue, attacker: Combatant, defender: 
   const competence = feinteOfferte(s.battle, attacker, defender, cat);
   if (!competence) return undefined;
   const contre = contexteEnMelee(s, defender, attacker, arme);
-  const valeur = ({ mode, sub }: DefenseCandidate): number =>
-    valeurDeLaReaction(s, defender, { teste: designeGaranti(defenseTestOf(defender, mode, contre.parryWeapon, sub?.competence, cat), defender.id), ligne: ligneDeDefense(defender, { ...contre, mode, sub }, cat) });
+  const valeur = (candidate: DefenseCandidate): number => valeurDeLaDefense(s, defender, contre, candidate);
   return valeur({ mode: 'substituee', sub: substitutionJetee(defender, competence, cat) }) < valeur({ mode: bestDefenseMode(defender, cat, contre) }) ? competence : undefined;
 }
 
