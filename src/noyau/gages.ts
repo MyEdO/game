@@ -9,6 +9,7 @@
  */
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, joursParSemaine, semainesCompletes } from '../engine/clock';
 import {
@@ -213,12 +214,11 @@ const travailEnRencontre: CombatHook = {
       const employeur = employeurEnRencontre(get(), battle, compagnieDeLaPlace(get(), place));
       if (!employeur) bacler(get, set, h.id);
       else if (bacle.ordre) {
-        const ordre = t('gages.ordre', { name: nomDe(h) });
         const etape = monoStep({
-          id: idDansLaSequence(get, ORDRE_A_L_ENGAGE, 'test'), kind: ORDRE_A_L_ENGAGE, label: composeRollLabel(employeur, ordre, COMMANDEMENT, cat), actor: employeur,
+          id: idDansLaSequence(get, ORDRE_A_L_ENGAGE, 'test'), kind: ORDRE_A_L_ENGAGE, label: composeRollLabel(undefined, t('gages.ordre', { name: nomDe(h) }), {}, cat), actor: employeur,
           difficulty: bacle.ordre, ligne: { test: COMMANDEMENT, whenHolds: conditionsTenues(get()) }, stake: combatStakeRef('travail-bacle', undefined, cat), meta: { choiceTargetId: h.id },
         }, cat);
-        if (etape) ouvrirLEtape(get, set, etape, ordre);
+        if (etape) ouvrirLEtape(get, set, etape, refLabel('skills', COMMANDEMENT.skill, undefined, cat));
       }
     }
   },

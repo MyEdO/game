@@ -26,6 +26,7 @@ import { MARQUES, type NomDeMarque } from '../kit/etats';
 import { toileEnregistree } from '../kit/toileEnregistree.testkit';
 import { libelleDeLaSource } from '../../src/hote/desAuJournal';
 import { texteDeLaMarque } from '../../src/hote/journal';
+import type { CombattantProjete } from '../../src/hote/projection';
 import { chargerLesPreferences, gainDuSon, reglerUnePreference } from '../../src/hote/preferences';
 import { OPTIONAL_RULES } from '../../src/noyau/index';
 import { reglerUneRegleMaison, reglesDuStockage } from '../../src/hote/reglesMaison';
@@ -133,6 +134,19 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
     expect(nouveauSvg.outerHTML).not.toBe(svg.outerHTML);
     poserLePas(racine, arc);
     expect(pion().querySelector('svg.figurine')).toBe(nouveauSvg);
+  });
+
+  it('le pion porte l’enseigne du scénario, son compte dès deux, la perd avec lui (MyEdO/game#5215)', () => {
+    const racine = document.createElement('div');
+    const pas = issue.pas[0], [{ id }] = pionsDu(pas);
+    const lire = (insigne: CombattantProjete['insigne']) => {
+      poserLePas(racine, { ...pas, plateau: pas.plateau.map((q) => (q.id === id ? { ...q, insigne } : q)) });
+      const el = racine.querySelector(`.pion[data-id="${CSS.escape(id)}"] > .insigne`);
+      return el && [el.className, !!el.querySelector('svg'), el.querySelector('b')?.textContent ?? null];
+    };
+    expect(lire({ icone: 'objet/cristal', nombre: 2, meneur: null })).toEqual(['insigne', true, '2']);
+    expect(lire({ icone: 'objet/couronne', nombre: 1, meneur: 'groupe' })).toEqual(['insigne mene-par-groupe', true, null]);
+    expect(lire(null)).toBeNull();
   });
 
   it('un pion sorti de la rencontre est dessiné sorti et debout, un pion tombé est dessiné gisant (MyEdO/game#5203)', () => {
@@ -284,8 +298,8 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300);
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(300);
     const vers = vi.spyOn(Element.prototype, 'scrollTo').mockImplementation(() => {});
-    const but = (cases: [number, number, number][], nom: string, camp: 'groupe' | null = null) => ({ cases, camp, banniere: null, nom, icone: null });
-    const terrain = { ...base.terrain, buts: [but([[...b.pos!]], 'Ici'), but([[b.pos![0] + 60, b.pos![1], 0]], 'Le coffre', 'groupe')] };
+    const but = (cases: [number, number, number][], nom: string, camp: 'groupe' | null = null) => ({ cases, camp, banniere: null, nom, objets: [] });
+    const terrain = { ...base.terrain, buts: [but([[...b.pos!]], 'Ici'), but([[b.pos![0] < base.terrain.w / 2 ? base.terrain.w - 1 : 0, b.pos![1], 0]], 'Le coffre', 'groupe')] };
     ecran = document.createElement('section');
     document.body.append(ecran);
     ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue: { ...issue, pas: [{ ...base, terrain }] }, suite: '', fin: () => {}, gloser: () => {} });
@@ -555,13 +569,14 @@ describe('l’écran de combat tient tous ses minuteurs et les annule ensemble (
     expect([vi.getTimerCount(), combatOuvert()]).toEqual([0, false]);
   });
 
-  it('un combat dont l’écran a quitté le document ne tient plus la main : la page qui le remplace la reprend', () => {
+  it('un combat dont l’écran a quitté le document ne tient plus ni la main ni le clavier : la page qui le remplace les reprend', () => {
     vi.useFakeTimers();
     const ecran = document.body.appendChild(document.createElement('div'));
     ouvrirLeCombat(ecran, projet);
-    const tenu = combatOuvert();
+    const tenu = combatOuvert(), echap = () => { dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return !ecran.querySelector<HTMLElement>('.pause')!.hidden; };
+    expect([echap(), echap()], 'Échap ouvre la pause, puis la referme').toEqual([true, false]);
     ecran.remove();
-    expect([tenu, combatOuvert()]).toEqual([true, false]);
+    expect([tenu, combatOuvert(), echap()]).toEqual([true, false, false]);
   });
 });
 

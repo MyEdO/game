@@ -107,16 +107,13 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     expect(p.$('[data-geste="factions"]'), 'un membre engagé, la faction est prise').toBeNull();
   }, 60_000);
 
-  it('la ville se refuse à deux membres et s’ouvre à trois', () => {
+  it('la ville s’ouvre dès le chef engagé', () => {
     const p = ouvrirLaPage();
     p.choisir(MORDHEIM);
     p.prendreUnChef();
-    p.engager(1);
     const entrer = () => p.$('[data-id="commencer"]')!;
     const fermee = () => entrer().getAttribute('aria-disabled') === 'true';
-    expect([p.gardee()!.party.length, fermee()], 'deux').toEqual([2, true]);
-    p.engager(1);
-    expect([p.gardee()!.party.length, fermee()], 'trois').toEqual([3, false]);
+    expect([p.gardee()!.party.length, fermee()]).toEqual([1, false]);
     p.cliquer(entrer());
     expect(lieuEnScene(p)).toBe('Essen');
     const [chef, ...suivants] = p.gardee()!.party;
@@ -132,7 +129,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     p.prendreUnChef();
     p.engager(1);
     const relue = ouvrirLaPage(stockage);
-    expect([relue.$('[data-id="commencer"][aria-disabled="true"]') !== null, relue.gardee()!.party.length], 'la fondation rouverte').toEqual([true, 2]);
+    expect([relue.$('.gs-fondation [data-id="commencer"]') !== null, relue.gardee()!.party.length], 'la fondation rouverte').toEqual([true, 2]);
     relue.engager(1);
     relue.clic('[data-geste="commencer"]:enabled');
     const enCite = ouvrirLaPage(stockage);
@@ -213,7 +210,7 @@ describe('la page de Malepierre jouée au clic (MyEdO/game#5215)', () => {
     const p = enVilleReduite();
     const orateur = () => p.$(`${EN_SCENE} .gs-conversation h2`)?.textContent;
     const reponse = (id: string) => `${EN_SCENE} .gs-conversation [data-reponse^="${id}"]:not([aria-disabled])`;
-    expect([lieuEnScene(p), p.$('.lieu-ouvert'), p.$(`${EN_SCENE} .gs-ambition`)?.textContent]).toEqual(['Essen', null, 'Faire fortune dans les ruines']);
+    expect([lieuEnScene(p), p.$('.lieu-ouvert'), p.$(`${EN_SCENE} .gs-but`)?.textContent]).toEqual(['Essen', null, 'Lever une bande qui tienne une rue']);
     const depart = p.gardee()!.partyPos;
     p.clic('.gs-nom[data-id="hedda"]');
     expect(orateur()).toBe('Hedda l’Ardoise');

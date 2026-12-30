@@ -30,7 +30,7 @@ import { chromeDuCombat, tourDeCombat } from '../kit/tour';
 import { defilerAuPied } from '../kit/listes';
 import { mettreEnForme } from '../kit/survols';
 import { combatAutomatique } from './cadence';
-import { tenirLeCombat } from './combatALEcran';
+import { combatOuvert, tenirLeCombat } from './combatALEcran';
 import {
   FICHE_NEUVE,
   idDuRang,
@@ -48,7 +48,9 @@ import { auDoigt, encore, montrerLaCase } from './toucherDesCases';
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
 import { libelleDeLaSource } from '../../src/hote/desAuJournal';
 import { redigerLEntree, texteDeLaMarque } from '../../src/hote/journal';
+import { garanti } from '../../src/lib/garanti';
 import { poserLeCamp } from './campDuPion';
+import { objetPeint } from './objetsPeints';
 import { dessinDeLaCorde } from './cordeDuGrappin';
 import { coucher, gisant, poseGisante, seCouche } from './pionCouche';
 import { deploiementEnVue, solDuTourEnVue, type CombattantProjete, type SolDuTourEnVue, type ViseeDuSol } from '../../src/hote/projection';
@@ -253,6 +255,16 @@ function poserAuPlan(sol: SolDuCombat, el: HTMLElement) {
   el.style.zIndex = String(Number(el.dataset.rang) - (horsPlan ? RANGS_DU_PLAN : 0));
 }
 
+/** Pose sur le pion `el` l'enseigne `insigne` de son combattant : son objet peint, le compte dès deux, au camp de qui la mène ; aucune à `null`. */
+function poserLInsigne(el: HTMLElement, insigne: CombattantProjete['insigne']) {
+  const avant = el.querySelector<HTMLElement>(':scope > .insigne');
+  if (!insigne) return void avant?.remove();
+  const { icone, nombre, meneur } = insigne, cle = [icone, nombre, meneur].join('·');
+  if (avant?.dataset.cle === cle) return;
+  avant?.remove();
+  el.insertAdjacentHTML('beforeend', `<span class="insigne${meneur ? ` mene-par-${meneur}` : ''}" data-cle="${esc(cle)}">${garanti(objetPeint(icone), icone, 'objet peint de l’enseigne')}${nombre > 1 ? `<b>${nombre}</b>` : ''}</span>`);
+}
+
 /** Pose le pas `pas` dans le conteneur `conteneur` (un `.plateau`) : son plateau, redessiné si
  *  le terrain a changé (`SolDuCombat.reprendre`), puis chaque pion à sa case (`data-id`, `data-px`/`data-py` : son centre au sol), créé à sa
  *  première pose, retiré quand le pas ne le montre plus, réduit à son jeton (`jeton`) pour un corps que le plateau
@@ -290,7 +302,7 @@ export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine 
     poserAuPlan(plateau, el);
     const echelle = c.vue ? ECHELLE_DES_FIGURINES : place.echelle;
     el.style.setProperty('--s', String(echelle));
-    if (dessine && !pas.terrain.parLeMonde.includes(c.id)) poserCeQuiCache(calque, plateau, el, c, echelle, cleDuPlateau(conteneur));
+    if (dessine && !pas.terrain.parLeMonde.includes(c.id)) poserCeQuiCache(calque, plateau, el, c, echelle, cleDuPlateau(conteneur), c.id === pas.actif);
     const tenue = pions.find((l) => l.id === c.lanceur);
     const mains = tenue && placeDuPion(plateau, tenue.pos![0], tenue.pos![1], tenue.empreinte, tenue.pos![2], tenue.rayonM, tenue.avance);
     el.querySelector(':scope > svg.corde')?.remove();
@@ -304,6 +316,7 @@ export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine 
     el.classList.toggle('actif', c.id === pas.actif);
     el.dataset.bulle = c.banniere ? `${c.nom} · ${c.banniere.nom}` : c.nom;
     el.style.setProperty('--haut', `${hauteurDeLaFigurine(c) + 14}px`);
+    poserLInsigne(el, c.insigne);
     if (!el.querySelector('.pv-fig')) el.insertAdjacentHTML('beforeend', '<span class="pv-fig"><i></i></span>');
     el.querySelector<HTMLElement>('.pv-fig i')!.style.width = `${(100 * Math.max(0, c.pb[0])) / Math.max(1, c.pb[1])}%`;
   }
@@ -715,7 +728,7 @@ function brancherLesClics(ecran: HTMLElement, vie: AbortSignal) {
     else return;
     ev.preventDefault();
   });
-  addEventListener('keydown', (ev) => { if (enCours?.scene === ecran) auClavier(ev); }, { signal: vie });
+  addEventListener('keydown', (ev) => { if (enCours?.scene === ecran && combatOuvert()) auClavier(ev); }, { signal: vie });
   brancherLesElements(ecran, (jeu) => {
     if (enCours?.scene !== ecran) return;
     if ('reglages' in jeu) return tenirLaPause(jeu.reglages ? { rangs: [0] } : null);

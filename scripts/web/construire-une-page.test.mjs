@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { MARQUE, sortir, sortirLeCorps } from './complements.mjs'
+import { maisonsServies } from './maisons-servies.mjs'
 import { construireUnePage, construireUnePlanche, deposerLesRessourcesDImmersion } from './construire-une-page.mjs'
 import { clotureDImports } from '../guards/lib/importGraph.mjs'
 import { cheminDuDepot, fichiersAdresses } from '../source/adresses.mjs'
@@ -249,4 +250,24 @@ test('le fil de fond du bâti se charge sans aucune donnée de règles : chaque 
 test('le fil des dessins servis ne charge du noyau que leur lecture (#7374)', () => {
   const modules = [...clotureDImports(['hotes/immersion/filDesDessins.ts'], { racine: fileURLToPath(new URL('../..', import.meta.url)), typesEffaces: true })]
   assert.deepEqual(modules.filter((m) => !m.startsWith('hotes/immersion/')), ['src/noyau/monde/bati/dessinsServis.ts'])
+})
+
+test('les maisons d’un projet se dessinent à la construction, et un projet sans maison n’en porte aucune', async () => {
+  const racine = mkdtempSync(join(tmpdir(), 'maisons-servies-')), deposes = []
+  const servir = (scenes) => {
+    writeFileSync(join(racine, 'essai-projet.json'), JSON.stringify({ scenes }))
+    return maisonsServies(racine).transform.call({ emitFile: (f) => { deposes.push(f); return 'ref' } }, '', '/hotes/pions/maisonsServies.json')
+  }
+  try {
+    assert.equal(await servir([{ id: 'nue' }]), undefined)
+    assert.deepEqual(deposes, [])
+    const { scenes } = JSON.parse(readFileSync('projets/malepierre/malepierre-projet.json', 'utf8'))
+    const rue = scenes.find((s) => s.emprises?.length)
+    const { code } = await servir([rue])
+    assert.match(code, /ROLLUP_FILE_URL_ref/)
+    const [maisons] = JSON.parse(deposes[0].source)
+    assert.ok(Object.keys(maisons).length > 0 && Object.keys(maisons).length <= rue.emprises.length)
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
 })

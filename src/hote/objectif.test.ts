@@ -63,6 +63,22 @@ describe('les comptes de l’objectif (MyEdO/game#5215)', () => {
     expect(lus(undefined, [porte('b', 'ennemis', 9, 'v'), porte('a', 'groupe', 3, 'u'), porte('c', 'ennemis', 9, 'w')], 2, { objets: ['u', 'v', 'w', 'x'] }, { sac: [objet('x')] })).toEqual(['objets +.-- Au sol : 1. Vous en portez 1, eux 2.']);
   });
 
+  it('les objets au fond de l’eau comptent sans tenant, ceux qu’on porte jusqu’au dernier Round avec les Rounds qui restent', () => {
+    const objet = (uid: string) => ({ uid, trappingId: 'coffre', label: 'Coffre' });
+    const porteur = { ...mk('a', 'groupe', 3), items: [objet('u')] } as never as Combatant;
+    expect(enUneLigne(sous({ type: 'tenirLesObjets', auRound: 6, egalite: 'ennemis' }, [porteur, ...VIDES], 6, { objets: ['u', 'v', 'w'], fond: { lieu: 'puits', lots: [[objet('v')], [objet('w')]] } })))
+      .toEqual(['objets +.. Dans l’eau : 2. Au sol : 0. Vous en portez 1, eux 0.', 'rounds 1 Fin au Round 6.']);
+  });
+
+  it('la personne du scénario : à qui la mène, à personne, ou à qui la tient attachée jusqu’à son dernier Round', () => {
+    const elle = { ...mk('p', 'groupe', 10), camp: 'neutre', label: 'Leopold' } as Combatant;
+    const lus = (o: object) => enUneLigne(sous(undefined, [...VIDES, elle], 4, { personne: { id: 'p', itineraire: [], prime: [], ...o } })).filter((l) => !l.startsWith('adversaires'));
+    expect(lus({})).toEqual(['personne . Leopold : sans escorte.']);
+    expect(lus({ escorte: 'h' })).toEqual(['personne + Leopold suit h.']);
+    expect(lus({ escorte: 'e' })).toEqual(['personne - Leopold suit e, un adversaire.']);
+    expect(lus({ lien: { camp: 'ennemis', autel: { x: 10, y: 5 }, auRound: 6, tient: true } })).toEqual(['personne - Leopold : à l’autel, jusqu’à la fin du Round 6.', 'rounds 3 Fin au Round 6.']);
+  });
+
   it('à plus de deux camps, chacun à son écu ou à sa teinte, rangés par camp ; ce qui n’en concerne qu’un le montre (MyEdO/game#5215)', () => {
     const TROIS = [mk('h1', 'groupe', 4), mk('t1', 'camp-3', 9), mk('e1', 'ennemis', 14)];
     const aTrois = (vc: VictoryCondition | undefined, o: object = {}) => {

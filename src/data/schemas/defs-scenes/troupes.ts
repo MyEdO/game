@@ -27,8 +27,8 @@ const choixDuParcours = {
 };
 const metaDuParcours = {
   carrieres: { label: 'carrières', hint: 'Chacune au niveau atteint, la dernière actuelle' }, talentsDeCarriere: { label: 'talents choisis' },
-  competencesDeCarriere: { label: 'compétences choisies' }, dotationsDeCarriere: { label: 'dotations choisies', texte: { regime: 'technique' as const } },
-};
+  competencesDeCarriere: { label: 'compétences choisies' }, dotationsDeCarriere: { label: 'dotations choisies', texte: { regime: 'technique' } },
+} as const;
 
 /** Ce qu'une rangée dit de toutes ses recrues : combien (`count`, absent : une), et si elle mène la bande. */
 const commun = { count: compte.optional(), chef: oui.optional() };

@@ -76,8 +76,8 @@ function gestesDesRegles(s: EtatDuLieu, c: Combatant, cat: Catalogue): GesteOffe
   const vue = buildActorView(c, cat);
   return collectionDuCatalogue('regles', cat).flatMap(({ id, label, geste }): GesteOffertPorte[] => {
     if (!geste) return [];
-    const { quand, ...gesteOffert } = geste;
-    if (!evalCondition(quand, { flags: {}, gameTime: s.gameTime, target: vue, caster: vue, faitsDuLieu: () => faitsDuLieu(() => s).duCorps(c) }, cat)) return [];
+    const { when, ...gesteOffert } = geste;
+    if (!evalCondition(when, { flags: {}, gameTime: s.gameTime, target: vue, caster: vue, faitsDuLieu: () => faitsDuLieu(() => s).duCorps(c) }, cat)) return [];
     return [{ id: `regles/${id}`, ref: { category: 'regles', id }, effet: { label, source: { kind: 'regle', id }, bonus: 0, duration: { scale: 'permanent' }, gesteOffert } }];
   });
 }

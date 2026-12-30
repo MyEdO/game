@@ -6,6 +6,7 @@ import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
 import {
   champDuClic,
   clicDuCombattant,
+  combattantsTries,
   entitesConnues,
   occupantsEnVue,
   projeter,
@@ -432,8 +433,31 @@ describe('le terrain en vue (`terrainEnVue`)', () => {
         const combatants = etat.battle!.combatants.map((c) => ({ ...c, pos: { x: c === premier ? 1 : 4, y: c === premier ? 1 : 3 } }));
         return terrainEnVue({ ...etat, scene, battle: { ...etat.battle!, combatants, victoryCondition: { type: 'tenirLesZones', zones: ['table'], auRound: 6, egalite: 'groupe' } } });
       };
-      expect(lieu('groupe').buts).toEqual([{ cases: [[1, 1, 0], [2, 1, 0]], camp: 'groupe', banniere: null, nom: 'La table', icone: null }]);
+      expect(lieu('groupe').buts).toEqual([{ cases: [[1, 1, 0], [2, 1, 0]], camp: 'groupe', banniere: null, nom: 'La table', objets: [] }]);
       expect(lieu('ennemis').buts.map((b) => b.camp)).toEqual(['ennemis']);
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('montre un objet par lot resté au fond de l’eau, à sa place quand un autre en sort, et l’enseigne de qui porte ou est le but du scénario (MyEdO/game#5215)', () => {
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'salle-et-reduit', { graine: 7, cadence: 'auto' }), () => {});
+    try {
+      const etat = partie.etat(), { combatants } = etat.battle!;
+      const heros = combatants.find((c) => c.camp === 'groupe' && c.items?.length)!, ennemi = combatants.find((c) => c.camp === 'ennemis')!;
+      const [objet] = heros.items!, icone = expect.any(String);
+      const scene = { ...etat.scene!, effectZones: [{ id: 'bassin', label: 'Le bassin', area: { kind: 'rect' as const, x: 1, y: 1, w: 3, h: 1 } }] };
+      const sous = (scenario: object) => ({ ...etat, scene, battle: { ...etat.battle!, scenario: { label: 'x', annonce: {}, objets: [], exposes: [], ...scenario } as never } });
+      const auFond = (n: number) => terrainEnVue(sous({ fond: { lieu: 'bassin', lots: Array.from({ length: n }, () => [objet]) } })).buts[0].objets;
+      expect(auFond(3)).toHaveLength(3);
+      expect(new Set(auFond(3).map((o) => o.pos.join())).size).toBe(3);
+      expect(auFond(3).slice(1), 'en sortir un laisse les autres où ils sont').toEqual(auFond(2));
+      const insigne = (scenario: object, id: string) => combattantsTries(sous(scenario)).find((c) => c.id === id)!.insigne;
+      expect([insigne({ objets: [objet.uid] }, heros.id), insigne({ objets: [objet.uid] }, ennemi.id)]).toEqual([{ icone, nombre: 1, meneur: null }, null]);
+      const elle = { id: ennemi.id, itineraire: [], prime: [] };
+      const [libre, menee, liee] = [{}, { escorte: heros.id }, { lien: { camp: 'ennemis', autel: { x: 1, y: 1 }, auRound: 6, tient: true } }].map((p) => insigne({ personne: { ...elle, ...p } }, ennemi.id)!);
+      expect([libre.meneur, menee.meneur, liee.meneur, libre.icone === menee.icone, libre.icone === liee.icone]).toEqual([null, 'groupe', null, true, false]);
+      expect(terrainEnVue(sous({ personne: elle })).buts.map((b) => b.nom), 'son enseigne la dit, son nom ne se couche pas au sol').toEqual([null]);
     } finally {
       partie.fermer();
     }

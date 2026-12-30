@@ -123,9 +123,9 @@ describe('les fiches des francs-tireurs', () => {
       ['vieux-prospecteur', 'mineur'], ['garde-noir-a-louer', 'garde'], ['barde-a-louer', 'artiste'], ['tireur-d-elite-tileen', 'archer'], ['voleur-a-louer', 'voleur'], ['pyromane-a-louer', 'ingenieur'],
       ['marquand', 'spadassin'], ['ulli', 'soldat'], ['nicodemus', 'sorcier-dissident'], ['comtesse-marianna', 'spadassin'],
     ]);
-    // LDB 75 l.5 ; CRB 101 l.13 : 24 fois le Statut d'un Chevalier (Argent 5) et d'un Tueur à gages (Argent 4) ; HOW 05 l.7
+    // LDB 75 l.5 ; CRB 101 l.13 : 48 fois le Statut d'un Chevalier (Argent 5) et d'un Tueur à gages (Argent 4) ; HOW 05 l.7
     expect(venus.filter((h) => francTireur(h, CATALOGUE)!.weekly).map((h) => [h.creatureId, formatMoney(contratDe(h, actorStatus(h, CATALOGUE), CATALOGUE).semaine)]))
-      .toEqual([['ogre-a-louer', '6 CO'], ['chevalier-solitaire', '6 CO'], ['johann-le-surin', '4 CO 16/–'], ['vieux-prospecteur', '3 CO'], ['nicodemus', '3 CO'], ['comtesse-marianna', '6 CO']]);
+      .toEqual([['ogre-a-louer', '12 CO'], ['chevalier-solitaire', '12 CO'], ['johann-le-surin', '9 CO 12/–'], ['vieux-prospecteur', '3 CO'], ['nicodemus', '6 CO'], ['comtesse-marianna', '12 CO']]);
     expect(venus.find((h) => h.creatureId === 'mage-a-louer')!.spells).toEqual(['choc', 'flechette']);
     // Livre des règles de Mordheim, Hired Swords et Dramatis Personae, « Weapons/Armour ».
     const EN_MAIN: Partial<Record<keyof typeof FRANCS, readonly string[]>> = {
@@ -146,7 +146,7 @@ describe('les fiches des francs-tireurs', () => {
     expect(portes('mage-a-louer').items!.map((i) => i.trappingId), 'il n’est d’aucun collège').not.toContain('licence-magique');
     for (const h of venus) {
       const { semaine, prime } = contratDe(h, actorStatus(h, CATALOGUE), CATALOGUE);
-      expect(toBrass(semaine), h.creatureId).toBeLessThanOrEqual(6 * 240);
+      expect(toBrass(semaine), h.creatureId).toBeLessThanOrEqual(12 * 240);
       expect(toBrass(prime!), h.creatureId).toBe(FRANCS[h.creatureId as keyof typeof FRANCS][0]! * toBrass(semaine));
     }
   });

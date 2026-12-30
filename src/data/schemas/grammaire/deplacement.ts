@@ -21,6 +21,7 @@ import { reachSchema } from './valeurs/armes';
 import { difficultySchema } from './valeurs/difficulte';
 import { enumNomme } from './valeurs/enums';
 import { maisonSchema, sourceRefSchema } from './valeurs/source';
+import { lotDObjetSchema } from './valeurs/objets';
 import { plageSchema } from './valeurs/plages';
 import { tirageSchema } from './valeurs/des';
 import { coffreDePieceSchema, posteSideSchema } from './valeurs/plan';
@@ -82,10 +83,7 @@ export const stationDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictO
 }), { station: { label: 'station' }, count: { label: 'nombre de places' }, unParRound: { label: 'un seul geste par Round' }, bord: { label: 'bord' } }), { raison: 'les stations à bord d’un véhicule du catalogue', ticket: 7491 });
 
 /** Ce qu'un véhicule garde à bord, à l'état neuf. EER 014 l.79, l.115 */
-export const materielDuVehiculeSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  objet: ref('trapping'),
-  count: z.number().int().positive(),
-}), { objet: { label: 'objet' }, count: { label: 'nombre' } }), { raison: 'le matériel de bord d’un véhicule du catalogue', ticket: 7421 });
+export const materielDuVehiculeSchema = structureDuDomaine(lotDObjetSchema(ref('trapping'), z.number().int().positive()), { raison: 'le matériel de bord d’un véhicule du catalogue', ticket: 7421 });
 
 /** Une pièce d'artillerie montée : l'engin, son bord, son coffre, ce que coûte son tir et où on la sert. MDG 12-13 ; EW 19 l.5-9 */
 export const pieceMonteeSchema = structureDuDomaine(nommerChamps(z.strictObject({

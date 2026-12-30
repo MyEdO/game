@@ -9000,7 +9000,7 @@
     },
     "maison": "Le livre laisse au MJ quand se cacher en plein combat : là où nul adversaire ne vous voit, sans être Engagé, au prix de l’Action. Un allié Engagé fait la distraction. Une attaque ou un bruit fort trahit la cachette ; l’adversaire qui l’a sous les yeux au début de son Tour la perce par un Test de Perception Accessible.",
     "geste": {
-      "quand": {
+      "when": {
         "kind": "all",
         "of": [
           {

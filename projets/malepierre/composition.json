@@ -5341,7 +5341,7 @@
       "clan-eshin"
      ],
      "weekly": {
-      "gold": 6,
+      "gold": 12,
       "silver": 0,
       "brass": 0
      }
@@ -5719,7 +5719,7 @@
       "peaux-vertes"
      ],
      "weekly": {
-      "gold": 6,
+      "gold": 12,
       "silver": 0,
       "brass": 0
      }
@@ -6409,8 +6409,8 @@
       "morts-vivants"
      ],
      "weekly": {
-      "gold": 4,
-      "silver": 16,
+      "gold": 9,
+      "silver": 12,
       "brass": 0
      }
     },
@@ -6831,8 +6831,8 @@
       "peaux-vertes"
      ],
      "weekly": {
-      "gold": 4,
-      "silver": 16,
+      "gold": 9,
+      "silver": 12,
       "brass": 0
      }
     },
@@ -8017,7 +8017,7 @@
       "morts-vivants"
      ],
      "weekly": {
-      "gold": 3,
+      "gold": 6,
       "silver": 0,
       "brass": 0
      }
@@ -8167,7 +8167,7 @@
       "morts-vivants"
      ],
      "weekly": {
-      "gold": 6,
+      "gold": 12,
       "silver": 0,
       "brass": 0
      },

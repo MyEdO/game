@@ -4,6 +4,7 @@
  * (`butsAuSol`), et le nom de son scénario. Rien pour une bataille sans but au sol ni scénario.
  */
 import {
+  actorIn,
   bandeDe,
   blocDuCamp,
   blocDuGroupe,
@@ -31,6 +32,7 @@ import {
   type ButAuSol,
   type Camp,
   type Catalogue,
+  type IconId,
   type ItemInstance,
   type Jeu,
 } from '../noyau/index';
@@ -95,19 +97,20 @@ function faceAFace(etat: Jeu, battle: NonNullable<Jeu['battle']>, tenants: reado
 }
 
 /** Les objets du scénario de la bataille : les lieux qui restent à fouiller, l'objet seul au sol ou chez son porteur, ou ceux au
- *  sol et de chaque camp, un jeton chacun. */
+ *  fond de l'eau, au sol et de chaque camp, un jeton chacun. */
 function comptesDesObjets(etat: Jeu, battle: NonNullable<Jeu['battle']>, buts: readonly ButAuSol[], cat: Catalogue): Ligne[] {
   const aFouiller = buts.filter((b) => b.aFouiller);
   if (aFouiller.length) return [compte('fouille', 'interface/rechercher', jetons(aFouiller.length, LIBRE), t('ecran.objectif.aFouiller', { lieux: aFouiller.map((b) => b.nom!).join(', ') }))];
   const portes = battle.combatants.flatMap((c) => objetsDuScenarioPortes(battle, c).map((objet) => ({ c, objet })));
   const auSol = objetsDuScenarioAuSol(etat, battle);
-  const objets = [...portes.map(({ objet }) => objet), ...auSol.map(({ objet }) => objet)];
+  const auFond = battle.scenario?.fond?.lots ?? [];
+  const objets = [...portes.map(({ objet }) => objet), ...auSol.map(({ objet }) => objet), ...auFond.map(([objet]) => objet)];
   if (!objets.length) return [];
-  const comptes = faceAFace(etat, battle, [...auSol.map(() => undefined), ...portes.map(({ c }) => campOf(c))], cat);
+  const comptes = faceAFace(etat, battle, [...[...auSol, ...auFond].map(() => undefined), ...portes.map(({ c }) => campOf(c))], cat);
   const [seul] = portes;
   const parBloc = tableTotale(blocsDe(battle), (bloc) => portes.filter(({ c }) => campOf(c) === bloc).length);
   const { nous, eux } = nousEtEux(etat, battle, parBloc);
-  return [compte('objets', iconeDeLObjet(objets[0], cat), comptes, objets.length > 1 ? t('ecran.objectif.objets', { sol: auSol.length, nous, eux })
+  return [compte('objets', iconeDeLObjet(objets[0], cat), comptes, objets.length > 1 || auFond.length ? [...(auFond.length ? [t('ecran.objectif.auFond', { fond: auFond.length })] : []), t('ecran.objectif.objets', { sol: auSol.length, nous, eux })].join(' ')
     : seul ? t('ecran.objectif.objetPorte', { objet: dataLabel(itemLabel(seul.objet, cat)), qui: dataLabel(seul.c.label) })
       : t('ecran.objectif.objetAuSol', { objet: dataLabel(itemLabel(objets[0], cat)) }))];
 }
@@ -128,8 +131,26 @@ function comptesDesAdversaires(etat: Jeu, battle: NonNullable<Jeu['battle']>, ca
 const roundsQuiRestent = (round: number, auRound: number): Ligne =>
   ({ ...ligne('objectif/rounds', t('ecran.objectif.fin', { round: auRound }), round < auRound ? undefined : 'alerte'), icone: 'interface/fin-du-tour', reste: Math.max(1, auRound - round + 1) });
 
+/** L'icône de la personne du scénario de la bataille : à délivrer tant qu'on la tient attachée, sinon à ramener. */
+export const iconeDeLaPersonne = ({ scenario }: NonNullable<Jeu['battle']>): string => (scenario!.personne!.lien?.tient ? 'action/se-liberer' : 'objet/couronne') satisfies IconId;
+
+/** La personne du scénario de la bataille, un jeton au bloc qui la mène ou la tient attachée ; attachée, les Rounds qui lui restent. */
+function comptesDeLaPersonne(etat: Jeu, battle: NonNullable<Jeu['battle']>, buts: readonly ButAuSol[], cat: Catalogue): Ligne[] {
+  const but = buts.find((b) => b.personne);
+  if (!but) return [];
+  const { escorte, attacheePar } = but.personne!, qui = but.nom!, personne = battle.scenario!.personne!;
+  const guide = personne.escorte ? actorIn(etat, personne.escorte) : undefined;
+  const texte = attacheePar ? t('ecran.objectif.personne.attachee', { qui, round: personne.lien!.auRound })
+    : guide ? t(campOf(guide) === blocDuGroupe(etat) ? 'ecran.objectif.personne.avecVous' : 'ecran.objectif.personne.avecEux', { qui, guide: dataLabel(guide.label) })
+      : t('ecran.objectif.personne.seule', { qui });
+  return [
+    compte('personne', iconeDeLaPersonne(battle), [jetonDuBloc(etat, battle, attacheePar ? blocDuCamp(battle, attacheePar) : escorte, cat)], texte),
+    ...(attacheePar ? [roundsQuiRestent(battle.round, personne.lien!.auRound)] : []),
+  ];
+}
+
 /** Ce qu'on compte des buts de la bataille : chaque arrivée, les lieux et qui les tient, le lieu seul et qui y est, le dernier
- *  Round ; ses objets (`comptesDesObjets`) ; et, sous un scénario sans but au sol, ses adversaires (`comptesDesAdversaires`) et
+ *  Round ; sa personne (`comptesDeLaPersonne`) et ses objets (`comptesDesObjets`) ; et, sous un scénario sans but au sol, ses adversaires (`comptesDesAdversaires`) et
  *  l'arrivée de sa réserve. */
 function comptesDesButs(etat: Jeu, battle: NonNullable<Jeu['battle']>, buts: readonly ButAuSol[], cat: Catalogue): Ligne[] {
   const vc = battle.victoryCondition, { scenario, round } = battle;
@@ -144,7 +165,7 @@ function comptesDesButs(etat: Jeu, battle: NonNullable<Jeu['battle']>, buts: rea
     ];
   }
   const arrivees = buts.flatMap(({ arrivee, debout }) => {
-    if (!arrivee || arrivee.avecLObjet) return [];
+    if (!arrivee || arrivee.avecLObjet || arrivee.avecLaPersonne) return [];
     const bloc = blocDuCamp(battle, arrivee.camp), jeton = jetonDuBloc(etat, battle, bloc, cat), { ton, sien } = jeton, n = debout[bloc] ?? 0;
     const params = { n, nombre: arrivee.nombre };
     return [{ ...compte(`arrivee/${arrivee.camp}`, 'voyage/a-pied', [...jetons(Math.min(n, arrivee.nombre), { ton, ...(sien && { sien }) }), ...jetons(Math.max(0, arrivee.nombre - n), LIBRE)],
@@ -152,7 +173,8 @@ function comptesDesButs(etat: Jeu, battle: NonNullable<Jeu['battle']>, buts: rea
         : aPlusDeDeux(battle) ? t('ecran.objectif.arriveeDUnCamp', { ...params, camp: nomDuCamp(campDesigne(battle, arrivee.camp)) }) : t('ecran.objectif.arriveeDesEnnemis', params), ton), ...(sien && { de: jeton }) }];
   });
   return [
-    ...arrivees, ...comptesDesObjets(etat, battle, buts, cat),
+    ...arrivees, ...comptesDeLaPersonne(etat, battle, buts, cat), ...comptesDesObjets(etat, battle, buts, cat),
+    ...(vc?.type === 'tenirLesObjets' ? [roundsQuiRestent(round, vc.auRound)] : []),
     ...(scenario && (!vc || vc.type === 'allEnemiesDead') ? comptesDesAdversaires(etat, battle, cat) : []),
     ...(scenario?.reserve ? [{ ...ligne('objectif/reserve', t('ecran.objectif.reserve', { round: scenario.reserve.auRound })), icone: 'action/enroler', reste: Math.max(1, scenario.reserve.auRound - round) }] : []),
   ];
@@ -183,12 +205,11 @@ export const ligneDeLEvenement = ({ battle }: Pick<Jeu, 'battle'>): Ligne[] =>
 export function raisonDeLIssue(etat: Jeu): string | null {
   const { battle } = etat, over = issueEnVue(etat), raison = battle?.raison;
   if (!battle || !over || over === 'fuite' || !raison) return null;
-  if (raison.genre !== 'lieux') return t(`ecran.objectif.raison.${over}.${raison.genre}`);
+  if (raison.genre !== 'lieux' && raison.genre !== 'butin') return t(`ecran.objectif.raison.${over}.${raison.genre}`);
   const { round, tenus } = raison;
   const { nous, eux, face } = nousEtEux(etat, battle, tenus);
-  return nous === Math.max(...face)
-    ? t(`ecran.objectif.raison.${over}.egalite`, { round })
-    : t('ecran.objectif.raison.lieux', { round, nous: lieux(nous), eux });
+  if (nous === Math.max(...face)) return t(`ecran.objectif.raison.${over}.egalite`, { round });
+  return raison.genre === 'butin' ? t('ecran.objectif.raison.butin', { round, nous, eux }) : t('ecran.objectif.raison.lieux', { round, nous: lieux(nous), eux });
 }
 
 /** Les libellés de `objets`, chacun une fois, suivi de son compte. */

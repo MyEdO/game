@@ -89,8 +89,8 @@ describe('la semaine 0 (MyEdO/game#5215)', () => {
 describe('les réglages du jeu (`reglages.json`, MyEdO/game#5215)', () => {
   it.each([
     ['un conseil vers un niveau absent', { guide: { ...REGLAGES.guide, conseils: { ...REGLAGES.guide.conseils, passee: { niveau: 'facile', dit: '…' } } } }, 'facile'],
-    ['une semaine 0 au scénario absent', { semaineZero: { ...REGLAGES.semaineZero, scenario: 'embuscade' } }, 'embuscade'],
-    ['un objet de scénario absent du catalogue', { tour: { ...REGLAGES.tour, scenarios: [{ ...REGLAGES.tour.scenarios![0], objets: { objet: 'graal', ou: 'sol', nombre: [1, 1] } }] } }, 'graal'],
+    ['une semaine 0 au scénario absent', { semaineZero: { ...REGLAGES.semaineZero, scenario: 'joute' } }, 'joute'],
+    ['un objet de scénario absent du catalogue', { tour: { ...REGLAGES.tour, scenarios: [{ ...REGLAGES.tour.scenarios![0], objets: { objet: 'graal', ou: 'sol', count: [1, 1] } }] } }, 'graal'],
   ] as const)('refusent %s, en le nommant', (_, change, nomme) => {
     expect(() => reglagesDuJeu({ ...REGLAGES, ...change }, 'reglages.json', COMPOSITION)).toThrow(nomme);
   });

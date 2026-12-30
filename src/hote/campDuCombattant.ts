@@ -14,7 +14,7 @@ export const campEnVue = (etat: Parameters<typeof blocDuGroupe>[0], c: Parameter
 /** Le camp du personnage `c` de la scène en vue, l'entité `id` : `neutre` s'il n'est l'adversaire d'aucune de ses rencontres. MyEdO/game#7827 */
 export const campDuPersonnage = (etat: Parameters<typeof campEnVue>[0] & Pick<Jeu, 'scene'>, c: Parameters<typeof campEnVue>[1], id: string): CampEnVue => {
   const camp = campEnVue(etat, c);
-  return camp === 'ennemis' && !etat.scene?.encounters.some((r) => r.members?.some((m) => m.camp !== 'groupe' && m.entityId.id === id)) ? 'neutre' : camp;
+  return camp === 'ennemis' && !etat.scene?.encounters.some((r) => r.members?.some((m) => m.camp !== 'groupe' && m.camp !== 'neutre' && m.entityId.id === id)) ? 'neutre' : camp;
 };
 
 /** Un camp et le nom qui le dit à l'écran (`nomDuCamp`). */

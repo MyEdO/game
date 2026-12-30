@@ -755,6 +755,7 @@ describe('le formulaire d’une rencontre (#3606 M4b)', () => {
       ['surviveRounds', 'Survivre N Rounds', { type: 'surviveRounds', rounds: 1 }],
       ['reachZone', 'Atteindre une zone', { type: 'reachZone', arrivees: [] }],
       ['tenirLesZones', 'Tenir des zones', { type: 'tenirLesZones', zones: [], auRound: 1, egalite: 'groupe' }],
+      ['tenirLesObjets', 'Tenir les objets du scénario', { type: 'tenirLesObjets', auRound: 1, egalite: 'groupe' }],
       ['woundsThreshold', 'Sortie à seuil de dommage', { type: 'woundsThreshold', atOrBelowPercent: 0 }],
       ['firstBlood', 'Duel judiciaire — premier sang', { type: 'firstBlood' }],
     ]);

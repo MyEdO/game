@@ -69,10 +69,12 @@ import {
   issueDeLObjectif,
   issuesDesCamps,
   sortieDuGroupe,
+  autourDe,
 } from '../objectifDeBataille';
+import { sceneZoneTiles } from '../monde/zones';
 import { blocDuCamp, campDesigne, campsPresents } from '../blocs';
 import type { FinDeLObjectif } from '../objectifDeBataille';
-import { remettreAuVainqueur, tenirLesObjetsDuScenario } from '../objetsDuScenario';
+import { payerLOffrande, remettreAuVainqueur, tenirLesObjetsDuScenario } from '../objetsDuScenario';
 import { ficheDuPnjDeScene } from '../monde/sceneNpc';
 import { garanti } from '../../lib/garanti';
 import { tableTotale } from '../../lib/tableTotale';
@@ -212,8 +214,7 @@ export function jouerLeMouvementImpose(get: Get, set: SetFn, c: Combatant): void
   const { battle, scene, catalogue: cat } = get();
   const impose = battle && !isOutOfAction(c, cat) ? mouvementImpose(battle, c, cat) : undefined;
   if (!battle || !scene || !c.pos || !impose || refusDeLaMontureEmportee(battle, c, cat)) return;
-  const allure = impose.op.geste === 'rejoindre' ? { runBudget: reserveDeCourse(battle, c, 0, echelleDe(scene), cat).total } : {};
-  const cases = casesDuMouvement(scene, { ...battle, ...allure }, c, cat);
+  const cases = casesDuTour(battle, scene, c, impose.op.geste === 'rejoindre', cat);
   const metres = movementRemaining(battle, c, echelleDe(scene), cat) * sceneMetresPerTile(scene);
   set({ battle: { ...battle, ...mouvementDonne(scene, battle, c, cat), moveSnapshot: null } });
   if (!cases.size || adversairesEngages({ active: c, battle }, cat).length) return;
@@ -231,11 +232,39 @@ export function jouerLeMouvementImpose(get: Get, set: SetFn, c: Combatant): void
   const but = impose.op.geste === 'rejoindre' && impose.op.who === 'point' ? milieuDuSort(battle, impose) : cible?.pos && { ...cible, pos: cible.pos };
   if (!but) return;
   const geom = mountOf(battle, c) ?? c;
-  const { vers } = distancesDeMarcheVers(scene, placesAPortee(scene, geom, but, porteeDuContact(scene), cat), moveEnv(scene, battle, geom, cat), cat);
+  const chemin = cheminAuPlusPres(battle, scene, c, cases, placesAPortee(scene, geom, but, porteeDuContact(scene), cat), cat);
+  if (chemin) acheverLeMouvementImpose(get, set, c, chemin);
+}
+
+/** Les cases que `c` gagne de son Mouvement, ou, `enCourse`, de sa Course (`reserveDeCourse`). */
+const casesDuTour = (battle: BattleState, scene: Scene, c: Combatant, enCourse: boolean, cat: Catalogue): Map<string, number> =>
+  casesDuMouvement(scene, enCourse ? { ...battle, runBudget: reserveDeCourse(battle, c, 0, echelleDe(scene), cat).total } : battle, c, cat);
+
+/** Le chemin de `c` à la case de `cases` la plus proche, à la marche, de l'une des places `places` ; `null` s'il y est déjà. */
+function cheminAuPlusPres(battle: BattleState, scene: Scene, c: Combatant, cases: ReadonlyMap<string, number>, places: Pt[], cat: Catalogue): Pt[] | null {
+  const geom = mountOf(battle, c) ?? c, pos = garanti(c.pos, c.id, 'case du mobile');
+  const { vers } = distancesDeMarcheVers(scene, places, moveEnv(scene, battle, geom, cat), cat);
   const reste = (k: string) => vers(k) ?? Infinity;
-  const ici = tileKey(c.pos.x, c.pos.y, c.pos.z ?? 0);
+  const ici = tileKey(pos.x, pos.y, pos.z ?? 0);
   const arrivee = [...cases.keys()].reduce((mieux, k) => (reste(k) < reste(mieux) ? k : mieux), ici);
-  const chemin = arrivee === ici ? null : cheminDuDeplacement(scene, battle, c, c.pos, tileFromKey(arrivee), cat);
+  return arrivee === ici ? null : cheminDuDeplacement(scene, battle, c, pos, tileFromKey(arrivee), cat);
+}
+
+/** Joue le tour de la personne du scénario `c` (`PersonneEnBataille`), qui ne fait que marcher : attachée, elle ne bouge pas ; menée, elle court au
+ *  côté de son escorte ; seule, elle marche vers le lieu suivant de son itinéraire, celui où elle arrive passant au bout. MyEdO/game#5215 */
+export function promenerLaPersonne(get: Get, set: SetFn, c: Combatant): void {
+  const { battle, scene, catalogue: cat } = get();
+  const personne = battle?.scenario?.personne;
+  if (!battle || !scene || !personne || !c.pos || personne.lien?.tient) return;
+  const guide = personne.escorte ? inBattleId(battle, personne.escorte) : undefined;
+  const casesDuLieu = (id: string): Pt[] => sceneZoneTiles(garanti(scene.effectZones?.find((z) => z.id === id), id, 'lieu de l’itinéraire'));
+  const [ici, ...suivants] = personne.itineraire;
+  const yEst = !guide && !!ici && casesDuLieu(ici).some((p) => p.x === c.pos!.x && p.y === c.pos!.y && (p.z ?? 0) === (c.pos!.z ?? 0));
+  const itineraire = yEst ? [...suivants, ici] : personne.itineraire;
+  const but = guide?.pos ? autourDe(guide.pos) : itineraire.length ? casesDuLieu(itineraire[0]) : [];
+  const cases = casesDuTour(battle, scene, c, !!guide, cat);
+  const chemin = but.length ? cheminAuPlusPres(battle, scene, c, cases, but, cat) : null;
+  set({ battle: { ...battle, ...mouvementDonne(scene, battle, c, cat), moveSnapshot: null, ...(yEst ? { scenario: { ...battle.scenario!, personne: { ...personne, itineraire } } } : {}) } });
   if (chemin) acheverLeMouvementImpose(get, set, c, chemin);
 }
 
@@ -1195,6 +1224,7 @@ export function finishVictory(get: Get, set: SetFn, issues: IssuesDesCamps): voi
   const { gear: dons, rest: immediate } = gearFromEffects(all.filter((e) => !differe(e)), objetDuNarratif(get().campaignNarratif, get().catalogue), get().forgerUnId, get().catalogue);
   const gear = [...dons, ...part.depouilles];
   payerLesVictoires(get, set);
+  payerLOffrande(get, set, issues);
   const issue = immediate.length ? applyEffects(get, set, immediate, undefined, tr('fenetre.victoire')) : undefined;
   // L'écran de victoire est la CLÔTURE de ce verbe (#1508) : un Effet `onVictory` qui ouvre un dé à la
   // porte le ferait s'afficher DEVANT sa conséquence, et ses deltas de PX/bourse se liraient sur l'état
@@ -1268,6 +1298,7 @@ export function finishCombatEnd(get: Get, set: SetFn, issues: IssuesDesCamps): v
   if (!battle || battle.over) return;
   if (issues.groupe === 'victoire') return finishVictory(get, set, issues);
   poserLIssueDuCombat(get, set, issues, reporterLaBataille(get, set));
+  payerLOffrande(get, set, issues);
   const vainqueur = CAMPS_ADVERSES.find((camp) => issues[camp] === 'victoire' && get().battle!.combatants.some((c) => c.camp === camp && bandeTenue(get(), c)));
   const part = vainqueur && partDuVainqueur(get, set, vainqueur, issues);
   if (!part?.receveurs.length) return;

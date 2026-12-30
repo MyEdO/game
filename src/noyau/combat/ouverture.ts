@@ -234,7 +234,7 @@ export function ouvrirUnCombat(get: Get, set: Set, encounterId: string, onVictor
   const declares = [...enc.camps ?? [], ...campsDesCompagnies(get(), camps)];
   const ouverture: OuvertureDuCombat = {
     get, scene, cat, party, enc, opts, resolveTrapping: objetDuNarratif(get().campaignNarratif, cat),
-    depart, departs: camps ? departsDesCamps(scene, enc, depart, 1 + camps.adverses.length) : null,
+    depart, departs: camps ? departsDesCamps(scene, enc, depart, 1 + camps.adverses.length, opts?.scenario?.encercle) : null,
     camps: declares.length ? campsALEntree(declares) : undefined,
     attend: new Set(opts?.scenario?.reserve?.membres), sortie: [],
   };
@@ -354,7 +354,7 @@ function placerLeVehiculeDuTrajet({ get, scene, cat, opts, sortie }: OuvertureDu
   return { entite, vehicule: [coque], attelage: betes.map((c) => entreeEnRencontre(c, sortie, cat)) };
 }
 
-/** Le camp du groupe et chaque camp adverse, à leur départ, hors des cases de la rencontre. Celui qui donne l'assaut (`enc.siege`)
+/** Le camp du groupe et chaque camp adverse, à leur départ, la seconde moitié à son revers (`DepartDeCamp.revers`), hors des cases de la rencontre. Celui qui donne l'assaut (`enc.siege`)
  *  amène les machines de siège de son effectif. */
 function formerLesCamps({ get, scene, cat, party, enc, opts, camps: allies, depart, departs, attend, sortie }: OuvertureDuCombat): { heros: Combatant[]; adverses: Combatant[]; batteries: Batterie[] } {
   const camps = opts?.camps;
@@ -367,12 +367,17 @@ function formerLesCamps({ get, scene, cat, party, enc, opts, camps: allies, depa
   const entrants = (heros: readonly Combatant[]) => heros.filter((h) => !attend.has(h.id));
   const effectifs = (liste: readonly AdversaireDuCombat[]): Combatant[] => liste.flatMap(({ compagnie }) => effectifDeLaCompagnie(get(), compagnie));
   const machinesDuCamp = (camp: NonNullable<EncounterDef['siege']>, effectif: readonly Combatant[]) => (enc.siege === camp ? machinesDe(get().possessions, effectif) : []);
-  const { heros, batteries } = formerLesHeros(get(), entrants(camps?.groupe ? membresEngages(get(), camps.groupe) : party), 'groupe', departs?.[0] ?? { depart, cibles: adversaires }, prises, sortie,
+  const former = (heros: readonly Combatant[], camp: CampDeLaRencontre, { revers, ...premier }: DepartDeCamp, machines: Parameters<typeof formerLesHeros>[6]): ReturnType<typeof formerLesHeros> => {
+    const moitie = revers ? Math.ceil(heros.length / 2) : heros.length;
+    const devant = formerLesHeros(get(), heros.slice(0, moitie), camp, premier, prises, sortie, machines);
+    return revers ? { ...devant, heros: [...devant.heros, ...formerLesHeros(get(), heros.slice(moitie), camp, revers, prises, sortie).heros] } : devant;
+  };
+  const { heros, batteries } = former(entrants(camps?.groupe ? membresEngages(get(), camps.groupe) : party), 'groupe', departs?.[0] ?? { depart, cibles: adversaires },
     machinesDuCamp('groupe', camps?.groupe ? effectifs(camps.groupe) : party));
   if (!camps || !departs) return { heros, adverses: [], batteries };
   const enFace = camps.adverses.map((liste, i) => {
     const camp = CAMPS_ADVERSES[i + 1];
-    return formerLesHeros(get(), entrants(membresEngages(get(), liste)), camp, departs[i + 1], prises, sortie, camp === 'ennemis' ? machinesDuCamp(camp, effectifs(liste)) : []);
+    return former(entrants(membresEngages(get(), liste)), camp, departs[i + 1], camp === 'ennemis' ? machinesDuCamp(camp, effectifs(liste)) : []);
   });
   return { heros, adverses: enFace.flatMap((e) => e.heros), batteries: [...batteries, ...enFace.flatMap((e) => e.batteries)] };
 }

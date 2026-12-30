@@ -69,9 +69,6 @@ const SEMAINE = `${SCENE} [data-semaine-passer]:not([aria-disabled="true"]):visi
 const LUE = `${SCENE} :is([data-bilan-lu], [data-fouille-lue], [data-moment-lu], .gs-de-la-semaine [data-jeu*="passerChezSoi"]):visible`
 const FERMER = `${JOUEUR} .vue [data-jeu*="fenetreFermer"]:enabled:visible`
 
-/** Le geste qui joue d'un coup toute la bande de Tests ouverte. */
-const TOUT_RESOUDRE = `${JOUEUR} .vue [data-jeu*='"jetLancer","args":["cascade"]']:enabled:visible`
-
 /** Les vues où les écrans d'ouverture tiennent entiers : celle de référence, les deux d'un téléphone, une large. */
 const VUES = [[1280, 720], [1920, 1080], [390, 820], [568, 320], [320, 568]]
 
@@ -179,7 +176,7 @@ async function jouerLaBataille(page) {
 /** Presse le premier geste que la page demande au joueur hors des ordres de sa semaine et de sa bataille : sa page à passer, une fenêtre du groupe,
  *  sa fouille ou son bilan à lire. */
 async function avancer(page) {
-  const gestes = [SEMAINE, TOUT_RESOUDRE, SUITE, CARTE, LUE, FERMER]
+  const gestes = [SEMAINE, SUITE, CARTE, LUE, FERMER]
   for (const geste of gestes) {
     const bouton = await page.locator(geste).first().elementHandle({ timeout: 100 }).catch(() => null)
     if (!bouton) continue

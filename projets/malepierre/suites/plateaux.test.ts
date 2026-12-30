@@ -246,6 +246,6 @@ describe('le camp de chaque faction dans son quartier (MyEdO/game#7875)', () => 
 describe('les scénarios de la cité (MyEdO/game#5215)', () => {
   it('tenir un éclat brut est une Exposition Modérée. LDB 19 l.51 ; CRB 043 l.35', () => {
     const bruts = REGLAGES.tour.scenarios!.flatMap(({ objets }) => (objets?.objet === 'malepierre-brute' ? [objets.exposition] : []));
-    expect(bruts).toEqual(['moderee', 'moderee']);
+    expect([bruts.length > 0, new Set(bruts)]).toEqual([true, new Set(['moderee'])]);
   });
 });
