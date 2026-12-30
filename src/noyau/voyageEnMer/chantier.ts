@@ -14,7 +14,7 @@ import { foulingEffects, reparationMaritime } from '../../engine/seaNavigation';
 import { modificateursAuCarenage } from '../../engine/seaVoyage';
 import { navalTraitsDe, shipHasNavalTrait, vesselNavalTraits, contenanceDuNavire } from '../../engine/navalTraits';
 import { toMoney, toBrass } from '../../engine/money';
-import { conditionCtxDe, faitsDuMouvement, payFromGroup, refusDesPorteurs, porteursDeLaCotisation } from '../bourseFlow';
+import { conditionCtxDe, payFromGroup, refusDesPorteurs, porteursDeLaCotisation } from '../bourseFlow';
 import { traitsPrives } from '../../engine/critiquesAuRegistre';
 import type { Combatant } from '../../engine/types';
 import type { Get, Set } from '../flowTypes';
@@ -100,13 +100,13 @@ export function portCareenVessel(get: Get, set: Set): EntreeDuJournal[] {
   const devis = devisDeChantier(vessel, refusDeGesteAQuai(get()), get().party, porteursDeLaCotisation(get()), get().catalogue);
   if (devis.refusCarenage) { refuserGeste(get, set, devis.refusCarenage); return []; }
   const cost = toMoney({ gold: devis.carenageGold });
-  const debits = devis.carenageGold > 0 ? garanti(payFromGroup(get, set, cost, { motif: 'navire' }), vessel.vehicleId, 'débit du carénage que le devis couvre') : {};
+  const source = { libelle: t('fleuve.caleSeche') };
+  const paye = devis.carenageGold > 0 ? garanti(payFromGroup(get, set, cost, { motif: 'navire', source }), vessel.vehicleId, 'débit du carénage que le devis couvre').faits : [];
   set({ vessel: { ...vessel, fouling: { ...vessel.fouling, niveau: 0 }, modificateurs: (vessel.modificateurs ?? []).filter((m) => m.jusqua !== 'carenage') } }); // MDG 79 l.72
   const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire caréné');
-  const source = { libelle: t('fleuve.caleSeche') };
   return [
     ...(devis.foulLevel > 0 ? [entreeDeFait(coque, faitDeJauge(coque, 'salissures', -devis.foulLevel, 0), source)] : []),
-    ...faitsDuMouvement(get(), debits, -1, source),
+    ...paye,
   ];
 }
 
@@ -178,7 +178,7 @@ export function installerLAmelioration(get: Get, set: Set, traitId: string, unit
   if (devis.refus !== null) { refuserGeste(get, set, devis.refus); return; }
   const navire = garanti(vessel, 'vessel', 'navire du devis d’Amélioration');
   const { gold, label } = devis;
-  const debits = garanti(payFromGroup(get, set, toMoney({ gold }), { motif: 'navire' }), traitId, 'débit de l’Amélioration que le devis couvre');
+  const paye = garanti(payFromGroup(get, set, toMoney({ gold }), { motif: 'navire', source: { libelle: label } }), traitId, 'débit de l’Amélioration que le devis couvre');
   const cles = navire.criticals ?? [];
   const restent = cles.filter((cle) => !traitsPrives([cle], s.catalogue).has(traitId));
   const possede = navalTraitsDe(navire.vehicleId, navire.upgrades, undefined, s.catalogue).some(({ id }) => id === traitId);
@@ -188,7 +188,7 @@ export function installerLAmelioration(get: Get, set: Set, traitId: string, unit
   get().ecrireAuJournal([
     ...leves,
     entreeDeFait(coque, faitDAmelioration(coque, { id: traitId, nom: label }, units)),
-    ...faitsDuMouvement(get(), debits, -1, { libelle: label }),
+    ...paye.faits,
   ]);
   ouvrirLesTravaux(get, set, devis.duree, label);
 }

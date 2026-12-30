@@ -22,7 +22,7 @@ import { activeDayWeather, meteoDuLieu } from './meteoDuLieu';
 import { visibilityDRPenalty } from '../engine/seaWeather';
 import { tableSpec, tableStepDef } from './cascade';
 import { draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { sceneLieu } from './restFlow';
 import { reposEnVue } from './reposEnVue';
 import { deDeLaTableTiree } from '../engine/tables';
@@ -282,7 +282,7 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
   it('transport (diligence), reprise le même jour : ses 6 heures sont faites, la halte clôt le jour : LDB 51 l.195 ; #4827', () => {
     allumerLesEtapes();
     setup(map({ km: 200, modes: ['diligence', 'pied'], ...embuscadeDeRoute }));
-    creditBourse(get, set, 'h', { gold: 5, silver: 0, brass: 0 });
+    verserEnBourse(get, set, 'h', { gold: 5, silver: 0, brass: 0 });
     get().partirEnVoyage('r1', 'diligence', { classeId: 'exterieur', cadence: 'jourParJour' });
     interromptPuisVainc();
     expect(get().travelDayHours.roule).toBeCloseTo(6, 1);
@@ -295,7 +295,7 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
   it('transport (diligence), nuit passée en scène puis reprise : le jour interrompu entre au log, la journée neuve a sa météo', () => {
     allumerLesEtapes();
     setup(map({ km: 200, modes: ['diligence', 'pied'], ...embuscadeDeRoute }));
-    creditBourse(get, set, 'h', { gold: 5, silver: 0, brass: 0 });
+    verserEnBourse(get, set, 'h', { gold: 5, silver: 0, brass: 0 });
     get().partirEnVoyage('r1', 'diligence', { classeId: 'exterieur', cadence: 'jourParJour' });
     interromptPuisVainc();
     const jours = get().travelPlan!.recap!.days;
@@ -322,7 +322,7 @@ describe('#2533 — reprise d’un jour interrompu : le jour interrompu est FINI
     reglerLaPartie('voyage-allures', true);
     setup(map({ km: 300, modes: ['diligence', 'pied'], ...embuscadeDeRoute }), undefined,
       [hero({ skills: [{ id: 'conduite-d-attelage', advances: 60 }] } as Partial<Combatant>)]);
-    creditBourse(get, set, 'h', { gold: 500, silver: 0, brass: 0 });
+    verserEnBourse(get, set, 'h', { gold: 500, silver: 0, brass: 0 });
     get().partirEnVoyage('r1', 'diligence', { allure: 'galop', cadence: 'jourParJour' });
     const premierPas = get().pendingCascade!.participants[0].kind;
     interromptPuisVainc();

@@ -40,7 +40,7 @@ import { chaosSpellsOf, spells } from '../data';
 import { eligibleTalent } from '../engine/grimoire';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { Combatant } from '../engine/types';
-import { blessuresReconciliees } from '../engine/characteristics';
+import { blessuresReconciliees, poserLesBlessures } from '../engine/characteristics';
 import type { SceneEntity } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import { ditParLAppel, ouvrirLeBanc } from './banc.testkit';
@@ -210,7 +210,7 @@ describe('simulerAchatsDeProgression', () => {
     const soldat = heros('soldat-5e', { careerLevel: 3, progression: '5e', xp: 1000, talents: [], charAdvances: {}, casesDeCarriere: {} });
     soldat.characteristics = { ...soldat.characteristics, endurance: 29 };
     const blessures = blessuresReconciliees(soldat);
-    soldat.wounds = { ...blessures, current: blessures.max - 2 };
+    poserLesBlessures(soldat, { ...blessures, current: blessures.max - 2 });
     avecGroupe([soldat], (partie) => {
       const etat = partie.etat();
       const initial = etat.party[0];
@@ -364,7 +364,7 @@ describe('gesteDeSoins — soigner un patient désigné', () => {
     const blesse = { ...heros('soldat'), id: 'blesse' };
     const indemne = { ...heros('soldat'), id: 'indemne' };
     indemne.skills = [...indemne.skills, { id: 'guerison', characteristic: 'intelligence', advances: 10 }];
-    blesse.wounds = { ...blesse.wounds, current: 1 };
+    poserLesBlessures(blesse, { ...blesse.wounds, current: 1 });
     avecGroupe([blesse, indemne], (partie) => {
       refuseCommeLeVerbe(partie, gesteDeSoins(partie.etat(), 'indemne'));
       expect(partie.etat().medic).toBeFalsy();

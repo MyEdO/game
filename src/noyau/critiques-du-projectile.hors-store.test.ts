@@ -15,6 +15,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { PASSE } from './laissezPasser.testkit';
 import { banc, carreauEnCombat, coup, incantationCritique, journal, objetsAuJournal, piece, poserLeBanc, totalPA } from '../critiquesDuCoup.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 poserLeBanc();
 
@@ -24,7 +25,7 @@ describe("Mort subite : l'Incantation critique d'un Projectile magique (LDB 18 l
     const { mage, cible } = carreauEnCombat();
     cible.armour = { tete: 1, corps: 1, brasG: 1, brasD: 1, jambeG: 1, jambeD: 1 };
     cible.important = false;
-    cible.wounds = blessuresDeBase(20, 1, cible);
+    poserLesBlessures(cible, blessuresDeBase(20, 1, cible));
     const res = evaluateMissile(mage, cible, findSpellById('carreau')!, incantationCritique);
     expect(res.woundsLost ?? 0, 'le Projectile dépasse la Blessure restante').toBeGreaterThan(1);
     applyCast(banc.getState, banc.setState, PASSE, mage, [cible], findSpellById('carreau')!, res, true, 'critique');
@@ -39,7 +40,7 @@ describe("Mort subite : l'Incantation critique d'un Projectile magique (LDB 18 l
   it('la Localisation de la touche ne se relance pas (LDB 18 l.44, l.53 ; #1595 c.6219992594)', () => {
     const { mage, cible } = carreauEnCombat();
     cible.important = false;
-    cible.wounds = blessuresDeBase(20, 1, cible);
+    poserLesBlessures(cible, blessuresDeBase(20, 1, cible));
     const res = evaluateMissile(mage, cible, findSpellById('carreau')!, incantationCritique);
     const lieux: (string | undefined)[] = [];
     const lache = bus.on(EVT.ANIM_ATTACK, (p) => { if (p.kind === 'spell' && p.projectile) lieux.push(p.result.location); });
@@ -60,7 +61,7 @@ describe("'aa' : l'Incantation critique d'un Projectile sur une cible debout (LD
     const { mage, cible } = carreauEnCombat();
     cible.important = true;
     cible.armour = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 };
-    cible.wounds = blessuresDeBase(20, 20, cible);
+    poserLesBlessures(cible, blessuresDeBase(20, 20, cible));
     if (chanceux) cible.talents = [...(cible.talents ?? []), { talentId: 'chanceux', times: 1 }] as never;
     const res = evaluateMissile(mage, cible, findSpellById('carreau')!, incantationCritique);
     banc.getState().ensemencerLeTirage(2);
@@ -128,7 +129,7 @@ describe("Projectile magique : l'animation de la touche porte son compte de Bles
     c.items = (c.items ?? []).filter((i) => i.kind !== 'armor');
     c.armour = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 };
     c.important = true;
-    c.wounds = blessuresDeBase(20, 20, c);
+    poserLesBlessures(c, blessuresDeBase(20, 20, c));
   }
 
   /** Le Projectile en Incantation critique (`'critique'`) par `applyCast`, la cascade drainée au dé 50. */
@@ -189,7 +190,7 @@ describe("Projectile magique : l'animation de la touche porte son compte de Bles
     const { mage, cible } = carreauEnCombat();
     cible.important = true;
     cible.talents = [{ talentId: 'chanceux', times: 1 }] as never; // AA 45 l.45
-    cible.wounds = blessuresDeBase(20, 2, cible);
+    poserLesBlessures(cible, blessuresDeBase(20, 2, cible));
     cible.armour = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 };
     const emis: (number | undefined)[] = [];
     const lache = bus.on(EVT.ANIM_ATTACK, (p) => {
@@ -219,7 +220,7 @@ describe('Projectile magique : une seule ligne de touche, celle du coup APPLIQU�
     cible.important = true;
     cible.items = [...(cible.items ?? []), piece([], 2)];
     recomputeLoadout(cible);
-    cible.wounds = blessuresDeBase(20, 20, cible);
+    poserLesBlessures(cible, blessuresDeBase(20, 20, cible));
     if (o.demoniaque != null) cible.traits = [...(cible.traits ?? []), { id: 'demoniaque', value: o.demoniaque }] as never;
     const sort = findSpellById('carreau')!;
     const touches = () => journal().filter((l) => l.startsWith(`${mage.label} lance ${sort.label} sur ${cible.label}`));

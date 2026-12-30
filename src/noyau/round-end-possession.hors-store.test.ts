@@ -35,6 +35,7 @@ import { ownsLocal, humanControlled } from './netOwnership';
 import { seatOwns } from './sieges';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -136,7 +137,7 @@ describe('#1262 lot 2 — l’entretien de fin de Round du héros d’un INVITÉ
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     const H = setupCoop();
     H.characteristics.endurance = 10;
-    H.wounds.current = 0;
+    poserLesBlessures(H, { ...H.wounds, current: 0 });
     poserLEtat(H, COND.hemorragique, 1, g().catalogue, { auteur: null });
 
     const b = g().battle!;
@@ -157,7 +158,7 @@ describe('#1262 lot 2 — l’entretien de fin de Round du héros d’un INVITÉ
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     const H = setupCoop();
     H.characteristics.endurance = 1; // BE 0 : dès le 1er Round à 0
-    H.wounds.current = 0;
+    poserLesBlessures(H, { ...H.wounds, current: 0 });
     poserLEtat(H, COND.hemorragique, 1, g().catalogue, { auteur: null });
 
     franchitLeRound();
@@ -245,7 +246,7 @@ describe('#1262 lot 4 — les producteurs mintés : la CIBLE ne bouge pas, la ba
   it('Perte de sang AA (AA 42 l.5) : cible INCHANGÉE (`testValue`), base NUE et États en lignes nommées', () => {
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
     const H = porteurCharge();
-    H.wounds.current = 0;
+    poserLesBlessures(H, { ...H.wounds, current: 0 });
     poserLEtat(H, COND.hemorragique, 1, g().catalogue, { auteur: null });
 
     expect(ouvrirLeTestDePerteDeSang(g, banc.setState, H)).toBe(true);

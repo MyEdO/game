@@ -12,6 +12,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import type { ClotureBlock } from '../data/schemas/defs-scenes/narratif';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
+import { noyauDe } from '../noyau/banc.testkit';
 import { etatInitialDuJeu, initialNet, type EtatDeJeu, type Jeu } from '../noyau/etat';
 import { lancementDuProjet } from '../noyau/lancementDeScenario';
 import { snapshotChapitre, termeDUneBande } from '../noyau/chapitreRecap';
@@ -530,7 +531,7 @@ describe('la partie d’une bande chez son joueur', () => {
     garanti(jeuBranche(), 'jeu', 'partie branchée').set((s) => ({
       compagnies: s.compagnies.map((c) => ([dIci, dAilleurs].includes(c.id) ? { ...c, candidats: true as const, position: { lieu: c.id === dIci ? C : D } } : c)),
     }));
-    o.partie.etat().ecrireAuJournal({ sorte: 'tour', fait: offert });
+    noyauDe(o.partie).ecrireAuJournal({ sorte: 'tour', fait: offert });
     expect(o.partie.etat().faitsDuTour.slice(-1)[0].fait).toEqual(offert);
     const { save, chez } = chezElle(o, bande);
     expect(JSON.stringify(save)).toContain('recrue-d-ici');
@@ -599,7 +600,7 @@ describe('la partie d’une bande chez son joueur', () => {
 
   /** La ligne `ligne`, l'indice et la conversation de `nom`, chacun par le verbe qui l'écrit. */
   const vivre = (o: PartieAuGroupe, nom: string, ligne: number) => {
-    o.partie.etat().ecrireAuJournal(chronique(nom, ligne));
+    noyauDe(o.partie).ecrireAuJournal(chronique(nom, ligne));
     effet({ type: 'revealClue', indiceId: `indice-de-${nom}` } as Effect);
     garanti(jeuBranche(), 'jeu', 'partie branchée').set({
       dialogue: { dialogue: { id: `dialogue-de-${nom}`, nodes: [{ id: 'n', desc: 'Qui va là ?', choix: [{ id: 'oui', label: nom }] }] }, nodeId: 'n', session: 1 } as never,
@@ -620,7 +621,7 @@ describe('la partie d’une bande chez son joueur', () => {
     const { chez } = chezElle(o, bande);
     expect(carnet(chez.partie.etat()), 'celui de l’hôte ne part pas').toEqual([[], [], []]);
     vivre(chez, 'anna', 0);
-    for (let i = 1; i < 220; i++) chez.partie.etat().ecrireAuJournal(chronique('anna', i));
+    for (let i = 1; i < 220; i++) noyauDe(chez.partie).ecrireAuJournal(chronique('anna', i));
     const { journal } = chez.partie.etat();
     expect(journal).toHaveLength(201);
     tenirAuSiege(chez, 0);

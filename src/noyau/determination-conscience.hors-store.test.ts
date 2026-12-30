@@ -48,6 +48,7 @@ import type { RNG } from '../engine/dice';
 import { desEnSuite } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { FIN, estUneFinDEffet } from '../engine/journal.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -243,7 +244,7 @@ describe('la fenêtre ne déborde jamais du symptôme dépensé (LDB 20 l.182)',
 describe('KO à 0 PB + Fièvre (Grave) : un seul pion, et la dépense réveille quand même (LDB 16 l.115/l.117)', () => {
   it('le point est DÉBITÉ et la conscience revient', () => {
     const h = malade();
-    h.wounds.current = 0;
+    poserLesBlessures(h, { ...h.wounds, current: 0 });
     poserLEtat(h, 'inconscient', 1, catalogueDuProcessus(), { auteur: null }); // KO à 0 PB — le pion est partagé avec la Fièvre
     expect(stacks(h, 'inconscient'), 'les deux causes ont empilé deux pions').toBe(1);
     banc.setState({ mode: 'battle', battle: mkBattle(h), party: [h], gameTime: 10_000 } as never);
@@ -255,7 +256,7 @@ describe('KO à 0 PB + Fièvre (Grave) : un seul pion, et la dépense réveille 
 
   it('la fièvre le rendort à l’échéance de la fenêtre (la cause tient toujours)', () => {
     const h = malade();
-    h.wounds.current = 0;
+    poserLesBlessures(h, { ...h.wounds, current: 0 });
     poserLEtat(h, 'inconscient', 1, catalogueDuProcessus(), { auteur: null });
     banc.setState({ mode: 'battle', battle: mkBattle(h), party: [h], gameTime: 10_000 } as never);
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'inconscient');

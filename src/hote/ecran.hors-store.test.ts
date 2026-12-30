@@ -139,7 +139,7 @@ describe('le journal de l’écran (`journal.lignes`)', () => {
       expect(lignesDuJournal(etat, 0, [{ de: 'journal', entree: entreeDeNarration(fixtureText('Premier mot.')), heure }, { de: 'journal', entree: entreeDeNarration(fixtureText('Au matin.')), heure: lendemain }], null), 'chaque jour s’ouvre sur sa date, le premier compris').toMatchObject({
         lignes: [
           { id: `journal/jour/${jour}`, ton: 'alerte', texte: formatJourImperial(heure), apercu: { nom: toDate(heure).mois!.nom, texte: expect.stringMatching(new RegExp(`^${toDate(heure).semaine!.nom} [^\\n]+\\n\\n${toDate(heure).mois!.nom} [^\\n]+$`)) } },
-          { id: 'journal/0', texte: 'Premier mot.' },
+          { id: 'journal/0', texte: 'Premier mot.', markdown: true },
           { id: `journal/jour/${jour + 1}`, ton: 'alerte', texte: formatJourImperial(lendemain) },
           { id: 'journal/1', texte: 'Au matin.' },
         ],
@@ -608,12 +608,14 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
   const base = { depart: lieuDeTest('pa'), arrivee: lieuDeTest('pb'), route: 'r1', mode: 'pied' } as const;
   const jour = { kmFrom: 0, kmTo: 11.7, hours: 5.6, lines: [{ entree: { sorte: 'mefiance' as const, marchand: fixtureText('Rolf') } }, { entree: entreeDeNarration(fixtureText('La route est calme.')) }] };
 
-  it('l’événement du jour arrivé conserve son texte, son ton et le tirage modifié', () => {
+  it('l’événement du jour se lit à la fiche de sa rangée : la rencontre dit son titre, son ton et le tirage modifié, l’événement de bord son titre une seule fois puis sa prose (#6768)', () => {
     const cat = ouvrirLeBanc().getState().catalogue;
     const table = cat['tables.json']!.filter((d) => d.kind === 'tiree').find((d) => d.nature === 'rencontre')!;
-    const event = { source: { table: table.id, id: table.entries[0].id! }, title: 'Une rencontre', text: 'Des pas dans la brume.', jet: { naturel: 3, effectif: 4 }, tone: 'echec' as const };
-    const lignes = recit({ ...base, status: 'arrived', km: 30, kmDone: 30, days: [{ ...jour, lines: [], events: [event] }] });
-    expect(lignes).toContainEqual(['recit/jour/0', expect.any(String), [[expect.stringMatching(/^Une rencontre .*3 → 4$/), 'echec'], [event.text, 'neutre']]]);
+    const rencontre = { source: { table: table.id, id: table.entries[0].id! }, jet: { naturel: 3, effectif: 4 }, tone: 'echec' as const };
+    const lignes = recit({ ...base, status: 'arrived', km: 30, kmDone: 30, days: [{ ...jour, lines: [], events: [rencontre, { source: { table: 'evenements-de-bord', id: 'triton' } }] }] });
+    expect(lignes).toContainEqual(['recit/jour/0', expect.any(String), [
+      [expect.stringMatching(/ 3 → 4$/), 'echec'], ['Triton !', 'neutre'], [expect.stringMatching(/^Manann ne supporte plus que le vaisseau vogue sur sa mer/), 'neutre'],
+    ]]);
   });
 
   it('une ligne du jour réservée à un siège ne se lit qu’à lui', () => {

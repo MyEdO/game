@@ -1058,7 +1058,9 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
       : t('crea.journal.ascendantTire', { jet: detail.jet, signe: libelle() });
     case 'talentTire': return t('crea.journal.talentTire', { jet: detail.jet, talent: refLabel(cible.category, { id: cible.id, spec: detail.spec }) });
     case 'destinee': return t('if.destineePredite', { name: detail.nom, label: libelle() });
-    case 'prophetieDeDestinee': return t('instructionDestinee.prophetie', { prediction: detail.prediction });
+    case 'prophetieDeDestinee': return t('instructionDestinee.prophetie', {
+      prediction: 'rangee' in detail ? codexLookupById('effectTableRows', detail.rangee)?.desc ?? refLabel('effectTableRows', { id: detail.rangee }) : detail.prediction,
+    });
     case 'causeDeDestinee': return t('instructionDestinee.cause', { cause: texteDeLaCause(detail) });
     case 'disciplineApprise': return t('if.disciplineApprise', { animal: detail.animal, discipline: libelle() });
     case 'disciplinePerdue': return t('if.disciplinePerdue', { animal: detail.animal, discipline: libelle() });

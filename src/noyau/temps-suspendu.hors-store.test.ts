@@ -24,6 +24,7 @@ import { castTargetBlock } from './combat/incantation';
 import { adversairesDe } from './monde/ai/frappe';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { sourcesDEtats } from './triggeredEffects';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const STASE: GameOp = { op: 'tempsSuspendu' };
 const FLECHE = findSpellById('carreau')!;
@@ -39,7 +40,7 @@ beforeEach(() => {
   banc = ouvrirLeBanc();
   setCadence('manuel');
   e1 = combatReduit(banc, testScene(), [{ ...heroDuDuel(), id: 'h1', label: 'h1' }], 1).E[0].id;
-  for (const c of s().battle!.combatants) { c.wounds = blessuresDeBase(200, 200, c); c.weapons = [{ ...MELEE, uid: 'epee' }]; }
+  for (const c of s().battle!.combatants) { poserLesBlessures(c, blessuresDeBase(200, 200, c)); c.weapons = [{ ...MELEE, uid: 'epee' }]; }
   banc.setState({ lightLevel: 1 });
 });
 afterEach(() => setCadence('manuel'));
@@ -68,7 +69,7 @@ describe('les échéances de Round', () => {
   it('matrice des sites : chacun agit hors de la stase et se tait sous elle', () => {
     const c = lu('h1'), cat = s().catalogue;
     const monter = () => {
-      c.wounds = blessuresDeBase(200, 100, c);
+      poserLesBlessures(c, blessuresDeBase(200, 100, c));
       c.suffocationCountdown = 3;
       c.activeEffects = [];
       purgerLesEtats(c, () => true, cat);

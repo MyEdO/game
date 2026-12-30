@@ -10,7 +10,7 @@ import { carte, rang } from './figures';
 import { apercuDe, esc, jauge, picto, plaque, type DessinDIcone, type portrait as portraitDuKit } from './kit';
 import { auxSeparateurs, mention, separateur, type GenreDeChose } from './listes';
 import { d10, sceau, suivreLaPrise, type Reserve } from './marques';
-import { defile, tournerLaPage, type LecteurDeTable } from './pages';
+import { defile, enLigne, tournerLaPage, type LecteurDeTable } from './pages';
 import {
   champ,
   ecrireLeCode,
@@ -115,8 +115,13 @@ export const elementDe = <T extends Element['type']>(els: readonly Element[], ty
 /** Les attributs du bouton `b` sur la pièce du kit qui le porte : son id, son jeu (`jeuDuClic`), aucun s'il est refusé, et
  *  son aperçu. MyEdO/game#7525 */
 export const gesteDuBouton = (b: Bouton) => `${designe('bouton', b.id)} ${b.refus === null ? joue(b.jeu) : 'aria-disabled="true"'}${apercuDe(b.apercu)}`;
+/** Le texte de la ligne `l`, échappé, le Markdown d'une prose rendu. */
+export const texteDeLigne = (l: Ligne): string => (l.markdown ? enLigne(l.texte) : esc(l.texte));
 /** Le texte de la ligne `l`, ce qu'elle nomme au survol ; ses points médians en séparateurs. */
-export const texteSurvole = (l: Ligne): string => (l.apercu ? `<span${apercuDe(l.apercu)}>${auxSeparateurs(l.texte)}</span>` : auxSeparateurs(l.texte));
+export const texteSurvole = (l: Ligne): string => {
+  const texte = l.markdown ? texteDeLigne(l) : auxSeparateurs(l.texte);
+  return l.apercu ? `<span${apercuDe(l.apercu)}>${texte}</span>` : texte;
+};
 /** Les attributs du bouton `b` (`gesteDuBouton`) et son refus en bulle. */
 export const gesteOuRefus = (b: Bouton) => `${gesteDuBouton(b)}${b.refus ? ` data-bulle="${esc(b.refus)}"` : ''}`;
 /** Les attributs de l'élément `e` qui se presse sans jouer : désigné (`designe`), l'hôte le tient pressé (`pressee`) et
@@ -368,7 +373,7 @@ function element(e: Element, d: DessinsDeLHote): string {
     case 'ligne':
       if (e.enjeu) return `<span ${designe('ligne', e.id, e.ton, e.detail)} data-enjeu>${etiquette({ texte: esc(e.texte), teinte: TEINTE[e.ton] })}</span>`;
       if (e.prix) return `<div ${designe('ligne', e.id, e.ton, e.detail)}>${glose({ texte: `${esc(e.libellePrix ?? '')} <del>${esc(e.prix.de)}</del> → <strong>${esc(e.prix.vers)}</strong>` })}</div>`;
-      return `<div ${designe('ligne', e.id, e.ton, e.detail)}${apercuDe(e.apercu)}>${glose({ texte: esc(e.texte), variante: e.ton === 'echec' || e.ton === 'alerte' ? 'avertissement' : 'courante' })}</div>`;
+      return `<div ${designe('ligne', e.id, e.ton, e.detail)}${apercuDe(e.apercu)}>${glose({ texte: texteDeLigne(e), variante: e.ton === 'echec' || e.ton === 'alerte' ? 'avertissement' : 'courante' })}</div>`;
     case 'puce': return genreDe(e.id) ? mentionDe(e, genreDe(e.id)!) : e.jeu
       ? plaque(esc(e.libelle), gesteDeLaPuce(e), { taille: 'petite', prix: e.valeur === null ? '' : esc(e.valeur), titre: esc(e.detail ?? '') })
       : `<span ${designe('puce', e.id, e.ton, e.detail)}${apercuDe(e.apercu)}>${etiquette({ texte: esc(e.libelle), teinte: TEINTE[e.ton], ...(e.valeur === null ? {} : { valeur: esc(e.valeur) }) })}</span>`;

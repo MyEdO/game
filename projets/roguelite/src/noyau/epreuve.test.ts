@@ -7,6 +7,7 @@ import { EPREUVES } from '../jeu';
 import { groupeDeTrois as groupe } from '../jeu/groupe.testkit';
 import { COND, hasCondition, poserLEtat } from '../../../../src/engine/conditions';
 import { testValue } from '../../../../src/noyau';
+import { poserLesBlessures } from '../../../../src/engine/characteristics';
 
 const { fouiller, desarmer } = EPREUVES.tresor.actions;
 const FOUILLE = fouiller.epreuve;
@@ -48,7 +49,7 @@ describe('jouerLEpreuve — la cache piégée jouée par le noyau', () => {
   });
 
   it('un héros seul : il jette, et le piège ne frappe que lui, même à 2 Blessures', () => {
-    const seul = () => { const c = groupe()[2]; c.wounds.current = 2; return [c]; };
+    const seul = () => { const c = groupe()[2]; poserLesBlessures(c, { ...c.wounds, current: 2 }); return [c]; };
     const r = resolue(jouerLEpreuve(seul(), FOUILLE, graineOu(false, (g) => jouerLEpreuve(seul(), FOUILLE, g))));
     expect(r.testeur).toBe(seul()[0].id);
     expect(r.groupe).toHaveLength(1);
@@ -108,7 +109,7 @@ describe('jouerLEpreuve — la cache piégée jouée par le noyau', () => {
   });
 
   it('un héros qui saigne jette d’abord : le temps de l’action court après le Test (#2689)', () => {
-    const saigne = groupe()[1]; saigne.wounds.current = 2; poserLEtat(saigne, COND.hemorragique, 2, catalogueDuProcessus(), { auteur: null });
+    const saigne = groupe()[1]; poserLesBlessures(saigne, { ...saigne.wounds, current: 2 }); poserLEtat(saigne, COND.hemorragique, 2, catalogueDuProcessus(), { auteur: null });
     for (const g of [1, 2, 3]) {
       const issue = jouerLEpreuve([saigne], DESARMER, g);
       expect(issue).toHaveProperty('reussite');

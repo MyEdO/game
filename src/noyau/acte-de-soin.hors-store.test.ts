@@ -14,7 +14,7 @@ import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { initialNet } from './etat';
 import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { currentTargetingMode } from './targetingModes';
 import { dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
 import { traumaAuxDes } from '../engine/trauma.testkit';
@@ -101,7 +101,7 @@ describe('l’acte de l’infirmerie, choisi puis joué par « Soigner »', () =
 
   it('offre du PNJ absente : refusée, dit « Barbier ne propose pas cet acte. »', () => {
     poser([saignant({ wounds: blessuresDeBase(12, 4) })], { npc: BARBIER });
-    creditBourse(banc.getState, banc.setState, 'p', { gold: 5, silver: 0, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, 'p', { gold: 5, silver: 0, brass: 0 });
     expect(soinTenu(banc.getState())?.mode).toBe('blessures');
     reglerLeSoin(banc, 'acte', 'hemorragique');
     expect(soinTenu(banc.getState())?.mode).toBe('blessures');
@@ -151,7 +151,7 @@ describe('l’acte de l’infirmerie, choisi puis joué par « Soigner »', () =
 
   it('coop : l’acte refusé d’un invité ne se dit pas au journal de l’hôte', () => {
     poser([hero({ id: 'p', label: 'Patient', skills: [], wounds: blessuresDeBase(12, 4) })], { npc: BARBIER });
-    creditBourse(banc.getState, banc.setState, 'p', { gold: 5, silver: 0, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, 'p', { gold: 5, silver: 0, brass: 0 });
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { p: 1 }, slots: [1, 1, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' } }, journal: [] } as never);
     expect(appliquerLIntentionDUnSiege(banc.getState, 1, 'fenetreChoisir', ['infirmerie', 'acte', 'hemorragique'])).toBe('appliquee');
     expect(soinTenu(banc.getState())?.mode).toBe('blessures');

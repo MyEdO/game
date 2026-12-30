@@ -34,6 +34,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 /**
  * #989 — la Défense se SURFACE dès qu'un siège humain QUELCONQUE possède le défenseur : le pilote de
@@ -362,7 +363,7 @@ describe('#989 R4 — Maladresse du défenseur : UN helper, MÊME ordre (après 
   /** Joue une attaque pilotée jusqu'au bout ; `wounds` = Blessures du héros AVANT le coup. */
   function playToFumble(seed: number, wounds: number) {
     const { enemy, hero } = setup({ x: 1, y: 0 }, [sword], { gmSeat: 0 });
-    hero.wounds.current = wounds;
+    poserLesBlessures(hero, { ...hero.wounds, current: wounds });
     const g = banc.getState;
     seedBattleRng(seed);
     openAttackCascade(g, banc.setState, { attackerId: enemy.id, targetId: hero.id, location: null, result: null, weaponUid: 'sw' }, 'Attaque', 'action/attaquer');

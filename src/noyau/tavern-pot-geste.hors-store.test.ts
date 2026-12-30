@@ -9,7 +9,7 @@ import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catal
 import { garanti } from '../lib/garanti';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { seedBattleRng } from './battleRng';
 import { entreeDeCompte, entreeDeJalon, type CompteDeFlux, type EntreeDuJournal } from '../engine/journal';
 import { dePoseDe } from '../engine/journal.testkit';
@@ -60,7 +60,7 @@ function tableDeTrois() {
   const s0 = combattantDeTest({ id: 's0', label: 'Siège zéro', kind: 'heros' });
   const s1 = combattantDeTest({ id: 's1', label: 'Siège un', kind: 'heros' });
   banc.setState({ battle: null, party: [s0, s1], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
-  for (const h of [s0, s1]) creditBourse(get, banc.setState, h.id, { gold: 0, silver: 0, brass: 3000 });
+  for (const h of [s0, s1]) verserEnBourse(get, banc.setState, h.id, { gold: 0, silver: 0, brass: 3000 });
   get().jouerALaTaverne(s0.id, { gameId: POT, opponent: { kind: 'heros', id: s1.id }, stakeBrass: 10, tablePlayers: 3 });
   const n = get().journal.length;
   get().jetRegler('cascade', 'choix', '7', cur().id);
@@ -140,7 +140,7 @@ describe('jeu de mise : le geste du joueur, une seule voix par issue (C16-C17e, 
     const s0 = combattantDeTest({ id: 's0', label: 'Siège zéro', kind: 'heros' });
     const s1 = combattantDeTest({ id: 's1', label: 'Siège un', kind: 'heros' });
     banc.setState({ battle: null, party: [s0, s1], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
-    for (const h of [s0, s1]) creditBourse(get, banc.setState, h.id, { gold: 0, silver: 0, brass: 3000 });
+    for (const h of [s0, s1]) verserEnBourse(get, banc.setState, h.id, { gold: 0, silver: 0, brass: 3000 });
     get().jouerALaTaverne(s0.id, { gameId: REPRISE, opponent: { kind: 'heros', id: s1.id }, stakeBrass: 10, tablePlayers: 3 });
     get().jetRegler('cascade', 'choix', '7', cur().id);
     get().jetValider('cascade');
@@ -169,7 +169,7 @@ describe('jeu de mise : l’arrêt et le pot vide sont des jalons (C23, C24 ; NA
     const s0 = combattantDeTest({ id: 's0', label: 'Siège zéro', kind: 'heros' });
     const s1 = combattantDeTest({ id: 's1', label: 'Siège un', kind: 'heros' });
     banc.setState({ battle: null, party: [s0, s1], journal: [], tavernGames: null, pendingCascade: null, sequence: null });
-    bourses.forEach((brass, i) => { if (brass) creditBourse(get, banc.setState, [s0, s1][i].id, { gold: 0, silver: 0, brass }); });
+    bourses.forEach((brass, i) => { if (brass) verserEnBourse(get, banc.setState, [s0, s1][i].id, { gold: 0, silver: 0, brass }); });
     get().jouerALaTaverne(s0.id, { gameId: jeu, opponent: { kind: 'heros', id: s1.id }, stakeBrass: mise, tablePlayers: 2 });
   }
 

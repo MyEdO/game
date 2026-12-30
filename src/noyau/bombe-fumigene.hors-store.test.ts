@@ -25,6 +25,7 @@ import { draineCascade, type PoseDe } from './cascade.testkit';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 /**
  * Fumigène (LRCC 21 l.157, #4202) : lancée par le chemin d'attaque à distance ordinaire, Dégâts « – » ;
@@ -219,7 +220,7 @@ describe('zone posée par un effet « à la mort » (onSlain)', () => {
     banc.recomposer(catalogueDeTest({ ...livre, 'traits.json': [...(livre['traits.json'] ?? []), trait] }));
     poserLaBataille([lanceur(arme(LIEN)), { ...cible(), traits: [{ id: trait.id }] }]);
     const [, e] = acteurs();
-    e.wounds.current = 0;
+    poserLesBlessures(e, { ...e.wounds, current: 0 });
     e.dead = true;
     constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
     draineCascade(banc.getState, 20);

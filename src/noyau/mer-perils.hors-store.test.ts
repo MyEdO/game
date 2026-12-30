@@ -7,7 +7,7 @@ import { runSeaDay } from './voyageEnMer/journee';
 import { heurterLePeril, entrerDansLeTourbillon } from './voyageEnMer/perils';
 import { buildOverspeedSteps } from './voyageEnMer/allure';
 import { modificateurDeDifficulte } from '../engine/types';
-import { effectiveChar } from '../engine/characteristics';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { emptyScene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import type { CascadeStep } from './pendings/cascade';
@@ -435,7 +435,7 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 62 l.11-32
 
   it('applier mer-survitesse : échec du Test de Résistance → Dégâts de coque = damage + X (X = DR négatifs), routés par damageVesselHull (#296)', () => {
     const plan = planWithSea();
-    plan.vehicle!.wounds.current = plan.vehicle!.wounds.max;
+    poserLesBlessures(plan.vehicle!, { ...plan.vehicle!.wounds, current: plan.vehicle!.wounds.max });
     const before = plan.vehicle!.wounds.current;
     apply('mer-survitesse', -5, false, { overspeedDamage: 1 }); // ligne M+5 : 1+X, X=5 → 6, moins le BE 4 de la coque
     expect(get().travelPlan!.vehicle!.wounds.current).toBe(before - 2);
@@ -444,7 +444,7 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 62 l.11-32
 
   it('applier mer-survitesse : succès → aucun Dégât', () => {
     const plan = planWithSea();
-    plan.vehicle!.wounds.current = plan.vehicle!.wounds.max;
+    poserLesBlessures(plan.vehicle!, { ...plan.vehicle!.wounds, current: plan.vehicle!.wounds.max });
     const before = plan.vehicle!.wounds.current;
     expect(apply('mer-survitesse', 3, true, { overspeedDamage: 1 })).toBeUndefined();
     expect(get().travelPlan!.vehicle!.wounds.current).toBe(before);

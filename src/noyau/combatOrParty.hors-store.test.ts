@@ -6,6 +6,7 @@ import { etatInitialDuJeu, type Jeu } from './etat';
 import type { Combatant } from '../engine/types';
 import { poserLeCombat } from './combatOrParty.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 
@@ -45,7 +46,7 @@ describe('combatOrParty — base des actions joueur combat ⇄ hors combat', () 
     });
     it('allié blessé en mode SOIN → action (le mode cible les alliés soignables)', () => {
       const { ally } = combat({ action: 'soins' });
-      ally.wounds.current = Math.max(0, ally.wounds.max - 3); // soignable
+      poserLesBlessures(ally, { ...ally.wounds, current: Math.max(0, ally.wounds.max - 3) }); // soignable
       banc.setState({ battle: { ...banc.getState().battle! } });
       expect(combatantClickActs(banc.getState, ally)).toBe(true);
     });

@@ -8,6 +8,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { tirDOrigine } from '../engine/tests.testkit';
 import { cibleDuJetDeCombat, evaluateTest } from '../engine/tests';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -31,7 +32,7 @@ function combat(current: number): { H: Combatant; cible: Combatant } {
   const b = banc.getState().battle!;
   const H = b.combatants.find((c) => c.kind === 'heros')!;
   const cible = b.combatants.find((c) => c.kind === 'ennemi')!;
-  cible.wounds = blessuresDeBase(20, current, cible);
+  poserLesBlessures(cible, blessuresDeBase(20, current, cible));
   cible.important = true;
   return { H, cible };
 }

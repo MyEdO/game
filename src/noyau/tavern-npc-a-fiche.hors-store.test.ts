@@ -23,7 +23,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { findTavernGameById } from '../engine/tavernGame';
 import { jouerALaTaverne, refusDAdversaire, refusDeJouer, tavernGameValue, tavernNpcOffers, taverneEnVue } from './tavernFlow';
 import { type TavernPayload } from './taverne/partie';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { nomDe } from '../engine/nom';
 import { sceneNpc } from './monde/sceneNpc';
 import { activeSequence, sequenceBoardOf } from './sequenceCore';
@@ -125,7 +125,7 @@ describe('#1279 S4-b — l’adversaire de taverne à FICHE', () => {
   it.each(['al-zahr', 'imperatrice-ecarlate'] as const)('%s : le PNJ s’assied en habitué de la salle, dont la mise suit toujours', (gameId) => {
     poseScene([pnjDeScene('pnj-plantule', 'Plantule', 55)]);
     const challenger = get().party[0]!;
-    creditBourse(get, set, challenger.id, { gold: 0, silver: 0, brass: 100 });
+    verserEnBourse(get, set, challenger.id, { gold: 0, silver: 0, brass: 100 });
     jouerALaTaverne(get, set, challenger.id, { gameId, opponent: { kind: 'pnj', id: 'pnj-plantule' }, stakeBrass: 10 });
     const p = activeSequence<TavernPayload>(get)!.chargeUtile;
     expect(p.seats!.map((s) => [s.label, s.hero])).toEqual([[nomDe(challenger), true], ['Plantule', false]]);

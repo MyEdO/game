@@ -7,6 +7,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -58,7 +59,7 @@ describe('Frénésie héros — cible imposée et déplacement contraint', () =>
     const { H, E1, E2 } = setup();
     H.talents = [...H.talents, { talentId: 'beni', spec: 'sigmar', times: 1 }];
     E1.groups = ['nain'];
-    E1.wounds = { ...E1.wounds, current: 1 };
+    poserLesBlessures(E1, { ...E1.wounds, current: 1 });
     E2.pos = { x, y: 10 };
     expect(cibleImposee(banc.getState(), () => voileDuLieu(banc.getState(), H), H, banc.getState().catalogue)?.id).toBe({ E1, E2 }[attendue].id);
   });

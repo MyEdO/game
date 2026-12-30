@@ -9,7 +9,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } 
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { removeActiveEffects } from '../engine/conditions';
 import { detachMutation } from '../engine/corruption';
-import { effectiveArmourAt } from '../engine/characteristics';
+import { effectiveArmourAt, poserLesBlessures } from '../engine/characteristics';
 import { deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -315,7 +315,7 @@ describe('les mutations et la Corruption d’une bête possédée (#6268)', () =
     const uid = acquerir(DOTEE);
     const c = rencontrer(uid);
     const avant = c.wounds.max;
-    c.wounds = { ...c.wounds, current: 5 };
+    poserLesBlessures(c, { ...c.wounds, current: 5 });
     appliquer(c, [{ op: 'rollMutation', table: { id: table }, duration: 'permanent' } as unknown as GameOp]);
     const { current, max } = c.wounds;
     expect(mutations(c), 'prémisse').toEqual([mutation]);

@@ -8,7 +8,7 @@ import type { Combatant, Weapon } from '../../engine/types';
 import type { SizeCategory } from '../../engine/size';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { COND, poserLEtat, stacks } from '../../engine/conditions';
-import { bonus, bonusDeForce, effectiveChar } from '../../engine/characteristics';
+import { bonus, bonusDeForce, effectiveChar, poserLesBlessures } from '../../engine/characteristics';
 import { echelleDe } from '../../geometry/grid';
 import { cleDeTour } from '../etat';
 import { armerLaSuite } from './tourDeLIA';
@@ -320,7 +320,7 @@ describe.each(COEURS)('La Charge de la Cavalerie de choc, au cœur %s', (coeur, 
       const id = charge();
       rate('a');
       armer('a', 300);
-      vif('monture').wounds.current = 1;
+      poserLesBlessures(vif('monture'), { ...vif('monture').wounds, current: 1 });
       vif('monture').armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
       vif('monture').characteristics['capacite-de-combat'] = -100;
       const { frappe } = charger();

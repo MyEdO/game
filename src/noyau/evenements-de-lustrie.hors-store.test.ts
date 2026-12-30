@@ -35,7 +35,8 @@ import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { bourseOf } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
 import { estVivante } from '../engine/possession';
-import { conditionCtxDe, creditBourse } from './bourseFlow';
+import { conditionCtxDe } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import type { FavorLevel } from '../engine/favor';
 import { refusDeLOffreDuService, servicesDuLieu } from './lieuFlow';
 import { devisDeCloture } from './verdictsDInterlude/cloture';
@@ -599,7 +600,7 @@ describe('les Faveurs situées et la dette rappelée (Lustria 87 l.31, l.83)', (
     const extorquer = (...reponses: ('oui' | 'non')[]) => {
       const banc = monter({ services: etablissements(FERME, 1) });
       draineCascade(ouvrir(banc).getState, 50, poser());
-      creditBourse(banc.getState, banc.setState, 'colon', fromBrass(4800));
+      verserEnBourse(banc.getState, banc.setState, 'colon', fromBrass(4800));
       jouer(banc, extorsion);
       draineCascade(banc.getState, 20, undefined, () => reponses.shift());
       return [4800 - toBrass(bourseOf(banc.getState().party[0])), banc.getState().favors.map((f) => [f.niveau, f.sens, f.owedTo, f.lieu]), colonie(banc).services?.length ?? 0];

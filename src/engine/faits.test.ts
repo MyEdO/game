@@ -144,14 +144,26 @@ describe('applyOps rend ses faits en entrées', () => {
     }] });
   };
 
-  it('la pile perdue se dit par EXACTEMENT un fait de possession, au nombre de ses unités, sous sa source (CRB 047 l.69)', () => {
+  it('l’un de ses Biens, c’est un achat de la liste des prix : d’une pile d’objets un seul part, d’un carquois un lot de douze (CRB 047 l.69 ; LDB 62 l.113)', () => {
     const catalogue = catalogueDeLaBabiole();
     const c = heros();
     appliquer([{ op: 'giveTrapping', objet: { id: 'babiole-de-fixture' } }], c, { catalogue });
-    c.items = c.items!.map((i) => ({ ...i, qty: 12 }));
+    c.items = c.items!.map((i) => ({ ...i, qty: 5 }));
     const a = appliquer([{ op: 'objetPerdu', tirage: 'plusPrecieux' }], c, { catalogue, label: 'Impayés' });
     expect(a).toEqual([expect.objectContaining({ sorte: 'fait', source: { libelle: 'Impayés' } })]);
-    expect(faitsDe(a)).toEqual([{ genre: 'possession', ...sur, objet: { trapping: 'babiole-de-fixture', nom: 'Babiole de la fixture' }, valeur: -12 }]);
+    expect(faitsDe(a)).toEqual([{ genre: 'possession', ...sur, objet: { trapping: 'babiole-de-fixture', nom: 'Babiole de la fixture' }, valeur: -1 }]);
+    expect(c.items!.map((i) => i.qty)).toEqual([4]);
+
+    const archer = heros();
+    archer.items = [];
+    appliquer([{ op: 'giveTrapping', objet: { id: 'fleche' } }], archer);
+    archer.items = archer.items!.map((i) => ({ ...i, qty: 30 }));
+    for (const reste of [18, 6]) {
+      expect(faitsDe(appliquer([{ op: 'objetPerdu', tirage: 'auHasard' }], archer))).toMatchObject([{ genre: 'possession', objet: { trapping: 'fleche' }, valeur: -12 }]);
+      expect(archer.items!.map((i) => i.qty)).toEqual([reste]);
+    }
+    expect(faitsDe(appliquer([{ op: 'objetPerdu', tirage: 'auHasard' }], archer)), 'moins d’un lot : tout ce qui reste').toMatchObject([{ valeur: -6 }]);
+    expect(archer.items).toEqual([]);
   });
 
   it('`plusLourds` : les objets les plus lourds partent, l’équipé en dernier, jusqu’à l’Encombrement gardé (Lustria 83 l.120)', () => {

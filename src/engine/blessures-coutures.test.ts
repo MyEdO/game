@@ -8,7 +8,7 @@ import type { ActiveEffect, Combatant } from './types';
 import type { Applique } from './faits';
 import { blesseDeTest, combattantDeTest, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { livreDesPorteurs, PORTEURS_DU_CATALOGUE } from './porteursDuCatalogue.testkit';
-import { blessuresPosees, blessuresReconciliees } from './characteristics';
+import { blessuresPosees, blessuresReconciliees, poserLesBlessures } from './characteristics';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 /**
@@ -85,7 +85,7 @@ describe('`applyActiveEffect` et `removeActiveEffects`', () => {
     const c = blesse();
     applyActiveEffect(c, effet({ attrMods: { wounds: -3 } }), [], cat);
     expect(c.wounds).toMatchObject({ max: 9, current: 7 });
-    c.wounds = { ...c.wounds, current: 2 };
+    poserLesBlessures(c, { ...c.wounds, current: 2 });
     removeActiveEffects(c, () => true, [], cat);
     expect(c.wounds).toMatchObject({ max: 12, current: 5 });
     applyActiveEffect(c, effet({ attrMods: { wounds: -6 } }), [], cat);

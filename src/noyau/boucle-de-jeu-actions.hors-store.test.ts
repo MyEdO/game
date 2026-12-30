@@ -25,6 +25,7 @@ import { attaquePosee, lancerLAttaque } from './attaque.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { banc, poserLeBancDeJeu } from './boucleDeJeu.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 poserLeBancDeJeu();
 
@@ -317,7 +318,7 @@ describe('Actions de combat au banc : incanter, attaquer, défendre, charger', (
     let st = banc.getState();
     const H = st.battle!.combatants.find((c) => c.kind === 'heros')!;
     const E = st.battle!.combatants.find((c) => c.kind === 'ennemi')!;
-    E.wounds = blessuresDeBase(99, 99, E); // survit à la touche → le lien d'engagement reste observable
+    poserLesBlessures(E, blessuresDeBase(99, 99, E)); // survit à la touche → le lien d'engagement reste observable
     H.pos = { x: E.pos!.x - 1, y: E.pos!.y };
     const turn = st.battle!.order.indexOf(H.id);
     banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 99, movedPreAction: false, acted: false } });

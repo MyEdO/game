@@ -13,7 +13,7 @@ import { applyOps } from '../engine/ops';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { fromBrass } from '../engine/money';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { pointsDesEffets } from '../engine/auStatut.testkit';
 
 let banc: Banc;
@@ -24,7 +24,7 @@ describe('statusMod (LDB 23 l.226-232) — Standing temporaire « pour la procha
     const a = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
     banc.setState({ party: [a], battle: null, interlude: null, bank: [], pendingOrders: [], journal: [] });
     banc.getState().lancerLaScene(testScene());
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(1000));
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(1000));
   });
 
   it('0 excédent : sans capacité, Standing = base de Carrière (aucun effet actif)', () => {

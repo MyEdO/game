@@ -518,7 +518,7 @@ export function cloneSousLesOps(
   const autre = (x: Combatant | undefined): Combatant | undefined => (x && x.id !== c.id ? structuredClone(x) : x && clone);
   const caster = autre(auteur) ?? clone;
   const des = new Map<string, number>();
-  const ctx = { idNeuf: fabriqueLocale('simulation'), caster, auteurId: caster.id, victime: autre(victime), source, catalogue: cat, location, defaultDurationRounds: rounds, onTempsDeMaladie: () => {}, onTestImpose: () => {}, ...drs, des };
+  const ctx = { idNeuf: fabriqueLocale('simulation'), caster, auteurId: caster.id, victime: autre(victime), source, catalogue: cat, location, defaultDurationRounds: rounds, onTempsDeMaladie: () => {}, onTestImpose: () => {}, onCorruptionExposure: () => {}, ...drs, des };
   for (let demandes = demandesDeDes(ops, clone, { ...ctx }); demandes.length; demandes = demandesDeDes(ops, clone, { ...ctx }).filter((d) => !des.has(d.cle))) {
     for (const { cle, spec } of demandes) des.set(cle, totalDuDe(spec, naturel(spec)));
   }

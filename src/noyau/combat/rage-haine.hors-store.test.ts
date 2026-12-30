@@ -25,6 +25,7 @@ import { mirrorPools } from '../../engine/advantagePool';
 import type { Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { defenseEnCours } from './oppositionDuCoup';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 const GROUPE = 'engages-de-test';
 const pose = (type: string, cible?: string) => [{ trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [
@@ -186,7 +187,7 @@ describe('Rage : l’IA (#5042)', () => {
   it('« Rage : Frénésie » garde l’Action : l’IA la joue et porte l’Action plus l’attaque gratuite de Frénésie (LDB 21 l.33)', () => {
     const { H, E } = duel('E', 3);
     H.aiControlled = true;
-    H.wounds = blessuresDeBase(200, 200, H);
+    poserLesBlessures(H, blessuresDeBase(200, 200, H));
     E.psychState = [{ type: 'haine', cible: ciblePsy.groupe(GROUPE), active: true, lastTestRound: 1 }];
     banc.setState({ battle: { ...g().battle! } });
     expect(buildAiInput(E, g).manoeuvresSurSoiOffertes).toEqual([FRENESIE]);

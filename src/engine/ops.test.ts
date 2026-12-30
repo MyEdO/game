@@ -21,7 +21,7 @@ import { isUnarmed } from './items/arme';
 import { itemFromTrappingById } from './items/gabarit';
 import { itemFromGive } from './items/don';
 import { loadoutSetSlot } from './items/lots';
-import { effectiveChar, blessuresPosees } from './characteristics';
+import { effectiveChar, blessuresPosees, poserLesBlessures } from './characteristics';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { spellOps } from './flowCore';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -632,7 +632,7 @@ describe('applyActiveEffect — pose réelle (applyOps charMod) puis effectiveCh
 
   it('buff de F/E/FM recale les Blessures max (LDB 06 l.682)', () => {
     const c = hero();
-    c.wounds = blessuresPosees(c, undefined, undefined, cat);
+    poserLesBlessures(c, blessuresPosees(c, undefined, undefined, cat));
     expect(c.wounds.max).toBe(14); // 3 + 2×4 + 3
     applyActiveEffect(c, { label: 'Vigueur', characteristic: 'endurance', bonus: 10, duration: { scale: 'rounds', left: 6 } }, [], cat);
     expect(c.wounds.max).toBe(16); // E 45→55 : BE 4→5 → +2 PB (2×BE)
@@ -697,11 +697,8 @@ describe("op:'corruptionExposure' — Test d'Exposition (LDB 19 l.29)", () => {
     expect(seen).toEqual([[c, 'mineure', 'physique']]);
     expect(lines).toEqual([entreeDeNarration(fixtureText('ouvert'))]);
   });
-  it('sans crochet (moteur pur) : le Test dû est dit par le jalon `corruption`, au niveau, sans être joué', () => {
-    const c = hero();
-    const lines = applyOps(c, [{ op: 'corruptionExposure', niveau: 'moderee', nature: 'physique' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
-    expect(lines).toEqual([{ sorte: 'jalon', jalon: { flux: 'corruption', moment: 'ouverture', porteur: { id: c.id, nom: nomDe(c) }, test: 'exposition', niveau: 'moderee' } }]);
-    expect(c.corruption ?? 0).toBe(0);
+  it('sans crochet : l’op lève au lieu de taire le Test', () => {
+    expect(() => entreesDe(hero(), [{ op: 'corruptionExposure', niveau: 'moderee', nature: 'physique' }])).toThrow('porte du Test d’Exposition');
   });
 });
 

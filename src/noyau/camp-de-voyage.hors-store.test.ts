@@ -22,6 +22,7 @@ import { documentDeProjet, parseProject, type WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
 import { gesteDuReglage, reglageDuChoix } from './reglages';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const depart = emptyScene('depart-camp', 10, 10);
 const arrivee = emptyScene('arrivee-camp', 10, 10);
@@ -51,7 +52,7 @@ function preparerVoyage(options: {
     id: 'marcheur', label: 'Marcheur', kind: 'heros', characteristics: { intelligence: 40 },
     skills: [{ id: 'guerison', characteristic: 'intelligence', advances: 10 }],
   });
-  if (options.egratigne) marcheur.wounds = { ...marcheur.wounds, current: marcheur.wounds.max - 1 };
+  if (options.egratigne) poserLesBlessures(marcheur, { ...marcheur.wounds, current: marcheur.wounds.max - 1 });
   if (options.fatigue) poserLEtat(marcheur, 'extenue', 1, catalogueDuProcessus());
   if (options.malaise) {
     contractDiseaseOnce(marcheur, 'rhume-commun', auxDes(deFixe(5), catalogue), { incubation: 'instant' }, catalogue);

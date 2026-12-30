@@ -1,7 +1,7 @@
 import type { Weapon } from '../../engine/types';
 import type { SuiteDeCorruption } from '../../engine/corruption';
 
-/** Charge SÉRIALISABLE d'une étape de garde (`rollSeam.gardeDeDeuxJets`) : la déclaration de l'étape doublée, à table
+/** Charge SÉRIALISABLE d'une étape de garde (`etapesATable.gardeDeDeuxJets`) : la déclaration de l'étape doublée, à table
  *  ou à dé nu, sans dé posé, et les deux jets tirés au montage. MSRC 61 l.181 ; CRB 021 l.141 */
 export type PendingDeuxJets =
   | { etape: import('../etapesATable').TableSpec; jets: import('../etapesATable').DeuxJets }

@@ -26,7 +26,8 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { creditBourse, payerLePrix, refusDuPrix, resoudreLePrix } from './bourseFlow';
+import { payerLePrix, refusDuPrix, resoudreLePrix } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { ecrireLePorteur, laBeteEnJeu, porteurParId } from './monde/combatants';
 import { projeterLaBete, spawnEnemy } from './monde/spawn';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
@@ -243,7 +244,7 @@ describe('un familier devant un Rituel de familier (VDM 12 l.151-153)', () => {
     const p = nee(SORTS);
     const { banc } = ouvrir({ ...p, items: [...p.items, objet('baton-de-combat', 'sien')] });
     banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, items: [objet('baton-de-combat', 'du-maitre')] })) }));
-    creditBourse(banc.getState, banc.setState, 'pos-7', { gold: 0, silver: 0, brass: 10 });
+    verserEnBourse(banc.getState, banc.setState, 'pos-7', { gold: 0, silver: 0, brass: 10 });
     const prix = () => resoudreLePrix(banc.getState(), { montant: { brass: 4 }, objets: [{ objet: { id: 'baton-de-combat' }, count: 2 }], payeur: 'heros' }, 'pos-7');
     expect(payerLePrix(banc.getState, banc.setState, prix(), { libelle: fixtureText('essai') })).toBeNull();
     const maitre = banc.getState().party[0];
@@ -301,7 +302,7 @@ describe('les gestes de héros devant une bête', () => {
 
   it('ce qu’elle gagne va à la Bourse de son propriétaire', () => {
     const { banc } = ouvrir(nee(COMBAT));
-    creditBourse(banc.getState, banc.setState, 'pos-7', { gold: 3, silver: 0, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, 'pos-7', { gold: 3, silver: 0, brass: 0 });
     expect(bourseInstanceOf(banc.getState().party[0])?.money).toMatchObject({ gold: 3 });
   });
 

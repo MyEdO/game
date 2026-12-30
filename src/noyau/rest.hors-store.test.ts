@@ -35,6 +35,7 @@ import { garanti } from '../lib/garanti';
 import { scenario as scenarioDeVoyage } from '../scenes/test-scenarios/voyage';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, REGLES_DE_GUERISON, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { draineEtapes } from './cascade.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -287,7 +288,7 @@ describe('reposerLeGroupe (store) — « Dormir jusqu’à l’aube »', () => {
 
   it('un Empoisonné à 0 Blessure ne récupère pas, et la nuit dit pourquoi (LDB 16 l.74)', () => {
     const c = hero({ conditions: [{ id: 'empoisonne', value: 1 }] });
-    c.wounds.current = 0;
+    poserLesBlessures(c, { ...c.wounds, current: 0 });
     const sans: EntreeDuJournal = { sorte: 'sansObjet', nom: nomDe(c), raison: { motif: 'sansRecuperation', cause: 'soinBloque' } };
     expect(nuitDe(c)).toEqual({ log: [sans], tests: [] });
   });

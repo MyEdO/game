@@ -14,6 +14,7 @@ import { hasFreeWeaponAttack } from './refusDuTour';
 import { setCadence } from '../engine/cadence';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { draineEtapes } from './cascade.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const CAT = catalogueDuBanc();
 
@@ -35,7 +36,7 @@ describe('Frénésie — attaque gratuite d’un héros (Auto-combat)', () => {
     const foe = b.combatants.find((c) => c.kind === 'ennemi' && !c.dead)!;
     hero.psychState = [{ type: 'frenesie' } as never];   // frénétique → attaque libre d'Arme (LDB 21 l.33)
     foe.pos = { x: hero.pos!.x + 1, y: hero.pos!.y };      // ennemi AU CONTACT (cible de l'attaque gratuite)
-    foe.wounds = blessuresDeBase(99, 99, foe);  // survit pour qu'on mesure l'attaque, pas la mort
+    poserLesBlessures(foe, blessuresDeBase(99, 99, foe));  // survit pour qu'on mesure l'attaque, pas la mort
     banc.setState({ battle: { ...b, turn: b.order.indexOf(hero.id), acted: true } }); // son tour, l'Action prise (LDB 21 l.33)
     return { heroId: hero.id, foeId: foe.id };
   }

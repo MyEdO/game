@@ -25,7 +25,7 @@ import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { applyOps } from '../engine/ops';
 import { immuniseAuxCritiques } from '../engine/immunites';
 import type { EntreeDuJournal } from '../engine/journal';
-import { effectiveArmourAt } from '../engine/characteristics';
+import { effectiveArmourAt, poserLesBlessures } from '../engine/characteristics';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { spawnEnemy, type SpawnExtras } from './monde/spawn';
@@ -117,7 +117,7 @@ function setup() {
   const E = enemies[0];
   H.pos = { x: 10, y: 10 };
   E.pos = { x: 11, y: 10 };
-  E.wounds = blessuresDeBase(40, 40, E);
+  poserLesBlessures(E, blessuresDeBase(40, 40, E));
   E.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
   E.characteristics.agilite = 1;
   E.skills = E.skills.filter((s) => s.id !== 'esquive');
@@ -428,7 +428,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
     visee.pos = { x: 14, y: 10 };
     prise.pos = { x: 14, y: 11 };
     E.pos = { x: 15, y: 10 };
-    E.wounds = blessuresDeBase(60, 60, E);
+    poserLesBlessures(E, blessuresDeBase(60, 60, E));
     H.engagedWith = [];
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, combatants: [H, E, visee, prise], order: [H.id, E.id, 'visee', 'prise'], turn: 0 } });
@@ -490,7 +490,7 @@ const ouvrirSur = (coeur: Coeur, quoi: string, { pb = 60, regles = {}, gabarits,
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
   const v = spawnEnemy({ presetCreature: entreeDe('creatures', quoi, cat)!, presetId: quoi, gabarits }, E.id, { ...E.pos! }, sourceDeLaGraine, undefined, cat);
   v.traits = [...(v.traits ?? []), ...traits] as never;
-  v.wounds = blessuresDeBase(60, pb, v);
+  poserLesBlessures(v, blessuresDeBase(60, pb, v));
   const b = banc.getState().battle!;
   banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.id === E.id ? v : c)) } });
   return { cat, H, v };

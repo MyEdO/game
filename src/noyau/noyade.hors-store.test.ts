@@ -12,6 +12,7 @@ import { applyEffects } from './effets/effets';
 import type { CascadeStep } from './pendings/cascade';
 import { draineEtapes } from './cascade.testkit';
 import { lesDesA } from './battleRng.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -27,7 +28,7 @@ const etat = (id: string, nom: string) => hasCondition(get().party.find((h) => h
  *  jouées, chaque lutteur au dé `lutte`. */
 function happer(party: Combatant[], pions: number, mains: number, lutte: number) {
   banc.setState({ party });
-  get().party[0].wounds.current = 3;
+  poserLesBlessures(get().party[0], { ...get().party[0].wounds, current: 3 });
   let etapes: CascadeStep[] = [];
   lesDesA(5, mains, () => {
     applyEffects(get, banc.setState, [

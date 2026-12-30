@@ -8,7 +8,7 @@ import { draineEtapes, type ChoisitCle } from './cascade.testkit';
 import { deuxCompagnies } from './compagnies.testkit';
 import { engage } from './creation/engagement.testkit';
 import { placeDuHeros } from './compagnies';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { jouerLesClotures } from './effets/suites';
 import { bourseOf } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
@@ -47,7 +47,7 @@ describe('devant les prédateurs, un allié', () => {
   it('disparaît au choix du joueur, avec sa bourse et ses biens', () => {
     const { banc } = partie('a', 'b');
     embaucher(banc, 'b', 'a');
-    creditBourse(banc.getState, banc.setState, 'b', fromBrass(500));
+    verserEnBourse(banc.getState, banc.setState, 'b', fromBrass(500));
     const avant = toBrass(bourseOf(placeDuHeros(banc.getState(), 'a')!.heros));
     const blessures = placeDuHeros(banc.getState(), 'a')!.heros.wounds.current;
     const etapes = bondir(banc, 'a', parGenre({ choixDeFlux: ALLIE }));
@@ -62,7 +62,7 @@ describe('devant les prédateurs, un allié', () => {
   it('se refuse à qui n’en a pas, et au salarié seul avec son patron', () => {
     const { banc } = partie('a', 'b');
     expect(lOption(bondir(banc, 'a', parGenre({ choixDeFlux: 'encaisser' }))).refus).toEqual({ motif: 'sansAllie' });
-    creditBourse(banc.getState, banc.setState, 'a', fromBrass(5000));
+    verserEnBourse(banc.getState, banc.setState, 'a', fromBrass(5000));
     banc.getState().recruterLeHeros(engage('m'), undefined, { aGages: true });
     expect(placeDuHeros(banc.getState(), 'm')?.heros.gages).toBeDefined();
     expect(lOption(bondir(banc, 'm', parGenre({ choixDeFlux: 'encaisser' }))).refus).toEqual({ motif: 'sansAllie' });
@@ -72,7 +72,7 @@ describe('devant les prédateurs, un allié', () => {
   it('se tient auprès de lui : celui d’une autre compagnie ne compte pas', () => {
     const { banc, candidats } = partie('a');
     banc.getState().recruterLeHeros(engage('r'), candidats);
-    creditBourse(banc.getState, banc.setState, 'r', fromBrass(5000));
+    verserEnBourse(banc.getState, banc.setState, 'r', fromBrass(5000));
     banc.getState().recruterLeHeros(engage('m'), candidats, { aGages: true });
     expect(placeDuHeros(banc.getState(), 'm')?.heros.gages).toBeDefined();
     expect(lOption(bondir(banc, 'a', parGenre({ choixDeFlux: 'encaisser' }))).refus).toEqual({ motif: 'sansAllie' });

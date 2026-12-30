@@ -1,5 +1,5 @@
 import type { Combatant, ItemInstance, HitLocation, Weapon } from '../types';
-import { blessuresReconciliees } from '../characteristics';
+import { blessuresReconciliees, poserLesBlessures } from '../characteristics';
 import { damageWeapon, isImprovised } from '../weaponDamage';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { armureOtee } from '../suspension';
@@ -60,7 +60,7 @@ export function rapprocherDesMutations<T>(c: Combatant, changer: () => T, a: App
     });
   }
   if (a) reconcilierLesBlessures(c, a, cat);
-  else c.wounds = blessuresReconciliees(c, cat);
+  else poserLesBlessures(c, blessuresReconciliees(c, cat));
   return change;
 }
 

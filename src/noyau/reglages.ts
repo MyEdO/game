@@ -6,6 +6,7 @@
  * rend l'argument d'un geste d'après son réglage, sinon d'après sa forme ; il ne devine jamais le geste d'un choix.
  * Module feuille : la cascade (`combatAuto.ts`) y prend ses réglages d'étape sans rien importer d'autre.
  */
+import type { CodexTarget } from '../engine/ruleRefs';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { CascadeStep } from './pendings/cascade';
 import type { GesteDuJeu } from './modalArbiter';
@@ -15,7 +16,7 @@ import type { SansMarqueNonAffichable } from '../i18n/playerText';
 
 /** Une valeur qu'un argument prend : celle que le verbe reçoit, son libellé, ce qu'elle engage (`detail`), le Test qu'elle coûte (`exige`), la raison
  *  qui la ferme (`null` : ouverte), et si la donnée la recommande (`recommandee`). */
-export interface ValeurDuReglage { valeur: string | number | boolean | readonly string[] | null; libelle: SansMarqueNonAffichable; refus: RaisonDuRefus | null; detail?: string; exige?: string; recommandee?: boolean }
+export interface ValeurDuReglage { valeur: string | number | boolean | readonly string[] | null; libelle: SansMarqueNonAffichable; /** La fiche de Codex dont la prose suit le libellé. MyEdO/game#6769 */ rangee?: CodexTarget; refus: RaisonDuRefus | null; detail?: string; exige?: string; recommandee?: boolean }
 
 /** Un choix d'une fenêtre : le geste qui le règle (`GesteDuJeu`), le paramètre qu'il règle (absent : le premier argument
  *  libre du verbe), la rangée qu'il règle quand la fenêtre en joue plusieurs, son libellé, la valeur retenue et les valeurs
@@ -89,7 +90,7 @@ export const reglageDuChoix = (geste: GesteDuJeu) => (e: CascadeStep): Reglage =
   geste,
   libelle: e.label ?? null,
   courant: e.chosen ?? null,
-  valeurs: (e.options ?? []).map((o) => ({ valeur: o.key, libelle: o.label, refus: o.refus ?? null, ...(o.detail ? { detail: o.detail } : {}), ...(o.exige ? { exige: o.exige } : {}) })),
+  valeurs: (e.options ?? []).map((o) => ({ valeur: o.key, libelle: o.label, ...(o.rangee ? { rangee: o.rangee } : {}), refus: o.refus ?? null, ...(o.detail ? { detail: o.detail } : {}), ...(o.exige ? { exige: o.exige } : {}) })),
   bornes: null,
   note: null,
 });

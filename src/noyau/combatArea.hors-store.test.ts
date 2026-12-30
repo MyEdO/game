@@ -27,6 +27,7 @@ import { nomDe } from '../engine/nom';
 import type { TriggeredEffect } from '../engine/flowCore';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const EXPLOSION = 'explosion-de-test';
 const TIR_DE_ZONE = 'tir-de-zone-de-test';
@@ -104,7 +105,7 @@ describe('le catalogue de la partie sur un banc 4e (LDB 62 l.252 ; CRB 038 l.96-
     const cible = foe('cible', 4, 0);
     const sorti = foe('sorti', 5, 0);
     sorti.porteurDeFiche = FICHE_DE_TEST;
-    sorti.wounds.current = 0;
+    poserLesBlessures(sorti, { ...sorti.wounds, current: 0 });
     const actif = foe('actif', 5, 1);
     const { get } = mountBattle([atk, cible, sorti, actif]);
     const partie = () => ({ ...get(), catalogue });

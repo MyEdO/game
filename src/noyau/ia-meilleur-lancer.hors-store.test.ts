@@ -14,6 +14,7 @@ import { buildAiInput } from './combat/vueIA';
 import { decisionNotee } from './monde/ai';
 import type { DecisionDeLIA } from './monde/ai/contrat';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 type Ops = Extract<SpellData['effects'], { kind: 'effet' }>['effet']['ops'];
 const joue = (ops: Ops, on: 'target' | 'caster' = 'target'): SpellData['effects'] => ({ kind: 'effet', effet: { type: 'ops', on, ops } });
@@ -128,7 +129,7 @@ describe('le dernier adversaire, à terre et Brisé', () => {
   };
   it('se finit, plutôt qu’un sort sur soi', () => {
     const [moi, lui] = [mage([VIGUEUR], { weapons: [MELEE] }), vaincu()];
-    lui.wounds = { ...lui.wounds, current: 2 };
+    poserLesBlessures(lui, { ...lui.wounds, current: 2 });
     engage(moi, lui);
     expect(decider(moi, lui).action).toMatchObject({ kind: 'melee', targetId: 'h' });
   });

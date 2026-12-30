@@ -23,7 +23,7 @@ import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
-import { effectiveArmourAt } from '../engine/characteristics';
+import { effectiveArmourAt, poserLesBlessures } from '../engine/characteristics';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { voileDuLieu } from './meteoDuLieu';
 import { detourneDe, engage, markAttacked } from '../engine/engagement';
@@ -135,7 +135,7 @@ describe('L’ordre donné à ce qu’un sort invoque', () => {
     jouerLeGeste(c, 'menace-rampante', 'l', 1, ['e']);
     jouerLeGeste(c, 'menace-rampante', 'l', 1, ['f']);
     expect(visee(c, invoque(c))).toBe('f');
-    c.qui('f').wounds.current = 0;
+    poserLesBlessures(c.qui('f'), { ...c.qui('f').wounds, current: 0 });
     poserLEtat(c.qui('f'), 'inconscient', 1, CAT, { auteur: null });
     expect(visee(c, invoque(c))).toBeUndefined();
     expect(narrees('menace-rampante')).toBe(0);
@@ -144,7 +144,7 @@ describe('L’ordre donné à ce qu’un sort invoque', () => {
   it('le lanceur que tient le moteur envoie sa nuée sur le plus blessé (LDB 49 l.85)', () => {
     const c = nuee();
     c.banc.setState((s) => ({ net: { ...s.net, gmSeat: undefined }, battle: { ...s.battle!, combatants: s.battle!.combatants.map((x) => ({ ...x, kind: x.id === 'l' || x.summon ? 'ennemi' : 'heros' })) } }));
-    c.qui('f').wounds.current = 5;
+    poserLesBlessures(c.qui('f'), { ...c.qui('f').wounds, current: 5 });
     applyOps(c.qui('l'), [{ op: 'donnerUnOrdre' }], { idNeuf: idsDeTest, caster: c.qui('l'), sourceSpellId: 'menace-rampante', catalogue: CAT, ...crochetsDInvocation(c.banc.getState, c.banc.setState) } as never);
     expect(visee(c, invoque(c))).toBe('f');
   });

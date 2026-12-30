@@ -8,7 +8,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { applyOps } from '../../engine/ops';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { ecrireLeCorpsDeLaBete, type Possession } from '../../engine/possession';
-import { effectiveMaxWounds } from '../../engine/characteristics';
+import { effectiveMaxWounds, poserLesBlessures } from '../../engine/characteristics';
 import type { Combatant } from '../../engine/types';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { brancherLeCatalogue, catalogueBranche } from '../../engine/policy';
@@ -77,7 +77,7 @@ describe('effets actifs d’une bête possédée : son corps les garde avec l’
     const x = projeterLaBete(p, undefined, cat);
     const base = x.wounds.max;
     poser(x, [{ op: 'attrMod', attr: 'wounds', mod: 3 }]);
-    x.wounds.current = base + 1;
+    poserLesBlessures(x, { ...x.wounds, current: base + 1 });
     expect(effectiveMaxWounds(x, cat), 'prémisse : au-dessus du maximum du profil, sous le maximum relevé').toBeGreaterThan(base + 1);
     expect(aller(p, x).wounds.current).toBe(x.wounds.current);
   });

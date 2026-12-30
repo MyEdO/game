@@ -9,7 +9,8 @@ import { acheterAuPanier } from './marchand.testkit';
 import { emptyScene } from './monde/scene';
 import { statutLePlusHaut } from '../engine/statut.testkit';
 import { toBrass } from '../engine/money';
-import { creditBourse, partyMoneyTotal } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
@@ -33,7 +34,7 @@ describe('Tenir les comptes (LDB 59 l.9-11)', () => {
   it('option active : un objet ≤ Statut du groupe est acquis sans débit', () => {
     banc.recomposer(catalogueDuBanc({ 'marche-tenir-comptes': true }));
     banc.setState({ party: [richHero()], scene: merchantScene() });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 50, silver: 0, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 50, silver: 0, brass: 0 });
     banc.getState().ouvrirLeMarchand('pnj');
     const line = banc.getState().merchant!.stock.find((l) => l.qty > 0)!;
     const before = toBrass(partyMoneyTotal(banc.getState));
@@ -46,7 +47,7 @@ describe('Tenir les comptes (LDB 59 l.9-11)', () => {
   it('option désactivée : même achat débité normalement (RAW)', () => {
     banc.recomposer(catalogueDuBanc({ 'marche-tenir-comptes': false }));
     banc.setState({ party: [richHero()], scene: merchantScene() });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 50, silver: 0, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 50, silver: 0, brass: 0 });
     banc.getState().ouvrirLeMarchand('pnj');
     const line = banc.getState().merchant!.stock.find((l) => l.qty > 0)!;
     const before = toBrass(partyMoneyTotal(banc.getState));

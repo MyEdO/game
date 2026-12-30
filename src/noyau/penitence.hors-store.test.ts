@@ -41,6 +41,7 @@ import { avecLaPosition } from './compagnies';
 import { pratiquer, tirerSansEffet, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { desDe } from '../engine/dice.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const CAT = catalogueDuBanc();
 const [SEMAINE, SUIVANTE] = echeancesFranchies(0, 60 * MINUTES_PER_DAY, { semaines: 1 }, 0, CAT);
@@ -77,7 +78,7 @@ const h = () => (g().battle?.combatants ?? g().party).find((c) => c.id === 'h')!
 /** `h` tue `id` par le chemin du coup, au dé critique mortel. */
 function tuer(id: string): void {
   const [auteur, cible] = [h(), g().battle!.combatants.find((c) => c.id === id)!];
-  cible.wounds.current = 1;
+  poserLesBlessures(cible, { ...cible.wounds, current: 1 });
   const jet = resolveMelee(auteur, cible, auteur.weapons[0], desDe(battleRng()), {}, CAT);
   applyAttackResult(g, banc.setState, auteur, cible, auteur.weapons[0], { ...jet, hit: true, woundsLost: 12 }, { suite: { passe: PASSE } });
   for (let i = 0; i < 20; i++) {

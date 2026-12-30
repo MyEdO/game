@@ -26,6 +26,7 @@ import { feuilleDOps, incanterEnCombat, ouvrirLeCombatDeSorts, sortEnCombat } fr
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { poserLesSorts } from './sortDeTest.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const RIEN = { kind: 'sequence', etapes: [] };
 const EGARE = 'egare-dans-un-mirage', MENE = 'mene-dans-un-mirage';
@@ -207,7 +208,7 @@ describe('Corps perdu (HEPG 42 l.151, l.213)', () => {
     expect(refus()).toBe('corpsConsacre');
     const c = acteur('cible');
     releverDesMorts(c, []);
-    c.wounds.current = 6;
+    poserLesBlessures(c, { ...c.wounds, current: 6 });
     checkBattleOver(banc.getState, banc.setState);
     expect(acteur('cible').corpsPerdu).toBeUndefined();
   });

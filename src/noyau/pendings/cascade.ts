@@ -162,7 +162,7 @@ export interface CascadeDeTirage {
  *  donc `CascadeDeTirage` en paramètre partout où il ROULE, jamais la déclaration complète). */
 export interface CascadeDeDecl extends CascadeDeTirage {
   /** Les DÉS du tirage (`engine/dice.DiceSpec`) : un dé NU n'a aucune table où les prendre, sa
-   *  déclaration les porte (`rollSeam.DieStepSpec.spec`). Une TABLE porte les siens
+   *  déclaration les porte (`etapesSansTest.DieStepSpec.spec`). Une TABLE porte les siens
    *  (`cascade.TableStepDef.die`), seul porteur du dé d'une étape à table (#1667). */
   spec: DiceSpec;
   result?: CascadeDeResult | null;
@@ -200,7 +200,7 @@ export type CascadeTableDecl = CascadeDeTirage & {
 
 /** Issue d'un tirage sur table (posée par `rollTableStep`) : le dé NATUREL, le dé EFFECTIF qui a servi
  *  au lookup (`roll + mod`, le dé inversé sous `inverse`), l'id STABLE de la ligne trouvée (toute logique s'y attache — jamais le
- *  libellé) et les lignes de l'entrée (la 1ʳᵉ va sur la rangée `TableRollLine`). */
+ *  libellé) et les lignes de l'entrée, vides quand sa fiche de Codex porte sa prose (`ditDeLaRangee`). */
 export interface CascadeTableResult {
   roll: number;
   die: number;
@@ -263,7 +263,7 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
   cursor: number;
   /**
    * COMPTEUR MONOTONE de poussées de cette séquence (#1508) — la source de l'IDENTITÉ des étapes
-   * appendues (`cascade.pushStep` le sert à la fabrique, `rollSeam.pushDie` en fait son id).
+   * appendues (`cascade.pushStep` le sert à la fabrique, `etapesSansTest.pushDie` en fait son id).
    *
    * Un compteur, jamais `participants.length` : la longueur RECULE (troncature `stopSequence`, préfixe
    * d'une séquence suspendue), et un id déjà porté par un survivant serait re-servi — deux étapes de
@@ -283,7 +283,7 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
    *  cf. noyau/sequenceCore) ; 'seaScorbut'/
    *  'seaExhaustion' : les BANDES de l'entretien-survie maritime (Scorbut MDG 75 l.29, Épuisement
    *  MDG 61 l.70-72) — une rangée par héros appelé, surfacée dès qu'un siège humain tient l'un d'eux
-   *  (`rollSeam.surfaceDesEtapes`, #1479) ; à la clôture, le store enchaîne la phase suivante de la
+   *  (`surfaceDesJets.surfaceDesEtapes`, #1479) ; à la clôture, le store enchaîne la phase suivante de la
    *  journée (`continueSeaDayAfterScorbut`/`continueSeaDayAfterExhaustion`) ;
    *  'seaActivities' (MDG 80 l.5) — `continueSeaActivitiesAfterCascade` enchaîne les Activités.
    *  En mer, la halte de nuit reprend après la dernière. Au port, la fenêtre se ferme.

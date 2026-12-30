@@ -10,11 +10,11 @@ import { EFFECT_HANDLERS, applyEffects } from './effets/effets';
 import { sceneNpc } from './monde/sceneNpc';
 import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { groupeVitrineDeScenario } from '../scenes/test-scenarios/_heros';
 import { bourseOf } from '../engine/bourse';
 import { testValue } from '../engine/skills';
-import { bonus, effectiveChar } from '../engine/characteristics';
+import { bonus, effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { sourceDeLaGraine } from './rollSeam';
 
 let banc: Banc;
@@ -42,9 +42,9 @@ const INFIRMERIE: Scene = {
 describe('l’infirmerie d’un PNJ (`medicalAid`, LDB 75)', () => {
   it('medicalAid ouvre l’infirmerie du PNJ : nom/id viennent de l’entité (pas codés en dur), jamais dans le groupe', () => {
     const party = groupeVitrineDeScenario(idsDeTest);
-    party[1].wounds = { ...party[1].wounds, current: party[1].wounds.current - 6 };
+    poserLesBlessures(party[1], { ...party[1].wounds, current: party[1].wounds.current - 6 });
     banc.setState({ party, scene: INFIRMERIE, battle: null, medic: null });
-    creditBourse(banc.getState, banc.setState, party[1].id, { gold: 1, silver: 10, brass: 0 }); // le patient (party[1]) paie son acte (soloPayer)
+    verserEnBourse(banc.getState, banc.setState, party[1].id, { gold: 1, silver: 10, brass: 0 }); // le patient (party[1]) paie son acte (soloPayer)
     applyEffects(banc.getState, banc.setState, [{ type: 'medicalAid', acts: [{ act: 'blessures', montant: { brass: 60 } }], entityId: { id: 'medecin' } }]);
     const m = banc.getState().medic!;
     expect(m.npc!.id).toBe('medecin'); // l'id de l'entité PNJ
@@ -67,7 +67,7 @@ describe('l’infirmerie d’un PNJ (`medicalAid`, LDB 75)', () => {
 
   it('PORTE : un soigneur sans fiche de Guérison n’ouvre AUCUNE infirmerie — rien à lire, rien à inventer (L2 #1548)', () => {
     const party = groupeVitrineDeScenario(idsDeTest);
-    party[1].wounds = { ...party[1].wounds, current: party[1].wounds.current - 6 };
+    poserLesBlessures(party[1], { ...party[1].wounds, current: party[1].wounds.current - 6 });
     banc.setState({ party, scene: INFIRMERIE, battle: null, medic: null });
     // `fidele` est un figurant : sa fiche ne porte aucune Guérison.
     applyEffects(banc.getState, banc.setState, [{ type: 'medicalAid', acts: [{ act: 'blessures' }], entityId: { id: 'fidele' } }]);
@@ -97,9 +97,9 @@ describe('l’infirmerie d’un PNJ (`medicalAid`, LDB 75)', () => {
       } as SceneEntity],
     };
     const party = groupeVitrineDeScenario(idsDeTest);
-    party[1].wounds = { ...party[1].wounds, current: party[1].wounds.current - 6 };
+    poserLesBlessures(party[1], { ...party[1].wounds, current: party[1].wounds.current - 6 });
     banc.setState({ party, scene: infirmerie, battle: null, medic: null });
-    creditBourse(banc.getState, banc.setState, party[1].id, { gold: 0, silver: 5, brass: 0 }); // l'acte tarifé s'offre
+    verserEnBourse(banc.getState, banc.setState, party[1].id, { gold: 0, silver: 5, brass: 0 }); // l'acte tarifé s'offre
     applyEffects(banc.getState, banc.setState, [{ type: 'medicalAid', acts: [{ act: 'blessures', montant: { brass: 60 } }], entityId: { id: 'soigneur' } }]);
     const m = banc.getState().medic!;
     expect(m.npc!.id).toBe('soigneur');
@@ -110,8 +110,8 @@ describe('l’infirmerie d’un PNJ (`medicalAid`, LDB 75)', () => {
 
   it('le JOUEUR choisit le patient dans l’infirmerie (choix `infirmerie.patient`)', () => {
     const party = groupeVitrineDeScenario(idsDeTest);
-    party[0].wounds = { ...party[0].wounds, current: party[0].wounds.current - 3 };
-    party[2].wounds = { ...party[2].wounds, current: party[2].wounds.current - 8 };
+    poserLesBlessures(party[0], { ...party[0].wounds, current: party[0].wounds.current - 3 });
+    poserLesBlessures(party[2], { ...party[2].wounds, current: party[2].wounds.current - 8 });
     banc.setState({ party, scene: INFIRMERIE, battle: null, medic: null });
     applyEffects(banc.getState, banc.setState, [{ type: 'medicalAid', acts: [{ act: 'blessures' }], entityId: { id: 'medecin' } }]);
     banc.getState().fenetreChoisir('infirmerie', 'patient', party[2].id);

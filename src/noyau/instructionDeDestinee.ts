@@ -1,4 +1,3 @@
-import { libelleOuAbsence, rangeesNommees } from '../data';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { talentDeDestinee } from '../engine/acquisitionTalents';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -123,13 +122,15 @@ const suitesDeLaConcordance = (d: DossierDeDestinee): string => [
   d.px === undefined ? t('instructionDestinee.destinDuSuivant') : t('instructionDestinee.pxDuSuivant', { px: d.px }),
 ].join(' ');
 
+/** Ce que dit `prophetie` : son texte convenu, le récit que la campagne donne à sa rangée, sinon la rangée désignée. */
+function laPrediction(s: Jeu, prophetie: Prophetie): { rangee: string } | { prediction: string } {
+  if (prophetie.nature === 'convenue') return { prediction: prophetie.texte };
+  const recit = recitDeLaRangee(s, prophetie.rangee);
+  return recit === undefined ? { rangee: prophetie.rangee } : { prediction: recit };
+}
+
 export function ouvrirLesInstructionsDeDestinee(s: Jeu, set: Set, dossiers: Record<string, DossierDeDestinee>): void {
   for (const [defuntId, d] of Object.entries(dossiers)) {
-    const prophetie = d.prophetie;
-    const rangee = prophetie.nature === 'table' ? rangeesNommees().find((r) => r.rangee.id === prophetie.rangee)?.rangee : undefined;
-    const prediction = prophetie.nature === 'convenue'
-      ? prophetie.texte
-      : recitDeLaRangee(s, prophetie.rangee) ?? rangee?.desc ?? libelleOuAbsence(rangee && { label: rangee.label ?? rangee.id }, 'rangee', prophetie.rangee);
     pushStep(set, () => choiceStep({
       id: `instruction-destinee-${defuntId}`,
       kind: INSTRUCTION,
@@ -140,7 +141,7 @@ export function ouvrirLesInstructionsDeDestinee(s: Jeu, set: Set, dossiers: Reco
         { key: 'ecartee', label: t('instructionDestinee.ecartee') },
       ],
       outcome: recapDe([
-        entreeDeDonnee(talentDuDossier(d), { nature: 'prophetieDeDestinee', prediction }),
+        entreeDeDonnee(talentDuDossier(d), { nature: 'prophetieDeDestinee', ...laPrediction(s, d.prophetie) }),
         entreeDeLaCause(s, d),
       ]),
       meta: { defuntId, differeLaSuite: true },

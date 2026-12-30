@@ -24,6 +24,7 @@ import {
   emptyNarratif,
   fenetreDuJeu,
   fermeturesDeLaFenetre,
+  jetsMontres,
   FORMAT_DES_CONTENUS_DE_PROJET,
   type Intention,
   type EntreeEnScene,
@@ -257,12 +258,29 @@ export function ouvrirEnAuto(graine: number, lancement: Lancement, cat: Catalogu
   return pilote;
 }
 
+/** Ce qui met au journal de chaque résultat de `partie` les jets que ses fenêtres montrent, une fois par étape : personne ne
+ *  les lit à l'écran. MyEdO/game#6864 */
+function direLesJets(partie: PartieOuverte): (r: Resultat) => Resultat {
+  let dites = new Set<string>();
+  return (r) => {
+    const s = partie.etat();
+    const { pendingCascade, suspendedCascades, gameTime: heure } = s;
+    const presentes = new Set([...(pendingCascade ? [pendingCascade] : []), ...suspendedCascades].flatMap((c) => c.participants.map((x) => x.id)));
+    const neuves = pendingCascade ? jetsMontres(s, pendingCascade).filter(({ etape }) => !dites.has(etape)) : [];
+    dites = new Set([...dites, ...neuves.map(({ etape }) => etape)].filter((id) => presentes.has(id)));
+    const ecrites = new Set(r.journal.flatMap((l) => (l.de === 'journal' ? [JSON.stringify(l.entree)] : [])));
+    const jets = neuves.flatMap(({ entrees }) => entrees).filter((e) => !ecrites.has(JSON.stringify(e)));
+    return { ...r, journal: [...jets.map((entree) => ({ de: 'journal' as const, entree, heure })), ...r.journal] };
+  };
+}
+
 /** Le pilote des jetons et des fenêtres d'une partie ouverte. */
 export function piloterLaPartie({ partie, jetons }: PartieAuGroupe, ecouter: (r: Resultat) => void): PartieEnAuto {
+  const avecLesJets = direLesJets(partie);
   const file: number[] = [];
   let enVidage = false;
   const recevoir = (r: Resultat) => {
-    ecouter(r);
+    ecouter(avecLesJets(r));
     file.push(...jetons.programmes(r).map((p) => p.id));
     if (enVidage) return;
     enVidage = true;

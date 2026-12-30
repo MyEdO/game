@@ -1,16 +1,11 @@
 /**
- * MESURE des sorts NARRATIFS — ceux que `spellSupportOf` (`src/engine/spellspec.ts`) classe
- * `narratif` —, et des ops `narrative` qui PARAPHRASENT leur `desc`. Module PUR, consommé par le
- * recensement (`scripts/qc/spell-support-census.mts`), par la garde (`src/data/spell-narratifs.test.ts`,
- * qui refuse toute paraphrase) et par la régénération du stock des sorts narratifs (`regenerations`).
+ * MESURE des sorts NARRATIFS : ceux que `spellSupportOf` (`src/engine/spellspec.ts`) classe `narratif`. Module PUR,
+ * consommé par le recensement (`scripts/qc/spell-support-census.mts`), par la garde (`src/data/spell-narratifs.test.ts`)
+ * et par la régénération du stock des sorts narratifs (`regenerations`).
  */
 import { fileURLToPath } from 'node:url';
-import { spells, type SpellData } from '../../../src/data/index';
-import { opsDuSort, spellSupportOf } from '../../../src/engine/spellspec';
-// @ts-expect-error - résolveur ESM JS (pas de types) — même convention que `vitest.config.ts`
-import { resoudreProse } from '../../source/resoudre.mjs';
-import { aligner, unitesDuTexte } from '../../../src/data/schemas/source/decoupe/unites';
-import type { LecteurDeLivres } from '../../source/lieux.mjs';
+import { spells } from '../../../src/data/index';
+import { spellSupportOf } from '../../../src/engine/spellspec';
 import type { Site } from '../../guards/lib/stock.mjs';
 import { DECROISSANT, type RegenerationDeStock } from '../../guards/lib/stockDeSites.mjs';
 
@@ -22,36 +17,6 @@ export const sortsNarratifs = () => spells.filter((s) => spellSupportOf(s) === '
 
 /** Les sorts narratifs en SITES (`{ fichier, ref }`, `src/lib/stock.d.mts`) : `ref` = l'id. */
 export const sitesNarratifs = (): Site[] => sortsNarratifs().map((s) => ({ fichier: FICHIER_DES_SORTS, ref: s.id }));
-
-/** `text` d'une op `narrative` réduit à ce qui doit se lire dans la `desc` : blancs ramenés à une
- *  espace, préfixe de journal `« <label> : »` retiré (il nomme le sort, il ne cite pas la `desc`). */
-const corpsNarratif = (texte: string, label: string): string => {
-  const t = texte.replace(/\s+/g, ' ').trim();
-  return t.startsWith(`${label} : `) ? t.slice(label.length + 3) : t;
-};
-
-type Porteur = Pick<SpellData, 'desc' | 'descRef' | 'effects' | 'surincantation'>;
-
-/** Prose d'un porteur : le texte RÉSOLU de son `descRef` (`resoudreProse`) au lecteur `lire` (le disque par défaut,
- *  celui de la porte du Source sous test), sinon son `desc` en clair. L'adresse fait foi sous les deux formes de la
- *  donnée : DISQUE (tsx, sans `desc`) et MATÉRIALISÉE (Vite, `desc` injecté à côté du `descRef`). */
-const proseDe = (p: Porteur, lire?: LecteurDeLivres['lire']): string | undefined => {
-  const r = resoudreProse(p.descRef === undefined ? p : { descRef: p.descRef }, lire);
-  return r.etat === 'absente' ? undefined : r.md;
-};
-
-/** Les ops `narrative` qui PARAPHRASENT : leur `text` n'est pas une sous-chaîne de la prose qui les porte (règle 5
- *  d'`AGENTS.md`), à l'emphase et à la typographie près (`aligner`), en SITES (`ref` = l'id, une occurrence par op). Une variante
- *  n'est mesurée que si elle porte ses propres `effects`, face à sa propre prose. */
-export const sitesNarratifsParaphrases = (corpus: readonly SpellData[] = spells, lire?: LecteurDeLivres['lire']): Site[] => corpus.flatMap((s) => [
-  s, ...((s as { variants?: Porteur[] }).variants ?? []),
-].flatMap((porteur, i) => {
-  if (i > 0 && !porteur.effects) return [];
-  const prose = unitesDuTexte(proseDe(porteur, lire) ?? proseDe(s, lire) ?? '');
-  return opsDuSort(porteur)
-    .filter((o) => o.op === 'narrative' && !aligner(unitesDuTexte(corpsNarratif(o.texte, s.label)), prose))
-    .map(() => ({ fichier: FICHIER_DES_SORTS, ref: s.id }));
-}));
 
 /** La RÉGÉNÉRATION de `spellNarratifStock.mjs`, sur des sites (par défaut, la mesure du dépôt). Commande :
  *  `npx tsx scripts/guards/lib/regenStock.mts scripts/data/lib/sortsNarratifs.ts [--check]`. */

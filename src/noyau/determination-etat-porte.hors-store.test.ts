@@ -20,6 +20,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
+import { poserLesBlessures } from '../engine/characteristics';
 
 declarerLesSorties({ inconscient: [{ op: 'condition', id: { id: 'assourdi' } }] });
 
@@ -39,7 +40,7 @@ function preparer(): Combatant {
   banc.abandonner();
   const b = banc.getState().battle!;
   const H = b.combatants.find((c) => c.kind === 'heros')!;
-  H.wounds = blessuresDeBase(200, 200, H);
+  poserLesBlessures(H, blessuresDeBase(200, 200, H));
   H.resolve = 1;
   applyOps(H, [{ op: 'condition', id: { id: 'inconscient' }, value: 1, carried: true, durationRounds: DUREE }], { auteurId: null, idNeuf: idsDeTest, source: { kind: 'sort', id: 'effet-de-fixture' } });
   banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id) }, pendingCascade: null, pendingLogQueue: [] });

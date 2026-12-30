@@ -16,6 +16,7 @@ import { etatDeTourNeuf } from './tour';
 import { checkBattleOver } from './finDeCombat';
 import { emptyScene } from '../monde/scene';
 import { deDeCombat } from '../ouvertureDuTour.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 const source = { book: 'core-rulebook-5e', page: 185 };
 const etat = { type: 'etats', marqueCouleur: '#779966', source } as const;
@@ -53,7 +54,7 @@ function duel(pb: number, choix: { aa?: boolean; deux?: boolean; ennemi?: boolea
   });
   if (choix.inconscient) projeterLesEtats(h, [...h.conditions, { id: 'inconscient', value: 1 }, ...(choix.autrePerte ? [{ id: 'autre-perte', value: 1 }] : [])]);
   const autre = combattantDeTest({ id: 'autre', kind: 'heros', pos: { x: 4, y: 3 } });
-  if (choix.deux) { autre.wounds.current = 0; projeterLesEtats(autre, saigne()); }
+  if (choix.deux) { poserLesBlessures(autre, { ...autre.wounds, current: 0 }); projeterLesEtats(autre, saigne()); }
   const e = blesseDeTest(choix.ennemi ? pb : 10, {
     id: 'e', kind: 'ennemi', pos: { x: 7, y: 7 }, porteurDeFiche: FICHE_DE_TEST, conditions: choix.ennemi ? saigne() : [],
   });

@@ -298,7 +298,7 @@ export function torchonRate(get: Get, set: Set, rows: readonly BatchParticipant[
     }
     : figurantRow(get, id, lanceur.label, lanceur.value ?? p.opponentValue, { test: { ...regles.test, difficulty } }, ELAN_NUL);
   const jete = pinte.result ?? rangeeJetee(pinte);
-  const trace = traceDeLaRangee(get, { ...pinte, id: lanceur.id, result: jete }, dataLabel(regles.label ?? game.label));
+  const trace = traceDeLaRangee(get(), { ...pinte, id: lanceur.id, result: jete }, dataLabel(regles.label ?? game.label));
   return [...verre, ...(trace ? [trace] : []), ...torchonBoit(get, set, lanceur.id, lanceur.camp, lanceur.label, jete)];
 }
 

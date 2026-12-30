@@ -13,7 +13,7 @@ import type { OpsCtx } from '../../engine/ops/contexte';
 import { damageHull, healHull } from '../monde/shipDamage';
 import type { LotDeCoque } from '../monde/shipDamage';
 import { hasCondition, poserLEtat, retirerLEtat } from '../../engine/conditions';
-import { blessuresPosees } from '../../engine/characteristics';
+import { blessuresPosees, poserLesBlessures } from '../../engine/characteristics';
 import { etatDeLaJauge, facteurDeLaJauge, jaugesTenues, noterLeFacteur, oublierLesFacteurs } from '../../engine/jauges';
 import type { JaugesPortees } from '../../engine/jauges';
 import { facteursDuConstat, jaugeDuMoral } from '../../engine/crewMorale';
@@ -76,7 +76,7 @@ export function consumeCrewProvisions(get: Get, set: Set, days: number): EntreeD
  *  `finalizeBattle` sur `vessel.wounds` doit se propager à la coque de trajet, sinon le prochain
  *  `persistHullWounds` l'écraserait avec sa valeur PRÉ-combat périmée — c'est le bug caché du #296). */
 export function syncHullWoundsFromVessel(hull: Combatant, vessel: Pick<CampaignVessel, 'wounds'>, cat: Catalogue): void {
-  if (vessel.wounds) hull.wounds = blessuresPosees(hull, vessel.wounds.max, Math.min(vessel.wounds.current, vessel.wounds.max), cat);
+  if (vessel.wounds) poserLesBlessures(hull, blessuresPosees(hull, vessel.wounds.max, Math.min(vessel.wounds.current, vessel.wounds.max), cat));
 }
 
 /** La réserve (`VehicleData.reserve`) de la coque `hull`, à son état parmi les jauges `portees`. */

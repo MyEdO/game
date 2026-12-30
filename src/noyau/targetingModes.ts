@@ -744,7 +744,7 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   const mouvementAvant = get().battle!.movementUsed ?? 0;
   const avantageAvant = elanDe(active);
   const visee = active.aiming;
-  if (!acheterUneAttaque(get, active, option.cost.advantage)) return; // AA 84 l.29-37 ; CRB 037 l.21
+  if (!acheterUneAttaque(get, set, active, option.cost.advantage)) return; // AA 84 l.29-37 ; CRB 037 l.21
   if (option.cost.movement) set({ battle: { ...get().battle!, ...prendreToutLeMouvement(get().battle!, active, echelleDe(get().scene), cat) } }); // LDB 85 l.314
   const mouvementPaye = (get().battle!.movementUsed ?? 0) - mouvementAvant;
   const avantagePaye = avantageAvant - elanDe(active);

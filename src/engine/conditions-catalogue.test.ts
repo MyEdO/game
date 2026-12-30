@@ -19,6 +19,7 @@ import { brancherLeCatalogue, catalogueBranche } from './policy';
 import { LIVRE_DE_LA_PSYCHOLOGIE } from './psychologieDeTest.testkit';
 import type { TraitInstance } from './statEntry';
 import type { ActiveEffect, Combatant } from './types';
+import { poserLesBlessures } from './characteristics';
 
 const groupe = 'groupe-du-verrou';
 const etatAvecVerrou = 'verrou-de-type-test';
@@ -100,7 +101,7 @@ it('évalue indépendamment le verrou déclaré par le type d’État', () => {
 it('plafonne le soin de Détermination en lisant la munition logée sous le même catalogue', () => {
   const soin = (cat: Catalogue) => {
     const porteur = combattantDeTest({ kind: 'heros' });
-    porteur.wounds.current = 8;
+    poserLesBlessures(porteur, { ...porteur.wounds, current: 8 });
     expect(porteur.wounds.max).toBe(12);
     poserLEtat(porteur, 'munition-logee', 1, cat);
     return soinDeDetermination(porteur, COND.aTerre, cat);

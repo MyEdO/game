@@ -3,7 +3,7 @@ import { REGLE_DU_STATUT } from '../../engine/ruleRefs';
 import { t } from '../../i18n';
 import { type Carnet, type Entretien, type ServicesDuMembre, nourriParSonTravail } from './faits';
 import type { Combatant } from '../../engine/types';
-import { type Cotisation, cotisationDeLaCompagnie, faitsDuMouvement, payFromGroup, refusDuMontant } from '../bourseFlow';
+import { type Cotisation, cotisationDeLaCompagnie, payFromGroup, refusDuMontant, type Paiement } from '../bourseFlow';
 import { fromBrass, fromBrassParCle, toBrass } from '../../engine/money';
 import { garanti } from '../../lib/garanti';
 import { coutDUnJour } from '../../engine/trainDeVie';
@@ -15,7 +15,7 @@ import { ecrireActeur } from '../monde/combatants';
 
 
 /** Ce sous quoi le journal dit le couvert payé par la compagnie. LDB 57 l.36 */
-const sourceDuCouvert = () => ({ entite: { kind: 'regle', id: REGLE_DU_STATUT }, libelle: t('upkeep.couvert') }) as const;
+export const sourceDuCouvert = () => ({ entite: { kind: 'regle', id: REGLE_DU_STATUT }, libelle: t('upkeep.couvert') }) as const;
 export const dater = (ent: Entretien, id: string, jour: number, brass: number) => {
   const parJour = ent.depensesDatees.get(id) ?? new Map<number, number>();
   ent.depensesDatees.set(id, parJour.set(jour, (parJour.get(jour) ?? 0) + brass));
@@ -101,24 +101,26 @@ export const persister = (ent: Entretien, detenus: Jeu['detenus']): void => {
     } : compagnie)),
   });
 };
+/** Les faits du paiement `sommes`, chacun à sa bourse. */
+const lignesDuPaiement = ({ sommes, faits }: Paiement) => {
+  const payeurs = Object.keys(sommes);
+  return faits.map((entree, i) => ({ entree, actorId: payeurs[i]! }));
+};
+
 /** Débite les carnets : notes de logement, couverts, frais des bêtes. */
 export const debiterLesCarnets = (ent: Entretien): void => {
   // LDB 66 l.12-16 ; MyEdO/game#5906
   for (const [cle, { cotisation, du, parts }] of ent.notes) {
-    garanti(payFromGroup(ent.get, ent.set, fromBrass(du), { motif: 'auberge', beneficiaires: fromBrassParCle(parts) }, cotisation), cle, 'note de logement couverte');
+    garanti(payFromGroup(ent.get, ent.set, fromBrass(du), { motif: 'auberge', beneficiaires: fromBrassParCle(parts), source: sourceDuCouvert() }, cotisation), cle, 'note de logement couverte');
   }
   // LDB 57 l.36 ; MyEdO/game#7129
   for (const [cle, { cotisation, du, parts }] of ent.couverts) {
-    const debits = garanti(payFromGroup(ent.get, ent.set, fromBrass(du), { motif: 'trainDeVie', beneficiaires: fromBrassParCle(parts) }, cotisation), cle, 'couvert payé par la compagnie');
-    const payeurs = Object.keys(debits);
-    ent.lines.push(...faitsDuMouvement(ent.get(), debits, -1, sourceDuCouvert()).map((entree, i) => ({ entree, actorId: payeurs[i]! })));
+    ent.lines.push(...lignesDuPaiement(garanti(payFromGroup(ent.get, ent.set, fromBrass(du), { motif: 'trainDeVie', beneficiaires: fromBrassParCle(parts), source: sourceDuCouvert() }, cotisation), cle, 'couvert payé par la compagnie')));
   }
   // AA 70 l.29 ; LDB 66 l.14. La bourse d'un seul maître paie avant la cotisation où elle entre.
   const frais = [['upkeep.pitanceDesBetes', ent.pitances], ['upkeep.ecurieDesBetes', ent.ecuries]] as const;
   const desBetes = frais.flatMap(([libelle, carnet]) => [...carnet].map(([cle, note]) => ({ libelle, cle, ...note, seul: typeof note.cotisation === 'object' && 'heros' in note.cotisation })));
   for (const { libelle, cle, cotisation, du, parts } of [...desBetes.filter((n) => n.seul), ...desBetes.filter((n) => !n.seul)]) {
-    const debits = garanti(payFromGroup(ent.get, ent.set, fromBrass(du), { motif: 'service', beneficiaires: fromBrassParCle(parts) }, cotisation), cle, 'frais des bêtes couverts');
-    const payeurs = Object.keys(debits);
-    ent.lines.push(...faitsDuMouvement(ent.get(), debits, -1, { libelle: t(libelle) }).map((entree, i) => ({ entree, actorId: payeurs[i]! })));
+    ent.lines.push(...lignesDuPaiement(garanti(payFromGroup(ent.get, ent.set, fromBrass(du), { motif: 'service', beneficiaires: fromBrassParCle(parts), source: { libelle: t(libelle) } }, cotisation), cle, 'frais des bêtes couverts')));
   }
 };

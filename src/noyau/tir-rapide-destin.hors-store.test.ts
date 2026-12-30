@@ -27,6 +27,7 @@ import { COND, isOutOfAction, poserLEtat } from '../engine/conditions';
 import { toursPerdusPosesSur } from './combatLog.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); seedBattleRng(3); });
@@ -43,7 +44,7 @@ function tirRapideSurUnHerosADestin(mode: 'local' | 'hote', tireurs: 1 | 2): voi
   const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }): Combatant => {
     const c = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: id, seed: 3 });
     c.id = id; c.label = id; c.kind = kind; c.pos = pos; c.fortune = 0;
-    c.wounds = blessuresDeBase(200, 200, c);
+    poserLesBlessures(c, blessuresDeBase(200, 200, c));
     return c;
   };
   const H1 = mk('h1', 'heros', { x: 0, y: 0 });
@@ -61,7 +62,7 @@ function tirRapideSurUnHerosADestin(mode: 'local' | 'hote', tireurs: 1 | 2): voi
   banc.setState({ ...initialFields(), party: [H1, H2], mode: 'battle', battle, scene: emptyScene('scene-test', 8, 8), net });
   de('h1').fate = 1;
   advanceTurn(banc.getState, banc.setState);
-  de('h1').wounds.current = 0;
+  poserLesBlessures(de('h1'), { ...de('h1').wounds, current: 0 });
   de('h1').loseNextMovement = de('h2').loseNextMovement = { kind: 'talent', id: 'tir-rapide' };
   if (g().pendingRoundStart) g().fenetreValider('debutDuRound');
 }
@@ -136,7 +137,7 @@ describe('#4860 — le Destin ouvert par un Tir rapide de l’IA suspend la bouc
   it('le Destin d’un autre que la cible du tir parque la boucle, qui reprend au choix', () => {
     tirRapideSurUnHerosADestin('local', 2);
     expect(defenseEnCours(g()), 'chemin : E1 tire le premier sur H1').toMatchObject({ attackerId: 'e1', defenderId: 'h1' });
-    de('h1').wounds.current = 200;
+    poserLesBlessures(de('h1'), { ...de('h1').wounds, current: 200 });
     de('h2').fate = 1;
     finalizeHeroDeath(banc.getState, banc.setState, de('h2'), instantaneAvantLeCoup(de('h2')), [], de('e2'));
     defenseRatee(Array(60).fill(50));
@@ -159,7 +160,7 @@ function duelAuTourDeH(): { H: Combatant; E: Combatant } {
 describe('#4860 — l’acteur actif tenu par un joueur, mis hors de combat par le coup : son tour ne reste pas figé après le Destin', () => {
   it('Destin choisi pendant la séquence du coup (deux Critiques, LDB 18 l.53), « Meurs un autre jour » : à sa clôture, le tour reste au joueur, qui le finit', () => {
     const { H, E } = duelAuTourDeH();
-    H.wounds.current = 1;
+    poserLesBlessures(H, { ...H.wounds, current: 1 });
     frapper(banc, E, H, [11, 90, 1], MELEE);
     tirerLesLocalisations(g);
     expect(avanceEtapeCascade(g, poseSurDeNonTombe(53), () => 'subir')).toBe('deviation');
@@ -180,7 +181,7 @@ describe('#4860 — l’acteur actif tenu par un joueur, mis hors de combat par 
   it('mort-auto (LDB 16 l.113) sur le héros actif, « Meurs un autre jour » (LDB 17 l.31) : le tour reste au joueur, qui le finit', () => {
     banc.recomposer(catalogueDeCibleInconsciente('mort-auto', SANS_DEROUTE));
     const { H, E } = duelAuTourDeH();
-    H.wounds.current = 0;
+    poserLesBlessures(H, { ...H.wounds, current: 0 });
     if (!H.conditions.some((c) => c.id === COND.inconscient)) poserLEtat(H, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     expect(activeCombatant(g().battle!)?.id, 'chemin : le tour est à H').toBe(H.id);
     frapper(banc, E, H, [30], MELEE);

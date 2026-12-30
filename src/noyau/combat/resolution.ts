@@ -356,6 +356,7 @@ function defenseAutoDuTir(get: Get, target: Combatant, best: ReturnType<typeof b
  *  LDB 10 l.763-769 ; LDB 14 l.78 ; LDB 14 l.114 ; LDB 16 l.113 ; LDB 16 l.125 */
 export function resolveDualSecond(
   get: Get,
+  set: SetFn,
   attacker: Combatant,
   target: Combatant,
   offWeapon: Weapon,
@@ -368,7 +369,7 @@ export function resolveDualSecond(
   // L'arme que lira l'application (`attackWeaponOf`) : munition et règles contextuelles de Groupe (LDB 62) comprises.
   const arme = enSecondeMain(firedWeapon(resolveTrapping, s.scene, attacker, target, offWeapon.uid, s.battle?.combatants, undefined, undefined, cat));
   surprendreParLInvisible(get, attacker, target);
-  applyIncomingAdvantage(get, attacker, target, arme); // LDB 14 l.202 ; LDB 16 l.125
+  applyIncomingAdvantage(get, set, attacker, target, arme); // LDB 14 l.202 ; LDB 16 l.125
   const { env } = attackEnv(get, attacker, target, arme, {});
   const tenu = surfaceOf(get, attacker.id);
   const rejeter = deDuJeteur(get, attacker.id);

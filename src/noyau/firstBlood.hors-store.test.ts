@@ -19,6 +19,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -46,7 +47,7 @@ function setup(scene: Scene = testScene()) {
 describe('Duel judiciaire — premier sang (#471, NADJ 21 l.125-127)', () => {
   it("un coup à PILE le seuil (3 Blessures, défaut) → le combat CONTINUE (« plus de 3 »)", () => {
     const { H, E } = setup();
-    E.wounds = blessuresDeBase(10, 10, E);
+    poserLesBlessures(E, blessuresDeBase(10, 10, E));
     banc.setState({ battle: { ...banc.getState().battle!, victoryCondition: { type: 'firstBlood' } } });
     const res: AttackResult = {
       hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3,
@@ -62,7 +63,7 @@ describe('Duel judiciaire — premier sang (#471, NADJ 21 l.125-127)', () => {
 
   it("un coup à seuil+1 (4 Blessures) → premier sang, la cible TOUCHÉE est le perdant, journal explicite", () => {
     const { H, E } = setup();
-    E.wounds = blessuresDeBase(10, 10, E);
+    poserLesBlessures(E, blessuresDeBase(10, 10, E));
     banc.setState({ battle: { ...banc.getState().battle!, victoryCondition: { type: 'firstBlood' } } });
     const res: AttackResult = {
       hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 4, woundsLost: 4,
@@ -83,7 +84,7 @@ describe('Duel judiciaire — premier sang (#471, NADJ 21 l.125-127)', () => {
 
   it.each([4, 3])('un coup de %i Blessures au héros : au-delà du seuil, le groupe perd le duel debout, sinon le combat continue', (perte) => {
     const { H, E } = setup();
-    H.wounds = blessuresDeBase(10, 10, H);
+    poserLesBlessures(H, blessuresDeBase(10, 10, H));
     banc.setState({ battle: { ...banc.getState().battle!, victoryCondition: { type: 'firstBlood' } } });
     const res: AttackResult = {
       hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: perte, woundsLost: perte,
@@ -100,7 +101,7 @@ describe('Duel judiciaire — premier sang (#471, NADJ 21 l.125-127)', () => {
     setup();
     // Tous les ennemis directement à 0 PB et morts : la fin STANDARD (incapacité), indépendante du premier sang.
     const b = banc.getState().battle!;
-    for (const c of b.combatants) if (c.kind === 'ennemi') { c.dead = true; c.wounds = { ...c.wounds, current: 0 }; }
+    for (const c of b.combatants) if (c.kind === 'ennemi') { c.dead = true; poserLesBlessures(c, { ...c.wounds, current: 0 }); }
     banc.setState({ battle: { ...b, victoryCondition: { type: 'firstBlood' } } });
     const over = checkBattleOver(banc.getState, banc.setState);
     draineCascade(banc.getState);
@@ -110,7 +111,7 @@ describe('Duel judiciaire — premier sang (#471, NADJ 21 l.125-127)', () => {
 
   it("seuil ÉDITÉ en donnée (5) → un coup à 5 continue, à 6 termine", () => {
     const { H, E } = setup();
-    E.wounds = blessuresDeBase(10, 10, E);
+    poserLesBlessures(E, blessuresDeBase(10, 10, E));
     banc.setState({ battle: { ...banc.getState().battle!, victoryCondition: { type: 'firstBlood', seuil: 5 } } });
     const res5: AttackResult = {
       hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 5, woundsLost: 5,
@@ -124,7 +125,7 @@ describe('Duel judiciaire — premier sang (#471, NADJ 21 l.125-127)', () => {
       critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
     };
     const e = banc.getState().battle!.combatants.find((c) => c.id === E.id)!;
-    e.wounds = blessuresDeBase(10, 10, e); // frais : le 1er coup (≤ seuil) ne doit pas biaiser le 2e par clampage
+    poserLesBlessures(e, blessuresDeBase(10, 10, e)); // frais : le 1er coup (≤ seuil) ne doit pas biaiser le 2e par clampage
     applyAttackResult(banc.getState, banc.setState, H, e, H.weapons[0], res6, { suite: { passe: PASSE } });
     expect(banc.getState().battle!.combatants.find((c) => c.id === E.id)!.exitReason).toBe('firstBlood');
   });
@@ -196,7 +197,7 @@ describe('Duel judiciaire — premier sang mesuré sur le coup FINALISÉ (#471 d
   it('coup relancé au Bras gauche (1 Blessure) + Coupure profonde (+3, LDB 18) = 4 > seuil 3 → premier sang déclenché', () => {
     const { H, E } = setup();
     E.important = true; // LDB 18 l.44 : hors Mort subite
-    E.wounds = blessuresDeBase(20, 20, E);
+    poserLesBlessures(E, blessuresDeBase(20, 20, E));
     E.armour = { corps: 0, tete: 0, brasD: 0, brasG: 0, jambeD: 0, jambeG: 0 } as never;
     banc.getState().ensemencerLeTirage(1); // graine calibrée : table du Bras, « Coupure profonde » (+3 Blessures)
     banc.setState({ battle: { ...banc.getState().battle!, victoryCondition: { type: 'firstBlood' } } });

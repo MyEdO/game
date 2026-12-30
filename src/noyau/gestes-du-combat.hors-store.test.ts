@@ -30,6 +30,7 @@ import type { Combatant, EffectSource, ItemInstance } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
 import { startDisengage } from './rompreLeContact';
 import { prendreLaVoie } from './rompreLeContact.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 /** Les fixtures du catalogue : une action de libération, un trait qui fait perdre son tour à l'échec d'un Test
  *  d'Intelligence au début du Round, un talent qui accorde une attaque gratuite quand son porteur touche, un trait qui
@@ -220,7 +221,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
   it('la Fuite nomme le désengagement, au fuyard', () => {
     const { H, E } = duel();
     E.characteristics['capacite-de-combat'] = 90;
-    H.wounds = blessuresDeBase(40, 40, H);
+    poserLesBlessures(H, blessuresDeBase(40, 40, H));
     for (const [a, b] of [[H, E], [E, H]]) a.engagedWith = [b.id];
     const avant = g().battle!.log.length;
     startDisengage(g, banc.setState, H);

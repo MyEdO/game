@@ -20,6 +20,7 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { defensePosee } from './defenseReactive.testkit';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -43,7 +44,7 @@ describe('Hurlement fantomatique — Test de Résistance influençable (héros m
     E.traits = [{ id: 'hurlement-fantomatique' }]; poserLElan(E, 4); E.characteristics.initiative = 40; // portée 20 m
     E.pos = { x: 5, y: 5 };
     for (const h of b.combatants.filter((c) => c.kind === 'heros')) {
-      h.wounds = blessuresDeBase(40, 40, h);
+      poserLesBlessures(h, blessuresDeBase(40, 40, h));
       h.characteristics.endurance = 1; // Résistance minime → échec quasi certain → Brisé attendu sur validation
       h.skills = h.skills.filter((s) => s.id !== 'resistance');
       projeterLesEtats(h, []);

@@ -25,7 +25,7 @@ import { testFlow } from './monde/flow';
 import { discTiles } from './monde/zones';
 import { fireTriggers } from './triggeredEffects';
 import { carteEcrite } from './worldMap';
-import { effectiveChar } from '../engine/characteristics';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { absentDuMonde, canTakeAction, projeterLesEtats, removeActiveEffects, stacks, toursImposes } from '../engine/conditions';
 import { EMPTY_FLOW } from '../engine/flowCore';
@@ -210,7 +210,7 @@ describe('Sorcellerie (RM 48)', () => {
   it('Aimant de sang exige le sang d’une cible blessée, et dit sa direction au lancement puis à volonté', () => {
     const b = ouvrir('4e', [mage(), ennemi({}, 9)]);
     expect(refus(b, 'aimant-de-sang', 'e')).toBeDefined();
-    lu(b, 'e').wounds!.current -= 1;
+    poserLesBlessures(lu(b, 'e'), { ...lu(b, 'e').wounds, current: lu(b, 'e').wounds.current - 1 });
     expect(refus(b, 'aimant-de-sang', 'e')).not.toBe('conditionNonRemplie');
     lancer(b, 'aimant-de-sang', { sur: ['e'] });
     const vues = () => dites(b).split('\n').filter((l) => l.startsWith('Direction d’e : Est')).length;

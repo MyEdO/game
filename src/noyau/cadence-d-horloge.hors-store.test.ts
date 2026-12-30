@@ -33,6 +33,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { WorldMap } from './worldMap';
 import { enteteDEffetDeclenche } from './codex/triggerLabels';
 import { ciblesAuxDes } from '../engine/mutationsDeTest.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 type Periode = Parameters<typeof echeancesFranchies>[2];
 
@@ -53,7 +54,7 @@ const CAT = catalogueAvec({ 'traits.json': [
 const heros = (id: string, ...traits: string[]): Combatant => {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: id, seed: 1, id });
   h.traits = [...(h.traits ?? []), ...traits.map((t) => ({ id: t }))];
-  h.wounds = blessuresDeBase(100_000, 100_000, h);
+  poserLesBlessures(h, blessuresDeBase(100_000, 100_000, h));
   return h;
 };
 const ouvrir = (party: Combatant[], gameTime = campaignStart()): Banc =>

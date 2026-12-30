@@ -26,6 +26,7 @@ import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { PASSE } from '../laissezPasser.testkit';
 import { defenseEnCours } from './oppositionDuCoup';
 import { lancerLAttaque } from '../attaque.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 const ops = (liste: object[], on = 'target') => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
@@ -76,7 +77,7 @@ const de = (id: string, kind: 'heros' | 'ennemi', x: number, y: number, plus: Pa
     id, label: id, kind, pos: { x, y }, characteristics: { 'capacite-de-combat': 60, agilite: 50, initiative: 40, endurance: 30, force: 30 }, weapons: [], ...plus,
   });
   c.weapons = [{ ...EPEE, uid: `epee-${id}` }];
-  c.wounds = blessuresDeBase(200, 200, c);
+  poserLesBlessures(c, blessuresDeBase(200, 200, c));
   return c;
 };
 

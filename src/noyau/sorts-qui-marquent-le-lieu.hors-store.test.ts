@@ -24,6 +24,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { cat, finDuRound, lancer as lancerEn, loin, lu, mage, mener, ouvrir, pion } from './sortsJoues.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { Combatant, ItemInstance } from '../engine/types';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const objet = (id: string, uid: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid, ...plus });
 /** Le lanceur au Bonus de Force Mentale `bfm`. */
@@ -129,7 +130,7 @@ describe('Forteresse de Hotek (HEPG 45 l.217)', () => {
 
   it('la porte devient blindée, la blindée porte de ville, celle du dehors reste ; les Blessures perdues demeurent', () => {
     const abimee = porte('porte', 8);
-    abimee.wounds.current -= 3;
+    poserLesBlessures(abimee, { ...abimee.wounds, current: abimee.wounds.current - 3 });
     const b = forge('portes-renforcees', abimee, porte('porte-blindee', 9), porte('porte', 15));
     expect(['p8', 'p9', 'p15'].map((id) => [lu(b, id).creatureId, lu(b, id).wounds.current])).toEqual([['porte-blindee', 12], ['porte-de-ville', 30], ['porte', 8]]);
     b.setState((s) => ({ battle: { ...s.battle!, zones: [] } }));

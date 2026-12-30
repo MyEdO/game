@@ -17,6 +17,7 @@ import { MAIN_RENDUE } from '../effets/marche';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { drFixe } from '../../engine/tests.testkit';
 import { PASSE } from '../laissezPasser.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 const CAT = catalogueDuBanc();
 
@@ -87,7 +88,7 @@ describe('Dôme — la sauvegarde qu’une zone OCTROIE (LDB 47 l.408)', () => {
     let sauve = false;
     // Le dé peut rater : on rejoue jusqu'à voir la sauvegarde tomber — c'est SA ligne qu'on vient lire.
     for (let i = 0; i < 40 && !sauve; i++) {
-      protegee.wounds.current = avant;
+      poserLesBlessures(protegee, { ...protegee.wounds, current: avant });
       // Depuis #1508 le coup est SUSPENDU sur l'étape de dé : c'est la fenêtre qui jette le 1d10.
       const suspendu = applyAttackResult(banc.getState, banc.setState, archer, protegee, arc, tir(), { suite: { passe: PASSE } });
       expect(suspendu, 'le coup doit être suspendu sur sa sauvegarde, jamais résolu en silence').toBe(MAIN_RENDUE);
@@ -101,7 +102,7 @@ describe('Dôme — la sauvegarde qu’une zone OCTROIE (LDB 47 l.408)', () => {
     // propre protection sans une ligne pour l'expliquer.
     const { protegee, archer } = startDome();
     for (let i = 0; i < 20; i++) {
-      protegee.wounds.current = 30;
+      poserLesBlessures(protegee, { ...protegee.wounds, current: 30 });
       applyAttackResult(banc.getState, banc.setState, archer, protegee, arc, tir(), { suite: { passe: PASSE } });
       const lignes = draineEtLit(banc.getState, texteRedige);
       expect(
@@ -115,7 +116,7 @@ describe('Dôme — la sauvegarde qu’une zone OCTROIE (LDB 47 l.408)', () => {
     const { protegee, orc } = startDome();
     const lues: string[] = [];
     for (let i = 0; i < 40; i++) {
-      protegee.wounds.current = 20;
+      poserLesBlessures(protegee, { ...protegee.wounds, current: 20 });
       const suspendu = applyAttackResult(banc.getState, banc.setState, orc, protegee, epee, tir(), { suite: { passe: PASSE } });
       expect(suspendu, 'aucune étape de sauvegarde ne s’ouvre en mêlée sous la voûte').toBeUndefined();
       lues.push(...draineEtLit(banc.getState, texteRedige));

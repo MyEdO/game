@@ -24,7 +24,8 @@ import { entreeDeFait, faitDeGages, faitsDe, type FaitApplique } from '../engine
 import { entreeDeRefus } from '../engine/journal';
 import { garanti } from '../lib/garanti';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
-import { creditBourse, partyMoneyTotal } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { MINUTES_PER_DAY, campaignStart, dayIndex, minutesParSemaine } from '../engine/clock';
 import { applyEffects } from './effets/effets';
 import { makeRNG, type RNG } from '../engine/dice';
@@ -297,7 +298,7 @@ describe('Paie hebdomadaire de l’équipage salarié (MDG 73, #216) — couture
     banc.setState({
       vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 1 }] },
     });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 10, silver: 0, brass: 0 }); // Mousse hebdo = 288 sc, largement couvert
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 10, silver: 0, brass: 0 }); // Mousse hebdo = 288 sc, largement couvert
     const bourseInitiale = toBrass(partyMoneyTotal(banc.getState));
     const mesure = () => ({
       bourse: toBrass(partyMoneyTotal(banc.getState)),
@@ -326,7 +327,7 @@ describe('Paie hebdomadaire de l’équipage salarié (MDG 73, #216) — couture
     banc.setState({
       vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 1 }] },
     });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 0, silver: 10, brass: 0 }); // 120 sc < 288
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 0, silver: 10, brass: 0 }); // 120 sc < 288
     banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
     jouerLEntretien();
     const v = banc.getState().vessel!;
@@ -342,7 +343,7 @@ describe('Paie hebdomadaire de l’équipage salarié (MDG 73, #216) — couture
     banc.setState({
       vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest() },
     });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 5, silver: 0, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 5, silver: 0, brass: 0 });
     banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
     const v = banc.getState().vessel!;
     expect(semaineDuMoral(v)).toBe(1);
@@ -360,7 +361,7 @@ describe('Paie hebdomadaire de l’équipage salarié (MDG 73, #216) — couture
       party: tousLesHerosDeScenario(idsDeTest).slice(0, 1), gameTime: 8 * MINUTES_PER_DAY - 100, lastUpkeepDay: 7,
       vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 1 }] },
     });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 10, silver: 0, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 10, silver: 0, brass: 0 });
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
     banc.getState().fenetreValider('repos');
     expect(faitsDuJournal().filter((f) => f.genre === 'gages')).toHaveLength(1);
@@ -373,7 +374,7 @@ describe('Conseil de bord (#229) — cadence MANUELLE : la paie remonte en modal
   // prélever la solde en silence.
   const withCrew = (money: Money = { gold: 10, silver: 0, brass: 0 }) => {
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 1 }] } });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, money);
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, money);
   };
 
   it('franchissement de semaine avec équipage salarié → pendingCouncil (choix), AUCUNE mutation avant validation', () => {
@@ -456,7 +457,7 @@ describe('Saut d’horloge long (MDG 74 l.13, MDG 77 l.11-20, #1652) — chaque 
   const soldes = () => faitsDuJournal().flatMap((f) => (f.genre === 'gages' ? [f.valeur] : []));
   const sauter = (pas: number[], conseil?: string) => {
     banc.setState({ gameTime: 0, lastUpkeepDay: 0, journal: [], pendingCouncil: null, pendingCascade: null, suspendedCascades: [], vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 1 }] } });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 5000, silver: 0, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 5000, silver: 0, brass: 0 });
     const avant = toBrass(partyMoneyTotal(banc.getState));
     let jetsAuConseil = 0;
     for (const j of pas) {
@@ -495,7 +496,7 @@ describe('Saut d’horloge long (MDG 74 l.13, MDG 77 l.11-20, #1652) — chaque 
 
   it('cadence manuelle : les semaines qui passent pendant que le Conseil siège rejoignent son bloc', () => {
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 1 }] } });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 5000, silver: 0, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 5000, silver: 0, brass: 0 });
     banc.getState().avancerLeTemps(8 * MINUTES_PER_DAY);
     expect(semainesDuConseil(banc.getState())).toBe(1);
     banc.getState().avancerLeTemps(16 * MINUTES_PER_DAY);
@@ -512,7 +513,7 @@ describe('Saut d’horloge long (MDG 74 l.13, MDG 77 l.11-20, #1652) — chaque 
   it('cadence auto : la solvabilité se juge semaine par semaine (trois soldes payées, la quatrième due)', () => {
     setCadence('auto');
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 1 }] } });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(3 * 288));
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(3 * 288));
     banc.getState().avancerLeTemps(32 * MINUTES_PER_DAY);
     jouerLEntretien();
     const s = banc.getState();
@@ -529,7 +530,7 @@ describe('Saut d’horloge long (MDG 74 l.13, MDG 77 l.11-20, #1652) — chaque 
     setCadence('auto');
     banc.setState({ gameTime: campaignStart(), lastUpkeepDay: dayIndex(campaignStart()) });
     applyEffects(banc.getState, banc.setState, [{ type: 'setVessel', navire: { id: 'esquif' }, crew: [{ role: 'mousse', count: 2 }] }]);
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 5000, silver: 0, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 5000, silver: 0, brass: 0 });
     const avant = toBrass(partyMoneyTotal(banc.getState));
     banc.getState().avancerLeTemps(1 * MINUTES_PER_DAY);
     expect({ paye: avant - toBrass(partyMoneyTotal(banc.getState)), recalcs: recalcs() }).toEqual({ paye: 0, recalcs: 0 });
@@ -540,7 +541,7 @@ describe('Saut d’horloge long (MDG 74 l.13, MDG 77 l.11-20, #1652) — chaque 
 
   it('cadence manuelle : un choix dont la bourse ne couvre pas la solde du bloc est refusé', () => {
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barque-fluviale', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 1 }] } });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(3 * 288)); // trois soldes, bloc de quatre
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(3 * 288)); // trois soldes, bloc de quatre
     banc.getState().avancerLeTemps(32 * MINUTES_PER_DAY);
     expect(choixDePaieOuverts(banc.getState())).not.toContain('paie-reguliere');
     expect(choixDePaieOuverts(banc.getState())).toContain('paie-chiche');

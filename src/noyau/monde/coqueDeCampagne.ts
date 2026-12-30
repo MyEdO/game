@@ -9,6 +9,7 @@ import type { Possession } from '../../engine/possession';
 import { projeterLesEtats } from '../../engine/conditions';
 import { synchroniserLesEtatsNavals } from '../../engine/shipCritical';
 import type { AuthoredShipPoste, Combatant, ShipPoste } from '../../engine/types';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 export type CombattantDeRencontreOuTrajet = CombatantEnVoie & {
   /** Identité du navire de campagne représenté par la coque. */
@@ -100,7 +101,7 @@ export function rendreLesPieces(coque: Combatant, vessel: PorteurDePieces, poste
 /** Pose sur `coque`, neuve de sa fiche, l'état que garde le véhicule possédé `p` : ses Blessures, ses États, ses pièces. Mute
  *  `coque`. EDOC 044 l.85-105 ; EW 17 l.20-40 */
 export function reprendreLaCoque(coque: Combatant, p: Possession & { nature: 'vehicule' }, cat: Catalogue): void {
-  if (p.wounds) coque.wounds = { ...coque.wounds, current: p.wounds.current };
+  if (p.wounds) poserLesBlessures(coque, { ...coque.wounds, current: p.wounds.current });
   if (p.conditions) projeterLesEtats(coque, structuredClone(p.conditions));
   const postes = postesDeLaCoque(undefined, entreeDe('vehicles', p.vehicleId, cat));
   if (postes) prendreLesPieces(coque, p, postes, cat);

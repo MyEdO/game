@@ -44,6 +44,7 @@ import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { incantationEnCours, incantationOrpheline } from './etapeDIncantation';
 import { attaqueOrpheline } from './etapeDAttaque';
 import { apples, banc, flagsVus, get, groupe, KIND_INERTE, KIND_VOIT_LES_FLAGS, NET0, note, posee, poserLeBanc, set } from '../sequenceSocle.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 poserLesSorts(PROJECTILE_DE_ZONE);
 poserLeBanc();
@@ -213,7 +214,7 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     autres.forEach((e) => (e.dead = true));
     E.spells = [sort];
     H.pos = { x: 10, y: 10 }; E.pos = { x: 14, y: 10 };
-    H.wounds = blessuresDeBase(99, 99, H); E.wounds = blessuresDeBase(99, 99, E);
+    poserLesBlessures(H, blessuresDeBase(99, 99, H)); poserLesBlessures(E, blessuresDeBase(99, 99, E));
     if (ia) b.turn = b.order.indexOf(E.id);
     // Le Sort de l'IA sans Contre-sort : le sorcier a déjà tenté sa Dissipation ce Round. LDB 46 l.159
     if (ia) H.dispelledThisRound = true;
@@ -378,7 +379,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
     const [E, ...autres] = b.combatants.filter((c) => c.kind === 'ennemi');
     autres.forEach((e) => (e.dead = true));
     H.pos = { x: 10, y: 10 }; E.pos = { x: 11, y: 10 };
-    H.wounds = blessuresDeBase(40, 40, H); E.wounds = blessuresDeBase(40, 40, E);
+    poserLesBlessures(H, blessuresDeBase(40, 40, H)); poserLesBlessures(E, blessuresDeBase(40, 40, E));
     b.turn = b.order.indexOf(H.id);
     banc.setState({ battle: { ...b }, pendingCascade: null });
     return { heros: H, ennemi: E };
@@ -429,7 +430,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
     const { heros, ennemi } = duel();
     heros.engagedWith = [ennemi.id]; ennemi.engagedWith = [heros.id];
     heros.armour = { tete: 2, corps: 2, brasG: 2, brasD: 2, jambeG: 2, jambeD: 2 };
-    heros.wounds = blessuresDeBase(60, 60, heros);
+    poserLesBlessures(heros, blessuresDeBase(60, 60, heros));
     ennemi.characteristics['capacite-de-combat'] = 60;
     startDisengage(banc.getState, banc.setState, heros);
     suiteDejaAppendue(heros);
@@ -578,7 +579,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
       const E: Combatant = JSON.parse(JSON.stringify(H));
       E.id = 'ennemi-tir'; E.label = 'Gobelin'; E.kind = 'ennemi';
       E.pos = defendu ? { x: 1, y: 0 } : { x: 3, y: 0 };
-      E.wounds = blessuresDeBase(99, 99, E);
+      poserLesBlessures(E, blessuresDeBase(99, 99, E));
       if (suspendu) E.traits = [{ id: 'demoniaque', value: 8 }] as never;
       H.talents = [{ talentId: 'tir-rapide', times: 1 }];
       H.weapons = [{ label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 30, qualities: [], loaded: true }] as never;

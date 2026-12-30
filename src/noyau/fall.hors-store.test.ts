@@ -4,7 +4,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects, EFFECT_HANDLERS } from './effets/effets';
 import { type EffectRefCtx } from './effets/contratDesEffets';
 import { createHero } from '../engine/character';
-import { bonus } from '../engine/characteristics';
+import { bonus, poserLesBlessures } from '../engine/characteristics';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { hasCondition } from '../engine/conditions';
 import { emptyScene, isWalkable, type Scene } from './monde/scene';
@@ -26,7 +26,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 describe('Effet fall — chute', () => {
   function loneHero() {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-    h.wounds = blessuresDeBase(40, 40, h);
+    poserLesBlessures(h, blessuresDeBase(40, 40, h));
     banc.setState({ party: [h] });
     return h;
   }

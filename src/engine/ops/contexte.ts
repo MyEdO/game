@@ -21,7 +21,7 @@ import {
   type WeaponEnchant,
   effectRef,
 } from '../types';
-import { type Applique, type FaitDObjet, type MitigationDesBlessures, nomDeSource } from '../faits';
+import { type Applique, type FaitDAvantage, type FaitDObjet, type MitigationDesBlessures, nomDeSource } from '../faits';
 import type { EntreeDuJournal, SourceDuFait } from '../journal';
 import type { DerivationDeTouche } from '../combat';
 import type { JetPourToucher } from '../items/armure';
@@ -187,7 +187,7 @@ export interface OpsCtx {
   /** La forme que retient le lanceur (`formesAuChoix`), par l'id de son arme ou de sa créature ; absente : la première offerte. */
   formeChoisie?: string;
   /** EXPOSITION corruptrice (op `corruptionExposure`) de `cible` à `source`, tout abri laissé au crochet — fourni par
-   *  `noyau/corruptionFlow.crochetsDeCorruption`. Sans crochet, l'op dit le Test dû (jalon `corruption`) sans le jouer. */
+   *  `noyau/corruptionFlow.crochetsDeCorruption`. Sans crochet, l'op lève. */
   onCorruptionExposure?: (cible: Combatant, source: SourceDExposition, nature: NatureDInfluence, difficulty: Difficulty | undefined, sortie: Applique) => void;
   /** Libellé de la source (sort/table) — ActiveEffect.label + journal ; se LIT par `nomDeSource`. */
   label?: string;
@@ -393,10 +393,10 @@ export interface OpsCtx {
   onChute?: (cible: Combatant, metres: number) => boolean;
   /** GAIN d'Avantage de l'op `gainAdvantage`, fourni par le noyau (`noyau/combat/advantagePool.ts`
    *  `campGain` : seul point de gain en combat, AA 84 l.11-13, LDB 10 l.362). Absent : `engine/elan.gagnerLElan`. */
-  onGainAdvantage?: (c: Combatant, n: number) => void;
+  onGainAdvantage?: (c: Combatant, n: number) => FaitDAvantage | null;
   /** Branché par la couche state (`campAdvantageHooks`) : DÉBITE `n` (ou tout) de l'Avantage de `c` par la porte du camp
    *  (`campSpend`), la réserve sous l'Avantage de groupe. Sans crochet (moteur pur), l'élan de la fiche. AA 84 l.36 ; CRB 116 l.15 */
-  onSpendAdvantage?: (c: Combatant, n: number | 'tout') => void;
+  onSpendAdvantage?: (c: Combatant, n: number | 'tout') => FaitDAvantage | null;
   /** Branché par la couche state en combat : reçoit l'objet de l'inventaire qu'un combattant LÂCHE (op `disarm`), déjà
    *  retiré de lui (`laisserTomber`), pour le déposer au sol à sa case. Sans crochet (moteur pur, hors combat), l'arme
    *  quitte la main et reste à son porteur (`lacherLArme`). */

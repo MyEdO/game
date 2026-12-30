@@ -20,6 +20,7 @@ import {
   plaqueDuFormulaire,
   saisie,
   saisieALaPlace,
+  texteDeLigne,
   texteSurvole,
   type DessinsDeLHote,
 } from './elements';
@@ -230,7 +231,7 @@ export function nuit(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', jeux 
     cadres: [
       cartoucheAuTitre({ icone: d.icone(couches.includes('halte-toit') ? 'repos/lit' : 'temps/nuit'), nom: esc(nomme), cle: 'titre', attrs: 'id="titre" data-piece="cartouche"',
         sous: [date, ...(ciel ? [`${ciel.icone ? picto(d.icone(ciel.icone), 13, 'var(--creme-2)') : ''} ${esc(ciel.libelle)}`] : [])] }),
-      moment && !gauche ? recitDeLaScene({ sur: moment.detail ?? '', textes: [moment.texte] }) : '',
+      moment && !gauche ? recitDeLaScene({ sur: moment.detail ?? '', textes: [texteDeLigne(moment)] }) : '',
       gauche, soiree(corps, aTable ? 'table' : 'salle', d), friseDuTrajet(corps),
       aTable ? partie(z, tenue, avis, d) : dortoir(z, avis, d),
       heros.length ? bandeauDesHeros(heros, d, '', (h) => ({ ...ditDuHeros(lieu, h, d), ...(joueur ? { choisi: portraitDe(h) === joueur } : {}), ...(heros.length > CASES ? {} : { suite: surSaCase(h, d) }) })) : '',

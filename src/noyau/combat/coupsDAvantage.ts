@@ -14,7 +14,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { estJete } from '../../engine/tests';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
 import { COND } from '../../engine/conditions';
-import { entreeDeFait } from '../../engine/faits';
+import { direLElan } from '../../engine/elan';
 import { engagesDe } from '../../engine/engagement';
 import { nomDe } from '../../engine/nom';
 import { campOf } from '../../engine/relations';
@@ -53,7 +53,7 @@ const COUPS: Readonly<Partial<Record<ActionId, CoupDAvantage>>> = {
       const perte = campSpend(get, foe, 1);
       return { applique: [
         ...opsDeLAction(get, battle, [foe], { op: 'condition', id: { id: COND.aTerre } }, mover, 'battre'),
-        ...(perte ? [entreeDeFait(foe, perte, { entite: sourceDuCoup('battre') })] : []),
+        ...direLElan(foe, perte, sourceDuCoup('battre')),
       ] };
     },
   },
@@ -62,7 +62,7 @@ const COUPS: Readonly<Partial<Record<ActionId, CoupDAvantage>>> = {
     gagner: (get, battle, mover, foe) => {
       const gain = campGain(get, mover, 1, 'testOpposeGagne');
       const choix = choixDeLEtat(get, battle, mover, foe);
-      return { applique: gain ? [entreeDeFait(mover, gain, { entite: sourceDuCoup('coup-tordu') })] : [], ...(choix ? { insert: [choix] } : {}) };
+      return { applique: direLElan(mover, gain, sourceDuCoup('coup-tordu')), ...(choix ? { insert: [choix] } : {}) };
     },
   },
 };
@@ -177,14 +177,14 @@ export const TABLES = {
       const action = actionDeLEtape(step, get().catalogue);
       const prix = campSpend(get, mover, coutDe(action));
       const paye: Applique = [
-        ...(prix ? [entreeDeFait(mover, prix, { entite: sourceDuCoup(action.id) })] : []),
+        ...direLElan(mover, prix, sourceDuCoup(action.id)),
         ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source),
       ];
       const { statuQuo, success } = step.result;
       if (statuQuo) return { applique: paye };
       const gainAdverse = success ? null : campGain(get, foe, 1, 'testOpposeGagne');
       const issue: ReturnType<CoupDAvantage['gagner']> = success ? coupDe(action.id).gagner(get, battle, mover, foe)
-        : { applique: gainAdverse ? [entreeDeFait(foe, gainAdverse, { entite: sourceDuCoup(action.id) })] : [] };
+        : { applique: direLElan(foe, gainAdverse, sourceDuCoup(action.id)) };
       set(touchActors(get()));
       bus.emit(EVT.SCENE_DIRTY);
       return { applique: [...paye, ...issue.applique], ...(issue.insert ? { insert: issue.insert } : {}) };

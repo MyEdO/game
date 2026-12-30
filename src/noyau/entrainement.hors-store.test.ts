@@ -8,7 +8,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { toBrass, fromBrass } from '../engine/money';
-import { partyMoneyTotal, creditBourse, debitBourse } from './bourseFlow';
+import { partyMoneyTotal, debitBourse } from './bourseFlow';
+import { SOURCE_DE_TEST, verserEnBourse } from './bourse.testkit';
 import { bourseOf } from '../engine/bourse';
 import { coutDeLAugmentation, type Chiffrage } from '../engine/advancement';
 import { cleDEntrainement, entrainementOptions, type EntrainementOption } from '../engine/activities';
@@ -23,7 +24,7 @@ function setup() {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
   banc.setState({ party: [h], battle: null, interlude: null, bank: [], pendingOrders: [], pendingCascade: null, journal: [] });
   banc.getState().lancerLaScene(testScene());
-  creditBourse(banc.getState, banc.setState, h.id, fromBrass(20000));
+  verserEnBourse(banc.getState, banc.setState, h.id, fromBrass(20000));
   banc.getState().ensemencerLeTirage(13);
   banc.getState().ouvrirLInterlude(3);
   draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
@@ -127,7 +128,7 @@ describe('Entraînement (LDB 23 l.128-134)', () => {
     const heroId = setup();
     hero().xp = 2000;
     const opt = pickSkill(false);
-    debitBourse(banc.getState, banc.setState, heroId, bourseOf(hero()), { motif: 'perte' }); // vide la bourse : ne couvre même pas 1 sc
+    debitBourse(banc.getState, banc.setState, heroId, bourseOf(hero()), { motif: 'perte', source: SOURCE_DE_TEST }); // vide la bourse : ne couvre même pas 1 sc
     const leftBefore = st(heroId).left;
     pratiquer(banc.getState, heroId, 'entrainement', { entrainement: cleDEntrainement(opt) });
     expect(hero().skills.find((s) => s.id === opt.id && memeSpecialisation(s.spec, opt.spec))).toBeUndefined();

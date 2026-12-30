@@ -142,6 +142,7 @@ import {
 } from '../engine/faits';
 import { nomDe } from '../engine/nom';
 import { sourceDeLaGraine, sourceSansDe } from './rollSeam';
+import { poserLesBlessures } from '../engine/characteristics';
 
 /** Marqueur « au repos » : valeur de `shipRole` qui dit « ce marin ne tient AUCUN rôle ». Épinglée comme un
  *  poste (ligne « Repos » du roster, `noyau/poste.reposAsPoste`), elle est respectée telle quelle par
@@ -1200,7 +1201,7 @@ export function membreDuBord(s: Pick<Jeu, 'vessel'> & Partial<CatalogueDeLaParti
     if (gain > 0) augmenterLaCompetence(membre.skills, skill, gain, cat);
   }
   const { blessure } = 'homme' in poste ? poste.homme : poste;
-  if (blessure !== undefined) membre.wounds = { ...membre.wounds, current: Math.min(blessure, membre.wounds.max) };
+  if (blessure !== undefined) poserLesBlessures(membre, { ...membre.wounds, current: Math.min(blessure, membre.wounds.max) });
   return membre;
 }
 

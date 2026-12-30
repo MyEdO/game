@@ -19,7 +19,8 @@ import { perdreUnStanding } from '../engine/social';
 import { cleDEntrainement, cleDuTalentAApprendre, entrainementOptions, learnableTalents } from '../engine/activities';
 import { buildAdvancementView } from './monde/advancement';
 import { recevoirLesObjetsDuCatalogue } from './remiseDObjets';
-import { creditBourse, partyMoneyTotal } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { fromBrass, toBrass, PA_PER_SC } from '../engine/money';
 import { testScene } from '../scenes/test-fixture';
 import type { CharKey, Combatant } from '../engine/types';
@@ -263,7 +264,7 @@ describe('Entraînement et Apprentissage hors carrière (CRB 048 l.214-226)', ()
     const banc = ouvrirLeBanc();
     banc.setState({ party: [h], battle: null, interlude: null, bank: [], pendingOrders: [], pendingCascade: null, journal: [] });
     banc.getState().lancerLaScene(testScene());
-    creditBourse(banc.getState, banc.setState, h.id, fromBrass(100_000));
+    verserEnBourse(banc.getState, banc.setState, h.id, fromBrass(100_000));
     banc.getState().ensemencerLeTirage(13);
     banc.getState().ouvrirLInterlude(3);
     draineCascade(banc.getState);

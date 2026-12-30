@@ -16,7 +16,7 @@ import {
   gesteDuBouton,
   jetonsDesReserves,
   joue,
-  texteSurvole,
+  texteDeLigne, texteSurvole,
   type DessinsDeLHote,
 } from './elements';
 import type { CadreDuGabarit, Gabarit } from './gabarits';
@@ -157,7 +157,7 @@ export function chromeDuCombat(z: ZonesDuChrome, d: DessinsDeLHote, { pressee, c
   const journal = titre && !cede ? `<div id="journal" data-piece="journal" ${place(CADRES.journal)}>${rubrique({ texte: esc(titre.nom), fin: rond(d.icone(DESSINS_DU_CHROME.journal), esc(titre.nom), designe('entite', titre.id), 'petit', { arme: ouvert }) })}${defile(entrees, { classe: 'au-pied', liste: true })}</div>` : '';
   const rounds = (z['journal.lignes'] ?? []).reduce<Ligne[][]>((r, l) => (l.ton === 'alerte' ? [...r, [l]] : r.length ? [...r.slice(0, -1), [...r[r.length - 1], l]] : [[l]]), []);
   const entier = titre && ouvert ? cadre(`
-      ${defile(rounds.map(([borne, ...suite], r) => `${filet()}${rubrique({ texte: texteSurvole(borne) })}${suite.map((l, k) => `<p data-texte="journal ${r + 1}.${k}">${esc(l.texte)}</p>`).join('')}`).join(''), { classe: 'au-pied', liste: true })}
+      ${defile(rounds.map(([borne, ...suite], r) => `${filet()}${rubrique({ texte: texteSurvole(borne) })}${suite.map((l, k) => `<p data-texte="journal ${r + 1}.${k}">${texteDeLigne(l)}</p>`).join('')}`).join(''), { classe: 'au-pied', liste: true })}
     `, { fond: 'parchemin', ruban: esc(titre.nom), attrs: `id="journal-entier" data-piece="journal-entier" ${place(CADRES['journal-entier'])}` }) : '';
   const fin = finDesOffres(z);
   const aide = fin?.refus ?? fin?.detail;

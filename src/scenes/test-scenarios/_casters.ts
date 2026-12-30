@@ -18,7 +18,7 @@ import { contexteDeNaissanceDObjet } from '../../engine/items/naissance';
 import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { CHAR_KEYS, type Combatant, type CharKey, type SkillInstance, type ItemInstance } from '../../engine/types';
-import { blessuresPosees } from '../../engine/characteristics';
+import { blessuresPosees, poserLesBlessures } from '../../engine/characteristics';
 
 /** La référence `ref` à une entrée de `def` (`quoi` la nomme), vérifiée sous `cat` : l'id désigne une entrée, la
  *  spécialisation est admise par la porte des spécialisations (`refusDeSpec`). Un scénario s'écrit en ids : une faute de
@@ -82,7 +82,7 @@ export function makeSorceress(idNeuf: FabriqueDId, id: string, name: string, pos
   sorc.id = id;
   sorc.label = name;
   setChars(sorc, { intelligence: 75, 'force-mentale': 70, agilite: 58, dexterite: 52, initiative: 62, endurance: 45 });
-  sorc.wounds = blessuresPosees(sorc, undefined, undefined, cat);
+  poserLesBlessures(sorc, blessuresPosees(sorc, undefined, undefined, cat));
   sorc.fate = 4; sorc.fortune = 4; sorc.resilience = 3; sorc.resolve = 3;
   boostSkill(sorc, { id: 'langue', spec: 'magick' }, 'intelligence', 55, cat);
   for (const dom of ARC_DOMAINS) boostSkill(sorc, { id: 'focalisation', spec: dom }, 'force-mentale', 40, cat);

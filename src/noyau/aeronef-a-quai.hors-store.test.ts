@@ -21,7 +21,8 @@ import { fenetreADessiner } from '../hote/gestes';
 import { projeter, PROJECTION_SANS_BORNE } from '../hote/projection';
 import { fixtureText } from '../i18n/fixtureText';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { conditionCtxDe, creditBourse, partyMoneyTotal } from './bourseFlow';
+import { conditionCtxDe, partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { bulkCarriers, encEmbarquable } from './carriers';
 import { avecLaPosition } from './compagnies';
 import { avitaillementEnVue } from './escaleEnVue';
@@ -72,7 +73,7 @@ function pose(vehicleId: string, { escale = ICI, croissance = false, halle = fal
   });
   setState(avecLaPosition(getState(), { lieu: ICI }));
   setState({ vessel: { uid: 'navire-1', vehicleId, escale, jauges: {}, cargo } });
-  creditBourse(getState, setState, 'pilote', { gold: 20, silver: 0, brass: 0 });
+  verserEnBourse(getState, setState, 'pilote', { gold: 20, silver: 0, brass: 0 });
   return banc;
 }
 const plein = (enc: number) => ({ [TOURBE]: enc });
@@ -169,7 +170,7 @@ describe('le matériel de bord se remplace là où l’on commerce (EER 014 l.79
       prendreLesPieces(coque, vessel!, serie, catalogue);
       bataille(coque.postes!);
       banc.setState({ vessel: { ...vessel!, pieces: rendreLesPieces(coque, vessel!, serie, catalogue) } });
-      creditBourse(banc.getState, banc.setState, 'pilote', { gold: 300, silver: 0, brass: 0 });
+      verserEnBourse(banc.getState, banc.setState, 'pilote', { gold: 300, silver: 0, brass: 0 });
       const avant = toBrass(partyMoneyTotal(banc.getState));
       /** Les pièces à bord à la bataille suivante : l'engin, son bord, son coffre. */
       const aBord = () => {

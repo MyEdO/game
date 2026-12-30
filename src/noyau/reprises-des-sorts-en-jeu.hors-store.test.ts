@@ -55,6 +55,7 @@ import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
 import { incantationPosee } from './incantation.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const OPPOSE = sortDeTest('oppose-de-fixture', { opposed: { characteristic: 'force-mentale' } } as Partial<SpellData>);
 const surLaCible = (op: object) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } });
@@ -79,7 +80,7 @@ const des = (...faces: number[]): void => poserBattleRng(deDeLaPartie(desEnSuite
 const enCombat = (): void => {
   banc = ouvrirLeBanc({ cadence: 'manuel' });
   [e1, e2] = combatReduit(banc, testScene(), ['h1', 'h2'].map((id) => ({ ...heroDuDuel(), id, label: id, fortune: 0 })), 2).E.map((c) => c.id);
-  for (const c of s().battle!.combatants) { c.wounds = blessuresDeBase(200, 200, c); c.weapons = [{ ...MELEE, uid: 'epee' }]; }
+  for (const c of s().battle!.combatants) { poserLesBlessures(c, blessuresDeBase(200, 200, c)); c.weapons = [{ ...MELEE, uid: 'epee' }]; }
   banc.setState({ lightLevel: 1 });
 };
 const enScene = (...ids: string[]): void => {

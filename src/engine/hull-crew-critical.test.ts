@@ -11,6 +11,7 @@ import { stacks, usesSuddenDeath, isOutOfAction, applyZeroWounds, tickDeath, has
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
+import { poserLesBlessures } from './characteristics';
 
 /** Marin minimal (Combattant de personnage) — assez pour les Éclats (`applyOps`). */
 const sailor = (id: string, over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
@@ -51,7 +52,7 @@ describe('Coque — à 0 PB reste en jeu, ne sort que coulée (ni figurant, ni I
   });
   it('à 0 PB → toujours en jeu, sans État À Terre ni Inconscient ni horloge de LDB 18 l.15', () => {
     const s = hull();
-    s.wounds.current = 0;
+    poserLesBlessures(s, { ...s.wounds, current: 0 });
     applyZeroWounds(s, null, []);
     expect(hasCondition(s, COND.aTerre)).toBe(false);
     expect(isOutOfAction(s)).toBe(false);
@@ -61,7 +62,7 @@ describe('Coque — à 0 PB reste en jeu, ne sort que coulée (ni figurant, ni I
   });
   it('coulée (État naufrage, MDG 70 l.23) → hors de combat', () => {
     const s = hull();
-    s.wounds.current = 0;
+    poserLesBlessures(s, { ...s.wounds, current: 0 });
     poserLEtat(s, 'naufrage', 1, catalogueDuProcessus(), { auteur: null });
     expect(isOutOfAction(s)).toBe(true);
   });

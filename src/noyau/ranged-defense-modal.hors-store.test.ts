@@ -82,9 +82,9 @@ describe('le coup de l’IA résout son arme une fois : tireur à profil [mêlé
     const { enemy, hero } = setup([sword], { x: 1, y: 0 }, [sword, arc]);
     poserLEtat(hero, COND.sonne, 1, catalogueDuProcessus());
     const tireur = () => inBattleId(banc.getState().battle!, enemy.id)!;
-    applyIncomingAdvantage(banc.getState, tireur(), hero, arc);
+    applyIncomingAdvantage(banc.getState, banc.setState, tireur(), hero, arc);
     expect(tireur().advantage, 'tir : aucun Avantage de mêlée').toBe(0);
-    applyIncomingAdvantage(banc.getState, tireur(), hero, sword);
+    applyIncomingAdvantage(banc.getState, banc.setState, tireur(), hero, sword);
     expect(tireur().advantage, 'mêlée : +1 Avantage').toBe(1);
   });
 });

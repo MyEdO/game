@@ -79,7 +79,7 @@ import { t } from '../i18n';
 import { type Applique, type DureeDuFait, type FaitDAvantage, type FaitDEtat, type MitigationDesBlessures, entreeDeFait, sourceDuLot } from './faits';
 import { campOf, estUnHeros } from './relations';
 import { groupAdvantage } from './advantagePool';
-import { bonus, effectiveChar, effectPool, poolDeNonCumul, retenirParPool, blessuresDeFeu, blessuresReconciliees } from './characteristics';
+import { bonus, effectiveChar, effectPool, poolDeNonCumul, retenirParPool, blessuresDeFeu, blessuresReconciliees, poserLesBlessures } from './characteristics';
 import { estDeFeu, typesDeLArme } from './typesDeDegats';
 import { DE_CENT, DE_DIX, type DiceSpec } from './dice';
 import { trouveDans } from './milieux';
@@ -352,7 +352,7 @@ function empileSurPionExistant(existing: ConditionInstance, value: number, cat: 
  *  LDB 18 l.44, l.46 ; LRCC 23 l.301 */
 export function viderLesBlessures(c: Combatant, auteur: string | null, log: EntreeDuJournal[], cat: Catalogue, source?: EffectSource, reste = 0): void {
   const perdues = Math.max(0, c.wounds.current - reste);
-  basculerHorsDeCombat(c, auteur, () => { c.wounds.current -= perdues; }, cat, { source });
+  basculerHorsDeCombat(c, auteur, () => poserLesBlessures(c, { ...c.wounds, current: c.wounds.current - perdues }), cat, { source });
   if (perdues > 0) log.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -perdues }));
 }
 
@@ -2085,7 +2085,7 @@ export function reposerLesEffetsActifs(c: Combatant, effets: readonly ActiveEffe
     for (const pt of e.suppressedPsych ?? []) c.psychTraits = sansLeTraitPsy(c.psychTraits ?? [], pt) ?? c.psychTraits;
   }
   if (effets.some((e) => effetChangeLesArmes(e, cat) || (e.indiceMod && c.items?.length))) recomputeLoadout(c, cat);
-  c.wounds = blessuresReconciliees(c, cat);
+  poserLesBlessures(c, blessuresReconciliees(c, cat));
 }
 
 /** LDB 17 l.60 */
@@ -2512,10 +2512,7 @@ export function poserInconscientDeSaignement(c: Combatant, auteur: string | null
 export function oterLesBlessures(c: Combatant, n: number, auteur: string | null, types: readonly string[], cat: Catalogue, bascule?: Parameters<typeof basculerHorsDeCombat>[4]): number {
   const perdues = Math.max(0, Math.min(n, c.wounds.current));
   const deFeu = blessuresDeFeu(c) + (estDeFeu(types, cat) ? perdues : 0);
-  basculerHorsDeCombat(c, auteur, () => {
-    c.wounds.current -= perdues;
-    if (deFeu) c.wounds.deFeu = deFeu;
-  }, cat, bascule);
+  basculerHorsDeCombat(c, auteur, () => poserLesBlessures(c, { ...c.wounds, current: c.wounds.current - perdues, ...(deFeu ? { deFeu } : {}) }), cat, bascule);
   return perdues;
 }
 
@@ -2549,10 +2546,10 @@ export function reconcilierLesBlessures(c: Combatant, a: Applique, cat: Catalogu
   const avant = c.wounds.current;
   const w = blessuresReconciliees(c, cat);
   if (w.current >= avant || incomingDamageNullified(c, undefined, cat)) {
-    c.wounds = w;
+    poserLesBlessures(c, w);
     return;
   }
-  c.wounds = { ...w, current: avant };
+  poserLesBlessures(c, { ...w, current: avant });
   loseWounds(c, avant - w.current, null, a, null, cat);
 }
 

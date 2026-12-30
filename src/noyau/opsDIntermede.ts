@@ -25,14 +25,14 @@ import {
 } from '../engine/faits';
 import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
 import { rangeesNommees } from '../data/effectTables';
-import { objetLePlusPrecieux, prisesEntieres, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
+import { objetLePlusPrecieux, prisesDUnAchat, prisesEntieres, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
 import { objetTenu } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { extendedTestStep } from '../engine/paliersDeTest';
 import { getTestPolicy } from '../engine/testPolicy';
 import { degatsSubis, isRepairable, reprendreLObjet } from '../engine/repair';
 import { nomDeLOuvrage } from '../engine/ouvrages';
-import type { Combatant, ItemInstance, OuvrageEnCours } from '../engine/types';
+import { rangeeDeLaSource, type Combatant, type ItemInstance, type OuvrageEnCours } from '../engine/types';
 import { dataLabel } from '../data';
 import { possessionLabel } from '../engine/possession';
 import { animauxDuHeros } from './dressageDInterlude';
@@ -44,7 +44,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { campOf } from '../engine/relations';
 import { garanti } from '../lib/garanti';
-import { conditionCtxDe, creditBourse, faitsDuMouvement } from './bourseFlow';
+import { conditionCtxDe, creditBourse } from './bourseFlow';
 import { acquitterLaFaveur, courtiserUnMecene, refusDeCourtiserUnMecene } from './favorFlow';
 import { faveursDe } from '../engine/favor';
 import { pushReveal } from './effets/journal';
@@ -140,7 +140,8 @@ export const refusDeLOpDIntermede = (s: Jeu, o: OpDIntermede): RaisonDuRefus | n
  *  est acquittée ; l'interdit de Revenus `auLieu` tient au héros (`interdireLesRevenusIci`) ; la dette de l'Entreprise du héros est remboursée. Rend les lignes du journal. Hors intermède, seuls
  *  la commande d'un ouvrage et la Faveur d'une rangée, d'un notable ou d'une carrière ont un objet (MyEdO/game#7875) : une autre op crie. LDB 22 l.5, l.12, l.107, l.111 ; CRB 047 l.85 ; Lustria 86 l.38 ; Lustria 87 l.31, l.83 ;
  *  Lustria 88 l.76-78 ; ADE3 07 l.15 ; ADE II 21 l.79-83, l.111-115 ; DPG 33 l.49 ; Salzenmund 71 l.96 */
-export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds: readonly string[], { source, label, objet, ouvrage }: Pick<PorteurDuFlow, 'source' | 'objet' | 'ouvrage'> & { label?: string } = {}): EntreeDuJournal[] {
+export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds: readonly string[], { source: tireur, label, objet, ouvrage }: Pick<PorteurDuFlow, 'source' | 'objet' | 'ouvrage'> & { label?: string } = {}): EntreeDuJournal[] {
+  const source = rangeeDeLaSource(tireur);
   if (o.op === 'commanderUnOuvrage') return commanderUnOuvrage(get, set, o, heroIds);
   if (o.op === 'faveurAcquise' && !o.mecene) {
     const deQui = nomDeSource({ label: rangeesNommees().find((r) => r.rangee.id === source)?.rangee.label ?? label });
@@ -158,10 +159,10 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
     const rangee = garanti(source, o.op, 'rangée du marché');
     return poserLeModificateurDuMarche(get, set, o, rangee);
   }
-  if (o.op === 'planquePillee') return pillerLesPlanques(get, set, heroIds, o.objetSousLeButin, sourceDuLot({ label }));
-  if (o.op === 'argentParEchelon') return heroIds.flatMap((id) => verserSelonLEchelon(get, set, id, o, sourceDuLot({ label: nomDeSource({ label }) })));
+  if (o.op === 'planquePillee') return pillerLesPlanques(get, set, heroIds, o.objetSousLeButin, sourceDuLot({ source: tireur, label }));
+  if (o.op === 'argentParEchelon') return heroIds.flatMap((id) => verserSelonLEchelon(get, set, id, o, sourceDuLot({ source: tireur, label: nomDeSource({ label }) })));
   if (o.op === 'reparerUnObjet') return heroIds.flatMap((id) => choisirUnObjet(get, set, id, o));
-  if (o.op === 'activitesDuGroupe') return depenserParLeGroupe(get, set, o.n, heroIds, sourceDuLot({ label }));
+  if (o.op === 'activitesDuGroupe') return depenserParLeGroupe(get, set, o.n, heroIds, sourceDuLot({ source: tireur, label }));
   if (o.op === 'faveurAcquise') {
     for (const id of heroIds) courtiserUnMecene(get, set, id, o.niveau);
     return [];
@@ -173,7 +174,7 @@ export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds:
   }
   if (o.op === 'retarderLOuvrage' || o.op === 'recommencerLOuvrage') {
     const enJeu = garanti(objet, o.op, 'objet en jeu');
-    return heroIds.flatMap((id) => reprendreLOuvrage(get, set, id, enJeu, o, sourceDuLot({ label })));
+    return heroIds.flatMap((id) => reprendreLOuvrage(get, set, id, enJeu, o, sourceDuLot({ source: tireur, label })));
   }
   if (o.op === 'avancerLOuvrage') return heroIds.flatMap((id) => avancerLOuvrage(get, set, id, garanti(ouvrage, o.op, 'ouvrage du Flow'), o));
   if (o.op === 'rembourser') return heroIds.flatMap((id) => rembourserLaDette(get, set, o, id));
@@ -498,7 +499,7 @@ function pillerLesPlanques(get: Get, set: Set, heroIds: readonly string[], objet
     if (h && objet) {
       const vole = structuredClone(h);
       const faits: EntreeDuJournal[] = [];
-      retirerLesUnites(vole, prisesEntieres(vole, [objet]), faits, source, catalogue);
+      retirerLesUnites(vole, prisesDUnAchat(vole, objet, catalogue), faits, source, catalogue);
       set(ecrireLesPorteurs(get(), { [id]: () => structuredClone(vole.items ?? []) }, catalogue));
       lignes.push(...faits);
     }
@@ -522,8 +523,7 @@ function verserSelonLEchelon(get: Get, set: Set, heroId: string, o: Extract<OpDI
     set({ interlude: { ...itl, perHero: { ...itl.perHero, [heroId]: { ...st, revenueBrass: st.revenueBrass + brass } } } });
     return [{ sorte: 'differe', echeance: 'cloture', fait: faitDArgent(h, brass), nom: nomDe(h) }];
   }
-  creditBourse(get, set, heroId, fromBrass(brass));
-  return faitsDuMouvement(get(), { [heroId]: fromBrass(brass) }, 1, source);
+  return creditBourse(get, set, heroId, fromBrass(brass), source);
 }
 
 /** Varie sur-le-champ, le tirage dénoué, le budget d'Activités des héros visés par `o`, ou de tout le groupe (`groupe`),

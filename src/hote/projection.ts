@@ -224,6 +224,7 @@ import {
   apercuDuHeros,
   creationDuSiege,
   fabriqueLocale,
+  corpsMontre,
   creatureMontree,
   type RaisonDuRefus,
   lanceurDeLaCorde,
@@ -818,9 +819,10 @@ export function piecesDessineesPortees(portee: PorteeDeComposition | null | unde
   return [...pieces, ...deRace].map(({ cle }) => dessinDeLaPiece(cle));
 }
 
-/** Les données d’apparence d’un combattant pour les hôtes, qui il est (`id`) compris, sous le catalogue `cat`, ses armes au poing (`auPoing`) ou rangées. */
+/** Les données d’apparence d’un combattant pour les hôtes, qui il est (`id`) et le corps qu'il montre (`corpsMontre`), sous le catalogue `cat`, ses armes au poing (`auPoing`) ou rangées. */
 export function apparenceDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus(), auPoing = true): Pick<CombattantProjete, 'id' | 'portee' | 'forme'> {
-  return { id: c.id, portee: porteeDuCombattant(c, cat, auPoing), forme: formeDuCombattant(c, cat) };
+  const corps = corpsMontre(c, cat);
+  return { id: c.id, portee: porteeDuCombattant(corps, cat, auPoing), forme: formeDuCombattant(corps, cat) };
 }
 
 /** Le camp courant du combattant `c` (`campOf`) par les yeux de qui la bataille se voit (`campDuGroupe`) : `heros` s'il en est. MyEdO/game#6358 */

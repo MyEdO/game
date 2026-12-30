@@ -13,6 +13,7 @@ import { faitsDe } from '../engine/faits';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -31,7 +32,7 @@ beforeEach(() => {
 describe('Vol de vie — lifeSteal + casterOps', () => {
   it('le lanceur draine ⌈dégâts/2⌉ Blessures et perd son propre État Exténué', () => {
     const [w, cible] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat');
-    w.wounds.current = w.wounds.max - 6;
+    poserLesBlessures(w, { ...w.wounds, current: w.wounds.max - 6 });
     projeterLesEtats(w, [{ id: 'extenue', value: 1 }]);
     banc.setState({ party: [w, cible] as Combatant[] });
     const res: CastResult & Partial<MissileResult> = { ...ok(2), hit: true, location: 'corps', damage: 7, woundsLost: 5, defenderDefeated: false, issue: TOUCHE_DE_TEST };
@@ -46,7 +47,7 @@ describe('Vol de vie — lifeSteal + casterOps', () => {
 describe('Caresse de Laniph — lifeSteal ⌊dégâts/2⌋', () => {
   it('le lanceur récupère la moitié (arrondie au plancher) des Blessures infligées', () => {
     const [w, cible] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat');
-    w.wounds.current = w.wounds.max - 4;
+    poserLesBlessures(w, { ...w.wounds, current: w.wounds.max - 4 });
     banc.setState({ party: [w, cible] as Combatant[] });
     const res: CastResult & Partial<MissileResult> = { ...ok(1), hit: true, location: 'corps', damage: 6, woundsLost: 5, defenderDefeated: false, issue: TOUCHE_DE_TEST };
     const before = w.wounds.current;

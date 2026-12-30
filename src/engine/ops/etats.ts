@@ -11,7 +11,7 @@ import {
   sansDuree,
   sourceDuCtx,
 } from './contexte';
-import { completerLElan, elanDe, faitDElan, gagnerLElan, perdreLElan } from '../elan';
+import { completerLElan, gagnerLElan, perdreLElan } from '../elan';
 import { crediterLaReserve } from '../magic';
 import { viseLeGroupe } from '../faitsDOp';
 import { vapeursPercees } from '../perception';
@@ -45,12 +45,10 @@ import type { JoueursDOps } from './application';
 export const OPS_DES_ETATS = {
   gainAdvantage: (o, { target, ctx, cat, sujets, emettre }) => {
     const n = Math.max(0, formuleDuCtx(o.amount, sujets, ctx));
-    const avant = elanDe(target);
-    if (ctx.onGainAdvantage) ctx.onGainAdvantage(target, n);
-    else gagnerLElan(target, n, 'contenu', cat);
-    const gagne = elanDe(target) - avant;
-    if (gagne > 0) emettre(target, faitDElan(target, gagne, elanDe(target), cat));
-    if (o.tantQuAuPoste && gagne > 0) target.elanDePoste = (target.elanDePoste ?? 0) + gagne;
+    const gain = ctx.onGainAdvantage ? ctx.onGainAdvantage(target, n) : gagnerLElan(target, n, 'contenu', cat);
+    if (!gain) return;
+    emettre(target, gain);
+    if (o.tantQuAuPoste) target.elanDePoste = (target.elanDePoste ?? 0) + gain.valeur;
   },
   gainFocus: (o, { target, ctx, cat, sujets, appliquer }) => {
     const n = Math.max(0, formuleDuCtx(o.amount, sujets, ctx));
@@ -60,10 +58,8 @@ export const OPS_DES_ETATS = {
   topUpAdvantage: (o, { target, ctx, cat, sujets, sortie, emettre }) => {
     // MDG 82 l.11
     const want = typeof o.amount === 'string' ? 0 : Math.max(0, formuleDuCtx(o.amount, sujets, ctx));
-    const avant = elanDe(target);
-    completerLElan(target, want, cat);
-    const gagne = elanDe(target) - avant;
-    if (gagne > 0) emettre(target, faitDElan(target, gagne, elanDe(target), cat, true));
+    const gain = completerLElan(target, want, cat);
+    if (gain) emettre(target, gain);
     // Clause AA Redoutable (MDG 82 l.13) : l'op S'EXÉCUTE ⇒ le garde-fou de la donnée (empetre/
     // inconscient/surpris, dans le nœud `if` englobant) est déjà franchi — l'Indice PLEIN part EN
     // PLUS pour la réserve adverse, indépendamment de si l'élan de `target` avait déjà atteint `want`.
@@ -294,10 +290,9 @@ export const OPS_DES_ETATS = {
     appliquer(o);
   },
   spendAdvantage: (o, { target, ctx, cat, emettre }) => {
-    const avant = elanDe(target);
-    if (ctx.onSpendAdvantage) ctx.onSpendAdvantage(target, o.amount ?? 'tout');
-    else perdreLElan(target, o.amount ?? 'tout', 'contenu', cat);
-    if (o.amount == null && avant > 0) emettre(target, faitDElan(target, -avant, elanDe(target), cat));
+    const n = o.amount ?? 'tout';
+    const depense = ctx.onSpendAdvantage ? ctx.onSpendAdvantage(target, n) : perdreLElan(target, n, 'contenu', cat);
+    if (depense) emettre(target, depense);
   },
   mouvementOuAction: (o, { target, ctx, appliquer }) => {
     const duree = durationFromCtx(ctx);

@@ -17,6 +17,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { setRule } from '../engine/policy';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { partyMoneyTotal, payFromGroup } from './bourseFlow';
+import { SOURCE_DE_TEST } from './bourse.testkit';
 import { carrierById, lotDeCargaison } from './carriers';
 import { modalOwnerOf } from './modalArbiter';
 import { willAutoResolve } from './combatAuto';
@@ -273,7 +274,7 @@ for (const lieu of LIEUX) {
     it('une bourse entre le plancher et le prix plein marchande d’office : le Test, sans choix', () => {
       lieu.poser([marchandeur()]);
       const plein = lieu.prixPlein(get());
-      payFromGroup(get, set, fromBrass(bourse() - (plein - PA_PER_CO)), { motif: 'perte' });
+      payFromGroup(get, set, fromBrass(bourse() - (plein - PA_PER_CO)), { motif: 'perte', source: SOURCE_DE_TEST });
       expect(bourse(), 'un écu sous le prix plein').toBe(plein - PA_PER_CO);
       acheterAuMarche(get, lieu.fenetre, lieu.achat.porteur, lieu.achat.offre, lieu.achat.enc);
       expect(etapeCourante(get).kind).toBe(lieu.achatMarchandage);

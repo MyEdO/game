@@ -17,7 +17,7 @@ import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { freeAttackWeapon, resolveMelee } from '../engine/combat';
 import { creatureAttacks } from '../engine/creatureAttacks';
 import { weaponsFromTraits } from '../engine/creatureEquip';
-import { effectiveMaxWounds, forceDuPorteur } from '../engine/characteristics';
+import { effectiveMaxWounds, forceDuPorteur, poserLesBlessures } from '../engine/characteristics';
 import { formulaExpectation } from '../engine/ops/formules';
 import { indiceSurLeProfil, valeurSansTirage } from '../engine/formule';
 import { findTavernGameById } from '../engine/tavernGame';
@@ -108,7 +108,7 @@ describe('Tout lecteur du Bonus de Force passe par bonusDe (LDB 21 l.33)', () =>
   it('lutte gagnée, option Dégâts : +1 Blessure en Frénésie', () => {
     const perte = (fr: boolean): number => {
       const foe = combattantDeTest({ id: 't', pos: { x: 1, y: 0 }, characteristics: { endurance: 10 } });
-      foe.wounds = blessuresDeBase(30, 30, foe);
+      poserLesBlessures(foe, blessuresDeBase(30, 30, foe));
       resolveGrappleWin(combattant(fr), foe, 'degats', issueDeMarge(0), 50, idsDeTest);
       return 30 - foe.wounds.current;
     };

@@ -30,7 +30,7 @@ import {
 } from './careerSlots';
 import { applyTalentAcquisition, competencesAjouteesPar, deplierAjouts, talentsAjoutesALaCarriere, talentsAjoutesPar } from './talentEffects';
 import { augmenterLaCompetence } from './character';
-import { blessuresReconciliees } from './characteristics';
+import { blessuresReconciliees, poserLesBlessures } from './characteristics';
 import { contexteDeNaissanceDObjet } from './items/naissance';
 import { resoudreLesDotations } from './items/dotations';
 import {
@@ -283,7 +283,7 @@ export function porterAuParcours(c: Combatant, p: ParcoursDeCarriere, des: Sourc
   const dote = doterLePorteur(resolues, () => `${c.id}-dotation-${n++}`, contexteDeNaissanceDObjet(c, cat), undefined, cat);
   c.items = [...(c.items ?? []), ...dote.items];
   if (dote.mentions) c.mentions = [...(c.mentions ?? []), ...dote.mentions];
-  c.wounds = blessuresReconciliees(c, cat);
+  poserLesBlessures(c, blessuresReconciliees(c, cat));
 }
 
 /** L'argent du PNJ `c` dont la Bourse est vide, aucune dotation d'argent ne l'ayant remplie : la somme de son Statut

@@ -22,6 +22,7 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 import { drFixe } from '../engine/tests.testkit';
 import { idDeLIncantation, incantationPosee } from './incantation.testkit';
 import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -45,7 +46,7 @@ function setup() {
   enemy.pos = { x: 12, y: 10 };
   enemy.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
   enemy.characteristics.endurance = 20;
-  enemy.wounds = blessuresDeBase(40, 40, enemy);
+  poserLesBlessures(enemy, blessuresDeBase(40, 40, enemy));
   banc.setState({ battle: { ...b, turn: b.order.indexOf(heroC.id), action: 'incantation', selectedSpellId: 'carreau', acted: false } });
   cliquerSurLeCombattant(banc.getState, enemy.id);
   // Jet FIGÉ (DR 10 pour NI 4 → surplus 6, budget VDM = 6 pas) — exactement ce que produit

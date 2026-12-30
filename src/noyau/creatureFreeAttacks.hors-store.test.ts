@@ -20,6 +20,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { isOutOfAction, projeterLesEtats, stacks } from '../engine/conditions';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -40,7 +41,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     enemies.slice(1).forEach((e) => (e.dead = true));
     const E = enemies[0];
     H.pos = { x: 10, y: 10 }; H.size = 'moyenne';
-    H.wounds = blessuresDeBase(50, 50, H);
+    poserLesBlessures(H, blessuresDeBase(50, 50, H));
     H.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     projeterLesEtats(H, [{ id: 'surpris', value: 1 }]); // Surpris → ne se défend pas → résolution instantanée
     E.pos = { x: 11, y: 10 }; E.size = 'enorme';
@@ -263,7 +264,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
     E.traits = [{ id: 'morsure', value: 14 }, { id: 'constricteur' }, { id: 'vampirique' }]; poserLElan(E, 1);
-    E.wounds = blessuresDeBase(40, 10, E); // blessé → peut se soigner
+    poserLesBlessures(E, blessuresDeBase(40, 10, E)); // blessé → peut se soigner
     aiCreatureFreeAttacks(banc.getState, E);
     const st = banc.getState();
     const hLive = st.battle!.combatants.find((c) => c.id === H.id)!;
@@ -350,7 +351,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     H.pos = { x: 14, y: 10 }; H.size = 'moyenne';
     H.characteristics.agilite = 1; H.skills = H.skills.filter((s) => s.id !== 'esquive');
     H.characteristics.endurance = 99; H.armour = { ...H.armour, corps: 5 }; // BE 9 + PA ≥ Indice 1 + DR de la touche
-    H.wounds = blessuresDeBase(50, 50, H);
+    poserLesBlessures(H, blessuresDeBase(50, 50, H));
     const before = H.wounds.current;
     aiCreatureFreeAttacks(banc.getState, E);
     const hLive = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
@@ -364,7 +365,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     E.traits = [{ id: 'tentacules', count: 1, value: 9 }]; poserLElan(E, 0);
     E.characteristics.force = 90; // Force écrasante
     H.characteristics.force = 1; // la proie perd le Test opposé de Force
-    H.wounds = blessuresDeBase(50, 50, H);
+    poserLesBlessures(H, blessuresDeBase(50, 50, H));
     empoigner(E, H, 'tentacules'); // prise de son Tentacule, établie au tour précédent
     const before = H.wounds.current;
     const suspended = aiCreatureFreeAttacks(banc.getState, E);
@@ -382,7 +383,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     const { H, E } = setup();
     E.traits = [{ id: 'tentacules', count: 1, value: 4 }]; poserLElan(E, 0);
     E.size = 'moyenne';
-    H.wounds = blessuresDeBase(300, 300, H);
+    poserLesBlessures(H, blessuresDeBase(300, 300, H));
     projeterLesEtats(H, []); // la proie se défendrait d'une frappe : toute frappe ouvrirait sa défense
     empoigner(E, H, 'tentacules');
     expect(aiCreatureFreeAttacks(banc.getState, E), 'aucune défense ouverte').toBe(false);
@@ -397,7 +398,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
   it('gratuite qui met la créature hors de combat par le Critique de la Parade adverse : son tour finit, la file s’arrête', () => {
     const { H, E } = setup();
     E.traits = [{ id: 'morsure', value: 14 }]; poserLElan(E, 5); E.important = true;
-    E.characteristics['capacite-de-combat'] = 30; E.wounds = blessuresDeBase(40, 40, E);
+    E.characteristics['capacite-de-combat'] = 30; poserLesBlessures(E, blessuresDeBase(40, 40, E));
     projeterLesEtats(H, []); H.aiControlled = true; // l'IA défend le héros, comme en rencontre jouée
     const T = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi' && c.id !== E.id)!;
     T.dead = false; T.pos = { x: 30, y: 30 }; // un allié debout : la mise hors de combat de E ne clôt pas le combat

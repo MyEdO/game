@@ -8,7 +8,7 @@ import { findSpellById } from '../data';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import type { Flow } from '../engine/flowCore';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { bonus, effectiveChar } from '../engine/characteristics';
+import { bonus, effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { coupSansJet } from '../engine/combat';
 import { COND, drDesEffets, hasCondition, inattaquable, loseWounds, peutPrendrePourCible, stacks } from '../engine/conditions';
 import { elanDe, poserLElan } from '../engine/elan';
@@ -376,7 +376,7 @@ describe('l’invocation de la scène au combat et retour (LDB 46 l.96, l.163)',
     applySummon(g, banc.setState, lu('lanceur'), { creature: { id: CREATURE }, count: 1 }, { jusqua, spellId: HEURE.id, label: 'heure' });
     applySummon(g, banc.setState, lu('lanceur'), { creature: { id: CREATURE }, count: 1 }, { rounds: 9, spellId: SORT_DE_ZONE.id, label: 'rounds' });
     const [horloge] = invoques();
-    horloge.wounds.current = 7;
+    poserLesBlessures(horloge, { ...horloge.wounds, current: 7 });
     finir();
     expect(posees().map((e) => e.id)).toEqual([horloge.id]);
     expect(g().fichesDesPnj.filter((f) => f.fiche.summon).map((f) => [f.fiche.wounds.current, f.fiche.summon!.expiresAtTime])).toEqual([[7, jusqua]]);

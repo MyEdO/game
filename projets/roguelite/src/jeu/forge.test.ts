@@ -24,6 +24,7 @@ import { nomDe } from '../../../../src/engine/nom';
 import { t } from '../../../../src/i18n';
 import { humanizeRefus } from '../noyau';
 import { sourceDeLaGraine } from '../noyau';
+import { poserLesBlessures } from '../../../../src/engine/characteristics';
 
 /** Les Disponibilités qu'ouvre chaque palier de la forge et de l'hospice (arbitrage du 2026-11-23, MyEdO/game#4947). */
 const OUVERTES = [1, 2, 3, 4].map((n) => DISPONIBILITES.slice(0, n));
@@ -307,7 +308,7 @@ describe('potions et remèdes à l’Hospice de Shallya', () => {
       const portee = () => provisionsPortees(e, h()).find((p) => p.id === potion)!;
       expect(acheterUneProvision(e, id, potion)).toBeNull();
       expect(acheterUneProvision(e, id, potion)).toBeNull();
-      h().c.wounds.current = 1;
+      poserLesBlessures(h().c, { ...h().c.wounds, current: 1 });
       expect(portee().refus).toBe(t('refus.objetHorsDesHeros'));
 
       expect(partir(e, 'reikwald', [id])).toBeNull();
@@ -317,7 +318,7 @@ describe('potions et remèdes à l’Hospice de Shallya', () => {
       expect(h().c.wounds.current).toBeGreaterThan(1);
       expect(portee().nombre).toBe(nombre - 1);
 
-      h().c.wounds.current = 1;
+      poserLesBlessures(h().c, { ...h().c.wounds, current: 1 });
       const refus = t('refus.doseDejaPrise.rencontre', { qui: nomDe(h().c), objet: portee().label });
       expect(portee().refus).toBe(refus);
       expect(utiliserUneProvision(e, id, portee().uid)).toBe(refus);

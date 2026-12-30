@@ -9,7 +9,7 @@ import { findTrappingEnVente, trappingsEnVente } from '../data/schemas/catalogue
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { featuresOf } from '../engine/combatFeatures/talents';
-import { entreeDeFait, faitDArgent, faitDePossession, objetPossede } from '../engine/faits';
+import { entreeDeFait, faitDePossession, objetPossede } from '../engine/faits';
 import { ecrireLeGrimoire, jetsDeLIdentite } from '../engine/grimoire';
 import { peutDepenserLaChance } from '../engine/fortune';
 import { avecObjet } from '../engine/items/reception';
@@ -25,7 +25,7 @@ import type { Combatant } from '../engine/types';
 import { prendreLUsageDeSeance, usagesDeSeancePris } from '../engine/usagesDeSeance';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
-import { payWithAllocation, refusDeBourse, soloPayer } from './bourseFlow';
+import { refusDeBourse, debitBourse } from './bourseFlow';
 import { membreParId } from './compagnies';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -112,7 +112,8 @@ function prendreDansSesPoches(get: Get, set: Set, membreId: string, trappingId: 
   const prix = garanti(prixDeLObjetPrevu(hero, garanti(findTrappingEnVente(trappingId, cat), trappingId, 'objet prévu'), cat), trappingId, 'prix de l’objet prévu');
   const ne = garanti(itemFromTrappingById(trappingId, etat.forgerUnId, undefined, contexteDeNaissanceDObjet(hero, cat), cat), trappingId, 'objet prévu');
   const objet = ecrireLeGrimoire(ne, jetsDeLIdentite(ne.uid), cat);
-  payWithAllocation(get, set, { debits: soloPayer(membreId, prix), motif: 'achat' });
+  const source = { entite: { kind: 'talent', id: de.id } } as const;
+  const paye = debitBourse(get, set, membreId, prix, { motif: 'achat', source }) ?? [];
   const dits: EntreeDuJournal[] = [];
   set((s) => ecrireActeur(s, membreId, (h) => {
     const suivant = avecObjet(h, objet, cat);
@@ -121,10 +122,9 @@ function prendreDansSesPoches(get: Get, set: Set, membreId: string, trappingId: 
     dits.splice(0, dits.length, ...(depense ? [entreeDeFait(suivant, depense)] : []));
     return suivant;
   }));
-  const source = { entite: { kind: 'talent', id: de.id } } as const;
   get().ecrireAuJournal([
     { sorte: 'usageDeSeance', nom: nomDe(hero), source: { category: 'talents', ...de } }, ...dits,
-    entreeDeFait(hero, faitDArgent(hero, -toBrass(prix)), source), entreeDeFait(hero, faitDePossession(hero, objetPossede(objet), unitesDeLObjet(objet)), source),
+    ...paye, entreeDeFait(hero, faitDePossession(hero, objetPossede(objet), unitesDeLObjet(objet)), source),
   ]);
 }
 

@@ -170,7 +170,7 @@ export function bataille(z: Zones, d: DessinsDeLHote, { avis = '', decor = '', o
     cadres: [
       cartoucheAuTitre({ icone: d.icone('objet/arme'), nom: esc(z['fenetre.titre']?.[0]?.texte ?? ''), sous: esc(parId(corps, 'ligne', 'bataille/round')?.texte ?? MOTS.terminee), cle: 'titre', attrs: 'id="titre" data-piece="cartouche"' }),
       ...(enCarton ? [avis, carton([allie, ennemi], corps, issue ? (terminer ? enPlaque(terminer, true) : '') : [...autres.map((b) => enPlaque(b, true)), enPlaque(armer, false)].join(''))] : [
-        recitDeLaScene({ avis, ...(terrain && !enRangees ? { sur: BATAILLE.cadres[1].ruban, textes: [terrain] } : {}) }),
+        recitDeLaScene({ avis, ...(terrain && !enRangees ? { sur: BATAILLE.cadres[1].ruban, textes: [esc(terrain)] } : {}) }),
         `<div class="champ-des-scenes${enRangees ? ' en-rangees' : ''}">${scenes.map((sc) => sceneDuChamp(sc, { armee: sc === armee, ouverte: sc === reglee, libres }, d)).join('')}</div>`,
         panneau(),
       ]),

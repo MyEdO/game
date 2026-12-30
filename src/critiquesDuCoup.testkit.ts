@@ -19,6 +19,7 @@ import { faitsDe } from './engine/faits';
 import { drFixe } from './engine/tests.testkit';
 import { PASSE } from './noyau/laissezPasser.testkit';
 import { sourceDeLaGraine } from './noyau/rollSeam';
+import { poserLesBlessures } from './engine/characteristics';
 
 export let banc: Banc;
 
@@ -51,10 +52,10 @@ export function coup({ seed = 1199730150, roll = 44, double = true, current = 2,
   const ennemis = b.combatants.filter((c) => c.kind === 'ennemi');
   if (vehicule) b.combatants[b.combatants.indexOf(ennemis[0])] = ennemis[0] = spawnEnemy({ vehicule }, ennemis[0].id, ennemis[0].pos!, sourceDeLaGraine);
   const [cible, pretre] = ennemis;
-  if (coque != null) cible.wounds = { ...cible.wounds, current: coque };
+  if (coque != null) poserLesBlessures(cible, { ...cible.wounds, current: coque });
   pretre.items = (pretre.items ?? []).filter((i) => i.kind !== 'armor');
   pretre.armour = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 };
-  pretre.wounds = blessuresDeBase(20, 20, pretre);
+  poserLesBlessures(pretre, blessuresDeBase(20, 20, pretre));
   if (martyr) cible.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: { pretre: pretre.id, ajoutAuBE: { bonusOf: 'endurance' } } }] as never;
   if (demoniaque != null) cible.traits = [...(cible.traits ?? []), { id: 'demoniaque', value: demoniaque }] as never;
   if (!vehicule) {
@@ -62,7 +63,7 @@ export function coup({ seed = 1199730150, roll = 44, double = true, current = 2,
     cible.armour = { tete: pa, corps: pa, brasG: pa, brasD: pa, jambeG: pa, jambeD: pa };
     if (pieces.length) recomputeLoadout(cible);
     if (endurance != null) cible.characteristics = { ...cible.characteristics, endurance };
-    cible.wounds = blessuresDeBase(20, current, cible);
+    poserLesBlessures(cible, blessuresDeBase(20, current, cible));
     cible.important = important;
     if (chanceux) cible.talents = [...(cible.talents ?? []), { talentId: 'chanceux', times: 1 }];
   }

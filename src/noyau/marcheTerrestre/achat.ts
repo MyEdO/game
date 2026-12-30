@@ -37,7 +37,7 @@ import type { Jeu } from '../etat';
 import { remiseMaximaleDeMarchandage } from '../merchantFlow';
 import { dayIndex } from '../../engine/clock';
 import type { Get, Set } from '../flowTypes';
-import { entreeDeRefus, type RaisonDuRefus } from '../../engine/journal';
+import { entreeDeRefus, type RaisonDuRefus, type SourceDuFait } from '../../engine/journal';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { enjeuDuMarchandage, type LandMarketState, type LandOffer, log, opposantDeRencontre, prixDuLotDeCargaison, statutDeContrebande } from './etat';
 import { LAND_BUY_BARGAIN_KIND, LAND_BUY_CHOICE_KIND } from './genres';
@@ -100,7 +100,7 @@ export const achatDeLEtape = (step: Pick<CascadeStep, 'meta'>): AchatALaHalle =>
 /** Le dénouement de l'ACHAT au Marchandage `issue`, lu sur l'état : l'offre, le porteur désigné (plafond DUR #327) et
  *  la bourse relus, le prix `prixDuLotDeCargaison`. SOURCE UNIQUE de l'annonce, de l'applier `LAND_BUY_BARGAIN_KIND`
  *  et du chemin sans marchandeur. MSRC 40 l.124-128. PUR. */
-export function decisionDAchatALaHalle(s: Jeu, a: AchatALaHalle, issue: IssueDuNegoce, cat: Catalogue): DecisionDuNegoce<{ st: LandMarketState; offre: LandOffer; porteur: CargoCarrier; prix: Money }> {
+export function decisionDAchatALaHalle(s: Jeu, a: AchatALaHalle, issue: IssueDuNegoce, cat: Catalogue): DecisionDuNegoce<{ source: SourceDuFait; st: LandMarketState; offre: LandOffer; porteur: CargoCarrier; prix: Money }> {
   const st = s.landMarket;
   const offre = st?.offers.find((o) => o.id === a.offreId);
   const porteur = bulkCarriers(vueDuMarche(s), cat).find((c) => c.id === a.porteurId);
@@ -115,7 +115,7 @@ export function decisionDAchatALaHalle(s: Jeu, a: AchatALaHalle, issue: IssueDuN
   const refusDeLaBourse = refusDuMontant(vueDuMarche(s), prix);
   if (refusDeLaBourse) return refusDuNegoce([...entreesDuPrixTelQuel(issue), entreeDeRefus(refusDeLaBourse), ...entreesDuNegoce(issue, 'achat', prixAu)]);
   const source = { libelle: t('port.actionBuy') };
-  return { refus: false, st, offre, porteur, prix, applique: [
+  return { refus: false, st, offre, porteur, prix, source, applique: [
     ...entreesDuPrixTelQuel(issue),
     ...faitsDeCargaison(vueDuMarche(s), porteur.id, [{ cargoId: offre.cargoId, enc: a.want }], cargoTotalEnc(porteur.cargo) + a.want, source),
     ...faitsDuMouvement(s, debitsDesPorteurs(porteursDeLaCotisation(vueDuMarche(s)), toBrass(prix)), -1, source),
@@ -141,7 +141,7 @@ export function conclureLAchatALaHalle(get: Get, set: Set, a: AchatALaHalle, iss
     ...(offre.nature === undefined ? {} : { nature: offre.nature }),
     achat: { lieu: st.placeId, jour: dayIndex(get().gameTime), prixGold: toBrass(d.prix) / PA_PER_CO / a.want }, passe: st.placeId,
   });
-  payFromGroup(get, set, d.prix, { motif: 'cargaison' }, cotisationDeLaCompagnie(get(), vueDuMarche(get()).compagnieDuGroupe));
+  payFromGroup(get, set, d.prix, { motif: 'cargaison', source: d.source }, cotisationDeLaCompagnie(get(), vueDuMarche(get()).compagnieDuGroupe));
   set({
     ...persistCarriersCargo(get(), [{ carrierId: porteur.id, cargo: loaded.cargo }]),
     landMarket: { ...st, offers: st.offers.map((o) => o.id === a.offreId ? { ...o, enc: o.enc - a.want } : o).filter((o) => o.enc > 0) },

@@ -26,6 +26,7 @@ import type { ActiveEffect, Combatant, Weapon } from '../engine/types';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { incantationEnCours } from './etapeDIncantation';
 import { incantationPosee } from './incantation.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const TAILLES = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 2, monstrueuse: 3 };
@@ -164,7 +165,7 @@ describe('candidates des modes à liste', () => {
 
   it('soin : candidates = alliés que CE soigneur peut soigner (un allié blessé adjacent)', () => {
     const { hero, ally } = combat({ action: 'soins' });
-    ally.wounds.current = Math.max(0, ally.wounds.max - 4); // soignable
+    poserLesBlessures(ally, { ...ally.wounds, current: Math.max(0, ally.wounds.max - 4) }); // soignable
     hero.skills = [...hero.skills.filter((sk) => sk.id !== 'guerison'), { id: 'guerison', advances: 10, characteristic: 'intelligence' } as never];
     banc.setState({ battle: { ...banc.getState().battle! } });
     const mode = currentTargetingMode(banc.getState);
@@ -174,7 +175,7 @@ describe('candidates des modes à liste', () => {
   });
   it('soin : un soigneur sans Guérison ni Bandages n’a aucune candidate (LDB 09 ; LDB 74 l.41)', () => {
     const { hero, ally } = combat({ action: 'soins' });
-    ally.wounds.current = Math.max(0, ally.wounds.max - 4);
+    poserLesBlessures(ally, { ...ally.wounds, current: Math.max(0, ally.wounds.max - 4) });
     hero.skills = hero.skills.filter((sk) => sk.id !== 'guerison');
     hero.items = hero.items?.filter((it) => it.trappingId !== 'bandages');
     banc.setState({ battle: { ...banc.getState().battle! } });

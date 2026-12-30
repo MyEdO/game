@@ -21,6 +21,7 @@ import { avanceEtapeCascade } from './cascade.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 // ---------------------------------------------------------------------------
 // Piétinement — attaque gratuite de mêlée, OPPOSÉE (LDB 85 l.387 ; LDB 13 l.123)
@@ -81,7 +82,7 @@ describe('Piétinement en combat (store)', () => {
     const E = enemies[0];
     H.pos = { x: 10, y: 10 };
     E.pos = { x: 11, y: 10 };
-    E.wounds = blessuresDeBase(30, 30, E);
+    poserLesBlessures(E, blessuresDeBase(30, 30, E));
     E.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     const turn = b.order.indexOf(H.id);
     banc.setState({ battle: { ...b, turn, action: null, movementUsed: 0, acted: false } });
@@ -267,7 +268,7 @@ describe('Piétinement en combat (store)', () => {
     E.characteristics.force = 45;
     poserLElan(E, 2);
     H.size = 'moyenne';
-    H.wounds = blessuresDeBase(50, 50, H);
+    poserLesBlessures(H, blessuresDeBase(50, 50, H));
     H.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     projeterLesEtats(H, [{ id: 'surpris', value: 1 }]); // ne se défend pas → résolution instantanée (patron l.250)
     banc.setState({ battle: { ...banc.getState().battle! } });
@@ -285,10 +286,10 @@ describe('Piétinement en combat (store)', () => {
     E.characteristics['capacite-de-combat'] = 85;
     E.characteristics.force = 45;
     E.traits = [{ id: 'se-cabrer' }] as unknown as Combatant['traits'];
-    E.wounds = blessuresDeBase(30, 30, E);
+    poserLesBlessures(E, blessuresDeBase(30, 30, E));
     poserLElan(E, 0);
     H.size = 'moyenne';
-    H.wounds = blessuresDeBase(50, 50, H);
+    poserLesBlessures(H, blessuresDeBase(50, 50, H));
     H.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     projeterLesEtats(H, [{ id: 'surpris', value: 1 }]); // Surpris → ne se défend pas → résolution instantanée (patron creatureFreeAttacks.hors-store.test.ts)
     banc.setState({ battle: { ...banc.getState().battle!, movementUsed: 0 } });
@@ -314,7 +315,7 @@ describe('Piétinement en combat (store)', () => {
     E.traits = [{ id: 'se-cabrer' }] as unknown as Combatant['traits'];
     poserLElan(E, 0); // aucun Avantage, et l'Action de Mouvement (ci-dessous) est DÉJÀ dépensée
     H.size = 'moyenne';
-    H.wounds = blessuresDeBase(50, 50, H);
+    poserLesBlessures(H, blessuresDeBase(50, 50, H));
     H.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     projeterLesEtats(H, [{ id: 'surpris', value: 1 }]);
     // L'ennemi a déjà bougé ce Tour (approche vers sa cible, `runEnemyAI` case 'move') → plus d'Action de
@@ -337,7 +338,7 @@ describe('Piétinement en combat (store)', () => {
     E.traits = []; // aucun trait Se cabrer → Piétinement générique reste à coût 1 (LDB 85 l.387)
     poserLElan(E, 0);
     H.size = 'moyenne';
-    H.wounds = blessuresDeBase(50, 50, H);
+    poserLesBlessures(H, blessuresDeBase(50, 50, H));
     H.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     projeterLesEtats(H, [{ id: 'surpris', value: 1 }]);
     banc.setState({ battle: { ...banc.getState().battle! } });
@@ -357,7 +358,7 @@ describe('Piétinement en combat (store)', () => {
     E.traits = [{ id: 'se-cabrer' }] as unknown as Combatant['traits'];
     poserLElan(E, 2);
     H.size = 'moyenne';
-    H.wounds = blessuresDeBase(50, 50, H);
+    poserLesBlessures(H, blessuresDeBase(50, 50, H));
     H.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     projeterLesEtats(H, [{ id: 'surpris', value: 1 }]);
     const spent = mountMovement(banc.getState().battle!, E, sceneMetresPerTile(banc.getState().scene));
@@ -477,10 +478,10 @@ describe('Piétinement en combat (store)', () => {
     const { H, E } = setup();
     E.size = 'enorme';
     E.traits = [...traits] as unknown as Combatant['traits'];
-    E.wounds = blessuresDeBase(30, 30, E);
+    poserLesBlessures(E, blessuresDeBase(30, 30, E));
     poserLElan(E, 5);
     H.size = 'moyenne';
-    H.wounds = blessuresDeBase(200, 200, H);
+    poserLesBlessures(H, blessuresDeBase(200, 200, H));
     projeterLesEtats(H, [{ id: 'surpris', value: 1 }]);
     H.aiControlled = true; // porteur non tenu : ses Blessures critiques sans étape (LDB 63 l.30 ; #1858)
     auTourDe(E.id);

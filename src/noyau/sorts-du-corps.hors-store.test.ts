@@ -36,7 +36,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { sommeDesModificateursDR } from '../engine/types';
-import { effectiveChar } from '../engine/characteristics';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { effectivePsychTraits, sourceCombattant, vise } from '../engine/psychology';
 import { spendableAdvantage } from './combat/advantagePool';
 import { poserLEtat, purgerLesEtats, removeActiveEffects, stacks, testStatePenaltyParts } from '../engine/conditions';
@@ -632,7 +632,7 @@ describe('Frappe rapide (AA 40 l.65)', () => {
 describe('Trollboyaux (ADE2 13 l.110)', () => {
   const guerir = (de: number, plus: Partial<Combatant> = {}) => {
     const b = ouvrir('4e', [mage(), pion('cible', 'heros', 6, plus), loin()]);
-    lu(b, 'cible').wounds.current = 20;
+    poserLesBlessures(lu(b, 'cible'), { ...lu(b, 'cible').wounds, current: 20 });
     lancer(b, 'trollboyaux', { sur: ['cible'] });
     const avant = lu(b, 'cible').mutations?.length ?? 0;
     applyLeafOps(b.getState, b.setState, lu(b, 'cible'), { type: 'ops', ops: [{ op: 'heal', amount: 2 }] } as never, { catalogue: cat(b), auteurId: 'mage', idNeuf: b.getState().forgerUnId });

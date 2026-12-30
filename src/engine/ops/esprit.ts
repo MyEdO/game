@@ -13,10 +13,8 @@ import { garanti } from '../../lib/garanti';
 import { dernierIndex, grantPsychTrait, memeTraitPsy, remplacerParLeTraitPsy } from '../grantedTraits';
 import { faitDePossession, nomDeSource, objetPossede } from '../faits';
 import { slBonus } from '../formule';
-import { corruptionEaseSteps, easeExposure, recoitLaCorruption, tableDeMutationTiree, tablesDeCiblesDe } from '../corruption';
+import { recoitLaCorruption, tableDeMutationTiree, tablesDeCiblesDe } from '../corruption';
 import { MINUTES_PER_DAY, dayIndex } from '../clock';
-import { entreeDeJalon } from '../journal';
-import { nomDe } from '../nom';
 import { recevoirLObjet } from '../items/reception';
 import { unitesDeLObjet } from '../items/inventaire';
 import { deitySkills, priestCult } from '../magic';
@@ -155,7 +153,7 @@ export const OPS_DE_L_ESPRIT = {
     else target.corpsPerdu = o.jours === undefined ? {} : { jusqua: garanti(ctx.now, 'consacrerLeCorps', 'heure de la partie') + o.jours * MINUTES_PER_DAY };
     appliquer(o);
   },
-  corruptionExposure: (o, { target, ctx, cat, sortie, emettre, sur, appliquer }) => {
+  corruptionExposure: (o, { target, ctx, cat, sortie, appliquer }) => {
     // VDM 33 l.39
     if (o.easeSteps != null) {
       target.activeEffects = target.activeEffects ?? [];
@@ -177,16 +175,7 @@ export const OPS_DE_L_ESPRIT = {
     // LDB 19 l.29 ; VDM 33 l.39
     const niveau = garanti(o.niveau, 'corruptionExposure', 'niveau de l’Exposition');
     if (dUnSort(ctx) && !recoitLaCorruption(target, cat, true)) return;
-    if (ctx.onCorruptionExposure) {
-      ctx.onCorruptionExposure(target, { niveau, ...(o.surEchec === undefined ? {} : { surEchec: o.surEchec }), ...(o.mutation && { mutation: o.mutation.id }), entite: ctx.source, auteurId: ctx.auteurId, sort: ctx.sortDuContrecoup ?? ctx.sourceSpellId, ...(o.align ? { align: o.align } : {}), ...(ctx.label !== undefined && { origine: ctx.label }) }, garanti(o.nature, 'corruptionExposure', 'nature de l’Influence'), o.difficulty, sortie);
-      return;
-    }
-    const level = easeExposure(niveau, corruptionEaseSteps(target, cat));
-    if (level == null) {
-      if (recoitLaCorruption(target, cat)) emettre(target, { genre: 'corruption', ...sur(target), valeur: 0, contre: 'protection' });
-      return;
-    }
-    sortie.push(entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: target.id, nom: nomDe(target) }, test: 'exposition', niveau: level }));
+    garanti(ctx.onCorruptionExposure, 'corruptionExposure', 'porte du Test d’Exposition')(target, { niveau, ...(o.surEchec === undefined ? {} : { surEchec: o.surEchec }), ...(o.mutation && { mutation: o.mutation.id }), entite: ctx.source, auteurId: ctx.auteurId, sort: ctx.sortDuContrecoup ?? ctx.sourceSpellId, ...(o.align ? { align: o.align } : {}), ...(ctx.label !== undefined && { origine: ctx.label }) }, garanti(o.nature, 'corruptionExposure', 'nature de l’Influence'), o.difficulty, sortie);
   },
   // LDB 40 l.75-85
   penitenceAchevee: (o, { target, cat, emettre, appliquer, absorber }) => {

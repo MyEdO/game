@@ -21,7 +21,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { etatInitialDuJeu, initialNet, type BattleState, type SerieSubie } from './etat';
 import { renvoyerLeHeros } from './partyFlow';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { bourseOf } from '../engine/bourse';
 import { possessionLabel, type Possession } from '../engine/possession';
 import { entreeDeFait, faitDePossession } from '../engine/faits';
@@ -263,8 +263,8 @@ describe('possessionsFlow — succession à la sortie de groupe (#615 §6/§19 d
     const h1 = makeHero('h1');
     const h2 = makeHero('h2');
     const { get, set } = makeHarness([h1, h2]);
-    creditBourse(get, set, 'h1', { gold: 5, silver: 0, brass: 0 });
-    creditBourse(get, set, 'h2', { gold: 1, silver: 0, brass: 0 });
+    verserEnBourse(get, set, 'h1', { gold: 5, silver: 0, brass: 0 });
+    verserEnBourse(get, set, 'h2', { gold: 1, silver: 0, brass: 0 });
     renvoyerLeHeros(get, set, 'h1');
     const heir = get().party.find((h) => h.id === 'h2')!;
     expect(bourseOf(heir)).toEqual({ gold: 6, silver: 0, brass: 0 });
@@ -274,7 +274,7 @@ describe('possessionsFlow — succession à la sortie de groupe (#615 §6/§19 d
     const h1 = makeHero('h1');
     const { get, set } = makeHarness([h1]);
     ajouterLaPossession(get, set, mule('h1'));
-    creditBourse(get, set, 'h1', { gold: 3, silver: 0, brass: 0 });
+    verserEnBourse(get, set, 'h1', { gold: 3, silver: 0, brass: 0 });
     expect(() => renvoyerLeHeros(get, set, 'h1')).not.toThrow();
     expect(get().party).toHaveLength(0);
     // aucun héritier vivant : la possession du partant reste sur lui (pas d'orphelin fabriqué,
@@ -288,7 +288,7 @@ describe('possessionsFlow — succession à la sortie de groupe (#615 §6/§19 d
     const victime = makeHero('victime');
     const { get, set } = makeHarness([anna, bruno, victime]);
     const uid = ajouterLaPossession(get, set, mule('victime'));
-    creditBourse(get, set, 'victime', { gold: 4, silver: 0, brass: 0 });
+    verserEnBourse(get, set, 'victime', { gold: 4, silver: 0, brass: 0 });
     renvoyerLeHeros(get, set, 'victime');
     expect(get().possessions.find((p) => p.uid === uid)?.ownerId).toBe('bruno');
     const heirBruno = get().party.find((h) => h.id === 'bruno')!;
@@ -302,7 +302,7 @@ describe('possessionsFlow — succession à la sortie de groupe (#615 §6/§19 d
     const victime = makeHero('victime');
     const { get, set } = makeHarness([anna, victime]);
     const uid = ajouterLaPossession(get, set, mule('victime'));
-    creditBourse(get, set, 'victime', { gold: 2, silver: 0, brass: 0 });
+    verserEnBourse(get, set, 'victime', { gold: 2, silver: 0, brass: 0 });
     expect(() => renvoyerLeHeros(get, set, 'victime')).not.toThrow();
     expect(get().possessions.find((p) => p.uid === uid)?.ownerId).toBe('victime');
   });

@@ -27,6 +27,7 @@ import { spendResolveForPsychImmunity } from '../../engine/psychology';
 import { garanti } from '../../lib/garanti';
 import { varierLaReserve } from '../../engine/talentEffects';
 import { SOURCE_DE_L_IVRESSE } from '../../engine/passifsDIvresse';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 /** L'offre de dépenser la Détermination du combattant `combattantId` pour `option` (l'État `etat` à retirer) : le geste
  *  `depenserLaDetermination` et son refus ; `null` si le combattant est inconnu. */
@@ -52,7 +53,7 @@ function retireEtatParDetermination(c: Combatant, conditionName: string, now: nu
   const soigne = soinDeDetermination(c, conditionName, cat);
   const soin: Applique = [];
   const retrait: Applique = [];
-  const avantLeSoin = { ...c.wounds };
+  const avantLeSoin = c.wounds;
   if (soigne > 0) applyHealWounds(c, soigne, soin, { wake: false }, cat);
   const inst = c.conditions.find((x) => x.id === conditionName);
   const src = inst?.derivedFrom?.src;
@@ -75,7 +76,7 @@ function retireEtatParDetermination(c: Combatant, conditionName: string, now: nu
   // ATOMICITÉ : le point n'est pas débité quand rien n'est levé (appelants) — le soin ne doit pas rester
   // non plus. Reste ici le retrait qu'un PLANCHER de pions dérivés refuse (`retireEtat`).
   if (!retire && soigne > 0) {
-    c.wounds = avantLeSoin;
+    poserLesBlessures(c, avantLeSoin);
     syncDerivedConditions(c, cat);
   }
   if (retire) a.push(...soin, ...retrait);

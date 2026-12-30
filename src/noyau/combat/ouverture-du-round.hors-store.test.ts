@@ -13,6 +13,7 @@ import { faitDEtat, opPoseeDe } from '../../engine/journal.testkit';
 import { isImportantEvent } from '../combatLog';
 import { faitsDuJournal } from '../combatLog.testkit';
 import { fixtureText } from '../../i18n/fixtureText';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 const CAT = catalogueDuBanc();
 
@@ -72,7 +73,7 @@ describe('Ouverture du Round après une révélation d’entretien (#2916)', () 
 
   it('saignement à 0 PB pendant l’entretien : la chute est dite par À Terre puis Inconscient, temps forts de l’entretien (LDB 16 l.105 ; LDB 18 l.15)', () => {
     const { sorciere } = dernierTourSaigne();
-    sorciere.wounds.current = 1;
+    poserLesBlessures(sorciere, { ...sorciere.wounds, current: 1 });
     advanceTurn(banc.getState, banc.setState);
     const b = banc.getState().battle!;
     const chute = b.log.filter((e) => e.entree.sorte === 'fait' && e.entree.fait.genre === 'etat' && e.entree.fait.cible === sorciere.id);

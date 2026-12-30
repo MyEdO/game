@@ -14,6 +14,7 @@ import { lireSave, snapshotSave } from './persistance/save';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -87,8 +88,8 @@ describe('#4227 — identité du navire de campagne en combat', () => {
     expect(seaMagicContext(banc.getState()).atSea).toBe(true);
     expect(reparationTemporaireTient(mine)).toBe(true);
     expect(reparationTemporaireTient(foe)).toBe(false);
-    mine.wounds.current = 9;
-    foe.wounds.current = 19;
+    poserLesBlessures(mine, { ...mine.wounds, current: 9 });
+    poserLesBlessures(foe, { ...foe.wounds, current: 19 });
     finalizeBattle(banc.getState, banc.setState);
     expect(banc.getState().vessel!.wounds!.current).toBe(9);
   });
@@ -105,7 +106,7 @@ describe('#4227 — identité du navire de campagne en combat', () => {
 
   it('la coque de la rencontre ne peut écraser un nouveau navire du même type', () => {
     const { mine } = combat();
-    mine.wounds.current = 9;
+    poserLesBlessures(mine, { ...mine.wounds, current: 9 });
     banc.setState({ vessel: vessel({ uid: 'navire-2', wounds: { current: 23, max: 100 } }) });
     expect(seaMagicContext(banc.getState()).atSea).toBe(false);
     finalizeBattle(banc.getState, banc.setState);

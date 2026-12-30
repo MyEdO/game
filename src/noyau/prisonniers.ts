@@ -17,7 +17,7 @@ import { tenantDe } from '../engine/factions';
 import { fromBrass } from '../engine/money';
 import { actorStatus } from '../engine/social';
 import { garanti } from '../lib/garanti';
-import { encaisserLePaiement, faitsDuMouvement, payeursDeLAmende, payFromGroup, refusDuMontant, tresorierDeLaCompagnie } from './bourseFlow';
+import { payeursDeLAmende, payFromGroup, refusDuMontant, tresorierDeLaCompagnie, creditBourse } from './bourseFlow';
 import { puiser, tresorDe, type Bourse } from './bourseDuLieu';
 import {
   captifDAilleurs,
@@ -181,9 +181,9 @@ export function racheterLeCaptif(get: Get, set: SetFn, c: Captif, compagnie: IdD
     payerLAmende(get, set, c.id);
     return !get().detenus.some((d) => d.heros.id === c.id);
   }
-  const debits = payFromGroup(get, set, fromBrass(c.rancon), { motif: 'amende' }, { compagnie });
-  if (!debits) return false;
-  get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, { libelle: t('bourse.source.rancon') }));
+  const paye = payFromGroup(get, set, fromBrass(c.rancon), { motif: 'amende', source: { libelle: t('bourse.source.rancon') } }, { compagnie });
+  if (!paye) return false;
+  get().ecrireAuJournal(paye.faits);
   const rachat = { captif: c.id, sort: 'rachat', montant: c.rancon } as const;
   if (captifDAilleurs(get(), c)) laisserAuMonde(set, compagnie, rachat);
   else acheverLeRachat(get, set, compagnie, rachat);
@@ -195,7 +195,7 @@ export function acheverLeRachat(get: Get, set: SetFn, compagnie: IdDeCompagnie, 
   const c = captifsEnJeu(get()).find((x) => x.id === captif);
   if (!c) {
     const tresorier = tresorierDeLaCompagnie(get(), compagnie);
-    if (tresorier) get().ecrireAuJournal(encaisserLePaiement(get, set, {}, { id: tresorier.id, montant: fromBrass(montant) }, { libelle: t('bourse.source.rancon') }), compagnie);
+    if (tresorier) get().ecrireAuJournal(creditBourse(get, set, tresorier.id, fromBrass(montant), { libelle: t('bourse.source.rancon') }), compagnie);
     return;
   }
   toucherLaRancon(get, set, c, montant);

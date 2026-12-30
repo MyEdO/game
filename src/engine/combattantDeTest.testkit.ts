@@ -8,7 +8,7 @@
 import { ELAN_NUL } from './elan';
 import { CHAR_KEYS, LOCALISATIONS_DE_COUP, type ActiveEffect, type Characteristics, type Combatant } from './types';
 import { EFFET_DISTRAIT } from './effetsActifs';
-import { blessuresPosees } from './characteristics';
+import { blessuresPosees, poserLesBlessures } from './characteristics';
 import { applyZeroWounds } from './conditions';
 import { tableTotale } from '../lib/tableTotale';
 import type { PorteurDeFiche } from './statblock';
@@ -63,13 +63,13 @@ export function blessuresDeBase(base: number, current: number = base, porteur: O
 /** `combattantDeTest` blessé : `restantes` Points de Blessure sur le maximum de sa naissance. */
 export function blesseDeTest(restantes: number, over: SurchargeDeCombattant = {}): Combatant {
   const c = combattantDeTest(over);
-  c.wounds = { ...c.wounds, current: restantes };
+  poserLesBlessures(c, { ...c.wounds, current: restantes });
   return c;
 }
 
 /** Le combattant `c` tombé à 0 Point de Blessure, ses États posés par `applyZeroWounds`. LDB 18 l.15 */
 export function tombeDeTest(c: Combatant): Combatant {
-  c.wounds.current = 0;
+  poserLesBlessures(c, { ...c.wounds, current: 0 });
   applyZeroWounds(c, null, []);
   return c;
 }

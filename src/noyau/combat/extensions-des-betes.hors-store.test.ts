@@ -24,6 +24,7 @@ import { chooseEnemyAction } from '../monde/ai';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { combatConditionCtx } from './flowEval';
 import { lignesDuJeteur } from './triggeredTest';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 const source = { book: 'LDB', page: 0 };
 const REVENANT = { id: 'revenant-de-test', type: 'traits', label: 'Revenant de test', source, effects: [{ trigger: 'onDeath', on: 'soi', flow: { kind: 'effet', effet: {
@@ -50,7 +51,7 @@ it('une reconstitution en Rounds rend un revenant à ses Blessures tirées, sans
   E.traits = [{ id: 'revenant-de-test' }];
   lesDesA(5, 99, () => {
     E.dead = true;
-    E.wounds.current = 0;
+    poserLesBlessures(E, { ...E.wounds, current: 0 });
     constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
     draineCascade(banc.getState);
   });

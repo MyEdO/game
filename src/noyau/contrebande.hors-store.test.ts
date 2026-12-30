@@ -19,7 +19,8 @@ import type { CargoLot } from '../engine/cargo';
 import type { RumeurDePrix } from '../engine/landCargo';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { toBrass, PA_PER_CO } from '../engine/money';
-import { creditBourse, partyMoneyTotal } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { carrierById, persistCarriersCargo } from './carriers';
 import { avecLaPosition } from './compagnies';
 import type { MapPlace, WorldMap } from './worldMap';
@@ -56,7 +57,7 @@ function preparer(trafic?: Trafic): void {
     possessions: [{ uid: CONVOI, ownerId: h.id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [] }],
     scene: { ...emptyScene('ville-a', 2, 2), label: 'Ville', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
   });
-  creditBourse(get, set, h.id, { gold: 5000, silver: 0, brass: 0 });
+  verserEnBourse(get, set, h.id, { gold: 5000, silver: 0, brass: 0 });
 }
 
 /** Joue l'étape courante au d100 `d100`, `des` tombant ensuite dans l'ordre à ce que sa validation tire. */

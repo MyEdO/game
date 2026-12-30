@@ -11,6 +11,7 @@ import type { ArmourPoints, Weapon } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -37,12 +38,12 @@ function touche({ sl, critical, martyr = true, arme = epee, endurance, endurance
   const b = banc.getState().battle!;
   const H = b.combatants.find((c) => c.kind === 'heros')!;
   const [cible, pretre] = b.combatants.filter((c) => c.kind === 'ennemi');
-  for (const c of [cible, pretre]) { c.items = (c.items ?? []).filter((i) => i.kind !== 'armor'); c.armour = { ...SANS_PA }; c.wounds = blessuresDeBase(20, 20, c); }
+  for (const c of [cible, pretre]) { c.items = (c.items ?? []).filter((i) => i.kind !== 'armor'); c.armour = { ...SANS_PA }; poserLesBlessures(c, blessuresDeBase(20, 20, c)); }
   cible.important = pretre.important = true; // LDB 18 l.44 : hors Mort subite
   cible.armour = { tete: pa, corps: pa, brasG: pa, brasD: pa, jambeG: pa, jambeD: pa };
   if (endurance != null) cible.characteristics = { ...cible.characteristics, endurance };
   if (endurancePretre != null) pretre.characteristics = { ...pretre.characteristics, endurance: endurancePretre };
-  if (pbPretre != null) pretre.wounds.current = pbPretre;
+  if (pbPretre != null) poserLesBlessures(pretre, { ...pretre.wounds, current: pbPretre });
   if (immunite) cible.traits = [...(cible.traits ?? []), { id: 'immunite', arg: immunite }];
   if (martyr) cible.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: { pretre: pretre.id, ajoutAuBE: { bonusOf: 'endurance' } } }] as never;
   const res = rederivePassiveAttack(H, cible, arme, { roll: critical ? 44 : 45, target: 90, success: true, sl, isDouble: critical } as never, 'melee', {}, 'corps');

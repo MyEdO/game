@@ -117,9 +117,8 @@ describe('2 — `augmentWeapon` DÉGRADANT : Défaut (VDM 33)', () => {
   });
 });
 
-/** Les niveaux des Tests d'Exposition que l'op, sans crochet, dit dus par `c`. */
-const niveauxDus = (c: Combatant, level: 'moderee' | 'majeure') =>
-  applyOps(c, [{ op: 'corruptionExposure', niveau: level, nature: 'physique' }], { auteurId: null, idNeuf: idsDeTest }).flatMap((e) => (e.sorte === 'jalon' && e.jalon.flux === 'corruption' && e.jalon.test === 'exposition' ? [e.jalon.niveau] : []));
+/** Le niveau d'une Exposition `level` sous les abris de `c`. */
+const niveauSousAbri = (c: Combatant, level: 'moderee' | 'majeure') => easeExposure(level, corruptionEaseSteps(c, catalogueDuProcessus()));
 
 const ABRI = { op: 'corruptionExposure', easeSteps: 2 } as const;
 describe('3 — `corruptionExposure` `easeSteps` : Bouclier en acier doré (VDM 28-33)', () => {
@@ -131,18 +130,17 @@ describe('3 — `corruptionExposure` `easeSteps` : Bouclier en acier doré (VDM 
     const c = dummy();
     applyOps(c, [ABRI], { auteurId: null, idNeuf: idsDeTest, label: 'Bouclier en acier doré', defaultDurationRounds: 10 });
     expect(corruptionEaseSteps(c, catalogueDuProcessus())).toBe(2);
-    expect(niveauxDus(c, 'majeure')).toEqual(['mineure']);
+    expect(niveauSousAbri(c, 'majeure')).toBe('mineure');
   });
 
   it('sous le premier cran, aucune exposition n’est posée', () => {
     const c = dummy();
     applyOps(c, [ABRI], { auteurId: null, idNeuf: idsDeTest, label: 'Bouclier en acier doré', defaultDurationRounds: 10 });
-    expect(niveauxDus(c, 'moderee')).toEqual([]);
+    expect(niveauSousAbri(c, 'moderee')).toBeNull();
   });
 
   it('sans abri, le niveau posé est intact (l’atténuation ne s’invente pas)', () => {
-    expect(niveauxDus(dummy(), 'majeure')).toEqual(['majeure']);
-    expect(easeExposure('majeure', 0)).toBe('majeure');
+    expect(niveauSousAbri(dummy(), 'majeure')).toBe('majeure');
   });
 });
 

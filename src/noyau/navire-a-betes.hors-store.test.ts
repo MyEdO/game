@@ -65,6 +65,7 @@ import { bargeDuLivreDeTest, vehiculeDuLivreDeTest } from './navireDuLivreDeTest
 import type { Scene, SceneEntity } from './monde/scene';
 import type { MapRoute, WorldMap } from './worldMap';
 import { bordeeDeLIA } from './equipageEnCombat.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const [NEF, NEF_A_VOILES, HOWDAH, CHALAND, NEF_A_PONTS] = ['nef-de-test', 'nef-a-voiles-de-test', 'howdah-de-test', 'chaland-hale-de-test', 'nef-a-ponts-de-test'];
 const coqueDe = { hull: { char: { endurance: 30, B: 40 }, bodyShape: 'vehicule' as const }, manoeuvre: 0, ship: { crew: 4, longueurM: 10, capacity: 100, traits: [] } };
@@ -309,7 +310,7 @@ describe('la bête en bataille (TOS 24 l.9-31)', () => {
     get().lancerLaScene({ ...s, ...corps, entities, encounters: [{ ...s.encounters![0], members: [{ entityId: { id: 'leviathan' }, side: 'ennemi' }, ...s.encounters![0].members!] }] });
     set({ possessions: [], vessel: null });
   };
-  const blesser = (c: Combatant, reste = 0) => { c.wounds = { ...c.wounds, current: reste }; if (reste <= 0) c.dead = true; };
+  const blesser = (c: Combatant, reste = 0) => { poserLesBlessures(c, { ...c.wounds, current: reste }); if (reste <= 0) c.dead = true; };
 
   it('elle se tient devant la proue, hors de la coque, à son tour, et garde le rang de personne', () => {
     armer(NEF, [jeune()]);
@@ -469,8 +470,8 @@ describe('la bête en bataille (TOS 24 l.9-31)', () => {
     armer(NEF, [jeune()]);
     combattre();
     en('corsaire').shipRole = 'artilleur';
-    if (bete1) en('b1').wounds = { ...en('b1').wounds, current: 1 };
-    if (coque1) en('coque-campagne').wounds = { ...en('coque-campagne').wounds, current: 1 };
+    if (bete1) poserLesBlessures(en('b1'), { ...en('b1').wounds, current: 1 });
+    if (coque1) poserLesBlessures(en('coque-campagne'), { ...en('coque-campagne').wounds, current: 1 });
     auTourDe('coque-ennemie');
     expect(bordees()).toEqual([visee]);
   });

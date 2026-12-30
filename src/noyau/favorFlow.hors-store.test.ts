@@ -9,7 +9,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { fromBrass } from '../engine/money';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { setRule, resetRule } from '../engine/policy';
 import { refusDAcquitterUneFaveur } from './verdictsDInterlude/composition';
@@ -24,7 +24,7 @@ function setup() {
   banc.getState().lancerLaScene(testScene());
   banc.abandonner();
   banc.setState({ favors: [] });
-  creditBourse(banc.getState, banc.setState, h.id, fromBrass(1000));
+  verserEnBourse(banc.getState, banc.setState, h.id, fromBrass(1000));
   banc.getState().ensemencerLeTirage(11);
   return h.id;
 }

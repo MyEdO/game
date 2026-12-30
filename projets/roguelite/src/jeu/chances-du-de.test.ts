@@ -14,6 +14,7 @@ import * as J from './index';
 import { duProfil } from './groupe.testkit';
 import { poserLeNiveau } from './hameau.testkit';
 import { devant } from './salles.testkit';
+import { poserLesBlessures } from '../../../../src/engine/characteristics';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -49,7 +50,7 @@ describe('les chances dites sont celles du dé', () => {
     const cat = e.etat.catalogue;
     const [patient] = J.herosDuGroupe(e).filter((h) => !duProfil(e, 'medecin')(h));
     const soigneur = J.herosDuGroupe(e).find(duProfil(e, 'medecin'))!;
-    patient.c.wounds.current = 2;
+    poserLesBlessures(patient.c, { ...patient.c.wounds, current: 2 });
     soigneur.c.talents = talent ? [{ talentId: 'pansement-de-fortune', times: 1 }] : [];
     if (extenue) poserLEtat(soigneur.c, COND.extenue, extenue, cat);
     const v = viseeDuSoin(soigneur.c, patient.c, { ...e.etat, party: [soigneur.c, patient.c] });

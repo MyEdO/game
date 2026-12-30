@@ -436,7 +436,7 @@ export const appliquerLActivite: CascadeApplier = (get, set, { id, result, teste
   if (patch.didRevenus) set(leverLeTirage(get(), h, get().catalogue));
   set(touchActors(get()));
   // Après l'écriture du héros : une op du monde réécrit l'état qu'elle lit. LSS 41 l.33
-  const { lignes } = jouerLesOpsDuMonde(get, set, opsDuMonde, { label: def.label, issue, referent: () => h, heros: () => [h.id] });
+  const { lignes } = jouerLesOpsDuMonde(get, set, opsDuMonde, { label: def.label, source, issue, referent: () => h, heros: () => [h.id] });
   // DSLF 099 l.23-41
   const revenus = patch.didRevenus && pa.sourceId === undefined && h.career ? entreeDe('careers', h.career, get().catalogue)?.suiteDesRevenus : undefined;
   if (revenus) suites.push(revenus);

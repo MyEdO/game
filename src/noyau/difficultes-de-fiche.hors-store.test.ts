@@ -38,6 +38,7 @@ import { corruptionDue } from './corruptionDue.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { startDisengage } from './rompreLeContact';
 import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 /**
  * CÂBLAGE des Tests nommés (#2779, #1173) : la compétence et la Difficulté d'un Test que nomme une règle
@@ -180,7 +181,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     E.characteristics['capacite-de-combat'] = 90;
     H.engagedWith = [E.id];
     E.engagedWith = [H.id];
-    H.wounds = blessuresDeBase(40, 40, H);
+    poserLesBlessures(H, blessuresDeBase(40, 40, H));
     startDisengage(g, banc.setState, H);
     prendreLaVoie(g, 'fuir');
     const { skill, difficulty } = testDeFiche('fuite', 'touche-en-fuyant');

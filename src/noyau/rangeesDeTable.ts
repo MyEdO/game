@@ -7,7 +7,7 @@
  */
 import type { Applique } from '../engine/faits';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import type { Combatant } from '../engine/types';
+import { sourceDeRangee, type Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { touchActors } from './combatOrParty';
 import { MAIN_RENDUE, jouerFlowEntier } from './effets/marche';
@@ -32,7 +32,7 @@ export type PorteurDeLaRangee = 'chaqueHeros' | { referent: string };
  *  de journal des ops du monde et de la bête. */
 export function jouerLaRangee(get: Get, set: Set, ev: Rangee, heros: readonly Combatant[], porteur: PorteurDeLaRangee, bete?: string): Applique {
   if (!heros.length) return [];
-  const source = ev.id ? { source: ev.id } : {};
+  const source = ev.id ? { source: sourceDeRangee(ev.id) } : {};
   const { reste, lignes } = jouerLesOpsDuMonde(get, set, ev.ops, {
     label: ev.label, referent: () => heros[0], heros: () => heros.map((h) => h.id), ...source, ...(bete ? { bete } : {}),
   });

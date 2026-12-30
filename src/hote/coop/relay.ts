@@ -13,7 +13,6 @@
 import type { Transport } from './transport';
 import type { VerrouDesMots } from '../../noyau/index';
 import { estObjet } from '../../lib/objet.mjs';
-import { t } from '../../i18n';
 
 /** L'URL WebSocket de la room `code` sur le relay d'URL HTTP `base`. */
 export function roomWsUrl(base: string, code: string, params: Record<string, string>): string {
@@ -70,9 +69,18 @@ export interface RelayOpts {
   minuterie: Minuterie;
   onEnvelope: (env: Record<string, unknown>) => void;
   onState?: (s: ConnState) => void;
-  /** Fermetures DÉFINITIVES : code 4xxx du DO (room inconnue/pleine/fermée) ou retry épuisé. */
-  onFatal?: (reason: string) => void;
+  /** Fermetures DÉFINITIVES : code 4xxx du relais ou reprise épuisée. */
+  onFatal?: (motif: MotifDeFin) => void;
 }
+
+/** Ce qui finit une connexion pour de bon : un code du relais (`MOTIF_DU_CODE`), tout autre code 4xxx (`refusee`), ou la
+ *  reprise épuisée (`lienPerdu`). */
+export type MotifDeFin = 'fermee' | 'remplacee' | 'jetonInvalide' | 'inconnue' | 'pleine' | 'refusee' | 'lienPerdu';
+
+/** Les fermetures définitives que le relais dit par son code (`server/src/room.ts`). */
+const MOTIF_DU_CODE: Readonly<Partial<Record<number, MotifDeFin>>> = {
+  4000: 'fermee', 4001: 'remplacee', 4403: 'jetonInvalide', 4404: 'inconnue', 4409: 'pleine',
+};
 
 export class RelayClient {
   state: ConnState = 'connexion';
@@ -142,7 +150,7 @@ export class RelayClient {
       if (this.closed) return;
       if (e.code >= 4000) {
         this.setState('perdu');
-        this.opts.onFatal?.(e.reason || t('coop.relais.refusee'));
+        this.opts.onFatal?.(MOTIF_DU_CODE[e.code] ?? 'refusee');
         return;
       }
       this.scheduleRetry();
@@ -156,7 +164,7 @@ export class RelayClient {
     if (this.retryStart === 0) this.retryStart = Date.now();
     if (Date.now() - this.retryStart > RETRY_MAX_MS) {
       this.setState('perdu');
-      this.opts.onFatal?.(t('coop.hote.lienPerdu'));
+      this.opts.onFatal?.('lienPerdu');
       return;
     }
     this.setState('reconnexion');
@@ -254,7 +262,7 @@ export class RoomHost {
   onJoin: ((seat: number, name: string) => void) | null = null;
   onResume: ((seat: number, name: string) => void) | null = null;
   onGone: ((seat: number) => void) | null = null;
-  onFatal: ((reason: string) => void) | null = null;
+  onFatal: ((motif: MotifDeFin) => void) | null = null;
   onConnState: ((s: ConnState) => void) | null = null;
   private readonly transports = new Map<number, VirtualSeat>();
   private sendChain: Promise<void> = Promise.resolve();
@@ -267,7 +275,7 @@ export class RoomHost {
       minuterie: ports.minuterie,
       onEnvelope: (env) => this.handle(env),
       onState: (s) => this.onConnState?.(s),
-      onFatal: (reason) => this.onFatal?.(reason),
+      onFatal: (motif) => this.onFatal?.(motif),
     });
   }
 
@@ -323,7 +331,7 @@ export class RoomGuest implements Transport {
   seat = 0;
   token = '';
   onSeated: ((seat: number) => void) | null = null;
-  onFatal: ((reason: string) => void) | null = null;
+  onFatal: ((motif: MotifDeFin) => void) | null = null;
   onReconnected: (() => void) | null = null;
   onHostAway: ((away: boolean) => void) | null = null;
   onConnState: ((s: ConnState) => void) | null = null;
@@ -352,7 +360,7 @@ export class RoomGuest implements Transport {
         }
         if (s === 'perdu') this.closeCb?.();
       },
-      onFatal: (reason) => this.onFatal?.(reason),
+      onFatal: (motif) => this.onFatal?.(motif),
     });
   }
 

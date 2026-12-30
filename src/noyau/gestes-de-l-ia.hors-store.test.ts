@@ -48,6 +48,7 @@ import { campGain } from './combat/advantagePool';
 import type { ActionId, EtatData } from '../data';
 import { collectionDuCatalogue, composer, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
 const BATON = { uid: 'baton', label: 'Bâton', type: 'melee', damage: { plusBF: false, flat: 1 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
@@ -86,7 +87,7 @@ describe('Les gestes de l’IA (#5042)', () => {
 
   const fiche = (id: string, kind: 'heros' | 'ennemi', x: number, aussi: Partial<Combatant> = {}, blessures?: number, ref = 'humain'): Combatant => {
     const c = Object.assign(spawnEnemy({ ref }, id, { x, y: ICI.y }, sourceDeLaGraine, undefined, cat), { kind, weapons: [EPEE], talents: [], pos: { x, y: ICI.y } }, aussi);
-    if (blessures !== undefined) c.wounds.current = blessures;
+    if (blessures !== undefined) poserLesBlessures(c, { ...c.wounds, current: blessures });
     return c;
   };
   const soigneur = (aussi: Partial<Combatant> = {}): Combatant =>
@@ -179,7 +180,7 @@ describe('Les gestes de l’IA (#5042)', () => {
 
   it('l’allié à peine égratigné, le même soigneur frappe', () => {
     bataille(soigneur({ weapons: [EPEE] }), fiche('allie', 'ennemi', ICI.x - 1), fiche('heros', 'heros', ICI.x + 1, { ...DEJA_CRAINTIF, ...IMPASSIBLE }));
-    vif('allie').wounds.current -= 1;
+    poserLesBlessures(vif('allie'), { ...vif('allie').wounds, current: vif('allie').wounds.current - 1 });
     setEngaged(vif('soigneur'), vif('heros'));
     deDeCombat(5);
     jouer('soigneur');

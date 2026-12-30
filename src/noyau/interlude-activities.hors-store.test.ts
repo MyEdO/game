@@ -11,7 +11,8 @@ import { createHero } from '../engine/character';
 import { CHAR_KEYS, type Combatant } from '../engine/types';
 import { toBrass, fromBrass, priceToMoney, PA_PER_CO } from '../engine/money';
 import { nomDe } from '../engine/nom';
-import { partyMoneyTotal, creditBourse } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { findTrappingById } from '../data';
 import { setDesFixes } from '../engine/fixedDie';
 import { stacks, projeterLesEtats } from '../engine/conditions';
@@ -33,7 +34,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     const a = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
     banc.setState({ party: [a] });
     banc.getState().lancerLaScene(testScene());
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(2000));
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(2000));
     banc.getState().ensemencerLeTirage(13);
     banc.getState().ouvrirLInterlude(3);
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
@@ -186,7 +187,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     const itl = banc.getState().interlude!;
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
-    creditBourse(banc.getState, banc.setState, h.id, fromBrass(5000));
+    verserEnBourse(banc.getState, banc.setState, h.id, fromBrass(5000));
     pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux', tuteur: 5 }); // id STABLE du Talent
     const pa = activiteOuverte(banc.getState())!;
     expect(pa.activityId).toBe('learn');
@@ -222,7 +223,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     const itl = banc.getState().interlude!;
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
-    creditBourse(banc.getState, banc.setState, h.id, fromBrass(5000));
+    verserEnBourse(banc.getState, banc.setState, h.id, fromBrass(5000));
     pratiquer(banc.getState, h.id, 'learn', { talentId: 'chanceux', tuteur: 5 });
     const sansEtat = activiteOuverte(banc.getState())!.target;
     banc.setState({ pendingCascade: null });
@@ -253,7 +254,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     const itl = banc.getState().interlude!;
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
-    creditBourse(banc.getState, banc.setState, h.id, fromBrass(999999));
+    verserEnBourse(banc.getState, banc.setState, h.id, fromBrass(999999));
     hero().expertConnu = expertDeTest(); // LDB 23 l.182
     banc.getState().commanderLObjet(h.id, 'dague'); // Commune → refus
     expect(banc.getState().pendingOrders).toHaveLength(0);
@@ -279,7 +280,7 @@ describe('Activités d’interlude (LDB 23)', () => {
     const itl = banc.getState().interlude!;
     itl.perHero[h.id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl, modificateurs: undefined } });
-    creditBourse(banc.getState, banc.setState, h.id, fromBrass(999999));
+    verserEnBourse(banc.getState, banc.setState, h.id, fromBrass(999999));
     hero().expertConnu = expertDeTest(); // LDB 23 l.182
     const before = toBrass(partyMoneyTotal(banc.getState));
     banc.getState().commanderLObjet(h.id, 'baton-enchante|feu');

@@ -13,6 +13,7 @@ import { resolveRoundBoundary } from './combat/passageDuTour';
 import { COND, limiteDeCritiques, poserLEtat } from '../engine/conditions';
 import { cadence } from '../engine/cadence';
 import type { Scene } from './index';
+import { poserLesBlessures } from '../engine/characteristics';
 
 /** Une clairière dont la rencontre `duel` ancre son adversaire au point d'entrée `adverse`. */
 function clairiere(): Scene {
@@ -36,7 +37,7 @@ describe('#5252 — le Destin d’un héros adverse se tranche sans siège', () 
     expect(destin, 'le membre n’a pas de Destin à dépenser').toBeGreaterThan(0);
     // LDB 18 l.34 : Inconscient, 0 Blessure, plus de Blessures critiques que son Bonus d'Endurance.
     const c1 = membre();
-    c1.wounds.current = 0;
+    poserLesBlessures(c1, { ...c1.wounds, current: 0 });
     c1.criticalWounds = limiteDeCritiques(c1) + 1;
     poserLEtat(c1, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     resolveRoundBoundary(get, banc.setState);

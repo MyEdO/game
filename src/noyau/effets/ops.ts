@@ -102,7 +102,7 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   const maintenant = reporterALaProchaineAventure(get, set, visee.id, e.ops, ctx);
   const avant = comptePorteursDeSuite(get());
   const { reste: rest, lignes: duMonde } = jouerLesOpsDuMonde(get, set, maintenant, {
-    label: ctx.label, referent: () => visee, heros: () => [visee.id], surObjet: ctx.objet !== undefined, ...(ctx.issue !== undefined ? { issue: ctx.issue } : {}),
+    label: ctx.label, referent: () => visee, heros: () => [visee.id], surObjet: ctx.objet !== undefined, ...(ctx.source !== undefined ? { source: ctx.source } : {}), ...(ctx.issue !== undefined ? { issue: ctx.issue } : {}),
   });
   const lignes = [...duMonde];
   const c = apresLesOpsDuMonde(get, visee, maintenant);

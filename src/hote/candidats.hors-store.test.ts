@@ -10,7 +10,8 @@ import { describe, expect, it } from 'vitest';
 import { ENTREES_DU_BANC, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { deuxCompagnies } from '../noyau/compagnies.testkit';
 import { engage } from '../noyau/creation/engagement.testkit';
-import { creditBourse, drainGroup } from '../noyau/bourseFlow';
+import { drainGroup } from '../noyau/bourseFlow';
+import { SOURCE_DE_TEST, verserEnBourse } from '../noyau/bourse.testkit';
 import { placeDuHeros } from '../noyau/compagnies';
 import { creerPartie, ficheDuCombattant, formatMoney, type Jeu } from '../noyau/index';
 import { gagesHebdo, semaineCourante } from '../engine/gages';
@@ -32,9 +33,9 @@ function partie(vider = false) {
   const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 4, gameTime: 0, lastUpkeepDay: 0 } });
   const { bande, candidats } = deuxCompagnies(banc.getState);
   banc.getState().recruterLeHeros(engage('b1'));
-  creditBourse(banc.getState, banc.setState, 'b1', fromBrass(RICHE));
+  verserEnBourse(banc.getState, banc.setState, 'b1', fromBrass(RICHE));
   banc.getState().recruterLeHeros(engage('m'), candidats);
-  if (vider) drainGroup(banc.getState, banc.setState, fromBrass(RICHE * 10), 'compagnie');
+  if (vider) drainGroup(banc.getState, banc.setState, fromBrass(RICHE * 10), SOURCE_DE_TEST, 'compagnie');
   return { p: creerPartie(banc.getState(), ENTREES_DU_BANC), bande, candidats };
 }
 

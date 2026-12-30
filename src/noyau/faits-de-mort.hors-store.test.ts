@@ -13,6 +13,7 @@ import { faitsDe, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import type { CauseDuDeces, Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const mortDe = (c: Combatant, cause: CauseDuDeces['genre']) => ({ genre: 'mort', cible: c.id, camp: campOf(c), cause, valeur: -1 });
 
@@ -41,7 +42,7 @@ describe('coup létal (`finalizeHeroDeath`, Critique mortel et mort-auto)', () =
     const banc = ouvrirLeBanc({ catalogue: catalogueDeCibleInconsciente('mort-auto') });
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
     H.fate = 0;
-    H.wounds.current = 0;
+    poserLesBlessures(H, { ...H.wounds, current: 0 });
     poserLEtat(H, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     frapper(banc, E, H, [30]);
     expect(faitsDuJournal(banc.getState().battle!.log, 'mort')).toEqual([{ kind: 'mort', fait: mortDe(H, 'coup') }]);
@@ -53,7 +54,7 @@ describe('coup létal (`finalizeHeroDeath`, Critique mortel et mort-auto)', () =
     const banc = ouvrirLeBanc({ catalogue: mortelles });
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
     Object.assign(H, { fate: 0, resilience: 0, resolve: 0, conditions: [] });
-    H.wounds.current = 1;
+    poserLesBlessures(H, { ...H.wounds, current: 1 });
     frapper(banc, E, H, [11, 95, 50, 50, 50, 50, 50, 50]);
     draineCascade(banc.getState);
     expect(faitsDuJournal(banc.getState().battle!.log, 'mort').map((m) => m.fait)).toEqual([mortDe(H, 'coup')]);

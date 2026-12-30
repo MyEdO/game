@@ -23,6 +23,7 @@ import { actorIn } from './monde/combatants';
 import { donneeDe, faitDEtat, faitDeSequelle, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { faitsDuJournal } from './combatLog.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -277,7 +278,7 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     seedBattleRng(1);
     const hero = mk('h', 'heros');
     const enemy = mk('e', 'ennemi');
-    enemy.wounds.current = 2;
+    poserLesBlessures(enemy, { ...enemy.wounds, current: 2 });
     enemy.important = true; // hors Mort subite : LDB 18 l.46
     combat(hero, enemy);
     const crit = resolveCritique('ldb', enemy, 'brasG', { forcedRoll: 95 });

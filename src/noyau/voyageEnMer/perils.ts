@@ -80,7 +80,7 @@ export function resolveBoardEvent(get: Get, set: Set, event: SeaEventDef, tiree:
   // MDG 79 l.11, l.91
   const vessel = get().vessel;
   if (vessel?.modificateurs?.some((m) => m.jusqua === 'evenementDeBord')) set({ vessel: { ...vessel, modificateurs: modificateursApresUnEvenement(vessel.modificateurs) } });
-  noteEvent(get, set, { source: { table: SEA_BOARD_EVENT_TABLE, id: event.id }, title: event.label, text: event.desc, ...(tiree ? { jet: { naturel: tiree.roll, effectif: tiree.die } } : {}) });
+  noteEvent(get, set, { source: { table: SEA_BOARD_EVENT_TABLE, id: event.id }, ...(tiree ? { jet: { naturel: tiree.roll, effectif: tiree.die } } : {}) });
   if (!event.consequence) return;
   if (!event.infligeUsure || !vessel) {
     jouerFlowEntier(runFlow(get, set, event.consequence, event.label));

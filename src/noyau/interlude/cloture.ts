@@ -18,7 +18,7 @@ import { jouerLaRangee } from '../rangeesDeTable';
 import { appliquerLeChoixDUnObjet, cumulerLOuvrage, ecrireLOuvrage, garderLesArtisans } from '../opsDIntermede';
 import type { CascadeStep } from '../pendings/cascade';
 import { fromBrass, fromBrassParCle } from '../../engine/money';
-import { payWithAllocation, creditBourse, debitBourse, faitsDuMouvement } from '../bourseFlow';
+import { payWithAllocation, creditBourse, debitBourse } from '../bourseFlow';
 import { villeDuLieu } from '../worldMap';
 import {
   avecLEntreprise,
@@ -129,17 +129,21 @@ export function refuserLaDette(get: Get, set: Set, heroId: string, refus: RefusD
  *  les disent, et le porteur du palier de chaque intérêt manqué (`porteurDuPalier`). ADE3 07 l.19, l.23, l.27-29 ;
  *  ADE3 12 l.19 */
 function reglerLesInterets(get: Get, set: Set, interets: readonly InteretDeCloture[]): { lignes: EntreeDuJournal[]; impayes: SuiteDuReposDInterlude['impayes'] } {
-  const regles = interets.map((i) => ({
-    ...i, debits: i.debits && payWithAllocation(get, set, { debits: fromBrassParCle(i.debits), motif: 'interlude' }) ? i.debits : null,
-  }));
+  const regles = interets.map((i) => {
+    const sorte = sorteDeLEntreprise(get(), i.entreprise);
+    const source = { libelle: dataLabel(garanti(entreeDe('lieuxServices', sorte, get().catalogue), sorte, 'sorte de l’Entreprise').label) };
+    const paye = i.debits ? payWithAllocation(get, set, { debits: fromBrassParCle(i.debits), motif: 'interlude', source }) : null;
+    return { ...i, debits: paye ? i.debits : null, paye: paye ?? [] };
+  });
   const siennes = herosDeLInterlude(get()).flatMap((h) => entrepriseDuHeros(get(), h.id) ?? []);
   const leves = (es: Jeu['entreprises']) => siennes.reduce((acc, ref) => avecLEntreprise(acc, ref, (e) => entrepriseQuiRefuse(e, undefined)), es);
   ecrireLesEntreprises(get, set, (es) => leves(regles.reduce((acc, i) => avecLEntreprise(acc, i.entreprise, (e) => entrepriseApresLInteret(e, i.debits)), es)));
-  const lignes = regles.map((i) => {
-    return entreeDeDonnee({ category: 'lieuxServices', id: sorteDeLEntreprise(get(), i.entreprise) }, i.debits
+  const lignes = regles.flatMap((i) => [
+    entreeDeDonnee({ category: 'lieuxServices', id: sorteDeLEntreprise(get(), i.entreprise) }, i.debits
       ? { nature: 'interetPaye', montant: i.montant, creancier: i.creancier }
-      : { nature: 'interetManque', montant: i.montant, creancier: i.creancier, impayes: entrepriseDe(get(), i.entreprise)?.dette?.impayes ?? 0 });
-  });
+      : { nature: 'interetManque', montant: i.montant, creancier: i.creancier, impayes: entrepriseDe(get(), i.entreprise)?.dette?.impayes ?? 0 }),
+    ...i.paye,
+  ]);
   const impayes = regles.flatMap((i) => {
     const heroId = i.debits ? undefined : porteurDuPalier(get(), i.entreprise, herosDeLInterlude(get()));
     return heroId === undefined ? [] : [{ heroId, entreprise: cleDuNoeud(i.entreprise) }];
@@ -177,16 +181,12 @@ function appliquerLeDevis(get: Get, set: Set, devis: DevisDeCloture): { lignes: 
   }
   const interets = reglerLesInterets(get, set, devis.interets);
   lines.push(...interets.lignes, ...reglerLesQuotas(get, set, devis.quotas));
-  for (const g of devis.gaspillages) debitBourse(get, set, g.heroId, fromBrass(g.brass), { motif: 'gaspillage' });
-  lines.push(...faitsDuMouvement(get(), Object.fromEntries(devis.gaspillages.map((g) => [g.heroId, fromBrass(g.brass)])), -1, { libelle: msg('if.gaspillage') }));
-  for (const r of devis.revenus) creditBourse(get, set, r.heroId, fromBrass(r.brass));
-  lines.push(...faitsDuMouvement(get(), Object.fromEntries(devis.revenus.map((r) => [r.heroId, fromBrass(r.brass)])), 1, { entite: { kind: 'activite', id: 'revenus' } }));
-  const versees = devis.dettes.filter((d) => d.payee > 0);
-  for (const { heroId, payee } of versees) {
-    debitBourse(get, set, heroId, fromBrass(payee), { motif: 'interlude' });
+  for (const g of devis.gaspillages) lines.push(...debitBourse(get, set, g.heroId, fromBrass(g.brass), { motif: 'gaspillage', source: { libelle: msg('if.gaspillage') } }) ?? []);
+  for (const r of devis.revenus) lines.push(...creditBourse(get, set, r.heroId, fromBrass(r.brass), { entite: { kind: 'activite', id: 'revenus' } }));
+  for (const { heroId, payee } of devis.dettes.filter((d) => d.payee > 0)) {
+    lines.push(...debitBourse(get, set, heroId, fromBrass(payee), { motif: 'interlude', source: { libelle: msg('if.dette') } }) ?? []);
     set((s: Jeu) => ecrireActeur(s, heroId, (h) => ({ ...h, activeEffects: dettesPayees(h, payee) })));
   }
-  lines.push(...faitsDuMouvement(get(), Object.fromEntries(versees.map((d) => [d.heroId, fromBrass(d.payee)])), -1, { libelle: msg('if.dette') }));
   return { lignes: lines, impayes: interets.impayes };
 }
 

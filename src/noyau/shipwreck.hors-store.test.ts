@@ -34,6 +34,7 @@ import type { PlayerText } from '../i18n/playerText';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() }); });
@@ -341,7 +342,7 @@ describe('voyage — une coque à 0 Blessure navigue (MDG 70 l.5, l.23)', () => 
     setRule('mer-naufrage-natation', 'intermediaire');
     set({ party: get().party.map((h) => swim(h, 200)) } as never);
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
-    plan.vehicle!.wounds.current = 0;
+    poserLesBlessures(plan.vehicle!, { ...plan.vehicle!.wounds, current: 0 });
     set({ travelPlan: plan });
     runSeaDay(get, set);
     expect(get().vessel).not.toBeNull();
@@ -444,7 +445,7 @@ describe('détection en combat — coque de campagne coulée → naufrage (pas d
     lierLaCoqueDeCampagne(hull, get().vessel!);
     hull.id = 'hull-campagne'; hull.kind = 'ennemi';
     hull.crewIds = heroes.map((h) => h.id);
-    hull.wounds = { ...hull.wounds, current: 0 };
+    poserLesBlessures(hull, { ...hull.wounds, current: 0 });
     if (coulee) poserLEtat(hull, 'naufrage', 1, catalogueDuProcessus(), { auteur: null }); // MDG 70 l.23
     return hull;
   };

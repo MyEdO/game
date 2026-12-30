@@ -5,7 +5,7 @@ import { dayIndex, minutesParSemaine } from '../engine/clock';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { appliquerAtoutOptionnel, atoutsAChoisir, SANS_ATOUT } from '../engine/atoutsOptionnels';
 import { stacks } from '../engine/conditions';
-import { effectiveChar } from '../engine/characteristics';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { hydratePoste } from '../engine/items/postes';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -60,7 +60,7 @@ const touche = (effets: readonly TriggeredEffect[], profil: Partial<Combatant['c
   tireur.pos = { x: 1, y: 1 };
   cible.pos = { x: 9, y: 1 };
   Object.assign(cible.characteristics, profil);
-  cible.wounds = blessuresDeBase(60, 60, cible);
+  poserLesBlessures(cible, blessuresDeBase(60, 60, cible));
   applyTriggeredEffects(banc.getState, tireur, [...effets], 'onHit', { set: banc.setState, victim: cible, woundsDealt: 3 });
   draineCascade(banc.getState);
   const vif = () => banc.getState().battle!.combatants.find((c) => c.id === cible.id)!;

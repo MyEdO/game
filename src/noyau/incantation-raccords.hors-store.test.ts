@@ -31,6 +31,7 @@ import type { Jeu } from './etat';
 import { REGLAGE_DE_L_AXE } from './reglagesDuJet';
 import { idDeLIncantation, incantationPosee, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLesBlessures } from '../engine/characteristics';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -218,7 +219,7 @@ function enCombat(banc: Banc) {
   autres.forEach((e) => (e.dead = true));
   H.skills = [...H.skills.filter((s) => s.id !== 'langue'), { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }] as typeof H.skills;
   H.characteristics['force-mentale'] = 40;
-  H.wounds = blessuresDeBase(99, 99, H);
+  poserLesBlessures(H, blessuresDeBase(99, 99, H));
   E.characteristics.intelligence = 48; E.characteristics['force-mentale'] = 53;
   E.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }];
   E.spells = [FIXTURES.degats.id, FIXTURES.sansDegats.id];

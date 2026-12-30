@@ -38,6 +38,7 @@ import { carteDeMer } from './carteDeMer.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDe, moralDeTest } from '../engine/moralDeTest.testkit';
 import { freshState, get, set, banc, troisHeros, stepCascade, mjAuSiege1, poserLeBancDeMer } from '../voyageEnMer.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 poserLeBancDeMer();
 
@@ -101,7 +102,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 78 l.21-37, C
   it('en 5e sous Aux Armes sans maladies ni suivi des vivres, la traversée rapide suspend le premier minuit avant de poursuivre', () => {
     banc.recomposer(composer(livreDe(get().catalogue), { coeur: '5e', regles: { 'maladie-mode': 'off', 'combat-aa-blessures': 'aa' } }));
     const h = get().party[0];
-    h.wounds.current = h.wounds.max - 1;
+    poserLesBlessures(h, { ...h.wounds, current: h.wounds.max - 1 });
     get().party.forEach(feedFromMeal);
     set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000 } });
     const debut = get().gameTime;
@@ -543,7 +544,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 78 l.21-37, C
         criticalWounds: 4, roundsAvantMortParCritiques: 2, conditions: [{ id: COND.inconscient, value: 1 }],
       });
       const h = get().party[0];
-      h.wounds.current = h.wounds.max - 1;
+      poserLesBlessures(h, { ...h.wounds, current: h.wounds.max - 1 });
       get().party.forEach(feedFromMeal);
       set({
         gameTime: 22 * 60, vessel: { ...get().vessel!, ...benign, daysToEvent: 99 },
@@ -570,7 +571,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 78 l.21-37, C
       const arrivee = issue === 'accostage';
       const minuit = issue !== 'halte de jour';
       const h = get().party[0];
-      h.wounds.current = h.wounds.max - 1;
+      poserLesBlessures(h, { ...h.wounds, current: h.wounds.max - 1 });
       get().party.forEach(feedFromMeal);
       set({
         gameTime: depart, vessel: { ...get().vessel!, ...benign, daysToEvent: 99 },

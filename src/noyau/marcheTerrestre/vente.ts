@@ -56,7 +56,7 @@ import { rumeursDePrix } from '../rumeurs';
 import type { Jeu } from '../etat';
 import { dayIndex, joursParSemaine } from '../../engine/clock';
 import type { Get, Set } from '../flowTypes';
-import { type RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus, SourceDuFait } from '../../engine/journal';
 import { enjeuDuMarchandage, type LandMarketState, log, opposantDeRencontre } from './etat';
 import { LAND_BUY_BARGAIN_KIND, LAND_SELL_BARGAIN_KIND, LAND_SELL_BUYER_KIND, LAND_SELL_CHARM_KIND, LAND_SELL_CONCLUSION_KIND } from './genres';
 import { achatDeLEtape, termesDAchatALaHalle } from './achat';
@@ -166,7 +166,7 @@ export function negoceDeVenteALaHalle(s: Jeu, step: CascadeStep, cat: Catalogue)
 /** Le dénouement de la VENTE au Marchandage `issue`, lu sur l'état : le lot relu, ses termes (`termesDeVenteALaHalle`).
  *  SOURCE UNIQUE de l'étape de conclusion, qui l'affiche, et de son application. Le prix fait par le Marchandage est un
  *  fait de son étape (`appliqueDuMarchandageDeVente`). PUR. */
-export function decisionDeVenteALaHalle(s: Jeu, v: VenteALaHalle, issue: IssueConclue, cat: Catalogue): DecisionDuNegoce<{ porteur: CargoCarrier; lot: CargoLot; prix: Money; credits: Record<string, Money>; connu: RumeurDePrix | undefined }> {
+export function decisionDeVenteALaHalle(s: Jeu, v: VenteALaHalle, issue: IssueConclue, cat: Catalogue): DecisionDuNegoce<{ source: SourceDuFait; porteur: CargoCarrier; lot: CargoLot; prix: Money; credits: Record<string, Money>; connu: RumeurDePrix | undefined }> {
   const st = s.landMarket;
   const tenu = lotDeCargaison(vueDuMarche(s), v.lotId, cat);
   if (!st || !tenu) return refusDuNegoce([]);
@@ -176,7 +176,7 @@ export function decisionDeVenteALaHalle(s: Jeu, v: VenteALaHalle, issue: IssueCo
   const prix = prixAu(issue.pct);
   const credits = partsDuGain(vueDuMarche(s), prix);
   const source = { libelle: t('port.actionSell') };
-  return { refus: false, porteur, lot, prix, credits, connu: acheteurConnu(s, st, lot, cat), applique: [
+  return { refus: false, porteur, lot, prix, credits, source, connu: acheteurConnu(s, st, lot, cat), applique: [
     ...entreesDuPrixTelQuel(issue),
     ...faitsDeCargaison(vueDuMarche(s), porteur.id, [{ cargoId: lot.cargoId, enc: -v.sellEnc }], cargoTotalEnc(porteur.cargo) - v.sellEnc, source),
     ...faitsDuMouvement(s, credits, 1, source),
@@ -191,7 +191,7 @@ export function conclureLaVenteALaHalle(get: Get, set: Set, v: VenteALaHalle, is
   const { porteur, lot, connu } = d;
   const lots = porteur.cargo;
   const newCargo = v.sellEnc >= lot.enc ? lots.filter((l) => l.uid !== v.lotId) : lots.map((l) => l.uid === v.lotId ? { ...l, enc: l.enc - v.sellEnc } : l);
-  distributeCredit(get, set, d.prix, d.credits);
+  distributeCredit(get, set, d.prix, d.source, d.credits);
   set(persistCarriersCargo(get(), [{ carrierId: porteur.id, cargo: newCargo }]));
   if (connu) set({ rumeurs: get().rumeurs.filter((r) => r !== connu) });
   return d.applique;
@@ -332,12 +332,12 @@ export function jeterALaHalle(get: Get, set: Set, lotId: IdDeCargaison): void {
   const pct = garanti(termes.pct, st.placeId, 'pourcentage de bradage');
   const prix = prixBradeALaHalle(lot, pct, termes.facteur);
   // MSRC 40 l.156
-  const credits = mouvementDeLaBourseDuGroupe(get, set, toBrass(prix));
+  const source = { libelle: t('ecran.marche.braderie') };
+  const credits = mouvementDeLaBourseDuGroupe(get, set, toBrass(prix), source);
   const reste = porteur.cargo.filter((l) => l.uid !== lotId);
   set(persistCarriersCargo(get(), [{ carrierId: porteur.id, cargo: reste }]));
-  const source = { libelle: t('ecran.marche.braderie') };
   log(get, set, [
     ...faitsDeCargaison(get(), porteur.id, [{ cargoId: lot.cargoId, enc: -lot.enc }], cargoTotalEnc(reste), source),
-    ...faitsDuMouvement(get(), credits, 1, source),
+    ...credits,
   ]);
 }

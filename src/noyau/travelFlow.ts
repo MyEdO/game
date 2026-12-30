@@ -119,7 +119,7 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { peutTenter, refusPersonneNePeutTenter, testValue } from '../engine/skills';
 import type { Applique } from '../engine/faits';
 import { fromBrass, toBrass, type Money } from '../engine/money';
-import { condCtx, faitsDuMouvement, payFromGroup, refusDuMontant, bourseDeLaCotisation } from './bourseFlow';
+import { condCtx, payFromGroup, refusDuMontant, bourseDeLaCotisation } from './bourseFlow';
 import { refuseSi } from './verrousDeFiche';
 import { tableOuverte, type BandeOuverte } from '../engine/tables';
 import { cloreLEtapeDeRepos } from '../engine/rest';
@@ -717,8 +717,7 @@ export function refusDeDepart(s: Jeu & Partial<CatalogueDeLaPartie>, routeId: st
 /** Les voyageurs paient `peages` sous de cuivre de péages et d'octrois de leur `cotisation` (`payFromGroup`, motif `peage`), par
  *  avance ; chaque porteur débité reçoit son fait d'argent au journal. EDOC 059 l.9 ; MyEdO/game#7624 */
 export function payerLesPeages(get: Get, set: Set, peages: number, cotisation?: Parameters<typeof payFromGroup>[4]): void {
-  const debits = garanti(payFromGroup(get, set, fromBrass(peages), { motif: 'peage' }, cotisation), 'péages', 'péages payables (`refusDuTrajet`)');
-  get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, { libelle: t('tour.journal.peages') }));
+  get().ecrireAuJournal(garanti(payFromGroup(get, set, fromBrass(peages), { motif: 'peage', source: { libelle: t('tour.journal.peages') } }, cotisation), 'péages', 'péages payables (`refusDuTrajet`)').faits);
 }
 
 /** Démarre un voyage depuis le lieu courant le long d'une route de la carte. */
@@ -816,12 +815,12 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
       const { classeId } = devis.passage!;
       const cost = garanti(devis.passage!.cost, routeId, 'prix du passage');
       // Dépense de GROUPE (LDB 51 l.178) : passage sans bénéficiaire unique → cotisation gloutonne des bourses.
-      const debits = payFromGroup(get, set, cost, { motif: 'passage' });
-      if (!debits) {
+      const paye = payFromGroup(get, set, cost, { motif: 'passage', source: { libelle: t('tour.journal.passage') } });
+      if (!paye) {
         log(get, set, [entreeDeRefus({ motif: 'bourseInsuffisante', cout: cost })]);
         return;
       }
-      log(get, set, faitsDuMouvement(get(), debits, -1, { libelle: t('tour.journal.passage') }));
+      log(get, set, paye.faits);
       billet = offre.suite.length ? { routeId, vehicule: mode, classeId, routesRestantes: offre.suite } : null;
     }
   }

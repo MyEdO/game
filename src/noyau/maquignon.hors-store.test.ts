@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
-import { creditBourse, partyMoneyTotal } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { catalogEntryOf } from '../engine/articles';
 import { toBrass } from '../engine/money';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
@@ -43,7 +44,7 @@ describe('#619 Lot A — maquignon : achat d\'unité → possession', () => {
 
   it('acheter une mule (panier) ouvre la répartition avec une entrée unité — aucune possession avant confirmation (#760)', () => {
     banc.setState({ party: [hero('h', 'H')], scene: maquignonScene() });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 50, silver: 0, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 50, silver: 0, brass: 0 });
     banc.getState().ouvrirLeMarchand('pnj');
     const before = toBrass(partyMoneyTotal(banc.getState));
     banc.getState().fenetreChoisir('marchand', 'ajouterAuPanier', 'mule');
@@ -59,7 +60,7 @@ describe('#619 Lot A — maquignon : achat d\'unité → possession', () => {
 
   it('confirmer la répartition sur le héros CHOISI (pas party[0] par défaut) crée la possession avec le bon ownerId', () => {
     banc.setState({ party: [hero('h1', 'H1'), hero('h2', 'H2')], scene: maquignonScene() });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 50, silver: 0, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 50, silver: 0, brass: 0 });
     banc.getState().ouvrirLeMarchand('pnj');
     banc.getState().fenetreChoisir('marchand', 'ajouterAuPanier', 'mule');
     banc.getState().fenetreChoisir('marchand', 'payer', true);
@@ -77,7 +78,7 @@ describe('#619 Lot A — maquignon : achat d\'unité → possession', () => {
 
   it('acheter un trapping ordinaire (harnachement) chez le maquignon reste inchangé (aucune casse)', () => {
     banc.setState({ party: [hero('h', 'H')], scene: maquignonScene() });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 50, silver: 0, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 50, silver: 0, brass: 0 });
     banc.getState().ouvrirLeMarchand('pnj');
     const line = banc.getState().merchant!.stock.find((l) => l.id === 'selle-et-harnais');
     expect(line).toBeDefined();
@@ -92,7 +93,7 @@ describe('#619 Lot A — maquignon : achat d\'unité → possession', () => {
 
   it('un panier mixte (unité + objet de sac) verse l\'objet au bon héros ET crée la possession de l\'unité (#760)', () => {
     banc.setState({ party: [hero('h1', 'H1'), hero('h2', 'H2')], scene: maquignonScene() });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 50, silver: 0, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 50, silver: 0, brass: 0 });
     banc.getState().ouvrirLeMarchand('pnj');
     banc.getState().fenetreChoisir('marchand', 'ajouterAuPanier', 'mule');
     banc.getState().fenetreChoisir('marchand', 'ajouterAuPanier', 'selle-et-harnais');

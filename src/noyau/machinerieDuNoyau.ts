@@ -228,6 +228,9 @@ export interface CatalogueDeLaPartie {
  *  appellent la machinerie. */
 export type JeuDuNoyau = Jeu & MachinerieDuNoyau & CatalogueDeLaPartie;
 
+/** Ce qu'un hôte lit d'une partie (`Partie.etat`) : le noyau sans l'écrivain de son journal. #7077 */
+export type JeuDeLHote = Jeu & Omit<MachinerieDuNoyau, 'ecrireAuJournal'> & CatalogueDeLaPartie;
+
 /** Ce qu'une fabrique du noyau rend : une part des verbes et de la machinerie. */
 export type FabriqueDuNoyau = Partial<ActionsDuNoyau & MachinerieDuNoyau>;
 

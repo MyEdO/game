@@ -66,7 +66,7 @@ import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
 import { strandingPenaltyLine } from '../engine/seaPerils';
 import { bonus, effectiveChar } from '../engine/characteristics';
-import { faitsDuMouvement, payFromGroup, bourseDeLaCotisation } from './bourseFlow';
+import { payFromGroup, bourseDeLaCotisation } from './bourseFlow';
 import { cargoTotalEnc, gaterLesLotsNonEtanches } from '../engine/cargo';
 import {
   riverForces, riverWindEffect, type RiverWindEffect, drDuSavoirFluvial,
@@ -1364,9 +1364,8 @@ const APPLIERS = {
     const du = points * ecluseDuFleuve(catalogue).ecluse.travaux.brassParPoint + toBrass({ gold: step.de.result.total, silver: 0, brass: 0 });
     patchLeFleuve(get, set, { porteAbimee: undefined, blessuresDeLaPorte: undefined });
     const paye = fromBrass(Math.min(du, toBrass(bourseDeLaCotisation(get()))));
-    const debits = payFromGroup(get, set, paye, { motif: 'amende' });
     return {
-      applique: debits ? faitsDuMouvement(get(), debits, -1, { libelle: t('fleuve.amendeDeLEcluse') }) : [],
+      applique: payFromGroup(get, set, paye, { motif: 'amende', source: { libelle: t('fleuve.amendeDeLEcluse') } })?.faits ?? [],
       ...(step.meta?.dehors ? { insert: [approcheDeLEcluse(get, `${step.id}-retour`)] } : {}),
     };
   },

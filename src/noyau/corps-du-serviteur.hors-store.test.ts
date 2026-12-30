@@ -6,7 +6,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mutationById } from '../data/schemas/catalogue/mutations';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { effectiveArmourAt } from '../engine/characteristics';
+import { effectiveArmourAt, poserLesBlessures } from '../engine/characteristics';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { contractDisease } from '../engine/disease';
@@ -129,7 +129,7 @@ describe('le corps d’un serviteur possédé (#6536)', () => {
 
   it('ses Blessures guérissent la nuit, et la fiche de son maître les dit', () => {
     const uid = acquerir(VALET);
-    toucher(uid, (c) => { c.wounds.current = 1; });
+    toucher(uid, (c) => { poserLesBlessures(c, { ...c.wounds, current: 1 }); });
     const vues = () => garanti(possessionsEnVue(banc.getState(), maitre.id).find((b) => b.uid === uid)?.blessures, uid, 'Blessures en vue');
     expect(vues(), 'prémisse').toMatchObject({ current: 1, max: 12 });
     nuits(1);
@@ -142,7 +142,7 @@ describe('le corps d’un serviteur possédé (#6536)', () => {
     const avant = auRepos(uid).wounds.max;
     let acquise: Combatant | undefined;
     toucher(uid, (c) => {
-      c.wounds.current = 5;
+      poserLesBlessures(c, { ...c.wounds, current: 5 });
       attacherLaMutation(c, garanti(mutationById(EMACIE, cat), EMACIE, 'mutation'), [], [], cat);
       acquise = structuredClone(c);
     });
@@ -165,7 +165,7 @@ describe('le corps d’un serviteur possédé (#6536)', () => {
     const mourir = (nature: PossessionVivante['nature']) => {
       const uid = acquerir(VALET, [], nature);
       toucher(uid, (c) => {
-        c.wounds.current = 0;
+        poserLesBlessures(c, { ...c.wounds, current: 0 });
         poserLesEtats(c, { inconscient: 1, hemorragique: 5 });
       });
       const debut = banc.getState().journal.length;

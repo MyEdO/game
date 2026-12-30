@@ -26,6 +26,7 @@ import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { hoverTargeting } from '../targeting';
 import { PASSE } from '../laissezPasser.testkit';
 import { lancerLAttaque } from '../attaque.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 const ops = (liste: object[], on = 'target') => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
@@ -85,7 +86,7 @@ beforeEach(() => {
   for (const c of [H, E]) {
     c.traits = []; c.talents = []; c.skills = [];
     c.characteristics = { ...c.characteristics, 'capacite-de-combat': 50, agilite: 30, endurance: 30 };
-    c.wounds = blessuresDeBase(100, 100, c);
+    poserLesBlessures(c, blessuresDeBase(100, 100, c));
     poserLElan(c, 0);
   }
 });
@@ -185,7 +186,7 @@ describe('un Don ouvert par une blessure du Round', () => {
     expect(surSoi()).toEqual([]);
     expect(etats(H)).toEqual([]);
     const e = reluDans(g, E);
-    e.wounds = { ...e.wounds, current: 1 };
+    poserLesBlessures(e, { ...e.wounds, current: 1 });
     frapper();
     expect(etats(H)).toContain('aveugle');
   });

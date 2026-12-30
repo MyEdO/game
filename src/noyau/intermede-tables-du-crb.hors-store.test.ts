@@ -19,7 +19,7 @@ import { customTrapping } from '../engine/items/don';
 import { objetLePlusPrecieux } from '../engine/items/inventaire';
 import { activityById } from '../engine/activities';
 import { estOpDIntermede } from '../engine/famillesDOps';
-import type { ActiveEffect, Combatant } from '../engine/types';
+import { sourceDeRangee, type ActiveEffect, type Combatant } from '../engine/types';
 import { resolveStake } from '../data';
 import { nomDe } from '../engine/nom';
 import { newDraft, withSpecies, withCareer, buildHero } from './creation/brouillon';
@@ -174,7 +174,7 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
       vu = testOuvert(banc.getState()) ?? undefined;
       avanceEtapeCascade(banc.getState, (e) => (e.table && !e.table.result ? des[e.id] : undefined));
     }
-    expect(vu).toMatchObject({ actorId: 'R', porteur: { heroId: 'R', source: r.id }, difficulty: spec.difficulty, sujet: { skill: { id: spec.skill!.id } } });
+    expect(vu).toMatchObject({ actorId: 'R', porteur: { heroId: 'R', source: sourceDeRangee(r.id) }, difficulty: spec.difficulty, sujet: { skill: { id: spec.skill!.id } } });
   });
 
   it('achat au choix : offert au seul porteur qui peut le payer, décidé par lui ; oui = bourse débitée et bonus d’Activité sous sa rangée (LDB 22 l.99)', () => {
@@ -301,7 +301,7 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
     const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'modificateurDActivite' && o.dr !== undefined));
     const o = opDe(r, 'modificateurDActivite')!;
     const { banc, s } = intermede([heros('A', '5e')], { [REG]: calme(REGIONAUX), [ev('A')]: calme(PERSONNAGE) });
-    applyEffects(banc.getState, banc.setState, [{ type: 'fall', target: 'groupe', metres: 4 }, { type: 'ops', on: 'heros', heroId: 'A', ops: [o] }], undefined, 'Lot', { heroId: 'A', source: 'rangee-sonde' });
+    applyEffects(banc.getState, banc.setState, [{ type: 'fall', target: 'groupe', metres: 4 }, { type: 'ops', on: 'heros', heroId: 'A', ops: [o] }], undefined, 'Lot', { heroId: 'A', source: sourceDeRangee('rangee-sonde') });
     expect(banc.getState().pendingCascade, 'la chute rend la main').toBeTruthy();
     expect(modificateursDeLActivite(s(), 'A', o.activites![0]), 'le reste du lot attend le dé').toEqual([]);
     draineEtapes(banc.getState, 20, poseSurDeNonTombe(1));

@@ -29,7 +29,6 @@ import { estJete } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import {
   entreeDeFait,
-  faitDArgent,
   faitDeConnaissance,
   faitDObjet,
   faitDePossession,
@@ -83,16 +82,12 @@ import { bourseOf } from '../engine/bourse';
 import { valeurDInstance } from '../engine/harvest';
 import { add as moneyAdd, fromBrass, toBrass, statusBudgetBrass, type Money } from '../engine/money';
 import {
-  payWithAllocation,
   payFromGroup,
   membresDeLaCotisation,
   partsDuGain,
   porteursDeLaCotisation,
   cotisationDeLaCompagnie,
-  soloPayer,
-  faitsDuMouvement,
   creditBourse,
-  encaisserLePaiement,
   partagerLeGain,
   tresorierDeLaCompagnie,
   payerUnHerosDeLaCompagnie,
@@ -101,6 +96,7 @@ import {
   refusDuMontant,
   conditionCtxDe,
   type Cotisation,
+  debitBourse,
 } from './bourseFlow';
 import { receveurDuLot, refusDEquiperLHomme, refusDePrendreALHomme, tientSaBourse } from './lieutenants';
 import { piloteIAAgit } from './netOwnership';
@@ -1203,18 +1199,17 @@ function refuserLeMarche(get: Get, set: Set, mode: ModeDeMarche): void {
   get().ecrireAuJournal(entreeDeGeste(quiMarchande(get(), m), { verbe: 'refuserLeMarche' }));
 }
 
-/** Prend `montant` à qui paie à l'échoppe `m`, son payeur (`payeur`) seul ou la cotisation ; rend ce que chacun a donné, `null` s'ils ne l'ont pas. */
-function debiterLAchat(get: Get, set: Set, m: MerchantState, { cotisation }: ContexteDAchat, montant: Money): Record<string, Money> | null {
-  if (m.payeur === undefined) return payFromGroup(get, set, montant, { motif: 'achat' }, cotisation);
-  const seul = soloPayer(m.payeur, montant);
-  return payWithAllocation(get, set, { debits: seul, motif: 'achat' }) ? seul : null;
+/** Prend `montant` à qui paie à l'échoppe `m`, son payeur (`payeur`) seul ou la cotisation ; rend le fait de ce que chacun a donné, sous `source`, `null` s'ils ne l'ont pas. */
+function debiterLAchat(get: Get, set: Set, m: MerchantState, { cotisation }: ContexteDAchat, montant: Money, source: SourceDuFait): EntreeDuJournal[] | null {
+  const depense = { motif: 'achat', source } as const;
+  return m.payeur === undefined ? payFromGroup(get, set, montant, depense, cotisation)?.faits ?? null : debitBourse(get, set, m.payeur, montant, depense);
 }
 
 /** Paie `montant` à l'échoppe `m` (`debiterLAchat`), qui en garde sa marge (`encaisserALEtal`), et le dit au journal sous `source` ; `false` sans de quoi le payer. */
 export function payerALEchoppe(get: Get, set: Set, m: MerchantState, contexte: ContexteDAchat, montant: Money, source: SourceDuFait): boolean {
-  const debits = debiterLAchat(get, set, m, contexte, montant);
-  if (debits) get().ecrireAuJournal(encaisserALEtal(get, set, contexte.contrepartie, debits, margeDeLEtal(m, montant), source));
-  return debits !== null;
+  const paye = debiterLAchat(get, set, m, contexte, montant, source);
+  if (paye) get().ecrireAuJournal([...paye, ...encaisserALEtal(get, set, contexte.contrepartie, margeDeLEtal(m, montant), source)]);
+  return paye !== null;
 }
 
 function payerLesAchats(get: Get, set: Set): void {
@@ -1225,8 +1220,9 @@ function payerLesAchats(get: Get, set: Set): void {
   const contexte = contexteDAchat(s, m, cat);
   const devis = devisDuPanier(m, contexte, cat);
   const total = devis.total;
-  const debits = devis.refus ? null : debiterLAchat(get, set, m, contexte, total);
-  if (!debits) { refuserGeste(get, set, garanti(devis.refus, m.entityId, 'refus du panier impayé')); return; }
+  const source = { libelle: t('mf.achat') };
+  const paye = devis.refus ? null : debiterLAchat(get, set, m, contexte, total, source);
+  if (!paye) { refuserGeste(get, set, garanti(devis.refus, m.entityId, 'refus du panier impayé')); return; }
   // Crée les objets achetés (par UNITÉ) en attente de répartition + déplète le stock. Une ligne
   // UNITÉ (véhicule/créature-monture, #760) rejoint elle aussi `pendingDistribution` — le joueur
   // choisit le héros PROPRIÉTAIRE via le même écran de répartition que les objets de sac ;
@@ -1266,7 +1262,7 @@ function payerLesAchats(get: Get, set: Set): void {
     };
   });
   get().ecrireAuJournal([
-    ...encaisserALEtal(get, set, contexte.contrepartie, debits, margeDeLEtal(m, total), { libelle: t('mf.achat') }), ...rabais,
+    ...paye, ...encaisserALEtal(get, set, contexte.contrepartie, margeDeLEtal(m, total), source), ...rabais,
     ...commandes.map(({ id, hero }): EntreeDuJournal => ({ sorte: 'differe', echeance: 'prochainInterlude', fait: faitDePossession(hero, { trapping: parseRefKey(id).id, nom: dataLabel(garanti(catalogEntryOf(id, cat), id, 'article commandé').label) }, 1), nom: nomDe(hero) })),
   ]);
   if (cart.every((c) => c.pour?.length === c.qty) && distribution.length === staged.length) remettreTout(get, set, distribution);
@@ -1279,12 +1275,11 @@ function remettreTout(get: Get, set: Set, achats: readonly LigneDeRepartition[])
   for (const d of achats) if ('item' in d) tenirSiMieux(get(), get, d.heroId, d.item.uid);
 }
 
-/** Les `debits` d'un marché encaissés (`encaisserLePaiement`), `montant` au receveur de la contrepartie `contrepartie` de l'étal, qui le
+/** Le paiement `montant` d'un marché encaissé par le receveur de la contrepartie `contrepartie` de l'étal, qui le
  *  partage entre les siens (`partagerLeGain`) ; rend les faits d'argent. MyEdO/game#7016 ; MyEdO/game#7875 */
-function encaisserALEtal(get: Get, set: Set, contrepartie: ReturnType<typeof contrepartieDeLEtal>, debits: Record<string, Money>, montant: Money, source: SourceDuFait): EntreeDuJournal[] {
+function encaisserALEtal(get: Get, set: Set, contrepartie: ReturnType<typeof contrepartieDeLEtal>, montant: Money, source: SourceDuFait): EntreeDuJournal[] {
   const receveur = contrepartie?.receveur;
-  const faits = encaisserLePaiement(get, set, debits, receveur && { id: receveur.id, montant }, source);
-  return receveur ? [...faits, ...partagerLeGain(get, set, receveur.id, toBrass(bourseOf(receveur)))] : faits;
+  return receveur ? [...creditBourse(get, set, receveur.id, montant, source), ...partagerLeGain(get, set, receveur.id, toBrass(bourseOf(receveur)))] : [];
 }
 
 /** Ce que le tenant de l'étal garde de `montant`, le prix d'un article de son stock : le reste paie son fournisseur, à la
@@ -1303,18 +1298,15 @@ function reglerLEcartDeTaille(get: Get, set: Set, m: MerchantState, contexte: Co
   const receveur = contexte.contrepartie?.receveur;
   const source = { libelle: t('mf.ecartDeTaille', { label }) };
   if (ecart > 0) return payerALEchoppe(get, set, m, contexte, montant, source) || !refuserGeste(get, set, { motif: 'ecartDeTailleImpayable', objet: dataLabel(label), cout: montant });
-  const reprise = !receveur ? {} : regle('solde-des-hommes-de-main', get().catalogue)
-    ? payFromGroup(get, set, marge, { motif: 'achat' }, cotisationDeLaCompagnie(get(), garanti(contexte.contrepartie, m.entityId, 'contrepartie de l’étal').compagnie.id))
-    : payWithAllocation(get, set, { debits: soloPayer(receveur.id, marge), motif: 'achat' }) ? soloPayer(receveur.id, marge) : null;
+  const depense = { motif: 'achat', source } as const;
+  const reprise = !receveur ? [] : regle('solde-des-hommes-de-main', get().catalogue)
+    ? payFromGroup(get, set, marge, depense, cotisationDeLaCompagnie(get(), garanti(contexte.contrepartie, m.entityId, 'contrepartie de l’étal').compagnie.id))?.faits
+    : debitBourse(get, set, receveur.id, marge, depense);
   if (!reprise) {
     return !refuserGeste(get, set, { motif: 'ecartDeTailleIrremboursable', objet: dataLabel(label), cout: montant });
   }
   const rembourse = tientSaBourse(get(), garanti(membreParId(get(), heroId), heroId, 'destinataire de l’achat')) ? m.payeur ?? tresorierDeLaCompagnie(get(), m.compagnie)?.id ?? heroId : heroId;
-  creditBourse(get, set, rembourse, montant);
-  get().ecrireAuJournal([
-    ...faitsDuMouvement(get(), reprise, -1, source),
-    ...faitsDuMouvement(get(), { [rembourse]: montant }, 1, source),
-  ]);
+  get().ecrireAuJournal([...reprise, ...creditBourse(get, set, rembourse, montant, source)]);
   return true;
 }
 
@@ -1886,12 +1878,9 @@ function vendreLeLot(get: Get, set: Set): void {
     set((e) => ({ merchant: e.merchant ? { ...e.merchant, sellCart: [], bargainSellUsed: true } : e.merchant, ...retrait }));
   }
   for (const [heroId, g] of Object.entries(gainByHero)) {
-    if (contrepartie) {
-      const debits = garanti(payerUnHerosDeLaCompagnie(get, set, contrepartie.compagnie.id, heroId, g, 'achat'), heroId, 'vente payée (`devisDeVente`)');
-      faits.push(...faitsDuMouvement(get(), debits, -1, source));
-    } else creditBourse(get, set, heroId, g);
-    const vendeur = garanti(membreParId(get(), heroId), heroId, 'vendeur');
-    faits.push(entreeDeFait(vendeur, faitDArgent(vendeur, toBrass(g)), source));
+    faits.push(...(contrepartie
+      ? garanti(payerUnHerosDeLaCompagnie(get, set, contrepartie.compagnie.id, heroId, g, { motif: 'achat', source }), heroId, 'vente payée (`devisDeVente`)')
+      : creditBourse(get, set, heroId, g, source)));
   }
   if (contrepartie) {
     const receveur = garanti(contrepartie.receveur, contrepartie.compagnie.id, 'receveur de la vente (`devisDeVente`)');
@@ -1945,12 +1934,12 @@ function reparerLObjet(get: Get, set: Set, cle: IdDeTravail): void {
   const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
   const { hero, item, pour } = garanti(objetsAReparer(s, etal, resolveTrapping, cat).find((o) => o.cle === cle), cle, 'travail de l’artisan');
   const cout = coutDeReparation(s, item, resolveTrapping, cat, pour);
-  const debits = garanti(payFromGroup(get, set, cout, { motif: 'reparation' }, cotisationDuTravail(s, etal, hero)), cle, 'réparation payée (`objetsAReparer`)');
+  const source = { libelle: t(pour ? 'mf.ajustement' : 'mf.reparation') };
+  const paye = garanti(payFromGroup(get, set, cout, { motif: 'reparation', source }, cotisationDuTravail(s, etal, hero)), cle, 'réparation payée (`objetsAReparer`)');
   const contrepartie = contrepartieDeLEtal(s, etal);
   set((s) => ecrireLExemplaire(s, hero.id, item.uid, (it) => remettreEnEtat(it, cat, undefined, pour), cat));
-  const source = { libelle: t(pour ? 'mf.ajustement' : 'mf.reparation') };
   get().ecrireAuJournal([
-    ...encaisserALEtal(get, set, contrepartie, debits, cout, source),
+    ...paye.faits, ...encaisserALEtal(get, set, contrepartie, cout, source),
     entreeDeFait(hero, pour ? faitDObjet(hero, objetTenu(item), 'ajustee') : faitDObjet(hero, objetTenu(item), 'reparee')),
   ]);
 }

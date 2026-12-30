@@ -15,7 +15,7 @@ import { jetsEnVue, type ConsequenceEnVue } from './jetsEnVue';
 import { lesDesA } from './battleRng.testkit';
 import { draineCascadeDifferee } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { persistCarriersCargo } from './carriers';
 import type { Get, Set } from './flowTypes';
 import type { Combatant } from '../engine/types';
@@ -154,7 +154,7 @@ export function auPortDeTest(get: Get, set: Set, party: Combatant[]): void {
     vessel: { uid: NAVIRE_DE_TEST, vehicleId: 'cogue', jauges: moralDeTest(), cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 20, basePriceGold: 10 }], lastVoyageMilles: 0 },
     port: { placeId: 'P', label: 'Port', port: structuredClone(PORT_DE_TEST), offers: [{ cargoId: 'bois-mer', label: 'Bois', enc: 40, basePrice: 10, surplus: false }] },
   } as never);
-  creditBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });
+  verserEnBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });
 }
 
 /** Le groupe `party` à la halle de test : le lot `lot-2` (20 Enc de vin à 10 CO) sur le convoi, une offre de vin, 5000
@@ -167,7 +167,7 @@ export function aLaHalleDeTest(get: Get, set: Set, party: Combatant[]): void {
     landMarket: { placeId: 'L', label: 'Halle', market: { taille: 10, richesse: 4, produits: [] }, offers: [{ id: 'vin-eau-de-vie', cargoId: 'vin-eau-de-vie', label: 'Vin', enc: 20, basePrice: 10, wine: false }] },
   } as never);
   set(persistCarriersCargo(get(), [{ carrierId: CONVOI_DE_TEST, cargo: [{ uid: 'lot-2', cargoId: 'vin-eau-de-vie', enc: 20, basePriceGold: 10 }] }]));
-  creditBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });
+  verserEnBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });
 }
 
 /** Tranche l'étape de conclusion de vente courante par `cle` (« Conclure » ou « Refuser le marché »), puis la valide. */

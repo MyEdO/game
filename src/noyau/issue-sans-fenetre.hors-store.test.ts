@@ -28,6 +28,7 @@ import { poserBattleRng, seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import { sleepParty } from './restFlow';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const COLIQUE = { id: 'colique', phase: 'active' as const, symptoms: [{ symptom: 'crampes-abdominales' }], minutesLeft: 1e5, durationMinutes: 1e5 };
 const malade = (p: SurchargeDeCombattant = {}): Combatant => combattantDeTest({ id: 'm', label: 'M', kind: 'heros', diseases: [COLIQUE], ...p });
@@ -72,7 +73,7 @@ describe('sans pilote', () => {
 
   it('la perte de sang ratée dit l’issue une fois, avec son jet', () => {
     const m = malade({ conditions: [{ id: 'hemorragique', value: 1 }], characteristics: { endurance: 1 } });
-    m.wounds = { ...m.wounds, current: 0 };
+    poserLesBlessures(m, { ...m.wounds, current: 0 });
     banc.setState({ party: [m], journal: [] });
     seedBattleRng(1);
     const etape = garanti(testDePerteDeSang(banc.getState, m, regimeDesBlessures(banc.getState().catalogue).regime as 'aa' | 'crb'), m.id, 'Test de perte de sang');
@@ -105,7 +106,7 @@ describe('manœuvre', () => {
     for (const a of autres) a.dead = true;
     h.traits = [{ id: 'souffle', value: 14, arg: 'feu' }]; poserLElan(h, 2);
     h.pos = { x: 5, y: 5 }; e.pos = { x: 5, y: 8 };
-    e.wounds = blessuresDeBase(80, 80, e); e.characteristics.agilite = 1; e.skills = []; e.diseases = [COLIQUE];
+    poserLesBlessures(e, blessuresDeBase(80, 80, e)); e.characteristics.agilite = 1; e.skills = []; e.diseases = [COLIQUE];
     const souffle = creatureAttacks(h.traits, banc.getState().catalogue).find((a) => a.def.ciblage === 'zone')!;
     resolveManeuver(banc.getState, banc.setState, PASSE, h, souffle.def, 1, { roll: 11, target: 85, sl: drFixe(7), success: verdictFixe(true) } as never, 0, e);
     expect(stacks(banc.getState().battle!.combatants.find((c) => c.id === e.id)!, 'sonne')).toBe(1);
@@ -115,7 +116,7 @@ describe('manœuvre', () => {
 /** Un dormeur blessé aux Crampes, dont la récupération se rate à −6 DR ou moins. */
 const dormeur = (p: SurchargeDeCombattant = {}): Combatant => {
   const m = malade({ characteristics: { endurance: 1, 'force-mentale': 1 }, ...p });
-  m.wounds = { ...m.wounds, current: 1 };
+  poserLesBlessures(m, { ...m.wounds, current: 1 });
   return m;
 };
 

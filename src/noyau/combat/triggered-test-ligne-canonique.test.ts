@@ -22,7 +22,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDe
 
 /**
  * LIGNE des étapes produites par le canal `testDeclenche` (#1153 L3) — les quatre producteurs de ce
- * module montent leur ligne par le MONTEUR CANONIQUE (`rollSeam.rollStep`). Deux grandeurs jugées
+ * module montent leur ligne par le MONTEUR CANONIQUE (`jetMonte.rollStep`). Deux grandeurs jugées
  * ensemble, aucune relue du site :
  *  1. la CIBLE, RECALCULÉE ICI depuis les jumelles du moteur — canal COMBAT pour les Tests SIMPLES
  *     (`rawCombatTestBase` + `combatTestPenalty`), convention HORS COMBAT pour les Tests OPPOSÉS

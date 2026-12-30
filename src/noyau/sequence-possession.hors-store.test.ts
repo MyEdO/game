@@ -43,6 +43,7 @@ import { MAIN_RENDUE } from './effets/marche';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -170,7 +171,7 @@ describe('#1262 lot 5c — la fin de combat ne contracte plus en silence', () =>
     const c = g().battle!.combatants.find((x) => x.id === H[0].id)!;
     c.characteristics.endurance = 30;
     c.tookCriticalThisFight = true;
-    c.wounds.current = 0;
+    poserLesBlessures(c, { ...c.wounds, current: 0 });
     projeterLesEtats(c, [{ id: 'inconscient', value: 1 }] as Combatant['conditions']);
 
     openCombatEndCascade(g, banc.setState, 'victoire');
@@ -190,7 +191,7 @@ describe('#1262 lot 5c — la Déviation Critique appartient à la VICTIME (LDB 
 
   function blinde(c: Combatant): void {
     c.armour = PA(3);
-    c.wounds = blessuresDeBase(40, 40, c);
+    poserLesBlessures(c, blessuresDeBase(40, 40, c));
   }
 
   it('héros de l’HÔTE : le choix Dévier/Subir est offert (témoin de contrôle)', () => {

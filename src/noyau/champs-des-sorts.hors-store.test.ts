@@ -29,6 +29,7 @@ import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const suite = (...etapes: object[]) => ({ kind: 'sequence', etapes }) as SpellData['effects'];
@@ -174,7 +175,7 @@ describe.each(COEURS)('cible sans défense (`sansDefense`), cœur %s : CRB 036 l
     const banc = combat(coeur, [pion('mage', 'heros', 0), ...['a', 'b', 'c', 'd', 'e'].map((id, i) => pion(id, 'ennemi', 4 + i))]);
     const cat = banc.getState().catalogue;
     for (const [id, etat] of [['a', 'a-terre'], ['b', 'a-terre'], ['d', 'brise'], ['e', 'inconscient']]) poserLEtat(relu(banc, id), etat, 1, cat, { auteur: null });
-    relu(banc, 'c').wounds.current = 0;
+    poserLesBlessures(relu(banc, 'c'), { ...relu(banc, 'c').wounds, current: 0 });
     lancer(banc, 'a', COCON);
     expect(['a', 'b', 'c', 'd', 'e'].map((id) => isNeutralized(relu(banc, id), cat))).toEqual([false, false, false, true, true]);
   });

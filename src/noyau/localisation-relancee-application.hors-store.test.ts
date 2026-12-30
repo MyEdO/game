@@ -16,6 +16,7 @@ import { deDeLaLocalisation } from '../engine/critical.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { critiquesDe } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -35,7 +36,7 @@ function arene() {
   const b = banc.getState().battle!;
   const H = b.combatants.find((c) => c.kind === 'heros')!;
   const cible = b.combatants.find((c) => c.kind === 'ennemi')!;
-  cible.wounds = blessuresDeBase(20, 20, cible);
+  poserLesBlessures(cible, blessuresDeBase(20, 20, cible));
   cible.important = true;
   return { H, cible };
 }

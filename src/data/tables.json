@@ -29503,7 +29503,7 @@
           ]
         },
         "ops": [],
-        "maison": "Cave-in : aucun allié PNJ n’est modélisé ; l’Activité « Déblayer l’éboulement » est ouverte à tous, son issue tient en une ligne de journal"
+        "maison": "Cave-in : aucun allié PNJ n’est modélisé ; l’Activité « Déblayer l’éboulement » est ouverte à tous, et son enjeu en dit l’issue"
       },
       {
         "id": "karak-trolls-au-garde-manger",
@@ -37147,7 +37147,7 @@
                 "ops": [
                   {
                     "op": "narrative",
-                    "texte": "Quelqu’un d’autre possède le double du miroir d’omnivision."
+                    "texte": "quelqu'un d'autre possède son double."
                   }
                 ]
               },

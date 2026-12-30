@@ -41,7 +41,7 @@ import { deDuFigurant, naitreAuxTraits, placerLeCouple } from './monde/spawn';
 import { bus, EVT } from './bus';
 import { addEntity } from './sceneEdit/entites';
 import { posesOctroyees } from '../engine/traitOctroye';
-import { effectiveChar } from '../engine/characteristics';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { effectiveMovement } from '../engine/encumbrance';
 import { testValue } from '../engine/skills';
 import { areGrappling, peutEtreEmpoigne } from '../engine/grapple';
@@ -268,7 +268,7 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
     if (summon.movement) c.movement = effectiveMovement(caster, cat);
     if (summon.perceptionDe) c.skills = [...(c.skills ?? []).filter((s) => !refCouvre(PERCEPTION, s)), { ...PERCEPTION, characteristic: 'initiative', advances: testValue(caster, { skill: summon.perceptionDe }, undefined, cat) - effectiveChar(c, 'initiative', cat) }];
     for (const t of traits) grantTrait(c, t, undefined, cat);
-    if ('blessures' in summon && summon.blessures !== undefined) c.wounds.current = Math.min(c.wounds.max, summon.blessures);
+    if ('blessures' in summon && summon.blessures !== undefined) poserLesBlessures(c, { ...c.wounds, current: Math.min(c.wounds.max, summon.blessures) });
     if (summon.envers) c.psychState = [...(c.psychState ?? []), { type: summon.envers.id, cible: ciblePsy.individu(caster.id), active: true }];
     return c;
   };
@@ -368,10 +368,9 @@ function rejoindreLaRencontre(get: Get, set: SetFn, caster: Combatant, summon: I
   for (const c of venus) {
     if (defunt && c.id === defunt.id) battle.combatants[battle.combatants.indexOf(defunt)] = c;
     else inscrireEnBataille(battle, c, caster.id);
-    if (summon.engage && visee && !isOutOfAction(visee, cat)) engage(c, visee);
+    if (summon.engage && visee && !isOutOfAction(visee, cat)) prises.push(...engage(c, visee));
     if (!proie) continue;
-    engage(c, proie);
-    prises.push(...applyOps(proie, reglesDEmpoignade(cat).init, { idNeuf: forgerUnId, caster: c, auteurId: c.id, source: GRAPPLE_SOURCE, catalogue: cat })); // LDB 14 l.157
+    prises.push(...engage(c, proie), ...applyOps(proie, reglesDEmpoignade(cat).init, { idNeuf: forgerUnId, caster: c, auteurId: c.id, source: GRAPPLE_SOURCE, catalogue: cat })); // LDB 14 l.157
   }
   if (venus.length) set({ battle: { ...battle } });
   return [...dire(), ...prises];

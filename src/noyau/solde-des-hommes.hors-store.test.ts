@@ -17,6 +17,7 @@ import { coutDUnJour } from '../engine/trainDeVie';
 import type { ItemInstance } from '../engine/types';
 import { offresDeLActif } from './actionRegistry';
 import { mouvementDeLaBourseDuGroupe, partagerLeGain, partyMoneyTotal, payFromGroup, payerUnHerosDeLaCompagnie, refusDuMontant } from './bourseFlow';
+import { SOURCE_DE_TEST } from './bourse.testkit';
 import { toucherLaRancon } from './captifs';
 import { jouerPourLIA } from './cascade';
 import { reglageDuChoixDeFenetre, refusDuChoixNomme } from './choixDeFenetre';
@@ -100,8 +101,8 @@ describe('la bourse d’un homme de main (MyEdO/game#7875)', () => {
     const lu = bande();
     const { getState, setState } = lu.banc;
     expect(toBrass(partyMoneyTotal(getState))).toBe(1000);
-    expect(payFromGroup(getState, setState, fromBrass(1001), { motif: 'passage' })).toBeNull();
-    payFromGroup(getState, setState, fromBrass(700), { motif: 'passage' });
+    expect(payFromGroup(getState, setState, fromBrass(1001), { motif: 'passage', source: SOURCE_DE_TEST })).toBeNull();
+    payFromGroup(getState, setState, fromBrass(700), { motif: 'passage', source: SOURCE_DE_TEST });
     expect(bourses(lu)).toEqual([300, 1000, 1000, 1000]);
     const sans = bande(1000, SANS_LA_REGLE);
     expect(toBrass(partyMoneyTotal(sans.banc.getState))).toBe(4000);
@@ -110,16 +111,16 @@ describe('la bourse d’un homme de main (MyEdO/game#7875)', () => {
   it('sa solde sort du pot et y reste sortie, celle d’un lieutenant aussi', () => {
     const lu = bande();
     const { getState, setState } = lu.banc;
-    for (const id of ['a2', 'a3']) payerUnHerosDeLaCompagnie(getState, setState, getState().compagnieDuGroupe, id, fromBrass(300), 'gages');
+    for (const id of ['a2', 'a3']) payerUnHerosDeLaCompagnie(getState, setState, getState().compagnieDuGroupe, id, fromBrass(300), { motif: 'gages', source: SOURCE_DE_TEST });
     expect([bourses(lu), toBrass(partyMoneyTotal(getState))]).toEqual([[400, 1300, 1300, 1000], 400]);
   });
 
   it('un gain met au pot la part du chef et celle du lieutenant, et donne une demi-part à l’homme ; sans la règle, une part', () => {
     const lu = bande(0);
-    mouvementDeLaBourseDuGroupe(lu.banc.getState, lu.banc.setState, 601);
+    mouvementDeLaBourseDuGroupe(lu.banc.getState, lu.banc.setState, 601, SOURCE_DE_TEST);
     expect(bourses(lu)).toEqual([401, 0, 100, 100]);
     const sans = bande(0, SANS_LA_REGLE);
-    mouvementDeLaBourseDuGroupe(sans.banc.getState, sans.banc.setState, 600);
+    mouvementDeLaBourseDuGroupe(sans.banc.getState, sans.banc.setState, 600, SOURCE_DE_TEST);
     expect(bourses(sans)).toEqual([150, 150, 150, 150]);
   });
 
@@ -172,9 +173,9 @@ describe('la bourse d’un homme de main (MyEdO/game#7875)', () => {
       if (!lieutenant) g().retirerLeLieutenant('a2');
       expect(capturer(g, setState, 'a1', undefined)).toBe(true);
       expect([toBrass(partyMoneyTotal(g)), refusDuMontant(g(), fromBrass(500))]).toEqual([pot, null]);
-      mouvementDeLaBourseDuGroupe(g, setState, 300);
+      mouvementDeLaBourseDuGroupe(g, setState, 300, SOURCE_DE_TEST);
       expect(['a2', 'a3', 'a4'].map(lu.bourse)).toEqual(apres);
-      payFromGroup(g, setState, fromBrass(500), { motif: 'amende' });
+      payFromGroup(g, setState, fromBrass(500), { motif: 'amende', source: SOURCE_DE_TEST });
       expect(['a2', 'a3', 'a4'].map(lu.bourse).reduce((a, b) => a + b)).toBe(2800);
     }
   });
@@ -188,7 +189,7 @@ describe('qui porte le pot se paie dessus', () => {
     setState((s) => ecrireActeur(s, ['a5'], (h) => withBourseMoney(h, fromBrass(1000), idsDeTest)));
     expect([['a1', 1500], ['a5', 1500], ['a1', 2001], ['a3', 1000], ['a3', 1001]].map(([heros, sous]) => refusDuMontant(g(), fromBrass(sous as number), { heros: heros as string }) === null))
       .toEqual([true, true, false, true, false]);
-    payFromGroup(g, setState, fromBrass(1500), { motif: 'amende' }, { heros: 'a5' });
+    payFromGroup(g, setState, fromBrass(1500), { motif: 'amende', source: SOURCE_DE_TEST }, { heros: 'a5' });
     expect(['a1', 'a2', 'a3', 'a4', 'a5'].map(lu.bourse)).toEqual([500, 1000, 1000, 1000, 0]);
   });
 

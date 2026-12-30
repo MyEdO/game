@@ -16,7 +16,8 @@ import { candidatsOfferts, carriereDeLEngagement, placesOffertes } from './creat
 import { deuxCompagnies } from './compagnies.testkit';
 import { gagesOffertsAuPoste, poserLAffiche } from './recrutement';
 import { carriereAuStatut } from './carriereAuStatut.testkit';
-import { bourseDeLaCompagnie, creditBourse, drainGroup, orDeLaPartie } from './bourseFlow';
+import { bourseDeLaCompagnie, drainGroup, orDeLaPartie, payerLesGagesDuHeros } from './bourseFlow';
+import { SOURCE_DE_TEST, verserEnBourse } from './bourse.testkit';
 import * as bourseFlow from './bourseFlow';
 import { avecLaPosition, compagnieDeLaPlace, effectifDeLaCompagnie, enPartance, placeDuHeros } from './compagnies';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -28,7 +29,6 @@ import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { bourseOf, setBourseBrass } from '../engine/bourse';
 import { fromBrass, statusBudgetBrass, toBrass, type Money } from '../engine/money';
 import { actorStatus, statutTenu } from '../engine/social';
-import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { t } from '../i18n';
 import { faitsDe } from '../engine/faits';
 import { testScene } from '../scenes/test-fixture';
@@ -42,7 +42,6 @@ import {
   naitreDOffice,
   jouerLInitiative,
 } from './cascade.testkit';
-import { faitsDesGagesPayes } from './bourseFlow';
 import { laisserLesSedentaires } from './gages';
 import { runDailyUpkeep } from './upkeep';
 import { engagerLEffectifDeDepart } from './piloteDesCompagnies';
@@ -76,7 +75,7 @@ const heros = (banc: Banc, id: string) => placeDuHeros(banc.getState(), id)!.her
 const compagnieDuMembre = (banc: Banc, id: string) => { const s = banc.getState(); return compagnieDeLaPlace(s, garanti(placeDuHeros(s, id), id, 'place')); };
 const bourse = (banc: Banc, id: string) => toBrass(bourseOf(heros(banc, id)));
 const hebdo = (banc: Banc, id: string) => toBrass(gagesHebdo(actorStatus(heros(banc, id))));
-const enrichir = (banc: Banc, id: string) => creditBourse(banc.getState, banc.setState, id, fromBrass(RICHE));
+const enrichir = (banc: Banc, id: string) => verserEnBourse(banc.getState, banc.setState, id, fromBrass(RICHE));
 const semaines = (banc: Banc, n: number) => banc.getState().avancerLeTemps(n * joursParSemaine() * MINUTES_PER_DAY);
 const total = (banc: Banc, ids: string[]) => ids.reduce((s, id) => s + bourse(banc, id), 0);
 const faitsDeGages = (banc: Banc) => faitsDe(banc.getState().journal).filter((f) => f.genre === 'gages');
@@ -103,7 +102,7 @@ describe('l’embauche à gages', () => {
   it('refusée sans la somme : personne n’entre, le refus est dit', () => {
     const { banc } = partie();
     banc.getState().recruterLeHeros(engage('b1'));
-    drainGroup(banc.getState, banc.setState, fromBrass(RICHE * 10), 'compagnie');
+    drainGroup(banc.getState, banc.setState, fromBrass(RICHE * 10), SOURCE_DE_TEST, 'compagnie');
     const cout = gagesHebdo(statutTenu(carriereDeLEngagement(engage('m'))));
     banc.getState().recruterLeHeros(engage('m'), undefined, { aGages: true });
     expect(placeDuHeros(banc.getState(), 'm')).toBeUndefined();
@@ -134,7 +133,7 @@ function transfert(options?: OptionsDeRecrutement, vider = false) {
     enrichir(banc, id);
   }
   banc.getState().recruterLeHeros(engage('m'), candidats);
-  if (vider) drainGroup(banc.getState, banc.setState, fromBrass(RICHE * 10), 'compagnie');
+  if (vider) drainGroup(banc.getState, banc.setState, fromBrass(RICHE * 10), SOURCE_DE_TEST, 'compagnie');
   const avant = { bande: total(banc, ['b1', 'b2']), m: bourse(banc, 'm'), semaine: hebdo(banc, 'm') };
   const p = creerPartie(banc.getState(), ENTREES);
   try {
@@ -149,8 +148,11 @@ function transfert(options?: OptionsDeRecrutement, vider = false) {
 const bourseDans = (s: Parameters<typeof placeDuHeros>[0], id: string) => toBrass(bourseOf(placeDuHeros(s, id)!.heros));
 
 it('des gages nuls ne se disent pas : ni bourse débitée, ni paie impayée (MyEdO/game#7160)', () => {
-  const s = ouvrirLeBanc(ENTREES).getState();
-  expect(faitsDesGagesPayes(s, {}, combattantDeTest({ id: 'm', label: 'Mercenaire' }), fromBrass(0))).toEqual([]);
+  const { banc, bande } = partie();
+  avecMercenaire(banc, ['b1']);
+  const avant = total(banc, ['b1', 'm']);
+  expect(payerLesGagesDuHeros(banc.getState, banc.setState, bande, 'm', fromBrass(0))).toEqual([]);
+  expect(total(banc, ['b1', 'm'])).toBe(avant);
 });
 
 describe('le passage à gages d’un candidat (`changerDeCompagnie`, MyEdO/game#5874, MyEdO/game#5236)', () => {
@@ -194,8 +196,8 @@ describe('la semaine des gages', () => {
   it('impayé, il part et laisse à sa compagnie la bourse commune qu’il portait (MyEdO/game#7976)', () => {
     const { banc, bande } = partie();
     avecMercenaire(banc, ['b1']);
-    drainGroup(banc.getState, banc.setState, fromBrass(RICHE * 10));
-    creditBourse(banc.getState, banc.setState, 'm', fromBrass(RICHE));
+    drainGroup(banc.getState, banc.setState, fromBrass(RICHE * 10), SOURCE_DE_TEST);
+    verserEnBourse(banc.getState, banc.setState, 'm', fromBrass(RICHE));
     const avant = toBrass(bourseDeLaCompagnie(banc.getState(), bande));
     expect(bourse(banc, 'm')).toBeGreaterThan(0);
     semaines(banc, 1);
@@ -585,7 +587,7 @@ describe('la rencontre dangereuse (LDB 75 l.7)', () => {
 describe('les gages en combat', () => {
   it('la semaine franchie en combat se règle à l’entretien qui suit le combat', () => {
     const banc = rencontre(false);
-    drainGroup(banc.getState, banc.setState, fromBrass(RICHE * 10));
+    drainGroup(banc.getState, banc.setState, fromBrass(RICHE * 10), SOURCE_DE_TEST);
     semaines(banc, 1);
     expect(banc.getState().battle?.combatants.some((c) => c.id === 'm')).toBe(true);
     expect(placeDuHeros(banc.getState(), 'm')).toBeDefined();

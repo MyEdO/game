@@ -19,6 +19,7 @@ import { nomDe } from '../engine/nom';
 import { texteRedige } from '../hote/journal.testkit';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { porteurParId } from './monde/combatants';
+import { poserLesBlessures } from '../engine/characteristics';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -119,7 +120,7 @@ describe('coup encaissé hors bataille sous `combat-aa-blessures: aa` (#3892)', 
   it('le coup qui fait tomber à 0 inflige la Blessure critique : AA 45 l.15', () => {
     const { banc, H, E } = horsBataille(testScene());
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
-    H.wounds.current = 1;
+    poserLesBlessures(H, { ...H.wounds, current: 1 });
     const res = frapper(banc, E, H, [23, 95, 50, 50]);
     expect(res.woundsLost!).toBeGreaterThanOrEqual(1);
     draineCascade(banc.getState);
@@ -129,7 +130,7 @@ describe('coup encaissé hors bataille sous `combat-aa-blessures: aa` (#3892)', 
   it('un double qui fait aussi tomber à 0 n’inflige qu’une Blessure critique : AA 45 l.21', () => {
     const { banc, H, E } = horsBataille(testScene());
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
-    H.wounds.current = 1;
+    poserLesBlessures(H, { ...H.wounds, current: 1 });
     const res = frapper(banc, E, H, [22, 95, 32, 50, 50, 50]);
     expect(res.hit && res.woundsLost! >= 1).toBe(true);
     draineCascade(banc.getState);
@@ -140,7 +141,7 @@ describe('coup encaissé hors bataille sous `combat-aa-blessures: aa` (#3892)', 
   it('cible déjà à 0 Blessure : la Localisation se relance (1d100), sans inverser le jet : AA 45 l.5, l.31', () => {
     const { banc, H, E } = horsBataille(testScene());
     banc.recomposer(catalogueDuBanc({ 'combat-aa-blessures': 'aa' }));
-    H.wounds.current = 0;
+    poserLesBlessures(H, { ...H.wounds, current: 0 });
     const res = frapper(banc, E, H, [23, 95, 5, 50, 50]);
     expect(res.hit).toBe(true);
     draineCascade(banc.getState);

@@ -9,11 +9,12 @@ import type { PendingMiscastStep, PendingMutationStep, PendingDeuxJets } from '.
 import type { PendingCasseDArme } from './pendings/suiteDuCoup';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
-import { tableStepPosee, tableStepResolved, tirageDeTable, roulerDe } from './cascade';
+import { ditDeLaRangee, tableStepDef, tableStepPosee, tableStepResolved, tirageDeTable, roulerDe } from './cascade';
 import { tablesPosees, type FragmentDeTables, type GenreDeCascade, type PartDeTable } from './tablesPosees';
 import { type EntreeDuJournal } from '../engine/journal';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { reverseRoll } from '../engine/tests';
 import { battleRng } from './battleRng';
 import { refusePorte, type StakeRef } from './jetMonte';
@@ -161,20 +162,27 @@ export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisi
     const de = pose.de;
     const rng = battleRng();
     const jets: DeuxDes = [roulerDe(de, de.spec, rng), roulerDe(de, de.spec, rng)];
-    return etapeDeGarde(etape, choisit, jets.map((j) => t('step.jetDeGarde', { roll: j.roll, ligne: String(j.total) })), (impose ?? plusHaut)(get, etape, jets), { etape, jets }, !!impose);
+    return etapeDeGarde(etape, choisit, jets.map((j) => ({ label: t('step.jetDeGarde', { roll: j.roll, ligne: String(j.total) }) })), (impose ?? plusHaut)(get, etape, jets), { etape, jets }, !!impose);
   }
   if (etape.table.forcedRoll != null) return tableStep(etape);
   const premier = tirageDeTable(etape.table, get);
   const jets: DeuxJets = [premier, tirageDeTable(inverse ? { ...etape.table, forcedRoll: reverseRoll(premier.roll) } : etape.table, get)];
   const garde = (impose ?? tablesPosees().politiquesDeGarde[etape.kind] ?? plusHaut)(get, etape, jets);
-  const options = jets.map((j) => t('step.jetDeGarde', { roll: j.roll, ligne: j.lines[0] ?? j.id }));
+  const def = tableStepDef(etape.table.tableId, get().catalogue);
+  const options = jets.map((j): OptionDeGarde => {
+    const dit = ditDeLaRangee(def, j.id, j.lines);
+    return typeof dit === 'string' ? { label: t('step.jetDeGarde', { roll: j.roll, ligne: dit }) } : { label: dataLabel(String(j.roll)), rangee: dit };
+  });
   return etapeDeGarde(etape, choisit, options, garde, { etape, jets }, !!impose);
 }
+
+/** L'option d'un des deux jets : son dé et ce que dit sa rangée, ou la fiche de Codex qui le porte. */
+type OptionDeGarde = Pick<NonNullable<CascadeStep['options']>[number], 'label' | 'rangee'>;
 
 /** L'étape de CHOIX d'une garde : les deux jets en options, `garde` par défaut, ou née tranchée quand la règle
  *  l'impose (`imposee`), la charge pour l'applicateur. */
 function etapeDeGarde(
-  etape: TableSpec | DieStepSpec, choisit: string, options: readonly PlayerText[], garde: 0 | 1, deuxJets: PendingDeuxJets, imposee: boolean,
+  etape: TableSpec | DieStepSpec, choisit: string, options: readonly OptionDeGarde[], garde: 0 | 1, deuxJets: PendingDeuxJets, imposee: boolean,
 ): BuiltCascadeStep | undefined {
   const choix = choiceStep({
     id: `${etape.id}-${DEUX_JETS}`,
@@ -182,7 +190,7 @@ function etapeDeGarde(
     label: stepDetail(etape.label, t('step.deuxJets')),
     ...(etape.icon ? { icon: etape.icon } : {}),
     actorId: choisit,
-    options: options.map((label, i) => ({ key: String(i), label })),
+    options: options.map((o, i) => ({ key: String(i), ...o })),
     defaultChoice: String(garde),
     deuxJets,
     ...(etape.meta?.differeLaSuite ? { meta: { differeLaSuite: true } } : {}),

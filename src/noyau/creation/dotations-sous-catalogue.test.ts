@@ -14,6 +14,7 @@ import { voiesDeGain } from '../verdictsDInterlude/voiesDuTest';
 import { buildAdvancementView } from '../monde/advancement';
 import { equiperDuPlan, HORS_COMBAT, simulerUnPas } from '../monde/planDuNiveau';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from '../betesDeFixture.testkit';
+import { battle } from '../pionsEtages.testkit';
 import { remettreEtPorter } from '../remiseDObjets';
 import { avecLeJetDEspece, dotationsDuBrouillon, newDraft } from './brouillon';
 import { herosDeLEngagement, verdictDEngagement } from './engagement';
@@ -145,6 +146,19 @@ it('coche une possession acquise si elle figure au niveau suivant dans le catalo
     expect(casesDuNiveau(banc.getState().party[0], CARRIERE, 1)).toBe(cases);
     expect(casesDuNiveau(heros, CARRIERE, 1)).toBe(0);
   }
+});
+
+it('la case d’une possession gagnée en combat se coche au groupe sans y reporter la rencontre', () => {
+  const id = BETE_DE_FIXTURE;
+  const catalogue = catalogueDeTest({ ...livre, ...LIVRE_DE_LA_BETE, 'careerLevels.json': [niveau(1, []), niveau(2, [{ id, type: 'creature' }])] });
+  const heros = combattantDeTest({ id: 'membre', kind: 'heros', career: CARRIERE, careerLevel: 1, progression: '5e' });
+  const enCombat = { ...structuredClone(heros), pos: { x: 3, y: 3 }, effortRounds: 2 };
+  const banc = ouvrirLeBanc({ catalogue, etat: { party: [heros], battle: battle([enCombat]) } });
+  banc.actions.ajouterLaPossession({ nature: 'bete', ownerId: heros.id, location: { kind: 'avec-son-proprietaire' }, ref: { id }, items: [] });
+  const { party: [auGroupe], battle: rencontre } = banc.getState();
+  const casesDeCarriere = { [CARRIERE]: { 1: { achats: 0, dotations: [expect.anything()] } } };
+  expect(auGroupe).toEqual({ ...heros, casesDeCarriere });
+  expect(rencontre?.combatants[0]).toEqual({ ...enCombat, casesDeCarriere });
 });
 
 it('juge et porte le parcours d’un PNJ à un niveau du seul catalogue transmis', () => {

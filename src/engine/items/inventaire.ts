@@ -144,6 +144,14 @@ export const prisesEntieres = (c: Combatant, objets: readonly ItemInstance[]): R
   return Object.fromEntries((c.items ?? []).filter((i) => uids.has(i.uid) || (i.inside !== undefined && uids.has(i.inside))).map((i) => [i.uid, unitesDeLObjet(i)]));
 };
 
+/** Les unités de `i` qu'un seul achat de la liste des prix donne (`unitesDuLot`), et ce qu'un objet pris en entier contient : l'un des Biens
+ *  de `c`, là où le livre en prend un. CRB 047 l.69 ; LDB 22 l.107 ; LDB 62 l.113 */
+export function prisesDUnAchat(c: Combatant, i: ItemInstance, cat: Catalogue): Record<string, number> {
+  const fiche = entreeDe('trappings', i.trappingId, cat);
+  const n = fiche ? unitesDuLot(fiche) : 1;
+  return n < unitesDeLObjet(i) ? { [i.uid]: n } : prisesEntieres(c, [i]);
+}
+
 /** `n` unités du lot `i`, à leur part de sa valeur de marché. */
 const partDuLot = (i: ItemInstance, n: number): ItemInstance =>
   ({ ...i, qty: n, ...(i.valeurDeMarche ? { valeurDeMarche: fromBrass(Math.round((toBrass(i.valeurDeMarche) * n) / unitesDeLObjet(i))) } : {}) });

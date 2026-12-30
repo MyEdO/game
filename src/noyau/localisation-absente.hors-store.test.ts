@@ -43,6 +43,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const COEURS = ['4e', '5e'] as const;
 type Coeur = (typeof COEURS)[number];
@@ -61,7 +62,7 @@ function ouvrirSur(coeur: Coeur, quoi: string, { traits = [], sansTraits = [], r
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
   const v = spawnEnemy({ presetCreature: entreeDe('creatures', quoi, cat)!, presetId: quoi }, E.id, { ...E.pos! }, sourceDeLaGraine, extras, cat);
   v.traits = [...(v.traits ?? []).filter((x) => !sansTraits.includes(x.id)), ...traits] as never;
-  v.wounds = blessuresDeBase(60, 60, v);
+  poserLesBlessures(v, blessuresDeBase(60, 60, v));
   const b = banc.getState().battle!;
   banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.id === E.id ? v : c)) } });
   const objet = (id: string, forme?: string) => {
@@ -117,7 +118,7 @@ function lancer({ cat, H, v }: Duel, roll: number, second?: HitLocation) {
 /** Le prêtre dont le Martyr garde `d.v`, à 60 Blessures. LDB 43 l.107 */
 function garderParMartyr(d: Duel): void {
   const pretre = combattantDeTest({ id: 'pretre', kind: 'ennemi', pos: { x: 14, y: 10 } });
-  pretre.wounds = blessuresDeBase(60, 60, pretre);
+  poserLesBlessures(pretre, blessuresDeBase(60, 60, pretre));
   const b = banc.getState().battle!;
   banc.setState({ battle: { ...b, combatants: [...b.combatants, pretre] } });
   d.v.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: { pretre: 'pretre', ajoutAuBE: { bonusOf: 'endurance' } } }] as never;

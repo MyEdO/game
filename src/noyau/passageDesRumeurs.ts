@@ -14,7 +14,7 @@ import { fromBrass } from '../engine/money';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import { cotisationDeLaCompagnie, encaisserLePaiement, payFromGroup, refusDuMontant } from './bourseFlow';
+import { cotisationDeLaCompagnie, creditBourse, payFromGroup, refusDuMontant } from './bourseFlow';
 import { compagnieParId, detachesDeLaCompagnie, employeurDuGroupe, enLice, membresDebout } from './compagnies';
 import type { IdDeCompagnie, IdDeHeros, IdDeRumeurACeder } from './designations';
 import type { Compagnie, Jeu } from './etat';
@@ -104,8 +104,9 @@ function apprendre(get: Get, set: Set, r: RumeurQuiVoyage, de: IdDeCompagnie, co
 function acheter(get: Get, set: Set, r: RumeurQuiVoyage, de: IdDeCompagnie, prix: number): void {
   const montant = fromBrass(prix);
   const receveur = garanti(membresDebout(get(), de)[0], de, 'receveur du prix');
-  const debits = garanti(payFromGroup(get, set, montant, { motif: 'service' }, cotisationDeLaCompagnie(get(), r.porteur)), r.porteur, 'prix payé');
-  get().ecrireAuJournal(encaisserLePaiement(get, set, debits, { id: receveur.id, montant }, { libelle: t('rumeur.achat') }));
+  const source = { libelle: t('rumeur.achat') };
+  const paye = garanti(payFromGroup(get, set, montant, { motif: 'service', source }, cotisationDeLaCompagnie(get(), r.porteur)), r.porteur, 'prix payé');
+  get().ecrireAuJournal([...paye.faits, ...creditBourse(get, set, receveur.id, montant, source)]);
   apprendre(get, set, r, de, 'paiement');
 }
 

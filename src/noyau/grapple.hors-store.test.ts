@@ -23,6 +23,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -95,7 +96,7 @@ describe('Empoignade — store + funnel (LDB 14 l.157/159/167)', () => {
     activate(H, E);
     const e0 = live(E.id);
     e0.armour = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 } as never;
-    e0.wounds = blessuresDeBase(20, 20, e0);
+    poserLesBlessures(e0, blessuresDeBase(20, 20, e0));
     const before = live(E.id).wounds.current;
     applyAttackResult(banc.getState, banc.setState, live(H.id), live(E.id), unarmedWeapon(), { ...hitRes }, { suite: { passe: PASSE } }); // pas de grapple
     expect(live(E.id).wounds.current).toBeLessThan(before); // Dégâts appliqués

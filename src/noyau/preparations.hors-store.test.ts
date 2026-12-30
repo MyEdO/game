@@ -28,6 +28,7 @@ import { touchActors } from './combatOrParty';
 import { testScene } from '../scenes/test-fixture';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { idDuTest } from './testDeScene.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const source = { book: 'core-rulebook-5e', page: 183 } as const;
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -135,7 +136,7 @@ describe('une préparation se choisit, se dose et s’exige pour elle-même (MSR
     const banc = ouvrirLeBanc({ catalogue: CAT });
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     H.items = [...H.items!, porte(HERBE, 'a')];
-    H.wounds.current -= 2;
+    poserLesBlessures(H, { ...H.wounds, current: H.wounds.current - 2 });
     H.blessuresDExposition = { froid: 2 };
     banc.setState(touchActors(banc.getState()));
     const offres = () => {

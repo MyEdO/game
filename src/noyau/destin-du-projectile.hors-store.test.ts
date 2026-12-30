@@ -26,6 +26,7 @@ import { findSpellById, type SpellData } from '../data';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { PASSE } from './laissezPasser.testkit';
 import { corruptionDue, corruptionsDues } from './corruptionDue.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 /** Trait de sauvegarde de fixture « 1d10 ≥ Indice » ; un Indice de 11 ne sauve jamais. LDB 85 l.98 */
 const SAUVEGARDE = idDeFixture('trait', 'sauvegarde-du-destin');
@@ -195,7 +196,7 @@ describe('cœur 4e : LDB 17 l.29-32', () => {
     const h = vivant(banc, 'h1');
     lancer(banc, mage, [h], CORRUPTEUR);
     expect(corruptionsDues(banc.getState()).map((d) => d.niveau), 'chemin : l’Exposition du premier Projectile due').toEqual(['mineure']);
-    h.wounds.current = 12;
+    poserLesBlessures(h, { ...h.wounds, current: 12 });
     lancer(banc, mage, [h], { ...CORRUPTEUR, damage: 40 });
     while (banc.getState().pendingCascade && !banc.getState().pendingFateSave) avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100), () => 'subir');
     expect(banc.getState().pendingFateSave, 'chemin : la mort du second').toMatchObject({ source: 'hit' });

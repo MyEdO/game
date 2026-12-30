@@ -5,13 +5,12 @@ import { tourEnCoursDe } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { GesteRetenu as GesteDeLIA } from '../gestesDeLIA';
 import type { Combatant, Difficulty } from '../../engine/types';
-import { ev, evDuGeste, prolonger } from '../combatLog';
+import { evDuGeste, evLines, prolonger } from '../combatLog';
 import type { CombatEvent } from '../combatLog';
-import { entreeDeFait } from '../../engine/faits';
 import type { TEMPO } from '../monde/tempo';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import { setContact, clearContact } from '../../engine/engagement';
-import { elanDe, faitDElan, perdreLElan } from '../../engine/elan';
+import { direLElan, perdreLElan } from '../../engine/elan';
 import type { RegleDElan } from '../../engine/elan';
 import { spendableAdvantage } from './advantagePool';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
@@ -323,11 +322,7 @@ export function eprouverAvantLeDe(get: Get, set: SetFn, mobile: Combatant): bool
 }
 
 /** `c` perd tout son élan par `regle` ; rend l'évènement du fait d'Avantage de la perte réelle. LDB 14 l.217 ; CRB 037 l.17 */
-export function perdreToutLElan(c: Combatant, regle: RegleDElan, cat: Catalogue): CombatEvent[] {
-  const avant = elanDe(c);
-  perdreLElan(c, 'tout', regle, cat);
-  return elanDe(c) < avant ? [ev('detail', entreeDeFait(c, faitDElan(c, elanDe(c) - avant, elanDe(c), cat)), c.id)] : [];
-}
+export const perdreToutLElan = (c: Combatant, regle: RegleDElan, cat: Catalogue): CombatEvent[] => evLines(direLElan(c, perdreLElan(c, 'tout', regle, cat)), 'detail', c.id);
 
 /** Pose ou retire l'état au contact du vainqueur `mover` et de `foe` selon son `choix`, `null` à l'égalité ; rend
  *  l'entrée du geste. LDB 62 l.174 ; LDB 12 l.160 */

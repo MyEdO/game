@@ -19,6 +19,7 @@ import { critiquesDeNavireDe, jetDe } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -106,7 +107,7 @@ describe('Naufrageuse (MDG 91 l.50) — coque ennemie, jets résolus', () => {
   it('touche critique sur une créature non navire : aucun Test', () => {
     const cible = humain('cible', 'Cible');
     cible.characteristics.endurance = 1;
-    cible.wounds = blessuresDeBase(200, 200, cible);
+    poserLesBlessures(cible, blessuresDeBase(200, 200, cible));
     const apres = frapper(cible, 44, COQUE);
     expect(apres.dead || apres.wounds.current <= 0, 'la cible survit au coup').toBe(false);
     expect(testsDEndurance()).toEqual([]);

@@ -24,6 +24,7 @@ import { surLOccupant, traverseeGardee } from './monde/zones.testkit';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { BattleZone } from './monde/zones';
 import { sourceDeLaGraine } from './rollSeam';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -83,7 +84,7 @@ describe('traversée d’une zone par un couple monté = empreinte de la monture
   /** Le couple va de (11,9) à (12,9) ; seule la croupe de la monture passe par la rangée 10. */
   function traverser(rangee: number, zone: Partial<BattleZone>) {
     const { hero, mount } = setup();
-    for (const c of [hero, mount]) c.wounds = blessuresDeBase(30, 30, c);
+    for (const c of [hero, mount]) poserLesBlessures(c, blessuresDeBase(30, 30, c));
     banc.getState().battle!.zones = [{ label: 'Mur de feu', tiles: [{ x: 13, y: rangee }], duration: { scale: 'rounds', left: 3 }, source: { kind: 'sort', id: 'mur-de-feu' }, onCross: surLOccupant(blesse), ...zone }];
     applyZoneCrossings(banc.getState, banc.setState, hero, { x: 11, y: 9 }, [{ x: 12, y: 9 }]);
     return [hero, mount].map((c) => c.wounds.max - c.wounds.current);

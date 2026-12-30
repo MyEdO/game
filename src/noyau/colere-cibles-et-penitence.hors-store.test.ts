@@ -39,6 +39,7 @@ import { drFixe } from '../engine/tests.testkit';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { incantationPosee } from './incantation.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const MAINTENANT = 8 * 60;
 const GUERISON = 'benediction-de-guerison';
@@ -55,7 +56,7 @@ afterEach(() => resetDesFixes());
 function pretreEtAllie(peche: number) {
   const [pretre, allie] = groupeDeScenario(idsDeTest, 'pretre', 'soldat');
   pretre.sinPoints = peche;
-  allie.wounds.current = allie.wounds.max - 5;
+  poserLesBlessures(allie, { ...allie.wounds, current: allie.wounds.max - 5 });
   return { pretre, allie };
 }
 
@@ -127,7 +128,7 @@ describe('Colère des dieux — 41-45 sous la divinité de la Prière (#4574, #6
    *  jours, dans 1d10 + 3 Points de Péché. */
   function banniAuMonument(caster: Combatant) {
     const allie = groupeDeScenario(idsDeTest, 'soldat')[0];
-    allie.wounds.current = allie.wounds.max - 5;
+    poserLesBlessures(allie, { ...allie.wounds, current: allie.wounds.max - 5 });
     ouvrirAuMonument(banc, caster, GUERISON, 'shallya');
     colere41(caster, allie);
     const ban = bannissement(heros(allie.id));

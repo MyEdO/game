@@ -39,6 +39,7 @@ import { MINUTES_PER_DAY } from './clock';
 import { desDuTest, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe, type Applique } from './faits';
+import { poserLesBlessures } from './characteristics';
 
 /** Le fait d'État `id` que porte la source `src` : un pion gagné (`+`) ou perdu (`-`). */
 const porte = (sens: '+' | '-', id: string, src: { category: string; id: string }) =>
@@ -162,7 +163,7 @@ describe('Fièvre (Grave) → l’État Inconscient est MATÉRIALISÉ (LDB 20 l.
 
   it('le REPOS réveille à PB > 0 (LDB 18 l.15), mais la Fièvre (Grave) le rendort aussitôt (« rester alité »)', () => {
     const { c } = pneumoniqueGrave();
-    c.wounds.current = 3;
+    poserLesBlessures(c, { ...c.wounds, current: 3 });
     applyRecoveryDay(c, { sl: 1, success: true }, []);
     expect(c.wounds.current, 'le repos soigne bien').toBeGreaterThan(3);
     expect(stacks(c, 'inconscient'), 'la fièvre tient toujours : l’Inconscient est de retour').toBe(1);

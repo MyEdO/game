@@ -30,6 +30,7 @@ import type { Dialogue } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import { humanizeRefus } from './codex/refus';
 import { toMoney } from '../engine/money';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { poserLesPretires(); banc = ouvrirLeBanc(); seedBattleRng(7); });
@@ -128,7 +129,7 @@ describe('table de taverne — `refusDeJouer` (NADJ 55 l.7)', () => {
 describe('récupération de nuit — `refusDeRecuperation` (LDB 18 l.336, LDB 16 l.74, l.105)', () => {
   const blesse = (): Combatant => {
     const [a] = heros(1);
-    a.wounds = { ...a.wounds, current: a.wounds.max - 5 };
+    poserLesBlessures(a, { ...a.wounds, current: a.wounds.max - 5 });
     return a;
   };
 
@@ -149,13 +150,13 @@ describe('récupération de nuit — `refusDeRecuperation` (LDB 18 l.336, LDB 16
     const a = blesse();
     poserLEtat(a, 'empoisonne', 1, catalogueDuProcessus(), { auteur: null });
     expect(refusDeRecuperation(a)).toBeNull();
-    a.wounds = { ...a.wounds, current: 0 };
+    poserLesBlessures(a, { ...a.wounds, current: 0 });
     expect(refusDeRecuperation(a)).toBe('soinBloque');
   });
 
   it('Empoisonné à 0 Blessure : la nuit ne soigne aucune Blessure, mais l’Exténué se dissipe', () => {
     const a = blesse();
-    a.wounds = { ...a.wounds, current: 0 };
+    poserLesBlessures(a, { ...a.wounds, current: 0 });
     poserLEtat(a, 'empoisonne', 1, catalogueDuProcessus(), { auteur: null });
     poserLEtat(a, 'extenue', 1, catalogueDuProcessus());
     applyRecoveryDay(a, { sl: 3, success: true }, []);

@@ -23,6 +23,7 @@ import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import type { TestDesigne } from '../engine/skills';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 type Manoeuvre = NonNullable<LivreDeTest['maneuvers.json']>[number];
 type Trait = NonNullable<LivreDeTest['traits.json']>[number];
@@ -197,7 +198,7 @@ describe('la Condition sur la victime de l’événement (CRB 115 l.134)', () =>
   const abattre = (traits: Combatant['traits']) => {
     poser(combattant({ id: 'e', kind: 'ennemi', pos: { x: 5, y: 5 }, traits: [{ id: GOULU.id }] }), combattant({ id: 'h', pos: { x: 6, y: 5 }, traits }), combattant({ id: 'h2', pos: { x: 12, y: 12 } }));
     Object.assign(vif('h'), { misHorsDeCombatPar: 'e', dead: true });
-    vif('h').wounds.current = 0;
+    poserLesBlessures(vif('h'), { ...vif('h').wounds, current: 0 });
     checkBattleOver(banc.getState, banc.setState);
     return !!vif('e').loseNextAction;
   };

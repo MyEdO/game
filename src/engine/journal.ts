@@ -172,7 +172,8 @@ export type DetailDeDonnee =
   | { nature: 'destinee'; nom: PlayerText }
   /** Le défaut d'une rune (`cible`) de `objet`, d'issue `issue`. DPG 33 l.51-60 */
   | ({ nature: 'defautDeRune'; objet: PlayerText; issue: IssueDeDefaut } & MomentDuDefaut)
-  | { nature: 'prophetieDeDestinee'; prediction: string }
+  /** La prédiction d'un défunt : la rangée tirée de sa table, ou le texte convenu ou écrit par la campagne. CRB 021 l.203 */
+  | ({ nature: 'prophetieDeDestinee' } & ({ rangee: string } | { prediction: string }))
   | { nature: 'causeDeDestinee'; genre: CauseDuDeces['genre']; auteur?: PlayerText; source?: CodexTarget }
   | { nature: 'disciplineApprise' | 'disciplinePerdue'; animal: PlayerText }
   /** Une bête liée à `maitre` et née en Personnage, aux Caractéristiques tirées. ADE3 68 l.5-31 ; ADE3 70 l.11-23 */

@@ -8,7 +8,7 @@ import { attackModifiers } from '../engine/combat';
 import { couvertSelonLesCapacites, prixDuTourbillon, severiteEnPlus } from '../engine/combatFeatures/dispatch';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { hasCondition, projeterLesEtats, stacks } from '../engine/conditions';
-import { effectiveChar } from '../engine/characteristics';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { engage } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -200,7 +200,7 @@ describe('Tourbillon de mort (DPG 21 l.203-205)', () => {
     H.fortune = fortune;
     const second = autres[0];
     second.dead = undefined; projeterLesEtats(second, []); second.pos = { x: 10, y: 11 };
-    for (const f of [E, second]) { f.wounds = { ...f.wounds, current: f.wounds.max }; engage(H, f); }
+    for (const f of [E, second]) { poserLesBlessures(f, { ...f.wounds, current: f.wounds.max }); engage(H, f); }
     const avant = [E, second].map((c) => c.wounds.current);
     openAttackCascade(banc.getState, banc.setState, { attackerId: H.id, targetId: E.id, location: null, result: null }, 'Attaque', 'action/attaquer');
     const offert = !!fenetreDAttaque(banc.getState())?.tourbillon;

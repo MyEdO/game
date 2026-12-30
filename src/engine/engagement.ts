@@ -12,7 +12,8 @@ import { casesDansLaPortee, porteeEnCases } from './grid';
 import type { Echelle } from '../geometry/grid';
 import { isOutOfAction } from './conditions';
 import { sizeGap } from './size';
-import { perdreLElanDePoste } from './elan';
+import { direLElan, perdreLElanDePoste } from './elan';
+import type { Applique } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effetsAgissants } from './suspension';
@@ -111,23 +112,25 @@ export const oublie = (c: Pick<Combatant, 'activeEffects' | 'pos'>, id: string):
   effetsAgissants(c).some((e) => estLEffet(e, 'souvenir-efface') && e.detournement?.de === id);
 
 /** Pose Engagé symétriquement ET marque le coup échangé ce Round (les deux côtés).
- *  Idempotent (LDB 13 l.169-171). À appeler sur TOUTE attaque de mêlée résolue
+ *  Idempotent (LDB 13 l.169-171) ; rend l'élan de poste que le lien fait perdre (`setEngaged`). À appeler sur TOUTE attaque de mêlée résolue
  *  (touche ou non : « ou que vous êtes attaqué » LDB 13 l.171). */
-export function engage(a: Combatant, b: Combatant): void {
-  setEngaged(a, b);
+export function engage(a: Combatant, b: Combatant): Applique {
+  const dits = setEngaged(a, b);
   for (const [x, y] of [[a, b], [b, a]] as const) {
     x.meleeThisRound ??= [];
     if (!x.meleeThisRound.includes(y.id)) x.meleeThisRound.push(y.id);
   }
+  return dits;
 }
 
-/** Pose le lien Engagé symétriquement, sans marquer de coup échangé (LDB 13 l.169-171 ; DPG 34 l.407). Idempotent. */
-export function setEngaged(a: Combatant, b: Combatant): void {
-  for (const [x, y] of [[a, b], [b, a]] as const) {
+/** Pose le lien Engagé symétriquement, sans marquer de coup échangé, et rend l'élan de poste que chacun y perd (`perdreLElanDePoste`). Idempotent.
+ *  LDB 13 l.169-171 ; DPG 34 l.407 */
+export function setEngaged(a: Combatant, b: Combatant): Applique {
+  return ([[a, b], [b, a]] as const).flatMap(([x, y]) => {
     x.engagedWith ??= [];
     if (!x.engagedWith.includes(y.id)) x.engagedWith.push(y.id);
-    perdreLElanDePoste(x);
-  }
+    return direLElan(x, perdreLElanDePoste(x));
+  });
 }
 
 /** Trace ORIENTÉE « `a` a attaqué `b` ce Round » — SOURCE UNIQUE, appelée par TOUS les sites de résolution

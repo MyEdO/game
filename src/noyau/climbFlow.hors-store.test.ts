@@ -11,6 +11,7 @@ import { memeCase } from './monde/seating';
 import { testScene } from '../scenes/test-fixture';
 import { draineCascade, naitreDOffice } from './cascade.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -42,7 +43,7 @@ const top = { x: 2, y: 0 };
 describe('franchirLArete, escalade — aucun grimpeur (#1906)', () => {
   it('seul héros à 0 PB, conscient : refus NOMMÉ au journal, le groupe ne bouge pas, rien ne lève', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
-    hero.wounds.current = 0;
+    poserLesBlessures(hero, { ...hero.wounds, current: 0 });
     for (const climb of [{ kind: 'surface', requiresGrimpeur: true }, { kind: 'ladder' }] as WallClimb[]) {
       banc.setState({ battle: null, party: [hero], mode: 'exploration', partyPos: foot, scene: cliffScene(climb), journal: [] });
       expect(() => banc.getState().franchirLArete(top, 'escalade')).not.toThrow();

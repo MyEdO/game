@@ -23,6 +23,7 @@ import {
   validerLeMarchandage,
 } from './cargaison.testkit';
 import { drainGroup, partyMoneyTotal, refusDuMontant } from './bourseFlow';
+import { SOURCE_DE_TEST } from './bourse.testkit';
 import { humanizeRefus } from './codex/refus';
 import { emptyScene } from './monde/scene';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -60,7 +61,7 @@ describe('l’achat au port refusé à sa conclusion se dit par sa raison', () =
   it('bourses vidées pendant le Marchandage : le refus `bourseInsuffisante` au prix marchandé', () => {
     const { get, set, reprendre } = achatOuvert();
     marchander(get);
-    drainGroup(get, set, partyMoneyTotal(get));
+    drainGroup(get, set, partyMoneyTotal(get), SOURCE_DE_TEST);
     poserLeDeDuMarchandeur(get, 1);
     const prix = prixEnVue(get)[0]?.detail;
     if (!prix || !('prix' in prix) || !prix.prix) throw new Error('aucun prix annoncé');

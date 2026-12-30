@@ -19,6 +19,7 @@ import type { Flow } from '../engine/flowCore';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const soigneur = (skills: string[]): Combatant => {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'S', seed: 2 });
@@ -88,7 +89,7 @@ describe('Soin aux animaux au noyau : le chien compagnon soigné en combat', () 
   const doc = (): Combatant => ({ ...soigneur(['soin-aux-animaux']), id: 'doc', pos: { x: 1, y: 1 } });
   const chien = (blessures: number): Combatant => {
     const c = projeterLaBete({ uid: 'pos-chien', nature: 'bete', ownerId: 'doc', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: 'chien' } }, { x: 2, y: 1 });
-    c.wounds.current = blessures;
+    poserLesBlessures(c, { ...c.wounds, current: blessures });
     return c;
   };
   function combat(allies: Combatant[]) {
@@ -139,7 +140,7 @@ describe('Soin aux animaux au noyau : le chien compagnon soigné en combat', () 
 
   it('un soigneur qui n’a que Soin aux animaux n’ouvre aucun soin sur un humain', () => {
     const al = { ...homme(), id: 'al', pos: { x: 2, y: 1 } } as Combatant;
-    al.wounds.current = 2;
+    poserLesBlessures(al, { ...al.wounds, current: 2 });
     combat([doc(), al]);
     banc.getState().ouvrirLaGuerison('al');
     expect(soinTenu(banc.getState())).toBeNull();

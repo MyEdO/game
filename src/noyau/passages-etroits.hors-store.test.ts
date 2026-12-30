@@ -33,6 +33,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const source = { book: 'livre-de-base', page: 1 };
 const A_TERRE = 'a-terre';
@@ -157,7 +158,7 @@ describe('entrer dans un passage trop bas (LSS 38 l.15, l.25)', () => {
     }
     retirerLEtat(de('f'), A_TERRE, 'tous', CAT);
     poserLEtat(de('f'), A_TERRE, 1, CAT, { source: { entite: { kind: 'regle', id: 'boyau-du-banc' } } });
-    de('f').wounds.current = 0;
+    poserLesBlessures(de('f'), { ...de('f').wounds, current: 0 });
     applyZeroWounds(de('f'), null, [], CAT);
     banc.setState({ battle: { ...battle() } });
     expect(allure('f'), 'à 0 Blessure, il est À Terre d’une autre cause').toBe(pleine / 2);

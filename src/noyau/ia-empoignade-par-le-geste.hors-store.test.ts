@@ -21,6 +21,7 @@ import { testScene } from '../scenes/test-fixture';
 import { availableAttacks, OFFRE_D_EMPOIGNADE_PAR_TENTACULE } from './combatManeuvers';
 import { areGrappling, empoigner } from '../engine/grapple';
 import type { Combatant, Weapon } from '../engine/types';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 30, qualities: [] };
 
@@ -50,7 +51,7 @@ function priseDuTentacule(H: Combatant, E: Combatant, count = 1): void {
   empoigner(vif(H), vif(E), 'tentacules');
   vif(H).traits = [{ id: 'tentacules', count, value: 4 }];
   poserLElan(vif(H), 3); poserLElan(vif(E), 0);
-  vif(H).wounds.current = 30; vif(E).wounds.current = 30;
+  poserLesBlessures(vif(H), { ...vif(H).wounds, current: 30 }); poserLesBlessures(vif(E), { ...vif(E).wounds, current: 30 });
   vif(H).characteristics.force = 90; vif(E).characteristics.force = 5;
   banc.setState({ battle: { ...g().battle! } });
 }
@@ -92,7 +93,7 @@ describe('le geste du joueur', () => {
   it('à l’Avantage supérieur, le Test joué et gagné, le bris lui est fermé : ni offre ni fenêtre', () => {
     const { H, E } = lutte('E');
     poserLElan(vif(H), 2);
-    vif(H).wounds.current = 30; vif(E).wounds.current = 30;
+    poserLesBlessures(vif(H), { ...vif(H).wounds, current: 30 }); poserLesBlessures(vif(E), { ...vif(E).wounds, current: 30 });
     imposerLesD100(99, 10); // la Force de E figée à l'ouverture du Test, puis celle de H
     jouerLEmpoignade('grapple', E);
     avanceEtapeCascade(g, undefined, () => 'tester');
@@ -106,7 +107,7 @@ describe('le geste du joueur', () => {
   it('le vainqueur du Test opposé gagne +1 Avantage pour ce Round, le vaincu perd les siens', () => {
     const { H, E } = lutte('E');
     poserLElan(vif(E), 1);
-    vif(H).wounds.current = 30; vif(E).wounds.current = 30;
+    poserLesBlessures(vif(H), { ...vif(H).wounds, current: 30 }); poserLesBlessures(vif(E), { ...vif(E).wounds, current: 30 });
     imposerLesD100(99, 10); // la Force de E figée à l'ouverture, puis celle de H
     jouerLEmpoignade('grapple', E);
     draineCascade(g, 5);
@@ -185,7 +186,7 @@ describe('une prise se résout une fois par tour, par l’une ou l’autre porte
     vif(E1).id = 'tentacules';
     priseDuTentacule(H, E2);
     empoigner(vif(H), vif(E1));
-    poserLElan(vif(E1), 0); vif(E1).wounds.current = 30; vif(E1).characteristics.force = 5;
+    poserLElan(vif(E1), 0); poserLesBlessures(vif(E1), { ...vif(E1).wounds, current: 30 }); vif(E1).characteristics.force = 5;
     banc.setState({ battle: { ...g().battle! } });
     imposerLesD100(99, 10); // la Force de E1 figée à l'ouverture du Test, puis celle de H
     jouerLEmpoignade('grapple', E1);
@@ -244,7 +245,7 @@ describe('l’IA par ce geste', () => {
   it('de mêlée à l’Avantage supérieur, elle joue le Test, le gagne et reste Empoignée', () => {
     const { H, E } = lutte('E');
     poserLElan(vif(E), 3);
-    vif(H).wounds.current = 60;
+    poserLesBlessures(vif(H), { ...vif(H).wounds, current: 60 });
     imposerLesD100(99, 10); // la Force de H figée à l'ouverture du Test, puis celle de E
     const { armees, acted } = tourDeE(H, E);
     expect([armees[0], acted, areGrappling(vif(H), vif(E))]).toEqual(['grapple', true, true]);

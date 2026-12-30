@@ -15,7 +15,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { createHero, speciesSkillDefaults } from '../engine/character';
 import { toBrass, fromBrass, PA_PER_CO } from '../engine/money';
-import { partyMoneyTotal, creditBourse } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { hasCondition } from '../engine/conditions';
 import { chaosSpellsOf, findSpeciesById, findSpellById, spells } from '../data';
 import { prixDuSort } from './depenseDePx';
@@ -42,7 +43,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     banc.setState({ party: [a] });
     banc.getState().lancerLaScene(testScene());
     banc.setState(avecLaPosition(banc.getState(), { lieu: lieuDeTest('altdorf') }));
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(5000));
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(5000));
     banc.getState().ensemencerLeTirage(13);
     banc.getState().ouvrirLInterlude(3);
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités

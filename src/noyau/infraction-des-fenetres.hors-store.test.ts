@@ -630,7 +630,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     }
     expect(film).toEqual([['choixDeclenche', undefined], ['protection', undefined], ...(de === 5 ? [['jetDAttaque', undefined], ['defense', undefined]] : [])]);
     expect([g().battle!.rupture?.voie, reste()]).toEqual(['fuite', VIDE]);
-    expect(g().battle!.log.map((l) => `${l.kind}:${l.actorId}`)).toEqual(['fuite:nain', 'information:h', de === 5 ? 'attaque:h' : 'information:h', 'peur:nain']);
+    expect(g().battle!.log.map((l) => `${l.kind}:${l.actorId}`)).toEqual(['detail:h', 'fuite:nain', 'information:h', ...(de === 5 ? ['detail:h', 'attaque:h'] : ['information:h']), 'peur:nain']);
   });
 
   describe('ce que le dieu d’un prêtre conduit par l’IA retient (LDB 40 l.25-31)', () => {
@@ -721,12 +721,14 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
     rouvrirSous(catalogueDuJeu5e());
     const frappeur = (id: string, x: number) => combattant({ id, kind: 'ennemi', pos: { x, y: 2 }, advantage: elanFixe(2) });
     bataille(frappeur('h', 2), cible(true, false), ...(adversaires === 2 ? [frappeur('second', 4)] : []), loin());
-    for (const id of ['h', ...(adversaires === 2 ? ['second'] : [])]) engage(vif(id), vif('nain'));
+    const frappeurs = ['h', ...(adversaires === 2 ? ['second'] : [])];
+    for (const id of frappeurs) engage(vif(id), vif('nain'));
     deDeCombat(5);
     banc.setState({ net: { ...g().net, gmSeat: 0 }, battle: { ...g().battle!, turn: 1 } });
     faireFuir(g, banc.setState, vif('nain'));
     terme(5, { choixDeclenche: 'oui' });
-    expect(g().battle!.log.map((l) => `${l.kind}:${l.actorId}`)).toEqual(['fuite:nain', 'attaque:h', ...(adversaires === 2 ? ['attaque:second'] : []), 'peur:nain']);
+    expect(g().battle!.log.map((l) => `${l.kind}:${l.actorId}`)).toEqual([
+      ...frappeurs.map((id) => `detail:${id}`), 'fuite:nain', ...frappeurs.flatMap((id) => [`detail:${id}`, `attaque:${id}`]), 'peur:nain']);
     expect([vif('nain').engagedWith?.length ?? 0, g().battle!.rupture?.voie, reste()]).toEqual([0, 'fuite', VIDE]);
   });
 

@@ -1,12 +1,10 @@
 import type { EffetDurableId } from '../../data/schemas/grammaire/valeurs/enums';
 import { herosDeLInterlude } from '../compagnies';
 import { touchActors } from '../combatOrParty';
-import { entreeDeFait, faitDArgent } from '../../engine/faits';
 import { garanti } from '../../lib/garanti';
 import { resoudreLeDressage } from '../dressageDInterlude';
 import { depenserDesActivites, differerALaCloture } from '../opsDIntermede';
 import { fromBrass } from '../../engine/money';
-import { payWithAllocation, soloPayer } from '../bourseFlow';
 import { joursParSemaine } from '../../engine/clock';
 import { coutDeReputation } from '../verdictsDInterlude/periode';
 import type { CiblesChoisies } from '../verdictsDInterlude/cibles';
@@ -19,6 +17,7 @@ import { nomDe } from '../../engine/nom';
 import type { EntreeDuJournal, SourceDuFait } from '../../engine/journal';
 import type { ResolverResult } from './revenus';
 import { ouverteSansCible } from './catalogue';
+import { debitBourse } from '../bourseFlow';
 
 /** Ce que gagne qui sème la dissension avec succès : la foule contre sa cible, et l'oreille d'une foule contre une autre.
  *  LDB 23 l.242, l.246 ; CRB 048 l.133, l.137 */
@@ -26,9 +25,8 @@ export const FOULE_ACQUISE = ['foule-acquise', 'oreille-d-une-foule'] as const s
 
 /** Réputation : `costBrass` dépensé dans tous les cas ; le `statusMod` de `delta` vaut « pour la prochaine aventure », il se
  *  pose à la clôture (`closeOps`, appliqués par `cloreLInterlude`). LDB 23 l.226-232 ; CRB 048 l.188 */
-export function depenserPourLaReputation(get: Get, set: Set, h: Combatant, costBrass: number, delta: number, source: SourceDuFait | undefined): ResolverResult {
-  const lines: EntreeDuJournal[] = [entreeDeFait(h, faitDArgent(h, -costBrass), source)];
-  payWithAllocation(get, set, { debits: soloPayer(h.id, fromBrass(costBrass)), motif: 'interlude' });
+export function depenserPourLaReputation(get: Get, set: Set, h: Combatant, costBrass: number, delta: number, source: SourceDuFait): ResolverResult {
+  const lines: EntreeDuJournal[] = debitBourse(get, set, h.id, fromBrass(costBrass), { motif: 'interlude', source }) ?? [];
   if (delta === 0) return { lines };
   const op = { op: 'statusMod', amount: delta, pourLaProchaineAventure: 'pendant' } as const;
   lines.push({ sorte: 'differe', echeance: 'cloture', fait: { genre: 'effet', cible: h.id, camp: campOf(h), op, valeur: 1 }, nom: nomDe(h) });

@@ -11,7 +11,7 @@ import { renseignerSurLaCible } from './cibleDesignee';
 import { preterUnTalent } from './pretDeTalent';
 import type { Get, Set } from './flowTypes';
 import type { IssueDeTest } from '../engine/issueDeTest';
-import type { Combatant } from '../engine/types';
+import { rangeeDeLaSource, type Combatant, type EffectSource } from '../engine/types';
 import type { FormuleLiee } from '../engine/ops/formules';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { relanceDeTable } from '../engine/activeFlags';
@@ -49,7 +49,7 @@ import {
   estOpDesContacts,
   estOpDesAmbitions,
 } from '../engine/famillesDOps';
-import { entreeDeFait, faitDArgent, nomDeSource, sourceDuLot } from '../engine/faits';
+import { nomDeSource, sourceDuLot } from '../engine/faits';
 import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
 import { betesDuHeros, betesEnSelle } from '../engine/mountTravel';
 import { profilDeLaBete } from '../engine/possession';
@@ -64,7 +64,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { PlayerText } from '../i18n/playerText';
 import { detruireLaPossession } from './possessionsFlow';
 import { fromBrass } from '../engine/money';
-import { bienDuHeros, conditionCtxDe, creditBourse, faitsDuMouvement, mouvementDeLaBourseDuGroupe, payerEnObjets, type Cotisation } from './bourseFlow';
+import { bienDuHeros, conditionCtxDe, creditBourse, mouvementDeLaBourseDuGroupe, payerEnObjets, type Cotisation } from './bourseFlow';
 import { statuerSurLesLotsIllicites } from './carriers';
 import { tirerLesConsciences } from './personnel';
 import { rivaliser } from './rivaux';
@@ -335,7 +335,7 @@ export const refusDOpDuMonde = (s: EtatDuRefus, o: GameOp, porteurId?: string): 
 
 /** Ce que l'appelant sait de la liste qui porte les ops : son libellé, son dé, le référent de ses quantités, les héros
  *  qu'elle vise, la cotisation du porteur du Flow qui la joue (`porteurDuFlow`), qui paie et encaisse ses ops du groupe à
- *  la place de leur portée, la rangée de table qui l'a tirée (`source`, id stable), s'il en est une, l'Activité
+ *  la place de leur portée, ce qui l'a tirée (`source`), dont une rangée de table, l'Activité
  *  d'interlude qui les joue (`activite`), la bête liée de
  *  l'étape qui la joue (`bete`, UID de possession) que lisent les ops de la bête, l'objet en jeu (`objet`) et l'ouvrage inachevé (`ouvrage`) que lisent celles de l'ouvrage, et les dés déjà tombés à la porte pour
  *  ses ops (`des`, par `cleDeDe`), l'issue du Test dont elle est la branche (`issue`), et le héros porteur du Flow qui la
@@ -345,7 +345,7 @@ export interface ContexteDuMonde {
   referent: (op: GameOp) => Referent | Combatant | undefined;
   heros: () => readonly string[];
   cotisation?: Extract<Cotisation, { compagnie: unknown }>;
-  source?: string;
+  source?: EffectSource;
   activite?: PorteurDuFlow['activite'];
   bete?: string;
   objet?: ObjetEnJeu;
@@ -386,19 +386,19 @@ export function jouerLesOpsDuMonde(get: Get, set: Set, ops: readonly GameOp[], c
 function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, ref: Referent | Combatant): EntreeDuJournal[] {
   if (estOpDeTirageDeDivinite(o)) return jouerLeTirageDeDivinite(get, set, o, ctx);
   if (o.op === 'parChance') return jouerParChance(get, set, o, ctx);
-  if (estOpDeLaBete(o)) return jouerLOpDeLaBete(get, set, o, ctx.heros(), ctx.source, ctx.bete);
+  if (estOpDeLaBete(o)) return jouerLOpDeLaBete(get, set, o, ctx.heros(), rangeeDeLaSource(ctx.source), ctx.bete);
   if (estOpDeLEntreprise(o)) return ctx.heros().flatMap((id) => jouerLOpDeLEntreprise(get, set, o, id, ctx));
   if (estOpDIntermede(o)) return jouerLOpDIntermede(get, set, o, ctx.heros(), ctx);
-  if (estOpDePx(o)) return crediterLesPx(get, set, ctx.heros(), (h) => resolveFormula(o.amount, referentAuGroupe(get(), h)), sourceDuLot({ label: ctx.label }));
-  if (o.op === 'entrerEnCarriere') return ctx.heros().flatMap((id) => entrerEnCarriere(get, set, id, o, sourceDuLot({ label: ctx.label })));
-  if (o.op === 'ouvrirLePassage') return ctx.heros().flatMap((id) => ouvrirLePassage(get, set, id, o, sourceDuLot({ label: ctx.label })));
+  if (estOpDePx(o)) return crediterLesPx(get, set, ctx.heros(), (h) => resolveFormula(o.amount, referentAuGroupe(get(), h)), sourceDuLot(ctx));
+  if (o.op === 'entrerEnCarriere') return ctx.heros().flatMap((id) => entrerEnCarriere(get, set, id, o, sourceDuLot(ctx)));
+  if (o.op === 'ouvrirLePassage') return ctx.heros().flatMap((id) => ouvrirLePassage(get, set, id, o, sourceDuLot(ctx)));
   if (estOpDuMarche(o)) {
     return lignesOuDe(get, set, o, ctx, alterLeMarche(get, set, o, dataLabel(nomDeSource({ label: ctx.label })), (f) => Math.max(0, Math.round(resolveFormula(f, ref))), ctx.des));
   }
-  if (estOpDuPaiementEnObjets(o)) return payerEnObjets(get, set, o.objet.id, o.count, sourceDuLot({ label: ctx.label }), ctx.cotisation ?? o.portee);
+  if (estOpDuPaiementEnObjets(o)) return payerEnObjets(get, set, o.objet.id, o.count, sourceDuLot(ctx), ctx.cotisation ?? o.portee);
   if (estOpDuFretDuLieu(o)) return apporterDuFret(get, set, o.cargo.id, Math.round(valeurSansTirage(o.enc, ref, catalogueDu(get()))));
   if (estOpDuRavitaillementDuLieu(o)) return echangerDuRavitaillement(get, set, o.n);
-  if (estOpDesLotsIllicites(o)) return statuerSurLesLotsIllicites(get, set, o, sourceDuLot({ label: ctx.label }));
+  if (estOpDesLotsIllicites(o)) return statuerSurLesLotsIllicites(get, set, o, sourceDuLot(ctx));
   if (estOpDesLieux(o)) return jouerLOpDesLieux(get, set, o, ctx);
   if (estOpDeTirageCommun(o)) return jouerLeTirageCommun(get, set, o, ctx);
   if (estOpDeLaJustice(o)) return ctx.heros().flatMap((id) => jouerLOpDeLaJustice(get, set, o, id, ctx));
@@ -424,8 +424,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   }
   if (!estOpDeLaBourseDuGroupe(o)) return [];
   const montant = Math.round(resolveFormula(o.montant.brass, ref));
-  const allocation = mouvementDeLaBourseDuGroupe(get, set, montant, ctx.cotisation ?? (o.groupe === 'compagnie' ? o.groupe : undefined));
-  return faitsDuMouvement(get(), allocation, montant < 0 ? -1 : 1, sourceDuLot({ label: nomDeSource(ctx) }));
+  return mouvementDeLaBourseDuGroupe(get, set, montant, sourceDuLot({ source: ctx.source, label: nomDeSource(ctx) }), ctx.cotisation ?? (o.groupe === 'compagnie' ? o.groupe : undefined));
 }
 
 /** Une op de l'Entreprise qui vise l'établissement d'une `sorte` nommée. */
@@ -451,9 +450,9 @@ function jouerLOpDuBien(get: Get, set: Set, o: OpDuBien, heroId: string, bien: R
     case 'entrepriseRachetee': {
       const montant = 2 * dernierCout(get(), bien);
       const sorte = garanti(etablissementDe(get().worldMap, bien), etablissement, 'établissement racheté').kind.id;
-      creditBourse(get, set, heroId, fromBrass(montant));
+      const touche = creditBourse(get, set, heroId, fromBrass(montant), { libelle: t('bourse.source.bienVendu') });
       detruireLesEtablissements(get, set, bien.lieu, [etablissement]);
-      return [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, { nature: 'entrepriseRachetee', montant, nom: nomDe(hero) }), entreeDeFait(hero, faitDArgent(hero, montant), { libelle: t('bourse.source.bienVendu') })];
+      return [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, { nature: 'entrepriseRachetee', montant, nom: nomDe(hero) }), ...touche];
     }
   }
 }
@@ -515,7 +514,7 @@ function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: s
     }
     case 'entrepriseRachetee': return racheterLEntreprise(get, set, ref, e, entree);
     case 'bienDeLEntreprise': return o.geste === 'acquerir' ? choisirUnBien(get, set, ref, heroId)
-      : lignesOuDe(get, set, o, ctx, jouerSurUnBien(get, set, ref, o, garanti(ctx.source, o.op, 'rangée de l’Événement'), garanti(sourceDuLot({ label: ctx.label }), o.op, 'libellé de l’Événement'), ctx.des));
+      : lignesOuDe(get, set, o, ctx, jouerSurUnBien(get, set, ref, o, garanti(rangeeDeLaSource(ctx.source), o.op, 'rangée de l’Événement'), garanti(sourceDuLot(ctx), o.op, 'libellé de l’Événement'), ctx.des));
     case 'graceDuCulte': return recevoirLaGrace(get, set, ref, o, heroId);
     case 'competenceAuChoix': return choisirUneSpecialisation(get, set, heroId, o);
     case 'creancierChange': return dette ? lignesOuDe(get, set, o, ctx, cederLaDette(get, set, ref, sorte, dette.creancier, ctx.des, entree)) : [];
@@ -548,7 +547,7 @@ function jouerLOpDeLEntreprise(get: Get, set: Set, o: OpDeLEntreprise, heroId: s
       return [];
     case 'faveurRabaissee': return choisirUneFaveur(get, set, heroId, Object.keys(e.investi), dette?.creancier);
     case 'modDeGain':
-      ecrire((x) => entrepriseAuModDeGain(x, { mod: o.mod, rangee: garanti(ctx.source, o.op, 'rangée du modificateur de gain') }));
+      ecrire((x) => entrepriseAuModDeGain(x, { mod: o.mod, rangee: garanti(rangeeDeLaSource(ctx.source), o.op, 'rangée du modificateur de gain') }));
       return entree({ nature: 'modDeGain', mod: o.mod });
   }
 }
@@ -702,9 +701,7 @@ function racheterLEntreprise(get: Get, set: Set, ref: RefDeLieu, e: Entreprise, 
   const reste = montant - parts.reduce((n, x) => n + x, 0);
   const faits = vivants.flatMap((id, i) => {
     const part = parts[i] + (i === 0 ? reste : 0);
-    const hero = get().party.find((h) => h.id === id)!;
-    if (part > 0) creditBourse(get, set, id, fromBrass(part));
-    return part > 0 ? [entreeDeFait(hero, faitDArgent(hero, part), { libelle: t('bourse.source.bienVendu') })] : [];
+    return part > 0 ? creditBourse(get, set, id, fromBrass(part), { libelle: t('bourse.source.bienVendu') }) : [];
   });
   detruireLesEtablissements(get, set, ref.lieu, [garanti(ref.etablissement, ref.lieu, 'établissement de l’Entreprise')]);
   return [...entree({ nature: 'entrepriseRachetee', montant }), ...faits];
@@ -776,7 +773,7 @@ function jouerLOpDesLieux(get: Get, set: Set, o: Extract<GameOp, { op: OpDesLieu
       return [];
     }
     case 'ravitaillementEnPlus': return ravitaillementEnPlus(get, set, o);
-    case 'sinistreDesCoques': return lignesOuDe(get, set, o, ctx, sinistrerLesCoques(get, set, o.chance, ctx.des, sourceDuLot({ label: ctx.label })));
+    case 'sinistreDesCoques': return lignesOuDe(get, set, o, ctx, sinistrerLesCoques(get, set, o.chance, ctx.des, sourceDuLot(ctx)));
     case 'annoncerLaRuine': return poserAuLieu(get, set, 'ruinesAnnoncees');
     case 'bloquerLePort': return poserAuLieu(get, set, 'blocus');
     case 'renforcerLeGuet': return poserAuLieu(get, set, 'guetRenforce');

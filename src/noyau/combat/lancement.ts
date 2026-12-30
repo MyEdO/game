@@ -105,7 +105,7 @@ export function lancerLAttaque(get: Get, set: SetFn, jeter: Jeteur): void {
   if (!passe) return;
   const weapon = attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, target, pa, get().catalogue);
   surprendreParLInvisible(get, attacker, target);
-  applyIncomingAdvantage(get, attacker, target, weapon); // LDB 14 l.202 ; LDB 16 l.125, avant le jet
+  applyIncomingAdvantage(get, set, attacker, target, weapon); // LDB 14 l.202 ; LDB 16 l.125, avant le jet
   const prix = pa.tourbillon ? tourbillonOffert(get()) : undefined;
   const octroi = pa.manoeuvre ? manoeuvreOfferte(get()) : undefined;
   if (weapon.manoeuvre?.acquisAdversesSuspendus) target.activeEffects = sansSesAcquis(target, weapon.manoeuvre).activeEffects; // AA 85 l.30

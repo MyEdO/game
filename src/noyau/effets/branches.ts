@@ -6,7 +6,7 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { PorteurDuFlow } from '../pendings/dialogue';
 import { entiteInterlocutrice } from '../dialogue';
 import { accueilDuGroupe, haisDeLInterlocuteur } from '../accueil';
-import type { Combatant, Difficulty, ModificateursDuTest, ModLine } from '../../engine/types';
+import { CATEGORY_BY_SOURCE_KIND, type Combatant, type Difficulty, type ModificateursDuTest, type ModLine } from '../../engine/types';
 import type { FacesDeNaissance, DiceSpec } from '../../engine/dice';
 import type { PorteurDeFiche } from '../../engine/statblock';
 import { incomingTestLines } from '../../engine/ops/passifs';
@@ -340,7 +340,7 @@ export function ouvrirLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { k
   }
   const rival = spawnEnemy(fiche, ne.rival, undefined, sourceAuxFaces(new Map(Object.entries(ne.faces))).des, undefined, cat);
   const vaut = ({ when }: { when?: Condition }) => !when || evalCondition(when, siennes, cat);
-  const ref = porteur?.source === undefined ? undefined : { category: 'effectTableRows', id: porteur.source } as const;
+  const ref = porteur?.source === undefined ? undefined : { category: CATEGORY_BY_SOURCE_KIND[porteur.source.kind], id: porteur.source.id };
   const contreLeHeros = incomingTestLines(hero, { ...sujetDeLOpposition(opp), contexte: node.test.contexte }, get().scene?.environment, cat);
   const surLaCible: ModLine[] = [...(opp.modificateurs ?? []).filter(vaut).map((m) => ({ label: m.label, value: Math.round(valeurSansTirage(m.mod, rival, cat)), famille: 'circonstance' as const, ref })),
     ...contreLeHeros.surLaCible];

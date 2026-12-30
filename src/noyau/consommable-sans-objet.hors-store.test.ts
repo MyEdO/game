@@ -20,7 +20,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import { gestesDeLObjet } from './gestesDeLObjet';
-import { bonusDe } from '../engine/characteristics';
+import { bonusDe, poserLesBlessures } from '../engine/characteristics';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { TAILLES_DOSEES } from '../engine/tailles.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -82,7 +82,7 @@ describe('Consommable — refusé sans objet, avant de le boire', () => {
   });
 
   it('Potion de guérison à 0 Blessure : sa condition ne pose rien, refusée sans effet', () => {
-    const { banc } = avecLeProduit('potion-de-guerison', (h) => { h.wounds = { ...h.wounds, current: 0 }; });
+    const { banc } = avecLeProduit('potion-de-guerison', (h) => { poserLesBlessures(h, { ...h.wounds, current: 0 }); });
     expect(ditParLeGeste(banc, () => banc.actions.utiliserLObjet('produit')))
       .toEqual({ journal: [], refus: { motif: 'consommableSansEffet', qui: 'Vétéran', objet: 'Potion de guérison' } });
     expect(produit(banc), 'l’objet est gardé').toBeTruthy();
@@ -92,7 +92,7 @@ describe('Consommable — refusé sans objet, avant de le boire', () => {
     let max = 0;
     const { banc } = avecLeProduit('potion-de-guerison', (h) => {
       max = h.wounds.max;
-      h.wounds = { ...h.wounds, current: max - bonusDe(h, 'endurance') - 1 };
+      poserLesBlessures(h, { ...h.wounds, current: max - bonusDe(h, 'endurance') - 1 });
     });
     banc.actions.utiliserLObjet('produit');
     expect(produit(banc), 'consommée').toBeUndefined();
@@ -115,7 +115,7 @@ describe('Consommable — refusé sans objet, avant de le boire', () => {
   it('Cataplasme de guérison sur une Épaule luxée reçue hors de toute rencontre : appliqué, l’Aide Médicale est donnée (LDB 18 l.304-309)', () => {
     const { banc } = avecLeProduit('cataplasme-de-guerison');
     const h = () => banc.getState().party[0];
-    h().wounds.current = 0;
+    poserLesBlessures(h(), { ...h().wounds, current: 0 });
     imposerLesD100(98);
     crochetsDeBlessure(banc.getState, banc.setState).onPerteHorsCoup(h(), { blessures: 1, lieu: 'brasG', auteur: null, mitigation: 'sans' }, []);
     draineCascade(banc.getState);

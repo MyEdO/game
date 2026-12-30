@@ -19,6 +19,8 @@ import { activeDayWeather } from './meteoDuLieu';
 import { distanceDeRoute, type Distance } from '../engine/travel';
 import { weatherCondition, type Weather } from '../engine/travelStages';
 import type { DeDeTable } from '../engine/tables';
+import type { CodexTarget } from '../engine/ruleRefs';
+import { SEA_BOARD_EVENT_TABLE } from './voyageEnMer/tirages';
 import { garanti } from '../lib/garanti';
 import { tableSpec } from './cascade';
 import { modeEnVue, type ModeEnVue } from './carteEnVue';
@@ -31,12 +33,12 @@ import type { TravelRecapDay } from './travelFlow';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { CADENCES_AU_CHOIX, cadenceAUnEffet, traverseeCommandee, type VoyageCadence } from './voyageCadence';
 
-/** Un événement raconté et le dé de sa table (`tableSpec`). */
-export type EvenementEnVue = RecapEvent & { de: DeDeTable };
+/** Un événement raconté : la rangée tirée (`rangee`), le dé de sa table (`tableSpec`), le jet et le ton. */
+export interface EvenementEnVue extends Pick<RecapEvent, 'jet' | 'tone'> { rangee: CodexTarget; de: DeDeTable }
 
-/** L'événement raconté `e` et le dé de la table d'où il sort. PUR. */
-function evenementEnVue(e: RecapEvent, cat: Catalogue): EvenementEnVue {
-  return { ...e, de: tableSpec({ tableId: e.source.table }, cat) };
+/** L'événement raconté `e`, sa rangée désignée. PUR. */
+function evenementEnVue({ source, ...e }: RecapEvent, cat: Catalogue): EvenementEnVue {
+  return { ...e, rangee: { category: source.table === SEA_BOARD_EVENT_TABLE ? 'seaBoardEvents' : 'effectTableRows', id: source.id }, de: tableSpec({ tableId: source.table }, cat) };
 }
 
 /** Une journée close en route : `depuis` et `jusqua`, ses bornes exactes dans l'unité du trajet ; `heures`, sa durée de

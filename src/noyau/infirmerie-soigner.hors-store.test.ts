@@ -12,7 +12,8 @@ import { initialNet } from './etat';
 import { intentAllowedFor } from './netOwnership';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { modalOwnerOf } from './modalArbiter';
-import { creditBourse, partyMoneyTotal } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { fenetreADessiner } from '../hote/gestes';
 import { toBrass, toMoney } from '../engine/money';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -49,7 +50,7 @@ const argent = () => toBrass(partyMoneyTotal(g));
 /** Le barbier payant, ouvert sur le blessé `p` d'un siège, dix pistoles en bourse. */
 function chezLeBarbierPayant(): number {
   poser([blesse('p')], { p: 1 });
-  creditBourse(g, banc.setState, 'p', { gold: 0, silver: 10, brass: 0 });
+  verserEnBourse(g, banc.setState, 'p', { gold: 0, silver: 10, brass: 0 });
   ouvrirLeMedecin(g, banc.setState, 'p', BARBIER);
   return argent();
 }

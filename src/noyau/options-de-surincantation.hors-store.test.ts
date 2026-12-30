@@ -8,7 +8,7 @@ import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import type { SpellData } from '../data';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { effectiveChar } from '../engine/characteristics';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { poserLEtat, retirerLEtat, stacks } from '../engine/conditions';
 import { nomDe } from '../engine/nom';
 import type { CastResult } from '../engine/magic';
@@ -341,7 +341,7 @@ describe('Le prix', () => {
 
   it('se paie une fois pour deux options d’un groupe, avant les effets du Sort', () => {
     const { banc, acteur } = ouvrirSur(PAYANT);
-    acteur('lanceur').wounds.current = 10;
+    poserLesBlessures(acteur('lanceur'), { ...acteur('lanceur').wounds, current: 10 });
     prendre(banc, ...cle(PAYANT, 'aveugle', 'assourdi'));
     banc.getState().jetValider('cascade');
     expect(etapesDePrix(banc)).toBe(1);

@@ -21,6 +21,7 @@ import { chebyshev } from '../../engine/grid';
 import { ligneDe } from '../../engine/modLine.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import { attaqueEnCours } from '../combat/attaqueEnCours';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 /**
  * #4105 : deux combattants qu'une arête pleine sépare ne sont pas au contact. LDB 13 l.94 ; LDB 13 l.114.
@@ -82,8 +83,8 @@ describe('#4105 — la coque de la barge d’embuscade-fluviale', () => {
     const { H, T, poser } = duel('embuscade-fluviale', 'enc-fluvial', 'heros');
     const H2 = T!;
     H.skills = [...H.skills, { id: 'guerison', characteristic: 'intelligence', advances: 5 }];
-    H.wounds = { ...H.wounds, current: 1 };
-    H2.wounds = { ...H2.wounds, current: 1 };
+    poserLesBlessures(H, { ...H.wounds, current: 1 });
+    poserLesBlessures(H2, { ...H2.wounds, current: 1 });
     poser(H, { x: 4, y: 9, z: 0 });
     poser(H2, { x: 4, y: 8, z: 0 });
     expect(wallBetween(banc.getState().scene!, 4, 9, 4, 8, 0), 'la coque sépare les deux cases').toBe(true);

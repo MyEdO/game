@@ -314,7 +314,7 @@ export function assertSeparabilite(surLaCible: ModLine[], combine: number, circC
  * GARDE D'EXACTITUDE : l'invariant arithmétique seul est TAUTOLOGIQUE (la base est une soustraction,
  * elle absorbe l'erreur). Une reconstruction ratée non déclarée — modificateur annoncé mais jamais
  * fondu, ou fondu ET redéclaré en double — THROW en DEV et se journalise en PROD (patron
- * `rollSeam.refusePorte`) : le mensonge se voit au premier passage au lieu de se lire comme une base juste.
+ * `jetMonte.refusePorte`) : le mensonge se voit au premier passage au lieu de se lire comme une base juste.
  * Une Difficulté inconnue est refusée de même : sans elle la cible serait `NaN`, en silence. Un soutien déclaré porte
  * l'aide de la cible (`cibleSoutenue`) sous le `5e`.
  */

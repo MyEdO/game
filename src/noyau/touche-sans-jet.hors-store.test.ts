@@ -7,7 +7,7 @@ import { issueDeMarge } from '../engine/issueDeTest';
 import { describe, expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
-import { effectiveArmourAt } from '../engine/characteristics';
+import { effectiveArmourAt, poserLesBlessures } from '../engine/characteristics';
 import { isOutOfAction } from '../engine/conditions';
 import { elanDe } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
@@ -88,7 +88,7 @@ const FAMILLES: { nom: string; jouer: (b: Banc) => EntreeDuJournal[] }[] = [
 /** Joue `f` sur la victime `v` à `restantes` Blessures ; `over` la modifie. */
 function jouer(f: (typeof FAMILLES)[number], catalogue: Catalogue, restantes: number, over: Parameters<typeof combattantDeTest>[0] = {}): Banc {
   const v = aPlat({ id: 'v', label: 'v', pos: { x: 11, y: 5 }, ...over });
-  v.wounds.current = restantes;
+  poserLesBlessures(v, { ...v.wounds, current: restantes });
   const cibleDeLAire = aPlat({ id: 'cible', label: 'cible', kind: over.kind === 'ennemi' ? 'heros' : 'ennemi', important: true, pos: { x: 10, y: 5 } });
   const b = monter(catalogue, [aPlat({ id: 'auteur', label: 'auteur', pos: { x: 9, y: 5 }, important: true, ...(over.kind ? { kind: over.kind } : {}) }), cibleDeLAire, v]);
   journaliser(b.getState, b.setState, f.jouer(b));
@@ -131,8 +131,8 @@ describe('la victime tenue peut dévier (LDB 63 l.30)', () => {
   it('deux victimes d’une même Explosion : chacune son étape, chacune touchée une fois', () => {
     const cat = catalogueDuBanc();
     const [v, w] = ['v', 'w'].map((id, i) => aPlat({ id, label: id, pos: { x: 11, y: 5 + i }, wounds: blessuresDeBase(40, 9), ...blinde() }));
-    v!.wounds.current = 5;
-    w!.wounds.current = 5;
+    poserLesBlessures(v!, { ...v!.wounds, current: 5 });
+    poserLesBlessures(w!, { ...w!.wounds, current: 5 });
     const etat = { trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'assourdi' }, value: 1 }] } } };
     const b = monter(cat, [aPlat({ id: 'auteur', pos: { x: 0, y: 5 } }), aPlat({ id: 'cible', pos: { x: 10, y: 5 } }), v!, w!]);
     resolveWeaponArea(b.getState, b.setState, { passe: PASSE, issue: issueDeMarge(0),
@@ -205,7 +205,7 @@ describe('Tir de zone : la bande du tir ajuste les Dégâts de l’arme (AA 49 l
   const JET = { issue: { success: verdictFixe(true), sl: drFixe(2) }, de: 74 };
   it.each([['cœur 4e', {}, 10, 0], ['cœur 4e', {}, 7, 1], ['Aux Armes', { 'combat-aa-blessures': 'aa' }, 8, 1], ['Aux Armes', { 'combat-aa-blessures': 'aa' }, 7, 1]] as const)('%s : le coup complet compte un seul Critique et une seule perte', (_n, regles, pb, attendu) => {
     const b = face(6, regles);
-    relu(b, 'v').wounds.current = pb;
+    poserLesBlessures(relu(b, 'v'), { ...relu(b, 'v').wounds, current: pb });
     jouerLesTirsDeBordee(b.getState, b.setState, { passe: PASSE, targetId: 'v', actedAvant: false, tirs: [{ tireurId: 'auteur', weapon: TROMBLON, ...JET }] });
     drainer(b);
     expect(dites(b)).toBe(attendu);

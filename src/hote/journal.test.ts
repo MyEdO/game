@@ -40,6 +40,7 @@ import { critiqueDoc } from '../data/schemas/catalogue/criticals';
 import { appliquerCritiqueDeNavire, type CritiqueDeCoque, type CritiqueDuNavire } from '../engine/shipCritical';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { garanti } from '../lib/garanti';
+import { findEffectTableById } from '../data/effectTables';
 import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
 import { inanimateCombatant } from '../engine/inanimate';
 import { libelleDeDifficulte, locationLabel } from '../engine/types';
@@ -1434,6 +1435,15 @@ describe('le journal dit la prose d’une donnée désignée, lue au Codex (#457
 
   it('une donnée que le Codex ne connaît pas lève en la nommant (#3065)', () => {
     expect(() => redigerLEntree(entreeDeDonnee({ category: 'seaPortEvents', id: 'evenement-supprime' }, { nature: 'prose' }))).toThrow('evenement-supprime');
+  });
+
+  it('la prédiction d’un défunt se lit à sa rangée, ou se cite telle que la table l’a convenue', () => {
+    const talent = { category: 'talents', id: 'destinee-5e' } as const;
+    const rangee = garanti(findEffectTableById('tableau-des-destinees-5e')?.entries[0], 'tableau-des-destinees-5e', 'première rangée');
+    expect(redigerLEntree(entreeDeDonnee(talent, { nature: 'prophetieDeDestinee', rangee: garanti(rangee.id, 'première rangée', 'id') })))
+      .toBe(t('instructionDestinee.prophetie', { prediction: garanti(rangee.desc, 'première rangée', 'prose') }));
+    expect(redigerLEntree(entreeDeDonnee(talent, { nature: 'prophetieDeDestinee', prediction: 'La cloche sonnera pour toi.' })))
+      .toBe('Prédiction — La cloche sonnera pour toi.');
   });
 });
 

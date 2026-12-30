@@ -10,7 +10,8 @@ import { catalogueDuJeu5e } from './banc.testkit';
 import type { MapRouteTrace, WorldMap } from './worldMap';
 import { campaignStart } from '../engine/clock';
 import { toBrass } from '../engine/money';
-import { partyMoneyTotal, creditBourse } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { rationCount } from '../engine/provisions';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { draineCascade, avanceJusquAuGenre, draineEtapes } from './cascade.testkit';
@@ -87,7 +88,7 @@ describe('partirEnVoyage — à pied', () => {
 
   it('route à RELAIS (inns) : la halte de nuit propose l’auberge — chambre privée débitée, puis arrivée', () => {
     setup(map({ km: 30, inns: true }));
-    creditBourse(banc.getState, banc.setState, 'h', { gold: 2, silver: 0, brass: 0 }); // la nuitée est débitée de la bourse (restFlow → payFromGroup)
+    verserEnBourse(banc.getState, banc.setState, 'h', { gold: 2, silver: 0, brass: 0 }); // la nuitée est débitée de la bourse (restFlow → payFromGroup)
     banc.getState().partirEnVoyage('r1', 'pied');
     const p = banc.getState().pendingRest!;
     expect(p.places.auberge).toBe(true);

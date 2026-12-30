@@ -322,10 +322,12 @@ export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: num
   const { offre, flow } = offreAuNegoce(prise.offre, prise.flow, pct);
   const acteur = preneur ? garanti(membreParId(get(), preneur.heroId), preneur.heroId, 'preneur de l’offre')
     : compagnie === undefined ? undefined : membresDeLaCotisation(get(), { compagnie }).find((h) => !h.dead);
-  const refus: RaisonDuRefus | null = prise.debits
-    ? (payWithAllocation(get, set, { debits: fromBrassParCle(prise.debits), motif: 'service' }) ? null : { motif: 'apportsHorsBourse' })
-    : offre.price ? payerLePrix(get, set, prixHorsChoix(get(), offre.price, acteur?.id), { libelle: dataLabel(nom ?? libelle) }) : null;
+  const source = { libelle: dataLabel(nom ?? libelle) };
+  const apports = prise.debits && payWithAllocation(get, set, { debits: fromBrassParCle(prise.debits), motif: 'service', source });
+  const refus: RaisonDuRefus | null = apports === null ? { motif: 'apportsHorsBourse' }
+    : !apports && offre.price ? payerLePrix(get, set, prixHorsChoix(get(), offre.price, acteur?.id), source) : null;
   if (refus) return void refuserGeste(get, set, refus);
+  if (apports) get().ecrireAuJournal(apports);
   const ouvreUneFenetre = !acteur && !offre.price && flow.kind === 'effet' && flow.effet.type === 'ouvrirLEtablissement';
   if (!ouvreUneFenetre) get().ecrireAuJournal(entreeDeGeste(acteur ? { id: acteur.id, nom: nomDe(acteur) } : null, {
     verbe: 'accepterLOffre', offre: dataLabel(libelle), ...(nom ? { lieu: dataLabel(nom) } : {}),

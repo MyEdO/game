@@ -27,6 +27,7 @@ import { emptyScene } from './monde/scene';
 import { mountUp, mouvementDuTour, movementRemaining, refusDuMouvement } from './mount';
 import { siegeDe } from './sieges';
 import { esquiver, prendreLaVoie } from './rompreLeContact.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const QUAND_5E = { when: { coeur: '5e' }, source: sourceDuCoeur('5e') } as const;
 const FUYARD = 'fuyard-de-fixture';
@@ -309,7 +310,7 @@ describe('La poursuite de qui se Désengage (CRB 021 l.510)', () => {
     c.b().combatants.push(C('heros', 'k', 50, 10));
     c.banc.setState((s) => ({ net: { ...s.net, gmSeat: 0 } }));
     partir(c);
-    c.ici('p').wounds.current = 0;
+    poserLesBlessures(c.ici('p'), { ...c.ici('p').wounds, current: 0 });
     poserLEtat(c.ici('p'), COND.hemorragique, 1, c.cat, { auteur: null });
     expect(tours(c, () => {
       advanceTurn(c.banc.getState, c.banc.setState);

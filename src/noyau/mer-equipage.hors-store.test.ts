@@ -8,7 +8,7 @@ import { etapeDEquipage, buildVoyageCrewStep } from './voyageEnMer/equipage';
 import { jouerLaFile } from './critiqueDeNavire.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
 import { modificateurDeDifficulte } from '../engine/types';
-import { effectiveChar } from '../engine/characteristics';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { skillBaseValue, testValue } from '../engine/skills';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -218,7 +218,7 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
 
   it('entretien : réussite (total ≥ 1) → réparation temporaire 1d10 Blessures, PERSISTÉE (#30 ; MDG 73 l.67 + MDG 69 l.11)', () => {
     const plan = planWithSea();
-    plan.vehicle!.wounds.current = 30; // coque endommagée (max 50 : cogue)
+    poserLesBlessures(plan.vehicle!, { ...plan.vehicle!.wounds, current: 30 }); // coque endommagée (max 50 : cogue)
     enChaine('equipage-entretien', 1, 7);
     expect(get().vessel!.wounds!.current).toBe(37);
     expect(apply('equipage-entretien', 0)).toBeUndefined(); // MDG 72 l.9
@@ -369,7 +369,7 @@ describe('table appliers — les 10 Tests d’équipage de VOYAGE (#275 Ronde 2 
 
   it('tourbillon : chaque manche endommage la coque (IC − Endurance/10) et cumule l’évasion', () => {
     const plan = planWithSea();
-    plan.vehicle!.wounds.current = plan.vehicle!.wounds.max;
+    poserLesBlessures(plan.vehicle!, { ...plan.vehicle!.wounds, current: plan.vehicle!.wounds.max });
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, crisis: { kind: 'tourbillon', whirlpoolId: 'maelstrom', need: 999, progress: 0, label: 'Maelström' } } } });
     const before = plan.vehicle!.wounds.current;
     apply('equipage-tourbillon', 3, true);

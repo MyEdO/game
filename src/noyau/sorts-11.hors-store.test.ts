@@ -23,7 +23,7 @@ import { testFlow } from './monde/flow';
 import { discTiles } from './monde/zones';
 import { effectSourcesOf, fireTriggers } from './triggeredEffects';
 import { carteEcrite } from './worldMap';
-import { effectiveChar } from '../engine/characteristics';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { projeterLesEtats, removeActiveEffects, stacks, toursImposes } from '../engine/conditions';
 import { EMPTY_FLOW, evalCondition, type Condition, type Flow } from '../engine/flowCore';
@@ -437,7 +437,7 @@ describe('La Gueule (ADE2 12)', () => {
   });
   const mord = (groupes: string[], traitsDe: string[] = [], type = 'melee') => {
     const b = ouvrir('4e', [mage(), pion('h', 'heros', 7, { groups: groupes as never }), ennemi({ traits: traitsDe.map((id) => ({ id })) as never }, 8), loin()]);
-    lu(b, 'h').wounds!.current -= 20;
+    poserLesBlessures(lu(b, 'h'), { ...lu(b, 'h').wounds, current: lu(b, 'h').wounds.current - 20 });
     lancer(b, 'festin-des-damnes', { sur: ['h'], choix: 'accepter' });
     for (let i = 0; i < 2; i++) fireTriggers(b.getState, lu(b, 'h'), 'onHit', { victim: lu(b, 'e'), set: b.setState, attackType: type as never, woundsDealt: 6 });
     draineCascade(b.getState, 20);

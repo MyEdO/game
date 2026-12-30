@@ -9,6 +9,7 @@ import type { Terrain } from '../../data/schemas/defs-scenes/scene';
 import { aiApproachPlan } from '../combat/deplacement';
 import { tileKey, type Pt } from './path';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 /**
  * IA de mêlée z-aware (relief unifié) : un ennemi au SOL (h = 0 m) ne « frappe » PAS un héros perché
@@ -100,7 +101,7 @@ function cibleChoisie(plat: boolean) {
   const sur = plat ? {} : { h: 4 };
   const enemy = C('ennemi', 'e', { x: 1, y: 2 });
   const haut = C('heros', 'haut', { x: 6, y: 2, ...sur });
-  haut.wounds.current = 1;
+  poserLesBlessures(haut, { ...haut.wounds, current: 1 });
   const bas = C('heros', 'bas', { x: 1, y: 4 });
   const input: EnemyTurnInput = { enemy, heroes: [haut, bas], scene: estrade(plat), env: { blocked: new Set(['6,2', '1,4']) }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [] };
   const action = chooseEnemyAction(input);

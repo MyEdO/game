@@ -1,7 +1,7 @@
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type { Combatant } from '../../engine/types';
 import { coeurDeLaPartie, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { blessuresPosees } from '../../engine/characteristics';
+import { blessuresPosees, poserLesBlessures } from '../../engine/characteristics';
 import { heroDeFiche } from '../../engine/heroDeFiche';
 import { acquerirTalent } from '../../engine/careerSlots';
 import { t } from '../../i18n';
@@ -22,7 +22,7 @@ function lanceuse(idNeuf: FabriqueDId, id: string, label: string, domaine: strin
   Object.assign(h, { spells: [...(h.spells ?? []), ...sorts], fate: 4, resilience: 3, ...(coeurDeLaPartie(cat) === '5e' && { progression: '5e' }) });
   h.xp = 2000;
   setChars(h, { intelligence: 80, 'force-mentale': 80, initiative: 50, endurance: 45 });
-  h.wounds = blessuresPosees(h, undefined, undefined, cat);
+  poserLesBlessures(h, blessuresPosees(h, undefined, undefined, cat));
   boostSkill(h, { id: 'focalisation', spec: domaine }, 'force-mentale', 80, cat);
   boostSkill(h, { id: 'langue', spec: 'magick' }, 'intelligence', 40, cat);
   addTalents(h, [{ id: 'magie-des-arcanes', spec: domaine }], cat);

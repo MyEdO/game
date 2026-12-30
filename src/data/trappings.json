@@ -27676,8 +27676,14 @@
             "mod": -20
           },
           {
-            "op": "narrative",
-            "texte": "Un flacon confère 4 PA contre les Dégâts de feu de toutes sortes (y compris magiques)"
+            "op": "mitigateIncoming",
+            "mode": "degats",
+            "amount": 4,
+            "contre": {
+              "types": [
+                "feu"
+              ]
+            }
           }
         ]
       }
@@ -33875,7 +33881,7 @@
         "ops": [
           {
             "op": "narrative",
-            "texte": "Le buveur peut faire un Test d’**Augure Facile (+40)**, en utilisant son Intelligence s’il ne possède pas cette Compétence."
+            "texte": "Le buveur peut faire un Test d'**Augure Facile (+40)** (voir page 44), en utilisant son Intelligence s'il ne possède pas cette Compétence."
           }
         ]
       }

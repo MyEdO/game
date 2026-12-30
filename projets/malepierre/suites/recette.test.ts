@@ -27,6 +27,7 @@ import { ESPECE_DU_LIVRE, LIVRE_D_UNE_ESPECE } from '../../../src/hote/catalogue
 import { deuxBandes, ouvrirLInterlude, recharger, renvoyerLaBandeAdverse, sauver } from './bandes.testkit';
 import { sceneDuPaquet } from '../contenu';
 import { entrerDansLesRuines, livrerBataille } from '../bataille';
+import { poserLesBlessures } from '../../../src/engine/characteristics';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 
@@ -94,7 +95,7 @@ function lendemainDeVictoire(cas: ApresLaBataille) {
   const { party, compagnies } = save.data;
   const [chef, homme] = party as [Combatant, Combatant];
   const vaincus = compagnies.find((c) => c.id === adversaire.compagnie)!.reserve.map((m) => m.heros);
-  for (const h of party) h.wounds.current = 1;
+  for (const h of party) poserLesBlessures(h, { ...h.wounds, current: 1 });
   if (cas.mort) Object.assign(homme, { dead: true, wounds: { ...homme.wounds, current: 0 } });
   if (cas.destinDepense) chef.fate = chef.fate! - 1;
   if (cas.sequelle) chef.criticalWounds = 1;

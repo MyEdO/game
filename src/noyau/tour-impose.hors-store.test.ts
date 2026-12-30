@@ -43,6 +43,7 @@ import { applySummon } from './summonFlow';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const ops = (...o: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: o } }) as Flow;
 const sort = (id: string, rounds: number, ...o: GameOp[]): SpellData =>
@@ -92,7 +93,7 @@ beforeEach(() => {
   seedBattleRng(2);
   const party = ['h1', 'h2'].map((id) => ({ ...heroDuDuel(), id, label: id }));
   [e1, e2] = combatReduit(banc, testScene(), party, 2).E.map((c) => c.id);
-  for (const c of s().battle!.combatants) { c.wounds = blessuresDeBase(200, 200, c); c.weapons = [{ ...MELEE, uid: 'epee' }]; c.traits = []; }
+  for (const c of s().battle!.combatants) { poserLesBlessures(c, blessuresDeBase(200, 200, c)); c.weapons = [{ ...MELEE, uid: 'epee' }]; c.traits = []; }
 });
 afterEach(() => setCadence('manuel'));
 
@@ -310,7 +311,7 @@ it('l’IA pèse le geste offert sur soi à la chance de son Test', () => {
   try {
     const utilite = (force: number): number => {
       lu(e1).characteristics['force-mentale'] = force;
-      lu(e1).wounds.current = 110;
+      poserLesBlessures(lu(e1), { ...lu(e1).wounds, current: 110 });
       donnerUnTourNeuf(banc, e1);
       chooseEnemyAction(buildAiInput(lu(e1), banc.getState));
       return consumeAiRanking().find((c) => c.kind === 'gesteOffert')?.utility ?? 0;

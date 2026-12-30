@@ -182,13 +182,13 @@ export function estJete<T extends object>(r: T | EchecSansJet | null | undefined
 }
 
 /** Ligne NON TENTABLE : l'issue constante et son refus NOMMÉ, posés ENSEMBLE — source UNIQUE de la paire
- *  (monteur `rollSeam.rollStep`). LDB 09 l.30 ; #2588 Q1. */
+ *  (monteur `jetMonte.rollStep`). LDB 09 l.30 ; #2588 Q1. */
 export function ligneSansJet<R>(refus: R): { result: EchecSansJet; refus: R } {
   return { result: ECHEC_SANS_JET, refus };
 }
 
 /** Refus NOMMÉ d'une ligne née sans jet, `undefined` pour une ligne tentable (jetée ou en attente de dé) :
- *  prédicat UNIQUE de « non tentable ⇒ témoin » (`rollSeam.temoinSiSansJet`, `buildParticipantRows`). */
+ *  prédicat UNIQUE de « non tentable ⇒ témoin » (`bandes.temoinSiSansJet`, `buildParticipantRows`). */
 export function refusSansJet<R>(ligne: { result?: object | null; refus?: R }): R | undefined {
   return ligne.result != null && !estJete(ligne.result) ? ligne.refus : undefined;
 }

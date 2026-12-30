@@ -10,7 +10,7 @@ import type { Compagnie, Detenu, Jeu, Peine } from './etat';
 import type { ScheduledEffect } from './pendings/echeances';
 import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import type { Combatant } from '../engine/types';
+import { rangeeDeLaSource, type Combatant } from '../engine/types';
 import type { OpDeLaJustice } from '../engine/famillesDOps';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Geole } from '../data/schemas/grammaire/justice';
@@ -44,7 +44,7 @@ import {
 } from './compagnies';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { toucherLaRancon } from './captifs';
-import { faitsDuMouvement, payeursDeLAmende, payFromGroup } from './bourseFlow';
+import { payeursDeLAmende, payFromGroup } from './bourseFlow';
 import { ecrireActeur } from './monde/combatants';
 import {
   designeLeLieu,
@@ -252,7 +252,8 @@ export const ecrireLeCasier = (get: Get, set: SetFn, heros: Combatant, changer: 
 /** L'acte que nomme un délit : la rangée de table ou l'Activité qui le commet. */
 function acteDuDelit(s: Jeu & CatalogueDeLaPartie, { source, activite }: ContexteDuMonde): Designe | undefined {
   const cat = catalogueDu(s);
-  if (source !== undefined) return { id: source, nom: dataLabel(refLabel('effectTableRows', { id: source }, undefined, cat)) };
+  const rangee = rangeeDeLaSource(source);
+  if (rangee !== undefined) return { id: rangee, nom: dataLabel(refLabel('effectTableRows', { id: rangee }, undefined, cat)) };
   return activite === undefined ? undefined : { id: activite, nom: dataLabel(refLabel('activities', { id: activite }, undefined, cat)) };
 }
 
@@ -325,10 +326,11 @@ export function reprendreLesDetenus(set: SetFn, dissoute: Pick<Compagnie, 'id' |
 export function payerLAmende(get: Get, set: SetFn, heroId: string): void {
   const detenu = garanti(detentionDe(get(), heroId), heroId, 'détenu à l’amende');
   if (detenu.amende === undefined) return;
-  const debits = payFromGroup(get, set, fromBrass(detenu.amende), { motif: 'amende' }, payeursDeLAmende(get(), detenu));
-  if (!debits) return;
+  const source = { libelle: t(`justice.paiement.${detenu.captif ? 'captif' : detenu.geole}`) };
+  const paye = payFromGroup(get, set, fromBrass(detenu.amende), { motif: 'amende', source }, payeursDeLAmende(get(), detenu));
+  if (!paye) return;
   if (detenu.captif) toucherLaRancon(get, set, { lieu: detenu.lieu.lieu, gardien: detenu.captif.gardien }, detenu.amende);
-  get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, { libelle: t(`justice.paiement.${detenu.captif ? 'captif' : detenu.geole}`) }), ...acheverLaPeine(get, set, garanti(detentionDe(get(), heroId), heroId, 'détenu à l’amende'))]);
+  get().ecrireAuJournal([...paye.faits, ...acheverLaPeine(get, set, garanti(detentionDe(get(), heroId), heroId, 'détenu à l’amende'))]);
 }
 
 /** Rend les détenus morts à leur compagnie (`liberer`), et paie les amendes (`payerLAmende`) des détenus de l'IA. */

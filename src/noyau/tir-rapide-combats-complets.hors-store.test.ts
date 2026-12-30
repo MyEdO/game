@@ -14,6 +14,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { lancerLaDefense, validerLaDefense } from './defenseReactive.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -33,7 +34,7 @@ function monte(opts: { heroAi: boolean; fate?: number; wounds?: number }) {
   const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }): Combatant => {
     const c = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: id, seed: 3 });
     c.id = id; c.label = id; c.kind = kind; c.pos = pos; c.fortune = 0; c.fate = kind === 'heros' ? (opts.fate ?? 0) : 0;
-    c.wounds = blessuresDeBase(opts.wounds ?? 6, opts.wounds ?? 6, c);
+    poserLesBlessures(c, blessuresDeBase(opts.wounds ?? 6, opts.wounds ?? 6, c));
     if (kind === 'heros' && opts.heroAi) c.aiControlled = true;
     c.weapons = [ARC()];
     return c;

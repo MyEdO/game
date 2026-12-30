@@ -35,6 +35,7 @@ import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { sortDeTest } from '../sortDeTest.testkit';
 import { PASSE } from '../laissezPasser.testkit';
 import { lancerLAttaque } from '../attaque.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 /** Le Don d'un autre dieu, à une autre ouverture : l'Avantage tenu. */
@@ -59,7 +60,7 @@ function de(id: string, kind: 'heros' | 'ennemi', x: number, y: number): Combata
   const c = combattantDeTest({ id, label: id, kind, pos: { x, y }, movement: 4, characteristics: { 'capacite-de-combat': 60, agilite: 50, initiative: 40, endurance: 30, force: 30, 'force-mentale': 30, sociabilite: 30 }, weapons: [], groups: ['elfe', 'elfe-noir'], fortune: 2 } as never);
   c.items = [{ ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: `arme-${id}`, equipped: true, hand: 'main' } as never];
   recomputeLoadout(c, cat());
-  c.wounds = blessuresDeBase(200, 200, c);
+  poserLesBlessures(c, blessuresDeBase(200, 200, c));
   return c;
 }
 /** H, fidèle de Khaine et maître de `dons`, au contact de E, le tour à H. */
@@ -78,7 +79,7 @@ beforeEach(() => dresser(['dard-de-khaine']));
 /** H frappe E de son arme et perd l'Avantage gagné : il touche E à la tête, sa défense manquée ; `mortel`, E est à une Blessure. */
 function frapper(mortel = false): void {
   donnerUnTourNeuf(banc, 'H');
-  if (mortel) { const e = reluDans(g, E); e.wounds = { ...e.wounds, current: 1 }; }
+  if (mortel) { const e = reluDans(g, E); poserLesBlessures(e, { ...e.wounds, current: 1 }); }
   g().armerLAttaque('arme');
   lesDesA(5, 10, () => {
     cliquerSurLeCombattant(g, 'E', { confirm: true });
@@ -158,7 +159,7 @@ describe('la mise à mort ouvre par la seule Compétence de Corps à corps', () 
     if (voie === 'en mêlée') frapper(true);
     else {
       const e = reluDans(g, E);
-      e.wounds = { ...e.wounds, current: 1 };
+      poserLesBlessures(e, { ...e.wounds, current: 1 });
       if (voie === 'd’un sort') {
         applyCast(g, banc.setState, PASSE, h, [e], PROJECTILE, evaluateMissile(h, e, PROJECTILE, { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false }, undefined, 0, cat()), true);
       } else {

@@ -17,6 +17,7 @@ import { setCadence } from '../../engine/cadence';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { faitsDe } from '../../engine/faits';
 import { issueDeMarge } from '../../engine/issueDeTest';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 const source = { book: 'livre-de-base', page: 243 } as const;
 const marque = 'marque-du-flux-de-test';
@@ -101,7 +102,7 @@ describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
   it('HÉROS manuel : jetLancer@cascade+jetValider@cascade joue la BRANCHE puis la continuation (Force élevée → succès)', () => {
     seedBattleRng(5);
     const { H } = setup();
-    H.characteristics.force = 90; H.wounds = blessuresDeBase(200, 200, H); // Force élevée → Test réussi (branche success = −5)
+    H.characteristics.force = 90; poserLesBlessures(H, blessuresDeBase(200, 200, H)); // Force élevée → Test réussi (branche success = −5)
     const before = live(H.id).wounds.current;
 
     runCombatFlow({ get: banc.getState, set: banc.setState, target: H, caster: H, label: 'Flux', opsCtx: { source: PORTEUR } }, flow(3, 5, 99, 7));
@@ -117,7 +118,7 @@ describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
   it('HÉROS manuel : les lignes de la continuation rejoignent les conséquences de l’étape, la file différée est vide', () => {
     seedBattleRng(5);
     const { H } = setup();
-    H.characteristics.force = 90; H.wounds = blessuresDeBase(200, 200, H);
+    H.characteristics.force = 90; poserLesBlessures(H, blessuresDeBase(200, 200, H));
     runCombatFlow({ get: banc.getState, set: banc.setState, target: H, caster: H, label: 'Flux', opsCtx: { source: PORTEUR } }, flow(3, 5, 99, 7));
     const step = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'testDeclenche')!;
     banc.setState({ pendingLogQueue: [] });
@@ -134,7 +135,7 @@ describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
   it('ENNEMI : test enfoui → INLINE (branche + after), aucune étape de cascade', () => {
     seedBattleRng(5);
     const { E } = setup();
-    E.characteristics.force = 90; E.wounds = blessuresDeBase(200, 200, E); // Force élevée → succès inline (branche success = −5)
+    E.characteristics.force = 90; poserLesBlessures(E, blessuresDeBase(200, 200, E)); // Force élevée → succès inline (branche success = −5)
     const before = live(E.id).wounds.current;
 
     runCombatFlow({ get: banc.getState, set: banc.setState, target: E, caster: E, label: 'Flux', opsCtx: { source: PORTEUR } }, flow(3, 5, 99, 7));
@@ -150,7 +151,7 @@ describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
     setCadence('auto');
     seedBattleRng(5);
     const { H } = setup();
-    H.characteristics.force = 90; H.wounds = blessuresDeBase(200, 200, H);
+    H.characteristics.force = 90; poserLesBlessures(H, blessuresDeBase(200, 200, H));
     const before = live(H.id).wounds.current;
 
     runCombatFlow({ get: banc.getState, set: banc.setState, target: H, caster: H, label: 'Flux', opsCtx: { source: PORTEUR } }, flow(3, 5, 99, 7));
@@ -162,7 +163,7 @@ describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
   it('CONTEXTE CAST : test enfoui APPEND à la cascade d’incantation ouverte (une seule cascade enrichie)', () => {
     seedBattleRng(5);
     const { H } = setup();
-    H.characteristics.force = 90; H.wounds = blessuresDeBase(200, 200, H); // Force élevée → branche succès (−5) à la validation
+    H.characteristics.force = 90; poserLesBlessures(H, blessuresDeBase(200, 200, H)); // Force élevée → branche succès (−5) à la validation
     const before = live(H.id).wounds.current;
 
     ouvrirLIncantation(banc.getState, banc.setState, H, { casterId: H.id, targetId: H.id, spellId: 'chute', missile: false, result: null });

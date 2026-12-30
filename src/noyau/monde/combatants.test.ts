@@ -10,6 +10,7 @@ import { effectiveMovement } from '../../engine/encumbrance';
 import { createHero } from '../../engine/character';
 import type { Combatant } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 // MENEUR du groupe — définition UNIQUE (#1362, lot L1a) : UN id, celui que le plateau dessine, que
 // le regard de première personne porte, qui s'assoit, qui grimpe et qui reçoit le cap d'entrée de
@@ -197,7 +198,7 @@ describe('mouvementDuGroupe — l’allure du traînard NI MORT NI À TERRE', ()
 
   it('groupe ENTIÈREMENT à terre → 0 : personne ne prend d’élan', () => {
     const a = vrai('a', 1);
-    a.wounds.current = 0;
+    poserLesBlessures(a, { ...a.wounds, current: 0 });
     expect(mouvementDuGroupe([a], cat)).toBe(0);
   });
 
@@ -210,7 +211,7 @@ describe('mouvementDuGroupe — l’allure du traînard NI MORT NI À TERRE', ()
     // Il COMPTE, et c'est `effectiveMovement` (gating de l'État, données) qui le met à 0 — pas ce module.
     expect(effectiveMovement(ko)).toBe(0);
     expect(mouvementDuGroupe([debout, ko], cat)).toBe(0);
-    ko.wounds.current = 0;
+    poserLesBlessures(ko, { ...ko.wounds, current: 0 });
     expect(mouvementDuGroupe([debout, ko], cat), 'à 0 Blessure il sort du minimum')
       .toBe(mouvementDuGroupe([debout], cat));
   });

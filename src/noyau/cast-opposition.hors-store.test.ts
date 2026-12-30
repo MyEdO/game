@@ -14,6 +14,7 @@ import { drFixe } from '../engine/tests.testkit';
 import { garanti } from '../lib/garanti';
 import { oppositionEnCours, rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -67,7 +68,7 @@ describe('Incantation opposée : la cible jette son Test contre celui du lanceur
     banc.getState().ensemencerLeTirage(11);
     const { H, E } = auCombat();
     E.characteristics['force-mentale'] = 100;
-    E.wounds = blessuresDeBase(20, 12, E);
+    poserLesBlessures(E, blessuresDeBase(20, 12, E));
     incanter(H, E, 0);
     banc.getState().jetValider('cascade');
     expect([oppositionEnCours(banc.getState()), enJeu(E.id).wounds.current, enJeu(E.id).dead ?? false]).toEqual([undefined, 12, false]);

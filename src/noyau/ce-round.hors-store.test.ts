@@ -23,6 +23,7 @@ import type { OpsCtx } from '../engine/ops/contexte';
 import { testScene } from '../scenes/test-fixture';
 import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); seedBattleRng(7); });
@@ -172,7 +173,7 @@ describe('`atExpiry` : sa durée propre, sinon celle du contexte', () => {
 
   for (const [etat, sortir] of [
     ['mort', (c: Combatant) => { c.dead = true; }],
-    ['Inconscient', (c: Combatant) => { c.wounds = { ...c.wounds, current: 0 }; jouer(c, [{ op: 'condition', id: { id: COND.inconscient } }]); }],
+    ['Inconscient', (c: Combatant) => { poserLesBlessures(c, { ...c.wounds, current: 0 }); jouer(c, [{ op: 'condition', id: { id: COND.inconscient } }]); }],
     ['sorti de la rencontre', (c: Combatant) => { c.outOfRencontre = true; }],
   ] as [string, (c: Combatant) => void][]) {
     it(`le porteur ${etat} avant la fin du Round : la fin de son effet se joue, à durée propre comme à durée de sort`, () => {

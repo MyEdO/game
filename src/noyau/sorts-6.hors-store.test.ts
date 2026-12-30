@@ -30,7 +30,7 @@ import { emettreLeDeplacement } from './combatPlacement';
 import { isWeatherWarded } from '../engine/exposure';
 import { yeuxDe } from './visionState';
 import { carteEcrite } from './worldMap';
-import { effectiveChar } from '../engine/characteristics';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { composeAttack, compositionDuCoupDansLeDos, rederivePassiveAttack } from '../engine/combat';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -214,7 +214,7 @@ describe('Morr', () => {
     expect(['h', 'sain', 'e'].map((x) => refus(b, 'main-de-morr', x))).toEqual([undefined, 'conditionDeLancement', 'conditionDeLancement']);
     lancer(b, 'main-de-morr', { sur: ['h'] });
     expect([hasCondition(lu(b, 'h'), 'inconscient'), tempsSuspendu(lu(b, 'h'))]).toEqual([true, true]);
-    lu(b, 'h').wounds.current = 3;
+    poserLesBlessures(lu(b, 'h'), { ...lu(b, 'h').wounds, current: 3 });
     finDuRound(b);
     expect([hasCondition(lu(b, 'h'), 'inconscient'), tempsSuspendu(lu(b, 'h'))]).toEqual([false, false]);
   });

@@ -20,7 +20,7 @@ import { avecLesTables } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { tableTotale } from '../lib/tableTotale';
 import { garanti } from '../lib/garanti';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { campaignStart, fromDate, joursParSemaine, MINUTES_PER_DAY, toDate } from '../engine/clock';
 import { emptyScene } from './monde/scene';
 import type { MapRouteTrace, Region, WorldMap } from './worldMap';
@@ -187,7 +187,7 @@ describe('le nombre d’Étapes se fixe au départ du trajet, sur sa route et le
     it(`${moyen}, base ${base} : ${sansMoitie ? etapes : Math.floor(etapes / 2)} Étapes`, () => {
       poser(route);
       if (montee) banc.setState({ possessions: [bete] });
-      creditBourse(get, banc.setState, 'h', { gold: 50, silver: 0, brass: 0 });
+      verserEnBourse(get, banc.setState, 'h', { gold: 50, silver: 0, brass: 0 });
       get().partirEnVoyage('r1', mode, { cadence: 'jourParJour' });
       expect(get().travelPlan?.mode, `prémisse : le trajet part ${moyen}`).toBe(mode);
       expect(get().travelPlan?.etapes).toBe(sansMoitie ? etapes : Math.floor(etapes / 2));
@@ -476,7 +476,7 @@ describe('la Météo d’Étape se tire dans la saison du profil de voyage de la
     reglerLaPartie('voyage-heure-de-depart', false);
     const cocher = { ...hilda(), skills: [{ id: 'conduite-d-attelage', advances: 40 }] } as Combatant;
     banc.setState({ party: [cocher], gameTime: le(debut.mois, debut.jour) - 10 * 60 });
-    creditBourse(get, banc.setState, 'h', { gold: 500, silver: 0, brass: 0 });
+    verserEnBourse(get, banc.setState, 'h', { gold: 500, silver: 0, brass: 0 });
     get().partirEnVoyage('r1', 'diligence', { allure: 'galop', cadence: 'jourParJour' });
     let tiree: string | undefined;
     let saisonDeLEtape: string | undefined;

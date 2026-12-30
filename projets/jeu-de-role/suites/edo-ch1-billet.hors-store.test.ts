@@ -21,7 +21,8 @@ import { diligenceCampaign } from '../campagnes';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu, paquetDisqueDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { groupeVitrineDeScenario } from '../../../src/scenes/test-scenarios/_heros';
-import { creditBourse, partyMoneyTotal } from '../../../src/noyau/bourseFlow';
+import { partyMoneyTotal } from '../../../src/noyau/bourseFlow';
+import { verserEnBourse } from '../../../src/noyau/bourse.testkit';
 import { toBrass } from '../../../src/noyau/index';
 import { billetApresDepart, offreDePassage } from '../../../src/noyau/billetFlow';
 import { cleDeBillet, parseProject, ProjetRefuse, type ProjectDoc } from '../../../src/noyau/worldMap';
@@ -55,7 +56,7 @@ function aBord(): void {
   const groupe = groupeVitrineDeScenario(idsDeTest);
     banc.setState({ party: groupe });
   expect(poserLaCampagne(banc.getState, campagneDuJeu(diligenceCampaign), paquet.scenes[0].id)).toBeNull();
-  for (const h of groupe) creditBourse(get, banc.setState, h.id, BOURSE_DE_FIXTURE);
+  for (const h of groupe) verserEnBourse(get, banc.setState, h.id, BOURSE_DE_FIXTURE);
   get().fenetreValider('ouverture');
   poserLeGroupe(get, banc.setState, { x: 24, y: 28 }); // à portée de la diligence (patron `edo-ch1-chaine-carte.hors-store.test.ts`)
   get().jouerAction('diligence-cour-diligence', 'monter-a-bord');

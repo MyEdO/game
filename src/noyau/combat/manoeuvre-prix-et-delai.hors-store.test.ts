@@ -29,6 +29,7 @@ import { mountMovement } from '../mount';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu, ouvrirLeTourSuivant } from '../ouvertureDuTour.testkit';
 import { attaqueEnCours } from './attaqueEnCours';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 const effets = (on: string, op: object) => [{ trigger: 'onHit', on, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } } }];
@@ -58,7 +59,7 @@ function ouvrir(ennemis: number, coeur?: '5e'): void {
   for (const c of [...H, ...E]) {
     c.traits = []; c.talents = []; c.skills = [];
     c.characteristics = { ...c.characteristics, 'capacite-de-combat': 50, 'capacite-de-tir': 50, agilite: 30, endurance: 30 };
-    c.wounds = blessuresDeBase(100, 100, c);
+    poserLesBlessures(c, blessuresDeBase(100, 100, c));
     c.fate = 0;
     poserLElan(c, 0);
   }

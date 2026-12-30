@@ -20,7 +20,7 @@ import { reachTiles, setEngaged } from '../../engine/engagement';
 import { empoigner } from '../../engine/grapple';
 import { regleDElanJoue } from '../../engine/elan';
 import { groupAdvantage } from '../../engine/advantagePool';
-import { campGain, attaquePayable } from './advantagePool';
+import { campGain, attaquePayable, direAuJournal } from './advantagePool';
 import { sizeGap } from '../../engine/size';
 import { refusDAttaquer } from '../refusDuTour';
 import { adversaireDeReference, peutFuir } from './desengagement';
@@ -208,6 +208,9 @@ export function jouerLesAttaquesDuDebutDeRound(get: Get, set: SetFn): void {
   if (frappes.length) poursuivreLesFrappes(get, set, { frappes, fin: [] });
 }
 
+/** La règle que nomment la Fuite et l'élan qu'elle donne. */
+const FUITE: EffectSource = { kind: 'regle', id: 'fuite' };
+
 /**
  * LA FUITE de `mover` devant `foe`, choisie au Désengagement (`rompreLeContact.ts`) ou imposée
  * (`fuiteDeLaMontureNonDressee`) : le bouclier du binôme lâché sous un État qui force la fuite, l'élan des adversaires
@@ -222,12 +225,12 @@ export function fuirDevant(get: Get, set: SetFn, mover: Combatant, foe: Combatan
   const engages = adversairesEngages({ active: mover, battle: get().battle! }, cat);
   const riposte = !fuitSansRiposte(mover, cat);
   if (riposte) {
-    campGain(get, foe, 1, 'fuiteAdverse');
+    direAuJournal(get, set, foe, campGain(get, foe, 1, 'fuiteAdverse'), FUITE);
     foe.gainedAdvThisRound = true;
-    for (const f of engages) campGain(get, f, 1, 'fuiteAdversesEngages');
+    for (const f of engages) direAuJournal(get, set, f, campGain(get, f, 1, 'fuiteAdversesEngages'), FUITE);
   }
   if (!regleDElanJoue('fuiteDuCRB', cat)) return false;
-  journaliser(get, set, [], 'fuite', { extra: [evDuGeste('fuite', { id: mover.id, nom: nomDe(mover) }, { verbe: 'joue', entite: { kind: 'regle', id: 'fuite' } })] });
+  journaliser(get, set, [], 'fuite', { extra: [evDuGeste('fuite', { id: mover.id, nom: nomDe(mover) }, { verbe: 'joue', entite: FUITE })] });
   poursuivreLesFrappes(get, set, {
     frappes: (riposte ? engages : []).map((f) => ({ frappeurId: f.id, cibles: [mover.id], cle: 'fuite', label: tr('cs.fuiteCreneau'), flow: creneauDeFuite(), arretSansCible: true })),
     fin: [{ verbe: 'completerLaFuite', moverId: mover.id, foeId: foe.id, brises: fuitSansBrise(mover, cat) ? 0 : engages.length }],
@@ -463,8 +466,8 @@ export function jouerLApresToucheDeManoeuvre(get: Get, set: SetFn, attacker: Com
 export function acheverLaTraction(get: Get, set: SetFn, attacker: Combatant, def: ManeuverDef, tgt: Combatant): EntreeDuJournal[] {
   const cat = get().catalogue;
   if (isOutOfAction(tgt, cat)) return [];
-  if (def.entraine === 'proieEngagee' && sizeGap(attacker.size, tgt.size, cat) > 0 && auContact(get().scene, attacker, tgt, cat)) setEngaged(attacker, tgt);
-  return offrirLaSuiteDeLaLangue(get, set, attacker, def, tgt);
+  const lies = def.entraine === 'proieEngagee' && sizeGap(attacker.size, tgt.size, cat) > 0 && auContact(get().scene, attacker, tgt, cat) ? setEngaged(attacker, tgt) : [];
+  return [...lies, ...offrirLaSuiteDeLaLangue(get, set, attacker, def, tgt)];
 }
 
 /** La proie plus petite que la créature, tirée vers elle, et si une étape attend (`poserLeRecul`) ; la Taille est celle de la

@@ -18,7 +18,8 @@ import { hullNavalTraits } from '../../engine/navalTraits';
 import { peutTenter } from '../../engine/skills';
 import { estUnAeronef } from '../../engine/airNavigation';
 import { exposedCrew, stationOuverte, tireLaCoque } from '../../engine/shipCritical';
-import { perdreLElanDePoste } from '../../engine/elan';
+import type { Applique } from '../../engine/faits';
+import { direLElan, perdreLElanDePoste } from '../../engine/elan';
 import {
   canTakeAction,
   cannotDefend,
@@ -575,11 +576,11 @@ export function serveChef(chef: Combatant, poste: ShipPoste, cat: Catalogue = ca
  *  pour le CHEF comme pour un SUPPORT. SUCCESSION : si le chef (`crewIds[0]`) part et qu'il reste de l'équipage
  *  en état, le servant le plus ancien encore apte devient chef (`serveChef` → arme + `crewIds[0]`), pour que
  *  l'invariant « `crewIds[0]` = chef qui TIRE » tienne et que la pièce ne reste pas « occupée mais muette ».
- *  Mute en place. */
-export function leaveChef(actor: Combatant, poste: ShipPoste, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): void {
+ *  Mute en place, et rend l'élan de poste qu'il perd (`perdreLElanDePoste`). */
+export function leaveChef(actor: Combatant, poste: ShipPoste, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): Applique {
   const wasChef = poste.crewIds?.[0] === actor.id;
   delete actor.mannedPoste;
-  perdreLElanDePoste(actor, cat);
+  const perdu = direLElan(actor, perdreLElanDePoste(actor, cat));
   poste.crewIds = (poste.crewIds ?? []).filter((id) => id !== actor.id);
   const piece = actor.weapons?.find((w) => w.uid === poste.item.uid);
   if (piece) lacherLArme(actor, piece, cat);
@@ -590,6 +591,7 @@ export function leaveChef(actor: Combatant, poste: ShipPoste, combatants: Combat
       serveChef(next, poste, cat);
     }
   }
+  return perdu;
 }
 
 /** `actor` se joint en renfort à l'équipage de `poste`, sans arme en main. AA 79 l.7 */
@@ -800,13 +802,13 @@ export function piecesDuChef(scene: Scene | null, chef: Combatant, combatants: r
 }
 
 /** `chef`, premier servant de la pièce `uid`, admis (`passe`), laisse celle qu'il tient pour elle, sans Action ; rend le poste
- *  qu'il prend. LDB 13 l.106 ; DPG 29 l.40 */
-export function tenirLaPiece(_passe: LaissezPasser, chef: Combatant, uid: string | undefined, combatants: Combatant[], cat: Catalogue): ShipPoste | undefined {
+ *  qu'il prend et l'élan de poste qu'il perd. LDB 13 l.106 ; DPG 29 l.40 */
+export function tenirLaPiece(_passe: LaissezPasser, chef: Combatant, uid: string | undefined, combatants: Combatant[], cat: Catalogue): { poste: ShipPoste; perdu: Applique } | undefined {
   const poste = uid === undefined ? undefined : posteDeLaBataille(uid, combatants)?.poste;
   if (!poste || poste === chef.mannedPoste || poste.crewIds?.[0] !== chef.id) return undefined;
-  if (chef.mannedPoste && chef.mannedPoste.crewIds?.[0] !== chef.id) leaveChef(chef, chef.mannedPoste, combatants, cat);
+  const perdu = chef.mannedPoste && chef.mannedPoste.crewIds?.[0] !== chef.id ? leaveChef(chef, chef.mannedPoste, combatants, cat) : [];
   serveChef(chef, poste, cat);
-  return poste;
+  return { poste, perdu };
 }
 
 /**

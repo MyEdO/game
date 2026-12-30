@@ -17,7 +17,7 @@ import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_her
 import { findCreatureById, findSpellById } from '../data';
 import { spellEffectOps } from '../engine/flowCore';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { effectiveChar } from '../engine/characteristics';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import type { CastResult, MissileResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
@@ -73,8 +73,8 @@ describe('résolution au lancement depuis le Flow', () => {
 
   it('Vol de vie : l’op lifeSteal (on:caster) draine une fraction des Blessures infligées', () => {
     const [w, cible] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat');
-    w.wounds.current = w.wounds.max - 5;
-    cible.wounds.current = cible.wounds.max; // ≥ 3 PB encaissables
+    poserLesBlessures(w, { ...w.wounds, current: w.wounds.max - 5 });
+    poserLesBlessures(cible, { ...cible.wounds, current: cible.wounds.max }); // ≥ 3 PB encaissables
     banc.setState({ party: [w, cible] as Combatant[] });
     const before = w.wounds.current;
     const res: CastResult & Partial<MissileResult> = { ...ok(2), hit: true, location: 'corps', damage: 6, woundsLost: 3, defenderDefeated: false, issue: TOUCHE_DE_TEST };

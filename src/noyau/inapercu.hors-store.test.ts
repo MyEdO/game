@@ -38,6 +38,7 @@ import { computeStateVisible } from './visionState';
 import { t } from '../i18n';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const INVISIBLE: GameOp = { op: 'inapercu', forme: 'invisible' };
 const LEURRE: GameOp = { op: 'inapercu', forme: 'leurre' };
@@ -62,7 +63,7 @@ beforeEach(() => {
   setCadence('manuel');
   const party = ['h1', 'h2'].map((id) => ({ ...heroDuDuel(), id, label: id }));
   [e1, e2] = combatReduit(banc, testScene(), party, 2).E.map((c) => c.id);
-  for (const c of s().battle!.combatants) { c.wounds = blessuresDeBase(200, 200, c); c.weapons = [{ ...MELEE, uid: 'epee' }]; }
+  for (const c of s().battle!.combatants) { poserLesBlessures(c, blessuresDeBase(200, 200, c)); c.weapons = [{ ...MELEE, uid: 'epee' }]; }
   banc.setState({ lightLevel: 1 });
 });
 afterEach(() => setCadence('manuel'));

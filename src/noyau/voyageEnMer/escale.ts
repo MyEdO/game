@@ -6,7 +6,7 @@ import { engagerLesRecueillis } from '../shipCrew';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { modDeLEvenementDePort, scoreDHumeur } from '../../engine/seaVoyage';
-import { conditionCtxDe, faitsDuMouvement, mouvementDeLaBourseDuGroupe } from '../bourseFlow';
+import { conditionCtxDe, mouvementDeLaBourseDuGroupe } from '../bourseFlow';
 import { jouerFlowEntier } from '../effets/marche';
 import { runFlow } from '../effets/effets';
 import { cloturer } from '../effets/suites';
@@ -85,7 +85,7 @@ export function accosterLeNavire(get: Get, set: Set, placeId: IdDeLieu): EntreeD
       const source = { libelle: dataLabel(c.label) };
       return [
         entreeDeFait(coque, { genre: 'effet', cible: coque.id, camp: campOf(coque), op: { op: 'commission', montant: { brass: c.brass } }, valeur: -1, lieu }, source),
-        ...faitsDuMouvement(get(), mouvementDeLaBourseDuGroupe(get, set, c.brass), 1, source),
+        ...mouvementDeLaBourseDuGroupe(get, set, c.brass, source),
       ];
     }) : []),
   ];

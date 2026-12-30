@@ -40,6 +40,7 @@ import { placeCombatant } from './monde/spawn';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { desDe } from '../engine/dice.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const CRB = { book: 'core-rulebook-5e', page: 1 };
 const talent = (id: string, combat: object, test: object | null = null) => ({ id, type: 'talents', label: id, desc: 'Texte.', source: CRB, max: 1, test, combat });
@@ -240,7 +241,7 @@ describe('Catfall : la chute subie se rattrape (CRB 021 l.109)', () => {
   /** Les genres d'étape que joue la chute de `metres` de H, son Test posé à `de`, son dé de Dégâts à 1, et sa perte. */
   function choir(porteur: boolean, de: number, metres = 8, prep: (H: Combatant) => void = () => {}): { genres: string[]; perte: number } {
     const { H } = duel();
-    vif(H).wounds = blessuresDeBase(200, 200, vif(H));
+    poserLesBlessures(vif(H), blessuresDeBase(200, 200, vif(H)));
     if (porteur) apprendre(vif(H), FELIN);
     prep(vif(H));
     const avant = vif(H).wounds.current;

@@ -13,7 +13,7 @@ import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { KINDS_SOUS_ORDRES, DEFAULT_VOYAGE_ORDERS, noterAuProcesVerbal, type VoyageCadence } from './voyageCadence';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { createHero } from '../engine/character';
 import { buildScene } from './mapSpec';
 import type { Combatant, SkillInstance } from '../engine/types';
@@ -84,7 +84,7 @@ describe('jour SOUS ORDRES — d’un bloc en local ; en coop ou jour par jour, 
       get().fixerLeGroupe(riverCrew());
       get().chargerLeProjet({ scenes: [quai('quai-a', 'Grünburg'), quai('quai-b', 'Altdorf')], entryId: 'quai-a', worldMap: riverMap(45), projet: null });
       set({ travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] } as never);
-      creditBourse(get, set, get().party[0].id, { gold: 500, silver: 0, brass: 0 });
+      verserEnBourse(get, set, get().party[0].id, { gold: 500, silver: 0, brass: 0 });
       return () => get().partirEnVoyage('r-reik', 'barge-fluviale', { cadence });
     },
     mer: (cadence: VoyageCadence) => {

@@ -39,6 +39,7 @@ import { manoeuvreEnCours, rangeeDe, totalDEquipage } from './equipageEnCombat.t
 import { fenetreDeManoeuvre } from './combat/manoeuvreDuNavire';
 import { setCadence } from '../engine/cadence';
 import { jeteursAuChoix, retenirLesParticipants } from './cascade.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -248,7 +249,7 @@ describe('Test de Manœuvre du barreur seul (MDG 62 l.5-9)', () => {
 
   it('un marin hors de combat n’est jamais désigné à la barre', () => {
     const down = { ...helmsman(), id: 'ace', label: 'As' } as Combatant;
-    down.wounds = blessuresDeBase(10, 0, down);
+    poserLesBlessures(down, blessuresDeBase(10, 0, down));
     const ok = { ...helmsman(), skills: [{ id: 'voile', characteristic: 'agilite', advances: 10 }] } as Combatant;
     const journal = manoeuvrer({ ...ship(), crewIds: ['ace', 'helm'] }, [down, ok], 7);
     expect(journal.filter((e) => e.sorte === 'jet')).toMatchObject([{ camp: { nom: 'Timonier' } }]);

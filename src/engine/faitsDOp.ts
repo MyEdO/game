@@ -79,7 +79,7 @@ interface TableDeLOp { tableId: string; mod: number; diviseur?: number; enjeu: C
  * (`libelle`), dans quelle unité se lit leur total (`unite` — « m », affichage pur), et si l'auteur de l'effet le pose
  * plutôt que la cible ne le subit (`posee`).
  *
- * C'est la même forme qu'une déclaration d'étape à dé nu (`noyau/rollSeam.DieStepSpec`) privée de ce
+ * C'est la même forme qu'une déclaration d'étape à dé nu (`noyau/etapesSansTest.DieStepSpec`) privée de ce
  * que seul l'applier sait (le porteur, la séquence d'accueil) : le moteur ne connaît ni sièges ni
  * fenêtres, il dit le dé.
  */

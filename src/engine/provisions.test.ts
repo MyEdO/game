@@ -43,7 +43,7 @@ import { jourDEau, jourDeVivres, testDePrivation } from './privation.testkit';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { isRation } from './items/inventaire';
 import { lotsDeCale } from './caleDeTest.testkit';
-import { effectiveChar } from './characteristics';
+import { effectiveChar, poserLesBlessures } from './characteristics';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { refDeRegle } from './reglesChiffrees';
 import { needsRecoveryRoll, nuitDuDormeur } from './rest';
@@ -370,7 +370,7 @@ describe('le journal dit chaque issue de la Faim et de la Soif en fait de privat
 
   it('la Faim baisse le maximum : la baisse du courant est une perte dite, et 0 PB couche le porteur (#6093, LDB 18 l.15)', () => {
     const c = hero({ endurance: 30 });
-    c.wounds = { ...c.wounds, current: 2 };
+    poserLesBlessures(c, { ...c.wounds, current: 2 });
     const { log } = testDePrivation(c, 'faim', false, fixed(95));
     expect(c.wounds).toMatchObject({ current: 0 });
     expect(faitsDe(log)).toEqual([
@@ -391,7 +391,7 @@ describe('Faim & repos (LDB 18 l.336) : pas de récupération naturelle sans pro
   const dormir = (rations: number, hunger?: Combatant['hunger']) => {
     const c = hero({ rations });
     Object.assign(c, hunger && { hunger });
-    c.wounds.current = 5;
+    poserLesBlessures(c, { ...c.wounds, current: 5 });
     poserLEtat(c, 'extenue', 2, catalogueDuProcessus());
     const tests: string[] = [];
     const log = nuitDuDormeur(c, (test) => { tests.push(test.kind); }, { jour: 0 }, catalogue);

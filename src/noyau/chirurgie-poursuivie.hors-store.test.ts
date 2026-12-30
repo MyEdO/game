@@ -26,6 +26,7 @@ import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/cat
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { file as fichierDesSorts } from '../data/schemas/defs/magie/spells';
 import type { EntreeVivante } from '../data/schemas/datasets';
+import { poserLesBlessures } from '../engine/characteristics';
 
 /** #5173 — la Chirurgie poursuivie à 0 Blessures : LDB 10 l.182 ; LDB 12 l.172 ; LDB 18 l.17, l.34, l.53 ; LDB 17 l.29-32 ;
  *  #5173 c.7261759180 Q1, Q2. */
@@ -285,7 +286,7 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
   const saigne = () => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Saigne', seed: 3 }, s().catalogue);
   const aLAgonie = (c: Combatant) => {
     c.fate = 5;
-    c.wounds.current = 0;
+    poserLesBlessures(c, { ...c.wounds, current: 0 });
     projeterLesEtats(c, [{ id: COND.hemorragique, value: 3 }, { id: COND.inconscient, value: 1 }]);
   };
   const etatDe = (c: Combatant) => ({ dead: !!c.dead, fate: c.fate, hemo: hasCondition(c, COND.hemorragique, s().catalogue), extenue: hasCondition(c, COND.extenue, s().catalogue), w: c.wounds.current });

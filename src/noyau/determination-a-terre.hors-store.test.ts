@@ -18,6 +18,7 @@ import { finalizeBattle } from './combat/finDeCombat';
 import { hasCondition, raisonRefusDetermination, projeterLesEtats } from '../engine/conditions';
 import { findConditionById } from '../data/index';
 import type { Combatant, ConditionInstance } from '../engine/types';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -34,7 +35,7 @@ function setup(pb: number, resolve: number, inst: Partial<ConditionInstance> = {
   const H = b.combatants.find((c) => c.kind === 'heros')!;
   H.engagedWith = [];
   H.resolve = resolve;
-  H.wounds.current = pb;
+  poserLesBlessures(H, { ...H.wounds, current: pb });
   projeterLesEtats(H, [{ id: 'a-terre', value: 1, ...inst }] as ConditionInstance[]);
   banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), movementUsed: 0, acted: false } });
   return { H };

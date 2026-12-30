@@ -33,7 +33,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
 import { ecrireLeCorpsDeLaBete, encDePortage, idDuCatalogue, possessionLabel, type Possession } from '../engine/possession';
 import { SIZE_LABEL, sizeFromTraits, type SizeCategory } from '../engine/size';
-import { valeurDeLaReserve } from '../engine/talentEffects';
+import { valeurDeLaReserve, varierLaReserve } from '../engine/talentEffects';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -190,7 +190,11 @@ function cederUnPoint(get: Get, set: Set, bete: Bete, naissance: NaissanceEnCour
   const faits = applyOps(maitre, [{ op: 'gainResource', resource: don.de, amount: -1 }], {
     idNeuf: forgerUnId, auteurId: null, catalogue, source: { kind: 'creature', id: ficheDe(bete) },
   });
-  set((s) => ecrireActeur(s, maitre.id, () => maitre));
+  set((s) => ecrireActeur(s, maitre.id, (c) => {
+    const cedant = structuredClone(c);
+    varierLaReserve(cedant, don.de, -1, catalogue);
+    return cedant;
+  }));
   proposerUnPoint(get, set, bete, { ...naissance, recus: { ...naissance.recus, [don.vers]: (naissance.recus?.[don.vers] ?? 0) + 1 } });
   return faits;
 }

@@ -1018,7 +1018,7 @@ Deux restrictions posées en 0cd24a01 (#232/#91) sans ticket au moment du commit
   résolution d'un bloc du jour (`jouerLaJournee` commandée, dans `travelFlow.runTravelDays`,
   `riverVoyageFlow.resolveRiverDay` et, avec `seaDayAllRoutine`, dans `voyageEnMer/journee.jouerLesEtapesDuJour`,
   appelée par `runSeaDay`) ET la porte d'un jet sous ordres
-  (`rollSeam.surfaceDesTenus`, via `resoluSousOrdres`). En coop, la cadence reste JOUR-PAR-JOUR quels que
+  (`surfaceDesJets.surfaceDesTenus`, via `resoluSousOrdres`). En coop, la cadence reste JOUR-PAR-JOUR quels que
   soient les ordres : chaque jet de route ouvre la fenêtre de son porteur. Raison technique : la résolution
   immédiate est un bloc synchrone HÔTE-SEUL qui ne passe par AUCUN owner/intent du registre de modales
   (`modalArbiter.ts`) — elle piloterait donc silencieusement les Tests de routine des postes tenus par des

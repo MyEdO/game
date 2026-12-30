@@ -7,6 +7,7 @@ import { testScene } from '../../scenes/test-fixture';
 import { effectRef } from '../../engine/types';
 import { codexLookupById } from '../codex/registry';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -27,7 +28,7 @@ describe('Contrecoup — la pastille de l’effet porte SA rangée (LDB 40 l.72)
     banc.abandonner();
     const b = banc.getState().battle!;
     const H = b.combatants.find((c) => c.kind === 'heros')!;
-    H.wounds = blessuresDeBase(200, 200, H);
+    poserLesBlessures(H, blessuresDeBase(200, 200, H));
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
     return { H };
   }

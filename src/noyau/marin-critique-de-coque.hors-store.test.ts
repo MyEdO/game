@@ -20,6 +20,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { faitsDe } from '../engine/faits';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -159,7 +160,7 @@ describe("Critique de coque à l'Équipage : le marin encaisse le coup, calculé
     const ogre = perso('ogre', { size: 'enorme' as Combatant['size'] });
     const marin = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Marin', seed: 1 });
     Object.assign(marin, { id: 'marin', pos: { x: 6, y: 5 }, fate: 2 });
-    marin.wounds.current = 1;
+    poserLesBlessures(marin, { ...marin.wounds, current: 1 });
     const etat = () => { const m = enJeu('marin'); return [m.wounds.current, m.conditions, m.criticalWounds ?? 0, m.traumas ?? []]; };
     critiqueDEquipage(1, ogre, navire(marin), marin, enMelee(ogre, navire(marin), 44));
     tirerLesLocalisations(banc.getState, deDeLaLocalisation('corps'));

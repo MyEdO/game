@@ -26,6 +26,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const modele = garanti(findSpellById('alerte'), 'alerte', 'sort modèle');
 type Offre = Extract<GameOp, { op: 'gesteOffert' }>;
@@ -62,7 +63,7 @@ beforeEach(() => {
     combattantDeTest({ id: 'pres', label: 'Près', kind: 'ennemi', pos: { x: 6, y: 1 }, movement: 4, wounds: blessuresDeBase(20) }),
     combattantDeTest({ id: 'loin', label: 'Loin', kind: 'ennemi', pos: { x: 9, y: 6 }, movement: 4, wounds: blessuresDeBase(20) }),
   ], 'mage');
-  g().battle!.combatants.forEach((c) => { c.wounds.current = 10; });
+  g().battle!.combatants.forEach((c) => { poserLesBlessures(c, { ...c.wounds, current: 10 }); });
 });
 
 describe('le geste offert pendant les Rounds du Sort', () => {
@@ -178,7 +179,7 @@ describe('l’IA prend le geste offert quand il vaut mieux que ses autres gestes
     const auContact = { pos: { x: 2, y: 1 }, weapons: [forte], characteristics: { 'capacite-de-combat': 90, force: 60 } };
     mageEnnemi(auContact, A_L_ACTION);
     expect(decision().kind).toBe('melee');
-    lu('mage').wounds.current -= 5;
+    poserLesBlessures(lu('mage'), { ...lu('mage').wounds, current: lu('mage').wounds.current - 5 });
     lancer('mage', GRATUIT);
     expect(decision()).toEqual({ kind: 'gesteOffert', gesteId: geste(GRATUIT) });
     const avant = pv('mage');

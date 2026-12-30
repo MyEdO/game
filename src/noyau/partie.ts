@@ -34,7 +34,7 @@ import { rendreLaRencontre } from './tourDeCampagne/rendu';
 import { type RapportDeRencontre } from './tourDeCampagne/rencontre';
 import type { CreatorDraft, StepId } from './creation/brouillon';
 import type { GesteDuBrouillon } from './creation/vueDeLaCreation';
-import type { MachinerieDuNoyau } from './machinerieDuNoyau';
+import type { JeuDeLHote, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { appeler, brancheePour, brancher, demander, fermer, ouvrirLesAppels, poserLInstantane, suspendre, type ResultatDeLAppel } from './partie/appels';
 import { jouerLeFlowDeScene, refusDeGererUnLieuDeReserve, remettreLesDotations, sousLAutorite, type DemandeDeDotation, type FlowFourni } from './partie/gestes';
 
@@ -55,7 +55,7 @@ export interface EntreesDeLaPartie {
 
 export interface Partie {
   /** L'état de la partie, branchée d'abord tant qu'elle est ouverte. */
-  etat: Get;
+  etat: Get<JeuDeLHote>;
   reprojeterLEquipement: () => void;
   /** Le prochain brouillon de la suite de la partie (`MachinerieDuNoyau.tirerUnBrouillon`), dont il avance le rang, hors
    *  de toute création en cours. #5717 */

@@ -25,7 +25,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { toucheAuJetPose, woundsAtCritLocation, type AttackResult } from '../engine/combat';
-import { bonus } from '../engine/characteristics';
+import { bonus, poserLesBlessures } from '../engine/characteristics';
 import { evaluateMissile, type CastResult } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
 import { cibleDuJetDeCombat, evaluateTest } from '../engine/tests';
@@ -134,7 +134,7 @@ describe('le bassinet contre un tir de face (ADE3 27 l.15)', () => {
       const f = bataille([porte('bassinet')], { cap });
       const { battle } = f.s();
       const marin = f.lu();
-      marin.wounds = blessuresDeBase(40);
+      poserLesBlessures(marin, blessuresDeBase(40));
       const nav = { ...spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 5, y: 5 }, sourceDeLaGraine), crewIds: ['h'] };
       f.banc.setState({ battle: { ...battle!, combatants: [...battle!.combatants, nav] } });
       const jet = { label: 'CT', base: 60, modifier: 0, difficulty: 'intermediaire' as const, ...evaluateTest(40, cibleDuJetDeCombat(60)) };
@@ -233,7 +233,7 @@ describe('le dé de l’armet (ADE3 27 l.21-28)', () => {
     const f = bataille([]);
     f.e.items = [porte('armet')];
     recomputeLoadout(f.e, ADE3);
-    f.e.wounds = blessuresDeBase(10);
+    poserLesBlessures(f.e, blessuresDeBase(10));
     const res = {
       hit: true, attackerRoll: 22, netSL: 1, location: 'tete', critLocation: 'tete', damage: 4, woundsLost: 1, critical: true, advantageTo: 'attaquant', defenderDefeated: false,
       issue: TOUCHE_DE_TEST,
@@ -251,7 +251,7 @@ describe('le dé de l’armet (ADE3 27 l.21-28)', () => {
     const c = de_(cible);
     c.items = [casque];
     recomputeLoadout(c, ADE3);
-    c.wounds = blessuresDeBase(pb);
+    poserLesBlessures(c, blessuresDeBase(pb));
     const res = {
       hit: true, attackerRoll: 22, netSL: 1, location: 'tete', critLocation: 'tete', damage: degats, woundsLost: degats - bonus(c.characteristics.endurance) - pa, critical: true,
       advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,

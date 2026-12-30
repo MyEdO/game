@@ -22,6 +22,7 @@ import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { incantationEnCours } from './etapeDIncantation';
 import { jeterLIncantation } from './incantation.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const LIVRE = { book: 'livre-de-base', page: 1 } as const;
 const objet = (id: string, champs: object) => ({
@@ -118,7 +119,7 @@ describe('le consommable qui sert', () => {
     e.loadouts = [{ id: 'main', main: 'epee' }];
     e.activeLoadoutId = 'main';
     recomputeLoadout(e, CAT);
-    e.wounds.current = e.wounds.max - manque;
+    poserLesBlessures(e, { ...e.wounds, current: e.wounds.max - manque });
   }, { cases: 1 });
 
   it('blessé, il boit la potion qui soigne et garde son Action', () => {
@@ -199,7 +200,7 @@ describe('le Sort lu sur un objet', () => {
     const d = lecteur({ lit: false, magick: false, uid: ANNEAU });
     expect(tour(d).supports).toEqual([ANNEAU]);
     expect(objetDe(d.E, ANNEAU)?.usagesDePouvoir).toBeDefined();
-    d.H.wounds.current = d.H.wounds.max;
+    poserLesBlessures(d.H, { ...d.H.wounds, current: d.H.wounds.max });
     expect(tour(d), 'il approche au lieu de le relancer').toEqual({ usages: [], supports: [], bouge: true });
   });
   it('un tireur garde son arme face à un parchemin moins fort', () => {

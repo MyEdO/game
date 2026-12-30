@@ -163,7 +163,7 @@ export function frapperDeLaSeconde(get: Get, set: SetFn, targetId: string): void
   const passe = franchirLaPorte(get, set, attacker, atteintsDeLAttaque(get, frappe).map(agressionDe), { verbe: 'frapperDeLaSecondeArme', args: [targetId] }, { enchaine: true });
   if (!passe) return;
   // 2ᵉ frappe : jet IMPOSÉ + pénalité main 2nde + nouveau jet de défense (LDB 10 l.763-769).
-  const { res, defenseEnv } = resolveDualSecond(get, attacker, target, off, ds.jet);
+  const { res, defenseEnv } = resolveDualSecond(get, set, attacker, target, off, ds.jet);
   // Elle se déclare avec les lignes de défense que son jet a lues.
   declarerSurLOffre(get, set, { attackerId: attacker.id, targetId, location: res.location ?? null, result: res, defenseEnv, passe, dualSecond: true, weaponUid: off.uid });
 }

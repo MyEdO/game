@@ -29,6 +29,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
 import { banc, rangedOf, poserLeBancDeJeu } from './boucleDeJeu.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 poserLeBancDeJeu();
 
@@ -547,7 +548,7 @@ describe('Munitions & rechargement (héros, LDB Armes/Tests)', () => {
     H.pos = { x: 1, y: 0 };
     // PB larges : la touche BLESSE sans DÉPASSER les PB courants → pas d'offre de Déviation Critique
     // (un dépassement EST une Blessure Critique déviable, LDB 63 l.30) qui suspendrait l'application.
-    H.wounds = blessuresDeBase(25, 25, H);
+    poserLesBlessures(H, blessuresDeBase(25, 25, H));
     E.pos = { x: 0, y: 0 }; // adjacents
     E.characteristics.force = 60; // gros frappeur → la touche inflige des Blessures
     const atk = { roll: 5, target: 80, success: verdictFixe(true), sl: drFixe(7), isDouble: false };

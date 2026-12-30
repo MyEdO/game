@@ -27,6 +27,7 @@ import { findConditionById, resolveStake } from '../data';
 import { draineCascade } from './cascade.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -54,7 +55,7 @@ describe('Défense de manœuvre de zone — cascade influençable (héros) vs si
     for (const h of [h1, h2]) {
       h.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
       h.characteristics.agilite = 1; h.characteristics.force = 30; // BF 3 → blast 2 cases ; Ag 1 → Esquive quasi nulle → l'attaquant l'emporte
-      h.wounds = blessuresDeBase(40, 40, h);
+      poserLesBlessures(h, blessuresDeBase(40, 40, h));
       h.skills = h.skills.filter((s) => s.id !== 'esquive');
       projeterLesEtats(h, []); // PAS Surpris → PEUT se défendre → étape de cascade influençable
     }
@@ -154,7 +155,7 @@ describe('Défense de manœuvre de zone — cascade influençable (héros) vs si
     E.pos = { x: 5, y: 10 }; E.traits = []; h1.traits = [{ id: 'souffle', value: 1 }]; poserLElan(h1, 2);
     E.characteristics.agilite = 1; E.characteristics.endurance = 99; // BE 9 ≥ Indice 1
     if (forme) E.bodyShape = forme;
-    E.wounds = blessuresDeBase(50, 50, E);
+    poserLesBlessures(E, blessuresDeBase(50, 50, E));
     const a = creatureAttacks(h1.traits).find((x) => x.kind === 'souffle')!;
     const before = E.wounds.current;
     resolveManeuver(banc.getState, banc.setState, PASSE, h1, a.def, a.indice, { roll: 10, target: 85, success: verdictFixe(true), sl: drFixe(7), isDouble: false }, a.avantage);

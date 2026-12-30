@@ -359,7 +359,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     const sansMortSubite = catalogueDeTest({ ...mode, regles: { ...mode.regles, 'combat-mort-subite': 'off' } });
     banc.recomposer(avecMortSubite);
     const { battle, H, E } = ouvrirLeCombatDeTest();
-    E.wounds.current = 0;
+    poserLesBlessures(E, { ...E.wounds, current: 0 });
     engage(H, E);
     const cibles = (catalogue: typeof cat) => (ciblesDeLEffet(
       () => ({ ...banc.getState(), battle, catalogue }), H,
@@ -426,7 +426,7 @@ describe('fireTriggers — Traits et Atouts sur le même système flow+déclench
     const { battle: b, E } = ouvrirLeCombatDeTest();
     const troll = E;
     troll.traits = [...(troll.traits ?? []), { id: 'regeneration' }];
-    troll.wounds = blessuresDeBase(30, 5, troll);
+    poserLesBlessures(troll, blessuresDeBase(30, 5, troll));
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
 
     expect(reluDans(banc.getState, troll).wounds.current).toBe(5);
@@ -673,6 +673,7 @@ import { jetDe, MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { lesDesA } from './battleRng.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 53-56)', () => {
   const wpn = (c: Combatant): Weapon => c.weapons?.[0] ?? ({ label: 'Poing', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as Weapon);

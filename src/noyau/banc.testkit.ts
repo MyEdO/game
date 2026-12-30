@@ -14,7 +14,7 @@
  */
 import { onTestFinished } from 'vitest';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
-import type { JeuDuNoyau, MachinerieDuNoyau } from './machinerieDuNoyau';
+import type { JeuDeLHote, JeuDuNoyau, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { CADENCE_DEFAULT } from '../engine/cadence';
 import { campaignStart } from '../engine/clock';
 import { faitsDe } from '../engine/faits';
@@ -247,3 +247,6 @@ export function ditParLeGeste(banc: Pick<Banc, 'getState'>, geste: () => void): 
 
 /** Le refus d'une décision de groupe au siège qui ne la tient pas : il nomme le siège du monde (`worldSeat`), #4813. */
 export const refusAuSiegeDuMonde = (s: Pick<Jeu, 'net'>): RaisonDuRefus => ({ motif: 'decideParUnAutreSiege', siege: nomDuSiege(s.net, worldSeat(s)) });
+
+/** Le noyau de la partie `partie`, l'écrivain de son journal compris, qu'aucun hôte n'atteint (`JeuDeLHote`). */
+export const noyauDe = (partie: { etat: () => JeuDeLHote }): JeuDuNoyau => partie.etat() as JeuDuNoyau;

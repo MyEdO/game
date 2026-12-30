@@ -24,6 +24,7 @@ import { cascadeDuTest, idDuTest, testOuvert } from './testDeScene.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
 import { banc, rangedOf, poserLeBancDeJeu } from './boucleDeJeu.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 poserLeBancDeJeu();
 
@@ -141,7 +142,7 @@ describe('Détermination (Resolve) — retirer un État (LDB 17 l.59-61)', () =>
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     h.resolve = 1;
     projeterLesEtats(h, [{ id: 'a-terre', value: 1 }]);
-    h.wounds = blessuresDeBase(12, 5, h);
+    poserLesBlessures(h, blessuresDeBase(12, 5, h));
     banc.setState({ mode: 'battle', battle: mkBattle(h) });
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'a-terre');
     const c0 = banc.getState().battle!.combatants[0];
@@ -153,7 +154,7 @@ describe('Détermination (Resolve) — retirer un État (LDB 17 l.59-61)', () =>
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     h.resolve = 1;
     projeterLesEtats(h, [{ id: 'a-terre', value: 1 }, { id: 'munition-logee', value: 1 }]);
-    h.wounds = blessuresDeBase(12, 11, h);
+    poserLesBlessures(h, blessuresDeBase(12, 11, h));
     banc.setState({ mode: 'battle', battle: mkBattle(h) });
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'a-terre');
     const c0 = banc.getState().battle!.combatants[0];
@@ -173,7 +174,7 @@ describe('Détermination (Resolve) — retirer un État (LDB 17 l.59-61)', () =>
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     h.resolve = 1;
     projeterLesEtats(h, [{ id: 'a-terre', value: 1 }]);
-    h.wounds = blessuresDeBase(12, 5, h);
+    poserLesBlessures(h, blessuresDeBase(12, 5, h));
     banc.setState({ mode: 'battle', battle: mkBattle(h) });
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'a-terre');
     const c0 = banc.getState().battle!.combatants[0];
@@ -185,7 +186,7 @@ describe('Détermination (Resolve) — retirer un État (LDB 17 l.59-61)', () =>
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     h.resolve = 1;
     projeterLesEtats(h, [{ id: 'a-terre', value: 1 }, { id: 'munition-logee', value: 1 }]);
-    h.wounds = blessuresDeBase(12, 11, h);
+    poserLesBlessures(h, blessuresDeBase(12, 11, h));
     banc.setState({ mode: 'battle', battle: mkBattle(h) });
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'a-terre');
     const c0 = banc.getState().battle!.combatants[0];

@@ -22,7 +22,8 @@ import { buildScene } from './mapSpec';
 import { navireVise } from './navireOps';
 import { devisDAvitaillement } from './portFlow';
 import { refusDeReparerEnRoute } from './reparationEnRoute';
-import { creditBourse, totalDesBourses } from './bourseFlow';
+import { totalDesBourses } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { purgeAdventureEffects } from './entretien/horloge';
 import type { WorldMap } from './worldMap';
 
@@ -208,7 +209,7 @@ describe('le chantier d’une ville répare pour de bon (EDOC 047 l.42-46)', () 
   const blesser = (perdues: number, blessuresRafistolees?: number) =>
     banc.setState({ vessel: { ...get().vessel!, wounds: { current: max() - perdues, max: max() }, blessuresRafistolees } });
   const services = () => { get().ouvrirLeLieu(); return garanti(lieuEnVue(get()), 'lieu', 'écran').services; };
-  const riche = () => creditBourse(get, banc.setState, get().party[0].id, { gold: 100, silver: 0, brass: 0 });
+  const riche = () => verserEnBourse(get, banc.setState, get().party[0].id, { gold: 100, silver: 0, brass: 0 });
   /** Joue le Test au dé `de`, puis le dé des Blessures à `face` ; rend le modificateur de ce dé. */
   function ouvrage(verbe: typeof VERBES[number], de: number, face = 4): number {
     get()[verbe]();

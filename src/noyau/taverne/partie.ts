@@ -23,7 +23,7 @@ import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique/valeursD
 import { ELAN_NUL, elanApresPerte, elanDe, plafondDElan, regleDElanJoue, testDeCorpsACorpsRate, type Elan, type IssueDOppose } from '../../engine/elan';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { fromBrass } from '../../engine/money';
-import { creditBourse, faitsDuMouvement, payWithAllocation, soloPayer } from '../bourseFlow';
+import { creditBourse, debitBourse } from '../bourseFlow';
 import { type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Jeu } from '../etat';
 import { rollStep } from '../jetMonte';
@@ -418,8 +418,8 @@ export function finalizeTavernGame(
   get().ecrireAuJournal(entreeDeJalon(result));
   const source = { libelle: dataLabel(game.label) };
   for (const [heroId, montant] of Object.entries(fin.verse)) {
-    if (montant > 0) creditBourse(get, set, heroId, fromBrass(montant));
-    else if (montant >= 0 || !payWithAllocation(get, set, { debits: soloPayer(heroId, fromBrass(-montant)), motif: 'jeuDeTaverne' })) continue;
-    get().ecrireAuJournal(faitsDuMouvement(get(), { [heroId]: fromBrass(Math.abs(montant)) }, montant > 0 ? 1 : -1, source));
+    const regle = montant > 0 ? creditBourse(get, set, heroId, fromBrass(montant), source)
+      : montant < 0 ? debitBourse(get, set, heroId, fromBrass(-montant), { motif: 'jeuDeTaverne', source }) : null;
+    if (regle) get().ecrireAuJournal(regle);
   }
 }

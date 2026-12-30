@@ -262,6 +262,7 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { tableTotale } from '../lib/tableTotale';
 import { type FragmentDeTables, type PartDeTable } from './tablesPosees';
+import { sourceDuCouvert } from './entretien/carnets';
 
 /** Libellé de la Compétence lancée, lu à la DONNÉE par id STABLE — jamais un littéral au call-site (#1341). */
 const SKILL_RESISTANCE = (cat: Catalogue): string => refLabel('skills', { id: 'resistance' }, undefined, cat);
@@ -1255,7 +1256,8 @@ function dormir(get: Get, set: Set): void {
   //    chaque nuit compte au train de vie au jour que la nuit ouvre, une fois, au pas qui finit à l'aube (`nuitPayee`).
   //    LDB 57 l.36 ; MyEdO/game#7129
   const cost = restCost(p, s.party, s.catalogue);
-  if (toBrass(cost) > 0) payFromGroup(get, set, cost, { motif: 'trainDeVie', beneficiaires: partsDuRepos(p, s.party, s.catalogue) });
+  const paye = toBrass(cost) > 0 && payFromGroup(get, set, cost, { motif: 'trainDeVie', beneficiaires: partsDuRepos(p, s.party, s.catalogue), source: sourceDuCouvert() });
+  if (paye) get().ecrireAuJournal(paye.faits);
 
   // 2. Pitance AVANT la nuit (un héros nourri n'est plus affamé). Chaque couchage pris expose au risque de son
   //    établissement (`risquesDesCouchages`, ACE 23 l.56), le repas sans risque propre à celui de sa qualité

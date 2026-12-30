@@ -7,7 +7,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene, Scene } from './monde/scene';
 import { avecRencontres } from './monde/encounterAuthoring';
 import type { MapRouteTrace, WorldMap } from './worldMap';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
 import { draineCascade } from './cascade.testkit';
@@ -70,7 +70,7 @@ export function setup(worldMap: WorldMap, party: Combatant[] = [hero({ items: [r
   banc.setState({ party });
   banc.getState().chargerLeProjet({ scenes: [sceneA(), sceneB()], entryId: 'lieu-a-scene', worldMap, projet: null });
   if (possessions.length) banc.setState({ possessions });
-  creditBourse(banc.getState, banc.setState, party[0].id, { gold: 0, silver: 5, brass: 0 });
+  verserEnBourse(banc.getState, banc.setState, party[0].id, { gold: 0, silver: 5, brass: 0 });
 }
 
 /** Dort à une halte de nuit : « Dormir » puis déroule la CASCADE séquentielle (lance + valide chaque

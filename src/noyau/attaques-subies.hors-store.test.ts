@@ -25,7 +25,7 @@ import { actorIn, combattantsDeLaSerie, porteurParId } from './monde/combatants'
 import { testScene } from '../scenes/test-fixture';
 import { entreeEnRencontre } from '../engine/persistence';
 import { COND, stacks } from '../engine/conditions';
-import { blessuresPosees } from '../engine/characteristics';
+import { blessuresPosees, poserLesBlessures } from '../engine/characteristics';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { resolveStake } from '../data';
 import { jetsEnVue } from './jetsEnVue';
@@ -145,7 +145,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const { banc, H } = serieOuverte();
     const enRencontre = banc.getState().party[0];
     enRencontre.engagedWith = ['quelquun'];
-    enRencontre.wounds = { ...enRencontre.wounds, current: enRencontre.wounds.current - 2 };
+    poserLesBlessures(enRencontre, { ...enRencontre.wounds, current: enRencontre.wounds.current - 2 });
     fermerLaSerieSubie(banc.getState, banc.setState);
     const s = banc.getState();
     expect(s.serieSubie).toBeNull();

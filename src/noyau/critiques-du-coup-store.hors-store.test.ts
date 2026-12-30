@@ -42,6 +42,7 @@ import {
   poserLeBanc,
   totalPA,
 } from '../critiquesDuCoup.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 poserLeBanc();
 
@@ -360,7 +361,7 @@ describe("Impénétrable et Bâclée au Projectile et au Critique opposé (LDB 6
     cible.important = true;
     cible.items = [...(cible.items ?? []), ...structuredClone(pieces(touche.location!))];
     recomputeLoadout(cible);
-    cible.wounds = blessuresDeBase(20, 1, cible);
+    poserLesBlessures(cible, blessuresDeBase(20, 1, cible));
     const finales: MissileResult[] = [];
     const lache = bus.on(EVT.ANIM_ATTACK, (p) => { if (p.kind === 'spell' && p.projectile && p.to === cible.id) finales.push(p.result as MissileResult); });
     try {
@@ -507,7 +508,7 @@ describe('`critiques` compte les Blessures critiques INFLIGÉES, jamais les dév
     cible.important = true;
     cible.items = [...(cible.items ?? []), piece([], 2)];
     recomputeLoadout(cible);
-    cible.wounds = blessuresDeBase(20, 20, cible);
+    poserLesBlessures(cible, blessuresDeBase(20, 20, cible));
     const emis: (number | undefined)[] = [];
     const lache = bus.on(EVT.ANIM_ATTACK, (p) => { if (p.kind === 'spell' && p.projectile && p.to === cible.id) emis.push(p.result.critiques); });
     let kinds: string[];
@@ -671,7 +672,7 @@ describe('la ligne de touche qualifie la Localisation relancée, au jet comme au
     const { mage, cible } = carreauEnCombat();
     banc.setState({ net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined } });
     cible.important = true;
-    cible.wounds = blessuresDeBase(20, 20, cible);
+    poserLesBlessures(cible, blessuresDeBase(20, 20, cible));
     const sort = findSpellById('carreau')!;
     const finales: MissileResult[] = [];
     const lache = bus.on(EVT.ANIM_ATTACK, (p) => { if (p.kind === 'spell' && p.projectile && p.to === cible.id) finales.push(p.result as MissileResult); });

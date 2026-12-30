@@ -32,6 +32,7 @@ import {
   objetsAPerdre,
   objetsAPrix,
   poserLEtatDeLObjet,
+  prisesDUnAchat,
   prisesEntieres,
   retirerLesUnites,
   unitesDeLObjet,
@@ -165,7 +166,8 @@ export const OPS_DES_OBJETS = {
       return;
     }
     const perdus = objetsPerdus(target, o, () => lecteurDe(rang, desDeclaresDe(o, target, ctx))('objet'), cat);
-    if (perdus.length) retirerLesUnites(target, prisesEntieres(target, perdus), sortie, sourceDuLot(ctx), cat);
+    const plusieurs = o.tirage === 'reclames' || o.tirage === 'plusLourds';
+    if (perdus.length) retirerLesUnites(target, plusieurs ? prisesEntieres(target, perdus) : prisesDUnAchat(target, perdus[0], cat), sortie, sourceDuLot(ctx), cat);
     else if (o.magiques) sortie.push(entreeSansObjet(target, { op: 'objetPerdu' }));
   },
   reparerUnObjet: (o, { target, cat, emettre, appliquer, objetsEnJeu }) => {
@@ -293,10 +295,11 @@ export const OPS_DES_OBJETS = {
   },
   confisquer: (o, { target, ctx, cat, source, sortie, emettre }) => {
     const objets = o.tout ? objetsAuMonde(target).filter((i) => i.money === undefined && !refusDOter(i, cat)) : [objetLePlusPrecieux(target, cat)].filter((i) => i !== undefined);
-    const retenus = o.magiquesParPenitence ? objets.filter((i) => i.artefact !== undefined || estUnObjetMagique(i, cat)).map((i) => ({ ...structuredClone(i), equipped: false, inside: undefined })) : [];
+    const prises = o.tout || !objets.length ? prisesEntieres(target, objets) : prisesDUnAchat(target, objets[0], cat);
+    const retenus = o.magiquesParPenitence ? objets.filter((i) => i.artefact !== undefined || estUnObjetMagique(i, cat)).map((i) => ({ ...structuredClone(i), ...(i.qty === undefined ? {} : { qty: prises[i.uid] }), equipped: false, inside: undefined })) : [];
     const bourse = bourseBrass(target);
     if (bourse > 0) { setBourseBrass(target, 0, ctx.idNeuf, cat); emettre(target, faitDArgent(target, -bourse)); }
-    retirerLesUnites(target, prisesEntieres(target, objets), sortie, sourceDuLot(ctx), cat);
+    retirerLesUnites(target, prises, sortie, sourceDuLot(ctx), cat);
     // LDB 40 l.78
     if (retenus.length) {
       applyActiveEffect(target, { label: nomDeSource(ctx), bonus: 0, duration: { scale: 'penitences', left: retenus.length }, objetsRetenus: retenus, ...(source ? { source } : {}) }, sortie, cat);

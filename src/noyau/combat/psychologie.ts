@@ -365,7 +365,7 @@ function resoudreEnLigne(get: Get, set: SetFn, c: Combatant, decl: CombatPsychDe
     : null;
   const r = inv && estJete(jet) ? { ...jet, ...inv } : jet;
   if (inv?.success) marquerLeChefDeGuerre(get, set, c.id, row.teste);
-  const trace = traceDeLaRangee(get, { ...row, result: r });
+  const trace = traceDeLaRangee(get(), { ...row, result: r });
   journaliserPsy(get, set, c, decl.kind, [...(trace ? [trace] : []), ...recapDe(resolveCombatPsychRow(get, set, c, decl, psychRowMeta(row), r, false)).map((l) => l.entree)]);
 }
 

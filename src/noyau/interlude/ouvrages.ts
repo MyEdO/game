@@ -28,8 +28,6 @@ import type { CommandeDOuvrage } from '../pendings/dialogue';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { CascadeApplier } from '../cascade';
 import { fromBrass } from '../../engine/money';
-import type { Money } from '../../engine/money';
-import { payWithAllocation, soloPayer, faitsDuMouvement } from '../bourseFlow';
 import { lieuDuHeros } from '../worldMap';
 import { reecrireFlow } from '../../engine/flowCore';
 import { recevoirLObjet } from '../../engine/items/reception';
@@ -111,6 +109,7 @@ import { heroState, activitySource } from './activite';
 import type { ActiviteJetee } from './activite';
 import { INTERLUDE_PURPOSE } from './budget';
 import { executantDe } from './activiteConfiee';
+import { debitBourse } from '../bourseFlow';
 
 /** Engage un Artisanat : la Compétence Métier du héros (`metierDeLOuvrage`), ou des créateurs d'un artefact
  *  (`rolesDeLArtefact`), matériaux payés avant l'Activité, sauf offerts (`materiauxOfferts`), composants versés (`verserLesComposants`) ; l'engagement n'en consomme aucune (verdict `refusDArtisanat`, que juge le choix `pratiquer`).
@@ -133,16 +132,16 @@ export function engagerLOuvrage(get: Get, set: Set, heroId: string, def: Activit
   const cote = t && h && ouvrageDArtisanat(t, { atouts, defauts, sort, offerts: materiauxOfferts(get(), h, def, trappingId) }, h.size, cat);
   if (!st || !h || !lu || 'refus' in lu || !id || !cote) return;
   const { materialsBrass: materials, dr, difficulty } = cote;
-  const debits = payerLesMateriaux(get, set, heroId, garanti(materials, id, 'coût de l’ouvrage'));
+  const paye = payerLesMateriaux(get, set, heroId, garanti(materials, id, 'coût de l’ouvrage'), source);
   const { faits: verses, pieces } = verserLesComposants(get, set, heroId, composantsDeLOuvrage(t, [...atouts, ...defauts], cat), source);
-  // `payWithAllocation` remplace l'entrée `party` du héros débité : la relire avant d'y écrire l'ouvrage.
+  // `debitBourse` remplace l'entrée `party` du héros débité : la relire avant d'y écrire l'ouvrage.
   const h2 = garanti(herosDeLInterlude(get()).find((x) => x.id === heroId), heroId, 'héros de l’ouvrage');
   const uid = get().forgerUnId('it');
   ecrireLOuvrage(h2, uid, { uid, activite: def.id, fait: 0, cible: dr, objet: { id, ...(spec === undefined ? {} : { spec }), atouts, defauts, difficulty, ...composantVerse(pieces), ...(parTalent === undefined ? {} : { concoction: parTalent }) } });
   set(touchActors(get()));
   viserLOuvrageEngage(set, heroId, c, uid);
   if (parTalent !== undefined) offrirLaConcoction(get, set, heroId, def, parTalent);
-  for (const e of [...verses, ...faitsDuMouvement(get(), debits, -1, source), ouvrageInstalle(h2, { id }, dr, lu.metier, source)]) get().ecrireAuJournal(e);
+  for (const e of [...verses, ...paye, ouvrageInstalle(h2, { id }, dr, lu.metier, source)]) get().ecrireAuJournal(e);
 }
 
 /** L'interlude de `s` où le héros `heroId` compose `composition`. */
@@ -161,13 +160,11 @@ function viserLOuvrageEngage(set: Set, heroId: string, c: CompositionDActivite, 
   composerLActivite(set, heroId, { ...seance, atouts: [], defauts: [], cibles: { chantier: uid } });
 }
 
-/** Paie de la bourse de `heroId` les matériaux d'un ouvrage au coût `brass` (`coutDesMateriaux`) ; rend ce qu'elle verse.
- *  LDB 23 l.74 ; LSS 42 l.50 */
-function payerLesMateriaux(get: Get, set: Set, heroId: string, brass: number): Record<string, Money> {
+/** Paie de la bourse de `heroId` les matériaux d'un ouvrage au coût `brass` (`coutDesMateriaux`) ; rend le fait de ce qu'elle
+ *  verse, sous `source`. LDB 23 l.74 ; LSS 42 l.50 */
+function payerLesMateriaux(get: Get, set: Set, heroId: string, brass: number, source: SourceDuFait): EntreeDuJournal[] {
   const cout = coutDesMateriaux(get(), brass);
-  const debits = cout ? soloPayer(heroId, fromBrass(cout)) : {};
-  payWithAllocation(get, set, { debits, motif: 'interlude' });
-  return debits;
+  return (cout ? debitBourse(get, set, heroId, fromBrass(cout), { motif: 'interlude', source }) : null) ?? [];
 }
 
 /** Engage par `def` l'ouvrage à DR fixe `o` de `h`, aux options que compose `c` : ses matériaux payés, les Activités que son
@@ -177,7 +174,7 @@ export function commencerLOuvrageFixe(get: Get, set: Set, h: Combatant, def: Act
   const source = { entite: { kind: 'activite', id: def.id } } as const;
   const prises = optionsDuChantier(get(), h, o, c);
   const valeursPrises = prises.flatMap(({ valeurs }) => valeurs);
-  const debits = payerLesMateriaux(get, set, h.id, materiauxDeLOuvrage(o, valeursPrises));
+  const paye = payerLesMateriaux(get, set, h.id, materiauxDeLOuvrage(o, valeursPrises), source);
   const enPlus = activitesDeLOuvrage(valeursPrises) - 1;
   if (enPlus) depenserDesActivites(get, set, h.id, enPlus);
   const options = Object.fromEntries(prises.flatMap(({ groupe, valeurs }) => (valeurs.length ? [[groupe, valeurs.map((v) => v.id)]] : [])));
@@ -191,7 +188,7 @@ export function commencerLOuvrageFixe(get: Get, set: Set, h: Combatant, def: Act
   set(touchActors(get()));
   viserLOuvrageEngage(set, h.id, c, ouvrage.uid);
   const commence = entreeDeFait(h2, { genre: 'ouvrage', cible: h.id, camp: campOf(h2), activite: { id: def.id }, etape: 'commence', valeur: 1, dr: ouvrage.cible }, source);
-  for (const e of [...faitsDuMouvement(get(), debits, -1, source), commence]) get().ecrireAuJournal(e);
+  for (const e of [...paye, commence]) get().ecrireAuJournal(e);
   return ouvrage;
 }
 
@@ -284,14 +281,14 @@ export function porterLePlan(get: Get, h: Combatant, def: ActivityDef, id: Id<'t
 export function construireLInvention(get: Get, set: Set, heroId: string, def: ActivityDef, uid: string, source: SourceDuFait): void {
   const { proprietaire } = chantierDe(get, { heroId, uid });
   const { materiaux } = garanti(inventionsPlanifiees(proprietaire, get().catalogue).find((x) => x.uid === uid), heroId, 'invention planifiée');
-  const debits = payerLesMateriaux(get, set, heroId, materiaux);
+  const paye = payerLesMateriaux(get, set, heroId, materiaux, source);
   const { proprietaire: h, ouvrage } = chantierDe(get, { heroId, uid });
   const { aConstruire: _, ...objet } = garanti(ouvrage.objet, uid, 'invention planifiée');
   ecrireLOuvrage(h, uid, { ...ouvrage, activite: def.id, objet });
   set(touchActors(get()));
   const lu = metierDeLOuvrage(get(), h, def, objet.id);
   if ('refus' in lu) throw new Error(`Construction de ${heroId} engagée sans Métier`);
-  for (const e of [...faitsDuMouvement(get(), debits, -1, source), ouvrageInstalle(h, { id: objet.id }, ouvrage.cible, lu.metier, source)]) get().ecrireAuJournal(e);
+  for (const e of [...paye, ouvrageInstalle(h, { id: objet.id }, ouvrage.cible, lu.metier, source)]) get().ecrireAuJournal(e);
 }
 
 /** Le héros `h` reçoit l'ouvrage `objet`, sous l'Activité `activite` ; rend la ligne qui le dit. */

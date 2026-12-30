@@ -235,7 +235,7 @@ import { acquerirLeTrait, poserLeTraitAcquis } from '../cibleAcquise';
 import { ciblePsyLue } from '../../engine/psych/ciblage';
 import { ciblesDeTrauma, TRAITS_DE_TRAUMA } from '../../engine/psych/ciblesAcquises';
 import { touchActors } from '../combatOrParty';
-import { campSpend, spendableAdvantage } from './advantagePool';
+import { campSpend, direAuJournal, spendableAdvantage } from './advantagePool';
 import { adversairesEngages } from './surnombre';
 import { chanceDisponible, partagerLaChance } from '../reserveCommune';
 import { adversairesADesigner, largeurDeLEtendue } from '../monde/combatGeometry';
@@ -569,7 +569,7 @@ function surLaVoieRetenue(c: Combatant, ft: TestAEnjeu, cc: ConditionCtx, whenHo
 }
 
 /** SOURCE UNIQUE du squelette d'étape `testDeclenche` d'un Test SIMPLE (non opposé) : ligne montée par
- *  le MONTEUR CANONIQUE (`rollSeam.rollStep`, canal `combat`/`test`) — `base` = Niveau de Compétence NU
+ *  le MONTEUR CANONIQUE (`jetMonte.rollStep`, canal `combat`/`test`) — `base` = Niveau de Compétence NU
  *  (`LDB 09 l.17`), États et autres composantes en lignes NOMMÉES (`mods`), Difficulté en donnée de ligne.
  *  Partagée par la voie « push » (`resolveFlowTest`, porteur surfacé mid-cascade) ET le collecteur de fin de
  *  Round (`collectHeroRoundEndUpkeep` : récupération d'États) → héros et ennemi récupèrent à l'identique.
@@ -676,7 +676,7 @@ export function opposedAttackerFreeze(opp: NonNullable<FlowTest['opposed']>): Pi
  * chacune porte SA conséquence
  * (l'applier `testDeclencheEnBande` rejoue la branche `onSuccess`/`onFail` par rangée, la branche
  * pouvant appendre à la cascade le second Test du SEUL défenseur concerné). Ligne montée par le MONTEUR
- * CANONIQUE (`rollSeam.rollStep`) HORS canal combat, comme la voie MONO opposée : la valeur testée est
+ * CANONIQUE (`jetMonte.rollStep`) HORS canal combat, comme la voie MONO opposée : la valeur testée est
  * `testValue`, modifiée par ce qu'impose l'attaquant sous l'environnement `milieu` (`incomingTestLines`). GÉNÉRIQUE : aucune entité nommée ; défenseurs, `FlowTest` et branches viennent du
  * producteur. Les défenseurs dont la gate du Test est fermée sont écartés (même décision que
  * `resolveFlowTest`) ; `undefined` s'il ne reste personne.
@@ -727,7 +727,7 @@ export function frozenOpposedBatchStep(
  * Étape BATCH d'un Test SIMPLE (non opposé) — N testeurs appelés par la MÊME entrée de règle, une
  * RANGÉE par testeur dans la MÊME fenêtre (#1117 : une situation = une fenêtre). Jumelle de
  * `frozenOpposedBatchStep` sans opposition, et calque de la voie MONO simple pour sa ligne : montée par
- * le MONTEUR CANONIQUE (`rollSeam.rollStep`, canal `combat`/`test`), exactement comme
+ * le MONTEUR CANONIQUE (`jetMonte.rollStep`, canal `combat`/`test`), exactement comme
  * `simpleTriggeredTestStep`. `aggregate:'none'` (le défaut de `bandStep`) — les rangées sont
  * INDÉPENDANTES, l'applier `testDeclencheEnBande` rejoue la branche `onSuccess`/`onFail` par rangée.
  * GÉNÉRIQUE : aucune entité nommée ; testeurs, `FlowTest`, branches et `id` viennent du producteur
@@ -1440,7 +1440,7 @@ function payerLeCout(get: Get, set: SetFn, decideur: Combatant, cout: CoutChiffr
   else if (cout.en === 'determination' || cout.en === 'fate') {
     const fait = varierLaReserve(decideur, cout.en, -cout.points, get().catalogue);
     if (fait) journaliser(get, set, [entreeDeFait(decideur, fait)], 'information', { actorId: decideur.id });
-  } else campSpend(get, decideur, cout.points);
+  } else direAuJournal(get, set, decideur, campSpend(get, decideur, cout.points));
 }
 
 /** La branche `oui` entamerait-elle une Empoignade (op `condition` à `grapple`) que l'auteur et la cible du Flow tiennent

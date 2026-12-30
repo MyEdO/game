@@ -38,6 +38,7 @@ import { drFixe } from '../engine/tests.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const GRIFFES = { label: 'Griffes', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as unknown as Weapon;
 const EXPLOSION = 'explosion-de-test';
@@ -211,7 +212,7 @@ describe('la bande du groupe', () => {
     /** Le Sort à Dégâts critique d'un Mutant sur `id`, qui le met à 0 Blessure, la mort suspendue au Destin. */
     const sortLetal = (banc: Banc, ids: string[], sort = SORT_A_DEGATS): void => {
       const cibles = ids.map((id) => combattant(banc, id));
-      for (const c of cibles) c.wounds.current = 3;
+      for (const c of cibles) poserLesBlessures(c, { ...c.wounds, current: 3 });
       const lanceur = adversaireDebout(banc, cibles[0]!);
       lanceur.talents = [...lanceur.talents, { talentId: 'diction-instinctive', times: 1 }];
       imposerLesD100(...ids.map(() => 100));
@@ -258,7 +259,7 @@ describe('la bande du groupe', () => {
     it('0 Blessure, le Critique survécu sans Destin : la perte se pèse une fois ce Critique subi', () => {
       const banc = rencontre(SANS_DEVIATION);
       const cible = combattant(banc, 'b1');
-      cible.wounds.current = 3;
+      poserLesBlessures(cible, { ...cible.wounds, current: 3 });
       const lanceur = adversaireDebout(banc, cible);
       lanceur.talents = [...lanceur.talents, { talentId: 'diction-instinctive', times: 1 }];
       imposerLesD100(1);
@@ -313,7 +314,7 @@ describe('la bande du groupe', () => {
     banc.getState().lancerLaScene(testScene());
     naitreDOffice(banc.getState);
     for (const id of ['b1', 'b2', 'b3', 'b4']) banc.getState().recruterLeHeros(engage(id));
-    banc.getState().party.find((h) => h.id === 'b2')!.wounds!.current = 0;
+    poserLesBlessures(banc.getState().party.find((h) => h.id === 'b2')!, { ...banc.getState().party.find((h) => h.id === 'b2')!.wounds, current: 0 });
     banc.getState().lancerLeCombat('enc-mutants');
     draineEtapes(banc.getState);
     frolerSansPerte(banc, 'b1');

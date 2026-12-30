@@ -19,6 +19,7 @@ import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLesBlessures } from '../engine/characteristics';
 
 /** Un sort de ligne de fixture, à Portée et Cible données, qui inflige 5 Blessures à chaque cible. */
 const sortDeLigne = (nom: string, range: SpellData['range'], target: SpellData['target']): EntreeVivante<SpellData> => sortDeTest(nom, {
@@ -42,7 +43,7 @@ function ouvrir(sort: EntreeVivante<SpellData>, size?: Combatant['size'], deplac
   if (size) lanceur.size = size;
   const ennemi = (id: string, x: number, y: number) => {
     const e = spawnEnemy({ ref: 'humain' }, id, { x, y }, sourceDeLaGraine);
-    e.wounds = blessuresDeBase(20, 20, e);
+    poserLesBlessures(e, blessuresDeBase(20, 20, e));
     e.skills = [];
     return e;
   };

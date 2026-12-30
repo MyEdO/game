@@ -86,7 +86,8 @@ function tablesDeLOperation(cat: Catalogue): ReadonlyMap<string, TableStepDef> {
       rows: issue.entries,
       lines: (roll, ctx) => {
         const rangee = findTableEntry(issue.entries, roll);
-        return [(ctx && rangee.id !== undefined ? recitDeLaRangee(ctx.get(), rangee.id) : undefined) ?? rangee.desc ?? rangee.label ?? rangee.id];
+        const recit = ctx && recitDeLaRangee(ctx.get(), rangee.id);
+        return recit === undefined && rangee.desc !== undefined ? [] : [recit ?? rangee.label ?? rangee.id];
       },
       entryCategory: 'effectTableRows',
     });
@@ -147,7 +148,7 @@ export const TABLES = {
       const des = desDeLaGrappe(step, sctx);
       const heros = Array.isArray(step.meta?.mondeHeros) ? step.meta.mondeHeros.filter((x): x is string => typeof x === 'string') : [];
       const label = typeof step.meta?.mondeLabel === 'string' ? step.meta.mondeLabel : undefined;
-      const source = typeof step.meta?.mondeSource === 'string' ? step.meta.mondeSource : undefined;
+      const source = step.meta?.mondeSource;
       const porteur = typeof step.meta?.mondePorteur === 'string' ? step.meta.mondePorteur : undefined;
       const compagnie = step.meta?.mondeCompagnie;
       const cotisation = compagnie === undefined ? undefined : { compagnie };

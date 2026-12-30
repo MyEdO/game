@@ -625,7 +625,7 @@ export function applyShieldReaction(get: Get, set: SetFn, defender: Combatant, a
   const { battle, catalogue: cat } = get();
   const cost = coutDeLaReactionDue(get, defender, kind, parryWeapon, defenseGagnee);
   if (!battle || cost <= 0) return undefined;
-  payerLaReaction(get, defender, cost);
+  payerLaReaction(get, set, defender, cost);
   if (kind === 'degats') return 'degats';
   for (const d of corpsDuCouple(battle, defender)) desengagerLeCouple(battle, attacker, d); // CRB 021 l.592
   const repousse = corpsQuiRecule(battle.combatants, attacker);

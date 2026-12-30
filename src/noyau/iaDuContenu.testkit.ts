@@ -71,6 +71,7 @@ import { offresNotees } from './gestesDeLIA';
 import { mountUp } from './mount';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { deDeCombat, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 /** Le catalogue du cœur `coeur`, ses règles optionnelles à leur défaut. */
 export const catalogueDeLaPasse = (coeur: Coeur): Catalogue => composer(BIBLIOTHEQUE, { regles: {}, coeur });
@@ -137,7 +138,7 @@ function situationsSous(cat: Catalogue) {
   const allie = (x: number, y: number, over?: SurchargeDeCombattant) => pion('allie', 'ennemi', x, y, EPEE, over);
   const adversaire = (n: number, x: number, y: number, over?: SurchargeDeCombattant) => pion(`adversaire-${n}`, 'heros', x, y, EPEE, over);
   const blesse = (c: Combatant, restantes: number, ...etats: (typeof COND)[keyof typeof COND][]): Combatant => {
-    c.wounds = { ...c.wounds, current: restantes };
+    poserLesBlessures(c, { ...c.wounds, current: restantes });
     for (const id of etats) poserLEtat(c, id, 1, cat, { auteur: null });
     return c;
   };
@@ -882,7 +883,7 @@ function situationsDesGestes(banc: Banc, { duelNaval, belierPorte }: CombatsDeSc
       }),
     },
     belier: { combattants: () => siege() },
-    belierSansEmploi: { combattants: () => siege((porte) => { porte.wounds = { ...porte.wounds, current: 0 }; porte.dead = true; banc.setState((s) => ({ battle: { ...s.battle!, victoryCondition: undefined } })); }) },
+    belierSansEmploi: { combattants: () => siege((porte) => { poserLesBlessures(porte, { ...porte.wounds, current: 0 }); porte.dead = true; banc.setState((s) => ({ battle: { ...s.battle!, victoryCondition: undefined } })); }) },
   };
 }
 

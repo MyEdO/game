@@ -29,7 +29,7 @@ import { runSeaDay } from './voyageEnMer/journee';
 import { buildStageSteps, etapeDeLEpreuve } from './travelPostes';
 import { startCascade } from './cascade';
 import { COND, poserLEtat } from '../engine/conditions';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { seedBattleRng } from './battleRng';
 import { createHero, skillCharacteristicById } from '../engine/character';
 import { modalOwnerOf } from './modalArbiter';
@@ -213,7 +213,7 @@ describe('#1262 V2 — l’allure FORCÉE ouvre sa cascade pour le conducteur d�
       ], routes: [{ id: 'r1', a: { id: 'pa' }, b: { id: 'pb' }, km: 20, modes: ['diligence', 'pied'], perilDie: 0 }] } as WorldMap,
       projet: null,
     });
-    creditBourse(get, set, lead.id, { gold: 500, silver: 0, brass: 0 });
+    verserEnBourse(get, set, lead.id, { gold: 500, silver: 0, brass: 0 });
     deuxSieges(lead.id, aide.id); // l'attelage entier est conduit depuis le siège de l'invité
     expect(humanControlled(get(), lead), 'chez l’hôte, le conducteur de l’invité n’est pas « à la main »').toBe(false);
 

@@ -201,20 +201,19 @@ function jouerLesModificateurs(get: Get, set: SetFn, attacker: Combatant, target
   });
 }
 
-/** L'attaque engage les deux corps au contact, jamais un objet inanimé ni par l'éperonnage, et se marque au Round. LDB 13 l.169-175 ;
+/** L'attaque engage les deux corps au contact, jamais un objet inanimé ni par l'éperonnage, et se marque au Round ; rend ce que ce lien fait perdre (`engage`). LDB 13 l.169-175 ;
  *  EW 18 l.39 ; LDB 85 l.383 */
-function engagerParLeCoup(attacker: Combatant, target: Combatant, weapon: Weapon, suite: SuiteDeCoup): void {
-  if (isInanimate(target)) return;
-  if (weapon.type === 'melee' && !suite.eperonnage) engage(attacker, target);
+function engagerParLeCoup(attacker: Combatant, target: Combatant, weapon: Weapon, suite: SuiteDeCoup): Applique {
+  if (isInanimate(target)) return [];
   markAttacked(attacker, target);
+  return weapon.type === 'melee' && !suite.eperonnage ? engage(attacker, target) : [];
 }
 
 /** La touche tue sa cible sans Blessure à compter (`AttackResult.autoKill`). LDB 16 l.113 ; LDB 17 l.29 */
 function tuerDOffice(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, suite: SuiteDeCoup, degatsDuTir: AttackResult['damage']): void {
   gacherLaVisee(get().battle, attacker, 'action', get().catalogue);
   attacker.pointage = undefined;
-  engagerParLeCoup(attacker, target, weapon, suite);
-  const surpris = retirerLEtat(target, COND.surpris, 1, get().catalogue); // LDB 16 l.139 ; LDB 85 l.43
+  const surpris: Applique = [...engagerParLeCoup(attacker, target, weapon, suite), ...retirerLEtat(target, COND.surpris, 1, get().catalogue)]; // LDB 16 l.139 ; LDB 85 l.43
   const avantLeCoup = instantaneAvantLeCoup(target);
   const mort: Applique = [];
   marquerLeCoup(target, attacker, weapon);
@@ -384,8 +383,7 @@ function appliquerLaTouche(
   const { plan, compte: coupCompte } = planifie;
   const battle = get().battle;
   employerLaVisee(get, attacker, suite);
-  engagerParLeCoup(attacker, target, weapon, suite);
-  const critLog: EntreeDuJournal[] = retirerLEtat(target, COND.surpris, 1, get().catalogue); // LDB 16 l.139 ; LDB 85 l.43
+  const critLog: EntreeDuJournal[] = [...engagerParLeCoup(attacker, target, weapon, suite), ...retirerLEtat(target, COND.surpris, 1, get().catalogue)]; // LDB 16 l.139 ; LDB 85 l.43
   const avantLeCoup = instantaneAvantLeCoup(target); // LDB 17 l.32 — avant Renversement, Empoignade et Blessures
   const suspendreSesEtapes = releverLesEtapesDuCoup(get, set, target.id, avantLeCoup);
   const opposant = opposantDuCoup(get(), target, res);

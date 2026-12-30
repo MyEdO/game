@@ -7,7 +7,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { setRule } from '../engine/policy';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import type { PortProfile } from '../engine/seaVoyage';
 import { acheterALaHalle } from './marcheTerrestre/achat';
 import { testValue, skillBaseValue } from '../engine/skills';
@@ -62,7 +62,7 @@ function setupPort(party: Combatant[]): void {
     journal: [],
     pendingCascade: null,
   } as never);
-  creditBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });
+  verserEnBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });
 }
 
 /** Le Marchandage de cargaison courant, le marchand à une Compétence STRICTEMENT entre la valeur de Test Empoisonnée
@@ -123,7 +123,7 @@ function setupLand(): Combatant {
     journal: [],
     pendingCascade: null,
   } as never);
-  creditBourse(get, set, leader.id, { gold: 5000, silver: 0, brass: 0 });
+  verserEnBourse(get, set, leader.id, { gold: 5000, silver: 0, brass: 0 });
   return leader;
 }
 

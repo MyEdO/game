@@ -12,6 +12,7 @@ import { avanceEtapeCascade } from './cascade.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 // LDB 21 l.33 ; LDB 85 l.41-43 — #4011 (G4).
 let banc: Banc;
@@ -27,7 +28,7 @@ function jouer(fenetre: Fenetre) {
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
   E.weapons = [armeDeTest(fenetre === 'assommante' ? 'marteau-a-bec-de-corbin' : 'dague')];
   E.psychState = [{ type: 'frenesie' }];
-  H.wounds = blessuresDeBase(200, 200, H);
+  poserLesBlessures(H, blessuresDeBase(200, 200, H));
   if (fenetre === 'assautFeroce') { E.talents = [...(E.talents ?? []), { talentId: 'assaut-feroce', times: 1 }]; poserLElan(E, 3); }
   if (fenetre === 'sauvegarde') H.traits = [...(H.traits ?? []), { id: 'protection', value: 6 }];
   if (fenetre === 'deviation') { reglerLaPartie('combat-deviation-critique', true); H.armour = { tete: 2, brasG: 2, brasD: 2, corps: 2, jambeG: 2, jambeD: 2 }; }

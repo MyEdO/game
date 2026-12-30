@@ -37,7 +37,8 @@ import { faitsDuJournal } from './combatLog.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { acheterAuMarche, validerLeLotDeDes } from './cargaison.testkit';
 import { applierDe, tableSpec } from './cascade';
-import { creditBourse, partyMoneyTotal } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { daysPerYear, MINUTES_PER_DAY } from '../engine/clock';
 import {
   evenementsDePort,
@@ -88,6 +89,7 @@ import { moralDe, moralDeTest } from '../engine/moralDeTest.testkit';
 import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
 import { cibleBrute, evaluateTest } from '../engine/tests';
 import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 /** Une op de navire ne s'exprime que dans la famille mécanique de scène. #5663 */
 const opDeScene = mecaniqueDe(REGIMES_DE_SCENE).gameOp;
@@ -417,7 +419,7 @@ describe('Navire et climat en grammaire (#1652 lot 2 — MDG 78-81)', () => {
 
   it('le carénage lève les modificateurs « jusqu’au carénage », pas les autres (MDG 79 l.72)', () => {
     set({ vessel: { ...get().vessel!, escale: lieuDeTest('A'), modificateurs: [{ label: 'Crabes', m: -1, manDR: -1, jusqua: 'carenage' }, { label: 'Détour', m: -2, jusqua: ilYA(1) }] } });
-    creditBourse(get, set, get().party[0].id, { gold: 100, silver: 0, brass: 0 });
+    verserEnBourse(get, set, get().party[0].id, { gold: 100, silver: 0, brass: 0 });
     portCareenVessel(get, set);
     expect(get().vessel!.modificateurs).toEqual([expect.objectContaining({ label: 'Détour' })]);
   });
@@ -1093,7 +1095,7 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6, MyEdO/game#5489 — M
   beforeEach(etatFrais);
 
   const enSous = () => toBrass(partyMoneyTotal(get));
-  const finance = (co: number) => creditBourse(get, set, get().party[0].id, { gold: co, silver: 0, brass: 0 });
+  const finance = (co: number) => verserEnBourse(get, set, get().party[0].id, { gold: co, silver: 0, brass: 0 });
   const surLeGroupe = (ops: unknown[]): Effect => ({ type: 'ops', on: 'groupe', ops } as never);
   const surLeNavire = (ops: unknown[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'navire', ops } as never });
   const RIEN: Flow = { kind: 'sequence', etapes: [] };
@@ -1571,7 +1573,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 79 l.56, l.58, l.66)', () 
   /** En mer, sur la route `r1` : la coque de campagne porte le pont. */
   const enMer = () => set({ travelPlan: planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0], { cadence: 'jourParJour' })! });
   const ennemis = () => get().battle!.combatants.filter((c) => c.kind === 'ennemi');
-  const aDemi = (c: Combatant) => { c.wounds = { ...c.wounds, current: Math.floor(c.wounds.max / 2) }; };
+  const aDemi = (c: Combatant) => { poserLesBlessures(c, { ...c.wounds, current: Math.floor(c.wounds.max / 2) }); };
   const retraits = () => faitsDuJournal(get().battle!.log, 'presence');
 
   it('la donnée porte la RAW : Triton et son issue au 1d10, les monstres du livre repoussés à la moitié de leurs Blessures', () => {
@@ -1674,7 +1676,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 79 l.56, l.58, l.66)', () 
     enMer();
     jouerFlowEntier(runFlow(get, set, surLeNavire([{ op: 'combatEnMer', adversaire: { id: 'kharibde', count: 1 }, repousseAPct: 50 }]), 'Monstre marin'));
     const [k] = ennemis();
-    k.wounds = { ...k.wounds, current: Math.floor(k.wounds.max / 2) + 1 };
+    poserLesBlessures(k, { ...k.wounds, current: Math.floor(k.wounds.max / 2) + 1 });
     expect(checkBattleOver(get, set)).toBe(false);
     expect(k.outOfRencontre).toBeFalsy();
   });
@@ -1840,7 +1842,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 79
   /** La réparation au port de `manquantes` Blessures sur 50, dés posés par `poser` : ses étapes jouées et son solde. */
   const reparer = (manquantes: number, poser: PoseDe) => {
     set({ vessel: { ...get().vessel!, wounds: { current: 50 - manquantes, max: 50 } } });
-    creditBourse(get, set, get().party[0].id, { gold: 100, silver: 0, brass: 0 });
+    verserEnBourse(get, set, get().party[0].id, { gold: 100, silver: 0, brass: 0 });
     const avant = { bourse: toBrass(partyMoneyTotal(get)), temps: get().gameTime, journal: get().journal.length };
     reparerAuPort(get, set);
     const etapes = draineEtapes(get, 40, poser).filter((st) => st.kind.startsWith(TEST));
@@ -1869,7 +1871,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 79
   it('Réparation au port : elle ne s’ouvre pas deux fois', () => {
     escale(null);
     set({ vessel: { ...get().vessel!, wounds: { current: 40, max: 50 } } });
-    creditBourse(get, set, get().party[0].id, { gold: 100, silver: 0, brass: 0 });
+    verserEnBourse(get, set, get().party[0].id, { gold: 100, silver: 0, brass: 0 });
     reparerAuPort(get, set);
     reparerAuPort(get, set);
     expect(get().pendingCascade!.participants).toHaveLength(1);
@@ -1892,7 +1894,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 79
   it('Constructeur de navires itinérant : chaque Amélioration qu’il pose tire ses 1d10 jours, même le Blindage, au port à chantier naval spécialisé (MDG 63 l.92 ; MDG 56 l.37)', () => {
     escale('constructeur-de-navires-itinerant');
     set({ worldMap: { ...deuxPorts, places: deuxPorts.places.map((p, i) => (i === 1 ? { ...p, port: { ...p.port!, navalPort: { id: get().catalogue['naval-ports.json'].find((p) => p.chantierNavalSpecialise)!.id } } } : p)) } });
-    creditBourse(get, set, get().party[0].id, { gold: 100000, silver: 0, brass: 0 });
+    verserEnBourse(get, set, get().party[0].id, { gold: 100000, silver: 0, brass: 0 });
     const poser = (traitId: string, face: number) => {
       const avant = get().gameTime;
       installerLAmelioration(get, set, traitId);
@@ -1907,7 +1909,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 79
   it('C10-c — l’Amélioration installée se désigne dans `navalTraits`, puis l’argent de chaque héros débité (MDG 56 l.5)', () => {
     escale(null);
     const [payeur] = get().party;
-    creditBourse(get, set, payeur.id, { gold: 100000, silver: 0, brass: 0 });
+    verserEnBourse(get, set, payeur.id, { gold: 100000, silver: 0, brass: 0 });
     const cat = get().catalogue;
     const devis = devisDAmelioration(get().vessel, 'ancre', 1, get().party, null, undefined, cat);
     const avant = get().gameTime;
@@ -1930,7 +1932,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 79
   const aQuai = (id: string | null) => {
     escale(id);
     set({ vessel: { ...get().vessel!, provisions: vivres({ [PRESERVEE]: 10 }), waterLitres: 100 } });
-    creditBourse(get, set, get().party[0].id, { gold: 10, silver: 0, brass: 0 });
+    verserEnBourse(get, set, get().party[0].id, { gold: 10, silver: 0, brass: 0 });
   };
   const cale = () => ({ provisions: quantitesDeCale(get().vessel!.provisions), eau: get().vessel!.waterLitres, bourse: toBrass(partyMoneyTotal(get)) });
   const RATION_PRESERVEE = 2 * 12, RATION_BISCUITS = 12, TONNEAU = 8 * 12 + 6;
@@ -2107,7 +2109,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 79
   });
 
   it('Trop beau : le lot acheté s’épuise dans l’offre, l’étal rouvert ne le remet pas', () => {
-    creditBourse(get, set, get().party[0].id, { gold: 5000, silver: 0, brass: 0 });
+    verserEnBourse(get, set, get().party[0].id, { gold: 5000, silver: 0, brass: 0 });
     escale('trop-beau-pour-etre-vrai');
     draineCascade(get);
     ouvrirLePort(get, set);

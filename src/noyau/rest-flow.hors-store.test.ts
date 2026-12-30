@@ -33,7 +33,8 @@ import { seedBattleRng } from './battleRng';
 import { emptyScene } from './monde/scene';
 import { reposDeScene } from './monde/sceneDeLaPartie';
 import { toBrass, type Money } from '../engine/money';
-import { creditBourse, partyMoneyTotal } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { stacks, poserLEtat } from '../engine/conditions';
 
 import { dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
@@ -70,7 +71,7 @@ const ration = (uid: string): ItemInstance => ({
  *  (les tests de repos ne vérifient que le TOTAL du groupe, qu'il tienne sur une ou plusieurs bourses). */
 function setGroupPurse(m: Money): void {
   banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, items: (h.items ?? []).filter((i) => i.trappingId !== 'bourse') })) }));
-  creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, m);
+  verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, m);
 }
 
 /** Verrouille un ÉCHEC garanti (dé 100, DR négatif) sur l'étape COURANTE — BANDE (une rangée par
@@ -298,7 +299,7 @@ describe('régression T-bourse (#531, buildNightCascade) — gages débités CET
       vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 1 }] },
       gameTime: 7 * MINUTES_PER_DAY + 6 * 60, lastUpkeepDay: 7, // veille d'un franchissement de semaine (MDG 71-77)
     });
-    creditBourse(banc.getState, banc.setState, 'h1', { gold: 10, silver: 0, brass: 0 }); // couvre largement le gage du Mousse (288 sc)
+    verserEnBourse(banc.getState, banc.setState, 'h1', { gold: 10, silver: 0, brass: 0 }); // couvre largement le gage du Mousse (288 sc)
     expect(stacks(banc.getState().party[0], 'extenue')).toBe(1);
 
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });

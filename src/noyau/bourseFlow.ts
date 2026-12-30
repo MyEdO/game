@@ -2,7 +2,6 @@
 import { betesDuHeros } from '../engine/mountTravel';
 import { profilDeLaBete } from '../engine/possession';
 import { aggregateActivityOutcomes } from '../engine/activities';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { abattusParLeGroupe } from '../engine/abattus';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -203,8 +202,8 @@ export function refusDuMontant(s: EtatDesRangs, montant: Money, cotisation?: Cot
  *  héros passent par `payerLesGagesDuHeros`. MDG 74 l.13 ; MyEdO/game#7875 */
 export function payerLesGages(get: Get, set: Set, montant: Money, source: SourceDuFait, cotisation?: Cotisation): RaisonDuRefus | null {
   const refus = refusDuMontant(get(), montant, cotisation);
-  const debits = refus ? null : payFromGroup(get, set, montant, { motif: 'gages' }, cotisation);
-  if (debits) get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, source));
+  const paye = refus ? null : payFromGroup(get, set, montant, { motif: 'gages', source }, cotisation);
+  if (paye) get().ecrireAuJournal(paye.faits);
   return refus;
 }
 
@@ -269,8 +268,8 @@ export function refusDuPrix(s: Jeu & EtatDuFret, prix: PrixResolu): RaisonDuRefu
 export function payerLePrix(get: Get, set: Set, prix: PrixResolu, source: SourceDuFait): RaisonDuRefus | null {
   const refus = refusDuPrix(get(), prix);
   if (refus) return refus;
-  const debits = payFromGroup(get, set, prix.montant, { motif: MOTIF_DU_PRIX }, prix.cotisation);
-  if (debits) get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, source));
+  const paye = payFromGroup(get, set, prix.montant, { motif: MOTIF_DU_PRIX, source }, prix.cotisation);
+  if (paye) get().ecrireAuJournal(paye.faits);
   for (const o of prix.objets) get().ecrireAuJournal(prendreLesObjets(get, set, porteursDeLaCotisation(get(), prix.cotisation, 'objets'), o.objet, o.nombre, source));
   return prendreLeFret(get, set, prix.fret);
 }
@@ -402,16 +401,21 @@ export function bienDuHeros(s: EtatDesConditions, heroId: string, sorte: string)
   return monde?.lieuEvalue === undefined ? undefined : etablissementsDesHeros(monde, [heroId], [sorte], monde.lieuEvalue)[0];
 }
 
-/** Ce qu'une somme paie (`motif`) et pour qui (`beneficiaires`, la part de chacun ; défaut : les payeurs). */
+/** Ce qu'une somme paie (`motif`) et pour qui (`beneficiaires`, la part de chacun ; défaut : les payeurs), sous la `source` qui en dit
+ *  les faits. */
 export interface Depense {
   motif: MotifDeDepense;
   beneficiaires?: Readonly<Record<string, Money>>;
+  source: SourceDuFait;
 }
+
+/** Ce qu'une cotisation a payé : la somme de chaque bourse débitée, et son fait d'argent. MyEdO/game#6850 */
+export interface Paiement { sommes: Record<string, Money>; faits: EntreeDuJournal[] }
 
 /** LDB 57 l.30-36 */
 function ecrireBourses(
   s: Jeu, idNeuf: FabriqueDId, montants: Record<string, (actuel: Money) => Money>,
-  cat: Catalogue, compte?: { beneficiaires: Readonly<Record<string, Money>>; motif: MotifDeDepense; sens: 1 | -1 },
+  cat: Catalogue, compte?: { beneficiaires: Readonly<Record<string, Money>>; motif: MotifDeDepense },
 ): ReturnType<typeof ecrireActeur> {
   const bourses: Record<string, ItemInstance> = {};
   for (const [id, montant] of Object.entries(montants)) {
@@ -423,7 +427,7 @@ function ecrireBourses(
   if (compte && MOTIFS_DE_DEPENSE[compte.motif]) {
     for (const [id, part] of Object.entries(compte.beneficiaires)) {
       const lu = membreParId(s, id);
-      if (lu && trainDeVieCompte(lu)) trains[id] = compterLaDepense(compteOuvert(lu, s.lastUpkeepDay), compte.sens * toBrass(part));
+      if (lu && trainDeVieCompte(lu)) trains[id] = compterLaDepense(compteOuvert(lu, s.lastUpkeepDay), toBrass(part));
     }
   }
   return ecrireActeur(s, [...new Set([...Object.keys(bourses), ...Object.keys(trains)])], (h) => {
@@ -437,15 +441,14 @@ function ecrireBourses(
 }
 
 /** Crédite la Bourse d'UN héros (atomique, jamais refusée — créditer ne peut pas échouer) ; ce que gagne une bête possédée
- *  va à son propriétaire, comme il paie pour elle (`cotisationDuPrix`). #7465 */
-export function creditBourse(get: Get, set: Set, heroId: string, m: Money): void {
-  const { forgerUnId, catalogue } = get();
-  set((s) => patchDuCredit(s, forgerUnId, { [possessionEnJeu(s, heroId)?.ownerId ?? heroId]: m }, undefined, catalogue));
+ *  va à son propriétaire, comme il paie pour elle (`cotisationDuPrix`) ; rend son fait d'argent, sous `source`. #7465 */
+export function creditBourse(get: Get, set: Set, heroId: string, m: Money, source: SourceDuFait): EntreeDuJournal[] {
+  return distributeCredit(get, set, m, source, soloPayer(possessionEnJeu(get(), heroId)?.ownerId ?? heroId, m));
 }
 
-/** Débite la Bourse d'UN héros pour la dépense `depense` — refusé (aucune mutation) si insolvable. Renvoie le succès. */
-export function debitBourse(get: Get, set: Set, heroId: string, m: Money, depense: Depense): boolean {
-  return payWithAllocation(get, set, { debits: { [heroId]: m }, ...depense });
+/** Débite la Bourse d'UN héros pour la dépense `depense` et rend son fait d'argent ; `null`, sans rien changer, s'il est insolvable. */
+export function debitBourse(get: Get, set: Set, heroId: string, m: Money, depense: Depense): EntreeDuJournal[] | null {
+  return payWithAllocation(get, set, { debits: soloPayer(heroId, m), ...depense });
 }
 
 /** Couture de CONSENTEMENT coop : un héros accepte-t-il d'être ponctionné par une cotisation de groupe ? Toujours
@@ -456,45 +459,44 @@ export function canDebitBourse(_heroId: string): boolean {
 
 /** Débite ATOMIQUEMENT plusieurs bourses pour UNE dépense (cotisation) — TOUT ou RIEN : si une seule bourse
  *  ponctionnée est insolvable OU refuse le consentement (`consent`, défaut `canDebitBourse`), AUCUNE n'est débitée et
- *  la fonction renvoie `false`. La dépense compte au train de vie de ses bénéficiaires (`Depense`). */
+ *  la fonction renvoie `null` ; sinon, le fait d'argent de chacune. La dépense compte au train de vie de ses bénéficiaires (`Depense`). */
 export function payWithAllocation(
   get: Get,
   set: Set,
   opts: Depense & { debits: Record<string, Money>; consent?: (heroId: string) => boolean },
-): boolean {
+): EntreeDuJournal[] | null {
   const consent = opts.consent ?? canDebitBourse;
   for (const [heroId, m] of Object.entries(opts.debits)) {
     const hero = membreParId(get(), heroId);
-    if (!hero || !consent(heroId) || !bourseCouvre([hero], m)) return false;
+    if (!hero || !consent(heroId) || !bourseCouvre([hero], m)) return null;
   }
-  const compte = { motif: opts.motif, beneficiaires: opts.beneficiaires ?? opts.debits, sens: 1 as const };
+  const compte = { motif: opts.motif, beneficiaires: opts.beneficiaires ?? opts.debits };
   const { forgerUnId, catalogue } = get();
   set((s) => ecrireBourses(s, forgerUnId, Object.fromEntries(Object.entries(opts.debits).map(([id, m]) => [id, (actuel: Money) => moneySub(actuel, m)!])), catalogue, compte));
-  return true;
+  return faitsDuMouvement(get(), opts.debits, -1, opts.source);
 }
 
 /** DÉPENSE DE GROUPE (péage, gages, cargaison) — LE défaut fidèle d'une dépense de bande, miroir DÉBIT
  *  de `distributeCredit` : elle réussit SSI le TOTAL du groupe suffit, jamais sur l'échec du héros fauché
- *  d'un split égal. Si `partyMoneyTotal < cost` → `false`, AUCUNE mutation ; sinon tire GLOUTONNEMENT le
+ *  d'un split égal. Si `partyMoneyTotal < cost` → `null`, AUCUNE mutation ; sinon tire GLOUTONNEMENT le
  *  coût des bourses (ORDRE du groupe, chaque héros jusqu'à son solde), ATOMIQUEMENT via `payWithAllocation`
  *  (l'allocation gloutonne est bâtie en cuivre par `toBrass`/`fromBrass`). Sans bénéficiaires, la dépense se
- *  répartit par tête sur les héros vivants du groupe (`perHead`). Renvoie l'allocation débitée, `null` sur refus. */
-export function payFromGroup(get: Get, set: Set, cost: Money, depense: Depense, cotisation?: Cotisation): Record<string, Money> | null {
+ *  répartit par tête sur les héros vivants du groupe (`perHead`). Renvoie le mouvement des bourses débitées, `null` sur refus. */
+export function payFromGroup(get: Get, set: Set, cost: Money, depense: Depense, cotisation?: Cotisation): Paiement | null {
   const porteurs = payeursDeLaCotisation(get(), cotisation);
   if (!bourseCouvre(porteurs, cost)) return null;
   const debits = debitsDesPorteurs(porteurs, toBrass(cost));
-  return payWithAllocation(get, set, { debits, motif: depense.motif,
-    beneficiaires: depense.beneficiaires ?? perHead(porteurs.filter((h) => !h.dead), cost) }) ? debits : null;
+  const faits = payWithAllocation(get, set, { ...depense, debits, beneficiaires: depense.beneficiaires ?? perHead(porteurs.filter((h) => !h.dead), cost) });
+  return faits && { sommes: debits, faits };
 }
 
 /** Paie `montant` au héros `heroId` de la cotisation de la compagnie `compagnie` qui le paie (`cotisationQuiPaieLeHeros`)
- *  au motif `motif` : ses porteurs débités (`payFromGroup`), puis le héros crédité (`creditBourse`) de `recu`, défaut tout le montant ; rend l'allocation
- *  débitée, `null` sans rien changer quand la cotisation ne couvre pas le montant. N'écrit rien au journal.
+ *  au motif `depense` : ses porteurs débités (`payFromGroup`), puis le héros crédité (`creditBourse`) de `recu`, défaut tout le montant ; rend les faits
+ *  d'argent, `null` sans rien changer quand la cotisation ne couvre pas le montant. N'écrit rien au journal.
  *  MyEdO/game#7017 ; MyEdO/game#7016 ; MyEdO/game#7018 */
-export function payerUnHerosDeLaCompagnie(get: Get, set: Set, compagnie: IdDeCompagnie, heroId: string, montant: Money, motif: MotifDeDepense, recu = montant): Record<string, Money> | null {
-  const debits = payFromGroup(get, set, montant, { motif }, cotisationQuiPaieLeHeros(get(), compagnie, heroId));
-  if (debits) creditBourse(get, set, heroId, recu);
-  return debits;
+export function payerUnHerosDeLaCompagnie(get: Get, set: Set, compagnie: IdDeCompagnie, heroId: string, montant: Money, depense: Pick<Depense, 'motif' | 'source'>, recu = montant): EntreeDuJournal[] | null {
+  const paye = payFromGroup(get, set, montant, depense, cotisationQuiPaieLeHeros(get(), compagnie, heroId));
+  return paye && [...paye.faits, ...creditBourse(get, set, heroId, recu, depense.source)];
 }
 
 /** `heroId`, à gages, porte-t-il lui-même le pot de la compagnie `compagnie` (`porteursDuPot`) : ce que les autres porteurs ne lui
@@ -506,35 +508,26 @@ const porteLePotQuiLePaie = (s: EtatDesRangs, compagnie: IdDeCompagnie, heroId: 
 export const refusDesGages = (s: EtatDesRangs, compagnie: IdDeCompagnie, heroId: string | undefined, montant: Money): RaisonDuRefus | null =>
   (porteLePotQuiLePaie(s, compagnie, heroId) ? null : refusDuMontant(s, montant, cotisationQuiPaieLeHeros(s, compagnie, heroId)));
 
-/** Paie `montant` de gages à `heroId` (`payerUnHerosDeLaCompagnie`) ; impayés par les autres porteurs du pot qu'il porte lui-même
- *  (`porteLePotQuiLePaie`), ils sont tenus pour payés, l'allocation vide. MyEdO/game#7875 */
-export const payerLesGagesDuHeros = (get: Get, set: Set, compagnie: IdDeCompagnie, heroId: string, montant: Money, recu = montant): Record<string, Money> | null =>
-  payerUnHerosDeLaCompagnie(get, set, compagnie, heroId, montant, 'gages', recu) ?? (porteLePotQuiLePaie(get(), compagnie, heroId) ? {} : null);
-
-/** Le fait d'argent de chaque héros de l'allocation `mouvement` (`payFromGroup`, `mouvementDeLaBourseDuGroupe`…), débitée
- *  (`signe` −1) ou créditée (1), sous `source`, dans l'ordre de l'allocation. */
-export const faitsDuMouvement = (s: Jeu, mouvement: Record<string, Money>, signe: 1 | -1, source: SourceDuFait): EntreeDuJournal[] =>
-  Object.entries(mouvement).map(([id, part]) => {
-    const heros = garanti(membreParId(s, id), id, 'héros d’une allocation de bourse');
-    return entreeDeFait(heros, faitDArgent(heros, signe * toBrass(part)), source);
-  });
-
-/** Le paiement `debits` encaissé par le héros `receveur`, crédité de `montant` : les faits d'argent des deux, sous `source` ;
- *  sans receveur, ceux des seuls débités. */
-export function encaisserLePaiement(get: Get, set: Set, debits: Record<string, Money>, receveur: { id: string; montant: Money } | undefined, source: SourceDuFait): EntreeDuJournal[] {
-  if (receveur) creditBourse(get, set, receveur.id, receveur.montant);
-  return [...faitsDuMouvement(get(), debits, -1, source), ...(receveur ? faitsDuMouvement(get(), { [receveur.id]: receveur.montant }, 1, source) : [])];
-}
-
-/** Les gages `montant` payés à `heros` sur l'allocation `debits` (`payerLesGagesDuHeros`) : chaque bourse débitée, la
- *  sienne créditée de `recu`, défaut tout le montant, puis sa paie ; sa seule paie sans débit ; rien pour un montant nul. LDB 75 l.5 */
-export function faitsDesGagesPayes(s: Jeu, debits: Record<string, Money>, heros: Combatant, montant: Money, recu = montant): EntreeDuJournal[] {
+/** Paie `montant` de gages à `heroId`, qui en touche `recu`, défaut tout le montant (`payerUnHerosDeLaCompagnie`), et rend les faits d'argent puis celui
+ *  de sa paie ; impayés par les autres porteurs du pot qu'il porte lui-même (`porteLePotQuiLePaie`), ils sont tenus pour payés, sa paie
+ *  seule dite ; rien à dire d'un montant nul ; `null` : impayés. LDB 75 l.5 ; MyEdO/game#7875 */
+export function payerLesGagesDuHeros(get: Get, set: Set, compagnie: IdDeCompagnie, heroId: string, montant: Money, recu = montant): EntreeDuJournal[] | null {
   const source = { entite: { kind: 'regle', id: REGLE_DES_GAGES }, libelle: t('ecran.gages') } as const;
+  const paye = payerUnHerosDeLaCompagnie(get, set, compagnie, heroId, montant, { motif: 'gages', source }, recu) ?? (porteLePotQuiLePaie(get(), compagnie, heroId) ? [] : null);
   const brass = toBrass(montant);
-  if (!brass) return [];
-  if (!Object.keys(debits).length) return [entreeDeFait(heros, faitDeGages(heros, brass))];
-  return [...faitsDuMouvement(s, debits, -1, source), entreeDeFait(heros, faitDArgent(heros, toBrass(recu)), source), entreeDeFait(heros, faitDeGages(heros, brass))];
+  if (!paye || !brass) return paye;
+  const heros = garanti(membreParId(get(), heroId), heroId, 'héros à gages');
+  return [...paye, entreeDeFait(heros, faitDeGages(heros, brass))];
 }
+
+/** Le fait d'argent de chaque héros de l'allocation `mouvement`, débitée (`signe` −1) ou créditée (1), sous `source`, dans l'ordre
+ *  de l'allocation : ce que rendent les portes de la bourse, et ce qu'un devis en annonce. PUR. */
+export const faitsDuMouvement = (s: Jeu, mouvement: Record<string, Money>, signe: 1 | -1, source: SourceDuFait): EntreeDuJournal[] =>
+  Object.entries(mouvement).flatMap(([id, part]) => {
+    if (!toBrass(part)) return [];
+    const heros = garanti(membreParId(s, id), id, 'héros d’une allocation de bourse');
+    return [entreeDeFait(heros, faitDArgent(heros, signe * toBrass(part)), source)];
+  });
 
 /** Répartit le débit dans l'ordre des porteurs jusqu'au montant, ou jusqu'à épuisement de leurs bourses. PUR. */
 export function debitsDesPorteurs(porteurs: readonly Combatant[], aDebiter: number): Record<string, Money> {
@@ -591,22 +584,19 @@ function prendreLesObjets(get: Get, set: Set, porteurs: readonly Combatant[], ob
 /** DRAINE le groupe pour une PERTE SCRIPTÉE (op `money` à `groupe`, négative) — GLOUTON PLAFONNÉ, miroir de
  *  `payFromGroup` mais jamais tout-ou-rien : une perte supérieure au total du groupe vide TOUTES les
  *  bourses (jusqu'à 0) au lieu d'être esquivée. Prend `min(cost, total)`, dans l'ORDRE du groupe. */
-export function drainGroup(get: Get, set: Set, cost: Money, cotisation?: Cotisation): Record<string, Money> {
+export function drainGroup(get: Get, set: Set, cost: Money, source: SourceDuFait, cotisation?: Cotisation): EntreeDuJournal[] {
   const debits = debitsDesPorteurs(porteursDeLaCotisation(get(), cotisation), toBrass(cost));
-  return Object.keys(debits).length && payWithAllocation(get, set, { debits, motif: 'perte' }) ? debits : {};
+  return (Object.keys(debits).length ? payWithAllocation(get, set, { debits, motif: 'perte', source }) : null) ?? [];
 }
 
 /** MOUVEMENT de la BOURSE DU GROUPE de `brass` sous de cuivre, sans bénéficiaire unique : un gain se répartit
- *  par tête (`distributeCredit`), une perte se draine (`drainGroup`, plafonnée). Couture unique de l'op `money` à
+ *  par tête (`distributeCredit`), une perte se draine (`drainGroup`, plafonnée) ; rend le fait d'argent de chacun, sous `source`. Couture unique de l'op `money` à
  *  `groupe`. */
-export function mouvementDeLaBourseDuGroupe(get: Get, set: Set, brass: number, cotisation?: Cotisation): Record<string, Money> {
-  if (brass < 0) return drainGroup(get, set, fromBrass(-brass), cotisation);
-  if (!(brass > 0)) return {};
+export function mouvementDeLaBourseDuGroupe(get: Get, set: Set, brass: number, source: SourceDuFait, cotisation?: Cotisation): EntreeDuJournal[] {
+  if (brass < 0) return drainGroup(get, set, fromBrass(-brass), source, cotisation);
+  if (!(brass > 0)) return [];
   const montant = fromBrass(brass);
-  const parts = partsDuGain(get(), montant, cotisation);
-  const credits = Object.fromEntries(Object.entries(parts).filter(([, part]) => toBrass(part) > 0));
-  distributeCredit(get, set, montant, credits);
-  return credits;
+  return distributeCredit(get, set, montant, source, partsDuGain(get(), montant, cotisation));
 }
 
 /** Qui touche pour la compagnie `id` : le premier debout de ses membres (`membresDebout`), à défaut le premier ; sous la règle
@@ -622,7 +612,7 @@ export function tresorierDeLaCompagnie(s: EtatDesRangs, id: IdDeCompagnie): Comb
 export function toucherPourLaCompagnie(get: Get, set: Set, id: IdDeCompagnie, montant: Money, source: SourceDuFait): EntreeDuJournal[] {
   const tresorier = tresorierDeLaCompagnie(get(), id);
   if (!tresorier) return [];
-  const recu = encaisserLePaiement(get, set, {}, { id: tresorier.id, montant }, source);
+  const recu = creditBourse(get, set, tresorier.id, montant, source);
   return [...recu, ...partagerLeGain(get, set, tresorier.id, toBrass(bourseOf(tresorier)))];
 }
 
@@ -634,30 +624,24 @@ export function partagerLeGain(get: Get, set: Set, heroId: string, avant: number
   const gain = place && regle('solde-des-hommes-de-main', s.catalogue) ? toBrass(bourseOf(place.heros)) - avant : 0;
   if (!place || gain <= 0) return [];
   const { [heroId]: sienne, ...parts } = partsDuGain(s, fromBrass(gain), { compagnie: compagnieDeLaPlace(s, place) });
-  const debit = soloPayer(heroId, fromBrass(gain - (sienne ? toBrass(sienne) : 0)));
-  if (!Object.keys(parts).length || !payWithAllocation(get, set, { debits: debit, motif: 'perte' })) return [];
-  const credits = Object.fromEntries(Object.entries(parts).filter(([, part]) => toBrass(part) > 0));
-  distributeCredit(get, set, fromBrass(gain), credits);
   const source = { libelle: t('bourse.partage') };
-  return [...faitsDuMouvement(get(), debit, -1, source), ...faitsDuMouvement(get(), credits, 1, source)];
+  const verse = Object.keys(parts).length ? debitBourse(get, set, heroId, fromBrass(gain - (sienne ? toBrass(sienne) : 0)), { motif: 'perte', source }) : null;
+  return verse ? [...verse, ...distributeCredit(get, set, fromBrass(gain), source, parts)] : [];
 }
 
 /** Crédite une somme, répartie par `allocation` (héros→montant) — défaut : PAR TÊTE (`partsDuGain`), reste
- *  au doyen. Miroir crédit de `payWithAllocation`. Un remboursement (`rembourse`) retire la dépense remboursée du
- *  train de vie de ses bénéficiaires. No-op si le groupe est vide. */
-export function distributeCredit(get: Get, set: Set, m: Money, allocation?: Record<string, Money>, rembourse?: Required<Depense>): void {
+ *  au doyen. Miroir crédit de `payWithAllocation`. No-op si le groupe est vide. Rend le fait
+ *  d'argent de chacun, sous `source`. */
+export function distributeCredit(get: Get, set: Set, m: Money, source: SourceDuFait, allocation = partsDuGain(get(), m)): EntreeDuJournal[] {
   const { forgerUnId, catalogue } = get();
-  const alloc = allocation ?? partsDuGain(get(), m);
-  if (!Object.keys(alloc).length) return;
-  set((s) => patchDuCredit(s, forgerUnId, alloc, rembourse, catalogue));
+  if (Object.keys(allocation).length) set((s) => patchDuCredit(s, forgerUnId, allocation, catalogue));
+  return faitsDuMouvement(get(), allocation, 1, source);
 }
 
 export function patchDuCredit(
-  s: Jeu, idNeuf: FabriqueDId, allocation: Record<string, Money>, rembourse?: Required<Depense>,
-  cat: Catalogue = catalogueDuProcessus(),
+  s: Jeu, idNeuf: FabriqueDId, allocation: Record<string, Money>, cat: Catalogue,
 ): ReturnType<typeof ecrireBourses> {
-  const compte = rembourse && { ...rembourse, sens: -1 as const };
-  return ecrireBourses(s, idNeuf, Object.fromEntries(Object.entries(allocation).map(([id, m]) => [id, (actuel: Money) => moneyAdd(actuel, m)])), cat, compte);
+  return ecrireBourses(s, idNeuf, Object.fromEntries(Object.entries(allocation).map(([id, m]) => [id, (actuel: Money) => moneyAdd(actuel, m)])), cat);
 }
 
 /** Allocation « un seul payeur » (achat personnel) — utilitaire pour `payWithAllocation`. */

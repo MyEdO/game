@@ -31,6 +31,7 @@ import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import { opsDuSort } from '../engine/spellspec';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const AU_CHOIX = 'talent-critique-au-choix-de-fixture';
 const AU_PLUS_BAS = 'qualite-critique-au-plus-bas-de-fixture';
@@ -69,7 +70,7 @@ function frapper(cat: Catalogue, opts: { talents?: string[]; qualites?: string[]
   const banc = ouvrirLeBanc({ catalogue: cat });
   const a = combattantDeTest({ id: 'a', kind: 'heros', pos: { x: 1, y: 1 }, talents: (opts.talents ?? []).map((talentId) => ({ talentId, times: 1 })) });
   const c = combattantDeTest({ id: 'c', kind: 'ennemi', pos: { x: 2, y: 1 } });
-  if (opts.pb !== undefined) c.wounds.current = opts.pb;
+  if (opts.pb !== undefined) poserLesBlessures(c, { ...c.wounds, current: opts.pb });
   const { invocateur = a.id, absent } = opts.benit ?? {};
   const pretre = combattantDeTest({ id: invocateur, kind: 'heros', pos: { x: 1, y: 3 } });
   const enJeu = invocateur === a.id || absent ? [a, c] : [a, c, pretre];

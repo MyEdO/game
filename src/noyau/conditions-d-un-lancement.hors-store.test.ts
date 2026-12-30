@@ -39,6 +39,7 @@ import { humanizeRefus } from './codex/refus';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const effet = (on: 'target' | 'caster', ...ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops } }) as Flow;
 const etat = (id: string, plus: object = {}): GameOp => ({ op: 'condition', id: { id }, ...plus }) as GameOp;
@@ -173,7 +174,7 @@ describe('la Condition de lancement ferme le sort avant son jet (LDB 43 l.115)',
     expect(castTargetBlock(banc.getState, H, SORTS.blesse, E)?.refus).toMatchObject({ motif: 'conditionDeLancement' });
     const admet = () => buildAiInput(E, banc.getState).spells.find((x) => x.id === SORTS.blesse.id)!.vise!(H);
     expect(admet()).toBe(false);
-    H.wounds.current = E.wounds.current = 1;
+    for (const c of [H, E]) poserLesBlessures(c, { ...c.wounds, current: 1 });
     expect([castTargetBlock(banc.getState, H, SORTS.blesse, E), admet()]).toEqual([null, true]);
   });
 

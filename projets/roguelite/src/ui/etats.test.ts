@@ -7,6 +7,7 @@ import { disponible, nouvellePartie, partir, type Heros } from '../jeu';
 import { causesDEtat, texteDeLEtat } from '../noyau';
 import { carteDeHeros, causeDEtat, etats } from './pieces';
 import { ecranDeLExpedition } from './lieux';
+import { poserLesBlessures } from '../../../../src/engine/characteristics';
 
 const inconscient = (h: Heros) => h.c.conditions.find((x) => x.id === COND.inconscient)!;
 /** Les aperçus (`apercuDe`) d'un fragment, dans l'ordre, décodés. */
@@ -17,14 +18,14 @@ describe('la cause d’un État, telle que le noyau la donne', () => {
     const h = nouvellePartie(3).roster[0];
     poserLEtat(h.c, COND.hemorragique, 1, catalogueDuProcessus(), { auteur: null });
     poserInconscientDeSaignement(h.c, null);
-    h.c.wounds.current = 3;
+    poserLesBlessures(h.c, { ...h.c.wounds, current: 3 });
     expect(causesDEtat(h.c, inconscient(h))).toHaveLength(1);
     expect(rendre(etats(h.c, catalogueDuProcessus()))).toContain(causeDEtat(h.c, inconscient(h)));
   });
 
   it('l’Inconscient d’un héros à 0 Blessure le dit', () => {
     const h = nouvellePartie(3).roster[0];
-    h.c.wounds.current = 0;
+    poserLesBlessures(h.c, { ...h.c.wounds, current: 0 });
     poserLEtat(h.c, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     expect(causesDEtat(h.c, inconscient(h))).toContain('À 0 Blessure.');
   });
@@ -40,7 +41,7 @@ describe('la cause d’un État, telle que le noyau la donne', () => {
 
   it('l’Inconscient qu’un effet repose à chaque Round (Colère des Dieux, Blessures restantes) dit cet effet', () => {
     const h = nouvellePartie(3).roster[0];
-    h.c.wounds.current = 1;
+    poserLesBlessures(h.c, { ...h.c.wounds, current: 1 });
     poserLEtat(h.c, COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     h.c.activeEffects = [...(h.c.activeEffects ?? []), {
       label: 'Purifier la chair', duration: { scale: 'rounds', left: 1 },

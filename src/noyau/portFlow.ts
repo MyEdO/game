@@ -111,7 +111,15 @@ import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { PlayerText } from '../i18n/playerText';
-import { entreeDeCompte, entreeDeDonnee, entreeDeRefus, entreeDeSansObjet, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import {
+  entreeDeCompte,
+  entreeDeDonnee,
+  entreeDeRefus,
+  entreeDeSansObjet,
+  type EntreeDuJournal,
+  type RaisonDuRefus,
+  type SourceDuFait,
+} from '../engine/journal';
 
 /** Une offre d'achat générée à l'escale (MDG 81 l.14-26) — Enc disponible + prix de base NOTÉ (le Vin fige son 3d10). */
 export interface PortOffer {
@@ -324,7 +332,7 @@ const achatDeLEtape = (step: CascadeStep): AchatAuPort => ({
  *  plafond DUR de surcharge (MDG 54 l.76), le prix (MDG 81 l.13-43), le refus (offre disparue, cale pleine, bourse
  *  insuffisante), la surcharge (MDG 54 l.71-76). SOURCE UNIQUE de l'annonce, de l'applier
  *  `PORT_BUY_BARGAIN_KIND` et du chemin sans marchandeur. PUR. */
-function decisionDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, a: AchatAuPort, issue: IssueDuNegoce): DecisionDuNegoce<{ port: PortState; vessel: CampaignVessel; offre: PortOffer; enc: number; prix: Money }> {
+function decisionDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, a: AchatAuPort, issue: IssueDuNegoce): DecisionDuNegoce<{ source: SourceDuFait; port: PortState; vessel: CampaignVessel; offre: PortOffer; enc: number; prix: Money }> {
   const port = s.port;
   const vessel = s.vessel;
   const offre = port?.offers.find((o) => o.cargoId === a.cargoId);
@@ -346,7 +354,7 @@ function decisionDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, a: AchatAuP
   ];
   const over = surchargeDuNavireDeCampagne(s, cat, enc);
   if (over.palierId) lignes.push(entreeDeDonnee({ category: 'vehicles', id: vessel.vehicleId }, { nature: 'caleSurchargee', palier: dataLabel(over.label), pct: over.ratioPct, m: over.mMod, dr: over.drDeManoeuvre }));
-  return { refus: false, port, vessel, offre, enc, prix, applique: [...lignes, ...entreesDuNegoce(issue, 'achat', prixAu)] };
+  return { refus: false, port, vessel, offre, enc, prix, source, applique: [...lignes, ...entreesDuNegoce(issue, 'achat', prixAu)] };
 }
 
 /** Conclut l'ACHAT décidé par `decisionDAchatAuPort` : débité, cargaison ajoutée à la cale, offre et altération
@@ -356,7 +364,7 @@ function conclureLAchatAuPort(get: Get, set: Set, a: AchatAuPort, issue: IssueDu
   if (d.refus) return d.applique;
   const { port: st, vessel, enc } = d;
   const cargo: CargoLot = { uid: get().forgerUnId('it'), cargoId: a.cargoId, enc, basePriceGold: a.basePrice };
-  payFromGroup(get, set, d.prix, { motif: 'cargaison' });
+  payFromGroup(get, set, d.prix, { motif: 'cargaison', source: d.source });
   set({
     vessel: { ...vessel, cargo: [...(vessel.cargo ?? []), cargo] },
     port: { ...st, offers: st.offers.map((o) => o.cargoId === a.cargoId ? { ...o, enc: o.enc - enc } : o).filter((o) => o.enc > 0) },
@@ -446,7 +454,7 @@ const prixDuMarchandageDeVenteAuPort = (s: Jeu, step: CascadeStep): PrixAu => {
 /** Le dénouement de la VENTE au Marchandage `issue`, lu sur l'état : le lot relu, son prix (`termesDeVenteAuPort`).
  *  SOURCE UNIQUE de l'étape de conclusion, qui l'affiche, et de son application. Le prix fait par le Marchandage est un
  *  fait de son étape (`appliqueDuMarchandageDeVente`). PUR. */
-function decisionDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, v: VenteAuPort, issue: IssueConclue): DecisionDuNegoce<{ vessel: CampaignVessel; lot: CargoLot; prix: Money; credits: Record<string, Money> }> {
+function decisionDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, v: VenteAuPort, issue: IssueConclue): DecisionDuNegoce<{ source: SourceDuFait; vessel: CampaignVessel; lot: CargoLot; prix: Money; credits: Record<string, Money> }> {
   const cale = lotALaCale(s, v.lotId);
   if (!cale) return refusDuNegoce([]);
   const { vessel, lot } = cale;
@@ -455,7 +463,7 @@ function decisionDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, v: VenteAu
   const prix = prixAu(issue.pct);
   const credits = partsDuGain(s, prix);
   const source = { libelle: t('port.actionSell') };
-  return { refus: false, vessel, lot, prix, credits, applique: [
+  return { refus: false, vessel, lot, prix, credits, source, applique: [
     ...entreesDuPrixTelQuel(issue),
     ...faitsDeCargaison(s, vessel.uid, [{ cargoId: lot.cargoId, enc: -v.sellEnc }], cargoTotalEnc(vessel.cargo ?? []) - v.sellEnc, source),
     ...faitsDuMouvement(s, credits, 1, source),
@@ -469,7 +477,7 @@ function conclureLaVenteAuPort(get: Get, set: Set, v: VenteAuPort, issue: IssueC
   if (d.refus) return d.applique;
   const { vessel, lot } = d;
   const nextCargo = v.sellEnc >= lot.enc ? (vessel.cargo ?? []).filter((l) => l.uid !== v.lotId) : (vessel.cargo ?? []).map((l) => l.uid === v.lotId ? { ...l, enc: l.enc - v.sellEnc } : l);
-  distributeCredit(get, set, d.prix, d.credits);
+  distributeCredit(get, set, d.prix, d.source, d.credits);
   set({ vessel: { ...vessel, cargo: nextCargo } });
   return d.applique;
 }
@@ -673,12 +681,12 @@ export function jeterAuPort(get: Get, set: Set, lotId: IdDeCargaison): void {
   const pct = garanti(termes.pct, lot.cargoId, 'pourcentage de bradage');
   const prix = prixBradeAuPort(lot, pct, termes.facteur);
   const nextCargo = (vessel.cargo ?? []).filter((l) => l.uid !== lotId);
-  const credits = mouvementDeLaBourseDuGroupe(get, set, toBrass(prix));
-  set({ vessel: { ...vessel, cargo: nextCargo } });
   const source = { libelle: t('ecran.marche.braderie') };
+  const credits = mouvementDeLaBourseDuGroupe(get, set, toBrass(prix), source);
+  set({ vessel: { ...vessel, cargo: nextCargo } });
   log(get, set, [
     ...faitsDeCargaison(get(), vessel.uid, [{ cargoId: lot.cargoId, enc: -lot.enc }], cargoTotalEnc(nextCargo), source),
-    ...faitsDuMouvement(get(), credits, 1, source),
+    ...credits,
   ]);
 }
 
@@ -842,9 +850,9 @@ function remplacerLeMateriel(get: Get, set: Set, quantites: QuantitesDeVivres): 
 export function avitaillerLeNavire(get: Get, set: Set, quantites: QuantitesDeVivres, tonneaux: number, carburants: QuantitesDeCarburant = {}): EntreeDuJournal[] {
   const devis = devisDAvitaillement(get(), quantites, tonneaux, carburants);
   if (devis.refus) { refuserGeste(get, set, devis.refus); return []; }
-  const debits = garanti(payFromGroup(get, set, devis.total, { motif: 'avitaillement' }), 'avitaillement', 'débit de l’avitaillement que le devis couvre');
-  remplacerLeMateriel(get, set, quantites);
   const source = { libelle: t('ecran.escale.avitailler') };
+  const paye = garanti(payFromGroup(get, set, devis.total, { motif: 'avitaillement', source }), 'avitaillement', 'débit de l’avitaillement que le devis couvre');
+  remplacerLeMateriel(get, set, quantites);
   const lines = [
     ...devis.vivres.flatMap(({ id }) => (quantites[id] ? ajouterDesRations(get, set, quantites[id], id, source) : [])),
     ...(tonneaux > 0 ? ajouterDeLEau(get, set, tonneaux, source) : []),
@@ -852,7 +860,7 @@ export function avitaillerLeNavire(get: Get, set: Set, quantites: QuantitesDeViv
       const enc = carburants[id];
       return enc ? embarquerLaCargaison(get, set, { cargoId: id, enc, basePriceGold: prixGold }, source) : [];
     }),
-    ...faitsDuMouvement(get(), debits, -1, source),
+    ...paye.faits,
   ];
   get().ecrireAuJournal(lines);
   return lines;

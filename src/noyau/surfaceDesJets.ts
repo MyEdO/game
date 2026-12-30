@@ -75,7 +75,7 @@ export function surfaceDeLEtape(get: Get, step: CascadeStep): Surface {
  * (`combatAuto.willAutoResolve`), au lieu de l'effacer. La TENUE, elle, est le même prédicat
  * (`sieges.tenuParUnHumain`).
  */
-export function surfaceDesEtapes(get: Get, steps: readonly CascadeStep[]): Surface {
+export function surfaceDesEtapes(get: Get<Jeu>, steps: readonly CascadeStep[]): Surface {
   const s = get();
   const tenus = steps.flatMap((st) => (deDuMondeDOffice(s, st) ? [] : porteursDeLEtape(st).filter((id) => tenuParUnHumain(s, id) || relanceOfferte(s, st, id))));
   // MOMENT PARTAGÉ : une étape qui DÉCLARE `groupOwner` SANS rangées (l'incantation d'un ennemi,

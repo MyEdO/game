@@ -12,6 +12,7 @@ import { ciblePsy, refDeCible } from '../engine/psych/ciblage';
 import { entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { groupesPercus } from '../engine/groups';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -127,7 +128,7 @@ describe('Psychologie IA (Terreur au début du Round, LDB 21 l.9, l.54-56)', () 
     E.traits = [...(E.traits ?? []), { id: 'belliqueux' }];
     poserLElan(E, 2);
     const rival = banc.getState().battle!.combatants.find((c) => c.kind === 'ennemi' && c.id !== E.id)!;
-    rival.dead = false; rival.wounds = blessuresDeBase(10, 10, rival); poserLElan(rival, 0); rival.pos = { x: 12, y: 10 };
+    rival.dead = false; poserLesBlessures(rival, blessuresDeBase(10, 10, rival)); poserLElan(rival, 0); rival.pos = { x: 12, y: 10 };
     E.engagedWith = [rival.id]; rival.engagedWith = [E.id]; // camarades qui en viennent aux mains
     banc.setState({ battle: { ...banc.getState().battle! } });
     openRoundStartPsych(banc.getState, banc.setState);

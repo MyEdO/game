@@ -21,6 +21,7 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, lancerLAttaque } from './attaque.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -316,7 +317,7 @@ describe('Gratuite qui balaie : l’Action d’origine au bout de la chaîne (#1
 /** Un attaquant mis HORS DE COMBAT pendant son propre coup n'enchaîne rien : ni balayage
  *  (LDB 14 l.9, LDB 85 l.362), ni 2ᵉ frappe (LDB 10 l.763-769). */
 describe('Suite d’un coup dont l’attaquant est hors de combat', () => {
-  const horsDeCombat = (enemy: Combatant) => { enemy.wounds.current = 0; (enemy as { dead?: boolean }).dead = true; };
+  const horsDeCombat = (enemy: Combatant) => { poserLesBlessures(enemy, { ...enemy.wounds, current: 0 }); (enemy as { dead?: boolean }).dead = true; };
 
   it('aucun maillon de balayage ne s’ouvre', () => {
     const { enemy, heros } = setup(false, 2);
@@ -382,7 +383,7 @@ describe('Héros qui balaie sur une gratuite : l’Action d’origine au bout de
     const { h, e2 } = setupHeros();
     banc.setState({ pendingCleave: { attackerId: 'h', hitIds: ['e1'], count: 0, fm: false, restitution: { prevActed: false } } });
     banc.setState({ battle: { ...banc.getState().battle!, acted: true } });
-    h.wounds.current = 0; (h as { dead?: boolean }).dead = true;
+    poserLesBlessures(h, { ...h.wounds, current: 0 }); (h as { dead?: boolean }).dead = true;
     jouerLApresCoup(banc.getState, banc.setState, { attackerId: 'h', targetId: e2.id, weapon: sword, res: toucheDuHeros(false),
       suite: { passe: PASSE, restitution: { prevActed: false }, enchainement: { mode: 'balayage', wasChain: true } }, depuis: 'oupsAttaquant' });
     const st = banc.getState();

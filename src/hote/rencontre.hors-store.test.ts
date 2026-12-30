@@ -20,6 +20,7 @@ import { REPORT_DE_COMBATTANT } from '../engine/persistence';
 import { EVT, fenetreDuJeu, footprintN, type Cadence, type Combatant, type ResultatDeLAppel } from '../noyau/index';
 import { cadence } from '../engine/cadence';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { poserLesBlessures } from '../engine/characteristics';
 
 /** La rencontre `id` des créatures `ennemis`, à l'est de l'arène. */
 const rencontre = (id: string, ennemis: readonly string[]): EncounterSpec => ({ id, enemies: ennemis.map((creature, i) => ({ creature: { id: creature }, pos: { x: 11, y: 2 + 2 * i } })) });
@@ -216,7 +217,7 @@ it('rejoue la graine 1028 du roguelite : les cavaliers fuient par un trajet cont
         qualities: [], enc: 1, equipped: true,
       }],
     });
-    c.wounds = blessuresDeBase(p.max, p.actuel, c);
+    poserLesBlessures(c, blessuresDeBase(p.max, p.actuel, c));
     recomputeLoadout(c);
     return c;
   });

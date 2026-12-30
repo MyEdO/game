@@ -10,7 +10,7 @@ import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE } from './mond
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { nomDe } from '../engine/nom';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
@@ -43,7 +43,7 @@ describe('marchand.reparer dit la dépense et l’objet remis en état par leurs
     const scene = emptyScene('echoppe-de-fixture', 4, 4);
     scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: PERSONNAGE_DE_SCENE }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: 'artisan-de-fixture' }, settlement: 'ville', guild: false, marketMode: 'sans-disponibilite', tenirComptes: false } });
     banc.setState({ party: [h], scene });
-    creditBourse(banc.getState, banc.setState, 'h1', { gold: 5, silver: 0, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, 'h1', { gold: 5, silver: 0, brass: 0 });
     banc.getState().ouvrirLeMarchand('pnj');
     const entrees = capterLesEntrees(banc);
     banc.getState().fenetreChoisir('marchand', 'reparer', 'l1');

@@ -92,6 +92,7 @@ import {
   type Projection,
   type ProprietaireDeLaFenetre,
 } from '../../src/hote/projection';
+import { libelleDeLaValeur, proseDe } from '../../src/hote/proseDeRangee';
 import { refusDeRendreLaVisite } from '../../src/hote/tour';
 import type { IdDeLieu } from '../../src/lib/idDeLieu';
 import { avecSigne } from '../../src/lib/avecSigne';
@@ -197,7 +198,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
   const cles = new Set(fenetre.etape.choix);
   const choixNommes = etape?.options
     ?.filter(({ key }) => cles.has(key))
-    .map(({ key, label, refus, detail }) => ({ key, label: `${label}${refus ? ` · fermé : ${humanizeRefus(refus, catalogueDu(etat))}` : ''}`, ...(detail ? { detail } : {}) }));
+    .map(({ key, label, rangee, refus, detail }) => ({ key, label: `${libelleDeLaValeur({ libelle: label, rangee })}${refus ? ` · fermé : ${humanizeRefus(refus, catalogueDu(etat))}` : ''}`, ...(detail ? { detail } : {}) }));
   return { ...projection, fenetre: { ...fenetre, question: etape?.label, choixNommes } };
 }
 
@@ -322,7 +323,7 @@ function texteDuDeDeLigne(l: LigneDeJet): string {
       const verdict = l.jet.sansDe ? t('jet.reussiteDOffice') : l.jet.stupefiant ? libelleDuStupefiant(l.jet.verdict) : l.jet.verdict === 'reussite' ? 'réussi' : 'raté';
       return `${sujet} ${l.jet.d100}/${l.cible ?? '—'}${dr} ${verdict}${l.jet.ecarte === undefined ? '' : ` ${t('ecran.jet.deEcarte')} : ${l.jet.ecarte}`}${sources}`;
     }
-    case 'table': return `${qui}${l.table} ${l.jet ? `${l.jet.d100} (${l.jet.effectif}) : ${l.jet.ligne}` : 'à tirer'}`;
+    case 'table': return `${qui}${l.table} ${l.jet ? `${l.jet.d100} (${l.jet.effectif}) : ${proseDe(l.jet.ligne)}` : 'à tirer'}`;
     case 'de': return `${qui}${l.de} ${l.jet ? `${l.jet.naturel} → ${l.jet.total}${l.jet.lecture ? ` : ${l.jet.lecture}` : ''}` : 'à jeter'}`;
   }
 }

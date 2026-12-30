@@ -33,6 +33,7 @@ import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
 import { startDisengage } from './rompreLeContact';
 import { etapeTenue } from './rompreLeContact.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const combattant = (banc: Banc, id: string): Combatant => inBattleId(banc.getState().battle, id)!;
 const ennemis = (banc: Banc): Combatant[] => banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi');
@@ -300,7 +301,7 @@ describe('la rencontre où mène une poursuite de scène (LDB 15 l.94 ; CRB 032 
     naitreDOffice(banc.getState);
     for (const id of ['h1', 'h2']) banc.getState().recruterLeHeros(engage(id, undefined, catalogue));
     const coureur = spawnEnemy({ ref: 'mutant' }, 'foe-1', undefined, sourceDeLaGraine, undefined, catalogue);
-    coureur.wounds.current -= 3;
+    poserLesBlessures(coureur, { ...coureur.wounds, current: coureur.wounds.current - 3 });
     poserLEtat(coureur, COND.extenue, 2, catalogue);
     banc.getState().lancerLeCombat('enc-mutants', undefined, { poursuite: { rejoints: false, fuyards: [], poursuivants: [], abandonnes: [], fiches: [coureur], ...verdict } });
     return banc;

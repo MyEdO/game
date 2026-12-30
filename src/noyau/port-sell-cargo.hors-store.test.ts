@@ -9,7 +9,8 @@ import { poserLEtat } from '../engine/conditions';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { setRule } from '../engine/policy';
-import { partyMoneyTotal, creditBourse } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { sellChance, type PortProfile } from '../engine/seaVoyage';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { entreeDeRefus } from '../engine/journal';
@@ -168,7 +169,7 @@ function setupBuy(party: Combatant[], offerEnc = 20, basePrice = 10): void {
     journal: [],
     pendingCascade: null,
   } as never);
-  if (party.length) creditBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 }); // bourse du groupe (SOCLE POSSESSIONS #531)
+  if (party.length) verserEnBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 }); // bourse du groupe (SOCLE POSSESSIONS #531)
 }
 
 describe('l’achat de cargaison au port — Marchandage d’achat SURFACÉ par cascade openRoll (#266)', () => {

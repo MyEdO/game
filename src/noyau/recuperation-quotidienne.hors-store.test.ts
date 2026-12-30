@@ -16,6 +16,7 @@ import { applyEffects } from './effets/effets';
 import { openCombatEndCascade } from './combat/finDeCombat';
 import { openRestNight, sleepParty, type PendingRest } from './restFlow';
 import { jetsDeCompetence } from '../engine/journal.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const cat = catalogueDuJeu5e();
 const { regles: _regles, ...livre } = livreDe(cat);
@@ -120,7 +121,7 @@ describe('Résistance en fin de journée', () => {
 
   it('la récupération d’office s’arrête au plafond avant le prochain jour', () => {
     const { get, set } = banc(aube);
-    get().party[0].wounds.current = get().party[0].wounds.max - 1;
+    poserLesBlessures(get().party[0], { ...get().party[0].wounds, current: get().party[0].wounds.max - 1 });
     lesDesA(5, 1, () => {
       sleepParty(get, set, 2, { fedDaily: 'offert' });
       expect(draineEtapes(get, 40).map((e) => e.kind)).toEqual(['recuperation']);
@@ -142,7 +143,7 @@ describe('Résistance en fin de journée', () => {
   it('résout les plaies du second porteur avant les deux récupérations et applique le plafond à jour', () => {
     const { get, set } = banc(minuit - 1);
     const autre = { ...blesse(), id: 'p', plaieOuverte: true };
-    autre.wounds.current = autre.wounds.max - 1;
+    poserLesBlessures(autre, { ...autre.wounds, current: autre.wounds.max - 1 });
     feedFromMeal(autre);
     set({ party: [...get().party, autre] });
     get().avancerLeTemps(1);
@@ -206,13 +207,13 @@ describe('Résistance en fin de journée', () => {
     const catalogue = composer(livre, { coeur: '5e', regles: { 'voyage-privation-de-sommeil': false } });
     const { getState: get, setState: set } = ouvrirLeBanc({ catalogue, cadence: 'manuel', desFixes: true });
     const h = blesse();
-    h.wounds.current = h.wounds.max;
+    poserLesBlessures(h, { ...h.wounds, current: h.wounds.max });
     feedFromMeal(h);
     const reserve = [{ ...blesse(), id: 'repas' }, { ...blesse(), id: 'faim' }];
     feedFromMeal(reserve[0]);
     const fiche = blesseDeTest(1, { id: 'p', kind: 'pnj' });
-    fiche.wounds.current = fiche.wounds.max - 1;
-    reserve[0].wounds.current = reserve[0].wounds.max - 2;
+    poserLesBlessures(fiche, { ...fiche.wounds, current: fiche.wounds.max - 1 });
+    poserLesBlessures(reserve[0], { ...reserve[0].wounds, current: reserve[0].wounds.max - 2 });
     set({ party: [h], gameTime: minuit - 1, lastUpkeepDay: 0, lastNightDay: 0,
       compagnies: [{ ...get().compagnies[0], reserve: reserve.map((heros) => ({ heros, lieu: null })) }],
       fichesDesPnj: [{ sceneId: 'ailleurs', fiche }],
@@ -222,7 +223,7 @@ describe('Résistance en fin de journée', () => {
       expect(get().deferredUpkeepQueue.filter((e) => e.kind === 'recuperation').flatMap((e) => e.participants?.map((row) => row.id))).toEqual(['repas', 'p']);
       for (const patient of [get().pnjsHeberges[0].fiche, get().compagnies[0].reserve[0].heros]) {
         expect(applyHealWounds(patient, 1, [], {}, catalogue)).toBe(1);
-        patient.wounds.current -= 3;
+        poserLesBlessures(patient, { ...patient.wounds, current: patient.wounds.current - 3 });
       }
       openCombatEndCascade(get, set, 'victoire');
       draineEtapes(get, 40, () => 1);
@@ -237,7 +238,7 @@ describe('Résistance en fin de journée', () => {
   it('le héros piloté hors de la file garde la main sur son jet de fin de rencontre', () => {
     const { get, set } = banc(minuit - 1, composer(livre, { coeur: '5e', regles: { 'voyage-privation-de-sommeil': false } }));
     const present = { ...blesse(), id: 'autre' };
-    present.wounds.current = present.wounds.max;
+    poserLesBlessures(present, { ...present.wounds, current: present.wounds.max });
     feedFromMeal(present);
     set({ party: [...get().party, present],
       battle: { combatants: [structuredClone(present)], order: [present.id], turn: 0, round: 1, log: [], over: null } as never });
@@ -279,15 +280,15 @@ describe('Résistance en fin de journée', () => {
     const catalogue = composer(livre, { coeur: '5e', regles: { 'combat-aa-blessures': 'aa', 'voyage-privation-de-sommeil': false } });
     const { get, set } = banc(minuit - 1, catalogue);
     const combattant = structuredClone(get().party[0]);
-    combattant.wounds.current = combattant.wounds.max - 2;
+    poserLesBlessures(combattant, { ...combattant.wounds, current: combattant.wounds.max - 2 });
     set({ battle: { combatants: [combattant], order: ['h'], turn: 0, round: 1, log: [], over: null } as never });
     get().avancerLeTemps(1);
-    combattant.wounds.current--;
+    poserLesBlessures(combattant, { ...combattant.wounds, current: combattant.wounds.current - 1 });
     feedFromMeal(combattant);
     set({ gameTime: 2 * minuit - 1 });
     get().avancerLeTemps(1);
     expect(applyHealWounds(combattant, 1, [], {}, catalogue)).toBe(1);
-    combattant.wounds.current -= 3;
+    poserLesBlessures(combattant, { ...combattant.wounds, current: combattant.wounds.current - 3 });
     set({ battle: structuredClone(get().battle), deferredUpkeepQueue: structuredClone(get().deferredUpkeepQueue) });
     openCombatEndCascade(get, set, 'victoire');
     expect(draineEtapes(get, 40, () => 1).filter((e) => e.kind === 'recuperation').map((e) => e.meta?.day)).toEqual([1, 2]);
@@ -298,14 +299,14 @@ describe('Résistance en fin de journée', () => {
   it.each([[1, 0], [1, 1], [2, 1], [2, 7]])('en combat, manque de %i PB à minuit, soin de %i puis 3 nouvelles pertes', (manque, soin) => {
     const { get, set } = banc(minuit - 1, composer(livre, { coeur: '5e', regles: { 'voyage-privation-de-sommeil': false } }));
     const combattant = structuredClone(get().party[0]);
-    get().party[0].wounds.current = combattant.wounds.max;
-    combattant.wounds.current = combattant.wounds.max - manque;
+    poserLesBlessures(get().party[0], { ...get().party[0].wounds, current: combattant.wounds.max });
+    poserLesBlessures(combattant, { ...combattant.wounds, current: combattant.wounds.max - manque });
     set({ battle: { combatants: [combattant], order: ['h'], turn: 0, round: 1, log: [], over: null } as never });
     get().avancerLeTemps(1);
     expect(get().deferredUpkeepQueue.map((e) => e.kind)).toContain('recuperation');
     expect(get().pendingCascade).toBeNull();
     if (soin) expect(applyHealWounds(combattant, soin, [], {}, cat)).toBe(Math.min(soin, manque));
-    combattant.wounds.current -= 3;
+    poserLesBlessures(combattant, { ...combattant.wounds, current: combattant.wounds.current - 3 });
     openCombatEndCascade(get, set, 'victoire');
     expect(get().deferredUpkeepQueue).toHaveLength(0);
     expect(draineEtapes(get, 40, () => 1).filter((e) => e.kind === 'recuperation')).toHaveLength(1);

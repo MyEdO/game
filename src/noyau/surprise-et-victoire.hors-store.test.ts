@@ -51,10 +51,10 @@ describe('Surprise (LDB 14 l.202 ; AA 84 l.21)', () => {
   it.each([['à la lame', MELEE], ['à l’arc', ARC]])('attaquer %s un ennemi Surpris donne +1, au héros comme à l’adversaire ; sur un autre, rien', (_cas, arme) => {
     const { H, E } = duel();
     for (const [attaquant, cible] of [[H, E], [E, H]]) {
-      applyIncomingAdvantage(g, attaquant, cible, arme);
+      applyIncomingAdvantage(g, banc.setState, attaquant, cible, arme);
       expect(elanDe(attaquant)).toBe(0);
       surprendre(cible);
-      applyIncomingAdvantage(g, attaquant, cible, arme);
+      applyIncomingAdvantage(g, banc.setState, attaquant, cible, arme);
       expect([elanDe(attaquant), attaquant.gainedAdvThisRound]).toEqual([1, true]);
     }
   });
@@ -75,7 +75,7 @@ describe('Surprise (LDB 14 l.202 ; AA 84 l.21)', () => {
     const { H, E } = duel(true);
     surprendre(E);
     expect(previewAttack(g, H, E).target).toBe(previewAttack(g, H, { ...E, conditions: [] }).target + 20);
-    applyIncomingAdvantage(g, H, E, MELEE);
+    applyIncomingAdvantage(g, banc.setState, H, E, MELEE);
     expect(g().battle!.advantagePools).toEqual({ allies: 1, adversaires: 0 });
   });
 

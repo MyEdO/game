@@ -33,6 +33,7 @@ import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { fuirSousLeCoup, prendreLaVoie } from './rompreLeContact.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -96,7 +97,7 @@ describe('#1262 lot 5b — CHOIX : la charge de l’applier voyage par la décla
     const { H, E } = combat(1, 7, [0]);
     const hero = H[0];
     hero.armour = PA(3); // PA déviable partout : le choix Dévier/Subir s'offre quelle que soit la loc tirée
-    hero.wounds = blessuresDeBase(40, 40, hero);
+    poserLesBlessures(hero, blessuresDeBase(40, 40, hero));
     seedBattleRng(5);
     applyCoupCritiqueSec(banc.getState, banc.setState, hero, 33, 'double', { attackerId: E[0].id, weapon: 'Hache' }, [], E[0], instantaneAvantLeCoup(hero));
     tirerLesLocalisations(banc.getState);

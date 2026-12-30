@@ -33,6 +33,7 @@ import { chooseEnemyAction } from '../monde/ai';
 import { runCombatHooks } from '../combatHooks';
 import { faitsDeLArmeAdverse, fireTriggers } from '../triggeredEffects';
 import { tirerLesVents } from './roundHooks';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 let banc: Banc;
 let H: Combatant[];
@@ -46,7 +47,7 @@ function ouvrir(ennemis: number, coeur?: '5e'): void {
   for (const c of [...H, ...E]) {
     c.traits = []; c.talents = []; c.skills = [];
     c.characteristics = { ...c.characteristics, 'capacite-de-combat': 50, agilite: 30, endurance: 30 };
-    c.wounds = blessuresDeBase(100, 100, c);
+    poserLesBlessures(c, blessuresDeBase(100, 100, c));
     c.fate = 0;
     poserLElan(c, 1);
   }
@@ -245,7 +246,7 @@ describe('la renaissance du phénix (SWC 06 l.85)', () => {
   const mourir = (c: Combatant, d10: number, d100: number) => lesDesA(d10, d100, () => {
     const mort = reluDans(g, c);
     mort.dead = true;
-    mort.wounds.current = 0;
+    poserLesBlessures(mort, { ...mort.wounds, current: 0 });
     constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
     draineCascade(banc.getState);
   });

@@ -32,7 +32,7 @@ import { t } from '../i18n';
 import { isStructure } from './structures';
 import { possesses } from './skills';
 import { traitALaCapacite, traitCapability } from './traits/dispatch';
-import { blessuresDeFeu, bornerLesBlessuresDeFeu } from './characteristics';
+import { blessuresDeFeu, bornerLesBlessuresDeFeu, poserLesBlessures } from './characteristics';
 import { objetDuTrapping } from './items/gabarit';
 import { unitesDeLObjet } from './items/inventaire';
 import { nomDe } from './nom';
@@ -459,6 +459,15 @@ export function cappedHealAmount(target: Combatant, delta: number, cat: Catalogu
   return Math.min(cap, before + delta) - before;
 }
 
+/** Rend à `c` toutes ses Blessures, sans Test ni plafond, et le dit dans `a`. ADE II 26-29 ; MyEdO/game#6884 */
+export function retablir(c: Combatant, a: Applique): void {
+  const rendues = c.wounds.max - c.wounds.current;
+  if (rendues <= 0) return;
+  const { deFeu: _, perduesSousZero: _1, ...reste } = c.wounds;
+  poserLesBlessures(c, { ...reste, current: c.wounds.max });
+  a.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: rendues }));
+}
+
 /** SOURCE UNIQUE de gain de Blessures (mutation), plafonné par `cappedHealAmount`. LDB 18 l.15 ; LDB 62 l.248 ;
  *  LDB 16 l.107 ; AA 42 l.9 ; CRB 042 l.57. Émet dans `a`, dans l'ordre, le fait de Blessures des PB réellement regagnés (0 pour un soin qui
  *  n'apporte rien, rien d'un drain vain), ceux de l'Hémorragie retirée et de sa sortie, ceux du réveil et
@@ -472,7 +481,7 @@ export function applyHealWounds(
   if (delta < 0) return -perdre(target, { blessures: -delta, lieu: 'corps', auteur: null, mitigation: 'sans' }, a);
   const facteur = opsDuPorteur(target, 'gainMultiplie', cat).reduce((n, o) => (o.soin ? n * o.facteur : n), 1); // VDM 11 l.27
   const healed = cappedHealAmount(target, delta * facteur, cat, limites);
-  target.wounds.current += healed;
+  poserLesBlessures(target, { ...target.wounds, current: target.wounds.current + healed });
   if (healed > 0) {
     bornerLeReleveDExposition(target); // MSRC 10 l.115
     bornerLesBlessuresDeFeu(target); // LDB 85 l.298

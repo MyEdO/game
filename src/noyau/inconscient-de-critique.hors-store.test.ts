@@ -13,7 +13,7 @@ import { seedBattleRng } from './battleRng';
 import { createHero } from '../engine/character';
 import { stacks, tickDeath, COND, poserLEtat, retirerLEtat } from '../engine/conditions';
 import { suffocationTick } from '../engine/suffocation';
-import { bonus, effectiveChar } from '../engine/characteristics';
+import { bonus, effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { testScene } from '../scenes/test-fixture';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
@@ -55,7 +55,7 @@ describe('Inconscient d’une Critique (LDB 18 l.53)', () => {
     const id = enCombat();
     jouer([INCONSCIENT_DE_CRITIQUE]);
     const c = auCombat(id);
-    c.wounds.current = 0;
+    poserLesBlessures(c, { ...c.wounds, current: 0 });
     for (let i = 0; i <= bonus(effectiveChar(c, 'endurance')); i++) tickDeath(c, []);
     clore();
     expect(stacks(auGroupe(id), COND.inconscient)).toBe(1);
@@ -65,7 +65,7 @@ describe('Inconscient d’une Critique (LDB 18 l.53)', () => {
     const id = enCombat();
     jouer([INCONSCIENT_DE_CRITIQUE]);
     const c = auCombat(id);
-    c.wounds.current = 1;
+    poserLesBlessures(c, { ...c.wounds, current: 1 });
     c.activeEffects = [...(c.activeEffects ?? []), { label: 'Étranglement', bonus: 0, duration: { scale: 'rounds', left: 8 }, suffocates: true } as never];
     suffocationTick(c);
     expect(c.wounds.current).toBe(0);

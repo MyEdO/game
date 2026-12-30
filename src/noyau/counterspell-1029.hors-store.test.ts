@@ -22,6 +22,7 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { voileDuLieu } from './meteoDuLieu';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -62,7 +63,7 @@ function setup() {
     e.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 15 }];
     e.spells = ['carreau'];
   }
-  heroes.forEach((h, i) => { h.pos = { x: 10, y: 10 + i }; h.wounds = blessuresDeBase(99, 99, h); });
+  heroes.forEach((h, i) => { h.pos = { x: 10, y: 10 + i }; poserLesBlessures(h, blessuresDeBase(99, 99, h)); });
   E.pos = { x: 12, y: 10 };
   if (E2) E2.pos = { x: 12, y: 11 };
   banc.setState({ battle: { ...b }, pendingCascade: null });

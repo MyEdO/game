@@ -45,7 +45,7 @@ import { t as tr } from '../../i18n';
 import { ouvrirLaFenetreDuDestin } from './hitModifiers';
 import type { Combatant } from '../../engine/types';
 import { groupAdvantage } from '../../engine/advantagePool';
-import { elanDe, partenaireDElan, perdreLElan, porteLaReserve } from '../../engine/elan';
+import { direLElan, partenaireDElan, perdreLElan, porteLaReserve } from '../../engine/elan';
 import { passerLeRoundDesInfluences } from '../../engine/influence';
 import { decayEngagement, isEngagedWith } from '../../engine/engagement';
 import { crochetsDeBlessure } from './perteHorsCoup';
@@ -338,8 +338,12 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   for (const c of battle.combatants) {
     if (porteLaReserve(c)) {
       const corps = [c, partenaireDElan(c)].filter((x) => x !== undefined);
-      if (!groupAdvantage(catalogue) && !isOutOfAction(c, catalogue) && elanDe(c) > 0 && !corps.some((x) => x.gainedAdvThisRound)) perdreLElan(c, 1, 'finDeRound', catalogue);
-      if (!corps.some((x) => x.meleeThisRound?.length)) perdreLElan(c, 'tout', 'pauseDuCombat', catalogue);
+      const dits = [
+        ...(!groupAdvantage(catalogue) && !isOutOfAction(c, catalogue) && !corps.some((x) => x.gainedAdvThisRound) ? direLElan(c, perdreLElan(c, 1, 'finDeRound', catalogue)) : []),
+        ...(corps.some((x) => x.meleeThisRound?.length) ? [] : direLElan(c, perdreLElan(c, 'tout', 'pauseDuCombat', catalogue))),
+      ];
+      const vivante = garanti(get().battle, undefined, 'combat en fin de Round');
+      vivante.log = prolonger(get(), vivante.log, evLines(dits, 'detail', c.id));
     }
     passerLeRoundDesInfluences(c); // LDB 09 l.108, l.219
     c.partDeSort = undefined;

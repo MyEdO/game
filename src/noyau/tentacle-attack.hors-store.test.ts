@@ -14,7 +14,7 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 import { armeDeLaGratuite, attackWeaponOf } from './combat/arme';
 import { spawnEnemy, statblockToCombatant } from './monde/spawn';
 import { findTrappingById } from '../data/index';
-import { forceDuPorteur } from '../engine/characteristics';
+import { forceDuPorteur, poserLesBlessures } from '../engine/characteristics';
 import { effectiveWeaponDamage } from '../engine/weaponDamage';
 import { sourceDeLaGraine } from './rollSeam';
 import { mutationAuxDes } from '../engine/mutationsDeTest.testkit';
@@ -71,7 +71,7 @@ describe('Attaque gratuite de Tentacule (store)', () => {
     const E = enemies[0];
     H.pos = { x: 10, y: 10 };
     E.pos = { x: 11, y: 10 };
-    E.wounds = blessuresDeBase(30, 30, E);
+    poserLesBlessures(E, blessuresDeBase(30, 30, E));
     E.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     if (withTentacle) {
       attacherLaMutation(H, mutTentacule(), [], []);

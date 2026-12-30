@@ -30,6 +30,7 @@ import { poserLAltitude } from './monde/shipPostes';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { batteryBlock } from './targetingModes';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const CAT = catalogueDuBanc();
 const [TUBE, TORPILLE, SURE] = ['tube-lance-torpilles', 'torpille-du-nautilus', 90];
@@ -174,7 +175,7 @@ describe('la torpille coincée (DPG 30 l.167)', () => {
     rater(90);
     finDuRound();
     expect([etatDuTube().minuterie?.rounds, manque('nautilus')]).toEqual([1, 0]);
-    lu('nautilus').wounds = { ...lu('nautilus').wounds, current: 0 };
+    poserLesBlessures(lu('nautilus'), { ...lu('nautilus').wounds, current: 0 });
     finDuRound();
     expect(etatDuTube()).toEqual({ chargee: false, stock: 1, minuterie: undefined });
     const critiques = journal().flatMap((e) => (e.sorte === 'critiqueDeNavire' ? [e.critique] : []));

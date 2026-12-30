@@ -25,7 +25,7 @@ import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { faitsDesGagesPayes, payerLesGagesDuHeros } from './bourseFlow';
+import { payerLesGagesDuHeros } from './bourseFlow';
 import { porteursDuPot, type EtatDesRangs } from './lieutenants';
 import {
   compagnieDeLaPlace,
@@ -138,8 +138,8 @@ export function reglerLesGages(get: Get, set: Set, jour: number): { entree: Entr
     const compagnie = compagnieDeLaPlace(get(), place), duGroupe = get().compagnieDuGroupe;
     const dire = (...entrees: EntreeDuJournal[]) => faits.push(...entrees.map((entree) => ({ entree, compagnie: gages.detacheDe === duGroupe ? duGroupe : compagnie })));
     const montant = fromBrass(toBrass(semaineDeGages(place.heros, get().catalogue)) * semaines);
-    const debits = auTermeDeSonService(get(), place.heros) ? null : payerLesGagesDuHeros(get, set, compagnie, id, montant);
-    if (!debits) {
+    const paye = auTermeDeSonService(get(), place.heros) ? null : payerLesGagesDuHeros(get, set, compagnie, id, montant);
+    if (!paye) {
       const origine = gages.detacheDe;
       if (origine === undefined) dire(laisserPartirLeSalarie(get, set, place.heros, 'impaye'));
       else if (transfererLeReserviste(get, set, id, origine, false) === null) dire(entreeDeFait(place.heros, faitDeGages(place.heros, 0, 'impaye')));
@@ -147,7 +147,7 @@ export function reglerLesGages(get: Get, set: Set, jour: number): { entree: Entr
     }
     const { dangereuse: _payee, ...contrat } = gages;
     set((s) => ecrireActeur(s, id, (h) => ({ ...h, gages: { ...contrat, payeeJusqua: semaine } })));
-    dire(...faitsDesGagesPayes(get(), debits, place.heros, montant));
+    dire(...paye);
   }
   return faits;
 }

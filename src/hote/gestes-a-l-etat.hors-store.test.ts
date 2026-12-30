@@ -21,6 +21,7 @@ import {
   type JeuDuNoyau,
   type Partie,
 } from '../noyau/index';
+import { noyauDe } from '../noyau/banc.testkit';
 import { auContact, heroDuDuel } from '../noyau/combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { fenetreADessiner, type ArgumentDuGeste } from './gestes';
@@ -46,7 +47,7 @@ const CATALOGUE = catalogueDeLaPartie([]);
 function auDebutDuRound<T>(faire: (etat: JeuDuNoyau) => T): T {
   const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
   try {
-    return faire(partie.etat());
+    return faire(noyauDe(partie));
   } finally {
     partie.fermer();
   }

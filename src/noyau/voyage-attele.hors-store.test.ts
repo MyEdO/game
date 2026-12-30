@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { faitsDe } from '../engine/faits';
 import { seedBattleRng } from './battleRng';
 import { campaignStart, dayIndex } from '../engine/clock';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { allumerLesEtapes, reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Possession } from '../engine/possession';
 import { draineCascade } from './cascade.testkit';
@@ -435,7 +435,7 @@ describe('Montures & attelages (EDOC 040-047, règle optionnelle voyage-allures)
     for (let seed = 1; seed <= 60 && !horsDUsage(); seed++) {
       seedBattleRng(seed);
       setup(map({ km: 200, modes: ['diligence'] }), [hero({ wounds: blessuresDeBase(80), items: [ration('r1'), ration('r2'), ration('r3')] })]);
-      creditBourse(banc.getState, banc.setState, 'h', { gold: 5, silver: 0, brass: 0 });
+      verserEnBourse(banc.getState, banc.setState, 'h', { gold: 5, silver: 0, brass: 0 });
       banc.getState().partirEnVoyage('r1', 'diligence', { classeId: 'exterieur', allure: 'galop' });
       draineCascade(banc.getState);
     }
@@ -455,7 +455,7 @@ describe('Montures & attelages (EDOC 040-047, règle optionnelle voyage-allures)
     for (let seed = 1; seed <= 60 && !lame; seed++) {
       seedBattleRng(seed);
       setup(map({ km: 200, modes: ['diligence'] }), [hero({ items: [ration('r1'), ration('r2'), ration('r3')] })]);
-      creditBourse(banc.getState, banc.setState, 'h', { gold: 5, silver: 0, brass: 0 });
+      verserEnBourse(banc.getState, banc.setState, 'h', { gold: 5, silver: 0, brass: 0 });
       banc.getState().partirEnVoyage('r1', 'diligence', { classeId: 'exterieur', allure: 'galop' });
       draineCascade(banc.getState); // #270 : le Test de Conduite d'attelage au km est une étape influençable (conducteur piloté par un humain)
       lame = endommage();

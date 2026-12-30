@@ -96,7 +96,7 @@ import { estUnTraitDArmure } from '../../engine/armourBypass';
 import { lierLesComposants } from '../../engine/magic';
 import { ecrireLesGrimoires } from '../../engine/grimoire';
 import { sortsDuPnj } from '../../engine/sortsDuPnj';
-import { bonus, blessuresReconciliees, blessuresPosees, blessuresDUneCreatureType } from '../../engine/characteristics';
+import { bonus, blessuresReconciliees, blessuresPosees, blessuresDUneCreatureType, poserLesBlessures } from '../../engine/characteristics';
 import { indiceSurLeProfil } from '../../engine/formule';
 import { resizeBySteps, SIZE_ORDER, SizeCategory, sizeFromTraits } from '../../engine/size';
 import { acquerirTalent, predictionEcrite } from '../../engine/acquisitionTalents';
@@ -1021,7 +1021,7 @@ function poserLeCorps(b: Combatant, mutations: Mutation[] | undefined, personnag
       }
     }, null, cat);
   }
-  if (personnage) b.wounds = blessuresPosees(b, undefined, undefined, cat);
+  if (personnage) poserLesBlessures(b, blessuresPosees(b, undefined, undefined, cat));
 }
 
 /** La fiche de la bête ou du serviteur `p` sous les dés de `des`, à l'id de sa possession, les Traits appris d'une bête compris ; née en Personnage, à
@@ -1053,7 +1053,7 @@ export function projeterLaBete(p: PossessionVivante, pos: { x: number; y: number
   if (acquis) b.psychTraits = [...(b.psychTraits ?? []), ...acquis];
   poserLeCorps(b, corps.mutations, estNeeEnPersonnage(p), cat);
   if (activeEffects) reposerLesEffetsActifs(b, activeEffects, cat);
-  if (p.blessures !== undefined) b.wounds = { ...b.wounds, current: Math.min(p.blessures, b.wounds.max) };
+  if (p.blessures !== undefined) poserLesBlessures(b, { ...b.wounds, current: Math.min(p.blessures, b.wounds.max) });
   if (p.destroyed && !b.dead) b.outOfRencontre = true;
   return b;
 }

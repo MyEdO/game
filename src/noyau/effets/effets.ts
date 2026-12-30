@@ -90,7 +90,6 @@ import {
   cotisationDeLaCompagnie,
   cotisationQuiPaieLeHeros,
   creditBourse,
-  faitsDuMouvement,
   partagerLeGain,
   payerUnHerosDeLaCompagnie,
   bourseDeLaCotisation,
@@ -1675,10 +1674,9 @@ export function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Object
     const du = beneficiaire ? o.montantAuSolde ?? 0 : 0;
     const paye = o.poseur === undefined ? du : Math.min(du, toBrass(bourseDeLaCotisation(s, cotisationQuiPaieLeHeros(s, o.poseur, beneficiaire?.id))));
     if (beneficiaire && paye > 0) {
-      const debits = o.poseur === undefined ? {} : payerUnHerosDeLaCompagnie(get, set, o.poseur, beneficiaire.id, fromBrass(paye), 'gages') ?? {};
-      if (o.poseur === undefined) creditBourse(get, set, beneficiaire.id, fromBrass(paye));
       const source = { libelle: dataLabel(o.titre ?? o.texte) };
-      get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, source), ...faitsDuMouvement(get(), { [beneficiaire.id]: fromBrass(paye) }, 1, source)], porteuse);
+      get().ecrireAuJournal(o.poseur === undefined ? creditBourse(get, set, beneficiaire.id, fromBrass(paye), source)
+        : garanti(payerUnHerosDeLaCompagnie(get, set, o.poseur, beneficiaire.id, fromBrass(paye), { motif: 'gages', source }), o.id, 'récompense que la bourse du poseur couvre'), porteuse);
       if (!(o.porteur && 'heros' in o.porteur)) get().ecrireAuJournal(partagerLeGain(get, set, beneficiaire.id, toBrass(bourseOf(beneficiaire))), porteuse);
     }
     const tour = s.tourDeCampagne;

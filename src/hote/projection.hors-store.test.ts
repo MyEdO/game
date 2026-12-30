@@ -4,6 +4,7 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { describe, it, expect, onTestFinished, vi } from 'vitest';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
 import {
+  apparenceDuCombattant,
   champDuClic,
   clicDuCombattant,
   entitesConnues,
@@ -22,6 +23,8 @@ import { voileDuLieu } from '../noyau/meteoDuLieu';
 import { cibleImposee } from '../noyau/refusDuTour';
 import type { Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
+import { applyOps } from '../engine/ops';
+import { idDeFixture } from '../data/idDeFixture.testkit';
 import { testValue } from '../engine/skills';
 import { COND, poserLEtat } from '../engine/conditions';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
@@ -320,9 +323,10 @@ describe('projection du temps, du voyage et de la carte', () => {
     const document = garanti(tables.filter((t) => t.kind === 'tiree').find((t) => t.nature === 'rencontre'), 'tables.json', 'table de rencontre');
     const rencontre = document.entries[0];
     const evenement = {
-      source: { table: document.id, id: garanti(rencontre.id, document.id, 'id de rangée') }, title: garanti(rencontre.label, document.id, 'libellé de rangée'),
+      source: { table: document.id, id: garanti(rencontre.id, document.id, 'id de rangée') },
       jet: { naturel: 5, effectif: 5 },
     };
+    const enVue = (de: { n: number; sides: number }) => ({ rangee: { category: 'effectTableRows', id: evenement.source.id }, jet: evenement.jet, de });
     const jour = { kmFrom: 0, kmTo: 4, hours: 2, lines: [], events: [evenement] };
     const plan = {
       routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0,
@@ -338,14 +342,14 @@ describe('projection du temps, du voyage et de la carte', () => {
       }));
       expect(catalogueDu({})).toBe(cat);
       banc.setState({ travelRecap: null, travelPlan: { ...plan, evenements: [evenement] } });
-      expect(projeter(banc.getState(), 0, 0, bornes).voyage?.evenements).toEqual([{ ...evenement, de }]);
+      expect(projeter(banc.getState(), 0, 0, bornes).voyage?.evenements).toEqual([enVue(de)]);
       banc.setState({ travelPlan: { ...plan, log: [jour] } });
-      expect(projeter(banc.getState(), 0, 0, bornes).voyage?.journees[0].evenements).toEqual([{ ...evenement, de }]);
+      expect(projeter(banc.getState(), 0, 0, bornes).voyage?.journees[0].evenements).toEqual([enVue(de)]);
       banc.setState({ travelPlan: null, travelRecap: {
         depart: route.a.id, arrivee: route.b.id, route: route.id, mode: 'pied', status: 'interrupted',
         km: route.km, kmDone: 4, days: [jour],
       } });
-      expect(projeter(banc.getState(), 0, 0, bornes).recit?.journees[0].evenements).toEqual([{ ...evenement, de }]);
+      expect(projeter(banc.getState(), 0, 0, bornes).recit?.journees[0].evenements).toEqual([enVue(de)]);
     }
   });
 
@@ -501,5 +505,18 @@ describe('le couvert de l’aperçu (`combat.apercu.couvert`, #5217)', () => {
     } finally {
       banc.abandonner();
     }
+  });
+});
+
+describe('le corps que montre un combattant (`corpsMontre`, #6747)', () => {
+  it('prend la forme de la bête pendant la métamorphose, et reprend la sienne à sa fin. LDB 48 l.23', () => {
+    const heros = heroDuDuel();
+    const sien = apparenceDuCombattant(heros);
+    applyOps(heros, [{ op: 'polymorph', creatures: [idDeFixture('creature', 'loup')], remplace: ['force'] }], { idNeuf: idsDeTest, caster: heros, auteurId: heros.id, defaultDurationRounds: 6 });
+    const enLoup = apparenceDuCombattant(heros);
+    expect(enLoup).toMatchObject({ id: heros.id, portee: null, forme: { corps: { id: expect.any(String) } } });
+    expect(enLoup).not.toEqual(sien);
+    heros.activeEffects = [];
+    expect(apparenceDuCombattant(heros)).toEqual(sien);
   });
 });

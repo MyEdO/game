@@ -14,9 +14,9 @@ import { snapshotSave, exporterLaSauvegarde, lireSave, chargerLaSave } from './p
 import { serviceDuLieu } from './lieuDeLaReserve';
 import { garanti } from '../lib/garanti';
 import { conditionCtxDe } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { hasCondition } from '../engine/conditions';
 import { porteurParId } from './monde/combatants';
-import { creditBourse } from './bourseFlow';
 import { runFlow } from './effets/effets';
 import { testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
@@ -410,7 +410,7 @@ describe('les Événements des sortes et leurs suites (ADE3 10-19)', () => {
       const banc = monter({ meneur: N1.cout }, [], { meneur: rentier() });
       fonder(banc, [[MENEUR, N1.cout]]);
       clore(banc);
-      creditBourse(banc.getState, banc.setState, MENEUR, fromBrass(enBourse));
+      verserEnBourse(banc.getState, banc.setState, MENEUR, fromBrass(enBourse));
       const avant = bourse(banc, MENEUR);
       const offerts = de(evenement(banc, id, repond('oui')), 'choixDeFlux').length;
       return [offerts, avant - bourse(banc, MENEUR), 3 - restantes(banc), meneur(banc).activeEffects?.some((e) => e.penalitesDeStatutIgnorees) ?? false];
@@ -425,7 +425,7 @@ describe('les Événements des sortes et leurs suites (ADE3 10-19)', () => {
       const banc = monter({ meneur: N1.cout }, [], { meneur: rentier() });
       fonder(banc, [[MENEUR, N1.cout]]);
       clore(banc);
-      creditBourse(banc.getState, banc.setState, MENEUR, fromBrass(1000));
+      verserEnBourse(banc.getState, banc.setState, MENEUR, fromBrass(1000));
       evenement(banc, charite ? 'charite-de-fixture' : 'sans-effet-de-fixture', repond('oui'));
       clore(banc);
       mort(banc, ASSOCIE);

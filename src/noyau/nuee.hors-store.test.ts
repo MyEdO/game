@@ -20,6 +20,7 @@ import { ligneDe } from '../engine/modLine.testkit';
 import { faitDePerte } from '../engine/journal.testkit';
 import { refLabel } from '../data';
 import { sourceDeLaGraine } from './rollSeam';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -147,7 +148,7 @@ describe('Nuée AUTHORÉE en scène — spawn et Round joués par le store (LDB 
     const { battle, heroId } = startNuee(scene);
     const hero = battle.combatants.find((c) => c.id === heroId)!;
     engage(hero, battle.combatants.find((c) => c.id === nueeId)!);
-    hero.wounds.current = restantes;
+    poserLesBlessures(hero, { ...hero.wounds, current: restantes });
 
     franchirLeRound(battle);
     draineCascade(banc.getState);

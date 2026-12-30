@@ -4,7 +4,7 @@ import { polymorphOps, traitsFacultatifsDeLaForme } from './polymorph';
 import { applyOps } from './ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from './ops/contexte';
-import { blessuresPosees, effectiveChar } from './characteristics';
+import { blessuresPosees, effectiveChar, poserLesBlessures } from './characteristics';
 import { endOfRound } from './conditions';
 import { hasTraitKey } from './traits/dispatch';
 import type { Combatant } from './types';
@@ -105,7 +105,7 @@ describe('polymorphOps — Blessures recalculées sur le profil ET la Taille de 
     ['bete-petite', 9],
   ] as const)('%s : 10/14 → maximum %i, 4 Points perdus conservés ; la fin du Sort rend 10/14', (ref, max) => {
     const c = dummy();
-    c.wounds = { ...c.wounds, current: 10 };
+    poserLesBlessures(c, { ...c.wounds, current: 10 });
     applyOps(c, polymorphOps(c, op([ref]), undefined, cat), ctx('Forme bestiale', 1));
     expect(c.wounds).toEqual({ current: max - 4, max, ecart: 1 });
     endOfRound(c, idsDeTest, undefined, cat);

@@ -25,6 +25,7 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -53,8 +54,8 @@ function engage(tourDe: 'heros' | 'creature'): { H: Combatant; E: Combatant } {
   cible.size = 'moyenne';
   poserLElan(porteur, 6);
   H.pos = { x: 7, y: 10 }; E.pos = { x: 6, y: 10 };
-  H.wounds = blessuresDeBase(300, 300, H);
-  E.wounds = blessuresDeBase(300, 300, E);
+  poserLesBlessures(H, blessuresDeBase(300, 300, H));
+  poserLesBlessures(E, blessuresDeBase(300, 300, E));
   E.engagedWith = [H.id]; H.engagedWith = [E.id];
   donnerUnTourNeuf(banc, porteur.id);
   return { H, E };

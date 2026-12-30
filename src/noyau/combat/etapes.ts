@@ -8,6 +8,7 @@ import type { Combatant, Weapon, EffectSource, LigneDeSource } from '../../engin
 import { entiteDAction, evDuGeste, journaliser, prolonger } from '../combatLog';
 import { t as tr } from '../../i18n';
 import type { Applique } from '../../engine/faits';
+import { direLElan } from '../../engine/elan';
 import type { ModLine } from '../../engine/combat';
 import { attackTestOf } from '../../engine/combat';
 import { lignesDeRechargeDeLObjet } from '../../engine/qualities/dispatch';
@@ -248,10 +249,10 @@ export function appliquerLaRecharge(get: Get, set: SetFn, step: CascadeStep & { 
   const arme = garanti([...porteur.weapons, porteur.mannedPoste && mannedPosteWeapon(porteur, porteur.mannedPoste, cat)].find((w) => w && (w.uid ?? '') === step.meta?.arme), String(step.meta?.arme), 'arme rechargée');
   const indice = garanti(step.extendedDrTarget, step.id, 'indice de la recharge');
   const { total, done } = progresDeRecharge({ ...step.result, isDouble: isDoubleRoll(step.result.roll) }, reloadProgressOf(porteur, arme), indice, jeteur, arme, cat);
-  if (step.result.success && reloadGrantsAssessAdvantage(jeteur, cat)) campGain(get, jeteur, 1, 'contenu');
+  const gain = step.result.success && reloadGrantsAssessAdvantage(jeteur, cat) ? campGain(get, jeteur, 1, 'contenu') : null;
   const participants = participantsDuJet(step);
   const payeurs = [porteur.id, ...(regleActive('recharge-aidant-depense-son-action', cat) === true ? participants : participants.slice(0, 1))];
-  return finirLaRecharge(get, set, porteur, arme, { cumul: total, indice, chargee: done }, payeurs, step.meta?.source);
+  return [...direLElan(jeteur, gain), ...finirLaRecharge(get, set, porteur, arme, { cumul: total, indice, chargee: done }, payeurs, step.meta?.source)];
 }
 
 /** Le Sort `spellId` de `casterId` prend fin sur `porteurs` : ses effets et ses États, ses zones, celles des scènes quittées comprises, ses invoqués, puis la fin de ses

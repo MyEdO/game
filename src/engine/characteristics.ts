@@ -308,6 +308,11 @@ export function blessuresReconciliees(c: Combatant, cat: Catalogue = catalogueDu
   return pose(max, Math.max(0, max - perdues), w.ecart, Math.max(0, perdues - max), w.deFeu);
 }
 
+/** Écrit `blessures` sur `c`, sans fait : une naissance, la reprise d'une fiche gardée, un soin annulé avant d'être dit. MyEdO/game#6884 */
+export function poserLesBlessures(c: Pick<Combatant, 'wounds'>, blessures: Combatant['wounds']): void {
+  (c as { wounds: Combatant['wounds'] }).wounds = blessures;
+}
+
 /** Les Blessures perdues de `c` que le feu lui a prises (`Combatant.wounds.deFeu`), bornées à celles qui lui manquent.
  *  LDB 85 l.298 ; CRB 115 l.202 */
 export const blessuresDeFeu = (c: Pick<Combatant, 'wounds'>): number => Math.min(c.wounds.deFeu ?? 0, Math.max(0, c.wounds.max - c.wounds.current));
@@ -318,7 +323,7 @@ export function bornerLesBlessuresDeFeu(c: Combatant): void {
   if (c.wounds.deFeu === undefined) return;
   const { deFeu: _, ...reste } = c.wounds;
   const n = blessuresDeFeu(c);
-  c.wounds = n ? { ...reste, deFeu: n } : reste;
+  poserLesBlessures(c, n ? { ...reste, deFeu: n } : reste);
 }
 
 /** Blessures d'un porteur NÉ, son profil en main : au maximum dérivé (`ecart` 0), ou à `maximum` imprimé

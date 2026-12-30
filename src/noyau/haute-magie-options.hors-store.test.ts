@@ -281,7 +281,7 @@ describe('Un tir manqué contre un porteur (HEPG 42 l.65)', () => {
     const { banc, acteur } = lice(maudit);
     banc.setState((e) => ({ net: { ...e.net, gmSeat: undefined } }));
     imposerLesD100(5);
-    expect(resolveDualSecond(banc.getState, acteur('cible'), acteur('lanceur'), ARC, 90).res.attackerRoll).toBe(du);
+    expect(resolveDualSecond(banc.getState, banc.setState, acteur('cible'), acteur('lanceur'), ARC, 90).res.attackerRoll).toBe(du);
   });
 
   it.each([[22, false], [23, true]])('hors magie, un double manque : dé %i', (de, touche) => {

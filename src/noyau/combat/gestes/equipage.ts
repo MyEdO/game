@@ -117,9 +117,9 @@ export function gestesDEquipage(get: Get, set: Set) {
       const poste = active.mannedPoste;
       if (!poste) return;
       const { catalogue, scene } = get();
-      leaveChef(active, poste, battle.combatants, catalogue);
+      const perdu = leaveChef(active, poste, battle.combatants, catalogue);
       recomputeLoadout(active, catalogue);
-      set({ battle: { ...battle, ...(poste.station ? { ...prendreToutLeMouvement(battle, active, echelleDe(scene), catalogue), reachable: new Map() } : {}), action: null, log: prolonger(get(), battle.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'quitterLaPiece', piece: objetTenu(poste.item) }, { kind: 'action', id: poste.station ? 'abandon-poste-a-bord' : 'abandon-poste' })]) } });
+      set({ battle: { ...battle, ...(poste.station ? { ...prendreToutLeMouvement(battle, active, echelleDe(scene), catalogue), reachable: new Map() } : {}), action: null, log: prolonger(get(), battle.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'quitterLaPiece', piece: objetTenu(poste.item) }, { kind: 'action', id: poste.station ? 'abandon-poste-a-bord' : 'abandon-poste' }), ...evLines(perdu, 'detail', active.id)]) } });
       bus.emit(EVT.SCENE_DIRTY);
     },
     // ADE II 29 l.124, l.149 ; LDB 13 l.79, l.106.

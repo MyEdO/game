@@ -17,7 +17,8 @@ import { seedBattleRng, battleRng } from './battleRng';
 import { draineCascade, draineCascadeDifferee } from './cascade.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { toBrass } from '../engine/money';
-import { conditionCtxDe, partyMoneyTotal, creditBourse } from './bourseFlow';
+import { conditionCtxDe, partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
 import { marcheEnVue } from './marcheEnVue';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
@@ -83,7 +84,7 @@ function freshState(withCarrier = true) {
     journal: [],
   } as never);
   // T-bourse #531 : la mise de commerce vit dans la bourse personnelle (ici, celle du meneur).
-  creditBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });
+  verserEnBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });
 }
 
 /** Le Marchandage de cargaison courant joué au dé `d100` du marchandeur, puis validé. */

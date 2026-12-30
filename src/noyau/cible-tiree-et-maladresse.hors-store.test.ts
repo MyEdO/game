@@ -25,6 +25,7 @@ import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
 import type { CascadeStep } from './pendings/cascade';
 import { chargerLaSave, snapshotSave } from './persistance/save';
 import { applyTriggeredEffects } from './triggeredEffects';
+import { poserLesBlessures } from '../engine/characteristics';
 
 type Ciblage = TriggeredEffect['on'];
 const perte = (amount: number) => ({ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'wounds', amount, ignoreTB: true, ignoreAP: true }] } }) as TriggeredEffect['flow'];
@@ -245,7 +246,7 @@ describe('`maladresse` dans la branche d’un Test de combat', () => {
     const b = banc.getState().battle!;
     const [H, E] = (['heros', 'ennemi'] as const).map((kind) => b.combatants.find((c) => c.kind === kind)!);
     for (const c of [H, E]) {
-      c.wounds = blessuresDeBase(200, 200, c);
+      poserLesBlessures(c, blessuresDeBase(200, 200, c));
       c.characteristics['force-mentale'] = 30;
     }
     banc.setState({ battle: { ...b }, pendingCascade: null, suspendedCascades: [] });

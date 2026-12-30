@@ -42,6 +42,7 @@ import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { jeterLIncantation } from './incantation.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const chars = { 'capacite-de-combat': 45, 'capacite-de-tir': 50, force: 35, endurance: 35, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 const mk = (id: string, kind: 'heros' | 'ennemi', pos: { x: number; y: number }, weapons: Weapon[] = [sword], pv = 40): Combatant =>
@@ -362,7 +363,7 @@ function lanceur(banc: Banc, seed: number, sort: string, heros: Combatant[]): vo
 }
 const pretire = (id: string, pos: { x: number; y: number }): Combatant => {
   const h = herosDeScenario(idsDeTest, 'soldat');
-  h.id = id; h.label = id; h.pos = pos; h.wounds = blessuresDeBase(99, 99, h);
+  h.id = id; h.label = id; h.pos = pos; poserLesBlessures(h, blessuresDeBase(99, 99, h));
   return h;
 };
 /** Compte les incantations ouvertes par `id`. */
@@ -474,7 +475,7 @@ describe('#3058 — un geste décidé par l’IA ne part pas par-dessus une Acti
     banc = ouvrirLeBanc({ cadence: 'auto' });
     clearAiTurnLog();
     const h = herosDeScenario(idsDeTest, 'sorcier');
-    h.id = 'h'; h.label = 'h'; h.pos = { x: 1, y: 1 }; h.wounds = blessuresDeBase(99, 99, h);
+    h.id = 'h'; h.label = 'h'; h.pos = { x: 1, y: 1 }; poserLesBlessures(h, blessuresDeBase(99, 99, h));
     h.characteristics.intelligence = 60;
     h.skills = [...h.skills.filter((sk) => sk.id !== 'langue'), { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 } as never];
     h.spells = ['flechette'];

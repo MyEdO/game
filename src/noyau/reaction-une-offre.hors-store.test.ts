@@ -30,6 +30,7 @@ import { texteRedige } from '../hote/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { poserLesBlessures } from '../engine/characteristics';
 
 type TraitDeTest = NonNullable<LivreDeTest['traits.json']>[number];
 type EffetDuTrait = NonNullable<TraitDeTest['effects']>[number];
@@ -310,7 +311,7 @@ describe('#3159 — enveloppe et arme', () => {
     porteur.characteristics['capacite-de-combat'] = 99;
     tiers.characteristics['capacite-de-combat'] = 1;
     tiers.characteristics.agilite = 1;
-    tiers.wounds = { ...tiers.wounds, current: 99 };
+    poserLesBlessures(tiers, { ...tiers.wounds, current: 99 });
     if (enAtout) poser(porteur, ATOUT, true);
     else porteur.talents = [...(porteur.talents ?? []), { talentId: 'assaut-feroce', times: 1 }];
     doAttack(banc.getState, banc.setState, PASSE, porteur, tiers);

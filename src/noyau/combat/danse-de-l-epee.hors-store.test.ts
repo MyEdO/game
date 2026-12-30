@@ -31,6 +31,7 @@ import type { BattleState } from '../etat';
 import { confirmerLeTestDuFlow, pratiquer, tirerSansEffet } from '../interlude.testkit';
 import { emptyScene } from '../monde/scene';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 const EPEE = 'grande-epee-de-hoeth';
@@ -53,7 +54,7 @@ function de(id: string, kind: 'heros' | 'ennemi', x: number, y: number, arme: st
   const c = combattantDeTest({ id, label: id, kind, pos: { x, y }, movement: 4, characteristics: { 'capacite-de-combat': 60, agilite: 50, initiative: 40, endurance: 30, force: 30, 'force-mentale': 30 }, weapons: [], groups: ['elfe', 'haut-elfe'] } as never);
   c.items = [{ ...itemFromTrappingById(arme, idsDeTest)!, uid: `arme-${id}`, equipped: true, hand: 'main' } as never];
   recomputeLoadout(c, g().catalogue);
-  c.wounds = blessuresDeBase(200, 200, c);
+  poserLesBlessures(c, blessuresDeBase(200, 200, c));
   return c;
 }
 /** Le combat des `combatants`, le tour au premier, `engages` seuls Engagés avec lui. */

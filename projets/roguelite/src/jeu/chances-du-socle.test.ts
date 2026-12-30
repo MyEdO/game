@@ -11,6 +11,7 @@ import { cibleDuTest } from '../../../../src/engine/tests';
 import { getTestPolicy } from '../../../../src/engine/testPolicy';
 import { testValue } from '../../../../src/engine/skills';
 import { duProfil } from './groupe.testkit';
+import { poserLesBlessures } from '../../../../src/engine/characteristics';
 
 /** La carte du héros `id` au socle de l'écran `html` au geste `geste` (sa voie `cle`, s'il en a une) : la carte de
  *  choix du kit (`carte`). */
@@ -48,7 +49,7 @@ describe('le socle dit les chances de chaque héros avant de choisir', () => {
     const e = devant('camp', 2, ['medecin']);
     recit(agirDansLaSalle(e, 'reposer'));
     const groupe = herosDuGroupe(e);
-    groupe[0].c.wounds.current = 2;
+    poserLesBlessures(groupe[0].c, { ...groupe[0].c.wounds, current: 2 });
     const soigneur = groupe.find((h) => viseeDuSoigneur(e, h))!;
     const v = viseeDuSoigneur(e, soigneur)!;
     expect(rendre(ecranDeLExpedition(e, '', null, '', null))).toContain(`${v.chances} % au mieux`);

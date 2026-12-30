@@ -16,7 +16,7 @@ import {
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { hasBookMarker } from '../data/bookMarker';
 import { hasCondition, projeterLesEtats } from '../engine/conditions';
-import { bonus, effectiveChar } from '../engine/characteristics';
+import { bonus, effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { corruptionThresholdExceeded } from '../engine/corruption';
 import { setDesFixes, resetDesFixes, desFixes } from '../engine/fixedDie';
@@ -59,7 +59,7 @@ function joueEnRetenant(max = 30): { des: number[]; lignes: string[] } {
 
 function mageSolo(seed = 3): Combatant {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Mage', seed });
-  h.wounds = blessuresDeBase(200, 200, h);
+  poserLesBlessures(h, blessuresDeBase(200, 200, h));
   banc.setState({ battle: null, party: [h], pendingCascade: null, suspendedCascades: [], pendingLogQueue: [] });
   return banc.getState().party[0];
 }

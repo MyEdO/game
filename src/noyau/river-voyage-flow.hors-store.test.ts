@@ -53,7 +53,8 @@ import { feedFromMeal } from '../engine/provisions';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { interpolerLEnjeu, texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { creditBourse, totalDesBourses } from './bourseFlow';
+import { totalDesBourses } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { fromBrass, toBrass } from '../engine/money';
 import { baseHoursPerDay, devisDeTrajet, refusDeDepart } from './travelFlow';
 import { profilNavalDe } from '../engine/coque';
@@ -91,6 +92,7 @@ import { avecLaPosition, positionDuGroupe } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { planDeDescente } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 /**
  * VOYAGE FLUVIAL (MSRC 26) — la descente du Reik en barge JOUÉE jour par jour. Depuis la Phase B, TOUS
@@ -158,7 +160,7 @@ function launch(withSavoir = false, km = 45, extra: Partial<MapRouteTrace> = {})
   g.fixerLeGroupe(crew(withSavoir));
   g.chargerLeProjet({ scenes: [quai('quai-a', 'Grünburg'), quai('quai-b', 'Altdorf')], entryId: 'quai-a', worldMap: riverMap(km, extra), projet: null });
   set({ travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
-  creditBourse(get, set, get().party[0].id, { gold: 500, silver: 0, brass: 0 }); // bourse du groupe (péages/auberges) — SOCLE POSSESSIONS #531
+  verserEnBourse(get, set, get().party[0].id, { gold: 500, silver: 0, brass: 0 }); // bourse du groupe (péages/auberges) — SOCLE POSSESSIONS #531
 }
 
 /** Le péril `eaux-peu-profondes` du catalogue `cat`, réécrit pour échouer le bateau à coup sûr, sans Dégâts propres. */
@@ -1844,7 +1846,7 @@ it.each(['arrivée', 'naufrage', 'halte'] as const)('un minuit fluvial en 5e sou
   const jour = { kmFrom: 0, kmTo: issue === 'arrivée' ? plan.km : 0, hours: 24, lines: [] };
   get().party.forEach(feedFromMeal);
   const h = get().party[0];
-  h.wounds.current = h.wounds.max - 1;
+  poserLesBlessures(h, { ...h.wounds, current: h.wounds.max - 1 });
   set({
     gameTime: debut, lastUpkeepDay: 0,
     travelPlan: { ...plan, river: { ...plan.river!, pendingFinish: { etape: 'exposition', jour } } },
@@ -1918,7 +1920,7 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
 
   it('calfatage réussi d’une voie d’eau : « Voie d’eau » −1, « Réparation temporaire » +1, puis les Blessures rendues au dé, dans cet ordre', () => {
     poserSurLaCoqueDuTrajet(banc, 'voie-d-eau');
-    coque().wounds.current = 30;
+    poserLesBlessures(coque(), { ...coque().wounds, current: 30 });
     const calfatage: CascadeStep = {
       id: 'calfatage', kind: 'fleuveReparationDeBreche', actorId: get().party[0].id, icon: 'nautique/vent', label: fixtureText('calfatage'),
       rollLabel: 'Métier', teste: TESTE_DE_TEST, difficulty: 'accessible', target: 60, result: reussi,

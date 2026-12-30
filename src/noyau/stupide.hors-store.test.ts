@@ -10,7 +10,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { sceneMetresPerTile } from '../geometry/grid';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { composer } from '../data/schemas/catalogue/catalogue';
-import { effectiveChar } from '../engine/characteristics';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { heroDuDuel, ouvrirLeCombat } from './combatDeTest.testkit';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
@@ -246,7 +246,7 @@ describe('Stupide : le journal du début de Round suit l’ordre des porteurs, a
     const regenerant = (): Combatant => {
       const h = herosCretin();
       h.traits = [...(h.traits ?? []), { id: 'regeneration' }];
-      h.wounds = { ...h.wounds, current: h.wounds.max - 5 };
+      poserLesBlessures(h, { ...h.wounds, current: h.wounds.max - 5 });
       return h;
     };
     const [a, b] = [regenerant(), regenerant()];

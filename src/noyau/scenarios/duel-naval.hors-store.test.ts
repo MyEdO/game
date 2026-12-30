@@ -26,6 +26,7 @@ import { faitsDuJournal } from '../combatLog.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
 import { draineEtapes } from '../cascade.testkit';
 import { bordeeDeLIA } from '../equipageEnCombat.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 const CAT = catalogueDuBanc();
 
@@ -135,7 +136,7 @@ describe('Duel naval (échelle Mer) — modèle DEUX-ÉCHELLES jouable (MDG 59-7
 
   it('la coque ennemie à mi-Blessures amène son pavillon : un retrait `reddition`, au kind detail (MDG 79 l.58, l.66 ; #215)', () => {
     const cogue = ship('cogue-duel');
-    cogue.wounds = { ...cogue.wounds, current: Math.floor(cogue.wounds.max / 2) };
+    poserLesBlessures(cogue, { ...cogue.wounds, current: Math.floor(cogue.wounds.max / 2) });
     checkBattleOver(banc.getState, banc.setState);
     expect(faitsDuJournal(banc.getState().battle!.log, 'presence')).toEqual([{ kind: 'detail', fait: { genre: 'presence', cible: 'cogue-duel', camp: 'hostile', raison: 'reddition', valeur: -1 } }]);
   });

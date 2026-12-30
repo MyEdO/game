@@ -196,7 +196,7 @@ describe('une bande, N rangées', () => {
 
 /**
  * POSSESSION des bandes de nuit (#1268, fermé par #1262 V1 lot 5c) — la fabrique passe par le
- * constructeur du socle (`rollSeam.bandStep`). Sans possession, l'arbitre (`modalArbiter`, entrée
+ * constructeur du socle (`bandes.bandStep`). Sans possession, l'arbitre (`modalArbiter`, entrée
  * `cascade`) rend `undefined` : la fenêtre échoit au siège du monde, et le siège qui tient le
  * dormeur ne voit jamais la rangée où se joue son jet de nuit.
  */

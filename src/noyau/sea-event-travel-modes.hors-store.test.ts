@@ -4,7 +4,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { toBrass } from '../engine/money';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
-import { creditBourse, partyMoneyTotal } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { draineCascade } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 import type { WorldMap } from './worldMap';
@@ -104,7 +105,7 @@ describe('le délai de l’événement de bord hors des jours de mer détaillés
       party: get().party.map((hero) => ({ ...hero, skills: [] })),
       vessel: { ...navire(3), escale: lieuDeTest('A') },
     });
-    creditBourse(get, banc.setState, get().party[0].id, { gold: 1, silver: 0, brass: 0 });
+    verserEnBourse(get, banc.setState, get().party[0].id, { gold: 1, silver: 0, brass: 0 });
     const bourse = toBrass(partyMoneyTotal(get));
     const debut = get().gameTime;
     const plans = new Map<string, { mer: boolean; fleuveJoue: boolean }>();

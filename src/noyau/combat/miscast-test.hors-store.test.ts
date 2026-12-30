@@ -13,6 +13,7 @@ import { nomDe } from '../../engine/nom';
 import { testScene } from '../../scenes/test-fixture';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { jetDe } from '../../engine/journal.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -38,8 +39,8 @@ describe('Maladresse — Test imbriqué routé cadence-aware (Lot 4d)', () => {
     const b = banc.getState().battle!;
     const H = b.combatants.find((c) => c.kind === 'heros')!;
     const E = b.combatants.find((c) => c.kind === 'ennemi')!;
-    H.wounds = blessuresDeBase(200, 200, H);
-    E.wounds = blessuresDeBase(200, 200, E);
+    poserLesBlessures(H, blessuresDeBase(200, 200, H));
+    poserLesBlessures(E, blessuresDeBase(200, 200, E));
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
     return { H, E };
   }

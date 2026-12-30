@@ -23,7 +23,7 @@ import { objetDeTest } from '../engine/objetsDeTest.testkit';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import { initialNet, type Jeu } from './etat';
 import { betesALEntretien, betesHorsRencontre } from './monde/combatants';
-import { ouvrirLeBanc } from './banc.testkit';
+import { noyauDe, ouvrirLeBanc } from './banc.testkit';
 import { evalCondition, type Condition } from '../engine/flowCore';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -276,7 +276,7 @@ describe('une compagnie, tenue ou non, joue la même chaîne d’Étape ; sans s
     const { o, c } = enMarche(porteur);
     try {
       resoudreLeTour(o);
-      const get = () => o.partie.etat();
+      const get = () => noyauDe(o.partie);
       const km = get().worldMap!.routes.find((r) => r.id === trajetDe(o, c)!.route)!.km;
       const etapes = etapesDuJour(get, { compagnie: c }, km);
       expect(etapes.length, 'prémisse : une Étape à ouvrir').toBeGreaterThan(0);

@@ -32,6 +32,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { pratiquer, activiteOuverte, idDeLActivite } from './interlude.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
 import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -95,7 +96,7 @@ describe('#1015 — sonde 2 : `heal` par un SOIGNEUR PNJ (hors `actorIn`)', () =
   it('AUCUN siège n’influence le jet d’un soigneur PNJ ; celui de son patient le lance', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Blessé', seed: 1 });
     hero.id = 'b';
-    hero.wounds = { ...hero.wounds, current: hero.wounds.max - 5 };
+    poserLesBlessures(hero, { ...hero.wounds, current: hero.wounds.max - 5 });
     banc.setState({ battle: null, mode: 'exploration', scene: testScene(), party: [hero], net: NET_COOP });
     ouvrirLeMedecin(g, banc.setState, 'b', { id: 'medecin-de-scene', label: nomDe({ id: 'medecin-de-scene', label: 'Barbier-chirurgien' }), skill: { id: 'guerison', value: 45 }, intBonus: 3, acts: [{ act: 'blessures' }] });
     const { id } = etapeDuSoinDe(banc);

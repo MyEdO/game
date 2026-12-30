@@ -13,7 +13,7 @@ import { relireLaPartie } from './partie.testkit';
 import { jouerDesGestes } from './outils';
 import { couronnes, poserLaBourse, poserLesTrophees } from './bourse.testkit';
 import { poserLeNiveau } from './hameau.testkit';
-import { bonus, effectiveChar } from '../../../../src/engine/characteristics';
+import { bonus, effectiveChar, poserLesBlessures } from '../../../../src/engine/characteristics';
 import { contractDisease } from '../../../../src/engine/disease';
 import { enJours } from '../../../../src/engine/maladie.testkit';
 import { t } from '../../../../src/i18n';
@@ -25,7 +25,7 @@ function avecUnBlesse(graine: number, coeur?: Coeur): { e: PartieDuRoguelite; id
   const e = partieNeuve(graine, coeur);
   poserLaBourse(e, 1000);
   const h = e.roster[3];
-  h.c.wounds.current = 1;
+  poserLesBlessures(h.c, { ...h.c.wounds, current: 1 });
   return { e, id: h.c.id };
 }
 
@@ -40,7 +40,7 @@ const sansVivres = (e: PartieDuRoguelite) => {
  *  de son séjour : il lui reste une nuit. */
 function opereALaVeilleDeSaSortie(e: PartieDuRoguelite, id: string): void {
   const h = e.heros(id)!.c;
-  h.wounds.current = h.wounds.max;
+  poserLesBlessures(h, { ...h.wounds, current: h.wounds.max });
   h.traumas = [{ uid: 'plaie', id: 'plaie', label: 'Plaie', location: 'corps', needsSurgery: true } as never];
   expect(confierALHospice(e, id, 'chirurgie')).toBeNull();
   const depuis = lieu(e, id)!.depuis;
@@ -116,7 +116,7 @@ describe('l’Auberge relais', () => {
       const candidats = e.candidats.slice(0, 2).map(({ c }) => {
         c.hunger = { days: 1, tests: 0, failures: 0 };
         c.items = (c.items ?? []).filter((i) => i.trappingId !== 'ration');
-        c.wounds.current = 1;
+        poserLesBlessures(c, { ...c.wounds, current: 1 });
         c.soinRencontreUtilise = true;
         return c.id;
       });
@@ -148,7 +148,7 @@ describe('l’Auberge relais', () => {
       for (let p = 0; p < palier; p++) expect(ameliorer(e, 'relais')).toBeNull();
       poserLaBourse(e, 0);
       sansVivres(e);
-      for (const h of e.roster) h.c.wounds.current = 1;
+      for (const h of e.roster) poserLesBlessures(h.c, { ...h.c.wounds, current: 1 });
       const avant = e.etat.gameTime;
       expect(attendreUneSemaine(e)).toBeNull();
       expect(e.etat.gameTime - avant).toBe(SEMAINE_DE_REPOS * MINUTES_PER_DAY);
@@ -232,7 +232,7 @@ describe('l’Auberge relais', () => {
       expect(lieu(p, id)?.noeud).toEqual(LOGEMENT_DE_L_HOSPICE);
       expect(ameliorer(p, 'relais')).toBeNull();
       sansVivres(p);
-      for (const h of p.roster) { h.c.wounds.current = 1; projeterLesEtats(h.c, []); }
+      for (const h of p.roster) { poserLesBlessures(h.c, { ...h.c.wounds, current: 1 }); projeterLesEtats(h.c, []); }
       const avant = p.etat.gameTime;
       expect(attendreUneSemaine(p)).toBeNull();
       expect(p.etat.gameTime - avant).toBe(SEMAINE_DE_REPOS * MINUTES_PER_DAY);
@@ -248,7 +248,7 @@ describe('l’Auberge relais', () => {
 describe('l’engagement au relais', () => {
   it('la compagnie épuisée et sans le sou engage sans frais un groupe entier, et peut repartir', () => {
     const e = partieNeuve(3);
-    for (const h of e.roster) h.c.wounds.current = 0;
+    for (const h of e.roster) poserLesBlessures(h.c, { ...h.c.wounds, current: 0 });
     poserLaBourse(e, 0);
     expect(compagnieEpuisee(e)).toBe(true);
     const anciens = new Map(e.roster.map((h) => [h.c.id, toBrass(bourseDe([h]))]));
@@ -302,7 +302,7 @@ describe('le soin de l’hospice', () => {
     poserLesTrophees(e, 10);
     for (let p = 0; p < palier; p++) expect(ameliorer(e, 'hospice')).toBeNull();
     poserLaBourse(e, 1000);
-    e.roster[3].c.wounds.current = pb;
+    poserLesBlessures(e.roster[3].c, { ...e.roster[3].c.wounds, current: pb });
     return { e, id };
   }
 
@@ -362,7 +362,7 @@ describe('le soin de l’hospice', () => {
   function operer(palier: number, graine?: number) {
     const { e, id } = aLHospice(palier, 3, graine);
     const h = e.heros(id)!.c;
-    h.wounds.current = h.wounds.max;
+    poserLesBlessures(h, { ...h.wounds, current: h.wounds.max });
     h.traumas = [{ uid: 'plaie', id: 'plaie', label: 'Plaie', location: 'corps', needsSurgery: true } as never];
     return { e, id, refus: confierALHospice(e, id, 'chirurgie') };
   }

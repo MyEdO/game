@@ -21,6 +21,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { issue } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -36,7 +37,7 @@ const sansDouble: TestResult = { roll: 6, target: 70, ...issue(5, true), isDoubl
 
 const coque = (vehicule: string, id: string, current: number): Combatant => {
   const c = spawnEnemy({ vehicule }, id, { x: 9, y: 5 }, sourceDeLaGraine);
-  c.wounds = { ...c.wounds, current };
+  poserLesBlessures(c, { ...c.wounds, current });
   return c;
 };
 const tireur = (): Combatant => {
@@ -130,7 +131,7 @@ describe('Personnage : Critique par les Blessures et Mort subite selon combat-aa
     const f = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Figurant', seed: 2 });
     f.id = 'fig'; f.kind = 'ennemi'; f.porteurDeFiche = FICHE_DE_TEST; f.important = false; f.pos = { x: 6, y: 5 };
     f.items = []; f.loadouts = undefined; f.activeLoadoutId = undefined; recomputeLoadout(f); // sans armure : aucune Déviation (LDB 63 l.30)
-    f.wounds = { ...f.wounds, current };
+    poserLesBlessures(f, { ...f.wounds, current });
     return f;
   };
 

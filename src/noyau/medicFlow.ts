@@ -8,6 +8,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { EntreeDuJournal } from '../engine/journal';
 import { entreeDeGeste } from '../engine/journal';
 import { locationLabel, type Combatant } from '../engine/types';
+import { dataLabel } from '../data/schemas/dataLabel';
 import type { IdDePlaieDeLOperation } from './designations';
 import { garanti } from '../lib/garanti';
 import { valeurLiee } from '../engine/formule';
@@ -39,6 +40,7 @@ import {
   retraitParSoins,
   type HealMode,
   type ActeDEtat,
+  libelleDeLActe,
 } from '../engine/healing';
 import { solderLesCritiques } from '../engine/suiviDesCritiques';
 import {
@@ -357,7 +359,10 @@ function jouerLeSoin(get: Get, set: Set, p: SoinJoue): void {
   const { medic, battle, catalogue } = get();
   const reprise = !battle && medic?.surgery?.kind === p.mode;
   const montant = battle || reprise ? undefined : medic?.npc?.acts.find((a) => a.act === p.mode)?.montant;
-  if (montant) payFromGroup(get, set, montant, { motif: 'soins', beneficiaires: { [p.targetId]: montant } }, medic?.npc?.portee);
+  const paye = montant && payFromGroup(get, set, montant, {
+    motif: 'soins', beneficiaires: { [p.targetId]: montant }, source: { libelle: dataLabel(libelleDeLActe(p.mode, catalogue)) },
+  }, medic?.npc?.portee);
+  if (paye) get().ecrireAuJournal(paye.faits);
   if (estOperation(p.mode) && !reprise) {
     const drCible = cibleDeLOperation(get(), p, p.mode, catalogue);
     if (drCible != null) set({ medic: { ...garanti(get().medic, p.mode, 'infirmerie de l’opération'), surgery: operationCommencee({ ...p, roll: garanti(p.roll, p.healerId, 'jet de l’opération') }, p.mode, drCible) } });

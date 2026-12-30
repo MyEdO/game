@@ -21,6 +21,7 @@ import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Scene, SceneEntity } from './monde/scene';
 import type { CascadeStep } from './pendings/cascade';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const GARDE = 'garde-anonyme';
 const RECRUE = 'recrue-nommee';
@@ -236,7 +237,7 @@ describe('une scène construite', () => {
     const abordage = () => s().entrerDansLaScene(sceneDesPnj('abordage-generique'));
     abordage();
     const blesse = fiche(RECRUE);
-    blesse.wounds.current = 1;
+    poserLesBlessures(blesse, { ...blesse.wounds, current: 1 });
     garderLesFichesDesPnj(banc.getState, banc.setState, [{ ...fiche(GARDE), dead: true }, blesse]);
     expect(s().scene!.entities.map((e) => e.id)).toEqual(['start', RECRUE]);
     abordage();

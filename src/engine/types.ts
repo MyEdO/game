@@ -728,7 +728,9 @@ export type EffectSourceKind =
   // Un facteur environnemental d'une bataille de masse. ADE II 29 l.202-213
   | 'aleaDeBataille'
   // Une RANGÉE tirée d'une table d'Incantation Imparfaite ou de Colère des dieux (`miscastRowSource`). LDB 46 ; LDB 40
-  | 'imparfaite';
+  | 'imparfaite'
+  // Une RANGÉE tirée d'une table d'effets (`sourceDeRangee`). MyEdO/game#6851
+  | 'rangee';
 
 /** Catégorie Codex de CHAQUE nature de source — table TOTALE, SOURCE UNIQUE des deux consommateurs :
  *  le routage d'affichage d'une pastille (`chipCodex`) ET la descente de l'ENJEU d'un jet à l'entité qui
@@ -739,7 +741,7 @@ export const CATEGORY_BY_SOURCE_KIND = {
   qualite: 'qualities', maladie: 'maladies', symptome: 'symptoms', mutation: 'mutations',
   etat: 'etats', psychologie: 'psychologies', manoeuvre: 'maneuvers', creature: 'creatures',
   activite: 'activities', regle: 'regles', regleOptionnelle: 'reglesOptionnelles', jeuDeTaverne: 'tavernGames', action: 'actions', domaine: 'domains', station: 'stations', dieu: 'gods', motivation: 'motivations', ambition: 'sortesDAmbition', jauge: 'jauges', optionDeCreation: 'optionsDeCreation', voieDeDeplacement: 'voiesDeDeplacement', phenomene: 'arcanePhenomena',
-  imparfaite: 'imparfaiteRows', aleaDeBataille: 'massBattleHazards',
+  imparfaite: 'imparfaiteRows', aleaDeBataille: 'massBattleHazards', rangee: 'effectTableRows',
 } as const satisfies Record<EffectSourceKind, string>;
 
 /**
@@ -882,6 +884,12 @@ export interface EffectSource {
   /** L'uid de l'exemplaire porteur de l'effet déclenché (`sourceDeFiche`, `noyau/triggeredEffects.ts`). */
   exemplaire?: string;
 }
+
+/** La source d'un lot que tire la rangée `id` d'une table d'effets. MyEdO/game#6851 */
+export const sourceDeRangee = (id: string): EffectSource => ({ kind: 'rangee', id });
+
+/** L'id de la rangée de table que `source` désigne ; `undefined` d'une autre source. */
+export const rangeeDeLaSource = (source: EffectSource | undefined): string | undefined => (source?.kind === 'rangee' ? source.id : undefined);
 
 /** Les Tests au choix que l'op `testDAgir` exige, leur échec, et l'auteur contre qui (`contre`), que `reciproque` y soumet aussi. */
 export interface TestDAgir {
@@ -2188,8 +2196,9 @@ export interface Combatant {
    *  `ecart` = écart du livre posé à la naissance (B imprimé − formule, 0 pour un porteur au maximum dérivé),
    *  requis ; `perduesSousZero` = Points perdus au-delà de 0 par une baisse du maximum, posé seulement quand
    *  non nul et le courant à 0 (LDB 48 l.27) ; `deFeu` = Points que le feu a pris, posé quand non nul, qui se lit borné
-   *  (`blessuresDeFeu`). LDB 85 l.298 ; CRB 115 l.202 */
-  wounds: { current: number; readonly max: MaximumDesBlessures; ecart: number; perduesSousZero?: number; deFeu?: number };
+   *  (`blessuresDeFeu`). Le champ est fermé : ses portes de jeu disent leur fait (`oterLesBlessures`, `reconcilierLesBlessures`, `applyHealWounds`,
+   *  `retablir`), `poserLesBlessures` écrit le reste. LDB 85 l.298 ; CRB 115 l.202 ; MyEdO/game#6884 */
+  readonly wounds: Readonly<{ current: number; max: MaximumDesBlessures; ecart: number; perduesSousZero?: number; deFeu?: number }>;
   /** L'élan : `src/engine/elan.ts`, sa seule porte. */
   readonly advantage: Elan;
   /** Ce que `c` garde de l'élan que lui donne la pièce qu'il sert (`gainAdvantage.tantQuAuPoste`). DPG 34 l.407 */

@@ -36,6 +36,7 @@ import type { Evenement } from './partie/appels';
 import { roundsDeFocalisationAttendus } from './progresEtendu';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 /** Un Sort d'Arcane commun qui pose une zone à demeure sur sa cible. */
 const BRASIER_COMMUN = sortDeTest('brasier-commun', {
@@ -69,7 +70,7 @@ function duel(...domaines: string[]) {
   mage.talents = domaines.map((spec) => ({ talentId: 'magie-des-arcanes', spec, times: 1 }));
   mage.pos = { x: 10, y: 10 };
   cible.pos = { x: 11, y: 10 };
-  cible.wounds = blessuresDeBase(40, 40, cible);
+  poserLesBlessures(cible, blessuresDeBase(40, 40, cible));
   cible.traits = [];
   cible.items = [{ ...itemFromTrappingById('cotte-de-mailles', idsDeTest)!, equipped: true }];
   recomputeLoadout(cible);

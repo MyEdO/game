@@ -19,7 +19,8 @@ import { activityStakeRef } from '../data';
 import { toBrass, PA_PER_CO } from '../engine/money';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { campOf } from '../engine/relations';
-import { partyMoneyTotal, creditBourse, debitBourse } from './bourseFlow';
+import { partyMoneyTotal, debitBourse } from './bourseFlow';
+import { SOURCE_DE_TEST, verserEnBourse } from './bourse.testkit';
 import { bourseOf } from '../engine/bourse';
 import type { WorldMap } from './worldMap';
 import type { Combatant } from '../engine/types';
@@ -51,8 +52,8 @@ beforeEach(() => {
 /** Remet la Bourse d'un héros à un montant EXACT (test) — vide puis crédite (SOCLE POSSESSIONS #531). */
 function fund(id: string, m: { gold: number; silver: number; brass: number }): void {
   const h = get().party.find((x) => x.id === id)!;
-  debitBourse(get, set, id, bourseOf(h), { motif: 'perte' });
-  creditBourse(get, set, id, m);
+  debitBourse(get, set, id, bourseOf(h), { motif: 'perte', source: SOURCE_DE_TEST });
+  verserEnBourse(get, set, id, m);
 }
 
 /**
@@ -90,7 +91,7 @@ function freshState() {
     vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), escale: 'A' },
     journal: [],
   } as never);
-  creditBourse(get, set, get().party[0].id, { gold: 5000, silver: 0, brass: 0 }); // bourse du groupe (SOCLE POSSESSIONS #531)
+  verserEnBourse(get, set, get().party[0].id, { gold: 5000, silver: 0, brass: 0 }); // bourse du groupe (SOCLE POSSESSIONS #531)
 }
 
 /** Déroule la journée maritime jusqu'à une SUSPENSION (halte, Activités en mer) — la journée est

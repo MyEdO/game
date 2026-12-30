@@ -9,7 +9,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, expect, it } from 'vitest';
 import { refCouvre } from '../data/schemas/grammaire/ref';
 import { drDuPorteur } from '../engine/apportsDeLaFiche';
-import { bonusDe } from '../engine/characteristics';
+import { bonusDe, poserLesBlessures } from '../engine/characteristics';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { drDesEffets, stacks } from '../engine/conditions';
 import { sansVoix } from '../engine/voix';
@@ -98,7 +98,7 @@ describe('Feu bleu et Feu rose de Tzeentch (EDOC 104 l.50-66)', () => {
     lancer(combat, id, 'c', undefined, 5);
     jouer(combat);
     expect(stacks(combat.qui('c'), 'en-flammes')).toBe(1);
-    combat.qui('c').wounds.current = 1;
+    poserLesBlessures(combat.qui('c'), { ...combat.qui('c').wounds, current: 1 });
     lesDesA(9, 50, () => {
       runCombatHooks('onRoundEnd', { get: getState, set: setState, battle: getState().battle!, sink: () => {} });
       constaterLesMisesHorsDeCombat(getState, setState);

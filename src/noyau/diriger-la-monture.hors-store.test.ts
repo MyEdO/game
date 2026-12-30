@@ -24,6 +24,7 @@ import { sourceDeLaGraine } from './rollSeam';
 import { testOuvert } from './testDeScene.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { jouerLaDefense } from './defenseReactive.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const EPEE = { uid: 'ep', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
 const CENTRE = { x: 10, y: 10 };
@@ -50,7 +51,7 @@ function selle({ traits = [], emerite = false, camp = 'heros' as 'heros' | 'enne
   [premier, second] = adverses;
   premier.pos = { x: CENTRE.x + (loin ? 9 : 2), y: CENTRE.y };
   second.pos = { x: CENTRE.x + (loin ? 9 : 2), y: CENTRE.y + 1 };
-  for (const c of adverses) c.wounds = { ...c.wounds, current: 90 };
+  for (const c of adverses) poserLesBlessures(c, { ...c.wounds, current: 90 });
   const combatants = [cavalier, monture, premier, second];
   const order = [cavalier.id, ...(monteALOrdre ? [monture.id] : []), premier.id, second.id];
   const scene = testScene();
@@ -188,7 +189,7 @@ describe('la monture dirigée au cœur 4e', () => {
     selle({ emerite: true, traits: [GUERRE], monteALOrdre: true });
     const order = [monture.id, cavalier.id, premier.id, second.id];
     second.pos = { x: 22, y: 20 };
-    premier.wounds = { ...premier.wounds, current: 1 };
+    poserLesBlessures(premier, { ...premier.wounds, current: 1 });
     premier.fate = 0;
     monture.characteristics['capacite-de-combat'] = 300;
     banc.setState((s) => ({ battle: { ...s.battle!, order, baseOrder: [...order] } }));

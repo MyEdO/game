@@ -12,6 +12,7 @@ import { testScene } from '../../scenes/test-fixture';
 import type { Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { talentTestSLBonus } from '../../engine/drDuPorteur.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 let banc: Banc;
 
@@ -42,7 +43,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     banc.abandonner();
     const b = banc.getState().battle!;
     const H = b.combatants.find((c) => c.kind === 'heros')!;
-    H.wounds = blessuresDeBase(400, 400, H);
+    poserLesBlessures(H, blessuresDeBase(400, 400, H));
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
     return H;
   }

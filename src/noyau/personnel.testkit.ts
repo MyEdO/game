@@ -13,6 +13,7 @@ import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { tableTotale } from '../lib/tableTotale';
+import { sourceDeRangee } from '../engine/types';
 
 export const [FORGE, CLAN] = ['forge-de-fixture', 'clan-de-fixture'];
 export const [PATRON, ASSOCIE] = ['patron', 'associe'];
@@ -79,7 +80,7 @@ export function jouer(banc: Banc, geste: () => void, tirees: Humeur[] = [], puis
 }
 export const monte = (banc: Banc, tirees?: Humeur[]) => jouer(banc, () => developper(banc.getState, banc.setState, REF), tirees);
 export const jouerOps = (banc: Banc, ops: object[], tirees?: Humeur[], puis?: number) =>
-  jouer(banc, () => applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: PATRON, ops } as never], undefined, 'Événement de fixture', { heroId: PATRON, source: 'rangee-de-fixture' } as never), tirees, puis);
+  jouer(banc, () => applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: PATRON, ops } as never], undefined, 'Événement de fixture', { heroId: PATRON, source: sourceDeRangee('rangee-de-fixture') } as never), tirees, puis);
 export const niveauAtteint = (banc: Banc) => niveauxEffectifs(banc.getState())[cleDuNoeud(REF)];
 export const honnetes = (id: string, compte: number) => ({ id, compte, conscience: 'conscience-honnete' });
 export const PLEINE = [honnetes('arpetes', 1), { id: 'veilleurs', compte: 2 }];

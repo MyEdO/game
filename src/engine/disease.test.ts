@@ -638,7 +638,7 @@ describe('MSRC 55 — Vers du Reik : −10 Soc GATÉ visibilité (l.140) + écla
   it('éclatement à 1 PB : la perte réelle, puis l’État À Terre de 0 PB (MSRC 55 l.76 ; LDB 18 l.15)', () => {
     const c = fullSick({ diseases: [contracter('vers-du-reik', seq([]), { incubation: 'instant' })!] });
     for (let d = 0; d < 6; d++) avancer(c, MINUTES_PER_DAY, seq([]), ignore);
-    c.wounds.current = 1;
+    poserLesBlessures(c, { ...c.wounds, current: 1 });
     const faits = faitsDe(avancer(c, MINUTES_PER_DAY, seq([]), ignore)).filter((f) => f.genre === 'blessures' || f.genre === 'etat');
     expect(faits.slice(0, 2)).toEqual([
       { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -1, mitigation: 'sans' },
@@ -653,6 +653,7 @@ import { activeDiseaseTestMod } from './disease';
 import { dropExpiredGrantedTraits } from './grantedTraits';
 import { deFixe, desDuTest, desEnSuite } from './dice.testkit';
 import { opsAuxDes } from './opsAuxDes.testkit';
+import { poserLesBlessures } from './characteristics';
 
 describe('MSRC 55 — Vers de carie : Traits de table PERMANENTS (MSRC 55 l.40)', () => {
   it('grantTrait SANS durée = effet permanent → survit à la guérison + à un balayage d’effets expirés', () => {

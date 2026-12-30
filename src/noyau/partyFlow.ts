@@ -144,7 +144,7 @@ import {
 import { skillCharacteristicById } from '../engine/character';
 import { partieDuBrasInutilisable } from '../engine/bras';
 import { nextProsthesisTier, grantProsthesisTier } from '../engine/trauma';
-import { blessuresReconciliees } from '../engine/characteristics';
+import { blessuresReconciliees, poserLesBlessures } from '../engine/characteristics';
 import {
   add,
   fromBrass,
@@ -199,15 +199,14 @@ import type { Scene } from './monde/scene';
 import { persisterLeHeros } from './plateforme';
 import {
   creditBourse,
-  faitsDesGagesPayes,
   patchDuCredit,
-  payWithAllocation,
   perHead,
   refusDeBourse,
   soloPayer,
   totalDesBourses,
   payerLesGagesDuHeros,
   refusDesGages,
+  debitBourse,
 } from './bourseFlow';
 import {
   contratDe,
@@ -220,7 +219,6 @@ import { refusDeLaBande } from '../engine/factions';
 import {
   entreeDeFait,
   faitDAcquis,
-  faitDArgent,
   faitDeGages,
   faitDePossession,
   faitDePx,
@@ -896,7 +894,7 @@ export function simulerAchatsDeProgression(
     const apres = corruption ? { ...achat.heros, corruption: (achat.heros.corruption ?? 0) + corruption } : achat.heros;
     if (corruption && corruptionThresholdExceeded(apres, cat)) return { heros: courant, couts, refus: { motif: 'seuilDeCorruption', qui: nomDe(courant) } };
     courant = apres;
-    courant.wounds = blessuresReconciliees(courant, cat);
+    poserLesBlessures(courant, blessuresReconciliees(courant, cat));
     couts.push(achat.cout);
   }
   return { heros: courant, couts, refus: null };
@@ -1167,10 +1165,10 @@ export function acheterLaComposante(get: Get, set: Set, heroId: string, spellId:
     COMPOSANT_D_INCANTATION,
     'composant d’incantation',
   );
-  payWithAllocation(get, set, { debits: soloPayer(heroId, cost), motif: 'composant' });
-  set((s) => ecrireActeur(s, heroId, (h) => avecObjet(h, { ...objet, sortLie: spellId }, cat)));
   const source = { entite: { kind: 'sort', id: spellId } } as const;
-  get().ecrireAuJournal([entreeDeFait(hero, faitDArgent(hero, -toBrass(cost)), source), entreeDeFait(hero, faitDePossession(hero, objetPossede(objet, cat), unitesDeLObjet(objet)), source)]);
+  const paye = debitBourse(get, set, heroId, cost, { motif: 'composant', source }) ?? [];
+  set((s) => ecrireActeur(s, heroId, (h) => avecObjet(h, { ...objet, sortLie: spellId }, cat)));
+  get().ecrireAuJournal([...paye, entreeDeFait(hero, faitDePossession(hero, objetPossede(objet, cat), unitesDeLObjet(objet)), source)]);
 }
 
 /** L'entrée de catalogue que crée l'achat d'un composant. LDB 46 l.116 */
@@ -1822,10 +1820,8 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
 }
 
 /** Verse `montant` à la Bourse de `heros`, richesse de départ, et en rend le fait. LDB 06 l.258 */
-function verserLaRichesse(get: Get, set: Set, heros: Combatant, montant: Money): EntreeDuJournal {
-  creditBourse(get, set, heros.id, montant);
-  return entreeDeFait(heros, faitDArgent(heros, toBrass(montant)), { libelle: t('pf.richesseDeDepart') });
-}
+const verserLaRichesse = (get: Get, set: Set, heros: Combatant, montant: Money): EntreeDuJournal[] =>
+  creditBourse(get, set, heros.id, montant, { libelle: t('pf.richesseDeDepart') });
 
 /** Le genre du dé d'une dotation d'un héros engagé. LDB 06 l.258 ; EDOC 145 l.376 ; #7589 */
 const DOTATION_DE_L_ENGAGE = 'dotationDeLEngage';
@@ -1857,7 +1853,7 @@ function donnerLaDotation(get: Get, set: Set, heros: Combatant, ref: TrappingRef
     recomputeLoadout(porteur, cat);
     return porteur;
   }));
-  return sommes.map((montant) => verserLaRichesse(get, set, heros, montant));
+  return sommes.flatMap((montant) => verserLaRichesse(get, set, heros, montant));
 }
 
 /** Ouvre à `heros`, entré, une étape par jet de ses `dotations` (`jetsDeLaDotation`), dans leur ordre ; une dotation sans
@@ -1971,12 +1967,12 @@ function avanceDesGages(
  *  sa semaine payée ; à son premier emploi, sa Conscience professionnelle se tire (`tirerLaConscienceDuMembre`) et son caractère se noue à la compagnie (`nouerLeCompagnon`).
  *  LDB 75 l.5 ; AA 74 l.190 ; MyEdO/game#5222 ; MyEdO/game#7018 */
 function payerLAvanceDesGages(get: Get, set: Set, heros: Combatant, avance: AvanceDesGages): void {
-  const debits = garanti(payerLesGagesDuHeros(get, set, avance.compagnie, heros.id, avance.montant, avance.recu), heros.id, 'avance payable (`avanceDesGages`)');
+  const paye = garanti(payerLesGagesDuHeros(get, set, avance.compagnie, heros.id, avance.montant, avance.recu), heros.id, 'avance payable (`avanceDesGages`)');
   set((etat) => ecrireActeur(etat, heros.id, (h) => {
     const { dangereuse: _payee, promis: _avant, ...contrat } = h.gages ?? {};
     return { ...h, gages: { ...contrat, payeeJusqua: semaineCourante(etat), ...(avance.promis !== undefined && { promis: avance.promis }) } };
   }));
-  get().ecrireAuJournal(faitsDesGagesPayes(get(), debits, heros, avance.montant, avance.recu));
+  get().ecrireAuJournal(paye);
   tirerLaConscienceDuMembre(get, set, heros);
   nouerLeCompagnon(get, set, heros.id, avance.compagnie);
 }
@@ -2091,7 +2087,7 @@ function patchDuRenvoi(
   const francs = new Set(places.filter((place) => francTireur(place.heros, s.catalogue) || tientSaBourse(s, place.heros)).map((place) => place.heros.id));
   const total = totalDesBourses(places.map((place) => place.heros).filter((h) => !francs.has(h.id)));
   const allocation = parTete ? perHead(heritiers(engages.length ? engages : effectif), total) : doyen ? soloPayer(doyen.id, total) : {};
-  const credit = doyen && toBrass(total) > 0 ? patchDuCredit(s, idNeuf, allocation, undefined, s.catalogue) : undefined;
+  const credit = doyen && toBrass(total) > 0 ? patchDuCredit(s, idNeuf, allocation, s.catalogue) : undefined;
   const leve = patchDuRetrait(s, places, credit ?? s);
   // Le doyen d'une compagnie qui perd son dernier employeur en prend la tête. LDB 75 l.5
   const releve = doyen && places.some((place) => !place.heros.gages) && effectif.every((h) => h.gages);

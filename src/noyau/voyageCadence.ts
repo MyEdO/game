@@ -48,7 +48,7 @@ export const CADENCES_AU_CHOIX: readonly VoyageCadence[] = (Object.keys(CADENCES
 
 /**
  * Tests de ROUTE qu'une traversée sous ordres (`resoluSousOrdres`) résout d'office à la PORTE d'un jet ouvert hors
- * du pilote du jour (`rollSeam.surfaceDesTenus`, son seul lecteur) — LISTE FERMÉE (par `voyage.kind`, en kebab
+ * du pilote du jour (`surfaceDesJets.surfaceDesTenus`, son seul lecteur) — LISTE FERMÉE (par `voyage.kind`, en kebab
  * français préfixé de sa route). Le pilote du jour (`cascade.jouerLaJournee`), lui, ne la lit pas : sous ordres, il
  * joue tout jet de la journée, terre, fleuve ou mer, hors l'étape `meta.horsOrdres`, et seul ce qui ouvre (une interruption,
  * un combat, une scène) l'arrête. En mer, seuls les jours de pure routine (`voyageEnMer/meteo.seaDayAllRoutine`) se jouent sous ordres.
@@ -83,7 +83,7 @@ export function cadenceAUnEffet(s: Pick<Jeu, 'net'>): boolean {
 
 /**
  * La traversée se résout-elle SOUS ORDRES ? — SOURCE UNIQUE de « commandée là où la cadence a un effet », lue par
- * la porte d'un jet (`rollSeam.surfaceDesTenus`, via `resoluSousOrdres`), par le pilote du jour de chaque route
+ * la porte d'un jet (`surfaceDesJets.surfaceDesTenus`, via `resoluSousOrdres`), par le pilote du jour de chaque route
  * (`travelFlow`, `riverVoyageFlow.resolveRiverDay`, `voyageEnMer/`) et par la vue du trajet (`voyageEnVue`). Un
  * plan sans `orders` se joue jour par jour.
  */

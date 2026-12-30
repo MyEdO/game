@@ -20,6 +20,7 @@ import {
   DIFFICULTE_PAR_DEFAUT,
   type ActiveEffect,
   type Difficulty,
+  type EffectSource,
   type ShipPoste,
   type Weapon,
   CHAR_LABELS,
@@ -201,7 +202,7 @@ import {
 import { detourneDe, engagesDe, isEngagedWith, longerThanShort, markAttacked } from '../engine/engagement';
 import { estUnAnimal } from '../engine/healing';
 import { areGrappling, cleDeLaPriseResolue, membreDeLaPrise, voieDEmpoignade } from '../engine/grapple';
-import { acheterUneAttaque, attaquePayable, campSpend, spendableAdvantage } from './combat/advantagePool';
+import { acheterUneAttaque, attaquePayable, campSpend, direAuJournal, spendableAdvantage } from './combat/advantagePool';
 import { amortiDuPremierCoup, vientDeMagie } from '../engine/ops/passifs';
 import { estUnDegat, opSansObjet } from '../engine/ops/sansObjet';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -604,7 +605,7 @@ export function refusDEmpoignade(scene: Scene | null, battle: BattleState, c: Co
  *  délai (`poserLeDelai`), son compteur du tour. CRB 037 l.21 */
 export function payerLaGratuiteDeLaPrise(get: Get, set: SetFn, c: Combatant, a: CreatureAttack): void {
   const prix = freeAttackCost(get().battle!, c, a.def, get().catalogue);
-  acheterUneAttaque(get, c, prix.advantage);
+  acheterUneAttaque(get, set, c, prix.advantage, { kind: 'manoeuvre', id: a.def.id });
   if (prix.movement) set({ battle: { ...get().battle!, ...prendreToutLeMouvement(get().battle!, c, echelleDe(get().scene), get().catalogue) } });
   poserLeDelai(get, c, a.def);
   c.freeAttacksThisTurn = { ...c.freeAttacksThisTurn, [a.def.id]: (c.freeAttacksThisTurn?.[a.def.id] ?? 0) + 1 };
@@ -999,13 +1000,14 @@ export function resolveManeuver(
   const { battle, catalogue: cat } = get();
   if (!battle || battle.over || !attacker.pos) return false;
   gacherLaVisee(battle, attacker, 'autre', cat);
+  const manoeuvre: EffectSource = { kind: 'manoeuvre', id: def.id };
   // L'Avantage dépensé : réserve du camp en mode groupe, le combattant sinon ; une Attaque gratuite l'achète. AA 84 l.29-37 ;
   // CRB 037 l.21
-  if (def.activation === 'free' && def.ciblage !== 'soi') { if (!acheterUneAttaque(get, attacker, spent)) return false; }
-  else campSpend(get, attacker, spent);
+  if (def.activation === 'free' && def.ciblage !== 'soi') { if (!acheterUneAttaque(get, set, attacker, spent, manoeuvre)) return false; }
+  else direAuJournal(get, set, attacker, campSpend(get, attacker, spent), manoeuvre);
   let incantation = projectile;
   // Le geste s'écrit avant ses touches : sa ligne nomme la manœuvre, d'où naît sa vignette (`entiteDeLaLigne`).
-  journaliser(get, set, [], 'information', { extra: [evDuGeste('attaque', { id: attacker.id, nom: nomDe(attacker) }, { verbe: 'joue', entite: { kind: 'manoeuvre', id: def.id } })] });
+  journaliser(get, set, [], 'information', { extra: [evDuGeste('attaque', { id: attacker.id, nom: nomDe(attacker) }, { verbe: 'joue', entite: manoeuvre })] });
   const lines: EntreeDuJournal[] = [];
   // Orientation du geste : l'attaquant vise le centre RÉELLEMENT résolu plus bas (la cible cliquée peut
   // être écartée — morte, hors portée — et le souffle recentré sur le plus proche). UNE écriture par

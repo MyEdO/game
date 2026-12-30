@@ -13,7 +13,7 @@ import { etablissementDe } from '../engine/factions';
 import { fromBrass, toBrass } from '../engine/money';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import { creditBourse, faitsDuMouvement, payWithAllocation } from './bourseFlow';
+import { creditBourse, payWithAllocation } from './bourseFlow';
 import { changerLaCompagnie, effectifDeLaCompagnie, equipesDe, placeDuHeros } from './compagnies';
 import type { IdDeCompagnie, IdDeProfil } from './designations';
 import { biensTenus, niveauDe } from './developpement';
@@ -82,9 +82,10 @@ export function remettreLesParts(get: Get, set: Set): void {
       return part > 0 && !h.dead && !tientSaBourse(get(), h) ? [[h.id, fromBrass(part)] as const] : [];
     }));
     const total = Object.values(debits).reduce((n, m) => n + toBrass(m), 0);
-    if (total === 0 || !payWithAllocation(get, set, { debits, motif: 'gages' })) continue;
-    creditBourse(get, set, heroId, fromBrass(total));
+    if (total === 0) continue;
     const { kind } = garanti(etablissementDe(get().worldMap, ref), cleDuNoeud(ref), 'repaire');
-    get().ecrireAuJournal(faitsDuMouvement(get(), { [heroId]: fromBrass(total) }, 1, { libelle: dataLabel(garanti(entreeDe('lieuxServices', kind.id, get().catalogue), kind.id, 'sorte du repaire').label) }));
+    const source = { libelle: dataLabel(garanti(entreeDe('lieuxServices', kind.id, get().catalogue), kind.id, 'sorte du repaire').label) };
+    const remis = payWithAllocation(get, set, { debits, motif: 'gages', source });
+    if (remis) get().ecrireAuJournal([...remis, ...creditBourse(get, set, heroId, fromBrass(total), source)]);
   }
 }

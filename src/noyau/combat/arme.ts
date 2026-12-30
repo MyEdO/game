@@ -1,7 +1,7 @@
 import { traitsPortes } from '../../engine/talentsPossedes';
 import { nomDe } from '../../engine/nom';
 import type { Jeu, BattleState } from '../etat';
-import type { Get } from '../flowTypes';
+import type { Get, Set as SetFn } from '../flowTypes';
 import type { GardeDeSeverite } from '../pendings/critique';
 import type { AttaqueDue, AttaqueEnCours } from '../pendings/attaque';
 import type { Combatant, HitLocation, Weapon } from '../../engine/types';
@@ -9,7 +9,7 @@ import { ev, prolonger } from '../combatLog';
 import { manieSansAugmentation, viseLaCible, canFireWhileEngaged, freeAttackWeapon, armeALaBandeDuTir, rangeBandId, paireTenue } from '../../engine/combat';
 import { rangeeDeRegle } from '../../engine/reglesChiffrees';
 import { engagesDe, isEngaged, detourneDe, areInContact, seraAverti } from '../../engine/engagement';
-import { campGain } from './advantagePool';
+import { campGain, direAuJournal } from './advantagePool';
 import { impossibleHorsDeSaTaille } from '../../engine/size';
 import { refusDAttaquer } from '../refusDuTour';
 import { effectifAuContactParmi } from './surnombre';
@@ -122,10 +122,10 @@ export function activeCombatant(battle: BattleState): Combatant | undefined {
 /** L'Avantage que l'État du défenseur accorde à l'assaillant, lu en DONNÉES (`incomingAdvantage` →
  *  `passive` `incomingAdvantage`, kind `etat`), jamais par le nom de l'État. Le gain profite au jet en cours puis
  *  persiste : à appeler une seule fois par attaque, avant le 1er jet, pas sur une relance. LDB 14 l.202 ; LDB 16 l.125 */
-export function applyIncomingAdvantage(get: Get, attacker: Combatant, target: Combatant, weapon: Weapon): void {
+export function applyIncomingAdvantage(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon): void {
   const adv = incomingAdvantage(target, weapon.type, get().catalogue);
   if (adv > 0) {
-    campGain(get, attacker, adv, 'contenu');
+    direAuJournal(get, set, attacker, campGain(get, attacker, adv, 'contenu'));
     attacker.gainedAdvThisRound = true;
   }
 }

@@ -50,6 +50,7 @@ import {
 import type { FaitDuTour, Catalogue, CombatEvent, EntreeDuJournal, Jeu, LigneDuJournal } from '../../noyau/index';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
+import { proseDe } from '../proseDeRangee';
 import { combattantDeLEcran, texteDeLaGeole } from '../projection';
 import type { Projection } from '../projection';
 import type { FenetreADessiner } from '../gestes';
@@ -143,7 +144,7 @@ function testeursEnVue<E extends Element>(etat: Jeu, e: E): E {
 const choixDeLaRangee = (rangees: readonly RangeePosable[]): Choix[] => (rangees.length ? [{
   type: 'liste', id: 'rangees', ton: 'neutre', libelle: t('ecran.jet.choisirLaRangee'), focus: false, refus: null,
   valeurs: rangees.map((r) => ({
-    type: 'bouton', id: `rangees/${r.id}`, libelle: r.libelle, jeu: r.jeu, presse: false, focus: false, detail: fourchette(r.min, r.max, facesDuDe(r.de)), touche: null, refus: null,
+    type: 'bouton', id: `rangees/${r.id}`, libelle: proseDe(r.dit), jeu: r.jeu, presse: false, focus: false, detail: fourchette(r.min, r.max, facesDuDe(r.de)), touche: null, refus: null,
   })),
 }] : []);
 
@@ -264,6 +265,9 @@ function deQuiNeSeLitPas(etat: Jeu, l: LigneDuJournal): boolean {
   return !qui || (isInanimate(qui) && !isVehicle(qui));
 }
 
+/** L'entrée `e` dit-elle une prose de donnée ou de campagne ? */
+const estUneProse = (e: EntreeDuJournal): boolean => e.sorte === 'narration' || (e.sorte === 'donnee' && e.detail?.nature === 'prose');
+
 /** Les lignes que le journal ajoute, numérotées à la suite des `avant` lignes déjà écrites : une par événement, son
  *  ton dit ce qu'il pèse ; les sous-lignes d'un événement (`detail`) vont au détail de la ligne qui les précède dans
  *  l'appel, montré à la demande, comme les tirages d'une entrée (`detailDeLEntree`) et les chiffres d'un dé dit en bref (`deEnBref`) ; le début d'un round, à son rang
@@ -289,6 +293,7 @@ export function lignesDuJournal(etat: Jeu & { readonly catalogue?: Catalogue }, 
     return [...lignes, ...date, {
       ...ligne(id, bref ?? texte, l.de === 'journal' ? 'neutre' : tonDeLEvenement(etat, l.evenement), bref === null ? proseDeLaRangee(entree) ?? detailDeLEntree(entree) : texte),
       ...(horsDuRecit(etat, entree) ? { horsRecit: true as const } : {}),
+      ...(estUneProse(entree) ? { markdown: true as const } : {}),
     }];
   }, []);
   return { lignes, jour };

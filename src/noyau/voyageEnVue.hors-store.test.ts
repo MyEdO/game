@@ -46,7 +46,7 @@ describe('les journées closes d’un trajet en vue (#4574)', () => {
     const livre = livreDe(banc.getState().catalogue);
     banc.recomposer(catalogueDeTest({ ...livre, 'tables.json': [...(livre['tables.json'] ?? []), ...tablesDEtapeDeFixture({ n: 1, sides: 100 }, (c) => [rangeeDeFixture(`rencontre-${c}`)])] }));
     const evenement: RecapEvent = {
-      source: { table: TABLES_D_ETAPE[2], id: 'rencontre-dangereuses' }, title: 'rencontre-dangereuses', jet: { naturel: 40, effectif: 40 }, tone: 'echec',
+      source: { table: TABLES_D_ETAPE[2], id: 'rencontre-dangereuses' }, jet: { naturel: 40, effectif: 40 }, tone: 'echec',
     };
     const ligne: RecapLine = { entree: entreeDeNarration(fixtureText('Le groupe force l’allure.')), phase: 'route' };
     banc.setState({ worldMap: carte, travelPlan: {
@@ -55,7 +55,7 @@ describe('les journées closes d’un trajet en vue (#4574)', () => {
     } });
     expect(voyageEnVue(banc.getState())!.journees).toEqual([{
       depuis: 0, jusqua: 12.5, heures: 6.5, meteo: { id: 'pluie', nom: weatherCondition('pluie').label },
-      lignes: [ligne], evenements: [{ ...evenement, de: { n: 1, sides: 100 } }], entrees: [], mer: null, fleuve: null, air: null,
+      lignes: [ligne], evenements: [{ rangee: { category: 'effectTableRows', id: 'rencontre-dangereuses' }, jet: { naturel: 40, effectif: 40 }, tone: 'echec', de: { n: 1, sides: 100 } }], entrees: [], mer: null, fleuve: null, air: null,
     }]);
   });
 

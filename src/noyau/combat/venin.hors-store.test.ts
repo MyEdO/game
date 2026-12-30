@@ -9,6 +9,7 @@ import { testScene } from '../../scenes/test-fixture';
 import type { Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -36,7 +37,7 @@ describe('Venin — la touche qui blesse pose Empoisonné à la Difficulté du V
     const serpent = enemies[0];
     const proie = enemies[1];
     enemies.slice(2).forEach((e) => (e.dead = true));
-    for (const c of [H, proie]) { c.wounds = blessuresDeBase(200, 200, c); projeterLesEtats(c, []); }
+    for (const c of [H, proie]) { poserLesBlessures(c, blessuresDeBase(200, 200, c)); projeterLesEtats(c, []); }
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
     return { H, serpent, proie };
   }

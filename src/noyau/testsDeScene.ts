@@ -3,6 +3,8 @@ import { itemCapability } from '../engine/capabilities';
 import { elanAuPlafond, gainDeLaCompetence } from '../engine/skillCombatApps';
 import { entreeDeCompte, type EntreeDuJournal } from '../engine/journal';
 import { entreeDeFait, faitDObjet } from '../engine/faits';
+import { direLElan } from '../engine/elan';
+import type { EffectSource } from '../engine/types';
 import { objetTenu } from '../engine/items/gabarit';
 import { retirerLesUnites } from '../engine/items/inventaire';
 import { runFlow } from './effets/effets';
@@ -12,7 +14,7 @@ import { jouerFlowEntier, MAIN_RENDUE } from './effets/marche';
 import { TEST_DE_SCENE } from './effets/testDuFlux';
 import { jouerLIssueChoisie, jouerLIssueDuTest } from './triggeredEffects';
 import { touchActors } from './combatOrParty';
-import { evDuGeste, journaliser, prolonger } from './combatLog';
+import { evDuGeste, evLines, journaliser, prolonger } from './combatLog';
 import { nomDe } from '../engine/nom';
 import { bandeDuTestEtendu, participantsDuJet, rangeeDuRoundSuivant, rangeesAVoies, rangeesDuTestEtendu } from './jetDeGroupe';
 import { buildBand, rangeeSurLaVoie, type BandRowsSpec } from './bandes';
@@ -196,6 +198,9 @@ function denouerLEscalade(get: Get, set: Set, actorId: string, escalade: Escalad
 /** Les genres d'étape que ce module applique (table `appliers`). */
 export const GENRES_D_ETAPE = [TEST_DE_SCENE, TEST_ETENDU, ENFONCER_LA_PORTE] as const;
 
+/** L'Action qui assure son avantage, que nomment son geste et l'élan qu'elle donne. */
+const AVANTAGE: EffectSource = { kind: 'action', id: 'avantage' };
+
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
@@ -218,9 +223,9 @@ export const TABLES = {
       const battle = gain ? get().battle : null;
       if (gain && battle) {
         const c = inBattleId(battle, gain.combatantId);
-        if (c && issue.reussi && !elanAuPlafond(c, gain.cap, get().catalogue)) campGain(get, c, gainDeLaCompetence(result.sl, get().catalogue), 'contenu');
+        const gagne = c && issue.reussi && !elanAuPlafond(c, gain.cap, get().catalogue) ? campGain(get, c, gainDeLaCompetence(result.sl, get().catalogue), 'contenu') : null;
         const b = markActed(get, set);
-        set({ battle: { ...b, action: null, log: c ? prolonger(get(), b.log, [evDuGeste('information', { id: c.id, nom: nomDe(c) }, { verbe: 'joue', entite: { kind: 'action', id: 'avantage' } })]) : b.log } });
+        set({ battle: { ...b, action: null, log: c ? prolonger(get(), b.log, [evDuGeste('information', { id: c.id, nom: nomDe(c) }, { verbe: 'joue', entite: AVANTAGE }), ...evLines(direLElan(c, gagne, AVANTAGE), 'detail', c.id)]) : b.log } });
       }
       const chute = escalade && denouerLEscalade(get, set, hero.id, escalade, issue, result.roll);
       if (test.subi) reprendreTestSubi(get, set, hero.id, test, issue);

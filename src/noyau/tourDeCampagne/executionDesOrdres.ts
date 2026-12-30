@@ -22,7 +22,7 @@ import { estTenueParUnSiege } from '../sieges';
 import { designeLeLieu } from '../worldMap';
 import { logerLaCompagnieASonLieu } from '../lieuDeLaReserve';
 import { quitterLeTravail, seMettreAuTravail } from '../travailDesCompagnies';
-import { faitsDuMouvement, payFromGroup } from '../bourseFlow';
+import { payFromGroup } from '../bourseFlow';
 import { payerLesPeages } from '../travelFlow';
 import type { DevisDeTrajet } from '../travelFlow';
 import { etatInitialDEtape } from '../voyageursDuTrajet';
@@ -167,8 +167,7 @@ function donnerLOrdreDeLIA(get: Get, set: Set, id: IdDeCompagnie, quittes: IdDeL
 /** La compagnie `id` paie `cout` de passage par sa cotisation (`payFromGroup`, motif `passage`) ; chaque porteur débité
  *  reçoit son fait d'argent au journal. LDB 51 l.178 */
 function payerLePassage(get: Get, set: Set, id: IdDeCompagnie, cout: Money): void {
-  const debits = garanti(payFromGroup(get, set, cout, { motif: 'passage' }, { compagnie: id }), id, 'passage payable (`refusDuTrajet`)');
-  get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, { libelle: t('tour.journal.passage') }));
+  get().ecrireAuJournal(garanti(payFromGroup(get, set, cout, { motif: 'passage', source: { libelle: t('tour.journal.passage') } }, { compagnie: id }), id, 'passage payable (`refusDuTrajet`)').faits);
 }
 
 /** La compagnie `id`, pilotée et en lice (`enLice`), dont le profil pèse `commercer` (`ordres.buts`), vend à l'étal de son

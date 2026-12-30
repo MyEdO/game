@@ -19,6 +19,7 @@ import type { Combatant } from '../engine/types';
 import type { SizeCategory } from '../engine/size';
 import type { TraitList } from '../engine/statEntry';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -44,7 +45,7 @@ function engage(tourDe: 'heros' | 'creature', o: { tailleE: SizeCategory; taille
   H.size = o.tailleH; H.traits = o.traitsH ?? [];
   E.characteristics['capacite-de-combat'] = 85; poserLElan(E, o.advantageE ?? 6);
   poserLElan(H, 6);
-  H.wounds = blessuresDeBase(200, 200, H);
+  poserLesBlessures(H, blessuresDeBase(200, 200, H));
   projeterLesEtats(H, [{ id: 'surpris', value: 1 }] as never);
   const porteur = tourDe === 'heros' ? H : E;
   banc.setState({ battle: { ...b, turn: b.order.indexOf(porteur.id), action: null, movementUsed: o.movementUsed ?? 0, acted: false } });

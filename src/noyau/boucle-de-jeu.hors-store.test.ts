@@ -35,6 +35,7 @@ import { defensePosee } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee } from './attaque.testkit';
 import { banc, poserLeBancDeJeu } from './boucleDeJeu.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 poserLeBancDeJeu();
 
@@ -321,7 +322,7 @@ describe('Maladresse, Déviation et États au banc', () => {
     banc.abandonner();
     const b = banc.getState().battle!;
     const h = b.combatants.find((c) => c.kind === 'heros')!;
-    h.wounds.current = 10;
+    poserLesBlessures(h, { ...h.wounds, current: 10 });
     applyOups(banc.getState, banc.setState, h, h.weapons[0], { tableau: 'oups', jetDuTest: 33 });
     jouerLaMaladresse(banc.getState, 11);
     const after = banc.getState().battle!.combatants.find((c) => c.id === h.id)!;
@@ -578,7 +579,7 @@ describe('Désengagement et contact au banc (LDB 15 l.35-68)', () => {
   it('Désengagement — Fuir : +1 Avantage à l’adversaire, son coup, puis le Test du fuyard, qui part et peut courir (LDB 15 l.59-68)', () => {
     const { H, E, lu, b } = heroEngage(1, { seed: 5 });
     E.characteristics['capacite-de-combat'] = 90;
-    H.wounds = blessuresDeBase(40, 40, H);
+    poserLesBlessures(H, blessuresDeBase(40, 40, H));
     const avant = elanDe(E);
     banc.getState().rompreLEngagement();
     prendreLaVoie(banc.getState, 'fuir');

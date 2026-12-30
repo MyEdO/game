@@ -44,6 +44,7 @@ import { spawnEnemy } from './monde/spawn';
 import type { CoupDeTouche } from './pendings/critique';
 import { sourceDeLaGraine } from './rollSeam';
 import { sortDeTest } from './sortDeTest.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 type Fiche = Parameters<typeof combattantDeTest>[0];
 const source = { book: 'livre-de-base', page: 257 };
@@ -477,7 +478,7 @@ describe('la bordée sur une cible déjà à terre (MDG 73 l.73 ; LDB 47 l.24)',
   it.each([['sous le Bouclier anti-flèches : pas d’aire', true], ['sans lui : le voisin souffre l’Explosion', false]] as const)('%s', (_nom, garde) => {
     const activeEffects = garde ? [{ label: 'Bouclier', bonus: 0, duration: { scale: 'permanent' }, arrowWard: { radiusM: 0 } }] as unknown as Combatant['activeEffects'] : [];
     const b = monter([corps('auteur', 1), corps('cible', 10, { kind: 'ennemi', dead: true }), corps('mage', 9, { kind: 'ennemi', activeEffects }), corps('v', 12, { kind: 'ennemi' })]);
-    relu(b, 'cible').wounds.current = 0;
+    poserLesBlessures(relu(b, 'cible'), { ...relu(b, 'cible').wounds, current: 0 });
     jouerLesTirsDeBordee(b.getState, b.setState, { passe: PASSE, targetId: 'cible', actedAvant: false, tirs: [{ tireurId: 'auteur', weapon: EXPLOSIF, issue: { success: verdictFixe(true), sl: drFixe(3) }, de: 31, depense: {} }] });
     drainer(b);
     expect(perdues(b, 'v') > 0).toBe(!garde);

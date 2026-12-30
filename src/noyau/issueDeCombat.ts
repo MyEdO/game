@@ -22,6 +22,8 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { FragmentDeTables } from './tablesPosees';
+import { retablir } from '../engine/healing';
+import type { Combatant } from '../engine/types';
 
 export function creerActionsDIssueDeCombat(get: Get, set: Set) {
   return {
@@ -118,10 +120,9 @@ export function sortiesDIssueDeCombat(get: Get, set: Set) {
       get().denouerLeVol(issue); // le convoi est pillé (vol-terrestre-defaite-pct, vol-terrestre-fuite-pct, #327)
       const cat = get().catalogue;
       const retraits: Applique = [];
-      const heal = (c: import('../engine/types').Combatant): import('../engine/types').Combatant => {
-        const soigne: import('../engine/types').Combatant = {
-          ...c, wounds: { ...c.wounds, current: c.wounds.max }, criticalWounds: 0,
-        };
+      const heal = (c: Combatant): Combatant => {
+        const soigne = { ...c, criticalWounds: 0 };
+        retablir(soigne, retraits);
         releverDesMorts(soigne, retraits, cat);
         return soigne;
       };

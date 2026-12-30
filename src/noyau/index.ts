@@ -28,7 +28,7 @@ export {
   reserveDuHeros,
   type AdversaireDuCombat,
 } from './compagnies';
-export type { CatalogueDeLaPartie, JeuDuNoyau } from './machinerieDuNoyau';
+export type { CatalogueDeLaPartie, JeuDeLHote, JeuDuNoyau } from './machinerieDuNoyau';
 export type { Get } from './flowTypes';
 export type { Jeton } from './plateforme';
 export { horlogeVirtuelle, PLAFOND_DE_REPRISES, type Programme } from './horlogeVirtuelle';
@@ -53,7 +53,7 @@ export {
 } from '../engine/types';
 export { refusDeRecuperation } from '../engine/rest';
 export { adresseDeCreation } from '../engine/adresseDeCreation';
-export { REGLE_DES_GAGES } from '../engine/ruleRefs';
+export { REGLE_DES_GAGES, type CodexTarget } from '../engine/ruleRefs';
 export { elanDe, libelleDElan, libelleDeLUnite, uniteDElan, type UniteDElan } from '../engine/elan';
 export {
   argentEnMots,
@@ -452,7 +452,7 @@ export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
 export { fenetreDeLaChanson } from './combat/chansonDeMarin';
 export { fenetreDeLEffort } from './combat/effort';
 export { fenetreDesRangees } from './testsDeScene';
-export { fenetreDesParticipants, rangeesAPoser, tableStepDef, tirageSansLecture } from './cascade';
+export { fenetreDesParticipants, jetsMontres, rangeesAPoser, tableStepDef, tirageSansLecture } from './cascade';
 export { stepInteraction } from './interactionDEtape';
 export { lanceurDeLaCorde } from './grappins';
 export type {
@@ -720,7 +720,7 @@ export { allMusicDefs } from '../data/schemas/sons/musique';
 export { musiqueDeLaPartie } from './musiqueDeLaPartie';
 export { BORNES_D_OUVERTURE, DEFAUTS_D_OUVERTURE } from './sceneEdit/architecture';
 export { toitureEffective } from './sceneEdit/toitures';
-export { creatureMontree, ficheDEntite, ficheNommee, nomDEntite } from './monde/sceneNpc';
+export { corpsMontre, creatureMontree, ficheDEntite, ficheNommee, nomDEntite } from './monde/sceneNpc';
 export { ambitionsDeLaPartie, objetDuNarratif, objetsInstanciablesDuProjet, presetDuNarratif } from './monde/resolveursDuNarratif';
 export {
   calquesAStocker,

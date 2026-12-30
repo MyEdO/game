@@ -67,7 +67,7 @@ import { nomDe } from '../engine/nom';
 import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { etapeDeLEpreuve, buildStageSteps } from './travelPostes';
 import { currentSeason, saisonDuProfil, weatherFromRoll, type Season, type Weather } from '../engine/travelStages';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { modificateurDeDifficulte, montantDe, type Combatant, type ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
 import { applierDe, jouerLaJournee, rollTableStep, startCascade } from './cascade';
@@ -514,7 +514,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
     verifierLeRepli();
     sansTirage(() => get().jetValider('cascade'));
     expect(get().travelPlan?.evenements).toEqual([{
-      source: { table: TABLES_D_ETAPE[0], id: entree.id }, title: entree.label,
+      source: { table: TABLES_D_ETAPE[0], id: entree.id },
       jet: { naturel: 5, effectif: 5 }, tone: 'reussite',
     }]);
     const designees = get().journal.map(donneeDe).filter((d) => typeof d === 'object' && 'category' in d && d.id === entree.id);
@@ -577,12 +577,13 @@ describe('#4005 — la Rencontre tirée est l’événement du jour, rangé à l
     for (let i = 0; i < 40 && get().pendingCascade && !tiree(); i++) avanceEtapeCascade(get);
     expect(tiree(), 'la Rencontre est appliquée, la journée encore ouverte').toBe(true);
   }
-  const evenementAttendu = () => expect.objectContaining({ source: { table: DANGEREUSES, id: territoire().id }, title: territoire().label, tone: 'echec' });
+  const evenementAttendu = () => expect.objectContaining({ source: { table: DANGEREUSES, id: territoire().id }, tone: 'echec' });
+  const evenementServi = () => expect.objectContaining({ rangee: { category: 'effectTableRows', id: territoire().id }, tone: 'echec' });
 
-  it('halte : servie par `voyageEnVue` pendant le jour (source, titre, jet, dé de la table, ton), puis rangée une fois au jour clos', () => {
+  it('halte : servie par `voyageEnVue` pendant le jour (rangée, jet, dé de la table, ton), puis rangée une fois au jour clos', () => {
     jourDeRencontre(map({ km: 30, perilDie: 0, perils: [colporteur] }));
     const servis = voyageEnVue(get())!.evenements;
-    expect(servis).toEqual([evenementAttendu()]);
+    expect(servis).toEqual([evenementServi()]);
     expect(servis[0].de, 'le dé de la table de Rencontre').toEqual({ n: 1, sides: 100 });
     const jet = servis[0].jet!;
     expect(jet.effectif, 'sans modificateur, le dé effectif est le naturel').toBe(jet.naturel);
@@ -601,7 +602,7 @@ describe('#4005 — la Rencontre tirée est l’événement du jour, rangé à l
     expect(get().travelRecap!.status).toBe('arrived');
     expect(get().travelRecap!.days.flatMap((j) => j.events ?? [])).toEqual([evenementAttendu()]);
     const [journee] = recitEnVue(get())!.journees;
-    expect(journee.evenements, 'le récit publie la journée d’arrivée et son événement, avec le dé de sa table').toEqual([expect.objectContaining({ source: { table: DANGEREUSES, id: territoire().id }, de: { n: 1, sides: 100 } })]);
+    expect(journee.evenements, 'le récit publie la journée d’arrivée et son événement, avec le dé de sa table').toEqual([expect.objectContaining({ rangee: { category: 'effectTableRows', id: territoire().id }, de: { n: 1, sides: 100 } })]);
     expect(Object.keys(journee.meteo!).sort(), 'la météo d’Étape par son id et son nom, sans son jet').toEqual(['id', 'nom']);
     expect(journee.lignes, 'les lignes structurées du jour, telles quelles').toEqual(get().travelRecap!.days[0].lines);
   });
@@ -700,7 +701,7 @@ describe('#270 — allure forcée (attelage) : une seule chaîne d’étapes, te
     banc.setState({ party: [h], gameTime: campaignStart(), travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
     get().chargerLeProjet({ scenes: [sceneA(), sceneB()], entryId: 'lieu-a-scene', worldMap: forcedRoute(20), projet: null });
     banc.setState({ gameTime: campaignStart() });
-    creditBourse(get, set, 'h', { gold: 500, silver: 0, brass: 0 }); // passage de l'attelage (dépense de groupe)
+    verserEnBourse(get, set, 'h', { gold: 500, silver: 0, brass: 0 }); // passage de l'attelage (dépense de groupe)
     get().partirEnVoyage('r1', 'diligence', { allure: 'galop', cadence: 'jourParJour' });
     const pc = get().pendingCascade;
     expect(pc?.purpose).toBe('travelDay');
@@ -716,7 +717,7 @@ describe('#270 — allure forcée (attelage) : une seule chaîne d’étapes, te
     banc.setState({ party: [h], gameTime: campaignStart(), travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
     get().chargerLeProjet({ scenes: [sceneA(), sceneB()], entryId: 'lieu-a-scene', worldMap: forcedRoute(20), projet: null });
     banc.setState({ gameTime: campaignStart() });
-    creditBourse(get, set, 'h', { gold: 500, silver: 0, brass: 0 }); // passage de l'attelage (dépense de groupe)
+    verserEnBourse(get, set, 'h', { gold: 500, silver: 0, brass: 0 }); // passage de l'attelage (dépense de groupe)
     get().partirEnVoyage('r1', 'diligence', { allure: 'galop' });
     expect(draineEtapes(get).map((e) => e.kind), 'aucune fenêtre au conducteur').not.toContain('rythmeForceATerre');
     const auPas = expect.objectContaining({ sorte: 'geste', acteur: { id: 'h', nom: nomDe(h) }, geste: { verbe: 'repasserAuPas' } });
@@ -732,7 +733,7 @@ describe('#270 — allure forcée (attelage) : une seule chaîne d’étapes, te
     banc.setState({ party: [h], gameTime: campaignStart(), travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
     get().chargerLeProjet({ scenes: [sceneA(), sceneB()], entryId: 'lieu-a-scene', worldMap: forcedRoute(20), projet: null });
     banc.setState({ gameTime: campaignStart() });
-    creditBourse(get, set, 'h', { gold: 500, silver: 0, brass: 0 });
+    verserEnBourse(get, set, 'h', { gold: 500, silver: 0, brass: 0 });
     get().partirEnVoyage('r1', 'diligence', { allure: 'galop' });
     expect(get().pendingCascade).toBeNull();
     expect(get().gameTime, 'la journée a roulé').toBeGreaterThan(campaignStart());
@@ -889,7 +890,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
       { id: 'pb', label: 'B', pos: { x: 70, y: 0 }, scene: { id: 'lieu-b-scene' } },
     ], routes: [{ id: 'r1', a: { id: 'pa' }, b: { id: 'pb' }, km: 20, modes: ['diligence', 'pied'], perilDie: 0 }] } as WorldMap, projet: null });
     banc.setState({ gameTime: campaignStart() });
-    creditBourse(get, set, 'lead', { gold: 500, silver: 0, brass: 0 });
+    verserEnBourse(get, set, 'lead', { gold: 500, silver: 0, brass: 0 });
     get().partirEnVoyage('r1', 'diligence', { allure: 'galop', cadence: 'jourParJour' });
   }
 
@@ -2059,7 +2060,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
     seedBattleRng(1);
     const h = hero({ id: 'h', skills: [{ id: 'conduite-d-attelage', advances: 40 } as any] });
     setup({ ...map({ km: 20, perilDie: 0 }), routes: [{ ...map().routes[0], km: 20, modes: ['diligence', 'pied'], perilDie: 0 }] }, [h]);
-    creditBourse(get, set, 'h', { gold: 500, silver: 0, brass: 0 });
+    verserEnBourse(get, set, 'h', { gold: 500, silver: 0, brass: 0 });
     get().partirEnVoyage('r1', 'diligence', { allure: 'galop', cadence: 'commande' });
     expect(get().pendingCascade, 'aucune fenêtre ne s’ouvre dans la journée').toBeNull();
     const kms = traceDe('Hilda');
@@ -2083,7 +2084,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
         hero({ id: 'h2', label: 'Bruno', travelRole: { activityId: 'rester-aux-aguets' }, items: [ration('c'), ration('d')], skills: [{ id: 'perception', advances: 20 } as any] }),
       ]);
       if (montures) banc.setState({ possessions: [monture('m1', 'h1'), monture('m2', 'h2')] });
-      creditBourse(get, set, 'h1', { gold: 500, silver: 0, brass: 0 });
+      verserEnBourse(get, set, 'h1', { gold: 500, silver: 0, brass: 0 });
       get().partirEnVoyage('r1', mode, { ...opts, ...(cadence ? { cadence } : {}) });
       if (cadence) {
         expect(get().pendingCascade, 'sous ordres : aucune fenêtre').toBeNull();

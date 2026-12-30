@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { findSpellById } from '../data';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { effectiveChar } from '../engine/characteristics';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, type ChoisitCle, type PoseDe } from './cascade.testkit';
@@ -693,7 +693,7 @@ describe('Vortex aléatoires : qui y entre est touché (VDM 45 l.256 ; VDM 57 l.
 
   it('le petit qu’un grand écarte dedans est touché (LDB 85 l.373-374)', () => {
     const { banc, lu } = pose(CENDRE, 0, ennemi('petit', 18, 13), ennemi('grand', 18, 13, { size: 'grande' } as never));
-    lu('petit').wounds = blessuresDeBase(60);
+    poserLesBlessures(lu('petit'), blessuresDeBase(60));
     const mursAutour = [15, 16, 17, 18, 19, 20, 21].flatMap((x) => [{ x, y: 13 }, { x, y: 14 }, { x, y: 15 }]).filter((p) => !(p.x === 18 && p.y === 13));
     banc.setState({ battle: { ...banc.getState().battle!, combatants: [...banc.getState().battle!.combatants, ...mursAutour.map((p, i) => ennemi(`g${i}`, p.x, p.y))] } });
     expect(displaceSmaller(banc.getState, banc.setState, lu('grand'))).toBe(true);

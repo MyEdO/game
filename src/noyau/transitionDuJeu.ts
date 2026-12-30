@@ -1,6 +1,6 @@
 /** Transition du jeu (#2817 D7) : ce que le propriétaire de l'état applique après CHAQUE écriture,
  *  par sa seule observation de l'état avant/après. */
-import { blessuresReconciliees } from '../engine/characteristics';
+import { blessuresReconciliees, poserLesBlessures } from '../engine/characteristics';
 import { synchroniserLesPiecesRecoltees } from '../engine/harvest';
 import { synchroniserLaChanceDesObjets } from '../engine/fortune';
 import { runesReveilleesDe } from '../engine/defautDeRune';
@@ -332,7 +332,7 @@ function blessuresSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaP
   return combattantsReecrits(s, (c) => {
     const wounds = surFichesFigees([c], () => blessuresReconciliees(c, catalogueDu(s)));
     if (wounds === c.wounds) return c;
-    c.wounds = wounds;
+    poserLesBlessures(c, wounds);
     return ECRIT_EN_PLACE;
   }, prev);
 }

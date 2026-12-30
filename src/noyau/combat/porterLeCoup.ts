@@ -152,7 +152,7 @@ export function porterLeCoup(get: Get, set: SetFn, coup: CoupAPorter): SignalDeS
   }
   if (!resolu) {
     surprendreParLInvisible(get, attaquant, cible);
-    applyIncomingAdvantage(get, attaquant, cible, arme); // LDB 14 l.202 ; LDB 16 l.125
+    applyIncomingAdvantage(get, set, attaquant, cible, arme); // LDB 14 l.202 ; LDB 16 l.125
   }
   const r = resolu ?? resolveAttack(get, attaquant, cible, arme, deDuJeteur(get, attaquant.id), undefined, fromCharge, undefined, tirImmobile, undefined, undefined, feinte, sansOpposition, coupGratuit(suite));
   if (!r) return null;

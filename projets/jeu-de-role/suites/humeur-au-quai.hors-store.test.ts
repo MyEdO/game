@@ -7,7 +7,7 @@ import { campagnes } from '../campagnes';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
-import { creditBourse } from '../../../src/noyau/bourseFlow';
+import { verserEnBourse } from '../../../src/noyau/bourse.testkit';
 import { ouvrirDialogue } from '../../../src/noyau/dialogue';
 import { texteRedige } from '../../../src/hote/journal.testkit';
 import { moralDeTest } from '../../../src/engine/moralDeTest.testkit';
@@ -31,7 +31,7 @@ const offrir = (reponse: string): void => {
 const score = () => get().vessel!.jauges?.['humeur-de-manann']?.score ?? 0;
 
 it('une offrande déplace l’Humeur ; la même une seconde fois ne change rien, et le journal le dit', () => {
-  creditBourse(get, banc.setState, get().party[0].id, { gold: 200, silver: 0, brass: 0 });
+  verserEnBourse(get, banc.setState, get().party[0].id, { gold: 200, silver: 0, brass: 0 });
   banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', label: 'Le Grimm', jauges: moralDeTest() } });
   offrir('faire-sacrifice-moyen');
   const apres = score();

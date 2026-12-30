@@ -46,6 +46,7 @@ import { HORIZON_DE_BENEFICE, valeurDeLaManoeuvre } from './monde/aiSpellValue';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const SOURCE = { book: 'LDB', page: 0 };
 const feuille = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'caster', ops: liste } });
@@ -551,7 +552,7 @@ describe('tirer sur les rênes', () => {
 
 describe('les manœuvres de combat', () => {
   const PASSAGE = 'attaque-de-passage';
-  const armer = (c: Combatant): void => { c.weapons = [{ ...MELEE, uid: `arme-${c.id}`, hand: 'main' }]; c.wounds = blessuresDeBase(200); };
+  const armer = (c: Combatant): void => { c.weapons = [{ ...MELEE, uid: `arme-${c.id}`, hand: 'main' }]; poserLesBlessures(c, blessuresDeBase(200)); };
   /** La patache au cap E, à l'allure 4, deux voyageurs à bord, un passant ennemi en `x`, `y`, son Initiative à `initiative`. */
   function passer(x: number, y: number, { initiative = 10, allure = 4, mise = {} as Mise } = {}): void {
     lancer({ type: 'patache-de-test', ...mise, betes: [...BETES.map((id) => bete(id)), ...['v1', 'v2'].map((id) => homme(id, 5, 10, 'banc-de-test'))], autres: [homme('passant', x, y), ...(mise.autres ?? [])] });
@@ -1154,7 +1155,7 @@ describe('un véhicule brisé en marche', () => {
   ])('%s', (_nom, coup, blessures, a, eprouve) => {
     rouler(a, FRAPPEE);
     formerLeConducteur();
-    lu('char').wounds = { ...lu('char').wounds, current: blessures };
+    poserLesBlessures(lu('char'), { ...lu('char').wounds, current: blessures });
     frapper(coup);
     const e = etape();
     expect([e?.kind, e?.actorId, e?.difficulty]).toEqual(eprouve ? ['testDeclenche', hero(), 'difficile'] : [undefined, undefined, undefined]);
@@ -1171,7 +1172,7 @@ describe('un véhicule brisé en marche', () => {
   ])('manqué, %s', (_nom, d100, blessures, issue) => {
     rouler(4, FRAPPEE);
     formerLeConducteur();
-    lu('char').wounds = { ...lu('char').wounds, current: blessures || 20 };
+    poserLesBlessures(lu('char'), { ...lu('char').wounds, current: blessures || 20 });
     frapper({ d100: 11, degats: blessures ? 6 : 60 });
     jeter(d100);
     subir();

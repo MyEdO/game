@@ -42,6 +42,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { reglerLIncantation } from './etapeDIncantation';
+import { poserLesBlessures } from '../engine/characteristics';
 
 type Coeur = '4e' | '5e';
 const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 });
@@ -182,7 +183,7 @@ describe('Vitesse de Lykos (VDM 57 l.264)', () => {
     const b = ouvrir('4e', [pion('e1', 'ennemi', 9), mage(), pion('ami', 'heros', 1), loin()], enCombat);
     lancer(b, 'vitesse-de-lykos');
     const c = lu(b, 'mage');
-    c.wounds = { ...c.wounds, current: 0 };
+    poserLesBlessures(c, { ...c.wounds, current: 0 });
     constaterDeces(c, cause as never, 'e1', [], cat(b));
     constaterLesMisesHorsDeCombat(b.getState, b.setState);
     return b;
@@ -192,7 +193,7 @@ describe('Vitesse de Lykos (VDM 57 l.264)', () => {
     expect([!!lu(b, 'mage').dead, b.getState().battle!.over]).toEqual([false, null]);
     advanceTurn(b.getState, b.setState);
     expect([actif(b), b.getState().battle!.acted, lu(b, 'mage').wounds.current]).toEqual(['mage', false, 0]);
-    lu(b, 'mage').wounds = blessuresDeBase(60);
+    poserLesBlessures(lu(b, 'mage'), blessuresDeBase(60));
     advanceTurn(b.getState, b.setState);
     expect([lu(b, 'mage').dead, lu(b, 'mage').deces?.genre, b.getState().battle?.actionsImmediates]).toEqual([true, cause.genre, undefined]);
   });

@@ -1,12 +1,10 @@
 /** Les formules des opérations et leur catalogue. */
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import type { Combatant } from './types';
 import { applyOps } from './ops';
 import { isValidFormula, formulaExpectation, type Formula } from './ops/formules';
 import { opSansObjet } from './ops/sansObjet';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { combattantDeTest, FICHE_DE_TEST } from './combattantDeTest.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { faitsDe } from './faits';
@@ -51,21 +49,6 @@ describe('immunité psychologique sous le catalogue de l’opération', () => {
     expect(b.journal).toMatchObject([{ genre: 'psychologie', id: choc, valeur: 1 }]);
     expect(b.etats).toEqual([immunite, choc]);
     expect(jouer(avec)).toEqual(a);
-  });
-});
-
-describe('corruptionExposure ramenée à rien par l’abri : le fait de Corruption écarté par une protection (LDB 19 l.29 ; VDM 33 l.39)', () => {
-  const ABRI = [{ label: 'Abri', bonus: 0, duration: { scale: 'permanent' }, corruptionEase: 5 }] as Combatant['activeEffects'];
-  const exposer = (c: Combatant) => applyOps(c, [{ op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
-
-  it('qui reçoit la Corruption : exactement le fait écarté, aucune ligne, la Corruption inchangée', () => {
-    const c = hero({ activeEffects: ABRI, corruption: 2 });
-    expect(exposer(c)).toEqual([{ sorte: 'fait', nom: 'Cobaye', fait: { genre: 'corruption', cible: 'h', camp: 'groupe', valeur: 0, contre: 'protection' } }]);
-    expect(c.corruption).toBe(2);
-  });
-
-  it('qui ne reçoit pas la Corruption : rien n’est dit', () => {
-    expect(exposer(combattantDeTest({ kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, activeEffects: ABRI }))).toEqual([]);
   });
 });
 

@@ -3,6 +3,7 @@
  *  l'attitude des Sœurs de Sigmar et des répurgateurs, la fouille de chaque camp, chaque fin et leur priorité, et la
  *  sauvegarde relue en plein tour. L'état de chaque cas est monté sur la sauvegarde d'une même campagne neuve. */
 import { beforeAll, describe, expect, it } from 'vitest';
+import { noyauDe } from '../../../src/noyau/banc.testkit';
 import type { FaitDuTour, SaveGame } from '../../../src/noyau';
 import {
   candidatsOfferts,
@@ -226,7 +227,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     expect(rangees, 'la rangée que tire la fouille de chaque camp').toHaveLength(2);
     expect(LIVRE['sites.json'][0].entries.map((r) => r.id)).toEqual(expect.arrayContaining(rangees));
     const mod = REGLAGE_DU_TOUR.fouille!.vainqueur;
-    expect(rollTableStep({ tableId: 'sites/ruines-de-mordheim', forcedRoll: 100, mod }, makeRNG(1), { get: o.partie.etat })).toMatchObject({ die: 100 + mod, id: 'filon' });
+    expect(rollTableStep({ tableId: 'sites/ruines-de-mordheim', forcedRoll: 100, mod }, makeRNG(1), { get: () => noyauDe(o.partie) })).toMatchObject({ die: 100 + mod, id: 'filon' });
   }, 120_000);
 
   it('les membres à gages d’une bande achètent de leur solde ce qui manque à leur plan, un fait du tour les groupe (MyEdO/game#7875)', () => {

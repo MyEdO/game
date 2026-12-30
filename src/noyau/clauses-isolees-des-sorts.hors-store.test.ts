@@ -34,6 +34,7 @@ import { emptyScene } from './monde/scene';
 import { spectateurDe } from './visionState';
 import { startDisengage } from './rompreLeContact';
 import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const CAT = catalogueDuProcessus();
 const CONTEXTE = { auteurId: null, idNeuf: idsDeTest, catalogue: CAT };
@@ -126,7 +127,7 @@ describe('`fuiteSansRiposte` (AA 40 l.45)', () => {
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
     for (const [a, b] of [[H, E], [E, H]] as const) reluDans(banc.getState, a).engagedWith = [b.id];
     E.characteristics['capacite-de-combat'] = 90;
-    H.wounds = blessuresDeBase(40, 40, H);
+    poserLesBlessures(H, blessuresDeBase(40, 40, H));
     if (sous) poser(H, { op: 'fuiteSansRiposte' });
     imposerLesD100(20);
     const avant = elanDe(reluDans(banc.getState, E));

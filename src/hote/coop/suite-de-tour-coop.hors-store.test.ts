@@ -5,7 +5,7 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { afterEach, describe, it, expect } from 'vitest';
 import { FakeTransport } from './transport.testkit';
 import { HostSession, GuestSession } from './session';
-import { ENTREES_DU_BANC, ouvrirLeBanc, surUnBancHorsTest, type Banc } from '../../noyau/banc.testkit';
+import { ENTREES_DU_BANC, noyauDe, ouvrirLeBanc, surUnBancHorsTest, type Banc } from '../../noyau/banc.testkit';
 import { aiTurnLog, clearAiTurnLog } from '../../noyau/combat/journalIA';
 import { maybeRunEnemyTurn } from '../../noyau/combat/passageDuTour';
 import { seedBattleRng } from '../../noyau/battleRng';
@@ -251,7 +251,7 @@ describe('#3839 — la suite du déplacement de combat appartient à l’hôte',
     clearAiTurnLog();
     const etat = etatDeCharge(mk(chargeur, genre, { x: 0, y: 0 }), mk(charge, genre === 'heros' ? 'ennemi' : 'heros', { x: 0, y: 0 }));
     const hote = creerPartie({ ...etatInitialDuJeu(), screen: 'campaign', ...etat }, { ...ENTREES_DU_BANC, graine: 2, cadence: 'auto' });
-    const liaison = relierLeBanc({ getState: hote.etat });
+    const liaison = relierLeBanc({ getState: () => noyauDe(hote) });
     const jetons = tenueDesJetons(hote);
     const jetonsDeMarche: number[] = [];
     const reprisesDeMarche: number[] = [];

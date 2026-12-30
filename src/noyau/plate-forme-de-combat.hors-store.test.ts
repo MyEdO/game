@@ -30,6 +30,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const ESTRADE: string = 'estrade-de-test', ACROBATE: string = 'acrobate-de-test';
@@ -90,7 +91,7 @@ describe('+2 DR contre plus petit que la plate-forme (SWC 05 l.157)', () => {
   it('le jet le compte, et la fenêtre d’attaque le nomme ; un véhicule sans plate-forme n’en donne pas', () => {
     const jouer = (type: string, station: 'plate-forme' | 'passager') => {
       const banc = surLeChar({ type, heros: ['conduite', station] });
-      corpsDuBanc(banc, 'adversaire').wounds = blessuresDeBase(90);
+      poserLesBlessures(corpsDuBanc(banc, 'adversaire'), blessuresDeBase(90));
       const dr = attaquer(banc, 'h1', 'adversaire', 12)!.netSL;
       return { dr, dite: JSON.stringify(zonesDeLEtat(banc.getState())).includes('Plate-forme de combat') };
     };
@@ -119,7 +120,7 @@ describe('−10 à viser l’un des gens, plus petit que la bête qui tire (SWC 
     corpsDuBanc(banc, 'h0').dead = true;
     corpsDuBanc(banc, 'h1').weapons = [];
     corpsDuBanc(banc, 'h1').characteristics.agilite = 70;
-    corpsDuBanc(banc, 'h1').wounds.current = 1; // l'IA achève
+    poserLesBlessures(corpsDuBanc(banc, 'h1'), { ...corpsDuBanc(banc, 'h1').wounds, current: 1 }); // l'IA achève
     lesDesA(5, 30, () => { jouerLeTourDeLIA(banc, 'h1', 'adversaire'); });
     const defense = defenseEnCours(banc.getState());
     expect([defense?.defenderId, defense?.env?.filter((l) => l.ref?.id === 'combat-monte').map(dit)]).toEqual(['h1', [MOINS_DIX]]);

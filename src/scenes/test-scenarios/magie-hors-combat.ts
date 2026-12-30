@@ -8,6 +8,7 @@ import type { Scene } from '../../noyau/monde/scene';
 import type { Combatant, CharKey } from '../../engine/types';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 /** Garantit qu'un héros peut TENTER une Compétence d'incantation (avancée ≥ 1, LDB 09-Compétences) —
  *  fixture de vérif : un pré-tiré peut avoir la Compétence à 0 avance (donc non tentable). */
@@ -51,6 +52,6 @@ function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   if (!priest.spells?.includes('benediction-de-guerison')) priest.spells = ['benediction-de-guerison', ...(priest.spells ?? [])];
   ensureSkill(priest, { id: 'priere' }, 'sociabilite', cat); // Bénédictions
   // Un allié BLESSÉ → cible visible pour la Bénédiction de Guérison (+1 PB) du Prêtre.
-  wiz.wounds.current = Math.max(1, wiz.wounds.max - 4);
+  poserLesBlessures(wiz, { ...wiz.wounds, current: Math.max(1, wiz.wounds.max - 4) });
   return [wiz, priest];
 }

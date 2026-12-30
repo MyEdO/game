@@ -27,6 +27,7 @@ import { fenetreDAttaque } from './fenetreDAttaque';
 import { composerLeJeu } from '../hote/catalogue';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const hallebarde = (tailleAttachee = false) => weaponFromItem(itemFromTrappingRef({
   id: 'hallebarde', ...(tailleAttachee ? { qualities: [{ id: 'taille' }] } : {}),
@@ -132,7 +133,7 @@ function ouvrirLaBaliste() {
   const servir = { skills: [{ id: 'projectiles', spec: 'arbalete', characteristic: 'capacite-de-tir' as const, advances: 60 }] };
   const { H: [H, servant], E: [E] } = combatReduit(banc, testScene(), [{ ...heroDuDuel(), ...servir }, { ...heroDuDuel(), id: 'servant', label: 'Servant', ...servir }], 1);
   E.pos = { x: H.pos!.x + 8, y: H.pos!.y };
-  E.wounds = blessuresDeBase(200);
+  poserLesBlessures(E, blessuresDeBase(200));
   const poste = hydratePoste({ engin: { id: 'serre-d-aigle' }, munitions: { 'carreau-de-baliste': 8 } }, 'baliste-de-test');
   poste.crewIds = [H.id, servant.id];
   poste.item.loaded = true;

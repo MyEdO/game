@@ -1,7 +1,7 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { creditBourse } from '../../noyau/bourseFlow';
+import { verserEnBourse } from '../../noyau/bourse.testkit';
 import { runFlow } from '../effets/effets';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { hasTalent } from '../../engine/magic';
@@ -11,6 +11,7 @@ import { draineCascade } from '../../noyau/cascade.testkit';
 import { PSY } from '../../engine/psychology';
 import { ciblePsy } from '../../engine/psych/ciblage';
 import { composerLeJeu } from '../../hote/catalogue';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 const CAT = catalogueDuBanc();
 
@@ -32,8 +33,8 @@ describe('Scénario « Effets scriptés » : moteurs orphelins câblés à un d�
 
   it('medicalAid : le dialogue du médecin ouvre l’infirmerie payante (entityId → PNJ, tarif à l’acte)', () => {
     const [blesse] = banc.getState().party;
-    blesse.wounds = { ...blesse.wounds, current: blesse.wounds.current - 3 }; // un patient à soigner
-    creditBourse(banc.getState, banc.setState, blesse.id, { gold: 0, silver: 5, brass: 0 }); // l'acte tarifé s'offre
+    poserLesBlessures(blesse, { ...blesse.wounds, current: blesse.wounds.current - 3 }); // un patient à soigner
+    verserEnBourse(banc.getState, banc.setState, blesse.id, { gold: 0, silver: 5, brass: 0 }); // l'acte tarifé s'offre
     const choice = scene.dialogues.find((d) => d.id === 'dlg-medecin')!.nodes[0].choix[0];
     runFlow(banc.getState, banc.setState, choice.flow!);
     const medic = banc.getState().medic;

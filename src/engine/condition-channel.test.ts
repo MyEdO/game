@@ -15,6 +15,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testki
 import { faitsDe } from './faits';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { poserLesBlessures } from './characteristics';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 
@@ -90,7 +91,7 @@ describe("op 'removeCondition' → fait `etat` négatif, mesuré au retrait effe
     ajouter(c, COND.aTerre, 1);
     expect(appliquer(c, [{ op: 'removeCondition', id: { id: COND.aTerre } }])).toEqual([]);
     expect(hasCondition(c, COND.aTerre, cat)).toBe(true);
-    c.wounds.current = 1;
+    poserLesBlessures(c, { ...c.wounds, current: 1 });
     expect(etats(faitsDe(appliquer(c, [{ op: 'removeCondition', id: { id: COND.aTerre } }]))))
       .toEqual([{ genre: 'etat', cible: 'h', camp: 'groupe', id: COND.aTerre, valeur: -1 }]);
   });

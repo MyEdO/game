@@ -74,6 +74,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const BLESSE: SpellData['effects'] = { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true }] } };
 const AIRE = { kind: 'area', span: 'diameter', metres: 12 } as SpellData['target'];
@@ -417,7 +418,7 @@ describe('les Sorts et l’altitude (LDB 85 l.437 ; LDB 47 l.28)', () => {
   it.each([['de flanc', { x: 5, y: 9 }, 'coque'], ['de face', { x: 9, y: 5 }, 'ballon'], ['de dos', { x: 1, y: 5 }, 'ballon']] as const)('un Projectile magique %s : le dé d’incantation inversé au côté du lanceur, au journal et au Critique (EER 014 l.49-58)', (_, pos, lieu) => {
     const hero = lanceur(TRAIT, 90);
     hero.pos = pos;
-    lu('ballon').wounds.current = 0;
+    poserLesBlessures(lu('ballon'), { ...lu('ballon').wounds, current: 0 });
     applyCast(banc.getState, banc.setState, PASSE, hero, [lu('ballon')], du(TRAIT), evaluateMissile(hero, lu('ballon'), du(TRAIT), { ...JET, roll: 17 }, undefined, 0, cat()), true);
     const genres = jouerLaFile(banc.getState, { altitude: 5 });
     expect(genres).not.toContain('localisationDeNavire');

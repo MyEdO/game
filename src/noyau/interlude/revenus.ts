@@ -2,7 +2,7 @@ import { entreeDeFait } from '../../engine/faits';
 import { pushStep } from '../cascade';
 import { prendreLeGain } from '../gainDesRevenus';
 import { fromBrass } from '../../engine/money';
-import { soloPayer, creditBourse, faitsDuMouvement } from '../bourseFlow';
+import { creditBourse } from '../bourseFlow';
 import type { IdDeDepot } from '../designations';
 import { revenusAPrendre } from '../verdictsDInterlude/revenus';
 import { entreeDuModificateur } from '../verdictsDInterlude/tirage';
@@ -27,9 +27,7 @@ export function mecenatPayout(get: Get, set: Set, h: Combatant, depotId: IdDeDep
   const payout = Math.floor((dep.brass * payoutPct) / 100);
   const depot = { genre: 'depot', cible: h.id, camp: campOf(h), depot: 'mecenat', montant: dep.brass } as const;
   if (payout <= 0) return [entreeDeFait(h, { ...depot, valeur: -1 }, source)];
-  const credit = soloPayer(dep.heroId, fromBrass(payout));
-  creditBourse(get, set, dep.heroId, credit[dep.heroId]);
-  return [entreeDeFait(h, { ...depot, valeur: 0 }, source), ...faitsDuMouvement(get(), credit, 1, source)];
+  return [entreeDeFait(h, { ...depot, valeur: 0 }, source), ...creditBourse(get, set, dep.heroId, fromBrass(payout), source)];
 }
 
 /** Issue d'un résolveur d'Activité : les lignes de journal + un `patch` de l'état d'interlude du

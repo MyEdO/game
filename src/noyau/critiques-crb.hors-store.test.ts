@@ -28,6 +28,7 @@ import { rollTableStep } from './cascade';
 import { aucunDe } from '../engine/dice.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const source = { book: 'core-rulebook-5e', page: 173 };
 const tables = (['corps', 'tete', 'bras', 'jambe'] as const).map((localisation) => ({
@@ -251,7 +252,7 @@ it.each([undefined, { mode: 'auChoix' }] as const)('une Blessure sans Test pose 
   const { banc, cible, cat } = duel();
   if (critTwice) banc.recomposer(composer(bibliothequeDe(cat), { coeur: '5e', regles: { 'combat-aa-blessures': 'aa' } }));
   const get = banc.getState;
-  cible.wounds.current = 1;
+  poserLesBlessures(cible, { ...cible.wounds, current: 1 });
   const crit = critiqueAuDe(cible, 'corps', 50, get().catalogue, { garde: !!critTwice });
   crit.ops.push({ op: 'condition', id: { id: 'hemorragique' }, value: 1 });
   const prevus = faitsPrevusDuCritique(get(), {

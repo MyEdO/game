@@ -26,6 +26,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -203,7 +204,7 @@ describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () =
     cur('d').characteristics.force = 80;
     const victime = cur('a');
     victime.characteristics.endurance = 10;
-    victime.wounds = blessuresDeBase(80, 80, victime);
+    poserLesBlessures(victime, blessuresDeBase(80, 80, victime));
 
     coup(defenseGagnee(hache, 30)); draine();
 

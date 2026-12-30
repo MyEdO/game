@@ -1,4 +1,14 @@
-import { formatDice, toDate, libelleDeDistance, clockLabel, heureImperiale, accueilDeLArrivee, refLabel, humanizeRefus } from '../../noyau/index';
+import {
+  formatDice,
+  toDate,
+  libelleDeDistance,
+  clockLabel,
+  heureImperiale,
+  accueilDeLArrivee,
+  refLabel,
+  humanizeRefus,
+  codexLookupById,
+} from '../../noyau/index';
 import type { Jeu } from '../../noyau/index';
 import { avecSigne } from '../../lib/avecSigne';
 import { deElide, t } from '../../i18n';
@@ -26,13 +36,20 @@ function routeDuRecit(r: Recit): string {
   return [route, ...(reste ? [reste] : [])].join(t('ecran.separateur'));
 }
 
-/** Le texte d'un événement est distinct des lignes de routine du journal. Les valeurs du dé viennent de
- *  l'événement, y compris si un modificateur a changé le résultat retenu. */
+/** La prose `desc` d'une rangée, sans le titre `label` qu'elle porte en gras à sa tête. */
+const sansSonTitre = (desc: string, label: string): string => {
+  const tete = /^\*\*(.+?)\*\*\s*/.exec(desc);
+  return tete?.[1].startsWith(label) ? desc.slice(tete[0].length) : desc;
+};
+
+/** Le titre et la prose d'un événement, lus à la fiche de sa rangée, distincts des lignes de routine du journal ; une rencontre ne dit que son
+ *  titre. Les valeurs du dé viennent de l'événement, y compris si un modificateur a changé le résultat retenu. */
 export function evenementsDeRoute(evenements: Voyage['evenements']): Ligne[] {
   return evenements.flatMap((e, i) => {
     const id = `evenement/${i}`;
+    const { label: titre, desc } = garanti(codexLookupById(e.rangee.category, e.rangee.id), e.rangee.id, 'fiche de l’événement');
     const tirage = e.jet && t(e.jet.naturel === e.jet.effectif ? 'ecran.voyage.tirage' : 'ecran.voyage.tirageModifie', { de: formatDice(e.de), ...e.jet });
-    return [{ ...ligne(id, tirage ? [e.title, tirage].join(t('ecran.separateur')) : e.title, e.tone), evenement: { titre: e.title, de: e.jet ? String(e.jet.effectif) : null } }, ...(e.text ? [ligne(`${id}/texte`, e.text)] : [])];
+    return [{ ...ligne(id, tirage ? [titre, tirage].join(t('ecran.separateur')) : titre, e.tone), evenement: { titre, de: e.jet ? String(e.jet.effectif) : null } }, ...(e.rangee.category === 'seaBoardEvents' && desc ? [{ ...ligne(`${id}/texte`, sansSonTitre(desc, titre)), markdown: true as const }] : [])];
   });
 }
 

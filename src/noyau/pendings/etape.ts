@@ -1,3 +1,4 @@
+import type { CodexTarget } from '../../engine/ruleRefs';
 import type { AttaqueDue } from './attaque';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { IdDeCompagnie, IdDeVoie } from '../designations';
@@ -479,6 +480,8 @@ export interface CascadeStepMeta {
   /** La compagnie qui cotise pour l'op du monde dont l'étape `operationsDuMondeDe` tire le dé (`ContexteDuMonde.cotisation`).
    *  MyEdO/game#5251 */
   mondeCompagnie?: IdDeCompagnie;
+  /** Ce qui a tiré les ops du monde dont l'étape jette le dé (`ContexteDuMonde.source`). */
+  mondeSource?: EffectSource;
   /** L'effet de scène que l'étape `effetDe` rejoue, son dé tombé (`effets/feuille.ouvrirLeDeDeLEffet`). MDG 79 l.65, l.84 ; LDB 25 l.22 */
   effetATirer?: [import('../effets/equipage').EffetATirer];
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combat/attaque.ouvrirLeNombreDAttaquesSubies`),
@@ -663,7 +666,7 @@ export type LectureDuDe =
  *
  * Étend `RollParticipant` : une étape MONO est le jet d'un porteur, avec les mêmes drapeaux d'influence
  * qu'une rangée, SAUF `interactive` (#1262 V2 L4) : un slot d'étape est passif quand son jet est POSÉ et que
- * son porteur n'est pas SURFACÉ (`rollSeam.surfaceOf`), définition DÉRIVÉE que nul producteur ne déclare. La
+ * son porteur n'est pas SURFACÉ (`surfaceDesJets.surfaceOf`), définition DÉRIVÉE que nul producteur ne déclare. La
  * surface d'une étape se décide par sa POSSESSION (`modalArbiter`) et son INTERACTION (`stepInteraction`).
  * Les RANGÉES gardent le leur (`BatchParticipant`, homonyme mais autre champ : il dit qui JOUE, et
  * c'est `surfaceRow` qui le pose).
@@ -705,7 +708,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   worldOwner?: boolean;
   /** Le nom de ce qui jette au siège MONDE sans fiche : un navire (MDG 54 l.59), une armée (ADE II 29 l.11), un artisan. */
   porteurDuMonde?: string;
-  /** Étape de COUTURE (`rollSeam.coutureStep`) : aucun appel de la partie ne rend la main dessus
+  /** Étape de COUTURE (`etapesSansTest.coutureStep`) : aucun appel de la partie ne rend la main dessus
    *  (`cascade.franchirLesEtapesSansSiege`). MyEdO/game#7557 */
   couture?: true;
   /** Les membres qui peuvent jeter le Test de groupe de l'étape, quand plus d'un peut y participer, le porteur `actorId`
@@ -855,7 +858,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Étape de CHOIX « piège-lame » (folding P3b) : contexte du Test opposé ; l'applier appelle
    *  `resolveBladeTrap(step.piegeLame, chosen === 'piege')`. */
   piegeLame?: PendingBladeTrap;
-  /** Étape de CHOIX « deux jets, en garder un » (`rollSeam.gardeDeDeuxJets`) : l'étape doublée et ses deux jets
+  /** Étape de CHOIX « deux jets, en garder un » (`etapesATable.gardeDeDeuxJets`) : l'étape doublée et ses deux jets
    *  tirés au montage ; l'applier insère l'étape doublée au jet gardé (`chosen`). MSRC 61 l.181 */
   deuxJets?: PendingDeuxJets;
   /** Étape de REPRISE « fuite » (LDB 15 l.68) : le coup dans le dos a SUSPENDU son application (choix
@@ -878,8 +881,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Étape « choix » : options présentées au joueur (l'option retenue pilote la conséquence). Leur
    *  `label` est du TEXTE JOUEUR marqué (#1318 V8a₁), comme celui de l'étape qui les porte. `refus` =
    *  la CAUSE d'indisponibilité de CETTE option (coût d'Avantage hors de portée…), rendue au survol/
-   *  focus/tap par `OptionChooser`/`GatedAction` — jamais en texte inline (arbitrage 2026-08-24). `exige` = le Test que l'option coûte. */
-  options?: { key: string; label: PlayerText; detail?: string; exige?: string; refus?: RaisonDuRefus }[];
+   *  focus/tap par `OptionChooser`/`GatedAction` — jamais en texte inline (arbitrage 2026-08-24). `exige` = le Test que l'option coûte.
+   *  `rangee` = la fiche de Codex dont la prose suit le libellé. MyEdO/game#6769 */
+  options?: { key: string; label: PlayerText; rangee?: CodexTarget; detail?: string; exige?: string; refus?: RaisonDuRefus }[];
   /** Option retenue (clé) — analogue de `result` pour une étape « choix ». */
   chosen?: string;
   /** Clé consommée par `runCascadeImmediate` (résolution immédiate) SEUL — SANS elle, une cascade

@@ -118,9 +118,9 @@ describe('la relance gardée, dans la fenêtre du jet', () => {
   });
 
   it.each([[true, false, 5], [false, false, 95], [true, true, 95]])('la frappe de la seconde arme (gardée : %s ; tenue par une main : %s) retient le dé %i', (garde, tenu, retenu) => {
-    const { g, acteur, arme } = assaillant(garde, tenu);
+    const { g, banc, acteur, arme } = assaillant(garde, tenu);
     imposerLesD100(5);
-    expect(resolveDualSecond(g, acteur('c'), acteur('h'), arme, 95).res.attackerRoll).toBe(retenu);
+    expect(resolveDualSecond(g, banc.setState, acteur('c'), acteur('h'), arme, 95).res.attackerRoll).toBe(retenu);
   });
 
   it('le bouton dit une relance sans prix', () => {

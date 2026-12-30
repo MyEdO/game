@@ -20,6 +20,7 @@ import { armeDeTest } from '../../engine/objetsDeTest.testkit';
 import { PASSE } from '../laissezPasser.testkit';
 import { defenseEnCours } from './oppositionDuCoup';
 import { idDeLaDefense } from '../defenseReactive.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -52,8 +53,8 @@ describe('Assommante — nœud Flow test OPPOSÉ (Force figée vs Résistance, r
     const wielder = enemies[0]; // le porteur de l'arme Assommante (attaquant)
     const prey = enemies[1];    // une victime ENNEMIE (cas b)
     enemies.slice(2).forEach((e) => (e.dead = true));
-    H.wounds = blessuresDeBase(200, 200, H);
-    prey.wounds = blessuresDeBase(200, 200, prey);
+    poserLesBlessures(H, blessuresDeBase(200, 200, H));
+    poserLesBlessures(prey, blessuresDeBase(200, 200, prey));
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
     return { H, wielder, prey };
   }
@@ -189,7 +190,7 @@ describe('Assommante à la Tête d’un héros : le coup attend le Test de l’A
     E.weapons = [armeDeTest('marteau-a-bec-de-corbin')];
     E.talents = [...(E.talents ?? []), { talentId: 'assaut-feroce', times: 1 }];
     poserLElan(E, 3);
-    H.wounds = blessuresDeBase(200, 200, H);
+    poserLesBlessures(H, blessuresDeBase(200, 200, H));
     banc.setState({ battle: { ...g().battle! } });
     imposerLesD100(20, 23, 20, 23, 20, 23, 20, 23);
     doAttack(g, banc.setState, PASSE, E, H);

@@ -392,7 +392,7 @@ export type TirageDuCritique = {
   /**
    * Le dé de sévérité tombé (dé de l'étape à table, dé posé, test) : c'est le dé NATUREL — le
    * modificateur de sévérité du jeu reste appliqué ICI. Un dé de sévérité tiré deux fois
-   * arrive ici déjà gardé, par la porte de garde (`rollSeam.gardeDeDeuxJets`). LDB 41 l.170 ; AA 86 l.57 ; CRB 086 l.304
+   * arrive ici déjà gardé, par la porte de garde (`etapesATable.gardeDeDeuxJets`). LDB 41 l.170 ; AA 86 l.57 ; CRB 086 l.304
    */
   forcedRoll: number; modeDeTouche?: undefined; entree?: undefined;
 } | {

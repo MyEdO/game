@@ -35,7 +35,7 @@ import { testValue, skillBaseValue } from '../engine/skills';
 import { stacks, syncDerivedConditions, poserLEtat } from '../engine/conditions';
 import { clampTarget, cibleDuTest } from '../engine/tests';
 import { modificateurDeDifficulte, type Combatant } from '../engine/types';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { sleepParty } from './restFlow';
 import type { CascadeRoll, CascadeStep } from './pendings/cascade';
 import { fixtureText } from '../i18n/fixtureText';
@@ -83,7 +83,7 @@ function rangee(step: CascadeStep, id: string): { base?: number; target?: number
 
 beforeEach(() => {
   banc.setState({ party: [hero()], battle: null, pendingRest: null, pendingCascade: null, scene: emptyScene('scene-test', 10, 10) });
-  creditBourse(banc.getState, banc.setState, 'h1', { gold: 5, silver: 0, brass: 0 });
+  verserEnBourse(banc.getState, banc.setState, 'h1', { gold: 5, silver: 0, brass: 0 });
 });
 
 describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE', () => {

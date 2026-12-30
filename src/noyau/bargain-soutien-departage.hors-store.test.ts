@@ -14,7 +14,7 @@ import type { CascadeStep } from './pendings/cascade';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { setRule } from '../engine/policy';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { emptyScene } from './monde/scene';
 import { buySellerDR, sellChance, type PortProfile } from '../engine/seaVoyage';
 import { acheterALaHalle } from './marcheTerrestre/achat';
@@ -71,7 +71,7 @@ function setupPort(party: Combatant[]): void {
     journal: [],
     pendingCascade: null,
   } as never);
-  if (party.length) creditBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });
+  if (party.length) verserEnBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });
 }
 
 /** Meneur à `nue` en Marchandage + un soutien éligible (≥ 1 Augmentation, LDB 12 l.195) plus faible. */
@@ -149,7 +149,7 @@ function setupLand(nue: number): Combatant {
     journal: [],
     pendingCascade: null,
   } as never);
-  creditBourse(get, set, leader.id, { gold: 5000, silver: 0, brass: 0 });
+  verserEnBourse(get, set, leader.id, { gold: 5000, silver: 0, brass: 0 });
   return leader;
 }
 

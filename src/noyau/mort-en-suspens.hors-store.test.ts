@@ -18,6 +18,7 @@ import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { checkPartyWiped } from './partyWipe';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const { regles: _regles, ...base } = livreDe(catalogueDuBanc());
 const catalogue5e = (docs: Record<string, unknown> = {}) => composer({ ...base, ...docs } as never, { coeur: '5e', regles: {} });
@@ -47,7 +48,7 @@ const CAUSES: { nom: string; genre: string; fiche: Partial<Combatant>; coeur5e?:
     mourir: (banc, h) => {
       const { catalogue } = banc.getState();
       reconcilierLesBlessures(h, [], catalogue);
-      h.wounds.current = 0;
+      poserLesBlessures(h, { ...h.wounds, current: 0 });
       appliquerLeTestDePrivation(h, 'soif', true, null, catalogue, crochetsDeBlessure(banc.getState, banc.setState).onPerteHorsCoup);
     } },
   { nom: 'froid', genre: 'effet', coeur5e: true, fiche: { conditions: [{ id: 'inconscient', value: 1 }] },

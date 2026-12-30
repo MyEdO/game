@@ -98,7 +98,7 @@ import { faitsPrevusDuCritique } from './combat/critique';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { fenetreDuJeu } from './combatAuto';
 import { incantationDeLEtape } from './etapeDIncantation';
-import { faitsAnnonces, resoudreOppositionDeCascade, secondReadOf, stepOpposedFreeze, tableStepDef } from './cascade';
+import { ditDeLaRangee, faitsAnnonces, resoudreOppositionDeCascade, secondReadOf, stepOpposedFreeze, tableStepDef } from './cascade';
 import { tablesPosees } from './tablesPosees';
 import { opposedAttackerLabel } from './libellesDeJet';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -184,7 +184,7 @@ export interface CompositionDeJet {
 
 type DonneesDeLigne =
   | { genre: 'test'; qui: string | null; poste?: { nom: string; enjeux?: Readonly<IssuesDuJet> }; test: string; cible: number | null; jet: DeDuTest | null; sort?: ReferenceDeSort; mods?: ModLine[]; modsDR?: LigneDeDR[]; composition?: CompositionDeJet; seuil?: RollBreakdown['seuil']; /** Les sources d'Avantage et de Désavantage que porte la cible. CRB 024 l.50-54 */ sources?: readonly LigneDeSource[] }
-  | { genre: 'table'; qui: string | null; table: string; jet: { d100: number; effectif: number; ligne: string } | null }
+  | { genre: 'table'; qui: string | null; table: string; jet: { d100: number; effectif: number; /** Ce que dit la rangée, ou la fiche de Codex qui porte sa prose (`ditDeLaRangee`). */ ligne: string | CodexTarget } | null }
   | { genre: 'de'; qui: string | null; de: string; jet: { naturel: number; total: number; lecture: string } | null };
 
 /**
@@ -1160,7 +1160,7 @@ function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, cou
     const r = step.table.auMJ && !estLeMJ(s) ? null : step.table.result;
     const reference = { genre: 'table', id: step.table.tableId } as const;
     return [vue('cascadeTirage', [{ genre: 'table', qui: step.actorId ?? null, table: rencontreTiree(step, cat) ?? libelleDeTable(step, cat) ?? step.label ?? step.id,
-      reference, jet: r ? { d100: r.roll, effectif: r.die, ligne: r.lines[0] ?? '' } : null, ...faitsPublies(s, step, faitsDeLEtape(s, step)) }])];
+      reference, jet: r ? { d100: r.roll, effectif: r.die, ligne: ditDeLaRangee(tableStepDef(step.table.tableId, cat), r.id, r.lines) } : null, ...faitsPublies(s, step, faitsDeLEtape(s, step)) }])];
   }
   if (step.lot) return [vueDuLot(s, step.lot)];
   if (step.de) {

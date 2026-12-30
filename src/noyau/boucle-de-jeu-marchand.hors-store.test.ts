@@ -7,7 +7,8 @@ import { acheterAuPanier } from './marchand.testkit';
 import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import { toBrass, type Money } from '../engine/money';
-import { partyMoneyTotal, creditBourse } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { withBourseMoney } from '../engine/bourse';
 import { applyEffects } from './effets/effets';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -18,9 +19,9 @@ import { banc, jeterLEvaluation, reset, poserLeBancDeJeu } from './boucleDeJeu.t
 poserLeBancDeJeu();
 
 /** Seede la Bourse d'un héros (défaut 'h', bénéficiaire des tests marchand) — la monnaie est portée par
- *  chaque héros (SOCLE POSSESSIONS §8, #531), donc un montant de test s'installe via `creditBourse`. */
+ *  chaque héros (SOCLE POSSESSIONS §8, #531), donc un montant de test s'installe via `verserEnBourse`. */
 function seedBourse(m: Money, id = 'h') {
-  creditBourse(banc.getState, banc.setState, id, m);
+  verserEnBourse(banc.getState, banc.setState, id, m);
 }
 
 describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => {

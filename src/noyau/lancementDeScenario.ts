@@ -16,7 +16,7 @@ import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { CampaignDoc, CampaignVessel } from './etat';
 import type { Get, Set } from './flowTypes';
-import { conditionCtxDe, creditBourse } from './bourseFlow';
+import { conditionCtxDe, patchDuCredit, soloPayer } from './bourseFlow';
 import { jaugesNeuves } from '../engine/jauges';
 import { exigerUnProjetJouable } from './validateScene';
 import { refusDeLancerLeCombat } from './effets/refus';
@@ -103,7 +103,8 @@ export function poserLeLancement(get: Get, l: LancementDeScenario): void {
 export function demarrerLeLancement(get: Get, set: Set, l: LancementDeScenario): void {
   // Bourse et navire APRÈS le reset que pose le chargement de la scène.
   const lead = get().party[0];
-  if (l.bourse && lead) creditBourse(get, set, lead.id, l.bourse);
+  const { bourse } = l;
+  if (bourse && lead) set((s) => patchDuCredit(s, get().forgerUnId, soloPayer(lead.id, bourse), get().catalogue));
   // Les jauges et les vivres de la cale partent du lancement. MDG 74 l.13, MDG 76 l.5
   const { gameTime: now, catalogue } = get();
   if (l.vessel) set({ vessel: {

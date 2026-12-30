@@ -20,7 +20,7 @@ import { projeter } from '../hote/projection';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { attelageDuTrajet, betesAttelees, naitreLAttelageLoue } from './attelage';
 import { lesDesA } from './battleRng.testkit';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { livreDeLaBete, BETE_DE_FIXTURE } from './betesDeFixture.testkit';
 import { trajetsDepuis } from './carteEnVue';
 import { draineCascade, draineEtapes } from './cascade.testkit';
@@ -89,7 +89,7 @@ function partie(possessions: Possession[], route: Partial<MapRouteTrace> = {}, p
   banc.setState({ party });
   g().chargerLeProjet({ scenes: ['pa', 'pb'].map((id) => ({ ...emptyScene('scene-test', 10, 10), id: `scene-${id}`, label: id })), entryId: 'scene-pa', worldMap: carte(route), projet: null });
   banc.setState({ possessions });
-  creditBourse(banc.getState, banc.setState, 'h', { gold: 9, silver: 0, brass: 0 });
+  verserEnBourse(banc.getState, banc.setState, 'h', { gold: 9, silver: 0, brass: 0 });
 }
 const atteler = (...uids: string[]) => { for (const uid of uids) g().attelerLaBete(uid, 'char'); };
 const attelees = () => betesAttelees(g(), 'char').map((b) => b.uid);

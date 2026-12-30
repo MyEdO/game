@@ -29,6 +29,7 @@ import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import { PASSE } from './laissezPasser.testkit';
 import { incantationPosee } from './incantation.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const FM = { bonusOf: 'force-mentale' } as const;
 const rien: SpellData['effects'] = { kind: 'sequence', etapes: [] };
@@ -160,7 +161,7 @@ describe.each(COEURS)('rebonds (`chain`), cœur %s', (coeur) => {
     appliquer(debout, ['a'], CHAINE_A_ZERO);
     expect(perdues(debout, 'b')).toBe(0);
     const tous = trois();
-    tous[1].wounds = blessuresDeBase(60, 1);
+    poserLesBlessures(tous[1], blessuresDeBase(60, 1));
     const banc = combat(coeur, tous);
     appliquer(banc, ['a'], CHAINE_A_ZERO);
     expect(perdues(banc, 'b')).toBeGreaterThan(0);

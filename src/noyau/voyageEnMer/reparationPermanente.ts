@@ -13,7 +13,7 @@ import type { TestDesigne, VoieDuTest } from '../../engine/skills';
 import { diviseurDeReparation } from '../../engine/repair';
 import { navigationFluviale } from '../../engine/riverNavigation';
 import { toMoney, toBrass } from '../../engine/money';
-import { conditionCtxDe, faitsDuMouvement, payFromGroup, bourseDeLaCotisation } from '../bourseFlow';
+import { conditionCtxDe, payFromGroup, bourseDeLaCotisation } from '../bourseFlow';
 import type { CascadeStep } from '../pendings/cascade';
 import type { CascadeStepMeta } from '../pendings/etape';
 import type { Get, Set } from '../flowTypes';
@@ -215,8 +215,8 @@ export const acheverLaReparationPermanente: CascadeApplier = (get, set, step, _h
   const n = Math.max(0, Math.min(tirees, devis.plafond));
   const rendues = Math.min(n, devis.perdues);
   const prix = toMoney({ gold: n * devis.tarif });
-  const debits = prix.gold > 0 ? payFromGroup(get, set, prix, { motif: 'navire' }) : {};
-  if (!debits) return { applique: [entreeDeRefus({ motif: 'bourseInsuffisante', cout: prix })] };
+  const paye = prix.gold > 0 ? payFromGroup(get, set, prix, { motif: 'navire', source })?.faits : [];
+  if (!paye) return { applique: [entreeDeRefus({ motif: 'bourseInsuffisante', cout: prix })] };
   const permanente = n > 0 || plafondReparation === 0 || devis.tarif === 0;
   const soin = rendues > 0 ? appliquerAuNavire(get, set, { type: 'ops', on: 'navire', ops: [{ op: 'heal', amount: rendues }] }, {
     idNeuf: get().forgerUnId, auteurId: null, label: nom,
@@ -229,5 +229,5 @@ export const acheverLaReparationPermanente: CascadeApplier = (get, set, step, _h
   if (step.kind === DUREE_DE_REPARATION_PERMANENTE) get().avancerLeTemps(minutesDeLaReparation(s, step, garanti(step.de?.result, step.id, 'dé des heures').total * 60, s.catalogue));
   const refus = permanente ? [] : [entreeDeRefus(devis.missing > 0
     ? { motif: 'bourseInsuffisante', cout: toMoney({ gold: devis.tarif }) } : { motif: 'aucuneBlessureARestaurer' })];
-  return { applique: [...refus, ...soin, ...critiques, ...levee, ...faitsDuMouvement(get(), debits, -1, source), ...travaux] };
+  return { applique: [...refus, ...soin, ...critiques, ...levee, ...paye, ...travaux] };
 };

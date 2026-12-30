@@ -18448,26 +18448,6 @@
         "difficulty": "difficile"
       }
     ],
-    "issues": [
-      {
-        "on": "reussite",
-        "ops": [
-          {
-            "op": "narrative",
-            "texte": "L’allié enseveli est dégagé vivant."
-          }
-        ]
-      },
-      {
-        "on": "echec",
-        "ops": [
-          {
-            "op": "narrative",
-            "texte": "L’allié reste sous les pierres."
-          }
-        ]
-      }
-    ],
     "stake": [
       {
         "genre": "reussite",

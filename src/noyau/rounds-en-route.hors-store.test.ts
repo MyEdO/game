@@ -14,7 +14,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { planDeDescente, planEnMer } from './aubeDeVoyage.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { carteDeMer } from './carteDeMer.testkit';
 import { draineEtapes, naitreDOffice } from './cascade.testkit';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
@@ -95,7 +95,7 @@ const CHEMINS: Chemin[] = [
     nom: 'trajet terrestre',
     lancer: (h, programme = []) => {
       const banc = auDepart(h, { km: 12, modes: ['diligence'] }, programme);
-      creditBourse(banc.getState, banc.setState, 'batelier', { gold: 1, silver: 0, brass: 0 });
+      verserEnBourse(banc.getState, banc.setState, 'batelier', { gold: 1, silver: 0, brass: 0 });
       banc.getState().partirEnVoyage('r1', 'diligence', { classeId: 'exterieur' });
       return banc;
     },

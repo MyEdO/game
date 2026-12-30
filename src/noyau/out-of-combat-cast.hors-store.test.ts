@@ -8,6 +8,7 @@ import { avanceEtapeCascade } from './cascade.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -44,7 +45,7 @@ describe('Incantation hors combat (couture D)', () => {
 
   it('Prêtre lance « Bénédiction de Guérison » sur un allié blessé hors combat → +1 PB, journalisé, sans combat', () => {
     const { priest, ally, party } = casterParty();
-    ally.wounds.current = ally.wounds.max - 3;
+    poserLesBlessures(ally, { ...ally.wounds, current: ally.wounds.max - 3 });
     banc.setState({ party });
 
     banc.getState().incanterLeSort(priest.id, 'benediction-de-guerison', ally.id);

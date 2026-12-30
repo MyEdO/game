@@ -7,7 +7,7 @@ export let banc: Banc;
 /**
  * LE DÉ DE MONDE SOUS CONTRÔLE DU SIÈGE ENVIRONNEMENT (#1426).
  *
- * UN SEUL prédicat décide qu'un jet se joue dans une fenêtre : `rollSeam.surfaceOf`, keyé par le
+ * UN SEUL prédicat décide qu'un jet se joue dans une fenêtre : `surfaceDesJets.surfaceOf`, keyé par le
  * PORTEUR. Le monde (`WORLD_STEP_OWNER`) est toujours tenu par un siège humain — le siège MJ s'il
  * existe, l'hôte sinon (`sieges.worldSeat`) — donc son dé se VOIT et se JOUE comme celui d'un
  * héros. L'option de confort « Dés fixés » n'entre pas dans cette surface : elle n'ajoute que la POSE

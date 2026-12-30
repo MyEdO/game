@@ -25,7 +25,8 @@ import type { Get, Set } from './flowTypes';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { findTavernGameById, specialsApplicables, difficulteDeBase, type CampDeTaverne, type TavernGame, type TavernGameResult } from '../engine/tavernGame';
 import { peutTenter, refusNePeutTenter, testValue } from '../engine/skills';
-import { ELAN_NUL, elanLu, perdreLElan, type Elan } from '../engine/elan';
+import { journaliser } from './combatLog';
+import { direLElan, ELAN_NUL, elanLu, perdreLElan, type Elan } from '../engine/elan';
 import { touchActors } from './combatOrParty';
 import { toBrass, formatMoney } from '../engine/money';
 import { refuseSi } from './verrousDeFiche';
@@ -641,7 +642,7 @@ function avantagesRemisAZero(get: Get, set: Set, p: TavernPayload, game: TavernG
   const ids = [p.challengerId, ...(p.opponentId ? [p.opponentId] : []), ...(game.team ? equipiers(get).map((h) => h.id) : [])];
   for (const id of ids) {
     const c = actorIn(get(), id);
-    if (c) perdreLElan(c, 'tout', 'finDeRencontre', get().catalogue);
+    if (c) journaliser(get, set, direLElan(c, perdreLElan(c, 'tout', 'finDeRencontre', get().catalogue)), 'detail', { actorId: c.id });
   }
   set(touchActors(get()));
 }

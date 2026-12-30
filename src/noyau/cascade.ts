@@ -30,6 +30,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Applique, FaitApplique } from '../engine/faits';
 import { garderLesFichesDesPnj } from './combatPlacement';
+import type { CodexTarget } from '../engine/ruleRefs';
 import { testeDeLaCle } from '../engine/skills';
 import type { IdDeVoie } from './designations';
 import { sommeDesModificateursDR, type Combatant, type Difficulty } from '../engine/types';
@@ -345,6 +346,10 @@ export function liveTableDecl(s: Jeu & Partial<CatalogueDeLaPartie>, step: Casca
   return modVivant && porteur ? { ...decl, mod: (decl.mod ?? 0) + modVivant(s, porteur, step) } : decl;
 }
 
+/** Ce que dit la rangée `id` de la table `def` : la première de ses lignes, ou la fiche de Codex qui porte sa prose. MyEdO/game#6769 */
+export const ditDeLaRangee = (def: Pick<TableStepDef, 'entryCategory'> | undefined, id: string, [ligne]: readonly string[]): string | CodexTarget =>
+  ligne ?? (def?.entryCategory ? { category: def.entryCategory, id } : id);
+
 /** LA TABLE d'un tirage déclaré — refus NOMMÉ quand elle manque, jamais un repli sur une autre table ni
  *  un dé deviné. Une table RETIRÉE de la donnée rend IRRÉSOLUBLE toute cascade persistée sur son id ;
  *  aucune migration de sauvegarde (`.claude/memory/user-arbitrage-saves-reset-pas-migration.md`). */
@@ -368,7 +373,7 @@ export function tableSpec(decl: CascadeTableDecl, cat: Catalogue = catalogueDuPr
  * LE ROULAGE d'un dé d'étape (#1508) — GESTE UNIQUE de tout tirage de la porte, quelle que soit sa
  * LECTURE (nue ou en table) : `forcedRoll` FIGE le naturel (dé posé par un siège, injection d'un
  * résolveur moteur), sinon `n` dés de `sides` faces sont totalisés. Deux jets dont l'un se garde passent par la
- * porte de garde (`rollSeam.gardeDeDeuxJets`), jamais par ce geste.
+ * porte de garde (`etapesATable.gardeDeDeuxJets`), jamais par ce geste.
  *
  * Le TOTAL est `totalDuDe(spec, naturel)`, divisé (`deDivise`), `+ mod` : c'est lui que la conséquence consomme (dé nu) ou que le
  * lookup lit (table, où il est le dé EFFECTIF). Le modificateur vivant d'une table a déjà été versé dans
@@ -377,7 +382,7 @@ export function tableSpec(decl: CascadeTableDecl, cat: Catalogue = catalogueDuPr
 export function roulerDe(decl: CascadeDeTirage, spec: DiceSpec, rng: RNG): CascadeDeResult {
   // FAIL-FAST, jamais un plancher SILENCIEUX : une déclaration à `n`/`sides` non positifs ne tire
   // rien, et la caler à 1 rendrait un dé que personne n'a déclaré. La porte, elle, REFUSE la
-  // déclaration en amont (`rollSeam.dieStep`) ; ici c'est le dernier verrou, pour les deux porteurs.
+  // déclaration en amont (`etapesSansTest.dieStep`) ; ici c'est le dernier verrou, pour les deux porteurs.
   if (!(spec.n > 0) || !(spec.sides > 0)) {
     throw new Error(`roulerDe : dés non tirables (${spec.n}d${spec.sides}) — aucun dé à jeter.`);
   }
@@ -888,11 +893,11 @@ function entreeDuJetMono(step: CascadeRollStep, nom: PlayerText | null, jet: Cas
 /** La TRACE du jet d'une rangée de bande qu'aucune surface n'a montré, que l'hôte rédige : la ligne de son refus sans
  *  jet, l'entrée `jet` de son dé précisée de la situation de sa bande (`situation`, son libellé), rien pour une rangée non
  *  jetée. #5790 */
-export function traceDeLaRangee(get: Get, row: BatchParticipant, situation?: PlayerText): EntreeDuJournal | null {
+export function traceDeLaRangee(s: Jeu, row: BatchParticipant, situation?: PlayerText): EntreeDuJournal | null {
   const refus = refusSansJet(row);
   if (refus != null) return entreeDeRefus(refus);
   if (!estJete(row.result)) return null;
-  return entreeDuTest(nomDuPorteurDeTrace(get(), row.id), row, row.result, situation);
+  return entreeDuTest(nomDuPorteurDeTrace(s, row.id), row, row.result, situation);
 }
 
 /** Le nom du porteur `id` d'une trace : un porteur de la partie (`porteurParId`), sinon le PNJ de scène hors rencontre
@@ -941,25 +946,37 @@ function ecrireLesTirages(get: Get, steps: readonly CascadeStep[]): void {
  */
 function unwitnessedTraceLines(get: Get, step: CascadeStep, unwitnessed: boolean, rowSurface?: RowSurface): TraceDeJet[] {
   if (rowSurface === 'tirages') return [];
-  const out: TraceDeJet[] = [];
-  for (const row of rowSurface ? [] : step.participants ?? []) {
-    if (!(row.meta?.autoResolved || (unwitnessed && row.interactive === false && nomDuPorteurDeTrace(get(), row.id) != null)) || !row.result) continue;
-    const trace = traceDeLaRangee(get, row, step.label);
-    if (trace) out.push({ entree: trace, porteur: row.id });
-  }
-  const refusMono = refusSansJet(step);
-  const nomDuPas = step.actorId ? nomDuPorteurDeTrace(get(), step.actorId) : null;
-  if (unwitnessed && !step.participants && refusMono != null) out.push({ entree: entreeDeRefus(refusMono) });
-  if (unwitnessed && !step.participants && !step.meta?.jetAuCoup && estJete(step.result) && step.target != null && stepInteraction(step) === 'jet') {
-    out.push({ entree: entreeDuJetMono(step, nomDuPas, step.result, get().catalogue) });
-  }
-  // DÉ NU (#1508) : même règle, même déclaration du pilote — le dé qu'aucune fenêtre n'a montré a le
-  // journal pour SEULE surface. Le total (et son unité) y figure : c'est lui qui fait la conséquence.
-  if (unwitnessed && !step.participants && step.de?.result) {
-    out.push({ entree: entreeDuDeNu(step, step.de.result, step.de, nomDuPas) });
-  }
-  return out;
+  const s = get();
+  if (!step.participants) return unwitnessed ? tracesDuPas(s, step) : [];
+  if (rowSurface) return [];
+  return tracesDesRangees(s, step, (row) => !!row.meta?.autoResolved || (unwitnessed && row.interactive === false && nomDuPorteurDeTrace(s, row.id) != null));
 }
+
+/** Les traces des rangées jetées de la bande `step` que retient `garde`. */
+const tracesDesRangees = (s: Jeu, step: CascadeStep, garde: (row: BatchParticipant) => boolean): TraceDeJet[] =>
+  (step.participants ?? []).flatMap((row) => {
+    const entree = row.result && garde(row) ? traceDeLaRangee(s, row, step.label) : null;
+    return entree ? [{ entree, porteur: row.id }] : [];
+  });
+
+/** Les traces du jet, du refus sans jet et du dé nu de l'étape sans bande `step`. #1508 */
+function tracesDuPas(s: Jeu & CatalogueDeLaPartie, step: CascadeStep): TraceDeJet[] {
+  const refus = refusSansJet(step);
+  const nom = step.actorId ? nomDuPorteurDeTrace(s, step.actorId) : null;
+  return [
+    ...(refus != null ? [{ entree: entreeDeRefus(refus) }] : []),
+    ...(step.target != null && !step.meta?.jetAuCoup && estJete(step.result) ? [{ entree: entreeDuJetMono(step, nom, step.result, s.catalogue) }] : []),
+    ...(step.de?.result ? [{ entree: entreeDuDeNu(step, step.de.result, step.de, nom) }] : []),
+  ];
+}
+
+/** Les jets de la séquence `p` que sa fenêtre montre, étape résolue par étape résolue jusqu'à son curseur, en entrées que l'hôte rédige : ce
+ *  qu'un hôte sans fenêtre lit pour les dire. Ceux d'un figurant sans fiche se comptent dans son flux. #6864 */
+export const jetsMontres = (s: Jeu & CatalogueDeLaPartie, p: PendingCascade): { etape: string; entrees: EntreeDuJournal[] }[] =>
+  p.participants.slice(0, p.cursor + 1).filter((step) => stepReady(step, s)).map((step) => ({
+    etape: step.id,
+    entrees: (step.participants ? tracesDesRangees(s, step, (row) => nomDuPorteurDeTrace(s, row.id) != null) : tracesDuPas(s, step)).map(({ entree }) => entree),
+  }));
 
 /** Le nom de l'étape `st` : son libellé, à défaut son id. */
 const nomDeLEtape = (st: CascadeStep): PlayerText => st.label ?? dataLabel(st.id);
@@ -1106,16 +1123,17 @@ export function naturalRollForTableRow(decl: CascadeTableDecl, row: TableStepRow
   return decl.inverse ? reverseRoll(lo) : lo;
 }
 
-/** Les rangées que la table de l'étape `cur`, encore à tirer, laisse poser : chacune son libellé, sa plage au dé de la
- *  table et le dé naturel qui y mène (`naturalRollForTableRow`) ; aucune hors d'une table, ni une fois tirée. PUR. */
-export function rangeesAPoser(s: Jeu & Partial<CatalogueDeLaPartie>, cur: CascadeStep): { id: string; libelle: string; de: DeDeTable; min: number; max: number; naturel: number }[] {
+/** Les rangées que la table de l'étape `cur`, encore à tirer, laisse poser : chacune ce qu'elle dit (`ditDeLaRangee`), sa plage au dé
+ *  de la table et le dé naturel qui y mène (`naturalRollForTableRow`) ; aucune hors d'une table, ni une fois tirée. PUR. */
+export function rangeesAPoser(s: Jeu & Partial<CatalogueDeLaPartie>, cur: CascadeStep): { id: string; dit: string | CodexTarget; de: DeDeTable; min: number; max: number; naturel: number }[] {
   if (!cur.table || cur.table.result) return [];
   const cat = catalogueDu(s);
   const decl = liveTableDecl(s, cur);
-  const { die: de, rows, lines } = tableDuTirage(decl, cat);
+  const def = tableDuTirage(decl, cat);
+  const { die: de, rows, lines } = def;
   return rows.flatMap((r) => {
     const naturel = naturalRollForTableRow(decl, r, cat);
-    return naturel === null ? [] : [{ id: r.id, libelle: r.label ?? lines(r.min)[0] ?? r.id, de, min: r.min, max: r.max, naturel }];
+    return naturel === null ? [] : [{ id: r.id, dit: r.label ?? ditDeLaRangee(def, r.id, lines(r.min)), de, min: r.min, max: r.max, naturel }];
   });
 }
 
@@ -1399,7 +1417,7 @@ function ajouterALaSequence(get: Get, same: PendingCascade, etapes: readonly Cas
  *  alors évaluée DANS le même `set` atomique que l'append, donc sur l'état qui reçoit l'étape.
  *
  *  La FABRIQUE peut rendre `undefined` : un constructeur de la porte qui REFUSE sa déclaration
- *  (`rollSeam.refusePorte`) n'a aucune étape à donner, et l'index d'append n'est connu qu'ici — sans
+ *  (`jetMonte.refusePorte`) n'a aucune étape à donner, et l'index d'append n'est connu qu'ici — sans
  *  cette sortie, l'appelant devrait mimer la doctrine du slot pour décider en amont.
  *
  *  PENDANT l'application d'une étape (#1508), la poussée n'écrit PAS dans le store : elle est collectée
@@ -1453,7 +1471,7 @@ export function pushStep(set: Set, step: CascadeStep | ((index: number) => Casca
  * (`modalArbiter`, entrée `cascade`) rend `undefined`, donc la fenêtre au siège du monde (`siegeDe`) — et le siège du
  * porteur ne voit jamais sa rangée (`netOwnership.ownsLocal`).
  *
- * Les mints (`rollSeam.bandStep`, `buildBatchStep`) POSENT cette possession : la garde ne corrige
+ * Les mints (`bandes.bandStep`, `buildBatchStep`) POSENT cette possession : la garde ne corrige
  * rien, elle FERME la forme — un montage manuscrit qui la perdrait n'entre pas dans une séquence.
  *
  * PORTÉE EXACTE, dite (garde de FORME : elle lit l'étape, jamais un call-site) — les DEUX portes
@@ -2084,7 +2102,7 @@ function porteurDe(st: CascadeStep): string {
 /**
  * LES PORTEURS d'une étape — le porteur de l'étape, ou CEUX DE SES RANGÉES quand elle en a (une bande
  * met N porteurs en jeu, et chaque siège tient la sienne), avec son `decideur`. EXPORTÉ (#1479) pour la porte des jets
- * (`rollSeam.surfaceDesEtapes`) : la surface d'une séquence se dérive des MÊMES ids que sa possession.
+ * (`surfaceDesJets.surfaceDesEtapes`) : la surface d'une séquence se dérive des MÊMES ids que sa possession.
  */
 export function porteursDeLEtape(st: CascadeStep): string[] {
   return st.participants ? [...st.participants.map((p) => p.id), ...(st.decideur ? [st.decideur] : [])] : [porteurDe(st)];
@@ -2093,13 +2111,13 @@ export function porteursDeLEtape(st: CascadeStep): string[] {
 /**
  * L'étape est-elle un TIRAGE (table ou jet) qu'AUCUN siège ne joue ? Le seul cas où le socle tire à la
  * place d'une fenêtre (cf. `poserLeCurseur` ci-dessous) — et il se juge au MÊME appel pour TOUT
- * porteur : `rollSeam.surfaceOf(porteurDe(st))`. Un héros conduit par l'IA, un ennemi sans siège MJ,
+ * porteur : `surfaceDesJets.surfaceOf(porteurDe(st))`. Un héros conduit par l'IA, un ennemi sans siège MJ,
  * un acteur inconnu ne tiennent aucune fenêtre ; le monde, lui, est toujours tenu par un siège humain
  * (`sieges.worldSeat`) — seule la cadence déférée à un automate l'en dessaisit.
  *
  * TABLE **ET** JET (#1479) : une étape MONO qu'aucun humain ne tient bloquait la séquence net — aucune
  * fenêtre ne la lançait, `stepReady` la refusait, `jetValider('cascade')` restait fermé pour toujours. Les BANDES
- * n'en sont pas (leurs rangées naissent déjà témoins-roulées, `rollSeam.surfaceRow`), les CHOIX non plus
+ * n'en sont pas (leurs rangées naissent déjà témoins-roulées, `surfaceDesJets.surfaceRow`), les CHOIX non plus
  * (une décision ne se tire pas : `choixSansSiege`).
  */
 function tirageSansSiege(get: Get, st: CascadeStep | undefined): boolean {
@@ -2179,7 +2197,7 @@ function annoncerALArrivee(get: Get, p: PendingCascade): PendingCascade {
  * fenêtre : l'hôte attend, il ne tire pas à sa place.
  *
  * EXCEPTION UNIQUE, et elle n'est pas une exception au porteur : AUCUN siège humain ne tient l'étape
- * (`tirageSansSiege`, donc `rollSeam.surfaceOf`) — cadence déférée à un automate, héros conduit par l'IA,
+ * (`tirageSansSiege`, donc `surfaceDesJets.surfaceOf`) — cadence déférée à un automate, héros conduit par l'IA,
  * ennemi sans siège MJ, porteur introuvable. Le socle tire l'étape ICI — TABLE comme JET (#1479) —, prend le défaut
  * d'un CHOIX (`choixSansSiege`), et `advanceCascade` la FRANCHIT dans le même geste.
  *
@@ -2619,7 +2637,7 @@ export function finalizeCascade(get: Get, set: Set): PendingCascade | null {
  *
  * `ctx.arret` : l'étape où le pilote rend la main, parquée au curseur (`curseurPose`) avant tout jet ou défaut —
  * `'vraisChoix'` (`attendUnVraiChoix`, #3534), `'tenues'` : la surface de CETTE étape n'est pas `'I'`
- * (`rollSeam.surfaceDesEtapes`, #5042), la loi qui a jugé l'ouverture, rejouée à chaque étape de la séquence ;
+ * (`surfaceDesJets.surfaceDesEtapes`, #5042), la loi qui a jugé l'ouverture, rejouée à chaque étape de la séquence ;
  * `'horsOrdres'` : la même loi, sur les seules étapes qu'aucun ordre ne commande (`meta.horsOrdres`).
  */
 export function runCascadeImmediate(

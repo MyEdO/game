@@ -35,6 +35,7 @@ import { tablesPosees } from './tablesPosees';
 import { PASSE } from './laissezPasser.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const PERTURBANTE = 'perturbante-de-fixture';
 /** La réaction de Porte-bouclier aux deux cœurs. AA 86 l.79 ; CRB 021 l.592 */
@@ -94,7 +95,7 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
     poserEn(H, { x: BORD - 1, y: 10 });
     poserEn(E, { x: BORD, y: 10 });
     if (T) poserEn(T, { x: 3, y: 3 });
-    relu(E).wounds = blessuresDeBase(40, 40, relu(E));
+    poserLesBlessures(relu(E), blessuresDeBase(40, 40, relu(E)));
     setEngaged(relu(H), relu(E));
     return { H, E, T };
   }
@@ -278,7 +279,7 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
   if (aUnDe) it('la réaction au bouclier qui fait tomber l’attaquant laisse jouer son arme Perturbante, une fois chacune', () => {
     const { H, E } = auBord({ catalogue: AU_GROUPE });
     porteBouclier(H);
-    relu(H).wounds = blessuresDeBase(40, 40, relu(H));
+    poserLesBlessures(relu(H), blessuresDeBase(40, 40, relu(H)));
     relu(E).modeDeTouche = 'repousse';
     banc.setState((s) => ({ battle: { ...s.battle!, advantagePools: { ...emptyPools(), [advantageCampOf(H)]: 4 } } }));
     const reserve = () => spendableAdvantage(banc.getState().battle, relu(H));
@@ -305,7 +306,7 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
   it.each(gestes)('%s : la monture et son cavalier tombent ensemble, chacun sa chute', (_nom, geste) => {
     const { H, E, T } = auBord({ ennemis: 2 });
     poserEn(T, { x: BORD, y: 10 });
-    relu(T).wounds = blessuresDeBase(40, 40, relu(T));
+    poserLesBlessures(relu(T), blessuresDeBase(40, 40, relu(T)));
     relu(E).mountId = T.id;
     relu(T).riderId = E.id;
     sousLesDes(() => geste(H, E));
@@ -321,7 +322,7 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
   ];
   it.each(CONCLUANTS)('%s : la chute mortelle du dernier ennemi conclut le combat', (_nom, geste) => {
     const { H, E } = auBord();
-    relu(E).wounds.current = 1;
+    poserLesBlessures(relu(E), { ...relu(E).wounds, current: 1 });
     sousLesDes(() => geste(H, E), 100);
     finir(100);
     expect(relu(E).pos, 'tombé du bord').toMatchObject({ x: BORD + 1, y: 10 });

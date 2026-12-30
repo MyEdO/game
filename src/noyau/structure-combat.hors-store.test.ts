@@ -40,6 +40,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -210,7 +211,7 @@ describe('Structures de siège — à 0 Blessure, la Structure reste debout (AA 
   it('à 0, le coup suivant SANS double est un Critique de Structure ; au-dessus de 0, non', () => {
     const { S, H } = start('porte');
     expect(rederivePassiveAttack(H, S!, hache, sansDouble, 'melee', {}).critical, 'contrôle : Structure intacte').toBe(false);
-    S!.wounds.current = 0;
+    poserLesBlessures(S!, { ...S!.wounds, current: 0 });
     expect(critiquesDuCoup(S!, { coupCritique: null, prise: true, current: 0, touche: true, relance: relanceLaLocalisation(S!, { coupCritique: null, prise: true, current: 0 }), blessures: 1 }).critiques.map((c) => c.origine)).toEqual(['a-zero']);
     const res = rederivePassiveAttack(H, S!, hache, sansDouble, 'melee', {});
     expect(res.critical, 'le Coup Critique seul').toBe(false);
@@ -226,7 +227,7 @@ describe('Structures de siège — à 0 Blessure, la Structure reste debout (AA 
 
   it('un double sur une Structure DÉJÀ à 0 donne UN SEUL Critique', () => {
     const { S, H } = start('porte');
-    S!.wounds.current = 0;
+    poserLesBlessures(S!, { ...S!.wounds, current: 0 });
     applyAttackResult(banc.getState, banc.setState, H, S!, hache, hitRes(hache, S!, 20, { critical: true, attackerRoll: 22 }), { suite: { passe: PASSE } });
     expect(etapesDeCritique()).toBe(1);
   });
@@ -358,7 +359,7 @@ describe('Structures de siège — le jet du Critique prend le modificateur du m
   it("'aa', chemin de la mêlée : Structure à 2, un double qui retire 6, l'appelant transmet le dépassement (+40)", () => {
     regimeDesBlessures('aa');
     const { S, H } = start('porte');
-    S!.wounds.current = 2;
+    poserLesBlessures(S!, { ...S!.wounds, current: 2 });
     applyAttackResult(banc.getState, banc.setState, H, S!, hache, hitRes(hache, S!, 20, { critical: true, attackerRoll: 22, woundsLost: 6 }), { suite: { passe: PASSE } });
     expect(derniereEtape().mod).toBe(40);
   });
@@ -366,7 +367,7 @@ describe('Structures de siège — le jet du Critique prend le modificateur du m
   it("'aa' : Structure à 2, un coup qui en retire 6, dé naturel 60 → dé effectif 100, Effondrement", () => {
     regimeDesBlessures('aa');
     const { S, H } = start('porte');
-    S!.wounds.current = 0;
+    poserLesBlessures(S!, { ...S!.wounds, current: 0 });
     const { critique, etape } = subirLeCritiqueDeStructure(banc, S!, 60, { overkill: Math.max(0, 6 - 2), auteurId: H.id });
     expect(etape.table!.result).toMatchObject({ roll: 60, die: 100 });
     expect(critique.effondree).toBe(true);
@@ -375,7 +376,7 @@ describe('Structures de siège — le jet du Critique prend le modificateur du m
   it("'aa' : Structure déjà à 0, un coup de 3, dé naturel 70 → dé effectif 100, Effondrement", () => {
     regimeDesBlessures('aa');
     const { S, H } = start('porte');
-    S!.wounds.current = 0;
+    poserLesBlessures(S!, { ...S!.wounds, current: 0 });
     const { critique, etape } = subirLeCritiqueDeStructure(banc, S!, 70, { overkill: 3, auteurId: H.id });
     expect(etape.table!.result).toMatchObject({ roll: 70, die: 100 });
     expect(critique.effondree).toBe(true);
@@ -384,7 +385,7 @@ describe('Structures de siège — le jet du Critique prend le modificateur du m
   it("'aa', filet d'applyCriticalToTarget : son dépassement atteint la déclaration", () => {
     regimeDesBlessures('aa');
     const { S, H } = start('porte');
-    S!.wounds.current = 0;
+    poserLesBlessures(S!, { ...S!.wounds, current: 0 });
     applyCriticalToTarget(S!, 'corps', 3, [], banc.setState, { get: banc.getState, origine: 'a-zero', ctx: { attackerId: H.id, attackerKind: 'heros' } });
     expect(derniereEtape().mod).toBe(30);
   });
@@ -392,7 +393,7 @@ describe('Structures de siège — le jet du Critique prend le modificateur du m
   it("'ldb' : Structure de BE 2 à 0, un coup d'1 Blessure → −20 (dé 40 → 20 ; dé 10 → 01 ; dé 100 → 80), le 96+ hors d'atteinte (LDB 18 l.17 ; #1595 c.6222318751)", () => {
     regimeDesBlessures('ldb');
     const { S, H } = start('porte');
-    S!.wounds.current = 0;
+    poserLesBlessures(S!, { ...S!.wounds, current: 0 });
     const tirage = (de: number) => subirLeCritiqueDeStructure(banc, S!, de, { overkill: 1, auteurId: H.id });
     expect(tirage(40).etape.table!.result).toMatchObject({ roll: 40, die: 20, id: 'ebrechee' });
     expect(tirage(10).etape.table!.result).toMatchObject({ die: 1, id: 'ebrechee' });
@@ -405,7 +406,7 @@ describe('Structures de siège — le jet du Critique prend le modificateur du m
     it(`'ldb' : Structure de BE 2 à 0, un coup de ${overkill} Blessures → aucun −20, dé 98 → Effondrement (LDB 18 l.17 ; AA 77 l.35)`, () => {
       regimeDesBlessures('ldb');
       const { S, H } = start('porte');
-      S!.wounds.current = 0;
+      poserLesBlessures(S!, { ...S!.wounds, current: 0 });
       const { critique, etape } = subirLeCritiqueDeStructure(banc, S!, 98, { overkill, auteurId: H.id });
       expect(etape.table!.result).toMatchObject({ roll: 98, die: 98, id: 'effondrement' });
       expect(critique.effondree).toBe(true);
@@ -478,7 +479,7 @@ describe('Structures de siège — le Critique dit les Blessures APPLIQUÉES, ra
   /** Le Critique d'une Structure à `restantes` Blessures, sur une rangée qui en retire au moins `auMoins`. */
   function critiqueDuneRangee(restantes: number, auMoins: number) {
     const { S, H } = start('porte');
-    S!.wounds.current = restantes;
+    poserLesBlessures(S!, { ...S!.wounds, current: restantes });
     const rangee = tableDesCritiquesDeStructure(banc.getState().catalogue).find((r) => (r.blessures ?? 0) >= auMoins)!;
     return { S: S!, rangee, ...subirLeCritiqueDeStructure(banc, S!, rangee.min, { auteurId: H.id }) };
   }

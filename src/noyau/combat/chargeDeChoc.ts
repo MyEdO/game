@@ -230,7 +230,7 @@ function conclure(get: Get, set: Set, c: ChargeDeChoc, chargeur: Combatant): voi
     && attackPlan(get, chargeur, x, c.offre).kind === 'attaque');
   const cibles = c.chemin.length === 1 ? aLAllonge.filter((x) => x === visee) : aLAllonge;
   const preferee = cibles.find((x) => x === visee) ?? cibles[0];
-  for (const x of aLAllonge) setEngaged(chargeur, x);
+  journaliser(get, set, aLAllonge.flatMap((x) => setEngaged(chargeur, x)), 'detail', { actorId: chargeur.id });
   if (cibles.length < 2 || !preferee || !tenuParUnHumain(get(), chargeur.id)) return frapper(get, set, c, chargeur, preferee);
   pushChoice(set, (index) => ({
     id: `cibleDeLaCharge-${chargeur.id}-${index}`, kind: 'cibleDeLaCharge', actorId: chargeur.id, icon: 'action/attaquer', label: t('step.cibleDeLaCharge'),

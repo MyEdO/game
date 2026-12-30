@@ -17,6 +17,7 @@ import { buildScene } from '../../noyau/mapSpec';
 import { renforcerCompetence, type TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 const FICHES = {
   bjorn: {
@@ -106,11 +107,11 @@ function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const greta = heroDeFiche(FICHES.greta, idNeuf);
   greta.travelRole = { activityId: 'approvisionnement' };
   renforcerCompetence(greta, 'survie-en-exterieur', 0, undefined, cat);
-  greta.wounds.current = Math.max(1, greta.wounds.max - 6);
+  poserLesBlessures(greta, { ...greta.wounds, current: Math.max(1, greta.wounds.max - 6) });
   greta.nightmares = true;
   greta.diseases = [contractDisease('verole-urticante', { incubation: 'instant', duration: { dice: { n: 0, sides: 0, plus: 5 }, unite: 'days' } })!];
   greta.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
-  bjorn.wounds.current = Math.max(1, bjorn.wounds.max - 8); // un blessé de plus → jet de Récupération de nuit
+  poserLesBlessures(bjorn, { ...bjorn.wounds, current: Math.max(1, bjorn.wounds.max - 8) }); // un blessé de plus → jet de Récupération de nuit
 
   return [bjorn, mira, aldric, greta];
 }

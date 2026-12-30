@@ -29,6 +29,7 @@ import { ouvrirLeBanc } from '../banc.testkit';
 import { purgerLHorlogeAuRound } from '../entretien/horloge';
 import { applyTriggeredEffects } from '../triggeredEffects';
 import { TAILLES_DU_BANC } from '../../engine/tailles.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 const livre = {
   'sizes.json': TAILLES_DU_BANC,
@@ -158,7 +159,7 @@ describe('Agonie à la pose d’Inconscient', () => {
       assommer(c, { origineDuCoup: 'attaque' }, catalogue);
       expect(c.roundsAvantMortParCritiques).toBeUndefined();
       expect(inDeathCondition(c, catalogue)).toBe(false);
-      c.wounds.current = 0;
+      poserLesBlessures(c, { ...c.wounds, current: 0 });
       expect(inDeathCondition(c, catalogue)).toBe(true);
     }
   });

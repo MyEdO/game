@@ -5,7 +5,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { reparerAuPort } from './voyageEnMer/reparationAuPort';
 import { installerLAmelioration } from './voyageEnMer/chantier';
 import { continueSeaDayAfterCascade, finalizePortArrivalTo } from './voyageEnMer/journee';
-import { partyMoneyTotal, creditBourse } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { jouerLesClotures } from './effets/suites';
 import { nombreDInscrits } from './shipCrew';
@@ -33,7 +34,7 @@ describe('services portuaires (#30)', () => {
 
   it('réparation au port : 1 CO par Blessure restaurée (MDG 69 l.7), le temps de chantier passe', () => {
     set({ vessel: { ...get().vessel!, escale: lieuDeTest('A'), wounds: { current: 40, max: 50 } } });
-    creditBourse(get, set, get().party[0].id, { gold: 20, silver: 0, brass: 0 });
+    verserEnBourse(get, set, get().party[0].id, { gold: 20, silver: 0, brass: 0 });
     const t0 = get().gameTime;
     reparerAuPort(get, set);
     draineCascade(get);
@@ -49,7 +50,7 @@ describe('services portuaires (#30)', () => {
 
   it('pose d’une Amélioration : coût par bande de Taille (MDG 56) — Nid-de-pie sur une cogue (25 m, Moyenne) = 5 CO', () => {
     set({ vessel: { ...get().vessel!, escale: lieuDeTest('A') } });
-    creditBourse(get, set, get().party[0].id, { gold: 10, silver: 0, brass: 0 });
+    verserEnBourse(get, set, get().party[0].id, { gold: 10, silver: 0, brass: 0 });
     const avant = get().gameTime;
     installerLAmelioration(get, set, 'nid-de-pie');
     expect(faitsDe(get().journal).filter((f) => f.genre === 'amelioration')[0]).toMatchObject({ genre: 'amelioration', amelioration: { id: 'nid-de-pie' }, valeur: 1 });

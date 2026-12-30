@@ -12,7 +12,7 @@ import { testValue } from '../engine/skills';
 import { traitCapability } from '../engine/traits/dispatch';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng } from './battleRng';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { draineEtapes } from './cascade.testkit';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
@@ -404,7 +404,7 @@ describe('Disciplines de chasse (DSLF 126 l.45 ; DSLF 127 l.33)', () => {
     const { getState, actions } = banc;
     const etale: Scene = { ...SCENE, entities: [{ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 0, y: 0 }, merchant: { merchantArchetype: { id: MAQUIGNON as never }, settlement: 'cite' } }] };
     banc.setState({ possessions: [], scene: etale });
-    creditBourse(getState, banc.setState, h.id, { gold: 50, silver: 0, brass: 0 });
+    verserEnBourse(getState, banc.setState, h.id, { gold: 50, silver: 0, brass: 0 });
     actions.ouvrirLeMarchand('pnj');
     actions.fenetreChoisir('marchand', 'ajouterAuPanier', MOLOSSE);
     actions.fenetreChoisir('marchand', 'payer', true);

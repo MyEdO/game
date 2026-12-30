@@ -245,7 +245,7 @@ function jouerLaRencontre(get: Get, set: Set, table: TableDeRencontre, id: strin
   const rangee = table.entries.find((r) => r.id === id);
   if (!rangee) return undefined;
   const label = garanti(rangee.label, id, 'libellé de rangée');
-  noteEvent(get, set, { source: { table: table.id, id }, title: label, jet, tone: table.categorie ? TON_DE_LA_CATEGORIE[table.categorie] : 'neutre' });
+  noteEvent(get, set, { source: { table: table.id, id }, jet, tone: table.categorie ? TON_DE_LA_CATEGORIE[table.categorie] : 'neutre' });
   const heros = effectifDesVoyageurs(get(), voyageurs).filter((h) => !h.dead);
   // LDB 09 l.260
   for (const h of heros) Object.assign(h, compteursDeRencontreRemis(h, get().catalogue));

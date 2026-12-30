@@ -85,7 +85,7 @@ export function inscrireLaPossession(get: Get, set: Set, p: PossessionInput): st
     const proprietaire = actorIn(s, p.ownerId);
     const coche = proprietaire && structuredClone(proprietaire);
     const id = idDuCatalogue(full);
-    const acteurs = coche && id && cocherLaDotation(coche, { id }, etat.catalogue) ? ecrireActeur(s, p.ownerId, () => coche) : {};
+    const acteurs = coche && id && cocherLaDotation(coche, { id }, etat.catalogue) ? ecrireActeur(s, p.ownerId, (c) => ({ ...c, casesDeCarriere: coche.casesDeCarriere })) : {};
     return { possessions: [...s.possessions, full], ...acteurs };
   });
   return uid;

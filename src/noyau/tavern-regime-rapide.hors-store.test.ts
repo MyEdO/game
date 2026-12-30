@@ -22,7 +22,7 @@ import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { toBrass } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
 import { tavernParams } from './tavernFlow';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import type { Combatant } from '../engine/types';
 
 let banc: Banc;
@@ -80,7 +80,7 @@ describe('Régime RAPIDE — la règle optionnelle, DISTINCTE de l’ouverture d
     jouerAuRegimeRapide();
     for (const entree of jeux()) {
       const h = seul();
-      creditBourse(get, banc.setState, h.id, { gold: 0, silver: 0, brass: 100 });
+      verserEnBourse(get, banc.setState, h.id, { gold: 0, silver: 0, brass: 100 });
       const avant = toBrass(bourseOf(get().party[0]));
       get().jouerALaTaverne(h.id, { gameId: entree.id, opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' }, stakeBrass: 50 });
       const ouverture = get().pendingCascade!;

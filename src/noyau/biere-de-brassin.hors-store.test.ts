@@ -17,6 +17,7 @@ import type { BattleState } from './etat';
 import { emptyScene } from './monde/scene';
 import { PASSE } from './laissezPasser.testkit';
 import { testAvec, testOuvert } from './testDeScene.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const BUE_A = 8 * 60;
 let banc: Banc;
@@ -76,7 +77,7 @@ describe('Fortifiante : le premier coup compte deux fois le Bonus d’Endurance 
     boire('intermediaire', ['brassee-fortifiante'], 1);
     const h = structuredClone(buveur());
     h.activeEffects = Array.from({ length: chopes }, () => structuredClone(h.activeEffects![0]));
-    h.wounds.current = 30;
+    poserLesBlessures(h, { ...h.wounds, current: 30 });
     const ennemi = combattantDeTest({ id: 'e', label: 'Orque', kind: 'ennemi', fate: 0, pos: { x: 0, y: 0 } });
     const order = ['h', 'e'];
     const battle = {

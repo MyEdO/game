@@ -28,6 +28,7 @@ import { rollBatchParticipant } from '../cascade';
 import { EMPTY_FLOW, type FlowTest } from '../../engine/flowCore';
 import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -151,8 +152,8 @@ describe('G4 — VOIE MONO : cascade opposée influençable et jet INLINE', () =
     const wielder = enemies[0];
     const prey = enemies[1];
     enemies.slice(2).forEach((e) => (e.dead = true));
-    H.wounds = blessuresDeBase(200, 200, H);
-    prey.wounds = blessuresDeBase(200, 200, prey);
+    poserLesBlessures(H, blessuresDeBase(200, 200, H));
+    poserLesBlessures(prey, blessuresDeBase(200, 200, prey));
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
     return { H, wielder, prey };
   }

@@ -98,11 +98,14 @@ export function denouementDuTirage(s: Jeu) {
   };
 }
 
+/** Ce qui prend les pertes du tirage. LDB 22 l.36 */
+const SOURCE_DU_COUP_DU_SORT = () => ({ libelle: t('bourse.source.coupDuSort') });
+
 /** Les entrées des pertes du dénouement `d` : les faits d'argent, puis les Activités ôtées. LDB 22 l.36 */
 export function entreesDesPertes(s: Jeu, d: ReturnType<typeof denouementDuTirage>): EntreeDuJournal[] {
   const heros = (heroId: string) => garanti(herosDeLInterlude(s).find((h) => h.id === heroId), heroId, 'héros de l’interlude');
   return [
-    ...d.pertes.map(({ heroId, pct, brass }) => entreeDeFait(heros(heroId), { ...faitDArgent(heros(heroId), -brass), pct }, { libelle: t('bourse.source.coupDuSort') })),
+    ...d.pertes.map(({ heroId, pct, brass }) => entreeDeFait(heros(heroId), { ...faitDArgent(heros(heroId), -brass), pct }, SOURCE_DU_COUP_DU_SORT())),
     ...d.activites.flatMap(({ heroId, effets }) => effets.map((m) => entreeDeFait(heros(heroId), { genre: 'activites', cible: heroId, camp: campOf(heros(heroId)), valeur: m.delta }, { libelle: libelleDuModificateur(m) }))),
   ];
 }
@@ -143,7 +146,7 @@ export function finishInterludeDraw(get: Get, set: Set): Applique {
   const d = denouementDuTirage(get());
   const lines = sortie;
   lines.push(...entreesDesPertes(get(), d));
-  for (const { heroId, brass } of d.pertes) debitBourse(get, set, heroId, fromBrass(brass), { motif: 'interlude' });
+  for (const { heroId, brass } of d.pertes) debitBourse(get, set, heroId, fromBrass(brass), { motif: 'interlude', source: SOURCE_DU_COUP_DU_SORT() });
   const perHero = { ...itl.perHero };
   const etatDuBudget = { interlude: itl };
   for (const { heroId } of d.activites) {

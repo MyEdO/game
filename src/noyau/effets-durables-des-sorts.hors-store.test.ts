@@ -34,6 +34,7 @@ import { cloturer } from './effets/suites';
 import { magieDuLieu } from './magieDuLieu';
 import { fireTriggers } from './triggeredEffects';
 import { refusDuRituel } from './rituelFlow';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const effet = (on: 'target' | 'caster', ...ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops } }) as Flow;
 const perte = (amount: number): GameOp => ({ op: 'wounds', amount, ignoreTB: true, ignoreAP: true }) as GameOp;
@@ -59,7 +60,7 @@ function ouvrir(catalogue = CAT): void {
   E = lu(duel.E.id);
   for (const c of [H, E]) {
     c.engagedWith = [];
-    c.wounds = blessuresDeBase(1000, 1000, c);
+    poserLesBlessures(c, blessuresDeBase(1000, 1000, c));
     c.skills = [...c.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }];
   }
 }

@@ -10,7 +10,8 @@ import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { toBrass, fromBrass, PA_PER_SC } from '../engine/money';
-import { partyMoneyTotal, creditBourse } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { applyReverse } from '../engine/reverseToken';
 import { cibleDuTest } from '../engine/tests';
@@ -28,7 +29,7 @@ function setup(careerId: string) {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId, label: 'H', seed: 1 });
   banc.setState({ party: [h], battle: null, interlude: null, bank: [], pendingOrders: [], pendingCascade: null, journal: [] });
   banc.getState().lancerLaScene(testScene());
-  creditBourse(banc.getState, banc.setState, h.id, fromBrass(20000));
+  verserEnBourse(banc.getState, banc.setState, h.id, fromBrass(20000));
   banc.getState().ensemencerLeTirage(13);
   banc.getState().ouvrirLInterlude(3);
   draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités

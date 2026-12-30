@@ -23,6 +23,7 @@ import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const source = { book: 'livre-de-test', page: 1 };
 const objet = { type: 'trappings', accord: 'masculin', categorie: 'trapping', subType: { id: 'possessions-diverses' }, availability: null, price: null, qualities: [], source };
@@ -76,7 +77,7 @@ describe('un objet possédé immunise son porteur à l’État qu’il nomme (EE
     const { combatants } = banc.getState().battle!;
     const lanceur = combatants.find((c) => c.kind === 'heros')!;
     const cible = combatants.find((c) => c.kind === 'ennemi')!;
-    cible.wounds = blessuresDeBase(40, 40, cible);
+    poserLesBlessures(cible, blessuresDeBase(40, 40, cible));
     cible.items = items;
     const lance: CastResult = { cast: true, roll: 21, target: 70, sl: drFixe(2), isCritical: false, isFumble: false };
     const sort = entreeDe('spells', TRAIT_DE_FEU.id, CAT)!;

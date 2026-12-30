@@ -19,6 +19,7 @@ import { desEnSuite } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { applyCriticalToTarget } from './combat/critique';
+import { poserLesBlessures } from '../engine/characteristics';
 
 /** Un banc dont le Vétéran porte deux doses du produit `trappingId` (uids `dose-1`, `dose-2`), sa fiche ajustée par
  *  `fiche`. */
@@ -40,7 +41,7 @@ function retoucher(banc: Banc, f: (h: Combatant) => void): void {
   banc.setState({ party: [h] });
 }
 
-const grandBlesse = (h: Combatant) => { h.wounds = { ...h.wounds, current: 1 }; };
+const grandBlesse = (h: Combatant) => { poserLesBlessures(h, { ...h.wounds, current: 1 }); };
 
 describe('Dose — une par période et par buveur', () => {
   it('Potion de guérison : la seconde de la rencontre est refusée et dite, comme le geste de la fiche la ferme', () => {

@@ -33,6 +33,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { jetSeul, jeterAuRound, testEtendu } from './testEtendu.testkit';
 import { jeterLeRole } from './equipageEnCombat.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 let e1: string;
@@ -47,7 +48,7 @@ const effets = (id: string): number => (lu(id).activeEffects ?? []).filter((e) =
 const enCombat = (): void => {
   const party = ['h1', 'h2'].map((id) => ({ ...heroDuDuel(), id, label: id }));
   [e1] = combatReduit(banc, testScene(), party, 2).E.map((c) => c.id);
-  for (const c of s().battle!.combatants) { c.wounds = blessuresDeBase(200, 200, c); c.weapons = [{ ...MELEE, uid: 'epee' }]; }
+  for (const c of s().battle!.combatants) { poserLesBlessures(c, blessuresDeBase(200, 200, c)); c.weapons = [{ ...MELEE, uid: 'epee' }]; }
   banc.setState({ lightLevel: 1 });
 };
 beforeEach(() => { banc = ouvrirLeBanc({ cadence: 'manuel' }); enCombat(); });

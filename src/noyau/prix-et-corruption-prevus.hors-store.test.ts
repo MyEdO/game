@@ -23,6 +23,7 @@ import { emptyScene } from './monde/scene';
 import { testValue } from '../engine/skills';
 import { setRule } from '../engine/policy';
 import { partyMoneyTotal, payFromGroup } from './bourseFlow';
+import { SOURCE_DE_TEST } from './bourse.testkit';
 import {
   acheterAuMarche, aLaHalleDeTest, auPortDeTest, CONVOI_DE_TEST, NAVIRE_DE_TEST, etapeCourante, jeterLeMarchandage, marchander, marchanderChezLeMarchand, PORT_DE_TEST,
   poserLeDeDuMarchandeur, prixEnVue, trouverLAcheteur, validerLeMarchandage,
@@ -265,7 +266,7 @@ describe('le négoce de cargaison prévoit le prix que sa validation applique (M
   /** La bourse ramenée entre le plancher et le prix affiché du devis `devis`, le marchand l'emporte (dés bas contre un
    *  dé 100) : la fenêtre prévoit la hausse que la validation applique au refus, sans tirer de dé ni toucher la bourse. */
   function refusApresLeJet(devis: { plancherGold: number; estimationGold: number }, acheter: () => void, genre: string): void {
-    payFromGroup(get, set, fromBrass(toBrass(partyMoneyTotal(get)) - toBrass(toMoney({ gold: (devis.plancherGold + devis.estimationGold) / 2 }))), { motif: 'perte' });
+    payFromGroup(get, set, fromBrass(toBrass(partyMoneyTotal(get)) - toBrass(toMoney({ gold: (devis.plancherGold + devis.estimationGold) / 2 }))), { motif: 'perte', source: SOURCE_DE_TEST });
     lesDesA(1, 1, acheter);
     const j0 = get().journal.length;
     const r = validerLeNegoce(genre, 100);

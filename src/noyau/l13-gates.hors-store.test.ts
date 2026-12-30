@@ -20,6 +20,7 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { nomDe } from '../engine/nom';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -49,7 +50,7 @@ describe('L13 — redirections', () => {
     hero.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: { pretre: priest.id, ajoutAuBE: { bonusOf: 'endurance' } } }];
     priest.characteristics.endurance = 30; // BE 3 → doublé 6
     priest.armour.corps = 0;
-    priest.wounds = blessuresDeBase(12, 12, priest);
+    poserLesBlessures(priest, blessuresDeBase(12, 12, priest));
     const heroBefore = hero.wounds.current;
     const res = { hit: true, damage: 10, woundsLost: 7, location: 'corps', critical: false, issue: TOUCHE_DE_TEST } as unknown as AttackResult;
     const weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
@@ -65,7 +66,7 @@ describe('L13 — redirections', () => {
     if (!E2) return; // garde : la rencontre doit fournir ≥ 2 ennemis
     hero.characteristics['force-mentale'] = 40; // BFM 4 → 4 rebonds max, saut 4 m
     hero.skills.push({ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 10 });
-    E1.wounds = blessuresDeBase(8, 1, E1);
+    poserLesBlessures(E1, blessuresDeBase(8, 1, E1));
     E2.pos = { x: 12, y: 10 }; // à 1 case d'E1 (11,10)
     const e2Before = E2.wounds.current;
     const res: CastResult & Partial<MissileResult> = {

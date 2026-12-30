@@ -27,6 +27,7 @@ import type { Combatant } from '../../engine/types';
 import { defenseEnCours } from '../combat/oppositionDuCoup';
 import { attaqueEnCours } from '../combat/attaqueEnCours';
 import { lancerLAttaque } from '../attaque.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 /**
  * #4090 : deux combattants que sépare un sol plein ne sont pas au contact. LDB 13 l.114 ; LDB 15 l.12 ; LDB 14 l.67.
@@ -145,7 +146,7 @@ describe('#4090 — la barge d’embuscade-fluviale : sa cale sous son pont', ()
   it('le soin de combat ne s’offre pas à l’allié blessé en cale sous le soigneur du pont, il s’offre à l’allié du même pont', () => {
     const { H, T, poser } = duel('embuscade-fluviale', 'enc-fluvial', 'heros');
     const H2 = T!;
-    H2.wounds = { ...H2.wounds, current: 1 };
+    poserLesBlessures(H2, { ...H2.wounds, current: 1 });
     banc.setState({ battle: { ...banc.getState().battle!, action: 'soins' } });
     poser(H, { x: 5, y: 11, z: 1 });
     poser(H2, { x: 5, y: 11, z: 0 });

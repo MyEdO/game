@@ -14,7 +14,7 @@ import { decorDuMarche } from './decorDuMarche';
 import { ditDuHeros, partsDesBourses } from './commerce';
 import { dessinDuTrajet, VIGNETTES } from './dessinsDuTrajet';
 import { CADRES, auxPlaces, colonneAuxPlaces, ecran, fenetreAuRole, place } from './ecran';
-import { bouton, dessinerLesElements, gesteDuBouton, texteSurvole, type DessinsDeLHote } from './elements';
+import { bouton, dessinerLesElements, gesteDuBouton, texteDeLigne, texteSurvole, type DessinsDeLHote } from './elements';
 import { choixDe, courantDe, de, estUneQuestion, estUnGeste, fenetreDuTest, fenetreHorsDuCombat, ligneDe, texteDe, textesDe, testeursDe } from './epreuve';
 import { escale } from './escale';
 import { bourse, cartouche } from './figures';
@@ -79,7 +79,7 @@ export function recitDeLaJournee(corps: Corps, avis = ''): string {
   const dernier = textes[textes.length - 1];
   const temps = lignes.filter((l) => l.id === 'mer/temps' || l.id.startsWith('fleuve/') || l.id.startsWith('air/'));
   const [sur, dits] = dernier ? [ligneDe(corps, dernier.id.replace(/\/texte$/, '')), [dernier]] : [undefined, temps];
-  return recitDeLaScene({ sur: sur?.evenement?.titre ?? sur?.texte ?? MOTS.journee, textes: dits.map((l) => l.texte), avis });
+  return recitDeLaScene({ sur: sur?.evenement?.titre ?? sur?.texte ?? MOTS.journee, textes: dits.map(texteDeLigne), avis });
 }
 
 /** Les points de la frise du trajet (`voyage/frise`), chacun sa part de la route. */
@@ -150,7 +150,7 @@ const PLACES_AILLEURS = ['scene/', 'voyage/', 'evenement/', 'bord/', 'mer/temps'
 /** Ce que le corps dit sans place à lui. */
 const resteDuCorps = (corps: Corps): Element[] => corps.filter((e) => e.type !== 'jet' && !PLACES_AILLEURS.some((p) => (p.endsWith('/') ? e.id.startsWith(p) : e.id === p)));
 
-/** Un arrêt de la route : son ruban, son titre, où il tombe, son jour de route, sa vignette, son texte et le dé qui l'a tiré ; `nomme`,
+/** Un arrêt de la route : son ruban, son titre, où il tombe, son jour de route, sa vignette, son texte rendu et le dé qui l'a tiré ; `nomme`,
  *  l'étape le nomme et son texte dit l'enjeu : la fenêtre de son Test ne les redit pas. */
 interface Arret { ruban: string; titre: string; ou: string; jour: string; vignette: string; texte: string; de?: string; nomme?: true }
 /** Le ruban et la vignette de chaque arrêt, par l'élément qui l'annonce ; sans vignette, le dessin de l'élément. */
@@ -179,15 +179,16 @@ function arretDe(z: Zones, enTest: boolean, d: DessinsDeLHote): Arret | null {
   if (arret?.id === 'recit/issue') return { ruban: arret.ruban, titre: texteDe(corps, 'recit/issue'), ou: joints(texteDe(corps, 'recit/route'), texteDe(corps, 'recit/duree')), jour: '', vignette: illustre(ROUTE), texte: '', nomme: true };
   if (arret) {
     const ou = arret.id === 'relache/port' ? texteDe(corps, 'relache/port') : arret.id === 'conseil/' && navire ? joints(navire.nom, marins && marins.valeur !== '0' && `${marins.valeur} ${marins.libelle.toLowerCase()}`) : texteDe(corps, 'voyage/titre');
-    return { ruban: arret.ruban, titre: nomme, ou: joints(ou, jourDeRoute), jour: jourDeRoute, vignette: arret.vignette ? VIGNETTES[arret.vignette] : illustre(ROUTE), texte: sousEnjeu, nomme: true };
+    return { ruban: arret.ruban, titre: nomme, ou: joints(ou, jourDeRoute), jour: jourDeRoute, vignette: arret.vignette ? VIGNETTES[arret.vignette] : illustre(ROUTE), texte: esc(sousEnjeu), nomme: true };
   }
   const recits = de(corps, 'ligne').filter((l) => l.evenement);
   const dernier = recits[recits.length - 1];
   if (!enTest || !dernier?.evenement) return null;
   const vignette = de(corps, 'icone').find((e) => e.id.startsWith('vignette/'));
   const dessinee = vignette?.id.slice('vignette/'.length);
+  const recit = ligneDe(corps, `${dernier.id}/texte`);
   return {
-    ruban: PERIPETIE, titre: dernier.evenement.titre, ou: joints(texteDe(corps, 'voyage/titre'), jourDeRoute), jour: jourDeRoute, texte: texteDe(corps, `${dernier.id}/texte`),
+    ruban: PERIPETIE, titre: dernier.evenement.titre, ou: joints(texteDe(corps, 'voyage/titre'), jourDeRoute), jour: jourDeRoute, texte: recit ? texteDeLigne(recit) : '',
     vignette: dessinee && dessinee in VIGNETTES ? VIGNETTES[dessinee as keyof typeof VIGNETTES] : illustre(vignette?.icone ?? ROUTE),
     ...(dernier.evenement.de ? { de: dernier.evenement.de } : {}),
   };
@@ -208,7 +209,7 @@ function cartonDeLArret(a: Arret, z: Zones, avis: string, enTest: boolean, d: De
   const solde = de(corps, 'puce').find((p) => p.id === 'conseil/solde');
   const paies = `<div class="choix${parts || valeurs.length > CARTES_DU_CARTON ? ' paies' : ''}">${valeurs.join('')}</div>`;
   const gestes = autres.map((e) => (e.type === 'bouton' ? bouton({ ...e, focus: e.focus || autres.length === 1 }, d) : dessinerLesElements([e], d))).join('');
-  const texte = `${avis}${a.texte ? `<p data-texte="texte du livre">${esc(a.texte)}</p>` : ''}${solde ? `<p data-texte="solde">${esc(`${solde.libelle} : ${solde.valeur}`)}</p>` : ''}${enTest ? '' : dessinerLesElements(suite, d)}`;
+  const texte = `${avis}${a.texte ? `<p data-texte="texte du livre">${a.texte}</p>` : ''}${solde ? `<p data-texte="solde">${esc(`${solde.libelle} : ${solde.valeur}`)}</p>` : ''}${enTest ? '' : dessinerLesElements(suite, d)}`;
   return cadre(`${auxPlaces('carton', {
     vignette: `<div class="vignette"><svg aria-hidden="true" viewBox="0 0 250 250">${a.vignette}</svg></div>`,
     tete: `<div class="tete">${titre({ texte: esc(a.titre), cle: "titre de l'événement" })}<span class="rubrique">${auxSeparateurs(a.ou)}</span></div>`,

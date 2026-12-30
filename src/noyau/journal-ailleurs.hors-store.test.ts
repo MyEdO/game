@@ -11,6 +11,7 @@ import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { entreeDeGeste, type EntreeDuJournal } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
+import { noyauDe } from './banc.testkit';
 import { newDraft } from './creation/brouillon';
 import { engage } from './creation/engagement.testkit';
 import { porteurParId } from './monde/combatants';
@@ -38,7 +39,7 @@ const offre = (id: string): EntreeDuJournal => entreeDeGeste({ id, nom: dataLabe
 
 /** La marque que le puits pose à `entree`, portée par `porteur`. */
 const marque = (o: PartieAuGroupe, entree: EntreeDuJournal, porteur?: string): boolean => {
-  o.partie.etat().ecrireAuJournal(entree, porteur);
+  noyauDe(o.partie).ecrireAuJournal(entree, porteur);
   return o.partie.etat().journal.slice(-1)[0]!.ailleurs === true;
 };
 
@@ -76,8 +77,8 @@ describe('le puits du journal marque ce qui arrive loin du groupe (MyEdO/game#75
     const { lignesAuJournal: debut, gameTime: heure } = o.partie.etat();
     const duGroupe = Array.from({ length: 200 }, (_, i): EntreeDuJournal => ({ sorte: 'de', nom: null, roll: 5, total: i }));
     for (const entree of duGroupe) {
-      o.partie.etat().ecrireAuJournal(entree);
-      o.partie.etat().ecrireAuJournal(de, c);
+      noyauDe(o.partie).ecrireAuJournal(entree);
+      noyauDe(o.partie).ecrireAuJournal(de, c);
     }
     const apres = o.partie.etat();
     const lisibles = apres.journal.filter((e) => !e.ailleurs);
@@ -92,8 +93,8 @@ describe('le puits du journal marque ce qui arrive loin du groupe (MyEdO/game#75
     resoudreLeTour(o);
     const nouvelle = o.partie.etat().journal.find((e) => e.sorte === 'tour')!;
     const vecu: EntreeDuJournal = { sorte: 'de', nom: null, roll: 5, total: 7777 };
-    o.partie.etat().ecrireAuJournal(vecu);
-    for (let k = 0; k < 300; k++) o.partie.etat().ecrireAuJournal(nouvelle);
+    noyauDe(o.partie).ecrireAuJournal(vecu);
+    for (let k = 0; k < 300; k++) noyauDe(o.partie).ecrireAuJournal(nouvelle);
     const { journal } = o.partie.etat();
     expect(journal.filter((e) => e.sorte === 'tour').length).toBe(160 + 41);
     expect(journal).toContainEqual(vecu);

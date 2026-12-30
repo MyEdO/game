@@ -14,6 +14,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { entiteDeLaLigne } from './combatLog';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -39,7 +40,7 @@ function frappeGratuite(tourDe: 'heros' | 'creature', fileEpuisee = false) {
   b.combatants.filter((c) => c.kind === 'ennemi' && c.id !== E.id).forEach((e) => (e.dead = true));
   E.size = 'enorme'; poserLElan(E, 3); E.pendingFreeAttacks = fileEpuisee ? [] : undefined;
   E.pos = { x: 6, y: 10 }; heros.pos = { x: 7, y: 10 };
-  heros.wounds = blessuresDeBase(200, 200, heros);
+  poserLesBlessures(heros, blessuresDeBase(200, 200, heros));
   E.engagedWith = [heros.id]; heros.engagedWith = [E.id];
   const agi = tourDe === 'creature';
   banc.setState({ battle: { ...b, turn: b.order.indexOf(agi ? E.id : heros.id), acted: agi } });
@@ -87,7 +88,7 @@ describe('Gratuites de créature : une file épuisée ne repart pas dans le mêm
     E.traits = [...(E.traits ?? []), { id: 'souffle', value: 14, arg: 'feu' }] as never;
     poserLElan(E, 7); E.pendingFreeAttacks = undefined;
     E.pos = { x: 6, y: 10 }; heros.pos = { x: 7, y: 10 }; heros.aiControlled = true;
-    heros.wounds = blessuresDeBase(500, 500, heros);
+    poserLesBlessures(heros, blessuresDeBase(500, 500, heros));
     E.engagedWith = [heros.id]; heros.engagedWith = [E.id];
     banc.setState({ battle: { ...b, turn: b.order.indexOf(E.id), acted: true } });
     imposerLesD100(...Array(30).fill(0).flatMap(() => [5, 90]));

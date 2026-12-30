@@ -129,8 +129,8 @@ export function verserLesBourses(get: Get, set: SetFn, vaincus: readonly Combata
   const source = { libelle: t('fenetre.butin') };
   const pris = tableTotale(vides.filter((id) => membreParId(get(), id)), (id) => fromBrass(sommes.get(id)!));
   const [preneur] = porteursDeLaCotisation(get(), { compagnie }).filter((h) => !h.dead);
-  const verses = mouvementDeLaBourseDuGroupe(get, set, total, { compagnie });
-  get().ecrireAuJournal([...faitsDuMouvement(get(), pris, -1, source), ...faitsDuMouvement(get(), verses, 1, source), ...(preneur ? chatierLeProfanateur(garanti(membreParId(get(), preneur.id), preneur.id, 'membre de la bande'), get().catalogue) : [])]);
+  const verses = mouvementDeLaBourseDuGroupe(get, set, total, source, { compagnie });
+  get().ecrireAuJournal([...faitsDuMouvement(get(), pris, -1, source), ...verses, ...(preneur ? chatierLeProfanateur(garanti(membreParId(get(), preneur.id), preneur.id, 'membre de la bande'), get().catalogue) : [])]);
   return total;
 }
 
@@ -290,6 +290,6 @@ export function donnerLObjet(e: Extract<Effect, { type: 'giveTrapping' }>, env: 
   }
   const who = env.mutateHero(heroId, (h) => avecObjet(h, it, cat)); // arrive NON équipé
   env.get().ecrireAuJournal(who
-    ? entreeDeFait(who, faitDePossession(who, objetPossede(it, cat), unitesDeLObjet(it)), sourceDuLot({ label: env.label }))
+    ? entreeDeFait(who, faitDePossession(who, objetPossede(it, cat), unitesDeLObjet(it)), sourceDuLot(env))
     : entreeDeConsequencePerdue({ libelle: libelleEffet('giveTrapping') }, 'cible'), env.porteurId);
 }

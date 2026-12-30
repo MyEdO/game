@@ -27,6 +27,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Weapon } from '../engine/types';
 import { draineCascade } from './cascade.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -241,7 +242,7 @@ describe('Frappe Mortelle de Taille : une chaîne par Tour, nouée de touche en 
     heros.forEach((h, i) => {
       h.pos = [{ x: 9, y: 10 }, { x: 12, y: 10 }, { x: 10, y: 9 }][i];
       projeterLesEtats(h, [{ id: 'surpris', value: 1 }]);
-      h.wounds = blessuresDeBase(60, 60, h);
+      poserLesBlessures(h, blessuresDeBase(60, 60, h));
       h.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     });
     aSonTour(ennemi);
@@ -297,7 +298,7 @@ describe('Frappe Mortelle de Taille : une chaîne par Tour, nouée de touche en 
     [h1, h2, h3, h4].forEach((h, i) => {
       h.pos = [{ x: 9, y: 10 }, { x: 11, y: 10 }, { x: 21, y: 10 }, { x: 19, y: 10 }][i];
       projeterLesEtats(h, [{ id: 'surpris', value: 1 }]);
-      h.wounds = blessuresDeBase(60, 60, h);
+      poserLesBlessures(h, blessuresDeBase(60, 60, h));
       h.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     });
     aSonTour(g1);

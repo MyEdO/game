@@ -17,6 +17,7 @@ import { nomDe } from '../engine/nom';
 import { etapeTenue, fuirSousLeCoup } from './rompreLeContact.testkit';
 import { startDisengage } from './rompreLeContact';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -79,7 +80,7 @@ describe('La Fuite, jouée par la cascade (LDB 15 l.63-68)', () => {
   function devantLEnnemi(seed = 2) {
     const { heros: [fuyard], ennemis: [frappeur] } = ouvrir(1, seed);
     frappeur.characteristics['capacite-de-combat'] = 90;
-    fuyard.wounds = blessuresDeBase(40, 40, fuyard);
+    poserLesBlessures(fuyard, blessuresDeBase(40, 40, fuyard));
     auContact(fuyard, frappeur);
     return { fuyard, frappeur };
   }
@@ -89,7 +90,7 @@ describe('La Fuite, jouée par la cascade (LDB 15 l.63-68)', () => {
     const { heros: [frappeur, fuyard] } = ouvrir(2, seed);
     fuyard.items = (fuyard.items ?? []).filter((i) => i.kind !== 'armor');
     fuyard.armour = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 };
-    fuyard.wounds = blessuresDeBase(60, 60, fuyard);
+    poserLesBlessures(fuyard, blessuresDeBase(60, 60, fuyard));
     auContact(fuyard, frappeur);
     return { frappeur, fuyard };
   }
@@ -170,7 +171,7 @@ describe('La Fuite, jouée par la cascade (LDB 15 l.63-68)', () => {
   it('des Blessures au-delà de celles qui restent : Blessure critique et À Terre (LDB 13 l.161)', () => {
     const { frappeur, fuyard } = duelHeros(4);
     frappeur.characteristics['capacite-de-combat'] = 60;
-    fuyard.wounds = blessuresDeBase(30, 1, fuyard);
+    poserLesBlessures(fuyard, blessuresDeBase(30, 1, fuyard));
     fuir(fuyard);
     porterLeCoup(12);
     draineCascade(banc.getState);
@@ -200,7 +201,7 @@ describe('La Fuite, jouée par la cascade (LDB 15 l.63-68)', () => {
     for (const e of reste) e.dead = true;
     H.size = 'grande';
     H.characteristics['capacite-de-combat'] = 90;
-    for (const e of [E1, E2]) e.wounds = blessuresDeBase(60, 60, e);
+    for (const e of [E1, E2]) poserLesBlessures(e, blessuresDeBase(60, 60, e));
     auContact(E1, H, { acted: true });
     E2.pos = { x: 5, y: 10 };
     E2.engagedWith = [H.id];
@@ -224,7 +225,7 @@ describe('La Fuite, jouée par la cascade (LDB 15 l.63-68)', () => {
     for (const e of reste) e.dead = true;
     E.size = 'enorme';
     E.characteristics['capacite-de-combat'] = 90;
-    for (const h of [fuyard, voisin]) h.wounds = blessuresDeBase(60, 60, h);
+    for (const h of [fuyard, voisin]) poserLesBlessures(h, blessuresDeBase(60, 60, h));
     auContact(fuyard, E);
     voisin.pos = { x: 5, y: 10 };
     voisin.engagedWith = [E.id];

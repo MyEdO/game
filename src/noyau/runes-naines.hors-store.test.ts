@@ -6,7 +6,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { sourcesDArmureA } from '../engine/armourBypass';
-import { blessuresReconciliees, effectiveChar } from '../engine/characteristics';
+import { blessuresReconciliees, effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { defenseTargetMods, initiativeEnCombat, resolveMelee, resolveRanged, type AttackResult } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { COND, hasCondition, poserLEtat } from '../engine/conditions';
@@ -188,7 +188,7 @@ describe('les runes d’une armure en gromril', () => {
     const equiper = (equipped: boolean) => {
       c.items = c.items!.map((i) => ({ ...i, equipped }));
       recomputeLoadout(c);
-      c.wounds = blessuresReconciliees(c, cat);
+      poserLesBlessures(c, blessuresReconciliees(c, cat));
       return [c.wounds.current, c.wounds.max];
     };
     expect([equiper(false), equiper(true), equiper(false)]).toEqual([[20, 20], [20 + 2 * n, 20 + 2 * n], [20, 20]]);

@@ -9,7 +9,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { toBrass, fromBrass, PA_PER_CO } from '../engine/money';
-import { faitsDuMouvement, payFromGroup, payWithAllocation, soloPayer, distributeCredit, bourseDeLaCotisation } from './bourseFlow';
+import { payFromGroup, debitBourse, distributeCredit, bourseDeLaCotisation } from './bourseFlow';
 import { ouvrirLaFormation, refusDeLaFormation } from './entrainementDEquipage';
 import { nombreDInscrits } from './shipCrew';
 import { currentPort, refusAQuai } from './portFlow';
@@ -222,8 +222,7 @@ function openNextOpportunityTrade(get: Get, set: Set, hero: Combatant, pick: Sea
     continueSeaActivitiesAfterCascade(get, set);
     return;
   }
-  const debits = garanti(payFromGroup(get, set, fromBrass(invest * PA_PER_CO), { motif: 'commerce' }), hero.id, 'mise que les bourses couvrent (`plafondDeMiseDOpportunite`)');
-  const mise = faitsDuMouvement(get(), debits, -1, { entite: { kind: 'activite', id: def.id } });
+  const { sommes, faits: mise } = garanti(payFromGroup(get, set, fromBrass(invest * PA_PER_CO), { motif: 'commerce', source: { entite: { kind: 'activite', id: def.id } } }), hero.id, 'mise que les bourses couvrent (`plafondDeMiseDOpportunite`)');
   get().ecrireAuJournal(mise);
   noteSeaLine(get, set, mise);
   const { catalogue, ouvrirLeTestEtendu } = get();
@@ -231,7 +230,7 @@ function openNextOpportunityTrade(get: Get, set: Set, hero: Combatant, pick: Sea
   ouvrirLeTestEtendu({
     jet: jetDuPorteurSeul(hero, opportunite.test, catalogue), label: def.label, drCible: opportunite.drCible,
     tentativesMax: opportunite.tentativesMax,
-    outcome: { kind: 'merActiviteOpportunite', meta: { activityId: def.id, mises: Object.fromEntries(Object.entries(debits).map(([id, part]) => [id, toBrass(part)])) } },
+    outcome: { kind: 'merActiviteOpportunite', meta: { activityId: def.id, mises: Object.fromEntries(Object.entries(sommes).map(([id, part]) => [id, toBrass(part)])) } },
     stake: stakeRef('activite', def.id, undefined, catalogue),
   });
 }
@@ -651,11 +650,10 @@ export const TABLES = {
         applique.push(...applyOpsDeLActivite(get, set, hero, def, [{ op: 'giveTrapping', objet: { id: 'carte-marine' }, montant: { brass: valeur * PA_PER_CO } }], issueDeTest(step.result, { requis: 0 }, get().catalogue)));
         if (stashGold > 0) {
           const stashBrass = stashGold * PA_PER_CO;
-          const debits = soloPayer(hero.id, fromBrass(stashBrass));
-          payWithAllocation(get, set, { debits, motif: 'planque' });
-          set({ bank: [...get().bank, { uid: get().forgerUnId('it'), heroId: hero.id, kind: 'planque', brass: stashBrass, rate: 50, chartSecured: true }] });
           const source: SourceDuFait = { entite: { kind: 'activite', id: def.id } };
-          applique.push(...faitsDuMouvement(get(), debits, -1, source), entreeDeFait(hero, { genre: 'depot', cible: hero.id, camp: campOf(hero), depot: 'planque', montant: stashBrass, valeur: 1, decouverte: 50 }, source));
+          applique.push(...debitBourse(get, set, hero.id, fromBrass(stashBrass), { motif: 'planque', source }) ?? []);
+          set({ bank: [...get().bank, { uid: get().forgerUnId('it'), heroId: hero.id, kind: 'planque', brass: stashBrass, rate: 50, chartSecured: true }] });
+          applique.push(entreeDeFait(hero, { genre: 'depot', cible: hero.id, camp: campOf(hero), depot: 'planque', montant: stashBrass, valeur: 1, decouverte: 50 }, source));
         }
       }
       set({ party: [...get().party] });
@@ -682,8 +680,7 @@ export const TABLES = {
       const pct = opportunityTradePct(total, get().catalogue);
       const rendus = Object.entries(mises).map(([id, mise]) => [id, Math.floor((mise * pct) / 100)] as const).filter(([, rendu]) => rendu > 0);
       const credits = Object.fromEntries(rendus.map(([id, rendu]) => [id, fromBrass(rendu)]));
-      distributeCredit(get, set, fromBrass(rendus.reduce((n, [, rendu]) => n + rendu, 0)), credits);
-      const retour = faitsDuMouvement(get(), credits, 1, { entite: { kind: 'activite', id: String(activityId) } });
+      const retour = distributeCredit(get, set, fromBrass(rendus.reduce((n, [, rendu]) => n + rendu, 0)), { entite: { kind: 'activite', id: String(activityId) } }, credits);
       noteSeaLine(get, set, retour);
       continueSeaActivitiesAfterCascade(get, set);
       return { applique: retour };
