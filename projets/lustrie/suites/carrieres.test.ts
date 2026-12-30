@@ -18,6 +18,7 @@ import { faitsDe } from '../../../src/engine/faits';
 import { weatherCondition, type Weather } from '../../../src/engine/travelStages';
 import type { EntreeDuJournal } from '../../../src/engine/journal';
 import { gagesHebdo } from '../../../src/engine/gages';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { ouvrirLaRencontre } from '../../../src/hote/tour';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
 import { RATION } from '../colons';
@@ -51,7 +52,7 @@ afterAll(() => ouvertes.forEach((x) => x.partie.fermer()));
 const GRAINES = 10;
 /** Une partie de Skeggi ouverte à la graine `graine`, fermée après la suite. */
 function ouvrir(graine = GRAINE): Partie {
-  const x = partie.ouvrir(graine);
+  const x = ouvrirAuDepartRetenu(partie)(graine);
   ouvertes.push(x);
   return x;
 }
