@@ -8,7 +8,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { catalogueDu } from '../engine/catalogueDu';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, libelleDe } from '../data/schemas/catalogue/catalogue';
 import { effectifDeLaCompagnie } from './compagnies';
 import { factionDuTenant, viderLePoste } from './garde';
 import { noterLEntente, partiesDe } from './ententes';
@@ -32,7 +32,7 @@ export function passerALaFaction(get: Get, set: Set, ref: RefDeLieu, faction: Id
   const ancienne = ref.etablissement ? undefined : factionDuTenant(get(), ref.lieu);
   if (!ref.etablissement) noterLEntente(get, set, [ancienne], preneuses.length ? partiesDe(get(), preneuses) : [{ faction }], 'lieuPris');
   jouerLOpDeLaTenue(get, set, { op: 'changerDeTenant', lieu, tenant: { faction: { id: faction } } });
-  const designe = (id: Id<'faction'>) => ({ id, nom: entreeDe('factions', id, catalogueDu(get()))?.label ?? id });
+  const designe = (id: Id<'faction'>) => ({ id, nom: libelleDe('factions', id, catalogueDu(get())) });
   get().ecrireAuJournal({ sorte: 'tour', fait: { genre: 'prise', numero: get().tourDeCampagne!.numero, lieu: designeLeLieu(get().worldMap, ref.lieu), tenant: designe(faction), ...(ancienne && ancienne !== faction ? { ancien: designe(ancienne) } : {}) } });
   if (!ref.etablissement) changerDeSeigneur(get, set, ref.lieu);
   poserLOffrande(get, set, preneuses.flatMap((id) => effectifDeLaCompagnie(get(), id)));

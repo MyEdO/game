@@ -31,6 +31,7 @@ import { laisserTomber } from '../engine/items/lacher';
 import { recevoirEnMainLibre } from '../engine/items/reception';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { BOURSE_TRAPPING_ID } from '../engine/bourse';
+import { trappingDuCatalogue } from '../engine/items/naissance';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { poserLeCombat } from '../noyau/combatOrParty.testkit';
 import { checkBattleOver } from '../noyau/combat/finDeCombat';
@@ -231,7 +232,7 @@ describe('#5204 — le butin des vaincus', () => {
 
   it('une ligne de don dit l’aura par le prédicat de l’objet porté (`porteUneAura`) : magie connue, non identifié', () => {
     const don = (over: { magicKnown?: boolean; identified?: false }) => ({ type: 'giveTrapping', objet: { id: 'dague' }, ...over }) as const;
-    const { gear } = gearFromEffects([don({}), don({ magicKnown: true }), don({ identified: false })], () => undefined, idsDeTest);
+    const { gear } = gearFromEffects([don({}), don({ magicKnown: true }), don({ identified: false })], trappingDuCatalogue(catalogueDuBanc()), idsDeTest);
     expect(gear.map((g) => g.magic)).toEqual([false, true, true]);
   });
 });

@@ -1,5 +1,6 @@
 /** Les termes du Marchandage visibles avant le dé et à la reprise de la fenêtre (#6674).
  * Aucun tirage. Les montants conclus d'un négoce sont les faits de prix de la réponse. */
+import { garanti } from '../lib/garanti';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { type BargainOutcome, type SensDuPrix, variationDuMarchandage, variationDuNegoce } from '../engine/bargain';
 import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
@@ -54,7 +55,7 @@ function tarifsDuBillet(s: Jeu, step: CascadeStep, issue: BargainOutcome | undef
     const prix = (drNet: number) => fromBrass(prixParPassager(tarif, id, { won: true, drNet, negotiator }));
     const de = fromBrass(prixParPassager(tarif, id));
     return {
-      classe: classes.find((c) => c.id === id)?.label ?? id,
+      classe: garanti(classes.find((c) => c.id === id), id, 'classe de passage').label,
       de,
       ...(issue ? { vers: fromBrass(prixParPassager(tarif, id, issue)) } : {}),
       paliers: issue ? [] : (tarif.paliers ?? []).filter((p) => p.price[id] !== undefined).map(({ seuil }) => ({ seuil, prix: prix(seuil) })),

@@ -39,7 +39,7 @@ import {
   type RefusDeSpec,
   type Parmi,
 } from './ref';
-import { entreeDe, type Catalogue } from '../catalogue/catalogue';
+import { entreeDe, libelleDe, type Catalogue } from '../catalogue/catalogue';
 import { runesDeDotation } from '../catalogue/ids';
 
 import { CIBLE_D_APPARTENANCE, RACINE_D_APPARENCE } from './sousListes';
@@ -140,7 +140,7 @@ function refusDeVarianteDeCible(id: string, arg: string, cat: Catalogue): string
   const type = trait?.capabilities?.psychType;
   const cible = cibleDeLArg(id, arg, cat);
   if (!type || cible === undefined || varianteAdmise(type, varianteDe(cible), cat)) return null;
-  return `Trait « ${id} » : ${entreeDe('psychologies', type, cat)?.label ?? type} ne vise pas ${libelleDeValeur(varianteDeCibleSchema, varianteDe(cible))} (« ${arg} »).`;
+  return `Trait « ${id} » : ${libelleDe('psychologies', type, cat)} ne vise pas ${libelleDeValeur(varianteDeCibleSchema, varianteDe(cible))} (« ${arg} »).`;
 }
 
 /** L'id d'un Trait posé : le moteur porte des ids nus (`TraitInstance.id`, `engine/statEntry.ts`). */

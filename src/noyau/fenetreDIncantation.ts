@@ -60,7 +60,8 @@ import {
   prisesAuPlus,
 } from '../engine/optionsDuLancement';
 import { zoneNonPosee } from './targetingHolder';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { libelleDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { SpellData } from '../data';
@@ -449,9 +450,9 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
     forme: montre('formeConjuree')
       ? choix('formeConjuree', pc.formeChoisie ?? null, formes.map((f) => ({
           valeur: f.id,
-          libelle: f.de === 'creatures' ? dataLabel(entreeDe('creatures', f.id, cat)?.label, f.id) : t('incantation.forme', {
-            arme: entreeDe('trappings', f.id, cat)?.label ?? f.id,
-            groupe: dataLabel(entreeDe('weaponGroups', f.groupe, cat)?.label, f.groupe),
+          libelle: f.de === 'creatures' ? libelleDe('creatures', f.id, cat) : t('incantation.forme', {
+            arme: refLabel('trappings', { id: f.id }, undefined, cat),
+            groupe: libelleDe('weaponGroups', f.groupe, cat),
           }),
           refus: refusDeForme,
         })))

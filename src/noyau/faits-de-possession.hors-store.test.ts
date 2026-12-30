@@ -22,6 +22,8 @@ import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './effets/effets';
 import { livrerLeButin } from './effets/butin';
+import { unitIdsOfKind } from '../engine/articles';
+import { garanti } from '../lib/garanti';
 import { payerLePrix, type PrixResolu } from './bourseFlow';
 import { emptyScene } from './monde/scene';
 import type { BattleState } from './etat';
@@ -44,6 +46,9 @@ const CAT = catalogueAvec({
   ],
   'spells.json': [{ ...sortDeTest(SORT_SANS_DOMAINE), id: SORT, label: 'Sort de la fixture', cn: 6 }],
 } as never);
+
+/** La première bête que le commerce vend. */
+const BETE_VENDUE = garanti(unitIdsOfKind('bete', CAT)[0], 'bete', 'bête à vendre');
 
 let banc: Banc;
 const get = () => banc.getState();
@@ -175,7 +180,7 @@ describe('l’unité du compteur (P1)', () => {
 describe('l’achat d’unités (P1)', () => {
   it('deux bêtes achetées par un héros disent deux faits +1, chacun à l’uid de sa Possession au registre', () => {
     set({ party: [heros('a', 'Anna', [], 10000)] });
-    set({ merchant: marchand({ pendingDistribution: [{ uid: 'l1', heroId: 'a', unit: { kind: 'bete', id: 'cheval' } }, { uid: 'l2', heroId: 'a', unit: { kind: 'bete', id: 'cheval' } }] }) });
+    set({ merchant: marchand({ pendingDistribution: [{ uid: 'l1', heroId: 'a', unit: { kind: 'bete', id: BETE_VENDUE } }, { uid: 'l2', heroId: 'a', unit: { kind: 'bete', id: BETE_VENDUE } }] }) });
     const entrees = ajoutees(() => get().fenetreValider('marchand'));
     const uids = get().possessions.filter((p) => p.ownerId === 'a').map((p) => p.uid);
     expect(uids).toHaveLength(2);

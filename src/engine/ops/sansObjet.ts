@@ -14,7 +14,7 @@ import {
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { cibleDeRef, estCibleType, identiteDeCiblage } from '../psych/ciblage';
 import { type PsychAffliction, effectivePsychTraits, isFrenzyCapable, psychologiesIgnorees } from '../psychology';
-import { type Catalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { type Catalogue, entreeDe, libelleDe } from '../../data/schemas/catalogue/catalogue';
 import { effetActif, effetsAPenitence, immuniseALEtat, isConditionLocked, pionsRetirables, type retirerLesPions } from '../conditions';
 import { type OpsCtx, estUnSoin, limitesDuSoin } from './contexte';
 import type { PerSL } from './formules';
@@ -317,7 +317,7 @@ export function armeAEnchanter(c: Combatant, o: Extract<GameOp, { op: 'augmentWe
 
 /** Les Qualités de `o.auChoix` que `arme` n'a pas, offertes au choix du porteur. ADE II 21 l.247 */
 export function choixDeLaQualite(arme: ItemInstance, o: Extract<GameOp, { op: 'augmentWeapon' }>, cat: Catalogue): ChoixDOp[] {
-  return (o.auChoix ?? []).filter((id) => !hasQuality(arme, id, cat)).map((id) => ({ key: id, label: dataLabel(entreeDe('qualities', id, cat)?.label ?? id) }));
+  return (o.auChoix ?? []).filter((id) => !hasQuality(arme, id, cat)).map((id) => ({ key: id, label: libelleDe('qualities', id, cat) }));
 }
 
 /** L'entrée de journal qui dit que l'op est restée sans objet sur `c` ; une Durée de maladie qui ne peut pas raccourcir

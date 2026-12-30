@@ -183,7 +183,7 @@ describe('la Mort', () => {
     const b = ouvrir(c, [mage(), pion('m', 'ennemi', 6, { dead: true, species: 'nain', deces: { genre: 'coup', a: 700 } } as never)]);
     expect(refus(b, 'dernieres-paroles', 'm')).toBeUndefined();
     lancer(b, 'dernieres-paroles', { sur: ['m'] });
-    expect(dites(b)).toContain('La mort de m : nain, cause : Coup mortel');
+    expect(dites(b)).toContain('La mort de m : Nain, cause : Coup mortel');
   });
 
   it('La faux de Shyish prive d’Avantage les seuls Morts-vivants Engagés avec le porteur', () => {

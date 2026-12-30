@@ -1,6 +1,6 @@
 /** Les catégories du Codex : le monde : créatures, lieux, navires et factions. */
 
-import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie, collectionDuCatalogue, entreeDe } from '../../../data/schemas/catalogue/catalogue';
+import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie, collectionDuCatalogue, entreeDe, libelleDe } from '../../../data/schemas/catalogue/catalogue';
 import { charAbr, refLabel as refLabelAuCatalogue, skillRefLabel, talentRefLabel } from '../../../data/schemas/catalogue/libelles';
 import { type AmenagementsDuNiveau, type MarqueDeSorte, type NiveauDEtablissement, consecrationSchema } from '../../../data/schemas/grammaire/etablissement';
 import { t as tr } from '../../../i18n';
@@ -89,7 +89,7 @@ const nomsDesCompetences = (ids: readonly string[], cat: Catalogue): string => i
  *  lieu consacre. ADE3 06 l.42 */
 const amenagementEnClair = ({ count: nombre = 1, parmi, consacre }: AmenagementsDuNiveau, marques: readonly MarqueDeSorte[]): string => (consacre
   ? tr('codex.fiche.consecrationDuNiveau', { quoi: libelleDeValeur(consecrationSchema, consacre) })
-  : tr('codex.fiche.amenagementDuNiveau', { n: nombre, options: (parmi ?? []).map((id) => marques.find((m) => m.id === id)?.label ?? id).join(', ') }));
+  : tr('codex.fiche.amenagementDuNiveau', { n: nombre, options: (parmi ?? []).map((id) => garanti(marques.find((m) => m.id === id), id, 'marque de la sorte').label).join(', ') }));
 
 /** Un niveau d'une sorte d'établissement en clair : son coût (montant et objets), son prérequis, ses choix d'aménagement
  *  parmi les `marques` de la sorte, et ce qu'il apporte. */
@@ -98,8 +98,8 @@ function niveauEnClair(n: NiveauDEtablissement, marques: readonly MarqueDeSorte[
   return [
     tr('codex.fiche.coutDuNiveau', { cout: typeof brass === 'number' ? formatMoney(fromBrass(brass)) : humanizeFormula(brass, cat) }),
     ...(n.price.objets ?? []).map((o) => ('objet' in o
-      ? tr('codex.fiche.objetsDuNiveau', { n: o.count, objet: entreeDe('trappings', o.objet.id, cat)?.label ?? o.objet.id })
-      : tr('codex.fiche.fretDuNiveau', { enc: o.enc, cargo: entreeDe('cargoes', o.cargo.id, cat)?.label ?? o.cargo.id }))),
+      ? tr('codex.fiche.objetsDuNiveau', { n: o.count, objet: refLabelAuCatalogue('trappings', o.objet, undefined, cat) })
+      : tr('codex.fiche.fretDuNiveau', { enc: o.enc, cargo: libelleDe('cargoes', o.cargo.id, cat) }))),
     ...(n.prerequis ? [tr('codex.fiche.prerequisDuNiveau', { condition: humanizeCondition(n.prerequis, [], false, cat) })] : []),
     ...(n.apporte?.rest ? [tr('codex.fiche.reposDuNiveau', { qualite: libelleDeValeur(qualiteDeReposSchema, n.apporte.rest.qualiteDuRepos) })] : []),
     ...(n.apporte?.ravitaillement !== undefined ? [tr('codex.fiche.ravitaillementDuNiveau', { n: avecSigne(n.apporte.ravitaillement) })] : []),
@@ -115,7 +115,7 @@ function niveauEnClair(n: NiveauDEtablissement, marques: readonly MarqueDeSorte[
 /** Des hommes d'armes et leur qualité. MSRC 40 l.269-274 */
 const troupeEnClair = (t: z.output<typeof troupeSchema>): string => `${t.effectif} (${libelleDeValeur(troupeSchema.shape.qualite, t.qualite)})`;
 
-const propLabel = (id: string, cat: Catalogue): string => entreeDe('props', id, cat)?.label ?? id;
+const propLabel = (id: string, cat: Catalogue): string => libelleDe('props', id, cat);
 /** Rangées d'une `TraitList` par id, libellé joueur (`traitLisible`, l'individu nommé par `nomDIndividu`). */
 export const traitRefRows = (traits: readonly TraitPose[] | null | undefined, nomDIndividu: NomDIndividu | undefined, cat: Catalogue): CodexRow[] =>
   (traits ?? []).map((t) => idRefRow('traits', t.id, undefined, traitLisible(t, nomDIndividu, cat), cat));
@@ -593,7 +593,7 @@ export const CATEGORIES_MONDE = {
   crewTestTypes: {
     label: 'codex.fiche.testsDEquipageTypes', genre: 'codex.genre.testsDEquipageTypes', group: 'monde',
     build: (_bibliotheque, cat) => collectionDuCatalogue('crewTestTypes', cat).map((t) => depuisEnveloppe(t, {
-      meta: facts(fact(tr('codex.fiche.roleEssentiel'), entreeDe('crewRoles', t.essential.id, cat)?.label ?? t.essential.id)),
+      meta: facts(fact(tr('codex.fiche.roleEssentiel'), libelleDe('crewRoles', t.essential.id, cat))),
       sections: sections(
         chips(tr('codex.fiche.rolesContributeurs'), t.roles.map((id) => idRefRow('crewRoles', id, undefined, undefined, cat))),
         regleChips(t.rule, cat),

@@ -18,7 +18,7 @@ import {
   type ChoixDeDotation,
   type PorteurDArme,
 } from './trappingChoices';
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, libelleDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs, specsLuesSous } from '../data/schemas/catalogue/ids';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { memeSpecialisation, refCouvre } from '../data/schemas/grammaire/ref';
@@ -96,7 +96,7 @@ const traitsPosesPar = (gabarit: Gabarit, g: GabaritApplique): TraitPose[] => [.
 export function libelleDeLOption(o: NonNullable<Gabarit['options']>[number], cat: Catalogue): string {
   const bete = entreeDe('creatures', o.monture?.id, cat);
   const monture = o.monture === undefined ? [] : [bete ? nomDuCorps(bete) : o.monture.id];
-  const objets = (o.dotations ?? []).flatMap((d) => ('id' in d && typeof d.id === 'string' ? [entreeDe('trappings', d.id, cat)?.label ?? d.id] : []));
+  const objets = (o.dotations ?? []).flatMap((d) => ('id' in d && typeof d.id === 'string' ? [libelleDe('trappings', d.id, cat)] : []));
   const traits = (o.ajouteTraits ?? []).map((x) => `${traitLisible(x, undefined, cat)}${x.matiere ? ` (${libelleDeValeur(matiereDArmureSchema, x.matiere)})` : ''}`);
   const competences = (o.skills ?? []).flatMap(({ plus, emplacements }) => emplacements.flatMap((e) =>
     ('id' in e ? [`${refLabel('skills', { id: e.id, spec: e.spec }, undefined, cat)} +${plus}`] : [])));

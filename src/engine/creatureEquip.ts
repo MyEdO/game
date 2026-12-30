@@ -24,7 +24,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { chargeDeLInstance } from './weaponLoad';
 import type { WeaponDamageSpec } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, libelleDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { lireCleDEspace, retenuParFiltre } from '../data/schemas/grammaire/cle-d-espace';
 import { SOURCES_DE_SPECS } from '../data/schemas/grammaire/sourcesDeSpecs';
 
@@ -89,7 +89,7 @@ function armeDuTrait(t: TraitInstance, taille: SizeCategory | undefined, dmg: We
   const nat = def?.capabilities?.naturalWeapon;
   if (!nat) return null;
   const passif = passifDeLArmeNaturelleDuTrait(t, undefined, cat);
-  const libelle = def?.label ?? t.id;
+  const libelle = libelleDe('traits', t.id, cat);
   return buildWeapon({
     label: t.value === undefined ? passif?.label ?? libelle : libelle,
     type: nat.ranged ? 'distance' : 'melee',

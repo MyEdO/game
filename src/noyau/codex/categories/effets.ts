@@ -312,7 +312,7 @@ function jaugeItem(j: EntreeDuDataset<'jauges'>, bibliotheque: BibliothequeDuCod
       rows: j.facteurs.map((f): CodexRow => ({ t: 'kv', k: f.label, v: `${formatEffetSigne(f.effet)}${f.groupe ? tr('codex.fiche.jaugeNonCumulatif') : ''}` })),
     }, j.circonstances ? {
       title: tr('codex.fiche.jaugeCirconstances'), layout: 'list',
-      rows: j.circonstances.map((c): CodexRow => ({ t: 'kv', k: [libelleDeValeur(constatDeJaugeSchema, c.fait), ...(c.caractere ? [libelleDeValeur(caractereDeChefSchema, c.caractere)] : [])].join(' · '), v: j.facteurs.find((f) => f.id === c.facteur.id)?.label ?? c.facteur.id })),
+      rows: j.circonstances.map((c): CodexRow => ({ t: 'kv', k: [libelleDeValeur(constatDeJaugeSchema, c.fait), ...(c.caractere ? [libelleDeValeur(caractereDeChefSchema, c.caractere)] : [])].join(' · '), v: garanti(j.facteurs.find((f) => f.id === c.facteur.id), c.facteur.id, 'facteur de la jauge').label })),
     } : null, ...(j.paliers ?? []).map((p): CodexSection => ({
       title: tr('codex.fiche.jaugePalier', { bande: fourchette(p.min, p.max), palier: p.label }), layout: 'list',
       rows: [

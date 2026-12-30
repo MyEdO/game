@@ -38,6 +38,7 @@ import {
   effectTableDie,
   emptyNarratif,
   entreeDe,
+  libelleDe as libelleDuCatalogue,
   entreeOuverte,
   estSpecialisable,
   especesOffertes,
@@ -311,7 +312,7 @@ export function tirageDuHasard(graine: number, figes: Figes): { espece: string; 
 }
 /** Les divinités qu'offre la carrière `carriere` (`divinitesDeLaCarriere`), chacune son libellé. MyEdO/game#6622 */
 export const divinitesOffertes = (carriere: string): { id: string; label: string }[] =>
-  divinitesDeLaCarriere(carriere, catalogue()).map((id) => ({ id, label: entreeDe('gods', id, catalogue())?.label ?? id }));
+  divinitesDeLaCarriere(carriere, catalogue()).map((id) => ({ id, label: libelleDuCatalogue('gods', id, catalogue()) }));
 /** La classe de la carrière `id`. MyEdO/game#5817 */
 export const classeDeLaCarriere = (id: string): string | undefined => entreeDe('careers', id, catalogue())?.class.id;
 /** Le premier profil du bestiaire qui désigne l'espèce `espece` (`especesDuProfil`). MyEdO/game#5817 */

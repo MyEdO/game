@@ -23,7 +23,7 @@ import { domaineDuLancement } from '../../engine/grimoire';
 import { isStructure } from '../../engine/structures';
 import { acteursEnJeu } from '../monde/combatants';
 import { campOf } from '../../engine/relations';
-import { weaponIdentity } from '../../engine/items/arme';
+import { sourceDeLArme } from '../../engine/items/arme';
 import type { DimensionAuDR } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { isOutOfAction } from '../../engine/conditions';
 import { discTiles, inMapBounds, semisDeLaPart, casesDeLaZdE, zoneCovers, zoneSansEffetSur, surLaCarte, zoneTargets, poseurDeLaZone } from '../monde/zones';
@@ -219,7 +219,7 @@ export function zoneDuLancer(get: Get, caster: Combatant, { spell, drDOption }: 
 /** Les zones des effets à la touche d'une arme LANCÉE qui manque se posent à son point d'arrivée (`land`, Dispersion) ;
  *  ses autres effets à la touche n'ont pas lieu. #4202 ; LDB 14 l.140 */
 export function poserLesZonesALArrivee(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon, land: Pt): void {
-  const source = { kind: 'objet' as const, id: weaponIdentity(weapon) };
+  const source = sourceDeLArme(weapon);
   for (const eff of weapon.onHitEffects ?? []) {
     if (eff.trigger !== 'onHit') continue;
     const zones = reecrireLesOps(eff.flow, (o) => (o.op === 'zone' ? o : null));

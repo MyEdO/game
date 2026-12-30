@@ -687,7 +687,7 @@ export function appliquerLeChoixDeLEntreprise(get: Get, set: Set, step: Pick<Cas
   const standing = Number(step.meta?.standing);
   const jusqua = step.meta?.jusqua === 'aventure' || step.meta?.jusqua === 'durable' ? step.meta.jusqua : 'cloture';
   ecrireLesEntreprises(get, set, (es) => avecLEntreprise(es, ref, (x) => entrepriseAvecReleve(x, { source: chosen, standing, jusqua })));
-  return entree({ nature: 'statutDeSource', source: dataLabel(sources.find((x) => x.id === chosen)?.label, chosen), standing });
+  return entree({ nature: 'statutDeSource', source: dataLabel(garanti(sources.find((x) => x.id === chosen), chosen, 'source de Statut').label), standing });
 }
 
 /** L'Entreprise de l'établissement `ref` rachetée : le double de son coût de référence (`coutDeReference`) crédité à ses

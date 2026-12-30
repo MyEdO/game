@@ -3,7 +3,8 @@
  * ce qu'il rapporte ; celui que l'on choisit, dit en phrases, et ce qui s'y ordonne. Lecteur PUR.
  */
 import {
-  argentEnMots, campEnVue, catalogueDu, compagnieParId, entreeDe, fromBrass, humanizeRefus, iconeDeLObjet, jourImperial, joursDuTour, MINUTES_PER_DAY, objectifEnTete, objectifsDeLaPartie, toDate,
+  argentEnMots, campEnVue, catalogueDu, compagnieParId, entreeDe, libelleDe,
+  refLabelSousCatalogue, fromBrass, humanizeRefus, iconeDeLObjet, jourImperial, joursDuTour, MINUTES_PER_DAY, objectifEnTete, objectifsDeLaPartie, toDate,
   type ApportDuLieu, type CampEnVue, type Catalogue, type CompagnieDuPlan, type GesteFermable, type Jeu, type LieuVuDuCamp, type PlanMisEnPage,
 } from '../noyau/index';
 import { enPhrase, listeEt, nomEtNombre, pluriel, t } from '../i18n';
@@ -44,7 +45,7 @@ const RISQUES = { mineure: 'ecran.cite.risque.mineure', moderee: 'ecran.cite.ris
 /** Combien d'objets d'un tirage se nomment avant de se compter. */
 const OBJETS_NOMMES = 4;
 
-const objetEnMots = ({ objet, n }: { objet: string; n: number }, cat: Catalogue): string => nomEtNombre({ nom: entreeDe('trappings', objet, cat)?.label ?? objet, nombre: n });
+const objetEnMots = ({ objet, n }: { objet: string; n: number }, cat: Catalogue): string => nomEtNombre({ nom: refLabelSousCatalogue('trappings', { id: objet }, undefined, cat), nombre: n });
 function tirageEnMots(objets: { objet: string; n: number }[], cat: Catalogue): string {
   const noms = [...new Set(objets.map((o) => objetEnMots(o, cat)))], reste = noms.length - OBJETS_NOMMES;
   return t('ecran.cite.rapporte.tirage', { objets: reste > 1 ? t('ecran.cite.rapporte.autres', { objets: noms.slice(0, OBJETS_NOMMES).join(', '), n: reste, s: pluriel(reste) }) : listeEt(noms) });
@@ -55,7 +56,7 @@ export function apportsEnPhrases(apports: readonly ApportDuLieu[], cat: Catalogu
   const gains = apports.flatMap((a) => (a.genre === 'bourse' ? [argentEnMots(fromBrass(a.sous))] : a.genre === 'objet' ? [objetEnMots(a, cat)] : a.genre === 'tirage' ? [tirageEnMots(a.objets, cat)] : []));
   return [
     ...(gains.length ? [t('ecran.cite.rapporte', { gains: listeEt(gains) })] : []),
-    ...apports.flatMap((a) => (a.genre === 'exposition' ? [t(RISQUES[a.niveau])] : a.genre === 'hostilite' ? [t('ecran.cite.hostile', { faction: enPhrase(entreeDe('factions', a.faction, cat)?.label ?? a.faction) })] : [])),
+    ...apports.flatMap((a) => (a.genre === 'exposition' ? [t(RISQUES[a.niveau])] : a.genre === 'hostilite' ? [t('ecran.cite.hostile', { faction: enPhrase(libelleDe('factions', a.faction, cat)) })] : [])),
   ];
 }
 

@@ -323,15 +323,37 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
     const connu = conditionIds()[0];
     const animosite = { type: 'animosite', cible: ciblePsy.groupe('skaven') };
     const save = snapshotSave(sousLeBanc(etatInitialDuJeu()), 'x');
-    const h = { ...heros('h', connu), psychTraits: [{ type: 'haine', cible: ciblePsy.groupe('groupe-hors-registre') }, animosite, { type: 'trauma' }] };
+    const h = { ...heros('h', connu), psychTraits: [{ type: 'haine', cible: ciblePsy.groupe('groupe-hors-registre') }, animosite, { type: 'frenesie' }] };
     save.data = { ...save.data, party: [h] as unknown as SaveGame['data']['party'] };
     const { etat, retraits } = chargerLaSave(save);
-    expect(etat.party[0].psychTraits).toEqual([animosite, { type: 'trauma' }]);
+    expect(etat.party[0].psychTraits).toEqual([animosite, { type: 'frenesie' }]);
     expect(etat.party[0].conditions.map((c) => c.id)).toEqual([connu]);
     expect(retraits).toEqual({ regles: [], etats: [], groupes: ['groupe-hors-registre'], entrees: {}, profils: [] });
     const intacte = snapshotSave(sousLeBanc(etatInitialDuJeu()), 'x');
     intacte.data = { ...intacte.data, party: [{ ...heros('h', connu), psychTraits: [animosite] }] as unknown as SaveGame['data']['party'] };
     expect(chargerLaSave(intacte).retraits, 'une Cible connue ne retire rien').toBeNull();
+  });
+
+  it('retire de chaque liste du héros et de ses objets ce qui nomme une entrée hors du catalogue, le nomme, garde le reste (#3065)', () => {
+    const cat = catalogueDuProcessus();
+    const arme = (id: string) => ({ label: 'Arme', qualities: [{ id: 'devastatrice' }, { id }] });
+    const save = snapshotSave(sousLeBanc(etatInitialDuJeu()), 'x');
+    save.data = {
+      ...save.data,
+      party: [{
+        ...heros('h'), skills: [{ id: 'calme' }, { id: 'competence-disparue' }], talents: [{ talentId: 'beni' }, { talentId: 'talent-disparu' }], spells: ['sort-disparu'],
+        diseases: [{ id: 'maladie-disparue' }], mutations: [{ id: 'mutation-disparue' }], traits: [{ id: 'trait-disparu' }], liveTraits: [{ id: 'trait-disparu' }],
+        psychTraits: [{ type: 'psychologie-disparue' }], weapons: [arme('qualite-de-l-arme')], items: [arme('qualite-de-l-objet')],
+      }] as unknown as SaveGame['data']['party'],
+    };
+    const { etat, retraits } = chargerLaSave(save, cat);
+    const [h] = etat.party;
+    expect([h.skills.map((x) => x.id), h.talents.map((x) => x.talentId), h.spells, h.diseases, h.mutations, h.traits, h.liveTraits, h.psychTraits]).toEqual([['calme'], ['beni'], [], [], [], [], [], []]);
+    expect([h.weapons[0].qualities, h.items![0].qualities]).toEqual([[{ id: 'devastatrice' }], [{ id: 'devastatrice' }]]);
+    expect(retraits?.entrees).toEqual({
+      skills: ['competence-disparue'], talents: ['talent-disparu'], spells: ['sort-disparu'], maladies: ['maladie-disparue'], mutations: ['mutation-disparue'],
+      traits: ['trait-disparu'], psychologies: ['psychologie-disparue'], qualities: ['qualite-de-l-arme', 'qualite-de-l-objet'],
+    });
   });
 
   it('retire le plan de carrière hors du catalogue de la partie et le nomme, garde un plan connu', () => {

@@ -182,8 +182,9 @@ export function listesDeSorts(c: Combatant, cat: Catalogue = catalogueDuProcessu
       ? ouverture ?? ((sp: SpellData) => sp.famille === 'mineure' || sp.famille === 'arcane' || sp.famille === 'chaos')
       : kind ? (sp: SpellData) => talentOuvre({ kind, spec: tr.arg }, sp, cat)
       : undefined;
+    if (!admet) return [];
     const libelle = cap?.spellcaster ? dataLabel(traitLisible(tr, undefined, cat)) : refLabel('traits', { id: tr.id, spec: tr.arg }, undefined, cat);
-    return admet ? [{ libelle, cle: cleDeLaListe({ talentId: tr.id, spec: tr.arg }), admet }] : [];
+    return [{ libelle, cle: cleDeLaListe({ talentId: tr.id, spec: tr.arg }), admet }];
   });
   const groupes = groupesDe(c, cat);
   return [...parTalent, ...parTrait].map((l) => ({ ...l, admet: (sp) => sortAccessible(groupes, sp, cat) && canaliseSesVents(c, sp, cat) && l.admet(sp) }));

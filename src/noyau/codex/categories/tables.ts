@@ -1,6 +1,6 @@
 /** Les catégories du Codex : les tables, les règles et leurs tirages. */
 
-import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie, collectionDuCatalogue, entreeDe } from '../../../data/schemas/catalogue/catalogue';
+import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie, collectionDuCatalogue, libelleDe } from '../../../data/schemas/catalogue/catalogue';
 import { libelleDeValeur, metaDesChamps } from '../../../data/schemas/grammaire/meta';
 import { capaciteDObjetSchema } from '../../../data/schemas/grammaire/valeurs/armes';
 import { temperatureSchema } from '../../../data/schemas/grammaire/temperature';
@@ -396,7 +396,7 @@ export const CATEGORIES_TABLES = {
       const caracteristiques = [...new Set(places.flatMap(({ characteristics }) => characteristics))];
       return depuisEnveloppe(lv, {
         label: entryKey(lv, cat),
-        sub: libelleDuStatut(lv.statut), group: ouListe([...new Set(places.map(({ carriere: career }) => entreeDe('careers', career.id, cat)?.label ?? career.id))]),
+        sub: libelleDuStatut(lv.statut), group: ouListe([...new Set(places.map(({ carriere: career }) => libelleDe('careers', career.id, cat)))]),
         sections: sections(
           caracteristiques.length ? { title: tr('codex.fiche.caracteristiquesAvancees'), layout: 'chips', rows: charRefRows(caracteristiques) } : null,
           chips(tr('codex.fiche.competences'), lv.skills.map((a) => advancementRow('skills', a, cat))),
@@ -433,7 +433,7 @@ export const CATEGORIES_TABLES = {
     build: (_bibliotheque, cat) => collectionDuCatalogue('pregens', cat).map((p) => {
       const actuelle = garanti(carriereActuelle({ carrieres: p.carrieres }), p.id, 'carrière actuelle du pré-tiré');
       return depuisEnveloppe(p, {
-        sub: join(entreeDe('species', p.species.id, cat)?.label ?? p.species.id, careerLabelFor({ career: actuelle.id, appearance: { sex: p.sex } }, cat), tr('codex.fiche.niveau2', { level: actuelle.niveau })),
+        sub: join(libelleDe('species', p.species.id, cat), careerLabelFor({ career: actuelle.id, appearance: { sex: p.sex } }, cat), tr('codex.fiche.niveau2', { level: actuelle.niveau })),
         meta: facts(fact(tr('codex.fiche.motivation'), refLabelAuCatalogue('motivations', p.motivation, undefined, cat))),
       }, cat);
     }),

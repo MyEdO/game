@@ -58,7 +58,7 @@ import { lignesDuJeteur, rollFrozenOpposedAttacker } from './triggeredTest';
 import { garanti } from '../../lib/garanti';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { actionDuVerbe, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { actionDuVerbe, entreeDe, libelleDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /** Le Test de l'entrave : Force contre Force. LDB 16 l.66 */
 const FORCE = { characteristic: 'force' } as const satisfies TestDesigne;
@@ -212,7 +212,7 @@ function reunirLesDR(get: Get, set: Set, porteur: Combatant, etat: string, step:
   }
   const cumul = echoue ? 0 : total;
   projeterLesEtats(porteur, porteur.conditions.map((x) => (x.id === etat ? { ...x, drCumule: cumul } : x)));
-  const entree: EntreeDuJournal = { sorte: 'etendu', test: 'degagement', objet: dataLabel(entreeDe('etats', etat, catalogue)?.label ?? etat), cumul, cible, ...(echoue ? { echoue: true } : {}) };
+  const entree: EntreeDuJournal = { sorte: 'etendu', test: 'degagement', objet: libelleDe('etats', etat, catalogue), cumul, cible, ...(echoue ? { echoue: true } : {}) };
   return [entree];
 }
 

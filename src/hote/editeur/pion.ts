@@ -1,4 +1,4 @@
-import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, libelleDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { libelleDAuteur, refLabel as libelleDeRefAuCatalogue } from '../../data/schemas/catalogue/libelles';
 import { carriereOuverteA } from '../../data/schemas/catalogue/carrieresAleatoires';
@@ -243,7 +243,7 @@ function carrieres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix |
   const parTalents = talentsDuParcours(p, cat).niveaux;
   const refusDuRang = (carrieres: ParcoursDeCarriere['carrieres']): string | null => {
     const faute = refusDuParcours({ carrieres }, porteur, cat);
-    const nom = (id: string) => entreeDe('careers', id, cat)?.label ?? id;
+    const nom = (id: string) => libelleDe('careers', id, cat);
     return faute?.motif === 'parcoursCarriereAProlonger' ? texteDeLaFaute({ ...faute, carriere: nom(faute.carriere), prolongee: nom(faute.prolongee) }) : null;
   };
   const etapes = Object.entries(p.carrieres).flatMap(([id, niveau]) => {
@@ -333,7 +333,7 @@ function profilDeLEntite(s: SessionDEdition, ent: Scene['entities'][number]): Li
 function sorts(s: SessionDEdition, ent: Scene['entities'][number]): Ligne[] {
   const fiche = ficheEditee(ent, projetEdite(s).narratif, s.catalogue);
   if (!fiche) return [];
-  const liste = (ids: readonly string[]) => ids.map((id) => entreeDe('spells', id, s.catalogue)?.label ?? id).join(', ') || t('ecran.editeur.profil.aucun');
+  const liste = (ids: readonly string[]) => ids.map((id) => libelleDe('spells', id, s.catalogue)).join(', ') || t('ecran.editeur.profil.aucun');
   const imprimes = sortsImprimes(fiche.porteurDeFiche, s.catalogue);
   if (imprimes) return [ligne('sorts/imprimes', t('ecran.editeur.sorts.imprimes', { liste: liste(imprimes) }))];
   return listesDeSorts(fiche, s.catalogue).length ? [ligne('sorts/connus', t('ecran.editeur.sorts.connus', { liste: liste(fiche.spells ?? []) }))] : [];

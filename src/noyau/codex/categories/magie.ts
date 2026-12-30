@@ -107,7 +107,7 @@ function miscastOpRow(o: GameOp | OpAuPeche, cat: Catalogue): CodexRow {
     case 'condition': {
       if (o.valueParDR) return { t: 'text', text: humanizeOp(o as GameOp, cat) };
       const { id } = o.id as { id: string };
-      const label = refLabelAuCatalogue('etats', { id }, id, cat);
+      const label = refLabelAuCatalogue('etats', { id }, undefined, cat);
       const value = o.value != null ? miscastAmountLabel(o.value) : null;
       const dur = o.durationRounds != null ? tr('codex.fiche.roundS', { v: miscastAmountLabel(o.durationRounds) }) : undefined;
       const show = value && value !== '1' ? `${value} × ${label}` : label;
@@ -325,8 +325,8 @@ export const CATEGORIES_MAGIE = {
               ? {
                 title: tr('codex.fiche.tableAssociee'), layout: 'list',
                 rows: [p.tableId, p.fluxTableId].flatMap((r) => (r ? [r.id] : [])).map((id) => {
-                  const t = d.tables.find((x) => x.id === id);
-                  return { t: 'ref', category: 'arcanePhenomena', id, label: t?.label ?? id, show: t?.label ?? id } as CodexRow;
+                  const { label } = garanti(d.tables.find((x) => x.id === id), id, 'table de phénomène arcanique');
+                  return { t: 'ref', category: 'arcanePhenomena', id, label, show: label } as CodexRow;
                 }),
               }
               : null,

@@ -72,7 +72,7 @@ import { effectiveSkillCharKey, skillBaseValue, sujetEmploye, type TestDesigne }
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { getTestPolicy } from './testPolicy';
 import { catalogueDu } from './catalogueDu';
-import { coeurDeLaPartie, entreeDe, entreeOfferteDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, libelleDe, entreeOfferteDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { ConsequenceDeManiement } from '../data/schemas/trappings.types';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
@@ -1184,7 +1184,7 @@ export function attackModifiers(
   out.mods.push(...precipitationTestMods(attacker.envPrecipitation, tested.skill, cat));
   // DR du maniement hors de la Spé du Groupe. CRB 086 l.114 ; CRB 086 l.118
   const groupe = groupeDeLArme(weapon, cat);
-  if (tested.consequence?.dr && groupe) out.modsDR.push({ label: entreeDe('weaponGroups', groupe, cat)?.label ?? groupe, dr: tested.consequence.dr, famille: 'jet', ref: { category: 'weaponGroups', id: groupe } });
+  if (tested.consequence?.dr && groupe) out.modsDR.push({ label: libelleDe('weaponGroups', groupe, cat), dr: tested.consequence.dr, famille: 'jet', ref: { category: 'weaponGroups', id: groupe } });
   // Modificateurs WEAPON-CONTEXTUELS dérivés de la SCÈNE (couvert / obscurité / météo au TIR /
   // mouvement / tir-mêlée), calculés côté state (combat/) et injectés ici — la table de
   // Difficultés de Combat n'est pas exhaustive.

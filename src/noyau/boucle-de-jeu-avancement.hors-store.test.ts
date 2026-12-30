@@ -104,8 +104,8 @@ describe('Avancement par PX (store) — câblage moteur', () => {
 
   it('acheterLeTalent hors-carrière : refusé (LDB 07 l.93)', () => {
     set1(mkHero({ xp: 1000 }));
-    banc.getState().acheterLeTalent('h', { id: 'castagneur' }); // hors Niveau Agitateur
-    expect(h0().talents.find((t) => t.talentId === 'castagneur')).toBeUndefined();
+    banc.getState().acheterLeTalent('h', { id: 'tres-fort' }); // hors Niveau Agitateur
+    expect(h0().talents.find((t) => t.talentId === 'tres-fort')).toBeUndefined();
     expect(h0().xp).toBe(1000);
   });
 

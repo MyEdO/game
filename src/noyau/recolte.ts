@@ -25,7 +25,7 @@ import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { PorteurDuFlow } from './pendings/dialogue';
 import { garanti } from '../lib/garanti';
 import { isTradable } from '../engine/disponibilite';
-import { coeurDeLaPartie, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, libelleDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { trappingsEnVente } from '../data/schemas/catalogue/objets';
 import { graviteSchema, type Gravite } from '../data/schemas/grammaire/justice';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
@@ -116,7 +116,7 @@ export function choixDeRecolte(s: Partial<CatalogueDeLaPartie>, id: string, port
     icon: 'magie/composante',
     actorId: porteurId,
     options: [
-      ...abordables.map((h) => ({ key: h, label: t('recolte.dose', { herbe: entreeDe('trappings', h, cat)?.label ?? h, dr: coutDe(s, r, h) }) })),
+      ...abordables.map((h) => ({ key: h, label: t('recolte.dose', { herbe: libelleDe('trappings', h, cat), dr: coutDe(s, r, h) }) })),
       { key: TERMINER, label: t('recolte.terminer') },
     ],
     defaultChoice: abordables[0],
@@ -161,7 +161,7 @@ export function choixDeChasse(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
     actorId: chasseur.id,
     options: [
       { key: PETIT_GIBIER, label: auDelit(t('chasse.petitGibier', { difficulte: difficulte() })) },
-      ...gibiers.map((g) => ({ key: g, label: auDelit(t('chasse.gibier', { gibier: entreeDe('trappings', g, cat)?.label ?? g, difficulte: difficulte(g) }), g) })),
+      ...gibiers.map((g) => ({ key: g, label: auDelit(t('chasse.gibier', { gibier: libelleDe('trappings', g, cat), difficulte: difficulte(g) }), g) })),
       { key: RENTRER, label: t('chasse.rentrer') },
     ],
     defaultChoice: PETIT_GIBIER,

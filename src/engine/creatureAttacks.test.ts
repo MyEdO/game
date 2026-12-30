@@ -18,11 +18,11 @@ const manoeuvres = [
 ] as const;
 const rendu = { id: idDeFixtureSousCatalogue('rendu', 'souffle', undefined, vide) };
 const cat = catalogueDeTest({
-  'traits.json': manoeuvres.map(([id, manoeuvre]) => ({
-    id, type: 'traits', label: id, attaque: true, source,
-    ...(id === 'souffle' ? { specsSource: 'breathTypes' } : {}),
+  'traits.json': [{ id: 'venin', type: 'traits', label: 'Venin', source }, ...manoeuvres.map(([id, manoeuvre]) => ({
+    id, type: 'traits' as const, label: id, attaque: true, source,
+    ...(id === 'souffle' ? { specsSource: 'breathTypes' as const } : {}),
     grantsManeuvers: [{ id: idDeFixtureSousCatalogue('maneuver', manoeuvre, undefined, vide) }],
-  })),
+  }))],
   'maneuvers.json': manoeuvres.map(([, id, kind, activation, coutEnAvantage]) => ({
     id, type: 'maneuvers', rendu: null, label: id, source, kind, activation, coutEnAvantage,
     ciblage: kind === 'souffle' ? 'zone' : 'melee',
@@ -33,6 +33,7 @@ const cat = catalogueDeTest({
       },
     }] : [],
   })),
+  'etats.json': [{ id: 'empoisonne', type: 'etats', label: 'Empoisonné', marqueCouleur: '#446633', source }],
   'breath-types.json': [
     { id: 'feu', type: 'breath-types', label: 'Feu', source, rendu, bypass: 'all' },
     { id: 'poison', type: 'breath-types', label: 'Poison', source, rendu, bypass: 'all', etat: idDeFixtureSousCatalogue('etat', 'empoisonne', undefined, vide) },

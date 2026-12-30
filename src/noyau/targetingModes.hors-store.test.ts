@@ -203,13 +203,12 @@ describe('candidates des modes à liste', () => {
     const etat = banc.getState();
     const repli = CAT;
     const id = 'fougue-privee-de-ciblage';
-    const sansFougue = catalogueDeTest(livreDe(CAT));
+    const psychologie = {
+      id, type: 'psychology', label: 'Fougue de ciblage', marqueCouleur: '#c0301e', desc: 'Psychologie de test.', source: { book: 'livre-de-test', page: 1 }, rendu: null,
+    } as const;
+    const sansFougue = catalogueDeTest({ ...livreDe(CAT), 'psychology.json': [psychologie] });
     const avecFougue = catalogueDeTest({
-      ...livreDe(CAT),
-      'psychology.json': [{
-        id, type: 'psychology', label: 'Fougue de ciblage', marqueCouleur: '#c0301e', desc: 'Psychologie de test.', source: { book: 'livre-de-test', page: 1 }, rendu: null,
-        passive: [{ op: 'grantFreeAttack', weapon: 'held', when: 'available' }],
-      }],
+      ...livreDe(CAT), 'psychology.json': [{ ...psychologie, passive: [{ op: 'grantFreeAttack', weapon: 'held', when: 'available' }] }],
     });
     hero.psychState = [{ type: id }];
     expect(entreeDe('psychologies', id, repli)).toBeUndefined();

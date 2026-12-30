@@ -1,4 +1,6 @@
 import { formatDice } from '../../../engine/dice';
+import { ARG_TEMPLATE } from '../../../engine/indiceDeLInstance';
+import { NARRATIVE_MARKERS } from '../../../engine/marqueursNarratifs';
 import { formuleDeMonnaie } from '../../../engine/money';
 import { nomDeLieu } from '../../../engine/nomDeLieu';
 import { CHAR_LABELS, type CharKey, type QualityInstance } from '../../../engine/types';
@@ -7,7 +9,7 @@ import type { NomDeDonnee, PlayerText } from '../../../i18n/playerText';
 import { garanti } from '../../../lib/garanti';
 import { estObjet } from '../../../lib/objet.mjs';
 import { dataLabel } from '../dataLabel';
-import { DATASET_DE_LA_CATEGORIE, DATASET_DE_L_ESPACE } from '../_cles-de-dataset.generated';
+import { DATASET_DE_LA_CATEGORIE, DATASET_DE_L_ESPACE, type CategorieADataset } from '../_cles-de-dataset.generated';
 import { cleNichee, libelleDeLElement, lireCleDEspace, pasParId, suivreLeChemin } from '../grammaire/cle-d-espace';
 import type { Avancement } from '../grammaire/avancement';
 import type { RefASpecialisation } from '../grammaire/ref';
@@ -18,7 +20,7 @@ import type { Sexe } from '../grammaire/valeurs/apparence';
 import type { SourceRef } from '../grammaire/valeurs/source';
 import type { SpecsSource } from '../grammaire/valeurs/sources';
 import { VOCABULAIRES } from '../grammaire/vocabulaires';
-import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
+import { collectionDuCatalogue, entreeDuCoeurDe, entreeDe, libelleDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { findArcanePhenomenonById } from './arcanePhenomena';
 import { rangeeDeSite } from './sites';
 import { rangeesNommees } from './effectTables';
@@ -48,9 +50,9 @@ export function sourceRefLabel(ref: Pick<SourceRef, 'book' | 'page'>, cat: Catal
   return ref.page === undefined ? livre : t('ref.sourcePage', { livre, page: ref.page });
 }
 
-/** Libellé d’un Groupe d’appartenance et repli sur son id. */
+/** Libellé d’un Groupe d’appartenance, vide quand rien n'en nomme. */
 export function groupLabel(id: string | null | undefined, cat: Catalogue): PlayerText {
-  return dataLabel(id ? entreeDe('groups', id, cat)?.label : '', id ?? '');
+  return id ? libelleDe('groups', id, cat) : dataLabel('');
 }
 
 /** Libellés des Groupes que vise le Test. */
@@ -116,7 +118,7 @@ export function entryKey(e: Record<string, unknown>, cat: Catalogue): PlayerText
   const remplaces = Array.isArray(e.alternatifA) ? e.alternatifA.map((id: string) => entreeDe('careerLevels', id, cat)) : [];
   const places = [e, ...remplaces].flatMap((n) => {
     const carriere = estObjet(n?.carriere) ? n.carriere.id : undefined;
-    return typeof carriere === 'string' && typeof n?.niveau === 'number' ? [`${entreeDe('careers', carriere, cat)?.label ?? carriere} · N${n.niveau}`] : [];
+    return typeof carriere === 'string' && typeof n?.niveau === 'number' ? [`${libelleDe('careers', carriere, cat)} · N${n.niveau}`] : [];
   });
   if (places.length) return dataLabel([ouListe(places), e.label].join(' ').trim());
   return dataLabel(String(e.label ?? e.id ?? ''));
@@ -171,7 +173,7 @@ const estSourceDeSpecs = (v: unknown): v is SpecsSource => typeof v === 'string'
  *  le registre qu'elle déclare (`specsSource`), sinon par ses `specs` inline ; sinon la spécialisation est la précision
  *  imprimée, rendue telle quelle. Celle d'un sort est le Domaine où il est retenu (HEPG 35 l.27). */
 export function specLabel(category: string, refId: string, specId: string, cat: Catalogue): PlayerText {
-  if (category === 'spells') return dataLabel(entreeDe('domains', specId, cat)?.label, specId);
+  if (category === 'spells') return libelleDe('domains', specId, cat);
   const def = entreeDeLaCategorie(category, refId, cat);
   if (estSourceDeSpecs(def?.specsSource)) return dataLabel(libelleDeSpecSource(def.specsSource, specId, cat));
   const inline = category === 'skills' || category === 'talents' ? entreeDe(category, refId, cat)?.specs : undefined;
@@ -189,6 +191,7 @@ function entreeDeLaCategorie(category: string, id: string, cat: Catalogue): Entr
 /** L’entrée nommable d’une catégorie Codex, lue par id sous `cat`. */
 export function entreeDuCodex(category: string, id: string, cat: Catalogue): { id: string; label: string } | undefined {
   switch (category) {
+    case 'etats': return entreeDe('etats', id, cat) ?? NARRATIVE_MARKERS.find((m) => m.id === id);
     case 'breathTypes': return entreeDe('breathTypes', id, cat);
     case 'damageTypes': return entreeDe('damageTypes', id, cat);
     case 'arcanePhenomena': return findArcanePhenomenonById(id, cat);
@@ -208,9 +211,24 @@ export function entreeDuCodex(category: string, id: string, cat: Catalogue): { i
   return entree && typeof entree.label === 'string' ? { id: entree.id, label: entree.label } : undefined;
 }
 
-/** Libellé d'une référence, avec sa spécialisation ou son choix. */
-export function refLabel(category: string, ref: RefASpecialisation, repli: string | undefined, cat: Catalogue): NomDeDonnee {
-  const base = dataLabel(entreeDuCodex(category, ref.id, cat)?.label, repli ?? ref.id);
+/** Les collections nommables hors des catégories à dataset (`entreeDuCodex`). */
+type CollectionNommable = 'breathTypes' | 'damageTypes' | 'arcanePhenomena' | 'effectTableRows' | 'rangeesDeSite' | 'rangeesDeCritiqueDeCoque' | 'issuesDIncidentDeTir' | 'imparfaiteRows';
+
+/** La catégorie qu'un appel écrit en littéral est nommable ; celle qu'il lit à l'exécution se juge à la lecture (`refLabel`). MyEdO/game#3065 */
+export type CategorieLue<C extends string> = string extends C ? C : CategorieADataset | CollectionNommable;
+
+/** Le nom d'un id absent du catalogue : un objet peut venir de la campagne (`objetDuNarratif`), rien d'autre ne le peut. */
+const repliDeLaCategorie = (category: string): string | undefined => (category === 'trappings' ? t('ref.objetDeCampagne') : undefined);
+
+/** Le nom de ce que l'argument de l'instance désigne (`ARG_TEMPLATE`), par catégorie. ADE II 21 l.118-133 */
+const CLE_DE_L_ARGUMENT: Readonly<Record<string, MsgKey>> = {
+  domains: 'codex.fiche.domaineDeLObjet', groups: 'codex.op.aura.groupeVise', maladies: 'ref.argument.maladie', symptoms: 'ref.argument.symptome',
+};
+
+/** Libellé d'une référence, avec sa spécialisation ou son choix ; `repli` nomme l'exemplaire dont la fiche peut manquer. Un id
+ *  inconnu sans `repli` lève, sauf d'un objet (`repliDeLaCategorie`). MyEdO/game#3065 */
+export function refLabel<C extends string>(category: C & CategorieLue<C>, ref: RefASpecialisation, repli: string | undefined, cat: Catalogue): NomDeDonnee {
+  const base = ref.id === ARG_TEMPLATE ? dataLabel(t(CLE_DE_L_ARGUMENT[category] ?? 'ref.argument')) : dataLabel(garanti(entreeDuCodex(category, ref.id, cat)?.label ?? repli ?? repliDeLaCategorie(category), ref.id, category));
   const precise = ref.choix != null ? choixLabel(category, ref.id, ref.choix, cat)
     : ref.spec ? t('ref.auChoix', { base, mot: specLabel(category, ref.id, ref.spec, cat) }) : null;
   // eslint-disable-next-line murs/marques -- #6853 : minteur de `NomDeDonnee` — le libellé d'une référence, sa spécialisation ou son choix compris.
@@ -302,9 +320,9 @@ const CLE_DE_QUALITE_AU_CHOIX = { qualite: 'ref.qualiteAuChoix', haute: 'ref.hau
 function libelleDeLaPossession(ref: DotationDePossession, cat: Catalogue): PlayerText {
   switch (ref.type) {
     case 'vehicle':
-      return dataLabel(entreeDe('vehicles', ref.id, cat)?.label, ref.id);
+      return libelleDe('vehicles', ref.id, cat);
     case 'creature':
-      return dataLabel(entreeDe('creatures', ref.id, cat)?.label, ref.id);
+      return libelleDe('creatures', ref.id, cat);
     case 'engin':
       return refLabel('siegeEngines', ref, undefined, cat);
   }
@@ -318,7 +336,7 @@ export function trappingRefLabel(ref: BrancheDeDotation | ObjetMagiqueOffert, ca
   }
   if (estDotationDArgent(ref)) return dataLabel(libelleDeLaSomme(ref));
   const base = 'wildcard' in ref
-    ? ref.wildcard !== 'arme' ? t(ref.wildcard === 'armeMagique' ? 'ref.armeMagiqueAuChoix' : 'ref.objetMagiqueAuChoix') : (ref.groupe ? t('ref.armeDuGroupeAuChoix', { groupe: dataLabel(entreeDe('weaponGroups', ref.groupe.id, cat)?.label, ref.groupe.id) }) : t('ref.armeAuChoix'))
+    ? ref.wildcard !== 'arme' ? t(ref.wildcard === 'armeMagique' ? 'ref.armeMagiqueAuChoix' : 'ref.objetMagiqueAuChoix') : (ref.groupe ? t('ref.armeDuGroupeAuChoix', { groupe: libelleDe('weaponGroups', ref.groupe.id, cat) }) : t('ref.armeAuChoix'))
     : 'texte' in ref
       ? ref.texte
       : estMention(ref)

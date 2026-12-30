@@ -172,7 +172,7 @@ export function marchandEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()): 
     bourse: totalDesBourses(contexte.porteurs),
     etal: etalDe(s, m, cat),
     panier: {
-      lignes: devis.lignes.map((l) => ({ id: l.id, nom: catalogEntryOf(l.id, cat)?.label ?? l.id, qty: l.qty, unitaire: l.unitaire, sousTotal: l.sousTotal, oter: choix('oterDuPanier', l.id) })),
+      lignes: devis.lignes.map((l) => ({ id: l.id, nom: garanti(catalogEntryOf(l.id, cat), l.id, 'article du panier').label, qty: l.qty, unitaire: l.unitaire, sousTotal: l.sousTotal, oter: choix('oterDuPanier', l.id) })),
       total: devis.total,
       payer: { geste: choix('payer', true), refus: devis.refus },
     },

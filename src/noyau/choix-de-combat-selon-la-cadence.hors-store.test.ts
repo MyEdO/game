@@ -49,7 +49,7 @@ const LANGUE = { id: 'langue-de-fixture', type: 'maneuvers', label: 'Langue de f
 
 const CAS: readonly Cas[] = [
   { nom: 'la Cible d’un Trait acquis', kind: 'cibleAcquise',
-    jouer: ({ banc, h }) => { const [x, y] = [ciblePsy.groupe('orque'), ciblePsy.groupe('skaven')]; acquerirLeTrait(banc.getState, banc.setState, h, PSY.animosite, { candidats: [x, y], parDefaut: x }); } },
+    jouer: ({ banc, h }) => { const [x, y] = [ciblePsy.groupe('peau-verte'), ciblePsy.groupe('skaven')]; acquerirLeTrait(banc.getState, banc.setState, h, PSY.animosite, { candidats: [x, y], parDefaut: x }); } },
   { nom: 'l’adversaire que l’auteur désigne', kind: 'cibleChoisie', jouer: (c) => jouerLeFlow(c, { kind: 'pourChaque', who: { auChoix: { count: 1 } }, faire: blesse(1) }) },
   { nom: 'l’option d’un effet', kind: 'choixDeclenche',
     jouer: (c) => jouerLeFlow(c, { kind: 'choix', invite: 'Frapper ?', options: [{ id: 'oui', label: 'Oui', flow: blesse(1) }, { id: 'non', label: 'Non' }] }) },

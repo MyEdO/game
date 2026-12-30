@@ -77,7 +77,7 @@ export const MOTS_DES_PASSIFS = {
     const effet = typeof o.amount === 'number' && o.amount < 0
       ? t(o.auTest ? 'codex.op.modificateurDeDRDeSortSubi.auTest' : 'codex.op.modificateurDeDRDeSortSubi.reduit', { n: -o.amount })
       : t('codex.op.modificateurDeDRDeSortSubi', { quantite: deFormule(o.amount, cat) });
-    const sorts = [...(o.domains ?? []).map((id) => refLabel('domaines', { id }, undefined, cat)), ...(o.familles ?? []).map((f) => libelleDeValeur(castingKindSchema, f))];
+    const sorts = [...(o.domains ?? []).map((id) => refLabel('domains', { id }, undefined, cat)), ...(o.familles ?? []).map((f) => libelleDeValeur(castingKindSchema, f))];
     return sorts.length ? t('codex.op.modificateurDeDRDeSortSubi.contre', { effet, sorts: sorts.join(', ') }) : effet;
   },
   attackKeyword: () => t('codex.op.motCleDAttaque'),

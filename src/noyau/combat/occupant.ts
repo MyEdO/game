@@ -2,8 +2,7 @@
  * L'OCCUPANT D'UN OBJET (ops `empriseDeLOccupant`, `sortDeLOccupant`) : une créature enfermée dans l'objet, jamais un
  * combattant, qui en prend la main (`ItemInstance.emprise`) et essaie ses Sorts depuis son porteur. ADE II 21 l.177
  */
-import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import { dataLabel } from '../../data/schemas/dataLabel';
+import { entreeDe, libelleDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { effectiveChar } from '../../engine/characteristics';
 import { isOutOfAction } from '../../engine/conditions';
 import { campDuJet, entreeDeDonnee, type EntreeDuJournal } from '../../engine/journal';
@@ -87,7 +86,7 @@ export function jouerLOccupant(get: Get, set: Set, porteur: Combatant, op: OpDeL
   const cat = get().catalogue;
   return (porteur.items ?? []).flatMap((it) => {
     if (!qualitesQuiServent(porteur, it, cat).some((q) => q.id === qualite)) return [];
-    const nom = dataLabel(entreeDe('qualities', qualite, cat)?.label, qualite);
+    const nom = libelleDe('qualities', qualite, cat);
     return op.op === 'empriseDeLOccupant' ? tenterLEmprise(get, it, qualite, nom, op, now) : essayerUnSort(get, set, porteur, it, nom, op, now, cat);
   });
 }

@@ -214,6 +214,12 @@ export const isUnarmed = (w: { unarmed?: boolean }): boolean => w.unarmed === tr
  *  `recomputeLoadout` à l'autre. */
 export const weaponIdentity = (w: Weapon): string => w.trappingId ?? w.builtinId ?? w.uid ?? '';
 
+/** L'arme `w`, source d'un effet, quand le catalogue porte sa fiche ; une arme du récit ou née d'un sort n'en a pas. */
+export function sourceDeLArme(w: Weapon): EffectSource | undefined {
+  const id = w.trappingId ?? w.builtinId;
+  return id === undefined ? undefined : { kind: 'objet', id };
+}
+
 /** Score de dégâts approximatif pour le tri (composante fixe ; « Spécial » → 0). */
 export function damageScore(d?: WeaponDamageSpec): number {
   return d && 'flat' in d ? d.flat : 0;

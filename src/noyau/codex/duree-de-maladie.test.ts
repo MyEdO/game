@@ -12,6 +12,7 @@ const maladie = (id: string, duration: MaladieDuBanc['duration']): MaladieDuBanc
 
 it('affiche la Durée de chaque maladie de la Fiche', () => {
   const livre = {
+    'skills.json': [{ id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', source }],
     'maladies.json': [
       maladie('poux-fixture', 'jusquAuTraitement'),
       maladie('autre-fixture', { dice: { n: 1, sides: 10 }, unite: 'days' }),

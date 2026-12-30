@@ -13,6 +13,7 @@ import type { Combatant, QualityInstance, Weapon } from '../types';
 import { getTestPolicy } from '../testPolicy';
 import { blessuresSurLeProfil, blessuresDeBase } from '../combattantDeTest.testkit';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { LIVRE_DES_COMPETENCES } from '../competencesDeTest.testkit';
 import { ETATS_DU_COMBAT, LOCALISATION_DU_COMBAT, QUALITES_D_ARME, REGLES_DU_COMBAT } from '../armesDeTest.testkit';
 
 /**
@@ -22,7 +23,7 @@ import { ETATS_DU_COMBAT, LOCALISATION_DU_COMBAT, QUALITES_D_ARME, REGLES_DU_COM
  */
 const cat = catalogueDeTest({
   'qualities.json': QUALITES_D_ARME, 'etats.json': ETATS_DU_COMBAT, 'localisation.json': LOCALISATION_DU_COMBAT,
-  'reglesOptionnelles.json': REGLES_DU_COMBAT,
+  'reglesOptionnelles.json': REGLES_DU_COMBAT, 'skills.json': LIVRE_DES_COMPETENCES['skills.json'],
 });
 
 /** Une arme portant les qualités `qualities`, chacune par son id ou par son id et son Indice. */

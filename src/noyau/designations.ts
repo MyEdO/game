@@ -28,7 +28,7 @@ import { usagesAuChoix, type UsageVise } from '../engine/consumables';
 import { libelleDeLUsage } from './verdictDeConsommation';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
-import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { learnableSpells } from '../engine/grimoire';
 import { cleDuSortAApprendre } from './depenseDePx';
@@ -40,7 +40,6 @@ import { file as fichierActions } from '../data/schemas/defs/combat/actions';
 import {
   cleDEntrainement,
   entrainementOptions,
-  libelleDEntrainement,
   cleDuTalentAApprendre,
   specsAApprendre,
 } from '../engine/activities';
@@ -475,6 +474,11 @@ const lieuxDeLattaque = (s: Parameters<Designation['lire']>[0]) => {
 };
 /** Les combattants ; hors combat, le groupe et les bêtes qui y agissent (`betesActrices`). VDM 12 l.151 */
 const lesCombattants = (s: Jeu) => avecLaBataille(s, s.battle ? s.party : [...s.party, ...betesActrices(s)]);
+/** Le nom de ce que teste une clé (`testeDeLaCle`), `null` quand le catalogue ignore sa Compétence. */
+const nomDuTeste = (cat: Catalogue): Nommer => (cle) => {
+  const teste = testeDeLaCle(cle);
+  return 'skill' in teste && teste.skill && !entreeDe('skills', teste.skill.id, cat) ? null : libelleDuTeste(teste, cat);
+};
 /** Les porteurs des objets et des panoplies : les combattants, et hors combat la réserve de la compagnie du groupe
  *  (`herosHorsScene`). */
 const lesPorteurs = (s: Jeu) => avecLaBataille(s, herosHorsScene(s));
@@ -798,7 +802,7 @@ export const DESIGNATIONS = {
     lire: lesCompetencesDAtelier,
     nom: (s) => {
       const cat = catalogueDu(s);
-      return (cle) => libelleDuTeste(testeDeLaCle(cle), cat);
+      return nomDuTeste(cat);
     },
   },
   IdDeSourceDeRevenu: { mot: 'id de Source de revenu', lire: (s) => sansDoublon(ids(lesSources(s))), nom: (s) => parLabel(lesSources(s)) },
@@ -867,7 +871,7 @@ export const DESIGNATIONS = {
     },
     nom: (s) => {
       const cat = catalogueDu(s);
-      return (cle) => refLabel('talents', parseRefKey(cle), undefined, cat);
+      return (cle) => { const ref = parseRefKey(cle); return entreeDe('talents', ref.id, cat) ? refLabel('talents', ref, undefined, cat) : null; };
     },
   },
   IdDEntrainement: {
@@ -875,7 +879,7 @@ export const DESIGNATIONS = {
     lire: (s) => sansDoublon(lesEntrainements(s).map(cleDEntrainement)),
     nom: (s) => {
       const cat = catalogueDu(s);
-      return (cle) => libelleDEntrainement(parseRefKey(cle), cat);
+      return nomDuTeste(cat);
     },
   },
   IdDeTravail: {
@@ -898,7 +902,7 @@ export const DESIGNATIONS = {
     },
     nom: (s) => {
       const cat = catalogueDu(s);
-      return (cle) => libelleDuTeste(testeDeLaCle(cle), cat);
+      return nomDuTeste(cat);
     },
   },
   IdDActionDEntite: { mot: 'id d’offre d’entité', lire: (s) => sansDoublon(ids(lesActionsDEntite(s))), nom: (s) => parLabel(lesActionsDEntite(s)) },

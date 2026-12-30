@@ -42,8 +42,11 @@ import {
   type SaveGame,
   type SujetDuJet,
   elaguerLePersiste,
+  lireSousLeCatalogue,
+  sansEntreeIllisible,
 } from '../noyau/index';
 import { composerLeJeu } from './catalogue';
+import { redigerLEntree } from './journal';
 import { retenir } from './memoireDesGestes';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CompositionDeclaree, Livre, LivreVide } from '../data/schemas/catalogue/composition';
@@ -239,8 +242,9 @@ function ouvrirSousLeCatalogue(entrees: EntreesDeLEntete, jeu: JeuOuvert<Livre>,
 /** Rouvre sur ce que le jeu `jeu` déclare (`ouvrirAuGroupe`) la partie de la sauvegarde `save` (`chargerLaSave`), sur
  *  ses règles maison et son cœur de règles, ses dés repris à la graine que la save a gardée (`graine`). La composition de
  *  la partie sous les règles et le cœur de la save (`compositionDeLaPartie`), composée une fois, est le catalogue du chargement et de la partie (MyEdO/game#5081) ; une compagnie sauvegardée y perd le
- *  pilotage d'un profil que le jeu ne déclare pas (`sansPilotageInconnu`). `retraits` : ce que cette version du jeu ne
- *  connaît plus et que le chargement a retiré, ces profils compris. MyEdO/game#5214 */
+ *  pilotage d'un profil que le jeu ne déclare pas (`sansPilotageInconnu`). Le journal du groupe et celui
+ *  des compagnies perdent les entrées qui citent une donnée disparue (`sansEntreeIllisible`). `retraits` : ce que cette version du jeu ne
+ *  connaît plus et que le chargement a retiré, ces profils et ces entrées compris. MyEdO/game#5214 ; MyEdO/game#3065 */
 export function rouvrirLaSauvegarde(
   save: SaveGame,
   jeu: JeuOuvert<Livre>,
@@ -252,10 +256,16 @@ export function rouvrirLaSauvegarde(
   const catalogue = composerLeJeu(compositionDeLaPartie(jeu, { regles: reglesRetenues, coeur: save.coeur }));
   const { etat, regles, graine, retraits } = chargerLaSave(save, catalogue);
   const { compagnies, profils } = sansPilotageInconnu(etat.compagnies, jeu.profilsDeCompagnie);
+  const lisible = <M extends Parameters<typeof sansEntreeIllisible>[0]>(memoire: M) => lireSousLeCatalogue(catalogue, () => sansEntreeIllisible(memoire, redigerLEntree));
+  const duGroupe = lisible(etat);
+  const desAutres = compagnies.map((c) => (c.memoire ? lisible(c.memoire) : null));
+  const journal = [...new Set([...duGroupe.cites, ...desAutres.flatMap((m) => m?.cites ?? [])])];
   const entrees = pilotage ? nouvellesEntrees({ graine, regles, coeur: save.coeur, ...pilotage }) : entreesDuJeu(graine, regles, save.coeur);
   return {
-    ...ouvrirSousLeCatalogue(entrees, jeu, catalogue, persisterLeHeros, premierJeton, { ...etat, compagnies }),
-    retraits: profils.length ? cumulerLesRetraits(retraits, { regles: [], etats: [], groupes: [], entrees: {}, profils }) : retraits,
+    ...ouvrirSousLeCatalogue(entrees, jeu, catalogue, persisterLeHeros, premierJeton, {
+      ...duGroupe.memoire, compagnies: compagnies.map((c, i) => (desAutres[i]?.cites.length ? { ...c, memoire: desAutres[i].memoire } : c)),
+    }),
+    retraits: profils.length || journal.length ? cumulerLesRetraits(retraits, { regles: [], etats: [], groupes: [], entrees: {}, profils, journal }) : retraits,
   };
 }
 

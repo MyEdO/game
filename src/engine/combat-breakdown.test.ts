@@ -76,7 +76,8 @@ it.each([
     attackDR: { amount: 3, vs: 'any' as const }, rendu: null, marqueCouleur: '#c0301e',
   };
   const a = catalogueDeTest({ ...documents, 'psychology.json': [...(documents['psychology.json'] ?? []), fiche] });
-  const b = catalogueDeTest(documents);
+  const { attackDR: _sansElan, ...ficheSansElan } = fiche;
+  const b = catalogueDeTest({ ...documents, 'psychology.json': [...(documents['psychology.json'] ?? []), ficheSansElan] });
 
   const jouer = (cat: typeof a) => {
     const attaquant = mk({ id: 'a', psychState: [{ type: id, active: true }] });

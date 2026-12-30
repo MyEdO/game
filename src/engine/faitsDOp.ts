@@ -397,7 +397,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     return [
       // MDG 70 l.33
       ...(enDes(hauteur)
-        ? [{ champ: 'hauteur' as const, spec: hauteur.dice, libelle: table === undefined ? t('op.chute.deHauteur.sansTable') : t('op.chute.deHauteur', { table: findFallTable(table.id, catalogueDu(ctx))?.label ?? table.id }), unite: 'm' }]
+        ? [{ champ: 'hauteur' as const, spec: hauteur.dice, libelle: table === undefined ? t('op.chute.deHauteur.sansTable') : t('op.chute.deHauteur', { table: garanti(findFallTable(table.id, catalogueDu(ctx)), table.id, 'table de chute').label }), unite: 'm' }]
         : []),
       ...(de ? [{ champ: 'degats' as const, spec: de, libelle: t('op.chute.deDegats') }] : []),
     ];

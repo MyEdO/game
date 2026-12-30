@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { toBrass } from '../engine/money';
 import { faitDArgent, faitDePossession, objetPossede } from '../engine/faits';
 import { fixtureText } from '../i18n/fixtureText';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { heros } from '../noyau/herosDeRencontre.testkit';
 import type { EntreeDuJournal } from '../noyau/index';
 import { fermer, partie, sousLesFactionsDeTest } from '../bancDeLaGarde.testkit';
@@ -134,8 +136,9 @@ describe('les moments de la semaine', () => {
   });
 
   it('les mutations d’un même combattant tiennent en un moment, qui le montre', () => {
-    const mutation = (mutationId: string) => fait({ genre: 'mutation', cible: 'mira', camp: 'heros', valeur: 1, mutation: { id: mutationId, nom: mutationId } });
-    expect(moments([mutation('une'), mutation('deux')])).toEqual([['mutation', expect.stringMatching(/mira/i), ['mira']]]);
+    const mutation = (mutationId: string) => fait({ genre: 'mutation', cible: 'mira', camp: 'heros', valeur: 1, id: mutationId });
+    const deux = collectionDuCatalogue('mutations', catalogueDuBanc()).slice(0, 2).map((m) => mutation(m.id));
+    expect(moments(deux)).toEqual([['mutation', expect.stringMatching(/mira/i), ['mira']]]);
   });
 
   it('la bataille livrée est la sienne, et son issue celle de sa propre rencontre, quand d’autres se battent la même semaine', () => {

@@ -85,6 +85,7 @@ const CAT = catalogueDeTest({
     drapeau('combat-plafond-avantage-bi', 'LDB 14 l.195'),
     { type: 'reglesOptionnelles', id: 'combat-plafond-avantage', label: 'Plafond d’Avantage', citation: 'LDB 14 l.196', group: 'Combat', kind: 'param', default: 10, min: 1, max: 20 },
     { type: 'reglesOptionnelles', id: 'priere-repetee-peche', label: 'Péché d’une Prière répétée', citation: 'LDB 41 l.17', maison: 'fixture', group: 'Prières', kind: 'param', default: 1, min: 0, max: 3 }],
+  'skills.json': [{ id: 'focalisation', type: 'skills', label: 'Focalisation', characteristic: 'force-mentale', acces: 'avancee', source: SOURCE }, { id: 'langue', type: 'skills', label: 'Langue', characteristic: 'intelligence', acces: 'avancee', source: SOURCE }],
   'regles.json': [...LIVRE_DES_COMPETENCES['regles.json'], ...REGLES_DE_MAGIE],
   'surincantation.json': TABLES_DE_SURINCANTATION,
   'localisation.json': LOCALISATION_DU_COMBAT,

@@ -160,7 +160,7 @@ describe('importer un fichier malformé (#7426)', () => {
     ['un brouillon sans ses champs', { draft: { procedure: '4e' } }, invalide],
     ['un brouillon en tableau', { draft: [] }, invalide],
     ['une Compétence d’espèce inconnue', { draft: { ...brouillonComplet(), speciesPlus5: [{ id: 'inconnu' }] } }, 'Choisissez 3 Compétences d’espèce à +5 et 3 à +3.'],
-    ['un Talent disparu', { draft: { ...brouillonComplet(), careerTalent: { id: 'inconnu' } } }, '« inconnu » ne figure pas parmi les Talents de votre premier niveau de carrière : choisissez-en un autre.'],
+    ['un Talent disparu', { draft: { ...brouillonComplet(), careerTalent: { id: 'inconnu' } } }, 'Un Talent de ce personnage n’existe plus : choisissez-en un autre.'],
     ['une réassignation à trou', { draft: { ...brouillonComplet(), assignment: {} } }, invalide],
     ['un ascendant inconnu', { draft: { ...brouillonComplet(), ascendant: 'inconnu' } }, invalide],
     ['une clé en trop', { draft: { ...brouillonComplet(), inconnue: 1 } }, invalide],

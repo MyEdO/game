@@ -86,7 +86,7 @@ import { cleDuDonDeQualite } from '../engine/passifsDObjet';
 import { viseParLePassif } from '../engine/enversDuPassif';
 import { armureUtilisable, donsRetenus, pieceEtendue, qualitesEnVigueur, qualitesQuiServent } from '../engine/pieceDArmure';
 import { ficheDObjetPorte } from '../engine/items/naissance';
-import { isUnarmed, weaponIdentity } from '../engine/items/arme';
+import { isUnarmed, sourceDeLArme, weaponIdentity } from '../engine/items/arme';
 import { type JetPourToucher } from '../engine/items/armure';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { estUnCoupCritique, type OrigineCritique } from '../engine/critical';
@@ -180,8 +180,8 @@ import {
  *  chose » (arbitrage user 2026-07-18). Cette identité voyage jusqu'à l'`OpsCtx` du dispatch, où
  *  `applyOps` la stampe sur les `ActiveEffect` posés : une pastille d'effet ouvre alors la fiche de son
  *  trait/talent/qualité/symptôme/État. Rend une COPIE, jamais authorée en JSON. */
-function withSource(effects: TriggeredEffect[], source: EffectSource): TriggeredEffect[] {
-  return effects.map((e) => structuredClone(e.source ? e : { ...e, source })); // #2097
+function withSource(effects: TriggeredEffect[], source: EffectSource | undefined): TriggeredEffect[] {
+  return effects.map((e) => structuredClone(e.source || !source ? e : { ...e, source })); // #2097
 }
 
 /** Les effets déclenchés que porte le passif `m`, au nom de sa source. DPG 34 l.277, l.331, l.355 */
@@ -232,7 +232,7 @@ export function effectSourcesOf(
 ): TriggerSource[] {
   if (tempsSuspendu(actor)) return sourcesDesEffetsActifs(actor, cat);
   const out: TriggerSource[] = [];
-  if (weapon?.onHitEffects?.length) { const wid = weaponIdentity(weapon); out.push({ effects: withSource(weapon.onHitEffects, { kind: 'objet', id: wid }), cap: 1, key: `weapon:${wid}`, label: weapon.label }); }
+  if (weapon?.onHitEffects?.length) out.push({ effects: withSource(weapon.onHitEffects, sourceDeLArme(weapon)), cap: 1, key: `weapon:${weaponIdentity(weapon)}`, label: weapon.label });
   // #4202 ; #2967 ; ADE II 21 l.214 ; DPG 33 l.19
   const items = actor.items ?? [];
   const donsDe = (qualites: ResolvedQuality[], retenus: (e: TriggeredEffect) => boolean): { q: ResolvedQuality; e: TriggeredEffect }[] =>

@@ -35,7 +35,7 @@ import { tablesDeCiblesSchema, type TableDeCibles } from '../../data/schemas/gra
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { memeSpecialisation, type RefDesignee } from '../../data/schemas/grammaire/ref';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, libelleDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { estDotationDArgent, estDotationDObjet, estMention } from '../../data/schemas/catalogue/objets';
 import { isNamed, tailleDuProfil } from '../../data/schemas/catalogue/porteurs';
 import type { CreatureData } from '../../data/schemas/creatures.types';
@@ -877,7 +877,7 @@ export const pnjSansCase = (porteur: PorteurDeFiche, id: string, label: string, 
  *  d'appoint est celui de son espèce. #5704 */
 function ficheDuHeros(fiche: FicheDeHerosEcrite, cat: Catalogue, id: string, pos?: { x: number; y: number; z?: number }): Combatant {
   let n = 0;
-  const label = entreeDe('species', fiche.species.id, cat)?.label ?? fiche.species.id;
+  const label = libelleDe('species', fiche.species.id, cat);
   const c = heroDeFiche({ ...partDeLaFiche(fiche), id, label }, () => `${id}-heros-${n++}`, cat);
   return { ...c, kind: 'ennemi', ...(pos ? { pos: { ...pos } } : {}) };
 }

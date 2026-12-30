@@ -73,6 +73,7 @@ import {
   coeurDeLaPartie,
   collectionDuCatalogue,
   entreeDe,
+  libelleDe,
   entreeDeLEdition,
 } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
@@ -96,6 +97,7 @@ import {
   testSkillLabel as testSkillLabelSousCatalogue,
   trappingRefLabel as trappingRefLabelSousCatalogue,
   type AdvancementRef,
+  type CategorieLue,
   type PorteurDeSexe,
   type TestDeclare,
   groupLabel as groupLabelSousCatalogue,
@@ -791,9 +793,9 @@ export const maladies = datasetDe<typeof maladiesDef>(maladiesJson);
 export function findDiseaseById(id: string): DiseaseDef | undefined {
   return entreeDe('maladies', id, catalogueDuProcessus());
 }
-/** Libellé d'affichage d'une Maladie par son id (repli sur l'id). */
+/** Libellé d'affichage d'une Maladie par son id. */
 export function diseaseLabel(id: string): PlayerText {
-  return dataLabel(findDiseaseById(id)?.label, id);
+  return libelleDe('maladies', id, catalogueDuProcessus());
 }
 // Traits app-owned — TOUT dans `traits.json` ; chaque entrée garde sa vraie `source`.
 export const traits = datasetDe<typeof traitsDef>(traitsJson);
@@ -815,8 +817,8 @@ export const fabricationAtouts = (): QualityData['id'][] => objetsSousCatalogue.
 export const symptoms = datasetDe<typeof symptomsDef>(symptomsJson);
 /** Le symptôme `id` (id STABLE) du catalogue du processus, sous sa forme EFFECTIVE (`composer`). */
 export const findSymptomById = (id: string): SymptomData | undefined => entreeDe('symptoms', id, catalogueDuProcessus());
-/** Libellé FR d'un symptôme par son id (repli sur l'id si inconnu). */
-export const symptomLabel = (id: string): PlayerText => dataLabel(findSymptomById(id)?.label, id);
+/** Libellé FR d'un symptôme par son id. */
+export const symptomLabel = (id: string): PlayerText => libelleDe('symptoms', id, catalogueDuProcessus());
 /** Les paliers de SÉVÉRITÉ d'une instance de symptôme, dans l'ordre CROISSANT (LDB 20 l.151 « (Modéré) »,
  *  l.170 « (Grave) ») — SOURCE UNIQUE de l'énumération (canaux `passiveBySeverity`/`difficultyBySeverity`,
  *  atelier du Codex). La LOGIQUE reste keyée par ces ids ; leur AFFICHAGE vit sur le nœud
@@ -1294,14 +1296,13 @@ export const psychologies = datasetDe<typeof psychologyDef>(psychologyJson);
 export function findPsychologyById(id: string): PsychologyData | undefined {
   return entreeDe('psychologies', id, catalogueDuProcessus());
 }
-/** Libellé d'affichage d'un État par son id (repli sur l'id). SOURCE UNIQUE du nom d'État affiché. */
+/** Libellé d'affichage d'un État par son id. SOURCE UNIQUE du nom d'État affiché. */
 export function conditionLabel(id: string): PlayerText {
-  return dataLabel(findConditionById(id)?.label, id);
+  return refLabel('etats', { id });
 }
 /** Libellé d'affichage de la table des Critiques de Structure (rangée de tirage `TableRollLine`), lu VIVANT à l'appel. */
 export const structureCriticalsLabel = (): PlayerText => dataLabel(structureCriticalsJson.label);
-/** Libellé d'affichage d'un état psychologique par son `id`, repli sur l'id — délègue au
- *  résolveur de libellé GÉNÉRIQUE (`refLabel`), jamais une copie locale du motif `MAP.get(id)?.label ?? id`. */
+/** Libellé d'affichage d'un état psychologique par son `id`. */
 export function psychologyLabel(id: string): PlayerText {
   return refLabel('psychologies', { id });
 }
@@ -1417,7 +1418,7 @@ const groupeParId = indexParId('groups', groups);
 export function findGroupById(id: string | null | undefined): GroupData | undefined {
   return groupeParId(id);
 }
-/** Libellé d'affichage d'un Groupe d'appartenance par son id (repli sur l'id). SOURCE UNIQUE du nom de Groupe. */
+/** Libellé d'affichage d'un Groupe d'appartenance par son id. SOURCE UNIQUE du nom de Groupe. */
 export function groupLabel(id: string | null | undefined): PlayerText {
   return groupLabelSousCatalogue(id, catalogueDuProcessus());
 }
@@ -1490,7 +1491,7 @@ export function findGodById(id: string): GodData | undefined {
 }
 /** Libellé affiché d'un Culte/Dieu (id → « Sigmar ») ; id inconnu → l'id lui-même. */
 export function godLabel(id: string): PlayerText {
-  return dataLabel(findGodById(id)?.label, id);
+  return libelleDe('gods', id, catalogueDuProcessus());
 }
 /** Ids des cultes À BÉNÉDICTIONS, triés — DÉRIVÉ de la donnée (choix de culte du joker
  *  « Béni (Au choix) » à la création/avancement). Les fiches de SAVEUR (dieux nains/elfes/halflings,
@@ -1629,11 +1630,11 @@ export function specLabel(category: string, refId: string, specId: string): Play
 
 export { dataLabel } from './schemas/dataLabel';
 export { libelleOuAbsence, specEntryLabel, type AdvancementRef } from './schemas/catalogue/libelles';
-/** Libellé d'affichage d'une `RefDesignee` : « Magie des Arcanes (Ghur) » — base (repli sur l'id) + spec —,
+/** Libellé d'affichage d'une `RefDesignee` : « Magie des Arcanes (Ghur) » — base + spec —,
  *  ou d'un emplacement `choix` par `choixLabel`. Aucun site ne s'en sert de clé : une identité de
  *  référence est `refKey(id, spec)`. */
-export function refLabel(category: string, ref: RefASpecialisation, repli = ref.id): NomDeDonnee {
-  return refLabelSousCatalogue(category, ref, repli, catalogueDuProcessus());
+export function refLabel<C extends string>(category: C & CategorieLue<C>, ref: RefASpecialisation, repli?: string): NomDeDonnee {
+  return refLabelSousCatalogue<string>(category, ref, repli, catalogueDuProcessus());
 }
 export { qualityInstance } from './schemas/catalogue/objets';
 
@@ -1649,7 +1650,7 @@ export function testSkillLabel(test: TestDeclare): PlayerText | undefined;
 export function testSkillLabel(test: TestDeclare): PlayerText | undefined {
   return testSkillLabelSousCatalogue(test, catalogueDuProcessus());
 }
-/** Libellé d'affichage d'une `TalentInstance` (id+spec → « Magie des Arcanes (Bête) »). Repli sur l'id. */
+/** Libellé d'affichage d'une `TalentInstance` (id+spec → « Magie des Arcanes (Bête) »). */
 export function talentConcrete(t: { talentId: string; spec?: string }): PlayerText {
   return refLabel('talents', { id: t.talentId, spec: t.spec });
 }

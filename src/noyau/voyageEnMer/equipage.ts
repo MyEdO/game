@@ -1,3 +1,4 @@
+import { garanti } from '../../lib/garanti';
 import type { IconId } from '../../data/schemas/icons';
 import { rangeesDEquipage } from '../bandeDEquipage';
 import { navigationDuNavire, titulairesDuTestDEquipage } from '../shipCrew';
@@ -41,15 +42,15 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
   const titulaires = titulairesDuTest(get, testTypeId, opts.sense);
   if (!titulaires.length) return undefined;
   const navigation = navigationDuNavire(get, ship);
-  const testType = entreeDe('crewTestTypes', testTypeId, catalogue);
+  const testType = garanti(entreeDe('crewTestTypes', testTypeId, catalogue), testTypeId, 'type de Test d’équipage');
   const difficulty = opts.difficulty ?? DIFFICULTE_PAR_DEFAUT; // MDG 72 l.9
   const pont = activeSeaPrecipitation(get); // MDG 63 l.26
   const { rows, meta } = rangeesDEquipage(get, ship, {
     type: testTypeId, titulaires, aBord: party, sense: opts.sense, difficulte: () => difficulty, pont: () => pont, avaries: { ...ship, conditions: [] },
     // « Bouteur »/« Gréement de course » : MSRC 39 l.65/135 ; Test de Navigation = Compétence de propulsion, MDG 60 l.7-9, MDG 62 l.9.
-    surLaBarre: testType?.steering ? navalNavTestModLines(hullNavalTraits(ship, catalogue), catalogue) : [],
+    surLaBarre: testType.steering ? navalNavTestModLines(hullNavalTraits(ship, catalogue), catalogue) : [],
     // MDG 70 l.100 ; op `navireMod`, MDG 79 l.72
-    drEnPlus: drDuCritiqueAuTestDEquipage(ship, testTypeId, catalogue) + (testType?.steering ? sommeDesModificateurs(get().vessel?.modificateurs, get().gameTime, 'manDR') : 0),
+    drEnPlus: drDuCritiqueAuTestDEquipage(ship, testTypeId, catalogue) + (testType.steering ? sommeDesModificateurs(get().vessel?.modificateurs, get().gameTime, 'manDR') : 0),
   });
   const modsDR = [
     ...(opts.surLeDR ?? []),
@@ -59,7 +60,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
   // La POSSESSION de la bande est posée par le socle (`bandStep`) : N contributeurs ⇒ `groupOwner`, un
   // seul ⇒ son porteur. Déclarée nulle part ici — c'est ce qui laissait la fenêtre à l'hôte seul (#1268).
   const st = bandStep({
-    id: idDansLaSequence(get, kind), kind, label: dataLabel(testType?.label, testTypeId), icon: opts.icon ?? 'voyage/ancre', // id = ADRESSE : le `kind` seul collisionne dès qu'un jour en pousse deux (#1852)
+    id: idDansLaSequence(get, kind), kind, label: dataLabel(testType.label), icon: opts.icon ?? 'voyage/ancre', // id = ADRESSE : le `kind` seul collisionne dès qu'un jour en pousse deux (#1852)
     aggregate: 'summed-dr',
     stake,
     ...(opts.contexte ? { contexte: opts.contexte } : {}),

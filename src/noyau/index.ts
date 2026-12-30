@@ -354,6 +354,7 @@ export { fabriqueLocale, type FabriqueDId, type FabriqueDuRoster } from '../engi
 export { campOf, type Equipe } from '../engine/relations';
 export {
   OPTIONAL_RULES,
+  lireSousLeCatalogue,
   memesRegles,
   refusDesSurcharges,
   type OptionalRule,
@@ -1168,6 +1169,7 @@ export { designationDeCompetence } from './partyFlow';
 export type { Gain } from './creation/procedure';
 export {
   elaguerLePersiste,
+  sansEntreeIllisible,
   lireLesRetraits,
   cumulerLesRetraits,
   nommerLesRetraits,
@@ -1274,6 +1276,7 @@ export { nomDIndividu } from './monde/sceneNpc';
 export {
   coeurDeLaPartie,
   entreeDe,
+  libelleDe,
   regleDuPanneau,
   regleOffertePour,
   type Catalogue,

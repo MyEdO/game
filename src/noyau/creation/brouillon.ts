@@ -1248,6 +1248,7 @@ export function refusDuTalentVise(probe: Combatant, talent: RefDesignee, cat: Ca
 export function refusDuTalentDeCarriere(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   if (!d.careerTalent) return { motif: 'creationInachevee', reste: 'talentDeCarriere' };
   const { id, spec } = d.careerTalent;
+  if (!entreeDe('talents', id, cat)) return { motif: 'talentCarriereInconnu' };
   const levels = ligneDuBrouillon(d, cat);
   const tSlots = talentSlots(levels, 1, cat);
   switch (statutOuRefus(tSlots, {}, id, spec, [...skillSlots(levels, 1, cat), ...tSlots], cat)) {

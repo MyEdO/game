@@ -13,7 +13,7 @@ import { activeSymptoms } from './passifsDeMaladie';
 import { traitsPortes } from './talentsPossedes';
 import { traitLisible } from './traits/dispatch';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, libelleDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import { reecrireFlow } from './flowCore';
 import type { TraitInstance, TraitList } from './statEntry';
@@ -125,7 +125,7 @@ function enjeuDesPA(bypass: BreathTypeData['bypass']): string {
  *  LDB 85 l.322-329 ; MDG 88 l.56 */
 function regleDuType(regles: BreathTypeData[], difficulte: Difficulty | undefined, cat: Catalogue): string {
   const suites = regles.flatMap((r) => [
-    ...(r.etat ? [t('souffle.enjeu.etat', { etat: entreeDe('etats', r.etat, cat)?.label ?? r.etat })
+    ...(r.etat ? [t('souffle.enjeu.etat', { etat: libelleDe('etats', r.etat, cat) })
       + (r.trancheDeBlessures ? t('souffle.enjeu.parTranche', { n: r.trancheDeBlessures }) : '')
       + (difficulte ? t('souffle.enjeu.difficulte', { difficulte: libelleDeDifficulte(difficulte, coeurDeLaPartie(cat)) }) : '')] : []),
     ...(r.endommageLEquipement ? [t('souffle.enjeu.equipement')] : []),

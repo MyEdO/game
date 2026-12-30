@@ -916,7 +916,7 @@ export function placeServices(place: MapPlace, scene: Scene | undefined = undefi
     const service: ServiceResolu = {
       id: s.id,
       kind: s.kind.id,
-      label: s.label ?? def?.label ?? s.kind.id,
+      label: s.label ?? garanti(def, s.kind.id, 'sorte de lieu').label,
       ...(s.label !== undefined ? { nommeParLAuteur: true as const } : {}),
       icon: def?.icon,
       desc: def?.desc,

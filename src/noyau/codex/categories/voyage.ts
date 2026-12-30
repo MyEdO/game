@@ -1,6 +1,6 @@
 /** Les catégories du Codex : la route, la mer, le calendrier et la bataille de masse. */
 
-import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle } from '../../../data/schemas/catalogue/catalogue';
+import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie, collectionDuCatalogue, entreeDe, libelleDe, regle } from '../../../data/schemas/catalogue/catalogue';
 import {
   type CodexCategorySpec,
   type CodexItem,
@@ -365,7 +365,7 @@ export const CATEGORIES_VOYAGE = {
           {
             title: tr('codex.fiche.maladiesJetApresEchecDu', { die: formatDice(deDeLaTableTiree(w.diseases)) }), layout: 'list',
             rows: w.diseases.entries.map((d) => {
-              const label = entreeDe('maladies', d.disease, cat)?.label ?? d.disease;
+              const label = libelleDe('maladies', d.disease, cat);
               return { t: 'ref', category: 'maladies', id: d.disease, label, show: label, badge: `${fourchette(d.min, d.max, facesDuDe(deDeLaTableTiree(w.diseases)))}${d.rerollUnlessWounded ? tr('codex.fiche.relanceSiIndemne') : ''}` } as CodexRow;
             }),
           },
@@ -507,7 +507,7 @@ export const CATEGORIES_VOYAGE = {
           {
             title: tr('codex.fiche.modificateurSaisonnier'), layout: 'list',
             rows: saisonSchema.options.map((s) => (
-              { t: 'kv', k: entreeDe('weather', s, cat)?.label ?? s, v: String(w.seasonMod.saisons[s]) } as CodexRow
+              { t: 'kv', k: libelleDe('weather', s, cat), v: String(w.seasonMod.saisons[s]) } as CodexRow
             )),
           },
           {
@@ -703,7 +703,7 @@ export const CATEGORIES_VOYAGE = {
     build: (_bibliotheque, cat) => {
       const c = cat[fichierMoral];
       if (!c) return [];
-      const facteur = (id: string): string => entreeDe('jauges', c.jauge.id, cat)?.facteurs.find((f) => f.id === id)?.label ?? id;
+      const facteur = (id: string): string => garanti(entreeDe('jauges', c.jauge.id, cat)?.facteurs.find((f) => f.id === id), id, 'facteur de la jauge').label;
       return [{
         id: c.id, label: c.label, source: src(c.source, cat),
         sections: sections(

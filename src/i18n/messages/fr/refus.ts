@@ -931,6 +931,7 @@ export const refus = {
   'refus.competenceDEspeceDouble': 'Une Compétence d’espèce ne peut pas être à la fois +5 et +3.',
   'refus.utilisationDuTalent': 'Choisissez l’utilisation du Talent « {talent} ».',
   'refus.utilisationDuTalentTire': 'Choisissez l’utilisation du Talent tiré « {talent} ».',
+  'refus.talentCarriereInconnu': 'Un Talent de ce personnage n’existe plus : choisissez-en un autre.',
   'refus.talentCarriereAbsent': '« {talent} » ne figure pas parmi les Talents de votre premier niveau de carrière : choisissez-en un autre.',
   'refus.talentCarriereSansSpec': 'Choisissez la spécialisation de votre Talent de carrière « {talent} ».',
   'refus.talentCarriereNonCouvert': '« {talent} » n’est proposé par aucun Talent de votre premier niveau de carrière : choisissez-en un autre.',

@@ -13,9 +13,8 @@ import { isOptionalNote, type TraitList, type TraitsDesignes, type OptionalEntry
 import { ARG_JOKER, type TraitPose } from '../../data/schemas/grammaire/reference';
 import { actorHasSkill } from '../skills';
 import { formaterIndiceRelatif, formaterParLocalisation } from '../classementDeTrait';
-import { dataLabel } from '../../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { coeurDeLaPartie, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, entreeDe, libelleDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { specAuCatalogue } from '../../data/schemas/catalogue/ids';
 import { libelleDeSpecSource } from '../../data/schemas/catalogue/libelles';
 import type { TraitCapabilities } from '../../data/schemas/defs/creatures/traits';
@@ -28,7 +27,7 @@ import { cibleDeLArg, libelleDeCible, type NomDIndividu } from '../psych/ciblage
 type TraitData = EntreeDuDataset<'traits'>;
 type SpecsSource = NonNullable<TraitData['specsSource']>;
 
-export const traitLabelById = (id: string, cat: Catalogue = catalogueDuProcessus()): string => entreeDe('traits', id, cat)?.label ?? id;
+export const traitLabelById = (id: string, cat: Catalogue = catalogueDuProcessus()): string => libelleDe('traits', id, cat);
 
 /** Résout l'ARGUMENT `arg` d'une instance de trait en LIBELLÉ d'affichage via le catalogue partagé
  *  `SPEC_SOURCES` de sa def : « poison » → « Poison », « sigmar » → « Sigmar ». Sans `specsSource`
@@ -70,7 +69,7 @@ export const sansEffetEnJeu = (id: string, cat: Catalogue = catalogueDuProcessus
 /** Le rendu d'un Trait posé, son `arg` lu par `lireArg`. */
 function formaterTrait(t: TraitPose, lireArg: (id: string, def: TraitData | undefined, arg: string) => string, cat: Catalogue): string {
   const td = entreeDe('traits', t.id, cat);
-  const label = td?.label ?? t.id;
+  const label = libelleDe('traits', t.id, cat);
   const head = t.count != null ? `${t.count} ${label}` : label;
   const isAttack = !!td?.attaque;
   const ward = !isAttack && !!td?.capabilities?.wardSave;
@@ -302,7 +301,7 @@ export function formatWardSave(
   { source, indice, faces, sens }: DeDeSauvegarde & { source: SourceDeSauvegarde; indice: number | string }, cat: Catalogue = catalogueDuProcessus(),
 ): string {
   const label = source.kind === 'trait' ? traitLabelById(source.id, cat)
-    : dataLabel(entreeDe(NICHE_DE_LA_SOURCE[source.kind], source.id, cat)?.label ?? source.id);
+    : libelleDe(NICHE_DE_LA_SOURCE[source.kind], source.id, cat);
   return `${label} (${indice}${sens === 'auMoins' ? '+' : faces === 100 ? ' %' : '−'})`;
 }
 

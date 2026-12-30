@@ -64,7 +64,7 @@ const [humain] = LIVRE_DE_CREATION['species.json'];
 const [signeATalent] = signesAuChoix(vierge).filter((s) => s.ops?.some((op) => op.op === 'grantTalent'));
 
 const cat = catalogueDeCreation({
-  'talents.json': [talent(TALENT, NOM, USAGES), talent(TIRE, 'Talent tiré de test', ['usage-c', 'usage-d']), ...OPTIONS.map((id) => talent(id, id)), talent(DU_NIVEAU, 'Talent du Niveau de test')],
+  'talents.json': [talent(TALENT, NOM, USAGES), talent(TIRE, 'Talent tiré de test', ['usage-c', 'usage-d']), ...OPTIONS.map((id) => talent(id, id)), talent(DU_NIVEAU, 'Talent du Niveau de test'), talent('maitre-artisan', 'Maître artisan de test')],
   'skills.json': COMPETENCES.map((id) => ({ id, type: 'skills', label: id, characteristic: 'sociabilite', acces: 'base', specs: [], source })),
   'talents-aleatoires.json': [{ id: TABLE, type: 'talents-aleatoires', label: 'Table de test', die: { n: 1, sides: 10 }, source, entries: [{ id: TIRE, min: 1, max: 10 }] }],
   'species.json': [{ ...humain, id: ESPECE, label: 'Espèce de test',

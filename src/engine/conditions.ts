@@ -2,6 +2,7 @@
  * États (conditions) — Livre de base, chapitre « États ».
  * Gestion minimale pour le combat tactique : ajout, empilement, retrait.
  */
+import { NARRATIVE_MARKERS } from './marqueursNarratifs';
 import { solderLesCritiques } from './suiviDesCritiques';
 import {
   elanDe,
@@ -215,13 +216,6 @@ export function etatNonCumulable(id: string, cat: Catalogue = catalogueDuProcess
   etatExige(id, cat);
   return entreeDe('etats', id, cat)?.nonCumulable === true;
 }
-
-/** Marqueurs NARRATIFS hors LDB 16 (PAS des États `etats.json`, cf. `data-wellformed.test`) : Pétrifié
- *  (LDB 85), sans entrée catalogue — REGISTRE UNIQUE de l'exception (libellé, sévérité, icone) : le
- *  résolveur `etatConnu` et la référence d'État d'une op (`refDEtatSchema`, `data/schemas/grammaire/mecanique/valeursDOp.ts`) le COMPOSENT, aucun n'en garde de copie. */
-export const NARRATIVE_MARKERS: readonly { id: string; label: string; gravite: number; icon: IconId }[] = [
-  { id: 'petrifie', label: 'Pétrifié', gravite: 95, icon: 'etat/petrifie' },
-];
 
 /** État RÉSOLU par son id STABLE : catalogue VIVANT (`etats.json`) ∪ marqueurs narratifs
  *  (`NARRATIVE_MARKERS`), `undefined` hors des deux. SOURCE UNIQUE du jeu d'ids d'État connus : le

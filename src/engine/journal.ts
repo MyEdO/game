@@ -147,7 +147,7 @@ export interface ObjetRevele { nom: PlayerText; chez?: PlayerText }
 export interface LieuRevele { milieu?: string; phenomene?: string; etablissement?: PlayerText; pres?: PlayerText }
 
 /** Ce qui se dit d'une mort : sa cause et qui l'a donnée, sa minute de jeu, l'espèce du mort. ADE II 13 l.73 ; VDM 57 l.228 */
-export interface MortRevelee { cause?: { genre: CauseDuDeces['genre']; auteur?: PlayerText; source?: CodexTarget }; a?: number; espece?: CodexTarget }
+export interface MortRevelee { cause?: { genre: CauseDuDeces['genre']; auteur?: PlayerText; source?: CodexTarget }; a?: number; espece?: NomDeDonnee }
 
 /** Un défaut de rune se révèle, au dé `jet`, use l'objet, qu'il `brise` parfois, finit avec sa rune, ou la rend à son porteur
  *  contre sa Chance (`reveil`). DPG 33 l.51-60 */
@@ -734,7 +734,7 @@ export type RaisonDuRefus =
   | { motif: 'totalDesPoints'; pose: number; total: number }
   | { motif: 'stateLockFlee'; qui: NomDeDonnee; etat: { id: string } }
   | { motif: 'outOfTrade' | 'repliqueReconnue'; objet: NomDeDonnee }
-  | { motif: 'sortsImprimes' | 'sortsDuGabarit' | 'personnageIllisible' | 'personnageDAutreFormat' }
+  | { motif: 'sortsImprimes' | 'sortsDuGabarit' | 'personnageIllisible' | 'personnageDAutreFormat' | 'talentCarriereInconnu' }
   | { motif: 'horsListes' | 'horsImprimes'; sort: { id: string } }
   | { motif: 'quota'; sort: { id: string }; liste: NomDeDonnee; n: number }
   | { motif: 'inventoryLocked' | 'backgroundInCombat' | 'xpInCombat' | 'breakInCombat' }

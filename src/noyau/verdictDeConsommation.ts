@@ -21,7 +21,8 @@ import {
 import { catalogueDu } from '../engine/catalogueDu';
 import { ficheDObjetPorte } from '../engine/items/naissance';
 import { unitesDeLObjet } from '../engine/items/inventaire';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { evalCondition, type Condition, type ConditionCtx, type FlowTest } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
@@ -154,7 +155,7 @@ function refusDeLaForme(s: EtatDeConsommation, item: ItemInstance, vise: UsageVi
 
 /** Le nom de l'usage `vise` de l'objet `item` : sa préparation, ou l'objet dont la pièce récoltée tient lieu (`UsageVise`). */
 export const libelleDeLUsage = (vise: UsageVise, cat: Catalogue): string =>
-  preparationVisee(vise) ? libelleDeValeur(preparationSchema, vise) : dataLabel(entreeDe('trappings', vise, cat)?.label ?? vise);
+  preparationVisee(vise) ? libelleDeValeur(preparationSchema, vise) : refLabel('trappings', { id: vise }, undefined, cat);
 
 /** Refus de prendre `item` par son porteur `hero` : hors du jeu (`refusHorsDuJeu`), hors combat son porteur mort ou Inconscient (`refusHorsDAction`), un gibier à dépecer en plein combat (`seDepece`), trop peu de pièces récoltées (`usageBrutDe`),
  *  un usage payé du Mouvement (`usagePayeDuMouvement`) hors combat ou sans le Mouvement entier,

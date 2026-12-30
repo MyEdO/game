@@ -210,7 +210,7 @@ function offrirAuFamilier(get: Get, set: Set, heroId: string, source: string | u
   const st = itl.perHero[uid] ?? { left: 0, granted: 0, revenueBrass: 0 };
   const offre: ModificateurDIntermede = { op: 'activiteOfferte', activites: [...activites], ...(source ? { source } : {}) };
   set({ interlude: { ...itl, perHero: { ...itl.perHero, [uid]: { ...st, modificateurs: [...(st.modificateurs ?? []), offre] } } } });
-  return entreeDeDonnee({ category: 'species', id: espece.id }, { nature: 'activiteOfferteAuFamilier', nom: dataLabel(possessionLabel(familier, s.catalogue)), activites: [...activites] });
+  return entreeDeDonnee({ category: 'especes', id: espece.id }, { nature: 'activiteOfferteAuFamilier', nom: dataLabel(possessionLabel(familier, s.catalogue)), activites: [...activites] });
 }
 
 /** Interdit à chaque héros `heroIds` ses Revenus dans la ville du lieu où se tient le groupe

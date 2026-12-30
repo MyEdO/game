@@ -191,7 +191,7 @@ import type { EffectZoneSeed } from './sceneEdit/zonesDEffet';
 import { champsDuFormulaire, type CheminsOfferts, type FormeDuFormulaire, type Segment } from './edition/formulaire';
 import { choixDuBatiment } from './edition/formulaireDeBatiment';
 import { tableTotale } from '../lib/tableTotale';
-import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, libelleDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { validateDocument, type Faute } from '../data/schemas/validate';
 import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
@@ -878,7 +878,7 @@ function choixDesGabarits(ent: SceneEntity, chemin: readonly Segment[], cat: Cat
       liste[cle] = o;
       return refus({ ...actuel, choix: { ...actuel.choix, [sorte]: liste } });
     };
-    const label = (id: string) => entreeDe(sorte, id, cat)?.label ?? id;
+    const label = (id: string) => libelleDe(sorte, id, cat);
     if (sous === undefined) return options.map((o) => ({ valeur: o, libelle: o.spec ? `${label(o.id)} (${o.spec})` : label(o.id), refus: refusDe(o) }));
     if (sous === 'id') return [...new Set(options.map((o) => o.id))].map((id) => ({ valeur: id, libelle: label(id), refus: refusDe({ ...retenu, id }) }));
     if (sous !== 'spec' || !retenu) return undefined;
@@ -999,7 +999,7 @@ export function choixDesApparencesDObjets(
   cat: Catalogue = catalogueDuProcessus(),
 ): readonly ChoixDuContexte[] | undefined {
   const [trappingId, cle, ...plus] = reste;
-  if (trappingId === undefined) return objetsAApparenceChoisie(armes(), objet, cat).map((id) => ({ valeur: id, libelle: objet(id)?.label ?? id, refus: null }));
+  if (trappingId === undefined) return objetsAApparenceChoisie(armes(), objet, cat).map((id) => ({ valeur: id, libelle: garanti(objet(id), id, 'objet du récit').label, refus: null }));
   if (typeof trappingId !== 'string' || plus.length || (cle !== undefined && cle !== 'id')) return undefined;
   return apparencesChoisissablesDObjet(trappingId, objet, cat).map((a) => ({ valeur: cle === undefined ? { id: a.id } : a.id, libelle: a.label, refus: null }));
 }
@@ -1030,7 +1030,7 @@ function choixDesPostes(ent: SceneEntity, reste: readonly Segment[], { scene, pr
   if (cle === 'engin' && (element === undefined || element === 'id')) return engins((id) => element === undefined ? { id } : id);
   if (cle === 'munitions' && element === undefined) return munitionsDeLaPiece(poste.engin.id, catalogue);
   if (cle === 'selectedAmmo' && (element === undefined || element === 'id')) {
-    return Object.keys(poste.munitions ?? {}).map((id) => ({ valeur: element === undefined ? { id } : id, libelle: entreeDe('trappings', id, catalogue)?.label ?? id, refus: null }));
+    return Object.keys(poste.munitions ?? {}).map((id) => ({ valeur: element === undefined ? { id } : id, libelle: libelleDe('trappings', id, catalogue), refus: null }));
   }
   if (cle !== 'crewIds' || typeof element !== 'number') return undefined;
   const servants = postes.flatMap((p) => p.crewIds ?? []);
@@ -1086,7 +1086,7 @@ const champDeLEtablissement = (ent: SceneEntity, cadre: CadreDuPorteur): Chemins
 
 /** Les choix que le contexte d'une entité pose à cet établissement : ceux de son lieu, par leur nom, sinon celui de leur sorte. */
 const choixDeLEtablissement = (entiere: boolean, cadre: CadreDuPorteur): readonly ChoixDuContexte[] =>
-  etablissementsATenir(cadre).map((sv) => ({ valeur: entiere ? { id: sv.id } : sv.id, libelle: sv.label ?? entreeDe('lieuxServices', sv.kind.id, cadre.catalogue)?.label ?? sv.id, refus: null }));
+  etablissementsATenir(cadre).map((sv) => ({ valeur: entiere ? { id: sv.id } : sv.id, libelle: sv.label ?? libelleDe('lieuxServices', sv.kind.id, cadre.catalogue), refus: null }));
 
 /** Les actions authorées d'un décor (`SceneEntity.usable`). */
 const ACTIONS_DU_DECOR = ['usable', 'actions'] as const;

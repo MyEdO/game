@@ -42,7 +42,7 @@ export function texteDeLaCause({ genre, auteur, source }: NonNullable<MortRevele
 
 /** Ce qui se dit d'une mort : l'espèce du mort, la cause et la date. ADE II 13 l.73 ; VDM 57 l.228 */
 const texteDeLaMort = ({ espece, cause, a }: MortRevelee): string => [
-  espece && refLabel(espece.category, { id: espece.id }), cause && t('journal.revelation.mort.cause', { cause: texteDeLaCause(cause) }), a !== undefined && t('journal.revelation.mort.date', { date: jourImperial(toDate(a)) }),
+  espece, cause && t('journal.revelation.mort.cause', { cause: texteDeLaCause(cause) }), a !== undefined && t('journal.revelation.mort.date', { date: jourImperial(toDate(a)) }),
 ].filter(Boolean).join(', ') || t('journal.revelation.mort.muette');
 
 /** Les noms des entrées `ids` de la catégorie `category`. */

@@ -6,7 +6,7 @@
  * sur sa case par la planche avant/après (`hotes/pions/avantApres.ts`, #6428).
  */
 import { arena, catalogueDu, ficheDEntite, niveauxProlonges, premierNiveau, sourceDeLaGraine, type Catalogue, type SceneEntity } from '../noyau';
-import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, libelleDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { apparenceDuCombattant, terrainDeLaScene, type TerrainEnVue } from './projection';
 
 /** Un pion de la galerie : l'id de ce qu'il montre, son libellé et son apparence ; `null` : une espèce sans créature. */
@@ -66,13 +66,13 @@ function races(cat: Catalogue): SectionDeLaGalerie {
  *  qu'elle prolonge (`niveauxProlonges`). */
 export function pionDeCarriere(id: string, cat: Catalogue = catalogueDu({})) {
   const carrieres = { ...Object.fromEntries(niveauxProlonges({}, id, cat).map((l) => [l.carriere.id, l.niveau])), [id]: premierNiveau(id, cat)?.niveau ?? 1 };
-  return pion(id, entreeDe('careers', id, cat)?.label ?? id, { creature: { id: 'humain' }, carrieres }, cat);
+  return pion(id, libelleDe('careers', id, cat), { creature: { id: 'humain' }, carrieres }, cat);
 }
 
 /** Chaque carrière, à son premier Niveau, sur la créature `humain`, groupée par classe. */
 function carrieres(cat: Catalogue): SectionDeLaGalerie {
   const groupes = grouper(collectionDuCatalogue('careers', cat), (c) => c.class.id).map(([classe, liste]) => ({
-    titre: entreeDe('classes', classe, cat)?.label ?? classe,
+    titre: libelleDe('classes', classe, cat),
     pions: liste.map((c) => pionDeCarriere(c.id, cat)),
   }));
   return { id: 'carrieres', titre: 'Carrières', camp: 'heros', groupes };
@@ -88,7 +88,7 @@ function especes(cat: Catalogue): SectionDeLaGalerie {
     titre,
     pions: liste.map((e) => {
       const creature = creatures.find((c) => c.appearance?.species === e.id);
-      const libelle = `${e.label}${e.race ? ` (${entreeDe('raceAppearance', e.race.id, cat)?.label ?? e.race.id})` : ''}`;
+      const libelle = `${e.label}${e.race ? ` (${libelleDe('raceAppearance', e.race.id, cat)})` : ''}`;
       return creature ? pion(e.id, `${libelle} — ${creature.label}`, { creature: { id: creature.id } }, cat) : { id: e.id, libelle: `${libelle} — aucune créature`, apparence: null };
     }),
   }));

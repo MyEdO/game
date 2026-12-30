@@ -2,8 +2,9 @@
  * CE QU'UN SORT RÉVÈLE — l'op `reveler` : un fait vrai de l'état, dit au seul siège du lanceur, que rien d'autre ne change. #6255
  */
 import { findArcanePhenomenonById } from '../data/schemas/catalogue/arcanePhenomena';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, libelleDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
+import { planDeLEspece } from '../data/schemas/catalogue/planDeBestiaire';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refCouvre } from '../data/schemas/grammaire/ref';
 import type { MetalOuGemme } from '../data/schemas/grammaire/valeurs/armure';
@@ -193,7 +194,7 @@ const nuitHorsReussite = (flow: unknown, cat: Catalogue): boolean => !opsRetenue
 ).next().done;
 
 /** Le nom du décor `e`, celui de l'auteur ou de son type. */
-export const libelleDuDecor = (e: SceneEntity, cat: Catalogue) => dataLabel(e.label ?? refLabel('props', { id: garanti(e.kind === 'prop' ? e.decor : undefined, e.id, 'type du décor').id }, undefined, cat));
+export const libelleDuDecor = (e: SceneEntity, cat: Catalogue) => dataLabel(e.label ?? libelleDe('props', garanti(e.kind === 'prop' ? e.decor : undefined, e.id, 'type du décor').id, cat));
 
 /** Ce que l'objet `it` a de dangereux : un poison, lui ou sa charge, un vivre gâté ou qui rend malade. LDB 47 l.53 */
 function dangersDeLObjet(s: EtatLu, it: ItemInstance): Extract<FaitRevele, { quoi: 'danger' }>['dangers'] {
@@ -217,10 +218,11 @@ function ouvrageDeLObjet({ catalogue: cat }: EtatLu, it: ItemInstance): Extract<
 function mortDe(s: EtatLu, c: Combatant, champs: RevelationAuLanceur['champs'] = []): MortRevelee {
   const deces = garanti(c.deces, c.id, 'décès');
   const auteurId = auteurDeLaCause(deces), entite = entiteDeLaCause(deces), auteur = auteurId ? acteursEnJeu(s).find((x) => x.id === auteurId) : undefined;
+  const espece = champs.includes('espece') ? planDeLEspece(c.species, s.catalogue)?.label : undefined;
   return {
     ...(champs.includes('cause') ? { cause: { genre: deces.genre, ...(auteur ? { auteur: nomDe(auteur) } : {}), ...(entite ? { source: { category: CATEGORY_BY_SOURCE_KIND[entite.kind], id: entite.id } } : {}) } } : {}),
     ...(champs.includes('date') ? { a: deces.a ?? s.gameTime } : {}),
-    ...(champs.includes('espece') && (c.species || c.creatureId) ? { espece: c.species ? { category: 'species', id: c.species } : { category: 'creatures', id: c.creatureId! } } : {}),
+    ...(espece === undefined ? {} : { espece: dataLabel(espece) }),
   };
 }
 

@@ -39,6 +39,7 @@ const effet = { arriere: {}, cote: {}, contraire: { pourcentage: -25, risqueDeGr
 const catalogue = catalogueDeTest({
   ...NAVIGATION_DE_TEST,
   'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'skills.json': [{ id: 'ramer', type: 'skills', label: 'Ramer', characteristic: 'force', acces: 'base', source: SOURCE }],
   'vehicles.json': [
     { ...vehiculeDuLivreDeTest(NAVIRE), manoeuvre: 0, ship: { crew: 2, longueurM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }] },
     { ...vehiculeDuLivreDeTest(BARQUE), hull: { char: { endurance: 1, B: 1 }, bodyShape: 'vehicule', footprint: 1 }, voies: [{ voie: { id: 'fluvial' } }],

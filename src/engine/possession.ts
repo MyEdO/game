@@ -36,7 +36,7 @@ import { traitCapability } from './traits/dispatch';
 import { contributionPsy, sansLeTraitPsy } from './grantedTraits';
 import type { PsychTrait } from './psychology';
 import type { RaisonDuRefus } from './journal';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, libelleDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { estDotationDObjet } from '../data/schemas/catalogue/objets';
 import { tailleDuProfil } from '../data/schemas/catalogue/porteurs';
@@ -312,9 +312,9 @@ export function possessionLabel(p: Possession | PossessionInput, cat: Catalogue 
     }
     case 'vehicule':
     case 'navire':
-      return entreeDe('vehicles', p.vehicleId, cat)?.label ?? p.vehicleId;
+      return libelleDe('vehicles', p.vehicleId, cat);
     case 'engin':
-      return 'exemplaire' in p ? itemLabel(p.exemplaire, cat) : entreeDe('siegeEngines', p.trappingId, cat)?.label ?? p.trappingId;
+      return 'exemplaire' in p ? itemLabel(p.exemplaire, cat) : libelleDe('siegeEngines', p.trappingId, cat);
   }
 }
 

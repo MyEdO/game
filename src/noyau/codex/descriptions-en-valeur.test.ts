@@ -19,6 +19,8 @@ const OBJET = {
   subType: null, availability: null, qualities: [], price: null, source: SOURCE,
 };
 
+const MORSURE = { id: 'morsure' as const, type: 'traits' as const, label: 'Morsure du témoin', attaque: true as const, source: SOURCE };
+
 const A = catalogueDeTest({
   'reglesOptionnelles.json': [{
     id: REGLE, type: 'reglesOptionnelles', label: 'Intensité du froid', citation: 'Fixture du Codex',
@@ -26,6 +28,7 @@ const A = catalogueDeTest({
   }],
   'trappings.json': [OBJET],
   'etats.json': [{ id: ETAT, type: 'etats', label: 'Frisson', source: SOURCE, marqueCouleur: '#335577' }],
+  'traits.json': [MORSURE],
   regles: { [REGLE]: 4 },
 });
 
@@ -36,6 +39,7 @@ const B = catalogueDeTest({
   }],
   'trappings.json': [OBJET],
   'etats.json': [{ id: ETAT, type: 'etats', label: 'Chaleur', source: SOURCE, marqueCouleur: '#773355' }],
+  'traits.json': [MORSURE],
   regles: { [REGLE]: 7 },
 });
 
@@ -87,6 +91,7 @@ describe('descriptions du Codex sous le catalogue reçu', () => {
           affaler: { difficulty: 'intermediaire', failCritLocation: { id: 'coque' }, driftPctOfSpeed: 0 },
           encalmine: { currentM: 0, towM: 0, towManDR: 0 },
         },
+        'stations.json': [{ id: station, type: 'stations', label: 'Poste du témoin', desc: 'Poste de test.', source: SOURCE }],
         'tables-de-coque.json': [{
           type: 'tables-de-coque', id: 'navire', label: 'Table de test', source: SOURCE, critiqueAZero: 'toutCoup',
           tablesDeChute: [{ id: table, label: nomTable, bandes: [{ sizes: ['moyenne'], hauteurs: { [station]: hauteur } }] }],
@@ -101,7 +106,7 @@ describe('descriptions du Codex sous le catalogue reçu', () => {
     expect(() => seaWeatherLabel({ precipitations: '', temperature: idDeFixtureSousCatalogue('temperature', 'froid', undefined, vide), vent: 'brise' }, vide))
       .toThrow('[document sea-weather.json] « froid »');
     expect(() => seaWeatherLabel({ vent: 'brise' }, a.cat)).toThrow('sea-weather.json : « brise » absent de vents');
-    expect(humanizeOp(chute, vide)).toContain(table);
+    expect(() => humanizeOp(chute, vide)).toThrow(`« ${table} »`);
     for (const { cat, pluie, nomTable, hauteur } of [a, b, a]) {
       expect(humanizeOp(meteo, cat)).toContain(pluie);
       const texte = humanizeOp(chute, cat);

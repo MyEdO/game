@@ -24,7 +24,7 @@ import type { Catalogue } from '../../catalogue/catalogue';
 import { sourcesDuCatalogue } from '../../../../engine/croissances';
 import { messageRecurrenceHorloge } from '../../../../engine/ops/contexte';
 import { opDemandeUnDe } from '../../../../engine/faitsDOp';
-import { NARRATIVE_MARKERS } from '../../../../engine/conditions';
+import { NARRATIVE_MARKERS } from '../../../../engine/marqueursNarratifs';
 import { opsRetenues } from '../../../../engine/flowCore';
 import type { lireLesCiblesPsy } from '../reference';
 import { affinerAvecCatalogues, idDe, messageDeFormes, raffinementDeCatalogue, ref, refs, refOuSpec, tirageSurTable } from '../ref';
@@ -95,7 +95,7 @@ export const momentDuDestinSchema = enumNomme({
 export const arrondiSchema = enumNomme({ floor: 'inférieur', ceil: 'supérieur' });
 
 /** État que nomme une op `condition`/`removeCondition` : une entrée d'`etats.json` ou un marqueur narratif
- *  (`NARRATIVE_MARKERS`, `engine/conditions.ts`). #1463 LD.1, #2995 */
+ *  (`NARRATIVE_MARKERS`, `engine/marqueursNarratifs.ts`). #1463 LD.1, #2995 */
 export const refDEtatSchema = ref(ouReserve(idDe('etat'), enumNomme(Object.fromEntries(NARRATIVE_MARKERS.map((m) => [m.id, m.label])))));
 
 /** Fenêtre de Détermination d'un État porté en passif (`ResolveWindow`, `engine/ops/formules.ts`). */

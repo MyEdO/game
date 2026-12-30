@@ -9,9 +9,12 @@ import { suivreLeChemin } from '../grammaire/cle-d-espace';
 import { entreeEffective, remplacerLesChamps, type LectureDeRegle, type VarianteReglee } from '../../../engine/variantes';
 import type { OptionalRule, RegleOptionnelleId, RuleValue } from '../../../engine/policy';
 import type { Coeur } from '../../../engine/modeleDeProgression';
+import { garanti } from '../../../lib/garanti';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
 import { estObjet } from '../../../lib/objet.mjs';
 import { t } from '../../../i18n';
+import type { NomDeDonnee } from '../../../i18n/playerText';
+import { dataLabel } from '../dataLabel';
 import type { Livre, LivreJuge, ModificationsJugees } from './composition';
 
 export type { Catalogue };
@@ -86,6 +89,14 @@ export function entreeDe<K extends CleDeListe>(cle: K, id: string | null | undef
   if (!entrees) index.set(cle, entrees = new Map((collectionDuCatalogue(cle, cat) as readonly EntreeDuDataset<K>[]).map((e) => [e.id, e])));
   return entrees.get(id) as EntreeDuDataset<K> | undefined;
 }
+
+/** Le libellé de l'entrée `id` du dataset-liste `cle`, que sa porte a jugé présente : un id inconnu lève. MyEdO/game#3065 */
+export function libelleDe<K extends CleDeListeNommee>(cle: K, id: string, cat: Catalogue): NomDeDonnee {
+  return dataLabel(garanti(entreeDe<CleDeListeNommee>(cle, id, cat), id, cle).label);
+}
+
+/** Les datasets-listes dont toute entrée porte un `label`. */
+type CleDeListeNommee = { [K in CleDeListe]: EntreeDuDataset<K> extends { readonly label: string } ? K : never }[CleDeListe];
 
 /** L'index par `id` de chaque dataset-liste lu dans un catalogue. */
 const indexDuCatalogue = memoParIdentite((_cat: Catalogue) => new Map<CleDeListe, ReadonlyMap<string, unknown>>());

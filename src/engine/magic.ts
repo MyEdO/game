@@ -362,8 +362,8 @@ function penaltyMatches(p: { skill: string }, skill: string): boolean {
 function passiveCastPenalties(c: Combatant, cat: Catalogue): CastPenalty[] {
   const sources: { label: string; ops: import('../data/schemas/grammaire/mecanique/typesDesOps').GameOp[] }[] = [
     ...(c.traits ?? []).map((t) => {
-      const trait = entreeDe('traits', t.id, cat);
-      return { label: trait?.label ?? t.id, ops: trait?.passive ?? [] };
+      const trait = garanti(entreeDe('traits', t.id, cat), t.id, 'Trait du lanceur');
+      return { label: trait.label, ops: trait.passive ?? [] };
     }),
     ...(c.mutations ?? []).map((m) => ({ label: m.label, ops: m.passive ?? [] })),
     ...(c.traumas ?? []).map((s) => ({ label: s.label, ops: s.ops ?? [] })),
