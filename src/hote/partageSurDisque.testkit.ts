@@ -3,6 +3,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { dossierDuPartage } from '../../scripts/test/partition.mjs';
 import type { JugementsPartages } from './jugementsPartages';
 
 /** Les textes partagés d'une sorte, chacun sous sa clé. */
@@ -25,13 +26,9 @@ export function partageDuDossier(dossier: string): PartageSurDisque {
   };
 }
 
-/** Le dossier que le lanceur de la suite ouvre à ses workers, hors de l'arbre ; absent hors de lui. */
-const dossierDuLancement = (): string | undefined => process.env.WFRP_TESTS_PARTAGE;
-export const CONTRATS_DE_DERIVATION = [{ fonction: dossierDuLancement, namespace: '/tmp' }];
-
 /** Le partage de la sorte `sorte` du lancement ; `null` hors du lanceur de la suite. */
 export function partageSurDisque(sorte: string): PartageSurDisque | null {
-  const dossier = dossierDuLancement();
+  const dossier = dossierDuPartage();
   return dossier ? partageDuDossier(join(dossier, sorte)) : null;
 }
 
