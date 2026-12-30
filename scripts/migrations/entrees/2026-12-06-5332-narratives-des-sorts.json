@@ -3267,7 +3267,8 @@
               "on": "target",
               "ops": [
                 {
-                  "op": "sbBonus",
+                  "op": "bonusMod",
+                  "characteristic": "force",
                   "amount": 2
                 },
                 {
@@ -3340,7 +3341,8 @@
             "on": "target",
             "ops": [
               {
-                "op": "sbBonus",
+                "op": "bonusMod",
+                "characteristic": "force",
                 "amount": 2
               },
               {
@@ -5276,6 +5278,10 @@
                 "on": "target",
                 "ops": [
                   {
+                    "op": "effetDurable",
+                    "effet": "dans-le-miasme"
+                  },
+                  {
                     "op": "condition",
                     "id": {
                       "id": "aveugle"
@@ -5374,6 +5380,155 @@
                   }
                 ]
               }
+            }
+          },
+          {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "caster",
+              "ops": [
+                {
+                  "op": "zone",
+                  "shape": "disc",
+                  "who": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "talent",
+                      "ref": {
+                        "id": "magie-des-arcanes",
+                        "spec": "ombres"
+                      }
+                    }
+                  },
+                  "franchit": "entree",
+                  "vapeur": true,
+                  "onCross": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "not",
+                      "of": {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "effet",
+                        "effet": "dans-le-miasme"
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "effetDurable",
+                            "effet": "dans-le-miasme"
+                          },
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "aveugle"
+                            },
+                            "carried": true,
+                            "vapeur": true
+                          },
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "assourdi"
+                            },
+                            "carried": true
+                          },
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "extenue"
+                            },
+                            "carried": true
+                          },
+                          {
+                            "op": "effetsDeclenches",
+                            "effects": [
+                              {
+                                "trigger": "onDeplacement",
+                                "on": "soi",
+                                "flow": {
+                                  "kind": "si",
+                                  "condition": {
+                                    "kind": "roundDeCombat"
+                                  },
+                                  "alors": {
+                                    "kind": "test",
+                                    "test": {
+                                      "skill": {
+                                        "id": "perception"
+                                      },
+                                      "difficulty": "intermediaire",
+                                      "menace": "magie"
+                                    },
+                                    "reussite": {
+                                      "kind": "sequence",
+                                      "etapes": []
+                                    },
+                                    "echec": {
+                                      "kind": "effet",
+                                      "effet": {
+                                        "type": "ops",
+                                        "on": "target",
+                                        "ops": [
+                                          {
+                                            "op": "condition",
+                                            "id": {
+                                              "id": "a-terre"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "op": "atExpiry",
+                            "surDissipation": true,
+                            "flow": {
+                              "kind": "test",
+                              "test": {
+                                "characteristic": "initiative",
+                                "difficulty": "facile",
+                                "menace": "magie"
+                              },
+                              "reussite": {
+                                "kind": "sequence",
+                                "etapes": []
+                              },
+                              "echec": {
+                                "kind": "effet",
+                                "effet": {
+                                  "type": "ops",
+                                  "on": "target",
+                                  "ops": [
+                                    {
+                                      "op": "condition",
+                                      "id": {
+                                        "id": "sonne"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
             }
           }
         ]
@@ -6793,6 +6948,7 @@
                             "sequels": [
                               "membre-inferieur-ampute"
                             ],
+                            "partieDeJambe": "jambe",
                             "localisation": "jambeG",
                             "passagere": true
                           }
@@ -6880,6 +7036,7 @@
                             "sequels": [
                               "membre-inferieur-ampute"
                             ],
+                            "partieDeJambe": "jambe",
                             "localisation": "jambeD",
                             "passagere": true
                           }
@@ -7255,6 +7412,7 @@
                                       "sequels": [
                                         "membre-inferieur-ampute"
                                       ],
+                                      "partieDeJambe": "jambe",
                                       "localisation": "jambeG",
                                       "passagere": true
                                     }
@@ -7352,6 +7510,7 @@
                                       "sequels": [
                                         "membre-inferieur-ampute"
                                       ],
+                                      "partieDeJambe": "jambe",
                                       "localisation": "jambeD",
                                       "passagere": true
                                     }
@@ -11221,7 +11380,8 @@
                         }
                       }
                     }
-                  ]
+                  ],
+                  "sansEcheance": true
                 }
               ]
             }
@@ -13171,7 +13331,7 @@
                             "who": "target",
                             "what": "group",
                             "ref": {
-                              "id": "peau-verte"
+                              "id": "orcs-et-gobelins"
                             }
                           },
                           {
@@ -21946,6 +22106,7 @@
                     "sequels": [
                       "membre-inferieur-ampute"
                     ],
+                    "partieDeJambe": "jambe",
                     "localisation": "jambeG",
                     "passagere": true
                   }
@@ -21967,6 +22128,7 @@
                     "sequels": [
                       "membre-inferieur-ampute"
                     ],
+                    "partieDeJambe": "jambe",
                     "localisation": "jambeD",
                     "passagere": true
                   }
@@ -22046,6 +22208,7 @@
                                         "sequels": [
                                           "membre-inferieur-ampute"
                                         ],
+                                        "partieDeJambe": "jambe",
                                         "localisation": "jambeG",
                                         "passagere": true,
                                         "durationDays": {
@@ -22063,6 +22226,7 @@
                                         "sequels": [
                                           "membre-inferieur-ampute"
                                         ],
+                                        "partieDeJambe": "jambe",
                                         "localisation": "jambeD",
                                         "passagere": true,
                                         "durationDays": {

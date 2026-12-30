@@ -18,7 +18,7 @@ export const eauxProfondes = memoParIdentite((cat: Catalogue): ReadonlySet<strin
 /** `c` tient à flot sans Test : une Augmentation suffit. LDB 09 l.374 ; CRB 032 l.47 */
 export function saitNager(c: Combatant, cat: Catalogue): boolean {
   const nage = regleDeNage(cat);
-  return !!nage && augmentationsDe(c, nage.competence, cat) > 0;
+  return !!nage && augmentationsDe(c, nage.skill, cat) > 0;
 }
 
 /** Les eaux qu'ouvre la nage à un corps, hors des `sols` qui lui sont ouverts, et ce que coûte d'y entrer ; `undefined` sans
@@ -40,5 +40,5 @@ export const seNoie = (c: Combatant, cat: Catalogue): boolean => !!c.dansLEau &&
 /** Le sujet `sujet` d'un Test de `c`, la nage à la place des Compétences qu'elle remplace dans l'eau. LDB 09 l.376 ; CRB 032 l.47 */
 export function sujetDansLEau<T extends SujetDuJet>(c: Combatant, sujet: T, cat: Catalogue): T {
   const nage = c.dansLEau ? regleDeNage(cat) : undefined;
-  return nage?.remplace.some((id) => id === sujet.skill?.id) ? { ...sujet, skill: { id: nage.competence.id }, characteristic: undefined } : sujet;
+  return nage?.remplace.some((id) => id === sujet.skill?.id) ? { ...sujet, skill: { id: nage.skill.id }, characteristic: undefined } : sujet;
 }

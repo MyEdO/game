@@ -154,7 +154,7 @@ export function souffleDuType(
   const type = entreeDe('breathTypes', typeId, cat);
   const regles = type ? typesAppliques(type, cat) : [];
   const bypass = paIgnores(regles);
-  const degats = sansIndice ? type?.degats : undefined;
+  const degats = sansIndice ? type?.damage : undefined;
   const eprouve = regles.find((r) => r.testDesDegats);
   const sousTest = (touche: FluxDeManoeuvre): FluxDeManoeuvre => (eprouve?.testDesDegats
     ? enSequence([

@@ -25,12 +25,12 @@ const sauvetageSchema = structureDuDomaine(nommerChamps(z.strictObject({
 }), DE_LA_NAGE);
 
 export const nageSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  competence: ref('skill'),
+  skill: ref('skill'),
   remplace: refs('skill', { min: 1 }),
   coutDuPas: z.number().int().min(2),
   sauvetage: sauvetageSchema.optional(),
 }), {
-  competence: { label: 'Compétence de nage', hint: 'Une Augmentation tient à flot ; sans elle, on se noie' },
+  skill: { label: 'Compétence de nage', hint: 'Une Augmentation tient à flot ; sans elle, on se noie' },
   remplace: { label: 'Compétences remplacées', hint: 'Dans l’eau, la nage se teste à leur place' },
   coutDuPas: { label: 'Coût du pas', hint: 'Les cases de Mouvement que coûte une case d’eau' },
   sauvetage: { label: 'Sauvetage', hint: 'Absent, le livre n’en règle aucun' },

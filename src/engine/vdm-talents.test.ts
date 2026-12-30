@@ -133,7 +133,7 @@ describe('Assistant magique — Talent de familier de pouvoir (VDM 13 l.487)', (
   it('existe, Maxi 1, ancré au folio 186, sans ligne « Tests »', () => {
     const t = findTalentById('assistant-magique')!;
     expect(t.max).toBe(1);
-    expect(t.test).toBeNull();
+    expect(t.test).toBeUndefined();
     expect(t.source).toEqual({ book: 'vents-de-la-magie', page: 186 });
   });
 });

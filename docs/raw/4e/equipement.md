@@ -975,7 +975,7 @@ Un objet de Disponibilité *Unique* ne se vend pas ; il se fabrique comme un obj
 | Crochet | = | = | = |
 | Dents en bois | = | = | = |
 | Fausse jambe | = | = | = |
-| Faux pied | 8/– | 2 | Limitée |
+| Faux pied | = | = | = |
 | Merveille d'ingénierie | = | = | = |
 | Nez doré | = | = | = |
 | Œil de verre | = | = | = |

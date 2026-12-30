@@ -169,10 +169,10 @@ export const peurInfligeeSchema = structureDuDomaine(nommerChamps(z.strictObject
 /** L'ordre qu'une Compétence dicte à qui a peur de son porteur (`combatSubstitute`, rôle d'attaque), et ce que l'obéir fait.
  *  LDB 09 l.207, l.287 */
 export const ordreAuxEffrayesSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  competence: ref('skill'),
+  skill: ref('skill'),
   effet: enumNomme({ lacherLArme: 'Lâcher son arme', fuir: 'Fuir, Brisé' }),
 }), {
-  competence: { label: 'Compétence' },
+  skill: { label: 'Compétence' },
   effet: { label: 'Ce que fait qui obéit' },
 }), { raison: 'l’ordre qu’une règle dicte à qui a peur : seul le def des Règles la compose', ticket: 6960 });
 

@@ -189,7 +189,7 @@ export function opDeLaSource(get: Get, battle: BattleState | null, cibles: reado
  *  Test raté, `tenu` faux, ceux que son Intimidation effrayait ne le craignent plus (`leveSurEchec`). LDB 09 l.207, l.287 */
 export function jouerLOrdre(get: Get, set: SetFn, battle: BattleState, mover: Combatant, action: IdDIntimidation, ordre: NonNullable<EntreeDuDataset<'regles'>['ordre']>, cibles: readonly Combatant[], tenu: boolean): EntreeDuJournal[] {
   const cat = get().catalogue;
-  const leve = entreeDe('skills', ordre.competence.id, cat)?.combatSubstitute?.leveSurEchec;
+  const leve = entreeDe('skills', ordre.skill.id, cat)?.combatSubstitute?.leveSurEchec;
   if (!tenu) return leve ? cesserDEffrayer(get, battle, mover, leve.id) : [];
   const source = { kind: 'action' as const, id: action };
   const sol = crochetDuSol(get, set);

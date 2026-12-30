@@ -68,14 +68,14 @@ export const reglesDuCamp = (cat: Catalogue) => garanti(entreeDe('regles', 'camp
  *  tenter. Le Test du seul lieu de tous se soutient ; les autres, chacun le sien, non. LDB 09 l.554 ; LDB 12 l.189 ;
  *  CRB 030 l.25, l.31 ; MyEdO/game#6112 */
 function etapeDuCamp(candidats: Combatant[], chaine: ChaineDuCamp, cat: Catalogue): BuiltCascadeStep | undefined {
-  const { difficultes, materielCompense } = reglesDuCamp(cat);
+  const { difficulties, materielCompense } = reglesDuCamp(cat);
   const cueillette = chaine.abrites !== undefined;
   const id = `j${chaine.day}-${chaine.campeurs[0]}-${chaine.testes.length + 1}`;
   return monoStep({
     ...(cueillette
       ? { id: `cueillette-${id}`, kind: 'cueillette', label: t('step.cueillette'), icon: 'repos/campement', stake: stakeRef('nuit', 'cueillette', undefined, cat) }
       : { id: `campement-${id}`, kind: 'campement', label: t('step.campement'), icon: 'repos/campement', stake: stakeRef('nuit', 'abri-de-fortune', undefined, cat) }),
-    difficulty: difficultes[chaine.rudesse] ?? regle('campement-difficulte', cat),
+    difficulty: difficulties[chaine.rudesse] ?? regle('campement-difficulte', cat),
     groupe: { membres: candidats, ...(cueillette || !materielCompense ? { sansSoutien: true } : {}) }, test: SURVIE,
     cadreDuTest: { activite: { id: cueillette ? 'approvisionnement' : 'monter-camp', milieux: chaine.milieux } }, meta: { ...chaine } }, cat);
 }

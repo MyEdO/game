@@ -1436,7 +1436,7 @@
       "note": "LDB 09 l.287"
     },
     "ordre": {
-      "competence": {
+      "skill": {
         "id": "intimidation"
       },
       "effet": "lacherLArme"
@@ -1466,7 +1466,7 @@
       "note": "LDB 09 l.287"
     },
     "ordre": {
-      "competence": {
+      "skill": {
         "id": "intimidation"
       },
       "effet": "fuir"
@@ -1496,7 +1496,7 @@
       "note": "LDB 09 l.207-209"
     },
     "ordre": {
-      "competence": {
+      "skill": {
         "id": "dressage"
       },
       "effet": "fuir"
@@ -1741,7 +1741,7 @@
       "note": "LDB 09 l.554"
     },
     "camp": {
-      "difficultes": {
+      "difficulties": {
         "difficile": "intermediaire",
         "extreme": "difficile"
       }
@@ -1771,7 +1771,7 @@
           "note": "CRB 030 l.31"
         },
         "camp": {
-          "difficultes": {
+          "difficulties": {
             "clement": "intermediaire",
             "difficile": "difficile",
             "extreme": "tresDifficile"
@@ -6904,7 +6904,7 @@
       "note": "LDB 09 l.372-376"
     },
     "nage": {
-      "competence": {
+      "skill": {
         "id": "natation"
       },
       "remplace": [
@@ -6937,7 +6937,7 @@
           "note": "CRB 032 l.45-49"
         },
         "nage": {
-          "competence": {
+          "skill": {
             "id": "natation"
           },
           "remplace": [

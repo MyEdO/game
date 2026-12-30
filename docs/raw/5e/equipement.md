@@ -301,7 +301,7 @@ Chaque Item Quality double le prix listé et baisse la Disponibilité d'un cran 
 | Pièce | Où | PA | Enc | Prix |
 |---|---|---|---|---|
 | **Cuir** | | | | |
-| Coiffe de cuir (la calotte du Livre de base) | = | = | = | = |
+| Coiffe de cuir | = | = | = | = |
 | Veste de cuir | = | = | = | = |
 | Justaucorps de cuir | = | = | = | = |
 | Jambières de cuir | = | = | = | = |
@@ -717,7 +717,7 @@ Table MAGICAL ITEMS : `CRB 099 l.13-18`.
 | Crochet | = | = | = |
 | Dents en bois | = | = | = |
 | Fausse jambe | = | = | = |
-| Faux pied | 8/– | 2 | Limitée |
+| Faux pied | = | = | = |
 | Nez doré | = | = | = |
 | Œil de verre | = | = | = |
 

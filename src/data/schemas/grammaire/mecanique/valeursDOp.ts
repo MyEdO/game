@@ -272,14 +272,14 @@ const DU_CAMP = { raison: 'la nuit au camp de chaque cœur : seul le def des rè
 /** La nuit au camp : la Difficulté de son Test selon la rudesse du temps, `clement` absent la laissant à la table, et, au
  *  camp d'un seul lieu pour tous, les campeurs sans matériel que le Test compense. LDB 09 l.554 ; CRB 030 l.31 */
 export const campSchema = structureDuDomaine(nommerChamps(z.strictObject({
-  difficultes: structureDuDomaine(nommerChamps(z.strictObject({ clement: difficultySchema.optional(), difficile: difficultySchema, extreme: difficultySchema }), {
+  difficulties: structureDuDomaine(nommerChamps(z.strictObject({ clement: difficultySchema.optional(), difficile: difficultySchema, extreme: difficultySchema }), {
     clement: { label: 'Temps clément', hint: 'Absent : la règle optionnelle « Camp : Difficulté du Test de Survie en extérieur »' },
     difficile: { label: 'Temps difficile' },
     extreme: { label: 'Temps extrême' },
   }), DU_CAMP),
   materielCompense: quantiteDuTestSchema.optional(),
 }), {
-  difficultes: { label: 'Difficulté', hint: 'La Difficulté du Test de Survie en extérieur selon la rudesse du temps' },
+  difficulties: { label: 'Difficulté', hint: 'La Difficulté du Test de Survie en extérieur selon la rudesse du temps' },
   materielCompense: { label: 'Matériel compensé', hint: 'Un seul Test trouve l’abri de tous, et compense à tant de campeurs la tente ou le sac de couchage qui leur manque ; vide : chaque campeur fait son Test, qui abrite et nourrit une personne par DR' },
 }), DU_CAMP);
 
