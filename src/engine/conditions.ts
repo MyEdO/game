@@ -57,6 +57,18 @@ import {
 import type { Status } from './money';
 import { conditionLockCtx } from './actorView';
 import { tickPenitence, tickRound, tickTurn, type Duration } from './duration';
+import {
+  attendSaDate,
+  aUneDuree,
+  aUneDureeDHorloge,
+  daterLInstance,
+  dureeDeLInstance,
+  echeanceDuPion,
+  garderLaPlusLongue,
+  pionLieEchu,
+  type DureeDeLaPose,
+  type PionLie,
+} from './dureeDesEtats';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import {
   collectionDuCatalogue,
@@ -412,13 +424,9 @@ export type PoseDEtat = Pick<ConditionInstance, 'derivedFrom'> & Omit<Entrave, '
   /** La pose est la fatigue de la Surcharge elle-même (`applyTravelFatigue`). LDB 61 l.33 */
   deLaSurcharge?: true;
 };
-/** La durée d'une pose, que son fait porte. */
-export type DureeDeLaPose = { roundsLeft: number } | { depuis: number; minutes: number } | { finDeRencontre: true };
 /** Ce que dit une pose au-delà de son État et de son compte. */
 export type ModalitesDePose = { pose?: Omit<PoseDEtat, 'derivedFrom' | 'source'>; duree?: DureeDeLaPose; source?: SourceDuFait };
 
-/** La durée `d` d'une pose, à l'échéance que porte l'instance (`untilTime`). */
-const dureeDeLInstance = (d: DureeDeLaPose | undefined) => (d && 'depuis' in d ? { untilTime: d.depuis + d.minutes } : d);
 /** La durée `d` d'une pose, telle que son fait la dit. */
 const dureeDuFait = (d: DureeDeLaPose): DureeDuFait =>
   ('roundsLeft' in d ? { rounds: d.roundsLeft } : 'minutes' in d ? { minutes: d.minutes } : { rencontre: true });
@@ -493,29 +501,9 @@ const compteDepuis = (portant: string, id: string, cat: Catalogue): boolean =>
     return !!porte && (porte.kind === 'all' ? porte.of : [porte]).some((c) => c.kind === 'compare' && 'etat' in c.subject && c.subject.etat === id);
   });
 
-/** L'échéance que la durée `d` donne à chacun des pions qu'elle pose, `undefined` sans Rounds ni horloge. LDB 18 l.74 ; CRB 038 l.117 */
-const echeanceDuPion = (d: DureeDeLaPose | undefined): Pick<PionLie, 'jusquA' | 'roundsLeft'> | undefined =>
-  (!d || 'finDeRencontre' in d ? undefined : 'depuis' in d ? { jusquA: d.depuis + d.minutes } : { roundsLeft: d.roundsLeft });
-
 /** Le verrou que `pose` met sur chacun de ses pions, `undefined` sans verrou. CRB 038 l.114, l.170, l.172 */
 const verrouDuPion = ({ lockedUntil, unlockBy, deverrouillerSeulement }: PoseDEtat): Pick<PionLie, 'lockedUntil' | 'unlockBy' | 'deverrouillerSeulement'> | undefined =>
   (lockedUntil || unlockBy ? { ...(lockedUntil && { lockedUntil }), ...(unlockBy && { unlockBy, ...(deverrouillerSeulement && { deverrouillerSeulement }) }) } : undefined);
-
-/** L'instance `inst`, reposée pour `duree`, dure la plus longue des deux : sans durée, puis l'horloge, puis la rencontre, puis les Rounds.
- *  LDB 16 l.115 */
-function garderLaPlusLongue(inst: ConditionInstance, duree: ReturnType<typeof dureeDeLInstance>): void {
-  const { roundsLeft, untilTime, finDeRencontre } = inst;
-  if (roundsLeft == null && untilTime == null && !finDeRencontre) return;
-  delete inst.roundsLeft;
-  delete inst.untilTime;
-  delete inst.finDeRencontre;
-  if (!duree) return;
-  const horloges = [untilTime, 'untilTime' in duree ? duree.untilTime : undefined].filter((x) => x != null);
-  const rounds = [roundsLeft, 'roundsLeft' in duree ? duree.roundsLeft : undefined].filter((x) => x != null);
-  if (horloges.length) inst.untilTime = Math.max(...horloges);
-  else if (finDeRencontre || 'finDeRencontre' in duree) inst.finDeRencontre = true;
-  else inst.roundsLeft = Math.max(...rounds);
-}
 
 /** L'entrave que la pose de `sourceId` donne à ses pions, `undefined` si elle n'oppose rien. LDB 16 l.66 */
 function entraveDeLaPose({ escapeStrength, escapeThreshold, entangleOnFail, struggleDamage }: PoseDEtat, sourceId: string | null): Entrave | undefined {
@@ -737,7 +725,6 @@ export function pionsRetirables(c: Combatant, name: string, parSaSource = false,
   return parSaSource ? existing.value : Math.max(0, natifs(existing) - nombreProtege(existing, c, cat, parLeRepos));
 }
 
-type PionLie = NonNullable<ConditionInstance['pionsLies']>[number];
 const natifs = (inst: ConditionInstance) => inst.value - (inst.derivedFrom?.stacks ?? 0);
 /** Le pion `p` a-t-il sa propre suite (échéance, verrou, main, arme, Critique), au-delà de sa seule provenance ? */
 const aSaSuite = ({ rang: _rang, source: _source, magique: _magique, blesse: _blesse, regenerable: _regenerable, ...suite }: PionLie): boolean => Object.keys(suite).length > 0;
@@ -816,7 +803,7 @@ function lierLePionUnique(inst: ConditionInstance, source: EffectSource | undefi
 /** Le pion `p` résiste-t-il à un retrait ? Une échéance tient seule un pion de Blessure critique, et tout pion au repos.
  *  CRB 038 l.111-117 ; CRB 028 l.214 ; CRB 042 l.93-95 */
 function protege(p: PionLie, c: Combatant, cat: Catalogue, parLeRepos: boolean): boolean {
-  return (p.jusquA != null && (parLeRepos || p.critiqueId != null)) || (p.roundsLeft != null && p.critiqueId != null) || p.unlockBy != null || (!!p.lockedUntil && !evalCondition(p.lockedUntil, conditionLockCtx(c, cat), cat));
+  return (aUneDureeDHorloge(p) && (parLeRepos || p.critiqueId != null)) || (p.roundsLeft != null && p.critiqueId != null) || p.unlockBy != null || (!!p.lockedUntil && !evalCondition(p.lockedUntil, conditionLockCtx(c, cat), cat));
 }
 
 function nombreProtege(inst: ConditionInstance, c: Combatant, cat: Catalogue, parLeRepos = false): number {
@@ -897,8 +884,12 @@ export function armeTientUnPion(combattants: readonly Combatant[], uid: string):
   return combattants.some((c) => c.conditions.some((x) => x.pionsLies?.some((p) => p.armeQuiEntrave === uid)));
 }
 
-/** Un pion lié dont l'échéance d'horloge est atteinte à la minute `a`. */
-export const pionLieEchu = (a: number) => (p: PionLie): boolean => p.jusquA != null && p.jusquA <= a;
+/** Date à la minute `depuis` les durées d'horloge que `c` a reçues sans l'heure (`minutesADater`) ; rend s'il en portait une. */
+export function daterLesDurees(c: Combatant, depuis: number): boolean {
+  if (!c.conditions.some(attendSaDate)) return false;
+  for (const x of inscriptible(c).conditions) daterLInstance(x, depuis);
+  return true;
+}
 
 /** Retire les pions dont l’échéance individuelle est atteinte à la minute donnée. */
 export function echoirPionsLies(c: Combatant, a: number, journal: Applique, cat: Catalogue = catalogueDuProcessus()): void {
@@ -912,7 +903,7 @@ type PorteeDuRetrait = 'natifs' | 'parLeRepos' | 'parLeReposEprouve' | 'verrouCo
 
 const auRepos = (portee: PorteeDuRetrait): boolean => portee === 'parLeRepos' || portee === 'parLeReposEprouve';
 
-function retireEtat(c: Combatant, name: string, value: number, portee: PorteeDuRetrait, a: Applique, cat: Catalogue, ctx?: OpsCtx): void {
+function retireEtat(c: Combatant, name: string, value: number, portee: PorteeDuRetrait, a: Applique, cat: Catalogue): void {
   const existing = inscriptible(c).conditions.find((x) => x.id === name);
   const libres = Math.min(value, pionsRetirables(c, name, portee === 'parSaSource', cat, auRepos(portee), portee === 'parLeReposEprouve'));
   if (!existing) return;
@@ -926,27 +917,32 @@ function retireEtat(c: Combatant, name: string, value: number, portee: PorteeDuR
     const sansSonEtat = (e: ActiveEffect) => e.tantQueEtat === name && !e.flowAtExpiry;
     if (c.activeEffects?.some(sansSonEtat)) c.activeEffects = c.activeEffects.filter((e) => !sansSonEtat(e)); // CRB 070 l.448
     const sansSuite = portee === 'parSaSource' && existing.derivedFrom?.sansSuite;
-    sortirEtats(c, [name], avant, () => !sansSuite, a, cat, ctx);
+    sortirEtats(c, [name], avant, () => !sansSuite, a, cat);
   }
   // POINT UNIQUE de retrait d'État → une Blessure critique dont tous les États associés sont tombés
   // est GUÉRIE (LDB 18 l.304) : octroie la cicatrice post-guérison (Blessure spectaculaire / Nez cassé, l.61/72).
   a.push(...settleHealedCriticals(c, cat), ...solderLesCritiques(c, cat));
 }
 
-/** Les ops que joue la sortie de `id` sur un porteur qui portait `portes` juste avant : `EtatData.aLaSortie`, hors
- *  la pose dont l'`unlessCondition` est portée. #4993 */
+/** Les ops que joue la sortie de `id` sur un porteur qui portait `portes` juste avant : `EtatData.aLaSortie`, dont chaque
+ *  pose juge sur `portes` son `unlessCondition`. #4993 */
 function opsDeSortie(id: string, portes: ReadonlySet<string>, cat: Catalogue): GameOp[] {
-  return (entreeDe('etats', id, cat)?.aLaSortie ?? []).filter((o) => !(o.op === 'condition' && o.unlessCondition && portes.has(o.unlessCondition.id)));
+  const ops: readonly GameOp[] = entreeDe('etats', id, cat)?.aLaSortie ?? [];
+  return ops.flatMap((o): GameOp[] => {
+    if (o.op !== 'condition' || !o.unlessCondition) return [o];
+    const { unlessCondition, ...pose } = o;
+    return portes.has(unlessCondition.id) ? [] : [pose];
+  });
 }
 
-/** Aucun objet ne naît d'une sortie jouée hors de tout contexte d'op. */
-const SANS_FABRIQUE: FabriqueDId = () => { throw new Error('sortie d’État : une op qui crée un objet exige le contexte de son retrait'); };
+/** Aucun objet ne naît d'une sortie d'État : le schéma d'`EtatData.aLaSortie` refuse l'op qui en forge un (`estOpQuiForge`). #5101 */
+const SANS_FABRIQUE: FabriqueDId = () => { throw new Error('sortie d’État : aucune op n’y crée d’objet'); };
 
 /** LA SORTIE des États `ids`, dont la dernière instance vient de quitter `c`, qui portait `portesAvant` : la
  *  conséquence que chacun déclare (`opsDeSortie`) est jouée (`applyOps`), ses faits émis dans `a`, hors la pose que `garde`
- *  refuse au porteur ; `ctx` : l'op qui retire et son heure, sans laquelle une pose reste sans échéance.
+ *  refuse au porteur ; la durée d'horloge d'une pose attend la prochaine avance (`daterLesDurees`).
  *  LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 07 l.11 ; TT 04 l.221. */
-function sortirEtats(c: Combatant, ids: readonly string[], portesAvant: ReadonlySet<string>, garde: (x: ConditionInstance) => boolean, a: Applique, cat: Catalogue, ctx?: OpsCtx): void {
+function sortirEtats(c: Combatant, ids: readonly string[], portesAvant: ReadonlySet<string>, garde: (x: ConditionInstance) => boolean, a: Applique, cat: Catalogue): void {
   for (const id of ids) {
     // Main ensanglantée (AA 07 l.117) : les gates de main (op `handGate`) durent « tant que vous êtes sous
     // l'effet de cet État ».
@@ -956,13 +952,8 @@ function sortirEtats(c: Combatant, ids: readonly string[], portesAvant: Readonly
     }
     if (id === COND.inconscient) delete c.roundsAvantMortParCritiques; // CRB 038 l.92
     for (const op of opsDeSortie(id, portesAvant, cat)) {
-      if (op.op === 'condition') {
-        if (!garde({ id: op.id.id, value: 1 })) continue;
-        if (ctx?.now === undefined) { a.push(...poserLEtat(c, op.id.id, 1, cat, { auteur: null, ...(etatReserveALaMagie(c, id, cat) && { pose: { magique: true } }) })); continue; }
-      }
-      a.push(...applyOps(c, [op], {
-        idNeuf: ctx?.idNeuf ?? SANS_FABRIQUE, resolveTrapping: ctx?.resolveTrapping, now: ctx?.now, auteurId: null, source: { kind: 'etat', id }, catalogue: cat,
-      }));
+      if (op.op === 'condition' && !garde({ id: op.id.id, value: 1 })) continue;
+      a.push(...applyOps(c, [op], { idNeuf: SANS_FABRIQUE, auteurId: null, source: { kind: 'etat', id }, catalogue: cat }));
     }
   }
 }
@@ -1038,11 +1029,10 @@ export function poserLEtat(c: Combatant, id: string, n: number, cat: Catalogue, 
 /** Le retrait de `n` pions de l'État `id` de `c`, ou de tous (`'tous'`), à la `portee` du retrait : son fait, à la
  *  `source` qui le cause, puis les suites de sortie. Le fait porte `tous` quand `c` ne porte plus l'État. Le premier
  *  retrait d'un État au retrait différé (`retraitDiffere`) n'ôte rien et consomme le différé. Les États de `c` déclarés
- *  retirés avec `id` (`EtatData.retireAvec`) partent tout entiers au même geste, que `c` porte `id` ou non. `ctx` : le contexte
- *  de l'op qui retire, que joue la sortie (`aLaSortie`).
+ *  retirés avec `id` (`EtatData.retireAvec`) partent tout entiers au même geste, que `c` porte `id` ou non.
  *  CRB 115 l.62 ; CRB 042 l.33 ; EER 084 l.77-85 */
 export function retirerLEtat(
-  c: Combatant, id: ConditionId, n: number | 'tous', cat: Catalogue, source?: SourceDuFait, portee: Exclude<PorteeDuRetrait, 'parSaSource'> = 'natifs', ctx?: OpsCtx,
+  c: Combatant, id: ConditionId, n: number | 'tous', cat: Catalogue, source?: SourceDuFait, portee: Exclude<PorteeDuRetrait, 'parSaSource'> = 'natifs',
 ): Applique {
   const avec = c.conditions.filter((x) => entreeDe('etats', x.id, cat)?.retireAvec?.some((e) => e === id)).map((x) => x.id);
   const vises = [id, ...avec].filter((vise) => {
@@ -1055,7 +1045,7 @@ export function retirerLEtat(
   const faits = faitsDesPoses(c, vises, () => {
     for (const vise of vises) {
       const pions = ote(vise);
-      retireEtat(c, vise, pions === 'tous' ? pionsPortes(c, vise) : pions, portee, suites, cat, ctx);
+      retireEtat(c, vise, pions === 'tous' ? pionsPortes(c, vise) : pions, portee, suites, cat);
     }
   });
   return [...faits.map((f) => entreeDeFait(c, ote(f.id) === 'tous' && !porteEtat(c, f.id) ? { ...f, tous: true } : f, source)), ...suites];
@@ -1262,11 +1252,11 @@ function reconcilierEtatsDerives(c: Combatant, cat: Catalogue, maintenant: numbe
   return sortie;
 }
 
-/** `c` dort : son Inconscient porte une durée (`roundsLeft`/`untilTime`) et il a des Blessures. Lu par le réveil à
+/** `c` dort : son Inconscient porte une durée (`aUneDuree`) et il a des Blessures. Lu par le réveil à
  *  l'attaque. LDB 47 l.269 ; LDB 72 l.18 */
 export function isMagicallyAsleep(c: Combatant): boolean {
   const inc = c.conditions.find((x) => x.id === COND.inconscient);
-  return !!inc && (inc.roundsLeft != null || inc.untilTime != null) && c.wounds.current > 0;
+  return !!inc && aUneDuree(inc) && c.wounds.current > 0;
 }
 
 /** Ce qu'un `testMod` lit du Test pour sa portée (`porteeDuTestMod`). */
@@ -2502,7 +2492,7 @@ function faitsDesPoses(c: Combatant, ids: readonly ConditionId[], poser: () => v
 export function reprendreConnaissance(c: Combatant, a: Applique, source: SourceDuFait | undefined, cat: Catalogue = catalogueDuProcessus()): void {
   const inc = c.conditions.find((x) => x.id === COND.inconscient);
   if (!inc || isConditionLocked(inc, c, cat)) return;
-  if ((inc.roundsLeft != null || inc.untilTime != null) && regimeDesBlessures(cat).regime === 'crb') return;
+  if (aUneDuree(inc) && regimeDesBlessures(cat).regime === 'crb') return;
   a.push(...retirerLEtat(c, COND.inconscient, inc.value, cat, source));
 }
 
