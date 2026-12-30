@@ -66,7 +66,6 @@ function racineCgroupLinux() {
 
 export const CONTRATS_DE_DERIVATION = [
   { fonction: racineCgroupLinux, namespace: '/sys/fs/cgroup' },
-  { fonction: dossierDuPartage, namespace: '/tmp' },
 ]
 
 /** Cache de fichiers du cgroup mémoire de ce processus, en octets : `inactive_file + active_file` de
@@ -453,15 +452,6 @@ export const VARIABLE_ZONE = 'WFRP_TEST_ZONE'
 /** La variable des essais que le push écarte (`essaisEcartes`, scripts/test/essaisEcartes.mjs), séparés d'une espace :
  *  la tranche se prend dans la suite sans eux ; absente ou vide, dans la suite entière. */
 export const VARIABLE_ECARTES = 'WFRP_TEST_ECARTES'
-
-/** La variable du dossier où les workers d'un lancement se partagent ce que l'un a déjà fait : les compositions de jeu jugées et
- *  les départs de campagne (`src/hote/partageSurDisque.testkit.ts`), effacé avec l'atelier du lanceur (#5041). */
-export const VARIABLE_PARTAGE = 'WFRP_TESTS_PARTAGE'
-
-/** Ce dossier, hors de l'arbre, lu par un worker ; absent hors du lanceur de la suite. */
-export function dossierDuPartage() {
-  return process.env[VARIABLE_PARTAGE]
-}
 
 /** Partie demandée : `null` quand la variable est ABSENTE, `{ i, k }` pour `i/K` avec 1 ≤ i ≤ K, sinon
  *  `{ refus }` nommé. Une valeur vide est MAL FORMÉE, jamais absente. */

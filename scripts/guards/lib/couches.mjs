@@ -122,7 +122,7 @@ export const COUCHES = Object.freeze({
   },
   hote: {
     ...DROITS_D_HOTE, importe: [...DROITS_D_HOTE.importe, 'data', 'schemas'],
-    outillage: { 'src/hote/partageSurDisque.testkit.ts': ['scripts/test/partition.mjs'] },
+    outillage: { 'src/hote/partageSurDisque.testkit.ts': ['scripts/test/partage.mjs'] },
   },
   texte: { dossier: 'hotes/texte', ...DROITS_DES_HOTES },
   immersion: {

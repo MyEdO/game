@@ -9,8 +9,6 @@ export const JEUNE_ESPACE_MO: number;
 /** Délai d'un test Vitest, en ms — paramètre de BANC documenté dans `partition.mjs`. */
 export const DELAI_DE_TEST_MS: number;
 export const VARIABLE_PARTIE: 'WFRP_TEST_PARTIE';
-/** Le dossier que les workers d'un lancement se partagent (`VARIABLE_PARTAGE`) ; absent hors du lanceur de la suite. */
-export function dossierDuPartage(): string | undefined;
 /** Environnement d'un fichier de test — documenté dans `partition.mjs`. */
 export function environnementDe(code: string, defaut?: string): string;
 /** Groupement stable par environnement — documenté dans `partition.mjs` (#3412). */

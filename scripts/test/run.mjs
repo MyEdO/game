@@ -23,7 +23,6 @@ import {
   porteBilan,
   refusDePartie,
   trancher,
-  VARIABLE_PARTAGE,
   VARIABLE_PARTIE,
   VARIABLE_ECARTES,
   VARIABLE_ZONE,
@@ -38,6 +37,7 @@ import {
   ateliersMorts,
   nomDAtelier,
 } from './partition.mjs'
+import { VARIABLE_PARTAGE } from './partage.mjs'
 import { refusOutillageLocal } from '../outillage-local.mjs'
 import { IDENTITE_MESUREE } from './identiteMesuree.mjs'
 import { prendreVerrouAsync, tenantEnUneLigne } from './verrou.mjs'
