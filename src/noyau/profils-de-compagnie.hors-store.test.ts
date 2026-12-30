@@ -244,7 +244,7 @@ describe('le pilotage d’une compagnie', () => {
       }
     };
     expect(lire({ pillards: PROFIL }), 'profil déclaré : pilotage gardé, rien de retiré').toEqual([pilotee, null]);
-    expect(lire({})).toEqual([bande, { regles: [], etats: [], groupes: [], entrees: {}, profils: ['pillards'] }]);
+    expect(lire({})).toEqual([bande, { regles: [], etats: [], groupes: [], entrees: {}, profils: ['pillards'], journal: [] }]);
   });
 });
 
