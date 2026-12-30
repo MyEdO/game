@@ -257,6 +257,7 @@ const OUTILS = new Set([
   'portraitsDe',
   'poseDuSymbole',
   'poserLEcran',
+  'poserLeDessin',
   'poserLImpression',
   'poserLeDialogue',
   'poserLeTheme',

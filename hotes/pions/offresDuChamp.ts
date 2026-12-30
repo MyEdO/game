@@ -2,10 +2,11 @@
  * LES OFFRES DU CHAMP DE BATAILLE (MyEdO/game#7930) : ce que l'actif peut faire d'une porte, d'une paroi, d'un vide ou d'une entité, posé dans le calque des pions, là où il se tient.
  */
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
-import type { GesteDuNoyau } from '../../src/noyau';
-import { gestesDAreteDuTour, portesDuTour, type CombattantProjete } from '../../src/hote/projection';
+import { gestesDAreteDuTour, portesDuTour, type GesteDArete } from '../../src/hote/gestesDuChamp';
+import type { CombattantProjete } from '../../src/hote/projection';
 import { joue, type DessinsDeLHote } from '../kit/elements';
 import { esc, rond } from '../kit/kit';
+import { poserLeDessin } from '../kit/pose';
 import { hauteurDeLaFigurine } from './figures';
 import { ECHELLE_DES_FIGURINES, placeDuPion, type SolDuCombat } from './plateau';
 
@@ -29,24 +30,26 @@ export function offrirLesPortes(calque: HTMLElement, sol: SolDuCombat, etat: Par
 }
 
 /** Le dessin d'un geste d'arête : la porte, ou le franchissement qu'il joue. */
-const dessinDuGeste = ({ verbe, args }: GesteDuNoyau): string =>
+const dessinDuGeste = ({ verbe, args }: GesteDArete['geste']): string =>
   verbe === 'actionnerLaPorte' ? 'outil-de-carte/porte' : args[1] === 'escalade' ? 'action/escalader' : args[1] === 'chute' ? 'action/sauter-en-bas' : 'ressource/mouvement';
 
 /** Offre au clic, dans le calque `calque` du plateau `sol`, chaque geste que le mobile du tour joue sur une arête de la grille
  *  (`gestesDAreteDuTour`) : ses ronds sur la case d'en face, à la hauteur du mobile, chacun nommé en bulle. */
 export function offrirLesAretes(calque: HTMLElement, sol: SolDuCombat, etat: Parameters<typeof gestesDAreteDuTour>[0], dessins: Pick<DessinsDeLHote, 'icone'>): void {
-  const parArete = new Map<string, HTMLElement>();
-  for (const { libelle, geste, de, vers, refus } of gestesDAreteDuTour(etat)) {
-    const cle = `${vers.x},${vers.y}`;
-    let el = parArete.get(cle);
-    if (!el) {
-      parArete.set(cle, el = document.createElement('div'));
-      el.className = 'pastilles-entite gestes-d-arete';
-      const [px, py] = sol.centre(de.x, de.y, 1, de.z ?? 0), [ax, ay] = sol.pied(de.x, de.y, 1), [bx, by] = sol.pied(vers.x, vers.y, 1);
-      Object.assign(el.style, { left: `${px + bx - ax}px`, top: `${py + by - ay}px` });
-      calque.append(el);
-    }
-    el.insertAdjacentHTML('beforeend', rond(dessins.icone(dessinDuGeste(geste)), esc(libelle), refus === null ? joue({ type: geste.verbe, args: geste.args }) : '', 'petit', { ferme: refus !== null, bulle: esc(refus ?? libelle) }));
+  const parArete = new Map<string, GesteDArete[]>();
+  for (const g of gestesDAreteDuTour(etat)) {
+    const cle = `${g.vers.x},${g.vers.y}`;
+    parArete.set(cle, [...parArete.get(cle) ?? [], g]);
+  }
+  for (const gestes of parArete.values()) {
+    const [{ de, vers }] = gestes;
+    const el = document.createElement('div');
+    el.className = 'pastilles-entite gestes-d-arete';
+    poserLeDessin(el, gestes.map(({ libelle, geste, refus }) =>
+      rond(dessins.icone(dessinDuGeste(geste)), esc(libelle), refus === null ? joue({ type: geste.verbe, args: geste.args }) : '', 'petit', { ferme: refus !== null, bulle: esc(refus ?? libelle) })).join(''));
+    const [px, py] = sol.centre(de.x, de.y, 1, de.z ?? 0), [ax, ay] = sol.pied(de.x, de.y, 1), [bx, by] = sol.pied(vers.x, vers.y, 1);
+    Object.assign(el.style, { left: `${px + bx - ax}px`, top: `${py + by - ay}px` });
+    calque.append(el);
   }
 }
 

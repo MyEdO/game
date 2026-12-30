@@ -31,6 +31,7 @@ import { poserLesInsecables } from '../kit/survols';
 import { combatAutomatique } from './cadence';
 import { tenirLeCombat } from './combatALEcran';
 import { idDuRang, montrerLaZone, poserLaMain, RANGS_A_JOUER, retirerLaMain } from './mainDuJoueur';
+import { poserCeQuiCache, retirerCeQuiCache } from './devantLesPions';
 import { offrirLesAretes, offrirLesPortes, porterLesOffresDuChamp } from './offresDuChamp';
 import { auDoigt, encore, montrerLaCase } from './toucherDesCases';
 import { cleDuJeu } from '../../src/hote/fenetreDeCombat';
@@ -60,7 +61,6 @@ import { OUVRIR_LE_MENU, rondDuMenu } from '../kit/ouverture';
 import {
   auxIdsPropres,
   bornesDuZoom,
-  CALQUES_DU_SOL,
   dessinerLePlateau,
   ECHELLE_DES_FIGURINES,
   ouvertureDuPlateau,
@@ -69,10 +69,10 @@ import {
   PLUS_PRES,
   poserALEchelle,
   TETE,
-  villeVueDeHaut,
   type SolDuCombat,
 } from './plateau';
-import { buste, CADRE, empriseDeLaFigurine, figurine, hauteurDeLaFigurine, jeton, teteDeLaFigurine } from './figures';
+import { CALQUES_DU_SOL, villeVueDeHaut } from './villeVueDeHaut';
+import { buste, figurine, hauteurDeLaFigurine, jeton, teteDeLaFigurine } from './figures';
 import { dessinDeLIcone } from '../../src/hote/icones';
 import { dessinsDeLaPage, gloserLeLivre, STOCKAGE_DE_LA_PAGE } from './page';
 import { gainDuSon, vitesseDuCombat } from '../../src/hote/preferences';
@@ -238,11 +238,6 @@ function poserLeSol(conteneur: HTMLElement, terrain: Pas['terrain'], avant: SolD
 /** Ce dont un pion hors du plan montré passe derrière les autres. */
 const RANGS_DU_PLAN = 1e6;
 
-/** Ce que le cadre d'une figurine descend sous son pied. */
-const CADRE_SOUS_LE_PIED = CADRE.hauteur + CADRE.y;
-/** La place de la jauge d'un pion et de sa marque d'actif au-dessus de sa tête (`.pv-fig`, `pions.css`), en unités de la figurine. */
-const JAUGE = { demi: 21, dessus: 42, dessous: 6 };
-
 /** Pose le pion `el` à sa `place`, à l'étage `z`. */
 function poserALaPlace(el: HTMLElement, place: ReturnType<typeof placeDuPion>, z: number) {
   Object.assign(el.dataset, { px: String(place.px), py: String(place.py), rang: String(place.rang), z: String(z) });
@@ -256,42 +251,6 @@ function poserAuPlan(sol: SolDuCombat, el: HTMLElement) {
   const horsPlan = sol.auPlan?.(Number(el.dataset.z)) === false;
   el.classList.toggle('hors-plan', horsPlan);
   el.style.zIndex = String(Number(el.dataset.rang) - (horsPlan ? RANGS_DU_PLAN : 0));
-}
-
-/** Les cadres posés devant les pions (`poserCeQuiCache`), par pion, et le dessin de chacun. */
-const devantures = new WeakMap<HTMLElement, { cadre: SVGSVGElement; dessin: string }>();
-
-/** Repasse sur le pion `el` du calque `calque`, posé sur `sol` à la case `pos`, ce qui s'y dresse devant lui
- *  (`SolDuCombat.devant`), à demi (`.devant`, `pions.css`), sans couvrir sa jauge ni sa marque d'actif. */
-function poserCeQuiCache(calque: HTMLElement, sol: SolDuCombat, el: HTMLElement, c: CombattantProjete, echelle: number, cle: string): void {
-  const [x, y, z] = c.pos!;
-  const { largeur, hauteur } = empriseDeLaFigurine(c);
-  const [px, py] = [Number(el.dataset.px), Number(el.dataset.py)];
-  const enBas = CADRE_SOUS_LE_PIED * echelle;
-  const boite = { x: px - (largeur * echelle) / 2, y: py + enBas - hauteur * echelle, largeur: largeur * echelle, hauteur: hauteur * echelle };
-  const dessin = sol.devant?.(x, y, c.empreinte, z, boite) ?? '';
-  const avant = devantures.get(el);
-  if (!dessin) {
-    avant?.cadre.remove();
-    devantures.delete(el);
-    return;
-  }
-  const cadre = avant?.cadre ?? document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  if (!avant) {
-    cadre.classList.add('devant');
-    cadre.setAttribute('aria-hidden', 'true');
-    calque.append(cadre);
-  }
-  if (avant?.dessin !== dessin) cadre.innerHTML = auxIdsPropres(dessin, cle);
-  devantures.set(el, { cadre, dessin });
-  cadre.setAttribute('viewBox', `${boite.x} ${boite.y} ${boite.largeur} ${boite.hauteur}`);
-  const tete = (hauteur - CADRE_SOUS_LE_PIED - hauteurDeLaFigurine(c)) * echelle;
-  const [g, d] = [boite.largeur / 2 - JAUGE.demi * echelle, boite.largeur / 2 + JAUGE.demi * echelle];
-  const [h, b] = [tete - JAUGE.dessus * echelle, tete - JAUGE.dessous * echelle];
-  Object.assign(cadre.style, {
-    left: `${boite.x}px`, top: `${boite.y}px`, width: `${boite.largeur}px`, height: `${boite.hauteur}px`, zIndex: el.style.zIndex,
-    clipPath: `path(evenodd, "M0,0H${boite.largeur}V${boite.hauteur}H0ZM${g},${h}H${d}V${b}H${g}Z")`,
-  });
 }
 
 /** Pose le pas `pas` dans le conteneur `conteneur` (un `.plateau`) : son plateau, redessiné si
@@ -311,7 +270,7 @@ export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine 
   plateau.suivre?.(pions.map((c) => c.pos!), pions.find((c) => c.id === pas.actif)?.pos ?? null);
   const figures = figuresDuCalque(calque);
   for (const [id, el] of figures) if (!pions.some((c) => c.id === id)) {
-    devantures.get(el)?.cadre.remove();
+    retirerCeQuiCache(el);
     el.remove();
   }
   for (const c of pions) {
