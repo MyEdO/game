@@ -2,6 +2,7 @@
 
 import { t } from '../../i18n';
 import type { Get, Set as SetFn } from '../flowTypes';
+import { voileDuLieu } from '../meteoDuLieu';
 import { type BattleState, type GesteDeSuite, type TourEnCours, cleDeTour, tourEnCoursDe } from '../etat';
 import type { Combatant } from '../../engine/types';
 import {
@@ -154,7 +155,7 @@ export function armerLaSuite(get: Get, set: SetFn, acteur: Combatant, geste: Ges
     const cible = inBattleId(battle, geste.cibleId);
     // Télégraphe (réticule + ligne — PLEINE en mêlée, pointillée au tir) pendant la pré-attaque :
     // même affordance que la visée du joueur, des deux côtés.
-    if (cible) set({ actorAim: { fromId: acteur.id, toId: cible.id, kind: firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, acteur, cible, geste.weaponUid, battle.combatants, undefined, undefined, get().catalogue).type === 'distance' ? 'tir' : acteur.chargedThisTurn ? 'charge' : 'melee' } });
+    if (cible) set({ actorAim: { fromId: acteur.id, toId: cible.id, kind: firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, acteur, cible, geste.weaponUid, battle.combatants, undefined, undefined, get().catalogue, false, voileDuLieu(get(), acteur)).type === 'distance' ? 'tir' : acteur.chargedThisTurn ? 'charge' : 'melee' } });
     bus.emit(EVT.SCENE_DIRTY);
   }
   const tenue = apresDeplacement ? Math.max(delai, beatHold(get, 'afterMove')) : delai;
@@ -209,7 +210,7 @@ function jouerLaSuite(get: Get, set: SetFn, acteurId: string, cle: string, n: nu
           maybeRunEnemyTurn(get, set); // celui du joueur reste le sien
           return;
         } // LDB 21 l.33
-        const arme = attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, acteur, cible, geste.pa, get().catalogue);
+        const arme = attackWeaponOf(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, acteur, cible, geste.pa, get().catalogue, voileDuLieu(get(), acteur));
         if (arme.type === 'melee' && distanceDeLAttaque(get(), acteur, cible, arme, get().catalogue) > reachTiles(arme, echelleDe(get().scene))) {
           journaliser(get, set, [entreeDeRefus({ motif: 'meleeOutOfRange' })], 'information', { actorId: acteur.id });
           if (geste.pa.fromCharge) set({ battle: { ...markActed(get, set), action: null } }); // LDB 15 l.35 ; VDM 27 l.122-129
@@ -267,7 +268,7 @@ function frapperParLeGeste(get: Get, set: SetFn, acteur: Combatant, cible: Comba
   const avant = etatDuGeste(get, acteur);
   const offre = offreDuGeste(get, acteur, geste.weaponUid);
   const arme = offre?.weaponUid ? undefined : geste.weaponUid;
-  const frappante = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, acteur, cible, geste.weaponUid, get().battle?.combatants, undefined, undefined, get().catalogue);
+  const frappante = firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, acteur, cible, geste.weaponUid, get().battle?.combatants, undefined, undefined, get().catalogue, false, voileDuLieu(get(), acteur));
   const effort = effortDeLIA(get, acteur, cible, frappante);
   poserLesReglages(get, acteur, [
     ...(arme ? [['cascade', 'arme', arme] satisfies ArgumentsDuReglage] : []),

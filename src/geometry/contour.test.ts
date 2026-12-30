@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aireOrientee, contourDuCouloir, contourDuNiveau, eventail, resteSansConvexes } from './contour';
+import { aireOrientee, contourDuCouloir, contourDuNiveau, dansLeContour, dansLeContourOuSonBord, eventail, resteSansConvexes } from './contour';
 
 const carre = (x: number, y: number, c: number) => [[x, y], [x + c, y], [x + c, y + c], [x, y + c]];
 const enPoints = (contour: readonly (readonly number[])[]) => contour.map(([x, y]) => ({ x, y }));
@@ -22,6 +22,18 @@ describe('resteSansConvexes', () => {
   it('interpole les attributs aux coupes', () => {
     const [reste] = resteSansConvexes([[0, 0, 0], [4, 0, 4], [4, 1, 4], [0, 1, 0]], [enPoints([[1, -1], [9, -1], [9, 9], [1, 9]])]);
     for (const [x, , attribut] of reste) expect(attribut).toBeCloseTo(x);
+  });
+});
+
+describe('dansLeContour, dansLeContourOuSonBord', () => {
+  const coude = enPoints([[0, 0], [4, 0], [4, 4], [2, 4], [2, 2], [0, 2]]);
+  it('un point du creux est dehors, un point du corps dedans', () => {
+    for (const dedans of [dansLeContour, (p: { x: number; y: number }, c: typeof coude) => dansLeContourOuSonBord(p, c, 1e-9)])
+      expect([{ x: 1, y: 1 }, { x: 3, y: 3 }, { x: 1, y: 3 }, { x: 5, y: 1 }].map((p) => dedans(p, coude))).toEqual([true, true, false, false]);
+  });
+  it('chaque côté et chaque sommet sont au bord, à la tolérance près', () => {
+    for (const p of [...coude, { x: 2, y: 0 }, { x: 4, y: 2 }, { x: 1, y: 2 }]) expect(dansLeContourOuSonBord(p, coude, 1e-9)).toBe(true);
+    expect([0.1, 0.01].map((tolerance) => dansLeContourOuSonBord({ x: 4.05, y: 2 }, coude, tolerance))).toEqual([true, false]);
   });
 });
 

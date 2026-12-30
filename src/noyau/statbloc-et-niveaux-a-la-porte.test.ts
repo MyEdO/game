@@ -75,7 +75,7 @@ describe('le statbloc copié d’un profil du bestiaire rend la fiche du personn
     profil('bete-de-la-fixture', traitsImprimes, 14, QUADRUPEDE)]);
   /** La fiche du personnage, hors de ce qui nomme sa créature du Bestiaire. */
   const fiche = (ent: SceneEntity) => {
-    const { profil: _profil, source: _source, ...reste } = ficheDuCombattant(ficheDuPersonnage(ent, () => undefined, sourceDeLaGraine)!, () => undefined)!;
+    const { profil: _profil, source: _source, ...reste } = ficheDuCombattant(ficheDuPersonnage(ent, () => undefined, sourceDeLaGraine)!, () => undefined);
     return reste;
   };
   const personnage = (creature: string): SceneEntity => ({ kind: 'personnage', id: `pnj-${creature}`, pos: { x: 1, y: 1 }, creature: { id: creature } });

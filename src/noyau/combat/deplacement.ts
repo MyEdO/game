@@ -18,7 +18,7 @@ import { meleeReachTiles } from '../../engine/engagement';
 import type { IssueDEmpoignade } from '../../engine/grapple';
 import { elanDe } from '../../engine/elan';
 import { parUnBienDeLaCible } from '../../engine/magic';
-import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, regleActive } from '../../data/schemas/catalogue/catalogue';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { campSpend } from './advantagePool';
 import { sizeGap } from '../../engine/size';
@@ -742,7 +742,7 @@ export function refusDuPrudent(get: Get<JeuAvecCatalogue>, c: Combatant, ordre: 
   return perilleux ? { motif: 'ordreTropDangereux', qui: nomDe(c) } : null;
 }
 
-/** Le geste de `active` vers `dest` est-il retenu par sa Peur : refusé au `battle.fearGate` raté, ou différé derrière
+/** Le geste de `active` vers `dest` est-il retenu par sa Peur : refusé au `battle.fearGate` raté, sous la règle maison `peur-une-approche-par-tour`, ou différé derrière
  *  l'étape `etapeDApproche`, qui rejoue `intent` sur une réussite ? Lu par le clic-sol, la Charge et le
  *  déplacement-attaque. LDB 21 l.27 */
 export function retenuParLaPeur(
@@ -754,7 +754,7 @@ export function retenuParLaPeur(
   const craintes = fearedSourcesTowards(get, battle, active, dest);
   const [feared] = craintes;
   if (!feared) return false;
-  if (battle.fearGate === 'failed') return refuserGeste(get, set, { motif: 'fearNoApproach', qui: nomDe(active), source: feared.nom });
+  if (battle.fearGate === 'failed' && regleActive('peur-une-approche-par-tour', get().catalogue)) return refuserGeste(get, set, { motif: 'fearNoApproach', qui: nomDe(active), source: feared.nom });
   const { scene, campaignNarratif, catalogue: cat } = get();
   const test = testDeRegle('calme-d-approche', 'se-rapprocher', cat);
   const geste = intent.kind === 'tile' ? { x: intent.pt.x, y: intent.pt.y, ...(intent.pt.z != null ? { z: intent.pt.z } : {}) } : { adversaire: intent.id };

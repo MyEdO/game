@@ -147,8 +147,7 @@ export const authoredShipPosteSchema = nommerChamps(z.strictObject({
   reloadProgress: z.number().optional(),
   /** L'une des munitions du coffre. MDG 57 l.45-59 */
   selectedAmmo: ref('trapping', undefined, 'ammunition').optional(),
-  anchor: ptSchema.optional(),
-}), { ...metaDesChamps(pieceMonteeSchema, { exigees: true }), cover: { label: "couvert" }, crewIds: { label: "servants", texte: { regime: "technique" } }, chambered: { label: "munitions chambrées" }, loaded: { label: "chargée" }, reloadProgress: { label: "progression de la recharge" }, selectedAmmo: { label: "munition choisie" }, anchor: { label: "ancre" } });
+}), { ...metaDesChamps(pieceMonteeSchema, { exigees: true }), cover: { label: "couvert" }, crewIds: { label: "servants", texte: { regime: "technique" } }, chambered: { label: "munitions chambrées" }, loaded: { label: "chargée" }, reloadProgress: { label: "progression de la recharge" }, selectedAmmo: { label: "munition choisie" } });
 /** `SeatOccupant` (`noyau/monde/seating.ts`) — un RANG du groupe (jamais un id de héros) ou un PNJ de la scène. */
 export const seatOccupantSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('groupe'), rang: z.number() }), { kind: { label: "type"  }, rang: { label: "rang" } }),
@@ -836,8 +835,8 @@ export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
   banRanged: z.boolean().optional(),
   /** Rencontre de SIÈGE — #1680, commentaire 5546039260 du 2026-09-04 : « Structures ciblables en
    *  siège seul », puis, à la question de ce qui fait d'un combat un siège, « Un drapeau de RENCONTRE,
-   *  éditable ». Le camp ASSAILLANT : les STRUCTURES destructibles de la scène (porte, mur) entrent dans
-   *  le choix de cible de son IA. Absent = pas de siège, AUCUNE dérivation depuis un autre champ (une
+   *  éditable ». Le camp ASSAILLANT, face à l'autre des deux premiers, qui défend : les STRUCTURES destructibles
+   *  de la scène (porte, mur) entrent dans le choix de cible de son IA et de tout camp qui combat le défenseur (`assautDuCamp`). Absent = pas de siège, AUCUNE dérivation depuis un autre champ (une
    *  rencontre `victoryCondition: destroyStructure` ne l'active pas d'elle-même). Résolu par
    *  `assiege` (SEUL point), consommé par `buildAiInput`. Le champ ne change ni les dégâts ni l'immunité
    *  (`structureImmune`), ni le ciblage JOUEUR. HOMONYMES sans rapport : `siegesRequis` (sièges de
@@ -916,16 +915,6 @@ export const sceneEffectZoneSchema = nommerChamps(z.strictObject({
   });
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, area: { label: "surface" }, presentation: { label: "présentation"  }, tiles: { label: "cases" }, blocksLoS: { label: "bloquer la vue" }, onCross: { label: "à la traversée" }, perRound: { label: "par Round" }, crossTest: { label: "Test de traversée" }, franchit: { label: "seulement", hint: "Vide : à tout passage dans la zone" }, barriere: { label: "barrière" }, who: { label: "ne concerne que", hint: "Vide : tout le monde" }, z: { label: "étage" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, rendu: { label: "rendu", hint: "Ce qui la montre tant qu’elle dure ; absent, la zone ne se voit pas" } });
 
-
-/** Ancre AUTHORÉE d'une Scène de bataille (S2) sur le plan : `MassBattleState.pool` = l'id d'une
- *  Scène de bataille, `ActivityDef` contexte 'bataille-round', posée sur une case de la carte. La
- *  Puissance des armées reste une abstraction NON rendue — seul l'emplacement de l'ACTION est posé.
- *  Consommé par `battleScenesToStations` (noyau/stations.ts) ; absence d'ancre → repli déterministe
- *  côté consommateur. */
-export const sceneStationAnchorSchema = nommerChamps(z.strictObject({
-  sceneId: idDe('sceneDeBataille', undefined, { nue: true }),
-  pos: ptSchema,
-}), { sceneId: { label: "scène" , texte: { regime: "technique"} }, pos: { label: "position" } });
 
 /** Les trois BLOCS DE LOGIQUE d'une scène, listes à clé, que la scène compose. */
 const dialoguesSchema = listeCle(dialogueSchema, 'id');
@@ -1018,7 +1007,6 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
   dialogues: dialoguesSchema.optional(),
   triggers: triggersSchema.optional(),
   encounters: encountersSchema.optional(),
-  stations: listeCle(sceneStationAnchorSchema, 'sceneId').optional(),
   flags: z.record(z.string(), z.boolean()).optional(),
   /** Points d'arrivée nommés — `z` = étage visé (défaut 0, #835 FU-5). */
   entryPoints: marquerCollection(z.record(z.string(), ptSchema), marqueDeRecord()).optional(),
@@ -1133,7 +1121,7 @@ export const sceneSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues(z.st
       });
     }
   };
-}), [...PORTEES_DE_LA_SCENE, PIECES_DE_LA_SCENE, ZONES_DE_LA_SCENE, POINTS_D_ENTREE_DE_LA_SCENE, ...PORTEES_DES_BATIMENTS]), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, desc: { label: "texte" , texte: { regime: "atelier",usage: "description de scène réservée à l’atelier"} }, magie: { label: "état magique" }, dimensions: { label: "dimensions" }, metresPerTile: { label: "mètres par case" }, deplacement: { label: "déplacement" }, ambiance: { label: "ambiance"  }, zoneJouable: { label: "zone jouable" }, lisiere: { label: "lisière" }, environment: { label: "environnement"  }, meteo: { label: "météo" }, integrite: { label: "intégrité" }, ambientLight: { label: "éclairage ambiant" , texte: { regime: "technique"} }, northDeg: { label: "orientation du nord" }, origineDuReleve: { label: "origine du relevé" }, rest: { label: "repos" }, restZones: { label: "zones de repos" }, effectZones: { label: "zones d’effet" }, music: { label: "musique" }, reliefDefaults: { label: "relief par défaut" }, roofDefaults: { label: "toit par défaut" }, layers: { label: "couches" }, walls: { label: "murs" }, entities: { label: "entités" }, seatAssignments: { label: "places assignées" , texte: { regime: "technique"} }, architecture: { label: "bâtiments" }, emprises: { label: "emprises" }, batiments: { label: "bâtiments habités" }, fleuve: { label: "fleuve" }, quais: { label: "quais" }, pontons: { label: "pontons" }, milieux: { label: "milieux", texte: { regime: "technique" }, hint: "Les milieux où se tient la scène, à la place de ceux de son lieu sur la carte" }, provenanceDesMilieux: { label: "provenance des milieux" }, ...LIBELLES_DU_TERRAIN, dialogues: { label: "dialogues" }, triggers: { label: "déclencheur" }, encounters: { label: "rencontres" }, stations: { label: "présences" }, flags: { label: "drapeaux" , texte: { regime: "technique"} }, entryPoints: { label: "points d’entrée" , texte: { regime: "technique"} }, startMessage: { label: "message de départ" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, groupes: { label: "groupes du lieu" , texte: { regime: "technique"} } });
+}), [...PORTEES_DE_LA_SCENE, PIECES_DE_LA_SCENE, ZONES_DE_LA_SCENE, POINTS_D_ENTREE_DE_LA_SCENE, ...PORTEES_DES_BATIMENTS]), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, desc: { label: "texte" , texte: { regime: "atelier",usage: "description de scène réservée à l’atelier"} }, magie: { label: "état magique" }, dimensions: { label: "dimensions" }, metresPerTile: { label: "mètres par case" }, deplacement: { label: "déplacement" }, ambiance: { label: "ambiance"  }, zoneJouable: { label: "zone jouable" }, lisiere: { label: "lisière" }, environment: { label: "environnement"  }, meteo: { label: "météo" }, integrite: { label: "intégrité" }, ambientLight: { label: "éclairage ambiant" , texte: { regime: "technique"} }, northDeg: { label: "orientation du nord" }, origineDuReleve: { label: "origine du relevé" }, rest: { label: "repos" }, restZones: { label: "zones de repos" }, effectZones: { label: "zones d’effet" }, music: { label: "musique" }, reliefDefaults: { label: "relief par défaut" }, roofDefaults: { label: "toit par défaut" }, layers: { label: "couches" }, walls: { label: "murs" }, entities: { label: "entités" }, seatAssignments: { label: "places assignées" , texte: { regime: "technique"} }, architecture: { label: "bâtiments" }, emprises: { label: "emprises" }, batiments: { label: "bâtiments habités" }, fleuve: { label: "fleuve" }, quais: { label: "quais" }, pontons: { label: "pontons" }, milieux: { label: "milieux", texte: { regime: "technique" }, hint: "Les milieux où se tient la scène, à la place de ceux de son lieu sur la carte" }, provenanceDesMilieux: { label: "provenance des milieux" }, ...LIBELLES_DU_TERRAIN, dialogues: { label: "dialogues" }, triggers: { label: "déclencheur" }, encounters: { label: "rencontres" }, flags: { label: "drapeaux" , texte: { regime: "technique"} }, entryPoints: { label: "points d’entrée" , texte: { regime: "technique"} }, startMessage: { label: "message de départ" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, groupes: { label: "groupes du lieu" , texte: { regime: "technique"} } });
 
 nommerNoeud(sceneSchema, { element: 'scène' });
 nommerNoeud(triggerSchema, { element: 'déclencheur' });

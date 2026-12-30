@@ -104,9 +104,10 @@ export function applyFocusInterruption(get: Get, set: SetFn, focuser: Combatant,
 export function armeDuTirRapide(get: Get, tireur: Combatant, cible: Combatant): Weapon {
   const { battle, scene, campaignNarratif, catalogue: cat } = get();
   const resoudre = objetDuNarratif(campaignNarratif, cat);
-  const tiree = (uid?: string): Weapon => firedWeapon(resoudre, scene, tireur, cible, uid, garanti(battle, tireur.id, 'combat du Tir rapide').combatants, undefined, undefined, cat);
+  const voile = voileDuLieu(get(), tireur);
+  const tiree = (uid?: string): Weapon => firedWeapon(resoudre, scene, tireur, cible, uid, garanti(battle, tireur.id, 'combat du Tir rapide').combatants, undefined, undefined, cat, false, voile);
   const armes = attaqueAvantLeRoundDe(tireur, cat) ? armesDuTirRapide(tireur, cat).map((w) => tiree(w.uid)) : [];
-  return armes.find((w) => inFiringBand(resoudre, scene, tireur, cible, w, cat)) ?? armes[0] ?? tiree();
+  return armes.find((w) => inFiringBand(resoudre, scene, tireur, cible, w, cat, voile)) ?? armes[0] ?? tiree();
 }
 
 /** Refus du Tir rapide de `tireur` sur `cible`, de son arme (`armeDuTirRapide`) ; `voit`, sa vue du lieu. Verdict UNIQUE de
@@ -122,7 +123,7 @@ export function refusDuTirRapide(get: Get, tireur: Combatant, cible: Combatant, 
   if (arme.type !== 'distance') return { motif: 'tirArmeDeMelee', arme: dataLabel(arme.label) };
   const piece = refusDeLaPiece(combatants, arme.uid, cat);
   if (piece) return piece;
-  if (!inFiringBand(objetDuNarratif(campaignNarratif, cat), scene, tireur, cible, arme, cat)) return { motif: 'cibleHorsDePortee' };
+  if (!inFiringBand(objetDuNarratif(campaignNarratif, cat), scene, tireur, cible, arme, cat, voileDuLieu(get(), tireur))) return { motif: 'cibleHorsDePortee' };
   if (scene && tireur.pos && cible.pos && !cibleDegagee(scene, pointDeVueDe(tireur, tireur.pos), cible, voit, cat)) return { motif: 'ligneDeVueMasquee' };
   return horsDuTirEnSelle(get(), battle!, tireur, cible, arme, cat) ? { motif: 'horsDuTirEnSelle', arme: dataLabel(arme.label) } : null; // AA 67 l.25
 }

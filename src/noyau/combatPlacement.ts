@@ -77,6 +77,8 @@ import { garanti } from '../lib/garanti';
 import { estEntiteDeNavire } from './planDeNavire';
 import { sceneAuxNavires } from './monde/sceneInstance';
 import { sceneAuteurDuRegistre } from './monde/registreDesScenes';
+import { estDuBord, posteDuBord } from './registresDuBord';
+import { rendreALEquipage } from './effets/equipage';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Perturbante : la poussée (`pushAway`) de `cible` et de son couple à l'opposé de l'attaquant, sur `metres` ramenés aux cases
@@ -228,12 +230,16 @@ export function removeEntities(get: Get, set: SetFn, ids: string[]) {
 
 /** L'ÉCRITURE UNIQUE de la fiche d'un PNJ de scène (#2333) : chaque fiche de `fiches` se garde au registre (`fichesDesPnj`)
  *  sous la scène `sceneId`, la scène courante par défaut, et devient celle du PNJ s'il est hébergé (`pnjsHeberges`),
- *  que lit `ficheGardee`. Un PNJ mort quitte sa scène (`retirerDeSaScene`).
+ *  que lit `ficheGardee`. Un PNJ mort quitte sa scène (`retirerDeSaScene`). Un membre du bord revient à son registre
+ *  (`rendreALEquipage`), les postes de tous lus avant qu'aucun ne change.
  *  Un PNJ Inconscient reste, ses États courent. LDB 40 l.72 ; LDB 18 l.15 ; #5350 */
 export function garderLesFichesDesPnj(get: Get, set: SetFn, fiches: readonly Combatant[], sceneId = get().scene?.id): void {
   if (sceneId === undefined) return;
-  const mortes = fiches.filter((c) => c.dead).map((c) => c.id);
-  const gardees = fiches.filter((c) => !c.dead);
+  const duBord = fiches.flatMap((c) => (estDuBord(c.id) ? [{ c, poste: garanti(posteDuBord(get(), c.id), c.id, 'poste du bord') }] : []));
+  for (const { c, poste } of duBord) get().ecrireAuJournal(rendreALEquipage(get, set, structuredClone(c), poste));
+  const siens = fiches.filter((c) => !estDuBord(c.id));
+  const mortes = siens.filter((c) => c.dead).map((c) => c.id);
+  const gardees = siens.filter((c) => !c.dead);
   if (gardees.length) {
     set({
       fichesDesPnj: registreAvecLesFiches(get().fichesDesPnj, sceneId, gardees),
@@ -269,13 +275,13 @@ function retirerDeLaSceneQuittee(get: Get, set: SetFn, sceneId: string, ids: rea
 }
 
 /** L'ENTRÉE UNIQUE d'un PNJ de scène parmi les acteurs en jeu : l'acteur `c.id` déjà en jeu (`actorIn`), sinon une copie
- *  de `c`, sa fiche gardée sous la scène `sceneId`, exigée pour l'héberger (`pnjsHeberges`) jusqu'à
- *  `libererLesPnjsHeberges`. #5166 #5350 */
+ *  de `c`, sa fiche gardée sous la scène `sceneId`, exigée pour l'héberger (`pnjsHeberges`), ou à son poste s'il est du
+ *  bord, jusqu'à `libererLesPnjsHeberges`. #5166 #5350 */
 export function hebergerLePnjGarde(get: Get, set: SetFn, sceneId: string | undefined, c: Readonly<Combatant>): Combatant {
-  const enJeu = actorIn(get(), c.id) ?? get().pnjsHeberges.find((h) => h.fiche.id === c.id && h.sceneId === sceneId)?.fiche;
+  const enJeu = actorIn(get(), c.id) ?? get().pnjsHeberges.find((h) => h.fiche.id === c.id && (h.sceneId === sceneId || estDuBord(c.id)))?.fiche;
   if (enJeu) return enJeu;
-  const fiche = structuredClone(c) as Combatant;
-  set({ pnjsHeberges: [...get().pnjsHeberges, { sceneId: garanti(sceneId, c.id, 'scène du PNJ hébergé'), fiche }] });
+  const fiche = structuredClone(c) as Combatant, poste = posteDuBord(get(), c.id);
+  set({ pnjsHeberges: [...get().pnjsHeberges, poste ? { poste, fiche } : { sceneId: garanti(sceneId, c.id, 'scène du PNJ hébergé'), fiche }] });
   return fiche;
 }
 

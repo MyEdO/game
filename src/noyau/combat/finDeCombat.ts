@@ -21,6 +21,7 @@ import type { Applique } from '../../engine/faits';
 import { setVesselHull, persistHullWounds, coqueDuNavireDeCampagne, ecrireLesEffetsDuNavire } from '../voyageEnMer/coque';
 import { postesDeLaCoque } from '../../engine/vehicle';
 import { estLeNavireDeCampagne, garderLaCoque, rendreLesPieces } from '../monde/coqueDeCampagne';
+import { rendreLesGensDuBord } from '../gensDuBordEnBataille';
 import type { IssuesDesCamps } from '../../engine/combat';
 import { clearEngagementOf } from '../../engine/engagement';
 import { mouvementImpose, refusDeLaMontureEmportee } from '../refusDuTour';
@@ -42,12 +43,12 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { synchroniserLesEtatsNavals } from '../../engine/shipCritical';
 import { tenirLesBetesDuNavire } from '../navireOps';
 import { brulerHorsDuRound, eteindreLeFeu, fixerLUsureDuMateriel } from '../incendieDeCoque';
-import { monterLesVagues, resolveShipUnits } from '../shipCrew';
+import { balayerLesNavires } from './renforts';
 import { adversesEnJeu, seFinitSansLeGroupe } from './blocsEnJeu';
-import { faireEntrerLaReserve, SANS_RENFORT, type RenfortsEntres } from '../entreeDesHeros';
 import { accueillirLesRenforts } from './entreeEnLice';
 import { beginShipwreck } from '../shipwreck';
-import { isInanimate } from '../../engine/structures';
+import { isEngin, isInanimate } from '../../engine/structures';
+import { retirerLePoste } from '../../engine/items/lacher';
 import {
   actorIn,
   apresLeReport,
@@ -110,7 +111,7 @@ import { combatStakeRef, derivedStake } from '../../data/schemas/catalogue/enjeu
 import { toBrass, fromBrass } from '../../engine/money';
 import { perdreUnHomme } from '../marques';
 import { partyMoneyTotal, condCtx } from '../bourseFlow';
-import type { Scene, VictoryCondition } from '../monde/scene';
+import { usurerLesStructures, type Scene, type VictoryCondition } from '../monde/scene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { mouvementDonne, mountOf, reserveDeCourse, movementRemaining, desengagerLeCouple } from '../mount';
 import { distanceDeCombat } from '../monde/lineOfSight';
@@ -360,6 +361,7 @@ export function constaterLesMisesHorsDeCombat(get: Get, set: SetFn): void {
       touche = true;
     }
     if (retarderLaMort(battle, c, catalogue)) { touche = true; continue; }
+    if (battle && isEngin(c) && isOutOfAction(c, catalogue)) for (const poste of c.postes ?? []) retirerLePoste(c, poste, battle.combatants, catalogue);
     touche ||= !!c.reduitAZero || !!c.blessuresRegagnees;
     const gardes = [c.zeroNotifie, c.slainNotified, c.mortNotifiee];
     for (const { actorId, lines } of notifySlain(get, set, c)) if (lines.length) journaliser(get, set, lines, 'mort', { actorId });
@@ -853,6 +855,7 @@ export function finalizeBattle(get: Get, set: SetFn): void {
   // Une invocation née de la rencontre reste en scène pour sa durée d'horloge. LDB 46 l.96
   for (const c of battle.combatants) if (scene && !entIds.has(c.id) && c.pos && survitALaRencontre(c) && !isOutOfAction(c, cat)) poserEnScene(get, set, sortieDeRencontre(c, c, sortieDuReport, cat));
   garderLesAbsents(get, set, battle);
+  endLines.push(...rendreLesGensDuBord(get, set));
   // Possession en pièce (#618 SOCLE POSSESSIONS) — convention `Combatant.id === Possession.uid` (`pos-N`).
   // Morte → `destroyed:true` (items/cargo restent CO-LOCALISÉS sur la Possession, comme la bête abandonnée en
   // voyage, `travelFlow.ts`) ; une bête ou un serviteur, vif ou mort, garde son état de corps tel qu'il sort de la rencontre pour un
@@ -929,6 +932,10 @@ export function finalizeBattle(get: Get, set: SetFn): void {
     estNavire(c, cat) ? c.dead === true || ETATS_HORS_DE_COMBAT.vehicule.some((id) => hasCondition(c, id, cat)) : (isOutOfAction(c, cat) && !vaincuEnVie(c)) || !!enFuite(c) || emmenees.includes(c.id) || (!!c.summon && !survitALaRencontre(c));
   const fallen = battle.combatants.filter((c) => entIds.has(c.id) && (vehiculesPossedes.includes(c.id) || quitteLaScene(c))).map((c) => c.id);
   if (fallen.length) removeEntities(get, set, fallen);
+  const { scene: apres } = get();
+  if (!apres) return;
+  const usee = usurerLesStructures(apres, battle.combatants.flatMap(({ structureEdge: arete, wounds }) => (arete ? [{ arete, perdues: wounds.max - wounds.current }] : [])));
+  if (usee !== apres) set({ scene: usee });
 }
 
 /** SORTIE À SEUIL (#215) — sweep de `checkBattleOver` pour un objectif `woundsThreshold` : dès qu'une
@@ -1015,16 +1022,8 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   if (defaireLesCouples(get, set)) verser(drainPendingLog(get, set).map((e) => e.entree));
   if (scene) verser(evacuerLesVehicules(battle, scene, { idNeuf: get().forgerUnId, catalogue: get().catalogue }));
   if (accorderLOrdreDesAppareils(get, set)) balaye = true;
-  // Les renforts, puis les navires comme UNITÉS (MDG 59-77) : une coque COULÉE emporte son équipage par-dessus bord, une coque sans équipage en
-  // état est PRISE et sort du combat. La réserve d'abordage d'une coque monte AVANT qu'elle soit déclarée prise. MDG 79 l.62, l.68
-  const balayerLesNavires = (b: BattleState): RenfortsEntres => {
-    const vagues = scene ? monterLesVagues(get(), b, scene) : SANS_RENFORT;
-    const reserve = b.round >= (b.scenario?.reserve?.auRound ?? Infinity) ? faireEntrerLaReserve(get, b) : SANS_RENFORT;
-    const journal = [...vagues.journal, ...reserve.journal, ...resolveShipUnits(b.combatants, get().catalogue)];
-    return { entrants: [...vagues.entrants, ...reserve.entrants], journal };
-  };
-  const renforts = balayerLesNavires(battle);
-  verser(renforts.journal);
+  const renforts = balayerLesNavires(get, battle);
+  verser(renforts.lignes);
   // Reddition à seuil de dommage (#215) : une cible sous le seuil de son objectif `woundsThreshold` sort du combat.
   verser(resolveSurrenderThreshold(battle, battle.victoryCondition, get().catalogue));
   // Les lignes de grappin rompues, et l'échappée. MSRC 43 l.70
@@ -1040,8 +1039,8 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   if (enFuite.length) {
     const b = get().battle!;
     // MDG 65 l.68 ; MDG 79 l.62, l.68 ; MSRC 43 l.72-74
-    const navires = balayerLesNavires(b);
-    journaliser(get, set, [], 'information', { extra: [...evLines(enFuite, 'fuite'), ...evLines([...navires.journal], 'detail')] });
+    const navires = balayerLesNavires(get, b);
+    journaliser(get, set, [], 'information', { extra: [...evLines(enFuite, 'fuite'), ...evLines([...navires.lignes], 'detail')] });
     bus.emit(EVT.SCENE_DIRTY);
     accueillirLesRenforts(get, set, navires.entrants);
   }

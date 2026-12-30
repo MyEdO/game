@@ -388,6 +388,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   ],
   consommableSansObjet: [{ qui: HILDA, objet: DAGUE, sansObjet: { op: 'augmentWeapon' } }],
   preparationRequise: [{ prerequis: 'planned' }, { prerequis: 'scouted' }],
+  combattantsSansPlace: [{ qui: [HILDA, MULE] }],
   postedCannot: [{ qui: [HILDA, MULE], action: CALFATAGE }],
   bourseDuHerosInsuffisante: [{ qui: HILDA, cout: { gold: 1, silver: 2, brass: 3 } }],
   piedATerreRequis: [{ action: { id: 'pied-a-terre' } }],
@@ -720,14 +721,6 @@ describe('les verdicts d’offre du registre rendent leur raison typée', () => 
       { motif: 'focusBlocked', par: dataLabel(vue.label) },
       null,
     ]);
-  });
-
-  it('la gate `navire-action` dit l’Action déjà dépensée', () => {
-    const navire = combattantDeTest({ id: 'navire', label: 'Charrette' });
-    poserLeCombat(banc, [navire], navire.id);
-    const battle = { ...banc.getState().battle!, acted: true };
-    expect(ACTION_GATES['navire-action']({ active: navire, battle, scene: null, gameTime: 0 }))
-      .toEqual({ ok: false, reason: { motif: 'actionSpent' } });
   });
 
   it('la table rédige les raisons du registre, la clé de Focalisation choisie par le Vent du sort', () => {

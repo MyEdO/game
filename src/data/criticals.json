@@ -1841,7 +1841,10 @@
             "value": 1
           },
           {
-            "op": "handGate"
+            "op": "handGate",
+            "tantQue": {
+              "id": "hemorragique"
+            }
           }
         ],
         "descRef": {
@@ -7374,7 +7377,10 @@
             "value": 1
           },
           {
-            "op": "handGate"
+            "op": "handGate",
+            "tantQue": {
+              "id": "hemorragique"
+            }
           }
         ],
         "descRef": {
@@ -12672,6 +12678,9 @@
           },
           {
             "op": "handGate",
+            "tantQue": {
+              "id": "hemorragique"
+            },
             "dernierSaignement": true
           },
           {

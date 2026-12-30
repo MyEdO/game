@@ -18,6 +18,7 @@ import { servantsALeurPiece } from './monde/shipPostes';
 import { enCourant, reachable, fleeReachable, PorteeLibre, type Pt } from './monde/path';
 import type { Scene } from './monde/scene';
 import { reposerPaquetDeCampagne } from './monde/registreDesScenes';
+import { reposerLaSceneDuBord } from './voyageEnMer/bord';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -84,7 +85,7 @@ export interface InstantaneApplique {
 
 /** Applique l'instantané `data` à l'état `mien` d'un invité : l'état de jeu de l'hôte est posé sur l'état initial du
  *  jeu, sans ses règles maison ni son cœur de règles, que l'hôte de l'invité compose dans son catalogue (`unpackHouseRules`), le paquet de campagne
- *  re-dérivé (`reposerPaquetDeCampagne`), et l'invité garde son identité réseau (mode, siège, liaison),
+ *  re-dérivé (`reposerPaquetDeCampagne`), la scène de son navire (`reposerLaSceneDuBord`) avec lui, et l'invité garde son identité réseau (mode, siège, liaison),
  *  `LOCALES_AU_CLIENT`, et son écran « créateur » pendant la composition d'équipe de l'hôte. La cadence reçue décrit le pilotage décidé par l'hôte. La préférence du joueur conserve
  *  sa valeur. */
 export function appliquerLInstantane(data: Record<string, unknown>, mien: EtatDeJeu & Partial<CatalogueDeLaPartie>): InstantaneApplique {
@@ -108,6 +109,7 @@ export function appliquerLInstantane(data: Record<string, unknown>, mien: EtatDe
       hoteAbsent: mien.net.hoteAbsent,
     },
   };
+  reposerLaSceneDuBord(etat, catalogueDu(mien));
   return {
     etat,
     neuve: (entrant.gameTime ?? mien.gameTime) < mien.gameTime,

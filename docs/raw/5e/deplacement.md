@@ -163,7 +163,7 @@ Le livre ne fixe ni cadence ni probabilité de rencontre, et permet de choisir a
 
 ## TRAVELLING BY ROAD — table d10
 
-Table `CRB 076 l.158-171`, donnée `src/data/tables.json › rencontres-de-route` (lieu `route`). Chaque rangée est une description d'ambiance, sans Test ni effet chiffré **[au MJ]**, sauf la rangée 5 qui renvoie à une autre table. Arbitrage : les rangées 2 et 6 portent une suite, valeur `maison` de la donnée ; les autres restent une ambiance.
+Table `CRB 076 l.158-171`, donnée `src/data/tables.json › rencontres-de-route` (lieu `route`). Chaque rangée est une description d'ambiance, sans Test ni effet chiffré **[au MJ]**, sauf la rangée 5 qui renvoie à une autre table. Arbitrage : la suite de chaque rangée, valeur `maison` de la donnée.
 
 | d10 | Rencontre | Réf | Effet |
 |:---:|---|---|---|
@@ -182,7 +182,7 @@ Table `CRB 076 l.158-171`, donnée `src/data/tables.json › rencontres-de-route
 
 ## TRAVELLING BY RIVER — table d10
 
-Table `CRB 076 l.185-198`, donnée `src/data/tables.json › rencontres-de-riviere` (lieu `riviere`). Descriptions d'ambiance, sauf la rangée 5.
+Table `CRB 076 l.185-198`, donnée `src/data/tables.json › rencontres-de-riviere` (lieu `riviere`). Descriptions d'ambiance, sans Test ni effet chiffré **[au MJ]**, sauf la rangée 5. Arbitrage : la suite de chaque rangée, valeur `maison` de la donnée.
 
 | d10 | Rencontre | Réf | Effet |
 |:---:|---|---|---|
@@ -201,7 +201,7 @@ Table `CRB 076 l.185-198`, donnée `src/data/tables.json › rencontres-de-rivie
 
 ## FELLOW TRAVELLERS — table d10
 
-Table `CRB 076 l.200-213`, donnée `src/data/tables.json › compagnons-de-route`, atteinte par la rangée 5 des deux tables précédentes. Chaque rangée décrit des voyageurs et leur attitude possible (« may share gossip », « may question »), sans Test ni effet chiffré **[au MJ]**. Arbitrage : les rangées 1, 2 et 5 à 8 portent une suite, valeur `maison` de la donnée ; les autres restent une ambiance.
+Table `CRB 076 l.200-213`, donnée `src/data/tables.json › compagnons-de-route`, atteinte par la rangée 5 des deux tables précédentes. Chaque rangée décrit des voyageurs et leur attitude possible (« may share gossip », « may question »), sans Test ni effet chiffré **[au MJ]**. Arbitrage : la suite de chaque rangée, valeur `maison` de la donnée.
 
 | d10 | Rencontre | Réf |
 |:---:|---|---|

@@ -44,7 +44,7 @@ import { isNamed, tailleDuProfil } from '../../data/schemas/catalogue/porteurs';
 import type { CreatureData } from '../../data/schemas/creatures.types';
 import type { SkillRef, TalentRef } from '../../data/schemas/catalogue/refFormatLivre';
 import type { SkillRefDesignee } from '../../data/schemas/defs-scenes/communs';
-import { postesDeLaCoque, vehicleCombatant } from '../../engine/vehicle';
+import { postesDeLaCoque, profilDeLaPiece, vehicleCombatant } from '../../engine/vehicle';
 import {
   idsDesTraitsGagnes,
   type LivingRef,
@@ -795,10 +795,10 @@ function ficheDuCorps(porteur: Extract<PorteurDeFiche, { ref: string } | { vehic
     return { ...c, camp: 'ennemis', ...(pos ? { pos: { ...pos } } : {}) };
   }
   if (porteur.engin !== undefined) {
-    // AA 78 l.41-59
     const t = entreeDe('siegeEngines', porteur.engin, cat);
     if (!t) throw new RefIrresoluble(porteur.engin, id);
-    return { ...inanimateCombatant({ id, label: t.label, refId: porteur.engin, bodyShape: 'engin', inert: true, footprint: t.siegeFootprint }, cat), camp: 'ennemis', ...(pos ? { pos: { ...pos } } : {}) };
+    const { endurance, B } = profilDeLaPiece(t, cat);
+    return { ...inanimateCombatant({ id, label: t.label, refId: porteur.engin, bodyShape: 'engin', hull: { e: endurance, woundsB: B }, inert: true, footprint: t.siegeFootprint }, cat), camp: 'ennemis', ...(pos ? { pos: { ...pos } } : {}) };
   }
   const creature = entreeDe('creatures', porteur.ref, cat);
   if (!creature) throw new RefIrresoluble(porteur.ref, id);

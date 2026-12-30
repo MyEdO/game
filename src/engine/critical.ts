@@ -1,4 +1,5 @@
 /** LDB 18 l.17+53 ; AA 45 l.15 ; CRB 038 l.45-53 */
+import type { CleCodex } from '../data/schemas/_cles-de-dataset.generated';
 import { findTableEntry, tableOuverte } from './tables';
 import { bonusDe } from './characteristics';
 import { brasPresents } from './localisationDuCoup';
@@ -124,7 +125,7 @@ export interface CriticalResolved {
 /** Catégorie Codex EXACTE d'un Coup Critique, par table + jeu : celle de la niche `[id].entries` de son
  *  document (`critiqueDoc`, `categorieDeLaNiche`). Un document que le Codex n'expose pas est une anomalie levée
  *  (`garanti`), jamais un nom inventé ni un repli. */
-export function critEntryCodexCategory(table: CritTableKey, jeu: JeuDeCritique, cat: Catalogue = catalogueDuProcessus()): string {
+export function critEntryCodexCategory(table: CritTableKey, jeu: JeuDeCritique, cat: Catalogue = catalogueDuProcessus()): CleCodex {
   const { id } = critiqueDoc(jeu, table, cat);
   return garanti(categorieDeLaNiche('criticals.json' satisfies typeof criticalsDef.file, suiteDesEntrees(id)), id, 'catégorie Codex des rangées de la table de Critique');
 }

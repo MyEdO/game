@@ -1,7 +1,9 @@
 import type { Id } from '../../data/schemas/grammaire/ref';
 import { nomDe } from '../../engine/nom';
 import type { SansMarqueNonAffichable } from '../../i18n/playerText';
-import type { BattleState } from '../etat';
+import type { BattleState, Jeu } from '../etat';
+import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
+import { catalogueDu } from '../../engine/catalogueDu';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { IdDIntimidation } from '../designations';
 import type { DecisionDeCritique } from '../pendings/critique';
@@ -376,12 +378,16 @@ export function proposerLEcart(get: Get, set: SetFn, attacker: Combatant, target
   return true;
 }
 
+/** Ce que la défense d'un coup lit de lui : son arme, son issue, et ce que le défenseur y a déclaré. */
+export type DefenseDuCoup = Pick<QueueDuCoup, 'weapon' | 'res'> & { suite: Pick<QueueDuCoup['suite'], 'reaction' | 'riposte'> };
+
 /** La réaction de Porte-bouclier déclarée sur ce coup, son bouclier et le sort de la défense ; la machine n'en prend pas les
- *  Dégâts contre qui le dieu du défenseur protège (`enfreint`). AA 86 l.79 ; CRB 021 l.592 ; LDB 40 l.25-31 */
-export function reactionDeBouclierDeclaree(get: Get, attacker: Combatant, target: Combatant, q: QueueDuCoup): { reaction: ReactionDeBouclier; bouclier: Weapon; gagnee: boolean } | undefined {
-  const cat = get().catalogue;
-  const reaction = q.suite.reaction ?? (defenseSurfaced(get(), target) ? undefined
-    : reactionsDuBouclier(cat).find((r) => r !== 'degats' || !enfreint(target, [agressionDe(attacker)], get().gameTime, cat)));
+ *  Dégâts contre qui le dieu du défenseur protège (`enfreint`), et nul après un Renversement (`res.renverse`). AA 86 l.79, l.93 ; CRB 021 l.592 ; LDB 40 l.25-31 */
+export function reactionDeBouclierDeclaree(s: Jeu & Partial<CatalogueDeLaPartie>, attacker: Combatant, target: Combatant, q: DefenseDuCoup): { reaction: ReactionDeBouclier; bouclier: Weapon; gagnee: boolean } | undefined {
+  const cat = catalogueDu(s);
+  const reaction = q.suite.reaction ?? (defenseSurfaced(s, target) ? undefined
+    : reactionsDuBouclier(cat).find((r) => r !== 'degats' || (!q.res.renverse && !enfreint(target, [agressionDe(attacker)], s.gameTime, cat))));
+  if (reaction === 'degats' && q.res.renverse) return undefined;
   const bouclier = bouclierDeLaDefense(target, q.res.parryWeapon, cat);
   return reaction && bouclier ? { reaction, bouclier, gagnee: defenseGagneeEnMelee(attacker, target, q.weapon, q.res, cat) } : undefined;
 }
@@ -390,14 +396,14 @@ export function reactionDeBouclierDeclaree(get: Get, attacker: Combatant, target
  *  du Round non atteint, déclarée quand le porteur la choisit ; la machine n'en choisit aucune contre qui le dieu du
  *  défenseur protège (`enfreint`). LDB 10 l.1028, l.1033 ; LDB 85 l.71 ; LDB 13 l.123 ; LDB 40 l.25-31 ;
  *  #1595 c.6237601266. */
-export function riposteDeclaree(get: Get, attacker: Combatant, target: Combatant, q: QueueDuCoup): boolean {
-  const cat = get().catalogue;
+export function riposteDeclaree(s: Jeu & Partial<CatalogueDeLaPartie>, attacker: Combatant, target: Combatant, q: DefenseDuCoup): boolean {
+  const cat = catalogueDu(s);
   const { res } = q;
   if (!defenseGagneeEnMelee(attacker, target, q.weapon, res, cat)) return false;
   const contre = contreSurDefenseGagnee(target, res.parryWeapon, cat);
   if (!contre) return false;
   if (contresEpuisees(target, contre) != null) return false;
-  return !contre.choisie || (q.suite.riposte !== false && !(aiDriven(get(), target) && enfreint(target, [agressionDe(attacker)], get().gameTime, cat)));
+  return !contre.choisie || (q.suite.riposte !== false && !(aiDriven(s, target) && enfreint(target, [agressionDe(attacker)], s.gameTime, cat)));
 }
 
 /** Le Test opposé de défense est-il GAGNÉ en mêlée, les deux camps encore en état de frapper et d'être

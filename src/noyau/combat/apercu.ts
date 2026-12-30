@@ -1,4 +1,5 @@
 import type { Jeu } from '../etat';
+import { voileDuLieu } from '../meteoDuLieu';
 import type { Get } from '../flowTypes';
 import type { IncantationEnCours } from '../pendings/incantation';
 import type { Combatant, HitLocation, Weapon, Difficulty, LigneDeDR, LigneDeSource } from '../../engine/types';
@@ -98,7 +99,7 @@ export function previewAttack(
   const mpt = sceneMetresPerTile(s.scene);
   // `weapon` : l'arme que le JET lira (`attackWeaponOf`, `armeDeLaGratuite`) ; absente = arme tirée.
   const resolveTrapping = objetDuNarratif(get().campaignNarratif, catalogueDu(get()));
-  const weapon = opts?.weapon ?? firedWeapon(resolveTrapping, get().scene, attacker, target, opts?.weaponUid, battle?.combatants, opts?.harpoonRopeCut, undefined, catalogueDu(get()));
+  const weapon = opts?.weapon ?? firedWeapon(resolveTrapping, get().scene, attacker, target, opts?.weaponUid, battle?.combatants, opts?.harpoonRopeCut, undefined, catalogueDu(get()), false, voileDuLieu(get(), attacker));
   const kind: 'melee' | 'distance' = weapon.type === 'distance' ? 'distance' : 'melee';
   const dist = distanceDeLAttaque(s, attacker, target, weapon, catalogueDu(get()));
   // Estimation de dégâts (R4) : dégâts d'arme (Force incluse).

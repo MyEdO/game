@@ -35,7 +35,6 @@ import { passifsDesJauges } from '../engine/jauges';
 import { memeVille, tenantDe } from '../engine/factions';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { conditionCtxDe } from './bourseFlow';
-import { tenuParUnHumain } from './sieges';
 import { refuserGeste } from './refusVisible';
 import { catalogueDu } from '../engine/catalogueDu';
 import { currentSeason } from '../engine/saisons';
@@ -242,11 +241,6 @@ export const hommesEnNombre = (s: Pick<Jeu, 'compagnies'>, ids: readonly IdDeCom
 const tiennentAuPlateau = (s: Jeu, camps: readonly (readonly Compagnie[])[]): boolean =>
   camps.every((camp) => camp.reduce((n, c) => n + nombreDHommes(c.effectif) + membresDebout(s, c.id).length, 0) <= HOMMES_AU_PLATEAU)
   && !camps.flat().some((c) => c.id === s.compagnieDuGroupe && nombreDHommes(c.effectif) > 0);
-
-/** Les camps `camps` se battent-ils en fiches : aucun n'a d'hommes en nombre, ou un joueur en est (`tenuParUnHumain`) et le plateau les
- *  tient tous (`tiennentAuPlateau`). PUR. MyEdO/game#5210 */
-export const seBattentEnFiches = (s: Jeu, camps: readonly (readonly Compagnie[])[]): boolean =>
-  camps.flat().every((c) => nombreDHommes(c.effectif) === 0) || (camps.flat().some((c) => tenuParUnHumain(s, c.id)) && tiennentAuPlateau(s, camps));
 
 /** Engage en fiches, au siège du monde, les hommes en nombre de chaque compagnie de `camps`, si le plateau les tient (`tiennentAuPlateau`) ; un homme que le recrutement refuse y reste en nombre. */
 export function engagerAuPlateau(get: Get, set: Set, camps: readonly (readonly IdDeCompagnie[])[]): void {

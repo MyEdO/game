@@ -170,7 +170,7 @@ describe('frapper du profil de mêlée porte sur l’arme tenue', () => {
   it('la main ensanglantée qui tient l’arme la gêne aussi de ce profil (AA 46 l.49)', () => {
     const cat = catalogueDuJeu5e();
     const c = porteur('filet', cat);
-    c.handGates = ['main'];
+    c.handGates = [{ main: 'main', tantQue: 'hemorragique' }];
     expect(attackHandGate(c, melee(c)!.uid)).toBe('main');
   });
 });

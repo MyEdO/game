@@ -1267,7 +1267,7 @@ describe('le Test de Conscience ne décide que du coup : ce qui le suivait repre
   });
 
   it.each(DE_LA_MACHINE)('l’attaque déclarée, la main ensanglantée : le tour s’achève : %o', ({ protege, de }) => {
-    const [h, n] = [tenuPar('sigmar', 'garde', { camp: 'ennemis', handGates: ['main'], conditions: [{ id: 'hemorragique', value: 1 }] } as never), cible(true, protege)];
+    const [h, n] = [tenuPar('sigmar', 'garde', { camp: 'ennemis', handGates: [{ main: 'main', tantQue: 'hemorragique' }], conditions: [{ id: 'hemorragique', value: 1 }] } as never), cible(true, protege)];
     engage(h, n);
     bataille(h, n);
     glacis();

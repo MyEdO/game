@@ -4,6 +4,7 @@
  */
 import { placeCombatant } from '../monde/spawn';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { voileDuLieu } from '../meteoDuLieu';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { relanceContre } from '../../engine/activeFlags';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -66,7 +67,7 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
     const cible = actor && actorIn(s, p.targetId);
     return cible ? malusDeLaLigneDeCombat(previewAttack(get, actor, cible, p.location ?? undefined, {
       dansLeTas: p.dansLeTas, tirImmobile: p.tirImmobile, weaponUid: p.weaponUid, harpoonRopeCut: p.harpoonRopeCut, tirIndirect: p.siege, emplacement: p.emplacement,
-      weapon: attackWeaponOf(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, s.battle, actor, cible, p, catalogueDu(s)),
+      weapon: attackWeaponOf(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, s.battle, actor, cible, p, catalogueDu(s), voileDuLieu(s, actor)),
     }), catalogueDu(s)) : undefined;
   },
   onRoll: (get, set) => lancerLAttaque(get, set, jeterAuDe(get().catalogue)),
@@ -116,7 +117,7 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
       const atk2 = forcedTR(jetDeLAttaque(s, p, actor, target), aDie, cibleDe({ ...hydrateAttackTR(ad, get().catalogue), drDAvantage: undefined }), { plancher: minimum }, ad.nue);
       return { result: rederiveAttack(objetDuNarratif(s.campaignNarratif, get().catalogue), s, actor, target, p, atk2, get().catalogue) };
     }
-    return jeterLAttaqueEnAttente(get, p, actor, target, attackWeaponOf(objetDuNarratif(s.campaignNarratif, get().catalogue), s.scene, s.battle, actor, target, p, get().catalogue), jeterAuDe(get().catalogue));
+    return jeterLAttaqueEnAttente(get, p, actor, target, attackWeaponOf(objetDuNarratif(s.campaignNarratif, get().catalogue), s.scene, s.battle, actor, target, p, get().catalogue, voileDuLieu(s, actor)), jeterAuDe(get().catalogue));
   },
   // LDB 17 l.23 ; LDB 12 l.40 ; LDB 14 l.114
   reresolve: (s, p, actor, get) => {
@@ -125,7 +126,7 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
     const cat = catalogueDu(s);
     const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
     const { attackerDetail } = p.result ?? {};
-    if (!attackerDetail) return jeterLAttaqueEnAttente(get, p, actor, target, attackWeaponOf(resolveTrapping, s.scene, s.battle, actor, target, p, cat), jeterAuDe(cat));
+    if (!attackerDetail) return jeterLAttaqueEnAttente(get, p, actor, target, attackWeaponOf(resolveTrapping, s.scene, s.battle, actor, target, p, cat, voileDuLieu(s, actor)), jeterAuDe(cat));
     const pose = hydrateAttackTR(attackerDetail, cat);
     const jet = jetDeLAttaque(s, p, actor, target);
     const cible = cibleDe(pose);
@@ -223,7 +224,7 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
   const provenance = provenanceDuCoup(s, attacker, target);
   // L'arme FIGÉE au jet prime : `Combatant.weapons` ne porte que le loadout ACTIF, donc un uid seul
   // peut être introuvable et rendre la main à l'auto-choix (un tir au contact redeviendrait une frappe).
-  const weapon = p.weapon ?? firedWeapon(resolveTrapping, scene, attacker, target, p.weaponUid, combatants, p.harpoonRopeCut, undefined, cat);
+  const weapon = p.weapon ?? firedWeapon(resolveTrapping, scene, attacker, target, p.weaponUid, combatants, p.harpoonRopeCut, undefined, cat, false, voileDuLieu(s, attacker));
   const r = p.result!;
   const compo = frozenDifficulty(r.attackerDetail);
   const { dmgProxy } = r;
@@ -267,7 +268,7 @@ function jetDeLAttaque(s: Jeu & Partial<CatalogueDeLaPartie>, p: AttaqueDue, act
 
 /** L'arme du jet d'attaque `p` : celle qu'il a figée, sinon celle qu'il emploiera. */
 const armeDuJet = (s: Jeu & Partial<CatalogueDeLaPartie>, p: AttaqueDue, actor: Combatant, target: Combatant): Weapon =>
-  p.weapon ?? firedWeapon(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, actor, target, p.weaponUid, s.battle?.combatants, p.harpoonRopeCut, undefined, catalogueDu(s));
+  p.weapon ?? firedWeapon(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, actor, target, p.weaponUid, s.battle?.combatants, p.harpoonRopeCut, undefined, catalogueDu(s), false, voileDuLieu(s, actor));
 
 /** Pourquoi l'Annuler d'avant le jet est refusé, `null` s'il est offert : la 2ᵉ frappe d'un Maniement de deux armes
  *  (LDB 10 l.763-769) ; un coup au prix payé (`AttaqueDue.suite`) ; une Charge dont la cible a répondu, ou dont

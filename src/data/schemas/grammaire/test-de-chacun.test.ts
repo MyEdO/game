@@ -46,6 +46,11 @@ describe('Test `chacun` : aucune feuille ne vise « les participants » dans ses
     expect(r.success ? [] : r.error.issues.map((i) => i.path.join('.'))).toContain('echec.effet.on');
   });
 
+  it('hors de tout Test, une feuille `on:participants` est refusée à son chemin', () => {
+    const r = parse(consequenceDeRencontre, { kind: 'sequence', etapes: [feuille('heros'), feuille('participants')] });
+    expect(r.success ? [] : r.error.issues.map((i) => i.path.join('.'))).toEqual(['etapes.1.effet.on']);
+  });
+
   it('sous un Test à testeur unique imbriqué dans la branche, elle vise ses participants', () => {
     expect(parse(consequenceDeRencontre, test(true, test(false, feuille('participants')))).success).toBe(true);
   });

@@ -100,7 +100,7 @@ export function offreDuGeste(get: Get, acteur: Combatant, weaponUid: string | un
 /** Le geste du joueur qui joue l'offre `offre` de l'actif sur `cible` (#5042) : l'offre s'arme (`armerLAttaque`) et la
  *  cible se clique, `intentionId` armée. */
 export function jouerLOffre(get: Get, offre: AttackOption | undefined, cible: Combatant, intentionId?: 'charge'): void {
-  if (offre && (get().battle!.selectedAttack ?? 'arme') !== offre.id) get().armerLAttaque(offre.id);
+  if (offre && get().battle!.selectedAttack !== offre.id) get().armerLAttaque(offre.id);
   get().cliquerLaCase({ ...cible.pos! }, cible.id, { confirm: true, ...(intentionId ? { intentionId } : {}) });
 }
 

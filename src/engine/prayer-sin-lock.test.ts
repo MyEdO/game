@@ -1,52 +1,40 @@
 import { describe, it, expect } from 'vitest';
 import { prayerSinLock, priestCult, type SpellLike } from './magic';
-import { findGodById } from '../data';
-import type { Combatant } from './types';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
-/**
- * VERROU de Péché des cultes (MDG 53 l.5, verbatim) : « Stromfels retire à un suivant la capacité
- * d'utiliser le Talent *Invocation* s'il possède au moins deux Points de Péché et celle d'utiliser le
- * Talent *Béni* s'il possède au moins cinq Points de Péché. » — champ GÉNÉRIQUE `GodData.sinLocks`
- * (aucun culte LDB n'en porte : LDB 40 ne connaît que la Colère au dé des unités), consommé par le
- * flux de Prière (`castSpell`/`castZoneSpell` → refus AVANT la modale).
- */
-const priest = (cult: string, sin: number, kind: 'beni' | 'invocation' = 'invocation'): Combatant =>
-  (blessuresSurLeProfil({
-    id: 'p1', name: 'Prêtre', camp: 'groupe', sinPoints: sin,
-    talents: [{ talentId: kind, spec: cult, times: 1 }],
-    skills: [], characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
-    wounds: blessuresDeBase(12), weapons: [], movement: 4,
-  })) as unknown as Combatant;
+/** Les verrous de Péché d'un culte (`GodData.sinLocks`). MDG 53 l.5 */
+const VERROUILLE = 'culte-a-verrous-de-test';
+const OUVERT = 'culte-sans-verrou-de-test';
+const source = { book: 'livre-de-base', page: 1 };
+const talent = (id: 'beni' | 'invocation') => ({ id, type: 'talents' as const, label: `Talent de test ${id}`, source, max: null, combat: { castingKind: id }, specsSource: 'cultMiracles' as const });
+const culte = { type: 'gods' as const, blessings: [], miracles: [], associatedSkills: ['priere' as const] };
+const CAT = catalogueDeTest({
+  'talents.json': [talent('beni'), talent('invocation')],
+  'gods.json': [
+    { ...culte, id: VERROUILLE, label: 'Culte à verrous', sinLocks: { invocation: 2, beni: 5 } },
+    { ...culte, id: OUVERT, label: 'Culte sans verrou' },
+  ],
+});
+const pretre = (spec: string, sinPoints: number, talentId: 'beni' | 'invocation' = 'invocation') =>
+  combattantDeTest({ id: 'p', camp: 'groupe', sinPoints, talents: [{ talentId, spec, times: 1 }] });
 
-const miracle: SpellLike = { label: 'Lame de fond', ecole: 'Miracle', cn: null, famille: 'invocation' };
-const blessing: SpellLike = { label: 'Bénédiction de Bataille', ecole: 'Bénédiction', cn: null, famille: 'beni' };
-const arcane: SpellLike = { label: 'Trait', ecole: 'Sort', cn: 0, famille: 'arcane' };
+const miracle: SpellLike = { label: 'Miracle de test', ecole: 'Miracle', cn: null, famille: 'invocation' };
+const benediction: SpellLike = { label: 'Bénédiction de test', ecole: 'Bénédiction', cn: null, famille: 'beni' };
+const arcane: SpellLike = { label: 'Sort de test', ecole: 'Sort', cn: 0, famille: 'arcane' };
 
-describe('Gating Péché des cultes (MDG 53 l.5 — Stromfels, GodData.sinLocks)', () => {
-  it('la donnée Stromfels porte le verrou RAW : Invocation ≥ 2, Béni ≥ 5', () => {
-    expect(findGodById('stromfels')?.sinLocks).toEqual({ invocation: 2, beni: 5 });
+describe('prayerSinLock — le verrou de Péché du culte', () => {
+  it('priestCult lit la spécialisation du Talent de Prière', () => {
+    expect([pretre(VERROUILLE, 0), pretre(OUVERT, 0, 'beni')].map((p) => priestCult(p, CAT))).toEqual([VERROUILLE, OUVERT]);
   });
 
-  it('priestCult lit la spec du Talent de Prière (data-driven, castingKind)', () => {
-    expect(priestCult(priest('stromfels', 0))).toBe('stromfels');
-    expect(priestCult(priest('sigmar', 0, 'beni'))).toBe('sigmar');
+  it.each([['invocation', miracle, 2], ['beni', benediction, 5]] as const)('%s : fermé dès son seuil, ouvert un Point de Péché en dessous', (famille, priere, threshold) => {
+    expect(prayerSinLock(pretre(VERROUILLE, threshold - 1, famille), priere, CAT)).toBeNull();
+    for (const peche of [threshold, threshold + 5]) expect(prayerSinLock(pretre(VERROUILLE, peche, famille), priere, CAT)).toEqual({ famille, threshold, cult: VERROUILLE });
   });
 
-  it('Invocation verrouillée dès 2 Points de Péché (pas à 1)', () => {
-    expect(prayerSinLock(priest('stromfels', 1), miracle)).toBeNull();
-    expect(prayerSinLock(priest('stromfels', 2), miracle)).toEqual({ famille: 'invocation', threshold: 2, cult: 'stromfels' });
-    expect(prayerSinLock(priest('stromfels', 7), miracle)).toEqual({ famille: 'invocation', threshold: 2, cult: 'stromfels' });
-  });
-
-  it('Béni verrouillé dès 5 Points de Péché (pas à 4) — le prêtre à 4 Péchés garde ses Bénédictions', () => {
-    const p = priest('stromfels', 4, 'beni');
-    expect(prayerSinLock(p, blessing)).toBeNull();
-    expect(prayerSinLock(priest('stromfels', 5, 'beni'), blessing)).toEqual({ famille: 'beni', threshold: 5, cult: 'stromfels' });
-  });
-
-  it('un culte SANS sinLocks (Sigmar, LDB) ne verrouille jamais ; un Sort arcanique n’est jamais gaté', () => {
-    expect(prayerSinLock(priest('sigmar', 9, 'beni'), blessing)).toBeNull();
-    expect(prayerSinLock(priest('stromfels', 9), arcane)).toBeNull();
+  it('un culte sans verrou ne ferme rien, un Sort arcanique non plus', () => {
+    expect(prayerSinLock(pretre(OUVERT, 9, 'beni'), benediction, CAT)).toBeNull();
+    expect(prayerSinLock(pretre(VERROUILLE, 9), arcane, CAT)).toBeNull();
   });
 });

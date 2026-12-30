@@ -275,10 +275,8 @@ export { locationLabel } from './types';
 
 /** Main ensanglantée (AA 46 l.49) : la main tenant `weaponUid` est-elle « ensanglantée » (marqueur
  *  `handGates`, op `handGate`) ? Renvoie la main gatée (`'main'`/`'secondaire'`) — qui impose un Test de
- *  Dextérité (+20) AVANT l'Action, Échec → `disarm` — ou `null`. La DURÉE (« tant que vous êtes sous
- *  l'effet de cet État ») est portée par le marqueur lui-même : `retirerLEtat` le PURGE dès que
- *  l'Hémorragique tombe à 0 (lever machinerie UNIQUE) → sa seule présence suffit ici. Le marqueur
- *  par-main identifie QUELLE main. PUR — SOURCE UNIQUE des deux chemins (joueur/IA). */
+ *  Dextérité (+20) AVANT l'Action, Échec → `disarm` — ou `null`. Sa durée est l'État que
+ *  porte le marqueur (`GateDeMain.tantQue`), dont la sortie le lève (`sortirEtats`) : sa seule présence suffit ici. PUR — SOURCE UNIQUE des deux chemins (joueur/IA). */
 export function attackHandGate(c: Combatant, weaponUid?: string): Main | null {
   if (!c.handGates?.length) return null;
   const lo = activeLoadout(c);
@@ -288,10 +286,10 @@ export function attackHandGate(c: Combatant, weaponUid?: string): Main | null {
   const uid = frappe ? armeTenueDe(frappe, c.weapons).uid : weaponUid;
   const hand: Main | null = uid == null ? 'main'
     : uid === lo?.secondaire ? 'secondaire' : uid === lo?.main ? 'main' : null;
-  if (hand && c.handGates.includes(hand)) return hand;
+  if (hand && c.handGates.some((g) => g.main === hand)) return hand;
   // Une arme à deux mains implique aussi la main secondaire. CRB 038 l.132
   const arme = frappe ?? (uid == null ? c.weapons.find((w) => w.hand === hand) : undefined);
-  return arme?.hands === 2 ? c.handGates[0] ?? null : null;
+  return arme?.hands === 2 ? c.handGates[0]?.main ?? null : null;
 }
 
 /** Une Spé acceptée pour couvrir le Groupe d'une arme : celle de son Groupe, ou celle du maniement alternatif retenu
@@ -830,6 +828,8 @@ export interface AttackResult {
   /** La touche n'est pas portée par un Test d'attaque de son auteur : frappe passive du défenseur, portée par son Test de
    *  défense gagné (`toucheDuTestDeDefense`), ou touche sans jet propre (`ToucheSansJet`). LDB 10 l.1033 ; AA 86 l.79 */
   frappePassive?: true;
+  /** Le défenseur a pris l'Avantage de l'attaquant : il n'inflige aucun Dégât sur ce coup. LDB 10 l.1008 ; AA 86 l.93 */
+  renverse?: true;
 }
 
 /** Les conséquences qu'un mode de touche laisse à l'après-coup du coup qui l'a consommé. CRB 021 l.191, l.195, l.592 */
@@ -2449,10 +2449,10 @@ export type IssueDuCamp = 'victoire' | 'defaite' | 'fuite';
 /** L'issue de chaque camp d'une bataille, neutres exclus : celle du groupe, toujours. MyEdO/game#5210 */
 export type IssuesDesCamps = Readonly<{ groupe: IssueDuCamp } & Partial<Record<CampDeLaRencontre, IssueDuCamp>>>;
 
-/** Ce que le coup a fait. EERC 030 l.39 ; LDB 62 l.270 ; CRB 021 l.63 ; CRB 021 l.592 ; CRB 021 l.195 */
+/** Ce que le coup a fait. EERC 030 l.39 ; LDB 62 l.270 ; CRB 021 l.63 ; CRB 021 l.592 ; CRB 021 l.195 ; LDB 10 l.1008 */
 export type IssueDuCoup =
   | ToucheDuCoup
-  | (CampsDuCoup & { genre: 'manque' | 'echangeNeutre' | 'battement' | 'repousseAuBouclier' | 'desarmement' | 'coupBas' | 'sansDefense' })
+  | (CampsDuCoup & { genre: 'manque' | 'echangeNeutre' | 'battement' | 'repousseAuBouclier' | 'desarmement' | 'coupBas' | 'renversement' | 'sansDefense' })
   | (CampsDuCoup & { genre: 'localisationAbsente'; lieu: HitLocation; forme?: BodyShape })
   | (CampsDuCoup & { genre: 'rateEtAvantage'; unite: UniteDElan; n: number })
   | (CampsDuCoup & { genre: 'repoussement'; metres: number; bloque: boolean })

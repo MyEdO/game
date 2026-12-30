@@ -1,7 +1,8 @@
 import type { PlayerText } from '../../i18n/playerText';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { IconId } from '../../data/schemas/icons';
-import type { Jeu, BattleState, PosteDuBord } from '../etat';
+import type { Jeu, BattleState } from '../etat';
+import type { MembreEmbarque } from '../registresDuBord';
 import type { Get, PatchDeFlux, Set as SetFn } from '../flowTypes';
 import type { AttaqueDue } from '../pendings/attaque';
 import type { CascadeStep } from '../pendings/cascade';
@@ -25,27 +26,24 @@ import { applyOps } from '../../engine/ops';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { bonusDe } from '../../engine/characteristics';
 import { ouvrirLesNaissancesPuis } from '../naissances';
-import { porteurDuPoste } from '../shipCrew';
+import { porteurDuPoste } from '../registresDuBord';
 import { actorIn, inBattleId, porteurParId } from '../monde/combatants';
 import { checkPartyWiped } from '../partyWipe';
 import { garanti } from '../../lib/garanti';
 import { isWeaponActive } from '../../engine/weaponLoad';
 import { auService } from '../../engine/items/postes';
-import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { crochetDuSol } from '../objetsAuSol';
 import { isOutOfAction, peutPrendrePourCible } from '../../engine/conditions';
 import { sortieDeRencontre } from '../../engine/persistence';
-import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { regle } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
-import type { Scene } from '../monde/scene';
 import { echelleDe } from '../../geometry/grid';
 import { placerLeCouple } from '../monde/spawn';
 import { posteDeLaBataille } from '../monde/shipPostes';
 import { mountOf } from '../mount';
-import { voileDuLieu } from '../meteoDuLieu';
+import { voileDuLieu, type EtatDeLaMeteo } from '../meteoDuLieu';
 import type { Pt } from '../monde/path';
 import { displaceSmaller, ancreSurLaCaseLiberee } from '../combatPlacement';
 import { combatAdvanceBlocked } from '../combatGate';
@@ -108,7 +106,7 @@ function pointerLArme(get: Get, set: SetFn, tireur: Combatant, coup: Extract<Cou
   const { battle, campaignNarratif, scene, catalogue: cat } = get();
   const cible = battle && inBattleId(battle, coup.pa.targetId);
   if (!battle || !cible) return false;
-  const arme = attackWeaponOf(objetDuNarratif(campaignNarratif, cat), scene, battle, tireur, cible, coup.pa, cat);
+  const arme = attackWeaponOf(objetDuNarratif(campaignNarratif, cat), scene, battle, tireur, cible, coup.pa, cat, voileDuLieu(get(), tireur));
   const test = qualiteACapacite(arme, 'pointage', cat)?.qualite.caps?.pointage;
   const uid = arme.uid;
   if (!test || !uid) return false;
@@ -212,13 +210,13 @@ export interface CoupAPorter {
 
 /** L'arme d'un coup instantané de `attaquant` sur `cible`, hors bataille comprise. */
 export const armeDuCoupInstantane = (get: Get, attaquant: Combatant, cible: Combatant): Weapon =>
-  firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, attaquant, cible, undefined, get().battle?.combatants, undefined, undefined, get().catalogue);
+  firedWeapon(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, attaquant, cible, undefined, get().battle?.combatants, undefined, undefined, get().catalogue, false, voileDuLieu(get(), attaquant));
 
-/** La cible de la série d'attaques subies : un héros du groupe, ou le membre de l'équipage tiré à son `poste`. */
-export type CibleDeLaSerie = { heros: Combatant } | { poste: PosteDuBord };
+/** La cible de la série d'attaques subies : un héros du groupe, ou le `membre` du bord tiré. */
+export type CibleDeLaSerie = { heros: Combatant } | { membre: MembreEmbarque };
 
 /** OUVRE à la porte le dé `nombre` de l'op `attaquesSubies` sur la `cible` (patron `ouvrirChute`) : l'op voyage dans le
- *  `meta` de l'étape ; le héros est son `actorId`, le poste du membre de l'équipage est porté par le monde
+ *  `meta` de l'étape ; le héros est son `actorId`, le membre du bord est porté par le monde
  *  (`worldOwner`) et voyage dans le `meta`. L'applier `nombreDAttaquesSubies` ouvre la série au dé tombé.
  *  MDG 79 l.65, l.69 */
 export function ouvrirLeNombreDAttaquesSubies(set: SetFn, op: Extract<GameOp, { op: 'attaquesSubies' }>, cible: CibleDeLaSerie): void {
@@ -229,20 +227,20 @@ export function ouvrirLeNombreDAttaquesSubies(set: SetFn, op: Extract<GameOp, { 
     icon: 'action/attaquer',
     spec: op.count.dice,
     ...('heros' in cible ? { actorId: cible.heros.id } : { worldOwner: true }),
-    meta: { differeLaSuite: true, attaquesSubies: [op], ...('poste' in cible ? { posteDuMembre: cible.poste } : {}) },
+    meta: { differeLaSuite: true, attaquesSubies: [op], ...('membre' in cible ? { membreDuBord: cible.membre } : {}) },
   }, revealPurpose('sequence', false));
 }
 
 /** Ouvre la SÉRIE D'ATTAQUES SUBIES de `op` sur la `cible`, hors bataille : l'assaillant naît de son statbloc
  *  (`spawnEnemy`, sans case), ses dés et ceux du membre du bord à la porte d'abord (`ouvrirLesNaissancesPuis`, puis la
  *  clôture `commencerLaSerieSubie`) ; un héros entre dans la rencontre (`entreeEnRencontre`) et le groupe l'héberge, un membre
- *  de l'équipage naît au profil de son rôle (`membreDuBord`) et la série l'héberge. `restantes` est le dé tombé
+ *  du bord naît, sous l'id qu'il y a, au profil de son rôle (`membreDuBord`) et la série l'héberge. `restantes` est le dé tombé
  *  à la porte, `apresSuite` la suite que ce dé faisait attendre (#1508), gardée par la série jusqu'à sa fermeture ;
  *  puis la première attaque part par `attaqueDeLaSerie`.
  *  MDG 79 l.65, l.69 */
 export function ouvrirLaSerieSubie(get: Get, set: SetFn, cible: CibleDeLaSerie, op: Extract<GameOp, { op: 'attaquesSubies' }>, restantes: number, apresSuite: Suite | undefined): void {
   const assaillant = { id: get().forgerUnId('assaillant'), porteur: { statblock: op.assaillant.statblock } };
-  const membre = 'poste' in cible ? { poste: cible.poste, id: get().forgerUnId('membre-du-bord') } : undefined;
+  const membre = 'membre' in cible ? cible.membre : undefined;
   ouvrirLesNaissancesPuis(get, set, { individus: [assaillant, ...(membre ? [{ id: membre.id, porteur: porteurDuPoste(membre.poste, get().catalogue), sansBourse: true as const }] : [])] }, {
     verbe: 'commencerLaSerieSubie', assaillant: assaillant.id, op, restantes, ...(apresSuite ? { apresSuite } : {}),
     cible: 'heros' in cible ? { heros: cible.heros.id } : garanti(membre, 'membre', 'membre du bord visé'),
@@ -302,12 +300,13 @@ export function depenserLeTirDeBordee(get: Get, set: SetFn, passe: LaissezPasser
 // ---------------------------------------------------------------------------
 
 /** Cibles de balayage à portée de l'arme qui jouera le maillon. LDB 14 l.9 ; LDB 62 l.161-162 */
-export function cleaveTargets(resolveTrapping: TrappingResolver, scene: Scene | null, battle: BattleState, attacker: Combatant, hitIds: string[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
-  const echelle = echelleDe(scene);
+export function cleaveTargets(s: EtatDeLaMeteo & Pick<Jeu, 'campaignNarratif'> & { battle: BattleState }, attacker: Combatant, hitIds: string[], cat: Catalogue = catalogueDu(s)): Combatant[] {
+  const { scene, battle } = s;
+  const echelle = echelleDe(scene), resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
   return battle.combatants.filter((c) => {
     if (!peutPrendrePourCible(attacker, c, cat) || hitIds.includes(c.id) || detourneDe(attacker, c, battle.combatants, cat)) return false;
     const weapon = firedWeapon(resolveTrapping, scene, attacker, c, undefined, battle.combatants, undefined, undefined, cat);
-    return weapon.type === 'melee' && distanceDeLAttaque({ scene, battle }, attacker, c, weapon, cat) <= reachTiles(weapon, echelle);
+    return weapon.type === 'melee' && distanceDeLAttaque(s, attacker, c, weapon, cat) <= reachTiles(weapon, echelle);
   });
 }
 
@@ -317,7 +316,7 @@ export function ciblesDuBalayage(s: JeuAvecCatalogue): Combatant[] {
   const pc = s.pendingCleave;
   const attaquant = pc && s.battle ? inBattleId(s.battle, pc.attackerId) : undefined;
   if (!pc || !s.battle || !attaquant || pc.count >= bonusDe(attaquant, 'capacite-de-combat', undefined, catalogueDu(s))) return [];
-  return cleaveTargets(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, s.battle, attaquant, pc.hitIds, catalogueDu(s));
+  return cleaveTargets({ ...s, battle: s.battle }, attaquant, pc.hitIds);
 }
 
 /** Recalage du balayage, y compris le corps qui porte le cavalier, d'où son empreinte tient (`ancreSurLaCaseLiberee`).
@@ -366,7 +365,7 @@ export function maybeHeroCleave(get: Get, set: SetFn, attacker: Combatant, targe
   if (enAction && isOutOfAction(target, get().catalogue) && target.pos) placerSurLaCaseLiberee(get, set, attacker, target.pos);
   const battle = get().battle!;
   const bcc = bonusDe(attacker, 'capacite-de-combat', undefined, get().catalogue);
-  const remaining = cleaveTargets(objetDuNarratif(get().campaignNarratif, get().catalogue), get().scene, battle, attacker, hitIds, get().catalogue);
+  const remaining = cleaveTargets({ ...get(), battle }, attacker, hitIds);
   // Frappe Mortelle : la poursuite EXIGE d'avoir tué la cible enchaînée (LDB 14 l.9) ; la Taille enchaîne sur une touche.
   const fmStop = wasChain && !(fm ? isOutOfAction(target, get().catalogue) : res.hit);
   if (enAction && !battle.over && count < bcc && remaining.length && !fmStop) {

@@ -3,7 +3,8 @@ import { estLeNavireDeCampagne, garderLaCoque, lierLaCoqueDeCampagne, reserveDeL
 import type { CombattantDeRencontreOuTrajet } from '../monde/coqueDeCampagne';
 import type { TravelPlan } from '../travelFlow';
 import { WORLD_STEP_OWNER } from '../pendings/cascade';
-import { shipboardSouls, porteursABord } from '../shipCrew';
+import { porteursABord } from '../shipCrew';
+import { shipboardSouls } from '../registresDuBord';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';

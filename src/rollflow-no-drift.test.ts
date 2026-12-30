@@ -13,7 +13,7 @@ import { porteeDeGarde } from '../scripts/guards/lib/couches.mjs';
  *   • Résilience « Je ne faillirai pas ! » (l.68/73) → `bestForcedRoll(cible)` (dé forcé DR-MAX
  *     SELON la policy : standard → 01, mais Fast DR (LDB 12 l.102) → dé le plus HAUT valide) + `forcedTR(jet, …)` ;
  *   • dé CHOISI (Résilience) → `forcedTR(jet, …)`, dé FIXÉ → `jeterLeDe(jet, …)` ; Résistance → `resist`.
- * La fabrique `makeRollFlow` compose ces verbes ; un flux ne fournit que sa FORME (`resolve`/`lens`/
+ * La fabrique `makeRollFlow` compose ces verbes ; un flux ne fournit que sa FORME (`resolve`/`die`/
  * `bonus`/`caps`) — il ne doit JAMAIS RE-CODER la mécanique dans son closure.
  *
  * Ce garde SCANNE TOUT le code de résolution (`porteeDeGarde`, hors tests) et CASSE si une
@@ -85,11 +85,11 @@ describe('Anti-dérive du système de jet — tout passe par la fabrique + les a
     expect(hits, `isDoubleRoll( dans le registre des flux (${hits.join(', ')}) — utilise hydrateTR(detail) ou forcedTR(jet,roll,target,sl).`).toEqual([]);
   });
 
-  it('les atomes partagés du système sont bien la source (bumpSL / bestForcedRoll / forcedTR / hydrateTR présents chez les flux et leur fabrique)', () => {
+  it('les atomes partagés du système sont bien la source (bumpSL / bestForcedRoll / forcedTR / hydrateTR présents chez les flux, leur fabrique et la cascade)', () => {
     // Preuve POSITIVE minimale : si un refactor les retire au profit d'un recodage local, ce test tombe (avec les gardes ci-dessus).
-    const flux = readFileSync(REGISTRE_DES_FLUX, 'utf8') + readFileSync(resolve(__dirname, './noyau/fluxDeJet/verbes.ts'), 'utf8');
+    const flux = readFileSync(REGISTRE_DES_FLUX, 'utf8') + readFileSync(resolve(__dirname, './noyau/fluxDeJet/verbes.ts'), 'utf8') + readFileSync(resolve(__dirname, './noyau/cascade.ts'), 'utf8');
     for (const atom of ['bumpSL', 'bestForcedRoll', 'forcedTR', 'hydrateTR']) {
-      expect(flux.includes(atom), `atome partagé « ${atom} » absent des flux et de leur fabrique — le système de jet a-t-il été contourné ?`).toBe(true);
+      expect(flux.includes(atom), `atome partagé « ${atom} » absent des flux, de leur fabrique et de la cascade — le système de jet a-t-il été contourné ?`).toBe(true);
     }
   });
 });

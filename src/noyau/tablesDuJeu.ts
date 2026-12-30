@@ -96,6 +96,7 @@ import { TABLES as deroute } from './deroute';
 import { TABLES as ecrasement } from './ecrasement';
 import { TABLES as incendieDeCoque } from './incendieDeCoque';
 import { TABLES as reparationEnRoute } from './reparationEnRoute';
+import { TABLES as reparationDesStructures } from './reparationDesStructures';
 import { TABLES as infraction } from './infraction';
 import { TABLES as integrite } from './integrite';
 import { TABLES as grappins } from './grappins';
@@ -203,6 +204,7 @@ function assembler() {
     ecrasement.appliers,
     incendieDeCoque.appliers,
     reparationEnRoute.appliers,
+    reparationDesStructures.appliers,
     interlude.appliers,
     intrigueFlow.appliers,
     jaugesALaPorte.appliers,
@@ -312,6 +314,7 @@ function assembler() {
     annonces: disjointes('annonces', combatFlow.annonces, interlude.annonces, merchantFlow.annonces, portFlow.annonces, landMarketFlow.annonces, lieuFlow.annonces),
     plis: disjointes('plis', combatFlow.plis),
     critiques: disjointes('critiques', combatFlow.critiques),
+    tempsForts: disjointes('tempsForts', combatFlow.tempsForts),
     politiquesDeGarde: disjointes('politiquesDeGarde', combatFlow.politiquesDeGarde, corruptionFlow.politiquesDeGarde),
     reglesDeSucces: disjointes('reglesDeSucces', voyageEnMer.reglesDeSucces),
     issuesDeTestEtendu: disjointes('issuesDeTestEtendu', seaActivities.issuesDeTestEtendu, voyageEnMer.issuesDeTestEtendu, reparationFlow.issuesDeTestEtendu, ecritureDeParchemin.issuesDeTestEtendu, prismeDePouvoir.issuesDeTestEtendu, evasionFlow.issuesDeTestEtendu, effets.issuesDeTestEtendu, verrous.issuesDeTestEtendu),

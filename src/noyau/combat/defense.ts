@@ -1,4 +1,5 @@
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
+import { voileDuLieu } from '../meteoDuLieu';
 import { nomDe } from '../../engine/nom';
 import type { Jeu, BattleState, ShootingStanceKey } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -403,7 +404,7 @@ export function withArmedStance(get: Get, pa: AttaqueDue): AttaqueDue {
   const target = battle ? inBattleId(battle, pa.targetId) : null;
   const armee = battle?.stances?.[pa.attackerId];
   if (!battle || !attacker || !target || !armee) return pa;
-  const weapon = attackWeaponOf(objetDuNarratif(campaignNarratif, cat), scene, battle, attacker, target, pa, cat);
+  const weapon = attackWeaponOf(objetDuNarratif(campaignNarratif, cat), scene, battle, attacker, target, pa, cat, voileDuLieu(get(), attacker));
   let out = pa;
   for (const key of Object.keys(STANCE_BLOCK) as ShootingStanceKey[]) {
     if (!armee[key] || pa[key] !== undefined) continue;

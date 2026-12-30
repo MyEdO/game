@@ -290,10 +290,6 @@ export function battleSceneById(id: string, cat: Catalogue = catalogueDuProcessu
   const d = activityById(id, cat);
   return d?.contexts.includes('bataille-round') ? d : undefined;
 }
-/** Les cibles d'une ancre de bataille (`Scene.stations[].sceneId`), chacune son id et son libellé : les Scènes de
- *  Round du catalogue, le seul espace d'ids que `battleScenesToStations` résout (`battleSceneById`), jamais les Scènes
- *  du projet. */
-export const ciblesDAncreDeBataille = (cat: Catalogue = catalogueDuProcessus()): { id: string; label: string }[] => ROUND_SCENES(cat).map((def) => ({ id: def.id, label: def.label }));
 /** Activité de préparation par id (repli undefined). */
 export function battleActivityById(id: string, cat: Catalogue = catalogueDuProcessus()): ActivityDef | undefined {
   const d = activityById(id, cat);

@@ -7,7 +7,7 @@ import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type { Combatant } from '../../engine/types';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { flowFromEffects } from '../../noyau/monde/flow';
-import { buildScene } from '../../noyau/mapSpec';
+import { buildScene, type MapSpec } from '../../noyau/mapSpec';
 import type { Scene } from '../../noyau/monde/scene';
 import { carteEcrite, type CarteEcrite } from '../../noyau/worldMap';
 import { groupeDeScenario, herosDeScenario } from './_heros';
@@ -56,6 +56,13 @@ const construireHalte = (id: string, label: string, cat: Catalogue): Scene => bu
   startMessage: { texte: `${label}. (Reprenez la carte pour repartir.)` },
 }, cat);
 
+/** Le plateau `id` où une bande de la table attaque le groupe : elle y entre par l'est, devant la berge si le trajet suit le fleuve. */
+const construireEmbuscade = (id: string, label: string, cat: Catalogue, berge?: Pick<MapSpec, 'terrainRects'>): Scene => buildScene({
+  id: `test-sylvanie-${id}`, label, desc: 'Arène de test.', size: [14, 12], terrain: 'herbe', ...berge, heroStart: [3, 8], entryPoints: { bande: [10, 8] },
+  encounters: [{ id: 'bande', enemies: [], adversaire: { id: 'bande' }, deroute: { premierTest: 1, difficulty: 'accessible' } }],
+}, cat);
+const embuscade = (id: string) => ({ ambush: { scene: { id: `test-sylvanie-${id}` }, encounter: 'bande' } });
+
 // SYL 09 l.49-55 ; SYL 10 l.25 ; SYL 11 l.29
 const PROFIL = { profilDeVoyage: { id: 'sylvanie' as const }, provenanceDuProfilDeVoyage: { source: { book: 'sylvania', page: 20 } } };
 const milieux = <M extends 'foret' | 'marais'>(milieu: M, page: number) => ({ milieux: [milieu], provenanceDesMilieux: { source: { book: 'sylvania', page } } });
@@ -77,11 +84,11 @@ const construireCarte = (): CarteEcrite => ({
     { id: 'ilot', label: 'L’îlot du marais', pos: { x: 66, y: 78 }, scene: { id: 'test-sylvanie-ilot' }, region: { id: 'marais-de-sylvanie' } },
   ],
   routes: [
-    { id: 'r-route', a: { id: 'waldenhof' }, b: { id: 'templehof' }, km: 40, modes: ['pied', 'diligence'], region: { id: 'sylvanie' } },
+    { id: 'r-route', a: { id: 'waldenhof' }, b: { id: 'templehof' }, km: 40, modes: ['pied', 'diligence'], region: { id: 'sylvanie' }, ...embuscade('embuscade') },
     { id: 'r-fleuve', a: { id: 'waldenhof' }, b: { id: 'schwartzhafen' }, km: 90, modes: ['barge-fluviale'], voie: { id: 'fluvial' }, aval: { id: 'schwartzhafen' },
-      provenances: { courant: { maison: 'Le Stir naît au confluent de Waldenhof et en descend (SYL 27 l.7, l.170).' } }, region: { id: 'sylvanie' } },
-    { id: 'r-foret', a: { id: 'waldenhof' }, b: { id: 'clairiere' }, km: 20, modes: ['pied'], horsPiste: true, region: { id: 'foret-de-sylvanie' } },
-    { id: 'r-marais', a: { id: 'waldenhof' }, b: { id: 'ilot' }, km: 20, modes: ['pied'], horsPiste: true, region: { id: 'marais-de-sylvanie' } },
+      provenances: { courant: { maison: 'Le Stir naît au confluent de Waldenhof et en descend (SYL 27 l.7, l.170).' } }, region: { id: 'sylvanie' }, ...embuscade('embuscade-sur-la-berge') },
+    { id: 'r-foret', a: { id: 'waldenhof' }, b: { id: 'clairiere' }, km: 20, modes: ['pied'], horsPiste: true, region: { id: 'foret-de-sylvanie' }, ...embuscade('embuscade') },
+    { id: 'r-marais', a: { id: 'waldenhof' }, b: { id: 'ilot' }, km: 20, modes: ['pied'], horsPiste: true, region: { id: 'marais-de-sylvanie' }, ...embuscade('embuscade') },
   ],
 });
 
@@ -93,7 +100,7 @@ export const scenario: TestScenario = {
   title: 'Voyage en Sylvanie',
   tests:
     'Le profil de voyage de la Sylvanie : une table de rencontres par lieu, tirée chaque jour, une fois sur la route (deux en voiture ou en '
-    + 'selle) et sur le fleuve, deux fois dans la forêt et le marais. Sur le fleuve, la lueur sous l’eau entraîne qui s’y penche dans une '
+    + 'selle) et sur le fleuve, deux fois dans la forêt et le marais ; une rencontre qui tourne mal ouvre un combat. Sur le fleuve, la lueur sous l’eau entraîne qui s’y penche dans une '
     + 'noyade, et la coque encrassée se nettoie au quai de Schwartzhafen. Au quai, les cinq Masques enchantés et les quatre pièges de gobelins.',
   partyNote: 'Apothicaire (à la barre) · Soldat · Chasseur · Prêtre',
   construire: (idNeuf, cat) => {
@@ -105,6 +112,7 @@ export const scenario: TestScenario = {
       extraScenes: [
         construireHalte('templehof', 'Templehof', cat), construireHalte('schwartzhafen', 'Schwartzhafen', cat),
         construireHalte('clairiere', 'La clairière', cat), construireHalte('ilot', 'L’îlot du marais', cat),
+        construireEmbuscade('embuscade', 'Au bord du chemin', cat), construireEmbuscade('embuscade-sur-la-berge', 'Au bord du fleuve', cat, { terrainRects: [{ rect: [0, 0, 14, 5], terrain: 'eau' }] }),
       ],
       worldMap: carteEcrite(construireCarte()),
       vessel: { vehicleId: barge.id, wounds: { current: max, max } },

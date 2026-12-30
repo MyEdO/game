@@ -26,7 +26,7 @@ import { libelleDuLitteral } from './libelles';
 import { itemLabel } from '../engine/items/don';
 import { usagesAuChoix, type UsageVise } from '../engine/consumables';
 import { libelleDeLUsage } from './verdictDeConsommation';
-import { gestesDesEffets } from '../engine/gesteOffert';
+import { gestesAuGreDe } from './visee';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -255,7 +255,7 @@ export type IdDUsage = UsageVise;
 export type IdDePanoplie = string;
 /** Un État du catalogue (`etats.json`). */
 export type IdDeCondition = string;
-/** Un geste qu'un effet offre à son porteur (`gestesDesEffets`), par la source de l'effet. */
+/** Un geste qu'un combattant joue à son gré (`gestesAuGreDe`), par la source de l'effet qui l'offre, ou la Structure à réparer. */
 export type IdDeGesteOffert = string;
 /** Une rune capricieuse qui dort sur ce que porte ou sert un combattant (`runesDormantesDe`), par sa Qualité. DPG 33 l.60 */
 export type IdDeRuneDormante = string;
@@ -722,8 +722,8 @@ export const DESIGNATIONS = {
   IdDeCondition: { mot: 'id d’État', ...designationDeCollection('etats') },
   IdDeGesteOffert: {
     mot: 'id de geste offert',
-    lire: (s) => sansDoublon(lesCombattants(s).flatMap((c) => ids(gestesDesEffets(c, catalogueDu(s))))),
-    nom: (s) => parLabel(lesCombattants(s).flatMap((c) => gestesDesEffets(c, catalogueDu(s))).map((r) => ({ id: r.id, label: r.effet.label }))),
+    lire: (s) => sansDoublon(lesCombattants(s).flatMap((c) => ids(gestesAuGreDe(s, c, catalogueDu(s))))),
+    nom: (s) => parLabel(lesCombattants(s).flatMap((c) => gestesAuGreDe(s, c, catalogueDu(s))).map((r) => ({ id: r.id, label: r.effet.label }))),
   },
   IdDeRuneDormante: {
     mot: 'id de rune à réveiller',

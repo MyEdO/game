@@ -35,6 +35,7 @@ import {
   verser,
   type ConditionLocks,
   type Difficulty,
+  type GateDeMain,
   type Main,
   type ConditionId,
   modificateurDeDifficulte,
@@ -184,6 +185,7 @@ import { cappedHealAmount } from './healing';
 // cycle runtime (structures→capabilities→disease→conditions) : appelés à la lecture d'un combattant, jamais à l'init
 import {
   isInanimate,
+  isEngin,
   isObjet,
 } from './structures';
 import { etatsSansEffetSurLAttaque, featureLevel } from './combatFeatures/dispatch';
@@ -806,9 +808,9 @@ function nombreProtege(inst: ConditionInstance, c: Combatant, cat: Catalogue, pa
   return inst.pionsLies?.filter((p) => protege(p, c, cat, parLeRepos)).length ?? 0;
 }
 
-/** Associe la main au dernier saignement natif. CRB 038 l.132 */
-export function lierMainAuSaignement(c: Combatant, main: NonNullable<PionLie['main']>): boolean {
-  const inst = inscriptible(c).conditions.find((x) => x.id === COND.hemorragique);
+/** Associe la main au dernier pion natif de l'État `etat`. CRB 038 l.132 */
+export function lierLaMainAuPion(c: Combatant, etat: string, main: NonNullable<PionLie['main']>): boolean {
+  const inst = inscriptible(c).conditions.find((x) => x.id === etat);
   if (!inst || natifs(inst) <= 0) return false;
   const rang = natifs(inst);
   const lien = inst.pionsLies?.find((p) => p.rang === rang);
@@ -833,10 +835,7 @@ function retirerPionsLies(c: Combatant, inst: ConditionInstance, n: number, cat:
   }
   if (restants.length) inst.pionsLies = restants;
   else delete inst.pionsLies;
-  if (c.handGates && avant.some((p) => p.main)) {
-    c.handGates = c.handGates.filter((main) => !avant.some((p) => p.main === main) || restants.some((p) => p.main === main));
-    if (!c.handGates.length) delete c.handGates;
-  }
+  if (avant.some((p) => p.main)) garderLesGatesDeMain(c, ({ main }) => !avant.some((p) => p.main === main) || restants.some((p) => p.main === main));
 }
 
 /** Les pions liés de l'État `id` de `c` que `vise` désigne passent aux premiers rangs natifs, d'où un retrait part. LDB 16 l.66 */
@@ -934,18 +933,21 @@ function opsDeSortie(id: string, portes: ReadonlySet<string>, cat: Catalogue): G
 /** Aucun objet ne naît d'une sortie d'État : le schéma d'`EtatData.aLaSortie` refuse l'op qui en forge un (`estOpQuiForge`). #5101 */
 const SANS_FABRIQUE: FabriqueDId = () => { throw new Error('sortie d’État : aucune op n’y crée d’objet'); };
 
+/** Ne garde des gates de main de `c` (op `handGate`) que ceux que `tient` retient. AA 46 l.49 ; CRB 038 l.132 */
+function garderLesGatesDeMain(c: Combatant, tient: (g: GateDeMain) => boolean): void {
+  if (!c.handGates) return;
+  c.handGates = c.handGates.filter(tient);
+  if (!c.handGates.length) delete c.handGates;
+}
+
 /** LA SORTIE des États `ids`, dont la dernière instance vient de quitter `c`, qui portait `portesAvant` : la
  *  conséquence que chacun déclare (`opsDeSortie`) est jouée (`applyOps`), ses faits émis dans `a`, hors la pose que `garde`
  *  refuse au porteur ; la durée d'horloge d'une pose attend la prochaine avance (`daterLesDurees`).
  *  LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 42 l.11 ; TT 04 l.221. */
 function sortirEtats(c: Combatant, ids: readonly string[], portesAvant: ReadonlySet<string>, garde: (x: ConditionInstance) => boolean, a: Applique, cat: Catalogue): void {
   for (const id of ids) {
-    // Main ensanglantée (AA 46 l.49) : les gates de main (op `handGate`) durent « tant que vous êtes sous
-    // l'effet de cet État ».
-    if (id === COND.hemorragique) {
-      delete c.handGates;
-      if (c.conditions.some((x) => x.reveilALArretDuSaignement)) reprendreConnaissance(c, a, undefined, cat);
-    }
+    garderLesGatesDeMain(c, (g) => g.tantQue !== id);
+    if (id === COND.hemorragique && c.conditions.some((x) => x.reveilALArretDuSaignement)) reprendreConnaissance(c, a, undefined, cat);
     if (id === COND.inconscient) delete c.roundsAvantMortParCritiques; // CRB 038 l.92
     for (const op of opsDeSortie(id, portesAvant, cat)) {
       if (op.op === 'condition' && !garde({ id: op.id.id, value: 1 })) continue;
@@ -2349,12 +2351,14 @@ export function horsDeCombatParMortSubite(c: Combatant, cat: Catalogue = catalog
 }
 
 /** Terrassé : mort, ou Inconscient, ou figurant sorti par la Mort Subite, ou COQUE coulée, ou objet noté BE et B brisé à 0
- *  Blessure (EDO 80 l.11-17), ou objet INERTE détruit, que nulle Blessure n'abat, ou
+ *  Blessure (EDO 80 l.11-17), ou engin de siège à 0 Blessure (#1595), ou autre objet INERTE détruit, que nulle Blessure n'abat, ou
  *  créature dont un Trait porte `horsDeCombatAZero` à 0 Blessure (LDB 85 l.98 ; CRB 115 l.88, l.362). Un héros à 0 PB reste actif (À Terre) — pas
  *  terrassé (LDB 18 l.15). Une Structure ou une coque à 0 reste en jeu (AA 77 l.22, MDG 70 l.5, MSRC 29 l.31). */
 export function estTerrasse(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (c.dead || c.inert) return c.dead === true;
+  if (c.dead) return true;
   if (isVehicle(c)) return ETATS_HORS_DE_COMBAT.vehicule.some((id) => porteEtat(c, id)); // MDG 70 l.23 ; EER 014 l.109
+  if (isEngin(c)) return c.wounds.current <= 0;
+  if (c.inert) return false;
   if (isObjet(c)) return c.wounds.current <= 0;
   return porteEtat(c, ETATS_HORS_DE_COMBAT.personne) || horsDeCombatParMortSubite(c, cat)
     || (c.wounds?.current <= 0 && traitCapability(c.traits, 'horsDeCombatAZero', cat)); // LDB 85 l.98 ; CRB 115 l.88, l.362

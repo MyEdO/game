@@ -52,7 +52,7 @@ import { listeCle } from '../../grammaire/collection-cle';
 import { creationDArtefactSchema } from '../../grammaire/creationDArtefact';
 import { preparationsSchema, runesNainesSchema } from '../../grammaire/fabrication';
 import { baremeDArtisanatSchema } from '../../grammaire/ouvrage';
-import { reparationParUnHerosSchema } from '../../grammaire/reparation';
+import { reparationParUnHerosSchema, travauxSurStructureSchema } from '../../grammaire/reparation';
 import { recuperationDeMunitionSchema } from '../../grammaire/objetMagique';
 import {
   conditionDuTestSchema,
@@ -331,6 +331,8 @@ const doc = document(
     defenseRenoncable: z.literal(true).optional(),
     /** LDB 62 l.133 ; CRB 031 l.17 */
     reparation: reparationParUnHerosSchema.optional(),
+    /** AA 77 l.38-41 */
+    travauxSurStructure: travauxSurStructureSchema.optional(),
     /** LDB 46 l.108 */
     contactDeLAllie: z.boolean().optional(),
     /** CRB 070 l.35 */
@@ -413,6 +415,7 @@ const doc = document(
     faveurDuPacte: { label: 'Faveur du Sombre Pacte', hint: 'Ce qu’un Sombre Pacte sur ces Compétences donne et coûte aux personnages de ces Groupes' },
     acteRuineux: { label: 'Acte ruineux', hint: 'Ce que le joueur peut prendre de plus, et sa Corruption, quand la Motivation est ruineuse' },
     reparation: { label: 'Réparation par un héros (arme)', hint: 'Ce qu’il faut à un héros pour réparer lui-même une arme ; vide : aucun héros ne la répare' },
+    travauxSurStructure: { label: 'Réparer une Structure', hint: 'Le Test du Métier de sa matière, au calme et dans le feu du combat, et ce qu’il rend' },
     contactDeLAllie: { label: 'Contact de l’allié', hint: 'Toucher un allié en combat demande le Test, sans opposition' },
     contactPar: { label: 'Contact par', hint: 'Les autres Compétences avec lesquelles toucher la cible d’un Sort' },
     gains: { label: 'Points de Corruption gagnés', hint: 'Par influence, à l’échec du Test d’Exposition et selon le DR de sa réussite' },

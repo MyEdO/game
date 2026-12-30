@@ -158,7 +158,7 @@ const cat = catalogueDeTest({
     { id: BILLET, type: 'vehicles', label: 'Passage de test', travel: { movement: 3, classes: [] }, voies: [{ voie: { id: 'terrestre' } }], source: SOURCE },
   ],
   'siege-engines.json': [{
-    id: ENGIN, type: 'siege-engines', label: 'Engin de test', categorie: 'distance', subType: { id: ENGINS },
+    id: ENGIN, type: 'siege-engines', carcasse: { id: 'charrette' }, label: 'Engin de test', categorie: 'distance', subType: { id: ENGINS },
     qualities: [], siegeFootprint: 2, availability: 'rare', price: { gold: 1, silver: 0, brass: 0 }, source: SOURCE,
   }],
   'naval-traits.json': [
