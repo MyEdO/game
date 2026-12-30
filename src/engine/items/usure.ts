@@ -473,6 +473,13 @@ export function detruireLObjetVise(c: Combatant, uid: string, cat: Catalogue = c
   return faitDObjet(c, objet, 'brisee');
 }
 
+/** Une unité de l'objet `uid` de `c` se consume ou se détruit, dite dans `a` sous `source` : elle sort (`retirerLesUnites`) ; habitée, elle reste, brisée. VDM 12 l.743, l.746 */
+export function consumerLObjet(c: Combatant, uid: string, a: Applique, source: SourceDuFait | undefined, cat: Catalogue): void {
+  const brise = c.items?.some((i) => i.uid === uid && i.etat?.esprit !== undefined) ? detruireLObjetVise(c, uid, cat) : null;
+  if (brise) a.push(entreeDeFait(c, brise, source));
+  else retirerLesUnites(c, { [uid]: 1 }, a, source, cat);
+}
+
 /** Les uids de tous les objets de `c` que retient `vise`, hors l'armure portée. VDM 11 l.507 */
 export const objetsDissous = (c: Combatant, vise: FiltreDObjet, cat: Catalogue): string[] =>
   objetsVisables(c, vise, cat).flatMap((o) => (o.lieu === 'surLui' ? [] : [o.uid]));

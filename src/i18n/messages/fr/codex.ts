@@ -1654,6 +1654,7 @@ export const codex = {
   'codex.op.restriction.vol': 'voler',
   'codex.op.restriction.elan': 'transmettre son Avantage à un allié',
   'codex.op.restriction.gratuites': 'l’attaque gratuite de son état psychologique',
+  'codex.op.restriction.interlocuteurs': 'parler ou commercer avec les gens, qui l’évitent',
   'codex.op.restriction.ambition': 'choisir une Ambition ({noms})',
   'codex.op.tourImpose.attaquer.adversaires': 'doit foncer sur l’adversaire le plus proche en vue et l’attaquer',
   'codex.op.tourImpose.attaquer.tous': 'doit foncer sur la créature la plus proche en vue, alliée comprise, et l’attaquer',

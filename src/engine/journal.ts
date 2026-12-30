@@ -1081,7 +1081,7 @@ export type RaisonDuRefus =
   | { motif: 'actionHorsDePortee'; action: NomDeDonnee }
   | { motif: 'aucunChemin'; x: number; y: number; etage: number | null }
   | { motif: 'figurantMuet'; qui: NomDeDonnee }
-  | { motif: 'refuseDInteragir'; qui: NomDeDonnee; psychologie: { id: string } }
+  | { motif: 'refuseDInteragir'; qui: NomDeDonnee; psychologie?: { id: string }; source?: NomDeDonnee }
   | { motif: 'propInerte' | 'toutTrouve'; objet: NomDeDonnee | null }
   | { motif: 'modificateurDuSite' | 'poursuivantsASemer' | 'fouilleEnCours' | 'horsSite' | 'autreSite' | 'autreRangee' | 'horsPiste'
       | 'fouilleClose' | 'semaineDeVisitePassee' | 'defensesAFranchir' | 'personneAuPoste' | 'sansGarde' | 'aucunCombattant' | 'siteDejaOuvert' | 'tableDeSitesInconnue' | 'siteSansBataille' }

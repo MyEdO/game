@@ -3,6 +3,7 @@
  * `(get, set)` que combat/ : ouverture/réassort, panier, achat/vente/réparation, Marchandage
  * (Test opposé), Évaluation.
  */
+import { catalogueDu } from '../engine/catalogueDu';
 import { passifsPosesSur } from '../engine/suspension';
 import { objetsAuMonde } from '../engine/capabilities';
 import { nomDe } from '../engine/nom';
@@ -58,7 +59,7 @@ import type { SceneEntity } from './monde/scene';
 import { modificateursSociauxPsy, peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { sourceCombattant } from '../engine/psychology';
-import { accueilDuGroupe, haisDuPnj, refusDInteragir } from './accueil';
+import { accueilDuGroupe, evitePour, haisDuPnj, refusDesEvites, refusDInteragir } from './accueil';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
 import { appraiseEstimate } from '../engine/appraisal';
@@ -991,10 +992,10 @@ export const refusDuMarchand = (s: Parameters<typeof refusDInteragir>[0], entity
 /** La fiche du marchand de l'échoppe `m`, s'il est un personnage de la scène. */
 const ficheDuMarchand = (s: Jeu, m: MerchantState): Combatant | undefined => ficheDuPnjDeScene(s, m.entityId, accueilDuGroupe(s));
 
-/** Ceux de `heros` avec qui le marchand `pnj` ne refuse pas d'interagir (`haisDuPnj`). LDB 21 l.39 */
-function sansLesHais(s: Jeu, pnj: Combatant | undefined, heros: readonly Combatant[]): Combatant[] {
+/** Ceux de `heros` avec qui le marchand `pnj` ne refuse pas d'interagir (`haisDuPnj`), et que nul n'évite (`evitePour`). LDB 21 l.39 ; VDM 12 l.900 */
+function sansLesHais(s: Jeu & Partial<CatalogueDeLaPartie>, pnj: Combatant | undefined, heros: readonly Combatant[]): Combatant[] {
   const hais = new Set((pnj ? haisDuPnj(s, pnj) : []).map((h) => h.heros.id));
-  return heros.filter((h) => !hais.has(h.id));
+  return heros.filter((h) => !hais.has(h.id) && !evitePour(h, catalogueDu(s)));
 }
 
 export function ouvrirLeMarchand(get: Get, set: Set, entityId: string): void {
@@ -1016,11 +1017,11 @@ export function ouvrirLaBoutique(get: Get, set: Set, echoppeId: string, compagni
 }
 
 /** Refus de `ouvrirLaBoutique` : la compagnie `compagnie` à aucun lieu, l'échoppe `echoppeId` absente de son lieu
- *  (`echoppesDuLieu`) ou fermée (`refusDuService`) ; `null` : la boutique s'ouvre. PUR. MyEdO/game#5214 */
-export function refusDeLaBoutique(s: Jeu, echoppeId: string, compagnie: IdDeCompagnie = s.compagnieDuGroupe): RaisonDuRefus | null {
+ *  (`echoppesDuLieu`) ou fermée (`refusDuService`), ou ses membres que tous évitent (`refusDesEvites`, VDM 12 l.900) ; `null` : la boutique s'ouvre. PUR. MyEdO/game#5214 */
+export function refusDeLaBoutique(s: Jeu & Partial<CatalogueDeLaPartie>, echoppeId: string, compagnie: IdDeCompagnie = s.compagnieDuGroupe): RaisonDuRefus | null {
   if (!lieuDuGroupe(s, compagnie)) return { motif: 'horsDesLieux' };
   const svc = echoppesDuLieu(s, compagnie).find((x) => x.id === echoppeId);
-  return svc ? refusDuService(s, svc, compagnie) : { motif: 'etablissementInconnu', id: echoppeId };
+  return svc ? refusDuService(s, svc, compagnie) ?? refusDesEvites(effectifDeLaCompagnie(s, compagnie), dataLabel(svc.label), catalogueDu(s)) : { motif: 'etablissementInconnu', id: echoppeId };
 }
 
 /** Les lignes d'achat en stock (`lignesDAchat`, quantité non nulle) de chaque échoppe ouverte et achetable (`echoppesAchetables`)

@@ -283,6 +283,19 @@ describe('la Haine refuse de parler et de commercer (LDB 21 l.39)', () => {
     expect([...haisDeLInterlocuteur(banc.getState())]).toEqual(['gueux']);
   });
 
+  it('l’évité de tous n’ouvre rien et n’y jette rien ; un compagnon, si (VDM 12 l.900)', () => {
+    const evite = (id: string) => {
+      const h = visiteur(id, 'or');
+      applyOps(h, [{ op: 'effetDurable', effet: 'puanteur-maudite', durationHours: 24, passive: [{ op: 'restriction', gating: { interlocuteurs: 'perdus' } }] }] as never, { catalogue: CAT, auteurId: null, now: 0 } as never);
+      return h;
+    };
+    const [seul, suivi] = [entrer([evite('puant')]), entrer([evite('puant'), visiteur('noble', 'or')])];
+    expect(refusDInteragir(seul.getState(), 'dame')).toEqual({ motif: 'refuseDInteragir', qui: nomDe(fiche(seul)), source: 'Puanteur maudite' });
+    expect(refusDInteragir(suivi.getState(), 'dame')).toBeNull();
+    enDialogue(suivi);
+    expect([...haisDeLInterlocuteur(suivi.getState())]).toEqual(['puant']);
+  });
+
   it('un compagnon mort n’ouvre rien', () => {
     const banc = entrer([visiteur('gueux', 'bronze'), { ...visiteur('noble', 'or'), dead: true }], { lieu });
     expect(refusDInteragir(banc.getState(), 'dame')).toMatchObject({ motif: 'refuseDInteragir' });
