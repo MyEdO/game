@@ -30,7 +30,6 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
  * (`crewFormationSlots` en (px−1,py) pour un affût posé en (4,8)) — les 5 servants occupent les autres
  * cases de la formation, aucune sur la colonne des 3 autres héros ((3,9)/(3,10)/(3,11)) ni sur l'affût.
  */
-/** Le Soldat, chef de pièce, seul à manier le bélier, puis 5 servants PNJ. ADE II 8 l.233 */
 const RAM_CREW = [...emplacementsDuGroupe(1), ...personnagesDeScene(...[2, 3, 4, 5, 6].map((i) => `enemy-siege-belier-${i}`))];
 
 // Affût posé à (4,8), footprint 2×2 (`t.siegeFootprint`) couvrant les colonnes x=4..5 — la colonne x=5 EST

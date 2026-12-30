@@ -16,7 +16,6 @@ import { porteurParId } from './monde/combatants';
 import type { CascadeStep } from './pendings/cascade';
 import { devisMarchandeAuPort } from './portFlow';
 import { nomEnVue, porteurEnVue } from './visionDuGroupe';
-import type { IdDeLieu } from '../lib/idDeLieu';
 
 type EnjeuDuPrix = { pourcent: number } & (
   | { issue: 'gagne' | 'stupefiant' | 'perdu' | 'negociateur' }
@@ -45,7 +44,8 @@ function tarifsDuBillet(s: Jeu, step: CascadeStep, issue: BargainOutcome | undef
   const { routeId, vehicule, depuis } = step.meta ?? {};
   const route = s.worldMap?.routes.find((r) => r.id === routeId);
   if (!route || typeof vehicule !== 'string') return;
-  const billet = billetDAuteur(route, vehicule, depuis as IdDeLieu);
+  const depart = [route.a.id, route.b.id].find((lieu) => lieu === depuis);
+  const billet = depart && billetDAuteur(route, vehicule, depart);
   if (!billet) return;
   const tarif = { price: billet.price, paliers: billet.marchandage?.paliers };
   const classes = vehicleTravel(vehicule, cat)?.classes ?? [];
