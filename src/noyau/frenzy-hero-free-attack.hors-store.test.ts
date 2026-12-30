@@ -11,6 +11,7 @@ import { groupeVitrineDeScenario } from '../scenes/test-scenarios/_heros';
 import { scenario as embuscade } from '../scenes/test-scenarios/embuscade';
 import { aiAvailableFreeAttack } from './combat/attaque';
 import { hasFreeWeaponAttack } from './refusDuTour';
+import { entiteDeLaLigne } from './combatLog';
 import { setCadence } from '../engine/cadence';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { draineEtapes } from './cascade.testkit';
@@ -63,6 +64,6 @@ describe('Frénésie — attaque gratuite d’un héros (Auto-combat)', () => {
     aiAvailableFreeAttack(banc.getState, hero());
     banc.reprendreTout(); // l'Auto-combat joue la fenêtre que le geste ouvre
     expect(banc.getState().battle!.log.length).toBeGreaterThan(logAuto); // a frappé
-    expect(banc.getState().battle!.log.slice(logAuto).some((l) => l.kind === 'frenesie' && l.actorId === heroId)).toBe(true); // la gratuite (LDB 21 l.33)
+    expect(banc.getState().battle!.log.slice(logAuto).some((l) => l.actorId === heroId && entiteDeLaLigne(l)?.kind === 'psychologie')).toBe(true); // la gratuite (LDB 21 l.33)
   });
 });

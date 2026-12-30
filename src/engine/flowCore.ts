@@ -244,7 +244,7 @@ export interface ActorView {
   /** Les Sorts connus (`sortsConnus`), lus par `has`. VDM 39 l.150 ; EDOC 104 l.102 */
   sorts?: string[];
   /** Effets durables qui agissent sur l'acteur (`effetsAgissants`), lus par `has what:'effet'`. HEPG 45 l.55 */
-  effetsDurables?: { effet: string; surLeSort?: string; localisation?: HitLocation }[];
+  effetsDurables?: { effet: string; surLeSort?: string; localisation?: HitLocation; groupe?: string }[];
   /** Séquelles durables de l'acteur (`Combatant.traumas`), lues par `has what:'sequelle'`. HEPG 45 l.55 */
   sequelles?: string[];
   conditions: Record<string, number>;
@@ -910,7 +910,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       if (cond.what === 'sort') return (a.sorts ?? []).includes(cond.ref.id);
       if (cond.what === 'objet') return (a.objetsAgissants ?? []).includes(cond.ref.id);
       if (cond.what === 'sequelle') return (a.sequelles ?? []).includes(cond.ref.id);
-      if (cond.what === 'effet') return (a.effetsDurables ?? []).some((e) => e.effet === cond.effet && (!cond.surLeSort || e.surLeSort === cond.surLeSort.id) && (!cond.localisation || e.localisation === cond.localisation));
+      if (cond.what === 'effet') return (a.effetsDurables ?? []).some((e) => e.effet === cond.effet && (!cond.surLeSort || e.surLeSort === cond.surLeSort.id) && (!cond.localisation || e.localisation === cond.localisation) && (!cond.groupe || e.groupe === cond.groupe.id));
       return a.traits.includes(cond.ref.id);
     }
     case 'casterChaosDomain': return ctx.caster?.chaosDomain === cond.is;
@@ -1736,6 +1736,9 @@ export function opAvecLArgument(op: GameOp, instance: ArgumentDInstance): GameOp
   if (op.op === 'suppressSymptom' && designeLArgument(op.symptom)) {
     return arg === undefined ? null : { ...op, symptom: { id: arg } };
   }
+  if ((op.op === 'effetDurable' || (op.op === 'leverLEffetDurable' && op.effet)) && op.groupe && designeLArgument(op.groupe)) {
+    return arg === undefined ? null : { ...op, groupe: { id: arg } };
+  }
   if (op.op === 'leverLEffetDurable' && op.origine && designeLArgument(op.origine)) {
     return arg === undefined ? null : { ...op, origine: { id: arg } };
   }
@@ -1797,10 +1800,10 @@ function conditionAvecLeDomaine(cond: Condition, domaine: string | undefined): C
   }
 }
 
-/** La Condition `cond` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix, l'interlocuteur ou l'objet posé que désigne `ARG_TEMPLATE` ? LDB 43 l.200 ; VDM 51 l.296 */
+/** La Condition `cond` attend-elle l'argument d'une option : le Talent de `has` à la spécialisation au choix, le Groupe d'un effet durable, l'interlocuteur ou l'objet posé que désigne `ARG_TEMPLATE` ? LDB 43 l.200 ; VDM 51 l.296 */
 function attendSonArgument(cond: Condition): boolean {
   let attend = false;
-  walkConditionLeaves(cond, (c) => { attend ||= (c.kind === 'has' && c.what === 'talent' && c.ref.choix !== undefined) || (c.kind === 'interlocuteur' && c.cibleDuSort === ARG_TEMPLATE) || (c.kind === 'eclairage' && c.objet === ARG_TEMPLATE); });
+  walkConditionLeaves(cond, (c) => { attend ||= (c.kind === 'has' && c.what === 'talent' && c.ref.choix !== undefined) || (c.kind === 'interlocuteur' && c.cibleDuSort === ARG_TEMPLATE) || (c.kind === 'has' && c.what === 'effet' && !!c.groupe && designeLArgument(c.groupe)) || (c.kind === 'eclairage' && c.objet === ARG_TEMPLATE); });
   return attend;
 }
 
@@ -1825,7 +1828,9 @@ export function conditionRemplie(c: Condition, arg: string): Condition {
   switch (c.kind) {
     case 'all': case 'any': return { ...c, of: c.of.map((x) => conditionRemplie(x, arg)) };
     case 'not': return { ...c, of: conditionRemplie(c.of, arg) };
-    case 'has': return c.what === 'talent' && c.ref.choix === true ? { ...c, ref: { id: c.ref.id, spec: arg } } : c;
+    case 'has':
+      if (c.what === 'effet' && c.groupe && designeLArgument(c.groupe)) return { ...c, groupe: { id: arg } };
+      return c.what === 'talent' && c.ref.choix === true ? { ...c, ref: { id: c.ref.id, spec: arg } } : c;
     case 'interlocuteur': return c.cibleDuSort === ARG_TEMPLATE ? { ...c, cibleDuSort: arg } : c;
     case 'eclairage': return c.objet === ARG_TEMPLATE ? { ...c, objet: arg } : c;
     default: return c;

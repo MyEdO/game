@@ -18,6 +18,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { argumentDeLObjet } from './argumentDeLObjet';
 import { refusDUsage } from './consumables';
 import { ficheDObjetPorte } from './items/naissance';
+import { modeleSu } from './items/connaissance';
 import { sertLeMetier } from './items/gabarit';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { hasTalent } from './magic';
@@ -57,6 +58,10 @@ export const parcheminsDe = (c: Pick<Combatant, 'items'>, resoudre: TrappingReso
     const p = item.destroyed ? null : parcheminDe(item, resoudre);
     return p ? [{ item, sort: p.sort }] : [];
   });
+
+/** Les parchemins de `c` que le groupe connaît (`modeleSu`), donc leur Sort. ADE II 21 l.41 */
+export const parcheminsSus = (c: Pick<Combatant, 'items'>, resoudre: TrappingResolver): ParcheminPorte[] =>
+  parcheminsDe(c, resoudre).filter(({ item }) => modeleSu(item) !== undefined);
 
 /** La lecture par `c` du Sort `sort` sur `item` à l'heure `maintenant`, ou ce qui la refuse, `tient` jugeant la condition de
  *  l'usage. ADE II 21 l.418, l.463-465 ; VDM 74 l.11-13 ; LDB 10 l.649 ; SHP 06 l.23 */

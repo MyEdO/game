@@ -81,7 +81,7 @@ import { activeLoadout } from '../engine/items/lots';
 import { formeResolue, type SourceDeForme } from '../engine/items/apparence';
 import { isWearable } from '../engine/items/port';
 import { itemLabel } from '../engine/items/don';
-import { qualitesSues, renvoiDeLObjet, resteAApprendre } from '../engine/items/connaissance';
+import { modeleSu, qualitesSues, renvoiDeLObjet, resteAApprendre } from '../engine/items/connaissance';
 import { unitesDeLObjet } from '../engine/items/inventaire';
 import { compteSesMunitions, libelleMunitionRequise, loadedAmmo } from '../engine/items/munitions';
 import { trappingDuCatalogue } from '../engine/items/naissance';
@@ -422,7 +422,7 @@ const runesDeLObjet = (it: ItemInstance, cat: Catalogue): PossessionDeLaFiche['r
 
 /** Les Qualités de l'objet `it` que dit sa ligne (`PossessionDeLaFiche.qualites`). */
 function qualitesDeLObjetSu(it: ItemInstance, cat: Catalogue): Renvoyable[] {
-  const fiche = it.nomTu === undefined ? entreeDe('trappings', it.trappingId, cat) : undefined;
+  const fiche = entreeDe('trappings', modeleSu(it), cat);
   const imprimees = fiche && qualitesImprimees(fiche);
   return qualitesSues(it).filter((q) => !imprimees?.has(q.id) && !entreeDe('qualities', q.id, cat)?.rune).map((q) => instance('qualities', q.id, qualityRefLabel(q, cat), cat));
 }
@@ -435,7 +435,7 @@ export const renvoyableDeLObjet = (x: Parameters<typeof renvoiDeLObjet>[0], libe
 
 /** L'accord du nom que montre `it` : celui de son objet du catalogue, ou de son genre d'artefact tant que son nom est tu ; le masculin hors du
  *  catalogue. */
-const accordDeLObjet = (it: ItemInstance, cat: Catalogue): Accord =>
+export const accordDeLObjet = (it: ItemInstance, cat: Catalogue): Accord =>
   (it.nomTu === undefined ? entreeDe('trappings', it.trappingId, cat) : entreeDe('artefacts', it.artefact?.id, cat))?.accord ?? 'masculin';
 
 /** Ce qui endort l'objet `it`, si le groupe le connaît (`raisonDuSommeil`). */

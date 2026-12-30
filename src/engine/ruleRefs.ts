@@ -123,6 +123,7 @@ export type RuleId =
   | 'meteo-maritime'
   | 'navigation-maritime'
   | 'echouer-en-mer'
+  | 'salissures-navire'
   | 'navigation-echouage'
   | 'lieu-de-l-entretien-du-navire'
   /** ADE II 27 l.41-42 */
@@ -320,6 +321,7 @@ export const RULE_REF: Record<Exclude<RuleId, RegleChiffree>, CibleEnVue> = gele
   'meteo-maritime': { category: 'seaWeather', id: 'sea-weather' },
   'navigation-maritime': { category: 'seaNavigation', id: 'sea-navigation' },
   'echouer-en-mer': { category: 'seaPerils', id: 'sea-perils' },
+  'salissures-navire': { category: 'regles', id: 'salissures-navire' },
   'navigation-echouage': { category: 'regles', id: 'navigation-echouage' },
   'reparer-les-navires': { category: 'regles', id: 'reparer-les-navires' },
   'reparer-des-bateaux': { category: 'regles', id: 'reparer-des-bateaux' },

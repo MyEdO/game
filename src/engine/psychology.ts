@@ -309,9 +309,11 @@ export function isAfflictionActive(p: PsychAffliction, cat: Catalogue = catalogu
   return sousPeur(p);
 }
 
-/** LDB 21 l.33 */
+/** Une affliction agit-elle ? Active (`isAfflictionActive`), ou sans Cible ni Test qui la règle (`resolution`) : tant qu'elle est
+ *  portée. LDB 21 l.33 */
 export function isPsychAfflictionActive(p: PsychAffliction, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return p.type === PSY.frenesie || isAfflictionActive(p, cat);
+  const d = entreeDe('psychologies', p.type, cat);
+  return isAfflictionActive(p, cat) || (!!d && !d.resolution && !estCibleType(p.type, cat));
 }
 
 /** SIÈGE UNIQUE des immunités psy portées par une affliction ACTIVE de `self`, pour un CANAL donné —

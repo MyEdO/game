@@ -172,6 +172,8 @@ import {
   usageDeTestModSchema,
   verifierLeModDeTest,
   usageDeModificateurSchema,
+  groupeDeLEffetSchema,
+  META_DU_GROUPE_DE_L_EFFET,
   encParRoundSchema,
 } from './valeursDOp';
 import {
@@ -2406,10 +2408,10 @@ export const DECLARATIONS_D_OPS = {
   /** Op du MONDE (`noyau/pretDeTalent.ts`) : le héros visé prête un rang du Talent `talent` pour la prochaine aventure à un
    *  Personnage par DR, que multiplie son auditoire (`combat.auditoire`). AA 85 l.40 ; LDB 10 l.419 */
   preterUnTalent: declarerPayload({ op: z.literal('preterUnTalent'), talent: ref('talent') }, { op: { label: "opération" }, talent: { label: 'Talent prêté' } }),
-  /** Lève du porteur l'effet durable `effet`, le seul qui désigne `surLeSort` quand il est dit, celui de sa `cible` quand elle en nomme une, ou tout effet et tout État que l'objet `origine` lui a posés, hors les États
+  /** Lève du porteur l'effet durable `effet`, le seul qui désigne `surLeSort` ou `groupe` quand il est dit, celui de sa `cible` quand elle en nomme une, ou tout effet et tout État que l'objet `origine` lui a posés, hors les États
    *  `sauf`, ou tout effet que le Sort `sort` lui a posé. CRB 047 l.89 ; ZI 47 l.85 ; CRB 042 l.95 ; RM 48 l.261, l.273 */
   leverLEffetDurable: z.union([
-    nommerChamps(z.strictObject({ ...nomDOpLeverLEffetDurable, effet: effetDurableSchema, surLeSort: ref('spell').optional(), ...champsDeCible }).refine(cibleUnique, CIBLE_UNIQUE), { op: { label: "opération" }, effet: { label: "effet durable" }, surLeSort: { label: 'Sort que l’effet désigne', texte: { regime: 'technique' } }, ...META_DE_CIBLE }),
+    nommerChamps(z.strictObject({ ...nomDOpLeverLEffetDurable, effet: effetDurableSchema, surLeSort: ref('spell').optional(), groupe: groupeDeLEffetSchema.optional(), ...champsDeCible }).refine(cibleUnique, CIBLE_UNIQUE), { op: { label: "opération" }, effet: { label: "effet durable" }, surLeSort: { label: 'Sort que l’effet désigne', texte: { regime: 'technique' } }, groupe: META_DU_GROUPE_DE_L_EFFET, ...META_DE_CIBLE }),
     nommerChamps(z.strictObject({ ...nomDOpLeverLEffetDurable, origine: ref(ouReserve(idDe('trapping', undefined, { nue: true }), ARG_TEMPLATE)), sauf: listeSansCle(z.array(ref('etat')).min(1)).optional() }), { op: { label: "opération" }, origine: { label: "objet d’origine", texte: { regime: "technique" } }, sauf: { label: "États qui restent", texte: { regime: "technique" } } }),
     nommerChamps(z.strictObject({ ...nomDOpLeverLEffetDurable, spell: ref('spell'), unSeul: z.literal(true).optional() }), { op: { label: "opération" }, spell: { label: "Sort d’origine", texte: { regime: "technique" } }, unSeul: { label: "un seul exemplaire, le plus ancien" } }),
   ], {

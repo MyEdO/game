@@ -17,7 +17,7 @@
  */
 import type { IconId } from '../data/schemas/icons';
 import type { Get, Set } from './flowTypes';
-import type { Combatant, CharKey, Difficulty, ContexteDeTest } from '../engine/types';
+import type { Combatant, CharKey, Difficulty, ContexteDeTest, ModLine } from '../engine/types';
 import type { PairedSense } from '../engine/ops/contexte';
 import type { CascadeStep, CascadeSecondRead, PendingCascade, SeuilVerdict } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
@@ -175,16 +175,16 @@ export function ouvrirLEtape(get: Get, set: Set, step: CascadeStep, title: Playe
  *  (réglage `participants`). `sansSoutien` : LDB 12 l.197. `membres` : ceux de la compagnie qui le passe, le groupe par défaut. */
 export function openPartyTest(
   get: Get, set: Set,
-  spec: { skill: RefDesignee; characteristic?: CharKey; sansSoutien?: boolean; sense?: PairedSense; menace?: MenaceId; contexte?: ContexteDeTest; membres?: readonly Combatant[]; actionLabel: PlayerText; difficulty: LigneDuGroupe['difficulty']; stake: StakeRef },
+  spec: { skill: RefDesignee; characteristic?: CharKey; sansSoutien?: boolean; sense?: PairedSense; menace?: MenaceId; contexte?: ContexteDeTest; membres?: readonly Combatant[]; actionLabel: PlayerText; difficulty: LigneDuGroupe['difficulty']; stake: StakeRef; surLaCible?: ModLine[] },
   kind: GenreDEtape,
   meta?: CascadeStepMeta,
 ): void {
-  const { skill, characteristic, sansSoutien, sense, menace, contexte, actionLabel, difficulty, stake } = spec;
+  const { skill, characteristic, sansSoutien, sense, menace, contexte, actionLabel, difficulty, stake, surLaCible } = spec;
   const cat = catalogueDu(get());
   const step = monoStep({
     id: idDansLaSequence(get, kind, 'test'), kind, label: composeRollLabel(undefined, actionLabel, { skill, characteristic }, cat), difficulty, stake,
     ...(menace ? { menace } : {}), ...(contexte ? { contexte } : {}), ...(meta ? { meta } : {}),
-    groupe: { membres: spec.membres ?? get().party, ...(sansSoutien ? { sansSoutien } : {}) }, test: { skill, characteristic }, ligne: { sense, whenHolds: conditionsTenues(get()) },
+    groupe: { membres: spec.membres ?? get().party, ...(sansSoutien ? { sansSoutien } : {}) }, test: { skill, characteristic }, ligne: { sense, surLaCible, whenHolds: conditionsTenues(get()) },
   }, cat);
   if (step) ouvrirLEtape(get, set, step, actionLabel);
 }

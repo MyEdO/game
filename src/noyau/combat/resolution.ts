@@ -129,13 +129,13 @@ export const coupGratuit = (suite: SuiteDeCoup | undefined): boolean =>
 export const coupPrincipal = (s: JeuAvecCatalogue, attacker: Combatant, pa: AttaqueDue): boolean =>
   (agitEnHeros(s, attacker) || aiDriven(s, attacker)) && !pa.cleave && !pa.dualSecond && !pa.freeManeuverId && !pa.suite;
 
-/** Le coup principal `pa` se joue-t-il sur l'attaque gratuite d'Arme de `attacker` (Frénésie) ? LDB 21 l.33 */
-export const coupDeFrenesie = (s: JeuAvecCatalogue, attacker: Combatant, pa: AttaqueDue): boolean =>
+/** Le coup principal `pa` se joue-t-il sur une attaque gratuite d'Arme de `attacker` (`gratuitesDArmeRestantes`) ? LDB 21 l.33 ; EDOC 084 l.59 */
+export const coupDeLaGratuiteDArme = (s: JeuAvecCatalogue, attacker: Combatant, pa: AttaqueDue): boolean =>
   coupPrincipal(s, attacker, pa) && hasFreeWeaponAttack(attacker, catalogueDu(s));
 
 /** L'attaque en attente `pa` est-elle gratuite ou supplémentaire ? CRB 115 l.220 */
 export const attaqueGratuite = (s: JeuAvecCatalogue, attacker: Combatant, pa: AttaqueDue): boolean =>
-  pa.suite ? coupGratuit(pa.suite) : !!pa.freeManeuverId || !!pa.dualSecond || !!pa.cleave || coupDeFrenesie(s, attacker, pa);
+  pa.suite ? coupGratuit(pa.suite) : !!pa.freeManeuverId || !!pa.dualSecond || !!pa.cleave || coupDeLaGratuiteDArme(s, attacker, pa);
 
 /** Les dés tombés d'un coup sur `target`, qui jette le sien quand il s'`oppose` : personne ne le tient (`defenseSurfaced`). */
 const desDuCoup = (get: Get, attaque: De, target: Combatant, oppose: boolean): DesDuCoup =>

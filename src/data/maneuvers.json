@@ -148,7 +148,7 @@
     "type": "maneuvers",
     "label": "Cornes",
     "kind": "cornes",
-    "activation": "charge",
+    "activation": "chargeAvecAvantage",
     "coutEnAvantage": 0,
     "stat": "capacite-de-combat",
     "defense": "auto",
@@ -174,11 +174,34 @@
           "page": 358,
           "note": "CRB 115 l.130"
         },
+        "activation": "charge",
         "subType": {
           "id": "bagarre"
         }
       }
     ]
+  },
+  {
+    "id": "pointes",
+    "type": "maneuvers",
+    "label": "Pointes",
+    "kind": "cornes",
+    "activation": "charge",
+    "coutEnAvantage": 0,
+    "stat": "capacite-de-combat",
+    "defense": "auto",
+    "ciblage": "melee",
+    "effects": [],
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 67,
+      "note": "EDOC 084 l.70"
+    },
+    "stake": "Aucun effet supplémentaire : la touche n’inflige que ses Dégâts.",
+    "stakeForm": "descripteur",
+    "rendu": {
+      "id": "cornes"
+    }
   },
   {
     "id": "tentacules",

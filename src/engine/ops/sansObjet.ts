@@ -364,7 +364,7 @@ export const lanceurLeve = (id: string, { sourceSpell, caster, weapon }: Pick<Op
 /** Les effets actifs que lève l'op `o` : l'effet durable qu'elle nomme, ou tout effet que son objet d'origine
  *  (`vientDeLObjet`) ou son Sort a posé sur le porteur ; l'enduit d'une arme (`enchantRef`) vise qui elle touche et reste. CRB 047 l.89 ; ZI 47 l.85 */
 export function effetVise(o: Extract<GameOp, { op: 'leverLEffetDurable' }>, ctx: Parameters<typeof lanceurLeve>[1], cat: Catalogue): (e: ActiveEffect) => boolean {
-  if (o.effet) return (e) => estLEffet(e, o.effet, o.target) && (!o.surLeSort || e.surLeSort === o.surLeSort.id);
+  if (o.effet) return (e) => estLEffet(e, o.effet, o.target) && (!o.surLeSort || e.surLeSort === o.surLeSort.id) && (!o.groupe || e.groupe === o.groupe.id);
   if (o.spell) return (e) => isFromSpell(e, o.spell.id, lanceurLeve(o.spell.id, ctx));
   const deLui = vientDeLObjet(o.origine.id, cat);
   return (e) => !e.enchantRef && deLui(e);

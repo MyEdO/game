@@ -2840,6 +2840,13 @@
       ]
     },
     "kind": "physique",
+    "passive": [
+      {
+        "op": "grantFreeAttack",
+        "weapon": "held",
+        "when": "available"
+      }
+    ],
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 67
@@ -3027,6 +3034,19 @@
       {
         "op": "ap",
         "amount": 1
+      },
+      {
+        "op": "restriction",
+        "gating": {
+          "armure": "interdite"
+        }
+      },
+      {
+        "op": "grantTrait",
+        "trait": {
+          "id": "pointes",
+          "value": 4
+        }
       }
     ],
     "source": {

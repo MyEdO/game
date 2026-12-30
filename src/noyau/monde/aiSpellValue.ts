@@ -201,6 +201,7 @@ import { effectiveMovement, mouvementDeVol } from '../../engine/encumbrance';
 import { METRES_PAR_POINT } from '../../engine/movement';
 import { mesureDesFiches, surFichesFigees } from '../../engine/fichesFigees';
 import { passiveMods } from '../../engine/trauma';
+import { sourcesDesGratuitesDArme } from '../refusDuTour';
 import {
   AVG_DR,
   uneFoisParFiche,
@@ -563,9 +564,11 @@ export function cloneSousLesOps(
   return clone;
 }
 
-/** Les attaques gratuites d'un Round que `c` tire de la Frénésie où il est, ou peut entrer. LDB 21 l.31-33 */
-const attaquesDeFrenesie = (c: Combatant, cat: Catalogue): number =>
-  (isFrenzied(c) || isFrenzyCapable(c, cat) ? (entreeDe('psychologies', PSY.frenesie, cat)?.passive ?? []).filter((o) => o.op === 'grantFreeAttack').length : 0);
+/** Les attaques d'Arme gratuites d'un Round de `c` (`sourcesDesGratuitesDArme`), celles de la Frénésie où il peut entrer comprises.
+ *  LDB 21 l.31-33 ; EDOC 084 l.59 */
+const gratuitesDArmeParRound = (c: Combatant, cat: Catalogue): number =>
+  sourcesDesGratuitesDArme(c, cat).length
+  + (!isFrenzied(c) && isFrenzyCapable(c, cat) ? (entreeDe('psychologies', PSY.frenesie, cat)?.passive ?? []).filter((o) => o.op === 'grantFreeAttack').length : 0);
 
 /** Le poids par Round d'une incantation sûre de réussir : `POIDS_DE_LINCANTATION` la compte à une chance sur deux. */
 const FORCE_DUNE_INCANTATION_ACQUISE = 2 * POIDS_DE_LINCANTATION;
@@ -596,7 +599,7 @@ function actionParRound(c: Combatant, adverse: Combatant, { coupNu: nu, sourceSp
   const { interdit } = conditionGating(c, cat);
   const furieux = isFrenzied(c);
   const coup = Math.max(0, ...(furieux ? ['melee'] as const : ['melee', 'distance'] as const).filter((s) => !interdit.has(s) && (!sorte || s === sorte)).map((s) => meilleurCoup(c, adverse, cat, { sorte: s, nu })));
-  return (1 + attaquesDeFrenesie(c, cat)) * (!furieux && sorte !== 'melee' && coup < FORCE_DUNE_INCANTATION_ACQUISE ? Math.max(coup, forceDeLIncantation(c, sourceSpellId, cat)) : coup);
+  return (1 + gratuitesDArmeParRound(c, cat)) * (!furieux && sorte !== 'melee' && coup < FORCE_DUNE_INCANTATION_ACQUISE ? Math.max(coup, forceDeLIncantation(c, sourceSpellId, cat)) : coup);
 }
 
 /** Le Mouvement d'une manœuvre de la coque `c` sous le vent du jour et de ses effets, ses avaries et sa charge comptées ; aucun à qui coule.

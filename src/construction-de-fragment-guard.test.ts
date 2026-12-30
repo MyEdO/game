@@ -44,7 +44,7 @@ const FRAGMENT = [{
   domaine: (rel: string) => !estFichierVitest(rel) && !estKitDeTest(rel),
 }];
 
-const IMPORTE = "import { fragmentBlocs, scelle } from '../data/schemas/source/decoupe';\n";
+const IMPORTE = "import { fragmentBlocs, scelle } from '../data/schemas/source/decoupe/chapitre';\n";
 
 /** Les constructions reconnues dans un texte, par défaut un module de `src/noyau/`. */
 const vu = (text: string, rel = 'src/noyau/fixture.tsx') =>

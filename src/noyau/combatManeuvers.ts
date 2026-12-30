@@ -90,6 +90,7 @@ import {
   armeDesTentacules,
   attaqueDeCle,
   attaquesNaturelles,
+  chargeOuvre,
   attaqueNaturelle,
   creatureAttacks,
   type AttackKind,
@@ -195,6 +196,7 @@ import { conditionLockCtx } from '../engine/actorView';
 import { applyTriggeredEffects, effetsDesTraits, jouerLAgression, maneuverEffects, riderDesAttributs } from './triggeredEffects';
 import { emitCombatEvent } from './combatEvents';
 import {
+  gratuitesDArmeRestantes,
   hasFreeWeaponAttack,
   refusActionDepensee,
   refusActionIndisponible,
@@ -686,9 +688,9 @@ export interface AttackOption {
 }
 
 /** Les attaques d'Arme que le tour donne encore à `c`, chacune gratuite ou non : celle de l'Action du Tour si elle est
- *  disponible et utilisable (`refusDuTour.ts`), et une attaque d'Arme gratuite qui reste. LDB 13 l.14 ; LDB 21 l.33 */
+ *  disponible et utilisable (`refusDuTour.ts`), et chaque attaque d'Arme gratuite qui reste. LDB 13 l.14 ; LDB 21 l.33 */
 export function frappesDArmeDuTour(battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): { gratuite?: true }[] {
-  return [...(refusActionIndisponible(battle, c, cat) ? [] : [{}]), ...(hasFreeWeaponAttack(c, cat) ? [{ gratuite: true as const }] : [])];
+  return [...(refusActionIndisponible(battle, c, cat) ? [] : [{}]), ...gratuitesDArmeRestantes(c, cat).map(() => ({ gratuite: true as const }))];
 }
 
 /** L'attaque d'Arme de `c` est-elle jouable (`refusSansFrappeDArme`) ? Prédicat de l'offre `arme` et du budget de la
@@ -726,16 +728,16 @@ export function availableAttacks(scene: Scene | null, active: Combatant, battle:
   const out: AttackOption[] = [];
   // L'Action du Tour est disponible et utilisable (`refusDuTour.ts`).
   const actionDispo = !(refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, cat));
-  // (0) ARME du Set actif — attaque-Action de base ET attaque CC GRATUITE de Frénésie (l.34), tant que
-  //     l'Action OU la libre de Frénésie est dispo. `reach` absent → attackPlan lit l'arme tenue (Allonge,
+  // (0) ARME du Set actif — attaque-Action de base ET attaque d'Arme GRATUITE (`gratuitesDArmeRestantes`), tant que
+  //     l'une des deux est dispo. `reach` absent → attackPlan lit l'arme tenue (Allonge,
   //     branche distance pour une arme à distance).
   if (frappeDArmeJouable(battle, active, cat))
     out.push({ id: 'arme', kind: 'arme', label: libelleDeValeur(attackKindSchema, 'arme'), icon: MANEUVER_ICON.arme, targeting: 'melee', cost: { action: !hasFreeWeaponAttack(active, cat), advantage: 0 } });
   // (1) Attaques naturelles (`attaquesNaturelles`) : gratuites de MÊLÉE ou SPÉCIALES de zone. 'arme'
-  //     (ci-dessus) exclue ; celle de Charge (Cornes) seulement quand sa Charge a gagné l'Avantage (LDB 85 l.83). Mêmes prédicats d'abordabilité (Avantage RAW ou 1 si
+  //     (ci-dessus) exclue ; celle de Charge seulement quand sa Charge l'ouvre (`chargeOuvre`). Mêmes prédicats d'abordabilité (Avantage RAW ou 1 si
   //     variable ; Action si trigger='action') ; une manœuvre d'écart de Taille exige sa cible au contact.
   for (const a of attaquesNaturelles(traitsPortes(active, cat), cat)) {
-    if (a.kind === 'arme' || (a.trigger === 'charge' && !active.chargeAvecAvantage)) continue;
+    if (a.kind === 'arme' || chargeOuvre(active, a.trigger) === false) continue;
     if (a.def.ecartDeTailleMin != null && !cibleDEcartDeTaille(scene, battle, active, a.def.ecartDeTailleMin, undefined, cat)) continue; // LDB 85 l.387
     const cout = freeAttackCost(battle, active, a.def, cat); // LDB 85 l.387 ; LDB 85 l.314
     const prix = cout.advantage;

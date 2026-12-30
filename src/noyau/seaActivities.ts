@@ -49,6 +49,7 @@ import { openSeaHalt } from './voyageEnMer/poursuite';
 import { poserLesActivitesDuNavire } from './voyageEnMer/journee';
 import { appliquerAuNavire } from './navireOps';
 import { garanti } from '../lib/garanti';
+import { membreParId } from './compagnies';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -647,12 +648,14 @@ export const TABLES = {
       if (step.result.success) {
         const def = garanti(typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId, get().catalogue) : undefined, String(step.meta?.activityId), 'Activité de cartographie en mer');
         const valeur = Math.max(0, step.result.sl);
+        const avant = new Set(hero.items?.map((i) => i.uid));
         applique.push(...applyOpsDeLActivite(get, set, hero, def, [{ op: 'giveTrapping', objet: { id: 'carte-marine' }, montant: { brass: valeur * PA_PER_CO } }], issueDeTest(step.result, { requis: 0 }, get().catalogue)));
         if (stashGold > 0) {
           const stashBrass = stashGold * PA_PER_CO;
+          const carte = garanti(membreParId(get(), hero.id)?.items?.find((i) => !avant.has(i.uid)), hero.id, 'carte née de la confection').uid;
           const source: SourceDuFait = { entite: { kind: 'activite', id: def.id } };
           applique.push(...debitBourse(get, set, hero.id, fromBrass(stashBrass), { motif: 'planque', source }) ?? []);
-          set({ bank: [...get().bank, { uid: get().forgerUnId('it'), heroId: hero.id, kind: 'planque', brass: stashBrass, rate: 50, chartSecured: true }] });
+          set({ bank: [...get().bank, { uid: get().forgerUnId('it'), heroId: hero.id, kind: 'planque', brass: stashBrass, rate: 50, carte }] });
           applique.push(entreeDeFait(hero, { genre: 'depot', cible: hero.id, camp: campOf(hero), depot: 'planque', montant: stashBrass, valeur: 1, decouverte: 50 }, source));
         }
       }

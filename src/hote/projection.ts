@@ -22,7 +22,6 @@ import { listeEt, t } from '../i18n';
 import { texteDeLaRevelation } from './journalDesRevelations';
 import { banniereDe, banniereDuCombattant, campDuPersonnage, campEnVue, type Banniere, type CampEnVue } from './campDuCombattant';
 import { versionDeLaBibliotheque } from '../data/versionDataset';
-import type { PlayerText } from '../i18n/playerText';
 import { avecSigne } from '../lib/avecSigne';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import {
@@ -114,11 +113,6 @@ import {
   siteEnVue,
   catalogueDu,
   ligneDeLApercu,
-  estDetention,
-  libreAuTerme,
-  fromBrass,
-  formatMoney,
-  formatJourImperial,
   conversationEnVue,
   toDate,
   formatImperial,
@@ -1596,15 +1590,4 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
 /** Le décor de la scène, dans l’ordre des plans sélectionnés par le voyage ou la halte. */
 export function dessinDuPaysage(couches: readonly string[]): string {
   return couches.map((id) => COUCHES_DE_PAYSAGE[id]?.svg ?? '').join('');
-}
-
-/** Où le retenu `d` est gardé, hors du jeu ou en geôle, et ce qui l'en sort : le montant à payer, la rançon d'un captif de guerre, ou son
- *  terme au jour impérial, qui le libère (`libreAuTerme`) ou décide de son sort. MyEdO/game#7658 */
-export function texteDeLaGeole(etat: Jeu & { readonly catalogue?: Catalogue }, d: Jeu['detenus'][number]): PlayerText {
-  if (!estDetention(d)) return d.terme === undefined ? t('ecran.horsDuMonde') : t('ecran.horsDuMonde.terme', { jour: formatJourImperial(d.terme, catalogueDu(etat)) });
-  const { lieu, terme, amende, captif } = d;
-  const place = etat.worldMap?.places.find((p) => p.id === lieu.lieu);
-  const ou = [place?.services?.find((sv) => sv.id === lieu.etablissement)?.label, place?.label].filter(Boolean).join(', ');
-  return amende !== undefined ? t(captif ? 'ecran.geole.rancon' : 'ecran.geole.amende', { ou, montant: formatMoney(fromBrass(amende)) })
-    : terme !== undefined ? t(libreAuTerme(etat, d) ? 'ecran.geole.terme' : 'ecran.geole.sort', { ou, jour: formatJourImperial(terme, catalogueDu(etat)) }) : t(captif ? 'ecran.geole.guerre' : 'ecran.geole', { ou });
 }

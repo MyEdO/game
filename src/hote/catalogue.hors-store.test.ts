@@ -8,7 +8,15 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composerLeJeu } from './catalogue';
-import { GROUPE_A_MODIFIER, GROUPE_DU_LIVRE, LIVRE_A_UN_GROUPE, poserLeGroupeAModifier, remettreLaBibliotheque, renommerLeGroupe } from './catalogue.testkit';
+import {
+  GROUPE_A_MODIFIER,
+  GROUPE_DU_LIVRE,
+  LIVRE_A_UN_GROUPE,
+  poserLeGroupeAModifier,
+  remettreLaBibliotheque,
+  remettreLaDonnee,
+  renommerLeGroupe,
+} from './catalogue.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { jugementsDuPartage, partageDuDossier } from './partageSurDisque.testkit';
 import { jugementsPartages, partagerLesJugements } from './jugementsPartages';
@@ -53,6 +61,7 @@ describe('composerLeJeu — la composition d’un jeu sur la bibliothèque de l�
   });
 
   it('une composition jugée par un autre processus ne se rejuge pas, celle d’une bibliothèque éditée si (#5041)', () => {
+    remettreLaDonnee();
     const avant = jugementsPartages(), dossier = mkdtempSync(join(tmpdir(), 'jugements-'));
     const { deja, retenir } = jugementsDuPartage(partageDuDossier(dossier));
     const vues: boolean[] = [];

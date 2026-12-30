@@ -35827,7 +35827,9 @@
     "h": 38
    },
    "groupes": [
-    "bonheur"
+    "bonheur",
+    "alcool",
+    "nourriture"
    ]
   },
   {
@@ -65780,7 +65782,11 @@
    "rest": {
     "camp": true,
     "auberge": true
-   }
+   },
+   "groupes": [
+    "alcool",
+    "nourriture"
+   ]
   },
   {
    "type": "scene",

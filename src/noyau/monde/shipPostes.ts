@@ -18,6 +18,7 @@ import { couvertDuPoste, ficheDeLaCoque, hullNavalTraits, navalDeckCover } from 
 import { couvertLePlusProtecteur } from '../../engine/cover';
 import { isInanimate } from '../../engine/structures';
 import { couvertDuCoup, couvertDuTir, derriereDesVolets } from './lineOfSight';
+import type { VueDUnPoint } from './regard';
 import { peutTenter } from '../../engine/skills';
 import { estUnAeronef } from '../../engine/airNavigation';
 import { exposedCrew, stationOuverte, tireLaCoque } from '../../engine/shipCritical';
@@ -720,14 +721,15 @@ export function crewPosteOf(id: string, combatants: readonly Combatant[]): { hul
   return undefined;
 }
 
-/** Couvert de `cible`, posée en `corps`, contre un tir de `tireur`, porté par `corpsDuTireur` : celui du terrain (`couvertDuTir`, aucun sur une Ligne de Vue
- *  bouchée), le plus protecteur avec celui de la coque (`couvertDuPoste`) dont elle sert un poste (`crewPosteOf`), occupe un pont
+/** Couvert de `cible`, posée en `corps`, contre un tir de `tireur`, porté par `corpsDuTireur`, que voit `regard`
+ *  (`lineOfSightCover`, à son `sansStructure`) : celui du terrain (`couvertDuTir`, aucun sur une Ligne de Vue bouchée), le plus protecteur avec celui de la coque (`couvertDuPoste`) dont elle sert un poste (`crewPosteOf`), occupe un pont
  *  (`provenanceDesNavires`) ou tient une station (`vehiculeDeBord`), celui d'un Sabord derrière ses volets ouverts (`derriereDesVolets`), avec celui de sa station (`stationTenue`) et celui de son bord (`couvertDuBord`). Au statut
- *  `sansCouvertDeStructure`, ni arêtes, ni coque ; inanimée, pas de coque. MDG 56 l.168 ; MSRC 39 l.83, l.107 ; AA 76 l.15 ; #248 */
-export function couvertContreLeTir(scene: Scene, los: { cover: CoverClass; blocked: boolean }, tireur: Combatant, corpsDuTireur: Corps, corps: Corps, cible: Combatant, combattants: readonly Combatant[], cat: Catalogue): CoverClass {
+ *  `sansCouvertDeStructure`, ni murs, ni planchers, ni coque ; inanimée, pas de coque. MDG 56 l.170 ; MSRC 39 l.83, l.107 ; AA 76 l.15 ; #248 */
+export function couvertContreLeTir(scene: Scene, regard: (sansStructure: boolean) => VueDUnPoint, tireur: Combatant, corpsDuTireur: Corps, corps: Corps, cible: Combatant, combattants: readonly Combatant[], cat: Catalogue): CoverClass {
   const exposee = sansCouvertDeStructure(cible, cat);
-  const terrain = los.blocked ? 'none' : exposee ? los.cover : couvertDuTir(scene, los.cover, corpsDuTireur, corps, cat);
-  if (exposee) return terrain;
+  const { blocked, cover } = regard(exposee);
+  if (exposee) return blocked ? 'none' : cover;
+  const terrain = blocked ? 'none' : couvertDuTir(scene, cover, corpsDuTireur, corps, cat);
   const servi = crewPosteOf(cible.id, combattants);
   const abord = vehiculeDeBord(combattants, cible, cat);
   const navire = cible.pos && provenanceDesNavires(scene, cat).cases.get(tileKey(cible.pos.x, cible.pos.y, cible.pos.z ?? 0));
@@ -736,9 +738,12 @@ export function couvertContreLeTir(scene: Scene, los: { cover: CoverClass; block
   return aBord.reduce(couvertLePlusProtecteur, terrain);
 }
 /** Couvert de `cible`, posée en `corps`, contre un coup d'`attaquant`, porté par `corpsDeLAttaquant` : celui des arêtes
- *  (`couvertDuCoup`), ou celui de son bord (`couvertDuBord`), que perd le statut `sansCouvertDeStructure`. */
-export const couvertContreLeCoup = (scene: Scene, attaquant: Combatant, corpsDeLAttaquant: Corps, corps: Corps, cible: Combatant, combattants: readonly Combatant[], cat: Catalogue): CoverClass =>
-  couvertLePlusProtecteur(couvertDuCoup(scene, corpsDeLAttaquant, corps, cat), sansCouvertDeStructure(cible, cat) ? 'none' : couvertDuBord(combattants, attaquant, cible, cat));
+ *  (`couvertDuCoup`), ou celui de son bord (`couvertDuBord`). Au statut `sansCouvertDeStructure`, celui de la seule croisée que
+ *  le coup traverse. AA 76 l.15 */
+export function couvertContreLeCoup(scene: Scene, attaquant: Combatant, corpsDeLAttaquant: Corps, corps: Corps, cible: Combatant, combattants: readonly Combatant[], cat: Catalogue): CoverClass {
+  const exposee = sansCouvertDeStructure(cible, cat), duCoup = couvertDuCoup(scene, corpsDeLAttaquant, corps, exposee, cat);
+  return exposee ? duCoup : couvertLePlusProtecteur(duCoup, couvertDuBord(combattants, attaquant, cible, cat));
+}
 
 /** La coque que sert `id`, combattant sans tour propre : son Action est son engagement du Round (`crewActed`), et son tour
  *  celui de la coque. MDG 72 l.32, l.48 */

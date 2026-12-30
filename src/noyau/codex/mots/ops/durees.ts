@@ -59,6 +59,7 @@ function actesInterdits(g: Extract<GameOp, { op: 'restriction' }>['gating'], cat
     ...(g.ambitions ? [t('codex.op.restriction.ambition', { noms: g.ambitions.map((id) => refLabel('sortesDAmbition', { id }, undefined, cat)).join(', ') })] : []),
     ...(g.elan ? [t('codex.op.restriction.elan')] : []),
     ...(g.gratuites ? [t('codex.op.restriction.gratuites')] : []),
+    ...(g.armure ? [t('codex.op.restriction.armure')] : []),
   ];
 }
 
@@ -124,13 +125,14 @@ export const MOTS_DE_LA_DUREE = {
   sortOuvert: (o, cat) => t('codex.op.sortOuvert', { sort: o.spell ? refLabel('spells', o.spell, undefined, cat) : t(o.auChoix ? 'codex.op.sortOuvert.auChoix' : 'codex.op.sortOuvert.benediction') })
     + (o.mod ? t('codex.op.sortOuvert.connu', { mod: avecSigne(o.mod) }) : '') + (o.canal ? t('codex.op.sortOuvert.canal', { vent: refLabel('domains', o.canal, undefined, cat) }) : '') + (o.pourLaProchaineAventure ? t('codex.op.pourLaProchaineAventure') : ''),
   effetDurable: (o, cat) => {
-    const effet = effetDesigne(o.effet, o.surLeSort, cat, o.localisation);
+    const effet = effetDesigne(o, cat);
     if (o.objet) return t('codex.op.effetDurable.objet', { effet, objet: refLabel('trappings', o.objet, undefined, cat) }) + (o.remetEnEtat ? t('codex.op.effetDurable.remetEnEtat') : '');
     const borne = o.jusquALaFinDuProchainTour || o.penitences != null || o.durationRounds != null || o.durationMinutes != null || o.durationHours != null;
     return t(borne ? 'codex.op.effetDurable.pendant' : 'codex.op.effetDurable', { effet }) + contreLaCible(o) + echeance(o, cat)
       + (o.sansEcheance ? t('codex.sansEcheance') : '')
       + (o.finDeRencontre ? t('codex.op.effetDurable.finDeRencontre') : '')
       + (o.finDeScene ? t('codex.op.effetDurable.finDeScene') : '')
+      + (o.cumul ? t('codex.op.effetDurable.cumul') : '')
       + (o.surPlace ? t('codex.op.effetDurable.surPlace') : '')
       + (o.dansLAire ? t('codex.op.dansLAire') : '')
       + (o.mutation ? t('codex.op.effetDurable.mutation', { mutation: refLabel('mutations', o.mutation, undefined, cat) }) : '')
@@ -142,7 +144,7 @@ export const MOTS_DE_LA_DUREE = {
     ? t('codex.op.leverLEffetDurable.objet', { objet: refLabel('trappings', o.origine, undefined, cat) })
       + (o.sauf ? t('codex.op.leverLEffetDurable.hors', { etats: o.sauf.map((e) => refLabel('etats', e, undefined, cat)).join(', ') }) : '')
     : o.spell ? t(o.unSeul ? 'codex.op.leverLEffetDurable.seul' : 'codex.op.leverLEffetDurable.sort', { sort: refLabel('spells', o.spell, undefined, cat) })
-    : t('codex.op.leverLEffetDurable', { effet: effetDesigne(o.effet, o.surLeSort, cat) }) + contreLaCible(o),
+    : t('codex.op.leverLEffetDurable', { effet: effetDesigne(o, cat) }) + contreLaCible(o),
   relanceTenue: (o, cat) => t(o.surReussiteSeulement ? 'codex.op.relanceTenue.surReussite' : 'codex.op.relanceTenue', { jets: listeEt(o.jets.map((j) => libelleDeValeur(jetRelanceSchema, j))) })
     + (o.skills ? t('codex.op.relanceTenue.competences', { noms: listeEt(o.skills.map((id) => refLabel('skills', { id }, undefined, cat))) }) : ''),
   fouleComptee: (o, cat) => !o.groupe ? t('codex.op.fouleComptee.isole')

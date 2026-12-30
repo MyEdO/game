@@ -386,12 +386,21 @@ describe('Localisation par forme du corps (LDB « Point d’Impact des Créature
     expect(hitLocationByShape(80, 'araignee')).toBe('corps'); // Abdomen → Tableau du Corps
     expect(hitLocationByShape(100, 'araignee')).toBe('corps');
   });
+  it.each([
+    ['centaure', [1, 10, 11, 20, 21, 30, 31, 60, 61, 70, 71, 80, 81, 90, 91, 100], ['tete', 'brasG', 'brasD', 'corps', 'jambeG', 'jambeD', 'jambeG', 'jambeD']],
+    ['tentacules', [1, 5, 6, 20, 21, 100], ['tete', 'corps', 'brasD']],
+    ['bipede', [1, 9, 10, 79, 80, 89, 90, 100], ['tete', 'corps', 'jambeG', 'jambeD']],
+    ['apode', [1, 9, 10, 24, 25, 44, 45, 100], ['tete', 'brasG', 'brasD', 'corps']],
+  ] as const)('%s : sa table de bout en bout (BNO p.8 ; #6450)', (forme, bornes, lieux) => {
+    expect(bornes.map((r) => hitLocationByShape(r, forme))).toEqual(lieux.flatMap((l) => [l, l]));
+  });
   it('étiquettes propres à la forme (description)', () => {
     expect(locationLabel('brasD', 'quadrupede')).toBe('Membre antérieur droit');
     expect(locationLabel('jambeG', 'quadrupede')).toBe('Membre postérieur gauche');
     expect(locationLabel('brasG', 'oiseau')).toBe('Aile gauche');
     expect(locationLabel('jambeD', 'araignee')).toBe('Patte');
     expect(locationLabel('corps', 'araignee')).toBe('Abdomen');
+    expect(locationLabel('brasD', 'tentacules')).toBe('Tentacule');
     expect(locationLabel('tete', 'serpent')).toBe('Tête'); // inchangé
     expect(locationLabel('corps')).toBe('Corps'); // défaut humanoïde
   });

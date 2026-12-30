@@ -36284,10 +36284,10 @@
       },
       {
         "id": "savoir",
+        "value": 35,
         "choix": {
           "groupe": "region"
-        },
-        "value": 35
+        }
       },
       {
         "id": "commandement",
@@ -130648,7 +130648,9 @@
       },
       {
         "id": "savoir",
-        "spec": "region",
+        "choix": {
+          "groupe": "region"
+        },
         "value": 35
       },
       {

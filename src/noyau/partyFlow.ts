@@ -30,7 +30,7 @@ import {
   equipConflicts,
   ganteletsAuxMains,
   setCompatibleAvecSangle,
-  protectionInterdite,
+  refusDeProtection,
 } from '../engine/items/armesDuPorteur';
 import { choisirApparenceDObjet } from '../engine/items/apparence';
 import { contexteDeNaissanceDObjet, ficheDObjetPorte } from '../engine/items/naissance';
@@ -383,13 +383,7 @@ function herosPorteur(get: Get, set: Set, uid: string): string | undefined {
   return refuseSi(get, set, (s) => refusDuHerosPorteur(s, uid)) ? undefined : porteurDeLObjet(get(), uid);
 }
 
-/** Le refus que la voie de `c` oppose à la protection `it` (`protectionInterdite`), ou `null`. DPG 20 l.231-237 */
-function refusDeProtection(c: Combatant, it: ItemInstance, cat: Catalogue): RaisonDuRefus | null {
-  const par = protectionInterdite(c, it, cat);
-  return par ? { motif: 'protectionInterdite', qui: nomDe(c), par } : null;
-}
-
-/** Pourquoi le héros `c` ne peut pas porter son objet `uid` : une protection que sa voie lui interdit (`refusDeProtection`) ; un gantelet verrouillé quand l'un de ses sets tient déjà
+/** Pourquoi le héros `c` ne peut pas porter son objet `uid` : une protection que sa voie ou un statut lui interdit (`refusDeProtection`) ; un gantelet verrouillé quand l'un de ses sets tient déjà
  *  un gantelet dans chaque main (`ganteletsAuxMains`) ; une pièce au mécanisme bloqué (`refusDuMecanisme`) ; une pièce qui en échange une que son mécanisme retient (`refusDOter`) ; une armure sans la doublure qu'elle exige (`manqueDeDoublure`),
  *  qui ne lui va pas (`essaiPour`), ou impossible hors de sa Taille (`impossibleHorsDeSaTaille`). AA 55 l.13 ; ADE II 21 l.304 ; ADE3 25 l.46 ; ADE3 22 l.31 ; ADE3 27 l.28 */
 export function refusDePorter(c: Combatant, uid: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {

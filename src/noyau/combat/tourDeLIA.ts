@@ -46,10 +46,10 @@ import { drainerLesGratuites, openAttackCascade } from './attaque';
 import { castSpell, castZoneSpell, domaineDe } from './incantation';
 import type { ArgumentsDuReglage } from '../reglagesDuJet';
 import { estNavire, isVehicle } from '../../engine/coque';
-import { actionDePlusOfferte, tenirLaReserve } from '../endTurnGuard';
+import { tenirLaReserve } from '../endTurnGuard';
 import { mountableNear, refusDuMouvement } from '../mount';
 import { buildAiInput, ciblesDeStructureIA, prendreUnePlaceUtile } from './vueIA';
-import { acheteUneAction, effortDeLIA } from '../depensesDeLIA';
+import { acheteUneAction, effortDeLIA, prendSonActionDePlus } from '../depensesDeLIA';
 import { gesteVoulu } from '../gestesDeLIA';
 import { decisionNotee } from '../monde/ai';
 import { etapeDIncantationCourante, reglerLIncantation } from '../etapeDIncantation';
@@ -296,7 +296,7 @@ export function poursuivreApresLaFrappe(get: Get, set: SetFn, acteur: Combatant)
 function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
   if (!aiDriven(get(), acteur) || isVehicle(acteur) || isOutOfAction(acteur, get().catalogue)) return advanceTurn(get, set);
   if (get().battle!.acted && drainerLesGratuites(get, acteur)) return;
-  if (actionDePlusOfferte(acteur, get().battle!, get().catalogue)) jouerSousLePiloteIA(get, acteur, (a) => a.prendreLActionDePlus());
+  if (prendSonActionDePlus(get, acteur)) jouerSousLePiloteIA(get, acteur, (a) => a.prendreLActionDePlus());
   else if (acheteUneAction(get, acteur)) jouerSousLePiloteIA(get, acteur, (a) => a.acheterUneAction());
   const battle = get().battle!;
   if (battle.acted && refusDuMouvement(battle, acteur, echelleDe(get().scene), get().catalogue)) {

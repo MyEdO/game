@@ -50,9 +50,10 @@ const lePlusProche = (ia: Marche, cibles: readonly Combatant[], parLesPortes?: t
  *  EXCEPTION (AA 78 l.5) : une pièce de siège peut n'avoir QUE la STRUCTURE en vue (défenseurs cachés
  *  derrière le parapet) — elle a alors un vrai coup jouable (brécher la porte, ou recharger pour la brécher),
  *  on ne la fait pas errer.
+ *  Celui qui prie pèse sa prière contre le reste (`proposerSaPriere`).
  *  Un assaillant sans route vers aucun adversaire marche sur la structure la plus proche qu'il abîme en mêlée. */
 export function chercherUnAdversaire(ia: Moyens): DecisionDeLIA | null {
-  if (ia.heroes.length > 0 || ia.shootableStructures.length > 0
+  if (ia.heroes.length > 0 || ia.input.prieresTenues?.length || ia.shootableStructures.length > 0
     || ia.attaquesDeStructure.some(({ attaque, poussee }) => attaque || poussee)) return null;
   if (ia.tenirLeBut !== null) return forced(ia, ia.auBut);
   const marche = argmax(ia.versLeBut);

@@ -288,7 +288,7 @@ describe('#5676 — l’attaque gratuite passive d’un État psychologique ne s
   });
 
   it('« immédiate » : refusée à son `when`', () => {
-    expect(refus('immediate')).toEqual(['0.passive.0.when L’attaque gratuite passive d’un État psychologique ne se joue que « proposée ».']);
+    expect(refus('immediate')).toEqual(['0.passive.0.when grantFreeAttack : en passif, l’attaque gratuite ne se joue que « proposée ».']);
   });
 });
 

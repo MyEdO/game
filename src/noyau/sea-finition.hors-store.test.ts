@@ -268,7 +268,8 @@ describe('#29 Activités en mer (MDG 80 l.3-43)', () => {
     const dep = get().bank.find((b) => b.heroId === heroes[0].id && b.kind === 'planque');
     expect(dep).toBeTruthy();
     expect(dep!.brass).toBe(50 * PA_PER_CO);
-    expect(dep!.rate).toBe(50); // seuil de découverte MDG (au lieu de 10, LDB 23 l.170)
+    expect(dep!.rate).toBe(50); // MDG 80 l.29
+    expect(get().party[0].items!.find((i) => i.uid === dep!.carte), 'la planque est sur la carte née de cette confection').toMatchObject({ trappingId: 'carte-marine' });
     expect(toBrass(bourseOf(get().party[0]))).toBe(before - 50 * PA_PER_CO);
     const h = get().party[0];
     const source = { entite: { kind: 'activite', id: 'cartographie' } } as const;

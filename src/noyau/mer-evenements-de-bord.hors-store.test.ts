@@ -30,6 +30,7 @@ import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
+import { garanti } from '../lib/garanti';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { carteDeMer } from './carteDeMer.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
@@ -204,6 +205,34 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
     expect(nuit.pendingRest).toBeTruthy();
     expect(nuit.travelPlan!.kmDone).toBeGreaterThan(0);
     expect(faitsDe(nuit.journal).filter((f) => f.genre === 'chargement' && f.contenu === 'cargaison')).toEqual([expect.objectContaining({ cible: nuit.vessel!.uid, valeur: nuit.vessel!.cargo![0].enc - 100 })]);
+  });
+
+  it('un événement de bord dont la conséquence porte la série : la journée l’attend, puis reprend et va jusqu’à la halte', () => {
+    const { entries } = get().catalogue['sea-events.json'].boardEvents;
+    const pose = seaBoardEventById('infestation-de-rats', get().catalogue)!.consequence!;
+    const [infeste] = pose.kind === 'effet' && pose.effet.type === 'ops' ? pose.effet.ops : [];
+    const consequence = garanti(infeste?.op === 'infestation' ? infeste.surDRNegatif : undefined, 'infestation-de-rats', 'assaut des rats');
+    poserLesEvenementsDeBord(entries.map((e) => (e.id === 'bonne-humeur' ? { ...e, consequence } : e)));
+    const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
+    set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'bonne-humeur' } } });
+    seedBattleRng(7); // l’occupant du bord tiré est un héros
+    runSeaDay(get, set);
+    const joues: string[] = [];
+    let pendantLaSerie: { heure: number; milles: number } | undefined;
+    for (let i = 0; i < 60 && !get().pendingRest; i++) {
+      const { gameTime: heure, travelPlan, serieSubie, pendingCascade: p } = get();
+      const milles = travelPlan!.sea!.milesToday;
+      if (serieSubie) expect({ heure, milles }, 'rien de la journée ne joue pendant la série').toEqual(pendantLaSerie ??= { heure, milles });
+      joues.push(serieSubie ? 'serie' : p!.participants[p!.cursor].kind);
+      if (defenseEnCours(get())) jouerLaDefense(get);
+      else avanceEtapeCascade(get, (e) => (e.kind === 'nombreDAttaquesSubies' ? 2 : e.kind === 'effetDe' && e.de?.spec.n === 1 ? 1 : undefined));
+    }
+    expect(joues.filter((k) => k === 'nombreDAttaquesSubies')).toHaveLength(1);
+    expect(joues.indexOf('serie')).toBeGreaterThan(0);
+    expect(joues.lastIndexOf('serie'), 'la Progression suit la série').toBeLessThan(joues.indexOf('equipage-progression'));
+    expect([get().serieSubie, get().suspendedCascades]).toEqual([null, []]);
+    expect(get().pendingRest).toBeTruthy();
+    expect(get().travelPlan!.kmDone).toBeGreaterThan(0);
   });
 
   it('échec à DR 0, `test-etendu-dr-minimum` désactivée : aucune attaque', () => {

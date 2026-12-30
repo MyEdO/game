@@ -23,6 +23,7 @@ export const specsSourceSchema = enumNomme({
   seaShanties: 'Chansons de marin',
   careers: 'Carrières',
   ciblesPsy: 'Cibles psychologiques (Groupes, personnes)',
+  vices: 'Vices',
   diseases: 'Maladies',
   sizes: 'Tailles',
   mutations: 'Mutations',

@@ -108,7 +108,7 @@ export const TABLES = {
     },
     /** Le héros suivant jette le sien ; au dernier, l'échec de l'un d'eux joue celui de l'op (`echec`), sur lui. LRC 093 l.61 */
     testDeChacun: (get, set, p, done) => {
-      const { op, heros, reste, echoue = done ? undefined : heros } = garanti(p.outcome?.meta?.testDeChacun, p.label, 'Test étendu de chacun');
+      const { op, heros, reste, echoue = done ? undefined : heros } = garanti(p.outcome?.meta?.testDeChacun, 'testDeChacun', 'Test étendu de chacun');
       if (ouvrirLeTestDeChacun(get, op, reste, echoue) && echoue && op.echec) {
         jouerFlowEntier(applyEffects(get, set, [{ type: 'ops', on: 'heros', heroId: echoue, ops: [...op.echec] }], undefined, p.label));
       }

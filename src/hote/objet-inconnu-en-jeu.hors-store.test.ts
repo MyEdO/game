@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { derivedStake, enjeuDAgirMalgre, porteurDEnjeu } from '../data/schemas/catalogue/enjeuDeCascade';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
@@ -14,20 +14,33 @@ import { objetChargeDe, refusDUsage } from '../engine/consumables';
 import { lignesDeResistance } from '../engine/magic';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { entreeDeDonnee } from '../engine/journal';
+import { fromBrass, toBrass } from '../engine/money';
 import type { TestResult } from '../engine/tests';
 import type { FlowTest } from '../engine/flowCore';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { arena } from '../noyau/mapSpec';
-import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
+import type { AxeDe } from '../noyau/choixDesFenetres';
+import { OUVERTS_DU_CHOIX, reglageDuChoixDeFenetre } from '../noyau/choixDeFenetre';
+import { combatantSections } from '../noyau/codex/registry';
+import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from '../noyau/compagnies';
+import { emplacementsRapides, garnituresDe } from '../noyau/emplacementsRapides';
+import { marchandEnVue } from '../noyau/marchandEnVue';
+import { spawnEnemy } from '../noyau/monde/spawn';
+import { sourceDeLaGraine } from '../noyau/rollSeam';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { annulationDeMaladresse } from '../noyau/combat/passive';
 import { entreeDuTestDeclenche } from '../noyau/combat/triggeredTest';
 import { applyEffects } from '../noyau/effets/effets';
 import { ligneApprise } from '../noyau/effets/butin';
 import { etapesDesCiblesARenommer } from '../noyau/interlude/suites';
-import { sellRefusal } from '../noyau/merchantFlow';
+import { sellGain, sellRefusal } from '../noyau/merchantFlow';
+import { effectSourcesOf } from '../noyau/triggeredEffects';
 import { refusDeLaRuneAGraver } from '../noyau/verdictsDInterlude/artefact';
+import { zonesDeLEcran } from './ecran/ensemble';
+import { fenetreADessiner } from './gestes';
 import { texteAuJournal } from './journal';
 import { texteDeLaCause } from './journalDesRevelations';
+import { PROJECTION_SANS_BORNE, projeter } from './projection';
 
 const cat = catalogueDuBanc();
 const INCONNUE = 'Propriété inconnue';
@@ -78,6 +91,16 @@ describe('la propriété ignorée agit sans se nommer', () => {
     expect(lignesDeResistance([anna([identifie(o)])], sort, cat)).toMatchObject([{ ref: { category: 'qualities', id: 'rune-de-brise-sort' } }]);
   });
 
+  it('au coup de l’artefact tenu : l’effet à la touche ne nomme pas l’arme', () => {
+    const o = inconnu('silence', []);
+    const sources = (x: ItemInstance) => {
+      const h = anna([x]);
+      return effectSourcesOf(h, trappingDuCatalogue(cat), h.weapons[0], cat).filter((s) => s.key === 'weapon:silence').flatMap((s) => s.effects.map((e) => e.source));
+    };
+    expect(sources(o)).toEqual([{ kind: 'objet', id: 'silence', tue: true }]);
+    expect(sources(identifie(o))).toEqual([{ kind: 'objet', id: 'silence' }]);
+  });
+
   it('au geste qu’elle offre', () => {
     const o = inconnu('anneau', ['rune-de-distance']);
     expect(gestesDesEffets(anna([inconnu('epee', []), o]), cat).map((g) => g.effet.label)).toEqual([INCONNUE]);
@@ -117,6 +140,64 @@ describe('ce que le groupe ignore ne s’offre ni ne se refuse par son nom', () 
   it('un artefact au nom tu ne se vend pas, quel que soit son prix au catalogue', () => {
     for (const id of ['medaille-magique', 'cape-du-loup']) expect(sellRefusal(inconnu(id, []), trappingDuCatalogue(cat), undefined, cat)?.motif, id).toBe('outOfTrade');
     expect(sellRefusal(identifie(inconnu('medaille-magique', [])), trappingDuCatalogue(cat), undefined, cat)).toBeNull();
+  });
+});
+
+describe('le catalogue entier des artefacts, tous inconnus dans le sac', () => {
+  const artefacts = collectionDuCatalogue('trappings', cat).filter((t) => t.artefact);
+  /** Les noms que les vues doivent taire : chaque artefact, et le Sort du parchemin et de l'anneau. */
+  const NOMS = [...artefacts.map((t) => t.label), 'Fléchette'];
+  const sac = (): ItemInstance[] => artefacts.map((t, i) => ({
+    ...itemFromGive({ trappingId: t.id, identified: false, ...(['parchemin-de-sort', 'anneau-de-sort'].includes(t.id) ? { spec: 'flechette' } : {}) }, idsDeTest), uid: `u${i}`,
+  }));
+  /** Anna, le premier artefact en main, les autres au sac. */
+  const porteuse = (items: ItemInstance[]) => anna(items, { pos: { x: 1, y: 1 } });
+  const nommes = (vues: unknown): string[] => {
+    const dit = JSON.stringify(vues, (_cle, v) => (v instanceof Map || v instanceof Set ? [...v] : v)).toLocaleLowerCase('fr');
+    return NOMS.filter((n) => dit.includes(n.toLocaleLowerCase('fr')));
+  };
+  /** Les zones de l'écran et ce que la barre de `h` montre et propose. */
+  const ecran = (b: Banc, h: Combatant) => {
+    const s = b.getState();
+    return [zonesDeLEcran(s, projeter(s, 0, 0, PROJECTION_SANS_BORNE), fenetreADessiner(s), { fiche: { porteur: h.id } }, null, []), emplacementsRapides(s, h).map((r) => r && [r.label, r.sort]), garnituresDe(s, h).map((g) => g.label)];
+  };
+  const marchande = (items: ItemInstance[]): Banc => {
+    const b = bancDe(porteuse(items));
+    b.setState({ screen: 'campaign', merchant: {
+      entityId: 'forgeron', compagnie: ID_DE_LA_COMPAGNIE_DU_GROUPE, archetype: 'armurier', settlement: 'ville', stock: [], buyMarkup: 1, resaleRate: 0.5, cart: [],
+      bargainBuy: null, bargainSell: null, bargainLocked: false, pendingDistribution: null,
+    } });
+    return b;
+  };
+
+  it('ni la fiche, ni les emplacements rapides, ni le Compendium ne les nomment', () => {
+    const b = bancDe(porteuse(sac())), h = b.getState().party[0];
+    b.setState({ screen: 'campaign' });
+    expect(nommes([ecran(b, h), combatantSections(anna(sac().filter((i) => i.kind === 'melee').map((i) => ({ ...i, equipped: true }))), undefined, cat)])).toEqual([]);
+  });
+
+  it('ni l’échoppe, sa vente, son Troc, et leurs prix', () => {
+    const b = marchande(sac());
+    const choix = (Object.keys(OUVERTS_DU_CHOIX.marchand) as AxeDe<'marchand'>[]).map((axe) => reglageDuChoixDeFenetre(b.getState(), 'marchand', axe));
+    expect(nommes([ecran(b, b.getState().party[0]), marchandEnVue(b.getState(), cat), choix])).toEqual([]);
+    const gains = marchandEnVue(b.getState(), cat)!.vente.heros[0].possessions.filter((p) => p.uid.startsWith('u')).map((p) => toBrass(p.gain));
+    expect(new Set(gains)).toEqual(new Set([0]));
+    const [medaille] = sac().filter((i) => i.trappingId === 'medaille-magique');
+    expect(sellGain(identifie(medaille), b.getState().merchant!, trappingDuCatalogue(cat), b.getState(), cat)).not.toEqual(fromBrass(0));
+  });
+
+  it('ni le combat, où le Sort d’un parchemin ne s’offre qu’une fois le parchemin connu', () => {
+    const enCombat = (items: ItemInstance[]) => {
+      const h = porteuse(items), e = spawnEnemy({ ref: 'humain' }, 'e', { x: 6, y: 6 }, sourceDeLaGraine), order = [h.id, e.id], b = bancDe(h);
+      b.setState({ mode: 'battle', screen: 'campaign', battle: {
+        combatants: [h, e], order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, zones: [],
+      } });
+      return { b, h };
+    };
+    const { b, h } = enCombat(sac());
+    expect(nommes(ecran(b, h))).toEqual([]);
+    const su = enCombat(sac().map(identifie));
+    expect(nommes(garnituresDe(su.b.getState(), su.h).map((g) => g.label))).toEqual(expect.arrayContaining(['Parchemin de sort', 'Pierre Assoiffée', 'Fléchette']));
   });
 });
 
