@@ -89,6 +89,7 @@ import { refuserGeste } from './refusVisible';
 import { choiceStep, composeRollLabel, groupeDUnSeul, libelleDuTeste, monoStep, openSequence, tableStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { entrepris } from './gardesDuTest';
 
 /** Le site où se tient le groupe : sa rangée d'une table de sites, la piste d'une autre expédition déclarée à l'entrée
  *  (Lustria 84 l.44) et les fouilles non répétables déjà soldées. */
@@ -883,13 +884,13 @@ export const TABLES = {
       return { applique: [] };
     },
     /** Lustria 84 l.44-51 */
-    [ETAPE_DE_FOUILLE]: (get, set, step, hero) => {
+    [ETAPE_DE_FOUILLE]: entrepris((get, set, step, hero) => {
       if (!step.result || !hero) return;
       const def = typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId, get().catalogue) : undefined;
       const spec = def ? travelActivitySpec(hero, def, { teste: step.teste }, get().catalogue) : null;
       if (!def || !spec) return;
       return resoudreLaFouille(get, set, hero, def, spec, step.result, step.meta?.visite);
-    },
+    }),
     /** Qui joue l'Activité que la question désigne, ou la fouille close sans elle, et le jour suivant de la visite. MyEdO/game#7875 */
     [ETAPE_DU_RAMASSAGE]: (get, set, step) => {
       const compagnie = garanti(step.meta?.compagnies, step.id, 'compagnie de la question')[0];

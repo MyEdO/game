@@ -37,9 +37,10 @@ import {
   missileDamage,
   sortDesVoisins,
   sortDuProjectile,
+  sourceDesDegatsDuSort,
   toucheParLIncantation,
 } from '../../engine/magic';
-import { bonusContreLesDegats, bonusDeMiracle, estUnMiracle } from '../../engine/mitigation';
+import { bonusContreLesDegats, bonusDeMiracle, estUnMiracle, type SourceDeDegats } from '../../engine/mitigation';
 import { garanti } from '../../lib/garanti';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { maxBy } from '../../engine/pick';
@@ -81,10 +82,8 @@ import {
   type NoeudDeRepartition,
   spellEffectOps,
   issuesDuFlow,
-  lierLesTirages,
   optionDOffice,
   repartitionHorsDuLancer,
-  passagesDuFlow,
   walkFlow,
   type BrancheOuverte,
   type NoeudABranches,
@@ -93,6 +92,7 @@ import {
   type FlowTest,
   type TriggeredEffect,
 } from '../../engine/flowCore';
+import { lierLesTirages, passagesDuFlow } from '../../engine/tiragesDeFlow';
 import { dieuDuLancement } from '../../engine/grimoire';
 import type { ManoeuvreComposee } from '../../engine/creatureAttacks';
 import {
@@ -383,7 +383,7 @@ function frappeDuProjectile(caster: Combatant, target: Combatant | null, spell: 
   const md = toucheParLIncantation(spell) ? missileDamage(spell, caster, cat, target ?? undefined) : null;
   if (!md || (target && !projectileFrappe(caster, spell, target, undefined, cat))) return 0;
   let dmg = degatsMoyensDuSort(caster, spell, md.damage, cat) + slBonus(drs, spell.damageParDR);
-  if (target) dmg -= (md.ignoreBE ? 0 : finite(bonusContreLesDegats(target, cat), 0)) + mitigationDuCorps(target, md.bypass, cat);
+  if (target) dmg -= (md.ignoreBE ? 0 : finite(bonusContreLesDegats(target, cat, sourceDesDegatsDuSort(caster, spell, cat)), 0)) + mitigationDuCorps(target, md.bypass, cat);
   return Math.max(1, dmg) + plusDeMiracle(caster, target, spell, 'blessuresDeMiracle', cat);
 }
 
@@ -417,8 +417,9 @@ function damageOpOutput(op: GameOp, caster: Combatant, target: Combatant | null,
     if (op.projectile) return sort ? frappeDuProjectile(caster, target, sortDuProjectile(sort, op, dmg), cat, drs) : 0;
     const deMiracle = dmg > 0 && !miracleCompte;
     if (deMiracle) dmg += plusDeMiracle(caster, target, sort, 'degatsDeMiracle', cat);
+    const source: SourceDeDegats = sort ? sourceDesDegatsDuSort(caster, sort, cat) : { types: [], magique: false, provenance: 'autre' };
     // `wounds` d'`applyOps` (`engine/ops/blessures.ts`) IGNORE BE+PA par DÉFAUT — on ne déduit que si explicitement `false`.
-    if (target) dmg -= (op.ignoreTB === false ? finite(bonusContreLesDegats(target, cat), 0) : 0) + (op.ignoreAP === false || op.bypassArmour ? mitigationDuCorps(target, op.bypassArmour, cat) : 0);
+    if (target) dmg -= (op.ignoreTB === false ? finite(bonusContreLesDegats(target, cat, { ...source, types: [...source.types, ...(op.typeDeDegats ? [op.typeDeDegats.id] : [])] }), 0) : 0) + (op.ignoreAP === false || op.bypassArmour ? mitigationDuCorps(target, op.bypassArmour, cat) : 0);
     dmg = Math.max(op.min ?? 0, dmg);
     return dmg > 0 && deMiracle ? dmg + plusDeMiracle(caster, target, sort, 'blessuresDeMiracle', cat) : dmg;
   }

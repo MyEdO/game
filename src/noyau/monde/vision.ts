@@ -46,7 +46,7 @@ import { entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/ca
 import { rotatePropLocal, type PropData } from '../../data/schemas/props.types';
 import { memoByRefDeps } from './sceneMemo';
 import type { ActiveEffect, Combatant, ItemInstance } from '../../engine/types';
-import { effetsAgissants, type EffetSuspendable } from '../../engine/suspension';
+import { effetsAgissants, passifsSousCondition, type EffetSuspendable } from '../../engine/suspension';
 
 /** Un observateur : sa case et son corps (`PointVu`), son rayon de vue (cases éclairées qu'il distingue), sa portée claire de Vision nocturne
  *  (cases qu'il voit en pleine lumière sous une lumière non nulle), l'extension que sa Vision nocturne donne au rayon de
@@ -275,13 +275,14 @@ export const porteUneFlamme = (c: Combatant, cat: Catalogue): boolean => Object.
  *  `pos`. PUR. Deux canaux UNIFIÉS (op `light`) : (1) un OBJET portant un `passive` `op:'light'`, GATÉ sur
  *  le port (`isHeld`) — porté (`it.equipped`) ou tenu dans le loadout actif (`c.weapons`) ; un objet RANGÉ dans le sac
  *  n'éclaire pas (RAW : on s'éclaire avec une lanterne en main, pas au fond du sac). (2) un SORT actif
- *  (`ActiveEffect.light`, ex. Lumière) pendant sa durée. */
+ *  (`ActiveEffect.light`, ex. Lumière) pendant sa durée, ou un `tantQue` tenu (`passifsSousCondition`, VDM 04 l.162). */
 export function combatantLights(c: {
   id?: string;
   pos?: Pt;
   items?: ({ uid?: string; trappingId?: string; equipped?: boolean; etat?: ItemInstance['etat'] } & Partial<QualityCarrier> & Parameters<typeof passifsDeLaFiche>[0])[];
   weapons?: { uid?: string }[];
   activeEffects?: readonly (EffetSuspendable & { light?: ActiveEffect['light'] })[];
+  passifsProjetes?: Combatant['passifsProjetes'];
 }, mpt: number, cat: Catalogue = catalogueDuProcessus()): LightSource[] {
   if (!c.pos) return [];
   // Le TON suit l'émetteur RETENU, jamais le dernier vu : c'est le plus grand rayon qui fait la source,
@@ -297,10 +298,10 @@ export function combatantLights(c: {
       if (op.op === 'light' && op.radiusM > rM) { rM = op.radiusM; tone = op.tone?.id; dirigee = op.dirigee; }
     }
   }
-  for (const e of effetsAgissants(c)) {
-    const lr = e.light?.radiusM;
-    if (lr && e.light?.perceLesTenebres) perceM = Math.max(perceM, lr);
-    if (lr && lr > rM) { rM = lr; tone = e.light?.tone; dirigee = undefined; }
+  const lueurs = passifsSousCondition(c).flatMap(({ op }) => (op.op === 'light' ? [{ ...op, tone: op.tone?.id }] : []));
+  for (const light of [...effetsAgissants(c).flatMap((e) => e.light ?? []), ...lueurs]) {
+    if (light.perceLesTenebres) perceM = Math.max(perceM, light.radiusM);
+    if (light.radiusM > rM) { rM = light.radiusM; tone = light.tone; dirigee = undefined; }
   }
   // `z` = l'ÉTAGE du porteur : le champ de lumière indexe ses cases par `"x,y,z"` (`computeLightField`
   // lit `s.z ?? 0`), donc une source sans `z` inscrit son halo au SOL — une lanterne portée sur le

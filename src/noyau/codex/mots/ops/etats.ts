@@ -34,7 +34,7 @@ export const MOTS_DES_ETATS = {
   ignoreStatePenalties: (o, cat) => {
     if (o.pensees) return t('codex.op.ignorerLesMalusDEtat.pensees');
     if (o.jauges) return t('codex.op.ignorerLesMalusDEtat.jauges', { noms: o.jauges.map((id) => refLabel('jauges', { id }, undefined, cat)).join(', ') });
-    if (o.etats && (o.skills || o.contexte)) return t('codex.op.ignorerLesMalusDEtat.tests', { noms: o.etats.map((id) => refLabel('etats', { id }, undefined, cat)).join(', '), tests: o.contexte ? libelleDeValeur(contexteDeTestSchema, o.contexte) : t('codex.op.ignorerLesMalusDEtat.competences', { noms: (o.skills ?? []).map((id) => refLabel('skills', { id }, undefined, cat)).join(', ') }) });
+    if (o.etats && (o.skills || o.contexte)) return t('codex.op.ignorerLesMalusDEtat.tests', { noms: o.etats.map((id) => refLabel('etats', { id }, undefined, cat)).join(', '), tests: o.contexte ? libelleDeValeur(contexteDeTestSchema, o.contexte) : t('codex.op.ignorerLesMalusDEtat.competences', { noms: (o.skills ?? []).map((s) => refLabel('skills', s, undefined, cat)).join(', ') }) });
     if (o.etats) return t(o.enCombat ? 'codex.op.ignorerLesMalusDEtat.etat.enCombat' : o.saufMagiques ? 'codex.op.ignorerLesMalusDEtat.etat.saufMagiques' : 'codex.op.ignorerLesMalusDEtat.etat', { noms: o.etats.map((id) => refLabel('etats', { id }, undefined, cat)).join(', ') });
     if (o.toutEffet) return t('codex.op.ignorerLesMalusDEtat.toutEffet');
     return o.count ? (o.count === 1 ? t('codex.op.ignorerLesMalusDEtat.pire') : t('codex.op.ignorerLesMalusDEtat.pires', { n: o.count })) : t('codex.op.ignorerLesMalusDEtat');

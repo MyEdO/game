@@ -17,7 +17,7 @@ import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { avecLeCalendrierDeFixture } from '../engine/profilsDeVoyageDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import { bord } from '../hote/bord';
-import { libelleDAltitude } from '../hote/fiche';
+import { libelleDAltitude } from '../hote/etatsEnPuces';
 import { fixtureText } from '../i18n/fixtureText';
 import { garanti } from '../lib/garanti';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';

@@ -86,6 +86,7 @@ import {
 import { noterLEntente, partiesDe } from './ententes';
 import { designeLeLieu, lieuxParDistance, placeById } from './worldMap';
 import { t } from '../i18n';
+import { entrepris } from './gardesDuTest';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;
 
@@ -414,6 +415,6 @@ export const GENRES_D_ETAPE = ['paroleAuChef'] as const;
 export const TABLES = {
   appliers: {
     /** La parole d'une compagnie à un chef. MyEdO/game#7711 */
-    paroleAuChef: (get, set, step) => jugerLaParole(get, set, step),
+    paroleAuChef: entrepris((get, set, step) => jugerLaParole(get, set, step)),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

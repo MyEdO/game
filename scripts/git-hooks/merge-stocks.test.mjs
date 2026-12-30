@@ -10,7 +10,7 @@ import { threeWay } from './three-way.mjs'
 import { FORMAT_JSON, FORMAT_MJS, formatDe } from '../guards/lib/stockDeSites.mjs'
 import { ecartDuVolet, groupeDeSite, refusDeCroissance, sitesEnEntrees } from '../guards/lib/stock.mjs'
 
-const STOCK_MJS = 'scripts/guards/lib/spellNarratifStock.mjs'
+const STOCK_MJS = 'scripts/guards/lib/horsStrateStock.mjs'
 const TABLES = 'scripts/raw/source-tables-stock.json'
 const FORMAT = 'scripts/raw/source-format-stock.json'
 const lu = (chemin) => readFileSync(chemin, 'utf8')

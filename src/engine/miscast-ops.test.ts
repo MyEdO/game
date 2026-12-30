@@ -11,7 +11,7 @@ import { makeRNG } from './dice';
 import { cadrerLeContrecoup, contrecoupALier, miscastTables, rollMiscast, type MiscastResult, type MiscastSeverity } from './miscast';
 import { tirerAuDe } from './miscast.testkit';
 import { setRule, resetRule } from './policy';
-import { lierLesTirages } from './flowCore';
+import { lierLesTirages } from './tiragesDeFlow';
 import { valeurAuxDes } from './formule';
 import { applyOps } from './ops';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

@@ -606,17 +606,18 @@ export const metaDuDebutDAventure = { pourLaProchaineAventure: { label: 'pour la
  *  part des Blessures qu'inflige un membre d'un Groupe. ADE II 04 l.468, l.481, l.483 */
 export const champsDeLAttenuation = { op: z.literal('mitigateIncoming') };
 export const metaDeLAttenuation = { op: { label: 'opération' }, mode: { label: 'mode' } } as const;
-/** Ce contre quoi une atténuation joue : l'un de ces Types, aucun de ceux-là, le magique ou le reste, et d'où vient le coup.
- *  LDB 85 l.134 ; DPG 34 l.149, l.201 ; VDM 05 l.153 ; VDM 04 l.508 ; VDM 06 l.315, l.484 */
+/** Ce contre quoi une atténuation joue : l'un de ces Types, aucun de ceux-là, le magique ou le reste, d'où vient le coup, et l'État qui blesse.
+ *  LDB 85 l.134 ; VDM 06 l.150 ; VDM 10 l.145 ; DPG 34 l.149, l.201 ; VDM 05 l.153 ; VDM 04 l.508 ; VDM 06 l.315, l.484 */
 export const porteeDeLAttenuationSchema = nommerChamps(z.strictObject({
   types: refs('damageType', { min: 1 }).optional(),
   saufTypes: refs('damageType', { min: 1 }).optional(),
   magique: z.boolean().optional(),
   provenance: enumNomme({ coup: 'porté par une arme', distanceOuSort: 'à distance ou par un Sort', autre: 'ni attaque d’arme ni Sort' }).optional(),
   matiere: matiereDObjetSchema.optional(),
+  etat: ref('etat').optional(),
 }).refine((v) => Object.values(v).some((x) => x !== undefined), 'une portée nomme au moins un critère'), {
   types: { label: 'Types de Dégâts', hint: 'Absents : tout Type', texte: { regime: 'technique' } }, saufTypes: { label: 'sauf ces Types', texte: { regime: 'technique' } },
-  magique: { label: 'Dégâts magiques', hint: 'Absent : magiques ou non' }, provenance: { label: 'provenance', hint: 'Absente : toute provenance' }, matiere: { label: 'matière de l’arme', hint: 'Absente : toute matière' },
+  magique: { label: 'Dégâts magiques', hint: 'Absent : magiques ou non' }, provenance: { label: 'provenance', hint: 'Absente : toute provenance' }, matiere: { label: 'matière de l’arme', hint: 'Absente : toute matière' }, etat: { label: 'État qui blesse', hint: 'Absent : État ou non' },
 });
 /** Le JET : ce qu'il teste et sa Difficulté (LDB 12 l.7, l.137) — forme partagée, sans refine. */
 export const jetSchema = nommerChamps(z.strictObject({

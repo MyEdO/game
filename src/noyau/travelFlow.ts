@@ -232,6 +232,7 @@ import {
 } from '../engine/journal';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { arriverAuTerme, soignerALArrivee } from './arriveeDuVoyage';
+import { entrepris } from './gardesDuTest';
 
 /** Une journée du récapitulatif de voyage (audit M4) : progression + ce qui s'y est passé. */
 export interface TravelRecapDay {
@@ -1665,7 +1666,7 @@ export const TABLES = {
     /** ÉTAPE-JET de Conduite d'attelage au km (#270) : succès → chaîne le km SUIVANT (`insert`, tant que le
      *  budget du jour reste) ; échec → les bêtes repassent au pas et testent leur Résistance (`rythmeForceATerreBete`), puis, sur un Échec
      *  Stupéfiant, le tirage des Problèmes de véhicule (`rythmeForceATerreVehicule`). EDOC 07 l.229, l.253 */
-    rythmeForceATerre: (get, set, step, hero) => {
+    rythmeForceATerre: entrepris((get, set, step, hero) => {
       if (!step.result) return;
       const m = step.meta!;
       const kmLeft = Number(m.kmLeft), galloped = Number(m.galloped);
@@ -1700,7 +1701,7 @@ export const TABLES = {
       if (probleme) return { applique: j, insert: [...betes, probleme] };
       const fin = finirLaChaine(get, set, { km: finalKm, hours: finalHours }, j);
       return { ...fin, insert: [...betes, ...(fin.insert ?? [])] };
-    },
+    }),
     /** EDOC 07 l.229, l.253 */
     rythmeForceATerreBete: (get, set, step) => {
       if (!step.result) return;

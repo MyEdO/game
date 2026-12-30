@@ -102,6 +102,7 @@ function sourcesPosees(s: Pick<VisionInput, 'scene' | 'battle' | 'party' | 'mene
     items: party.flatMap((p) => p.items ?? []),
     weapons: party.flatMap((p) => p.weapons ?? []),
     activeEffects: party.flatMap((p) => effetsAgissants(p).map(({ light }) => ({ light }))),
+    passifsProjetes: party.flatMap((p) => p.passifsProjetes ?? []),
   }, mpt, cat));
   return sources;
 }

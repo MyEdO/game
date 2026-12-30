@@ -1093,7 +1093,6 @@ test('stocks `.mjs` de garde à la forme NOMINATIVE — la porte voit CHAQUE ent
   // conversion se défait (le module sort du corpus sans un mot).
   for (const nom of [
     'horsStrateStock.mjs',
-    'spellNarratifStock.mjs',
   ]) {
     assert.ok(
       convertis.includes(nom),
@@ -1120,7 +1119,7 @@ test('stocks `.mjs` de garde à la forme NOMINATIVE — la porte voit CHAQUE ent
 // (`'apothicaire:tete:back#0'`), et `net 1` dès que l'entrée porte son def. Le cas ANCRE ses hunks :
 // il affirme d'abord où `entreesNominatives` pose les entrées de chaque image.
 test('stock `.mjs` nominatif — une entrée AJOUTÉE est vue par la porte de plage (net 1, exemple nommant)', () => {
-  const f = 'scripts/guards/lib/spellNarratifStock.mjs'
+  const f = 'scripts/guards/lib/horsStrateStock.mjs'
   const entree = (occ) => `  { fichier: 'src/data/creatures.json', ref: 'bailli', occurrence: ${occ} },`
   const image = (...lignes) => [
     "/** @type {import('./stock.mjs').EntreeDeSite[]} */",

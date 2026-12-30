@@ -70,7 +70,7 @@ function etapeDeLEmbuscade<R extends RegleDEmbuscade>(s: Jeu & CatalogueDeLaPart
   const test = testDeRegle(regle, cle, cat);
   return garanti(monoStep({
     id: `embuscade-${acte.bande}-${acte.proie}-${acte.acte}-${rang}`, kind: 'embuscade', label: dataLabel(designeLaCompagnie(s, qui).nom), difficulty: test.difficulty,
-    stake: derivedStake({ kind: 'regle', id: regle }, cat), test: { skill: test.skill }, groupe, meta: { embuscade: acte, differeLaSuite: true },
+    stake: derivedStake({ kind: 'regle', id: regle }, cat), test: { skill: test.skill }, groupe, meta: { embuscade: acte, differeLaSuite: true, ...(qui === acte.bande ? {} : { subi: true }) },
     ...(surLeDR.length ? { ligne: { surLeDR: () => surLeDR } } : {}),
   }, cat), cle, 'Test de l’embuscade');
 }

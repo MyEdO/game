@@ -49,12 +49,11 @@ import { parseRefKey, refKey } from '../engine/careerSlots';
 import { estNeeEnPersonnage, exemplairesDeLaPossession } from '../engine/possession';
 import { nomDeLOption, nomDeLOuvrage, runesGravables } from '../engine/ouvrages';
 import { travailAOptions } from '../engine/brassage';
-import { locationLabel, type Combatant, type OuvrageEnCours } from '../engine/types';
-import { dataLabel } from '../data/schemas/dataLabel';
+import { type Combatant, type OuvrageEnCours } from '../engine/types';
 import { cleDuTravail } from '../engine/repair';
 import { competencesDeLAtelier } from './entreprises';
 import { testeDeLaCle } from '../engine/skills';
-import { libelleDuTeste, stepPrecision } from './rollSeam';
+import { libelleDuTeste } from './rollSeam';
 import { libelleDePsy } from '../engine/psych/ciblage';
 import { travelModeLabels, travelVehicles, vehicleTravel } from '../engine/travel';
 import { actionsDe, libelleDAction } from './monde/usable';
@@ -66,7 +65,7 @@ import { BENCHED, chansonsDuChanteur, choixDePaieOuverts } from './shipCrew';
 import { creaturesADepecer, entityPickables } from './effets/butin';
 import { activeCombatant } from './combat/arme';
 import { garnituresDe } from './emplacementsRapides';
-import { fenetreDAttaque, lieuxVisables, LOCALISATIONS_A_L_ECRAN } from './fenetreDAttaque';
+import { fenetreDAttaque, lieuxDeLattaque } from './fenetreDAttaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FLOWS } from './rollFlowSpecs';
@@ -81,7 +80,6 @@ import {
   betesHorsRencontre,
   betesActrices,
   porteurParId,
-  inBattleId,
   maitreDuPorteur,
 } from './monde/combatants';
 import {
@@ -116,10 +114,8 @@ import { leChef, lesChefs } from './viesDesChefs';
 import { captifsEnJeu } from './captifs';
 import { battleSceneById, postesDeBataille } from './massBattleFlow';
 import { runesDormantesDe } from './defautsDeRune';
-import { deliberationDe, deliberationsOuvertes, gouvernementEnPlace, villeDe } from './villes';
-import { garanti } from '../lib/garanti';
+import { lesDeliberations, lesVilles } from './villes';
 import { critiquesReparables, entreeDuCritiqueDeNavire } from '../engine/critiquesAuRegistre';
-import { attaqueEnCours } from './combat/attaqueEnCours';
 
 /** Un combattant : la file de combat et le groupe (`porteurParId`, `monde/combatants.ts`). */
 export type IdDeCombattant = string;
@@ -468,17 +464,6 @@ const defensesSubstituees = (s: Jeu) => (fenetreDeDefense(s)?.substituees ?? [])
 const lesCibles = (s: JeuDesDesignations) => herosDeLInterlude(s).flatMap((h) => ciblesDesignables(s, h.id, natureDeCibleSchema.options))
   .map((c) => ({ id: cleDeLaCible(c.designee), label: c.nom }));
 const lesAmbitions = (s: JeuDesDesignations) => [...ambitionsDeLaPartie(s.campaignNarratif, catalogueDu(s)).values()];
-/** Les lieux visables de la cible de l'attaque en attente ; sans attaque, ceux d'un corps. LDB 14 l.73 ; EDOC 07 l.314 */
-const lieuxDeLattaque = (s: Parameters<Designation['lire']>[0]) => {
-  const cat = catalogueDu(s);
-  const cible = inBattleId(s.battle, attaqueEnCours(s)?.targetId);
-  const lieux = cible ? lieuxVisables(cible, cat) : LOCALISATIONS_A_L_ECRAN.map((location) => ({ location }));
-  return lieux.map((l) => {
-    if (l.location !== undefined) return { id: l.location, label: locationLabel(l.location, cible?.bodyShape) };
-    const lieu = refLabel('localisationsDeCoque', { id: l.emplacement }, undefined, cat);
-    return l.piece ? { id: l.piece.uid, label: stepPrecision(lieu, dataLabel(l.piece.label)) } : { id: l.emplacement, label: lieu };
-  });
-};
 /** Les combattants ; hors combat, le groupe et les bêtes qui y agissent (`betesActrices`). VDM 02 l.511 */
 const lesCombattants = (s: Jeu) => avecLaBataille(s, s.battle ? s.party : [...s.party, ...betesActrices(s)]);
 /** Les porteurs des objets et des panoplies : les combattants, et hors combat la réserve de la compagnie du groupe
@@ -561,12 +546,6 @@ const lesOptionsDEtape = (s: Jeu) => (s.pendingCascade?.participants ?? []).flat
 const lesGestesDeCreation = (s: JeuDesDesignations) => (s.creation ? gestesOfferts(s.creation.brouillon, catalogueDu(s)) : []);
 const FLUX_A_RANGEES = Object.keys(FLOW_VERBS) as FlowKey[];
 
-/** Les villes de la carte qu'administre un gouvernement, et leurs délibérations ouvertes. MyEdO/game#7769 */
-const lesVilles = (s: JeuDesDesignations) => (s.worldMap?.places ?? []).flatMap((place) => {
-  const g = gouvernementEnPlace(s, place);
-  return g ? [{ lieu: place.id, g }] : [];
-});
-const lesDeliberations = (s: JeuDesDesignations) => lesVilles(s).flatMap(({ lieu, g }) => deliberationsOuvertes(villeDe(s, lieu)).map((id) => ({ ...garanti(deliberationDe(s, lieu, g, id), id, 'délibération ouverte'), id })));
 const lesIssues = (s: JeuDesDesignations) => [...collectionDuCatalogue('affairesDeVille', catalogueDu(s)), ...lesDeliberations(s)].flatMap((d): readonly { id: string; label: string }[] => d.issues);
 const lesCaptifs = (s: JeuDesDesignations) => [...s.detenus.map((d) => d.heros), ...captifsEnJeu(s).flatMap((c) => (c.lot ? [{ id: c.id, label: c.nom ?? t('tour.journal.prisonniers.hommes', { n: c.nombre }) }] : []))];
 const lesChefsEnJeu = (s: JeuDesDesignations) => lesChefs(s).map((ref) => ({ id: 'poste' in ref ? ref.poste : ref.compagnie, label: leChef(s, ref)!.nom }));

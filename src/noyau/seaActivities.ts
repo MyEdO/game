@@ -60,6 +60,7 @@ import {
 } from '../engine/journal';
 import { recapDe } from './recapLine';
 import { encLibreNominale, type CarrierStateSlice } from './carriers';
+import { entrepris } from './gardesDuTest';
 
 /** Choix d'un héros pour la semaine : une Activité du catalogue 'mer' (+ mise du Commerce d'opportunité). */
 export interface SeaActivityPick {
@@ -633,12 +634,12 @@ export const ISSUES_DE_TEST_ETENDU = ['merActiviteOpportunite'] as const;
 export const TABLES = {
   appliers: {
     merEntretienChoix: appliquerEntretien,
-    merEntretienUsure: appliquerEntretien,
+    merEntretienUsure: entrepris(appliquerEntretien),
     merEntretienBlessures: appliquerEntretien,
     merEntretienMateriaux: appliquerEntretien,
-    merEntretienCritique: appliquerEntretien,
+    merEntretienCritique: entrepris(appliquerEntretien),
     /** MDG 15 l.287-291 */
-    'merActiviteCarte': (get, set, step, hero) => {
+    'merActiviteCarte': entrepris((get, set, step, hero) => {
       if (!step.result || !hero) return;
       const stashGold = typeof step.meta?.stashGold === 'number' ? step.meta.stashGold : 0;
       const applique: Applique = [];
@@ -659,11 +660,11 @@ export const TABLES = {
       }
       set({ party: [...get().party] });
       return { applique };
-    },
+    }),
     /** Chemin GÉNÉRIQUE data-driven (`merActiviteGenerique`) : recompose `travelActivitySpec` (déterministe,
      *  pas de RNG) depuis `meta.activityId` et applique l'issue de l'Activité au jet DÉJÀ résolu
      *  (`appliquerIssueActivite`, source unique terre et mer). */
-    'merActiviteGenerique': (get, set, step, hero) => {
+    'merActiviteGenerique': entrepris((get, set, step, hero) => {
       if (!step.result || !hero) return;
       const def = typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId, get().catalogue) : undefined;
       const spec = def ? travelActivitySpec(hero, def, { teste: step.teste }, get().catalogue) : null;
@@ -671,7 +672,7 @@ export const TABLES = {
       const { applique } = appliquerIssueActivite(get, set, hero, def, spec, step.result);
       set({ party: [...get().party] });
       return { applique };
-    },
+    }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   issuesDeTestEtendu: {
     /** Issue de DOMAINE du Commerce d'opportunité (#273 Étape 1, Test étendu 3 tentatives max) : % récupéré

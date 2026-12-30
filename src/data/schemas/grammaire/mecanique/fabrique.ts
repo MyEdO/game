@@ -22,9 +22,9 @@ import {
   flowPorteUneOp,
   isEffectOp,
   isFlowNode,
-  PASSAGES_AU_PLUS,
   walkFlow,
 } from '../../../../engine/flowCore';
+import { PASSAGES_AU_PLUS } from '../../../../engine/tiragesDeFlow';
 import type { CheminDeFlow, Flow } from '../../../../engine/flowCore';
 import { idDIconeSchema, enumNomme, genreDArmeSchema } from '../valeurs/enums';
 import { charKeySchema } from '../valeurs/profil';

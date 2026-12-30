@@ -15,6 +15,7 @@ import { collectionDuCatalogue, composer, entreeDe, type Catalogue } from '../da
 import { remplacerLesEntrees } from '../data/catalogueAvec.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { bonus, bonusDe } from '../engine/characteristics';
+import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { deteriorationDe } from '../engine/deterioration';
 import { resolveFormula } from '../engine/formule';
 import { attenuationsSubies } from '../engine/mitigation';
@@ -22,7 +23,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { testAvec, testOuvert } from './testDeScene.testkit';
 import { woundsFromHit } from '../engine/woundsCalc';
 import { mainsNuesDe } from '../engine/items/armesDuPorteur';
-import { passiveMods, traumaAvecConvalescence } from '../engine/trauma';
+import { passiveMods, traumaAvecConvalescence, traumaById } from '../engine/trauma';
 import { poserLEtat } from '../engine/conditions';
 import { contractDisease } from '../engine/disease';
 import { apercoit } from '../engine/perception';
@@ -45,6 +46,12 @@ import type { Combatant, HitLocation, ItemInstance } from '../engine/types';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
+import { faitsAnnonces } from './cascade';
+import { jetSeul } from './testEtendu.testkit';
+import { ouvrirMarchandage } from './merchantFlow';
+import { openCatalogActivity } from './interlude/catalogue';
+import { activityById } from '../engine/activities';
+import { dataLabel } from '../data/schemas/dataLabel';
 
 const MAINTENANT = 5000 * MINUTES_PER_DAY;
 
@@ -408,6 +415,29 @@ describe('chaque potion du catalogue n’agit qu’après son temps de réaction
     expect(porte(banc)).not.toContain(mot);
   });
 
+  it('le Nectar de beauté efface les cicatrices le temps de son effet, et leurs modificateurs avec elles (VDM 12 l.486)', () => {
+    const drSociaux = (id: string) => {
+      const banc = boire('nectar-de-beaute', [100], { heros: { traumas: [{ uid: 'cicatrice', ...traumaById(id, 'tete') }] } });
+      draineCascade(banc.getState, 50, () => 5);
+      const dr = () => ['intimidation', 'charme'].map((skill) => skillDRBonus(lui(banc), { id: skill }));
+      const avant = dr();
+      passer(banc, H);
+      const pendant = dr();
+      passer(banc, 5 * H);
+      return [avant, pendant, dr()];
+    };
+    expect(drSociaux('cicatrice-spectaculaire')).toEqual([[1, 0], [0, 0], [1, 0]]);
+    expect(drSociaux('cicatrice-nez-casse')).toEqual([[1, -1], [0, 0], [1, -1]]);
+  });
+
+  it('le Nectar de beauté tait toute cicatrice que laisse une Blessure critique (LDB 18 l.61, l.72 ; VDM 12 l.486)', () => {
+    const cat = catalogueDuProcessus();
+    const cicatrices = [...new Set([...JSON.stringify(cat['criticals.json']).matchAll(/"scar":"([^"]+)"/g)].map(([, id]) => id))];
+    const nectar = JSON.stringify(entreeDe('trappings', 'nectar-de-beaute', cat)?.consumable);
+    expect(cicatrices.length).toBeGreaterThan(0);
+    expect(cicatrices.filter((id) => !nectar.includes(`"${id}"`))).toEqual([]);
+  });
+
   it('le Tonifiant passé laisse trois États Exténué', () => {
     const banc = boire('tonifiant-de-lucidite', [100]);
     draineCascade(banc.getState, 50, () => 5);
@@ -583,6 +613,83 @@ describe('ce qui retient un Test hors combat (VDM 12 l.189, l.318, l.498)', () =
     const bu = () => { const b = boire('nectar-de-veracite', [100]); draineCascade(b.getState, 50, () => 5); passer(b, H); return b; };
     expect(entreprendre(bu(), CHARME, 90)).toEqual([['charme intermediaire'], true, false]);
     expect(entreprendre(bu(), { ...CHARME, contexte: 'mensonge' }, 90)).toEqual([['charme intermediaire', 'calme difficile'], false, true]);
+  });
+
+  /** Joue la séquence ouverte, le Calme d'une garde tombé sur `calme`, tout autre Test réussi ; les Tests jetés, dans l'ordre. */
+  const mener = (banc: Banc, calme: number): string[] => {
+    const vus: string[] = [];
+    draineCascade(banc.getState, 40, (e) => {
+      const sujet = e.participants?.[0].teste ?? e.teste;
+      const cle = sujet?.skill?.id;
+      if (cle) vus.push(cle);
+      const p = banc.getState().pendingCascade!;
+      faitsAnnonces(banc.getState(), p.participants[p.cursor]);
+      return cle === 'calme' ? calme : 5;
+    });
+    return vus;
+  };
+  const crocheter = (banc: Banc, aidants: string[] = []) => banc.getState().ouvrirLeTestEtendu({
+    jet: { ...jetSeul('A', 60, CROCHETAGE), ...(aidants.length ? { aidants: aidants.map((id) => jetSeul(id, 60, CROCHETAGE)) } : {}) }, label: 'Crocheter', drCible: 8, flag: 'serrure',
+  });
+  const CROCHETAGE = { skill: { id: 'crochetage' } };
+
+  it('le Crochetage étendu : un Calme au premier Round seul ; raté, la serrure tient', () => {
+    const tenu = vapeurs(), manque = vapeurs();
+    for (const banc of [tenu, manque]) crocheter(banc);
+    expect([mener(tenu, 5), tenu.getState().flags.serrure]).toEqual([['crochetage', 'calme', 'crochetage'], true]);
+    expect([mener(manque, 90), manque.getState().flags.serrure]).toEqual([['crochetage', 'calme'], undefined]);
+  });
+
+  it('à plusieurs, qui rate son Calme quitte le Test, que l’autre poursuit seul', () => {
+    const banc = vapeurs();
+    banc.setState((s) => ({ party: [...s.party, combattantDeTest({ id: 'B', label: 'B', camp: 'groupe' })] }));
+    crocheter(banc, ['B']);
+    const rounds: (string[] | undefined)[] = [];
+    draineCascade(banc.getState, 40, (e) => {
+      if (e.teste?.skill?.id === 'calme') return 90;
+      rounds.push(e.participants?.map((r) => r.id));
+      return 5;
+    });
+    expect([rounds[0], rounds[rounds.length - 1]]).toEqual([['A', 'B'], ['B']]);
+    expect(banc.getState().flags.serrure).toBe(true);
+  });
+
+  it('le Marchandage : le Calme raté le perd, et le joueur choisit devant ce prix', () => {
+    const [tenu, manque] = [5, 90].map((calme) => {
+      const banc = vapeurs();
+      ouvrirMarchandage(banc.getState, banc.setState, { kind: 'billet', titre: dataLabel('Marchander'), routeId: 'r', vehicule: 'v', depuis: 'd' }, { label: dataLabel('Vendeur'), valeur: 1 }, [lui(banc)]);
+      const vus = mener(banc, calme);
+      return [vus, Object.values(banc.getState().marchandagesDeBillet)[0]?.won];
+    });
+    expect([tenu, manque]).toEqual([[['marchandage', 'calme'], true], [['marchandage', 'calme'], false]]);
+  });
+
+  it('une Activité : le Calme raté la fait manquer', () => {
+    const issues = [5, 90].map((calme) => {
+      const banc = subir('mineure', 77, { heros: { sinPoints: 1, skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 30 }] } });
+      banc.setState({ screen: 'interlude' });
+      banc.actions.ouvrirLInterlude(1);
+      draineCascade(banc.getState, 50, () => 5);
+      const def = garanti(activityById('penitence', banc.getState().catalogue), 'Activité', 'essai');
+      openCatalogActivity(banc.getState, banc.setState, 'A', def, {});
+      return [mener(banc, calme), lui(banc).sinPoints ?? 0];
+    });
+    expect(issues).toEqual([[['priere', 'calme'], 0], [['priere', 'calme'], 1]]);
+  });
+
+  it('un Test subi ne se garde pas', () => {
+    const banc = vapeurs();
+    openSkillTest(banc.getState, banc.setState, { difficulty: 'intermediaire', label: 'Essai', ...CHARME } as never, condCtx(banc.getState), pose(REUSSI), pose(RATE), { subi: {} });
+    expect(mener(banc, 90)).toEqual(['charme']);
+  });
+
+  it('une sauvegarde relue pendant la garde la garde', () => {
+    const banc = vapeurs();
+    crocheter(banc);
+    draineCascade(banc.getState, 1, () => 5);
+    expect(enMain(banc)?.teste?.skill?.id).toBe('calme');
+    banc.setState({ pendingCascade: JSON.parse(JSON.stringify(banc.getState().pendingCascade)) as never });
+    expect([mener(banc, 90), banc.getState().flags.serrure]).toEqual([['calme'], undefined]);
   });
 });
 

@@ -42,7 +42,7 @@ import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique/valeursD
 import type { OpsCtx } from './contexte';
 import { isPrayerFamily } from '../combatFeatures/types';
 import { qualityInstance } from '../../data/schemas/catalogue/objets';
-import { attackHasKeyword, bonusContreLesDegats } from '../mitigation';
+import { attackHasKeyword, bonusContreLesDegats, type SourceDeDegats } from '../mitigation';
 import { consumeActiveFlag, hasActiveFlag } from '../activeFlags';
 import { type Applique, entreeDeFait } from '../faits';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -331,9 +331,9 @@ export const domaineDeLaSource = (source: EffectSource | undefined, cat: Catalog
 export const vientDeMagie = (cible: Combatant, ctx: Pick<OpsCtx, 'source' | 'sourceSpellId' | 'weapon' | 'caster'>, cat: Catalogue): boolean =>
   sourceMagique(ctx, cat) || (!!ctx.caster && ctx.caster.id !== cible.id && attackHasKeyword(ctx.caster, 'magic', cat));
 
-/** Le Bonus d'Endurance que `c` compte une seconde fois contre le premier coup ; `undefined` sans amorti. LSS 42 l.65 */
-export const amortiDuPremierCoup = (c: Combatant, cat: Catalogue): number | undefined =>
-  hasActiveFlag(c, 'premierCoupAmorti') ? bonusContreLesDegats(c, cat) : undefined;
+/** Le Bonus d'Endurance que `c` compte une seconde fois contre le premier coup, de `source` ; `undefined` sans amorti. LSS 42 l.65 */
+export const amortiDuPremierCoup = (c: Combatant, source: SourceDeDegats, cat: Catalogue): number | undefined =>
+  hasActiveFlag(c, 'premierCoupAmorti') ? bonusContreLesDegats(c, cat, source) : undefined;
 
 /** Consomme un amorti de `c`, et rend sa ligne ; aucune sans amorti. LSS 42 l.65 */
 export function consommerLAmorti(c: Combatant): Applique {

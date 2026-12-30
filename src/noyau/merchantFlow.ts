@@ -243,6 +243,7 @@ import {
   type SourceDuFait,
 } from '../engine/journal';
 import { acquitterLeJugement, jugerLeDressage } from './dressageAuMarche';
+import { entrepris } from './gardesDuTest';
 
 /** Une ligne du stock : la clé de son article (`IdDArticle`) et sa quantité. */
 type LigneDeStock = { id: IdDArticle; qty: number };
@@ -2356,7 +2357,7 @@ export const TABLES = {
       }, cat);
       return ragot ? { insert: [ragot] } : {};
     },
-    [MERCHANT_GUILD_GOSSIP]: (get, _set, step) => {
+    [MERCHANT_GUILD_GOSSIP]: entrepris((get, _set, step) => {
       const recours = lireLeRecoursDeGuilde(get(), step.meta, get().catalogue);
       if (!recours || !step.result) return {};
       if (!step.result.success) return {};
@@ -2369,7 +2370,7 @@ export const TABLES = {
         meta: recours.meta,
       });
       return { insert: [relance] };
-    },
+    }),
     [MERCHANT_GUILD_AVAILABILITY]: (get, set, step) => {
       const recours = lireLeRecoursDeGuilde(get(), step.meta, get().catalogue);
       if (!recours || !step.result?.success) return {};
@@ -2390,7 +2391,7 @@ export const TABLES = {
       const base = step.de?.result?.total;
       return recours && base !== undefined ? stockApresRecours(set, recours, base) : {};
     },
-    [MERCHANT_RAGOT_KIND]: (get, set, step, actor) => {
+    [MERCHANT_RAGOT_KIND]: entrepris((get, set, step, actor) => {
       if (!step.result) return {};
       const meta = step.meta ?? {};
       const entityId = String(meta.entityId ?? '');
@@ -2401,13 +2402,13 @@ export const TABLES = {
       if (!gossipDay) return {};
       const qui = garanti(actor, step.id, 'jeteur du Ragot réussi');
       return { applique: [entreeDeCompte({ flux: 'marche', quoi: 'disponibilite', par: { id: qui.id, nom: nomDe(qui) }, pct: availabilitySearchBonus({ gossipDay }) })] };
-    },
-    [MERCHANT_BARGAIN_KIND]: (get, set, step) => (estJete(step.result) ? { applique: acquitterLeMarchandage(get, set, step) } : {}),
-    [MERCHANT_APPRAISE_KIND]: (get, set, step) => {
+    }),
+    [MERCHANT_BARGAIN_KIND]: entrepris((get, set, step) => (estJete(step.result) ? { applique: acquitterLeMarchandage(get, set, step) } : {})),
+    [MERCHANT_APPRAISE_KIND]: entrepris((get, set, step) => {
       const evaluee = cibleAEvaluer(get(), String(step.meta?.aEvaluer), get().catalogue);
       return estJete(step.result) && evaluee ? { applique: acquitterLEvaluation(get, set, { ...step, result: step.result }, evaluee) } : {};
-    },
-    [MERCHANT_INSPECTION_KIND]: (get, set, step) => {
+    }),
+    [MERCHANT_INSPECTION_KIND]: entrepris((get, set, step) => {
       const { merchant } = get();
       const porte = objetDUnMembre(get(), String(step.meta?.aEvaluer));
       if (!merchant || !porte || !estJete(step.result)) return {};
@@ -2419,8 +2420,8 @@ export const TABLES = {
       if (suivante) return { insert: [suivante] };
       (step.meta?.mode === 'troc' ? troquerLesObjets : vendreLeLot)(get, set);
       return {};
-    },
-    [MERCHANT_DRESSAGE_KIND]: (get, set, step) => (estJete(step.result) ? { applique: acquitterLeJugement(get, set, { ...step, result: step.result }) } : {}),
+    }),
+    [MERCHANT_DRESSAGE_KIND]: entrepris((get, set, step) => (estJete(step.result) ? { applique: acquitterLeJugement(get, set, { ...step, result: step.result }) } : {})),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   annonces: {
     [MERCHANT_BARGAIN_KIND]: (s, step, cat: Catalogue) => prixDuMarchandage(s, step, cat).applique,

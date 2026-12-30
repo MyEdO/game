@@ -119,6 +119,7 @@ import { idDEtablissementSchema, refDeLieuDe } from '../data/schemas/grammaire/l
 import type { OpDeDeplacement } from '../engine/famillesDOps';
 import { niveauxEffectifs } from './entreprises';
 import { lieuxDesMandats, offresDesMandats, type EtatDesMandats } from './mandats';
+import { entrepris } from './gardesDuTest';
 
 /** Le groupe arrive au lieu `to` au bout d'un trajet ou d'un naufrage : l'état après l'op `deplacerCompagnie` qui l'y
  *  pose (`apresLeDeplacement`), son écran tient la main, il éprouve la région
@@ -693,9 +694,9 @@ const annonceDuMarchandage = (s: Jeu, step: CascadeStep, sens: SensDuPrix) => de
 export const TABLES = {
   appliers: {
     [OFFRE_ACHAT_CHOIX]: (get, set, step) => appliqueDuChoix(get, set, step, 'achat', 'acheter'),
-    [OFFRE_ACHAT_MARCHANDAGE]: (get, set, step) => appliqueDuMarchandage(get, set, step, 'achat'),
+    [OFFRE_ACHAT_MARCHANDAGE]: entrepris((get, set, step) => appliqueDuMarchandage(get, set, step, 'achat')),
     [OFFRE_VENTE_CHOIX]: (get, set, step) => appliqueDuChoix(get, set, step, 'vente', 'conclure'),
-    [OFFRE_VENTE_MARCHANDAGE]: (get, set, step) => appliqueDuMarchandage(get, set, step, 'vente'),
+    [OFFRE_VENTE_MARCHANDAGE]: entrepris((get, set, step) => appliqueDuMarchandage(get, set, step, 'vente')),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   annonces: {
     [OFFRE_ACHAT_MARCHANDAGE]: (s, step) => annonceDuMarchandage(s, step, 'achat'),

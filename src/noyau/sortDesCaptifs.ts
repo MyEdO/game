@@ -63,6 +63,7 @@ import { evadeursPossibles } from './verdictsDInterlude/revenus';
 import { juger } from './viesDesChefs';
 import { noterLEntente, partiesDe } from './ententes';
 import { placeById } from './worldMap';
+import { entrepris } from './gardesDuTest';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;
 
@@ -317,7 +318,7 @@ export const GENRES_D_ETAPE = ['enrolement'] as const;
 export const TABLES = {
   appliers: {
     /** L'enrôlement d'un captif de guerre. LDB 09 l.124 */
-    enrolement: (get, set, step) => jugerLEnrolement(get, set, step),
+    enrolement: entrepris((get, set, step) => jugerLEnrolement(get, set, step)),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
     /** Les captifs laissés au monde (`Compagnie.captifsARegler`) — verbe de CLÔTURE (#1508) : tant qu'une séquence

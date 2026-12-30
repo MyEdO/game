@@ -79,8 +79,8 @@ import {
   flowOuJetteLAuteur,
   evalCondition,
   EMPTY_FLOW,
-  lierLesTirages,
 } from '../engine/flowCore';
+import { lierLesTirages } from '../engine/tiragesDeFlow';
 import { argumentDeLObjet } from '../engine/argumentDeLObjet';
 import { caseDuCorps, faitsDuLieu } from './faitsDuLieu';
 import { acteursPlaces } from './revelation';

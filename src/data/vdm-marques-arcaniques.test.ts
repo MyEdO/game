@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { fileURLToPath } from 'node:url';
-import { effectTables, findEffectTableById, domains, findTalentById } from './index';
+import { creatures, effectTables, findEffectTableById, domains, findTalentById } from './index';
 import { computeObtainability } from '../../scripts/data/lib/obtainabilityGraph';
 
 /**
@@ -73,6 +73,15 @@ describe('Marques Arcaniques (VDM) — 8 tables d10, une par Domaine de Couleur'
       const id = op?.op === 'grantTalent' ? op.talent.id : '';
       expect([...(talentSources.get(id) ?? [])], `${id} sans source de table`).toContain(`table:${t.id}`);
     }
+  });
+
+  it('Regard féroce vise toute créature des quatre espèces : loups, ours, sangliers, rats (VDM 11 l.146)', () => {
+    const op = marques.flatMap((t) => t.entries).flatMap((r) => r.ops).find((o) => o.op === 'defenseParCaracteristique')!;
+    const visees = op.op === 'defenseParCaracteristique' ? op.contre.map((c) => c.id as string) : [];
+    const especes = ['loup', 'loup-funeste', 'ours', 'terreur-des-cavernes', 'sanglier', 'rat-geant', 'rat-loup'];
+    // Le Vieux Dos-de-Pus est un razorgor, dessiné en sanglier. ZI 01 l.290
+    const dues = creatures.filter((c) => especes.includes(c.appearance?.species ?? '') && c.id !== 'le-vieux-dos-de-pus').map((c) => c.id as string);
+    expect([...visees].sort()).toEqual([...dues].sort());
   });
 
   it('chaque table est résoluble par `findEffectTableById` (référençable par `rollTable`)', () => {
