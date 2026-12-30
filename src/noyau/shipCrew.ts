@@ -360,7 +360,7 @@ export function shipMoraleScore(get: Get, ship: Combatant): number {
 export function drPlatsDEquipage(get: Get, ship: Combatant, testTypeId: string): number {
   const { vessel, catalogue } = get();
   const jauges = vessel && estLeNavireDeCampagne(ship, vessel) ? passifsDesJauges('navire', vessel.jauges, catalogue) : [];
-  return shipSaboteurDR(ship) + navalTestTypeDR(ship, testTypeId, catalogue) + drDuTypeDeTest(jauges, testTypeId);
+  return shipSaboteurDR(ship) + navalTestTypeDR(ship, testTypeId, catalogue) + drDuTypeDeTest(jauges, testTypeId, catalogue);
 }
 
 /** Les hommes en nombre de la compagnie du groupe (`Compagnie.effectif`), qui embarquent avec lui. MyEdO/game#7672 */

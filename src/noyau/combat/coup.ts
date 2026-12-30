@@ -12,7 +12,7 @@ import type { Combatant, HitLocation, Weapon, EffectSource } from '../../engine/
 import { evDuGeste, journaliser, prolonger } from '../combatLog';
 import type { CombatEvent } from '../combatLog';
 import { t as tr } from '../../i18n';
-import { nomDeSource } from '../../engine/faits';
+import { nomDeSource, sourceDuLot } from '../../engine/faits';
 import type { Applique } from '../../engine/faits';
 import { DIR8_DELTA, DIR8_ORDER } from '../../geometry/dir8';
 import type { Dir8 } from '../../geometry/dir8';
@@ -57,10 +57,12 @@ import {
   structuresDesZones,
   zoneTargets,
   poseurDeLaZone,
+  prisesDuRound,
   solPose,
   solsDesZones,
 } from '../monde/zones';
 import type { BattleZone, PoseDeZone, VortexDeZone } from '../monde/zones';
+import { jouerLaPriseDeZone } from './triggeredTest';
 import { issueDeTest } from '../../engine/issueDeTest';
 import { armeSousLaConsequence } from '../../engine/weaponDamage';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -412,7 +414,13 @@ export function crochetDeZone(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onZo
       const centre = ctx.centreDeZone ?? (ici && { ...ici, altitude: cible.altitude });
       if (!centre) return [entreeDeSansObjet(dataLabel(nomDeSource(ctx)), { motif: 'zoneSansPlace' })];
       if (op.shape === 'disc' && op.radiusM === undefined) throw new Error(`op « zone » de ${nomDeSource(ctx)} : disque sans « radiusM » — hors sort, aucune Zone d'Effet ne le donne.`);
-      placeZoneFromOp(get, set, ctx.caster ?? cible, { centre }, op, nomDeSource(ctx), { scale: 'rounds', left: rounds }, ctx, lines, ctx.source);
+      const cat = get().catalogue;
+      const nom = ctx.label ?? (ctx.source?.kind === 'objet' ? entreeDe('trappings', ctx.source.id, cat)?.label : undefined) ?? nomDeSource(ctx);
+      if (rounds <= 0) return [{ sorte: 'zone', zone: sourceDuLot({ label: nom, ...(ctx.source ? { source: ctx.source } : {}) }), issue: 'dissipee' }]; // LRCC 21 l.179
+      placeZoneFromOp(get, set, ctx.caster ?? cible, { centre }, op, nom, { scale: 'rounds', left: rounds }, ctx, lines, ctx.source);
+      const { battle, scene } = get();
+      const posee = op.parRoundDes === 'pose' ? battle?.zones?.[battle.zones.length - 1] : undefined;
+      if (battle && posee) for (const prise of prisesDuRound({ ...posee, duLanceur: undefined, quiLaVoit: undefined, quiLEntend: undefined }, battle.combatants, scene, cat)) lines.push(...jouerLaPriseDeZone(get, set, prise).map((e) => e.entree)); // LRCC 21 l.179
       return lines;
     },
   };

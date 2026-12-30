@@ -181,6 +181,7 @@ import { castSpell, rendreLaTouche, etapeDeDissipation, poserLIncantationRetenue
 import { jouerLaManoeuvre, annulationDeMaladresse } from './passive';
 import { jouerLeSouffle, checkBattleOver, completeFlee, cloreLaReprise } from './finDeCombat';
 import { SUITES_DE_LA_LANGUE, jouerLaSuiteDeLaLangue, poursuivreLesFrappes, acheverLaTraction, jouerLApresToucheDeManoeuvre } from './gratuites';
+import { remplirLeChargeurTire } from './chargeur';
 import type { SuiteDeLaLangue } from './gratuites';
 import { coupEnCours } from './defense';
 import { refusDuDetourne } from './arme';
@@ -267,7 +268,7 @@ const appliquerLIncidentEvite: CascadeApplier = (get, set, step) => {
 export const GENRES_D_ETAPE = [
   'mouvementDeFuite', 'sauvegarde', 'absorption', 'amortiDuCoup', 'cibleDuRenvoi', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse', INCIDENT_EVITE_KIND, 'deDuSort', 'sortAuHasard', 'epreuveDOption', 'deviation', 'tableDIncantationImparfaite', 'ventsDuLancement', 'maladieDeFinDeCombat',
   'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
-  'nombreDeLaVolee', 'cibleDeLaVolee', 'recuperationDeMunition', 'jetDeSecondeFrappe', 'deDePiece', 'critiqueDeStructure',
+  'nombreDeLaVolee', 'tirsDuChargeur', 'cibleDeLaVolee', 'recuperationDeMunition', 'jetDeSecondeFrappe', 'deDePiece', 'critiqueDeStructure',
   'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'souffleDeSort', 'localisationDeCritique', 'imparfaiteAIgnorer', 'imparfaiteARelancer', 'maladresseAAnnuler', 'dissipationAImposer', 'reductionDImparfaite', 'saisieEnLAir', 'arriveeDuDecor', 'ecartDeLEsquive', VISEE_KIND, RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, CHANSON_KIND, FOCALISATION_KIND, PERTE_DE_FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'guidageDeLImpact', 'pointDImpact', 'battement', 'protection', 'mainEnsanglantee', 'pointage', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', CORPS_A_FRAPPER_KIND, 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND, 'destinDeLaSurvivante',
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
@@ -872,6 +873,7 @@ export const TABLES = {
       ouvrirLaSerieSubie(get, set, cible, op, step.de.result.total, step.meta?.apresSuite);
       return { applique: [], suite: [] };
     },
+    tirsDuChargeur: (get, _set, step, tireur) => ({ applique: remplirLeChargeurTire(get, tireur, step) }),
     /** Le nombre de projectiles de la volée est tombé, le tir compris : les autres se résolvent. ADE II 04 l.287 */
     nombreDeLaVolee: (get, set, step) => {
       const q = step.meta?.volee;

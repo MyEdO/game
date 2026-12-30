@@ -242,10 +242,15 @@ function acteurNonLie(): never {
   throw new Error(`MyEdO/game#6498 — terme lu sur un acteur évalué dans une quantité sans acteur (formuleSansActeurSchema).`);
 }
 
-/** Valeur d'une quantité sans acteur (`formuleSansActeurSchema`) : aucun RNG, aucun référent ; un terme qui en lit un lève
- *  (`acteurNonLie`). MyEdO/game#6498 */
-export function valeurSansActeur(f: FormuleSansTirage, cat: Catalogue = catalogueDuProcessus()): number {
-  return valeurSansTirage(f, { carac: acteurNonLie, bonusDe: acteurNonLie }, cat);
+/** Un terme de jet évalué hors de tout Test : anomalie de grammaire, jamais un 0 muet. MyEdO/game#5460 */
+function jetNonLie(): never {
+  throw new Error(`MyEdO/game#5460 — terme de jet évalué dans une quantité sans acteur ni Test.`);
+}
+
+/** Valeur d'une quantité sans acteur : aucun RNG, aucun référent ; un terme qui lit un acteur (`acteurNonLie`) ou un jet
+ *  (`jetNonLie`) lève. MyEdO/game#6498 */
+export function valeurSansActeur(f: Formula, cat: Catalogue = catalogueDuProcessus()): number {
+  return evaluer<TermeDeJet>(f, { carac: acteurNonLie, bonusDe: acteurNonLie }, jetNonLie, undefined, undefined, undefined, undefined, cat);
 }
 
 /** Valeur d'un prix lié (`FormuleLiee`) contre son référent : aucun RNG ; une valeur liée encore là n'a pas été tirée,

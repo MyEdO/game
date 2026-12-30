@@ -4297,7 +4297,20 @@
     "type": "traits",
     "label": "Nerveux",
     "icon": "voyage/nerveux",
-    "desc": "La créature est facilement effrayée par la magie ou les bruits forts. Si cela se produit, elle gagne +3 État Brisé.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nerveux",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8c4fa4e1caf1bbba"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 340,

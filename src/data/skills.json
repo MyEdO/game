@@ -1333,6 +1333,16 @@
         "pool": false
       },
       {
+        "id": "langue-bestiale",
+        "label": "Langue bestiale",
+        "source": {
+          "book": "mort-sur-le-reik-compagnon",
+          "page": 98,
+          "note": "MSRC 17 l.139"
+        },
+        "pool": false
+      },
+      {
         "id": "langue-sombre",
         "label": "Langue sombre",
         "source": {

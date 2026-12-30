@@ -32385,6 +32385,256 @@
     }
   },
   {
+    "id": "langue-bestiale-de-tzeentch",
+    "type": "spells",
+    "label": "Langue bestiale",
+    "famille": "mineure",
+    "ecole": "Magie mineure",
+    "subType": "Tzeentch",
+    "cn": 0,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unite": "minutes"
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "langue-bestiale",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "645709b2042cd531"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "competenceDeBase",
+            "skill": {
+              "id": "langue",
+              "spec": "langue-bestiale"
+            }
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 98,
+      "note": "MSRC 17 l.139"
+    }
+  },
+  {
+    "id": "signe-de-la-bete",
+    "type": "spells",
+    "label": "Signe de la bête",
+    "famille": "mineure",
+    "ecole": "Magie mineure",
+    "subType": "Tzeentch",
+    "cn": 0,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "mort-sur-le-reik-compagnon",
+      "ch": "17",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "signe-de-la-bete",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "ae2f72331673d598"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "testMod",
+            "amount": 20,
+            "characteristic": "sociabilite",
+            "when": {
+              "kind": "all",
+              "of": [
+                {
+                  "kind": "interlocuteur",
+                  "groupes": [
+                    "homme-bete"
+                  ]
+                },
+                {
+                  "kind": "interlocuteur",
+                  "groupes": [
+                    "tzeentch"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onCombatStart",
+                "on": {
+                  "near": "soi",
+                  "radiusM": 1000,
+                  "parmi": {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "group",
+                        "ref": {
+                          "id": "homme-bete"
+                        }
+                      },
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "group",
+                        "ref": {
+                          "id": "tzeentch"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "allegeance",
+                        "conduite": "soi"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "trigger": "onRoundStart",
+                "on": {
+                  "near": "soi",
+                  "radiusM": 1000,
+                  "parmi": {
+                    "kind": "all",
+                    "of": [
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "group",
+                        "ref": {
+                          "id": "homme-bete"
+                        }
+                      },
+                      {
+                        "kind": "has",
+                        "who": "target",
+                        "what": "group",
+                        "ref": {
+                          "id": "tzeentch"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "allegeance",
+                        "conduite": "soi"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "op": "aura",
+            "rangeM": 1000,
+            "affects": "tous",
+            "groupes": [
+              "khorne",
+              "slaanesh"
+            ],
+            "passive": [
+              {
+                "op": "grantPsychTrait",
+                "psychType": {
+                  "id": "animosite"
+                },
+                "envers": "porteur"
+              }
+            ]
+          },
+          {
+            "op": "aura",
+            "rangeM": 1000,
+            "affects": "tous",
+            "groupes": [
+              "nurgle"
+            ],
+            "passive": [
+              {
+                "op": "grantPsychTrait",
+                "psychType": {
+                  "id": "haine"
+                },
+                "envers": "porteur"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 98,
+      "note": "MSRC 17 l.159"
+    }
+  },
+  {
     "id": "encalmine",
     "type": "spells",
     "label": "Encalminé",
@@ -67740,36 +67990,70 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "test",
-          "test": {
-            "skill": {
-              "id": "resistance"
-            },
-            "difficulty": "intermediaire",
-            "menace": "magie"
+      "kind": "si",
+      "condition": {
+        "kind": "has",
+        "who": "target",
+        "what": "talent",
+        "ref": {
+          "id": "resistance",
+          "spec": "maladie"
+        }
+      },
+      "alors": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
           },
-          "reussite": {
-            "kind": "sequence",
-            "etapes": []
-          },
-          "echec": {
-            "kind": "effet",
-            "effet": {
-              "type": "ops",
-              "on": "target",
-              "ops": [
-                {
-                  "op": "diseaseTestMod",
-                  "amount": -20
-                }
-              ]
-            }
+          "difficulty": "intermediaire",
+          "menace": "maladie"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "diseaseTestMod",
+                "amount": -20
+              }
+            ]
           }
         }
-      ]
+      },
+      "sinon": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "intermediaire",
+          "menace": "magie"
+        },
+        "reussite": {
+          "kind": "sequence",
+          "etapes": []
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "diseaseTestMod",
+                "amount": -20
+              }
+            ]
+          }
+        }
+      }
     },
     "source": {
       "book": "rat-cornu-compagnon",
@@ -68109,24 +68393,43 @@
       ]
     },
     "effects": {
-      "kind": "sequence",
-      "etapes": [
-        {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "gainResource",
-                "resource": "fortune",
-                "amount": 1,
-                "temporary": true
-              }
-            ]
-          }
+      "kind": "si",
+      "condition": {
+        "kind": "effetDurable",
+        "id": "beni-par-le-rat-cornu"
+      },
+      "alors": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "incantationImparfaite",
+              "gravite": "majeure"
+            }
+          ]
         }
-      ]
+      },
+      "sinon": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "on": "caster",
+          "ops": [
+            {
+              "op": "gainResource",
+              "resource": "fortune",
+              "amount": 1,
+              "temporary": true
+            },
+            {
+              "op": "effetDurable",
+              "effet": "beni-par-le-rat-cornu"
+            }
+          ]
+        }
+      }
     },
     "source": {
       "book": "rat-cornu-compagnon",
@@ -68138,7 +68441,8 @@
         "book": "guide-frenchy",
         "page": 417
       }
-    ]
+    ],
+    "maison": "Relancé avant 13 heures, le Sort vaut à son lanceur une Incantation Imparfaite Majeure : le livre laisse au MJ les foudres du Rat Cornu (LRCC 23 l.57). Valeur maison révisable."
   },
   {
     "id": "marque-du-rat-cornu",
@@ -69403,6 +69707,1685 @@
       "page": 418
     },
     "titreVO": "Aspect of the Horned Rat"
+  },
+  {
+    "id": "servitude-du-rat",
+    "type": "spells",
+    "label": "Servitude du rat",
+    "famille": "mineure",
+    "ecole": "Magie mineure",
+    "subType": "Skaven",
+    "cn": 0,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unite": "m"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": 1,
+      "de": {
+        "n": 1,
+        "sides": 10
+      },
+      "unite": "hours"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "servitude-du-rat",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "2ca8e17a4666d907"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "summon",
+            "creature": {
+              "id": "rat"
+            },
+            "count": 1,
+            "camp": "lanceur",
+            "conduite": "lanceur"
+          },
+          {
+            "op": "prendreEnMain",
+            "de": "sol",
+            "encMax": 0,
+            "rangeM": {
+              "charOf": "force-mentale"
+            }
+          },
+          {
+            "op": "gesteOffert",
+            "sansEcheance": true,
+            "viseUnEtre": true,
+            "parmi": {
+              "kind": "compare",
+              "subject": {
+                "who": "target",
+                "etat": "empetre"
+              },
+              "op": ">=",
+              "value": 1
+            },
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "removeCondition",
+                    "id": {
+                      "id": "empetre"
+                    },
+                    "value": 1
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onCastResolved",
+                "on": "invocation",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "effetsDeclenches",
+                        "sansEcheance": true,
+                        "effects": [
+                          {
+                            "trigger": "onSlain",
+                            "on": "maitre",
+                            "flow": {
+                              "kind": "effet",
+                              "effet": {
+                                "type": "ops",
+                                "on": "target",
+                                "ops": [
+                                  {
+                                    "op": "leverLEffetDurable",
+                                    "spell": {
+                                      "id": "servitude-du-rat"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 43,
+      "note": "LRCC 23 l.91"
+    },
+    "maison": "Se faire comprendre du rat, c’est le mener. Pour une Action de son maître, il lui rapporte un objet sans Encombrement posé à portée du Sort, ou ronge des cordes : un État Empêtré de moins. Le rat mort, son maître perd ses services. Valeur maison révisable."
+  },
+  {
+    "id": "malediction-du-rat-cornu",
+    "type": "spells",
+    "label": "Malédiction du Rat Cornu",
+    "famille": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Arcanes skaven",
+    "cn": 19,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unite": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "metres": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unite": "hours"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "malediction-du-rat-cornu",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "ff9bad6d7a9733b4"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "test",
+      "test": {
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "intermediaire",
+        "menace": "magie"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "choix",
+        "par": "cible",
+        "invite": "Dépenser un Point de Destin pour rester soi-même ?",
+        "options": [
+          {
+            "id": "destin",
+            "label": "Le dépenser",
+            "cout": {
+              "en": "fate",
+              "points": 1
+            },
+            "flow": {
+              "kind": "sequence",
+              "etapes": []
+            }
+          },
+          {
+            "id": "subir",
+            "label": "Devenir skaven",
+            "flow": {
+              "kind": "sequence",
+              "etapes": [
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "group",
+                    "ref": {
+                      "id": "ogre"
+                    }
+                  },
+                  "alors": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "polymorph",
+                          "creatures": [
+                            "rat-ogre"
+                          ],
+                          "remplace": [
+                            "capacite-de-combat",
+                            "capacite-de-tir",
+                            "force",
+                            "endurance",
+                            "initiative",
+                            "agilite",
+                            "dexterite",
+                            "sociabilite"
+                          ],
+                          "movement": true,
+                          "entiere": true
+                        }
+                      ]
+                    }
+                  },
+                  "sinon": {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "polymorph",
+                          "creatures": [
+                            "guerrier-des-clans",
+                            "vermine-de-choc"
+                          ],
+                          "remplace": [
+                            "capacite-de-combat",
+                            "capacite-de-tir",
+                            "force",
+                            "endurance",
+                            "initiative",
+                            "agilite",
+                            "dexterite",
+                            "sociabilite"
+                          ],
+                          "movement": true,
+                          "entiere": true
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "allegeance",
+                        "conduite": "lanceur",
+                        "prudent": "danger"
+                      },
+                      {
+                        "op": "gesteOffert",
+                        "sansEcheance": true,
+                        "cout": "gratuit",
+                        "flow": {
+                          "kind": "si",
+                          "condition": {
+                            "kind": "compare",
+                            "subject": {
+                              "who": "target",
+                              "field": "destin"
+                            },
+                            "op": ">=",
+                            "value": 1
+                          },
+                          "alors": {
+                            "kind": "choix",
+                            "invite": "Dépenser un Point de Destin pour reprendre sa forme ?",
+                            "options": [
+                              {
+                                "id": "destin",
+                                "label": "Le dépenser",
+                                "cout": {
+                                  "en": "fate",
+                                  "points": 1
+                                },
+                                "flow": {
+                                  "kind": "effet",
+                                  "effet": {
+                                    "type": "ops",
+                                    "on": "target",
+                                    "ops": [
+                                      {
+                                        "op": "leverLEffetDurable",
+                                        "spell": {
+                                          "id": "malediction-du-rat-cornu"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "id": "subir",
+                                "label": "Rester skaven",
+                                "flow": {
+                                  "kind": "sequence",
+                                  "etapes": []
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "op": "effetsDeclenches",
+                        "effects": [
+                          {
+                            "trigger": "onRoundStart",
+                            "on": "soi",
+                            "flow": {
+                              "kind": "si",
+                              "condition": {
+                                "kind": "compare",
+                                "subject": {
+                                  "who": "target",
+                                  "field": "destin"
+                                },
+                                "op": ">=",
+                                "value": 1
+                              },
+                              "alors": {
+                                "kind": "choix",
+                                "invite": "Dépenser un Point de Destin pour reprendre sa forme ?",
+                                "options": [
+                                  {
+                                    "id": "destin",
+                                    "label": "Le dépenser",
+                                    "cout": {
+                                      "en": "fate",
+                                      "points": 1
+                                    },
+                                    "flow": {
+                                      "kind": "effet",
+                                      "effet": {
+                                        "type": "ops",
+                                        "on": "target",
+                                        "ops": [
+                                          {
+                                            "op": "leverLEffetDurable",
+                                            "spell": {
+                                              "id": "malediction-du-rat-cornu"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "id": "subir",
+                                    "label": "Rester skaven",
+                                    "flow": {
+                                      "kind": "sequence",
+                                      "etapes": []
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "op": "atExpiry",
+                        "flow": {
+                          "kind": "effet",
+                          "effet": {
+                            "type": "ops",
+                            "on": "target",
+                            "ops": [
+                              {
+                                "op": "effetDurable",
+                                "effet": "stigmates-du-rat-cornu",
+                                "mutation": {
+                                  "id": "fourrure"
+                                },
+                                "horsCompte": true,
+                                "sansEcheance": true
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 43,
+      "note": "LRCC 23 l.143"
+    },
+    "maison": "La forme va à la Taille de la victime : un rat ogre pour un ogre, un skaven au choix du lanceur pour les autres. En combat, elle peut payer son point de Destin au début de chaque Round. Les stigmates sont une plaque de fourrure, qui n’est pas une Mutation. Valeur maison révisable."
+  },
+  {
+    "id": "musc-terrifiant",
+    "type": "spells",
+    "label": "Musc terrifiant",
+    "famille": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Arcanes skaven",
+    "cn": 9,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unite": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "metres": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "plus": true
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "musc-terrifiant",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "6d6f522605572399"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "not",
+            "of": {
+              "kind": "relation",
+              "who": "target",
+              "is": "soi"
+            }
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "has",
+              "who": "target",
+              "what": "group",
+              "ref": {
+                "id": "skaven"
+              }
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "beginPsych",
+                    "psychType": {
+                      "id": "terreur"
+                    },
+                    "indice": 2,
+                    "source": "caster"
+                  }
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "beginPsych",
+                    "psychType": {
+                      "id": "terreur"
+                    },
+                    "indice": 1,
+                    "source": "caster"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "zone",
+                "shape": "disc",
+                "vapeur": true,
+                "franchit": "entree",
+                "onCross": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "relation",
+                      "who": "target",
+                      "is": "soi"
+                    }
+                  },
+                  "alors": {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "group",
+                      "ref": {
+                        "id": "skaven"
+                      }
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "beginPsych",
+                            "psychType": {
+                              "id": "terreur"
+                            },
+                            "indice": 2,
+                            "source": "caster"
+                          }
+                        ]
+                      }
+                    },
+                    "sinon": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "beginPsych",
+                            "psychType": {
+                              "id": "terreur"
+                            },
+                            "indice": 1,
+                            "source": "caster"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 44,
+      "note": "LRCC 23 l.161"
+    }
+  },
+  {
+    "id": "vermintide",
+    "type": "spells",
+    "label": "Vermintide",
+    "famille": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Arcanes skaven",
+    "cn": 8,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "metres": 2,
+      "excludesCaster": true
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "times": {
+          "of": {
+            "bonusOf": "force-mentale"
+          },
+          "facteur": 2
+        }
+      },
+      "plus": true
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "vermintide",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 6,
+          "sum": "5cc1dfa0abf59449"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "zone",
+                "shape": "disc",
+                "vortex": {
+                  "mouvements": {
+                    "id": "mouvements-de-la-horde"
+                  },
+                  "dirige": {
+                    "metres": 8,
+                    "pendantRounds": {
+                      "bonusOf": "force-mentale"
+                    }
+                  },
+                  "auPoint": true,
+                  "horde": true,
+                  "evite": [
+                    "en-flammes"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "relation",
+                  "who": "target",
+                  "is": "soi"
+                }
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "compare",
+                  "subject": {
+                    "who": "target",
+                    "etat": "en-flammes"
+                  },
+                  "op": ">=",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "ignoreAP": true,
+                  "ignoreTB": false,
+                  "localisation": "jambeG",
+                  "epargneLeMembrePerdu": true
+                },
+                {
+                  "op": "wounds",
+                  "amount": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "ignoreAP": true,
+                  "ignoreTB": false,
+                  "localisation": "jambeD",
+                  "epargneLeMembrePerdu": true
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 44,
+      "note": "LRCC 23 l.171-177"
+    },
+    "maison": "La horde couvre 2 mètres autour de son centre et court 8 mètres par Round, la Marche d’un Rat géant (LDB 78 l.77). Valeur maison révisable."
+  },
+  {
+    "id": "plaie-suintante",
+    "type": "spells",
+    "label": "Plaie suintante",
+    "famille": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Peste (skaven)",
+    "domain": {
+      "id": "peste"
+    },
+    "cn": 9,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unite": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "plaie-suintante",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "68ca71fe36bb7e69"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onWoundLoss",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "contractDisease",
+                        "disease": {
+                          "id": "infection-mineure"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "op": "testMod",
+            "amount": 0,
+            "diseases": [
+              "blessure-purulente"
+            ],
+            "parDR": {
+              "every": 1,
+              "amount": -10,
+              "de": "incantation"
+            }
+          },
+          {
+            "op": "gainMultiplie",
+            "etat": {
+              "id": "hemorragique"
+            },
+            "facteur": 2
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 47,
+      "note": "LRCC 23 l.335"
+    },
+    "maison": "Le malus vaut tant que dure le Sort : il pèse sur le Test qu’appelle le Trait Infecté, non sur ceux des jours qui suivent. Valeur maison révisable."
+  },
+  {
+    "id": "pluie-toxique",
+    "type": "spells",
+    "label": "Pluie toxique",
+    "famille": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Peste (skaven)",
+    "domain": {
+      "id": "peste"
+    },
+    "cn": 10,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unite": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "metres": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "plus": true
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pluie-toxique",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 5,
+          "sum": "4a95c2ab2707b4d4"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "zone",
+            "shape": "disc",
+            "parRoundDes": "roundSuivant",
+            "perRound": {
+              "kind": "test",
+              "test": {
+                "characteristic": "endurance",
+                "difficulty": "complexe",
+                "menace": "magie"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "sequence",
+                "etapes": [
+                  {
+                    "kind": "si",
+                    "condition": {
+                      "kind": "effetDurable",
+                      "id": "brule-par-la-pluie-toxique"
+                    },
+                    "alors": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "condition",
+                            "id": {
+                              "id": "inconscient"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "kind": "effet",
+                    "effet": {
+                      "type": "ops",
+                      "on": "target",
+                      "ops": [
+                        {
+                          "op": "wounds",
+                          "amount": 3,
+                          "ignoreTB": true,
+                          "ignoreAP": true
+                        },
+                        {
+                          "op": "effetDurable",
+                          "effet": "brule-par-la-pluie-toxique",
+                          "finDeRencontre": true
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "op": "gesteOffert",
+            "sansEcheance": true,
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "deplacerLaZone"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 47,
+      "note": "LRCC 23 l.347-349"
+    }
+  },
+  {
+    "id": "putrefaction-skaven",
+    "type": "spells",
+    "label": "Putréfaction",
+    "famille": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Peste (skaven)",
+    "domain": {
+      "id": "peste"
+    },
+    "cn": 8,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unite": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "metres": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "instant"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "putrefaction",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "07a53e431860d99c"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "poserLEtatDeLObjet",
+            "etat": {
+              "id": "putrefie"
+            },
+            "cibleObjet": {
+              "dans": "possessions",
+              "nature": "aliment",
+              "count": "tous"
+            }
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 48,
+      "note": "LRCC 23 l.375"
+    }
+  },
+  {
+    "id": "voile-de-contagion",
+    "type": "spells",
+    "label": "Voile de contagion",
+    "famille": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Peste (skaven)",
+    "domain": {
+      "id": "peste"
+    },
+    "cn": 4,
+    "range": {
+      "kind": "touch"
+    },
+    "target": {
+      "kind": "count",
+      "n": 1
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unite": "days"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "voile-de-contagion",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "52447220471962c5"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "poserLEtatDeLObjet",
+            "etat": {
+              "id": "infecte-par-la-peste-noire"
+            }
+          },
+          {
+            "op": "poserDesQualites",
+            "qualities": [
+              {
+                "id": "voile-de-contagion"
+              }
+            ],
+            "jours": {
+              "bonusOf": "force-mentale"
+            }
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 48,
+      "note": "LRCC 23 l.399"
+    },
+    "maison": "Le vêtement souillé expose qui le porte une fois par jour. Valeur maison révisable.",
+    "cibleObjet": {
+      "dans": "possessions",
+      "nature": "alimentOuVetement"
+    }
+  },
+  {
+    "id": "etoiles-impregnees-de-malepierre",
+    "type": "spells",
+    "label": "Étoiles imprégnées de malepierre",
+    "famille": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Ruse (skaven)",
+    "domain": {
+      "id": "ruse"
+    },
+    "cn": 8,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "plus": true
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "etoiles-impregnees-de-malepierre",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "41c41215d2eca3e2"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "augmentWeapon",
+            "armes": [
+              "etoiles-dechirantes",
+              "etoile-de-malepierre"
+            ],
+            "exemplaires": {
+              "bonusOf": "force-mentale"
+            },
+            "onHitEffects": [
+              {
+                "trigger": "onHit",
+                "on": "victime",
+                "flow": {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "woundsDealt",
+                    "op": ">",
+                    "value": 0
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "characteristic": "endurance",
+                      "difficulty": "difficile",
+                      "menace": "magie"
+                    },
+                    "reussite": {
+                      "kind": "sequence",
+                      "etapes": []
+                    },
+                    "echec": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "wounds",
+                            "amount": {
+                              "bonusOf": "force-mentale"
+                            },
+                            "ignoreTB": true,
+                            "ignoreAP": true
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 49,
+      "note": "LRCC 23 l.449"
+    },
+    "maison": "Une étoile qui change de mains perd son imprégnation. Valeur maison révisable."
+  },
+  {
+    "id": "fourrure-assassine",
+    "type": "spells",
+    "label": "Fourrure assassine",
+    "famille": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Ruse (skaven)",
+    "domain": {
+      "id": "ruse"
+    },
+    "cn": 8,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unite": "minutes",
+      "plus": true
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fourrure-assassine",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "d6eb94c0b18dae07"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "gesteOffert",
+            "sansEcheance": true,
+            "cout": "mouvement",
+            "flow": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "caster",
+                "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "fige-dans-sa-fourrure",
+                    "surPlace": true,
+                    "passive": [
+                      {
+                        "op": "skillMod",
+                        "skill": {
+                          "id": "discretion"
+                        },
+                        "mod": 40
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onDeplacement",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "leverLEffetDurable",
+                        "effet": "fige-dans-sa-fourrure"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 49,
+      "note": "LRCC 23 l.457"
+    },
+    "maison": "Se figer coûte le Mouvement du Tour ; le bonus se perd au premier pas. Valeur maison révisable."
+  },
+  {
+    "id": "passage-flottant",
+    "type": "spells",
+    "label": "Passage flottant",
+    "famille": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Ruse (skaven)",
+    "domain": {
+      "id": "ruse"
+    },
+    "cn": 6,
+    "range": {
+      "kind": "self"
+    },
+    "target": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unite": "minutes"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "passage-flottant",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "be38fdf88a22be01"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "caster",
+        "ops": [
+          {
+            "op": "offTerrainMod",
+            "terrain": {
+              "id": "eau"
+            }
+          },
+          {
+            "op": "offTerrainMod",
+            "terrain": {
+              "id": "eau-noire"
+            }
+          },
+          {
+            "op": "offTerrainMod",
+            "terrain": {
+              "id": "eau-peu-profonde"
+            }
+          },
+          {
+            "op": "effetDurable",
+            "effet": "sans-trace"
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 49,
+      "note": "LRCC 23 l.477"
+    }
+  },
+  {
+    "id": "tourbillon-noir",
+    "type": "spells",
+    "label": "Tourbillon noir",
+    "famille": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Ruse (skaven)",
+    "domain": {
+      "id": "ruse"
+    },
+    "cn": 12,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "charOf": "force-mentale"
+      },
+      "unite": "m"
+    },
+    "target": {
+      "kind": "area",
+      "span": "radius",
+      "metres": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "rounds",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "plus": true
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tourbillon-noir",
+          "secOcc": 1,
+          "b0": 4,
+          "b1": 4,
+          "sum": "3b4785c1729dd574"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "sequence",
+      "etapes": [
+        {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "caster",
+            "ops": [
+              {
+                "op": "zone",
+                "shape": "disc",
+                "vortex": {
+                  "dirige": {
+                    "metres": 10,
+                    "balayage": true
+                  },
+                  "auPoint": true
+                }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "resistance"
+            },
+            "difficulty": "intermediaire",
+            "menace": "magie"
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "effetDurable",
+                  "effet": "yeux-pleins-de-cendres",
+                  "durationMinutes": {
+                    "dice": {
+                      "n": 1,
+                      "sides": 10
+                    }
+                  },
+                  "passive": [
+                    {
+                      "op": "testMod",
+                      "characteristic": "capacite-de-combat",
+                      "amount": -20
+                    },
+                    {
+                      "op": "testMod",
+                      "characteristic": "capacite-de-tir",
+                      "amount": -20
+                    },
+                    {
+                      "op": "testMod",
+                      "characteristic": "agilite",
+                      "amount": -20
+                    },
+                    {
+                      "op": "skillMod",
+                      "skill": {
+                        "id": "perception"
+                      },
+                      "mod": -20,
+                      "sense": "vue"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 49,
+      "note": "LRCC 23 l.497"
+    },
+    "maison": "Le tourbillon court ses 10 mètres, ou reste en place. Valeur maison révisable."
+  },
+  {
+    "id": "trepas-invisible",
+    "type": "spells",
+    "label": "Trépas invisible",
+    "famille": "arcane",
+    "ecole": "Magie des Arcanes",
+    "subType": "Ruse (skaven)",
+    "domain": {
+      "id": "ruse"
+    },
+    "cn": 11,
+    "range": {
+      "kind": "distance",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unite": "m"
+    },
+    "target": {
+      "kind": "count",
+      "n": {
+        "bonusOf": "force-mentale"
+      }
+    },
+    "duration": {
+      "kind": "clock",
+      "value": {
+        "bonusOf": "force-mentale"
+      },
+      "unite": "days"
+    },
+    "descRef": {
+      "book": "rat-cornu-compagnon",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "trepas-invisible",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "293c97476f8e5ca6"
+        }
+      ]
+    },
+    "effects": {
+      "kind": "effet",
+      "effet": {
+        "type": "ops",
+        "on": "target",
+        "ops": [
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onDeath",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "consacrerLeCorps"
+                      },
+                      {
+                        "op": "objetPerdu",
+                        "tirage": "vise",
+                        "cibleObjet": {
+                          "dans": "possessions",
+                          "count": "tous"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 49,
+      "note": "LRCC 23 l.507-509"
+    },
+    "maison": "L’acide détruit tout ce que portait le mort. Valeur maison révisable."
   },
   {
     "id": "cacophonie-scabreuse",

@@ -4396,6 +4396,100 @@
     ]
   },
   {
+    "id": "mouvements-de-la-horde",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Tableau de mouvements de la horde",
+    "die": {
+      "n": 1,
+      "sides": 8
+    },
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 44,
+      "note": "LRCC 23 l.171"
+    },
+    "stake": {
+      "key": {
+        "dataset": "combat",
+        "kind": "vdm-mouvement-du-vortex"
+      }
+    },
+    "deplacement": {
+      "distance": {
+        "n": 1,
+        "sides": 10
+      }
+    },
+    "maison": "Le livre dit la horde livrée au hasard, sans dire de combien : une direction sur huit, 1d10 mètres. Valeur maison révisable.",
+    "entries": [
+      {
+        "id": "nord",
+        "min": 1,
+        "max": 1,
+        "label": "Nord",
+        "ops": [],
+        "mouvementDuVortex": "N"
+      },
+      {
+        "id": "nord-est",
+        "min": 2,
+        "max": 2,
+        "label": "Nord-est",
+        "ops": [],
+        "mouvementDuVortex": "NE"
+      },
+      {
+        "id": "est",
+        "min": 3,
+        "max": 3,
+        "label": "Est",
+        "ops": [],
+        "mouvementDuVortex": "E"
+      },
+      {
+        "id": "sud-est",
+        "min": 4,
+        "max": 4,
+        "label": "Sud-est",
+        "ops": [],
+        "mouvementDuVortex": "SE"
+      },
+      {
+        "id": "sud",
+        "min": 5,
+        "max": 5,
+        "label": "Sud",
+        "ops": [],
+        "mouvementDuVortex": "S"
+      },
+      {
+        "id": "sud-ouest",
+        "min": 6,
+        "max": 6,
+        "label": "Sud-ouest",
+        "ops": [],
+        "mouvementDuVortex": "SO"
+      },
+      {
+        "id": "ouest",
+        "min": 7,
+        "max": 7,
+        "label": "Ouest",
+        "ops": [],
+        "mouvementDuVortex": "O"
+      },
+      {
+        "id": "nord-ouest",
+        "min": 8,
+        "max": 8,
+        "label": "Nord-ouest",
+        "ops": [],
+        "mouvementDuVortex": "NO"
+      }
+    ]
+  },
+  {
     "id": "vdm-projection-de-la-tornade-de-thorsen",
     "type": "tables",
     "kind": "tiree",

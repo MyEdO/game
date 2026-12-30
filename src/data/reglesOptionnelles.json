@@ -376,6 +376,31 @@
     "hint": "Applique aux armes naines les profils du manuel du joueur nain, qui remplacent ceux des Archives de l’Empire I. Désactivée, utilise ceux des Archives de l’Empire I. Activée par défaut, comme le demande le livre."
   },
   {
+    "id": "profils-du-rat-cornu",
+    "type": "reglesOptionnelles",
+    "label": "Profils du Rat Cornu",
+    "ref": "ZI 13 l.193-205 ; LRCC 21 l.246-288 ; LRC 008 l.23-142",
+    "source": {
+      "book": "rat-cornu-compagnon",
+      "page": 38
+    },
+    "group": "Combat",
+    "kind": "mode",
+    "default": "zi",
+    "options": [
+      "zi",
+      "lrcc",
+      "lrc"
+    ],
+    "libelles": {
+      "zi": "Le livre de chaque fiche",
+      "lrcc": "Le Rat Cornu Compagnon",
+      "lrc": "Le Rat Cornu"
+    },
+    "reprojetteEquipement": true,
+    "hint": "Plusieurs livres impriment les armes et les créatures des skavens avec des valeurs différentes. Le livre choisi donne les siennes, tableau des Maladresses compris ; ce qu’il n’imprime pas garde le profil de sa fiche."
+  },
+  {
     "id": "incidents-de-tir-dpg",
     "type": "reglesOptionnelles",
     "label": "Incidents de Tir du Dwarf Player’s Guide",
