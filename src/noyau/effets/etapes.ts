@@ -40,11 +40,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { nomDe } from '../../engine/nom';
 import { alliesDuHeros, membreParId } from '../compagnies';
 import { donnerAuxAutresBandes } from '../bandesDeJoueurs';
-import { entreeDeConsequencePerdue, entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
-import type { Combatant } from '../../engine/types';
-import type { Get } from '../flowTypes';
-import { WORLD_STEP_OWNER, type CascadeStep } from '../pendings/cascade';
-import { surfaceDeLEtapeA } from '../rollSeam';
+import { entreeDeConsequencePerdue, entreeDeSansObjet } from '../../engine/journal';
 import { WATER_EXPOSURE_KINDS, MALADIE_DE_L_EAU, tableDesMaladiesDeLEau, appliquerLExpositionHydrique, appliquerLaMaladieDeLEau } from './exposition';
 import { DE_DU_TEST_SOCIAL } from './testDuFlux';
 import { CHUTE_RATTRAPEE, jouerLaChute } from './chute';
@@ -99,11 +95,6 @@ function tablesDeLOperation(cat: Catalogue): ReadonlyMap<string, TableStepDef> {
   return tables;
 }
 
-/** Le dé de la table de `step`, porté par `cible`, quand aucune fenêtre ne l'a montré : le journal est sa seule surface (`unwitnessedTraceLines`,
- *  `noyau/cascade.ts`, pour un dé nu). #6925 */
-const deDeTableSansFenetre = (get: Get, step: CascadeStep, cible: Combatant): EntreeDuJournal[] => (step.table?.result && !surfaceDeLEtapeA(get, step, step.actorId ?? WORLD_STEP_OWNER)
-  ? [{ sorte: 'de', nom: nomDe(cible), ...(step.label ? { libelle: step.label } : {}), roll: step.table.result.roll, total: step.table.result.die }] : []);
-
 /** Les issues de Test étendu que ce module déclare (table `issuesDeTestEtendu`). */
 export const ISSUES_DE_TEST_ETENDU = ['opsDuPorteur', 'testDeChacun'] as const;
 
@@ -148,13 +139,13 @@ export const TABLES = {
       if (!ctx) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
       const des = desDeLaGrappe(step, sctx);
       const reste = demandesDeDes(ops, cible, { ...ctx, des }).filter((d) => !des.has(d.cle));
-      if (reste.length) { ouvrirDesDOps(get, set, cible, ops, ctx, reste[0], groupeDe(step)); return { applique: deDeTableSansFenetre(get, step, cible) }; }
+      if (reste.length) { ouvrirDesDOps(get, set, cible, ops, ctx, reste[0], groupeDe(step)); return { applique: [] }; }
       // La suite confiée à cette étape est rejouée par le GOULOT (`cascade.commitStep`), une fois cette
       // conséquence journalisée (`jouerLesClotures`).
       const repris: OpsCtx = { ...ctx, des };
       const { applique } = applyOpsReprises(get, set, cible, ops, repris);
       visee?.persister(applique);
-      return { applique: [...deDeTableSansFenetre(get, step, cible), ...applique], suite: suiteALaTouche(step.meta?.apresSuite ?? [], repris) };
+      return { applique, suite: suiteALaTouche(step.meta?.apresSuite ?? [], repris) };
     },
     /** APPLIER du dé d'une op du MONDE (`ouvrirLeDeDuMonde`) : les dés de la grappe relus sur les étapes sœurs, le
      *  suivant ouvert s'il en reste, sinon l'op rejouée avec eux. CRB 046 l.9 */

@@ -306,7 +306,7 @@ export function qualiteSuperflue(w: QualityCarrier, q: QualityInstance, cat: Cat
 }
 
 /** La Qualité `q` va-t-elle à l'objet `it` : de son genre d'artefact, avec un contenu qui y joue, et que rien n'y refuse
- *  (`qualiteSuperflue`) ? VDM 12 l.784-930 ; ADE II 04 l.25-36 */
+ *  (`qualiteSuperflue`) ? VDM 12 l.784-924 ; ADE II 04 l.25-36 */
 export function vaALObjet(it: ItemInstance, q: QualityInstance, cat: Catalogue): boolean {
   const fiche = entreeDe('qualities', q.id, cat);
   const genre = genreDArtefactDe({ categorie: CATEGORIES[it.kind], shield: entreeDe('trappings', it.trappingId, cat)?.shield, artefact: it.artefact }, cat)?.id;

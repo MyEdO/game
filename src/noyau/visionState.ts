@@ -66,7 +66,7 @@ export interface VisionInput extends Pick<EtatObserve, 'travelPlan' | 'tourDeCam
  *  le même gate de port et les mêmes rayons. PUR. */
 export function sceneLightSources(s: Pick<VisionInput, 'scene' | 'battle' | 'party' | 'meneurChoisi' | 'partyPos' | 'catalogue'>, cat: Catalogue = s.catalogue ?? catalogueDuProcessus()): LightSource[] {
   const amplis = (s.battle ? s.battle.combatants : (s.party ?? []).map((p) => ({ ...p, pos: s.partyPos })))
-    .flatMap((c) => (c.pos && !c.dead ? opsDuPorteur(c, 'amplifieLesLumieres', cat).map((o) => ({ ...o, pos: c.pos! })) : []));
+    .flatMap((c) => (c.pos && !c.dead ? opsDuPorteur(c, 'amplifieLesLumieres', cat).map((o) => ({ ...o, rayonM: (c.activeEffects?.some((e) => e.light) ? o.rayonEnLumiereM : undefined) ?? o.rayonM, pos: c.pos! })) : []));
   if (!amplis.length) return sourcesPosees(s, cat);
   const echelle = echelleDe(s.scene), mpt = sceneMetresPerTile(s.scene!);
   return sourcesPosees(s, cat).map((l) => {

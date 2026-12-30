@@ -178,8 +178,6 @@ const NOMMES = [
   'verserEnArgent|verserEnHommes',
   // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
   'monture|animal',
-  // `incidentDeBete.deces` (#7465) : la cause dont la bête meurt sur un Échec, LDB 22 l.103.
-  'maladie',
   // `jauges.json › porteur` : qui tient la jauge.
   'navire|personnage|lieu|pays|vehicule|chef|avisDeChef|relation|campagne',
   // Le terme de Formule `reserve` : la réserve du véhicule de l'auteur, EW 18 l.7-9.
@@ -474,7 +472,7 @@ const NOMMES = [
   // `depuisSchema` (`dispersion.ts`) : l'origine du décalage d'une rangée de Dispersion, LDB 14 l.142-151.
   'lanceur|cible',
   'lanceur|neutre|adverse',
-  // `issueDeLEspritSchema` (`qualities.ts`) : ce que fait l'esprit d'un objet brisé, VDM 02 l.456 ; VDM 12 l.746.
+  // `issueDeLEspritSchema` (`qualities.ts`) : ce que fait l'esprit d'un objet brisé, VDM 02 l.456 ; VDM 12 l.745.
   'lanceur|adverse|disparait',
   'lanceur|soi|camp',
   // Rune naine (`fabrication.ts`) : l'issue de son défaut, puis ce qui le révèle, DPG 33 l.51-60.
@@ -531,7 +529,7 @@ const NOMMES = [
   'presenceDuGuet|taille',
   // `sort` de l'op `lotsIllicites` (#7473) : ce qu'il advient des lots illicites du groupe. Salzenmund 69 l.46
   'saisis|enRegle',
-  'psych|tenirSaPlace|etatBrise|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|objetsEloignes|lieuxMagiques|equipage|apaiserLEquipage|endormissement|incantation|amateurDArt|amateurDeTheatre|tourbillonADeuxArmes|dissipation|malediction|poison|toxineAmbiante|toxineSoporifique|contraction|document|intrigue|contact|oppositionDeMelee|desDeuxArmes|etat|froid|conduite|chaleur|rencontreDExpedition|oppose|jeuDEsprit|mendicite|influence|localiser|empetre|frenesie|aLOuie|auToucher|secondeVue|pisteDeBlesse|veracite|mensonge|foule|potDeVin|reparation|pointeDeVitesse|coutDeRelance|briserUnObjet|faim|soif|marcheForcee|poursuite|fuite|sorcier|artefactMagique|frappeReactive|assommer|jeuDeCartes',
+  'psych|tenirSaPlace|etatBrise|perilDesEaux|bandages|course|saut|chute|premierJourEnMer|tempeteEnMer|dechiffrage|detailsPrecis|objetsEloignes|lieuxMagiques|equipage|apaiserLEquipage|endormissement|incantation|amateurDArt|amateurDeTheatre|tourbillonADeuxArmes|dissipation|malediction|poison|toxineAmbiante|toxineSoporifique|contraction|document|intrigue|contact|oppositionDeMelee|desDeuxArmes|etat|froid|conduite|chaleur|rencontreDExpedition|oppose|jeuDEsprit|mendicite|influence|localiser|empetre|frenesie|aLOuie|auToucher|objetEnMetal|secondeVue|pisteDeBlesse|veracite|mensonge|foule|potDeVin|reparation|pointeDeVitesse|coutDeRelance|briserUnObjet|faim|soif|marcheForcee|poursuite|fuite|sorcier|artefactMagique|frappeReactive|assommer|jeuDeCartes',
   // `methodes-d-intrigue` (#7489) : la précision d'un levier, la réponse devinée, les contextes d'un acte. HEPG 51 l.151-160, l.212-219
   'indice|raison|degre',
   // Ce que presse ou retarde un facteur de temps. VDM 06 l.151 ; VDM 09 l.141

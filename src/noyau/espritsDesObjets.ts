@@ -1,4 +1,4 @@
-/** L'esprit lié à un objet brisé s'en libère, quelle que soit la casse. VDM 12 l.746 */
+/** L'esprit lié à un objet brisé s'en libère, quelle que soit la casse. VDM 12 l.745 */
 import type { Get, Set } from './flowTypes';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -25,7 +25,7 @@ export function libererLesEspritsDesObjetsBrises(get: Get, set: Set): void {
 }
 
 /** L'esprit de `objet`, que porte `porteurId`, obéit à qui l'a lié, s'il est là et valide, sinon une issue se tire. Il vit ce qui lui restait
- *  quand on l'a lié, sinon autant de jours que le Bonus de Force Mentale de son maître. VDM 12 l.746 ; VDM 02 l.456-464 */
+ *  quand on l'a lié, sinon autant de jours que le Bonus de Force Mentale de son maître. VDM 12 l.745 ; VDM 02 l.456-464 */
 function libererLEsprit(get: Get, set: Set, porteurId: string, objet: ItemInstance, { esprit, issues }: Extract<NonNullable<ReturnType<typeof occupantDeLObjet>>, { esprit: string }>): void {
   const { catalogue: cat, gameTime } = get();
   set(ecrireActeur(get(), porteurId, (c: Combatant) => ({ ...c, items: c.items!.map((it) => {

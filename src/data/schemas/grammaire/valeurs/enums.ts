@@ -114,7 +114,7 @@ export const contexteDeTestSchema = enumNomme({
   amateurDeTheatre: 'face à un amateur de théâtre',
   tourbillonADeuxArmes: 'en tourbillon à deux armes',
   dissipation: 'pour dissiper un Sort',
-  /** VDM 12 l.817, l.891 */
+  /** VDM 12 l.817, l.892 */
   malediction: 'contre le Méfait d’un objet maudit',
   poison: 'pour éliminer un poison',
   toxineAmbiante: 'contre une toxine de l’air ou de l’eau',
@@ -141,6 +141,7 @@ export const contexteDeTestSchema = enumNomme({
   frenesie: 'pour entrer en Frénésie',
   aLOuie: 'face à qui ne peut que l’entendre',
   auToucher: 'au contact de la main',
+  objetEnMetal: 'pour un objet en métal',
   secondeVue: 'pour percevoir la magie par la Seconde vue',
   pisteDeBlesse: 'pour pister quelqu’un qui a été blessé',
   veracite: 'pour convaincre en ne disant que la vérité',

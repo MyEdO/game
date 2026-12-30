@@ -20,6 +20,7 @@ import {
   compagnieParId,
   compagnieQuiTientLeNoeud,
   compagnieTenante,
+  effectifDeLaCompagnie,
   employeurDuGroupe,
   porteurDuFlow,
   positionDuGroupe,
@@ -29,6 +30,7 @@ import {
   refusEnRoute,
   seJoueAilleurs,
 } from './compagnies';
+import { refusDesEvites } from './accueil';
 import { lieuAffame } from './etatsDesLieux';
 import type { IdDeCompagnie } from './designations';
 import type { RaisonDuRefus } from '../engine/journal';
@@ -202,8 +204,8 @@ export function servicesDuLieu(s: EtatDesServices & Partial<Pick<Jeu, 'entrepris
  *  (`lieuAffame`) ; établissement
  *  vacant (`enFonction`), échoppe (`merchantArchetype`) tenue par une faction (`tenantDe`) sans compagnie qui la tienne
  *  au lieu (`compagnieQuiTientLeNoeud`), puis son accès réservé (`refusDAcces`), sous la `conditionCtxDe` de la
- *  compagnie ; `null` : il lui est ouvert. MyEdO/game#7708 ; MyEdO/game#5214 ; Lustria 86 l.30 ; MyEdO/game#7129 */
-export function refusDuService(s: Jeu, svc: ResolvedPlaceService, compagnie?: IdDeCompagnie): RaisonDuRefus | null {
+ *  compagnie, puis, d'une sorte que tient quelqu'un (`metier`), ses membres que tous évitent (`refusDesEvites`, VDM 12 l.900) ; `null` : il lui est ouvert. MyEdO/game#7708 ; MyEdO/game#5214 ; Lustria 86 l.30 ; MyEdO/game#7129 */
+export function refusDuService(s: Jeu & Partial<CatalogueDeLaPartie>, svc: ResolvedPlaceService, compagnie?: IdDeCompagnie): RaisonDuRefus | null {
   const occupe = refusDuLieuOccupe(s, compagnie ?? s.compagnieDuGroupe);
   if (occupe) return occupe;
   const ctx = conditionCtxDe(s, compagnie);
@@ -218,7 +220,9 @@ export function refusDuService(s: Jeu, svc: ResolvedPlaceService, compagnie?: Id
   if (noeud && svc.merchantArchetype !== undefined && tenant !== null && 'faction' in tenant && compagnieQuiTientLeNoeud(s, noeud) === undefined) {
     return { motif: 'echoppeFermee', qui: dataLabel(svc.label) };
   }
-  return svc.acces ? refusDAcces(svc.acces, ctx) : null;
+  const cat = catalogueDu(s);
+  return (svc.acces ? refusDAcces(svc.acces, ctx) : null)
+    ?? (entreeDe('lieuxServices', svc.kind, cat)?.metier !== undefined ? refusDesEvites(effectifDeLaCompagnie(s, compagnie ?? s.compagnieDuGroupe), dataLabel(svc.label), cat) : null);
 }
 
 /** Les établissements du lieu où se tient le groupe que quelqu'un tient dans l'intérieur d'un autre (`PlaceService.scene`), et

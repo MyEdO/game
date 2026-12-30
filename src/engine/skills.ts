@@ -272,12 +272,12 @@ export const testeDeLaCle = (cle: string): TestDesigne => (estCharKey(cle) ? { c
 
 /** Ce que les États et les effets lisent d'un Test, hors de ce qui le teste : la maladie et le Trait auxquels il résiste,
  *  son contexte, le Domaine d'une incantation, la menace qu'il écarte, et l'`adversaire`, la fiche face à qui il se joue. LDB 16 l.13 ; LDB 09 l.126 ; HEPG 16 l.42 */
-type PorteeDuSujet = Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'vsGroups' | 'vsCulte' | 'psychGroups' | 'domaine' | 'menace' | 'vsStatus' | 'competenceAdverse' | 'monde' | 'etat' | 'autrePartie'> & { adversaire?: Combatant };
+type PorteeDuSujet = Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'vsGroups' | 'vsCulte' | 'psychGroups' | 'domaine' | 'menace' | 'vsStatus' | 'competenceAdverse' | 'monde' | 'etat' | 'autrePartie' | 'auToucher'> & { adversaire?: Combatant };
 /** Les Groupes de qui fait face au Test : ceux qu'il déclare (`vsGroups`), sinon ceux que laisse voir la fiche de l'`adversaire`. MDG 07 l.250 */
 export const groupesEnFace = ({ vsGroups, adversaire }: Pick<PorteeDuSujet, 'vsGroups' | 'adversaire'>, cat: Catalogue): readonly string[] | undefined =>
   vsGroups ?? (adversaire && groupesPercus(adversaire, cat));
-export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie, adversaire, vsStatus, competenceAdverse, monde, etat }: PorteeDuSujet, cat: Catalogue): EtatTestCtx =>
-  ({ disease, contexte, psych, vsGroups: groupesEnFace({ vsGroups, adversaire }, cat), vsCulte, psychGroups, domaine, menace, autrePartie: adversaire?.id ?? autrePartie, vsStatus, competenceAdverse, monde, etat });
+export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie, adversaire, vsStatus, competenceAdverse, monde, etat, auToucher }: PorteeDuSujet, cat: Catalogue): EtatTestCtx =>
+  ({ disease, contexte, psych, vsGroups: groupesEnFace({ vsGroups, adversaire }, cat), vsCulte, psychGroups, domaine, menace, autrePartie: adversaire?.id ?? autrePartie, vsStatus, competenceAdverse, monde, etat, auToucher });
 
 /** Le contexte du jet de Test que déclare `sujet`, qui lui fait face compris : les Groupes et l'id de son `adversaire`. LDB 21 l.19 */
 export const contexteDuSujet = (sujet: ContexteDuJet & Pick<PorteeDuSujet, 'adversaire'>, cat: Catalogue): ContexteDuJet =>

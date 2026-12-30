@@ -6,6 +6,7 @@
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { bonus, effectiveChar } from './characteristics';
 import { isPrayerFamily } from './combatFeatures/types';
 import { featuresOf, talentDamageReduction } from './combatFeatures/dispatch';
 import { groupesDe, groupMatch } from './groups';
@@ -95,11 +96,16 @@ export const vientDUnSort = (sort: string | undefined, cat: Catalogue): boolean 
   return !!fiche && !isPrayerFamily(fiche.famille);
 };
 
+/** Le Bonus d'Endurance que `c` oppose aux Dégâts : le sien, et ce que ses effets y ajoutent ou en ôtent. VDM 12 l.283, l.594 */
+export const bonusContreLesDegats = (c: Combatant, cat: Catalogue): number =>
+  Math.max(0, attenuationsSubies(c, 'degats', cat).filter(({ op }) => op.surLeBonusDEndurance)
+    .reduce((n, { op }) => n + resolveFormula(op.amount, c, undefined, undefined, undefined, undefined, undefined, {}, cat), bonus(effectiveChar(c, 'endurance', cat))));
+
 /** Les Dégâts `degats` de `source` que `c` subit : d'une attaque, moins Robuste et ses atténuations de mode `degats` ; d'une
  *  autre perte (`horsAttaque`), moins celles qui la désignent. `sansBlessure` : à 0, ils ne blessent pas. LDB 10 l.1043 ;
  *  ADE II 04 l.483 ; LSS 05 l.53 ; DPG 34 l.149, l.201 */
 export function degatsReduits(c: Combatant, degats: number, source: SourceDeDegats, cat: Catalogue, horsAttaque = false): { degats: number; sansBlessure: boolean } {
-  const jouent = attenuationsSubies(c, 'degats', cat).filter(({ op }) => !op.test && (!horsAttaque || !!op.contre) && joueContre(op.contre, source, cat));
+  const jouent = attenuationsSubies(c, 'degats', cat).filter(({ op }) => !op.test && !op.surLeBonusDEndurance && (!horsAttaque || !!op.contre) && joueContre(op.contre, source, cat));
   const reste = jouent.reduce((n, { op }) => n - resolveFormula(op.amount, c, undefined, undefined, undefined, undefined, undefined, {}, cat), degats - (horsAttaque ? 0 : talentDamageReduction(c, cat)));
   return { degats: reste, sansBlessure: reste <= 0 && jouent.some(({ op }) => op.coupNulSansBlessure) };
 }

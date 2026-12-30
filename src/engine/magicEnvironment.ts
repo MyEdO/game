@@ -78,12 +78,14 @@ export const phenomeneEnCours = ({ des = -Infinity, jusquA = Infinity }: Pick<Ar
 export interface ChangementDuLieu { pose?: ArcaneOccurrence; retire?: readonly string[]; voisin?: { ligne: { id: string }; sens: 'amont' | 'aval' } }
 
 /** Les phénomènes `presents` d'un lieu une fois `retire` partis et `pose` venu à la minute `des`, à demeure. Déjà là, il garde sa naissance
- *  la plus proche et réunit ses Vents, tous dès qu'il n'en restreint aucun ; où les propriétés de pierre ont un plafond
- *  (`stonePropertySlots`), la nouvelle chasse les plus anciennes (valeur maison). PUR. VDM 14 l.156-187, l.223-229 */
+ *  la plus proche et réunit ses Vents, tous dès qu'il n'en restreint aucun ; à venir, il ne naît que si dure jusque-là l'un de ceux qu'il `remplace` ; où les propriétés de pierre ont un plafond
+ *  (`stonePropertySlots`), la nouvelle chasse les plus anciennes (valeur maison). PUR. VDM 14 l.156-187, l.223-231, l.260 */
 export function lieuChange(presents: readonly ArcaneOccurrence[], { pose, retire = [] }: ChangementDuLieu, maintenant: number, des: number, cat: Catalogue): ArcaneOccurrence[] {
   const sans = (liste: readonly ArcaneOccurrence[], ids: readonly string[]): ArcaneOccurrence[] =>
     liste.map((o) => (ids.includes(o.id) ? { ...o, jusquA: Math.min(o.jusquA ?? Infinity, des) } : o)).filter((o) => (o.jusquA ?? Infinity) > Math.max(maintenant, o.des ?? -Infinity));
-  const restent = sans(presents, retire);
+  const naitront = (liste: ArcaneOccurrence[]): ArcaneOccurrence[] =>
+    liste.filter((o) => !o.remplace || (o.des ?? 0) <= maintenant || liste.some((x) => o.remplace!.includes(x.id) && x.jusquA === o.des));
+  const restent = naitront(sans(presents, retire));
   if (!pose) return restent;
   const plafond = (o: ArcaneOccurrence): number | undefined => findArcanePhenomenonById(o.id, cat)?.stonePropertySlots?.max;
   const estUnePropriete = (o: ArcaneOccurrence): boolean => findArcanePhenomenonById(o.id, cat)?.kind === 'pierre-gardienne' && plafond(o) === undefined;
@@ -91,12 +93,13 @@ export function lieuChange(presents: readonly ArcaneOccurrence[], { pose, retire
   const max = estUnePropriete(pose) ? Math.min(...restent.flatMap((o) => plafond(o) ?? [])) : Infinity;
   const chassees = autres.slice(0, Math.max(0, autres.length + 1 - max)).map((o) => o.id);
   const deja = restent.find((o) => o.id === pose.id);
-  const { jusquA: _fin, des: ne, ventsDeMagie: vents, ...garde } = deja ?? pose;
+  const { jusquA: _fin, des: ne, remplace: causes = [], ventsDeMagie: vents, ...garde } = deja ?? pose;
   const naissance = deja ? ne !== undefined && ne > maintenant ? Math.min(ne, des) : undefined : des > maintenant ? des : undefined;
   const reunis = vents && pose.ventsDeMagie && [...new Set([...vents, ...pose.ventsDeMagie])];
-  return [...sans(restent, chassees).filter((o) => o.id !== pose.id), {
-    ...garde, ...(pose.dr === undefined ? {} : { dr: pose.dr }), pose: true, ...(reunis ? { ventsDeMagie: reunis } : {}), ...(naissance === undefined ? {} : { des: naissance }),
-  }];
+  const remplace = naissance === undefined ? [] : restent.filter((o) => [...causes, ...retire].includes(o.id) && o.jusquA === naissance).map((o) => o.id);
+  return naitront([...sans(restent, chassees).filter((o) => o.id !== pose.id), {
+    ...garde, ...(pose.dr === undefined ? {} : { dr: pose.dr }), pose: true, ...(reunis ? { ventsDeMagie: reunis } : {}), ...(naissance === undefined ? {} : { des: naissance }), ...(remplace.length ? { remplace } : {}),
+  }]);
 }
 
 /** Le Vent dont le lieu exige le Sort `spell` et qui n'est pas le sien (`seulsSesVents`), sinon `null` ; une Prière n'en

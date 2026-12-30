@@ -5163,7 +5163,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 170,
-      "note": "VDM 12 l.796, l.826, l.835, l.841, l.875, l.899"
+      "note": "VDM 12 l.796, l.827, l.835, l.843, l.866, l.896"
     },
     "artefacts": [
       "arme"
@@ -5373,7 +5373,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 172,
-      "note": "VDM 12 l.905-912"
+      "note": "VDM 12 l.904-914"
     },
     "artefacts": [
       "arme"
@@ -5953,7 +5953,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 171,
-      "note": "VDM 12 l.853-856"
+      "note": "VDM 12 l.853"
     },
     "maison": "« Extrêmement vulnérable » : +20 aux attaques contre le porteur, le Round de l’Action qui la retire. Valeurs maison.",
     "artefacts": [
@@ -6222,7 +6222,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 172,
-      "note": "VDM 12 l.875-877"
+      "note": "VDM 12 l.874-876"
     },
     "artefacts": [
       "arme"
@@ -6723,7 +6723,7 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 172,
-      "note": "VDM 12 l.905-916"
+      "note": "VDM 12 l.904-916"
     },
     "artefacts": [
       "arme"
@@ -15087,9 +15087,9 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 167,
-      "note": "VDM 12 l.739-746"
+      "note": "VDM 12 l.738-745"
     },
-    "maison": "Le livre ne donne ni dé à la durée, « un an ou deux » (VDM 12 l.740) : 1d2 années ; ni conduite à l’esprit libéré loin de qui l’a lié (VDM 12 l.746) : les trois de l’élémentaire incontrôlé (VDM 02 l.456), à parts égales. Une pierre mise en usage est tenue en main. Valeurs maison révisables (#6925).",
+    "maison": "Le livre ne donne ni dé à la durée, « un an ou deux » (VDM 12 l.740) : 1d2 années ; ni conduite à l’esprit libéré loin de qui l’a lié (VDM 12 l.745) : les trois de l’élémentaire incontrôlé (VDM 02 l.456), à parts égales. Une pierre mise en usage est tenue en main. Valeurs maison révisables (#6925).",
     "specsSource": "arcaneDomains",
     "capabilities": {
       "objetMagique": true,

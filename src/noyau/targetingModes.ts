@@ -495,7 +495,7 @@ function planDuGeste(get: Get, active: Combatant, target: Combatant, option: Att
 
 /** `target` est-il une cible d'attaque de `active`, hors de combat compris : le camp ADVERSE (camp relatif ; soin et sort ont
  *  leurs modes), ou un combattant que vise sa pulsion d'attaque (`ciblesDePulsion`) ou qui l'attaque sans trêve (`ciblesDeLAcharne`), que rien ne rend inattaquable et qu'il
- *  aperçoit. LDB 17 l.68 ; LDB 21 l.21 ; VDM 12 l.891 ; #3045 */
+ *  aperçoit. LDB 17 l.68 ; LDB 21 l.21 ; VDM 12 l.892 ; #3045 */
 function cibleDAttaque(battle: Pick<BattleState, 'combatants'>, active: Combatant, target: Combatant, cat: Catalogue): boolean {
   return (campOf(target) !== campOf(active) || ciblesDePulsion(active, battle.combatants, cat).some((c) => c.id === target.id) || ciblesDeLAcharne(target, battle.combatants, cat).some((c) => c.id === active.id))
     && !inattaquable(target, cat) && apercoit(active, target, cat, 'adversaire');

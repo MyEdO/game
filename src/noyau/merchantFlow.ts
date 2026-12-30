@@ -28,7 +28,7 @@ import {
   lotsDeLObjet,
   objetsPris,
   prisesDesObjets,
-  prixListeDeLObjet,
+  enMetal, prixListeDeLObjet,
   partRestante,
   retirerLesUnites,
   unitesDeLObjet,
@@ -60,13 +60,11 @@ import {
   type Applique,
   type ConnaissanceDObjet,
   type ObjetPossede,
-  type ObjetTenu,
 } from '../engine/faits';
 import { matieresEmployees, prixDeLaFiche, saitForger, shiftAvailability } from '../engine/qualities/craftEconomy';
 import type { RuleValue } from '../engine/policy';
 import type { SceneEntity } from './monde/scene';
 import { modificateursSociauxPsy, peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
-import { testDeRegle } from '../engine/reglesChiffrees';
 import { sourceCombattant } from '../engine/psychology';
 import { accueilDuGroupe, refusDesEvites, refusDInteragir, sansLesHais } from './accueil';
 import { ficheDuPnjDeScene, vendeurAuPreset } from './monde/sceneNpc';
@@ -129,7 +127,7 @@ import { piloteIAAgit } from './netOwnership';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { combatStakeRef, derivedStake, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { idDObjet, trappingsEnVente } from '../data/schemas/catalogue/objets';
 import { parseRefKey, refKey } from '../engine/careerSlots';
@@ -190,7 +188,6 @@ import {
 } from './worldMap';
 import { echoppesAchetables, echoppesDuLieu, refusDeLOffreDuService, refusDuService, type Echoppe, type EchoppeAchetable } from './lieuFlow';
 import { coutDesMateriaux, facteurDuPrixDesAliments, modificateursDuMarche, refusDuPrixDesAliments, type EtatDuMarche } from './opsDIntermede';
-import { traitsDeDressage } from '../engine/possession';
 import { cederLesUnites, livrerLUnite, refusDeLUniteAuLieu, unitesAVendre, type UniteAVendre } from './commerceDesUnites';
 import { refuserGeste } from './refusVisible';
 import { fenetreDuJeu } from './combatAuto';
@@ -245,6 +242,7 @@ import {
   type RaisonDuRefus,
   type SourceDuFait,
 } from '../engine/journal';
+import { acquitterLeJugement, jugerLeDressage } from './dressageAuMarche';
 
 /** Une ligne du stock : la clé de son article (`IdDArticle`) et sa quantité. */
 type LigneDeStock = { id: IdDArticle; qty: number };
@@ -1125,7 +1123,7 @@ export function selectionDuLieu(s: EtatDeLEtal, heroId: string): SelectionDuJeu 
 const MERCHANT_RAGOT_KIND = 'marchand-ragot';
 export const MERCHANT_BARGAIN_KIND = 'marchand-marchandage';
 const MERCHANT_APPRAISE_KIND = 'marchand-evaluation';
-const MERCHANT_DRESSAGE_KIND = 'marchand-dressage';
+export const MERCHANT_DRESSAGE_KIND = 'marchand-dressage';
 const MERCHANT_INSPECTION_KIND = 'marchand-inspection';
 
 /** Continuation PARTAGÉE (jet réussi/raté OU absence de candidat au Ragot) : avance la journée (« journée
@@ -2103,14 +2101,15 @@ export function refusDeDetection(
 /** Ouvre l'Évaluation ou la Détection d'artefact de `aEvaluer` (`cibleAEvaluer`), objet d'inventaire ou ligne de butin
  *  encore en fenêtre : une étape de groupe, que le groupe tente à l'Évaluation, et les porteurs du Talent qui ne l'ont
  *  pas tentée à la Détection. LDB 59 l.41 ; LDB 10 l.336 ; LDB 12 l.187-200 */
-function openAppraise(get: Get, set: Set, aEvaluer: IdDObjet | IdDeLigneDeButin, mode: ModeDEvaluation, cible: CibleDEvaluation): void {
+function openAppraise(get: Get, set: Set, aEvaluer: IdDObjet | IdDeLigneDeButin, mode: ModeDEvaluation, { cible, objet }: Pick<NonNullable<ReturnType<typeof cibleAEvaluer>>, 'cible' | 'objet'>): void {
   const { party, catalogue: cat } = get();
   const step = monoStep({
     id: idDansLaSequence(get, MERCHANT_APPRAISE_KIND, 'test'),
     kind: MERCHANT_APPRAISE_KIND,
     label: composeRollLabel(undefined, cible.label, APPRAISE_SKILL[mode], cat),
     groupe: { membres: mode === 'detection' ? sansDetection(party, cible, cat) : party },
-    test: APPRAISE_SKILL[mode], ...(mode === 'detection' ? { contexte: 'artefactMagique' as const } : {}),
+    test: APPRAISE_SKILL[mode],
+    ...(mode === 'detection' ? { contexte: 'artefactMagique' as const } : enMetal(objet, cat) ? { contexte: 'objetEnMetal' as const } : {}), // LDB 10 l.336 ; VDM 05 l.154
     difficulty: 'intermediaire',
     stake: stakeRef('flux', mode === 'detection' ? 'evaluation-detecter' : 'evaluation-evaluer', undefined, cat),
     meta: { aEvaluer, mode },
@@ -2142,7 +2141,7 @@ export const cibleDeLaLigne = (s: Parameters<typeof objetsDeLaLigne>[0], g: Loot
 
 /** Les jours qui restent, au jour `jour`, avant de retenter l'Évaluation manquée de `cible` (règle maison
  *  `marche-evaluation-delai-jours`) ; 0 : elle se retente. */
-const joursAvantDeRetenter = (cible: Pick<CibleDEvaluation, 'appraiseTriedDay'>, jour: number, cat: Catalogue): number =>
+export const joursAvantDeRetenter = (cible: Pick<CibleDEvaluation, 'appraiseTriedDay'>, jour: number, cat: Catalogue): number =>
   (cible.appraiseTriedDay === undefined ? 0 : Math.max(0, cible.appraiseTriedDay + Number(regle('marche-evaluation-delai-jours', cat)) - jour));
 
 /** Le membre valide de `party` à qui son Talent dit à la vue ce qu'est `cible` (`reconnueParLeTalent`). VDM 12 l.740 */
@@ -2176,7 +2175,7 @@ export function evaluerLObjet(get: Get, set: Set, aEvaluer: IdDObjet | IdDeLigne
     get().ecrireAuJournal(entreeDeFait(temoin, faitDeConnaissance(temoin, objetTenu(su), toutApprendre(su, cat))));
     return;
   }
-  openAppraise(get, set, aEvaluer, mode, cible.cible);
+  openAppraise(get, set, aEvaluer, mode, cible);
 }
 
 /** La ligne `uid` du butin `scope` encore en fenêtre. */
@@ -2254,72 +2253,6 @@ function acquitterLEvaluation(get: Get, set: Set, step: CascadeStep & { result: 
   const truePriceBrass = fiche ? listedBrassOf(fiche, cat) * facteurDePrixDeLObjet(objet, cat) : 0;
   if (truePriceBrass <= 0) return apprend({ issue: 'evaluee', valeur: 1 });
   return apprend({ issue: 'evaluee', valeur: 1, estimation: appraiseEstimate((fiche?.availability ?? null) as Parameters<typeof appraiseEstimate>[0], truePriceBrass) });
-}
-
-/** Les bêtes au rayon de l'échoppe `m`. AA 09 l.67 */
-export const betesDuRayon = (m: MerchantState, cat: Catalogue): IdDArticle[] =>
-  m.stock.filter((l) => l.qty > 0 && catalogEntryOf(l.id, cat)?.unit?.kind === 'bete').map((l) => l.id);
-
-/** La créature de l'article `id`, une bête du rayon. */
-const beteDeLArticle = (id: IdDArticle, cat: Catalogue) => {
-  const bete = garanti(catalogEntryOf(id, cat)?.unit, id, 'bête du rayon');
-  return garanti(entreeDe('creatures', bete.id, cat), id, 'fiche de la bête');
-};
-
-/** Les Traits Dressé de la bête `id` du rayon : ceux de sa fiche, et ceux que la vente lui a appris (`purchase.dresse`). AA 09 l.67 */
-function dressagesDe(id: IdDArticle, cat: Catalogue): { id: string }[] {
-  const { traits, purchase } = beteDeLArticle(id, cat);
-  return traitsDeDressage([...new Set([...(traits ?? []).map((x) => x.id), ...(purchase?.dresse ?? [])])], cat).map((id) => ({ id }));
-}
-
-/** Les Traits Dressé que le groupe a reconnus à la bête `id` de l'échoppe `m` ; `null` : personne ne les a jugés. AA 09 l.67 */
-export const dressagesReconnus = (s: Pick<Jeu, 'merchantStocks'>, m: MerchantState, id: IdDArticle, cat: Catalogue): { id: string }[] | null =>
-  (s.merchantStocks[m.entityId]?.dressages?.[id] === 'reconnu' ? dressagesDe(id, cat) : null);
-
-/** Le Test de `juger-le-dressage`, à la Spécialisation de la bête `id`. AA 09 l.67 ; LDB 09 l.200-204 */
-function testDuDressage(id: IdDArticle, cat: Catalogue) {
-  const spec = beteDeLArticle(id, cat).specialisationDeDressage;
-  const test = testDeRegle('juger-le-dressage', 'juger', cat);
-  return { ...test, skill: { ...garanti(test.skill, 'juger-le-dressage', 'Compétence du jugement'), ...(spec ? { spec } : {}) } };
-}
-
-/** Refus de juger le dressage de la bête `id` au rayon de `m` : reconnu, manqué trop récemment (règle maison
- *  `marche-evaluation-delai-jours`), ou personne ne peut le tenter ; `null` sinon. AA 09 l.67 ; LDB 09 l.30 */
-export function refusDeJugerLeDressage(s: Jeu, m: MerchantState, id: IdDArticle, cat: Catalogue): RaisonDuRefus | null {
-  const objet = dataLabel(garanti(catalogEntryOf(id, cat), id, 'bête du rayon').label);
-  const deja = s.merchantStocks[m.entityId]?.dressages?.[id];
-  if (deja === 'reconnu') return { motif: 'dressageJuge', objet };
-  const jours = joursAvantDeRetenter({ appraiseTriedDay: deja }, dayIndex(s.gameTime), cat);
-  if (jours > 0) return { motif: 'evaluationARetenter', objet, jours };
-  const { skill } = testDuDressage(id, cat);
-  return porteursDeLaVisite(s, m).some((h) => peutTenter(h, { skill }, cat)) ? null : refusPersonneNePeutTenter({ skill });
-}
-
-/** Ouvre le Test de Dressage que la compagnie de la visite tente sur la bête `id` du rayon. AA 09 l.67 ; LDB 12 l.187-200 */
-function jugerLeDressage(get: Get, set: Set, id: IdDArticle): void {
-  const s = get(), cat = s.catalogue;
-  const m = garanti(s.merchant, 'marchand', 'échoppe ouverte');
-  const { label, difficulty, skill } = testDuDressage(id, cat);
-  const titre = stepDetail(dataLabel(label), dataLabel(garanti(catalogEntryOf(id, cat), id, 'bête du rayon').label));
-  const step = monoStep({
-    id: idDansLaSequence(get, MERCHANT_DRESSAGE_KIND, 'test'), kind: MERCHANT_DRESSAGE_KIND, label: titre,
-    groupe: { membres: porteursDeLaVisite(s, m) }, test: { skill }, difficulty,
-    stake: derivedStake({ kind: 'regle', id: 'juger-le-dressage' }, cat), meta: { bete: id, entityId: m.entityId },
-  }, cat);
-  ouvrirLEtape(get, set, garanti(step, id, 'étape du dressage jugé (`refusDeJugerLeDressage`)'), titre);
-}
-
-/** L'application du dressage jugé `step` : reconnu, ou manqué ce jour. AA 09 l.67 ; LDB 12 l.94 */
-function acquitterLeJugement(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }): Applique {
-  const cat = get().catalogue;
-  const id = String(step.meta?.bete), echoppe = String(step.meta?.entityId);
-  const { success, sl } = step.result;
-  if (!success && sl >= 0) return [];
-  set((s) => ({ merchantStocks: { ...s.merchantStocks, [echoppe]: { ...s.merchantStocks[echoppe], dressages: { ...s.merchantStocks[echoppe]?.dressages, [id]: success ? 'reconnu' as const : dayIndex(s.gameTime) } } } }));
-  if (!success) return [];
-  const qui = garanti(step.actorId ? membreParId(get(), step.actorId) : undefined, step.actorId, 'jeteur du dressage jugé');
-  const bete: ObjetTenu = { id, nom: dataLabel(garanti(catalogEntryOf(id, cat), id, 'bête jugée').label) };
-  return [entreeDeFait(qui, faitDeConnaissance(qui, bete, { issue: 'dressageJuge', valeur: 1, dressages: dressagesDe(id, cat) }))];
 }
 
 export function creerActionsDuMarchand(get: Get, set: Set) {

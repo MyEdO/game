@@ -67619,6 +67619,9 @@
                 {
                   "op": "phenomene",
                   "aDemeure": true,
+                  "retire": [
+                    "jonction-saturee"
+                  ],
                   "pose": {
                     "id": "pierre-gardienne-attenuation"
                   }
@@ -67897,7 +67900,7 @@
       "kind": "sequence",
       "etapes": []
     },
-    "maison": "Valeur maison : « pourraient, en temps voulu » (VDM 02 l.560) se tire à 1d10, 60 + 3d10 jours après une Isolation ou une Atténuation. De 6 à 10, les sorciers de Saphery ont envoyé au responsable un chef de patrouille et trois frères des Fils d’Asuryan. #6925"
+    "maison": "Valeur maison : « pourraient, en temps voulu » (VDM 02 l.563) se tire à 1d10, 60 + 3d10 jours après une Isolation ou une Atténuation. De 6 à 10, les sorciers de Saphery ont envoyé au responsable un chef de patrouille et trois frères des Fils d’Asuryan. #6925"
   },
   {
     "id": "les-faux-croisees",
@@ -68227,6 +68230,9 @@
                 {
                   "op": "phenomene",
                   "aDemeure": true,
+                  "retire": [
+                    "jonction-saturee"
+                  ],
                   "pose": {
                     "id": "pierre-gardienne-attenuation"
                   }
@@ -97827,60 +97833,9 @@
                       "ops": [
                         {
                           "op": "rollTable",
-                          "die": {
-                            "n": 1,
-                            "sides": 10
-                          },
-                          "entries": [
-                            {
-                              "min": 1,
-                              "max": 4,
-                              "ops": []
-                            },
-                            {
-                              "min": 5,
-                              "max": 7,
-                              "ops": [
-                                {
-                                  "op": "porteDuDecor",
-                                  "geste": "briser",
-                                  "renverse": [
-                                    "porte",
-                                    "cloture-en-clayonnage",
-                                    "mur-en-bois",
-                                    "mantelet-de-bois",
-                                    "mur-a-ossature-en-bois",
-                                    "palissade-de-pieux",
-                                    "mur-en-pierres-seches"
-                                  ],
-                                  "abat": [
-                                    "barriere",
-                                    "cloture",
-                                    "palissade",
-                                    "haie-vive",
-                                    "haie-de-buis",
-                                    "if-taille",
-                                    "ronces-noires",
-                                    "plante-pot",
-                                    "epouvantail",
-                                    "barricade-de-fortune"
-                                  ]
-                                }
-                              ]
-                            },
-                            {
-                              "min": 8,
-                              "max": 10,
-                              "ops": [
-                                {
-                                  "op": "tourImpose",
-                                  "geste": "attaquer",
-                                  "parmi": "tous",
-                                  "durationRounds": 1
-                                }
-                              ]
-                            }
-                          ]
+                          "table": {
+                            "id": "humeur-de-l-idole"
+                          }
                         }
                       ]
                     }
@@ -97911,7 +97866,7 @@
         ]
       }
     },
-    "maison": "Valeurs maison révisables (#6925). Livrée à elle-même, l’Idole s’en prend aux ennemis du chaman, mais, trois fois sur dix, elle fracasse la porte, la cloison ou le décor le plus proche, de ceux que renverse un char à vapeur, et trois fois sur dix elle se jette sur la créature la plus proche, amie comprise : le livre laisse ces écarts au MJ (LSS 55 l.45). L’effigie qui se rassied garde la moitié de son NI, quelle que soit la Taille voulue (l.56).",
+    "maison": "Valeurs maison révisables (#6925). Livrée à elle-même, l’Idole suit son humeur, qu’une table tire à chaque Round : le livre laisse ces écarts au MJ (LSS 55 l.45). L’effigie qui se rassied garde la moitié de son NI, quelle que soit la Taille voulue (l.56).",
     "plusieursExemplaires": true,
     "conditionDeLancement": {
       "kind": "phenomene",

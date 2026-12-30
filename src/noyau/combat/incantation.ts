@@ -536,7 +536,7 @@ export const runesAPortee = (s: Pick<Jeu, 'scene' | 'objetsAuSol'> & Partial<Cat
   posesAPortee(s, c).flatMap(({ objet, pos }) => runesAFrapper(c, objet, catalogueDu(s)).map((sort) => ({ item: objet, sort, pos })));
 
 /** L'objet `uid` où `lanceur` lit `spell`, ou ce qui l'en empêche : l'objet posé où il frappe une rune (`frappeDe`,
- *  DPG 34 l.441-443), un parchemin (`lectureDe`, ADE II 04 l.420), l'écrit à achever où il l'inscrit (VDM 12 l.75-79), ou l'objet dont l'esprit le retiendra (VDM 12 l.745). */
+ *  DPG 34 l.441-443), un parchemin (`lectureDe`, ADE II 04 l.420), l'écrit à achever où il l'inscrit (VDM 12 l.75-79), ou l'objet dont l'esprit le retiendra (VDM 12 l.744). */
 export function supportDuSort(s: JeuAvecCatalogue & Pick<Jeu, 'campaignNarratif' | 'gameTime' | 'scene' | 'objetsAuSol'>, lanceur: Combatant, spell: SpellData, uid: string): { support: SupportDuSort } | { refus: RaisonDuRefus } {
   const cat = catalogueDu(s);
   const pose = estUneRune(spell) ? posesAPortee(s, lanceur).find((p) => p.objet.uid === uid) : undefined;

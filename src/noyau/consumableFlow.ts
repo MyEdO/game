@@ -172,7 +172,7 @@ const payerLeCaprice = (get: Get, set: SetFn, porteur: Combatant): void =>
  *  consigne, puis ce que son usage déclenche joue (`utiliserLObjetPorte`). Rend ce que le porteur perd et les suites de
  *  l'usage. LDB 72 l.22-30 ; ADE II 04 l.162, l.465-468 ; ZI 13 l.458-461 */
 export function payerLUsage(get: Get, set: SetFn, hero: Combatant, item: ItemInstance, vise?: UsageVise): { perdu: Applique; suites: EntreeDuJournal[] } {
-  if (item.sortRetenu) { // VDM 12 l.745
+  if (item.sortRetenu) { // VDM 12 l.744
     delete item.sortRetenu;
     return { perdu: [], suites: [] };
   }

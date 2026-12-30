@@ -1,6 +1,6 @@
 /**
  * Le Bienfait et le Méfait d'un objet maudit jouent par ses seules Qualités, d'où qu'elles viennent.
- * VDM 12 l.776-930 ; VDM 02 l.410
+ * VDM 12 l.776-924 ; VDM 02 l.410
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -66,7 +66,7 @@ poserLeDataset('qualities', (livre) => {
 });
 poserLeDataset('trappings', (livre) => [...livre, { ...livre.find((t) => t.id === 'hache-de-fureur-incessante')!, id: 'arme-du-banc', label: 'arme-du-banc', qualities: [{ id: 'maudit' }, { id: AUTRE_FUREUR }] } as never]);
 
-describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-930)', () => {
+describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-924)', () => {
   beforeEach(() => { banc = ouvrirLeBanc(); banc.getState().ensemencerLeTirage(7); });
 
   const objet = (id: string, qualities?: QualityInstance[]): ItemInstance => {
@@ -457,6 +457,16 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 12 l.776-
     H.loadouts = [{ id: 'nu', ...(mains === 'une main' ? { main: epee.uid } : {}) }];
     recomputeLoadout(H);
     incanter(H.id, pierre);
+    expect(acteur(H.id).items!.filter((i) => i.sortLie === 'corps-de-feu').length).toBe(reste);
+  });
+  it.each([['une main', true, 1], ['une main', false, 0], ['deux mains', true, 0]] as const)('Langue (Magick) manquée, %s libre(s), pierre jouée : %s — il reste %i Composant (l.743)', (mains, pierre, reste) => {
+    const { H } = sorcier();
+    const epee = objet('epee');
+    H.items!.push(epee, { ...objet('composant-d-incantation'), sortLie: 'corps-de-feu' });
+    H.skills = [...H.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }];
+    H.loadouts = [{ id: 'nu', ...(mains === 'une main' ? { main: epee.uid } : {}) }];
+    recomputeLoadout(H);
+    incanter(H.id, pierre, 97);
     expect(acteur(H.id).items!.filter((i) => i.sortLie === 'corps-de-feu').length).toBe(reste);
   });
 

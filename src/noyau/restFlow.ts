@@ -783,7 +783,7 @@ function avancerLaNuitReglee(get: Get, set: Set, p: PendingRest, pas: PasDeNuit)
   const contagion = calculerLesTestsDExposition(
     get, set, minutes, groupesDeLaNuit(get, set, p), p.travelHalt ? incubationPendantLeVoyage(get) : undefined,
   );
-  get().avancerLHorloge(minutes);
+  get().avancerLHorloge(minutes, campeursDeLaNuit(get, p, pas.fin).map((h) => h.id));
   return contagion;
 }
 

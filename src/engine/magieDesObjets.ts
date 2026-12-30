@@ -200,7 +200,7 @@ type LiberationDeLEsprit = Extract<Liberation, { auLieur: unknown }>;
 type Occupant = { qualite: string; table: Exclude<Liberation, LiberationDeLEsprit> } | { qualite: string; esprit: string; issues: LiberationDeLEsprit };
 
 /** La Qualité de `it` qui retient un occupant et la table que tire sa libération, ou l'esprit lié à l'objet et ce qu'il fait, l'objet
- *  brisé ; ou `undefined`. ADE II 04 l.179 ; VDM 12 l.746 */
+ *  brisé ; ou `undefined`. ADE II 04 l.179 ; VDM 12 l.745 */
 export const occupantDeLObjet = (it: Pick<ItemInstance, 'qualities' | 'etat'>, cat: Catalogue): Occupant | undefined =>
   it.qualities.flatMap(({ id }): Occupant[] => {
     const liberation = entreeDe('qualities', id, cat)?.liberation;

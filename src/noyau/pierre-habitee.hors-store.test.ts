@@ -1,4 +1,4 @@
-/** La pierre habitée brisée par un geste de la partie : l'esprit s'en libère à la fin de l'appel (`acheverLAppel`), quelle que soit la casse. VDM 12 l.746 */
+/** La pierre habitée brisée par un geste de la partie : l'esprit s'en libère à la fin de l'appel (`acheverLAppel`), quelle que soit la casse. VDM 12 l.745 */
 import { expect, it } from 'vitest';
 import { composerLeJeu } from '../hote/catalogue';
 import { findSpellById } from '../data';

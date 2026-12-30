@@ -441,7 +441,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
    *  pose, joue `atteint` et ferme le geste (RM 48 l.83) ; `effet` : l'effet durable que `leverLEffetDurable` lève ;
    *  `sequelle` : il ne s'offre qu'à qui la porte. MSRC 04 l.211 ; ZI 13 l.971 ; LDB 47 l.192 ; LDB 48 l.100 ; VDM 10 l.391 ; PDTC 27 l.234. Porté par une coque, il s'offre à son équipage, une fois par Round. MDG 02 l.204 */
   gesteOffert: marquerProduit(nommerChamps(z.strictObject({
-    op: z.literal('gesteOffert'), flow: liens.flowDuWalker(), cout: coutDuGesteOffertSchema.optional(), viseUnAdversaire: z.literal(true).optional(), viseUnEtre: z.literal(true).optional(), viseUneFlamme: marquerProduit(nommerChamps(z.strictObject({ rangeM: z.number().positive(), max: z.number().positive() }), { rangeM: { label: 'à portée (m)' }, max: { label: 'rayon de lumière au plus (m)' } }), 'declarationsDOpsRecursives', 'gesteOffert.viseUneFlamme').optional(), parmi: z.lazy(() => conditionSchema).optional(),
+    op: z.literal('gesteOffert'), flow: liens.flowDuWalker(), cout: coutDuGesteOffertSchema.optional(), viseUnAdversaire: z.literal(true).optional(), viseUnEtre: z.literal(true).optional(), viseUneFlamme: marquerProduit(nommerChamps(z.strictObject({ rangeM: z.number().positive(), max: z.number().positive(), feuMaxM: z.number().positive().optional() }), { rangeM: { label: 'à portée (m)' }, max: { label: 'rayon de lumière au plus (m)' }, feuMaxM: { label: 'largeur de la flamme au plus (m)', hint: 'Du décor ; vide : toute flamme' } }), 'declarationsDOpsRecursives', 'gesteOffert.viseUneFlamme').optional(), parmi: z.lazy(() => conditionSchema).optional(),
     minutes: z.number().int().positive().optional(), sansEcheance: z.literal(true).optional(), sequelle: ref('trauma').optional(),
     cumul: marquerProduit(nommerChamps(z.strictObject({ drCible: formulaSchema, atteint: liens.flowDuWalker() }), { drCible: { label: "DR à atteindre", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, atteint: { label: "une fois atteint" } }), 'declarationsDOpsRecursives', 'gesteOffert.cumul').optional(),
     durationRounds: formulaSchema.optional(), effet: effetDurableSchema.optional(),
@@ -581,7 +581,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     }), { ...metaDesChamps(sujetDuJetSchema, { exigees: true }), difficulty: { label: 'difficulté' } }), 'declarationsDOpsRecursives', 'testDAgir.tests')).min(1)),
     contre: contreQuiSeTesterSchema.optional(),
     echec: executeesDe(liens.op()).optional(),
-    /** Hors combat, avant un Test que le porteur entreprend. VDM 12 l.189, l.318, l.487 */
+    /** Hors combat, avant un Test que le porteur entreprend. VDM 12 l.189, l.318, l.498 */
     avantUnTest: nommerChamps(z.strictObject({ sauf: refs('skill', { min: 1 }).optional(), difficulty: difficultySchema.optional(), contexte: contexteDeTestSchema.optional() }), {
       sauf: { label: 'sauf ces Compétences', hint: 'Présentes : seuls les Tests de Compétence sont gardés' },
       difficulty: { label: 'à partir de cette Difficulté' }, contexte: { label: 'dans ce contexte' },

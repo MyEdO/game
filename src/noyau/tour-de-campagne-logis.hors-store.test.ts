@@ -12,11 +12,14 @@ import { coutDUnJour } from '../engine/trainDeVie';
 import { sansLeSou } from './travailDesCompagnies';
 import { logementDuLieu } from './lieuDeLaReserve';
 import { placeById } from './worldMap';
+import { applyOps } from '../engine/ops';
+import { refusDOrdonner } from './tourDeCampagne/ordres';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { faitsDe } from '../engine/faits';
 import type { CompagnieDeDepart, WorldMap } from './worldMap';
-import { CONQUERANTS, JEU, JEU_D_UN_JOUR, REGLAGE, RECRUTEURS, faitsDuTour, jeu, poser, poserSous } from './tourDeCampagne.testkit';
+import { CONQUERANTS, JEU, JEU_D_UN_JOUR, REGLAGE, RECRUTEURS, faitsDuTour, jeu, ordonnerAuSiege, poser, poserSous } from './tourDeCampagne.testkit';
+import { lesDesA } from './battleRng.testkit';
 import { draineLeTour, resoudreAuSiege } from '../tourAuSiege.testkit';
 import {
   lancerSur,
@@ -30,6 +33,7 @@ import {
   logementDe,
   AUBERGE_PAYANTE,
   couchageAPrix,
+  parXY,
   poserLaBibliothequeDuTour,
 } from '../tourDeCampagneAuBanc.testkit';
 
@@ -90,6 +94,30 @@ describe('la compagnie pilotée loge où elle s’arrête (MyEdO/game#5906, LDB 
       r.partie.fermer();
     }
   });
+});
+
+it('l’ordre d’aller par les eaux éprouve l’Aquaphobe de la compagnie : réussi, il est donné ; raté, il se ferme ; à pied, rien (VDM 10 l.142)', () => {
+  const ordonne = (route: (carte: WorldMap) => WorldMap, mode: string, de: number) => {
+    const o = lancerSur(route(carteDuChemin(12)), JEU_D_UN_JOUR);
+    const c = poser(o, 'Guilde', 'ga', X, GUILDE, false);
+    const { catalogue } = o.partie.etat();
+    const rangee = catalogue['tables.json'].flatMap((x) => ('entries' in x ? x.entries : [])).find((r) => r.id === 'marque-feu-aquaphobe')!;
+    const r = rouvertAvec(o, (h) => {
+      const marque = structuredClone(aSous(100)(h));
+      applyOps(marque, rangee.ops as never, { idNeuf: idsDeTest, auteurId: null, catalogue, now: 0, label: 'Marque', source: { kind: 'rangee', id: 'marque-feu-aquaphobe' } });
+      return marque;
+    }, JEU_D_UN_JOUR);
+    try {
+      const etat = () => r.partie.etat();
+      lesDesA(1, de, () => { ordonnerAuSiege(r, c, parXY(Y, undefined, mode)); draineLeTour(r, 20, () => de); });
+      return [etat().tourDeCampagne!.ordres[c]?.verbe, refusDOrdonner(etat(), c, parXY(Y, undefined, mode))?.motif];
+    } finally {
+      r.partie.fermer();
+    }
+  };
+  expect(ordonne((carte) => carte, 'pied', 100)).toEqual(['deplacer', undefined]);
+  expect(ordonne(enBarge, BATEAU, 1)).toEqual(['deplacer', undefined]);
+  expect(ordonne(enBarge, BATEAU, 100)).toEqual([undefined, 'nEntrePas']);
 });
 
 /** La carte de `carteAAuberge`, l'auberge payante en X, agglomération (`taille` 2), la compagnie de départ de la guilde en X

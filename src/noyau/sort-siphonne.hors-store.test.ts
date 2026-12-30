@@ -75,15 +75,15 @@ describe('Le Sort siphonné : l’adversaire d’un Sort acquis le détourne. VD
    *  `autres` et pose sa zone en `pose`. */
   const jouer = ({ d10 = 3, d100 = 100, voie = 'Oui', cible = 'compagnon', autres = [], pose = { x: 3, y: 2 }, auTest = {} }: { d10?: number; d100?: number; voie?: string; cible?: string; autres?: string[]; pose?: { x: number; y: number }; auTest?: Record<string, number> } = {}): CascadeStep[] => {
     const vues = [courante()];
+    const viser = (): void => {
+      const pc = incantationCourante(g());
+      if (pc?.zone?.placing) g().cliquerLaCase(pose, undefined, { confirm: true });
+      if (autres.length && pc?.casterId === 'porteur' && !pc.extraTargetIds?.length) g().jetRegler('cascade', 'ciblesSupplementaires', autres, courante().id);
+    };
     lesDesA(d10, d100, () => {
       g().jetValider('cascade');
-      for (let i = 0; i < 40 && g().pendingCascade; i++) {
-        const pc = incantationCourante(g());
-        if (pc?.zone?.placing) { g().cliquerLaCase(pose, undefined, { confirm: true }); continue; }
-        if (autres.length && pc?.casterId === 'porteur' && !pc.extraTargetIds?.length) g().jetRegler('cascade', 'ciblesSupplementaires', autres, courante().id);
-        vues.push(...draineEtapes(g, 1, (e) => (e.meta?.operationsDe && e.kind === 'operationsDe' ? d10 : e.target != null ? auTest[e.kind] ?? d100 : undefined),
-          (e) => e.options?.find((o) => (e.kind === 'cibleDuSortDetourne' ? o.key === cible : o.label === voie))?.key));
-      }
+      vues.push(...draineEtapes(g, 40, (e) => (e.meta?.operationsDe && e.kind === 'operationsDe' ? d10 : e.target != null ? auTest[e.kind] ?? d100 : undefined),
+        (e) => e.options?.find((o) => (e.kind === 'cibleDuSortDetourne' ? o.key === cible : o.label === voie))?.key, viser));
     });
     return vues;
   };
@@ -208,6 +208,33 @@ describe('Le Sort siphonné : l’adversaire d’un Sort acquis le détourne. VD
     poser('groupe', ZONE);
     jouer({ pose: { x: 4, y: 2 } });
     expect(aveugles()).toEqual(['compagnon']);
+  });
+
+  it('à la carte, un clic donne au porteur la cible de plus, au tour de son adversaire (l.225)', () => {
+    poser('groupe', TROIS);
+    let pris: string[] | undefined;
+    const viser = (): void => {
+      const pc = incantationCourante(g());
+      if (pris || pc?.casterId !== 'porteur' || !pc.result?.cast) return;
+      expect(g().battle!.order[g().battle!.turn]).toBe('mage');
+      g().jetRegler('cascade', 'carte', 'cibles', courante().id);
+      expect(incantationCourante(g())!.pickingTargets).toBe(true);
+      g().cliquerLeCombattant('mage', { confirm: true });
+      pris = incantationCourante(g())!.extraTargetIds ?? [];
+    };
+    lesDesA(3, 100, () => {
+      g().jetValider('cascade');
+      draineEtapes(g, 40, (e) => (e.meta?.operationsDe && e.kind === 'operationsDe' ? 3 : e.target != null ? 100 : undefined),
+        (e) => e.options?.find((o) => (e.kind === 'cibleDuSortDetourne' ? o.key === 'compagnon' : o.label === 'Oui'))?.key, viser);
+    });
+    expect(pris).toEqual(['mage']);
+  });
+
+  it('la machine centre la zone détournée où elle prend le plus d’adversaires en sus des siens (l.225)', () => {
+    // Centrée sur le premier, elle prendrait aussi le porteur, à son contact.
+    poser('ennemis', ZONE, { x: [3, 4, 2] });
+    jouer({ d10: 3 });
+    expect(aveugles()).toEqual(['mage', 'compagnon']);
   });
 
   it.each([8, 9])('partagé, %i au dé : le Sort du lanceur part, puis il tombe inconscient (l.226, l.229)', (d10) => {

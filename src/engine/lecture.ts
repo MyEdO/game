@@ -46,7 +46,7 @@ export const sortDeLaFiche = (t: Pick<TrappingData, 'lecture'> | undefined): str
   (t?.lecture && 'spell' in t.lecture ? t.lecture.spell?.id : undefined);
 
 /** La fiche de lecture de l'objet `item` et le Sort qu'il porte, celui de sa fiche ou de sa spécialisation ; `null` s'il n'en
- *  porte aucun, ou s'il reste à achever (`ebauche`) ; ou celui que son esprit retient, sans Test (VDM 12 l.745). */
+ *  porte aucun, ou s'il reste à achever (`ebauche`) ; ou celui que son esprit retient, sans Test (VDM 12 l.744). */
 export function parcheminDe(
   item: Pick<ItemInstance, 'trappingId' | 'spec' | 'ebauche' | 'sortRetenu'>, resoudre: TrappingResolver,
 ): { sort: string; lecture: NonNullable<TrappingData['lecture']> } | null {
@@ -57,28 +57,28 @@ export function parcheminDe(
   return lecture && sort !== undefined && !item.ebauche ? { sort, lecture } : null;
 }
 
-/** Le refus d'agir par `item`, que `c` ne tient pas ; `null` s'il le tient. VDM 12 l.745 */
+/** Le refus d'agir par `item`, que `c` ne tient pas ; `null` s'il le tient. VDM 12 l.744 */
 export const refusDeTenir = (c: Combatant, item: ItemInstance): RaisonDuRefus | null =>
   (isHeld(c, item) ? null : { motif: 'objetNonPorte', qui: nomDe(c), objet: dataLabel(item.label) });
 
-/** Le refus de tenir `item` en combat, les mains de `c` prises ; `null` hors combat ou une main libre. VDM 12 l.745 */
+/** Le refus de tenir `item` en combat, les mains de `c` prises ; `null` hors combat ou une main libre. VDM 12 l.744 */
 export const refusDeMain = (c: Combatant, item: ItemInstance, enCombat: boolean, cat: Catalogue): RaisonDuRefus | null =>
   (enCombat && !mainsLibres(c, cat) ? { motif: 'mainOccupee', qui: nomDe(c), objet: dataLabel(item.label) } : null);
 
 /** Le bonus que `c` peut jouer au jet `jet` (`modificateurAuChoix`), celui d'un objet s'il a, en combat, une main pour lui, et une autre pour le
- *  Composant qu'exige le Domaine du Sort. VDM 12 l.743 ; LDB 48 l.794 */
+ *  Composant qu'exige le Domaine du Sort. VDM 12 l.742 ; LDB 48 l.794 */
 export const bonusAuChoixDuJet = (c: Combatant, jet: JetDeTest, enCombat: boolean, cat: Catalogue): ReturnType<typeof modificateurAuChoix> =>
   modificateurAuChoix(c, jet, cat, !enCombat || mainsLibres(c, cat) > (jet.sort !== undefined && composantLie(c, jet.sort) && entreeDe('domains', jet.domaine, cat)?.composant?.requis ? 1 : 0));
 
-/** `c` a-t-il pris, pour ce jet de sources `sources`, l'objet dans la seule main qui aurait tenu son Composant ? VDM 12 l.743 */
+/** `c` a-t-il pris, pour ce jet de sources `sources`, l'objet dans la seule main qui aurait tenu son Composant ? VDM 12 l.742 */
 export const objetAuLieuDuComposant = (c: Combatant, sources: Parameters<typeof objetJoueAuJet>[0], enCombat: boolean, cat: Catalogue): boolean =>
   enCombat && objetJoueAuJet(sources) && mainsLibres(c, cat) < 2;
 
-/** Le refus d'énoncer le mot de pouvoir de `item`, dont il reste à apprendre ; `null` s'il est su. VDM 12 l.745 */
+/** Le refus d'énoncer le mot de pouvoir de `item`, dont il reste à apprendre ; `null` s'il est su. VDM 12 l.744 */
 const refusDuMot = (c: Combatant, item: ItemInstance): RaisonDuRefus | null =>
   (resteAApprendre(item) ? { motif: 'motDePouvoirInconnu', qui: nomDe(c), objet: dataLabel(item.label) } : null);
 
-/** L'esprit de `item` peut-il retenir `sort` : du Domaine de sa Qualité (`memoireDeSort`), sans autre Sort en mémoire. VDM 12 l.745 */
+/** L'esprit de `item` peut-il retenir `sort` : du Domaine de sa Qualité (`memoireDeSort`), sans autre Sort en mémoire. VDM 12 l.744 */
 export const retientLeSort = (item: ItemInstance, sort: Pick<EntreeDuDataset<'spells'>, 'domain' | 'isRitual'>, cat: Catalogue): boolean =>
   !item.destroyed && !resteAApprendre(item) && !!item.etat?.esprit && !item.sortRetenu && !sort.isRitual
   && resolveQualities(item, cat).some((q) => q.caps?.memoireDeSort && q.instance.arg !== undefined && q.instance.arg === sort.domain?.id);

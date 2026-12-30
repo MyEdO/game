@@ -286,6 +286,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       if (c.what === 'sort') return t(neg ? 'codex.c.has.sort.non' : 'codex.c.has.sort', { qui, nom: refLabel('spells', c.ref, undefined, cat) });
       if (c.what === 'objet') return t(neg ? 'codex.c.has.objet.non' : 'codex.c.has.objet', { qui, nom: refLabel('trappings', c.ref, undefined, cat) });
       if (c.what === 'sequelle') return t(neg ? 'codex.c.has.sequelle.non' : 'codex.c.has.sequelle', { qui, nom: refLabel('traumas', c.ref, undefined, cat) });
+      if (c.what === 'maladie') return t(neg ? 'codex.c.has.maladie.non' : 'codex.c.has.maladie', { qui, nom: refLabel('maladies', c.ref, undefined, cat) });
       if (c.what === 'effet') return t(neg ? 'codex.c.has.effet.non' : 'codex.c.has.effet', { qui, effet: effetDesigne(c, cat) });
       return t(neg ? 'codex.c.has.group.non' : 'codex.c.has.group', { qui, nom: refLabel('groups', { id: c.ref.id }, undefined, cat) });
     }

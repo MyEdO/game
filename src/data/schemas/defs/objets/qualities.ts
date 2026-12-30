@@ -153,7 +153,7 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   vuParLeTalent: ref('talent').optional(),
   /** Lu par `reconnueParLeTalent`. VDM 12 l.740 */
   identifieeParLeTalent: ref('talent').optional(),
-  /** L'esprit de l'objet retient un Sort du Domaine de la Qualité (`retientLeSort`). VDM 12 l.745 */
+  /** L'esprit de l'objet retient un Sort du Domaine de la Qualité (`retientLeSort`). VDM 12 l.744 */
   memoireDeSort: z.literal(true).optional(),
   /** Lu par `avancerLaPiste`. VDM 12 l.808 */
   sansTrace: z.literal(true).optional(),
@@ -354,7 +354,7 @@ const doc = document(
     entretien: entretienDObjetSchema.optional(),
     /** Lu par `griefsDeLObjet`. ADE II 04 l.160, l.361 */
     grief: griefDeQualiteSchema.optional(),
-    /** Lu par `libererLOccupant`. ADE II 04 l.179 ; VDM 12 l.746 */
+    /** Lu par `libererLOccupant`. ADE II 04 l.179 ; VDM 12 l.745 */
     liberation: z.union([
       variante('Une table', ref('table', undefined, 'tiree')),
       variante('L’esprit de l’objet, brisé', espritLibereSchema),

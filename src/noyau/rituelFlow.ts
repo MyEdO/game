@@ -89,11 +89,11 @@ import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
 
 type EtatDuRituel = Jeu & Partial<CatalogueDeLaPartie>;
 
-/** La zone de Sort où paraît ce qu'appelle le Rituel `sort` (`summon.dansLaZone`). VDM 02 l.627 */
+/** La zone de Sort où paraît ce qu'appelle le Rituel `sort` (`summon.dansLaZone`). VDM 02 l.626 */
 const zoneDuRituel = (sort: SpellData): string | undefined => spellOps(sort.effects, 'caster').flatMap((o) => (o.op === 'summon' && o.dansLaZone ? [o.dansLaZone.id] : []))[0];
 
 /** Ce qui manque à la zone du Rituel `sort` de `lanceur` : posée par lui dans la scène ou, pour une Activité, un Sort qu'il
- *  connaît. VDM 02 l.627, l.769-777 ; valeur maison, #6925 */
+ *  connaît. VDM 02 l.626, l.769-777 ; valeur maison, #6925 */
 function refusDeLaZone(s: EtatDuRituel, lanceur: Combatant, sort: SpellData, activite?: string): RaisonDuRefus | null {
   const zone = zoneDuRituel(sort);
   const prete = zone === undefined || (activite === undefined ? !!zoneDuSort(s, lanceur, zone) : sortsConnus(lanceur, catalogueDu(s)).includes(zone));

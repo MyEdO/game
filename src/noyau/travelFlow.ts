@@ -673,7 +673,7 @@ function trajetDIci(s: Jeu, routeId: string): { from: MapPlace; route: MapRoute;
 }
 
 /** Le trajet se fait-il par les eaux, sur un bateau : en mer, ou en `mode` dont la première voie est un fleuve ? VDM 10 l.142 */
-const parLesEaux = (route: MapRoute, mode: TravelMode, cat: Catalogue): boolean =>
+export const parLesEaux = (route: MapRoute, mode: TravelMode, cat: Catalogue): boolean =>
   routeEnMer(route, cat) || (mode !== 'pied' && mode !== 'monture' && procedureDeLaVoie(premiereVoie(mode, cat), cat) === 'fleuve');
 
 /** Refus de partir sur `routeId` en `mode` (`null` : `partirEnVoyage` part, ou diffère à l'aube). Lu en tête

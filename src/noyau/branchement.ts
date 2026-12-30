@@ -175,7 +175,7 @@ function eteindreLesEffets(get: Get, set: Set, id: string, choisir: (porteur: Co
   get().ecrireAuJournal(dit);
 }
 
-/** Une unité de l'objet `uid` quitte `id`, dite au journal ; habité, il se brise. VDM 12 l.743, l.746 */
+/** Une unité de l'objet `uid` quitte `id`, dite au journal ; habité, il se brise. VDM 12 l.742, l.745 */
 function consommerLObjet(get: Get, set: Set, id: string, uid: string): void {
   const dit: Applique = [];
   set(ecrireActeur(get(), id, (x) => {
@@ -186,7 +186,7 @@ function consommerLObjet(get: Get, set: Set, id: string, uid: string): void {
   get().ecrireAuJournal(dit);
 }
 
-/** Le bonus laissé au choix de son porteur (`bonusAuChoixDuJet`) que joue le jet neuf `jet`, son effet éteint ou son objet consommé (VDM 12 l.743) : celui que
+/** Le bonus laissé au choix de son porteur (`bonusAuChoixDuJet`) que joue le jet neuf `jet`, son effet éteint ou son objet consommé (VDM 12 l.742) : celui que
  *  porte déjà sa cible (`jouerLeModificateur`), ou, d'un porteur qu'aucun siège humain ne tient, celui de tout jet de sa
  *  portée, politique maison. PDTC 27 l.363 */
 function bonusAuChoix(get: Get, set: Set, jet: JetDeTest, cible: Cible, { forcee }: OrigineDuJet): LigneDeSource | null {

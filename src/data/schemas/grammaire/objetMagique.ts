@@ -127,9 +127,9 @@ export const clauseDObjetDe = <C,>(capacites: z.ZodType<C>) => structureDuDomain
   groupes: refs('weaponGroup', { min: 1 }).optional(),
   exemplaires: z.number().int().positive().optional(),
   exemplairesMax: z.number().int().positive().optional(),
-  /** VDM 12 l.744-745 */
+  /** VDM 12 l.743-744 */
   etat: ref('etatDObjet').optional(),
-  /** Celui de l'argument de l'instance. VDM 12 l.744 */
+  /** Celui de l'argument de l'instance. VDM 12 l.743 */
   domaine: ref('domain').optional(),
   capabilities: capacites.optional(),
   ...donsDeLaQualite(),
@@ -171,10 +171,10 @@ export const griefDeQualiteSchema = structureDuDomaine(nommerChamps(z.strictObje
   sauf: { label: 'Sauf avec', hint: 'Un objet qui a l’une de ces Qualités n’est pas réclamé' },
 }), admission('le grief d’un peuple contre le porteur d’un objet : seule une Qualité le déclare', 738));
 
-/** Ce que fait l'esprit libéré loin de qui l'a lié : le camp qu'il prend, ou son retour dans l'Aethyr. VDM 02 l.456 ; VDM 12 l.746 */
+/** Ce que fait l'esprit libéré loin de qui l'a lié : le camp qu'il prend, ou son retour dans l'Aethyr. VDM 02 l.456 ; VDM 12 l.745 */
 const issueDeLEspritSchema = enumNomme({ lanceur: 'il obéit', adverse: 'il attaque', disparait: 'il disparaît' });
 
-/** Ce que fait l'esprit d'un objet brisé. VDM 12 l.746 */
+/** Ce que fait l'esprit d'un objet brisé. VDM 12 l.745 */
 export const espritLibereSchema = structureDuDomaine(nommerChamps(z.strictObject({
   auLieur: campDeLInvocationSchema,
   sinon: listeSansCle(z.array(issueDeLEspritSchema).min(1)),

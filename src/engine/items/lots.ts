@@ -118,7 +118,7 @@ export function casesDeMain(c: Combatant, cat: Catalogue = catalogueDuProcessus(
   return { main: principale || secondaire, secondaire: principale && secondaire };
 }
 
-/** Les mains valides de `c` que son set actif laisse vides. VDM 12 l.743 ; LDB 18 l.263 */
+/** Les mains valides de `c` que son set actif laisse vides. VDM 12 l.742 ; LDB 18 l.263 */
 export function mainsLibres(c: Combatant, cat: Catalogue): number {
   const cases = casesDeMain(c, cat), set = activeLoadout(c);
   return (cases.main && !set?.main ? 1 : 0) + (cases.secondaire && !set?.secondaire && !(set && setADeuxMains(c, set, cat)) ? 1 : 0);

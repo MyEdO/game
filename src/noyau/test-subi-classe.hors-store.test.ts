@@ -246,7 +246,7 @@ const sousUneQuantite = (n: Noeud): boolean => [...descenteVers(n)].some(({ o })
 const sousUnChoix = (n: Noeud): boolean => /\.options\[\d+]\.flow\b/.test(n.chemin);
 
 /** Ce qu'exigent du sujet les `si` au-dessus du nœud, lu en descendant son `chemin` dans son entrée : la Compétence d'une
- *  préparation, l'effet encore actif d'un objet déjà pris. */
+ *  préparation, l'effet encore actif d'un objet déjà pris, l'effet durable tenu. */
 function exigencesDuNoeud(n: Noeud): { skills: Combatant['skills']; activeEffects: ActiveEffect[] } {
   const conditions: Condition[] = [];
   for (const { o, cle } of descenteVers(n)) {
@@ -255,8 +255,9 @@ function exigencesDuNoeud(n: Noeud): { skills: Combatant['skills']; activeEffect
   }
   return {
     skills: conditions.flatMap((c) => (c.kind === 'skill' ? [{ id: c.id, ...(c.spec ? { spec: c.spec } : {}), characteristic: 'dexterite' as const, advances: 1 }] : [])),
-    activeEffects: conditions.flatMap((c) => (c.kind === 'has' && c.what === 'objet'
-      ? [{ label: c.ref.id, bonus: 0, duration: { scale: 'clock' as const, until: get().gameTime + 60 }, source: { kind: 'objet' as const, id: c.ref.id } }] : [])),
+    activeEffects: conditions.flatMap((c): ActiveEffect[] => (c.kind === 'has' && c.what === 'objet'
+      ? [{ label: c.ref.id, bonus: 0, duration: { scale: 'clock' as const, until: get().gameTime + 60 }, source: { kind: 'objet' as const, id: c.ref.id } }]
+      : c.kind === 'has' && c.what === 'effet' ? [{ label: c.effet, bonus: 0, duration: { scale: 'clock' as const, until: get().gameTime + 60 }, effectId: c.effet }] : [])),
   };
 }
 

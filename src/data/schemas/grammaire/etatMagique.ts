@@ -12,7 +12,7 @@ import { ptSchema } from '../defs-scenes/communs';
 /** Un phénomène présent au lieu : `dr`, le DR retenu dans la fourchette `[dr, drMax]` du phénomène, absent = sa borne
  *  basse ; `ventsDeMagie`, les Vents que le site réfracte, qui restreignent les seuls modificateurs `windRestricted` ; `case`, où il se
  *  dresse, pour le `radiusM` du phénomène ; `pose`, posé en jeu, il se passe de la règle optionnelle de son entrée ; `des` et
- *  `jusquA`, les minutes de jeu où il naît et où il cesse. VDM 14 l.223-229 */
+ *  `jusquA`, les minutes de jeu où il naît et où il cesse ; `remplace`, à venir, il ne naît que si l'un d'eux dure jusque-là (`lieuChange`). VDM 14 l.223-229 */
 const phenomeneDuLieuSchema = ref('phenomeneArcanique', {
   dr: nommerNoeud(z.number().int().optional(), { nom: 'DR retenu' }),
   ventsDeMagie: nommerNoeud(refs('domain').optional(), { nom: 'Vents réfractés' }),
@@ -20,6 +20,7 @@ const phenomeneDuLieuSchema = ref('phenomeneArcanique', {
   pose: nommerNoeud(z.literal(true).optional(), { nom: 'Posé en jeu' }),
   des: nommerNoeud(z.number().int().optional(), { nom: 'Naît à la minute' }),
   jusquA: nommerNoeud(z.number().int().optional(), { nom: 'Cesse à la minute' }),
+  remplace: nommerNoeud(refs('phenomeneArcanique', { min: 1 }).optional(), { nom: 'Naît de' }),
 });
 
 /** Le prisme de pouvoir posé au lieu : le Vent `vers` y reçoit ce que le lieu donne à `de`, et `de` ce qu'il donnait à

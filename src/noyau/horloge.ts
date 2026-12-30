@@ -73,10 +73,10 @@ import type { FragmentDeTables } from './tablesPosees';
  *  (avancerLeTemps, repos, voyages terrestre, fluvial et en mer, chantier naval) l'appelle. */
 export function creerActionsDAvanceeDHorloge(get: Get, set: SetDesClesReservees) {
   return {
-    avancerLHorloge: (minutes) => {
+    avancerLHorloge: (minutes, campeurs) => {
       doublerLaVieDesInvoques(get, set, minutes);
       daterLesPosesSansHeure(get, set);
-      const echeances = echeancesDuPas(get, minutes);
+      const echeances = echeancesDuPas(get, minutes, campeurs);
       const depuis = get().gameTime;
       arreterLesDefautsEchus(get, set, depuis + minutes);
       tenirLExpositionDesEtapes(get(), depuis + minutes);

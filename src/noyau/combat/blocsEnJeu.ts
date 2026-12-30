@@ -11,7 +11,7 @@ import { bandeTenue } from '../sieges';
 import { campDeLInvoque } from '../summonFlow';
 
 /** Les blocs adverses du groupe encore au combat (`blocsAdversesAuCombat`), où un invoqué renaîtra, ou, les ennemis à défaut, d'un acharné
- *  qui a encore qui frapper (`ciblesDeLAcharne`). SWC 06 l.85 ; VDM 12 l.891 */
+ *  qui a encore qui frapper (`ciblesDeLAcharne`). SWC 06 l.85 ; VDM 12 l.892 */
 export function adversesEnJeu(get: Get, battle: BattleState): CampDeLaRencontre[] {
   const attendus = new Set<Camp>((battle.reconstitutions ?? []).flatMap(({ respawn, cancelFlag }) =>
     (respawn && !(cancelFlag && get().flags[cancelFlag]) ? [blocDuCamp(battle, campDeLInvoque(battle, respawn.caster, respawn.summon.camp))] : [])));

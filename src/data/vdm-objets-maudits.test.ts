@@ -11,7 +11,7 @@ const byId = (id: string): TrappingData => {
 };
 const partsDe = (t: TrappingData) => t.qualities.map((q) => qualities.find((x) => x.id === q.id)?.malediction).filter((p) => p !== undefined);
 
-describe('objets maudits : le Bienfait et le Méfait vivent dans les Qualités (VDM 12 l.776-930)', () => {
+describe('objets maudits : le Bienfait et le Méfait vivent dans les Qualités (VDM 12 l.776-924)', () => {
   const MAUDITS = TRAPPINGS.filter((t) => t.qualities.some((q) => q.id === 'maudit'));
 
   it('chacun des onze porte un Méfait et un Bienfait, hors la fibule sans Bienfait (l.864)', () => {

@@ -306,7 +306,7 @@ describe('Les Tests préalables de « Graver une pierre d’ogham » (VDM 02 l.5
   });
 });
 
-describe('Une pierre de pouvoir est une Qualité (VDM 12 l.739-746)', () => {
+describe('Une pierre de pouvoir est une Qualité (VDM 12 l.738-745)', () => {
   const FICTIVE = 'pierre-fictive', LIER = 'lier-un-esprit-a-une-pierre-de-pouvoir';
   poserLeDataset('trappings', (livre) => [...livre, { ...livre.find((t) => t.id === 'rubis-igne')!, id: FICTIVE, label: 'Pierre fictive', qualities: [{ id: 'pierre-de-pouvoir', arg: 'vie' }] }] as never);
   const DOMAINES = { feu: ['l-egide-d-aqshy', 'corps-de-feu'], vie: ['almanach', 'chute-de-feuilles'] } as const;

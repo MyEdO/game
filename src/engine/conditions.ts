@@ -1260,7 +1260,7 @@ export function isMagicallyAsleep(c: Combatant): boolean {
 }
 
 /** Ce qu'un `testMod` lit du Test pour sa portée (`porteeDuTestMod`). */
-export type PorteeDuTest = Pick<EtatTestCtx, 'skill' | 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine' | 'menace'>;
+export type PorteeDuTest = Pick<EtatTestCtx, 'skill' | 'contexte' | 'psych' | 'vsGroups' | 'psychGroups' | 'domaine' | 'menace' | 'auToucher'>;
 
 /** La portée d'un `testMod`, passif ou effet actif. */
 type PorteeDuModificateur = Pick<Extract<GameOp, { op: 'testMod' }>, 'contexte' | 'saufContexte' | 'menace' | 'siVise'> & { skills?: readonly { readonly id: string; readonly spec?: string }[]; psychTypes?: readonly string[]; groupes?: readonly string[]; domains?: readonly string[] };
@@ -1581,6 +1581,8 @@ export function isMovementSkill(skill: string | undefined = undefined, cat: Cata
 export interface EtatTestCtx { skill?: RefDesignee; sense?: PairedSense; disease?: string; movement?: boolean; characteristic?: CharKey; attaque?: Exclude<PorteeDAssaut, 'all'>; contexte?: ContexteDeTest; psych?: string;
   /** Le Domaine d'une incantation (`JetDeTest.domaine`). */
   domaine?: string;
+  /** Il exige de toucher quelqu'un (`JetDeTest.auToucher`). */
+  auToucher?: true;
   /** Les Groupes de l'interlocuteur du Test (`FlowTest.vsGroups`). */
   vsGroups?: readonly string[];
   /** Le dieu que sert l'interlocuteur du Test (`culteDe`). LDB 40 l.83 */
@@ -1638,9 +1640,9 @@ function porteeAtteinte(c: Combatant, op: PorteeDUnPassif, ctx: EtatTestCtx, cat
 
 /** Ce que la portée d'un `testMod` de `c` lit de son jet `jet` ; `null` : un jet qui n'est pas un Test. */
 export function contexteDuJetDe(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat: Catalogue, monde?: () => ConditionCtx['monde']): EtatTestCtx | null {
-  const { teste, contexte, psych, domaine, menace, attaque, autrePartie, cadre } = jet;
+  const { teste, contexte, psych, domaine, menace, attaque, autrePartie, cadre, auToucher } = jet;
   return 'puissance' in teste ? null : {
-    skill: teste.skill, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, psych, domaine, menace, autrePartie, activite: cadre?.activite,
+    skill: teste.skill, characteristic: effectiveSkillCharKey(c, teste, undefined, cat), contexte, psych, domaine, menace, autrePartie, auToucher, activite: cadre?.activite,
     ...(attaque ? { attaque: attaque.mode, autrePartie: attaque.contre } : {}),
     get monde() { return monde?.(); },
   };
@@ -1680,10 +1682,10 @@ export function jetteDeuxFois(c: Combatant, jet: Omit<JetDeTest, 'porteur'>, cat
 }
 
 const OBJET_JOUE = 'objet/';
-/** Un objet consommé (`modificateurAuChoix`) a-t-il servi au jet de sources `sources` ? VDM 12 l.743 */
+/** Un objet consommé (`modificateurAuChoix`) a-t-il servi au jet de sources `sources` ? VDM 12 l.742 */
 export const objetJoueAuJet = (sources: readonly LigneDeSource[] | undefined): boolean => !!sources?.some((x) => x.cause?.startsWith(OBJET_JOUE));
 
-/** Le meilleur passif d'usage `auChoix` que `c` peut jouer au jet `jet` : son effet, ou l'objet tenu que ce jeu consomme (VDM 12 l.743), et la source qui l'y porte, de ce
+/** Le meilleur passif d'usage `auChoix` que `c` peut jouer au jet `jet` : son effet, ou l'objet tenu que ce jeu consomme (VDM 12 l.742), et la source qui l'y porte, de ce
  *  que le jet gagne avec un `testMod`, les Sorts sous leur pool, ou, faute d'un tel gain, de l'issue que donne un
  *  `issueDuTest` ; `null` sans l'un ni l'autre ; `tientUnObjet` : une main l'y tient (`bonusAuChoixDuJet`). PDTC 27 l.363 ; DSLF 018 l.51 ; DSLF 019 l.21, l.53 ; LDB 46 l.119 */
 export function modificateurAuChoix(c: Combatant, jet: JetDeTest, cat: Catalogue, tientUnObjet: boolean): (({ effet: ActiveEffect } | { objet: string }) & { source: LigneDeSource }) | null {
@@ -1843,18 +1845,18 @@ export function toursImposes(c: Combatant, cat: Catalogue): { op: Extract<GameOp
   });
 }
 
-/** Un adversaire de `c` tient-il debout dans `roster` ? VDM 12 l.891 */
+/** Un adversaire de `c` tient-il debout dans `roster` ? VDM 12 l.892 */
 const adversaireDebout = (c: Combatant, roster: readonly Combatant[], cat: Catalogue): boolean =>
   roster.some((x) => campOf(x) !== campOf(c) && !isInanimate(x) && !isOutOfAction(x, cat));
 
 /** L'attaque du plus proche que son tour impose à `c`, prise `parmi` ses adversaires ou toutes les créatures, celles-ci aussi sous un
  *  effet `acharne` quand nul adversaire ne tient dans `roster` : celle d'un
  *  effet, nommé (`toursImposes`), sinon celle de la Frénésie ; ou celle de l'adversaire désigné, tant qu'il tient debout dans
- *  `roster`. LDB 21 l.33 ; PDTC 27 l.383 ; LDB 49 l.85 ; VDM 12 l.875, l.891 */
-export function attaqueImposee(c: Combatant, cat: Catalogue, roster?: readonly Combatant[]): { parmi: 'adversaires' | 'tous' | 'allies' | 'designee'; designee?: string; acharne?: true; source?: NomDeDonnee } | undefined {
+ *  `roster`. LDB 21 l.33 ; PDTC 27 l.383 ; LDB 49 l.85 ; VDM 12 l.874, l.892 */
+export function attaqueImposee(c: Combatant, cat: Catalogue, roster?: readonly Combatant[]): { parmi: 'adversaires' | 'tous' | 'allies' | 'designee'; designee?: string; acharne?: true; proiesDAbord?: true; source?: NomDeDonnee } | undefined {
   const designee = effetsAgissants(c).find((e) => e.cibleDesignee !== undefined && !roster?.some((x) => x.id === e.cibleDesignee && isOutOfAction(x, cat)))?.cibleDesignee;
   const effets = toursImposes(c, cat).flatMap(({ op, source, auteur }) => (op.geste !== 'attaquer' || (op.parmi === 'designee' && (designee ?? auteur) === undefined) ? []
-    : [{ parmi: op.acharne && roster && !adversaireDebout(c, roster, cat) ? 'tous' as const : op.parmi, source, ...(op.acharne ? { acharne: true as const } : {}), ...(op.parmi === 'designee' ? { designee: designee ?? auteur } : {}) }]));
+    : [{ parmi: op.acharne && roster && !adversaireDebout(c, roster, cat) ? 'tous' as const : op.parmi, source, ...(op.acharne ? { acharne: true as const } : {}), ...(op.proiesDAbord ? { proiesDAbord: true as const } : {}), ...(op.parmi === 'designee' ? { designee: designee ?? auteur } : {}) }]));
   return effets.find((e) => e.parmi === 'allies') ?? effets.find((e) => e.parmi === 'tous') ?? effets.find((e) => e.parmi === 'designee') ?? effets[0] ?? (isFrenzied(c) ? { parmi: 'adversaires' } : undefined);
 }
 

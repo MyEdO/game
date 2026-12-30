@@ -2151,9 +2151,11 @@
           {
             "op": "amplifieLesLumieres",
             "rayonM": 20,
-            "plusM": 2
+            "plusM": 2,
+            "rayonEnLumiereM": 22
           }
-        ]
+        ],
+        "maison": "VDM 04 l.161 ne dit ni quelles Marques améliorent l’aura ni de combien. Valeur maison, révisable : celles qui font luire le porteur lui-même, telle l’Autoluminescence, portent l’aura 2 mètres plus loin, la seule distance que donne la Marque."
       },
       {
         "id": "marque-lumiere-autoluminescence",
@@ -2826,14 +2828,11 @@
         },
         "ops": [
           {
-            "op": "narrative",
-            "texte": "**Affinité métallique :** Vous gagnez le Talent *Numismate* (**WFJDR**, page 142), mais vous ne pouvez vous en servir que pour des objets faits en métal."
-          },
-          {
             "op": "grantTalent",
             "talent": {
               "id": "numismate"
-            }
+            },
+            "contexte": "objetEnMetal"
           }
         ]
       },
@@ -4097,7 +4096,8 @@
             "sansEcheance": true,
             "viseUneFlamme": {
               "rangeM": 20,
-              "max": 20
+              "max": 20,
+              "feuMaxM": 0.3
             },
             "flow": {
               "kind": "test",
@@ -4129,7 +4129,7 @@
             }
           }
         ],
-        "maison": "VDM 08 l.147 ne dit ni ce qu’est une « petite flamme » ni ce que coûte l’essai. Valeur maison, révisable : une flamme dont la lumière porte à 20 mètres au plus, celle d’une lanterne ; l’Action en combat, comme tout geste offert."
+        "maison": "VDM 08 l.147 ne dit ni ce qu’est une « petite flamme » ni ce que coûte l’essai. Valeur maison, révisable : une flamme dont la lumière porte à 20 mètres au plus, celle d’une lanterne, et, dans le décor, large de 30 centimètres au plus, celle d’une torche : ni un âtre ni un brasier ; l’Action en combat, comme tout geste offert."
       },
       {
         "id": "marque-ombres-fantasmatique",
@@ -5175,7 +5175,7 @@
             ]
           }
         ],
-        "maison": "VDM 10 l.143 ne dit ni quel feu compte ni jusqu’où monte la peine. Valeurs maison, révisables : toute flamme autre que la sienne ; six crans au plus."
+        "maison": "VDM 10 l.143 ne dit ni quel feu compte ni jusqu’où monte la peine. Valeurs maison, révisables : toute flamme autre que la sienne, dont le feu d’un campement ; six crans au plus."
       },
       {
         "id": "marque-feu-peau-luisante",
@@ -6071,7 +6071,7 @@
             ]
           }
         },
-        "maison": "« De nombreux jours » : ici 1d10 jours. Le livre ne chiffre pas l’odeur : ici +20 aux Tests d’odorat faits pour repérer celui qui la porte. Le matériel sent aussi, sans effet de jeu."
+        "maison": "« De nombreux jours » : ici 1d10 jours. Le livre ne chiffre pas l’odeur : ici +20 aux Tests d’odorat faits pour repérer celui qui la porte. Son matériel, qui le suit, sent avec lui : la même odeur, un seul +20."
       },
       {
         "id": "empote",
@@ -7914,14 +7914,6 @@
         "min": 97,
         "max": 98,
         "label": "Instabilité Modérée",
-        "ops": [
-          {
-            "op": "rollTable",
-            "table": {
-              "id": "vdm-deterioration-moderee"
-            }
-          }
-        ],
         "descRef": {
           "book": "vents-de-la-magie",
           "ch": "12",
@@ -7935,27 +7927,21 @@
               "sum": "a2a79407689c495e"
             }
           ]
-        }
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "vdm-deterioration-moderee"
+            }
+          }
+        ]
       },
       {
         "id": "mineure-deux-lancers",
         "min": 99,
         "max": 100,
         "label": "Deux lancers",
-        "ops": [
-          {
-            "op": "rollTable",
-            "table": {
-              "id": "vdm-deterioration-mineure"
-            }
-          },
-          {
-            "op": "rollTable",
-            "table": {
-              "id": "vdm-deterioration-mineure"
-            }
-          }
-        ],
         "descRef": {
           "book": "vents-de-la-magie",
           "ch": "12",
@@ -7969,7 +7955,21 @@
               "sum": "8117ca35ea8080c6"
             }
           ]
-        }
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "vdm-deterioration-mineure"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "vdm-deterioration-mineure"
+            }
+          }
+        ]
       }
     ]
   },
@@ -9546,7 +9546,8 @@
                         },
                         "facteur": -1
                       }
-                    }
+                    },
+                    "surLeBonusDEndurance": true
                   }
                 ]
               }
@@ -10731,14 +10732,6 @@
         "min": 91,
         "max": 92,
         "label": "Instabilité Mineure",
-        "ops": [
-          {
-            "op": "rollTable",
-            "table": {
-              "id": "vdm-deterioration-mineure"
-            }
-          }
-        ],
         "descRef": {
           "book": "vents-de-la-magie",
           "ch": "12",
@@ -10752,21 +10745,21 @@
               "sum": "29d1672902c85d94"
             }
           ]
-        }
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "vdm-deterioration-mineure"
+            }
+          }
+        ]
       },
       {
         "id": "moderee-renvoi-majeure",
         "min": 93,
         "max": 94,
         "label": "Instabilité Majeure",
-        "ops": [
-          {
-            "op": "rollTable",
-            "table": {
-              "id": "vdm-deterioration-majeure"
-            }
-          }
-        ],
         "descRef": {
           "book": "vents-de-la-magie",
           "ch": "12",
@@ -10780,27 +10773,21 @@
               "sum": "8aeb37ad329ea1b8"
             }
           ]
-        }
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "vdm-deterioration-majeure"
+            }
+          }
+        ]
       },
       {
         "id": "moderee-deux-lancers",
         "min": 95,
         "max": 98,
         "label": "Deux lancers",
-        "ops": [
-          {
-            "op": "rollTable",
-            "table": {
-              "id": "vdm-deterioration-moderee"
-            }
-          },
-          {
-            "op": "rollTable",
-            "table": {
-              "id": "vdm-deterioration-moderee"
-            }
-          }
-        ],
         "descRef": {
           "book": "vents-de-la-magie",
           "ch": "12",
@@ -10814,13 +10801,41 @@
               "sum": "8117ca35ea8080c6"
             }
           ]
-        }
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "vdm-deterioration-moderee"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "vdm-deterioration-moderee"
+            }
+          }
+        ]
       },
       {
         "id": "moderee-trois-lancers",
         "min": 99,
         "max": 100,
         "label": "Trois lancers",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "12",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "effets-de-deterioration-d-une-potion",
+              "secOcc": 2,
+              "row": "99–00",
+              "col": "Modérée",
+              "sum": "55d46cba69cd1683"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -10840,21 +10855,7 @@
               "id": "vdm-deterioration-moderee"
             }
           }
-        ],
-        "descRef": {
-          "book": "vents-de-la-magie",
-          "ch": "12",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "effets-de-deterioration-d-une-potion",
-              "secOcc": 2,
-              "row": "99–00",
-              "col": "Modérée",
-              "sum": "55d46cba69cd1683"
-            }
-          ]
-        }
+        ]
       }
     ]
   },
@@ -11060,7 +11061,8 @@
                         },
                         "facteur": -1
                       }
-                    }
+                    },
+                    "surLeBonusDEndurance": true
                   }
                 ]
               }
@@ -12105,14 +12107,6 @@
         "min": 87,
         "max": 88,
         "label": "Instabilité Mineure",
-        "ops": [
-          {
-            "op": "rollTable",
-            "table": {
-              "id": "vdm-deterioration-mineure"
-            }
-          }
-        ],
         "descRef": {
           "book": "vents-de-la-magie",
           "ch": "12",
@@ -12126,21 +12120,21 @@
               "sum": "29d1672902c85d94"
             }
           ]
-        }
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "vdm-deterioration-mineure"
+            }
+          }
+        ]
       },
       {
         "id": "majeure-renvoi-moderee",
         "min": 89,
         "max": 90,
         "label": "Instabilité Modérée",
-        "ops": [
-          {
-            "op": "rollTable",
-            "table": {
-              "id": "vdm-deterioration-moderee"
-            }
-          }
-        ],
         "descRef": {
           "book": "vents-de-la-magie",
           "ch": "12",
@@ -12154,21 +12148,21 @@
               "sum": "a2a79407689c495e"
             }
           ]
-        }
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "vdm-deterioration-moderee"
+            }
+          }
+        ]
       },
       {
         "id": "majeure-renvoi-extreme",
         "min": 91,
         "max": 92,
         "label": "Instabilité Extrême",
-        "ops": [
-          {
-            "op": "rollTable",
-            "table": {
-              "id": "vdm-deterioration-extreme"
-            }
-          }
-        ],
         "descRef": {
           "book": "vents-de-la-magie",
           "ch": "12",
@@ -12182,27 +12176,21 @@
               "sum": "a73164df6002cbc6"
             }
           ]
-        }
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "vdm-deterioration-extreme"
+            }
+          }
+        ]
       },
       {
         "id": "majeure-deux-lancers",
         "min": 93,
         "max": 96,
         "label": "Deux lancers",
-        "ops": [
-          {
-            "op": "rollTable",
-            "table": {
-              "id": "vdm-deterioration-majeure"
-            }
-          },
-          {
-            "op": "rollTable",
-            "table": {
-              "id": "vdm-deterioration-majeure"
-            }
-          }
-        ],
         "descRef": {
           "book": "vents-de-la-magie",
           "ch": "12",
@@ -12216,13 +12204,41 @@
               "sum": "8117ca35ea8080c6"
             }
           ]
-        }
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "vdm-deterioration-majeure"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "vdm-deterioration-majeure"
+            }
+          }
+        ]
       },
       {
         "id": "majeure-trois-lancers",
         "min": 97,
         "max": 98,
         "label": "Trois lancers",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "12",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "effets-de-deterioration-d-une-potion",
+              "secOcc": 2,
+              "row": "97–98",
+              "col": "Instabilité Majeure",
+              "sum": "55d46cba69cd1683"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -12242,21 +12258,7 @@
               "id": "vdm-deterioration-majeure"
             }
           }
-        ],
-        "descRef": {
-          "book": "vents-de-la-magie",
-          "ch": "12",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "effets-de-deterioration-d-une-potion",
-              "secOcc": 2,
-              "row": "97–98",
-              "col": "Instabilité Majeure",
-              "sum": "55d46cba69cd1683"
-            }
-          ]
-        }
+        ]
       },
       {
         "id": "majeure-mortel",
@@ -12505,7 +12507,8 @@
                         },
                         "facteur": -1
                       }
-                    }
+                    },
+                    "surLeBonusDEndurance": true
                   }
                 ]
               }
@@ -14268,14 +14271,6 @@
         "min": 85,
         "max": 86,
         "label": "Instabilité Mineure",
-        "ops": [
-          {
-            "op": "rollTable",
-            "table": {
-              "id": "vdm-deterioration-mineure"
-            }
-          }
-        ],
         "descRef": {
           "book": "vents-de-la-magie",
           "ch": "12",
@@ -14289,21 +14284,21 @@
               "sum": "29d1672902c85d94"
             }
           ]
-        }
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "vdm-deterioration-mineure"
+            }
+          }
+        ]
       },
       {
         "id": "extreme-renvoi-moderee",
         "min": 87,
         "max": 88,
         "label": "Instabilité Modérée",
-        "ops": [
-          {
-            "op": "rollTable",
-            "table": {
-              "id": "vdm-deterioration-moderee"
-            }
-          }
-        ],
         "descRef": {
           "book": "vents-de-la-magie",
           "ch": "12",
@@ -14317,21 +14312,21 @@
               "sum": "a2a79407689c495e"
             }
           ]
-        }
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "vdm-deterioration-moderee"
+            }
+          }
+        ]
       },
       {
         "id": "extreme-renvoi-majeure",
         "min": 89,
         "max": 90,
         "label": "Instabilité Majeure",
-        "ops": [
-          {
-            "op": "rollTable",
-            "table": {
-              "id": "vdm-deterioration-majeure"
-            }
-          }
-        ],
         "descRef": {
           "book": "vents-de-la-magie",
           "ch": "12",
@@ -14345,27 +14340,21 @@
               "sum": "8aeb37ad329ea1b8"
             }
           ]
-        }
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "vdm-deterioration-majeure"
+            }
+          }
+        ]
       },
       {
         "id": "extreme-deux-lancers",
         "min": 91,
         "max": 94,
         "label": "Deux lancers",
-        "ops": [
-          {
-            "op": "rollTable",
-            "table": {
-              "id": "vdm-deterioration-extreme"
-            }
-          },
-          {
-            "op": "rollTable",
-            "table": {
-              "id": "vdm-deterioration-extreme"
-            }
-          }
-        ],
         "descRef": {
           "book": "vents-de-la-magie",
           "ch": "12",
@@ -14379,13 +14368,41 @@
               "sum": "8117ca35ea8080c6"
             }
           ]
-        }
+        },
+        "ops": [
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "vdm-deterioration-extreme"
+            }
+          },
+          {
+            "op": "rollTable",
+            "table": {
+              "id": "vdm-deterioration-extreme"
+            }
+          }
+        ]
       },
       {
         "id": "extreme-trois-lancers",
         "min": 95,
         "max": 96,
         "label": "Trois lancers",
+        "descRef": {
+          "book": "vents-de-la-magie",
+          "ch": "12",
+          "parts": [
+            {
+              "kind": "cellule",
+              "sec": "effets-de-deterioration-d-une-potion",
+              "secOcc": 2,
+              "row": "95–96",
+              "col": "Extrême",
+              "sum": "55d46cba69cd1683"
+            }
+          ]
+        },
         "ops": [
           {
             "op": "rollTable",
@@ -14405,21 +14422,7 @@
               "id": "vdm-deterioration-extreme"
             }
           }
-        ],
-        "descRef": {
-          "book": "vents-de-la-magie",
-          "ch": "12",
-          "parts": [
-            {
-              "kind": "cellule",
-              "sec": "effets-de-deterioration-d-une-potion",
-              "secOcc": 2,
-              "row": "95–96",
-              "col": "Extrême",
-              "sum": "55d46cba69cd1683"
-            }
-          ]
-        }
+        ]
       },
       {
         "id": "extreme-mortel",
@@ -45338,6 +45341,79 @@
     ]
   },
   {
+    "id": "humeur-de-l-idole",
+    "type": "tables",
+    "kind": "tiree",
+    "label": "Humeur de l’idole sauvage",
+    "source": {
+      "book": "lords-of-stone-and-steel",
+      "page": 87,
+      "note": "LSS 55 l.45"
+    },
+    "maison": "Le livre dit ce que fait l’Idole livrée à elle-même, sans dire à quelle cadence : à chaque Round, quatre fois sur dix elle se bat avec les siens, trois fois elle fracasse la porte, la cloison ou le décor le plus proche, de ceux que renverse un char à vapeur, et trois fois elle se jette sur la plus proche de ses proies, ou à défaut sur la créature la plus proche. #6925",
+    "die": {
+      "n": 1,
+      "sides": 10
+    },
+    "entries": [
+      {
+        "id": "humeur-calme",
+        "min": 1,
+        "max": 4,
+        "label": "Elle se bat avec les siens",
+        "ops": []
+      },
+      {
+        "id": "humeur-fracas",
+        "min": 5,
+        "max": 7,
+        "label": "Elle fracasse ce qui l’entoure",
+        "ops": [
+          {
+            "op": "porteDuDecor",
+            "geste": "briser",
+            "renverse": [
+              "porte",
+              "cloture-en-clayonnage",
+              "mur-en-bois",
+              "mantelet-de-bois",
+              "mur-a-ossature-en-bois",
+              "palissade-de-pieux",
+              "mur-en-pierres-seches"
+            ],
+            "abat": [
+              "barriere",
+              "cloture",
+              "palissade",
+              "haie-vive",
+              "haie-de-buis",
+              "if-taille",
+              "ronces-noires",
+              "plante-pot",
+              "epouvantail",
+              "barricade-de-fortune"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "humeur-attaque",
+        "min": 8,
+        "max": 10,
+        "label": "Elle se jette sur sa proie",
+        "ops": [
+          {
+            "op": "tourImpose",
+            "geste": "attaquer",
+            "parmi": "tous",
+            "proiesDAbord": true,
+            "durationRounds": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "reaction-de-l-idole",
     "type": "tables",
     "kind": "tiree",
@@ -45438,9 +45514,40 @@
         },
         "ops": [
           {
+            "op": "allegeance",
+            "conduite": "soi",
+            "contre": true
+          },
+          {
             "op": "tourImpose",
             "geste": "attaquer",
-            "parmi": "tous"
+            "parmi": "tous",
+            "proiesDAbord": true
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onRoundStart",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "rollTable",
+                        "table": {
+                          "id": "humeur-de-l-idole"
+                        },
+                        "rangee": "humeur-fracas"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           },
           {
             "op": "atExpiry",
@@ -45493,9 +45600,40 @@
         },
         "ops": [
           {
+            "op": "allegeance",
+            "conduite": "soi",
+            "contre": true
+          },
+          {
             "op": "tourImpose",
             "geste": "attaquer",
-            "parmi": "tous"
+            "parmi": "tous",
+            "proiesDAbord": true
+          },
+          {
+            "op": "effetsDeclenches",
+            "effects": [
+              {
+                "trigger": "onRoundStart",
+                "on": "soi",
+                "flow": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "rollTable",
+                        "table": {
+                          "id": "humeur-de-l-idole"
+                        },
+                        "rangee": "humeur-fracas"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
           },
           {
             "op": "atExpiry",

@@ -343,7 +343,7 @@ function payerLesOptions({ get, set, cat, caster, spell, res, targets, renonce, 
 }
 
 /** Le lanceur emploie son composant, la malepierre qu'il porte et le parchemin qu'il lit ; rend `true` quand un composant a servi.
- *  LDB 46 l.111, l.113, l.173 ; ADE II 04 l.418-424, l.465 ; VDM 02 l.163-165 ; VDM 12 l.61-69, l.743 */
+ *  LDB 46 l.111, l.113, l.173 ; ADE II 04 l.418-424, l.465 ; VDM 02 l.163-165 ; VDM 12 l.61-69, l.742 */
 function employerLesComposants({ get, set, cat, caster, spell, res, isSort, composantEngage, reglages, lignes }: Lancement): boolean {
   if (reglages.garanti) return false;
   const composant = isSort && (spell.lecture !== undefined || composantEngage || (!objetAuLieuDuComposant(caster, res.sources, !!get().battle, cat) && useSpellComponent(caster, spell.id, lignes, cat, get())));

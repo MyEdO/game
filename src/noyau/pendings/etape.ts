@@ -180,6 +180,7 @@ export interface CascadeStepMeta {
     | [import('../../data/schemas/grammaire/reference').TrappingRef]
     | readonly (readonly string[])[]
     | import('./test').TestDeScene
+    | import('./test').TestRetenu
     | import('./testEtendu').TestEtendu
     | import('./testEtendu').PorteAEnfoncer
     | import('./testEtendu').TestDeChacun
@@ -408,6 +409,8 @@ export interface CascadeStepMeta {
   travail?: Extract<Effect, { type: 'confierUneActivite' | 'seFaireAider' }>;
   /** Ce que joue le Test de scène de l'étape (`openSkillTest`), une fois validé. */
   testDeScene?: import('./test').TestDeScene;
+  /** Le Test réussi que l'étape, une garde, retient (`passerLesGardes`). VDM 12 l.318 */
+  retenu?: import('./test').TestRetenu;
   /** Le Test étendu dont l'étape `testEtendu` joue un Round (`testsDeScene.ts`). LDB 12 l.170-185 */
   testEtendu?: import('./testEtendu').TestEtendu;
   /** Le Test étendu de chacun dont l'issue `testDeChacun` joue la suite. LRC 093 l.61 */

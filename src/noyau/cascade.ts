@@ -924,7 +924,7 @@ function nomDuPorteurDeTrace(s: Jeu, id: string): PlayerText | null {
 type TraceDeJet = { entree: EntreeDuJournal; porteur?: string };
 
 /** L'entrée du dé nu `result` de l'étape `step`, porté par `nom`. */
-function entreeDuDeNu(step: CascadeStep, { roll, total }: NonNullable<CascadeDeDecl['result']>, { unite, seuil, auMJ }: CascadeDeDecl, nom: PlayerText | null): EntreeDuJournal {
+function entreeDuDeNu(step: CascadeStep, { roll, total }: NonNullable<CascadeDeDecl['result']>, { unite, seuil, auMJ }: Pick<CascadeDeDecl, 'unite' | 'seuil' | 'auMJ'>, nom: PlayerText | null): EntreeDuJournal {
   return { sorte: 'de', nom, ...(step.label ? { libelle: step.label } : {}), roll, total, ...(unite ? { unite } : {}), ...(seuil ? { seuil } : {}), ...(auMJ ? { auMJ } : {}) };
 }
 
@@ -975,6 +975,11 @@ function unwitnessedTraceLines(get: Get, step: CascadeStep, unwitnessed: boolean
   // journal pour SEULE surface. Le total (et son unité) y figure : c'est lui qui fait la conséquence.
   if (unwitnessed && !step.participants && step.de?.result) {
     out.push({ entree: entreeDuDeNu(step, step.de.result, step.de, nomDuPas) });
+  }
+  // DÉ DE TABLE : même règle, le dé naturel puis le total que ses modificateurs en font. #6925
+  if (unwitnessed && !step.participants && step.table?.result) {
+    const { roll, die: total } = step.table.result;
+    out.push({ entree: entreeDuDeNu(step, { roll, total }, step.table, nomDuPas) });
   }
   return out;
 }
@@ -2408,6 +2413,12 @@ function avancerDepuis(get: Get, set: Set, suiteDeLaCloture: SuiteDeLaCloture | 
   }
 }
 
+/** Le dé nu ou de table de l'étape `st`, parmi `steps`, est-il tombé sans qu'aucune fenêtre le montre ? Le jet gardé de deux est déjà dit par
+ *  l'étape qui l'a fait garder. MSRC 17 l.307 ; #6925 */
+const deTombeSansTemoin = (get: Get, steps: readonly CascadeStep[], st: CascadeStep): boolean =>
+  !!(st.de?.result ?? st.table?.result) && (deNuDOffice(get(), st) || !surfaceDeLEtapeA(get, st, porteurDe(st)))
+  && !steps.some((x) => x.deuxJets?.etape.id === st.id);
+
 /** Sentinelle « le socle a franchi l'étape lui-même, il reste du chemin » — distincte de `null` (on
  *  rend la main à la fenêtre) et d'une cascade finalisée. */
 const ENCORE = Symbol('cascade.encore');
@@ -2434,7 +2445,7 @@ function avanceUnPas(get: Get, set: Set, suiteDeLaCloture: SuiteDeLaCloture | un
   // (`surfaceOf(porteurDe)`), jamais d'un champ d'étape : rien n'entre dans la sauvegarde.
   // Un DÉ NU (#1508) posé d'office se lit à la MÊME condition, mais pas à la même interaction : une
   // fois tiré il n'est plus `'de'` (son `result` est là), donc c'est le PORTEUR DE DÉ qui le dit.
-  const dOffice = !!cur && (stepInteraction(cur) === 'jet' || !!cur.de?.result) && (deNuDOffice(get(), cur) || !surfaceDeLEtapeA(get, cur, porteurDe(cur)));
+  const dOffice = !!cur && (deTombeSansTemoin(get, steps, cur) || (stepInteraction(cur) === 'jet' && !surfaceDeLEtapeA(get, cur, porteurDe(cur))));
   if (cur) {
     // Une séquence que le pilote immédiat a parquée garde la surface de rangées DÉCLARÉE à son lancement.
     const r = commitStep(get, set, steps, p.cursor, { seq, purpose: p.purpose, liveMerge: true, unwitnessed: dOffice, rowSurface: p.piloteImmediat?.rowSurface, suiteDeLaCloture }); // liveMerge : préserve les appends d'une conséquence foldée
@@ -2755,8 +2766,8 @@ function piloteImmediat(
     }
     // Jet POSÉ PAR CE PILOTE : aucune fenêtre ne s'ouvrira dessus — le goulot (`commitStep`) en dérive
     // sa ligne de dé. Une étape qui ARRIVE déjà résolue (jet montré ailleurs) n'en reçoit pas, sauf une bande : ses rangées
-    // nées roulées (`surfaceRow`) n'ont que la fenêtre de leur bande.
-    let unwitnessed = !!st.participants;
+    // nées roulées (`surfaceRow`) n'ont que la fenêtre de leur bande, et un dé posé d'office n'en a eu aucune.
+    let unwitnessed = !!st.participants || deTombeSansTemoin(get, cur, st);
     if (st.target != null && !st.result) {
       const result = etapeJetee(st);
       cur = cur.map((x, k) => (k === i ? { ...x, result } : x));
@@ -2768,6 +2779,7 @@ function piloteImmediat(
       const table = liveTableDecl(get(), cur[i]); // même composition de déclaration que la modale
       const rolled = tirageDeTable(table, get);
       cur = cur.map((x, k) => (k === i ? tableStepResolved(x, table, rolled, get) : x));
+      unwitnessed = true;
     }
     // DÉ NU posé PAR CE PILOTE (#1508) : aucune fenêtre ne s'ouvrira dessus — comme pour un jet, le
     // goulot (`commitStep`) en dérive sa ligne de dé.

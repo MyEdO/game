@@ -23,7 +23,7 @@ import {
   traitInstanceSchema,
 } from '../../grammaire/reference';
 import { affinerAvecCatalogues, ref, refOuSpec, refs, type LecturesDuRaffinement } from '../../grammaire/ref';
-import { DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
+import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
 import { estObjet } from '../../../../lib/objet.mjs';
 import { cleDuTrait } from '../../../../engine/statEntry';
 import { provenanceDeValeurSchema } from '../../grammaire/route';
@@ -180,6 +180,8 @@ const champs = {
     carriere: ref('career', { niveau: nommerNoeud(z.number().int().min(1).max(4), { nom: 'niveau' }) }).optional(),
     /** LDB 85 l.112 */
     competenceDuCavalier: refOuSpec('skill').optional(),
+    /** Les Groupes qu'elle attaque de préférence (`estSaProie`, `engine/psychology.ts`). LSS 55 l.45 */
+    proies: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }).optional(),
     /** AA 09 l.157 */
     dompteurSeul: z.literal(true).optional(),
     specialisationDeDressage: specialisationDeDressageSchema.optional(),
@@ -285,6 +287,7 @@ const doc = document(
       label: 'Compétence exigée du cavalier',
       hint: 'Monture belliqueuse : elle n’accepte qu’un cavalier qui possède cette Compétence',
     },
+    proies: { label: 'Proies préférées', hint: 'Livrée à elle-même, elle s’en prend d’abord à ces Groupes ; vide, elle ne préfère personne' },
     dompteurSeul: { label: 'N’accepte que son dompteur', hint: 'Léguée, elle refuse en selle son nouveau maître' },
   },
   {

@@ -544,7 +544,7 @@ export function ouvrirEntreLesCibles(get: Get, set: SetFn, caster: Combatant, la
 export function conclureLInscription(caster: Combatant, { uid, sort }: NonNullable<PendingMiscastStep['inscription']>, reussie: boolean, a: EntreeDuJournal[], cat: Catalogue): void {
   const ecrit = caster.items?.find((i) => i.uid === uid);
   if (!ecrit) return;
-  const parLEsprit = !!ecrit.etat?.esprit; // VDM 12 l.745
+  const parLEsprit = !!ecrit.etat?.esprit; // VDM 12 l.744
   if (parLEsprit && !reussie) return;
   if (!reussie) return retirerLesUnites(caster, { [uid]: 1 }, a, { entite: { kind: 'sort', id: sort.id } }, cat);
   if (parLEsprit) ecrit.sortRetenu = sort.id;

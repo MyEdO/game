@@ -61,7 +61,7 @@ const niveauBorne = (t: Pick<TalentInstance, 'talentId' | 'times'>, cat: Catalog
 
 /** Un Talent octroyé ; `enPlus`, les niveaux gagnés, qu'il soit possédé ou non ; `sAjoute`, un niveau en plus de ceux qu'il a,
  *  octroyé à qui n'en a aucun, chaque octroi compté ; `lancement`, le lancer qui l'octroie. LDB 42 l.136 ; LSS 41 l.77 ; DPG 34 l.45 */
-type Octroi = RefDesignee & { enPlus?: number; sAjoute?: true; lancement?: string };
+type Octroi = RefDesignee & { enPlus?: number; sAjoute?: true; lancement?: string } & Pick<TalentInstance, 'contexte'>;
 
 /** Ce que les Talents `talents`, au niveau borné (`niveauBorne`), ajoutent au profil de leur porteur : la somme de leurs
  *  `charMod` et celle de leurs `moveMod` passifs. LDB 10 l.18 ; EDO 11 l.15 */
@@ -111,7 +111,7 @@ function talentsSuspendusParUnPassif(c: Pick<PorteurDeTalents, 'diseases' | 'act
 
 /** Les Talents que des ops passives octroient par `grantTalent`. */
 const octroisDesOps = (ops: readonly OpPassive[]): Octroi[] => ops.flatMap((op) => (op.op === 'grantTalent'
-  ? [{ id: op.talent.id, ...(op.talent.spec ? { spec: op.talent.spec } : {}), ...(typeof op.enPlus === 'number' ? { enPlus: op.enPlus } : {}), ...('sAjoute' in op && op.sAjoute ? { sAjoute: true as const } : {}) }] : []));
+  ? [{ id: op.talent.id, ...(op.talent.spec ? { spec: op.talent.spec } : {}), ...(typeof op.enPlus === 'number' ? { enPlus: op.enPlus } : {}), ...('sAjoute' in op && op.sAjoute ? { sAjoute: true as const } : {}), ...(op.contexte ? { contexte: op.contexte } : {}) }] : []));
 
 /** Les entrées du dataset `cle` dont le passif octroie un Talent, par catalogue : leurs octrois, par id. */
 const octroisDuDataset = (cle: 'traits' | 'talents') => memoParIdentite((cat: Catalogue): ReadonlyMap<string, readonly Octroi[]> =>
@@ -184,8 +184,9 @@ function collecterLesTalents<T extends Pick<TalentInstance, 'talentId' | 'spec'>
   ];
   const plus = octrois.filter((o) => o.enPlus), simples = octrois.filter((o) => !o.enPlus), enSus: Octroi[] = [];
   const portes: (T | TalentInstance)[] = [...own];
-  for (const o of [...simples.filter(({ sAjoute }) => !sAjoute), ...simples.filter(({ sAjoute }) => sAjoute), ...plus]) {
-    if (!portes.some((t) => t.talentId === o.id && memeSpecialisation(t.spec, o.spec))) portes.push({ talentId: o.id, spec: o.spec, times: o.enPlus ? 0 : 1 });
+  const [bornes, entiers] = [true, false].map((borne) => simples.filter(({ sAjoute, contexte }) => !sAjoute && !!contexte === borne));
+  for (const o of [...entiers, ...bornes, ...simples.filter(({ sAjoute }) => sAjoute), ...plus]) {
+    if (!portes.some((t) => t.talentId === o.id && memeSpecialisation(t.spec, o.spec))) portes.push({ talentId: o.id, spec: o.spec, times: o.enPlus ? 0 : 1, ...(o.contexte ? { contexte: o.contexte } : {}) });
     else if (o.sAjoute) enSus.push(o);
   }
   if (!plus.length && !enSus.length && !parUnEffet && !parUnPassif.size) {
@@ -237,13 +238,13 @@ const circonstanceTenue: Record<CirconstanceDuTest, (c: Combatant, q: SujetDeLaL
 
 /** Le `match` de la ligne « Tests » d'un Talent porté à la spécialisation `spec` vise-t-il le Test `q` ? Seul juge :
  *  `niveauxAuDR`, `sourcesDAvantage` et `talentQuiDispense` le lisent. `whenHolds` évalue la Condition `when` pour le porteur `c`, que le moteur
- *  ne résout pas (règle 3 d'AGENTS.md). `c` porte le Talent `t`, dont il compte l'usage de séance (`apresLUsage`).
- *  LDB 10 l.19 ; CRB 021 l.105, l.366, l.514, l.612, l.688 */
+ *  ne résout pas (règle 3 d'AGENTS.md). `c` porte le Talent `t`, dont il compte l'usage de séance (`apresLUsage`), et dont le
+ *  `contexte` borne tous ses matchs et tranche ceux que la table jugeait (`manual`). VDM 05 l.154 ; LDB 10 l.19 ; CRB 021 l.105, l.366, l.514, l.612, l.688 */
 export function matchApplies(
-  m: NonNullable<EntreeDuDataset<'talents'>['test']>['matches'][number], c: Combatant, t: Pick<TalentInstance, 'talentId' | 'spec'>,
+  m: NonNullable<EntreeDuDataset<'talents'>['test']>['matches'][number], c: Combatant, t: Pick<TalentInstance, 'talentId' | 'spec' | 'contexte'>,
   q: SujetDeLaLigneTests, whenHolds: JugeDesConditions, cat: Catalogue,
 ): boolean {
-  if (m.manual) return false;
+  if (t.contexte ? !contexteTenu(t.contexte, q, cat) : m.manual) return false;
   if (m.apresLUsage && usagesDeSeancePris(c, { id: t.talentId, spec: t.spec }) === 0) return false;
   if (m.menaceDeLInstance && (q.menace === undefined || t.spec !== q.menace)) return false;
   if (m.siAugmentee && !c.skills.some((s) => s.advances > 0 && q.skill !== undefined && refCouvre(q.skill, s))) return false;

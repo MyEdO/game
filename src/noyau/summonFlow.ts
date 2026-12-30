@@ -260,7 +260,7 @@ function naitreDAbord(get: Get, set: SetFn, caster: Combatant, summon: Invocatio
 export const zoneDuSort = (s: Pick<Jeu, 'battle' | 'scene'>, caster: Pick<Combatant, 'id'>, sort: string): BattleZone | undefined => zonesEnJeu(s).find((z) => isFromSpell(z, sort, caster.id));
 
 /** Fait durer jusqu'à `jusqua` au moins la zone du Sort `sort` de `caster`, et rend son milieu ; absente, elle se pose d'abord sur `centre`,
- *  à la taille que son Sort lui donne : l'Activité qui accomplit le Rituel l'a tracée. VDM 02 l.627, l.632, l.769-777 ; valeur maison, #6925 */
+ *  à la taille que son Sort lui donne : l'Activité qui accomplit le Rituel l'a tracée. VDM 02 l.626, l.632, l.769-777 ; valeur maison, #6925 */
 export function tenirLaZone(get: Get, set: SetFn, caster: Combatant, sort: string, centre: Pt, jusqua: number | undefined): Pt | undefined {
   const cat = get().catalogue;
   if (!zoneDuSort(get(), caster, sort)) {
