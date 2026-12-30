@@ -1,7 +1,7 @@
 /** Les phrases des ops : les entreprises et les organisations. */
 import { t } from '../../../../i18n';
 import { refLabel } from '../../../../data/schemas/catalogue/libelles';
-import { libelleDeLaRangee, marqueNommee, ouLesLibelles, sourceNommee } from '../noms';
+import { marqueNommee, ouLesLibelles, sourceNommee } from '../noms';
 import { humanizeFormula } from '../nombres';
 import { avecSigne } from '../../../../lib/avecSigne';
 import type { MotsDesOps } from '../../humanize';
@@ -41,10 +41,10 @@ export const MOTS_DE_L_ENTREPRISE = {
     : o.deNiveauSuivant ? t('codex.op.sourceInventee.deNiveauSuivant') : t('codex.op.sourceInventee'))
     + (o.jusqua ? t(`codex.op.jusqua.${o.jusqua}`) : ''),
   suiteDEvenement: (o, cat) => t(o.apres ? 'codex.op.suiteDEvenement.apres' : o.moment === 'chaqueInterlude' ? 'codex.op.suiteDEvenement.interlude' : o.duTireur ? 'codex.op.suiteDEvenement.duTireur' : 'codex.op.suiteDEvenement', {
-    rangee: libelleDeLaRangee(o.rangee, cat),
+    rangee: refLabel('effectTableRows', { id: o.rangee }, undefined, cat),
     table: o.apres ? refLabel('effectTables', o.apres, undefined, cat) : '',
   }),
-  suiteLevee: (o, cat) => t('codex.op.suiteLevee', { rangee: libelleDeLaRangee(o.rangee, cat) }),
+  suiteLevee: (o, cat) => t('codex.op.suiteLevee', { rangee: refLabel('effectTableRows', { id: o.rangee }, undefined, cat) }),
   faveurRabaissee: () => t('codex.op.faveurRabaissee'),
   modDeGain: (o) => t('codex.op.modDeGain', { mod: avecSigne(o.mod) }),
 } satisfies Partial<MotsDesOps>;

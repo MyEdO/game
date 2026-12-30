@@ -59,7 +59,7 @@ describe('marchand.troquer', () => {
     expect(banc.getState().refus?.raison).toMatchObject({ motif: 'trocExige', objet: 'Dague', dispo: 1 });
   });
 
-  it('un paquet de munitions se cède à l’unité : entamé, il ne suffit pas ; deux se complètent et laissent leur reste (LDB 62 l.115, MyEdO/game#5571)', () => {
+  it('un paquet de munitions se cède à l’unité : entamé, il ne suffit pas ; deux se complètent et laissent leur reste (LDB 62 l.113, MyEdO/game#5571)', () => {
     const paquets = (...unites: number[]): Combatant => ({ ...(tousLesHerosDeScenario(idsDeTest)[0] as Combatant), loadouts: undefined, weapons: [], items: unites.map((qty) => ({ ...objetDeTest('fleche'), qty })) });
     const fleches = () => banc.getState().party[0].items!.filter((i) => i.trappingId === 'fleche').map((i) => i.qty);
     const contreUnPaquet = (hero: Combatant) => {
@@ -107,7 +107,7 @@ describe('hors commerce — VENTE et TROC refusés, avec leur raison', () => {
     expect(sellRefusal(itemFromTrappingById('hallebarde', idsDeTest)!, findTrappingById)).toBeNull(); // contre-épreuve
   });
 
-  it('VENTE : une instance PRÉ-VALUÉE reste vendable (Carte marine, MDG 15 l.289)', () => {
+  it('VENTE : une instance PRÉ-VALUÉE reste vendable (Carte marine, MDG 80 l.27)', () => {
     const carte = itemFromTrappingById('carte-marine', idsDeTest)!;
     expect(sellRefusal(carte, findTrappingById)).not.toBeNull(); // sans valeur d'instance : rien à vendre
     carte.valeurDeMarche = { gold: 4, silver: 0, brass: 0 };

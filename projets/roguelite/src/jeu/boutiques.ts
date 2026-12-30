@@ -108,7 +108,7 @@ const armuresRapidesPortees = (h: Pick<Heros, 'c'>): ItemInstance[] =>
   (h.c.items ?? []).filter((i) => i.kind === 'armor' && i.equipped && !!i.trappingId && armureRapideDe(i.trappingId) === i.trappingId);
 /** Les armures que le héros garde en revêtant `neuve` : celles d'une pièce qu'il porte sans conflit de couche avec elle
  *  (`equipConflicts`), une armure Flexible sous une autre qui ne l'est pas ; le reste de son armure est laissé au forgeron.
- *  LDB 63 l.74 ; CRB 087 l.26 ; MyEdO/game#4208 */
+ *  LDB 63 l.72 ; CRB 087 l.26 ; MyEdO/game#4208 */
 function gardeesSous(h: Pick<Heros, 'c'>, neuve: GabaritDObjet): ItemInstance[] {
   const portees = armuresRapidesPortees(h);
   const conflits = new Set(equipConflicts({ items: portees }, neuve).map((i) => i.uid));
@@ -266,7 +266,7 @@ export function acheterUneArme(e: PartieDuRoguelite, id: string, armeId: string,
 }
 
 /** L'arme de tir `neuve` va-t-elle en main secondaire du set de tir, à côté de celle que tient sa main principale
- *  (`tenue`) ? Seulement pour qui manie deux armes, les deux tenables d'une main (`tenableEnMainSecondaire`). LDB 14 l.138 */
+ *  (`tenue`) ? Seulement pour qui manie deux armes, les deux tenables d'une main (`tenableEnMainSecondaire`). LDB 14 l.136 */
 function secondeArmeDeTir(h: Heros, tenue: string | undefined, neuve: ItemInstance): boolean {
   const principale = objetDe(h, tenue);
   return !!principale && manieDeuxArmes(h) && tenableEnMainSecondaire(principale) && tenableEnMainSecondaire(neuve);
@@ -336,7 +336,7 @@ function essaiDeLArmure(e: PartieDuRoguelite, h: Heros, armureId: string) {
   const essai = gabaritDObjet(armureId)!;
   const gardees = gardeesSous(h, essai);
   const dr = drPerdusSousLesPieces(h.c, [...gardees, essai]);
-  if (dr) return `${offre.label} : −${dr} DR à ses Tests d’Incantation.`; // LDB 46 l.150-152 ; CRB 070 l.143
+  if (dr) return `${offre.label} : −${dr} DR à ses Tests d’Incantation.`; // LDB 46 l.153-155 ; CRB 070 l.143
   return { offre, gardees };
 }
 

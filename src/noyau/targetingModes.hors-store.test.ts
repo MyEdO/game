@@ -39,9 +39,9 @@ const CAT = catalogueDeTest({
   'sizes.json': { id: 'sizes', type: 'sizes', label: 'Tailles de la fixture', value: {},
     provenanceDeLaValeur: { maison: 'Fixture de ciblage.' }, blessures: BLESSURES_DU_BANC, cranCRB: TAILLES, compteAuSurnombre: TAILLES, shipboardEnc: TAILLES, vehicleEnc: TAILLES, footprintSide: TAILLES },
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
-    { id: 'combat-croisee-melee-difficulte', type: 'reglesOptionnelles', label: 'Couvert de test', ref: 'LDB 14 l.86',
+    { id: 'combat-croisee-melee-difficulte', type: 'reglesOptionnelles', label: 'Couvert de test', citation: 'LDB 14 l.86',
       group: 'Combat', kind: 'mode', default: 'tresDifficile', options: ['intermediaire', 'tresDifficile'] },
-    { id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation du test', ref: 'VDM 02 l.5-7',
+    { id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation du test', citation: 'VDM 10 l.5-7',
       group: 'Magie', kind: 'flag', default: false },
   ],
   'surincantation.json': TABLES_DE_SURINCANTATION,
@@ -203,13 +203,12 @@ describe('candidates des modes à liste', () => {
     const etat = banc.getState();
     const repli = CAT;
     const id = 'fougue-privee-de-ciblage';
-    const sansFougue = catalogueDeTest(livreDe(CAT));
+    const psychologie = {
+      id, type: 'psychology', label: 'Fougue de ciblage', marqueCouleur: '#c0301e', desc: 'Psychologie de test.', source: { book: 'livre-de-test', page: 1 }, rendu: null,
+    } as const;
+    const sansFougue = catalogueDeTest({ ...livreDe(CAT), 'psychology.json': [psychologie] });
     const avecFougue = catalogueDeTest({
-      ...livreDe(CAT),
-      'psychology.json': [{
-        id, type: 'psychology', label: 'Fougue de ciblage', marqueCouleur: '#c0301e', desc: 'Psychologie de test.', source: { book: 'livre-de-test', page: 1 }, rendu: null,
-        passive: [{ op: 'grantFreeAttack', weapon: 'held', when: 'available' }],
-      }],
+      ...livreDe(CAT), 'psychology.json': [{ ...psychologie, passive: [{ op: 'grantFreeAttack', weapon: 'held', when: 'available' }] }],
     });
     hero.psychState = [{ type: id }];
     expect(entreeDe('psychologies', id, repli)).toBeUndefined();
@@ -252,7 +251,7 @@ describe('candidates des modes à liste', () => {
   });
 });
 
-// LDB 85 l.387 ; LDB 14 l.155.
+// LDB 85 l.387 ; LDB 14 l.153.
 describe('réticule du Piétinement', () => {
   it('le réticule nomme Corps à corps (Bagarre), la Spé que le jet tire', () => {
     const { hero, e1 } = combat();
@@ -410,7 +409,7 @@ describe('porte de clic — elle laisse passer l’infaisable pour qu’il soit 
 });
 
 /**
- * MODE DISSIPATION (LDB 46 l.158-162) — la cible du clic est le PORTEUR du Sort, jamais un adversaire
+ * MODE DISSIPATION (LDB 46 l.161-165) — la cible du clic est le PORTEUR du Sort, jamais un adversaire
  * à frapper (spec HUD §1d). Le SORT reste un paramètre : commit direct quand le porteur n'en porte
  * qu'un, élection du porteur (panneau-paramètre de la console) quand il en porte plusieurs.
  */

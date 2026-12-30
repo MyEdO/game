@@ -1,5 +1,5 @@
 /** L'infirmerie ouverte, projetée à l'écran : le patient et ses plaies, le praticien, chaque acte à ce qu'il exige et à son
- *  tarif, le compte de l'acte choisi (`infirmerieEnVue`). LDB 09 l.256-269, LDB 10 l.184, LDB 75 l.19. MyEdO/game#7160 */
+ *  tarif, le compte de l'acte choisi (`infirmerieEnVue`). LDB 09 l.256-269, LDB 10 l.182, LDB 75 l.19. MyEdO/game#7160 */
 import { expect, it } from 'vitest';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';

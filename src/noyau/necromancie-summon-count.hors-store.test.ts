@@ -5,7 +5,7 @@
  * Réanimation (LDB 50 l.94) : « Réanimez un nombre de corps égal à Bonus de Force Mentale + DR ».
  * Relever les morts (LDB 50 l.106) : « DR+1 Squelettes sortiront ainsi du sol ».
  * Le DR est celui du Test d'Incantation (LDB 46 l.24) ; NI 8 → un lancement NON focalisé n'aboutit
- * qu'à partir de DR 8 (LDB 46 l.132 : la Focalisation ramène le NI à 0, le DR du Test reste le sien).
+ * qu'à partir de DR 8 (LDB 46 l.135 : la Focalisation ramène le NI à 0, le DR du Test reste le sien).
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -26,7 +26,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 /** Jet d'Incantation FIGÉ (aucun dé) : seul le DR pilote le compte. */
 const frozen = (sl: number): TestResult => ({ roll: 11, target: 60, success: verdictFixe(true), sl: drFixe(sl), isDouble: false });
 
-/** Babrakkos, lanceur de Nécromancie du bestiaire (BFM 6, Middenheim 10 l.87) + N adversaires DANS la zone posée. */
+/** Babrakkos, lanceur de Nécromancie du bestiaire (BFM 6, Middenheim 60 l.87) + N adversaires DANS la zone posée. */
 function setup(foes: number): Combatant {
   const necro = spawnEnemy({ ref: 'babrakkos' }, 'necro', { x: 5, y: 5 }, sourceDeLaGraine);
   necro.camp = 'ennemis';

@@ -72,7 +72,7 @@ export function appliquerLaPerte(get: Get, set: SetFn, step: CascadeStep, tire: 
 /**
  * Conséquence PROCÉDURALE du Test `interruption-de-focalisation` RATÉ (op `interruptFocus`, hook `focusInterrupt`) :
  * le focaliseur perd sa réserve et le composant qu'elle porte, et subit une Incantation Imparfaite Mineure
- * (`optionsDuContrecoup`). LDB 46 l.111, l.144 ; LDB 49 l.5. L'Imparfaite garde son rendu propre (étape de cascade
+ * (`optionsDuContrecoup`). LDB 46 l.114, l.147 ; LDB 49 l.5. L'Imparfaite garde son rendu propre (étape de cascade
  * `miscast` pour un héros / lignes pour un ennemi) : le Test est l'étape influençable visible,
  * l'Imparfaite est sa conséquence en aval. Les lignes partent dans la file
  * différée (`pendingLogQueue`), drainée par l'appelant qui réécrit `battle.log`. `sansContrecoup` : la réserve perdue seule
@@ -111,7 +111,7 @@ export function refusDuTirRapide(get: Get, tireur: Combatant, cible: Combatant, 
   if (piece) return piece;
   if (!inFiringBand(resoudre, scene, tireur, cible, arme, cat)) return { motif: 'cibleHorsDePortee' };
   if (scene && tireur.pos && cible.pos && !cibleDegagee(scene, pointDeVueDe(tireur, tireur.pos), cible, voit, cat)) return { motif: 'ligneDeVueMasquee' };
-  return horsDuTirEnSelle(get(), battle!, tireur, cible, arme, cat) ? { motif: 'horsDuTirEnSelle', arme: dataLabel(arme.label) } : null; // AA 09 l.40
+  return horsDuTirEnSelle(get(), battle!, tireur, cible, arme, cat) ? { motif: 'horsDuTirEnSelle', arme: dataLabel(arme.label) } : null; // AA 67 l.25
 }
 
 /** La vue de `tireur` sur le lieu, mémoïsée. */

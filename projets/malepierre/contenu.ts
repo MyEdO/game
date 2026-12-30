@@ -114,7 +114,7 @@ const PARCOURS = {
 /** Les recrues que sont les francs-tireurs `refs`, un de chaque. */
 const francs = (...refs: (keyof typeof PARCOURS)[]): Recrue[] => refs.map((ref) => ({ fiche: { ref, parcours: PARCOURS[ref] } }));
 
-/** Les jours de la semaine du calendrier. EDO 12 l.19-30 */
+/** Les jours de la semaine du calendrier. EDO 84 l.11-22 */
 export const JOURS_PAR_SEMAINE = 8;
 
 /** Un profil sans ordres, de toutes ses recrues `liste` : la survie d'une séance à chaque semaine (CRB 076 l.129). Une
@@ -299,7 +299,7 @@ const TEMPERAMENTS: NonNullable<ReglageDuTour['croisement']> = {
 const LIEUTENANTS: NonNullable<ReglageDuTour['lieutenants']> = { max: 5, fondation: 2, batailles: 3, talentDuChef: 'seigneur-de-guerre' };
 
 /** Le tour d'une semaine, ses rencontres jouées, l'objectif principal au vainqueur, plus haut contre plus fort que lui
- *  (CRB 076 l.137), l'antagoniste aux deux bandes (CRB 076 l.132 ; MyEdO/game#5201 § 7), la survie à chaque semaine, le lieu pris et la fouille fructueuse comme objectifs mineurs (CRB 076 l.129, l.133), et la fouille des deux camps, celle du vainqueur à +10 au dé de la table, ce que vaut un Avantage (LDB 14 l.215 ; MyEdO/game#5274) ; les bandes d'un même lieu y choisissent de se battre (`TEMPERAMENTS`), et ne voient que leur lieu et ses voisins ; elles y envoient un éclaireur, s'y pistent, nomment cinq lieutenants au plus, dont deux dès la fondation, ensuite après trois batailles, et leurs Hommes de main suivent leur plan ; chacune vit à un camp qui l'accueille (`MapPlace.heberge`), en sort chaque semaine et y rentre (MyEdO/game#7875). Valeur d'adaptation MyEdO/game#5215 */
+ *  (CRB 076 l.137), l'antagoniste aux deux bandes (CRB 076 l.132 ; MyEdO/game#5201 § 7), la survie à chaque semaine, le lieu pris et la fouille fructueuse comme objectifs mineurs (CRB 076 l.129, l.133), et la fouille des deux camps, celle du vainqueur à +10 au dé de la table, ce que vaut un Avantage (LDB 14 l.213 ; MyEdO/game#5274) ; les bandes d'un même lieu y choisissent de se battre (`TEMPERAMENTS`), et ne voient que leur lieu et ses voisins ; elles y envoient un éclaireur, s'y pistent, nomment cinq lieutenants au plus, dont deux dès la fondation, ensuite après trois batailles, et leurs Hommes de main suivent leur plan ; chacune vit à un camp qui l'accueille (`MapPlace.heberge`), en sort chaque semaine et y rentre (MyEdO/game#7875). Valeur d'adaptation MyEdO/game#5215 */
 export const REGLAGE_DU_TOUR: ReglageDuTour = {
   duree: { semaines: 1 }, rencontre: RENCONTRE_DE_LA_BATAILLE, rencontres: 'jouees', fouille: { vainqueur: 10, trouvaille: { bareme: 'objectifMineur', value: 10 } }, scenarios: SCENARIOS, giteEtCouvert: 'payes', trajets: 'locaux',
   croisement: TEMPERAMENTS, vue: 'voisins', eclaireurs: true, pistage: true, lieutenants: LIEUTENANTS, planDOffice: true,
@@ -327,7 +327,7 @@ export const NIVEAUX = {
   'cite-maudite': { profilsDeCompagnie: { ...PROFILS, ...profilsDeLIA('cite-maudite') }, richesseDeDepartDeCompagnie: { gold: 40, silver: 0, brass: 0 } },
 } satisfies JeuOuvert<typeof LIVRE>['niveaux'];
 
-/** Les semaines entières du 6 Pflugzeit à Mittherbst. EDO 12 l.154 */
+/** Les semaines entières du 6 Pflugzeit à Mittherbst. EDO 84 l.173 */
 const SEMAINES_DE_LA_CAMPAGNE = 24;
 
 /** L'ouverture de la campagne, celle du paquet : au plateau du bourg, le drapeau de Mittherbst daté ; à celui de la Fosse,
@@ -341,7 +341,7 @@ function ouverture(): FlowDeScene {
     { type: 'delayedEffect' as const, afterDays: (i + 1) * JOURS_PAR_SEMAINE, flow: attitude })))] };
 }
 
-/** Les jours du début du calendrier de campagne (`campaignStart`) au 6 Pflugzeit 2512. EDO 12 l.60-202 */
+/** Les jours du début du calendrier de campagne (`campaignStart`) au 6 Pflugzeit 2512. EDO 84 l.51-229 */
 const JOURS_AVANT_L_OUVERTURE = 7;
 
 /** Le début de la campagne : le 6 Pflugzeit 2512, son ouverture (`ouverture`), et l'offre où une bande recrute les siens

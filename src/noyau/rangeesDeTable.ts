@@ -3,7 +3,7 @@
  * ops du MONDE une fois (`jouerLesOpsDuMonde`), ses ops de feuille sur chaque héros visé ou, quand l'étape lie une bête,
  * sur elle, puis sa `consequence` sous le porteur que nomme le site qui tire (`PorteurDeLaRangee`). Composé par
  * l'intermède (`noyau/interlude/`), par les tables de la nuit (`noyau/restFlow.ts`) et par les rencontres de voyage
- * (`noyau/rencontresDeVoyage.ts`). LDB 22 l.5 ; LDB 66 l.26 ; CRB 046 l.5 ; CRB 047 l.5 ; AA 09 l.15 ; EDOC 08 l.182-233 ; LDB 51 l.208
+ * (`noyau/rencontresDeVoyage.ts`). LDB 22 l.5 ; LDB 66 l.26 ; CRB 046 l.5 ; CRB 047 l.5 ; AA 66 l.9 ; EDOC 054 l.3-54 ; LDB 51 l.208
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -42,7 +42,7 @@ type Rangee = Parameters<typeof consequenceDeLaRangee>[0] & { label?: string; op
 
 /** Qui porte la conséquence d'une rangée : `chaqueHeros`, chaque héros visé la joue pour lui (un événement de la période,
  *  LDB 22 l.5) ; `referent`, elle se joue une fois pour tous, portée par lui pour sa compagnie
- *  (`PorteurDuFlow.pourSaCompagnie` ; une scène du voyage, EDOC 08 l.182-233 ; Lustria 83 l.108). */
+ *  (`PorteurDuFlow.pourSaCompagnie` ; une scène du voyage, EDOC 054 l.3-54 ; Lustria 83 l.108). */
 export type PorteurDeLaRangee = 'chaqueHeros' | { referent: string };
 
 /** Joue la rangée `ev` pour les héros `heros` : ses ops du MONDE une fois sous la rangée source et la bête liée `bete`

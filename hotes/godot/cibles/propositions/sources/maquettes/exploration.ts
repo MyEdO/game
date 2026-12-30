@@ -1,6 +1,6 @@
 /**
  * L'exploration (#4411) : la salle commune de La Diligence, ce qui y est à portée du groupe et les gestes que la
- * situation ouvre (LDB 12 l.200, LDB 15 l.55, LDB 18 l.296-298), sous les trois regards que le jeu supporte (#3935) :
+ * situation ouvre (LDB 12 l.200, LDB 15 l.55, LDB 18 l.294-296), sous les trois regards que le jeu supporte (#3935) :
  * le décor change, pas les pièces (`../../exploration-et-recit.md`, section `exploration`).
  */
 import type { Bouton, Entite } from '../../../../../../src/hote/elements.ts';

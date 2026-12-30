@@ -1,6 +1,6 @@
 /**
  * Garde générique du Tableau d'Ivresse livré : sous chaque cœur (le document et chacune de ses variantes), tout État que
- * pose la gueule de bois dure au moins une minute d'horloge, à tout DR et à tout Bonus d'Endurance. LDB 09 l.485 ;
+ * pose la gueule de bois dure au moins une minute d'horloge, à tout DR et à tout Bonus d'Endurance. LDB 09 l.483 ;
  * CRB 028 l.214
  */
 import { describe, it, expect } from 'vitest';

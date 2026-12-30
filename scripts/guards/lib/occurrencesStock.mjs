@@ -52,7 +52,7 @@ const cibleDeFeuille = () =>
 
 /**
  * Le PLANCHER FEUILLES_D_ID : chaque chemin de schéma de document et son état (`cheminsDeDocument`,
- * `structuresLocales.mts`). Il TIENT ses chemins `idDe` ; il CÈDE quand un chemin `idDe` à la base est encore un chemin du
+ * `cheminsDeSchema.mts`). Il TIENT ses chemins `idDe` ; il CÈDE quand un chemin `idDe` à la base est encore un chemin du
  * schéma de la tête et n'y est plus `idDe` (`libre` ou `ferme`) : une alternative d'union qui admet une valeur libre rend
  * son chemin `libre` (`admisDe`). Un chemin né, disparu ou gagné ne cède rien. Règle CONSERVATRICE : ajouter sous un
  * chemin `idDe` une alternative, même légitime, qui admet une valeur libre refuse ; aucune ligne de message ne l'admet,
@@ -74,83 +74,9 @@ export const FEUILLES_D_ID = Object.freeze({
   }),
 })
 
-/** L'EMPREINTE de champs `[clé, type]` : `clé:type` triés, joints par `,` ; `champsDEmpreinte` la relit. PURE. */
-export const empreinteDeChamps = (champs) => champs.map(([cle, type]) => `${cle}:${type}`).sort().join(',')
-/** Les `clé:type` d'une EMPREINTE de site (`empreinteDeChamps`). PURE. */
-const champsDEmpreinte = (empreinte) =>
-  new Map(empreinte.split(',').filter(Boolean).map((c) => [c.slice(0, c.lastIndexOf(':')), c.slice(c.lastIndexOf(':') + 1)]))
-
-/** L'empreinte `ne` ÉTEND `disparu` : chaque clé du disparu au même type, chaque clé en plus optionnelle. PURE. */
-function etend(ne, disparu) {
-  const [n, d] = [champsDEmpreinte(ne), champsDEmpreinte(disparu)]
-  return [...d].every(([k, t]) => n.get(k) === t) && [...n].every(([k, t]) => d.has(k) || t === 'optional')
-}
-
-/** L'empreinte `ne` est celle de `disparu`, un champ au plus RENOMMÉ au même type. PURE. */
-function unChampRenomme(ne, disparu) {
-  const [n, d] = [champsDEmpreinte(ne), champsDEmpreinte(disparu)]
-  const [enPlus, enMoins] = [[...n].filter(([k, t]) => d.get(k) !== t), [...d].filter(([k, t]) => n.get(k) !== t)]
-  return n.size > 1 && enPlus.length <= 1 && enPlus.length === enMoins.length && enPlus.every(([, t], i) => t === enMoins[i][1])
-}
-
-/** Deux clés du même parent, que seul le nom de leur dernier champ sépare. PURE. */
-const freres = (a, b) => a.slice(0, a.lastIndexOf('.')) === b.slice(0, b.lastIndexOf('.'))
-
-/** Un nom de branche NON discriminée dans une clé de site (`nomDeBranche`, `structuresLocales.mts`). */
-const BRANCHE_NON_DISCRIMINEE = /\|\{[^}]*\}/g
-/** `ref` privée, tour à tour, de chacun de ses noms de branche non discriminée. PURE. */
-const sansUneBranche = (ref) =>
-  [...ref.matchAll(BRANCHE_NON_DISCRIMINEE)].map((m) => `${ref.slice(0, m.index)}\u0000${ref.slice(m.index + m[0].length)}`)
-/** Deux clés qui ne diffèrent que par le nom d'UNE branche non discriminée. PURE. */
-function uneBrancheRenommee(a, b) {
-  const deA = new Set(sansUneBranche(a))
-  return sansUneBranche(b).some((x) => deA.has(x))
-}
-
-/**
- * Les RENOMMAGES d'un site de structure entre `base` et `tete` (entrées mesurées, avec leur `empreinte`) : la clé
- * (`cleDeSite`) de chaque site NÉ apparié à un site DISPARU du même document (`fichier`), (i) d'empreinte identique, sinon (ii) dont la
- * clé ne diffère que par le nom d'UNE branche non discriminée et dont l'empreinte ÉTEND la sienne, sinon (iii) du même
- * parent (`freres`), un de ses champs renommé avec lui (`unChampRenomme`). Chaque disparu s'apparie une fois. PURE.
- */
-export function renommagesDeStructure(base, tete) {
-  const [avant, apres] = [new Set(base.map(cleDeSite)), new Set(tete.map(cleDeSite))]
-  const disparus = base.filter((e) => !apres.has(cleDeSite(e)))
-  const nes = tete.filter((e) => !avant.has(cleDeSite(e)))
-  const pris = new Set()
-  const apparies = new Set()
-  const regles = [(n, d) => n.empreinte === d.empreinte, (n, d) => uneBrancheRenommee(n.ref, d.ref) && etend(n.empreinte, d.empreinte),
-    (n, d) => freres(n.ref, d.ref) && unChampRenomme(n.empreinte, d.empreinte)]
-  for (const regle of regles) {
-    for (const n of nes) {
-      if (apparies.has(cleDeSite(n))) continue
-      const d = disparus.find((x) => !pris.has(x) && x.fichier === n.fichier && regle(n, x))
-      if (d === undefined) continue
-      pris.add(d)
-      apparies.add(cleDeSite(n))
-    }
-  }
-  return apparies
-}
-
-/** Le volet des STRUCTURES LOCALES (#3012) : un site par nœud de schéma, sans compte, mesuré par `sitesDeStructure`
- *  (`structuresLocales.mts`) ; un site né que `renommages` apparie à un disparu n'est pas une naissance ; un site de
- *  classe `A`, structure du domaine (#5630), est admis hors stock. */
-export const STRUCTURES_LOCALES = Object.freeze({
-  porteur: PORTEURS.STRUCTURES_LOCALES,
-  nom: 'STRUCTURES_LOCALES',
-  site: cleDeSite,
-  nombre: () => 1,
-  cible: (_cle, e) => (e.classe === 'D5'
-    ? 'Typer le nœud : un `z.unknown()`, `z.any()` ou `z.custom()` ne valide rien.'
-    : 'Composer un nœud PARTAGÉ de la grammaire (src/data/schemas/grammaire/) au lieu d’une structure locale au def.'),
-  renommages: renommagesDeStructure,
-  admis: (e) => e.classe === 'A',
-})
-
 /** Volets jugés par `jugerLesComptes` dans `scripts/guards/lib/corpusDesComptes.mts`. */
 export const SOUS_LA_PORTE = Object.freeze([
-  STRUCTURES_REDECLARATIONS, DETTE_OPS, FEUILLES_D_ID, STRUCTURES_LOCALES, SOURCE_FORMAT,
+  STRUCTURES_REDECLARATIONS, DETTE_OPS, FEUILLES_D_ID, SOURCE_FORMAT,
 ])
 
 /** Une HISTOIRE de compte écrite en commentaire d'un stock, transition (`a → b`) ou delta signé (`+N :`,

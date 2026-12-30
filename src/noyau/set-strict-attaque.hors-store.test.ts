@@ -2,7 +2,7 @@
  * SET STRICT (#1348) — l'attaque passe par les armes du SET ACTIF, le joueur commute lui-même.
  * Contrats : (a) set de tir pur → aucune Mains nues dans `c.weapons`, et le tir REFUSÉ en étant *Engagé*
  * (`LDB 14 l.41`) avec sa raison au journal, sans fenêtre d'attaque ; (b) après commutation vers le set de
- * mêlée, l'attaque part ; (c) l'Atout Pistolet (`LDB 62 l.284-285`) tire Engagé sans commuter ; (d) set
+ * mêlée, l'attaque part ; (c) l'Atout Pistolet (`LDB 62 l.282-283`) tire Engagé sans commuter ; (d) set
  * SANS arme = combattant désarmé → Mains nues et frappe ; (e) statbloc sans loadout : arsenal intact.
  */
 import { findTrappingById } from '../data';

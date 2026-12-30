@@ -39,33 +39,33 @@ const doc = document(
     /** Ids de `groups.json` accordés au titulaire de cette carrière (`groupesDe`), en plus de ceux de
      *  sa Classe. Absent = la carrière n'ouvre aucun Groupe d'appartenance. */
     grantGroups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
-    /** Races, et espèces du plan de bestiaire (`species.refChar`). AA 02 l.137 ; ADE I 07 l.11-23 ; ADE3 72 */
+    /** Races, et espèces du plan de bestiaire (`species.refChar`). AA 10 l.34 ; ADE I 40 l.11-23 ; ADE3 72 */
     races: z.array(z.union([idDe('race'), idDe('planDeBestiaire')], {
       error: (iss) => `race « ${String(iss.input)} » inconnue : ni race (races.json), ni espèce du plan de bestiaire (planDeBestiaire.json).`,
     })).optional(),
     /** MyEdO/game#5215 */
     factions: refs('faction').optional(),
-    /** ADE I 07 l.11-23 ; Middenheim 09 l.57 ; AA 05 l.135-140 ; VDM 03 l.11 */
+    /** ADE I 40 l.11-23 ; Middenheim 54 l.11 ; AA 24 l.23-28 ; VDM 14 l.11 */
     aLaPlaceDe: ref('career').optional(),
-    /** Middenheim 09 l.57 ; AA 05 l.135 ; ADE I 07 l.11 */
+    /** Middenheim 54 l.11 ; AA 24 l.23 ; ADE I 40 l.11 */
     especesALaPlaceDe: refs('species').optional(),
-    /** AA 05 l.137 */
+    /** AA 24 l.25 */
     talentALaPlaceDe: specRef('talent').optional(),
     /** CRB 071 l.289 */
     talentBorne: talentBorneSchema.optional(),
     /** #7492 */
     prolonge: ref('career').optional(),
-    /** ADE I 07 l.9 */
+    /** ADE I 40 l.9 */
     gatedByRule: ref('regleOptionnelle').optional(),
     /** #1816 ; #6168 */
     coeur: coeurSchema.optional(),
-    /** EDOC 13 l.143 */
+    /** EDOC 095 l.13 */
     mutationALEntreeDeNiveau: mutationALEntreeDeNiveauSchema.optional(),
     /** LSS 50 l.29 */
     sansDevoirsDuPouvoir: ref('regleOptionnelle').optional(),
     /** DPG 20 l.231-237 */
     sansProtection: ref('regleOptionnelle').optional(),
-    /** MSRC 17 l.303 */
+    /** MSRC 61 l.177 */
     ascension: z.literal(true).optional(),
     /** Ce qui précède les Revenus que le héros tire de sa carrière, joué l'Activité acceptée (`prendreApresLeTirage`).
      *  Salzenmund 71 l.69 */

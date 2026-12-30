@@ -1,5 +1,5 @@
-/** #3578 L2a — le Tableau des Classes et Carrières aléatoires (LDB 05 l.214-299), ses portions (MDG 09 l.9) et ses
- *  variantes (AA 02 l.109-128) : couverture du dé, une portion par colonne, étendue d'un seul tenant, coupures de la
+/** #3578 L2a — le Tableau des Classes et Carrières aléatoires (LDB 05 l.214-299), ses portions (MDG 39 l.9) et ses
+ *  variantes (AA 10 l.5-24) : couverture du dé, une portion par colonne, étendue d'un seul tenant, coupures de la
  *  base, carrière détaillée d'une variante, portée des seconds jets portée par la colonne (`tableauDuLdb`). */
 import { describe, expect, it } from 'vitest';
 import { validateDataset } from '../../validate';
@@ -56,7 +56,7 @@ describe('carrieres-aleatoires.json — colonnes, portions et couverture du dé'
     expect(validateDataset(FICHIER, docs, catalogueDuProcessus())).toMatch(/humain : les rangées ne couvrent pas le 1d100 d'un seul tenant/);
   });
 
-  describe('chaque forme d’une portion se juge contre la forme de sa colonne au même cœur (MDG 09 l.9 ; CRB 013 l.77-84)', () => {
+  describe('chaque forme d’une portion se juge contre la forme de sa colonne au même cœur (MDG 39 l.9 ; CRB 013 l.77-84)', () => {
     const refus = (modifier: (docs: Colonne[]) => void) => {
       const docs = clone();
       modifier(docs);
@@ -132,7 +132,7 @@ describe('carrieres-aleatoires.json — colonnes, portions et couverture du dé'
     expect(validateDataset(FICHIER, docs, catalogueDuProcessus())).toMatch(/« cotiers-nain » \(kind « portion »\) exige « colonne »/);
   });
 
-  it('REFUSE, en la nommant, une portion qui porte un dé : elle se tire au dé de sa colonne (MDG 09 l.9)', () => {
+  it('REFUSE, en la nommant, une portion qui porte un dé : elle se tire au dé de sa colonne (MDG 39 l.9)', () => {
     const docs = clone();
     doc(docs, 'cotiers-humain').die = { n: 1, sides: 100 };
     expect(validateDataset(FICHIER, docs, catalogueDuProcessus())).toMatch(/« die » n’appartient qu’au\(x\) cas kind « colonne, variante » — refusée sur « cotiers-humain » \(kind « portion »\)/);
@@ -150,7 +150,7 @@ describe('carrieres-aleatoires.json — colonnes, portions et couverture du dé'
     expect(validateDataset(FICHIER, docs, catalogueDuProcessus())).toMatch(/« variantes-erudit » \(kind « variante »\) exige « carriere »/);
   });
 
-  it('REFUSE, en la nommant, `tableauDuLdb` sur une portion et sur une variante : la portée est un fait de la colonne (AA 02 l.109 ; VDM 03 l.17)', () => {
+  it('REFUSE, en la nommant, `tableauDuLdb` sur une portion et sur une variante : la portée est un fait de la colonne (AA 10 l.5 ; VDM 14 l.17)', () => {
     const surPortion = clone();
     doc(surPortion, 'cotiers-humain').tableauDuLdb = true;
     expect(validateDataset(FICHIER, surPortion, catalogueDuProcessus())).toMatch(/« tableauDuLdb » n’appartient qu’au\(x\) cas kind « colonne » — refusée sur « cotiers-humain » \(kind « portion »\)/);

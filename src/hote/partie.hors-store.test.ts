@@ -15,7 +15,10 @@ import { rouvrirParLeJeu } from './sauvegardes.testkit';
 import { emptyScene } from '../noyau/monde/scene';
 import { catalogueDuBanc, JEU_DE_TEST } from '../noyau/banc.testkit';
 import { etatInitialDuJeu, exporterLaSauvegarde, lireSave, pagesDeCreation, snapshotSave } from '../noyau/index';
+import { memoireDuGroupe } from '../noyau/partDesCles';
+import type { EntreeDuJournal } from '../engine/journal';
 import { nouvelEntete, ouvrirLaPartie, scenarioDeTest } from './partieDeTest';
+import { nommerLesRetraits } from './retraits';
 import { OPTIONAL_RULES } from '../engine/policy';
 import { PREFERENCES } from '../noyau/preferences';
 import { t } from '../i18n';
@@ -204,6 +207,28 @@ describe('la sauvegarde rouverte sous la composition de son jeu et les règles d
     const { partie } = rouvrirParLeJeu(duJeu, save);
     try {
       expect(regle(r.id, partie.etat().catalogue)).toBe(!r.default);
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('le journal du groupe et celui d’une compagnie perdent l’entrée qui cite une donnée disparue, avec son repère, et la nomment (#3065)', () => {
+    const fiasco = (id: string): EntreeDuJournal => ({ sorte: 'fiasco', tirage: { gravite: 'mineure', jet: 7, rangee: { category: 'imparfaiteRows', id } } });
+    const connue = fiasco('mineure-lait-caille');
+    const initial = etatInitialDuJeu();
+    const memoire = { ...memoireDuGroupe(initial), journal: [connue, fiasco('rangee-de-la-bande')], reperesDuJournal: [{ rang: 0, heure: 5 }, { rang: 1, heure: 6 }] };
+    const save = snapshotSave({
+      ...initial, journal: [fiasco('rangee-du-groupe'), connue], reperesDuJournal: [{ rang: 0, heure: 1 }, { rang: 1, heure: 2 }],
+      compagnies: [...initial.compagnies, { ...initial.compagnies[0], id: 'autre', memoire }], catalogue: catalogueDeLaPartieDuJeu(JEU_SANS_LIVRE),
+    }, '2026-12-30T00:00:00.000Z');
+    const { partie, retraits } = rouvrirParLeJeu(JEU_SANS_LIVRE, save);
+    try {
+      const { journal, reperesDuJournal, compagnies } = partie.etat();
+      expect([journal, reperesDuJournal]).toEqual([[connue], [{ rang: 1, heure: 2 }]]);
+      const bande = compagnies.find((c) => c.id === 'autre')?.memoire;
+      expect([bande?.journal, bande?.reperesDuJournal]).toEqual([[connue], [{ rang: 0, heure: 5 }]]);
+      expect(retraits?.journal).toEqual(['rangee-du-groupe', 'rangee-de-la-bande']);
+      expect(nommerLesRetraits(retraits!)).toBe('lignes du journal citant rangee-du-groupe, rangee-de-la-bande');
     } finally {
       partie.fermer();
     }

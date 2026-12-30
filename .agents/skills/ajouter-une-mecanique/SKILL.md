@@ -20,7 +20,7 @@ collecteur `passiveMods`), `effects: TriggeredEffect[]` (déclenché, dispatcher
   l'entité (règle 2), pas un réglage global. Une fourchette « d'ambiance » est presque toujours un
   budget d'AUTEUR (XP d'objectifs mineurs) : cherche la branche ou l'objectif qui la porte.
 - Le corps d'une créature n'est pas un objet : une règle qui nomme une armure ou une lame (Perforante
-  LDB 62 l.270, Taille LDB 62 l.307) exclut le corps (LDB 85 l.33 et LDB 85 l.39) par la donnée
+  LDB 62 l.268, Taille LDB 62 l.305) exclut le corps (LDB 85 l.33 et LDB 85 l.39) par la donnée
   (`appearance.armurePortee`, qui ne dit pas le matériau ; `TraitInstance.natural`), jamais par une
   exclusion au cas par cas. Ce qui est manufacturé devient un `ItemInstance` (patron
   `src/engine/conjuredWeapons.ts`) ; l'Indice du trait Arme inclut déjà le Bonus de Force

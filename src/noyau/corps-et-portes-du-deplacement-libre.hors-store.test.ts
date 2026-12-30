@@ -1,6 +1,6 @@
 /**
  * Au déplacement libre (#7456), le contact, le niveau et les portes se lisent au bâti de la ville, sur la rue du n° 48.
- * LDB 15 l.12 ; LDB 62 l.163-164 ; LDB 13 l.114 ; LDB 85 l.373-374 ; LDB 14 l.179
+ * LDB 15 l.12 ; LDB 62 l.161-162 ; LDB 13 l.114 ; LDB 85 l.373-374 ; LDB 14 l.177
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

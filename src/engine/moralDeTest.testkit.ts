@@ -1,4 +1,4 @@
-/** Les jauges d'un navire de fixture, son Moral compris, et leur lecture. MDG 14 l.137-143 */
+/** Les jauges d'un navire de fixture, son Moral compris, et leur lecture. MDG 74 l.7-13 */
 import { crewMorale } from '../data';
 import { minutesParSemaine } from './clock';
 import type { EtatDeJauge, JaugesPortees } from './jauges';

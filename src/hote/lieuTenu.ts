@@ -84,7 +84,7 @@ const chefDit = ({ poste, chef }: Poste) => (poste === 'milice' ? t('ecran.lieuT
 /** Ce que ses défenses vaudront au lieu assiégé. */
 const auSiege = ({ travaux }: Lieu): CompteDuDomaine[] => (travaux ? [{ id: 'siege', nom: t('ecran.lieuTenu.puissance'), valeur: avecSigne(travaux.puissance), sous: t('ecran.lieuTenu.auSiege') }] : []);
 
-/** Ce que la garnison du lieu ne touche pas de sa solde. ADE II 08 l.55-56 */
+/** Ce que la garnison du lieu ne touche pas de sa solde. ADE II 27 l.42 */
 const soldeDue = ({ solde }: Lieu): Ligne[] => (solde === null ? []
   : [ligne('avis/solde', solde === 'demie' ? t('ecran.lieuTenu.soldeDemie') : t('ecran.lieuTenu.soldeImpayee', { n: nombre(solde.impayee), s: pluriel(solde.impayee) }), 'alerte')]);
 

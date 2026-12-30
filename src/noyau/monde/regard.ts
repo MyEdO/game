@@ -182,7 +182,7 @@ export function regardDans(scene: Scene, cat: Catalogue, { plans, vitres, portes
   }
 
   /** Ce qui cache à `oeil` la silhouette `cible`, neuf points sur trois largeurs ; `sansStructure`, le bâti arrête sans couvrir.
-   *  LDB 13 l.114 ; LDB 14 l.72-86 ; AA 10 l.23 */
+   *  LDB 13 l.114 ; LDB 14 l.72-86 ; AA 76 l.15 */
   return function regard(oeil: Vise, cible: Silhouette, ouverte: (porte: string) => boolean, { corps = [], voiles = [], sansStructure = false }: SurLeRegard = {}): VueDUnPoint {
     const rayon = cible.rayonM ?? RAYON_DE_L_OEIL_M, d = Math.hypot(cible.x - oeil.x, cible.y - oeil.y);
     const n = d ? { x: -(cible.y - oeil.y) * rayon / d, y: (cible.x - oeil.x) * rayon / d } : { x: 0, y: 0 };

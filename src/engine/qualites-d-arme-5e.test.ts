@@ -3,7 +3,7 @@
  * Déséquilibrée l'emporte), Perforante (2 PA ignorés), Inoffensive (PA doublés, sans minimum de Blessure, aux deux cœurs),
  * Pistolet (au contact de la cible, sans modificateur de portée ; tenu de la main secondaire), et la visée de la Tête
  * qu'un Talent lève pour les qualités qu'il nomme ; À explosion (Dégâts sans DR, sans opposition). CRB 086 l.212, l.220, l.250, l.254, l.304 ;
- * LDB 62 l.327 ; LDB 10 ; #6968
+ * LDB 62 l.325 ; LDB 10 ; #6968
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
@@ -81,7 +81,7 @@ describe('Perforante (CRB 086 l.250)', () => {
   });
 });
 
-describe('Inoffensive : PA doublés, sans minimum de Blessure (CRB 086 l.304 ; LDB 62 l.327)', () => {
+describe('Inoffensive : PA doublés, sans minimum de Blessure (CRB 086 l.304 ; LDB 62 l.325)', () => {
   for (const coeur of ['4e', '5e'] as const) {
     it(`sous ${coeur} : les PA comptent double, et une touche peut n’infliger aucune Blessure`, () => {
       expect({ doubles: blessures(arme('i', [INOFFENSIVE]), 12, coeur), plancher: blessures(arme('i', [INOFFENSIVE]), 6, coeur), sansLaQualite: blessures(arme('x', []), 6, coeur) })
@@ -121,7 +121,7 @@ describe('Visée de la Tête sans pénalité : le Talent nomme ses qualités (LD
   });
 });
 
-describe('À explosion (CRB 086 l.212 ; LDB 62 l.254)', () => {
+describe('À explosion (CRB 086 l.212 ; LDB 62 l.252)', () => {
   const bombe = (qualites: string[]): Weapon => arme('bombe', qualites, { type: 'distance', range: 20 });
   it('sous 5e : le DR n’entre pas dans les Dégâts ; Dévastatrice garde le dé des unités ; sous 4e, le DR compte', () => {
     const pas = (w: Weapon, coeur: '4e' | '5e') => qualityDamageStep(w, { effDR: 4, units: 7 }, [], CAT[coeur]);

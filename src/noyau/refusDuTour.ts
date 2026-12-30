@@ -76,7 +76,7 @@ export function refusHorsDEtatDAgir(c: Combatant, cat: Catalogue = catalogueDuPr
 }
 
 /** Un statut ou un effet interdit à `c` l'attaque à la `portee`, toutes deux pour `all` (`conditionGating`), et le refus le
- *  nomme. CRB 042 l.61 ; VDM 08 l.548 */
+ *  nomme. CRB 042 l.61 ; VDM 51 l.310 */
 export function refusDAttaquer(c: Combatant, portee: PorteeDAssaut, cat: Catalogue): Extract<RaisonDuRefus, { motif: 'attaqueInterdite' }> | null {
   const { interdit } = conditionGating(c, cat);
   const source = portee === 'all' ? interdit.get('melee') && interdit.get('distance') : interdit.get(portee);
@@ -86,7 +86,7 @@ export function refusDAttaquer(c: Combatant, portee: PorteeDAssaut, cat: Catalog
 /** La cible que son tour impose à `c` (`attaqueImposee`) : celle que son invocateur désigne, ou la plus proche en Ligne de Vue, à distance égale celle que son dieu ne
  *  protège pas (`enfreint`), puis la plus blessée,
  *  parmi ses adversaires, ses alliés, ou toutes les créatures hors de son couple ; `null` sans contrainte, ou sans personne en vue. Un
- *  État qui impose la fuite (`doitFuir`) passe avant l'effet ; celle dont il est détourné (`detourneDe`) ne l'est jamais. LDB 09 l.219 ; LDB 21 l.33 ; LDB 40 l.25-31 ; LDB 16 l.52 ; AA 06 l.531 ; VDM 08 l.346 ; CRB 074 l.91 */
+ *  État qui impose la fuite (`doitFuir`) passe avant l'effet ; celle dont il est détourné (`detourneDe`) ne l'est jamais. LDB 09 l.219 ; LDB 21 l.33 ; LDB 40 l.25-31 ; LDB 16 l.52 ; AA 40 l.69 ; VDM 51 l.108 ; CRB 074 l.91 */
 export function cibleImposee({ scene, battle, gameTime }: Pick<Jeu, 'scene' | 'battle' | 'gameTime'>, voile: () => VoileDeVue, c: Combatant, cat: Catalogue): Combatant | null {
   const imposee = attaqueImposee(c, cat, battle?.combatants);
   if (!battle || !scene || !imposee || !c.pos || (!isFrenzied(c) && doitFuir(battle, c, cat))) return null;
@@ -105,7 +105,7 @@ export function refusHorsDeLaCibleImposee(c: Combatant, cible: Combatant, sousLa
 }
 
 /** Le déplacement que son tour impose à `c` : `errer`, ou `rejoindre` (`toursImposes`) ; aucun sous un État qui impose la
- *  fuite (`doitFuir`). LDB 16 l.52 ; VDM 08 l.345 ; PDTC 27 l.192 */
+ *  fuite (`doitFuir`). LDB 16 l.52 ; VDM 51 l.107 ; PDTC 27 l.192 */
 export const mouvementImpose = (battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue): ReturnType<typeof toursImposes>[number] | undefined =>
   (doitFuir(battle, c, cat) ? undefined : toursImposes(c, cat).find(({ op }) => op.geste !== 'attaquer'));
 
@@ -124,7 +124,7 @@ export function refusDeTransmettreLElan(battle: Parameters<typeof spendableAdvan
 
 /** Les sources des attaques d'Arme gratuites « proposées » de `c` sur son tour (`grantFreeAttack when:'available'` en passif,
  *  `passiveMods`), une attaque chacune ; un effet peut lui ôter celles de ses États psychologiques (`gratuitesPerdues`).
- *  LDB 21 l.33 ; EDOC 12 l.110 ; CRB 067 l.436 */
+ *  LDB 21 l.33 ; EDOC 084 l.59 ; CRB 067 l.436 */
 export function sourcesDesGratuitesDArme(c: Combatant, cat: Catalogue): EffectSource[] {
   const { gratuitesPerdues } = conditionGating(c, cat);
   return passiveMods(c, cat).flatMap(({ op, src }) => {
@@ -207,7 +207,7 @@ export function refusDeLaMontureEmportee(battle: Pick<BattleState, 'combatants'>
 }
 
 /** `c`, ou la monture qui partage son tour (`sansTourPropre`), est sous un État qui lui impose de fuir (`isActionLocked`).
- *  LDB 16 l.52 ; AA 09 l.63 */
+ *  LDB 16 l.52 ; AA 67 l.48 */
 export function doitFuir(battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue): boolean {
   const monture = inBattleId(battle, c.mountId);
   return isActionLocked(c, cat) || (!!monture && sansTourPropre(battle.combatants, monture, cat) && isActionLocked(monture, cat));
@@ -221,7 +221,7 @@ export function refusDeMarcher(scene: Scene | null, battle: BattleState, c: Comb
     ?? (mouvement && mouvement !== 'piedATerreRequis' ? { motif: mouvement, qui: nomDe(c) } : null);
 }
 
-/** Un effet actif retient le porteur au combat (`fleeForbidden`). VDM 09 l.353 */
+/** Un effet actif retient le porteur au combat (`fleeForbidden`). VDM 57 l.117 */
 export function refusDeFuirSousEffet(c: Combatant): RaisonDuRefus | null {
   return effetsAgissants(c).some((effect) => effect.fleeForbidden) ? { motif: 'retenuAuCombat' } : null;
 }
@@ -241,7 +241,7 @@ export function refusRampe(c: Combatant, cat: Catalogue = catalogueDuProcessus()
   return conditionGating(c, cat).movement === 'crawl' ? { motif: 'prone' } : null;
 }
 
-/** Un trait interdit la Course, celui du corps qui court, la monture d'un cavalier (`hasNoRun`, Rampant : MSRC 15 l.182), ou celui de la monture que son
+/** Un trait interdit la Course, celui du corps qui court, la monture d'un cavalier (`hasNoRun`, Rampant : MSRC 52 l.41), ou celui de la monture que son
  *  cavalier ne presse pas (`monturePasPressee`, DPG 26 l.21). */
 export function refusSansCourse(roster: readonly Combatant[], c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const monture = c.mountId ? roster.find((m) => m.id === c.mountId) : undefined;
@@ -249,7 +249,7 @@ export function refusSansCourse(roster: readonly Combatant[], c: Combatant, cat:
 }
 
 /** Le porteur est en binôme au bouclier (`bouclierDuBinome`) : ni Course ni Fuite volontaires, sauf fuite forcée par un
- *  État (`isActionLocked`, LDB 16 l.52). ZI 13 l.193 ; #4202 */
+ *  État (`isActionLocked`, LDB 16 l.52). ZI 44 l.55 ; #4202 */
 export function refusDuBinome(scene: Scene | null, battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const bouclier = bouclierDuBinome(scene, battle.combatants, c, cat);
   if (!bouclier || isActionLocked(c, cat)) return null;
@@ -266,14 +266,14 @@ function refusDeCourseDuPorteur(battle: BattleState, c: Combatant, gratuite: boo
 const refusCourseCourue = (battle: Pick<BattleState, 'reserveDeMouvement'>): RaisonDuRefus | null =>
   battle.reserveDeMouvement ? { motif: 'courseDejaCourue' } : null;
 
-/** L'Action de la monture de `c` est déjà prise ce Round (`actionDeLaMonturePrise`). AA 09 l.27-30 */
+/** L'Action de la monture de `c` est déjà prise ce Round (`actionDeLaMonturePrise`). AA 67 l.13-15 */
 function refusDeLActionDeLaMonture(battle: Pick<BattleState, 'combatants'>, c: Combatant): RaisonDuRefus | null {
   const monture = inBattleId(battle, c.mountId);
   return monture && actionDeLaMonturePrise(monture) ? { motif: 'actionDeLaMonturePrise', qui: nomDe(monture) } : null;
 }
 
 /** La raison qu'a `c` de ne pas pouvoir diriger l'attaque de sa monture : elle joue son propre tour, son Action est prise, ou elle
- *  n'est pas en état d'agir. AA 09 l.27-30, l.44-46 */
+ *  n'est pas en état d'agir. AA 67 l.13-15, l.29-31 */
 export function refusDeDirigerLaMonture(battle: BattleState, c: Combatant, cat: Catalogue): RaisonDuRefus | null {
   const monture = inBattleId(battle, c.mountId);
   if (!monture) return { motif: 'notMounted' };
@@ -281,7 +281,7 @@ export function refusDeDirigerLaMonture(battle: BattleState, c: Combatant, cat: 
   return refusDeLActionDeLaMonture(battle, c) ?? refusHorsDEtatDAgir(monture, cat) ?? refusVerrouDAction(monture, cat);
 }
 
-/** Verdict de la Course (LDB 15 l.41 ; AA 09 l.27-30 ; CRB 035 l.37 ; CRB 036 l.239), lu par le gate `course-possible`, `ouvrirLaCourse` et `computeRunReach`. */
+/** Verdict de la Course (LDB 15 l.41 ; AA 67 l.13-15 ; CRB 035 l.37 ; CRB 036 l.239), lu par le gate `course-possible`, `ouvrirLaCourse` et `computeRunReach`. */
 export function refusDeCourse(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const gratuite = courseGratuite(c, cat);
   return refusCourseCourue(battle) ?? (gratuite || courtSansAction(battle, c, cat) ? null : refusActionDepensee(battle)) ?? refusDeLActionDeLaMonture(battle, c)

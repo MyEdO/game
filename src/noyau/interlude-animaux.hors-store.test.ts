@@ -53,7 +53,7 @@ describe('Les bêtes possédées aux événements 4e (LDB 22 l.24, l.103)', () =
     expect(possession(chien)?.destroyed ?? false).toBe(false);
   });
 
-  /** LDB 22 l.24 ; EDOC 07 l.25-29 */
+  /** LDB 22 l.24 ; EDOC 041 l.21-25 */
   it.each([
     { id: 'cheval-de-monte', de: 1, perdue: false },
     { id: 'cheval-de-monte', de: 100, perdue: true },

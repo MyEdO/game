@@ -12,7 +12,7 @@ export function navigationDeTest(source: { book: string; page: number }): NonNul
     vitesseMax: { safeBonus: 0, source, table: [{ min: 1, max: null, difficulty: 'difficile', per: 'heure', damage: 1, source }] },
     salissures: { weeklyTest: false, niveaux: [], source },
     orientation: {
-      testsPerDay: 1, source, reperes: [{ min: null, max: null, issue: 'exact', desc: 'Témoin', source }],
+      testsPerDay: 1, source, reperes: [{ min: null, max: null, tenueDuCap: 'exact', desc: 'Témoin', source }],
       bonusDeDeriveMajeure: 0, coteDeLaDerive: { tribordMax: 1 },
       changementDeCap: { die: { n: 1, sides: 1 }, entries: [{ min: 1, max: 1, issue: 'aucun', desc: 'Témoin', source }] },
     },

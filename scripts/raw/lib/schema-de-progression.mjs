@@ -8,7 +8,7 @@
 // détecteur : `DU_DETECTEUR` (`scripts/guards/lib/corpusDesComptes.mts`).
 //
 // FORME CANONIQUE : la rangée des dix en-têtes, son séparateur, puis la rangée des marqueurs ; une
-// bannière imprimée dans la table (titre en bandeau, VDM `03` l.158, AA `04` l.181) la précède avec son
+// bannière imprimée dans la table (titre en bandeau, VDM `16` l.19, AA `21` l.126) la précède avec son
 // propre séparateur, et `parseTable` l'absorbe en `titre`. Marqueurs : `h` ou `H` tels qu'imprimés au
 // Niveau 1, `②`, `③`, `④`, `⑤` aux Niveaux 2 à 5, cellule vide ailleurs.
 
@@ -21,6 +21,7 @@ import { estLigneDeTable, parseTable, stripSpans } from '../../../src/data/schem
  *  qui imprime `Agi` (ADE III `33` l.25, `72` l.11). */
 export const EN_TETES_DE_SCHEMA = /** @type {const} */ ([
   ['CC', 'CT', 'F', 'E', 'I', 'Ag', 'Dex', 'Int', 'FM', 'Soc'],
+  ['CC', 'CT', 'F', 'E', 'I', 'Agi', 'Dex', 'Int', 'FM', 'Soc'],
   ['WS', 'BS', 'S', 'T', 'I', 'Ag', 'Dex', 'Int', 'WP', 'Fel'],
   ['WS', 'BS', 'S', 'T', 'I', 'Agi', 'Dex', 'Int', 'WP', 'Fel'],
 ])
@@ -58,8 +59,8 @@ export function niveauDeCellule(cellule) {
 }
 
 /** Les dix en-têtes qu'OUVRE une rangée de cellules — cellules vides écartées, `<br>` ouvert —, et le
- *  DÉBORD qui les suit (texte voisin que l'extraction a versé dans la table, ADE I `07` l.140), ou
- *  `null`. Reconnaît l'en-tête soudé d'une extraction (`CT<br>F<br>…<br>FM`, AA `04` l.183). PURE.
+ *  DÉBORD qui les suit (texte voisin que l'extraction a versé dans la table, ADE I `40` l.138), ou
+ *  `null`. Reconnaît l'en-tête soudé d'une extraction (`CT<br>F<br>…<br>FM`, AA `21` l.128). PURE.
  * @param {readonly string[]} cellules
  * @returns {{ enTetes: readonly string[], debord: string[] } | null}
  */
@@ -71,7 +72,7 @@ export function lireEnTetes(cellules) {
 
 /**
  * Une table est-elle un schéma de progression, en forme ou cassé : ses en-têtes, ou l'une de ses rangées
- * (en-tête imprimé sous les marqueurs, VDM `03` l.60), portent les dix en-têtes ; une autre rangée ne
+ * (en-tête imprimé sous les marqueurs, VDM `15` l.23), portent les dix en-têtes ; une autre rangée ne
  * porte que des marqueurs, ou rien quand l'extraction les a tous perdus (AA `06` l.428 à `5170b8afbb^`) ;
  * aucune cellule ne porte de chiffre — le profil d'un PNJ ou d'un prétiré, aux mêmes en-têtes, porte des
  * valeurs. PURE.

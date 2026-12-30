@@ -1,5 +1,5 @@
 /** Le don à son culte à Ubersreik : au temple de son dieu, la donation est un acte de pénitence, à la cadence de tous ceux du
- *  culte. LDB 40 l.50, l.97 */
+ *  culte. LDB 40 l.50, l.95 */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';

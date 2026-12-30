@@ -154,7 +154,7 @@ describe('Chasser entre deux aventures (DSLF 121 l.17)', () => {
     expect(sac(banc)).toEqual({ [CERF]: 1 });
   });
 
-  it('le Talent dont la ligne « Tests » nomme le petit gibier y ajoute son niveau en DR, pas à la bête visée (LDB 10 l.19, l.915)', () => {
+  it('le Talent dont la ligne « Tests » nomme le petit gibier y ajoute son niveau en DR, pas à la bête visée (LDB 10 l.19, l.911)', () => {
     const drs = (cle: string, niveau: number, depart: string | null = 'hameau') => {
       const banc = chasse({ niveau, depart });
       choisir(banc, cle);

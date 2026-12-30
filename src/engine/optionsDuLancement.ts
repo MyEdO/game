@@ -33,7 +33,7 @@ export interface GroupeDuLancement extends Omit<GroupeDeSurincantation, 'options
   options: OptionDuLancement[];
 }
 
-/** Les Traits facultatifs qu'une métamorphose de `sort` met à prix pour `lanceur` sous la forme `forme`, en options. LDB 48 l.23 ; VDM 11 l.466 ; CRB 071 l.27 */
+/** Les Traits facultatifs qu'une métamorphose de `sort` met à prix pour `lanceur` sous la forme `forme`, en options. LDB 48 l.23 ; VDM 69 l.228 ; CRB 071 l.27 */
 const traitsEnOptions = (lanceur: Combatant, sort: Pick<SpellData, 'effects'>, forme: string | undefined, cat: Catalogue): GroupeDeSurincantation[] => {
   const options = opsDeFormeDuSort(sort, lanceur, cat).flatMap((op) => (op.op === 'polymorph' ? traitsFacultatifsDeLaForme(op, forme, cat) : [])).map(({ dr, trait }) => ({
     id: [trait.id, trait.arg].filter(Boolean).join('-'),

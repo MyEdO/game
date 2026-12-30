@@ -32,7 +32,7 @@ export const voyage = {
   'tf.sansRencontre': 'Aucune rencontre',
   'tf.rencontreSurvenue': 'Rencontre !',
   'tf.problemeDeVehicule': 'Problème de véhicule ({vehicule}) : {label}.',
-  // ── #1318 V8c₂ — NAVIGATION FLUVIALE (`noyau/riverVoyageFlow.ts`, `fleuve.*`, MSRC 7). Mêmes règles que
+  // ── #1318 V8c₂ — NAVIGATION FLUVIALE (`noyau/riverVoyageFlow.ts`, `fleuve.*`, MSRC 26). Mêmes règles que
   // ci-dessus : titres d'étape en `step.*`, journal et verdicts de conséquence ici. ──
   'fleuve.titreDeLaJournee': 'Journée de descente',
   'fleuve.ventDuJour': 'Vent du jour : {force} ; vent relatif : {dir}.',
@@ -199,7 +199,7 @@ export const voyage = {
   'wm.departAvantAube': 'Route du jour faite : le groupe passe la nuit ici et part à l’aube.',
   'wm.dureeHeures': '≈ {duree}',
   'wm.dureeJours': '{jours} jours ({duree} de route/jour)',
-  // ── #1318 V8c₄ — FAIM & SOIF (`engine/provisions.ts`, `prov.*`, LDB 18 l.338/340/342). Le libellé
+  // ── #1318 V8c₄ — FAIM & SOIF (`engine/provisions.ts`, `prov.*`, LDB 18 l.336/338/340). Le libellé
   // du modificateur cumulatif et les libellés d'étape différée (Faim/Soif) sont du texte JOUEUR : ils
   // s'affichent sur la ligne de jet de la cascade de nuit, pas seulement au journal.
   'prov.faim': 'Faim',
@@ -216,7 +216,7 @@ export const voyage = {
   'prov.parched': '{name} a la gorge sèche : −10 en Intelligence, Force Mentale et Sociabilité.',
   'prov.dehydrating': '{name} se déshydrate : −10 à toutes les autres Caractéristiques.',
   'prov.quenched': '{name} se désaltère — les effets de la soif se dissipent.',
-  // ── #1318 V8c₄ — EXPOSITION (`engine/exposure.ts`, `exp.*`, LDB 18 l.330/334, MDG 14 l.277). La
+  // ── #1318 V8c₄ — EXPOSITION (`engine/exposure.ts`, `exp.*`, LDB 18 l.328/332, MDG 76 l.43). La
   // protection magique reprend `eff.meteoConjuree`/`eff.protectionDuFroid` (V8c₂) et `rf.heat`.
   'exp.noCoatMod': 'Sans manteau',
   'exp.labelFroid': 'Exposition (froid)',
@@ -230,7 +230,7 @@ export const voyage = {
   'exp.frozen': '{name} est transi — −10 {caracs}.',
   'exp.heatstruck': '{name} suffoque de chaleur — −10 {caracs}.',
   'exp.overwhelmed': '{name} est accablé — −10 {caracs}.',
-  // ── #1318 V8c₄ — MONTURES EN VOYAGE (`engine/mountTravel.ts`, `mt.*`, EDOC 07 l.142-174). Les
+  // ── #1318 V8c₄ — MONTURES EN VOYAGE (`engine/mountTravel.ts`, `mt.*`, EDOC 043 l.7-39). Les
   // libellés de Test viennent de la DONNÉE (`refLabel('skills', …)`) : « Chevaucher »/« Résistance »
   // écrits au call-site étaient des jumeaux de `skills.json`.
   'mt.allurePas': 'Pas',

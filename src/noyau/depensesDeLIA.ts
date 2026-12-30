@@ -1,6 +1,6 @@
 /**
  * Ce que l'IA achète à la réserve de son camp hors du menu des gestes : l'Effort supplémentaire de sa frappe et l'Action
- * supplémentaire. AA 11 l.36, l.38
+ * supplémentaire. AA 84 l.35, l.37
  */
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { groupAdvantage } from '../engine/advantagePool';
@@ -20,7 +20,7 @@ import { expectedDamage, prixALaReserve, valeurDUnAvantage } from './monde/aiSpe
 import { inBattleId } from './monde/combatants';
 
 /** L'Avantage que l'acteur met en Effort supplémentaire à sa frappe de `arme` sur `cible` : la dépense dont les Blessures espérées en plus
- *  passent le plus le prix ; 0 : aucune. AA 11 l.36 */
+ *  passent le plus le prix ; 0 : aucune. AA 84 l.35 */
 export function effortDeLIA(get: Get, moi: Combatant, cible: Combatant, arme: Weapon): number {
   const { battle, catalogue: cat } = get();
   if (!battle || !groupAdvantage(cat)) return 0;
@@ -39,14 +39,14 @@ function decisionDeLActionDePlus(get: Get, moi: Combatant, battle: BattleState) 
   return { apres, input, decision: decisionNotee(input) };
 }
 
-/** L'acteur prend-il l'Action de plus qui lui est offerte : toujours, sauf si sa prière vaut mieux. ADE II 04 l.238 ; LDB 43 l.97 */
+/** L'acteur prend-il l'Action de plus qui lui est offerte : toujours, sauf si sa prière vaut mieux. ADE II 21 l.236 ; LDB 43 l.97 */
 export function prendSonActionDePlus(get: Get, moi: Combatant): boolean {
   const { battle, catalogue: cat } = get();
   return !!battle && actionDePlusOfferte(moi, battle, cat)
     && (!minutesDePriere(get(), moi.id) || decisionDeLActionDePlus(get, moi, battle).decision.action.kind !== 'prier');
 }
 
-/** L'acteur achète-t-il une Action à la réserve de son camp : ce qu'il ferait d'elle vaut plus que son prix. AA 11 l.38 */
+/** L'acteur achète-t-il une Action à la réserve de son camp : ce qu'il ferait d'elle vaut plus que son prix. AA 84 l.37 */
 export function acheteUneAction(get: Get, moi: Combatant): boolean {
   const { battle, catalogue: cat } = get();
   if (!battle || refusDAcheterUneAction(battle, moi, cat)) return false;

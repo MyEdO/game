@@ -46,7 +46,7 @@ Les Entreprises sont des affaires que les Personnages font fructifier sur des se
 
 > « Even *Banking* (**WFRP** page 196) may not return sufficient interest to satisfy covetous adventurers. » — ADE3 05 l.7
 
-Entrées de l'Atlas 4e qui correspondent (VO *Income* / *Banking* → VF) : [Revenus](activites.md#revenus), dont le revenu est le « revenu standard déterminé par votre Statut » (LDB 23 l.191) ; [Opérations Bancaires](activites.md#opérations-bancaires), où « Votre argent sera relativement en sécurité et devrait générer des intérêts » (LDB 23 l.168).
+Entrées de l'Atlas 4e qui correspondent (VO *Income* / *Banking* → VF) : [Revenus](activites.md#revenus), dont le revenu est le « revenu standard déterminé par votre Statut » (LDB 23 l.189) ; [Opérations Bancaires](activites.md#opérations-bancaires), où « Votre argent sera relativement en sécurité et devrait générer des intérêts » (LDB 23 l.166).
 
 L'échec d'une Entreprise tient d'ordinaire à la seule négligence du Personnage (ADE3 05 l.9) :
 
@@ -143,7 +143,7 @@ Rubriques qui portent une règle :
 
 > « For each Source of Income, a suggested Earning Skill is provided for Characters using the Enterprise during an adventure (WFRP pages 51–52), but other Skills may be accepted at the GM's discretion. Each of these income sources also lists a Status, which Characters may temporarily substitute for their own when working out how much money they make whilst Earning or using the Income Endeavour. Note that a Source of Income can only be used if the Enterprise has the corresponding Trappings. » — ADE3 06 l.40
 
-Activité de l'Atlas 4e qui correspond à l'*Income Endeavour* : [Revenus](activites.md#revenus), dont le revenu est le « revenu standard déterminé par votre Statut » (LDB 23 l.191).
+Activité de l'Atlas 4e qui correspond à l'*Income Endeavour* : [Revenus](activites.md#revenus), dont le revenu est le « revenu standard déterminé par votre Statut » (LDB 23 l.189).
 
 - **Trappings** — accessibles tant que l'Entreprise fonctionne ; leur perte répétée peut réduire le Statut des Sources (ADE3 06 l.42) :
 
@@ -265,7 +265,7 @@ Refuser pour de bon de payer compte comme la troisième fois. (ADE3 07 l.29)
 
 ### Preuves
 
-Ne pas payer, faute de moyens ou par choix, attire le mécontentement immédiat du Créancier, d'une gravité croissante avec le nombre de paiements manqués (ADE3 07 l.23). Les Faveurs renvoient au livre de base : « Rules for Favours can be found on **WFRP** page 198. » (ADE3 07 l.25) — entrée de l'Atlas 4e : [Faites-moi une Faveur !](activites.md#faites-moi-une-faveur-), où « Les Faveurs se répartissent en trois niveaux : Mineure, Majeure et Importante » (LDB 23 l.145).
+Ne pas payer, faute de moyens ou par choix, attire le mécontentement immédiat du Créancier, d'une gravité croissante avec le nombre de paiements manqués (ADE3 07 l.23). Les Faveurs renvoient au livre de base : « Rules for Favours can be found on **WFRP** page 198. » (ADE3 07 l.25) — entrée de l'Atlas 4e : [Faites-moi une Faveur !](activites.md#faites-moi-une-faveur-), où « Les Faveurs se répartissent en trois niveaux : Mineure, Majeure et Importante » (LDB 23 l.143).
 
 > « The first time a Character misses an Interest Payment, it warrants **A Conversation**. The Creditor themself, or one of their representatives, visits the Character to demand an explanation for their failure. If the Character is sufficiently penitent, the Creditor may agree to let them off this once — but the next Interest Payment must be triple its normal value, in apology. Alternatively, the Creditor may decide that the Character owes them a Minor Favour. » — ADE3 07 l.27
 
@@ -544,7 +544,7 @@ Exemples, Carrières suggérées et Créanciers : ADE3 11 l.5-13 (indicatifs, AD
 
 > « Choose an Art or Trade Skill Specialisation (**WFRP** page 118) — any Tests of that Skill within the Crafting Workshop gain an additional +20 modifier. In addition, if a Trade Skill is chosen, and a Character uses that Trade Skill as part of a *Crafting* Endeavour (**WFRP** page 197), the Character does not have to pay to acquire raw materials. This benefit does not apply when *Inventing*, which requires more specific materials. » — ADE3 11 l.19
 
-Entrées de l'Atlas 4e qui correspondent : [Artisanat](activites.md#artisanat), où « les matières premières pour créer l'équipement de votre choix coûteront un quart du prix de l'équipement » (LDB 23 l.76) ; [Invention !](activites.md#invention-) : « Cette Activité vous permet d'inventer de nouveaux équipements » (LDB 23 l.157).
+Entrées de l'Atlas 4e qui correspondent : [Artisanat](activites.md#artisanat), où « les matières premières pour créer l'équipement de votre choix coûteront un quart du prix de l'équipement » (LDB 23 l.74) ; [Invention !](activites.md#invention-) : « Cette Activité vous permet d'inventer de nouveaux équipements » (LDB 23 l.155).
 
 **Expansions :**
 
@@ -660,7 +660,7 @@ Le livre ne donne pas d'autre montant d'intérêts que celui de la fiche (ADE3 1
 
 - 3e (ADE3 12 l.29-31) : un Personnage peut acheter immédiatement le Talent *Kingpin* gratuitement (**WFRP** page 140) ; une autre amélioration du repaire ; territoire étendu à une province rurale ou une grande ville ; sous-chefs et informateurs ; nouvelle Source « tribute from other gangs (*Intimidate*, Gold 1) ». « The Expansion Cost is 400 gold crowns (minimum 40 gold crowns), and the new Interest Payments are 80 gold crowns. » (ADE3 12 l.31)
 
-Entrée de l'Atlas 4e pour *Banking* : [Opérations Bancaires](activites.md#opérations-bancaires), dont la planque se découvre sur 1d100 : « si le résultat est de 10 ou inférieur, votre planque a été découverte » (LDB 23 l.170).
+Entrée de l'Atlas 4e pour *Banking* : [Opérations Bancaires](activites.md#opérations-bancaires), dont la planque se découvre sur 1d100 : « si le résultat est de 10 ou inférieur, votre planque a été découverte » (LDB 23 l.168).
 
 **Événements alternatifs** (verbatim) :
 
@@ -1136,7 +1136,7 @@ Possessions : étal couvert démontable, marchandises, abaque et cassette, licen
 
 > « Characters who spend an Endeavour gaining *Income* from sale of general goods gain +20 to Haggle Tests until the end of the next adventure. GMs may alternately allow Characters to automatically succeed on Haggle Tests in the next adventure by offering a Favour instead (**WFRP** page 198), usually repaid by spending Endeavours in the next period of downtime. In addition, Characters who spend an Endeavour gaining *Income* from sale of specialist goods can often arrange for their own special deliveries at the same time, gaining +20 to Availability Tests (**WFRP** page 290) until the end of the next adventure. » — ADE3 16 l.19
 
-Entrée de l'Atlas 4e pour les Faveurs : [Faites-moi une Faveur !](activites.md#faites-moi-une-faveur-), où « Les Faveurs se répartissent en trois niveaux : Mineure, Majeure et Importante » (LDB 23 l.145).
+Entrée de l'Atlas 4e pour les Faveurs : [Faites-moi une Faveur !](activites.md#faites-moi-une-faveur-), où « Les Faveurs se répartissent en trois niveaux : Mineure, Majeure et Importante » (LDB 23 l.143).
 
 **Expansions :**
 
@@ -1428,7 +1428,7 @@ Possessions : presse et fournitures, bureau, petite bibliothèque de référence
 
 > « The first time a Character undertakes the *Income* Endeavour at a Publishing House, they gain the *Read/Write* Talent (**WFRP** page 142) for free. If a Character already has the *Read/Write* Talent, they gain the *Speedreader* Talent instead (**WFRP** page 145). In addition, Characters who have invested at least 1 silver shilling into a Publishing House (as Start-Up Costs, Expansion Costs, Debt Repayments or Interest Payments) gain +20 to all Tests made as part of the *Research Lore* Endeavour (**WFRP** page 201). » — ADE3 19 l.19
 
-Entrée de l'Atlas 4e qui correspond à *Research Lore* (**WFRP** page 201) : [Recherche de Savoir (Lettrés)](activites.md#recherche-de-savoir-lettrés), au folio 201 : « Cette Activité vous permet d'étendre vos connaissances sur un sujet spécifique » (LDB 23 l.224).
+Entrée de l'Atlas 4e qui correspond à *Research Lore* (**WFRP** page 201) : [Recherche de Savoir (Lettrés)](activites.md#recherche-de-savoir-lettrés), au folio 201 : « Cette Activité vous permet d'étendre vos connaissances sur un sujet spécifique » (LDB 23 l.222).
 
 **Expansions :**
 

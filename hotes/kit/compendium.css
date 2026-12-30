@@ -16,7 +16,8 @@
 #barre-du-compendium .croix{position:static}
 /* la liste : sa tête et son compte, le filtre de livre, les rangées de 23 px qui défilent, le rail de lettres */
 #liste-du-compendium .fond{display:flex;flex-direction:column;padding:6px 0 0;box-sizing:border-box}
-:where(#liste-du-compendium) .tete-de-liste{display:flex;align-items:baseline;gap:8px;height:34px;margin:0 8px;padding:0 10px;box-sizing:border-box;border-radius:2px;box-shadow:0 0 0 1px rgba(226,192,106,.45);background:rgba(0,0,0,.25)}
+:where(#liste-du-compendium) .tete-de-liste{flex:none;display:flex;align-items:baseline;gap:8px;min-height:34px;margin:0 8px;padding:0 10px;box-sizing:border-box;border-radius:2px;box-shadow:0 0 0 1px rgba(226,192,106,.45);background:rgba(0,0,0,.25)}
+#liste-du-compendium .tete-de-liste .titre{min-width:0;line-height:28px;padding:3px 0;white-space:normal}
 :where(#liste-du-compendium) .tete-de-liste em{margin-left:auto;font-style:normal;font-size:12px;color:var(--creme-2)}
 :where(#liste-du-compendium) .livres{display:flex;align-items:center;gap:8px;min-height:26px;margin:6px 10px 6px}
 /* ses valeurs passent à la ligne ; dépliées, elles défilent sous leur libellé */

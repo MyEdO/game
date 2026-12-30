@@ -3560,7 +3560,8 @@
     "maison": "Franc-tireur de la campagne de Mordheim, profil « chevalier », valeurs d’adaptation MyEdO/game#5215.",
     "trappings": [
      {
-      "texte": "armure de plates et de mailles"
+      "id": "armure-lourde",
+      "decritLeTraitArmure": true
      },
      {
       "id": "lance-de-cavalerie"
@@ -20800,7 +20801,7 @@
      "book": "livre-de-base",
      "page": 330
     },
-    "maison": "Espèce de la campagne de Mordheim dérivée du profil standard : Caractéristiques moins 10 (LDB 77 l.109), traits hors Arme (LDB 77 l.111), valeur d’adaptation MyEdO/game#5215",
+    "maison": "Espèce de la campagne de Mordheim dérivée du profil standard : Caractéristiques moins 10 (LDB 77 l.107), traits hors Arme (LDB 77 l.109), valeur d’adaptation MyEdO/game#5215",
     "grantGroups": [
      "mort-vivant"
     ],

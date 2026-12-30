@@ -1,18 +1,18 @@
 /**
- * Structures DESTRUCTIBLES de siège (ADE II 8 « Le théâtre de la guerre ») comme `Combatant` à PV —
+ * Structures DESTRUCTIBLES de siège (ADE II 26-29 « Le théâtre de la guerre ») comme `Combatant` à PV —
  * module FEUILLE. Calqué sur `engine/vehicle.ts` (coque inerte) : une structure (`structures.json`) devient
  * une cible inanimée à Blessures qui encaisse les Dégâts par la langue UNIQUE `woundsFromHit`/`GameOp`. RAW
- * dit lui-même que Structure / Véhicule / Navire suivent le MÊME modèle Endurance/Blessures (AA 10 l.13/116).
+ * dit lui-même que Structure / Véhicule / Navire suivent le MÊME modèle Endurance/Blessures (AA 76 l.7, AA 77 l.24).
  *
  * Trois Atouts data-driven greffés sur le résolveur de Blessures (`woundsCalc`) — JAMAIS de code par-nom :
- *  - **Siège** (atout d'ARME, ADE II 08 l.292) : « inflige le double des dégâts aux structures physiques ».
+ *  - **Siège** (atout d'ARME, ADE II 29 l.183) : « inflige le double des dégâts aux structures physiques ».
  *    Lu sur l'arme par sa capacité de qualité `siege` (`qualities.json`).
- *  - **Résistant** (atout de STRUCTURE, l.296) : « ne peuvent pas être abîmées par une Arme à distance sans
+ *  - **Résistant** (atout de STRUCTURE, ADE II 29 l.187) : « ne peuvent pas être abîmées par une Arme à distance sans
  *    l'Atout Siège » — le corps à corps passe. Capacité de trait `structResistant` (`traits.json`).
- *  - **Impénétrable** (atout de STRUCTURE, l.300) : « ne peuvent pas être abîmées par une Arme sans l'Atout
+ *  - **Impénétrable** (atout de STRUCTURE, ADE II 29 l.191) : « ne peuvent pas être abîmées par une Arme sans l'Atout
  *    Siège » — toute arme. Capacité de trait `structImpenetrable` (namespace DISTINCT de la qualité d'armure
  *    LDB 63 « Impénétrable », `impenetrableAt` : ici c'est un Trait `impenetrable-structure`).
- *  - **Bélier** (ADE II 08 l.249) : « n'infligent des dégâts qu'aux portes » — capacité de qualité `ram`.
+ *  - **Bélier** (ADE II 29 l.140) : « n'infligent des dégâts qu'aux portes » — capacité de qualité `ram`.
  *
  * N'importe JAMAIS `combat`/`ops` (`woundsCalc` peut le greffer).
  */
@@ -43,7 +43,7 @@ export function isEngin(c: Pick<Combatant, 'bodyShape'>): boolean {
   return c.bodyShape === 'engin';
 }
 
-/** Objet noté BE et B (`bodyShape:'objet'`), qui se brise : une ligne de grappin. EDO 11 l.91-95 ; MSRC 14 l.161 */
+/** Objet noté BE et B (`bodyShape:'objet'`), qui se brise : une ligne de grappin. EDO 80 l.13-17 ; MSRC 43 l.70 */
 export function isObjet(c: Pick<Combatant, 'bodyShape'>): boolean {
   return c.bodyShape === 'objet';
 }
@@ -65,8 +65,8 @@ export function isDoorEdgeStructure(s: StructureData): boolean {
   return structureEdgeKind(s) === 'porte';
 }
 
-/** Cette cible est-elle un OBJET INANIMÉ (pas une créature) — STRUCTURE de siège (ADE II 8), VÉHICULE-coque
- *  (navire/chariot/barge, MDG), objet noté BE et B (`isObjet`, EDO 11 l.91) ou pièce SERVIE explicitement inerte
+/** Cette cible est-elle un OBJET INANIMÉ (pas une créature) — STRUCTURE de siège (ADE II 29), VÉHICULE-coque
+ *  (navire/chariot/barge, MDG), objet noté BE et B (`isObjet`, EDO 80 l.13) ou pièce SERVIE explicitement inerte
  *  (`inert`, ex. un affût d'artillerie) ? Source
  *  UNIQUE et NOMMÉE du « c'est un objet » : aucune réaction de combat (ni Parade/Esquive, ni Localisation, ni
  *  Engagement). La DESTRUCTION reste, elle, par-type (Siège ×2 propre aux structures, Critiques navals propres
@@ -76,24 +76,24 @@ export function isInanimate(c: Pick<Combatant, 'bodyShape' | 'inert'>): boolean 
 }
 
 /** Une attaque de mêlée touche-t-elle `cible` d'office, `emplacement` visé ou non : un objet inanimé à l'arrêt, sans visée ; un
- *  navire, toujours ; un véhicule que son conducteur défend (`defenseurImmobile`), jamais. AA 10 l.96 ; EDOC 07 l.314 ; SWC 05 l.49 ;
- *  MDG 13 l.610 ; EW 19 l.116 ; DPG 28 l.23 */
+ *  navire, toujours ; un véhicule que son conducteur défend (`defenseurImmobile`), jamais. AA 77 l.5 ; EDOC 047 l.5 ; SWC 05 l.49 ;
+ *  MDG 68 l.47 ; EW 19 l.116 ; DPG 28 l.23 */
 export const toucheeDOffice = (cible: Combatant, emplacement: object | undefined, cat: Catalogue): boolean =>
   isInanimate(cible) && !defenseurImmobile(cible, cat) && (estNavire(cible, cat) || (!seDeplace(cible) && !emplacement));
 
 /** `c` est-il une créature vivante : ni Mort-vivant (le Trait, pas le Groupe du bestiaire), ni objet inanimé ?
- *  LDB 85 l.170 ; Middenheim 04 l.11 ; CRB 115 l.96, l.198 */
+ *  LDB 85 l.170 ; Middenheim 38 l.11 ; CRB 115 l.96, l.198 */
 export function vivante(c: Pick<Combatant, 'bodyShape' | 'inert' | 'traits'>, cat: Catalogue): boolean {
   return !isInanimate(c) && !traitCapability(c.traits, 'undead', cat);
 }
 
 /** Ce porteur peut-il lancer un Test de ce sujet ? Un objet inanimé ne lance que le Test de sa Caractéristique
- *  d'objet, sans Compétence. MDG 12 l.87 ; MDG 13 l.125, l.649 ; MDG 16 l.329 */
+ *  d'objet, sans Compétence. MDG 54 l.86 ; MDG 62 l.15, MDG 69 l.15 ; MDG 91 l.50 */
 export function peutLancerLeTest(c: Pick<Combatant, 'bodyShape' | 'inert'>, sujet: SujetDuJet): boolean {
   return !isInanimate(c) || (!sujet.skill && sujet.characteristic === CARACTERISTIQUE_D_OBJET);
 }
 
-/** `weapon` porte-t-elle l'Atout de siège `cap` ? ADE II 08 l.296 */
+/** `weapon` porte-t-elle l'Atout de siège `cap` ? ADE II 29 l.187 */
 export function weaponHasCap(weapon: QualityCarrier | undefined, cap: 'siege' | 'ram', cat: Catalogue): boolean {
   return resolveQualities(weapon, cat).some((r) => !!r.caps?.[cap]);
 }
@@ -109,19 +109,19 @@ function structureKind(target: Combatant, cat: Catalogue): 'porte' | 'mur' | und
  *  au build) — même patron que `structureKind`. Elle n'est JAMAIS portée par le `Combatant` : `Combatant.size`
  *  est le Trait Taille d'une créature (LDB 85 l.344), lu par le mod de Tir, l'empreinte de grille, le
  *  multiplicateur de Dégâts, le Test de Force opposé et la Peur/Terreur — un mur n'entre dans aucun de ces
- *  comptes (AA 10 l.96 : toute attaque au corps à corps contre une Structure touche automatiquement).
+ *  comptes (AA 77 l.5 : toute attaque au corps à corps contre une Structure touche automatiquement).
  *  `undefined` si la cible n'est pas une structure du catalogue. */
 export function structureTaille(target: Pick<Combatant, 'bodyShape' | 'creatureId'>, cat: Catalogue = catalogueDuProcessus()): SizeCategory | undefined {
   if (!isStructure(target)) return undefined;
   return entreeDe('structures', target.creatureId, cat)?.size;
 }
 
-/** ADE II 08 l.249 */
+/** ADE II 29 l.140 */
 export function ramVsNonDoor(weapon: Pick<Weapon, 'qualities'> | undefined, target: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return weaponHasCap(weapon, 'ram', cat) && structureKind(target, cat) !== 'porte';
 }
 
-/** ADE II 08 l.296/300 */
+/** ADE II 29 l.187/191 */
 export function structureImmune(weapon: Weapon | undefined, target: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   const siege = weaponHasCap(weapon, 'siege', cat);
   if (!siege && hasCapability(target, 'structImpenetrable', cat)) return true;
@@ -129,12 +129,12 @@ export function structureImmune(weapon: Weapon | undefined, target: Combatant, c
   return false;
 }
 
-/** ADE II 08 l.292 */
+/** ADE II 29 l.183 */
 export function siegeMultiplier(weapon: QualityCarrier | undefined, target: Pick<Combatant, 'bodyShape'>, cat: Catalogue = catalogueDuProcessus()): number {
   return isStructure(target) && weaponHasCap(weapon, 'siege', cat) ? 2 : 1;
 }
 
-/** AA 10 l.98 ; LDB 14 l.128 */
+/** AA 77 l.7 ; LDB 14 l.126 */
 export function structureEnduranceMult(
   weapon: Pick<Weapon, 'qualities'> | undefined,
   target: Pick<Combatant, 'bodyShape' | 'creatureId'>,

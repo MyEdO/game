@@ -75,7 +75,7 @@ describe('composition du groupe — `refusDAjoutAuGroupe`', () => {
   });
 });
 
-describe('Rassemblement — `refusDeRassemblement` (ADE II 08 l.122 : « tous les Personnages »)', () => {
+describe('Rassemblement — `refusDeRassemblement` (ADE II 29 l.13 : « tous les Personnages »)', () => {
   it('un héros NON blessé peut se rassembler entre deux Rounds', () => {
     const [a] = heros(1);
     expect(a.wounds.current).toBe(a.wounds.max);
@@ -90,7 +90,7 @@ describe('Rassemblement — `refusDeRassemblement` (ADE II 08 l.122 : « tous le
   });
 });
 
-describe('table de taverne — `refusDeJouer` (NADJ 16 l.17)', () => {
+describe('table de taverne — `refusDeJouer` (NADJ 55 l.7)', () => {
   const alZahr = (extra: Partial<ReglageDePartie> = {}): ReglageDePartie => ({
     gameId: 'al-zahr', opponent: { nature: 'profil', id: profilsStandard()[0] }, ...extra,
   });
@@ -125,7 +125,7 @@ describe('table de taverne — `refusDeJouer` (NADJ 16 l.17)', () => {
   });
 });
 
-describe('récupération de nuit — `refusDeRecuperation` (LDB 18 l.338, LDB 16 l.74, l.105)', () => {
+describe('récupération de nuit — `refusDeRecuperation` (LDB 18 l.336, LDB 16 l.74, l.105)', () => {
   const blesse = (): Combatant => {
     const [a] = heros(1);
     a.wounds = { ...a.wounds, current: a.wounds.max - 5 };

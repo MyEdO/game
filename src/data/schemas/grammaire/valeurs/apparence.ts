@@ -2,7 +2,6 @@ import { nommerChamps } from '../meta';
 import { z } from 'zod';
 import type { Slot } from '../../../../lib/palette';
 import type { Sexe as SexeDApparence } from '../../../../lib/sexe';
-import { structureDuDomaine } from '../interne/domaine';
 import { ref } from '../ref';
 import { enumNomme } from './enums';
 import { especeDApparenceSchema, tenueFermeeSchema, apparencesDObjetsSchema, emblemeSchema } from './objets';
@@ -63,7 +62,7 @@ export const entityAppearanceSchema = nommerChamps(z.strictObject({
 
 /** Le porteur d'une tenue sur l'illustration de sa carrière : son peuple, son sexe, sa corpulence, sa taille et ses couleurs, que prennent la galerie et les
  *  figurants anonymes (`pionDeCarriere`, `src/hote/galerieDesPions.ts`). */
-export const porteurSchema = structureDuDomaine(nommerChamps(
+export const porteurSchema = nommerChamps(
   z.strictObject({ species: especeDApparenceSchema.optional(), sex: sexeSchema.optional(), build: corpulenceSchema.optional(), stature: statureSchema.optional(), couleurs: couleursSchema.optional() }),
   { species: { label: 'peuple' }, sex: { label: 'sexe' }, build: { label: 'corpulence', hint: 'De 0, maigre, à 1, gros ; absente, moyenne' }, stature: { label: 'taille', hint: 'De 0,8, petit, à 1,2, grand, pour son peuple ; absente, elle varie d’une personne à l’autre' }, couleurs: { label: 'couleurs', hint: 'Cheveux, peau et yeux du nuancier' } },
-), { raison: 'le porteur d’une tenue sur l’illustration de sa carrière : seule la garde-robe le compose', ticket: 6425 });
+);

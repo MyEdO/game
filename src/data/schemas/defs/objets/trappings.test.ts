@@ -66,7 +66,7 @@ describe('trappings.json — `shape` et `formChoices` sont des racines du catalo
   });
 });
 
-/** AA 08 l.188 ; AA 08 l.343 */
+/** AA 53 l.9 ; AA 59 l.7 */
 describe('trappings.json — un maniement alternatif se fait par la Spécialisation d’un Groupe d’arme', () => {
   const sabre = (doc: ReturnType<typeof clone>) => doc.find((t) => t.id === 'sabre')!;
 
@@ -86,7 +86,7 @@ describe('trappings.json — un maniement alternatif se fait par la Spécialisat
   });
 });
 
-/** AA 08 l.343 */
+/** AA 59 l.7 */
 describe('trappings.json — un maniement alternatif tient l’arme à une main, jamais à deux', () => {
   it('`mains: 2` est refusé', () => {
     const doc = clone();
@@ -111,7 +111,7 @@ describe('trappings.json — seule une munition majore une qualité de l’arme 
   });
 });
 
-describe('trappings.json — `specsSource` d’un objet ne désigne que les registres d’objets, les Métiers, les Groupes ou les lieux de la carte du monde (VDM 12 l.362 ; LDB 69 l.5-30 ; EDOC 08 l.161)', () => {
+describe('trappings.json — `specsSource` d’un objet ne désigne que les registres d’objets, les Métiers, les Groupes ou les lieux de la carte du monde (VDM 75 l.255 ; LDB 69 l.5-30 ; EDOC 053 l.35)', () => {
   const objet = (specsSource: string) => [{
     type: 'trappings', id: 'ingredients-de-fixture', label: 'Ingrédients de fixture', accord: 'masculinPluriel', categorie: 'trapping', subType: null,
     qualities: [], availability: null, price: null, source: { book: 'vents-de-la-magie', page: 160 }, specsSource,
@@ -143,7 +143,7 @@ describe('trappings.json — `specsSource` d’un objet ne désigne que les regi
     expect(parserSousCatalogue(objetDonneSpecialisableSchema, { id: CARTE_DE_FIXTURE }, cat).success).toBe(true);
   });
 
-  it('un objet dont un passif lit sa spécialisation déclare son registre (ADE II 04 l.468)', () => {
+  it('un objet dont un passif lit sa spécialisation déclare son registre (ADE II 21 l.466)', () => {
     const passive = [{ op: 'mitigateIncoming', mode: 'diviser', par: 2, groupe: { id: '$arg' } }];
     const [ecrit] = objet('creaturesVisees');
     expect(parserSousCatalogue(schema, [{ ...ecrit, passive }], catalogueDuProcessus()).success).toBe(true);

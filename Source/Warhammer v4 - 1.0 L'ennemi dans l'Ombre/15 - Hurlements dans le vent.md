@@ -1,0 +1,7 @@
+*Pages PDF 27*
+
+## <span id="page-26-0" data-folio="26"></span>**HURLEMENTS DANS LE VENT**
+
+Alors que les Personnages se demandent ce qu'ils vont faire maintenant, un cri bestial provenant de plus loin dans le virage déchire l'air, tandis des bruits de craquement retentissent de la forêt qui borde la route. Une silhouette sort alors des bois et se précipite sur eux. Les aventuriers seront sans doute sur leurs gardes à ce moment, et il se peut qu'ils fassent feu avant de reconnaître Hultz, le cocher qui avait été vu pour la dernière fois entraîné par les chevaux paniqués. Il se précipite en courant vers la diligence en criant « C'est moi, Hultz ! Ne tirez pas ! » Si un Personnage trop impétueux lui tire dessus malgré tout, il pourrait bien le tuer, car il ne lui reste que 2 Blessures après son passage entre les arbres.
+
+Que Hultz survive ou non, les Personnages ont toujours deux problèmes à résoudre : retrouver les chevaux en fuite, et savoir ce qui pousse les cris un peu plus loin. S'il le faut, encouragez-les à aller voir. S'ils n'y vont pas de leur propre initiative, Dame Isolde leur ordonnera de le faire. En aucun cas, ni elle ni son entourage ne s'éloigneront de la diligence. Les cochers, s'ils sont toujours vivants, se portent volontaires pour partir à la recherche des chevaux, mais peuvent facilement être convaincus de patienter pour le faire. Ils n'iront pas voir l'origine des cris. Ernst préfère également se tenir à l'écart, en expliquant qu'il abhorre la violence.

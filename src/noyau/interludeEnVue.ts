@@ -82,7 +82,7 @@ export interface DepotEnVue {
  *  il n'en compose aucune, ou sa donnée ne déclare aucun enjeu), les choix de cette Activité et sa pratique (`null` : il
  *  n'en compose aucune), ses Activités jouées par leur verbe, et son dépôt en banque (`null` : une bête ni un détenu n'en font).
  *  Un familier à qui son créateur a offert une Activité en est un, derrière lui : ses Activités restantes sont ses offres,
- *  sa bourse celle de son créateur, qui paie. VDM 02 l.783-790 */
+ *  sa bourse celle de son créateur, qui paie. VDM 13 l.19-26 */
 export interface HerosDInterlude {
   id: string; nom: PlayerText; restantes: number; recues: number; px: number; bourse: Money; evenement: { id: string; nom: string } | null;
   composee: { id: string; libelle: string; icone: string; enjeu: string | null } | null;
@@ -164,11 +164,11 @@ function activitesDuHeros(s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant): 
   ];
 }
 
-/** Les genres d'un dépôt en banque. LDB 23 l.164-170, ACE 12 l.45-49 */
+/** Les genres d'un dépôt en banque. LDB 23 l.162-168, ACE 93 l.45-49 */
 const GENRES_DE_DEPOT: readonly GenreDeDepot[] = ['investir', 'planque', 'mecenat'];
 
 /** Le dépôt en banque de `h` : chaque genre fermé par son devis au plus que la bourse couvre (`devisDeDepot`), le
- *  dépôt fermé par le devis d'une planque, qui ne porte que les refus communs. LDB 23 l.164-170 */
+ *  dépôt fermé par le devis d'une planque, qui ne porte que les refus communs. LDB 23 l.162-168 */
 function depotDuHeros(s: EtatDInterlude, h: Combatant): DepotAFaire {
   const max = Math.floor(toBrass(bourseOf(h)) / PA_PER_SC) * PA_PER_SC;
   return {
@@ -181,7 +181,7 @@ function depotDuHeros(s: EtatDInterlude, h: Combatant): DepotAFaire {
 
 type PresentationDuDepot = Pick<DepotEnVue, 'heros' | 'genre' | 'montant' | 'investissement'>;
 
-/** LDB 23 l.164-176 */
+/** LDB 23 l.162-174 */
 export function presentationDuDepot(d: BankDeposit, nom: PlayerText | null): PresentationDuDepot {
   return {
     heros: { id: d.heroId, nom: garanti(nom, d.heroId, 'héros du dépôt') },
@@ -190,7 +190,7 @@ export function presentationDuDepot(d: BankDeposit, nom: PlayerText | null): Pre
   };
 }
 
-/** LDB 23 l.164-176 */
+/** LDB 23 l.162-174 */
 export function depotEnVue(s: Jeu, d: BankDeposit): DepotEnVue {
   return {
     uid: d.uid, ...presentationDuDepot(d, nomEnVue(s, d.heroId)),
@@ -198,7 +198,7 @@ export function depotEnVue(s: Jeu, d: BankDeposit): DepotEnVue {
   };
 }
 
-/** LDB 23 l.164-176 */
+/** LDB 23 l.162-174 */
 export function libelleDuDepot(d: PresentationDuDepot): string {
   const heros = d.heros.nom;
   const montant = formatMoney(d.montant);
@@ -228,10 +228,10 @@ export function lieuDeLActivite(s: Pick<Jeu, 'detenus'> & Partial<CatalogueDeLaP
   return service ? lieuDuService(service, cat) : undefined;
 }
 
-/** La banque, où se font et se retirent les dépôts. LDB 23 l.164-176 */
+/** La banque, où se font et se retirent les dépôts. LDB 23 l.162-174 */
 export const banqueDInterlude = (cat: Catalogue): LieuDInterlude => lieuDuService('banque', cat);
 
-/** Les armées de la bataille que l'interlude prépare, chacune à sa Puissance ; `null` sans bataille. ADE II 08 l.65 */
+/** Les armées de la bataille que l'interlude prépare, chacune à sa Puissance ; `null` sans bataille. ADE II 28 l.9 */
 export const forcesAPreparer = (s: Pick<Jeu, 'massBattle'>): { allie: ForceEnVue; ennemi: ForceEnVue } | null => (s.massBattle
   ? { allie: { nom: s.massBattle.allie.label, puissance: armyMight(s.massBattle.allie) }, ennemi: { nom: s.massBattle.ennemi.label, puissance: armyMight(s.massBattle.ennemi) } } : null);
 interface ForceEnVue { nom: string; puissance: number }
@@ -242,7 +242,7 @@ const evenementDe = (tableId: string, jet: number, cat: Catalogue): { id: string
   return { id, nom: label };
 };
 
-/** Qui pratique l'interlude `itl` : ses héros, chacun suivi des familiers à qui il offre une Activité, et le maître qui paie. VDM 02 l.783-790 */
+/** Qui pratique l'interlude `itl` : ses héros, chacun suivi des familiers à qui il offre une Activité, et le maître qui paie. VDM 13 l.19-26 */
 const participantsDe = (s: Jeu & Partial<CatalogueDeLaPartie>, itl: InterludeOuvert): Participant[] => herosDeLInterlude(s)
   .flatMap((maitre) => [maitre, ...s.possessions.flatMap((p) => (p.ownerId === maitre.id && itl.perHero[p.uid] ? porteurParId(s, p.uid) ?? [] : []))].map((h) => ({ h, maitre })))
   .filter(({ h }) => !h.dead && itl.perHero[h.id]);

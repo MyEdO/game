@@ -1,5 +1,5 @@
 import { nommerChamps } from '../../grammaire/meta';
-/** MSRC 7 l.119-166 ; MSRC 06 l.69-85 ; SYL 09 l.137-139 */
+/** MSRC 31 l.3-33, MSRC 32 l.3-17 ; MSRC 24 l.21-36 ; SYL 09 l.137-139 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { maisonSchema, sourceRefSchema } from '../../grammaire/valeurs/source';
@@ -28,7 +28,7 @@ const doc = document(
         difficulty: difficultySchema.optional(),
         manoeuvre: z.literal(true).optional(),
         /** Test de Navigation raté : `hullHits` coups à la coque, chacun de `damagePerHit` Dégâts, plus les DR de l'échec sous
-         *  `plusDR`, puis le risque d'échouage. MSRC 7 l.125 ; SYL 09 l.138 */
+         *  `plusDR`, puis le risque d'échouage. MSRC 31 l.9 ; SYL 09 l.138 */
         echec: nommerChamps(z.strictObject({ hullHits: z.number(), damagePerHit: z.number(), plusDR: z.literal(true).optional(), echouageChancePct: z.number().optional() }), {
           hullHits: { label: 'Coups à la coque' },
           damagePerHit: { label: 'Dégâts par coup' },
@@ -47,7 +47,7 @@ const doc = document(
           ramDamage: { label: 'Dégâts d’éperonnage' },
         })
           .optional(),
-        /** MSRC 7 l.128 */
+        /** MSRC 31 l.11 */
         clear: nommerChamps(z
           .strictObject({ objects: tirageSchema, encPerObject: tirageSchema, encPerHour: z.number() }), {
           objects: { label: 'Objets' },
@@ -55,7 +55,7 @@ const doc = document(
           encPerHour: { label: 'Encombrement par heure' },
         })
           .optional(),
-        /** Rochers/eaux peu profondes (l.138-144) : Dégâts + chances de percée/échouage. */
+        /** Rochers/eaux peu profondes (MSRC 31 l.21-27) : Dégâts + chances de percée/échouage. */
         onHit: nommerChamps(z
           .strictObject({ hullDamage: z.number(), holeChancePct: z.number().optional(), echouageChancePct: z.number().optional() }), {
           hullDamage: { label: 'Dégâts de coque' },
@@ -65,7 +65,6 @@ const doc = document(
           .optional(),
         /** Écluse : posée par le nombre d'écluses de sa route (`MapRoute.ecluses`), jamais par un tirage. */
         ecluse: ecluseSchema.optional(),
-        ref: z.string(),
         source: sourceRefSchema,
         maison: maisonSchema.optional(),
       }), {
@@ -81,7 +80,6 @@ const doc = document(
         clear: { label: 'Dégagement' },
         onHit: { label: 'À l’impact' },
         ecluse: { label: 'Écluse' },
-        ref: { label: 'Référence' },
         source: { label: 'Source' },
         maison: { label: 'arbitrage maison' },
       }),

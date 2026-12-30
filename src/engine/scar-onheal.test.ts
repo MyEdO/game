@@ -50,7 +50,7 @@ describe('#192 — séquelles POST-guérison (cicatrices) : marqueur onHealGrant
     projeterLesEtats(c, []); // tous les États associés retirés
     const log = settleHealedCriticals(c);
     expect(faitsDe(log)).toEqual([{ genre: 'sequelle', cible: c.id, camp: 'groupe', fiches: [{ fiche: 'cicatrice-spectaculaire', unites: 1 }], localisation: 'tete', valeur: 1 }]);
-    expect(c.criticalWounds).toBe(0); // Blessure critique guérie ⇒ décomptée (LDB 18 l.304)
+    expect(c.criticalWounds).toBe(0); // Blessure critique guérie ⇒ décomptée (LDB 18 l.302)
     expect(c.traumas!.some((t) => t.onHealGrant)).toBe(false); // marqueur retiré
     const scar = c.traumas!.find((t) => t.traumaId === 'cicatrice-spectaculaire');
     expect(scar).toBeTruthy();

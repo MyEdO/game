@@ -1,6 +1,6 @@
 /**
  * La relance qu'un lanceur impose au Test du porteur de son Sort (op `relanceImposee`) : payée de sa Chance, à son siège, une fois
- * par jet, et jouée par l'IA à la porte des jets. LDB 48 l.197 ; LDB 17 l.23 ; LDB 12 l.40
+ * par jet, et jouée par l'IA à la porte des jets. LDB 48 l.195 ; LDB 17 l.23 ; LDB 12 l.40
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -227,7 +227,7 @@ describe('les autres coups et l’opposition d’une bande', () => {
   const ARC = { type: 'distance', uid: 'arc', label: 'Arc', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [], loaded: true } as never;
   /** Le tirage de la victime parmi les engagés : le premier rang. */
   const SEUL_ENGAGE = 0;
-  /** L’archer maudit e1 tire sur h2, que son allié e2 tient au contact : `de` ne manque que par le tir dans la mêlée. LDB 14 l.116 */
+  /** L’archer maudit e1 tire sur h2, que son allié e2 tient au contact : `de` ne manque que par le tir dans la mêlée. LDB 14 l.114 */
   const tirer = (de: number): void => {
     enCombat(2, 2);
     Object.assign(lu('e1'), { pos: { x: 17, y: 10 }, weapons: [ARC], characteristics: { ...lu('e1').characteristics, 'capacite-de-tir': 60 }, skills: [] });
@@ -283,7 +283,7 @@ describe('les autres coups et l’opposition d’une bande', () => {
     expect(s().pendingCascade ?? null).toBeNull();
   });
 
-  it('la seconde frappe de deux armes se montre et se relance (LDB 10 l.773)', () => {
+  it('la seconde frappe de deux armes se montre et se relance (LDB 10 l.769)', () => {
     enCombat();
     maudire('e1', 'h1');
     lu('h2').aiControlled = true;

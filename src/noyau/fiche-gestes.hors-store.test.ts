@@ -76,7 +76,7 @@ describe('garnirLaPanoplie — le verdict de main (`refusEmplacementDeMain`) est
     });
   });
 
-  it('hors combat, une arme inéligible n’entre pas en seconde main (LDB 14 l.138)', () => {
+  it('hors combat, une arme inéligible n’entre pas en seconde main (LDB 14 l.136)', () => {
     const heros = heroDuDuel();
     const arc = { ...itemFromTrappingById('arc-long', idsDeTest)!, uid: 'arc-du-test' };
     heros.items = [...(heros.items ?? []), arc];

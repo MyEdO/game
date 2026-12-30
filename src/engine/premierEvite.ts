@@ -1,7 +1,7 @@
 /**
  * LE PREMIER ÉVITÉ d'une période (op passive `premierEvite`) : le premier État gagné, la première Blessure Critique
  * subie, ou le premier Test d'un Trait Psychologique, de la rencontre, du jour ou depuis l'aube, ou tous. CRB 021 l.624 ;
- * ADE II 04 l.485, l.503 ; RM 48 l.153 ; DPG 34 l.201
+ * ADE II 21 l.483, l.501 ; RM 48 l.153 ; DPG 34 l.201
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';

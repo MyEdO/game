@@ -78,7 +78,7 @@ describe('portée de mêlée d’un cavalier = empreinte de la monture', () => {
   });
 });
 
-describe('traversée d’une zone par un couple monté = empreinte de la monture (LDB 14 l.179 ; LDB 48 l.286, l.749)', () => {
+describe('traversée d’une zone par un couple monté = empreinte de la monture (LDB 14 l.177 ; LDB 48 l.284, l.745)', () => {
   const blesse: GameOp = { op: 'wounds', amount: 5, ignoreTB: true, ignoreAP: true };
   /** Le couple va de (11,9) à (12,9) ; seule la croupe de la monture passe par la rangée 10. */
   function traverser(rangee: number, zone: Partial<BattleZone>) {

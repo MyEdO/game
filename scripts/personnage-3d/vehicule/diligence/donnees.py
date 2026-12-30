@@ -1,5 +1,5 @@
 """Données de la diligence (#4471), en mètres : un GLB pour la coque `diligence` de `src/data/vehicles.json` (
-EDOC 07 l.202/204 : « un véhicule fermé, à quatre roues » ; la diligence commerciale, « six passagers à l'intérieur, et leurs bagages
+EDOC 044 l.21/23 : « un véhicule fermé, à quatre roues » ; la diligence commerciale, « six passagers à l'intérieur, et leurs bagages
 sont arrimés au toit », « d'un cocher et d'un assistant »). Aucune illustration au corpus : proportions d'adaptation d'une
 voiture du Vieux Monde, 4,4 m du train arrière à la pointe du timon, 1,9 m de moyeu à moyeu, 2,5 m à la galerie.
 Repère de `maille.py` : le timon vers l'avant (-y) ; l'emprise est recentrée en x et y, z = 0 reste le sol.
@@ -63,7 +63,7 @@ TOIT = {
     "montants": (5, 3),                                    # par long côté, par petit côté, coins compris
 }
 
-# Les bagages arrimés au toit (EDOC 07 l.204), dans la galerie : par malle, son matériau, (x, y) de son centre, ses
+# Les bagages arrimés au toit (EDOC 044 l.23), dans la galerie : par malle, son matériau, (x, y) de son centre, ses
 # demi-côtés en x et en y, sa hauteur ; `arete` : chanfrein de ses arêtes ; `sangles` : leur place le long de la malle
 # (parts de sa demi-longueur), leur demi-largeur, leur saillie sur la malle.
 BAGAGES = {

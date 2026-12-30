@@ -1,6 +1,6 @@
 /**
  * La foule qu'un Domaine compte autour du lanceur, et la table des Imparfaites qu'il tire, jouées par les verbes du jeu.
- * Le Domaine, sa table et ses Sorts sont des fixtures. TT 11 l.17-23, l.59-84, l.124, l.298 ; CRB 070 l.71, l.109 ; LDB 46 l.101 ; #7695
+ * Le Domaine, sa table et ses Sorts sont des fixtures. TT 11 l.17-23, l.59-84, l.124, l.298 ; CRB 070 l.71, l.109 ; LDB 46 l.104 ; #7695
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';

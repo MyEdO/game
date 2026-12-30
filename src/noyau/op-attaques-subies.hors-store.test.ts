@@ -1,5 +1,5 @@
 /** L'op `attaquesSubies` (#3892) : déclarée par la grammaire de la feuille de scène, inerte dans `applyOps`, dite par le Codex.
- *  MDG 15 l.144, l.148 */
+ *  MDG 79 l.65, l.69 */
 import { describe, expect, it } from 'vitest';
 import { mecaniqueDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import { REGIMES_DE_SCENE } from '../data/schemas/grammaire/mecanique/regimes';

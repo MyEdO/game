@@ -1,0 +1,23 @@
+*Pages PDF 55*
+
+### <span id="page-54-0" data-folio="55"></span>**EN REMONTANT LE STIR**
+
+À l'endroit où le Stir se jette dans le Reik se trouve une énorme écluse ; sans elle, les eaux turbulentes seraient quasiment innavigables. Cette écluse est similaire à celles que les aventuriers ont croisées en naviguant sur le canal de Weissbruck et d'autres rivières, mis à part qu'elle est bien plus grande. Elle peut accueillir jusqu'à quatre gros chalands ; la maison éclusière est quant à elle équipée d'un quai et d'infrastructures de maintenance pour deux bateaux de patrouille fluviale, et peut offrir un hébergement à leurs équipages et éventuels prisonniers. Le péage de l'écluse est de 2 CO.
+
+Le Stir, en partie, s'écoule entre la Narn et le Reik, au milieu d'un ravin étroit aux falaises escarpées, d'une largeur d'environ 30 m et d'une profondeur d'environ 180 m. Le bateau des aventuriers lutte contre le courant dans un crépuscule perpétuel. Les falaises réduisent le ciel à une fine bande d'un bleu profond, et l'on dirait que les étoiles y sont toujours visibles, excepté pendant un court laps de temps chaque jour, lorsque le soleil est au zénith. Les eaux rugissantes du Stir crachent des nuages d'écume sur ses rives hérissées de rochers coupants comme des lames de rasoir.
+
+Le fort courant du cours d'eau et les nombreux remous traîtres réduisent de 25 % la vitesse d'un bateau lorsqu'il remonte le courant. Si vous utilisez les règles de navigation avancées de **Mort sur le Reik - Compagnon**, même les Personnages possédant la Compétence Voile doivent faire un Test de **Voile Intermédiaire (+0)** au début de chaque jour de trajet, comme le font d'ordinaire les Personnages sans la Compétence Voile, et tous les Personnages ont une pénalité de -10 % à leurs Tests de **Navigation** sur cette partie de la rivière. En naviguant dans le sens du courant, la vitesse du bateau peut augmenter jusqu'à 25 % (au choix des joueurs), mais la pénalité aux Tests doit augmenter d'un pourcentage égal à celui de l'augmentation de la vitesse.
+
+En l'absence d'imprévus, les aventuriers devraient mettre six jours pour remonter le cours d'eau en passant par le ravin. Ce laps de temps peut être comblé avec des rencontres aléatoires (la section *La Maria Borger* page 19 de **Mort sur le Reik - Compagnon**, est une bonne source d'idées) ; cependant, mieux vaut éviter les rencontres qui pourraient distraire les aventuriers de leur objectif. Vous avez parfaitement le droit de décider que le voyage se déroule sans encombre.
+
+### **D'antiques mégalithes**
+
+Quelques kilomètres avant Unterbaum, le ravin est surplombé de deux gigantesques mégalithes, des constructions druidiques très anciennes, qui marquent la limite d'origine du territoire des Baumenvolks (voir *Unterbaum* p. 57). Une douzaine de paires de mégalithes forment un large cercle autour de ce territoire, et agissent comme une barrière magique pour repousser l'engeance et les serviteurs du Chaos. Les mégalithes sont constellés de mots de pouvoir gravés et appartenant à une langue ancienne. Tous les Personnages ou créatures avec une mutation doivent faire un Test de **Force Mentale Intermédiaire (+0)** lorsqu'ils pénètrent dans cette zone, avec une pénalité de -10 pour chaque Mutation supplémentaire. S'ils échouent, ils obtiennent le Trait Nerveux (**WFJDR** p. 340) et le conservent tant qu'ils restent dans les limites du cercle. Même les Personnages qui réussissent ce Test trouveront les mégalithes vaguement menaçants et auront l'impression de ne pas être les bienvenus.
+
+### **Un cheval mort**
+
+Cet évènement ne peut avoir lieu que si l'expédition de la Couronne Rouge a une longueur d'avance sur les aventuriers. Quelque part entre les mégalithes et les Chutes Jumelles, les aventuriers tombent sur le cadavre d'un cheval, porté par le courant. Il a trouvé la mort lorsque Herzen et Heidlemann ont retraversé la Narn, et l'état de sa carcasse témoigne du temps qui s'est écoulé depuis l'incident. Le cheval porte toujours son bât, qui contient :
+
+- Deux semaines de rations de base, trempées et immangeables.
+- Des vêtements assortis (pour femme) ; certains peuvent encore être portés, à condition d'être d'abord séchés.
+- Un paquet scellé en toile huilée, dont le cachet porte le symbole de la Couronne Rouge. Il renferme une carte grossière de l'Empire, avec un cercle tracé autour de la région des Collines Stériles, et la position de l'observatoire de Dagmar clairement marquée et annotée. Cette carte est similaire à celle trouvée dans le bureau de Dagmar (voir p. 31), sans les marquages et avec l'ajout de l'observatoire.

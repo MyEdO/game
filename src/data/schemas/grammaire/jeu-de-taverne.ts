@@ -1,7 +1,7 @@
 import { nommerChamps } from './meta';
 /**
  * SPÉCIAL d'un jeu de taverne (`tavernGames.json › specials[]`, `defs/lieux/tavernGames.ts`) : le nœud que le concept
- * du lexique des structures porte (`interne/poses.ts`, #3012). NADJ 16 l.82.
+ * du lexique des structures porte (`interne/poses.ts`, #3012). NADJ 60 l.19.
  */
 import { z } from 'zod';
 import { enumNomme } from './valeurs/enums';
@@ -44,7 +44,7 @@ function estUneFormeDeSpecial(v: SpecialAPlat): v is FormeDeSpecial {
   return v.hasTalent !== undefined && v[PARAMETRE_DE_L_EFFET[v.effet]] !== undefined;
 }
 
-/** NADJ 16 l.82 ; le Talent et les crans sont ceux de la facilitation d'un jet (`facilitationSchema`),
+/** NADJ 60 l.19 ; le Talent et les crans sont ceux de la facilitation d'un jet (`facilitationSchema`),
  *  la Difficulté posée celle du jet (`jetSchema`). */
 export const specialSchema = nommerChamps(specialAPlat.superRefine((v, ctx) => {
   const champ = (cle: keyof typeof META_DE_SPECIAL) => META_DE_SPECIAL[cle].label;

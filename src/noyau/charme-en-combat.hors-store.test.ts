@@ -1,6 +1,6 @@
 /**
  * Le Charme en combat, en Action, au cœur `4e` et à son témoin `5e`. LDB 09 l.91-93, l.101-108 ; LDB 12 l.160 ;
- * LDB 14 l.208, l.219
+ * LDB 14 l.206, l.217
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { testScene } from '../scenes/test-fixture';
@@ -155,7 +155,7 @@ describe('le Charme en combat', () => {
       expect(raison(A), 'l’autre orateur garde la sienne').toBeUndefined();
     });
 
-    it('4e : gagné, l’opposant perd ses Avantages ; sous l’Avantage de groupe, la réserve reste (LDB 14 l.219 ; AA 11 l.44)', () => {
+    it('4e : gagné, l’opposant perd ses Avantages ; sous l’Avantage de groupe, la réserve reste (LDB 14 l.217 ; AA 84 l.43)', () => {
       const { H, E: [E] } = combat(1);
       poserLElan(vif(E), 2);
       charmer(96, 1);

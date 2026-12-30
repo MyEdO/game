@@ -154,7 +154,7 @@ function sousSonChef(s: Jeu, lieu: IdDeLieu, poste: PosteDuLieu): boolean {
 }
 
 /** La garnison et le Guet d'un lieu entraînent leurs recrues, à la clôture d'un tour parti à la minute `debut` : chaque semaine franchie, une part
- *  `entrainement-pct` des hommes d'un poste sous son chef (`sousSonChef`), un au moins, monte du niveau de recrue au suivant (`montees`) ; la milice n'en forme pas (LDB 08 l.1332) ; fait
+ *  `entrainement-pct` des hommes d'un poste sous son chef (`sousSonChef`), un au moins, monte du niveau de recrue au suivant (`montees`) ; la milice n'en forme pas (LDB 08 l.1364) ; fait
  *  `recrues-formees` quand le poste n'en a plus. Valeur maison. MyEdO/game#7709 */
 export function entrainerLesPostes(get: Get, set: Set, debut: number): void {
   const cat = catalogueDu(get());
@@ -177,7 +177,7 @@ export function entrainerLesPostes(get: Get, set: Set, debut: number): void {
 /** Les morts qu'un lieu remplace, à la clôture d'un tour parti à la minute `debut` : chaque semaine qu'il a franchie, chaque
  *  poste reçoit la part `remplacement-des-morts-pct` de ses hommes au complet, réduite à celle des habitants que la guerre y a laissés (`paysDuLieu`), un au moins, au plus ceux qui lui manquent, et
  *  au plus ce que sa milice, si elle est comptée, a encore d'hommes à lui donner, en recrues (`recrueDe`) ; fait `releve` au journal du tour. Un lieu
- *  dont la milice s'épuise, ou, sans milice, qu'un siège enferme (`estEnferme`), ne remplace plus personne, ni qui n'a pas de quoi les payer (`peutRecruter`). Valeur maison. MSRC 13 l.276 ; MyEdO/game#7672 */
+ *  dont la milice s'épuise, ou, sans milice, qu'un siège enferme (`estEnferme`), ne remplace plus personne, ni qui n'a pas de quoi les payer (`peutRecruter`). Valeur maison. MSRC 40 l.269 ; MyEdO/game#7672 */
 export function remplacerLesMorts(get: Get, set: Set, debut: number): void {
   const cat = catalogueDu(get());
   const part = regle('remplacement-des-morts-pct', cat);

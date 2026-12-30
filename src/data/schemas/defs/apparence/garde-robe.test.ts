@@ -306,7 +306,7 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
     it('un corps de race porte ses flancs, l’arrière en négatif avant l’avant (#6485)', () => {
       expect(refus(avecCorps({ flancs: undefined }))).not.toBe('');
       expect(refus(avecCorps({ flancs: { torse: { min: 12, max: -12 }, jambes: { min: -10, max: 10 } } }))).not.toBe('');
-      expect(refus(avecCorps({ flancs: { torse: { min: -12, max: -14 }, jambes: { min: -10, max: 10 } } }))).toContain('l’arrière précède l’avant');
+      expect(refus(avecCorps({ flancs: { torse: { min: -12, max: -14 }, jambes: { min: -10, max: 10 } } }))).toContain('l’arrière est négatif et précède l’avant');
     });
 
     it('chaque dessin d’un corps de race tient au repère de la figurine, et aucun ne dessine la tête', () => {

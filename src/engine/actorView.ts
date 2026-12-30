@@ -45,7 +45,7 @@ import { champParesseux } from '../lib/paresseux';
 import { effectiveMovement } from './encumbrance';
 import { meleeReachRank } from './engagement';
 
-/** Les États de `c` dont des pions sont dus à des sorts lancés, chacun avec ces sorts. EDOC 13 l.443 */
+/** Les États de `c` dont des pions sont dus à des sorts lancés, chacun avec ces sorts. EDOC 104 l.52 */
 export const sortsDesEtatsDe = (c: Pick<Combatant, 'conditions'>): [string, EffectSource[]][] =>
   (c.conditions ?? []).flatMap((x): [string, EffectSource[]][] => {
     const sorts = (x.pionsLies ?? []).flatMap((p) => (p.source?.lancer ? [p.source] : []));
@@ -92,7 +92,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     const instances = competencesTenues(c).filter((s) => refCouvre(ref, s));
     return (instances.length > 0 ? instances.map((s) => ({ id: ref.id, spec: s.spec })) : [ref]).filter((r) => possesses(c, r, cat));
   };
-  champParesseux(vue, 'profane', () => isProfane(c, cat)); // LDB 48 l.393
+  champParesseux(vue, 'profane', () => isProfane(c, cat)); // LDB 48 l.391
   // La meilleure spécialisation POSSÉDÉE de chaque Compétence, 0 sans aucune. LDB 09 l.17, l.25, l.30
   champParesseux(vue, 'competences', () => tableTotale(collectionDuCatalogue('skills', cat).map((s) => s.id), (id) => {
     return Math.max(0, ...possedees({ id }).map((r) => skillBaseValue(c, { skill: r }, cat, (k) => vue.chars[k])));

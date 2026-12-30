@@ -1,6 +1,6 @@
 /**
  * LA CIBLE DÉSIGNÉE d'une Activité (`ActivityDef.designe`) : une personne, un lieu ou une faction que connaît la partie. Qui
- * peut l'être, comment elle se nomme, et si un Test la concerne. LDB 23 l.215-218, l.240-248 ; CRB 048 l.129-137, l.208-212
+ * peut l'être, comment elle se nomme, et si un Test la concerne. LDB 23 l.213-216, l.238-246 ; CRB 048 l.129-137, l.208-212
  */
 import { effectiveChar } from '../engine/characteristics';
 import { CHAR_KEYS } from '../engine/types';
@@ -52,7 +52,7 @@ const factionsDesignables = (s: EtatDesCibles, lieu: IdDeLieu): CibleNommee[] =>
   factionsPresentes(s, { lieu }).map((id) => ({ designee: { faction: { id } }, nom: nomDeLaFaction(s, id) }));
 
 /** Les cibles des natures `natures` que peut désigner le héros `heroId` : les personnes déjà vues (`personnesDesignables`), les
- *  lieux connus de la carte (`visiblePlaces`), les factions présentes là où il se tient. LDB 23 l.215, l.240 */
+ *  lieux connus de la carte (`visiblePlaces`), les factions présentes là où il se tient. LDB 23 l.213, l.238 */
 export function ciblesDesignables(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string, natures: readonly NatureDeCible[]): CibleNommee[] {
   const ici = lieuDuHeros(s, heroId);
   return natures.flatMap((n): CibleNommee[] => {
@@ -79,7 +79,7 @@ export function avecLaCible<T>(v: T, cible: CibleNommee): T {
 
 /** Les offres que décline l'offre `offre` au lieu `lieu` (`OffreDEtablissement.parCible`), à prendre par chaque héros vivant du groupe
  *  qui porte son effet durable : une par cible contre qui il vaut, ou, sous `autres`, par personne déjà vue dans une scène du
- *  lieu et par faction présente, hors celles de l'effet ; aucune entre deux aventures. LDB 23 l.244-248 ; CRB 048 l.133-137 */
+ *  lieu et par faction présente, hors celles de l'effet ; aucune entre deux aventures. LDB 23 l.242-246 ; CRB 048 l.133-137 */
 export function offresParCible(s: EtatDesCibles & Pick<EtatDeJeu, 'interlude'>, lieu: IdDeLieu, { parCible, ...offre }: OffreDEtablissement): OffreOfferte[] {
   if (!parCible || s.interlude) return [];
   const autresDuLieu = (n: 'personne' | 'faction'): CibleNommee[] => (n === 'faction' ? factionsDesignables(s, lieu)
@@ -145,7 +145,7 @@ function estLaPersonne(s: Pick<EtatDeJeu, 'scene'>, p: Personne, id: string): bo
 }
 
 /** Le Test que jette `testeur` concerne-t-il la cible `c` : elle en est une autre partie (`autresPartiesDuTest`), ou le lieu où
- *  il se tient. LDB 23 l.218 ; CRB 048 l.212 */
+ *  il se tient. LDB 23 l.216 ; CRB 048 l.212 */
 export function testConcerneLaCible(s: EtatDeJeu, testeur: string, c: CibleDesignee): boolean {
   if ('lieu' in c) return lieuDuHeros(s, testeur)?.id === c.lieu.id;
   return 'personne' in c && [...autresPartiesDuTest(s, testeur)].some((id) => estLaPersonne(s, c.personne, id));
@@ -183,7 +183,7 @@ function faitsDeLaCible(s: Jeu & Partial<CatalogueDeLaPartie>, c: CibleDesignee,
   return (faux ? hors(collectionDuCatalogue('factions', cat), vraies) : vraies).map((id) => ({ fait: revele === 'force' ? 'faction' : 'tenant', id }));
 }
 
-/** Ce que le héros `heroId` apprend de la cible de l'op `o` (`faitsDeLaCible`), une entrée par fait. LDB 23 l.218 ; CRB 048 l.212 */
+/** Ce que le héros `heroId` apprend de la cible de l'op `o` (`faitsDeLaCible`), une entrée par fait. LDB 23 l.216 ; CRB 048 l.212 */
 export function renseignerSurLaCible(s: Jeu & Partial<CatalogueDeLaPartie>, o: Extract<GameOp, { op: 'renseignerSurLaCible' }>, heroId: string): EntreeDuJournal[] {
   const cible = garanti(o.target, o.op, 'cible posée par la composition (`flowDeLActivite`)');
   const nom = nomDe(garanti(membreParId(s, heroId), heroId, 'héros renseigné'));

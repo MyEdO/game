@@ -53,7 +53,7 @@ export const membresDe = (battle: BattleState, camp: Camp): Combatant[] => enBat
 export const deboutDeLaBande = (battle: BattleState, camp: Camp, cat: Catalogue): Combatant[] =>
   membresDe(battle, camp).filter((c) => !isOutOfAction(c, cat) && bandeDe(c) === camp);
 
-/** Les marins de la bande `camp` que ses coques gardent pour l'abordage. MDG 15 l.141, l.147 */
+/** Les marins de la bande `camp` que ses coques gardent pour l'abordage. MDG 79 l.62, l.68 */
 export const marinsEnReserve = (battle: BattleState, camp: Camp): number =>
   battle.combatants.reduce((n, c) => n + (bandeDe(c) === camp ? c.reserveDAbordage?.restant ?? 0 : 0), 0);
 

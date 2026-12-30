@@ -1,133 +1,98 @@
 # WH - V4 - La Mer de Griffe — Index
 
-- [La Mer des Griffes](<01 - La Mer des Griffes.md>) — folio 5
-- [La Bretonnie et le Wasteland](<02 - La Bretonnie et le Wasteland.md>) — folio 9
-- [La côte du Nordland](<03 - La cote du Nordland.md>) — folio 19
-- [La côte de l'Ostland](<04 - La cote de l'Ostland.md>) — folio 30
-- [Le Pays des Trolls](<05 - Le Pays des Trolls.md>) — folio 35
-- [Kraka Ravnsvake](<06 - Kraka Ravnsvake.md>) — folio 41
-- [La côte des Skaelings](<07 - La cote des Skaelings.md>) — folio 49
-- [La côte des Bjornlings](<08 - La cote des Bjornlings.md>) — folio 59
-- [La classe Côtier](<09 - La classe Cotier.md>) — folio 64
-- [Le culte de Manann](<10 - Le culte de Manann.md>) — folio 81
-- [Le culte de Stromfels](<11 - Le culte de Stromfels.md>) — folio 88
-- [Navires et construction navale](<12 - Navires et construction navale.md>) — folio 93
-- [Navigation maritime](<13 - Navigation maritime.md>) — folio 104
-- [Navigation à bord de grands vaisseaux](<14 - Navigation a bord de grands vaisseaux.md>) — folio 122
-- [Longs voyages](<15 - Longs voyages.md>) — folio 129
-- [Bestiaire](<16 - Bestiaire.md>) — folio 141
-
----
-
-<span id="page-0-0" data-folio="-3"></span>
-<span id="page-1-0" data-folio="-2"></span>
-*La tempétueuse et glacée Mer des Griffes sépare le nord de l'Empire des terres de Norsca, où les tribus de Marauder invoquent les forces du Chaos pour obtenir gloire et pouvoir, et où des monstres gigantesques se cachent dans les fjords. Les provinces côtières de l'Empire, tentant d'échapper à l'emprise de Marienburg, se pressent de construire de puissants navires et des défenses maritimes. Marins, explorateurs, pirates, et naufrageurs se frottent tous les mains en pensant aux richesses à gagner. Mais si la vie sur les mers peut se révéler très fructueuse, les risques sont encore plus importants.*
-
-**La Mer des Griffes est un guide indispensable pour des aventures palpitantes sur les mers du Vieux Monde et comprend :**
-
-- Un périple le long de la Mer des Griffes, depuis les Marches de la Couronne, aux rivages corrompus du Pays des Trolls et enfin aux terres gelées des Bjornlings.
-- Un guide sur l'armement d'un navire de haute mer, les combats navals et les nouvelles approches commerciales.
-- Un bestiaire de créatures marines, du minuscule crabe boxeur au colossal léviathan noir.
-- La Classe des Marins : huit carrières pour ceux qui vivent sur l'océan ou le long de la côte.
-- Des règles pour les événements passionnants, des Activités mémorables et des rencontres mortelles lors de longs voyages en mer.
-- Des informations sur le culte de Manann et celui de Stromfels.
-- Des marins célèbres tels que l'Archimage Vrisk Gratte-le-Fer, Wulfrik le vagabond, Jaego Roth et Long Drong, avec les profils de ces grands capitaines et des conseils pour les intégrer dans les aventures.
-
-**La Mer des Griffes est le parfait point de départ pour une nouvelle campagne en haute mer, ou l'ouvrage idéal pour ceux qui souhaitent mener une campagne hors de l'Empire, vers des terres lointaines au-delà des mers.**
-
-<span id="page-2-0" data-folio="-1"></span>
-<span id="page-3-0" data-folio="0"></span>
-<span id="page-4-0" data-folio="1"></span>
-<span id="page-5-0" data-folio="2"></span>
-# CRÉDITS
-
-**Design et écriture :** Dave Allen, Eoin Burke, Pádraig Murphy, Ciarán O'Brien, Dylan Owen, Clive Oldfield, Anthony Ragan, Simon Wileman
-
-**Illustration :** Mauro Alocci, Benoît Blary, Alessandro Boer, Domenico Cava, Álvaro Jiménez Hernández, Dániel Kovács, Antonio De Luca, Yugin Maffioli, Sam Manley, Andrea Tentori Montalto, JG O'Donoghue, Scott Purdy
-
-**Couverture :** Sam Manley **Maquette :** Mary Lillis
-
-**Corrections :** Lynne M. Meyer, Christopher Walz
-
-**Relecteur :** Eoin Burke, Lynne M. Meyer
-
-**Équipe de création :** Dave Allen, Emmet Byrne, David F Chapman, Walt Ciechanowski, Tim Cox, Zak Dale-Clutterbuck, Runesael Flynn, Dániel Kovács, Tim Huckelbery, Elaine Lithgow, TS Luikart, Dominic McDowall, Sam Manley, Pádraig Murphy, Ceíre O'Donoghue, JG O'Donoghue et Christopher Walz
-
-**Directeur créatif :** Emmet Byrne **Éditeur :** Dominic McDowall
-
-Cubicle 7 Entertainment Ltd, Unit 6, Block 3, City North Business Campus, Co. Meath, Ireland
-
-**Traduction VF :** Caroline Hammer et Valérie Laproye **Relecture :** Aline et Denis Méric, Stève Huart, Valentin Chevalier, Jordi Korchia, Stéphane Porée, Benjamin Miraglio, Laurent Lassure et André-Pierre Tayot **Maquette :** Aline Méric et Florrent
-
-**Un grand merci à Games Workshop et Cubicle 7**
-
-Toute reproduction, totale ou partielle, de ce livre ainsi que son traitement informatique et sa transcription, sous n'importe quelle forme et par n'importe quel moyen électronique, photocopie, enregistrement ou autre, sont rigoureusement interdits sans l'autorisation préalable et écrite du titulaire du copyright et de l'éditeur.
-
-Warhammer Fantasy Roleplay 4e édition © Copyright Games Workshop Limited 2025. Cette édition est © Games Workshop Limited 2025. Les logos de Games Workshop,Warhammer Fantasy Roleplay 4e édition, Warhammer, le jeu de rôle, GW, Games Workshop, Warhammer, The Game of Fantasy Battle, le logo de la comète à deux queues et tous les symboles associés, logos, emblèmes, devises, noms, races et insignes raciaux, véhicules, lieux, unités, personnages, illustrations et images issus du monde de Warhammer et de l'univers du jeu de rôle Warhammer sont ®, ™ et/ou © de Games Workshop Ltd 2025, enregistrés selon les lois en vigueur au Royaume-Uni et dans les autres pays du monde et utilisés uniquement sous licence. Cubicle 7 Entertainment et le logo Cubicle 7 Entertainment sont des marques déposées de Cubicle 7 Entertainment Limited. Tous droits réservés.
-
-> Traduction française Khaos Project © 2025 Tous droits réservés, © copyright Games Workshop. La reproduction de cet ouvrage même partielle est formellement interdite, sous toutes ses formes. Publié par Khaos Project SAS, 133 avenue de Caen, 76530 Grand Couronne
-
-<span id="page-6-0" data-folio="3"></span>
-# SOMMAIRE
-
-| I<br>LA MER DES GRIFFES                                                         | VII<br>LA CÔTE DES SKAELINGS                                                 | XIII<br>NAVIGATION MARITIME                     |
-|---------------------------------------------------------------------------------|------------------------------------------------------------------------------|-------------------------------------------------|
-| Présentation générale de la Mer des                                             | Habitations des norses skaelings, talentueux                                 | Piloter un navire sur les mers et               |
-| Griffes et de son histoire.                                                     | marins et redoutables pillards.                                              | éviter les périls des océans.                   |
-| Une mer cruelle 5                                                               | Les pillards norses 49                                                       | Petits navires sur l'océan 103                  |
-| Chronologie de la Mer des Griffes 6                                             | Les Skaelings 51                                                             | Progression 104                                 |
-|                                                                                 | Kirkjugarður Langskipa 53                                                    | Manœuvres 105                                   |
-|                                                                                 | Olg Blóðsalt 55                                                              | Météo 106                                       |
-| LA BRETONNIE ET LE                                                              | Carrières norses 56                                                          | Orientation 108                                 |
-| II<br>WASTELAND                                                                 |                                                                              | Course-poursuite 109                            |
-| Dangers et opportunités de                                                      |                                                                              | Collisions 111                                  |
-| la Gueule du dragon au Cap des Pirates.                                         | VIII<br>LA CÔTE DES BJORNLINGS                                               | Périls en mer 112                               |
-|                                                                                 | Des marchands et des pillards dont les ancêtres                              | Infliger des dégâts aux navires 115             |
-| La côte bretonnienne 8                                                          | comptaient parmi les plus grands explorateurs du monde.                      | Réparer les navires 116                         |
-| Le Wasteland 11                                                                 |                                                                              | Coups Critiques sur un navire 117               |
-| Marienburg 12                                                                   | Les Bjornlings 59                                                            |                                                 |
-| Magie des mers 14                                                               | Skjold 60                                                                    |                                                 |
-| Les elfes sur la Mer des Griffes 16                                             | IX                                                                           | XIV<br>NAVIGATION À BORD<br>DE GRANDS VAISSEAUX |
-|                                                                                 | LA CLASSE CÔTIER                                                             | Gérer les performances et le moral des          |
-| III<br>LA CÔTE DU NORDLAND<br>Autrefois une mer provinciale négligée, à présent | Une série de Carrières étroitement<br>associées à la mer et à la navigation. | équipages sur les grands bateaux.               |
-| le nouveau terrain de conquête de l'Empire.                                     |                                                                              | Tests d'équipage 121                            |
-|                                                                                 | Artilleur de navire 64                                                       | Types de test d'équipage 122                    |
-| La Marine impériale 19                                                          | Chansonnier 66                                                               | Moral 124                                       |
-| Traditions 20                                                                   | Marin 68                                                                     | Maladies 125                                    |
-| Dietershafen 23                                                                 | Naufrageur 70                                                                | Provisions 125                                  |
-| Neues Emskrank 25                                                               | Nautonier 72                                                                 | Mercenaires 126                                 |
-| Norden 27                                                                       | Officier 74                                                                  |                                                 |
-|                                                                                 | Prêtre marin de Manann 76                                                    |                                                 |
-|                                                                                 | Ratisseur de plages 78                                                       | LONGS VOYAGES                                   |
-| LA CÔTE DE L'OSTLAND                                                            |                                                                              | XV<br>Séjours prolongés en mer et commerce      |
-| IV<br>Un littoral rude et sauvage dont les falaises                             | X                                                                            | entre différentes nations.                      |
-| rocheuses abritent des naufrageurs.                                             | LE CULTE DE MANANN                                                           |                                                 |
-|                                                                                 | Histoire et pratique de la vénération                                        | Événements en mer 130                           |
-| Salkalten 30                                                                    | de la capricieuse divinité des mers.                                         | Activités en mer 134                            |
-| Schönfeld 33                                                                    |                                                                              | Commerce maritime 135                           |
-|                                                                                 | Zélotes et étrangetés 86                                                     |                                                 |
-|                                                                                 | Miracles de Manann 87                                                        |                                                 |
-| V<br>LE PAYS DES TROLLS                                                         |                                                                              | XVI<br>BESTIAIRE                                |
-| Un désert désolé infesté de monstres.                                           |                                                                              | Petits et grands monstres marins ainsi          |
-| Les Terres Bilieuses 35                                                         | XI<br>LE CULTE DE STROMFELS<br>L'adoration proscrite et sanglante            | que plusieurs grands capitaines.                |
-| Throgg, le roi des trolls 38                                                    | du dieu des prédateurs.                                                      | Baudroye 140                                    |
-|                                                                                 |                                                                              | Crabe boxeur, anguille mâcheprise, stylet 141   |
-|                                                                                 | Adorateurs 88                                                                | Élémentaire de mer 142                          |
-| KRAKA RAVNSVAKE                                                                 | Relations 89                                                                 | Gargantuan 143                                  |
-| VI<br>La plus fière des forteresses naines norses encore                        | Commandements 89                                                             | Kharibde 144                                    |
-| debout accueillant leur force navale la plus conséquente.                       | Prêtre de Stromfels 90                                                       | Wyrm des mers, Syrène 145                       |
-|                                                                                 | Miracles de Stromfels 91                                                     | Hydre d'os, sangsue des abysses 146             |
-| La forteresse naine norse 40                                                    |                                                                              | Léviathan-phare et léviathan noir 147           |
-| Les nains norses 41                                                             |                                                                              | Triton 148                                      |
-| Kraka Ravnsvake 42                                                              | XII<br>NAVIRES ET                                                            | Capitaine Jaego Roth, corsaire de Sartosa150    |
-| Marine de Kraka Ravnsvake 44                                                    | CONSTRUCTION NAVALE                                                          | Long Drong Silver,                              |
-|                                                                                 | Règles de base pour fabriquer un                                             | capitaine des pirates tueurs152                 |
-|                                                                                 | bateau et équiper un vaisseau.                                               | Wulfrik, champion des Sarls 154                 |
-|                                                                                 |                                                                              | Archiseigneur des mers,                         |
-|                                                                                 | Construire un navire 96                                                      | Vrisk Gratte-le-fer 156                         |
-
-Traits et Améliorations............................. 97 Pièces d'artillerie..................................... 100 Nouveaux Atouts et Défauts d'arme....... 102
-
-INDEX .................................................. 158
-
-<span id="page-7-0" data-folio="4"></span>
+- [01 - Couverture](<01 - Couverture.md>) — p.1-2
+- [02 - CREDITS](<02 - CREDITS.md>) — p.3-6
+- [03 - SOMMAIRE](<03 - SOMMAIRE.md>) — p.7
+- [04 - LA MER DES GRIFFES](<04 - LA MER DES GRIFFES.md>) — p.8
+- [05 - Une mer cruelle](<05 - Une mer cruelle.md>) — p.9
+- [06 - Chronologie de la Mer des Griffes](<06 - Chronologie de la Mer des Griffes.md>) — p.10-11
+- [07 - La Bretonnie et le Wasteland](<07 - La Bretonnie et le Wasteland.md>) — p.12
+- [08 - La cote bretonnienne](<08 - La cote bretonnienne.md>) — p.12-14
+- [09 - Le Wasteland](<09 - Le Wasteland.md>) — p.15
+- [10 - Marienburg](<10 - Marienburg.md>) — p.16-18
+- [11 - Magie des mers](<11 - Magie des mers.md>) — p.18-19
+- [12 - Les elfes sur la Mer des Griffes](<12 - Les elfes sur la Mer des Griffes.md>) — p.20-21
+- [13 - La cote du Nordland](<13 - La cote du Nordland.md>) — p.22
+- [14 - La Marine imperiale](<14 - La Marine imperiale.md>) — p.23-24
+- [15 - Traditions](<15 - Traditions.md>) — p.24-26
+- [16 - Dietershafen](<16 - Dietershafen.md>) — p.27-29
+- [17 - Neues Emskrank](<17 - Neues Emskrank.md>) — p.29-30
+- [18 - Norden](<18 - Norden.md>) — p.31-32
+- [19 - La cote de l'Ostland](<19 - La cote de l'Ostland.md>) — p.33
+- [20 - Salkalten](<20 - Salkalten.md>) — p.34-36
+- [21 - Schonfeld](<21 - Schonfeld.md>) — p.37
+- [22 - Le Pays des Trolls](<22 - Le Pays des Trolls.md>) — p.38
+- [23 - Les Terres Bilieuses](<23 - Les Terres Bilieuses.md>) — p.39-41
+- [24 - Throgg, le roi des trolls](<24 - Throgg, le roi des trolls.md>) — p.42-43
+- [25 - Kraka Ravnsvake](<25 - Kraka Ravnsvake.md>) — p.44
+- [26 - La forteresse naine norse](<26 - La forteresse naine norse.md>) — p.44
+- [27 - Les nains norses](<27 - Les nains norses.md>) — p.45-46
+- [28 - Kraka Ravnsvake](<28 - Kraka Ravnsvake.md>) — p.46-47
+- [29 - Marine de Kraka Ravnsvake](<29 - Marine de Kraka Ravnsvake.md>) — p.48-51
+- [30 - La cote des Skaelings](<30 - La cote des Skaelings.md>) — p.52
+- [31 - Les pillards norses](<31 - Les pillards norses.md>) — p.53-54
+- [32 - Les Skaelings](<32 - Les Skaelings.md>) — p.55-56
+- [33 - Kirkjugardur Langskipa](<33 - Kirkjugardur Langskipa.md>) — p.57-58
+- [34 - Olg Blodsalt](<34 - Olg Blodsalt.md>) — p.59-60
+- [35 - Carrieres norses](<35 - Carrieres norses.md>) — p.61
+- [36 - La cote des Bjornlings](<36 - La cote des Bjornlings.md>) — p.62-63
+- [37 - Les Bjornlings](<37 - Les Bjornlings.md>) — p.63-64
+- [38 - Skjold](<38 - Skjold.md>) — p.64-66
+- [39 - La classe Cotier](<39 - La classe Cotier.md>) — p.67
+- [40 - Artilleur de navire](<40 - Artilleur de navire.md>) — p.68-69
+- [41 - Chansonnier](<41 - Chansonnier.md>) — p.70-71
+- [42 - Marin](<42 - Marin.md>) — p.72-73
+- [43 - Naufrageur](<43 - Naufrageur.md>) — p.74-75
+- [44 - Nautonier](<44 - Nautonier.md>) — p.76-77
+- [45 - Officier](<45 - Officier.md>) — p.78-79
+- [46 - Pretre marin de Manann](<46 - Pretre marin de Manann.md>) — p.80-81
+- [47 - Ratisseur de plages](<47 - Ratisseur de plages.md>) — p.82-83
+- [48 - Le culte de Manann](<48 - Le culte de Manann.md>) — p.84-89
+- [49 - Zelotes et etrangetes](<49 - Zelotes et etrangetes.md>) — p.90
+- [50 - Miracles de Manann](<50 - Miracles de Manann.md>) — p.91
+- [51 - Le culte de Stromfels](<51 - Le culte de Stromfels.md>) — p.92-93
+- [52 - Pretre de Stromfels](<52 - Pretre de Stromfels.md>) — p.94
+- [53 - Miracles de Stromfels](<53 - Miracles de Stromfels.md>) — p.95
+- [54 - Navires et construction navale](<54 - Navires et construction navale.md>) — p.96-97
+- [55 - Construire un navire](<55 - Construire un navire.md>) — p.98-101
+- [56 - Traits et Ameliorations](<56 - Traits et Ameliorations.md>) — p.101-103
+- [57 - Pieces d'artillerie](<57 - Pieces d'artillerie.md>) — p.104-105
+- [58 - Nouveaux Atouts et Defauts d'arme](<58 - Nouveaux Atouts et Defauts d'arme.md>) — p.106
+- [59 - Navigation maritime](<59 - Navigation maritime.md>) — p.107
+- [60 - Petits navires sur l'ocean](<60 - Petits navires sur l'ocean.md>) — p.107
+- [61 - Progression](<61 - Progression.md>) — p.108-109
+- [62 - Manoeuvres](<62 - Manoeuvres.md>) — p.109
+- [63 - Meteo](<63 - Meteo.md>) — p.110-111
+- [64 - Orientation](<64 - Orientation.md>) — p.112
+- [65 - Course-poursuite](<65 - Course-poursuite.md>) — p.113-114
+- [66 - Collisions](<66 - Collisions.md>) — p.115
+- [67 - Perils en mer](<67 - Perils en mer.md>) — p.116-118
+- [68 - Infliger des degats aux navires](<68 - Infliger des degats aux navires.md>) — p.119-120
+- [69 - Reparer les navires](<69 - Reparer les navires.md>) — p.120
+- [70 - Coups Critiques sur un navire](<70 - Coups Critiques sur un navire.md>) — p.121-124
+- [71 - Navigation a bord de grands vaisseaux](<71 - Navigation a bord de grands vaisseaux.md>) — p.125
+- [72 - Tests d'equipage](<72 - Tests d'equipage.md>) — p.125-126
+- [73 - Types de test d'equipage](<73 - Types de test d'equipage.md>) — p.126-127
+- [74 - Moral](<74 - Moral.md>) — p.128-129
+- [75 - Maladies](<75 - Maladies.md>) — p.129
+- [76 - Provisions](<76 - Provisions.md>) — p.129-130
+- [77 - Mercenaires](<77 - Mercenaires.md>) — p.130-131
+- [78 - Longs voyages](<78 - Longs voyages.md>) — p.132-133
+- [79 - Evenements en mer](<79 - Evenements en mer.md>) — p.134-137
+- [80 - Activites en mer](<80 - Activites en mer.md>) — p.138
+- [81 - Commerce maritime](<81 - Commerce maritime.md>) — p.139-143
+- [82 - Bestiaire](<82 - Bestiaire.md>) — p.144
+- [83 - Baudroye](<83 - Baudroye.md>) — p.144
+- [84 - Crabe boxeur, anguille macheprise, stylet](<84 - Crabe boxeur, anguille macheprise, stylet.md>) — p.145
+- [85 - Elementaire de mer](<85 - Elementaire de mer.md>) — p.146
+- [86 - Gargantuan](<86 - Gargantuan.md>) — p.147
+- [87 - Kharibde](<87 - Kharibde.md>) — p.148
+- [88 - Wyrm des mers, Syrene](<88 - Wyrm des mers, Syrene.md>) — p.149-150
+- [89 - Hydre d'os, sangsue des abysses](<89 - Hydre d'os, sangsue des abysses.md>) — p.150
+- [90 - Leviathan-phare et leviathan noir](<90 - Leviathan-phare et leviathan noir.md>) — p.151
+- [91 - Triton](<91 - Triton.md>) — p.152-153
+- [92 - Capitaine Jaego Roth, corsaire de Sartosa](<92 - Capitaine Jaego Roth, corsaire de Sartosa.md>) — p.154-155
+- [93 - Long Drong Silver, capitaine des pirates tueurs](<93 - Long Drong Silver, capitaine des pirates tueurs.md>) — p.156-157
+- [94 - Wulfrik, champion des Sarls](<94 - Wulfrik, champion des Sarls.md>) — p.158-159
+- [95 - Archiseigneur des mers, Vrisk Gratte-le-fer](<95 - Archiseigneur des mers, Vrisk Gratte-le-fer.md>) — p.160-161
+- [96 - INDEX](<96 - INDEX.md>) — p.162-164

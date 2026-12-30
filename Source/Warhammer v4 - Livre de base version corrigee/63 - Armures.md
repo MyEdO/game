@@ -34,9 +34,7 @@ Vous subissez toujours les Blessures normales (et étant donné que vos PA sont 
 
 # ARMURES
 
-<span id="page-301-0" data-folio="300"></span>
-
-| Armure              | Prix | Enc | Disponibilité | Pénalité            | Emplacements | PA | Atouts et Défauts            |
+<span id="page-301-0" data-folio="300"></span>| Armure              | Prix | Enc | Disponibilité | Pénalité            | Emplacements | PA | Atouts et Défauts            |
 |---------------------|------|-----|---------------|---------------------|--------------|----|------------------------------|
 |                     |      |     |               | CUIR SOUPLE*        |              |    |                              |
 | Calotte de cuir     | 8/–  | 0   | Commune       | –                   | Tête         | 1  | Partielle                    |
@@ -99,5 +97,5 @@ L'armure possèdent de petits Points faibles où une lame peut facilement se gli
 | Armure         | Prix | Enc | Disponibilité | Pénalité                                  | Emplacements | PA | Atouts et Défauts            |
 |----------------|------|-----|---------------|-------------------------------------------|--------------|----|------------------------------|
 | Armure légère  | 2CO  | 1   | Commune       | –                                         | Tous         | 1  | Flexible                     |
-| Armure moyenne | 5CO  | 5   | Limitée       | -10 % en Perception,<br>-10 en Discrétion | Tous         | 2  | Flexible                     |
-| Armure lourde  | 30CO | 6   | Rare          | -20 % en Perception,<br>-20 en Discrétion | Tous         | 3  | Impénétrable, Points faibles |
+| Armure moyenne | 5CO  | 5   | Limitée       | -10 % en Perception, -10 en Discrétion    | Tous         | 2  | Flexible                     |
+| Armure lourde  | 30CO | 6   | Rare          | -20 % en Perception, -20 en Discrétion    | Tous         | 3  | Impénétrable, Points faibles |

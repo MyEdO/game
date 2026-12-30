@@ -1,7 +1,7 @@
 """Données de la Guilde des Marchands et de l'hôpital Saint-Bastien, à Ubersreik (#7264) : un GLB par décor de `DECORS`,
 de `src/data/props.json`, bâti dans l'enveloppe convexe des primitives de sa recette (`gabarit.py`), dans son repère.
 
-Ce que le Livre d'Ubersreik (ch. 04 l.332-354) nomme ou suppose :
+Ce que BIU 14 l.38-63 nomme ou suppose :
 
 - l'hôpital Saint-Bastien, orphelinat et école : `tableau-noir`, `pupitre-d-ecolier`, `vitrine-d-histoire-naturelle` pour les
   classes, `lits-d-enfants` et `coffre-a-jouets` pour le dortoir, `cuvier-d-enfants` pour les salles de bain, `pateres-aux-petits-manteaux`
@@ -10,7 +10,7 @@ Ce que le Livre d'Ubersreik (ch. 04 l.332-354) nomme ou suppose :
   `ecus-des-quatre-maisons` et `balance-aux-echantillons` pour les salles de réunion, `etagere-aux-fromages` pour la maison Müller."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 04 l.332-354",)
+REFERENCES = ("BIU 14 l.38-63",)
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

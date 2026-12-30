@@ -1,7 +1,7 @@
 /**
  * La part de DR qu'une réussite seule reçoit (`Cible.reussite`) et celle de toute issue, que la porte des jets lit au
  * porteur (`poserLaLectureDuPorteur`) : le verdict du DR final, puis la réussite. #6808
- * LDB 10 l.19 ; MDG 16 l.17 ; LDB 17 l.68 ; CRB 024 l.63
+ * LDB 10 l.19 ; MDG 82 l.17 ; LDB 17 l.68 ; CRB 024 l.63
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -68,7 +68,7 @@ describe.each(['4e', '5e'] as const)('au %s', (coeur) => {
     expect([t.sl, bumpSL(t, 1, P[coeur]).sl]).toEqual([2, 3]);
   });
 
-  it('un DR imposé reçoit ensuite les parts (LDB 10 l.1016-1020)', () => {
+  it('un DR imposé reçoit ensuite les parts (LDB 10 l.1012-1016)', () => {
     const t = sous(-1, 2, () => forcedTR(JET_DE_TEST, 1, cible(coeur), { impose: 4 }, undefined, P[coeur], CAT[coeur]));
     expect([t.sl, bumpSL(t, 1, P[coeur]).sl]).toEqual([5, 6]);
   });

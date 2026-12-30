@@ -23,10 +23,10 @@ import { entreeDeSansObjet } from '../../engine/journal';
 import type { SeaVoyageState } from './etat';
 import { meteoDuJour, tell } from './journal';
 
-/** Tonneau d'eau contaminé (MDG 14 l.209) — DEUX volets INDÉPENDANTS, chacun UNE bande dont les porteurs à bord
+/** Tonneau d'eau contaminé (MDG 75 l.8) — DEUX volets INDÉPENDANTS, chacun UNE bande dont les porteurs à bord
  *  (`porteursABord` : PJ et équipage collectif) sont les RANGÉES : (a) EXPOSITION de qui boit AUJOURD'HUI au tonneau
  *  contaminé la veille (`CampaignVessel.tonneauContamine`) ; (b) sinon, Test de Résistance de chaque porteur d'une maladie
- *  DÉCLARÉE qui `contaminatesWaterBarrel` (`maladies.json`). Ne lit QUE `vessel.waterLitres`. MDG 14 l.209 */
+ *  DÉCLARÉE qui `contaminatesWaterBarrel` (`maladies.json`). Ne lit QUE `vessel.waterLitres`. MDG 75 l.8 */
 export function buildBarrelSteps(get: Get, set: Set, vessel: CampaignVessel | null): BuiltCascadeStep[] {
   if (!vessel?.waterLitres) return [];
   const { catalogue } = get();
@@ -58,12 +58,12 @@ export function buildBarrelSteps(get: Get, set: Set, vessel: CampaignVessel | nu
   return bande ? [bande] : [];
 }
 
-/** Immunité elfe au mal de mer (MDG 14 l.215) : groupe `elfe` de l'espèce (`grantGroups`). */
+/** Immunité elfe au mal de mer (MDG 75 l.14) : groupe `elfe` de l'espèce (`grantGroups`). */
 const isElfSpecies = (species: string | undefined, cat: Catalogue): boolean => groupsFor({ speciesId: species }, cat).includes('elfe');
 
 /** Une bande par forme du mal de mer, chacune de sa maladie (`meta.diseaseId`) : le premier voyage contracte
  *  `mal-de-mer`, le mauvais temps `mal-de-mer-temporaire`. Le héros qu'un Talent dispense n'y a pas de rangée, et le
- *  journal le dit. MDG 14 l.215-220 ; CRB 021 l.562 */
+ *  journal le dit. MDG 75 l.14-19 ; CRB 021 l.562 */
 export function buildSeasicknessSteps(get: Get, set: Set, sea: SeaVoyageState): BuiltCascadeStep[] {
   const { party, catalogue } = get();
   const forces = windForces(catalogue);
@@ -91,7 +91,7 @@ export function buildSeasicknessSteps(get: Get, set: Set, sea: SeaVoyageState): 
   return out;
 }
 
-/** Jours du mois de MDG 14 l.230 ; « régulièrement » : au moins la moitié de ses jours. #4243 */
+/** Jours du mois de MDG 75 l.29 ; « régulièrement » : au moins la moitié de ses jours. #4243 */
 export const JOURS_DU_MOIS = 30;
 const JOURS_DE_SOUPE_REGULIERS = 15;
 
@@ -100,7 +100,7 @@ const JOURS_DE_SOUPE_REGULIERS = 15;
  * collectif), comme le Mal de mer ci-dessus. Appelé : le porteur dont les jours sans vivre frais
  * (`regimeDeBord`) atteignent un multiple de `JOURS_DU_MOIS`. Difficulté de RANGÉE : Facile pour qui a mangé
  * `JOURS_DE_SOUPE_REGULIERS` jours de soupe de chou fermenté, Intermédiaire sinon. `avant` : les comptes d'avant un
- * repas, seul appelé qui l'a vu changer. MDG 14 l.230-232
+ * repas, seul appelé qui l'a vu changer. MDG 75 l.29-31
  */
 export function buildScurvySteps(get: Get, set: Set, avant?: ReadonlyMap<string, number>): BuiltCascadeStep[] {
   const appeles = porteursABord(get, set).filter(({ id, porteur }) => {

@@ -71,6 +71,8 @@ const CAT = catalogueDeTest({
   }],
   'regles.json': [{ id: 'regle-de-l-atelier', type: 'regles', label: 'Règle de l’atelier', desc: 'Règle de test.', source }],
   'etats.json': [{ id: 'etat-de-l-atelier', type: 'etats', label: 'État de l’atelier', marqueCouleur: '#775533', source }],
+  'calendarPhases.json': [{ id: 'nuit', type: 'calendarPhases', label: 'Nuit de l’atelier', seuil: 1200, icon: 'temps/aube' }],
+  'psychology.json': [{ id: 'peur', type: 'psychology', label: 'Peur de l’atelier', marqueCouleur: '#c0301e', rendu: null, source }],
   'groups.json': [{ id: 'groupe-de-l-atelier', type: 'groups', label: 'Groupe de l’atelier' }],
   'factions.json': [{ id: 'faction-de-l-atelier', type: 'factions', label: 'Faction de l’atelier', source }],
   'talents.json': [{

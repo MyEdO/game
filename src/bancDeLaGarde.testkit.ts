@@ -160,7 +160,7 @@ export function donnerLAssaut(o: PartieAuGroupe, id: string): void {
   tour(o);
 }
 
-/** Les cibles des deux Tests de Puissance du premier Round de l'assaut que donne la compagnie `id` (`donnerLAssaut`), sans l'ordre de leurs camps ; `o` se ferme. ADE II 08 l.124 */
+/** Les cibles des deux Tests de Puissance du premier Round de l'assaut que donne la compagnie `id` (`donnerLAssaut`), sans l'ordre de leurs camps ; `o` se ferme. ADE II 29 l.15 */
 export function puissancesDeLAssaut(o: PartieAuGroupe, id: string): number[] {
   const cibles: number[] = [];
   const precedent = poserLObservateurDesJets((jet, resultat, origine) => {

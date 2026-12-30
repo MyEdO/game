@@ -7,9 +7,9 @@ import { cielPose } from '../engine/ciel';
 import type { StageOutcome } from '../engine/activities';
 import type { Scene } from './monde/scene';
 
-/** Le temps `w` et la portée où il borne la vue. EDOC 08 l.76, l.82, l.86, l.127 */
+/** Le temps `w` et la portée où il borne la vue. EDOC 052 l.31, l.35, l.39, l.80 */
 const temps = (w: Weather) => { const m = weatherVisibiliteM(w, catalogueDuProcessus()); return { temps: w, ...(m !== undefined && { visibiliteM: m }) }; };
-/** La météo du lieu, repliée axe par axe (#2533 c.6071899887 ; EDOC 08 l.82). */
+/** La météo du lieu, repliée axe par axe (#2533 c.6071899887 ; EDOC 052 l.35). */
 const lieu = (scene: Partial<Scene> | null, travelPlan: unknown = null, reste: Partial<EtatDeLaMeteo> = {}) =>
   meteoDuLieu({ scene: scene && ({ ambiance: 'exterieur', ...scene } as Scene), travelPlan, gameTime: 0, ...reste } as EtatDeLaMeteo);
 
@@ -29,7 +29,7 @@ describe('meteoDuLieu — le temps et la visibilité du lieu, chacun replié seu
   });
 });
 
-describe('meteoDuLieu — la mer, d’une scène ou d’un jour de traversée (MDG 13 l.162-247)', () => {
+describe('meteoDuLieu — la mer, d’une scène ou d’un jour de traversée (MDG 63 l.3-87)', () => {
   const TEMPETE = { precipitations: { id: 'tres-abondantes' }, temperature: { id: 'froide' }, visibilite: { id: 'brume' }, vent: { id: 'vent-violent' } } as const;
   const JOUR = { precipitations: 'aucune', temperature: 'mediane', visibilite: 'degage', vent: 'legere-brise' } as const;
   const AU_JOUR = { ...JOUR, subi: { precipitations: 'aucune', vent: 'legere-brise' } };

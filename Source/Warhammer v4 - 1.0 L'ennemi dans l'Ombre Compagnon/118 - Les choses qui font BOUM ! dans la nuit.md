@@ -1,0 +1,13 @@
+*Pages PDF 97*
+
+### <span id="page-96-0" data-folio="96"></span>**LES CHOSES QUI FONT « BOUM ! » DANS LA NUIT**
+
+Très tôt le lendemain matin, Lauengram va chercher son cheval dans les écuries et le laisse devant l'auberge. Il grimpe sur le toit pour atteindre la cheminée de la chambre des Personnages et laisse tomber une bombe allumée dans la cheminée, en criant : « *Ha ha, mes amis, votre heure est venue !* » Avant l'explosion, il descend en rappel du toit et part au galop. Vous devez modifier son plan si, pour une raison quelconque, les Personnages ont allumé un feu qui brûle dans la cheminée. La bombe peut éventuellement être lancée par une fenêtre ouverte, ou se trouver dans un plat recouvert laissé par terre devant la chambre, après avoir frappé à la porte.
+
+Chaque Personnage endormi peut faire un Test de **Perception (Ouïe) Facile (+40)** pour être réveillé par le cri. Si Lauengram rate son Test de **CT**, utilisez le Tableau de dispersion normale (**WFJDR**, page 163), mais si le jet de dé indique que la bombe traverse un mur, elle reste dans la cheminée. La bombe est conçue pour exploser 1 Round après son arrivée dans la cheminée.
+
+Les Personnages seront probablement confus, mais même si la pièce est plongée dans le noir, ils seront capables de percevoir la lueur rouge terne de la mèche de la bombe. Il faudra un Test d'**Athlétisme Intermédiaire (+0)** à un Personnage pour atteindre la bombe avant qu'elle n'explose (+20 si le Personnage n'était pas endormi). L'extraction de la mèche nécessitera ensuite un Test de **Dextérité** ou de **Projectiles (Explosifs) Accessible (+20)**. Lancer la bombe (par une fenêtre, par exemple) se fait normalement. Ignorez les incidents de tir : si rien ne s'est produit lorsque Lauengram a lancé le dé, ce ne sera pas non plus le cas maintenant.
+
+Si la bombe explose, rappelez-vous qu'un Point de Destin permet à un Personnage d'en réchapper indemne. Si tous les Personnages dans le rayon de l'explosion utilisent des Points de Destin, la bombe n'explose pas, sinon, les Personnages se lèveront au milieu des décombres après l'explosion et s'époussetteront, couverts de marques de brûlure et de suie, mais indemnes, ou se retrouveront suspendus sur l'enseigne de l'auberge à l'extérieur, mais indemnes.
+
+L'auberge sera un peu endommagée si la bombe explose à l'intérieur. Cependant, l'endroit ne devrait pas brûler ; l'effet principal sera le saccage de la chambre des Personnages, et, si vous le souhaitez, la destruction de certains de leurs équipements. Si les Personnages retournent à l'auberge, ils devront peut-être payer pour les dégâts ; une autre raison potentielle pour qu'ils soient en fuite, cherchant désespérément de l'argent et prêts à participer à un plan illégal.

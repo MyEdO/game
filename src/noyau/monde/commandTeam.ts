@@ -1,10 +1,10 @@
 /**
- * COMMANDANT D'ÉQUIPE (Talent, AA 13 l.29-35) — couche STATE pure (dépend de la GÉOMÉTRIE de combat comme
+ * COMMANDANT D'ÉQUIPE (Talent, AA 86 l.29-35) — couche STATE pure (dépend de la GÉOMÉTRIE de combat comme
  * `shipPostes`/`fireArc` ; le moteur reste pur). Un Personnage doté du Talent peut, par un Test de Commandement
  * Intermédiaire (+0), AIDER une équipe servant une Arme d'équipe « à portée de voix » : sur réussite, l'équipe
  * tire ENSUITE au score de Projectiles DU COMMANDANT.
  *
- * « À portée de voix » n'est chiffrée NULLE PART (AA 13 l.35, LDB 09 l.128) : la portée est une RÈGLE
+ * « À portée de voix » n'est chiffrée NULLE PART (AA 86 l.35, LDB 09 l.128) : la portée est une RÈGLE
  * ÉDITABLE (`combat-portee-voix-m`, `engine/policy.ts`), lue à chaque mesure, jamais une constante
  * enterrée. Mesurée par le MÊME mécanisme d'aura que les Traits (Chebyshev × échelle de la scène, cf.
  * `noyau/monde/auras.ts`).
@@ -66,12 +66,12 @@ export function servesTeamWeapon(c: Combatant): boolean {
 }
 
 /** Les alliés que `chef` commande MAINTENANT : un autre combattant de SON camp, pas un objet inanimé (`isInanimate`), encore en
- *  action, À PORTÉE de voix, ou en Ligne de Vue sous l'effet `ordre-a-vue`. SOURCE UNIQUE de l'éligibilité d'un commandement en combat. AA 13 l.29-35 ; CRB 037 l.29 ;
- *  LDB 09 l.124-126 ; AA 06 l.477 ; #6163 (Q5). PURE. */
+ *  action, À PORTÉE de voix, ou en Ligne de Vue sous l'effet `ordre-a-vue`. SOURCE UNIQUE de l'éligibilité d'un commandement en combat. AA 86 l.29-35 ; CRB 037 l.29 ;
+ *  LDB 09 l.124-126 ; AA 40 l.15 ; #6163 (Q5). PURE. */
 export function alliesAPorteeDeVoix(scene: Scene | null, chef: Combatant, combatants: readonly Combatant[]): Combatant[] {
   if (!chef.pos) return [];
   const { voit, oeil } = scene && effetActif(chef, 'ordre-a-vue') ? { voit: makeLosMemo(scene).clear, oeil: pointDeVueDe(chef, chef.pos) } : {};
-  if (!voit && sansVoix(chef, catalogueDuProcessus())) return []; // ZI 13 l.904
+  if (!voit && sansVoix(chef, catalogueDuProcessus())) return []; // ZI 49 l.43
   const atteint = (c: Combatant): boolean => (scene && voit && oeil ? !!c.pos && cibleDegagee(scene, oeil, c, voit) : withinVoice(scene, chef, c));
   return combatants.filter((c) => c.id !== chef.id && campOf(c) === campOf(chef) && !isInanimate(c) && !isOutOfAction(c) && atteint(c));
 }
@@ -110,7 +110,7 @@ interface CapaciteDeChef {
   tient(chef: Combatant, commande: Combatant, scene: Scene | null, cat: Catalogue): boolean;
 }
 
-/** Le Commandant d'équipe se tient à portée de voix de la pièce. AA 13 l.29-35 */
+/** Le Commandant d'équipe se tient à portée de voix de la pièce. AA 86 l.29-35 */
 const COMMANDANT_D_EQUIPE: CapaciteDeChef = {
   porte: (c, cat) => hasCommandTeam(c, cat),
   tient: (chef, commande, scene) => withinVoice(scene, chef, commande),
@@ -118,7 +118,7 @@ const COMMANDANT_D_EQUIPE: CapaciteDeChef = {
 
 type ChefDeGuerre = NonNullable<EntreeDuDataset<'talents'>['chefDeGuerre']>;
 
-/** Le Chef de guerre de la forme `forme` que porte un Talent de `c`, ce Talent et son Niveau. CRB 021 l.720 ; LDB 10 l.1085 */
+/** Le Chef de guerre de la forme `forme` que porte un Talent de `c`, ce Talent et son Niveau. CRB 021 l.720 ; LDB 10 l.1081 */
 export function chefDeGuerreDe<K extends 'resiste' | 'niveauAuDR'>(c: Combatant, cat: Catalogue, forme: K) {
   for (const t of effectiveTalents(c, cat)) {
     const talent = entreeDe('talents', t.talentId, cat);
@@ -139,7 +139,7 @@ const CHEF_DE_GUERRE: CapaciteDeChef = {
 
 /** Le DR que prête à `allie` le plus haut Chef de guerre de son camp qu'il voit, en action, au Test de la seule
  *  Caractéristique `niveauAuDR` de sa forme : son Niveau, au nom de son Talent, tant que `allie` ne l'a pas pris ce Round
- *  (`chefDeGuerreRound`) ; `undefined` sinon. LDB 10 l.1085 ; maison de Seigneur de guerre. PURE. */
+ *  (`chefDeGuerreRound`) ; `undefined` sinon. LDB 10 l.1081 ; maison de Seigneur de guerre. PURE. */
 export function drDuChefDeGuerreEnVue(battle: BattleState, scene: Scene | null, voile: VoileDeVue, allie: Combatant, test: SujetContextualise, cat: Catalogue): LigneDeDR | undefined {
   if (!scene || test.skill || !test.characteristic || allie.chefDeGuerreRound === battle.round) return undefined;
   const prets = [...sourcesEnVue(battle, scene, voile, allie, (s) => campOf(s) === campOf(allie) && !isOutOfAction(s, cat), cat)]
@@ -153,7 +153,7 @@ export function drDuChefDeGuerreEnVue(battle: BattleState, scene: Scene | null, 
 
 /** Le chef de `commande` pour la `capacite` : le plus récent de `commandePar` qui la porte, s'il est en action et la
  *  tient encore, sinon aucun (sans repli sur un plus ancien). Re-validé à CHAQUE lecture : le bonus lapse de lui-même.
- *  AA 13 l.29-35 ; CRB 021 l.720 ; #6165. PURE. */
+ *  AA 86 l.29-35 ; CRB 021 l.720 ; #6165. PURE. */
 export function effectiveCommander(
   scene: Scene | null, commande: Combatant, combatants: readonly Combatant[], capacite: CapaciteDeChef, cat: Catalogue = catalogueDuProcessus(),
 ): Combatant | undefined {
@@ -183,9 +183,9 @@ export function valeurDuChefDeGuerre(
  *  du CHEF → on pousse le DELTA (score du commandant − score du chef), si bien que `base + delta` = score du
  *  commandant. `null` si le chef ne tire pas la pièce servie, n'a pas de commandant lié, ou que le commandant
  *  a lapsé (mort / hors portée). Substitution de SCORE : `famille: 'jet'` — hors du plafond « Combiner
- *  les Difficultés » (`LDB 14 l.48/95`). PURE — couvre l'aperçu ET la résolution (même `env`). */
+ *  les Difficultés » (`LDB 14 l.48/93`). PURE — couvre l'aperçu ET la résolution (même `env`). */
 export function teamCommandMod(scene: Scene | null, chief: Combatant, weapon: Weapon, combatants: Combatant[]): ModLine | null {
-  // Seulement quand le chef tire l'ARME D'ÉQUIPE servie (« quand ils tirent avec l'arme », AA 13 l.35).
+  // Seulement quand le chef tire l'ARME D'ÉQUIPE servie (« quand ils tirent avec l'arme », AA 86 l.35).
   if (!chief.mannedPoste || weapon.uid !== chief.mannedPoste.item.uid) return null;
   const cmd = effectiveCommander(scene, chief, combatants, COMMANDANT_D_EQUIPE);
   if (!cmd) return null;

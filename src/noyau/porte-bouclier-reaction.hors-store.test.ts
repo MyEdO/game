@@ -1,5 +1,5 @@
 /**
- * Porte-bouclier, variante « Avantage de groupe » (AA 13 l.80, l.84 ; AA 11 l.71). La frappe EST le Test
+ * Porte-bouclier, variante « Avantage de groupe » (AA 86 l.77, l.79 ; AA 84 l.69). La frappe EST le Test
  * opposé de défense : gagné, il inflige les Dégâts du bouclier + le DR opposé par l'applicateur de la
  * touche (LDB 13 l.151, l.183 ; LDB 18 l.17, l.46) ; perdu, rien (LDB 13 l.123). #1595 c.6234104573 ; #1093.
  */
@@ -93,7 +93,7 @@ const draine = (): void => { for (let k = 0; k < 20 && G().pendingCascade; k++) 
 const coup = (res: AttackResult, reaction: ReactionDeBouclier, suite: Record<string, unknown> = {}) =>
   applyAttackResult(G, S, cur('a1'), cur('d1'), SWORD, res, { suite: { passe: PASSE, enchainement: { mode: 'aucun' }, reaction, ...suite } });
 
-describe('Porte-bouclier — réaction à coût d’Avantages (AA 13 l.84)', () => {
+describe('Porte-bouclier — réaction à coût d’Avantages (AA 86 l.79)', () => {
   beforeEach(() => { reglerLaPartie('combat-aa-avantage-groupe', true); });
 
   it('offre la réaction (coût 2) au Bouclier + talent ; ni à l’Épée, ni sans le talent', () => {
@@ -109,7 +109,7 @@ describe('Porte-bouclier — réaction à coût d’Avantages (AA 13 l.84)', () 
     const avant = reserveDuGroupe();
     coup(defenseGagnee(), 'degats'); draine();
     expect(cur('a1').wounds.current).toBe(15);
-    expect(reserveDuGroupe(), '−2 de la réaction ; la défense gagnée n’en rapporte pas (AA 11 l.24)').toBe(avant - 2);
+    expect(reserveDuGroupe(), '−2 de la réaction ; la défense gagnée n’en rapporte pas (AA 84 l.24)').toBe(avant - 2);
     expect(cur('d1').usedShieldReactionRound).toBe(true);
   });
 
@@ -163,7 +163,7 @@ describe('Porte-bouclier — réaction à coût d’Avantages (AA 13 l.84)', () 
     expect(cur('a1').wounds.current).toBe(20);
   });
 
-  it('B6 — « Repousser » un cavalier : sa monture recule avec lui (LDB 14 l.179 ; #6793)', () => {
+  it('B6 — « Repousser » un cavalier : sa monture recule avec lui (LDB 14 l.177 ; #6793)', () => {
     setup({ reserve: 3, monte: true });
     coup(defenseGagnee(), 'repousser'); draine();
     expect([cur('a1').pos, cur('m1').pos]).toEqual([{ x: 3, y: 5 }, { x: 3, y: 5 }]);
@@ -192,7 +192,7 @@ describe('Porte-bouclier — réaction à coût d’Avantages (AA 13 l.84)', () 
     expect(G().battle!.acted, 'la suite du coup a rendu l’Action').toBe(false);
   });
 
-  it('B8 — PNJ Porte-bouclier, défense gagnée : l’IA déclare les Dégâts, la frappe part (AA 13 l.84)', () => {
+  it('B8 — PNJ Porte-bouclier, défense gagnée : l’IA déclare les Dégâts, la frappe part (AA 86 l.79)', () => {
     setup({ reserve: 3, pnj: true });
     applyAttackResult(G, S, cur('a1'), cur('d1'), SWORD, defenseGagnee(), { suite: { passe: PASSE, enchainement: { mode: 'aucun' } } }); draine();
     expect(cur('a1').wounds.current).toBe(15);

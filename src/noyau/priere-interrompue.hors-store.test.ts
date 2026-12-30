@@ -110,7 +110,7 @@ describe('ce qui interrompt la prière', () => {
     b.getState().prendreLActionDePlus();
     expect([b.getState().battle!.acted, b.getState().scheduledEffects]).toEqual([false, []]);
   });
-  it('une Action achetée à la réserve d’Avantage (AA 11 l.38)', () => {
+  it('une Action achetée à la réserve d’Avantage (AA 84 l.37)', () => {
     const b = enPriere();
     reglerLaPartie('combat-aa-avantage-groupe', true);
     verserLesReserves(b, 9, 0);

@@ -234,14 +234,14 @@ describe('la création en pages', () => {
     expect(prendre(modifie, 'choixSecondeCouleur', 1, null).yeux).toEqual([{ id: 'bleu', colonne: 'haut-elfe' }]);
 
     const passeHumain = withSpecies(deux, 'humains-reiklander');
-    expect([passeHumain.yeux, page(passeHumain).some((r) => r.id === 'yeux')], 'les couleurs de l’autre race se vident (LDB 05 l.703)').toEqual([undefined, false]);
+    expect([passeHumain.yeux, page(passeHumain).some((r) => r.id === 'yeux')], 'les couleurs de l’autre race se vident (LDB 06 l.387)').toEqual([undefined, false]);
     expect(page(passeHumain).some((r) => r.id === 'choixSecondeCouleur')).toBe(false);
     expect(options(rubrique(page(passeHumain), 'choixYeux')).map(nomDe)).not.toContain('Au choix');
     expect(prendre(passeHumain, 'choixYeux', 0, 'vert').yeux).toEqual([{ id: 'vert', colonne: 'humain' }]);
   });
 });
 
-describe('la banque de noms traditionnels des ogres (ADE II 02 l.334-382)', () => {
+describe('la banque de noms traditionnels des ogres (ADE II 08 l.233-281)', () => {
   const ogre = withSpecies(newDraft(7, cat), 'ogres');
   const page = (d: CreatorDraft, cat = catDeBase) => rubriquesDeLaPage(d, 'details', undefined, cat);
   const tirer = (d: CreatorDraft, id: string, cat = catDeBase) => {
@@ -326,7 +326,7 @@ describe('la race puis la lignée : les espèces se groupent par race (`refChar`
   });
 });
 
-describe('les carrières offertes au choix : celles de la table de l’espèce et celles que leurs `races` lui ouvrent (LDB 05 l.208, l.310-312 ; MDG 09 l.9)', () => {
+describe('les carrières offertes au choix : celles de la table de l’espèce et celles que leurs `races` lui ouvrent (LDB 05 l.208, l.310-312 ; MDG 39 l.9)', () => {
   /** Ce qu'offrent les jets de `carriereAuJet`, d100 de 1 à 100, à l'espèce du brouillon sous son remplacement, sans ou avec
    *  chaque rangée du second lancer (`offreDuJet`, `varianteDe`). */
   const tirees = (d: CreatorDraft, cat = catDeBase) => {
@@ -367,7 +367,7 @@ describe('les carrières offertes au choix : celles de la table de l’espèce e
   });
 });
 
-describe('le second lancer : un geste offert au jet dont la carrière a une variante (AA 02 l.109-111 ; VDM 03 l.17-19)', () => {
+describe('le second lancer : un geste offert au jet dont la carrière a une variante (AA 10 l.5-7 ; VDM 14 l.17-19)', () => {
   /** Le brouillon d'un Reiklander au premier jet de carrière `jet`. */
   const premierJet = (jet: number) => avecLeJetDeCarriere(withSpecies(newDraft(1, cat), 'humains-reiklander'), jet, cat);
 
@@ -484,7 +484,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     }
   });
 
-  it('chaque couleur des yeux du choix, la seconde comprise, porte sa plage au dé du tableau ; « une seule couleur » aucune (LDB 05 l.703, l.742-754)', () => {
+  it('chaque couleur des yeux du choix, la seconde comprise, porte sa plage au dé du tableau ; « une seule couleur » aucune (LDB 06 l.387, l.426-438)', () => {
     const de = deDuTableauDeCouleur('yeux', cat);
     let secondes = 0;
     for (const sp of species) {
@@ -546,7 +546,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     }
   });
 
-  it('chaque signe astral du choix porte sa plage au dé du Tableau des Signes astrologiques (ADE II 03 l.42-63)', () => {
+  it('chaque signe astral du choix porte sa plage au dé du Tableau des Signes astrologiques (ADE II 18 l.15-36)', () => {
     const signes = options(rubrique(rubriquesDeLaPage(newDraft(1, cat), 'star', undefined, cat), 'signe'));
     expect(signes.length).toBeGreaterThan(0);
     for (const o of signes) {
@@ -565,7 +565,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     expect(avecGain(apresLeGeste(tire, autre.geste, cat))).toEqual([[false, gainDEspece(tire)]]);
   });
 
-  it('les possessions : les dotations de chaque source, puis le bagage du héros, que le registre compte (LDB 05 l.552 ; CRB 016 l.9-11)', () => {
+  it('les possessions : les dotations de chaque source, puis le bagage du héros, que le registre compte (LDB 06 l.236 ; CRB 016 l.9-11)', () => {
     const d = withCareer(withSpecies(newDraft(7, cat), 'humains-reiklander'), 'artiste');
     const page = rubriquesDeLaPage(d, 'trappings', undefined, cat);
     const { carriere } = donnee(rubriquesDeLaPage(d, 'career', undefined, cat), 'carriereChoisie') as Extract<ReturnType<typeof donnee>, { genre: 'carriere' }>;
@@ -580,7 +580,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     expect(acquisDuBrouillon(d, 'trappings', cat).find((a) => a.page === 'trappings')!.retenu).toEqual({ genre: 'possessions', n: possessions.length, bourse: null });
   });
 
-  it('les Talents : le registre ne compte pas acquise une entrée « A ou B » que le joueur n’a pas tranchée (LDB 05 l.484 ; #7066)', () => {
+  it('les Talents : le registre ne compte pas acquise une entrée « A ou B » que le joueur n’a pas tranchée (LDB 06 l.168 ; #7066)', () => {
     const d = withSpecies(newDraft(7, cat), 'nains');
     const entree = speciesTalentChoiceEntries(d, cat).find((e) => e.options.every((o) => 'id' in o))!;
     const acquis = (x: CreatorDraft) => acquisDuBrouillon(x, 'skills.talents', cat).find((a) => a.page === 'skills.talents')!.retenu;
@@ -589,7 +589,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     expect(acquis(withSpeciesTalentChoice(d, entree.adresse, entree.options[0]))).toEqual({ genre: 'talents', n: n + 1 });
   });
 
-  it('la carrière choisie : sa classe, son Niveau 1, son Statut, ses dotations, Augmentations, Compétences et Talents (LDB 05 l.204-212, l.535)', () => {
+  it('la carrière choisie : sa classe, son Niveau 1, son Statut, ses dotations, Augmentations, Compétences et Talents (LDB 05 l.204-212, LDB 06 l.219)', () => {
     const d = soldat();
     const niveau = draftLevel(d, 1, cat)!;
     const carriere = entreeDe('careers', 'soldat', cat)!;
@@ -633,7 +633,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     expect(reparti.sujet).toMatchObject({ genre: 'carac', cle: 'force', composition: { porte: { points: expect.any(Number) } } });
   });
 
-  it('la bourse : son montant en Money, les faces de ses dés, autant que les dés du Statut du niveau 1 (LDB 05 l.576-578)', () => {
+  it('la bourse : son montant en Money, les faces de ses dés, autant que les dés du Statut du niveau 1 (LDB 06 l.260-262)', () => {
     const d = { ...soldat(), facesDeLaBourse: [7] };
     const { montant, faces } = draftWealth(d, undefined, cat)!;
     expect(faces.length).toBeGreaterThan(0);
@@ -641,7 +641,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     expect(jet).toMatchObject({ tirage: 'bourse', montant, faces, statut: draftLevel(d, 1, cat)!.statut, de: { n: faces.length, sides: 10 } });
   });
 
-  it('le tirage s’offre tant qu’il manque un dé, au seul niveau 1 ; la bourse ne se dit tombée que tous ses dés et ceux des dotations tombés (LDB 05 l.552, l.574-580)', () => {
+  it('le tirage s’offre tant qu’il manque un dé, au seul niveau 1 ; la bourse ne se dit tombée que tous ses dés et ceux des dotations tombés (LDB 06 l.236, l.258-264)', () => {
     const offre = (d: CreatorDraft) => rubriquesDeLaPage(d, 'trappings', undefined, cat).flatMap((r): (string | GesteDuBrouillon)[] => (r.genre === 'jet' ? [r.id] : r.genre === 'geste' ? [r.geste] : []));
     const tirage = { geste: 'tirerLaBourse', args: [] };
     const duelliste = withCareer(soldat(), 'duelliste');
@@ -678,7 +678,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     expect(du(page, `relance/${double.adresse}`, 'geste').donnees).toEqual({ genre: 'relanceDeTalent', talent });
   });
 
-  it('une entrée « A ou B » non tranchée n’est pas possédée : le Talent tiré égal à l’une de ses options n’est pas en double, sans relance (LDB 05 l.484)', () => {
+  it('une entrée « A ou B » non tranchée n’est pas possédée : le Talent tiré égal à l’une de ses options n’est pas en double, sans relance (LDB 06 l.168)', () => {
     for (const graine of [8, 11]) {
       const d = avecLesTalents(withCareer(withSpecies(newDraft(graine, cat), 'humains-reiklander'), 'erudit'), cat);
       const { adresse, options } = speciesTalentChoiceEntries(d, cat)[0];
@@ -690,7 +690,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
     }
   });
 
-  it('une entrée « A ou B » non tranchée dont une option est une table ne montre aucun tirage (LDB 05 l.484)', () => {
+  it('une entrée « A ou B » non tranchée dont une option est une table ne montre aucun tirage (LDB 06 l.168)', () => {
     // Humains du Middenland : « Destinée ou 1 Talent aléatoire » (entrée 1).
     const d = avecLesTalents(withCareer(withSpecies(newDraft(1, cat), 'humains-middenland'), 'erudit'), cat);
     const { adresse, options } = speciesTalentChoiceEntries(d, cat).find((e) => e.adresse === adresseDeCreation.especeTalent(1))!;
@@ -806,7 +806,7 @@ describe('la procédure 5e publie ses gains, ses dotations, ses langues et ses p
   });
 });
 
-describe('les acquis du brouillon : chaque page jusqu’à l’ouverte, au rang des pages (LDB 05 l.337-341)', () => {
+describe('les acquis du brouillon : chaque page jusqu’à l’ouverte, au rang des pages (LDB 06 l.21-25)', () => {
   /** Un brouillon dont la race et la carrière sont tirées et gardées, et les dix 2d10 tombés. */
   const tire = () => avecLesFaces(avecLeJetDeCarriere(avecLeJetDEspece(newDraft(1), 42), 1));
 
@@ -827,7 +827,7 @@ describe('les acquis du brouillon : chaque page jusqu’à l’ouverte, au rang 
     expect(acquisDuBrouillon(d, 'presentation').reduce((n, a) => n + (a.gain.px ?? 0), 0)).toBe(xpTotal(d));
   });
 
-  it('le héros complet : chaque page retient ce qu’elle compte, la présentation rien (LDB 05 l.484, l.535, l.542-583)', () => {
+  it('le héros complet : chaque page retient ce qu’elle compte, la présentation rien (LDB 06 l.168, l.219, l.226-267)', () => {
     const d = brouillonAuxJets(newDraft(1, cat), 'presentation', cat);
     const retenu = (page: PageDeCreation) => acquisDuBrouillon(d, 'presentation', cat).find((a) => a.page === page)!;
     const augmentees = (page: PageDeCreation, prefixe: string) => rubriquesDeLaPage(d, page, undefined, cat)

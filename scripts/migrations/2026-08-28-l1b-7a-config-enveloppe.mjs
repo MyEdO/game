@@ -56,7 +56,7 @@ const IDENTITES = {
   'ship-construction.json': { id: 'ship-construction', type: 'ship-construction', label: 'Construction navale' },
   'sizes.json': { id: 'sizes', type: 'sizes', label: 'Barèmes par Taille' },
   // id ET label EXISTANTS, gardés tels quels : le label est le titre du chapitre Source (MSRC 16).
-  'water-exposure.json': { id: 'maladies-hydriques', type: 'water-exposure', label: "Maladies transmises par l'eau" },
+  'water-exposure.json': { id: 'water-exposure', type: 'water-exposure', label: "Maladies transmises par l'eau" },
   'weather.json': { id: 'weather', type: 'weather', label: 'Météo de voyage' },
   // Les 3 RE-ÉTIQUETÉS `record` → `config` : leurs clés fixes deviennent des CHAMPS de document.
   'localisation.json': { id: 'localisation', type: 'localisation', label: 'Tables de Localisation (d100)' },

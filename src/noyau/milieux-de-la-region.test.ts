@@ -1,6 +1,6 @@
 /**
  * LES MILIEUX D'UNE RÉGION (MyEdO/game#5491) : une région lit les milieux de la plus interne de sa lignée qui en déclare ;
- * un milieu demandé se trouve dans un milieu présent qui l'est, ou dont un parent l'est. VDM 12 l.147 ; MSRC 04 l.17
+ * un milieu demandé se trouve dans un milieu présent qui l'est, ou dont un parent l'est. VDM 75 l.40 ; MSRC 07 l.5
  */
 import { describe, expect, it } from 'vitest';
 import { emptyWorldMap, enVille, milieuxDe, type WorldMap } from './worldMap';

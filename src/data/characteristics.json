@@ -7,7 +7,7 @@
     "nature": "roll",
     "descRef": {
       "book": "livre-de-base",
-      "ch": "05",
+      "ch": "06",
       "parts": [
         {
           "kind": "blocs",
@@ -36,7 +36,7 @@
     "nature": "roll",
     "descRef": {
       "book": "livre-de-base",
-      "ch": "05",
+      "ch": "06",
       "parts": [
         {
           "kind": "blocs",
@@ -65,7 +65,7 @@
     "nature": "roll",
     "descRef": {
       "book": "livre-de-base",
-      "ch": "05",
+      "ch": "06",
       "parts": [
         {
           "kind": "blocs",
@@ -94,7 +94,7 @@
     "nature": "roll",
     "descRef": {
       "book": "livre-de-base",
-      "ch": "05",
+      "ch": "06",
       "parts": [
         {
           "kind": "blocs",
@@ -123,7 +123,7 @@
     "nature": "roll",
     "descRef": {
       "book": "livre-de-base",
-      "ch": "05",
+      "ch": "06",
       "parts": [
         {
           "kind": "blocs",
@@ -152,7 +152,7 @@
     "nature": "roll",
     "descRef": {
       "book": "livre-de-base",
-      "ch": "05",
+      "ch": "06",
       "parts": [
         {
           "kind": "blocs",
@@ -181,7 +181,7 @@
     "nature": "roll",
     "descRef": {
       "book": "livre-de-base",
-      "ch": "05",
+      "ch": "06",
       "parts": [
         {
           "kind": "blocs",
@@ -206,7 +206,7 @@
     "nature": "roll",
     "descRef": {
       "book": "livre-de-base",
-      "ch": "05",
+      "ch": "06",
       "parts": [
         {
           "kind": "blocs",
@@ -231,7 +231,7 @@
     "nature": "roll",
     "descRef": {
       "book": "livre-de-base",
-      "ch": "05",
+      "ch": "06",
       "parts": [
         {
           "kind": "blocs",
@@ -256,7 +256,7 @@
     "nature": "roll",
     "descRef": {
       "book": "livre-de-base",
-      "ch": "05",
+      "ch": "06",
       "parts": [
         {
           "kind": "blocs",
@@ -281,7 +281,7 @@
     "nature": "wounds",
     "descRef": {
       "book": "livre-de-base",
-      "ch": "05",
+      "ch": "06",
       "parts": [
         {
           "kind": "blocs",
@@ -308,7 +308,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 34,
-      "note": "LDB 05 l.420"
+      "note": "LDB 06 l.104"
     },
     "options": [
       {
@@ -593,7 +593,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 34,
-      "note": "LDB 05 l.424"
+      "note": "LDB 06 l.108"
     },
     "options": [
       {
@@ -746,7 +746,7 @@
         "source": {
           "book": "livre-de-base",
           "page": 129,
-          "note": "LDB 09 l.487"
+          "note": "LDB 09 l.485"
         }
       },
       {
@@ -819,7 +819,7 @@
     "nature": "points",
     "descRef": {
       "book": "livre-de-base",
-      "ch": "05",
+      "ch": "06",
       "parts": [
         {
           "kind": "blocs",
@@ -844,7 +844,7 @@
     "nature": "mv",
     "descRef": {
       "book": "livre-de-base",
-      "ch": "05",
+      "ch": "06",
       "parts": [
         {
           "kind": "blocs",

@@ -16,7 +16,7 @@ import { catalogueDuBanc } from './banc.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 
 /**
- * RECRUTEMENT à quai (#228, escale-hub) — embauche/débarquement salariés (MDG 14 l.293-302).
+ * RECRUTEMENT à quai (#228, escale-hub) — embauche/débarquement salariés (MDG 77 l.11-20).
  * Le moteur NE DÉBITE PAS à l'embauche (aucune avance dans le modèle #216 : la solde se prélève à
  * l'entretien hebdomadaire) — la bourse ne bouge donc jamais ici ; seule la solde hebdomadaire recalcule.
  */
@@ -72,7 +72,7 @@ describe('recruterLEquipage / renvoyerLEquipage (#228)', () => {
     expect(weeklyCrewWageBrass(v.crew)).toBe(1152);
   });
 
-  it('l’embauche s’arrête à la borne : les places d’Équipage libres, puis la cale jusqu’à son plafond dur en gens de Taille Moyenne (MDG 12 l.21-37, l.74-77 ; MDG 14 l.293-302)', () => {
+  it('l’embauche s’arrête à la borne : les places d’Équipage libres, puis la cale jusqu’à son plafond dur en gens de Taille Moyenne (MDG 54 l.21-37, l.73-76 ; MDG 77 l.11-20)', () => {
     // Cogue (Équipage 15, Contenance 300, plafond dur 450) : 1 héros et 13 inscrits laissent 1 place ; 438 Enc de cale en
     // laissent 12 sous le plafond, soit 2.
     const { get, set, read } = mkStore({

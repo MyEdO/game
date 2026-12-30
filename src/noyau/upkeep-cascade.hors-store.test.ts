@@ -24,7 +24,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * #T3 — Cascade RAW d'horloge (`noyau/upkeep.ts`) : ce que le passage du temps déclenche sur les
  * franchissements de jour, QUEL QUE SOIT le chemin (avancerLeTemps, repos, voyage) :
  *  - maladies (LDB 20) : incubation/durée en jours CALENDAIRES — progressent SANS repos ;
- *  - convalescence des Blessures critiques (LDB 18 l.222 : « un nombre de jours égal à 30 – votre Bonus d'Endurance ») ;
+ *  - convalescence des Blessures critiques (LDB 18 l.220 : « un nombre de jours égal à 30 – votre Bonus d'Endurance ») ;
  *  - purge des contrecoups d'incantation à durée d'horloge (LDB 46/40) sur TOUS les chemins ;
  *  - anti-double-comptage : une journée n'est jamais décomptée deux fois (repos compris).
  */
@@ -108,7 +108,7 @@ describe('#T3 — cascade d’horloge (maladies/convalescence/purge sur franchis
     expect(banc.getState().journal.length).toBeGreaterThan(0);
   });
 
-  it('la convalescence d’un trauma décompte les jours CALENDAIRES (LDB 18 l.222), repos ou pas', () => {
+  it('la convalescence d’un trauma décompte les jours CALENDAIRES (LDB 18 l.220), repos ou pas', () => {
     const c = hero({ traumas: avecSequelles([], [tk('dechirure', 'mineur', 'jambeD', { be: 28, d10: 5 })]) }); // 30−28 = 2 jours
     banc.setState({ party: [c], gameTime: 0, lastUpkeepDay: 0 });
     banc.getState().avancerLeTemps(2 * MINUTES_PER_DAY);

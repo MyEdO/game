@@ -1,6 +1,6 @@
 /**
  * LA RÉACTION DE LA FENÊTRE DE DÉFENSE (#3059, J5) : chaque mode offert annonce la cible du jet que le flux jette une
- * fois ce mode réglé (`jetRegler('cascade', 'reaction', m)`), Rapide (LDB 62 l.298-302) et substitution sociale
+ * fois ce mode réglé (`jetRegler('cascade', 'reaction', m)`), Rapide (LDB 62 l.296-300) et substitution sociale
  * (LDB 09 l.207, l.287) compris. Après le dé, la fenêtre ne porte plus la réaction : la ligne est `defenderDetail`.
  */
 import { elanFixe } from '../engine/elan.testkit';

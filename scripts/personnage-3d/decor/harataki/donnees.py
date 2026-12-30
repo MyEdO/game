@@ -1,10 +1,10 @@
 """Données de la Forteresse Harataken (#7949) : un GLB par décor de `DECORS`, de `src/data/props.json`, bâti dans l'enveloppe convexe des
 primitives de sa recette (`gabarit.py`), dans son repère, son dos vers -front.
 
-D'après le Livre d'Ubersreik, ch. 04 l.5-12 : la reine Vilda, le Livre des Rancunes de son clan et ce qui lui reste d'une fortune engloutie."""
+D'après BIU 11 l.29-34 : la reine Vilda, le Livre des Rancunes de son clan et ce qui lui reste d'une fortune engloutie."""
 from matieres import MATIERES, RONDS
 
-REFERENCES = ("Livre d’Ubersreik, ch. 04 l.5-12",)
+REFERENCES = ("BIU 11 l.29-34",)
 
 # Par décor : ses matériaux, puis son budget de triangles.
 DECORS = {

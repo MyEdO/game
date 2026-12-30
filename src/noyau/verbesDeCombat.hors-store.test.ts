@@ -186,7 +186,7 @@ describe('Course : un seul verdict pour l’offre, le geste et la zone (`refusDe
     expect(banc.getState().refus?.raison).toEqual({ motif: 'cannotMove' });
   });
 
-  it('cavalier Sprinter : le Mouvement de la monture (LDB 14 l.179) + le Sprinter du cavalier (LDB 11 l.41-47)', () => {
+  it('cavalier Sprinter : le Mouvement de la monture (LDB 14 l.177) + le Sprinter du cavalier (LDB 11 l.41-47)', () => {
     const partie = creerPartie(etatInitialDuJeu(), ENTREES);
     try {
       jouer(partie, partie.lancer({ ...lancementDuScenario(testScenarios.find((s) => s.id === 'entrainement')!, idsDeTest, CAT), combatDirect: 'enc-entrainement' }));

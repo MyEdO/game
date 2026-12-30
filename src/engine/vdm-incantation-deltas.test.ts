@@ -1,6 +1,6 @@
 /**
  * Deltas d'incantation des Vents de Magie sous l'option `magie-vdm-incantation` :
- * Surincantation révisée (`VDM 02 l.194-215`), Focalisation Critique, malepierre.
+ * Surincantation révisée (`VDM 10 l.194-215`), Focalisation Critique, malepierre.
  *
  * Chaque cas est mesuré OPTION OFF puis ON sur le MÊME appel : le volet OFF est la garde de
  * non-régression du Livre de base, le volet ON rougit si le point de lecture est débranché.
@@ -31,7 +31,7 @@ const RULE = 'magie-vdm-incantation';
 const OFF = catalogueDeTest(LIVRE_D_INCANTATION);
 const ON = catalogueDeTest({ ...LIVRE_D_INCANTATION, regles: { [RULE]: true } });
 
-describe('Surincantation révisée — `VDM 02 l.194-215`', () => {
+describe('Surincantation révisée — `VDM 10 l.194-215`', () => {
   it('pas : option OFF = +2 DR (LDB 47) ; ON = DR par DR', () => {
     expect(overcastStepCost('arcane', OFF)).toBe(2);
     expect(overcastStepCost('arcane', ON)).toBe(1);
@@ -59,10 +59,10 @@ describe('Surincantation révisée — `VDM 02 l.194-215`', () => {
   });
 });
 
-describe('Focalisation Critique — `VDM 02 l.145`', () => {
+describe('Focalisation Critique — `VDM 10 l.145`', () => {
   const caster = (fm: number): Combatant => ({ characteristics: { 'force-mentale': fm } } as unknown as Combatant);
 
-  it('option OFF : le sort devient lançable au NI, quel que soit le DR déjà accumulé (LDB 46 l.136)', () => {
+  it('option OFF : le sort devient lançable au NI, quel que soit le DR déjà accumulé (LDB 46 l.139)', () => {
     expect(focusCriticalDR(caster(30), 1, 8, OFF)).toBe(8);
     expect(focusCriticalDR(caster(30), 12, 8, OFF)).toBe(12); // déjà au-delà du NI : inchangé
   });
@@ -73,8 +73,8 @@ describe('Focalisation Critique — `VDM 02 l.145`', () => {
   });
 });
 
-describe('Dissiper son propre Sort — `VDM 02 l.186`', () => {
-  it('option OFF : aucun bonus, propre Sort ou non (absent du Livre de base, LDB 46 l.154-162)', () => {
+describe('Dissiper son propre Sort — `VDM 10 l.186`', () => {
+  it('option OFF : aucun bonus, propre Sort ou non (absent du Livre de base, LDB 46 l.157-165)', () => {
     expect(dispelOwnSpellDR(true, OFF)).toBe(0);
     expect(dispelOwnSpellDR(false, OFF)).toBe(0);
   });
@@ -85,7 +85,7 @@ describe('Dissiper son propre Sort — `VDM 02 l.186`', () => {
   });
 });
 
-describe('Malepierre — `LDB 46 l.173`, règle INCONDITIONNELLE du Livre de base', () => {
+describe('Malepierre — `LDB 46 l.176`, règle INCONDITIONNELLE du Livre de base', () => {
   it('le doublement du DR ne dépend JAMAIS de l’option — actif dès qu’une réserve existe', () => {
     expect(malepierreDR(3, 20)).toBe(3); // bonus à AJOUTER : DR 3 → 6
     expect(malepierreDR(5, 1)).toBe(5); // un reliquat suffit à déclencher le plein doublement
@@ -106,12 +106,12 @@ describe('Malepierre — `LDB 46 l.173`, règle INCONDITIONNELLE du Livre de bas
   });
 });
 
-describe('Malepierre — réserve FINIE de NI (`VDM 02 l.165`, seul apport de l’option)', () => {
+describe('Malepierre — réserve FINIE de NI (`VDM 10 l.165`, seul apport de l’option)', () => {
   const caster = (niReserve: number | undefined): Combatant => ({
     items: [{ uid: 'u1', kind: 'misc', label: 'Malepierre témoin', niPerGram: 20, niReserve, qualities: [], enc: 0 }],
   } as unknown as Combatant);
 
-  it('option OFF : réserve `Infinity` tant qu’un objet est porté — ARBITRAGE MAISON (`data/trappings.json` `maison`), `LDB 46 l.173` ne dit RIEN sur un épuisement', () => {
+  it('option OFF : réserve `Infinity` tant qu’un objet est porté — ARBITRAGE MAISON (`data/trappings.json` `maison`), `LDB 46 l.176` ne dit RIEN sur un épuisement', () => {
     expect(malepierreReserveOf(caster(undefined), OFF)).toBe(Infinity);
     expect(malepierreReserveOf(caster(1), OFF)).toBe(Infinity); // même à 1 NI restant : cf. `trappings.json` `malepierre-brute` (champ `maison`)
   });

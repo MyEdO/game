@@ -17,9 +17,7 @@ Les cultes entretiennent des sites sacrés à travers le Vieux Monde, et beaucou
 Les sanctuaires et chapelles sont des affaires plus modestes, de la taille d'une maison d'une seule pièce ou encore plus petites. Il n'y a en principe pas de religieux à temps plein, bien qu'elles puissent être sous la responsabilité d'un temple voisin ou – en particulier dans les zones rurales – d'un prêtre itinérant qui voyage de village et d'un sanctuaire à l'autre. En l'absence d'un prêtre, les villageois du coin prient de façon autonome, laissent de petites offrandes et maintiennent le sanctuaire en bon état.
 
 
-<span id="page-205-0" data-folio="204"></span>
-
-# OPTION : PETITES PRIÈRES
+# <span id="page-205-0" data-folio="204"></span>OPTION : PETITES PRIÈRES
 
 Les Prières adressées aux dieux reçoivent rarement de réponse quand ceux qui les formulent ne sont pas Bénis (voir page 133), mais parfois les dieux les entendent quand même. Les Prières pratiquées dans les sites sacrés ont une chance de recevoir l'attention divine. Quand l'offrande, les circonstances et les motivations sont appropriées, le MJ peut secrètement lancer 1d100 pour voir si votre Prière est entendue. Ce qui est le cas sur un résultat de 01. Si vous avez la Compétence Prière, le MJ peut augmenter ce pourcentage. Lorsque de telles Prières reçoivent une réponse, le résultat peut ne pas être exactement ce à quoi vous vous attendiez – les dieux du Vieux Monde n'accordent pas simplement des vœux – mais il s'agira presque toujours de quelque chose qui vous aidera à atteindre un but important pour la divinité. Cela peut être un bonus à un lancer de dés, ou l'utilisation unique d'une Compétence ou d'une Prière en principe indisponible, ou un autre avantage.
 

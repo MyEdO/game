@@ -136,7 +136,7 @@ const DEFENDER_ROLL_SITES = new Set([
   'defenseAutoDuTir',     // repli non surfacé du tir, partagé par `resolveAttack` et `resolveDualSecond` (`defenseSurfaced` → undefined)
   'maybeOpenDefense',     // OUVRE la fenêtre (chemin instantané : IA, gratuites, balayage)
   'openSurfacedDefense',  // OUVRE la fenêtre (chemin piloté : la validation de l'attaque)
-  'resolveDualSecond',    // repli non surfacé seulement (2ᵉ frappe, LDB 10 l.773 ; surfacé → la validation de l'attaque interpose, #998)
+  'resolveDualSecond',    // repli non surfacé seulement (2ᵉ frappe, LDB 10 l.769 ; surfacé → la validation de l'attaque interpose, #998)
 ]);
 /** Les chemins d'attaque hors du geste d'attaque : tous passent par la couture du coup (#989, #1474). */
 const PORTEURS_DE_COUP = ['runCleaveChain', 'applyTalentFreeAttack', 'doAttack'];

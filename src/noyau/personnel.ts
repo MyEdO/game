@@ -2,7 +2,7 @@
  * LE PERSONNEL D'UN ÉTABLISSEMENT (MyEdO/game#5481) : les gens que ses postes emploient (`MarqueDeSorte.poste`), comptés parmi
  * ses marques. Chacun tire à son embauche sa Conscience professionnelle ; l'Expansion d'une Entreprise engage ceux de son
  * niveau, sa perte les congédie, la fin de l'interlude remplace les partis. ADE3 06 l.42 ; ADE3 09 l.11, l.59 ;
- * AA 09 l.450-471 ; `docs/plans/2026-12-24-personnel-des-etablissements.md`
+ * AA 74 l.186-206 ; `docs/plans/2026-12-24-personnel-des-etablissements.md`
  */
 import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { effectTableDie } from '../data/schemas/catalogue/effectTables';
@@ -35,7 +35,7 @@ function aTirer(get: Get, ref: RefDeLieu): MarquePosee | undefined {
 }
 
 /** Un des gens `m` de l'établissement `ref` garde la Conscience professionnelle tirée au dé `jet` ; celui qu'elle fait absent
- *  et qu'aucun poste ne tient s'en va (`ecrireLesMarques`) ; rend les entrées du journal qui le disent. AA 09 l.450-471 */
+ *  et qu'aucun poste ne tient s'en va (`ecrireLesMarques`) ; rend les entrées du journal qui le disent. AA 74 l.186-206 */
 function garderSaConscience(get: Get, set: Set, ref: RefDeLieu, m: MarquePosee, jet: number): EntreeDuJournal[] {
   const cat = catalogueDu(get());
   const avant = garanti(etablissementDe(get().worldMap, ref), cleDuNoeud(ref), 'établissement qui engage');
@@ -70,7 +70,7 @@ function tirer(get: Get, set: Set, ref: RefDeLieu): { lignes: EntreeDuJournal[];
 }
 
 /** Tire la Conscience professionnelle de chacun des gens neufs de l'établissement `ref`, en silence ou par les dés du monde
- *  que jette le MJ, l'un après l'autre ; rend les entrées du journal qui les disent. AA 09 l.450-471 */
+ *  que jette le MJ, l'un après l'autre ; rend les entrées du journal qui les disent. AA 74 l.186-206 */
 export function tirerLesConsciences(get: Get, set: Set, ref: RefDeLieu): EntreeDuJournal[] {
   const { lignes, etape } = tirer(get, set, ref);
   if (etape) ouvrirLEtape(get, set, etape, t('gages.consciences'));

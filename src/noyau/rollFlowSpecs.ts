@@ -111,7 +111,7 @@ import {
 } from './soldeDuJet';
 
 /** Ce que devient l'étape `st` quand son jet figé (`meta.opposed.aT`) se rejette : son `meta`, et la lecture d'un jet de défenseur
- *  contre lui ; `null` sans jet figé. LDB 48 l.197 ; LDB 12 l.160 */
+ *  contre lui ; `null` sans jet figé. LDB 48 l.195 ; LDB 12 l.160 */
 function rejeterLeJetFige(s: Partial<CatalogueDeLaPartie>, st: Pick<CascadeStep, 'meta'>): { meta: CascadeStepMeta; relire: (r: CascadeRoll, target: number, base?: number) => CascadeRoll } | null {
   const opp = st.meta?.opposed;
   if (!opp?.attackerId || !opp.test) return null;
@@ -221,7 +221,7 @@ function refusDuGesteDeJet(verbe: RollVerb, flux: unknown, pid: unknown): Raison
 }
 
 /** Joue `corps`, qui clôt la fenêtre de `h`, puis l'issue des Tests qu'elle portait (`issuesDesTests`) ; une fenêtre
- *  qui porte encore ses jets les garde pour sa prochaine clôture. MSRC 16 l.146 ; LDB 17 l.81 */
+ *  qui porte encore ses jets les garde pour sa prochaine clôture. MSRC 56 l.9 ; LDB 17 l.81 */
 export function cloreLesJets(h: RollFlowHandlers, get: Get, set: Set, corps: () => void): void {
   const issues = h.issuesDesTests(get);
   const avant = comptePorteursDeSuite(get());
@@ -444,7 +444,7 @@ export const FLOWS = paresseux({
         const opp = stepOpposedFreeze(st);
         // Chance « +1 DR » (LDB 17 l.24) sur un Test OPPOSÉ : on RE-OPPOSE le jet défenseur amélioré (+1 DR)
         // à l'attaquant FIGÉ (1ʳᵉ position) — le +1 peut FAIRE BASCULER l'issue (calque `disengage.bonus.derive`).
-        // `bonusSL` (Piège-lame, LDB 62 l.280) s'AJOUTE en plus au DR du défenseur dans l'opposition (pas au
+        // `bonusSL` (Piège-lame, LDB 62 l.278) s'AJOUTE en plus au DR du défenseur dans l'opposition (pas au
         // `sl` reporté, qui reste le DR propre +1).
         const jet = avecLeDRSiRate(st, bumpSL(st.result));
         return { result: opp ? opposedCascadeRoll(hydrateTR({ ...jet, base: st.base }), opp, st.target!, st.base) : jet };
@@ -569,7 +569,7 @@ export const FLOWS = paresseux({
       };
     },
     // Une bande met en jeu les mêmes règles qu'une étape seule, et chaque rangée les joue POUR ELLE :
-    // Résilience (`forced`) et issue décidée (`deciderLIssue`, LDB 10 l.1016-1020).
+    // Résilience (`forced`) et issue décidée (`deciderLIssue`, LDB 10 l.1012-1016).
     caps: {
       forcer: true,
       // La menace et le contexte de la rangée, posés à la construction par le producteur de la bande comme sur l'étape

@@ -356,7 +356,7 @@ Défaut du texte : *invovled* (DSLF 085 l.19).
 
 ### Preuves
 
-Critère : le Talent *Noble Blood* (DSLF 086 l.7), que son objet rapproche du Talent VF [Noblesse](talents.md#noblesse) (LDB 10 l.822-828).
+Critère : le Talent *Noble Blood* (DSLF 086 l.7), que son objet rapproche du Talent VF [Noblesse](talents.md#noblesse) (LDB 10 l.818-824).
 
 > « Any Character who possesses the *Noble Blood* Talent is likely to be treated with far more consideration than their fellows if they are caught committing an offence or suspected of criminal activity. » — DSLF 086 l.7
 
@@ -630,7 +630,7 @@ Le livre invite le MJ à des issues qui n'obligent pas à abandonner le Personna
 
 > « Having a suitable patron intercede may be the easiest way to free a character. The patron will call in significant favours and expend resources to seeing the Character freed, and they expect a Significant Favour (see **WFRP** page 198) in return. Some patrons given in this book may provide assistance. » — DSLF 092 l.11
 
-Le renvoi *Significant Favour (see WFRP page 198)* vise la Faveur Importante (LDB 23 l.151), le plus haut des trois niveaux : [Faites-moi une Faveur !](activites.md#faites-moi-une-faveur-).
+Le renvoi *Significant Favour (see WFRP page 198)* vise la Faveur Importante (LDB 23 l.149), le plus haut des trois niveaux : [Faites-moi une Faveur !](activites.md#faites-moi-une-faveur-).
 
 Protecteurs nommés :
 
@@ -737,7 +737,7 @@ Quatre Activités sont listées :
 
 > « **Study a Mark** - as normal, though this does not represent studying an actual mark as it does learning about an opportunity from your fellow prisoners. » — DSLF 094 l.13
 
-Rapprochement VF par l'objet : [Changement de Carrière](activites.md#changement-de-carrière) (LDB 23 l.104), [Entraînement](activites.md#entraînement) (LDB 23 l.132), [Apprentissage Particulier](activites.md#apprentissage-particulier) (LDB 23 l.66), [Observer Une Cible](activites.md#observer-une-cible-roublards) (LDB 23 l.211) ; *Major Favour* répond à la Faveur Majeure (LDB 23 l.149), [Faites-moi une Faveur !](activites.md#faites-moi-une-faveur-).
+Rapprochement VF par l'objet : [Changement de Carrière](activites.md#changement-de-carrière) (LDB 23 l.102), [Entraînement](activites.md#entraînement) (LDB 23 l.130), [Apprentissage Particulier](activites.md#apprentissage-particulier) (LDB 23 l.64), [Observer Une Cible](activites.md#observer-une-cible-roublards) (LDB 23 l.209) ; *Major Favour* répond à la Faveur Majeure (LDB 23 l.147), [Faites-moi une Faveur !](activites.md#faites-moi-une-faveur-).
 
 DSLF 094 ne redit pas le plafond VF d'une Activité par semaine et trois au total (LDB 23 l.5). Il n'interdit pas les autres Activités en toutes lettres : le détenu perd *most of the opportunities* et garde des *options available* (DSLF 094 l.5), dont *Gaol Break* ne fait pas partie : [Évasion](#évasion-et-prisons-notoires-gaol-break).
 
@@ -826,7 +826,7 @@ Défauts du texte : *the the* (DSLF 095 l.15), *Chaarcters* (DSLF 095 l.21).
 
 ## Pot-de-vin (Bribery)
 
-**Source :** DSLF 096 l.3-28, LDB 09 l.537-548
+**Source :** DSLF 096 l.3-28, LDB 09 l.535-546
 
 ### Règle
 
@@ -901,11 +901,11 @@ C'est la table VF de la somme gagnée par Standing (LDB 08 l.114-118) : 2d10 sou
 
 **Rapprochement VF : Subornation.** Le LDB a sa propre règle : [Subornation](competences.md#subornation-soc--base).
 
-« Un Test de **Subornation** réussi vous indique si une cible peut être soudoyée. Si oui, votre MJ détermine secrètement le prix de sa coopération en utilisant le Revenu de la cible (voir page 52), en augmentant le montant en fonction de son honnêteté habituelle et du risque encouru en acceptant le pot-de-vin. Puis vous estimez ce montant cible et le MJ vous indiquera » (LDB 09 l.541)
+« Un Test de **Subornation** réussi vous indique si une cible peut être soudoyée. Si oui, votre MJ détermine secrètement le prix de sa coopération en utilisant le Revenu de la cible (voir page 52), en augmentant le montant en fonction de son honnêteté habituelle et du risque encouru en acceptant le pot-de-vin. Puis vous estimez ce montant cible et le MJ vous indiquera » (LDB 09 l.539)
 
-La suite de la phrase est au folio suivant (LDB 09 l.544) : le MJ dit si l'estimation est supérieure, inférieure ou égale, et chaque DR donne une estimation de plus. Le Talent [Suborneur](talents.md#suborneur) réduit le coût de base de 10 % par niveau, au plus bas à 10 % du montant d'origine (LDB 11 l.63).
+La suite de la phrase est au folio suivant (LDB 09 l.542) : le MJ dit si l'estimation est supérieure, inférieure ou égale, et chaque DR donne une estimation de plus. Le Talent [Suborneur](talents.md#suborneur) réduit le coût de base de 10 % par niveau, au plus bas à 10 % du montant d'origine (LDB 11 l.63).
 
-**Écarts entre les deux livres** : (1) le LDB fait partir le prix du Revenu et laisse au MJ la hausse selon l'honnêteté et le risque (LDB 09 l.541), DSLF la chiffre par l'Intégrité et la gravité (DSLF 096 l.17-18) ; (2) au LDB, un succès dit si la cible peut être soudoyée puis ouvre des estimations (LDB 09 l.541-544), chez DSLF, +1 DR et plus révèle l'Intégrité et le prix, +0 l'Intégrité seule (DSLF 096 l.25-26). DSLF ne renvoie pas à la règle du LDB et ne dit pas laquelle prime.
+**Écarts entre les deux livres** : (1) le LDB fait partir le prix du Revenu et laisse au MJ la hausse selon l'honnêteté et le risque (LDB 09 l.539), DSLF la chiffre par l'Intégrité et la gravité (DSLF 096 l.17-18) ; (2) au LDB, un succès dit si la cible peut être soudoyée puis ouvre des estimations (LDB 09 l.539-542), chez DSLF, +1 DR et plus révèle l'Intégrité et le prix, +0 l'Intégrité seule (DSLF 096 l.25-26). DSLF ne renvoie pas à la règle du LDB et ne dit pas laquelle prime.
 
 Points laissés ouverts : la Difficulté du Test ; l'effet d'un pot-de-vin payé au procureur (*the Prosecution*, DSLF 096 l.5) sur l'issue du procès ; le degré *Trivial*, non défini (voir [Crimes par Carrière](#crimes-par-carrière-crimes-by-career)).
 
@@ -979,15 +979,15 @@ Aucun livre ne donne une règle générale : chaque ville décrite tranche à sa
 | Ville | Qui décide | Comment |
 |---|---|---|
 | Diesdorf | le Baronnet ; sans lui, le conseil | présent, il décide et le conseil l'avise ; absent, la majorité de ceux qui sont dans la chambre [EERC 100 l.63] |
-| Middenheim | le Graf seul édicte les lois | onze personnes ou groupes pèsent 17 votes d'influence ; 9 l'emportent [PDT 05 l.125-143] |
-| Kemperbad | un Conseil des treize, élu par les guildes et les familles les plus puissantes | l'Empereur peut nommer un conseiller ou lui mettre son véto, ce qu'il n'a jamais fait [MSR 04 l.327] ; les conseils des villes libres réunissent les plus anciens des guildes et des cultes [EDOC 05 l.110] |
-| Bögenhafen | un conseil de 15 sièges, une fois par mois | 8 aux marchands, 5 à d'autres guildes, 1 à un artisan, 1 au culte de Sigmar ; le Premier magistrat siège sans voter [EDO 10 l.27-34] |
+| Middenheim | le Graf seul édicte les lois | onze personnes ou groupes pèsent 17 votes d'influence ; 9 l'emportent [PDT 22 l.37-53] |
+| Kemperbad | un Conseil des treize, élu par les guildes et les familles les plus puissantes | l'Empereur peut nommer un conseiller ou lui mettre son véto, ce qu'il n'a jamais fait [MSR 22 l.21] ; les conseils des villes libres réunissent les plus anciens des guildes et des cultes [EDOC 016 l.7] |
+| Bögenhafen | un conseil de 15 sièges, une fois par mois | 8 aux marchands, 5 à d'autres guildes, 1 à un artisan, 1 au culte de Sigmar ; le Premier magistrat siège sans voter [EDO 74 l.9-16] |
 
 **Peser sur une voix** (Diesdorf) : un Test de Charme ou d'Intimidation Accessible (+20), de plus en plus dur à chaque reprise ; qui y a trop recours se rend le conseiller hostile. Le capitaine Hayek ne vote qu'en cas de blocage [EERC 100 l.63].
 
 **Peser autrement** : les règles générales de la persuasion valent au conseil.
-- *Le discours* gagne d'un Test de Charme un nombre de cibles égal au Bonus de Sociabilité + DR, à commencer par celles à la plus faible Force Mentale ; une foule non réceptive s'oppose, à 35 en général ; un Échec Stupéfiant la met en colère [LDB 09 l.91-93]. Orateur multiplie ce nombre [LDB 10 l.866-884], Grand orateur ajoute des DR [LDB 10 l.520].
-- *Le mensonge* est un Test opposé à l'Intuition de qui écoute : [Tests sociaux courants](../5e/carrieres.md#tests-sociaux-courants) ; à qui a le Talent Menteur, nul ne s'oppose [LDB 10 l.796].
+- *Le discours* gagne d'un Test de Charme un nombre de cibles égal au Bonus de Sociabilité + DR, à commencer par celles à la plus faible Force Mentale ; une foule non réceptive s'oppose, à 35 en général ; un Échec Stupéfiant la met en colère [LDB 09 l.91-93]. Orateur multiplie ce nombre [LDB 10 l.862-880], Grand orateur ajoute des DR [LDB 10 l.518].
+- *Le mensonge* est un Test opposé à l'Intuition de qui écoute : [Tests sociaux courants](../5e/carrieres.md#tests-sociaux-courants) ; à qui a le Talent Menteur, nul ne s'oppose [LDB 10 l.792].
 - *Le pot-de-vin* suit [ses propres règles](#pot-de-vin-bribery).
 - Un siège à plusieurs vote d'un bloc : au discours comme au pot-de-vin, il suit quand la majorité des siens est gagnée. Valeur maison, le livre comptant des personnes [LDB 09 l.91].
 
@@ -995,11 +995,11 @@ Aucun livre ne donne une règle générale : chaque ville décrite tranche à sa
 
 **L'humeur de la rue** suit les décisions : [préparer une ville à un siège](combat.md#eerc--préparer-une-ville-à-un-siège). Un couvre-feu de nuit réduit les tensions s'il occupe cinquante soldats ; sans eux, il a l'effet inverse [EERC 108 l.39].
 
-**Les alliances de Bögenhafen** : les conducteurs suivent les guildes d'artisans, les médecins, les tisserands et les tailleurs soutiennent les marchands, les débardeurs votent toujours contre les conducteurs [EDO 10 l.53].
+**Les alliances de Bögenhafen** : les conducteurs suivent les guildes d'artisans, les médecins, les tisserands et les tailleurs soutiennent les marchands, les débardeurs votent toujours contre les conducteurs [EDO 74 l.34].
 
-**L'impôt** : dans la plupart des domaines, une taxe annuelle d'au moins 10 pistoles par personne d'au moins dix ans qui a reçu sa prédiction ; les conseils municipaux paient de leurs taxes les armées, les patrouilleurs, les murs, les bâtiments et les services [EDOC 05 l.238-240].
+**L'impôt** : dans la plupart des domaines, une taxe annuelle d'au moins 10 pistoles par personne d'au moins dix ans qui a reçu sa prédiction ; les conseils municipaux paient de leurs taxes les armées, les patrouilleurs, les murs, les bâtiments et les services [EDOC 027 l.5-7].
 
-**Les rues** : à Middenheim, la Komission pour les Travaux Publics entretient les rues, les parcs, les monuments et les égouts, et emploie plusieurs travailleurs [MCLB 02 l.2303] ; un balayeur est de Statut Bronze 3 [NADJ 05 l.440].
+**Les rues** : à Middenheim, la Komission pour les Travaux Publics entretient les rues, les parcs, les monuments et les égouts, et emploie plusieurs travailleurs [MCLB 30 l.38] ; un balayeur est de Statut Bronze 3 [NADJ 16 l.284].
 
 > « Mais quand il ne l'est pas, ceux qui sont présents dans la chambre peuvent voter et une majorité est requise pour qu'une décision soit adoptée. » — `EERC 100 l.63`
 
@@ -1007,12 +1007,12 @@ Aucun livre ne donne une règle générale : chaque ville décrite tranche à sa
 
 **Sources RAW** :
 - `EERC 100 l.63` — le conseil de Diesdorf, le vote, le Test sur une voix.
-- `LDB 09 l.91-93`, `LDB 10 l.520, l.796, l.866-884` — le discours, le mensonge et leurs Talents.
-- `PDT 05 l.125-143` — les votes d'influence sur le Graf de Middenheim.
-- `MSR 04 l.327-331` — le Conseil des treize et les impôts de Kemperbad.
-- `EDO 10 l.23-53` — le conseil de Bögenhafen et les alliances de ses guildes.
-- `EDOC 05 l.106-114, l.238-240` — seigneurs et villes libres, impôts.
-- `MCLB 02 l.2303` — les travaux publics de Middenheim ; `NADJ 05 l.440` — le Statut des balayeurs.
+- `LDB 09 l.91-93`, `LDB 10 l.518, l.792, l.862-880` — le discours, le mensonge et leurs Talents.
+- `PDT 22 l.37-53` — les votes d'influence sur le Graf de Middenheim.
+- `MSR 22 l.21-25` — le Conseil des treize et les impôts de Kemperbad.
+- `EDO 74 l.5-34` — le conseil de Bögenhafen et les alliances de ses guildes.
+- `EDOC 016 l.3-11, EDOC 027 l.5-7` — seigneurs et villes libres, impôts.
+- `MCLB 30 l.38` — les travaux publics de Middenheim ; `NADJ 16 l.284` — le Statut des balayeurs.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ejusticegouverner-une-ville-conseils-seigneurs-impots)
 
@@ -1025,27 +1025,27 @@ héréditaire demande l'accord du Prince et de la Diète [LDB 54 l.84].
 
 **Ce que doit un vassal.** Au moins un régiment levé et entretenu pour l'Armée d'État, employé en temps de paix comme veilleurs, patrouilleurs routiers ou gardes [LDB 54 l.86].
 
-**Le mariage** renforce deux maisons, marchandes comme nobles [MSR 10 l.243].
+**Le mariage** renforce deux maisons, marchandes comme nobles [MSR 80 l.73].
 
-**Louer ses épées.** Des mercenaires se louent à qui les paie, pour la durée d'un contrat [AA 04 l.57] ; des compagnies entières se sont formées un peu partout [AA 04 l.26]. Leur loyauté va souvent à la bourse la mieux remplie, certains changent de camp en pleine campagne, et l'employeur qui viole son contrat s'expose à leur vengeance [AA 04 l.32].
+**Louer ses épées.** Des mercenaires se louent à qui les paie, pour la durée d'un contrat [AA 21 l.5] ; des compagnies entières se sont formées un peu partout [AA 19 l.5]. Leur loyauté va souvent à la bourse la mieux remplie, certains changent de camp en pleine campagne, et l'employeur qui viole son contrat s'expose à leur vengeance [AA 19 l.11].
 
-**La licence de recrutement.** Dans l'Empire, qui veut lever plus de quelques hommes d'armes l'achète au dirigeant local, un noble ou le conseil d'une ville franche ; elle vaut sur son territoire [AA 04 l.88-90]. En Tilée, le contrat se signe à la guilde des mercenaires, au temple de Myrmidia, qui en garde un exemplaire [AA 04 l.86].
+**La licence de recrutement.** Dans l'Empire, qui veut lever plus de quelques hommes d'armes l'achète au dirigeant local, un noble ou le conseil d'une ville franche ; elle vaut sur son territoire [AA 21 l.35-37]. En Tilée, le contrat se signe à la guilde des mercenaires, au temple de Myrmidia, qui en garde un exemplaire [AA 21 l.33].
 
 **Commander des mercenaires.** Un combat peut décider qui mène : à Alteberg, l'ogre Ulfug, insulté de devoir rendre des comptes au capitaine Trott, le défiera s'il entend quoi que ce soit de fâcheux à son sujet [AU2 55 l.83].
 
-**Devoir plutôt que payer.** Les puissants préfèrent souvent qu'on leur doive une Faveur plutôt que de l'argent [LDB 23 l.143] : une Faveur promise emporte un accord refusé, valeur maison. La Faveur elle-même : [Faites-moi une Faveur !](activites.md#faites-moi-une-faveur-).
+**Devoir plutôt que payer.** Les puissants préfèrent souvent qu'on leur doive une Faveur plutôt que de l'argent [LDB 23 l.141] : une Faveur promise emporte un accord refusé, valeur maison. La Faveur elle-même : [Faites-moi une Faveur !](activites.md#faites-moi-une-faveur-).
 
 **Non chiffré.** Aucun livre ne donne la durée d'une trêve, le montant d'un tribut, le terme d'un contrat ni ce qu'une faction exige d'un allié : valeurs maison, règle optionnelle `diplomatie` ; ni le prix d'une compagnie entière ou d'une licence : valeurs maison, règle optionnelle `compagnies-franches`. La loyauté d'un vassal hors la loi : [un fief de bandes](hors-la-loi.md).
 
 > « La plupart des Domaines du Reikland sont féodaux, composés de plus petits fiefs dirigés par des vassaux, dont beaucoup portent des titres héréditaires séculaires. » — `LDB 54 l.86`
 
-> « La famille Haagen pourrait faire partie des contacts commerciaux des Blucher à Marienburg, et un mariage entre un fils Blucher et une fille Haagen renforcerait ces deux maisons. » — `MSR 10 l.243`
+> « La famille Haagen pourrait faire partie des contacts commerciaux des Blucher à Marienburg, et un mariage entre un fils Blucher et une fille Haagen renforcerait ces deux maisons. » — `MSR 80 l.73`
 
 **Sources RAW** :
 - `LDB 54 l.5, l.84-86` — les Domaines du Reikland, leurs vassaux et leurs obligations.
-- `MSR 10 l.243` — un mariage entre deux maisons marchandes.
-- `AA 04 l.26, l.32, l.57, l.86-90` — les mercenaires, leur contrat, leur loyauté et leur licence.
+- `MSR 80 l.73` — un mariage entre deux maisons marchandes.
+- `AA 19 l.5, l.11, AA 21 l.5, l.33-37` — les mercenaires, leur contrat, leur loyauté et leur licence.
 - `AU2 55 l.83` — un mercenaire qui défie son capitaine.
-- `LDB 23 l.143` — une Faveur plutôt que de l'argent.
+- `LDB 23 l.141` — une Faveur plutôt que de l'argent.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ejusticevassaux-fiefs-et-mariages-entre-maisons)

@@ -51,7 +51,7 @@ describe('la boutique offre les objets de l’édition de la partie', () => {
   });
 });
 
-it('une arme au choix n’est jamais un artefact, même sans qualité magique (ADE II 04 l.490)', () => {
+it('une arme au choix n’est jamais un artefact, même sans qualité magique (ADE II 21 l.488)', () => {
   const cat = catalogueAvec({ 'trappings.json': [arme('arme-commune-de-fixture', '4e'), arme('artefact-de-fixture', '4e', { artefact: { id: ARTEFACT.id } })] });
   expect(armesChoisissables(cat).map((a) => a.id).filter((id) => id.endsWith('-de-fixture'))).toEqual(['arme-commune-de-fixture']);
 });

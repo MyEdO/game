@@ -12,7 +12,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { humanizeRefus } from '../noyau/codex/refus';
 
-/** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 13 l.18-19). */
+/** Compétence de Navigation d'une Cogue (`propulsionsDuNavire`, MDG 60 l.8-9). */
 const NAVIGATION = propulsionsDuNavire('cogue', undefined, 'maritime', catalogueDuProcessus())[0].competence;
 
 /** Qui peut TENTER un Test actif (LDB 09 l.30, LDB 16 l.113) : la porte du Test de groupe `candidatsDuGroupe` et le
@@ -87,7 +87,7 @@ describe('peutTenter — consommateurs sur un groupe d\'UN seul acteur', () => {
   });
 });
 
-describe('peutTenter — Compétence groupée aux Spécialisations sœurs de Base (LDB 09 l.571)', () => {
+describe('peutTenter — Compétence groupée aux Spécialisations sœurs de Base (LDB 09 l.569)', () => {
   const avec = (h: Combatant, id: string, spec: string, advances: number): Combatant =>
     ({ ...h, skills: [...h.skills, { id, spec, characteristic: 'agilite', advances }] }) as Combatant;
 
