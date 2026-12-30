@@ -3,7 +3,8 @@
  * entreprend hors combat. `entrepris`, à la déclaration d'un genre d'étape, les passe seul.
  * VDM 12 l.189, l.318, l.498
  */
-import { aggregateBatchStep, deciderLEtape, jetDeLaRangee, jetDeLEtape, purposeDeLaCascadeEnCours, pushStep, type CascadeApplier } from './cascade';
+import { aggregateBatchStep } from './agregatDeBande';
+import { deciderLEtape, jetDeLaRangee, jetDeLEtape, purposeDeLaCascadeEnCours, pushStep, type CascadeApplier } from './cascade';
 import { groupeDUnSeul, monoStep } from './rollSeam';
 import { porteurParId } from './monde/combatants';
 import { enjeuDAgirMalgre } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -11,6 +12,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { issueDeTest } from '../engine/issueDeTest';
 import { effetsAgissants } from '../engine/suspension';
 import { DIFFICULTY_LADDER, estJete } from '../engine/tests';
+import { DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';
@@ -35,7 +37,7 @@ const testsDeLEtape = (etape: CascadeStep) => etape.participants?.map((r) => ({ 
 function gardesDe(get: Get, etape: CascadeStep): GardeDeTest[] {
   if (etape.meta?.gardes || etape.meta?.subi || etape.meta?.testDeScene?.subi || get().battle) return [];
   const { catalogue } = get();
-  return testsDeLEtape(etape).flatMap(({ id, result, teste, difficulty: rangDuTest = 'intermediaire', contexte: cadre, requireSL }) => {
+  return testsDeLEtape(etape).flatMap(({ id, result, teste, difficulty: rangDuTest = DIFFICULTE_PAR_DEFAUT, contexte: cadre, requireSL }) => {
     const c = porteurParId(get(), id);
     if (!c || !estJete(result) || result.statuQuo) return [];
     if (!enPlusieursRounds(etape) && !issueDeTest(result, { requis: requireSL ?? 0 }, catalogue).reussi) return [];

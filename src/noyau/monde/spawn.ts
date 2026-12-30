@@ -586,9 +586,9 @@ const augmentationsGardees = (augmentations: Partial<Record<CharKey, number>>): 
   (Object.values(augmentations).some((n) => n) ? { charAdvances: { ...augmentations } } : {});
 
 /** Les Traits de l'individu, sans ceux que ses variantes retirent ni la Taille imprimée (les `imprimes` premiers) qu'une Taille facultative remplace. LDB 85 l.340 */
-function traitsGardes<T extends { id: string }>(individu: readonly T[], imprimes: number, { retires, optPoses }: ReturnType<typeof profilDAuteur>): T[] {
+function traitsGardes<T extends TraitsDesignes[number]>(individu: readonly T[], imprimes: number, { retires, optPoses }: ReturnType<typeof profilDAuteur>): T[] {
   const tailleChangee = sizeFromTraits(optPoses) !== null;
-  return individu.filter((t, i) => !retires.has(t.id) && !(tailleChangee && i < imprimes && t.id === 'taille'));
+  return individu.filter((t, i) => !retires.has(t.id) && !(tailleChangee && i < imprimes && sizeFromTraits([t]) !== null));
 }
 
 export function creatureToCombatant(creature: CreatureData, id: string, des: SourceDeDes, pos?: { x: number; y: number; z?: number }, extras?: SpawnExtras, cat: Catalogue = catalogueDuProcessus()): Combatant {

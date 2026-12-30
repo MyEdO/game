@@ -7599,6 +7599,10 @@
                 "forHours": 24,
                 "ops": [
                   {
+                    "op": "effetDurable",
+                    "effet": "verrues"
+                  },
+                  {
                     "op": "charDRBonus",
                     "characteristic": "dexterite",
                     "bonus": -1
@@ -9072,6 +9076,10 @@
                 "forDays": 8,
                 "ops": [
                   {
+                    "op": "effetDurable",
+                    "effet": "verrues"
+                  },
+                  {
                     "op": "charDRBonus",
                     "characteristic": "dexterite",
                     "bonus": -1
@@ -10321,6 +10329,10 @@
                 "op": "delayed",
                 "forDays": 8,
                 "ops": [
+                  {
+                    "op": "effetDurable",
+                    "effet": "verrues"
+                  },
                   {
                     "op": "charDRBonus",
                     "characteristic": "dexterite",

@@ -349,6 +349,7 @@ describe('formes re-tapées et portes étendues — stock nominatif daté, DÉCR
       'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.arme|ref',
       'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.group|ref',
       'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.immunity|ref',
+      'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.maladie|ref',
       'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.objet|ref',
       'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.possession|ref',
       'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.psych|ref',
@@ -358,7 +359,7 @@ describe('formes re-tapées et portes étendues — stock nominatif daté, DÉCR
       'src/data/schemas/grammaire/mecanique/conditions.ts:variantesDeHas.trait|ref',
       'src/data/schemas/grammaire/reference.ts:jokerDObjetMagiqueSchema|wildcard',
       'src/data/schemas/grammaire/reference.ts:jokerDeDotationSchema|wildcard',
-      // Les onze variantes de `has` partagent la clé canonique `ref`, chacune avec son catalogue.
+      // Les douze variantes de `has` partagent la clé canonique `ref`, chacune avec son catalogue.
     ]);
     const auStock = dansLaGrammaire.filter((cle) => cle in GRAMMAIRE_STOCK);
     expect(auStock, `Graphie(s) de la grammaire inscrite(s) au stock, qui ne l'y verra jamais : ${auStock.join(', ')}`).toEqual([]);

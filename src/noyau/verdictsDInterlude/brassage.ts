@@ -76,15 +76,15 @@ function refusDesIngredients(s: EtatDuBrassage, h: Combatant, potion: string, vo
   return refusDeBourse(h, fromBrass(coutDesMateriaux(s, prixDesIngredients(potion, voie, cat))), (qui, cout) => ({ motif: 'craftMaterialsKo', qui, cout }));
 }
 
-/** Refus de l'option `id` d'un brassage que compose `c` : une voie, ou l'origine des ingrédients sous la voie prise. VDM 12 l.345-366 */
-export function refusDuChoixDeBrassage(s: EtatDuBrassage, h: Combatant, def: ActivityDef, c: Composition, id: string): RaisonDuRefus | null {
+/** Refus du choix `choix` d'un brassage que compose `c` : une voie, ou l'origine des ingrédients sous la voie prise. VDM 12 l.345-366 */
+export function refusDuChoixDeBrassage(s: EtatDuBrassage, h: Combatant, def: ActivityDef, c: Composition, choix: string): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const { voies } = regleDuBrassage(cat);
   const refusDe = (v: VoieDeBrassage) => refusDeLaVoie(s, h, def, v, c.ouvrage, c.cibles.parTalent);
-  const nommee = voies.find((v) => v.id === id);
+  const nommee = voies.find((v) => v.id === choix);
   if (nommee) return refusDe(nommee);
   const prise = voies.find((v) => c.options?.voie?.includes(v.id)) ?? voies.find((v) => refusDe(v) === null) ?? voies[0];
-  return brassageDe(c.ouvrage, cat) ? refusDesIngredients(s, h, garanti(c.ouvrage, def.id, 'potion composée'), prise, id === 'siens') : null;
+  return brassageDe(c.ouvrage, cat) ? refusDesIngredients(s, h, garanti(c.ouvrage, def.id, 'potion composée'), prise, choix === 'siens') : null;
 }
 
 /** Ce que choisit la composition `c` d'un brassage : sa voie, et si ses ingrédients sont ceux du héros. VDM 12 l.345-362 */
